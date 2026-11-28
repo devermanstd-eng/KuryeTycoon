@@ -19,9 +19,16 @@ namespace KuryeTycoon
             (9.5f, Sonbahar), (10.8f, Sonbahar), (11.6f, Kis), (12.5f, Kis)
         };
 
+        /// <summary>Deneme (editör menüsü): −1 takvime göre; 0–4 o mevsim zorla (Taze … Kis). Kayda girmez.</summary>
+        public static int Zorla = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ZorlaSifirla() => Zorla = -1;
+
         public static float[] Agirliklar()
         {
             var w = new float[5];
+            if (Zorla >= 0 && Zorla < 5) { w[Zorla] = 1f; return w; }
             var c = GameClock.I;
             if (c == null) { w[Yaz] = 1f; return w; }
             float ay = c.Month - 1 + (c.DayOfMonth - 1) / 30f;
@@ -211,7 +218,7 @@ namespace KuryeTycoon
             else
             {
                 int k = Mathf.Abs(tohum) % 3;
-                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.62f);
+                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.85f);   // u76: 0,62 → 0,85 (BoyaliYaprak.shader ile aynı)
             }
             Color kis = Color.Lerp(asil, Kahve, cim ? 0.45f : 0.62f);
             Color c = taze * w[KirDurum.Taze] + yaz * w[KirDurum.Yaz] + kurak * w[KirDurum.Kurak] + sonbahar * w[KirDurum.Sonbahar] + kis * w[KirDurum.Kis];

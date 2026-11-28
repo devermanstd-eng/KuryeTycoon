@@ -1455,6 +1455,13 @@ namespace KuryeTycoon
                 if (!h.gruplu && h.hafif != null && UzakVar(t)) h.uzak = Tekli(Topla(s, true, gizle, true), t.ad + "_Uzak");
                 if (h.hafif != null && s.blok.Count > 0) h.uzakBina = UzakBinaVeri(s, t.ad + "_UzakBina");
             }
+            // u76: ağaç ve çalılar (tek süslü, uzak görünümü olan tasarımlar): yaprak kümeleri fırça darbeli kartlarla
+            if (!h.gruplu && UzakVar(t))
+            {
+                int tohum = t.ad != null ? t.ad.GetHashCode() : 0;
+                YaprakKartla(h.tek, false, tohum);
+                YaprakKartla(h.hafif, true, tohum);
+            }
             return h;
         }
 
@@ -1788,6 +1795,136 @@ namespace KuryeTycoon
             public List<string> malzemeAdlari;
         }
 
+        // ---------------------------------------------------------------- boyalı yaprak kartları (u76)
+        // Ağacın yaprak yüzeyleri (Pastel_Yaprak_*) yerine aynı yerlere küme küme küçük yaprak kartları dizilir; kartlar
+        // KuryeTycoon/BoyaliYaprak ile çizilir (fırça darbeli leke, küresel ışık, mevsim rengi gölgelendiricide). Kümeler ağacın
+        // kendi yaprak köşelerinden bulunur (ızgara hücreleri): taçın biçimi ve boyu aynı kalır. Yaprak konturları
+        // (Pastel_Kabuk_*, gövdeninki hariç) ve kalem çizgileri kaldırılır (yeni tarzda kontur yok). İğne yapraklılar
+        // (Pastel_Igne_*) olduğu gibi kalır. Arka plan iş parçacığında çalışabilir (Unity nesnesine dokunmaz).
+
+        /// <summary>Kart malzemesi adı öneki: AtolyeKurucu.Malzeme bu adla BoyaliYaprak gölgelendiricisini kurar.</summary>
+        public const string YaprakKartOnek = "Pastel_YaprakKart_";
+
+        static void YaprakKartla(MeshVeri v, bool hafif, int tohum)
+        {
+            if (v == null || v.malzemeAdlari == null || v.ucgen == null) return;
+            var yaprak = new List<int>();
+            int enCok = -1, enCokSay = 0;
+            bool dok = false;
+            for (int i = 0; i < v.malzemeAdlari.Count && i < v.ucgen.Count; i++)
+            {
+                string ad = v.malzemeAdlari[i];
+                if (ad == null || !ad.StartsWith("Pastel_Yaprak_")) continue;
+                yaprak.Add(i);
+                if (ad.Contains("_Dok_")) dok = true;
+                if (v.ucgen[i].Count > enCokSay) { enCokSay = v.ucgen[i].Count; enCok = i; }
+            }
+            if (yaprak.Count == 0 || enCok < 0) return;
+
+            // yaprak köşeleri ve sınırları
+            var noktalar = new List<Vector3>();
+            var gorulen = new HashSet<int>();
+            foreach (int i in yaprak)
+                foreach (int k in v.ucgen[i])
+                    if (k >= 0 && k < v.kose.Count && gorulen.Add(k)) noktalar.Add(v.kose[k]);
+            if (noktalar.Count < 4) return;
+            Vector3 mn = noktalar[0], mx = noktalar[0];
+            foreach (var p in noktalar) { mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); }
+            var boyut = mx - mn;
+            float C = Mathf.Clamp(Mathf.Max(boyut.x, Mathf.Max(boyut.y, boyut.z)) / 4.5f, 0.35f, 1.4f);
+
+            // ızgara kümeleri: merkez (ağırlık merkezi) ve yarıçap (köşelerin ortalama uzaklığı)
+            var top = new Dictionary<Vector3Int, (Vector3 t, int n)>();
+            Vector3Int Hucre(Vector3 p) => new Vector3Int(Mathf.FloorToInt((p.x - mn.x) / C), Mathf.FloorToInt((p.y - mn.y) / C), Mathf.FloorToInt((p.z - mn.z) / C));
+            foreach (var p in noktalar)
+            {
+                var h = Hucre(p);
+                top.TryGetValue(h, out var a);
+                top[h] = (a.t + p, a.n + 1);
+            }
+            var uzak2 = new Dictionary<Vector3Int, float>();
+            foreach (var p in noktalar)
+            {
+                var h = Hucre(p);
+                var m = top[h].t / top[h].n;
+                uzak2.TryGetValue(h, out float d);
+                uzak2[h] = d + (p - m).sqrMagnitude;
+            }
+
+            if (v.uv0a == null)
+            {
+                v.uv0a = new List<Vector4>(v.kose.Count);
+                if (v.uv0 != null) foreach (var u in v.uv0) v.uv0a.Add(new Vector4(u.x, u.y, 0f, 0f));
+                while (v.uv0a.Count < v.kose.Count) v.uv0a.Add(Vector4.zero);
+                v.uv0 = null;
+            }
+
+            var rng = new System.Random(tohum ^ (hafif ? 0x5bd1e995 : 0x1b873593));
+            float R() => (float)rng.NextDouble() * 2f - 1f;
+            Vector3 Rasgele()
+            {
+                Vector3 p;
+                do p = new Vector3(R(), R(), R()); while (p.sqrMagnitude > 1f || p.sqrMagnitude < 1e-4f);
+                return p;
+            }
+            var kart = new List<int>();
+            var hucreler = new List<Vector3Int>(top.Keys);
+            hucreler.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y != b.y ? a.y.CompareTo(b.y) : a.z.CompareTo(b.z));   // sıra sabit (aynı ağaç her seferinde aynı)
+            foreach (var h in hucreler)
+            {
+                var (t, n) = top[h];
+                if (n < 3) continue;
+                var merkez = t / n;
+                float r = Mathf.Clamp(Mathf.Sqrt(uzak2[h] / n) * 1.35f, 0.18f, C * 0.95f);
+                float yogun = Mathf.Min(1f, n / 12f);
+                int adet = Mathf.Clamp(Mathf.RoundToInt(r * r * (hafif ? 16f : 52f) * yogun), hafif ? 3 : 8, hafif ? 40 : 140);
+                float kartBoyu = r * (hafif ? 0.62f : 0.42f);
+                for (int i = 0; i < adet; i++)
+                {
+                    var d = Rasgele();
+                    if (d.y < -0.4f) d.y *= 0.5f;                                // alt yüz basık
+                    float uz = Mathf.Lerp(0.35f, 1f, Mathf.Sqrt((float)rng.NextDouble())) * r;
+                    var o = merkez + d.normalized * uz;
+                    var normal = (d.normalized + Rasgele() * 0.6f).normalized;
+                    var sag = Vector3.Cross(normal, Rasgele()).normalized;
+                    var ust = Vector3.Cross(normal, sag).normalized;
+                    float s = kartBoyu * (0.7f + (float)rng.NextDouble() * 0.6f) * 0.5f;
+                    sag *= s; ust *= s;
+                    // renk çeşitlemesi: çoğu ±%10, birkaçı yeşilimsi ya da kurumuş (taç tek renk olmasın)
+                    float ton = 0.78f + (float)rng.NextDouble() * 0.16f;
+                    float rr = ton, gg = ton, bb = ton;
+                    double sans = rng.NextDouble();
+                    if (sans < 0.10) { rr *= 0.62f; bb *= 0.55f; }
+                    else if (sans < 0.18) { rr *= 0.72f; gg *= 0.62f; bb *= 0.6f; }
+                    var renk = new Color32((byte)(rr * 255f), (byte)(gg * 255f), (byte)(bb * 255f), (byte)rng.Next(256));
+                    int b0 = v.kose.Count;
+                    v.kose.Add(o - sag - ust); v.kose.Add(o + sag - ust); v.kose.Add(o + sag + ust); v.kose.Add(o - sag + ust);
+                    v.uv0a.Add(new Vector4(0f, 0f, r, 0f)); v.uv0a.Add(new Vector4(1f, 0f, r, 0f));
+                    v.uv0a.Add(new Vector4(1f, 1f, r, 0f)); v.uv0a.Add(new Vector4(0f, 1f, r, 0f));
+                    for (int j = 0; j < 4; j++) { v.renk.Add(renk); v.uv1.Add(merkez); }
+                    kart.Add(b0); kart.Add(b0 + 1); kart.Add(b0 + 2); kart.Add(b0); kart.Add(b0 + 2); kart.Add(b0 + 3);
+                }
+            }
+            if (kart.Count == 0) return;
+
+            // yaprak yüzeyleri, yaprak konturları ve kalem çizgileri çıkar; kartlar tek alt mesh olarak eklenir
+            string renkAd = v.malzemeAdlari[enCok];
+            string hex = renkAd.Substring(renkAd.LastIndexOf('_') + 1);
+            var yeniUc = new List<List<int>>();
+            var yeniAd = new List<string>();
+            for (int i = 0; i < v.malzemeAdlari.Count && i < v.ucgen.Count; i++)
+            {
+                string ad = v.malzemeAdlari[i];
+                if (ad.StartsWith("Pastel_Yaprak_") || ad.StartsWith("Pastel_Cizgi") || (ad.StartsWith("Pastel_Kabuk_") && !ad.Contains("_Salin_"))) continue;
+                yeniUc.Add(v.ucgen[i]);
+                yeniAd.Add(ad);
+            }
+            yeniUc.Add(kart);
+            yeniAd.Add(YaprakKartOnek + (dok ? "Dok_" : "") + hex);
+            v.ucgen = yeniUc;
+            v.malzemeAdlari = yeniAd;
+        }
+
         /// <summary>Grubun mesh'i: önce yüzey köşeleri (beyaz köşe rengi), sonra çizgi köşeleri. yKaydir: kök bu yüksekliğe taşınır.</summary>
         static Mesh MeshYap(Yuzey yz, string ad, float yKaydir, out List<string> malzemeAdlari)
         {
@@ -1931,6 +2068,9 @@ namespace KuryeTycoon
             anaIsParcacigi = System.Threading.Thread.CurrentThread.ManagedThreadId;
             malzemeOnbellek.Clear();
             Shader.SetGlobalFloat("_PastelKis", 0f);       // kış önizlemesi / önceki oyundan kalan kış: yapraklar geri gelir
+            Shader.SetGlobalVector("_KuryeMevsimW", Vector4.zero);   // u76: yaprak kartları taban renginde (City3D mevsimi yazar)
+            Shader.SetGlobalFloat("_KuryeMevsimKis", 0f);
+            Shader.SetGlobalFloat("_KuryeKarOrtu", 0f);
         }
 
         /// <summary>
@@ -1940,6 +2080,23 @@ namespace KuryeTycoon
         public static Material Malzeme(string ad)
         {
             if (malzemeOnbellek.TryGetValue(ad, out var m) && m != null) return m;
+            if (ad.StartsWith(YaprakKartOnek))
+            {
+                // u76: boyalı yaprak kartları (renk addan; mevsim rengi gölgelendiricide, _KuryeMevsimW)
+                var ysh = Shader.Find("KuryeTycoon/BoyaliYaprak");
+                if (ysh != null)
+                {
+                    m = new Material(ysh) { name = ad };
+                    if (!Application.isPlaying) m.hideFlags = HideFlags.HideAndDontSave;
+                    m.enableInstancing = true;
+                    Color yr = AddanRenk(ad);
+                    m.SetColor("_BaseColor", yr);
+                    m.SetColor("_Color", yr);
+                    m.SetFloat("_Dokum", ad.StartsWith(YaprakKartOnek + "Dok_") ? 1f : 0f);
+                    malzemeOnbellek[ad] = m;
+                    return m;
+                }
+            }
             bool cizgi = ad.StartsWith("Pastel_Cizgi");
             var shader = Shader.Find(cizgi ? "KuryeTycoon/PastelCizgi" : "KuryeTycoon/Pastel");
             if (shader == null) shader = Shader.Find(cizgi ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");

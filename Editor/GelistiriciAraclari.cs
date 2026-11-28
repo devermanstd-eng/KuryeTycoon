@@ -75,6 +75,20 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Kurye Tycoon: araç kapıları " + (AracAnimasyon.AcikTut ? "açık tutuluyor" : "normal"));
         }
 
+        // Mevsim denemesi (u76): şehrin ve kırın mevsim rengi bu mevsime geçer (birkaç saniye içinde); kayda girmez
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/İlkbahar")] static void MevsimIlkbahar() => Mevsim(KirDurum.Taze);
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Yaz")] static void MevsimYaz() => Mevsim(KirDurum.Yaz);
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Yaz sonu (kurak)")] static void MevsimKurak() => Mevsim(KirDurum.Kurak);
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Sonbahar")] static void MevsimSonbahar() => Mevsim(KirDurum.Sonbahar);
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Kış")] static void MevsimKis() => Mevsim(KirDurum.Kis);
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Takvime göre")] static void MevsimTakvim() => Mevsim(-1);
+
+        static void Mevsim(int durum)
+        {
+            KirDurum.Zorla = durum;
+            Debug.Log("Kurye Tycoon: mevsim " + (durum < 0 ? "takvime göre" : KirDurum.Adlar[durum] + " (deneme)"));
+        }
+
         [MenuItem("Kurye Tycoon/Deneme: Kasaya 1 milyon € ekle (P tuşu)")]
         static void ParaEkle()
         {
