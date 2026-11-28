@@ -272,16 +272,39 @@ namespace KuryeTycoon
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
         }
 
-        /// <summary>
-        /// Kare hızı sınırı: ekranın yenileme hızı (en çok 60). Sınırsızken ekran kartı boşuna tam güçte çalışır,
-        /// dizüstü ısınır ve fan döner; tycoon oyununda 60 kare yeter.
-        /// </summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void KareSiniri()
+        // ---------------------------------------------------------------- kare sınırı (Ayarlar > Harita)
+        // u75: sınır ayarlanabilir. Eskiden sabit 60'tı: 144 / 165 Hz ekranda oyun ne kadar hızlı olursa olsun 60'ı geçmiyordu.
+        // Varsayılan ekranın yenileme hızı (fazlası ekranda görünmez, ekran kartı boşuna ısınır).
+
+        const string KareKey = "KuryeTycoon.KareSiniri";
+        public const int KareEkran = 0, KareSinirsiz = -1;
+
+        /// <summary>Kare sınırı seçimi: 0 ekranın yenileme hızı (varsayılan), −1 sınırsız, ötekiler saniyede en çok o kadar kare.</summary>
+        public static int KareSiniriSecimi
+        {
+            get => PlayerPrefs.GetInt(KareKey, KareEkran);
+            set { PlayerPrefs.SetInt(KareKey, value); PlayerPrefs.Save(); KareSiniriUygula(); }
+        }
+
+        /// <summary>Ekranın yenileme hızı (Hz; okunamazsa 60).</summary>
+        public static int EkranHz
+        {
+            get
+            {
+                double hz = Screen.currentResolution.refreshRateRatio.value;
+                return hz > 20.0 ? Mathf.RoundToInt((float)hz) : 60;
+            }
+        }
+
+        public static void KareSiniriUygula()
         {
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = 60;
+            int s = KareSiniriSecimi;
+            Application.targetFrameRate = s == KareSinirsiz ? -1 : s == KareEkran ? EkranHz : Mathf.Max(15, s);
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void KareSiniri() => KareSiniriUygula();
 
         /// <summary>Oyundan çıkarken render ayarını diskteki hâline döndür (editörde dosya değişmiş görünmesin).</summary>
         static void GeriAl()

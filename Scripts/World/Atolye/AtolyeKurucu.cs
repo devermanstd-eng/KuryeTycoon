@@ -1416,7 +1416,7 @@ namespace KuryeTycoon
             public Dictionary<string, MeshVeri> grup;
             public IcPlani plan;
             public TurVeri tur;
-            public MeshVeri tek, hafif, uzak;           // tek: içsiz yakın görünüm; hafif: LOD1; uzak: ağaç / çalı LOD2
+            public MeshVeri tek, hafif, uzak;           // tek: içsiz yakın görünüm (gruplu binada da, u75); hafif: LOD1; uzak: ağaç / çalı LOD2
             public MeshVeri uzakBina;                   // bina LOD2 (u72): bloklardan kutu gövde, cam şeridi, çatı
         }
 
@@ -1445,11 +1445,10 @@ namespace KuryeTycoon
                     h.gruplu = true; h.grup = d; h.plan = s.plan; h.tur = s.T;
                 }
             }
-            if (!h.gruplu)
-            {
-                h.tek = Tekli(Topla(s, false, gizle), t.ad);
-                if (h.tek == null) return h;
-            }
+            // u75: içi olan (gruplu) binada da tek parça yakın görünüm: şehirde dükkân olmayan kopyalar onu kullanır (çatısı
+            // kalkmaz, içi görünmez; parçalı model 6 renderer ve ~110 alt mesh, tek parça 1 renderer ve ~30 alt mesh)
+            h.tek = Tekli(Topla(s, false, gizle), t.ad);
+            if (!h.gruplu && h.tek == null) return h;
             if (lod)
             {
                 h.hafif = Tekli(Topla(s, true, gizle), t.ad + "_Hafif");

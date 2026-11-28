@@ -37,12 +37,14 @@ namespace KuryeTycoon
             public float onAt, offAt, morningOn, morningOff, threshold;
             public DukkanCanli canli;  // atölye binasının vitrini: binanın açık / kapalı durumuna bakar (yoksa null)
             public int variant;        // gece hâli: sıcak, sıcak2, TV (3 faz), ofis, vitrin, tabela, lamba, arızalı lamba
+            public bool kume;          // (u75) birleşik uzak küme modeli (City3D.KumeKur): birkaç binanın camları; ara sıra söndürüp yakma yok
         }
 
         readonly List<Entry> entries = new List<Entry>();
         readonly List<Vector3> lampPoints = new List<Vector3>();
         readonly List<float> lampThresholds = new List<float>();
         readonly Dictionary<(Material, int), Material> nightMats = new Dictionary<(Material, int), Material>();
+        readonly Dictionary<Material, Material> gunduzu = new Dictionary<Material, Material>();   // gece hâli → gündüz malzemesi
         readonly List<(Material m, Color c, int phase)> animated = new List<(Material, Color, int)>();
         readonly List<Light> lights = new List<Light>();
         readonly List<int> nearest = new List<int>();
@@ -131,9 +133,31 @@ namespace KuryeTycoon
             var city = City3D.I;
             if (city == null || city.Root == null) return;
             collectedRoot = city.Root;
+            kumeGorulen.Clear();
+            foreach (var r in city.Root.GetComponentsInChildren<Renderer>(true)) Kaydet(r, kumeGorulen);
+            Debug.Log($"Kurye Tycoon · gece ışıkları: {entries.Count} pencere/vitrin/lamba parçası, {lampPoints.Count} sokak lambası");
+        }
+
+        readonly HashSet<Vector2Int> kumeGorulen = new HashSet<Vector2Int>();
+
+        /// <summary>
+        /// (u75) Yeni kurulan birleşik küme modelinin (City3D.KumeKur) camlarını kaydeder. Şehir henüz toplanmadıysa bir şey
+        /// yapmaz (sonraki toplama kökün altındaki kümeleri zaten bulur).
+        /// </summary>
+        public void KumeEkle(Renderer r)
+        {
+            if (r == null || collectedRoot == null || City3D.I == null || City3D.I.Root != collectedRoot) return;
+            Kaydet(r, kumeGorulen);
+        }
+
+        /// <summary>Gece hâlindeki malzemenin gündüz malzemesi (gece hâli değilse kendisi).</summary>
+        public static Material Gunduz(Material m) => m != null && I != null && I.gunduzu.TryGetValue(m, out var d) && d != null ? d : m;
+
+        /// <summary>Parçanın ışık veren malzemelerini kaydeder (pencere, vitrin, tabela, ofis camı, lamba).</summary>
+        void Kaydet(Renderer r, HashSet<Vector2Int> seen)
+        {
             var map = CityMap.I;
-            var seen = new HashSet<Vector2Int>();
-            foreach (var r in city.Root.GetComponentsInChildren<Renderer>(true))
+            bool kume = r.name.StartsWith("Küme");
             {
                 var mats = r.sharedMaterials;
                 var p = r.transform.position;
@@ -154,7 +178,9 @@ namespace KuryeTycoon
                     else if (n.StartsWith("IsikHavuz")) kind = Kind.Pool;
                     else if (IsLamp(n)) kind = Kind.Lamp;
                     else continue;
-                    var e = new Entry { r = r, index = i, kind = kind, locked = locked, day = m, seed = Hash(px, py, group * 7 + (int)kind) };
+                    // kümede her cam kovası ayrı alt mesh: kova sırası da tohuma girer (aynı kümenin kovaları farklı saatlerde yanar)
+                    uint tohum = Hash(px, py, group * 7 + (int)kind) ^ (kume ? Hash(i + 1, 7919, 31) : 0u);
+                    var e = new Entry { r = r, index = i, kind = kind, locked = locked, day = Gunduz(m), seed = tohum, kume = kume };
                     if (kind == Kind.Shop && n.StartsWith("Pastel_")) e.canli = r.GetComponentInParent<DukkanCanli>(true);
                     Plan(e);
                     entries.Add(e);
@@ -162,7 +188,6 @@ namespace KuryeTycoon
                     if (kind == Kind.Lamp && IsStreetLamp(n)) CollectLampPoints(r, i, seen, e.threshold);
                 }
             }
-            Debug.Log($"Kurye Tycoon · gece ışıkları: {entries.Count} pencere/vitrin/lamba parçası, {lampPoints.Count} sokak lambası");
         }
 
         /// <summary>Lamba başı malzemesinin üçgenlerini kümeleyip her lambanın dünyadaki yerini bulur.</summary>
@@ -264,6 +289,7 @@ namespace KuryeTycoon
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             m.SetColor("_EmissionColor", c * k);
             nightMats[(day, key)] = m;
+            gunduzu[m] = day;
             if (variant >= VTv0 && variant <= VTv2) animated.Add((m, c * k, variant - VTv0));
             if (variant == VLampBroken) animated.Add((m, c * k, 10));
             return m;
@@ -359,7 +385,7 @@ namespace KuryeTycoon
             float off = e.offAt < 12f ? e.offAt + 24f : e.offAt;
             bool lit = h >= evening && h < off;
             if (hour < 12f && hour >= rise + e.morningOn && hour < rise + e.morningOff) lit = true;
-            if (e.kind == Kind.Window)
+            if (e.kind == Kind.Window && !e.kume)
             {
                 if (e.locked && (e.seed & 1) == 0) lit = false;          // kilitli bölge daha sönük
                 // Arada biri ışığı söndürüp yakar (mutfağa gitti, yattı, kalktı): her pencerenin kendi aralığı

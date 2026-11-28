@@ -109,7 +109,10 @@ namespace KuryeTycoon.EditorTools
             Ayarla(so, "m_Settings.Radius", a.ssaoYaricap);
             Ayarla(so, "m_Settings.Falloff", a.ssaoUzaklik);
             Ayarla(so, "m_Settings.DirectLightingStrength", a.ssaoDogrudanIsik);
-            Ayarla(so, "m_Settings.Source", 1);              // derinlik + normal: kenarlar daha temiz
+            // u75: yalnız derinlik ve opak geçişten sonra: derinlik+normal kaynağı bütün sahneyi bir kez daha çizen ön geçiş istiyordu
+            // (Yüksek'te karede ~4 ms ve her parça için bir çizim daha). Derinlik opaklardan sonra kopyalanır (KuryeURP_Renderer).
+            Ayarla(so, "m_Settings.Source", 0);
+            Ayarla(so, "m_Settings.AfterOpaque", true);
             Ayarla(so, "m_Settings.NormalSamples", 1);       // orta
             Ayarla(so, "m_Settings.Samples", 1);             // orta (8 örnek)
             Ayarla(so, "m_Settings.BlurQuality", 0);         // yüksek (iki yönlü): temas gölgesi binaya taşmasın

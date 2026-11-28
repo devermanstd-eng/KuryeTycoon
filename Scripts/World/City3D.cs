@@ -10,7 +10,7 @@ namespace KuryeTycoon
     /// Harita XY düzleminde; "yukarı" −Z (kameraya doğru). Binalar yola bakacak şekilde döndürülür.
     /// Paket modelleri repoya konmaz (Asset Store lisansı): Assets/Resources/SehirPaketi altına kopyalanır.
     /// </summary>
-    public class City3D : MonoBehaviour
+    public partial class City3D : MonoBehaviour
     {
         public static City3D I { get; private set; }
 
@@ -470,6 +470,7 @@ namespace KuryeTycoon
             pieces.Clear();
             bekleyenler.Clear();
             heightByTile.Clear();
+            KumeleriSifirla();
             ClearTintCache();
             lastGrow = -1f;
             Build();
@@ -2047,6 +2048,7 @@ namespace KuryeTycoon
         void KarKabuguEkle(Renderer r)
         {
             if (r == null || r is ParticleSystemRenderer || r is SkinnedMeshRenderer || r.isPartOfStaticBatch) return;
+            if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) return;   // gölge modeli (u75): ekranda yok
             if (karKoku != null && r.transform.IsChildOf(karKoku)) return;
             if (CatiKaldir.KarYok(r.transform)) return;   // iç mekân (çatı kalkınca görünen) ve canlı figürler: içeriye kar yağmaz
             var mf = r.GetComponent<MeshFilter>();
@@ -2231,18 +2233,47 @@ namespace KuryeTycoon
             float duzeltme = ownModel ? 0f : FrontOffset;
             inst.transform.localRotation = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
 
+            // u75: içi olan binanın (gruplu) dükkân olmayan kopyası: çatısı kalkmaz, içi gösterilmez; parçalı yakın model yerine tek
+            // parça yakın model ("LOD0Tek", AtolyeUretici): 6 renderer ve ~110 alt mesh yerine 1 renderer ve ~30 alt mesh
+            var tekT = inst.transform.Find("LOD0Tek");
+            if (tekT != null)
+            {
+                Transform atilan = tekT;
+                var parcali = inst.transform.Find("LOD0");
+                var lg0 = inst.GetComponent<LODGroup>();
+                var tekR = tekT.GetComponent<Renderer>();
+                if (shop == null && parcali != null && lg0 != null && tekR != null)
+                {
+                    var lods0 = lg0.GetLODs();
+                    var yeni0 = new List<Renderer> { tekR };
+                    foreach (var r in lods0[0].renderers) if (r != null && !r.transform.IsChildOf(parcali)) yeni0.Add(r);   // gölge modeli
+                    lods0[0].renderers = yeni0.ToArray();
+                    lg0.SetLODs(lods0);
+                    tekT.gameObject.SetActive(true);
+                    tekT.name = "LOD0";
+                    atilan = parcali;
+                }
+                atilan.gameObject.SetActive(false);
+                atilan.SetParent(null, false);   // aşağıdaki GetComponentsInChildren onu görmesin (Destroy kare sonunda)
+                Destroy(atilan.gameObject);
+            }
             foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
             foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
             var renderers = inst.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) { Destroy(holder.gameObject); return; }
+            bool golgeModeli = inst.transform.Find("Golge") != null;
             foreach (var r in renderers)
             {
                 // Binalar gölge düşürür ve alır (güneş: Gorsel3D). 2D Renderer'da bu ayarların etkisi yok.
                 // u74: en uzak bina modeli (LOD2) gölge düşürmez: ekranda küçükken gölgesi seçilmiyor, ama her gölge kademesinde
                 // yeniden çiziliyordu (Yüksek'te 4 kademe)
-                r.shadowCastingMode = r.name == "LOD2" && r.transform.parent == inst.transform
-                    ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                // u75: gölge modeli olan binada ("Golge", AtolyeUretici.GolgeEkle) gölgeyi yalnız o düşürür, öteki parçalar düşürmez
+                if (r.name == "Golge" && r.transform.parent == inst.transform)
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                else
+                    r.shadowCastingMode = golgeModeli || (r.name == "LOD2" && r.transform.parent == inst.transform)
+                        ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 r.receiveShadows = true;
                 // (u72) sortingOrder verilmez: 0 dışındaki sıra renderer'ı GPU Resident Drawer'ın dışında bırakır (her bina ayrı
                 // çizim komutu olur). Binalar opak ve derinlik testli: çizim sırası görüntüyü değiştirmez.
@@ -2288,6 +2319,7 @@ namespace KuryeTycoon
                     else BakkalCanli.Tak(inst, shop, catiKaldir);
                 }
             }
+            if (shop == null) KumeAdayi(holder, inst);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
         }
 
         // ---------- Renk: ortak malzeme kopyaları (performans) ----------
@@ -2820,6 +2852,7 @@ namespace KuryeTycoon
         {
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
             ArkaPlanAdim();
+            KumeAdim();
             KirGuncelle();
             SehirMevsimGuncelle();
             if (CityMap.I.UnlockLevel != lastUnlock || ContractCount() != lastContracts) Refresh(true);

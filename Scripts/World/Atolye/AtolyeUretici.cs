@@ -355,6 +355,31 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- şablonu doldurma
 
+        /// <summary>
+        /// (u75) Gölge modeli: binanın yakın ve hafif modelleri gölge düşürmez, gölgeyi en uzak modelin (blok kutuları, alçak çatı)
+        /// tek alt mesh'li kopyası düşürür (yalnız gölge, ekrana çizilmez). Yakın bina 10–20 malzemeyle her gölge kademesinde
+        /// 10–20 kez çiziliyordu; şimdi bir kez. Gölgenin biçimi aynı (kat, blok, çatı), ayrıntılar (pervaz, saçak) gölgede yok.
+        /// City3D.AddPrefab: "Golge" çocuğu olan binada öteki parçaların gölgesi kapatılır.
+        /// </summary>
+        static MeshRenderer GolgeEkle(Transform kok, Mesh uzak, List<string> uzakAdlar)
+        {
+            if (uzak == null || uzakAdlar == null || uzakAdlar.Count == 0) return null;
+            var gm = new Mesh { name = uzak.name + "_Golge" };
+            if (uzak.vertexCount > 65000) gm.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            gm.SetVertices(uzak.vertices);
+            gm.SetNormals(uzak.normals);
+            var ucgen = new List<int>();
+            for (int i = 0; i < uzak.subMeshCount; i++) ucgen.AddRange(uzak.GetTriangles(i));
+            gm.SetTriangles(ucgen, 0);
+            gm.RecalculateBounds();
+            string ad = uzakAdlar.Find(a => a.StartsWith("Pastel_Duvar_")) ?? uzakAdlar[0];
+            var mr = Parca(kok, "Golge", gm, AtolyeKurucu.Malzemeler(new List<string> { ad }));
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            return mr;
+        }
+
+        static Renderer[] Ile(Renderer golge, Renderer r) => golge != null ? new[] { r, golge } : new[] { r };
+
         static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] malzemeler)
         {
             var go = new GameObject(ad);
@@ -410,6 +435,13 @@ namespace KuryeTycoon
                 var gHafif = AtolyeKurucu.MeshOlustur(h.hafif, out var gHafifAdlar);
                 var gUzak = AtolyeKurucu.MeshOlustur(h.uzakBina, out var gUzakAdlar);
                 GrupluDoldur(kokGo, kur, gHafif, gHafifAdlar, gUzak, gUzakAdlar);
+                // u75: tek parça yakın model (kapalı): şehirde dükkân olmayan kopyada parçalı LOD0'ın yerine geçer (City3D.AddPrefab)
+                var gTek = AtolyeKurucu.MeshOlustur(h.tek, out var gTekAdlar);
+                if (gTek != null)
+                {
+                    gTek.name = ad + "_Tek";
+                    Parca(kokGo.transform, "LOD0Tek", gTek, AtolyeKurucu.Malzemeler(gTekAdlar)).gameObject.SetActive(false);
+                }
                 return;
             }
             var mesh = AtolyeKurucu.MeshOlustur(h.tek, out var adlar);
@@ -439,7 +471,8 @@ namespace KuryeTycoon
                     uzakBina.name = ad + "_UzakBina";
                     Say(uzakBina);
                     var l2 = Parca(kokGo.transform, "LOD2", uzakBina, AtolyeKurucu.Malzemeler(uzakBinaAdlar));
-                    grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(UzakBinaGecis, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
+                    var gl = GolgeEkle(kokGo.transform, uzakBina, uzakBinaAdlar);
+                    grup.SetLODs(new[] { new LOD(LodGecis, Ile(gl, l0)), new LOD(UzakBinaGecis, Ile(gl, l1)), new LOD(0.0005f, new Renderer[] { l2 }) });
                 }
                 else grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(0.0005f, new Renderer[] { l1 }) });
                 Sinir(grup, mesh.bounds);
@@ -516,7 +549,9 @@ namespace KuryeTycoon
                 l2 = Parca(kokGo.transform, "LOD2", uzak, AtolyeKurucu.Malzemeler(uzakAdlar));
             }
             var lg = kokGo.AddComponent<LODGroup>();
-            if (l2 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(UzakBinaGecis, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
+            var gl = l2 != null ? GolgeEkle(kokGo.transform, uzak, uzakAdlar) : null;
+            if (gl != null) cizilen.Add(gl);
+            if (l2 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(UzakBinaGecis, Ile(gl, l1)), new LOD(0.0005f, new Renderer[] { l2 }) });
             else if (l1 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(0.0005f, new Renderer[] { l1 }) });
             else lg.SetLODs(new[] { new LOD(0.0005f, cizilen.ToArray()) });
             // sınırlar mesh'lerden (şablon kapalı bir kökün altında: Renderer.bounds güvenilmez)
