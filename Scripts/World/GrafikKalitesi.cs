@@ -95,6 +95,12 @@ namespace KuryeTycoon
 
         /// <summary>Uzak binalarda hafif modele geçiş: düşük kalitede daha erken.</summary>
         public static float LodCarpani => Seviye == Yuksek ? 1f : Seviye == Orta ? 0.8f : 0.55f;
+
+        /// <summary>
+        /// (u74) LOD uzaklık çarpanı (QualitySettings.lodBias), sabit: Yüksek 1,25 · Orta 1,1 · Düşük 0,8. Eskiden açılıştaki değerin
+        /// LodCarpani katıydı; editörde o değer oturumdan oturuma kayıyordu (28.11: Düşük'te bir oturumda 1,1, ötekinde 2,0).
+        /// </summary>
+        public static float LodBiasDegeri => Seviye == Yuksek ? 1.25f : Seviye == Orta ? 1.1f : 0.8f;   // Yüksek 1,5 → 1,25 (yakın zoomda 3 700 bina hafif modelde, 78 M üçgen)
         public static bool Isima => Seviye >= Orta;
 
         // ---------------------------------------------------------------- maket bulanıklığı ve ortam gölgesi (Ayarlar > Harita)
@@ -203,8 +209,10 @@ namespace KuryeTycoon
                 bool retina = Screen.dpi > 150f || Screen.height > 1500;
                 if (sv == Yuksek)
                 {
-                    a.shadowDistance = oShadowDistance;
-                    a.shadowCascadeCount = oCascades;
+                    a.shadowDistance = golgeUst = oShadowDistance;
+                    // u74: en çok 2 kademe (4'tü). Gölge mesafesi artık kameraya göre kısalıyor, 2 kademe yetiyor; 4 kademede her bina
+                    // gölge için 4 kez daha çiziliyordu (yakın zoom, Yüksek: 262 bin çizim, 18 FPS; Orta 113 bin, 31 FPS)
+                    a.shadowCascadeCount = Mathf.Min(oCascades, 2);
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", oShadowRes);
                     // Retina'da MSAA yok: kenar yumuşatma zaten SMAA (KenarYumusatma). İkisi birden ~4,3 milyon pikselde M2 Air'i
                     // boğuyordu (25.11: Yüksek, efektler kapalı 22 FPS; Orta 44 FPS). Retina'da piksel küçük, SMAA yeter.
@@ -214,7 +222,7 @@ namespace KuryeTycoon
                 }
                 else if (sv == Orta)
                 {
-                    a.shadowDistance = Mathf.Min(oShadowDistance, 110f);
+                    a.shadowDistance = golgeUst = Mathf.Min(oShadowDistance, 110f);
                     a.shadowCascadeCount = Mathf.Min(oCascades, 2);
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 2048));
                     a.msaaSampleCount = 1;
@@ -223,7 +231,7 @@ namespace KuryeTycoon
                 }
                 else
                 {
-                    a.shadowDistance = Mathf.Min(oShadowDistance, 70f);
+                    a.shadowDistance = golgeUst = Mathf.Min(oShadowDistance, 70f);
                     a.shadowCascadeCount = 1;
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", Mathf.Min(oShadowRes, 1024));
                     a.msaaSampleCount = 1;
@@ -237,14 +245,32 @@ namespace KuryeTycoon
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
             if (City3D.I != null) City3D.I.ApplyQuality();
             if (!lodAlindi) { lodAlindi = true; oLodBias = QualitySettings.lodBias; Application.quitting += () => QualitySettings.lodBias = oLodBias; }
-            QualitySettings.lodBias = oLodBias * LodCarpani;
+            QualitySettings.lodBias = LodBiasDegeri;
         }
 
         static bool lodAlindi;
         static float oLodBias = 1f;
 
         /// <summary>Seçili seviyenin LOD uzaklık çarpanı (Uygula hiç çalışmadıysa NaN).</summary>
-        public static float HedefLodBias => lodAlindi ? oLodBias * LodCarpani : float.NaN;
+        public static float HedefLodBias => lodAlindi ? LodBiasDegeri : float.NaN;
+
+        // ---------------------------------------------------------------- gölge mesafesi kameraya göre (u74)
+        // Gölge mesafesi 70–140 birimdi: şehrin tamamı (144 birim). Her bina 1–4 gölge kademesinde yeniden çiziliyordu
+        // (28.11: yakın görünümde karede 950 bin çizim). Artık kameranın baktığı yere uzaklığının ~2,2 katı (en az 15), en çok
+        // kalitenin sınırı: yakındayken gölge yalnız ekrandaki bölgede, uzaktayken eskisi gibi.
+        static float golgeUst = 140f;
+
+        /// <summary>Gölge mesafesini kameranın uzaklığına uydurur (GrafikOlcer her karede çağırır).</summary>
+        public static void GolgeMesafesiniUyarla(Camera cam)
+        {
+            if (!uygulandi || cam == null || MapCamera.I == null) return;
+            var a = Asset;
+            if (a == null) return;
+            if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
+            float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
+            float hedef = Mathf.Clamp(d * 2.2f, 15f, golgeUst);
+            if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
+        }
 
         /// <summary>
         /// Kare hızı sınırı: ekranın yenileme hızı (en çok 60). Sınırsızken ekran kartı boşuna tam güçte çalışır,
@@ -332,6 +358,7 @@ namespace KuryeTycoon
         {
             float dt = Time.unscaledDeltaTime;
             AyarDenetle(dt);
+            if (Gorsel3D.Active) GrafikKalitesi.GolgeMesafesiniUyarla(Camera.main);
             toplam += dt;
             kare++;
             if (toplam < 4f) return;

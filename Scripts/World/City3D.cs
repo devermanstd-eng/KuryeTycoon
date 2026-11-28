@@ -2239,7 +2239,10 @@ namespace KuryeTycoon
             foreach (var r in renderers)
             {
                 // Binalar gölge düşürür ve alır (güneş: Gorsel3D). 2D Renderer'da bu ayarların etkisi yok.
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                // u74: en uzak bina modeli (LOD2) gölge düşürmez: ekranda küçükken gölgesi seçilmiyor, ama her gölge kademesinde
+                // yeniden çiziliyordu (Yüksek'te 4 kademe)
+                r.shadowCastingMode = r.name == "LOD2" && r.transform.parent == inst.transform
+                    ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 r.receiveShadows = true;
                 // (u72) sortingOrder verilmez: 0 dışındaki sıra renderer'ı GPU Resident Drawer'ın dışında bırakır (her bina ayrı
                 // çizim komutu olur). Binalar opak ve derinlik testli: çizim sırası görüntüyü değiştirmez.

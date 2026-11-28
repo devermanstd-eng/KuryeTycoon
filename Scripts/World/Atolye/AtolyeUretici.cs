@@ -22,11 +22,13 @@ namespace KuryeTycoon
     /// </summary>
     public static class AtolyeUretici
     {
-        const float LodGecis = 0.08f;      // BlenderBinaKurulum ile aynı
+        // u74: 0,08 → 0,15. En yakın model (LOD0) binada 6–8 ayrı parça ve on binlerce üçgen; 0,08'de orta yakınlıkta ekrandaki
+        // binaların çoğu LOD0'dı (28.11: 23 bin görünür LOD0 parçası, karede 950 bin çizim).
+        const float LodGecis = 0.15f;
         const float UzakGecis = 0.025f;    // ağaç / çalı: bu ekran payının altında en uzak görünüm (LOD2)
         // u72: bina bu ekran payının altında basit modelle (AtolyeKurucu.UzakBinaVeri) çizilir. Tam şehirde ekran 75–90 milyon
         // üçgendi; uzaktaki binanın "hafif" modeli bile binlerce üçgen. Yükseltmek ayrıntıyı uzağa taşır, FPS düşer.
-        public const float UzakBinaGecis = 0.03f;
+        public const float UzakBinaGecis = 0.05f;   // u74: 0,03 → 0,05 (Yüksek'te 5 bin bina hâlâ "hafif" modeldeydi, karede 450 bin çizim)
         // Şablondaki çocuk sırası (adlar "<ad>_<grup>"): CatiKaldir "_Cati" ve "_Ic" ile biten çocukları arar
         static readonly string[] GrupSirasi = { "Govde", "Duvar_On", "Duvar_Sag", "Duvar_Arka", "Duvar_Sol", "Cati", "Ic", "Ampul", "Poset", "Kepenk" };
 
