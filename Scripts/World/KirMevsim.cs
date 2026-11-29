@@ -200,9 +200,9 @@ namespace KuryeTycoon
 
         static readonly Color Kahve = new Color(0.50f, 0.44f, 0.33f);
         static readonly Color Saman = new Color(0.74f, 0.68f, 0.40f);
-        static readonly Color Turuncu = new Color(0.86f, 0.52f, 0.20f);
-        static readonly Color Kizil = new Color(0.84f, 0.38f, 0.16f);   // u78: koyu kızıl yerine pas turuncusu (örnek diorama)
-        static readonly Color Sari = new Color(0.88f, 0.72f, 0.26f);
+        static readonly Color Turuncu = new Color(0.93f, 0.50f, 0.13f);   // u78: örnek diorama
+        static readonly Color Kizil = new Color(0.86f, 0.40f, 0.12f);   // u78: koyu kızıl yerine pas turuncusu (örnek diorama)
+        static readonly Color Sari = new Color(0.90f, 0.68f, 0.20f);
 
         /// <summary>Bitkinin mevsimdeki rengi (asıl renkten). tohum: aynı türden ağaçlar farklı sonbahar renkleri alsın.</summary>
         public static Color Mevsim(string etiket, Color asil, float[] w, int tohum)
@@ -218,7 +218,7 @@ namespace KuryeTycoon
             else
             {
                 int k = Mathf.Abs(tohum) % 3;
-                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.85f);   // u76: 0,62 → 0,85 (BoyaliYaprak.shader ile aynı)
+                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.92f);   // u78: 0,85 → 0,92 (BoyaliYaprak.shader ile aynı)
             }
             Color kis = Color.Lerp(asil, Kahve, cim ? 0.45f : 0.62f);
             Color c = taze * w[KirDurum.Taze] + yaz * w[KirDurum.Yaz] + kurak * w[KirDurum.Kurak] + sonbahar * w[KirDurum.Sonbahar] + kis * w[KirDurum.Kis];

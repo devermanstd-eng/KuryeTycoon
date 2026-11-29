@@ -50,6 +50,90 @@ namespace KuryeTycoon
         static readonly Parca[] parcalar = new Parca[6];   // 0–4 yaprak renkleri, 5 gövde
         static System.Random rng;
 
+        // ---------------------------------------------------------------- boyalı taç (u79)
+        // Örnek dioramadaki gibi: taçlar alçak poligonlu ikosahedron yerine küme küme küçük yaprak kartları
+        // (KuryeTycoon/BoyaliYaprak; kartın biçimi, küresel ışık ve mevsim rengi gölgelendiricide). İki kart grubu: yapraklı
+        // (mevsimle sararır; ağaç başına çeşit köşede) ve iğne yapraklı (her mevsim yeşil).
+        class Kartlar
+        {
+            public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(), merkez = new List<Vector3>();
+            public readonly List<Vector4> uv = new List<Vector4>();
+            public readonly List<Color32> c = new List<Color32>();
+            public readonly List<int> t = new List<int>();
+        }
+        // kartlar 12 × 12 karelik parçalara bölünür: tek dev mesh her karede (gölgede de) bütünüyle çiziliyordu
+        static Dictionary<long, Kartlar> yaprakKart, igneKart;
+        const float KartParca = 12f;
+        static Kartlar KartAl(Dictionary<long, Kartlar> d, Vector3 p)
+        {
+            long k = ((long)Mathf.FloorToInt(p.x / KartParca) + 1000) << 20 | (long)(Mathf.FloorToInt(p.y / KartParca) + 1000);
+            if (!d.TryGetValue(k, out var kt)) { kt = new Kartlar(); d[k] = kt; }
+            return kt;
+        }
+        static float kartCarpan = 1f;      // kentten uzakta daha az kart (kamera az görür)
+        static int agacCesit;              // o an kurulan ağacın sonbahar çeşidi (0–2)
+        static readonly Vector3[] TonCarpan =
+        {
+            new Vector3(0.82f, 0.86f, 0.86f), new Vector3(1f, 1f, 1f), new Vector3(1.12f, 1.0f, 0.92f),
+            new Vector3(1f, 1f, 1f), new Vector3(1.08f, 1.06f, 1.0f),
+        };
+
+        static float Rs() => (float)rng.NextDouble() * 2f - 1f;
+        static Vector3 RastgeleYon()
+        {
+            Vector3 p;
+            do p = new Vector3(Rs(), Rs(), Rs()); while (p.sqrMagnitude > 1f || p.sqrMagnitude < 1e-4f);
+            return p;
+        }
+
+        /// <summary>Küre biçimli yaprak kümesi (−Z yukarı): kartlar çoğunlukla yüzeye yakın, dışa bakar; alt yüz basık.</summary>
+        static void KartKume(Dictionary<long, Kartlar> grup, Vector3 m, float r, int adet, int renk)
+        {
+            var k = KartAl(grup, m);
+            float kartBoyu = r * 0.6f;      // örnekteki dolgunluk daha az kartla (orman binlerce ağaç)
+            var tc = TonCarpan[Mathf.Clamp(renk, 0, TonCarpan.Length - 1)];
+            float w = 1.5f + agacCesit;
+            for (int i = 0; i < adet; i++)
+            {
+                var d = RastgeleYon();
+                if (d.z > 0.4f) d.z *= 0.5f;                                   // alt yüz (+Z aşağı) basık
+                float uz = Mathf.Lerp(0.35f, 1f, Mathf.Sqrt((float)rng.NextDouble())) * r;
+                var o = m + d.normalized * uz;
+                var nr = (d.normalized + RastgeleYon() * 0.6f).normalized;
+                var sag = Vector3.Cross(nr, RastgeleYon()).normalized;
+                var ust = Vector3.Cross(nr, sag).normalized;
+                float s = kartBoyu * (0.7f + (float)rng.NextDouble() * 0.6f) * 0.5f;
+                sag *= s; ust *= s;
+                float ton = 0.85f + (float)rng.NextDouble() * 0.3f;
+                float rr = ton * tc.x, gg = ton * tc.y, bb = ton * tc.z;
+                double sans = rng.NextDouble();
+                if (renk != 3 && sans < 0.10) { rr *= 0.62f; bb *= 0.55f; }               // dönmemiş (yeşilimsi)
+                else if (renk != 3 && sans < 0.18) { rr *= 0.72f; gg *= 0.62f; bb *= 0.6f; } // kurumuş (kahve)
+                rr *= 0.85f; gg *= 0.85f; bb *= 0.85f;
+                var col = new Color32((byte)Mathf.Clamp(rr * 255f, 0f, 255f), (byte)Mathf.Clamp(gg * 255f, 0f, 255f), (byte)Mathf.Clamp(bb * 255f, 0f, 255f), (byte)rng.Next(256));
+                int b0 = k.v.Count;
+                k.v.Add(o - sag - ust); k.v.Add(o + sag - ust); k.v.Add(o + sag + ust); k.v.Add(o - sag + ust);
+                k.uv.Add(new Vector4(0f, 0f, r, w)); k.uv.Add(new Vector4(1f, 0f, r, w)); k.uv.Add(new Vector4(1f, 1f, r, w)); k.uv.Add(new Vector4(0f, 1f, r, w));
+                for (int j = 0; j < 4; j++) { k.n.Add(nr); k.merkez.Add(m); k.c.Add(col); }
+                k.t.Add(b0); k.t.Add(b0 + 1); k.t.Add(b0 + 2); k.t.Add(b0); k.t.Add(b0 + 2); k.t.Add(b0 + 3);
+            }
+        }
+
+        /// <summary>Elipsoid taçı (eski ikosahedronun yeri) birkaç kümeye böler: örnekteki gibi kabarık, öbek öbek.</summary>
+        static void BoyaliTac(int renk, Vector3 merkez, Vector3 olcek)
+        {
+            float r = (olcek.x + olcek.y) * 0.5f;
+            int kume = r > 0.2f ? 5 : r > 0.1f ? 3 : 1;
+            var hedef = renk == 3 ? igneKart : yaprakKart;
+            for (int i = 0; i < kume; i++)
+            {
+                var m = kume == 1 ? merkez : merkez + Vector3.Scale(RastgeleYon(), olcek) * 0.5f;
+                float kr = r * (kume == 1 ? 1f : 0.62f) * (0.85f + (float)rng.NextDouble() * 0.3f);
+                int adet = Mathf.Max(12, Mathf.RoundToInt((kume == 1 ? 40 : 55) * kartCarpan));
+                KartKume(hedef, m, kr, adet, renk);
+            }
+        }
+
         // İkosahedron (yuvarlak taç): 12 köşe, 20 yüz
         static readonly Vector3[] ikoV;
         static readonly int[] ikoT =
@@ -88,6 +172,7 @@ namespace KuryeTycoon
             if (!CityMap.Organik || map == null) return;
             rng = new System.Random(tohum);
             for (int i = 0; i < parcalar.Length; i++) parcalar[i] = new Parca();
+            yaprakKart = new Dictionary<long, Kartlar>(); igneKart = new Dictionary<long, Kartlar>();
 
             int seviye = GrafikKalitesi.Seviye;
             float yogunluk = seviye == GrafikKalitesi.Yuksek ? 1f : seviye == GrafikKalitesi.Orta ? 0.75f : 0.5f;
@@ -173,6 +258,8 @@ namespace KuryeTycoon
                         float kenar = Mathf.Clamp01((leke - esik) / 0.05f);     // lekenin kenarında seyrek
                         if (rng.NextDouble() > kenar * 0.9f * yogunluk + 0.03f) continue;
                     }
+                    kartCarpan = u > 20f ? 0.35f : u > 10f ? 0.6f : 1f;
+                    agacCesit = rng.Next(3);
                     bool cam = tepe > 0.9f ? rng.NextDouble() < 0.8 : tepe > 0.35f ? rng.NextDouble() < 0.45 : rng.NextDouble() < 0.12;
                     float boy = 0.85f + (float)rng.NextDouble() * 0.5f;
                     if (cam) Cam(new Vector3(p.x, p.y, Z(p)), boy);
@@ -202,6 +289,7 @@ namespace KuryeTycoon
                     {
                         var p = a + yon * d + dis * 0.1f;
                         if (CityMap.KirYoluYakin(p, 0.3f) || CityMap.KirNehirYakin(p, 0.3f) || CityMap.KenteUzaklik(p) < 1.2f) continue;
+                        agacCesit = rng.Next(3); kartCarpan = 0.8f;
                         Cali(new Vector3(p.x, p.y, Z(p)), 0.8f + (float)rng.NextDouble() * 0.5f);
                         cali++;
                     }
@@ -240,6 +328,7 @@ namespace KuryeTycoon
                         var p = bas + new Vector2(i * 0.5f, j * 0.5f);
                         if (CityMap.KirYoluYakin(p, 0.4f) || CityMap.KirNehirYakin(p, 0.4f)) continue;
                         if (rng.NextDouble() < 0.1) continue;
+                        agacCesit = rng.Next(3); kartCarpan = 0.8f;
                         Meyve(new Vector3(p.x, p.y, Z(p)), 0.85f + (float)rng.NextDouble() * 0.3f);
                         meyve++;
                     }
@@ -275,7 +364,42 @@ namespace KuryeTycoon
                 mr.receiveShadows = true;
                 parcalar[i] = null;
             }
-            Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı.");
+            // u79: boyalı taçlar (yapraklı ve iğne yapraklı) iki mesh
+            var ysh = Shader.Find("KuryeTycoon/BoyaliYaprak");
+            int kartSay = 0;
+            Material[] kartMat = new Material[2];
+            for (int g = 0; g < 2 && ysh != null; g++)
+            {
+                var m = new Material(ysh) { name = g == 0 ? "KirYaprakKart" : "KirIgneKart" };
+                var taban = g == 0 ? YaprakRenk[1] : new Color(0.20f, 0.38f, 0.24f);
+                m.SetColor("_BaseColor", taban);
+                m.SetFloat("_SabitRenk", g == 0 ? 0f : 1f);
+                m.SetFloat("_Dokum", g == 0 ? 1f : 0f);
+                m.SetFloat("_Ruzgar", 0f);             // dünya −Z yukarı: gölgelendiricinin rüzgârı Y yukarı bekler
+                m.SetFloat("_FircaOlcek", 30f);        // dünya birimi 10 m
+                m.renderQueue = 2550;                  // SSAO'dan sonra (taç içi griye boyanmasın)
+                kartMat[g] = m;
+            }
+            for (int g = 0; g < 2 && ysh != null; g++)
+            foreach (var kv in g == 0 ? yaprakKart : igneKart)
+            {
+                var k = kv.Value;
+                if (k.v.Count == 0) continue;
+                kartSay += k.v.Count / 4;
+                var mesh = new Mesh { name = g == 0 ? "KirOrman_BoyaliYaprak" : "KirOrman_BoyaliIgne", indexFormat = IndexFormat.UInt32 };
+                mesh.SetVertices(k.v); mesh.SetNormals(k.n); mesh.SetUVs(0, k.uv); mesh.SetUVs(1, k.merkez); mesh.SetColors(k.c);
+                mesh.SetTriangles(k.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject(g == 0 ? "Ağaç taçları (boyalı)" : "Çam taçları (boyalı)");
+                go.transform.SetParent(kok, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = kartMat[g];
+                mr.shadowCastingMode = seviye == GrafikKalitesi.Dusuk ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                mr.receiveShadows = true;
+            }
+            yaprakKart = null; igneKart = null;
+            Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı.");
         }
 
         // ---------------------------------------------------------------- ağaç geometrileri (−Z yukarı)
@@ -298,6 +422,7 @@ namespace KuryeTycoon
         /// <summary>Yuvarlak taç: rastgele bozulmuş ikosahedron (her ağaç biraz farklı).</summary>
         static void Tac(int renk, Vector3 merkez, Vector3 olcek)
         {
+            if (yaprakKart != null) { BoyaliTac(renk, merkez, olcek); return; }   // u79
             var pr = parcalar[renk];
             var k = new Vector3[12];
             for (int i = 0; i < 12; i++)
@@ -326,6 +451,17 @@ namespace KuryeTycoon
             var pr = parcalar[3];
             float h = 1.25f * boy;                 // ≈ 11–17 m
             Govde(taban, 0.035f, h * 0.2f);
+            if (igneKart != null)
+            {
+                // u79: koni yerine üst üste daralan kart kümeleri (örnekteki fırça darbeli taç)
+                for (int kat = 0; kat < 4; kat++)
+                {
+                    float y = h * (0.28f + kat * 0.19f);
+                    float r = 0.24f * boy * (1f - kat * 0.2f);
+                    KartKume(igneKart, taban + new Vector3(0f, 0f, -y), r, Mathf.Max(10, Mathf.RoundToInt(45 * kartCarpan * (1f - kat * 0.15f))), 3);
+                }
+                return;
+            }
             // Üst üste iki koni (8 kenar)
             for (int kat = 0; kat < 2; kat++)
             {

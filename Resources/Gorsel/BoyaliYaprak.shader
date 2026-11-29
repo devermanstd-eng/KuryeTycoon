@@ -49,6 +49,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
     float4 _KuryeMevsimW;     // ilkbahar (taze), yaz, kurak, sonbahar
     float _KuryeMevsimKis;
     float _KuryeKarOrtu;
+    float4 _KuryeYukari;      // u79: dünyada yukarı (oyun: 0,0,−1; ayarlanmamışsa model uzayının Y'si)
     float _PastelKis;
 
     float BY_Hash(float3 p)
@@ -177,8 +178,9 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 if (top < 0.01) return asil;
                 half3 taze = lerp(asil, half3(asil.r * 0.92h, min(1.0h, asil.g * 1.12h), asil.b * 0.9h), 0.8h);
                 half3 kurak = lerp(asil, half3(0.74h, 0.68h, 0.40h), 0.22h);
-                half3 son = k == 0 ? half3(0.86h, 0.52h, 0.20h) : k == 1 ? half3(0.88h, 0.72h, 0.26h) : half3(0.84h, 0.38h, 0.16h);
-                half3 sonbahar = lerp(asil, son, 0.85h);
+                // u78: örnek dioramanın renkleri (turuncu, altın, koyu turuncu)
+                half3 son = k == 0 ? half3(0.93h, 0.50h, 0.13h) : k == 1 ? half3(0.90h, 0.68h, 0.20h) : half3(0.86h, 0.40h, 0.12h);
+                half3 sonbahar = lerp(asil, son, 0.92h);
                 half3 kisR = lerp(asil, half3(0.50h, 0.44h, 0.33h), 0.62h);
                 return (taze * w.x + asil * w.y + kurak * w.z + sonbahar * w.w + kisR * kis) / top;
             }
@@ -200,11 +202,14 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 o.uv = v.uv.xy;
                 o.color = v.color;
                 float r = max(v.uv.z, 1e-3);
-                o.ic = float4(saturate(length(v.positionOS.xyz - merkez) / r), kn.y, 0, 0);
+                float ustYuz = dot(_KuryeYukari.xyz, _KuryeYukari.xyz) > 0.5 ? dot(o.kureWS, _KuryeYukari.xyz) : kn.y;
+                o.ic = float4(saturate(length(v.positionOS.xyz - merkez) / r), ustYuz, 0, 0);
                 o.fogCoord = ComputeFogFactor(p.positionCS.z);
                 // ağacın sonbahar çeşidi: City3D.SehirMevsimTak ile aynı formül (renderer'ın dünya konumundan)
                 float3 nk = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
                 int cesit = abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3;
+                // u79: birçok ağacı tek mesh'te taşıyan kır ormanı ağaç başına çeşidi köşede verir (TEXCOORD0.w = 1 + çeşit)
+                if (v.uv.w > 0.5) cesit = (int)(v.uv.w - 0.5) % 3;
                 o.mevsim = _SabitRenk > 0.5 ? _BaseColor.rgb : BY_Mevsim(_BaseColor.rgb, cesit);
                 return o;
             }

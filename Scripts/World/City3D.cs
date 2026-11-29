@@ -1930,6 +1930,7 @@ namespace KuryeTycoon
             Shader.SetGlobalVector("_KuryeMevsimW", new Vector4(agirlik[KirDurum.Taze], agirlik[KirDurum.Yaz], agirlik[KirDurum.Kurak], agirlik[KirDurum.Sonbahar]));
             Shader.SetGlobalFloat("_KuryeMevsimKis", agirlik[KirDurum.Kis]);
             Shader.SetGlobalFloat("_KuryeKarOrtu", Mathf.Clamp01(map.KarOrtusu / 0.5f));
+            Shader.SetGlobalVector("_KuryeYukari", new Vector4(0f, 0f, -1f, 0f));   // u79: dünyada yukarı −Z (kar taçların üstünde)
             // Hava kar örtüsünü en fazla 0,55'e çıkarır: burada 0–1'e açılır (tam kar = tam beyaz çatı)
             float kar = Mathf.Clamp01(map.KarOrtusu / 0.5f), islak = map.Islaklik;
             KarKatmaniGuncelle(kar);

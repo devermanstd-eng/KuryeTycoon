@@ -1461,6 +1461,8 @@ namespace KuryeTycoon
                 int tohum = t.ad != null ? t.ad.GetHashCode() : 0;
                 YaprakKartla(h.tek, false, tohum);
                 YaprakKartla(h.hafif, true, tohum);
+                // u79: en uzak görünüm (LOD2, şehir kümelerinde birleşir) de az ve iri kartlı: alçak poligonlu top taç kalmasın
+                YaprakKartla(h.uzak, true, tohum, true);
             }
             return h;
         }
@@ -1805,12 +1807,12 @@ namespace KuryeTycoon
         /// <summary>Kart malzemesi adı öneki: AtolyeKurucu.Malzeme bu adla BoyaliYaprak gölgelendiricisini kurar.</summary>
         public const string YaprakKartOnek = "Pastel_YaprakKart_";
 
-        static void YaprakKartla(MeshVeri v, bool hafif, int tohum)
+        static void YaprakKartla(MeshVeri v, bool hafif, int tohum, bool uzak = false)
         {
             if (v == null || v.malzemeAdlari == null || v.ucgen == null) return;
             var yaprak = new List<int>();
             int enCok = -1, enCokSay = 0;
-            bool dok = false;
+            bool dok = false, igne = false;
             for (int i = 0; i < v.malzemeAdlari.Count && i < v.ucgen.Count; i++)
             {
                 string ad = v.malzemeAdlari[i];
@@ -1818,6 +1820,18 @@ namespace KuryeTycoon
                 yaprak.Add(i);
                 if (ad.Contains("_Dok_")) dok = true;
                 if (v.ucgen[i].Count > enCokSay) { enCokSay = v.ucgen[i].Count; enCok = i; }
+            }
+            // u78: yaprağı olmayan iğne yapraklı (çam, servi) da kartlanır: örnek dioramada sert, koyu koni yok
+            if (yaprak.Count == 0)
+            {
+                for (int i = 0; i < v.malzemeAdlari.Count && i < v.ucgen.Count; i++)
+                {
+                    string ad = v.malzemeAdlari[i];
+                    if (ad == null || !ad.StartsWith("Pastel_Igne_")) continue;
+                    yaprak.Add(i);
+                    if (v.ucgen[i].Count > enCokSay) { enCokSay = v.ucgen[i].Count; enCok = i; }
+                }
+                igne = yaprak.Count > 0;
             }
             if (yaprak.Count == 0 || enCok < 0) return;
 
@@ -1831,7 +1845,7 @@ namespace KuryeTycoon
             Vector3 mn = noktalar[0], mx = noktalar[0];
             foreach (var p in noktalar) { mn = Vector3.Min(mn, p); mx = Vector3.Max(mx, p); }
             var boyut = mx - mn;
-            float C = Mathf.Clamp(Mathf.Max(boyut.x, Mathf.Max(boyut.y, boyut.z)) / 4.5f, 0.35f, 1.4f);
+            float C = Mathf.Clamp(Mathf.Max(boyut.x, Mathf.Max(boyut.y, boyut.z)) / (uzak ? 2.5f : 4.5f), 0.35f, uzak ? 2.5f : 1.4f);
 
             // ızgara kümeleri: merkez (ağırlık merkezi) ve yarıçap (köşelerin ortalama uzaklığı)
             var top = new Dictionary<Vector3Int, (Vector3 t, int n)>();
@@ -1873,12 +1887,15 @@ namespace KuryeTycoon
             foreach (var h in hucreler)
             {
                 var (t, n) = top[h];
-                if (n < 3) continue;
+                if (n < (uzak ? 1 : 3)) continue;
                 var merkez = t / n;
                 float r = Mathf.Clamp(Mathf.Sqrt(uzak2[h] / n) * 1.35f, 0.18f, C * 0.95f);
                 float yogun = Mathf.Min(1f, n / 12f);
-                int adet = Mathf.Clamp(Mathf.RoundToInt(r * r * (hafif ? 16f : 52f) * yogun), hafif ? 3 : 8, hafif ? 40 : 140);
+                // u78: örnek dioramadaki yoğunluk (küme başına ~120 kart, yarıçap ~0,8 m): eskiden 4–6 kat seyrekti, taç iri
+                // kart parçalarından oluşuyordu
+                int adet = Mathf.Clamp(Mathf.RoundToInt(r * r * (hafif ? 50f : 150f) * Mathf.Lerp(0.6f, 1f, yogun)), hafif ? 10 : 30, hafif ? 60 : 150);
                 float kartBoyu = r * (hafif ? 0.62f : 0.42f);
+                if (uzak) { r = Mathf.Max(r, C * 0.5f); adet = Mathf.Clamp(Mathf.RoundToInt(r * r * 10f), 6, 18); kartBoyu = r * 0.8f; }
                 for (int i = 0; i < adet; i++)
                 {
                     var d = Rasgele();
@@ -1916,11 +1933,12 @@ namespace KuryeTycoon
             {
                 string ad = v.malzemeAdlari[i];
                 if (ad.StartsWith("Pastel_Yaprak_") || ad.StartsWith("Pastel_Cizgi") || (ad.StartsWith("Pastel_Kabuk_") && !ad.Contains("_Salin_"))) continue;
+                if (igne && ad.StartsWith("Pastel_Igne_")) continue;
                 yeniUc.Add(v.ucgen[i]);
                 yeniAd.Add(ad);
             }
             yeniUc.Add(kart);
-            yeniAd.Add(YaprakKartOnek + (dok ? "Dok_" : "") + hex);
+            yeniAd.Add(YaprakKartOnek + (igne ? "Igne_" : dok ? "Dok_" : "") + hex);
             v.ucgen = yeniUc;
             v.malzemeAdlari = yeniAd;
         }
@@ -2090,9 +2108,16 @@ namespace KuryeTycoon
                     if (!Application.isPlaying) m.hideFlags = HideFlags.HideAndDontSave;
                     m.enableInstancing = true;
                     Color yr = AddanRenk(ad);
+                    // u79: iğne yapraklının koyu mavi-gri rengi kartlarda kara-gri leke gibi duruyordu: örnekteki yeşile yaklaşır
+                    if (ad.StartsWith(YaprakKartOnek + "Igne_")) yr = Color.Lerp(yr, new Color(0.36f, 0.50f, 0.22f), 0.6f);
                     m.SetColor("_BaseColor", yr);
                     m.SetColor("_Color", yr);
                     m.SetFloat("_Dokum", ad.StartsWith(YaprakKartOnek + "Dok_") ? 1f : 0f);
+                    // u78: iğne yapraklı her mevsim yeşil (sonbaharda turuncuya dönmez); kışın üstü karlı
+                    m.SetFloat("_SabitRenk", ad.StartsWith(YaprakKartOnek + "Igne_") ? 1f : 0f);
+                    // u78: SSAO "AfterOpaque" (dünya birimi 10 m: yarıçap ~0,9 m) taçların içini kara-griye boyuyordu; örnek
+                    // diorama (metre ölçeği) bunu yaşamıyor. Kartlar opaklardan sonra çizilir, ortam kapanması onlara uygulanmaz.
+                    m.renderQueue = 2550;
                     malzemeOnbellek[ad] = m;
                     return m;
                 }
