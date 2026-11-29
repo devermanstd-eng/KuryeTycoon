@@ -1,7 +1,8 @@
 // Kurye Tycoon — Pastel (elle çizilmiş, kâğıt üstü pastel boya) gölgelendiricisi: Bina Atölyesi'nin ürettiği modeller için.
 //  • Dokusuz düz renk; ışık yumuşak (yarım Lambert). Gölge tarafı kararmaz: aydınlık rengin _GolgeRengi katı (varsayılan ~%80,
 //    hafif mor): pembe duvar gölgede gül kurusu olur. Ortam ışığı sıfır olan boş sahnede de böyle.
-//  • Kâğıt tanesi, boya lekesi ve kalem taraması MODEL uzayında (metre) hesaplanır: atölyede (1 birim = 1 m) ve oyunda
+//  • u77 boyalı tarz: kâğıt tanesi yerine uzun fırça darbeleri, ışık / gölge sınırları fırça izi gibi bozuk, gölge mora döner;
+//    kalem taraması malzemede kapalı (AtolyeKurucu.Malzeme). Çizgiler ve darbeler MODEL uzayında (metre) hesaplanır: atölyede (1 birim = 1 m) ve oyunda
 //    (bina küçültülmüş) aynı görünür. Tarama gölgede belirgin, ışıkta çok hafif; uzaklaşınca silinir. Doku dosyası yok.
 //  • Cam modu (_Cam = 1; "Pastel_Cam_" malzemeleri): camın üstünde bir iki beyaz çapraz parlama çizgisi.
 //  • Köşe rengi (COLOR) tabanla çarpılır (atölye mesh'lerinde beyaz).
@@ -232,11 +233,14 @@ Shader "KuryeTycoon/Pastel"
                     taban = lerp(taban, half3(1.0, 1.0, 1.0), bant * 0.75h);
                 }
 
-                // ---- kâğıt: ince tane + büyük sulu boya lekesi (renge hafif açık / koyu oynama)
-                half tane = PS_Gurultu(float3(yuzey * _KagitOlcek, 1.7)) * 0.6h + PS_Gurultu(float3(yuzey * _KagitOlcek * 0.37, 5.3)) * 0.4h;
+                // ---- boya (u77): yüzey ekseninde uzun fırça darbeleri (yatay sürülmüş boya izi) + büyük sulu boya lekesi;
+                //      leke rengi de hafif oynatır (sıcak / soğuk). Eski ince kâğıt tanesi yok (_KagitGuc artık darbe gücü).
+                float2 fy = yuzey * _KagitOlcek * 0.12;
+                half darbe = PS_Gurultu(float3(fy.x * 0.35, fy.y * 2.2, 1.7)) * 0.6h + PS_Gurultu(float3(fy.x * 0.9, fy.y * 5.0, 4.1)) * 0.4h;
                 half leke = PS_Gurultu(po * _LekeOlcek) * 0.65h + PS_Gurultu(po * _LekeOlcek * 2.7 + 11.0) * 0.35h;
-                half taneGorunur = saturate(1.4h - fwidth(yuzey.x * _KagitOlcek) * 0.8h);     // uzakta tane kaybolur (kıpırdamasın)
-                taban *= 1.0h + (tane - 0.5h) * 2.0h * _KagitGuc * taneGorunur + (leke - 0.5h) * 2.0h * _LekeGuc;
+                half darbeGorunur = saturate(1.4h - fwidth(fy.y * 5.0) * 0.6h);              // uzakta darbe kaybolur (kıpırdamasın)
+                taban *= 1.0h + (darbe - 0.5h) * 2.0h * _KagitGuc * darbeGorunur + (leke - 0.5h) * 2.0h * _LekeGuc;
+                taban = max(taban + (leke - 0.5h) * _LekeGuc * half3(0.5h, 0.0h, -0.5h), 0.0h);
 
                 // ---- ışık: yumuşak yarım Lambert. Gölge tarafı aydınlığın _GolgeRengi katı (koyulaşmaz, hafif mora kayar)
                 half3 ortam = max(SampleSH(N), 0.0h) * _Ortam;
@@ -248,16 +252,26 @@ Shader "KuryeTycoon/Pastel"
                 float4 golgeKoord = TransformWorldToShadowCoord(pw);
                 Light gunes = GetMainLight(golgeKoord);
                 half nl = dot(N, gunes.direction);
-                half isik = smoothstep(-_Yumusak, _Yumusak, nl) * gunes.shadowAttenuation * gunes.distanceAttenuation;
+                // fırça izi: ışık / gölge sınırı (yüz kenarı ve düşen gölgenin kenarı) düz değil, boya darbesi gibi bozuk
+                half firca = PS_Gurultu(po * 1.7 + 3.0) - 0.5h;
+                half dogrudan = smoothstep(-_Yumusak, _Yumusak, nl + firca * 0.18h);
+                // bozulma yalnız gölge kenarında (tam ışıkta ve tam gölgede leke çıkmasın)
+                half sa = gunes.shadowAttenuation;
+                half kenar = saturate(sa * (1.0h - sa) * 4.0h);
+                half golgeSiniri = saturate(sa + firca * 0.5h * kenar);
+                half isik = dogrudan * golgeSiniri * gunes.distanceAttenuation;
                 half3 aydinlik = taban * _IsikRengi.rgb * (gunes.color * 0.8h + ortam * 0.5h);
                 half3 golge = aydinlik * _GolgeRengi.rgb;
                 half3 renk = lerp(golge, aydinlik, isik);
 
-                // ---- kalem taraması: ince çapraz çizgiler (titrek); gölgede belirgin, ışıkta çok hafif, uzakta silinir
-                float c = (yuzey.x + yuzey.y) * _TaramaSiklik + (leke - 0.5) * 2.2;
-                half cizgi = 1.0h - smoothstep(_TaramaKalinlik * 0.5h, _TaramaKalinlik * 0.5h + 0.1h, abs(frac(c) - 0.5h));
-                half taramaGorunur = saturate(1.5h - fwidth(c) * 1.4h) * (1.0h - _Cam);
-                renk *= 1.0h - cizgi * ((1.0h - isik) * _TaramaGuc + _IsiktaTarama) * taramaGorunur;
+                // ---- kalem taraması (boyalı tarzda kapalı: _TaramaGuc / _IsiktaTarama 0; eski atölye malzemeleri için duruyor)
+                if (_TaramaGuc + _IsiktaTarama > 0.001h)
+                {
+                    float c = (yuzey.x + yuzey.y) * _TaramaSiklik + (leke - 0.5) * 2.2;
+                    half cizgi = 1.0h - smoothstep(_TaramaKalinlik * 0.5h, _TaramaKalinlik * 0.5h + 0.1h, abs(frac(c) - 0.5h));
+                    half taramaGorunur = saturate(1.5h - fwidth(c) * 1.4h) * (1.0h - _Cam);
+                    renk *= 1.0h - cizgi * ((1.0h - isik) * _TaramaGuc + _IsiktaTarama) * taramaGorunur;
+                }
 
                 // ---- ek ışıklar (sokak lambaları): yumuşak katkı
                 #if defined(_ADDITIONAL_LIGHTS)

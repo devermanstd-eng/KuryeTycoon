@@ -214,7 +214,7 @@ namespace KuryeTycoon
             Color yaz = asil;
             Color kurak = Color.Lerp(asil, Saman, cim ? 0.45f : 0.22f);
             Color sonbahar;
-            if (cim) sonbahar = Color.Lerp(asil, new Color(0.56f, 0.56f, 0.32f), 0.4f);
+            if (cim) sonbahar = Color.Lerp(asil, new Color(0.66f, 0.58f, 0.30f), 0.62f);   // u77: kuru altın-zeytin (0,4 → 0,62; videodaki sonbahar)
             else
             {
                 int k = Mathf.Abs(tohum) % 3;

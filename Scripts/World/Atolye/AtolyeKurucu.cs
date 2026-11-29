@@ -2116,9 +2116,11 @@ namespace KuryeTycoon
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", renk);
             if (m.HasProperty("_Color")) m.SetColor("_Color", renk);
             // Görünüm (Pastel.shader varsayılanları)
-            Ayar(m, "_GolgeRengi", new Color(0.80f, 0.76f, 0.86f, 1f));
-            Ayar(m, "_KagitOlcek", 26f); Ayar(m, "_LekeOlcek", 0.9f); Ayar(m, "_TaramaSiklik", 14f);
-            Ayar(m, "_TaramaGuc", 0.16f); Ayar(m, "_TaramaKalinlik", 0.16f); Ayar(m, "_IsiktaTarama", 0.035f);
+            // u77 boyalı tarz: gölge belirgin mor, ışık sıcak, fırça darbesi ve sulu boya lekesi güçlü, kalem taraması yok
+            Ayar(m, "_GolgeRengi", new Color(0.66f, 0.58f, 0.78f, 1f));
+            Ayar(m, "_IsikRengi", new Color(1.08f, 1.02f, 0.93f, 1f));
+            Ayar(m, "_KagitOlcek", 26f); Ayar(m, "_KagitGuc", 0.09f); Ayar(m, "_LekeOlcek", 0.9f); Ayar(m, "_LekeGuc", 0.10f);
+            Ayar(m, "_TaramaSiklik", 14f); Ayar(m, "_TaramaGuc", 0f); Ayar(m, "_TaramaKalinlik", 0.16f); Ayar(m, "_IsiktaTarama", 0f);
             bool cam = ad.StartsWith("Pastel_Cam") || ad.StartsWith("Pastel_Vitrin");
             Ayar(m, "_Cam", cam ? 1f : 0f);
             // Mevsim kırpması (Pastel.shader: _Dokum): yaprak döken ağaç yaprakları kışın çizilmez, dal karı yalnız kışın çizilir

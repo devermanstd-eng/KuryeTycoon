@@ -16,7 +16,7 @@ MonoBehaviour:
   yalnizAtolye: 1
   sehirYukseltisi: 1
   cevreModelleriniKullan: 1
-  oyundaKalemCizgisi: 1
+  oyundaKalemCizgisi: 0
   cizgiKalinlik: 0.95
   cizgiKoyuluk: 0.85
   ayrintiKoyuluk: 0.5

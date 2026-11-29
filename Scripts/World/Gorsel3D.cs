@@ -328,6 +328,15 @@ namespace KuryeTycoon
             sun.transform.rotation = Quaternion.LookRotation(-toSun, Vector3.up);
 
             sun.color = p.gunes;
+            // u77: mevsimin ışığı (boyalı tarz): sonbaharda güneş sıcak bal rengi, kışın soğuk ve beyaz; gece etkisiz
+            {
+                var w = KirDurum.Agirliklar();
+                float gun = 1f - night;
+                float son = (w[KirDurum.Sonbahar] + w[KirDurum.Kurak] * 0.35f) * gun, kis = w[KirDurum.Kis] * gun;
+                var carpan = Color.Lerp(Color.white, new Color(1.0f, 0.93f, 0.84f), son * 0.7f);
+                carpan = Color.Lerp(carpan, new Color(0.90f, 0.95f, 1.06f), kis * 0.7f);
+                sun.color = new Color(sun.color.r * carpan.r, sun.color.g * carpan.g, sun.color.b * carpan.b);
+            }
             sun.intensity = p.siddet;
             sun.shadowStrength = p.golge;
 
