@@ -83,6 +83,27 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Deneme: Mevsim/Kış")] static void MevsimKis() => Mevsim(KirDurum.Kis);
         [MenuItem("Kurye Tycoon/Deneme: Mevsim/Takvime göre")] static void MevsimTakvim() => Mevsim(-1);
 
+        // Görünüm denemesi (u78): havayı güneşliye, saati öğlene ya da akşamüstüne çeker (oyun açıkken; kayıt bir sonraki
+        // otomatik kayıtta bu hâliyle yazılır)
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Güneşli")]
+        static void HavaGunesli()
+        {
+            if (WeatherSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            WeatherSystem.I.Restore(WeatherKind.Gunesli);
+            Debug.Log("Kurye Tycoon: hava güneşli (deneme)");
+        }
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 11:00")] static void Saat11() => Saat(11f);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 16:30")] static void Saat1630() => Saat(16.5f);
+
+        static void Saat(float saat)
+        {
+            var c = GameClock.I;
+            if (c == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            float gun = Mathf.Floor(c.TotalMinutes / 1440f) * 1440f;
+            c.RestoreTime(gun + saat * 60f, c.StartDay);
+            Debug.Log("Kurye Tycoon: saat " + saat.ToString("0.0") + " (deneme)");
+        }
+
         static void Mevsim(int durum)
         {
             KirDurum.Zorla = durum;

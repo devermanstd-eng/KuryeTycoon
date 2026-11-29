@@ -48,10 +48,16 @@ namespace KuryeTycoon
 
         const int Kisa = 0, Uzun = 1, Tohum = 2, Egr = 3, Cicek0 = 4, TurSayisi = 7;   // 4–6: üç çiçek karışımı
 
-        Mesh[] meshler, kartMeshler;
-        Material malzeme, kartMalzeme;
-        Mesh[] Meshler => Gercekci && kartMalzeme != null ? kartMeshler : meshler;
+        Mesh[] meshler, kartMeshler, boyaliMeshler;
+        Material malzeme, kartMalzeme, otKuru, otYesil;
+        /// <summary>(u78) Boyalı tarz: örnek dioramadaki gibi fırça darbeli ot öbekleri (KuryeTycoon/BoyaliYaprak, _Bicim = 1).
+        /// Varsayılan; "gerçekçi çim" denemesi seçilirse o.</summary>
+        bool Boyali => !(Gercekci && kartMalzeme != null) && otKuru != null;
+        Mesh[] Meshler => Boyali ? boyaliMeshler : Gercekci && kartMalzeme != null ? kartMeshler : meshler;
         Material Malzeme => Gercekci && kartMalzeme != null ? kartMalzeme : malzeme;
+        // boyalı mesh model uzayında Y yukarı (gölgelendiricinin rüzgârı ve küresel normali öyle bekler); örneğin matrisine eklenir
+        static readonly Matrix4x4 YukariDondur = Matrix4x4.Rotate(Quaternion.Euler(-90f, 0f, 0f));   // +Y → −Z (dünyada yukarı)
+        bool onbellekBoyali;
         CityMap map;
         float[,] sehirAgirlik;                 // şehir karesinin çim ağırlığı (0–1), bir kez hesaplanır
         readonly HashSet<Vector2Int> kirDolu = new HashSet<Vector2Int>();   // banliyö evleri
@@ -99,6 +105,33 @@ namespace KuryeTycoon
                 c.kartMeshler[Cicek0 + 2] = KartObegi(167, new[] { 7, 1, 7, 1 }, 0.85f);
             }
             else Debug.LogWarning("Kurye Tycoon: gerçekçi çim (CimKart) gölgelendiricisi ya da dokusu yok; stilize çim kullanılır.");
+            // (u78) Boyalı ot öbekleri: kuru (altın) ve yeşil iki malzeme; renkleri mevsime göre MalzemeyiAyarla verir
+            var bsh = Shader.Find("KuryeTycoon/BoyaliYaprak");
+            if (bsh != null)
+            {
+                Material OtMalzeme(string ad)
+                {
+                    var m = new Material(bsh) { name = ad, enableInstancing = true };
+                    m.SetFloat("_Bicim", 1f);
+                    m.SetFloat("_SabitRenk", 1f);
+                    m.SetFloat("_SapSayisi", 5f);
+                    m.SetFloat("_FircaOlcek", 30f);      // dünya birimi 10 m: örnekteki 3'ün karşılığı
+                    m.SetFloat("_Ruzgar", 0.12f);
+                    m.SetFloat("_OrtamGuc", 0.35f);
+                    // SSAO "AfterOpaque" (u75) bütün opak görüntüyü sonradan karartıyor: zemine yapışık ince ot yaprakları neredeyse
+                    // kara çıkıyordu. Öbekler opaklardan sonra çizilir (kesik kenar, derinlik yazar; AO onlara uygulanmaz).
+                    m.renderQueue = 2550;
+                    return m;
+                }
+                c.otKuru = OtMalzeme("Cim_BoyaliKuru");
+                c.otYesil = OtMalzeme("Cim_BoyaliYesil");
+                c.boyaliMeshler = new Mesh[TurSayisi];
+                c.boyaliMeshler[Kisa] = BoyaliObek(211, 4, 0.60f, 1.00f);
+                c.boyaliMeshler[Uzun] = BoyaliObek(223, 4, 0.75f, 1.00f);
+                c.boyaliMeshler[Tohum] = BoyaliObek(237, 3, 0.80f, 1.00f);
+                c.boyaliMeshler[Egr] = BoyaliObek(247, 4, 0.65f, 1.00f);
+                for (int i = 0; i < 3; i++) c.boyaliMeshler[Cicek0 + i] = BoyaliObek(261 + i * 7, 4, 0.55f, 0.95f);
+            }
             if (banliyoEvleri != null)
                 foreach (var p in banliyoEvleri) c.kirDolu.Add(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y)));
         }
@@ -109,6 +142,9 @@ namespace KuryeTycoon
             if (I == this) I = null;
             if (meshler != null) foreach (var m in meshler) if (m != null) Destroy(m);
             if (kartMeshler != null) foreach (var m in kartMeshler) if (m != null) Destroy(m);
+            if (boyaliMeshler != null) foreach (var m in boyaliMeshler) if (m != null) Destroy(m);
+            if (otKuru != null) Destroy(otKuru);
+            if (otYesil != null) Destroy(otYesil);
             if (malzeme != null) Destroy(malzeme);
             if (kartMalzeme != null) Destroy(kartMalzeme);
         }
@@ -216,6 +252,12 @@ namespace KuryeTycoon
                 if (!Uygun(p, out float z, out float yogun, out bool kir)) continue;
                 float h = Hash(x, y, n * 3 + 3);
                 if (h > yogun) continue;
+                // u78 boyalı: örnek dioramadaki gibi öbek öbek (aralarda zemin görünür), halı gibi düz örtü değil
+                if (onbellekBoyali)
+                {
+                    float obek = Mathf.PerlinNoise(p.x * 0.9f + 21f, p.y * 0.9f + 5f) * 0.7f + Mathf.PerlinNoise(p.x * 2.6f + 3f, p.y * 2.6f + 11f) * 0.3f;
+                    if (Hash(x, y, n * 3 + 5) > obek * 1.7f - 0.25f) continue;
+                }
                 // Çayır yamaları (Manor Lords'taki gibi): uzun ot alanı, kısa çim alanı, eğrelti kümeleri, toprak açıklıkları
                 float uzunAlan = Mathf.PerlinNoise(p.x * 0.16f + 31.7f, p.y * 0.16f + 5.3f) * 0.75f + Mathf.PerlinNoise(p.x * 0.6f + 8.1f, p.y * 0.6f + 77.2f) * 0.25f;
                 float egrAlan = Mathf.PerlinNoise(p.x * 0.22f + 101.3f, p.y * 0.22f + 12.9f);
@@ -229,11 +271,12 @@ namespace KuryeTycoon
                 else t = Hash(x, y, n * 7 + 107) < uzunOran ? Uzun : Kisa;
                 float boy = Mathf.Lerp(BoyMin, BoyMax, Hash(x, y, n * 7 + 109));
                 if (kir) boy *= Mathf.Lerp(0.85f, 1.6f, uzunOran);   // uzun ot alanında bel boyu
-                else boy *= 0.6f;                                    // şehirde biçilmiş çimen
+                else boy *= onbellekBoyali ? 0.9f : 0.6f;            // şehirde biçilmiş çimen (boyalı öbek dizdir, daha uzun)
                 if (t == Egr) boy *= 1.1f;
                 float s = OlcekXY * Mathf.Lerp(0.8f, 1.25f, Hash(x, y, n * 7 + 113));
                 var rot = Quaternion.Euler(0f, 0f, Hash(x, y, n * 7 + 127) * 360f);
-                listeler[t].Add(Matrix4x4.TRS(new Vector3(p.x, p.y, z), rot, new Vector3(s, s, boy)));
+                var mat = Matrix4x4.TRS(new Vector3(p.x, p.y, z), rot, new Vector3(s, s, boy));
+                listeler[t].Add(onbellekBoyali ? mat * YukariDondur : mat);
             }
             for (int i = 0; i < TurSayisi; i++) { v.m[i] = listeler[i].ToArray(); v.toplam += v.m[i].Length; }
             if (onbellek.Count > 3000) onbellek.Clear();   // çok uzun oyunda bellek şişmesin
@@ -277,6 +320,7 @@ namespace KuryeTycoon
             if ((long)(x1 - x0 + 1) * (y1 - y0 + 1) > 2500) return;   // çok geniş görüş: çim zaten görünmez
 
             buKareUretilen = 0;
+            if (onbellekBoyali != Boyali) { onbellek.Clear(); onbellekBoyali = Boyali; }   // boyalı / eski çim arası geçiş
             // Yakına öncelik: kameranın baktığı noktaya kadar tam yoğunluk, ötesinde uzaklıkla incelir
             var cp = cam.transform.position;
             var orta = cam.ScreenPointToRay(new Vector2(px.center.x, px.center.y));
@@ -319,7 +363,8 @@ namespace KuryeTycoon
         }
 
         void Ciz(int tur, int n) =>
-            Graphics.DrawMeshInstanced(Meshler[tur], 0, Malzeme, tampon, n, null, ShadowCastingMode.Off, true, gameObject.layer);
+            Graphics.DrawMeshInstanced(Meshler[tur], 0, Boyali ? (tur == Uzun || tur == Tohum ? otKuru : otYesil) : Malzeme, tampon, n,
+                null, ShadowCastingMode.Off, true, gameObject.layer);
 
         // ------------------------------------------------------------------ mevsim ve rüzgâr
 
@@ -386,6 +431,7 @@ namespace KuryeTycoon
                 malzeme.SetVector("_RuzgarYon", new Vector4(Mathf.Cos(aci), Mathf.Sin(aci), 0f, 0f));
             }
             malzeme.SetFloat("_Gorunum", gorunum);
+            if (Boyali) BoyaliAyarla();
             if (kartMalzeme != null && Gercekci)
             {
                 // Kart gölgelendiricisi aynı mevsim / rüzgâr / kar ayarlarını kullanır
@@ -393,6 +439,74 @@ namespace KuryeTycoon
                 foreach (var ad in SayiAdlari) kartMalzeme.SetFloat(ad, malzeme.GetFloat(ad));
                 kartMalzeme.SetVector("_RuzgarYon", malzeme.GetVector("_RuzgarYon"));
             }
+        }
+
+        // ------------------------------------------------------------------ boyalı ot (u78)
+
+        // KirDurum sırası: taze, yaz, kurak, sonbahar, kış. Yaz değerleri örnek dioramanınki (kuru ot, yeşil ot).
+        static readonly Color[] BoyaliYesil =
+        {
+            new Color(0.44f, 0.60f, 0.20f), new Color(0.40f, 0.52f, 0.18f), new Color(0.54f, 0.54f, 0.22f),
+            new Color(0.50f, 0.50f, 0.20f), new Color(0.42f, 0.46f, 0.30f),
+        };
+        static readonly Color[] BoyaliKuru =
+        {
+            new Color(0.64f, 0.64f, 0.30f), new Color(0.78f, 0.62f, 0.32f), new Color(0.82f, 0.66f, 0.34f),
+            new Color(0.82f, 0.58f, 0.28f), new Color(0.62f, 0.56f, 0.42f),
+        };
+
+        void BoyaliAyarla()
+        {
+            var w = KirDurum.Agirliklar();
+            Color y = Color.black, k = Color.black;
+            for (int i = 0; i < 5; i++) { y += BoyaliYesil[i] * w[i]; k += BoyaliKuru[i] * w[i]; }
+            y.a = 1f; k.a = 1f;
+            otYesil.SetColor("_BaseColor", y);
+            otKuru.SetColor("_BaseColor", k);
+            float r = 0.06f + malzeme.GetFloat("_RuzgarGuc") * 0.08f;
+            otYesil.SetFloat("_Ruzgar", r);
+            otKuru.SetFloat("_Ruzgar", r * 1.2f);
+        }
+
+        /// <summary>
+        /// Boyalı ot lekesi (Y yukarı, yarıçap 1, boy 1): birkaç öbek, her biri tabandan dikilen üç çapraz kart (örnek dioramadaki
+        /// KartYapici.Obek ile aynı köşe verisi: uv.z boy, TEXCOORD1 öbek tabanı, COLOR.a kart tohumu).
+        /// </summary>
+        static Mesh BoyaliObek(int tohum, int obekSayisi, float boyMin, float boyMax)
+        {
+            var rng = new System.Random(tohum);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector4>();
+            var kume = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
+            for (int o = 0; o < obekSayisi; o++)
+            {
+                float a = R(rng) * Mathf.PI * 2f, u = Mathf.Sqrt(R(rng)) * 0.75f;
+                var taban = new Vector3(Mathf.Cos(a) * u, -0.02f, Mathf.Sin(a) * u);
+                float boy = Mathf.Lerp(boyMin, boyMax, R(rng));
+                float gen = boy * Mathf.Lerp(0.75f, 1.0f, R(rng));
+                float aci0 = R(rng) * 180f;
+                for (int i = 0; i < 3; i++)
+                {
+                    var yon = Quaternion.Euler(0f, aci0 + i * 60f, 0f) * Vector3.right;
+                    var egim = new Vector3(R(rng) * 2f - 1f, 0f, R(rng) * 2f - 1f) * 0.15f;
+                    var ust = (Vector3.up + egim).normalized * boy * 0.5f;
+                    var sag = yon * gen * 0.5f;
+                    var orta = taban + ust;
+                    float ton = 0.85f + R(rng) * 0.3f;
+                    var renk = new Color(ton, ton * (0.95f + R(rng) * 0.1f), ton * 0.95f, R(rng));
+                    renk = new Color(renk.r * 0.85f, renk.g * 0.85f, renk.b * 0.85f, renk.a);
+                    var nr = Vector3.Cross(sag, ust).normalized;
+                    int k = v.Count;
+                    v.Add(orta - sag - ust); v.Add(orta + sag - ust); v.Add(orta + sag + ust); v.Add(orta - sag + ust);
+                    uv.Add(new Vector4(0, 0, boy, 0)); uv.Add(new Vector4(1, 0, boy, 0)); uv.Add(new Vector4(1, 1, boy, 0)); uv.Add(new Vector4(0, 1, boy, 0));
+                    for (int j = 0; j < 4; j++) { n.Add(nr); kume.Add(taban); c.Add(renk); }
+                    t.Add(k); t.Add(k + 1); t.Add(k + 2); t.Add(k); t.Add(k + 2); t.Add(k + 3);
+                }
+            }
+            var m = new Mesh { name = "Cim_BoyaliObek_" + tohum };
+            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetUVs(1, kume); m.SetColors(c);
+            m.SetTriangles(t, 0);
+            m.bounds = new Bounds(new Vector3(0f, 0.5f, 0f), new Vector3(2.4f, 1.4f, 2.4f));
+            return m;
         }
 
         // ------------------------------------------------------------------ mesh üretimi

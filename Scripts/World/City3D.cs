@@ -1933,6 +1933,7 @@ namespace KuryeTycoon
             // Hava kar örtüsünü en fazla 0,55'e çıkarır: burada 0–1'e açılır (tam kar = tam beyaz çatı)
             float kar = Mathf.Clamp01(map.KarOrtusu / 0.5f), islak = map.Islaklik;
             KarKatmaniGuncelle(kar);
+            OrganikZemin.Renkle(map);     // u78: zemin dokusundaki çimen de mevsime uysun (değişmediyse hemen döner)
             var karRenk = new Color(0.93f, 0.95f, 0.98f);
             foreach (var (m, etiket, asil, tohum) in mevsimBoyali)
             {

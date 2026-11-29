@@ -189,7 +189,7 @@ namespace KuryeTycoon
             t.sicaklik += son * 3f - kis * 11f + taze * 1f;
             t.doygunluk += son * 3f + taze * 5f - kis * 12f;
             t.kontrast += son * 3f;
-            t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.42f, 0.36f, 0.60f), son * 0.6f);
+            t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.40f, 0.34f, 0.62f), son * 0.8f);   // u78: örnek diorama
             t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.36f, 0.45f, 0.64f), kis * 0.6f);
             t.parlakTonu = Color.Lerp(t.parlakTonu, new Color(0.60f, 0.54f, 0.46f), son * 0.35f);
             t.parlakTonu = Color.Lerp(t.parlakTonu, new Color(0.52f, 0.54f, 0.58f), kis * 0.5f);

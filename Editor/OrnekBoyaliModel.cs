@@ -93,7 +93,15 @@ namespace KuryeTycoon.EditorTools
             CaliKur(kok, new Vector3(-1.6f, 0f, -4.4f), 0.9f, turuncu, rng);
             CaliKur(kok, new Vector3(1.8f, 0f, -5.6f), 0.7f, yesil, rng);
 
-            // ---- otlar: patikadan ve raydan uzakta, öbek öbek
+            // ---- evler: oyundaki Bina Atölyesi tasarımları (oyundaki boyayla: Pastel, kalem çizgisi yok)
+            Shader.SetGlobalFloat("_PastelCizgiGizle", 1f);
+            evler.Clear();
+            EvKur(kok, "bahceli_ev", new Vector3(4.0f, 0f, 10.5f), 200f);
+            EvKur(kok, "kucuk_ev", new Vector3(-3.0f, 0f, 11.0f), 170f);
+            EvKur(kok, "fachwerk_ev", new Vector3(10.0f, 0f, 8.0f), 225f);
+            EvKur(kok, "dutch_gable", new Vector3(-9.5f, 0f, 8.5f), 145f);
+
+            // ---- otlar: patikadan, raydan ve evlerden uzakta, öbek öbek
             OtlarKur(kok, kuruOt, yesilOt, rng);
 
             // ---- ışık, ortam, son işlem, kamera
@@ -245,6 +253,35 @@ namespace KuryeTycoon.EditorTools
             Parca(kok, "Çalı", k.Mesh("Ornek_Cali"), m, ShadowCastingMode.On);
         }
 
+        // ------------------------------------------------------------------ evler
+
+        static readonly List<Vector3> evler = new List<Vector3>();
+
+        /// <summary>Bina Atölyesi tasarımını (Resources/Atolye/Tasarimlar) oyundaki gibi kurar; önü kameraya döner.</summary>
+        static void EvKur(Transform kok, string ad, Vector3 yer, float aci)
+        {
+            if (AtolyeKurucu.Kut == null) { Debug.LogWarning("Kurye Tycoon · örnek: parça kütüphanesi okunamadı"); return; }
+            var json = AtolyeUretici.TasarimJson(ad);
+            var t = AtolyeKurucu.TasarimOku(json);
+            if (t == null) { Debug.LogWarning("Kurye Tycoon · örnek: tasarım yok: " + ad); return; }
+            var go = new GameObject("Ev · " + ad);
+            go.transform.SetParent(kok, false);
+            try { AtolyeUretici.Doldur(go, t, false); }
+            catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · örnek: " + ad + " kurulamadı: " + ex); }
+            Object.DestroyImmediate(t);
+            go.transform.localPosition = yer;
+            go.transform.localRotation = Quaternion.Euler(0f, aci, 0f);
+            go.transform.localScale = Vector3.one * 0.45f; // diorama ölçeği: ağaçlar 3–4 m, evler oyunda ~10 m
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.receiveShadows = true; }
+            evler.Add(yer);
+        }
+
+        static bool EveYakin(float x, float z)
+        {
+            foreach (var e in evler) if ((new Vector2(x, z) - new Vector2(e.x, e.z)).sqrMagnitude < 3.2f * 3.2f) return true;
+            return false;
+        }
+
         // ------------------------------------------------------------------ ot
 
         static void OtlarKur(Transform kok, Material kuru, Material yesil, System.Random rng)
@@ -254,7 +291,7 @@ namespace KuryeTycoon.EditorTools
             for (int deneme = 0; deneme < 20000 && konan < 2200; deneme++)
             {
                 float x = ((float)rng.NextDouble() - 0.5f) * 18f, z = ((float)rng.NextDouble() - 0.5f) * 18f;
-                if (Patika(x, z) < 0.45f || Ray(x, z) < 0.95f) continue;
+                if (Patika(x, z) < 0.45f || Ray(x, z) < 0.95f || EveYakin(x, z)) continue;
                 // öbekler: gürültünün yüksek olduğu yerlerde sık
                 float yogun = Mathf.PerlinNoise(x * 0.7f + 21f, z * 0.7f + 5f);
                 if ((float)rng.NextDouble() > yogun * 1.4f - 0.2f) continue;
@@ -324,7 +361,7 @@ namespace KuryeTycoon.EditorTools
             var dof = prof.Add<DepthOfField>(true);
             // maket bulanıklığı: odaktan uzaklaşan arka plan yumuşar (Bokeh bu ölçekte her yeri bulanıklaştırıyordu)
             dof.mode.Override(DepthOfFieldMode.Gaussian);
-            dof.gaussianStart.Override(10.5f); dof.gaussianEnd.Override(20f); dof.gaussianMaxRadius.Override(1.2f);
+            dof.gaussianStart.Override(16f); dof.gaussianEnd.Override(28f); dof.gaussianMaxRadius.Override(1.2f);
             dof.highQualitySampling.Override(true);
             vol.sharedProfile = prof;
 
@@ -335,8 +372,8 @@ namespace KuryeTycoon.EditorTools
                 var cGo = new GameObject("Main Camera") { tag = "MainCamera" };
                 cam = cGo.AddComponent<Camera>();
             }
-            cam.transform.position = new Vector3(-4.6f, 6.2f, -4.4f);
-            cam.transform.LookAt(new Vector3(0.4f, 0.3f, 0.6f));
+            cam.transform.position = new Vector3(-6.5f, 9.0f, -7.0f);
+            cam.transform.LookAt(new Vector3(1.0f, 0.5f, 3.0f));
             cam.fieldOfView = 38f;
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 100f;

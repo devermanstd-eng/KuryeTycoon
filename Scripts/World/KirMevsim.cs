@@ -201,7 +201,7 @@ namespace KuryeTycoon
         static readonly Color Kahve = new Color(0.50f, 0.44f, 0.33f);
         static readonly Color Saman = new Color(0.74f, 0.68f, 0.40f);
         static readonly Color Turuncu = new Color(0.86f, 0.52f, 0.20f);
-        static readonly Color Kizil = new Color(0.72f, 0.28f, 0.18f);
+        static readonly Color Kizil = new Color(0.84f, 0.38f, 0.16f);   // u78: koyu kızıl yerine pas turuncusu (örnek diorama)
         static readonly Color Sari = new Color(0.88f, 0.72f, 0.26f);
 
         /// <summary>Bitkinin mevsimdeki rengi (asıl renkten). tohum: aynı türden ağaçlar farklı sonbahar renkleri alsın.</summary>

@@ -24,6 +24,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
         _SapSayisi("Ot: kartta sap sayısı", Float) = 7
         _Ruzgar("Rüzgâr", Range(0, 0.2)) = 0.04
         _Dokum("Yaprak döken (1) / her dem yeşil (0)", Float) = 0
+        [Toggle] _SabitRenk("Renk koddan (mevsim formülü yok; Cim her mevsim kendisi verir)", Float) = 0
         [HDR] _EmissionColor("Işıma", Color) = (0, 0, 0, 1)
         [HideInInspector] _Color("Renk (eski)", Color) = (1, 1, 1, 1)
     }
@@ -40,6 +41,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
         float _SapSayisi;
         half _Ruzgar;
         half _Dokum;
+        half _SabitRenk;
         half4 _EmissionColor;
         half4 _Color;
     CBUFFER_END
@@ -109,6 +111,8 @@ Shader "KuryeTycoon/BoyaliYaprak"
     float3 BY_Ruzgar(float3 po, float3 merkez)
     {
         float faz = dot(merkez, float3(1.7, 0.3, 2.3));
+        // çoğaltılmış çizimde (Cim) her öbek aynı mesh: faz nesnenin dünya konumundan da gelsin
+        faz += dot(float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23), float3(5.3, 3.7, 4.1));
         float t = _Time.y;
         float s = sin(t * 1.3 + faz) * 0.6 + sin(t * 2.9 + faz * 1.7) * 0.4;
         float pay = saturate(po.y * 0.35);
@@ -173,7 +177,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 if (top < 0.01) return asil;
                 half3 taze = lerp(asil, half3(asil.r * 0.92h, min(1.0h, asil.g * 1.12h), asil.b * 0.9h), 0.8h);
                 half3 kurak = lerp(asil, half3(0.74h, 0.68h, 0.40h), 0.22h);
-                half3 son = k == 0 ? half3(0.86h, 0.52h, 0.20h) : k == 1 ? half3(0.88h, 0.72h, 0.26h) : half3(0.72h, 0.28h, 0.18h);
+                half3 son = k == 0 ? half3(0.86h, 0.52h, 0.20h) : k == 1 ? half3(0.88h, 0.72h, 0.26h) : half3(0.84h, 0.38h, 0.16h);
                 half3 sonbahar = lerp(asil, son, 0.85h);
                 half3 kisR = lerp(asil, half3(0.50h, 0.44h, 0.33h), 0.62h);
                 return (taze * w.x + asil * w.y + kurak * w.z + sonbahar * w.w + kisR * kis) / top;
@@ -201,7 +205,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 // ağacın sonbahar çeşidi: City3D.SehirMevsimTak ile aynı formül (renderer'ın dünya konumundan)
                 float3 nk = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
                 int cesit = abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3;
-                o.mevsim = BY_Mevsim(_BaseColor.rgb, cesit);
+                o.mevsim = _SabitRenk > 0.5 ? _BaseColor.rgb : BY_Mevsim(_BaseColor.rgb, cesit);
                 return o;
             }
 
@@ -230,8 +234,11 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 if (_Bicim > 0.5)
                 {
                     half h = saturate(i.uv.y);
-                    ton = lerp(koyu, orta, smoothstep(0.0h, 0.6h, h));
+                    // u78: ot dibi çok koyuydu (oyunda öbekler kara diken gibi görünüyordu): dip yarı yarıya orta tona
+                    ton = lerp(lerp(koyu, orta, 0.5h), orta, smoothstep(0.0h, 0.45h, h));
                     ton = lerp(ton, parlak, smoothstep(0.55h, 1.0h, h) * isik);
+                    // kar: otun üst yarısı beyazlar, dibi kahve-yeşil kalır
+                    ton = lerp(ton, half3(0.93h, 0.95h, 0.98h), saturate(_KuryeKarOrtu) * smoothstep(0.25h, 0.9h, h) * 0.85h);
                 }
                 else
                 {
@@ -245,7 +252,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 }
                 ton *= i.color.rgb * 1.12h;
 
-                half golgeMiktar = 1.0h - smoothstep(0.25h, 0.55h, isik);
+                half golgeMiktar = (1.0h - smoothstep(0.25h, 0.55h, isik)) * (_Bicim > 0.5 ? 0.6h : 1.0h);
                 half3 renk = lerp(ton * gunes.color, ton * golgeRengi * 1.6h, golgeMiktar * 0.75h);
 
                 half3 ortam = max(SampleSH(N), 0.0h);
