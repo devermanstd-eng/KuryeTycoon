@@ -53,6 +53,7 @@ namespace KuryeTycoon
             }
 
             AkilliBorc();
+            if (FaturaDahil && Faturalar.Etkin) Faturalar.I.TestBotu(Eylem);   // u83: faturalar (oyuncu gibi öder, gerekirse tefeci)
             AkilliKurumsal();
             // Kurye açığı çok büyükse gün içinde de alır (oyuncu bildirimleri görüp İşe Alım'a bakar)
             if (clk.Hour >= 9 && clk.Hour <= 20) AkilliIseAlim(true);

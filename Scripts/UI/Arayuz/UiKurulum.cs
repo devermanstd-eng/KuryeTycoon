@@ -377,6 +377,10 @@ namespace KuryeTycoon
                 float tahminDk = 1440f / (dkGun * TestModu.Hiz) * 0.85f * TestModu.HedefGun / 60f;
                 y.Kucuk($"Zorluk: yukarıdaki seçim ({Difficulty.Name(setupDifficulty)}). Tahmini süre: ~{Mathf.Max(1f, tahminDk):0} dakika " +
                         "(bilgisayar yavaşsa daha uzun). Test sürerken Unity açık kalsın, bilgisayar uyumasın.");
+                y.Onay("Faturalar ve sıfırdan başlangıç dahil (Klasik oyun türünde)", TestModu.FaturaDahil, v => TestModu.FaturaDahil = v);
+                if (TestModu.FaturaDahil)
+                    y.Kucuk("Bot faturaları öder, sıkışınca tefeciye gider. Batınca test durmaz: iflas anı rapora yazılır, açık faturalar silinir ve " +
+                            "oyun sürer. Tecrübe puanın ve rozetlerin kullanılmaz ve değişmez.");
                 y.Dugme("Otomatik testi başlat", () => deferred = () =>
                 {
                     Difficulty.Level = setupDifficulty;

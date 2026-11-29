@@ -101,6 +101,7 @@ namespace KuryeTycoon
 
         public static void Kaydet()
         {
+            if (TestModu.Aktif) return;   // u83: test oyuncunun tecrübesine dokunmaz
             try
             {
                 Directory.CreateDirectory(Application.persistentDataPath);
@@ -110,9 +111,9 @@ namespace KuryeTycoon
         }
 
         /// <summary>Tecrübe etkin mi: Klasik oyunda, otomatik test dışında.</summary>
-        public static bool Etkin => !TestModu.Aktif && Senaryo.Secili == Senaryo.Tur.Klasik;
+        public static bool Etkin => (!TestModu.Aktif || TestModu.FaturaDahil) && Senaryo.Secili == Senaryo.Tur.Klasik;
 
-        public static bool Var(Rozet r) => Etkin && Veri.rozet[(int)r];
+        public static bool Var(Rozet r) => Etkin && !TestModu.Aktif && Veri.rozet[(int)r];   // testte rozet yok (ilk döngü gibi)
 
         /// <summary>
         /// Sıfırdan başlangıç (u83, Bills Must Be Paid'in 1 $'la başlaması gibi): Klasik oyunda kredi yok, kasada cep harçlığı
@@ -165,6 +166,7 @@ namespace KuryeTycoon
         {
             var v = Veri;
             long p = PuanFor(odenen) + Math.Max(0L, ekPuan);
+            if (TestModu.Aktif) return p;   // u83: testte kalıcı bir şey değişmez
             v.puan += p;
             v.toplamPuan += p;
             v.toplamOdenen += Math.Max(0L, odenen);

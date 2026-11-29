@@ -421,6 +421,7 @@ namespace KuryeTycoon
         /// <summary>Döngüyü iflasla kapatır: tecrübe kalıcı olur, kayıt silinir, kurulum ekranına dönülür.</summary>
         public void IflasEt(bool zorunlu)
         {
+            if (TestModu.Aktif) { TestIflas(zorunlu); return; }   // u83: testte kayıt silinmez, oyun sürer
             long p = Tecrube.DonguyuKapat(OdenenDongu, 0, OdenenSayi, true);
             SaveSystem.DeleteSlot(SaveSystem.Slot);
             EventManager.I.Push(new GameEvent(zorunlu ? "İflas" : "İflas başvurusu",
@@ -607,6 +608,95 @@ namespace KuryeTycoon
                 EventManager.I.Notify($"{Tefeci} sabırsızlandı: borç iki haftadır duruyor, payı artık %{TefeciPayi * 100f:0}.");
         }
 
+        // ------------------------------------------------------------------ otomatik test (u83, TestModu.FaturaDahil)
+
+        public readonly List<string> TestIflaslar = new List<string>();
+        int testMasaGunu = -1, testTefeciAlis, testErkenOdeme, testSonGunOdeme, testGecOdeme;
+        long testTefeciToplam;
+
+        /// <summary>Bot yedeği: önümüzdeki <paramref name="gun"/> gün içinde son günü gelen (ve gecikmiş) açık faturalar.</summary>
+        public long YaklasanFatura(int gun)
+        {
+            long t = 0;
+            foreach (var f in Liste) if (!f.kapandi && KalanGun(f) <= gun) t += f.Kalan;
+            return t;
+        }
+
+        /// <summary>
+        /// Test botu (saatte bir): oyuncu gibi öder. Serbest kasa faturanın 1,5 katı + 50 €'yu geçince erken, son gün ya da gecikmişse
+        /// kasa yettiği anda öder. Son gün akşamı (18:00 sonrası) kasa yetmiyorsa ve tefeci açıksa eksiği borç alıp öder.
+        /// Tefeci borcunu kasa rahatlayınca (borç + yaklaşan faturalar + 100 €) kapatır.
+        /// </summary>
+        public void TestBotu(Action<string, string> eylem)
+        {
+            var e = EconomyManager.I;
+            var s = Siradaki;
+            if (s != null)
+            {
+                int kg = KalanGun(s);
+                long free = e.FreeCash;
+                bool rahat = free >= s.Kalan * 3 / 2 + 20000;
+                if (free >= s.Kalan && (rahat || kg <= 0))
+                {
+                    long tutar = s.Kalan;
+                    string ad = s.ad;
+                    if (Ode(s))
+                    {
+                        if (kg > 0) testErkenOdeme++; else if (kg == 0) testSonGunOdeme++; else testGecOdeme++;
+                        eylem("Fatura", $"{ad} ödendi ({Ft(tutar)}, {(kg > 0 ? kg + " gün erken" : kg == 0 ? "son gün" : -kg + " gün gecikmeyle")}) · serbest kasa {Ft(free)}");
+                    }
+                }
+                else if (kg <= 0 && GameClock.I.Hour >= 18 && free < s.Kalan)
+                {
+                    long eksik = s.Kalan - Math.Max(0L, free);
+                    if (TefeciAcik(eksik))
+                    {
+                        long t = TefeciTeklif(eksik);
+                        TefecidenAl(t);
+                        testTefeciAlis++; testTefeciToplam += t;
+                        string ad = s.ad;
+                        long tutar = s.Kalan;
+                        if (Ode(s)) { if (kg == 0) testSonGunOdeme++; else testGecOdeme++; }
+                        eylem("Fatura", $"Kasa yetmedi: {Tefeci}'den {Ft(t)} borç alındı, {ad} ({Ft(tutar)}) ödendi");
+                    }
+                }
+            }
+            if (TefeciBorc > 0 && e.FreeCash >= TefeciBorc + YaklasanFatura(7) + 40000)
+            {
+                long b = TefeciBorc;
+                if (TefeciyeOde()) eylem("Fatura", $"{Tefeci}'nin borcu kapatıldı ({Ft(b)}, bugüne kadar payı {Ft(TefeciKesilen)})");
+            }
+        }
+
+        void TestIflas(bool zorunlu)
+        {
+            int no = 0; long acik = 0;
+            foreach (var f in Liste) if (!f.kapandi && f.sonGun < Gun) { if (no == 0) no = f.no; acik += f.Kalan; f.kapandi = true; }
+            string satir = $"{Gun}. gün: {(zorunlu ? "zorunlu" : "elle")} iflas · {OdenenSayi} fatura ödenmişti ({Ft(OdenenDongu)}, " +
+                           $"{BekleyenTecrube} tecrübe puanı) · ödenemeyen {no}. fatura, açık {Ft(acik)} · kasa {Ft(EconomyManager.I.money)}";
+            TestIflaslar.Add(satir);
+            Telemetry.Add("Fatura: iflas (test)");
+            Telemetry.Line("İFLAS (TEST) " + satir);
+            EventManager.I.Notify("TEST: iflas edilirdi. " + satir + ". Test sürüyor, açık faturalar silindi.");
+        }
+
+        /// <summary>Test özeti (ozet.txt): faturalar, iflaslar, tefeci, tahsilatçı, masaya geçiş.</summary>
+        public void TestOzeti(System.Text.StringBuilder sb)
+        {
+            sb.AppendLine();
+            sb.AppendLine("— FATURALAR (sıfırdan başlangıç) —");
+            sb.AppendLine($"Ödenen: {OdenenSayi} fatura, {Ft(OdenenDongu)} (tecrübe {BekleyenTecrube}) · erken {testErkenOdeme}, son gün {testSonGunOdeme}, gecikmeli {testGecOdeme}" +
+                          (Ozgur ? " · ÖZGÜRLÜK (son fatura ödendi)" : ""));
+            sb.AppendLine($"Tahsilatçının kestiği: {Ft(TahsilatciKesilen)} · tefeci: {testTefeciAlis} kez, toplam {Ft(testTefeciToplam)}, payı {Ft(TefeciKesilen)}" +
+                          (TefeciBorc > 0 ? $", açık borç {Ft(TefeciBorc)}" : ""));
+            sb.AppendLine(KurucuMasada ? $"Kurucu masaya geçti: {(testMasaGunu > 0 ? testMasaGunu + ". gün" : "evet")}" : "Kurucu masaya geçmedi.");
+            sb.AppendLine(TestIflaslar.Count == 0 ? "İflas yok." : $"İFLAS ({TestIflaslar.Count}):");
+            foreach (var x in TestIflaslar) sb.AppendLine("  " + x);
+            sb.AppendLine("Fatura listesi (no · tutar · veriliş → son gün · durum):");
+            foreach (var f in Liste)
+                sb.AppendLine($"  {f.no,2}. {f.ad,-28} {Ft(f.tutar),12} · {f.verilisGunu} → {f.sonGun} · {(f.odenen >= f.tutar ? "ödendi" : f.kapandi ? "İFLASLA SİLİNDİ" : KalanGun(f) < 0 ? "GECİKMİŞ" : "açık")}");
+        }
+
         // ------------------------------------------------------------------ masaya geç (u83)
 
         /// <summary>Kurucu kuryeliği bırakabilmek için gereken (kurucu dışında) kurye sayısı.</summary>
@@ -654,6 +744,7 @@ namespace KuryeTycoon
 
         void MasayaGecti()
         {
+            testMasaGunu = Gun;
             masaBekliyor = false;
             KurucuMasada = true;
             EventManager.I.Push(new GameEvent("Çanta duvarda",
