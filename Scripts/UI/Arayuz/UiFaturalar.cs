@@ -19,18 +19,21 @@ namespace KuryeTycoon
             var e = EconomyManager.I;
             y.KartBasla();
             y.Baslik(f.Ozgur ? "Faturalar · özgürsün" : "Faturalar");
-            y.Yardim("Her hafta bir fatura gelir ve her hafta büyür (×1,45; her 6.'sı büyük fatura). Son gününün sonunda ödenmemişse kasa " +
-                     "yetiyorsa %10 gecikme cezasıyla tahsil edilir, yetmiyorsa haciz: tefeciden borç alırsın ya da iflas edersin.\n\n" +
+            y.Yardim("Her hafta bir fatura gelir ve her hafta büyür (×1,45; 6.'sı büyük fatura). Son günü geçerse tahsilatçı gelir: her gece " +
+                     $"dünkü kârının %{Faturalar.TahsilatciTaban * 100f:0}'sini keser, her gün %{Faturalar.TahsilatciArtis * 100f:0} artar " +
+                     $"(en çok %{Faturalar.TahsilatciTavan * 100f:0}); kesinti faturaya sayılmaz. {Faturalar.HacizGunu} gün sonra haciz: kasa " +
+                     "yetiyorsa %10 cezayla alınır, yetmiyorsa tefeciden borç ya da iflas.\n\n" +
                      "Faturaya ve banka taksitlerine ödenen her tam 50 € = 1 tecrübe puanı. İflas ya da şirket satışı döngüyü kapatır, " +
                      "puanlar kalıcı olur (kurulum ekranında rozetler ve marka geliştirmeleri). Her ödenen fatura bir kart seçtirir ve " +
-                     $"yeni özel sipariş türleri açar. 24. fatura vergi dairesinindir: ödenince özgürlük.");
+                     $"yeni özel sipariş türleri açar. {Faturalar.SonFatura}. fatura vergi dairesinindir: ödenince özgürlük.");
             var s = f.Siradaki;
             y.KutularBasla();
             if (s != null)
             {
                 int gun = f.KalanGun(s);
                 Color? r = gun <= 0 ? U.Kotu : gun <= 2 ? U.Uyari : (Color?)null;
-                y.Kutu("Sıradaki fatura", Ft(s.Kalan), $"{s.ad} · {(gun <= 0 ? "bugün son gün" : gun + " gün")}", r, s.aciklama, r);
+                string ne = gun < 0 ? $"{-gun} gün gecikti · haciz {Faturalar.HacizGunu + gun + 1} gün sonra" : gun == 0 ? "bugün son gün" : gun + " gün";
+                y.Kutu(gun < 0 ? "Gecikmiş fatura" : "Sıradaki fatura", Ft(s.Kalan), $"{s.ad} · {ne}", r, s.aciklama, r);
             }
             else y.Kutu("Sıradaki fatura", f.Ozgur ? "yok" : "—", f.Ozgur ? "bütün faturalar ödendi" : "yeni fatura gelecek");
             y.Kutu("Bu döngüde ödenen", Ft(f.OdenenDongu), $"{f.OdenenSayi} fatura", null,
@@ -38,6 +41,9 @@ namespace KuryeTycoon
             y.Kutu("Bekleyen tecrübe", $"+{f.BekleyenTecrube}", $"kalıcı: {Tecrube.Veri.puan} · {Tecrube.Veri.dongu}. döngü", U.Iyi,
                    "İflas ya da satışta kalıcı olur. Cepte kalan para sayılmaz.");
             y.KutularBitir();
+            if (f.Gecikmis != null)
+                y.Kucuk($"Tahsilatçı: bu gece dünkü kârının %{f.TahsilatciBuGece * 100f:0}'ini alacak · " +
+                        $"bu döngüde aldığı {Ft(f.TahsilatciKesilen)}. Faturayı ödeyince durur.");
             if (s != null)
             {
                 y.SatirBasla();
@@ -64,7 +70,7 @@ namespace KuryeTycoon
                 for (int i = f.Liste.Count - 1; i >= 0; i--)
                 {
                     var x = f.Liste[i];
-                    string durum = x.kapandi ? "ödendi" : $"{f.KalanGun(x)} gün";
+                    string durum = x.kapandi ? "ödendi" : f.KalanGun(x) < 0 ? $"{-f.KalanGun(x)} gün gecikti" : $"{f.KalanGun(x)} gün";
                     y.Tablo(new[] { $"{x.no}. {x.ad}", Ft(x.tutar), durum }, false, null,
                             new Color?[] { x.buyuk || x.son ? U.Uyari : (Color?)null, null, x.kapandi ? U.Iyi : f.KalanGun(x) <= 1 ? U.Kotu : (Color?)null });
                 }
@@ -118,7 +124,8 @@ namespace KuryeTycoon
             if (f.KumarKazanc + f.KumarKayip > 0)
                 y.Kucuk($"Bu döngüde {f.KumarKazanc} kazandın, {f.KumarKayip} kaybettin · net {(f.KumarNet >= 0 ? "+" : "−")}{Ft(Math.Abs(f.KumarNet))}");
 
-            // İflas
+            // İflas (u82: ilk zorunlu iflastan sonra açılır)
+            if (!Tecrube.Veri.elleIflas) { y.KartBitir(); return; }
             y.Bolum("İflas", "Döngüyü kendin kapatabilirsin: bu döngüde faturalara ödediğin para tecrübe puanı olur, şirket ve kayıt silinir, " +
                              "kurulum ekranında puanları harcayıp yeni bir şirketle daha güçlü başlarsın. Faturalar artık yetişmiyorsa erken iflas iyi bir hamledir.");
             y.Dugme($"İflas et (+{f.BekleyenTecrube} tecrübe puanı)", () => AskConfirm("İflas et",

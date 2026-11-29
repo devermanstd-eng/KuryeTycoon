@@ -19,6 +19,7 @@ namespace KuryeTycoon
         public bool ozgurluk;            // bütün faturalar bir kez ödendi (son fatura: vergi dairesi)
         public bool[] rozet = new bool[9];
         public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
+        public bool elleIflas;           // u82: elle iflas ilk zorunlu iflastan sonra açılır (Bills Must Be Paid gibi)
     }
 
     /// <summary>
@@ -81,6 +82,7 @@ namespace KuryeTycoon
                 veri.rozet = r;
             }
             if (veri.dongu < 1) veri.dongu = 1;
+            if (veri.iflas > 0) veri.elleIflas = true;
             // Eski marka puanları (şirket satışından) tecrübeye çevrilir: 1 marka puanı = 30 tecrübe puanı (bir kez)
             if (!veri.markaAktarildi)
             {
@@ -111,14 +113,6 @@ namespace KuryeTycoon
         public static bool Etkin => !TestModu.Aktif && Senaryo.Secili == Senaryo.Tur.Klasik;
 
         public static bool Var(Rozet r) => Etkin && Veri.rozet[(int)r];
-
-        /// <summary>
-        /// Bills Must Be Paid hissi (u81): tecrübesiz başlayan şirketin kasası dar. Klasik oyunda başlangıç kasası zorluğun
-        /// değerinin %60'ı (Kolay 3 000 € → 1 800 €, Normal 1 625 € → 975 €, Zor 1 375 € → 825 €); Sermaye geliştirmesi ve
-        /// Sağlam temel rozeti bunu tecrübeyle geri kazandırır. İlk oyunlar genelde ilk büyük faturada (6., ~5. hafta) batar.
-        /// </summary>
-        public const float BaslangicKasaCarpani = 0.6f;
-        public static float KasaCarpani => Etkin ? BaslangicKasaCarpani : 1f;
 
         public static bool RozetAl(Rozet r)
         {
@@ -169,6 +163,7 @@ namespace KuryeTycoon
             v.enIleriFatura = Mathf.Max(v.enIleriFatura, odenenFatura);
             v.dongu++;
             if (iflas) v.iflas++;
+            if (iflas) v.elleIflas = true;
             Kaydet();
             return p;
         }

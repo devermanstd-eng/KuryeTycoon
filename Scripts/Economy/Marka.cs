@@ -96,21 +96,21 @@ namespace KuryeTycoon
 
         public static int TecrubeSayisi => Etkin ? Mathf.Min(10, Veri.satilan) : 0;
         /// <summary>Komisyon gelirine kalıcı çarpan: pazarlık gücü ve tecrübe (satılan şirket).</summary>
-        public static float GelirCarpani => (1f + 0.06f * Seviye(MarkaPerk.Pazarlik)) * (1f + 0.05f * TecrubeSayisi);
-        public static float SiparisCarpani => 1f + 0.05f * Seviye(MarkaPerk.Taninirlik);
+        public static float GelirCarpani => (1f + 0.08f * Seviye(MarkaPerk.Pazarlik)) * (1f + 0.05f * TecrubeSayisi);
+        public static float SiparisCarpani => 1f + 0.08f * Seviye(MarkaPerk.Taninirlik);   // u82: %5 → %8
         public static float BasvuruCarpani => 1f + 0.12f * Seviye(MarkaPerk.KuryeAgi);
         public static float GelistirmeCarpani => 1f - 0.06f * Seviye(MarkaPerk.Yonetim);
-        public static long BaslangicEki => 160000L * Seviye(MarkaPerk.Sermaye);
+        public static long BaslangicEki => 400000L * Seviye(MarkaPerk.Sermaye);   // u82: 400 € → 1 000 € / seviye
         public static int HazirOtomasyon => Seviye(MarkaPerk.HazirSistemler);
 
         public static string PerkEtkisi(MarkaPerk p, int lv)
         {
             switch (p)
             {
-                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(160000L * lv)}";
-                case MarkaPerk.Taninirlik: return $"sipariş +%{5 * lv}";
+                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(400000L * lv)}";
+                case MarkaPerk.Taninirlik: return $"sipariş +%{8 * lv}";
                 case MarkaPerk.KuryeAgi: return $"kurye başvurusu +%{12 * lv}";
-                case MarkaPerk.Pazarlik: return $"komisyon geliri +%{6 * lv}";
+                case MarkaPerk.Pazarlik: return $"komisyon geliri +%{8 * lv}";
                 case MarkaPerk.Yonetim: return $"geliştirme kurulum bedeli −%{6 * lv}";
                 default: return lv == 0 ? "otomasyon yok" : $"Otomasyon geliştirmesi {lv}. seviyede başlar";
             }
