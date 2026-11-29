@@ -4,8 +4,8 @@ using UnityEngine;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Fatura döngüsünün arayüzü (u80): Finans > Özet'te faturalar kartı (sıradaki fatura, ödeme, liste, miras, aktif kartlar,
-    /// tefeci, çift ya da hiç, iflas) ve kurulum ekranında miras (rozetler, marka geliştirmeleri). Yazıcı ile.
+    /// Fatura döngüsünün arayüzü (u80): Finans > Özet'te faturalar kartı (sıradaki fatura, ödeme, liste, tecrübe, aktif kartlar,
+    /// tefeci, çift ya da hiç, iflas) ve kurulum ekranında tecrübe (rozetler, marka geliştirmeleri). Yazıcı ile.
     /// </summary>
     public partial class GameUI
     {
@@ -21,7 +21,7 @@ namespace KuryeTycoon
             y.Baslik(f.Ozgur ? "Faturalar · özgürsün" : "Faturalar");
             y.Yardim("Her hafta bir fatura gelir ve her hafta büyür (×1,45; her 6.'sı büyük fatura). Son gününün sonunda ödenmemişse kasa " +
                      "yetiyorsa %10 gecikme cezasıyla tahsil edilir, yetmiyorsa haciz: tefeciden borç alırsın ya da iflas edersin.\n\n" +
-                     "Faturaya ve banka taksitlerine ödenen her tam 50 € = 1 miras puanı. İflas ya da şirket satışı döngüyü kapatır, " +
+                     "Faturaya ve banka taksitlerine ödenen her tam 50 € = 1 tecrübe puanı. İflas ya da şirket satışı döngüyü kapatır, " +
                      "puanlar kalıcı olur (kurulum ekranında rozetler ve marka geliştirmeleri). Her ödenen fatura bir kart seçtirir ve " +
                      $"yeni özel sipariş türleri açar. 24. fatura vergi dairesinindir: ödenince özgürlük.");
             var s = f.Siradaki;
@@ -34,8 +34,8 @@ namespace KuryeTycoon
             }
             else y.Kutu("Sıradaki fatura", f.Ozgur ? "yok" : "—", f.Ozgur ? "bütün faturalar ödendi" : "yeni fatura gelecek");
             y.Kutu("Bu döngüde ödenen", Ft(f.OdenenDongu), $"{f.OdenenSayi} fatura", null,
-                   "Banka kredisi taksitleri dahil. İflas ya da satışta miras puanına çevrilir (tam 50 €'lar).");
-            y.Kutu("Bekleyen miras", $"+{f.BekleyenMiras}", $"kalıcı: {Miras.Veri.puan} · {Miras.Veri.dongu}. döngü", U.Iyi,
+                   "Banka kredisi taksitleri dahil. İflas ya da satışta tecrübe puanına çevrilir (tam 50 €'lar).");
+            y.Kutu("Bekleyen tecrübe", $"+{f.BekleyenTecrube}", $"kalıcı: {Tecrube.Veri.puan} · {Tecrube.Veri.dongu}. döngü", U.Iyi,
                    "İflas ya da satışta kalıcı olur. Cepte kalan para sayılmaz.");
             y.KutularBitir();
             if (s != null)
@@ -79,10 +79,10 @@ namespace KuryeTycoon
                 foreach (var k in f.Kartlar)
                     y.KV(f.KartAdi(k), f.KartAciklama(k) + (k.bitis > 0 ? $" · {Mathf.Max(0, k.bitis - GameClock.I.CompanyDay + 1)} gün kaldı" : ""));
             }
-            if (Miras.Var(Rozet.DakikOdeyici) || Miras.Var(Rozet.ErkenKus))
+            if (Tecrube.Var(Rozet.DakikOdeyici) || Tecrube.Var(Rozet.ErkenKus))
                 y.Kucuk($"Erken ödeme: bu döngüde {f.ErkenGun} gün erken ödedin" +
-                        (Miras.Var(Rozet.DakikOdeyici) ? $" · kurye hızı +%{Mathf.Min(15, f.ErkenGun)}" : "") +
-                        (Miras.Var(Rozet.ErkenKus) ? $" · sipariş +%{Mathf.Min(20, (f.ErkenGun / 4) * 2)}" : ""));
+                        (Tecrube.Var(Rozet.DakikOdeyici) ? $" · kurye hızı +%{Mathf.Min(15, f.ErkenGun)}" : "") +
+                        (Tecrube.Var(Rozet.ErkenKus) ? $" · sipariş +%{Mathf.Min(20, (f.ErkenGun / 4) * 2)}" : ""));
 
             // Tefeci
             y.Bolum($"Tefeci {Faturalar.Tefeci}", "Hızlı ama pahalı para: %10 faiz (Tefecinin dostu rozetiyle %5), borç sürdükçe her gece dünkü kârın %5–10'u " +
@@ -119,22 +119,22 @@ namespace KuryeTycoon
                 y.Kucuk($"Bu döngüde {f.KumarKazanc} kazandın, {f.KumarKayip} kaybettin · net {(f.KumarNet >= 0 ? "+" : "−")}{Ft(Math.Abs(f.KumarNet))}");
 
             // İflas
-            y.Bolum("İflas", "Döngüyü kendin kapatabilirsin: bu döngüde faturalara ödediğin para miras puanı olur, şirket ve kayıt silinir, " +
+            y.Bolum("İflas", "Döngüyü kendin kapatabilirsin: bu döngüde faturalara ödediğin para tecrübe puanı olur, şirket ve kayıt silinir, " +
                              "kurulum ekranında puanları harcayıp yeni bir şirketle daha güçlü başlarsın. Faturalar artık yetişmiyorsa erken iflas iyi bir hamledir.");
-            y.Dugme($"İflas et (+{f.BekleyenMiras} miras puanı)", () => AskConfirm("İflas et",
-                $"{CompanyProfile.Name} kapanacak, kayıt silinecek. Bu döngüde faturalara {Ft(f.OdenenDongu)} ödedin: +{f.BekleyenMiras} miras puanı " +
-                $"kalıcı olur (toplam {Miras.Veri.puan + f.BekleyenMiras}).",
+            y.Dugme($"İflas et (+{f.BekleyenTecrube} tecrübe puanı)", () => AskConfirm("İflas et",
+                $"{CompanyProfile.Name} kapanacak, kayıt silinecek. Bu döngüde faturalara {Ft(f.OdenenDongu)} ödedin: +{f.BekleyenTecrube} tecrübe puanı " +
+                $"kalıcı olur (toplam {Tecrube.Veri.puan + f.BekleyenTecrube}).",
                 "Evet, iflas et", () => f.IflasEt(false)), true, "kucuk-dg");
             y.KartBitir();
         }
 
-        /// <summary>Kurulum ekranı: miras puanı, rozetler ve marka geliştirmeleri (miras puanıyla).</summary>
-        void MirasBolumu(Yazici y)
+        /// <summary>Kurulum ekranı: tecrübe puanı, rozetler ve marka geliştirmeleri (tecrübe puanıyla).</summary>
+        void TecrubeBolumu(Yazici y)
         {
-            var v = Miras.Veri;
+            var v = Tecrube.Veri;
             var m = Marka.Veri;
             y.KartBasla();
-            y.Baslik($"Miras · {v.puan} harcanabilir puan");
+            y.Baslik($"Tecrübe · {v.puan} harcanabilir puan");
             y.Kucuk($"{v.dongu}. döngü · bugüne kadar faturalara {Ft(v.toplamOdenen)} ödedin" +
                     (v.enIleriFatura > 0 ? $" · en iyi döngüde {v.enIleriFatura} fatura" : "") +
                     (v.ozgurluk ? " · özgürlüğe ulaştın" : "") + ". Faturaya ödenen her 50 € = 1 puan; iflas ya da satışla kalıcı olur.");
@@ -145,10 +145,10 @@ namespace KuryeTycoon
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
             {
                 int i = (int)r;
-                if (v.rozet[i]) { y.KV($"✓ {Miras.RozetAdlari[i]}", Miras.RozetEtkisi[i], U.Iyi); continue; }
-                y.KV(Miras.RozetAdlari[i], Miras.RozetEtkisi[i]);
+                if (v.rozet[i]) { y.KV($"✓ {Tecrube.RozetAdlari[i]}", Tecrube.RozetEtkisi[i], U.Iyi); continue; }
+                y.KV(Tecrube.RozetAdlari[i], Tecrube.RozetEtkisi[i]);
                 var rr = r;
-                y.Dugme($"Al — {Miras.RozetBedeli[i]} puan", () => Miras.RozetAl(rr), v.puan >= Miras.RozetBedeli[i], "kucuk-dg");
+                y.Dugme($"Al — {Tecrube.RozetBedeli[i]} puan", () => Tecrube.RozetAl(rr), v.puan >= Tecrube.RozetBedeli[i], "kucuk-dg");
             }
             y.Bolum("Marka geliştirmeleri", "Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.");
             foreach (MarkaPerk p in Enum.GetValues(typeof(MarkaPerk)))
@@ -157,9 +157,9 @@ namespace KuryeTycoon
                 y.KV($"{Marka.PerkAdlari[(int)p]} ({lv}/{maks})", Marka.PerkEtkisi(p, lv));
                 if (lv < maks)
                 {
-                    long bedel = Miras.PerkBedeli(p);
+                    long bedel = Tecrube.PerkBedeli(p);
                     var perk = p;
-                    y.Dugme($"Yükselt: {Marka.PerkEtkisi(p, lv + 1)} — {bedel} puan", () => Miras.PerkAl(perk), v.puan >= bedel, "kucuk-dg");
+                    y.Dugme($"Yükselt: {Marka.PerkEtkisi(p, lv + 1)} — {bedel} puan", () => Tecrube.PerkAl(perk), v.puan >= bedel, "kucuk-dg");
                 }
             }
             y.KartBitir();

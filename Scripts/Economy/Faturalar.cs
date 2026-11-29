@@ -55,7 +55,7 @@ namespace KuryeTycoon
     /// tutar her hafta ×1,45 büyür, 24. fatura vergi dairesinindir ve ödenince "Özgürlük": fatura biter.
     ///  • Son gününün sonunda ödenmemiş fatura tahsil edilir: kasa yetiyorsa %10 gecikme cezasıyla, yetmiyorsa haciz: ya
     ///    tefeciden borç alırsın ya da iflas edersin (döngü biter).
-    ///  • Faturaya (ve banka taksitlerine) ödenen her tam 50 € = 1 miras puanı (Miras.cs); cepteki para sayılmaz. İflas ya da şirket
+    ///  • Faturaya (ve banka taksitlerine) ödenen her tam 50 € = 1 tecrübe puanı (Tecrube.cs); cepteki para sayılmaz. İflas ya da şirket
     ///    satışı döngüyü kapatır, puanlar kalıcıdır (kurulum ekranında rozetler ve marka geliştirmeleri).
     ///  • Fatura ödeyince 3 karttan biri seçilir (kalıcı: döngü boyu küçük bonus; geçici: birkaç gün büyük bonus; anlık).
     ///    Ödenen fatura sayısı özel sipariş türlerini açar (OzelSiparisler).
@@ -69,7 +69,7 @@ namespace KuryeTycoon
 
         public const int SonFatura = 24;
         public const long IlkTutar = 10000;          // 25 €: kurulum harcı
-        public const long HaftalikTaban = 120000;    // 300 €: 2. fatura
+        public const long HaftalikTaban = 200000;    // 500 €: 2. fatura (u81: 300 € → 500 €, ilk haftalar kolaydı)
         public const float HaftalikBuyume = 1.45f;           // haftadan haftaya
         public const float BuyukCarpan = 2.5f;       // her 6. fatura
         public const float GecikmeCezasi = 0.10f;
@@ -111,7 +111,7 @@ namespace KuryeTycoon
         static string Ft(long v) => GameData.Ft(v);
         static int Gun => GameClock.I != null ? GameClock.I.CompanyDay : 0;
 
-        public static bool Etkin => I != null && I.hazir && Miras.Etkin;
+        public static bool Etkin => I != null && I.hazir && Tecrube.Etkin;
 
         void Awake() { I = this; }
 
@@ -125,11 +125,11 @@ namespace KuryeTycoon
         public void YeniOyun()
         {
             OzelSiparisler.FaturaOdendi(0, false);   // önceki döngünün açtığı türler sıfırlansın
-            if (!Miras.Etkin) return;
-            if (Miras.Var(Rozet.SaglamTemel))
+            if (!Tecrube.Etkin) return;
+            if (Tecrube.Var(Rozet.SaglamTemel))
             {
                 long ek = TutarFor(2) * 4;
-                EconomyManager.I.AddSermaye(ek, "Sağlam temel (miras)");
+                EconomyManager.I.AddSermaye(ek, "Sağlam temel (tecrübe)");
             }
             FaturaKes();
         }
@@ -185,7 +185,7 @@ namespace KuryeTycoon
                     $"Şirketi kurduğun gün ilk zarf geldi: {f.ad}, {Ft(f.tutar)}. Son gün yarın.\n\n" +
                     "Bundan sonra her hafta bir fatura gelecek ve her hafta biraz daha büyüyecek. Faturayı son günü geçirme: " +
                     "kasa yetiyorsa %10 cezayla tahsil edilir, yetmiyorsa haciz gelir.\n\n" +
-                    $"Faturaya ödediğin her 50 € kalıcı 1 miras puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
+                    $"Faturaya ödediğin her 50 € kalıcı 1 tecrübe puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
                     .Ozet("Tutar", Ft(f.tutar)).Ozet("Son gün", "yarın", 3)
                     .Add($"Hemen öde ({Ft(f.tutar)})", () => Ode(f))
                     .Add("Sonra öderim", null));
@@ -217,8 +217,8 @@ namespace KuryeTycoon
             get { long t = 0; foreach (var f in Liste) if (!f.kapandi) t += f.Kalan; return t; }
         }
 
-        /// <summary>Bu döngüde kazanılmış (iflas ya da satışta kalıcı olacak) miras puanı.</summary>
-        public long BekleyenMiras => Miras.PuanFor(OdenenDongu);
+        /// <summary>Bu döngüde kazanılmış (iflas ya da satışta kalıcı olacak) tecrübe puanı.</summary>
+        public long BekleyenTecrube => Tecrube.PuanFor(OdenenDongu);
 
         // ------------------------------------------------------------------ ödeme
 
@@ -245,27 +245,27 @@ namespace KuryeTycoon
             OdenenSayi++;
             int erken = Mathf.Max(0, f.sonGun - Gun);
             if (!tahsil) ErkenGun += erken;
-            long puan = Miras.PuanFor(f.tutar);
+            long puan = Tecrube.PuanFor(f.tutar);
             string erkenYazi = erken > 0 && !tahsil ? $" ({erken} gün erken)" : "";
-            EventManager.I.Notify($"{f.ad} ödendi{erkenYazi}: {Ft(f.tutar)} · +{puan} miras puanı bekliyor.");
+            EventManager.I.Notify($"{f.ad} ödendi{erkenYazi}: {Ft(f.tutar)} · +{puan} tecrübe puanı bekliyor.");
             OzelSiparisler.FaturaOdendi(OdenenSayi);
             if (f.son)
             {
                 Ozgur = true;
-                Miras.Veri.ozgurluk = true;
-                Miras.Kaydet();
+                Tecrube.Veri.ozgurluk = true;
+                Tecrube.Kaydet();
                 EventManager.I.Push(new GameEvent("Özgürlük!",
                     $"Vergi dairesinin makbuzunu aldığında elin titriyordu. Kurulum harcından vergi dairesine {OdenenSayi} fatura, " +
                     $"toplam {Ft(OdenenDongu)}.\n\nArtık kimseye borcun yok. Şirket senin; istediğin kadar büyüt. " +
-                    $"İstersen iflas ya da satışla döngüyü kapatıp {BekleyenMiras} miras puanını kalıcı yapabilirsin.")
-                    .Ozet("Ödenen", Ft(OdenenDongu), 1).Ozet("Miras", $"+{BekleyenMiras}", 1)
+                    $"İstersen iflas ya da satışla döngüyü kapatıp {BekleyenTecrube} tecrübe puanını kalıcı yapabilirsin.")
+                    .Ozet("Ödenen", Ft(OdenenDongu), 1).Ozet("Tecrübe", $"+{BekleyenTecrube}", 1)
                     .Add("Devam et", null));
                 return;
             }
             KartSec();
         }
 
-        /// <summary>Banka kredisi taksitleri de fatura sayılır (miras puanına girer).</summary>
+        /// <summary>Banka kredisi taksitleri de fatura sayılır (tecrübe puanına girer).</summary>
         public void BankaOdemesi(long tutar)
         {
             if (!Etkin || tutar <= 0) return;
@@ -320,8 +320,8 @@ namespace KuryeTycoon
             var ev = new GameEvent("Haciz!",
                 $"{f.ad} ({Ft(f.Kalan)}) son günü geçti ve kasada yeterli para yok (kasa {Ft(e.money)}, ceza {Ft(ceza)}).\n\n" +
                 $"Ya {Tefeci}'den borç alırsın ya da iflas edersin. İflas bu döngüyü bitirir: bu döngüde faturalara ödediğin {Ft(OdenenDongu)} " +
-                $"kalıcı {BekleyenMiras} miras puanı olur ve yeni bir şirketle baştan başlarsın.")
-                .Ozet("Eksik", Ft(eksik), 2).Ozet("Miras", $"+{BekleyenMiras}", 1);
+                $"kalıcı {BekleyenTecrube} tecrübe puanı olur ve yeni bir şirketle baştan başlarsın.")
+                .Ozet("Eksik", Ft(eksik), 2).Ozet("Tecrübe", $"+{BekleyenTecrube}", 1);
             if (TefeciAcik(eksik))
             {
                 long t = TefeciTeklif(eksik);
@@ -335,32 +335,32 @@ namespace KuryeTycoon
                     Kapat(f, kk, true);
                 });
             }
-            ev.Add($"İflas et (+{BekleyenMiras} miras puanı)", () => IflasEt(true));
+            ev.Add($"İflas et (+{BekleyenTecrube} tecrübe puanı)", () => IflasEt(true));
             EventManager.I.Push(ev);
         }
 
         // ------------------------------------------------------------------ iflas ve satış
 
-        /// <summary>Döngüyü iflasla kapatır: miras kalıcı olur, kayıt silinir, kurulum ekranına dönülür.</summary>
+        /// <summary>Döngüyü iflasla kapatır: tecrübe kalıcı olur, kayıt silinir, kurulum ekranına dönülür.</summary>
         public void IflasEt(bool zorunlu)
         {
-            long p = Miras.DonguyuKapat(OdenenDongu, 0, OdenenSayi, true);
+            long p = Tecrube.DonguyuKapat(OdenenDongu, 0, OdenenSayi, true);
             SaveSystem.DeleteSlot(SaveSystem.Slot);
             EventManager.I.Push(new GameEvent(zorunlu ? "İflas" : "İflas başvurusu",
                 $"{CompanyProfile.Name} kapandı. Bu döngüde {OdenenSayi} fatura ödedin, toplam {Ft(OdenenDongu)}.\n\n" +
-                $"Kalıcı miras: +{p} puan (toplam {Miras.Veri.puan}). Kurulum ekranında rozetlere ve marka geliştirmelerine harca; " +
+                $"Kalıcı tecrübe: +{p} puan (toplam {Tecrube.Veri.puan}). Kurulum ekranında rozetlere ve marka geliştirmelerine harca; " +
                 "yeni şirket daha güçlü başlar ve bir sonraki döngüde daha çok fatura ödersin.")
-                .Ozet("Miras", $"+{p}", 1).Ozet("Döngü", $"{Miras.Veri.dongu}.", 0)
+                .Ozet("Tecrübe", $"+{p}", 1).Ozet("Döngü", $"{Tecrube.Veri.dongu}.", 0)
                 .Add("Yeni döngüye başla", () => GameBootstrap.Restart()));
         }
 
-        /// <summary>Şirket satışı (Marka.Sat): döngü kapanır, satış puanı da mirasa eklenir.</summary>
+        /// <summary>Şirket satışı (Marka.Sat): döngü kapanır, satış puanı da tecrübeye eklenir.</summary>
         public static long SatisIleKapat(int markaPuani)
         {
             if (TestModu.Aktif) return 0;
             var f = I;
             long ek = markaPuani * 30L;
-            return Miras.DonguyuKapat(f != null ? f.OdenenDongu : 0, ek, f != null ? f.OdenenSayi : 0, false);
+            return Tecrube.DonguyuKapat(f != null ? f.OdenenDongu : 0, ek, f != null ? f.OdenenSayi : 0, false);
         }
 
         // ------------------------------------------------------------------ kartlar
@@ -395,7 +395,7 @@ namespace KuryeTycoon
 
         void KartSec()
         {
-            int adet = Miras.Var(Rozet.KartUstasi) ? 4 : 3;
+            int adet = Tecrube.Var(Rozet.KartUstasi) ? 4 : 3;
             var aday = new List<KartTanim>();
             foreach (var k in Havuz)
                 if (k.id != "a_tef" || TefeciBorc > 0) aday.Add(k);
@@ -457,8 +457,8 @@ namespace KuryeTycoon
                 var d = Tanim(k.id);
                 if (d != null && d.gun >= 0 && d.tip == t) s += d.miktar;
             }
-            if (t == BonusTip.Hiz && Miras.Var(Rozet.DakikOdeyici)) s += Mathf.Min(0.15f, f.ErkenGun * 0.01f);
-            if (t == BonusTip.Siparis && Miras.Var(Rozet.ErkenKus)) s += Mathf.Min(0.20f, (f.ErkenGun / 4) * 0.02f);
+            if (t == BonusTip.Hiz && Tecrube.Var(Rozet.DakikOdeyici)) s += Mathf.Min(0.15f, f.ErkenGun * 0.01f);
+            if (t == BonusTip.Siparis && Tecrube.Var(Rozet.ErkenKus)) s += Mathf.Min(0.20f, (f.ErkenGun / 4) * 0.02f);
             return s;
         }
 
@@ -467,7 +467,7 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ tefeci
 
-        float TefeciFaiz => Miras.Var(Rozet.TefecininDostu) ? 0.05f : 0.10f;
+        float TefeciFaiz => Tecrube.Var(Rozet.TefecininDostu) ? 0.05f : 0.10f;
 
         /// <summary>Tefecinin vereceği en çok: 250 € ya da son 7 günün ortalama net kârının 5 katı.</summary>
         public long TefeciSinir => Math.Max(100000L, Buyume_Ortalama() * 5) / 4000 * 4000;
@@ -486,7 +486,7 @@ namespace KuryeTycoon
             tutar = Math.Min(tutar, TefeciSinir);
             TefeciAnapara = tutar;
             TefeciBorc = TefeciGeriOdeme(tutar);
-            tefeciPay = UnityEngine.Random.Range(0.05f, 0.10f) * (Miras.Var(Rozet.TefecininDostu) ? 0.5f : 1f);
+            tefeciPay = UnityEngine.Random.Range(0.05f, 0.10f) * (Tecrube.Var(Rozet.TefecininDostu) ? 0.5f : 1f);
             tefeciAlisGunu = Gun;
             TefeciKesilen = 0;
             EconomyManager.I.AddSermaye(tutar, $"{Tefeci}'den borç");
@@ -531,7 +531,7 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ kumar
 
         public bool KumarBugunOynandi => kumarGunu == Gun;
-        public float KumarSansi => Miras.Var(Rozet.SansliZar) ? 0.55f : 0.5f;
+        public float KumarSansi => Tecrube.Var(Rozet.SansliZar) ? 0.55f : 0.5f;
 
         /// <summary>Çift ya da hiç: günde bir kez, bahis serbest kasadan.</summary>
         public void CiftYaDaHic(long bahis)
@@ -572,7 +572,7 @@ namespace KuryeTycoon
             Liste.Clear(); kartlar.Clear();
             if (s == null)
             {
-                if (Miras.Etkin)
+                if (Tecrube.Etkin)
                 {
                     // eski kayıt: kaçıncı haftadaysa o faturadan başla (kesik bir sıçrama olmasın diye en çok 4. fatura)
                     sonrakiNo = Mathf.Clamp((Gun - 2) / 7 + 2, 2, 4);

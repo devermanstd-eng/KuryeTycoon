@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace KuryeTycoon
 {
-    /// <summary>Miras rozetleri (sıra dosya uyumu için sabit: yenisi sona).</summary>
-    public enum Rozet { DakikOdeyici, ErkenKus, KartUstasi, TefecininDostu, SansliZar, VipAgi, AltinDokunus, SaglamTemel, MirasZinciri }
+    /// <summary>Tecrübe rozetleri (sıra dosya uyumu için sabit: yenisi sona).</summary>
+    public enum Rozet { DakikOdeyici, ErkenKus, KartUstasi, TefecininDostu, SansliZar, VipAgi, AltinDokunus, SaglamTemel, TecrubeZinciri }
 
     [Serializable]
-    public class MirasVeri
+    public class TecrubeVeri
     {
-        public long puan;                // harcanmamış miras puanı
+        public long puan;                // harcanmamış tecrübe puanı
         public long toplamPuan;          // bugüne kadar kazanılan
         public long toplamOdenen;        // bütün döngülerde faturalara ödenen (Ft)
         public int dongu = 1;            // kaçıncı döngü (iflas ya da satışla artar)
@@ -18,24 +18,24 @@ namespace KuryeTycoon
         public int enIleriFatura;        // bir döngüde ödenen en çok fatura
         public bool ozgurluk;            // bütün faturalar bir kez ödendi (son fatura: vergi dairesi)
         public bool[] rozet = new bool[9];
-        public bool markaAktarildi;      // eski marka puanları mirasa çevrildi mi
+        public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
     }
 
     /// <summary>
-    /// Miras (Bills Must Be Paid'deki Legacy Points): döngüler arası kalıcı ilerleme. Faturalara (ve banka taksitlerine)
-    /// ödenen her tam 50 € = 1 miras puanı; cepte kalan para sayılmaz. İflas ya da şirket satışı döngüyü bitirir, kazanılan
+    /// Tecrübe (Bills Must Be Paid'deki Legacy Points'in karşılığı): döngüler arası kalıcı ilerleme. Faturalara (ve banka taksitlerine)
+    /// ödenen her tam 50 € = 1 tecrübe puanı; cepte kalan para sayılmaz. İflas ya da şirket satışı döngüyü bitirir, kazanılan
     /// puan kalıcı olur. Puanlar kurulum ekranında harcanır: tek seferlik rozetler (aşağıda) ve eski marka geliştirmeleri
-    /// (sermaye, tanınırlık, kurye ağı, pazarlık, yönetim, hazır sistemler; artık miras puanıyla, bedeli seviyeyle ikiye katlanır).
-    /// Bilgisayarda miras.json'da durur (kayıt yuvalarından bağımsız). Otomatik testte kapalı (denge testleri karşılaştırılabilir kalsın).
+    /// (sermaye, tanınırlık, kurye ağı, pazarlık, yönetim, hazır sistemler; artık tecrübe puanıyla, bedeli seviyeyle ikiye katlanır).
+    /// Bilgisayarda tecrube.json'da durur (kayıt yuvalarından bağımsız). Otomatik testte kapalı (denge testleri karşılaştırılabilir kalsın).
     /// </summary>
-    public static class Miras
+    public static class Tecrube
     {
-        /// <summary>Bir miras puanı için faturaya ödenmesi gereken (Ft): 50 €.</summary>
+        /// <summary>Bir tecrübe puanı için faturaya ödenmesi gereken (Ft): 50 €.</summary>
         public const long PuanBasina = 20000;
 
         public static readonly string[] RozetAdlari =
         {
-            "Dakik ödeyici", "Erken kuş", "Kart ustası", "Tefecinin dostu", "Şanslı zar", "VIP ağı", "Altın dokunuş", "Sağlam temel", "Miras zinciri"
+            "Dakik ödeyici", "Erken kuş", "Kart ustası", "Tefecinin dostu", "Şanslı zar", "VIP ağı", "Altın dokunuş", "Sağlam temel", "Hızlı öğrenen"
         };
         public static readonly long[] RozetBedeli = { 75, 150, 300, 200, 500, 800, 2500, 1200, 5000 };
         public static readonly string[] RozetEtkisi =
@@ -48,13 +48,14 @@ namespace KuryeTycoon
             "özel siparişler %50 daha sık gelir",
             "altın siparişin ikramiyesi iki katı",
             "her döngü kasaya ilk haftanın faturasının 4 katı sermaye ile başlar",
-            "kazanılan miras puanı +%25",
+            "kazanılan tecrübe puanı +%25",
         };
 
-        static MirasVeri veri;
-        static string Dosya => Path.Combine(Application.persistentDataPath, "miras.json");
+        static TecrubeVeri veri;
+        static string Dosya => Path.Combine(Application.persistentDataPath, "tecrube.json");
+        static string EskiDosya => Path.Combine(Application.persistentDataPath, "miras.json");   // u80'deki adı
 
-        public static MirasVeri Veri
+        public static TecrubeVeri Veri
         {
             get
             {
@@ -66,9 +67,13 @@ namespace KuryeTycoon
         static void Yukle()
         {
             veri = null;
-            try { if (File.Exists(Dosya)) veri = JsonUtility.FromJson<MirasVeri>(File.ReadAllText(Dosya)); }
-            catch (Exception e) { Debug.LogWarning("Miras dosyası okunamadı: " + e.Message); }
-            if (veri == null) veri = new MirasVeri();
+            try
+            {
+                string yol = File.Exists(Dosya) ? Dosya : File.Exists(EskiDosya) ? EskiDosya : null;
+                if (yol != null) veri = JsonUtility.FromJson<TecrubeVeri>(File.ReadAllText(yol));
+            }
+            catch (Exception e) { Debug.LogWarning("Tecrübe dosyası okunamadı: " + e.Message); }
+            if (veri == null) veri = new TecrubeVeri();
             if (veri.rozet == null || veri.rozet.Length < RozetAdlari.Length)
             {
                 var r = new bool[RozetAdlari.Length];
@@ -76,7 +81,7 @@ namespace KuryeTycoon
                 veri.rozet = r;
             }
             if (veri.dongu < 1) veri.dongu = 1;
-            // Eski marka puanları (şirket satışından) mirasa çevrilir: 1 marka puanı = 30 miras puanı (bir kez)
+            // Eski marka puanları (şirket satışından) tecrübeye çevrilir: 1 marka puanı = 30 tecrübe puanı (bir kez)
             if (!veri.markaAktarildi)
             {
                 veri.markaAktarildi = true;
@@ -99,13 +104,21 @@ namespace KuryeTycoon
                 Directory.CreateDirectory(Application.persistentDataPath);
                 File.WriteAllText(Dosya, JsonUtility.ToJson(Veri, true));
             }
-            catch (Exception e) { Debug.LogWarning("Miras dosyası yazılamadı: " + e.Message); }
+            catch (Exception e) { Debug.LogWarning("Tecrübe dosyası yazılamadı: " + e.Message); }
         }
 
-        /// <summary>Miras etkin mi: Klasik oyunda, otomatik test dışında.</summary>
+        /// <summary>Tecrübe etkin mi: Klasik oyunda, otomatik test dışında.</summary>
         public static bool Etkin => !TestModu.Aktif && Senaryo.Secili == Senaryo.Tur.Klasik;
 
         public static bool Var(Rozet r) => Etkin && Veri.rozet[(int)r];
+
+        /// <summary>
+        /// Bills Must Be Paid hissi (u81): tecrübesiz başlayan şirketin kasası dar. Klasik oyunda başlangıç kasası zorluğun
+        /// değerinin %60'ı (Kolay 3 000 € → 1 800 €, Normal 1 625 € → 975 €, Zor 1 375 € → 825 €); Sermaye geliştirmesi ve
+        /// Sağlam temel rozeti bunu tecrübeyle geri kazandırır. İlk oyunlar genelde ilk büyük faturada (6., ~5. hafta) batar.
+        /// </summary>
+        public const float BaslangicKasaCarpani = 0.6f;
+        public static float KasaCarpani => Etkin ? BaslangicKasaCarpani : 1f;
 
         public static bool RozetAl(Rozet r)
         {
@@ -118,7 +131,7 @@ namespace KuryeTycoon
             return true;
         }
 
-        // ------------------------------------------------------------------ marka geliştirmeleri (miras puanıyla)
+        // ------------------------------------------------------------------ marka geliştirmeleri (tecrübe puanıyla)
 
         public static long PerkBedeli(MarkaPerk p) => 30L << Marka.Veri.seviye[(int)p];   // 30, 60, 120, 240, 480
 
@@ -137,11 +150,11 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ puan
 
-        /// <summary>Ödenen fatura tutarından kazanılacak puan (tam 50 €'lar; Miras zinciri rozetiyle +%25).</summary>
+        /// <summary>Ödenen fatura tutarından kazanılacak puan (tam 50 €'lar; Hızlı öğrenen rozetiyle +%25).</summary>
         public static long PuanFor(long odenen)
         {
             long p = Math.Max(0L, odenen) / PuanBasina;
-            if (Var(Rozet.MirasZinciri)) p = p * 5 / 4;
+            if (Var(Rozet.TecrubeZinciri)) p = p * 5 / 4;
             return p;
         }
 
@@ -161,6 +174,6 @@ namespace KuryeTycoon
         }
 
         public static string Ozet =>
-            $"{Veri.puan} miras puanı · {Veri.dongu}. döngü" + (Veri.enIleriFatura > 0 ? $" · en iyi döngü {Veri.enIleriFatura} fatura" : "");
+            $"{Veri.puan} tecrübe puanı · {Veri.dongu}. döngü" + (Veri.enIleriFatura > 0 ? $" · en iyi döngü {Veri.enIleriFatura} fatura" : "");
     }
 }

@@ -142,7 +142,7 @@ namespace KuryeTycoon
             y.Not("Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder.");
             y.KartBitir();
 
-            if (Miras.Veri.puan > 0 || Miras.Veri.toplamPuan > 0 || Marka.Veri.satilan > 0) MirasBolumu(y);   // u80: marka puanı mirasa katıldı
+            if (Tecrube.Veri.puan > 0 || Tecrube.Veri.toplamPuan > 0 || Marka.Veri.satilan > 0) TecrubeBolumu(y);   // u80: marka puanı tecrübeye katıldı
 
             y.Bolum("Şirket adı");
             y.Ozel("kurulum-ad", () =>

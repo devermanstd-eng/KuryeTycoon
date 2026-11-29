@@ -180,8 +180,8 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Şirketi satar: satış puanı (×30) ve bu döngüde faturalara ödenenler miras puanı olur (u80: marka puanı mirasa katıldı),
-        /// bu kayıt yuvası silinir (aynı şirket ikinci kez satılamasın). Dönüş: kazanılan miras puanı.
+        /// Şirketi satar: satış puanı (×30) ve bu döngüde faturalara ödenenler tecrübe puanı olur (u80: marka puanı tecrübeye katıldı),
+        /// bu kayıt yuvası silinir (aynı şirket ikinci kez satılamasın). Dönüş: kazanılan tecrübe puanı.
         /// </summary>
         public static int Sat()
         {
@@ -189,18 +189,18 @@ namespace KuryeTycoon
             long deger = SirketDegeri;
             int p = PuanFor((long)(deger * Pay));
             var v = Veri;
-            long miras = Faturalar.SatisIleKapat(p);
+            long tecrube = Faturalar.SatisIleKapat(p);
             v.toplamPuan += p;
             v.satilan++;
             v.enBuyukSatis = Math.Max(v.enBuyukSatis, deger);
             v.sonSirket = $"{CompanyProfile.Name} ({SehirAdi}, {GameData.Ft(deger)})";
             Kaydet();
             SaveSystem.DeleteSlot(SaveSystem.Slot);
-            return (int)Math.Max(1L, miras);
+            return (int)Math.Max(1L, tecrube);
         }
 
-        /// <summary>Satışta kazanılacak miras puanı (satış puanı × 30 + bu döngüde faturalara ödenen).</summary>
-        public static long SatisMirasi => PuanFor(PayinDegeri) * 30L + (Faturalar.I != null ? Faturalar.I.BekleyenMiras : 0);
+        /// <summary>Satışta kazanılacak tecrübe puanı (satış puanı × 30 + bu döngüde faturalara ödenen).</summary>
+        public static long SatisTecrubesi => PuanFor(PayinDegeri) * 30L + (Faturalar.I != null ? Faturalar.I.BekleyenTecrube : 0);
 
         public static string Ozet =>
             $"{Veri.puan} marka puanı · {Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";

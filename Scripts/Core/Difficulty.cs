@@ -36,16 +36,20 @@ namespace KuryeTycoon
         public static string Name(DifficultyLevel d) =>
             d == DifficultyLevel.Kolay ? "Kolay" : d == DifficultyLevel.Zor ? "Zor" : "Normal";
 
+        /// <summary>Kurulum ekranında gösterilen başlangıç kasası (Klasik oyunda tecrübe çarpanı ve Sermaye dahil).</summary>
+        static string Kasa(DifficultyLevel d) =>
+            GameBootstrap.I != null ? GameData.Ft(GameBootstrap.I.BaslangicKasasi(d)) : GameData.Ft((long)(1000000 * StartCashFor(d)));
+
         public static string Description(DifficultyLevel d)
         {
             switch (d)
             {
                 case DifficultyLevel.Kolay:
-                    return "Oyunu öğrenmek için: daha çok sipariş (+%15), kuryeler daha az seçici, kurye kayıtları daha sık, başlangıç kasası 3 000 €.";
+                    return "Oyunu öğrenmek için: daha çok sipariş (+%15), kuryeler daha az seçici, kurye kayıtları daha sık, başlangıç kasası " + Kasa(d) + ".";
                 case DifficultyLevel.Zor:
-                    return "Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kayıtları daha seyrek, başlangıç kasası 1 375 €.";
+                    return "Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kayıtları daha seyrek, başlangıç kasası " + Kasa(d) + ".";
                 default:
-                    return "Oyunun dengelendiği seviye. Başlangıç kasası 1 625 €: ilk iki hafta kasa dar, her harcamayı düşün.";
+                    return "Oyunun dengelendiği seviye. Başlangıç kasası " + Kasa(d) + ": ilk iki hafta kasa dar, her harcamayı düşün.";
             }
         }
 

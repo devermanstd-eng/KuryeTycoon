@@ -209,7 +209,7 @@ namespace KuryeTycoon
 
             EconomyManager.I.PayLoan(amount, $"{Banka} kredi taksiti");
             TotalPaid += amount;
-            if (Faturalar.I != null) Faturalar.I.BankaOdemesi(amount);   // u80: banka taksiti de miras puanı sayılır
+            if (Faturalar.I != null) Faturalar.I.BankaOdemesi(amount);   // u80: banka taksiti de tecrübe puanı sayılır
 
             long left = amount;
             foreach (var t in Schedule)

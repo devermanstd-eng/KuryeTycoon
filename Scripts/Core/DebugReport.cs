@@ -78,7 +78,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-11-29 u80 (faturalar ve miras: Bills Must Be Paid döngüsü, kartlar, özel siparişler, tefeci, çift ya da hiç)";
+        public const string CodeVersion = "2026-11-29 u81 (miras → tecrübe, Klasik oyunda başlangıç kasası ×0,6, haftalık fatura 300 → 500 €)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 

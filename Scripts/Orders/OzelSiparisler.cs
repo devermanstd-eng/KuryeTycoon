@@ -57,7 +57,7 @@ namespace KuryeTycoon
         {
             int n = AcikTur;
             if (n == 0 || o == null || o.catering || o.kargo || o.eczane || o.planli || o.ekspres) return;
-            float carpan = Miras.Var(Rozet.VipAgi) ? 1.5f : 1f;
+            float carpan = Tecrube.Var(Rozet.VipAgi) ? 1.5f : 1f;
             float r = Random.value;
             float top = 0f;
             int tur = -1;
@@ -76,7 +76,7 @@ namespace KuryeTycoon
                 o.commissionIncome *= 3;
             }
             float oran = EkOran[tur];
-            if (tur == 5 && Miras.Var(Rozet.AltinDokunus)) oran *= 2f;
+            if (tur == 5 && Tecrube.Var(Rozet.AltinDokunus)) oran *= 2f;
             int ek = Mathf.Max(400, Mathf.RoundToInt(o.deliveryFee * oran / 100f) * 100);
             o.ozelEk = ek;
             o.deliveryFee += ek;

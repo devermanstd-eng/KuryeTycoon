@@ -234,9 +234,9 @@ namespace KuryeTycoon
             return true;
         }
 
-        /// <summary>Yeni oyunun başlangıç kasası: zorluğa göre (Difficulty.StartCash) + marka sermayesi.</summary>
+        /// <summary>Yeni oyunun başlangıç kasası: zorluğa göre (Difficulty.StartCash), Klasik oyunda ×0,6 (Tecrube.KasaCarpani, u81) + Sermaye geliştirmesi.</summary>
         public long BaslangicKasasi(DifficultyLevel d) =>
-            (long)(Mathf.Round(familyLoanAmount * Difficulty.StartCashFor(d) / 1000f) * 1000f) + Marka.BaslangicEki;
+            (long)(Mathf.Round(familyLoanAmount * Difficulty.StartCashFor(d) * Tecrube.KasaCarpani / 1000f) * 1000f) + Marka.BaslangicEki;
 
         /// <summary>Marka (prestij): hazır sistemler ve büyük şehirde güçlü rakipler.</summary>
         static void MarkaBaslangici()
@@ -323,7 +323,7 @@ namespace KuryeTycoon
                                                        : $"Senaryo: {Senaryo.Adlar[(int)Senaryo.Secili]}. {Senaryo.Aciklamalar[(int)Senaryo.Secili]}\n\n") +
                 "Kartı kapatınca kısa bir rehber başlayacak.\n\n" +
                 "Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder."));
-            Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve miras rozetleri
+            Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve tecrübe rozetleri
         }
     }
 }
