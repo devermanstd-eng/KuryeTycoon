@@ -298,6 +298,7 @@ namespace KuryeTycoon
             int profit = o.Profit;
             string boost = o.boostPay > 0 ? $", boost {Ft(o.boostPay)}" : "";
             Log($"#{o.id} teslim ({GameData.KmText(o.distance)}): gelir {Ft(o.CompanyIncome)}, kurye {Ft(o.courierPay)}{boost}, kâr {Ft(profit)}");
+            OzelSiparisler.Teslim(o);   // u80: özel sipariş geç kaldıysa ek ücret iadesi
             CheckBankruptcy();
         }
 

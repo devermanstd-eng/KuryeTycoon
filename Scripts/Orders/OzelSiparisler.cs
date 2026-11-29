@@ -1,0 +1,119 @@
+using UnityEngine;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Özel sipariş türleri (Bills Must Be Paid'in kumbara türleri gibi): fatura ödedikçe yeni türler açılır; her biri daha
+    /// kazançlı ama kendi derdiyle gelir. Ek ücret müşterinin teslimat ücretine eklenir (gelir normal teslimatla gelir);
+    /// sözü tutamazsan (geç teslim) ek ücret müşteriye iade edilir ve VIP / ünlü müşteride itibar düşer.
+    ///  1 Acil (1. fatura): süre %30 kısa, ek ücret %70.
+    ///  2 VIP (2.): ek ücret %120; zamanında: itibar biraz artar.
+    ///  3 Toplu ofis siparişi (3.): sepet ve komisyon ×3, ek ücret %50.
+    ///  4 Kırılgan pasta (4.): ek ücret %90; geç ya da soğuk → iade.
+    ///  5 Ünlü müşteri (6.): ek ücret %300; zamanında itibar +0,03, geç −0,1.
+    ///  6 Altın sipariş (8.): nadir (binde 3), teslimat ücretinin 25 katı ikramiye (Altın dokunuş rozetiyle 50).
+    /// Sadece fatura döngüsü açıkken (Klasik oyun, test dışı). Siparişin notunun başına türü yazılır, haritada altın işaretlenir.
+    /// </summary>
+    public static class OzelSiparisler
+    {
+        public static readonly string[] Adlar = { "Acil", "VIP", "Toplu ofis siparişi", "Kırılgan pasta", "Ünlü müşteri", "Altın sipariş" };
+        static readonly int[] AcilisFaturasi = { 1, 2, 3, 4, 6, 8 };
+        static readonly float[] Siklik = { 0.030f, 0.020f, 0.012f, 0.012f, 0.006f, 0.003f };
+        static readonly float[] EkOran = { 0.70f, 1.20f, 0.50f, 0.90f, 3.00f, 25f };
+        static readonly Color Altin = new Color(1f, 0.8f, 0.2f);
+
+        static int acikTur;   // açılan tür sayısı (ödenen faturaya göre)
+        public static int BugunGelen, BugunGec;
+
+        public static int AcikTur => Faturalar.Etkin ? acikTur : 0;
+
+        /// <summary>Faturalar ödenen fatura sayısını bildirir; yeni tür açılınca haber verir.</summary>
+        public static void FaturaOdendi(int odenenSayi, bool bildir = true)
+        {
+            int n = 0;
+            for (int i = 0; i < AcilisFaturasi.Length; i++) if (odenenSayi >= AcilisFaturasi[i]) n = i + 1;
+            if (n > acikTur && bildir && EventManager.I != null)
+                for (int i = acikTur; i < n; i++)
+                    EventManager.I.Push(new GameEvent($"Yeni sipariş türü: {Adlar[i]}", Aciklama(i))
+                        .Ozet("Ek ücret", i == 5 ? "×25" : $"+%{EkOran[i] * 100f:0}", 1).Add("Güzel", null));
+            acikTur = n;
+        }
+
+        public static string Aciklama(int i)
+        {
+            switch (i)
+            {
+                case 0: return "Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.";
+                case 1: return "VIP müşteri: teslimat ücreti %120 fazla. Zamanında gelirse itibarın biraz artar, geç kalırsan ek ücret iade ve itibar düşer.";
+                case 2: return "Ofis toplu sipariş veriyor: sepet ve komisyon üç katı, teslimat ücreti %50 fazla.";
+                case 3: return "Kırılgan pasta: teslimat ücreti %90 fazla. Geç ya da ezik (soğumuş) giderse ek ücret iade.";
+                case 4: return "Ünlü bir müşteri: teslimat ücreti dört katı. Zamanında gelirse itibar artar, geç kalırsan herkes duyar (itibar −0,1).";
+                default: return "Altın sipariş: binde birkaç siparişte bir gelir, teslimat ücretinin 25 katı ikramiye taşır.";
+            }
+        }
+
+        /// <summary>Sipariş oluşunca (OrderManager.SpawnOrder): olasılıkla bir özel tür atanır.</summary>
+        public static void Uygula(Order o)
+        {
+            int n = AcikTur;
+            if (n == 0 || o == null || o.catering || o.kargo || o.eczane || o.planli || o.ekspres) return;
+            float carpan = Miras.Var(Rozet.VipAgi) ? 1.5f : 1f;
+            float r = Random.value;
+            float top = 0f;
+            int tur = -1;
+            // nadir olandan sık olana: altın önce denensin
+            for (int i = n - 1; i >= 0; i--)
+            {
+                top += Siklik[i] * carpan;
+                if (r < top) { tur = i; break; }
+            }
+            if (tur < 0) return;
+            o.ozelTur = tur;
+            float now = GameClock.I.TotalMinutes;
+            if (tur == 2)
+            {
+                o.basket *= 3;
+                o.commissionIncome *= 3;
+            }
+            float oran = EkOran[tur];
+            if (tur == 5 && Miras.Var(Rozet.AltinDokunus)) oran *= 2f;
+            int ek = Mathf.Max(400, Mathf.RoundToInt(o.deliveryFee * oran / 100f) * 100);
+            o.ozelEk = ek;
+            o.deliveryFee += ek;
+            o.feeExtra += ek;
+            if (tur == 0) o.deadlineAt = now + (o.deadlineAt - now) * 0.7f;
+            o.customerNote = $"★ {Adlar[tur]}. " + o.customerNote;
+            if (!string.IsNullOrEmpty(o.noteTranslation)) o.noteTranslation = $"★ {Adlar[tur]}. " + o.noteTranslation;
+            BugunGelen++;
+            Telemetry.Add($"Özel sipariş: {Adlar[tur]}");
+            if (tur >= 4)
+                EventManager.I.Notify(tur == 5
+                    ? $"Altın sipariş! #{o.id} {o.shop.Name}: {GameData.Ft(ek)} ikramiye. Zamanında götür!"
+                    : $"Ünlü müşteri #{o.id} ({o.shop.Name}) sipariş verdi. Geç kalma!");
+        }
+
+        public static Color Renk => Altin;
+
+        /// <summary>Teslimde (EconomyManager.RegisterDelivery): geç kaldıysa ek ücret iade, itibar etkisi.</summary>
+        public static void Teslim(Order o)
+        {
+            if (o == null || o.ozelTur < 0 || o.ozelEk <= 0) return;
+            float late = o.deliveredAt - o.deadlineAt;
+            bool gec = late > 0f && !o.customerFault;
+            if (o.ozelTur == 3 && o.deliveredCold) gec = true;
+            if (gec)
+            {
+                BugunGec++;
+                EconomyManager.I.Spend(o.ozelEk, $"#{o.id} {Adlar[o.ozelTur]} iadesi (geç)", ExpenseCategory.Iade);
+                if (o.ozelTur == 1) CompanyProfile.AddReputation(-0.03f);
+                if (o.ozelTur == 4) { CompanyProfile.AddReputation(-0.1f); EventManager.I.Notify($"Ünlü müşteri #{o.id} geç kalan siparişini paylaştı. İtibar düştü."); }
+                return;
+            }
+            if (o.ozelTur == 1) CompanyProfile.AddReputation(0.01f);
+            if (o.ozelTur == 4) { CompanyProfile.AddReputation(0.03f); EventManager.I.Notify($"Ünlü müşteri #{o.id} siparişini zamanında aldı ve paylaştı!"); }
+            if (o.ozelTur == 5) EventManager.I.Notify($"Altın sipariş #{o.id} teslim edildi: +{GameData.Ft(o.ozelEk)} ikramiye!");
+        }
+
+        public static void YeniGun() { BugunGelen = 0; BugunGec = 0; }
+    }
+}

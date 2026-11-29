@@ -284,12 +284,12 @@ namespace KuryeTycoon
         void AgacSatisSor()
         {
             long deger = Marka.SirketDegeri;
-            int p = Marka.PuanFor((long)(deger * Marka.Pay));
+            long p = Marka.SatisMirasi;
             string sonraki = Marka.Sehirler[Mathf.Min(Marka.Veri.satilan + 1, Marka.Sehirler.Length - 1)];
             AskConfirm("Şirketi sat",
-                $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} marka puanı kazanırsın. " +
-                $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Marka puanlarını kurulum ekranında " +
-                "kalıcı geliştirmelere harcarsın. Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır.",
+                $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} miras puanı kazanırsın (satış + bu döngüde ödenen faturalar). " +
+                $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Miras puanlarını kurulum ekranında " +
+                "rozetlere ve kalıcı geliştirmelere harcarsın. Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır.",
                 "Evet, sat ve yeni şehre geç", () =>
                 {
                     int alinan = Marka.Sat();
@@ -805,18 +805,18 @@ namespace KuryeTycoon
                 long ort = Buyume.OrtalamaNet(7);
                 U.Metin(agacKar, (ort >= 0 ? "+" : "−") + Ft(System.Math.Abs(ort)) + "/gün");
                 U.Metin(agacCarpan, $"×{Buyume.KomisyonCarpani:0.00}");
-                U.Metin(agacMarka, $"{Marka.Veri.puan} marka");
+                U.Metin(agacMarka, $"{Miras.Veri.puan} miras");
                 int bekleyen = EventManager.I != null ? EventManager.I.Bekleyen : 0;
                 U.Goster(agacBekleyen, bekleyen > 0);
                 if (bekleyen > 0) U.Metin(agacBekleyen, $"{bekleyen} kart bekliyor · çıkınca açılır");
                 long deger = Marka.SirketDegeri;
                 int puan = Marka.PuanFor((long)(deger * Marka.Pay));
-                U.Metin(agacDeger, $"Şirketin değeri {Ft(deger)}" + (Marka.Pay < 0.999f ? $" (payın %{Marka.Pay * 100f:0})" : "") + $" · satarsan {puan} marka puanı (sonraki puan {Ft(Marka.SonrakiPuanDegeri(puan))} değerde)");
+                U.Metin(agacDeger, $"Şirketin değeri {Ft(deger)}" + (Marka.Pay < 0.999f ? $" (payın %{Marka.Pay * 100f:0})" : "") + $" · satarsan {Marka.SatisMirasi} miras puanı");
                 string engel = Marka.SatisEngeli;
                 U.Goster(agacEngel, engel.Length > 0);
                 if (engel.Length > 0) U.Metin(agacEngel, $"Satış için: {engel}.");
                 U.Goster(agacSat, engel.Length == 0);
-                if (engel.Length == 0) U.Metin(agacSat, $"Şirketi sat ve yeni şehre geç — {puan} puan");
+                if (engel.Length == 0) U.Metin(agacSat, $"Şirketi sat ve yeni şehre geç — {Marka.SatisMirasi} miras");
             }
             else AgacBarYaz();
 

@@ -372,6 +372,18 @@ namespace KuryeTycoon
                           () => { financePage = 0; SekmeyeGit(Tab.Finans); });
             }
 
+            // u80: sıradaki fatura
+            var fat = Faturalar.I;
+            if (fat != null && Faturalar.Etkin && fat.Siradaki != null)
+            {
+                var fs = fat.Siradaki;
+                int fg = fat.KalanGun(fs);
+                Color fr = fg <= 1 && eco.FreeCash < fs.Kalan ? U.Kotu : fg <= 2 ? Turuncu : BilgiRengi;
+                DurumEkle("fatura", Icons.Kind.Wallet, fr, $"Fatura {Ft(fs.Kalan)} · {fs.ad}",
+                          $"{(fg <= 0 ? "bugün son gün" : fg + " gün kaldı")} · bu döngüde {fat.OdenenSayi} fatura · miras +{fat.BekleyenMiras}",
+                          () => { financePage = 0; SekmeyeGit(Tab.Finans); });
+            }
+
             // Fırsatlar ve bilgi
             var boost = CampaignManager.I != null ? CampaignManager.I.ActiveWindow : null;
             float wBoost = CampaignManager.I != null ? CampaignManager.I.WeatherBoostPercent : 0f;

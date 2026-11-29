@@ -542,8 +542,9 @@ namespace KuryeTycoon
                 if (planliyaDondu || hz.PlanliSecer(o)) hz.PlanliUygula(o, planliyaDondu);
                 else if (hz.EkspresSecer(o, o.readyAt - now)) hz.EkspresUygula(o);
             }
+            OzelSiparisler.Uygula(o);   // u80: fatura döngüsünün özel sipariş türleri (acil, VIP, ünlü, altın...)
             o.marker = SpriteFactory.Create($"Müşteri #{o.id}", markerRoot, true,
-                o.IsHeavy ? new Color(0.75f, 0.35f, 1f) : new Color(1f, 0.6f, 0.2f),
+                o.ozelTur >= 0 ? OzelSiparisler.Renk : o.IsHeavy ? new Color(0.75f, 0.35f, 1f) : new Color(1f, 0.6f, 0.2f),
                 CityMap.ToWorld(custTile), o.IsHeavy ? 0.6f : 0.45f, 15); // 3D binaların üstünde görünsün
 
             PlanCancellation(o, now);
@@ -956,7 +957,7 @@ namespace KuryeTycoon
             o.supportCalled = false;
             Active.Remove(o);
             if (!Pending.Contains(o)) Pending.Insert(0, o);
-            if (o.marker != null) o.marker.color = o.IsHeavy ? new Color(0.75f, 0.35f, 1f) : new Color(1f, 0.6f, 0.2f);
+            if (o.marker != null) o.marker.color = o.ozelTur >= 0 ? OzelSiparisler.Renk : o.IsHeavy ? new Color(0.75f, 0.35f, 1f) : new Color(1f, 0.6f, 0.2f);
         }
 
         /// <summary>

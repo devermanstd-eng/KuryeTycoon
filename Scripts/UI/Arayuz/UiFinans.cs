@@ -89,6 +89,7 @@ namespace KuryeTycoon
                 if (!string.IsNullOrEmpty(e.LastWeeklyReport))
                     y.Dugme("Geçen haftanın raporu", () => EventManager.I.Push(new GameEvent(e.LastWeeklyReportTitle, e.LastWeeklyReport)), true, "kucuk-dg");
                 y.SatirBitir();
+                ui.FaturalarKarti(y);   // u80: fatura döngüsü
                 y.Bolum("Bugün ve dün", "Teslimat kârı = komisyon + teslimat ücreti − kurye ödemeleri − boost. Net kâr = teslimat kârı − diğer giderler + diğer gelirler.");
                 DonemTablosu(e.Today, "Bugün", dun, "Dün");
                 Kredi(e);

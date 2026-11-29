@@ -93,6 +93,7 @@ namespace KuryeTycoon
             Make<SanalMutfak>("Sanal Mutfak");
             Make<ArGe>("Ar-Ge");
             Make<Kutlama>("Kutlamalar");
+            Make<Faturalar>("Faturalar");
             Make<BolgeMudurleri>("Bölge Müdürleri");
             Make<Otomasyon>("Otomasyon");
             Make<DebugReport>("Hata Ayıklama");
@@ -210,6 +211,7 @@ namespace KuryeTycoon
                 ArGe.I.Init();
                 Kutlama.I.Init();
                 BolgeMudurleri.I.Init();
+                Faturalar.I.Init();
                 FamilyLoan.I.principal = d.loan != null && d.loan.principal > 0 ? d.loan.principal : familyLoanAmount;
                 FamilyLoan.I.InitRestored(d.loan);
                 SaveSystem.ApplyAfterInit(d);
@@ -296,6 +298,7 @@ namespace KuryeTycoon
             ArGe.I.Init();
             Kutlama.I.Init();
             BolgeMudurleri.I.Init();
+            Faturalar.I.Init();
             long borc = Senaryo.AileBorcu(System.Math.Max(familyLoanTotal, familyLoanAmount));
             if (borc <= 0) FamilyLoan.I.BorcsuzBasla();   // serbest mod
             else
@@ -320,6 +323,7 @@ namespace KuryeTycoon
                                                        : $"Senaryo: {Senaryo.Adlar[(int)Senaryo.Secili]}. {Senaryo.Aciklamalar[(int)Senaryo.Secili]}\n\n") +
                 "Kartı kapatınca kısa bir rehber başlayacak.\n\n" +
                 "Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder."));
+            Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve miras rozetleri
         }
     }
 }
