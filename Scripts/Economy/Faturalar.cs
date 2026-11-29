@@ -75,12 +75,12 @@ namespace KuryeTycoon
         public const int SonFatura = 12;                // u82: 24 → 12 (başarılı döngü ~75 gün, oyun 3–5 döngüde biter)
         public const long IlkTutar = 10000;          // 25 €: kurulum harcı
         public const long HaftalikTaban = 24000;     // 60 €: 2. fatura (u83 sıfırdan başlangıç: 500 € → 60 €)
-        public const float HaftalikBuyume = 1.75f;   // haftadan haftaya (u83: ×1,45 → ×1,75; sıfırdan büyüyen şirkete göre)
+        public const float HaftalikBuyume = 2.1f;    // haftadan haftaya (u83: ×1,45 → ×1,75; u85: ×1,75 → ×2,1, 120 günlük testte bot hiç zorlanmadı)
         public const float BuyukCarpan = 2.5f;       // her 6. fatura
         public const float GecikmeCezasi = 0.10f;    // hacizde
         public const int HacizGunu = 7;              // u82: son günden 7 gün sonra haciz (önce tahsilatçı keser)
         public const float TahsilatciTaban = 0.20f, TahsilatciArtis = 0.05f, TahsilatciTavan = 0.50f;
-        public const float SonCarpan = 2.5f;         // vergi dairesi (u82: ×3 → ×2,5)
+        public const float SonCarpan = 1.5f;         // vergi dairesi (u82: ×3 → ×2,5; u85: ×2,5 → ×1,5, büyüme ×2,1 olunca)
         public const string Tefeci = "Vinnie";
 
         static readonly string[] Adlar =
@@ -147,7 +147,7 @@ namespace KuryeTycoon
         public static long TutarFor(int no)
         {
             double t = no <= 1 ? IlkTutar : HaftalikTaban * Math.Pow(HaftalikBuyume, no - 2);
-            if (no > 1 && no % 6 == 0) t *= BuyukCarpan;
+            if (no > 1 && no % 6 == 0 && no < SonFatura) t *= BuyukCarpan;   // u85: vergi faturası büyük fatura çarpanını da alıyordu
             if (no >= SonFatura) t *= SonCarpan;
             switch (Difficulty.Level)
             {
