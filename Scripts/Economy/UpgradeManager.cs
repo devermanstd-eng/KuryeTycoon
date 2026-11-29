@@ -98,7 +98,7 @@ namespace KuryeTycoon
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
                 levelNames = new[] { "Başlangıç", "Büyüme", "Profesyonel", "Bölgesel", "Şehir", "Metropol", "Kurumsal", "Kurumsal+",
                                      "Büyük şehir", "Büyük şehir+", "Bölge lideri", "Pazar lideri" },
-                effect = lv => $"{AccountCap[lv]} kurye hesabı",
+                effect = lv => $"{Hesap(lv)} kurye hesabı",
                 reqDistrict = new[] { 0, 0, 2, 3, 3, 3, 5, 5, 5, 5, 5 },   // 22: East Side, 32–60: Industry & Campus, 80+: Green Hill
                 extraLock = lv => lv == 8 ? Need(UpgradeKind.Ofis, 2)
                                 : lv == 9 ? FirstLock(Need(UpgradeKind.Ofis, 3), Need(UpgradeKind.Hub, 1))
@@ -449,11 +449,14 @@ namespace KuryeTycoon
 
         // ---------- Platform ----------
         /// <summary>Kurye hesabı sınırı: platform paketi + filo merkezleri (u68, sınırsız).</summary>
-        public int CourierCap => AccountCap[Level(UpgradeKind.Platform)] + FiloMerkezi.EkHesap;
+        public int CourierCap => Hesap(Level(UpgradeKind.Platform)) + FiloMerkezi.EkHesap;
+
+        /// <summary>Paket seviyesinin hesap sınırı. u83 sıfırdan başlangıç: ilk pakette 2 hesap (sen + 1 kurye), sonra aynı.</summary>
+        public static int Hesap(int lv) => lv == 0 && Tecrube.Sifirdan ? 2 : AccountCap[Mathf.Clamp(lv, 0, AccountCap.Length - 1)];
         /// <summary>Sıradaki platform paketinin eklediği hesap (son pakette 0).</summary>
         public int PlatformEkHesap
         {
-            get { int lv = Level(UpgradeKind.Platform); return lv + 1 < AccountCap.Length ? AccountCap[lv + 1] - AccountCap[lv] : 0; }
+            get { int lv = Level(UpgradeKind.Platform); return lv + 1 < AccountCap.Length ? Hesap(lv + 1) - Hesap(lv) : 0; }
         }
         public int PlatformFeePerDay => Def(UpgradeKind.Platform).DailyAt(Level(UpgradeKind.Platform));
         public string PlatformName => Def(UpgradeKind.Platform).LevelText(Level(UpgradeKind.Platform));
@@ -533,8 +536,8 @@ namespace KuryeTycoon
             var d = Def(k);
             int lv = Level(k);
             if (lv <= 0 || !d.canDowngrade) return "küçültülemez";
-            if (k == UpgradeKind.Platform && CourierManager.I.Couriers.Count > AccountCap[lv - 1] + FiloMerkezi.EkHesap)
-                return $"önce kurye sayısını {AccountCap[lv - 1] + FiloMerkezi.EkHesap}'e indir";
+            if (k == UpgradeKind.Platform && CourierManager.I.Couriers.Count > Hesap(lv - 1) + FiloMerkezi.EkHesap)
+                return $"önce kurye sayısını {Hesap(lv - 1) + FiloMerkezi.EkHesap}'e indir";
             if (k == UpgradeKind.Ofis && SupportManager.I != null && SupportManager.I.Agents.Count > SupportCapAt(lv - 1))
                 return $"önce destek ekibini {SupportCapAt(lv - 1)} kişiye indir";
             if (k == UpgradeKind.Ofis)

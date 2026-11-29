@@ -48,6 +48,9 @@ namespace KuryeTycoon
         public bool ozgur;
         public float indirim;
         public long tahsilatciKesilen;   // u82
+        public bool kurucuMasada;        // u83: kurucu kuryeliği bıraktı ("Masaya geç")
+        public bool masaBekliyor;        // u83: kabul edildi, elindeki paketler bitince bırakacak
+        public int masaTeklifGunu;       // u83: son teklif günü (reddedilince 7 gün sonra yine)
     }
 
     /// <summary>
@@ -71,8 +74,8 @@ namespace KuryeTycoon
 
         public const int SonFatura = 12;                // u82: 24 → 12 (başarılı döngü ~75 gün, oyun 3–5 döngüde biter)
         public const long IlkTutar = 10000;          // 25 €: kurulum harcı
-        public const long HaftalikTaban = 200000;    // 500 €: 2. fatura (u81: 300 € → 500 €, ilk haftalar kolaydı)
-        public const float HaftalikBuyume = 1.45f;           // haftadan haftaya
+        public const long HaftalikTaban = 24000;     // 60 €: 2. fatura (u83 sıfırdan başlangıç: 500 € → 60 €)
+        public const float HaftalikBuyume = 1.75f;   // haftadan haftaya (u83: ×1,45 → ×1,75; sıfırdan büyüyen şirkete göre)
         public const float BuyukCarpan = 2.5f;       // her 6. fatura
         public const float GecikmeCezasi = 0.10f;    // hacizde
         public const int HacizGunu = 7;              // u82: son günden 7 gün sonra haciz (önce tahsilatçı keser)
@@ -151,7 +154,7 @@ namespace KuryeTycoon
                 case DifficultyLevel.Kolay: t *= 0.8; break;
                 case DifficultyLevel.Zor: t *= 1.2; break;
             }
-            return Math.Max(4000L, (long)Math.Round(t / 4000.0) * 4000L);   // 10 €'ya yuvarla
+            return t < 400000 ? Math.Max(2000L, (long)Math.Round(t / 2000.0) * 2000L) : (long)Math.Round(t / 4000.0) * 4000L;   // küçükse 5 €'ya, değilse 10 €'ya yuvarla
         }
 
         static int VerilisGunu(int no) => no <= 1 ? 1 : 7 * (no - 2) + 2;
@@ -179,7 +182,7 @@ namespace KuryeTycoon
             }
             if (indirim > 0f)
             {
-                f.tutar = (long)Math.Round(f.tutar * (1f - indirim) / 4000.0) * 4000L;
+                f.tutar = (long)Math.Round(f.tutar * (1f - indirim) / 400.0) * 400L;
                 indirim = 0f;
             }
             Liste.Add(f);
@@ -359,6 +362,7 @@ namespace KuryeTycoon
             // haciz: son günden HacizGunu gün sonra hâlâ açıksa (her gece en çok bir haciz kartı)
             var gk = Gecikmis;
             if (gk != null && g - gk.sonGun > HacizGunu) Tahsil(gk);
+            MasaKontrol();
             // hatırlatma: yarın son gün ve kasa yetmiyor
             var s = Siradaki;
             if (s != null && KalanGun(s) == 0 && EconomyManager.I.FreeCash < s.Kalan)
@@ -378,7 +382,7 @@ namespace KuryeTycoon
         void Tahsil(Fatura f)
         {
             var e = EconomyManager.I;
-            long ceza = (long)Math.Round(f.Kalan * GecikmeCezasi / 4000.0) * 4000L;
+            long ceza = (long)Math.Round(f.Kalan * GecikmeCezasi / 400.0) * 400L;
             if (e.money >= f.Kalan + ceza)
             {
                 long k = f.Kalan;
@@ -490,7 +494,7 @@ namespace KuryeTycoon
             {
                 case "a_nakit":
                 {
-                    long v = Math.Max(40000L, Buyume_Ortalama());
+                    long v = Math.Max(8000L, Buyume_Ortalama());
                     EconomyManager.I.AddIncome(v, "Kart: unutulan alacak");
                     return;
                 }
@@ -510,7 +514,7 @@ namespace KuryeTycoon
         {
             var s = Siradaki;
             if (s == null) return;
-            long yeni = (long)Math.Round(s.tutar * (1f - indirim) / 4000.0) * 4000L;
+            long yeni = (long)Math.Round(s.tutar * (1f - indirim) / 400.0) * 400L;
             if (yeni < s.odenen) return;
             s.tutar = yeni;
             indirim = 0f;
@@ -530,6 +534,8 @@ namespace KuryeTycoon
                 var d = Tanim(k.id);
                 if (d != null && d.gun >= 0 && d.tip == t) s += d.miktar;
             }
+            if (f.KurucuMasada && t == BonusTip.Siparis) s += MasaSiparis;
+            if (f.KurucuMasada && t == BonusTip.Komisyon) s += MasaKomisyon;
             if (t == BonusTip.Hiz && Tecrube.Var(Rozet.DakikOdeyici)) s += Mathf.Min(0.15f, f.ErkenGun * 0.01f);
             if (t == BonusTip.Siparis && Tecrube.Var(Rozet.ErkenKus)) s += Mathf.Min(0.20f, (f.ErkenGun / 4) * 0.02f);
             return s;
@@ -543,15 +549,15 @@ namespace KuryeTycoon
         float TefeciFaiz => Tecrube.Var(Rozet.TefecininDostu) ? 0.05f : 0.10f;
 
         /// <summary>Tefecinin vereceği en çok: 250 € ya da son 7 günün ortalama net kârının 5 katı.</summary>
-        public long TefeciSinir => Math.Max(100000L, Buyume_Ortalama() * 5) / 4000 * 4000;
+        public long TefeciSinir => Math.Max(20000L, Buyume_Ortalama() * 5) / 2000 * 2000;   // u83: taban 250 € → 50 €
 
         public bool TefeciMusait => TefeciBorc <= 0 && Gun >= tefeciBekleme;
 
         public bool TefeciAcik(long ihtiyac) => Etkin && TefeciMusait && ihtiyac > 0 && TefeciTeklif(ihtiyac) <= TefeciSinir;
 
-        public long TefeciTeklif(long ihtiyac) => Math.Max(40000L, (ihtiyac + 3999) / 4000 * 4000);
+        public long TefeciTeklif(long ihtiyac) => Math.Max(8000L, (ihtiyac + 1999) / 2000 * 2000);
 
-        public long TefeciGeriOdeme(long anapara) => (long)Math.Round(anapara * (1f + TefeciFaiz) / 4000.0) * 4000L;
+        public long TefeciGeriOdeme(long anapara) => (long)Math.Round(anapara * (1f + TefeciFaiz) / 400.0) * 400L;
 
         public void TefecidenAl(long tutar)
         {
@@ -601,6 +607,62 @@ namespace KuryeTycoon
                 EventManager.I.Notify($"{Tefeci} sabırsızlandı: borç iki haftadır duruyor, payı artık %{TefeciPayi * 100f:0}.");
         }
 
+        // ------------------------------------------------------------------ masaya geç (u83)
+
+        /// <summary>Kurucu kuryeliği bırakabilmek için gereken (kurucu dışında) kurye sayısı.</summary>
+        public const int MasaKuryeSayisi = 4;
+        public const float MasaSiparis = 0.05f, MasaKomisyon = 0.05f;
+        public bool KurucuMasada { get; private set; }
+        bool masaBekliyor;
+        int masaTeklifGunu = -100;
+
+        /// <summary>
+        /// Sıfırdan başlangıçta kurucu ilk kuryedir. Kendisi dışında 4 kurye olunca "Masaya geç" teklifi gelir: kabul edersen
+        /// kuryeliği bırakırsın (elindeki paketleri bitirince), karşılığında döngü boyu sipariş +%5 ve komisyon +%5
+        /// (dükkanlarla pazarlık ve dağıtımla artık sen ilgileniyorsun). Reddedersen 7 gün sonra yine sorulur.
+        /// </summary>
+        void MasaKontrol()
+        {
+            var cm = CourierManager.I;
+            if (cm == null || KurucuMasada) return;
+            var k = cm.Kurucu;
+            if (k == null) return;
+            if (masaBekliyor)
+            {
+                if (cm.KurucuyuCek(k)) MasayaGecti();
+                return;
+            }
+            if (cm.Couriers.Count - 1 < MasaKuryeSayisi || Gun - masaTeklifGunu < 7) return;
+            masaTeklifGunu = Gun;
+            EventManager.I.Push(new GameEvent("Masaya geçme zamanı mı?",
+                $"Şirkette senden başka {cm.Couriers.Count - 1} kurye var. Sabah çantayı alırken muhasebeci arkadaşın güldü: " +
+                "\"Patron, dükkanlarla pazarlığı kim yapacak, sen yolda olunca?\"\n\n" +
+                "Çantayı bırakıp şirketi yönetmeye geçebilirsin. Artık teslimat yapmazsın; karşılığında dükkanlarla daha iyi " +
+                $"anlaşır, siparişleri daha iyi dağıtırsın: bu döngü boyunca sipariş +%{MasaSiparis * 100f:0}, komisyon +%{MasaKomisyon * 100f:0}.")
+                .Ozet("Sipariş", $"+%{MasaSiparis * 100f:0}", 1).Ozet("Komisyon", $"+%{MasaKomisyon * 100f:0}", 1).Ozet("Teslimat", "artık yok", 3)
+                .Add("Masaya geç", () =>
+                {
+                    if (cm.KurucuyuCek(cm.Kurucu)) MasayaGecti();
+                    else
+                    {
+                        masaBekliyor = true;
+                        EventManager.I.Notify("Elindeki paketleri bitirince çantayı bırakacaksın.");
+                    }
+                })
+                .Add("Biraz daha süreyim", () => EventManager.I.Notify("Tamam. Bir hafta sonra yine konuşuruz.")));
+        }
+
+        void MasayaGecti()
+        {
+            masaBekliyor = false;
+            KurucuMasada = true;
+            EventManager.I.Push(new GameEvent("Çanta duvarda",
+                "Bisikletini ofisin önüne bağladın, çantayı duvardaki askıya astın. Bundan sonra paketleri ekibin taşıyacak, " +
+                "sen şirketi büyüteceksin.")
+                .Ozet("Sipariş", $"+%{MasaSiparis * 100f:0}", 1).Ozet("Komisyon", $"+%{MasaKomisyon * 100f:0}", 1)
+                .Add("Başlayalım", null));
+        }
+
         // ------------------------------------------------------------------ kumar
 
         public bool KumarBugunOynandi => kumarGunu == Gun;
@@ -637,6 +699,7 @@ namespace KuryeTycoon
             erkenGun = ErkenGun, kartlar = new List<AktifKart>(kartlar), tefeciBorc = TefeciBorc, tefeciAnapara = TefeciAnapara,
             tefeciKesilen = TefeciKesilen, tefeciPay = tefeciPay, tefeciAlisGunu = tefeciAlisGunu, tefeciBekleme = tefeciBekleme,
             kumarGunu = kumarGunu, kumarKazanc = KumarKazanc, kumarKayip = KumarKayip, kumarNet = KumarNet, ozgur = Ozgur, indirim = indirim, tahsilatciKesilen = TahsilatciKesilen,
+            kurucuMasada = KurucuMasada, masaBekliyor = masaBekliyor, masaTeklifGunu = masaTeklifGunu,
         };
 
         /// <summary>Kayıttan. Eski kayıtta (null) fatura döngüsü bugünden başlar: ilk fatura bugün kesilir.</summary>
@@ -661,6 +724,7 @@ namespace KuryeTycoon
             tefeciAlisGunu = s.tefeciAlisGunu; tefeciBekleme = s.tefeciBekleme;
             kumarGunu = s.kumarGunu; KumarKazanc = s.kumarKazanc; KumarKayip = s.kumarKayip; KumarNet = s.kumarNet;
             Ozgur = s.ozgur; indirim = s.indirim; TahsilatciKesilen = s.tahsilatciKesilen;
+            KurucuMasada = s.kurucuMasada; masaBekliyor = s.masaBekliyor; masaTeklifGunu = s.masaTeklifGunu;
             OzelSiparisler.FaturaOdendi(OdenenSayi, false);
         }
     }

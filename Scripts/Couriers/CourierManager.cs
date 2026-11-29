@@ -205,13 +205,55 @@ namespace KuryeTycoon
             return courier;
         }
 
-        Courier Spawn(CourierCandidate c)
+        /// <summary>
+        /// Sıfırdan başlangıç (u83, Klasik oyun): ilk kurye şirketin kurucusu, yani oyuncu. Kendi bisikletiyle, tam zamanlı, hiç
+        /// seçici değil; kazancı şirkette kalır (hakediş yok), ayrılmaz, rakibe geçmez. Ekipmanı kendisinin (depozito yok).
+        /// Yeterince kurye olunca "Masaya geç" kartıyla bırakır (Faturalar.MasayaGec).
+        /// </summary>
+        public Courier HireFounder()
+        {
+            var c = MakeCandidate(VehicleKind.Bisiklet, false);
+            c.name = "Sen";
+            c.level = 2;
+            c.occupation = Occupation.TamZamanli;
+            c.pickiness = 0f;
+            c.insured = false;
+            c.alsoOwnsBike = false;
+            c.dreamVehicle = VehicleKind.Bisiklet;
+            c.speedSkill = 1.1f;
+            c.care = 0.9f;
+            c.politeness = 0.9f;
+            c.stamina = 1.15f;
+            c.tidiness = 0.9f;
+            c.ozellikler = new List<int>();
+            c.note = "Üç yıl başkasının çantasını taşıdın. Bu sefer çanta senin.";
+            var k = Spawn(c, false);
+            k.kurucu = true;
+            k.morale = 1f;
+            return k;
+        }
+
+        /// <summary>Kurucu kuryeliği bırakır ("Masaya geç"): elinde paket yoksa hemen, varsa çağıran tekrar dener.</summary>
+        public bool KurucuyuCek(Courier c)
+        {
+            if (c == null || !c.kurucu || c.OrderCount > 0) return false;
+            Couriers.Remove(c);
+            Destroy(c.gameObject);
+            return true;
+        }
+
+        public Courier Kurucu
+        {
+            get { foreach (var c in Couriers) if (c != null && c.kurucu) return c; return null; }
+        }
+
+        Courier Spawn(CourierCandidate c, bool kit = true)
         {
             var go = new GameObject("Kurye " + c.name);
             go.transform.SetParent(root, false);
             var courier = go.AddComponent<Courier>();
             courier.Init(c, CityMap.I.HQDoor);
-            GiveStarterKit(courier);
+            if (kit) GiveStarterKit(courier);
             // Kurye akademisi: yeni kurye eğitimle ve bir mentorla başlar
             if (UpgradeManager.I != null && UpgradeManager.I.AkademiMoralEki > 0f)
                 courier.morale = Mathf.Min(1f, courier.morale + UpgradeManager.I.AkademiMoralEki * 1.5f);
@@ -371,6 +413,11 @@ namespace KuryeTycoon
 
         public bool Fire(Courier c, bool notify)
         {
+            if (c != null && c.kurucu)
+            {
+                if (notify) EventManager.I.Notify("Kendini işten çıkaramazsın. Yeterince kuryen olunca \"Masaya geç\" teklifi gelir.");
+                return false;
+            }
             if (c.OrderCount > 0)
             {
                 EventManager.I.Notify($"{c.courierName} elinde paket varken hesabı kapatılamaz.");
@@ -653,11 +700,12 @@ namespace KuryeTycoon
                 float moralHedef = MoralHedefi(c, saat, kazanc, satIdle, season, bonusM) + KuryeOzellik.MoralEki(c, kazancOrani);   // özellikler (sadık, paragöz...)
                 c.morale = Mathf.Clamp01(c.morale + (Mathf.Clamp01(moralHedef) - c.morale) * Denge.MoralYaklasma);
 
+                if (c.kurucu) { c.morale = 1f; c.burnout = 0f; }   // u83: kurucu kendi şirketini bırakmaz
                 // Çok mutsuz kurye bırakır: moral 0,2'de günde %5, 0,1'de %10
                 float birak = (Denge.BirakmaMoralSiniri - c.morale) * Denge.BirakmaOrani * KuryeOzellik.BirakmaCarpani(c)
                               * (UpgradeManager.I != null ? UpgradeManager.I.AkademiAyartmaCarpani : 1f)
                               * (CrisisManager.CalisanMi(c) ? 0.5f : 1f);   // çalışan statüsündeki kurye işini kolay bırakmaz
-                if (birak > 0f && c.OrderCount == 0 && Random.value < birak)
+                if (!c.kurucu && birak > 0f && c.OrderCount == 0 && Random.value < birak)
                 {
                     Quit(c);
                     continue;
@@ -740,6 +788,7 @@ namespace KuryeTycoon
         /// <summary>Rakip şirket kuryeyi ayarttı.</summary>
         public void PoachToRival(Courier c, string rivalName, bool card = true)
         {
+            if (c == null || c.kurucu) return;
             if (card) EventManager.I.Push(new GameEvent("Kurye rakibe geçti",
                 $"{c.courierName} ({ShortOccupation(c.occupation)}) {TurkceEk.In(rivalName)} daha iyi boost teklifini kabul edip oraya geçti. " +
                 "Morali düşük kuryeler rakibin tekliflerine daha açık."));
@@ -754,7 +803,7 @@ namespace KuryeTycoon
         /// </summary>
         public void Resign(Courier c, string reason)
         {
-            if (c == null || !Couriers.Contains(c)) return;
+            if (c == null || !Couriers.Contains(c) || c.kurucu) return;
             if (c.OrderCount > 0)
             {
                 c.morale = 0f;

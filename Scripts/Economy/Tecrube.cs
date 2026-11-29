@@ -114,6 +114,14 @@ namespace KuryeTycoon
 
         public static bool Var(Rozet r) => Etkin && Veri.rozet[(int)r];
 
+        /// <summary>
+        /// Sıfırdan başlangıç (u83, Bills Must Be Paid'in 1 $'la başlaması gibi): Klasik oyunda kredi yok, kasada cep harçlığı
+        /// (zorluğa göre ~20–30 €), ilk kurye oyuncunun kendisi. Faturalar ve fiyatlar bu ölçeğe göre küçük başlar.
+        /// </summary>
+        public static bool Sifirdan => Etkin;
+        public const long CepHarcligi = 10000;                        // 25 € taban (Ft): zorluk çarpanıyla Kolay 30, Normal 16, Zor 14 €
+        public const long SermayeSifirdan = 40000;                  // Sermaye geliştirmesi: seviye başına 100 €
+
         public static bool RozetAl(Rozet r)
         {
             var v = Veri;

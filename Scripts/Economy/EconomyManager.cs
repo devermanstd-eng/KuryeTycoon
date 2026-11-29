@@ -259,7 +259,9 @@ namespace KuryeTycoon
         public void RegisterDelivery(Order o)
         {
             // Kurye ücreti hemen ödenmez, kuryenin hesabına yazılır (kesim gününde ödenir).
-            if (o.cashPay && !Sade.NakitBorcu)
+            // u83: kurucu (oyuncu) teslim ettiyse kurye payı ve boost şirkette kalır, nakit doğrudan kasaya girer.
+            bool kurucu = o.courier != null && o.courier.kurucu;
+            if (o.cashPay && (!Sade.NakitBorcu || kurucu))
             {
                 // Sade: nakit doğrudan şirket kasasına sayılır. Müşteriye ulaşılamadıysa para alınamamıştır.
                 money += o.keptByCourier ? o.CompanyIncome - o.CashAmount : o.CompanyIncome;
@@ -288,12 +290,15 @@ namespace KuryeTycoon
             {
                 s.commission += o.commissionIncome;
                 s.fees += o.deliveryFee;
-                s.courierPay += o.courierPay;
-                s.boosts += o.boostPay;
+                if (!kurucu)
+                {
+                    s.courierPay += o.courierPay;
+                    s.boosts += o.boostPay;
+                }
                 s.deliveries++;
             }
-            if (o.courier != null) o.courier.Earn(o.courierPay + o.boostPay);   // robot teslimatında kurye yok
-            if (o.boostPay > 0) CampaignManager.I.RegisterBoostPaid(o.boostPay);
+            if (o.courier != null && !kurucu) o.courier.Earn(o.courierPay + o.boostPay);   // robot teslimatında kurye yok
+            if (o.boostPay > 0 && !kurucu) CampaignManager.I.RegisterBoostPaid(o.boostPay);
 
             int profit = o.Profit;
             string boost = o.boostPay > 0 ? $", boost {Ft(o.boostPay)}" : "";

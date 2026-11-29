@@ -972,7 +972,7 @@ namespace KuryeTycoon
             var gone = new List<string>();
             foreach (var c in targets)
             {
-                if (c == null || !CourierManager.I.Couriers.Contains(c)) continue;
+                if (c == null || !CourierManager.I.Couriers.Contains(c) || c.kurucu) continue;   // u83: kurucu gitmez
                 bool loyal = UpgradeManager.I != null && UpgradeManager.I.LoyaltyProgram && c.level >= 3;
                 // Morali yüksek olan daha çok kalır: moral %90 → +%15, %30 → −%15
                 float kal = Mathf.Clamp(stay + (c.morale - 0.6f) * 0.5f, 0.1f, 0.97f);

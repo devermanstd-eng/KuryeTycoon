@@ -106,6 +106,7 @@ namespace KuryeTycoon
                 setupDifficulty = Difficulty.LastChoice;
             }
 
+            Senaryo.Secili = (Senaryo.Tur)setupSenaryo;   // u83: kasa ve hikâye metinleri seçili oyun türüne göre (sıfırdan başlangıç Klasik'te)
             var y = ky;
             y.Basla();
             if (!string.IsNullOrEmpty(GameBootstrap.LastLoadError)) y.Uyari(GameBootstrap.LastLoadError);
@@ -123,6 +124,12 @@ namespace KuryeTycoon
             var gb = GameBootstrap.I;
             long borc = Math.Max(gb.familyLoanTotal, gb.familyLoanAmount);
             long toplamBorc = (long)Mathf.Round(borc * (1f + (FamilyLoan.I != null ? FamilyLoan.I.faizOrani : 0.08f)) / 1000f) * 1000;
+            if (Tecrube.Sifirdan)
+                y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Banka kredi vermedi; cebindeki {Ft(gb.BaslangicKasasi(setupDifficulty))} ve " +
+                       "kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her hafta bir fatura gelecek ve " +
+                       "her hafta büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. " +
+                       "Eski patronun artık rakiplerinden biri.");
+            else
             y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Şimdi {FamilyLoan.Banka}'tan aldığın {Ft(borc)} girişimci kredisiyle kendi kurye " +
                    "şirketini kuruyorsun. " +
                    (borc > gb.BaslangicKasasi(setupDifficulty) ? $"Kuruluş masraflarından sonra kasada {Ft(gb.BaslangicKasasi(setupDifficulty))} kalıyor. " : "") +

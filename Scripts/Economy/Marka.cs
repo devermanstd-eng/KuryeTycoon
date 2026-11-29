@@ -100,14 +100,16 @@ namespace KuryeTycoon
         public static float SiparisCarpani => 1f + 0.08f * Seviye(MarkaPerk.Taninirlik);   // u82: %5 → %8
         public static float BasvuruCarpani => 1f + 0.12f * Seviye(MarkaPerk.KuryeAgi);
         public static float GelistirmeCarpani => 1f - 0.06f * Seviye(MarkaPerk.Yonetim);
-        public static long BaslangicEki => 400000L * Seviye(MarkaPerk.Sermaye);   // u82: 400 € → 1 000 € / seviye
+        public static long BaslangicEki => SermayeBasina * Seviye(MarkaPerk.Sermaye);
+        /// <summary>Sermaye geliştirmesi seviye başına: sıfırdan başlangıçta 100 € (u83), değilse 1 000 € (u82).</summary>
+        public static long SermayeBasina => Tecrube.Sifirdan ? Tecrube.SermayeSifirdan : 400000L;
         public static int HazirOtomasyon => Seviye(MarkaPerk.HazirSistemler);
 
         public static string PerkEtkisi(MarkaPerk p, int lv)
         {
             switch (p)
             {
-                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(400000L * lv)}";
+                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(SermayeBasina * lv)}";
                 case MarkaPerk.Taninirlik: return $"sipariş +%{8 * lv}";
                 case MarkaPerk.KuryeAgi: return $"kurye başvurusu +%{12 * lv}";
                 case MarkaPerk.Pazarlik: return $"komisyon geliri +%{8 * lv}";
@@ -203,6 +205,6 @@ namespace KuryeTycoon
         public static long SatisTecrubesi => PuanFor(PayinDegeri) * 30L + (Faturalar.I != null ? Faturalar.I.BekleyenTecrube : 0);
 
         public static string Ozet =>
-            $"{Veri.puan} marka puanı · {Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";
+            $"{Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";
     }
 }

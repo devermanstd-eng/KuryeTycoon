@@ -49,6 +49,7 @@ namespace KuryeTycoon
         public int level = 1;
         public float xp;
         public int efsane = -1;                // efsane kurye türü (KuryeKariyer.EfsaneLakaplari), −1 sıradan
+        public bool kurucu;                    // u83: şirketin kurucusu (oyuncu): kazancı şirkete kalır, ayrılmaz, "masaya geçince" bırakır
         public int unavailableDays;
         public long totalEarned;
         public long tipsTotal;             // müşterilerden aldığı bahşişler (tamamen kendisinin)
