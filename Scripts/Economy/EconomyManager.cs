@@ -746,6 +746,17 @@ namespace KuryeTycoon
             Log($"+{Ft(amount)} {label}");
         }
 
+        /// <summary>
+        /// Kumar (Faturalar: çift ya da hiç): kasa değişir ama gelir / gider sayılmaz. Kâr, rekor gün, şirket değeri ve
+        /// ortalama kâr (tefeci sınırı, satış) kumarla şişmesin.
+        /// </summary>
+        public void KumarHareketi(long delta, string label)
+        {
+            money += delta;
+            Log($"{(delta >= 0 ? "+" : "−")}{Ft(System.Math.Abs(delta))} {label}");
+            if (delta < 0) CheckBankruptcy();
+        }
+
         /// <summary>Borç anapara ödemesi: gider değildir, vergiden düşülmez.</summary>
         public void PayLoan(long amount, string label)
         {

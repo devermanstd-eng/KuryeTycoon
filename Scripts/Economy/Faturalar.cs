@@ -542,14 +542,14 @@ namespace KuryeTycoon
             bool kazandi = UnityEngine.Random.value < KumarSansi;
             if (kazandi)
             {
-                e.AddIncome(bahis, "Çift ya da hiç: kazanç");
+                e.KumarHareketi(bahis, "Çift ya da hiç: kazanç");
                 KumarKazanc++; KumarNet += bahis;
                 EventManager.I.Push(new GameEvent("Çift ya da hiç: kazandın!", $"Para havada döndü... yazı! {Ft(bahis)} kazandın.")
                     .Ozet("Kazanç", "+" + Ft(bahis), 1).Add("Harika", null));
             }
             else
             {
-                e.Spend(bahis, "Çift ya da hiç: kayıp", ExpenseCategory.Diger);
+                e.KumarHareketi(-bahis, "Çift ya da hiç: kayıp");
                 KumarKayip++; KumarNet -= bahis;
                 EventManager.I.Push(new GameEvent("Çift ya da hiç: kaybettin", $"Tura... {Ft(bahis)} gitti. Yarın yine deneyebilirsin.")
                     .Ozet("Kayıp", "−" + Ft(bahis), 2).Add("Olsun", null));

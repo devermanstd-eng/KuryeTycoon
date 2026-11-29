@@ -146,8 +146,8 @@ namespace KuryeTycoon
                     string kim = o.courier != null ? o.courier.ShortName : o.robot ? "robot" : "-";
                     string ek = o.keptByCourier ? " · müşteriye ulaşılamadı" : o.deliveredCold ? " · soğuk" : o.dolap ? " · dolaba" : o.batched ? " · toplu" : "";
                     string yildiz = o.keptByCourier ? "puan yok" : $"★{o.rating:0.0}";
-                    U.Metin(s.yazi, $"#{o.id} {o.shop.Name} → {kim} · {GameData.KmText(o.distance)} · {yildiz} · kâr {Ft(o.Profit)}{ek}");
-                    U.Renk(s.yazi, o.keptByCourier ? U.Uyari : U.Soluk);
+                    U.Metin(s.yazi, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name} → {kim} · {GameData.KmText(o.distance)} · {yildiz} · kâr {Ft(o.Profit)}{ek}");
+                    U.Renk(s.yazi, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.Soluk);
                 });
             }
 
@@ -231,7 +231,7 @@ namespace KuryeTycoon
                 bool bekletiliyor = o.holdUntil > now;
                 U.Metin(s.sure, bekletiliyor ? $"{(o.holdUntil - now):0} dk sonra" : $"{kalan:0} dk");
                 U.CipRengi(s.sure, bekletiliyor ? U.Notr : kalan <= 5f ? U.Kotu : kalan <= 10f ? U.Uyari : U.Notr);
-                U.Metin(s.ad, $"#{o.id} {o.shop.Name}" + (o.ekspres ? " · EKSPRES" : o.planli ? " · planlı" : o.kargo ? " · kargo" : ""));
+                U.Metin(s.ad, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name}" + (o.ekspres ? " · EKSPRES" : o.planli ? " · planlı" : o.kargo ? " · kargo" : ""));
                 var bilgi = new List<string> { GameData.KmText(o.distance), GameData.KgText(o.weightKg), o.CustomerTypeName };
                 if (o.ekspres) bilgi.Add($"{HizmetSeviyeleri.EkspresSoz:0} dk sözü: {Mathf.Max(0f, o.deadlineAt - now):0} dk kaldı");
                 if (bekletiliyor) bilgi.Add("saati gelince atanır");
