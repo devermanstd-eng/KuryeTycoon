@@ -19,7 +19,7 @@ namespace KuryeTycoon
             var e = EconomyManager.I;
             y.KartBasla();
             y.Baslik(f.Ozgur ? "Faturalar · özgürsün" : "Faturalar");
-            y.Yardim($"Her hafta bir fatura gelir ve her hafta büyür (×{Faturalar.HaftalikBuyume:0.##}; 6.'sı büyük fatura). Son günü geçerse tahsilatçı gelir: her gece " +
+            y.Yardim($"Her {Faturalar.Aralik} günde bir fatura gelir ve büyür: başta hızla, sonra daha yavaş (6.'sı büyük fatura). Son günü geçerse tahsilatçı gelir: her gece " +
                      $"dünkü kârının %{Faturalar.TahsilatciTaban * 100f:0}'sini keser, her gün %{Faturalar.TahsilatciArtis * 100f:0} artar " +
                      $"(en çok %{Faturalar.TahsilatciTavan * 100f:0}); kesinti faturaya sayılmaz. {Faturalar.HacizGunu} gün sonra haciz: kasa " +
                      "yetiyorsa %10 cezayla alınır, yetmiyorsa tefeciden borç ya da iflas.\n\n" +

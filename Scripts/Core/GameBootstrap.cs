@@ -325,7 +325,7 @@ namespace KuryeTycoon
                 (sifirdan
                     ? "Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; " +
                       "ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır.\n\n" +
-                      "Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her hafta büyüyecek: yetişemezsen iflas edersin, " +
+                      "Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, " +
                       "ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n"
                     : "2 kuryen ve 2 sözleşmeli dükkanın var; siparişler otomatik atanır.\n") +
                 (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? "Amacın: faturaları öde, büyü, rakiplerini geç.\n\n" : "Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n")

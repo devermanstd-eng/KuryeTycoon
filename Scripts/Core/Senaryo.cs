@@ -23,7 +23,7 @@ namespace KuryeTycoon
 
         public static readonly string[] Aciklamalar =
         {
-            "Sıfırdan başla: kredi yok, ilk paketleri sen taşırsın. Haftalık faturaları öde, büyü; batarsan tecrübeyle yeniden başla.",
+            "Sıfırdan başla: kredi yok, ilk paketleri sen taşırsın. Faturaları öde, büyü; batarsan tecrübeyle yeniden başla.",
             "Kurulum kredisi 15 000 € (+%8 faiz), Mart–Temmuz beş taksit. Hedef: krediyi zamanında kapat. Zor.",
             "Üç platform da güçlü, TurboDrop şehrin bütün dükkanlarıyla çalışıyor. Hedef: 90 gün içinde şehrin lideri ol (bir haftada her rakipten çok teslimat).",
             "Bir yatırımcı 6 000 € ek sermaye verdi. Hedef: 60 gün içinde 25 kurye ve son 7 günde günde ortalama 1 000 € gelir.",

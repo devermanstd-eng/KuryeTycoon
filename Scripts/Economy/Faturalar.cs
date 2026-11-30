@@ -50,15 +50,15 @@ namespace KuryeTycoon
         public long tahsilatciKesilen;   // u82
         public bool kurucuMasada;        // u83: kurucu kuryeliği bıraktı ("Masaya geç")
         public bool masaBekliyor;        // u83: kabul edildi, elindeki paketler bitince bırakacak
-        public int masaTeklifGunu;       // u83: son teklif günü (reddedilince 7 gün sonra yine)
+        public int masaTeklifGunu;       // u83: son teklif günü (reddedilince 5 gün sonra yine)
     }
 
     /// <summary>
-    /// Faturalar (Bills Must Be Paid'in fatura döngüsü). Klasik oyunda, banka kredisinin yanında, her hafta artan bir fatura
-    /// gelir: ilk gün küçük bir kurulum harcı, sonra haftalık faturalar (ofis kirası, sigorta, sunucu, ruhsat...), her 6.'sı büyük;
-    /// tutar her hafta ×1,45 büyür, 12. fatura vergi dairesinindir ve ödenince "Özgürlük": fatura biter.
+    /// Faturalar (Bills Must Be Paid'in fatura döngüsü). Klasik oyunda (sıfırdan başlangıç) her 3 günde bir büyüyen bir fatura
+    /// gelir (u86): ilk gün küçük bir kurulum harcı, sonra ofis kirası, sigorta, sunucu, ruhsat...; 6.'sı büyük. Tutarlar tablodan
+    /// (TabloEuro), 12. fatura vergi dairesinindir (~35. gün) ve ödenince "Özgürlük": fatura biter.
     ///  • Son günü geçen fatura (u82, Bills Must Be Paid gibi): tahsilatçı ertesi geceden başlayarak her gece dünkü kârın
-    ///    %20'sini keser, her gün +%5 (en çok %50); kesinti faturaya sayılmaz. 7 gün sonra hâlâ açıksa haciz: kasa yetiyorsa
+    ///    %20'sini keser, her gün +%5 (en çok %50); kesinti faturaya sayılmaz. 3 gün sonra (u86; önce 7) hâlâ açıksa haciz: kasa yetiyorsa
     ///    %10 cezayla alınır, yetmiyorsa tefeciden borç ya da iflas (döngü biter). Elle iflas ilk zorunlu iflastan sonra açılır.
     ///  • Faturaya (ve banka taksitlerine) ödenen her tam 50 € = 1 tecrübe puanı (Tecrube.cs); cepteki para sayılmaz. İflas ya da şirket
     ///    satışı döngüyü kapatır, puanlar kalıcıdır (kurulum ekranında rozetler ve marka geliştirmeleri).
@@ -73,14 +73,10 @@ namespace KuryeTycoon
         public static Faturalar I { get; private set; }
 
         public const int SonFatura = 12;                // u82: 24 → 12 (başarılı döngü ~75 gün, oyun 3–5 döngüde biter)
-        public const long IlkTutar = 10000;          // 25 €: kurulum harcı
-        public const long HaftalikTaban = 24000;     // 60 €: 2. fatura (u83 sıfırdan başlangıç: 500 € → 60 €)
-        public const float HaftalikBuyume = 2.1f;    // haftadan haftaya (u83: ×1,45 → ×1,75; u85: ×1,75 → ×2,1, 120 günlük testte bot hiç zorlanmadı)
-        public const float BuyukCarpan = 2.5f;       // her 6. fatura
         public const float GecikmeCezasi = 0.10f;    // hacizde
-        public const int HacizGunu = 7;              // u82: son günden 7 gün sonra haciz (önce tahsilatçı keser)
+        public const int HacizGunu = 3;              // son günden sonra haciz (önce tahsilatçı keser); u86: 7 → 3 (faturalar 3 günde bir)
+        public const int Aralik = 3;                 // u86: faturalar arası gün (önce 7) ve son güne kalan gün
         public const float TahsilatciTaban = 0.20f, TahsilatciArtis = 0.05f, TahsilatciTavan = 0.50f;
-        public const float SonCarpan = 1.5f;         // vergi dairesi (u82: ×3 → ×2,5; u85: ×2,5 → ×1,5, büyüme ×2,1 olunca)
         public const string Tefeci = "Vinnie";
 
         static readonly string[] Adlar =
@@ -144,11 +140,19 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ tutarlar
 
+        /// <summary>
+        /// u86: fatura tutarları (Normal, €) elle ayarlanmış tablo, faturalar 3 günde bir. Katlanarak büyüyen haftalık eğri (u83–u85)
+        /// başta çok küçük, sonda duvar gibiydi: 120 günlük testte bot ilk 10 faturayı geldiği gün ödedi, ancak 12.'de (86. gün) battı.
+        /// İlk iflas 4× hızda bile saatler sürüyordu. Tablo başta sert (u85 testinde bot kasası 14. günde ~5 700 €, 20. günde ~7 000 €;
+        /// 6. fatura 17. günde 4 000 €, 7. 20. günde 6 000 €), sonra yavaşlar: tecrübe geliştirmeleriyle güçlenen sonraki şirketler
+        /// birer ikişer fatura ileri gidebilsin. Hedef: ilk şirket 6–7. faturada (~17–20. gün) batar; vergi dairesi ~35. gün.
+        /// </summary>
+        static readonly int[] TabloEuro = { 25, 100, 300, 800, 1800, 4000, 6000, 9000, 13000, 18000, 25000, 60000 };
+
         public static long TutarFor(int no)
         {
-            double t = no <= 1 ? IlkTutar : HaftalikTaban * Math.Pow(HaftalikBuyume, no - 2);
-            if (no > 1 && no % 6 == 0 && no < SonFatura) t *= BuyukCarpan;   // u85: vergi faturası büyük fatura çarpanını da alıyordu
-            if (no >= SonFatura) t *= SonCarpan;
+            int i = Mathf.Clamp(no, 1, TabloEuro.Length) - 1;
+            double t = TabloEuro[i] * 400.0;
             switch (Difficulty.Level)
             {
                 case DifficultyLevel.Kolay: t *= 0.8; break;
@@ -157,8 +161,8 @@ namespace KuryeTycoon
             return t < 400000 ? Math.Max(2000L, (long)Math.Round(t / 2000.0) * 2000L) : (long)Math.Round(t / 4000.0) * 4000L;   // küçükse 5 €'ya, değilse 10 €'ya yuvarla
         }
 
-        static int VerilisGunu(int no) => no <= 1 ? 1 : 7 * (no - 2) + 2;
-        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + 6;
+        static int VerilisGunu(int no) => no <= 1 ? 1 : Aralik * (no - 2) + 2;
+        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + Aralik;
 
         void FaturaKes()
         {
@@ -178,7 +182,7 @@ namespace KuryeTycoon
             else
             {
                 f.ad = Adlar[(no - 2) % Adlar.Length];
-                f.aciklama = f.buyuk ? "Büyük fatura: her altı haftada bir gelir." : "Haftalık fatura.";
+                f.aciklama = f.buyuk ? "Büyük fatura: altı faturada bir gelir." : "Düzenli fatura.";
             }
             if (indirim > 0f)
             {
@@ -191,7 +195,7 @@ namespace KuryeTycoon
             if (no == 1)
                 EventManager.I.Push(new GameEvent("İlk fatura",
                     $"Şirketi kurduğun gün ilk zarf geldi: {f.ad}, {Ft(f.tutar)}. Son gün yarın.\n\n" +
-                    "Bundan sonra her hafta bir fatura gelecek ve her hafta biraz daha büyüyecek. Faturayı son günü geçirme: " +
+                    $"Bundan sonra her {Aralik} günde bir fatura gelecek ve her seferinde büyüyecek. Faturayı son günü geçirme: " +
                     $"tahsilatçı her gece kazancından keser, {HacizGunu} gün sonra haciz gelir.\n\n" +
                     $"Faturaya ödediğin her 50 € kalıcı 1 tecrübe puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
                     .Ozet("Tutar", Ft(f.tutar)).Ozet("Son gün", "yarın", 3)
@@ -709,7 +713,7 @@ namespace KuryeTycoon
         /// <summary>
         /// Sıfırdan başlangıçta kurucu ilk kuryedir. Kendisi dışında 4 kurye olunca "Masaya geç" teklifi gelir: kabul edersen
         /// kuryeliği bırakırsın (elindeki paketleri bitirince), karşılığında döngü boyu sipariş +%5 ve komisyon +%5
-        /// (dükkanlarla pazarlık ve dağıtımla artık sen ilgileniyorsun). Reddedersen 7 gün sonra yine sorulur.
+        /// (dükkanlarla pazarlık ve dağıtımla artık sen ilgileniyorsun). Reddedersen 5 gün sonra yine sorulur.
         /// </summary>
         void MasaKontrol()
         {
@@ -722,7 +726,7 @@ namespace KuryeTycoon
                 if (cm.KurucuyuCek(k)) MasayaGecti();
                 return;
             }
-            if (cm.Couriers.Count - 1 < MasaKuryeSayisi || Gun - masaTeklifGunu < 7) return;
+            if (cm.Couriers.Count - 1 < MasaKuryeSayisi || Gun - masaTeklifGunu < 5) return;
             masaTeklifGunu = Gun;
             EventManager.I.Push(new GameEvent("Masaya geçme zamanı mı?",
                 $"Şirkette senden başka {cm.Couriers.Count - 1} kurye var. Sabah çantayı alırken muhasebeci arkadaşın güldü: " +
@@ -739,7 +743,7 @@ namespace KuryeTycoon
                         EventManager.I.Notify("Elindeki paketleri bitirince çantayı bırakacaksın.");
                     }
                 })
-                .Add("Biraz daha süreyim", () => EventManager.I.Notify("Tamam. Bir hafta sonra yine konuşuruz.")));
+                .Add("Biraz daha süreyim", () => EventManager.I.Notify("Tamam. Birkaç gün sonra yine konuşuruz.")));
         }
 
         void MasayaGecti()
@@ -801,8 +805,8 @@ namespace KuryeTycoon
             {
                 if (Tecrube.Etkin)
                 {
-                    // eski kayıt: kaçıncı haftadaysa o faturadan başla (kesik bir sıçrama olmasın diye en çok 4. fatura)
-                    sonrakiNo = Mathf.Clamp((Gun - 2) / 7 + 2, 2, 4);
+                    // eski kayıt: günüyle orantılı faturadan başla (kesik bir sıçrama olmasın diye en çok 4. fatura)
+                    sonrakiNo = Mathf.Clamp((Gun - 2) / Aralik + 2, 2, 4);
                     FaturaKes();
                 }
                 return;

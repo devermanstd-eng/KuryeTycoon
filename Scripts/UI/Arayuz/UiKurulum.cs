@@ -126,8 +126,8 @@ namespace KuryeTycoon
             long toplamBorc = (long)Mathf.Round(borc * (1f + (FamilyLoan.I != null ? FamilyLoan.I.faizOrani : 0.08f)) / 1000f) * 1000;
             if (Tecrube.Sifirdan)
                 y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Banka kredi vermedi; cebindeki {Ft(gb.BaslangicKasasi(setupDifficulty))} ve " +
-                       "kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her hafta bir fatura gelecek ve " +
-                       "her hafta büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. " +
+                       "kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her birkaç günde bir fatura gelecek ve " +
+                       "her seferinde büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. " +
                        "Eski patronun artık rakiplerinden biri.");
             else
             y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Şimdi {FamilyLoan.Banka}'tan aldığın {Ft(borc)} girişimci kredisiyle kendi kurye " +
