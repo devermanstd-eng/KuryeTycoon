@@ -6,17 +6,20 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Masa ekranları (u88, Bills Must Be Paid'in ekran düzeni): olay kartı yerine tam ekran çizilen görünümler.
-    ///  • Gün sonu ("GÜN BİTTİ!"): solda teslimat ve para dökümü, sağda günün kuryesi ve kasa, sağ kenarda 12 faturalık ilerleme
-    ///    listesi; altta tek sıra büyük düğme: Geliştirmeler · kırmızı fatura düğmesi (tutar, kalan gün) · Devam · Çift ya da hiç.
-    ///  • Kâğıt fatura: masanın üstünde daktiloyla yazılmış fatura (kurum, tutar, son gün), altında Öde ve Vinnie'yi ara,
-    ///    kenarda İflas et. Hem olay olarak (ilk fatura, büyük fatura, vergi dairesi) hem de elle açılır (üst çubuktaki fatura
-    ///    hapı, gün sonundaki kırmızı düğme, Finans kartı, ağaçtaki Faturalar sekmesi). Elle açıkken oyun durur.
-    ///  • "BİRİNİ SEÇ": fatura ödeyince kartlar yan yana; her kartta simge, süre, açıklama ve "şimdi → seçersen" satırı.
-    ///  • Dönüşüm (iflas): "N fatura ödedin, toplam X. Bu Y tecrübe puanı eder." kutusu, siyah zeminde.
+    /// Masa ekranları (u88; u89'da oyunun kendi diliyle yeniden çizildi): olay kartı yerine tam ekran çizilen görünümler.
+    /// Hepsi koyu mürekkep kart, şirket renginde başlık şeridi ve ana düğme; kırmızı yalnız gecikme ve tehlike için.
+    ///  • Gün sonu ("Vardiya raporu"): üstte sayı karoları (teslimat, iptal, itibar, günün kuryesi), ortada kazanç dökümü ve
+    ///    kasa, altta fatura rotası; alt şeritte Geliştirmeler · Çift ya da hiç · fatura düğmesi · Devam.
+    ///  • Fatura kartı: kurum, tutar, son ödeme, ödenen kısım; altında fatura rotası (12 durak). Hem olay olarak (ilk fatura,
+    ///    büyük fatura, vergi dairesi; olayın metni kartın sağında) hem de elle açılır (üst çubuktaki fatura hapı, gün sonu,
+    ///    Finans kartı, ağaçtaki Faturalar sekmesi). Elle açıkken oyun durur; üstte sekmeler, altta Öde / Vinnie / İflas et.
+    ///  • "Bir avantaj seç": fatura ödeyince kartlar yan yana; her kartta simge, süre, açıklama ve "şimdi → seçersen".
+    ///  • Dönüşüm (iflas): "Döngü kapandı" kartı: ödenen fatura, toplam ödeme, kazanılan tecrübe.
+    /// Fatura rotası: 12 fatura bir teslimat rotasının durakları gibi yan yana (ödenen yeşil tikli, sıradaki şirket renginde,
+    /// gecikmiş kırmızı, gelmeyenler soluk); kartın içinde durur, içeriğin üstünü kapatmaz.
     /// Hangi görünüm olduğunu olay söyler (GameEvent.gorunum); seçenekler aynı kalır (test botu ve klavye onları kullanır).
     /// Bir görünüm kurulurken hata çıkarsa o olay eski olay kartıyla gösterilir: oyun takılmaz.
-    /// Görünüm Kurye.uss'te ("masa-" sınıfları).
+    /// Görünüm Kurye.uss'te ("masa-", "yol-", "fis-" sınıfları).
     /// </summary>
     public partial class GameUI
     {
@@ -43,11 +46,6 @@ namespace KuryeTycoon
             masaSonTik = t;
             return true;
         }
-
-        static readonly Color MasaAltin = new Color32(214, 170, 104, 255);
-        static readonly Color MasaKirmizi = new Color32(176, 52, 44, 255);
-        static readonly Color MasaMurekkep = new Color32(28, 24, 20, 255);
-        static readonly Color MasaKagitKirmizi = new Color32(150, 36, 28, 255);
 
         /// <summary>Bu olay masa görünümüyle mi çizilir?</summary>
         bool MasaOlayi(GameEvent ev) => ev != null && !string.IsNullOrEmpty(ev.gorunum) && ev != masaHataliOlay;
@@ -92,7 +90,6 @@ namespace KuryeTycoon
                 masaCiziliElle = elle;
                 masaPerde.Clear();
                 masaPerde.EnableInClassList("siyah", olay && ev.gorunum == "donusum");
-                masaPerde.EnableInClassList("fatura-gorunumu", !olay || ev.gorunum == "fatura");
                 if (olay)
                     switch (ev.gorunum)
                     {
@@ -151,105 +148,201 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ortak parçalar
 
-        static Label MasaYazi(VisualElement ust, string metin, params string[] siniflar) => U.Yazi(ust, metin, siniflar);
+        /// <summary>Koyu zeminde okunur şirket rengi (ince çizgi, nokta, çerçeve için).</summary>
+        static Color MasaVurgu => U.Okunur(UITheme.Accent);
 
-        static Label MasaKalin(VisualElement ust, string metin, params string[] siniflar) => U.Kalin(ust, metin, siniflar);
+        static void MasaKenar(VisualElement e, Color c)
+        {
+            e.style.borderTopColor = c;
+            e.style.borderBottomColor = c;
+            e.style.borderLeftColor = c;
+            e.style.borderRightColor = c;
+        }
 
-        /// <summary>Büyük, altın yazılı düğme (alt satırdaki düğmeler). alt: ikinci satır (kırmızı fatura düğmesinde "3 gün kaldı").</summary>
+        /// <summary>Ekranın ortasındaki kart: şirket renginde başlık şeridi (olay kartındaki gibi). Gövdeyi çağıran ekler.</summary>
+        VisualElement MasaKart(VisualElement ust, string baslik, string altBaslik, out VisualElement bas, params string[] siniflar)
+        {
+            var kart = U.El(ust, "modal-kart", "masa-kart");
+            foreach (var s in siniflar) if (!string.IsNullOrEmpty(s)) kart.AddToClassList(s);
+            bas = U.Gecirgen(kart, "masa-bas");
+            U.Zemin(bas, U.A(UITheme.Accent, 0.16f));
+            U.Zemin(U.Gecirgen(bas, "olay-serit"), UITheme.Accent);
+            var yazilar = U.Gecirgen(bas, "masa-bas-yazilar");
+            U.Kalin(yazilar, baslik, "masa-bas-baslik");
+            if (!string.IsNullOrEmpty(altBaslik)) U.Yazi(yazilar, altBaslik, "masa-bas-alt");
+            return kart;
+        }
+
+        /// <summary>Düğme: üstte yazı, isteğe bağlı küçük ikinci satır. "vurgu": şirket renginde ana düğme; "uyari", "tehlike".</summary>
         Button MasaDugme(VisualElement ust, string metin, string alt, Action tik, params string[] siniflar)
         {
             var b = new Button(tik);
+            b.AddToClassList("dg");
             b.AddToClassList("masa-dg");
-            foreach (var s in siniflar) if (!string.IsNullOrEmpty(s)) b.AddToClassList(s);
+            bool vurgu = false;
+            foreach (var s in siniflar)
+            {
+                if (string.IsNullOrEmpty(s)) continue;
+                if (s == "vurgu") vurgu = true;
+                b.AddToClassList(s);
+            }
             b.focusable = false;
             b.RegisterCallback<ClickEvent>(e => e.StopPropagation());
             b.text = "";
-            var ust1 = MasaKalin(b, metin, "masa-dg-yazi");
-            ust1.pickingMode = PickingMode.Ignore;
-            if (!string.IsNullOrEmpty(alt)) MasaYazi(b, alt, "masa-dg-alt").pickingMode = PickingMode.Ignore;
+            var yazi = U.Kalin(b, metin, "masa-dg-yazi");
+            Label altYazi = string.IsNullOrEmpty(alt) ? null : U.Yazi(b, alt, "masa-dg-alt");
+            if (vurgu)
+            {
+                VurguDugme(b);
+                U.Renk(yazi, UITheme.AccentText);
+                if (altYazi != null) U.Renk(altYazi, U.A(UITheme.AccentText, 0.8f));
+            }
             ust.Add(b);
             return b;
         }
 
-        /// <summary>Satır: solda ad, sağda değer (gün sonu paneli).</summary>
+        /// <summary>Satır: solda ad, sağda değer (döküm, kasa).</summary>
         static Label MasaSatir(VisualElement ust, string ad, string deger, Color? renk = null, bool buyuk = false)
         {
-            var s = U.El(ust, "masa-satir");
+            var s = U.Gecirgen(ust, "masa-satir");
             if (buyuk) s.AddToClassList("buyuk");
-            MasaKalin(s, ad, "masa-satir-ad");
-            var d = MasaKalin(s, deger, "masa-satir-deger");
+            U.Yazi(s, ad, "masa-satir-ad");
+            var d = U.Kalin(s, deger, "masa-satir-deger");
             if (renk.HasValue) U.Renk(d, renk.Value);
             return d;
         }
 
-        /// <summary>Sağ üst: kasa ve tecrübe hapları.</summary>
+        /// <summary>Sayı karosu: simge ve etiket, altında büyük değer, isteğe bağlı küçük not.</summary>
+        static VisualElement MasaKaro(VisualElement ust, Icons.Kind simge, string etiket, string deger, string alt, Color? renk = null)
+        {
+            var k = U.Gecirgen(ust, "masa-karo");
+            if (ust.childCount == 1) k.AddToClassList("ilk");
+            var us = U.Gecirgen(k, "masa-karo-ust");
+            U.Simge(us, simge, Color.white, 18f);
+            U.Kalin(us, etiket, "masa-etiket");
+            var d = U.Kalin(k, deger, "masa-karo-deger");
+            if (renk.HasValue) U.Renk(d, renk.Value);
+            if (!string.IsNullOrEmpty(alt)) U.Yazi(k, alt, "masa-karo-alt");
+            return k;
+        }
+
+        /// <summary>Kasa ve tecrübe hapları (kart başlığının sağında).</summary>
         void MasaHaplar(VisualElement ust)
         {
             var k = U.Gecirgen(ust, "masa-haplar");
             var e = EconomyManager.I;
             if (e != null)
             {
-                var h = U.El(k, "masa-hap");
-                U.Simge(h, Icons.Kind.Wallet, Color.white, 22f);
-                MasaKalin(h, Ft(e.money), "masa-hap-yazi");
+                var h = U.Gecirgen(k, "masa-hap");
+                U.Simge(h, Icons.Kind.Wallet, Color.white, 18f);
+                U.Kalin(h, Ft(e.money), "masa-hap-yazi");
             }
             var f = Faturalar.I;
             if (f != null && Faturalar.Etkin)
             {
-                var h = U.El(k, "masa-hap");
-                U.Simge(h, Icons.Kind.Star, Color.white, 22f);
-                MasaKalin(h, $"{Tecrube.Veri.puan}  +{f.BekleyenTecrube}", "masa-hap-yazi");
+                var h = U.Gecirgen(k, "masa-hap");
+                U.Simge(h, Icons.Kind.Star, Color.white, 18f);
+                U.Kalin(h, Tecrube.Veri.puan.ToString(), "masa-hap-yazi");
+                U.Yazi(h, $"+{f.BekleyenTecrube} bu döngü", "masa-hap-alt");
             }
+        }
+
+        /// <summary>Faturanın tek satırlık durumu (rota altındaki açıklama).</summary>
+        string FaturaDurumu(Fatura x)
+        {
+            var f = Faturalar.I;
+            if (x.kapandi) return $"{x.no}. {x.ad} · ödendi ({Ft(x.tutar)})";
+            int kalan = f.KalanGun(x);
+            string gun = kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "bugün son gün" : $"{kalan} gün kaldı";
+            return $"{x.no}. {x.ad} · {Ft(x.Kalan)} · {gun}";
         }
 
         /// <summary>
-        /// 12 faturalık ilerleme listesi (Bills Must Be Paid'deki seviye listesi): ödenenler yeşil tikli, açık olan altın çerçeveli,
-        /// gecikmiş kırmızı, henüz gelmeyenler "???" ve kilitli. tik doluysa satırlar tıklanır (elle açılan kâğıt faturada).
+        /// Fatura rotası: 12 fatura bir teslimat rotasının durakları gibi yan yana. Ödenenler yeşil tikli, sıradaki şirket renginde,
+        /// gecikmiş kırmızı, henüz gelmeyenler soluk; son durak bayrak (özgürlük). Durağın üstüne gelince alttaki satır o faturayı
+        /// anlatır. tik doluysa duraklar tıklanır ve başlıkta önceki / sonraki okları çıkar (elle açılan fatura kartında).
         /// </summary>
-        void FaturaListesi(VisualElement ust, Fatura secili, Action<Fatura> tik)
+        void FaturaYolu(VisualElement ust, Fatura secili, Action<Fatura> tik)
         {
             var f = Faturalar.I;
             if (f == null || !Faturalar.Etkin) return;
-            var kap = U.El(ust, "masa-fl");
-            MasaKalin(kap, "FATURALAR", "masa-fl-baslik");
+            var kap = U.Gecirgen(ust, "masa-kutu", "yol");
+            var bas = U.Gecirgen(kap, "yol-bas");
+            U.Kalin(bas, "FATURA ROTASI", "masa-etiket");
+            U.Yazi(bas, $"{f.OdenenSayi} / {Faturalar.SonFatura} durak geçildi", "yol-sayac");
+            if (tik != null)
+            {
+                int i = f.Liste.IndexOf(secili);
+                Fatura onceki = i > 0 ? f.Liste[i - 1] : null;
+                Fatura sonraki = i >= 0 && i < f.Liste.Count - 1 ? f.Liste[i + 1] : null;
+                U.Dugme(bas, "◀", () => { if (onceki != null) tik(onceki); }, "kucuk-dg", "yol-ok").SetEnabled(onceki != null);
+                U.Dugme(bas, "▶", () => { if (sonraki != null) tik(sonraki); }, "kucuk-dg", "yol-ok").SetEnabled(sonraki != null);
+            }
+
+            string varsayilan = f.Ozgur ? "Özgürsün: bütün faturalar ödendi."
+                              : secili != null ? FaturaDurumu(secili)
+                              : "Açık fatura yok; sıradaki fatura yolda.";
+            var alt = U.Yazi(null, varsayilan, "yol-alt");
+            if (f.Ozgur) alt.AddToClassList("iyi");
+
             var sozluk = new Dictionary<int, Fatura>();
             foreach (var x in f.Liste) sozluk[x.no] = x;
+            var siradaki = f.Siradaki;
+            var sira = U.Gecirgen(kap, "yol-sira");
+            bool oncekiOdendi = false;
             for (int no = 1; no <= Faturalar.SonFatura; no++)
             {
-                var satir = U.El(kap, "masa-fl-satir");
+                if (no > 1)
+                {
+                    var bag = U.Gecirgen(sira, "yol-bag");
+                    if (oncekiOdendi) bag.AddToClassList("dolu");
+                }
+                var d = U.El(sira, "yol-durak");
+                string ipucu;
+                oncekiOdendi = false;
                 if (!sozluk.TryGetValue(no, out var x))
                 {
-                    satir.AddToClassList("kilitli");
-                    MasaKalin(satir, $"{no}.", "masa-fl-no");
-                    MasaYazi(satir, "???", "masa-fl-ad");
-                    MasaYazi(satir, "Kilitli", "masa-fl-durum");
-                    continue;
+                    d.AddToClassList("kilitli");
+                    if (no == Faturalar.SonFatura) U.Simge(d, Icons.Kind.Flag, U.A(Color.white, 0.55f), 14f);
+                    else U.Kalin(d, no.ToString(), "yol-no");
+                    ipucu = no == Faturalar.SonFatura ? $"{no}. durak · son fatura: ödenince özgürsün" : $"{no}. durak · henüz gelmedi";
                 }
-                int kalan = f.KalanGun(x);
-                string durum;
-                if (x.kapandi) { satir.AddToClassList("odendi"); durum = "✓"; }
-                else if (kalan < 0) { satir.AddToClassList("gecikti"); durum = $"{-kalan} gün gecikti"; }
-                else { satir.AddToClassList("acik"); durum = kalan == 0 ? "bugün" : kalan + " gün"; }
-                if (x == secili) satir.AddToClassList("secili");
-                MasaKalin(satir, $"{no}.", "masa-fl-no");
-                MasaYazi(satir, x.ad, "masa-fl-ad");
-                MasaKalin(satir, durum, "masa-fl-durum");
-                // ödenen kısmın çubuğu
-                var cb = U.El(satir, "masa-fl-cubuk");
-                var dolu = U.El(cb, "masa-fl-cubuk-dolu");
-                float oran = x.kapandi ? 1f : x.tutar > 0 ? Mathf.Clamp01(x.odenen / (float)x.tutar) : 0f;
-                dolu.style.width = new Length(oran * 100f, LengthUnit.Percent);
-                if (tik != null)
+                else
                 {
-                    var xx = x;
-                    U.Tikla(satir, () => tik(xx));
-                    satir.AddToClassList("tiklanir");
+                    int kalan = f.KalanGun(x);
+                    var noYazi = U.Kalin(d, x.kapandi ? "✓" : no.ToString(), "yol-no");
+                    if (x.kapandi) { d.AddToClassList("odendi"); oncekiOdendi = true; }
+                    else if (kalan < 0) d.AddToClassList("gecikti");
+                    else
+                    {
+                        d.AddToClassList("acik");
+                        if (x == siradaki)
+                        {
+                            U.Zemin(d, UITheme.Accent);
+                            U.Renk(noYazi, UITheme.AccentText);
+                        }
+                    }
+                    if (x == secili)
+                    {
+                        d.AddToClassList("secili");
+                        U.Gecirgen(d, "yol-isaret");
+                    }
+                    ipucu = FaturaDurumu(x);
+                    if (tik != null)
+                    {
+                        var xx = x;
+                        U.Tikla(d, () => tik(xx));
+                        d.AddToClassList("tiklanir");
+                    }
                 }
+                string ip = ipucu;
+                d.RegisterCallback<PointerEnterEvent>(_ => U.Metin(alt, ip));
+                d.RegisterCallback<PointerLeaveEvent>(_ => U.Metin(alt, varsayilan));
             }
-            if (f.Ozgur) MasaKalin(kap, "Özgürsün: bütün faturalar ödendi", "masa-fl-ozgur");
+            kap.Add(alt);
         }
 
-        // ------------------------------------------------------------------ gün sonu
+        // ------------------------------------------------------------------ gün sonu (vardiya raporu)
 
         void GunSonuKur(GameEvent ev)
         {
@@ -257,85 +350,74 @@ namespace KuryeTycoon
             if (v == null) throw new InvalidOperationException("gün sonu verisi yok");
             var f = Faturalar.I;
             bool fat = f != null && Faturalar.Etkin;
-
-            MasaHaplar(masaPerde);
-            var kok = U.Gecirgen(masaPerde, "masa-orta");
-            var bas = U.Gecirgen(kok, "masa-baslik-satir");
             bool iyi = v.net >= 0;
-            MasaKalin(bas, iyi ? "GÜN" : "ZOR", "masa-baslik");
-            MasaKalin(bas, iyi ? "BİTTİ!" : "BİR GÜN!", "masa-baslik", "soluk-baslik");
-            MasaYazi(kok, v.tarih, "masa-alt-baslik");
 
-            var govde = U.Gecirgen(kok, "masa-govde");
-            // Sol: teslimat ve para
-            var sol = U.El(govde, "masa-panel", "genis");
-            MasaSatir(sol, "Teslimat", v.teslimat + " paket");
+            var sahne = U.Gecirgen(masaPerde, "masa-sahne");
+            var kart = MasaKart(sahne, "Vardiya raporu", v.tarih, out var bas, "masa-vardiya");
+            U.Cip(bas, iyi ? "Kârlı gün" : "Zararlı gün", iyi ? U.Iyi : U.Kotu);
+            MasaHaplar(bas);
+
+            var govde = U.Gecirgen(kart, "masa-govde");
+
+            // Üst sıra: sayı karoları
+            var karolar = U.Gecirgen(govde, "masa-karolar");
+            MasaKaro(karolar, Icons.Kind.Orders, "TESLİMAT", v.teslimat.ToString(), "paket");
             Color iptalRenk = v.iptalOrani > 0.05f ? U.Kotu : v.iptalOrani > 0.02f ? U.Uyari : U.Iyi;
-            MasaSatir(sol, "İptal", v.iptal > 0 ? $"{v.iptal} · %{v.iptalOrani * 100f:0}" : "0", iptalRenk);
-            MasaSatir(sol, "Gelir", Ft(v.gelir));
-            var cipler = U.Gecirgen(sol, "masa-cipler");
-            MasaCip(cipler, Icons.Kind.Shops, "Komisyon", v.komisyon);
-            MasaCip(cipler, Icons.Kind.Orders, "Ücret", v.ucret);
-            if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, "Diğer", v.digerGelir);
-            MasaSatir(sol, "Gider", Ft(v.gider));
-            if (v.kuryeHakedis > 0) MasaYazi(sol, $"bunun {Ft(v.kuryeHakedis)}'ı kurye hakedişi", "masa-not");
-            U.El(sol, "masa-ayrac");
-            MasaSatir(sol, "Net kâr", (v.net >= 0 ? "+" : "−") + Ft(Math.Abs(v.net)), v.net >= 0 ? U.Iyi : U.Kotu, true);
-
-            // Sağ: günün kuryesi, itibar, kasa
-            var sag = U.Gecirgen(govde, "masa-sag");
-            var p1 = U.El(sag, "masa-panel");
-            MasaKalin(p1, "GÜNÜN KURYESİ", "masa-etiket");
-            if (!string.IsNullOrEmpty(v.gununKuryesi))
-            {
-                var ks = U.Gecirgen(p1, "masa-kurye");
-                U.Simge(ks, Icons.Kind.Couriers, Color.white, 40f);
-                var kk = U.Gecirgen(ks, "kolon");
-                MasaKalin(kk, v.gununKuryesi, "masa-kurye-ad");
-                MasaYazi(kk, v.gununKuryesiPaket + " paket", "masa-not");
-            }
-            else MasaYazi(p1, "Bugün teslimat yok.", "masa-not");
+            MasaKaro(karolar, Icons.Kind.Frown, "İPTAL", v.iptal.ToString(),
+                     v.iptal > 0 ? $"siparişlerin %{v.iptalOrani * 100f:0}'i" : "iptal yok", iptalRenk);
             if (v.itibarVar)
             {
                 string ok = v.itibarDegisim > 0.005f ? " ▲" : v.itibarDegisim < -0.005f ? " ▼" : "";
                 Color ir = v.itibarDegisim < -0.02f ? U.Kotu : v.itibarDegisim > 0.02f ? U.Iyi : U.YaziRengi;
-                MasaSatir(p1, "İtibar", $"{v.itibar:0.00}{ok}", ir);
+                MasaKaro(karolar, Icons.Kind.Star, "İTİBAR", $"{v.itibar:0.00}{ok}",
+                         "dünden " + (v.itibarDegisim >= 0f ? "+" : "−") + Mathf.Abs(v.itibarDegisim).ToString("0.00"), ir);
             }
-            var p2 = U.El(sag, "masa-panel");
-            MasaKalin(p2, "KASA", "masa-etiket");
-            MasaKalin(p2, Ft(v.kasa), "masa-kasa");
-            if (v.kasaDegisimVar)
-                U.Renk(MasaYazi(p2, "dünden " + (v.kasaDegisim >= 0 ? "+" : "−") + Ft(Math.Abs(v.kasaDegisim)), "masa-not"),
-                       v.kasaDegisim >= 0 ? U.Iyi : U.Kotu);
-            MasaSatir(p2, "Harcanabilir", Ft(v.serbest), v.serbest < 0 ? U.Kotu : (Color?)null);
+            bool kuryeVar = !string.IsNullOrEmpty(v.gununKuryesi);
+            MasaKaro(karolar, Icons.Kind.Couriers, "GÜNÜN KURYESİ", kuryeVar ? v.gununKuryesi : "—",
+                     kuryeVar ? v.gununKuryesiPaket + " paket" : "Bugün teslimat yok").AddToClassList("genis");
 
-            if (fat) FaturaListesi(masaPerde, f.Siradaki, null);
+            // Orta: kazanç dökümü ve kasa
+            var ikili = U.Gecirgen(govde, "masa-ikili");
+            var dokum = U.Gecirgen(ikili, "masa-kutu", "esnek");
+            U.Kalin(dokum, "KAZANÇ DÖKÜMÜ", "masa-etiket");
+            MasaSatir(dokum, "Gelir", Ft(v.gelir));
+            var cipler = U.Gecirgen(dokum, "masa-cipler");
+            MasaCip(cipler, Icons.Kind.Shops, "komisyon", v.komisyon);
+            MasaCip(cipler, Icons.Kind.Orders, "teslimat ücreti", v.ucret);
+            if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, "diğer", v.digerGelir);
+            MasaSatir(dokum, "Gider", (v.gider > 0 ? "−" : "") + Ft(v.gider));
+            if (v.kuryeHakedis > 0) U.Yazi(dokum, $"bunun {Ft(v.kuryeHakedis)}'ı kurye hakedişi", "masa-not");
+            U.Gecirgen(dokum, "masa-ayrac");
+            MasaSatir(dokum, "Net kâr", (iyi ? "+" : "−") + Ft(Math.Abs(v.net)), iyi ? U.Iyi : U.Kotu, true);
+
+            var kasa = U.Gecirgen(ikili, "masa-kutu", "dar");
+            U.Kalin(kasa, "KASA", "masa-etiket");
+            U.Kalin(kasa, Ft(v.kasa), "masa-kasa");
+            if (v.kasaDegisimVar)
+                U.Renk(U.Yazi(kasa, "dünden " + (v.kasaDegisim >= 0 ? "+" : "−") + Ft(Math.Abs(v.kasaDegisim)), "masa-kasa-alt"),
+                       v.kasaDegisim >= 0 ? U.Iyi : U.Kotu);
+            U.Gecirgen(kasa, "esnek");
+            U.Gecirgen(kasa, "masa-ayrac");
+            MasaSatir(kasa, "Harcanabilir", Ft(v.serbest), v.serbest < 0 ? U.Kotu : (Color?)null);
+
+            // Fatura rotası
+            if (fat) FaturaYolu(govde, f.Siradaki, null);
 
             // Ayrıntılı rapor (eski kartın metni)
             if (gunSonuAyrinti)
             {
                 var kay = new ScrollView(ScrollViewMode.Vertical);
+                kay.AddToClassList("kaydir");
                 kay.AddToClassList("masa-rapor");
                 kay.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-                kok.Add(kay);
-                var t = MasaYazi(kay, ev.body ?? "", "masa-rapor-yazi");
+                govde.Add(kay);
+                var t = U.Yazi(kay, ev.body ?? "", "masa-rapor-yazi");
                 t.enableRichText = true;
             }
 
-            // Alt satır: büyük düğmeler
-            var alt = U.Gecirgen(kok, "masa-dugmeler");
-            MasaDugme(alt, "Geliştirmeler", null, () => MasaSec(0, () => SekmeyeGit(Tab.Gelistirmeler)));
-            var s = fat ? f.Siradaki : null;
-            if (s != null)
-            {
-                int g = f.KalanGun(s);
-                string gy = g < 0 ? $"{-g} gün gecikti" : g == 0 ? "Bugün son gün" : $"{g} gün kaldı";
-                var fb = MasaDugme(alt, Ft(s.Kalan), gy, () => MasaSec(0, () => FaturaKagidiniAc(s.no)), "kirmizi");
-                var u1 = U.Simge(fb, Icons.Kind.Warning, Color.white, 22f, "masa-dg-uyari", "sol");
-                var u2 = U.Simge(fb, Icons.Kind.Warning, Color.white, 22f, "masa-dg-uyari", "sag");
-                u1.pickingMode = u2.pickingMode = PickingMode.Ignore;
-            }
-            MasaDugme(alt, "Devam", null, () => MasaSec(0));
+            // Alt şerit: solda yan işler, sağda fatura ve Devam
+            var alt = U.Gecirgen(kart, "masa-alt");
+            MasaDugme(alt, "Geliştirmeler", null, () => MasaSec(0, () => SekmeyeGit(Tab.Gelistirmeler)), "ilk");
             if (fat && !f.KumarBugunOynandi)
             {
                 long serbest = Math.Max(0L, EconomyManager.I.FreeCash);
@@ -345,61 +427,77 @@ namespace KuryeTycoon
                         $"Harcanabilir paranın dörtte biri, {Ft(bahis)} ortaya konacak. %{f.KumarSansi * 100f:0} ihtimalle iki katı geri gelir, yoksa gider. Günde bir kez.",
                         "At", () => f.CiftYaDaHic(bahis)));
             }
+            U.Gecirgen(alt, "esnek");
+            var s = fat ? f.Siradaki : null;
+            if (s != null)
+            {
+                int g = f.KalanGun(s);
+                string gy = g < 0 ? $"{-g} gün gecikti" : g == 0 ? "Bugün son gün" : $"{g} gün kaldı";
+                MasaDugme(alt, "Fatura · " + Ft(s.Kalan), gy, () => MasaSec(0, () => FaturaKagidiniAc(s.no)),
+                          g < 0 ? "tehlike" : g <= 1 ? "uyari" : null);
+            }
+            MasaDugme(alt, "Devam", null, () => MasaSec(0), "vurgu");
 
-            var linkler = U.Gecirgen(kok, "masa-linkler");
-            U.Tikla(MasaYazi(linkler, gunSonuAyrinti ? "Ayrıntıları gizle ▲" : "Ayrıntılı rapor ▼", "masa-link"),
+            var linkler = U.Gecirgen(sahne, "masa-linkler");
+            U.Tikla(U.Yazi(linkler, gunSonuAyrinti ? "Ayrıntıları gizle ▲" : "Ayrıntılı rapor ▼", "masa-link"),
                     () => { if (MasaTikSerbest()) gunSonuAyrinti = !gunSonuAyrinti; });
             if (ev.choices.Count > 1)
-                U.Tikla(MasaYazi(linkler, "Gün sonu ekranını kapat (Ayarlar'dan açılır)", "masa-link"), () => MasaSec(1));
+                U.Tikla(U.Yazi(linkler, "Gün sonu ekranını kapat (Ayarlar'dan açılır)", "masa-link"), () => MasaSec(1));
         }
 
         void MasaCip(VisualElement ust, Icons.Kind k, string ad, long deger)
         {
             var c = U.Gecirgen(ust, "masa-cip");
-            U.Simge(c, k, Color.white, 20f);
-            MasaKalin(c, Ft(deger), "masa-cip-deger");
-            MasaYazi(c, ad, "masa-cip-ad");
+            U.Simge(c, k, Color.white, 16f);
+            U.Kalin(c, Ft(deger), "masa-cip-deger");
+            U.Yazi(c, ad, "masa-cip-ad");
         }
 
-        // ------------------------------------------------------------------ birini seç
+        // ------------------------------------------------------------------ bir avantaj seç
 
         void KartSecKur(GameEvent ev)
         {
             var kartlar = ev.veri as List<KartGorunumu>;
             if (kartlar == null || kartlar.Count != ev.choices.Count) throw new InvalidOperationException("kart görünümleri seçeneklerle uyuşmuyor");
-            MasaHaplar(masaPerde);
-            var kok = U.Gecirgen(masaPerde, "masa-orta");
-            MasaKalin(kok, "BİRİNİ SEÇ", "masa-baslik", "altin");
+            MasaHaplar(U.Gecirgen(masaPerde, "masa-kose"));
+            var sahne = U.Gecirgen(masaPerde, "masa-sahne");
+            var bas = U.Gecirgen(sahne, "masa-secim-bas");
             var f = Faturalar.I;
-            MasaYazi(kok, f != null ? $"{f.OdenenSayi}. fatura ödendi · kalıcı kartlar döngü bitene kadar sürer" : ev.body, "masa-alt-baslik");
-            var sira = U.Gecirgen(kok, "masa-kartlar");
+            if (f != null) U.Cip(bas, $"{f.OdenenSayi}. fatura ödendi", U.Iyi);
+            U.Kalin(bas, "Bir avantaj seç", "masa-secim-baslik");
+            U.Yazi(bas, f != null ? "Kalıcı avantajlar bu döngü bitene kadar sürer." : ev.body, "masa-secim-alt");
+
+            var sira = U.Gecirgen(sahne, "masa-secenekler");
             for (int i = 0; i < kartlar.Count; i++)
             {
                 var k = kartlar[i];
                 int idx = i;
-                var kart = U.El(sira, "masa-kart");
+                var kart = U.El(sira, "modal-kart", "masa-secenek");
                 U.Tikla(kart, () => MasaSec(idx));
-                var ust = U.Gecirgen(kart, "masa-kart-ust");
-                MasaKalin(ust, k.ad, "masa-kart-ad");
-                var sg = U.Gecirgen(kart, "masa-kart-simge-kap");
-                U.Simge(sg, (Icons.Kind)k.simge, Color.white, 84f, "masa-kart-simge");
-                var tc = MasaKalin(kart, k.sure, "masa-kart-sure");
-                tc.AddToClassList(k.tur == 0 ? "kalici" : k.tur == 1 ? "gecici" : "anlik");
-                U.El(kart, "masa-kart-cizgi").pickingMode = PickingMode.Ignore;
-                MasaKalin(kart, k.aciklama, "masa-kart-aciklama");
+                U.Zemin(U.Gecirgen(kart, "masa-secenek-serit"), UITheme.Accent);
+                var ic = U.Gecirgen(kart, "masa-secenek-ic");
+                var sg = U.Gecirgen(ic, "masa-secenek-simge");
+                U.Zemin(sg, U.A(UITheme.Accent, 0.16f));
+                U.Simge(sg, (Icons.Kind)k.simge, Color.white, 56f);
+                U.Kalin(ic, k.sure, "masa-sure", k.tur == 0 ? "kalici" : k.tur == 1 ? "gecici" : "anlik");
+                U.Kalin(ic, k.ad, "masa-secenek-ad");
+                U.Yazi(ic, k.aciklama, "masa-secenek-aciklama");
+                U.Gecirgen(ic, "esnek");
                 if (!string.IsNullOrEmpty(k.once))
                 {
-                    var os = U.Gecirgen(kart, "masa-kart-once");
-                    MasaYazi(os, k.oncekiAd, "masa-kart-once-ad");
-                    MasaKalin(os, k.once, "masa-kart-once-deger");
-                    MasaKalin(os, " → ", "masa-kart-ok");
-                    MasaKalin(os, k.sonra, "masa-kart-sonra");
+                    var kutu = U.Gecirgen(ic, "masa-degisim");
+                    if (!string.IsNullOrEmpty(k.oncekiAd))
+                        U.Kalin(kutu, k.oncekiAd.ToUpper(new System.Globalization.CultureInfo("tr-TR")), "masa-etiket");
+                    var os = U.Gecirgen(kutu, "masa-degisim-satir");
+                    U.Kalin(os, k.once, "masa-degisim-once");
+                    U.Kalin(os, "→", "masa-degisim-ok");
+                    U.Kalin(os, k.sonra, "masa-degisim-sonra");
                 }
+                MasaDugme(ic, "Seç", null, () => MasaSec(idx), "vurgu", "masa-secenek-dg");
             }
-            MasaYazi(kok, "Bir karta tıkla", "masa-not", "masa-orta-not");
         }
 
-        // ------------------------------------------------------------------ kâğıt fatura
+        // ------------------------------------------------------------------ fatura kartı
 
         Fatura SeciliFatura()
         {
@@ -410,42 +508,18 @@ namespace KuryeTycoon
             return f.Liste.Count > 0 ? f.Liste[f.Liste.Count - 1] : null;
         }
 
-        static Font masaDaktilo;
-        static bool masaDaktiloDenendi;
-
-        /// <summary>Kâğıt faturanın daktilo yazısı: bilgisayardaki eş aralıklı bir yazı tipi (yoksa arayüz yazısı).</summary>
-        static void Daktilo(TextElement t, bool kalin = false)
-        {
-            if (!masaDaktiloDenendi)
-            {
-                masaDaktiloDenendi = true;
-                try
-                {
-                    var kurulu = new HashSet<string>(Font.GetOSInstalledFontNames());
-                    foreach (var n in new[] { "Courier New", "Consolas", "Lucida Console", "DejaVu Sans Mono", "Menlo", "Courier" })
-                        if (kurulu.Contains(n)) { masaDaktilo = Font.CreateDynamicFontFromOSFont(n, 18); break; }
-                }
-                catch (Exception) { masaDaktilo = null; }
-            }
-            if (masaDaktilo != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(masaDaktilo));
-            t.style.unityFontStyleAndWeight = kalin ? FontStyle.Bold : FontStyle.Normal;
-        }
-
-        static Label KagitYazi(VisualElement ust, string metin, string sinif, bool kalin = false)
-        {
-            var l = U.Yazi(ust, metin, sinif);
-            Daktilo(l, kalin);
-            return l;
-        }
-
-        /// <summary>Elle açılan kâğıt faturanın üst sekmeleri (Bills Must Be Paid'deki Bills · Skill Tree · ... gibi).</summary>
+        /// <summary>Elle açılan fatura kartının üstündeki sekme şeridi: aynı menünün diğer ekranlarına geçiş.</summary>
         void MasaSekmeler(VisualElement ust)
         {
-            var s = U.Gecirgen(ust, "masa-sekmeler");
+            var s = U.El(ust, "masa-sekmeler");
             void Sekme(string ad, bool secili, Action tik)
             {
-                var l = MasaKalin(s, ad, "masa-sekme");
-                if (secili) l.AddToClassList("secili");
+                var l = U.Kalin(s, ad, "masa-sekme");
+                if (secili)
+                {
+                    U.Zemin(l, UITheme.Accent);
+                    U.Renk(l, UITheme.AccentText);
+                }
                 else U.Tikla(l, tik);
             }
             Sekme("Faturalar", true, null);
@@ -454,118 +528,136 @@ namespace KuryeTycoon
             Sekme("Kuryeler", false, () => { faturaKagidiAcik = false; SekmeyeGit(Tab.Kuryeler); });
         }
 
-        /// <summary>Kâğıt fatura. ev doluysa olayın seçenekleri düğme olur ve sağda olayın metni; değilse Öde / Vinnie / İflas.</summary>
+        /// <summary>
+        /// Fatura kartı. ev doluysa olayın seçenekleri düğme olur ve olayın metni kartın sağında durur; değilse (elle) üstte
+        /// sekmeler, altta Öde / Vinnie'yi ara / İflas et / Kapat.
+        /// </summary>
         void FaturaKagidiKur(GameEvent ev, Fatura x)
         {
             var f = Faturalar.I;
             if (x == null || f == null) throw new InvalidOperationException("fatura yok");
             bool elle = ev == null;
-            if (elle) MasaSekmeler(masaPerde);
-            MasaHaplar(masaPerde);
-            FaturaListesi(masaPerde, x, elle ? (Action<Fatura>)(y => { faturaSeciliNo = y.no; masaIflasOnay = false; }) : null);
-
-            var kok = U.Gecirgen(masaPerde, "masa-orta", "fatura");
-            var ortaSatir = U.Gecirgen(kok, "masa-kagit-satir");
-
-            // Önceki / sonraki fatura okları (elle)
-            int i = f.Liste.IndexOf(x);
-            if (elle)
-            {
-                var onceki = MasaKalin(ortaSatir, "◀", "masa-ok");
-                if (i > 0) { var p = f.Liste[i - 1]; U.Tikla(onceki, () => { faturaSeciliNo = p.no; masaIflasOnay = false; }); }
-                else onceki.AddToClassList("pasif");
-            }
-
-            var kagit = U.El(ortaSatir, "masa-kagit");
-            KagitYazi(kagit, Faturalar.Kurum(x).ToUpper(new System.Globalization.CultureInfo("tr-TR")), "kagit-kurum");
-            var bs = U.Gecirgen(kagit, "kagit-baslik-satir");
-            KagitYazi(bs, x.ad, "kagit-baslik", true);
-            KagitYazi(bs, "····" + (1000 + (x.no * 7919 + 4275) % 9000), "kagit-no");
-            U.El(kagit, "kagit-cizgi");
-            var not = KagitYazi(kagit, "Bildirim: Faturalar ödenmeli, yoksa varacağın yer " +
-                                       "<color=#962418>iflas</color> olur...", "kagit-not");
-            not.enableRichText = true;
-            if (!string.IsNullOrEmpty(x.aciklama)) KagitYazi(kagit, x.aciklama, "kagit-aciklama");
-            U.El(kagit, "kagit-cizgi");
-            KagitYazi(kagit, x.kapandi ? "Ödenen tutar" : "Ödenecek tutar", "kagit-etiket", true);
-            KagitYazi(kagit, Ft(x.kapandi ? x.tutar : x.Kalan), "kagit-tutar", true);
-            if (!x.kapandi && x.odenen > 0) KagitYazi(kagit, $"(toplam {Ft(x.tutar)}, {Ft(x.odenen)} ödendi)", "kagit-aciklama");
-            U.El(kagit, "kagit-cizgi");
-            int kalan = f.KalanGun(x);
-            KagitYazi(kagit, "Son ödeme", "kagit-etiket", true);
-            KagitYazi(kagit, x.kapandi ? "—" : kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün", "kagit-gun", true);
-            KagitYazi(kagit, "LÜTFEN ÖDEMEYİ ZAMANINDA YAPINIZ", "kagit-alt");
-            if (x.kapandi) KagitYazi(kagit, "ÖDENDİ", "kagit-damga", true).AddToClassList("yesil");
-            else if (kalan < 0) KagitYazi(kagit, "GECİKTİ", "kagit-damga", true);
-            else if (x.son) KagitYazi(kagit, "SON FATURA", "kagit-damga", true).AddToClassList("altin");
-
-            if (elle)
-            {
-                var sonraki = MasaKalin(ortaSatir, "▶", "masa-ok");
-                if (i >= 0 && i < f.Liste.Count - 1) { var n = f.Liste[i + 1]; U.Tikla(sonraki, () => { faturaSeciliNo = n.no; masaIflasOnay = false; }); }
-                else sonraki.AddToClassList("pasif");
-            }
-
-            var dg = U.Gecirgen(kok, "masa-kagit-dugmeler");
             var e = EconomyManager.I;
+            int kalan = f.KalanGun(x);
+
+            var sahne = U.Gecirgen(masaPerde, "masa-sahne");
+            if (elle) MasaSekmeler(sahne);
+            string baslik = elle ? "Faturalar" : string.IsNullOrEmpty(ev.title) ? "Yeni fatura" : ev.title;
+            var kart = MasaKart(sahne, baslik, elle ? "Fatura ödenince bir avantaj seçersin" : null, out var bas,
+                                "masa-fatura", elle ? null : "olayli");
+            MasaHaplar(bas);
+
+            var govde = U.Gecirgen(kart, "masa-fatura-govde");
+            var sol = U.Gecirgen(govde, "masa-fatura-sol");
+
+            // Fiş: kurum ve ad, durum; tutar ve son ödeme
+            var fis = U.Gecirgen(sol, "fis");
+            var fu = U.Gecirgen(fis, "fis-ust");
+            var simge = U.Gecirgen(fu, "fis-simge");
+            U.Zemin(simge, U.A(UITheme.Accent, 0.16f));
+            U.Simge(simge, x.son ? Icons.Kind.Flag : Icons.Kind.Finance, Color.white, 26f);
+            var adlar = U.Gecirgen(fu, "fis-adlar");
+            U.Kalin(adlar, Faturalar.Kurum(x), "fis-kurum");
+            U.Kalin(adlar, x.ad, "fis-ad");
+            var durum = U.Gecirgen(fu, "fis-durum");
+            if (x.kapandi) U.Cip(durum, "Ödendi", U.Iyi);
+            else if (kalan < 0) U.Cip(durum, "Gecikti", U.Kotu);
+            else if (x.son) U.Cip(durum, "Son fatura", U.Hardal);
+            else if (x.buyuk) U.Cip(durum, "Büyük fatura", U.Uyari);
+            else U.Cip(durum, "Ödeme bekliyor", U.Soluk);
+            U.Yazi(durum, "No " + (1000 + (x.no * 7919 + 4275) % 9000), "fis-no");
+
+            var rakamlar = U.Gecirgen(fis, "fis-rakamlar");
+            var tk = U.Gecirgen(rakamlar, "fis-tutar-kap");
+            U.Kalin(tk, x.kapandi ? "ÖDENEN TUTAR" : "ÖDENECEK TUTAR", "masa-etiket");
+            U.Kalin(tk, Ft(x.kapandi ? x.tutar : x.Kalan), "fis-tutar");
+            var vade = U.Gecirgen(rakamlar, "fis-vade");
+            U.Kalin(vade, "SON ÖDEME", "masa-etiket");
+            var vd = U.Kalin(vade, x.kapandi ? "Kapandı" : kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün",
+                             "fis-vade-deger");
+            U.Renk(vd, x.kapandi ? U.Iyi : kalan < 0 ? U.Kotu : kalan <= 1 ? U.Uyari : U.YaziRengi);
+
+            if (!x.kapandi && x.odenen > 0)
+            {
+                var cs = U.Gecirgen(fis, "fis-cubuk-satir");
+                U.CubukEkle(cs, x.tutar > 0 ? x.odenen / (float)x.tutar : 0f, U.Iyi);
+                U.Yazi(cs, $"toplam {Ft(x.tutar)}, {Ft(x.odenen)} ödendi", "fis-cubuk-yazi");
+            }
+            if (!string.IsNullOrEmpty(x.aciklama)) U.Yazi(fis, x.aciklama, "fis-aciklama");
+            if (!x.kapandi)
+                U.Yazi(fis, "Son gününü geçirme: tahsilatçı her gece kazancından keser, ardından haciz gelir.", "fis-not");
+
+            // Fatura rotası (elle açıkken duraklar ve oklar faturalar arasında gezer)
+            FaturaYolu(sol, x, elle ? (Action<Fatura>)(y => { faturaSeciliNo = y.no; masaIflasOnay = false; }) : null);
+
+            var alt = U.Gecirgen(kart, "masa-alt");
             if (!elle)
             {
-                for (int c = 0; c < ev.choices.Count; c++)
-                {
-                    int idx = c;
-                    MasaDugme(dg, ev.choices[c].label, null, () => MasaSec(idx), c == 0 ? "vurgu" : null);
-                }
                 if (!string.IsNullOrEmpty(ev.body))
                 {
-                    var bilgi = U.El(masaPerde, "masa-bilgi");
-                    var bb = U.Gecirgen(bilgi, "masa-bilgi-ust");
-                    U.Simge(bb, Icons.Kind.Warning, Color.white, 26f);
-                    MasaKalin(bb, ev.title, "masa-bilgi-baslik");
-                    MasaYazi(bilgi, ev.body, "masa-bilgi-yazi");
+                    var sag = U.Gecirgen(govde, "masa-fatura-sag");
+                    var kay = new ScrollView(ScrollViewMode.Vertical);
+                    kay.AddToClassList("kaydir");
+                    kay.AddToClassList("masa-fatura-metin");
+                    kay.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                    sag.Add(kay);
+                    var metin = U.Yazi(kay, ev.body, "masa-fatura-metin-yazi");
+                    metin.enableRichText = true;
+                }
+                else kart.RemoveFromClassList("olayli");
+                U.Gecirgen(alt, "esnek");
+                // İlk seçenek (ana düğme) en sağda
+                for (int c = ev.choices.Count - 1; c >= 0; c--)
+                {
+                    int idx = c;
+                    MasaDugme(alt, ev.choices[c].label, null, () => MasaSec(idx), c == 0 ? "vurgu" : null);
                 }
                 return;
             }
 
-            if (!x.kapandi)
+            // Notlar: eksik para, tefeci, tahsilatçı
+            var notlar = U.Gecirgen(sol, "masa-notlar");
+            long eksik = x.kapandi ? 0L : x.Kalan - Math.Max(0L, e.FreeCash);
+            bool tefeci = eksik > 0 && f.TefeciAcik(eksik);
+            if (eksik > 0)
             {
-                var ode = MasaDugme(dg, "Öde", Ft(x.Kalan), () => { f.Ode(x); masaIflasOnay = false; }, "vurgu");
-                ode.SetEnabled(e.FreeCash >= x.Kalan);
-                long eksik = x.Kalan - Math.Max(0L, e.FreeCash);
-                if (eksik > 0 && f.TefeciAcik(eksik))
-                {
-                    long t = f.TefeciTeklif(eksik);
-                    MasaDugme(dg, $"{Faturalar.Tefeci}'yi ara", $"{Ft(t)} borç · geri {Ft(f.TefeciGeriOdeme(t))}", () => AskConfirm("Tefeciden borç",
-                        $"{Faturalar.Tefeci} {Ft(t)} verir; geri ödemen {Ft(f.TefeciGeriOdeme(t))}. Ödeyene kadar her gece dünkü kârının " +
-                        "%5–10'unu payı olarak alır (borçtan düşmez); iki haftayı geçerse payı ikiye katlanır.",
-                        "Al", () => f.TefecidenAl(t)));
-                }
-                else if (eksik > 0)
-                    MasaYazi(kok, f.TefeciBorc > 0 ? $"{Faturalar.Tefeci}'ye zaten {Ft(f.TefeciBorc)} borcun var." :
-                                  !f.TefeciMusait ? $"{Faturalar.Tefeci} şimdilik borç vermiyor." : $"{Faturalar.Tefeci} bu kadar büyük borç vermiyor.",
-                             "masa-not", "masa-orta-not");
-                if (eksik > 0) MasaYazi(kok, $"Harcanabilir paran {Ft(Math.Max(0L, e.FreeCash))}: {Ft(eksik)} eksik.", "masa-not", "masa-orta-not");
+                U.Yazi(notlar, $"Harcanabilir paran {Ft(Math.Max(0L, e.FreeCash))}: {Ft(eksik)} eksik.", "masa-not");
+                if (!tefeci)
+                    U.Yazi(notlar, f.TefeciBorc > 0 ? $"{Faturalar.Tefeci}'ye zaten {Ft(f.TefeciBorc)} borcun var." :
+                                   !f.TefeciMusait ? $"{Faturalar.Tefeci} şimdilik borç vermiyor." : $"{Faturalar.Tefeci} bu kadar büyük borç vermiyor.",
+                           "masa-not");
             }
             if (f.Gecikmis != null)
-                U.Renk(MasaYazi(kok, $"Tahsilatçı bu gece dünkü kârının %{f.TahsilatciBuGece * 100f:0}'ini alacak · bu döngüde aldığı {Ft(f.TahsilatciKesilen)}",
-                                "masa-not", "masa-orta-not"), U.Kotu);
+                U.Renk(U.Yazi(notlar, $"Tahsilatçı bu gece dünkü kârının %{f.TahsilatciBuGece * 100f:0}'ini alacak · bu döngüde aldığı {Ft(f.TahsilatciKesilen)}",
+                              "masa-not"), U.Kotu);
 
-            // Sağ kenar: İflas et (ilk zorunlu iflastan sonra)
+            // Alt şerit: solda İflas et (ilk zorunlu iflastan sonra), sağda Kapat · Vinnie · Öde
             if (Tecrube.Veri.elleIflas && !f.Ozgur)
+                MasaDugme(alt, masaIflasOnay ? "Emin misin?" : "İflas et",
+                          masaIflasOnay ? $"+{f.BekleyenTecrube} puan · kayıt silinir" : $"+{f.BekleyenTecrube} tecrübe",
+                          () =>
+                          {
+                              if (!MasaTikSerbest()) return;
+                              if (!masaIflasOnay) { masaIflasOnay = true; return; }
+                              masaIflasOnay = false;
+                              faturaKagidiAcik = false;
+                              deferred = () => f.IflasEt(false);
+                          }, "tehlike", "ilk");
+            U.Gecirgen(alt, "esnek");
+            MasaDugme(alt, "Kapat", null, () => faturaKagidiAcik = false, "ilk");
+            if (tefeci)
             {
-                var ifl = MasaDugme(masaPerde, masaIflasOnay ? "Emin misin?" : "İflas et",
-                                    masaIflasOnay ? $"+{f.BekleyenTecrube} puan · kayıt silinir" : $"+{f.BekleyenTecrube} tecrübe",
-                                    () =>
-                                    {
-                                        if (!MasaTikSerbest()) return;
-                                        if (!masaIflasOnay) { masaIflasOnay = true; return; }
-                                        masaIflasOnay = false;
-                                        faturaKagidiAcik = false;
-                                        deferred = () => f.IflasEt(false);
-                                    }, "kirmizi", "masa-iflas");
-                ifl.style.position = Position.Absolute;
+                long t = f.TefeciTeklif(eksik);
+                MasaDugme(alt, $"{Faturalar.Tefeci}'yi ara", $"{Ft(t)} borç · geri {Ft(f.TefeciGeriOdeme(t))}", () => AskConfirm("Tefeciden borç",
+                    $"{Faturalar.Tefeci} {Ft(t)} verir; geri ödemen {Ft(f.TefeciGeriOdeme(t))}. Ödeyene kadar her gece dünkü kârının " +
+                    "%5–10'unu payı olarak alır (borçtan düşmez); iki haftayı geçerse payı ikiye katlanır.",
+                    "Al", () => f.TefecidenAl(t)));
             }
-            var devam = MasaKalin(masaPerde, "Devam", "masa-devam");
-            U.Tikla(devam, () => faturaKagidiAcik = false);
+            if (!x.kapandi)
+            {
+                var ode = MasaDugme(alt, "Öde", Ft(x.Kalan), () => { f.Ode(x); masaIflasOnay = false; }, "vurgu");
+                ode.SetEnabled(e.FreeCash >= x.Kalan);
+            }
         }
 
         // ------------------------------------------------------------------ dönüşüm (iflas)
@@ -575,20 +667,29 @@ namespace KuryeTycoon
             var d = ev.veri as long[];
             if (d == null || d.Length < 5) throw new InvalidOperationException("dönüşüm verisi yok");
             long sayi = d[0], odenen = d[1], puan = d[2], toplam = d[3], dongu = d[4];
-            var kok = U.Gecirgen(masaPerde, "masa-orta");
-            var kutu = U.El(kok, "masa-donusum");
-            U.Simge(kutu, Icons.Kind.Star, Color.white, 96f, "masa-donusum-simge");
-            var sag = U.Gecirgen(kutu, "kolon", "esnek");
-            MasaKalin(sag, sayi > 0
-                ? $"{sayi} fatura ödedin, toplam {Ft(odenen)}. Bu {puan} tecrübe puanı eder. Faturaya ödediğin her 50 € için 1 puan."
+            var sahne = U.Gecirgen(masaPerde, "masa-sahne");
+            var kart = MasaKart(sahne, "Döngü kapandı", $"{dongu}. döngü başlıyor", out var bas, "masa-donusum");
+            var h = U.Gecirgen(U.Gecirgen(bas, "masa-haplar"), "masa-hap");
+            U.Simge(h, Icons.Kind.Star, Color.white, 18f);
+            U.Kalin(h, toplam.ToString(), "masa-hap-yazi");
+            U.Yazi(h, "toplam puan", "masa-hap-alt");
+
+            var govde = U.Gecirgen(kart, "masa-govde");
+            var karolar = U.Gecirgen(govde, "masa-karolar");
+            MasaKaro(karolar, Icons.Kind.Finance, "ÖDENEN FATURA", sayi.ToString(), "bu döngüde");
+            MasaKaro(karolar, Icons.Kind.Coins, "TOPLAM ÖDEME", Ft(odenen), "her 50 € = 1 puan");
+            MasaKaro(karolar, Icons.Kind.Star, "KAZANILAN TECRÜBE", "+" + puan, "kalıcı puan", puan > 0 ? U.Hardal : (Color?)null);
+            U.Kalin(govde, sayi > 0
+                ? $"{sayi} fatura ödedin, toplam {Ft(odenen)}. Bu {puan} tecrübe puanı eder."
                 : "Hiç fatura ödemeden battın: bu döngüden tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde.", "masa-donusum-yazi");
-            MasaYazi(sag, $"Toplam {toplam} puan · {dongu}. döngü başlıyor. Puanları kurulum ekranındaki rozet panosunda harca; " +
-                          "yeni şirket daha güçlü başlar.", "masa-donusum-alt");
-            var dg = U.Gecirgen(kok, "masa-dugmeler");
-            for (int c = 0; c < ev.choices.Count; c++)
+            U.Yazi(govde, "Puanları kurulum ekranındaki rozet panosunda harca; yeni şirket daha güçlü başlar.", "masa-donusum-alt");
+
+            var alt = U.Gecirgen(kart, "masa-alt");
+            U.Gecirgen(alt, "esnek");
+            for (int c = ev.choices.Count - 1; c >= 0; c--)
             {
                 int idx = c;
-                MasaDugme(dg, ev.choices[c].label, null, () => MasaSec(idx), c == 0 ? "vurgu" : null);
+                MasaDugme(alt, ev.choices[c].label, null, () => MasaSec(idx), c == 0 ? "vurgu" : null);
             }
         }
     }

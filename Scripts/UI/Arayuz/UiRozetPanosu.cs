@@ -5,10 +5,11 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Rozet panosu (u88, Bills Must Be Paid'deki yüzük kutusunun karşılığı): kurulum ekranında tam ekran açılan pano. Tecrübe puanıyla
-    /// alınan rozetler ve marka geliştirmeleri karo karo dizilir: alınmışlar altın çerçeveli, puanı yetmeyenler soluk. Üstüne gelince
-    /// karonun üstünde bilgi kartı (ad, etki, bedel), tıklayınca alınır. Sağda "Bilgi" kutusu, altta "Puanları geri al" (iki tıkla) ve
-    /// "Şirketi kurmaya geç". İflastan sonra kurulum ekranı panoyu kendiliğinden açar (Tecrube.PanoyuAc).
+    /// Rozet panosu (u88; u89'da oyunun kendi diliyle yeniden çizildi): kurulum ekranında tam ekran açılan pano. Tecrübe puanıyla
+    /// alınan rozetler ve marka geliştirmeleri kurye yeleğine takılan iğne rozetler gibi karo karo dizilir: yuvarlak rozet, adı,
+    /// (seviyeliyse) seviye çizgileri ve bedel. Alınmışlar şirket renginde, puanı yetmeyenler soluk. Üstüne gelince karonun
+    /// üstünde bilgi kartı (ad, etki, bedel), tıklayınca alınır. Sağda "Nasıl çalışır?" kartı ve sayılar, altta "Puanları geri al"
+    /// (iki tıkla) ve "Şirketi kurmaya geç". İflastan sonra kurulum ekranı panoyu kendiliğinden açar (Tecrube.PanoyuAc).
     /// Kurulum belgesinde (UiKurulum.cs) durur; görünüm Kurye.uss'te ("pano-" sınıfları).
     /// </summary>
     public partial class GameUI
@@ -84,6 +85,7 @@ namespace KuryeTycoon
             sb.Append(v.puan).Append('|').Append(panoSifirlaOnay);
             foreach (var r in v.rozet) sb.Append(r ? '1' : '0');
             foreach (var s in Marka.Veri.seviye) sb.Append(s);
+            sb.Append('|').Append(ColorUtility.ToHtmlStringRGB(UITheme.Accent));   // şirket rengi kurulumda değişebilir
             return sb.ToString();
         }
 
@@ -93,17 +95,34 @@ namespace KuryeTycoon
             var v = Tecrube.Veri;
             var m = Marka.Veri;
 
+            // Üst: başlık ve harcanabilir puan
             var ust = U.Gecirgen(panoPerde, "pano-ust");
-            U.Kalin(ust, "Rozet panosu", "pano-baslik");
-            var hap = U.El(ust, "masa-hap", "pano-hap");
-            U.Simge(hap, Icons.Kind.Star, Color.white, 24f);
+            var basliklar = U.Gecirgen(ust, "kolon");
+            U.Kalin(basliklar, "Rozet panosu", "pano-baslik");
+            U.Yazi(basliklar, "Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır.", "pano-baslik-alt");
+            var hap = U.Gecirgen(ust, "masa-hap", "pano-hap");
+            U.Simge(hap, Icons.Kind.Star, Color.white, 22f);
             U.Kalin(hap, v.puan.ToString(), "masa-hap-yazi");
+            U.Yazi(hap, "harcanabilir puan", "masa-hap-alt");
 
             var orta = U.Gecirgen(panoPerde, "pano-orta");
-            var pano = U.El(orta, "pano");
-            U.Kalin(pano, "ROZETLER", "pano-bolum");
-            U.Yazi(pano, "Tek seferlik, kalıcı. Klasik oyunda etkili.", "pano-bolum-alt");
-            var izgara = U.Gecirgen(pano, "pano-izgara");
+            var pano = U.El(orta, "modal-kart", "pano");
+            var kay = new ScrollView(ScrollViewMode.Vertical);
+            kay.AddToClassList("kaydir");
+            kay.AddToClassList("pano-kaydir");
+            kay.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            pano.Add(kay);
+
+            int rozetSayi = 0, rozetAlinan = 0;
+            foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
+            {
+                int i = (int)r;
+                if (i >= Tecrube.RozetAdlari.Length) continue;
+                rozetSayi++;
+                if (v.rozet[i]) rozetAlinan++;
+            }
+            PanoBolum(kay, "Rozetler", $"{rozetAlinan} / {rozetSayi}", "Tek seferlik, kalıcı. Klasik oyunda etkili.");
+            var izgara = U.Gecirgen(kay, "pano-izgara");
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
             {
                 int i = (int)r;
@@ -115,9 +134,8 @@ namespace KuryeTycoon
                          bedel, alindi, v.puan >= bedel, -1, 0, () => Tecrube.RozetAl(rr));
             }
 
-            U.Kalin(pano, "MARKA GELİŞTİRMELERİ", "pano-bolum");
-            U.Yazi(pano, "Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.", "pano-bolum-alt");
-            var izgara2 = U.Gecirgen(pano, "pano-izgara");
+            PanoBolum(kay, "Marka geliştirmeleri", null, "Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.");
+            var izgara2 = U.Gecirgen(kay, "pano-izgara");
             foreach (MarkaPerk p in Enum.GetValues(typeof(MarkaPerk)))
             {
                 int pi = (int)p;
@@ -130,19 +148,21 @@ namespace KuryeTycoon
                          bedel, dolu, !dolu && v.puan >= bedel, lv, maks, () => Tecrube.PerkAl(pp));
             }
 
-            // Sağ: bilgi
-            var bilgi = U.El(orta, "masa-bilgi", "pano-bilgi");
-            var bb = U.Gecirgen(bilgi, "masa-bilgi-ust");
-            U.Simge(bb, Icons.Kind.Star, Color.white, 26f);
-            U.Kalin(bb, "Bilgi", "masa-bilgi-baslik");
+            // Sağ: nasıl çalışır ve sayılar
+            var bilgi = U.Gecirgen(orta, "modal-kart", "pano-bilgi");
+            U.Kalin(bilgi, "Nasıl çalışır?", "pano-bilgi-baslik");
             U.Yazi(bilgi, "Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; " +
                           "iflas ya da şirket satışıyla döngü bitince kalıcı olur. Burada rozetlere ve marka geliştirmelerine harca: " +
-                          "her yeni şirket daha güçlü başlar.", "masa-bilgi-yazi");
-            U.Yazi(bilgi, $"{v.dongu}. döngü · {v.iflas} iflas\nToplam kazanılan: {v.toplamPuan} puan\nHarcanan: {Tecrube.Harcanan} puan\n" +
-                          $"Faturalara ödenen: {Ft(v.toplamOdenen)}" + (v.enIleriFatura > 0 ? $"\nEn iyi döngü: {v.enIleriFatura} fatura" : ""),
-                   "masa-bilgi-yazi", "pano-istatistik");
+                          "her yeni şirket daha güçlü başlar.", "pano-bilgi-yazi");
+            U.Gecirgen(bilgi, "masa-ayrac");
+            PanoSatir(bilgi, "Döngü", $"{v.dongu}.");
+            PanoSatir(bilgi, "İflas", v.iflas.ToString());
+            PanoSatir(bilgi, "Toplam kazanılan", $"{v.toplamPuan} puan");
+            PanoSatir(bilgi, "Harcanan", $"{Tecrube.Harcanan} puan");
+            PanoSatir(bilgi, "Faturalara ödenen", Ft(v.toplamOdenen));
+            if (v.enIleriFatura > 0) PanoSatir(bilgi, "En iyi döngü", $"{v.enIleriFatura} fatura");
 
-            // Alt
+            // Alt: solda geri al (iki tıkla), sağda kuruluma geç
             var alt = U.Gecirgen(panoPerde, "pano-alt");
             long harcanan = Tecrube.Harcanan;
             var sifirla = MasaDugme(alt, panoSifirlaOnay ? "Emin misin?" : "Puanları geri al",
@@ -153,7 +173,7 @@ namespace KuryeTycoon
                                         if (!panoSifirlaOnay) { panoSifirlaOnay = true; return; }
                                         panoSifirlaOnay = false;
                                         Tecrube.Sifirla();
-                                    });
+                                    }, "ilk", panoSifirlaOnay ? "tehlike" : null);
             sifirla.SetEnabled(harcanan > 0);
             U.Gecirgen(alt, "esnek");
             MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; }, "vurgu");
@@ -166,23 +186,48 @@ namespace KuryeTycoon
             U.Goster(panoIpucu, false);
         }
 
-        /// <summary>Bir karo: simge, altında bedel; seviyeliyse noktalar. Üstüne gelince bilgi kartı, tıklayınca al.</summary>
+        /// <summary>Bölüm başlığı: ad, isteğe bağlı sayaç çipi ("3 / 9"), altında kısa açıklama.</summary>
+        static void PanoBolum(VisualElement ust, string ad, string sayac, string aciklama)
+        {
+            var s = U.Gecirgen(ust, "pano-bolum");
+            U.Kalin(s, ad, "pano-bolum-ad");
+            if (!string.IsNullOrEmpty(sayac)) U.Cip(s, sayac, U.Soluk);
+            U.Yazi(ust, aciklama, "pano-bolum-alt");
+        }
+
+        static void PanoSatir(VisualElement ust, string ad, string deger)
+        {
+            var s = U.Gecirgen(ust, "pano-satir");
+            U.Yazi(s, ad, "pano-satir-ad");
+            U.Kalin(s, deger, "pano-satir-deger");
+        }
+
+        /// <summary>
+        /// Bir karo: yuvarlak iğne rozet (simge), adı, seviyeliyse seviye çizgileri, altında bedel ya da "Alındı".
+        /// Üstüne gelince bilgi kartı, tıklayınca al.
+        /// </summary>
         void PanoKaro(VisualElement ust, Icons.Kind simge, string ad, string etki, long bedel, bool alindi, bool alinir,
                       int seviye, int maks, Func<bool> al)
         {
-            var kap = U.Gecirgen(ust, "pano-karo-kap");
-            var karo = U.El(kap, "pano-karo");
+            var karo = U.El(ust, "pano-karo");
             if (alindi) karo.AddToClassList("alindi");
             else if (!alinir) karo.AddToClassList("pahali");
-            U.Simge(karo, simge, Color.white, 54f, "pano-karo-simge");
-            if (seviye >= 0 && maks > 0) U.Seviyeler(karo, seviye, maks, MasaAltin).AddToClassList("pano-seviye");
-            var by = U.Gecirgen(kap, "pano-bedel");
-            if (alindi && seviye < 0) U.Kalin(by, "✓ alındı", "pano-bedel-yazi", "iyi");
-            else if (alindi) U.Kalin(by, "en üst seviye", "pano-bedel-yazi", "iyi");
+            var pin = U.Gecirgen(karo, "pano-pin");
+            if (alindi || seviye > 0)
+            {
+                // sahip olunan rozet şirket renginde
+                U.Zemin(pin, U.A(UITheme.Accent, 0.28f));
+                MasaKenar(pin, MasaVurgu);
+            }
+            U.Simge(pin, simge, Color.white, 40f);
+            U.Kalin(karo, ad, "pano-karo-ad");
+            if (seviye >= 0 && maks > 0) U.Seviyeler(karo, seviye, maks, MasaVurgu).AddToClassList("pano-seviye");
+            var by = U.Gecirgen(karo, "pano-bedel");
+            if (alindi) U.Kalin(by, seviye < 0 ? "✓ Alındı" : "✓ En üst seviye", "pano-bedel-yazi", "iyi");
             else
             {
                 U.Simge(by, Icons.Kind.Star, Color.white, 14f);
-                U.Kalin(by, bedel.ToString(), "pano-bedel-yazi");
+                U.Kalin(by, bedel.ToString(), "pano-bedel-yazi", alinir ? null : "yetmez");
             }
 
             karo.RegisterCallback<PointerEnterEvent>(_ =>
@@ -191,11 +236,15 @@ namespace KuryeTycoon
                 U.Metin(panoIpucuAd, ad);
                 U.Metin(panoIpucuEtki, Buyut(etki));
                 if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? "Alındı" : "En üst seviye"); U.Renk(panoIpucuBedel, U.Iyi); }
-                else { U.Metin(panoIpucuBedel, $"{bedel} puan"); U.Renk(panoIpucuBedel, alinir ? MasaAltin : U.Kotu); }
+                else
+                {
+                    U.Metin(panoIpucuBedel, alinir ? $"{bedel} puan · tıkla, al" : $"{bedel} puan · puanın yetmiyor");
+                    U.Renk(panoIpucuBedel, alinir ? U.Hardal : U.Kotu);
+                }
                 var r = karo.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));
                 panoIpucu.style.left = p.x;
-                panoIpucu.style.top = p.y - 10f;
+                panoIpucu.style.top = p.y - 8f;
                 U.Goster(panoIpucu, true);
             });
             karo.RegisterCallback<PointerLeaveEvent>(_ => { if (panoIpucu != null) U.Goster(panoIpucu, false); });
