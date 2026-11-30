@@ -677,6 +677,9 @@ namespace KuryeTycoon
             totalEarned += amount;
             earnedToday += amount;
             earnedWeek += amount;
+            // u87: kurucunun (oyuncu) kazancı şirkette kalır: bahşiş, ödül, prim hesabına yazılmaz, ona hakediş ödenmez
+            // (30.11 oyununda "kurye ödemesi: Sen −91 €" görünüyordu).
+            if (kurucu) return;
             balance += amount;
 
             // Kesilmemiş ekipman depozitosu varsa kazancından kesilir

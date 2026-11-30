@@ -367,6 +367,7 @@ namespace KuryeTycoon
             var gk = Gecikmis;
             if (gk != null && g - gk.sonGun > HacizGunu) Tahsil(gk);
             MasaKontrol();
+            HesapKarti();
             // hatırlatma: yarın son gün ve kasa yetmiyor
             var s = Siradaki;
             if (s != null && KalanGun(s) == 0 && EconomyManager.I.FreeCash < s.Kalan)
@@ -699,6 +700,40 @@ namespace KuryeTycoon
             sb.AppendLine("Fatura listesi (no · tutar · veriliş → son gün · durum):");
             foreach (var f in Liste)
                 sb.AppendLine($"  {f.no,2}. {f.ad,-28} {Ft(f.tutar),12} · {f.verilisGunu} → {f.sonGun} · {(f.odenen >= f.tutar ? "ödendi" : f.kapandi ? "İFLASLA SİLİNDİ" : KalanGun(f) < 0 ? "GECİKMİŞ" : "açık")}");
+        }
+
+        // ------------------------------------------------------------------ hesap paketi kartı (u87)
+
+        int sonHesapKartiGunu = -100;
+
+        /// <summary>
+        /// Sıfırdan başlangıçta kurye hesapları dolu ve kayıtta hesap bekleyen varsa, sıradaki platform paketi kasadan alınabiliyorsa
+        /// bir kart: "Paketi al". 30.11 oyununda oyuncu 18 gün 2 hesapla kaldı (iptal %64–85, itibar 3,5 → 2,1); üst çubuktaki
+        /// hatırlatma gelişim ağacını açıyor ama paketin düğümünü bulmak zor. En çok 3 günde bir, ilk 3 paket için.
+        /// </summary>
+        void HesapKarti()
+        {
+            var up = UpgradeManager.I;
+            var ks = KayitSistemi.I;
+            if (up == null || ks == null || !Tecrube.Sifirdan || Gun - sonHesapKartiGunu < 3) return;
+            if (!up.CourierCapFull || ks.HesapBekleyen < 2 || up.Level(UpgradeKind.Platform) >= 3) return;
+            if (up.LockReason(UpgradeKind.Platform).Length > 0) return;
+            long bedel = up.NextCost(UpgradeKind.Platform);
+            if (bedel <= 0 || EconomyManager.I.FreeCash < bedel) return;
+            sonHesapKartiGunu = Gun;
+            int ek = up.PlatformEkHesap;
+            EventManager.I.Push(new GameEvent("Kurye hesapların doldu",
+                $"{ks.HesapBekleyen} kurye kaydını bitirdi ama hesabı açılamıyor: platform paketinde yer yok. Dün siparişlerin bir kısmı " +
+                "kurye bulunamadığı için iptal oldu ve itibarın düştü.
+
+" +
+                $"Sıradaki paketle {ek} hesap daha açılır. Faturan da var: parayı nereye harcayacağın senin kararın.")
+                .Ozet("Paket", Ft(bedel)).Ozet("Ek hesap", $"+{ek}", 1).Ozet("Bekleyen kurye", ks.HesapBekleyen.ToString(), 3)
+                .Add($"Paketi al ({Ft(bedel)})", () =>
+                {
+                    if (up.Buy(UpgradeKind.Platform)) EventManager.I.Notify($"Platform paketi alındı: {ek} hesap daha. Bekleyen kuryeler hesaplarını açıyor.");
+                })
+                .Add("Şimdilik bekle", null));
         }
 
         // ------------------------------------------------------------------ masaya geç (u83)
