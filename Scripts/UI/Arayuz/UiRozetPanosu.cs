@@ -15,8 +15,8 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         bool panoAcik, panoSifirlaOnay;
-        VisualElement panoPerde, panoIpucu;
-        Label panoIpucuAd, panoIpucuEtki, panoIpucuBedel;
+        VisualElement panoPerde, panoIpucu, kurTecrube;
+        Label panoIpucuAd, panoIpucuEtki, panoIpucuBedel, kurTecrubePuan, kurTecrubeOzet, kurTecrubeMarka;
         string panoImza = "";
 
         static readonly Icons.Kind[] RozetSimgeleri =
@@ -29,25 +29,44 @@ namespace KuryeTycoon
             Icons.Kind.Wallet, Icons.Kind.Campaigns, Icons.Kind.Couriers, Icons.Kind.Finance, Icons.Kind.Hiring, Icons.Kind.Settings
         };
 
-        /// <summary>Kurulum ekranındaki kısa tecrübe kartı: özet ve panoyu açan düğme.</summary>
-        void TecrubeKarti(Yazici y)
+        /// <summary>
+        /// Kurulum ekranının sol sütunundaki tecrübe kutusu (u90): harcanabilir puan, kısa özet ve panoyu açan düğme.
+        /// Bir kez kurulur (KurulumKokKur), değerleri TecrubeKutusuYenile günceller; puan da satış da yoksa gizlenir.
+        /// </summary>
+        void TecrubeKutusuKur(VisualElement ust)
         {
-            var v = Tecrube.Veri;
-            y.KartBasla();
-            y.Baslik($"Tecrübe · {v.puan} harcanabilir puan");
-            y.Kucuk($"{v.dongu}. döngü · bugüne kadar faturalara {Ft(v.toplamOdenen)} ödedin" +
-                    (v.enIleriFatura > 0 ? $" · en iyi döngüde {v.enIleriFatura} fatura" : "") +
-                    (v.ozgurluk ? " · özgürlüğe ulaştın" : "") + ". Faturaya ödenen her 50 € = 1 puan.");
-            if (Marka.Veri.satilan > 0)
-                y.Kucuk($"{Marka.Veri.satilan} şirket sattın: yeni Klasik oyun {Marka.Sehirler[Marka.SiradakiSehir]} şehrinde kurulur; " +
-                        $"komisyon geliri kalıcı ×{Marka.GelirCarpani:0.00}.");
-            y.SatirBasla();
-            y.Dugme("Rozet panosunu aç", () => { panoAcik = true; panoSifirlaOnay = false; }, true, "vurgu");
-            y.SatirBitir();
-            y.KartBitir();
+            kurTecrube = U.El(ust, "kurulum-kutu");
+            var bas = U.Gecirgen(kurTecrube, "kurulum-tecrube-bas");
+            U.Simge(bas, Icons.Kind.Star, Color.white, 22f);
+            U.Kalin(bas, "TECRÜBE", "masa-etiket", "kurulum-tecrube-etiket");
+            kurTecrubePuan = U.Kalin(bas, "", "kurulum-tecrube-puan");
+            U.Yazi(bas, "harcanabilir puan", "kurulum-tecrube-birim");
+            kurTecrubeOzet = U.Yazi(kurTecrube, "", "kurulum-not");
+            kurTecrubeMarka = U.Yazi(kurTecrube, "", "kurulum-not");
+            KurVurguDugme(kurTecrube, "Rozet panosunu aç", null, () => { panoAcik = true; panoSifirlaOnay = false; }, false,
+                          "kurulum-dg", "kurulum-tam");
         }
 
         /// <summary>KurulumYaz'dan her kare.</summary>
+        void TecrubeKutusuYenile()
+        {
+            if (kurTecrube == null) return;
+            var v = Tecrube.Veri;
+            bool goster = v.puan > 0 || v.toplamPuan > 0 || Marka.Veri.satilan > 0;
+            U.Goster(kurTecrube, goster);
+            if (!goster) return;
+            U.Metin(kurTecrubePuan, v.puan.ToString());
+            U.Metin(kurTecrubeOzet, $"{v.dongu}. döngü · bugüne kadar faturalara {Ft(v.toplamOdenen)} ödedin" +
+                                    (v.enIleriFatura > 0 ? $" · en iyi döngüde {v.enIleriFatura} fatura" : "") +
+                                    (v.ozgurluk ? " · özgürlüğe ulaştın" : "") + ". Faturaya ödenen her 50 € = 1 puan.");
+            bool marka = Marka.Veri.satilan > 0;
+            U.Goster(kurTecrubeMarka, marka);
+            if (marka)
+                U.Metin(kurTecrubeMarka, $"{Marka.Veri.satilan} şirket sattın: yeni Klasik oyun {Marka.Sehirler[Marka.SiradakiSehir]} şehrinde kurulur; " +
+                                         $"komisyon geliri kalıcı ×{Marka.GelirCarpani:0.00}.");
+        }
+
+        /// <summary>KurulumGuncelle'den her kare.</summary>
         void PanoYenile()
         {
             if (kurulumDoc == null || kurulumKok == null) return;

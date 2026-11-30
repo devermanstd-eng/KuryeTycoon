@@ -1510,44 +1510,7 @@ Button.dg.yz-dugme.kucuk-dg { min-height: 26px; padding: 3px 10px 3px 10px; font
 .bk-beceri { flex-direction: row; align-items: center; min-height: 22px; }
 .bk-dugmeler { margin-top: 12px; flex-shrink: 0; }
 
-/* ---------------------------------------------------------------- kurulum ekranı (Arayuz/UiKurulum.cs; oyun başlamadan) */
-
-.kurulum-zemin {
-    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-    background-color: var(--zemin-koyu);
-    align-items: center; justify-content: center;
-}
-.kurulum-kart {
-    width: 660px; max-width: 96%; max-height: 96%;
-    background-color: var(--zemin);
-    border-width: 2px; border-bottom-width: 4px; border-color: var(--cerceve); border-radius: 18px;
-    padding: 18px 8px 18px 22px;
-}
-.kurulum-kaydir { flex-grow: 1; flex-shrink: 1; }
-.kurulum-kaydir > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding-right: 14px; }
-.kurulum-baslik { font-size: 24px; -unity-font-style: bold; margin-bottom: 4px; }
-.kurulum-ad { margin: 2px 0 6px 0; font-size: 15px; }
-.kurulum-ad > .unity-text-field__input {
-    padding: 6px 10px; border-radius: 9px; border-width: 1.5px;
-    background-color: var(--kagit-acik); border-color: var(--kenar); color: var(--yazi);
-}
-.kurulum-renkler { flex-direction: row; flex-wrap: wrap; margin: 4px 0 6px 0; }
-.kurulum-renk { width: 34px; height: 34px; margin: 0 6px 6px 0; border-radius: 9px; border-width: 2px; border-color: var(--kenar); }
-.kurulum-renk:hover { border-color: var(--soluk); }
-.kurulum-renk.secili { border-width: 3px; border-color: var(--yazi); }
-.kurulum-onizleme {
-    flex-direction: row; align-items: center; height: 120px; padding: 0 16px; margin: 4px 0 8px 0;
-    border-radius: 14px; border-width: 2px; border-color: var(--cerceve);
-}
-.kurulum-logo { width: 84px; height: 84px; border-radius: 14px; padding: 7px; }
-.kurulum-logo-ic { flex-grow: 1; border-radius: 9px; align-items: center; justify-content: center; }
-.kurulum-harf { font-size: 40px; -unity-text-align: middle-center; }
-.kurulum-oniz-metin { flex-grow: 1; flex-shrink: 1; margin: 0 14px; }
-.kurulum-oniz-ad { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kurulum-oniz-alt { font-size: 12px; white-space: normal; margin-top: 4px; }
-.kurulum-kurye { width: 56px; height: 56px; border-radius: 12px; padding: 9px; }
-.kurulum-kurye-ic { flex-grow: 1; border-radius: 7px; }
-Button.dg.yz-dugme.kurulum-basla { min-height: 46px; font-size: 17px; margin-top: 4px; }
+/* Kurulum ekranı (Arayuz/UiKurulum.cs): dosyanın sonunda, "u90: kurulum ekranı" bölümünde. */
 
 /* ---------------------------------------------------------------- harita yazıları (Arayuz/UiHaritaEtiketleri.cs)
    Haritaya bağlı etiketler, uçan kazanç yazıları, şehir etkinliği işareti, lejant ve foto modu ipucu (25.11'e kadar OnGUI).
@@ -2155,3 +2118,293 @@ Button.dg.masa-dg.masa-secenek-dg { align-self: stretch; height: 40px; margin: 1
 .pano-ipucu-ad { font-size: 16px; -unity-text-align: middle-center; white-space: normal; }
 .pano-ipucu-etki { font-size: 13px; color: var(--etiket); white-space: normal; -unity-text-align: middle-center; margin: 6px 0 8px 0; }
 .pano-ipucu-bedel { font-size: 14px; -unity-text-align: middle-center; }
+
+/* ---------------------------------------------------------------- u90: kurulum ekranı (UiKurulum.cs; oyun başlamadan)
+   Tam ekran ana menü, masa ekranlarıyla aynı dil: koyu mürekkep kutular, 8'lik boşluklar, şirket rengi yalnız seçili olanda
+   ve ana düğmede (renk koddan satır içi: seçilmekte olan renk), kırmızı yalnız Sil ve üstüne yazma uyarısında.
+   Düzen: üstte başlık ve hikâye · solda dar sütun (kayıtlar, tecrübe, nasıl oynanır) · ortada "Şirketin" ve "Oyun" kutuları ·
+   altta sabit şerit (kayıt yuvası, başlat). İçerik en çok 1472 px genişler (çok geniş ekranda ortada kalır). */
+
+.kurulum-zemin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--zemin-koyu);
+    color: var(--yazi);
+    font-size: 13px;
+    align-items: center;
+}
+.kurulum-serit { align-self: stretch; height: 4px; flex-shrink: 0; }
+
+/* üst: başlık ve hikâye */
+.kurulum-ust {
+    width: 100%;
+    max-width: 1472px;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 24px 32px 16px 32px;
+    flex-shrink: 0;
+}
+.kurulum-ust-yazilar { flex-grow: 1; flex-shrink: 1; }
+.kurulum-ust-etiket { margin-bottom: 4px; }
+.kurulum-baslik { font-size: 30px; white-space: nowrap; }
+.kurulum-hikaye { font-size: 13px; color: var(--soluk); max-width: 1040px; margin-top: 8px; white-space: normal; }
+Button.dg.kurulum-gelistirici { margin: 0 0 0 16px; flex-shrink: 0; opacity: 0.7; }
+Button.dg.kurulum-gelistirici:hover { opacity: 1; }
+
+/* orta: sol sütun ve form */
+.kurulum-orta {
+    width: 100%;
+    max-width: 1472px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    padding: 0 32px 16px 32px;
+}
+.kurulum-sol { width: 360px; flex-grow: 0; flex-shrink: 0; }
+.kurulum-form { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 16px; }
+.kurulum-form-sira { flex-direction: row; align-items: stretch; }
+
+.kurulum-kutu {
+    background-color: var(--zemin);
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: var(--cerceve);
+    border-bottom-width: 3px;
+    padding: 16px 20px 20px 20px;
+    margin-bottom: 8px;
+}
+.kurulum-sutun { flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 20px 24px 24px 24px; }
+.kurulum-sutun.ikinci { margin-left: 16px; }
+.kurulum-kutu-baslik { font-size: 20px; margin-bottom: 16px; white-space: nowrap; }
+.kurulum-alan { margin-top: 16px; }
+.kurulum-alan.ilk { margin-top: 0; }
+.kurulum-not { font-size: 12px; color: var(--soluk); white-space: normal; margin-bottom: 4px; }
+.kurulum-aciklama { font-size: 12px; color: var(--soluk); white-space: normal; margin-top: 8px; min-height: 32px; }
+.kurulum-aciklama.uzun { min-height: 48px; }
+
+/* düğmeler: şirket renginde ana düğme (zemin ve yazı rengi koddan), tam genişlik düğme */
+Button.dg.kurulum-dg {
+    height: 32px;
+    margin: 0;
+    padding: 0 16px 0 16px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.kurulum-dg-yazi { font-size: 13px; -unity-text-align: middle-center; white-space: nowrap; }
+.kurulum-dg-alt { font-size: 11px; -unity-text-align: middle-center; white-space: nowrap; margin-top: 1px; }
+Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
+
+/* seçenek şeridi (zorluk, anlatıcı, yuva) ve karolar (oyun türü) */
+.secenekler.kurulum-seg { padding: 4px; border-radius: 12px; }
+.kurulum-seg > .secenek { height: 32px; font-size: 13px; }
+.kurulum-karolar { margin-bottom: -8px; }
+.kurulum-karo-sira { flex-direction: row; margin-bottom: 8px; }
+.kurulum-karo {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 40px;
+    margin-left: 8px;
+    padding: 4px 8px 4px 8px;
+    border-radius: 10px;
+    border-width: 1.5px;
+    border-color: var(--kenar);
+    border-bottom-width: 2.5px;
+    background-color: var(--kart);
+    font-size: 13px;
+    color: var(--soluk);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+.kurulum-karo.ilk { margin-left: 0; }
+.kurulum-karo:hover { background-color: var(--kart-ust); color: var(--yazi); }
+.kurulum-karo.secili { color: var(--yazi); }
+
+/* "Şirketin": önizleme, ad, renkler */
+.kurulum-onizleme {
+    flex-direction: row;
+    align-items: center;
+    height: 88px;
+    padding: 0 16px 0 16px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: var(--cerceve);
+    border-bottom-width: 3px;
+    flex-shrink: 0;
+}
+.kurulum-logo { width: 56px; height: 56px; border-radius: 12px; padding: 5px; flex-shrink: 0; }
+.kurulum-logo-ic { flex-grow: 1; border-radius: 8px; align-items: center; justify-content: center; }
+.kurulum-harf { font-size: 26px; -unity-text-align: middle-center; }
+.kurulum-oniz-metin { flex-grow: 1; flex-shrink: 1; margin: 0 16px 0 16px; }
+.kurulum-oniz-ad { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kurulum-oniz-alt { font-size: 12px; white-space: normal; margin-top: 2px; }
+.kurulum-kurye { width: 40px; height: 40px; border-radius: 10px; padding: 7px; flex-shrink: 0; }
+.kurulum-kurye-ic { flex-grow: 1; border-radius: 5px; }
+
+.kurulum-ad { margin: 0; font-size: 15px; }
+.kurulum-ad > .unity-text-field__input {
+    padding: 8px 12px 8px 12px;
+    border-radius: 10px;
+    border-width: 1.5px;
+    background-color: var(--zemin-koyu);
+    border-color: var(--kenar);
+    color: var(--yazi);
+}
+
+.kurulum-renkler { flex-direction: row; flex-wrap: wrap; margin-bottom: -8px; }
+.kurulum-renk {
+    width: 32px;
+    height: 32px;
+    margin: 0 8px 8px 0;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: var(--cerceve);
+    align-items: center;
+    justify-content: center;
+    transition-property: scale;
+    transition-duration: 0.08s;
+}
+.kurulum-renk:hover { scale: 1.1 1.1; }
+.kurulum-renk.secili { border-width: 3px; border-color: var(--yazi); scale: 1.1 1.1; }
+.kurulum-renk.ozel { background-color: var(--kart); border-color: rgba(255, 240, 222, 0.35); }
+.kurulum-renk.ozel.acik { border-color: var(--yazi); }
+.kurulum-renk-arti { font-size: 18px; color: var(--soluk); -unity-text-align: middle-center; }
+.kurulum-renk.ozel.secili .kurulum-renk-arti { display: none; }
+.kurulum-ozel {
+    margin-top: 16px;
+    padding: 12px 16px 8px 16px;
+    border-radius: 12px;
+    border-width: 1.5px;
+    border-color: var(--kenar);
+    background-color: var(--kagit-acik);
+}
+.kurulum-kanal-ad { width: 72px; }
+.kurulum-kanal-deger { min-width: 36px; }
+
+/* sol sütun: yükleme hatası, kayıtlı oyunlar, tecrübe */
+.kurulum-hata {
+    font-size: 12px;
+    color: var(--kotu);
+    white-space: normal;
+    padding: 12px 16px 12px 16px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border-width: 1.5px;
+    border-color: var(--kotu);
+    background-color: rgba(238, 110, 88, 0.12);
+}
+.kurulum-kayitlar { margin-bottom: 8px; }
+.kurulum-liste-baslik { margin: 4px 0 8px 4px; }
+.kurulum-kayit {
+    background-color: var(--zemin);
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: var(--cerceve);
+    border-bottom-width: 3px;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+.kurulum-kayit.bos {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px 8px 12px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1.5px;
+    border-color: var(--cizgi);
+}
+.kurulum-kayit-yuva { font-size: 12px; color: var(--soluk); flex-grow: 1; }
+.kurulum-kayit-bos-yazi { font-size: 12px; color: var(--soluk); }
+.kurulum-kayit-ust { flex-direction: row; align-items: center; }
+.kurulum-kayit-rozet {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: var(--cerceve);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.kurulum-kayit-harf { font-size: 18px; -unity-text-align: middle-center; }
+.kurulum-kayit-metin { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.kurulum-kayit-ad { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kurulum-kayit-alt { font-size: 12px; color: var(--soluk); white-space: normal; margin-top: 1px; }
+.kurulum-kayit-alt.minik { font-size: 11px; }
+.kurulum-kayit-ust > .cip { margin: 0 0 0 8px; flex-shrink: 0; align-self: flex-start; }
+.kurulum-kayit-dugmeler { flex-direction: row; align-items: center; margin-top: 12px; }
+.kurulum-kayit-soru { flex-grow: 1; flex-shrink: 1; font-size: 12px; color: var(--kotu); white-space: normal; }
+.kurulum-kayit-uyari { font-size: 12px; color: var(--uyari); white-space: normal; margin-top: 8px; }
+Button.dg.kurulum-devam { flex-grow: 1; height: 32px; }
+Button.dg.kurulum-sil { height: 32px; margin-left: 8px; color: var(--kotu); }
+Button.dg.kurulum-sil:hover { background-color: rgba(238, 110, 88, 0.2); }
+
+.kurulum-tecrube-bas { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.kurulum-tecrube-etiket { margin: 0 0 0 8px; flex-grow: 1; }
+.kurulum-tecrube-puan { font-size: 22px; color: var(--sari); white-space: nowrap; }
+.kurulum-tecrube-birim { font-size: 11px; color: var(--soluk); margin-left: 6px; white-space: nowrap; }
+
+/* alt şerit: kayıt yuvası ve başlat */
+.kurulum-alt {
+    align-self: stretch;
+    align-items: center;
+    flex-shrink: 0;
+    background-color: var(--zemin);
+    border-top-width: 2px;
+    border-color: var(--cerceve);
+}
+.kurulum-alt-ic {
+    width: 100%;
+    max-width: 1472px;
+    min-height: 88px;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 32px 12px 32px;
+}
+.kurulum-yuva { width: 400px; flex-shrink: 0; }
+.kurulum-yuva > .masa-etiket { margin-bottom: 6px; }
+.kurulum-yuva-uyari { flex-shrink: 1; max-width: 440px; margin-left: 16px; font-size: 12px; color: var(--kotu); white-space: normal; }
+Button.dg.kurulum-dg.kurulum-basla {
+    height: 56px;
+    min-width: 320px;
+    margin: 0 0 0 16px;
+    padding: 0 32px 0 32px;
+    border-radius: 16px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    flex-shrink: 0;
+}
+.kurulum-basla .kurulum-dg-yazi { font-size: 18px; }
+
+/* pencereler: nasıl oynanır, geliştirici testi */
+.kurulum-perde {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(14, 12, 11, 0.86);
+    align-items: center;
+    justify-content: center;
+}
+.kurulum-pencere { width: 720px; max-width: 94%; max-height: 88%; }
+.kurulum-pencere > .masa-bas { background-color: var(--kagit-acik); }
+Button.dg.kurulum-kapat { flex-shrink: 0; }
+.kurulum-pencere-govde { flex-grow: 1; flex-shrink: 1; margin: 16px 8px 20px 24px; }
+.kurulum-pencere-govde .unity-scroll-view__content-container { padding-right: 16px; }
+.kurulum-madde { flex-direction: row; align-items: flex-start; margin-bottom: 10px; }
+.kurulum-madde-nokta { width: 6px; height: 6px; border-radius: 3px; margin: 6px 12px 0 0; background-color: var(--soluk); flex-shrink: 0; }
+.kurulum-madde-yazi { flex-grow: 1; flex-shrink: 1; font-size: 13px; white-space: normal; }
+.kurulum-kisayol {
+    font-size: 12px;
+    color: rgb(214, 200, 176);
+    white-space: normal;
+    margin-top: 6px;
+    padding: 10px 12px 10px 12px;
+    border-radius: 10px;
+    background-color: var(--cukur);
+}
