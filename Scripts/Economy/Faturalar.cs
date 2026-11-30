@@ -724,9 +724,7 @@ namespace KuryeTycoon
             int ek = up.PlatformEkHesap;
             EventManager.I.Push(new GameEvent("Kurye hesapların doldu",
                 $"{ks.HesapBekleyen} kurye kaydını bitirdi ama hesabı açılamıyor: platform paketinde yer yok. Dün siparişlerin bir kısmı " +
-                "kurye bulunamadığı için iptal oldu ve itibarın düştü.
-
-" +
+                "kurye bulunamadığı için iptal oldu ve itibarın düştü.\n\n" +
                 $"Sıradaki paketle {ek} hesap daha açılır. Faturan da var: parayı nereye harcayacağın senin kararın.")
                 .Ozet("Paket", Ft(bedel)).Ozet("Ek hesap", $"+{ek}", 1).Ozet("Bekleyen kurye", ks.HesapBekleyen.ToString(), 3)
                 .Add($"Paketi al ({Ft(bedel)})", () =>
