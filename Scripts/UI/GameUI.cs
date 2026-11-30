@@ -127,6 +127,7 @@ namespace KuryeTycoon
             e.Use();
             // Önce bina kartı, kurye telefonu ve açık pencere kapanır, sonra Esc menüsü açılır
             if (IceriBakis.Acik) { IceriBakis.Cik(); return; }   // binanın içinden haritaya dön
+            if (faturaKagidiAcik && !pauseMenuOpen) { faturaKagidiAcik = false; return; }   // u88: kâğıt fatura
             if (InfoOpen && !pauseMenuOpen) { CloseInfo(); return; }
             if (popupCourier != null && !pauseMenuOpen) { popupCourier = null; return; }
             if (panelOpen && !pauseMenuOpen) { panelOpen = false; return; }

@@ -49,6 +49,7 @@ namespace KuryeTycoon
             float s = UiOlcek();
             if (Mathf.Abs(kurulumPanel.scale - s) > 0.0005f) kurulumPanel.scale = s;
             KurulumYaz();
+            PanoYenile();   // u88: rozet panosu (açıksa kurulum ekranının üstünde)
         }
 
         bool KurulumKokKur()
@@ -80,6 +81,9 @@ namespace KuryeTycoon
             kurulumPanel = null;
             kurulumKok = null;
             ky = null;
+            panoPerde = null;
+            panoIpucu = null;
+            panoAcik = false;
             onizZemin = null;
             Array.Clear(kurulumRenkler, 0, kurulumRenkler.Length);
             setupSaveChecked = false;   // ana menüye dönülürse kayıtlar yeniden okunur
@@ -149,7 +153,7 @@ namespace KuryeTycoon
             y.Not("Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder.");
             y.KartBitir();
 
-            if (Tecrube.Veri.puan > 0 || Tecrube.Veri.toplamPuan > 0 || Marka.Veri.satilan > 0) TecrubeBolumu(y);   // u80: marka puanı tecrübeye katıldı
+            if (Tecrube.Veri.puan > 0 || Tecrube.Veri.toplamPuan > 0 || Marka.Veri.satilan > 0) TecrubeKarti(y);   // u88: harcama rozet panosunda (UiRozetPanosu.cs)
 
             y.Bolum("Şirket adı");
             y.Ozel("kurulum-ad", () =>

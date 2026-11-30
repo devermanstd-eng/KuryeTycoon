@@ -5,7 +5,7 @@ namespace KuryeTycoon
 {
     /// <summary>
     /// Fatura döngüsünün arayüzü (u80): Finans > Özet'te faturalar kartı (sıradaki fatura, ödeme, liste, tecrübe, aktif kartlar,
-    /// tefeci, çift ya da hiç, iflas) ve kurulum ekranında tecrübe (rozetler, marka geliştirmeleri). Yazıcı ile.
+    /// tefeci, çift ya da hiç, iflas). Yazıcı ile. u88: kâğıt fatura ve gün sonu UiMasa.cs'te, tecrübe harcama UiRozetPanosu.cs'te.
     /// </summary>
     public partial class GameUI
     {
@@ -49,6 +49,7 @@ namespace KuryeTycoon
                 y.SatirBasla();
                 var ss = s;
                 y.Dugme($"Öde ({Ft(s.Kalan)})", () => f.Ode(ss), e.FreeCash >= s.Kalan, "vurgu");
+                y.Dugme("Faturayı aç", () => FaturaKagidiniAc(ss.no), true, "kucuk-dg");   // u88: kâğıt fatura
                 if (e.FreeCash < s.Kalan && f.TefeciAcik(s.Kalan - Math.Max(0L, e.FreeCash)))
                 {
                     long t = f.TefeciTeklif(s.Kalan - Math.Max(0L, e.FreeCash));
@@ -132,43 +133,6 @@ namespace KuryeTycoon
                 $"{CompanyProfile.Name} kapanacak, kayıt silinecek. Bu döngüde faturalara {Ft(f.OdenenDongu)} ödedin: +{f.BekleyenTecrube} tecrübe puanı " +
                 $"kalıcı olur (toplam {Tecrube.Veri.puan + f.BekleyenTecrube}).",
                 "Evet, iflas et", () => f.IflasEt(false)), true, "kucuk-dg");
-            y.KartBitir();
-        }
-
-        /// <summary>Kurulum ekranı: tecrübe puanı, rozetler ve marka geliştirmeleri (tecrübe puanıyla).</summary>
-        void TecrubeBolumu(Yazici y)
-        {
-            var v = Tecrube.Veri;
-            var m = Marka.Veri;
-            y.KartBasla();
-            y.Baslik($"Tecrübe · {v.puan} harcanabilir puan");
-            y.Kucuk($"{v.dongu}. döngü · bugüne kadar faturalara {Ft(v.toplamOdenen)} ödedin" +
-                    (v.enIleriFatura > 0 ? $" · en iyi döngüde {v.enIleriFatura} fatura" : "") +
-                    (v.ozgurluk ? " · özgürlüğe ulaştın" : "") + ". Faturaya ödenen her 50 € = 1 puan; iflas ya da satışla kalıcı olur.");
-            if (m.satilan > 0)
-                y.Kucuk($"{m.satilan} şirket sattın: yeni Klasik oyun {Marka.Sehirler[Marka.SiradakiSehir]} şehrinde kurulur; " +
-                        $"komisyon geliri kalıcı ×{Marka.GelirCarpani:0.00}.");
-            y.Bolum("Rozetler", "Tek seferlik, kalıcı. Klasik oyunda etkili.");
-            foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
-            {
-                int i = (int)r;
-                if (v.rozet[i]) { y.KV($"✓ {Tecrube.RozetAdlari[i]}", Tecrube.RozetEtkisi[i], U.Iyi); continue; }
-                y.KV(Tecrube.RozetAdlari[i], Tecrube.RozetEtkisi[i]);
-                var rr = r;
-                y.Dugme($"Al — {Tecrube.RozetBedeli[i]} puan", () => Tecrube.RozetAl(rr), v.puan >= Tecrube.RozetBedeli[i], "kucuk-dg");
-            }
-            y.Bolum("Marka geliştirmeleri", "Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.");
-            foreach (MarkaPerk p in Enum.GetValues(typeof(MarkaPerk)))
-            {
-                int lv = m.seviye[(int)p], maks = Marka.PerkMaks[(int)p];
-                y.KV($"{Marka.PerkAdlari[(int)p]} ({lv}/{maks})", Marka.PerkEtkisi(p, lv));
-                if (lv < maks)
-                {
-                    long bedel = Tecrube.PerkBedeli(p);
-                    var perk = p;
-                    y.Dugme($"Yükselt: {Marka.PerkEtkisi(p, lv + 1)} — {bedel} puan", () => Tecrube.PerkAl(perk), v.puan >= bedel, "kucuk-dg");
-                }
-            }
             y.KartBitir();
         }
     }

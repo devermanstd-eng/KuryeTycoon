@@ -199,12 +199,14 @@ namespace KuryeTycoon
                     $"tahsilatçı her gece kazancından keser, {HacizGunu} gün sonra haciz gelir.\n\n" +
                     $"Faturaya ödediğin her 50 € kalıcı 1 tecrübe puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
                     .Ozet("Tutar", Ft(f.tutar)).Ozet("Son gün", "yarın", 3)
+                    .Gorunum("fatura", f)
                     .Add($"Hemen öde ({Ft(f.tutar)})", () => Ode(f))
                     .Add("Sonra öderim", null));
             else if (f.buyuk || f.son)
                 EventManager.I.Push(new GameEvent(f.son ? "Vergi dairesinden mektup" : "Büyük fatura geldi",
                     $"{f.ad}: {Ft(f.tutar)}. {f.aciklama}\n\nSon gün: {f.sonGun - Gun} gün sonra.")
                     .Ozet("Tutar", Ft(f.tutar), 2).Ozet("Süre", $"{f.sonGun - Gun} gün", 3)
+                    .Gorunum("fatura", f)
                     .Add("Anladım", null));
             else
                 EventManager.I.Notify($"Yeni fatura: {f.ad} {Ft(f.tutar)} · son gün {f.sonGun - Gun} gün sonra.");
@@ -434,7 +436,8 @@ namespace KuryeTycoon
                 $"Kalıcı tecrübe: +{p} puan (toplam {Tecrube.Veri.puan}). Kurulum ekranında rozetlere ve marka geliştirmelerine harca; " +
                 "yeni şirket daha güçlü başlar ve bir sonraki döngüde daha çok fatura ödersin.")
                 .Ozet("Tecrübe", $"+{p}", 1).Ozet("Döngü", $"{Tecrube.Veri.dongu}.", 0)
-                .Add("Yeni döngüye başla", () => GameBootstrap.Restart()));
+                .Gorunum("donusum", new long[] { OdenenSayi, OdenenDongu, p, Tecrube.Veri.puan, Tecrube.Veri.dongu })
+                .Add("Yeni döngüye başla", () => { Tecrube.PanoyuAc = true; GameBootstrap.Restart(); }));
         }
 
         /// <summary>Şirket satışı (Marka.Sat): döngü kapanır, satış puanı da tecrübeye eklenir.</summary>
@@ -484,14 +487,92 @@ namespace KuryeTycoon
                 if (k.id != "a_tef" || TefeciBorc > 0) aday.Add(k);
             var ev = new GameEvent("Fatura ödendi: bir kart seç",
                 $"Bu döngüde {OdenenSayi}. fatura. Kalıcı kartlar döngü bitene kadar sürer; geçici kartlar birkaç gün güçlüdür.");
+            var gorunum = new List<KartGorunumu>();   // u88: "Birini seç" ekranı (UiMasa.cs)
             for (int i = 0; i < adet && aday.Count > 0; i++)
             {
                 var k = aday[UnityEngine.Random.Range(0, aday.Count)];
                 aday.Remove(k);
                 var kk = k;
                 ev.Add($"{k.ad}: {k.aciklama}", () => KartUygula(kk));
+                gorunum.Add(KartGorunumuFor(k));
             }
+            ev.Gorunum("kartsec", gorunum);
             EventManager.I.Push(ev);
+        }
+
+        /// <summary>u88: kartın ekrandaki hali: simge, süre ve "şimdi → seçersen" satırı.</summary>
+        KartGorunumu KartGorunumuFor(KartTanim k)
+        {
+            var g = new KartGorunumu { ad = k.ad, aciklama = Buyuk(k.aciklama) };
+            g.tur = k.gun < 0 ? 2 : k.gun > 0 ? 1 : 0;
+            g.sure = k.gun < 0 ? "Hemen" : k.gun > 0 ? $"{k.gun} gün" : "Döngü boyu";
+            switch (k.id)
+            {
+                case "a_nakit":
+                {
+                    long v = Math.Max(8000L, Buyume_Ortalama());
+                    long kasa = EconomyManager.I != null ? EconomyManager.I.money : 0;
+                    g.simge = (int)Icons.Kind.Wallet; g.oncekiAd = "Kasa"; g.once = Ft(kasa); g.sonra = Ft(kasa + v);
+                    return g;
+                }
+                case "a_ind":
+                {
+                    var s = Siradaki;
+                    long t = s != null ? s.tutar : TutarFor(Mathf.Min(SonFatura, sonrakiNo));
+                    g.simge = (int)Icons.Kind.Finance; g.oncekiAd = s != null ? s.ad : "Sıradaki fatura";
+                    g.once = Ft(t); g.sonra = Ft((long)Math.Round(t * 0.85 / 400.0) * 400L);
+                    return g;
+                }
+                case "a_tef":
+                    g.simge = (int)Icons.Kind.Phone; g.oncekiAd = "Tefeci borcu"; g.once = Ft(TefeciBorc); g.sonra = Ft(TefeciBorc / 2);
+                    return g;
+            }
+            float simdi = GelisimAgaci.Bonus(k.tip);
+            switch (k.tip)
+            {
+                case BonusTip.Komisyon: g.simge = (int)Icons.Kind.Coins; g.oncekiAd = "Komisyon"; break;
+                case BonusTip.Siparis: g.simge = (int)Icons.Kind.Orders; g.oncekiAd = "Sipariş"; break;
+                case BonusTip.Hiz: g.simge = (int)Icons.Kind.Bolt; g.oncekiAd = "Kurye hızı"; break;
+                case BonusTip.Basvuru: g.simge = (int)Icons.Kind.Hiring; g.oncekiAd = "Kurye başvurusu"; break;
+                case BonusTip.Moral: g.simge = (int)Icons.Kind.Heart; g.oncekiAd = "Moral"; break;
+                default: g.simge = (int)Icons.Kind.Clock; g.oncekiAd = "Sen yokken"; break;
+            }
+            g.once = BonusYazi(k.tip, simdi);
+            g.sonra = BonusYazi(k.tip, simdi + k.miktar);
+            return g;
+        }
+
+        static string BonusYazi(BonusTip t, float v)
+        {
+            if (t == BonusTip.SenYokken) return $"+{v:0.#} saat";
+            if (t == BonusTip.Moral) return $"+{v * 100f:0}";
+            return $"+%{v * 100f:0.#}";
+        }
+
+        static string Buyuk(string m) => string.IsNullOrEmpty(m) ? m : char.ToUpper(m[0], new System.Globalization.CultureInfo("tr-TR")) + m.Substring(1);
+
+        /// <summary>u88: faturayı kesen kurum (kâğıt faturanın üst satırı). Kayda girmez, adından bulunur.</summary>
+        public static string Kurum(Fatura f)
+        {
+            if (f == null) return "";
+            if (f.no == 1) return "Ticaret Sicil Müdürlüğü";
+            if (f.son) return "Vergi Dairesi Başkanlığı";
+            string a = f.ad ?? "";
+            if (a.StartsWith("Ofis kirası") || a.StartsWith("Depo")) return "Ev sahibi · Kaya Gayrimenkul";
+            if (a.StartsWith("Elektrik")) return "Şehir Elektrik Dağıtım A.Ş.";
+            if (a.Contains("sigorta")) return "Güven Sigorta";
+            if (a.Contains("SGK") || a.Contains("sosyal güvenlik")) return "Sosyal Güvenlik Kurumu";
+            if (a.Contains("ruhsat") || a.Contains("Ruhsat")) return "Belediye Ruhsat Müdürlüğü";
+            if (a.Contains("Trafik")) return "Emniyet Trafik Şube";
+            if (a.Contains("Mahkeme") || a.Contains("dava") || a.Contains("avukat")) return "Adliye Vezne Müdürlüğü";
+            if (a.Contains("Muhasebeci")) return "Doğru Mali Müşavirlik";
+            if (a.Contains("Banka")) return "Şehir Bankası";
+            if (a.Contains("Telefon")) return "Hat Mobil İletişim";
+            if (a.Contains("sunucu") || a.Contains("Sunucu") || a.Contains("Yazılım")) return "Bulut Bilişim Hizmetleri";
+            if (a.Contains("Reklam")) return "Parlak Reklam Ajansı";
+            if (a.Contains("Veri")) return "Kişisel Verileri Koruma Kurulu";
+            if (a.Contains("Filo")) return "Usta Filo Servis";
+            return "Şehir Tahsilat Bürosu";
         }
 
         void KartUygula(KartTanim k)

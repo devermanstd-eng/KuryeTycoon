@@ -22,7 +22,7 @@ namespace KuryeTycoon
         bool agacAcik;
         VisualElement agacPerde, agacTuval, agacCizgi, agacEfekt, agacBilgi, agacBar, agacBarDolgu;
         Label agacDeger, agacEngel, agacBekleyen;
-        Button agacSat;
+        Button agacSat, agacFaturaSekme;
         Label agacKasa, agacKar, agacCarpan, agacMarka, agacBilgiAd, agacBilgiDeger, agacBilgiAcik, agacBilgiSeviye, agacBarYazi, agacBilgiAlt;
         float agacZoom = 0.85f;
         Vector2 agacKay;
@@ -40,11 +40,12 @@ namespace KuryeTycoon
         static readonly Color AgYesil = AgRenk(155, 227, 107, 255);
         static readonly Color AgBeyaz = AgRenk(242, 245, 247, 255);
         static readonly Color AgKirmizi = AgRenk(239, 90, 95, 255);
-        static readonly Color AgGri = AgRenk(61, 69, 80, 255);
-        static readonly Color AgZemin = AgRenk(50, 57, 68, 255);
-        static readonly Color AgGizliZemin = AgRenk(42, 47, 55, 255);
-        static readonly Color AgSolukCizgi = AgRenk(75, 102, 112, 255);
-        static readonly Color AgPerde = AgRenk(24, 28, 35, 255);
+        static readonly Color AgGri = AgRenk(78, 68, 58, 255);   // u88: sıcak kahve tonları (Bills Must Be Paid)
+        static readonly Color AgZemin = AgRenk(54, 46, 40, 255);
+        static readonly Color AgGizliZemin = AgRenk(40, 34, 30, 255);
+        static readonly Color AgSolukCizgi = AgRenk(104, 86, 64, 255);
+        static readonly Color AgPerde = AgRenk(26, 21, 18, 255);
+        static readonly Color AgAltin = AgRenk(240, 170, 60, 255);   // u88: alınmış bağlar turuncu-altın
 
         /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar).</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);
@@ -185,6 +186,10 @@ namespace KuryeTycoon
             agacBekleyen.style.marginRight = 12;
             Ipucu(agacBekleyen, "Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır.");
 
+            // u88: Faturalar (kâğıt fatura) sekmesi: Bills Must Be Paid'deki gibi faturalar ve ağaç aynı sekme sırasında
+            var faturaSekme = U.Dugme(ust, "Faturalar", () => { agacAcik = false; panelOpen = false; FaturaKagidiniAc(); }, "kucuk-dg");
+            faturaSekme.style.marginRight = 8;
+            agacFaturaSekme = faturaSekme;
             // Aynı menünün diğer sekmeleri (Finans, Grafik): ağaç tam ekran olduğu için sekmeler burada
             var grup = MenuGroups[GroupIndexOf(Tab.Gelistirmeler)];
             for (int i = 0; i < grup.tabs.Length; i++)
@@ -725,10 +730,10 @@ namespace KuryeTycoon
                     Vector2 a = AgacYer(ust.konum), b = AgacYer(d.konum);
                     if (parlak)
                     {
-                        p.strokeColor = new Color(1f, 1f, 1f, 0.18f);
+                        p.strokeColor = U.A(AgAltin, 0.22f);
                         p.lineWidth = 9f;
                         p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke();
-                        p.strokeColor = AgBeyaz;
+                        p.strokeColor = AgAltin;
                         p.lineWidth = 3f;
                     }
                     else
@@ -746,7 +751,7 @@ namespace KuryeTycoon
                 float toplam = 0f;
                 for (int i = 1; i < agacAkisYolu.Count; i++) toplam += Vector2.Distance(agacAkisYolu[i - 1], agacAkisYolu[i]);
                 Vector2 bas = YolNoktasi(Mathf.Max(0f, k - 0.25f) * toplam), son = YolNoktasi(k * toplam);
-                p.strokeColor = new Color(1f, 1f, 1f, 0.55f);
+                p.strokeColor = U.A(AgAltin, 0.6f);
                 p.lineWidth = 7f;
                 p.BeginPath(); p.MoveTo(bas); p.LineTo(son); p.Stroke();
                 p.fillColor = Color.white;
@@ -779,6 +784,7 @@ namespace KuryeTycoon
             }
             if (agacPerde == null) UiAgacKur();
             U.Goster(agacPerde, true);
+            if (agacFaturaSekme != null) U.Goster(agacFaturaSekme, FaturaKagidiAcilabilir);
             // Ortada bir kutu (onay, olay kartı) açıkken ağaç tıklanmaz ama soluklaşmaz
             agacPerde.pickingMode = UiSerbest ? PickingMode.Position : PickingMode.Ignore;
             float t = Time.unscaledTime;

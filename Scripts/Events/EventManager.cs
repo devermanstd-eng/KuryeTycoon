@@ -17,12 +17,50 @@ namespace KuryeTycoon
         public KartOzeti(string baslik, string deger, int ton = 0) { this.baslik = baslik; this.deger = deger; this.ton = ton; }
     }
 
+    /// <summary>
+    /// u88: gün sonu ekranının verisi (Bills Must Be Paid'deki run özeti gibi tam ekran çizilir). Kayda girmez: kart kapanınca biter.
+    /// </summary>
+    public class GunSonuVerisi
+    {
+        public string tarih;
+        public int teslimat, iptal;
+        public float iptalOrani;
+        public long gelir, komisyon, ucret, digerGelir, gider, kuryeHakedis, net, kasa, kasaDegisim, serbest;
+        public bool kasaDegisimVar;
+        public float itibar, itibarDegisim;
+        public bool itibarVar;
+        public string gununKuryesi;       // "Ad — 12 paket, 3 200 Ft" ya da null
+        public int gununKuryesiPaket;
+    }
+
+    /// <summary>u88: "Birini seç" ekranında bir kartın görünümü (olayın seçenekleriyle aynı sırada).</summary>
+    public class KartGorunumu
+    {
+        public string ad, aciklama, sure, oncekiAd, once, sonra;
+        public int simge;                 // Icons.Kind (int)
+        public int tur;                   // 0 kalıcı, 1 geçici, 2 anlık
+    }
+
     /// <summary>Oyuncuya karar sunan olay kartı.</summary>
     public class GameEvent
     {
         public string title;
         public string body;
         public readonly List<EventChoice> choices = new List<EventChoice>();
+        /// <summary>
+        /// u88: boşsa olay kartı olarak çizilir. Doluysa arayüz kendi tam ekran görünümünü çizer (UiMasa.cs): "gunsonu" (veri: GunSonuVerisi),
+        /// "kartsec" (veri: List&lt;KartGorunumu&gt;), "fatura" (veri: Fatura), "donusum" (iflas: ödenen faturaların tecrübeye dönüşümü).
+        /// Seçenekler aynı kalır (test botu ve klavye onları kullanır).
+        /// </summary>
+        public string gorunum;
+        public object veri;
+
+        public GameEvent Gorunum(string g, object v = null)
+        {
+            gorunum = g;
+            veri = v;
+            return this;
+        }
         /// <summary>Doluysa başlığın altında büyük sayılar olarak gösterilir; gövde metni "ayrıntı" olarak küçük yazılır.</summary>
         public List<KartOzeti> ozet;
 
@@ -67,13 +105,16 @@ namespace KuryeTycoon
         /// </summary>
         public static System.Func<bool> Beklet;
 
+        /// <summary>u88: doğruysa oyun durur (kart açık değilken de): ör. masada kâğıt fatura açıkken. Arayüz ayarlar.</summary>
+        public static System.Func<bool> Durdur;
+
         /// <summary>Sırada bekleyen kart sayısı (açık olan hariç).</summary>
         public int Bekleyen => queue.Count;
 
         void Update()
         {
             if (Current == null && queue.Count > 0 && !(Beklet != null && Beklet())) Current = queue.Dequeue();
-            if (GameClock.I != null) GameClock.I.EventPause = Current != null;
+            if (GameClock.I != null) GameClock.I.EventPause = Current != null || (Durdur != null && Durdur());
         }
 
         /// <summary>Açık ya da sırada bekleyen olay kartı yok (kayıt sistemi bekleyen kararları kaybetmemek için bakar).</summary>

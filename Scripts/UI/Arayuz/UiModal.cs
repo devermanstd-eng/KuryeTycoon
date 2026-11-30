@@ -24,6 +24,7 @@ namespace KuryeTycoon
 
         void UiModalKur()
         {
+            MasaKur();   // u88: masa ekranları (gün sonu, kâğıt fatura, kart seçimi) perdenin altında: onay ve Esc menüsü üstte açılır
             modalPerde = U.El(katUst, "perde");
             // Perdeye tıklamak hiçbir şey yapmaz ama haritaya ve alttaki pencerelere de geçmez
             modalPerde.RegisterCallback<ClickEvent>(e => e.StopPropagation());
@@ -39,12 +40,18 @@ namespace KuryeTycoon
         void UiModalYenile(bool agir)
         {
             var tur = UiAcikModal;
-            U.Goster(modalPerde, tur != UiModalTur.Yok);
-            U.Goster(olayKart, tur == UiModalTur.Olay);
+            // u88: masa görünümlü olaylar (gün sonu, kart seçimi, kâğıt fatura, iflas) olay kartı yerine tam ekran çizilir
+            bool masa = false;
+            try { masa = MasaYenile(agir); }
+            catch (System.Exception ex) { UiHata("masa ekranı", ex); }
+            bool olayKartta = tur == UiModalTur.Olay && !masa;
+            U.Goster(modalPerde, tur == UiModalTur.Menu || tur == UiModalTur.Onay || olayKartta);
+            U.Goster(olayKart, olayKartta);
             U.Goster(menuKart, tur == UiModalTur.Menu);
             U.Goster(onayKart, tur == UiModalTur.Onay);
             if (tur != UiModalTur.Menu) menuIlkKez = true;   // menü her açılışta hemen tazelensin
-            if (tur == UiModalTur.Yok) { olayKartFor = null; return; }
+            if (!olayKartta) olayKartFor = null;
+            if (tur == UiModalTur.Yok || (tur == UiModalTur.Olay && masa)) return;
 
             float sh = UiEkranYuksekligi;
             float maxH = Mathf.Max(200f, sh - 40f);
