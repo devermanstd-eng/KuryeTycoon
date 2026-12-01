@@ -40,6 +40,10 @@ namespace KuryeTycoon
         [Range(0f, 1f)] public float farOrderChance = 0.2f;
         public int rejectedToday;   // kuryelerin reddettiği teklif
         public int heavyLostToday;  // taşıyabilecek kurye olmadığı için alınamayan ağır sipariş
+        public int menzilLostToday; // ekipte bu mesafeye giden kurye olmadığı için kaçan uzak sipariş (araç menzili)
+        bool menzilWarnedToday;
+        /// <summary>Menzil yüzünden kaçan siparişte müşterinin uygulamaya 1 yıldız verme olasılığı (Itibar.Iptal ağırlığı).</summary>
+        const float MenzilItibarAgirligi = 0.3f;
         public int batchedToday;    // toplu teslimata eklenen sipariş
         bool heavyWarnedToday;
 
@@ -58,7 +62,7 @@ namespace KuryeTycoon
             reputationAtDayStart = CompanyProfile.Reputation;
             markerRoot = new GameObject("Müşteriler").transform;
             markerRoot.SetParent(transform, false);
-            GameClock.I.OnNewDay += () => { Itibar.YeniGun(); eczaneUyarildiBugun = false; busyLostToday = 0; yogunKacanToday = 0; alanDaraldiToday = 0; cancelledRejectedToday = 0; System.Array.Clear(cancelledByHour, 0, 24); reputationAtDayStart = CompanyProfile.Reputation; lostToday = 0; cancelledToday = 0; cancelledShopToday = 0; cancelledCustomerToday = 0; cancelledDelayToday = 0; rejectedToday = 0; heavyLostToday = 0; heavyWarnedToday = false; batchedToday = 0; };
+            GameClock.I.OnNewDay += () => { Itibar.YeniGun(); eczaneUyarildiBugun = false; busyLostToday = 0; yogunKacanToday = 0; alanDaraldiToday = 0; cancelledRejectedToday = 0; System.Array.Clear(cancelledByHour, 0, 24); reputationAtDayStart = CompanyProfile.Reputation; lostToday = 0; cancelledToday = 0; cancelledShopToday = 0; cancelledCustomerToday = 0; cancelledDelayToday = 0; rejectedToday = 0; heavyLostToday = 0; heavyWarnedToday = false; menzilLostToday = 0; menzilWarnedToday = false; batchedToday = 0; };
         }
 
         /// <summary>
@@ -441,6 +445,23 @@ namespace KuryeTycoon
                     EventManager.I.Notify(kg >= GameData.HeavyKg
                         ? $"{shop.Name}'dan {GameData.KgText(kg)} ağır sipariş geldi ama arabalı kuryen yok, alınamadı."
                         : $"{shop.Name}'dan {GameData.KgText(kg)} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.");
+                }
+                return;
+            }
+
+            // Menzil: ekipte bu mesafeye giden kurye yoksa sipariş kaçar; müşteri uygulamaya kızar (itibar biraz düşer).
+            // Gidebilen kurye varsa ama meşgulse sipariş bekler; çok beklerse müşteri iptal eder (normal iptal kuralı).
+            if (!EconomyManager.AnyoneCanReach(kg, dist))
+            {
+                menzilLostToday++;
+                Telemetry.Add("Kaçan sipariş: menzile giden kurye yok");
+                OrderHeat.Record(custTile, true);
+                Itibar.Iptal(MenzilItibarAgirligi);
+                if (!menzilWarnedToday)
+                {
+                    menzilWarnedToday = true;
+                    EventManager.I.Notify($"{shop.Name}'dan {GameData.KmText(dist)} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok " +
+                                          $"({GameData.MenzilIcinArac(dist)} gerekli), kaçtı. İtibar biraz düştü. Menzil: {GameData.MenzilOzeti()}.");
                 }
                 return;
             }
@@ -842,6 +863,11 @@ namespace KuryeTycoon
             if (o.cashPay && !c.CanTakeCash(o.CashAmount))
             {
                 if (manual) EventManager.I.Notify($"#{o.id} nakit sipariş: {c.ShortName}'ın nakit limiti dolu ({GameData.Ft(c.cashHeld)} / {GameData.Ft(Courier.CashLimit)}).");
+                return false;
+            }
+            if (!c.V.Ulasir(o.distance))
+            {
+                EventManager.I.Notify($"#{o.id} ({GameData.KmText(o.distance)}) {c.ShortName}'ın aracının menzili dışında ({c.V.name}: {c.V.MenzilYazi}); {GameData.MenzilIcinArac(o.distance)} gerekli.");
                 return false;
             }
             if (!c.CanCarry(o))

@@ -42,7 +42,7 @@ namespace KuryeTycoon
                 public Label puan, puanAlt, hesap, hesapAlt, kapasite, kapasiteAlt, toplam, toplamAlt;
                 public string puanIpucu = "", hesapIpucu = "", kapasiteIpucu = "", toplamIpucu = "", meslekIpucu = "";
                 public VisualElement hedefSatir;
-                public Label meslek, sigorta, ekipman, hedef, saatler;
+                public Label meslek, sigorta, ekipman, hedef, saatler, menzil;
                 public int portreRuh = -1;
                 public VisualElement ozellikSatir;
                 public readonly List<(Button b, Label durum, KuryeEgitim.Tur t)> egitimler = new List<(Button, Label, KuryeEgitim.Tur)>();
@@ -158,6 +158,7 @@ namespace KuryeTycoon
                 k.sigorta = BilgiSatiri(k.ayrinti, "Sigorta", out _);
                 k.ekipman = BilgiSatiri(k.ayrinti, "Ekipman", out _);
                 k.saatler = BilgiSatiri(k.ayrinti, "Saatler", out _);
+                k.menzil = BilgiSatiri(k.ayrinti, "Menzil", out _);
                 k.hedef = BilgiSatiri(k.ayrinti, "Hedefler", out k.hedefSatir);
 
                 // Eğitimler: şirket öder, beceri artar ya da yeni sipariş türü açılır. Alınanlar yeşil çip, alınmayanlar düğme.
@@ -365,6 +366,7 @@ namespace KuryeTycoon
                 U.Metin(k.ekipman, $"{EquipmentText(c)} · çanta {c.bagUses}/{Courier.BagWornUses}" + (c.BagWorn ? " (yıprandı)" : ""));
                 if (GameClock.I != null)
                     U.Metin(k.saatler, string.Join("  ·  ", ui.WorkInfoFor(c.occupation, c.scheduleSeed, GameClock.I).lines));
+                U.Metin(k.menzil, c.V.maxKm <= 0f ? $"{c.V.name}: sınırsız (her uzaklığa gider)" : $"{c.V.name}: tek teslimatta en çok {c.V.MenzilYazi}");
                 var camp = CampaignManager.I;
                 var hedefler = new List<string>();
                 if (camp.weeklyChallenge) hedefler.Add(c.weeklyRewardClaimed ? "haftalık tamam" : $"haftalık {c.weekDeliveries}/{camp.weeklyTarget}");
