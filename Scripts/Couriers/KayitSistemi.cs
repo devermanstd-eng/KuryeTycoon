@@ -31,6 +31,7 @@ namespace KuryeTycoon
         public bool[] acik;
         public int[] bekleme;
         public int kontrol = 1, yeniBonus, tavsiyePrim, puanKurali, iptalKurali;
+        public int kimlikKontrol;
         public int reklamBitis, ilanBitis;
         public float sonrakiKayit, sonBeklemeAkisi;
         public int[] haftaBirakan, gecenHaftaBirakan;
@@ -67,6 +68,7 @@ namespace KuryeTycoon
         public int tavsiyePrim;                                 // 0 yok · 1 · 2
         public int puanKurali;                                  // 0 kapalı · 1 · 2 · 3
         public int iptalKurali;                                 // 0 kapalı · 1 · 2
+        public int kimlikKontrol;                               // kimlik doğrulama (selfie): 0 yok · 1 ara sıra · 2 her vardiya (KacakCalisma.cs)
         public int reklamBitis = -1, ilanBitis = -1;            // kampanyanın sürdüğü son gün
 
         public static readonly string[] KontrolAdlari = { "Hızlı", "Normal", "Sıkı" };
@@ -164,7 +166,7 @@ namespace KuryeTycoon
         public KayitSave CaptureSave() => new KayitSave
         {
             adaylar = new List<KayitAdayi>(Adaylar), acik = (bool[])acik.Clone(), bekleme = (int[])bekleme.Clone(),
-            kontrol = kontrol, yeniBonus = yeniBonus, tavsiyePrim = tavsiyePrim, puanKurali = puanKurali, iptalKurali = iptalKurali,
+            kontrol = kontrol, yeniBonus = yeniBonus, tavsiyePrim = tavsiyePrim, puanKurali = puanKurali, iptalKurali = iptalKurali, kimlikKontrol = kimlikKontrol,
             reklamBitis = reklamBitis, ilanBitis = ilanBitis, sonrakiKayit = sonrakiKayit, sonBeklemeAkisi = sonBeklemeAkisi,
             haftaBirakan = (int[])haftaBirakan.Clone(), gecenHaftaBirakan = (int[])gecenHaftaBirakan.Clone(),
             haftaKayit = haftaKayit, haftaAktif = haftaAktif, haftaElenen = haftaElenen, haftaIlkHafta = haftaIlkHafta, haftaAski = haftaAski,
@@ -191,6 +193,7 @@ namespace KuryeTycoon
             tavsiyePrim = Mathf.Clamp(s.tavsiyePrim, 0, 2);
             puanKurali = Mathf.Clamp(s.puanKurali, 0, 3);
             iptalKurali = Mathf.Clamp(s.iptalKurali, 0, 2);
+            kimlikKontrol = Mathf.Clamp(s.kimlikKontrol, 0, 2);
             reklamBitis = s.reklamBitis; ilanBitis = s.ilanBitis;
             sonrakiKayit = s.sonrakiKayit > 0f ? s.sonrakiKayit : GameClock.I.TotalMinutes + 60f;
             sonBeklemeAkisi = s.sonBeklemeAkisi;

@@ -38,7 +38,7 @@ namespace KuryeTycoon
                 public Label ad, durum, yildiz, bugun, moralDeger, yorgDeger, aracAd;
                 public U.Cubuk moral, yorgunluk;
                 public Label eksikler;
-                public Button cantaDugme, cikarDugme, askiDugme;
+                public Button cantaDugme, cikarDugme, askiDugme, selfieDugme;
                 public Label puan, puanAlt, hesap, hesapAlt, kapasite, kapasiteAlt, toplam, toplamAlt;
                 public string puanIpucu = "", hesapIpucu = "", kapasiteIpucu = "", toplamIpucu = "", meslekIpucu = "";
                 public VisualElement hedefSatir;
@@ -185,6 +185,7 @@ namespace KuryeTycoon
                 U.Dugme(dugmeler, "Telefon", () => ui.TelefonAc(k.c), "kucuk-dg");
                 U.Dugme(dugmeler, "Ekipman", () => { ui.selectedCourier = k.c; ui.tab = Tab.Ekipman; ui.panelOpen = true; ui.scroll = Vector2.zero; }, "kucuk-dg");
                 k.cantaDugme = U.Dugme(dugmeler, "Yeni çanta", () => CourierManager.I.ReplaceBag(k.c), "kucuk-dg");
+                k.selfieDugme = U.Dugme(dugmeler, "Selfie iste", () => KacakCalisma.SelfieIste(k.c), "kucuk-dg");
                 U.Gecirgen(dugmeler, "bosluk");
                 k.askiDugme = U.Dugme(dugmeler, "Askıya al", () =>
                 {
@@ -277,6 +278,7 @@ namespace KuryeTycoon
                 if (c.cashHeld >= Courier.CashLimit * 0.7f && !c.cashBlocked && Sade.NakitBorcu) l.Add("Nakit borcu yüksek");
                 if (Sade.Hijyen && c.hygiene < Courier.HygieneLimit) l.Add("Çanta kirli");
                 if (c.BagWorn) l.Add("Çanta yıpranmış: yenisi gerekiyor");
+                if (KacakCalisma.Supheli(c)) l.Add($"Şüpheli: {c.kacakIpucu}");
                 foreach (var p in c.ActivePenalties()) l.Add(p);
                 if (c.RejectChance > 0f) l.Add($"Teklif reddedebilir (%{c.RejectChance * 100f:0})");
                 return l;
@@ -374,6 +376,8 @@ namespace KuryeTycoon
                 U.Goster(k.hedefSatir, hedefler.Count > 0);
                 U.Metin(k.hedef, string.Join(" · ", hedefler));
                 k.cantaDugme.SetEnabled(c.BagWorn);
+                U.Goster(k.selfieDugme, KacakCalisma.Supheli(c));
+                k.selfieDugme.SetEnabled(KacakCalisma.SelfieIstenebilir(c));
                 U.Metin(k.cantaDugme, $"Yeni çanta (−{Ft(GameData.Equip(EquipmentKind.TermalCanta).price)})");
                 long serbest = EconomyManager.I.FreeCash;
                 foreach (var (b, durum, t) in k.egitimler)

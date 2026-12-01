@@ -676,6 +676,7 @@ namespace KuryeTycoon
             float bonusM = EconomyManager.I.bonusMultiplier;
             bool monday = clock.DayOfWeek == 0;
             bool monthEnd = clock.IsLastDayOfMonth(clock.Day - 1);
+            if (monthEnd) KacakCalisma.AyDenetimi();   // hesap paylaşımı denetimi (KacakCalisma.cs)
 
             // Nakit kapatma (keep cash / offload) ve erken ödeme istekleri
             foreach (var c in Couriers)
@@ -691,6 +692,7 @@ namespace KuryeTycoon
                 float saat = c.onlineMinutesToday / 60f;
                 long kazanc = c.earnedToday;
                 c.ortSaat = c.ortSaat <= 0f ? saat : c.ortSaat * 0.8f + saat * 0.2f;   // tam zamanlı mı (platform yasası)
+                KacakCalisma.GunSonu(c, clock);   // kaçak çalışma: ipuçları, kimlik kontrolü (gün sıfırlanmadan önce)
                 c.NewDay(clock);
 
                 // --- Moral: her gece bir hedefe yaklaşır (Denge.MoralYaklasma) ---

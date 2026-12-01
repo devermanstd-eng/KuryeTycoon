@@ -219,6 +219,12 @@ namespace KuryeTycoon
                 y.Secim(PuanAdlari, ks.puanKurali, v => ks.puanKurali = v);
                 y.Kucuk("Ayda teslim almayı iptal en fazla:");
                 y.Secim(IptalAdlari, ks.iptalKurali, v => ks.iptalKurali = v);
+                y.Kucuk("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:");
+                y.Secim(KacakCalisma.KontrolAdlari, ks.kimlikKontrol, v => ks.kimlikKontrol = v);
+                y.Kucuk(KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
+                int supheli = 0;
+                foreach (var c in cm.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
+                if (supheli > 0) y.Uyari($"{supheli} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").");
                 int risk = 0, askida = 0;
                 foreach (var c in cm.Couriers)
                 {
