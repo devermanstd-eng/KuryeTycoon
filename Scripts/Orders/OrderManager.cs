@@ -1198,13 +1198,13 @@ namespace KuryeTycoon
             rating += (c.morale - 0.6f) * 0.8f; // mutlu kurye güler yüzlüdür
             if (o.shop.def.hotFood)
             {
-                // Sıcak yemek: termal çantayla 30 dk, çantasız 15 dk sıcak kalır (toplu siparişte risk)
-                float carried = now - o.pickedAt;
-                float limit = (c.Has(EquipmentKind.TermalCanta) ? 30f : 15f) + ArGe.TermalEk;   // Ar-Ge: yeni nesil termal çanta
-                if (carried > limit)
+                // Sıcak yemek: termal çantayla 30 dk, çantasız 15 dk sıcak kalır (toplu siparişte risk);
+                // restoranda kurye beklerken ve soğuk havada daha çabuk soğur (SicakYemek.cs)
+                if (SicakYemek.Soguk(o, c, now, out byte sebep))
                 {
                     rating -= 0.8f;
                     o.deliveredCold = true;
+                    o.sogukSebep = sebep;
                     Telemetry.DayCold++;
                 }
             }

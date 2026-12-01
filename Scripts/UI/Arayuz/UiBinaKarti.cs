@@ -270,7 +270,7 @@ namespace KuryeTycoon
                 y.Yazi($"<b>#{o.id} {o.shop.Name}</b> · {o.customerName}");
                 y.Kucuk(o.ItemsText);
                 if (o.status == OrderStatus.Teslim)
-                    y.Kucuk($"Teslim · {o.rating:0.0}★" + (o.tip > 0 ? $" · bahşiş {Ft(o.tip)}" : "") + (o.deliveredCold ? " · soğuk" : ""));
+                    y.Kucuk($"Teslim · {o.rating:0.0}★" + (o.tip > 0 ? $" · bahşiş {Ft(o.tip)}" : "") + (o.deliveredCold ? " · " + SicakYemek.Etiket(o) : ""));
                 else y.Uyari("İptal");
                 y.KartBitir();
                 if (n >= 6) break;

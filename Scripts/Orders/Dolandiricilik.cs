@@ -154,6 +154,8 @@ namespace KuryeTycoon
         public static void Teslimat(Order o, Courier c)
         {
             if (o == null || c == null || o.keptByCourier || o.sahte || o.dolap) return;
+            // Soğuk gelen sıcak yemek: müşteri bazen haklı olarak iade ister (SicakYemek.cs)
+            if (o.deliveredCold && Random.value < SogukIadeIhtimali) { Talep(o, false, "soğuk geldi"); return; }
             float yalanP = 0.010f * (1f + un);
             float hakliP = 0.004f * (1f + (1f - c.care));
             float r = Random.value;
@@ -161,7 +163,13 @@ namespace KuryeTycoon
             if (r < yalanP) yalan = true;
             else if (r < yalanP + hakliP) yalan = false;
             else return;
+            Talep(o, yalan, yalan ? "gelmedi" : "eksik geldi");
+        }
 
+        public const float SogukIadeIhtimali = 0.15f;
+
+        static void Talep(Order o, bool yalan, string sebep)
+        {
             TalepBugun++;
             long tutar = GameData.Round10(Mathf.Max(400f, o.basket * 0.3f));
             bool ode;
@@ -176,17 +184,17 @@ namespace KuryeTycoon
             {
                 OdenenBugun++;
                 KayipBugun += tutar;
-                EconomyManager.I.Spend(tutar, $"İade #{o.id} (müşteri: \"{(yalan ? "gelmedi" : "eksik geldi")}\")", ExpenseCategory.Iade);
+                EconomyManager.I.Spend(tutar, $"İade #{o.id} (müşteri: \"{sebep}\")", ExpenseCategory.Iade);
                 if (yalan) un = Mathf.Min(1.5f, un + (Politika == 0 ? 0.06f : 0.03f));
                 Telemetry.Add(yalan ? "İade: yalan talep ödendi" : "İade: haklı talep ödendi");
-                EventManager.I.NotifyQuiet($"#{o.id} müşterisi iade istedi, {Ft(tutar)} ödendi ({PolitikaAdlari[Politika]} politika).");
+                EventManager.I.NotifyQuiet($"#{o.id} müşterisi iade istedi (\"{sebep}\"), {Ft(tutar)} ödendi ({PolitikaAdlari[Politika]} politika).");
             }
             else
             {
                 ReddedilenBugun++;
                 Itibar.Iptal(yalan ? (Politika == 2 ? 0.5f : 0.3f) : 1f);   // haklı müşteri 1 yıldız; dolandırıcı bazen kötü yorum
                 Telemetry.Add(yalan ? "İade: yalan talep reddedildi" : "İade: haklı talep reddedildi");
-                EventManager.I.NotifyQuiet($"#{o.id} müşterisinin iade talebi reddedildi ({PolitikaAdlari[Politika]} politika)" +
+                EventManager.I.NotifyQuiet($"#{o.id} müşterisinin iade talebi (\"{sebep}\") reddedildi ({PolitikaAdlari[Politika]} politika)" +
                                            (yalan ? "." : "; müşteri haklıydı ve kızdı (itibar düştü)."));
             }
         }

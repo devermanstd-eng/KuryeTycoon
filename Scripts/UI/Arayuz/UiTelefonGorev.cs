@@ -369,7 +369,7 @@ namespace KuryeTycoon
             if (o.tip > 0) PRow(y, "Bahşiş", Ft(o.tip), PGreen);
             PRow(y, "Mesafe", GameData.KmText(o.distance));
             PRow(y, "Müşteri puanı", o.rating > 0f ? $"{o.rating:0.0} ★" : "—");
-            if (o.deliveredCold) y.Yazi("Yemek soğuk teslim edildi.", "tel-soluk", PRed);
+            if (o.deliveredCold) y.Yazi(SicakYemek.Aciklama(o), "tel-soluk", PRed);
             if (o.markedLate) y.Yazi("Gecikme bildirilmişti.", "tel-soluk", PLate);
         }
     }

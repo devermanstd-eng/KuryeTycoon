@@ -113,6 +113,7 @@ namespace KuryeTycoon
         public bool batched;           // başka siparişlerle aynı turda götürüldü (toplu)
         public float pickedAt;         // dükkandan alındığı an (sıcak yemek soğuma süresi)
         public bool deliveredCold;     // sıcak yemek soğuk gitti
+        public byte sogukSebep;        // SicakYemek: 1 yol uzun, 2 restoranda bekledi, 3 hava
 
         /// <summary>Nakit ödeme: müşteri kuryeye nakit öder, kurye parayı şirkete borçlanır.</summary>
         public bool cashPay;
