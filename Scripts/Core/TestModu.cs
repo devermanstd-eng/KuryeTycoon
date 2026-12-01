@@ -47,6 +47,12 @@ namespace KuryeTycoon
         /// false: her test farklı şehir (genel hata avı için).
         /// </summary>
         public static bool SabitTohum = true;
+
+        /// <summary>
+        /// u83: testte faturalar ve sıfırdan başlangıç da açık (Klasik oyun). Varsayılan kapalı: toplu test ve denge karşılaştırmaları
+        /// değişmez. Açıkken bot faturaları öder, iflaslar rapora yazılır ve test sürer; tecrübe puanı ve rozetler kaydedilmez/kullanılmaz.
+        /// </summary>
+        public static bool FaturaDahil;
         public const int SabitHaritaTohumu = 785852933, SabitBotTohumu = 40109562;
         /// <summary>StartGame bu tohumu kullanır (test başlarken dolar, oyun kurulunca boşalır).</summary>
         public static int? TestHaritaTohumu;
@@ -347,7 +353,8 @@ namespace KuryeTycoon
         /// <summary>Kasada hep bırakılan para: sabit giderler + yaklaşan taksit.</summary>
         long Rezerv()
         {
-            long r = 200000 + UpgradeManager.I.TotalDailyCost * 5L;
+            long r = (Tecrube.Sifirdan ? 20000 : 200000) + UpgradeManager.I.TotalDailyCost * 5L;
+            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(7);   // u83: 7 gün içindeki faturalar
             var loan = FamilyLoan.I;
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null && loan.DaysUntil(loan.NextDue) <= 21)
                 r += loan.NextDue.Remaining;
@@ -370,7 +377,8 @@ namespace KuryeTycoon
         /// </summary>
         long InceRezerv()
         {
-            long r = 200000 + UpgradeManager.I.TotalDailyCost * 2L;
+            long r = (Tecrube.Sifirdan ? 20000 : 200000) + UpgradeManager.I.TotalDailyCost * 2L;
+            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(3);   // u83: 3 gün içindeki faturalar
             var loan = FamilyLoan.I;
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null && loan.DaysUntil(loan.NextDue) <= 4)
                 r += loan.NextDue.Remaining;
@@ -875,6 +883,7 @@ namespace KuryeTycoon
                 sb.AppendLine($"Kredi: ödenen {Ft(loan.TotalPaid)} · kalan {Ft(loan.Remaining)} · güven {loan.Trust} · kaçan taksit kartı {taksitKacti}" +
                               (loan.Finished ? " · BİTTİ" : "") + (loan.Failed ? " · BAŞARISIZ (şirket kapandı)" : ""));
             sb.AppendLine(iflasGunu > 0 ? $"!!! İFLAS: {iflasGunu}. gün (bot \"borçla devam\" seçti)" : "İflas yok.");
+            if (FaturaDahil && Faturalar.I != null) Faturalar.I.TestOzeti(sb);
             if (kapanisGunu > 0) sb.AppendLine($"!!! ŞİRKET KAPANDI kartı: {kapanisGunu}. gün");
             if (borcBittiGunu > 0) sb.AppendLine($"Kredi {borcBittiGunu}. günde bitti.");
 

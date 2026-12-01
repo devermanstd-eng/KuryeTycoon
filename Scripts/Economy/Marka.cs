@@ -62,6 +62,8 @@ namespace KuryeTycoon
             }
         }
 
+        public static void KaydetDisaridan() => Kaydet();
+
         static void Kaydet()
         {
             try
@@ -94,21 +96,23 @@ namespace KuryeTycoon
 
         public static int TecrubeSayisi => Etkin ? Mathf.Min(10, Veri.satilan) : 0;
         /// <summary>Komisyon gelirine kalıcı çarpan: pazarlık gücü ve tecrübe (satılan şirket).</summary>
-        public static float GelirCarpani => (1f + 0.06f * Seviye(MarkaPerk.Pazarlik)) * (1f + 0.05f * TecrubeSayisi);
-        public static float SiparisCarpani => 1f + 0.05f * Seviye(MarkaPerk.Taninirlik);
+        public static float GelirCarpani => (1f + 0.08f * Seviye(MarkaPerk.Pazarlik)) * (1f + 0.05f * TecrubeSayisi);
+        public static float SiparisCarpani => 1f + 0.08f * Seviye(MarkaPerk.Taninirlik);   // u82: %5 → %8
         public static float BasvuruCarpani => 1f + 0.12f * Seviye(MarkaPerk.KuryeAgi);
         public static float GelistirmeCarpani => 1f - 0.06f * Seviye(MarkaPerk.Yonetim);
-        public static long BaslangicEki => 160000L * Seviye(MarkaPerk.Sermaye);
+        public static long BaslangicEki => SermayeBasina * Seviye(MarkaPerk.Sermaye);
+        /// <summary>Sermaye geliştirmesi seviye başına: sıfırdan başlangıçta 100 € (u83), değilse 1 000 € (u82).</summary>
+        public static long SermayeBasina => Tecrube.Sifirdan ? Tecrube.SermayeSifirdan : 400000L;
         public static int HazirOtomasyon => Seviye(MarkaPerk.HazirSistemler);
 
         public static string PerkEtkisi(MarkaPerk p, int lv)
         {
             switch (p)
             {
-                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(160000L * lv)}";
-                case MarkaPerk.Taninirlik: return $"sipariş +%{5 * lv}";
+                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(SermayeBasina * lv)}";
+                case MarkaPerk.Taninirlik: return $"sipariş +%{8 * lv}";
                 case MarkaPerk.KuryeAgi: return $"kurye başvurusu +%{12 * lv}";
-                case MarkaPerk.Pazarlik: return $"komisyon geliri +%{6 * lv}";
+                case MarkaPerk.Pazarlik: return $"komisyon geliri +%{8 * lv}";
                 case MarkaPerk.Yonetim: return $"geliştirme kurulum bedeli −%{6 * lv}";
                 default: return lv == 0 ? "otomasyon yok" : $"Otomasyon geliştirmesi {lv}. seviyede başlar";
             }
@@ -177,24 +181,30 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Şirketi satar: puan kalıcı dosyaya yazılır, bu kayıt yuvası silinir (aynı şirket ikinci kez satılamasın).</summary>
+        /// <summary>
+        /// Şirketi satar: satış puanı (×30) ve bu döngüde faturalara ödenenler tecrübe puanı olur (u80: marka puanı tecrübeye katıldı),
+        /// bu kayıt yuvası silinir (aynı şirket ikinci kez satılamasın). Dönüş: kazanılan tecrübe puanı.
+        /// </summary>
         public static int Sat()
         {
             if (SatisEngeli.Length > 0) return 0;
             long deger = SirketDegeri;
             int p = PuanFor((long)(deger * Pay));
             var v = Veri;
-            v.puan += p;
+            long tecrube = Faturalar.SatisIleKapat(p);
             v.toplamPuan += p;
             v.satilan++;
             v.enBuyukSatis = Math.Max(v.enBuyukSatis, deger);
             v.sonSirket = $"{CompanyProfile.Name} ({SehirAdi}, {GameData.Ft(deger)})";
             Kaydet();
             SaveSystem.DeleteSlot(SaveSystem.Slot);
-            return p;
+            return (int)Math.Max(1L, tecrube);
         }
 
+        /// <summary>Satışta kazanılacak tecrübe puanı (satış puanı × 30 + bu döngüde faturalara ödenen).</summary>
+        public static long SatisTecrubesi => PuanFor(PayinDegeri) * 30L + (Faturalar.I != null ? Faturalar.I.BekleyenTecrube : 0);
+
         public static string Ozet =>
-            $"{Veri.puan} marka puanı · {Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";
+            $"{Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";
     }
 }

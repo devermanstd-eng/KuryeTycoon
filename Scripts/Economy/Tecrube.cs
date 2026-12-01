@@ -1,0 +1,184 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace KuryeTycoon
+{
+    /// <summary>Tecrübe rozetleri (sıra dosya uyumu için sabit: yenisi sona).</summary>
+    public enum Rozet { DakikOdeyici, ErkenKus, KartUstasi, TefecininDostu, SansliZar, VipAgi, AltinDokunus, SaglamTemel, TecrubeZinciri }
+
+    [Serializable]
+    public class TecrubeVeri
+    {
+        public long puan;                // harcanmamış tecrübe puanı
+        public long toplamPuan;          // bugüne kadar kazanılan
+        public long toplamOdenen;        // bütün döngülerde faturalara ödenen (Ft)
+        public int dongu = 1;            // kaçıncı döngü (iflas ya da satışla artar)
+        public int iflas;                // iflas sayısı
+        public int enIleriFatura;        // bir döngüde ödenen en çok fatura
+        public bool ozgurluk;            // bütün faturalar bir kez ödendi (son fatura: vergi dairesi)
+        public bool[] rozet = new bool[9];
+        public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
+        public bool elleIflas;           // u82: elle iflas ilk zorunlu iflastan sonra açılır (Bills Must Be Paid gibi)
+    }
+
+    /// <summary>
+    /// Tecrübe (Bills Must Be Paid'deki Legacy Points'in karşılığı): döngüler arası kalıcı ilerleme. Faturalara (ve banka taksitlerine)
+    /// ödenen her tam 50 € = 1 tecrübe puanı; cepte kalan para sayılmaz. İflas ya da şirket satışı döngüyü bitirir, kazanılan
+    /// puan kalıcı olur. Puanlar kurulum ekranında harcanır: tek seferlik rozetler (aşağıda) ve eski marka geliştirmeleri
+    /// (sermaye, tanınırlık, kurye ağı, pazarlık, yönetim, hazır sistemler; artık tecrübe puanıyla, bedeli seviyeyle ikiye katlanır).
+    /// Bilgisayarda tecrube.json'da durur (kayıt yuvalarından bağımsız). Otomatik testte kapalı (denge testleri karşılaştırılabilir kalsın).
+    /// </summary>
+    public static class Tecrube
+    {
+        /// <summary>Bir tecrübe puanı için faturaya ödenmesi gereken (Ft): 50 €.</summary>
+        public const long PuanBasina = 20000;
+
+        public static readonly string[] RozetAdlari =
+        {
+            "Dakik ödeyici", "Erken kuş", "Kart ustası", "Tefecinin dostu", "Şanslı zar", "VIP ağı", "Altın dokunuş", "Sağlam temel", "Hızlı öğrenen"
+        };
+        public static readonly long[] RozetBedeli = { 75, 150, 300, 200, 500, 800, 2500, 1200, 5000 };
+        public static readonly string[] RozetEtkisi =
+        {
+            "faturayı erken ödediğin her gün, döngü boyunca kurye hızı +%1 (en çok +%15)",
+            "faturayı her 4 gün erken ödeyişte, döngü boyunca sipariş +%2 (en çok +%20)",
+            "fatura ödeyince 3 yerine 4 kart arasından seçersin",
+            "tefeci faizi %10 → %5, günlük payı yarıya iner",
+            "çift ya da hiç kazanma şansı %50 → %55",
+            "özel siparişler %50 daha sık gelir",
+            "altın siparişin ikramiyesi iki katı",
+            "her döngü kasaya ilk haftanın faturasının 4 katı sermaye ile başlar",
+            "kazanılan tecrübe puanı +%25",
+        };
+
+        static TecrubeVeri veri;
+        static string Dosya => Path.Combine(Application.persistentDataPath, "tecrube.json");
+        static string EskiDosya => Path.Combine(Application.persistentDataPath, "miras.json");   // u80'deki adı
+
+        public static TecrubeVeri Veri
+        {
+            get
+            {
+                if (veri == null) Yukle();
+                return veri;
+            }
+        }
+
+        static void Yukle()
+        {
+            veri = null;
+            try
+            {
+                string yol = File.Exists(Dosya) ? Dosya : File.Exists(EskiDosya) ? EskiDosya : null;
+                if (yol != null) veri = JsonUtility.FromJson<TecrubeVeri>(File.ReadAllText(yol));
+            }
+            catch (Exception e) { Debug.LogWarning("Tecrübe dosyası okunamadı: " + e.Message); }
+            if (veri == null) veri = new TecrubeVeri();
+            if (veri.rozet == null || veri.rozet.Length < RozetAdlari.Length)
+            {
+                var r = new bool[RozetAdlari.Length];
+                if (veri.rozet != null) Array.Copy(veri.rozet, r, Mathf.Min(veri.rozet.Length, r.Length));
+                veri.rozet = r;
+            }
+            if (veri.dongu < 1) veri.dongu = 1;
+            if (veri.iflas > 0) veri.elleIflas = true;
+            // Eski marka puanları (şirket satışından) tecrübeye çevrilir: 1 marka puanı = 30 tecrübe puanı (bir kez)
+            if (!veri.markaAktarildi)
+            {
+                veri.markaAktarildi = true;
+                int mp = Marka.Veri.puan;
+                if (mp > 0)
+                {
+                    veri.puan += mp * 30L;
+                    veri.toplamPuan += mp * 30L;
+                    Marka.Veri.puan = 0;
+                    Marka.KaydetDisaridan();
+                }
+                Kaydet();
+            }
+        }
+
+        public static void Kaydet()
+        {
+            if (TestModu.Aktif) return;   // u83: test oyuncunun tecrübesine dokunmaz
+            try
+            {
+                Directory.CreateDirectory(Application.persistentDataPath);
+                File.WriteAllText(Dosya, JsonUtility.ToJson(Veri, true));
+            }
+            catch (Exception e) { Debug.LogWarning("Tecrübe dosyası yazılamadı: " + e.Message); }
+        }
+
+        /// <summary>Tecrübe etkin mi: Klasik oyunda, otomatik test dışında.</summary>
+        public static bool Etkin => (!TestModu.Aktif || TestModu.FaturaDahil) && Senaryo.Secili == Senaryo.Tur.Klasik;
+
+        public static bool Var(Rozet r) => Etkin && !TestModu.Aktif && Veri.rozet[(int)r];   // testte rozet yok (ilk döngü gibi)
+
+        /// <summary>
+        /// Sıfırdan başlangıç (u83, Bills Must Be Paid'in 1 $'la başlaması gibi): Klasik oyunda kredi yok, kasada cep harçlığı
+        /// (zorluğa göre ~20–30 €), ilk kurye oyuncunun kendisi. Faturalar ve fiyatlar bu ölçeğe göre küçük başlar.
+        /// </summary>
+        public static bool Sifirdan => Etkin;
+        public const long CepHarcligi = 10000;                        // 25 € taban (Ft): zorluk çarpanıyla Kolay 30, Normal 16, Zor 14 €
+        public const long SermayeSifirdan = 40000;                  // Sermaye geliştirmesi: seviye başına 100 €
+
+        public static bool RozetAl(Rozet r)
+        {
+            var v = Veri;
+            int i = (int)r;
+            if (v.rozet[i] || v.puan < RozetBedeli[i]) return false;
+            v.puan -= RozetBedeli[i];
+            v.rozet[i] = true;
+            Kaydet();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ marka geliştirmeleri (tecrübe puanıyla)
+
+        public static long PerkBedeli(MarkaPerk p) => 30L << Marka.Veri.seviye[(int)p];   // 30, 60, 120, 240, 480
+
+        public static bool PerkAl(MarkaPerk p)
+        {
+            var m = Marka.Veri;
+            int lv = m.seviye[(int)p];
+            long bedel = PerkBedeli(p);
+            if (lv >= Marka.PerkMaks[(int)p] || Veri.puan < bedel) return false;
+            Veri.puan -= bedel;
+            m.seviye[(int)p] = lv + 1;
+            Kaydet();
+            Marka.KaydetDisaridan();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ puan
+
+        /// <summary>Ödenen fatura tutarından kazanılacak puan (tam 50 €'lar; Hızlı öğrenen rozetiyle +%25).</summary>
+        public static long PuanFor(long odenen)
+        {
+            long p = Math.Max(0L, odenen) / PuanBasina;
+            if (Var(Rozet.TecrubeZinciri)) p = p * 5 / 4;
+            return p;
+        }
+
+        /// <summary>Döngü bitti (iflas ya da satış): bu döngüde faturalara ödenenden puan + ek puan kalıcı olur.</summary>
+        public static long DonguyuKapat(long odenen, long ekPuan, int odenenFatura, bool iflas)
+        {
+            var v = Veri;
+            long p = PuanFor(odenen) + Math.Max(0L, ekPuan);
+            if (TestModu.Aktif) return p;   // u83: testte kalıcı bir şey değişmez
+            v.puan += p;
+            v.toplamPuan += p;
+            v.toplamOdenen += Math.Max(0L, odenen);
+            v.enIleriFatura = Mathf.Max(v.enIleriFatura, odenenFatura);
+            v.dongu++;
+            if (iflas) v.iflas++;
+            if (iflas) v.elleIflas = true;
+            Kaydet();
+            return p;
+        }
+
+        public static string Ozet =>
+            $"{Veri.puan} tecrübe puanı · {Veri.dongu}. döngü" + (Veri.enIleriFatura > 0 ? $" · en iyi döngü {Veri.enIleriFatura} fatura" : "");
+    }
+}

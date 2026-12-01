@@ -214,7 +214,7 @@ namespace KuryeTycoon
             {
                 id = "aile_borcu", card = true, title = "Söz tutuldu", reputation = 0.1f,
                 text = "Kurulum kredisini faiziyle kuruşu kuruşuna geri ödedin.",
-                reached = () => FamilyLoan.I != null && FamilyLoan.I.Finished
+                reached = () => FamilyLoan.I != null && FamilyLoan.I.Finished && FamilyLoan.I.principal > 0   // u83: kredisiz başlangıçta (sıfırdan, serbest mod) verilmez
             });
         }
 

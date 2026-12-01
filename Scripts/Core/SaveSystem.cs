@@ -206,6 +206,7 @@ namespace KuryeTycoon
         public KutlamaSave kutlama;            // seri ve rekorlar (eski kayıtlarda yok)
         public BolgeSave bolge;                // bölge müdürleri (eski kayıtlarda yok)
         public int[] filoMerkezi;              // bölge başına filo merkezi seviyesi (FiloMerkezi; eski kayıtlarda yok)
+        public FaturaSave fatura;              // fatura döngüsü, kartlar, tefeci, kumar (u80; eski kayıtlarda yok)
     }
 
     // =====================================================================
@@ -452,7 +453,8 @@ namespace KuryeTycoon
                 arge = ArGe.I != null ? ArGe.I.Kaydet() : null,
                 kutlama = Kutlama.I != null ? Kutlama.I.Kaydet() : null,
                 bolge = BolgeMudurleri.I != null ? BolgeMudurleri.I.Kaydet() : null,
-                filoMerkezi = FiloMerkezi.Kaydet()
+                filoMerkezi = FiloMerkezi.Kaydet(),
+                fatura = Faturalar.I != null ? Faturalar.I.Kaydet() : null
             };
 
             foreach (var s in CityMap.I.Shops)
@@ -541,6 +543,7 @@ namespace KuryeTycoon
             if (SezonEtkinlikleri.I != null) SezonEtkinlikleri.I.Yukle(d.sezon);
             if (SanalMutfak.I != null) SanalMutfak.I.Yukle(d.mutfak);
             if (ArGe.I != null) ArGe.I.Yukle(d.arge, d.kayitUtc);
+            if (Faturalar.I != null) Faturalar.I.Yukle(d.fatura);
             CityMap.I.RefreshColors();
             if (d.gearStock != null)
                 for (int i = 0; i < cm.gearStock.Length && i < d.gearStock.Length; i++) cm.gearStock[i] = d.gearStock[i];

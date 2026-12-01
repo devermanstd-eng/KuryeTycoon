@@ -93,6 +93,7 @@ namespace KuryeTycoon
             Make<SanalMutfak>("Sanal Mutfak");
             Make<ArGe>("Ar-Ge");
             Make<Kutlama>("Kutlamalar");
+            Make<Faturalar>("Faturalar");
             Make<BolgeMudurleri>("Bölge Müdürleri");
             Make<Otomasyon>("Otomasyon");
             Make<DebugReport>("Hata Ayıklama");
@@ -210,6 +211,7 @@ namespace KuryeTycoon
                 ArGe.I.Init();
                 Kutlama.I.Init();
                 BolgeMudurleri.I.Init();
+                Faturalar.I.Init();
                 FamilyLoan.I.principal = d.loan != null && d.loan.principal > 0 ? d.loan.principal : familyLoanAmount;
                 FamilyLoan.I.InitRestored(d.loan);
                 SaveSystem.ApplyAfterInit(d);
@@ -232,9 +234,11 @@ namespace KuryeTycoon
             return true;
         }
 
-        /// <summary>Yeni oyunun başlangıç kasası: zorluğa göre (Difficulty.StartCash) + marka sermayesi.</summary>
+        /// <summary>Yeni oyunun başlangıç kasası: zorluğa göre (Difficulty.StartCash) + Sermaye geliştirmesi.</summary>
         public long BaslangicKasasi(DifficultyLevel d) =>
-            (long)(Mathf.Round(familyLoanAmount * Difficulty.StartCashFor(d) / 1000f) * 1000f) + Marka.BaslangicEki;
+            Tecrube.Sifirdan
+                ? (long)(Mathf.Round(Tecrube.CepHarcligi * Difficulty.StartCashFor(d) / 400f) * 400f) + Marka.BaslangicEki   // u83: sıfırdan, 1 €'ya yuvarlı
+                : (long)(Mathf.Round(familyLoanAmount * Difficulty.StartCashFor(d) / 1000f) * 1000f) + Marka.BaslangicEki;
 
         /// <summary>Marka (prestij): hazır sistemler ve büyük şehirde güçlü rakipler.</summary>
         static void MarkaBaslangici()
@@ -268,7 +272,9 @@ namespace KuryeTycoon
             Telemetry.Reset();
             GenerateWorld(Senaryo.HaritaTohumu(TestModu.TestHaritaTohumu ?? Random.Range(1, int.MaxValue)));   // günlük meydan okumada bugünün şehri; testte sabit tohum
             CourierManager.I.Init();
-            foreach (var v in starterCouriers) CourierManager.I.HireStarter(v).StartShift();
+            bool sifirdan = Tecrube.Sifirdan;   // u83: Klasik oyunda kurucu tek başına, kredisiz başlar
+            if (sifirdan) CourierManager.I.HireFounder().StartShift();
+            else foreach (var v in starterCouriers) CourierManager.I.HireStarter(v).StartShift();
             OrderManager.I.Init();
             RobotFilo.I.Init();
             KurumsalSiparisler.I.Init();
@@ -296,8 +302,9 @@ namespace KuryeTycoon
             ArGe.I.Init();
             Kutlama.I.Init();
             BolgeMudurleri.I.Init();
-            long borc = Senaryo.AileBorcu(System.Math.Max(familyLoanTotal, familyLoanAmount));
-            if (borc <= 0) FamilyLoan.I.BorcsuzBasla();   // serbest mod
+            Faturalar.I.Init();
+            long borc = sifirdan ? 0 : Senaryo.AileBorcu(System.Math.Max(familyLoanTotal, familyLoanAmount));
+            if (borc <= 0) FamilyLoan.I.BorcsuzBasla();   // serbest mod ve sıfırdan başlangıç
             else
             {
                 FamilyLoan.I.principal = borc;
@@ -313,13 +320,19 @@ namespace KuryeTycoon
 
             // Kısa tutuldu: menüleri ilk gün rehberi (Tutorial.cs) tek tek gösterir, ayrıntılar pencerelerdeki "Ayrıntı"da.
             EventManager.I.Push(new GameEvent($"Hoş geldin, {CompanyProfile.Name}!",
-                (Marka.AktifSehir > 0 ? $"Yeni şehir: {Marka.SehirAdi}. Önceki şirketlerinin tecrübesi seninle: {Marka.Ozet}. " +
+                (Marka.AktifSehir > 0 ? $"Yeni şehir: {Marka.SehirAdi}. Önceki şirketlerinden kalanlar: {Marka.Ozet}. " +
                                         "Bu şehir daha büyük (daha çok sipariş) ama rakipler de daha güçlü.\n\n" : "") +
-                "2 kuryen ve 2 sözleşmeli dükkanın var; siparişler otomatik atanır.\n" +
-                (Senaryo.Secili == Senaryo.Tur.Klasik ? "Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n"
+                (sifirdan
+                    ? "Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; " +
+                      "ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır.\n\n" +
+                      "Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, " +
+                      "ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n"
+                    : "2 kuryen ve 2 sözleşmeli dükkanın var; siparişler otomatik atanır.\n") +
+                (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? "Amacın: faturaları öde, büyü, rakiplerini geç.\n\n" : "Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n")
                                                        : $"Senaryo: {Senaryo.Adlar[(int)Senaryo.Secili]}. {Senaryo.Aciklamalar[(int)Senaryo.Secili]}\n\n") +
                 "Kartı kapatınca kısa bir rehber başlayacak.\n\n" +
                 "Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder."));
+            Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve tecrübe rozetleri
         }
     }
 }

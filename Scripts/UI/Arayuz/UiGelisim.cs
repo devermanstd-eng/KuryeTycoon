@@ -65,12 +65,12 @@ namespace KuryeTycoon
                 bSat = U.Dugme(bd, "", () =>
                 {
                     long deger = Marka.SirketDegeri;
-                    int p = Marka.PuanFor((long)(deger * Marka.Pay));
+                    long p = Marka.SatisTecrubesi;
                     string sonraki = Marka.Sehirler[Mathf.Min(Marka.Veri.satilan + 1, Marka.Sehirler.Length - 1)];
                     ui.AskConfirm("Şirketi sat",
-                        $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} marka puanı kazanırsın. " +
-                        $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Marka puanlarını kurulum ekranında " +
-                        "kalıcı geliştirmelere harcarsın (sermaye, sipariş, kurye ağı, komisyon, indirimli geliştirme, hazır otomasyon). " +
+                        $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} tecrübe puanı kazanırsın (satış + bu döngüde ödenen faturalar). " +
+                        $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Tecrübe puanlarını kurulum ekranında " +
+                        "rozetlere ve kalıcı geliştirmelere harcarsın (sermaye, sipariş, kurye ağı, komisyon, indirimli geliştirme, hazır otomasyon). " +
                         "Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır.",
                         "Evet, sat ve yeni şehre geç", () =>
                         {
@@ -141,7 +141,7 @@ namespace KuryeTycoon
                 U.Metin(bCarpan, Buyume.CarpanAciklama);
                 long deger = Marka.SirketDegeri;
                 int puan = Marka.PuanFor((long)(deger * Marka.Pay));
-                U.Metin(bDeger, $"Şirketin değeri {Ft(deger)} · satarsan {puan} marka puanı (sonraki puan {Ft(Marka.SonrakiPuanDegeri(puan))} değerde)");
+                U.Metin(bDeger, $"Şirketin değeri {Ft(deger)} · satarsan {Marka.SatisTecrubesi} tecrübe puanı");
                 bool markaVar = Marka.Veri.satilan > 0 || Marka.Veri.puan > 0;
                 U.Metin(bMarka, (markaVar ? $"Marka: {Marka.Ozet}. " : "") +
                                 $"Şehir: {Marka.SehirAdi}. Değer = 7 günlük ort. kâr × 90 + serbest kasa + dükkanlar + bölgeler − kalan kredi.");
@@ -149,7 +149,7 @@ namespace KuryeTycoon
                 U.Goster(bEngel, engel.Length > 0);
                 if (engel.Length > 0) U.Metin(bEngel, $"Satış için: {engel}.");
                 U.Goster(bSat, engel.Length == 0);
-                if (engel.Length == 0) U.Metin(bSat, $"Şirketi sat — {puan} marka puanı");
+                if (engel.Length == 0) U.Metin(bSat, $"Şirketi sat — {Marka.SatisTecrubesi} tecrübe puanı");
 
                 bool carpan = Denge.FiyatCarpani > 1f;
                 U.Goster(fiyat, carpan);

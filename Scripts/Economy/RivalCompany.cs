@@ -118,6 +118,9 @@ namespace KuryeTycoon
                         reputation = 3.0f, couriers = 3, money = 900000 },
         };
         static readonly int[] BaslangicDukkan = { 3, 2, 1 };
+        /// <summary>u85 sıfırdan başlangıç: rakiplerin başlangıç kurye çarpanı ve kurye başına günlük teslimat tabanı.</summary>
+        public const int SifirdanKuryeCarpani = 3;
+        public const float RakipKuryeBasina = 10f;
 
         [Header("Fiyat savaşı (aynı anda bir tane)")]
         public int priceWarDays;            // fiyat savaşının kalan günü (warDistrict bölgesinde)
@@ -205,6 +208,10 @@ namespace KuryeTycoon
 
             Rakipler.Clear();
             Rakipler.AddRange(Varsayilanlar());
+            // u85: sıfırdan başlangıçta rakipler yerleşik şirketler: 3 kat kurye, 2 kat para, daha çok dükkan.
+            // Yeni şirket ilk haftalarda pazarın küçük bir kısmını alır (gerçekçi), payı aylar içinde büyür.
+            if (Tecrube.Sifirdan)
+                foreach (var r in Rakipler) { r.couriers *= SifirdanKuryeCarpani; r.money *= 2; }
             Tehditler.Clear();
             sonTehditSeviyesi = 0;
             for (int b = 0; b < bolgeSadakat.Length; b++) bolgeSadakat[b] = 1f;
@@ -230,6 +237,7 @@ namespace KuryeTycoon
             for (int i = from; i < Rakipler.Count; i++)
             {
                 int want = i < BaslangicDukkan.Length ? BaslangicDukkan[i] : 1, n = 0;
+                if (Tecrube.Sifirdan && from == 0) want += i < 2 ? 2 : 1;   // u85: yerleşik rakipler (3,2,1 → 5,4,2)
                 // Önce kimsenin olmayan dükkanlar, sonra başka rakiple paylaşılanlar
                 for (int pass = 0; pass < 2 && n < want; pass++)
                     for (int k = 0; k < 30 && n < want && bos.Count > 0; k++)
@@ -393,7 +401,7 @@ namespace KuryeTycoon
         int ToplamRakipTeslimati { get { int n = 0; foreach (var r in Rakipler) n += r.deliveriesLastWeek; return n; } }
 
         /// <summary>Geçen haftanın teslimatlarına göre pazar payın.</summary>
-        public float MarketShare => myDeliveriesLastWeek + ToplamRakipTeslimati == 0 ? 1f / (1 + Mathf.Max(1, Rakipler.Count))
+        public float MarketShare => myDeliveriesLastWeek + ToplamRakipTeslimati == 0 ? (Tecrube.Sifirdan ? 0.05f : 1f / (1 + Mathf.Max(1, Rakipler.Count)))
             : myDeliveriesLastWeek / (float)(myDeliveriesLastWeek + ToplamRakipTeslimati);
 
         /// <summary>Geçen hafta bir rakibin pazar payı.</summary>
@@ -602,6 +610,9 @@ namespace KuryeTycoon
             {
                 var r = Rakipler[i];
                 if (r.satinAlindi) continue;   // satın alınan platform: faaliyeti yok
+                // u85: sıfırdan başlangıçta rakibin teslimatı en az kendi kurye kapasitesi kadar (kurye başına günde ~10); tahmin
+                // oyuncunun hızından yapıldığı için küçük oyuncu rakipleri de küçük gösteriyordu (pay 4. haftada %55'ti).
+                if (Tecrube.Sifirdan) est[i] = Mathf.Max(est[i], r.couriers * RakipKuryeBasina);
                 int d = Mathf.Min(Mathf.RoundToInt(est[i] * Random.Range(0.9f, 1.1f)), r.couriers * 22);
                 r.deliveriesThisWeek += d;
                 // Ucuz platform paket başına daha az kazanır
@@ -972,7 +983,7 @@ namespace KuryeTycoon
             var gone = new List<string>();
             foreach (var c in targets)
             {
-                if (c == null || !CourierManager.I.Couriers.Contains(c)) continue;
+                if (c == null || !CourierManager.I.Couriers.Contains(c) || c.kurucu) continue;   // u83: kurucu gitmez
                 bool loyal = UpgradeManager.I != null && UpgradeManager.I.LoyaltyProgram && c.level >= 3;
                 // Morali yüksek olan daha çok kalır: moral %90 → +%15, %30 → −%15
                 float kal = Mathf.Clamp(stay + (c.morale - 0.6f) * 0.5f, 0.1f, 0.97f);

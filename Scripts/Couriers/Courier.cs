@@ -49,6 +49,7 @@ namespace KuryeTycoon
         public int level = 1;
         public float xp;
         public int efsane = -1;                // efsane kurye türü (KuryeKariyer.EfsaneLakaplari), −1 sıradan
+        public bool kurucu;                    // u83: şirketin kurucusu (oyuncu): kazancı şirkete kalır, ayrılmaz, "masaya geçince" bırakır
         public int unavailableDays;
         public long totalEarned;
         public long tipsTotal;             // müşterilerden aldığı bahşişler (tamamen kendisinin)
@@ -676,6 +677,9 @@ namespace KuryeTycoon
             totalEarned += amount;
             earnedToday += amount;
             earnedWeek += amount;
+            // u87: kurucunun (oyuncu) kazancı şirkette kalır: bahşiş, ödül, prim hesabına yazılmaz, ona hakediş ödenmez
+            // (30.11 oyununda "kurye ödemesi: Sen −91 €" görünüyordu).
+            if (kurucu) return;
             balance += amount;
 
             // Kesilmemiş ekipman depozitosu varsa kazancından kesilir

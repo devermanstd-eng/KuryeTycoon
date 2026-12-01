@@ -133,6 +133,8 @@ namespace KuryeTycoon
         public bool dolap;             // paket dolabına teslim (Paket dolapları geliştirmesi): kat, kod, evde yok derdi yok
         public bool robot;             // teslimat robotu götürdü (RobotFilo)
         public bool eczane;            // eczane siparişi: ilaç sertifikalı kurye götürür, kapıda kimlik/PIN (KuryeEgitim.Ilac)
+        public int ozelTur = -1;       // özel sipariş türü (OzelSiparisler; -1 yok)
+        public int ozelEk;             // özel siparişin ek ücreti (teslimat ücretinin içinde; geç kalınca iade)
         public bool catering;          // kurumsal / catering siparişi: zamanı önceden belli, büyük (KurumsalSiparisler)
         public bool ekspres;           // ekspres teslimat: 30 dk sözü ve ek ücret; geç kalırsa ücret iade edilir (HizmetSeviyeleri)
         public int ekspresUcret;

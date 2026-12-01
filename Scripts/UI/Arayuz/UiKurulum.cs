@@ -106,6 +106,7 @@ namespace KuryeTycoon
                 setupDifficulty = Difficulty.LastChoice;
             }
 
+            Senaryo.Secili = (Senaryo.Tur)setupSenaryo;   // u83: kasa ve hikâye metinleri seçili oyun türüne göre (sıfırdan başlangıç Klasik'te)
             var y = ky;
             y.Basla();
             if (!string.IsNullOrEmpty(GameBootstrap.LastLoadError)) y.Uyari(GameBootstrap.LastLoadError);
@@ -123,6 +124,12 @@ namespace KuryeTycoon
             var gb = GameBootstrap.I;
             long borc = Math.Max(gb.familyLoanTotal, gb.familyLoanAmount);
             long toplamBorc = (long)Mathf.Round(borc * (1f + (FamilyLoan.I != null ? FamilyLoan.I.faizOrani : 0.08f)) / 1000f) * 1000;
+            if (Tecrube.Sifirdan)
+                y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Banka kredi vermedi; cebindeki {Ft(gb.BaslangicKasasi(setupDifficulty))} ve " +
+                       "kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her birkaç günde bir fatura gelecek ve " +
+                       "her seferinde büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. " +
+                       "Eski patronun artık rakiplerinden biri.");
+            else
             y.Yazi($"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Şimdi {FamilyLoan.Banka}'tan aldığın {Ft(borc)} girişimci kredisiyle kendi kurye " +
                    "şirketini kuruyorsun. " +
                    (borc > gb.BaslangicKasasi(setupDifficulty) ? $"Kuruluş masraflarından sonra kasada {Ft(gb.BaslangicKasasi(setupDifficulty))} kalıyor. " : "") +
@@ -142,7 +149,7 @@ namespace KuryeTycoon
             y.Not("Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder.");
             y.KartBitir();
 
-            if (Marka.Veri.satilan > 0 || Marka.Veri.puan > 0) MarkaBolumu(y);
+            if (Tecrube.Veri.puan > 0 || Tecrube.Veri.toplamPuan > 0 || Marka.Veri.satilan > 0) TecrubeBolumu(y);   // u80: marka puanı tecrübeye katıldı
 
             y.Bolum("Şirket adı");
             y.Ozel("kurulum-ad", () =>
@@ -370,6 +377,10 @@ namespace KuryeTycoon
                 float tahminDk = 1440f / (dkGun * TestModu.Hiz) * 0.85f * TestModu.HedefGun / 60f;
                 y.Kucuk($"Zorluk: yukarıdaki seçim ({Difficulty.Name(setupDifficulty)}). Tahmini süre: ~{Mathf.Max(1f, tahminDk):0} dakika " +
                         "(bilgisayar yavaşsa daha uzun). Test sürerken Unity açık kalsın, bilgisayar uyumasın.");
+                y.Onay("Faturalar ve sıfırdan başlangıç dahil (Klasik oyun türünde)", TestModu.FaturaDahil, v => TestModu.FaturaDahil = v);
+                if (TestModu.FaturaDahil)
+                    y.Kucuk("Bot faturaları öder, sıkışınca tefeciye gider. Batınca test durmaz: iflas anı rapora yazılır, açık faturalar silinir ve " +
+                            "oyun sürer. Tecrübe puanın ve rozetlerin kullanılmaz ve değişmez.");
                 y.Dugme("Otomatik testi başlat", () => deferred = () =>
                 {
                     Difficulty.Level = setupDifficulty;

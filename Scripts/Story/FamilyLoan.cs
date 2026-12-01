@@ -78,6 +78,8 @@ namespace KuryeTycoon
         /// <summary>Kayıttan yüklerken Init yerine çağrılır: taksitleri geri koyar, başlangıç hikayesini tekrar göstermez.</summary>
         public void InitRestored(LoanSave s)
         {
+            // u83: kredisiz başlanmış oyun (serbest mod, sıfırdan başlangıç): taksit planı boş ve bitmiş kaydedilir; yeniden kredi açılmaz
+            if (s != null && s.finished && (s.schedule == null || s.schedule.Count == 0)) { BorcsuzBasla(); return; }
             if (s == null || s.schedule == null || s.schedule.Count == 0) { Init(); return; }
             Schedule.Clear();
             Schedule.AddRange(s.schedule);
@@ -209,6 +211,7 @@ namespace KuryeTycoon
 
             EconomyManager.I.PayLoan(amount, $"{Banka} kredi taksiti");
             TotalPaid += amount;
+            if (Faturalar.I != null) Faturalar.I.BankaOdemesi(amount);   // u80: banka taksiti de tecrübe puanı sayılır
 
             long left = amount;
             foreach (var t in Schedule)

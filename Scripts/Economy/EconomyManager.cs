@@ -259,7 +259,9 @@ namespace KuryeTycoon
         public void RegisterDelivery(Order o)
         {
             // Kurye ücreti hemen ödenmez, kuryenin hesabına yazılır (kesim gününde ödenir).
-            if (o.cashPay && !Sade.NakitBorcu)
+            // u83: kurucu (oyuncu) teslim ettiyse kurye payı ve boost şirkette kalır, nakit doğrudan kasaya girer.
+            bool kurucu = o.courier != null && o.courier.kurucu;
+            if (o.cashPay && (!Sade.NakitBorcu || kurucu))
             {
                 // Sade: nakit doğrudan şirket kasasına sayılır. Müşteriye ulaşılamadıysa para alınamamıştır.
                 money += o.keptByCourier ? o.CompanyIncome - o.CashAmount : o.CompanyIncome;
@@ -288,16 +290,20 @@ namespace KuryeTycoon
             {
                 s.commission += o.commissionIncome;
                 s.fees += o.deliveryFee;
-                s.courierPay += o.courierPay;
-                s.boosts += o.boostPay;
+                if (!kurucu)
+                {
+                    s.courierPay += o.courierPay;
+                    s.boosts += o.boostPay;
+                }
                 s.deliveries++;
             }
-            if (o.courier != null) o.courier.Earn(o.courierPay + o.boostPay);   // robot teslimatında kurye yok
-            if (o.boostPay > 0) CampaignManager.I.RegisterBoostPaid(o.boostPay);
+            if (o.courier != null && !kurucu) o.courier.Earn(o.courierPay + o.boostPay);   // robot teslimatında kurye yok
+            if (o.boostPay > 0 && !kurucu) CampaignManager.I.RegisterBoostPaid(o.boostPay);
 
             int profit = o.Profit;
             string boost = o.boostPay > 0 ? $", boost {Ft(o.boostPay)}" : "";
             Log($"#{o.id} teslim ({GameData.KmText(o.distance)}): gelir {Ft(o.CompanyIncome)}, kurye {Ft(o.courierPay)}{boost}, kâr {Ft(profit)}");
+            OzelSiparisler.Teslim(o);   // u80: özel sipariş geç kaldıysa ek ücret iadesi
             CheckBankruptcy();
         }
 
@@ -743,6 +749,17 @@ namespace KuryeTycoon
             Year.otherIncome += amount;
             Today.otherIncome += amount;
             Log($"+{Ft(amount)} {label}");
+        }
+
+        /// <summary>
+        /// Kumar (Faturalar: çift ya da hiç): kasa değişir ama gelir / gider sayılmaz. Kâr, rekor gün, şirket değeri ve
+        /// ortalama kâr (tefeci sınırı, satış) kumarla şişmesin.
+        /// </summary>
+        public void KumarHareketi(long delta, string label)
+        {
+            money += delta;
+            Log($"{(delta >= 0 ? "+" : "−")}{Ft(System.Math.Abs(delta))} {label}");
+            if (delta < 0) CheckBankruptcy();
         }
 
         /// <summary>Borç anapara ödemesi: gider değildir, vergiden düşülmez.</summary>
