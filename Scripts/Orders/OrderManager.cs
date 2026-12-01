@@ -62,7 +62,7 @@ namespace KuryeTycoon
             reputationAtDayStart = CompanyProfile.Reputation;
             markerRoot = new GameObject("Müşteriler").transform;
             markerRoot.SetParent(transform, false);
-            GameClock.I.OnNewDay += () => { Itibar.YeniGun(); eczaneUyarildiBugun = false; busyLostToday = 0; yogunKacanToday = 0; alanDaraldiToday = 0; cancelledRejectedToday = 0; System.Array.Clear(cancelledByHour, 0, 24); reputationAtDayStart = CompanyProfile.Reputation; lostToday = 0; cancelledToday = 0; cancelledShopToday = 0; cancelledCustomerToday = 0; cancelledDelayToday = 0; rejectedToday = 0; heavyLostToday = 0; heavyWarnedToday = false; menzilLostToday = 0; menzilWarnedToday = false; batchedToday = 0; };
+            GameClock.I.OnNewDay += () => { Itibar.YeniGun(); eczaneUyarildiBugun = false; busyLostToday = 0; yogunKacanToday = 0; alanDaraldiToday = 0; cancelledRejectedToday = 0; System.Array.Clear(cancelledByHour, 0, 24); reputationAtDayStart = CompanyProfile.Reputation; lostToday = 0; cancelledToday = 0; cancelledShopToday = 0; cancelledCustomerToday = 0; cancelledDelayToday = 0; rejectedToday = 0; heavyLostToday = 0; heavyWarnedToday = false; menzilLostToday = 0; menzilWarnedToday = false; batchedToday = 0; Dolandiricilik.YeniGun(); };
         }
 
         /// <summary>
@@ -273,13 +273,13 @@ namespace KuryeTycoon
             }
             else // Evde yok
             {
-                if (Random.value < 0.7f)
+                if (!o.sahte && Random.value < 0.7f)   // şaka siparişinde kimse gelmez
                 {
                     EventManager.I.NotifyQuiet($"#{o.id} müşterisi birkaç dakika sonra geldi, sipariş teslim edildi.");
                     c.DeliverHere();
                     return;
                 }
-                if (SupportManager.I.TryReachAbsentCustomer(o))
+                if (!o.sahte && SupportManager.I.TryReachAbsentCustomer(o))
                 {
                     c.DeliverHere();
                     return;
@@ -307,6 +307,7 @@ namespace KuryeTycoon
             History.Insert(0, o);
             if (History.Count > 50) History.RemoveAt(History.Count - 1);
             CampaignManager.I.OnDelivered(c);
+            if (o.sahte) { Dolandiricilik.SahteSonuc(o, c); return; }
             EventManager.I.Notify($"#{o.id} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {c.ShortName}'da kaldı " +
                                   "(müşteri ücreti ödedi, yemek kuryenin oldu).");
         }
@@ -398,6 +399,9 @@ namespace KuryeTycoon
             // Şehir etkinliği (konser, festival): siparişlerin bir kısmı etkinlik alanının çevresinden gelir
             if (CityEvents.TryEventSpot(out var spot, out int spotRadius))
                 custTile = map.RandomCustomerTileNear(spot, spotRadius);
+            // Dolandırıcılık: bilinen şaka adresi bazen yine sipariş verir; kara liste açıksa o adresten sipariş alınmaz
+            custTile = Dolandiricilik.AdresSec(custTile);
+            if (Dolandiricilik.Engelli(custTile)) return;
             var custDoor = map.GetDoor(custTile);
             int dist = Mathf.Max(1, map.FindPath(shop.door, custDoor).Count - 1);
 
@@ -549,6 +553,7 @@ namespace KuryeTycoon
                 o.customerNote = "Paket dolabına bırakın.";
                 o.noteTranslation = "";
             }
+            Dolandiricilik.SiparisOlustu(o);   // şaka siparişi mi (adreste kimse yok)
             // Hazırlık: dükkanın hızı × saat yoğunluğu × mutfaktaki sıra (öncelikli hazırlık anlaşması sırayı atlar)
             o.readyAt = now + shop.def.prepMinutes * shop.prepMultiplier * Mutfak.Carpan(shop) * Random.Range(0.8f, 1.3f);
             // Söz verilen süre (uygulamadaki gibi): kurye dükkana giderken yemek hazırlanır (en az ~8 dk yol payı),
