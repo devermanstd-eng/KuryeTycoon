@@ -2448,3 +2448,8 @@ Button.dg.anamenu-geri { margin: 2px 20px 0 0; flex-shrink: 0; }
 .anamenu-kayitlar .kurulum-kayit.bos { padding: 14px 16px 14px 16px; }
 Button.dg.anamenu-yeni { margin: 0 0 0 12px; flex-shrink: 0; }
 .anamenu-ayar-kart { padding: 20px 24px 24px 24px; }
+
+/* ---------------------------------------------------------------- u98: yuvaya bağlı tecrübe (kayıtlar ekranı) */
+.kurulum-kayit-tecrube { flex-direction: row; align-items: center; margin-left: auto; padding-left: 12px; }
+.kurulum-kayit-tecrube-yazi { font-size: 13px; color: rgb(242, 196, 84); margin: 0 8px 0 4px; white-space: nowrap; }
+Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }

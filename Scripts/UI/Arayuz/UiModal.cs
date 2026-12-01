@@ -239,6 +239,7 @@ namespace KuryeTycoon
                 bool dolu = SaveSystem.SlotHasSave(i);
                 var b = U.Dugme(menuYuvalar, $"{i + 1}" + (dolu ? " (üstüne yaz)" : ""), () => deferred = () =>
                 {
+                    Tecrube.YuvayaKopyala(slot);   // u98: şirket hangi yuvaya giderse tecrübesi de onunla gider
                     SaveSystem.Slot = slot;
                     save.Save(false);
                     setupSaveChecked = false;

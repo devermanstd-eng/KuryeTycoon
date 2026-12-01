@@ -285,7 +285,8 @@ namespace KuryeTycoon
             if (e.style.display != d) e.style.display = d;
         }
 
-        public static bool Gorunur(VisualElement e) => e.style.display != DisplayStyle.None;
+        // u98: boş öğe görünmez sayılır (oyundan ana menüye dönünce arayüz kaldırılırken gelen fare olayı NullReferenceException veriyordu)
+        public static bool Gorunur(VisualElement e) => e != null && e.style.display != DisplayStyle.None;
 
         public static void Zemin(VisualElement e, Color c)
         {

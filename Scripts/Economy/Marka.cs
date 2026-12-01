@@ -37,7 +37,21 @@ namespace KuryeTycoon
         public const int EnErkenSatisGunu = 30;
 
         static MarkaVeri veri;
-        static string Dosya => Path.Combine(Application.persistentDataPath, "marka.json");
+        // u98: marka geliştirmeleri ve satılan şirketler de tecrübe gibi kayıt yuvasına bağlı (Tecrube.Yuva): marka_yuva1.json ...
+        // Eski ortak marka.json ilk açılışta 1. yuvaya aktarılır, kendisi yedek olarak durur.
+        static string YuvaDosyasi(int s) => Path.Combine(Application.persistentDataPath, $"marka_yuva{s + 1}.json");
+        static string Dosya => YuvaDosyasi(Tecrube.Yuva);
+        static string OrtakDosya => Path.Combine(Application.persistentDataPath, "marka.json");
+
+        /// <summary>Tecrübe yuvası değişti: veri bir sonraki erişimde yeni yuvanın dosyasından okunur.</summary>
+        public static void YuvaDegisti() => veri = null;
+
+        /// <summary>Etkin yuvanın marka verisini başka bir yuvaya kopyala (Tecrube.YuvayaKopyala'dan).</summary>
+        public static void YuvayaKopyala(int hedef)
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(YuvaDosyasi(hedef), JsonUtility.ToJson(Veri, true));
+        }
 
         public static MarkaVeri Veri
         {
@@ -51,7 +65,17 @@ namespace KuryeTycoon
         static void Yukle()
         {
             veri = null;
-            try { if (File.Exists(Dosya)) veri = JsonUtility.FromJson<MarkaVeri>(File.ReadAllText(Dosya)); }
+            bool aktarildi = false;
+            try
+            {
+                string yol = Dosya;
+                if (!File.Exists(yol))
+                {
+                    yol = Tecrube.Yuva == 0 && File.Exists(OrtakDosya) ? OrtakDosya : null;   // u98: 1. yuva eski ortak dosyayı devralır
+                    aktarildi = yol != null;
+                }
+                if (yol != null) veri = JsonUtility.FromJson<MarkaVeri>(File.ReadAllText(yol));
+            }
             catch (Exception e) { Debug.LogWarning("Marka dosyası okunamadı: " + e.Message); }
             if (veri == null) veri = new MarkaVeri();
             if (veri.seviye == null || veri.seviye.Length < PerkMaks.Length)
@@ -60,6 +84,7 @@ namespace KuryeTycoon
                 if (veri.seviye != null) Array.Copy(veri.seviye, s, Mathf.Min(veri.seviye.Length, s.Length));
                 veri.seviye = s;
             }
+            if (aktarildi && !TestModu.Aktif) Kaydet();   // u98: 1. yuvanın kendi dosyası oluşsun
         }
 
         public static void KaydetDisaridan() => Kaydet();

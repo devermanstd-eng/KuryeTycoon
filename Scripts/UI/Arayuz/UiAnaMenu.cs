@@ -166,8 +166,11 @@ namespace KuryeTycoon
                     string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
                     U.Metin(amDevam.alt, $"{ad} · {sd.companyDay}. gün · {slot + 1}. yuva" + (SaveSystem.IsOld(sd) ? " · eski sürüm" : ""));
                 }
+                // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
+                int ty = slot >= 0 ? slot : SaveSystem.Slot;
+                if (!panoAcik) Tecrube.YuvayaGec(ty);
                 long puan = Tecrube.Veri.puan;
-                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan)" : "Tecrübe");
+                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan · {Tecrube.Yuva + 1}. yuva)" : $"Tecrübe ({Tecrube.Yuva + 1}. yuva)");
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
             {
