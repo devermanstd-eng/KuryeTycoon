@@ -313,7 +313,9 @@ namespace KuryeTycoon
                         if (u.agac) renk.a = 255;   // köşe animasyonu kapalı (model uzayına göre; birleşik mesh'te uzay farklı)
                         kC.Add(renk);
                         kU0.Add(i < tU0.Count ? tU0[i] : Vector4.zero);
-                        kU1.Add(i < tU1.Count ? tU1[i] : tV[i]);
+                        // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
+                        var u1 = i < tU1.Count ? tU1[i] : tV[i];
+                        kU1.Add(u.agac ? M.MultiplyPoint3x4(u1) : u1);
                     }
                     var mats = r.sharedMaterials;
                     for (int s = 0; s < m.subMeshCount && s < mats.Length; s++)

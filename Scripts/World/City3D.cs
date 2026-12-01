@@ -1926,9 +1926,15 @@ namespace KuryeTycoon
             var agirlik = KirDurum.Agirliklar();
             // Bina Atölyesi ağaçları: kışın yaprak döken taçlar kırpılır, dallarda kar görünür (Pastel.shader: _Dokum)
             Shader.SetGlobalFloat("_PastelKis", agirlik[KirDurum.Kis] > 0.6f ? 1f : 0f);
+            // u76: boyalı yaprak kartları (BoyaliYaprak.shader) mevsim rengini SehirMevsim.Mevsim ile aynı ağırlıklardan hesaplar
+            Shader.SetGlobalVector("_KuryeMevsimW", new Vector4(agirlik[KirDurum.Taze], agirlik[KirDurum.Yaz], agirlik[KirDurum.Kurak], agirlik[KirDurum.Sonbahar]));
+            Shader.SetGlobalFloat("_KuryeMevsimKis", agirlik[KirDurum.Kis]);
+            Shader.SetGlobalFloat("_KuryeKarOrtu", Mathf.Clamp01(map.KarOrtusu / 0.5f));
+            Shader.SetGlobalVector("_KuryeYukari", new Vector4(0f, 0f, -1f, 0f));   // u79: dünyada yukarı −Z (kar taçların üstünde)
             // Hava kar örtüsünü en fazla 0,55'e çıkarır: burada 0–1'e açılır (tam kar = tam beyaz çatı)
             float kar = Mathf.Clamp01(map.KarOrtusu / 0.5f), islak = map.Islaklik;
             KarKatmaniGuncelle(kar);
+            OrganikZemin.Renkle(map);     // u78: zemin dokusundaki çimen de mevsime uysun (değişmediyse hemen döner)
             var karRenk = new Color(0.93f, 0.95f, 0.98f);
             foreach (var (m, etiket, asil, tohum) in mevsimBoyali)
             {
@@ -1968,7 +1974,7 @@ namespace KuryeTycoon
         {
             if (m == null) return true;
             string n = m.name;
-            return n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
+            return n.StartsWith("Cizgi") || n.StartsWith("Kesit") || n.StartsWith("Pastel_YaprakKart") || n.StartsWith("Pastel_Cam") || n.StartsWith("Pastel_Vitrin") || n.StartsWith("Pastel_Asfalt") || n.StartsWith("Pastel_Isik") || n.StartsWith("Pastel_Cizgi") || n.StartsWith("Pastel_Yazi") || n.StartsWith("Cam") || n.StartsWith("Vitrin") || n.StartsWith("Vitray") || n.StartsWith("Isik") ||
                    n.StartsWith("Simsek") || n.StartsWith("Bulut") || n.StartsWith("Yazi") || n.StartsWith("Su_") || n.StartsWith("PSu") ||
                    n.StartsWith("KirSu") || n.StartsWith("OfisCam") || n.StartsWith("Kar_") || n.StartsWith("Reklam") || n.StartsWith("Pano") ||
                    // Yollar: trafik karı eritir, kuryeler yolu görebilsin (yol yalnızca hafif beyazlar)

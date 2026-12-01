@@ -100,9 +100,10 @@ namespace KuryeTycoon
         /// <summary>Gündüz: bal rengi, canlı ama yumuşak; ışıma yalnız çok parlak yerde (ıslak yolda güneş parıltısı).</summary>
         public static readonly Ton VarsayilanGunduz = new Ton
         {
-            sicaklik = 10f, renkKaymasi = 2f, doygunluk = 12f, kontrast = 10f, pozlama = 0.05f,
-            golgeTonu = new Color(0.47f, 0.47f, 0.54f), parlakTonu = new Color(0.58f, 0.53f, 0.46f), tonDengesi = -10f,
-            isimaEsigi = 1.3f, isimaGucu = 0.18f, isimaRengi = new Color(1f, 0.93f, 0.82f),
+            // u78 (boyalı tarz, örnek diorama): gölgeler mor, parlaklar sıcak, ışıma daha belirgin
+            sicaklik = 6f, renkKaymasi = 2f, doygunluk = 12f, kontrast = 12f, pozlama = 0.08f,
+            golgeTonu = new Color(0.43f, 0.39f, 0.60f), parlakTonu = new Color(0.66f, 0.58f, 0.48f), tonDengesi = -20f,
+            isimaEsigi = 1.0f, isimaGucu = 0.32f, isimaRengi = new Color(1f, 0.88f, 0.74f),
         };
 
         /// <summary>Altın saat: sıcak turuncu-altın, gölgeler hafif mor.</summary>

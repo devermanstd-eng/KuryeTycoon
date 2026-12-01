@@ -151,6 +151,7 @@ namespace KuryeTycoon
             t = DioramaAyari.Ton.Lerp(t, a.gece, gece);
             t.sicaklik -= bulut * a.bulutluSerinlik;
             t.isimaGucu *= 1f - 0.4f * bulut * (1f - gece);
+            MevsimHavasi(ref t, gece);
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);
             t.pozlama = Mathf.Max(-0.25f, t.pozlama);
@@ -172,6 +173,27 @@ namespace KuryeTycoon
                 isima.scatter.Override(0.62f);
                 isima.clamp.Override(8f);                  // tek parlak piksel (güneş parıltısı) ekranı yakmasın
             }
+        }
+
+        /// <summary>
+        /// (u77) Mevsimin havası (boyalı tarz): sonbahar sıcak, doygun, gölgeler mor, parlaklar turuncu; kış serin, soluk, gölgeler
+        /// mavi; ilkbahar taze ve canlı; yaz olduğu gibi. Ağırlıklar KirDurum'dan (takvim ya da deneme menüsü), gece etkisi azalır.
+        /// </summary>
+        static void MevsimHavasi(ref DioramaAyari.Ton t, float gece)
+        {
+            var w = KirDurum.Agirliklar();
+            float gun = 1f - gece;
+            float son = (w[KirDurum.Sonbahar] + w[KirDurum.Kurak] * 0.35f) * gun;
+            float kis = w[KirDurum.Kis] * gun;
+            float taze = w[KirDurum.Taze] * gun;
+            t.sicaklik += son * 3f - kis * 11f + taze * 1f;
+            t.doygunluk += son * 3f + taze * 5f - kis * 12f;
+            t.kontrast += son * 3f;
+            t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.40f, 0.34f, 0.62f), son * 0.8f);   // u78: örnek diorama
+            t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.36f, 0.45f, 0.64f), kis * 0.6f);
+            t.parlakTonu = Color.Lerp(t.parlakTonu, new Color(0.60f, 0.54f, 0.46f), son * 0.35f);
+            t.parlakTonu = Color.Lerp(t.parlakTonu, new Color(0.52f, 0.54f, 0.58f), kis * 0.5f);
+            t.isimaGucu += son * 0.04f;
         }
 
         // ---------------------------------------------------------------- gölgelendirici değerleri

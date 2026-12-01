@@ -27,7 +27,8 @@ namespace KuryeTycoon
         static Color32[] taban;          // desenli, kilit/kar uygulanmamış piksel
         static Color32[] boya;           // Renkle'nin çalışma dizisi (her boyamada yeniden ayrılmaz)
         static int tw, th;
-        static int sonKilit = -1, sonKar = -1, sonIslak = -1;
+        static int sonKilit = -1, sonKar = -1, sonIslak = -1, sonMevsim = -1, mevsimliAnahtar = -1;
+        static Color32[] mevsimli;       // u78: mevsim rengi uygulanmış taban (mevsim değişince yeniden)
         static GameObject nesne;
 
         public static bool Var => nesne != null;
@@ -286,6 +287,7 @@ namespace KuryeTycoon
             for (int x = 0; x < W; x++)
                 for (int y = 0; y < H; y++) desen[x, y] = KareDeseni(x, y);
             taban = new Color32[tw * th];
+            mevsimliAnahtar = -1; sonMevsim = -1; sonKilit = -1;      // u78: yeni doku: mevsim rengi ve boyama yeniden
             // Saf kır kareleri (kare ve sekiz komşusu yolsuz, susuz kır) zemin mesh'inde yok: dört komşu karesi de saf kır olan
             // pikseller hesaplanmaz (büyük planda dikdörtgenin ~%40'ı); alfa 0 ile işaretlenir, Renkle de atlar.
             var saf = new bool[W, H];
@@ -341,14 +343,60 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ kilit, kar, ıslaklık
 
         /// <summary>Kilitli bölgeleri soldurur, kar ve ıslaklığı uygular (değiştiyse). CityMap.RefreshColors çağırır.</summary>
+        /// <summary>
+        /// (u78) Çimen pikselinin mevsimdeki rengi: sonbaharda örnek dioramadaki gibi kuru altın ile zeytin yeşili lekeler ve
+        /// dökülmüş turuncu yaprak benekleri; yaz sonunda saman sarısı; kışın solgun. Taş, beton, kum olduğu gibi kalır.
+        /// </summary>
+        static Color MevsimRengi(Color c, float wx, float wy, float son, float kurak, float kis)
+        {
+            float yesil = Mathf.Clamp01((c.g - Mathf.Max(c.r, c.b)) * 6f);
+            if (yesil <= 0.01f) return c;
+            float leke = Mathf.PerlinNoise(wx * 6f + 3f, wy * 6f + 9f);
+            float ince = Mathf.PerlinNoise(wx * 27f, wy * 27f + 4f);
+            var kuru = Color.Lerp(new Color(0.60f, 0.52f, 0.29f), new Color(0.74f, 0.63f, 0.35f), ince);
+            var cimen = Color.Lerp(new Color(0.40f, 0.47f, 0.20f), new Color(0.52f, 0.57f, 0.26f), ince);
+            var sonR = Color.Lerp(kuru, cimen, Mathf.SmoothStep(0f, 1f, (leke - 0.40f) * 3f));
+            if (Mathf.PerlinNoise(wx * 21f + 11f, wy * 21f) > 0.74f) sonR = Color.Lerp(sonR, new Color(0.88f, 0.48f, 0.14f), 0.6f);
+            var r = Color.Lerp(c, sonR, son * 0.9f * yesil);
+            r = Color.Lerp(r, Color.Lerp(c, new Color(0.74f, 0.68f, 0.40f), 0.5f), kurak * 0.6f * yesil);
+            r = Color.Lerp(r, Color.Lerp(c, new Color(0.56f, 0.55f, 0.42f), 0.55f), kis * 0.7f * yesil);
+            return r;
+        }
+
         public static void Renkle(CityMap map)
         {
             if (doku == null || taban == null || map == null) return;
             int kilit = map.UnlockLevel;
             int kar = Mathf.RoundToInt(map.KarMiktari * 8f);
             int islak = Mathf.RoundToInt(map.Islaklik * 4f);
-            if (kilit == sonKilit && kar == sonKar && islak == sonIslak) return;
-            sonKilit = kilit; sonKar = kar; sonIslak = islak;
+            // u78: mevsim (örnek dioramadaki gibi sonbaharda çimen kuru altın-zeytin lekeli, dökülmüş yaprak benekli)
+            var w = KirDurum.Agirliklar();
+            float son = w[KirDurum.Sonbahar], kurak = w[KirDurum.Kurak], kis = w[KirDurum.Kis];
+            int mevsim = Mathf.RoundToInt(son * 10f) * 400 + Mathf.RoundToInt(kurak * 10f) * 20 + Mathf.RoundToInt(kis * 10f);
+            if (kilit == sonKilit && kar == sonKar && islak == sonIslak && mevsim == sonMevsim) return;
+            sonKilit = kilit; sonKar = kar; sonIslak = islak; sonMevsim = mevsim;
+            son = Mathf.Round(son * 10f) / 10f; kurak = Mathf.Round(kurak * 10f) / 10f; kis = Mathf.Round(kis * 10f) / 10f;
+            bool mevsimVar = son + kurak + kis > 0.05f;
+            // mevsimli taban yalnız mevsim değişince hesaplanır (kar, ıslaklık, kilit değişiminde yeniden gürültü hesaplanmasın)
+            if (mevsimVar && (mevsimli == null || mevsimli.Length != taban.Length || mevsimliAnahtar != mevsim))
+            {
+                if (mevsimli == null || mevsimli.Length != taban.Length) mevsimli = new Color32[taban.Length];
+                mevsimliAnahtar = mevsim;
+                for (int j = 0; j < th; j++)
+                {
+                    float my = -0.5f + (j + 0.5f) / PikselKare;
+                    for (int i = 0; i < tw; i++)
+                    {
+                        var tb = taban[j * tw + i];
+                        if (tb.a == 0) { mevsimli[j * tw + i] = tb; continue; }
+                        float mx = -0.5f + (i + 0.5f) / PikselKare;
+                        Color mc = MevsimRengi(tb, mx, my, son, kurak, kis);
+                        mc.a = 1f;
+                        mevsimli[j * tw + i] = mc;
+                    }
+                }
+            }
+            var kaynak = mevsimVar ? mevsimli : taban;
             int W = CityMap.Width, H = CityMap.Height;
             var kilitli = new float[W, H];
             for (int x = 0; x < W; x++)
@@ -372,7 +420,7 @@ namespace KuryeTycoon
                     int ix = Mathf.FloorToInt(gx);
                     float fx = Yumusat(gx - ix);
                     float kl = Mathf.Lerp(Mathf.Lerp(kilitli[ix, iy], kilitli[ix + 1, iy], fx), Mathf.Lerp(kilitli[ix, iy + 1], kilitli[ix + 1, iy + 1], fx), fy);
-                    Color c = taban[j * tw + i];
+                    Color c = kaynak[j * tw + i];
                     if (islakA > 0f) c = Color.Lerp(c, new Color(c.r * 0.62f, c.g * 0.66f, c.b * 0.78f + 0.04f), islakA);
                     if (karA > 0f) c = Color.Lerp(c, karRenk, karA);
                     if (kl > 0.001f) c = Color.Lerp(c, CityMap.LockedTint(c), kl);

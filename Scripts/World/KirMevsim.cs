@@ -19,9 +19,16 @@ namespace KuryeTycoon
             (9.5f, Sonbahar), (10.8f, Sonbahar), (11.6f, Kis), (12.5f, Kis)
         };
 
+        /// <summary>Deneme (editör menüsü): −1 takvime göre; 0–4 o mevsim zorla (Taze … Kis). Kayda girmez.</summary>
+        public static int Zorla = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ZorlaSifirla() => Zorla = -1;
+
         public static float[] Agirliklar()
         {
             var w = new float[5];
+            if (Zorla >= 0 && Zorla < 5) { w[Zorla] = 1f; return w; }
             var c = GameClock.I;
             if (c == null) { w[Yaz] = 1f; return w; }
             float ay = c.Month - 1 + (c.DayOfMonth - 1) / 30f;
@@ -193,9 +200,9 @@ namespace KuryeTycoon
 
         static readonly Color Kahve = new Color(0.50f, 0.44f, 0.33f);
         static readonly Color Saman = new Color(0.74f, 0.68f, 0.40f);
-        static readonly Color Turuncu = new Color(0.86f, 0.52f, 0.20f);
-        static readonly Color Kizil = new Color(0.72f, 0.28f, 0.18f);
-        static readonly Color Sari = new Color(0.88f, 0.72f, 0.26f);
+        static readonly Color Turuncu = new Color(0.93f, 0.50f, 0.13f);   // u78: örnek diorama
+        static readonly Color Kizil = new Color(0.86f, 0.40f, 0.12f);   // u78: koyu kızıl yerine pas turuncusu (örnek diorama)
+        static readonly Color Sari = new Color(0.90f, 0.68f, 0.20f);
 
         /// <summary>Bitkinin mevsimdeki rengi (asıl renkten). tohum: aynı türden ağaçlar farklı sonbahar renkleri alsın.</summary>
         public static Color Mevsim(string etiket, Color asil, float[] w, int tohum)
@@ -207,11 +214,11 @@ namespace KuryeTycoon
             Color yaz = asil;
             Color kurak = Color.Lerp(asil, Saman, cim ? 0.45f : 0.22f);
             Color sonbahar;
-            if (cim) sonbahar = Color.Lerp(asil, new Color(0.56f, 0.56f, 0.32f), 0.4f);
+            if (cim) sonbahar = Color.Lerp(asil, new Color(0.66f, 0.58f, 0.30f), 0.62f);   // u77: kuru altın-zeytin (0,4 → 0,62; videodaki sonbahar)
             else
             {
                 int k = Mathf.Abs(tohum) % 3;
-                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.62f);
+                sonbahar = Color.Lerp(asil, k == 0 ? Turuncu : k == 1 ? Sari : Kizil, 0.92f);   // u78: 0,85 → 0,92 (BoyaliYaprak.shader ile aynı)
             }
             Color kis = Color.Lerp(asil, Kahve, cim ? 0.45f : 0.62f);
             Color c = taze * w[KirDurum.Taze] + yaz * w[KirDurum.Yaz] + kurak * w[KirDurum.Kurak] + sonbahar * w[KirDurum.Sonbahar] + kis * w[KirDurum.Kis];

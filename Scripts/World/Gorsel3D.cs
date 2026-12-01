@@ -277,7 +277,7 @@ namespace KuryeTycoon
             bloom.scatter.Override(0.6f);
 
             var vig = p.Add<Vignette>(true);
-            vig.intensity.Override(0.16f);
+            vig.intensity.Override(0.22f);       // u78: örnek diorama (0,16 → 0,22)
             vig.smoothness.Override(0.5f);
 
             Diorama.ProfilHazirla(p);
@@ -318,7 +318,8 @@ namespace KuryeTycoon
             float az = Mathf.PI * t;
             var horiz = new Vector2(Mathf.Cos(az), -Mathf.Sin(az));            // +x doğu, −y güney (kameranın tarafı)
             // Öğlen bile tam tepede değil: gölgeler hep görünsün. Sabah ve akşam güneş alçak, gölgeler uzun.
-            float elev = Mathf.Lerp(6f, 52f, Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.85f)) * Mathf.Deg2Rad;
+            // u78: öğlen en çok 40° (örnek dioramadaki gibi uzun, belirgin gölgeler; eskiden 52°)
+            float elev = Mathf.Lerp(6f, 40f, Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.85f)) * Mathf.Deg2Rad;
 
             Vector3 toSun;
             if (night > 0.5f)
@@ -328,6 +329,15 @@ namespace KuryeTycoon
             sun.transform.rotation = Quaternion.LookRotation(-toSun, Vector3.up);
 
             sun.color = p.gunes;
+            // u77: mevsimin ışığı (boyalı tarz): sonbaharda güneş sıcak bal rengi, kışın soğuk ve beyaz; gece etkisiz
+            {
+                var w = KirDurum.Agirliklar();
+                float gun = 1f - night;
+                float son = (w[KirDurum.Sonbahar] + w[KirDurum.Kurak] * 0.35f) * gun, kis = w[KirDurum.Kis] * gun;
+                var carpan = Color.Lerp(Color.white, new Color(1.0f, 0.93f, 0.84f), son * 0.7f);
+                carpan = Color.Lerp(carpan, new Color(0.90f, 0.95f, 1.06f), kis * 0.7f);
+                sun.color = new Color(sun.color.r * carpan.r, sun.color.g * carpan.g, sun.color.b * carpan.b);
+            }
             sun.intensity = p.siddet;
             sun.shadowStrength = p.golge;
 
@@ -343,9 +353,14 @@ namespace KuryeTycoon
             // 2D zemin ve kır da geceye uysun (ışıktan etkilenmiyorlar)
             if (CityMap.I != null) CityMap.I.SetNight(night);
 
-            RenderSettings.ambientSkyColor = p.gok;
-            RenderSettings.ambientEquatorColor = p.ufuk;
-            RenderSettings.ambientGroundColor = p.zemin;
+            // u78 (boyalı tarz, örnek diorama): gündüz ortam ışığı daha koyu ve mor (gök mor-mavi, ufuk sıcak, yer kahve);
+            // güneş ile gölge arasındaki fark büyür, gölgeler gri değil mor kalır. Gece ve bulutta etkisi azalır.
+            float boyali = (1f - night) * (1f - overcast * 0.6f);
+            RenderSettings.ambientSkyColor = Color.Lerp(p.gok, new Color(0.46f, 0.48f, 0.66f), boyali * 0.8f);
+            RenderSettings.ambientEquatorColor = Color.Lerp(p.ufuk, new Color(0.62f, 0.48f, 0.40f), boyali * 0.8f);
+            RenderSettings.ambientGroundColor = Color.Lerp(p.zemin, new Color(0.30f, 0.22f, 0.18f), boyali * 0.8f);
+            sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.85f, boyali * 0.8f);
+            sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.25f), boyali);
             // Anime stil (MurekkepCizgi): boyalı gökyüzü ve mavi uzak sis saate ve havaya uysun
             Shader.SetGlobalColor(AnimeGokId, p.gok);
             Shader.SetGlobalColor(AnimeUfukId, p.ufuk);
