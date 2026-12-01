@@ -1,0 +1,290 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Ana menü (u97): oyun açılınca önce bu ekran gelir, şirket kurulumu (UiKurulum.cs) artık ayrı bir ekran.
+    ///  • Ana menü: büyük başlık, ortada dikey düğmeler: Devam et (en yeni kayıt; altında şirket adı ve gün), Kayıtlar / Yeni oyun,
+    ///    Tecrübe (rozet panosu, UiRozetPanosu.cs), Ayarlar, Çıkış. Sol altta kod sürümü.
+    ///  • Kayıtlar: 3 yuva alt alta (KayitlariYenile, UiKurulum.cs): dolu yuvada Yükle ve Sil, boş yuvada "+ Yeni oyun".
+    ///    "+ Yeni oyun" o yuvayı seçip şirket kurulumu ekranına geçer.
+    ///  • Ayarlar: oyuna girmeden değiştirilebilen ayarlar (ses, ekran modu, çözünürlük, arayüz boyutu, grafik kalitesi, kare sınırı).
+    ///    Oyun içi Ayarlar penceresindeki (UiAyarlar.cs) aynı PlayerPrefs ayarları; Yazici ile her kare yazılır.
+    /// Akış: Ana menü → Kayıtlar → (boş yuva) Şirket kurulumu → oyun. İflastan sonra (Tecrube.PanoyuAc) doğrudan şirket kurulumu açılır,
+    /// rozet panosu onun üstünde. Esc alt ekranlarda bir geri gider (GameUI.OnGUI → AnaMenuEscGeri).
+    /// Ekranlar kurulum belgesinde (kurulumDoc) kardeş elemanlardır, yalnız biri görünür; görünüm Kurye.uss'te ("anamenu-" sınıfları, u97 bölümü).
+    /// </summary>
+    public partial class GameUI
+    {
+        enum AnaEkran { Menu, Kayitlar, Kurulum, Ayarlar }
+
+        AnaEkran anaEkran = AnaEkran.Menu;
+        VisualElement amMenu, amKayit, amAyar;
+        KurVurgu amDevam;
+        Button amTecrube;
+        Label amHata, amKayitHata;
+        Yazici ay;   // ayarlar ekranının içeriği
+
+        readonly List<Vector2Int> amCozunurlukler = new List<Vector2Int>();
+        readonly List<string> amCozunurlukAdlari = new List<string>();
+        readonly List<string> amKaliteAdlari = new List<string>();
+        string[] amKareAdlari;
+
+        static readonly string[] EkranModuAdlari = { "Tam ekran", "Pencereli tam ekran", "Pencere" };
+        static readonly FullScreenMode[] EkranModlari = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.FullScreenWindow, FullScreenMode.Windowed };
+
+        // ------------------------------------------------------------------ kurulum (KurulumKokKur'dan bir kez)
+
+        void AnaMenuKur(VisualElement root)
+        {
+            // 1) Ana menü
+            amMenu = U.El(root, "kurulum-zemin", "anamenu-zemin");
+            kurSeritler.Add(U.Gecirgen(amMenu, "kurulum-serit"));
+            var orta = U.Gecirgen(amMenu, "anamenu-orta");
+            U.Kalin(orta, "KURYE", "anamenu-logo-ust");
+            U.Kalin(orta, "TYCOON", "anamenu-logo");
+            U.Yazi(orta, "Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.", "anamenu-slogan");
+            amHata = U.Yazi(orta, "", "kurulum-hata", "anamenu-hata");
+            var liste = U.El(orta, "anamenu-liste");
+            amDevam = KurVurguDugme(liste, "Devam et", "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
+            U.Dugme(liste, "Kayıtlar / Yeni oyun", () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); }, "anamenu-dg");
+            amTecrube = U.Dugme(liste, "Tecrübe", () =>
+            {
+                if (!MasaTikSerbest()) return;
+                panoAcik = true;
+                panoSifirlaOnay = false;
+            }, "anamenu-dg");
+            U.Dugme(liste, "Ayarlar", () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
+            U.Dugme(liste, "Çıkış", () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
+            U.Yazi(amMenu, DebugReport.CodeVersion, "anamenu-surum");
+
+            // 2) Kayıtlar
+            amKayit = U.El(root, "kurulum-zemin", "anamenu-ekran");
+            kurSeritler.Add(U.Gecirgen(amKayit, "kurulum-serit"));
+            EkranUstKur(amKayit, "KURYE TYCOON · KAYITLAR", "Kayıtlı oyunlar",
+                        "Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.");
+            var kayitGovde = KurKaydir(amKayit, "anamenu-govde");
+            amKayitHata = U.Yazi(kayitGovde, "", "kurulum-hata");
+            kurKayitKap = U.El(kayitGovde, "kurulum-kayitlar", "anamenu-kayitlar");
+            kurKayitImza = null;   // liste yeni kapta yeniden kurulsun
+
+            // 3) Ayarlar
+            amAyar = U.El(root, "kurulum-zemin", "anamenu-ekran");
+            kurSeritler.Add(U.Gecirgen(amAyar, "kurulum-serit"));
+            EkranUstKur(amAyar, "KURYE TYCOON · AYARLAR", "Ayarlar",
+                        "Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.");
+            var ayarGovde = KurKaydir(amAyar, "anamenu-govde");
+            var kart = U.El(ayarGovde, "kurulum-kutu", "anamenu-ayar-kart");
+            ay = new Yazici(this, kart);
+
+            amKaliteAdlari.Clear();
+            amKaliteAdlari.Add("Otomatik");
+            amKaliteAdlari.AddRange(GrafikKalitesi.Adlar);
+            amKareAdlari = new[] { "30", "60", $"Ekran ({GrafikKalitesi.EkranHz})", "Sınırsız" };
+            amCozunurlukler.Clear();
+            amCozunurlukAdlari.Clear();
+        }
+
+        /// <summary>Alt ekranların üst satırı: geri düğmesi, küçük etiket, başlık ve kısa açıklama.</summary>
+        void EkranUstKur(VisualElement ekran, string etiket, string baslik, string aciklama)
+        {
+            var ust = U.El(ekran, "kurulum-ust", "anamenu-ust");
+            U.Dugme(ust, "← Ana menü", () => AnaEkranaGec(AnaEkran.Menu), "anamenu-geri");
+            var yazilar = U.Gecirgen(ust, "kurulum-ust-yazilar");
+            U.Kalin(yazilar, etiket, "masa-etiket", "kurulum-ust-etiket");
+            U.Kalin(yazilar, baslik, "kurulum-baslik");
+            if (!string.IsNullOrEmpty(aciklama)) U.Yazi(yazilar, aciklama, "kurulum-hikaye");
+        }
+
+        /// <summary>KurulumKaldir'dan: oyun başlayınca ya da ana menüye dönülünce. Bir dahaki sefere ana menüden başlar.</summary>
+        void AnaMenuKaldir()
+        {
+            anaEkran = AnaEkran.Menu;
+            amMenu = null;
+            amKayit = null;
+            amAyar = null;
+            amDevam = null;
+            amTecrube = null;
+            amHata = null;
+            amKayitHata = null;
+            kurKayitKap = null;
+            ay = null;
+        }
+
+        void AnaEkranaGec(AnaEkran ekran)
+        {
+            anaEkran = ekran;
+            confirmDeleteSlot = -1;
+            confirmOldSlot = -1;
+            kurNasilAcik = false;
+        }
+
+        /// <summary>Esc: alt ekranda bir geri (şirket kurulumu → kayıtlar → ana menü). Ana menüde bir şey yapmaz.</summary>
+        bool AnaMenuEscGeri()
+        {
+            if (kurulumKok == null) return false;
+            if (kurNasilAcik) { kurNasilAcik = false; return true; }
+            if (testBolumuAcik) { testBolumuAcik = false; return true; }
+            switch (anaEkran)
+            {
+                case AnaEkran.Kurulum: AnaEkranaGec(AnaEkran.Kayitlar); return true;
+                case AnaEkran.Kayitlar:
+                case AnaEkran.Ayarlar: AnaEkranaGec(AnaEkran.Menu); return true;
+                default: return false;
+            }
+        }
+
+        // ------------------------------------------------------------------ her kare (KurulumYaz'ın sonunda)
+
+        void AnaMenuYaz()
+        {
+            if (amMenu == null) return;
+            U.Goster(amMenu, anaEkran == AnaEkran.Menu);
+            U.Goster(amKayit, anaEkran == AnaEkran.Kayitlar);
+            U.Goster(amAyar, anaEkran == AnaEkran.Ayarlar);
+            U.Goster(kurulumKok, anaEkran == AnaEkran.Kurulum);
+
+            // Yükleme hatası: ana menüde ve kayıtlar ekranında da görünsün (yükleme artık buradan yapılıyor)
+            bool hata = !string.IsNullOrEmpty(GameBootstrap.LastLoadError);
+            U.Goster(amHata, hata);
+            U.Goster(amKayitHata, hata);
+            if (hata)
+            {
+                U.Metin(amHata, GameBootstrap.LastLoadError);
+                U.Metin(amKayitHata, GameBootstrap.LastLoadError);
+            }
+
+            if (anaEkran == AnaEkran.Menu)
+            {
+                int slot = EnYeniYuva();
+                U.Goster(amDevam.d, slot >= 0);
+                if (slot >= 0)
+                {
+                    var sd = slotSaves[slot];
+                    string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
+                    U.Metin(amDevam.alt, $"{ad} · {sd.companyDay}. gün · {slot + 1}. yuva" + (SaveSystem.IsOld(sd) ? " · eski sürüm" : ""));
+                }
+                long puan = Tecrube.Veri.puan;
+                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan)" : "Tecrübe");
+            }
+            else if (anaEkran == AnaEkran.Ayarlar && ay != null)
+            {
+                ay.Basla();
+                AyarlarIcerik(ay);
+                ay.Bitir();
+            }
+        }
+
+        /// <summary>En son kaydedilen yuva (kayıt yoksa −1). Kayıt zamanı "yyyy-MM-dd HH:mm": sıralı karşılaştırma yeter.</summary>
+        int EnYeniYuva()
+        {
+            int enYeni = -1;
+            for (int i = 0; i < SaveSystem.SlotCount; i++)
+            {
+                if (slotSaves[i] == null) continue;
+                if (enYeni < 0 || string.CompareOrdinal(slotSaves[i].savedAt ?? "", slotSaves[enYeni].savedAt ?? "") > 0) enYeni = i;
+            }
+            return enYeni;
+        }
+
+        /// <summary>"Devam et": en yeni kaydı yükler. Eski sürümden bir kayıtsa kayıtlar ekranına gider (uyarı ve "Yine de aç" orada).</summary>
+        void AnaMenuDevam()
+        {
+            if (!MasaTikSerbest()) return;
+            int slot = EnYeniYuva();
+            if (slot < 0) return;
+            if (SaveSystem.IsOld(slotSaves[slot]))
+            {
+                AnaEkranaGec(AnaEkran.Kayitlar);
+                return;
+            }
+            deferred = () =>
+            {
+                SaveSystem.Slot = slot;
+                if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
+            };
+        }
+
+        static void OyundanCik()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // ------------------------------------------------------------------ ayarlar ekranı
+
+        void AyarlarIcerik(Yazici y)
+        {
+            y.Bolum("Ses");
+            y.Onay("Sesler (teslimat, bildirim, kilometre taşı)", GameSounds.Enabled, v => GameSounds.Enabled = v);
+            if (GameSounds.Enabled)
+                y.Kaydirici("Ses seviyesi", GameSounds.Volume, 0f, 1f, $"%{GameSounds.Volume * 100f:0}", v => GameSounds.Volume = v);
+
+            y.Bolum("Ekran");
+            y.Kucuk("Ekran modu");
+            y.Secim(EkranModuAdlari, EkranModuIndeksi(), v => Screen.fullScreenMode = EkranModlari[v]);
+            if (amCozunurlukler.Count == 0) CozunurlukleriTopla();
+            y.Kucuk($"Çözünürlük (şu an {Screen.width} × {Screen.height})");
+            y.Secim(amCozunurlukAdlari, CozunurlukIndeksi(), v =>
+            {
+                var r = amCozunurlukler[v];
+                Screen.SetResolution(r.x, r.y, Screen.fullScreenMode);
+            }, true);
+            if (Application.isEditor)
+                y.Kucuk("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.");
+            y.Kucuk("Arayüz boyutu");
+            y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
+
+            y.Bolum("Grafik", "Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar.");
+            y.Secim(amKaliteAdlari, GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? 0 : GrafikKalitesi.Ayar + 1,
+                    v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
+            y.Kucuk($"Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {GrafikKalitesi.EkranHz} Hz; fazlası ekranda görünmez.");
+            y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
+        }
+
+        static int EkranModuIndeksi()
+        {
+            var m = Screen.fullScreenMode;
+            if (m == FullScreenMode.ExclusiveFullScreen) return 0;
+            if (m == FullScreenMode.Windowed) return 2;
+            return 1;   // pencereli tam ekran (Mac'te MaximizedWindow da buraya düşer)
+        }
+
+        /// <summary>Ekranın desteklediği çözünürlükler (yenileme hızı farkı atılır, küçükten büyüğe); şu anki de listede olur.</summary>
+        void CozunurlukleriTopla()
+        {
+            amCozunurlukler.Clear();
+            amCozunurlukAdlari.Clear();
+            var gorulen = new HashSet<Vector2Int>();
+            foreach (var r in Screen.resolutions)
+            {
+                var c = new Vector2Int(r.width, r.height);
+                if (c.x < 1024 || c.y < 600 || !gorulen.Add(c)) continue;
+                amCozunurlukler.Add(c);
+            }
+            var simdiki = new Vector2Int(Screen.width, Screen.height);
+            if (gorulen.Add(simdiki)) amCozunurlukler.Add(simdiki);
+            amCozunurlukler.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+            foreach (var c in amCozunurlukler) amCozunurlukAdlari.Add($"{c.x} × {c.y}");
+        }
+
+        int CozunurlukIndeksi()
+        {
+            var simdiki = new Vector2Int(Screen.width, Screen.height);
+            int i = amCozunurlukler.IndexOf(simdiki);
+            if (i >= 0) return i;
+            amCozunurlukler.Clear();   // pencere elle boyutlandı: listeyi yeniden topla (şu anki boyut eklenir)
+            CozunurlukleriTopla();
+            return Mathf.Max(0, amCozunurlukler.IndexOf(simdiki));
+        }
+
+        // Kare sınırı şeridi: 30, 60, ekranın yenileme hızı, sınırsız (UiAyarlar'dakiyle aynı sıra)
+        static int AmKareIndeksi(int secim) => secim == 30 ? 0 : secim == 60 ? 1 : secim == GrafikKalitesi.KareSinirsiz ? 3 : 2;
+        static int AmKareSecimi(int indeks) => indeks == 0 ? 30 : indeks == 1 ? 60 : indeks == 3 ? GrafikKalitesi.KareSinirsiz : GrafikKalitesi.KareEkran;
+    }
+}

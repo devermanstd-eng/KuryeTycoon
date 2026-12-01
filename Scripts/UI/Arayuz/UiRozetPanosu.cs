@@ -118,7 +118,7 @@ namespace KuryeTycoon
             var ust = U.Gecirgen(panoPerde, "pano-ust");
             // u90: geri düğmesi (Esc de kapatır: GameUI.OnGUI)
             var geri = U.Dugme(ust, "← Geri", () => { panoAcik = false; panoSifirlaOnay = false; }, "pano-geri");
-            geri.tooltip = "Kurulum ekranına dön (Esc)";
+            geri.tooltip = "Geri dön (Esc)";
             var basliklar = U.Gecirgen(ust, "kolon");
             U.Kalin(basliklar, "Rozet panosu", "pano-baslik");
             U.Yazi(basliklar, "Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır.", "pano-baslik-alt");
@@ -198,7 +198,7 @@ namespace KuryeTycoon
                                     }, "ilk", panoSifirlaOnay ? "tehlike" : null);
             sifirla.SetEnabled(harcanan > 0);
             U.Gecirgen(alt, "esnek");
-            MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; }, "vurgu");
+            MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; anaEkran = AnaEkran.Kurulum; }, "vurgu");
 
             // Bilgi kartı (üstüne gelince)
             panoIpucu = U.Gecirgen(panoPerde, "pano-ipucu");

@@ -2409,3 +2409,42 @@ Button.dg.kurulum-kapat { flex-shrink: 0; }
     border-radius: 10px;
     background-color: var(--cukur);
 }
+
+/* ---------------------------------------------------------------- u97: ana menü, kayıtlar ve ayarlar ekranları (UiAnaMenu.cs)
+   Oyun açılınca önce ana menü: ortada büyük başlık ve dikey düğmeler (Devam et şirket renginde, renk koddan).
+   Kayıtlar ve Ayarlar kendi tam ekranları: üstte "← Ana menü", başlık; ortada en çok 760 px genişlikte kaydırılan sütun.
+   Şirket kurulumu (kurulum-zemin) dördüncü ekran; yalnız biri görünür (koddan display). */
+
+.anamenu-orta {
+    flex-grow: 1;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 48px;
+}
+.anamenu-logo-ust { font-size: 26px; letter-spacing: 14px; color: var(--soluk); -unity-text-align: middle-center; }
+.anamenu-logo { font-size: 88px; letter-spacing: 4px; -unity-text-align: middle-center; margin-top: -10px; }
+.anamenu-slogan { font-size: 14px; color: var(--soluk); -unity-text-align: middle-center; margin: 4px 0 36px 0; }
+.anamenu-hata { width: 420px; margin-bottom: 16px; }
+.anamenu-liste { width: 360px; }
+Button.dg.anamenu-dg {
+    height: 52px;
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    -unity-text-align: middle-center;
+}
+Button.dg.kurulum-dg.anamenu-dg { height: 60px; }
+.anamenu-devam .kurulum-dg-yazi { font-size: 20px; }
+.anamenu-devam .kurulum-dg-alt { font-size: 12px; margin-top: 2px; }
+Button.dg.anamenu-cikis { margin-top: 20px; opacity: 0.75; }
+Button.dg.anamenu-cikis:hover { opacity: 1; }
+.anamenu-surum { position: absolute; left: 24px; bottom: 16px; font-size: 11px; color: var(--soluk); }
+
+/* alt ekranlar: kayıtlar ve ayarlar */
+.anamenu-ust { max-width: 760px; }
+Button.dg.anamenu-geri { margin: 2px 20px 0 0; flex-shrink: 0; }
+.anamenu-govde { width: 100%; max-width: 760px; flex-grow: 1; flex-shrink: 1; padding: 0 32px 24px 32px; }
+.anamenu-kayitlar .kurulum-kayit { padding: 16px; margin-bottom: 10px; }
+.anamenu-kayitlar .kurulum-kayit.bos { padding: 14px 16px 14px 16px; }
+Button.dg.anamenu-yeni { margin: 0 0 0 12px; flex-shrink: 0; }
+.anamenu-ayar-kart { padding: 20px 24px 24px 24px; }

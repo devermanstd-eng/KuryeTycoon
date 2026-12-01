@@ -97,6 +97,7 @@ namespace KuryeTycoon
                 go.SetActive(true);
             }
             if (kurulumKok == null && !KurulumKokKur()) return;   // panel bir sonraki karede hazır olur
+            if (Tecrube.PanoyuAc) anaEkran = AnaEkran.Kurulum;    // u97: iflastan sonra ana menüyü atla, pano kurulumun üstünde açılır
             float s = UiOlcek();
             if (Mathf.Abs(kurulumPanel.scale - s) > 0.0005f) kurulumPanel.scale = s;
             KurulumYaz();
@@ -121,6 +122,8 @@ namespace KuryeTycoon
 
             // Üst: başlık ve hikâye
             var ust = U.El(kok, "kurulum-ust");
+            // u97: yeni şirket ekranına kayıtlar ekranından gelinir; geri dönüş (Esc de döner: GameUI.OnGUI)
+            U.Dugme(ust, "← Kayıtlar", () => AnaEkranaGec(AnaEkran.Kayitlar), "anamenu-geri");
             var basliklar = U.Gecirgen(ust, "kurulum-ust-yazilar");
             U.Kalin(basliklar, "KURYE TYCOON · YENİ OYUN", "masa-etiket", "kurulum-ust-etiket");
             U.Kalin(basliklar, "Kurye Şirketini Kur", "kurulum-baslik");
@@ -132,7 +135,6 @@ namespace KuryeTycoon
             var orta = U.El(kok, "kurulum-orta");
             var sol = KurKaydir(orta, "kurulum-sol");
             kurHata = U.Yazi(sol, "", "kurulum-hata");
-            kurKayitKap = U.El(sol, "kurulum-kayitlar");
             TecrubeKutusuKur(sol);   // UiRozetPanosu.cs
             NasilKutusuKur(sol);
             var form = KurKaydir(orta, "kurulum-form");
@@ -155,6 +157,9 @@ namespace KuryeTycoon
             // Pencereler (ekranın üstünde)
             kurNasilPerde = NasilPenceresiKur(kok);
             kurTestPerde = gelistirici ? TestPenceresiKur(kok) : null;
+
+            // u97: ana menü, kayıtlar ve ayarlar ekranları (UiAnaMenu.cs); kayıt listesi (kurKayitKap) kayıtlar ekranında
+            AnaMenuKur(root);
 
             kurulumKok = kok;
             return true;
@@ -182,6 +187,7 @@ namespace KuryeTycoon
             kurSeritler.Clear();
             Array.Clear(kurulumRenkler, 0, kurulumRenkler.Length);
             setupSaveChecked = false;   // ana menüye dönülürse kayıtlar yeniden okunur
+            AnaMenuKaldir();            // u97: bir dahaki sefere ana menüden başlar (UiAnaMenu.cs)
         }
 
         // ------------------------------------------------------------------ her kare: değerler
@@ -298,6 +304,8 @@ namespace KuryeTycoon
             // Şirket rengi: üst şerit, pencere şeritleri, ana düğmeler
             foreach (var s in kurSeritler) U.Zemin(s, primary);
             foreach (var v in kurVurgular) KurVurguBoya(v);
+
+            AnaMenuYaz();   // u97: hangi ekranın görüneceği, ana menü ve ayarlar (UiAnaMenu.cs)
         }
 
         /// <summary>Prestij: marka puanı ve kalıcı geliştirmeler (önceki şirketlerin satışından).</summary>
@@ -467,18 +475,7 @@ namespace KuryeTycoon
         /// </summary>
         void KayitlariYenile()
         {
-            bool goster = setupSave != null;
-            U.Goster(kurKayitKap, goster);
-            if (!goster)
-            {
-                if (kurKayitImza != null)
-                {
-                    kurKayitKap.Clear();
-                    kurVurgular.RemoveAll(v => v.kayit);
-                    kurKayitImza = null;
-                }
-                return;
-            }
+            if (kurKayitKap == null) return;   // u97: liste kayıtlar ekranında (UiAnaMenu.cs), boş yuvalar da görünür
 
             var sb = new System.Text.StringBuilder();
             sb.Append(confirmDeleteSlot).Append('|').Append(confirmOldSlot);
@@ -511,9 +508,16 @@ namespace KuryeTycoon
                 var sd = slotSaves[i];
                 if (sd == null)
                 {
-                    var bos = U.Gecirgen(kurKayitKap, "kurulum-kayit", "bos");
+                    var bos = U.El(kurKayitKap, "kurulum-kayit", "bos");
                     U.Yazi(bos, $"{i + 1}. yuva", "kurulum-kayit-yuva");
                     U.Yazi(bos, "boş", "kurulum-kayit-bos-yazi");
+                    // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
+                    U.Dugme(bos, "+ Yeni oyun", () =>
+                    {
+                        if (!MasaTikSerbest()) return;
+                        newGameSlot = slot;
+                        AnaEkranaGec(AnaEkran.Kurulum);
+                    }, "ilk", "anamenu-yeni");
                     continue;
                 }
                 bool eski = SaveSystem.IsOld(sd);
@@ -549,7 +553,7 @@ namespace KuryeTycoon
                 else
                 {
                     bool sor = eski && confirmOldSlot != slot;
-                    string devamYazi = sor || !eski ? "Devam et" : "Yine de aç";
+                    string devamYazi = sor || !eski ? "Yükle" : "Yine de aç";
                     Action devam = () =>
                     {
                         if (!MasaTikSerbest()) return;   // eski kayıtta "Devam et"in çift tıkı "Yine de aç" sayılmasın
