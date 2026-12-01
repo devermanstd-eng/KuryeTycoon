@@ -49,6 +49,13 @@ namespace KuryeTycoon
         public int level = 1;
         public float xp;
         public int efsane = -1;                // efsane kurye türü (KuryeKariyer.EfsaneLakaplari), −1 sıradan
+        // Kaçak çalışma (KacakCalisma.cs): hesabını gizlice başkasına kullandırıyor mu; oyuncu yalnız ipuçlarını görür
+        public bool kacak;
+        public int kacakGun;
+        public float kacakSuphe;               // 0–1: biriken ipuçları (%40'ta kartta "Şüpheli")
+        public string kacakIpucu = "";
+        public bool kacakUyarildi;             // bir kez yakalanıp uyarıldı: ikinci kez hesabı kapanır
+        public int kacakSelfieGun = -1;        // "Selfie iste" en son hangi gün istendi (günde bir kez)
         public bool kurucu;                    // u83: şirketin kurucusu (oyuncu): kazancı şirkete kalır, ayrılmaz, "masaya geçince" bırakır
         public int unavailableDays;
         public long totalEarned;
@@ -515,6 +522,7 @@ namespace KuryeTycoon
             }
 
             float pref = Preference();
+            if (kacak) pref = Mathf.Max(pref, KacakCalisma.KiraciTercihi(GameClock.I.Hour));   // hesabı kiralayan, sahibinin saatleri dışında da çalışır
             float crisis = CrisisManager.OnlineFactor(this);   // grev, akaryakıt zammı, sıcak primi
 
             if (IsOnline)
@@ -918,7 +926,7 @@ namespace KuryeTycoon
         public float Speed =>
             V.tilesPerMinute * speedSkill * (1f + 0.04f * (level - 1)) *
             WeatherSystem.I.SpeedFactor(this) * (1f - 0.3f * fatigue) * TrafficFactor * UpgradeManager.I.SpeedMultiplier *
-            UpgradeManager.I.VehicleSpeedMultiplier(vehicle) * KuryeOzellik.HizCarpani(this);
+            UpgradeManager.I.VehicleSpeedMultiplier(vehicle) * KuryeOzellik.HizCarpani(this) * KacakCalisma.HizCarpani(this);
 
         // ================================================================== teslimat akışı
 
