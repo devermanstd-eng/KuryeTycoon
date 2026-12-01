@@ -166,7 +166,7 @@ namespace KuryeTycoon
                     string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
                     U.Metin(amDevam.alt, $"{ad} · {sd.companyDay}. gün · {slot + 1}. yuva" + (SaveSystem.IsOld(sd) ? " · eski sürüm" : ""));
                 }
-                int puan = Tecrube.Veri.puan;
+                long puan = Tecrube.Veri.puan;
                 U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan)" : "Tecrübe");
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
