@@ -911,6 +911,8 @@ namespace KuryeTycoon
                       (Sade.NakitBorcu || TotalCashHeld > 0 ? $" · kuryelerdeki nakit {Ft(TotalCashHeld)}" : ""));
             sb.Append($"\nSerbest kasa (kurye hakedişleri düşülünce): {Ft(FreeCash)}" + (FreeCash < 0 ? " — DİKKAT: kuryelere ödeme yapamayabilirsin!" : ""));
             if (bankLoanRemaining > 0) sb.Append($"\nAcil kredi borcu: {Ft(bankLoanRemaining)} (günde {Ft(bankLoanDaily)})");
+            bool kasaDegisimVar = cashAtLastReport != long.MinValue;   // u88: gün sonu ekranı için (aşağıda sıfırlanıyor)
+            long kasaDegisim = kasaDegisimVar ? money - cashAtLastReport : 0;
             if (cashAtLastReport != long.MinValue)
                 sb.Append($"\nKasa: {Ft(money)} (dünden {Signed(money - cashAtLastReport)})");
             else
@@ -919,9 +921,9 @@ namespace KuryeTycoon
 
             // Günün kuryesi
             var cm = CourierManager.I;
+            Courier best = null;
             if (cm != null)
             {
-                Courier best = null;
                 foreach (var c in cm.Couriers)
                     if (c.deliveriesToday > 0 && (best == null || c.deliveriesToday > best.deliveriesToday)) best = c;
                 if (best != null)
@@ -950,6 +952,27 @@ namespace KuryeTycoon
                 int iptal = om != null ? om.cancelledToday : 0;
                 float oran = s.deliveries + iptal > 0 ? iptal / (float)(s.deliveries + iptal) : 0f;
                 long net = s.Profit - s.penalties;
+                // u88: tam ekran gün sonu (UiMasa.cs); seçenekler ve özet kutuları aynı kalır
+                var gv = new GunSonuVerisi
+                {
+                    tarih = clock.DateOf(clock.Day - 1),
+                    teslimat = s.deliveries, iptal = iptal, iptalOrani = oran,
+                    gelir = s.Income, komisyon = s.commission, ucret = s.fees, digerGelir = s.otherIncome,
+                    gider = s.Expenses, kuryeHakedis = s.courierPay, net = net,
+                    kasa = money, kasaDegisim = kasaDegisim, kasaDegisimVar = kasaDegisimVar, serbest = FreeCash,
+                };
+                if (om != null && om.reputationAtDayStart >= 0f)
+                {
+                    gv.itibarVar = true;
+                    gv.itibar = CompanyProfile.Reputation;
+                    gv.itibarDegisim = CompanyProfile.Reputation - om.reputationAtDayStart;
+                }
+                if (best != null)
+                {
+                    gv.gununKuryesi = best.courierName;
+                    gv.gununKuryesiPaket = best.deliveriesToday;
+                }
+                kart.Gorunum("gunsonu", gv);
                 kart.Ozet("Teslimat", s.deliveries.ToString())
                     .Ozet("İptal", iptal > 0 ? $"{iptal} · %{oran * 100f:0}" : "0", oran > 0.05f ? 2 : oran > 0.02f ? 3 : 1)
                     .Ozet("Net kâr", Signed(net), net >= 0 ? 1 : 2)

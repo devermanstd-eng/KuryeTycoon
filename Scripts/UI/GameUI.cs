@@ -100,7 +100,13 @@ namespace KuryeTycoon
             InitStyles();   // rehber kartının yeri (TutorialRect) IMGUI stiliyle ölçülüyor
 
             if (GameBootstrap.I == null) return;
-            if (!GameBootstrap.I.Started) return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
+            if (!GameBootstrap.I.Started)
+            {
+                // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
+                var ke = Event.current;
+                if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
+                return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
+            }
             if (!UiAktif) return;                   // arayüz kurulamadıysa nedeni Unity Console'da ve hata raporunda (F9)
             if (HandlePhotoMode(sw, sh)) return;    // F10: arayüz gizli, yalnızca şehir
 
@@ -127,6 +133,7 @@ namespace KuryeTycoon
             e.Use();
             // Önce bina kartı, kurye telefonu ve açık pencere kapanır, sonra Esc menüsü açılır
             if (IceriBakis.Acik) { IceriBakis.Cik(); return; }   // binanın içinden haritaya dön
+            if (faturaKagidiAcik && !pauseMenuOpen) { faturaKagidiAcik = false; return; }   // u88: kâğıt fatura
             if (InfoOpen && !pauseMenuOpen) { CloseInfo(); return; }
             if (popupCourier != null && !pauseMenuOpen) { popupCourier = null; return; }
             if (panelOpen && !pauseMenuOpen) { panelOpen = false; return; }

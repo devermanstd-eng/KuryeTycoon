@@ -22,7 +22,7 @@ namespace KuryeTycoon
         bool agacAcik;
         VisualElement agacPerde, agacTuval, agacCizgi, agacEfekt, agacBilgi, agacBar, agacBarDolgu;
         Label agacDeger, agacEngel, agacBekleyen;
-        Button agacSat;
+        Button agacSat, agacFaturaSekme;
         Label agacKasa, agacKar, agacCarpan, agacMarka, agacBilgiAd, agacBilgiDeger, agacBilgiAcik, agacBilgiSeviye, agacBarYazi, agacBilgiAlt;
         float agacZoom = 0.85f;
         Vector2 agacKay;
@@ -40,7 +40,7 @@ namespace KuryeTycoon
         static readonly Color AgYesil = AgRenk(155, 227, 107, 255);
         static readonly Color AgBeyaz = AgRenk(242, 245, 247, 255);
         static readonly Color AgKirmizi = AgRenk(239, 90, 95, 255);
-        static readonly Color AgGri = AgRenk(61, 69, 80, 255);
+        static readonly Color AgGri = AgRenk(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
         static readonly Color AgZemin = AgRenk(50, 57, 68, 255);
         static readonly Color AgGizliZemin = AgRenk(42, 47, 55, 255);
         static readonly Color AgSolukCizgi = AgRenk(75, 102, 112, 255);
@@ -185,6 +185,10 @@ namespace KuryeTycoon
             agacBekleyen.style.marginRight = 12;
             Ipucu(agacBekleyen, "Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır.");
 
+            // u88: Faturalar (fatura kartı) sekmesi: faturalar ve ağaç aynı sekme sırasında
+            var faturaSekme = U.Dugme(ust, "Faturalar", () => { agacAcik = false; panelOpen = false; FaturaKagidiniAc(); }, "kucuk-dg");
+            faturaSekme.style.marginRight = 8;
+            agacFaturaSekme = faturaSekme;
             // Aynı menünün diğer sekmeleri (Finans, Grafik): ağaç tam ekran olduğu için sekmeler burada
             var grup = MenuGroups[GroupIndexOf(Tab.Gelistirmeler)];
             for (int i = 0; i < grup.tabs.Length; i++)
@@ -779,6 +783,7 @@ namespace KuryeTycoon
             }
             if (agacPerde == null) UiAgacKur();
             U.Goster(agacPerde, true);
+            if (agacFaturaSekme != null) U.Goster(agacFaturaSekme, FaturaKagidiAcilabilir);
             // Ortada bir kutu (onay, olay kartı) açıkken ağaç tıklanmaz ama soluklaşmaz
             agacPerde.pickingMode = UiSerbest ? PickingMode.Position : PickingMode.Ignore;
             float t = Time.unscaledTime;

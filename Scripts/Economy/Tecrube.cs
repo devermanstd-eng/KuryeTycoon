@@ -178,6 +178,45 @@ namespace KuryeTycoon
             return p;
         }
 
+        /// <summary>u88: iflastan sonra kurulum ekranı rozet panosunu kendiliğinden açar (bir kez). Kayda girmez.</summary>
+        public static bool PanoyuAc;
+
+        /// <summary>
+        /// u88 (Bills Must Be Paid'deki "Reset points"): alınmış rozetlerin ve marka geliştirmelerinin bedeli geri verilir, hepsi sıfırlanır.
+        /// Döndürdüğü: geri gelen puan.
+        /// </summary>
+        public static long Sifirla()
+        {
+            var v = Veri;
+            long geri = 0;
+            for (int i = 0; i < v.rozet.Length && i < RozetBedeli.Length; i++)
+                if (v.rozet[i]) { geri += RozetBedeli[i]; v.rozet[i] = false; }
+            var m = Marka.Veri;
+            for (int p = 0; p < m.seviye.Length; p++)
+            {
+                for (int lv = 0; lv < m.seviye[p]; lv++) geri += 30L << lv;
+                m.seviye[p] = 0;
+            }
+            v.puan += geri;
+            Kaydet();
+            Marka.KaydetDisaridan();
+            return geri;
+        }
+
+        /// <summary>Harcanmış puan (alınmış rozetler + marka geliştirmeleri): panoda gösterilir.</summary>
+        public static long Harcanan
+        {
+            get
+            {
+                var v = Veri;
+                long h = 0;
+                for (int i = 0; i < v.rozet.Length && i < RozetBedeli.Length; i++) if (v.rozet[i]) h += RozetBedeli[i];
+                var m = Marka.Veri;
+                for (int p = 0; p < m.seviye.Length; p++) for (int lv = 0; lv < m.seviye[p]; lv++) h += 30L << lv;
+                return h;
+            }
+        }
+
         public static string Ozet =>
             $"{Veri.puan} tecrübe puanı · {Veri.dongu}. döngü" + (Veri.enIleriFatura > 0 ? $" · en iyi döngü {Veri.enIleriFatura} fatura" : "");
     }

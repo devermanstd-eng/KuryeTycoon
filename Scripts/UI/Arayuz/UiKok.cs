@@ -62,7 +62,7 @@ namespace KuryeTycoon
         bool UiAktif => uiHazir;
 
         bool UiSerbest =>
-            (EventManager.I == null || EventManager.I.Current == null) && !pauseMenuOpen && !ConfirmOpen && !BigCardOpen;
+            (EventManager.I == null || EventManager.I.Current == null) && !pauseMenuOpen && !ConfirmOpen && !BigCardOpen && !faturaKagidiAcik;
 
         /// <summary>Update'ten: kurulum, ölçek, görünürlük ve yenileme.</summary>
         void UiGuncelle()
