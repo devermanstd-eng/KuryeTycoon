@@ -115,7 +115,8 @@ namespace KuryeTycoon
                 bool kilitli = !map.IsUnlocked(s.tile);
                 if (kilitli) { durum = "Kilitli"; renk = U.Soluk; }
                 else if (s.exclusive) { durum = $"Münhasır · {DukkanSadakati.Ad(s)} · {s.satisfaction:0}/100"; renk = U.Iyi; }
-                else if (s.contracted) { durum = $"Sözleşmeli · {DukkanSadakati.Ad(s)} · {s.satisfaction:0}/100"; renk = s.satisfaction < 40f ? U.Uyari : U.Iyi; }
+                else if (s.contracted) { durum = $"Sözleşmeli · {DukkanSadakati.Ad(s)} · {s.satisfaction:0}/100" + (DukkanSagligi.Zayif(s) ? $" · {DukkanSagligi.Durum(s)}" : ""); renk = s.satisfaction < 40f || DukkanSagligi.Zayif(s) ? U.Uyari : U.Iyi; }
+                else if (DukkanSagligi.Kapali(s)) { durum = "Kapandı"; renk = U.Kotu; }
                 else if (GameClock.I.Day < s.resignBlockedUntil) { durum = "Ayrıldı"; renk = U.Kotu; }
                 else { durum = $"Sözleşme yok · {Ft(s.def.contractCost)}"; renk = null; }
                 y.AcilirBaslik(s.Name, durum, renk, ac, tik);
@@ -261,7 +262,9 @@ namespace KuryeTycoon
                 y.KutularBitir();
                 if (agir != null) y.Uyari(agir);
                 var dukkan = s;
-                if (clock.Day < s.resignBlockedUntil)
+                if (DukkanSagligi.Kapali(s))
+                    y.Uyari($"Battı ve kapandı; {clock.DateOf(s.resignBlockedUntil)} civarında yerine yeni bir işletme açılır.");
+                else if (clock.Day < s.resignBlockedUntil)
                     y.Uyari($"Seninle çalışmayı bıraktı; {clock.DateOf(s.resignBlockedUntil)} tarihinden sonra yeniden teklif edebilirsin.");
                 else
                     y.Dugme($"Sözleşme imzala — {Ft(s.def.contractCost)}", () => ConfirmIfExpensive(dukkan.def.contractCost, "Sözleşme imzala",

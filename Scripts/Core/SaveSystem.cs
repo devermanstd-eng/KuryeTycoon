@@ -74,6 +74,11 @@ namespace KuryeTycoon
         public int oncelikDegisimGunu = -999;
         public float sadakat = -1f;            // dükkan sadakati (eski kayıtlarda -1: sözleşme yaşından tahmin)
         public int seviye;                     // ortaklık seviyesi (DukkanSeviyesi; eski kayıtlarda 0)
+        public float kasa = -1f;               // dükkânın mali durumu (DukkanSagligi; eski kayıtlarda -1: 70)
+        public float gunlukOrt = -1f;
+        public bool batmaUyarildi;
+        public int kapanisGunu = -1, destekBitis = -1;
+        public float destekKomisyon;
     }
 
     [System.Serializable]
@@ -469,7 +474,9 @@ namespace KuryeTycoon
                     contractStartDay = s.contractStartDay, contractEndDay = s.contractEndDay, monthOrders = s.monthOrders,
                     lastMonthOrders = s.lastMonthOrders, negotiateCooldownUntil = s.negotiateCooldownUntil,
                     resignBlockedUntil = s.resignBlockedUntil, oncelikli = s.oncelikli, oncelikDegisimGunu = s.oncelikDegisimGunu,
-                    sadakat = s.sadakat, seviye = s.seviye
+                    sadakat = s.sadakat, seviye = s.seviye,
+                    kasa = s.kasa, gunlukOrt = s.gunlukOrt, batmaUyarildi = s.batmaUyarildi, kapanisGunu = s.kapanisGunu,
+                    destekBitis = s.destekBitis, destekKomisyon = s.destekKomisyon
                 });
 
             foreach (var c in cm.Couriers)
@@ -528,6 +535,8 @@ namespace KuryeTycoon
                 s.contractStartDay = ss.contractStartDay; s.contractEndDay = ss.contractEndDay; s.monthOrders = ss.monthOrders;
                 s.lastMonthOrders = ss.lastMonthOrders; s.negotiateCooldownUntil = ss.negotiateCooldownUntil;
                 s.resignBlockedUntil = ss.resignBlockedUntil;
+                s.kasa = ss.kasa < 0f ? 70f : ss.kasa; s.gunlukOrt = ss.gunlukOrt; s.batmaUyarildi = ss.batmaUyarildi;
+                s.kapanisGunu = ss.kapanisGunu; s.destekBitis = ss.destekBitis; s.destekKomisyon = ss.destekKomisyon;
                 s.oncelikli = ss.oncelikli && s.contracted; s.oncelikDegisimGunu = ss.oncelikDegisimGunu;
                 s.sadakat = ss.sadakat >= 0f ? ss.sadakat : DukkanSadakati.EskiKayitTahmini(s, GameClock.I.Day);
                 s.seviye = Mathf.Max(0, ss.seviye);

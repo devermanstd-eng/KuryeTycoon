@@ -41,6 +41,14 @@ namespace KuryeTycoon
         public float todayLoss;            // (eski) günlük kayıp sınırı
         // Son günlerin hizmet karnesi (her gün %20 unutulur: ~5 günlük hafıza). Memnuniyet buna göre yavaşça değişir.
         public float perfOk, perfLate, perfCold, perfCancel, perfIncident;
+        // Dükkânın batması (DukkanSagligi.cs)
+        public float kasa = 70f;           // 0–100 dükkânın mali durumu: 35 altı zorlanıyor, 18 altı batmak üzere, 8 altı kapanabilir
+        public float gunlukOrt = -1f;      // senin üzerinden günlük sipariş ortalaması (son günler)
+        public int kasaSonAy = -1;         // dünkü ay sayacı (günlük farkı bulmak için; kayda girmez)
+        public bool batmaUyarildi;
+        public int kapanisGunu = -1;       // battığı gün (-1: açık); KapaliGun sonra yerine yeni işletme açılır
+        public int destekBitis = -1;       // komisyon indirimi desteğinin bittiği gün
+        public float destekKomisyon;       // destek süresince indirilen komisyon (bitince geri eklenir)
         public bool own;                   // kendi marketin (dark store): komisyon yok, satışın tamamı senin, stok senin
         public bool kargo;                 // kargo deposu (KargoAnlasmasi): siparişleri kargo şirketi verir, sepet yok
         public bool isletme;               // işletme teslimatı ortağı (IsletmeTeslimati); kargo da işaretli (sepetsiz, komisyonsuz)
