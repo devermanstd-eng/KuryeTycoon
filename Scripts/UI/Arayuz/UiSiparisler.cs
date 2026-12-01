@@ -156,7 +156,7 @@ namespace KuryeTycoon
                 }, s => s.kok, (s, o) =>
                 {
                     string kim = o.courier != null ? o.courier.ShortName : o.robot ? "robot" : "-";
-                    string ek = o.keptByCourier ? " · müşteriye ulaşılamadı" : o.deliveredCold ? " · soğuk" : o.dolap ? " · dolaba" : o.batched ? " · toplu" : "";
+                    string ek = o.keptByCourier ? " · müşteriye ulaşılamadı" : o.deliveredCold ? " · " + SicakYemek.Etiket(o) : o.dolap ? " · dolaba" : o.batched ? " · toplu" : "";
                     string yildiz = o.keptByCourier ? "puan yok" : $"★{o.rating:0.0}";
                     U.Metin(s.yazi, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name} → {kim} · {GameData.KmText(o.distance)} · {yildiz} · kâr {Ft(o.Profit)}{ek}");
                     U.Renk(s.yazi, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.Soluk);

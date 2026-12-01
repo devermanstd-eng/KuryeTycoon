@@ -872,6 +872,7 @@ namespace KuryeTycoon
                 if (om.busyLostToday > om.yogunKacanToday) extra.Add($"{om.busyLostToday - om.yogunKacanToday} müşteri çevrimiçi kurye yokken \"şu an teslimat yok\" gördü");
                 if (om.heavyLostToday > 0) extra.Add($"{om.heavyLostToday} taşıyacak kurye yoktu");
                 if (om.menzilLostToday > 0) extra.Add($"{om.menzilLostToday} uzak sipariş menzile giden kurye olmadığı için kaçtı");
+                if (Telemetry.DayCold > 0) extra.Add(SicakYemek.RaporSatiri());
                 if (Dolandiricilik.TalepBugun > 0 || Dolandiricilik.SahteBugun > 0) extra.Add(Dolandiricilik.RaporSatiri());
                 if (extra.Count > 0) sb.Append(" · " + string.Join(" · ", extra));
             }

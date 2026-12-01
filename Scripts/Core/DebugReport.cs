@@ -41,11 +41,13 @@ namespace KuryeTycoon
 
         // Günlük teslimat kalitesi (gün sonunda StatsHistory'ye yazılır, sonra sıfırlanır)
         public static int DayLate, DayLate15, DayCold, DayDelivered;
+        public static int DayColdTezgah, DayColdHava;   // soğuk gidenlerden restoranda bekleyen / hava yüzünden (SicakYemek)
         public static float DayMinutes, DayAssignWait, DayPickupWait;
 
         public static void ResetDay()
         {
             DayLate = DayLate15 = DayCold = DayDelivered = 0;
+            DayColdTezgah = DayColdHava = 0;
             DayMinutes = DayAssignWait = DayPickupWait = 0f;
         }
 
@@ -78,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-01 u94 (dükkânın batması)";
+        public const string CodeVersion = "2026-12-01 u95 (sıcak yemek: tezgâh, hava, soğuk iadesi)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
