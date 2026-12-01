@@ -207,6 +207,7 @@ namespace KuryeTycoon
         public BolgeSave bolge;                // bölge müdürleri (eski kayıtlarda yok)
         public int[] filoMerkezi;              // bölge başına filo merkezi seviyesi (FiloMerkezi; eski kayıtlarda yok)
         public FaturaSave fatura;              // fatura döngüsü, kartlar, tefeci, kumar (u80; eski kayıtlarda yok)
+        public DolandiricilikSave dolandiricilik;   // iade politikası, kara liste, şaka adresleri (eski kayıtlarda yok)
     }
 
     // =====================================================================
@@ -454,7 +455,8 @@ namespace KuryeTycoon
                 kutlama = Kutlama.I != null ? Kutlama.I.Kaydet() : null,
                 bolge = BolgeMudurleri.I != null ? BolgeMudurleri.I.Kaydet() : null,
                 filoMerkezi = FiloMerkezi.Kaydet(),
-                fatura = Faturalar.I != null ? Faturalar.I.Kaydet() : null
+                fatura = Faturalar.I != null ? Faturalar.I.Kaydet() : null,
+                dolandiricilik = Dolandiricilik.Kaydet()
             };
 
             foreach (var s in CityMap.I.Shops)
@@ -536,6 +538,7 @@ namespace KuryeTycoon
             if (GunPlani.I != null) GunPlani.I.Yukle(d.gunPlani);
             GelisimAgaci.Yukle(d.agacBonuslari);
             FiloMerkezi.Yukle(d.filoMerkezi);
+            Dolandiricilik.Yukle(d.dolandiricilik);
             if (Abonelik.I != null) Abonelik.I.Yukle(d.abonelik);
             if (RestoranReklam.I != null) RestoranReklam.I.Yukle(d.reklam);
             if (Yatirim.I != null) Yatirim.I.Yukle(d.yatirim);

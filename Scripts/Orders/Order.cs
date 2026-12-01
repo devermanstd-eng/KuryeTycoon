@@ -98,6 +98,7 @@ namespace KuryeTycoon
         public bool issueResolved;
         public bool customerFault;     // gecikme müşterinin hatası: puan düşmez
         public bool keptByCourier;     // müşteriye ulaşılamadı, sipariş kuryede kaldı
+        public bool sahte;             // şaka siparişi: adreste kimse yok (Dolandiricilik.cs)
         public int priceDeclines;      // fiyatı beğenmeyip reddeden kurye sayısı
         public bool shopQueue;         // dükkanda sıra vardı
         public bool secondRound;       // uzun bekledi, reddedenlere tekrar (daha esnek) sorulur

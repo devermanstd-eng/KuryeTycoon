@@ -1,0 +1,194 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KuryeTycoon
+{
+    [System.Serializable]
+    public class DolandiricilikSave
+    {
+        public int politika;
+        public bool karaListe;
+        public float un;
+        public List<Vector2Int> adresler = new List<Vector2Int>();
+    }
+
+    /// <summary>
+    /// Dolandırıcılık ve iade:
+    ///  • Teslimattan sonra bazı müşteriler "gelmedi / eksik geldi" deyip iade ister. Bir kısmı haklı (kurye bir şeyi unuttu;
+    ///    dikkatsiz kuryede daha sık), bir kısmı yalan söylüyor; oyuncu hangisi olduğunu bilmez.
+    ///  • İade politikası (Siparişler ekranı): Esnek (her iadeyi öde; yalan iade ödendikçe "ün" yayılır, talepler artar),
+    ///    Kanıt iste (teslimat fotoğrafı: yalanların %80'i reddedilir, haklıların %25'i de reddedilip 1 yıldız verir),
+    ///    Sıkı (iade yok: para kaybı yok ama haklı müşteri 1 yıldız, reddedilen dolandırıcı da bazen kötü yorum bırakır).
+    ///  • Şaka siparişi: adreste kimse yok (nakitse para ödenmez, kartlıysa çalıntı kart). Kurye boşuna gider (yol parası yine
+    ///    ödenir, morali düşer), dükkâna ödeme ve gelir kaybedilir. Aynı adres tekrar sipariş verebilir; kara liste açıksa
+    ///    bilinen şaka adreslerinden sipariş alınmaz.
+    /// Durum (politika, kara liste, ün, bilinen adresler) kayda girer; sayaçlar günlük.
+    /// </summary>
+    public static class Dolandiricilik
+    {
+        public static readonly string[] PolitikaAdlari = { "Esnek", "Kanıt iste", "Sıkı" };
+
+        public static int Politika;          // 0 esnek · 1 kanıt iste · 2 sıkı
+        public static bool KaraListe;
+        static float un;                      // 0–1,5: yalan iadeler ödendikçe dolandırıcılar arasında yayılır
+        static readonly List<Vector2Int> adresler = new List<Vector2Int>();
+        static bool tekrarBekliyor;
+
+        public static int TalepBugun, OdenenBugun, ReddedilenBugun, SahteBugun, EngellenenBugun;
+        public static long KayipBugun;
+
+        const int EnFazlaAdres = 20;
+        static string Ft(long v) => GameData.Ft(v);
+
+        public static string PolitikaAciklama(int p)
+        {
+            switch (p)
+            {
+                case 1: return "Kanıt iste: kurye teslimat fotoğrafı çeker. Yalan iadelerin çoğu reddedilir; ama haklı müşterilerin bir kısmı da reddedilip kızar (itibar biraz düşer).";
+                case 2: return "Sıkı: hiç iade yok. Para kaybetmezsin ve dolandırıcılar azalır; ama haklı müşteriler kızar, itibar düşer.";
+                default: return "Esnek: her iadeyi ödersin. Müşteriler mutlu; ama yalan iadeler ödendikçe söz yayılır ve talepler artar.";
+            }
+        }
+
+        public static string BugunOzet()
+        {
+            if (TalepBugun == 0 && SahteBugun == 0 && EngellenenBugun == 0) return "Bugün iade talebi ya da şaka siparişi yok.";
+            var p = new List<string>();
+            if (TalepBugun > 0) p.Add($"{TalepBugun} iade talebi ({OdenenBugun} ödendi, {ReddedilenBugun} reddedildi)");
+            if (SahteBugun > 0) p.Add($"{SahteBugun} şaka siparişi");
+            if (EngellenenBugun > 0) p.Add($"kara liste {EngellenenBugun} siparişi engelledi");
+            return "Bugün: " + string.Join(" · ", p) + (KayipBugun > 0 ? $" · kayıp {Ft(KayipBugun)}" : "") +
+                   (un >= 0.3f ? " · dolandırıcılar platformunu konuşuyor (iade talepleri arttı)" : "");
+        }
+
+        public static string RaporSatiri() =>
+            $"{TalepBugun} iade talebi ({OdenenBugun} ödendi), {SahteBugun} şaka siparişi" + (KayipBugun > 0 ? $", kayıp {Ft(KayipBugun)}" : "");
+
+        // ================================================================== durum
+
+        public static void Sifirla()
+        {
+            Politika = 0; KaraListe = false; un = 0f; adresler.Clear(); tekrarBekliyor = false;
+            TalepBugun = OdenenBugun = ReddedilenBugun = SahteBugun = EngellenenBugun = 0; KayipBugun = 0;
+        }
+
+        public static DolandiricilikSave Kaydet() => new DolandiricilikSave
+        {
+            politika = Politika, karaListe = KaraListe, un = un, adresler = new List<Vector2Int>(adresler)
+        };
+
+        public static void Yukle(DolandiricilikSave s)
+        {
+            Sifirla();
+            if (s == null) return;
+            Politika = Mathf.Clamp(s.politika, 0, 2);
+            KaraListe = s.karaListe;
+            un = Mathf.Clamp(s.un, 0f, 1.5f);
+            if (s.adresler != null) adresler.AddRange(s.adresler);
+        }
+
+        /// <summary>Gece yarısı (OrderManager): sayaçlar sıfırlanır, ün söner (sıkı politikada daha hızlı).</summary>
+        public static void YeniGun()
+        {
+            TalepBugun = OdenenBugun = ReddedilenBugun = SahteBugun = EngellenenBugun = 0; KayipBugun = 0;
+            un *= Politika == 0 ? 0.98f : Politika == 1 ? 0.93f : 0.85f;
+        }
+
+        // ================================================================== şaka siparişi
+
+        /// <summary>Sipariş adresi seçilince: bilinen bir şaka adresi bazen yine sipariş verir.</summary>
+        public static Vector2Int AdresSec(Vector2Int tile)
+        {
+            tekrarBekliyor = false;
+            if (adresler.Count == 0 || Random.value >= Mathf.Min(0.08f, 0.015f * adresler.Count)) return tile;
+            tekrarBekliyor = true;
+            return adresler[Random.Range(0, adresler.Count)];
+        }
+
+        /// <summary>Kara liste açıksa bilinen şaka adreslerinden sipariş alınmaz.</summary>
+        public static bool Engelli(Vector2Int tile)
+        {
+            if (!KaraListe || !adresler.Contains(tile)) return false;
+            tekrarBekliyor = false;
+            EngellenenBugun++;
+            Telemetry.Add("Kaçan sipariş: kara listedeki adres");
+            return true;
+        }
+
+        /// <summary>Sipariş oluşunca: şaka siparişi mi (adreste kimse yok).</summary>
+        public static void SiparisOlustu(Order o)
+        {
+            bool tekrar = tekrarBekliyor;
+            tekrarBekliyor = false;
+            if (o == null || o.eczane || o.dolap) return;
+            float p = o.cashPay ? 0.006f : 0.002f;   // çoğu nakit; kartlısı çalıntı kartla
+            if (!tekrar && Random.value >= p * (1f + un)) return;
+            o.sahte = true;
+            o.noContact = false;
+            o.addressIssue = AddressIssue.EvdeYok;
+        }
+
+        /// <summary>Şaka siparişi kuryede kaldı (OrderManager.CompleteKept): kayıp, kurye morali, adres kaydı.</summary>
+        public static void SahteSonuc(Order o, Courier c)
+        {
+            long kayip = GameData.Round10(o.CompanyIncome + o.basket * 0.5f);   // gelir geri alınır, dükkânla yarı yarıya
+            EconomyManager.I.Spend(kayip, $"Şaka siparişi #{o.id} ({(o.cashPay ? "nakit ödenmedi" : "çalıntı kart")})", ExpenseCategory.Iade);
+            SahteBugun++;
+            KayipBugun += kayip;
+            Telemetry.Add("Şaka siparişi");
+            c.morale = Mathf.Max(0f, c.morale - 0.05f);
+            c.AddInbox($"#{o.id} şaka siparişiymiş, adreste kimse yoktu. Yol paran yine hesabına yazıldı.");
+            if (!adresler.Contains(o.customerTile))
+            {
+                adresler.Add(o.customerTile);
+                if (adresler.Count > EnFazlaAdres) adresler.RemoveAt(0);
+            }
+            EventManager.I.Notify($"#{o.id} şaka siparişiymiş: adreste kimse yok ({(o.cashPay ? "nakit ödenmedi" : "kart çalıntı çıktı")}). " +
+                                  $"Kayıp {Ft(kayip)}, {c.ShortName} boşuna gitti. " +
+                                  (KaraListe ? "Adres kara listeye alındı." : "Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez."));
+        }
+
+        // ================================================================== iade talebi
+
+        /// <summary>Her teslimattan sonra (EventManager.RollDeliveryIncident): iade talebi gelir mi, politika ne der.</summary>
+        public static void Teslimat(Order o, Courier c)
+        {
+            if (o == null || c == null || o.keptByCourier || o.sahte || o.dolap) return;
+            float yalanP = 0.010f * (1f + un);
+            float hakliP = 0.004f * (1f + (1f - c.care));
+            float r = Random.value;
+            bool yalan;
+            if (r < yalanP) yalan = true;
+            else if (r < yalanP + hakliP) yalan = false;
+            else return;
+
+            TalepBugun++;
+            long tutar = GameData.Round10(Mathf.Max(400f, o.basket * 0.3f));
+            bool ode;
+            switch (Politika)
+            {
+                case 1: ode = yalan ? Random.value < 0.2f : Random.value < 0.75f; break;
+                case 2: ode = false; break;
+                default: ode = true; break;
+            }
+
+            if (ode)
+            {
+                OdenenBugun++;
+                KayipBugun += tutar;
+                EconomyManager.I.Spend(tutar, $"İade #{o.id} (müşteri: \"{(yalan ? "gelmedi" : "eksik geldi")}\")", ExpenseCategory.Iade);
+                if (yalan) un = Mathf.Min(1.5f, un + (Politika == 0 ? 0.06f : 0.03f));
+                Telemetry.Add(yalan ? "İade: yalan talep ödendi" : "İade: haklı talep ödendi");
+                EventManager.I.NotifyQuiet($"#{o.id} müşterisi iade istedi, {Ft(tutar)} ödendi ({PolitikaAdlari[Politika]} politika).");
+            }
+            else
+            {
+                ReddedilenBugun++;
+                Itibar.Iptal(yalan ? (Politika == 2 ? 0.5f : 0.3f) : 1f);   // haklı müşteri 1 yıldız; dolandırıcı bazen kötü yorum
+                Telemetry.Add(yalan ? "İade: yalan talep reddedildi" : "İade: haklı talep reddedildi");
+                EventManager.I.NotifyQuiet($"#{o.id} müşterisinin iade talebi reddedildi ({PolitikaAdlari[Politika]} politika)" +
+                                           (yalan ? "." : "; müşteri haklıydı ve kızdı (itibar düştü)."));
+            }
+        }
+    }
+}

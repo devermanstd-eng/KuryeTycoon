@@ -13,7 +13,9 @@ namespace KuryeTycoon
     {
         class UiSiparisler : UiSekme
         {
-            U.Onay otoAta, karOncele;
+            U.Onay otoAta, karOncele, karaListe;
+            U.Secenekler iadePolitikasi;
+            Label iadeOzet;
             Label basitNot, yogunluk, kayipOzet, bekleyenBaslik, bekleyenBos, yoldaBaslik, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
             VisualElement kurumsalKap;
             U.Liste<int, KurumsalSiparisler.Teklif, KurumsalSatir> kurumsal;
@@ -64,6 +66,14 @@ namespace KuryeTycoon
                                   "kucuk", "uyari-renk");
                 yogunluk.style.marginTop = 4;
                 kayipOzet = U.Yazi(kok, "", "kucuk", "soluk");
+
+                // Dolandırıcılık ve iade (Dolandiricilik.cs)
+                var iadeBaslik = U.Yazi(kok, "İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):", "kucuk", "soluk");
+                iadeBaslik.style.marginTop = 8;
+                iadePolitikasi = U.SecenekEkle(kok, Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => Dolandiricilik.Politika = v);
+                ui.Ipucu(iadePolitikasi.kok, () => Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
+                karaListe = U.OnayEkle(kok, "Kara liste: şaka sipariş veren adreslerden sipariş alma", () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
+                iadeOzet = U.Yazi(kok, "", "kucuk", "soluk");
                 kayipOzet.style.marginTop = 4;
                 ui.Ipucu(kayipOzet, () =>
                 {
@@ -294,6 +304,9 @@ namespace KuryeTycoon
                 var om = OrderManager.I;
                 if (om == null) return;
                 otoAta.Yenile();
+                iadePolitikasi.Yenile();
+                karaListe.Yenile();
+                U.Metin(iadeOzet, Dolandiricilik.BugunOzet());
                 bool akilli = UpgradeManager.I.SmartDispatch;
                 U.Goster(karOncele.kok, akilli);
                 if (akilli) karOncele.Yenile();
