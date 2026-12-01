@@ -121,7 +121,7 @@ namespace KuryeTycoon.EditorTools
             if (isik == null)
             {
                 bool var_ = false;
-                foreach (var l in Object.FindObjectsByType<Light>())
+                foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                     if (l.type == LightType.Directional && l.isActiveAndEnabled) var_ = true;
                 if (!var_)
                 {
