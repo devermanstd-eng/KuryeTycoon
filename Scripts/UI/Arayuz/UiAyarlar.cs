@@ -28,6 +28,10 @@ namespace KuryeTycoon
             static int EfektIndeksi(int secim) => secim == GrafikKalitesi.SecimAcik ? 1 : secim == GrafikKalitesi.SecimKapali ? 2 : 0;
             static int EfektSecimi(int indeks) => indeks == 1 ? GrafikKalitesi.SecimAcik : indeks == 2 ? GrafikKalitesi.SecimKapali : GrafikKalitesi.SecimKaliteyeGore;
 
+            // Kare sınırı şeridi: 30, 60, ekranın yenileme hızı, sınırsız
+            static int KareIndeksi(int secim) => secim == 30 ? 0 : secim == 60 ? 1 : secim == GrafikKalitesi.KareSinirsiz ? 3 : 2;
+            static int KareSecimi(int indeks) => indeks == 0 ? 30 : indeks == 1 ? 60 : indeks == 3 ? GrafikKalitesi.KareSinirsiz : GrafikKalitesi.KareEkran;
+
             protected override void Kur()
             {
                 sayfalar = U.SecenekEkle(Ust(), new[] { "Oyun", "Ekonomi", "Harita", "Gelişmiş" }, () => ui.settingsPage, v => { ui.settingsPage = v; Yenile(); });
@@ -191,6 +195,10 @@ namespace KuryeTycoon
                 string fps = GrafikOlcer.I != null && GrafikOlcer.I.Fps > 0f ? $" · şu an ~{GrafikOlcer.I.Fps:0} FPS" : "";
                 string oto = GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? $"Otomatik → {GrafikKalitesi.Adlar[GrafikKalitesi.Seviye]}" : GrafikKalitesi.Adlar[GrafikKalitesi.Seviye];
                 y.Kucuk(Gorsel3D.Active ? $"Geçerli: {oto}{fps}" : $"3D ışık kapalı (eski düz görünüm){fps}");
+                y.Kucuk($"Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {GrafikKalitesi.EkranHz} Hz; fazlası ekranda görünmez. " +
+                        "Sınırsız: ekran kartı hep tam güçte çalışır (dizüstü ısınır).");
+                y.Secim(new[] { "30", "60", $"Ekran ({GrafikKalitesi.EkranHz})", "Sınırsız" }, KareIndeksi(GrafikKalitesi.KareSiniriSecimi),
+                        v => GrafikKalitesi.KareSiniriSecimi = KareSecimi(v));
                 if (Gorsel3D.Active)
                 {
                     int ts = GrafikKalitesi.TiltShiftModu;

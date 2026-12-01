@@ -10,7 +10,7 @@ namespace KuryeTycoon
     /// Harita XY düzleminde; "yukarı" −Z (kameraya doğru). Binalar yola bakacak şekilde döndürülür.
     /// Paket modelleri repoya konmaz (Asset Store lisansı): Assets/Resources/SehirPaketi altına kopyalanır.
     /// </summary>
-    public class City3D : MonoBehaviour
+    public partial class City3D : MonoBehaviour
     {
         public static City3D I { get; private set; }
 
@@ -470,6 +470,7 @@ namespace KuryeTycoon
             pieces.Clear();
             bekleyenler.Clear();
             heightByTile.Clear();
+            KumeleriSifirla();
             ClearTintCache();
             lastGrow = -1f;
             Build();
@@ -507,6 +508,7 @@ namespace KuryeTycoon
 
             var rng = new System.Random(12345);
             SimgeBloklariniSec(map, shopTiles);
+            bool buyukPlan = CityMap.Organik && CityMap.Width * CityMap.Height > 12000;     // u65 şehri (144 × 134): parça sayısı ~2,6 katı
             for (int x = 0; x < CityMap.Width; x++)
             {
                 for (int y = 0; y < CityMap.Height; y++)
@@ -702,8 +704,9 @@ namespace KuryeTycoon
                             {
                                 // Müstakil ev: yola yakın küçük bina, arkasında bahçe ağacı
                                 var front = FrontDir(map, tile) * 0.14f;
-                                // Bölgeye özel evler (kocka ház, aile evi, bungalov, modern, ikiz) çoğunlukta; Londra/Avrupa evleri karışır
-                                if (own && (CityMap.Organik || rng.NextDouble() < 0.9) && BolgeBinasi(zone, tile, face, rng)) break;
+                                // Bölgeye özel evler (kocka ház, aile evi, bungalov, modern, ikiz) çoğunlukta; Londra/Avrupa evleri karışır.
+                                // Plandaki banliyö kareleri ('B') küçük banliyö evlerinin havuzundan
+                                if (own && (CityMap.Organik || rng.NextDouble() < 0.9) && BolgeBinasi(zone, tile, face, rng, EvAnahtari(tile))) break;
                                 if (own && ownHouses.Length > 0)
                                 {
                                     // Kendi evlerimizin bahçesi ve ağaçları modelin içinde
@@ -717,14 +720,16 @@ namespace KuryeTycoon
                                 else AddBox(tile, 0.55f, 0.18f + floors * 0.12f, CityMap.RoofColor(zone, x, y), null, false, front);
                                 AddTrees(tile, rng, 1, packTreesOk, -front * 2.2f, 0.12f);
                             }
-                            else if (CityMap.Organik && own && rng.NextDouble() < (AtolyeAyari.YalnizAtolye ? 0.92 : 0.7) && BolgeBinasi(zone, tile, face, rng)) { }
+                            else if (CityMap.Organik && own && rng.NextDouble() < (AtolyeAyari.YalnizAtolye ? 0.92 : 0.7) * ArkaArsaDolulugu(tile) &&
+                                     BolgeBinasi(zone, tile, face, rng, EvAnahtari(tile))) { }
                             else if (CityMap.Organik && BolgeHavuzu("ev") == null && own && ownHousesTum != null && ownHousesTum.Length > 0 && rng.NextDouble() < 0.15)
                             {
                                 // Organik şehirde bloklar düzensiz: yola değmeyen arsada da arka sıra ev (boş gri arsa kalmasın)
                                 var h = ownHousesTum[rng.Next(ownHousesTum.Length)];
                                 AddPrefab(h, tile, OwnFootprint(h, 0.97f), face, null, default, 0f, true, true);
                             }
-                            else AddTrees(tile, rng, 2 + rng.Next(2), packTreesOk);
+                            // u65: büyük planda bahçeli ev / banliyö arka arsası 390 → 1 474 kare; arsa başına bir ağaç az (2–3 → 1–2)
+                            else AddTrees(tile, rng, 2 + rng.Next(2) - (buyukPlan ? 1 : 0), packTreesOk);
                             break;
 
                         default: // eski şehir, kule bloklar, çarşı, kampüs
@@ -873,6 +878,8 @@ namespace KuryeTycoon
         Zone BinaBolgesi(Vector2Int t, Zone z)
         {
             if (!BinaBolgesiMi(z)) return z;
+            // Plan sürüm 2'de bölgeler zaten bütün (mahalleler adalara göre); düzleme ince çarşı caddesi şeritlerini silerdi
+            if (SehirPlani.Surum >= 2) return z;
             if (binaBolge == null) binaBolge = new Dictionary<Vector2Int, Zone>();
             if (binaBolge.TryGetValue(t, out var hazir)) return hazir;
             var say = new int[16];
@@ -889,6 +896,18 @@ namespace KuryeTycoon
             binaBolge[t] = sonuc;
             return sonuc;
         }
+
+        /// <summary>Ev karesinin havuzu: plandaki banliyö karesi ('B') ve banliyö havuzu varsa "banliyo", yoksa bölgenin kendi havuzu (null).</summary>
+        static string EvAnahtari(Vector2Int t) =>
+            CityMap.Organik && SehirPlani.ZoneHarf(t.x, t.y) == 'B' && BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+
+        /// <summary>
+        /// Yola değmeyen (arka) ev arsasına bina konma oranının çarpanı: planın yoğunluğuna göre (sürüm 2). Sık mahallede 1,
+        /// bahçeli evlerde ~0,65, banliyöde ~0,4: dışa doğru arka arsalar bahçe ve ağaç olur, şehir seyrelerek kıra karışır.
+        /// Eski planda (sürüm 1) hep 1.
+        /// </summary>
+        static float ArkaArsaDolulugu(Vector2Int t) =>
+            SehirPlani.Surum >= 2 ? Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1f, 7f, SehirPlani.Yogunluk(t.x, t.y))) : 1f;
 
         static string BolgeAnahtar(Zone z)
         {
@@ -949,6 +968,22 @@ namespace KuryeTycoon
         // şeridine biraz taşar; sıra evler bitişik görünür) ve binalar biraz daha uzun.
         const float AtolyeBoyCarpani = 1.32f;
         static bool AtolyeSehirOlcegi(string ad) => AtolyeAyari.YalnizAtolye && ad.StartsWith("Bolge_") && AtolyeAyari.AtolyeMi(ad);
+
+        /// <summary>
+        /// Model yokuşta: tabanı arsanın en alçak köşesine iner (yokuş yukarı tarafta biraz toprağa gömülür, havada kalmaz).
+        /// yari = arsanın yarı genişliği (kare); 0 ise yalnız merkez (ağaç, donatı).
+        /// </summary>
+        static float OturmaZ(float x, float y, float yari)
+        {
+            float z = Arazi.Z(x, y);
+            if (yari <= 0f) return z;
+            // −Z yukarı: en alçak zemin en büyük z
+            z = Mathf.Max(z, Arazi.Z(x - yari, y - yari));
+            z = Mathf.Max(z, Arazi.Z(x + yari, y - yari));
+            z = Mathf.Max(z, Arazi.Z(x - yari, y + yari));
+            z = Mathf.Max(z, Arazi.Z(x + yari, y + yari));
+            return z;
+        }
 
         /// <summary>Ad sıra ev şeridi mi ("..._atolye_s_&lt;bölge&gt;_m&lt;x0&gt;&lt;w&gt;_&lt;n&gt;"); öyleyse yuvası (x0, genişlik).</summary>
         static bool ModulYuvasi(string ad, out Vector2Int yuva)
@@ -1157,7 +1192,8 @@ namespace KuryeTycoon
             KirParselleriKur(map);
             KirCimenKur(map);
             var anchor = map.HQTile;
-            if (UsePack && UseRoads && roadStraight != null)
+            // Plan kırsalı veriyorsa (sürüm 2) şehir dışı yollar eğri: OrganikSehir3D çizer, kare parça döşenmez
+            if (UsePack && UseRoads && roadStraight != null && !CityMap.KirPlanli)
             {
                 foreach (var r in CityMap.CountryRoads)
                 {
@@ -1181,7 +1217,10 @@ namespace KuryeTycoon
             {
                 BanliyoKur(map, rng, packTreesOk);
                 KoyleriKur(map, rng, packTreesOk);
-                KirOrman.Kur(root, map, organikOrnek, koyNoktalari, 2026);
+                // Orman ve çalılar köy evlerine ve (plan kırsalı veriyorsa şehrin hemen dışındaki) yol boyu evlere girmesin
+                var kirDolu = new List<Vector2>(koyNoktalari);
+                if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
+                KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 Cim.Kur(root, map, banliyoEvleri);
             }
             int sira = 0;
@@ -1257,6 +1296,19 @@ namespace KuryeTycoon
 
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (w - 1)), Mathf.Max(-p.y, p.y - (h - 1)));
 
+            // Plan kırsalı veriyorsa (sürüm 2): yol boyu evlerin yeri ve yönü plandan (köy evlerini KoyleriKur koyar)
+            if (CityMap.KirPlanli)
+            {
+                var pe = SehirPlani.KirEvleri;
+                if (pe != null)
+                    for (int i = 0; i < pe.Sayi; i++)
+                    {
+                        if (pe.tur != null && i < pe.tur.Length && pe.tur[i] != 0) continue;
+                        Ev(new Vector2(pe.x[i], pe.y[i]), pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 90f * rng.Next(4));
+                    }
+                return;
+            }
+
             // 1) Kır yolları boyunca: iki yanda evler (şehirden uzaklaştıkça seyrek)
             foreach (var r in CityMap.CountryRoads)
             {
@@ -1318,6 +1370,37 @@ namespace KuryeTycoon
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (w - 1)), Mathf.Max(-p.y, p.y - (h - 1)));
             var dolu = new HashSet<Vector2Int>();
             int koy = 0, ev = 0;
+            // Plan kırsalı veriyorsa (sürüm 2): köy evleri (tur 1) ve köy kilisesi (tur 2) plandaki yerlerinde, yola dönük
+            if (CityMap.KirPlanli)
+            {
+                var pe = SehirPlani.KirEvleri;
+                if (pe == null || pe.tur == null) return;
+                for (int i = 0; i < pe.Sayi && i < pe.tur.Length; i++)
+                {
+                    if (pe.tur[i] == 0) continue;
+                    var q = new Vector2(pe.x[i], pe.y[i]);
+                    if (CityMap.KirNehirYakin(q, 0.6f)) continue;
+                    float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
+                    bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
+                    var prefab = kilise ? buyuk[rng.Next(buyuk.Length)] : evler[rng.Next(evler.Length)];
+                    AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
+                    koyNoktalari.Add(q);
+                    banliyoEvleri.Add(q);
+                    ev++;
+                    if (kilise) koy++;
+                    // Arka bahçede bir ağaç (evin arkası: baktığı yönün tersi)
+                    if (packTreesOk && rng.NextDouble() < 0.6)
+                    {
+                        float r = aci * Mathf.Deg2Rad;
+                        var arka = q + new Vector2(Mathf.Sin(r), -Mathf.Cos(r)) * (0.7f + (float)rng.NextDouble() * 0.3f);
+                        if (!CityMap.KirNehirYakin(arka, 0.4f) && !CityMap.KirYoluYakin(arka, 0.2f))
+                            AddPrefab(packTrees[rng.Next(packTrees.Length)], anchor, 0f, (float)rng.NextDouble() * 360f, null, arka - anchor,
+                                      0.35f + (float)rng.NextDouble() * 0.25f, false);
+                    }
+                }
+                if (ev > 0) Debug.Log($"Kurye Tycoon: kırda {koy} köy, {ev} köy evi (plandan).");
+                return;
+            }
             foreach (var r in CityMap.CountryRoads)
             {
                 float L = Vector2.Distance(r.a, r.b);
@@ -1474,7 +1557,8 @@ namespace KuryeTycoon
 
         static Texture2D KirDokusu(CityMap map, float x0, float y0, float w, float h, int durum)
         {
-            const int TW = 1536;
+            // u65: büyük planda (144 × 134 + kır payı = 232 kare) 1536 piksel kare başına 6,6 piksele düşerdi: 2048'e çıkar
+            int TW = w > 200f ? 2048 : 1536;
             int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 2048);
             var px = new Color32[TW * TH];
             float sx = w / TW, sy = h / TH;
@@ -1505,6 +1589,10 @@ namespace KuryeTycoon
                 var fc = Color.Lerp(f.c, KirTarlaTon[durum], KirTarlaKarisim[durum]);
                 bool yatay = ((fi * 7919) % 2) == 0;
                 float aralik = 0.38f + 0.08f * (fi % 3);
+                // Çokgen tarla (plan sürüm 2): ekin sıraları içindeki parsel dikdörtgeninin uzun kenarına paralel
+                bool cokgen = f.Cokgen;
+                float sa = 0f, ca = 1f;
+                if (cokgen) { sa = Mathf.Sin(f.aci * Mathf.Deg2Rad); ca = Mathf.Cos(f.aci * Mathf.Deg2Rad); }
                 int i0 = Mathf.Max(0, Mathf.FloorToInt((r.xMin - x0) / sx)), i1 = Mathf.Min(TW - 1, Mathf.CeilToInt((r.xMax - x0) / sx));
                 int j0 = Mathf.Max(0, Mathf.FloorToInt((r.yMin - y0) / sy)), j1 = Mathf.Min(TH - 1, Mathf.CeilToInt((r.yMax - y0) / sy));
                 for (int j = j0; j <= j1; j++)
@@ -1513,14 +1601,15 @@ namespace KuryeTycoon
                     for (int i = i0; i <= i1; i++)
                     {
                         float wx = x0 + (i + 0.5f) * sx;
-                        float kenar = Mathf.Min(Mathf.Min(wx - r.xMin, r.xMax - wx), Mathf.Min(wy - r.yMin, r.yMax - wy));
+                        float kenar = cokgen ? CityMap.TarlaIci(f, new Vector2(wx, wy))
+                                             : Mathf.Min(Mathf.Min(wx - r.xMin, r.xMax - wx), Mathf.Min(wy - r.yMin, r.yMax - wy));
                         if (kenar < 0f) continue;
                         int k = j * TW + i;
                         Color c;
                         if (kenar < 0.09f) c = (Color)px[k] * 0.8f;   // tarla kenarı: koyu çimen/çit izi
                         else
                         {
-                            float u = yatay ? wy - r.yMin : wx - r.xMin;
+                            float u = cokgen ? (wy - f.merkez.y) * ca - (wx - f.merkez.x) * sa + 100f : yatay ? wy - r.yMin : wx - r.xMin;
                             float serit = Mathf.Repeat(u / aralik, 1f) < 0.5f ? 0.9f : 1.04f;
                             float n = Mathf.PerlinNoise(wx * 0.35f + fi * 3.3f, wy * 0.35f + fi * 1.7f);
                             c = fc * (serit * (0.94f + 0.1f * n));
@@ -1569,13 +1658,26 @@ namespace KuryeTycoon
             {
                 fi++;
                 var r = f.r;
-                // Şehrin dikdörtgenine uzaklık
-                float dx = Mathf.Max(0f, Mathf.Max(-r.xMax, r.xMin - (CityMap.Width - 1)));
-                float dy = Mathf.Max(0f, Mathf.Max(-r.yMax, r.yMin - (CityMap.Height - 1)));
-                if (Mathf.Sqrt(dx * dx + dy * dy) > menzil) continue;
+                // Parselin oturacağı dikdörtgen: çokgen tarlada (plan sürüm 2) içine sığan eğik dikdörtgen, yoksa tarlanın kendisi
+                Vector2 pm = f.ParselMerkez, pb = f.ParselBoyut;
+                if (pb.x < 0.3f || pb.y < 0.3f) continue;
+                float uzak;
+                if (CityMap.KirPlanli) uzak = CityMap.KenteUzaklik(pm);          // şehir lekesine uzaklık
+                else
+                {
+                    // Şehrin dikdörtgenine uzaklık
+                    float dx = Mathf.Max(0f, Mathf.Max(-r.xMax, r.xMin - (CityMap.Width - 1)));
+                    float dy = Mathf.Max(0f, Mathf.Max(-r.yMax, r.yMin - (CityMap.Height - 1)));
+                    uzak = Mathf.Sqrt(dx * dx + dy * dy);
+                }
+                if (uzak > menzil) continue;
                 var prefab = KirSec(fi);
                 if (prefab == null) continue;
-                var inst = Instantiate(prefab, parent, false);
+                // Tutucu parsel merkezinde: model önce eksene paralel ölçeklenip oturtulur, sonra tutucu tarlanın açısına döndürülür
+                var tutucu = new GameObject("Parsel").transform;
+                tutucu.SetParent(parent, false);
+                tutucu.position = new Vector3(pm.x, pm.y, 0f);
+                var inst = Instantiate(prefab, tutucu, false);
                 inst.name = prefab.name;
                 bool cevir = ((fi * 2654435761u) >> 7) % 2 == 1;
                 inst.transform.localRotation = Quaternion.Euler(0f, 0f, cevir ? 180f : 0f) * Quaternion.Euler(-90f, 0f, 0f);
@@ -1583,21 +1685,22 @@ namespace KuryeTycoon
                 inst.transform.localScale = Vector3.one;
                 foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
                 var rs = inst.GetComponentsInChildren<Renderer>();
-                if (rs.Length == 0) { Destroy(inst); continue; }
+                if (rs.Length == 0) { Destroy(tutucu.gameObject); continue; }
                 var b = CombinedBounds(rs);
-                float ox = r.width / Mathf.Max(0.01f, b.size.x), oy = r.height / Mathf.Max(0.01f, b.size.y);
+                float ox = pb.x / Mathf.Max(0.01f, b.size.x), oy = pb.y / Mathf.Max(0.01f, b.size.y);
                 // FBX −90° X ile döndürülür: yerel X dünya X'i, yerel Z dünya Y'si, yerel Y yükseklik
                 inst.transform.localScale = new Vector3(ox, (ox + oy) * 0.5f, oy);
                 b = CombinedBounds(rs);
                 // Eksen karışırsa (FBX dönüşü) ölçeği dünya boyutuna göre düzelt
-                if (Mathf.Abs(b.size.x - r.width) > 0.05f || Mathf.Abs(b.size.y - r.height) > 0.05f)
+                if (Mathf.Abs(b.size.x - pb.x) > 0.05f || Mathf.Abs(b.size.y - pb.y) > 0.05f)
                 {
-                    var s = inst.transform.localScale;
-                    inst.transform.localScale = new Vector3(s.x * r.width / Mathf.Max(0.01f, b.size.x), s.y, s.z * r.height / Mathf.Max(0.01f, b.size.y));
+                    var sc = inst.transform.localScale;
+                    inst.transform.localScale = new Vector3(sc.x * pb.x / Mathf.Max(0.01f, b.size.x), sc.y, sc.z * pb.y / Mathf.Max(0.01f, b.size.y));
                     b = CombinedBounds(rs);
                 }
                 // Taban kır zemininin hemen üstünde (−Z yukarı: zeminin z'si +0,012)
-                inst.transform.position += new Vector3(r.center.x - b.center.x, r.center.y - b.center.y, 0.006f - b.max.z);
+                inst.transform.position += new Vector3(pm.x - b.center.x, pm.y - b.center.y, 0.006f - b.max.z);
+                if (f.Cokgen) tutucu.rotation = Quaternion.Euler(0f, 0f, f.aci);
                 foreach (var rr in rs)
                 {
                     rr.shadowCastingMode = GrafikKalitesi.ZeminGolgesi ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -1607,7 +1710,7 @@ namespace KuryeTycoon
                     for (int i = 0; i < mats.Length; i++) mats[i] = KirMalzemesi(mats[i]);
                     rr.sharedMaterials = mats;
                 }
-                kirParseller.Add(inst);
+                kirParseller.Add(tutucu.gameObject);
             }
             kirSonGuncelleme = -999f;
             KirGuncelle();
@@ -1669,7 +1772,23 @@ namespace KuryeTycoon
         static bool KirKaresi(int x, int y)
         {
             if (x < 0 || y < 0 || x >= CityMap.Width || y >= CityMap.Height) return true;
+            // Organik şehirde şehir zemini kentsel karelerin bir kare ötesine kadar uzanır: çayır parçaları yalnız saf kır karelerine
+            if (CityMap.Organik) return SehirPlani.SafKir(x, y);
             return CityMap.ZoneOf(x, y) == Zone.Country && !CityMap.RoadAt(x, y);
+        }
+
+        /// <summary>
+        /// Tarlanın parsel türü (model adının ön eki: "Kir_alan_ekin", "Kir_alan_surulmus" …): KirSec ile aynı tohum ve ağırlıklar.
+        /// CityMap tarlanın zemin rengini buna göre seçer (çokgen tarlada parselin çevresinde kalan pay parselle uyuşsun).
+        /// </summary>
+        public static string KirTuru(int fi)
+        {
+            float toplam = 0f;
+            foreach (var t in KirTurAgirlik) toplam += t.agirlik;
+            var rnd = new System.Random(fi * 7331 + 17);
+            float x = (float)rnd.NextDouble() * toplam;
+            foreach (var t in KirTurAgirlik) { if (x < t.agirlik) return t.on; x -= t.agirlik; }
+            return KirTurAgirlik[0].on;
         }
 
         /// <summary>Tarlaya parsel türü: tohumlu, ağırlıklı (her oyunda aynı tarlada aynı tür).</summary>
@@ -1929,6 +2048,7 @@ namespace KuryeTycoon
         void KarKabuguEkle(Renderer r)
         {
             if (r == null || r is ParticleSystemRenderer || r is SkinnedMeshRenderer || r.isPartOfStaticBatch) return;
+            if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) return;   // gölge modeli (u75): ekranda yok
             if (karKoku != null && r.transform.IsChildOf(karKoku)) return;
             if (CatiKaldir.KarYok(r.transform)) return;   // iç mekân (çatı kalkınca görünen) ve canlı figürler: içeriye kar yağmaz
             var mf = r.GetComponent<MeshFilter>();
@@ -1973,8 +2093,31 @@ namespace KuryeTycoon
             mr.sharedMaterial = karMalzeme;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = true;
+            LodaEkle(r, mr);
             go.SetActive(false);
             return go;
+        }
+
+        /// <summary>
+        /// (u72) Kar kabuğu kaynağıyla aynı LOD seviyesine girer: yoksa bir binanın yakın, hafif ve uzak modellerinin kabukları
+        /// aynı anda çizilir (kışın üç kat geometri).
+        /// </summary>
+        static void LodaEkle(Renderer kaynak, Renderer kabuk)
+        {
+            var lg = kaynak.GetComponentInParent<LODGroup>(true);
+            if (lg == null) return;
+            var lods = lg.GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+            {
+                var rs = lods[i].renderers;
+                if (rs == null || System.Array.IndexOf(rs, kaynak) < 0) continue;
+                var yeni = new Renderer[rs.Length + 1];
+                rs.CopyTo(yeni, 0);
+                yeni[rs.Length] = kabuk;
+                lods[i].renderers = yeni;
+                lg.SetLODs(lods);
+                return;
+            }
         }
 
         /// <summary>Yukarı bakan üçgenlerden (eğim [min, max) aralığında) kaydırılmış kar kabuğu.</summary>
@@ -2090,17 +2233,50 @@ namespace KuryeTycoon
             float duzeltme = ownModel ? 0f : FrontOffset;
             inst.transform.localRotation = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
 
+            // u75: içi olan binanın (gruplu) dükkân olmayan kopyası: çatısı kalkmaz, içi gösterilmez; parçalı yakın model yerine tek
+            // parça yakın model ("LOD0Tek", AtolyeUretici): 6 renderer ve ~110 alt mesh yerine 1 renderer ve ~30 alt mesh
+            var tekT = inst.transform.Find("LOD0Tek");
+            if (tekT != null)
+            {
+                Transform atilan = tekT;
+                var parcali = inst.transform.Find("LOD0");
+                var lg0 = inst.GetComponent<LODGroup>();
+                var tekR = tekT.GetComponent<Renderer>();
+                if (shop == null && parcali != null && lg0 != null && tekR != null)
+                {
+                    var lods0 = lg0.GetLODs();
+                    var yeni0 = new List<Renderer> { tekR };
+                    foreach (var r in lods0[0].renderers) if (r != null && !r.transform.IsChildOf(parcali)) yeni0.Add(r);   // gölge modeli
+                    lods0[0].renderers = yeni0.ToArray();
+                    lg0.SetLODs(lods0);
+                    tekT.gameObject.SetActive(true);
+                    tekT.name = "LOD0";
+                    atilan = parcali;
+                }
+                atilan.gameObject.SetActive(false);
+                atilan.SetParent(null, false);   // aşağıdaki GetComponentsInChildren onu görmesin (Destroy kare sonunda)
+                Destroy(atilan.gameObject);
+            }
             foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
             foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
             foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
             var renderers = inst.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) { Destroy(holder.gameObject); return; }
+            bool golgeModeli = inst.transform.Find("Golge") != null;
             foreach (var r in renderers)
             {
                 // Binalar gölge düşürür ve alır (güneş: Gorsel3D). 2D Renderer'da bu ayarların etkisi yok.
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                // u74: en uzak bina modeli (LOD2) gölge düşürmez: ekranda küçükken gölgesi seçilmiyor, ama her gölge kademesinde
+                // yeniden çiziliyordu (Yüksek'te 4 kademe)
+                // u75: gölge modeli olan binada ("Golge", AtolyeUretici.GolgeEkle) gölgeyi yalnız o düşürür, öteki parçalar düşürmez
+                if (r.name == "Golge" && r.transform.parent == inst.transform)
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                else
+                    r.shadowCastingMode = golgeModeli || (r.name == "LOD2" && r.transform.parent == inst.transform)
+                        ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 r.receiveShadows = true;
-                r.sortingOrder = 5;
+                // (u72) sortingOrder verilmez: 0 dışındaki sıra renderer'ı GPU Resident Drawer'ın dışında bırakır (her bina ayrı
+                // çizim komutu olur). Binalar opak ve derinlik testli: çizim sırası görüntüyü değiştirmez.
             }
 
             var b = CombinedBounds(renderers);
@@ -2119,7 +2295,8 @@ namespace KuryeTycoon
             // Kendi binalarımızın arsa levhasının üstü, yol kaldırımıyla aynı seviyede olsun (bina ne gömük ne havada)
             if (ownModel && !bolge) inst.transform.position += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
             // Araziye otur: tepelerde yukarıda, nehir kıyısında aşağıda (şehrin içi düz: 0)
-            if (CityMap.Organik) inst.transform.position += new Vector3(0f, 0f, Arazi.Z(holder.position.x, holder.position.y));
+            // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
+            if (CityMap.Organik) holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, ownModel ? footprint * 0.45f : 0f));
             // Aynı model her karede biraz farklı renkte (duvar, kapı, panjur, çatı): şehir tekrar eden kopyalar gibi görünmesin
             int seed = ownModel ? ((tile.x + 101) * 73856093 ^ (tile.y + 37) * 19349663 ^ (int)(offset.x * 1000f)) & 0x7fffffff : -1;
 
@@ -2142,6 +2319,7 @@ namespace KuryeTycoon
                     else BakkalCanli.Tak(inst, shop, catiKaldir);
                 }
             }
+            if (shop == null) KumeAdayi(holder, inst);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
         }
 
         // ---------- Renk: ortak malzeme kopyaları (performans) ----------
@@ -2191,7 +2369,7 @@ namespace KuryeTycoon
             int vs = seed % VaryCount;
             foreach (var r in rs)
             {
-                r.SetPropertyBlock(null);
+                // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
                 var orig = Originals(r);
                 var mats = new Material[orig.Length];
                 for (int i = 0; i < orig.Length; i++)
@@ -2245,7 +2423,7 @@ namespace KuryeTycoon
             if (seed >= 0) { TintVaried(rs, dark, seed); return; }
             foreach (var r in rs)
             {
-                r.SetPropertyBlock(null);
+                // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
                 var orig = Originals(r);
                 if (!dark) { r.sharedMaterials = orig; continue; } // malzemenin kendi rengi
                 // Kilitli bölge: her malzeme kendi renginin soluk hâli (düz gri değil)
@@ -2469,6 +2647,7 @@ namespace KuryeTycoon
             // Paket parçası: en üst yüzey zeminin hemen üstünde. Kendi parçalarımızda (lamba, trafik ışığı, ağaç var)
             // en üst nokta lambanın tepesi olur; onu hizalamak yolu zeminin altına gömüyordu. Onlarda asfalt yüzeyi (0,10 m) hizalanır.
             float z = IsOwnFlat(prefab.name) ? -b.max.z + OwnAsphalt * s - 0.002f : -0.002f - b.min.z;
+            if (CityMap.Organik) z += Arazi.Z(holder.position.x, holder.position.y);
             inst.transform.position += new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, z);
             pieces.Add(new Piece { t = holder, prefab = true, flat = true, tile = tile });
             Tint(renderers, !CityMap.I.IsUnlocked(tile));
@@ -2484,10 +2663,11 @@ namespace KuryeTycoon
         {
             var holder = Holder(shop != null ? shop.def.name + " (3D)" : hq ? "Merkez Ofis (3D)" : "Bina", tile, offset);
             holder.localScale = new Vector3(size.x, size.y, 0.001f);
+            if (CityMap.Organik) holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, size.x * 0.5f));
             var mf = holder.gameObject.AddComponent<MeshFilter>();
             var mr = holder.gameObject.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
-            mr.sortingOrder = 5; // zemin ve dükkan karelerinin üstünde, kurye ve müşterilerin altında
+            // (u72) sortingOrder yok: GPU Resident Drawer'a girsin (bkz. AddPrefab)
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
             mf.sharedMesh = BoxMesh();
@@ -2582,14 +2762,22 @@ namespace KuryeTycoon
             // kutunun boyu tasarımın kat sayısından (3 m kat + çatı); arsa 14 m, karede 0,97
             int kat = AtolyeUretici.KatSayisi(prefab);
             float h = Mathf.Max(0.06f, (kat * 3f + 1.2f) * (0.97f / 14f)) * OwnHeightBoost;
-            AddBoxR(tile, new Vector2(footprint * 0.62f, footprint * 0.62f), h, new Color(0.88f, 0.86f, 0.82f), null, false, offset, false);
+            // Kutu rengi bölgenin çatı / duvar tonuna yakın: şehir kurulurken uzaktan beyaz kutu ormanı görünmesin
+            var yerRenk = Color.Lerp(CityMap.RoofColor(CityMap.ZoneOf(tile), tile.x, tile.y), new Color(0.80f, 0.74f, 0.66f), 0.5f);
+            AddBoxR(tile, new Vector2(footprint * 0.62f, footprint * 0.62f), h, yerRenk, null, false, offset, false);
             var p = pieces[pieces.Count - 1];
             if (!bekleyenler.TryGetValue(prefab, out var l)) bekleyenler[prefab] = l = new List<Bekleyen>();
             if (bekleyenler.Count == 1 && l.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
             l.Add(new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, yer = p });
         }
 
-        /// <summary>Her karede ~10 ms: kameranın baktığı yere en yakın bekleyen şablonu kurar, kutuları gerçek binayla değiştirir.</summary>
+        // u72: şablonların mesh hesabı arka plan iş parçacıklarında (AtolyeUretici.ArkaPlandaHazirla); karede yalnız hesabı biten
+        // şablonların Mesh'i kurulur ve kopyaları yerleştirilir, ~KareButcesi ms'yi geçmeden. Eskiden bir şablonun hesabı ana iş
+        // parçacığında 30–80 ms sürüyordu ve süre sınırı ancak sonra bakılıyordu: şehir kurulurken oyun 10–15 FPS'e düşüyordu.
+        const float KareButcesiMs = 6f;
+        readonly List<(float d, GameObject sablon)> arkaPlanSira = new List<(float, GameObject)>();
+
+        /// <summary>Her karede: odağa yakın şablonların hesabını arka planda başlatır, hazır olanları birkaç ms içinde yerleştirir.</summary>
         void ArkaPlanAdim()
         {
             if (bekleyenler.Count == 0) return;
@@ -2597,34 +2785,60 @@ namespace KuryeTycoon
             Vector2 odak = default;
             bool odakVar = cam != null && MapCamera.I != null && MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out odak);
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            do
+
+            // şablonlar odağa uzaklıklarına göre (bir şablonun en yakın kopyası)
+            arkaPlanSira.Clear();
+            foreach (var kv in bekleyenler)
             {
-                GameObject enIyi = null;
-                float enYakin = float.MaxValue;
-                foreach (var kv in bekleyenler)
+                float d = 0f;
+                if (odakVar)
                 {
-                    float d = 0f;
-                    if (odakVar)
-                    {
-                        d = float.MaxValue;
-                        foreach (var e in kv.Value) d = Mathf.Min(d, (new Vector2(e.tile.x, e.tile.y) - odak).sqrMagnitude);
-                    }
-                    if (d < enYakin) { enYakin = d; enIyi = kv.Key; }
-                    if (!odakVar) break;
+                    d = float.MaxValue;
+                    foreach (var e in kv.Value) d = Mathf.Min(d, (new Vector2(e.tile.x, e.tile.y) - odak).sqrMagnitude);
                 }
-                if (enIyi == null) break;
-                var liste = bekleyenler[enIyi];
-                bekleyenler.Remove(enIyi);
-                AtolyeUretici.Hazirla(enIyi);
-                foreach (var e in liste)
+                arkaPlanSira.Add((d, kv.Key));
+            }
+            if (odakVar) arkaPlanSira.Sort((a, b) => a.d.CompareTo(b.d));
+
+            // en yakın birkaç şablonun hesabı arka planda (çekirdek sayısı kadar, ana iş parçacığına bir çekirdek bırakılır)
+            int esZamanli = Mathf.Clamp(SystemInfo.processorCount - 1, 1, 6);
+            int suren = 0;
+            foreach (var (_, sablon) in arkaPlanSira)
+            {
+                if (suren >= esZamanli) break;
+                if (!AtolyeUretici.ArkaPlandaHazirla(sablon)) suren++;
+            }
+
+            // hesabı biten şablonlar: mesh'ler kurulur, kopyalar odağa en yakından başlayarak yerleşir
+            bool degisti = false;
+            foreach (var (_, sablon) in arkaPlanSira)
+            {
+                if (sw.Elapsed.TotalMilliseconds >= KareButcesiMs) break;
+                if (!AtolyeUretici.HazirMi(sablon)) continue;
+                var liste = bekleyenler[sablon];
+                if (AtolyeUretici.Kurulmadi(sablon)) arkaPlanKurulan++;
+                AtolyeUretici.Hazirla(sablon);
+                // u65: büyük şehirde bir şablonun yüzlerce kopyası olabilir; hepsi tek karede yerleştirilirse oyun takılır. Odağa en
+                // yakın kopyadan başlanır; süre dolunca kalanlar listede bekler (şablon artık hazır: sonraki karelerde yalnız kopyalanır).
+                if (odakVar && liste.Count > 1)
                 {
+                    var o = odak;
+                    liste.Sort((a, b) => (new Vector2(b.tile.x, b.tile.y) - o).sqrMagnitude.CompareTo((new Vector2(a.tile.x, a.tile.y) - o).sqrMagnitude));
+                }
+                while (liste.Count > 0)
+                {
+                    var e = liste[liste.Count - 1];      // sıralıysa en yakın sonda
+                    liste.RemoveAt(liste.Count - 1);
                     pieces.Remove(e.yer);
                     if (e.yer.t != null) Destroy(e.yer.t.gameObject);
-                    AddPrefab(enIyi, e.tile, e.footprint, e.face, null, e.offset, e.targetHeight, e.registerHeight, e.own);
+                    AddPrefab(sablon, e.tile, e.footprint, e.face, null, e.offset, e.targetHeight, e.registerHeight, e.own);
+                    if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
+                    else degisti = true;
+                    if (sw.Elapsed.TotalMilliseconds >= KareButcesiMs) break;
                 }
-                arkaPlanKurulan++;
-            } while (bekleyenler.Count > 0 && sw.ElapsedMilliseconds < 10);
-            lastGrow = -1f;      // yeni parçalar yükselme oranını ve görünürlüğünü alsın
+                if (liste.Count == 0) bekleyenler.Remove(sablon);
+            }
+            if (degisti) lastGrow = -1f;      // yeni parçalar yükselme oranını ve görünürlüğünü alsın
             if (bekleyenler.Count == 0)
             {
                 Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn)");
@@ -2638,6 +2852,7 @@ namespace KuryeTycoon
         {
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
             ArkaPlanAdim();
+            KumeAdim();
             KirGuncelle();
             SehirMevsimGuncelle();
             if (CityMap.I.UnlockLevel != lastUnlock || ContractCount() != lastContracts) Refresh(true);
@@ -2645,16 +2860,20 @@ namespace KuryeTycoon
             float g = MapCamera.I.Tilt01;
             if (Mathf.Abs(g - lastGrow) < 0.001f) return;
             lastGrow = g;
+            foreach (var p in pieces) ParcaBuyut(p, g);
+        }
+
+        /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>
+        static void ParcaBuyut(Piece p, float g)
+        {
+            if (p.t == null) return;
             bool show = g > 0.01f;
-            foreach (var p in pieces)
-            {
-                if (p.t.gameObject.activeSelf != show) p.t.gameObject.SetActive(show);
-                if (!show) continue;
-                var s = p.t.localScale;
-                // Kutu: birim kutu boyu kadar uzatılır. Paket modeli: zaten doğru boyda, sadece yükselme oranı.
-                if (p.flat) continue;
-                p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * g));
-            }
+            if (p.t.gameObject.activeSelf != show) p.t.gameObject.SetActive(show);
+            if (!show) return;
+            // Kutu: birim kutu boyu kadar uzatılır. Paket modeli: zaten doğru boyda, sadece yükselme oranı.
+            if (p.flat) return;
+            var s = p.t.localScale;
+            p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * g));
         }
     }
 }

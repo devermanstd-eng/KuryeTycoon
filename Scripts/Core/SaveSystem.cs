@@ -73,6 +73,7 @@ namespace KuryeTycoon
         public bool oncelikli;                 // öncelikli hazırlık anlaşması (eski kayıtlarda yok)
         public int oncelikDegisimGunu = -999;
         public float sadakat = -1f;            // dükkan sadakati (eski kayıtlarda -1: sözleşme yaşından tahmin)
+        public int seviye;                     // ortaklık seviyesi (DukkanSeviyesi; eski kayıtlarda 0)
     }
 
     [System.Serializable]
@@ -192,6 +193,7 @@ namespace KuryeTycoon
         public KargoSave kargo;                // kargo deposu ve sayıları (eski kayıtlarda yok)
         public GunPlaniSave gunPlani;          // grip dalgası (eski kayıtlarda yok)
         public int sehirNo;                    // Marka: oyunun şehri (0 = Northbrook; eski kayıtlarda 0)
+        public string sehirPlani;              // organik şehir planının kimliği (SehirPlani.Kimlik: sürüm:tohum:boyut; eski kayıtlarda boş)
         public long kayitUtc;                  // kaydın gerçek zamanı (UTC tick): oyun kapalıyken kazanç için
         public List<string> agacBonuslari;     // gelişim ağacında alınan küçük düğümler (eski kayıtlarda yok)
         public AbonelikSave abonelik;          // abonelik (eski kayıtlarda yok)
@@ -203,6 +205,7 @@ namespace KuryeTycoon
         public ArGeSave arge;                  // Ar-Ge (eski kayıtlarda yok)
         public KutlamaSave kutlama;            // seri ve rekorlar (eski kayıtlarda yok)
         public BolgeSave bolge;                // bölge müdürleri (eski kayıtlarda yok)
+        public int[] filoMerkezi;              // bölge başına filo merkezi seviyesi (FiloMerkezi; eski kayıtlarda yok)
     }
 
     // =====================================================================
@@ -437,6 +440,7 @@ namespace KuryeTycoon
                 kargo = KargoAnlasmasi.I != null ? KargoAnlasmasi.I.Kaydet() : null,
                 gunPlani = GunPlani.I != null ? GunPlani.I.Kaydet() : null,
                 sehirNo = Marka.AktifSehir,
+                sehirPlani = CityMap.Organik ? SehirPlani.Kimlik : "",
                 kayitUtc = System.DateTime.UtcNow.Ticks,
                 agacBonuslari = GelisimAgaci.Kaydet(),
                 abonelik = Abonelik.I != null ? Abonelik.I.Kaydet() : null,
@@ -447,7 +451,8 @@ namespace KuryeTycoon
                 mutfak = SanalMutfak.I != null ? SanalMutfak.I.Kaydet() : null,
                 arge = ArGe.I != null ? ArGe.I.Kaydet() : null,
                 kutlama = Kutlama.I != null ? Kutlama.I.Kaydet() : null,
-                bolge = BolgeMudurleri.I != null ? BolgeMudurleri.I.Kaydet() : null
+                bolge = BolgeMudurleri.I != null ? BolgeMudurleri.I.Kaydet() : null,
+                filoMerkezi = FiloMerkezi.Kaydet()
             };
 
             foreach (var s in CityMap.I.Shops)
@@ -460,7 +465,7 @@ namespace KuryeTycoon
                     contractStartDay = s.contractStartDay, contractEndDay = s.contractEndDay, monthOrders = s.monthOrders,
                     lastMonthOrders = s.lastMonthOrders, negotiateCooldownUntil = s.negotiateCooldownUntil,
                     resignBlockedUntil = s.resignBlockedUntil, oncelikli = s.oncelikli, oncelikDegisimGunu = s.oncelikDegisimGunu,
-                    sadakat = s.sadakat
+                    sadakat = s.sadakat, seviye = s.seviye
                 });
 
             foreach (var c in cm.Couriers)
@@ -497,6 +502,17 @@ namespace KuryeTycoon
 
             // Harita: bölge ve dükkan sözleşmeleri
             CityMap.I.RestoreUnlockLevel(d.unlockLevel);
+            // Kayıt başka bir şehir planıyla alınmışsa (plan yeniden üretildi): dükkânlar bu haritada tohumla yeniden dağıtılır,
+            // kayıttaki depo / market / mutfak yerleri geçersizse en yakın boş dükkân yerine taşınır (CityMap.AddOwnShop);
+            // sözleşmeler ada göre eşleşir, kuryeler merkez ofisten başlar. Oyuncuya haber verilir.
+            bool planDegisti = CityMap.Organik && (d.sehirPlani ?? "") != SehirPlani.Kimlik;
+            if (planDegisti)
+            {
+                Debug.LogWarning($"Kurye Tycoon: kayıt başka bir şehir planıyla alınmış (kayıt: \"{d.sehirPlani}\", şimdi: \"{SehirPlani.Kimlik}\"). " +
+                                 "Dükkân ve depo yerleri yeni haritaya göre yeniden yerleşti.");
+                if (EventManager.I != null)
+                    EventManager.I.Notify("Şehrin haritası yenilendi: dükkânlar ve depoların yeni adreslerine taşındı. Sözleşmelerin, kuryelerin ve kasan aynı.");
+            }
             foreach (var ss in d.shops)
             {
                 string ad = GameData.GuncelDukkanAdi(ss.name);   // eski kayıt: dükkan adları değişti
@@ -510,12 +526,14 @@ namespace KuryeTycoon
                 s.resignBlockedUntil = ss.resignBlockedUntil;
                 s.oncelikli = ss.oncelikli && s.contracted; s.oncelikDegisimGunu = ss.oncelikDegisimGunu;
                 s.sadakat = ss.sadakat >= 0f ? ss.sadakat : DukkanSadakati.EskiKayitTahmini(s, GameClock.I.Day);
+                s.seviye = Mathf.Max(0, ss.seviye);
             }
             if (DarkStore.I != null) DarkStore.I.RestoreSave(d.darkStore);
             if (HizmetSeviyeleri.I != null) HizmetSeviyeleri.I.Yukle(d.hizmet);
             if (KargoAnlasmasi.I != null) KargoAnlasmasi.I.Yukle(d.kargo);
             if (GunPlani.I != null) GunPlani.I.Yukle(d.gunPlani);
             GelisimAgaci.Yukle(d.agacBonuslari);
+            FiloMerkezi.Yukle(d.filoMerkezi);
             if (Abonelik.I != null) Abonelik.I.Yukle(d.abonelik);
             if (RestoranReklam.I != null) RestoranReklam.I.Yukle(d.reklam);
             if (Yatirim.I != null) Yatirim.I.Yukle(d.yatirim);
@@ -573,6 +591,11 @@ namespace KuryeTycoon
             if (d.feed != null) EventManager.I.Feed.AddRange(d.feed);
             if (Guide.I != null) Guide.I.RestoreSave(d.guide);
             if (CityEvents.I != null) CityEvents.I.RestoreSave(d.cityEvents);
+            // Plan değiştiyse (ör. u64 90 × 88 → u65 144 × 134): süren şehir etkinliğinin kayıtlı yeri eski haritanın karesidir
+            // (eski meydan / park); yeni haritada rastgele bir sokağa düşmesin diye yeni meydana taşınır.
+            if (planDegisti && CityEvents.I != null)
+                foreach (var etkinlik in CityEvents.I.Events)
+                    if (etkinlik != null && etkinlik.HasSpot) { etkinlik.spotX = CityMap.PlazaCenter.x; etkinlik.spotY = CityMap.PlazaCenter.y; }
             if (CrisisManager.I != null) CrisisManager.I.RestoreSave(d.crisis);
             if (CourierMessages.I != null) CourierMessages.I.RestoreSave(d.messages);
             Telemetry.Restore(d.telemetry);   // null / eski kayıt: rehber yok, menüler şarta göre açılır

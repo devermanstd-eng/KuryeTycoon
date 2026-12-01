@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace KuryeTycoon
@@ -15,17 +16,30 @@ namespace KuryeTycoon
     ///    _Ic [altında _Ampul, _Poset], _Kepenk) + LOD1; içi olmayan modelde LOD0 / LOD1 tek mesh. CatiKaldir, DukkanCanli ve
     ///    GeceIsiklari değişmeden çalışır.
     ///  • Süre ölçülür: <see cref="SureyiYaz"/> şehir kurulunca toplamı Console'a yazar.
+    ///  • u72: bina mesh'lerinin hesabı (yerleşim, yüzeyler, kalem çizgileri) <see cref="ArkaPlandaHazirla"/> ile arka plan iş
+    ///    parçacığında yapılır; ana iş parçacığında (<see cref="Hazirla"/>) yalnız Mesh ve GameObject kurulur. Eskiden bir model
+    ///    30–80 ms ana iş parçacığını tutuyordu, şehir kurulurken oyun 10–15 FPS'e düşüyordu.
     /// </summary>
     public static class AtolyeUretici
     {
-        const float LodGecis = 0.08f;      // BlenderBinaKurulum ile aynı
+        // u74: 0,08 → 0,15. En yakın model (LOD0) binada 6–8 ayrı parça ve on binlerce üçgen; 0,08'de orta yakınlıkta ekrandaki
+        // binaların çoğu LOD0'dı (28.11: 23 bin görünür LOD0 parçası, karede 950 bin çizim).
+        const float LodGecis = 0.15f;
         const float UzakGecis = 0.025f;    // ağaç / çalı: bu ekran payının altında en uzak görünüm (LOD2)
+        // u72: bina bu ekran payının altında basit modelle (AtolyeKurucu.UzakBinaVeri) çizilir. Tam şehirde ekran 75–90 milyon
+        // üçgendi; uzaktaki binanın "hafif" modeli bile binlerce üçgen. Yükseltmek ayrıntıyı uzağa taşır, FPS düşer.
+        public const float UzakBinaGecis = 0.05f;   // u74: 0,03 → 0,05 (Yüksek'te 5 bin bina hâlâ "hafif" modeldeydi, karede 450 bin çizim)
         // Şablondaki çocuk sırası (adlar "<ad>_<grup>"): CatiKaldir "_Cati" ve "_Ic" ile biten çocukları arar
         static readonly string[] GrupSirasi = { "Govde", "Duvar_On", "Duvar_Sag", "Duvar_Arka", "Duvar_Sol", "Cati", "Ic", "Ampul", "Poset", "Kepenk" };
 
         static Transform kok;
         static List<GameObject> binalar, agaclar, donatilar;
+        static Dictionary<string, List<GameObject>> nehir;      // tür ("tekne", "ordek", "kugu", "sazlik" ...) → şablonlar
         static readonly Dictionary<GameObject, BinaTasarimi> bekleyen = new Dictionary<GameObject, BinaTasarimi>();
+        // arka planda hesaplanan ham mesh verileri (yalnız ana iş parçacığı okur / yazar; görevin içi bu sözlüğe dokunmaz)
+        static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
+        /// <summary>Arka plan iş parçacığı kullanılabilir mi (WebGL'de yok).</summary>
+        static bool IsParcacigiVar => Application.platform != RuntimePlatform.WebGLPlayer && SystemInfo.processorCount > 1;
         static double toplamMs;
         static int kurulan, ucgen;
 
@@ -33,8 +47,9 @@ namespace KuryeTycoon
         static void OyunBasi()
         {
             // Alan yeniden yüklenmese de (Enter Play Mode ayarı) eski oyunun yok edilmiş şablonları kullanılmasın
-            kok = null; binalar = null; agaclar = null; donatilar = null;
+            kok = null; binalar = null; agaclar = null; donatilar = null; nehir = null;
             bekleyen.Clear();
+            hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
         }
 
@@ -119,8 +134,20 @@ namespace KuryeTycoon
             if (sablon == null || bekleyen.Count == 0) return;
             if (!bekleyen.TryGetValue(sablon, out var t)) return;
             bekleyen.Remove(sablon);
+            AtolyeKurucu.HamBina ham = null;
+            if (hazirlik.TryGetValue(sablon, out var gorev))
+            {
+                hazirlik.Remove(sablon);
+                // bitmediyse burada beklenir (City3D yalnız bitenleri ister); hata verdiyse aşağıda aynı iş ana iş parçacığında denenir
+                try { ham = gorev.Result; }
+                catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: '" + sablon.name + "' arka planda kurulamadı, yeniden deneniyor: " + ex.GetBaseException().Message); }
+            }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            try { Doldur(sablon, t, true); }
+            try
+            {
+                if (ham != null) DoldurHam(sablon, ham, true);
+                else Doldur(sablon, t, true);
+            }
             catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + sablon.name + "' kurulamadı: " + ex); }
             sw.Stop();
             toplamMs += sw.Elapsed.TotalMilliseconds;
@@ -136,6 +163,32 @@ namespace KuryeTycoon
             try { Doldur(go, t, true); }
             catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + go.name + "' kurulamadı: " + ex); Yok(go); return null; }
             return go;
+        }
+
+        /// <summary>
+        /// Şablonun ham mesh verisini arka plan iş parçacığında hesaplamaya başlar (başlamışsa bir şey yapmaz). true: şablon
+        /// <see cref="Hazirla"/> için hazır (hesap bitti, zaten kurulu ya da atölye şablonu değil); false: hesap sürüyor.
+        /// </summary>
+        public static bool ArkaPlandaHazirla(GameObject sablon)
+        {
+            if (sablon == null || !bekleyen.TryGetValue(sablon, out var t)) return true;
+            if (hazirlik.TryGetValue(sablon, out var gorev)) return gorev.IsCompleted;
+            if (!IsParcacigiVar || AtolyeKurucu.Kut == null) return true;   // Hazirla eski yoldan kurar
+            hazirlik[sablon] = Task.Run(() => AtolyeKurucu.HamKur(t, true));
+            return false;
+        }
+
+        /// <summary>Şablon <see cref="Hazirla"/> için hazır mı (yeni hesap başlatmaz).</summary>
+        public static bool HazirMi(GameObject sablon)
+        {
+            if (sablon == null || !bekleyen.ContainsKey(sablon)) return true;
+            return hazirlik.TryGetValue(sablon, out var gorev) ? gorev.IsCompleted : !IsParcacigiVar;
+        }
+
+        /// <summary>Arka planda hesabı başlamış, henüz bitmemiş şablon sayısı.</summary>
+        public static int SurenHazirlik
+        {
+            get { int n = 0; foreach (var g in hazirlik.Values) if (!g.IsCompleted) n++; return n; }
         }
 
         /// <summary>Şablonun mesh'leri henüz kurulmadı mı (City3D arka planda kurar, o sırada yerinde kutu durur).</summary>
@@ -175,22 +228,39 @@ namespace KuryeTycoon
             return donatilar;
         }
 
+        /// <summary>
+        /// Nehir öğesi şablonları (Nehir_&lt;tür&gt;_atolye_&lt;ad&gt;): hedefi "nehir:&lt;tür&gt;" olan parçalar (tekne, ordek, yavru, kugu,
+        /// sazlik, nilufer). Model ekseni: tekneler +x'e bakar, su hattı z = 0 (Unity mesh'inde −X ileri, Y yukarı).
+        /// Tür yoksa boş liste.
+        /// </summary>
+        public static List<GameObject> Nehir(string tur)
+        {
+            CevreKur();
+            return nehir != null && nehir.TryGetValue(tur, out var l) ? l : new List<GameObject>();
+        }
+
         static void CevreKur()
         {
             if (agaclar != null && donatilar != null && (agaclar.Count == 0 || agaclar[0] != null) && (donatilar.Count == 0 || donatilar[0] != null)) return;
             agaclar = new List<GameObject>();
             donatilar = new List<GameObject>();
+            nehir = new Dictionary<string, List<GameObject>>();
             var kt = AtolyeKurucu.Kut;
             if (kt == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var sayac = new Dictionary<string, int>();
             int n = 0;
+            // u72: önce bütün parçaların tasarımı (ana iş parçacığı), sonra mesh hesapları bütün çekirdeklerde paralel,
+            // en son Mesh / GameObject kurulumu yine ana iş parçacığında
+            var isler = new List<(string ad, bool lod, bool agac, string nehirTur, BinaTasarimi t)>();
             foreach (var p in kt.parcalar)
             {
                 if ((p.grup != "agac" && p.grup != "cevre") || string.IsNullOrEmpty(p.hedef)) continue;
                 string ad;
                 bool lod, agac = false;
-                if (p.hedef == "agac") { ad = "Agac_atolye_" + p.ad.Replace("agac_", ""); lod = true; agac = true; }
+                string nehirTur = null;
+                if (p.hedef.StartsWith("nehir:")) { nehirTur = p.hedef.Substring(6); ad = "Nehir_" + nehirTur + "_atolye_" + p.ad; lod = false; }
+                else if (p.hedef == "agac") { ad = "Agac_atolye_" + p.ad.Replace("agac_", ""); lod = true; agac = true; }
                 else if (p.hedef == "cali") { ad = "Cali_atolye_" + p.ad.Replace("cali_", ""); lod = true; agac = true; }
                 else
                 {
@@ -204,11 +274,31 @@ namespace KuryeTycoon
                 t.hideFlags = HideFlags.HideAndDontSave;
                 t.ad = p.ad;
                 t.susler.Add(new BinaTasarimi.Sus { ad = p.ad, olcek = 1f, renk = 0 });
+                isler.Add((ad, lod, agac, nehirTur, t));
+            }
+            var hamlar = new AtolyeKurucu.HamBina[isler.Count];
+            if (IsParcacigiVar)
+            {
+                try { Parallel.For(0, isler.Count, i => { hamlar[i] = AtolyeKurucu.HamKur(isler[i].t, isler[i].lod); }); }
+                catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: çevre modelleri paralel kurulamadı, sırayla kuruluyor: " + ex.GetBaseException().Message); }
+            }
+            for (int i = 0; i < isler.Count; i++)
+            {
+                var (ad, lod, agac, nehirTur, t) = isler[i];
                 var go = Sablon(ad);
-                try { Doldur(go, t, lod); }
+                try
+                {
+                    if (hamlar[i] != null) DoldurHam(go, hamlar[i], lod);
+                    else Doldur(go, t, lod);
+                }
                 catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + ad + "' kurulamadı: " + ex); }
                 Yok(t);
-                (agac ? agaclar : donatilar).Add(go);
+                if (nehirTur != null)
+                {
+                    if (!nehir.TryGetValue(nehirTur, out var nl)) nehir[nehirTur] = nl = new List<GameObject>();
+                    nl.Add(go);
+                }
+                else (agac ? agaclar : donatilar).Add(go);
                 n++;
             }
             sw.Stop();
@@ -265,6 +355,31 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- şablonu doldurma
 
+        /// <summary>
+        /// (u75) Gölge modeli: binanın yakın ve hafif modelleri gölge düşürmez, gölgeyi en uzak modelin (blok kutuları, alçak çatı)
+        /// tek alt mesh'li kopyası düşürür (yalnız gölge, ekrana çizilmez). Yakın bina 10–20 malzemeyle her gölge kademesinde
+        /// 10–20 kez çiziliyordu; şimdi bir kez. Gölgenin biçimi aynı (kat, blok, çatı), ayrıntılar (pervaz, saçak) gölgede yok.
+        /// City3D.AddPrefab: "Golge" çocuğu olan binada öteki parçaların gölgesi kapatılır.
+        /// </summary>
+        static MeshRenderer GolgeEkle(Transform kok, Mesh uzak, List<string> uzakAdlar)
+        {
+            if (uzak == null || uzakAdlar == null || uzakAdlar.Count == 0) return null;
+            var gm = new Mesh { name = uzak.name + "_Golge" };
+            if (uzak.vertexCount > 65000) gm.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            gm.SetVertices(uzak.vertices);
+            gm.SetNormals(uzak.normals);
+            var ucgen = new List<int>();
+            for (int i = 0; i < uzak.subMeshCount; i++) ucgen.AddRange(uzak.GetTriangles(i));
+            gm.SetTriangles(ucgen, 0);
+            gm.RecalculateBounds();
+            string ad = uzakAdlar.Find(a => a.StartsWith("Pastel_Duvar_")) ?? uzakAdlar[0];
+            var mr = Parca(kok, "Golge", gm, AtolyeKurucu.Malzemeler(new List<string> { ad }));
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            return mr;
+        }
+
+        static Renderer[] Ile(Renderer golge, Renderer r) => golge != null ? new[] { r, golge } : new[] { r };
+
         static MeshRenderer Parca(Transform ust, string ad, Mesh mesh, Material[] malzemeler)
         {
             var go = new GameObject(ad);
@@ -300,24 +415,41 @@ namespace KuryeTycoon
         /// </summary>
         public static void Doldur(GameObject kokGo, BinaTasarimi t, bool lod)
         {
+            DoldurHam(kokGo, AtolyeKurucu.HamKur(t, lod), lod);
+        }
+
+        /// <summary>Hazır ham veriden (<see cref="AtolyeKurucu.HamKur"/>) şablonun mesh'lerini ve LOD'larını kurar (ana iş parçacığı).</summary>
+        static void DoldurHam(GameObject kokGo, AtolyeKurucu.HamBina h, bool lod)
+        {
             string ad = kokGo.name;
-            if (lod)
+            if (h.gruplu)
             {
-                var kur = AtolyeKurucu.KurGruplu(t);
-                if (kur != null && kur.plan != null && kur.plan.hucreler.Count > 0 && kur.mesh.ContainsKey("Cati") && kur.mesh.ContainsKey("Ic"))
+                var kur = new AtolyeKurucu.Kurulum { plan = h.plan, tur = h.tur };
+                foreach (var kv in h.grup)
                 {
-                    GrupluDoldur(kokGo, t, kur);
-                    return;
+                    var m = AtolyeKurucu.MeshOlustur(kv.Value, out var gAdlar);
+                    if (m == null) continue;
+                    kur.mesh[kv.Key] = m;
+                    kur.malzeme[kv.Key] = gAdlar;
                 }
-                if (kur != null)
-                    foreach (var m in kur.mesh.Values) Yok(m);
+                var gHafif = AtolyeKurucu.MeshOlustur(h.hafif, out var gHafifAdlar);
+                var gUzak = AtolyeKurucu.MeshOlustur(h.uzakBina, out var gUzakAdlar);
+                GrupluDoldur(kokGo, kur, gHafif, gHafifAdlar, gUzak, gUzakAdlar);
+                // u75: tek parça yakın model (kapalı): şehirde dükkân olmayan kopyada parçalı LOD0'ın yerine geçer (City3D.AddPrefab)
+                var gTek = AtolyeKurucu.MeshOlustur(h.tek, out var gTekAdlar);
+                if (gTek != null)
+                {
+                    gTek.name = ad + "_Tek";
+                    Parca(kokGo.transform, "LOD0Tek", gTek, AtolyeKurucu.Malzemeler(gTekAdlar)).gameObject.SetActive(false);
+                }
+                return;
             }
-            var mesh = AtolyeKurucu.Kur(t, false, out var adlar);
+            var mesh = AtolyeKurucu.MeshOlustur(h.tek, out var adlar);
             if (mesh == null) return;
             mesh.name = ad;
             Say(mesh);
             List<string> hafifAdlar = null;
-            var hafif = lod ? AtolyeKurucu.Kur(t, true, out hafifAdlar) : null;
+            var hafif = lod ? AtolyeKurucu.MeshOlustur(h.hafif, out hafifAdlar) : null;
             if (hafif != null)
             {
                 hafif.name = ad + "_Hafif";
@@ -325,14 +457,22 @@ namespace KuryeTycoon
                 var l1 = Parca(kokGo.transform, "LOD1", hafif, AtolyeKurucu.Malzemeler(hafifAdlar));
                 var grup = kokGo.AddComponent<LODGroup>();
                 // ağaç ve çalılarda üçüncü düzey (LOD2: gövde + bir iki küme, en çok ~40 üçgen): şehirde çok sayıda ağaç var
-                Mesh uzakMesh = null;
-                List<string> uzakAdlar = null;
-                if (AtolyeKurucu.UzakVar(t)) uzakMesh = AtolyeKurucu.Kur(t, true, out uzakAdlar, false, true);
+                var uzakMesh = AtolyeKurucu.MeshOlustur(h.uzak, out var uzakAdlar);
+                List<string> uzakBinaAdlar = null;
+                var uzakBina = uzakMesh == null ? AtolyeKurucu.MeshOlustur(h.uzakBina, out uzakBinaAdlar) : null;
                 if (uzakMesh != null)
                 {
                     uzakMesh.name = ad + "_Uzak";
                     var l2 = Parca(kokGo.transform, "LOD2", uzakMesh, AtolyeKurucu.Malzemeler(uzakAdlar));
                     grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(UzakGecis, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
+                }
+                else if (uzakBina != null)
+                {
+                    uzakBina.name = ad + "_UzakBina";
+                    Say(uzakBina);
+                    var l2 = Parca(kokGo.transform, "LOD2", uzakBina, AtolyeKurucu.Malzemeler(uzakBinaAdlar));
+                    var gl = GolgeEkle(kokGo.transform, uzakBina, uzakBinaAdlar);
+                    grup.SetLODs(new[] { new LOD(LodGecis, Ile(gl, l0)), new LOD(UzakBinaGecis, Ile(gl, l1)), new LOD(0.0005f, new Renderer[] { l2 }) });
                 }
                 else grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(0.0005f, new Renderer[] { l1 }) });
                 Sinir(grup, mesh.bounds);
@@ -348,10 +488,9 @@ namespace KuryeTycoon
         /// İçi olan bina: kök [LODGroup + AtolyePlani] → LOD0 (boş; çocukları &lt;ad&gt;_Govde, _Duvar_*, _Cati, _Ic [altında _Ampul,
         /// _Poset], _Kepenk) + LOD1 (tek mesh, içsiz). _Ic, _Kepenk ve _Poset kapalı durur: oyunda CatiKaldir ve DukkanCanli açar.
         /// </summary>
-        static void GrupluDoldur(GameObject kokGo, BinaTasarimi t, AtolyeKurucu.Kurulum kur)
+        static void GrupluDoldur(GameObject kokGo, AtolyeKurucu.Kurulum kur, Mesh hafif, List<string> hafifAdlar, Mesh uzak = null, List<string> uzakAdlar = null)
         {
             string ad = kokGo.name;
-            var hafif = AtolyeKurucu.Kur(t, true, out var hafifAdlar);
             var l0 = new GameObject("LOD0").transform;
             l0.SetParent(kokGo.transform, false);
             var plan = kokGo.AddComponent<AtolyePlani>();
@@ -402,8 +541,18 @@ namespace KuryeTycoon
                 hafif.name = ad + "_Hafif";
                 l1 = Parca(kokGo.transform, "LOD1", hafif, AtolyeKurucu.Malzemeler(hafifAdlar));
             }
+            MeshRenderer l2 = null;
+            if (uzak != null && l1 != null)
+            {
+                uzak.name = ad + "_UzakBina";
+                Say(uzak);
+                l2 = Parca(kokGo.transform, "LOD2", uzak, AtolyeKurucu.Malzemeler(uzakAdlar));
+            }
             var lg = kokGo.AddComponent<LODGroup>();
-            if (l1 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(0.0005f, new Renderer[] { l1 }) });
+            var gl = l2 != null ? GolgeEkle(kokGo.transform, uzak, uzakAdlar) : null;
+            if (gl != null) cizilen.Add(gl);
+            if (l2 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(UzakBinaGecis, Ile(gl, l1)), new LOD(0.0005f, new Renderer[] { l2 }) });
+            else if (l1 != null) lg.SetLODs(new[] { new LOD(LodGecis, cizilen.ToArray()), new LOD(0.0005f, new Renderer[] { l1 }) });
             else lg.SetLODs(new[] { new LOD(0.0005f, cizilen.ToArray()) });
             // sınırlar mesh'lerden (şablon kapalı bir kökün altında: Renderer.bounds güvenilmez)
             var b = new Bounds();

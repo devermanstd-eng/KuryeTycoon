@@ -203,7 +203,8 @@ namespace KuryeTycoon
                 cam.fieldOfView = fov;
                 dist = size / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
                 cam.nearClipPlane = Mathf.Max(0.05f, dist * 0.02f);
-                cam.farClipPlane = dist + 200f;
+                // u65: büyük şehirde (144 × 134) eğik bakışta karşı kenar 200 kareden uzak olabilir
+                cam.farClipPlane = dist + Mathf.Max(200f, (CityMap.Width + CityMap.Height) * 0.9f);
             }
             else
             {
@@ -252,6 +253,14 @@ namespace KuryeTycoon
             if (Mathf.Abs(ray.direction.z) < 1e-5f) return false;
             float t = -ray.origin.z / ray.direction.z;
             var p = ray.origin + ray.direction * t;
+            // Arazi tepeliyse ışını zemin yüksekliğine birkaç adımda yaklaştır (tepedeki kuryeye tıklama doğru yere düşsün)
+            if (CityMap.Organik)
+                for (int i = 0; i < 4; i++)
+                {
+                    float z = Arazi.Z(p.x, p.y);
+                    t = (z - ray.origin.z) / ray.direction.z;
+                    p = ray.origin + ray.direction * t;
+                }
             world = new Vector2(p.x, p.y);
             return true;
         }
