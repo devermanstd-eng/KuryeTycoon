@@ -883,9 +883,9 @@ namespace KuryeTycoon
         }
 
         public bool CanTakeMore => Available && OrderCount < EffectiveCapacity;
-        /// <summary>Bu siparişi götürebilir mi: ağırlık ve (eczane / catering siparişinde) eğitim.</summary>
+        /// <summary>Bu siparişi götürebilir mi: ağırlık, menzil (aracın tek teslimatta gidebileceği yol) ve (eczane / catering siparişinde) eğitim.</summary>
         public bool CanCarry(Order o) =>
-            o.weightKg <= V.maxWeightKg &&
+            o.weightKg <= V.maxWeightKg && V.Ulasir(o.distance) &&
             (!o.eczane || KuryeEgitim.Var(this, KuryeEgitim.Tur.Ilac)) &&
             (!o.catering || (KuryeEgitim.Var(this, KuryeEgitim.Tur.Catering) && (vehicle == VehicleKind.Motosiklet || vehicle == VehicleKind.Araba)));
         public bool CanCarry(float kg) => kg <= V.maxWeightKg;

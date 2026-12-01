@@ -82,7 +82,7 @@ namespace KuryeTycoon
                 date = clock.DateOf(clock.Day - 1),
                 deliveries = s.deliveries,
                 cancelled = om != null ? om.cancelledToday : 0,
-                lost = om != null ? om.lostToday + om.busyLostToday + om.heavyLostToday : 0,
+                lost = om != null ? om.lostToday + om.busyLostToday + om.heavyLostToday + om.menzilLostToday : 0,
                 income = s.Income,
                 expenses = s.Expenses,
                 deliveryProfit = s.DeliveryProfit,

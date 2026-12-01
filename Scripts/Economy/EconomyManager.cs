@@ -189,11 +189,11 @@ namespace KuryeTycoon
         {
             int max = 0;
             foreach (var c in CourierManager.I.Couriers)
-                if (c.CanCarry(weightKg)) max = Mathf.Max(max, CourierPay(c, tiles));
+                if (c.CanCarry(weightKg) && c.V.Ulasir(tiles)) max = Mathf.Max(max, CourierPay(c, tiles));
             if (max == 0)
             {
                 foreach (var v in GameData.Vehicles)
-                    if (weightKg <= v.maxWeightKg) { max = PayFor(v, tiles); break; }
+                    if (weightKg <= v.maxWeightKg && v.Ulasir(tiles)) { max = PayFor(v, tiles); break; }
             }
             return max;
         }
@@ -202,6 +202,13 @@ namespace KuryeTycoon
         public static bool AnyoneCanCarry(float weightKg)
         {
             foreach (var c in CourierManager.I.Couriers) if (c.CanCarry(weightKg)) return true;
+            return false;
+        }
+
+        /// <summary>Ekipte bu ağırlığı taşıyıp bu mesafeye (kare cinsinden yol) gidebilecek kurye var mı (araç menzili).</summary>
+        public static bool AnyoneCanReach(float weightKg, int tiles)
+        {
+            foreach (var c in CourierManager.I.Couriers) if (c.CanCarry(weightKg) && c.V.Ulasir(tiles)) return true;
             return false;
         }
 
@@ -214,13 +221,13 @@ namespace KuryeTycoon
         {
             int best = int.MaxValue;
             foreach (var c in CourierManager.I.Couriers)
-                if (c.CanCarry(weightKg) && c.CanTakeMore) best = Mathf.Min(best, CourierPay(c, tiles));
+                if (c.CanCarry(weightKg) && c.V.Ulasir(tiles) && c.CanTakeMore) best = Mathf.Min(best, CourierPay(c, tiles));
             if (best == int.MaxValue)
                 foreach (var c in CourierManager.I.Couriers)
-                    if (c.CanCarry(weightKg)) best = Mathf.Min(best, CourierPay(c, tiles));
+                    if (c.CanCarry(weightKg) && c.V.Ulasir(tiles)) best = Mathf.Min(best, CourierPay(c, tiles));
             if (best == int.MaxValue)
                 foreach (var v in GameData.Vehicles)
-                    if (weightKg <= v.maxWeightKg) best = Mathf.Min(best, PayFor(v, tiles));
+                    if (weightKg <= v.maxWeightKg && v.Ulasir(tiles)) best = Mathf.Min(best, PayFor(v, tiles));
             return best == int.MaxValue ? 0 : best;
         }
 
@@ -864,6 +871,7 @@ namespace KuryeTycoon
                 if (om.yogunKacanToday > 0) extra.Add($"{om.yogunKacanToday} müşteri yoğunluk uyarısını görüp sipariş vermedi (dörtte biri uygulamaya 2 yıldız bıraktı)");
                 if (om.busyLostToday > om.yogunKacanToday) extra.Add($"{om.busyLostToday - om.yogunKacanToday} müşteri çevrimiçi kurye yokken \"şu an teslimat yok\" gördü");
                 if (om.heavyLostToday > 0) extra.Add($"{om.heavyLostToday} taşıyacak kurye yoktu");
+                if (om.menzilLostToday > 0) extra.Add($"{om.menzilLostToday} uzak sipariş menzile giden kurye olmadığı için kaçtı");
                 if (extra.Count > 0) sb.Append(" · " + string.Join(" · ", extra));
             }
             sb.Append('\n');
@@ -1025,7 +1033,7 @@ namespace KuryeTycoon
                 for (int h = 0; h < 24; h++) weekCancelByHour[h] += om.cancelledByHour[h];
                 if (repAtWeekStart < 0f) repAtWeekStart = om.reputationAtDayStart >= 0f ? om.reputationAtDayStart : CompanyProfile.Reputation;
                 weekLost += om.lostToday;
-                weekHeavyLost += om.heavyLostToday;
+                weekHeavyLost += om.heavyLostToday + om.menzilLostToday;
             }
             weekDays.Add((clock.DateOf(clock.Day - 1), day.deliveries, day.Profit - day.penalties));
         }

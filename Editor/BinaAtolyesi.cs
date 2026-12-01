@@ -128,7 +128,7 @@ namespace KuryeTycoon.EditorTools
         void IsikHazirla()
         {
             if (onizlemeIsigi != null) return;
-            foreach (var l in Object.FindObjectsByType<Light>())
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional && l.isActiveAndEnabled) return;
             onizlemeIsigi = new GameObject("Bina Atölyesi (ışık)") { hideFlags = HideFlags.DontSave };
             var isik = onizlemeIsigi.AddComponent<Light>();

@@ -20,6 +20,11 @@ namespace KuryeTycoon
         public float maxWeightKg;      // taşıyabileceği en ağır sipariş (kg)
         public int ownPrice;           // kuryenin kendi cebinden ödediği araç fiyatı (Ft)
         public float breakdownRisk;    // günlük arıza ihtimali
+        public float maxKm;            // menzil: tek teslimatta dükkândan müşteriye en uzun yol (km); 0 = sınırsız
+
+        /// <summary>Bu araç bu uzunluktaki teslimatı (kare cinsinden yol) götürebilir mi.</summary>
+        public bool Ulasir(int tiles) => maxKm <= 0f || GameData.Km(tiles) <= maxKm + 0.001f;
+        public string MenzilYazi => maxKm <= 0f ? "sınırsız" : $"{maxKm:0} km";
     }
 
     public class ShopDef
@@ -53,13 +58,29 @@ namespace KuryeTycoon
 
         public static readonly VehicleDef[] Vehicles =
         {
-            new VehicleDef { kind = VehicleKind.Bisiklet,   name = "Bisiklet",   letter = "B", tilesPerMinute = 1.00f, capacity = 2, basePay = 500, payPerKm = 175, exposed = true,  accidentRisk = 0.010f, maxWeightKg = 20f, ownPrice = 60000, breakdownRisk = 0.002f },
-            new VehicleDef { kind = VehicleKind.EScooter,   name = "E-Scooter",  letter = "S", tilesPerMinute = 1.25f, capacity = 2, basePay = 550, payPerKm = 210, exposed = true,  accidentRisk = 0.015f, maxWeightKg = 20f, ownPrice = 180000, breakdownRisk = 0.005f },
-            new VehicleDef { kind = VehicleKind.Motosiklet, name = "Motosiklet", letter = "M", tilesPerMinute = 1.80f, capacity = 3, basePay = 600, payPerKm = 245, exposed = true,  accidentRisk = 0.020f, maxWeightKg = 20f, ownPrice = 450000, breakdownRisk = 0.008f },
-            new VehicleDef { kind = VehicleKind.Araba,      name = "Araba",      letter = "A", tilesPerMinute = 1.60f, capacity = 4, basePay = 650, payPerKm = 286, exposed = false, accidentRisk = 0.008f, maxWeightKg = 999f, ownPrice = 1200000, breakdownRisk = 0.007f },
+            new VehicleDef { kind = VehicleKind.Bisiklet,   name = "Bisiklet",   letter = "B", tilesPerMinute = 1.00f, capacity = 2, basePay = 500, payPerKm = 175, exposed = true,  accidentRisk = 0.010f, maxWeightKg = 20f, ownPrice = 60000, breakdownRisk = 0.002f, maxKm = 5f },
+            new VehicleDef { kind = VehicleKind.EScooter,   name = "E-Scooter",  letter = "S", tilesPerMinute = 1.25f, capacity = 2, basePay = 550, payPerKm = 210, exposed = true,  accidentRisk = 0.015f, maxWeightKg = 20f, ownPrice = 180000, breakdownRisk = 0.005f, maxKm = 8f },
+            new VehicleDef { kind = VehicleKind.Motosiklet, name = "Motosiklet", letter = "M", tilesPerMinute = 1.80f, capacity = 3, basePay = 600, payPerKm = 245, exposed = true,  accidentRisk = 0.020f, maxWeightKg = 20f, ownPrice = 450000, breakdownRisk = 0.008f, maxKm = 15f },
+            new VehicleDef { kind = VehicleKind.Araba,      name = "Araba",      letter = "A", tilesPerMinute = 1.60f, capacity = 4, basePay = 650, payPerKm = 286, exposed = false, accidentRisk = 0.008f, maxWeightKg = 999f, ownPrice = 1200000, breakdownRisk = 0.007f, maxKm = 0f },
         };
 
         public static VehicleDef Vehicle(VehicleKind k) => Vehicles[(int)k];
+
+        /// <summary>Bu mesafeye giden araçlar: "motosiklet ya da araba" gibi (sipariş kartı ve bildirimler için).</summary>
+        public static string MenzilIcinArac(int tiles)
+        {
+            var adlar = new System.Collections.Generic.List<string>();
+            foreach (var v in Vehicles) if (v.Ulasir(tiles)) adlar.Add(v.name.ToLowerInvariant());
+            return adlar.Count == 0 ? "hiçbir araç" : string.Join(" ya da ", adlar);
+        }
+
+        /// <summary>Menzil özeti: "Bisiklet 5 km · E-Scooter 8 km · Motosiklet 15 km · Araba sınırsız".</summary>
+        public static string MenzilOzeti()
+        {
+            var parca = new System.Collections.Generic.List<string>();
+            foreach (var v in Vehicles) parca.Add($"{v.name} {v.MenzilYazi}");
+            return string.Join(" · ", parca);
+        }
 
         public static readonly ShopDef[] Shops =
         {

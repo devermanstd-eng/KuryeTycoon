@@ -131,6 +131,16 @@ namespace KuryeTycoon
             // 5) Haftalık kurye kapsaması: sipariş beklenen ama hiç kurye olmayan saatler (KapsamaTablosu.cs)
             KapsamaUyarilari();
 
+            // 6) Araç menzili: bugün menzile giden kurye olmadığı için kaçan uzak siparişler
+            var omz = OrderManager.I;
+            if (omz != null && omz.menzilLostToday > 0)
+                uyarilar.Add(new Uyari
+                {
+                    metin = $"Bugün {omz.menzilLostToday} uzak sipariş kaçtı: motorlu/arabalı kurye yok",
+                    renk = UITheme.Warn, yer = CityMap.I != null ? (Vector2)CityMap.I.HQTile : Vector2.zero,
+                    kayitlar = true, kapsamaBolum = -1, oncelik = 1.5f,
+                });
+
             uyarilar.Sort((a, b) => b.oncelik.CompareTo(a.oncelik));
         }
 
@@ -141,7 +151,7 @@ namespace KuryeTycoon
             {
                 // Kayıtlar'ı aç, o gün bölümünde çalışan adayları göster
                 System.Array.Clear(workParts, 0, 4);
-                workParts[Mathf.Clamp(u.kapsamaBolum, 0, 3)] = true;
+                if (u.kapsamaBolum >= 0) workParts[Mathf.Min(u.kapsamaBolum, 3)] = true;   // -1: saat filtresi yok (ör. menzil uyarısı)
                 applicationFilter = -1;
                 tab = Tab.IseAlim;
                 panelOpen = true;

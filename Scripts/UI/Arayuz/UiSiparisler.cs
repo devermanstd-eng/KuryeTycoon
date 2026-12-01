@@ -71,9 +71,11 @@ namespace KuryeTycoon
                     return $"Yoğunluk yüzünden sipariş vermeyen {o.busyLostToday} · vazgeçen müşteri (ücret pahalı) {o.lostToday} · " +
                            $"iptal {o.cancelledToday} (kuryeler reddetti {o.cancelledRejectedToday}, müşteri gecikmeden vazgeçti {o.cancelledDelayToday}) · " +
                            $"dükkan iptal etti {o.cancelledShopToday} · müşteri fikrini değiştirdi {o.cancelledCustomerToday} · " +
-                           $"taşıyacak kurye olmadığı için alınamayan {o.heavyLostToday} · kuryelerin reddettiği teklif {o.rejectedToday}.\n" +
+                           $"taşıyacak kurye olmadığı için alınamayan {o.heavyLostToday} · menzile giden kurye olmadığı için kaçan {o.menzilLostToday} · " +
+                           $"kuryelerin reddettiği teklif {o.rejectedToday}.\n" +
                            "Yoğunlukta uygulama müşterilere uzun teslimat uyarısı gösterir: sipariş kaybolur, vazgeçenlerin dörtte biri uygulamaya 2 yıldız verir (itibar düşer). Teslimat alanı da daralır: uzak sipariş alınmaz.\n" +
-                           $"Ağırlık: 20 kg'a kadar bisiklet, scooter, motor ve araba; {GameData.HeavyKg:0} kg ve üstü sadece araba.";
+                           $"Ağırlık: 20 kg'a kadar bisiklet, scooter, motor ve araba; {GameData.HeavyKg:0} kg ve üstü sadece araba.\n" +
+                           $"Menzil (tek teslimatta en uzun yol): {GameData.MenzilOzeti()}. Bu mesafeye giden kurye yoksa sipariş kaçar ve itibar biraz düşer.";
                 });
 
                 // Kurumsal (catering) teklifler: kabul edilirse teslim saatinden ~50 dk önce sipariş açılır
@@ -236,6 +238,7 @@ namespace KuryeTycoon
                 if (o.ekspres) bilgi.Add($"{HizmetSeviyeleri.EkspresSoz:0} dk sözü: {Mathf.Max(0f, o.deadlineAt - now):0} dk kaldı");
                 if (bekletiliyor) bilgi.Add("saati gelince atanır");
                 if (o.IsHeavy) bilgi.Add("ağır: araba");
+                else if (!GameData.Vehicles[0].Ulasir(o.distance)) bilgi.Add($"uzak: {GameData.MenzilIcinArac(o.distance)}");
                 if (o.cashPay) bilgi.Add("nakit");
                 if (o.dolap) bilgi.Add("dolaba");
                 if (o.UsesStairs && o.floor >= 4) bilgi.Add($"{o.floor}. kat merdiven");
@@ -296,7 +299,7 @@ namespace KuryeTycoon
                 if (akilli) karOncele.Yenile();
                 U.Goster(basitNot, !akilli);
                 U.Goster(yogunluk, om.IsBusy);
-                int lostTotal = om.busyLostToday + om.lostToday + om.cancelledToday + om.heavyLostToday;
+                int lostTotal = om.busyLostToday + om.lostToday + om.cancelledToday + om.heavyLostToday + om.menzilLostToday;
                 U.Metin(kayipOzet, $"Bugün kaybedilen sipariş: {lostTotal} · toplu teslimat: {om.batchedToday}  (ayrıntı için üstüne gel)");
 
                 var ks = KurumsalSiparisler.I;
