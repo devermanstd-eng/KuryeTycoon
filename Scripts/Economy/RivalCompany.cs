@@ -655,6 +655,7 @@ namespace KuryeTycoon
                 if (Day >= s.contractEndDay) Renewal(s);
             }
 
+            DukkanSagligi.Gunluk();   // dükkânların mali durumu: zorlanan dükkân, batma (DukkanSagligi.cs)
             TehditleriIsle();   // önceden haber verilen rakip hamleleri (RakipTehditleri.cs)
             if (GameClock.I.DayOfWeek == 0) Weekly();
         }

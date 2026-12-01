@@ -199,9 +199,10 @@ namespace KuryeTycoon
                     QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f), karYazi, karRenk);
                     continue;
                 }
-                bool shopOpen = ShopHours.IsOpen(s.def);
+                bool batti = DukkanSagligi.Kapali(s);
+                bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
                 QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
-                    (s.contracted ? s.Name : s.Name + " (sözleşmesiz)") + (shopOpen ? "" : " · Kapalı"),
+                    batti ? s.Name + " · Kapandı" : (s.contracted ? s.Name : s.Name + " (sözleşmesiz)") + (shopOpen ? "" : " · Kapalı"),
                     !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : new Color(0.7f, 0.7f, 0.7f));
             }
 
