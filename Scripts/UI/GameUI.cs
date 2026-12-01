@@ -100,7 +100,13 @@ namespace KuryeTycoon
             InitStyles();   // rehber kartının yeri (TutorialRect) IMGUI stiliyle ölçülüyor
 
             if (GameBootstrap.I == null) return;
-            if (!GameBootstrap.I.Started) return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
+            if (!GameBootstrap.I.Started)
+            {
+                // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
+                var ke = Event.current;
+                if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
+                return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
+            }
             if (!UiAktif) return;                   // arayüz kurulamadıysa nedeni Unity Console'da ve hata raporunda (F9)
             if (HandlePhotoMode(sw, sh)) return;    // F10: arayüz gizli, yalnızca şehir
 

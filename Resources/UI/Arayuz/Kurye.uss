@@ -2032,6 +2032,7 @@ Button.dg.masa-dg.masa-secenek-dg { align-self: stretch; height: 40px; margin: 1
     color: var(--yazi);
 }
 .pano-ust { position: absolute; top: 24px; left: 32px; right: 32px; height: 56px; flex-direction: row; align-items: center; }
+Button.dg.pano-geri { height: 40px; margin: 0 16px 0 0; padding: 0 16px 0 14px; border-radius: 20px; font-size: 15px; }
 .pano-baslik { font-size: 26px; white-space: nowrap; }
 .pano-baslik-alt { font-size: 13px; color: var(--soluk); margin-top: 2px; white-space: nowrap; }
 .masa-hap.pano-hap { margin-left: auto; height: 40px; border-radius: 20px; padding: 0 16px 0 10px; background-color: var(--zemin); }
