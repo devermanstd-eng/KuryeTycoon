@@ -57,14 +57,14 @@ namespace KuryeTycoon
         [Tooltip("Karikatür tarzında gölge tarafının rengi (aydınlık rengin katı): sıcak kırmızı-mor, koyulaşma ölçüsü.")]
         public Color karikaturGolge = new Color(0.70f, 0.56f, 0.66f, 1f);
         [Tooltip("Karikatür tarzında kontur kalınlığı, piksel.")]
-        [Range(0.6f, 3f)] public float karikaturCizgiKalinlik = 1.1f;
+        [Range(0.4f, 3f)] public float karikaturCizgiKalinlik = 0.7f;
         [Tooltip("Karikatür tarzında kontur rengi çarpanı (yüzeyin koyusu bununla çarpılır; küçük = daha koyu mürekkep, " +
                  "1'e yakın = yüzeyin kendi koyu tonu).")]
-        [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.8f;
+        [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.9f;
         [Tooltip("Karikatür tarzında bina ana hatlarının koyuluğu (saydamlık, 1: tam).")]
-        [Range(0f, 1f)] public float karikaturAnaHat = 0.75f;
+        [Range(0f, 1f)] public float karikaturAnaHat = 0.5f;
         [Tooltip("Karikatür tarzında pencere, kapı, kiremit gibi ayrıntı çizgilerinin koyuluğu (0: hiç çizilmez).")]
-        [Range(0f, 1f)] public float karikaturAyrinti = 0.22f;
+        [Range(0f, 1f)] public float karikaturAyrinti = 0.08f;
 
         static AtolyeAyari ayar;
         static bool yuklendi;
