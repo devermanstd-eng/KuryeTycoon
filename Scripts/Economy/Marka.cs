@@ -46,6 +46,13 @@ namespace KuryeTycoon
         /// <summary>Tecrübe yuvası değişti: veri bir sonraki erişimde yeni yuvanın dosyasından okunur.</summary>
         public static void YuvaDegisti() => veri = null;
 
+        /// <summary>Yuvanın marka verisini boşalt (Tecrube.YuvayiSifirla'dan; dosya boş veriyle yazılır).</summary>
+        public static void YuvayiSifirla(int s)
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(YuvaDosyasi(s), JsonUtility.ToJson(new MarkaVeri(), true));
+        }
+
         /// <summary>Etkin yuvanın marka verisini başka bir yuvaya kopyala (Tecrube.YuvayaKopyala'dan).</summary>
         public static void YuvayaKopyala(int hedef)
         {

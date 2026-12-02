@@ -90,6 +90,24 @@ namespace KuryeTycoon
             catch (Exception) { return null; }
         }
 
+        /// <summary>
+        /// u98: yuvayı sıfırla (kayıtlar ekranında "Sil"): o yuvanın tecrübesi, rozetleri ve marka geliştirmeleri silinir.
+        /// Dosya silinmez, boş veriyle yazılır: 1. yuva eski ortak tecrube.json'u yeniden devralmasın.
+        /// </summary>
+        public static void YuvayiSifirla(int s)
+        {
+            if (TestModu.Aktif) return;
+            s = Mathf.Clamp(s, 0, SaveSystem.SlotCount - 1);
+            try
+            {
+                Directory.CreateDirectory(Application.persistentDataPath);
+                File.WriteAllText(YuvaDosyasi(s), JsonUtility.ToJson(new TecrubeVeri { markaAktarildi = true, dongu = 1 }, true));
+                Marka.YuvayiSifirla(s);
+            }
+            catch (Exception e) { Debug.LogWarning("Yuvanın tecrübesi sıfırlanamadı: " + e.Message); }
+            if (s == Yuva) { veri = null; Marka.YuvaDegisti(); }
+        }
+
         /// <summary>Etkin yuvanın tecrübesini ve marka geliştirmelerini başka bir yuvaya kopyala (oyun içinde "başka yuvaya kaydet").</summary>
         public static void YuvayaKopyala(int hedef)
         {
