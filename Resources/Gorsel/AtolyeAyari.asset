@@ -27,5 +27,7 @@ MonoBehaviour:
   karikaturTarzi: 1
   karikaturDoygunluk: 1.35
   karikaturGolge: {r: 0.7, g: 0.56, b: 0.66, a: 1}
-  karikaturCizgiKalinlik: 1.6
-  karikaturCizgiKoyuluk: 0.45
+  karikaturCizgiKalinlik: 1.1
+  karikaturCizgiKoyuluk: 0.8
+  karikaturAnaHat: 0.75
+  karikaturAyrinti: 0.22

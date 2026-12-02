@@ -57,9 +57,14 @@ namespace KuryeTycoon
         [Tooltip("Karikatür tarzında gölge tarafının rengi (aydınlık rengin katı): sıcak kırmızı-mor, koyulaşma ölçüsü.")]
         public Color karikaturGolge = new Color(0.70f, 0.56f, 0.66f, 1f);
         [Tooltip("Karikatür tarzında kontur kalınlığı, piksel.")]
-        [Range(0.6f, 3f)] public float karikaturCizgiKalinlik = 1.6f;
-        [Tooltip("Karikatür tarzında kontur rengi çarpanı (yüzeyin koyusu bununla çarpılır; küçük = daha koyu mürekkep).")]
-        [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.45f;
+        [Range(0.6f, 3f)] public float karikaturCizgiKalinlik = 1.1f;
+        [Tooltip("Karikatür tarzında kontur rengi çarpanı (yüzeyin koyusu bununla çarpılır; küçük = daha koyu mürekkep, " +
+                 "1'e yakın = yüzeyin kendi koyu tonu).")]
+        [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.8f;
+        [Tooltip("Karikatür tarzında bina ana hatlarının koyuluğu (saydamlık, 1: tam).")]
+        [Range(0f, 1f)] public float karikaturAnaHat = 0.75f;
+        [Tooltip("Karikatür tarzında pencere, kapı, kiremit gibi ayrıntı çizgilerinin koyuluğu (0: hiç çizilmez).")]
+        [Range(0f, 1f)] public float karikaturAyrinti = 0.22f;
 
         static AtolyeAyari ayar;
         static bool yuklendi;
@@ -108,13 +113,13 @@ namespace KuryeTycoon
             if (m == null || a == null || !a.karikaturTarzi) return false;
             m.SetFloat("_Kalinlik", a.karikaturCizgiKalinlik);
             m.SetFloat("_Titreme", 0.08f);
-            m.SetFloat("_Silinme", 2f);
-            m.SetFloat("_CizgiGuc", 1f);
-            m.SetFloat("_AyrintiGuc", 0.75f);
+            m.SetFloat("_Silinme", 3f);
+            m.SetFloat("_CizgiGuc", a.karikaturAnaHat);
+            m.SetFloat("_AyrintiGuc", a.karikaturAyrinti);
             m.SetFloat("_Acik", 0f);
-            m.SetFloat("_CizgiYakin", 14f);
-            m.SetFloat("_CizgiUzak", 45f);
-            m.SetFloat("_CizgiUzakAlfa", 0.35f);
+            m.SetFloat("_CizgiYakin", 9f);
+            m.SetFloat("_CizgiUzak", 30f);
+            m.SetFloat("_CizgiUzakAlfa", 0.12f);
             float k = a.karikaturCizgiKoyuluk;
             m.SetColor("_BaseColor", new Color(k, k * 0.92f, k * 0.9f, 1f));      // sıcak koyu kahve mürekkep
             return true;
