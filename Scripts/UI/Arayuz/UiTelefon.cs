@@ -638,8 +638,18 @@ namespace KuryeTycoon
             if (c.inboxText.Count == 0) { y.Yazi("Henüz mesaj yok.", "tel-soluk"); return; }
             for (int i = 0; i < c.inboxText.Count; i++)
             {
+                string zaman = i < c.inboxWhen.Count ? c.inboxWhen[i] : "";
+                string baslik = i < c.inboxBaslik.Count ? c.inboxBaslik[i] : "";
+                string gorsel = i < c.inboxGorsel.Count ? c.inboxGorsel[i] : "";
+                if (baslik.Length > 0 || gorsel.Length > 0)
+                {
+                    // u101 platform duyurusu: üstte maskot çizimi, başlık, metin (gerçek kurye uygulamasının bildirim kartı gibi)
+                    var kart = y.Ozel("duyuru", () => new TelDuyuru());
+                    kart.Ayarla(PlatformDuyurulari.Gorsel(gorsel), baslik, c.inboxText[i], zaman);
+                    continue;
+                }
                 y.Yazi($"<b>{c.inboxText[i]}</b>");
-                y.Yazi(i < c.inboxWhen.Count ? c.inboxWhen[i] : "", "tel-soluk");
+                y.Yazi(zaman, "tel-soluk");
                 TelCizgi(y);
             }
         }

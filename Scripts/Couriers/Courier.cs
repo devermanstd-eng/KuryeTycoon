@@ -199,6 +199,9 @@ namespace KuryeTycoon
         public List<int> gearDays = new List<int>();
         public List<string> inboxText = new List<string>();
         public List<string> inboxWhen = new List<string>();
+        // u101 platform duyuruları: aynı sırada; düz mesajda boş. Başlık ve maskot çizimi (PlatformDuyurulari). Kayda girmez.
+        public List<string> inboxBaslik = new List<string>();
+        public List<string> inboxGorsel = new List<string>();
 
         // Son değerlendirdiği teklif (telefonda teklif ekranı olarak görünür)
         [System.NonSerialized] public Order lastOffer;
@@ -229,12 +232,26 @@ namespace KuryeTycoon
         }
 
         /// <summary>Kuryenin telefonundaki gelen kutusuna mesaj.</summary>
-        public void AddInbox(string text)
+        public void AddInbox(string text) => AddDuyuru("", "", text);
+
+        /// <summary>
+        /// Platform duyurusu (u101): başlıklı, üstünde maskot çizimi olan mesaj (gorsel: PlatformDuyurulari sabitleri).
+        /// Başlık ve çizim boşsa düz mesaj.
+        /// </summary>
+        public void AddDuyuru(string gorsel, string baslik, string text)
         {
             var c = GameClock.I;
+            // eski kayıtlardan / başka yollardan gelen listeler eşit uzunlukta olsun
+            while (inboxBaslik.Count < inboxText.Count) inboxBaslik.Add("");
+            while (inboxGorsel.Count < inboxText.Count) inboxGorsel.Add("");
             inboxText.Insert(0, text);
             inboxWhen.Insert(0, c != null ? $"{c.DateOf(c.Day)} {c.Hour:00}:{c.Minute:00}" : "");
-            if (inboxText.Count > 30) { inboxText.RemoveAt(30); inboxWhen.RemoveAt(30); }
+            inboxBaslik.Insert(0, baslik ?? "");
+            inboxGorsel.Insert(0, gorsel ?? "");
+            while (inboxText.Count > 30) inboxText.RemoveAt(inboxText.Count - 1);
+            while (inboxWhen.Count > 30) inboxWhen.RemoveAt(inboxWhen.Count - 1);
+            while (inboxBaslik.Count > 30) inboxBaslik.RemoveAt(inboxBaslik.Count - 1);
+            while (inboxGorsel.Count > 30) inboxGorsel.RemoveAt(inboxGorsel.Count - 1);
         }
 
         public IReadOnlyList<Vector2Int> PathList => path;
@@ -710,7 +727,7 @@ namespace KuryeTycoon
             receivedTotal += amount;
             pendingPayout = System.Math.Max(0L, pendingPayout - amount);
             savings += (long)(amount * SavingRate);
-            AddInbox($"Hesabına {GameData.Ft(amount)} yattı.");
+            PlatformDuyurulari.OdemeYatti(this, amount);
         }
 
         public bool CanTakeCash(long amount) => !Sade.NakitBorcu || (!cashBlocked && cashHeld + amount <= CashLimit);

@@ -842,6 +842,12 @@ Button.dg.olay-secim {
 }
 .rehber-baslik { font-size: 16px; -unity-font-style: bold; flex-grow: 1; flex-shrink: 1; white-space: normal; }
 .rehber-metin { font-size: 14px; margin-top: 6px; white-space: normal; }
+/* u101: rehber kartının üstünde maskot tilki */
+.rehber-resim {
+    height: 96px;
+    margin-bottom: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
 .rehber-vurgu {
     position: absolute;
     border-width: 2.5px;
@@ -1407,6 +1413,22 @@ Button.dg.yz-dugme.kucuk-dg { min-height: 26px; padding: 3px 10px 3px 10px; font
 .tel-avatar { width: 42px; height: 42px; border-radius: 21px; font-size: 18px; -unity-text-align: middle-center; margin-right: 12px; flex-shrink: 0; }
 .tel-konu { flex-direction: row; align-items: center; height: 50px; border-bottom-width: 1px; border-color: rgba(255, 240, 222, 0.08); }
 .tel-konu:hover { background-color: rgba(255, 240, 222, 0.03); }
+
+/* u101 platform duyurusu (Gelen kutusu): maskot çizimli bildirim kartı */
+.tel-duyuru {
+    background-color: rgb(38, 38, 38);
+    border-radius: 16px;
+    padding: 12px 14px 12px 14px;
+    margin-bottom: 10px;
+}
+.tel-duyuru-resim {
+    height: 120px;
+    margin-bottom: 8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.tel-duyuru-baslik { font-size: 16px; color: var(--yazi); white-space: normal; margin-bottom: 4px; }
+.tel-duyuru-metin { font-size: 13px; color: var(--yazi); white-space: normal; }
+.tel-duyuru-zaman { font-size: 11px; color: var(--soluk); margin-top: 6px; }
 .tel-hedef { margin-bottom: 8px; }
 .tel-hedef-iz { height: 8px; border-radius: 4px; background-color: var(--cukur); margin-top: 3px; overflow: hidden; border-width: 1px; border-color: rgba(255, 240, 222, 0.25); }
 .tel-hedef-dolu { height: 100%; border-radius: 4px; min-width: 8px; }

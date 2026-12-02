@@ -503,6 +503,7 @@ namespace KuryeTycoon
             {
                 if (c.balance <= 0) continue;
                 SchedulePayout(c, c.balance, false);
+                PlatformDuyurulari.HesapKesildi(c, c.balance);
                 total += c.balance;
                 c.balance = 0;
                 n++;

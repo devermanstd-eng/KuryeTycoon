@@ -14,50 +14,51 @@ namespace KuryeTycoon
             public string title, text;
             public Tab? target;                  // vurgulanan simge: bu pencere açılınca adım geçer
             public System.Func<bool> done;       // hedef simge yoksa: adımın geçme şartı (yoksa "Devam" ile geçilir)
+            public string gorsel;                // u101: kartın üstündeki maskot tilki (PlatformDuyurulari sabitleri; boş: yok)
         }
 
         static readonly TutorialStepDef[] TutorialSteps =
         {
             new TutorialStepDef
             {
-                title = "Hoş geldin! Kısa bir tur",
+                title = "Hoş geldin! Kısa bir tur", gorsel = PlatformDuyurulari.Portre,
                 text = "Haritadaki noktalar kuryelerin, simgeler sözleşmeli dükkanların. Siparişler kendiliğinden gelir ve " +
                        "otomatik atanır; senin işin şirketi büyütmek.\nSürükle = kaydır · tekerlek = yakınlaş · Boşluk = duraklat"
             },
             new TutorialStepDef
             {
-                title = "Siparişler", target = Tab.Siparisler,
+                title = "Siparişler", target = Tab.Siparisler, gorsel = PlatformDuyurulari.Kitap,
                 text = "Bekleyen ve yoldaki siparişler burada. Soldaki yanıp sönen Siparişler simgesine tıkla."
             },
             new TutorialStepDef
             {
-                title = "Kuryeler", target = Tab.Kuryeler,
+                title = "Kuryeler", target = Tab.Kuryeler, gorsel = PlatformDuyurulari.Semsiye,
                 text = "Ekip menüsünü aç. Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar; durumlarını burada görürsün."
             },
             new TutorialStepDef
             {
-                title = "Kayıtlar", target = Tab.IseAlim,
+                title = "Kayıtlar", target = Tab.IseAlim, gorsel = PlatformDuyurulari.Gozluk,
                 text = "Ekip menüsünün Kayıtlar sekmesine geç. Kuryeler uygulamaya kendileri kaydolur ve süreci bitirince hesapları açılır; sen kuralları ve kampanyaları belirlersin."
             },
             new TutorialStepDef
             {
-                title = "Dükkanlar", target = Tab.Dukkanlar,
+                title = "Dükkanlar", target = Tab.Dukkanlar, gorsel = PlatformDuyurulari.Kitap,
                 text = "İşletme menüsünü aç. Daha çok dükkanla sözleşme = daha çok sipariş; yeni bölgeleri de buradan açarsın."
             },
             new TutorialStepDef
             {
-                title = "Hedefler", target = Tab.Hedefler,
+                title = "Hedefler", target = Tab.Hedefler, gorsel = PlatformDuyurulari.Yagmurluk,
                 text = "Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer."
             },
             new TutorialStepDef
             {
-                title = "Hız",
+                title = "Hız", gorsel = PlatformDuyurulari.Semsiye,
                 text = "Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.",
                 done = () => GameClock.I != null && !GameClock.I.Paused && GameClock.I.SpeedMultiplier >= 2f
             },
             new TutorialStepDef
             {
-                title = "Hazırsın!",
+                title = "Hazırsın!", gorsel = PlatformDuyurulari.Uzanmis,
                 text = "Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. " +
                        "Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık)."
             },

@@ -150,7 +150,7 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ilk gün rehberi
 
-        VisualElement rehberKart, rehberVurgu, rehberTikla;
+        VisualElement rehberKart, rehberVurgu, rehberTikla, rehberResim;
         Label rehberBaslik, rehberAdim, rehberMetin;
         Button rehberIleri, rehberKapat;
         int rehberGosterilen = -1;
@@ -162,6 +162,7 @@ namespace KuryeTycoon
             U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
+            rehberResim = U.Gecirgen(rehberKart, "rehber-resim");     // u101: maskot tilki (adımın görseli yoksa gizli)
             var ust = U.Gecirgen(rehberKart, "satir");
             ust.style.alignItems = Align.FlexStart;
             rehberBaslik = U.Kalin(ust, "", "rehber-baslik");
@@ -202,6 +203,9 @@ namespace KuryeTycoon
                 U.Metin(rehberBaslik, st.title);
                 U.Metin(rehberAdim, $"Rehber {index + 1}/{TutorialSteps.Length}");
                 U.Metin(rehberMetin, st.text);
+                var doku = PlatformDuyurulari.Gorsel(st.gorsel);
+                rehberResim.style.backgroundImage = doku != null ? new StyleBackground(doku) : new StyleBackground(StyleKeyword.None);
+                U.Goster(rehberResim, doku != null);
                 rehberIleri.text = son ? "Bitir" : (bekler ? "Atla" : "Devam");
                 U.Sinif(rehberIleri, "kucuk-dg", bekler);
                 if (bekler) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }
