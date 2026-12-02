@@ -1291,10 +1291,10 @@ namespace KuryeTycoon
                 if (CityMap.KirNehirYakin(p, 0.7f)) return;
                 if (!dolu.Add(t)) return;
                 banliyoEvleri.Add(p);
-                // Banliyö: uzun köy evleri, çiftlikler, bağ evleri çoğunlukta; arada aile evleri ve eski evler
-                double z0 = rng.NextDouble();
-                var bh = z0 < 0.65 ? BolgeHavuzu("banliyo") : z0 < 0.92 ? BolgeHavuzu("ev") : null;
-                var e = bh != null ? bh[rng.Next(bh.Length)] : evler[rng.Next(evler.Length)];
+                // u102: kırda yalnız kır evleri: ücra kır evleri (taş kulübe, çiftlik evi...) ve banliyö (uzun köy evleri, çiftlikler,
+                // bağ evleri). Eskiden %27 şehir evi ("ev" havuzu: tuğla Georgian ev) seçiliyordu, kırın ortasında alakasız duruyordu.
+                // Arsa çimi atılmış kır sürümü kullanılır (AtolyeUretici.KirSurumu).
+                var e = KirEvi(rng, evler);
                 AddPrefab(e, anchor, OwnFootprint(e, 0.92f), aci, null, p - anchor, 0f, false, true);
                 if (packTreesOk && rng.NextDouble() < 0.6)
                 {
@@ -1362,6 +1362,20 @@ namespace KuryeTycoon
         }
 
         /// <summary>
+        /// u102: kır evi seçimi: %45 ücra kır evi (havuz varsa), kalanı banliyö; ikisi de yoksa verilen yedek liste. Atölye
+        /// şablonuysa arsa zemini atılmış kır sürümü döner.
+        /// </summary>
+        GameObject KirEvi(System.Random rng, GameObject[] yedek)
+        {
+            var ucra = BolgeHavuzu("ucra");
+            var banliyo = BolgeHavuzu("banliyo");
+            GameObject[] h = ucra != null && (banliyo == null || rng.NextDouble() < 0.45) ? ucra : banliyo;
+            if (h == null || h.Length == 0) h = yedek;
+            if (h == null || h.Length == 0) return null;
+            return AtolyeUretici.KirSurumu(h[rng.Next(h.Length)]);
+        }
+
+        /// <summary>
         /// Köyler: şehirden uzağa giden caddelerin (kır yolları) üstünde, çevre yolunun ötesinde birer küçük köy.
         /// Yolun iki yanına dizili köy evleri, ortada bir kilise ya da büyük yapı, evlerin arkasında ağaçlar.
         /// Kırın boş görünmemesi için; süs: sipariş gelmez, kararmaz.
@@ -1394,7 +1408,7 @@ namespace KuryeTycoon
                     if (CityMap.KirNehirYakin(q, 0.6f)) continue;
                     float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
                     bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
-                    var prefab = kilise ? buyuk[rng.Next(buyuk.Length)] : evler[rng.Next(evler.Length)];
+                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)]) : KirEvi(rng, evler);   // u102
                     AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
                     koyNoktalari.Add(q);
                     banliyoEvleri.Add(q);
