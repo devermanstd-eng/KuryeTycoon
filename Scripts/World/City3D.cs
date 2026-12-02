@@ -1233,7 +1233,10 @@ namespace KuryeTycoon
                 var kirDolu = new List<Vector2>(koyNoktalari);
                 if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
                 KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
-                Cim.Kur(root, map, banliyoEvleri);
+                // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
+                var cimEvler = new List<Vector2>(banliyoEvleri);
+                foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
+                Cim.Kur(root, map, cimEvler);
             }
             int sira = 0;
             bool extras = UsePack && countryExtras != null && countryExtras.Length > 0;
@@ -1258,8 +1261,9 @@ namespace KuryeTycoon
                 if (UsePack && ownFarm != null && ownFarm.Length > 0)
                 {
                     // Kendi çiftlik yapılarımız: ahır, sera ya da yel değirmeni; yanında ikinci bir yapı
-                    var a = ownFarm[rng.Next(ownFarm.Length)];
-                    var b = ownFarm[rng.Next(ownFarm.Length)];
+                    // u102: arsa zemini atılmış kır sürümü (kırın zeminine oturur)
+                    var a = AtolyeUretici.KirSurumu(ownFarm[rng.Next(ownFarm.Length)]);
+                    var b = AtolyeUretici.KirSurumu(ownFarm[rng.Next(ownFarm.Length)]);
                     AddPrefab(a, anchor, OwnFootprint(a, 0.9f), 180f, null, off, 0f, false, true);
                     if (b != a) AddPrefab(b, anchor, OwnFootprint(b, 0.9f), 90f * rng.Next(4), null, off + new Vector2(1f, 0.2f), 0f, false, true);
                     continue;
@@ -1750,6 +1754,9 @@ namespace KuryeTycoon
         void KirCimenKur(CityMap map)
         {
             if (kirCimenler == null || kirCimenler.Length == 0) return;
+            // u102: çayır çimi (Cim) açıkken eski Blender çayır parçaları kurulmaz: her biri yuvarlak bir çim diski üstünde
+            // (kayalık parçada kaya), kırın üstünde yeşil yassı pul gibi duruyordu; çimi Cim zaten örtüyor.
+            if (Cim.Acik) return;
             float menzil = GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 24f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 16f : 9f;
             var parent = new GameObject("Çayır (3D)");
             parent.transform.SetParent(root, false);

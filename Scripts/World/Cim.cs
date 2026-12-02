@@ -60,7 +60,12 @@ namespace KuryeTycoon
         bool onbellekBoyali;
         CityMap map;
         float[,] sehirAgirlik;                 // şehir karesinin çim ağırlığı (0–1), bir kez hesaplanır
-        readonly HashSet<Vector2Int> kirDolu = new HashSet<Vector2Int>();   // banliyö evleri
+        // u102: kırdaki evler (banliyö, köy, yol boyu): kare → o karedeki ev noktaları. Eskiden evin bütün karesi (10 m) çimsiz
+        // kalıyordu, arsa çimi kalkınca evin çevresi düz zemin yaması gibi görünüyordu. Artık yalnız binanın oturduğu orta kısım
+        // boş; çevresi biçilmiş bahçe çimi (kısa, yeşil, öbeksiz).
+        readonly Dictionary<Vector2Int, List<Vector2>> kirEvler = new Dictionary<Vector2Int, List<Vector2>>();
+        const float EvBos = 0.34f, BahceYaricap = 0.95f;
+        bool bahceNokta;   // Uygun'un son cevabı: nokta bir kır evinin bahçesinde
 
         class KareVeri { public Matrix4x4[][] m = new Matrix4x4[TurSayisi][]; public int toplam; }
         readonly Dictionary<long, KareVeri> onbellek = new Dictionary<long, KareVeri>();
@@ -134,7 +139,12 @@ namespace KuryeTycoon
                 for (int i = 0; i < 3; i++) c.boyaliMeshler[Cicek0 + i] = BoyaliObek(261 + i * 7, 6, 0.45f, 0.95f);
             }
             if (banliyoEvleri != null)
-                foreach (var p in banliyoEvleri) c.kirDolu.Add(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y)));
+                foreach (var p in banliyoEvleri)
+                {
+                    var k = new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y));
+                    if (!c.kirEvler.TryGetValue(k, out var l)) c.kirEvler[k] = l = new List<Vector2>();
+                    l.Add(p);
+                }
         }
 
         void Awake() { I = this; }
@@ -197,9 +207,22 @@ namespace KuryeTycoon
         }
 
         /// <summary>Noktadaki çim yoğunluğu (0–1) ve zemin yüksekliği. kir: kırda mı (çiçek daha çok).</summary>
+        /// <summary>u102: noktanın en yakın kır evine Chebyshev uzaklığı (komşu kareler dahil); ev yoksa çok büyük.</summary>
+        float EvUzakligi(Vector2 p)
+        {
+            float en = 99f;
+            int cx = Mathf.RoundToInt(p.x), cy = Mathf.RoundToInt(p.y);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (kirEvler.TryGetValue(new Vector2Int(cx + dx, cy + dy), out var l))
+                        foreach (var e in l) en = Mathf.Min(en, Mathf.Max(Mathf.Abs(p.x - e.x), Mathf.Abs(p.y - e.y)));
+            return en;
+        }
+
         bool Uygun(Vector2 p, out float z, out float yogun, out bool kir)
         {
             z = 0f; yogun = 0f;
+            bahceNokta = false;
             int W = CityMap.Width, H = CityMap.Height;
             kir = p.x < -0.5f || p.y < -0.5f || p.x > W - 0.5f || p.y > H - 0.5f;
             // Plan dikdörtgeninin içindeki saf kır kareleri (şehir zemininin örtmediği) de kır: çayır otu, tarlalara girmez
@@ -219,8 +242,18 @@ namespace KuryeTycoon
             }
             float u = Mathf.Max(Mathf.Max(-p.x, p.x - (W - 1)), Mathf.Max(-p.y, p.y - (H - 1)));
             if (u > KirPay - 1f) return false;
+            float ev = EvUzakligi(p);
+            if (ev < EvBos) return false;                                          // binanın oturduğu yer
+            if (ev < BahceYaricap)
+            {
+                // ev bahçesi: KirOrman burayı ağaçsız tutar (AcikAlan değil) ama çim olur; yol ve nehir kıyısı hariç
+                if (CityMap.KirYoluYakin(p, 0.3f) || CityMap.KirNehirYakin(p, 0.3f)) return false;
+                bahceNokta = true;
+                yogun = 1f;
+                z = KirZeminZ - Arazi.Tepe(p.x, p.y);
+                return true;
+            }
             if (!KirOrman.AcikAlan(p) || CityMap.KirNehirYakin(p, 0.3f)) return false;
-            if (kirDolu.Contains(new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y)))) return false;
             // Çayır lekeleri: kimi yer gür, kimi yer seyrek (Manor Lords'taki gibi düzensiz)
             float leke = Mathf.PerlinNoise(p.x * 0.11f + 13.7f, p.y * 0.11f + 41.2f) * 0.7f + Mathf.PerlinNoise(p.x * 0.45f + 2.2f, p.y * 0.45f + 7.9f) * 0.3f;
             yogun = Mathf.Lerp(0.9f, 1f, Mathf.SmoothStep(0.25f, 0.7f, leke));
@@ -253,6 +286,17 @@ namespace KuryeTycoon
                 if (!Uygun(p, out float z, out float yogun, out bool kir)) continue;
                 float h = Hash(x, y, n * 3 + 3);
                 if (h > yogun) continue;
+                if (bahceNokta)
+                {
+                    // u102: kır evinin bahçesi: biçilmiş, sık, yeşil kısa çim (öbek boşluğu ve toprak açıklığı yok); arada çiçek
+                    int bt = Hash(x, y, n * 7 + 131) < 0.06f ? Cicek0 + (int)(Hash(x, y, n * 7 + 133) * 2.999f) : Kisa;
+                    float bboy = Mathf.Lerp(BoyMin, BoyMax, Hash(x, y, n * 7 + 109)) * (onbellekBoyali ? 0.55f : 0.45f);
+                    float bs = OlcekXY * Mathf.Lerp(0.9f, 1.2f, Hash(x, y, n * 7 + 113));
+                    var brot = Quaternion.Euler(0f, 0f, Hash(x, y, n * 7 + 127) * 360f);
+                    var bmat = Matrix4x4.TRS(new Vector3(p.x, p.y, z), brot, new Vector3(bs, bs, bboy));
+                    listeler[bt].Add(onbellekBoyali ? bmat * YukariDondur : bmat);
+                    continue;
+                }
                 // u78 boyalı: örnek dioramadaki gibi öbek öbek (aralarda zemin görünür), halı gibi düz örtü değil
                 if (onbellekBoyali)
                 {
