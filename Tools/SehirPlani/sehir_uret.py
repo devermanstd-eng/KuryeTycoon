@@ -27,7 +27,7 @@ plan.json alanları (1 kare = 1 dünya birimi ≈ 10 m; x doğuya, y kuzeye arta
   yollar[]      {genis, sinif (1 ana, 2 cadde, 3 sokak, 4 ara), ad, x[], y[]}      şehir içi yol çizgileri
   su[], park[]  {x[], y[]}                                                          nehir ve park çokgenleri
   kare[]        satır başına metin: Y yol · K köprü · S su · P park · . yapı arsası / kır
-  zone[]        O eski şehir (teraslar) · M çarşı · H kule · E bahçeli ev · B banliyö evi · C kampüs / okul · W sanayi/liman ·
+  zone[]        O eski şehir (teraslar) · M çarşı · H kule · E bahçeli ev · B banliyö evi · V villa (zengin muhit) · U ücra ev · C kampüs / okul · W sanayi/liman ·
                 A AVM/otogar · P park · Z meydan · R nehir kıyısı · G mezarlık · D demiryolu şeridi · . kır
   bolge[]       semt 1–5 (kır kareleri 1: kilitlenmez);  yogunluk[]  0–9 yapı yoğunluğu
   kirYollari[]  {genis, sinif, x[], y[]}        şehir dışındaki yollar (kare değil: kurye gitmez)
@@ -1522,8 +1522,23 @@ def avm_yeri(isk_ad1, isk_ad2, adet=7):
 
 AVM1 = avm_yeri("Northgate Road", "North Circular")
 AVM2 = avm_yeri("Harbour Road", "South Circular")
-AVM3 = avm_yeri("Greenwich Road", "Orbital Avenue South", 6)
-AVM4 = avm_yeri("Abbey Road", "Orbital Avenue North", 6)
+# u100: şehir merkezinde iki büyük AVM (iç halkanın ışınsallarla kavşaklarında); dıştaki iki perakende parkı (Circular) durur,
+# Orbital'deki ikisi kalktı: büyük alışveriş merkeze toplandı
+AVM3 = avm_yeri("Northgate Road", "Inner Ring North", 9)
+AVM4 = avm_yeri("Old Kent Road", "Inner Ring South", 9)
+
+# u100: zengin muhitler ('V' villa) ve ücra yerler ('U'). Rastgele sayı çekilmez: yollar ve kır aynı kalır.
+#  • City Park çevresi (Park Lane): büyük parka 4 kareden yakın ev ve teras arsaları köşkler / villalar olur.
+#  • Green Hill tepesi: kuzey yakada Green Hill Road ile Abbey Road arasındaki dilimde, dış halkanın ötesindeki bahçeli evler
+#    ve banliyö: geniş bahçeli, havuzlu villalar.
+#  • Ücra: şehir lekesinin en dış kenarındaki banliyö arsaları (kıra karışan son evler, tek tük çiftlik evleri).
+if BUYUK_PARK:
+    _park_d = ndi.distance_transform_edt(~((ada_k == BUYUK_PARK) & (zone == "P")))
+    zone[(_park_d < 4.0) & np.isin(zone, ["E", "B", "O"]) & ~yolK] = "V"
+_aci_n = (np.degrees(np.arctan2(TY - NM[1], TX - NM[0])) + 360.0) % 360.0
+print(f"  AVM kareleri: {len(AVM1)} + {len(AVM2)} (dış) · {len(AVM3)} + {len(AVM4)} (merkez)")
+zone[(yaka_k > 0) & (_aci_n > 100) & (_aci_n < 150) & (rn_k > R2 - 1) & (rn_k < R3 + 9) & np.isin(zone, ["E", "B"])] = "V"
+zone[(zone == "B") & (kent_ic < 1.3) & (rm_k > R3 - 4)] = "U"
 # demiryolu: hattın geçtiği kareler yapısız şerit ('D'); istasyonlarda peronlar için genişler, terminalin önünde taş meydan
 ray_k = ornek(RAY_UZAK, TP)
 _dmask = (ray_k < 0.62) & kent & ~yolK & ~su
@@ -1546,7 +1561,7 @@ kare[yolK] = "Y"
 kare[yolK & su] = "K"
 
 # yoğunluk
-YOG = {"O": 7, "M": 8, "H": 9, "E": 4, "B": 2, "C": 4, "W": 6, "A": 6, "Z": 9, "P": 0, "R": 0, "G": 0, "D": 0, ".": 0}
+YOG = {"O": 7, "M": 8, "H": 9, "E": 4, "B": 2, "V": 3, "U": 1, "C": 4, "W": 6, "A": 6, "Z": 9, "P": 0, "R": 0, "G": 0, "D": 0, ".": 0}
 yog = np.vectorize(lambda z: YOG[z])(zone)
 yog[(zone == "O") & (rm_k < 13)] = 9
 yog[(zone == "O") & (rm_k >= 13) & (rn_k < 23)] = 8
@@ -2151,6 +2166,14 @@ def yerler_listesi():
 
 
 YERLER = yerler_listesi()
+# u100: merkez AVM'leri ve zengin muhitlerin adları (haritada mahalle adı gibi yazar)
+for _sec, _ad in ((AVM3, "Swan Centre"), (AVM4, "The Galleria")):
+    if _sec:
+        YERLER.append(dict(ad=_ad, x=round(float(np.mean([c[0] for c in _sec])), 2), y=round(float(np.mean([c[1] for c in _sec])), 2), tur=0, aci=0.0))
+for _ad, _kos in (("Park Lane", (rn_k < R2 + 2)), ("Green Hill Heights", (rn_k >= R2 + 2))):
+    _ys, _xs = np.nonzero((zone == "V") & _kos & ~yolK)
+    if len(_xs) > 12:
+        YERLER.append(dict(ad=_ad, x=round(float(_xs.mean()), 2), y=round(float(_ys.mean()), 2), tur=0, aci=0.0))
 
 
 def su_cokgeni():
@@ -2225,7 +2248,7 @@ print(f"  kır: yol {len(KIR)}, tarla {len(TARLA)}, çiftlik {len(CIFTLIK)}, ev 
 print(f"  mahalle merkezi {sum(1 for y in YERLER if y['tur'] == 0)} · istasyon {len(ISTASYON)} · demiryolu {uzunluk(RAY) if RAY is not None else 0:.0f} kare "
       f"(şerit karesi {int((zone == 'D').sum())}) · oyuk alan {len(OYUK)} (yerleşmeyen: {', '.join(OYUK_EKSIK) or 'yok'}) · mezarlık karesi {int((zone == 'G').sum())} · "
       f"kampüs / okul karesi {int((zone == 'C').sum())}")
-for _h in "OMHEBCWAZPRGD":
+for _h in "OMHEBVUCWAZPRGD":
     print(f"    bölge {_h}: {int(((zone == _h) & ~yolK & ~su).sum())}", end="")
 print()
 
@@ -2262,10 +2285,10 @@ def onizleme():
     # nehir (dünyanın tamamında)
     d.polygon([P(p) for p in np.vstack([NEHIR + NN * (NEHIR_G / 2)[:, None], (NEHIR - NN * (NEHIR_G / 2)[:, None])[::-1]])], fill=(118, 172, 222))
     # şehir kareleri
-    ZR = {"O": (226, 190, 168), "M": (232, 176, 160), "H": (206, 186, 222), "E": (236, 226, 190), "B": (224, 232, 196), "C": (236, 222, 176),
+    ZR = {"O": (226, 190, 168), "M": (232, 176, 160), "H": (206, 186, 222), "E": (236, 226, 190), "B": (224, 232, 196), "V": (206, 230, 200), "U": (226, 228, 204), "C": (236, 222, 176),
           "W": (198, 204, 214), "A": (244, 206, 150), "Z": (236, 228, 208), "P": (150, 200, 130), "R": (176, 210, 156),
           "G": (170, 196, 160), "D": (200, 192, 178)}
-    BR = {"O": (176, 104, 84), "M": (196, 84, 80), "H": (120, 96, 168), "E": (196, 150, 96), "B": (170, 140, 100), "C": (190, 160, 90),
+    BR = {"O": (176, 104, 84), "M": (196, 84, 80), "H": (120, 96, 168), "E": (196, 150, 96), "B": (170, 140, 100), "V": (60, 140, 110), "U": (150, 130, 110), "C": (190, 160, 90),
           "W": (112, 126, 148), "A": (214, 140, 60)}
     for yy_ in range(H):
         for x in range(W):
@@ -2294,7 +2317,7 @@ def onizleme():
             if z not in BR or yolK[yy_, x] or su[yy_, x]:
                 continue
             on = _on[yy_, x]
-            pay = {"E": 0.22, "B": 0.27, "C": 0.2}.get(z, 0.1)
+            pay = {"E": 0.22, "B": 0.27, "V": 0.3, "U": 0.32, "C": 0.2}.get(z, 0.1)
             if not on:
                 if (x * 7 + yy_ * 13) % 10 >= yog[yy_, x]:
                     continue

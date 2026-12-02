@@ -328,7 +328,7 @@ namespace KuryeTycoon
                             float a = 1f / (1f + dx * dx + dy * dy);
                             char z = zone[xx, yy];
                             float d = yogun[xx, yy] / 9f;
-                            if (z == 'P' || z == 'E' || z == 'C') d *= 0.4f;      // bahçeli bölgeler yeşile çeker
+                            if (z == 'P' || z == 'E' || z == 'C' || z == 'V' || z == 'U') d *= 0.4f;      // bahçeli bölgeler yeşile çeker
                             top += d * a; ag += a;
                         }
                     yumusak[x, y] = Mathf.Clamp01(top / Mathf.Max(ag, 1e-3f) * 2.4f);

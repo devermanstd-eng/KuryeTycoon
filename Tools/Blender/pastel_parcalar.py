@@ -29,6 +29,14 @@ birleştirme kurallarının Python hâli. Geometri çekirdeği bolge_modelleri.p
     _Doner_, _Sark_) köşe animasyonunu seçer (rüzgâr, bayrak, su, dönme; Resources/Gorsel/CevreAnimasyon.hlsl).
     Kütüphane üç dosyaya yazılır (10 MB sınırı): pastel_parcalar.json (bina parçaları + tablolar), pastel_agac.json,
     pastel_cevre.json. Ayrıntı: "AĞAÇLAR v9" ve "ÇEVRE v9" bölümleri.
+  • u100 (bölge mantığı): merkez sık ve yüksek, dışa doğru müstakil evler, en dışta ücra kır evleri, kuzeybatıda villa muhiti.
+    Yeni parçalar ("u100: BÖLGE MANTIĞI PARÇALARI" bölümü): yüzme havuzu, şezlong, tuğla bahçe duvarı ve kapısı, çakıl yol, odunluk,
+    çiftlik kapısı, taş baca (süs); portiko (kapi_portiko), Edwardian (ed_), modern villa (mv_), garaj (gj_), kır evi (kr_), ahır (ah_),
+    mansion block (mb_), cam giydirme kule (ck_, kule_tepe), AVM (avm_: kanopili giriş, atriyum, çatı feneri), açık otopark (op_).
+    Yeni üsluplar USLUPLAR'ın SONUNDA (kosk_georgian, kosk_victorian, kosk_edwardian, modern_villa, garaj, kir, ahir, mansion,
+    modern_cam, modern_avm, modern_otopark); yeni türler (öneki "Bolge"): kosk, villa_modern (bölge villa), kir_evi (ucra),
+    apartman (karma), galeri (avm), ofis (kule). 19 örnek tasarım: _ornekler_u100(). Kural farkı tek satır (C# ile aynı): adı
+    "modern" ile başlayan her üslup düz çatıda baca yerine klima alır. AtolyeKurucu.Bolgeler'e "villa" ve "ucra" eklendi.
 
 Çalıştırma (Blender gerekmez):
   python3 Tools/Blender/pastel_parcalar.py --json                 parça kütüphanesini Unity için yazar (üç dosya)
@@ -7826,6 +7834,907 @@ def guvercinler(g):
             cubuk(g, (x + ey[0] * 0.03 * s, y + ey[1] * 0.03 * s, 0.0), (x + ey[0] * 0.03 * s, y + ey[1] * 0.03 * s, 0.07), 0.012, PM("Gaga", "#d8604a"))
 
 
+# ================================== u100: BÖLGE MANTIĞI PARÇALARI ==================================
+# Merkez sık ve yüksek (cam giydirme iş kulesi, modern AVM + açık katlı otopark, Victoria "mansion block"), dışa doğru
+# müstakil evler, kuzeybatıda zengin villa muhiti (portikolu köşk, Edwardian malikâne, modern cam villa, garaj kanadı,
+# yüzme havuzu), en dışta ücra kır evleri (taş kulübe, ahır kanadı, odunluk, taş baca). Hepsi veriyle bağlanır: yeni
+# üsluplar USLUPLAR'ın sonunda (kosk_georgian … mansion), yeni türler TURLER'de (kosk, villa_modern, kir_evi, apartman,
+# galeri, ofis). Birleştirme kuralı değişmedi; tek fark: adı "modern" ile başlayan her üslup düz çatıda klima alır.
+
+ANTRASIT = PM("Metal", "#4f565e")
+BETON = PM("Beton", "#cfcbc3")
+BETON2 = PM("Beton", "#b8b4ac")
+KOYU_IC = PM("Ic", "#5a5560")
+SEDIR = PM("Ahsap", "#c79a6b")
+SEDIR2 = PM("Ahsap", "#b3875c")
+IZ_SEDIR = PM("Iz", "#a2774f")
+BEYAZ_BOYA = PM("Boya", "#f3efe4")
+IZ_GRI = PM("Iz", "#b9b4aa")
+CAM_KANOPI = PM("Camlik", "#cfe3ee")        # saçak camı (pencere değil: gece yanmaz)
+
+# ---------------------------------------------------------------- villa bahçesi: havuz, şezlong, bahçe duvarı, çakıl
+
+HAVUZ_SU = PM("Su_Akis", "#86d2e4")          # durgun su yüzeyi (çeşme / gölet ile aynı işaret: hafif dalgalanır)
+HAVUZ_SU2 = PM("Su_Akis", "#a4e0ec")         # sığ uç (basamaklar)
+HAVUZ_CIZGI = PM("Su_Akis_Iz", "#63b9d0")    # dipteki kulvar çizgileri
+TRAVERTEN = PM("Tas", "#ece4d2")
+TRAVERTEN2 = PM("Tas", "#ddd3be")
+KROM = PM("Metal_Iz", "#c9d0d6")
+
+
+@_cevre("Yüzme havuzu (6,4 × 3,4 m: traverten kenar, sığ basamak, krom merdiven, tramplen)")
+def havuz(g):
+    L, W, k = 2.8, 1.3, 0.4
+    for x0, x1, y0, y1 in ((-L - k, L + k, -W - k, -W), (-L - k, L + k, W, W + k), (-L - k, -L, -W, W), (L, L + k, -W, W)):
+        kutu(g, x0, x1, y0, y1, 0.0, 0.12, TRAVERTEN)
+    for i in range(8):                                               # kenar taşı derzleri
+        x = -L - k + (2 * L + 2 * k) * (i + 0.5) / 8
+        for y0, y1 in ((-W - k, -W), (W, W + k)):
+            levha(g, [(x - 0.012, y0, 0.122), (x + 0.012, y0, 0.122), (x + 0.012, y1, 0.122), (x - 0.012, y1, 0.122)], IZ_GRI)
+    g.sid += 1
+    nx, ny = 8, 4                                                    # su yüzeyi bölmeli (dalga köşelerde görünür)
+    for i in range(nx):
+        for j in range(ny):
+            x0, x1 = -L + 2 * L * i / nx, -L + 2 * L * (i + 1) / nx
+            y0, y1 = -W + 2 * W * j / ny, -W + 2 * W * (j + 1) / ny
+            g.yuz([(x0, y0, 0.07), (x1, y0, 0.07), (x1, y1, 0.07), (x0, y1, 0.07)], HAVUZ_SU2 if i == 0 else HAVUZ_SU)
+    g.sid += 1
+    for y in (-0.43, 0.43):                                          # kulvar çizgileri
+        levha(g, [(-L + 1.0, y - 0.04, 0.072), (L - 0.3, y - 0.04, 0.072), (L - 0.3, y + 0.04, 0.072), (-L + 1.0, y + 0.04, 0.072)], HAVUZ_CIZGI)
+    for i in range(2):                                               # sığ uçta iki basamak
+        x = -L + 0.35 * (i + 1)
+        levha(g, [(x - 0.02, -W, 0.073), (x + 0.02, -W, 0.073), (x + 0.02, W, 0.073), (x - 0.02, W, 0.073)], PM("Su_Akis_Iz", "#d3f1f6"))
+    su_halkasi(g, 0.8, 0.2, 0.34, 0.074, 10, 0.03)
+    for y in (-0.25, 0.25):                                          # krom merdiven (derin uç, yan kenar)
+        yol = [(L - 0.9, W - 0.12 + 0.0, 0.08), (L - 0.9, W - 0.12, 0.85), (L - 0.9, W + 0.1, 0.98), (L - 0.9, W + 0.3, 0.85), (L - 0.9, W + 0.3, 0.12)]
+        boru9(g, [(p[0] + y, p[1], p[2]) for p in yol], 0.025, 5, KROM)
+    # tramplen (derin uçta): beton ayak + beyaz tahta
+    kutu(g, L + 0.05, L + 0.35, -0.2, 0.2, 0.12, 0.5, TRAVERTEN2)
+    kutu(g, L - 0.85, L + 0.4, -0.22, 0.22, 0.5, 0.56, BEYAZ_BOYA, atla=())
+
+
+def _havuz_hafif(g):
+    L, W, k = 2.8, 1.3, 0.4
+    kutu(g, -L - k, L + k, -W - k, W + k, 0.0, 0.06, TRAVERTEN)
+    levha(g, [(-L, -W, 0.07), (L, -W, 0.07), (L, W, 0.07), (-L, W, 0.07)], HAVUZ_SU)
+
+
+PARCA_HAFIF["havuz"] = _havuz_hafif
+
+
+@_cevre("Şezlong çifti ve şemsiye (havuz başı)")
+def sezlong(g):
+    for sx in (-0.75, 0.75):
+        kutu(g, sx - 0.32, sx + 0.32, -0.75, 0.55, 0.26, 0.32, BEYAZ_BOYA, atla=())
+        kutu(g, sx - 0.3, sx + 0.3, -0.73, 0.53, 0.32, 0.39, VR, atla=())
+        obox(g, (sx, 0.82, 0.56), (0.32, 0, 0), (0, 0.26, 0.2), (0, -0.025, 0.032), BEYAZ_BOYA)        # sırtlık (kalkık)
+        obox(g, (sx, 0.8, 0.6), (0.3, 0, 0), (0, 0.25, 0.19), (0, -0.03, 0.04), VR)
+        for y in (-0.6, 0.4):
+            for dx in (-0.27, 0.27):
+                cubuk(g, (sx + dx, y, 0.0), (sx + dx, y, 0.27), 0.05, BEYAZ_BOYA)
+    dsil(g, 0, 0.1, 0.0, 0.06, 0.24, 8, TRAVERTEN2, kapak=(False, True))
+    cubuk(g, (0, 0.1, 0.06), (0, 0.1, 2.35), 0.05, SEDIR2)
+    torna(g, 0, 0.1, [(1.3, 1.98), (0.72, 2.24), (0.05, 2.42)], 8, [TN, BEYAZ_BOYA], kapak=(False, True), yum=False)
+    torna(g, 0, 0.1, [(1.3, 1.98), (1.3, 1.9)], 8, TN, kapak=(False, False), yum=False)
+
+
+TUGLA_K = PM("Tugla", "#b9705a")
+IZ_TUGLA = PM("Iz", "#a35f4c")
+
+
+def _tugla_ayak(g, x, y, h=2.05, e=0.24, top_=True):
+    """Tuğla bahçe duvarı ayağı: taş başlık + taş küre."""
+    kutu(g, x - e, x + e, y - e, y + e, 0.0, h, TUGLA_K)
+    kutu(g, x - e - 0.05, x + e + 0.05, y - e - 0.05, y + e + 0.05, h, h + 0.1, PORTLAND, atla=())
+    if top_:
+        f0 = len(g.f)
+        top(g, (x, y, h + 0.3), 0.17, 0.17, 0.17, PORTLAND2)
+        _yum(g, f0)
+        dsil(g, x, y, h + 0.1, h + 0.16, 0.09, 6, PORTLAND2, kapak=(False, False))
+
+
+@_cevre("Tuğla bahçe duvarı (1,7 m, taş harpuşta, bir ucunda küre başlıklı ayak; bir hücre)")
+def bahce_duvari_tugla(g):
+    kutu(g, -A, A, -0.11, 0.11, 0.0, 1.62, TUGLA_K)
+    kutu(g, -A, A, -0.16, 0.16, 1.62, 1.72, PORTLAND, atla=())
+    kutu(g, -A, A, -0.14, 0.14, 0.0, 0.2, PM("Tugla", "#a9634f"))
+    for j, z in enumerate((0.48, 0.76, 1.04, 1.32)):                 # tuğla sırası izleri (iki yüzde)
+        for y, s in ((-0.112, 1), (0.112, -1)):
+            for i in range(3):
+                x = -A + 0.3 + i * 0.85 + (0.3 if j % 2 else 0.0)
+                pts = [(x, y, z), (x + 0.5, y, z), (x + 0.5, y, z + 0.022), (x, y, z + 0.022)]
+                levha(g, pts if s > 0 else pts[::-1], IZ_TUGLA)
+    _tugla_ayak(g, -A, 0.0)
+
+
+@_cevre("Bahçe kapısı (tuğla ayaklar arasında kemerli ahşap çift kanat, yanlarda kısa duvar)")
+def bahce_kapisi_tugla(g):
+    for s in (-1, 1):
+        x0, x1 = (0.95, A) if s > 0 else (-A, -0.95)
+        kutu(g, x0, x1, -0.11, 0.11, 0.0, 1.62, TUGLA_K)
+        kutu(g, x0, x1, -0.16, 0.16, 1.62, 1.72, PORTLAND, atla=())
+        _tugla_ayak(g, s * 0.95, 0.0, 2.25, 0.26)
+    # iki kanat: düşey tahtalar, üst kenarı ortaya doğru yükselir
+    for s in (-1, 1):
+        for i in range(4):
+            x0, x1 = s * (0.02 + i * 0.165), s * (0.02 + (i + 1) * 0.165 - 0.015)
+            h = 1.75 - i * 0.09
+            kutu(g, min(x0, x1), max(x0, x1), -0.03, 0.03, 0.1, h, VR, atla=())
+        kutu(g, min(s * 0.02, s * 0.68), max(s * 0.02, s * 0.68), -0.05, 0.05, 0.3, 0.4, DEMIR_S, atla=())
+        kutu(g, min(s * 0.02, s * 0.68), max(s * 0.02, s * 0.68), -0.05, 0.05, 1.2, 1.3, DEMIR_S, atla=())
+    meyve(g, 0.08, -0.06, 0.95, 0.045, PIRINC, n=5)
+
+
+CAKIL = PM("Cakil_Iz", "#ddd4c2")
+CAKIL2 = PM("Cakil_Iz", "#cdc2ad")
+
+
+@_cevre("Arsa zemini: çakıl araba yolu (bir hücre)")
+def arsa_cakil(g):
+    e = HUCRE / 2
+    rnd = random.Random(77)
+    kutu(g, -e, e, -e, e, 0.0, 0.035, CAKIL)
+    for _ in range(14):
+        x, y, r = rnd.uniform(-e + 0.2, e - 0.2), rnd.uniform(-e + 0.2, e - 0.2), rnd.uniform(0.05, 0.13)
+        kutu(g, x - r, x + r, y - r * 0.7, y + r * 0.7, 0.035, 0.042, CAKIL2 if rnd.random() < 0.7 else PM("Cakil_Iz", "#ebe4d6"), atla=())
+
+
+# ---------------------------------------------------------------- ücra ev süsleri: odunluk, çiftlik kapısı, taş baca
+
+@_cevre("Odunluk (sundurma çatılı açık baraka: istifli odun, kütük ve balta)")
+def odunluk(g):
+    for x in (-1.25, 1.25):
+        cubuk(g, (x, -0.5, 0.0), (x, -0.5, 2.05), 0.11, AHSAP2)
+        cubuk(g, (x, 0.5, 0.0), (x, 0.5, 1.6), 0.11, AHSAP2)
+    kutu(g, -1.25, 1.25, 0.47, 0.53, 0.1, 1.55, AHSAP, atla=())                               # arka tahta perde
+    for i in range(1, 8):
+        x = -1.25 + i * 0.3125
+        levha(g, [(x - 0.012, 0.468, 0.1), (x + 0.012, 0.468, 0.1), (x + 0.012, 0.468, 1.55), (x - 0.012, 0.468, 1.55)], IZ_SEDIR)
+    for x in (-1.3, 1.3):                                                                       # yan perdeler (yarım)
+        kutu(g, x - 0.03, x + 0.03, -0.1, 0.5, 0.1, 1.5, AHSAP, atla=())
+    # tek eğimli çatı (öne yüksek)
+    kati(g, [(-1.5, -0.8, 2.12), (1.5, -0.8, 2.12), (1.5, 0.72, 1.58), (-1.5, 0.72, 1.58),
+             (-1.5, -0.8, 2.2), (1.5, -0.8, 2.2), (1.5, 0.72, 1.66), (-1.5, 0.72, 1.66)],
+         [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], CT)
+    uc = PM("Ahsap", "#d9b58a")
+    for k in range(5):                                                                          # istif
+        for i in range(8 - (k % 2)):
+            x = -1.0 + i * 0.285 + (k % 2) * 0.14
+            silindir(g, (x, -0.28, 0.14 + k * 0.245), (x, 0.4, 0.14 + k * 0.245), 0.13, 0.13, 6, AHSAP, kapak_mat=uc)
+    dsil(g, 1.75, -0.55, 0.0, 0.42, 0.26, 8, AHSAP2, kapak=(False, True), kapak_mat=uc)         # kütük + balta
+    cubuk(g, (1.75, -0.55, 0.42), (1.98, -0.5, 1.0), 0.04, SEDIR2)
+    kutu(g, 1.66, 1.82, -0.59, -0.51, 0.42, 0.56, PM("Metal", "#8d969e"), atla=())
+
+
+@_cevre("Çiftlik kapısı (beş çıtalı ahşap kapı, çapraz payanda; kır çitiyle aynı hizada; bir hücre)")
+def ciftlik_kapisi(g):
+    ah, ah2 = PM("Ahsap", "#9a8068"), PM("Ahsap", "#84705c")
+    for x in (-A + 0.1, A - 0.1):
+        kutu(g, x - 0.085, x + 0.085, -0.085, 0.085, 0.0, 1.38, ah2)
+        kati(g, [(x - 0.085, -0.085, 1.38), (x + 0.085, -0.085, 1.38), (x + 0.085, 0.085, 1.38), (x - 0.085, 0.085, 1.38), (x, 0, 1.48)],
+             [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], ah2, ic=(x, 0, 1.3))
+    x0, x1 = -A + 0.22, A - 0.24
+    for z in (0.22, 0.44, 0.66, 0.9, 1.16):
+        kutu(g, x0, x1, -0.09, -0.05, z - 0.045, z + 0.045, ah, atla=())
+    for x in (x0, x1 - 0.09, (x0 + x1) / 2 - 0.045):
+        kutu(g, x, x + 0.09, -0.11, -0.05, 0.16, 1.24, ah, atla=())
+    cubuk(g, (x0 + 0.06, -0.12, 0.2), ((x0 + x1) / 2, -0.12, 1.18), 0.08, ah, t2=0.03)
+    cubuk(g, (x1 - 0.06, -0.12, 0.2), ((x0 + x1) / 2, -0.12, 1.18), 0.08, ah, t2=0.03)
+
+
+@_cevre("Taş baca (duvara yaslanan dış ocak bacası: geniş etek, omuz, ince gövde, iki külah; 7 m)")
+def tas_baca(g):
+    # kök: bacanın duvara değen yüzünün alt ortası; baca −Y'ye (duvardan dışarı) çıkar. Süs açısıyla duvara çevrilir.
+    rnd = random.Random(9)
+    kutu(g, -0.75, 0.75, -0.6, 0.0, 0.0, 2.3, TAS)
+    kati(g, [(-0.75, -0.6, 2.3), (0.75, -0.6, 2.3), (0.75, 0.0, 2.3), (-0.75, 0.0, 2.3),
+             (-0.42, -0.5, 3.1), (0.42, -0.5, 3.1), (0.42, 0.0, 3.1), (-0.42, 0.0, 3.1)],
+         [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], TAS3, ic=(0, -0.3, 2.6))
+    kutu(g, -0.42, 0.42, -0.5, 0.0, 3.1, 6.7, TAS)
+    kutu(g, -0.5, 0.5, -0.58, 0.08, 6.7, 6.84, TAS3, atla=())
+    for sx in (-0.2, 0.2):
+        dsil(g, sx, -0.25, 6.84, 7.22, 0.12, 6, KULAH, r1=0.09, kapak=(False, True), kapak_mat=DEMIR_S)
+    for _ in range(12):                                                                         # taş örgü lekeleri (ön yüz)
+        z = rnd.uniform(0.2, 6.2)
+        w = 0.6 if z < 2.2 else 0.3
+        x = rnd.uniform(-w, w - 0.25)
+        y = -0.6 if z < 2.2 else -0.5
+        if 2.2 <= z <= 3.2:
+            continue
+        kutu(g, x, x + rnd.uniform(0.25, 0.4), y - 0.025, y, z, z + rnd.uniform(0.18, 0.28), rnd.choice((TAS2, TAS3)), atla=())
+
+
+# ---------------------------------------------------------------- köşk / villa girişi: portiko
+
+@parca("konut", "Villa girişi: dört sütunlu portiko, üçgen alınlık, yelpaze ışıklıklı çift kapı, basamaklar")
+def kapi_portiko(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.8, 0.94, 0, 0.1, 0.3, 2.14, SIVA_L)
+    c.kutu(g, 1.86, 2.0, 0, 0.1, 0.3, 2.14, SIVA_L)
+    c.kutu(g, 0.8, 2.0, 0, 0.12, 2.06, 2.14, SIVA_L)
+    panelli_kapi(g, c, 0.94, 1.86, 0.3, 2.06, cift=True)
+    yelpaze(g, c, 1.4, 2.14, 0.4)
+    # sahanlık + iki basamak
+    c.kutu(g, -0.08, HUCRE + 0.08, 0, 1.55, 0.0, 0.3, PORTLAND)
+    c.kutu(g, 0.1, HUCRE - 0.1, 1.55, 1.85, 0.0, 0.2, PORTLAND2)
+    c.kutu(g, 0.1, HUCRE - 0.1, 1.85, 2.15, 0.0, 0.1, PORTLAND)
+    for uu in (0.14, 0.62, HUCRE - 0.62, HUCRE - 0.14):                                 # dört sütun (çifter)
+        p = c.p(uu, 1.32, 0)
+        kutu(g, p[0] - 0.17, p[0] + 0.17, p[1] - 0.17, p[1] + 0.17, 0.3, 0.42, PORTLAND2)
+        dsil(g, p[0], p[1], 0.42, 2.3, 0.13, 8, SIVA_L, r1=0.11, kapak=(False, False))
+        kutu(g, p[0] - 0.16, p[0] + 0.16, p[1] - 0.16, p[1] + 0.16, 2.3, 2.4, SIVA_L, atla=())
+    for uu in (0.14, HUCRE - 0.14):                                                      # duvardaki yarım pilastrlar
+        c.kutu(g, uu - 0.13, uu + 0.13, 0, 0.08, 0.3, 2.4, SIVA_L)
+    c.kutu(g, -0.06, HUCRE + 0.06, 0, 1.52, 2.4, 2.66, SIVA_L)                           # arşitrav + friz
+    c.kutu(g, -0.14, HUCRE + 0.14, 0, 1.6, 2.66, 2.74, PORTLAND)                         # korniş
+    c.prizma_uc(g, -0.14, HUCRE + 0.14, 0.0, 1.6, 2.74, 0.62, SIVA_L)                    # alınlık (beşik çatılı)
+    p = c.p(1.4, 1.605, 2.96)
+    silindir(g, p, c.p(1.4, 1.63, 2.96), 0.13, 0.13, 8, PORTLAND2)
+    p = c.p(1.4, 0.75, 2.38)                                                             # asılı fener
+    cubuk(g, p, (p[0], p[1], 2.2), 0.02, DEMIR_S)
+    kutu(g, p[0] - 0.07, p[0] + 0.07, p[1] - 0.07, p[1] + 0.07, 2.0, 2.2, ISIK, atla=())
+
+
+def _portiko_hafif(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.94, 1.86, 0, 0.05, 0.3, 2.06, VR)
+    c.kutu(g, -0.08, HUCRE + 0.08, 0, 1.55, 0.0, 0.3, PORTLAND)
+    for uu in (0.2, HUCRE - 0.2):
+        p = c.p(uu, 1.32, 0)
+        kutu(g, p[0] - 0.14, p[0] + 0.14, p[1] - 0.14, p[1] + 0.14, 0.3, 2.4, SIVA_L)
+    c.kutu(g, -0.06, HUCRE + 0.06, 0, 1.52, 2.4, 2.72, SIVA_L)
+    c.prizma_uc(g, -0.14, HUCRE + 0.14, 0.0, 1.6, 2.72, 0.62, SIVA_L)
+
+
+PARCA_HAFIF["kapi_portiko"] = _portiko_hafif
+
+
+# ---------------------------------------------------------------- Edwardian malikâne (ed_): altı tuğla, üstü beyaz kaba sıva
+
+def _ed_pencere(g, c, u0, u1, z0, z1):
+    """Edwardian kanatlı pencere: üç göz, üstte küçük bölmeli vasistas, beyaz ahşap kasa, tuğla denizlik."""
+    cokgen(g, c, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], CAM, 0.012)
+    zt = z0 + (z1 - z0) * 0.7
+    w = (u1 - u0) / 3.0
+    for i in range(4):
+        uu = u0 + w * i
+        c.kutu(g, uu - 0.035, uu + 0.035, 0, 0.06, z0, z1, SILME)
+    c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.06, z1, z1 + 0.07, SILME)
+    c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.06, z0 - 0.07, z0, SILME)
+    c.kutu(g, u0, u1, 0.012, 0.07, zt - 0.03, zt + 0.03, SILME)
+    for i in range(3):
+        for j in (1, 2):
+            uu = u0 + w * i + w * j / 3.0
+            iz(g, c, uu - 0.012, uu + 0.012, zt, z1, IZ_BEYAZ, 0.02)
+        iz(g, c, u0 + w * i, u0 + w * (i + 1), (zt + z1) / 2 - 0.012, (zt + z1) / 2 + 0.012, IZ_BEYAZ, 0.02)
+    iz(g, c, u0 + 0.04, u1 - 0.04, zt - 0.5, zt - 0.04, IZ_PERDE[0], 0.016)
+    c.kutu(g, u0 - 0.12, u1 + 0.12, 0, 0.13, z0 - 0.15, z0 - 0.07, TUGLA)
+
+
+@parca("konut", "Edwardian üst kat: beyaz kaba sıva, üç gözlü kanatlı pencere")
+def ed_ust(g):
+    c = on()
+    panel(g, c, SIVA_L)
+    _ed_pencere(g, c, 0.62, 2.18, 0.85, 2.3)
+    for i, (u, z) in enumerate(((0.2, 0.4), (2.3, 2.6), (0.25, 2.5), (2.1, 0.3))):         # kaba sıva lekeleri
+        iz(g, c, u, u + 0.28, z, z + 0.05, IZ_SIVA, 0.012)
+
+
+@parca("konut", "Edwardian üst kat: camlı kapı + beyaz ahşap balkon (torna korkuluk, konsollar)")
+def ed_balkon(g):
+    c = on()
+    panel(g, c, SIVA_L)
+    cokgen(g, c, [(0.85, 0.12), (1.95, 0.12), (1.95, 2.3), (0.85, 2.3)], CAM, 0.012)
+    for uu in (0.85, 1.4, 1.95):
+        c.kutu(g, uu - 0.035, uu + 0.035, 0, 0.06, 0.12, 2.3, SILME)
+    c.kutu(g, 0.81, 1.99, 0, 0.06, 2.3, 2.38, SILME)
+    for zz in (0.75, 1.6):
+        iz(g, c, 0.85, 1.95, zz - 0.012, zz + 0.012, IZ_BEYAZ, 0.02)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.85, 0.0, 0.1, SILME)                                  # balkon döşemesi
+    for uu in (0.4, HUCRE - 0.4):                                                          # konsollar
+        kati(g, [c.p(uu - 0.05, 0, 0.0), c.p(uu + 0.05, 0, 0.0), c.p(uu + 0.05, 0.7, 0.0), c.p(uu - 0.05, 0.7, 0.0),
+                 c.p(uu - 0.05, 0, -0.55), c.p(uu + 0.05, 0, -0.55)],
+             [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [0, 3, 4], [4, 3, 2, 5]], SILME, ic=c.p(uu, 0.2, -0.15))
+    c.kutu(g, 0.2, HUCRE - 0.2, 0.76, 0.84, 0.95, 1.03, SILME, arka=True)                   # küpeşte
+    for uu in (0.24, HUCRE - 0.24):
+        c.kutu(g, uu - 0.04, uu + 0.04, 0.0, 0.84, 0.95, 1.03, SILME, arka=True)
+        c.kutu(g, uu - 0.05, uu + 0.05, 0.75, 0.85, 0.1, 1.1, SILME, arka=True)
+    g.sid += 1
+    for i in range(11):                                                                    # korkuluk çubukları (iz)
+        uu = 0.38 + i * (HUCRE - 0.76) / 10.0
+        pts = [c.p(uu - 0.022, 0.8, 0.1), c.p(uu + 0.022, 0.8, 0.1), c.p(uu + 0.022, 0.8, 0.95), c.p(uu - 0.022, 0.8, 0.95)]
+        g.yuz(pts, IZ_BEYAZ)
+        g.yuz(pts[::-1], IZ_BEYAZ)
+    g.sid += 1
+
+
+# ---------------------------------------------------------------- modern villa (mv_): beyaz sıva, geniş cam, sedir kaplama, düz çatı
+
+@parca("konut", "Modern villa: boydan boya cam cephe (antrasit doğrama, sürme kapı)")
+def mv_cam(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.0, HUCRE, 0, 0.015, 0.08, 2.66, CAM)
+    for uu in (0.0, HUCRE / 2 - 0.025, HUCRE - 0.05):
+        c.kutu(g, uu, uu + 0.05, 0, 0.07, 0.0, 2.66, ANTRASIT)
+    c.kutu(g, 0.0, HUCRE, 0, 0.08, 0.0, 0.08, ANTRASIT)
+    c.kutu(g, 0.0, HUCRE, 0, 0.08, 2.66, 2.72, ANTRASIT)
+    c.kutu(g, HUCRE / 2 + 0.12, HUCRE / 2 + 0.16, 0.015, 0.05, 1.0, 1.3, ANTRASIT)          # sürme kapı kolu
+
+
+@parca("konut", "Modern villa: geniş yatay pencere")
+def mv_pencere(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.3, HUCRE - 0.3, 0, 0.015, 0.95, 2.25, CAM)
+    for a, b, z0, z1 in ((0.25, HUCRE - 0.25, 0.9, 0.95), (0.25, HUCRE - 0.25, 2.25, 2.3)):
+        c.kutu(g, a, b, 0, 0.07, z0, z1, ANTRASIT)
+    for uu in (0.25, 1.0, HUCRE - 0.3):
+        c.kutu(g, uu, uu + 0.05, 0, 0.07, 0.95, 2.25, ANTRASIT)
+
+
+@parca("konut", "Modern villa: düz beyaz duvar, dar düşey pencere")
+def mv_duz(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 2.0, 2.36, 0, 0.015, 0.5, 2.4, CAM2)
+    c.kutu(g, 1.96, 2.4, 0, 0.05, 0.45, 0.5, ANTRASIT)
+    c.kutu(g, 1.96, 2.4, 0, 0.05, 2.4, 2.45, ANTRASIT)
+    c.kutu(g, 1.96, 2.0, 0, 0.05, 0.5, 2.4, ANTRASIT)
+    c.kutu(g, 2.36, 2.4, 0, 0.05, 0.5, 2.4, ANTRASIT)
+    iz(g, c, 0.0, 1.8, 1.49, 1.51, IZ_D, 0.012)
+
+
+@parca("konut", "Modern villa: sedir çıta kaplama")
+def mv_ahsap(g):
+    c = on()
+    panel(g, c, SEDIR)
+    for i in range(1, 12):
+        uu = i * HUCRE / 12.0
+        iz(g, c, uu - 0.014, uu + 0.014, 0.0, KAT, IZ_SEDIR, 0.012)
+    c.kutu(g, 1.0, 1.8, 0, 0.015, 1.5, 2.3, CAM2)
+    for a, b, z0, z1 in ((0.96, 1.84, 1.45, 1.5), (0.96, 1.84, 2.3, 2.35), (0.96, 1.0, 1.5, 2.3), (1.8, 1.84, 1.5, 2.3)):
+        c.kutu(g, a, b, 0, 0.05, z0, z1, ANTRASIT)
+
+
+@parca("konut", "Modern villa girişi: sedir pivot kapı, yan cam, düz beton saçak, ince çelik dikme")
+def mv_kapi(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.55, 1.75, 0, 0.05, 0.06, 2.4, SEDIR)
+    for i in range(1, 6):
+        iz(g, c, 0.55 + i * 0.2 - 0.01, 0.55 + i * 0.2 + 0.01, 0.06, 2.4, IZ_SEDIR, 0.056)
+    c.kutu(g, 1.6, 1.64, 0.05, 0.12, 0.8, 1.7, ANTRASIT)                                    # uzun kapı kolu
+    c.kutu(g, 1.85, 2.4, 0, 0.015, 0.06, 2.4, CAM2)
+    for a, b, z0, z1 in ((0.5, 2.45, 2.4, 2.46), (0.5, 0.55, 0.0, 2.4), (1.75, 1.85, 0.0, 2.4), (2.4, 2.45, 0.0, 2.4)):
+        c.kutu(g, a, b, 0, 0.07, z0, z1, ANTRASIT)
+    c.kutu(g, 0.1, HUCRE + 0.3, 0, 1.5, 2.52, 2.66, SILME)                                  # düz saçak
+    p = c.p(HUCRE + 0.18, 1.38, 0)
+    cubuk(g, (p[0], p[1], 0.0), (p[0], p[1], 2.52), 0.07, ANTRASIT)
+    c.kutu(g, 0.35, 2.6, 0, 1.3, 0.0, 0.06, BETON)                                          # eşik levhası
+    c.kutu(g, 0.18, 0.4, 0.02, 0.05, 1.5, 1.72, ANTRASIT)                                   # kapı numarası levhası
+    iz(g, c, 0.24, 0.34, 1.55, 1.67, IZ_BEYAZ, 0.052)
+
+
+@parca("bant", "Modern villa saçağı: ince beyaz konsol döşeme")
+def mv_sacak(g):
+    c = on()
+    c.kutu(g, 0.0, HUCRE, 0, 0.42, -0.16, 0.0, SILME)
+
+
+@parca("kose", "Modern villa köşesi: saçak döşemesinin köşesi")
+def mv_kose(g):
+    kutu(g, -A - 0.42, -A, -A - 0.42, -A, KAT - 0.16, KAT, SILME, atla=())
+
+
+@parca("cati", "Çatı terası: ahşap döşeme, pergola, iki koltuk ve masa (düz çatıda)")
+def mv_teras(g):
+    # kök: kapı hücresinin ortasından 0,3 m içeride, çatı tabanı
+    kutu(g, -1.15, 1.15, -1.0, 0.9, 0.08, 0.14, SEDIR)
+    for i in range(1, 8):
+        y = -1.0 + i * 0.2375
+        levha(g, [(-1.15, y - 0.01, 0.142), (1.15, y - 0.01, 0.142), (1.15, y + 0.01, 0.142), (-1.15, y + 0.01, 0.142)], IZ_SEDIR)
+    for x in (-1.05, 1.05):
+        for y in (-0.9, 0.8):
+            cubuk(g, (x, y, 0.14), (x, y, 2.3), 0.09, ANTRASIT)
+    for y in (-0.9, 0.8):
+        kutu(g, -1.2, 1.2, y - 0.05, y + 0.05, 2.3, 2.42, ANTRASIT, atla=())
+    for i in range(7):
+        x = -1.05 + i * 0.35
+        kutu(g, x - 0.03, x + 0.03, -1.1, 1.0, 2.42, 2.52, SEDIR2, atla=())
+    for sx in (-0.55, 0.55):                                                                # iki koltuk
+        kutu(g, sx - 0.28, sx + 0.28, -0.1, 0.5, 0.14, 0.42, BEYAZ_BOYA)
+        kutu(g, sx - 0.28, sx + 0.28, 0.36, 0.5, 0.42, 0.8, BEYAZ_BOYA)
+        kutu(g, sx - 0.24, sx + 0.24, -0.08, 0.36, 0.42, 0.5, VR, atla=())
+    dsil(g, 0.0, -0.5, 0.14, 0.44, 0.05, 6, ANTRASIT)
+    dsil(g, 0.0, -0.5, 0.44, 0.48, 0.3, 8, BEYAZ_BOYA, kapak=(True, True))
+
+
+# ---------------------------------------------------------------- garaj kanadı (gj_): duvar bloğun renginde
+
+@parca("konut", "Garaj kanadı: seksiyonel beyaz garaj kapısı (üst sırası camlı), fener, beton eşik")
+def gj_kapi(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.22, 0.34, 0, 0.08, 0.0, 2.36, PORTLAND)
+    c.kutu(g, HUCRE - 0.34, HUCRE - 0.22, 0, 0.08, 0.0, 2.36, PORTLAND)
+    c.kutu(g, 0.16, HUCRE - 0.16, 0, 0.1, 2.36, 2.52, PORTLAND)
+    c.kutu(g, 0.34, HUCRE - 0.34, 0, 0.04, 0.03, 2.36, BEYAZ_BOYA)
+    for i in range(1, 4):
+        zz = 0.03 + i * 2.33 / 4
+        iz(g, c, 0.34, HUCRE - 0.34, zz - 0.012, zz + 0.012, IZ_GRI, 0.046)
+    for i in range(4):                                                                      # üst sırada dört küçük cam
+        u0 = 0.5 + i * 0.47
+        cokgen(g, c, [(u0, 1.92), (u0 + 0.36, 1.92), (u0 + 0.36, 2.22), (u0, 2.22)], CAM2, 0.046)
+    c.kutu(g, 1.3, 1.5, 0.04, 0.07, 0.5, 0.56, ANTRASIT)                                    # kol
+    c.kutu(g, 0.15, HUCRE - 0.15, 0, 0.7, 0.0, 0.035, BETON)
+    c.kutu(g, 0.04, 0.14, 0.0, 0.14, 1.95, 2.02, DEMIR_S)                                   # fener
+    c.kutu(g, 0.03, 0.15, 0.06, 0.18, 1.72, 1.95, ISIK)
+
+
+@parca("konut", "Garaj kanadı: düz duvar, yüksekte küçük pencere")
+def gj_duz(g):
+    c = on()
+    panel(g, c)
+    sash(g, c, 1.0, 1.8, 1.55, 2.25, (2, 1), perde=0)
+
+
+# ---------------------------------------------------------------- kır evi (kr_): moloz taş duvar, küçük pencere, tahta kapı
+
+
+def _kr_duvar(g, c, tohum, yasak=None, n=11):
+    """Moloz taş duvar: bloğun renginde gövde, üstünde düzensiz taş izleri (rol d: duvarın koyusu)."""
+    panel(g, c)
+    rnd = random.Random(tohum)
+    k = 0
+    while k < n:
+        u = rnd.uniform(0.1, HUCRE - 0.6)
+        z = rnd.uniform(0.1, KAT - 0.4)
+        w, h = rnd.uniform(0.3, 0.5), rnd.uniform(0.16, 0.26)
+        k += 1
+        if yasak and u + w > yasak[0] and u < yasak[1] and z + h > yasak[2] and z < yasak[3]:
+            continue
+        cokgen(g, c, [(u + 0.03, z), (u + w - 0.03, z), (u + w, z + h * 0.5), (u + w - 0.04, z + h), (u + 0.04, z + h), (u, z + h * 0.5)], IZ_D, 0.012)
+
+
+def _kr_pencere(g, c, u0, u1, z0, z1, kutu_=False):
+    """Kır evi penceresi: derin oturmuş iki kanat, ahşap lento, taş denizlik."""
+    cokgen(g, c, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], CAM, 0.012)
+    um = (u0 + u1) / 2
+    for uu in (u0, um, u1):
+        c.kutu(g, uu - 0.035, uu + 0.035, 0, 0.05, z0, z1, SILME)
+    c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.05, z0 - 0.06, z0, SILME)
+    c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.05, z1, z1 + 0.06, SILME)
+    for a, b in ((u0, um), (um, u1)):
+        iz(g, c, a, b, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, IZ_BEYAZ, 0.02)
+        iz(g, c, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, z0, z1, IZ_BEYAZ, 0.02)
+    c.kutu(g, u0 - 0.2, u1 + 0.2, 0, 0.08, z1 + 0.06, z1 + 0.26, AHSAP2)                    # ahşap lento
+    c.kutu(g, u0 - 0.12, u1 + 0.12, 0, 0.14, z0 - 0.15, z0 - 0.06, TAS)                     # taş denizlik
+    if kutu_:
+        cicek_kutusu(g, c, u0 - 0.05, u1 + 0.05, z0 - 0.02)
+
+
+@parca("konut", "Kır evi zemin: moloz taş duvar, iki kanatlı küçük pencere, çiçek kutusu")
+def kr_pencere(g):
+    c = on()
+    _kr_duvar(g, c, 31, (0.7, 2.1, 0.7, 2.5))
+    _kr_pencere(g, c, 0.92, 1.88, 1.0, 2.1, True)
+
+
+@parca("konut", "Kır evi üst kat: saçak altında küçük pencere")
+def kr_ust(g):
+    c = on()
+    _kr_duvar(g, c, 32, (0.8, 2.0, 0.6, 2.3))
+    _kr_pencere(g, c, 1.0, 1.8, 0.95, 1.9)
+
+
+@parca("konut", "Kır evi düz duvar: moloz taş")
+def kr_duz(g):
+    _kr_duvar(g, on(), 33, None, 14)
+
+
+@parca("konut", "Kır evi kapısı: tahta kapı, taş söve, beşik çatılı ahşap sundurma, gül sarmaşığı, taş basamak")
+def kr_kapi(g):
+    c = on()
+    _kr_duvar(g, c, 34, (0.5, 2.3, 0.0, 2.8), 12)
+    c.kutu(g, 0.82, 0.95, 0, 0.09, 0.0, 2.1, TAS)
+    c.kutu(g, 1.85, 1.98, 0, 0.09, 0.0, 2.1, TAS)
+    c.kutu(g, 0.78, 2.02, 0, 0.11, 2.1, 2.3, TAS3)
+    c.kutu(g, 0.95, 1.85, 0, 0.05, 0.1, 2.1, VR)
+    for i in range(1, 5):
+        iz(g, c, 0.95 + i * 0.18 - 0.01, 0.95 + i * 0.18 + 0.01, 0.1, 2.1, IZ_DEMIR, 0.056)
+    for zz in (0.5, 1.75):                                                                  # demir menteşe kuşakları
+        c.kutu(g, 0.97, 1.6, 0.05, 0.065, zz, zz + 0.06, DEMIR_S)
+    cokgen(g, c, [(1.25, 1.35), (1.55, 1.35), (1.55, 1.65), (1.25, 1.65)], CAM2, 0.056)
+    c.kutu(g, 1.68, 1.74, 0.05, 0.1, 1.02, 1.08, DEMIR_S)
+    c.kutu(g, 0.7, 2.1, 0, 0.55, 0.0, 0.1, TAS3)                                            # taş basamak
+    # sundurma: iki payanda + beşik çatıcık
+    for uu in (0.62, 2.18):
+        cubuk(g, c.p(uu, 0.0, 1.75), c.p(uu, 0.8, 2.34), 0.08, AHSAP2)
+        cubuk(g, c.p(uu, 0.0, 2.34), c.p(uu, 0.85, 2.34), 0.08, AHSAP2)
+    sol, sag, tepe = 0.42, 2.38, 1.4
+    for a, b in ((sol, tepe), (sag, tepe)):
+        za, zb = 2.36, 2.95
+        pts = [c.p(a, 0.0, za), c.p(a, 0.95, za), c.p(b, 0.95, zb), c.p(b, 0.0, zb)]
+        ust = [(p[0], p[1], p[2] + 0.08) for p in pts]
+        kati(g, pts + ust, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], CT, ic=c.p((a + b) / 2, 0.45, 2.7))
+    cokgen(g, c, [(0.5, 2.4), (2.3, 2.4), (1.4, 2.93)], BEYAZ_BOYA, 0.9, cift=True)        # alınlık tahtası
+    # gül sarmaşığı (kapının solunda)
+    rnd = random.Random(5)
+    for i in range(9):
+        p = c.p(0.2 + rnd.uniform(0, 0.4), 0.06, 0.3 + i * 0.26)
+        meyve(g, p[0], p[1], p[2], rnd.uniform(0.1, 0.16), YAPRAK, n=5)
+        if i % 2 == 0:
+            meyve(g, p[0] + 0.05, p[1] - 0.06, p[2] + 0.08, 0.06, CICEK[0], n=5)
+
+
+@parca("kose", "Kır evi köşesi: iri köşe taşları (duvarın koyusu)")
+def kr_kose(g):
+    z, i = 0.0, 0
+    while z < KAT - 0.01:
+        w = 0.44 if i % 2 == 0 else 0.3
+        kutu(g, -A - 0.035, -A + w, -A - 0.035, -A + (0.74 - w), z + 0.02, z + 0.4, D2, atla=())
+        z += 0.5
+        i += 1
+
+
+# ---------------------------------------------------------------- ahır kanadı (ah_): tahta kaplama (bloğun renginde), taş etek
+
+
+
+def _ah_duvar(g, c):
+    panel(g, c)
+    for i in range(1, 10):
+        uu = i * HUCRE / 10.0
+        iz(g, c, uu - 0.014, uu + 0.014, 0.42, KAT, IZ_D, 0.012)
+    c.kutu(g, 0.0, HUCRE, 0, 0.05, 0.0, 0.42, TAS)
+    for i, (u, w) in enumerate(((0.15, 0.5), (0.9, 0.42), (1.6, 0.55), (2.25, 0.4))):
+        c.kutu(g, u, u + w, 0.05, 0.07, 0.08 + (i % 2) * 0.1, 0.3 + (i % 2) * 0.08, TAS2 if i % 2 else TAS3)
+
+
+@parca("sanayi", "Ahır kanadı: tahta kaplama duvar, havalandırma yarıkları")
+def ah_duz(g):
+    c = on()
+    _ah_duvar(g, c)
+    for uu in (0.9, 1.4, 1.9):
+        iz(g, c, uu - 0.05, uu + 0.05, 1.7, 2.4, IZ_GOLGE, 0.014)
+
+
+@parca("sanayi", "Ahır kapısı: çift kanatlı büyük tahta kapı, beyaz çapraz kuşaklar, demir ray")
+def ah_kapi(g):
+    c = on()
+    _ah_duvar(g, c)
+    c.kutu(g, 0.3, HUCRE - 0.3, 0, 0.06, 0.0, 2.5, VR)
+    iz(g, c, HUCRE / 2 - 0.012, HUCRE / 2 + 0.012, 0.0, 2.5, IZ_DEMIR, 0.066)
+    for a, b in ((0.3, HUCRE / 2), (HUCRE / 2, HUCRE - 0.3)):
+        for z0, z1 in ((0.08, 1.2), (1.3, 2.42)):
+            c.kutu(g, a + 0.06, b - 0.06, 0.06, 0.085, z0, z0 + 0.09, SILME)
+            c.kutu(g, a + 0.06, b - 0.06, 0.06, 0.085, z1 - 0.09, z1, SILME)
+            c.kutu(g, a + 0.06, a + 0.15, 0.06, 0.085, z0, z1, SILME)
+            c.kutu(g, b - 0.15, b - 0.06, 0.06, 0.085, z0, z1, SILME)
+            cubuk(g, c.p(a + 0.1, 0.075, z0 + 0.05), c.p(b - 0.1, 0.075, z1 - 0.05), 0.09, SILME, t2=0.02)
+    c.kutu(g, 0.15, HUCRE - 0.15, 0.02, 0.1, 2.52, 2.6, DEMIR_S)                             # ray
+    c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.5, 0.0, 0.04, TAS3)                                     # taş eşik
+
+
+@parca("sanayi", "Ahır üst kat: samanlık kapağı, vinç kirişi ve makara")
+def ah_ust(g):
+    c = on()
+    panel(g, c)
+    for i in range(1, 10):
+        uu = i * HUCRE / 10.0
+        iz(g, c, uu - 0.014, uu + 0.014, 0.0, KAT, IZ_D, 0.012)
+    c.kutu(g, 0.85, 1.95, 0, 0.05, 0.3, 1.9, VR)
+    for a, b, z0, z1 in ((0.85, 1.95, 0.3, 0.39), (0.85, 1.95, 1.81, 1.9), (0.85, 0.94, 0.3, 1.9), (1.86, 1.95, 0.3, 1.9)):
+        c.kutu(g, a, b, 0.05, 0.075, z0, z1, SILME)
+    cubuk(g, c.p(0.92, 0.065, 0.36), c.p(1.88, 0.065, 1.84), 0.09, SILME, t2=0.02)
+    c.kutu(g, 1.34, 1.46, 0, 0.75, 2.3, 2.44, AHSAP2)                                           # vinç kirişi
+    p = c.p(1.4, 0.65, 2.3)
+    cubuk(g, p, (p[0], p[1], 1.85), 0.025, DEMIR_S)
+    kutu(g, p[0] - 0.05, p[0] + 0.05, p[1] - 0.05, p[1] + 0.05, 1.75, 1.85, DEMIR_S, atla=())
+
+
+# ---------------------------------------------------------------- Victoria "mansion block" (mb_): kırmızı tuğla + taş bantlar
+
+def _mb_bantlar(g, c, z0=0.25, z1=KAT - 0.2, adim=0.55, yasak=None):
+    z = z0
+    while z < z1:
+        if yasak and z + 0.16 > yasak[2] and z < yasak[3]:
+            iz(g, c, 0.0, yasak[0], z, z + 0.16, IZ_TAS, 0.012)
+            iz(g, c, yasak[1], HUCRE, z, z + 0.16, IZ_TAS, 0.012)
+        else:
+            iz(g, c, 0.0, HUCRE, z, z + 0.16, IZ_TAS, 0.012)
+        z += adim
+
+
+@parca("konut", "Mansion block zemin: tuğla + taş bantlı duvar, basık kemerli giyotin pencere")
+def mb_zemin(g):
+    c = on()
+    panel(g, c)
+    _mb_bantlar(g, c, yasak=(0.78, 2.02, 0.7, 2.75))
+    sash(g, c, 0.9, 1.9, 0.85, 2.15, (2, 2), "basik", perde=1)
+    kemer_halka(g, c, 1.4, 2.15, 0.56, 0.2, PORTLAND, "basik", 6, 0.04)
+    c.kutu(g, 1.32, 1.48, 0, 0.09, 2.3, 2.6, PORTLAND2)
+    c.kutu(g, 0.0, HUCRE, 0, 0.08, 0.0, 0.22, PORTLAND2)
+
+
+@parca("konut", "Mansion block girişi: taş kemerli kapı, çift kanat, yelpaze ışıklık, fenerler, isim levhası")
+def mb_kapi(g):
+    c = on()
+    panel(g, c)
+    _mb_bantlar(g, c, yasak=(0.5, 2.3, 0.0, 3.0))
+    c.kutu(g, 0.55, 0.85, 0, 0.14, 0.0, 2.05, PORTLAND)
+    c.kutu(g, 1.95, 2.25, 0, 0.14, 0.0, 2.05, PORTLAND)
+    c.kutu(g, 0.5, 0.9, 0, 0.18, 2.05, 2.15, PORTLAND2)
+    c.kutu(g, 1.9, 2.3, 0, 0.18, 2.05, 2.15, PORTLAND2)
+    panelli_kapi(g, c, 0.85, 1.95, 0.2, 2.1, cift=True, cam_ust=True)
+    yelpaze(g, c, 1.4, 2.15, 0.55)
+    kemer_halka(g, c, 1.4, 2.15, 0.6, 0.22, PORTLAND, "yarim", 8, 0.14)
+    c.kutu(g, 1.31, 1.49, 0, 0.2, 2.72, 3.0, PORTLAND2)                                     # kilit taşı
+    c.kutu(g, 0.6, 2.2, 0, 0.5, 0.0, 0.1, PORTLAND2)
+    c.kutu(g, 0.7, 2.1, 0, 0.3, 0.1, 0.2, PORTLAND)
+    for uu in (0.32, HUCRE - 0.32):                                                         # fenerler
+        c.kutu(g, uu - 0.03, uu + 0.03, 0.0, 0.16, 2.0, 2.05, DEMIR_S)
+        c.kutu(g, uu - 0.07, uu + 0.07, 0.08, 0.22, 1.72, 2.0, ISIK)
+        c.kutu(g, uu - 0.09, uu + 0.09, 0.06, 0.24, 1.68, 1.72, DEMIR_S)
+    c.kutu(g, 0.12, 0.5, 0.0, 0.03, 1.1, 1.4, PIRINC)                                       # isim / zil levhası
+
+
+@parca("konut", "Mansion block üst kat: uzun camlı kapı, taş konsollu demir balkon")
+def mb_balkon(g):
+    c = on()
+    panel(g, c)
+    sash(g, c, 0.9, 1.9, 0.22, 2.3, (2, 2), perde=2, denizlik=False)
+    tas_lento(g, c, 0.9, 1.9, 2.36, 0.22)
+    c.kutu(g, 0.4, 2.4, 0, 0.6, 0.06, 0.18, PORTLAND)
+    for uu in (0.6, 2.2):
+        kati(g, [c.p(uu - 0.07, 0, 0.06), c.p(uu + 0.07, 0, 0.06), c.p(uu + 0.07, 0.5, 0.06), c.p(uu - 0.07, 0.5, 0.06),
+                 c.p(uu - 0.07, 0, -0.4), c.p(uu + 0.07, 0, -0.4)],
+             [[0, 1, 2, 3], [0, 4, 5, 1], [1, 5, 2], [0, 3, 4], [4, 3, 2, 5]], PORTLAND2, ic=c.p(uu, 0.15, -0.1))
+    parmaklik(g, c, 0.44, 2.36, 0.55, 0.18, 0.95, 0.19, kaide=False)
+    parmaklik_yan(g, c, 0.44, 0.0, 0.55, 0.18, h=0.95, n=3)
+    parmaklik_yan(g, c, 2.36, 0.0, 0.55, 0.18, h=0.95, n=3)
+    tugla_izi(g, c, 41, 3, yasak=(0.4, 2.4, 0.0, 2.7))
+
+
+# ---------------------------------------------------------------- cam giydirme iş kulesi (ck_)
+
+CK_CAM = PM("Cam", "#a9cbe0")
+CK_CAM2 = PM("Cam", "#94bdd6")
+CK_SP = PM("Panel", "#7396b0")               # kat arası (spandrel) paneli
+CK_SP2 = PM("Panel", "#64869f")
+CK_METAL = PM("Metal", "#aab4bc")
+GRANIT = PM("Tas", "#8f8c94")
+
+
+def _ck(g, cam, kanat):
+    """Cam giydirme cephe hücresi: altta kat arası paneli, üstünde boydan cam, üç göz; kanat: derin düşey alüminyum kanatlar."""
+    c = on()
+    panel(g, c, CK_SP)
+    c.kutu(g, 0.0, HUCRE, 0, 0.015, 0.62, KAT, cam)
+    iz(g, c, 0.0, HUCRE, 0.3, 0.33, PM("Iz", "#5d7d95"), 0.012)
+    d = 0.26 if kanat else 0.07
+    for uu in (0.0, HUCRE / 3, 2 * HUCRE / 3):
+        c.kutu(g, uu - 0.025, uu + 0.025, 0, d, 0.0, KAT, CK_METAL)
+    c.kutu(g, 0.0, HUCRE, 0, 0.06, 0.58, 0.64, CK_METAL)
+    return c
+
+
+ekle("ck_ust", "kamu", "Cam giydirme cephe: boydan cam, ince alüminyum kayıtlar, kat arası paneli", lambda g: _ck(g, CK_CAM, False))
+ekle("ck_ust2", "kamu", "Cam giydirme cephe: koyu cam, derin düşey kanatlar", lambda g: _ck(g, CK_CAM2, True))
+
+
+@parca("kamu", "Cam giydirme cephe: en üst kat, yüksek alüminyum taç bandı")
+def ck_tavan(g):
+    c = _ck(g, CK_CAM, False)
+    c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.14, 2.5, KAT, CK_METAL)
+    iz(g, c, 0.0, HUCRE, 2.74, 2.76, IZ_GRI, 0.142)
+
+
+@parca("kamu", "İş kulesi zemin: yüksek lobi camı, granit kaplı ayaklar")
+def ck_lobi(g):
+    c = on()
+    panel(g, c, CK_SP2)
+    c.kutu(g, 0.0, HUCRE, 0, 0.015, 0.14, 2.56, VIT)
+    c.kutu(g, 0.0, HUCRE, 0, 0.09, 0.0, 0.14, GRANIT)
+    c.kutu(g, 0.0, 0.17, 0, 0.12, 0.0, 2.56, GRANIT)
+    c.kutu(g, HUCRE - 0.17, HUCRE, 0, 0.12, 0.0, 2.56, GRANIT)
+    c.kutu(g, HUCRE / 2 - 0.025, HUCRE / 2 + 0.025, 0, 0.06, 0.14, 2.56, CK_METAL)
+    c.kutu(g, 0.0, HUCRE, 0, 0.1, 2.56, KAT, CK_METAL)
+    iz(g, c, 0.0, HUCRE, 2.78, 2.8, IZ_GRI, 0.102)
+    iz(g, c, 0.3, 1.2, 0.2, 1.0, IZ_PERDE[2], 0.016)                                        # lobide bitki / koltuk izi
+
+
+@parca("kamu", "İş kulesi girişi: döner kapı, cam lobi, ince çelik saçak, pirinç levha")
+def ck_giris(g):
+    c = on()
+    panel(g, c, CK_SP2)
+    c.kutu(g, 0.0, HUCRE, 0, 0.015, 0.05, 2.56, VIT)
+    c.kutu(g, 0.0, 0.17, 0, 0.12, 0.0, 2.56, GRANIT)
+    c.kutu(g, HUCRE - 0.17, HUCRE, 0, 0.12, 0.0, 2.56, GRANIT)
+    c.kutu(g, 0.0, HUCRE, 0, 0.1, 2.56, KAT, CK_METAL)
+    p = c.p(1.4, 0.05, 0)                                                                    # döner kapı tamburu
+    dsil(g, p[0], p[1], 0.05, 2.2, 0.72, 12, VIT, kapak=(False, False))
+    dsil(g, p[0], p[1], 2.2, 2.36, 0.76, 12, CK_METAL, kapak=(False, True))
+    dsil(g, p[0], p[1], 0.0, 0.05, 0.76, 12, GRANIT, kapak=(False, True))
+    for a in (0.0, math.pi / 2):                                                             # kanatlar
+        dx, dy = math.cos(a + 0.5) * 0.7, math.sin(a + 0.5) * 0.7
+        cubuk(g, (p[0] - dx, p[1] - dy, 2.18), (p[0] + dx, p[1] + dy, 2.18), 0.05, ANTRASIT)
+    c.kutu(g, 0.15, HUCRE - 0.15, 0, 1.45, 2.38, 2.46, ANTRASIT)                             # saçak
+    c.kutu(g, 0.2, HUCRE - 0.2, 0.05, 1.4, 2.46, 2.48, CAM_KANOPI)
+    c.kutu(g, 0.3, HUCRE - 0.3, 0, 1.2, 0.0, 0.03, PM("Paspas", "#7d7f8c"))
+    c.kutu(g, 2.3, 2.62, 0.015, 0.04, 1.3, 1.7, PIRINC)
+
+
+@parca("kose", "Cam giydirme köşesi: ince alüminyum profil")
+def ck_kose(g):
+    kutu(g, -A - 0.04, -A + 0.06, -A - 0.04, -A + 0.06, 0.0, KAT, CK_METAL)
+
+
+@parca("kamu", "İş kulesi düz yüz: kaplama panel (çekirdek duvarı)")
+def ck_duz(g):
+    c = on()
+    panel(g, c, CK_SP)
+    for uu in (HUCRE / 3, 2 * HUCRE / 3):
+        iz(g, c, uu - 0.012, uu + 0.012, 0.0, KAT, PM("Iz", "#5d7d95"), 0.012)
+    iz(g, c, 0.0, HUCRE, 1.49, 1.51, PM("Iz", "#5d7d95"), 0.012)
+
+
+@parca("cati", "Kule tepesi: makine dairesi, panjurlu kasa, anten direği, kırmızı uyarı ışığı")
+def kule_tepe(g):
+    # kök: kapı hücresinin ortasından 0,3 m içeride, çatı tabanı
+    kutu(g, -0.95, 0.95, -0.75, 0.75, 0.08, 1.7, CK_METAL)
+    kutu(g, -1.0, 1.0, -0.8, 0.8, 1.7, 1.8, ANTRASIT, atla=())
+    for i in range(5):
+        z = 0.5 + i * 0.2
+        levha(g, [(-0.7, -0.752, z), (0.7, -0.752, z), (0.7, -0.752, z + 0.07), (-0.7, -0.752, z + 0.07)], PM("Iz", "#77818a"))
+    cubuk(g, (0.4, 0.2, 1.8), (0.4, 0.2, 5.6), 0.09, ANTRASIT, t2=0.05)
+    for z, w in ((3.2, 0.45), (4.1, 0.32), (4.8, 0.22)):
+        kutu(g, 0.4 - w, 0.4 + w, 0.18, 0.22, z, z + 0.04, ANTRASIT, atla=())
+    meyve(g, 0.4, 0.2, 5.6, 0.1, PM("Isik", "#ff7a66"), n=6)
+    dsil(g, -0.45, -0.2, 1.8, 1.95, 0.28, 8, PM("Metal", "#8d969e"), kapak=(False, True))    # havalandırma fanı
+    dsil(g, -0.45, -0.2, 1.95, 1.97, 0.2, 8, ANTRASIT, kapak=(False, True))
+
+
+# ---------------------------------------------------------------- modern AVM (avm_) ve açık katlı otopark (op_)
+
+@parca("market", "AVM girişi: büyük cam giriş (dört kanat otomatik kapı), V dikmeli çelik-cam saçak (kanopi), saksılar")
+def avm_giris(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.06, HUCRE - 0.06, 0, 0.015, 0.04, 2.12, VIT)
+    for uu in (0.0, 0.7, 1.375, 2.05, HUCRE - 0.06):
+        c.kutu(g, uu, uu + 0.06, 0, 0.07, 0.0, 2.12, MO_METAL)
+    c.kutu(g, 0.0, HUCRE, 0, 0.08, 2.08, 2.14, MO_METAL)
+    for uu in (1.04, 1.74):
+        c.kutu(g, uu - 0.22, uu + 0.22, 0.015, 0.03, 1.12, 1.2, VR)                          # camdaki uyarı şeridi
+    c.kutu(g, 0.1, HUCRE - 0.1, 0, 0.9, 0.0, 0.035, PM("Paspas", "#7d7f8c"))
+    # kanopi: çelik çerçeve + cam, tabela bandının (2,26 m) hemen altında; iki V dikme
+    c.kutu(g, -0.3, HUCRE + 0.3, 0.02, 1.95, 2.15, 2.25, ANTRASIT)
+    c.kutu(g, -0.22, HUCRE + 0.22, 0.1, 1.87, 2.25, 2.265, CAM_KANOPI)
+    for i in range(1, 4):
+        uu = -0.3 + i * (HUCRE + 0.6) / 4.0
+        levha(g, [c.p(uu - 0.02, 1.87, 2.267), c.p(uu + 0.02, 1.87, 2.267), c.p(uu + 0.02, 0.1, 2.267), c.p(uu - 0.02, 0.1, 2.267)], IZ_DEMIR)
+    for uu in (0.05, HUCRE - 0.05):
+        taban = c.p(uu, 1.7, 0.0)
+        kutu(g, taban[0] - 0.12, taban[0] + 0.12, taban[1] - 0.12, taban[1] + 0.12, 0.0, 0.1, BETON2)
+        for du in (-0.32, 0.32):
+            cubuk(g, (taban[0], taban[1], 0.1), c.p(uu + du, 1.7, 2.15), 0.07, ANTRASIT)
+    for uu in (-0.1, HUCRE + 0.1):                                                           # saksılar
+        p = c.p(uu, 0.55, 0)
+        kutu(g, p[0] - 0.2, p[0] + 0.2, p[1] - 0.2, p[1] + 0.2, 0.0, 0.5, BETON)
+        meyve(g, p[0], p[1], 0.5, 0.26, YAPRAK, n=6, rz=0.42)
+
+
+@parca("market", "AVM üst kat: kaplama panel, vurgu renginde düşey kanatlar")
+def avm_panel(g):
+    c = on()
+    panel(g, c)
+    _mo_paneller(g, c, 0.0, KAT)
+    for i in range(5):
+        uu = 0.36 + i * 0.52
+        c.kutu(g, uu - 0.035, uu + 0.035, 0, 0.24, 0.35, KAT - 0.35, VR if i % 2 == 0 else MO_METAL)
+
+
+@parca("market", "AVM üst kat: kaplama panel, çerçeveli büyük afiş")
+def avm_afis(g):
+    c = on()
+    panel(g, c)
+    _mo_paneller(g, c, 0.0, KAT)
+    c.kutu(g, 0.4, 2.4, 0, 0.05, 0.5, 2.5, MO_METAL)
+    cokgen(g, c, [(0.47, 0.57), (2.33, 0.57), (2.33, 2.43), (0.47, 2.43)], PM("Afis", "#f1e6c8"), 0.052)
+    cokgen(g, c, [(0.47, 0.57), (2.33, 0.57), (2.33, 1.2), (0.47, 1.5)], VR, 0.054)
+    cokgen(g, c, [(1.75 + 0.34 * math.cos(2 * math.pi * i / 10), 1.85 + 0.34 * math.sin(2 * math.pi * i / 10)) for i in range(10)], PM("Afis", "#f5c84a"), 0.056)
+    iz(g, c, 0.62, 1.3, 0.75, 0.83, IZ_BEYAZ, 0.058)
+    iz(g, c, 0.62, 1.05, 0.92, 0.98, IZ_BEYAZ, 0.058)
+
+
+@parca("market", "AVM üst kat: atriyum camı (boydan cam, metal ızgara kayıtlar)")
+def avm_cam_ust(g):
+    c = on()
+    panel(g, c)
+    c.kutu(g, 0.0, HUCRE, 0, 0.015, 0.12, KAT - 0.12, CAM2)
+    for uu in (0.0, HUCRE / 3, 2 * HUCRE / 3, HUCRE - 0.05):
+        c.kutu(g, uu, uu + 0.05, 0, 0.07, 0.12, KAT - 0.12, MO_METAL)
+    for zz in (0.12, 1.47, KAT - 0.17):
+        c.kutu(g, 0.0, HUCRE, 0, 0.07, zz, zz + 0.05, MO_METAL)
+
+
+@parca("cati", "AVM çatı feneri: atriyumun üstünde piramit cam ışıklık")
+def avm_fener(g):
+    # kök: kapı hücresinin ortasından 0,3 m içeride, çatı tabanı
+    e = 1.0
+    kutu(g, -e, e, -e, e, 0.08, 0.38, SILME)
+    taban = [(-e + 0.08, -e + 0.08, 0.38), (e - 0.08, -e + 0.08, 0.38), (e - 0.08, e - 0.08, 0.38), (-e + 0.08, e - 0.08, 0.38)]
+    tepe = (0.0, 0.0, 1.25)
+    kati(g, taban + [tepe], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], CAM2, ic=(0, 0, 0.5))
+    for p in taban:
+        cubuk(g, p, tepe, 0.05, MO_METAL)
+    for a, b in zip(taban, taban[1:] + taban[:1]):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.385)
+        cubuk(g, m, (tepe[0], tepe[1], tepe[2] - 0.02), 0.035, MO_METAL)
+
+
+ARABA_RENK = [PM("Araba", h) for h in ("#c8553f", "#3f6fd0", "#f4f1e8", "#4f565e", "#e2b33c", "#5a8f4a")]
+
+
+def _op_kat(g, arabalar, levha_=False):
+    """Açık katlı otopark cephesi: beton korkuluk bandı, üstünde açıklık (karanlık iç), kat döşemesi, park etmiş arabalar."""
+    c = on()
+    c.kutu(g, 0.0, HUCRE, -DK, -DK + 0.02, 0.0, KAT, KOYU_IC, arka=True)                    # karanlık iç (20 cm geride)
+    c.kutu(g, 0.0, HUCRE, -DK, 0.04, 0.0, 1.05, BETON, arka=True)                           # korkuluk bandı
+    c.kutu(g, 0.0, HUCRE, -DK, 0.06, 2.55, KAT, BETON, arka=True)                           # döşeme alnı
+    c.kutu(g, 0.0, HUCRE, 0.04, 0.07, 0.9, 0.98, BETON2)
+    for uu in (0.0, HUCRE - 0.14):
+        c.kutu(g, uu, uu + 0.14, -DK, 0.02, 1.05, 2.55, BETON2, arka=True)
+    cubuk(g, c.p(0.14, -0.06, 1.18), c.p(HUCRE - 0.14, -0.06, 1.18), 0.05, PM("Metal", "#8d969e"))
+    for i, (u, renk) in enumerate(arabalar):                                                # arabaların korkuluk üstünden görünen kısmı
+        ar = ARABA_RENK[renk % len(ARABA_RENK)]
+        c.kutu(g, u, u + 1.0, -DK + 0.02, -0.03, 1.05, 1.24, ar)                              # gövde (burnu dışarı bakıyor)
+        c.kutu(g, u + 0.12, u + 0.88, -DK + 0.02, -0.05, 1.24, 1.5, PM("Camlik", "#9bb7c9"))  # ön cam
+        c.kutu(g, u + 0.1, u + 0.9, -DK + 0.02, -0.04, 1.5, 1.56, ar)                         # tavan
+    iz(g, c, 0.2, HUCRE - 0.2, 2.76, 2.78, IZ_GRI, 0.062)
+    if levha_:
+        c.kutu(g, 1.05, 1.75, 0.06, 0.09, 0.2, 0.9, PM("Levha", "#2f5fb0"))
+        for a, b, z0, z1 in ((1.26, 1.34, 0.32, 0.78), (1.34, 1.54, 0.7, 0.78), (1.46, 1.54, 0.56, 0.7), (1.34, 1.54, 0.52, 0.6)):
+            iz(g, c, a, b, z0, z1, IZ_BEYAZ, 0.092)
+    return c
+
+
+ekle("op_kat", "sanayi", "Açık katlı otopark cephesi: beton korkuluk, karanlık açıklık, park etmiş arabalar", lambda g: _op_kat(g, ((0.3, 0), (1.55, 2))))
+ekle("op_kat2", "sanayi", "Açık katlı otopark cephesi: tek araba, mavi P levhası", lambda g: _op_kat(g, ((1.6, 1),), True))
+ekle("op_kat3", "sanayi", "Açık katlı otopark cephesi: iki araba", lambda g: _op_kat(g, ((0.25, 3), (1.5, 4))))
+
+
+@parca("sanayi", "Otopark girişi: araç ağzı, kırmızı beyaz bariyer kolu, yükseklik çubuğu, P levhası")
+def op_zemin(g):
+    c = on()
+    c.kutu(g, 0.0, HUCRE, -DK, -DK + 0.02, 0.0, KAT, KOYU_IC, arka=True)
+    c.kutu(g, 0.0, HUCRE, -DK, 0.06, 2.4, KAT, BETON, arka=True)
+    for uu in (0.0, HUCRE - 0.2):
+        c.kutu(g, uu, uu + 0.2, -DK, 0.04, 0.0, 2.4, BETON2, arka=True)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0.0, 0.05, 2.22, 2.4, PM("Boya", "#f0c94a"))                # yükseklik çubuğu (sarı siyah)
+    for i in range(5):
+        uu = 0.3 + i * 0.48
+        iz(g, c, uu, uu + 0.2, 2.22, 2.4, IZ_DEMIR, 0.052)
+    p = c.p(0.42, 0.35, 0)                                                                   # bariyer
+    kutu(g, p[0] - 0.12, p[0] + 0.12, p[1] - 0.12, p[1] + 0.12, 0.0, 1.05, PM("Boya", "#f0c94a"))
+    for i in range(5):
+        u0 = 0.5 + i * 0.38
+        c.kutu(g, u0, u0 + 0.38, 0.32, 0.38, 0.92, 1.0, KIRMIZI if i % 2 == 0 else BEYAZ_BOYA)
+    c.kutu(g, 0.85, 1.95, 0.06, 0.1, 2.5, 2.92, PM("Levha", "#2f5fb0"))                      # P levhası
+    for a, b, z0, z1 in ((1.26, 1.33, 2.56, 2.86), (1.33, 1.5, 2.8, 2.86), (1.44, 1.5, 2.7, 2.8), (1.33, 1.5, 2.68, 2.73)):
+        iz(g, c, a, b, z0, z1, IZ_BEYAZ, 0.102)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.6, 0.0, 0.03, PM("Asfalt", "#958f9c"))
+
+
+@parca("kose", "Otopark köşesi: beton kolon")
+def op_kose(g):
+    kutu(g, -A - 0.04, -A + 0.3, -A - 0.04, -A + 0.3, 0.0, KAT, BETON)
+
+
 # ================================== KULLANIM TÜRLERİ ==================================
 # Her türün zemin katına kendine özgü parçalar gelir. Tablo JSON'a yazılır; Unity aynı tabloyu okur (kurallar ortak).
 #   onek   : prefab adının başı (City3D havuzları ada bakar). "Bolge": Bolge_<bölge>. Dükkân adları oyundaki ShopModel önekleri.
@@ -7880,6 +8789,8 @@ IC_TUR = {
     "gar": ("ic_gise", ("ic_bekleme", "ic_bekleme", "ic_kahve"), "ic_bekleme", "ic_zemin_karo", 1),
     "otel": ("ic_resepsiyon", ("ic_koltuk", "ic_masa", "ic_koltuk"), "ic_koltuk", "ic_zemin_ahsap", 1),
     "avm": ("ic_kasa", ("ic_askilik", "ic_raf", "ic_yuruyen", "ic_askilik"), "ic_askilik", "ic_zemin_karo", 1),
+    "galeri": ("ic_kasa", ("ic_askilik", "ic_raf", "ic_yuruyen", "ic_askilik"), "ic_askilik", "ic_zemin_karo", 1),
+    "ofis": ("ic_resepsiyon", ("ic_ofis", "ic_bekleme", "ic_ofis", "ic_bitki"), "ic_bekleme", "ic_zemin_karo", 1),
     "pazar": ("ic_pazar", ("ic_pazar", "ic_manav", "ic_pazar", "ic_cicek"), "ic_pazar", "ic_zemin_beton", 1),
     "opera": ("ic_gise", ("ic_koltuklar", "ic_koltuklar", "ic_sahne"), "ic_sahne", "ic_zemin_ahsap", 1),
 }
@@ -7897,6 +8808,11 @@ TURLER = [
     _tur("konut", "Konut (genel)", "Konut", bolge="eski"),
     _tur("sira_evi", "Sıra evi (üsluba göre: Georgian, Victorian, sıva, mews)", "Konut", onek="Konut", bolge="eski"),
     _tur("villa", "Villa", "Konut", onek="Konut_villa", kapi="kapi_sutunlu", bolge="ev"),
+    # u100: bölge havuzlarına giren konutlar (önek "Bolge"): zengin villa muhiti, ücra kır evi, merkezdeki apartman bloğu
+    _tur("kosk", "Köşk / malikâne (köşk üsluplarında sütunlu portiko)", "Konut", bolge="villa"),
+    _tur("villa_modern", "Modern villa (çatı teraslı)", "Konut", tepe="mv_teras", bolge="villa"),
+    _tur("kir_evi", "Ücra kır evi", "Konut", aks=("saksi_fici",), bolge="ucra"),
+    _tur("apartman", "Apartman bloğu (altı dükkânsız)", "Konut", bolge="karma"),
     _tur("dukkan", "Dükkân (genel)", "Dükkân", tabela="SHOP", simge="simge_yildiz", **_D),
     _tur("burger", "Fast food: Burger Queen", "Dükkân", onek="FastFood_burger_queen", tabela="BURGER QUEEN", simge="simge_burger", vurgu="#d9522b", aks=("masa", "menu_panosu"), **_Y),
     _tur("mcdanolds", "Fast food: McDanold's", "Dükkân", onek="FastFood_mcdanolds", tabela="MCDANOLD'S", simge="simge_burger", vurgu="#c8342f", aks=("masa", "cop_kutusu"), **_Y),
@@ -7939,6 +8855,10 @@ TURLER = [
     _tur("gar", "Gar", "Simge", tabela="CENTRAL STATION", cephe="saat_cephe", vurgu="#2f6048", mimari=("gotik", "#c25e4c", "#6f7781")),
     _tur("otel", "Otel", "Simge", tabela="GRAND HOTEL", simge="simge_yildiz", on="vitrin", kapi="kapi_vitrin", tente=1, tepe="bayrak", vurgu="#8a5a78", aks=("saksi",), mimari=("siva", "#f5f0e6", "#6f7781")),
     _tur("avm", "Büyük mağaza / AVM", "Simge", tabela="DEPARTMENT STORE", on="vitrin_genis", kapi="kapi_otomatik", tente=1, vurgu="#3f7d74", bolge="avm", mimari=("portland", "#e6dcc6", "#6f7781")),
+    # u100: merkez. Modern (cam / kaplama) AVM ve iş kulesi; önekleri "Bolge": Bolge_avm / Bolge_kule havuzlarına girer
+    # galeri: kendi mimarisi yok (bloklar modern_avm / modern_otopark tarzında çizilir: otopark katı karışabilsin); giriş kanopili
+    _tur("galeri", "Modern AVM / galeri (kanopili cam giriş)", "Simge", tabela="GALLERIA", kapi="avm_giris", tepe="avm_fener", vurgu="#7a2f38", bolge="avm"),
+    _tur("ofis", "Ofis / iş kulesi (cam giydirme)", "Simge", kapi="ck_giris", tepe="kule_tepe", vurgu="#2c3d70", bolge="kule", mimari=("modern_cam", "", "")),
     _tur("pazar", "Kapalı pazar", "Simge", tabela="MARKET HALL", on="kemer_cam", kapi="kapi_kemerli", vurgu="#c46a2b", aks=("kasalar", "cicek_kovalari"), mimari=("depo", "#d4b483", "#6f7781")),
     _tur("merkez", "Merkez ofis (oyuncunun şirketi)", "Simge", onek="Merkez", tabela="HQ", kapi="kapi_otomatik", tepe="bayrak", vurgu="#3f6fd0",
          mimari=("modern", "#eef0f2", "")),
@@ -8077,7 +8997,35 @@ USLUPLAR = [
     _uslup("modern", "Modern (kaplama paneller, şerit pencere, düz çatı)", "kapi_otomatik", ["mo_duz"], ["mo_ust"], "mo_duz",
            on_zemin=["mo_vitrin"], kose="mo_kose", kose_zemin="mo_kose", silme="mo_bant", silme_zemin="mo_bant", cati=CT_TERAS),
     _uslup("sera", "Sera (cam ve beyaz demir)", "kapi_vitrin", ["sera_cam"], ["sera_cam"], "sera_cam", cati=CT_BESIK),
+    # u100 (bölge mantığı): yalnız SONA eklenir (sehir_tasarimlari.py ve kayıtlı tasarımlar tarz numarasına bakar).
+    # Köşk üslupları sıra ev üsluplarının müstakil hâli: ek kapı yok (kapiAralik = 0), giriş portiko.
+    _uslup("kosk_georgian", "Georgian köşk (tuğla, sıva zemin, portiko; ek kapı yok)", "kapi_portiko", ["g_zemin_yan"], ["g_ust"], "g_duz",
+           kat1=["g_kat1", "g_kat1", "g_kat1_korkuluk"], tavan=["g_tavan"], kose="p_kose", kose_zemin="g_kose", silme_zemin="g_silme", cati=CT_KIRMA),
+    _uslup("kosk_victorian", "Victoria köşkü (cumbalı tuğla; ek kapı yok)", "v_kapi", ["v_zemin"], ["v_ust", "v_ust", "v_ust_cift"], "v_duz",
+           on_zemin=["v_cumba"], on_kat1=["v_cumba_ust"], kose="p_kose", kose_zemin="p_kose", kaide="kaide", silme="v_silme", silme_zemin="v_silme", cati=CT_KIRMA),
+    _uslup("kosk_edwardian", "Edwardian malikâne (altı tuğla, üstü beyaz kaba sıva, ahşap balkon, portiko)", "kapi_portiko", ["v_zemin"], ["ed_ust"], "s_duz",
+           on_zemin=["v_cumba_tek"], on_kat1=["ed_balkon", "ed_ust"], kaide="kaide", silme_zemin="v_silme", cati=CT_KIRMA),
+    _uslup("modern_villa", "Modern villa (beyaz sıva, geniş cam, sedir kaplama, düz çatı)", "mv_kapi", ["mv_duz", "mv_pencere", "mv_ahsap"],
+           ["mv_pencere", "mv_duz", "mv_ahsap"], "mv_duz", on_zemin=["mv_cam"], on_kat1=["mv_cam"], kose="mv_kose", kose_zemin="mv_kose",
+           silme="mv_sacak", silme_zemin="mv_sacak", cati=CT_TERAS),
+    _uslup("garaj", "Garaj kanadı (seksiyonel kapı; duvar bloğun renginde)", "gj_kapi", ["gj_duz"], ["gj_duz"], "gj_duz", on_zemin=["gj_kapi"],
+           kose="kose_dis", kose_zemin="kose_dis", cati=CT_KIRMA),
+    _uslup("kir", "Kır evi (moloz taş, küçük pencere, tahta kapı)", "kr_kapi", ["kr_pencere", "kr_duz", "kr_pencere"], ["kr_ust", "kr_ust", "kr_duz"],
+           "kr_duz", kose="kr_kose", kose_zemin="kr_kose", cati=CT_BESIK),
+    _uslup("ahir", "Ahır kanadı (tahta kaplama, büyük çift kapı, samanlık)", "ah_kapi", ["ah_duz"], ["ah_duz", "ah_ust"], "ah_duz",
+           on_zemin=["ah_kapi"], on_kat1=["ah_ust"], cati=CT_BESIK),
+    _uslup("mansion", "Mansion block (kırmızı tuğla + taş bant, demir balkonlar)", "mb_kapi", ["mb_zemin"], ["v_ust", "mb_balkon", "v_ust_cift"], "v_duz",
+           kat1=["mb_balkon", "v_ust", "mb_balkon"], kose="p_kose", kose_zemin="p_kose", silme="v_silme", silme_zemin="v_silme", cati=CT_PARAPET),
+    _uslup("modern_cam", "Cam giydirme iş kulesi (boydan cam, alüminyum kayıt)", "ck_giris", ["ck_lobi"], ["ck_ust", "ck_ust2"], "ck_duz",
+           tavan=["ck_tavan"], kose="ck_kose", kose_zemin="ck_kose", cati=CT_TERAS),
+    _uslup("modern_avm", "Modern AVM (kaplama panel, kanatlar, afiş, atriyum camı)", "avm_giris", ["mo_duz"], ["avm_panel", "avm_afis", "avm_panel", "avm_cam_ust"],
+           "mo_duz", on_zemin=["mo_vitrin"], kose="mo_kose", kose_zemin="mo_kose", silme="mo_bant", silme_zemin="mo_bant", cati=CT_TERAS),
+    _uslup("modern_otopark", "Açık katlı otopark (beton korkuluk bantları)", "op_zemin", ["op_kat", "op_kat2", "op_kat3"], ["op_kat", "op_kat2", "op_kat3"],
+           "op_kat", on_zemin=["op_zemin", "op_kat"], kose="op_kose", kose_zemin="op_kose", cati=CT_TERAS),
 ]
+KOSK_G, KOSK_V, KOSK_E, MODERN_VILLA, GARAJ, KIR, AHIR, MANSION, MODERN_CAM, MODERN_AVM, MODERN_OTOPARK = [
+    USLUP_TABAN + [u["ad"] for u in USLUPLAR].index(a) for a in ("kosk_georgian", "kosk_victorian", "kosk_edwardian", "modern_villa", "garaj", "kir",
+                                                                 "ahir", "mansion", "modern_cam", "modern_avm", "modern_otopark")]
 TARZ_AD += [u["etiket"] for u in USLUPLAR]
 
 
@@ -8531,7 +9479,7 @@ def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade):
             koy("duz_cati", x, y, z, 0, r)
         kenar_parcasi("korkuluk")
         Ut = uslup(tarz)
-        modern = Ut is not None and Ut["ad"] == "modern"             # modern binada baca yok, klima ünitesi var
+        modern = Ut is not None and Ut["ad"].startswith("modern")    # modern binada (modern, modern_cam, modern_villa … u100) baca yok, klima ünitesi var
         for (x, y) in bolge:
             if karma(x, y, k, tohum + 21) % (3 if modern else 6) == 0:
                 koy("cati_klima" if modern else "baca_ince", x, y, z + 0.9, 0, r, kay=(0.5, 0.4))
@@ -8953,6 +9901,187 @@ def ornekler():
     o.append(_o("village_store", "koy_bakkal", _blok(1, 3, 1, 2, 1, FACHWERK, 3, 0, CT_BESIK) + _blok(1, 3, 1, 2, 1, FACHWERK, 3, 0, CT_BESIK, k0=1), _th(3, 1, 74), 5,
                 "VILLAGE STORE", bolge="ev", susler=[_sus("arsa_cim", hx, hy) for hx in (-5.6, -2.8, 0, 2.8, 5.6) for hy in (-5.6, 2.8, 5.6)]
                 + [_sus("kasalar", -3.0, -5.0), _sus("saman_balyasi", 5.4, 4.6), _sus("agac_meyve_1", -5.2, 4.4)]))
+    o += _ornekler_u100()
+    return o
+
+
+def _ornekler_u100():
+    """u100: bölge mantığı. Merkez sık ve yüksek (AVM, iş kuleleri, apartman blokları), dışa doğru müstakil evler, en dışta
+    ücra kır evleri; kuzeybatıda zengin villa muhiti. Hepsi öneki "Bolge" olan türlerle (kosk, villa_modern, kir_evi,
+    apartman, galeri, ofis): prefab adı Bolge_<bölge>_atolye_<ad>, City3D bölge havuzuna girer (villa, ucra, avm, kule,
+    karma, eski). Tohumlar 101 ve üstü (eski örneklerle çakışmaz)."""
+    P = CT_PARAPET
+    o = []
+
+    def hm(x, y):
+        return ((x - 2) * HUCRE, (y - 2) * HUCRE)
+
+    def arsa(b, ad="arsa_cim", ozel=None):
+        """Boş hücrelere arsa zemini (ozel: {(x, y): parça ya da None})."""
+        dolu = set((q["x"], q["y"]) for q in b if q["k"] == 0)
+        ozel = ozel or {}
+        return [_sus(ozel.get((x, y), ad), hm(x, y)[0], hm(x, y)[1]) for x in range(IZGARA) for y in range(IZGARA)
+                if (x, y) not in dolu and ozel.get((x, y), ad)]
+
+    def cit(ad, kenar="osar", atla=(), ozel=None, d=6.6):
+        """Arsa çevresine çit: o ön (sokak), s sol, a sağ, r arka; atla: boş bırakılan (kenar, sıra), ozel: {(kenar, sıra): parça}."""
+        ozel = ozel or {}
+        s = []
+        for k in kenar:
+            for i in range(IZGARA):
+                if (k, i) in atla:
+                    continue
+                u = (i - 2) * HUCRE
+                x, y, aci = {"o": (u, -d, 0.0), "s": (-d, u, -90.0), "a": (d, u, 90.0), "r": (-u, d, 180.0)}[k]
+                s.append(_sus(ozel.get((k, i), ad), x, y, aci))
+        return s
+
+    son = [100]
+
+    def th(n, hedef, kosul=None):
+        """Sıradaki benzersiz tohum (101'den başlar, hep artar): kapı n adaydan hedef sıradakine denk gelir; kosul(t) verilmişse o da sağlanır."""
+        t = _th(n, hedef, son[0] + 1)
+        while kosul is not None and not kosul(t):
+            t = _th(n, hedef, t + 1)
+        son[0] = t
+        return t
+
+    def klimasiz(x, y, k):
+        """Koşul: (x, y, k) hücresinin düz çatısına klima gelmesin (_cati'deki karma): çatı feneri / kule tepesi oraya oturur."""
+        return lambda t: karma(x, y, k, t + 21) % 3 != 0
+
+    def ekle(ad, tur, b, tohum, bolge, susler=(), tabela="", vurgu=None):
+        t = _o(ad, tur, b, tohum, 0, tabela, susler, bolge)
+        if vurgu:
+            t["vurgu"] = vurgu
+        o.append(t)
+
+    # ================= villa muhiti (City Park / Park Lane, Green Hill Heights) =================
+    # modern düz çatılı cam villa: iki katlı cam kanat, tek katlı kanadın üstü pergolalı çatı terası, garaj, önde havuz
+    b = (_blok(0, 3, 2, 3, 1, MODERN_VILLA, 6, 9, CT_TERAS) + _blok(0, 1, 2, 3, 1, MODERN_VILLA, 6, 9, CT_TERAS, k0=1)
+         + _blok(4, 4, 2, 3, 1, GARAJ, 6, 9, CT_TERAS))
+    ekle("cam_villa", "villa_modern", b, th(5, 2), "villa",
+         arsa(b, ozel={(2, 0): "arsa_avlu", (2, 1): "arsa_avlu", (4, 0): "arsa_cakil", (4, 1): "arsa_cakil"})
+         + cit("cit_bitki", "sar") + cit("tas_duvar_alcak", "o", atla=(("o", 2), ("o", 4)), d=6.75)
+         + [_sus("havuz", -3.5, -4.25, 0, 0.8), _sus("sezlong", 2.7, -4.7, -90), _sus("agac_hus_1", -4.6, 5.5), _sus("agac_akcaagac_1", 4.4, 5.6, 40, 0.8),
+            _sus("cali_simsir", 1.3, -1.9, 0, 0.7), _sus("cali_simsir", -1.4 + 0.0, 5.6, 0, 0.8), _sus("cali_lavanta", 3.9, -1.9), _sus("saksi_tas", -6.1, -1.9)])
+    # Edwardian kırma çatılı malikâne: altı kırmızı tuğla ve cumba, üstü beyaz kaba sıva ve ahşap balkon, öne çıkan portikolu giriş kanadı
+    b = (_blok(1, 4, 2, 3, 2, KOSK_E, 12, 8, CT_KIRMA) + _blok(2, 2, 1, 1, 2, KOSK_E, 12, 8, CT_KIRMA) + _blok(0, 0, 3, 3, 1, GARAJ, 12, 8, CT_KIRMA))
+    ekle("edwardian_malikane", "kosk", b, th(1, 0), "villa",
+         arsa(b, ozel={(0, 0): "arsa_cakil", (0, 1): "arsa_cakil", (0, 2): "arsa_cakil", (2, 0): "arsa_avlu"})
+         + cit("cit_bitki", "sar") + cit("cit_ahsap", "o", atla=(("o", 0), ("o", 2)), d=6.8)
+         + [_sus("cesme", 4.6, -4.3, 0, 0.6), _sus("cicek_tarhi", -2.9, -4.3, 90), _sus("cicek_tarhi", 1.9, -5.4), _sus("agac_kestane_1", 2.6, 5.5, 0, 0.85),
+            _sus("agac_kiraz_1", -4.7, 5.3, 30, 0.9), _sus("cali_ortanca", 5.6, -1.9), _sus("cali_gul", 3.0, -1.9), _sus("bank", 5.9, 1.2, 90),
+            _sus("cali_simsir_koni", -1.5, -3.3, 0, 0.8), _sus("cali_simsir_koni", 1.5, -3.3, 0, 0.8)])
+    # kuleli Victoria köşkü: koyu kırmızı tuğla, giriş kulesi (arduvaz külah), cumbalar, demir parmaklık, porsuklar
+    b = (_blok(1, 3, 2, 3, 2, KOSK_V, 13, 6, CT_KIRMA) + _yigin(1, 1, 4, KOSK_V, 13, 6) + _blok(4, 4, 3, 3, 1, GARAJ, 13, 6, CT_KIRMA))
+    ekle("victoria_kosku", "kosk", b, th(1, 0), "villa",
+         arsa(b, ozel={(4, 0): "arsa_cakil", (4, 1): "arsa_cakil", (4, 2): "arsa_cakil", (0, 2): "arsa_gol", (1, 0): "arsa_avlu"})
+         + cit("cit_bitki", "sar") + cit("demir_korkuluk", "o", atla=(("o", 4),), ozel={("o", 1): "demir_kapi"}, d=6.8)
+         + [_sus("agac_porsuk_1", -5.5, -4.2), _sus("agac_porsuk_2", 1.2, 5.6), _sus("agac_mese_1", -4.6, 5.0, 0, 0.8), _sus("cicek_tarhi", 1.6, -3.6),
+            _sus("cali_gul", 3.0, -4.9), _sus("bank_yesil", -5.6, 2.6, 90), _sus("cali_rododendron", 0.4, -5.3), _sus("sokak_lambasi", -1.3, -5.4, 0, 0.7)])
+    # simetrik Georgian köşk: üç katlı stock tuğla ana gövde, ortada portiko, iki yanda tek katlı kanatlar (soldaki garaj), çakıl avlu ve fıskiye
+    b = (_blok(1, 3, 2, 3, 3, KOSK_G, 10, 6, P) + _blok(0, 0, 2, 3, 1, GARAJ, 10, 6, CT_KIRMA) + _blok(4, 4, 2, 3, 1, KOSK_G, 10, 6, CT_KIRMA))
+    ekle("georgian_kosk", "kosk", b, th(5, 2), "villa",
+         arsa(b, ozel=dict([((x, y), "arsa_cakil") for x in range(4) for y in (0, 1)]))
+         + cit("cit_bitki", "sar") + cit("demir_korkuluk", "o", atla=(("o", 0),), ozel={("o", 1): "demir_kapi", ("o", 3): "demir_kapi"}, d=6.8)
+         + [_sus("cesme", 0.0, -5.1, 0, 0.55), _sus("cali_simsir_koni", -2.2, -2.2), _sus("cali_simsir_koni", 2.2, -2.2), _sus("agac_ihlamur_1", -5.0, 5.6, 0, 0.8),
+            _sus("agac_ihlamur_2", 5.0, 5.6, 0, 0.8), _sus("cali_simsir", 5.6, -2.2), _sus("cicek_tarhi", 5.4, -4.6, 90), _sus("heykel", 0.0, 5.6, 180, 0.7),
+            _sus("cali_gul", -2.8, 5.6), _sus("cali_gul", 2.8, 5.6)])
+    # bahçe duvarlı Hampstead evi: koyu stock tuğla, kırmızı kiremitli beşik çatılar, çapraz alınlıklı giriş kanadı, dış baca, tuğla bahçe duvarı
+    b = (_blok(1, 3, 2, 3, 2, KOSK_V, 11, 8, CT_BESIK) + _blok(3, 3, 1, 1, 2, KOSK_V, 11, 8, CT_BESIK) + _blok(4, 4, 2, 2, 1, GARAJ, 11, 8, CT_BESIK))
+    ekle("hampstead_evi", "kosk", b, th(1, 0), "villa",
+         arsa(b, ozel={(4, 0): "arsa_cakil", (4, 1): "arsa_cakil", (3, 0): "arsa_avlu"})
+         + cit("bahce_duvari_tugla", "osar", atla=(("o", 4),), ozel={("o", 3): "bahce_kapisi_tugla"}, d=6.7)
+         + [_sus("tas_baca", 4.2, 2.8, 90, 1.2), _sus("agac_meyve_2", -5.0, -3.6), _sus("cali_gul", -1.6, -5.2), _sus("cali_ortanca", 0.6, -2.2),
+            _sus("cali_lavanta", -2.6, -2.1), _sus("cali_lavanta", -3.6, -2.1), _sus("bank", -5.6, 0.0, -90), _sus("cicek_tarhi", -1.8, -3.6),
+            _sus("agac_kiraz_2", 3.6, 5.3, 0, 0.9), _sus("sebze_bahcesi", -2.4, 5.5), _sus("cali_simsir", 5.4, 4.4)])
+
+    # ================= ücra kır evleri (şehrin en dışı) =================
+    # taş kır kulübesi: bal rengi moloz taş, tek kat, beşik çatı, dış ocak bacası, kuyu, sebze bahçesi
+    b = _blok(1, 2, 2, 3, 1, KIR, 10, 7, CT_BESIK)
+    ekle("tas_kulube", "kir_evi", b, th(2, 0), "ucra",
+         arsa(b) + cit("cit_kir", "osar", ozel={("o", 1): "ciftlik_kapisi"}, d=6.75)
+         + [_sus("tas_baca", 1.4, 1.4, 90, 0.85), _sus("kuyu", 4.4, -3.9), _sus("sebze_bahcesi", 4.3, 0.6, 90), _sus("sebze_bahcesi", 4.3, 3.6, 90),
+            _sus("agac_meyve_1", -5.0, -4.3), _sus("agac_meyve_3", -5.3, 4.9), _sus("odun_yigini", -4.75, 1.6, 90), _sus("kasalar", 2.4, -2.4, 20),
+            _sus("ot_obegi", -1.0, -4.9), _sus("ot_obegi", 1.6, -5.6, 50), _sus("cicek_obegi", -4.2, -1.9, 0, 1.0, 1), _sus("cicek_obegi", 0.4, -2.0, 30, 1.0, 3),
+            _sus("kaya", 5.6, 5.6)])
+    # ahır kanatlı çiftlik evi: gri taş iki katlı ev, yanında tahta kaplama ahır (alınlığı avluya bakar), saman, koyunlar
+    b = _blok(0, 1, 1, 2, 2, KIR, 15, 6, CT_BESIK) + _blok(3, 4, 2, 4, 1, AHIR, 16, 8, CT_BESIK)
+    ekle("ciftlik_evi", "kir_evi", b, th(2, 1), "ucra",
+         arsa(b, ozel={(2, 1): "arsa_cakil", (3, 1): "arsa_cakil", (4, 1): "arsa_cakil", (2, 2): "arsa_cakil", (3, 0): "arsa_cakil"})
+         + cit("tas_duvar_alcak", "o", atla=(("o", 3),), d=6.75) + cit("cit_kir", "sar", d=6.75)
+         + [_sus("ciftlik_kapisi", 2.8, -6.75), _sus("saman_balyasi", 0.2, -1.0, 15), _sus("saman_balyasi_istif", 0.3, 3.3, 90), _sus("koyun", -4.6, 4.4, 30),
+            _sus("koyun", -2.6, 5.3, 200), _sus("koyun", -5.4, 2.6, 110), _sus("agac_mese_1", -3.6, 4.9, 0, 0.75), _sus("kuyu", 5.2, -4.6),
+            _sus("cit_kir", -5.6, 1.9), _sus("cit_kir", -2.8, 1.9), _sus("cit_kir", -0.9, 4.2, 90), _sus("kasalar", 0.1, -4.4, -10), _sus("fici", -0.9, -2.3)])
+    # yarı ahşap kır evi: altı taş, üstü Tudor karkas, alınlığı yola bakar; yanında taş kiler, meyve bahçesi, beyaz tahta çit
+    b = (_blok(1, 2, 1, 3, 1, KIR, 15, 0, CT_BESIK) + _blok(1, 2, 1, 3, 1, FACHWERK, 3, 0, CT_BESIK, k0=1) + _blok(3, 3, 2, 3, 1, KIR, 15, 0, CT_BESIK))
+    # tohum: çatıda tek baca (_cati'deki karma)
+    ekle("yari_ahsap_kir_evi", "kir_evi", b, th(2, 1, lambda t: sum(karma(q["x"], q["y"], q["k"], t + 21) % 7 == 0 for q in b if q["k"] == 1 or q["x"] == 3) == 1), "ucra",
+         arsa(b, ozel={(2, 0): "arsa_avlu"}) + cit("cit_ahsap", "o", atla=(("o", 2),), d=6.8) + cit("cit_bitki", "sa") + cit("cit_kir", "r", d=6.75)
+         + [_sus("agac_meyve_1", -5.2, -3.4), _sus("agac_meyve_2", -5.3, 1.2, 0, 1.0, 3), _sus("agac_meyve_3", 5.2, -3.8), _sus("agac_meyve_1", 5.3, 5.2, 80),
+            _sus("sebze_bahcesi", 0.0, 5.6), _sus("cali_gul", 2.6, -2.2), _sus("cicek_obegi", -1.6, -4.6, 0, 1.0, 1), _sus("cicek_obegi", -2.8, -5.4, 40, 1.0, 2),
+            _sus("cicek_obegi", 3.2, -5.2, 10, 1.0, 3), _sus("kasalar", -4.6, -1.2, 30), _sus("saman_balyasi", -4.9, 4.9, 60), _sus("bank", 5.7, 0.4, 90)])
+    # odunluklu bir buçuk katlı ev: beyaz badanalı taş, alçak saçak, ortada duvar çatı penceresi, odunluk, dış baca, çamlar, elektrik direği
+    b = _blok(1, 3, 2, 3, 1, KIR, 14, 5, CT_BESIK) + _yigin(2, 2, 1, KIR, 14, 5, k0=1, ct=CT_BESIK)
+    ekle("odunluklu_ev", "kir_evi", b, th(3, 1), "ucra",
+         arsa(b) + cit("cit_kir", "o", atla=(("o", 2), ("o", 4)), d=6.75) + cit("cit_kir", "s", atla=(("s", 3),), d=6.75) + cit("cit_kir", "r", atla=(("r", 0),), d=6.75)
+         + [_sus("odunluk", -4.9, -4.3), _sus("tas_baca", 4.2, 1.4, 90, 0.85), _sus("agac_saricam_1", 5.4, 5.3), _sus("agac_saricam_2", -5.6, 5.2, 0, 0.9),
+            _sus("elektrik_diregi", -6.2, -6.3), _sus("kutuk", -2.6, -3.4), _sus("kaya", 5.6, -1.6), _sus("kaya", 4.6, -5.4, 70, 0.7),
+            _sus("saman_balyasi", 5.6, 2.0, 30), _sus("kasalar", 2.9, -2.3), _sus("ot_obegi", 1.6, -4.6), _sus("ot_obegi", -0.6, -5.8, 30), _sus("ot_obegi", 3.4, -6.0, 60),
+            _sus("sebze_bahcesi", 0.0, 5.7)])
+
+    # ================= merkez AVM'leri (Swan Centre, The Galleria) =================
+    # Swan Centre: arsayı dolduran iki katlı beyaz mağaza bloğu, ortada üçüncü kat (atriyum), kanopili cam giriş, çatı feneri
+    b = _blok(0, 4, 1, 4, 2, MODERN_AVM, 6, 9) + _blok(1, 3, 1, 3, 1, MODERN_AVM, 6, 9, k0=2)
+    ekle("swan_centre", "galeri", b, th(5, 2, klimasiz(2, 1, 2)), "avm", [_sus("lamba_modern", -6.3, -6.2), _sus("bank_tas", 4.4, -5.9), _sus("cop_kutusu", 5.9, -5.9)],
+         "SWAN CENTRE", "#2f6b7a")
+    # Galleria: dört katlı krem kaplamalı mağaza kanadı, yanında dükkân üstü iki açık otopark katı
+    b = (_blok(0, 4, 1, 4, 1, MODERN_AVM, 14, 9) + _blok(0, 2, 1, 4, 3, MODERN_AVM, 14, 9, k0=1) + _blok(3, 4, 1, 4, 2, MODERN_OTOPARK, 14, 9, k0=1))
+    ekle("galleria", "galeri", b, th(5, 1, klimasiz(1, 1, 3)), "avm", [_sus("lamba_modern", 6.3, -6.2, 180), _sus("bisiklet_park", 4.6, -5.6)], "GALLERIA")
+    # Mall: iki katlı gri mağaza bloğu, arka üç sıranın üstü açık otopark katı, zeminde araç girişi (sağ uç)
+    b = (_blok(0, 3, 1, 4, 2, MODERN_AVM, 8, 9) + _blok(4, 4, 2, 4, 2, MODERN_AVM, 8, 9) + _blok(4, 4, 1, 1, 2, MODERN_OTOPARK, 8, 9)
+         + _blok(0, 4, 2, 4, 1, MODERN_OTOPARK, 8, 9, k0=2))
+    # tohum: sağ uçtaki otopark hücresinin ön yüzü araç girişi (op_zemin) olsun (yerlesim()'deki liste seçimiyle aynı karma)
+    ekle("mall_otopark", "galeri", b, th(5, 2, lambda t: karma(4 * 4 + 0, 1, t, 11) % 2 == 0 and klimasiz(2, 1, 1)(t)), "avm", [_sus("isaret_park", 6.4, -6.0), _sus("lamba_modern", -6.3, -6.2)], "MALL", "#c46a2b")
+
+    # ================= iş kuleleri (merkez; cam giydirme) =================
+    # sekiz katlı cam kule: tek katlı lobi kaidesi üstünde 3 × 3 gövde
+    b = _blok(0, 4, 1, 3, 1, MODERN_CAM, 8, 9) + _blok(1, 3, 1, 3, 7, MODERN_CAM, 8, 9, k0=1)
+    ekle("cam_kule", "ofis", b, th(5, 2, klimasiz(2, 1, 7)), "kule", [_sus("lamba_modern", -6.3, -6.0), _sus("saksi_tas", -4.2, -5.2), _sus("saksi_tas", 4.2, -5.2)])
+    # basamaklı kule: 2 · 4 · 6 · 8 kat, sağa doğru yükselir
+    b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 6, 9) + _blok(1, 4, 1, 3, 2, MODERN_CAM, 6, 9, k0=2) + _blok(2, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=4)
+         + _blok(3, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=6))
+    ekle("basamakli_kule", "ofis", b, th(5, 3, klimasiz(3, 1, 7)), "kule", [_sus("bank_tas", -4.2, -5.4), _sus("agac_genc_1", -5.6, 5.4)])
+    # ikiz kule: iki katlı ortak kaide, solda önde sekiz, sağda arkada altı katlı kule
+    b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 15, 9) + _blok(0, 1, 1, 2, 6, MODERN_CAM, 15, 9, k0=2) + _blok(3, 4, 2, 3, 4, MODERN_CAM, 15, 9, k0=2))
+    ekle("ikiz_kule", "ofis", b, th(5, 1, klimasiz(1, 1, 7)), "kule", [_sus("lamba_modern", 6.3, -6.0, 180), _sus("saksi_tas", 2.8, -5.2)])
+
+    # ================= apartman blokları (çarşı ve eski şehir; altı dükkânsız) =================
+    # Victoria "mansion block": kırmızı tuğla + taş bant, demir balkon sütunları, ortası beş, uçları dört kat
+    b = _blok(0, 4, 1, 2, 4, MANSION, 12, 6, P) + _blok(1, 3, 1, 2, 1, MANSION, 12, 6, P, k0=4)
+    ekle("mansion_block", "apartman", b, th(5, 2), "karma",
+         cit("demir_korkuluk", "o", ozel={("o", 2): "demir_kapi"}, d=5.9)
+         + [_sus("arsa_avlu", hm(x, y)[0], hm(x, y)[1]) for x in range(5) for y in (3, 4)]
+         + [_sus("agac_cinar_2", -4.6, 4.6, 0, 0.8), _sus("bank_yesil", 2.0, 5.6, 180), _sus("bisiklet_park", 4.9, 3.4), _sus("saksi_tas", -1.9, -5.1), _sus("saksi_tas", 1.9, -5.1)])
+    # köşe apartmanı: beyaz sıva L blok, köşede iki kat yükselen külahlı kule, arkada avlu
+    b = (_blok(0, 4, 1, 2, 4, SIVA_TERAS, 14, 6, P) + _blok(0, 1, 3, 4, 4, SIVA_TERAS, 14, 6, P) + _yigin(4, 1, 2, SIVA_TERAS, 14, 6, k0=4))
+    ekle("kose_blok", "apartman", b, th(5, 2), "eski",
+         [_sus("arsa_avlu", hm(x, y)[0], hm(x, y)[1]) for x in (2, 3, 4) for y in (3, 4)]
+         + [_sus("agac_cinar_3", 4.4, 4.6, 0, 0.75), _sus("bank_yesil", 1.4, 4.6, 90), _sus("sokak_lambasi", 6.3, -5.2)])
+    # altı dükkânsız konut bloğu: pastel sıvalı dört katlı nokta blok, geri çekilmiş çatı katı, ön bahçe
+    b = _blok(1, 3, 1, 3, 4, APARTMAN, 2, 7, CT_TERAS) + _blok(1, 3, 2, 3, 1, APARTMAN, 2, 7, CT_TERAS, k0=4)
+    ekle("konut_blogu", "apartman", b, th(3, 1), "karma",
+         arsa(b, ozel={(2, 0): "arsa_avlu"}) + cit("cit_bitki", "o", atla=(("o", 2),)) + cit("cit_bitki", "sar")
+         + [_sus("agac_ihlamur_1", -5.5, -3.6, 0, 0.8), _sus("agac_ihlamur_3", 5.5, 4.6, 0, 0.8), _sus("bisiklet_park", 5.4, -3.6, 90), _sus("bank", -5.6, 1.6, -90),
+            _sus("cali_ortanca", -2.2, -5.2), _sus("cali_ortanca", 2.3, -5.2), _sus("cop_kutusu", 5.4, -0.6)])
+    # iç avlulu blok: U biçimli Georgian tuğla blok, avlu sokağa demir parmaklık ve kapıyla açılır; avluda çınar, banklar
+    b = [q for q in _blok(0, 4, 1, 4, 4, GEORGIAN, 11, 6, P) if not (1 <= q["x"] <= 3 and q["y"] <= 3)]
+    ekle("avlulu_blok", "apartman", b, th(2, 0), "eski",
+         [_sus("arsa_avlu", hm(x, y)[0], hm(x, y)[1]) for x in (1, 2, 3) for y in (1, 2, 3)]
+         + [_sus("demir_korkuluk", -2.8, -4.1), _sus("demir_kapi", 0.0, -4.1), _sus("demir_korkuluk", 2.8, -4.1), _sus("agac_cinar_2", 0.0, 0.6, 0, 0.7),
+            _sus("bank_yesil", -2.6, 0.4, -90), _sus("bank_yesil", 2.6, 0.4, 90), _sus("cicek_tarhi", 0.0, 3.0), _sus("sokak_lambasi", 0.0, -2.2, 0, 0.8),
+            _sus("saksi_tas", -3.4, -3.3), _sus("saksi_tas", 3.4, -3.3)])
     return o
 
 

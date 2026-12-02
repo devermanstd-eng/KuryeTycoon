@@ -1,0 +1,467 @@
+{
+ "ad": "cam_villa",
+ "bolge": "villa",
+ "tohum": 110,
+ "dukkan": false,
+ "tur": "villa_modern",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 0,
+   "y": 2,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "k": 1,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "k": 1,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 1,
+   "tarz": 18,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "k": 0,
+   "tarz": 19,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "k": 0,
+   "tarz": 19,
+   "renk": 6,
+   "cati": 9,
+   "ct": 4
+  }
+ ],
+ "susler": [
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_avlu",
+   "x": 0.0,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_avlu",
+   "x": 0.0,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 5.6,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -6.6,
+   "y": -5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -6.6,
+   "y": -2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -6.6,
+   "y": 0.0,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -6.6,
+   "y": 2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -6.6,
+   "y": 5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 6.6,
+   "y": -5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 6.6,
+   "y": -2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 6.6,
+   "y": 0.0,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 6.6,
+   "y": 2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 6.6,
+   "y": 5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 5.6,
+   "y": 6.6,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": 2.8,
+   "y": 6.6,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -0.0,
+   "y": 6.6,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -2.8,
+   "y": 6.6,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_bitki",
+   "x": -5.6,
+   "y": 6.6,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "havuz",
+   "x": -3.5,
+   "y": -4.25,
+   "aci": 0,
+   "olcek": 0.8,
+   "renk": 0
+  },
+  {
+   "ad": "sezlong",
+   "x": 2.7,
+   "y": -4.7,
+   "aci": -90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_hus_1",
+   "x": -4.6,
+   "y": 5.5,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_akcaagac_1",
+   "x": 4.4,
+   "y": 5.6,
+   "aci": 40,
+   "olcek": 0.8,
+   "renk": 0
+  },
+  {
+   "ad": "cali_simsir",
+   "x": 1.3,
+   "y": -1.9,
+   "aci": 0,
+   "olcek": 0.7,
+   "renk": 0
+  },
+  {
+   "ad": "cali_simsir",
+   "x": -1.4,
+   "y": 5.6,
+   "aci": 0,
+   "olcek": 0.8,
+   "renk": 0
+  },
+  {
+   "ad": "cali_lavanta",
+   "x": 3.9,
+   "y": -1.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "saksi_tas",
+   "x": -6.1,
+   "y": -1.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

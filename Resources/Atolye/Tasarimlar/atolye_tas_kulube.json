@@ -1,0 +1,481 @@
+{
+ "ad": "tas_kulube",
+ "bolge": "ucra",
+ "tohum": 116,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 7,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 7,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 7,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 7,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 0.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": 0.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 2.8,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": 0.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "ciftlik_kapisi",
+   "x": -2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 0.0,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": -5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": -2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 0.0,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": -5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": -2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 0.0,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 5.6,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 2.8,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -0.0,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -2.8,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -5.6,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_baca",
+   "x": 1.4,
+   "y": 1.4,
+   "aci": 90,
+   "olcek": 0.85,
+   "renk": 0
+  },
+  {
+   "ad": "kuyu",
+   "x": 4.4,
+   "y": -3.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "sebze_bahcesi",
+   "x": 4.3,
+   "y": 0.6,
+   "aci": 90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "sebze_bahcesi",
+   "x": 4.3,
+   "y": 3.6,
+   "aci": 90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_meyve_1",
+   "x": -5.0,
+   "y": -4.3,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_meyve_3",
+   "x": -5.3,
+   "y": 4.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "odun_yigini",
+   "x": -4.75,
+   "y": 1.6,
+   "aci": 90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "kasalar",
+   "x": 2.4,
+   "y": -2.4,
+   "aci": 20,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "ot_obegi",
+   "x": -1.0,
+   "y": -4.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "ot_obegi",
+   "x": 1.6,
+   "y": -5.6,
+   "aci": 50,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cicek_obegi",
+   "x": -4.2,
+   "y": -1.9,
+   "aci": 0,
+   "olcek": 1.0,
+   "renk": 1
+  },
+  {
+   "ad": "cicek_obegi",
+   "x": 0.4,
+   "y": -2.0,
+   "aci": 30,
+   "olcek": 1.0,
+   "renk": 3
+  },
+  {
+   "ad": "kaya",
+   "x": 5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

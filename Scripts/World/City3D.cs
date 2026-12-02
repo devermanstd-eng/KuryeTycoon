@@ -897,9 +897,21 @@ namespace KuryeTycoon
             return sonuc;
         }
 
-        /// <summary>Ev karesinin havuzu: plandaki banliyö karesi ('B') ve banliyö havuzu varsa "banliyo", yoksa bölgenin kendi havuzu (null).</summary>
-        static string EvAnahtari(Vector2Int t) =>
-            CityMap.Organik && SehirPlani.ZoneHarf(t.x, t.y) == 'B' && BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+        /// <summary>
+        /// Ev karesinin havuzu: plandaki banliyö karesi ('B') "banliyo", zengin muhit ('V', u100) "villa", ücra ev ('U', u100) "ucra"
+        /// (havuzu yoksa sırayla ev / banliyö); yoksa bölgenin kendi havuzu (null).
+        /// </summary>
+        static string EvAnahtari(Vector2Int t)
+        {
+            if (!CityMap.Organik) return null;
+            switch (SehirPlani.ZoneHarf(t.x, t.y))
+            {
+                case 'B': return BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+                case 'V': return BolgeHavuzu("villa") != null ? "villa" : null;
+                case 'U': return BolgeHavuzu("ucra") != null ? "ucra" : BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+                default: return null;
+            }
+        }
 
         /// <summary>
         /// Yola değmeyen (arka) ev arsasına bina konma oranının çarpanı: planın yoğunluğuna göre (sürüm 2). Sık mahallede 1,

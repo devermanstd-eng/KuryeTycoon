@@ -41,7 +41,7 @@ namespace KuryeTycoon
         static readonly string[] TemelTarzAd = { "Boyalı sıva teras (pastel)", "Yarı ahşap (Tudor) ev", "Taş kule", "Taş kaide / teras", "Taş merdiven" };
         /// <summary>Duvar tarzı adları: beş temel tarz + kütüphanedeki Londra üslupları (pastel_parcalar.py: TARZ_AD).</summary>
         public static string[] TarzAd => Kut != null && Kut.tarzAd != null && Kut.tarzAd.Length > 0 ? Kut.tarzAd : TemelTarzAd;
-        public static readonly string[] Bolgeler = { "eski", "karma", "kule", "ev", "kampus", "sanayi", "avm", "banliyo", "park", "ciftlik" };
+        public static readonly string[] Bolgeler = { "eski", "karma", "kule", "ev", "kampus", "sanayi", "avm", "banliyo", "park", "ciftlik", "villa", "ucra" };
 
         // ---------------------------------------------------------------- kütüphane (JSON)
 
@@ -964,7 +964,7 @@ namespace KuryeTycoon
                 foreach (var p in bolge) s.Koy("duz_cati", p.x, p.y, z, 0, r);
                 KenarParcasi("korkuluk", null);
                 var Ut = Uslup(tarz);
-                bool modern = Ut != null && Ut.ad == "modern";      // modern binada baca yok, klima ünitesi var
+                bool modern = Ut != null && Ut.ad != null && Ut.ad.StartsWith("modern", StringComparison.Ordinal);      // modern binada (modern, modern_cam, modern_villa … u100) baca yok, klima ünitesi var
                 foreach (var p in bolge)
                     if (Karma(p.x, p.y, k, tohum + 21) % (modern ? 3 : 6) == 0) s.Koy(modern ? "cati_klima" : "baca_ince", p.x, p.y, z + 0.9f, 0, r, 1f, 0.5f, 0.4f);
                 return;

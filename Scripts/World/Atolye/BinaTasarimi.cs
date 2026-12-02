@@ -33,7 +33,7 @@ namespace KuryeTycoon
         }
 
         public string ad = "yeni_bina";
-        /// <summary>City3D'nin bölge havuzu anahtarı (önek "Bolge" olan türlerde): eski, karma, kule, ev, kampus, sanayi, avm.</summary>
+        /// <summary>City3D'nin bölge havuzu anahtarı (önek "Bolge" olan türlerde): eski, karma, kule, ev, kampus, sanayi, avm, banliyo, park, ciftlik, villa, ucra (AtolyeKurucu.Bolgeler).</summary>
         public string bolge = "eski";
         public int tohum = 1;
         /// <summary>Eski dosyalar: tür boşken true ise "dukkan" türü sayılır.</summary>
