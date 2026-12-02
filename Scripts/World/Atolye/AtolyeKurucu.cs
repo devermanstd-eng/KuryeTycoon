@@ -2134,6 +2134,7 @@ namespace KuryeTycoon
             {
                 if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
                 if (Application.isPlaying) AtolyeAyari.CizgiAyarla(m);    // oyunda yumuşak çizgi; atölye önizlemesi güçlü kalır
+                else AtolyeAyari.KarikaturCizgiAyarla(m);                 // u98: karikatür tarzı açıksa önizlemede de mürekkep kontur
                 malzemeOnbellek[ad] = m;
                 return m;
             }
