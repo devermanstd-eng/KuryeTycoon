@@ -38,9 +38,15 @@ birleştirme kurallarının Python hâli. Geometri çekirdeği bolge_modelleri.p
     apartman (karma), galeri (avm), ofis (kule). 19 örnek tasarım: _ornekler_u100(). Kural farkı tek satır (C# ile aynı): adı
     "modern" ile başlayan her üslup düz çatıda baca yerine klima alır. AtolyeKurucu.Bolgeler'e "villa" ve "ucra" eklendi.
 
+  • u101 (yaşayan şehir): kapı kanatları, giyotin pencerelerin alt kanadı ve kır evinin iki kanatlı pencereleri oyunda açılır.
+    Kanat yüzleri malzeme adındaki "_Kanat_" işaretiyle ve parçanın "kanat" alanıyla (JSON) ayrılır; hareketi köşe
+    gölgelendiricisi yapar. Kapalı hâl ve uzak görünüm (hafif) eskisiyle aynı. Ayrıntı: "YAŞAYAN ŞEHİR (u101)" bölümü.
+    Önizleme: --onizleme klasor acik (parçalar kapalı / açık yan yana + örnek binalar).
+
 Çalıştırma (Blender gerekmez):
   python3 Tools/Blender/pastel_parcalar.py --json                 parça kütüphanesini Unity için yazar (üç dosya)
   python3 Tools/Blender/pastel_parcalar.py --onizleme klasor      parça kataloğu + örnek binalar (PNG, kolaj)
+  python3 Tools/Blender/pastel_parcalar.py --onizleme klasor acik açılan kapı ve pencereler (kapalı / açık)
   python3 Tools/Blender/pastel_parcalar.py --ornekler klasor      örnek tasarımları JSON olarak yazar (araçta "İçe aktar")
   python3 Tools/Blender/pastel_parcalar.py --sahneler             örnek sahneleri Resources/Atolye/Sahneler altına yazar
 
@@ -529,10 +535,23 @@ def kapi_otomatik(g):
     c.kutu(g, 0.25, 0.37, 0, 0.11, 0.0, 2.28, SILME)
     c.kutu(g, HUCRE - 0.37, HUCRE - 0.25, 0, 0.11, 0.0, 2.28, SILME)
     c.kutu(g, 0.25, HUCRE - 0.25, 0, 0.11, 2.1, 2.28, PM("Metal", "#9aa3ab"))
-    c.kutu(g, 0.37, HUCRE - 0.37, 0, 0.02, 0.05, 2.1, VIT)
-    c.kutu(g, 1.37, 1.43, 0.02, 0.05, 0.05, 2.1, PM("Metal", "#9aa3ab"))
-    for uu in (0.8, 2.0):
-        c.kutu(g, uu - 0.25, uu + 0.25, 0.02, 0.03, 1.15, 1.25, VR)             # camdaki uyarı şeridi
+    if KANAT and kapi_boslugu(g, c, 0.88, 1.92, 0.05, 2.1):
+        # u101: ortadaki iki cam kanat yanlara kayar (sabit yan camların önüne), ardında karanlık niş
+        e = 0.002
+        for ua, ub in ((0.37, 0.88), (1.92, HUCRE - 0.37)):
+            c.kutu(g, ua, ub, 0, 0.02, 0.05, 2.1, VIT)
+        for ua, ub in ((0.55, 0.88), (1.92, 2.25)):
+            c.kutu(g, ua, ub, 0.02, 0.03, 1.15, 1.25, VR)
+        for ua, ub, ma, mb, sa, sb, kay in ((0.88, 1.4 - e, 1.37, 1.4 - e, 0.88, 1.05, -0.5), (1.4 + e, 1.92, 1.4 + e, 1.43, 1.75, 1.92, 0.5)):
+            with kanat(g, K_KAYAR, c.u[0] * kay, c.u[1] * kay):
+                c.kutu(g, ua, ub, 0, 0.02, 0.05, 2.1, VIT, arka=True)
+                c.kutu(g, ma, mb, 0.02, 0.05, 0.05, 2.1, PM("Metal", "#9aa3ab"))
+                c.kutu(g, sa, sb, 0.02, 0.03, 1.15, 1.25, VR)
+    else:
+        c.kutu(g, 0.37, HUCRE - 0.37, 0, 0.02, 0.05, 2.1, VIT)
+        c.kutu(g, 1.37, 1.43, 0.02, 0.05, 0.05, 2.1, PM("Metal", "#9aa3ab"))
+        for uu in (0.8, 2.0):
+            c.kutu(g, uu - 0.25, uu + 0.25, 0.02, 0.03, 1.15, 1.25, VR)             # camdaki uyarı şeridi
     c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.5, 0.0, 0.05, PM("Paspas", "#7d7f8c"))
 
 
@@ -3318,6 +3337,170 @@ def yer_levha(g, c, u0, u1, o0, o1, z, mat):
     levha(g, [c.p(u0, o1, z), c.p(u1, o1, z), c.p(u1, o0, z), c.p(u0, o0, z)], mat)
 
 
+# ---------------------------------------------------------------- YAŞAYAN ŞEHİR (u101): açılan kapı ve pencere kanatları
+# Kapı kanatları, giyotin pencerelerin alt kanadı ve iki kanatlı pencereler oyunda AÇILIR. Ayrı nesne yoktur: hareket
+# köşe gölgelendiricisinde hesaplanır (Resources/Gorsel/CevreAnimasyon.hlsl, mod 9 "Kanat"), mesh tek parça kalır.
+#   • Kanadın yüzleri malzeme adındaki "_Kanat_" işaretiyle ayrılır ("Pastel_Vurgu_Kanat_@K"; öbür animasyon işaretleri
+#     gibi) ve parçanın "kanat" alanında anlatılır: kanat başına 6 sayı [tip, v0, v1, a, b, c]; v0–v1 kanadın köşe
+#     aralığı (parçanın "v" dizisinde; yüzler köşe paylaşmaz), a, b, c tipe göre (parça ekseninde, metre):
+#       1 kapı (menteşeli, içeri)     a, b = menteşe (x, y) · c = açı (radyan, işaretli: + saat yönünün tersine)
+#       2 pencere (menteşeli, dışarı) a, b = menteşe (x, y) · c = açı
+#       3 sürgü (giyotin alt kanat)   a = yukarı yol · c = pencere no (aynı pencerenin perdesiyle ortak rastgelelik)
+#       4 kayar kapı (otomatik)       a, b = kayma (x, y)
+#       5 perde (açık pencerede uçar) a = askı kotu (z) · c = pencere no
+#   • Kapının arkasında duvar paneli deliktir, içeride karanlık bir niş vardır (kapi_boslugu); pencerenin alt kanadının
+#     arkasında karanlık iç yüzey ve (pencerelerin yarısında) perde. Hepsi kanat kapalıyken görünmez: kapalı hâl eskisiyle aynı.
+#   • KANAT = False iken parçalar eski (tek parça, işaretsiz) hâliyle çizilir: uzak görünüm (hafif_parca) böyle kurulur,
+#     LOD1 mesh'i ve malzeme sayısı değişmez.
+#   • C# karşılığı: AtolyeKurucu.ParcaVeri.kanat, AtolyeKurucu.AnimKanat, Topla() içindeki "kanatlar" bölümü.
+KANAT = True
+KANAT_ISARET = "_Kanat_"
+K_KAPI, K_PENCERE, K_SURGU, K_KAYAR, K_PERDE = 1, 2, 3, 4, 5
+KAPI_ACI = 1.48             # gölgelendiricideki sabitlerle aynı (CevreAnimasyon.hlsl: CA_Kanat)
+PENCERE_ACI = 1.05
+IZ_IC = PM("Iz", "#3f3a47")             # açık kapının / pencerenin ardındaki karanlık
+IZ_PASPAS = PM("Iz", "#6f6459")         # kapı nişinin tabanı
+PERDE_AC = PM("Iz", "#f6eedd")          # açık pencerede uçan tül
+
+
+def kanat_mat(mat):
+    """ "Pastel_<etiket>_<renk>" → "Pastel_<etiket>_Kanat_<renk>" (rol adlarında da: "…_Kanat_@K")."""
+    if KANAT_ISARET in mat:
+        return mat
+    bas, son = mat.rsplit("_", 1)
+    yeni = bas + KANAT_ISARET + son
+    HEX[yeni] = HEX[mat]
+    return yeni
+
+
+class kanat(object):
+    """with kanat(g, tip, a, b, c): … bloğunda eklenen yüzler bir kanattır (KANAT kapalıyken hiçbir şey yapmaz)."""
+
+    def __init__(self, g, tip, a=0.0, b=0.0, c=0.0):
+        self.g, self.tip, self.abc = g, tip, (a, b, c)
+
+    def __enter__(self):
+        self.f0 = len(self.g.f)
+        return self
+
+    def __exit__(self, *hata):
+        g = self.g
+        if not KANAT or self.tip == 0 or len(g.f) == self.f0:      # tip 0: boş blok (kanat açılmıyor)
+            return False
+        for i in range(self.f0, len(g.f)):
+            g.fm[i] = g.mi(kanat_mat(g.mats[g.fm[i]]))
+        if getattr(g, "kanat", None) is None:
+            g.kanat = []
+        g.kanat.append((self.tip, g.f[self.f0:], self.abc))      # yüzlerin kendisi (dizin değil: araya yüz girip çıkabilir)
+        g.kanatli = True
+        return False
+
+
+def kapi_mentese(g, c, u_mentese, u_uc, tip=K_KAPI):
+    """Menteşeli kanat: menteşe u_mentese'de (cephe düzleminde), kanat u_uc'a uzanır. Kapı içeri, pencere dışarı açılır."""
+    p = c.p(u_mentese, 0.0, 0.0)
+    yon = 1.0 if u_uc > u_mentese else -1.0          # cephe ekseni u'yu +açıyla çevirmek içeri (−n) götürür
+    return kanat(g, tip, p[0], p[1], KAPI_ACI * yon if tip == K_KAPI else -PENCERE_ACI * yon)
+
+
+def _yonlu(g, pts, n, mat):
+    """Tek yüz; normali n yönüne bakacak sırayla."""
+    pts = list(pts)
+    nn = B.newell(pts)
+    if nn[0] * n[0] + nn[1] * n[1] + nn[2] * n[2] < 0:
+        pts.reverse()
+    g.yuz(pts, mat)
+
+
+def kapi_boslugu(g, c, u0, u1, z0, z1, derin=None):
+    """Kapı parçasının duvar panelinde (panel(): hücre boyu, KAT yüksekliğinde kutu) kanadın arkasına boşluk açar ve
+    içeriye karanlık bir niş koyar (kanat içeri açılınca görünür). Panel bulunamazsa False (kanat açılmaz).
+    Kapalı kapıda görünüm değişmez: boşluk tam kanadın arkasındadır."""
+    if not KANAT:
+        return False
+
+    def anahtar(p):
+        return (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+
+    def bul(o):
+        hedef = sorted(anahtar(c.p(u, o, z)) for u in (0.0, HUCRE) for z in (0.0, KAT))
+        for i, f in enumerate(g.f):
+            if len(f) == 4 and sorted(anahtar(g.v[j]) for j in f) == hedef:
+                return i
+        return None
+
+    if bul(0.0) is None:
+        return False
+    sid0 = g.sid
+    for o, dis in ((0.0, True), (-DK, False)):
+        i = bul(o)
+        if i is None:
+            continue
+        mat, sid = g.mats[g.fm[i]], g.fs[i]
+        del g.f[i], g.fm[i], g.fs[i]
+        g.sid = sid
+        for ua, ub, za, zb in ((0.0, u0, 0.0, KAT), (u1, HUCRE, 0.0, KAT), (u0, u1, z1, KAT), (u0, u1, 0.0, z0)):
+            if ub - ua < 1e-6 or zb - za < 1e-6:
+                continue
+            pts = [c.p(ua, o, za), c.p(ub, o, za), c.p(ub, o, zb), c.p(ua, o, zb)]
+            g.yuz(pts if dis else pts[::-1], mat)
+    # niş: içe bakan yüzler (binanın içinden bakınca görünmez), tabanı paspas renginde
+    d = -(derin if derin is not None else max(1.15, (u1 - u0) + 0.12))
+    n3, u3 = (c.n[0], c.n[1], 0.0), (c.u[0], c.u[1], 0.0)
+    g.sid = sid0 + 1
+    _yonlu(g, [c.p(u0, 0, z0), c.p(u0, d, z0), c.p(u0, d, z1), c.p(u0, 0, z1)], u3, IZ_IC)
+    _yonlu(g, [c.p(u1, 0, z0), c.p(u1, d, z0), c.p(u1, d, z1), c.p(u1, 0, z1)], (-u3[0], -u3[1], 0.0), IZ_IC)
+    _yonlu(g, [c.p(u0, 0, z1), c.p(u1, 0, z1), c.p(u1, d, z1), c.p(u0, d, z1)], (0.0, 0.0, -1.0), IZ_IC)
+    _yonlu(g, [c.p(u0, d, z0), c.p(u1, d, z0), c.p(u1, d, z1), c.p(u0, d, z1)], n3, IZ_IC)
+    _yonlu(g, [c.p(u0, 0, z0), c.p(u1, 0, z0), c.p(u1, d, z0), c.p(u0, d, z0)], (0.0, 0.0, 1.0), IZ_PASPAS)
+    g.sid = sid0 + 2
+    g.kanatli = True
+    return True
+
+
+def kanat_arkasi(g, c, u0, u1, z0, z1, mat, o=0.0):
+    """Kanadın arka yüzü (içeri bakar): kanat açılınca arkası boş görünmesin. Kanat bloğunun içinde çağrılır."""
+    if KANAT:
+        levha(g, [c.p(u0, o, z1), c.p(u1, o, z1), c.p(u1, o, z0), c.p(u0, o, z0)], mat)
+
+
+def kanat_ac(g, kapi=1.0, pencere=None):
+    """Önizleme: parçanın kanatları açılmış kopyası (gölgelendiricideki hareketin aynısı, parça ekseninde).
+    kapi: kapıların açıklığı (0–1); pencere: pencere no → açıklık veren işlev (None: pencereler kapalı)."""
+    kl = getattr(g, "kanat", None)
+    if not kl:
+        return g
+    hangi = {}
+    for tip, yuzler, abc in kl:
+        for f in yuzler:
+            hangi[id(f)] = (tip, abc)
+    y = G(g.ad)
+    for f, mi, sd in zip(g.f, g.fm, g.fs):
+        pts = [g.v[i] for i in f]
+        k = hangi.get(id(f))
+        if k:
+            tip, (a, b, cc) = k
+            if tip in (K_KAPI, K_PENCERE):
+                m = kapi if tip == K_KAPI else (pencere(a * 7 + b * 3) if pencere else 0.0)
+                m = m * m * (3 - 2 * m)
+                cs, sn = math.cos(cc * m), math.sin(cc * m)
+                pts = [(a + (p[0] - a) * cs - (p[1] - b) * sn, b + (p[0] - a) * sn + (p[1] - b) * cs, p[2]) for p in pts]
+            elif tip == K_SURGU:
+                m = pencere(cc) if pencere else 0.0
+                m = m * m * (3 - 2 * m)
+                pts = [(p[0], p[1], p[2] + a * m) for p in pts]
+            elif tip == K_KAYAR:
+                m = kapi * kapi * (3 - 2 * kapi)
+                pts = [(p[0] + a * m, p[1] + b * m, p[2]) for p in pts]
+            elif tip == K_PERDE:
+                m = pencere(cc) if pencere else 0.0
+                # uçan tül: askıdan aşağı doğru dışarı (−y: ön cephe ekseni) savrulur
+                pts = [(p[0], p[1] - 0.22 * m * min(1.0, max(0.0, (a - p[2]) / 0.5)), p[2]) for p in pts]
+        y.sid = sd
+        y.yuz(pts, g.mats[mi])
+    return y
+
+
 def tugla_izi(g, c, tohum, n=4, u0=0.12, u1=HUCRE - 0.12, z0=0.15, z1=KAT - 0.2, yasak=None, mat=None):
     """Çok hafif tuğla dokusu: birkaç kısa sıra izi (iki sıra, yarım tuğla kaydırmalı). yasak: (u0, u1, z0, z1) pencere boşluğu."""
     rnd = random.Random(tohum)
@@ -3382,8 +3565,19 @@ def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06
     perde: 0 yok · 1 stor (üstte) · 2 iki yanda perde."""
     w = u1 - u0
     um = (u0 + u1) / 2
+    zm = (z0 + z1) / 2 if bas == "duz" else z0 + (z1 - z0) * 0.56
+    # u101: düz başlı pencerenin alt kanadı açılır (yukarı kayar); kemerli pencereler sabit
+    ac = KANAT and bas == "duz" and zm - z0 >= 0.3
     govde = [(u0 - t / 2, z0 - t / 2), (u1 + t / 2, z0 - t / 2)]
-    if bas == "duz":
+    if ac:
+        no = g.pencere_no = getattr(g, "pencere_no", 0) + 1
+        g.kanatli = True
+        cokgen(g, c, [(u0 - t / 2, zm), (u1 + t / 2, zm), (u1 + t / 2, z1 + t / 2), (u0 - t / 2, z1 + t / 2)], cam, 0.012)      # üst kanadın camı
+        iz(g, c, u0, u1, z0, zm, IZ_IC, 0.004)                                                                              # alt kanadın ardı
+        if no % 2 == 1:
+            with kanat(g, K_PERDE, zm, 0.0, no):
+                iz(g, c, u0 + 0.02, u0 + w * 0.46, z0 + 0.02, zm, PERDE_AC, 0.008)
+    elif bas == "duz":
         cokgen(g, c, govde + [(u1 + t / 2, z1 + t / 2), (u0 - t / 2, z1 + t / 2)], cam, 0.012)
     else:
         cokgen(g, c, govde + _yay(um, z1, w / 2 + t / 2, bas, 6), cam, 0.012)
@@ -3393,19 +3587,30 @@ def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06
     elif perde == 2:
         iz(g, c, u0, u0 + w * 0.2, z0, z1, pm, 0.016)
         iz(g, c, u1 - w * 0.2, u1, z0, z1, pm, 0.016)
-    zm = (z0 + z1) / 2 if bas == "duz" else z0 + (z1 - z0) * 0.56
     nx, ny = bolme
     for i in range(1, nx):                                    # düşey cam kayıtları
         uu = u0 + w * i / nx
-        iz(g, c, uu - 0.014, uu + 0.014, z0, z1, IZ_BEYAZ, 0.02)
-    for a, b in ((z0, zm), (zm, z1)):                         # her kanatta yatay kayıtlar
+        iz(g, c, uu - 0.014, uu + 0.014, zm if ac else z0, z1, IZ_BEYAZ, 0.02)
+    for a, b in (((zm, z1),) if ac else ((z0, zm), (zm, z1))):     # her kanatta yatay kayıtlar
         for j in range(1, ny):
             zz = a + (b - a) * j / ny
             iz(g, c, u0, u1, zz - 0.014, zz + 0.014, IZ_BEYAZ, 0.02)
     c.kutu(g, u0 - t, u0, 0, d, z0 - t, z1, cerceve)
     c.kutu(g, u1, u1 + t, 0, d, z0 - t, z1, cerceve)
     c.kutu(g, u0, u1, 0, d, z0 - t, z0, cerceve)
-    c.kutu(g, u0, u1, 0.012, d + 0.012, zm - 0.03, zm + 0.03, cerceve)      # buluşma kaydı
+    if ac:
+        # alt kanat (yukarı kayar): camı, kayıtları ve buluşma kaydı
+        with kanat(g, K_SURGU, (zm - z0) * 0.82, 0.0, no):
+            cokgen(g, c, govde + [(u1 + t / 2, zm), (u0 - t / 2, zm)], cam, 0.015)
+            for i in range(1, nx):
+                uu = u0 + w * i / nx
+                iz(g, c, uu - 0.014, uu + 0.014, z0, zm, IZ_BEYAZ, 0.02)
+            for j in range(1, ny):
+                zz = z0 + (zm - z0) * j / ny
+                iz(g, c, u0, u1, zz - 0.014, zz + 0.014, IZ_BEYAZ, 0.02)
+            c.kutu(g, u0, u1, 0.012, d + 0.012, zm - 0.03, zm + 0.03, cerceve)
+    else:
+        c.kutu(g, u0, u1, 0.012, d + 0.012, zm - 0.03, zm + 0.03, cerceve)      # buluşma kaydı
     if bas == "duz":
         c.kutu(g, u0 - t, u1 + t, 0, d, z1, z1 + t, cerceve)
     else:
@@ -3482,22 +3687,51 @@ def avlu(g, c, u0, u1, pencere_u=None, korkuluk=True):
 def panelli_kapi(g, c, u0, u1, z0, z1, mat=None, cift=False, cam_ust=False):
     """Panelli ahşap kapı kanadı (parlak renkli): kabartma paneller, pirinç tokmak ve mektup ağzı."""
     m = mat or VR
-    c.kutu(g, u0, u1, 0, 0.05, z0, z1, m)
     w, h = u1 - u0, z1 - z0
-    sutun = ((0.1, 0.46), (0.54, 0.9))
-    for a, b in sutun:
-        for p, q in ((0.07, 0.36), (0.42, 0.7), (0.76, 0.93)):
-            if cam_ust and p > 0.7:
-                cokgen(g, c, [(u0 + w * a, z0 + h * p), (u0 + w * b, z0 + h * p), (u0 + w * b, z0 + h * q), (u0 + w * a, z0 + h * q)], CAM2, 0.056)
-            else:
-                c.kutu(g, u0 + w * a, u0 + w * b, 0.05, 0.068, z0 + h * p, z0 + h * q, m)
-                # kabartmanın ışık alan kenarı (koyu kapıda kontur görünmez: açık renkli ince iz)
-                iz(g, c, u0 + w * a, u0 + w * b, z0 + h * q - 0.016, z0 + h * q, IZ_KABARTMA, 0.07)
-                iz(g, c, u0 + w * a, u0 + w * a + 0.016, z0 + h * p, z0 + h * q, IZ_KABARTMA, 0.07)
+    um = (u0 + u1) / 2
+
+    def govde(ua, ub, sutun):
+        c.kutu(g, ua, ub, 0, 0.05, z0, z1, m)
+        for a, b in sutun:
+            for p, q in ((0.07, 0.36), (0.42, 0.7), (0.76, 0.93)):
+                if cam_ust and p > 0.7:
+                    cokgen(g, c, [(u0 + w * a, z0 + h * p), (u0 + w * b, z0 + h * p), (u0 + w * b, z0 + h * q), (u0 + w * a, z0 + h * q)], CAM2, 0.056)
+                else:
+                    c.kutu(g, u0 + w * a, u0 + w * b, 0.05, 0.068, z0 + h * p, z0 + h * q, m)
+                    # kabartmanın ışık alan kenarı (koyu kapıda kontur görünmez: açık renkli ince iz)
+                    iz(g, c, u0 + w * a, u0 + w * b, z0 + h * q - 0.016, z0 + h * q, IZ_KABARTMA, 0.07)
+                    iz(g, c, u0 + w * a, u0 + w * a + 0.016, z0 + h * p, z0 + h * q, IZ_KABARTMA, 0.07)
+
+    def aksam(ua, ub):
+        """Tokmak ve mektup ağzının [ua, ub] dilimine düşen kısmı."""
+        a, b = max(ua, u0 + w * 0.47), min(ub, u0 + w * 0.53)
+        if b > a:
+            c.kutu(g, a, b, 0.05, 0.11, z0 + h * 0.5, z0 + h * 0.56, PIRINC)                     # tokmak
+        a, b = max(ua, u0 + w * 0.36), min(ub, u0 + w * 0.64)
+        if b > a:
+            iz(g, c, a, b, z0 + h * 0.385, z0 + h * 0.41, IZ_PIRINC, 0.07)                       # mektup ağzı
+
+    sutunlar = ((0.1, 0.46), (0.54, 0.9))
+    # u101: kanat menteşeli (içeri açılır); çift kapıda iki kanat ortadan ayrılır. Panel bulunamazsa eski tek parça hâl.
+    if KANAT and kapi_boslugu(g, c, u0, u1, z0, z1):
+        if cift:
+            e = 0.002
+            for ua, ub, mnt, uc, st in ((u0, um - e, u0, um, sutunlar[:1]), (um + e, u1, u1, um, sutunlar[1:])):
+                with kapi_mentese(g, c, mnt, uc):
+                    govde(ua, ub, st)
+                    iz(g, c, max(ua, um - 0.012), min(ub, um + 0.012), z0, z1, IZ_DEMIR, 0.056)
+                    aksam(ua, ub)
+                    kanat_arkasi(g, c, ua, ub, z0, z1, m)
+        else:
+            with kapi_mentese(g, c, u0, u1):
+                govde(u0, u1, sutunlar)
+                aksam(u0, u1)
+                kanat_arkasi(g, c, u0, u1, z0, z1, m)
+        return
+    govde(u0, u1, sutunlar)
     if cift:
-        iz(g, c, (u0 + u1) / 2 - 0.012, (u0 + u1) / 2 + 0.012, z0, z1, IZ_DEMIR, 0.056)
-    c.kutu(g, u0 + w * 0.47, u0 + w * 0.53, 0.05, 0.11, z0 + h * 0.5, z0 + h * 0.56, PIRINC)      # tokmak
-    iz(g, c, u0 + w * 0.36, u0 + w * 0.64, z0 + h * 0.385, z0 + h * 0.41, IZ_PIRINC, 0.07)         # mektup ağzı
+        iz(g, c, um - 0.012, um + 0.012, z0, z1, IZ_DEMIR, 0.056)
+    aksam(u0, u1)
 
 
 def yelpaze(g, c, um, z, r, mat=CAM):
@@ -3955,15 +4189,19 @@ def kapi_vitrin(g):
     c.kutu(g, 0.12, HUCRE - 0.12, 0, 0.1, 2.2, 2.3, VR)
     for uu in (0.88, 1.86):
         c.kutu(g, uu, uu + 0.06, 0, 0.1, 0.0, 2.2, VR)
-    # kapı kanadı: alt panel + büyük cam + üst ışıklık
-    cokgen(g, c, [(0.94, 0.08), (1.86, 0.08), (1.86, 2.2), (0.94, 2.2)], VIT, 0.014)
-    c.kutu(g, 0.94, 1.86, 0.014, 0.05, 0.08, 0.62, VR)
-    c.kutu(g, 0.94, 1.86, 0.014, 0.05, 1.84, 1.9, VR)
-    for uu in (0.94, 1.78):
-        c.kutu(g, uu, uu + 0.08, 0.014, 0.05, 0.62, 1.84, VR)
-    cokgen(g, c, [(1.04, 0.16), (1.76, 0.16), (1.76, 0.54), (1.04, 0.54)], VR, 0.062)
-    c.kutu(g, 1.68, 1.74, 0.05, 0.11, 1.05, 1.3, PIRINC)
-    iz(g, c, 1.2, 1.6, 1.36, 1.52, PM("Iz", "#f4f0e6"), 0.03)                      # "OPEN" kartı
+    # kapı kanadı: alt panel + büyük cam + üst ışıklık (u101: menteşeli, içeri açılır)
+    acilir = kapi_boslugu(g, c, 0.94, 1.86, 0.08, 2.2)
+    with kapi_mentese(g, c, 0.94, 1.86) if acilir else kanat(g, 0):
+        cokgen(g, c, [(0.94, 0.08), (1.86, 0.08), (1.86, 2.2), (0.94, 2.2)], VIT, 0.014)
+        c.kutu(g, 0.94, 1.86, 0.014, 0.05, 0.08, 0.62, VR)
+        c.kutu(g, 0.94, 1.86, 0.014, 0.05, 1.84, 1.9, VR)
+        for uu in (0.94, 1.78):
+            c.kutu(g, uu, uu + 0.08, 0.014, 0.05, 0.62, 1.84, VR)
+        cokgen(g, c, [(1.04, 0.16), (1.76, 0.16), (1.76, 0.54), (1.04, 0.54)], VR, 0.062)
+        c.kutu(g, 1.68, 1.74, 0.05, 0.11, 1.05, 1.3, PIRINC)
+        iz(g, c, 1.2, 1.6, 1.36, 1.52, PM("Iz", "#f4f0e6"), 0.03)                      # "OPEN" kartı
+        if acilir:
+            kanat_arkasi(g, c, 0.94, 1.86, 0.08, 2.2, VIT, 0.012)
     c.kutu(g, 0.9, 1.9, 0, 0.3, 0.0, 0.08, PORTLAND)                               # eşik
     for i in range(4):                                                             # karo eşik (dama)
         for j in range(2):
@@ -8203,10 +8441,14 @@ def mv_ahsap(g):
 def mv_kapi(g):
     c = on()
     panel(g, c)
-    c.kutu(g, 0.55, 1.75, 0, 0.05, 0.06, 2.4, SEDIR)
-    for i in range(1, 6):
-        iz(g, c, 0.55 + i * 0.2 - 0.01, 0.55 + i * 0.2 + 0.01, 0.06, 2.4, IZ_SEDIR, 0.056)
-    c.kutu(g, 1.6, 1.64, 0.05, 0.12, 0.8, 1.7, ANTRASIT)                                    # uzun kapı kolu
+    acilir = kapi_boslugu(g, c, 0.55, 1.75, 0.06, 2.4)
+    with kapi_mentese(g, c, 0.55, 1.75) if acilir else kanat(g, 0):
+        c.kutu(g, 0.55, 1.75, 0, 0.05, 0.06, 2.4, SEDIR)
+        for i in range(1, 6):
+            iz(g, c, 0.55 + i * 0.2 - 0.01, 0.55 + i * 0.2 + 0.01, 0.06, 2.4, IZ_SEDIR, 0.056)
+        c.kutu(g, 1.6, 1.64, 0.05, 0.12, 0.8, 1.7, ANTRASIT)                                    # uzun kapı kolu
+        if acilir:
+            kanat_arkasi(g, c, 0.55, 1.75, 0.06, 2.4, SEDIR)
     c.kutu(g, 1.85, 2.4, 0, 0.015, 0.06, 2.4, CAM2)
     for a, b, z0, z1 in ((0.5, 2.45, 2.4, 2.46), (0.5, 0.55, 0.0, 2.4), (1.75, 1.85, 0.0, 2.4), (2.4, 2.45, 0.0, 2.4)):
         c.kutu(g, a, b, 0, 0.07, z0, z1, ANTRASIT)
@@ -8301,15 +8543,28 @@ def _kr_duvar(g, c, tohum, yasak=None, n=11):
 
 def _kr_pencere(g, c, u0, u1, z0, z1, kutu_=False):
     """Kır evi penceresi: derin oturmuş iki kanat, ahşap lento, taş denizlik."""
-    cokgen(g, c, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], CAM, 0.012)
     um = (u0 + u1) / 2
+    if KANAT:
+        # u101: iki kanat dışarı açılır (menteşeler dış kenarlarda); ardında karanlık iç yüzey
+        g.kanatli = True
+        iz(g, c, u0, u1, z0, z1, IZ_IC, 0.004)
+        for a, b, mnt in ((u0, um, u0), (um, u1, u1)):
+            p = c.p(mnt, 0.012, 0.0)
+            with kanat(g, K_PENCERE, p[0], p[1], -PENCERE_ACI if mnt == u0 else PENCERE_ACI):
+                cokgen(g, c, [(a, z0), (b, z0), (b, z1), (a, z1)], CAM, 0.012)
+                iz(g, c, a, b, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, IZ_BEYAZ, 0.02)
+                iz(g, c, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, z0, z1, IZ_BEYAZ, 0.02)
+                levha(g, [c.p(a, 0.011, z1), c.p(b, 0.011, z1), c.p(b, 0.011, z0), c.p(a, 0.011, z0)], CAM)      # kanadın arkası
+    else:
+        cokgen(g, c, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], CAM, 0.012)
     for uu in (u0, um, u1):
         c.kutu(g, uu - 0.035, uu + 0.035, 0, 0.05, z0, z1, SILME)
     c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.05, z0 - 0.06, z0, SILME)
     c.kutu(g, u0 - 0.035, u1 + 0.035, 0, 0.05, z1, z1 + 0.06, SILME)
-    for a, b in ((u0, um), (um, u1)):
-        iz(g, c, a, b, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, IZ_BEYAZ, 0.02)
-        iz(g, c, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, z0, z1, IZ_BEYAZ, 0.02)
+    if not KANAT:
+        for a, b in ((u0, um), (um, u1)):
+            iz(g, c, a, b, (z0 + z1) / 2 - 0.012, (z0 + z1) / 2 + 0.012, IZ_BEYAZ, 0.02)
+            iz(g, c, (a + b) / 2 - 0.012, (a + b) / 2 + 0.012, z0, z1, IZ_BEYAZ, 0.02)
     c.kutu(g, u0 - 0.2, u1 + 0.2, 0, 0.08, z1 + 0.06, z1 + 0.26, AHSAP2)                    # ahşap lento
     c.kutu(g, u0 - 0.12, u1 + 0.12, 0, 0.14, z0 - 0.15, z0 - 0.06, TAS)                     # taş denizlik
     if kutu_:
@@ -8342,13 +8597,17 @@ def kr_kapi(g):
     c.kutu(g, 0.82, 0.95, 0, 0.09, 0.0, 2.1, TAS)
     c.kutu(g, 1.85, 1.98, 0, 0.09, 0.0, 2.1, TAS)
     c.kutu(g, 0.78, 2.02, 0, 0.11, 2.1, 2.3, TAS3)
-    c.kutu(g, 0.95, 1.85, 0, 0.05, 0.1, 2.1, VR)
-    for i in range(1, 5):
-        iz(g, c, 0.95 + i * 0.18 - 0.01, 0.95 + i * 0.18 + 0.01, 0.1, 2.1, IZ_DEMIR, 0.056)
-    for zz in (0.5, 1.75):                                                                  # demir menteşe kuşakları
-        c.kutu(g, 0.97, 1.6, 0.05, 0.065, zz, zz + 0.06, DEMIR_S)
-    cokgen(g, c, [(1.25, 1.35), (1.55, 1.35), (1.55, 1.65), (1.25, 1.65)], CAM2, 0.056)
-    c.kutu(g, 1.68, 1.74, 0.05, 0.1, 1.02, 1.08, DEMIR_S)
+    acilir = kapi_boslugu(g, c, 0.95, 1.85, 0.1, 2.1)
+    with kapi_mentese(g, c, 0.95, 1.85) if acilir else kanat(g, 0):
+        c.kutu(g, 0.95, 1.85, 0, 0.05, 0.1, 2.1, VR)
+        for i in range(1, 5):
+            iz(g, c, 0.95 + i * 0.18 - 0.01, 0.95 + i * 0.18 + 0.01, 0.1, 2.1, IZ_DEMIR, 0.056)
+        for zz in (0.5, 1.75):                                                                  # demir menteşe kuşakları
+            c.kutu(g, 0.97, 1.6, 0.05, 0.065, zz, zz + 0.06, DEMIR_S)
+        cokgen(g, c, [(1.25, 1.35), (1.55, 1.35), (1.55, 1.65), (1.25, 1.65)], CAM2, 0.056)
+        c.kutu(g, 1.68, 1.74, 0.05, 0.1, 1.02, 1.08, DEMIR_S)
+        if acilir:
+            kanat_arkasi(g, c, 0.95, 1.85, 0.1, 2.1, VR)
     c.kutu(g, 0.7, 2.1, 0, 0.55, 0.0, 0.1, TAS3)                                            # taş basamak
     # sundurma: iki payanda + beşik çatıcık
     for uu in (0.62, 2.18):
@@ -8890,15 +9149,23 @@ def parca_g(ad):
 
 def hafif_parca(ad):
     """Parçanın uzak görünüm hâli: özel üreticisi varsa o; yoksa küçük katılar ve kabuklar atılır (boş kalırsa asıl parça)."""
+    global KANAT
     g = _HAFIF_G.get(ad)
     if g is None:
-        if ad in PARCA_HAFIF:
-            g = G(ad)
-            PARCA_HAFIF[ad](g)
-            if getattr(g, "vn", None) is not None:
-                _vn(g)
-        else:
-            tam = parca_g(ad)
+        tam = parca_g(ad)
+        KANAT = False                   # u101: uzak görünümde açılan kanat yok (eski, tek parça geometri)
+        try:
+            if ad in PARCA_HAFIF:
+                g = G(ad)
+                PARCA_HAFIF[ad](g)
+                if getattr(g, "vn", None) is not None:
+                    _vn(g)
+            elif getattr(tam, "kanatli", False):
+                tam = G(ad)
+                PARCA[ad](tam)
+        finally:
+            KANAT = True
+        if ad not in PARCA_HAFIF:
             h = B.hafif(tam, esik=0.3)
             g = G(ad)
             for f, mi, sd in zip(h.f, h.fm, h.fs):
@@ -9700,9 +9967,17 @@ def _normal_tasi(g, normaller, aci=0.0, don=0):
         vn.append(n)
 
 
-def bina(t, hafif=False, gizle=GIZLI_GRUP):
+def kanat_orani(cx, cy, z, don, no, oran):
+    """Bir pencerenin açıklığı (0–1): açık pencere oranı "oran" iken. Yerleşime ve pencere no'suna bağlı sabit rastgelelik
+    (C#: AtolyeKurucu.Topla aynı sayıyı köşeye yazar, gölgelendirici oranla karşılaştırır)."""
+    h = (karma(int(round(cx * 10)), int(round(cy * 10)), int(round(z * 10)) + don * 7919, 97 + int(round(no))) & 1023) / 1024.0
+    return min(1.0, max(0.0, (oran - h) * 6.0))
+
+
+def bina(t, hafif=False, gizle=GIZLI_GRUP, acik=None):
     """Tasarımdan tek geometri (metre, arsa ortalı, ön −Y, zemin z = 0). g.cizgiler: kalem çizgileri.
-    gizle: atlanacak gruplar (varsayılan: iç mekân ve kepenk; iç görünüm için ör. ("Cati", "Duvar_On", "Kepenk", "Poset"))."""
+    gizle: atlanacak gruplar (varsayılan: iç mekân ve kepenk; iç görünüm için ör. ("Cati", "Duvar_On", "Kepenk", "Poset")).
+    acik: (kapı açıklığı, açık pencere oranı): önizlemede kanatlar açık çizilir (u101; oyunda gölgelendirici açar)."""
     yerler, cokgenler, kutular = yerlesim(t)
     if hafif:
         gizle = GIZLI_GRUP
@@ -9720,6 +9995,8 @@ def bina(t, hafif=False, gizle=GIZLI_GRUP):
             pg = hafif_parca(ad)
         else:
             pg = parca_g(ad)
+            if acik and getattr(pg, "kanat", None):
+                pg = kanat_ac(pg, acik[0], lambda no: kanat_orani(cx, cy, z, don, no, acik[1]))
         karo = ad in CATI_KAROLARI
         ca, sa = math.cos(aci), math.sin(aci)
         pvn = getattr(pg, "vn", None)
@@ -10421,8 +10698,10 @@ def _unity_parca(ad, g):
     alt = {}
     vn = getattr(g, "vn", None)
     kaynak = {}          # yumuşak (g.vn'si olan) köşeler konuma göre paylaşılır: Unity normalleri yumuşak hesaplar, dosya küçülür
+    ilk = {}             # yüz → ilk köşesinin dizini (u101: kanatların köşe aralığı)
     for f, mi in zip(g.f, g.fm):
         sira = []
+        ilk[id(f)] = len(v) // 3
         for i in f:
             p = g.v[i]
             hb = 2 if "_Yaprak_" in g.mats[mi] else 3        # tek tek yapraklar: santimetre yeter (dosya küçük kalsın)
@@ -10453,6 +10732,16 @@ def _unity_parca(ad, g):
     d = dict(ad=ad, grup=grup, aciklama=aciklama, hedef=hedef, kucuk=bool(kucuk(ad)), sinir=IC_SINIR.get(ad, 0), v=v, alt=[dict(malzeme=m, uc=u) for m, u in alt.items()])
     if ad in PARCA_CAPA:
         d["capa"] = list(PARCA_CAPA[ad])       # bayrağın / dönen parçanın çapası kökte değilse (model x, y)
+    kl = getattr(g, "kanat", None)
+    if kl and not vn:
+        # u101: açılan kanatlar, kanat başına 6 sayı [tip, v0, v1, a, b, c] (dosya başındaki "YAŞAYAN ŞEHİR" notu)
+        duz = []
+        for tip, yuzler, (a, b, c) in kl:
+            v0 = min(ilk[id(f)] for f in yuzler)
+            v1 = max(ilk[id(f)] + len(f) for f in yuzler)
+            assert v1 - v0 == sum(len(f) for f in yuzler), "kanat yüzleri art arda değil: " + ad
+            duz += [tip, v0, v1, round(a, 4), round(b, 4), round(c, 4)]
+        d["kanat"] = duz
     return d
 
 
@@ -10615,6 +10904,31 @@ def onizleme(klasor, sec=None):
             adlar.append("%s  [%s]" % (ad, TUR[ad2[ad]["tur"]]["etiket"]))
         _kolaj(res[:8], adlar[:8], 4, 700, os.path.join(klasor, "ic_mekan_kolaj.jpg"))
         _kolaj(res, adlar, 6, 700, os.path.join(klasor, "ic_mekan_hepsi.jpg"))
+    if sec and "acik" in sec:
+        # u101: açılan kapı ve pencereler. Parçalar kapalı / açık yan yana; örnek binalar kapılar açık, pencerelerin %45'i açık
+        res, adlar = [], []
+        for ad in PARCA:
+            g = parca_g(ad)
+            if not getattr(g, "kanat", None):
+                continue
+            res.append(_ciz(g, 360, 28, 22, kenarlar(g)))
+            adlar.append("%s (kapali)" % ad)
+            a = kanat_ac(g, 1.0, lambda no: 1.0)
+            res.append(_ciz(a, 360, 28, 22, kenarlar(a)))
+            adlar.append("%s (acik, %d kanat)" % (ad, len(g.kanat)))
+        _kolaj(res, adlar, 8, 360, os.path.join(klasor, "acik_parcalar.jpg"))
+        ad2 = {t["ad"]: t for t in orn}
+        res, adlar = [], []
+        for ad in ("terrace_houses", "bahceli_ev", "burger_queen", "sparx_express", "old_pub", "fachwerk_ev", "town_hall", "books"):
+            if ad not in ad2:
+                continue
+            for etiket, ack in (("kapali", None), ("acik", (1.0, 0.45))):
+                g = bina(ad2[ad], acik=ack)
+                im = _ciz(g, 700, 24, 16)
+                im.save(os.path.join(klasor, "acik_%s_%s.png" % (ad, etiket)))
+                res.append(im)
+                adlar.append("%s (%s)" % (ad, etiket))
+        _kolaj(res, adlar, 4, 700, os.path.join(klasor, "acik_binalar.jpg"))
     if not sec or "gece" in sec:
         _gece(klasor, orn)
     if sec and "sahne" in sec:

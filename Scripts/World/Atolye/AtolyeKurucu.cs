@@ -26,6 +26,10 @@ namespace KuryeTycoon
     ///    köşenin modunu verir (<see cref="AnimModu"/>). Mod köşe renginin alfasına, yerleşimin sabitleri (taban yüksekliği
     ///    ve faz, bayrak çapası, dönme ekseni) TEXCOORD0.zw'ye yazılır; kalem çizgisi köşeleri de aynı değerleri taşır
     ///    (Resources/Gorsel/CevreAnimasyon.hlsl: yüzey ve çizgi aynı kaymayı hesaplar, çizgi yüzeyden ayrılmaz).
+    ///  • Açılan kanatlar (u101, "Yaşayan şehir"): malzeme adında "_Kanat_" olan yüzler kapı / pencere kanadıdır
+    ///    (<see cref="AnimKanat"/>); parçanın <see cref="ParcaVeri.kanat"/> alanı hangi köşelerin hangi kanada ait olduğunu ve
+    ///    nasıl açıldığını söyler (pastel_parcalar.py: "YAŞAYAN ŞEHİR"). Ayrı nesne yoktur: hareketi köşe gölgelendiricisi
+    ///    yapar; kapıları YasayanSehir.KapiAc, pencereleri saat ve hava açar.
     /// </summary>
     public static class AtolyeKurucu
     {
@@ -46,7 +50,7 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- kütüphane (JSON)
 
         [Serializable] public class AltVeri { public string malzeme; public int[] uc; }
-        [Serializable] public class ParcaVeri { public string ad, grup, aciklama, hedef; public bool kucuk; public int sinir; public float[] v; public AltVeri[] alt; public float[] capa; }   // sinir: bir iç mekânda en fazla kaç tane (0: varsayılan)
+        [Serializable] public class ParcaVeri { public string ad, grup, aciklama, hedef; public bool kucuk; public int sinir; public float[] v; public AltVeri[] alt; public float[] capa; public float[] kanat; }   // sinir: bir iç mekânda en fazla kaç tane (0: varsayılan)
         [Serializable]
         public class TurVeri
         {
@@ -358,6 +362,9 @@ namespace KuryeTycoon
             public Dictionary<Vector2Int, string> mobilya = new Dictionary<Vector2Int, string>();
             public bool kasaVar;
             public Vector2Int kasa, kapi;
+            // u101: konut sırasındaki ek kapıların hücreleri ve ana kapının eşik kotu (basamaklı kapılarda > 0; model metresi)
+            public List<Vector2Int> ekKapilar = new List<Vector2Int>();
+            public float esikZ;
         }
 
         static readonly Vector2Int[] Yon = { new Vector2Int(0, -1), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0) };
@@ -466,6 +473,8 @@ namespace KuryeTycoon
             public List<Cokgen> cokgenler = new List<Cokgen>();
             public List<KutuVeri> kutular = new List<KutuVeri>();
             public IcPlani plan = new IcPlani();
+            public List<Vector2Int> ekKapilar = new List<Vector2Int>();   // u101
+            public string kapiParca;                                      // u101: ana kapı yüzüne konan parça
             public string zorlaGrup;
             public float kat = 3f;
 
@@ -710,6 +719,9 @@ namespace KuryeTycoon
                     string cizilen = ad;
                     if (ad == "duvar_duz" && tarz == Apartman && Bos(T.duvar) && !cepheYuzu) cizilen = DuzVaryant(x, y, i, k, tohum);
                     s.Koy(cizilen, x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
+                    // u101 (yalnız canlı figürler için bilgi; yerleşimi değiştirmez)
+                    if (kapiYuzu) s.kapiParca = cizilen;
+                    else if (ekKapi) s.ekKapilar.Add(new Vector2Int(x, y));
                     if (cepheYuzu && tarz != Kaide) s.Koy(T.cephe, x, y, z, i, r);
                     if (SaksiAlir.Contains(ad) && hk % 5 == 0) s.Koy("cicek_kutusu_p", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
                     if (onZemin && T.tente != 0 && (kapiYuzu || !Bos(T.on))) s.Koy("tente", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
@@ -812,6 +824,8 @@ namespace KuryeTycoon
 
             // iç mekân (zemin kat): zemin kaplaması, tavan lambaları, türe göre mobilya
             s.plan = IcPlan(s, kapiVar, kapiX, kapiY);
+            s.plan.ekKapilar = s.ekKapilar;
+            s.plan.esikZ = KapiEsikZ(s.kapiParca);
             string zeminAd = !Bos(T.zemin) ? T.zemin : "ic_zemin_ahsap";
             foreach (var h in s.plan.hucreler)
             {
@@ -876,6 +890,22 @@ namespace KuryeTycoon
                     });
                 }
             return s;
+        }
+
+        /// <summary>Kapı parçasının eşik kotu: açılan kapı kanadının (menteşeli ya da kayar) en alt köşesi; kanadı yoksa 0.</summary>
+        static float KapiEsikZ(string ad)
+        {
+            if (Bos(ad) || !parca.TryGetValue(ad, out var pv) || pv.kanat == null || pv.v == null) return 0f;
+            for (int o = 0; o + KanatBoy <= pv.kanat.Length; o += KanatBoy)
+            {
+                int tip = Mathf.RoundToInt(pv.kanat[o]);
+                if (tip != KanatKapi && tip != KanatKayar) continue;
+                int v0 = Mathf.RoundToInt(pv.kanat[o + 1]), v1 = Mathf.RoundToInt(pv.kanat[o + 2]);
+                float enAlt = float.MaxValue;
+                for (int i = v0; i < v1 && i * 3 + 2 < pv.v.Length; i++) enAlt = Mathf.Min(enAlt, pv.v[i * 3 + 2]);
+                return enAlt < float.MaxValue ? Mathf.Max(0f, enAlt) : 0f;
+            }
+            return 0f;
         }
 
         static readonly Dictionary<int, (string ad, int don)> CatiDesen = new Dictionary<int, (string, int)>
@@ -1557,11 +1587,32 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- çevre animasyonu
         // Malzeme adındaki işaret → mod (Tools/Blender/pastel_parcalar.py "ANİMASYON İŞARETLERİ"; Resources/Gorsel/CevreAnimasyon.hlsl).
         public const byte AnimYok = 0, AnimSalin = 1, AnimHisir = 2, AnimTitrek = 3, AnimSaz = 4, AnimDalga = 5, AnimAkis = 6, AnimDoner = 7, AnimSark = 8;
+        /// <summary>
+        /// u101: açılan kapı / pencere kanadı (malzeme adında "_Kanat_"). Köşenin iki sabiti kanadın tipine göre paketlenir
+        /// (<see cref="KanatPaket"/>; CevreAnimasyon.hlsl: CA_Kanat aynı paketi açar).
+        /// </summary>
+        public const byte AnimKanat = 9;
+        /// <summary>Parçanın "kanat" dizisinde kanat başına sayı: [tip, v0, v1, a, b, c] (pastel_parcalar.py ile aynı).</summary>
+        public const int KanatBoy = 6;
+        public const int KanatKapi = 1, KanatPencere = 2, KanatSurgu = 3, KanatKayar = 4, KanatPerde = 5;
+
+        /// <summary>Gölgelendiricinin açtığı paket: değer (±31,5 m) + 32 + 64 × kod. Kodlar: 0 / 1 kapı menteşesi (+ / −),
+        /// 2 / 3 pencere menteşesi, 4 giyotin alt kanat, 5 kayar kapı, 6 perde.</summary>
+        static float KanatPaket(float deger, int kod) => Mathf.Clamp(deger, -31.5f, 31.5f) + 32f + 64f * kod;
+
+        /// <summary>Köşenin (parçanın köşe dizinindeki sırası) ait olduğu kanat (yoksa −1).</summary>
+        static int KanatBul(float[] kanat, int kose)
+        {
+            for (int o = 0, ki = 0; o + KanatBoy <= kanat.Length; o += KanatBoy, ki++)
+                if (kose >= kanat[o + 1] - 0.5f && kose < kanat[o + 2] - 0.5f) return ki;
+            return -1;
+        }
 
         /// <summary>Malzeme adındaki animasyon işaretinden köşe modu (işaret yoksa 0).</summary>
         public static byte AnimModu(string mat)
         {
             if (mat == null || mat.Length < 12) return AnimYok;
+            if (mat.Contains("_Kanat_")) return AnimKanat;
             if (mat.Contains("_Hisir_")) return AnimHisir;
             if (mat.Contains("_Salin_")) return AnimSalin;
             if (mat.Contains("_Titrek_")) return AnimTitrek;
@@ -1657,6 +1708,47 @@ namespace KuryeTycoon
                         default: return Vector2.zero;
                     }
                 }
+                // u101 açılan kanatlar: kanat başına iki sabit (yerleşimin dönüşümüyle, Unity model uzayında)
+                Vector2[] kanatSabit = null;
+                if (pv.kanat != null && pv.kanat.Length >= KanatBoy)
+                {
+                    kanatSabit = new Vector2[pv.kanat.Length / KanatBoy];
+                    for (int ki = 0; ki < kanatSabit.Length; ki++)
+                    {
+                        int ko = ki * KanatBoy;
+                        int tip = Mathf.RoundToInt(pv.kanat[ko]);
+                        float ka = pv.kanat[ko + 3], kb = pv.kanat[ko + 4], kc = pv.kanat[ko + 5];
+                        // pencerenin rastgele sayısı (0–1): yerleşime ve pencere no'suna bağlı (pastel_parcalar.py: kanat_orani)
+                        float rast = (Karma(Mathf.RoundToInt(y.cx * 10f), Mathf.RoundToInt(y.cy * 10f), Mathf.RoundToInt(y.z * 10f) + y.don * 7919,
+                                            97 + Mathf.RoundToInt(kc)) & 1023) / 1024f;
+                        switch (tip)
+                        {
+                            case KanatKapi:
+                            case KanatPencere:
+                            {
+                                // menteşe: düşey eksen (x, z); açının işareti koda girer (eksen çevirisi yatay düzlemde dönüş yönünü korur)
+                                Vector3 mnt = Donustur(ka * y.olcek, kb * y.olcek, 0f);
+                                kanatSabit[ki] = new Vector2(KanatPaket(mnt.x, (tip == KanatKapi ? 0 : 2) + (kc < 0f ? 1 : 0)), mnt.z);
+                                break;
+                            }
+                            case KanatSurgu:
+                                kanatSabit[ki] = new Vector2(KanatPaket(ka * y.olcek * y.zs, 4), rast);
+                                break;
+                            case KanatKayar:
+                            {
+                                Vector3 kay = Donustur(ka * y.olcek, kb * y.olcek, 0f) - kokU;
+                                kanatSabit[ki] = new Vector2(KanatPaket(kay.x, 5), kay.z);
+                                break;
+                            }
+                            case KanatPerde:
+                                kanatSabit[ki] = new Vector2(KanatPaket(y.z + ka * y.olcek * y.zs, 6), rast);
+                                break;
+                            default:
+                                kanatSabit[ki] = new Vector2(KanatPaket(0f, 4), 2f);     // bilinmeyen tip: hiç açılmaz
+                                break;
+                        }
+                    }
+                }
                 foreach (var a in pv.alt)
                 {
                     string mat = Renkli(a.malzeme, y.r);
@@ -1687,7 +1779,18 @@ namespace KuryeTycoon
                     var l = yz.Liste(mat);
                     // eksen çevirisi yönü ters çevirir: üçgen sırası da ters
                     for (int i = 0; i + 2 < a.uc.Length; i += 3) { l.Add(bas + a.uc[i]); l.Add(bas + a.uc[i + 2]); l.Add(bas + a.uc[i + 1]); }
-                    if (am != AnimYok)
+                    if (am == AnimKanat)
+                    {
+                        // kanadı tanımlanmamış köşe (ör. uzak görünüm) yerinde kalır
+                        if (kanatSabit != null)
+                            for (int i = 0; i < a.uc.Length; i++)
+                            {
+                                int ki = KanatBul(pv.kanat, a.uc[i]);
+                                if (ki >= 0 && ki < kanatSabit.Length) yz.Anim(bas + a.uc[i], am, kanatSabit[ki]);
+                            }
+                        AnimMalzeme(mat);
+                    }
+                    else if (am != AnimYok)
                     {
                         for (int i = 0; i < a.uc.Length; i++) yz.Anim(bas + a.uc[i], am, asb);
                         AnimMalzeme(mat);
@@ -2089,6 +2192,8 @@ namespace KuryeTycoon
             Shader.SetGlobalVector("_KuryeMevsimW", Vector4.zero);   // u76: yaprak kartları taban renginde (City3D mevsimi yazar)
             Shader.SetGlobalFloat("_KuryeMevsimKis", 0f);
             Shader.SetGlobalFloat("_KuryeKarOrtu", 0f);
+            Shader.SetGlobalFloat("_KuryePencere", 0f);    // u101: pencereler ve kapılar kapalı başlar (YasayanSehir yazar)
+            Shader.SetGlobalVectorArray("_KuryeKapi", new Vector4[8]);
         }
 
         /// <summary>

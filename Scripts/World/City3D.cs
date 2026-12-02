@@ -2337,6 +2337,8 @@ namespace KuryeTycoon
                     else BakkalCanli.Tak(inst, shop, catiKaldir);
                 }
             }
+            // u101: konut türündeki atölye binası: kameraya yakınken sakinleri kapıda görünür (yalnız görsel; YasayanSehir)
+            if (shop == null && AtolyeAyari.AtolyeMi(prefab.name)) YasayanSehir.EvEkle(inst, tile);
             if (shop == null) KumeAdayi(holder, inst);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
         }
 

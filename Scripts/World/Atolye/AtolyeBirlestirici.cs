@@ -141,6 +141,10 @@ namespace KuryeTycoon
                                 Vector3 q = M.MultiplyPoint3x4(new Vector3(u.z, 0f, u.w));
                                 u.z = q.x; u.w = q.z; break;
                             }
+                            case AtolyeKurucu.AnimKanat:
+                                // u101: açılan kanat birleşik mesh'te açılmaz (sabitleri kopyanın yerine taşınmıyor): durağan köşe olur
+                                c.a = 255; C[C.Count - 1] = c;
+                                u.z = 0f; u.w = 0f; break;
                             case AtolyeKurucu.AnimYok:
                                 u.z = 0f; u.w = 0f; break;
                         }

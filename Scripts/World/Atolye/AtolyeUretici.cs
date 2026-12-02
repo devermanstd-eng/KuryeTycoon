@@ -534,6 +534,11 @@ namespace KuryeTycoon
             }
             plan.kapiHucre = plan.HucreBul(ip.kapi);
             plan.kasaHucre = ip.kasaVar ? plan.HucreBul(ip.kasa) : -1;
+            // u101: ek kapıların eşikleri (hücrenin ön yüzünün ortası) ve ana kapının eşik kotu
+            plan.esikZ = ip.esikZ;
+            plan.ekKapi = new Vector2[ip.ekKapilar.Count];
+            for (int i = 0; i < plan.ekKapi.Length; i++)
+                plan.ekKapi[i] = new Vector2((ip.ekKapilar[i].x - orta) * plan.hucre, (ip.ekKapilar[i].y - orta) * plan.hucre - plan.hucre * 0.5f);
 
             MeshRenderer l1 = null;
             if (hafif != null)

@@ -415,18 +415,19 @@ namespace KuryeTycoon
             }
         }
 
-        static Mesh kupMesh, kureMesh;
+        // u101: figür parçaları YasayanSehir'in ev sakinleri için de kullanılır (internal)
+        internal static Mesh kupMesh, kureMesh;
         static readonly Dictionary<int, Material> insanMalzeme = new Dictionary<int, Material>();
-        static readonly Color[] UstRenk =
+        internal static readonly Color[] UstRenk =
         {
             new Color32(0xd9, 0x4f, 0x3d, 255), new Color32(0xe8, 0xa2, 0x3a, 255), new Color32(0x5a, 0x9a, 0x4a, 255), new Color32(0x2f, 0x7d, 0x8c, 255),
             new Color32(0x8a, 0x4a, 0x6b, 255), new Color32(0x7a, 0xb8, 0xd6, 255), new Color32(0xf2, 0xd0, 0x4a, 255), new Color32(0xf4, 0xf0, 0xe6, 255),
         };
-        static readonly Color[] AltRenk = { new Color32(0x3d, 0x5a, 0x8a, 255), new Color32(0x4a, 0x4d, 0x52, 255), new Color32(0x6b, 0x45, 0x2a, 255), new Color32(0x2b, 0x2d, 0x31, 255) };
-        static readonly Color[] SacRenk = { new Color32(0x2b, 0x2d, 0x31, 255), new Color32(0x4a, 0x2f, 0x20, 255), new Color32(0xc9, 0xa2, 0x4a, 255), new Color32(0x8a, 0x5a, 0x3a, 255), new Color32(0xb8, 0xb8, 0xb4, 255) };
-        static readonly Color[] TenRenk = { new Color32(0xe8, 0xb8, 0x90, 255), new Color32(0xf0, 0xc8, 0xa0, 255), new Color32(0xc6, 0x8e, 0x62, 255), new Color32(0x8d, 0x5a, 0x3a, 255) };
+        internal static readonly Color[] AltRenk = { new Color32(0x3d, 0x5a, 0x8a, 255), new Color32(0x4a, 0x4d, 0x52, 255), new Color32(0x6b, 0x45, 0x2a, 255), new Color32(0x2b, 0x2d, 0x31, 255) };
+        internal static readonly Color[] SacRenk = { new Color32(0x2b, 0x2d, 0x31, 255), new Color32(0x4a, 0x2f, 0x20, 255), new Color32(0xc9, 0xa2, 0x4a, 255), new Color32(0x8a, 0x5a, 0x3a, 255), new Color32(0xb8, 0xb8, 0xb4, 255) };
+        internal static readonly Color[] TenRenk = { new Color32(0xe8, 0xb8, 0x90, 255), new Color32(0xf0, 0xc8, 0xa0, 255), new Color32(0xc6, 0x8e, 0x62, 255), new Color32(0x8d, 0x5a, 0x3a, 255) };
 
-        static void MeshleriHazirla()
+        internal static void MeshleriHazirla()
         {
             if (kupMesh != null && kureMesh != null) return;
             var k = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -453,7 +454,7 @@ namespace KuryeTycoon
             return m;
         }
 
-        static GameObject Parcacik(Transform ust, string ad, Mesh mesh, Vector3 yer, Vector3 olcek, Color renk)
+        internal static GameObject Parcacik(Transform ust, string ad, Mesh mesh, Vector3 yer, Vector3 olcek, Color renk)
         {
             var go = new GameObject(ad);
             go.transform.SetParent(ust, false);
@@ -467,7 +468,7 @@ namespace KuryeTycoon
             return go;
         }
 
-        static Transform Uzuv(Transform ust, string ad, Vector3 mafsal, Vector3 olcek, Color renk, Color uc)
+        internal static Transform Uzuv(Transform ust, string ad, Vector3 mafsal, Vector3 olcek, Color renk, Color uc)
         {
             var m = new GameObject(ad).transform;
             m.SetParent(ust, false);
@@ -737,7 +738,22 @@ namespace KuryeTycoon
                 }
                 if (k.kok != null) Ciz(k, dt);
             }
+
+            // u101: figür kapıdan geçerken kanat açılır (yalnız görsel: köşe gölgelendiricisi açar, YasayanSehir kapatır)
+            if (plan.kapiHucre >= 0)
+            {
+                Vector3 esik = plan.Esik;
+                for (int i = 0; i < kisiler.Count; i++)
+                {
+                    if (kisiler[i].yol.Count == 0) continue;
+                    Vector3 f = kisiler[i].yer - esik;
+                    if (f.x * f.x + f.y * f.y > KapiMenzili * KapiMenzili) continue;
+                    YasayanSehir.KapiAc(Dunya(esik));
+                    break;
+                }
+            }
         }
+        const float KapiMenzili = 1.7f;      // figür eşiğe bu kadar yaklaşınca kapı açılır (metre)
 
         // aşamalar: 0 yürüyor (hedefe) · 1 mobilyanın önünde · 2 kasaya yürüyor · 3 kasada · 4 çıkıyor
         void Musteri(Kisi m, float dt)
