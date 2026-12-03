@@ -175,19 +175,22 @@ namespace KuryeTycoon
         /// <summary>Bu katmanın zemini şirket rengini izler (8 Hz'de yenilenir).</summary>
         void V2SirketKenari(VisualElement kenar) => v2SirketKenarlari.Add(kenar);
 
+        /// <summary>Seçili menü düğmesinin kenarı (sarı).</summary>
+        static readonly Color V2AktifKenar = new Color32(255, 195, 31, 255);
+
         static void V2Cerceve(VisualElement e, Color c)
         {
             if (e.style.borderTopColor == c) return;
             e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = c;
         }
 
-        /// <summary>Menü düğmesinin v2 hali: gölgeli beyaz disk ve üstünden taşan 3B simge (klasikte gizli).</summary>
+        /// <summary>Menü düğmesinin v2 hali: gölgeli beyaz disk ve tam ortasında 3B simge (klasikte gizli).
+        /// Diskin içinde ayrıca "zemin" yok; simge düz beyaz diskin ortasında durur.</summary>
         void V2DockDiski(DockOge o)
         {
             var sar = U.Gecirgen(o.kok, "dock-disk-sar", "v2-yalniz");
             U.Gecirgen(sar, "dock-disk-golge");
             o.disk = U.Gecirgen(sar, "dock-disk");
-            U.Gecirgen(o.disk, "dock-disk-ic");
             o.disk3d = V2Simge(sar, V2MenuSimgesi(MenuGroups[o.g].tabs[0]), "dock-3d");
         }
 

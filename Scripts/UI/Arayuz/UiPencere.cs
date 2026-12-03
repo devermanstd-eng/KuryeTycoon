@@ -68,7 +68,8 @@ namespace KuryeTycoon
                     if (o.kok.style.height.keyword != StyleKeyword.Null) o.kok.style.height = StyleKeyword.Null;
                     ZeminSil(o.kok);
                     RenkSil(o.yazi);
-                    V2Cerceve(o.disk, UITheme.Accent);
+                    // Kenar şirket rengi; seçili düğmede sarı (dolgu sarısı HudV2.uss'te)
+                    V2Cerceve(o.disk, aktif ? V2AktifKenar : UITheme.Accent);
                 }
                 else
                 {

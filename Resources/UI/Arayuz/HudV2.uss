@@ -263,7 +263,7 @@
     width: auto;
     flex-direction: row;
     align-items: flex-start;
-    padding: 26px 17px 21px 17px;
+    padding: 18px 17px 21px 17px;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
 }
@@ -292,32 +292,24 @@
     transition-property: translate, background-color;
     transition-duration: 0.1s;
 }
-.dock-disk-ic {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 24px;
-    border-bottom-left-radius: 31px;
-    border-bottom-right-radius: 31px;
-    background-color: rgb(228, 236, 247);
-}
+/* 3B simge diskin tam ortasında: disk 70 px, simge 48 px → 11 px boşluk her yandan.
+   Simge ile disk her durumda aynı kayma (translate) ile hareket eder ki simge hiç merkezden kaçmasın. */
 .dock-3d {
     position: absolute;
-    left: 7px;
-    top: -9px;
-    width: 56px;
-    height: 56px;
+    left: 11px;
+    top: 11px;
+    width: 48px;
+    height: 48px;
     transition-property: translate, scale;
     transition-duration: 0.1s;
 }
-.hud-v2 .dock-oge:hover .dock-disk { translate: 0 -3px; border-color: rgb(255, 195, 31); }
-.hud-v2 .dock-oge:hover .dock-3d { translate: 0 -5px; scale: 1.08 1.08; }
-.hud-v2 .dock-oge:active .dock-disk { translate: 0 5px; background-color: rgb(230, 238, 249); }
+.hud-v2 .dock-oge:hover .dock-disk { translate: 0 -3px; }
+.hud-v2 .dock-oge:hover .dock-3d { translate: 0 -3px; scale: 1.08 1.08; }
+.hud-v2 .dock-oge:active .dock-disk { translate: 0 4px; background-color: rgb(236, 242, 250); }
 .hud-v2 .dock-oge:active .dock-3d { translate: 0 4px; scale: 0.95 0.95; }
-.hud-v2 .dock-oge.aktif .dock-disk { translate: 0 3px; background-color: rgb(255, 243, 194); }
-.hud-v2 .dock-oge.aktif .dock-disk-ic { background-color: rgb(255, 226, 122); }
-.hud-v2 .dock-oge.aktif .dock-3d { translate: 0 3px; scale: 1 1; }
+/* Seçili: yumuşak sarı dolgu (kenar sarısı UiPencere.cs'te, şirket rengi kenarın yerine) */
+.hud-v2 .dock-oge.aktif .dock-disk { translate: 0 2px; background-color: rgb(255, 238, 168); }
+.hud-v2 .dock-oge.aktif .dock-3d { translate: 0 2px; scale: 1 1; }
 .hud-v2 .dock-simge { display: none; }
 .hud-v2 .dock-yazi,
 .hud-v2 .dock-oge:hover .dock-yazi {
