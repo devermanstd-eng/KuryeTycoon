@@ -19,9 +19,10 @@ namespace KuryeTycoon
 
         class BildirimKart
         {
-            public VisualElement kok, serit, simgeKutu, simge;
+            public VisualElement kok, serit, simgeKutu, simge, kenar;
             public Label bas, metin;
             public ToastType tur = (ToastType)(-1);
+            public bool v2;
         }
 
         void UiBildirimKur()
@@ -44,6 +45,8 @@ namespace KuryeTycoon
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, Icons.Kind.Star, Color.white, 20f);   // elle çizilmiş renkli simge
+            k.kenar = V2Zemin(k.kok, 20f).kenar;   // HUD v2: krem zemin, kenar bildirimin renginde
+            k.v2 = !HudV2;
             var yazi = U.Gecirgen(k.kok, "bildirim-yazi");
             k.bas = U.Kalin(yazi, "", "minik");
             k.metin = U.Yazi(yazi, "", "bildirim-metin");
@@ -69,15 +72,17 @@ namespace KuryeTycoon
 
         void BildirimKartYenile(BildirimKart k, Toast t)
         {
-            if (k.tur != t.type)
+            if (k.tur != t.type || k.v2 != HudV2)
             {
                 k.tur = t.type;
+                k.v2 = HudV2;
                 ToastGorunumu(t, out var renk, out var simge, out var bas);
                 U.Zemin(k.serit, renk);
                 U.Zemin(k.simgeKutu, U.A(renk, 0.2f));
                 U.SimgeAyarla(k.simge, simge, renk);
                 U.Metin(k.bas, bas);
-                U.Renk(k.bas, U.Okunur(renk));
+                U.Renk(k.bas, k.v2 ? V2Koyu(renk) : U.Okunur(renk));
+                U.Zemin(k.kenar, V2Kenar(renk));
             }
             U.Metin(k.metin, t.text + (t.count > 1 ? $"  (+{t.count - 1})" : ""));
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
@@ -120,6 +125,12 @@ namespace KuryeTycoon
             float sol = MapLeftGui + BildirimAra;
             float sag = sw - SagKartGenisligi - BildirimAra;
             float ust = TopBar + BildirimAra;
+            if (HudV2)
+            {
+                // v2: üstte çubuk yok. Rehber kartı üst ortada duruyorsa bildirimler onun altına iner.
+                ust = 14f;
+                if (rehberKart != null && U.Gorunur(rehberKart) && rehberKart.worldBound.height > 1f) ust = rehberKart.worldBound.yMax + BildirimAra;
+            }
 
             Rect durum = Rect.zero, hedef = Rect.zero;
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
@@ -151,7 +162,7 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ ilk gün rehberi
 
         VisualElement rehberKart, rehberVurgu, rehberTikla, rehberResim;
-        Label rehberBaslik, rehberAdim, rehberMetin;
+        Label rehberBaslik, rehberAdim, rehberMetin, rehberTiklaYazi;
         Button rehberIleri, rehberKapat;
         int rehberGosterilen = -1;
 
@@ -159,14 +170,15 @@ namespace KuryeTycoon
         {
             rehberVurgu = U.Gecirgen(katUst, "rehber-vurgu");
             rehberTikla = U.Gecirgen(katUst, "rehber-tikla");
-            U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
+            rehberTiklaYazi = U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
+            V2Zemin(rehberKart, 26f);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
             rehberResim = U.Gecirgen(rehberKart, "rehber-resim");     // u101: maskot tilki (adımın görseli yoksa gizli)
             var ust = U.Gecirgen(rehberKart, "satir");
             ust.style.alignItems = Align.FlexStart;
             rehberBaslik = U.Kalin(ust, "", "rehber-baslik");
-            rehberAdim = U.Yazi(ust, "", "minik", "soluk");
+            rehberAdim = U.Yazi(ust, "", "minik", "soluk", "rehber-adim");
             rehberAdim.style.marginLeft = 8;
             rehberAdim.style.marginTop = 4;
             rehberMetin = U.Yazi(rehberKart, "", "rehber-metin");
@@ -206,9 +218,10 @@ namespace KuryeTycoon
                 var doku = PlatformDuyurulari.Gorsel(st.gorsel);
                 rehberResim.style.backgroundImage = doku != null ? new StyleBackground(doku) : new StyleBackground(StyleKeyword.None);
                 U.Goster(rehberResim, doku != null);
+                U.Sinif(rehberKart, "resimli", doku != null);
                 rehberIleri.text = son ? "Bitir" : (bekler ? "Atla" : "Devam");
                 U.Sinif(rehberIleri, "kucuk-dg", bekler);
-                if (bekler) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }
+                if (bekler || HudV2) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }   // v2: sarı düğme HudV2.uss'ten
                 else { U.Zemin(rehberIleri, UITheme.Accent); U.Renk(rehberIleri, UITheme.AccentText); }
                 U.Goster(rehberKapat, !son);
             }
@@ -244,8 +257,10 @@ namespace KuryeTycoon
                 rehberVurgu.style.borderLeftColor = rehberVurgu.style.borderRightColor = renk;
             if (U.Gorunur(rehberTikla))
             {
-                rehberTikla.style.left = r.xMax + 10f;
-                rehberTikla.style.top = r.center.y - 13f;
+                // v2: menü alttaki tepside yan yana; "Tıkla" düğmenin üstünde durur (yanında komşu düğme var)
+                U.Metin(rehberTiklaYazi, HudV2 ? "▼ Tıkla" : "← Tıkla");
+                rehberTikla.style.left = HudV2 ? r.center.x - 32f : r.xMax + 10f;
+                rehberTikla.style.top = HudV2 ? r.y - 34f : r.center.y - 13f;
                 U.Zemin(rehberTikla, U.A(TutorialColor, 0.85f + 0.15f * nabiz));
             }
         }
@@ -254,6 +269,8 @@ namespace KuryeTycoon
         void RehberKartKonumu()
         {
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
+            if (HudV2) { V2RehberKonumu(sw, sh); return; }
+            if (rehberKart.style.top.keyword != StyleKeyword.Null) rehberKart.style.top = StyleKeyword.Null;
             float sol = Mathf.Max(MapLeftGui, panelOpen ? WindowRect(sh).xMax : DockW) + 12f;
             if (legendOpen) sol = Mathf.Max(sol, LegendRect(sh).xMax + 12f);
             bool olay = olayKok != null && U.Gorunur(olayKok) && olayKok.layout.width > 1f;

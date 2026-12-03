@@ -17,7 +17,7 @@ namespace KuryeTycoon
         class DockOge
         {
             public int g;
-            public VisualElement kok, simge, yeni;
+            public VisualElement kok, simge, yeni, disk, disk3d;   // disk: HUD v2'deki yuvarlak düğme ve 3B simgesi
             public Label yazi, rozet;
         }
 
@@ -32,6 +32,7 @@ namespace KuryeTycoon
                 int gg = g;
                 var o = new DockOge { g = g };
                 o.kok = U.Tikla(U.El(dockKok, "dock-oge"), () => OpenGroup(gg));
+                V2DockDiski(o);   // HUD v2: beyaz yuvarlak düğme + 3B simge (klasikte gizli)
                 o.simge = U.Simge(o.kok, MenuGroups[g].icon, U.Soluk, 0f, "dock-simge");
                 o.yazi = U.Yazi(o.kok, MenuGroups[g].label, "dock-yazi");
                 o.rozet = U.Kalin(o.kok, "", "rozet");
@@ -59,13 +60,25 @@ namespace KuryeTycoon
                 if (!gorunur) continue;
                 bool ayar = IsSettingsGroup(o.g);
                 float h = ayar ? 62f : step - 6f;
-                if (o.kok.style.height != h) o.kok.style.height = h;
                 bool aktif = panelOpen && GroupIndexOf(tab) == o.g;
+                U.Sinif(o.kok, "aktif", aktif);
+                if (HudV2)
+                {
+                    // v2: alttaki tepside yan yana yuvarlak düğmeler; boyut ve renkler HudV2.uss'te
+                    if (o.kok.style.height.keyword != StyleKeyword.Null) o.kok.style.height = StyleKeyword.Null;
+                    ZeminSil(o.kok);
+                    RenkSil(o.yazi);
+                    V2Cerceve(o.disk, UITheme.Accent);
+                }
+                else
+                {
+                if (o.kok.style.height != h) o.kok.style.height = h;
                 if (aktif) U.Zemin(o.kok, UITheme.Accent); else ZeminSil(o.kok);
                 float isz = Mathf.Clamp(h - 30f, 18f, 30f);
                 if (o.simge.style.width != isz) { o.simge.style.width = isz; o.simge.style.height = isz; }
                 U.SimgeAyarla(o.simge, MenuGroups[o.g].icon, aktif ? UITheme.AccentText : U.Soluk);
                 if (aktif) U.Renk(o.yazi, UITheme.AccentText); else RenkSil(o.yazi);
+                }
                 if (!agir) continue;
                 int rozet = GroupBadge(o.g);
                 U.Goster(o.rozet, rozet > 0);

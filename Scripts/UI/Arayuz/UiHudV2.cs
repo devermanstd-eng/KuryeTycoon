@@ -1,0 +1,428 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// HUD v2 "Neşeli tycoon" (u102, ilk görsel geçiş): açık krem paneller, şirket renginde kalın kenar, beyaz dış çizgi,
+    /// sert "oyuncak" gölge, büyük yuvarlak beyaz düğmeler ve Blender'da çizilmiş 3B simgeler (Resources/UI/Ikonlar/Hud3D).
+    ///  • Sağ altta durum paneli: kasa, günlük kâr, itibar yıldızları, çevrimiçi kurye, pazar payı; altında saat / hava / hız.
+    ///    Değerler ve açıklamalar üst çubuğun göstergelerinden okunur (UiUstCubuk.cs hesaplamaya devam eder); hız düğmeleri
+    ///    aynı elemanlardır, panelin alt şeridine taşınır.
+    ///  • Sol altta menü tepsisi: sol çubuğun (dock) aynı düğmeleri, yan yana ve yuvarlak; üstünde harita araçları.
+    ///  • Sol üstte şirket plaketi ve haftalık hedefler, sağ üstte olay kartları, üst ortada rehber kartı: aynı elemanlar,
+    ///    açık temayla.
+    /// Geri dönüş: Ayarlar > Oyun > "Arayüz görünümü" (bu bilgisayarda kalıcı). Kök elemana .hud-v2 sınıfı eklenir; kurallar
+    /// Resources/UI/Arayuz/HudV2.uss'te. Koddan satır içi verilen renkler <see cref="HudV2"/>'ye bakar.
+    /// UI Toolkit'te gölge olmadığı için panelin zemini dört katmanla çizilir (<see cref="V2Zemin"/>).
+    /// Bu geçişte pencereler, kurye telefonu, bina kartı ve ortadaki kutular koyu temada kaldı.
+    /// </summary>
+    public partial class GameUI
+    {
+        // ------------------------------------------------------------------ ayar
+
+        const string HudV2Key = "KuryeTycoon.HudV2";
+        static readonly string[] HudV2Adlar = { "v2 Neşeli", "Klasik" };
+        static int hudV2Cache = -1;
+
+        /// <summary>Arayüz görünümü: v2 "Neşeli tycoon" (varsayılan) ya da klasik koyu görünüm. Bu bilgisayarda kalıcı.</summary>
+        static bool HudV2
+        {
+            get
+            {
+                if (hudV2Cache < 0) hudV2Cache = PlayerPrefs.GetInt(HudV2Key, 1) != 0 ? 1 : 0;
+                return hudV2Cache == 1;
+            }
+            set
+            {
+                hudV2Cache = value ? 1 : 0;
+                PlayerPrefs.SetInt(HudV2Key, hudV2Cache);
+                PlayerPrefs.Save();
+            }
+        }
+
+        bool hudV2Uygulanan;
+        float v2PencereAlt = 206f;
+
+        /// <summary>Pencerenin altında bırakılan boşluk: klasikte harita araçları (56), v2'de menü tepsisi ve harita araçları.</summary>
+        float PencereAlt => HudV2 ? v2PencereAlt : 56f;
+
+        // ------------------------------------------------------------------ renkler (HudV2.uss ile aynı)
+
+        static readonly Color V2Murekkep = new Color32(42, 36, 69, 255);
+        static readonly Color V2Soluk = new Color32(92, 86, 119, 255);
+        static readonly Color V2Yesil = new Color32(19, 107, 49, 255);
+        static readonly Color V2Kirmizi = new Color32(242, 73, 63, 255);
+        static readonly Color V2KirmiziYazi = new Color32(181, 36, 28, 255);
+        static readonly Color V2CubukYesil = new Color32(60, 203, 90, 255);
+
+        /// <summary>HUD kutularındaki yazı rengi: v2'de koyu mürekkep (açık panel), klasikte açık krem.</summary>
+        static Color HudYazi => HudV2 ? V2Murekkep : U.YaziRengi;
+        static Color HudSoluk => HudV2 ? V2Soluk : U.Soluk;
+
+        /// <summary>Kartın kenar rengi: olayın rengi, saydamlıksız.</summary>
+        static Color V2Kenar(Color c) => new Color(c.r, c.g, c.b, 1f);
+
+        /// <summary>Açık panel üstünde okunur koyu ton (bildirim başlığı).</summary>
+        static Color V2Koyu(Color c)
+        {
+            var r = Color.Lerp(c, V2Murekkep, 0.55f);
+            r.a = 1f;
+            return r;
+        }
+
+        // ------------------------------------------------------------------ 3B simgeler
+
+        static readonly Dictionary<string, Texture2D> v2Dokular = new Dictionary<string, Texture2D>();
+
+        /// <summary>Resources/UI/Ikonlar/Hud3D/ic_&lt;ad&gt;.png (256 px, saydam zemin). Yoksa null.</summary>
+        static Texture2D V2Doku(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            if (v2Dokular.TryGetValue(ad, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
+            if (t == null) Debug.LogWarning("HUD v2 simgesi bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
+            v2Dokular[ad] = t;
+            return t;
+        }
+
+        static void V2Resim(VisualElement e, string ad)
+        {
+            if (e.userData is string eski && eski == ad) return;
+            e.userData = ad;
+            var t = V2Doku(ad);
+            e.style.backgroundImage = t != null ? new StyleBackground(t) : new StyleBackground(StyleKeyword.None);
+#if UNITY_2022_2_OR_NEWER
+            e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+#endif
+        }
+
+        static VisualElement V2Simge(VisualElement ust, string ad, params string[] siniflar)
+        {
+            var e = U.Gecirgen(ust, siniflar);
+            e.AddToClassList("v2-3d");
+            V2Resim(e, ad);
+            return e;
+        }
+
+        static string V2MenuSimgesi(Tab ilkSekme)
+        {
+            switch (ilkSekme)
+            {
+                case Tab.Siparisler: return "siparisler";
+                case Tab.Hedefler: return "hedefler";
+                case Tab.Kuryeler: return "ekip";
+                case Tab.Dukkanlar: return "isletme";
+                case Tab.Finans: return "sirket";
+                default: return "ayarlar";
+            }
+        }
+
+        static string V2DurumSimgesi(DurumOge o)
+        {
+            if (o.anahtar == "kredi") return "kasa";
+            if (o.anahtar == "boost") return o.baslik != null && o.baslik.StartsWith("Hava") ? "hava" : "boost";
+            switch (o.simge)
+            {
+                case Icons.Kind.Wallet: return "fatura";
+                case Icons.Kind.Bolt: return "boost";
+                case Icons.Kind.Calendar: return "takvim";
+                case Icons.Kind.Moon: return "takvim";
+                case Icons.Kind.Couriers: return "kurye";
+                case Icons.Kind.Shops: return "isletme";
+                case Icons.Kind.Coins: return "kar";
+                default: return "dikkat";
+            }
+        }
+
+        // ------------------------------------------------------------------ zemin katmanları
+
+        struct V2Katman
+        {
+            public VisualElement golge, beyaz, kenar, yuz;
+        }
+
+        /// <summary>
+        /// Var olan bir kutuya v2 zeminini ekler: en alta dört katman (sert gölge, beyaz dış çizgi, renkli kenar, krem yüz).
+        /// Katmanlar klasik görünümde gizlidir; v2'de kutunun kendi zemini ve çerçevesi HudV2.uss'te sıfırlanır.
+        /// Kenarın rengi: <see cref="V2SirketKenari"/> ile şirket rengi, ya da çağıran satır içi verir (olay kartları).
+        /// </summary>
+        static V2Katman V2Zemin(VisualElement e, float r)
+        {
+            var k = new V2Katman();
+            k.golge = V2Kat(e, 0, "v2z-golge", r);
+            k.beyaz = V2Kat(e, 1, "v2z-beyaz", r);
+            k.kenar = V2Kat(e, 2, "v2z-kenar", r - 3f);
+            k.yuz = V2Kat(e, 3, "v2z-yuz", r - 7f);
+            return k;
+        }
+
+        static VisualElement V2Kat(VisualElement ust, int sira, string sinif, float r)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.AddToClassList("v2z");
+            e.AddToClassList(sinif);
+            r = Mathf.Max(0f, r);
+            e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r;
+            e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
+            ust.Insert(Mathf.Min(sira, ust.childCount), e);
+            return e;
+        }
+
+        readonly List<VisualElement> v2SirketKenarlari = new List<VisualElement>();
+
+        /// <summary>Bu katmanın zemini şirket rengini izler (8 Hz'de yenilenir).</summary>
+        void V2SirketKenari(VisualElement kenar) => v2SirketKenarlari.Add(kenar);
+
+        static void V2Cerceve(VisualElement e, Color c)
+        {
+            if (e.style.borderTopColor == c) return;
+            e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = c;
+        }
+
+        /// <summary>Menü düğmesinin v2 hali: gölgeli beyaz disk ve üstünden taşan 3B simge (klasikte gizli).</summary>
+        void V2DockDiski(DockOge o)
+        {
+            var sar = U.Gecirgen(o.kok, "dock-disk-sar", "v2-yalniz");
+            U.Gecirgen(sar, "dock-disk-golge");
+            o.disk = U.Gecirgen(sar, "dock-disk");
+            U.Gecirgen(o.disk, "dock-disk-ic");
+            o.disk3d = V2Simge(sar, V2MenuSimgesi(MenuGroups[o.g].tabs[0]), "dock-3d");
+        }
+
+        // ------------------------------------------------------------------ kurulum
+
+        VisualElement v2Durum, v2PazarCip, v2Mesaj, v2MesajDisk, v2HizYeri;
+        Label v2Kasa, v2KasaAlt, v2Kar, v2KarAlt, v2Itibar, v2Kurye, v2KuryeAlt, v2Pazar, v2PazarAlt, v2Saat, v2Tarih, v2Hava, v2Seri, v2MesajRozet;
+        readonly VisualElement[] v2Yildizlar = new VisualElement[5];
+        const float V2Yildiz = 20f;
+
+        void UiHudV2Kur()
+        {
+            // Şirket plaketi: üst çubuğun logo + ad kapsülü, şirket rengi zeminle
+            V2SirketKenari(V2Zemin(ustMarka, 30f).kenar);
+            V2Simge(ustLogo, "pati", "logo-pati", "v2-yalniz");
+
+            // Dikkat kartının başlığında 3B zil
+            var olayBas = olayBaslikSimge.parent;
+            var zil = V2Simge(null, "dikkat", "olay-3d", "v2-yalniz");
+            olayBas.Insert(0, zil);
+            olayBaslikSimge.AddToClassList("v2-gizli");
+
+            // Menü tepsisi
+            V2SirketKenari(V2Zemin(dockKok, 38f).kenar);
+
+            // ---- durum paneli
+            v2Durum = U.El(katHud, "v2-durum");
+            V2SirketKenari(V2Zemin(v2Durum, 30f).kenar);
+
+            var ust = U.Gecirgen(v2Durum, "v2d-ust");
+            var kasa = U.El(ust, "v2d-kasa");
+            Ipucu(kasa, gKasa.ipucu);
+            U.Kalin(kasa, "KASA", "v2d-etiket");
+            v2Kasa = U.Kalin(kasa, "", "v2d-kasa-deger");
+            v2KasaAlt = U.Kalin(kasa, "", "v2d-altyazi");
+            U.Gecirgen(ust, "bosluk");
+            U.Gecirgen(ust, "v2d-ayrac");
+            var kar = U.Tikla(U.El(ust, "v2d-kar"), () => SekmeyeGit(Tab.Gelistirmeler));
+            Ipucu(kar, gKar.ipucu);
+            V2Simge(kar, "kar", "v2d-kar-3d");
+            var karYazi = U.Gecirgen(kar, "kolon");
+            v2Kar = U.Kalin(karYazi, "", "v2d-kar-deger");
+            v2KarAlt = U.Kalin(karYazi, "", "v2d-altyazi");
+
+            var orta = U.Gecirgen(v2Durum, "v2d-orta");
+            var itibar = U.El(orta, "v2d-cip");
+            Ipucu(itibar, gItibar.ipucu);
+            var itibarSol = U.Gecirgen(itibar, "kolon");
+            var yildizlar = U.Gecirgen(itibarSol, "v2d-yildizlar");
+            for (int i = 0; i < v2Yildizlar.Length; i++)
+            {
+                var bos = V2Simge(yildizlar, "itibar_bos", "v2d-yildiz");
+                v2Yildizlar[i] = U.Gecirgen(bos, "v2d-yildiz-kirp");
+                V2Simge(v2Yildizlar[i], "itibar", "v2d-yildiz-dolu");
+            }
+            U.Kalin(itibarSol, "itibar", "v2d-altyazi");
+            v2Itibar = U.Kalin(itibar, "", "v2d-itibar-deger");
+
+            var kurye = U.El(orta, "v2d-cip");
+            Ipucu(kurye, gKurye.ipucu);
+            V2Simge(kurye, "kurye", "v2d-cip-3d");
+            var kuryeYazi = U.Gecirgen(kurye, "kolon");
+            v2Kurye = U.Kalin(kuryeYazi, "", "v2d-cip-deger");
+            v2KuryeAlt = U.Kalin(kuryeYazi, "", "v2d-altyazi");
+
+            v2PazarCip = U.Tikla(U.El(orta, "v2d-cip", "son", "tiklanir"), () => SekmeyeGit(Tab.Dukkanlar));
+            Ipucu(v2PazarCip, gPazar.ipucu);
+            V2Simge(v2PazarCip, "pazar", "v2d-cip-3d");
+            var pazarYazi = U.Gecirgen(v2PazarCip, "kolon");
+            v2Pazar = U.Kalin(pazarYazi, "", "v2d-cip-deger");
+            v2PazarAlt = U.Kalin(pazarYazi, "", "v2d-altyazi");
+
+            var alt = U.Gecirgen(v2Durum, "v2d-alt");
+            var zaman = U.El(alt, "v2d-zaman");
+            Ipucu(zaman, gZaman.ipucu);
+            V2Simge(zaman, "takvim", "v2d-zaman-3d");
+            var zamanYazi = U.Gecirgen(zaman, "kolon");
+            v2Saat = U.Kalin(zamanYazi, "", "v2d-saat");
+            v2Tarih = U.Kalin(zamanYazi, "", "v2d-altyazi");
+            U.Gecirgen(zaman, "v2d-ayrac-ince");
+            V2Simge(zaman, "hava", "v2d-hava-3d");
+            v2Hava = U.Kalin(zaman, "", "v2d-hava");
+            U.Gecirgen(alt, "bosluk");
+            v2HizYeri = U.Gecirgen(alt, "v2d-hiz-yeri");
+
+            V2Simge(v2Durum, "kasa", "v2d-kasa-3d");
+            v2Seri = U.Kalin(v2Durum, "", "v2d-seri");
+            Ipucu(v2Seri, gSeri.ipucu);
+
+            // ---- mesaj düğmesi (durum panelinin üstünde, Dikkat kartının solunda)
+            v2Mesaj = U.Tikla(U.El(katHud, "v2-mesaj"), () => OpenTab(Tab.Mesajlar));
+            U.Gecirgen(v2Mesaj, "v2-mesaj-golge");
+            v2MesajDisk = U.Gecirgen(v2Mesaj, "v2-mesaj-disk");
+            V2Simge(v2Mesaj, "mesaj", "v2-mesaj-3d");
+            v2MesajRozet = U.Kalin(v2Mesaj, "", "v2-rozet");
+            Ipucu(v2Mesaj, "Müşteri yorumları ve kurye mesajları");
+            U.Goster(v2Durum, false);
+            U.Goster(v2Mesaj, false);
+        }
+
+        /// <summary>Görünüm değişince (ve kurulumda): kök sınıfı, taşınan elemanlar ve koddan verilen yerler.</summary>
+        void HudV2Uygula()
+        {
+            bool v2 = HudV2;
+            hudV2Uygulanan = v2;
+            uiKok.EnableInClassList("hud-v2", v2);
+            // v2'de üst çubuk yok (yalnız plaket): harita en üste kadar tıklanır
+            ustKok.pickingMode = v2 ? PickingMode.Ignore : PickingMode.Position;
+            uiHaritaBosluk.style.left = DockW;
+            aracKok.style.left = v2 ? 20f : DockW + 10f;
+            hedefKok.style.left = v2 ? 16f : DockW + 10f;
+            (v2 ? v2HizYeri : ustKok).Add(ustHiz);   // hız düğmeleri: üst çubuk <-> durum panelinin alt şeridi
+            U.Goster(v2Durum, v2);
+            if (!v2)
+            {
+                U.Goster(v2Mesaj, false);
+                aracKok.style.bottom = StyleKeyword.Null;
+                olayKok.style.right = StyleKeyword.Null;
+                olayKok.style.bottom = StyleKeyword.Null;
+                pencereKok.style.bottom = StyleKeyword.Null;
+                rehberKart.style.top = StyleKeyword.Null;
+            }
+            rehberGosterilen = -1;   // rehber düğmesinin satır içi renkleri görünüme göre yeniden verilsin
+            mapLeft01 = -1f;         // harita görüş alanı yeni sol kenara hemen otursun
+        }
+
+        // ------------------------------------------------------------------ yenileme
+
+        static float V2Olcu(float v, float yedek) => float.IsNaN(v) || v < 1f ? yedek : v;
+
+        /// <summary>Sağ alttaki yığının (Dikkat kartı, yoksa durum paneli) üst kenarı: olay kartları sütunu buraya kadar iner.</summary>
+        float V2SagAltUst(float sh)
+        {
+            if (olayKok != null && U.Gorunur(olayKok) && olayKok.worldBound.height > 1f) return olayKok.worldBound.y;
+            if (v2Durum != null && v2Durum.worldBound.height > 1f) return v2Durum.worldBound.y;
+            return sh - 220f;
+        }
+
+        void UiHudV2Yenile(bool agir)
+        {
+            if (!HudV2 || v2Durum == null) return;
+            float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
+
+            // ---- yerler (her karede: kurye telefonu kayarak açılır)
+            float dockH = V2Olcu(dockKok.layout.height, 146f), dockW = V2Olcu(dockKok.layout.width, 560f);
+            float aracAlt = 12f + dockH + 8f;
+            aracKok.style.bottom = aracAlt;
+            v2PencereAlt = aracAlt + V2Olcu(aracKok.layout.height, 40f) + 8f;
+            pencereKok.style.bottom = v2PencereAlt;
+
+            // Sağda kurye telefonu / bina kartı açıksa panel soluna kayar (sığıyorsa)
+            float panelW = V2Olcu(v2Durum.layout.width, 596f), panelH = V2Olcu(v2Durum.layout.height, 200f);
+            float sagKart = SagKartGenisligi;
+            float sag = sagKart > 0f && sw - sagKart - panelW > 14f + dockW + 8f ? sagKart : 14f;
+            v2Durum.style.right = sag;
+            float ustAlt = 12f + panelH + 10f;
+            olayKok.style.right = sag;
+            olayKok.style.bottom = ustAlt;
+            bool olayGor = U.Gorunur(olayKok);
+            bool mesajGor = TabOpen(Tab.Mesajlar);
+            U.Goster(v2Mesaj, mesajGor);
+            if (mesajGor)
+            {
+                v2Mesaj.style.right = sag + (olayGor ? V2Olcu(olayKok.layout.width, 400f) + 10f : 4f);
+                v2Mesaj.style.bottom = ustAlt;
+            }
+
+            if (!agir) return;
+            var prim = CompanyProfile.Primary;
+            foreach (var k in v2SirketKenarlari) U.Zemin(k, prim);
+            V2Cerceve(v2MesajDisk, prim);
+            int okunmamis = mesajGor ? BadgeOf(Tab.Mesajlar) : 0;
+            U.Goster(v2MesajRozet, okunmamis > 0);
+            if (okunmamis > 0) U.Metin(v2MesajRozet, okunmamis > 99 ? "99+" : okunmamis.ToString());
+
+            // ---- değerler: üst çubuğun göstergelerinden (UiUstYenile az önce yazdı)
+            var eco = EconomyManager.I;
+            if (eco == null) return;
+            U.Metin(v2Kasa, gKasa.deger.text);
+            U.Metin(v2KasaAlt, gKasa.alt.text);
+            U.Renk(v2Kasa, eco.money < 0 ? V2KirmiziYazi : V2Murekkep);
+            U.Renk(v2KasaAlt, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
+            U.Metin(v2Kar, gKar.deger.text);
+            U.Metin(v2KarAlt, gKar.alt.text);
+            U.Renk(v2Kar, Buyume.OrtalamaNet(7) < 0 ? V2KirmiziYazi : V2Yesil);
+
+            float itibar = CompanyProfile.Reputation;
+            U.Metin(v2Itibar, gItibar.deger.text);
+            U.Renk(v2Itibar, ItibarFarki() < -0.01f ? V2KirmiziYazi : V2Murekkep);
+            for (int i = 0; i < v2Yildizlar.Length; i++)
+            {
+                // Yarım yıldıza yuvarlanır (3,5 → üç dolu, bir yarım)
+                float dolu = Mathf.Clamp01(Mathf.Round((itibar - i) * 2f) / 2f) * V2Yildiz;
+                if (v2Yildizlar[i].style.width != dolu) v2Yildizlar[i].style.width = dolu;
+            }
+
+            U.Metin(v2Kurye, gKurye.deger.text);
+            string kuryeAlt = gKurye.alt.text;
+            U.Metin(v2KuryeAlt, kuryeAlt == "çevrimiçi" ? "çevrimiçi kurye" : kuryeAlt);
+            var up = UpgradeManager.I;
+            U.Renk(v2KuryeAlt, up != null && up.CourierCapFull ? V2KirmiziYazi : V2Soluk);
+
+            bool pazarVar = RivalCompany.I != null;
+            U.Goster(v2PazarCip, pazarVar);
+            if (pazarVar)
+            {
+                U.Metin(v2Pazar, gPazar.deger.text);
+                U.Metin(v2PazarAlt, gPazar.alt.text);
+            }
+
+            U.Metin(v2Saat, gZaman.deger.text);
+            string zamanAlt = gZaman.alt.text ?? "";
+            int ayr = zamanAlt.IndexOf(" · ");
+            U.Metin(v2Tarih, ayr >= 0 ? zamanAlt.Substring(0, ayr) : zamanAlt);
+            U.Metin(v2Hava, ayr >= 0 ? zamanAlt.Substring(ayr + 3) : "");
+
+            bool seriVar = U.Gorunur(gSeri.kok);
+            U.Goster(v2Seri, seriVar);
+            if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
+        }
+
+        const float V2RehberW = 520f;
+
+        /// <summary>v2: rehber kartı üst ortada (haftalık hedeflerle olay kartlarının arasında); sığmazsa sola yaslanır.</summary>
+        void V2RehberKonumu(float sw, float sh)
+        {
+            float sol = Mathf.Max(MapLeftGui, panelOpen ? WindowRect(sh).xMax : 0f) + 12f;
+            if (hedefKok != null && U.Gorunur(hedefKok) && hedefKok.worldBound.width > 1f) sol = Mathf.Max(sol, hedefKok.worldBound.xMax + 12f);
+            sol += 30f;   // maskot kartın solundan taşar
+            bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
+            float sag = (durumVar ? durumKok.worldBound.x : sw - SagKartGenisligi) - 12f;
+            float x = sag - sol >= V2RehberW ? sol + (sag - sol - V2RehberW) / 2f : Mathf.Max(sol, sag - V2RehberW);
+            rehberKart.style.left = x;
+            rehberKart.style.top = 18f;
+            rehberKart.style.bottom = StyleKeyword.Auto;
+        }
+    }
+}

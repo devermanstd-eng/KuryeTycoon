@@ -2470,3 +2470,7 @@ Button.dg.anamenu-geri { margin: 2px 20px 0 0; flex-shrink: 0; }
 .anamenu-kayitlar .kurulum-kayit.bos { padding: 14px 16px 14px 16px; }
 Button.dg.anamenu-yeni { margin: 0 0 0 12px; flex-shrink: 0; }
 .anamenu-ayar-kart { padding: 20px 24px 24px 24px; }
+
+/* u102: haftalık hedef kutusundaki ölçüler koddan (satır içi) buraya alındı; HUD v2 (HudV2.uss) bunları ezer */
+.hedef-cubuk { height: 4px; margin-left: 22px; margin-top: 4px; }
+.hedef-ek { margin-top: 6px; margin-left: 22px; }

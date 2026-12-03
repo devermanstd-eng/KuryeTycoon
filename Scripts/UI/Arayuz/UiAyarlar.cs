@@ -74,6 +74,8 @@ namespace KuryeTycoon
                 y.Bolum("Arayüz",
                         $"Kilitli menüler: Gelişim {Guide.GelisimDay}. günde, Kampanya {Guide.KampanyaDay}., Grafik {Guide.GrafikDay}., Destek {Guide.DestekDay}., " +
                         $"Market {Guide.MarketDay}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. \"Bütün menüleri baştan aç\" hepsini hemen açar.");
+                y.Kucuk("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)");
+                y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
                 y.Kucuk("Arayüz boyutu");
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
                 y.Onay("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)", PushMapSetting, v => PushMapSetting = v);

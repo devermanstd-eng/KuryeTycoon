@@ -18,7 +18,7 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
-        VisualElement ustKok, ustLogo, ustOynat, ustOynatSimge;
+        VisualElement ustKok, ustMarka, ustLogo, ustOynat, ustOynatSimge, ustHiz;
         Label ustLogoHarf, ustAd, hizEk;
         readonly List<(Label l, float hiz)> hizDilimleri = new List<(Label, float)>();
 
@@ -26,6 +26,7 @@ namespace KuryeTycoon
         {
             public VisualElement kok, simgeKutu, simge;
             public Label deger, alt;
+            public Func<string> ipucu;   // HUD v2 durum paneli aynı açıklamayı kullanır
         }
 
         Gosterge gKasa, gKar, gItibar, gKurye, gPazar, gSeri, gZaman;
@@ -39,7 +40,7 @@ namespace KuryeTycoon
         void UiUstKur()
         {
             ustKok = U.El(katHud, "ust");
-            var marka = U.Gecirgen(ustKok, "marka");   // logo + şirket adı tek kapsülde
+            var marka = ustMarka = U.Gecirgen(ustKok, "marka");   // logo + şirket adı tek kapsülde
             ustLogo = U.El(marka, "logo");
             ustLogoHarf = U.Kalin(ustLogo, "", "logo-harf");
             ustAd = U.Kalin(marka, "", "sirket-adi");
@@ -97,7 +98,7 @@ namespace KuryeTycoon
             });
             gZaman.kok.AddToClassList("zaman");
 
-            var hiz = U.El(ustKok, "hiz");
+            var hiz = ustHiz = U.El(ustKok, "hiz");
             ustOynat = U.Tikla(U.El(hiz, "hiz-oynat"), () => { if (GameClock.I != null) GameClock.I.Paused = !GameClock.I.Paused; });
             ustOynatSimge = U.Simge(ustOynat, Icons.Kind.Pause, Color.white, 16f);
             Ipucu(ustOynat, "Duraklat / devam (Boşluk)");
@@ -124,6 +125,7 @@ namespace KuryeTycoon
             var yazi = U.Gecirgen(g.kok, "gosterge-yazi");
             g.deger = U.Kalin(yazi, "", "gosterge-deger");
             g.alt = U.Yazi(yazi, "", "gosterge-alt");
+            g.ipucu = ipucu;
             Ipucu(g.kok, ipucu);
             return g;
         }
@@ -173,11 +175,16 @@ namespace KuryeTycoon
 
             // Hız düğmeleri her karede (tıklama hemen görünsün)
             bool paused = clock.Paused;
-            if (paused) U.Zemin(ustOynat, U.Uyari); else ZeminSil(ustOynat);
-            U.SimgeAyarla(ustOynatSimge, paused ? Icons.Kind.Play : Icons.Kind.Pause, paused ? new Color(0.12f, 0.08f, 0.02f) : U.YaziRengi);
+            bool v2 = HudV2;   // v2'de renkler HudV2.uss'ten (.acik / .durdu sınıfları); satır içi renk verilmez
+            U.Sinif(ustOynat, "durdu", paused);
+            if (paused && !v2) U.Zemin(ustOynat, U.Uyari); else ZeminSil(ustOynat);
+            U.SimgeAyarla(ustOynatSimge, paused ? Icons.Kind.Play : Icons.Kind.Pause,
+                          v2 ? (paused ? Color.white : V2Murekkep) : paused ? new Color(0.12f, 0.08f, 0.02f) : U.YaziRengi);
             foreach (var (l, sp) in hizDilimleri)
             {
                 bool on = IsSpeed(clock, sp);
+                U.Sinif(l, "acik", on);
+                if (v2) { ZeminSil(l); RenkSil(l); continue; }
                 if (on) U.Zemin(l, prim); else ZeminSil(l);
                 U.Renk(l, on ? sec : (paused ? U.A(U.Soluk, 0.6f) : U.Soluk));
             }
@@ -186,8 +193,9 @@ namespace KuryeTycoon
             if (ek)
             {
                 U.Metin(hizEk, clock.SpeedMultiplier.ToString("0") + "×");
-                U.Zemin(hizEk, prim);
-                U.Renk(hizEk, sec);
+                U.Sinif(hizEk, "acik", true);
+                if (v2) { ZeminSil(hizEk); RenkSil(hizEk); }
+                else { U.Zemin(hizEk, prim); U.Renk(hizEk, sec); }
             }
 
             if (!agir) return;
@@ -197,8 +205,8 @@ namespace KuryeTycoon
             if (eco == null || weather == null || cm == null) return;
 
             if (ustKok.style.borderBottomColor != prim) ustKok.style.borderBottomColor = prim;
-            U.Zemin(ustLogo, prim);
-            U.Renk(ustLogoHarf, sec);
+            U.Zemin(ustLogo, v2 ? Color.white : prim);
+            U.Renk(ustLogoHarf, v2 ? prim : sec);
             U.Metin(ustLogoHarf, CompanyProfile.Initial);
             U.Metin(ustAd, CompanyProfile.Name);
 
@@ -221,7 +229,7 @@ namespace KuryeTycoon
 
             // Yer yetmezse yazı kesilmez, gösterge gizlenir: önce şirket adı, sonra pazar payı
             float sw = UiEkranGenisligi;
-            U.Goster(ustAd, sw >= 1320f);
+            U.Goster(ustAd, v2 || sw >= 1320f);   // v2'de üst çubuk yok: plaket hep adıyla
             U.Goster(gPazar.kok, sw >= 1160f && RivalCompany.I != null);
             var kut = Kutlama.I;
             bool seriVar = kut != null && kut.seri >= 10 && sw >= 1240f;
@@ -283,7 +291,7 @@ namespace KuryeTycoon
 
         class DurumKart
         {
-            public VisualElement kok, serit, simgeKutu, simge;
+            public VisualElement kok, serit, simgeKutu, simge, simge3d, kenar;
             public Label baslik, alt;
             public Action tik;
         }
@@ -302,6 +310,8 @@ namespace KuryeTycoon
             k.serit = U.Gecirgen(k.kok, "durum-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "durum-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, o.simge, o.renk, 15f);
+            k.simge3d = U.Gecirgen(k.kok, "durum-3d", "v2-yalniz");   // HUD v2: 3B simge
+            k.kenar = V2Zemin(k.kok, 20f).kenar;                      // HUD v2: krem zemin, kenar olayın renginde
             var yazi = U.Gecirgen(k.kok, "durum-yazi");
             k.baslik = U.Kalin(yazi, "", "durum-baslik");
             k.alt = U.Yazi(yazi, "", "durum-alt");
@@ -314,6 +324,11 @@ namespace KuryeTycoon
             U.Zemin(k.serit, o.renk);
             U.Zemin(k.simgeKutu, U.A(o.renk, 0.2f));
             U.SimgeAyarla(k.simge, o.simge, o.renk);
+            if (HudV2)
+            {
+                U.Zemin(k.kenar, V2Kenar(o.renk));
+                V2Resim(k.simge3d, V2DurumSimgesi(o));
+            }
             U.Metin(k.baslik, o.baslik);
             U.Metin(k.alt, o.alt ?? "");
             U.Goster(k.alt, !string.IsNullOrEmpty(o.alt));
@@ -411,6 +426,21 @@ namespace KuryeTycoon
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
             float sagKart = SagKartGenisligi;
             float sag = sagKart > 0f ? sagKart : 12f;
+            if (HudV2)
+            {
+                // v2: üstte çubuk yok, sütun en üstten başlar; altta Dikkat kartına ya da durum paneline kadar
+                bool sigarV2 = sw - sag - DurumGenislik > MapLeftGui + 12f;
+                bool gorV2 = durumGoster.Count > 0 && sigarV2;
+                U.Goster(durumKok, gorV2);
+                if (gorV2)
+                {
+                    durumKok.style.right = sag;
+                    float taban = sagKart > 0f ? sh - 12f : V2SagAltUst(sh);
+                    durumKok.style.maxHeight = Mathf.Max(80f, taban - 14f - 10f);
+                }
+                durumlar.Esitle(durumGoster);
+                return;
+            }
             bool sigar = sw - sag - DurumGenislik > MapLeftGui + 12f;
             bool gor = durumGoster.Count > 0 && sigar;
             U.Goster(durumKok, gor);

@@ -100,8 +100,10 @@ namespace KuryeTycoon
             if (agir) uiTikZamani = t + 0.125f;
             try
             {
+                if (hudV2Uygulanan != HudV2) HudV2Uygula();   // Ayarlar > Arayüz görünümü değişti (UiHudV2.cs)
                 UiUstYenile(agir);
                 UiDockYenile(agir);
+                UiHudV2Yenile(agir);
                 UiPencereYenile(agir);
                 UiAgacYenile();
                 UiHaritaYenile(agir);
@@ -159,6 +161,10 @@ namespace KuryeTycoon
             var stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (stil != null) root.styleSheets.Add(stil);
             else Debug.LogError("Arayüz stili bulunamadı: Resources/UI/Arayuz/Kurye.uss");
+            // HUD v2 kuralları ayrı dosyada; hepsi .hud-v2 sınıfının altında (klasik görünümü etkilemez)
+            var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
+            if (stilV2 != null) root.styleSheets.Add(stilV2);
+            else Debug.LogWarning("HUD v2 stili bulunamadı: Resources/UI/Arayuz/HudV2.uss");
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute;
             root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
@@ -200,6 +206,8 @@ namespace KuryeTycoon
             UiBuyukKartKur();    // üst katmanda, bildirim ve rehberin üstünde
             UiModalKur();   // en son: perde her şeyin üstünde
             UiHaritaEtiketKur(root);   // harita yazıları hud'ın en altında, lejant hud'da, foto ipucu kökte (UiHaritaEtiketleri.cs)
+            UiHudV2Kur();        // HUD v2: durum paneli, mesaj düğmesi, krem zemin katmanları (UiHudV2.cs)
+            HudV2Uygula();
             uiHazir = true;
         }
 
