@@ -22,7 +22,7 @@ namespace KuryeTycoon
         class TelSimge : VisualElement
         {
             TelSimgeTur tur;
-            Color renk = Color.white;
+            Color renk = U.Acik ? new Color(0.165f, 0.141f, 0.271f) : Color.white;   // v2: beyaz düğmede koyu simge
 
             public TelSimge(TelSimgeTur t, float boy)
             {

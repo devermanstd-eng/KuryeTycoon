@@ -315,6 +315,8 @@ namespace KuryeTycoon
             // v2'de üst çubuk yok (yalnız plaket): harita en üste kadar tıklanır
             ustKok.pickingMode = v2 ? PickingMode.Ignore : PickingMode.Position;
             uiHaritaBosluk.style.left = DockW;
+            uiHaritaBosluk.style.backgroundColor = U.SeritRengi;   // kurulurken okunan palet renkleri: görünüm değişince yeniden
+            uiHaritaBosluk.style.borderRightColor = U.Cerceve;
             // Klasikte sol çubuk en altta (şerit ve logo üstünde); v2'de tepsi pencerenin arkasındaki şeridin üstünde durmalı
             if (v2) dockKok.PlaceInFront(uiHaritaBosluk); else dockKok.SendToBack();
             aracKok.style.left = v2 ? 20f : DockW + 10f;

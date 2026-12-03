@@ -733,3 +733,28 @@
 
 /* ---------------------------------------------------------------- u104: telefonun haritası açık */
 .hud-v2 .tel-poi { color: rgb(92, 86, 119); text-shadow: 0px 1px 0px rgba(255, 255, 255, 0.9); }
+
+/* ---------------------------------------------------------------- u105: Unity denemesinden düzeltmeler ve rötuşlar */
+.v2d-cip { flex-shrink: 1; overflow: hidden; }
+/* Kayıt yuvaları (ana menü > Kayıtlar): krem zeminde beyaz kart */
+.hud-v2 .kurulum-kayit {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-bottom-width: 5px;
+    border-color: rgb(230, 220, 194);
+    border-bottom-color: rgb(221, 208, 174);
+    border-radius: 18px;
+}
+/* Kurye kartı: yuvarlak portre, beyaz halka (EkipV2'deki harf dairesi gibi) */
+.hud-v2 .portre { border-radius: 23px; border-width: 3px; border-color: rgb(255, 255, 255); background-color: rgb(220, 235, 255); }
+.hud-v2 .portre.bk-portre { border-radius: 48px; border-width: 4px; }
+/* Sayı kutuları (KASA tarzı): beyaz kutu, büyük koyu sayı */
+.hud-v2 .yz-kutu {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(230, 220, 194);
+    border-bottom-color: rgb(221, 208, 174);
+    border-radius: 14px;
+}
+.hud-v2 .yz-kart .yz-kutu { background-color: rgb(250, 244, 228); }
