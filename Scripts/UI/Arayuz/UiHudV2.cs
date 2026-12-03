@@ -210,6 +210,9 @@ namespace KuryeTycoon
             olayBas.Insert(0, zil);
             olayBaslikSimge.AddToClassList("v2-gizli");
 
+            // Pencere kabuğu: krem zemin, şirket rengi kenar (başlık şeridi ve 3B simge UiPencere.cs'te)
+            V2SirketKenari(V2Zemin(pencereKok, 24f).kenar);
+
             // Menü tepsisi
             V2SirketKenari(V2Zemin(dockKok, 38f).kenar);
 
@@ -292,8 +295,22 @@ namespace KuryeTycoon
         void HudV2Uygula()
         {
             bool v2 = HudV2;
+            bool degisti = uiHazir && hudV2Uygulanan != v2;
             hudV2Uygulanan = v2;
+            U.Acik = v2;
             uiKok.EnableInClassList("hud-v2", v2);
+            // Kapat düğmeleri: v2'de kırmızı yuvarlak düğmede beyaz çarpı
+            U.SimgeAyarla(pencereKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
+            U.SimgeAyarla(binaKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
+            if (degisti)
+            {
+                // Görünüm oyun içinde değişti: satır içi renkleri kurulurken verilen parçalar yeni paletle baştan kurulur / yenilenir
+                UiSekmeleriKur();
+                telKirli = true; binaKirli = true; bkKirli = true;
+                sekmeSeritGrubu = -1;
+                v2KenarZamani = 0f;
+                V2KenarlariBirak();
+            }
             // v2'de üst çubuk yok (yalnız plaket): harita en üste kadar tıklanır
             ustKok.pickingMode = v2 ? PickingMode.Ignore : PickingMode.Position;
             uiHaritaBosluk.style.left = DockW;
@@ -360,6 +377,7 @@ namespace KuryeTycoon
             if (!agir) return;
             var prim = CompanyProfile.Primary;
             foreach (var k in v2SirketKenarlari) U.Zemin(k, prim);
+            V2KenarliKutular(prim);
             V2Cerceve(v2MesajDisk, prim);
             int okunmamis = mesajGor ? BadgeOf(Tab.Mesajlar) : 0;
             U.Goster(v2MesajRozet, okunmamis > 0);
@@ -409,6 +427,42 @@ namespace KuryeTycoon
             bool seriVar = U.Gorunur(gSeri.kok);
             U.Goster(v2Seri, seriVar);
             if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
+        }
+
+        // ------------------------------------------------------------------ yüzen kutuların kenarı (bina kartı, lejant, ortadaki kutular)
+
+        static readonly string[] V2KenarliSiniflar = { "modal-kart", "bina-kart", "lejant" };
+        readonly List<VisualElement> v2Kenarlilar = new List<VisualElement>();
+        float v2KenarZamani;
+
+        /// <summary>
+        /// Katmanlı zemini olmayan yüzen kutular: kenarları şirket renginde, alt kenar koyusu (sert gölge yerine). Kutular
+        /// sonradan da kurulabildiği için saniyede bir aranır (sınıf adından); renk satır içi verilir.
+        /// </summary>
+        void V2KenarliKutular(Color prim)
+        {
+            if (Time.unscaledTime >= v2KenarZamani)
+            {
+                v2KenarZamani = Time.unscaledTime + 1f;
+                v2Kenarlilar.Clear();
+                foreach (var s in V2KenarliSiniflar) uiKok.Query<VisualElement>(className: s).ToList(v2Kenarlilar);
+            }
+            var alt = Color.Lerp(prim, V2Murekkep, 0.5f);
+            foreach (var e in v2Kenarlilar)
+            {
+                if (e.style.borderTopColor == prim && e.style.borderBottomColor == alt) continue;
+                e.style.borderTopColor = e.style.borderLeftColor = e.style.borderRightColor = prim;
+                e.style.borderBottomColor = alt;
+            }
+        }
+
+        /// <summary>Klasik görünüme dönerken satır içi kenar renkleri kaldırılır (Kurye.uss'teki çerçeve geri gelir).</summary>
+        void V2KenarlariBirak()
+        {
+            if (HudV2) return;
+            foreach (var e in v2Kenarlilar)
+                e.style.borderTopColor = e.style.borderLeftColor = e.style.borderRightColor = e.style.borderBottomColor = StyleKeyword.Null;
+            v2Kenarlilar.Clear();
         }
 
         const float V2RehberW = 580f;

@@ -71,7 +71,7 @@ namespace KuryeTycoon
         {
             float dock = DockW * uiScale / Screen.width;
             float target = dock;
-            if (panelOpen && PushMapSetting)
+            if (panelOpen && PushMapSetting && !HudV2)   // v2: pencere haritanın üstünde yüzer (arkasında koyu şerit yok)
                 target = (DockW + 10f + panelWidth + 10f) * uiScale / Screen.width;
             target = Mathf.Clamp(target, 0f, 0.6f);   // çok dar ekranda harita fazla küçülmesin
             mapLeft01 = mapLeft01 < 0f ? target : Mathf.MoveTowards(mapLeft01, target, Time.unscaledDeltaTime * 2.2f);

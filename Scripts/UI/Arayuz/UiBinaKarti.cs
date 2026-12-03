@@ -61,7 +61,7 @@ namespace KuryeTycoon
             binaAd = U.Kalin(yazi, "", "bina-ad", "tek-satir");
             binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir");
             var kapat = U.Tikla(U.El(ust, "simge-dugme"), CloseInfo);
-            U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
+            binaKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, "Kapat (Esc)");
             U.Gecirgen(binaKok, "pencere-cizgi");
 

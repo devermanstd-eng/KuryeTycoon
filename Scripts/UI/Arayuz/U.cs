@@ -123,8 +123,8 @@ namespace KuryeTycoon
         /// <summary>Çip: rengin saydam tonu zemin, rengin açığı yazı (koyu panel üstünde okunur).</summary>
         public static void CipRengi(VisualElement l, Color renk)
         {
-            Zemin(l, A(renk, 0.18f));
-            Renk(l, Okunur(Color.Lerp(renk, Color.white, 0.35f)));
+            Zemin(l, A(renk, Acik ? 0.2f : 0.18f));
+            Renk(l, Acik ? Okunur(renk) : Okunur(Color.Lerp(renk, Color.white, 0.35f)));
         }
 
         public static Label Bolum(VisualElement ust, string metin)
@@ -306,42 +306,65 @@ namespace KuryeTycoon
         // üstünde okunur açık tonlar. UITheme.Text/Good/Bad/Warn IMGUI için (harita etiketleri) kaldı;
         // UI Toolkit kodu onların yerine bunları kullanır. (Önce krem kâğıt denendi; açık haritada eridiği için koyu seçildi.)
 
-        /// <summary>Panel zemini (pencere, yüzen kutular): kömür.</summary>
-        public static readonly Color PanelRengi = new Color32(30, 27, 25, 255);
-        /// <summary>Şerit (sol menü, pencerenin arkası): en koyu.</summary>
-        public static readonly Color SeritRengi = new Color32(20, 18, 16, 255);
-        /// <summary>Yazı: açık krem.</summary>
-        public static readonly Color YaziRengi = new Color32(245, 238, 226, 255);
-        /// <summary>Çerçeve: siyah mürekkep.</summary>
-        public static readonly Color Cerceve = new Color32(8, 7, 6, 255);
-        /// <summary>Soluk yazı (sıcak gri).</summary>
-        public static readonly Color Soluk = new Color32(178, 166, 152, 255);
-        public static readonly Color Notr = Soluk;
-        /// <summary>Adaçayı yeşili: kâr, artış, tamam.</summary>
-        public static readonly Color Iyi = new Color32(132, 204, 118, 255);
-        /// <summary>Kiremit kırmızısı: zarar, hata.</summary>
-        public static readonly Color Kotu = new Color32(238, 110, 88, 255);
-        /// <summary>Terracotta turuncu: uyarı, fiyat savaşı.</summary>
-        public static readonly Color Uyari = new Color32(245, 165, 80, 255);
-        /// <summary>Hardal sarısı.</summary>
-        public static readonly Color Hardal = new Color32(242, 196, 84, 255);
+        /// <summary>
+        /// u103: açık tema (HUD v2 "Neşeli tycoon"). Açıkken palet krem panel üstünde okunur koyu tonları verir; kapalıyken
+        /// eski koyu mürekkep teması aynen. GameUI.HudV2 ayarını izler (UiHudV2.cs > HudV2Uygula); HudV2.uss'teki
+        /// değişkenlerle aynı renkler. Klasik değerler aşağıda K ile başlayan sabitlerde.
+        /// </summary>
+        public static bool Acik;
 
-        /// <summary>Açık katman: koyu panel üstünde üstüne gelme, boş seviye noktası, ince zemin ve çizgi.</summary>
-        public static Color Ton(float a) => new Color(1f, 0.94f, 0.87f, a);
+        static readonly Color KPanel = new Color32(30, 27, 25, 255), KSerit = new Color32(20, 18, 16, 255), KYazi = new Color32(245, 238, 226, 255),
+                              KCerceve = new Color32(8, 7, 6, 255), KSoluk = new Color32(178, 166, 152, 255), KIyi = new Color32(132, 204, 118, 255),
+                              KKotu = new Color32(238, 110, 88, 255), KUyari = new Color32(245, 165, 80, 255), KHardal = new Color32(242, 196, 84, 255);
+        static readonly Color APanel = new Color32(255, 251, 239, 255), ASerit = new Color32(244, 236, 216, 255), AYazi = new Color32(42, 36, 69, 255),
+                              ACerceve = new Color32(214, 200, 168, 255), ASoluk = new Color32(92, 86, 119, 255), AIyi = new Color32(24, 128, 56, 255),
+                              AKotu = new Color32(200, 44, 34, 255), AUyari = new Color32(196, 104, 0, 255), AHardal = new Color32(176, 122, 0, 255);
+
+        /// <summary>Panel zemini (pencere, yüzen kutular): kömür; açık temada krem.</summary>
+        public static Color PanelRengi => Acik ? APanel : KPanel;
+        /// <summary>Şerit (sol menü, pencerenin arkası): en koyu; açık temada çukur krem.</summary>
+        public static Color SeritRengi => Acik ? ASerit : KSerit;
+        /// <summary>Yazı: açık krem; açık temada koyu mürekkep.</summary>
+        public static Color YaziRengi => Acik ? AYazi : KYazi;
+        /// <summary>Çerçeve: siyah mürekkep; açık temada yumuşak bej.</summary>
+        public static Color Cerceve => Acik ? ACerceve : KCerceve;
+        /// <summary>Soluk yazı (sıcak gri; açık temada mor-gri).</summary>
+        public static Color Soluk => Acik ? ASoluk : KSoluk;
+        public static Color Notr => Soluk;
+        /// <summary>Adaçayı yeşili: kâr, artış, tamam (açık temada koyu yeşil).</summary>
+        public static Color Iyi => Acik ? AIyi : KIyi;
+        /// <summary>Kiremit kırmızısı: zarar, hata (açık temada koyu kırmızı).</summary>
+        public static Color Kotu => Acik ? AKotu : KKotu;
+        /// <summary>Terracotta turuncu: uyarı, fiyat savaşı (açık temada koyu turuncu).</summary>
+        public static Color Uyari => Acik ? AUyari : KUyari;
+        /// <summary>Hardal sarısı (açık temada koyu hardal).</summary>
+        public static Color Hardal => Acik ? AHardal : KHardal;
+
+        /// <summary>İnce katman: koyu panelde açık krem, açık panelde koyu mürekkep (üstüne gelme, boş seviye noktası, ince zemin ve çizgi).</summary>
+        public static Color Ton(float a) => Acik ? new Color(0.165f, 0.141f, 0.271f, Mathf.Min(0.6f, a * 1.15f)) : new Color(1f, 0.94f, 0.87f, a);
 
         static float Parlaklik(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
 
         /// <summary>
-        /// Koyu panel üstünde okunur yazı rengi: açık renkler aynen kalır; koyu renkler tonu korunarak açılır, koyu gri/siyah
-        /// yazı rengine ya da soluğa döner. Oyun verisinden gelen (dükkan, olay, etkinlik) koyu renkler için.
+        /// Panel üstünde okunur yazı rengi. Koyu temada: açık renkler aynen kalır; koyu renkler tonu korunarak açılır, koyu gri/siyah
+        /// yazı rengine ya da soluğa döner. Açık temada tersi: koyu renkler aynen kalır, açık / pastel renkler tonu korunarak
+        /// koyulaştırılır, açık gri/beyaz yazı rengine ya da soluğa döner. Oyun verisinden gelen (dükkan, olay, etkinlik) renkler için.
         /// Renkli zemin üstündeki yazıya (şirket rengi düğme, açık hap) uygulanmaz.
         /// </summary>
         public static Color Okunur(Color c)
         {
             float l = Parlaklik(c);
-            if (l >= 0.42f) return c;
             float doy = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
             Color r;
+            if (Acik)
+            {
+                if (l <= 0.30f) return c;
+                if (doy < 0.15f) r = l > 0.75f ? YaziRengi : Soluk;
+                else r = Color.Lerp(c, new Color(0.08f, 0.06f, 0.14f), Mathf.Clamp01((l - 0.24f) / Mathf.Max(0.05f, l)));
+                r.a = c.a;
+                return r;
+            }
+            if (l >= 0.42f) return c;
             if (doy < 0.15f) r = l < 0.2f ? YaziRengi : Soluk;
             else r = Color.Lerp(c, Color.white, (0.5f - l) / (1f - l));
             r.a = c.a;

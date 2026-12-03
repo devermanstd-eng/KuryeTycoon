@@ -675,8 +675,8 @@ namespace KuryeTycoon
 
             public void Ayarla(bool aktif, string a, string b, string c)
             {
-                U.Zemin(this, aktif ? new Color(0.07f, 0.26f, 0.33f) : PCard);
-                U.Zemin(sol, aktif ? Color.Lerp(CompanyProfile.Primary, Color.white, 0.1f) : new Color(0.24f, 0.22f, 0.20f));
+                U.Zemin(this, aktif ? (U.Acik ? Color.Lerp(Color.white, CompanyProfile.Primary, 0.18f) : new Color(0.07f, 0.26f, 0.33f)) : PCard);
+                U.Zemin(sol, aktif ? Color.Lerp(CompanyProfile.Primary, Color.white, 0.1f) : U.Acik ? (Color)new Color32(230, 220, 194, 255) : new Color(0.24f, 0.22f, 0.20f));
                 U.Goster(ic, aktif);
                 U.Goster(bos, !aktif);
                 if (!aktif) return;

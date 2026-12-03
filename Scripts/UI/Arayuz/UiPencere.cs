@@ -89,7 +89,7 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ pencere çerçevesi
 
-        VisualElement pencereKok, pencereSimgeKutu, pencereSimge, sekmeSerit, pencereGovde;
+        VisualElement pencereKok, pencereSimgeKutu, pencereSimge, sekmeSerit, pencereGovde, pencereBaslikSatir, pencere3d, pencereKapatSimge, binaKapatSimge;
         Label pencereBaslik;
         ScrollView pencereKaydir;
         int sekmeSeritGrubu = -1;
@@ -111,11 +111,13 @@ namespace KuryeTycoon
             pencereKok = U.Gecirgen(katPencere, "pencere");
             var ust = U.El(pencereKok, "pencere-ust");
             var bs = U.El(ust, "pencere-baslik-satir");
+            pencereBaslikSatir = bs;
+            pencere3d = V2Simge(bs, "siparisler", "pencere-3d", "v2-yalniz");   // HUD v2: başlıkta menünün 3B simgesi
             pencereSimgeKutu = U.El(bs, "pencere-simge-kutu");
             pencereSimge = U.Simge(pencereSimgeKutu, Icons.Kind.Orders, Color.white, 18f);
             pencereBaslik = U.Kalin(bs, "", "pencere-baslik");
             var kapat = U.Tikla(U.El(bs, "simge-dugme"), () => panelOpen = false);
-            U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
+            pencereKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, "Kapat");
             sekmeSerit = U.El(ust, "sekmeler");
             U.El(ust, "pencere-cizgi");
@@ -125,6 +127,20 @@ namespace KuryeTycoon
             pencereKaydir.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             pencereGovde.Add(pencereKaydir);
 
+            UiSekmeleriKur();
+        }
+
+        /// <summary>
+        /// Pencere sekmelerini (yeniden) kurar. Arayüz görünümü değişince de çağrılır (UiHudV2.cs > HudV2Uygula): sekmelerin
+        /// içindeki satır içi renkler U paletinden kurulurken okunur, yeni görünümle baştan kurulmaları gerekir.
+        /// </summary>
+        void UiSekmeleriKur()
+        {
+            gosterilenSekme = null;
+            gosterilenUst?.RemoveFromHierarchy();
+            gosterilenUst = null;
+            pencereKaydir.Clear();
+            uiSekmeler.Clear();
             // Bütün sekmeler UI Toolkit'te (eski IMGUI pencereleri 20.11'de silindi)
             UiSekmeEkle(Tab.Siparisler, new UiSiparisler());
             UiSekmeEkle(Tab.Kuryeler, new UiKuryeler());
@@ -182,6 +198,14 @@ namespace KuryeTycoon
             U.Zemin(pencereSimgeKutu, U.A(UITheme.Accent, 0.25f));   // elle çizilmiş renkli simge: zemin şirket renginin saydam tonu
             U.SimgeAyarla(pencereSimge, def.icon, UITheme.AccentText);
             U.Metin(pencereBaslik, def.title);
+            if (HudV2)
+            {
+                // v2: başlık şeridi şirket renginde, yazı şirketin ikinci renginde, solda menünün 3B simgesi
+                U.Zemin(pencereBaslikSatir, UITheme.Accent);
+                U.Renk(pencereBaslik, UITheme.AccentText);
+                V2Resim(pencere3d, V2MenuSimgesi(def.tabs[0]));
+            }
+            else { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }
 
             if (g != sekmeSeritGrubu) SekmeSeridiKur(g);
             int acikSekme = 0;
