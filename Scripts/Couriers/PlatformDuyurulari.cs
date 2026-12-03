@@ -22,6 +22,16 @@ namespace KuryeTycoon
         public const string Kitap = "reading";
         public const string Gozluk = "glasses";
 
+        // İlk gün rehberinin her adımına özel çizimler (Tutorial.cs)
+        public const string RehberHosGeldin = "tut_welcome";
+        public const string RehberSiparisler = "tut_orders";
+        public const string RehberKuryeler = "tut_couriers";
+        public const string RehberKayitlar = "tut_registration";
+        public const string RehberDukkanlar = "tut_shops";
+        public const string RehberHedefler = "tut_goals";
+        public const string RehberHiz = "tut_speed";
+        public const string RehberHazir = "tut_ready";
+
         const string Klasor = "Gorsel/Maskot/fox_msg_";
 
         static readonly Dictionary<string, Texture2D> onbellek = new Dictionary<string, Texture2D>();
