@@ -94,7 +94,7 @@ namespace KuryeTycoon
             {
                 // Renksiz tonlar: koyu olanlar zemin / kutu (→ krem-beyaz kart), açık olanlar yazı (→ siyaha yakın)
                 if (l < 0.5f) r = Color.Lerp(new Color(1f, 0.98f, 0.93f), new Color(0.90f, 0.87f, 0.80f), l * 2f);
-                else r = l > 0.72f ? new Color(0.118f, 0.110f, 0.188f) : new Color(0.26f, 0.26f, 0.36f);
+                else r = l > 0.6f ? new Color(0.118f, 0.110f, 0.188f) : new Color(0.20f, 0.20f, 0.30f);
             }
             else if (l < 0.32f) r = Color.Lerp(c, Color.white, 0.68f);
             else if (l > 0.55f) r = Color.Lerp(c, new Color(0.10f, 0.08f, 0.18f), 0.28f);

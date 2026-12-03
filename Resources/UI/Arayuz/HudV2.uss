@@ -15,6 +15,10 @@
 .hud-v2 .v2-yalniz { display: flex; }
 .hud-v2 .v2-gizli { display: none; }
 
+/* u106: küçük yazılar bir kademe büyük. Dosyanın başında: aşağıdaki özel kurallar (aynı güçte seçici) bunları ezer. */
+.hud-v2 .minik { font-size: 12px; }
+.hud-v2 .kucuk { font-size: 13px; }
+
 /* Zemin katmanları: gölge 6, beyaz çizgi 3, renkli kenar 4. Kutunun iç boşluğu en az 7 (altta 13) olmalı. */
 .v2z-golge { left: 0; right: 0; top: 6px; bottom: -3px; background-color: rgba(26, 22, 50, 0.62); }
 .v2z-beyaz { left: 0; right: 0; top: 0; bottom: 6px; background-color: rgb(255, 255, 255); }
@@ -777,8 +781,6 @@
 .hud-v2 .modal-kart, .hud-v2 .bina-kart, .hud-v2 .lejant { background-color: rgb(250, 243, 226); }
 
 /* Boyutlar: küçük yazılar, sekmeler, düğmeler */
-.hud-v2 .minik { font-size: 12px; }
-.hud-v2 .kucuk { font-size: 13px; }
 .hud-v2 .bolum-yazi { font-size: 12.5px; }
 .hud-v2 .cip { font-size: 12px; height: 24px; border-radius: 12px; }
 .hud-v2 .sekmeler { height: 44px; border-radius: 22px; }
@@ -791,3 +793,4 @@
 .hud-v2 .durum-alt { color: rgb(78, 76, 100); }
 .hud-v2 .v2d-altyazi, .hud-v2 .v2d-etiket { color: rgb(70, 68, 94); }
 .hud-v2 .mini-simge { width: 16px; height: 16px; }
+.hud-v2 .kurulum-kayit-yuva, .hud-v2 .kurulum-kayit-bos-yazi { color: rgb(30, 28, 48); font-size: 13px; }
