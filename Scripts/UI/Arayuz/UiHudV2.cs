@@ -298,7 +298,12 @@ namespace KuryeTycoon
             bool degisti = uiHazir && hudV2Uygulanan != v2;
             hudV2Uygulanan = v2;
             U.Acik = v2;
-            uiKok.EnableInClassList("hud-v2", v2);
+            // .hud-v2 sınıfı kök yerine katmanlara verilir: telefon katmanı (katTel) dışarıda kalır, telefon hep klasik koyu
+            uiKok.EnableInClassList("hud-v2", false);
+            katHud.EnableInClassList("hud-v2", v2);
+            katPencere.EnableInClassList("hud-v2", v2);
+            katUst.EnableInClassList("hud-v2", v2);
+            katIpucu.EnableInClassList("hud-v2", v2);
             // Kapat düğmeleri: v2'de kırmızı yuvarlak düğmede beyaz çarpı
             U.SimgeAyarla(pencereKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
             U.SimgeAyarla(binaKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);

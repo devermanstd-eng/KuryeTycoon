@@ -316,8 +316,8 @@ namespace KuryeTycoon
         static readonly Color KPanel = new Color32(30, 27, 25, 255), KSerit = new Color32(20, 18, 16, 255), KYazi = new Color32(245, 238, 226, 255),
                               KCerceve = new Color32(8, 7, 6, 255), KSoluk = new Color32(178, 166, 152, 255), KIyi = new Color32(132, 204, 118, 255),
                               KKotu = new Color32(238, 110, 88, 255), KUyari = new Color32(245, 165, 80, 255), KHardal = new Color32(242, 196, 84, 255);
-        static readonly Color APanel = new Color32(255, 251, 239, 255), ASerit = new Color32(244, 236, 216, 255), AYazi = new Color32(42, 36, 69, 255),
-                              ACerceve = new Color32(214, 200, 168, 255), ASoluk = new Color32(92, 86, 119, 255), AIyi = new Color32(24, 128, 56, 255),
+        static readonly Color APanel = new Color32(255, 251, 239, 255), ASerit = new Color32(244, 236, 216, 255), AYazi = new Color32(30, 28, 48, 255),
+                              ACerceve = new Color32(150, 140, 116, 255), ASoluk = new Color32(78, 76, 100, 255), AIyi = new Color32(24, 128, 56, 255),
                               AKotu = new Color32(200, 44, 34, 255), AUyari = new Color32(196, 104, 0, 255), AHardal = new Color32(176, 122, 0, 255);
 
         /// <summary>Panel zemini (pencere, yüzen kutular): kömür; açık temada krem.</summary>

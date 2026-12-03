@@ -16,7 +16,7 @@
 .hud-v2 .v2-gizli { display: none; }
 
 /* Zemin katmanları: gölge 6, beyaz çizgi 3, renkli kenar 4. Kutunun iç boşluğu en az 7 (altta 13) olmalı. */
-.v2z-golge { left: 0; right: 0; top: 6px; bottom: 0; background-color: rgba(42, 36, 69, 0.45); }
+.v2z-golge { left: 0; right: 0; top: 6px; bottom: -3px; background-color: rgba(26, 22, 50, 0.62); }
 .v2z-beyaz { left: 0; right: 0; top: 0; bottom: 6px; background-color: rgb(255, 255, 255); }
 .v2z-kenar { left: 3px; right: 3px; top: 3px; bottom: 9px; background-color: rgb(47, 134, 235); }
 .v2z-yuz {
@@ -541,23 +541,23 @@
    (U.Acik). Aşağıdakiler değişkenle çözülmeyenler: pencere kabuğu, düğmeler, sekmeler, harita etiketleri, telefon gövdesi. */
 
 .hud-v2 {
-    --zemin: rgb(255, 251, 239);
-    --zemin-koyu: rgb(244, 236, 216);
+    --zemin: rgb(250, 243, 226);
+    --zemin-koyu: rgb(232, 222, 198);
     --yuzen: rgba(255, 251, 239, 0.98);
     --kart: rgb(255, 255, 255);
     --kart-ust: rgb(255, 248, 222);
     --kagit-acik: rgb(250, 244, 228);
     --dugme: rgb(255, 255, 255);
     --dugme-ust: rgb(255, 246, 214);
-    --cerceve: rgb(214, 200, 168);
+    --cerceve: rgb(150, 140, 116);
     --cizgi: rgba(42, 36, 69, 0.12);
-    --kenar: rgb(230, 220, 194);
-    --kenar-ust: rgb(230, 220, 194);
-    --taban: rgb(214, 200, 168);
-    --cukur: rgb(236, 227, 203);
-    --yazi: rgb(42, 36, 69);
-    --soluk: rgb(92, 86, 119);
-    --etiket: rgb(122, 100, 60);
+    --kenar: rgb(190, 178, 146);
+    --kenar-ust: rgb(190, 178, 146);
+    --taban: rgb(150, 140, 116);
+    --cukur: rgb(226, 215, 188);
+    --yazi: rgb(30, 28, 48);
+    --soluk: rgb(78, 76, 100);
+    --etiket: rgb(96, 78, 44);
     --iyi: rgb(24, 128, 56);
     --kotu: rgb(200, 44, 34);
     --uyari: rgb(196, 104, 0);
@@ -582,7 +582,7 @@
     --ton-35: rgba(42, 36, 69, 0.4);
     --ton-45: rgba(42, 36, 69, 0.45);
     --ton-5: rgba(42, 36, 69, 0.5);
-    color: rgb(42, 36, 69);
+    color: rgb(30, 28, 48);
 }
 
 /* ---------------------------------------------------------------- pencere kabuğu */
@@ -646,11 +646,11 @@
     border-width: 2px;
     border-bottom-width: 4px;
     border-radius: 14px;
-    border-color: rgb(230, 220, 194);
-    border-bottom-color: rgb(221, 208, 174);
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
 }
 .hud-v2 .satir-kart.acik { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-width: 2px; }
-.hud-v2 .ayrinti { border-width: 0 2px 4px 2px; border-color: rgb(230, 220, 194); border-bottom-color: rgb(221, 208, 174); border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+.hud-v2 .ayrinti { border-width: 0 2px 4px 2px; border-color: rgb(190, 178, 146); border-bottom-color: rgb(150, 140, 116); border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
 .hud-v2 .bilgi-kutusu { background-color: rgb(244, 236, 216); border-width: 0; border-radius: 12px; }
 .hud-v2 .bolum-yazi { font-size: 11.5px; }
 .hud-v2 .bolum-cizgi { height: 2px; background-color: rgb(230, 220, 194); }
@@ -691,7 +691,7 @@
 /* ---------------------------------------------------------------- yüzen kartlar ve ortadaki kutular
    Kenar rengi şirket rengi, alt kenar koyusu: koddan (UiHudV2.cs > V2KenarliKutular). */
 
-.hud-v2 .perde { background-color: rgba(30, 22, 60, 0.5); }
+.hud-v2 .perde { background-color: rgba(26, 20, 52, 0.66); }
 .hud-v2 .modal-kart,
 .hud-v2 .bina-kart,
 .hud-v2 .lejant {
@@ -724,16 +724,6 @@
     border-color: rgba(42, 36, 69, 0.5);
 }
 
-/* ---------------------------------------------------------------- kurye telefonu: açık gövde, açık ekran (harita koyu kalır) */
-
-.hud-v2 .tel-govde { background-color: rgb(255, 255, 255); border-width: 3px; border-color: rgb(175, 195, 228); }
-.hud-v2 .tel-tus { background-color: rgb(175, 195, 228); }
-.hud-v2 .tel-golge { background-color: rgba(42, 36, 69, 0.4); }
-.hud-v2 .tel-yuvarlak { border-color: rgb(198, 212, 234); border-bottom-width: 4px; }
-
-/* ---------------------------------------------------------------- u104: telefonun haritası açık */
-.hud-v2 .tel-poi { color: rgb(92, 86, 119); text-shadow: 0px 1px 0px rgba(255, 255, 255, 0.9); }
-
 /* ---------------------------------------------------------------- u105: Unity denemesinden düzeltmeler ve rötuşlar */
 .v2d-cip { flex-shrink: 1; overflow: hidden; }
 /* Kayıt yuvaları (ana menü > Kayıtlar): krem zeminde beyaz kart */
@@ -741,20 +731,63 @@
     background-color: rgb(255, 255, 255);
     border-width: 2px;
     border-bottom-width: 5px;
-    border-color: rgb(230, 220, 194);
-    border-bottom-color: rgb(221, 208, 174);
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
     border-radius: 18px;
 }
 /* Kurye kartı: yuvarlak portre, beyaz halka (EkipV2'deki harf dairesi gibi) */
-.hud-v2 .portre { border-radius: 23px; border-width: 3px; border-color: rgb(255, 255, 255); background-color: rgb(220, 235, 255); }
+.hud-v2 .portre { border-radius: 23px; border-width: 3px; border-color: rgb(150, 140, 116); background-color: rgb(220, 235, 255); }
 .hud-v2 .portre.bk-portre { border-radius: 48px; border-width: 4px; }
 /* Sayı kutuları (KASA tarzı): beyaz kutu, büyük koyu sayı */
 .hud-v2 .yz-kutu {
     background-color: rgb(255, 255, 255);
     border-width: 2px;
     border-bottom-width: 4px;
-    border-color: rgb(230, 220, 194);
-    border-bottom-color: rgb(221, 208, 174);
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
     border-radius: 14px;
 }
 .hud-v2 .yz-kart .yz-kutu { background-color: rgb(250, 244, 228); }
+
+/* ================================================================ u106: daha az parlaklık, daha çok kontrast
+   Kullanıcı geri bildirimi (03.12): krem üstüne krem ekranlar "çok parlak ve beyaz", yazı ve simgeler okunmuyordu.
+   Tam ekran zeminler orta tonda mavi-gri (kartlar haritanın üstündeki HUD kartları gibi ayrışsın), yazı siyaha yakın,
+   ikincil yazı koyu gri, kart kenarları koyu bej, küçük yazı / sekme / düğme boyutları bir kademe büyük.
+   Kurye telefonu açık temanın dışında (kendi katmanı, UiTelefon.cs): her görünümde klasik koyu. */
+
+.hud-v2 .kurulum-zemin,
+.hud-v2 .masa-perde.siyah,
+.hud-v2 .pano-perde {
+    --soluk: rgb(40, 40, 62);
+    --etiket: rgb(40, 40, 62);
+    background-color: rgb(142, 158, 196);
+}
+.hud-v2 .kurulum-zemin .kart,
+.hud-v2 .kurulum-zemin .kurulum-kayit,
+.hud-v2 .kurulum-zemin .modal-kart,
+.hud-v2 .kurulum-alt {
+    --soluk: rgb(78, 76, 100);
+    --etiket: rgb(96, 78, 44);
+}
+.hud-v2 .kurulum-kayit { border-color: rgb(72, 78, 108); border-bottom-color: rgb(52, 58, 88); }
+.hud-v2 .anamenu-logo-ust { color: rgb(30, 28, 48); }
+.hud-v2 .anamenu-slogan { font-size: 15px; }
+
+.hud-v2 .v2z-yuz { background-color: rgb(250, 243, 226); border-bottom-color: rgb(226, 214, 186); }
+.hud-v2 .modal-kart, .hud-v2 .bina-kart, .hud-v2 .lejant { background-color: rgb(250, 243, 226); }
+
+/* Boyutlar: küçük yazılar, sekmeler, düğmeler */
+.hud-v2 .minik { font-size: 12px; }
+.hud-v2 .kucuk { font-size: 13px; }
+.hud-v2 .bolum-yazi { font-size: 12.5px; }
+.hud-v2 .cip { font-size: 12px; height: 24px; border-radius: 12px; }
+.hud-v2 .sekmeler { height: 44px; border-radius: 22px; }
+.hud-v2 .sekme { font-size: 14.5px; border-radius: 18px; }
+.hud-v2 .secenek { height: 31px; font-size: 13px; }
+.hud-v2 Button.dg { min-height: 33px; }
+.hud-v2 Button.dg.kucuk-dg { min-height: 31px; font-size: 12.5px; padding: 0 12px 0 12px; }
+.hud-v2 .onay-yazi { font-size: 13.5px; }
+.hud-v2 .lejant-yazi { font-size: 13px; color: rgb(30, 28, 48); }
+.hud-v2 .durum-alt { color: rgb(78, 76, 100); }
+.hud-v2 .v2d-altyazi, .hud-v2 .v2d-etiket { color: rgb(70, 68, 94); }
+.hud-v2 .mini-simge { width: 16px; height: 16px; }

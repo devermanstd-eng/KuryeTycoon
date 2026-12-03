@@ -21,7 +21,7 @@ namespace KuryeTycoon
     {
         UIDocument uiDoc;
         PanelSettings uiPanel;
-        VisualElement uiKok, katHud, katPencere, katUst, katIpucu, uiHaritaBosluk;
+        VisualElement uiKok, katHud, katPencere, katTel, katUst, katIpucu, uiHaritaBosluk;
         Label uiIpucu;
         bool uiHazir;
         float uiTikZamani;
@@ -94,7 +94,7 @@ namespace KuryeTycoon
             if (!goster) { U.Goster(uiIpucu, false); return; }
             // Ortadaki kutu açıkken alttaki çubuklar ve pencere tıklanmaz; üst katman (kutular, bildirimler, rehber) açık kalır
             bool serbest = UiSerbest;
-            if (katHud.enabledSelf != serbest) { katHud.SetEnabled(serbest); katPencere.SetEnabled(serbest); }
+            if (katHud.enabledSelf != serbest) { katHud.SetEnabled(serbest); katPencere.SetEnabled(serbest); katTel.SetEnabled(serbest); }
             if (!serbest && !(BigCardOpen && UiAcikModal == UiModalTur.Yok)) U.Goster(uiIpucu, false);
 
             float t = Time.unscaledTime;
@@ -177,6 +177,7 @@ namespace KuryeTycoon
             UiHaritaKatmaniKur(root);   // hava, gece/gündüz, harita katmanı: uiKok'un altında (Arayuz/UiHaritaKatmani.cs)
             katHud = U.Gecirgen(uiKok, "katman");
             katPencere = U.Gecirgen(uiKok, "katman");
+            katTel = U.Gecirgen(uiKok, "katman");   // kurye telefonu: pencerenin üstünde, açık temanın dışında (UiTelefon.cs)
             katUst = U.Gecirgen(uiKok, "katman");
             katIpucu = U.Gecirgen(uiKok, "katman");
             uiIpucu = U.Yazi(katIpucu, "", "ipucu");
@@ -201,7 +202,7 @@ namespace KuryeTycoon
             UiOlaylarKur();
             UiHedefKur();
             UiPencereKur();
-            UiTelefonKur();      // pencere katmanında, pencerenin üstünde
+            { bool acik = U.Acik; U.Acik = false; try { UiTelefonKur(); } finally { U.Acik = acik; } }   // kendi katmanında, hep klasik koyu palet
             UiBinaKartiKur();
             UiBildirimKur();
             UiRehberKur();

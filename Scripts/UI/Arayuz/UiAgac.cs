@@ -37,14 +37,16 @@ namespace KuryeTycoon
         float agacAkisBas = -10f;
 
         const float AgacOrtaX = 720f, AgacOrtaY = 470f, AgacTuvalW = 1440f, AgacTuvalH = 1260f;   // u71: Ar-Ge dalı için aşağı uzadı
-        static Color AgYesil => AgRenk(155, 227, 107, 255);
-        static Color AgBeyaz => AgRenk(242, 245, 247, 255);
-        static Color AgKirmizi => AgRenk(239, 90, 95, 255);
-        static Color AgGri => AgRenk(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
-        static Color AgZemin => AgRenk(50, 57, 68, 255);
-        static Color AgGizliZemin => AgRenk(42, 47, 55, 255);
-        static Color AgSolukCizgi => AgRenk(75, 102, 112, 255);
-        static Color AgPerde => AgRenk(24, 28, 35, 255);
+        // u106: açık temada (HUD v2) ağacın adlandırılmış renkleri açıkça verilir: orta tonda mavi-gri zemin, beyaz düğüm
+        // kartları, koyu çerçeve ve çizgi, siyaha yakın yazı (u104'teki soluk krem görünüm okunmuyordu).
+        static Color AgYesil => U.Acik ? (Color)new Color32(26, 140, 62, 255) : new Color32(155, 227, 107, 255);
+        static Color AgBeyaz => U.Acik ? (Color)new Color32(30, 28, 48, 255) : new Color32(242, 245, 247, 255);
+        static Color AgKirmizi => U.Acik ? (Color)new Color32(208, 48, 40, 255) : new Color32(239, 90, 95, 255);
+        static Color AgGri => U.Acik ? (Color)new Color32(72, 78, 108, 255) : new Color32(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
+        static Color AgZemin => U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 57, 68, 255);
+        static Color AgGizliZemin => U.Acik ? (Color)new Color32(198, 204, 220, 255) : new Color32(42, 47, 55, 255);
+        static Color AgSolukCizgi => U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
+        static Color AgPerde => U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
 
         /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar).</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);
@@ -90,8 +92,9 @@ namespace KuryeTycoon
             Color r;
             if (doy < 0.38f)
             {
-                float t = l < 0.5f ? l * 0.45f : 1f - (1f - l) * 0.6f;
-                r = Color.Lerp(new Color(1f, 0.984f, 0.937f), new Color(0.165f, 0.141f, 0.271f), t);
+                // Renksiz tonlar: koyu olanlar zemin / kutu (→ krem-beyaz kart), açık olanlar yazı (→ siyaha yakın)
+                if (l < 0.5f) r = Color.Lerp(new Color(1f, 0.98f, 0.93f), new Color(0.90f, 0.87f, 0.80f), l * 2f);
+                else r = l > 0.72f ? new Color(0.118f, 0.110f, 0.188f) : new Color(0.26f, 0.26f, 0.36f);
             }
             else if (l < 0.32f) r = Color.Lerp(c, Color.white, 0.68f);
             else if (l > 0.55f) r = Color.Lerp(c, new Color(0.10f, 0.08f, 0.18f), 0.28f);
@@ -116,6 +119,8 @@ namespace KuryeTycoon
 
         static void Cerceve(VisualElement e, float w, Color c, float r)
         {
+            // Açık temada ince kutu çerçeveleri krem kartta kayboluyordu: kalın ve koyu
+            if (U.Acik && w > 0f && w < 2f) { w = 2.5f; c = new Color32(72, 78, 108, 255); }
             e.style.borderTopWidth = w; e.style.borderBottomWidth = w; e.style.borderLeftWidth = w; e.style.borderRightWidth = w;
             e.style.borderTopColor = c; e.style.borderBottomColor = c; e.style.borderLeftColor = c; e.style.borderRightColor = c;
             e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r; e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
@@ -142,7 +147,8 @@ namespace KuryeTycoon
             // Kendi katmanı: pencere katmanının hemen üstü, üst katmanın (olay kartı, onay) altı. Pencere katmanı onay açıkken
             // soluklaşıyor (SetEnabled); ağaç ondan etkilenmesin, arkası hiç görünmesin.
             agacPerde = new VisualElement();
-            uiKok.Insert(uiKok.IndexOf(katPencere) + 1, agacPerde);
+            uiKok.Insert(uiKok.IndexOf(katTel) + 1, agacPerde);
+            agacPerde.EnableInClassList("hud-v2", HudV2);   // .hud-v2 katmanlara verilir (UiHudV2.cs > HudV2Uygula)
             agacPerde.name = "gelisim-agaci";
             EventManager.Beklet = () => AgacGorunur;   // ağaç açıkken kartlar (gün sonu raporu, olaylar) sırada bekler
             Mutlak(agacPerde, 0, 0, -1, -1);
@@ -162,7 +168,7 @@ namespace KuryeTycoon
                 y.style.top = Length.Percent((float)rnd.NextDouble() * 100f);
                 y.style.width = s; y.style.height = s;
                 Cerceve(y, 0, Color.clear, s);
-                y.style.backgroundColor = U.Acik ? new Color(0.94f, 0.66f, 0.10f, 0.18f + (float)rnd.NextDouble() * 0.3f)
+                y.style.backgroundColor = U.Acik ? new Color(1f, 1f, 1f, 0.12f + (float)rnd.NextDouble() * 0.2f)
                                                  : new Color(0.55f, 0.78f, 0.74f, 0.15f + (float)rnd.NextDouble() * 0.3f);
             }
 
@@ -389,22 +395,22 @@ namespace KuryeTycoon
             g.kok.style.alignItems = Align.Center;
             g.kok.style.justifyContent = Justify.Center;
             g.kok.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
-            Cerceve(g.kok, 3, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
+            Cerceve(g.kok, U.Acik ? 4f : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
             g.kok.style.backgroundColor = AgZemin;
             g.kok.pickingMode = PickingMode.Position;
-            g.ikon = U.Simge(g.kok, d.simge, Color.white, g.boy * 0.55f);
+            g.ikon = U.Simge(g.kok, d.simge, Color.white, g.boy * (U.Acik ? 0.68f : 0.55f));
             g.ikon.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
             g.soru = U.Kalin(g.kok, "?");
             Mutlak(g.soru, 0, 0, -1, -1);
             g.soru.style.right = 0; g.soru.style.bottom = 0;
             g.soru.style.unityTextAlign = TextAnchor.MiddleCenter;
-            g.soru.style.fontSize = 26; g.soru.style.color = AgRenk(108, 118, 130, 255);
+            g.soru.style.fontSize = 26; g.soru.style.color = U.Acik ? (Color)new Color32(44, 48, 80, 255) : AgRenk(108, 118, 130, 255);
             g.soru.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
 
             g.seviye = U.Kalin(agacTuval, "");
             Mutlak(g.seviye, p.x - 40f, p.y + g.boy / 2f + 4f, 80f, 16f);
             g.seviye.style.unityTextAlign = TextAnchor.MiddleCenter;
-            g.seviye.style.fontSize = 11; g.seviye.style.color = AgRenk(201, 209, 216, 255);
+            g.seviye.style.fontSize = U.Acik ? 13 : 11; g.seviye.style.color = AgRenk(201, 209, 216, 255);
 
             g.kok.RegisterCallback<PointerEnterEvent>(_ => { agacUstunde = g; AgacSec(g); });
             g.kok.RegisterCallback<PointerLeaveEvent>(_ => { if (agacUstunde == g) agacUstunde = null; });
@@ -492,7 +498,12 @@ namespace KuryeTycoon
                         : yeni == AgDurum.Surer ? GelisimAgaci.DalRenkleri[4]
                         : yeni == AgDurum.Merkez ? (g.d.argeMerkez ? GelisimAgaci.DalRenkleri[4] : (Color)UITheme.Accent) : AgGri;
                 CerceveRengi(g.kok, c);
-                U.Zemin(g.kok, gizli ? AgGizliZemin : AgZemin);
+                // Açık temada düğümün zemini de duruma göre: alınmış yeşil, alınabilir sarı, pahalı pembe, kilitli gri, gizli koyu gri
+                U.Zemin(g.kok, gizli ? AgGizliZemin : !U.Acik ? AgZemin
+                             : yeni == AgDurum.Max ? (Color)new Color32(206, 240, 208, 255)
+                             : yeni == AgDurum.Alinir ? (Color)new Color32(255, 240, 180, 255)
+                             : yeni == AgDurum.Pahali ? (Color)new Color32(255, 224, 220, 255)
+                             : yeni == AgDurum.Kilit ? (Color)new Color32(222, 226, 236, 255) : AgZemin);
                 int lv = AgacSeviye(g.d, out int mx);
                 string sv = gizli ? "" : g.d.ArGeDugumu ? ArGeEtiketi(g.d, lv, mx)
                           : g.d.buyuk && lv > 0 ? $"{lv}/{mx}" : (!g.d.buyuk && lv > 0 ? "alındı" : "");
@@ -773,12 +784,12 @@ namespace KuryeTycoon
                         p.lineWidth = 9f;
                         p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke();
                         p.strokeColor = U.Acik ? (Color)UITheme.Accent : AgBeyaz;
-                        p.lineWidth = U.Acik ? 4f : 3f;
+                        p.lineWidth = U.Acik ? 5f : 3f;
                     }
                     else
                     {
-                        p.strokeColor = GelisimAgaci.Acik(d) ? AgSolukCizgi : U.A(AgSolukCizgi, 0.45f);
-                        p.lineWidth = 2f;
+                        p.strokeColor = GelisimAgaci.Acik(d) ? AgSolukCizgi : U.A(AgSolukCizgi, U.Acik ? 0.7f : 0.45f);
+                        p.lineWidth = U.Acik ? 3.5f : 2f;
                     }
                     p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke();
                 }
@@ -909,7 +920,7 @@ namespace KuryeTycoon
                 {
                     U.Goster(g.soru, false);
                     U.Goster(g.ikon, true);
-                    g.ikon.style.opacity = g.durum == AgDurum.Kilit ? 0.4f : 1f;
+                    g.ikon.style.opacity = g.durum == AgDurum.Kilit ? (U.Acik ? 0.8f : 0.4f) : 1f;
                     g.ikon.style.scale = new Scale(Vector3.one);
                 }
             }

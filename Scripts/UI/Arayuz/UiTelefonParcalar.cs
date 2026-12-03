@@ -22,7 +22,7 @@ namespace KuryeTycoon
         class TelSimge : VisualElement
         {
             TelSimgeTur tur;
-            Color renk = U.Acik ? new Color(0.165f, 0.141f, 0.271f) : Color.white;   // v2: beyaz düğmede koyu simge
+            Color renk = Color.white;
 
             public TelSimge(TelSimgeTur t, float boy)
             {
@@ -153,19 +153,18 @@ namespace KuryeTycoon
             static ushort[] dizin = new ushort[6144];
             static int kv, kd;
 
-            // u104: HUD v2'de (U.Acik) telefonun haritası da açık: krem zemin, beyaz yollar, açık mavi su, açık yeşil park
-            static Color CZemin => U.Acik ? new Color(0.925f, 0.900f, 0.840f) : new Color(0.135f, 0.125f, 0.115f);
-            static Color CAvlu => U.Acik ? new Color(0.900f, 0.875f, 0.810f) : new Color(0.165f, 0.155f, 0.145f);
-            static Color CBina => U.Acik ? new Color(0.830f, 0.795f, 0.725f) : new Color(0.250f, 0.236f, 0.220f);
-            static Color CBinaKenar => U.Acik ? new Color(0.740f, 0.700f, 0.625f) : new Color(0.205f, 0.192f, 0.178f);
-            static Color CPark => U.Acik ? new Color(0.735f, 0.880f, 0.680f) : new Color(0.145f, 0.215f, 0.150f);
-            static Color CMeydan => U.Acik ? new Color(0.880f, 0.850f, 0.770f) : new Color(0.205f, 0.195f, 0.180f);
-            static Color CSu => U.Acik ? new Color(0.600f, 0.800f, 0.950f) : new Color(0.095f, 0.190f, 0.275f);
-            static Color CKir => U.Acik ? new Color(0.840f, 0.890f, 0.745f) : new Color(0.120f, 0.150f, 0.115f);
-            static Color CCadde => U.Acik ? new Color(1f, 1f, 1f) : new Color(0.355f, 0.335f, 0.315f);
-            static Color CSokak => U.Acik ? new Color(0.985f, 0.975f, 0.955f) : new Color(0.285f, 0.270f, 0.255f);
-            static Color CKopru => U.Acik ? new Color(0.960f, 0.940f, 0.890f) : new Color(0.430f, 0.405f, 0.380f);
-            static Color CSerit => U.Acik ? new Color(0.70f, 0.68f, 0.62f, 0.55f) : new Color(0.52f, 0.49f, 0.45f, 0.55f);
+            static readonly Color CZemin = new Color(0.135f, 0.125f, 0.115f);
+            static readonly Color CAvlu = new Color(0.165f, 0.155f, 0.145f);
+            static readonly Color CBina = new Color(0.250f, 0.236f, 0.220f);
+            static readonly Color CBinaKenar = new Color(0.205f, 0.192f, 0.178f);
+            static readonly Color CPark = new Color(0.145f, 0.215f, 0.150f);
+            static readonly Color CMeydan = new Color(0.205f, 0.195f, 0.180f);
+            static readonly Color CSu = new Color(0.095f, 0.190f, 0.275f);
+            static readonly Color CKir = new Color(0.120f, 0.150f, 0.115f);
+            static readonly Color CCadde = new Color(0.355f, 0.335f, 0.315f);
+            static readonly Color CSokak = new Color(0.285f, 0.270f, 0.255f);
+            static readonly Color CKopru = new Color(0.430f, 0.405f, 0.380f);
+            static readonly Color CSerit = new Color(0.52f, 0.49f, 0.45f, 0.55f);
 
             public TelHarita()
             {
@@ -676,8 +675,8 @@ namespace KuryeTycoon
 
             public void Ayarla(bool aktif, string a, string b, string c)
             {
-                U.Zemin(this, aktif ? (U.Acik ? Color.Lerp(Color.white, CompanyProfile.Primary, 0.18f) : new Color(0.07f, 0.26f, 0.33f)) : PCard);
-                U.Zemin(sol, aktif ? Color.Lerp(CompanyProfile.Primary, Color.white, 0.1f) : U.Acik ? (Color)new Color32(230, 220, 194, 255) : new Color(0.24f, 0.22f, 0.20f));
+                U.Zemin(this, aktif ? new Color(0.07f, 0.26f, 0.33f) : PCard);
+                U.Zemin(sol, aktif ? Color.Lerp(CompanyProfile.Primary, Color.white, 0.1f) : new Color(0.24f, 0.22f, 0.20f));
                 U.Goster(ic, aktif);
                 U.Goster(bos, !aktif);
                 if (!aktif) return;

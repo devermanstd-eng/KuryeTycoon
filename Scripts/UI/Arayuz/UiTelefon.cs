@@ -25,17 +25,15 @@ namespace KuryeTycoon
 
         // ---------- Renkler (koyu mürekkep tema, 16.11 akşam: kömür ekran, açık yazı, şirket rengi vurgulu) ----------
         // Eskiden koyu lacivert uygulama temasıydı; arayüzün geri kalanıyla aynı sıcak kömür tonlarına geçti.
-        // u103: HUD v2'de (U.Acik) telefonun ekranı da açık: krem zemin, beyaz kart, koyu yazı; harita koyu kalır.
-        static Color PBg => U.Acik ? (Color)new Color32(255, 251, 239, 255) : new Color32(30, 27, 25, 255);
-        static Color PSheet => U.Acik ? (Color)new Color32(250, 244, 228, 255) : new Color32(37, 33, 31, 255);
-        static Color PCard => U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 45, 41, 255);
-        static Color PLine => U.Acik ? new Color(0.165f, 0.141f, 0.271f, 0.12f) : new Color(1f, 0.94f, 0.87f, 0.08f);
-        static Color PDim => U.Acik ? (Color)new Color32(92, 86, 119, 255) : new Color32(178, 166, 152, 255);
-        static Color PAccent => U.Acik ? Color.Lerp(CompanyProfile.Primary, new Color(0.165f, 0.141f, 0.271f), 0.12f) : Color.Lerp(CompanyProfile.Primary, Color.white, 0.32f);
-        static Color PGreen => U.Acik ? (Color)new Color32(24, 128, 56, 255) : new Color(0.45f, 0.85f, 0.45f);
-        static Color PRed => U.Acik ? (Color)new Color32(200, 44, 34, 255) : new Color(0.98f, 0.45f, 0.40f);
-        /// <summary>Şirket rengi hap üstündeki yazı: koyu temada (açılmış renk) koyu, açık temada (koyulaşmış renk) beyaz.</summary>
-        static Color PKoyu => U.Acik ? Color.white : new Color(0.04f, 0.04f, 0.03f);
+        static readonly Color PBg = new Color32(30, 27, 25, 255);
+        static readonly Color PSheet = new Color32(37, 33, 31, 255);
+        static readonly Color PCard = new Color32(50, 45, 41, 255);
+        static readonly Color PLine = new Color(1f, 0.94f, 0.87f, 0.08f);
+        static readonly Color PDim = new Color32(178, 166, 152, 255);
+        static Color PAccent => Color.Lerp(CompanyProfile.Primary, Color.white, 0.32f);
+        static readonly Color PGreen = new Color(0.45f, 0.85f, 0.45f);
+        static readonly Color PRed = new Color(0.98f, 0.45f, 0.40f);
+        static readonly Color PKoyu = new Color(0.04f, 0.04f, 0.03f);   // açık zemin (şirket rengi hap) üstündeki yazı
 
         // ---------- Haritanın sağındaki kartlar (telefon, bina kartı) ----------
         const float TelGenislik = 340f, BinaGenislik = 370f, SagKartKenar = 18f;
@@ -75,7 +73,9 @@ namespace KuryeTycoon
 
         void UiTelefonKur()
         {
-            telKok = U.El(katPencere, "tel");
+            // u106: telefon kendi katmanında (katTel): HUD v2'nin açık teması (.hud-v2) bu katmana verilmez, telefon her görünümde
+            // klasik koyu halindedir. İçeriği kurulurken / yenilenirken palet de klasiğe alınır (UiTelefonYenile).
+            telKok = U.El(katTel, "tel");
             telKok.style.width = TelGenislik;
             telKok.style.top = TopBar + 14f;
             // Bir şeye tıklanınca içerik hemen yenilensin (8 Hz'i beklemeden)
@@ -176,6 +176,15 @@ namespace KuryeTycoon
 
         /// <summary>Her karede: kayma, harita ve durum çubuğu. İçerik 8 Hz'de ya da tıklanınca.</summary>
         void UiTelefonYenile(bool agir)
+        {
+            // Telefon her görünümde koyu: satır içi renkler (U.Okunur, U.Soluk...) klasik paletten okunsun
+            bool acik = U.Acik;
+            U.Acik = false;
+            try { UiTelefonYenileIc(agir); }
+            finally { U.Acik = acik; }
+        }
+
+        void UiTelefonYenileIc(bool agir)
         {
             var c = popupCourier;
             if (c != null && (CourierManager.I == null || !CourierManager.I.Couriers.Contains(c))) { popupCourier = null; c = null; }
