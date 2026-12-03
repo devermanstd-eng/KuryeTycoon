@@ -730,3 +730,6 @@
 .hud-v2 .tel-tus { background-color: rgb(175, 195, 228); }
 .hud-v2 .tel-golge { background-color: rgba(42, 36, 69, 0.4); }
 .hud-v2 .tel-yuvarlak { border-color: rgb(198, 212, 234); border-bottom-width: 4px; }
+
+/* ---------------------------------------------------------------- u104: telefonun haritası açık */
+.hud-v2 .tel-poi { color: rgb(92, 86, 119); text-shadow: 0px 1px 0px rgba(255, 255, 255, 0.9); }

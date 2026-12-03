@@ -44,6 +44,7 @@ namespace KuryeTycoon
         UIDocument kurulumDoc;
         PanelSettings kurulumPanel;
         VisualElement kurulumKok;
+        bool kurulumV2;   // kurulum ekranı hangi görünümle kuruldu
         Yazici ky;                   // yalnız geliştirici testi penceresinin içeriği
         int setupSenaryo;            // oyun türü (Senaryo.Tur)
         int setupAnlatici = 1;       // olay anlatıcısı (Anlatici.Tur), varsayılan Klasik
@@ -79,6 +80,9 @@ namespace KuryeTycoon
         {
             bool goster = GameBootstrap.I != null && !GameBootstrap.I.Started;
             if (!goster) { KurulumKaldir(); return; }
+            U.Acik = HudV2;   // u104: ana menü ve kurulum da görünüm ayarını izler (bu satır UiGuncelle'den önce çalışır)
+            // Görünüm ana menünün ayarlarından değişti: ekran yeni paletle baştan kurulur (hangi ekranda olunduğu korunur)
+            if (kurulumKok != null && kurulumV2 != HudV2) { KurulumKaldir(); return; }
             if (kurulumDoc == null)
             {
                 kurulumPanel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -111,6 +115,11 @@ namespace KuryeTycoon
             var stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (stil != null) root.styleSheets.Add(stil);
             else Debug.LogError("Arayüz stili bulunamadı: Resources/UI/Arayuz/Kurye.uss");
+            // u104: HUD v2 açıkken ana menü ve kurulum da açık temada (kurallar .hud-v2 altında; sınıf kök elemanda)
+            var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
+            if (stilV2 != null) root.styleSheets.Add(stilV2);
+            kurulumV2 = HudV2;
+            root.EnableInClassList("hud-v2", kurulumV2);
             var font = UITheme.UIFont;
             if (font != null) root.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(font));
 

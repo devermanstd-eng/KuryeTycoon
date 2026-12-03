@@ -37,14 +37,14 @@ namespace KuryeTycoon
         float agacAkisBas = -10f;
 
         const float AgacOrtaX = 720f, AgacOrtaY = 470f, AgacTuvalW = 1440f, AgacTuvalH = 1260f;   // u71: Ar-Ge dalı için aşağı uzadı
-        static readonly Color AgYesil = AgRenk(155, 227, 107, 255);
-        static readonly Color AgBeyaz = AgRenk(242, 245, 247, 255);
-        static readonly Color AgKirmizi = AgRenk(239, 90, 95, 255);
-        static readonly Color AgGri = AgRenk(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
-        static readonly Color AgZemin = AgRenk(50, 57, 68, 255);
-        static readonly Color AgGizliZemin = AgRenk(42, 47, 55, 255);
-        static readonly Color AgSolukCizgi = AgRenk(75, 102, 112, 255);
-        static readonly Color AgPerde = AgRenk(24, 28, 35, 255);
+        static Color AgYesil => AgRenk(155, 227, 107, 255);
+        static Color AgBeyaz => AgRenk(242, 245, 247, 255);
+        static Color AgKirmizi => AgRenk(239, 90, 95, 255);
+        static Color AgGri => AgRenk(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
+        static Color AgZemin => AgRenk(50, 57, 68, 255);
+        static Color AgGizliZemin => AgRenk(42, 47, 55, 255);
+        static Color AgSolukCizgi => AgRenk(75, 102, 112, 255);
+        static Color AgPerde => AgRenk(24, 28, 35, 255);
 
         /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar).</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);
@@ -71,7 +71,46 @@ namespace KuryeTycoon
         }
 
         /// <summary>Color32 → Color (stil alanları Color32 kabul etmiyor).</summary>
-        static Color AgRenk(byte r, byte g, byte b, byte a) => new Color32(r, g, b, a);
+        static Color AgRenk(byte r, byte g, byte b, byte a)
+        {
+            Color c = new Color32(r, g, b, a);
+            return U.Acik ? AgAcik(c) : c;
+        }
+
+        /// <summary>
+        /// u104: ağacın koyu "gece" paletinin açık tema karşılığı (HUD v2). Renksiz tonların açıklığı ters çevrilir (koyu zemin →
+        /// krem, açık yazı → koyu mürekkep); koyu doygun zeminler pastele açılır; açık doygun renkler krem üstünde okunacak
+        /// kadar koyulaşır. Ağaç her açılışta değil bir kez kurulduğu için görünüm değişince baştan kurulur (AgacSifirla).
+        /// </summary>
+        static Color AgAcik(Color c)
+        {
+            float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), mn = Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+            float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+            float doy = mx > 0.001f ? (mx - mn) / mx : 0f;
+            Color r;
+            if (doy < 0.38f)
+            {
+                float t = l < 0.5f ? l * 0.45f : 1f - (1f - l) * 0.6f;
+                r = Color.Lerp(new Color(1f, 0.984f, 0.937f), new Color(0.165f, 0.141f, 0.271f), t);
+            }
+            else if (l < 0.32f) r = Color.Lerp(c, Color.white, 0.68f);
+            else if (l > 0.55f) r = Color.Lerp(c, new Color(0.10f, 0.08f, 0.18f), 0.28f);
+            else r = c;
+            r.a = c.a;
+            return r;
+        }
+
+        /// <summary>Görünüm değişti: ağaç bir sonraki açılışta yeni paletle baştan kurulur.</summary>
+        void AgacSifirla()
+        {
+            if (agacPerde == null) return;
+            agacPerde.RemoveFromHierarchy();
+            agacPerde = null;
+            agacGorseller.Clear();
+            agacSozluk.Clear();
+            agacParcaciklar.Clear();
+            agacSecili = null;
+        }
 
         static Vector2 AgacYer(Vector2 konum) => new Vector2(konum.x + AgacOrtaX, konum.y + AgacOrtaY);
 
@@ -123,7 +162,8 @@ namespace KuryeTycoon
                 y.style.top = Length.Percent((float)rnd.NextDouble() * 100f);
                 y.style.width = s; y.style.height = s;
                 Cerceve(y, 0, Color.clear, s);
-                y.style.backgroundColor = new Color(0.55f, 0.78f, 0.74f, 0.15f + (float)rnd.NextDouble() * 0.3f);
+                y.style.backgroundColor = U.Acik ? new Color(0.94f, 0.66f, 0.10f, 0.18f + (float)rnd.NextDouble() * 0.3f)
+                                                 : new Color(0.55f, 0.78f, 0.74f, 0.15f + (float)rnd.NextDouble() * 0.3f);
             }
 
             agacTuval = U.Gecirgen(agacPerde);
@@ -483,7 +523,7 @@ namespace KuryeTycoon
             {
                 U.Metin(agacBilgiAd, "GELİŞİM AĞACI");
                 U.Metin(agacBilgiDeger, "Bir düğümün üstüne gel");
-                U.Renk(agacBilgiDeger, GelisimAgaci.DalRenkleri[0]);
+                U.Renk(agacBilgiDeger, U.Acik ? U.Okunur(GelisimAgaci.DalRenkleri[0]) : GelisimAgaci.DalRenkleri[0]);
                 U.Metin(agacBilgiAcik, "Merkezden dışa doğru büyü. Her düğüm yanındakileri açar; küçük düğümler ucuz, kalıcı bonuslar.");
                 U.Metin(agacBilgiSeviye, "");
                 U.Goster(agacBar, false);
@@ -493,7 +533,7 @@ namespace KuryeTycoon
             var d = g.d;
             var up = UpgradeManager.I;
             Color dalRengi = d.dal >= 0 ? GelisimAgaci.DalRenkleri[d.dal] : UITheme.Accent;
-            U.Renk(agacBilgiDeger, dalRengi);
+            U.Renk(agacBilgiDeger, U.Acik ? U.Okunur(dalRengi) : dalRengi);
             if (g.durum == AgDurum.Gizli)
             {
                 U.Metin(agacBilgiAd, "?");
@@ -729,11 +769,11 @@ namespace KuryeTycoon
                     Vector2 a = AgacYer(ust.konum), b = AgacYer(d.konum);
                     if (parlak)
                     {
-                        p.strokeColor = new Color(1f, 1f, 1f, 0.18f);
+                        p.strokeColor = U.Acik ? U.A(UITheme.Accent, 0.28f) : new Color(1f, 1f, 1f, 0.18f);
                         p.lineWidth = 9f;
                         p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke();
-                        p.strokeColor = AgBeyaz;
-                        p.lineWidth = 3f;
+                        p.strokeColor = U.Acik ? (Color)UITheme.Accent : AgBeyaz;
+                        p.lineWidth = U.Acik ? 4f : 3f;
                     }
                     else
                     {
@@ -750,10 +790,10 @@ namespace KuryeTycoon
                 float toplam = 0f;
                 for (int i = 1; i < agacAkisYolu.Count; i++) toplam += Vector2.Distance(agacAkisYolu[i - 1], agacAkisYolu[i]);
                 Vector2 bas = YolNoktasi(Mathf.Max(0f, k - 0.25f) * toplam), son = YolNoktasi(k * toplam);
-                p.strokeColor = new Color(1f, 1f, 1f, 0.55f);
+                p.strokeColor = U.Acik ? new Color(1f, 0.76f, 0.12f, 0.75f) : new Color(1f, 1f, 1f, 0.55f);
                 p.lineWidth = 7f;
                 p.BeginPath(); p.MoveTo(bas); p.LineTo(son); p.Stroke();
-                p.fillColor = Color.white;
+                p.fillColor = U.Acik ? new Color(1f, 0.76f, 0.12f) : Color.white;
                 p.BeginPath(); p.Arc(son, 7f, 0f, 360f); p.Fill();
             }
         }

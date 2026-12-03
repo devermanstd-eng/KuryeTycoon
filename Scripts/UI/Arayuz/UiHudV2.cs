@@ -306,6 +306,7 @@ namespace KuryeTycoon
             {
                 // Görünüm oyun içinde değişti: satır içi renkleri kurulurken verilen parçalar yeni paletle baştan kurulur / yenilenir
                 UiSekmeleriKur();
+                AgacSifirla();
                 telKirli = true; binaKirli = true; bkKirli = true;
                 sekmeSeritGrubu = -1;
                 v2KenarZamani = 0f;

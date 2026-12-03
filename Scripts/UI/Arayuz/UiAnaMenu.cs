@@ -237,6 +237,8 @@ namespace KuryeTycoon
             }, true);
             if (Application.isEditor)
                 y.Kucuk("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.");
+            y.Kucuk("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)");
+            y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
             y.Kucuk("Arayüz boyutu");
             y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
 
