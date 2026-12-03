@@ -297,6 +297,8 @@ namespace KuryeTycoon
             // v2'de üst çubuk yok (yalnız plaket): harita en üste kadar tıklanır
             ustKok.pickingMode = v2 ? PickingMode.Ignore : PickingMode.Position;
             uiHaritaBosluk.style.left = DockW;
+            // Klasikte sol çubuk en altta (şerit ve logo üstünde); v2'de tepsi pencerenin arkasındaki şeridin üstünde durmalı
+            if (v2) dockKok.PlaceInFront(uiHaritaBosluk); else dockKok.SendToBack();
             aracKok.style.left = v2 ? 20f : DockW + 10f;
             hedefKok.style.left = v2 ? 16f : DockW + 10f;
             (v2 ? v2HizYeri : ustKok).Add(ustHiz);   // hız düğmeleri: üst çubuk <-> durum panelinin alt şeridi
@@ -409,7 +411,7 @@ namespace KuryeTycoon
             if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
         }
 
-        const float V2RehberW = 520f;
+        const float V2RehberW = 580f;
 
         /// <summary>v2: rehber kartı üst ortada (haftalık hedeflerle olay kartlarının arasında); sığmazsa sola yaslanır.</summary>
         void V2RehberKonumu(float sw, float sh)

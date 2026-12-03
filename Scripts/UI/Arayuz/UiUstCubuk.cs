@@ -19,7 +19,7 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement ustKok, ustMarka, ustLogo, ustOynat, ustOynatSimge, ustHiz;
-        Label ustLogoHarf, ustAd, hizEk;
+        Label ustLogoHarf, ustAd, hizEk, ustOynatYazi;
         readonly List<(Label l, float hiz)> hizDilimleri = new List<(Label, float)>();
 
         class Gosterge
@@ -101,6 +101,8 @@ namespace KuryeTycoon
             var hiz = ustHiz = U.El(ustKok, "hiz");
             ustOynat = U.Tikla(U.El(hiz, "hiz-oynat"), () => { if (GameClock.I != null) GameClock.I.Paused = !GameClock.I.Paused; });
             ustOynatSimge = U.Simge(ustOynat, Icons.Kind.Pause, Color.white, 16f);
+            ustOynatSimge.AddToClassList("v2-gizli");   // HUD v2: beyaz düğmede açık renkli simge okunmuyor, yerine koyu yazı
+            ustOynatYazi = U.Kalin(ustOynat, "II", "hiz-oynat-yazi", "v2-yalniz");
             Ipucu(ustOynat, "Duraklat / devam (Boşluk)");
             foreach (float sp in new[] { 1f, 2f, 4f, 8f, 16f, 32f })
             {
@@ -180,6 +182,7 @@ namespace KuryeTycoon
             if (paused && !v2) U.Zemin(ustOynat, U.Uyari); else ZeminSil(ustOynat);
             U.SimgeAyarla(ustOynatSimge, paused ? Icons.Kind.Play : Icons.Kind.Pause,
                           v2 ? (paused ? Color.white : V2Murekkep) : paused ? new Color(0.12f, 0.08f, 0.02f) : U.YaziRengi);
+            if (v2) U.Metin(ustOynatYazi, paused ? "▶" : "II");
             foreach (var (l, sp) in hizDilimleri)
             {
                 bool on = IsSpeed(clock, sp);

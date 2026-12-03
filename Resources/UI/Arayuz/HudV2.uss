@@ -183,6 +183,8 @@
     margin-top: 2.5px;
     height: 34.5px;
 }
+.hiz-oynat-yazi { font-size: 14px; color: rgb(42, 36, 69); -unity-text-align: middle-center; letter-spacing: 1px; }
+.hud-v2 .hiz-oynat.durdu .hiz-oynat-yazi { color: rgb(255, 255, 255); letter-spacing: 0; }
 .hud-v2 .hiz-oynat.durdu,
 .hud-v2 .hiz-oynat.durdu:hover {
     background-color: rgb(242, 73, 63);
@@ -298,10 +300,10 @@
 }
 .dock-3d {
     position: absolute;
-    left: 3px;
-    top: -12px;
-    width: 64px;
-    height: 64px;
+    left: 7px;
+    top: -9px;
+    width: 56px;
+    height: 56px;
     transition-property: translate, scale;
     transition-duration: 0.1s;
 }
@@ -359,7 +361,7 @@
 }
 .hud-v2 .arac:hover { background-color: rgb(255, 248, 214); border-color: rgb(255, 195, 31); border-bottom-color: rgb(110, 112, 150); }
 .hud-v2 .arac:active { border-bottom-width: 3px; margin-top: 3px; height: 37px; }
-.hud-v2 .arac-yazi { font-size: 14px; color: rgb(42, 36, 69); }
+.hud-v2 .arac-yazi { font-size: 15px; color: rgb(42, 36, 69); }
 .hud-v2 .katman-menu {
     --yazi: rgb(42, 36, 69);
     --soluk: rgb(92, 86, 119);
@@ -439,7 +441,7 @@
 
 /* ---------------------------------------------------------------- olay kartları (sağ üst) ve bildirimler */
 
-.hud-v2 .durum { top: 14px; }
+.hud-v2 .durum { top: 14px; width: 344px; }
 .hud-v2 .durum-kart,
 .hud-v2 .durum-kart:hover {
     --yazi: rgb(42, 36, 69);
@@ -479,13 +481,13 @@
 .hud-v2 .rehber-kart {
     --yazi: rgb(42, 36, 69);
     --soluk: rgb(92, 86, 119);
-    width: 520px;
+    width: 580px;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
     border-radius: 0;
     padding: 20px 24px 28px 24px;
 }
-.hud-v2 .rehber-kart.resimli { padding-left: 176px; }
+.hud-v2 .rehber-kart.resimli { padding-left: 184px; }
 .hud-v2 .rehber-kart > .v2z-kenar { background-color: rgb(240, 122, 26); }
 .hud-v2 .rehber-resim {
     position: absolute;
