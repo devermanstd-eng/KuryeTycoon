@@ -129,7 +129,7 @@ namespace KuryeTycoon
             }
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.08f, 0.09f, 0.11f);
+            cam.backgroundColor = new Color(0.16f, 0.21f, 0.13f);   // u118: lacivert yerine koyu çimen (kenarda bir an görünürse göze batmasın)
             cam.transform.position = new Vector3(16f, 10f, -10f);
             cam.transform.rotation = Quaternion.identity;
         }
