@@ -92,6 +92,27 @@ namespace KuryeTycoon.EditorTools
             WeatherSystem.I.Restore(WeatherKind.Gunesli);
             Debug.Log("Kurye Tycoon: hava güneşli (deneme)");
         }
+        // u112: HUD v2 bildirim kartlarını denemek için her türden bir örnek (gerçek bildirim akışından geçer; oyuna etkisi yok)
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/İptal")] static void BilIptal() => Bildir("#255 (Burger Queen) kurye bulunamadığı için iptal oldu. İtibar düştü. (Son bir saatte 4 iptal daha: Kayıtlar'a bak.)");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Dikkat (kaza)")] static void BilKaza() => Bildir("Lucas Walker küçük bir kaza geçirdi: motosiklet 2 saat serviste.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Para (ceza)")] static void BilCeza() => Bildir("Hız cezası: 45,00 € kasadan düştü.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Kurye ayrıldı")] static void BilAyrildi() => Bildir("Mia Chen istifa etti ve ekipten ayrıldı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Rakip")] static void BilRakip() => Bildir("Rakip TurboDrop Downtown'da fiyat savaşı başlattı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Kilometre taşı")] static void BilKupa() => Bildir("Kilometre taşı: 100. teslimat! Ödül +250,00 €");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Yeni kurye")] static void BilKurye() => Bildir("Noah Smith ekibe katıldı (bisiklet).");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Sözleşme")] static void BilSozlesme() => Bildir("Kebab King ile sözleşme imzalandı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Boost")] static void BilBoost() => Bildir("Boost başladı: 11:30–13:30 siparişler %20 fazla.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Hava")] static void BilHava() => Bildir("Hava değişti: Yağmurlu · siparişler %35 artar · kurye hava bonusu +0,50 € · hava boostu %10");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/İpucu")] static void BilIpucu() => Bildir("İpucu: Yoğun saatlerde fazladan kurye çevrimiçi tutmak iptalleri azaltır.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Şehir")] static void BilSehir() => Bildir("Şehir etkinliği: Cumartesi stadyumda maç var, akşam siparişler artar.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Mesaj")] static void BilMesaj() => Bildir("Mesaj — Lucas: Yağmur çok kötü, biraz yavaş gidiyorum.");
+
+        static void Bildir(string s)
+        {
+            if (EventManager.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            EventManager.I.Notify(s);
+        }
+
         // u110: her hava türü (HUD v2'deki hava simgesini denemek için)
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Sıcak")] static void HavaSicak() => Hava(WeatherKind.Sicak);
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Bulutlu")] static void HavaBulutlu() => Hava(WeatherKind.Bulutlu);

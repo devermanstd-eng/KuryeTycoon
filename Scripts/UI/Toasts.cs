@@ -20,6 +20,7 @@ namespace KuryeTycoon
             public string text;
             public float born;
             public int count = 1;
+            public string saat = "";   // oyun saati (HUD v2 kartında küçük yazı)
             public float Life => type == ToastType.Bad ? 6f : 5f;
         }
 
@@ -40,10 +41,17 @@ namespace KuryeTycoon
                     t.text = msg;
                     t.count++;
                     t.born = now;
+                    t.saat = OyunSaati();
                     return;
                 }
-            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now });
+            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now, saat = OyunSaati() });
             if (toasts.Count > 4) toasts.RemoveAt(toasts.Count - 1);
+        }
+
+        static string OyunSaati()
+        {
+            var c = GameClock.I;
+            return c != null ? $"{c.Hour:00}:{c.Minute:00}" : "";
         }
 
         static ToastType? Classify(string msg)
