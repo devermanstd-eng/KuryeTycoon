@@ -60,11 +60,11 @@ namespace KuryeTycoon
         public static void Guncelle(Color gok, Color ufuk, float gece, float bulut)
         {
             var a = AtmosferAyari.Yukle();
-            float gokPayi = a != null ? a.pusGokPayi : 0.3f;
-            var acikRenk = a != null ? a.pusAcikRenk : new Color(0.95f, 0.94f, 0.88f);
-            float aciklik = a != null ? a.pusAciklik : 0.4f;
+            float gokPayi = a != null ? a.pusGokPayi : 0.1f;
+            var acikRenk = a != null ? a.pusAcikRenk : new Color(1f, 0.92f, 0.74f);
+            float aciklik = a != null ? a.pusAciklik : 0.6f;
             float geceCarpan = a != null ? a.pusGece : 0.45f;
-            float gri = a != null ? a.pusBulutGri : 0.5f;
+            float gri = a != null ? a.pusBulutGri : 0.25f;
 
             var c = Color.Lerp(ufuk, gok, gokPayi);
             c = Color.Lerp(c, acikRenk, aciklik * (1f - gece));          // gündüz hava perspektifi: açık, hafif sıcak

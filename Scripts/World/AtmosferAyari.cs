@@ -65,15 +65,15 @@ namespace KuryeTycoon
         [Tooltip("Şehir dikdörtgeninin köşe yuvarlaklığı (kare): pus sınırı köşeli görünmesin")]
         public float pusKose = 12f;
         [Tooltip("Pus rengi: ufuk ışığından göğe doğru ne kadar (0 ufuk, 1 gök)"), Range(0f, 1f)]
-        public float pusGokPayi = 0.3f;
-        [Tooltip("Gündüz pusun açıldığı renk (hava perspektifi: açık, hafif sıcak)")]
-        public Color pusAcikRenk = new Color(0.95f, 0.94f, 0.88f, 1f);
+        public float pusGokPayi = 0.1f;
+        [Tooltip("Gündüz pusun açıldığı renk (hava perspektifi: açık, hafif sıcak). Ekran efektleri (renk ayarı) bunu biraz soğutur: burada sıcak seçilir")]
+        public Color pusAcikRenk = new Color(1f, 0.92f, 0.74f, 1f);
         [Tooltip("Gündüz bu renge ne kadar açılır (gece etkisiz)"), Range(0f, 1f)]
-        public float pusAciklik = 0.4f;
+        public float pusAciklik = 0.6f;
         [Tooltip("Gece pusun parlaklık çarpanı (koyu lacivert)"), Range(0f, 1f)]
         public float pusGece = 0.45f;
         [Tooltip("Bulut ve yağmurda pus griye ne kadar kayar"), Range(0f, 1f)]
-        public float pusBulutGri = 0.5f;
+        public float pusBulutGri = 0.25f;
 
         [Header("Ekran efektleri (ton eşleme, renk, ışıma, kenar kararması)")]
         public VolumeProfile profil;
