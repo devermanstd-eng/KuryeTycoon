@@ -16,7 +16,7 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
-        VisualElement binaKok, binaUst, binaRenk, binaSimge;
+        VisualElement binaKok, binaUst, binaRenk, binaSimge, binaSimge3d;
         Label binaAd, binaAlt;
         ScrollView binaKaydir;
         Yazici binaY;
@@ -54,12 +54,13 @@ namespace KuryeTycoon
             binaKok.RegisterCallback<PointerUpEvent>(_ => binaKirli = true, TrickleDown.TrickleDown);
 
             var ust = binaUst = U.Gecirgen(binaKok, "bina-ust");
-            binaRenk = U.Gecirgen(ust, "bina-simge-kutu");
+            binaSimge3d = V2Simge(ust, "bina_apartman", "bina-3d", "v2-yalniz");   // HUD v2 (u113): bina türünün 3B simgesi
+            binaRenk = U.Gecirgen(ust, "bina-simge-kutu", "v2-gizli");
             binaSimge = U.Simge(binaRenk, Icons.Kind.Shops, Color.white, 20f);
             var yazi = U.Gecirgen(ust, "esnek");
             yazi.style.marginLeft = 10f;
             binaAd = U.Kalin(yazi, "", "bina-ad", "tek-satir");
-            binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir");
+            binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir", "bina-alt");
             var kapat = U.Tikla(U.El(ust, "simge-dugme"), CloseInfo);
             binaKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, "Kapat (Esc)");
@@ -111,6 +112,8 @@ namespace KuryeTycoon
                 string status = !map.IsUnlocked(s.tile) ? "Kilitli bölge" : s.exclusive ? "Münhasır" : s.contracted ? "Sözleşmeli" : "Sözleşmesiz";
                 renk = s.def.color;
                 U.SimgeAyarla(binaSimge, s.def.isMarket ? Icons.Kind.Orders : Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
+                V2Resim(binaSimge3d, s.def.isMarket ? "siparisler" : "isletme");
+                U.Sinif(binaAlt, "bina-semt", false);
                 U.Metin(binaAd, s.mutfak ? "Sanal mutfak" : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
                 U.Metin(binaAlt, s.mutfak ? "Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz" :
                                  s.isletme ? "İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)" :
@@ -121,8 +124,10 @@ namespace KuryeTycoon
                 var z = CityMap.ZoneOf(infoTile);
                 renk = CityMap.RoofColor(z, infoTile.x, infoTile.y);
                 U.SimgeAyarla(binaSimge, Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
+                V2Resim(binaSimge3d, V2BinaSimgesi(z));
                 U.Metin(binaAd, AddressOf(infoTile));
                 U.Metin(binaAlt, $"{CityMap.ZoneName(z)} · {CityMap.DistrictOf(infoTile)}");
+                U.Sinif(binaAlt, "bina-semt", HudV2);   // v2: semt hap içinde
             }
             U.Zemin(binaRenk, renk);
 
@@ -250,7 +255,17 @@ namespace KuryeTycoon
             int floors = Addresses.Floors(t);
             string lift = Addresses.HasElevator(t) ? "asansörlü" : "asansörsüz (merdiven)";
             string blocks = Addresses.Blocks(t) > 1 ? $" · {Addresses.Blocks(t)} blok (A, B)" : "";
-            y.Kucuk($"{floors} katlı bina · {lift}{blocks} · katta {Addresses.FlatsPerFloor(t)} daire");
+            if (HudV2)
+            {
+                // v2 (u113): bina bilgisi kutularda
+                y.KutularBasla();
+                y.Kutu("Kat", floors.ToString(), Addresses.Blocks(t) > 1 ? $"{Addresses.Blocks(t)} blok" : "tek blok");
+                y.Kutu("Asansör", Addresses.HasElevator(t) ? "Var" : "Yok", Addresses.HasElevator(t) ? "hızlı teslim" : "merdivenle",
+                       null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
+                y.Kutu("Katta daire", Addresses.FlatsPerFloor(t).ToString(), $"toplam {floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))}");
+                y.KutularBitir();
+            }
+            else y.Kucuk($"{floors} katlı bina · {lift}{blocks} · katta {Addresses.FlatsPerFloor(t)} daire");
             if (DukkanKarti(y, DukkanCanli.Bul(t))) return;   // içerideyken kart kısa kalır
             if (!map.IsUnlocked(t)) y.Uyari("Bu bina kilitli bölgede: bölge açılınca buradan sipariş gelir.");
             if (floors >= 5 && !Addresses.HasElevator(t)) y.Uyari("Merdivenle çıkılır: teslimat uzun sürer.");
@@ -258,7 +273,12 @@ namespace KuryeTycoon
             binaListe.Clear();
             foreach (var o in om.Pending) if (o.customerTile == t) binaListe.Add(o);
             foreach (var o in om.Active) if (o.customerTile == t) binaListe.Add(o);
-            y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif sipariş yok");
+            if (HudV2)
+            {
+                y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif siparişler");
+                if (binaListe.Count == 0) y.Kucuk("Şu an bu binadan sipariş yok. Yeni bir sipariş gelince burada görünür.");
+            }
+            else y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif sipariş yok");
             foreach (var o in binaListe) BinaSiparis(y, o, now, false);
 
             int n = 0;
@@ -274,6 +294,17 @@ namespace KuryeTycoon
                 else y.Uyari("İptal");
                 y.KartBitir();
                 if (n >= 6) break;
+            }
+        }
+
+        /// <summary>HUD v2: bina kartındaki 3B simge bölge türüne göre (apartman, bahçeli ev, iş yeri).</summary>
+        static string V2BinaSimgesi(Zone z)
+        {
+            switch (z)
+            {
+                case Zone.Houses: case Zone.Country: return "bina_ev";
+                case Zone.Mall: case Zone.Campus: case Zone.Warehouse: case Zone.Plaza: case Zone.Mixed: return "bina_ofis";
+                default: return "bina_apartman";
             }
         }
 

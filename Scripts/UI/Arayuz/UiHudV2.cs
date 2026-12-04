@@ -215,7 +215,7 @@ namespace KuryeTycoon
         {
             // Şirket plaketi: üst çubuğun logo + ad kapsülü, şirket rengi zeminle
             V2SirketKenari(V2Zemin(ustMarka, 30f).kenar);
-            V2Simge(ustLogo, "pati", "logo-pati", "v2-yalniz");
+            // u113: plaketteki pati kalktı; beyaz diskte şirketin baş harfi (şirket renginde, UiUstCubuk)
 
             // Dikkat kartının başlığında 3B zil
             var olayBas = olayBaslikSimge.parent;
@@ -348,7 +348,7 @@ namespace KuryeTycoon
             // Klasikte sol çubuk en altta (şerit ve logo üstünde); v2'de tepsi pencerenin arkasındaki şeridin üstünde durmalı
             if (v2) dockKok.PlaceInFront(uiHaritaBosluk); else dockKok.SendToBack();
             aracKok.style.left = v2 ? 20f : DockW + 10f;
-            hedefKok.style.left = v2 ? 16f : DockW + 10f;
+            hedefKok.style.left = v2 ? 14f : DockW + 10f;   // v2: plaket, tepsi ve harita araçlarıyla aynı 14 px sol kenar
             (v2 ? v2HizYeri : ustKok).Add(ustHiz);   // hız düğmeleri: üst çubuk <-> durum panelinin alt şeridi
             U.Goster(v2Durum, v2);
             if (!v2)

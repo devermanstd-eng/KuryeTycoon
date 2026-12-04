@@ -239,12 +239,12 @@ namespace KuryeTycoon
             hedefKok = U.Tikla(U.El(katHud, "hedef-kutu"), () => OpenTab(Tab.Hedefler));
             hedefKok.style.left = DockW + 10f;
             V2SirketKenari(V2Zemin(hedefKok, 24f).kenar);   // HUD v2: krem zemin, şirket rengi kenar
-            V2Resim(U.Gecirgen(hedefKok, "hedef-3d", "v2-yalniz"), "hedefler");
             hedefSenaryo = U.Kalin(hedefKok, "", "kucuk");   // senaryo ilerlemesi (Senaryo.cs)
             hedefSenaryo.style.marginBottom = 6;
             hedefSenaryo.style.whiteSpace = WhiteSpace.Normal;
-            var bas = U.Gecirgen(hedefKok, "satir");
-            U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f, "hedef-bayrak");
+            var bas = U.Gecirgen(hedefKok, "satir", "hedef-bas");
+            U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f, "hedef-bayrak");   // klasik; v2'de gizli
+            V2Resim(U.Gecirgen(bas, "hedef-3d", "v2-yalniz"), "hedefler");       // v2: başlığın solunda 3B hedef tahtası
             var t = U.Kalin(bas, "Haftalık hedefler", "kucuk", "hedef-baslik");
             t.style.marginLeft = 8;
             U.Gecirgen(bas, "bosluk");

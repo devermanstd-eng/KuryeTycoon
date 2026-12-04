@@ -56,7 +56,9 @@ namespace KuryeTycoon
             var basSatir = U.Gecirgen(yazi, "bildirim-bas-satir");
             k.bas = U.Kalin(basSatir, "", "minik", "bildirim-bas");
             U.Gecirgen(basSatir, "bosluk");
-            k.saat = U.Yazi(basSatir, "", "bildirim-saat", "v2-yalniz");
+            var saatHap = U.Gecirgen(basSatir, "bildirim-saat-hap", "v2-yalniz");
+            U.Simge(saatHap, Icons.Kind.Clock, new Color32(120, 112, 142, 255), 11f, "bildirim-saat-simge");
+            k.saat = U.Kalin(saatHap, "", "bildirim-saat");
             k.metin = U.Yazi(yazi, "", "bildirim-metin");
             k.metin.enableRichText = true;
             return k;
