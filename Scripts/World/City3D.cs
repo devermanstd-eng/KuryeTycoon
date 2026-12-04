@@ -1308,7 +1308,9 @@ namespace KuryeTycoon
                 if (CityMap.KirNehirYakin(q, 0.5f)) continue;
                 float aci = cy.aci != null && i < cy.aci.Length ? cy.aci[i] : 180f;
                 var prefab = AtolyeUretici.KirSurumu(havuz[rng.Next(havuz.Length)]);
-                AddPrefab(prefab, anchor, OwnFootprint(prefab, tur == 0 ? 0.85f : 0.95f), aci, null, q - anchor, 0f, false, true);
+                // ahır ve ambar evden büyük (gerçekte 25–35 m; atölye arsası 14 m olduğundan modeli büyüterek)
+                float ayak = tur == 0 ? 0.85f : tur == 1 ? 1.25f : tur == 2 ? 1.15f : 1.05f;
+                AddPrefab(prefab, anchor, ayak * Mathf.Clamp(Width(prefab) / 14f, 0.95f, 1.1f), aci, null, q - anchor, 0f, false, true);
                 n++;
             }
             if (n > 0) Debug.Log($"Kurye Tycoon: kırda {SehirPlani.Ciftlikler?.Sayi ?? 0} çiftlik avlusu, {n} çiftlik yapısı (plandan).");

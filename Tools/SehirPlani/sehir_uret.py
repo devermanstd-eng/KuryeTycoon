@@ -1914,6 +1914,8 @@ def ciftlik_avlulari():
     yeni = []
     for c in CIFTLIK:
         c = np.array(c, float)
+        if any(math.hypot(c[0] - y_[0], c[1] - y_[1]) < 5.0 for y_ in yeni):   # aynı yere ikinci çiftlik konmasın
+            continue
         d, ix = kd.query(c)
         r = pts[ix]
         u = c - r
@@ -1934,18 +1936,19 @@ def ciftlik_avlulari():
             if not (ornek(KIYI_UZAK, yol) < 1.2).any() and not (ornek(RAY_UZAK, yol) < 1.0).any():
                 KIR.append(Yol(yol, SOKAK, "ciftlik_yolu", ""))
         a = 1 if rs.rand() < 0.5 else -1    # avlunun hangi yana açıldığı
+        # ahır ve ambar evden büyük (oyunda 1,25 / 1,15 kare; ev 0,85): avlu ona göre geniş
         yapilar = [
-            (c - u * 0.55 + v * a * 1.05, -v * a, 0),          # çiftlik evi: avlunun giriş yanında, avluya bakar
-            (c + u * 1.15, -u, 1),                             # ahır: avlunun dibinde, girişe bakar
-            (c + u * 0.1 - v * a * 1.15, v * a, 2),            # ambar / samanlık: öbür yanda
+            (c - u * 0.7 + v * a * 1.2, -v * a, 0),            # çiftlik evi: avlunun giriş yanında, avluya bakar
+            (c + u * 1.4, -u, 1),                              # ahır: avlunun dibinde, girişe bakar
+            (c + u * 0.15 - v * a * 1.4, v * a, 2),            # ambar / samanlık: öbür yanda
         ]
         if rs.rand() < 0.55:
-            yapilar.append((c + u * 1.15 + v * a * 1.1, -u, 3))   # sundurma: ahırın yanında
+            yapilar.append((c + u * 1.3 + v * a * 1.45, -v * a, 3))   # sundurma: ahırın yanında, avluya bakar
         for (q, bak, tur) in yapilar:
             if ornek(KIYI_UZAK, q) < 1.0 or ornek(RAY_UZAK, q) < 1.0:
                 continue
             CIFTLIK_YAPI.append((q[0], q[1], bakis_acisi(bak), tur))
-        dolu_daire(c + u * 0.3, 2.3)
+        dolu_daire(c + u * 0.35, 2.6)
         yeni.append((c[0], c[1]))
     CIFTLIK[:] = yeni
 
