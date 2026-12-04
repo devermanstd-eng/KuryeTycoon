@@ -124,7 +124,6 @@ namespace KuryeTycoon
                 if (HudV2 && !ozel)
                 {
                     bool acik = ShopHours.IsOpen(s.def);
-                    U.Metin(binaAlt, $"{kind} · {CityMap.DistrictOf(s.tile)}");
                     U.Metin(binaHapAcik, acik ? "● Açık" : "● Kapalı");
                     U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
                     U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
@@ -137,6 +136,7 @@ namespace KuryeTycoon
                 U.Metin(binaAlt, s.mutfak ? "Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz" :
                                  s.isletme ? "İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)" :
                                  s.kargo ? "Senin kargo deponun · paket dağıtımı" : s.own ? "Senin marketin · komisyonsuz" : $"{kind} · {status} · {(ShopHours.IsOpen(s.def) ? "Açık" : "Kapalı")}");
+                if (HudV2 && !ozel) U.Metin(binaAlt, $"{kind} · {CityMap.DistrictOf(s.tile)}");   // v2: durum haplarda
             }
             else
             {
