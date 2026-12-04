@@ -101,8 +101,8 @@ MonoBehaviour:
   golgeNormalSapmasi: 0.25
   bulutluGolgeAzalmasi: 0.55
   geceYansima: 0.15
-  pusGuc: 0.55
+  pusGuc: 0.5
   pusBas: 6
   pusTam: 44
-  pusDuz: 0.45
+  pusDuz: 0.12
   profil: {fileID: 11400000, guid: 2b1514eb9ae084788a813128d21967aa, type: 2}
