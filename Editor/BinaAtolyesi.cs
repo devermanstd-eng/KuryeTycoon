@@ -64,6 +64,7 @@ namespace KuryeTycoon.EditorTools
             Undo.undoRedoPerformed += Yenile;
             // Oyun, ekran geçişi konturu çizerken kalem çizgilerini gizleyebilir: atölyede hep görünsün
             if (!Application.isPlaying) Shader.SetGlobalFloat("_PastelCizgiGizle", 0f);
+            AtolyeAyari.Yenile(); AtolyeAyari.KarikaturUygula();     // u98: önizleme karikatür ayarına uysun
             if (tasarim == null) YeniTasarim();
             ListeleriKur();
             Yenile();
@@ -145,6 +146,7 @@ namespace KuryeTycoon.EditorTools
         {
             if (tasarim == null) return;
             if (!Application.isPlaying) Shader.SetGlobalFloat("_PastelCizgiGizle", 0f);
+            AtolyeAyari.Yenile(); AtolyeAyari.KarikaturUygula();     // u98: önizleme karikatür ayarına uysun
             if (onizleme == null)
             {
                 onizleme = new GameObject("Bina Atölyesi (önizleme)") { hideFlags = HideFlags.DontSave };

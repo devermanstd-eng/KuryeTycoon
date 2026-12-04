@@ -46,6 +46,26 @@ namespace KuryeTycoon
                  "Yol ağı ve geometri aynı kalır. Kapalıyken eski görünüm.")]
         public bool oyundaPastelZemin = false;
 
+        [Header("Karikatür tarzı (u98)")]
+        [Tooltip("Bina Atölyesi modelleri (binalar, yollar, donatılar: Pastel gölgelendiricisinin çizdiği her şey) karikatür / cel " +
+                 "gölgelendirmeyle çizilsin: fırça darbesi ve sulu boya lekesi yok, ışık iki tonlu ve keskin, gölge tonu sıcak-mora " +
+                 "kayar, renkler daha doygun; kalem çizgileri koyu mürekkep konturu olur (oyunda kalem çizgisi kapalı olsa da açılır). " +
+                 "Kapalıyken boyalı tarz (u77). Atölye önizlemesi de bu ayara uyar.")]
+        public bool karikaturTarzi = false;
+        [Tooltip("Karikatür tarzında renk doygunluğu çarpanı (1: palet olduğu gibi; pastel palet 1,3 civarında canlanır).")]
+        [Range(0.8f, 2f)] public float karikaturDoygunluk = 1.35f;
+        [Tooltip("Karikatür tarzında gölge tarafının rengi (aydınlık rengin katı): sıcak kırmızı-mor, koyulaşma ölçüsü.")]
+        public Color karikaturGolge = new Color(0.70f, 0.56f, 0.66f, 1f);
+        [Tooltip("Karikatür tarzında kontur kalınlığı, piksel.")]
+        [Range(0.4f, 3f)] public float karikaturCizgiKalinlik = 0.7f;
+        [Tooltip("Karikatür tarzında kontur rengi çarpanı (yüzeyin koyusu bununla çarpılır; küçük = daha koyu mürekkep, " +
+                 "1'e yakın = yüzeyin kendi koyu tonu).")]
+        [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.9f;
+        [Tooltip("Karikatür tarzında bina ana hatlarının koyuluğu (saydamlık, 1: tam).")]
+        [Range(0f, 1f)] public float karikaturAnaHat = 0.5f;
+        [Tooltip("Karikatür tarzında pencere, kapı, kiremit gibi ayrıntı çizgilerinin koyuluğu (0: hiç çizilmez).")]
+        [Range(0f, 1f)] public float karikaturAyrinti = 0.08f;
+
         static AtolyeAyari ayar;
         static bool yuklendi;
 
@@ -66,12 +86,51 @@ namespace KuryeTycoon
         public static bool Cevre => Al() != null && Al().cevreModelleriniKullan;
         public static bool YalnizAtolye => Binalar && Al() != null && Al().yalnizAtolye;
         public static bool SehirYukseltisi => Al() != null && Al().sehirYukseltisi;
-        public static bool OyundaKalemCizgisi => Al() != null && Al().oyundaKalemCizgisi;
+        /// <summary>Karikatür tarzı açık mı (u98): Pastel cel gölgelendirme + koyu kontur.</summary>
+        public static bool Karikatur => Al() != null && Al().karikaturTarzi;
+        public static bool OyundaKalemCizgisi => Al() != null && (Al().oyundaKalemCizgisi || Al().karikaturTarzi);
+
+        /// <summary>
+        /// Karikatür tarzının global gölgelendirici değerlerini yazar (Pastel.shader: _KuryeKarikatur, _KuryeKarikaturDoygunluk,
+        /// _KuryeKarikaturGolge). Yalnız ana iş parçacığından: City3D şehri kurarken, Bina / Sahne Atölyesi açılırken.
+        /// </summary>
+        public static void KarikaturUygula()
+        {
+            var a = Al();
+            bool acik = a != null && a.karikaturTarzi;
+            Shader.SetGlobalFloat("_KuryeKarikatur", acik ? 1f : 0f);
+            Shader.SetGlobalFloat("_KuryeKarikaturDoygunluk", a != null ? a.karikaturDoygunluk : 1.35f);
+            Shader.SetGlobalColor("_KuryeKarikaturGolge", a != null ? a.karikaturGolge : new Color(0.70f, 0.56f, 0.66f, 1f));
+        }
+
+        /// <summary>
+        /// Kalem çizgisi malzemesine karikatür konturunu yazar (koyu, düz, titremesiz; uzakta da biraz kalır). Karikatür
+        /// kapalıysa dokunmaz. Atölye önizlemesinde de çağrılır (AtolyeKurucu.Malzeme).
+        /// </summary>
+        public static bool KarikaturCizgiAyarla(Material m)
+        {
+            var a = Al();
+            if (m == null || a == null || !a.karikaturTarzi) return false;
+            m.SetFloat("_Kalinlik", a.karikaturCizgiKalinlik);
+            m.SetFloat("_Titreme", 0.08f);
+            m.SetFloat("_Silinme", 3f);
+            m.SetFloat("_CizgiGuc", a.karikaturAnaHat);
+            m.SetFloat("_AyrintiGuc", a.karikaturAyrinti);
+            m.SetFloat("_Acik", 0f);
+            m.SetFloat("_CizgiYakin", 9f);
+            m.SetFloat("_CizgiUzak", 30f);
+            m.SetFloat("_CizgiUzakAlfa", 0.12f);
+            float k = a.karikaturCizgiKoyuluk;
+            m.SetColor("_BaseColor", new Color(k, k * 0.92f, k * 0.9f, 1f));      // sıcak koyu kahve mürekkep
+            return true;
+        }
+
         /// <summary>Oyunda kalem çizgisi malzemesine yumuşak çizgi ayarlarını yazar (AtolyeKurucu.Malzeme, yalnız oyun çalışırken).</summary>
         public static void CizgiAyarla(Material m)
         {
             var a = Al();
             if (m == null || a == null) return;
+            if (KarikaturCizgiAyarla(m)) return;
             m.SetFloat("_Kalinlik", a.cizgiKalinlik);
             m.SetFloat("_CizgiGuc", a.cizgiKoyuluk);
             m.SetFloat("_AyrintiGuc", a.ayrintiKoyuluk);
