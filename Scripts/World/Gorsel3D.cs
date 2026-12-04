@@ -365,7 +365,6 @@ namespace KuryeTycoon
             Shader.SetGlobalColor(AnimeGokId, p.gok);
             Shader.SetGlobalColor(AnimeUfukId, p.ufuk);
             Shader.SetGlobalFloat(AnimeGeceId, night);
-            KirPus.Guncelle(RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, night);   // u119
             Shader.SetGlobalFloat(AnimeBulutId, fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.CloudAmt * 0.6f + fx.RainAmt * 0.5f + fx.StormAmt * 0.5f) : 0f);
             // Gece camlar gündüz gökyüzünü yansıtıp mavi-beyaz parlamasın
             RenderSettings.reflectionIntensity = Mathf.Lerp(1f, geceYansima, night);

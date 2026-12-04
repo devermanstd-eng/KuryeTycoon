@@ -51,16 +51,6 @@ namespace KuryeTycoon
         [Tooltip("Gece camlardaki gök yansıması (gündüz 1)"), Range(0f, 1f)]
         public float geceYansima = 0.12f;
 
-        [Header("Kır pusu (u119)")]
-        [Tooltip("Şehrin en uzak kenarındaki pusun saydamlığı (0 yok, 1 tam örtü)"), Range(0f, 1f)]
-        public float pusGuc = 0.5f;
-        [Tooltip("Pus şehir kenarından bu kadar kare dışarıda başlar")]
-        public float pusBas = 6f;
-        [Tooltip("Pus şehir kenarından bu kadar kare dışarıda tam gücüne ulaşır")]
-        public float pusTam = 44f;
-        [Tooltip("Düz haritada pusun gücü (3D'ye göre çarpan)"), Range(0f, 1f)]
-        public float pusDuz = 0.12f;
-
         [Header("Ekran efektleri (ton eşleme, renk, ışıma, kenar kararması)")]
         public VolumeProfile profil;
 
