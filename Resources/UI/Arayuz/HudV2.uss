@@ -914,3 +914,20 @@
 .hud-v2 Button.dg.masa-dg .masa-dg-yazi { font-size: 16px; }
 .hud-v2 Button.dg.masa-dg.uyari { background-color: rgb(255, 243, 210); border-color: rgb(255, 195, 31); border-bottom-color: rgb(196, 140, 0); }
 .hud-v2 Button.dg.masa-dg.tehlike { background-color: rgb(255, 232, 228); border-color: rgb(242, 73, 63); border-bottom-color: rgb(181, 36, 28); }
+
+/* ---------------------------------------------------------------- olay kartı, Esc menüsü, onay (UiModal, u114) */
+/* MasaKart ile aynı dil: başlıkta 3B simge, şerit yok, iri kalın başlık, beyaz kutular, iri düğmeler */
+.modal-3d { width: 54px; height: 54px; margin: -14px 4px -8px -8px; rotate: -6deg; flex-shrink: 0; }
+.modal-bas { align-items: center; margin-bottom: 8px; }
+.hud-v2 .olay-ust > .olay-serit { display: none; }
+.hud-v2 .olay-ust { min-height: 66px; padding: 10px 22px 10px 22px; }
+.hud-v2 .olay-baslik { font-size: 23px; color: rgb(42, 36, 69); margin-left: 6px; }
+.hud-v2 .modal-baslik { font-size: 25px; color: rgb(42, 36, 69); margin: 0 0 0 4px; }
+.hud-v2 .onay-baslik { font-size: 21px; color: rgb(42, 36, 69); margin: 0 0 0 4px; flex-shrink: 1; white-space: normal; }
+.hud-v2 .onay-metin { font-size: 14px; color: rgb(52, 46, 76); }
+.hud-v2 .olay-metin { font-size: 14px; color: rgb(52, 46, 76); }
+.hud-v2 .ozet-kutu { background-color: rgb(255, 255, 255); border-width: 0; border-top-width: 2px; border-color: rgb(232, 222, 198); border-radius: 14px; }
+.hud-v2 .ozet-deger { font-size: 20px; }
+.hud-v2 Button.dg.olay-secim { min-height: 46px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
+.hud-v2 Button.dg.modal-dg { height: 44px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
+.hud-v2 .menu-kart, .hud-v2 .onay-kart { padding: 20px 22px 22px 22px; }
