@@ -1559,8 +1559,9 @@ namespace KuryeTycoon
         static Texture2D KirDokusu(CityMap map, float x0, float y0, float w, float h, int durum)
         {
             // u65: büyük planda (144 × 134 + kır payı = 232 kare) 1536 piksel kare başına 6,6 piksele düşerdi: 2048'e çıkar
-            int TW = w > 200f ? 2048 : 1536;
-            int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 2048);
+            // u119: 2048 → 3072 (büyük planda kare başına ≈ 13 piksel)
+            int TW = w > 200f ? 3072 : 2048;
+            int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 3072);
             var px = new Color32[TW * TH];
             float sx = w / TW, sy = h / TH;
 
@@ -1607,13 +1608,36 @@ namespace KuryeTycoon
                         if (kenar < 0f) continue;
                         int k = j * TW + i;
                         Color c;
-                        if (kenar < 0.09f) c = (Color)px[k] * 0.8f;   // tarla kenarı: koyu çimen/çit izi
+                        // u119: tarla şeritlere bölünür (her şerit kendi tonu ve ekin yönü), aralarında çit; bazı tarla
+                        // kenarlarında ağaç sırası. Büyük tek renk çokgenler yerine küçük, çeşitli parseller.
+                        float pa = cokgen ? (wx - f.merkez.x) * ca + (wy - f.merkez.y) * sa : wx - r.xMin;
+                        float pb = cokgen ? -(wx - f.merkez.x) * sa + (wy - f.merkez.y) * ca : wy - r.yMin;
+                        float seritBoy = 2.6f + 2.2f * KirKarma(fi, 0, 7);
+                        int si = Mathf.FloorToInt((pa + 1000f) / seritBoy);
+                        float sh = KirKarma(fi, si, 3);
+                        float seritKenar = Mathf.Repeat(pa + 1000f, seritBoy);
+                        seritKenar = Mathf.Min(seritKenar, seritBoy - seritKenar);
+                        bool agacli = KirKarma(fi, 0, 9) < 0.45f;
+                        float tn = Mathf.PerlinNoise(wx * 1.7f + fi, wy * 1.7f - fi);
+                        if (agacli && kenar < 0.42f && tn > 0.42f)
+                        {
+                            // ağaç sırası: koyu yeşil, yuvarlak taç gölgeli
+                            float ic = Mathf.InverseLerp(0.42f, 0.75f, tn);
+                            c = Color.Lerp(new Color(0.16f, 0.27f, 0.14f), new Color(0.26f, 0.40f, 0.19f), ic);
+                        }
+                        else if (kenar < 0.09f || seritKenar < 0.07f) c = (Color)px[k] * 0.78f;   // tarla/şerit kenarı: çit izi
+                        else if (sh < 0.14f) c = (Color)px[k] * 1.03f;                            // nadasa bırakılmış şerit: çayır
                         else
                         {
-                            float u = cokgen ? (wy - f.merkez.y) * ca - (wx - f.merkez.x) * sa + 100f : yatay ? wy - r.yMin : wx - r.xMin;
-                            float serit = Mathf.Repeat(u / aralik, 1f) < 0.5f ? 0.9f : 1.04f;
+                            bool boyuna = (sh > 0.55f) != yatay;
+                            float u = boyuna ? pa : pb;
+                            float ar = aralik * (0.8f + 0.5f * KirKarma(fi, si, 5));
+                            float serit = Mathf.Repeat(u / ar, 1f) < 0.5f ? 0.9f : 1.04f;
                             float n = Mathf.PerlinNoise(wx * 0.35f + fi * 3.3f, wy * 0.35f + fi * 1.7f);
-                            c = fc * (serit * (0.94f + 0.1f * n));
+                            // şeridin tonu: tarla renginden ±%15, bazen komşu bir tarlanın rengine kayar
+                            var sc = fc * (0.86f + 0.28f * sh);
+                            if (KirKarma(fi, si, 6) < 0.3f) sc = Color.Lerp(sc, KirTarlaTon[durum].a > 0f ? KirTarlaTon[durum] : new Color(0.76f, 0.66f, 0.40f), 0.35f);
+                            c = sc * (serit * (0.94f + 0.1f * n));
                         }
                         c.a = 1f;
                         px[k] = c;
@@ -1623,12 +1647,24 @@ namespace KuryeTycoon
 
             var t = new Texture2D(TW, TH, TextureFormat.RGBA32, true)
             {
-                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4
+                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8
             };
             t.SetPixels32(px);
             t.Apply(true, true);
             return t;
         }
+
+        static float KirKarma(int a, int b, int c)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 374761393 + b * 668265263 + c * 982451653 + 1013904223);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / 16777216f;
+            }
+        }
+
 
         // ---------- Kır parselleri (Blender: Kir_alan_...) ----------
         // Şehre yakın tarlalara Blender'da modellenmiş parseller oturur: ekin sıraları, sürülmüş toprak, rulo balyalı anız,
