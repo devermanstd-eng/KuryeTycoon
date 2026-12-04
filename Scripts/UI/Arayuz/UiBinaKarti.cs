@@ -17,7 +17,8 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement binaKok, binaUst, binaRenk, binaSimge, binaSimge3d;
-        Label binaAd, binaAlt;
+        Label binaAd, binaAlt, binaHapAcik, binaHapSoz;
+        VisualElement binaHaplar;
         ScrollView binaKaydir;
         Yazici binaY;
         bool binaKirli = true, binaKaydirSifirla;
@@ -61,6 +62,10 @@ namespace KuryeTycoon
             yazi.style.marginLeft = 10f;
             binaAd = U.Kalin(yazi, "", "bina-ad", "tek-satir");
             binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir", "bina-alt");
+            // HUD v2 (u114): dükkânda açık/kapalı ve sözleşme durumu haplarda
+            binaHaplar = U.Gecirgen(yazi, "satir", "bina-haplar", "v2-yalniz");
+            binaHapAcik = U.Kalin(binaHaplar, "", "bina-hap");
+            binaHapSoz = U.Kalin(binaHaplar, "", "bina-hap");
             var kapat = U.Tikla(U.El(ust, "simge-dugme"), CloseInfo);
             binaKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, "Kapat (Esc)");
@@ -114,6 +119,20 @@ namespace KuryeTycoon
                 U.SimgeAyarla(binaSimge, s.def.isMarket ? Icons.Kind.Orders : Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
                 V2Resim(binaSimge3d, s.def.isMarket ? "siparisler" : "isletme");
                 U.Sinif(binaAlt, "bina-semt", false);
+                bool ozel = s.mutfak || s.isletme || s.kargo || s.own;
+                U.Goster(binaHaplar, HudV2 && !ozel);
+                if (HudV2 && !ozel)
+                {
+                    bool acik = ShopHours.IsOpen(s.def);
+                    U.Metin(binaAlt, $"{kind} · {CityMap.DistrictOf(s.tile)}");
+                    U.Metin(binaHapAcik, acik ? "● Açık" : "● Kapalı");
+                    U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
+                    U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
+                    U.Metin(binaHapSoz, status);
+                    bool soz = s.contracted || s.exclusive;
+                    U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
+                    U.Renk(binaHapSoz, V2Murekkep);
+                }
                 U.Metin(binaAd, s.mutfak ? "Sanal mutfak" : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
                 U.Metin(binaAlt, s.mutfak ? "Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz" :
                                  s.isletme ? "İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)" :
@@ -125,6 +144,7 @@ namespace KuryeTycoon
                 renk = CityMap.RoofColor(z, infoTile.x, infoTile.y);
                 U.SimgeAyarla(binaSimge, Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
                 V2Resim(binaSimge3d, V2BinaSimgesi(z));
+                U.Goster(binaHaplar, false);
                 U.Metin(binaAd, AddressOf(infoTile));
                 U.Metin(binaAlt, $"{CityMap.ZoneName(z)} · {CityMap.DistrictOf(infoTile)}");
                 U.Sinif(binaAlt, "bina-semt", HudV2);   // v2: semt hap içinde

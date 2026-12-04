@@ -68,7 +68,7 @@ namespace KuryeTycoon
         {
             string m = (baslik ?? "").ToLowerInvariant();
             if (m.Contains("hoş geldin")) return "sirket";
-            if (m.Contains("fatura") || m.Contains("borç") || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
+            if (m.Contains("fatura") || m.Contains("tahsilat") || m.Contains("haciz") || m.Contains("borç") || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
             if (m.Contains("iflas") || m.Contains("sil") || m.Contains("emin") || m.Contains("kov") || m.Contains("sat")) return "bil_uyari";
             if (m.Contains("kilometre") || m.Contains("rekor") || m.Contains("tebrik") || m.Contains("ödül") || m.Contains("başarım")) return "bil_kupa";
             if (m.Contains("rapor") || m.Contains("hafta") || m.Contains("gün sonu") || m.Contains("ay sonu")) return "takvim";
@@ -130,7 +130,14 @@ namespace KuryeTycoon
                     Color ton = o.ton == 1 ? U.Iyi : o.ton == 2 ? U.Kotu : o.ton == 3 ? U.Uyari : U.YaziRengi;
                     var kutu = U.Gecirgen(satir, "ozet-kutu");
                     if (i == 0) kutu.AddToClassList("ilk");
-                    U.Zemin(kutu, o.ton == 0 ? U.Ton(0.05f) : U.A(ton, 0.13f));
+                    if (HudV2)
+                    {
+                        // v2: beyaz kutu, tonlu olanlar beyazdan hafif renge (çamurlu ten yerine)
+                        var vr = o.ton == 1 ? V2Yesil : o.ton == 2 ? V2Kirmizi : o.ton == 3 ? (Color)new Color32(240, 150, 20, 255) : Color.white;
+                        var z = Color.Lerp(Color.white, vr, o.ton == 0 ? 0f : 0.12f); z.a = 1f;
+                        U.Zemin(kutu, z);
+                    }
+                    else U.Zemin(kutu, o.ton == 0 ? U.Ton(0.05f) : U.A(ton, 0.13f));
                     U.Kalin(kutu, (o.baslik ?? "").ToUpperInvariant(), "ozet-baslik");
                     U.Renk(U.Kalin(kutu, o.deger, "ozet-deger"), U.Okunur(ton));
                 }

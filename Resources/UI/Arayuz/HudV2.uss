@@ -934,3 +934,6 @@
 /* u114: vardiya raporunun üst karoları da beyaz ve yumuşak kenarlı */
 .hud-v2 .masa-karo { background-color: rgb(255, 255, 255); border-width: 2px; border-color: rgb(232, 222, 198); border-bottom-width: 4px; border-bottom-color: rgb(222, 208, 176); border-radius: 16px; }
 .hud-v2 .masa-karo-deger { color: rgb(42, 36, 69); }
+/* u114: dükkân kartında açık/kapalı ve sözleşme hapları */
+.bina-haplar { margin-top: 5px; }
+.bina-hap { font-size: 12px; padding: 2px 9px 2px 9px; border-radius: 10px; margin-right: 6px; white-space: nowrap; }
