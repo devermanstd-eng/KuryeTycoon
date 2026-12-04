@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-04 u119 (3D görünümde kamera yanlarda kenar tepelerine ve kaba dış tarlalara bakmıyor; uzak kenar serbest)";
+        public const string CodeVersion = "2026-12-04 u118 (Kamera sınırı: harita kenarındaki boşluk görünmüyor; kır eteği geri alındı)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 

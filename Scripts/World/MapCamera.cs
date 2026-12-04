@@ -237,14 +237,9 @@ namespace KuryeTycoon
         // Kır zemini (City3D.KirZeminiKur) şehrin KirPay kare ötesine kadar. Kameranın zemindeki izi (görüş alanının dört
         // köşesinden z = 0 düzlemine ışın; eğik görünümde uzak kenar dahil) bu dikdörtgenin içinde kalmalı. İz odağa göre
         // kaydırmayla değişmez: önce izin genişliğine göre en uzak yakınlık, sonra odak bu dikdörtgende sınırlanır.
-        // u119: 3D eğik görünümde yanlarda kaba dokulu dış tarlalar ve kenar tepeleri (şehirden 24–40 kare) görünmesin:
-        // yanlarda (x) iz şehrin en fazla ~26 kare ötesine kadar; yakın kenarda ~34; uzak kenar (eğik bakışın ufku) eski
-        // payda kalır, yoksa en uzak görünüm şehri bile sığdıramaz. Düz haritada her yanda eski pay (3).
-        float PayYan => Mathf.Lerp(3f, City3D.KirPay - 26f, angled);
-        float PayYakin => Mathf.Lerp(3f, City3D.KirPay - 34f, angled);
-        const float PayUzak = 3f;
-        Rect ZeminRect => Rect.MinMaxRect(-City3D.KirPay - 0.5f + PayYan, -City3D.KirPay - 0.5f + PayYakin,
-                                          CityMap.Width - 0.5f + City3D.KirPay - PayYan, CityMap.Height - 0.5f + City3D.KirPay - PayUzak);
+        const float ZeminPay = 3f;   // kenardaki tepeler ve yuvarlama için iç pay (kare)
+        Rect ZeminRect => Rect.MinMaxRect(-City3D.KirPay - 0.5f + ZeminPay, -City3D.KirPay - 0.5f + ZeminPay,
+                                          CityMap.Width - 0.5f + City3D.KirPay - ZeminPay, CityMap.Height - 0.5f + City3D.KirPay - ZeminPay);
         static readonly Vector2[] IzKose = { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f) };
         string enAzKey;
         float enAzDeger;
@@ -277,7 +272,7 @@ namespace KuryeTycoon
         /// <summary>İzin zemine sığdığı en uzak yakınlık (0 = sığdır görünümü). Ekran oranı, eğim, açı değişince yeniden.</summary>
         float EnAzZoom(Camera cam)
         {
-            string key = $"{cam.aspect:0.000}|{cam.rect}|{UsePerspective}|{angled:0.00}|{PayYan:0.0}|{Mathf.Round(yaw)}|{CityMap.Width}x{CityMap.Height}";
+            string key = $"{cam.aspect:0.000}|{cam.rect}|{UsePerspective}|{angled:0.00}|{Mathf.Round(yaw)}|{CityMap.Width}x{CityMap.Height}";
             if (key == enAzKey) return enAzDeger;
             float sonuc = 0f;
             if (!Sigar(cam, 0f))
