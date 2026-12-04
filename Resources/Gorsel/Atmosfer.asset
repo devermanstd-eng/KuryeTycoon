@@ -102,14 +102,17 @@ MonoBehaviour:
   bulutluGolgeAzalmasi: 0.55
   geceYansima: 0.15
   pusAcik: 1
-  pusBas: 6
-  pusTam: 38
-  pusDuzBas: 30
-  pusDuzTam: 42
+  pusBas: 30
+  pusTam: 43
+  pusDuzBas: 37
+  pusDuzTam: 43.5
   pusKose: 12
   pusGokPayi: 0.1
   pusAcikRenk: {r: 1, g: 0.92, b: 0.74, a: 1}
-  pusAciklik: 0.6
+  pusAciklik: 0.15
+  pusZeminRenk: {r: 0.39, g: 0.44, b: 0.36, a: 1}
+  pusZeminPayi: 0.75
+  pusEnParlak: 0.5
   pusGece: 0.45
-  pusBulutGri: 0.25
+  pusBulutGri: 0.4
   profil: {fileID: 11400000, guid: 2b1514eb9ae084788a813128d21967aa, type: 2}

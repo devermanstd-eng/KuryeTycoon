@@ -9,10 +9,10 @@ namespace KuryeTycoon
     /// boşluk görünmez.
     ///  • Gölgelendirici (Resources/Gorsel/KirPus.shader) tam ekran çizer; her pikselin dünyadaki yerini derinlikten bulur.
     ///    Pus kameraya değil şehre olan uzaklığa bağlı: şehrin içi hep net.
-    ///  • 3D görünümde şehir kenarından pusBas karede başlar, pusTam karede tam örtü (zemin KirPay = 44 karede biter).
-    ///    Düz haritada şehrin üstüne örtü yok: yalnız zemin kenarı yumuşakça söner (pusDuzBas → pusDuzTam).
-    ///  • Rengi her karede Gorsel3D verir (ışık anahtarlarının ufuk ve gök rengi): gündüz açık ve hafif sıcak, akşam sıcak,
-    ///    gece koyu lacivert; bulutta griye kayar. Kamera arka plan rengi de bu renk.
+    ///  • u120: yalnız zeminin dış kenarını ve ötesini gizler. 3D'de şehir kenarından pusBas (30) karede başlar, pusTam (43)
+    ///    karede tam örtü (zemin KirPay = 44 karede biter); şehre yakın kır tamamen açık. Düz haritada yalnız en kenar (37 → 43,5).
+    ///  • Rengi her karede Gorsel3D verir: gündüz kır tonuna yakın, sınırlı parlaklıkta (pusZeminRenk, pusEnParlak), akşam
+    ///    biraz sıcak, gece koyu lacivert; bulutta koyu griye kayar. Kamera arka plan rengi de bu renk.
     ///  • Ayarlar Resources/Gorsel/Atmosfer.asset'te (pus*). City3D kır zeminini kurunca açılır.
     /// </summary>
     public static class KirPus
@@ -62,14 +62,22 @@ namespace KuryeTycoon
             var a = AtmosferAyari.Yukle();
             float gokPayi = a != null ? a.pusGokPayi : 0.1f;
             var acikRenk = a != null ? a.pusAcikRenk : new Color(1f, 0.92f, 0.74f);
-            float aciklik = a != null ? a.pusAciklik : 0.6f;
+            float aciklik = a != null ? a.pusAciklik : 0.15f;
+            var zemin = a != null ? a.pusZeminRenk : new Color(0.39f, 0.44f, 0.36f);
+            float zeminPayi = a != null ? a.pusZeminPayi : 0.75f;
+            float enParlak = a != null ? a.pusEnParlak : 0.5f;
             float geceCarpan = a != null ? a.pusGece : 0.45f;
-            float gri = a != null ? a.pusBulutGri : 0.25f;
+            float gri = a != null ? a.pusBulutGri : 0.4f;
+            float gun = 1f - gece;
 
             var c = Color.Lerp(ufuk, gok, gokPayi);
-            c = Color.Lerp(c, acikRenk, aciklik * (1f - gece));          // gündüz hava perspektifi: açık, hafif sıcak
+            c = Color.Lerp(c, acikRenk, aciklik * gun);                  // gündüz çok hafif hava perspektifi
+            c = Color.Lerp(c, zemin, zeminPayi * gun);                   // u120: gündüz kır tonuna yakın (süt beyazı örtü yok)
             float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
-            c = Color.Lerp(c, new Color(l, l, l) * 0.92f, gri * bulut);  // bulut / yağmur: griye
+            c = Color.Lerp(c, new Color(l, l, l) * 0.85f, gri * bulut);  // bulut / yağmur: koyu griye (aydınlatmaz)
+            l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            float sinir = Mathf.Lerp(enParlak, 1f, gece);                // gündüz parlaklık sınırı
+            if (l > sinir && l > 1e-4f) c *= sinir / l;
             c *= Mathf.Lerp(1f, geceCarpan, gece);                       // gece: koyu lacivert
             c.a = 1f;
             renk = c;
@@ -81,8 +89,8 @@ namespace KuryeTycoon
             if (cam == null || !Acik) return;
             var a = AtmosferAyari.Yukle();
             float acili = MapCamera.I != null ? MapCamera.I.Acili01 : 1f;
-            float bas = Mathf.Lerp(a != null ? a.pusDuzBas : 30f, a != null ? a.pusBas : 6f, acili);
-            float tam = Mathf.Lerp(a != null ? a.pusDuzTam : 42f, a != null ? a.pusTam : 38f, acili);
+            float bas = Mathf.Lerp(a != null ? a.pusDuzBas : 37f, a != null ? a.pusBas : 30f, acili);
+            float tam = Mathf.Lerp(a != null ? a.pusDuzTam : 43.5f, a != null ? a.pusTam : 43f, acili);
             float kose = a != null ? a.pusKose : 12f;
             float W = CityMap.Width, H = CityMap.Height;
             malzeme.SetColor(RenkId, renk);
