@@ -95,6 +95,8 @@ namespace KuryeTycoon
             if (!gor) { binaKirli = true; return; }
             // Kart içeriği kadar uzar, en fazla 600 (ekran küçükse daha az); fazlası kayar
             float maxH = Mathf.Max(240f, Mathf.Min(600f, UiEkranYuksekligi - TopBar - 150f));
+            // v2 (u116): kart durum panelinin üstünde biter, fazlası içeride kayar (panel kaymaz)
+            if (HudV2) maxH = Mathf.Max(200f, Mathf.Min(600f, v2SagKartAlt - (TopBar + 14f)));
             KaydirmaYuksekligi(binaKaydir, 18f, maxH - binaUst.layout.height - 1f);
             if (!agir && !binaKirli) return;
             binaKirli = false;

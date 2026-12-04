@@ -215,6 +215,8 @@ namespace KuryeTycoon
             telKok.style.right = SagKartKenar - kayma;
             float sh = UiEkranYuksekligi;
             float h = Mathf.Clamp(sh - TopBar - 70f, 460f, 720f);
+            // v2 (u116): durum panelinin üstünde biter (panel kaymasın); çok alçak ekranda en az V2TelEnAz
+            if (HudV2 && !v2TelSigmaz) h = Mathf.Max(V2TelEnAz, Mathf.Min(h, v2SagKartAlt - (TopBar + 14f)));
             if (Mathf.Abs(h - telSonYukseklik) > 0.5f)
             {
                 telSonYukseklik = h;

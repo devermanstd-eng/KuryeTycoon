@@ -46,6 +46,13 @@ namespace KuryeTycoon
         float v2PencereAlt = 206f;
         /// <summary>v2: harita araçları satırının üst kenarı (ekran y); lejant bunun üstünde açılır.</summary>
         float v2AracUst = 600f;
+        /// <summary>v2 (u116): sağdaki kartların (bina kartı, kurye telefonu) inebileceği en alt y: durum panelinin 10 px üstü.
+        /// Kartlar buna göre kısalır, panel yerinde kalır.</summary>
+        float v2SagKartAlt = 9999f;
+        /// <summary>v2: telefon panelin üstüne sığmıyor (çok alçak ekran); yalnız o zaman panel sola kayar.</summary>
+        bool v2TelSigmaz;
+        float v2DurumSag = 14f;
+        const float V2TelEnAz = 400f;
 
         /// <summary>Pencerenin altında bırakılan boşluk: klasikte harita araçları (56), v2'de menü tepsisi ve harita araçları.</summary>
         float PencereAlt => HudV2 ? v2PencereAlt : 56f;
@@ -359,6 +366,7 @@ namespace KuryeTycoon
                 U.Goster(v2Mesaj, false);
                 aracKok.style.bottom = StyleKeyword.Null;
                 olayKok.style.right = StyleKeyword.Null;
+                olayKok.style.visibility = StyleKeyword.Null;
                 olayKok.style.bottom = StyleKeyword.Null;
                 pencereKok.style.bottom = StyleKeyword.Null;
                 rehberKart.style.top = StyleKeyword.Null;
@@ -393,7 +401,13 @@ namespace KuryeTycoon
             // Sağda kurye telefonu / bina kartı açıksa panel soluna kayar (sığıyorsa)
             float panelW = V2Olcu(v2Durum.layout.width, 596f), panelH = V2Olcu(v2Durum.layout.height, 200f);
             float sagKart = SagKartGenisligi;
-            float sag = sagKart > 0f && sw - sagKart - panelW > 14f + dockW + 8f ? sagKart : 14f;
+            // u116: bina kartı ve telefon panelin üstünde biter (yükseklikleri v2SagKartAlt ile sınırlı); panel yerinde kalır.
+            // Yalnız telefon panelin üstüne sığmıyorsa (çok alçak ekran) panel yumuşakça sola kayar.
+            v2SagKartAlt = sh - 12f - panelH - 10f;
+            v2TelSigmaz = popupCourier != null && v2SagKartAlt - (TopBar + 14f) < V2TelEnAz;
+            float hedefSag = v2TelSigmaz && sw - sagKart - panelW > 14f + dockW + 8f ? sagKart : 14f;
+            v2DurumSag = Mathf.MoveTowards(v2DurumSag, hedefSag, Time.unscaledDeltaTime * 2400f);
+            float sag = v2DurumSag;
             v2Durum.style.right = sag;
 
             // Harita araçları (u115): ekranın altında, menü tepsisi ile durum paneli arasındaki boşluğun tam ortasında,
@@ -422,7 +436,11 @@ namespace KuryeTycoon
             float ustAlt = 12f + panelH + 10f;
             olayKok.style.right = sag;
             olayKok.style.bottom = ustAlt;
-            bool olayGor = U.Gorunur(olayKok);
+            // Sağda kart açıkken (panel kaymıyorsa) Dikkat kartı onunla aynı sütunda çakışır: kart kapanana dek gizli
+            bool olayGizli = sagKart > 0f && sag < 15f;
+            var gv = olayGizli ? Visibility.Hidden : Visibility.Visible;
+            if (olayKok.style.visibility != gv) olayKok.style.visibility = gv;
+            bool olayGor = U.Gorunur(olayKok) && !olayGizli;
             bool mesajGor = TabOpen(Tab.Mesajlar);
             U.Goster(v2Mesaj, mesajGor);
             if (mesajGor)
