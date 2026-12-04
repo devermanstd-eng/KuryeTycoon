@@ -51,6 +51,30 @@ namespace KuryeTycoon
         [Tooltip("Gece camlardaki gök yansıması (gündüz 1)"), Range(0f, 1f)]
         public float geceYansima = 0.12f;
 
+        [Header("Kır pusu (u119): şehirden uzaklaştıkça koyulaşan, saate uyan pus; zeminin ötesi de bu renk")]
+        [Tooltip("Pus açık mı")]
+        public bool pusAcik = true;
+        [Tooltip("3D: pus şehir kenarından bu kadar kare dışarıda başlar")]
+        public float pusBas = 6f;
+        [Tooltip("3D: pus bu kadar kare dışarıda tam örtü olur (kır zemini 44 karede biter: ondan önce olmalı)")]
+        public float pusTam = 38f;
+        [Tooltip("Düz harita: pus (yalnız zemin kenarının yumuşatması) bu kadar kare dışarıda başlar")]
+        public float pusDuzBas = 30f;
+        [Tooltip("Düz harita: bu kadar kare dışarıda tam örtü")]
+        public float pusDuzTam = 42f;
+        [Tooltip("Şehir dikdörtgeninin köşe yuvarlaklığı (kare): pus sınırı köşeli görünmesin")]
+        public float pusKose = 12f;
+        [Tooltip("Pus rengi: ufuk ışığından göğe doğru ne kadar (0 ufuk, 1 gök)"), Range(0f, 1f)]
+        public float pusGokPayi = 0.3f;
+        [Tooltip("Gündüz pusun açıldığı renk (hava perspektifi: açık, hafif sıcak)")]
+        public Color pusAcikRenk = new Color(0.95f, 0.94f, 0.88f, 1f);
+        [Tooltip("Gündüz bu renge ne kadar açılır (gece etkisiz)"), Range(0f, 1f)]
+        public float pusAciklik = 0.4f;
+        [Tooltip("Gece pusun parlaklık çarpanı (koyu lacivert)"), Range(0f, 1f)]
+        public float pusGece = 0.45f;
+        [Tooltip("Bulut ve yağmurda pus griye ne kadar kayar"), Range(0f, 1f)]
+        public float pusBulutGri = 0.5f;
+
         [Header("Ekran efektleri (ton eşleme, renk, ışıma, kenar kararması)")]
         public VolumeProfile profil;
 

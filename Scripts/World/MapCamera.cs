@@ -78,6 +78,9 @@ namespace KuryeTycoon
 
         Rect viewportRect = new Rect(0, 0, 1, 1);
 
+        /// <summary>1 = açılı (3D) görünüm, 0 = düz harita; geçişte arada. Kır pusu buna göre güçlenir / yalnız kenarda kalır.</summary>
+        public float Acili01 => angled;
+
         void Awake()
         {
             I = this;
@@ -181,9 +184,8 @@ namespace KuryeTycoon
             }
 
             cam.rect = viewportRect;
-            // u118: kamera kır zemininin dışını (boşluğu) göstermez: en uzak yakınlık ekran oranına göre sınırlı
-            float enAz = EnAzZoom(cam);
-            if (targetZoom < enAz) targetZoom = enAz;
+            // u119: en uzak yakınlık yine "bütün şehir sığar" (0). Zeminin dışı kır pusunun rengiyle (KirPus) kaplanır.
+            if (targetZoom < 0f) targetZoom = 0f;
             float k = 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime);
             Zoom = Mathf.Lerp(Zoom, targetZoom, k);
             if (Mathf.Abs(Zoom - targetZoom) < 0.0005f) Zoom = targetZoom;
@@ -191,7 +193,6 @@ namespace KuryeTycoon
             focus = Vector2.Lerp(focus, targetFocus, k);
             yaw = Mathf.LerpAngle(yaw, targetYaw, k);
             angled = Mathf.MoveTowards(angled, flatMode ? 0f : 1f, Time.unscaledDeltaTime * 2.5f);
-            if (Zoom < enAz) Zoom = enAz;
             focus = ZeminIcinde(cam, focus, Zoom);
             Apply(cam, Zoom, focus);
         }
@@ -233,7 +234,7 @@ namespace KuryeTycoon
         /// </summary>
         float EffectiveYaw(float zoom) => yaw;
 
-        // ---------- u118: kamera sınırı (kır zemininin dışı görünmesin) ----------
+        // ---------- u118: kamera sınırı (kır zemininin dışı görünmesin); u119: yalnız kaydırmayı sınırlar ----------
         // Kır zemini (City3D.KirZeminiKur) şehrin KirPay kare ötesine kadar. Kameranın zemindeki izi (görüş alanının dört
         // köşesinden z = 0 düzlemine ışın; eğik görünümde uzak kenar dahil) bu dikdörtgenin içinde kalmalı. İz odağa göre
         // kaydırmayla değişmez: önce izin genişliğine göre en uzak yakınlık, sonra odak bu dikdörtgende sınırlanır.
@@ -291,15 +292,22 @@ namespace KuryeTycoon
             return sonuc;
         }
 
-        /// <summary>Odağı, kameranın izi kır zemininin içinde kalacak şekilde sınırlar.</summary>
+        /// <summary>
+        /// Odağı sınırlar. Zemine sığan yakınlıkta (u118) iz kır zemininin içinde kalır. u119: daha uzakta iz zemine sığmaz;
+        /// izin verilen aralık o yakınlıktaki aralıktan "bütün şehir" odağına (FitCenter) doğru yumuşakça daralır: en uzakta
+        /// şehir ortada ve tam görünür, zeminin dışını pus kaplar. Aralık yakınlıkla sürekli değişir (sıçrama yok).
+        /// </summary>
         Vector2 ZeminIcinde(Camera cam, Vector2 f, float zoom)
         {
             if (!Iz(cam, zoom, out var mn, out var mx)) { Apply(cam, Zoom, focus); return f; }
+            float enAz = EnAzZoom(cam);
+            var fc = FitCenter;
             Apply(cam, Zoom, focus);
             var r = ZeminRect;
             float x0 = r.xMin - mn.x, x1 = r.xMax - mx.x, y0 = r.yMin - mn.y, y1 = r.yMax - mx.y;
-            f.x = x0 <= x1 ? Mathf.Clamp(f.x, x0, x1) : (x0 + x1) * 0.5f;
-            f.y = y0 <= y1 ? Mathf.Clamp(f.y, y0, y1) : (y0 + y1) * 0.5f;
+            float t = enAz > 1e-4f && zoom < enAz ? Mathf.SmoothStep(0f, 1f, zoom / enAz) : 1f;
+            f.x = Mathf.Clamp(f.x, Mathf.Lerp(fc.x, Mathf.Min(x0, x1), t), Mathf.Lerp(fc.x, Mathf.Max(x0, x1), t));
+            f.y = Mathf.Clamp(f.y, Mathf.Lerp(fc.y, Mathf.Min(y0, y1), t), Mathf.Lerp(fc.y, Mathf.Max(y0, y1), t));
             return f;
         }
 
@@ -307,7 +315,7 @@ namespace KuryeTycoon
 
         Vector2 ClampFocusEski(Camera cam, Vector2 f, float zoom)
         {
-            if (zoom < EnAzZoom(cam) + 0.02f) return FitCenter;
+            if (zoom < 0.02f) return FitCenter;
             if (angled > 0.01f || zoom > tiltStart || Mathf.Abs(Mathf.DeltaAngle(EffectiveYaw(zoom), 0f)) > 1f)
             {
                 // Dönük/eğik görünümde harita sınırları içinde serbest
@@ -360,7 +368,7 @@ namespace KuryeTycoon
             // Uzaklaşırken binalar yere inip harita düz 2D'ye geçince yumuşakça kuzey yukarı haline döner.
             if (newZoom < targetZoom && newZoom < tiltStart) Straighten();
             targetZoom = newZoom;
-            if (targetZoom <= EnAzZoom(cam) + 0.001f) targetFocus = FitCenter;
+            if (targetZoom <= 0.001f) targetFocus = FitCenter;
         }
 
         public void ZoomStep(float steps)
@@ -427,8 +435,7 @@ namespace KuryeTycoon
 
         public void ResetView()
         {
-            var cam = Camera.main;
-            targetZoom = cam != null ? EnAzZoom(cam) : 0f;   // u118: Tümü = izin verilen en uzak yakınlık, şehrin ortası
+            targetZoom = 0f;   // u119: Tümü = bütün şehir sığar (u118'deki zemin sınırı şehri kırpıyordu)
             targetFocus = FitCenter;
             Straighten();
         }

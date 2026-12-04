@@ -302,6 +302,7 @@ namespace KuryeTycoon
                 }
             }
             UpdateLighting();
+            KirPus.Ciz(cam);   // u119: kır pusu (yalnız ana kamera)
         }
 
         /// <summary>Güneşin yönü, rengi ve gücü ile ortam ışığı saate göre.</summary>
@@ -365,6 +366,7 @@ namespace KuryeTycoon
             Shader.SetGlobalColor(AnimeGokId, p.gok);
             Shader.SetGlobalColor(AnimeUfukId, p.ufuk);
             Shader.SetGlobalFloat(AnimeGeceId, night);
+            KirPus.Guncelle(p.gok, p.ufuk, night, overcast);   // u119: kır pusunun rengi saate ve havaya uysun
             Shader.SetGlobalFloat(AnimeBulutId, fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.CloudAmt * 0.6f + fx.RainAmt * 0.5f + fx.StormAmt * 0.5f) : 0f);
             // Gece camlar gündüz gökyüzünü yansıtıp mavi-beyaz parlamasın
             RenderSettings.reflectionIntensity = Mathf.Lerp(1f, geceYansima, night);
