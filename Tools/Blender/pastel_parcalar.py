@@ -10179,6 +10179,7 @@ def ornekler():
                 "VILLAGE STORE", bolge="ev", susler=[_sus("arsa_cim", hx, hy) for hx in (-5.6, -2.8, 0, 2.8, 5.6) for hy in (-5.6, 2.8, 5.6)]
                 + [_sus("kasalar", -3.0, -5.0), _sus("saman_balyasi", 5.4, 4.6), _sus("agac_meyve_1", -5.2, 4.4)]))
     o += _ornekler_u100()
+    o += _ornekler_u106()
     return o
 
 
@@ -10359,6 +10360,116 @@ def _ornekler_u100():
          + [_sus("demir_korkuluk", -2.8, -4.1), _sus("demir_kapi", 0.0, -4.1), _sus("demir_korkuluk", 2.8, -4.1), _sus("agac_cinar_2", 0.0, 0.6, 0, 0.7),
             _sus("bank_yesil", -2.6, 0.4, -90), _sus("bank_yesil", 2.6, 0.4, 90), _sus("cicek_tarhi", 0.0, 3.0), _sus("sokak_lambasi", 0.0, -2.2, 0, 0.8),
             _sus("saksi_tas", -3.4, -3.3), _sus("saksi_tas", 3.4, -3.3)])
+    return o
+
+
+def _ornekler_u106():
+    """u106: kır yerleşimi (referans: İngiliz köyü ve çiftliği). Plan (sehir_uret.py) çiftlikleri avlu olarak verir: avlunun
+    çevresinde çiftlik evi (bölge c_ev), ahır (c_ahir), ambar / samanlık (c_ambar), sundurma (c_sundurma); köy sokaklarının
+    iki yanında köy evleri (koy). Hepsi "kir_evi" türünde (önek Bolge → Bolge_<bölge>_atolye_<ad>). Yapılar avluya / sokağa
+    bakar (ön = y 0 tarafı). Arsa zemini konmaz: kırda zaten çimen (City3D kır sürümü arsa_ süslerini atar). Renkler sade:
+    gri arduvaz ya da kırmızı kiremit çatı, taş, kahve tahta. Tohumlar 300 ve üstü."""
+    o = []
+    son = [300]
+
+    def th(n, hedef, kosul=None):
+        t = _th(n, hedef, son[0] + 1)
+        while kosul is not None and not kosul(t):
+            t = _th(n, hedef, t + 1)
+        son[0] = t
+        return t
+
+    def bacasiz(b):
+        """Koşul: çatının hiçbir hücresine baca gelmesin (_cati: karma(x, y, k, tohum + 21) % 7 == 0 → baca); ahır ve ambar."""
+        ust = {}
+        for q in b:
+            ust[(q["x"], q["y"])] = max(ust.get((q["x"], q["y"]), -1), q["k"])
+        return lambda t: all(karma(x, y, k, t + 21) % 7 != 0 for (x, y), k in ust.items())
+
+    def ekle(ad, b, tohum, bolge, susler=(), tur="kir_evi"):
+        o.append(_o(ad, tur, b, tohum, 0, "", susler, bolge))
+
+    def yapi(ad, b, n, hedef, bolge, susler=()):
+        """Ahır / ambar / sundurma: bacasız çatı, saksısız tür (konut: aks yok), kapı üslubun (ahır: büyük çift kapı)."""
+        ekle(ad, b, th(n, hedef, bacasiz(b)), bolge, susler, tur="konut")
+
+    def cit(ad, kenar, d=6.75, atla=()):
+        s_ = []
+        for k in kenar:
+            for i in range(IZGARA):
+                if (k, i) in atla:
+                    continue
+                u = (i - 2) * HUCRE
+                x, y, aci = {"o": (u, -d, 0.0), "s": (-d, u, -90.0), "a": (d, u, 90.0), "r": (-u, d, 180.0)}[k]
+                s_.append(_sus(ad, x, y, aci))
+        return s_
+
+    # ================= ahırlar (avlunun dibinde; büyük, iki kat yüksekliğinde samanlıklı) =================
+    # kırmızı tahta ahır: 5 × 3 hücre, iki kat, kiremit beşik çatı, önde büyük çift kapı; saman balyaları
+    b = _blok(0, 4, 1, 3, 2, AHIR, 16, 8, CT_BESIK)
+    yapi("ahir_ahsap", b, 5, 2, "c_ahir",
+         [_sus("saman_balyasi", -4.6, -2.6, 20), _sus("saman_balyasi", -3.2, -3.0, 70), _sus("saman_balyasi_istif", 5.6, 4.0, 90), _sus("fici", 5.0, -2.4)])
+    # taş tabanlı ahır: altı moloz taş, üstü tahta samanlık, gri arduvaz çatı
+    b = _blok(0, 4, 1, 2, 1, KIR, 10, 6, CT_BESIK) + _blok(0, 4, 1, 2, 1, AHIR, 16, 6, CT_BESIK, k0=1)
+    yapi("ahir_tas", b, 5, 1, "c_ahir", [_sus("saman_balyasi", 3.4, -2.6, 10), _sus("kasalar", -4.8, -2.3), _sus("odun_yigini", -6.0, 4.8, 90)])
+    # uzun ahır (hayvan barınağı): tek kat, alçak, kurşun grisi çatı; önünde koyunlar
+    b = _blok(0, 4, 2, 3, 1, AHIR, 16, 9, CT_BESIK)
+    yapi("ahir_uzun", b, 5, 3, "c_ahir",
+         [_sus("koyun", -3.8, -1.2, 30), _sus("koyun", -1.6, -2.6, 200), _sus("koyun", 2.4, -1.0, 120), _sus("koyun", 4.2, -3.4, 300),
+          _sus("saman_balyasi", 0.6, -4.2, 60)])
+
+    # ================= ambarlar / samanlıklar (avlunun yanında) =================
+    # tuğla ambar: tek kat yüksek, geniş kapı, kurşun grisi çatı
+    b = _blok(0, 4, 1, 3, 1, DEPO, 16, 9, CT_BESIK)
+    yapi("ambar_tugla", b, 5, 2, "c_ambar", [_sus("kasalar", -4.6, -2.4), _sus("fici", 4.6, -2.4), _sus("fici", 5.4, -1.6)])
+    # tahta samanlık: iki kat, açık arduvaz çatı, yanında saman istifi
+    b = _blok(1, 4, 1, 3, 2, AHIR, 11, 7, CT_BESIK)
+    yapi("samanlik", b, 4, 1, "c_ambar",
+         [_sus("saman_balyasi_istif", -4.6, 1.2, 90), _sus("saman_balyasi_istif", -4.6, 4.2, 90), _sus("saman_balyasi", -2.0, -3.2, 40)])
+
+    # ================= sundurmalar (alçak, uzun) =================
+    b = _blok(0, 4, 2, 3, 1, AHIR, 16, 7, CT_BESIK)
+    yapi("sundurma_ahsap", b, 5, 1, "c_sundurma", [_sus("odun_yigini", -4.4, -1.4), _sus("kasalar", 2.8, -1.8), _sus("kutuk", 4.8, -2.6)])
+    b = _blok(0, 3, 2, 3, 1, KIR, 15, 9, CT_BESIK)
+    yapi("sundurma_tas", b, 4, 2, "c_sundurma", [_sus("fici", 5.4, 2.0), _sus("fici", 5.6, 3.2), _sus("kasalar", -2.0, -1.8, 15)])
+
+    # ================= çiftlik evleri (avlunun girişinde, avluya bakar) =================
+    # taş çiftlik evi: iki kat, gri arduvaz, iki dış baca, kuyu, sebze bahçesi
+    b = _blok(1, 3, 1, 2, 2, KIR, 15, 6, CT_BESIK)
+    ekle("ciftlik_evi_tas", b, th(3, 1), "c_ev",
+         [_sus("tas_baca", -4.2, 0.0, -90, 1.15), _sus("tas_baca", 4.2, 0.0, 90, 1.15), _sus("kuyu", -5.0, -4.6), _sus("sebze_bahcesi", 0.0, 5.4),
+          _sus("agac_meyve_1", 5.2, 5.0), _sus("saksi_fici", 2.6, -2.2)])
+    # tuğla çiftlik evi: kırmızı tuğla, kırmızı kiremit, arkada tek katlı mutfak kanadı
+    b = _blok(1, 3, 1, 2, 2, KIR, 12, 8, CT_BESIK) + _blok(2, 3, 3, 3, 1, KIR, 12, 8, CT_BESIK)
+    ekle("ciftlik_evi_tugla", b, th(3, 1), "c_ev",
+         [_sus("tas_baca", 4.2, 0.4, 90, 1.15), _sus("agac_meyve_2", -5.0, 4.4), _sus("odun_yigini", -4.6, -1.0, 90), _sus("saksi_fici", -2.6, -2.2)])
+    # beyaz badanalı çiftlik evi: krem sıva, uzun ve alçak (bir buçuk kat), ortada çatı penceresi
+    b = _blok(0, 3, 1, 2, 1, KIR, 14, 6, CT_BESIK) + _yigin(1, 1, 1, KIR, 14, 6, k0=1, ct=CT_BESIK) + _yigin(2, 1, 1, KIR, 14, 6, k0=1, ct=CT_BESIK)
+    ekle("ciftlik_evi_beyaz", b, th(4, 1), "c_ev",
+         [_sus("tas_baca", 5.4, 0.0, 90, 1.0), _sus("agac_kiraz_1", 5.0, 5.0, 0, 0.9), _sus("bank", -2.8, -2.4), _sus("saksi_fici", 1.2, -2.2)])
+
+    # ================= köy evleri (köy sokaklarının iki yanı; sokağa bakar) =================
+    # taş kulübe: tek kat + çatı katı, bal rengi taş, kırmızı kiremit, alçak taş duvarlı ön bahçe
+    b = _blok(1, 3, 2, 3, 1, KIR, 10, 8, CT_BESIK) + _yigin(2, 2, 1, KIR, 10, 8, k0=1, ct=CT_BESIK)
+    ekle("koy_kulubesi", b, th(3, 1), "koy",
+         cit("tas_duvar_alcak", "o", atla=(("o", 2),)) + [_sus("tas_baca", 4.2, 3.0, 90, 0.9), _sus("cicek_obegi", -2.6, -4.6, 0, 1.0, 1),
+                                                          _sus("cicek_obegi", 2.6, -4.4, 30, 1.0, 3), _sus("agac_meyve_3", -5.0, 5.2)])
+    # Tudor köy evi: altı taş, üstü yarı ahşap karkas, gri arduvaz
+    b = _blok(1, 3, 1, 2, 1, KIR, 15, 6, CT_BESIK) + _blok(1, 3, 1, 2, 1, FACHWERK, 3, 6, CT_BESIK, k0=1)
+    ekle("koy_tudor", b, th(3, 1), "koy",
+         cit("cit_ahsap", "o", atla=(("o", 2),), d=6.8) + [_sus("cali_gul", -2.6, -3.0), _sus("agac_meyve_1", 5.0, 5.0), _sus("sebze_bahcesi", -3.0, 5.4)])
+    # beyaz köy evi: krem badana, iki kat, kırmızı kiremit, çit
+    b = _blok(1, 3, 1, 2, 2, KIR, 14, 8, CT_BESIK)
+    ekle("koy_beyaz", b, th(3, 1), "koy",
+         cit("cit_bitki", "o", atla=(("o", 2),)) + [_sus("tas_baca", -4.2, 0.0, -90, 1.0), _sus("agac_kiraz_2", 5.0, 4.8, 0, 0.9), _sus("bank", 4.6, -2.6)])
+    # tuğla ikiz ev: kırmızı tuğla, iki kat, 4 hücre geniş, iki kapı (ikiz)
+    b = _blok(0, 3, 1, 2, 2, KIR, 12, 6, CT_BESIK)
+    ekle("koy_ikiz", b, th(4, 1), "koy",
+         cit("cit_kir", "o", atla=(("o", 1), ("o", 3))) + [_sus("tas_baca", 1.4, 2.8, 90, 0.9), _sus("sebze_bahcesi", -2.6, 5.4), _sus("agac_meyve_2", 3.6, 5.2)])
+    # büyük taş ev (köyün eski evi): gri taş, iki kat, yanında tek katlı kanat, arduvaz
+    b = _blok(1, 2, 1, 2, 2, KIR, 11, 9, CT_BESIK) + _blok(3, 4, 2, 2, 1, KIR, 11, 9, CT_BESIK)
+    ekle("koy_tas_ev", b, th(2, 1), "koy",
+         cit("tas_duvar_alcak", "o", atla=(("o", 1),)) + [_sus("tas_baca", -1.4, 3.0, 180, 1.0), _sus("agac_mese_1", -5.0, 5.0, 0, 0.75), _sus("cali_ortanca", 4.0, -1.8)])
     return o
 
 

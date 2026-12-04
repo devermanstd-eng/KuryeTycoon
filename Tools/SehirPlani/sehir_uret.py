@@ -1764,6 +1764,78 @@ def dolu_daire(p, r):
     _dd.ellipse([c - r * F, rr - r * F, c + r * F, rr + r * F], fill=255)
 
 
+def _ev_bos(q, enaz=0.9):
+    """u106: bu noktaya ev konabilir mi (öteki evlere en az 'enaz' kare)."""
+    return all((q[0] - e[0]) ** 2 + (q[1] - e[1]) ** 2 > enaz * enaz for e in KIR_EV)
+
+
+def _yola_yakin(q, kd, pay):
+    d, _ = kd.query(q)
+    return d < pay
+
+
+def koy_sokaklari(p, t, nr, i0, yari):
+    """u106: köy ana yoldan dallanan 2–4 kıvrımlı yan sokakla büyür (referans: İngiliz köyü). Her sokak ana yolun kenarından
+    çıkar, hafifçe kıvrılarak 3–6,5 kare ilerler; nehre, şehre, demiryoluna ve öteki yollara yaklaşınca durur. İki yanına
+    yola bakan evler (0,95–1,25 kare arayla, bazı arsalar boş); sokağın ucunda bazen bir çiftlik."""
+    kd = cKDTree(np.vstack([y.pts for y in KIR]))
+    adaylar = list(range(-yari + 1, yari))
+    rs.shuffle(adaylar)
+    n_sokak = rs.randint(2, 5)
+    yapilan = 0
+    for j in adaylar:
+        if yapilan >= n_sokak:
+            break
+        i = i0 + int(j * 0.95 / 0.25)
+        if i <= 2 or i >= len(p) - 2:
+            continue
+        k = 1 if rs.rand() < 0.5 else -1
+        yon = nr[i] * k
+        aci = math.atan2(yon[1], yon[0]) + rs.uniform(-0.35, 0.35)
+        boy = rs.uniform(3.2, 6.5)
+        q = p[i] + nr[i] * k * 0.3
+        nokta = [q.copy()]
+        don = rs.uniform(-0.05, 0.05)
+        while len(nokta) * 0.25 < boy:
+            don = np.clip(don + rs.uniform(-0.02, 0.02), -0.07, 0.07)
+            aci += don
+            q = q + np.array([math.cos(aci), math.sin(aci)]) * 0.25
+            if ornek(KIYI_UZAK, q) < 1.3 or ornek(KENT_DIS, q) < 1.6 or ornek(RAY_UZAK, q) < 1.2 or ornek(DIS, q) > KIR_MENZIL - 2:
+                break
+            if len(nokta) > 4 and _yola_yakin(q, kd, 1.1):
+                break
+            nokta.append(q.copy())
+        if len(nokta) * 0.25 < 2.6:
+            continue
+        lp = np.array(nokta)
+        lt, ln = teget_normal(lp, 3)
+        # sokak boyunca iki yanda evler (ana yola en az 0,9 kare)
+        ev_say = 0
+        s_ = rs.uniform(0.9, 1.2)
+        while s_ < len(lp) * 0.25 - 0.3:
+            ii = min(int(s_ / 0.25), len(lp) - 1)
+            for kk in (-1, 1):
+                if rs.rand() < 0.18:
+                    continue
+                e = lp[ii] + ln[ii] * kk * (0.72 + rs.uniform(0, 0.1))
+                if ornek(KIYI_UZAK, e) < 1.0 or ornek(RAY_UZAK, e) < 1.1 or _yola_yakin(e, kd, 0.6) or not _ev_bos(e):
+                    continue
+                KIR_EV.append((e[0], e[1], bakis_acisi(-ln[ii] * kk), 1))
+                dolu_daire(e, 1.15)
+                ev_say += 1
+            s_ += rs.uniform(0.95, 1.25)
+        if ev_say < 2:
+            continue
+        KIR.append(Yol(lp, SOKAK, "koy_sokak", ""))
+        kd = cKDTree(np.vstack([y.pts for y in KIR]))
+        yapilan += 1
+        # sokağın ucu: bazen çiftlik (avlusu ve yapıları ciftlik_avlulari'nda)
+        if rs.rand() < 0.35:
+            uc = lp[-1] + lt[-1] * 1.4
+            if ornek(KIYI_UZAK, uc) > 2.5 and ornek(KENT_DIS, uc) > 3 and _ev_bos(uc, 1.6):
+                CIFTLIK.append((uc[0], uc[1]))
+
+
 def kir_yerlesimi():
     # yol boyu evler (şehirden çıkan yolların ilk kesiminde, uzaklaştıkça seyrelir)
     for y in KIR:
@@ -1804,6 +1876,7 @@ def kir_yerlesimi():
                     continue
                 KIR_EV.append((q[0], q[1], bakis_acisi(-nr[i] * k), 2 if (j == 0 and k == 1) else 1))
                 dolu_daire(q, 1.25)
+        koy_sokaklari(p, t, nr, i0, yari)
         if len(koy_mer) >= 6:
             break
     # çiftlikler: köy yollarının kenarında (çiftlik evi + ahır + meyve bahçesi için yer ayrılır)
@@ -1826,11 +1899,63 @@ def kir_yerlesimi():
         if any(math.hypot(q[0] - c[0], q[1] - c[1]) < 11 for c in CIFTLIK) or np.array(DOLU)[fpx(q)[1], fpx(q)[0]] > 0:
             continue
         CIFTLIK.append((q[0], q[1]))
+    ciftlik_avlulari()
+
+
+CIFTLIK_YAPI = []    # u106: (x, y, açı°, tur)  tur 0 çiftlik evi, 1 ahır, 2 ambar / samanlık, 3 sundurma
+
+
+def ciftlik_avlulari():
+    """u106: her çiftlik bir avlu (referans: İngiliz çiftliği): en yakın yoldan ayrılan kendi toprak yolu (uzaksa), yolun
+    ucunda çakıl avlu; avlunun girişinde yola bakan çiftlik evi, karşısında büyük ahır, yanlarda ambar ve (bazen) sundurma,
+    hepsi avluya dönük. Yapılar CIFTLIK_YAPI'ya; oyun her birine türüne göre atölye modeli koyar (City3D)."""
+    kd = cKDTree(np.vstack([y.pts for y in KIR]))
+    pts = np.vstack([y.pts for y in KIR])
+    yeni = []
     for c in CIFTLIK:
-        dolu_daire((c[0] + 0.15, c[1] + 1.15), 2.5)
+        c = np.array(c, float)
+        d, ix = kd.query(c)
+        r = pts[ix]
+        u = c - r
+        L = math.hypot(*u)
+        if L < 1e-6:
+            continue
+        u /= L
+        v = np.array([-u[1], u[0]])
+        if L < 1.6:                 # yola çok yakın: avlu yoldan içeri kaydırılır
+            c = r + u * 1.6
+            L = 1.6
+        # yoldan avluya toprak yol (yalnız avlu yoldan uzaksa)
+        if L > 2.2:
+            bas = r + u * 0.25
+            son = c - u * 1.0
+            n = max(3, int(math.hypot(*(son - bas)) / 0.25))
+            yol = np.array([bas + (son - bas) * (k / n) + v * math.sin(math.pi * k / n) * rs.uniform(-0.25, 0.25) for k in range(n + 1)])
+            if not (ornek(KIYI_UZAK, yol) < 1.2).any() and not (ornek(RAY_UZAK, yol) < 1.0).any():
+                KIR.append(Yol(yol, SOKAK, "ciftlik_yolu", ""))
+        a = 1 if rs.rand() < 0.5 else -1    # avlunun hangi yana açıldığı
+        yapilar = [
+            (c - u * 0.55 + v * a * 1.05, -v * a, 0),          # çiftlik evi: avlunun giriş yanında, avluya bakar
+            (c + u * 1.15, -u, 1),                             # ahır: avlunun dibinde, girişe bakar
+            (c + u * 0.1 - v * a * 1.15, v * a, 2),            # ambar / samanlık: öbür yanda
+        ]
+        if rs.rand() < 0.55:
+            yapilar.append((c + u * 1.15 + v * a * 1.1, -u, 3))   # sundurma: ahırın yanında
+        for (q, bak, tur) in yapilar:
+            if ornek(KIYI_UZAK, q) < 1.0 or ornek(RAY_UZAK, q) < 1.0:
+                continue
+            CIFTLIK_YAPI.append((q[0], q[1], bakis_acisi(bak), tur))
+        dolu_daire(c + u * 0.3, 2.3)
+        yeni.append((c[0], c[1]))
+    CIFTLIK[:] = yeni
 
 
 kir_yerlesimi()
+# u106: köy sokakları ve çiftlik yolları da kır yolu: tarlalar onlara göre bölünsün (yol uzaklığı yeniden)
+_kr = Image.new("I", (GW, GH), 0)
+for y in KIR + RAY_KIR:
+    ciz(y.pts, 1, 255, _kr)
+KIRYOL_UZAK = ndi.distance_transform_edt(np.array(_kr) == 0) / F
 DOLU_F = np.array(DOLU) > 0
 _orman = gur(3, 0.11)
 _orman2 = gur(3, 0.13)
@@ -2224,6 +2349,8 @@ plan = {
     "tarlalar": [{"x": y2(t["poly"][:, 0]), "y": y2(t["poly"][:, 1]), "mx": round(t["mx"], 2), "my": round(t["my"], 2),
                   "gen": round(t["gen"], 2), "boy": round(t["boy"], 2), "aci": round(t["aci"], 1), "tur": t["tur"]} for t in TARLA],
     "ciftlikler": {"x": y2([c[0] for c in CIFTLIK]), "y": y2([c[1] for c in CIFTLIK])},
+    "ciftlikYapilari": {"x": y2([e[0] for e in CIFTLIK_YAPI]), "y": y2([e[1] for e in CIFTLIK_YAPI]), "aci": [round(float(e[2]), 1) for e in CIFTLIK_YAPI],
+                        "tur": [int(e[3]) for e in CIFTLIK_YAPI]},
     "demiryolu": [cizgi_json(RAY, 0.05)] if RAY is not None else [],
     "mezarlik": [cizgi_json(p, 0.0) for p in MEZAR_POLY],
     "yerler": YERLER,
@@ -2244,7 +2371,7 @@ print(f"plan: {W}×{H}, tohum {TOHUM} · yol çizgisi {len(YOLLAR)} (ana {sum(y.
 print(f"  kentsel kare {int(kent.sum())} · yola bakan arsa {int((_on & kent & ~yolK & ~su & ~np.isin(zone, ['P', 'Z', 'R', '.'])).sum())} · "
       f"park {int((zone == 'P').sum())} · meydan bahçesi {len(BAHCELER)} · kopuk yol karesi {KOPUK} · budanan kör uç {BUDANAN}")
 print(f"  seviye bağlantısı için semti kaydırılan kare: {SEVIYE_KAYAN} · taş meydan {len(MEYDANCIK)}")
-print(f"  kır: yol {len(KIR)}, tarla {len(TARLA)}, çiftlik {len(CIFTLIK)}, ev {len(KIR_EV)} · merkez {MX},{MY} · belediye {BELEDIYE} · otogar {OTOGAR}")
+print(f"  kır: yol {len(KIR)}, tarla {len(TARLA)}, çiftlik {len(CIFTLIK)} ({len(CIFTLIK_YAPI)} yapı), ev {len(KIR_EV)} · merkez {MX},{MY} · belediye {BELEDIYE} · otogar {OTOGAR}")
 print(f"  mahalle merkezi {sum(1 for y in YERLER if y['tur'] == 0)} · istasyon {len(ISTASYON)} · demiryolu {uzunluk(RAY) if RAY is not None else 0:.0f} kare "
       f"(şerit karesi {int((zone == 'D').sum())}) · oyuk alan {len(OYUK)} (yerleşmeyen: {', '.join(OYUK_EKSIK) or 'yok'}) · mezarlık karesi {int((zone == 'G').sum())} · "
       f"kampüs / okul karesi {int((zone == 'C').sum())}")
@@ -2334,13 +2461,19 @@ def onizleme():
         x0, y0 = P((x - 0.3, y_ + 0.3))
         x1, y1 = P((x + 0.3, y_ - 0.3))
         d.rectangle([x0, y0, x1, y1], fill=(170, 96, 70) if t < 2 else (70, 70, 80))
+    # u106: çiftlik avluları: çakıl avlu + türüne göre yapı (ev kızıl kahve, ahır koyu kırmızı, ambar gri, sundurma açık gri)
     for c in CIFTLIK:
-        x0, y0 = P((c[0] - 0.4, c[1] + 0.3))
-        x1, y1 = P((c[0] + 0.4, c[1] - 0.3))
-        d.rectangle([x0, y0, x1, y1], fill=(178, 60, 48))
-        x0, y0 = P((c[0] + 0.5, c[1] + 0.5))
-        x1, y1 = P((c[0] + 1.3, c[1] - 0.1))
-        d.rectangle([x0, y0, x1, y1], fill=(150, 44, 40))
+        x0, y0 = P((c[0] - 0.9, c[1] + 0.9))
+        x1, y1 = P((c[0] + 0.9, c[1] - 0.9))
+        d.ellipse([x0, y0, x1, y1], fill=(196, 186, 160))
+    for (x, y_, a, t) in CIFTLIK_YAPI:
+        yari = (0.32, 0.45, 0.42, 0.36)[t]
+        r = math.radians(a)
+        bak = np.array([-math.sin(r), math.cos(r)])
+        yan = np.array([bak[1], -bak[0]])
+        uzun, kisa = (yan * yari, bak * yari * 0.6) if t else (yan * 0.3, bak * 0.3)
+        k = [np.array([x, y_]) + uzun * s1 + kisa * s2 for s1, s2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        d.polygon([P(q) for q in k], fill=((170, 96, 70), (150, 44, 40), (120, 120, 126), (160, 160, 164))[t])
     # şehir yolları: önce kenar (kaldırım), sonra asfalt; sınıfa göre genişlik (kare × Z)
     GENISLIK = {ANA: 0.80, CADDE: 0.62, SOKAK: 0.46, ARA: 0.30}
     for sinif in (ARA, SOKAK, CADDE, ANA):

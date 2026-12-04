@@ -1232,10 +1232,17 @@ namespace KuryeTycoon
                 // Orman ve çalılar köy evlerine ve (plan kırsalı veriyorsa şehrin hemen dışındaki) yol boyu evlere girmesin
                 var kirDolu = new List<Vector2>(koyNoktalari);
                 if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
+                // u106: çiftlik avlusu yapıları (aşağıda kurulur): ağaç ve meyve bahçesi üstlerine düşmesin
+                var cyap = SehirPlani.CiftlikYapilari;
+                var ciftlikYapiNokta = new List<Vector2>();
+                if (CityMap.KirPlanli && cyap != null)
+                    for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
+                kirDolu.AddRange(ciftlikYapiNokta);
                 KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
-                foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
+                if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
+                else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
                 Cim.Kur(root, map, cimEvler);
             }
             int sira = 0;
@@ -1255,6 +1262,8 @@ namespace KuryeTycoon
                     AddBox(anchor, 0.3f, t.z, c, null, false, off, false);
                 }
             }
+            // u106: plan çiftlik avlularını veriyorsa her yapı türüne göre (çiftlik evi, ahır, ambar, sundurma) avluya dönük konur
+            if (CiftlikAvlulariniKur(rng)) return;
             foreach (var f in map.Farms)
             {
                 var off = new Vector2(f.x - anchor.x, f.y - anchor.y);
@@ -1273,6 +1282,37 @@ namespace KuryeTycoon
                 // Kırmızı ahır
                 AddBoxR(anchor, new Vector2(0.7f, 0.5f), 0.35f, new Color(0.62f, 0.22f, 0.18f), null, false, off + new Vector2(0.9f, 0.2f), false);
             }
+        }
+
+        static readonly string[] CiftlikHavuz = { "c_ev", "c_ahir", "c_ambar", "c_sundurma" };
+
+        /// <summary>
+        /// u106: plandaki çiftlik avlusu yapıları (SehirPlani.CiftlikYapilari): tur 0 çiftlik evi (havuz c_ev, yoksa ucra),
+        /// 1 ahır (c_ahir), 2 ambar / samanlık (c_ambar), 3 sundurma (c_sundurma); yoksa eski çiftlik havuzu. Her biri planın
+        /// verdiği yöne (avluya) bakar, arsa zemini atılmış kır sürümüyle. Yapı yoksa false (eski usul çiftlik).
+        /// </summary>
+        bool CiftlikAvlulariniKur(System.Random rng)
+        {
+            var cy = SehirPlani.CiftlikYapilari;
+            if (!CityMap.KirPlanli || !UsePack || cy == null || cy.Sayi == 0 || cy.tur == null) return false;
+            var anchor = CityMap.I != null ? CityMap.I.HQTile : Vector2Int.zero;
+            int n = 0;
+            for (int i = 0; i < cy.Sayi && i < cy.tur.Length; i++)
+            {
+                int tur = Mathf.Clamp(cy.tur[i], 0, 3);
+                var havuz = BolgeHavuzu(CiftlikHavuz[tur]);
+                if (havuz == null && tur == 0) havuz = BolgeHavuzu("ucra");
+                if (havuz == null) havuz = ownFarm;
+                if (havuz == null || havuz.Length == 0) continue;
+                var q = new Vector2(cy.x[i], cy.y[i]);
+                if (CityMap.KirNehirYakin(q, 0.5f)) continue;
+                float aci = cy.aci != null && i < cy.aci.Length ? cy.aci[i] : 180f;
+                var prefab = AtolyeUretici.KirSurumu(havuz[rng.Next(havuz.Length)]);
+                AddPrefab(prefab, anchor, OwnFootprint(prefab, tur == 0 ? 0.85f : 0.95f), aci, null, q - anchor, 0f, false, true);
+                n++;
+            }
+            if (n > 0) Debug.Log($"Kurye Tycoon: kırda {SehirPlani.Ciftlikler?.Sayi ?? 0} çiftlik avlusu, {n} çiftlik yapısı (plandan).");
+            return n > 0;
         }
 
         /// <summary>
@@ -1412,7 +1452,10 @@ namespace KuryeTycoon
                     if (CityMap.KirNehirYakin(q, 0.6f)) continue;
                     float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
                     bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
-                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)]) : KirEvi(rng, evler);   // u102
+                    // u106: köy evleri köy havuzundan (taş kulübe, Tudor, beyaz, tuğla ikiz, büyük taş ev); arada kır evi
+                    var koyHavuz = BolgeHavuzu("koy");
+                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)])
+                               : koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
                     AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
                     koyNoktalari.Add(q);
                     banliyoEvleri.Add(q);
