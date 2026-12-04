@@ -44,6 +44,8 @@ namespace KuryeTycoon
 
         bool hudV2Uygulanan;
         float v2PencereAlt = 206f;
+        /// <summary>v2: harita araçları satırının üst kenarı (ekran y); lejant bunun üstünde açılır.</summary>
+        float v2AracUst = 600f;
 
         /// <summary>Pencerenin altında bırakılan boşluk: klasikte harita araçları (56), v2'de menü tepsisi ve harita araçları.</summary>
         float PencereAlt => HudV2 ? v2PencereAlt : 56f;
@@ -348,6 +350,7 @@ namespace KuryeTycoon
             // Klasikte sol çubuk en altta (şerit ve logo üstünde); v2'de tepsi pencerenin arkasındaki şeridin üstünde durmalı
             if (v2) dockKok.PlaceInFront(uiHaritaBosluk); else dockKok.SendToBack();
             aracKok.style.left = v2 ? 20f : DockW + 10f;
+            if (!v2) aracKok.style.maxWidth = StyleKeyword.Null;
             hedefKok.style.left = v2 ? 14f : DockW + 10f;   // v2: plaket, tepsi ve harita araçlarıyla aynı 14 px sol kenar
             (v2 ? v2HizYeri : ustKok).Add(ustHiz);   // hız düğmeleri: üst çubuk <-> durum panelinin alt şeridi
             U.Goster(v2Durum, v2);
@@ -383,9 +386,8 @@ namespace KuryeTycoon
 
             // ---- yerler (her karede: kurye telefonu kayarak açılır)
             float dockH = V2Olcu(dockKok.layout.height, 146f), dockW = V2Olcu(dockKok.layout.width, 560f);
-            float aracAlt = 12f + dockH + 8f;
-            aracKok.style.bottom = aracAlt;
-            v2PencereAlt = aracAlt + V2Olcu(aracKok.layout.height, 40f) + 8f;
+            // Pencereler menü tepsisinin üstünde biter (harita araçları u115'ten beri altta, ortada)
+            v2PencereAlt = 12f + dockH + 8f;
             pencereKok.style.bottom = v2PencereAlt;
 
             // Sağda kurye telefonu / bina kartı açıksa panel soluna kayar (sığıyorsa)
@@ -393,6 +395,19 @@ namespace KuryeTycoon
             float sagKart = SagKartGenisligi;
             float sag = sagKart > 0f && sw - sagKart - panelW > 14f + dockW + 8f ? sagKart : 14f;
             v2Durum.style.right = sag;
+
+            // Harita araçları (u115): ekranın altında, menü tepsisi ile durum paneli arasındaki boşluğun tam ortasında,
+            // tepsiyle dikeyde ortalı. Boşluk darsa iki satıra sarar (asla tepsiye ya da panele binmez).
+            {
+                float bosSol = 14f + dockW + 12f, bosSag = sw - sag - panelW - 12f;
+                float bosW = Mathf.Max(120f, bosSag - bosSol);
+                if (aracKok.style.maxWidth != bosW) aracKok.style.maxWidth = bosW;
+                float aw = Mathf.Min(V2Olcu(aracKok.layout.width, 520f), bosW);
+                float ah = V2Olcu(aracKok.layout.height, 46f);
+                aracKok.style.left = bosSol + Mathf.Max(0f, (bosW - aw) / 2f);
+                aracKok.style.bottom = 12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f);
+                v2AracUst = sh - (12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f) + ah);
+            }
             float ustAlt = 12f + panelH + 10f;
             olayKok.style.right = sag;
             olayKok.style.bottom = ustAlt;

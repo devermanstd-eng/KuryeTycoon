@@ -256,6 +256,12 @@ namespace KuryeTycoon
         {
             float w = 250f, h = LegendItems * 19f + 34f;
             float x = panelOpen ? WindowRect(sh).xMax + 10f : DockW + 10f;
+            if (HudV2 && aracKok != null && aracKok.worldBound.width > 1f)
+            {
+                // v2 (u115): lejant, ortadaki harita araçları satırının üstünde, satırın sol kenarında açılır
+                float ax = Mathf.Max(x, aracKok.worldBound.x);
+                return new Rect(ax, v2AracUst - 8f - h, w, h);
+            }
             return new Rect(x, sh - (HudV2 ? PencereAlt : 52f) - h, w, h);
         }
 

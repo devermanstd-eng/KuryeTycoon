@@ -114,7 +114,7 @@ namespace KuryeTycoon
             {
                 var r = LegendRect(UiEkranYuksekligi);
                 if (Mathf.Abs(lejantKok.resolvedStyle.left - r.x) > 0.5f) lejantKok.style.left = r.x;
-                lejantKok.style.bottom = HudV2 ? PencereAlt + 2f : 52f;   // v2: menü tepsisi ve harita araçlarının üstünde
+                lejantKok.style.bottom = HudV2 ? UiEkranYuksekligi - r.yMax : 52f;   // v2: ortadaki harita araçlarının üstünde (LegendRect)
                 if (lejantMerkezRenk != null) U.Zemin(lejantMerkezRenk, CompanyProfile.Primary);
             }
 

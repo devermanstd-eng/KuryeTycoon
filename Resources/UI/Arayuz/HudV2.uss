@@ -937,3 +937,10 @@
 /* u114: dükkân kartında açık/kapalı ve sözleşme hapları */
 .bina-haplar { margin-top: 5px; }
 .bina-hap { font-size: 12px; padding: 2px 9px 2px 9px; border-radius: 10px; margin-right: 6px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- harita araçları altta ortada (u115) */
+/* Yer koddan (UiHudV2Yenile): tepsi ile durum paneli arasındaki boşluğun ortası; dar ekranda satır sarar */
+.hud-v2 .harita-arac { flex-wrap: wrap; justify-content: center; align-items: center; }
+.hud-v2 .harita-arac > .arac-grup { margin-top: 4px; margin-bottom: 4px; }
+/* Katman notu satırı genişletmesin: satırın üstünde, ortada */
+.hud-v2 .harita-arac > .katman-not { position: absolute; bottom: 100%; margin-bottom: 8px; align-self: center; }
