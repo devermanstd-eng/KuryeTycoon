@@ -327,6 +327,7 @@ namespace KuryeTycoon
                     {
                         var p = bas + new Vector2(i * 0.5f, j * 0.5f);
                         if (CityMap.KirYoluYakin(p, 0.4f) || CityMap.KirNehirYakin(p, 0.4f)) continue;
+                        if (!Bos(p)) continue;   // u106: çiftlik avlusunun yapıları ve köy evleri
                         if (rng.NextDouble() < 0.1) continue;
                         agacCesit = rng.Next(3); kartCarpan = 0.8f;
                         Meyve(new Vector3(p.x, p.y, Z(p)), 0.85f + (float)rng.NextDouble() * 0.3f);

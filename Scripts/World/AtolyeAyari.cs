@@ -45,6 +45,9 @@ namespace KuryeTycoon
                  "paletine (Pastel gölgelendiricisi) geçer; organik zeminin dokusu ve çim tutamları da pastel tonlara döner. " +
                  "Yol ağı ve geometri aynı kalır. Kapalıyken eski görünüm.")]
         public bool oyundaPastelZemin = false;
+        [Tooltip("Yaşayan şehir (yalnız görsel): figür geçerken kapı kanatları açılır, konut pencerelerinin bir kısmı saate ve havaya göre " +
+                 "açılır, kameraya yakın evlerde sakinler sabah çıkar, akşam döner, kuryeyi kapıda karşılar. Kapalıyken hepsi durur.")]
+        public bool canliKapiPencere = true;
 
         [Header("Karikatür tarzı (u98)")]
         [Tooltip("Bina Atölyesi modelleri (binalar, yollar, donatılar: Pastel gölgelendiricisinin çizdiği her şey) karikatür / cel " +
@@ -140,6 +143,7 @@ namespace KuryeTycoon
         }
 
         public static bool PastelZemin => Al() != null && Al().oyundaPastelZemin;
+        public static bool CanliKapiPencere => Al() == null || Al().canliKapiPencere;
 
         // Zemin malzemesi adının başı → pastel karşılığı (uzun önek önce). Yol parçalarının ve parkların malzemeleri adla eşlenir.
         static readonly string[,] PastelEsleme =

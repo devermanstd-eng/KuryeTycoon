@@ -26,6 +26,9 @@ namespace KuryeTycoon
         public bool[] gecit = new bool[0];
         public string[] mobilya = new string[0];
         public int kapiHucre = -1, kasaHucre = -1;
+        /// <summary>u101: konut sırasındaki ek kapıların eşikleri (model x, y) ve ana kapının eşik kotu (basamaklı kapıda &gt; 0).</summary>
+        public Vector2[] ekKapi = new Vector2[0];
+        public float esikZ;
 
         public const float KoridorY = -0.7f, CalisanY = 1.05f, KepenkKok = 2.3f;
 

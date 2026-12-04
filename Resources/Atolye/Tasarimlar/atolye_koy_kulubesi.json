@@ -1,0 +1,140 @@
+{
+ "ad": "koy_kulubesi",
+ "bolge": "koy",
+ "tohum": 613,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 10,
+   "cati": 8,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_baca",
+   "x": 4.2,
+   "y": 3.0,
+   "aci": 90,
+   "olcek": 0.9,
+   "renk": 0
+  },
+  {
+   "ad": "cicek_obegi",
+   "x": -2.6,
+   "y": -4.6,
+   "aci": 0,
+   "olcek": 1.0,
+   "renk": 1
+  },
+  {
+   "ad": "cicek_obegi",
+   "x": 2.6,
+   "y": -4.4,
+   "aci": 30,
+   "olcek": 1.0,
+   "renk": 3
+  },
+  {
+   "ad": "agac_meyve_3",
+   "x": -5.0,
+   "y": 5.2,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

@@ -312,15 +312,6 @@ namespace KuryeTycoon
                                   "(müşteri ücreti ödedi, yemek kuryenin oldu).");
         }
 
-        static CustomerType RandomCustomerType()
-        {
-            float r = Random.value;
-            if (r < 0.55f) return CustomerType.Normal;
-            if (r < 0.75f) return CustomerType.Aceleci;
-            if (r < 0.90f) return CustomerType.Comert;
-            return CustomerType.Zor;
-        }
-
         /// <summary>
         /// Wolt gibi yoğunluk modu: bekleyen sipariş boştaki kuryeleri çok aşarsa uygulama müşteriye
         /// "yoğunluk var, teslimat uzun sürebilir" gösterir; bir kısmı hiç sipariş vermez, vazgeçenlerin dörtte biri uygulamaya
@@ -406,6 +397,7 @@ namespace KuryeTycoon
             int dist = Mathf.Max(1, map.FindPath(shop.door, custDoor).Count - 1);
 
             int basket = GameData.Round10(Random.Range(shop.def.basketMin, shop.def.basketMax));
+            basket = GameData.Round10(basket * Muhit.SepetCarpani(custTile));   // u100: zengin muhitte sepet büyük
             // Sepet gerçek ürünlerden oluşur (menüden); tutar ürünlerin toplamı
             var items = Menus.Generate(shop.def, basket);
             basket = Mathf.Max(shop.def.basketMin / 2, Menus.Sum(items));
@@ -498,7 +490,7 @@ namespace KuryeTycoon
                 shop = shop,
                 customerTile = custTile,
                 customerDoor = custDoor,
-                customerType = RandomCustomerType(),
+                customerType = Muhit.MusteriTuru(custTile),   // u100: zengin muhitte cömert müşteri daha çok
                 addressIssue = RandomAddressIssue(),
                 basket = basket,
                 distance = dist,
@@ -952,11 +944,13 @@ namespace KuryeTycoon
             if (badWeather) chance *= 1.5f;           // "bu havada geldin, sağ ol"
             if (h >= 22 || h < 6) chance *= 1.3f;     // gece teslimatı
             if (o.IsHeavy) chance *= 1.5f;            // ağır paketi kapıya kadar taşıdı
+            chance *= Muhit.BahsisSansCarpani(o.customerTile);   // u100: villa muhiti ve ücra ev
 
             if (Random.value >= Mathf.Min(0.95f, chance)) return;
 
             float max = o.customerType == CustomerType.Comert ? 1500f : 800f;
             if (o.basket > 15000) max += 500f;
+            max += Muhit.BahsisTavanEki(o.customerTile);
             o.tip = Mathf.RoundToInt(Random.Range(200f, max) / 50f) * 50;
 
             if (o.cashPay)
@@ -971,7 +965,7 @@ namespace KuryeTycoon
             c.morale = Mathf.Min(1f, c.morale + (o.tip >= 800 ? 0.02f : 0.01f));
             if (o.tip >= 2000)   // 5 €'dan büyük bahşiş haber akışına düşer; küçükleri gün sonu raporunda
             {
-                string why = badWeather ? " (kötü havada geldiği için)" : (o.IsHeavy ? " (ağır paketi kapıya taşıdığı için)" : "");
+                string why = badWeather ? " (kötü havada geldiği için)" : (o.IsHeavy ? " (ağır paketi kapıya taşıdığı için)" : Muhit.Neden(o.customerTile));
                 EventManager.I.Notify($"{c.ShortName} müşteriden {GameData.Ft(o.tip)} bahşiş aldı{why}!");
             }
         }

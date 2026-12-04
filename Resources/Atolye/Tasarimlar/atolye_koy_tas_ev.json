@@ -1,0 +1,159 @@
+{
+ "ad": "koy_tas_ev",
+ "bolge": "koy",
+ "tohum": 631,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 11,
+   "cati": 9,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 0.0,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_baca",
+   "x": -1.4,
+   "y": 3.0,
+   "aci": 180,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_mese_1",
+   "x": -5.0,
+   "y": 5.0,
+   "aci": 0,
+   "olcek": 0.75,
+   "renk": 0
+  },
+  {
+   "ad": "cali_ortanca",
+   "x": 4.0,
+   "y": -1.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

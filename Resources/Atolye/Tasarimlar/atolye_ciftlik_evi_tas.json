@@ -1,0 +1,169 @@
+{
+ "ad": "ciftlik_evi_tas",
+ "bolge": "c_ev",
+ "tohum": 596,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "tas_baca",
+   "x": -4.2,
+   "y": 0.0,
+   "aci": -90,
+   "olcek": 1.15,
+   "renk": 0
+  },
+  {
+   "ad": "tas_baca",
+   "x": 4.2,
+   "y": 0.0,
+   "aci": 90,
+   "olcek": 1.15,
+   "renk": 0
+  },
+  {
+   "ad": "kuyu",
+   "x": -5.0,
+   "y": -4.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "sebze_bahcesi",
+   "x": 0.0,
+   "y": 5.4,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_meyve_1",
+   "x": 5.2,
+   "y": 5.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "saksi_fici",
+   "x": 2.6,
+   "y": -2.2,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

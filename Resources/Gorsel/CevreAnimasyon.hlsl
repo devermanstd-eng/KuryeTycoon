@@ -14,6 +14,13 @@
 //      6 Akış   : su — aşağı akan dalga, yüzeyde hafif çalkantı                 zw = —
 //      7 Döner  : atlıkarınca — düşey eksen çevresinde döner (normal de döner)  zw = eksen (x, z)
 //      8 Sark   : asılı bez (tente eteği, flama ipi) — üst kenarı sabit         zw = (üst y, 0)
+//      9 Kanat  : açılan kapı / pencere kanadı (u101, "Yaşayan şehir")           zw = (değer + 32 + 64 × kod, ikinci değer)
+//                 kod 0 / 1 kapı menteşesi (+ / − yön; değer, ikinci = menteşe x, z) · 2 / 3 pencere menteşesi ·
+//                 4 giyotin alt kanat (değer = yukarı yol, ikinci = pencerenin rastgele sayısı) · 5 kayar kapı
+//                 (değer, ikinci = kayma x, z) · 6 perde (değer = askı y, ikinci = pencerenin rastgele sayısı).
+//                 Kapılar _KuryeKapi dizisindeki (dünya konumu, açıklık) kayıtlarına 1,5 m'den yakınsa açılır
+//                 (YasayanSehir.KapiAc: figür geçerken); pencereler _KuryePencere (açık pencere oranı: saat ve hava)
+//                 kendi rastgele sayısını geçince açılır. İkisi de 0 iken köşe yerinden oynamaz (kapalı hâl aynı).
 //  • Model uzayı: metre, Y yukarı (AtolyeKurucu.Unity). Rüzgârın gücü ve yönü Diorama'dan (hava durumuna göre):
 //    _KuryeSalinim (tepe salınımı, dünya birimi), _KuryeRuzgarYon (dünya xy), _KuryeRuzgar (0 sakin … 1 fırtına).
 //  • Uzakta söner (kameraya dünya uzaklığı; kare): titreşim ve su 16 → 34, eğilme ve bayrak 40 → 80. Dönme sönmez.
@@ -29,10 +36,78 @@ float4 _KuryeRuzgarYon;
 float _KuryeRuzgar;
 // _PastelKis: bu dosyayı içeren gölgelendiricide (Pastel.shader, PastelCizgi.shader) #include'dan ÖNCE bildirilir
 
+// ---- 9 Kanat (u101): açılan kapı ve pencereler. Sabitler: Scripts/World/YasayanSehir.cs (C#), pastel_parcalar.py (KAPI_ACI, PENCERE_ACI)
+#define KURYE_KAPI_SAYISI 8
+float4 _KuryeKapi[KURYE_KAPI_SAYISI];              // xyz: kapının dünya konumu, w: açıklık (0 kapalı … 1 açık)
+float _KuryePencere;                               // açık pencere oranı (0: hepsi kapalı)
+
+void CA_Kanat(inout float3 po, inout float3 no, float2 ab)
+{
+    float kod = floor(ab.x / 64.0);
+    float deger = ab.x - kod * 64.0 - 32.0;
+    float acik = 0.0;
+    if (kod < 1.5 || (kod > 4.5 && kod < 5.5))
+    {
+        // kapı: yakınındaki kayıt kadar açık (kanadın bütün köşeleri aynı kaydı görür: yarıçap 1,5 m)
+        for (int i = 0; i < KURYE_KAPI_SAYISI; i++)
+        {
+            float4 kapi = _KuryeKapi[i];
+            float3 ko = mul(GetWorldToObjectMatrix(), float4(kapi.xyz, 1.0)).xyz;
+            float2 fark = po.xz - ko.xz;
+            if (kapi.w > 0.0 && dot(fark, fark) < 2.25) acik = max(acik, kapi.w);
+        }
+    }
+    else if (_KuryePencere > 0.0)
+    {
+        // pencere: binadan binaya ve pencereden pencereye değişen eşik; uzakta kapalı
+        float3 kok = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+        float h = kod < 3.5 ? frac(sin(dot(float2(deger, ab.y), float2(12.9898, 78.233))) * 43758.5453) : ab.y;
+        h = frac(h + dot(kok.xy, float2(0.371, 0.713)));
+        acik = saturate((_KuryePencere - h) * 6.0);
+        acik *= 1.0 - smoothstep(30.0, 60.0, distance(kok, _WorldSpaceCameraPos.xyz));
+    }
+    if (acik <= 0.0) return;
+    acik = acik * acik * (3.0 - 2.0 * acik);
+
+    if (kod < 3.5)
+    {
+        // menteşe: düşey eksen çevresinde döner (kapı içeri 1,48 rad; pencere dışarı 1,05 rad); tek kod ters yön
+        float aci = (kod < 1.5 ? 1.48 : 1.05) * acik;
+        if (frac(kod * 0.5) > 0.25) aci = -aci;
+        float sn, cs;
+        sincos(aci, sn, cs);
+        float2 mnt = float2(deger, ab.y);
+        float2 d = po.xz - mnt;
+        po.xz = mnt + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+        no.xz = float2(no.x * cs - no.z * sn, no.x * sn + no.z * cs);
+    }
+    else if (kod < 4.5)
+    {
+        po.y += deger * acik;                      // giyotin alt kanat: yukarı kayar
+    }
+    else if (kod < 5.5)
+    {
+        po.xz += float2(deger, ab.y) * acik;       // kayar kapı
+    }
+    else
+    {
+        // perde: askıdan aşağı doğru dışarı (yüzün normali yönünde) savrulur
+        float w6 = saturate((deger - po.y) / 0.5);
+        float t6 = _Time.y;
+        float dal6 = 0.55 + 0.45 * sin(t6 * 3.1 + po.x * 2.3 + po.z * 1.9 + ab.y * 40.0) + 0.3 * sin(t6 * 5.3 + po.y * 4.0 + ab.y * 17.0);
+        po += no * (max(dal6, 0.0) * (0.06 + 0.16 * saturate(_KuryeRuzgar)) * w6 * acik);
+    }
+}
+
 void CA_Uygula(inout float3 po, inout float3 no, float alfa, float2 ab)
 {
     float mf = (1.0 - alfa) * 10.625;              // 255 / 24
     if (mf < 0.5) return;
+    if (mf > 8.5)
+    {
+        CA_Kanat(po, no, ab);
+        return;
+    }
 
     float t = _Time.y;
     float3 p0 = po;

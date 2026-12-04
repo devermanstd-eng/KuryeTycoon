@@ -2495,3 +2495,7 @@ Button.dg.anamenu-yeni { margin: 0 0 0 12px; flex-shrink: 0; }
 /* u102: haftalık hedef kutusundaki ölçüler koddan (satır içi) buraya alındı; HUD v2 (HudV2.uss) bunları ezer */
 .hedef-cubuk { height: 4px; margin-left: 22px; margin-top: 4px; }
 .hedef-ek { margin-top: 6px; margin-left: 22px; }
+/* ---------------------------------------------------------------- u98: yuvaya bağlı tecrübe (kayıtlar ekranı) */
+.kurulum-kayit-tecrube { flex-direction: row; align-items: center; margin-left: auto; padding-left: 12px; }
+.kurulum-kayit-tecrube-yazi { font-size: 13px; color: rgb(242, 196, 84); margin: 0 8px 0 4px; white-space: nowrap; }
+Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
