@@ -1540,7 +1540,6 @@ namespace KuryeTycoon
             mr.receiveShadows = true;
             mr.sortingOrder = -20;
             map.Kir3DZemin();   // 2D çayır ve tarlalar gizlenir (sadece kar yağınca beyaz örtü olarak görünür)
-            KirPus.Kur();       // u119: şehirden uzaklaştıkça saate uyan pus; zeminin ötesi aynı renk
         }
 
         static void KirDokuAta(Texture2D t)

@@ -78,9 +78,6 @@ namespace KuryeTycoon
 
         Rect viewportRect = new Rect(0, 0, 1, 1);
 
-        /// <summary>1 = açılı (3D) görünüm, 0 = düz harita; geçişte arada. Kır pusu buna göre güçlenir / yalnız kenarda kalır.</summary>
-        public float Acili01 => angled;
-
         void Awake()
         {
             I = this;
@@ -184,7 +181,7 @@ namespace KuryeTycoon
             }
 
             cam.rect = viewportRect;
-            // u119: en uzak yakınlık yine "bütün şehir sığar" (0). Zeminin dışı kır pusunun rengiyle (KirPus) kaplanır.
+            // u119: en uzak yakınlık yine "bütün şehir sığar" (0). Zeminin ötesinde kamera arka planı (koyu kır tonu) görünür.
             if (targetZoom < 0f) targetZoom = 0f;
             float k = 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime);
             Zoom = Mathf.Lerp(Zoom, targetZoom, k);
@@ -295,7 +292,7 @@ namespace KuryeTycoon
         /// <summary>
         /// Odağı sınırlar. Zemine sığan yakınlıkta (u118) iz kır zemininin içinde kalır. u119: daha uzakta iz zemine sığmaz;
         /// izin verilen aralık o yakınlıktaki aralıktan "bütün şehir" odağına (FitCenter) doğru yumuşakça daralır: en uzakta
-        /// şehir ortada ve tam görünür, zeminin dışını pus kaplar. Aralık yakınlıkla sürekli değişir (sıçrama yok).
+        /// şehir ortada ve tam görünür, zeminin ötesinde koyu kır tonu arka plan. Aralık yakınlıkla sürekli değişir (sıçrama yok).
         /// </summary>
         Vector2 ZeminIcinde(Camera cam, Vector2 f, float zoom)
         {

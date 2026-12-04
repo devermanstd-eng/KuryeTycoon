@@ -445,7 +445,8 @@ namespace KuryeTycoon
             U.Goster(v2Mesaj, mesajGor);
             if (mesajGor)
             {
-                v2Mesaj.style.right = sag + (olayGor ? V2Olcu(olayKok.layout.width, 400f) + 10f : 4f);
+                // u121: sağ kenarı durum panelinin sağ kenarıyla hizalı (Dikkat kartı varsa onun solunda); ekran içinde
+                v2Mesaj.style.right = Mathf.Max(14f, sag + (olayGor ? V2Olcu(olayKok.layout.width, 400f) + 10f : 0f));
                 v2Mesaj.style.bottom = ustAlt;
             }
 

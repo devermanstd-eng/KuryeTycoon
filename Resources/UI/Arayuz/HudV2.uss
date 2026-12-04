@@ -245,7 +245,8 @@
     transition-property: translate;
     transition-duration: 0.1s;
 }
-.v2-mesaj-3d { position: absolute; left: 5px; top: -4px; width: 46px; height: 46px; transition-property: translate; transition-duration: 0.1s; }
+/* u121: düz (eğik olmayan) zarf, beyaz diskin tam ortasında */
+.v2-mesaj-3d { position: absolute; left: 7px; top: 7px; width: 42px; height: 42px; rotate: 0deg; transition-property: translate; transition-duration: 0.1s; }
 .v2-mesaj:hover .v2-mesaj-disk, .v2-mesaj:hover .v2-mesaj-3d { translate: 0 -3px; }
 .v2-mesaj:active .v2-mesaj-disk, .v2-mesaj:active .v2-mesaj-3d { translate: 0 4px; }
 .v2-rozet {
