@@ -408,6 +408,17 @@ namespace KuryeTycoon
                 aracKok.style.bottom = 12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f);
                 v2AracUst = sh - (12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f) + ah);
             }
+            // Harita katmanı menüsü satırın tamamının üstünde açılır (satır sarınca ilk satırın üstüne binmesin) ve
+            // durum paneline taşmaz
+            if (heatMenuOpen && katmanMenu != null && katmanMenu.parent != null && aracKok.worldBound.height > 1f)
+            {
+                var g3 = katmanMenu.parent.worldBound;
+                float alt = g3.yMax - aracKok.worldBound.y + 8f;
+                if (Mathf.Abs(katmanMenu.resolvedStyle.bottom - alt) > 0.5f) katmanMenu.style.bottom = alt;
+                float mw = V2Olcu(katmanMenu.layout.width, 236f);
+                float sol = Mathf.Min(0f, (sw - sag - panelW - 12f) - (g3.x + mw));
+                if (Mathf.Abs(katmanMenu.resolvedStyle.left - sol) > 0.5f) katmanMenu.style.left = sol;
+            }
             float ustAlt = 12f + panelH + 10f;
             olayKok.style.right = sag;
             olayKok.style.bottom = ustAlt;

@@ -260,6 +260,9 @@ namespace KuryeTycoon
             {
                 // v2 (u115): lejant, ortadaki harita araçları satırının üstünde, satırın sol kenarında açılır
                 float ax = Mathf.Max(x, aracKok.worldBound.x);
+                // Katman menüsü de açıksa lejant onun üstünde (dar ekranda ikisi üst üste binmesin)
+                if (heatMenuOpen && katmanMenu != null && katmanMenu.worldBound.height > 1f)
+                    return new Rect(Mathf.Max(x, katmanMenu.worldBound.x), katmanMenu.worldBound.y - 8f - h, w, h);
                 return new Rect(ax, v2AracUst - 8f - h, w, h);
             }
             return new Rect(x, sh - (HudV2 ? PencereAlt : 52f) - h, w, h);
