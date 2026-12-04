@@ -196,7 +196,15 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ kurulum
 
-        VisualElement v2Durum, v2PazarCip, v2Mesaj, v2MesajDisk, v2HizYeri;
+        VisualElement v2Durum, v2PazarCip, v2Mesaj, v2MesajDisk, v2HizYeri, v2KarSimge, v2TakvimSimge, v2HavaSimge;
+        Label v2TakvimGun;
+        PazarPastasi v2Pasta;
+        readonly List<PazarPastasi.Dilim> v2PastaDilim = new List<PazarPastasi.Dilim>();
+
+        /// <summary>Yalnız deneme (editör menüsü Kurye Tycoon > Deneme: HUD): kâr simgesinin işaretini (+1 / −1) ve pastanın
+        /// payını (0..1) zorlar; 0 ve −1 = gerçek değer. Kayda girmez, oyunun hesabını değiştirmez.</summary>
+        public static int DenemeKarIsareti;
+        public static float DenemePazarPayi = -1f;
         Label v2Kasa, v2KasaAlt, v2Kar, v2KarAlt, v2Itibar, v2Kurye, v2KuryeAlt, v2Pazar, v2PazarAlt, v2Saat, v2Tarih, v2Hava, v2Seri, v2MesajRozet;
         readonly VisualElement[] v2Yildizlar = new VisualElement[5];
         const float V2Yildiz = 20f;
@@ -233,7 +241,7 @@ namespace KuryeTycoon
             U.Gecirgen(ust, "v2d-ayrac");
             var kar = U.Tikla(U.El(ust, "v2d-kar"), () => SekmeyeGit(Tab.Gelistirmeler));
             Ipucu(kar, gKar.ipucu);
-            V2Simge(kar, "kar", "v2d-kar-3d");
+            v2KarSimge = V2Simge(kar, "kar", "v2d-kar-3d");       // kâr eksiyse "kar_eksi" (kırmızı aşağı ok)
             var karYazi = U.Gecirgen(kar, "kolon");
             v2Kar = U.Kalin(karYazi, "", "v2d-kar-deger");
             v2KarAlt = U.Kalin(karYazi, "", "v2d-altyazi");
@@ -261,7 +269,11 @@ namespace KuryeTycoon
 
             v2PazarCip = U.Tikla(U.El(orta, "v2d-cip", "son", "tiklanir"), () => SekmeyeGit(Tab.Dukkanlar));
             Ipucu(v2PazarCip, gPazar.ipucu);
-            V2Simge(v2PazarCip, "pazar", "v2d-cip-3d");
+            // Pazar payı: sabit simge yerine payla gerçekten büyüyüp küçülen pasta (PazarPastasi, Painter2D)
+            v2Pasta = new PazarPastasi();
+            v2Pasta.AddToClassList("v2d-cip-3d");
+            v2Pasta.AddToClassList("v2d-pasta");
+            v2PazarCip.Add(v2Pasta);
             var pazarYazi = U.Gecirgen(v2PazarCip, "kolon");
             v2Pazar = U.Kalin(pazarYazi, "", "v2d-cip-deger");
             v2PazarAlt = U.Kalin(pazarYazi, "", "v2d-altyazi");
@@ -269,12 +281,14 @@ namespace KuryeTycoon
             var alt = U.Gecirgen(v2Durum, "v2d-alt");
             var zaman = U.El(alt, "v2d-zaman");
             Ipucu(zaman, gZaman.ipucu);
-            V2Simge(zaman, "takvim", "v2d-zaman-3d");
+            // Takvim: numarasız sayfa; ayın günü üstüne yazıyla konur (her gün değişir)
+            v2TakvimSimge = V2Simge(zaman, "takvim_sayfa", "v2d-zaman-3d");
+            v2TakvimGun = U.Kalin(v2TakvimSimge, "", "v2d-takvim-gun");
             var zamanYazi = U.Gecirgen(zaman, "kolon");
             v2Saat = U.Kalin(zamanYazi, "", "v2d-saat");
             v2Tarih = U.Kalin(zamanYazi, "", "v2d-altyazi");
             U.Gecirgen(zaman, "v2d-ayrac-ince");
-            V2Simge(zaman, "hava", "v2d-hava-3d");
+            v2HavaSimge = V2Simge(zaman, "hava_gunesli", "v2d-hava-3d");   // hava değişince türüne göre (V2HavaSimgesi)
             v2Hava = U.Kalin(zaman, "", "v2d-hava");
             U.Gecirgen(alt, "bosluk");
             v2HizYeri = U.Gecirgen(alt, "v2d-hiz-yeri");
@@ -403,7 +417,10 @@ namespace KuryeTycoon
             U.Renk(v2KasaAlt, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
             U.Metin(v2Kar, gKar.deger.text);
             U.Metin(v2KarAlt, gKar.alt.text);
-            U.Renk(v2Kar, Buyume.OrtalamaNet(7) < 0 ? V2KirmiziYazi : V2Yesil);
+            long karOrt = Buyume.OrtalamaNet(7);
+            bool karEksi = DenemeKarIsareti != 0 ? DenemeKarIsareti < 0 : karOrt < 0;
+            U.Renk(v2Kar, karEksi ? V2KirmiziYazi : V2Yesil);
+            V2Resim(v2KarSimge, karEksi ? "kar_eksi" : "kar");
 
             float itibar = CompanyProfile.Reputation;
             U.Metin(v2Itibar, gItibar.deger.text);
@@ -427,6 +444,7 @@ namespace KuryeTycoon
             {
                 U.Metin(v2Pazar, gPazar.deger.text);
                 U.Metin(v2PazarAlt, gPazar.alt.text);
+                V2PastaYenile(prim);
             }
 
             U.Metin(v2Saat, gZaman.deger.text);
@@ -434,10 +452,51 @@ namespace KuryeTycoon
             int ayr = zamanAlt.IndexOf(" · ");
             U.Metin(v2Tarih, ayr >= 0 ? zamanAlt.Substring(0, ayr) : zamanAlt);
             U.Metin(v2Hava, ayr >= 0 ? zamanAlt.Substring(ayr + 3) : "");
+            var saat = GameClock.I;
+            if (saat != null) U.Metin(v2TakvimGun, saat.DayOfMonth.ToString());
+            var hava = WeatherSystem.I;
+            if (hava != null) V2Resim(v2HavaSimge, V2HavaSimgesi(hava.Current));
 
             bool seriVar = U.Gorunur(gSeri.kok);
             U.Goster(v2Seri, seriVar);
             if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
+        }
+
+        /// <summary>Hava türünün 3B simgesi (Resources/UI/Ikonlar/Hud3D/ic_hava_*.png).</summary>
+        static string V2HavaSimgesi(WeatherKind k)
+        {
+            switch (k)
+            {
+                case WeatherKind.Sicak: return "hava_sicak";
+                case WeatherKind.Bulutlu: return "hava_bulutlu";
+                case WeatherKind.Yagmurlu: return "hava_yagmurlu";
+                case WeatherKind.Soguk: return "hava_soguk";
+                case WeatherKind.Karli: return "hava_karli";
+                case WeatherKind.Firtina: return "hava_firtina";
+                default: return "hava_gunesli";
+            }
+        }
+
+        /// <summary>Pazar payı pastası: oyuncunun dilimi şirket renginde, rakipler kendi renklerinde, kalan gri.
+        /// Geçen haftanın teslimat verisi yoksa ("—") boş disk.</summary>
+        void V2PastaYenile(Color oyuncu)
+        {
+            var rv = RivalCompany.I;
+            if (v2Pasta == null || rv == null) return;
+            v2PastaDilim.Clear();
+            if (DenemePazarPayi >= 0f)
+            {
+                v2Pasta.Ayarla(Mathf.Clamp01(DenemePazarPayi), oyuncu, null);
+                return;
+            }
+            if (rv.myDeliveriesLastWeek + rv.deliveriesLastWeek == 0)
+            {
+                v2Pasta.Ayarla(-1f, oyuncu, null);
+                return;
+            }
+            foreach (var r in rv.Rakipler)
+                if (!r.satinAlindi) v2PastaDilim.Add(new PazarPastasi.Dilim { renk = r.renk, oran = rv.PayiOf(r) });
+            v2Pasta.Ayarla(rv.MarketShare, oyuncu, v2PastaDilim);
         }
 
         // ------------------------------------------------------------------ yüzen kutuların kenarı (bina kartı, lejant, ortadaki kutular)

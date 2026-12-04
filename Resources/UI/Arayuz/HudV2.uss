@@ -135,6 +135,22 @@
 .v2d-saat { font-size: 22px; color: rgb(42, 36, 69); white-space: nowrap; margin-bottom: -2px; }
 .v2d-ayrac-ince { width: 3px; height: 28px; border-radius: 2px; background-color: rgb(185, 207, 238); margin: 0 9px 0 9px; flex-shrink: 0; }
 .v2d-hava-3d { width: 36px; height: 36px; margin-right: 5px; }
+/* Takvim sayfasında ayın günü (u110): ic_takvim_sayfa.png'nin beyaz sayfası 256 px'te x 18–236, y 92–247 */
+.v2d-takvim-gun {
+    position: absolute;
+    left: 8%;
+    width: 84%;
+    top: 37%;
+    height: 59%;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: rgb(42, 36, 69);
+    white-space: nowrap;
+}
+/* Pazar payı pastası (PazarPastasi): boyutu .v2d-cip-3d'den, çizim kodda */
+.v2d-pasta { flex-shrink: 0; }
 .v2d-hava { font-size: 13.5px; color: rgb(42, 36, 69); white-space: nowrap; }
 .v2d-hiz-yeri { flex-direction: row; align-items: center; flex-shrink: 0; }
 .v2d-kasa-3d { position: absolute; left: -18px; top: -30px; width: 114px; height: 114px; rotate: -6deg; }

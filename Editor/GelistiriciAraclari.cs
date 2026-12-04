@@ -92,6 +92,31 @@ namespace KuryeTycoon.EditorTools
             WeatherSystem.I.Restore(WeatherKind.Gunesli);
             Debug.Log("Kurye Tycoon: hava güneşli (deneme)");
         }
+        // u110: her hava türü (HUD v2'deki hava simgesini denemek için)
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Sıcak")] static void HavaSicak() => Hava(WeatherKind.Sicak);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Bulutlu")] static void HavaBulutlu() => Hava(WeatherKind.Bulutlu);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Yağmurlu")] static void HavaYagmurlu() => Hava(WeatherKind.Yagmurlu);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Soğuk")] static void HavaSoguk() => Hava(WeatherKind.Soguk);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Karlı")] static void HavaKarli() => Hava(WeatherKind.Karli);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Fırtına")] static void HavaFirtina() => Hava(WeatherKind.Firtina);
+
+        static void Hava(WeatherKind k)
+        {
+            if (WeatherSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            WeatherSystem.I.Restore(k);
+            Debug.Log("Kurye Tycoon: hava " + WeatherSystem.Ad(k) + " (deneme)");
+        }
+
+        // u110: HUD v2 durum paneli denemesi (yalnız görüntü; oyunun hesabı ve kayıt değişmez)
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr eksi göster")] static void KarEksi() { GameUI.DenemeKarIsareti = -1; Debug.Log("Kurye Tycoon: kâr simgesi eksi (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr artı göster")] static void KarArti() { GameUI.DenemeKarIsareti = 1; Debug.Log("Kurye Tycoon: kâr simgesi artı (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %15")] static void Pay15() => Pay(0.15f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %50")] static void Pay50() => Pay(0.50f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %85")] static void Pay85() => Pay(0.85f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Gerçek değerlere dön")]
+        static void HudGercek() { GameUI.DenemeKarIsareti = 0; GameUI.DenemePazarPayi = -1f; Debug.Log("Kurye Tycoon: HUD gerçek değerler"); }
+        static void Pay(float p) { GameUI.DenemePazarPayi = p; Debug.Log("Kurye Tycoon: pazar payı pastası %" + (p * 100f).ToString("0") + " (deneme)"); }
+
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 11:00")] static void Saat11() => Saat(11f);
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 16:30")] static void Saat1630() => Saat(16.5f);
 
