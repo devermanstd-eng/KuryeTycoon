@@ -931,3 +931,6 @@
 .hud-v2 Button.dg.olay-secim { min-height: 46px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
 .hud-v2 Button.dg.modal-dg { height: 44px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
 .hud-v2 .menu-kart, .hud-v2 .onay-kart { padding: 20px 22px 22px 22px; }
+/* u114: vardiya raporunun üst karoları da beyaz ve yumuşak kenarlı */
+.hud-v2 .masa-karo { background-color: rgb(255, 255, 255); border-width: 2px; border-color: rgb(232, 222, 198); border-bottom-width: 4px; border-bottom-color: rgb(222, 208, 176); border-radius: 16px; }
+.hud-v2 .masa-karo-deger { color: rgb(42, 36, 69); }
