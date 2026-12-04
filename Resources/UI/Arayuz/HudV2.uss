@@ -86,12 +86,15 @@
     padding: 7px 7px 13px 7px;
 }
 .v2d-ust { flex-direction: row; align-items: center; padding: 9px 16px 8px 104px; }
-.v2d-kasa { flex-shrink: 0; }
+/* u111: kasa bloğu sola yaslı, değer değişince kâr ayracı yerinde kalır (aradaki boşluk esner); uzun tutar koddan küçülür */
+.v2d-kasa { flex-shrink: 1; min-width: 0; align-items: flex-start; overflow: hidden; }
 .v2d-etiket { font-size: 11px; letter-spacing: 1.2px; color: rgb(92, 86, 119); }
-.v2d-kasa-deger { font-size: 44px; color: rgb(42, 36, 69); margin-top: -5px; margin-bottom: -4px; white-space: nowrap; }
+.v2d-kasa-deger { font-size: 44px; color: rgb(42, 36, 69); margin-top: -3px; margin-bottom: 1px; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
+.v2d-kasa > .v2d-altyazi { margin-top: 0; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; }
 .v2d-altyazi { font-size: 11.5px; color: rgb(92, 86, 119); white-space: nowrap; }
 .v2d-ayrac { width: 3px; height: 52px; border-radius: 2px; background-color: rgb(234, 223, 197); margin: 0 14px 0 14px; flex-shrink: 0; }
 .v2d-kar { flex-direction: row; align-items: center; flex-shrink: 0; border-radius: 14px; padding: 4px 8px 4px 4px; }
+.v2d-kar > .kolon { min-width: 118px; }
 .v2d-kar:hover { background-color: rgb(244, 236, 216); }
 .v2d-kar-3d { width: 50px; height: 50px; margin-right: 8px; }
 .v2d-kar-deger { font-size: 26px; color: rgb(19, 107, 49); white-space: nowrap; }
@@ -101,7 +104,9 @@
     flex-direction: row;
     align-items: center;
     flex-grow: 1;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
     background-color: rgb(244, 236, 216);
     border-radius: 16px;
     border-top-width: 2px;
@@ -113,12 +118,20 @@
 .v2d-cip.son { margin-right: 0; }
 .v2d-cip.tiklanir:hover { background-color: rgb(250, 240, 208); }
 .v2d-cip-3d { width: 36px; height: 36px; margin-right: 7px; }
-.v2d-cip-deger { font-size: 19px; color: rgb(42, 36, 69); white-space: nowrap; }
-.v2d-itibar-deger { font-size: 24px; color: rgb(42, 36, 69); margin-left: 8px; white-space: nowrap; }
+.v2d-cip-deger { font-size: 19px; color: rgb(42, 36, 69); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Kutulardaki yazı kolonu daralabilir; uzun alt yazı "…" ile biter (tam metin ipucunda) */
+.v2d-cip > .kolon { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.v2d-cip .v2d-altyazi { overflow: hidden; text-overflow: ellipsis; }
+/* İtibar (u111): yıldızlar üstte; altında aynı sol kenarda değer (sabit genişlik) + küçük ok + "itibar" */
+.v2d-itibar-cip { flex-shrink: 0; flex-grow: 0; }
+.v2d-itibar-satir { flex-direction: row; align-items: center; margin-top: 2px; }
+.v2d-itibar-deger { font-size: 17px; color: rgb(42, 36, 69); min-width: 29px; white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.v2d-itibar-ok { font-size: 10px; width: 11px; margin: 0 3px 0 0; padding: 0; -unity-text-align: middle-center; white-space: nowrap; }
+.v2d-itibar-etiket { margin-left: 2px; }
 .v2d-yildizlar { flex-direction: row; }
-.v2d-yildiz { width: 20px; height: 20px; margin-right: 1px; }
-.v2d-yildiz-kirp { position: absolute; left: 0; top: 0; height: 20px; overflow: hidden; }
-.v2d-yildiz-dolu { width: 20px; height: 20px; }
+.v2d-yildiz { width: 18px; height: 18px; margin-right: 1px; }
+.v2d-yildiz-kirp { position: absolute; left: 0; top: 0; height: 18px; overflow: hidden; }
+.v2d-yildiz-dolu { width: 18px; height: 18px; }
 
 .v2d-alt {
     flex-direction: row;

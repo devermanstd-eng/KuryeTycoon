@@ -197,7 +197,7 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ kurulum
 
         VisualElement v2Durum, v2PazarCip, v2Mesaj, v2MesajDisk, v2HizYeri, v2KarSimge, v2TakvimSimge, v2HavaSimge;
-        Label v2TakvimGun;
+        Label v2TakvimGun, v2ItibarOk;
         PazarPastasi v2Pasta;
         readonly List<PazarPastasi.Dilim> v2PastaDilim = new List<PazarPastasi.Dilim>();
 
@@ -205,9 +205,11 @@ namespace KuryeTycoon
         /// payını (0..1) zorlar; 0 ve −1 = gerçek değer. Kayda girmez, oyunun hesabını değiştirmez.</summary>
         public static int DenemeKarIsareti;
         public static float DenemePazarPayi = -1f;
+        /// <summary>Yalnız deneme: itibar okunu zorlar (+1 ▲, −1 ▼; 0 = gerçek).</summary>
+        public static int DenemeItibarOk;
         Label v2Kasa, v2KasaAlt, v2Kar, v2KarAlt, v2Itibar, v2Kurye, v2KuryeAlt, v2Pazar, v2PazarAlt, v2Saat, v2Tarih, v2Hava, v2Seri, v2MesajRozet;
         readonly VisualElement[] v2Yildizlar = new VisualElement[5];
-        const float V2Yildiz = 20f;
+        const float V2Yildiz = 18f;
 
         void UiHudV2Kur()
         {
@@ -247,7 +249,9 @@ namespace KuryeTycoon
             v2KarAlt = U.Kalin(karYazi, "", "v2d-altyazi");
 
             var orta = U.Gecirgen(v2Durum, "v2d-orta");
-            var itibar = U.El(orta, "v2d-cip");
+            // İtibar (u111): üstte yıldızlar, altında aynı sol kenarda "3,5 ▼ itibar" (değer sabit genişlikte, ok küçük
+            // ve ayrı eleman); değer değişince hiçbir şey kaymaz
+            var itibar = U.El(orta, "v2d-cip", "v2d-itibar-cip");
             Ipucu(itibar, gItibar.ipucu);
             var itibarSol = U.Gecirgen(itibar, "kolon");
             var yildizlar = U.Gecirgen(itibarSol, "v2d-yildizlar");
@@ -257,8 +261,10 @@ namespace KuryeTycoon
                 v2Yildizlar[i] = U.Gecirgen(bos, "v2d-yildiz-kirp");
                 V2Simge(v2Yildizlar[i], "itibar", "v2d-yildiz-dolu");
             }
-            U.Kalin(itibarSol, "itibar", "v2d-altyazi");
-            v2Itibar = U.Kalin(itibar, "", "v2d-itibar-deger");
+            var itibarAlt = U.Gecirgen(itibarSol, "v2d-itibar-satir");
+            v2Itibar = U.Kalin(itibarAlt, "", "v2d-itibar-deger");
+            v2ItibarOk = U.Kalin(itibarAlt, "", "v2d-itibar-ok");
+            U.Kalin(itibarAlt, "itibar", "v2d-altyazi", "v2d-itibar-etiket");
 
             var kurye = U.El(orta, "v2d-cip");
             Ipucu(kurye, gKurye.ipucu);
@@ -412,10 +418,12 @@ namespace KuryeTycoon
             var eco = EconomyManager.I;
             if (eco == null) return;
             U.Metin(v2Kasa, gKasa.deger.text);
+            V2YaziBoyu(v2Kasa, gKasa.deger.text, 44f, 9);      // uzun tutar (1.234.567 €) kâr ayracına taşmasın
             U.Metin(v2KasaAlt, gKasa.alt.text);
             U.Renk(v2Kasa, eco.money < 0 ? V2KirmiziYazi : V2Murekkep);
             U.Renk(v2KasaAlt, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
             U.Metin(v2Kar, gKar.deger.text);
+            V2YaziBoyu(v2Kar, gKar.deger.text, 26f, 9);
             U.Metin(v2KarAlt, gKar.alt.text);
             long karOrt = Buyume.OrtalamaNet(7);
             bool karEksi = DenemeKarIsareti != 0 ? DenemeKarIsareti < 0 : karOrt < 0;
@@ -423,8 +431,12 @@ namespace KuryeTycoon
             V2Resim(v2KarSimge, karEksi ? "kar_eksi" : "kar");
 
             float itibar = CompanyProfile.Reputation;
-            U.Metin(v2Itibar, gItibar.deger.text);
-            U.Renk(v2Itibar, ItibarFarki() < -0.01f ? V2KirmiziYazi : V2Murekkep);
+            float itibarFark = DenemeItibarOk != 0 ? DenemeItibarOk * 0.1f : ItibarFarki();
+            U.Metin(v2Itibar, itibar.ToString("0.0"));
+            U.Metin(v2ItibarOk, itibarFark > 0.01f ? "▲" : itibarFark < -0.01f ? "▼" : "");
+            U.Goster(v2ItibarOk, itibarFark > 0.01f || itibarFark < -0.01f);
+            U.Renk(v2Itibar, itibarFark < -0.01f ? V2KirmiziYazi : V2Murekkep);
+            U.Renk(v2ItibarOk, itibarFark < -0.01f ? V2KirmiziYazi : V2Yesil);
             for (int i = 0; i < v2Yildizlar.Length; i++)
             {
                 // Yarım yıldıza yuvarlanır (3,5 → üç dolu, bir yarım)
@@ -434,7 +446,8 @@ namespace KuryeTycoon
 
             U.Metin(v2Kurye, gKurye.deger.text);
             string kuryeAlt = gKurye.alt.text;
-            U.Metin(v2KuryeAlt, kuryeAlt == "çevrimiçi" ? "çevrimiçi kurye" : kuryeAlt);
+            // "çevrimiçi · hesaplar dolu" kutuya sığmıyordu: kısaltılır (ayrıntı ipucunda)
+            U.Metin(v2KuryeAlt, kuryeAlt == "çevrimiçi" ? "çevrimiçi kurye" : kuryeAlt.Contains("hesaplar dolu") ? "hesaplar dolu" : kuryeAlt);
             var up = UpgradeManager.I;
             U.Renk(v2KuryeAlt, up != null && up.CourierCapFull ? V2KirmiziYazi : V2Soluk);
 
@@ -460,6 +473,15 @@ namespace KuryeTycoon
             bool seriVar = U.Gorunur(gSeri.kok);
             U.Goster(v2Seri, seriVar);
             if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
+        }
+
+        /// <summary>Yazı belli uzunluğu geçince küçülür (satır içi; kısa yazıda USS boyuna döner). Yer sabit kalır.</summary>
+        static void V2YaziBoyu(Label l, string metin, float tam, int sigan)
+        {
+            int n = metin != null ? metin.Length : 0;
+            float boy = n <= sigan ? tam : Mathf.Max(tam * 0.62f, tam * sigan / n);
+            if (n <= sigan) { if (l.style.fontSize.keyword != StyleKeyword.Null) l.style.fontSize = StyleKeyword.Null; }
+            else if (l.style.fontSize != boy) l.style.fontSize = boy;
         }
 
         /// <summary>Hava türünün 3B simgesi (Resources/UI/Ikonlar/Hud3D/ic_hava_*.png).</summary>

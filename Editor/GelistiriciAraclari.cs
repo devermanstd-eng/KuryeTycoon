@@ -113,8 +113,10 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 15")] static void Pay15() => Pay(0.15f);
         [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 50")] static void Pay50() => Pay(0.50f);
         [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 85")] static void Pay85() => Pay(0.85f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/İtibar düşüş oku göster")] static void ItibarDusus() { GameUI.DenemeItibarOk = -1; Debug.Log("Kurye Tycoon: itibar oku aşağı (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/İtibar artış oku göster")] static void ItibarArtis() { GameUI.DenemeItibarOk = 1; Debug.Log("Kurye Tycoon: itibar oku yukarı (deneme)"); }
         [MenuItem("Kurye Tycoon/Deneme: HUD/Gerçek değerlere dön")]
-        static void HudGercek() { GameUI.DenemeKarIsareti = 0; GameUI.DenemePazarPayi = -1f; Debug.Log("Kurye Tycoon: HUD gerçek değerler"); }
+        static void HudGercek() { GameUI.DenemeKarIsareti = 0; GameUI.DenemePazarPayi = -1f; GameUI.DenemeItibarOk = 0; Debug.Log("Kurye Tycoon: HUD gerçek değerler"); }
         static void Pay(float p) { GameUI.DenemePazarPayi = p; Debug.Log("Kurye Tycoon: pazar payı pastası %" + (p * 100f).ToString("0") + " (deneme)"); }
 
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 11:00")] static void Saat11() => Saat(11f);
