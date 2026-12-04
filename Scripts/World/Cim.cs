@@ -395,7 +395,9 @@ namespace KuryeTycoon
             var cam = Camera.main;
             if (cam == null) return;
             float zoom = MapCamera.I.Zoom;
-            float gorunum = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.6f, zoom));
+            // u105 boyalı manzara: ot yalnız çok yakında (uzaktan zemin fırça darbeli boyalı doku olarak okunsun)
+            float gorunum = BoyaliManzara.Acik ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 0.76f, zoom))
+                                               : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.6f, zoom));
             if (gorunum <= 0.01f) return;
 
             // Ekranın köşelerinin zemindeki karşılıkları → görünen kare dikdörtgeni

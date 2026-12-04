@@ -145,6 +145,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "KuryeManzara.hlsl"   // u105: kayan bulut gölgeleri
 
             struct Attributes
             {
@@ -226,7 +227,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
 
                 float firca = BY_Gurultu(i.positionWS * _FircaOlcek) - 0.5;
                 half nl = dot(N, gunes.direction) * 0.5h + 0.5h;
-                half isik = saturate(nl + firca * 0.35h) * lerp(0.35h, 1.0h, gunes.shadowAttenuation);
+                half isik = saturate(nl + firca * 0.35h) * lerp(0.35h, 1.0h, gunes.shadowAttenuation * KM_BulutGolgesi(i.positionWS));
 
                 // tonlar: orta = mevsim rengi; koyu ve parlak ondan (sıcak renkte koyu ton kızıl-kahveye, soğukta maviye kayar)
                 half3 orta = i.mevsim;

@@ -1503,7 +1503,9 @@ namespace KuryeTycoon
             if (kirDokular[kirDokuDurum] == null) kirDokular[kirDokuDurum] = KirDokusu(map, x0, y0, w, h, kirDokuDurum);
             if (kirMalzeme == null)
             {
-                var sh = Shader.Find("Universal Render Pipeline/Lit");
+                // u105: boyalı manzara açıksa fırça darbeli kır zemini (dokunun alfası darbe yönü)
+                var sh = BoyaliManzara.Acik ? Shader.Find("KuryeTycoon/BoyaliArazi") : null;
+                if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
                 if (sh == null) sh = Shader.Find("Standard");
                 if (sh == null) return;   // 3D ışık yok: 2D kır zemini kalır
                 kirMalzeme = new Material(sh) { name = "KirZemini" };
@@ -1594,6 +1596,7 @@ namespace KuryeTycoon
             float sx = w / TW, sy = h / TH;
 
             // Çimen: iki yumuşak ton arasında geniş lekeler, üstüne ince doku
+            bool boyali = BoyaliManzara.Acik;   // u105: tarla şeridi yerine gölgelendiricide fırça darbesi (alfa: yön)
             var cA = KirCimA[durum];
             var cB = KirCimB[durum];
             for (int j = 0; j < TH; j++)
@@ -1605,7 +1608,8 @@ namespace KuryeTycoon
                     float n1 = Mathf.PerlinNoise(wx * 0.07f + 31.7f, wy * 0.07f + 11.3f);
                     float n2 = Mathf.PerlinNoise(wx * 0.55f + 5.1f, wy * 0.55f + 77.9f);
                     var c = Color.Lerp(cA, cB, n1) * (0.93f + 0.12f * n2);
-                    c.a = 1f;
+                    // u105 boyalı: alfa = fırça darbesinin yönü (0..1 → 0..180°); çayırda yavaş dönen yön
+                    c.a = boyali ? Mathf.Repeat(Mathf.PerlinNoise(wx * 0.035f + 7.7f, wy * 0.035f + 3.1f) * 1.6f + 0.1f, 1f) : 1f;
                     px[j * TW + i] = c;
                 }
             }
@@ -1636,7 +1640,21 @@ namespace KuryeTycoon
                         if (kenar < 0f) continue;
                         int k = j * TW + i;
                         Color c;
-                        if (kenar < 0.09f) c = (Color)px[k] * 0.8f;   // tarla kenarı: koyu çimen/çit izi
+                        if (kenar < 0.09f)
+                        {
+                            c = (Color)px[k] * 0.8f;   // tarla kenarı: koyu çimen/çit izi
+                            if (boyali) { c.a = px[k].a / 255f; px[k] = c; continue; }   // u105: çayırın darbe yönü kalsın
+                        }
+                        else if (boyali)
+                        {
+                            // u105: tek ana renk + büyük yumuşak leke; desen gölgelendiricide (tarlanın yönünde uzun darbeler)
+                            float n = Mathf.PerlinNoise(wx * 0.12f + fi * 3.3f, wy * 0.12f + fi * 1.7f);
+                            c = fc * (0.95f + 0.09f * n);
+                            float yonAci = cokgen ? f.aci : (yatay ? 0f : 90f);
+                            c.a = Mathf.Repeat(yonAci / 180f, 1f);
+                            px[k] = c;
+                            continue;
+                        }
                         else
                         {
                             float u = cokgen ? (wy - f.merkez.y) * ca - (wx - f.merkez.x) * sa + 100f : yatay ? wy - r.yMin : wx - r.xMin;

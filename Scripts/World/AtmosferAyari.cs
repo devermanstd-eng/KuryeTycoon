@@ -51,6 +51,23 @@ namespace KuryeTycoon
         [Tooltip("Gece camlardaki gök yansıması (gündüz 1)"), Range(0f, 1f)]
         public float geceYansima = 0.12f;
 
+        [Header("Boyalı manzara (u105)")]
+        [Tooltip("Kır fırçayla boyanmış gibi, kayan bulut gölgeleri, uzak pus, alçak güneş (BoyaliManzara). Kapalı: eski görünüm")]
+        public bool boyaliManzara = true;
+        [Tooltip("Bulut lekesi ölçeği (1 / kare; küçük = büyük bulut)")]
+        public float bulutOlcek = 0.045f;
+        [Tooltip("Bulutların kayma hızı (kare / sn, 1× oyun hızında)")]
+        public float bulutHiz = 0.35f;
+        [Tooltip("Bulut gölgesinin gücü (açık hava; bulutluda ×1,5)"), Range(0f, 1f)]
+        public float bulutGolge = 0.38f;
+        [Tooltip("Uzak pus (doğrusal sis, kameranın baktığı noktaya göre)")]
+        public bool pus = true;
+        [Tooltip("Pusun başladığı uzaklık (kameradan bakılan noktaya uzaklığın katı)")]
+        public float pusBaslangic = 1.15f;
+        [Tooltip("Pusun tam olduğu uzaklık (aynı katla)")]
+        public float pusBitis = 3.4f;
+        public Color pusRengi = new Color(0.66f, 0.73f, 0.80f);
+
         [Header("Ekran efektleri (ton eşleme, renk, ışıma, kenar kararması)")]
         public VolumeProfile profil;
 

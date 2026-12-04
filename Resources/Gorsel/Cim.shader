@@ -92,6 +92,7 @@ Shader "KuryeTycoon/Cim"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "KuryeManzara.hlsl"   // u105: kayan bulut gölgeleri
 
             struct V
             {
@@ -143,7 +144,7 @@ Shader "KuryeTycoon/Cim"
                 float3 n = SafeNormalize(i.normalWS) * (on ? 1.0 : -1.0);
                 float3 N = SafeNormalize(lerp(n, float3(0, 0, -1), 0.6));
                 Light L = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                float atten = L.shadowAttenuation * L.distanceAttenuation;
+                float atten = L.shadowAttenuation * L.distanceAttenuation * KM_BulutGolgesi(i.positionWS);
                 float ndl = dot(N, L.direction) * 0.5 + 0.5;
                 float3 Vd = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float gecis = pow(saturate(dot(Vd, -L.direction)), 3.0) * 0.55 * t;      // güneşe karşı ışık geçirir

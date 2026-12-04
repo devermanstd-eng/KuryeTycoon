@@ -250,8 +250,8 @@ namespace KuryeTycoon
                     if (!Bos(p) || CityMap.KirNehirYakin(p, 0.5f)) continue;
                     if (leke < esik)
                     {
-                        // Lekenin dışı: çayıra serpili tek ağaç (kır boş görünmesin)
-                        if (rng.NextDouble() > 0.03 * yogunluk) continue;
+                        // Lekenin dışı: çayıra serpili tek ağaç (kır boş görünmesin; u105 boyalı manzarada referanstaki gibi daha çok)
+                        if (rng.NextDouble() > (BoyaliManzara.Acik ? 0.055 : 0.03) * yogunluk) continue;
                     }
                     else
                     {
@@ -270,6 +270,16 @@ namespace KuryeTycoon
             // 2) Çalı çitleri: tarla kenarlarında alçak çalı sıraları (tarlaları birbirinden ayırır)
             int cali = 0;
             float citOlasilik = 0.32f * yogunluk;
+            // u105 boyalı manzara (referans: İngiliz kırı): kenarların çoğunda sık çit sırası, arada büyük tek ağaç. İki tarlanın
+            // ortak kenarı bir kez işlenir (çift sıra olmasın).
+            bool boyali = BoyaliManzara.Acik;
+            var islenen = new HashSet<long>();
+            long KenarAnahtar(Vector2 a, Vector2 b)
+            {
+                int ax = Mathf.RoundToInt(a.x * 4f), ay = Mathf.RoundToInt(a.y * 4f), bx = Mathf.RoundToInt(b.x * 4f), by = Mathf.RoundToInt(b.y * 4f);
+                if (ax > bx || (ax == bx && ay > by)) { (ax, bx) = (bx, ax); (ay, by) = (by, ay); }
+                return (((long)(ax & 0xFFFF)) << 48) | (((long)(ay & 0xFFFF)) << 32) | (((long)(bx & 0xFFFF)) << 16) | (long)(by & 0xFFFF);
+            }
             foreach (var f in map.Fields)
             {
                 if (!f.Cokgen) continue;
@@ -277,20 +287,40 @@ namespace KuryeTycoon
                 int n = f.kose.Length;
                 for (int kenar = 0; kenar < n; kenar++)
                 {
-                    // çokgenin kenarı dikdörtgeninkinden çok (5–8): çalı sayısı eskisine yakın kalsın diye olasılık yarım
-                    if (rng.NextDouble() > citOlasilik * 0.5f) continue;
                     Vector2 a = f.kose[kenar], b = f.kose[(kenar + 1) % n];
+                    if (boyali)
+                    {
+                        if (!islenen.Add(KenarAnahtar(a, b))) continue;
+                        if (rng.NextDouble() > 0.82f * Mathf.Lerp(0.7f, 1f, yogunluk)) continue;
+                    }
+                    // çokgenin kenarı dikdörtgeninkinden çok (5–8): çalı sayısı eskisine yakın kalsın diye olasılık yarım
+                    else if (rng.NextDouble() > citOlasilik * 0.5f) continue;
                     var e = b - a;
                     float boy = e.magnitude;
                     if (boy < 0.8f) continue;
                     var yon = e / boy;
                     var dis = new Vector2(yon.y, -yon.x);
-                    for (float d = 0.1f; d < boy; d += 0.32f + (float)rng.NextDouble() * 0.14f)
+                    float sonrakiAgac = 0.6f + (float)rng.NextDouble() * 1.4f;
+                    // boyalı: kente yakın kuşakta sık (2 m), uzakta seyrek; çalı ucuz tek kart kümesi (CitCalisi)
+                    float kentU = CityMap.KenteUzaklik((a + b) * 0.5f);
+                    bool yakinKusak = kentU < 20f;
+                    float adimMin = boyali ? (yakinKusak ? 0.18f : 0.3f) : 0.32f, adimEk = boyali ? (yakinKusak ? 0.08f : 0.12f) : 0.14f;
+                    for (float d = 0.1f; d < boy; d += adimMin + (float)rng.NextDouble() * adimEk)
                     {
-                        var p = a + yon * d + dis * 0.1f;
+                        var p = a + yon * d + dis * (boyali ? 0f : 0.1f) + dis * (boyali ? ((float)rng.NextDouble() - 0.5f) * 0.05f : 0f);
                         if (CityMap.KirYoluYakin(p, 0.3f) || CityMap.KirNehirYakin(p, 0.3f) || CityMap.KenteUzaklik(p) < 1.2f) continue;
                         agacCesit = rng.Next(3); kartCarpan = 0.8f;
-                        Cali(new Vector3(p.x, p.y, Z(p)), 0.8f + (float)rng.NextDouble() * 0.5f);
+                        if (boyali && d >= sonrakiAgac)
+                        {
+                            // çitin içinden yükselen büyük tek ağaç (meşe, dişbudak)
+                            sonrakiAgac = d + 0.9f + (float)rng.NextDouble() * 1.8f;
+                            kartCarpan = 1f;
+                            Yaprakli(new Vector3(p.x, p.y, Z(p)), 0.8f + (float)rng.NextDouble() * 0.45f, rng.NextDouble() < 0.5 ? 0 : 1);
+                            ormanAgac++;
+                            continue;
+                        }
+                        if (boyali) CitCalisi(new Vector3(p.x, p.y, Z(p)), 0.95f + (float)rng.NextDouble() * 0.6f, yakinKusak ? 14 : 9);
+                        else Cali(new Vector3(p.x, p.y, Z(p)), 0.8f + (float)rng.NextDouble() * 0.5f);
                         cali++;
                     }
                 }
@@ -484,6 +514,17 @@ namespace KuryeTycoon
         {
             float r = 0.13f * boy;
             Tac(rng.NextDouble() < 0.6 ? 0 : 2, taban + new Vector3(0f, 0f, -r * 0.7f), new Vector3(r * 1.2f, r * 1.2f, r * 0.85f));
+        }
+
+        /// <summary>
+        /// u105: çit sırasının çalısı: tek, az kartlı küme (binlerce çit çalısı; eski Cali üç kümede ~130 kart). Boyalı taç
+        /// kartı yoksa (eski görünüm) Cali'ye düşer.
+        /// </summary>
+        static void CitCalisi(Vector3 taban, float boy, int kart)
+        {
+            if (yaprakKart == null) { Cali(taban, boy); return; }
+            float r = 0.13f * boy;
+            KartKume(yaprakKart, taban + new Vector3(0f, 0f, -r * 0.75f), r, Mathf.Max(6, Mathf.RoundToInt(kart * Mathf.Max(0.6f, kartCarpan))), rng.NextDouble() < 0.6 ? 0 : 2);
         }
 
         static void Meyve(Vector3 taban, float boy)

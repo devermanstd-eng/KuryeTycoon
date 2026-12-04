@@ -133,6 +133,7 @@ namespace KuryeTycoon
         {
             if (!pipelineOk) return;
             AtmosferOku(true);
+            BoyaliManzara.Yenile();
             GunesSapmasi();
             if (volume != null) ProfilKur();
             KaliteyeUy();
@@ -319,7 +320,8 @@ namespace KuryeTycoon
             var horiz = new Vector2(Mathf.Cos(az), -Mathf.Sin(az));            // +x doğu, −y güney (kameranın tarafı)
             // Öğlen bile tam tepede değil: gölgeler hep görünsün. Sabah ve akşam güneş alçak, gölgeler uzun.
             // u78: öğlen en çok 40° (örnek dioramadaki gibi uzun, belirgin gölgeler; eskiden 52°)
-            float elev = Mathf.Lerp(6f, 40f, Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.85f)) * Mathf.Deg2Rad;
+            // u105 boyalı manzara: öğlen en çok 32° (referanstaki gibi uzun gölgeler, yamaçlarda belirgin ışık-gölge)
+            float elev = Mathf.Lerp(6f, BoyaliManzara.Acik ? 32f : 40f, Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.85f)) * Mathf.Deg2Rad;
 
             Vector3 toSun;
             if (night > 0.5f)
@@ -356,9 +358,11 @@ namespace KuryeTycoon
             // u78 (boyalı tarz, örnek diorama): gündüz ortam ışığı daha koyu ve mor (gök mor-mavi, ufuk sıcak, yer kahve);
             // güneş ile gölge arasındaki fark büyür, gölgeler gri değil mor kalır. Gece ve bulutta etkisi azalır.
             float boyali = (1f - night) * (1f - overcast * 0.6f);
-            RenderSettings.ambientSkyColor = Color.Lerp(p.gok, new Color(0.46f, 0.48f, 0.66f), boyali * 0.8f);
-            RenderSettings.ambientEquatorColor = Color.Lerp(p.ufuk, new Color(0.62f, 0.48f, 0.40f), boyali * 0.8f);
-            RenderSettings.ambientGroundColor = Color.Lerp(p.zemin, new Color(0.30f, 0.22f, 0.18f), boyali * 0.8f);
+            bool manzara = BoyaliManzara.Acik;
+            // u105 boyalı manzara: gölge mor değil serin mavi-yeşil (referans: İngiliz kırı akşamüstü)
+            RenderSettings.ambientSkyColor = Color.Lerp(p.gok, manzara ? new Color(0.48f, 0.56f, 0.64f) : new Color(0.46f, 0.48f, 0.66f), boyali * 0.8f);
+            RenderSettings.ambientEquatorColor = Color.Lerp(p.ufuk, manzara ? new Color(0.58f, 0.58f, 0.50f) : new Color(0.62f, 0.48f, 0.40f), boyali * 0.8f);
+            RenderSettings.ambientGroundColor = Color.Lerp(p.zemin, manzara ? new Color(0.28f, 0.30f, 0.22f) : new Color(0.30f, 0.22f, 0.18f), boyali * 0.8f);
             sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.85f, boyali * 0.8f);
             sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.25f), boyali);
             // Anime stil (MurekkepCizgi): boyalı gökyüzü ve mavi uzak sis saate ve havaya uysun
@@ -366,6 +370,8 @@ namespace KuryeTycoon
             Shader.SetGlobalColor(AnimeUfukId, p.ufuk);
             Shader.SetGlobalFloat(AnimeGeceId, night);
             Shader.SetGlobalFloat(AnimeBulutId, fx != null && WeatherFx.Enabled ? Mathf.Clamp01(fx.CloudAmt * 0.6f + fx.RainAmt * 0.5f + fx.StormAmt * 0.5f) : 0f);
+            // u105: kayan bulut gölgeleri ve uzak pus
+            BoyaliManzara.Guncelle(night, overcast, p.ufuk);
             // Gece camlar gündüz gökyüzünü yansıtıp mavi-beyaz parlamasın
             RenderSettings.reflectionIntensity = Mathf.Lerp(1f, geceYansima, night);
             // Kod kutusu binalar (AVM, otogar, merkez) ışıktan etkilenmiyor: geceye kendileri uysun

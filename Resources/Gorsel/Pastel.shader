@@ -95,6 +95,7 @@ Shader "KuryeTycoon/Pastel"
     float _PastelKis;
 
     #include "CevreAnimasyon.hlsl"
+    #include "KuryeManzara.hlsl"   // u105: kayan bulut gölgeleri
 
     // Köşeyi (ve normalini) çevre animasyonuyla kaydırır; malzemede kapalıysa ya da köşenin modu yoksa dokunmaz
     void PastelAnimasyon(inout float3 po, inout float3 no, half4 renk, float4 uv)
@@ -259,7 +260,7 @@ Shader "KuryeTycoon/Pastel"
                 half sa = gunes.shadowAttenuation;
                 half kenar = saturate(sa * (1.0h - sa) * 4.0h);
                 half golgeSiniri = saturate(sa + firca * 0.5h * kenar);
-                half isik = dogrudan * golgeSiniri * gunes.distanceAttenuation;
+                half isik = dogrudan * golgeSiniri * gunes.distanceAttenuation * KM_BulutGolgesi(pw);
                 half3 aydinlik = taban * _IsikRengi.rgb * (gunes.color * 0.8h + ortam * 0.5h);
                 half3 golge = aydinlik * _GolgeRengi.rgb;
                 half3 renk = lerp(golge, aydinlik, isik);
