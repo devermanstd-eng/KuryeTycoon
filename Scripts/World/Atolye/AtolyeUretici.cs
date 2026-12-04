@@ -36,6 +36,9 @@ namespace KuryeTycoon
         static List<GameObject> binalar, agaclar, donatilar;
         static Dictionary<string, List<GameObject>> nehir;      // tür ("tekne", "ordek", "kugu", "sazlik" ...) → şablonlar
         static readonly Dictionary<GameObject, BinaTasarimi> bekleyen = new Dictionary<GameObject, BinaTasarimi>();
+        // u102: tasarımın JSON metni (kır sürümü için yeniden okunur) ve kurulan kır sürümleri
+        static readonly Dictionary<GameObject, string> kaynakMetin = new Dictionary<GameObject, string>();
+        static readonly Dictionary<GameObject, GameObject> kirSurumu = new Dictionary<GameObject, GameObject>();
         // arka planda hesaplanan ham mesh verileri (yalnız ana iş parçacığı okur / yazar; görevin içi bu sözlüğe dokunmaz)
         static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
         /// <summary>Arka plan iş parçacığı kullanılabilir mi (WebGL'de yok).</summary>
@@ -49,6 +52,8 @@ namespace KuryeTycoon
             // Alan yeniden yüklenmese de (Enter Play Mode ayarı) eski oyunun yok edilmiş şablonları kullanılmasın
             kok = null; binalar = null; agaclar = null; donatilar = null; nehir = null;
             bekleyen.Clear();
+            kaynakMetin.Clear();
+            kirSurumu.Clear();
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
         }
@@ -121,12 +126,44 @@ namespace KuryeTycoon
                 }
                 var go = Sablon(ad);
                 bekleyen[go] = t;
+                kaynakMetin[go] = metin;
                 binalar.Add(go);
             }
             return binalar;
         }
 
         [System.Serializable] class TasarimPaketi { public string[] tasarimlar; }
+
+        /// <summary>
+        /// u102: şablonun kır sürümü: arsa zemini süsleri ("arsa_" ile başlayan: çim, avlu, çakıl hücreleri) atılmış kopya.
+        /// Şehrin açık pastel arsa çimi kırın koyu, mevsimle değişen zemininde yama gibi duruyordu; kır sürümünde çit, ağaç ve
+        /// süsler kırın kendi zeminine oturur. Arsa süsü yoksa ya da atölye şablonu değilse şablonun kendisi döner.
+        /// Kopya da ilk kullanımda kurulur (City3D yer tutucu kutuyla bekler); her tasarımın kır sürümü bir kez kurulur.
+        /// </summary>
+        public static GameObject KirSurumu(GameObject sablon)
+        {
+            if (sablon == null) return null;
+            if (kirSurumu.TryGetValue(sablon, out var hazir)) return hazir != null ? hazir : sablon;
+            GameObject sonuc = sablon;
+            if (kaynakMetin.TryGetValue(sablon, out var metin) && AtolyeKurucu.Kut != null)
+            {
+                var t = AtolyeKurucu.TasarimOku(metin);
+                if (t != null)
+                {
+                    int once = t.susler.Count;
+                    t.susler.RemoveAll(su => !string.IsNullOrEmpty(su.ad) && su.ad.StartsWith("arsa_"));
+                    if (t.susler.Count != once && (t.bloklar.Count > 0 || t.susler.Count > 0))
+                    {
+                        var go = Sablon(sablon.name + "_kir");
+                        bekleyen[go] = t;
+                        sonuc = go;
+                    }
+                    else Yok(t);
+                }
+            }
+            kirSurumu[sablon] = sonuc;
+            return sonuc;
+        }
 
         /// <summary>Şablonun mesh'leri kurulmadıysa kurar (atölye şablonu değilse hiçbir şey yapmaz). City3D kullanmadan önce çağırır.</summary>
         public static void Hazirla(GameObject sablon)
@@ -534,6 +571,11 @@ namespace KuryeTycoon
             }
             plan.kapiHucre = plan.HucreBul(ip.kapi);
             plan.kasaHucre = ip.kasaVar ? plan.HucreBul(ip.kasa) : -1;
+            // u101: ek kapıların eşikleri (hücrenin ön yüzünün ortası) ve ana kapının eşik kotu
+            plan.esikZ = ip.esikZ;
+            plan.ekKapi = new Vector2[ip.ekKapilar.Count];
+            for (int i = 0; i < plan.ekKapi.Length; i++)
+                plan.ekKapi[i] = new Vector2((ip.ekKapilar[i].x - orta) * plan.hucre, (ip.ekKapilar[i].y - orta) * plan.hucre - plan.hucre * 0.5f);
 
             MeshRenderer l1 = null;
             if (hafif != null)

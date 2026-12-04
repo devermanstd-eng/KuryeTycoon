@@ -1,0 +1,515 @@
+{
+ "ad": "ciftlik_evi",
+ "bolge": "ucra",
+ "tohum": 120,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 0,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 4,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 8,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -5.6,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": -2.8,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 0.0,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 0.0,
+   "y": 0.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": 2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 0.0,
+   "y": 5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 2.8,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 2.8,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cim",
+   "x": 5.6,
+   "y": -5.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "arsa_cakil",
+   "x": 5.6,
+   "y": -2.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": -2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 0.0,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "tas_duvar_alcak",
+   "x": 5.6,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": -5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": -2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 0.0,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 2.8,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -6.75,
+   "y": 5.6,
+   "aci": -90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": -5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": -2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 0.0,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 6.75,
+   "y": 5.6,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 5.6,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": 2.8,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -0.0,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -2.8,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -5.6,
+   "y": 6.75,
+   "aci": 180.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "ciftlik_kapisi",
+   "x": 2.8,
+   "y": -6.75,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "saman_balyasi",
+   "x": 0.2,
+   "y": -1.0,
+   "aci": 15,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "saman_balyasi_istif",
+   "x": 0.3,
+   "y": 3.3,
+   "aci": 90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": -4.6,
+   "y": 4.4,
+   "aci": 30,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": -2.6,
+   "y": 5.3,
+   "aci": 200,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": -5.4,
+   "y": 2.6,
+   "aci": 110,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_mese_1",
+   "x": -3.6,
+   "y": 4.9,
+   "aci": 0,
+   "olcek": 0.75,
+   "renk": 0
+  },
+  {
+   "ad": "kuyu",
+   "x": 5.2,
+   "y": -4.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -5.6,
+   "y": 1.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -2.8,
+   "y": 1.9,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_kir",
+   "x": -0.9,
+   "y": 4.2,
+   "aci": 90,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "kasalar",
+   "x": 0.1,
+   "y": -4.4,
+   "aci": -10,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "fici",
+   "x": -0.9,
+   "y": -2.3,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

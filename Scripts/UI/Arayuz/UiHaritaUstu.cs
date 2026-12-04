@@ -120,6 +120,7 @@ namespace KuryeTycoon
             Ekle(olayKok);
             Ekle(aracKok);
             Ekle(durumKok);
+            if (HudV2) { Ekle(v2Durum); Ekle(dockKok); Ekle(ustMarka); Ekle(v2Mesaj); }
             if (heatMenuOpen) Ekle(katmanMenu);
             Ekle(telKok);        // kurye telefonu (kayarken de)
             Ekle(binaKok);       // bina kartı
@@ -131,7 +132,7 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ olaylar kartı (Dikkat + son olaylar)
 
-        VisualElement olayKok, olayDikkat, olayAyrac, olayAkis, olayBaslikSimge;
+        VisualElement olayKok, olayDikkat, olayAyrac, olayAkis, olayBaslikSimge, olayKenar;
         Label olayBaslik, olayOk;
         readonly List<(VisualElement kok, VisualElement nokta, Label yazi)> dikkatSatirlari = new List<(VisualElement, VisualElement, Label)>();
         readonly List<(VisualElement kok, VisualElement nokta, Label yazi)> akisSatirlari = new List<(VisualElement, VisualElement, Label)>();
@@ -148,9 +149,10 @@ namespace KuryeTycoon
         void UiOlaylarKur()
         {
             olayKok = U.El(katHud, "olaylar");
+            olayKenar = V2Zemin(olayKok, 24f).kenar;   // HUD v2: krem zemin; uyarı varken kenar kırmızı
             var bas = U.Tikla(U.El(olayKok, "olaylar-baslik"), () => OlaylarKucuk = !OlaylarKucuk);
             olayBaslikSimge = U.Simge(bas, Icons.Kind.Warning, U.Uyari, 14f);
-            olayBaslik = U.Kalin(bas, "", "kucuk");
+            olayBaslik = U.Kalin(bas, "", "kucuk", "olaylar-baslik-yazi");
             olayBaslik.style.marginLeft = 8;
             U.Gecirgen(bas, "bosluk");
             olayOk = U.Yazi(bas, "▼", "kucuk", "soluk");
@@ -195,6 +197,7 @@ namespace KuryeTycoon
             int nUyari = uyarilar.Count;
             U.Metin(olayOk, kucuk ? "▲" : "▼");
             U.SimgeAyarla(olayBaslikSimge, nUyari > 0 ? Icons.Kind.Warning : Icons.Kind.Clock, nUyari > 0 ? U.Uyari : U.Soluk);
+            if (HudV2) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.Accent);
             U.Metin(olayBaslik, nUyari > 0 ? $"Dikkat ({nUyari})" : "Son olaylar");
 
             U.Goster(olayDikkat, !kucuk && nUyari > 0);
@@ -219,7 +222,7 @@ namespace KuryeTycoon
                 U.Goster(kok, vr);
                 if (!vr) continue;
                 U.Zemin(nokta, i == 0 ? UITheme.Accent : U.A(U.Soluk, 0.5f));
-                U.Renk(yazi, i == 0 ? U.YaziRengi : U.Soluk);
+                U.Renk(yazi, i == 0 ? HudYazi : HudSoluk);
                 U.Metin(yazi, feed[i]);
             }
         }
@@ -235,15 +238,17 @@ namespace KuryeTycoon
         {
             hedefKok = U.Tikla(U.El(katHud, "hedef-kutu"), () => OpenTab(Tab.Hedefler));
             hedefKok.style.left = DockW + 10f;
+            V2SirketKenari(V2Zemin(hedefKok, 24f).kenar);   // HUD v2: krem zemin, şirket rengi kenar
             hedefSenaryo = U.Kalin(hedefKok, "", "kucuk");   // senaryo ilerlemesi (Senaryo.cs)
             hedefSenaryo.style.marginBottom = 6;
             hedefSenaryo.style.whiteSpace = WhiteSpace.Normal;
-            var bas = U.Gecirgen(hedefKok, "satir");
-            U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f);
-            var t = U.Kalin(bas, "Haftalık hedefler", "kucuk");
+            var bas = U.Gecirgen(hedefKok, "satir", "hedef-bas");
+            U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f, "hedef-bayrak");   // klasik; v2'de gizli
+            V2Resim(U.Gecirgen(bas, "hedef-3d", "v2-yalniz"), "hedefler");       // v2: başlığın solunda 3B hedef tahtası
+            var t = U.Kalin(bas, "Haftalık hedefler", "kucuk", "hedef-baslik");
             t.style.marginLeft = 8;
             U.Gecirgen(bas, "bosluk");
-            hedefKalan = U.Yazi(bas, "", "kucuk", "soluk");
+            hedefKalan = U.Yazi(bas, "", "kucuk", "soluk", "hedef-kalan");
             for (int i = 0; i < TrackerMax; i++)
             {
                 var kok = U.Gecirgen(hedefKok, "kolon");
@@ -253,14 +258,10 @@ namespace KuryeTycoon
                 var ad = U.Yazi(sat, "", "hedef-ad", "tek-satir");
                 var sayi = U.Yazi(sat, "", "hedef-sayi");
                 var cb = U.CubukEkle(kok, 0f, UITheme.Accent);
-                cb.kok.style.height = 4;
-                cb.kok.style.marginLeft = 22;
-                cb.kok.style.marginTop = 4;
+                cb.kok.AddToClassList("hedef-cubuk");   // ölçüler Kurye.uss'te (v2'de HudV2.uss kalınlaştırır)
                 hedefSatirlari.Add((kok, daire, ad, sayi, cb));
             }
-            hedefEk = U.Yazi(hedefKok, "", "minik", "soluk");
-            hedefEk.style.marginTop = 6;
-            hedefEk.style.marginLeft = 22;
+            hedefEk = U.Yazi(hedefKok, "", "minik", "soluk", "hedef-ek");
         }
 
         void UiHedefYenile(bool agir)
@@ -274,7 +275,8 @@ namespace KuryeTycoon
             if (senaryo)
             {
                 U.Metin(hedefSenaryo, Senaryo.IlerlemeYazisi);
-                U.Renk(hedefSenaryo, Senaryo.Durum == 1 ? U.Iyi : Senaryo.Durum == 2 ? U.Kotu : U.Okunur(ItibarRengi));
+                U.Renk(hedefSenaryo, HudV2 ? (Senaryo.Durum == 1 ? V2Yesil : Senaryo.Durum == 2 ? V2Kirmizi : V2Murekkep)
+                                           : Senaryo.Durum == 1 ? U.Iyi : Senaryo.Durum == 2 ? U.Kotu : U.Okunur(ItibarRengi));
             }
             U.Metin(hedefKalan, $"{gm.DaysLeft} gün kaldı");
             var hedefler = TrackerGoals();
@@ -286,13 +288,13 @@ namespace KuryeTycoon
                 if (!vr) continue;
                 var g = hedefler[i];
                 if (g.done) U.Zemin(daire, U.Iyi); else ZeminSil(daire);
-                var kenar = g.done ? U.Iyi : U.Ton(0.45f);
+                var kenar = g.done ? U.Iyi : HudV2 ? U.A(V2Soluk, 0.6f) : U.Ton(0.45f);
                 daire.style.borderTopColor = daire.style.borderBottomColor = daire.style.borderLeftColor = daire.style.borderRightColor = kenar;
                 U.Metin(ad, g.Title);
-                U.Renk(ad, g.done ? U.Soluk : U.YaziRengi);
+                U.Renk(ad, g.done ? HudSoluk : HudYazi);
                 U.Metin(sayi, g.done ? "✓" : g.ProgressText);
-                U.Renk(sayi, g.done ? U.Iyi : U.Soluk);
-                cb.Ayarla(g.Progress01, g.done ? U.Iyi : UITheme.Accent);
+                U.Renk(sayi, g.done ? (HudV2 ? V2Yesil : U.Iyi) : HudV2 ? V2Murekkep : U.Soluk);
+                cb.Ayarla(g.Progress01, HudV2 ? V2CubukYesil : g.done ? U.Iyi : UITheme.Accent);
             }
             int ek = TrackerExtra;
             U.Goster(hedefEk, ek > 0);

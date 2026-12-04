@@ -73,7 +73,9 @@ namespace KuryeTycoon
 
         void UiTelefonKur()
         {
-            telKok = U.El(katPencere, "tel");
+            // u106: telefon kendi katmanında (katTel): HUD v2'nin açık teması (.hud-v2) bu katmana verilmez, telefon her görünümde
+            // klasik koyu halindedir. İçeriği kurulurken / yenilenirken palet de klasiğe alınır (UiTelefonYenile).
+            telKok = U.El(katTel, "tel");
             telKok.style.width = TelGenislik;
             telKok.style.top = TopBar + 14f;
             // Bir şeye tıklanınca içerik hemen yenilensin (8 Hz'i beklemeden)
@@ -175,6 +177,15 @@ namespace KuryeTycoon
         /// <summary>Her karede: kayma, harita ve durum çubuğu. İçerik 8 Hz'de ya da tıklanınca.</summary>
         void UiTelefonYenile(bool agir)
         {
+            // Telefon her görünümde koyu: satır içi renkler (U.Okunur, U.Soluk...) klasik paletten okunsun
+            bool acik = U.Acik;
+            U.Acik = false;
+            try { UiTelefonYenileIc(agir); }
+            finally { U.Acik = acik; }
+        }
+
+        void UiTelefonYenileIc(bool agir)
+        {
             var c = popupCourier;
             if (c != null && (CourierManager.I == null || !CourierManager.I.Couriers.Contains(c))) { popupCourier = null; c = null; }
             if (c == null)
@@ -204,6 +215,8 @@ namespace KuryeTycoon
             telKok.style.right = SagKartKenar - kayma;
             float sh = UiEkranYuksekligi;
             float h = Mathf.Clamp(sh - TopBar - 70f, 460f, 720f);
+            // v2 (u116): durum panelinin üstünde biter (panel kaymasın); çok alçak ekranda en az V2TelEnAz
+            if (HudV2 && !v2TelSigmaz) h = Mathf.Max(V2TelEnAz, Mathf.Min(h, v2SagKartAlt - (TopBar + 14f)));
             if (Mathf.Abs(h - telSonYukseklik) > 0.5f)
             {
                 telSonYukseklik = h;
@@ -638,8 +651,18 @@ namespace KuryeTycoon
             if (c.inboxText.Count == 0) { y.Yazi("Henüz mesaj yok.", "tel-soluk"); return; }
             for (int i = 0; i < c.inboxText.Count; i++)
             {
+                string zaman = i < c.inboxWhen.Count ? c.inboxWhen[i] : "";
+                string baslik = i < c.inboxBaslik.Count ? c.inboxBaslik[i] : "";
+                string gorsel = i < c.inboxGorsel.Count ? c.inboxGorsel[i] : "";
+                if (baslik.Length > 0 || gorsel.Length > 0)
+                {
+                    // u101 platform duyurusu: üstte maskot çizimi, başlık, metin (gerçek kurye uygulamasının bildirim kartı gibi)
+                    var kart = y.Ozel("duyuru", () => new TelDuyuru());
+                    kart.Ayarla(PlatformDuyurulari.Gorsel(gorsel), baslik, c.inboxText[i], zaman);
+                    continue;
+                }
                 y.Yazi($"<b>{c.inboxText[i]}</b>");
-                y.Yazi(i < c.inboxWhen.Count ? c.inboxWhen[i] : "", "tel-soluk");
+                y.Yazi(zaman, "tel-soluk");
                 TelCizgi(y);
             }
         }

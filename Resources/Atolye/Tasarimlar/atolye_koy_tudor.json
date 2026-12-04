@@ -1,0 +1,177 @@
+{
+ "ad": "koy_tudor",
+ "bolge": "koy",
+ "tohum": 614,
+ "dukkan": false,
+ "tur": "kir_evi",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 20,
+   "renk": 15,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 1,
+   "tarz": 1,
+   "renk": 3,
+   "cati": 6,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "cit_ahsap",
+   "x": -5.6,
+   "y": -6.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_ahsap",
+   "x": -2.8,
+   "y": -6.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_ahsap",
+   "x": 2.8,
+   "y": -6.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cit_ahsap",
+   "x": 5.6,
+   "y": -6.8,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "cali_gul",
+   "x": -2.6,
+   "y": -3.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "agac_meyve_1",
+   "x": 5.0,
+   "y": 5.0,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "sebze_bahcesi",
+   "x": -3.0,
+   "y": 5.4,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

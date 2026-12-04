@@ -938,6 +938,41 @@ namespace KuryeTycoon
         }
 
         /// <summary>Destek konusu: başlık ve açılır ok (gövdesi Yazıcı ile altına yazılır).</summary>
+        /// <summary>
+        /// Platform duyurusu kartı (u101, Gelen kutusu): koyu kart, üstte ortalanmış maskot çizimi (yoksa gizli), kalın başlık,
+        /// metin ve saat. Gerçek kurye uygulamalarının bildirim sayfası gibi.
+        /// </summary>
+        class TelDuyuru : VisualElement
+        {
+            readonly VisualElement resim;
+            readonly Label baslik, metin, zaman;
+            Texture2D sonDoku;
+
+            public TelDuyuru()
+            {
+                AddToClassList("tel-duyuru");
+                pickingMode = PickingMode.Ignore;
+                resim = U.Gecirgen(this, "tel-duyuru-resim");
+                baslik = U.Kalin(this, "", "tel-duyuru-baslik");
+                metin = U.Yazi(this, "", "tel-duyuru-metin");
+                zaman = U.Yazi(this, "", "tel-duyuru-zaman");
+            }
+
+            public void Ayarla(Texture2D doku, string b, string m, string z)
+            {
+                if (doku != sonDoku)
+                {
+                    sonDoku = doku;
+                    resim.style.backgroundImage = doku != null ? new StyleBackground(doku) : new StyleBackground(StyleKeyword.None);
+                }
+                U.Goster(resim, doku != null);
+                U.Metin(baslik, b);
+                U.Goster(baslik, !string.IsNullOrEmpty(b));
+                U.Metin(metin, m);
+                U.Metin(zaman, z);
+            }
+        }
+
         class TelKonu : VisualElement
         {
             public Action tik;

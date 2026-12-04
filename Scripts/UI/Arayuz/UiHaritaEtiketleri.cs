@@ -114,6 +114,7 @@ namespace KuryeTycoon
             {
                 var r = LegendRect(UiEkranYuksekligi);
                 if (Mathf.Abs(lejantKok.resolvedStyle.left - r.x) > 0.5f) lejantKok.style.left = r.x;
+                lejantKok.style.bottom = HudV2 ? UiEkranYuksekligi - r.yMax : 52f;   // v2: ortadaki harita araçlarının üstünde (LegendRect)
                 if (lejantMerkezRenk != null) U.Zemin(lejantMerkezRenk, CompanyProfile.Primary);
             }
 
@@ -346,7 +347,7 @@ namespace KuryeTycoon
                     U.Metin(e.yazi, p.text);
                     var renk = p.color;
                     renk.a = 1f;
-                    U.Renk(e.yazi, renk);
+                    U.Renk(e.yazi, U.Acik ? U.Okunur(renk) : renk);   // v2: beyaz hap üstünde koyu ton
                     float w = e.kok.resolvedStyle.width, h = e.kok.resolvedStyle.height;
                     if (!(w > 1f)) w = p.text.Length * 7.6f + 16f;
                     if (!(h > 1f)) h = 22f;

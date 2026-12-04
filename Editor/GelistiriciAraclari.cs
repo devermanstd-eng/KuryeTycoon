@@ -92,6 +92,54 @@ namespace KuryeTycoon.EditorTools
             WeatherSystem.I.Restore(WeatherKind.Gunesli);
             Debug.Log("Kurye Tycoon: hava güneşli (deneme)");
         }
+        // u112: HUD v2 bildirim kartlarını denemek için her türden bir örnek (gerçek bildirim akışından geçer; oyuna etkisi yok)
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/İptal")] static void BilIptal() => Bildir("#255 (Burger Queen) kurye bulunamadığı için iptal oldu. İtibar düştü. (Son bir saatte 4 iptal daha: Kayıtlar'a bak.)");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Dikkat (kaza)")] static void BilKaza() => Bildir("Lucas Walker küçük bir kaza geçirdi: motosiklet 2 saat serviste.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Para (ceza)")] static void BilCeza() => Bildir("Hız cezası: 45,00 € kasadan düştü.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Kurye ayrıldı")] static void BilAyrildi() => Bildir("Mia Chen istifa etti ve ekipten ayrıldı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Rakip")] static void BilRakip() => Bildir("Rakip TurboDrop Downtown'da fiyat savaşı başlattı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Kilometre taşı")] static void BilKupa() => Bildir("Kilometre taşı: 100. teslimat! Ödül +250,00 €");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Yeni kurye")] static void BilKurye() => Bildir("Noah Smith ekibe katıldı (bisiklet).");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Sözleşme")] static void BilSozlesme() => Bildir("Kebab King ile sözleşme imzalandı.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Boost")] static void BilBoost() => Bildir("Boost başladı: 11:30–13:30 siparişler %20 fazla.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Hava")] static void BilHava() => Bildir("Hava değişti: Yağmurlu · siparişler %35 artar · kurye hava bonusu +0,50 € · hava boostu %10");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/İpucu")] static void BilIpucu() => Bildir("İpucu: Yoğun saatlerde fazladan kurye çevrimiçi tutmak iptalleri azaltır.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Şehir")] static void BilSehir() => Bildir("Şehir etkinliği: Cumartesi stadyumda maç var, akşam siparişler artar.");
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Mesaj")] static void BilMesaj() => Bildir("Mesaj — Lucas: Yağmur çok kötü, biraz yavaş gidiyorum.");
+
+        static void Bildir(string s)
+        {
+            if (EventManager.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            EventManager.I.Notify(s);
+        }
+
+        // u110: her hava türü (HUD v2'deki hava simgesini denemek için)
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Sıcak")] static void HavaSicak() => Hava(WeatherKind.Sicak);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Bulutlu")] static void HavaBulutlu() => Hava(WeatherKind.Bulutlu);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Yağmurlu")] static void HavaYagmurlu() => Hava(WeatherKind.Yagmurlu);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Soğuk")] static void HavaSoguk() => Hava(WeatherKind.Soguk);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Karlı")] static void HavaKarli() => Hava(WeatherKind.Karli);
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Fırtına")] static void HavaFirtina() => Hava(WeatherKind.Firtina);
+
+        static void Hava(WeatherKind k)
+        {
+            if (WeatherSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            WeatherSystem.I.Restore(k);
+            Debug.Log("Kurye Tycoon: hava " + WeatherSystem.Ad(k) + " (deneme)");
+        }
+
+        // u110: HUD v2 durum paneli denemesi (yalnız görüntü; oyunun hesabı ve kayıt değişmez)
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr eksi göster")] static void KarEksi() { GameUI.DenemeKarIsareti = -1; Debug.Log("Kurye Tycoon: kâr simgesi eksi (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr artı göster")] static void KarArti() { GameUI.DenemeKarIsareti = 1; Debug.Log("Kurye Tycoon: kâr simgesi artı (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 15")] static void Pay15() => Pay(0.15f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 50")] static void Pay50() => Pay(0.50f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 85")] static void Pay85() => Pay(0.85f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/İtibar düşüş oku göster")] static void ItibarDusus() { GameUI.DenemeItibarOk = -1; Debug.Log("Kurye Tycoon: itibar oku aşağı (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/İtibar artış oku göster")] static void ItibarArtis() { GameUI.DenemeItibarOk = 1; Debug.Log("Kurye Tycoon: itibar oku yukarı (deneme)"); }
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Gerçek değerlere dön")]
+        static void HudGercek() { GameUI.DenemeKarIsareti = 0; GameUI.DenemePazarPayi = -1f; GameUI.DenemeItibarOk = 0; Debug.Log("Kurye Tycoon: HUD gerçek değerler"); }
+        static void Pay(float p) { GameUI.DenemePazarPayi = p; Debug.Log("Kurye Tycoon: pazar payı pastası %" + (p * 100f).ToString("0") + " (deneme)"); }
+
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 11:00")] static void Saat11() => Saat(11f);
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 16:30")] static void Saat1630() => Saat(16.5f);
 

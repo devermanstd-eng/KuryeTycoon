@@ -24,3 +24,11 @@ MonoBehaviour:
   cizgiYakin: 9
   cizgiUzak: 26
   oyundaPastelZemin: 1
+  karikaturTarzi: 1
+  karikaturDoygunluk: 1.35
+  karikaturGolge: {r: 0.7, g: 0.56, b: 0.66, a: 1}
+  karikaturCizgiKalinlik: 0.7
+  karikaturCizgiKoyuluk: 0.9
+  karikaturAnaHat: 0.5
+  karikaturAyrinti: 0.08
+  canliKapiPencere: 1

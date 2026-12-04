@@ -13,6 +13,9 @@
 //    Mod köşe renginin alfasında, sabitler TEXCOORD0.zw'de. Gölge, derinlik ve normal geçişleri de aynı kaymayı uygular
 //    (gölge ve mürekkep konturu da oynar). Kâğıt dokusu kaymamış konuma bağlıdır (yüzeyde kaymaz).
 //  • Kontur bu gölgelendiricide değil: mesh'in "Pastel_Cizgi" alt-mesh'i (KuryeTycoon/PastelCizgi) ya da oyunda ekran geçişi.
+//  • Karikatür tarzı (u98, global _KuryeKarikatur = 1; AtolyeAyari > Karikatür tarzı): fırça darbesi / leke yok, renk
+//    _KuryeKarikaturDoygunluk ile canlanır, ışık iki tonlu ve keskin (yüz kenarı ve düşen gölge sert), gölge tonu
+//    _KuryeKarikaturGolge (sıcak kırmızı-mor), aydınlık kenarda ince sıcak ışık bandı. Kontur PastelCizgi'den (koyu mürekkep).
 //  Malzemeler adla kurulur: "Pastel_<etiket>_<rrggbb>" (Editor/BinaAtolyesiKurucu.cs).
 Shader "KuryeTycoon/Pastel"
 {
@@ -93,6 +96,11 @@ Shader "KuryeTycoon/Pastel"
     // (_Dokum = 1) çizilmez, dallardaki kar şeritleri (_Dokum = 2) yalnız o zaman çizilir. Bütün geçişlerde çağrılır
     // (gölge ve derinlik de kırpılsın: çıplak ağacın gölgesi ve mürekkep konturu da çıplak olsun).
     float _PastelKis;
+
+    // Karikatür tarzı (global; AtolyeAyari.KarikaturUygula yazar). Ayarlanmamışsa 0: boyalı tarz.
+    float _KuryeKarikatur;
+    float _KuryeKarikaturDoygunluk;
+    float4 _KuryeKarikaturGolge;
 
     #include "CevreAnimasyon.hlsl"
 
@@ -239,8 +247,18 @@ Shader "KuryeTycoon/Pastel"
                 half darbe = PS_Gurultu(float3(fy.x * 0.35, fy.y * 2.2, 1.7)) * 0.6h + PS_Gurultu(float3(fy.x * 0.9, fy.y * 5.0, 4.1)) * 0.4h;
                 half leke = PS_Gurultu(po * _LekeOlcek) * 0.65h + PS_Gurultu(po * _LekeOlcek * 2.7 + 11.0) * 0.35h;
                 half darbeGorunur = saturate(1.4h - fwidth(fy.y * 5.0) * 0.6h);              // uzakta darbe kaybolur (kıpırdamasın)
-                taban *= 1.0h + (darbe - 0.5h) * 2.0h * _KagitGuc * darbeGorunur + (leke - 0.5h) * 2.0h * _LekeGuc;
-                taban = max(taban + (leke - 0.5h) * _LekeGuc * half3(0.5h, 0.0h, -0.5h), 0.0h);
+                bool karikatur = _KuryeKarikatur > 0.5;
+                if (!karikatur)
+                {
+                    taban *= 1.0h + (darbe - 0.5h) * 2.0h * _KagitGuc * darbeGorunur + (leke - 0.5h) * 2.0h * _LekeGuc;
+                    taban = max(taban + (leke - 0.5h) * _LekeGuc * half3(0.5h, 0.0h, -0.5h), 0.0h);
+                }
+                else
+                {
+                    // karikatür: düz renk, pastel palet doygunlaşır (gri kalmasın)
+                    half parlaklik = dot(taban, half3(0.299h, 0.587h, 0.114h));
+                    taban = max(lerp(parlaklik.xxx, taban, (half)max(_KuryeKarikaturDoygunluk, 0.5)), 0.0h);
+                }
 
                 // ---- ışık: yumuşak yarım Lambert. Gölge tarafı aydınlığın _GolgeRengi katı (koyulaşmaz, hafif mora kayar)
                 half3 ortam = max(SampleSH(N), 0.0h) * _Ortam;
@@ -254,15 +272,39 @@ Shader "KuryeTycoon/Pastel"
                 half nl = dot(N, gunes.direction);
                 // fırça izi: ışık / gölge sınırı (yüz kenarı ve düşen gölgenin kenarı) düz değil, boya darbesi gibi bozuk
                 half firca = PS_Gurultu(po * 1.7 + 3.0) - 0.5h;
-                half dogrudan = smoothstep(-_Yumusak, _Yumusak, nl + firca * 0.18h);
-                // bozulma yalnız gölge kenarında (tam ışıkta ve tam gölgede leke çıkmasın)
                 half sa = gunes.shadowAttenuation;
-                half kenar = saturate(sa * (1.0h - sa) * 4.0h);
-                half golgeSiniri = saturate(sa + firca * 0.5h * kenar);
+                half dogrudan, golgeSiniri;
+                if (!karikatur)
+                {
+                    dogrudan = smoothstep(-_Yumusak, _Yumusak, nl + firca * 0.18h);
+                    // bozulma yalnız gölge kenarında (tam ışıkta ve tam gölgede leke çıkmasın)
+                    half kenar = saturate(sa * (1.0h - sa) * 4.0h);
+                    golgeSiniri = saturate(sa + firca * 0.5h * kenar);
+                }
+                else
+                {
+                    // karikatür: iki ton, keskin sınır (az bir yumuşatma: piksel merdiveni olmasın)
+                    half w = max(fwidth(nl), 0.01h);
+                    dogrudan = smoothstep(0.05h - w, 0.05h + w, nl);
+                    golgeSiniri = smoothstep(0.42h, 0.58h, sa);
+                }
                 half isik = dogrudan * golgeSiniri * gunes.distanceAttenuation;
                 half3 aydinlik = taban * _IsikRengi.rgb * (gunes.color * 0.8h + ortam * 0.5h);
-                half3 golge = aydinlik * _GolgeRengi.rgb;
+                half3 golge = aydinlik * (karikatur ? (half3)_KuryeKarikaturGolge.rgb : _GolgeRengi.rgb);
+                if (karikatur)
+                {
+                    // gölge tonu biraz daha doygun (çizgi film gölgesi: grileşmez, sıcak kırmızı-mora kayar)
+                    half gp = dot(golge, half3(0.299h, 0.587h, 0.114h));
+                    golge = max(lerp(gp.xxx, golge, 1.2h), 0.0h);
+                }
                 half3 renk = lerp(golge, aydinlik, isik);
+                if (karikatur && _Cam < 0.5)
+                {
+                    // aydınlık yüzün kameraya dönük kenarında ince sıcak ışık bandı (rim): hacim hissi, plastik parlaması değil
+                    float3 V = GetWorldSpaceNormalizeViewDir(pw);
+                    half kenarIsik = smoothstep(0.62h, 0.70h, 1.0h - saturate(dot(N, V)));
+                    renk += aydinlik * kenarIsik * isik * 0.18h;
+                }
 
                 // ---- kalem taraması (boyalı tarzda kapalı: _TaramaGuc / _IsiktaTarama 0; eski atölye malzemeleri için duruyor)
                 if (_TaramaGuc + _IsiktaTarama > 0.001h)

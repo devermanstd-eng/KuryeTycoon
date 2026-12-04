@@ -140,7 +140,7 @@ namespace KuryeTycoon
             c.kacakSuphe = 0f;
             c.kacakIpucu = "";
             c.morale = Mathf.Max(0f, c.morale - 0.03f);
-            c.AddInbox("Şirket kimlik doğrulaması istedi; selfie'n onaylandı.");
+            PlatformDuyurulari.KimlikDogrulandi(c);
             EventManager.I.Notify($"{c.ShortName} selfie gönderdi: hesabını kendisi kullanıyor. Şüphelenilmesine biraz alındı (moral −3).");
         }
 

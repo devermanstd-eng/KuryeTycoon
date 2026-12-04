@@ -124,6 +124,7 @@ namespace KuryeTycoon
             AtolyeAyari.Yenile();
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
             Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi ? 0f : 1f);
+            AtolyeAyari.KarikaturUygula();     // u98: karikatür tarzı (Pastel cel gölgelendirme + koyu kontur)
             var loaded = Resources.LoadAll<GameObject>(PackFolder + "/Binalar");
             packTrees = Resources.LoadAll<GameObject>(PackFolder + "/Agaclar");
             // Bina Atölyesi modelleri dosya değil: oyun çalışırken tasarımlardan kurulan şablonlar (AtolyeUretici). Klasörde
@@ -897,9 +898,21 @@ namespace KuryeTycoon
             return sonuc;
         }
 
-        /// <summary>Ev karesinin havuzu: plandaki banliyö karesi ('B') ve banliyö havuzu varsa "banliyo", yoksa bölgenin kendi havuzu (null).</summary>
-        static string EvAnahtari(Vector2Int t) =>
-            CityMap.Organik && SehirPlani.ZoneHarf(t.x, t.y) == 'B' && BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+        /// <summary>
+        /// Ev karesinin havuzu: plandaki banliyö karesi ('B') "banliyo", zengin muhit ('V', u100) "villa", ücra ev ('U', u100) "ucra"
+        /// (havuzu yoksa sırayla ev / banliyö); yoksa bölgenin kendi havuzu (null).
+        /// </summary>
+        static string EvAnahtari(Vector2Int t)
+        {
+            if (!CityMap.Organik) return null;
+            switch (SehirPlani.ZoneHarf(t.x, t.y))
+            {
+                case 'B': return BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+                case 'V': return BolgeHavuzu("villa") != null ? "villa" : null;
+                case 'U': return BolgeHavuzu("ucra") != null ? "ucra" : BolgeHavuzu("banliyo") != null ? "banliyo" : null;
+                default: return null;
+            }
+        }
 
         /// <summary>
         /// Yola değmeyen (arka) ev arsasına bina konma oranının çarpanı: planın yoğunluğuna göre (sürüm 2). Sık mahallede 1,
@@ -1220,8 +1233,18 @@ namespace KuryeTycoon
                 // Orman ve çalılar köy evlerine ve (plan kırsalı veriyorsa şehrin hemen dışındaki) yol boyu evlere girmesin
                 var kirDolu = new List<Vector2>(koyNoktalari);
                 if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
+                // u106: çiftlik avlusu yapıları (aşağıda kurulur): ağaç ve meyve bahçesi üstlerine düşmesin
+                var cyap = SehirPlani.CiftlikYapilari;
+                var ciftlikYapiNokta = new List<Vector2>();
+                if (CityMap.KirPlanli && cyap != null)
+                    for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
+                kirDolu.AddRange(ciftlikYapiNokta);
                 KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
-                Cim.Kur(root, map, banliyoEvleri);
+                // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
+                var cimEvler = new List<Vector2>(banliyoEvleri);
+                if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
+                else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
+                Cim.Kur(root, map, cimEvler);
             }
             int sira = 0;
             bool extras = UsePack && countryExtras != null && countryExtras.Length > 0;
@@ -1240,14 +1263,17 @@ namespace KuryeTycoon
                     AddBox(anchor, 0.3f, t.z, c, null, false, off, false);
                 }
             }
+            // u106: plan çiftlik avlularını veriyorsa her yapı türüne göre (çiftlik evi, ahır, ambar, sundurma) avluya dönük konur
+            if (CiftlikAvlulariniKur(rng)) return;
             foreach (var f in map.Farms)
             {
                 var off = new Vector2(f.x - anchor.x, f.y - anchor.y);
                 if (UsePack && ownFarm != null && ownFarm.Length > 0)
                 {
                     // Kendi çiftlik yapılarımız: ahır, sera ya da yel değirmeni; yanında ikinci bir yapı
-                    var a = ownFarm[rng.Next(ownFarm.Length)];
-                    var b = ownFarm[rng.Next(ownFarm.Length)];
+                    // u102: arsa zemini atılmış kır sürümü (kırın zeminine oturur)
+                    var a = AtolyeUretici.KirSurumu(ownFarm[rng.Next(ownFarm.Length)]);
+                    var b = AtolyeUretici.KirSurumu(ownFarm[rng.Next(ownFarm.Length)]);
                     AddPrefab(a, anchor, OwnFootprint(a, 0.9f), 180f, null, off, 0f, false, true);
                     if (b != a) AddPrefab(b, anchor, OwnFootprint(b, 0.9f), 90f * rng.Next(4), null, off + new Vector2(1f, 0.2f), 0f, false, true);
                     continue;
@@ -1257,6 +1283,39 @@ namespace KuryeTycoon
                 // Kırmızı ahır
                 AddBoxR(anchor, new Vector2(0.7f, 0.5f), 0.35f, new Color(0.62f, 0.22f, 0.18f), null, false, off + new Vector2(0.9f, 0.2f), false);
             }
+        }
+
+        static readonly string[] CiftlikHavuz = { "c_ev", "c_ahir", "c_ambar", "c_sundurma" };
+
+        /// <summary>
+        /// u106: plandaki çiftlik avlusu yapıları (SehirPlani.CiftlikYapilari): tur 0 çiftlik evi (havuz c_ev, yoksa ucra),
+        /// 1 ahır (c_ahir), 2 ambar / samanlık (c_ambar), 3 sundurma (c_sundurma); yoksa eski çiftlik havuzu. Her biri planın
+        /// verdiği yöne (avluya) bakar, arsa zemini atılmış kır sürümüyle. Yapı yoksa false (eski usul çiftlik).
+        /// </summary>
+        bool CiftlikAvlulariniKur(System.Random rng)
+        {
+            var cy = SehirPlani.CiftlikYapilari;
+            if (!CityMap.KirPlanli || !UsePack || cy == null || cy.Sayi == 0 || cy.tur == null) return false;
+            var anchor = CityMap.I != null ? CityMap.I.HQTile : Vector2Int.zero;
+            int n = 0;
+            for (int i = 0; i < cy.Sayi && i < cy.tur.Length; i++)
+            {
+                int tur = Mathf.Clamp(cy.tur[i], 0, 3);
+                var havuz = BolgeHavuzu(CiftlikHavuz[tur]);
+                if (havuz == null && tur == 0) havuz = BolgeHavuzu("ucra");
+                if (havuz == null) havuz = ownFarm;
+                if (havuz == null || havuz.Length == 0) continue;
+                var q = new Vector2(cy.x[i], cy.y[i]);
+                if (CityMap.KirNehirYakin(q, 0.5f)) continue;
+                float aci = cy.aci != null && i < cy.aci.Length ? cy.aci[i] : 180f;
+                var prefab = AtolyeUretici.KirSurumu(havuz[rng.Next(havuz.Length)]);
+                // ahır ve ambar evden büyük (gerçekte 25–35 m; atölye arsası 14 m olduğundan modeli büyüterek)
+                float ayak = tur == 0 ? 0.85f : tur == 1 ? 1.25f : tur == 2 ? 1.15f : 1.05f;
+                AddPrefab(prefab, anchor, ayak * Mathf.Clamp(Width(prefab) / 14f, 0.95f, 1.1f), aci, null, q - anchor, 0f, false, true);
+                n++;
+            }
+            if (n > 0) Debug.Log($"Kurye Tycoon: kırda {SehirPlani.Ciftlikler?.Sayi ?? 0} çiftlik avlusu, {n} çiftlik yapısı (plandan).");
+            return n > 0;
         }
 
         /// <summary>
@@ -1279,10 +1338,10 @@ namespace KuryeTycoon
                 if (CityMap.KirNehirYakin(p, 0.7f)) return;
                 if (!dolu.Add(t)) return;
                 banliyoEvleri.Add(p);
-                // Banliyö: uzun köy evleri, çiftlikler, bağ evleri çoğunlukta; arada aile evleri ve eski evler
-                double z0 = rng.NextDouble();
-                var bh = z0 < 0.65 ? BolgeHavuzu("banliyo") : z0 < 0.92 ? BolgeHavuzu("ev") : null;
-                var e = bh != null ? bh[rng.Next(bh.Length)] : evler[rng.Next(evler.Length)];
+                // u102: kırda yalnız kır evleri: ücra kır evleri (taş kulübe, çiftlik evi...) ve banliyö (uzun köy evleri, çiftlikler,
+                // bağ evleri). Eskiden %27 şehir evi ("ev" havuzu: tuğla Georgian ev) seçiliyordu, kırın ortasında alakasız duruyordu.
+                // Arsa çimi atılmış kır sürümü kullanılır (AtolyeUretici.KirSurumu).
+                var e = KirEvi(rng, evler);
                 AddPrefab(e, anchor, OwnFootprint(e, 0.92f), aci, null, p - anchor, 0f, false, true);
                 if (packTreesOk && rng.NextDouble() < 0.6)
                 {
@@ -1350,6 +1409,20 @@ namespace KuryeTycoon
         }
 
         /// <summary>
+        /// u102: kır evi seçimi: %45 ücra kır evi (havuz varsa), kalanı banliyö; ikisi de yoksa verilen yedek liste. Atölye
+        /// şablonuysa arsa zemini atılmış kır sürümü döner.
+        /// </summary>
+        GameObject KirEvi(System.Random rng, GameObject[] yedek)
+        {
+            var ucra = BolgeHavuzu("ucra");
+            var banliyo = BolgeHavuzu("banliyo");
+            GameObject[] h = ucra != null && (banliyo == null || rng.NextDouble() < 0.45) ? ucra : banliyo;
+            if (h == null || h.Length == 0) h = yedek;
+            if (h == null || h.Length == 0) return null;
+            return AtolyeUretici.KirSurumu(h[rng.Next(h.Length)]);
+        }
+
+        /// <summary>
         /// Köyler: şehirden uzağa giden caddelerin (kır yolları) üstünde, çevre yolunun ötesinde birer küçük köy.
         /// Yolun iki yanına dizili köy evleri, ortada bir kilise ya da büyük yapı, evlerin arkasında ağaçlar.
         /// Kırın boş görünmemesi için; süs: sipariş gelmez, kararmaz.
@@ -1382,7 +1455,10 @@ namespace KuryeTycoon
                     if (CityMap.KirNehirYakin(q, 0.6f)) continue;
                     float aci = pe.aci != null && i < pe.aci.Length ? pe.aci[i] : 180f;
                     bool kilise = pe.tur[i] == 2 && buyuk.Length > 0;
-                    var prefab = kilise ? buyuk[rng.Next(buyuk.Length)] : evler[rng.Next(evler.Length)];
+                    // u106: köy evleri köy havuzundan (taş kulübe, Tudor, beyaz, tuğla ikiz, büyük taş ev); arada kır evi
+                    var koyHavuz = BolgeHavuzu("koy");
+                    var prefab = kilise ? AtolyeUretici.KirSurumu(buyuk[rng.Next(buyuk.Length)])
+                               : koyHavuz != null && rng.NextDouble() < 0.8 ? AtolyeUretici.KirSurumu(koyHavuz[rng.Next(koyHavuz.Length)]) : KirEvi(rng, evler);   // u102
                     AddPrefab(prefab, anchor, OwnFootprint(prefab, kilise ? 1.0f : 0.82f), aci, null, q - anchor, 0f, false, true);
                     koyNoktalari.Add(q);
                     banliyoEvleri.Add(q);
@@ -1460,7 +1536,7 @@ namespace KuryeTycoon
         // Şehre yakın tarlaların üstüne Blender'da modellenmiş kır parselleri oturur (KirParselleriKur).
         // Nehir, kır yolları ve kar örtüsü 2D olarak zeminin üstünde kalır.
 
-        const float KirPay = 44f;
+        public const float KirPay = 44f;   // MapCamera da kullanır (kamera bu zeminin dışını göstermez)
         static readonly Texture2D[] kirDokular = new Texture2D[5];
         static Material kirMalzeme;
         int kirDokuDurum = -1;
@@ -1558,8 +1634,9 @@ namespace KuryeTycoon
         static Texture2D KirDokusu(CityMap map, float x0, float y0, float w, float h, int durum)
         {
             // u65: büyük planda (144 × 134 + kır payı = 232 kare) 1536 piksel kare başına 6,6 piksele düşerdi: 2048'e çıkar
-            int TW = w > 200f ? 2048 : 1536;
-            int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 2048);
+            // u119: 2048 → 3072 (büyük planda kare başına ≈ 13 piksel)
+            int TW = w > 200f ? 3072 : 2048;
+            int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 3072);
             var px = new Color32[TW * TH];
             float sx = w / TW, sy = h / TH;
 
@@ -1606,13 +1683,36 @@ namespace KuryeTycoon
                         if (kenar < 0f) continue;
                         int k = j * TW + i;
                         Color c;
-                        if (kenar < 0.09f) c = (Color)px[k] * 0.8f;   // tarla kenarı: koyu çimen/çit izi
+                        // u119: tarla şeritlere bölünür (her şerit kendi tonu ve ekin yönü), aralarında çit; bazı tarla
+                        // kenarlarında ağaç sırası. Büyük tek renk çokgenler yerine küçük, çeşitli parseller.
+                        float pa = cokgen ? (wx - f.merkez.x) * ca + (wy - f.merkez.y) * sa : wx - r.xMin;
+                        float pb = cokgen ? -(wx - f.merkez.x) * sa + (wy - f.merkez.y) * ca : wy - r.yMin;
+                        float seritBoy = 2.6f + 2.2f * KirKarma(fi, 0, 7);
+                        int si = Mathf.FloorToInt((pa + 1000f) / seritBoy);
+                        float sh = KirKarma(fi, si, 3);
+                        float seritKenar = Mathf.Repeat(pa + 1000f, seritBoy);
+                        seritKenar = Mathf.Min(seritKenar, seritBoy - seritKenar);
+                        bool agacli = KirKarma(fi, 0, 9) < 0.45f;
+                        float tn = Mathf.PerlinNoise(wx * 1.7f + fi, wy * 1.7f - fi);
+                        if (agacli && kenar < 0.42f && tn > 0.42f)
+                        {
+                            // ağaç sırası: koyu yeşil, yuvarlak taç gölgeli
+                            float ic = Mathf.InverseLerp(0.42f, 0.75f, tn);
+                            c = Color.Lerp(new Color(0.16f, 0.27f, 0.14f), new Color(0.26f, 0.40f, 0.19f), ic);
+                        }
+                        else if (kenar < 0.09f || seritKenar < 0.07f) c = (Color)px[k] * 0.78f;   // tarla/şerit kenarı: çit izi
+                        else if (sh < 0.14f) c = (Color)px[k] * 1.03f;                            // nadasa bırakılmış şerit: çayır
                         else
                         {
-                            float u = cokgen ? (wy - f.merkez.y) * ca - (wx - f.merkez.x) * sa + 100f : yatay ? wy - r.yMin : wx - r.xMin;
-                            float serit = Mathf.Repeat(u / aralik, 1f) < 0.5f ? 0.9f : 1.04f;
+                            bool boyuna = (sh > 0.55f) != yatay;
+                            float u = boyuna ? pa : pb;
+                            float ar = aralik * (0.8f + 0.5f * KirKarma(fi, si, 5));
+                            float serit = Mathf.Repeat(u / ar, 1f) < 0.5f ? 0.9f : 1.04f;
                             float n = Mathf.PerlinNoise(wx * 0.35f + fi * 3.3f, wy * 0.35f + fi * 1.7f);
-                            c = fc * (serit * (0.94f + 0.1f * n));
+                            // şeridin tonu: tarla renginden ±%15, bazen komşu bir tarlanın rengine kayar
+                            var sc = fc * (0.86f + 0.28f * sh);
+                            if (KirKarma(fi, si, 6) < 0.3f) sc = Color.Lerp(sc, KirTarlaTon[durum].a > 0f ? KirTarlaTon[durum] : new Color(0.76f, 0.66f, 0.40f), 0.35f);
+                            c = sc * (serit * (0.94f + 0.1f * n));
                         }
                         c.a = 1f;
                         px[k] = c;
@@ -1622,12 +1722,24 @@ namespace KuryeTycoon
 
             var t = new Texture2D(TW, TH, TextureFormat.RGBA32, true)
             {
-                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4
+                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8
             };
             t.SetPixels32(px);
             t.Apply(true, true);
             return t;
         }
+
+        static float KirKarma(int a, int b, int c)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 374761393 + b * 668265263 + c * 982451653 + 1013904223);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / 16777216f;
+            }
+        }
+
 
         // ---------- Kır parselleri (Blender: Kir_alan_...) ----------
         // Şehre yakın tarlalara Blender'da modellenmiş parseller oturur: ekin sıraları, sürülmüş toprak, rulo balyalı anız,
@@ -1724,6 +1836,9 @@ namespace KuryeTycoon
         void KirCimenKur(CityMap map)
         {
             if (kirCimenler == null || kirCimenler.Length == 0) return;
+            // u102: çayır çimi (Cim) açıkken eski Blender çayır parçaları kurulmaz: her biri yuvarlak bir çim diski üstünde
+            // (kayalık parçada kaya), kırın üstünde yeşil yassı pul gibi duruyordu; çimi Cim zaten örtüyor.
+            if (Cim.Acik) return;
             float menzil = GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 24f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 16f : 9f;
             var parent = new GameObject("Çayır (3D)");
             parent.transform.SetParent(root, false);
@@ -2325,6 +2440,8 @@ namespace KuryeTycoon
                     else BakkalCanli.Tak(inst, shop, catiKaldir);
                 }
             }
+            // u101: konut türündeki atölye binası: kameraya yakınken sakinleri kapıda görünür (yalnız görsel; YasayanSehir)
+            if (shop == null && AtolyeAyari.AtolyeMi(prefab.name)) YasayanSehir.EvEkle(inst, tile);
             if (shop == null) KumeAdayi(holder, inst);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
         }
 

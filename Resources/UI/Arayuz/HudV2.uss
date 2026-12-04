@@ -1,0 +1,947 @@
+/* Kurye Tycoon — HUD v2 "Neşeli tycoon" (u102, ilk görsel geçiş).
+   Açık krem paneller, şirket renginde kalın kenar, dışta beyaz çizgi, altta sert "oyuncak" gölge, büyük yuvarlak beyaz
+   düğmeler ve Blender'da çizilmiş 3B simgeler (Resources/UI/Ikonlar/Hud3D). Koyu mürekkep yazı.
+   Bütün kurallar .hud-v2 sınıfının altında: sınıf kök elemana Ayarlar > Oyun > "Arayüz görünümü" ile eklenir (UiHudV2.cs);
+   sınıf yokken bu dosya hiçbir şeyi değiştirmez (klasik koyu görünüm Kurye.uss'te aynen durur).
+   UI Toolkit'te gölge (box-shadow) yok: panelin zemini üst üste dört katmanla çizilir (.v2z-golge / -beyaz / -kenar / -yuz;
+   UiHudV2.cs > V2Zemin); küçük düğmelerde gölge yerine alt kenar kalın ve koyu.
+   Yazı tipi: projede yalnız Inter var (tasarımdaki Fredoka eklenmedi); başlık ve sayılar Inter SemiBold, daha büyük.
+   Renkler: mürekkep rgb(42,36,69) · soluk rgb(92,86,119) · yüz rgb(255,251,239) · çukur rgb(244,236,216).
+   Pencereler, kurye telefonu, bina kartı ve ortadaki kutular bu geçişte koyu temada kaldı. */
+
+.v2z { display: none; position: absolute; }
+.v2-yalniz { display: none; }
+.hud-v2 .v2z { display: flex; }
+.hud-v2 .v2-yalniz { display: flex; }
+.hud-v2 .v2-gizli { display: none; }
+
+/* u106: küçük yazılar bir kademe büyük. Dosyanın başında: aşağıdaki özel kurallar (aynı güçte seçici) bunları ezer. */
+.hud-v2 .minik { font-size: 12px; }
+.hud-v2 .kucuk { font-size: 13px; }
+
+/* Zemin katmanları: gölge 6, beyaz çizgi 3, renkli kenar 4. Kutunun iç boşluğu en az 7 (altta 13) olmalı. */
+.v2z-golge { left: 0; right: 0; top: 6px; bottom: -3px; background-color: rgba(26, 22, 50, 0.62); }
+.v2z-beyaz { left: 0; right: 0; top: 0; bottom: 6px; background-color: rgb(255, 255, 255); }
+.v2z-kenar { left: 3px; right: 3px; top: 3px; bottom: 9px; background-color: rgb(47, 134, 235); }
+.v2z-yuz {
+    left: 7px;
+    right: 7px;
+    top: 7px;
+    bottom: 13px;
+    background-color: rgb(255, 251, 239);
+    border-bottom-width: 5px;
+    border-bottom-color: rgb(240, 229, 204);
+    border-top-width: 2px;
+    border-top-color: rgb(255, 255, 255);
+}
+
+.v2-3d { -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- şirket plaketi (sol üst) */
+
+.hud-v2 .ust {
+    left: 14px;
+    top: 10px;
+    right: auto;
+    height: auto;
+    padding: 0;
+}
+.hud-v2 .ust-gostergeler,
+.hud-v2 .ust > .bosluk,
+.hud-v2 .ust > .gosterge { display: none; }
+.hud-v2 .marka {
+    height: 60px;
+    padding: 9px 26px 15px 11px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    rotate: -2deg;
+}
+.hud-v2 .marka > .v2z-yuz { display: none; }
+.hud-v2 .logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgb(220, 230, 244);
+}
+/* u113: patinin yerine şirketin baş harfi (renk koddan, şirket rengi) */
+.hud-v2 .logo { align-items: center; justify-content: center; }
+.hud-v2 .logo-harf { display: flex; font-size: 20px; margin: 0; padding: 0; -unity-text-align: middle-center; }
+.hud-v2 .sirket-adi {
+    font-size: 23px;
+    color: rgb(255, 255, 255);
+    margin-left: 10px;
+    margin-right: 0;
+    text-shadow: 0 2px 0 rgba(20, 14, 60, 0.35);
+}
+
+/* ---------------------------------------------------------------- durum paneli (sağ alt) */
+
+.v2-durum {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    width: 596px;
+    padding: 7px 7px 13px 7px;
+}
+.v2d-ust { flex-direction: row; align-items: center; padding: 9px 16px 8px 104px; }
+/* u111: kasa bloğu sola yaslı, değer değişince kâr ayracı yerinde kalır (aradaki boşluk esner); uzun tutar koddan küçülür */
+.v2d-kasa { flex-shrink: 1; min-width: 0; align-items: flex-start; overflow: hidden; }
+.v2d-etiket { font-size: 11px; letter-spacing: 1.2px; color: rgb(92, 86, 119); }
+.v2d-kasa-deger { font-size: 44px; color: rgb(42, 36, 69); margin-top: -3px; margin-bottom: 1px; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
+.v2d-kasa > .v2d-altyazi { margin-top: 0; -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; }
+.v2d-altyazi { font-size: 11.5px; color: rgb(92, 86, 119); white-space: nowrap; }
+.v2d-ayrac { width: 3px; height: 52px; border-radius: 2px; background-color: rgb(234, 223, 197); margin: 0 14px 0 14px; flex-shrink: 0; }
+.v2d-kar { flex-direction: row; align-items: center; flex-shrink: 0; border-radius: 14px; padding: 4px 8px 4px 4px; }
+.v2d-kar > .kolon { min-width: 118px; }
+.v2d-kar:hover { background-color: rgb(244, 236, 216); }
+.v2d-kar-3d { width: 50px; height: 50px; margin-right: 8px; }
+.v2d-kar-deger { font-size: 26px; color: rgb(19, 107, 49); white-space: nowrap; }
+
+.v2d-orta { flex-direction: row; padding: 0 11px 10px 11px; }
+.v2d-cip {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    background-color: rgb(244, 236, 216);
+    border-radius: 16px;
+    border-top-width: 2px;
+    border-top-color: rgb(226, 214, 186);
+    padding: 5px 12px 5px 8px;
+    margin-right: 8px;
+    min-height: 46px;
+}
+.v2d-cip.son { margin-right: 0; }
+.v2d-cip.tiklanir:hover { background-color: rgb(250, 240, 208); }
+.v2d-cip-3d { width: 36px; height: 36px; margin-right: 7px; }
+.v2d-cip-deger { font-size: 19px; color: rgb(42, 36, 69); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Kutulardaki yazı kolonu daralabilir; uzun alt yazı "…" ile biter (tam metin ipucunda) */
+.v2d-cip > .kolon { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.v2d-cip .v2d-altyazi { overflow: hidden; text-overflow: ellipsis; }
+/* İtibar (u111): yıldızlar üstte; altında aynı sol kenarda değer (sabit genişlik) + küçük ok + "itibar" */
+.v2d-itibar-cip { flex-shrink: 0; flex-grow: 0; }
+.v2d-itibar-satir { flex-direction: row; align-items: center; margin-top: 2px; }
+.v2d-itibar-deger { font-size: 17px; color: rgb(42, 36, 69); min-width: 29px; white-space: nowrap; -unity-text-align: middle-left; margin: 0; padding: 0; }
+.v2d-itibar-ok { font-size: 10px; width: 11px; margin: 0 3px 0 0; padding: 0; -unity-text-align: middle-center; white-space: nowrap; }
+.v2d-itibar-etiket { margin-left: 2px; }
+.v2d-yildizlar { flex-direction: row; }
+.v2d-yildiz { width: 18px; height: 18px; margin-right: 1px; }
+.v2d-yildiz-kirp { position: absolute; left: 0; top: 0; height: 18px; overflow: hidden; }
+.v2d-yildiz-dolu { width: 18px; height: 18px; }
+
+.v2d-alt {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(220, 235, 255);
+    border-top-width: 3px;
+    border-top-color: rgb(196, 214, 240);
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    padding: 7px 9px 9px 9px;
+}
+.v2d-zaman { flex-direction: row; align-items: center; flex-shrink: 0; }
+.v2d-zaman-3d { width: 38px; height: 38px; margin-right: 6px; }
+.v2d-saat { font-size: 22px; color: rgb(42, 36, 69); white-space: nowrap; margin-bottom: -2px; }
+.v2d-ayrac-ince { width: 3px; height: 28px; border-radius: 2px; background-color: rgb(185, 207, 238); margin: 0 9px 0 9px; flex-shrink: 0; }
+.v2d-hava-3d { width: 36px; height: 36px; margin-right: 5px; }
+/* Takvim sayfasında ayın günü (u110): ic_takvim_sayfa.png'nin beyaz sayfası 256 px'te x 18–236, y 92–247 */
+.v2d-takvim-gun {
+    position: absolute;
+    left: 8%;
+    width: 84%;
+    top: 37%;
+    height: 59%;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: rgb(42, 36, 69);
+    white-space: nowrap;
+}
+/* Pazar payı pastası (PazarPastasi): boyutu .v2d-cip-3d'den, çizim kodda */
+.v2d-pasta { flex-shrink: 0; }
+.v2d-hava { font-size: 13.5px; color: rgb(42, 36, 69); white-space: nowrap; }
+.v2d-hiz-yeri { flex-direction: row; align-items: center; flex-shrink: 0; }
+.v2d-kasa-3d { position: absolute; left: -18px; top: -30px; width: 114px; height: 114px; rotate: -6deg; }
+.v2d-seri {
+    position: absolute;
+    right: 22px;
+    top: -13px;
+    height: 24px;
+    padding: 0 10px 0 10px;
+    border-radius: 12px;
+    background-color: rgb(255, 216, 74);
+    border-width: 2px;
+    border-color: rgb(255, 255, 255);
+    color: rgb(42, 36, 69);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* Hız düğmeleri (üst çubuktaki aynı elemanlar panelin alt şeridine taşınır) */
+.hud-v2 .hiz {
+    height: auto;
+    padding: 0;
+    margin-left: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.hud-v2 .hiz-oynat,
+.hud-v2 .hiz-dilim {
+    width: 38px;
+    height: 37px;
+    margin: 0 0 0 4px;
+    border-radius: 12px;
+    background-color: rgb(255, 255, 255);
+    border-width: 2.5px;
+    border-color: rgb(175, 195, 228);
+    border-bottom-width: 5px;
+    border-bottom-color: rgb(120, 128, 168);
+    color: rgb(42, 36, 69);
+    font-size: 14px;
+}
+.hud-v2 .hiz-oynat:hover,
+.hud-v2 .hiz-dilim:hover { background-color: rgb(255, 255, 255); border-color: rgb(255, 195, 31); border-bottom-color: rgb(120, 128, 168); }
+.hud-v2 .hiz-dilim.acik,
+.hud-v2 .hiz-dilim.acik:hover {
+    background-color: rgb(255, 195, 31);
+    border-color: rgb(201, 134, 0);
+    border-bottom-width: 2.5px;
+    margin-top: 2.5px;
+    height: 34.5px;
+}
+.hiz-oynat-yazi { font-size: 14px; color: rgb(42, 36, 69); -unity-text-align: middle-center; letter-spacing: 1px; }
+.hud-v2 .hiz-oynat.durdu .hiz-oynat-yazi { color: rgb(255, 255, 255); letter-spacing: 0; }
+.hud-v2 .hiz-oynat.durdu,
+.hud-v2 .hiz-oynat.durdu:hover {
+    background-color: rgb(242, 73, 63);
+    border-color: rgb(181, 36, 28);
+    border-bottom-width: 2.5px;
+    margin-top: 2.5px;
+    height: 34.5px;
+}
+
+/* ---------------------------------------------------------------- mesaj düğmesi ve Dikkat kartı (durum panelinin üstünde) */
+
+.v2-mesaj { position: absolute; width: 56px; height: 60px; }
+.v2-mesaj-golge { position: absolute; left: 0; top: 6px; width: 56px; height: 56px; border-radius: 28px; background-color: rgba(42, 36, 69, 0.45); }
+.v2-mesaj-disk {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: rgb(255, 255, 255);
+    border-width: 4px;
+    border-color: rgb(47, 134, 235);
+    transition-property: translate;
+    transition-duration: 0.1s;
+}
+/* u121: düz (eğik olmayan) zarf, beyaz diskin tam ortasında */
+.v2-mesaj-3d { position: absolute; left: 7px; top: 7px; width: 42px; height: 42px; rotate: 0deg; transition-property: translate; transition-duration: 0.1s; }
+.v2-mesaj:hover .v2-mesaj-disk, .v2-mesaj:hover .v2-mesaj-3d { translate: 0 -3px; }
+.v2-mesaj:active .v2-mesaj-disk, .v2-mesaj:active .v2-mesaj-3d { translate: 0 4px; }
+.v2-rozet {
+    position: absolute;
+    right: -6px;
+    top: -6px;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    border-width: 2px;
+    border-color: rgb(255, 255, 255);
+    padding: 0 5px 0 5px;
+    background-color: rgb(229, 53, 43);
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+.hud-v2 .olaylar {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    --cizgi: rgb(224, 211, 180);
+    width: 400px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    padding: 11px 14px 18px 14px;
+}
+.hud-v2 .olaylar-baslik { height: 32px; }
+.hud-v2 .olaylar-baslik:hover { background-color: rgb(244, 236, 216); border-radius: 14px; }
+.hud-v2 .olaylar-baslik-yazi { font-size: 16px; color: rgb(42, 36, 69); margin-left: 4px; }
+.hud-v2 .olaylar .soluk { color: rgb(92, 86, 119); }
+.olay-3d { width: 40px; height: 40px; margin: -10px 0 -4px -4px; rotate: -10deg; }
+.hud-v2 .olay-yazi { color: rgb(42, 36, 69); font-size: 12.5px; }
+.hud-v2 .olay-oge.tiklanir:hover { background-color: rgb(244, 236, 216); }
+.hud-v2 .olaylar-ayrac { height: 2px; background-color: rgb(224, 211, 180); }
+.hud-v2 .olay-git { opacity: 0.9; }
+
+/* ---------------------------------------------------------------- menü tepsisi (sol alt; eski sol çubuk) */
+
+.hud-v2 .dock {
+    left: 14px;
+    bottom: 12px;
+    top: auto;
+    width: auto;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 18px 17px 21px 17px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.hud-v2 .dock > .bosluk { display: none; }
+.hud-v2 .dock-oge,
+.hud-v2 .dock-oge:hover {
+    width: 82px;
+    margin: 0 2px 0 2px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    justify-content: flex-start;
+}
+.dock-disk-sar { width: 70px; height: 78px; }
+.dock-disk-golge { position: absolute; left: 0; top: 6px; width: 70px; height: 70px; border-radius: 35px; background-color: rgba(42, 36, 69, 0.42); }
+.dock-disk {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 70px;
+    height: 70px;
+    border-radius: 35px;
+    background-color: rgb(255, 255, 255);
+    border-width: 4px;
+    border-color: rgb(47, 134, 235);
+    transition-property: translate, background-color;
+    transition-duration: 0.1s;
+}
+/* 3B simge diskin tam ortasında: disk 70 px, simge 48 px → 11 px boşluk her yandan.
+   Simge ile disk her durumda aynı kayma (translate) ile hareket eder ki simge hiç merkezden kaçmasın. */
+.dock-3d {
+    position: absolute;
+    left: 11px;
+    top: 11px;
+    width: 48px;
+    height: 48px;
+    transition-property: translate, scale;
+    transition-duration: 0.1s;
+}
+.hud-v2 .dock-oge:hover .dock-disk { translate: 0 -3px; }
+.hud-v2 .dock-oge:hover .dock-3d { translate: 0 -3px; scale: 1.08 1.08; }
+.hud-v2 .dock-oge:active .dock-disk { translate: 0 4px; background-color: rgb(236, 242, 250); }
+.hud-v2 .dock-oge:active .dock-3d { translate: 0 4px; scale: 0.95 0.95; }
+/* Seçili: yumuşak sarı dolgu (kenar sarısı UiPencere.cs'te, şirket rengi kenarın yerine) */
+.hud-v2 .dock-oge.aktif .dock-disk { translate: 0 2px; background-color: rgb(255, 238, 168); }
+.hud-v2 .dock-oge.aktif .dock-3d { translate: 0 2px; scale: 1 1; }
+.hud-v2 .dock-simge { display: none; }
+.hud-v2 .dock-yazi,
+.hud-v2 .dock-oge:hover .dock-yazi {
+    font-size: 13px;
+    -unity-font-style: bold;
+    letter-spacing: 0;
+    color: rgb(42, 36, 69);
+    margin-top: 3px;
+    padding: 2px 8px 2px 8px;
+    border-radius: 10px;
+}
+.hud-v2 .dock-oge:hover .dock-yazi,
+.hud-v2 .dock-oge.aktif .dock-yazi { background-color: rgb(255, 216, 74); }
+.hud-v2 .dock .rozet {
+    top: -6px;
+    right: 0;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    border-color: rgb(255, 255, 255);
+    background-color: rgb(229, 53, 43);
+    font-size: 12px;
+}
+.hud-v2 .dock .yeni-nokta { top: -4px; right: 4px; width: 13px; height: 13px; border-radius: 7px; border-width: 2px; border-color: rgb(255, 255, 255); }
+
+/* ---------------------------------------------------------------- harita araçları (tepsinin üstünde) */
+
+.hud-v2 .arac-grup {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 0;
+    margin-right: 6px;
+}
+.hud-v2 .arac {
+    height: 40px;
+    min-width: 40px;
+    margin-right: 6px;
+    padding: 0 12px 0 12px;
+    border-radius: 20px;
+    background-color: rgb(255, 255, 255);
+    border-width: 3px;
+    border-color: rgb(198, 212, 234);
+    border-bottom-width: 6px;
+    border-bottom-color: rgb(110, 112, 150);
+}
+.hud-v2 .arac:hover { background-color: rgb(255, 248, 214); border-color: rgb(255, 195, 31); border-bottom-color: rgb(110, 112, 150); }
+.hud-v2 .arac:active { border-bottom-width: 3px; margin-top: 3px; height: 37px; }
+.hud-v2 .arac-yazi { font-size: 15px; color: rgb(42, 36, 69); }
+.hud-v2 .katman-menu {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    bottom: 52px;
+    background-color: rgb(255, 251, 239);
+    border-width: 3px;
+    border-color: rgb(198, 212, 234);
+    border-bottom-width: 6px;
+    border-bottom-color: rgb(110, 112, 150);
+    border-radius: 18px;
+}
+.hud-v2 .katman-ad { color: rgb(42, 36, 69); }
+.hud-v2 .katman-aciklama { color: rgb(92, 86, 119); }
+.hud-v2 .katman-oge:hover { background-color: rgb(244, 236, 216); }
+.hud-v2 .katman-not {
+    background-color: rgb(255, 251, 239);
+    border-width: 3px;
+    border-color: rgb(198, 212, 234);
+    border-radius: 16px;
+    color: rgb(42, 36, 69);
+}
+
+/* ---------------------------------------------------------------- haftalık hedefler (sol üst, plaketin altında) */
+
+.hud-v2 .hedef-kutu,
+.hud-v2 .hedef-kutu:hover {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    top: 90px;
+    width: 344px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    padding: 16px 20px 22px 20px;
+}
+/* u113: bayrak gizli; 3B hedef tahtası başlık satırının solunda, satırlarla aynı sol kenarda, biraz yukarı taşar */
+.hud-v2 .hedef-bayrak { display: none; }
+.hud-v2 .hedef-bas { align-items: center; min-height: 34px; }
+.hedef-3d { width: 44px; height: 44px; margin: -14px 6px -6px -6px; rotate: -8deg; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.hud-v2 .hedef-kutu:hover .hedef-3d { scale: 1.08 1.08; }
+.hud-v2 .hedef-kutu { padding-top: 14px; }
+.hud-v2 .hedef-baslik { font-size: 19px; color: rgb(42, 36, 69); padding-left: 0; margin-left: 0; }
+.hud-v2 .hedef-kalan {
+    font-size: 12px;
+    color: rgb(42, 36, 69);
+    background-color: rgb(255, 226, 122);
+    padding: 3px 9px 3px 9px;
+    border-radius: 11px;
+    -unity-font-style: bold;
+}
+.hud-v2 .hedef-daire { display: none; }
+.hud-v2 .hedef-ad { font-size: 13.5px; margin-left: 0; -unity-font-style: bold; color: rgb(42, 36, 69); }
+.hud-v2 .hedef-sayi {
+    font-size: 12.5px;
+    -unity-font-style: bold;
+    background-color: rgb(244, 236, 216);
+    padding: 2px 8px 2px 8px;
+    border-radius: 10px;
+}
+.hud-v2 .hedef-cubuk {
+    height: 11px;
+    border-radius: 6px;
+    margin-left: 0;
+    margin-top: 5px;
+    border-width: 0;
+    border-top-width: 2px;
+    border-color: rgb(214, 202, 172);
+    background-color: rgb(230, 220, 194);
+}
+.hud-v2 .hedef-cubuk .cubuk-dolu { border-radius: 6px; }
+.hud-v2 .hedef-ek {
+    font-size: 12.5px;
+    -unity-font-style: bold;
+    color: rgb(92, 86, 119);
+    margin-left: 0;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top-width: 2px;
+    border-color: rgb(224, 211, 180);
+}
+
+/* ---------------------------------------------------------------- olay kartları (sağ üst) ve bildirimler */
+
+.hud-v2 .durum { top: 14px; width: 372px; }
+.hud-v2 .durum-kart,
+.hud-v2 .durum-kart:hover {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    min-height: 62px;
+    margin-bottom: 6px;
+    padding: 9px 16px 15px 13px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+.hud-v2 .durum-kart:hover > .v2z-yuz { background-color: rgb(255, 246, 214); }
+.hud-v2 .durum-serit,
+.hud-v2 .durum-simge-kutu { display: none; }
+.durum-3d { width: 46px; height: 46px; min-width: 46px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; align-self: center; }
+.hud-v2 .durum-yazi { margin-left: 9px; padding: 2px 0 2px 0; }
+.hud-v2 .durum-baslik { font-size: 15px; color: rgb(42, 36, 69); }
+.hud-v2 .durum-alt { font-size: 12px; color: rgb(72, 66, 99); -unity-font-style: normal; margin-top: 3px; }
+
+.hud-v2 .bildirim {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    min-height: 66px;
+    margin-left: 18px;          /* 3B simge soldan taşar */
+    margin-bottom: 10px;
+    padding: 10px 20px 16px 8px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+.hud-v2 .bildirim-serit { display: none; }
+/* u112: düz simge yerine 3B simge (UiBildirim.V2BildirimGorunumu); kartın sol kenarından taşar, dikeyde ortalı */
+.hud-v2 .bildirim-simge-kutu { display: none; }
+.bildirim-3d { position: absolute; left: -20px; top: 50%; width: 52px; height: 52px; translate: 0 -58%; rotate: -6deg; }
+.hud-v2 .bildirim-yazi { margin-left: 40px; padding: 1px 0 2px 0; }
+.bildirim-bas-satir { flex-direction: row; align-items: center; }
+.hud-v2 .bildirim-bas { font-size: 15.5px; letter-spacing: 0.2px; }
+/* u113: oyun saati küçük yuvarlak hapta, saat simgesiyle */
+.bildirim-saat-hap { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 10px; padding: 2px 8px 2px 6px; border-radius: 10px; background-color: rgba(42, 36, 69, 0.07); }
+.bildirim-saat-simge { margin-right: 4px; }
+.bildirim-saat { font-size: 11px; color: rgb(100, 92, 124); white-space: nowrap; margin: 0; padding: 0; letter-spacing: 0.3px; }
+.hud-v2 .bildirim-metin { font-size: 13px; color: rgb(34, 30, 52); white-space: normal; margin-top: 3px; -unity-paragraph-spacing: 2px; }
+
+/* ---------------------------------------------------------------- rehber kartı (üst orta) */
+
+.hud-v2 .rehber-kart {
+    --yazi: rgb(42, 36, 69);
+    --soluk: rgb(92, 86, 119);
+    width: 580px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    padding: 20px 24px 28px 24px;
+}
+.hud-v2 .rehber-kart.resimli { padding-left: 184px; }
+.hud-v2 .rehber-kart > .v2z-kenar { background-color: rgb(240, 122, 26); }
+.hud-v2 .rehber-resim {
+    position: absolute;
+    left: -34px;
+    bottom: -8px;
+    width: 204px;
+    height: 204px;
+    margin: 0;
+}
+.hud-v2 .rehber-baslik { font-size: 21px; color: rgb(42, 36, 69); }
+.hud-v2 .rehber-adim {
+    font-size: 11.5px;
+    -unity-font-style: bold;
+    color: rgb(122, 50, 0);
+    background-color: rgb(255, 226, 196);
+    padding: 4px 9px 4px 9px;
+    border-radius: 11px;
+    white-space: nowrap;
+}
+.hud-v2 .rehber-metin { font-size: 14px; color: rgb(42, 36, 69); margin-top: 8px; }
+.hud-v2 .rehber-kart Button.dg,
+.hud-v2 .rehber-kart Button.dg:hover {
+    height: 42px;
+    padding: 0 24px 0 24px;
+    border-radius: 21px;
+    background-color: rgb(255, 195, 31);
+    border-width: 3px;
+    border-color: rgb(217, 146, 0);
+    border-bottom-width: 7px;
+    border-bottom-color: rgb(168, 110, 0);
+    color: rgb(42, 36, 69);
+    font-size: 16px;
+}
+.hud-v2 .rehber-kart Button.dg:hover { background-color: rgb(255, 210, 80); }
+.hud-v2 .rehber-kart Button.dg.kucuk-dg,
+.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover {
+    height: 42px;
+    padding: 0 18px 0 18px;
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(198, 212, 234);
+    border-bottom-color: rgb(110, 112, 150);
+    font-size: 14px;
+}
+.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(255, 248, 214); }
+.hud-v2 .rehber-vurgu { border-width: 4px; border-radius: 24px; }
+
+/* ================================================================ u103: açılan bütün ekranlar açık temada
+   Kurye.uss renklerini :root değişkenlerinden okur; burada aynı değişkenler .hud-v2 altında açık değerleriyle yeniden
+   tanımlanır (alt elemanlar devralır): pencereler, kartlar, bina kartı, lejant, ortadaki kutular, kurye telefonu hep birlikte
+   krem / beyaz / koyu mürekkep olur. Koddan satır içi verilen renkler U paletinden gelir; palet de açık temaya bakar
+   (U.Acik). Aşağıdakiler değişkenle çözülmeyenler: pencere kabuğu, düğmeler, sekmeler, harita etiketleri, telefon gövdesi. */
+
+.hud-v2 {
+    --zemin: rgb(250, 243, 226);
+    --zemin-koyu: rgb(232, 222, 198);
+    --yuzen: rgba(255, 251, 239, 0.98);
+    --kart: rgb(255, 255, 255);
+    --kart-ust: rgb(255, 248, 222);
+    --kagit-acik: rgb(250, 244, 228);
+    --dugme: rgb(255, 255, 255);
+    --dugme-ust: rgb(255, 246, 214);
+    --cerceve: rgb(150, 140, 116);
+    --cizgi: rgba(42, 36, 69, 0.12);
+    --kenar: rgb(190, 178, 146);
+    --kenar-ust: rgb(190, 178, 146);
+    --taban: rgb(150, 140, 116);
+    --cukur: rgb(226, 215, 188);
+    --yazi: rgb(30, 28, 48);
+    --soluk: rgb(78, 76, 100);
+    --etiket: rgb(96, 78, 44);
+    --iyi: rgb(24, 128, 56);
+    --kotu: rgb(200, 44, 34);
+    --uyari: rgb(196, 104, 0);
+    --sari: rgb(240, 170, 10);
+    --ton-03: rgba(42, 36, 69, 0.035);
+    --ton-04: rgba(42, 36, 69, 0.046);
+    --ton-045: rgba(42, 36, 69, 0.052);
+    --ton-05: rgba(42, 36, 69, 0.058);
+    --ton-06: rgba(42, 36, 69, 0.069);
+    --ton-07: rgba(42, 36, 69, 0.08);
+    --ton-08: rgba(42, 36, 69, 0.092);
+    --ton-1: rgba(42, 36, 69, 0.115);
+    --ton-12: rgba(42, 36, 69, 0.138);
+    --ton-13: rgba(42, 36, 69, 0.149);
+    --ton-14: rgba(42, 36, 69, 0.161);
+    --ton-18: rgba(42, 36, 69, 0.207);
+    --ton-2: rgba(42, 36, 69, 0.23);
+    --ton-22: rgba(42, 36, 69, 0.253);
+    --ton-25: rgba(42, 36, 69, 0.287);
+    --ton-3: rgba(42, 36, 69, 0.345);
+    --ton-32: rgba(42, 36, 69, 0.368);
+    --ton-35: rgba(42, 36, 69, 0.4);
+    --ton-45: rgba(42, 36, 69, 0.45);
+    --ton-5: rgba(42, 36, 69, 0.5);
+    color: rgb(30, 28, 48);
+}
+
+/* ---------------------------------------------------------------- pencere kabuğu */
+
+.hud-v2 .pencere { left: 10px; padding: 7px 7px 13px 7px; }
+.hud-v2 .pencere-ust {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    padding: 0;
+}
+.hud-v2 .pencere-baslik-satir {
+    height: 58px;
+    padding: 0 12px 0 14px;
+    border-top-left-radius: 17px;
+    border-top-right-radius: 17px;
+    border-bottom-width: 4px;
+    border-bottom-color: rgba(20, 14, 60, 0.22);
+}
+.hud-v2 .pencere-simge-kutu { display: none; }
+.pencere-3d { width: 58px; height: 58px; margin: -18px 0 -4px -8px; rotate: -5deg; }
+.hud-v2 .pencere-baslik { font-size: 25px; margin-left: 8px; }
+.hud-v2 .pencere-baslik-satir .simge-dugme,
+.hud-v2 .bina-ust .simge-dugme {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: rgb(242, 73, 63);
+    border-width: 3px;
+    border-color: rgb(255, 255, 255);
+    border-bottom-width: 5px;
+    border-bottom-color: rgb(140, 30, 26);
+}
+.hud-v2 .pencere-baslik-satir .simge-dugme:hover,
+.hud-v2 .bina-ust .simge-dugme:hover { background-color: rgb(255, 104, 92); }
+.hud-v2 .sekmeler {
+    height: 40px;
+    margin: 10px 12px 2px 12px;
+    padding: 4px;
+    border-radius: 20px;
+    border-width: 0;
+    border-top-width: 2px;
+    border-color: rgb(222, 210, 180);
+    background-color: rgb(238, 229, 205);
+}
+.hud-v2 .sekme { border-radius: 16px; font-size: 13.5px; -unity-font-style: bold; }
+.hud-v2 .sekme:hover { background-color: rgb(255, 255, 255); }
+.hud-v2 .pencere-cizgi { display: none; }
+.hud-v2 .bina-kart > .pencere-cizgi { display: flex; }
+.hud-v2 .pencere-govde {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    padding: 10px 4px 6px 14px;
+}
+
+/* ---------------------------------------------------------------- pencere içi ortak parçalar */
+
+.hud-v2 .kart,
+.hud-v2 .satir-kart {
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
+}
+.hud-v2 .satir-kart.acik { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-width: 2px; }
+.hud-v2 .ayrinti { border-width: 0 2px 4px 2px; border-color: rgb(190, 178, 146); border-bottom-color: rgb(150, 140, 116); border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+.hud-v2 .bilgi-kutusu { background-color: rgb(244, 236, 216); border-width: 0; border-radius: 12px; }
+.hud-v2 .bolum-yazi { font-size: 11.5px; }
+.hud-v2 .bolum-cizgi { height: 2px; background-color: rgb(230, 220, 194); }
+
+.hud-v2 Button.dg {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-color: rgb(198, 212, 234);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(140, 148, 184);
+    border-radius: 13px;
+    color: rgb(42, 36, 69);
+}
+.hud-v2 Button.dg:hover { background-color: rgb(255, 248, 214); border-color: rgb(255, 195, 31); border-bottom-color: rgb(140, 148, 184); }
+.hud-v2 Button.dg.tehlike { background-color: rgb(255, 232, 228); color: rgb(181, 36, 28); border-color: rgb(242, 73, 63); border-bottom-color: rgb(181, 36, 28); }
+.hud-v2 Button.dg.tehlike:hover { background-color: rgb(255, 214, 208); }
+.hud-v2 .simge-dugme:hover { background-color: rgb(244, 236, 216); }
+
+.hud-v2 .secenekler { border-width: 0; border-top-width: 2px; border-color: rgb(222, 210, 180); border-radius: 14px; }
+.hud-v2 .secenek { border-radius: 11px; }
+.hud-v2 .secenek:hover { background-color: rgb(255, 255, 255); }
+.hud-v2 .onay-kutu { border-color: rgb(175, 195, 228); background-color: rgb(255, 255, 255); border-radius: 7px; }
+.hud-v2 .onay:hover .onay-kutu { border-color: rgb(255, 195, 31); }
+.hud-v2 .cip { border-width: 0; }
+.hud-v2 .cubuk { border-width: 0; border-top-width: 2px; border-color: rgb(220, 208, 178); background-color: rgb(236, 227, 203); height: 9px; border-radius: 5px; }
+.hud-v2 .cubuk-dolu { border-radius: 5px; }
+.hud-v2 .rozet { border-color: rgb(255, 255, 255); background-color: rgb(229, 53, 43); }
+.hud-v2 .not-renk { color: rgb(122, 100, 60); }
+
+.hud-v2 .ipucu {
+    background-color: rgb(42, 36, 69);
+    border-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-radius: 12px;
+    color: rgb(255, 251, 239);
+}
+
+/* ---------------------------------------------------------------- yüzen kartlar ve ortadaki kutular
+   Kenar rengi şirket rengi, alt kenar koyusu: koddan (UiHudV2.cs > V2KenarliKutular). */
+
+.hud-v2 .perde { background-color: rgba(26, 20, 52, 0.66); }
+.hud-v2 .modal-kart,
+.hud-v2 .bina-kart,
+.hud-v2 .lejant {
+    border-width: 4px;
+    border-bottom-width: 9px;
+    border-color: rgb(47, 134, 235);
+    border-radius: 24px;
+    background-color: rgb(255, 251, 239);
+}
+.hud-v2 .masa-secenek:hover { background-color: rgb(255, 248, 222); }
+.hud-v2 .lejant-renk { border-color: rgba(42, 36, 69, 0.35); }
+
+/* ---------------------------------------------------------------- harita etiketleri */
+
+.hud-v2 .harita-etiket {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgba(42, 36, 69, 0.5);
+    border-radius: 11px;
+}
+.hud-v2 .harita-etiket.onemli { border-color: rgb(240, 160, 0); }
+.hud-v2 .harita-etiket.yer-adi { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.hud-v2 .harita-etiket-yazi { -unity-font-style: bold; }
+.hud-v2 .ucan-yazi,
+.hud-v2 .etkinlik-yazi {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-width: 2px;
+    border-bottom-width: 3px;
+    border-color: rgba(42, 36, 69, 0.5);
+}
+
+/* ---------------------------------------------------------------- u105: Unity denemesinden düzeltmeler ve rötuşlar */
+.v2d-cip { flex-shrink: 1; overflow: hidden; }
+/* Kayıt yuvaları (ana menü > Kayıtlar): krem zeminde beyaz kart */
+.hud-v2 .kurulum-kayit {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-bottom-width: 5px;
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
+    border-radius: 18px;
+}
+/* Kurye kartı: yuvarlak portre, beyaz halka (EkipV2'deki harf dairesi gibi) */
+.hud-v2 .portre { border-radius: 23px; border-width: 3px; border-color: rgb(150, 140, 116); background-color: rgb(220, 235, 255); }
+.hud-v2 .portre.bk-portre { border-radius: 48px; border-width: 4px; }
+/* Sayı kutuları (KASA tarzı): beyaz kutu, büyük koyu sayı */
+.hud-v2 .yz-kutu {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(190, 178, 146);
+    border-bottom-color: rgb(150, 140, 116);
+    border-radius: 14px;
+}
+.hud-v2 .yz-kart .yz-kutu { background-color: rgb(250, 244, 228); }
+
+/* ================================================================ u106: daha az parlaklık, daha çok kontrast
+   Kullanıcı geri bildirimi (03.12): krem üstüne krem ekranlar "çok parlak ve beyaz", yazı ve simgeler okunmuyordu.
+   Tam ekran zeminler orta tonda mavi-gri (kartlar haritanın üstündeki HUD kartları gibi ayrışsın), yazı siyaha yakın,
+   ikincil yazı koyu gri, kart kenarları koyu bej, küçük yazı / sekme / düğme boyutları bir kademe büyük.
+   Kurye telefonu açık temanın dışında (kendi katmanı, UiTelefon.cs): her görünümde klasik koyu. */
+
+.hud-v2 .kurulum-zemin,
+.hud-v2 .masa-perde.siyah,
+.hud-v2 .pano-perde {
+    --soluk: rgb(40, 40, 62);
+    --etiket: rgb(40, 40, 62);
+    background-color: rgb(142, 158, 196);
+}
+.hud-v2 .kurulum-zemin .kart,
+.hud-v2 .kurulum-zemin .kurulum-kayit,
+.hud-v2 .kurulum-zemin .modal-kart,
+.hud-v2 .kurulum-alt {
+    --soluk: rgb(78, 76, 100);
+    --etiket: rgb(96, 78, 44);
+}
+.hud-v2 .kurulum-kayit { border-color: rgb(72, 78, 108); border-bottom-color: rgb(52, 58, 88); }
+.hud-v2 .anamenu-logo-ust { color: rgb(30, 28, 48); }
+.hud-v2 .anamenu-slogan { font-size: 15px; }
+
+.hud-v2 .v2z-yuz { background-color: rgb(250, 243, 226); border-bottom-color: rgb(226, 214, 186); }
+.hud-v2 .modal-kart, .hud-v2 .bina-kart, .hud-v2 .lejant { background-color: rgb(250, 243, 226); }
+
+/* Boyutlar: küçük yazılar, sekmeler, düğmeler */
+.hud-v2 .bolum-yazi { font-size: 12.5px; }
+.hud-v2 .cip { font-size: 12px; height: 24px; border-radius: 12px; }
+.hud-v2 .sekmeler { height: 44px; border-radius: 22px; }
+.hud-v2 .sekme { font-size: 14.5px; border-radius: 18px; }
+.hud-v2 .secenek { height: 31px; font-size: 13px; }
+.hud-v2 Button.dg { min-height: 33px; }
+.hud-v2 Button.dg.kucuk-dg { min-height: 31px; font-size: 12.5px; padding: 0 12px 0 12px; }
+.hud-v2 .onay-yazi { font-size: 13.5px; }
+.hud-v2 .lejant-yazi { font-size: 13px; color: rgb(30, 28, 48); }
+.hud-v2 .durum-alt { color: rgb(78, 76, 100); }
+.hud-v2 .v2d-altyazi, .hud-v2 .v2d-etiket { color: rgb(70, 68, 94); }
+.hud-v2 .mini-simge { width: 16px; height: 16px; }
+.hud-v2 .kurulum-kayit-yuva, .hud-v2 .kurulum-kayit-bos-yazi { color: rgb(30, 28, 48); font-size: 13px; }
+
+/* ---------------------------------------------------------------- bina kartı (u113) */
+/* Başlıkta bina türünün 3B simgesi (UiBinaKarti.V2BinaSimgesi), kalın ad, semt hapta; bilgiler kutularda */
+.bina-3d { width: 56px; height: 56px; margin: -10px 0 -6px -6px; rotate: -5deg; flex-shrink: 0; }
+.hud-v2 .bina-ust { padding: 14px 12px 12px 14px; }
+.hud-v2 .bina-ad { font-size: 19px; color: rgb(42, 36, 69); }
+.hud-v2 .bina-alt { color: rgb(92, 86, 119); margin-top: 2px; }
+.hud-v2 .bina-alt.bina-semt {
+    align-self: flex-start;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(42, 36, 69);
+    background-color: rgb(220, 235, 255);
+    border-radius: 10px;
+    padding: 2px 9px 2px 9px;
+    margin-top: 4px;
+}
+.hud-v2 .bina-kart .yz-kutu {
+    background-color: rgb(244, 236, 216);
+    border-radius: 14px;
+    border-width: 0;
+    border-top-width: 2px;
+    border-color: rgb(226, 214, 186);
+}
+.hud-v2 .bina-kart .yz-kutu-deger { font-size: 20px; color: rgb(42, 36, 69); }
+
+/* ---------------------------------------------------------------- masa ekranları: fatura, vardiya raporu, döngü (u113) */
+/* Başlıkta 3B simge, kalın büyük başlık; çamurlu ten yerine hafif tonlu kutular; fatura rotası dolu / sıradaki / kilitli */
+.hud-v2 .masa-bas > .olay-serit { display: none; }
+.masa-3d { width: 58px; height: 58px; margin: -16px 0 -8px -10px; rotate: -6deg; flex-shrink: 0; }
+.hud-v2 .masa-bas { min-height: 70px; padding: 10px 22px 10px 22px; }
+.hud-v2 .masa-bas-baslik { font-size: 25px; color: rgb(42, 36, 69); }
+.hud-v2 .masa-bas-alt { font-size: 12.5px; color: rgb(92, 86, 119); }
+.hud-v2 .masa-etiket { color: rgb(92, 86, 119); letter-spacing: 1px; }
+.hud-v2 .masa-kutu {
+    background-color: rgb(255, 255, 255);
+    border-width: 0;
+    border-top-width: 2px;
+    border-color: rgb(232, 222, 198);
+    border-radius: 16px;
+}
+.hud-v2 .fis {
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-color: rgb(232, 222, 198);
+    border-bottom-width: 4px;
+    border-bottom-color: rgb(222, 208, 176);
+    border-radius: 16px;
+}
+.hud-v2 .fis-vade { background-color: rgb(232, 241, 255); border-radius: 14px; }
+.hud-v2 .fis-vade.yakin { background-color: rgb(255, 243, 210); }
+.hud-v2 .fis-vade.gecikti { background-color: rgb(255, 228, 224); }
+.hud-v2 .fis-vade.tamam { background-color: rgb(224, 245, 229); }
+.hud-v2 .fis-tutar { color: rgb(42, 36, 69); }
+.hud-v2 .fis-not, .hud-v2 .fis-aciklama { color: rgb(72, 66, 99); }
+
+.hud-v2 .yol-sira { padding: 4px 0 12px 0; }
+.hud-v2 .yol-durak {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    border-width: 3px;
+    border-color: rgb(214, 202, 172);
+    background-color: rgb(244, 236, 216);
+}
+.hud-v2 .yol-durak .yol-no { font-size: 12.5px; color: rgb(150, 140, 120); -unity-font-style: bold; }
+.hud-v2 .yol-durak.kilitli { border-color: rgb(232, 222, 198); background-color: rgb(244, 236, 216); }
+.hud-v2 .yol-durak.kilitli .yol-no { color: rgb(190, 178, 150); }
+.hud-v2 .yol-durak.acik { border-color: rgb(198, 212, 234); background-color: rgb(255, 255, 255); }
+.hud-v2 .yol-durak.acik .yol-no { color: rgb(42, 36, 69); }
+.hud-v2 .yol-durak.siradaki { border-color: rgb(255, 255, 255); width: 38px; height: 38px; border-radius: 19px; border-width: 4px; }
+.hud-v2 .yol-durak.odendi { border-color: rgb(31, 158, 69); background-color: rgb(60, 203, 90); }
+.hud-v2 .yol-durak.odendi .yol-no { color: rgb(255, 255, 255); }
+.hud-v2 .yol-durak.gecikti { border-color: rgb(181, 36, 28); background-color: rgb(242, 73, 63); }
+.hud-v2 .yol-durak.gecikti .yol-no { color: rgb(255, 255, 255); }
+.hud-v2 .yol-bag { height: 5px; border-radius: 3px; background-color: rgb(226, 214, 186); margin: 0 1px 0 1px; }
+.hud-v2 .yol-bag.dolu { background-color: rgb(60, 203, 90); }
+.hud-v2 .yol-isaret { background-color: rgb(42, 36, 69); height: 4px; bottom: -12px; }
+
+.hud-v2 Button.dg.masa-dg { min-height: 46px; border-radius: 15px; border-bottom-width: 5px; }
+.hud-v2 Button.dg.masa-dg .masa-dg-yazi { font-size: 16px; }
+.hud-v2 Button.dg.masa-dg.uyari { background-color: rgb(255, 243, 210); border-color: rgb(255, 195, 31); border-bottom-color: rgb(196, 140, 0); }
+.hud-v2 Button.dg.masa-dg.tehlike { background-color: rgb(255, 232, 228); border-color: rgb(242, 73, 63); border-bottom-color: rgb(181, 36, 28); }
+
+/* ---------------------------------------------------------------- olay kartı, Esc menüsü, onay (UiModal, u114) */
+/* MasaKart ile aynı dil: başlıkta 3B simge, şerit yok, iri kalın başlık, beyaz kutular, iri düğmeler */
+.modal-3d { width: 54px; height: 54px; margin: -14px 4px -8px -8px; rotate: -6deg; flex-shrink: 0; }
+.modal-bas { align-items: center; margin-bottom: 8px; }
+.hud-v2 .olay-ust > .olay-serit { display: none; }
+.hud-v2 .olay-ust { min-height: 66px; padding: 10px 22px 10px 22px; }
+.hud-v2 .olay-baslik { font-size: 23px; color: rgb(42, 36, 69); margin-left: 6px; }
+.hud-v2 .modal-baslik { font-size: 25px; color: rgb(42, 36, 69); margin: 0 0 0 4px; }
+.hud-v2 .onay-baslik { font-size: 21px; color: rgb(42, 36, 69); margin: 0 0 0 4px; flex-shrink: 1; white-space: normal; }
+.hud-v2 .onay-metin { font-size: 14px; color: rgb(52, 46, 76); }
+.hud-v2 .olay-metin { font-size: 14px; color: rgb(52, 46, 76); }
+.hud-v2 .ozet-kutu { background-color: rgb(255, 255, 255); border-width: 0; border-top-width: 2px; border-color: rgb(232, 222, 198); border-radius: 14px; }
+.hud-v2 .ozet-deger { font-size: 20px; }
+.hud-v2 Button.dg.olay-secim { min-height: 46px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
+.hud-v2 Button.dg.modal-dg { height: 44px; border-radius: 15px; border-bottom-width: 5px; font-size: 15px; -unity-font-style: bold; }
+.hud-v2 .menu-kart, .hud-v2 .onay-kart { padding: 20px 22px 22px 22px; }
+/* u114: vardiya raporunun üst karoları da beyaz ve yumuşak kenarlı */
+.hud-v2 .masa-karo { background-color: rgb(255, 255, 255); border-width: 2px; border-color: rgb(232, 222, 198); border-bottom-width: 4px; border-bottom-color: rgb(222, 208, 176); border-radius: 16px; }
+.hud-v2 .masa-karo-deger { color: rgb(42, 36, 69); }
+/* u114: dükkân kartında açık/kapalı ve sözleşme hapları */
+.bina-haplar { margin-top: 5px; }
+.bina-hap { font-size: 12px; padding: 2px 9px 2px 9px; border-radius: 10px; margin-right: 6px; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- harita araçları altta ortada (u115) */
+/* Yer koddan (UiHudV2Yenile): tepsi ile durum paneli arasındaki boşluğun ortası; dar ekranda satır sarar */
+.hud-v2 .harita-arac { flex-wrap: wrap; justify-content: center; align-items: center; }
+.hud-v2 .harita-arac > .arac-grup { margin-top: 4px; margin-bottom: 4px; }
+/* Katman notu satırı genişletmesin: satırın üstünde, ortada */
+.hud-v2 .harita-arac > .katman-not { position: absolute; bottom: 100%; margin-bottom: 8px; align-self: center; }

@@ -181,6 +181,8 @@ namespace KuryeTycoon
             }
 
             cam.rect = viewportRect;
+            // u119: en uzak yakınlık yine "bütün şehir sığar" (0). Zeminin ötesinde kamera arka planı (koyu kır tonu) görünür.
+            if (targetZoom < 0f) targetZoom = 0f;
             float k = 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime);
             Zoom = Mathf.Lerp(Zoom, targetZoom, k);
             if (Mathf.Abs(Zoom - targetZoom) < 0.0005f) Zoom = targetZoom;
@@ -188,6 +190,7 @@ namespace KuryeTycoon
             focus = Vector2.Lerp(focus, targetFocus, k);
             yaw = Mathf.LerpAngle(yaw, targetYaw, k);
             angled = Mathf.MoveTowards(angled, flatMode ? 0f : 1f, Time.unscaledDeltaTime * 2.5f);
+            focus = ZeminIcinde(cam, focus, Zoom);
             Apply(cam, Zoom, focus);
         }
 
@@ -228,7 +231,86 @@ namespace KuryeTycoon
         /// </summary>
         float EffectiveYaw(float zoom) => yaw;
 
-        Vector2 ClampFocus(Camera cam, Vector2 f, float zoom)
+        // ---------- u118: kamera sınırı (kır zemininin dışı görünmesin); u119: yalnız kaydırmayı sınırlar ----------
+        // Kır zemini (City3D.KirZeminiKur) şehrin KirPay kare ötesine kadar. Kameranın zemindeki izi (görüş alanının dört
+        // köşesinden z = 0 düzlemine ışın; eğik görünümde uzak kenar dahil) bu dikdörtgenin içinde kalmalı. İz odağa göre
+        // kaydırmayla değişmez: önce izin genişliğine göre en uzak yakınlık, sonra odak bu dikdörtgende sınırlanır.
+        const float ZeminPay = 3f;   // kenardaki tepeler ve yuvarlama için iç pay (kare)
+        Rect ZeminRect => Rect.MinMaxRect(-City3D.KirPay - 0.5f + ZeminPay, -City3D.KirPay - 0.5f + ZeminPay,
+                                          CityMap.Width - 0.5f + City3D.KirPay - ZeminPay, CityMap.Height - 0.5f + City3D.KirPay - ZeminPay);
+        static readonly Vector2[] IzKose = { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0f) };
+        string enAzKey;
+        float enAzDeger;
+
+        /// <summary>Odağa göre izin sınırları (min, max); ufuk görünüyorsa false.</summary>
+        bool Iz(Camera cam, float zoom, out Vector2 min, out Vector2 max)
+        {
+            min = new Vector2(1e9f, 1e9f); max = -min;
+            var f = new Vector2(CityMap.Width / 2f, CityMap.Height / 2f);
+            Apply(cam, zoom, f);
+            foreach (var v in IzKose)
+            {
+                var ray = cam.ViewportPointToRay(new Vector3(v.x, v.y, 0f));
+                if (ray.direction.z <= 1e-4f) return false;   // ufuk: zemine hiç değmez
+                float t = -ray.origin.z / ray.direction.z;
+                var p = ray.origin + ray.direction * t;
+                var o = new Vector2(p.x - f.x, p.y - f.y);
+                min = Vector2.Min(min, o); max = Vector2.Max(max, o);
+            }
+            return true;
+        }
+
+        bool Sigar(Camera cam, float zoom)
+        {
+            if (!Iz(cam, zoom, out var mn, out var mx)) return false;
+            var r = ZeminRect;
+            return mx.x - mn.x <= r.width && mx.y - mn.y <= r.height;
+        }
+
+        /// <summary>İzin zemine sığdığı en uzak yakınlık (0 = sığdır görünümü). Ekran oranı, eğim, açı değişince yeniden.</summary>
+        float EnAzZoom(Camera cam)
+        {
+            string key = $"{cam.aspect:0.000}|{cam.rect}|{UsePerspective}|{angled:0.00}|{Mathf.Round(yaw)}|{CityMap.Width}x{CityMap.Height}";
+            if (key == enAzKey) return enAzDeger;
+            float sonuc = 0f;
+            if (!Sigar(cam, 0f))
+            {
+                float lo = 0f, hi = tiltStart * 0.98f;
+                if (!Sigar(cam, hi)) sonuc = hi;
+                else
+                {
+                    for (int i = 0; i < 18; i++) { float m = (lo + hi) * 0.5f; if (Sigar(cam, m)) hi = m; else lo = m; }
+                    sonuc = hi;
+                }
+            }
+            Apply(cam, Zoom, focus);
+            enAzKey = key;
+            enAzDeger = sonuc;
+            return sonuc;
+        }
+
+        /// <summary>
+        /// Odağı sınırlar. Zemine sığan yakınlıkta (u118) iz kır zemininin içinde kalır. u119: daha uzakta iz zemine sığmaz;
+        /// izin verilen aralık o yakınlıktaki aralıktan "bütün şehir" odağına (FitCenter) doğru yumuşakça daralır: en uzakta
+        /// şehir ortada ve tam görünür, zeminin ötesinde koyu kır tonu arka plan. Aralık yakınlıkla sürekli değişir (sıçrama yok).
+        /// </summary>
+        Vector2 ZeminIcinde(Camera cam, Vector2 f, float zoom)
+        {
+            if (!Iz(cam, zoom, out var mn, out var mx)) { Apply(cam, Zoom, focus); return f; }
+            float enAz = EnAzZoom(cam);
+            var fc = FitCenter;
+            Apply(cam, Zoom, focus);
+            var r = ZeminRect;
+            float x0 = r.xMin - mn.x, x1 = r.xMax - mx.x, y0 = r.yMin - mn.y, y1 = r.yMax - mx.y;
+            float t = enAz > 1e-4f && zoom < enAz ? Mathf.SmoothStep(0f, 1f, zoom / enAz) : 1f;
+            f.x = Mathf.Clamp(f.x, Mathf.Lerp(fc.x, Mathf.Min(x0, x1), t), Mathf.Lerp(fc.x, Mathf.Max(x0, x1), t));
+            f.y = Mathf.Clamp(f.y, Mathf.Lerp(fc.y, Mathf.Min(y0, y1), t), Mathf.Lerp(fc.y, Mathf.Max(y0, y1), t));
+            return f;
+        }
+
+        Vector2 ClampFocus(Camera cam, Vector2 f, float zoom) => ZeminIcinde(cam, ClampFocusEski(cam, f, zoom), zoom);
+
+        Vector2 ClampFocusEski(Camera cam, Vector2 f, float zoom)
         {
             if (zoom < 0.02f) return FitCenter;
             if (angled > 0.01f || zoom > tiltStart || Mathf.Abs(Mathf.DeltaAngle(EffectiveYaw(zoom), 0f)) > 1f)
@@ -350,7 +432,7 @@ namespace KuryeTycoon
 
         public void ResetView()
         {
-            targetZoom = 0f;
+            targetZoom = 0f;   // u119: Tümü = bütün şehir sığar (u118'deki zemin sınırı şehri kırpıyordu)
             targetFocus = FitCenter;
             Straighten();
         }

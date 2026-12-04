@@ -27,7 +27,7 @@ namespace KuryeTycoon
     /// ödenen her tam 50 € = 1 tecrübe puanı; cepte kalan para sayılmaz. İflas ya da şirket satışı döngüyü bitirir, kazanılan
     /// puan kalıcı olur. Puanlar kurulum ekranında harcanır: tek seferlik rozetler (aşağıda) ve eski marka geliştirmeleri
     /// (sermaye, tanınırlık, kurye ağı, pazarlık, yönetim, hazır sistemler; artık tecrübe puanıyla, bedeli seviyeyle ikiye katlanır).
-    /// Bilgisayarda tecrube.json'da durur (kayıt yuvalarından bağımsız). Otomatik testte kapalı (denge testleri karşılaştırılabilir kalsın).
+    /// u98: her kayıt yuvasının kendi dosyasında durur (tecrube_yuva1.json ...); eskiden bütün yuvalara ortak tecrube.json idi. Otomatik testte kapalı (denge testleri karşılaştırılabilir kalsın).
     /// </summary>
     public static class Tecrube
     {
@@ -53,8 +53,75 @@ namespace KuryeTycoon
         };
 
         static TecrubeVeri veri;
-        static string Dosya => Path.Combine(Application.persistentDataPath, "tecrube.json");
-        static string EskiDosya => Path.Combine(Application.persistentDataPath, "miras.json");   // u80'deki adı
+
+        // u98: tecrübe kayıt yuvasına bağlı. Her yuvanın kendi dosyası (tecrube_yuva1.json ...): kendi puanı, rozetleri, döngüsü.
+        // Yuva silinse ya da iflasla kaydı gitse de o yuvanın tecrübesi kalır. Eski ortak dosya (tecrube.json / miras.json)
+        // ilk açılışta 1. yuvaya aktarılır, kendisi yedek olarak durur.
+        static int yuva = -1;
+        /// <summary>Şu an etkin tecrübe yuvası (oyun içinde SaveSystem.Slot; kurulumda yeni oyunun yuvası).</summary>
+        public static int Yuva => yuva >= 0 ? yuva : SaveSystem.Slot;
+        static string YuvaDosyasi(int s) => Path.Combine(Application.persistentDataPath, $"tecrube_yuva{s + 1}.json");
+        static string Dosya => YuvaDosyasi(Yuva);
+        static string OrtakDosya => Path.Combine(Application.persistentDataPath, "tecrube.json");   // u80–u97: bütün yuvalara ortak
+        static string EskiDosya => Path.Combine(Application.persistentDataPath, "miras.json");     // u80'deki adı
+
+        /// <summary>Etkin yuvayı değiştir (veri bir sonraki erişimde o yuvanın dosyasından okunur). Marka da aynı yuvaya geçer.</summary>
+        public static void YuvayaGec(int s)
+        {
+            s = Mathf.Clamp(s, 0, SaveSystem.SlotCount - 1);
+            if (yuva == s) return;
+            yuva = s;
+            veri = null;
+            Marka.YuvaDegisti();
+        }
+
+        /// <summary>
+        /// Bir yuvanın tecrübesini etkin yuvayı değiştirmeden oku (kayıtlar ekranı). Dosyası yoksa null; 1. yuva için eski ortak dosyaya da bakar.
+        /// </summary>
+        public static TecrubeVeri Oku(int s)
+        {
+            if (s == Yuva && veri != null) return veri;
+            try
+            {
+                string yol = YuvaDosyasi(s);
+                if (!File.Exists(yol)) yol = s == 0 ? (File.Exists(OrtakDosya) ? OrtakDosya : File.Exists(EskiDosya) ? EskiDosya : null) : null;
+                return yol != null ? JsonUtility.FromJson<TecrubeVeri>(File.ReadAllText(yol)) : null;
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>
+        /// u98: yuvayı sıfırla (kayıtlar ekranında "Sil"): o yuvanın tecrübesi, rozetleri ve marka geliştirmeleri silinir.
+        /// Dosya silinmez, boş veriyle yazılır: 1. yuva eski ortak tecrube.json'u yeniden devralmasın.
+        /// </summary>
+        public static void YuvayiSifirla(int s)
+        {
+            if (TestModu.Aktif) return;
+            s = Mathf.Clamp(s, 0, SaveSystem.SlotCount - 1);
+            try
+            {
+                Directory.CreateDirectory(Application.persistentDataPath);
+                File.WriteAllText(YuvaDosyasi(s), JsonUtility.ToJson(new TecrubeVeri { markaAktarildi = true, dongu = 1 }, true));
+                Marka.YuvayiSifirla(s);
+            }
+            catch (Exception e) { Debug.LogWarning("Yuvanın tecrübesi sıfırlanamadı: " + e.Message); }
+            if (s == Yuva) { veri = null; Marka.YuvaDegisti(); }
+        }
+
+        /// <summary>Etkin yuvanın tecrübesini ve marka geliştirmelerini başka bir yuvaya kopyala (oyun içinde "başka yuvaya kaydet").</summary>
+        public static void YuvayaKopyala(int hedef)
+        {
+            if (TestModu.Aktif) return;
+            hedef = Mathf.Clamp(hedef, 0, SaveSystem.SlotCount - 1);
+            if (hedef == Yuva) return;
+            try
+            {
+                Directory.CreateDirectory(Application.persistentDataPath);
+                File.WriteAllText(YuvaDosyasi(hedef), JsonUtility.ToJson(Veri, true));
+                Marka.YuvayaKopyala(hedef);
+            }
+            catch (Exception e) { Debug.LogWarning("Tecrübe başka yuvaya kopyalanamadı: " + e.Message); }
+        }
 
         public static TecrubeVeri Veri
         {
@@ -68,9 +135,16 @@ namespace KuryeTycoon
         static void Yukle()
         {
             veri = null;
+            bool aktarildi = false;
             try
             {
-                string yol = File.Exists(Dosya) ? Dosya : File.Exists(EskiDosya) ? EskiDosya : null;
+                string yol = Dosya;
+                if (!File.Exists(yol))
+                {
+                    // u98: yuva dosyası yok. 1. yuva eski ortak dosyayı devralır; diğer yuvalar sıfırdan başlar.
+                    yol = Yuva == 0 ? (File.Exists(OrtakDosya) ? OrtakDosya : File.Exists(EskiDosya) ? EskiDosya : null) : null;
+                    aktarildi = yol != null;
+                }
                 if (yol != null) veri = JsonUtility.FromJson<TecrubeVeri>(File.ReadAllText(yol));
             }
             catch (Exception e) { Debug.LogWarning("Tecrübe dosyası okunamadı: " + e.Message); }
@@ -97,6 +171,7 @@ namespace KuryeTycoon
                 }
                 Kaydet();
             }
+            if (aktarildi) Kaydet();   // u98: 1. yuvanın kendi dosyası oluşsun
         }
 
         public static void Kaydet()

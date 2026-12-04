@@ -1,0 +1,143 @@
+{
+ "ad": "ahir_uzun",
+ "bolge": "c_ahir",
+ "tohum": 351,
+ "dukkan": false,
+ "tur": "konut",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 0,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "k": 0,
+   "tarz": 21,
+   "renk": 16,
+   "cati": 9,
+   "ct": 2
+  }
+ ],
+ "susler": [
+  {
+   "ad": "koyun",
+   "x": -3.8,
+   "y": -1.2,
+   "aci": 30,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": -1.6,
+   "y": -2.6,
+   "aci": 200,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": 2.4,
+   "y": -1.0,
+   "aci": 120,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "koyun",
+   "x": 4.2,
+   "y": -3.4,
+   "aci": 300,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "saman_balyasi",
+   "x": 0.6,
+   "y": -4.2,
+   "aci": 60,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

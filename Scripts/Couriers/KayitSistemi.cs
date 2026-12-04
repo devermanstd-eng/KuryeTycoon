@@ -462,6 +462,7 @@ namespace KuryeTycoon
             c.kayitTuru = (int)a.tur;
             c.aktifGun = Day;
             c.tavsiyeEden = a.tavsiyeEden;
+            PlatformDuyurulari.HosGeldin(c);
             haftaAktif++;
             string kim = a.tur == KayitTuru.EskiKurye ? "geri döndü" : "kayıt sürecini tamamladı";
             EventManager.I.Notify($"{c.courierName} ({GameData.Vehicle(c.vehicle).name}, {TurAdi(a.tur)}) {kim}: kurye hesabı açıldı." +

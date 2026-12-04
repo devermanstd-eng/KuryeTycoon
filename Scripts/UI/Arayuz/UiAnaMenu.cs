@@ -166,8 +166,11 @@ namespace KuryeTycoon
                     string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
                     U.Metin(amDevam.alt, $"{ad} · {sd.companyDay}. gün · {slot + 1}. yuva" + (SaveSystem.IsOld(sd) ? " · eski sürüm" : ""));
                 }
+                // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
+                int ty = slot >= 0 ? slot : SaveSystem.Slot;
+                if (!panoAcik) Tecrube.YuvayaGec(ty);
                 long puan = Tecrube.Veri.puan;
-                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan)" : "Tecrübe");
+                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan · {Tecrube.Yuva + 1}. yuva)" : $"Tecrübe ({Tecrube.Yuva + 1}. yuva)");
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
             {
@@ -237,6 +240,8 @@ namespace KuryeTycoon
             }, true);
             if (Application.isEditor)
                 y.Kucuk("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.");
+            y.Kucuk("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)");
+            y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
             y.Kucuk("Arayüz boyutu");
             y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
 

@@ -259,6 +259,7 @@ namespace KuryeTycoon
                 slotCache = Mathf.Clamp(value, 0, SlotCount - 1);
                 PlayerPrefs.SetInt(SlotKey, slotCache);
                 PlayerPrefs.Save();
+                Tecrube.YuvayaGec(slotCache);   // u98: tecrübe ve marka yuvaya bağlı
             }
         }
 

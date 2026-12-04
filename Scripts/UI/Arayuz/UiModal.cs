@@ -63,6 +63,24 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>HUD v2 (u114): olay kartı ve onay penceresinin başlık simgesi, başlıktaki anahtar sözcüğe göre.</summary>
+        static string V2OlaySimgesi(string baslik)
+        {
+            string m = (baslik ?? "").ToLowerInvariant();
+            if (m.Contains("hoş geldin")) return "sirket";
+            if (m.Contains("fatura") || m.Contains("tahsilat") || m.Contains("haciz") || m.Contains("borç") || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
+            if (m.Contains("iflas") || m.Contains("sil") || m.Contains("emin") || m.Contains("kov") || m.Contains("sat")) return "bil_uyari";
+            if (m.Contains("kilometre") || m.Contains("rekor") || m.Contains("tebrik") || m.Contains("ödül") || m.Contains("başarım")) return "bil_kupa";
+            if (m.Contains("rapor") || m.Contains("hafta") || m.Contains("gün sonu") || m.Contains("ay sonu")) return "takvim";
+            if (m.Contains("hava") || m.Contains("fırtına") || m.Contains("kar ")) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";
+            if (m.Contains("kurye") || m.Contains("ekip")) return "ekip";
+            if (m.Contains("dükkân") || m.Contains("dükkan") || m.Contains("sözleşme") || m.Contains("market")) return "isletme";
+            if (m.Contains("rakip")) return "pazar";
+            if (m.Contains("mesaj") || m.Contains("yorum")) return "mesaj";
+            if (m.Contains("boost")) return "boost";
+            return "dikkat";
+        }
+
         /// <summary>Şirket renginde düğme (ilk seçenek, "Evet"). Satır içi zemin USS'teki :hover'ı ezdiği için üstüne gelme koddan.</summary>
         static void VurguDugme(Button b)
         {
@@ -99,6 +117,7 @@ namespace KuryeTycoon
             var ust = U.Gecirgen(olayKart, "olay-ust");
             U.Zemin(ust, U.A(UITheme.Accent, 0.16f));
             U.Zemin(U.Gecirgen(ust, "olay-serit"), UITheme.Accent);
+            V2Simge(ust, V2OlaySimgesi(ev.title), "modal-3d", "v2-yalniz");   // HUD v2 (u114): başlıkta 3B simge
             U.Kalin(ust, ev.title, "olay-baslik");
 
             var icerik = U.Gecirgen(olayKart, "olay-icerik");
@@ -111,7 +130,14 @@ namespace KuryeTycoon
                     Color ton = o.ton == 1 ? U.Iyi : o.ton == 2 ? U.Kotu : o.ton == 3 ? U.Uyari : U.YaziRengi;
                     var kutu = U.Gecirgen(satir, "ozet-kutu");
                     if (i == 0) kutu.AddToClassList("ilk");
-                    U.Zemin(kutu, o.ton == 0 ? U.Ton(0.05f) : U.A(ton, 0.13f));
+                    if (HudV2)
+                    {
+                        // v2: beyaz kutu, tonlu olanlar beyazdan hafif renge (çamurlu ten yerine)
+                        var vr = o.ton == 1 ? V2Yesil : o.ton == 2 ? V2Kirmizi : o.ton == 3 ? (Color)new Color32(240, 150, 20, 255) : Color.white;
+                        var z = Color.Lerp(Color.white, vr, o.ton == 0 ? 0f : 0.12f); z.a = 1f;
+                        U.Zemin(kutu, z);
+                    }
+                    else U.Zemin(kutu, o.ton == 0 ? U.Ton(0.05f) : U.A(ton, 0.13f));
                     U.Kalin(kutu, (o.baslik ?? "").ToUpperInvariant(), "ozet-baslik");
                     U.Renk(U.Kalin(kutu, o.deger, "ozet-deger"), U.Okunur(ton));
                 }
@@ -164,7 +190,9 @@ namespace KuryeTycoon
 
         void MenuKartKur()
         {
-            U.Kalin(menuKart, "Menü", "modal-baslik");
+            var menuBas = U.Gecirgen(menuKart, "satir", "modal-bas");
+            V2Simge(menuBas, "ayarlar", "modal-3d", "v2-yalniz");
+            U.Kalin(menuBas, "Menü", "modal-baslik");
             U.Yazi(menuKart, "Oyun duraklatıldı. Esc ile kapanır.", "kucuk", "soluk");
 
             var devam = U.Dugme(menuKart, "Devam et", () => deferred = () => SetPauseMenu(false), "modal-dg");
@@ -239,6 +267,7 @@ namespace KuryeTycoon
                 bool dolu = SaveSystem.SlotHasSave(i);
                 var b = U.Dugme(menuYuvalar, $"{i + 1}" + (dolu ? " (üstüne yaz)" : ""), () => deferred = () =>
                 {
+                    Tecrube.YuvayaKopyala(slot);   // u98: şirket hangi yuvaya giderse tecrübesi de onunla gider
                     SaveSystem.Slot = slot;
                     save.Save(false);
                     setupSaveChecked = false;
@@ -253,12 +282,15 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ onay penceresi
 
         Label onayBaslik, onayMetin;
+        VisualElement onaySimge;
         Button onayEvet;
         string onayImza = "";
 
         void OnayKartKur()
         {
-            onayBaslik = U.Kalin(onayKart, "", "onay-baslik");
+            var onayBas = U.Gecirgen(onayKart, "satir", "modal-bas");
+            onaySimge = V2Simge(onayBas, "bil_uyari", "modal-3d", "v2-yalniz");
+            onayBaslik = U.Kalin(onayBas, "", "onay-baslik");
             onayMetin = U.Yazi(onayKart, "", "onay-metin");
             onayMetin.enableRichText = true;
             var satir = U.Gecirgen(onayKart, "satir");
@@ -274,6 +306,7 @@ namespace KuryeTycoon
             if (imza == onayImza) return;
             onayImza = imza;
             U.Metin(onayBaslik, confirmTitle);
+            V2Resim(onaySimge, V2OlaySimgesi(confirmTitle));
             U.Metin(onayMetin, confirmText);
             onayEvet.text = confirmYes;
             U.Zemin(onayEvet, UITheme.Accent);

@@ -19,9 +19,11 @@ namespace KuryeTycoon
 
         class BildirimKart
         {
-            public VisualElement kok, serit, simgeKutu, simge;
-            public Label bas, metin;
+            public VisualElement kok, serit, simgeKutu, simge, kenar, yuz, simge3d;
+            public Label bas, metin, saat;
             public ToastType tur = (ToastType)(-1);
+            public bool v2;
+            public string sonMetin;   // HUD v2: simge ve başlık metne göre seçilir; metin değişince yeniden
         }
 
         void UiBildirimKur()
@@ -44,9 +46,21 @@ namespace KuryeTycoon
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, Icons.Kind.Star, Color.white, 20f);   // elle çizilmiş renkli simge
+            var zemin = V2Zemin(k.kok, 20f);   // HUD v2: krem zemin, kenar bildirimin renginde
+            k.kenar = zemin.kenar;
+            k.yuz = zemin.yuz;
+            // HUD v2 (u112): düz simge yerine 3B simge, kartın sol kenarından biraz taşar
+            k.simge3d = V2Simge(k.kok, "bil_uyari", "bildirim-3d", "v2-yalniz");
+            k.v2 = !HudV2;
             var yazi = U.Gecirgen(k.kok, "bildirim-yazi");
-            k.bas = U.Kalin(yazi, "", "minik");
+            var basSatir = U.Gecirgen(yazi, "bildirim-bas-satir");
+            k.bas = U.Kalin(basSatir, "", "minik", "bildirim-bas");
+            U.Gecirgen(basSatir, "bosluk");
+            var saatHap = U.Gecirgen(basSatir, "bildirim-saat-hap", "v2-yalniz");
+            U.Simge(saatHap, Icons.Kind.Clock, new Color32(120, 112, 142, 255), 11f, "bildirim-saat-simge");
+            k.saat = U.Kalin(saatHap, "", "bildirim-saat");
             k.metin = U.Yazi(yazi, "", "bildirim-metin");
+            k.metin.enableRichText = true;
             return k;
         }
 
@@ -67,19 +81,91 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>
+        /// HUD v2 bildirim türü (u112): simge, başlık ve renk metne göre seçilir (Classify ile aynı anahtar sözcükler).
+        /// Simgeler Resources/UI/Ikonlar/Hud3D/ic_*.png.
+        /// </summary>
+        static void V2BildirimGorunumu(Toast t, out string simge, out string bas, out Color renk)
+        {
+            string m = (t.text ?? "").ToLowerInvariant();
+            switch (t.type)
+            {
+                case ToastType.Message:
+                    simge = "mesaj"; bas = "Kurye mesajı · tıkla"; renk = new Color32(31, 168, 140, 255); return;
+                case ToastType.Info:
+                    renk = new Color32(47, 134, 235, 255);
+                    if (t.text.StartsWith("Şehir")) { simge = "takvim"; bas = "Şehir"; }
+                    else { simge = "bil_ipucu"; bas = "İpucu"; }
+                    return;
+                case ToastType.Boost:
+                    renk = new Color32(240, 122, 26, 255);
+                    if (m.StartsWith("hava değişti") && WeatherSystem.I != null) { simge = V2HavaSimgesi(WeatherSystem.I.Current); bas = "Hava değişti"; }
+                    else { simge = "boost"; bas = "Boost"; }
+                    return;
+                case ToastType.Good:
+                    renk = new Color32(31, 158, 69, 255);
+                    if (m.Contains("kilometre taşı") || m.Contains("ödül") || m.Contains("hedef tamamlandı") || m.Contains("rekor")) { simge = "bil_kupa"; bas = "Tebrikler"; }
+                    else if (m.Contains("ekibe katıldı")) { simge = "kurye"; bas = "Yeni kurye"; }
+                    else if (m.Contains("sözleşme") || m.Contains("açıldı")) { simge = "isletme"; bas = "Harika"; }
+                    else { simge = "bil_onay"; bas = "Harika"; }
+                    return;
+                default:
+                    renk = new Color32(229, 53, 43, 255);
+                    if (m.Contains("iptal")) { simge = "bil_iptal"; bas = "İptal"; }
+                    else if (m.Contains("ceza") || m.Contains("vergi") || m.Contains("çalındı") || m.Contains("iflas")) { simge = "fatura"; bas = "Para"; }
+                    else if (m.Contains("istifa") || m.Contains("ayrıldı") || m.Contains("hastalan")) { simge = "kurye"; bas = "Kurye"; }
+                    else if (m.Contains("rakip")) { simge = "pazar"; bas = "Rakip"; }
+                    else if (m.Contains("yorum") || m.Contains("şikayet")) { simge = "itibar_bos"; bas = "Şikayet"; }
+                    else { simge = "bil_uyari"; bas = "Dikkat"; renk = new Color32(232, 120, 20, 255); }
+                    return;
+            }
+        }
+
+        static readonly System.Text.RegularExpressions.Regex V2SiparisRx =
+            new System.Text.RegularExpressions.Regex(@"^#\d+(\s\([^)]*\))?");
+        static readonly System.Text.RegularExpressions.Regex V2TutarRx =
+            new System.Text.RegularExpressions.Regex(@"[+−-]?\d[\d.,]*\s?€");
+
+        /// <summary>HUD v2: sipariş numarası ve dükkân adı ile tutarlar kalın.</summary>
+        static string V2VurguluMetin(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = s.Replace("<", "‹");
+            s = V2SiparisRx.Replace(s, x => "<b>" + x.Value + "</b>", 1);
+            return V2TutarRx.Replace(s, x => "<b>" + x.Value + "</b>");
+        }
+
         void BildirimKartYenile(BildirimKart k, Toast t)
         {
-            if (k.tur != t.type)
+            if (HudV2 && (k.tur != t.type || k.v2 != HudV2 || !ReferenceEquals(k.sonMetin, t.text)))
             {
                 k.tur = t.type;
+                k.v2 = true;
+                k.sonMetin = t.text;
+                V2BildirimGorunumu(t, out var simge3d, out var bas3d, out var renk3d);
+                V2Resim(k.simge3d, simge3d);
+                U.Metin(k.bas, bas3d);
+                U.Renk(k.bas, V2Koyu(renk3d));
+                U.Zemin(k.kenar, V2Kenar(renk3d));
+                var yuz = Color.Lerp(new Color32(255, 250, 240, 255), renk3d, 0.07f);
+                yuz.a = 1f;
+                U.Zemin(k.yuz, yuz);
+            }
+            else if (!HudV2 && (k.tur != t.type || k.v2 != HudV2))
+            {
+                k.tur = t.type;
+                k.v2 = HudV2;
                 ToastGorunumu(t, out var renk, out var simge, out var bas);
                 U.Zemin(k.serit, renk);
                 U.Zemin(k.simgeKutu, U.A(renk, 0.2f));
                 U.SimgeAyarla(k.simge, simge, renk);
                 U.Metin(k.bas, bas);
-                U.Renk(k.bas, U.Okunur(renk));
+                U.Renk(k.bas, k.v2 ? V2Koyu(renk) : U.Okunur(renk));
+                U.Zemin(k.kenar, V2Kenar(renk));
             }
-            U.Metin(k.metin, t.text + (t.count > 1 ? $"  (+{t.count - 1})" : ""));
+            string ek = t.count > 1 ? $"  (+{t.count - 1})" : "";
+            U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
+            if (HudV2) U.Metin(k.saat, t.saat ?? "");
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
             float yas = Time.unscaledTime - t.born;
             float a = Mathf.Min(Mathf.Clamp01(yas / 0.25f), Mathf.Clamp01((t.Life - yas) / 0.5f));
@@ -120,6 +206,13 @@ namespace KuryeTycoon
             float sol = MapLeftGui + BildirimAra;
             float sag = sw - SagKartGenisligi - BildirimAra;
             float ust = TopBar + BildirimAra;
+            if (HudV2)
+            {
+                // v2: üstte çubuk yok. Rehber kartı üst ortada duruyorsa bildirimler onun altına iner.
+                ust = 14f;
+                if (panelOpen) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
+                if (rehberKart != null && U.Gorunur(rehberKart) && rehberKart.worldBound.height > 1f) ust = rehberKart.worldBound.yMax + BildirimAra;
+            }
 
             Rect durum = Rect.zero, hedef = Rect.zero;
             bool durumVar = durumKok != null && U.Gorunur(durumKok) && durumKok.childCount > 0 && durumKok.worldBound.width > 1f;
@@ -150,8 +243,8 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ilk gün rehberi
 
-        VisualElement rehberKart, rehberVurgu, rehberTikla;
-        Label rehberBaslik, rehberAdim, rehberMetin;
+        VisualElement rehberKart, rehberVurgu, rehberTikla, rehberResim;
+        Label rehberBaslik, rehberAdim, rehberMetin, rehberTiklaYazi;
         Button rehberIleri, rehberKapat;
         int rehberGosterilen = -1;
 
@@ -159,13 +252,15 @@ namespace KuryeTycoon
         {
             rehberVurgu = U.Gecirgen(katUst, "rehber-vurgu");
             rehberTikla = U.Gecirgen(katUst, "rehber-tikla");
-            U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
+            rehberTiklaYazi = U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
+            V2Zemin(rehberKart, 26f);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
+            rehberResim = U.Gecirgen(rehberKart, "rehber-resim");     // u101: maskot tilki (adımın görseli yoksa gizli)
             var ust = U.Gecirgen(rehberKart, "satir");
             ust.style.alignItems = Align.FlexStart;
             rehberBaslik = U.Kalin(ust, "", "rehber-baslik");
-            rehberAdim = U.Yazi(ust, "", "minik", "soluk");
+            rehberAdim = U.Yazi(ust, "", "minik", "soluk", "rehber-adim");
             rehberAdim.style.marginLeft = 8;
             rehberAdim.style.marginTop = 4;
             rehberMetin = U.Yazi(rehberKart, "", "rehber-metin");
@@ -202,9 +297,13 @@ namespace KuryeTycoon
                 U.Metin(rehberBaslik, st.title);
                 U.Metin(rehberAdim, $"Rehber {index + 1}/{TutorialSteps.Length}");
                 U.Metin(rehberMetin, st.text);
+                var doku = PlatformDuyurulari.Gorsel(st.gorsel);
+                rehberResim.style.backgroundImage = doku != null ? new StyleBackground(doku) : new StyleBackground(StyleKeyword.None);
+                U.Goster(rehberResim, doku != null);
+                U.Sinif(rehberKart, "resimli", doku != null);
                 rehberIleri.text = son ? "Bitir" : (bekler ? "Atla" : "Devam");
                 U.Sinif(rehberIleri, "kucuk-dg", bekler);
-                if (bekler) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }
+                if (bekler || HudV2) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }   // v2: sarı düğme HudV2.uss'ten
                 else { U.Zemin(rehberIleri, UITheme.Accent); U.Renk(rehberIleri, UITheme.AccentText); }
                 U.Goster(rehberKapat, !son);
             }
@@ -240,8 +339,10 @@ namespace KuryeTycoon
                 rehberVurgu.style.borderLeftColor = rehberVurgu.style.borderRightColor = renk;
             if (U.Gorunur(rehberTikla))
             {
-                rehberTikla.style.left = r.xMax + 10f;
-                rehberTikla.style.top = r.center.y - 13f;
+                // v2: menü alttaki tepside yan yana; "Tıkla" düğmenin üstünde durur (yanında komşu düğme var)
+                U.Metin(rehberTiklaYazi, HudV2 ? "▼ Tıkla" : "← Tıkla");
+                rehberTikla.style.left = HudV2 ? r.center.x - 32f : r.xMax + 10f;
+                rehberTikla.style.top = HudV2 ? r.y - 34f : r.center.y - 13f;
                 U.Zemin(rehberTikla, U.A(TutorialColor, 0.85f + 0.15f * nabiz));
             }
         }
@@ -250,6 +351,8 @@ namespace KuryeTycoon
         void RehberKartKonumu()
         {
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
+            if (HudV2) { V2RehberKonumu(sw, sh); return; }
+            if (rehberKart.style.top.keyword != StyleKeyword.Null) rehberKart.style.top = StyleKeyword.Null;
             float sol = Mathf.Max(MapLeftGui, panelOpen ? WindowRect(sh).xMax : DockW) + 12f;
             if (legendOpen) sol = Mathf.Max(sol, LegendRect(sh).xMax + 12f);
             bool olay = olayKok != null && U.Gorunur(olayKok) && olayKok.layout.width > 1f;

@@ -99,6 +99,9 @@ namespace KuryeTycoon
             public Tarla[] tarlalar;
             public Noktalar ciftlikler;
             public Noktalar kirEvleri;
+            // u106: çiftlik avlularının yapıları (tur 0 çiftlik evi, 1 ahır, 2 ambar / samanlık, 3 sundurma; aci: baktığı yön). Yoksa null:
+            // oyun eskisi gibi çiftlik noktasına iki yapı koyar
+            public Noktalar ciftlikYapilari;
             // u65: demiryolu, mezarlıklar, adı yazan yerler (yoksa null)
             public Cizgi[] demiryolu;
             public Cizgi[] mezarlik;
@@ -169,6 +172,7 @@ namespace KuryeTycoon
         public static IReadOnlyList<Tarla> Tarlalar => v?.tarlalar ?? BosTarla;
         public static Noktalar Ciftlikler => v?.ciftlikler;
         public static Noktalar KirEvleri => v?.kirEvleri;
+        public static Noktalar CiftlikYapilari => v?.ciftlikYapilari;   // u106
         /// <summary>Demiryolu hatları (terminalden kıra uzanan çizgi). Yol değildir: kurye ve trafik gitmez; yalnız görsel ve yapısız şerit.</summary>
         public static IReadOnlyList<Cizgi> Demiryolu => v?.demiryolu ?? BosCizgi;
         /// <summary>Mezarlık çokgenleri (karelerde 'G' bölgesi).</summary>
@@ -328,7 +332,7 @@ namespace KuryeTycoon
                             float a = 1f / (1f + dx * dx + dy * dy);
                             char z = zone[xx, yy];
                             float d = yogun[xx, yy] / 9f;
-                            if (z == 'P' || z == 'E' || z == 'C') d *= 0.4f;      // bahçeli bölgeler yeşile çeker
+                            if (z == 'P' || z == 'E' || z == 'C' || z == 'V' || z == 'U') d *= 0.4f;      // bahçeli bölgeler yeşile çeker
                             top += d * a; ag += a;
                         }
                     yumusak[x, y] = Mathf.Clamp01(top / Mathf.Max(ag, 1e-3f) * 2.4f);

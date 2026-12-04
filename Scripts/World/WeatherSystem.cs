@@ -100,6 +100,7 @@ namespace KuryeTycoon
             Current = k;
             if (EventManager.I != null && GameBootstrap.I != null && GameBootstrap.I.Started)
             {
+                PlatformDuyurulari.HavaDegisti(k);     // u101: kuryelerin telefonuna maskotlu hava duyurusu
                 string extra = "";
                 if (DemandFactor > 1f) extra += $" · siparişler %{(DemandFactor - 1f) * 100f:0} artar";
                 if (WeatherBonus > 0) extra += $" · kurye hava bonusu +{GameData.Ft(WeatherBonus)}";

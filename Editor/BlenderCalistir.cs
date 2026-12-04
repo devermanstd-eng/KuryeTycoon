@@ -52,6 +52,13 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Stilize varlıkları üret")]
         static void Stilize() => Calistir("varlik_uretici.py", StilizeVarlikKurucu.MenuYolu);
 
+        /// <summary>
+        /// HUD 3D simgeleri (u121): düz altın paralar (ic_kasa, ic_sirket) ve düz zarf (ic_mesaj). Tools/Blender/hud_simgeler.py
+        /// Resources/UI/Ikonlar/Hud3D'deki dosyaların üstüne 256 px yazar (.meta / GUID değişmez). Prefab adımı yok.
+        /// </summary>
+        [MenuItem("Kurye Tycoon/Blender/HUD simgelerini üret (paralar, zarf)")]
+        static void HudSimgeleri() => Calistir("hud_simgeler.py", null);
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {

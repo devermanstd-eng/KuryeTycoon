@@ -20,7 +20,8 @@ namespace KuryeTycoon
 
         public float panelWidth = 560f;     // açılan pencerenin genişliği (kimlik kartları ve kurye tablosu sığsın)
         const float TopBar = 60f;
-        const float DockW = 76f;            // soldaki simge çubuğu
+        /// <summary>Soldaki simge çubuğunun genişliği. HUD v2'de (UiHudV2.cs) sol çubuk yok: menü sol alttaki tepside, harita ekranın solundan başlar.</summary>
+        static float DockW => HudV2 ? 0f : 76f;
         bool panelOpen;                     // simgeye tıklanınca açılan pencere
 
         static readonly Color[] Presets =
@@ -255,7 +256,16 @@ namespace KuryeTycoon
         {
             float w = 250f, h = LegendItems * 19f + 34f;
             float x = panelOpen ? WindowRect(sh).xMax + 10f : DockW + 10f;
-            return new Rect(x, sh - 52f - h, w, h);
+            if (HudV2 && aracKok != null && aracKok.worldBound.width > 1f)
+            {
+                // v2 (u115): lejant, ortadaki harita araçları satırının üstünde, satırın sol kenarında açılır
+                float ax = Mathf.Max(x, aracKok.worldBound.x);
+                // Katman menüsü de açıksa lejant onun üstünde (dar ekranda ikisi üst üste binmesin)
+                if (heatMenuOpen && katmanMenu != null && katmanMenu.worldBound.height > 1f)
+                    return new Rect(Mathf.Max(x, katmanMenu.worldBound.x), katmanMenu.worldBound.y - 8f - h, w, h);
+                return new Rect(ax, v2AracUst - 8f - h, w, h);
+            }
+            return new Rect(x, sh - (HudV2 ? PencereAlt : 52f) - h, w, h);
         }
 
         static float BuildingTop(Vector2Int tile) => City3D.I != null ? City3D.I.HeightAt(tile) : 0f;
@@ -311,7 +321,9 @@ namespace KuryeTycoon
                 if (e.type == EventType.MouseDrag && !UiUzerinde(m)) IceriBakis.Girdi(e);
                 return;
             }
-            bool overMap = m.x > MapLeftGui && m.y > TopBar &&
+            // HUD v2: kutuların hepsi UI Toolkit'te ve yerleri farklı; eski sabit dikdörtgenlere bakılmaz
+            bool overMap = HudV2 ? m.x > MapLeftGui && !UiUzerinde(m) :
+                           m.x > MapLeftGui && m.y > TopBar &&
                            !(panelOpen && WindowRect(sh).Contains(m)) &&
                            !(TutorialVisible && TutorialRect(sw, sh).Contains(m)) &&
                            !(legendOpen && LegendRect(sh).Contains(m)) &&
@@ -416,7 +428,7 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- simge çubuğu ve pencere
 
-        Rect WindowRect(float sh) => new Rect(DockW + 10f, TopBar + 10f, panelWidth, sh - TopBar - 66f);
+        Rect WindowRect(float sh) => new Rect(DockW + 10f, TopBar + 10f, panelWidth, sh - TopBar - 10f - PencereAlt);
 
         void OpenTab(Tab t)
         {

@@ -21,7 +21,7 @@ namespace KuryeTycoon
     {
         UIDocument uiDoc;
         PanelSettings uiPanel;
-        VisualElement uiKok, katHud, katPencere, katUst, katIpucu, uiHaritaBosluk;
+        VisualElement uiKok, katHud, katPencere, katTel, katUst, katIpucu, uiHaritaBosluk;
         Label uiIpucu;
         bool uiHazir;
         float uiTikZamani;
@@ -68,6 +68,8 @@ namespace KuryeTycoon
         void UiGuncelle()
         {
             bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
+            // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104)
+            U.Acik = HudV2;
             if (!uiHazir)
             {
                 if (!basladi || uiKurulamadi) return;
@@ -92,7 +94,7 @@ namespace KuryeTycoon
             if (!goster) { U.Goster(uiIpucu, false); return; }
             // Ortadaki kutu açıkken alttaki çubuklar ve pencere tıklanmaz; üst katman (kutular, bildirimler, rehber) açık kalır
             bool serbest = UiSerbest;
-            if (katHud.enabledSelf != serbest) { katHud.SetEnabled(serbest); katPencere.SetEnabled(serbest); }
+            if (katHud.enabledSelf != serbest) { katHud.SetEnabled(serbest); katPencere.SetEnabled(serbest); katTel.SetEnabled(serbest); }
             if (!serbest && !(BigCardOpen && UiAcikModal == UiModalTur.Yok)) U.Goster(uiIpucu, false);
 
             float t = Time.unscaledTime;
@@ -100,8 +102,10 @@ namespace KuryeTycoon
             if (agir) uiTikZamani = t + 0.125f;
             try
             {
+                if (hudV2Uygulanan != HudV2) HudV2Uygula();   // Ayarlar > Arayüz görünümü değişti (UiHudV2.cs)
                 UiUstYenile(agir);
                 UiDockYenile(agir);
+                UiHudV2Yenile(agir);
                 UiPencereYenile(agir);
                 UiAgacYenile();
                 UiHaritaYenile(agir);
@@ -159,6 +163,10 @@ namespace KuryeTycoon
             var stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (stil != null) root.styleSheets.Add(stil);
             else Debug.LogError("Arayüz stili bulunamadı: Resources/UI/Arayuz/Kurye.uss");
+            // HUD v2 kuralları ayrı dosyada; hepsi .hud-v2 sınıfının altında (klasik görünümü etkilemez)
+            var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
+            if (stilV2 != null) root.styleSheets.Add(stilV2);
+            else Debug.LogWarning("HUD v2 stili bulunamadı: Resources/UI/Arayuz/HudV2.uss");
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute;
             root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
@@ -169,6 +177,7 @@ namespace KuryeTycoon
             UiHaritaKatmaniKur(root);   // hava, gece/gündüz, harita katmanı: uiKok'un altında (Arayuz/UiHaritaKatmani.cs)
             katHud = U.Gecirgen(uiKok, "katman");
             katPencere = U.Gecirgen(uiKok, "katman");
+            katTel = U.Gecirgen(uiKok, "katman");   // kurye telefonu: pencerenin üstünde, açık temanın dışında (UiTelefon.cs)
             katUst = U.Gecirgen(uiKok, "katman");
             katIpucu = U.Gecirgen(uiKok, "katman");
             uiIpucu = U.Yazi(katIpucu, "", "ipucu");
@@ -193,13 +202,15 @@ namespace KuryeTycoon
             UiOlaylarKur();
             UiHedefKur();
             UiPencereKur();
-            UiTelefonKur();      // pencere katmanında, pencerenin üstünde
+            { bool acik = U.Acik; U.Acik = false; try { UiTelefonKur(); } finally { U.Acik = acik; } }   // kendi katmanında, hep klasik koyu palet
             UiBinaKartiKur();
             UiBildirimKur();
             UiRehberKur();
             UiBuyukKartKur();    // üst katmanda, bildirim ve rehberin üstünde
             UiModalKur();   // en son: perde her şeyin üstünde
             UiHaritaEtiketKur(root);   // harita yazıları hud'ın en altında, lejant hud'da, foto ipucu kökte (UiHaritaEtiketleri.cs)
+            UiHudV2Kur();        // HUD v2: durum paneli, mesaj düğmesi, krem zemin katmanları (UiHudV2.cs)
+            HudV2Uygula();
             uiHazir = true;
         }
 

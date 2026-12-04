@@ -296,6 +296,8 @@ namespace KuryeTycoon
                     case 'H': return Zone.HighRise;
                     case 'E': return Zone.Houses;
                     case 'B': return Zone.Houses;       // banliyö evi: oyun mantığında bahçeli ev; City3D küçük ev havuzundan seçer
+                    case 'V': return Zone.Houses;       // u100: zengin muhit (villa); City3D villa havuzundan, sipariş ve bahşiş büyük (Muhit)
+                    case 'U': return Zone.Houses;       // u100: ücra ev (şehir kenarı); City3D ücra ev havuzundan, bahşiş şansı yüksek (Muhit)
                     case 'C': return Zone.Campus;
                     case 'W': return Zone.Warehouse;
                     case 'P': return Zone.Park;

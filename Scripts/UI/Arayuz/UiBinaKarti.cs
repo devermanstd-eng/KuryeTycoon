@@ -16,8 +16,9 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
-        VisualElement binaKok, binaUst, binaRenk, binaSimge;
-        Label binaAd, binaAlt;
+        VisualElement binaKok, binaUst, binaRenk, binaSimge, binaSimge3d;
+        Label binaAd, binaAlt, binaHapAcik, binaHapSoz;
+        VisualElement binaHaplar;
         ScrollView binaKaydir;
         Yazici binaY;
         bool binaKirli = true, binaKaydirSifirla;
@@ -54,14 +55,19 @@ namespace KuryeTycoon
             binaKok.RegisterCallback<PointerUpEvent>(_ => binaKirli = true, TrickleDown.TrickleDown);
 
             var ust = binaUst = U.Gecirgen(binaKok, "bina-ust");
-            binaRenk = U.Gecirgen(ust, "bina-simge-kutu");
+            binaSimge3d = V2Simge(ust, "bina_apartman", "bina-3d", "v2-yalniz");   // HUD v2 (u113): bina türünün 3B simgesi
+            binaRenk = U.Gecirgen(ust, "bina-simge-kutu", "v2-gizli");
             binaSimge = U.Simge(binaRenk, Icons.Kind.Shops, Color.white, 20f);
             var yazi = U.Gecirgen(ust, "esnek");
             yazi.style.marginLeft = 10f;
             binaAd = U.Kalin(yazi, "", "bina-ad", "tek-satir");
-            binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir");
+            binaAlt = U.Yazi(yazi, "", "kucuk", "soluk", "tek-satir", "bina-alt");
+            // HUD v2 (u114): dükkânda açık/kapalı ve sözleşme durumu haplarda
+            binaHaplar = U.Gecirgen(yazi, "satir", "bina-haplar", "v2-yalniz");
+            binaHapAcik = U.Kalin(binaHaplar, "", "bina-hap");
+            binaHapSoz = U.Kalin(binaHaplar, "", "bina-hap");
             var kapat = U.Tikla(U.El(ust, "simge-dugme"), CloseInfo);
-            U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
+            binaKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
             Ipucu(kapat, "Kapat (Esc)");
             U.Gecirgen(binaKok, "pencere-cizgi");
 
@@ -89,6 +95,8 @@ namespace KuryeTycoon
             if (!gor) { binaKirli = true; return; }
             // Kart içeriği kadar uzar, en fazla 600 (ekran küçükse daha az); fazlası kayar
             float maxH = Mathf.Max(240f, Mathf.Min(600f, UiEkranYuksekligi - TopBar - 150f));
+            // v2 (u116): kart durum panelinin üstünde biter, fazlası içeride kayar (panel kaymaz)
+            if (HudV2) maxH = Mathf.Max(200f, Mathf.Min(600f, v2SagKartAlt - (TopBar + 14f)));
             KaydirmaYuksekligi(binaKaydir, 18f, maxH - binaUst.layout.height - 1f);
             if (!agir && !binaKirli) return;
             binaKirli = false;
@@ -111,18 +119,37 @@ namespace KuryeTycoon
                 string status = !map.IsUnlocked(s.tile) ? "Kilitli bölge" : s.exclusive ? "Münhasır" : s.contracted ? "Sözleşmeli" : "Sözleşmesiz";
                 renk = s.def.color;
                 U.SimgeAyarla(binaSimge, s.def.isMarket ? Icons.Kind.Orders : Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
+                V2Resim(binaSimge3d, s.def.isMarket ? "siparisler" : "isletme");
+                U.Sinif(binaAlt, "bina-semt", false);
+                bool ozel = s.mutfak || s.isletme || s.kargo || s.own;
+                U.Goster(binaHaplar, HudV2 && !ozel);
+                if (HudV2 && !ozel)
+                {
+                    bool acik = ShopHours.IsOpen(s.def);
+                    U.Metin(binaHapAcik, acik ? "● Açık" : "● Kapalı");
+                    U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
+                    U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
+                    U.Metin(binaHapSoz, status);
+                    bool soz = s.contracted || s.exclusive;
+                    U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
+                    U.Renk(binaHapSoz, V2Murekkep);
+                }
                 U.Metin(binaAd, s.mutfak ? "Sanal mutfak" : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
                 U.Metin(binaAlt, s.mutfak ? "Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz" :
                                  s.isletme ? "İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)" :
                                  s.kargo ? "Senin kargo deponun · paket dağıtımı" : s.own ? "Senin marketin · komisyonsuz" : $"{kind} · {status} · {(ShopHours.IsOpen(s.def) ? "Açık" : "Kapalı")}");
+                if (HudV2 && !ozel) U.Metin(binaAlt, $"{kind} · {CityMap.DistrictOf(s.tile)}");   // v2: durum haplarda
             }
             else
             {
                 var z = CityMap.ZoneOf(infoTile);
                 renk = CityMap.RoofColor(z, infoTile.x, infoTile.y);
                 U.SimgeAyarla(binaSimge, Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
+                V2Resim(binaSimge3d, V2BinaSimgesi(z));
+                U.Goster(binaHaplar, false);
                 U.Metin(binaAd, AddressOf(infoTile));
                 U.Metin(binaAlt, $"{CityMap.ZoneName(z)} · {CityMap.DistrictOf(infoTile)}");
+                U.Sinif(binaAlt, "bina-semt", HudV2);   // v2: semt hap içinde
             }
             U.Zemin(binaRenk, renk);
 
@@ -250,7 +277,17 @@ namespace KuryeTycoon
             int floors = Addresses.Floors(t);
             string lift = Addresses.HasElevator(t) ? "asansörlü" : "asansörsüz (merdiven)";
             string blocks = Addresses.Blocks(t) > 1 ? $" · {Addresses.Blocks(t)} blok (A, B)" : "";
-            y.Kucuk($"{floors} katlı bina · {lift}{blocks} · katta {Addresses.FlatsPerFloor(t)} daire");
+            if (HudV2)
+            {
+                // v2 (u113): bina bilgisi kutularda
+                y.KutularBasla();
+                y.Kutu("Kat", floors.ToString(), Addresses.Blocks(t) > 1 ? $"{Addresses.Blocks(t)} blok" : "tek blok");
+                y.Kutu("Asansör", Addresses.HasElevator(t) ? "Var" : "Yok", Addresses.HasElevator(t) ? "hızlı teslim" : "merdivenle",
+                       null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
+                y.Kutu("Katta daire", Addresses.FlatsPerFloor(t).ToString(), $"toplam {floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))}");
+                y.KutularBitir();
+            }
+            else y.Kucuk($"{floors} katlı bina · {lift}{blocks} · katta {Addresses.FlatsPerFloor(t)} daire");
             if (DukkanKarti(y, DukkanCanli.Bul(t))) return;   // içerideyken kart kısa kalır
             if (!map.IsUnlocked(t)) y.Uyari("Bu bina kilitli bölgede: bölge açılınca buradan sipariş gelir.");
             if (floors >= 5 && !Addresses.HasElevator(t)) y.Uyari("Merdivenle çıkılır: teslimat uzun sürer.");
@@ -258,7 +295,12 @@ namespace KuryeTycoon
             binaListe.Clear();
             foreach (var o in om.Pending) if (o.customerTile == t) binaListe.Add(o);
             foreach (var o in om.Active) if (o.customerTile == t) binaListe.Add(o);
-            y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif sipariş yok");
+            if (HudV2)
+            {
+                y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif siparişler");
+                if (binaListe.Count == 0) y.Kucuk("Şu an bu binadan sipariş yok. Yeni bir sipariş gelince burada görünür.");
+            }
+            else y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif sipariş yok");
             foreach (var o in binaListe) BinaSiparis(y, o, now, false);
 
             int n = 0;
@@ -274,6 +316,17 @@ namespace KuryeTycoon
                 else y.Uyari("İptal");
                 y.KartBitir();
                 if (n >= 6) break;
+            }
+        }
+
+        /// <summary>HUD v2: bina kartındaki 3B simge bölge türüne göre (apartman, bahçeli ev, iş yeri).</summary>
+        static string V2BinaSimgesi(Zone z)
+        {
+            switch (z)
+            {
+                case Zone.Houses: case Zone.Country: return "bina_ev";
+                case Zone.Mall: case Zone.Campus: case Zone.Warehouse: case Zone.Plaza: case Zone.Mixed: return "bina_ofis";
+                default: return "bina_apartman";
             }
         }
 

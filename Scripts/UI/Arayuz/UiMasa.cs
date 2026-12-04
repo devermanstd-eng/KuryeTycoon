@@ -167,6 +167,10 @@ namespace KuryeTycoon
             bas = U.Gecirgen(kart, "masa-bas");
             U.Zemin(bas, U.A(UITheme.Accent, 0.16f));
             U.Zemin(U.Gecirgen(bas, "olay-serit"), UITheme.Accent);
+            // HUD v2 (u113): başlıkta 3B simge (şerit gizli, HudV2.uss)
+            string simge3d = kart.ClassListContains("masa-fatura") ? "fatura" : kart.ClassListContains("masa-vardiya") ? "takvim"
+                           : kart.ClassListContains("masa-donusum") ? "bil_kupa" : "dikkat";
+            V2Simge(bas, simge3d, "masa-3d", "v2-yalniz");
             var yazilar = U.Gecirgen(bas, "masa-bas-yazilar");
             U.Kalin(yazilar, baslik, "masa-bas-baslik");
             if (!string.IsNullOrEmpty(altBaslik)) U.Yazi(yazilar, altBaslik, "masa-bas-alt");
@@ -318,6 +322,7 @@ namespace KuryeTycoon
                         d.AddToClassList("acik");
                         if (x == siradaki)
                         {
+                            d.AddToClassList("siradaki");
                             U.Zemin(d, UITheme.Accent);
                             U.Renk(noYazi, UITheme.AccentText);
                         }
@@ -576,6 +581,9 @@ namespace KuryeTycoon
             var vd = U.Kalin(vade, x.kapandi ? "Kapandı" : kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün",
                              "fis-vade-deger");
             U.Renk(vd, x.kapandi ? U.Iyi : kalan < 0 ? U.Kotu : kalan <= 1 ? U.Uyari : U.YaziRengi);
+            // HUD v2: son ödeme kutusu duruma göre hafif tonlu (HudV2.uss)
+            vade.AddToClassList(x.kapandi ? "tamam" : kalan < 0 ? "gecikti" : kalan <= 1 ? "yakin" : "normal");
+            if (HudV2) U.Renk(vd, x.kapandi ? V2Yesil : kalan < 0 ? V2KirmiziYazi : kalan <= 1 ? (Color)new Color32(176, 96, 0, 255) : V2Murekkep);
 
             if (!x.kapandi && x.odenen > 0)
             {

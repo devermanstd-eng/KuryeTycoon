@@ -44,6 +44,7 @@ namespace KuryeTycoon
         UIDocument kurulumDoc;
         PanelSettings kurulumPanel;
         VisualElement kurulumKok;
+        bool kurulumV2;   // kurulum ekranı hangi görünümle kuruldu
         Yazici ky;                   // yalnız geliştirici testi penceresinin içeriği
         int setupSenaryo;            // oyun türü (Senaryo.Tur)
         int setupAnlatici = 1;       // olay anlatıcısı (Anlatici.Tur), varsayılan Klasik
@@ -79,6 +80,9 @@ namespace KuryeTycoon
         {
             bool goster = GameBootstrap.I != null && !GameBootstrap.I.Started;
             if (!goster) { KurulumKaldir(); return; }
+            U.Acik = HudV2;   // u104: ana menü ve kurulum da görünüm ayarını izler (bu satır UiGuncelle'den önce çalışır)
+            // Görünüm ana menünün ayarlarından değişti: ekran yeni paletle baştan kurulur (hangi ekranda olunduğu korunur)
+            if (kurulumKok != null && kurulumV2 != HudV2) { KurulumKaldir(); return; }
             if (kurulumDoc == null)
             {
                 kurulumPanel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -97,7 +101,11 @@ namespace KuryeTycoon
                 go.SetActive(true);
             }
             if (kurulumKok == null && !KurulumKokKur()) return;   // panel bir sonraki karede hazır olur
-            if (Tecrube.PanoyuAc) anaEkran = AnaEkran.Kurulum;    // u97: iflastan sonra ana menüyü atla, pano kurulumun üstünde açılır
+            if (Tecrube.PanoyuAc)
+            {
+                anaEkran = AnaEkran.Kurulum;    // u97: iflastan sonra ana menüyü atla, pano kurulumun üstünde açılır
+                newGameSlot = SaveSystem.Slot;  // u98: yeni şirket batanın yuvasında kurulur (tecrübesi orada)
+            }
             float s = UiOlcek();
             if (Mathf.Abs(kurulumPanel.scale - s) > 0.0005f) kurulumPanel.scale = s;
             KurulumYaz();
@@ -111,6 +119,11 @@ namespace KuryeTycoon
             var stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (stil != null) root.styleSheets.Add(stil);
             else Debug.LogError("Arayüz stili bulunamadı: Resources/UI/Arayuz/Kurye.uss");
+            // u104: HUD v2 açıkken ana menü ve kurulum da açık temada (kurallar .hud-v2 altında; sınıf kök elemanda)
+            var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
+            if (stilV2 != null) root.styleSheets.Add(stilV2);
+            kurulumV2 = HudV2;
+            root.EnableInClassList("hud-v2", kurulumV2);
             var font = UITheme.UIFont;
             if (font != null) root.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(font));
 
@@ -205,6 +218,8 @@ namespace KuryeTycoon
                 }
                 if (newGameSlot < 0) { int bos = SaveSystem.FirstEmptySlot(); newGameSlot = bos >= 0 ? bos : SaveSystem.Slot; }
             }
+            // u98: kurulumda gösterilen tecrübe, rozetler ve başlangıç kasası yeni oyunun yuvasınınki
+            if (anaEkran == AnaEkran.Kurulum && newGameSlot >= 0 && !panoAcik) Tecrube.YuvayaGec(newGameSlot);
             if (!setupDifficultyLoaded)
             {
                 setupDifficultyLoaded = true;
@@ -473,12 +488,33 @@ namespace KuryeTycoon
         /// Kayıtlı oyunlar: her yuva bir kart (şirket renginde rozet, ad, gün ve kasa, kayıt zamanı), altında Devam et ve Sil.
         /// En yeni kaydın "Devam et"i şirket renginde. Yalnız imza (kayıtlar, silme / eski sürüm onayı) değişince yeniden kurulur.
         /// </summary>
+        /// <summary>
+        /// u98: yuvanın tecrübesi (kendi puanı ve rozetleri): kayıtlar ekranında her yuvanın satırında puan ve "Rozetler" düğmesi.
+        /// Tecrübesi olmayan yuvada bir şey çizmez (false döner).
+        /// </summary>
+        bool YuvaTecrubesi(VisualElement ust, int slot)
+        {
+            var t = Tecrube.Oku(slot);
+            if (t == null || (t.puan <= 0 && t.toplamPuan <= 0)) return false;
+            var kap = U.Gecirgen(ust, "kurulum-kayit-tecrube");
+            U.Simge(kap, Icons.Kind.Star, Color.white, 16f);
+            U.Kalin(kap, $"{t.puan} tecrübe", "kurulum-kayit-tecrube-yazi");
+            U.Dugme(kap, "Rozetler", () =>
+            {
+                if (!MasaTikSerbest()) return;
+                Tecrube.YuvayaGec(slot);
+                panoAcik = true;
+                panoSifirlaOnay = false;
+            }, "kucuk-dg", "kurulum-kayit-rozetler");
+            return true;
+        }
+
         void KayitlariYenile()
         {
             if (kurKayitKap == null) return;   // u97: liste kayıtlar ekranında (UiAnaMenu.cs), boş yuvalar da görünür
 
             var sb = new System.Text.StringBuilder();
-            sb.Append(confirmDeleteSlot).Append('|').Append(confirmOldSlot);
+            sb.Append(confirmDeleteSlot).Append('|').Append(confirmOldSlot).Append('|').Append(Tecrube.Yuva).Append(Tecrube.Veri.puan);
             for (int i = 0; i < SaveSystem.SlotCount; i++)
             {
                 var sd = slotSaves[i];
@@ -511,6 +547,20 @@ namespace KuryeTycoon
                     var bos = U.El(kurKayitKap, "kurulum-kayit", "bos");
                     U.Yazi(bos, $"{i + 1}. yuva", "kurulum-kayit-yuva");
                     U.Yazi(bos, "boş", "kurulum-kayit-bos-yazi");
+                    if (confirmDeleteSlot == i)
+                    {
+                        // u98: kaydı olmayan ama tecrübesi kalan yuva: tecrübeyi de sil
+                        U.Yazi(bos, "Bu yuvanın tecrübesi ve rozetleri silinsin mi?", "kurulum-kayit-soru");
+                        U.Dugme(bos, "Evet, sıfırla", () =>
+                        {
+                            if (!MasaTikSerbest()) return;
+                            deferred = () => { Tecrube.YuvayiSifirla(slot); confirmDeleteSlot = -1; kurKayitImza = null; };
+                        }, "ilk", "tehlike");
+                        U.Dugme(bos, "Vazgeç", () => confirmDeleteSlot = -1);
+                        continue;
+                    }
+                    if (YuvaTecrubesi(bos, slot))   // u98: kaydı gitse de yuvanın tecrübesi kalır; istenirse sıfırlanır
+                        U.Dugme(bos, "Sıfırla", () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kucuk-dg", "kurulum-sil");
                     // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
                     U.Dugme(bos, "+ Yeni oyun", () =>
                     {
@@ -532,17 +582,22 @@ namespace KuryeTycoon
                 U.Yazi(metin, $"{sd.companyDay}. gün ({sd.gameDate}) · kasa {(sd.economy != null ? Ft(sd.economy.money) : "?")}", "kurulum-kayit-alt");
                 U.Yazi(metin, $"{i + 1}. yuva · kaydedildi: {sd.savedAt}", "kurulum-kayit-alt", "minik");
                 if (eski) U.Cip(ustSira, "ESKİ SÜRÜM", U.Uyari);
+                YuvaTecrubesi(ustSira, slot);   // u98
 
                 var dugmeler = U.Gecirgen(kart, "kurulum-kayit-dugmeler");
                 if (confirmDeleteSlot == i)
                 {
-                    U.Yazi(dugmeler, "Bu kayıt silinsin mi?", "kurulum-kayit-soru");
+                    var tv = Tecrube.Oku(slot);
+                    U.Yazi(dugmeler, tv != null && (tv.puan > 0 || tv.toplamPuan > 0)
+                        ? $"Kayıt ve bu yuvanın tecrübesi ({tv.puan} puan, rozetler) silinsin mi?" : "Bu kayıt silinsin mi?", "kurulum-kayit-soru");
                     U.Dugme(dugmeler, "Evet, sil", () =>
                     {
                         if (!MasaTikSerbest()) return;   // "Sil"in çift tıkı onayı da geçmesin
                         deferred = () =>
                         {
                             SaveSystem.DeleteSlot(slot);
+                            Tecrube.YuvayiSifirla(slot);   // u98: "Sil" yuvayı tamamen sıfırlar (kayıt + tecrübe + rozetler)
+                            kurKayitImza = null;
                             confirmDeleteSlot = -1;
                             newGameSlot = -1;
                             setupSaveChecked = false;
