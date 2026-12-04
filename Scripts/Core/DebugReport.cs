@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-04 u116 (HUD v2: bina kartı ve telefon açılınca durum paneli kaymıyor)";
+        public const string CodeVersion = "2026-12-04 u117 (Kır eteği: geniş ekranda harita kenarları boş kalmıyor)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 

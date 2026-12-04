@@ -453,6 +453,19 @@ namespace KuryeTycoon
                     }
                 }
             }
+            // u117: kollar kır zemininin kenarında bitmesin, kır eteğinin sonuna kadar düz devam etsin
+            foreach (var (a, b, g) in KirEtek.NehirUzantilari())
+            {
+                var d = (b - a).normalized;
+                var nn = new Vector2(-d.y, d.x) * (g * 0.5f);
+                su.Dortgen(V(a + nn, ZSu), V(b + nn, ZSu), V(b - nn, ZSu), V(a - nn, ZSu));
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    var ic = new Vector2(-d.y, d.x) * k * (g * 0.5f - 0.05f);
+                    var dis = new Vector2(-d.y, d.x) * k * (g * 0.5f + 0.3f);
+                    kum.Dortgen(V(a + ic, ZSu + 0.0007f), V(b + ic, ZSu + 0.0007f), V(b + dis, ZSu + 0.0007f), V(a + dis, ZSu + 0.0007f));
+                }
+            }
             if (su.v.Count == 0) return;
             var suMat = SuMalzemesi();
             sonuc.Add(Nesne("Swan River · şehir dışı", parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));

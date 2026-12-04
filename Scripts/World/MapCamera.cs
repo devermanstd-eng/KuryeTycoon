@@ -204,14 +204,14 @@ namespace KuryeTycoon
                 dist = size / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
                 cam.nearClipPlane = Mathf.Max(0.05f, dist * 0.02f);
                 // u65: büyük şehirde (144 × 134) eğik bakışta karşı kenar 200 kareden uzak olabilir
-                cam.farClipPlane = dist + Mathf.Max(200f, (CityMap.Width + CityMap.Height) * 0.9f);
+                cam.farClipPlane = dist + Mathf.Max(200f, (CityMap.Width + CityMap.Height) * 0.9f) + KirEtek.Pay * 2f;   // u117: kır eteği de görünsün
             }
             else
             {
                 cam.orthographic = true;
                 cam.orthographicSize = size;
                 cam.nearClipPlane = 0.1f;
-                cam.farClipPlane = 300f;
+                cam.farClipPlane = 900f;   // u117: eğik ortografikte kır eteğinin uzak kenarı
             }
             // Kamera +Z'ye bakar (harita XY düzleminde, binalar −Z yönünde yükselir).
             // Önce dikey eksen (Z) etrafında döner, sonra eğilir. Kuzey yukarıda: sadece eğik.

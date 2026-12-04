@@ -1540,6 +1540,9 @@ namespace KuryeTycoon
             mr.receiveShadows = true;
             mr.sortingOrder = -20;
             map.Kir3DZemin();   // 2D çayır ve tarlalar gizlenir (sadece kar yağınca beyaz örtü olarak görünür)
+            // u117: geniş ekranda kenarlar boş kalmasın: kır zemininin çevresinde kaba etek (tarla yamaları, tepeler, nehir)
+            try { KirEtek.Kur(root, map, x0, y0, w, h, kirDokuDurum); }
+            catch (System.Exception ex) { Debug.LogWarning("Kır eteği kurulamadı: " + ex.Message); }
         }
 
         static void KirDokuAta(Texture2D t)
@@ -1554,6 +1557,11 @@ namespace KuryeTycoon
         static readonly Color[] KirCimB = { new Color(0.50f, 0.66f, 0.31f), new Color(0.51f, 0.62f, 0.33f), new Color(0.68f, 0.64f, 0.38f), new Color(0.55f, 0.55f, 0.31f), new Color(0.45f, 0.50f, 0.35f) };
         static readonly Color[] KirTarlaTon = { new Color(0.45f, 0.62f, 0.30f), Color.clear, new Color(0.80f, 0.70f, 0.42f), new Color(0.55f, 0.43f, 0.30f), new Color(0.46f, 0.42f, 0.33f) };
         static readonly float[] KirTarlaKarisim = { 0.25f, 0f, 0.35f, 0.35f, 0.45f };
+
+        /// <summary>Kır çimeninin mevsim rengi (KirEtek de kullanır).</summary>
+        public static Color KirCimRengi(int durum, bool acik) => acik ? KirCimB[durum] : KirCimA[durum];
+        /// <summary>Tarla renginin mevsime göre hali (KirEtek de kullanır).</summary>
+        public static Color KirTarlaRengi(Color c, int durum) => Color.Lerp(c, KirTarlaTon[durum], KirTarlaKarisim[durum]);
 
         static Texture2D KirDokusu(CityMap map, float x0, float y0, float w, float h, int durum)
         {
@@ -1847,7 +1855,9 @@ namespace KuryeTycoon
                 if (kirDokular[en] == null)
                     kirDokular[en] = KirDokusu(map, -KirPay - 0.5f, -KirPay - 0.5f, CityMap.Width + 2f * KirPay, CityMap.Height + 2f * KirPay, en);
                 KirDokuAta(kirDokular[en]);
+                KirEtek.Mevsim(map, en);
             }
+            KirEtek.Islak(islak);
             if (kirMalzeme != null && kirMalzeme.HasProperty("_BaseColor"))
                 kirMalzeme.SetColor("_BaseColor", Color.white * Mathf.Lerp(1f, 0.8f, islak));
 
