@@ -110,9 +110,9 @@ namespace KuryeTycoon.EditorTools
         // u110: HUD v2 durum paneli denemesi (yalnız görüntü; oyunun hesabı ve kayıt değişmez)
         [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr eksi göster")] static void KarEksi() { GameUI.DenemeKarIsareti = -1; Debug.Log("Kurye Tycoon: kâr simgesi eksi (deneme)"); }
         [MenuItem("Kurye Tycoon/Deneme: HUD/Kâr artı göster")] static void KarArti() { GameUI.DenemeKarIsareti = 1; Debug.Log("Kurye Tycoon: kâr simgesi artı (deneme)"); }
-        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %15")] static void Pay15() => Pay(0.15f);
-        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %50")] static void Pay50() => Pay(0.50f);
-        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı %85")] static void Pay85() => Pay(0.85f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 15")] static void Pay15() => Pay(0.15f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 50")] static void Pay50() => Pay(0.50f);
+        [MenuItem("Kurye Tycoon/Deneme: HUD/Pazar payı yüzde 85")] static void Pay85() => Pay(0.85f);
         [MenuItem("Kurye Tycoon/Deneme: HUD/Gerçek değerlere dön")]
         static void HudGercek() { GameUI.DenemeKarIsareti = 0; GameUI.DenemePazarPayi = -1f; Debug.Log("Kurye Tycoon: HUD gerçek değerler"); }
         static void Pay(float p) { GameUI.DenemePazarPayi = p; Debug.Log("Kurye Tycoon: pazar payı pastası %" + (p * 100f).ToString("0") + " (deneme)"); }
