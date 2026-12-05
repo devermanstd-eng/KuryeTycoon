@@ -462,7 +462,7 @@ namespace KuryeTycoon
         /// u128 (oyuncu isteği: "dükkanlarla anlaşma kısmı görünür bir yerde değil, bulması zor; bölge açma da"):
         ///  • Elle atama dönemi: atama bekleyen sipariş varsa kart (tıkla: Siparişler).
         ///  • Sözleşmesiz, açık bölgede, serbest kasanın yettiği dükkan varsa "Yeni dükkanla anlaş" (en kârlısının adı; tıkla: Dükkanlar >
-        ///    Sözleşme yok). Kuryeler yetişmiyorsa (yoğunluk ya da hesaplar dolu) gösterilmez: yeni dükkan daha çok kaçan sipariş demek.
+        ///    Sözleşme yok). Kuryeler yetişmiyorsa (yoğunluk) gösterilmez: yeni dükkan daha çok kaçan sipariş demek.
         ///  • Sıradaki bölgenin bedeli serbest kasaya yetiyorsa "Yeni bölge açılabilir" (tıkla: onay sorulur).
         /// </summary>
         void BuyumeDurumlari(EconomyManager eco)
@@ -475,8 +475,9 @@ namespace KuryeTycoon
                           om.otoAtamaKilitli ? $"Elle atama: tıkla, kuryeye ver · otomatik atama: {om.OtoAtamaIlerleme}" : "Otomatik atama kapalı · tıkla: Siparişler",
                           () => SekmeyeGit(Tab.Siparisler));
 
-            bool kuryeYetmiyor = om.IsBusy || (UpgradeManager.I != null && UpgradeManager.I.CourierCapFull && KayitSistemi.I != null && KayitSistemi.I.HesapBekleyen > 0);
-            if (!kuryeYetmiyor)
+            // Yalnız kuryeler gerçekten yetişmiyorsa (yoğunluk) gizli. "Hesaplar dolu, başvuran bekliyor" oyunun başında neredeyse hep
+            // böyle (kurucu + 1 kurye), o yüzden kartı gizlemiyor.
+            if (!om.IsBusy)
             {
                 Shop en = null; int say = 0; float enDeger = -1f;
                 foreach (var s in map.Shops)
