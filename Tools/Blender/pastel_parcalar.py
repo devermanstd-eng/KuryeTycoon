@@ -1384,8 +1384,8 @@ def cicek_tarhi(g):
 
 # ---- arsa zemini (v10): bina tasarımlarında boş hücrelere konur, arsa çıplak kalmasın (bir hücre: 2,8 × 2,8 m)
 # "_Iz" etiketi: kalem konturu almaz (arsa zemini hücre hücre çizgi ızgarasına dönmesin)
-ARSA_CIM = PM("Cim_Iz", "#b5d79a")
-ARSA_CIM2 = PM("Cim_Iz", "#a6cc8c")
+ARSA_CIM = PM("Cim_Iz", "#8cc46a")      # u124: soluk pastel yerine canlı bahçe çimi (kışın da yeşil kalsın)
+ARSA_CIM2 = PM("Cim_Iz", "#97c977")
 ARSA_TAS = PM("Meydan_Iz", "#ddd2bf")
 ARSA_TAS2 = PM("Meydan_Iz", "#cfc3ae")
 
@@ -8226,8 +8226,8 @@ def _ust(g, x0, x1, y0, y1, z, mat):
     levha(g, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat)
 
 
-CIM_A = PM("Cim_Iz", "#9cc57c")
-CIM_B = PM("Cim_Iz", "#91bb71")
+CIM_A = PM("Cim_Iz", "#8cc46a")
+CIM_B = PM("Cim_Iz", "#88bf66")
 PATIKA = PM("Meydan_Iz", "#d9d1c1")
 PATIKA2 = PM("Meydan_Iz", "#c9c0ae")
 BETON = PM("Beton_Iz", "#d2cfc7")

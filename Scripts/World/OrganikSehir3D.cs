@@ -43,6 +43,43 @@ namespace KuryeTycoon
         static readonly Color ArnavutRenk = new Color(0.43f, 0.41f, 0.39f);     // ara sokak: koyu arnavut kaldırımı
         static readonly Color CakilRenk = new Color(0.66f, 0.60f, 0.48f);       // köy yolu: çakıl / sıkışmış toprak
         static readonly Color YolKenariRenk = new Color(0.55f, 0.56f, 0.42f);   // kır yolunun banketi: kuru ot
+        // u124: yol ayrıntıları
+        static readonly Color DerzRenk = new Color(0.63f, 0.60f, 0.55f);
+        static readonly Color IzgaraRenk = new Color(0.17f, 0.18f, 0.20f);
+        static readonly Color RogarRenk = new Color(0.37f, 0.37f, 0.39f);
+        static readonly Color YamaRenk = new Color(0.23f, 0.24f, 0.27f);
+        // −Z yukarı: yama asfaltın hemen üstünde, ızgara / rögar onun üstünde, çizgiler en üstte; derz kaldırımın üstünde, asfaltın altında
+        const float ZYama = -0.0063f, ZAyrinti = -0.0067f, ZDerz = -0.0033f;
+
+        static float R01(int a, int b)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663);
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                return (h & 0xFFFF) / 65535f;
+            }
+        }
+
+        /// <summary>Çizgi boyunca bas'tan başlayıp her adim'da bir: (nokta, yön, sol normal, birikimli uzunluk).</summary>
+        static void Boyunca(SehirPlani.Cizgi c, float adim, float bas, System.Action<Vector2, Vector2, Vector2, float> f)
+        {
+            float yol = 0f, sonraki = bas;
+            for (int k = 0; k + 1 < c.Sayi; k++)
+            {
+                Vector2 a = c[k], b = c[k + 1];
+                float L = Vector2.Distance(a, b);
+                if (L < 1e-5f) continue;
+                var yon = (b - a) / L;
+                var n = new Vector2(-yon.y, yon.x);
+                while (sonraki <= yol + L)
+                {
+                    f(a + yon * (sonraki - yol), yon, n, sonraki);
+                    sonraki += adim;
+                }
+                yol += L;
+            }
+        }
 
         /// <summary>Yol ağını ve nehri kurar. ornek: şehrin bir malzemesi (aynı gölgelendirici kullanılsın: anime toon ya da URP Lit).</summary>
         public static List<GameObject> Kur(Transform parent, Material ornek)
@@ -102,6 +139,62 @@ namespace KuryeTycoon
                 }
                 // Ara sokak: çizgi yok
             }
+            // u124: yolun ayrıntıları: kaldırım taşı derzleri, yağmur ızgaraları (bordür dibinde), rögar kapakları, asfalt yamaları
+            var derz = new MeshKurucu();
+            var izgaraM = new MeshKurucu();
+            var rogar = new MeshKurucu();
+            var yama = new MeshKurucu();
+            int yolNo = 0;
+            foreach (var c in SehirPlani.Yollar)
+            {
+                yolNo++;
+                if (c == null || c.Sayi < 2) continue;
+                int sinif = c.Sinif;
+                float g = Asfalt(sinif), kd = KaldirimGenisligi(sinif);
+                float L = Uzunluk(c);
+                if (sinif != SehirPlani.AraSokak)
+                {
+                    // derz: kaldırım boyunca her 1,1 m'de enine ince çizgi (iki yanda); kaldırım taşı / beton plak görünümü
+                    Boyunca(c, 0.11f, 0.05f, (p, yon, n, d) =>
+                    {
+                        for (int taraf = -1; taraf <= 1; taraf += 2)
+                        {
+                            var a = p + n * taraf * (g * 0.5f + 0.016f);
+                            var b = p + n * taraf * (g * 0.5f + kd - 0.004f);
+                            var t = yon * 0.0035f;
+                            derz.Dortgen(V(a - t, ZDerz), V(b - t, ZDerz), V(b + t, ZDerz), V(a + t, ZDerz));
+                        }
+                    });
+                    // yağmur ızgarası: bordürün dibinde, ~25 m'de bir, yanları sırayla
+                    int iz = 0;
+                    Boyunca(c, 2.5f, 0.9f + R01(yolNo, 3) * 1.2f, (p, yon, n, d) =>
+                    {
+                        if (d > L - 0.6f) return;
+                        int taraf = (iz++ % 2 == 0) ? 1 : -1;
+                        var o = p + n * taraf * (g * 0.5f - 0.022f);
+                        var u = yon * 0.032f; var v = n * 0.014f;
+                        izgaraM.Dortgen(V(o - u - v, ZAyrinti), V(o + u - v, ZAyrinti), V(o + u + v, ZAyrinti), V(o - u + v, ZAyrinti));
+                    });
+                    // rögar kapağı: şerit ortasında, ~35 m'de bir
+                    int rg = 0;
+                    Boyunca(c, 3.5f, 1.4f + R01(yolNo, 5) * 1.5f, (p, yon, n, d) =>
+                    {
+                        if (d > L - 0.7f) return;
+                        float ofs = sinif == SehirPlani.Sokak ? 0f : g * 0.25f * ((rg++ % 2 == 0) ? 1 : -1);
+                        Disk(rogar, p + n * ofs, 0.033f, ZAyrinti, 10);
+                    });
+                    // asfalt yaması: kazı / onarım izi (koyu dikdörtgen), seyrek
+                    Boyunca(c, 1.7f, 0.6f + R01(yolNo, 7) * 2f, (p, yon, n, d) =>
+                    {
+                        float r = R01(Mathf.RoundToInt(p.x * 37f), Mathf.RoundToInt(p.y * 41f));
+                        if (r > 0.33f || d > L - 0.5f) return;
+                        float boy = 0.08f + r * 0.4f, en = g * (0.18f + r * 0.6f);
+                        var o = p + n * (r - 0.16f) * g * 0.8f;
+                        var u = yon * boy; var v = n * en * 0.5f;
+                        yama.Dortgen(V(o - u - v, ZYama), V(o + u - v, ZYama), V(o + u + v, ZYama), V(o - u + v, ZYama));
+                    });
+                }
+            }
             // Şehir dışı yollar (plan kırsalı veriyorsa): banket + asfalt (ana / ikincil) ya da çakıl (köy yolu)
             var banket = new MeshKurucu();
             var cakil = new MeshKurucu();
@@ -128,6 +221,10 @@ namespace KuryeTycoon
             if (korkuluk.v.Count > 0) sonuc.Add(Nesne("Köprü korkulukları (organik)", parent, korkuluk, Malzeme("OrganikKopru", KopruRenk)));
             if (banket.v.Count > 0) sonuc.Add(Nesne("Kır yolu banketi (organik)", parent, banket, Malzeme("OrganikYolKenari", YolKenariRenk)));
             if (cakil.v.Count > 0) sonuc.Add(Nesne("Köy yolları (organik)", parent, cakil, Malzeme("OrganikCakil", CakilRenk)));
+            if (derz.v.Count > 0) sonuc.Add(Nesne("Kaldırım derzleri (organik)", parent, derz, Malzeme("OrganikKaldirimDerz", DerzRenk)));
+            if (izgaraM.v.Count > 0) sonuc.Add(Nesne("Yağmur ızgaraları (organik)", parent, izgaraM, Malzeme("OrganikIzgara", IzgaraRenk)));
+            if (rogar.v.Count > 0) sonuc.Add(Nesne("Rögar kapakları (organik)", parent, rogar, Malzeme("OrganikRogar", RogarRenk)));
+            if (yama.v.Count > 0) sonuc.Add(Nesne("Asfalt yamaları (organik)", parent, yama, Malzeme("OrganikYama", YamaRenk)));
 
             // Parklar: plan konturlarından yumuşak kenarlı çim (kare park zemini kenarda basamak yapmasın)
             var park = new MeshKurucu();
@@ -401,6 +498,9 @@ namespace KuryeTycoon
             IslakAyarla("OrganikSariCizgi", SariRenk, 0.3f, 0.7f);
             IslakAyarla("OrganikArnavut", ArnavutRenk, 0.8f, 0.8f);          // ıslak taş: asfalta yakın koyulaşır ve parlar
             IslakAyarla("OrganikCakil", CakilRenk, 0.7f, 0.25f);             // ıslak çakıl koyulaşır, az parlar
+            IslakAyarla("OrganikKaldirimDerz", DerzRenk, 0.55f, 0.55f);         // u124
+            IslakAyarla("OrganikYama", YamaRenk, 1f, 1f);
+            IslakAyarla("OrganikRogar", RogarRenk, 0.8f, 1f);
         }
 
         static void IslakAyarla(string ad, Color asil, float koyuPay, float parlakPay)

@@ -35,7 +35,7 @@ namespace KuryeTycoon
         /// <summary>Uzak görünümde (LOD2) hücrenin tek renkli zemini için: parça → malzeme adı.</summary>
         public static readonly Dictionary<string, string> UzakRenk = new Dictionary<string, string>
         {
-            { "arsa_cim", "Pastel_Cim_Iz_98c278" }, { "arsa_patika", "Pastel_Cim_Iz_a9c690" }, { "arsa_bahce", "Pastel_Cim_Iz_a6cc8c" },
+            { "arsa_cim", "Pastel_Cim_Iz_8cc46a" }, { "arsa_patika", "Pastel_Cim_Iz_9cc67e" }, { "arsa_bahce", "Pastel_Cim_Iz_8cc46a" },
             { "arsa_giris", "Pastel_Beton_Iz_d2cfc7" }, { "arsa_tugla", "Pastel_TuglaZemin_Iz_b9775a" }, { "arsa_tas", "Pastel_Meydan_Iz_cfcbc1" },
             { "arsa_beton", "Pastel_Beton_Iz_c7c4bc" }, { "arsa_otopark", "Pastel_AsfaltZemin_Iz_6d7075" }, { "arsa_asfalt", "Pastel_AsfaltZemin_Iz_6d7075" },
             { "arsa_veranda", "Pastel_Ahsap_Iz_b78d64" }, { "arsa_cakil", "Pastel_Cakil_Iz_ddd4c2" }, { "arsa_avlu", "Pastel_Meydan_Iz_ddd2bf" },
