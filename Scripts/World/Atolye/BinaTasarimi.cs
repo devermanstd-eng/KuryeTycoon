@@ -46,6 +46,11 @@ namespace KuryeTycoon
         public string vurgu = "";
         /// <summary>Tente rengi sırası.</summary>
         public int tente;
+        /// <summary>
+        /// u124: arsanın zemin ve kenar düzeni (ParselDuzeni.Turler): "" otomatik (bölgeye ve türe göre; elle konmuş "arsa_" süsü
+        /// varsa hiç), "yok", "bahce", "villa", "teras", "dukkan", "ofis", "avm", "sanayi", "kampus".
+        /// </summary>
+        public string parsel = "";
         public List<Blok> bloklar = new List<Blok>();
         public List<Sus> susler = new List<Sus>();
     }

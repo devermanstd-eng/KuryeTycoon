@@ -2418,6 +2418,9 @@ namespace KuryeTycoon
             // Araziye otur: tepelerde yukarıda, nehir kıyısında aşağıda (şehrin içi düz: 0)
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
             if (CityMap.Organik) holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, ownModel ? footprint * 0.45f : 0f));
+            // u124: atölye arsalarının zemini (parsel düzeni) komşu arsanın zeminiyle kenarda biraz üst üste biner: her arsa 0–2 cm
+            // farklı yükseklikte (aynı düzlemde titreşmesin). Sıra ev şeritleri aynı karede: şerit sırası da katılır.
+            if (bolge) holder.position += new Vector3(0f, 0f, -0.002f * Rand01((tile.x + 7) * 31 + tile.y * 977 + pieces.Count % 5, 11));
             // Aynı model her karede biraz farklı renkte (duvar, kapı, panjur, çatı): şehir tekrar eden kopyalar gibi görünmesin
             int seed = ownModel ? ((tile.x + 101) * 73856093 ^ (tile.y + 37) * 19349663 ^ (int)(offset.x * 1000f)) & 0x7fffffff : -1;
 

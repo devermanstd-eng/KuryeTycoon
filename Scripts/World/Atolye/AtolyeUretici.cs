@@ -151,8 +151,10 @@ namespace KuryeTycoon
                 if (t != null)
                 {
                     int once = t.susler.Count;
+                    bool parselVar = ParselDuzeni.Duzen(t) != "yok";     // u124: şehir sürümü otomatik parsel alıyor
                     t.susler.RemoveAll(su => !string.IsNullOrEmpty(su.ad) && su.ad.StartsWith("arsa_"));
-                    if (t.susler.Count != once && (t.bloklar.Count > 0 || t.susler.Count > 0))
+                    t.parsel = "yok";
+                    if ((t.susler.Count != once || parselVar) && (t.bloklar.Count > 0 || t.susler.Count > 0))
                     {
                         var go = Sablon(sablon.name + "_kir");
                         bekleyen[go] = t;

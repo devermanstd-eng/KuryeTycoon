@@ -8217,6 +8217,186 @@ def arsa_cakil(g):
         kutu(g, x - r, x + r, y - r * 0.7, y + r * 0.7, 0.035, 0.042, CAKIL2 if rnd.random() < 0.7 else PM("Cakil_Iz", "#ebe4d6"), atla=())
 
 
+# ---------------------------------------------------------------- u124: parsel zeminleri ve kenarları
+# Şehirdeki her binanın arsası kendi zeminiyle döşenir (AtolyeKurucu: parsel düzeni). Hepsi bir hücre (2,8 × 2,8 m), üstü
+# 4–5 cm; desenler üst yüzde ince levha (az üçgen). "_Iz": kalem konturu yok (hücre hücre çizgi ızgarası olmasın).
+
+def _ust(g, x0, x1, y0, y1, z, mat):
+    """Üstten görünen düz dörtgen (yalnız üst yüz)."""
+    levha(g, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat)
+
+
+CIM_A = PM("Cim_Iz", "#9cc57c")
+CIM_B = PM("Cim_Iz", "#91bb71")
+PATIKA = PM("Meydan_Iz", "#d9d1c1")
+PATIKA2 = PM("Meydan_Iz", "#c9c0ae")
+BETON = PM("Beton_Iz", "#d2cfc7")
+BETON_DERZ = PM("Beton_Iz", "#b7b3aa")
+TUGLA_Z = PM("TuglaZemin_Iz", "#b9775a")
+TUGLA_Z2 = PM("TuglaZemin_Iz", "#c98a69")
+TUGLA_DERZ = PM("TuglaZemin_Iz", "#8f5a45")
+PLAKA = PM("Meydan_Iz", "#d3cfc6")
+PLAKA2 = PM("Meydan_Iz", "#c5c0b5")
+PLAKA_DERZ = PM("Meydan_Iz", "#a9a49a")
+ASFALT_P = PM("AsfaltZemin_Iz", "#6d7075")
+ASFALT_P2 = PM("AsfaltZemin_Iz", "#64676c")
+CIZGI_P = PM("Cizgi_Iz", "#eeece3")
+VERANDA = PM("Ahsap_Iz", "#b78d64")
+VERANDA2 = PM("Ahsap_Iz", "#a67c55")
+BORDUR = PM("Beton", "#cbc7be")
+
+
+@_cevre("Arsa zemini: çim (bir hücre; biçilmiş şeritli)")
+def arsa_cim(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.04, CIM_A)
+    for i in range(0, 4, 2):                                       # biçme şeritleri (ön-arka)
+        _ust(g, -e + i * e / 2, -e + (i + 1) * e / 2, -e, e, 0.0405, CIM_B)
+
+
+@_cevre("Arsa zemini: çimde taş basamaklı yürüme yolu (bir hücre; yol ön-arka)")
+def arsa_patika(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.04, CIM_A)
+    _ust(g, -e, -0.55, -e, e, 0.0405, CIM_B)
+    _ust(g, -0.55, 0.55, -e, e, 0.0405, PATIKA2)                   # kenar taşı
+    for i in range(4):
+        y = -e + 0.08 + i * (HUCRE / 4)
+        _ust(g, -0.47, 0.47, y, y + HUCRE / 4 - 0.12, 0.041, PATIKA)
+
+
+@_cevre("Arsa zemini: beton araba yolu (bir hücre; derzli, tekerlek izli)")
+def arsa_giris(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.045, BETON)
+    for y in (-e + 0.02, 0.0):
+        _ust(g, -e, e, y - 0.02, y + 0.02, 0.0455, BETON_DERZ)
+    _ust(g, -0.02, 0.02, -e, e, 0.0455, BETON_DERZ)
+    for x in (-0.85, 0.85):                                        # tekerlek izi (hafif koyu)
+        _ust(g, x - 0.22, x + 0.22, -e, e, 0.0452, PM("Beton_Iz", "#c6c2b9"))
+
+
+@_cevre("Arsa zemini: tuğla döşeme (bir hücre; şaşırtmalı sıra)")
+def arsa_tugla(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.045, TUGLA_DERZ)
+    n = 12
+    s = HUCRE / n
+    for j in range(n):
+        y0 = -e + j * s
+        _ust(g, -e, e, y0 + 0.02, y0 + s - 0.02, 0.0455, TUGLA_Z if j % 2 else TUGLA_Z2)
+        k = 0.0 if j % 2 else 0.25
+        for i in range(6):
+            x = -e + k + i * 0.5
+            if -e < x < e:
+                _ust(g, x - 0.018, x + 0.018, y0, y0 + s, 0.0458, TUGLA_DERZ)
+
+
+@_cevre("Arsa zemini: taş plaka döşeme (bir hücre; büyük kare plakalar)")
+def arsa_tas(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.045, PLAKA_DERZ)
+    for i in range(4):
+        for j in range(4):
+            x0, y0 = -e + i * e / 2, -e + j * e / 2
+            _ust(g, x0 + 0.025, x0 + e / 2 - 0.025, y0 + 0.025, y0 + e / 2 - 0.025, 0.0455, PLAKA if (i * 3 + j * 5) % 4 else PLAKA2)
+
+
+@_cevre("Arsa zemini: servis betonu (bir hücre; iri derz, birkaç leke)")
+def arsa_beton(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.045, PM("Beton_Iz", "#c7c4bc"))
+    _ust(g, -e, e, -0.02, 0.02, 0.0455, BETON_DERZ)
+    _ust(g, -0.02, 0.02, -e, e, 0.0455, BETON_DERZ)
+    rnd = random.Random(5)
+    for _ in range(3):
+        x, y, r = rnd.uniform(-1.0, 1.0), rnd.uniform(-1.0, 1.0), rnd.uniform(0.15, 0.3)
+        _ust(g, x - r, x + r, y - r * 0.7, y + r * 0.7, 0.0456, PM("Beton_Iz", "#b9b6ae"))
+
+
+@_cevre("Arsa zemini: otopark yeri (bir hücre; asfalt, iki yanda beyaz park çizgisi; araba ön-arka)")
+def arsa_otopark(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.04, ASFALT_P)
+    for x in (-e + 0.06, e - 0.06):
+        _ust(g, x - 0.05, x + 0.05, -e, e, 0.0405, CIZGI_P)
+
+
+@_cevre("Arsa zemini: asfalt (bir hücre; otopark geçişi, kamyon yolu)")
+def arsa_asfalt(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.04, ASFALT_P)
+    _ust(g, -0.6, 0.6, -0.9, 0.9, 0.0403, ASFALT_P2)
+
+
+@_cevre("Arsa zemini: ahşap veranda (bir hücre; tahtalar yan yana)")
+def arsa_veranda(g):
+    e = HUCRE / 2
+    kutu(g, -e, e, -e, e, 0.0, 0.12, VERANDA2)
+    for i in range(14):
+        x = -e + i * HUCRE / 14
+        _ust(g, x + 0.012, x + HUCRE / 14 - 0.012, -e, e, 0.1205, VERANDA)
+
+
+def _zemin_hafif(renk, z=0.045):
+    def f(g):
+        e = HUCRE / 2
+        kutu(g, -e, e, -e, e, 0.0, z, renk)
+    return f
+
+
+for _ad, _r, _z in (("arsa_cim", CIM_A, 0.04), ("arsa_patika", CIM_A, 0.04), ("arsa_giris", BETON, 0.045), ("arsa_tugla", TUGLA_Z, 0.045),
+                    ("arsa_tas", PLAKA, 0.045), ("arsa_beton", BETON, 0.045), ("arsa_otopark", ASFALT_P, 0.04), ("arsa_asfalt", ASFALT_P, 0.04),
+                    ("arsa_veranda", VERANDA, 0.12)):
+    PARCA_HAFIF[_ad] = _zemin_hafif(_r, _z)
+
+
+@_cevre("Bordür (beton, 15 cm; bir hücre boyu)")
+def bordur(g):
+    kutu(g, -A, A, -0.08, 0.08, 0.0, 0.16, BORDUR)
+
+
+@_cevre("Tel örgü çit (galvaniz direkler, üst boru, örgü; 1,8 m, bir hücre)", "donati:cit_tel")
+def cit_tel(g):
+    gri, gri2 = PM("Metal", "#9aa1a8"), PM("Metal", "#7f878f")
+    for x in (-A + 0.05, A - 0.05):
+        dsil(g, x, 0, 0.0, 1.85, 0.045, 6, gri2)
+    cubuk(g, (-A, 0, 1.78), (A, 0, 1.78), 0.045, gri)
+    cubuk(g, (-A, 0, 0.12), (A, 0, 0.12), 0.03, gri)
+    for i in range(1, 12):                                        # örgü: ince düşey ve çapraz teller
+        x = -A + i * HUCRE / 12
+        kutu(g, x - 0.008, x + 0.008, -0.008, 0.008, 0.12, 1.76, gri, atla=())
+    for z in (0.6, 1.2):
+        kutu(g, -A, A, -0.008, 0.008, z - 0.008, z + 0.008, gri, atla=())
+
+
+def _araba(g, renk, kombi=False):
+    """Park etmiş otomobil (4,3 × 1,8 m; boyu y ekseninde, ön −y)."""
+    gov, gov2 = PM("Boya", renk), PM("Boya", renk)
+    cam = PM("Cam", "#4b5d6e")
+    lastik = PM("Lastik", "#2c2d31")
+    L, W = 2.15, 0.88
+    kutu(g, -W, W, -L, L, 0.28, 0.78, gov)                                         # gövde
+    kutu(g, -W + 0.04, W - 0.04, -L - 0.04, -L + 0.18, 0.3, 0.5, PM("Metal", "#8d9298"))   # tampon ön
+    kutu(g, -W + 0.04, W - 0.04, L - 0.18, L + 0.04, 0.3, 0.5, PM("Metal", "#8d9298"))     # tampon arka
+    yb, ys = (-0.55, 1.95) if kombi else (-0.55, 1.15)
+    kati(g, [(-W + 0.08, yb - 0.45, 0.78), (W - 0.08, yb - 0.45, 0.78), (W - 0.08, ys + 0.2, 0.78), (-W + 0.08, ys + 0.2, 0.78),
+             (-W + 0.16, yb, 1.32), (W - 0.16, yb, 1.32), (W - 0.16, ys, 1.32), (-W + 0.16, ys, 1.32)],
+         [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]], cam)        # kabin camı
+    kutu(g, -W + 0.17, W - 0.17, yb + 0.02, ys - 0.02, 1.32, 1.37, gov2, atla=())        # tavan
+    for sx in (-W - 0.01, W + 0.01):
+        for sy in (-1.35, 1.35):
+            kutu(g, sx - 0.12 if sx > 0 else sx, sx if sx > 0 else sx + 0.12, sy - 0.34, sy + 0.34, 0.0, 0.62, lastik)
+    for sx in (-0.6, 0.6):                                                           # farlar, stoplar
+        kutu(g, sx - 0.16, sx + 0.16, -L - 0.01, -L + 0.02, 0.58, 0.7, PM("Isik", "#f4f0d8"), atla=())
+        kutu(g, sx - 0.16, sx + 0.16, L - 0.02, L + 0.01, 0.58, 0.7, PM("Isik", "#c94a3e"), atla=())
+
+
+for _i, (_renk, _kombi) in enumerate((("#c0453a", False), ("#3f6ea8", False), ("#ecebe6", True), ("#5d6369", False),
+                                     ("#3c7356", True), ("#d8a93a", False)), 1):
+    ekle("park_araba_%d" % _i, "cevre", "Park etmiş otomobil (%s)" % _renk, (lambda r, k: (lambda g: _araba(g, r, k)))(_renk, _kombi))
+
+
 # ---------------------------------------------------------------- ücra ev süsleri: odunluk, çiftlik kapısı, taş baca
 
 @_cevre("Odunluk (sundurma çatılı açık baraka: istifli odun, kütük ve balta)")

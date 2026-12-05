@@ -444,6 +444,37 @@ namespace KuryeTycoon.EditorTools
                     EditorGUILayout.HelpBox("Zemin katta sokağa bakan açık cephe yok: tür hiçbir şey göstermez. Kat 0'da, kırmızı çizgiye " +
                                             "en yakın sıraya (önünde blok olmayan) apartman / ahşap / taş bloğu koy.", MessageType.Warning);
                 if (GUILayout.Button("Bu türün hazır örneğini yükle (" + tv.etiket + ")")) TurOrnegiYukle(tv.ad);
+
+                // u124: parsel düzeni (arsanın zemini, yolu, çiti, otoparkı)
+                EditorGUILayout.Space(4f);
+                EditorGUI.BeginChangeCheck();
+                int ps = Mathf.Max(0, System.Array.IndexOf(ParselDuzeni.Turler, tasarim.parsel ?? ""));
+                ps = EditorGUILayout.Popup(new GUIContent("Parsel düzeni", "Arsanın boş hücreleri binanın taban planına, kapısına ve türüne göre döşenir " +
+                                           "(çim, kapıya yol, garaj yolu, tuğla, taş, otopark, çit, duvar, araba). Otomatik: bölgeye ve türe göre; " +
+                                           "elle 'arsa_' süsü konmuşsa hiç."), ps, ParselDuzeni.Etiketler);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    Undo.RecordObject(tasarim, "Parsel düzeni");
+                    tasarim.parsel = ParselDuzeni.Turler[ps];
+                    EditorUtility.SetDirty(tasarim);
+                    Yenile();
+                }
+                string etkin = ParselDuzeni.Duzen(tasarim);
+                EditorGUILayout.LabelField("Kullanılan düzen: " + ParselDuzeni.Etiketler[Mathf.Max(0, System.Array.IndexOf(ParselDuzeni.Turler, etkin))], EditorStyles.miniLabel);
+                using (new EditorGUI.DisabledScope(etkin == "yok"))
+                    if (GUILayout.Button(new GUIContent("Parseli süslere dök (elle düzenlemek için)", "Düzenin ürettiği zemin, çit ve arabalar tasarımın " +
+                                                        "süslerine yazılır ve düzen 'Yok' olur: sonra Süs fırçasıyla tek tek değiştirebilirsin.")))
+                    {
+                        var liste = AtolyeKurucu.ParselliSusler(tasarim);
+                        if (liste != null)
+                        {
+                            Undo.RecordObject(tasarim, "Parseli süslere dök");
+                            tasarim.susler = new List<BinaTasarimi.Sus>(liste);
+                            tasarim.parsel = "yok";
+                            EditorUtility.SetDirty(tasarim);
+                            Yenile();
+                        }
+                    }
                 EditorGUILayout.LabelField("Varsayılan tabela: " + (string.IsNullOrEmpty(tv.tabela) ? "(yok)" : tv.tabela) + " · prefab: " + PrefabAdi(tasarim), EditorStyles.miniLabel);
             }
             EditorGUILayout.EndFoldoutHeaderGroup();
