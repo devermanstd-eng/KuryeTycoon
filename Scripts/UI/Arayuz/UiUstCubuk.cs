@@ -497,6 +497,23 @@ namespace KuryeTycoon
                 }
             }
 
+            // u132: açık rakip satış teklifi (21 gün). Para yetince tıkla: satın al.
+            var rv = RivalCompany.I;
+            if (rv != null && rv.SatilikAcik)
+            {
+                int ri = rv.satilikRakip;
+                var r = rv.RakipAt(ri);
+                long rb = rv.SatinAlmaBedeli(ri);
+                bool yeter = eco.FreeCash >= rb;
+                DurumEkle("satilik", Icons.Kind.Flag, yeter ? U.Iyi : Turuncu, $"{r.ad} satılık · {rv.SatilikKalanGun} gün",
+                          yeter ? $"{Ft(rb)} · satın alırsan şehirden çekilir, dükkanları sana geçer · tıkla: satın al"
+                                : $"{Ft(rb)} · harcanabilir {Ft(eco.FreeCash)} · eksik {Ft(rb - eco.FreeCash)}",
+                          yeter ? (System.Action)(() => AskConfirm($"{r.ad} satın al", $"{r.ad} {Ft(rb)} karşılığında satın alınsın mı? Şehirden çekilir; " +
+                                                   $"sözleşmesiz dükkanları sana geçer. Serbest kasan: {Ft(EconomyManager.I.FreeCash)}.",
+                                                   $"Evet, satın al ({Ft(rb)})", () => rv.SatinAl(ri)))
+                                : null);
+            }
+
             if (map.UnlockLevel < map.MaxLevel)
             {
                 int sonraki = map.UnlockLevel + 1;
