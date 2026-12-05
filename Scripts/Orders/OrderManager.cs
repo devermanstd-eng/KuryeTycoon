@@ -14,6 +14,47 @@ namespace KuryeTycoon
 
         [Header("Atama")]
         public bool autoAssign = true;
+        /// <summary>
+        /// u128: yeni oyunda otomatik atama kilitli: ilk siparişleri oyuncu kendi eliyle atar (Siparişler > Ata ya da kurye seç), işi öğrenir.
+        /// OtoAtamaTeslim teslimattan ya da OtoAtamaKurye kuryeden (kurucu hariç) sonra açılır, kart sorar. Eski kayıtlar ve testte açık.
+        /// </summary>
+        public bool otoAtamaKilitli;
+        public const int OtoAtamaTeslim = 20, OtoAtamaKurye = 3;
+
+        /// <summary>Kilitliyken: açılma koşulu ilerlemesi (arayüz için).</summary>
+        public string OtoAtamaIlerleme
+        {
+            get
+            {
+                int t = EconomyManager.I != null ? EconomyManager.I.Year.deliveries : 0;
+                return $"{Mathf.Min(t, OtoAtamaTeslim)} / {OtoAtamaTeslim} teslimat ya da {Mathf.Min(KuryeSayisiKurucuHaric, OtoAtamaKurye)} / {OtoAtamaKurye} kurye";
+            }
+        }
+
+        static int KuryeSayisiKurucuHaric
+        {
+            get
+            {
+                if (CourierManager.I == null) return 0;
+                int n = 0;
+                foreach (var c in CourierManager.I.Couriers) if (!c.kurucu) n++;
+                return n;
+            }
+        }
+
+        void OtoAtamaKontrol()
+        {
+            if (!otoAtamaKilitli || EconomyManager.I == null || EventManager.I == null) return;
+            if (EconomyManager.I.Year.deliveries < OtoAtamaTeslim && KuryeSayisiKurucuHaric < OtoAtamaKurye) return;
+            otoAtamaKilitli = false;
+            EventManager.I.Push(new GameEvent("Otomatik atama açıldı",
+                "Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n\n" +
+                "Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde " +
+                "\"Otomatik atama\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.")
+                .Ozet("Durum", "kilit açıldı", 1)
+                .Add("Otomatik atamayı aç", () => autoAssign = true)
+                .Add("Şimdilik elle devam", null));
+        }
         public bool prioritizeProfit = false;
 
         [Header("Talep")]
@@ -184,6 +225,7 @@ namespace KuryeTycoon
             // Otomatik atama OYUN zamanıyla çalışır: her yarım oyun dakikasında bir (yüksek hızda her karede).
             // Eskiden gerçek zamanla 0,25 sn'de bir çalışıyordu: 128× hızda bu ~64 oyun dakikası ediyordu,
             // siparişler hiç atanmadan iptal oluyor, dükkan memnuniyeti çöküyordu.
+            if (otoAtamaKilitli) { autoAssign = false; OtoAtamaKontrol(); }
             if (autoAssign)
             {
                 assignTimer += dm;

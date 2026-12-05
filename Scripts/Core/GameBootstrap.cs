@@ -325,15 +325,18 @@ namespace KuryeTycoon
                                         "Bu şehir daha büyük (daha çok sipariş) ama rakipler de daha güçlü.\n\n" : "") +
                 (sifirdan
                     ? "Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; " +
-                      "ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır.\n\n" +
+                      "ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır. Siparişleri kuryelere (başta kendine) sen atarsın: " +
+                      "Siparişler > Ata; 20 teslimattan sonra otomatik atama açılır.\n\n" +
                       "Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, " +
                       "ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n"
-                    : "2 kuryen ve 2 sözleşmeli dükkanın var; siparişler otomatik atanır.\n") +
+                    : "2 kuryen ve 2 sözleşmeli dükkanın var. İlk siparişleri kuryelere sen dağıt (Siparişler > Ata); 20 teslimattan sonra otomatik atama açılır.\n") +
                 (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? "Amacın: faturaları öde, büyü, rakiplerini geç.\n\n" : "Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n")
                                                        : $"Senaryo: {Senaryo.Adlar[(int)Senaryo.Secili]}. {Senaryo.Aciklamalar[(int)Senaryo.Secili]}\n\n") +
                 "Kartı kapatınca kısa bir rehber başlayacak.\n\n" +
                 "Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder."));
             Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve tecrübe rozetleri
+            // u128: ilk siparişleri oyuncu elle atar (otomatik atama 20 teslimattan ya da 3 kuryeden sonra açılır). Testte açık kalır.
+            if (!TestModu.Aktif) { OrderManager.I.otoAtamaKilitli = true; OrderManager.I.autoAssign = false; }
         }
     }
 }

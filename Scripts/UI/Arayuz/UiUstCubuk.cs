@@ -377,6 +377,7 @@ namespace KuryeTycoon
             }
             if (rv != null) RakipDurumlari(rv);
             KapasiteDurumlari(eco);
+            BuyumeDurumlari(eco);   // u128: elle atama, dükkân anlaşması, bölge açma
 
             // Para
             var loan = FamilyLoan.I;
@@ -456,6 +457,57 @@ namespace KuryeTycoon
         }
 
         const float DurumGenislik = 300f;
+
+        /// <summary>
+        /// u128 (oyuncu isteği: "dükkanlarla anlaşma kısmı görünür bir yerde değil, bulması zor; bölge açma da"):
+        ///  • Elle atama dönemi: atama bekleyen sipariş varsa kart (tıkla: Siparişler).
+        ///  • Sözleşmesiz, açık bölgede, serbest kasanın yettiği dükkan varsa "Yeni dükkanla anlaş" (en kârlısının adı; tıkla: Dükkanlar >
+        ///    Sözleşme yok). Kuryeler yetişmiyorsa (yoğunluk ya da hesaplar dolu) gösterilmez: yeni dükkan daha çok kaçan sipariş demek.
+        ///  • Sıradaki bölgenin bedeli serbest kasaya yetiyorsa "Yeni bölge açılabilir" (tıkla: onay sorulur).
+        /// </summary>
+        void BuyumeDurumlari(EconomyManager eco)
+        {
+            var om = OrderManager.I;
+            var map = CityMap.I;
+            if (om == null || map == null) return;
+            if (!om.autoAssign && om.Pending.Count > 0)
+                DurumEkle("elle", Icons.Kind.Orders, om.Pending.Count >= 3 ? U.Kotu : Turuncu, $"{om.Pending.Count} sipariş atama bekliyor",
+                          om.otoAtamaKilitli ? $"Elle atama: tıkla, kuryeye ver · otomatik atama: {om.OtoAtamaIlerleme}" : "Otomatik atama kapalı · tıkla: Siparişler",
+                          () => SekmeyeGit(Tab.Siparisler));
+
+            bool kuryeYetmiyor = om.IsBusy || (UpgradeManager.I != null && UpgradeManager.I.CourierCapFull && KayitSistemi.I != null && KayitSistemi.I.HesapBekleyen > 0);
+            if (!kuryeYetmiyor)
+            {
+                Shop en = null; int say = 0; float enDeger = -1f;
+                foreach (var s in map.Shops)
+                {
+                    if (s.own || s.contracted || s.mutfak || s.isletme || s.kargo || !map.IsUnlocked(s.tile) || DukkanSagligi.Kapali(s)) continue;
+                    if (GameClock.I.Day < s.resignBlockedUntil || s.def.contractCost > eco.FreeCash) continue;
+                    say++;
+                    float d = s.def.weight * (s.def.basketMin + s.def.basketMax) * s.Commission;
+                    if (d > enDeger) { enDeger = d; en = s; }
+                }
+                if (en != null)
+                {
+                    var hedef = en;
+                    DurumEkle("anlas", Icons.Kind.Shops, U.Iyi, say == 1 ? $"Dükkanla anlaş: {en.Name}" : $"{say} dükkanla anlaşabilirsin",
+                              $"Öneri: {en.Name} · komisyon %{en.Commission * 100f:0.#} · sözleşme {Ft(en.def.contractCost)} · tıkla: dükkan kartı",
+                              () => { DukkanKartiAc(hedef); if (MapCamera.I != null) MapCamera.I.FocusOn(hedef.tile, 0.7f); });
+                }
+            }
+
+            if (map.UnlockLevel < map.MaxLevel)
+            {
+                int sonraki = map.UnlockLevel + 1;
+                long bedel = CityMap.BolgeBedeli(sonraki);
+                if (eco.FreeCash >= bedel)
+                    DurumEkle("bolge", Icons.Kind.Flag, U.Iyi, $"Yeni bölge açılabilir: {CityMap.DistrictNames[sonraki]}",
+                              $"{Ft(bedel)} · yeni dükkanlar ve müşteriler · harcanabilir {Ft(eco.FreeCash)} · tıkla: aç",
+                              () => AskConfirm("Yeni bölge aç", $"{CityMap.DistrictNames[sonraki]} {Ft(bedel)} karşılığında açılsın mı? " +
+                                               $"Serbest kasan: {Ft(EconomyManager.I.FreeCash)}. Bölge açmak geri alınamaz.",
+                                               $"Evet, aç ({Ft(bedel)})", () => map.TryUnlockNext()));
+            }
+        }
 
         /// <summary>
         /// Kuryeler yetişmiyor (yoğunluk: müşteri vazgeçiyor, itibar düşüyor, teslimat alanı daraldı) ve kurye hesapları dolu

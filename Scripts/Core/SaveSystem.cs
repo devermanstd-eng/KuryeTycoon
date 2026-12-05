@@ -170,6 +170,7 @@ namespace KuryeTycoon
         public int equipmentPayment;
         public int[] gearStock;
         public bool autoAssign, prioritizeProfit;
+        public bool otoAtamaKilitli;   // u128 (eski kayıtta yok = açık)
         public string campaignJson;
         public int[] upgradeLevels;
         public List<SupportAgent> support = new List<SupportAgent>();
@@ -428,6 +429,7 @@ namespace KuryeTycoon
                 equipmentPayment = (int)cm.equipmentPayment,
                 gearStock = (int[])cm.gearStock.Clone(),
                 autoAssign = OrderManager.I.autoAssign,
+                otoAtamaKilitli = OrderManager.I.otoAtamaKilitli,
                 prioritizeProfit = OrderManager.I.prioritizeProfit,
                 campaignJson = JsonUtility.ToJson(CampaignManager.I),
                 upgradeLevels = UpgradeManager.I.CaptureLevels(),
@@ -585,6 +587,7 @@ namespace KuryeTycoon
 
             // Diğer sistemler
             OrderManager.I.autoAssign = d.autoAssign;
+            OrderManager.I.otoAtamaKilitli = d.otoAtamaKilitli;
             OrderManager.I.prioritizeProfit = d.prioritizeProfit;
             if (!string.IsNullOrEmpty(d.campaignJson)) JsonUtility.FromJsonOverwrite(d.campaignJson, CampaignManager.I);
             UpgradeManager.I.RestoreLevels(d.upgradeLevels);
