@@ -91,6 +91,8 @@ namespace KuryeTycoon
         public const float GecikmeCezasi = 0.10f;    // hacizde
         public const int HacizGunu = 3;              // son günden sonra haciz (önce tahsilatçı keser); u86: 7 → 3
         public const int Aralik = 7;                 // u126: faturalar haftalık (3 → 7; tutarlar birleşti). u86: 7 → 3
+        public const int Vade = 3;                   // u126: kuruluş faturasının ödeme süresi (gün). Haftalık gelip 7 gün süre verince eski
+                                                     // tablonun son günleri ~1 hafta geriye kaydı (60 günlük testte ilk iflas 33. gün; hedef ~17–25)
         public const int Surum = 1;                  // FaturaSave.surum
         public const float TahsilatciTaban = 0.20f, TahsilatciArtis = 0.05f, TahsilatciTavan = 0.50f;
         public const string Tefeci = "Vinnie";
@@ -190,7 +192,7 @@ namespace KuryeTycoon
         }
 
         static int VerilisGunu(int no) => no <= 1 ? 1 : Aralik * (no - 1) + 1;          // 1, 8, 15, 22, 29, 36
-        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + Aralik;
+        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + Vade;      // 11, 18, 25, 32, 39: eski tablonun son günlerine yakın
 
         void FaturaKes()
         {
@@ -219,7 +221,7 @@ namespace KuryeTycoon
             if (no == 1)
                 EventManager.I.Push(new GameEvent("İlk fatura",
                     $"Şirketi kurduğun gün ilk zarf geldi: {f.ad}, {Ft(f.tutar)}. Son gün yarın.\n\n" +
-                    $"Bundan sonra her hafta bir fatura gelecek ve büyüyecek ({SonFatura}.'sı vergi dairesi). Her faturayı ödemek için {Aralik} günün var; son günü geçirme: " +
+                    $"Bundan sonra her hafta bir fatura gelecek ve büyüyecek ({SonFatura}.'sı vergi dairesi). Her faturayı ödemek için {Vade} günün var; son günü geçirme: " +
                     $"tahsilatçı her gece kazancından keser, {HacizGunu} gün sonra haciz gelir.\n\n" +
                     $"Faturaya ödediğin her 50 € kalıcı 1 tecrübe puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
                     .Ozet("Tutar", Ft(f.tutar)).Ozet("Son gün", "yarın", 3)
@@ -362,7 +364,13 @@ namespace KuryeTycoon
             EventManager.I.Notify($"{f.ad} ödendi{erkenYazi}: {Ft(f.tutar)} · +{puan} tecrübe puanı bekliyor.");
             OzelSiparisler.FaturaOdendi(OdenenSayi);
             if (f.tur != 0) return;                  // u126: işletme ve vergi faturası kart seçtirmez
-            if (f.son)
+            if (f.son) { BorcBitti(); return; }
+            KartSec();
+        }
+
+        /// <summary>Son kuruluş faturası ödendi (ya da geliştirici denemesi): borç biter, haftalık işletme faturası başlar.</summary>
+        void BorcBitti()
+        {
             {
                 Ozgur = true;
                 sonrakiIsletmeGunu = Gun + Aralik;
@@ -379,9 +387,16 @@ namespace KuryeTycoon
                     .Ozet("Ödenen", Ft(OdenenDongu), 1).Ozet("Tecrübe", $"+{BekleyenTecrube}", 1)
                     .Add("Devam et", null));
                 BuyukHedefler.Kontrol();
-                return;
             }
-            KartSec();
+        }
+
+        /// <summary>Geliştirici denemesi (editör menüsü): açık ve gelecek kuruluş faturalarını ödenmiş sayar, borç bitti aşamasına geçer.</summary>
+        public void DenemeBorcuBitir()
+        {
+            if (!Etkin || Ozgur) return;
+            foreach (var f in Liste) if (f.tur == 0 && !f.kapandi) { f.odenen = f.tutar; f.kapandi = true; }
+            sonrakiNo = SonFatura + 1;
+            BorcBitti();
         }
 
         /// <summary>Banka kredisi taksitleri de fatura sayılır (tecrübe puanına girer).</summary>
