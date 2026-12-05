@@ -14,7 +14,7 @@ namespace KuryeTycoon
     ///    Her vardiya (%65, moral −1,2 puan/gün). Kurye kartında şüpheliye tek seferlik "Selfie iste" (%90 yakalar; temizse
     ///    kurye alınır, moral −3).
     ///  • Yakalanınca zor karar: hesabı kapat ya da uyar + ceza kes (itibar düşer). Uyarılmış kurye ikinci kez yakalanırsa hesap kapanır.
-    ///  • Yakalanmazsa: ay sonu denetiminde %35 ihtimalle kaçak başına ceza, itibar düşer; kiracı kaza yaparsa (günde %1,2)
+    ///  • Yakalanmazsa: ay sonu denetiminde %35 ihtimalle kaçak başına ceza (toplam en çok 2 günlük gelir), itibar düşer; kiracı kaza yaparsa (günde %1,2)
     ///    sigortasız kaza cezası ve büyük itibar kaybı.
     /// Durum kuryenin kendi alanlarında (kacak, kacakGun, kacakSuphe, kacakIpucu, kacakUyarildi, kacakSelfieGun) kayda girer.
     /// </summary>
@@ -207,7 +207,12 @@ namespace KuryeTycoon
             foreach (var c in cm.Couriers) if (c.kacak && !c.kurucu) kacaklar.Add(c);
             if (kacaklar.Count == 0 || Random.value >= DenetimIhtimali) return;
 
-            long ceza = CezaBirimi() * 3 * kacaklar.Count;
+            // u131: kaçak başına 1,5 günlük gelir, toplam en çok 2 günlük gelir (en az bir kaçaklık ceza). Eskiden tavan yoktu ve
+            // ceza iki kez ölçekleniyordu (günlük gelir × kaçak sayısı, ikisi de şirketle büyür): 365 günlük bot testinde 215 kuryede
+            // 9 kaçak 404 321 €, 12 kaçak 527 504 € (13–18 günlük gelir) kesildi ve kasa −568 000 €'ya düştü.
+            long birim = CezaBirimi() * 3;
+            long tavan = System.Math.Max(birim, CrisisManager.AvgDailyIncome() * 2L);
+            long ceza = System.Math.Min(birim * kacaklar.Count, tavan);
             EconomyManager.I.Spend(ceza, "Denetim cezası: hesap paylaşımı (kaçak çalışma)", ExpenseCategory.Vergi);
             Itibar.Olay(-0.1f);
             var adlar = new List<string>();

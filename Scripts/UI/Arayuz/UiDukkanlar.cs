@@ -249,6 +249,15 @@ namespace KuryeTycoon
             if (!map.IsUnlocked(s.tile))
             {
                 y.Kucuk($"Kilitli: önce \"{CityMap.DistrictNames[s.def.unlockLevel]}\" bölgesini aç.");
+                // u128: sıradaki bölgeyse buradan açılır (eskiden yalnız Dükkanlar penceresinin başında)
+                if (s.def.unlockLevel == map.UnlockLevel + 1)
+                {
+                    long bedel = CityMap.BolgeBedeli(s.def.unlockLevel);
+                    string ad = CityMap.DistrictNames[s.def.unlockLevel];
+                    y.Dugme($"{ad} bölgesini aç — {Ft(bedel)}", () => AskConfirm("Yeni bölge aç",
+                        $"{ad} {Ft(bedel)} karşılığında açılsın mı? Serbest kasan: {Ft(EconomyManager.I.FreeCash)}. Bölge açmak geri alınamaz.",
+                        $"Evet, aç ({Ft(bedel)})", () => map.TryUnlockNext()), EconomyManager.I.FreeCash >= bedel, "vurgu");
+                }
                 return;
             }
             string agir = s.def.kgMax >= GameData.HeavyKg ? $"{GameData.HeavyKg:0} kg üstü ağır siparişler gelir: arabalı kurye gerekir." : null;

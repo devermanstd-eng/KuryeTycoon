@@ -203,8 +203,8 @@ namespace KuryeTycoon
                 bool batti = DukkanSagligi.Kapali(s);
                 bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
                 QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
-                    batti ? s.Name + " · Kapandı" : (s.contracted ? s.Name : s.Name + " (sözleşmesiz)") + (shopOpen ? "" : " · Kapalı"),
-                    !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : new Color(0.7f, 0.7f, 0.7f));
+                    batti ? s.Name + " · Kapandı" : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : " · Kapalı"),
+                    !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : AnlasRengi);
             }
 
             // 4) Rakip kuryeler: sadece yakındayken
@@ -287,6 +287,12 @@ namespace KuryeTycoon
             liste.Add(e);
             return e;
         }
+
+        // u128: sözleşmesiz dükkan haritada fark edilsin (eskiden soluk gri "(sözleşmesiz)"): yeşil "+ anlaş" ve bedeli; tıklayınca bina
+        // kartı, anlaşma en üstte
+        static readonly Color AnlasRengi = new Color(0.55f, 0.95f, 0.55f);
+        static string SozlesmesizEtiket(Shop s) =>
+            s.Name + (s.def.contractCost > 0 ? $" · + anlaş ({GameData.Ft(s.def.contractCost)})" : " · + anlaş (ücretsiz)");
 
         void EtiketYaz(Etiket e, in LabelReq q)
         {

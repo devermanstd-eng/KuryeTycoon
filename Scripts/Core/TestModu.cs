@@ -33,7 +33,7 @@ namespace KuryeTycoon
     public partial class TestModu : MonoBehaviour
     {
         // ------------------------------------------------------------------ ayarlar (kurulum ekranından)
-        public static readonly int[] GunSecenekleri = { 7, 30, 60, 120 };
+        public static readonly int[] GunSecenekleri = { 7, 30, 60, 120, 180, 365 };   // u130: 6 ay ve 1 yıl
         public static readonly float[] HizSecenekleri = { 16f, 32f, 64f, 128f };
         public static int HedefGun = 30;
         public static float Hiz = 32f;

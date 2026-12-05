@@ -16,7 +16,7 @@ namespace KuryeTycoon
             U.Onay otoAta, karOncele, karaListe;
             U.Secenekler iadePolitikasi;
             Label iadeOzet;
-            Label basitNot, yogunluk, kayipOzet, bekleyenBaslik, bekleyenBos, yoldaBaslik, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
+            Label elleNot, basitNot, yogunluk, kayipOzet, bekleyenBaslik, bekleyenBos, yoldaBaslik, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
             VisualElement kurumsalKap;
             U.Liste<int, KurumsalSiparisler.Teklif, KurumsalSatir> kurumsal;
 
@@ -58,7 +58,9 @@ namespace KuryeTycoon
             protected override void Kur()
             {
                 var om = OrderManager.I;
-                otoAta = U.OnayEkle(kok, "Otomatik atama (dispatcher)", () => OrderManager.I.autoAssign, v => OrderManager.I.autoAssign = v);
+                otoAta = U.OnayEkle(kok, "Otomatik atama (dispatcher)", () => OrderManager.I.autoAssign,
+                                    v => { if (!OrderManager.I.otoAtamaKilitli) OrderManager.I.autoAssign = v; });
+                elleNot = U.Yazi(kok, "", "kucuk", "uyari-renk");   // u128: otomatik atama kilitliyken
                 karOncele = U.OnayEkle(kok, "Atamada kârı öncele (kapalıysa en hızlı kurye)", () => OrderManager.I.prioritizeProfit,
                                        v => OrderManager.I.prioritizeProfit = v);
                 basitNot = U.Yazi(kok, "Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.", "kucuk", "soluk");
@@ -304,6 +306,11 @@ namespace KuryeTycoon
                 var om = OrderManager.I;
                 if (om == null) return;
                 otoAta.Yenile();
+                otoAta.kok.SetEnabled(!om.otoAtamaKilitli);
+                U.Goster(elleNot, om.otoAtamaKilitli);
+                if (om.otoAtamaKilitli)
+                    U.Metin(elleNot, $"Elle atama: her siparişi bir kuryeye sen ver (satırdaki \"Ata\" en uygun kuryeye, açınca kurye seçip \"Ata\"). " +
+                                     $"Otomatik atama açılır: {om.OtoAtamaIlerleme}.");
                 iadePolitikasi.Yenile();
                 karaListe.Yenile();
                 U.Metin(iadeOzet, Dolandiricilik.BugunOzet());

@@ -208,6 +208,14 @@ namespace KuryeTycoon
         void BinaDukkan(Yazici y, Shop s, OrderManager om, float now)
         {
             y.Kucuk($"Adres: {AddressOf(s.tile)} · {CityMap.DistrictOf(s.tile)}");
+            // u128: sözleşmesiz (ya da kilitli bölgedeki) dükkanda anlaşma en üstte. Eskiden sayı kutularının, bakkal ve canlı dükkan
+            // kartının altındaydı; içi canlı dükkanlarda (DukkanCanli) kart erken bittiği için "Sözleşme imzala" hiç görünmüyordu.
+            bool sozlesmeUstte = !s.contracted && !s.own && !s.mutfak && !s.isletme && !s.kargo;
+            if (sozlesmeUstte)
+            {
+                y.Bolum(CityMap.I.IsUnlocked(s.tile) ? "Bu dükkanla anlaşman yok" : "Kilitli bölgede");
+                UiDukkanAyrinti(y, s, RivalCompany.I);
+            }
             int waiting = 0, onWay = 0;
             foreach (var o in om.Pending) if (o.shop == s) waiting++;
             foreach (var o in om.Active) if (o.shop == s) onWay++;
@@ -225,7 +233,7 @@ namespace KuryeTycoon
             else if (s.isletme) BinaIsletme(y, s);
             else if (s.kargo) BinaKargo(y);
             else if (s.own) BinaKendiMarket(y);
-            else UiDukkanAyrinti(y, s, RivalCompany.I);
+            else if (!sozlesmeUstte) UiDukkanAyrinti(y, s, RivalCompany.I);
 
             // Menü / ürünler
             var menu = Menus.Of(s.Name);
