@@ -53,6 +53,11 @@ namespace KuryeTycoon
         /// değişmez. Açıkken bot faturaları öder, iflaslar rapora yazılır ve test sürer; tecrübe puanı ve rozetler kaydedilmez/kullanılmaz.
         /// </summary>
         public static bool FaturaDahil;
+        /// <summary>
+        /// u127: FaturaDahil açıkken kuruluş borcu bitmiş başlar (6 kuruluş faturası hiç gelmez): bot geç oyunu (haftalık işletme
+        /// faturası, aylık vergi, büyük hedefler, zafer) ve borç yükü olmadan sıfırdan büyümeyi oynar.
+        /// </summary>
+        public static bool BorcBitmis;
         public const int SabitHaritaTohumu = 785852933, SabitBotTohumu = 40109562;
         /// <summary>StartGame bu tohumu kullanır (test başlarken dolar, oyun kurulunca boşalır).</summary>
         public static int? TestHaritaTohumu;

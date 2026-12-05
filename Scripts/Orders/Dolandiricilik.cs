@@ -30,7 +30,10 @@ namespace KuryeTycoon
 
         public static int Politika;          // 0 esnek · 1 kanıt iste · 2 sıkı
         public static bool KaraListe;
-        static float un;                      // 0–1,5: yalan iadeler ödendikçe dolandırıcılar arasında yayılır
+        static float un;
+        /// <summary>u127: dolandırıcılar arasındaki ün (0–1,5; ≥ 0,3 iken günlük özette "platformunu konuşuyor" yazar) ve bilinen şaka adresi sayısı.</summary>
+        public static float Un => un;
+        public static int BilinenAdres => adresler.Count;                      // 0–1,5: yalan iadeler ödendikçe dolandırıcılar arasında yayılır
         static readonly List<Vector2Int> adresler = new List<Vector2Int>();
         static bool tekrarBekliyor;
 
@@ -100,7 +103,9 @@ namespace KuryeTycoon
         public static Vector2Int AdresSec(Vector2Int tile)
         {
             tekrarBekliyor = false;
-            if (adresler.Count == 0 || Random.value >= Mathf.Min(0.08f, 0.015f * adresler.Count)) return tile;
+            // u127: en çok %8 → %2 (adres başına %1,5 → %0,3). 120 günlük faturalı testte 20 bilinen adres bütün siparişlerin %8'ini
+            // veriyordu: teslimatların %7,5'i şaka çıktı (1 384), kuryelerin o kadarı boşa gitti, iade kategorisi 29 450 € oldu.
+            if (adresler.Count == 0 || Random.value >= Mathf.Min(0.02f, 0.003f * adresler.Count)) return tile;
             tekrarBekliyor = true;
             return adresler[Random.Range(0, adresler.Count)];
         }

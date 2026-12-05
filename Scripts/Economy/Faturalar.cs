@@ -152,8 +152,19 @@ namespace KuryeTycoon
                 long ek = Zorluk(100 * 400.0) * 4;     // u126: eski 2. fatura (100 €) × 4; tablo değişti, bonus aynı kaldı
                 EconomyManager.I.AddSermaye(ek, "Sağlam temel (tecrübe)");
             }
+            if (TestModu.Aktif && TestModu.BorcBitmis)
+            {
+                // u127: test "kuruluş borcu bitmiş başla": borç faturaları hiç gelmez, ilk haftadan işletme faturası
+                Ozgur = true;
+                sonrakiNo = SonFatura + 1;
+                sonrakiIsletmeGunu = Gun + Aralik;
+                testBorcBitmis = true;
+                return;
+            }
             FaturaKes();
         }
+
+        bool testBorcBitmis;
 
         // ------------------------------------------------------------------ tutarlar
 
@@ -900,7 +911,21 @@ namespace KuryeTycoon
             sb.AppendLine();
             sb.AppendLine("— FATURALAR (sıfırdan başlangıç) —");
             sb.AppendLine($"Ödenen: {OdenenSayi} fatura, {Ft(OdenenDongu)} (tecrübe {BekleyenTecrube}) · erken {testErkenOdeme}, son gün {testSonGunOdeme}, gecikmeli {testGecOdeme}" +
-                          (Ozgur ? " · ÖZGÜRLÜK (son fatura ödendi)" : ""));
+                          (testBorcBitmis ? " · KURULUŞ BORCU BİTMİŞ BAŞLADI (test)" : Ozgur ? " · KURULUŞ BORCU BİTTİ" : ""));
+            // u126: işletme ve vergi faturaları, büyük hedefler
+            int isN = 0, vgN = 0, isGec = 0; long isT = 0, vgT = 0, isEn = 0;
+            foreach (var f in Liste)
+            {
+                if (f.tur == 1) { isN++; isT += f.tutar; isEn = Math.Max(isEn, f.tutar); if (f.kapandi && f.odenen < f.tutar) isGec++; }
+                else if (f.tur == 2) { vgN++; vgT += f.tutar; }
+            }
+            if (Ozgur)
+                sb.AppendLine($"İşletme faturası: {isN} hafta, toplam {Ft(isT)} (en büyüğü {Ft(isEn)}, ödenemeyen {isGec}) · biriken {Ft(biriken)} · " +
+                              $"aylık geçici vergi: {vgN} fatura, {Ft(vgT)}");
+            var hd = new System.Text.StringBuilder();
+            foreach (var h in BuyukHedefler.Liste)
+                hd.Append($"{h.ad} {(BuyukHedefler.Tamam(h.id) ? "✓ " + BuyukHedefler.TarihOf(h.id) : "✗ " + (h.ilerleme != null ? h.ilerleme() : ""))}; ");
+            sb.AppendLine($"Büyük hedefler {BuyukHedefler.TamamSayisi}/{BuyukHedefler.Liste.Count}: {hd}" + (BuyukHedefler.Zafer ? "· KAZANDIN" : ""));
             sb.AppendLine($"Tahsilatçının kestiği: {Ft(TahsilatciKesilen)} · tefeci: {testTefeciAlis} kez, toplam {Ft(testTefeciToplam)}, payı {Ft(TefeciKesilen)}" +
                           (TefeciBorc > 0 ? $", açık borç {Ft(TefeciBorc)}" : ""));
             sb.AppendLine(KurucuMasada ? $"Kurucu masaya geçti: {(testMasaGunu > 0 ? testMasaGunu + ". gün" : "evet")}" : "Kurucu masaya geçmedi.");
