@@ -118,6 +118,8 @@ class Uretici:
             return False
         self.imzalar.add(imza)
         susler = list(susler)
+        # u124: binalı arsaların zemini artık oyunda kuruluyor (AtolyeKurucu: ParselDuzeni; binanın taban planına, kapısına ve türüne
+        # göre çim, yol, garaj yolu, tuğla, otopark, çit ...). Burada yalnız binasız tasarımlar (park, meydan) zemin alır.
         if zemin:
             dolu = {(b["x"], b["y"]) for b in bloklar}
             for x in (sutunlar if sutunlar is not None else range(IZ)):
@@ -131,7 +133,8 @@ class Uretici:
                         z = "arsa_avlu" if self.rnd.random() < 0.5 else "arsa_cim"
                     else:
                         z = "arsa_" + zemin
-                    susler.insert(0, dict(ad=z, x=round(hucre_m(x), 2), y=round(hucre_m(y), 2), aci=0.0, olcek=1.0, renk=0))
+                    if not bloklar:          # rastgele çekim yine yapılır: tasarımlar u124 öncesiyle aynı kalsın
+                        susler.insert(0, dict(ad=z, x=round(hucre_m(x), 2), y=round(hucre_m(y), 2), aci=0.0, olcek=1.0, renk=0))
         if modul:
             ad = "s_%s_m%d%d_%03d" % (self.bolge, modul[0], modul[1], len(liste) + 1)
         elif ad:

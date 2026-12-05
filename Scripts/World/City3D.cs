@@ -491,6 +491,7 @@ namespace KuryeTycoon
             kiliseSayisi = 0;
             atlikarincaSayisi = hobiSayisi = 0;
             bolgeSon.Clear();
+            temelli.Clear();
             binaBolge = null;
             if (CityMap.Organik) Arazi.Hazirla();   // nehir yatağı ve tepeler: modeller araziye oturur
             SuKiyisi.Hazirla();                     // su gölgelendiricisine nehir yatağı derinliği (kıyı köpüğü, sığ renk)
@@ -986,6 +987,76 @@ namespace KuryeTycoon
         /// Model yokuşta: tabanı arsanın en alçak köşesine iner (yokuş yukarı tarafta biraz toprağa gömülür, havada kalmaz).
         /// yari = arsanın yarı genişliği (kare); 0 ise yalnız merkez (ağaç, donatı).
         /// </summary>
+        /// <summary>u124: kare (yari) içindeki 3 × 3 noktada zeminin en yükseği (ust: en küçük z, −Z yukarı) ve en alçağı (alt).</summary>
+        static void YokusOturma(float x, float y, float yari, out float ust, out float alt)
+        {
+            ust = float.MaxValue; alt = float.MinValue;
+            for (int i = -1; i <= 1; i++)
+                for (int j = -1; j <= 1; j++)
+                {
+                    float z = Arazi.Z(x + i * yari, y + j * yari);
+                    ust = Mathf.Min(ust, z); alt = Mathf.Max(alt, z);
+                }
+        }
+
+        // u124: yokuştaki arsanın taş temeli (istinat duvarı). Bütün temeller aynı mesh ve malzeme (GPU Resident Drawer tek çizimde toplar).
+        readonly HashSet<Vector2Int> temelli = new HashSet<Vector2Int>();
+        static Mesh temelMesh;
+        static Material temelMalzeme;
+
+        /// <summary>Tutucunun altına, binanın yönünde, yari genişliğinde ve derin boyunda taş temel (üstü binanın tabanında).</summary>
+        void TemelEkle(Transform holder, float aci, float yari, float derin)
+        {
+            if (temelMesh == null) temelMesh = TemelMeshi();
+            if (temelMalzeme == null) temelMalzeme = AtolyeKurucu.Malzeme("Pastel_Tas_b7ac98");
+            var go = new GameObject("Temel");
+            go.transform.SetParent(holder, false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, aci);
+            go.transform.localScale = new Vector3(yari * 2f, yari * 2f, derin);
+            go.AddComponent<MeshFilter>().sharedMesh = temelMesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = temelMalzeme;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+        }
+
+        /// <summary>Birim temel: x, y −0,5…0,5; z 0 (üst, binanın tabanı) … 1 (alt, toprağın içi; −Z yukarı). Dört yan yüz, üstte taş harpuşta şeridi
+        /// görünümü için yan yüzün üst %8'i açık ton; yüzler iki yönlü (sarım hatası görünmesin).</summary>
+        static Mesh TemelMeshi()
+        {
+            var v = new List<Vector3>();
+            var c = new List<Color>();
+            var t = new List<int>();
+            var acik = new Color(1.12f, 1.12f, 1.1f, 1f);
+            void Dortgen(Vector3 a, Vector3 b, Vector3 d, Vector3 e, Color renk)
+            {
+                for (int yon = 0; yon < 2; yon++)
+                {
+                    int i = v.Count;
+                    v.Add(a); v.Add(b); v.Add(d); v.Add(e);
+                    for (int k = 0; k < 4; k++) c.Add(renk);
+                    if (yon == 0) { t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3); }
+                    else { t.Add(i); t.Add(i + 2); t.Add(i + 1); t.Add(i); t.Add(i + 3); t.Add(i + 2); }
+                }
+            }
+            const float h = 0.5f, b = 0.08f;
+            var kose = new[] { new Vector2(-h, -h), new Vector2(h, -h), new Vector2(h, h), new Vector2(-h, h) };
+            for (int k = 0; k < 4; k++)
+            {
+                var p = kose[k]; var q = kose[(k + 1) % 4];
+                Dortgen(new Vector3(p.x, p.y, 0f), new Vector3(q.x, q.y, 0f), new Vector3(q.x, q.y, b), new Vector3(p.x, p.y, b), acik);
+                Dortgen(new Vector3(p.x, p.y, b), new Vector3(q.x, q.y, b), new Vector3(q.x, q.y, 1f), new Vector3(p.x, p.y, 1f), Color.white);
+            }
+            var m = new Mesh { name = "ArsaTemeli" };
+            m.SetVertices(v);
+            m.SetColors(c);
+            m.SetTriangles(t, 0);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
         static float OturmaZ(float x, float y, float yari)
         {
             float z = Arazi.Z(x, y);
@@ -2417,7 +2488,24 @@ namespace KuryeTycoon
             if (ownModel && !bolge) inst.transform.position += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
             // Araziye otur: tepelerde yukarıda, nehir kıyısında aşağıda (şehrin içi düz: 0)
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
-            if (CityMap.Organik) holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, ownModel ? footprint * 0.45f : 0f));
+            if (CityMap.Organik)
+            {
+                if (ownModel)
+                {
+                    // u124: yokuşta bina arsanın EN YÜKSEK noktasına oturur (eskiden en alçak köşeye iniyordu: yokuş yukarı tarafta
+                    // giriş katı, kapılar, bahçe toprağın altında kalıyordu). Yokuş aşağı açılan boşluğu taş istinat temeli doldurur:
+                    // parselli şehir arsasında bütün arsanın altında (bahçe düz teras olur), öbürlerinde binanın altında.
+                    bool parsel = AtolyeUretici.Parselli(prefab);
+                    float yari = parsel ? 6.9f * s : bolge ? 0.3f : footprint * 0.45f;
+                    YokusOturma(holder.position.x, holder.position.y, yari, out float ust, out float alt);
+                    holder.position += new Vector3(0f, 0f, ust);
+                    if (alt - ust > 0.003f && temelli.Add(tile)) TemelEkle(holder, faceAngle, yari, alt - ust + 0.015f);
+                }
+                else holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, 0f));
+            }
+            // u124: atölye arsalarının zemini (parsel düzeni) komşu arsanın zeminiyle kenarda biraz üst üste biner: her arsa 0–2 cm
+            // farklı yükseklikte (aynı düzlemde titreşmesin). Sıra ev şeritleri aynı karede: şerit sırası da katılır.
+            if (bolge) holder.position += new Vector3(0f, 0f, -0.002f * Rand01((tile.x + 7) * 31 + tile.y * 977 + pieces.Count % 5, 11));
             // Aynı model her karede biraz farklı renkte (duvar, kapı, panjur, çatı): şehir tekrar eden kopyalar gibi görünmesin
             int seed = ownModel ? ((tile.x + 101) * 73856093 ^ (tile.y + 37) * 19349663 ^ (int)(offset.x * 1000f)) & 0x7fffffff : -1;
 

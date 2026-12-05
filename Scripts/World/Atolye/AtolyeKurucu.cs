@@ -315,6 +315,7 @@ namespace KuryeTycoon
             if (t.susler == null) t.susler = new List<BinaTasarimi.Sus>();
             if (t.tur == null) t.tur = "";
             if (t.tabela == null) t.tabela = "";
+            if (t.parsel == null) t.parsel = "";
             t.ad = TemizAd(t.ad);
             return t;
         }
@@ -477,6 +478,7 @@ namespace KuryeTycoon
             public string kapiParca;                                      // u101: ana kapı yüzüne konan parça
             public string zorlaGrup;
             public float kat = 3f;
+            public List<BinaTasarimi.Sus> susler;                          // u124: tasarımın süsleri + parsel düzeni
 
             public bool Var(int x, int y, int k) => blok.ContainsKey(new Vector3Int(x, y, k));
             public bool Dolu(int x, int y, int k) => blok.TryGetValue(new Vector3Int(x, y, k), out var b) && b.tarz != Merdiven;
@@ -625,6 +627,9 @@ namespace KuryeTycoon
             }
             return R;
         }
+
+        /// <summary>u124: tasarımın oyunda kullanılan süsleri (kendi süsleri + parsel düzeni). Atölye penceresi "süslere dök" için.</summary>
+        public static List<BinaTasarimi.Sus> ParselliSusler(BinaTasarimi t) => t == null || kut == null ? null : Yerlesim(t).susler;
 
         static Durum Yerlesim(BinaTasarimi t)
         {
@@ -876,9 +881,10 @@ namespace KuryeTycoon
                 }
             }
 
-            // arsa süsleri (serbest yerleşim)
-            if (t.susler != null)
-                foreach (var su in t.susler)
+            // arsa süsleri (serbest yerleşim) + u124 parsel düzeni (arsanın zemini, yolu, çiti, arabası)
+            s.susler = ParselDuzeni.Susler(t, kapiVar, kapiX, kapiY);
+            if (s.susler != null)
+                foreach (var su in s.susler)
                 {
                     if (Bos(su.ad) || !parca.ContainsKey(su.ad)) continue;
                     var r = s.RenkleriAl(0, su.renk, su.renk);
@@ -1579,6 +1585,15 @@ namespace KuryeTycoon
                     UzakUcgen(yz, cati, U(a, z1), U(c, z1), tepe, n);
                 }
             }
+            // u124: arsa zemini uzakta da görünsün (hücre başına tek renkli dörtgen; yoksa uzaklaşınca bahçeler, otoparklar kaybolur)
+            if (s.susler != null)
+                foreach (var su in s.susler)
+                {
+                    if (su.ad == null || !ParselDuzeni.UzakRenk.TryGetValue(su.ad, out var zm)) continue;
+                    var m = new Vector2(su.x, su.y);
+                    UzakDortgen(yz, zm, U(m + new Vector2(-A, -A), 0.045f), U(m + new Vector2(A, -A), 0.045f), U(m + new Vector2(A, A), 0.045f),
+                                U(m + new Vector2(-A, A), 0.045f), yukari);
+                }
             return MeshVeriYap(yz, ad, 0f);
         }
 

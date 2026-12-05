@@ -266,12 +266,14 @@ namespace KuryeTycoon
                 int tx = Mathf.RoundToInt(p.x), ty = Mathf.RoundToInt(p.y);
                 float kendi = SehirAgirligi(tx, ty);
                 if (kendi < 0f) return false;                                     // yol, köprü, su
-                // Binalı karede yalnız binanın oturduğu orta kısım boş kalır; bahçe ve çevresi çimli
-                if (binaKare[Mathf.Clamp(tx, 0, W - 1), Mathf.Clamp(ty, 0, H - 1)] && Mathf.Max(Mathf.Abs(p.x - tx), Mathf.Abs(p.y - ty)) < 0.4f) return false;
+                // u124: binalı karede çayır otu yok: arsanın zemini (bahçe çimi, yol, garaj yolu, avlu, otopark) parsel düzeninden
+                // (ParselDuzeni). Eskiden bütün arsa (binanın oturduğu yer hariç) bel boyu otla kaplanıyordu, yolları ve döşemeyi örtüyordu.
+                if (binaKare[Mathf.Clamp(tx, 0, W - 1), Mathf.Clamp(ty, 0, H - 1)]) return false;
                 yogun = YumusakAgirlik(p, kendi);
                 if (yogun <= 0.05f) return false;
                 if (Arazi.NehirCukur(p.x, p.y) > 0.12f) return false;
                 z = Arazi.Z(p.x, p.y) - 0.0006f;
+                bahceNokta = true;      // u124: şehrin çimenleri biçilmiş kısa çim (yabani çayır otu yalnız kırda)
                 return true;
             }
             float u = Mathf.Max(Mathf.Max(-p.x, p.x - (W - 1)), Mathf.Max(-p.y, p.y - (H - 1)));
