@@ -799,7 +799,7 @@ namespace KuryeTycoon
                     "Kayıtlarına dokunmaz (test boyunca kayıt kapalı). Bitince oradaki .zip dosyasını gönder.");
             y.Bolum("Süre");
             var gunler = new string[TestModu.GunSecenekleri.Length];
-            for (int i = 0; i < gunler.Length; i++) gunler[i] = $"{TestModu.GunSecenekleri[i]} gün";
+            for (int i = 0; i < gunler.Length; i++) gunler[i] = TestModu.GunSecenekleri[i] switch { 180 => "6 ay", 365 => "1 yıl", int g => $"{g} gün" };
             y.Secim(gunler, Array.IndexOf(TestModu.GunSecenekleri, TestModu.HedefGun), i => TestModu.HedefGun = TestModu.GunSecenekleri[i]);
             y.Bolum("Hız");
             var hizlar = new string[TestModu.HizSecenekleri.Length];
