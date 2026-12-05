@@ -145,6 +145,7 @@ namespace KuryeTycoon
         public void YeniOyun()
         {
             OzelSiparisler.FaturaOdendi(0, false);   // önceki döngünün açtığı türler sıfırlansın
+            BuyukHedefler.Yukle(null, null, 0, false);   // u126: önceki oyunun hedefleri yeni oyuna taşınmasın (statik durum)
             if (!Tecrube.Etkin) return;
             if (Tecrube.Var(Rozet.SaglamTemel))
             {

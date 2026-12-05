@@ -102,6 +102,10 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>Alan yeniden yüklenmeden (Enter Play Mode ayarı) eski oyunun hedefleri kalmasın.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OyunBasi() => Yukle(null, null, 0, false);
+
         public static List<string> KayitAd() => new List<string>(tamamlanan);
         public static List<string> KayitTarih() => new List<string>(tarih);
 
