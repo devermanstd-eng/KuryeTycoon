@@ -38,6 +38,10 @@ namespace KuryeTycoon
         static readonly Dictionary<GameObject, BinaTasarimi> bekleyen = new Dictionary<GameObject, BinaTasarimi>();
         // u102: tasarımın JSON metni (kır sürümü için yeniden okunur) ve kurulan kır sürümleri
         static readonly Dictionary<GameObject, string> kaynakMetin = new Dictionary<GameObject, string>();
+        static readonly HashSet<GameObject> parselli = new HashSet<GameObject>();   // u124: arsası parsel düzeniyle döşenen şablonlar
+
+        /// <summary>u124: şablonun arsası parsel düzeniyle döşeniyor mu (zemin bütün arsayı kaplar; City3D yokuşta arsanın altına temel koyar).</summary>
+        public static bool Parselli(GameObject sablon) => sablon != null && parselli.Contains(sablon);
         static readonly Dictionary<GameObject, GameObject> kirSurumu = new Dictionary<GameObject, GameObject>();
         // arka planda hesaplanan ham mesh verileri (yalnız ana iş parçacığı okur / yazar; görevin içi bu sözlüğe dokunmaz)
         static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
@@ -53,6 +57,7 @@ namespace KuryeTycoon
             kok = null; binalar = null; agaclar = null; donatilar = null; nehir = null;
             bekleyen.Clear();
             kaynakMetin.Clear();
+            parselli.Clear();
             kirSurumu.Clear();
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
@@ -127,6 +132,7 @@ namespace KuryeTycoon
                 var go = Sablon(ad);
                 bekleyen[go] = t;
                 kaynakMetin[go] = metin;
+                if (ParselDuzeni.Duzen(t) != "yok") parselli.Add(go);
                 binalar.Add(go);
             }
             return binalar;
