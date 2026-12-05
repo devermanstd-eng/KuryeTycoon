@@ -63,6 +63,7 @@ namespace KuryeTycoon
             {
                 sonSabahGun = clk.Day;
                 AkilliIseAlim(false);
+                AkilliDolandiricilik();
                 AkilliSozlesme();
                 AkilliBolge();
                 AkilliGelistirme();
@@ -878,6 +879,26 @@ namespace KuryeTycoon
             float sepet = (s.def.basketMin + s.def.basketMax) / 2f;
             int mesafe = CityMap.Manhattan(s.door, CityMap.I.HQDoor);
             return s.def.weight * sepet * s.Commission / (1f + mesafe / 25f);
+        }
+
+        /// <summary>
+        /// u127: oyuncu gibi dolandırıcılığa karşı ayar yapar (Siparişler ekranı). Şaka siparişi bildirimi "Kara liste açılırsa bu adres
+        /// tekrar sipariş veremez" diyor: iki şaka adresi bilinince kara listeyi açar. Günlük özette "dolandırıcılar platformunu konuşuyor"
+        /// görünce (ün ≥ 0,3) iade politikasını Esnek'ten Kanıt iste'ye çeker. 120 günlük faturalı testte bot ikisini de hiç
+        /// açmamıştı: 1 384 şaka siparişi, 404 yalan "gelmedi" iadesi; iade kategorisi 29 450 € (kurye ödemesinden sonra en büyük gider).
+        /// </summary>
+        void AkilliDolandiricilik()
+        {
+            if (!Dolandiricilik.KaraListe && Dolandiricilik.BilinenAdres >= 2)
+            {
+                Dolandiricilik.KaraListe = true;
+                Eylem("Dolandırıcılık", $"Kara liste açıldı: {Dolandiricilik.BilinenAdres} şaka adresi biliniyor, bu adreslerden sipariş alınmayacak");
+            }
+            if (Dolandiricilik.Politika == 0 && Dolandiricilik.Un >= 0.3f)
+            {
+                Dolandiricilik.Politika = 1;
+                Eylem("Dolandırıcılık", $"İade politikası Esnek → Kanıt iste: yalan iade talepleri yayılıyor (ün {Dolandiricilik.Un:0.00})");
+            }
         }
 
         void AkilliSozlesme()

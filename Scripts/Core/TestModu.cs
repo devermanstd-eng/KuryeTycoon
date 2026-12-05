@@ -53,6 +53,11 @@ namespace KuryeTycoon
         /// değişmez. Açıkken bot faturaları öder, iflaslar rapora yazılır ve test sürer; tecrübe puanı ve rozetler kaydedilmez/kullanılmaz.
         /// </summary>
         public static bool FaturaDahil;
+        /// <summary>
+        /// u127: FaturaDahil açıkken kuruluş borcu bitmiş başlar (6 kuruluş faturası hiç gelmez): bot geç oyunu (haftalık işletme
+        /// faturası, aylık vergi, büyük hedefler, zafer) ve borç yükü olmadan sıfırdan büyümeyi oynar.
+        /// </summary>
+        public static bool BorcBitmis;
         public const int SabitHaritaTohumu = 785852933, SabitBotTohumu = 40109562;
         /// <summary>StartGame bu tohumu kullanır (test başlarken dolar, oyun kurulunca boşalır).</summary>
         public static int? TestHaritaTohumu;
@@ -354,7 +359,7 @@ namespace KuryeTycoon
         long Rezerv()
         {
             long r = (Tecrube.Sifirdan ? 20000 : 200000) + UpgradeManager.I.TotalDailyCost * 5L;
-            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(7);   // u83: 7 gün içindeki faturalar
+            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(7) + Faturalar.I.BirikenIsletme;   // u83: 7 gün içindeki faturalar; u127: haftalık işletme faturasında biriken (henüz kesilmemiş) gider
             var loan = FamilyLoan.I;
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null && loan.DaysUntil(loan.NextDue) <= 21)
                 r += loan.NextDue.Remaining;
@@ -363,7 +368,8 @@ namespace KuryeTycoon
             if (son != null) r += son.isletme * 5L;
             // Geçici vergi: çeyreğin son 10 gününde tahmini tutar ayrılır (31 Mart, 30 Haziran, 30 Eylül; ertelemek %10 ceza)
             var clk = GameClock.I;
-            if (clk != null && EconomyManager.I != null && (clk.Month == 3 || clk.Month == 6 || clk.Month == 9) && clk.DayOfMonth >= 20)
+            // u127: Klasik oyunda (faturalar) geçici vergi her ay sonu: her ayın son 10 günü
+            if (clk != null && EconomyManager.I != null && (Faturalar.Etkin ? clk.Month != 12 : (clk.Month == 3 || clk.Month == 6 || clk.Month == 9)) && clk.DayOfMonth >= 20)
                 r += EconomyManager.I.TahminiGeciciVergi;
             return r;
         }
@@ -378,7 +384,7 @@ namespace KuryeTycoon
         long InceRezerv()
         {
             long r = (Tecrube.Sifirdan ? 20000 : 200000) + UpgradeManager.I.TotalDailyCost * 2L;
-            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(3);   // u83: 3 gün içindeki faturalar
+            if (Faturalar.Etkin) r += Faturalar.I.YaklasanFatura(3) + Faturalar.I.BirikenIsletme;   // u83 / u127
             var loan = FamilyLoan.I;
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null && loan.DaysUntil(loan.NextDue) <= 4)
                 r += loan.NextDue.Remaining;

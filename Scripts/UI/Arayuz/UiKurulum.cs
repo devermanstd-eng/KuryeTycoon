@@ -825,8 +825,14 @@ namespace KuryeTycoon
                     "(bilgisayar yavaşsa daha uzun). Test sürerken Unity açık kalsın, bilgisayar uyumasın.");
             y.Onay("Faturalar ve sıfırdan başlangıç dahil (Klasik oyun türünde)", TestModu.FaturaDahil, v => TestModu.FaturaDahil = v);
             if (TestModu.FaturaDahil)
+            {
                 y.Kucuk("Bot faturaları öder, sıkışınca tefeciye gider. Batınca test durmaz: iflas anı rapora yazılır, açık faturalar silinir ve " +
                         "oyun sürer. Tecrübe puanın ve rozetlerin kullanılmaz ve değişmez.");
+                y.Onay("Kuruluş borcu bitmiş başla (geç oyunu ölçmek için)", TestModu.BorcBitmis, v => TestModu.BorcBitmis = v);
+                if (TestModu.BorcBitmis)
+                    y.Kucuk("6 kuruluş faturası gelmez: ilk günden haftalık işletme faturası, aylık vergi, büyük hedefler ve 365. gün zaferi. " +
+                            "Sıfırdan başlangıç (cep harçlığı, kurucu kurye) aynı.");
+            }
             y.Dugme("Otomatik testi başlat", () => deferred = () =>
             {
                 Difficulty.Level = setupDifficulty;

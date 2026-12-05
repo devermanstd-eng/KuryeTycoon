@@ -17,6 +17,7 @@ namespace KuryeTycoon
         public int iflas;                // iflas sayısı
         public int enIleriFatura;        // bir döngüde ödenen en çok fatura
         public bool ozgurluk;            // bütün faturalar bir kez ödendi (son fatura: vergi dairesi)
+        public int zafer;                // u126: kaç döngüde "Kazandın!" (büyük hedefler ya da 365. gün)
         public bool[] rozet = new bool[9];
         public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
         public bool elleIflas;           // u82: elle iflas ilk zorunlu iflastan sonra açılır (Bills Must Be Paid gibi)

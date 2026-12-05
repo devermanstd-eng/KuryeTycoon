@@ -6,6 +6,18 @@ namespace KuryeTycoon.EditorTools
     /// <summary>Oyun açıkken (Play) hızlı deneme komutları. Sadece editörde; oyuna girmez.</summary>
     public static class GelistiriciAraclari
     {
+        [MenuItem("Kurye Tycoon/Deneme: Kuruluş borcunu bitir (fatura testi)")]
+        static void BorcuBitir()
+        {
+            if (!Application.isPlaying || Faturalar.I == null || !Faturalar.Etkin)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve Klasik bir oyun başlat (faturalar yalnız Klasik oyunda).", "Tamam");
+                return;
+            }
+            Faturalar.I.DenemeBorcuBitir();
+            Debug.Log("Kurye Tycoon: kuruluş borcu bitti sayıldı; haftalık işletme faturası ve aylık vergi aşaması başladı.");
+        }
+
         [MenuItem("Kurye Tycoon/Deneme: Bütün kuryeleri arabaya bindir")]
         static void HepsiArabali()
         {

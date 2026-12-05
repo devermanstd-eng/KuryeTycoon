@@ -16,8 +16,12 @@ namespace KuryeTycoon
         public int verilisGunu;      // şirket günü
         public int sonGun;           // şirket günü: o günün sonuna kadar ödenmeli
         public bool kapandi;
-        public bool buyuk;           // büyük fatura (her 6. fatura)
-        public bool son;             // son fatura (vergi dairesi): ödenince özgürlük
+        public bool buyuk;           // büyük fatura (u126: 3. ve 5. kuruluş faturası)
+        public bool son;             // son kuruluş faturası (vergi dairesi): ödenince kuruluş borcu biter
+        public int tur;              // u126: 0 kuruluş borcu, 1 haftalık işletme faturası, 2 aylık geçici vergi
+
+        public bool Isletme => tur == 1;
+        public bool Vergi => tur == 2;
 
         public long Kalan => Math.Max(0L, tutar - odenen);
     }
@@ -51,6 +55,17 @@ namespace KuryeTycoon
         public bool kurucuMasada;        // u83: kurucu kuryeliği bıraktı ("Masaya geç")
         public bool masaBekliyor;        // u83: kabul edildi, elindeki paketler bitince bırakacak
         public int masaTeklifGunu;       // u83: son teklif günü (reddedilince 5 gün sonra yine)
+        // u126: haftalık kuruluş borcu, işletme faturası, aylık vergi, büyük hedefler
+        public int surum;                // 0: u126 öncesi (3 günde bir 12 fatura), 1: haftalık 6 fatura
+        public int sonrakiIsletmeGunu;
+        public int isletmeNo;
+        public long biriken;
+        public List<string> birikenAd = new List<string>();
+        public List<long> birikenTutar = new List<long>();
+        public List<string> hedefler = new List<string>();
+        public List<string> hedefTarih = new List<string>();
+        public long hedefPuan;
+        public bool zafer;
     }
 
     /// <summary>
@@ -72,21 +87,15 @@ namespace KuryeTycoon
     {
         public static Faturalar I { get; private set; }
 
-        public const int SonFatura = 12;                // u82: 24 → 12 (başarılı döngü ~75 gün, oyun 3–5 döngüde biter)
+        public const int SonFatura = 6;                 // u126: 12 → 6 (haftalık; toplam tutar aynı: 138 025 €). u82: 24 → 12
         public const float GecikmeCezasi = 0.10f;    // hacizde
-        public const int HacizGunu = 3;              // son günden sonra haciz (önce tahsilatçı keser); u86: 7 → 3 (faturalar 3 günde bir)
-        public const int Aralik = 3;                 // u86: faturalar arası gün (önce 7) ve son güne kalan gün
+        public const int HacizGunu = 3;              // son günden sonra haciz (önce tahsilatçı keser); u86: 7 → 3
+        public const int Aralik = 7;                 // u126: faturalar haftalık (3 → 7; tutarlar birleşti). u86: 7 → 3
+        public const int Vade = 3;                   // u126: kuruluş faturasının ödeme süresi (gün). Haftalık gelip 7 gün süre verince eski
+                                                     // tablonun son günleri ~1 hafta geriye kaydı (60 günlük testte ilk iflas 33. gün; hedef ~17–25)
+        public const int Surum = 1;                  // FaturaSave.surum
         public const float TahsilatciTaban = 0.20f, TahsilatciArtis = 0.05f, TahsilatciTavan = 0.50f;
         public const string Tefeci = "Vinnie";
-
-        static readonly string[] Adlar =
-        {
-            "Ofis kirası", "Elektrik ve internet", "Filo sigortası", "Uygulama sunucusu", "Muhasebeci", "Belediye ruhsatı",
-            "Kurye sigortası primi", "Telefon ve SIM kartlar", "Ofis kirası (zamlı)", "Trafik cezaları", "Yazılım lisansları",
-            "Sözleşme avukatı", "Depo kirası", "Veri koruma denetimi", "Kurye sosyal güvenlik borcu", "Reklam ajansı",
-            "Mahkeme masrafı", "Sunucu altyapısı", "Ruhsat yenileme cezası", "Banka hesap işletim ücreti", "Filo bakım sözleşmesi",
-            "Rakibin açtığı dava", "Gecikmiş SGK primleri"
-        };
 
         public readonly List<Fatura> Liste = new List<Fatura>();
         int sonrakiNo = 1;
@@ -117,6 +126,13 @@ namespace KuryeTycoon
 
         public static bool Etkin => I != null && I.hazir && Tecrube.Etkin;
 
+        /// <summary>u126: kuruluş borcu bitti: işletme giderleri her gece kesilmez, haftalık işletme faturasında birikir (EconomyManager).</summary>
+        public static bool HaftalikGider => Etkin && I.Ozgur;
+
+        /// <summary>Ödenen kuruluş faturası sayısı (fatura rotası; işletme ve vergi faturaları sayılmaz).</summary>
+        public int BorcOdenen { get { if (Ozgur) return SonFatura; int n = 0; foreach (var f in Liste) if (f.tur == 0 && f.no <= SonFatura && f.kapandi && f.odenen >= f.tutar) n++; return Mathf.Max(n, borcOdenenEski); } }
+        int borcOdenenEski;
+
         void Awake() { I = this; }
 
         public void Init()
@@ -129,30 +145,50 @@ namespace KuryeTycoon
         public void YeniOyun()
         {
             OzelSiparisler.FaturaOdendi(0, false);   // önceki döngünün açtığı türler sıfırlansın
+            BuyukHedefler.Yukle(null, null, 0, false);   // u126: önceki oyunun hedefleri yeni oyuna taşınmasın (statik durum)
             if (!Tecrube.Etkin) return;
             if (Tecrube.Var(Rozet.SaglamTemel))
             {
-                long ek = TutarFor(2) * 4;
+                long ek = Zorluk(100 * 400.0) * 4;     // u126: eski 2. fatura (100 €) × 4; tablo değişti, bonus aynı kaldı
                 EconomyManager.I.AddSermaye(ek, "Sağlam temel (tecrübe)");
+            }
+            if (TestModu.Aktif && TestModu.BorcBitmis)
+            {
+                // u127: test "kuruluş borcu bitmiş başla": borç faturaları hiç gelmez, ilk haftadan işletme faturası
+                Ozgur = true;
+                sonrakiNo = SonFatura + 1;
+                sonrakiIsletmeGunu = Gun + Aralik;
+                testBorcBitmis = true;
+                return;
             }
             FaturaKes();
         }
 
+        bool testBorcBitmis;
+
         // ------------------------------------------------------------------ tutarlar
 
         /// <summary>
-        /// u86: fatura tutarları (Normal, €) elle ayarlanmış tablo, faturalar 3 günde bir. Katlanarak büyüyen haftalık eğri (u83–u85)
-        /// başta çok küçük, sonda duvar gibiydi: 120 günlük testte bot ilk 10 faturayı geldiği gün ödedi, ancak 12.'de (86. gün) battı.
-        /// İlk iflas 4× hızda bile saatler sürüyordu. Tablo başta sert (u85 testinde bot kasası 14. günde ~5 700 €, 20. günde ~7 000 €;
-        /// 6. fatura 17. günde 4 000 €, 7. 20. günde 6 000 €), sonra yavaşlar: tecrübe geliştirmeleriyle güçlenen sonraki şirketler
-        /// birer ikişer fatura ileri gidebilsin. Hedef: ilk şirket 6–7. faturada (~17–20. gün) batar; vergi dairesi ~35. gün.
+        /// u126: kuruluş borcu haftalık, 6 fatura. Tutarlar u86 tablosunun (3 günde bir 12 fatura: 25, 100, 300, 800, 1 800, 4 000,
+        /// 6 000, 9 000, 13 000, 18 000, 25 000, 60 000 €) iki üç faturalık toplamları: aynı günlerde aynı para ödenir, ilk şirket yine
+        /// ~15–22. günde (3.–4. fatura) zorlanır, vergi dairesi 36. günde. Toplam aynı (138 025 €), tecrübe puanı aynı.
+        /// u86 notu: katlanarak büyüyen haftalık eğri başta çok küçük, sonda duvar gibiydi; bu tablo eski eğrinin toplamı, o hata yok.
         /// </summary>
-        static readonly int[] TabloEuro = { 25, 100, 300, 800, 1800, 4000, 6000, 9000, 13000, 18000, 25000, 60000 };
-
-        public static long TutarFor(int no)
+        static readonly int[] TabloEuro = { 25, 1200, 5800, 15000, 31000, 85000 };
+        static readonly string[] BorcAdlari = { "Kurulum harcı", "Ofis kirası ve depozito", "Sigorta ve sunucu", "Ruhsat ve muhasebe",
+                                                "Avukat ve yazılım lisansları", "Vergi dairesi" };
+        static readonly string[] BorcAciklama =
         {
-            int i = Mathf.Clamp(no, 1, TabloEuro.Length) - 1;
-            double t = TabloEuro[i] * 400.0;
+            "Şirket tescili ve oda kaydı.",
+            "İlk ayın ofis kirası, depozito, elektrik ve internet.",
+            "Filo sigortası, uygulama sunucusu ve telefon hatları. Büyük fatura.",
+            "Belediye ruhsatı, muhasebeci ve kurye sigorta primleri.",
+            "Sözleşme avukatı, yazılım lisansları, trafik cezaları. Büyük fatura.",
+            "Kuruluştan bu yana biriken bütün vergi farkları. Bu da ödenince kuruluş borcun biter.",
+        };
+
+        static long Zorluk(double t)
+        {
             switch (Difficulty.Level)
             {
                 case DifficultyLevel.Kolay: t *= 0.8; break;
@@ -161,8 +197,14 @@ namespace KuryeTycoon
             return t < 400000 ? Math.Max(2000L, (long)Math.Round(t / 2000.0) * 2000L) : (long)Math.Round(t / 4000.0) * 4000L;   // küçükse 5 €'ya, değilse 10 €'ya yuvarla
         }
 
-        static int VerilisGunu(int no) => no <= 1 ? 1 : Aralik * (no - 2) + 2;
-        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + Aralik;
+        public static long TutarFor(int no)
+        {
+            int i = Mathf.Clamp(no, 1, TabloEuro.Length) - 1;
+            return Zorluk(TabloEuro[i] * 400.0);
+        }
+
+        static int VerilisGunu(int no) => no <= 1 ? 1 : Aralik * (no - 1) + 1;          // 1, 8, 15, 22, 29, 36
+        static int SonGunFor(int no) => no <= 1 ? 2 : VerilisGunu(no) + Vade;      // 11, 18, 25, 32, 39: eski tablonun son günlerine yakın
 
         void FaturaKes()
         {
@@ -174,16 +216,12 @@ namespace KuryeTycoon
                 tutar = TutarFor(no),
                 verilisGunu = Gun,
                 sonGun = Mathf.Max(Gun + 1, SonGunFor(no)),
-                buyuk = no > 1 && no % 6 == 0 && no < SonFatura,
+                buyuk = no == 3 || no == 5,
                 son = no >= SonFatura,
             };
-            if (no == 1) { f.ad = "Kurulum harcı"; f.aciklama = "Şirket tescili ve oda kaydı."; }
-            else if (f.son) { f.ad = "Vergi dairesi"; f.aciklama = "Kuruluştan bu yana biriken bütün vergi farkları. Bu da ödenince borcun kalmaz."; }
-            else
-            {
-                f.ad = Adlar[(no - 2) % Adlar.Length];
-                f.aciklama = f.buyuk ? "Büyük fatura: altı faturada bir gelir." : "Düzenli fatura.";
-            }
+            int ai = Mathf.Clamp(no, 1, BorcAdlari.Length) - 1;
+            f.ad = BorcAdlari[ai];
+            f.aciklama = BorcAciklama[ai];
             if (indirim > 0f)
             {
                 f.tutar = (long)Math.Round(f.tutar * (1f - indirim) / 400.0) * 400L;
@@ -195,7 +233,7 @@ namespace KuryeTycoon
             if (no == 1)
                 EventManager.I.Push(new GameEvent("İlk fatura",
                     $"Şirketi kurduğun gün ilk zarf geldi: {f.ad}, {Ft(f.tutar)}. Son gün yarın.\n\n" +
-                    $"Bundan sonra her {Aralik} günde bir fatura gelecek ve her seferinde büyüyecek. Faturayı son günü geçirme: " +
+                    $"Bundan sonra her hafta bir fatura gelecek ve büyüyecek ({SonFatura}.'sı vergi dairesi). Her faturayı ödemek için {Vade} günün var; son günü geçirme: " +
                     $"tahsilatçı her gece kazancından keser, {HacizGunu} gün sonra haciz gelir.\n\n" +
                     $"Faturaya ödediğin her 50 € kalıcı 1 tecrübe puanı olur (cepte kalan para sayılmaz). Her ödenen fatura bir kart seçtirir.")
                     .Ozet("Tutar", Ft(f.tutar)).Ozet("Son gün", "yarın", 3)
@@ -210,6 +248,67 @@ namespace KuryeTycoon
                     .Add("Anladım", null));
             else
                 EventManager.I.Notify($"Yeni fatura: {f.ad} {Ft(f.tutar)} · son gün {f.sonGun - Gun} gün sonra.");
+        }
+
+        // ------------------------------------------------------------------ u126: işletme faturası ve aylık vergi
+
+        long biriken;
+        int sonrakiIsletmeGunu, isletmeNo, digerNo = 100;
+        readonly List<string> birikenAd = new List<string>();
+        readonly List<long> birikenTutar = new List<long>();
+
+        /// <summary>Borç bittikten sonra her gece kesilen giderler (kira, abonelik, işletme kalemleri) burada birikir (EconomyManager.Spend).</summary>
+        public void GiderBiriktir(long tutar, string ad)
+        {
+            if (tutar <= 0) return;
+            biriken += tutar;
+            // kalem adı: "İşletme: Filo sigortası" → "Filo sigortası"; reklam bütçesinin seviyesi atılır
+            string k = ad.StartsWith("İşletme: ") ? ad.Substring(9) : ad;
+            int p = k.IndexOf(" (", StringComparison.Ordinal);
+            if (p > 0) k = k.Substring(0, p);
+            int i = birikenAd.IndexOf(k);
+            if (i < 0) { birikenAd.Add(k); birikenTutar.Add(tutar); }
+            else birikenTutar[i] += tutar;
+        }
+
+        public long BirikenIsletme => biriken;
+        public int SonrakiIsletmeGunu => sonrakiIsletmeGunu;
+
+        void IsletmeFaturasiKes()
+        {
+            if (biriken <= 0) return;
+            isletmeNo++;
+            var sb = new System.Text.StringBuilder("Geçen haftanın işletme giderleri (şirket büyüdükçe büyür):");
+            for (int i = 0; i < birikenAd.Count; i++)
+                if (birikenTutar[i] > 0) sb.Append($"\n• {birikenAd[i]}: {Ft(birikenTutar[i])}");
+            var f = new Fatura
+            {
+                no = ++digerNo, tur = 1, ad = $"İşletme faturası ({isletmeNo}. hafta)", aciklama = sb.ToString(),
+                tutar = biriken, verilisGunu = Gun, sonGun = Gun + Aralik,
+            };
+            biriken = 0; birikenAd.Clear(); birikenTutar.Clear();
+            Liste.Add(f);
+            if (Liste.Count > 40) Liste.RemoveAt(0);
+            EventManager.I.Notify($"Yeni fatura: {f.ad} {Ft(f.tutar)} · son gün {Aralik} gün sonra. Kalemler: Finans > Faturalar.");
+        }
+
+        /// <summary>Aylık geçici vergi (EconomyManager.GeciciVergiZamani, Klasik oyunda her ay başı): fatura olarak gelir.</summary>
+        public void VergiFaturasiKes(long tutar, string donem, string aciklama)
+        {
+            if (tutar <= 0) return;
+            var f = new Fatura
+            {
+                no = ++digerNo, tur = 2, ad = $"Geçici vergi ({donem})", aciklama = aciklama,
+                tutar = tutar, verilisGunu = Gun, sonGun = Gun + Aralik,
+            };
+            Liste.Add(f);
+            if (Liste.Count > 40) Liste.RemoveAt(0);
+            EventManager.I.Push(new GameEvent("Vergi zamanı", $"{f.ad}: {Ft(f.tutar)}.\n\n{aciklama}\n\nSon gün: {Aralik} gün sonra. " +
+                    "Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz.")
+                .Ozet("Tutar", Ft(f.tutar), 2).Ozet("Süre", $"{Aralik} gün", 3)
+                .Gorunum("fatura", f)
+                .Add($"Hemen öde ({Ft(f.tutar)})", () => Ode(f))
+                .Add("Sonra öderim", null));
         }
 
         // ------------------------------------------------------------------ sorgular
@@ -232,7 +331,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>Bu döngüde kazanılmış (iflas ya da satışta kalıcı olacak) tecrübe puanı.</summary>
-        public long BekleyenTecrube => Tecrube.PuanFor(OdenenDongu);
+        public long BekleyenTecrube => Tecrube.PuanFor(OdenenDongu) + BuyukHedefler.Puan;
 
         // ------------------------------------------------------------------ ödeme
 
@@ -246,10 +345,23 @@ namespace KuryeTycoon
                 EventManager.I.Notify($"{f.ad} için serbest kasa yetmiyor ({Ft(k)} gerekiyor, {Ft(e.FreeCash)} var).");
                 return false;
             }
-            e.Spend(k, $"Fatura: {f.ad}", ExpenseCategory.Diger);
+            Harca(f, k, false);
             f.odenen += k;
             Kapat(f, k, false);
             return true;
+        }
+
+        /// <summary>
+        /// u126: faturanın parası kasadan çıkar. Kuruluş faturası gider olarak yazılır (eskisi gibi); işletme faturasının kalemleri
+        /// tahakkuk ettiği gece zaten gidere yazıldı (yalnız ödeme); vergi faturası vergi ödemesi (gider değil).
+        /// </summary>
+        void Harca(Fatura f, long k, bool tahsil)
+        {
+            var e = EconomyManager.I;
+            string etiket = (tahsil ? "Fatura (tahsil): " : "Fatura: ") + f.ad;
+            if (f.tur == 1) e.TahakkukOde(k, etiket);
+            else if (f.tur == 2) e.PayTax(k);
+            else e.Spend(k, etiket, ExpenseCategory.Diger);
         }
 
         void Kapat(Fatura f, long odenen, bool tahsil)
@@ -263,20 +375,40 @@ namespace KuryeTycoon
             string erkenYazi = erken > 0 && !tahsil ? $" ({erken} gün erken)" : "";
             EventManager.I.Notify($"{f.ad} ödendi{erkenYazi}: {Ft(f.tutar)} · +{puan} tecrübe puanı bekliyor.");
             OzelSiparisler.FaturaOdendi(OdenenSayi);
-            if (f.son)
+            if (f.tur != 0) return;                  // u126: işletme ve vergi faturası kart seçtirmez
+            if (f.son) { BorcBitti(); return; }
+            KartSec();
+        }
+
+        /// <summary>Son kuruluş faturası ödendi (ya da geliştirici denemesi): borç biter, haftalık işletme faturası başlar.</summary>
+        void BorcBitti()
+        {
             {
                 Ozgur = true;
+                sonrakiIsletmeGunu = Gun + Aralik;
                 Tecrube.Veri.ozgurluk = true;
                 Tecrube.Kaydet();
-                EventManager.I.Push(new GameEvent("Özgürlük!",
-                    $"Vergi dairesinin makbuzunu aldığında elin titriyordu. Kurulum harcından vergi dairesine {OdenenSayi} fatura, " +
-                    $"toplam {Ft(OdenenDongu)}.\n\nArtık kimseye borcun yok. Şirket senin; istediğin kadar büyüt. " +
+                EventManager.I.Push(new GameEvent("Kuruluş borcu bitti!",
+                    $"Vergi dairesinin makbuzunu aldığında elin titriyordu. Kurulum harcından vergi dairesine {BorcOdenen} fatura, " +
+                    $"toplam {Ft(OdenenDongu)}.\n\nŞirketin artık kimseye kuruluş borcu yok. Bundan sonra gerçek bir işletme gibi: " +
+                    $"kira, sigorta, sunucu ve işletme giderleri her gece kesilmez, hafta boyu birikir ve her {Aralik} günde bir İşletme faturası " +
+                    "olarak gelir (şirket büyüdükçe büyür). Her ay başında da o ana kadarki kârının geçici vergisi fatura olarak gelir. " +
+                    "Geciken faturaya yine tahsilatçı ve haciz.\n\n" +
+                    $"Büyük hedefler: {BuyukHedefler.Ozet}. Hepsini tamamla ya da 365. günü batmadan gör: oyunu kazanırsın.\n\n" +
                     $"İstersen iflas ya da satışla döngüyü kapatıp {BekleyenTecrube} tecrübe puanını kalıcı yapabilirsin.")
                     .Ozet("Ödenen", Ft(OdenenDongu), 1).Ozet("Tecrübe", $"+{BekleyenTecrube}", 1)
                     .Add("Devam et", null));
-                return;
+                BuyukHedefler.Kontrol();
             }
-            KartSec();
+        }
+
+        /// <summary>Geliştirici denemesi (editör menüsü): açık ve gelecek kuruluş faturalarını ödenmiş sayar, borç bitti aşamasına geçer.</summary>
+        public void DenemeBorcuBitir()
+        {
+            if (!Etkin || Ozgur) return;
+            foreach (var f in Liste) if (f.tur == 0 && !f.kapandi) { f.odenen = f.tutar; f.kapandi = true; }
+            sonrakiNo = SonFatura + 1;
+            BorcBitti();
         }
 
         /// <summary>Banka kredisi taksitleri de fatura sayılır (tecrübe puanına girer).</summary>
@@ -361,6 +493,13 @@ namespace KuryeTycoon
             int g = Gun;
             // yeni faturalar
             while (!Ozgur && sonrakiNo <= SonFatura && VerilisGunu(sonrakiNo) <= g) FaturaKes();
+            // u126: borç bittikten sonra haftalık işletme faturası
+            if (Ozgur)
+            {
+                if (sonrakiIsletmeGunu <= 0) sonrakiIsletmeGunu = g + Aralik;
+                if (g >= sonrakiIsletmeGunu) { IsletmeFaturasiKes(); sonrakiIsletmeGunu = g + Aralik; }
+            }
+            BuyukHedefler.Kontrol();
             // biten geçici kartlar
             kartlar.RemoveAll(k => k.bitis > 0 && k.bitis < g);
             Tefeci_Gece();
@@ -393,7 +532,7 @@ namespace KuryeTycoon
             if (e.money >= f.Kalan + ceza)
             {
                 long k = f.Kalan;
-                e.Spend(k, $"Fatura (tahsil): {f.ad}", ExpenseCategory.Diger);
+                Harca(f, k, true);
                 e.SpendPenalty(ceza, $"Gecikme cezası: {f.ad}");
                 f.odenen += k;
                 EventManager.I.Notify($"Haciz: {f.ad} için kasadan {Ft(k)} + {Ft(ceza)} gecikme cezası alındı.");
@@ -413,7 +552,7 @@ namespace KuryeTycoon
                 {
                     TefecidenAl(t);
                     long kk = f.Kalan;
-                    EconomyManager.I.Spend(kk, $"Fatura (tahsil): {f.ad}", ExpenseCategory.Diger);
+                    Harca(f, kk, true);
                     EconomyManager.I.SpendPenalty(ceza, $"Gecikme cezası: {f.ad}");
                     f.odenen += kk;
                     Kapat(f, kk, true);
@@ -429,7 +568,7 @@ namespace KuryeTycoon
         public void IflasEt(bool zorunlu)
         {
             if (TestModu.Aktif) { TestIflas(zorunlu); return; }   // u83: testte kayıt silinmez, oyun sürer
-            long p = Tecrube.DonguyuKapat(OdenenDongu, 0, OdenenSayi, true);
+            long p = Tecrube.DonguyuKapat(OdenenDongu, BuyukHedefler.Puan, BorcOdenen, true);
             SaveSystem.DeleteSlot(SaveSystem.Slot);
             EventManager.I.Push(new GameEvent(zorunlu ? "İflas" : "İflas başvurusu",
                 $"{CompanyProfile.Name} kapandı. Bu döngüde {OdenenSayi} fatura ödedin, toplam {Ft(OdenenDongu)}.\n\n" +
@@ -445,8 +584,8 @@ namespace KuryeTycoon
         {
             if (TestModu.Aktif) return 0;
             var f = I;
-            long ek = markaPuani * 30L;
-            return Tecrube.DonguyuKapat(f != null ? f.OdenenDongu : 0, ek, f != null ? f.OdenenSayi : 0, false);
+            long ek = markaPuani * 30L + BuyukHedefler.Puan;
+            return Tecrube.DonguyuKapat(f != null ? f.OdenenDongu : 0, ek, f != null ? f.BorcOdenen : 0, false);
         }
 
         // ------------------------------------------------------------------ kartlar
@@ -772,7 +911,21 @@ namespace KuryeTycoon
             sb.AppendLine();
             sb.AppendLine("— FATURALAR (sıfırdan başlangıç) —");
             sb.AppendLine($"Ödenen: {OdenenSayi} fatura, {Ft(OdenenDongu)} (tecrübe {BekleyenTecrube}) · erken {testErkenOdeme}, son gün {testSonGunOdeme}, gecikmeli {testGecOdeme}" +
-                          (Ozgur ? " · ÖZGÜRLÜK (son fatura ödendi)" : ""));
+                          (testBorcBitmis ? " · KURULUŞ BORCU BİTMİŞ BAŞLADI (test)" : Ozgur ? " · KURULUŞ BORCU BİTTİ" : ""));
+            // u126: işletme ve vergi faturaları, büyük hedefler
+            int isN = 0, vgN = 0, isGec = 0; long isT = 0, vgT = 0, isEn = 0;
+            foreach (var f in Liste)
+            {
+                if (f.tur == 1) { isN++; isT += f.tutar; isEn = Math.Max(isEn, f.tutar); if (f.kapandi && f.odenen < f.tutar) isGec++; }
+                else if (f.tur == 2) { vgN++; vgT += f.tutar; }
+            }
+            if (Ozgur)
+                sb.AppendLine($"İşletme faturası: {isN} hafta, toplam {Ft(isT)} (en büyüğü {Ft(isEn)}, ödenemeyen {isGec}) · biriken {Ft(biriken)} · " +
+                              $"aylık geçici vergi: {vgN} fatura, {Ft(vgT)}");
+            var hd = new System.Text.StringBuilder();
+            foreach (var h in BuyukHedefler.Liste)
+                hd.Append($"{h.ad} {(BuyukHedefler.Tamam(h.id) ? "✓ " + BuyukHedefler.TarihOf(h.id) : "✗ " + (h.ilerleme != null ? h.ilerleme() : ""))}; ");
+            sb.AppendLine($"Büyük hedefler {BuyukHedefler.TamamSayisi}/{BuyukHedefler.Liste.Count}: {hd}" + (BuyukHedefler.Zafer ? "· KAZANDIN" : ""));
             sb.AppendLine($"Tahsilatçının kestiği: {Ft(TahsilatciKesilen)} · tefeci: {testTefeciAlis} kez, toplam {Ft(testTefeciToplam)}, payı {Ft(TefeciKesilen)}" +
                           (TefeciBorc > 0 ? $", açık borç {Ft(TefeciBorc)}" : ""));
             sb.AppendLine(KurucuMasada ? $"Kurucu masaya geçti: {(testMasaGunu > 0 ? testMasaGunu + ". gün" : "evet")}" : "Kurucu masaya geçmedi.");
@@ -909,12 +1062,17 @@ namespace KuryeTycoon
             tefeciKesilen = TefeciKesilen, tefeciPay = tefeciPay, tefeciAlisGunu = tefeciAlisGunu, tefeciBekleme = tefeciBekleme,
             kumarGunu = kumarGunu, kumarKazanc = KumarKazanc, kumarKayip = KumarKayip, kumarNet = KumarNet, ozgur = Ozgur, indirim = indirim, tahsilatciKesilen = TahsilatciKesilen,
             kurucuMasada = KurucuMasada, masaBekliyor = masaBekliyor, masaTeklifGunu = masaTeklifGunu,
+            surum = Surum, sonrakiIsletmeGunu = sonrakiIsletmeGunu, isletmeNo = isletmeNo, biriken = biriken,
+            birikenAd = new List<string>(birikenAd), birikenTutar = new List<long>(birikenTutar),
+            hedefler = BuyukHedefler.KayitAd(), hedefTarih = BuyukHedefler.KayitTarih(), hedefPuan = BuyukHedefler.Puan, zafer = BuyukHedefler.Zafer,
         };
 
         /// <summary>Kayıttan. Eski kayıtta (null) fatura döngüsü bugünden başlar: ilk fatura bugün kesilir.</summary>
         public void Yukle(FaturaSave s)
         {
             Liste.Clear(); kartlar.Clear();
+            biriken = 0; birikenAd.Clear(); birikenTutar.Clear(); sonrakiIsletmeGunu = 0; isletmeNo = 0; borcOdenenEski = 0; digerNo = 100;
+            BuyukHedefler.Yukle(null, null, 0, false);
             if (s == null)
             {
                 if (Tecrube.Etkin)
@@ -934,6 +1092,26 @@ namespace KuryeTycoon
             kumarGunu = s.kumarGunu; KumarKazanc = s.kumarKazanc; KumarKayip = s.kumarKayip; KumarNet = s.kumarNet;
             Ozgur = s.ozgur; indirim = s.indirim; TahsilatciKesilen = s.tahsilatciKesilen;
             KurucuMasada = s.kurucuMasada; masaBekliyor = s.masaBekliyor; masaTeklifGunu = s.masaTeklifGunu;
+            sonrakiIsletmeGunu = s.sonrakiIsletmeGunu; isletmeNo = s.isletmeNo; biriken = s.biriken;
+            if (s.birikenAd != null && s.birikenTutar != null && s.birikenAd.Count == s.birikenTutar.Count)
+            { birikenAd.AddRange(s.birikenAd); birikenTutar.AddRange(s.birikenTutar); }
+            foreach (var x in Liste) if (x.no > digerNo && x.tur != 0) digerNo = x.no;
+            BuyukHedefler.Yukle(s.hedefler, s.hedefTarih, s.hedefPuan, s.zafer);
+            if (s.surum < 1 && !Ozgur)
+            {
+                // u126 öncesi kayıt (3 günde bir 12 fatura): sıradaki fatura haftalık tablodaki karşılığından devam eder.
+                // Eski n. fatura → yeni: 1 → 1, 2–4 → 2, 5–6 → 3, 7–8 → 4, 9–10 → 5, 11–12 → 6. Açık eski faturalar olduğu gibi kalır.
+                int[] es = { 0, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6 };
+                int sonKesilen = Mathf.Clamp(sonrakiNo - 1, 0, 12);
+                sonrakiNo = es[sonKesilen] + 1;
+                int eskiOdenen = 0;
+                foreach (var x in Liste)
+                {
+                    if (x.kapandi && x.odenen >= x.tutar) eskiOdenen++;
+                    x.no += 50;     // eski faturalar yeni rotanın (1–6) dışında: numaraları çakışmasın; açık olanlar yine ödenir
+                }
+                borcOdenenEski = es[Mathf.Clamp(eskiOdenen, 0, 12)];
+            }
             OzelSiparisler.FaturaOdendi(OdenenSayi, false);
         }
     }

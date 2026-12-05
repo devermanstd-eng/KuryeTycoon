@@ -18,14 +18,17 @@ namespace KuryeTycoon
             if (f == null || !Faturalar.Etkin) return;
             var e = EconomyManager.I;
             y.KartBasla();
-            y.Baslik(f.Ozgur ? "Faturalar · özgürsün" : "Faturalar");
-            y.Yardim($"Her {Faturalar.Aralik} günde bir fatura gelir ve büyür: başta hızla, sonra daha yavaş (6.'sı büyük fatura). Son günü geçerse tahsilatçı gelir: her gece " +
+            y.Baslik(f.Ozgur ? "Faturalar · kuruluş borcu bitti" : "Faturalar · kuruluş borcu");
+            y.Yardim($"Kuruluş borcu: her hafta bir fatura gelir ve büyür ({Faturalar.SonFatura} fatura; 3. ve 5.'si büyük, {Faturalar.SonFatura}.'sı vergi dairesi). " +
+                     $"Borç bitince kira, sigorta, sunucu ve işletme giderleri her gece kesilmez, birikip her {Faturalar.Aralik} günde bir İşletme faturası olur; " +
+                     "her ay başında o ana kadarki kârın geçici vergisi de fatura olarak gelir. Son günü geçen her faturaya tahsilatçı gelir: her gece " +
                      $"dünkü kârının %{Faturalar.TahsilatciTaban * 100f:0}'sini keser, her gün %{Faturalar.TahsilatciArtis * 100f:0} artar " +
                      $"(en çok %{Faturalar.TahsilatciTavan * 100f:0}); kesinti faturaya sayılmaz. {Faturalar.HacizGunu} gün sonra haciz: kasa " +
                      "yetiyorsa %10 cezayla alınır, yetmiyorsa tefeciden borç ya da iflas.\n\n" +
                      "Faturaya ve banka taksitlerine ödenen her tam 50 € = 1 tecrübe puanı. İflas ya da şirket satışı döngüyü kapatır, " +
                      "puanlar kalıcı olur (kurulum ekranında rozetler ve marka geliştirmeleri). Her ödenen fatura bir kart seçtirir ve " +
-                     $"yeni özel sipariş türleri açar. {Faturalar.SonFatura}. fatura vergi dairesinindir: ödenince özgürlük.");
+                     "yeni özel sipariş türleri açar (işletme ve vergi faturaları kart seçtirmez).\n\n" +
+                     $"Büyük hedefler tecrübe puanı verir; hepsi tamamlanınca ya da {BuyukHedefler.ZaferGunu}. gün gelince oyunu kazanırsın.");
             var s = f.Siradaki;
             y.KutularBasla();
             if (s != null)
@@ -35,7 +38,10 @@ namespace KuryeTycoon
                 string ne = gun < 0 ? $"{-gun} gün gecikti · haciz {Faturalar.HacizGunu + gun + 1} gün sonra" : gun == 0 ? "bugün son gün" : gun + " gün";
                 y.Kutu(gun < 0 ? "Gecikmiş fatura" : "Sıradaki fatura", Ft(s.Kalan), $"{s.ad} · {ne}", r, s.aciklama, r);
             }
-            else y.Kutu("Sıradaki fatura", f.Ozgur ? "yok" : "—", f.Ozgur ? "bütün faturalar ödendi" : "yeni fatura gelecek");
+            else y.Kutu("Sıradaki fatura", "—", f.Ozgur ? $"işletme faturası {Mathf.Max(0, f.SonrakiIsletmeGunu - GameClock.I.CompanyDay)} gün sonra" : "yeni fatura gelecek");
+            if (f.Ozgur)
+                y.Kutu("Biriken işletme gideri", Ft(f.BirikenIsletme), $"fatura {Mathf.Max(0, f.SonrakiIsletmeGunu - GameClock.I.CompanyDay)} gün sonra", null,
+                       "Kira, abonelikler, sigorta ve işletme kalemleri her gece gidere yazılır (kâr ve vergi aynı) ama kasadan haftalık faturayla çıkar.");
             y.Kutu("Bu döngüde ödenen", Ft(f.OdenenDongu), $"{f.OdenenSayi} fatura", null,
                    "Banka kredisi taksitleri dahil. İflas ya da satışta tecrübe puanına çevrilir (tam 50 €'lar).");
             y.Kutu("Bekleyen tecrübe", $"+{f.BekleyenTecrube}", $"kalıcı: {Tecrube.Veri.puan} · {Tecrube.Veri.dongu}. döngü", U.Iyi,
@@ -76,8 +82,21 @@ namespace KuryeTycoon
                             new Color?[] { x.buyuk || x.son ? U.Uyari : (Color?)null, null, x.kapandi ? U.Iyi : f.KalanGun(x) <= 1 ? U.Kotu : (Color?)null });
                 }
             if (!f.Ozgur)
-                y.Not($"Gelecek faturalar: {Ft(Faturalar.TutarFor(Mathf.Min(Faturalar.SonFatura, (s != null ? s.no : f.OdenenSayi) + 1)))}, " +
-                      $"{Ft(Faturalar.TutarFor(Mathf.Min(Faturalar.SonFatura, (s != null ? s.no : f.OdenenSayi) + 2)))}...");
+                y.Not($"Gelecek faturalar: {Ft(Faturalar.TutarFor(Mathf.Min(Faturalar.SonFatura, (s != null && s.no <= Faturalar.SonFatura ? s.no : f.BorcOdenen) + 1)))}, " +
+                      $"{Ft(Faturalar.TutarFor(Mathf.Min(Faturalar.SonFatura, (s != null && s.no <= Faturalar.SonFatura ? s.no : f.BorcOdenen) + 2)))}...");
+
+            // u126: büyük hedefler
+            var hy = new System.Text.StringBuilder($"Her biri bir kez tecrübe puanı verir (döngü kapanınca kalıcı). Hepsi tamamlanınca ya da {BuyukHedefler.ZaferGunu}. gün " +
+                                                   $"batmadan gelirse oyunu kazanırsın (bugün {GameClock.I.CompanyDay}. gün).");
+            foreach (var h in BuyukHedefler.Liste) hy.Append($"\n• {h.ad}: {h.aciklama}");
+            y.Bolum($"Büyük hedefler · {BuyukHedefler.TamamSayisi} / {BuyukHedefler.Liste.Count}" + (BuyukHedefler.Zafer ? " · kazandın" : ""), hy.ToString());
+            foreach (var h in BuyukHedefler.Liste)
+            {
+                // değer kısa kalsın: uzun değer anahtar sütununu daraltıyor, ad harf harf alt alta diziliyordu
+                bool tm = BuyukHedefler.Tamam(h.id);
+                y.KV((tm ? "✓ " : "") + h.ad, tm ? $"tamam · {BuyukHedefler.TarihOf(h.id)} · +{h.puan}"
+                                                 : $"{(h.ilerleme != null ? h.ilerleme() : "")} · +{h.puan}", tm ? U.Iyi : (Color?)null);
+            }
 
             // Kartlar
             if (f.Kartlar.Count > 0)
