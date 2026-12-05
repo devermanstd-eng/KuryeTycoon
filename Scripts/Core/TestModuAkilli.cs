@@ -899,6 +899,21 @@ namespace KuryeTycoon
                 Dolandiricilik.Politika = 1;
                 Eylem("Dolandırıcılık", $"İade politikası Esnek → Kanıt iste: yalan iade talepleri yayılıyor (ün {Dolandiricilik.Un:0.00})");
             }
+            // u131: hesap paylaşımı (kaçak çalışma). Oyuncu gibi: kartlarda iki "Şüpheli" kurye görünce ya da ekip 40 kişiyi geçince
+            // Kayıtlar > Hesap kuralları > Kimlik doğrulama: Ara sıra. 365 günlük testte bot bunu hiç açmadı; ay sonu denetimleri
+            // 9 ve 12 kaçak buldu.
+            var ks = KayitSistemi.I;
+            if (ks != null && ks.kimlikKontrol == 0)
+            {
+                int supheli = 0;
+                foreach (var c in CourierManager.I.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
+                int kurye = CourierManager.I.Couriers.Count;
+                if (supheli >= 2 || kurye >= 40)
+                {
+                    ks.kimlikKontrol = 1;
+                    Eylem("Kaçak çalışma", $"Kimlik doğrulama: Ara sıra · neden: {(supheli >= 2 ? $"{supheli} şüpheli kurye" : $"{kurye} kurye")}");
+                }
+            }
         }
 
         void AkilliSozlesme()
