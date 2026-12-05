@@ -86,14 +86,16 @@ namespace KuryeTycoon
                       $"{Ft(Faturalar.TutarFor(Mathf.Min(Faturalar.SonFatura, (s != null && s.no <= Faturalar.SonFatura ? s.no : f.BorcOdenen) + 2)))}...");
 
             // u126: büyük hedefler
-            y.Bolum($"Büyük hedefler · {BuyukHedefler.TamamSayisi} / {BuyukHedefler.Liste.Count}" + (BuyukHedefler.Zafer ? " · kazandın" : ""),
-                    $"Her biri bir kez tecrübe puanı verir (döngü kapanınca kalıcı). Hepsi tamamlanınca ya da {BuyukHedefler.ZaferGunu}. gün " +
-                    $"batmadan gelirse oyunu kazanırsın (gün {GameClock.I.CompanyDay} / {BuyukHedefler.ZaferGunu}).");
+            var hy = new System.Text.StringBuilder($"Her biri bir kez tecrübe puanı verir (döngü kapanınca kalıcı). Hepsi tamamlanınca ya da {BuyukHedefler.ZaferGunu}. gün " +
+                                                   $"batmadan gelirse oyunu kazanırsın (bugün {GameClock.I.CompanyDay}. gün).");
+            foreach (var h in BuyukHedefler.Liste) hy.Append($"\n• {h.ad}: {h.aciklama}");
+            y.Bolum($"Büyük hedefler · {BuyukHedefler.TamamSayisi} / {BuyukHedefler.Liste.Count}" + (BuyukHedefler.Zafer ? " · kazandın" : ""), hy.ToString());
             foreach (var h in BuyukHedefler.Liste)
             {
+                // değer kısa kalsın: uzun değer anahtar sütununu daraltıyor, ad harf harf alt alta diziliyordu
                 bool tm = BuyukHedefler.Tamam(h.id);
-                y.KV((tm ? "✓ " : "") + h.ad, tm ? $"tamamlandı ({BuyukHedefler.TarihOf(h.id)}) · +{h.puan}"
-                                                 : $"{h.aciklama} · {(h.ilerleme != null ? h.ilerleme() : "")} · +{h.puan}", tm ? U.Iyi : (Color?)null);
+                y.KV((tm ? "✓ " : "") + h.ad, tm ? $"tamam · {BuyukHedefler.TarihOf(h.id)} · +{h.puan}"
+                                                 : $"{(h.ilerleme != null ? h.ilerleme() : "")} · +{h.puan}", tm ? U.Iyi : (Color?)null);
             }
 
             // Kartlar
