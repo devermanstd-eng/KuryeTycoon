@@ -273,7 +273,7 @@ namespace KuryeTycoon
             var kap = U.Gecirgen(ust, "masa-kutu", "yol");
             var bas = U.Gecirgen(kap, "yol-bas");
             U.Kalin(bas, "FATURA ROTASI", "masa-etiket");
-            U.Yazi(bas, $"{f.OdenenSayi} / {Faturalar.SonFatura} durak geçildi", "yol-sayac");
+            U.Yazi(bas, $"{f.BorcOdenen} / {Faturalar.SonFatura} durak geçildi", "yol-sayac");
             if (tik != null)
             {
                 int i = f.Liste.IndexOf(secili);
@@ -283,7 +283,7 @@ namespace KuryeTycoon
                 U.Dugme(bas, "▶", () => { if (sonraki != null) tik(sonraki); }, "kucuk-dg", "yol-ok").SetEnabled(sonraki != null);
             }
 
-            string varsayilan = f.Ozgur ? "Özgürsün: bütün faturalar ödendi."
+            string varsayilan = f.Ozgur ? "Kuruluş borcu bitti: artık haftalık işletme faturası ve aylık vergi geliyor."
                               : secili != null ? FaturaDurumu(secili)
                               : "Açık fatura yok; sıradaki fatura yolda.";
             var alt = U.Yazi(null, varsayilan, "yol-alt");
@@ -309,7 +309,7 @@ namespace KuryeTycoon
                     d.AddToClassList("kilitli");
                     if (no == Faturalar.SonFatura) U.Simge(d, Icons.Kind.Flag, U.A(Color.white, 0.55f), 14f);
                     else U.Kalin(d, no.ToString(), "yol-no");
-                    ipucu = no == Faturalar.SonFatura ? $"{no}. durak · son fatura: ödenince özgürsün" : $"{no}. durak · henüz gelmedi";
+                    ipucu = no == Faturalar.SonFatura ? $"{no}. durak · son kuruluş faturası: ödenince borç biter" : $"{no}. durak · henüz gelmedi";
                 }
                 else
                 {

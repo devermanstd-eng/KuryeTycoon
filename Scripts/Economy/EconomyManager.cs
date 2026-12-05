@@ -358,6 +358,16 @@ namespace KuryeTycoon
 
         public void Spend(long amount, string label, ExpenseCategory category = ExpenseCategory.Diger)
         {
+            if (biriktir && Faturalar.I != null && amount > 0)
+            {
+                // u126: kuruluş borcu bittikten sonra gecelik sabit giderler (kira, abonelik, işletme kalemleri) bugünün giderine yazılır
+                // (kâr, vergi, raporlar aynı) ama kasadan şimdi çıkmaz: haftalık işletme faturasında birikir (Faturalar.GiderBiriktir)
+                Year.byCategory[(int)category] += amount;
+                Today.byCategory[(int)category] += amount;
+                Log($"{Ft(amount)} {label} (işletme faturasına)");
+                Faturalar.I.GiderBiriktir(amount, label);
+                return;
+            }
             money -= amount;
             Year.byCategory[(int)category] += amount;
             Today.byCategory[(int)category] += amount;
@@ -779,6 +789,16 @@ namespace KuryeTycoon
             Log($"−{Ft(amount)} {label}");
         }
 
+        bool biriktir;   // u126: OnNewDay'deki sabit giderler haftalık işletme faturasına (Spend)
+
+        /// <summary>u126: daha önce gidere yazılmış (tahakkuk etmiş) bir faturanın ödemesi: yalnız kasadan çıkar, gidere ikinci kez yazılmaz.</summary>
+        public void TahakkukOde(long amount, string label)
+        {
+            money -= amount;
+            Log($"−{Ft(amount)} {label}");
+            CheckBankruptcy();
+        }
+
         /// <summary>Ceza (vergiden düşülmez).</summary>
         public void SpendPenalty(long amount, string label)
         {
@@ -805,10 +825,13 @@ namespace KuryeTycoon
             // Kuryeler kendi araçlarıyla, serbest çalışır: şirketin günlük gideri ofis kirası + platform sunucu ücreti
             DailyCrisisCheck();
             // Ofis kirası, platform ücreti, yazılım abonelikleri, tesis giderleri ve reklam bütçesi (geliştirmelere göre)
+            // u126: kuruluş borcu bittiyse bu sabit giderler kasadan şimdi çıkmaz, haftalık işletme faturasında birikir (Spend)
+            biriktir = Faturalar.HaftalikGider;
             if (UpgradeManager.I != null) UpgradeManager.I.ChargeDaily();
             else Spend(officeRentPerDay, "Ofis kirası", ExpenseCategory.Kira);
             // Şirket büyüdükçe artan işletme giderleri (bölge, filo sigortası, yönetim, kurye sosyal katkısı; IsletmeGiderleri.cs)
             IsletmeGiderleri.GunlukKes(this, Today);
+            biriktir = false;
 
             if (taxDebt > 0)
             {
@@ -1333,7 +1356,8 @@ namespace KuryeTycoon
         public long TahminiGeciciVergi => System.Math.Max(0L, ProgressiveTax(System.Math.Max(0L, Year.Profit)) - geciciVergiOdenen);
 
         /// <summary>Sıradaki geçici vergi tarihi (31 Mart, 30 Haziran, 30 Eylül; Aralık yıl sonu vergisi).</summary>
-        public static string SiradakiVergiTarihi(int ay) => ay <= 3 ? "31 Mart" : ay <= 6 ? "30 Haziran" : ay <= 9 ? "30 Eylül" : "31 Aralık (yıl sonu)";
+        public static string SiradakiVergiTarihi(int ay) => Faturalar.Etkin ? (ay == 12 ? "31 Aralık (yıl sonu)" : "ay sonu (her ay, fatura olarak)")
+            : ay <= 3 ? "31 Mart" : ay <= 6 ? "30 Haziran" : ay <= 9 ? "30 Eylül" : "31 Aralık (yıl sonu)";
 
         /// <summary>
         /// Çeyrek kapanınca (Nisan, Temmuz, Ekim başı) kademeli vergi peşin istenir: yılbaşından bu yana kârın vergisi − daha önce
@@ -1343,6 +1367,29 @@ namespace KuryeTycoon
         {
             if (GameBootstrap.I == null || !GameBootstrap.I.Started) return;
             int ay = GameClock.I.Month;
+            if (Faturalar.Etkin)
+            {
+                // u126: Klasik oyunda geçici vergi her ay başı (Ocak hariç: yıl sonu vergisi) ve fatura olarak gelir: 7 gün süre,
+                // geç kalana tahsilatçı ve haciz. Tutar aynı formül: yılbaşından bu yana kârın kademeli vergisi − önce istenen.
+                // Fatura kesilince "istendi" sayılır (geciciVergiOdenen), ödeme kasadan sonra çıkar.
+                if (ay == 1) return;
+                long t = TahminiGeciciVergi;
+                long yk = System.Math.Max(0L, Year.Profit);
+                string onceki = GameClock.I.DateOf(GameClock.I.Day - 1);
+                int sp = onceki.IndexOf(' ');
+                string donem = sp > 0 ? onceki.Substring(sp + 1).Split(',')[0] : onceki;
+                if (t <= 0)
+                {
+                    EventManager.I.Notify($"Geçici vergi ({donem}): ödenecek vergi yok (yılbaşından bu yana kâr {Ft(yk)}).");
+                    return;
+                }
+                geciciVergiOdenen += t;
+                Faturalar.I.VergiFaturasiKes(t, donem,
+                    $"Yılbaşından bu yana vergilendirilebilir kâr {Ft(yk)}, kademeli vergisi {Ft(ProgressiveTax(yk))} " +
+                    $"(ortalama %{EffectiveTaxRate(yk) * 100f:0.0}); daha önce istenen {Ft(geciciVergiOdenen - t)}. Kötü ay geçirene az, iyi ay geçirene çok. " +
+                    "Geçici vergiler yıl sonu vergisinden düşülür.");
+                return;
+            }
             if (ay != 4 && ay != 7 && ay != 10) return;
             int ceyrek = (ay - 1) / 3;
             long kar = System.Math.Max(0L, Year.Profit);
