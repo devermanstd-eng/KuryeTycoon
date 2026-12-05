@@ -13,6 +13,7 @@ namespace KuryeTycoon
     ///  • Kimlik doğrulama (Kayıtlar > Hesap kuralları): Yok · Ara sıra (her gece %18 yakalar, moral −0,4 puan/gün) ·
     ///    Her vardiya (%65, moral −1,2 puan/gün). Kurye kartında şüpheliye tek seferlik "Selfie iste" (%90 yakalar; temizse
     ///    kurye alınır, moral −3).
+    ///  • Başlama (u132): 60 kuryeden sonra kişi başı ihtimal 60/n ile azalır; kimlik doğrulama caydırır (Ara sıra ×0,6, Her vardiya ×0,25).
     ///  • Yakalanınca zor karar: hesabı kapat ya da uyar + ceza kes (itibar düşer). Uyarılmış kurye ikinci kez yakalanırsa hesap kapanır.
     ///  • Yakalanmazsa: ay sonu denetiminde %35 ihtimalle kaçak başına ceza (toplam en çok 2 günlük gelir), itibar düşer; kiracı kaza yaparsa (günde %1,2)
     ///    sigortasız kaza cezası ve büyük itibar kaybı.
@@ -25,6 +26,8 @@ namespace KuryeTycoon
         static readonly float[] MoralGunluk = { 0f, 0.004f, 0.012f };
         const int IlkGun = 10;
         const int EnAzKurye = 3;
+        const int FiloEsigi = 60;                                         // u132
+        static readonly float[] Caydirma = { 1f, 0.6f, 0.25f };          // u132: kimlik doğrulama kapalı / ara sıra / sık
         public const float SupheEsigi = 0.4f;
         const float DenetimIhtimali = 0.35f;
         const float KazaIhtimali = 0.012f;
@@ -92,6 +95,12 @@ namespace KuryeTycoon
             if (c.morale < 0.4f) p += 0.006f;
             if (c.balance < 20000) p += 0.003f;
             if (c.kacakUyarildi) p *= 0.5f;
+            // u132: büyük filoda kaçak sayısı kurye sayısıyla doğrusal artıyordu (426 kuryede günde ~1,3 yeni kaçak, yılda ~230 "yakalandı"
+            // kartı). 60 kuryeden sonra kişi başı ihtimal 60/n ile azalır: şirket genelinde günde en çok ~0,2–0,5 yeni kaçak.
+            // Kimlik doğrulama caydırır: Ara sıra ×0,6, Sık ×0,25 (selfie isteneceğini bilen hesabını kiraya vermez).
+            int n = cm.Couriers.Count;
+            if (n > FiloEsigi) p *= FiloEsigi / (float)n;
+            p *= Caydirma[Kontrol];
             return Random.value < p;
         }
 

@@ -64,6 +64,7 @@ namespace KuryeTycoon
                 sonSabahGun = clk.Day;
                 AkilliIseAlim(false);
                 AkilliDolandiricilik();
+                AkilliRakipSatinAlma();
                 AkilliSozlesme();
                 AkilliBolge();
                 AkilliGelistirme();
@@ -110,7 +111,7 @@ namespace KuryeTycoon
         /// </summary>
         void AkilliSonsuzBuyume()
         {
-            if (Biriktir) return;
+            if (Biriktir || RakipBiriktir) return;
             var bm = BolgeMudurleri.I;
             var map = CityMap.I;
             if (bm != null && BolgeMudurleri.Acik)
@@ -370,6 +371,41 @@ namespace KuryeTycoon
             }
         }
         bool biriktiriyordu;
+
+        /// <summary>
+        /// u132: açık rakip satış teklifi (RivalCompany.SatilikAcik, 21 gün). Bedel 4 günlük gelirden azsa oyuncu gibi para biriktirir
+        /// (dükkan seviyesi ve geliştirme alımları bekler), yetince satın alır. 365 günlük testte 4 teklif geldi, hepsi "param yetmiyor"
+        /// diye kaçtı; "Rakip satın al" hedefi hiç tutmadı.
+        /// </summary>
+        bool RakipBiriktir
+        {
+            get
+            {
+                var rv = RivalCompany.I;
+                if (rv == null || !rv.SatilikAcik) return false;
+                return rv.SatinAlmaBedeli(rv.satilikRakip) <= OrtalamaGelir(7) * 4;
+            }
+        }
+        bool rakipBiriktiriyordu;
+
+        void AkilliRakipSatinAlma()
+        {
+            var rv = RivalCompany.I;
+            if (rv == null || !rv.SatilikAcik) { rakipBiriktiriyordu = false; return; }
+            var r = rv.RakipAt(rv.satilikRakip);
+            long bedel = rv.SatinAlmaBedeli(rv.satilikRakip);
+            if (BosDar >= bedel)
+            {
+                rv.SatinAl(rv.satilikRakip);
+                Eylem("Rakip", $"{r.ad} satın alındı ({Ft(bedel)}) · neden: satış teklifi açıktı, serbest kasa yetti");
+                rakipBiriktiriyordu = false;
+                return;
+            }
+            bool b = RakipBiriktir;
+            if (b && !rakipBiriktiriyordu)
+                Eylem("Birikim", $"{r.ad} satılık ({Ft(bedel)}, {rv.SatilikKalanGun} gün): para biriktiriliyor; dükkan seviyesi ve geliştirmeler bekliyor");
+            rakipBiriktiriyordu = b;
+        }
 
         /// <summary>
         /// Sıradaki platform paketi yakında gerekecek mi: son paket değil ve (hesaplar dolu ya da dolmasına 3 kurye kaldı,
@@ -1049,6 +1085,7 @@ namespace KuryeTycoon
         void AkilliGelistirme()
         {
             if (Guide.I != null && !Guide.I.IsOpen(Feature.Gelisim)) return;
+            if (RakipBiriktir) return;   // u132: satılık rakip için para biriktiriliyor
             var up = UpgradeManager.I;
             var clk = GameClock.I;
             var cm = CourierManager.I;
