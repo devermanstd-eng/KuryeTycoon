@@ -2832,6 +2832,7 @@ namespace KuryeTycoon
             Renderer[] renderers = null;
             if (!sanal)
             {
+            AtolyeUretici.MeshleriDoldur(prefab);   // u151: ertelenmiş yakın modeller (kopya bunları paylaşır)
             inst = Instantiate(kaynak, holder, false);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localScale = Vector3.one;
@@ -2919,7 +2920,7 @@ namespace KuryeTycoon
             if (sanal)
             {
                 // u150: nesne yok; küme modeli ve sonradan kurulacak nesne bu kayıttan
-                SanalKumeAdayi(holder, new SanalBina { kaynak = kaynak, bilgi = sb, yerelPoz = yerelPoz, yerelRot = yerelRot, olcek = sanalOlcek,
+                SanalKumeAdayi(holder, new SanalBina { sablon = prefab, kaynak = kaynak, bilgi = sb, yerelPoz = yerelPoz, yerelRot = yerelRot, olcek = sanalOlcek,
                                                        seed = seed, tile = tile, boyCarpani = mul });
                 return;
             }
@@ -3590,7 +3591,9 @@ namespace KuryeTycoon
                 if (!AtolyeUretici.HazirMi(sablon)) continue;
                 var liste = bekleyenler[sablon];
                 if (AtolyeUretici.Kurulmadi(sablon)) arkaPlanKurulan++;
+                AtolyeUretici.MeshErtele = SanalBinalarAcik;   // u151: yakın modeller ilk kopyaya ya da oyun sırasına ertelenir
                 AtolyeUretici.Hazirla(sablon);
+                AtolyeUretici.MeshErtele = false;
                 // u65: büyük şehirde bir şablonun yüzlerce kopyası olabilir; hepsi tek karede yerleştirilirse oyun takılır. Odağa en
                 // yakın kopyadan başlanır; süre dolunca kalanlar listede bekler (şablon artık hazır: sonraki karelerde yalnız kopyalanır).
                 if (odakVar && liste.Count > 1)
@@ -3643,6 +3646,7 @@ namespace KuryeTycoon
             var sw = olc ? System.Diagnostics.Stopwatch.StartNew() : null;
             ArkaPlanAdim();
             KirOrman.Adim();   // u139: arka planda hesaplanan kır ormanının mesh'leri, karede birkaç ms
+            if (!AcilisHizli && bekleyenler.Count == 0) AtolyeUretici.ErtelenenAdim(2.0);   // u151: ertelenmiş yakın modeller
             SokakDonatilari.Adim();   // u142: sokak donatıları açılıştan sonra, karede birkaç ms
             KutuAdim();               // u143: bekleyen modellerin geçici kutuları, karede ~3 ms
             if (olc) { apSure[0] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
