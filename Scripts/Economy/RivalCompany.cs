@@ -257,7 +257,7 @@ namespace KuryeTycoon
             {
                 priceWarDays = priceWarDays, warDistrict = warDistrict, warFactor = warFactor, warOwner = warOwner,
                 myDeliveriesThisWeek = myDeliveriesThisWeek, myDeliveriesLastWeek = myDeliveriesLastWeek,
-                shareHistory = new List<float>(shareHistory), activeVersion = 2, sonSatisTeklifiGunu = sonSatisTeklifiGunu,
+                shareHistory = new List<float>(shareHistory), activeVersion = 2, sonSatisTeklifiGunu = sonSatisTeklifiGunu, satilikRakip = satilikRakip, satilikSonGun = satilikSonGun,
                 tehditSeviyesi = sonTehditSeviyesi
             };
             foreach (var t in Tehditler) s.tehditler.Add(JsonUtility.FromJson<RakipTehdit>(JsonUtility.ToJson(t)));
@@ -281,6 +281,7 @@ namespace KuryeTycoon
             if (s.shareHistory != null) shareHistory.AddRange(s.shareHistory);
             warDistrict = s.warDistrict; warFactor = s.warFactor > 0f ? s.warFactor : 0.75f; warOwner = s.warOwner;
             sonSatisTeklifiGunu = s.sonSatisTeklifiGunu;
+            satilikRakip = s.satilikRakip; satilikSonGun = s.satilikSonGun;
             sonTehditSeviyesi = s.tehditSeviyesi;
             Tehditler.Clear();
             if (s.tehditler != null) Tehditler.AddRange(s.tehditler);
@@ -1155,6 +1156,12 @@ namespace KuryeTycoon
         // ================================================================ satın alma
 
         int sonSatisTeklifiGunu = -999;
+        /// <summary>u132: açık satış teklifi. Eskiden tek seferlik karttı; 365 günlük testte 4 teklif de "param yetmiyor" diye kaçtı.
+        /// Artık 21 gün açık kalır: sağ üstte durum kartı, para yetince satın alınır.</summary>
+        public int satilikRakip = -1, satilikSonGun;
+        public const int SatilikSure = 21;
+        public bool SatilikAcik => satilikRakip >= 0 && RakipAt(satilikRakip) != null && !RakipAt(satilikRakip).satinAlindi && Day <= satilikSonGun;
+        public int SatilikKalanGun => SatilikAcik ? satilikSonGun - Day : 0;
 
         /// <summary>Faaliyette olan (satın alınmamış) rakip sayısı.</summary>
         public int AktifRakip { get { int n = 0; foreach (var r in Rakipler) if (!r.satinAlindi) n++; return n; } }
@@ -1173,6 +1180,13 @@ namespace KuryeTycoon
         /// </summary>
         void SatisTeklifi()
         {
+            if (satilikRakip >= 0 && !SatilikAcik)
+            {
+                var eski = RakipAt(satilikRakip);
+                if (eski != null && !eski.satinAlindi) EventManager.I.Notify($"{eski.ad} satış teklifinin süresi doldu: yatırımcılar başka alıcıyla anlaştı.");
+                satilikRakip = -1;
+            }
+            if (SatilikAcik) return;
             if (GameClock.I.CompanyDay < 60 || Day - sonSatisTeklifiGunu < 28 || myDeliveriesLastWeek <= 0) return;
             int sec = -1; float enDusuk = float.MaxValue;
             for (int k = 0; k < Rakipler.Count; k++)
@@ -1185,6 +1199,8 @@ namespace KuryeTycoon
             }
             if (sec < 0) return;
             sonSatisTeklifiGunu = Day;
+            satilikRakip = sec;
+            satilikSonGun = Day + SatilikSure;
             int i = sec;
             var r = Rakipler[i];
             long bedel = SatinAlmaBedeli(i);
@@ -1193,14 +1209,15 @@ namespace KuryeTycoon
                     $"{r.ad} zor durumda: geçen hafta pazar payı ~%{PayiOf(r) * 100f:0}, kasası {(r.money < 0 ? "eksi" : "eriyor")}. " +
                     "Yatırımcıları şirketi sana satmak istiyor.\n\n" +
                     $"Satın alırsan bu platform şehirden çekilir: çalıştığı {ShopCountOf(i)} dükkanda müşterileri sana kalır, " +
-                    "seninle sözleşmesi olmayanlar sözleşmeleriyle birlikte sana geçer. Diğer rakipler yerinde kalır.")
+                    "seninle sözleşmesi olmayanlar sözleşmeleriyle birlikte sana geçer. Diğer rakipler yerinde kalır.\n\n" +
+                    $"Teklif {SatilikSure} gün açık kalır (sağ üstte görünür); para yetince oradan satın alabilirsin. Harcanabilir paran: {GameData.Ft(serbest)}.")
                 .Ozet("Bedel", GameData.Ft(bedel), serbest >= bedel ? 0 : 2)
                 .Ozet("Kuryesi", r.couriers.ToString())
                 .Ozet("Dükkanı", ShopCountOf(i).ToString())
                 .Ozet("Pazar payın", $"%{MarketShare * 100f:0}", 1);
             if (serbest >= bedel) ev.Add($"Satın al ({GameData.Ft(bedel)})", () => SatinAl(i));
-            else ev.Add($"Param yetmiyor (harcanabilir {GameData.Ft(serbest)})", null);
-            ev.Add("Şimdilik hayır", null);
+            else ev.Add($"Para biriktireceğim (teklif {SatilikSure} gün açık)", null);   // tutar metinde: bot puanlaması etiketteki €'yu gider sanar
+            ev.Add("İlgilenmiyorum", () => { satilikRakip = -1; });
             EventManager.I.Push(ev);
         }
 
@@ -1212,6 +1229,7 @@ namespace KuryeTycoon
             long bedel = SatinAlmaBedeli(i);
             if (!EconomyManager.I.TrySpend(bedel, $"{r.ad} satın alındı", ExpenseCategory.Diger)) return;
             r.satinAlindi = true;
+            if (satilikRakip == i) satilikRakip = -1;
             int devralinan = 0;
             foreach (var s in CityMap.I.Shops)
             {

@@ -108,6 +108,7 @@ namespace KuryeTycoon
         public int warOwner;
         public List<Rakip> rakipler = new List<Rakip>();
         public int sonSatisTeklifiGunu = -999; // rakip satın alma teklifi (eski kayıtlarda yok)
+        public int satilikRakip = -1, satilikSonGun;   // u132: açık satış teklifi (eski kayıtlarda yok)
         // Önceden duyurulan rakip hamleleri ve pazar payına göre tehdit seviyesi (eski kayıtlarda yok)
         public List<RakipTehdit> tehditler = new List<RakipTehdit>();
         public int tehditSeviyesi;
