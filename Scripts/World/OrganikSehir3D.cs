@@ -81,13 +81,27 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Yol ağını ve nehri kurar. ornek: şehrin bir malzemesi (aynı gölgelendirici kullanılsın: anime toon ya da URP Lit).</summary>
-        public static List<GameObject> Kur(Transform parent, Material ornek)
+        // ------------------------------------------------------------------ u157: yol ağı verisi arka planda
+        // Yolların, çizgilerin ve ayrıntıların köşe verisi yalnız plandan ve araziden: şehir kurulurken binalarla aynı anda arka
+        // planda hesaplanır (City3D.OnHesapBaslat). Kur yalnız Mesh ve nesneleri yapar. Önceden ~0,5 sn ana iş parçacığında.
+        class YolVeri
         {
-            ornekShader = ornek != null ? ornek.shader : null;
-            var sonuc = new List<GameObject>();
-            if (!SehirPlani.Aktif) return sonuc;
+            public MeshKurucu kal, bordur, asf, cizgi, sari, ara, korkuluk, derz, izgaraM, rogar, yama, banket, cakil;
+        }
+        static System.Threading.Tasks.Task<YolVeri> onGorev;
 
+        /// <summary>u157: yol ağı verisinin hesabını başlatır (ana iş parçacığında; ortak önbellekler önce ısınmış olmalı).</summary>
+        public static void OnHesapBaslat()
+        {
+            onGorev = null;
+            if (!SehirPlani.Aktif) return;
+            duz = false;
+            onGorev = System.Threading.Tasks.Task.Run(YolVerisi);
+        }
+
+        /// <summary>Yol ağının köşe verisi (iş parçacığından çağrılabilir: Unity nesnesi kullanmaz).</summary>
+        static YolVeri YolVerisi()
+        {
             var kal = new MeshKurucu();
             var bordur = new MeshKurucu();
             var asf = new MeshKurucu();
@@ -212,6 +226,25 @@ namespace KuryeTycoon
                 if (c == null || c.Sayi < 2) continue;
                 if (c.Sinif == SehirPlani.Ana) YanCizgi(cizgi, c, 0f, 0.007f, ZCizgi, true);      // ana yol: kesik orta çizgi
             }
+            return new YolVeri { kal = kal, bordur = bordur, asf = asf, cizgi = cizgi, sari = sari, ara = ara, korkuluk = korkuluk,
+                                 derz = derz, izgaraM = izgaraM, rogar = rogar, yama = yama, banket = banket, cakil = cakil };
+        }
+
+        /// <summary>Yol ağını ve nehri kurar. ornek: şehrin bir malzemesi (aynı gölgelendirici kullanılsın: anime toon ya da URP Lit).</summary>
+        public static List<GameObject> Kur(Transform parent, Material ornek)
+        {
+            ornekShader = ornek != null ? ornek.shader : null;
+            var sonuc = new List<GameObject>();
+            if (!SehirPlani.Aktif) return sonuc;
+
+            // u157: köşe verisi ön hesaptan (arka planda başladıysa); yoksa burada
+            YolVeri yv = null;
+            if (onGorev != null) { try { yv = onGorev.Result; } catch (System.Exception e) { Debug.LogException(e); } onGorev = null; }
+            if (yv == null) { duz = false; yv = YolVerisi(); }
+            var kal = yv.kal; var bordur = yv.bordur; var asf = yv.asf; var cizgi = yv.cizgi; var sari = yv.sari; var ara = yv.ara;
+            var korkuluk = yv.korkuluk; var derz = yv.derz; var izgaraM = yv.izgaraM; var rogar = yv.rogar; var yama = yv.yama;
+            var banket = yv.banket; var cakil = yv.cakil;
+            City3D.Bolum("yol ağı: veri");
             sonuc.Add(Nesne("Kaldırımlar (organik)", parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
             sonuc.Add(Nesne("Bordürler (organik)", parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
             sonuc.Add(Nesne("Yollar (organik)", parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
@@ -238,8 +271,10 @@ namespace KuryeTycoon
             }
             if (park.v.Count > 0) sonuc.Add(Nesne("Parklar (organik)", parent, park, Malzeme("OrganikPark", ParkRenk)));
 
+            City3D.Bolum("yol ağı: nesneler, park");
             DemiryoluKur(parent, sonuc);
             MezarlikKur(parent, sonuc);
+            City3D.Bolum("yol ağı: demiryolu, mezarlık");
 
             var su = new MeshKurucu();
             duz = true;                // su yüzeyi düz

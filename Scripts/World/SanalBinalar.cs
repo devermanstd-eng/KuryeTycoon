@@ -14,6 +14,8 @@ namespace KuryeTycoon
     {
         /// <summary>Sanal binalar açık mı (kapalıyken her bina eskisi gibi yüklemede kurulur).</summary>
         public static bool SanalBinalarAcik = true;
+        /// <summary>u157: ağaç ve çalılar da sanal (kapalıyken eskisi gibi nesneyle).</summary>
+        public static bool SanalAgaclarAcik = true;
 
         /// <summary>Şablonun ölçü ve uzak model bilgisi (tek parça sürümünden, şablon başına bir kez).</summary>
         class SablonBilgi
@@ -24,6 +26,7 @@ namespace KuryeTycoon
             // en uzak model (LOD2, "_UzakBina"): kümeye girer
             public readonly List<(Mesh mesh, Matrix4x4 rel, Material[] orig)> uzak = new List<(Mesh, Matrix4x4, Material[])>();
             public float lgBoy, gecis1;
+            public bool agac;   // u157: ağaç / çalı (uzak modeli "_Uzak"): kümede köşe animasyonu kapalı, malzemeleri salınan kopyalar
         }
 
         /// <summary>Nesnesi (henüz) kurulmamış bina: tutucuya göre yerel dönüşüm, renk tohumu, karesi.</summary>
@@ -57,23 +60,25 @@ namespace KuryeTycoon
             if (prefab == null) return null;
             if (tekBilgileri.TryGetValue(prefab, out var b)) return b;
             var kok = prefab.transform;
-            var tekT = kok.Find("LOD0Tek");
-            var parcali = kok.Find("LOD0");
+            // u157: ağaç ve çalı (tek parça sürümü yok, şablonun kendisi kopyalanır): parçalı LOD0 olduğu gibi kalır
+            bool agac = AgacSalinimi.AgacMi(prefab) && kok.Find("LOD0Tek") == null;
+            var tekT = agac ? null : kok.Find("LOD0Tek");
+            var parcali = agac ? null : kok.Find("LOD0");
             var lg = prefab.GetComponent<LODGroup>();
-            if (tekT == null || parcali == null || lg == null || tekT.GetComponent<Renderer>() == null) { tekBilgileri[prefab] = null; return null; }
+            if (lg == null || (!agac && (tekT == null || parcali == null || tekT.GetComponent<Renderer>() == null))) { tekBilgileri[prefab] = null; return null; }
             b = new SablonBilgi();
             tekBilgileri[prefab] = b;
             var lods = lg.GetLODs();
             if (lods.Length != 3 || lods[2].renderers == null || lods[2].renderers.Length == 0) return b;
             var lodlar = new List<Transform>(4);
             foreach (Transform c in kok)
-                if (c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge" || c == tekT) lodlar.Add(c);
+                if (c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge" || (tekT != null ? c == tekT : c.name == "LOD0")) lodlar.Add(c);
             // TekSurum: LOD0'ın renderer'ları = tek parça model + parçalı LOD0'ın dışındakiler (gölge modeli)
             for (int li = 0; li < lods.Length; li++)
                 foreach (var r in lods[li].renderers)
                 {
                     if (r == null) continue;
-                    if (li == 0 && r.transform.IsChildOf(parcali)) continue;   // tek parça sürümde yok
+                    if (li == 0 && parcali != null && r.transform.IsChildOf(parcali)) continue;   // tek parça sürümde yok
                     bool icinde = false;
                     foreach (var g in lodlar) if (r.transform == g || r.transform.IsChildOf(g)) { icinde = true; break; }
                     if (!icinde) return b;
@@ -83,15 +88,20 @@ namespace KuryeTycoon
             {
                 if (r == null) continue;
                 var mf = r.GetComponent<MeshFilter>();
-                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mf.sharedMesh.name.EndsWith("_UzakBina")) return b;
-                b.uzak.Add((mf.sharedMesh, kokTers * r.transform.localToWorldMatrix, AtolyeAyari.PastelZeminCevir(r.sharedMaterials)));
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return b;
+                string mad = mf.sharedMesh.name;
+                if (agac && mad.EndsWith("_Uzak")) b.agac = true;               // KumeAdayi ile aynı ayrım
+                else if (!mad.EndsWith("_UzakBina")) return b;
+                // ağaçta malzemeler önce salınan kopyalara (AgacSalinimi.Uygula, renklendirmeden önce: Originals bunları görür)
+                var ms = agac ? AgacSalinimi.KopyaDizisi(r.sharedMaterials) : r.sharedMaterials;
+                b.uzak.Add((mf.sharedMesh, kokTers * r.transform.localToWorldMatrix, AtolyeAyari.PastelZeminCevir(ms)));
             }
             if (b.uzak.Count == 0) return b;
             foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
             {
                 var t = r.transform;
-                if (t.IsChildOf(parcali)) continue;                        // tek parça sürümde silinir
-                bool tekte = t.IsChildOf(tekT);
+                if (parcali != null && t.IsChildOf(parcali)) continue;   // tek parça sürümde silinir
+                bool tekte = tekT != null && t.IsChildOf(tekT);
                 if (tekte ? !EtkinZincirTek(t, kok, tekT) : !EtkinZincir(t, kok)) continue;   // LOD0Tek tek parça sürümde açılır
                 if (!(r is MeshRenderer)) return b;
                 var mf = r.GetComponent<MeshFilter>();
@@ -148,7 +158,7 @@ namespace KuryeTycoon
             var ls = holder.lossyScale;
             float boy = v.bilgi.lgBoy * v.olcek * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
             float oran = boy / Mathf.Max(0.0005f, v.bilgi.gecis1);
-            KumeyeEkle(holder, new KumeUye { holder = holder, sanal = v, oran = oran, agac = false, boyCarpani = v.boyCarpani });
+            KumeyeEkle(holder, new KumeUye { holder = holder, sanal = v, oran = oran, agac = v.bilgi.agac, boyCarpani = v.boyCarpani });
         }
 
         // ---------------------------------------------------------------- kurulum (yaklaşınca)
@@ -207,8 +217,15 @@ namespace KuryeTycoon
             inst.transform.localScale = Vector3.one * v.olcek;
             v.inst = inst;
             somutKurulan++;
+            if (v.kaynak == v.sablon)   // u157: ağaç (şablonun kendisi kopyalandı): AddPrefabIc'teki temizlik
+            {
+                foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
+                foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
+                foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
+            }
             var rs = inst.GetComponentsInChildren<Renderer>();
             GolgeAyarla(inst, rs);
+            if (v.bilgi.agac || AgacSalinimi.AgacMi(v.sablon)) AgacSalinimi.Uygula(rs);   // u157: renklendirmeden önce
             Tint(rs, CityMap.I != null && !CityMap.I.IsUnlocked(v.tile), v.seed);
             foreach (var r in rs) MevsimTak(r);
             YasayanSehir.EvEkle(inst, v.tile);
