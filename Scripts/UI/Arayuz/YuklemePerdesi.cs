@@ -1,0 +1,159 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// u143: yükleme ekranı. "Devam et", kayıttan yükleme ve "Şirketi Kur" önce bu perdeyi açar; perde bir iki kare çizildikten sonra
+    /// asıl iş (GameBootstrap.LoadGame / StartGame: harita ve 3D şehrin yerleşimi, ~6 sn, tek parça) çalışır. Ardından perde,
+    /// açılıştan sonraya kalan şehir işleri (geçici kutular, sokak donatıları: City3D.AcilisIlerleme) bitene kadar durur; bu sırada
+    /// oyun saati durur ve şehir işleri karede çok daha fazla zaman alır (City3D.AcilisHizli). Perde kalkınca şehir dolu ve oyun akıcı.
+    /// Binaların asıl modelleri (~70 sn) beklenmez: önceden olduğu gibi arka planda, ekrana yakın olanlardan başlayarak gelir.
+    /// Ayrı bir UIDocument (en üstte); oyun arayüzü yeniden kurulsa da yaşar. Görünüm: Kurye.uss "yukleme-*".
+    /// </summary>
+    public class YuklemePerdesi : MonoBehaviour
+    {
+        static YuklemePerdesi I;
+
+        /// <summary>Perde açık mı (yükleme sürüyor).</summary>
+        public static bool Acik => I != null && I.asama != Asama.Yok;
+
+        enum Asama { Yok, Bekle, Doluyor }
+
+        const float EnUzunDolmaSn = 20f;   // şehir işleri takılırsa perde yine de kalkar
+
+        Asama asama;
+        Action is_;
+        int bekleKare;
+        float baslangic, dolmaBaslangic;
+        bool saatDurdu, eskiDurgun;
+        Camera kamera;
+        int eskiMaske;        // perde açıkken şehir çizilmez (perde opak): kareler kısalır, şehir işleri daha çabuk biter
+        bool maskeKapali;     // (-1 "her şey" demek: ayrı bayrak)
+
+        PanelSettings panel;
+        UIDocument doc;
+        VisualElement kok, dolu;
+        Label yazi;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OyunBasi() { I = null; }
+
+        /// <summary>Perdeyi açar; is (oyunu kuran iş) perde ekrana çizildikten sonra çalışır.</summary>
+        public static void Baslat(Action is_)
+        {
+            if (I == null)
+            {
+                var go = new GameObject("Yükleme Perdesi (UI Toolkit)");
+                DontDestroyOnLoad(go);
+                I = go.AddComponent<YuklemePerdesi>();
+            }
+            I.Ac(is_);
+        }
+
+        void Ac(Action a)
+        {
+            is_ = a;
+            asama = Asama.Bekle;
+            bekleKare = 3;   // panel kurulsun ve perde en az bir kez çizilsin
+            baslangic = Time.realtimeSinceStartup;
+            Kur();
+            kok.style.display = DisplayStyle.Flex;
+            Yaz("Şehir kuruluyor…", 0.06f);
+        }
+
+        void Update()
+        {
+            if (asama == Asama.Bekle)
+            {
+                if (--bekleKare > 0) return;
+                var a = is_;
+                is_ = null;
+                try { a?.Invoke(); }
+                catch (Exception e) { Debug.LogException(e); }
+                if (GameBootstrap.I == null || !GameBootstrap.I.Started) { Kapat(); return; }   // yükleme olmadı: kurulum ekranı kalır
+                asama = Asama.Doluyor;
+                dolmaBaslangic = Time.realtimeSinceStartup;
+                if (GameClock.I != null) { eskiDurgun = GameClock.I.Paused; GameClock.I.Paused = true; saatDurdu = true; }
+                City3D.AcilisHizli = true;
+                kamera = Camera.main;
+                if (kamera != null) { eskiMaske = kamera.cullingMask; kamera.cullingMask = 0; maskeKapali = true; }
+                return;
+            }
+            if (asama == Asama.Doluyor)
+            {
+                float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
+                Yaz("Şehir dolduruluyor…", 0.5f + 0.5f * p);
+                if (p >= 1f || Time.realtimeSinceStartup - dolmaBaslangic > EnUzunDolmaSn) Kapat();
+            }
+        }
+
+        void Kapat()
+        {
+            if (asama == Asama.Doluyor)
+                Debug.Log($"Kurye Tycoon · yükleme ekranı: {Time.realtimeSinceStartup - baslangic:0.0} sn " +
+                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn)");
+            asama = Asama.Yok;
+            City3D.AcilisHizli = false;
+            if (kamera != null && maskeKapali) kamera.cullingMask = eskiMaske;
+            kamera = null; maskeKapali = false;
+            if (saatDurdu && GameClock.I != null) GameClock.I.Paused = eskiDurgun;
+            saatDurdu = false;
+            if (kok != null) kok.style.display = DisplayStyle.None;
+        }
+
+        void Yaz(string metin, float oran)
+        {
+            if (yazi != null && yazi.text != metin) yazi.text = metin;
+            if (dolu != null) dolu.style.width = Length.Percent(Mathf.Clamp01(oran) * 100f);
+        }
+
+        void Kur()
+        {
+            if (doc != null && kok != null) return;
+            panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.name = "Kurye Yükleme";
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 1f;
+            panel.sortingOrder = 1000;   // kurulum ekranının (200) ve oyun arayüzünün (100) üstünde
+            panel.clearColor = false;
+            var tema = Resources.Load<ThemeStyleSheet>("UI/Arayuz/Tema");
+            if (tema != null) panel.themeStyleSheet = tema;
+            var go = new GameObject("Yükleme Perdesi Belgesi");
+            go.SetActive(false);
+            go.transform.SetParent(transform, false);
+            doc = go.AddComponent<UIDocument>();
+            doc.panelSettings = panel;
+            go.SetActive(true);
+
+            var kokEl = doc.rootVisualElement;
+            var uss = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
+            if (uss != null) kokEl.styleSheets.Add(uss);
+            kok = new VisualElement();
+            kok.AddToClassList("yukleme-perde");
+            kok.pickingMode = PickingMode.Position;   // perde açıkken tıklamalar alttaki ekrana gitmesin
+            kokEl.Add(kok);
+            var orta = new VisualElement();
+            orta.AddToClassList("yukleme-orta");
+            kok.Add(orta);
+            var ust = new Label("KURYE");
+            ust.AddToClassList("yukleme-logo-ust");
+            orta.Add(ust);
+            var logo = new Label("TYCOON");
+            logo.AddToClassList("yukleme-logo");
+            orta.Add(logo);
+            var cubuk = new VisualElement();
+            cubuk.AddToClassList("yukleme-cubuk");
+            orta.Add(cubuk);
+            dolu = new VisualElement();
+            dolu.AddToClassList("yukleme-dolu");
+            cubuk.Add(dolu);
+            yazi = new Label("");
+            yazi.AddToClassList("yukleme-yazi");
+            orta.Add(yazi);
+        }
+    }
+}

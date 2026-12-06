@@ -848,6 +848,7 @@ namespace KuryeTycoon
             if (CityMap.Organik) OrganikYollarKur(map);
             BuildCountryside(map, pack, packTreesOk, rng);
             hazirErtele = false;   // u142: bundan sonra (arka plan adımı) modeller gerçekten kurulur
+            kutuIlk = kutuKuyrugu.Count;   // u143
             bolumYazi.Append($", [ertelenen hazır model {ertelenenHazir}]");
             Bolum("kır");
             Refresh(true);
@@ -3358,6 +3359,22 @@ namespace KuryeTycoon
         int kutuKare, kutuKurulan, kutuSiraKare;
         readonly System.Diagnostics.Stopwatch kutuSw = new System.Diagnostics.Stopwatch();
         const float KutuButcesiMs = 3f;
+        int kutuIlk;   // Build sonunda kuyruktaki kutu sayısı (yükleme ekranının ilerlemesi)
+
+        /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
+        public static bool AcilisHizli;
+        const float AcilisButcesiMs = 80f;
+
+        /// <summary>u143: açılıştan sonraya kalan şehir işlerinin (geçici kutular, sokak donatıları) ilerlemesi, 0–1. 1: bitti.</summary>
+        public float AcilisIlerleme
+        {
+            get
+            {
+                float kutu = kutuKuyrugu.Count == 0 || kutuIlk <= 0 ? 1f : 1f - kutuKuyrugu.Count / (float)kutuIlk;
+                float donati = SokakDonatilari.Ilerleme;
+                return kutuKuyrugu.Count == 0 && !SokakDonatilari.Kuruluyor ? 1f : Mathf.Min(0.99f, (kutu + donati) * 0.5f);
+            }
+        }
 
         /// <summary>u143: her karede ~KutuButcesiMs: bekleyen modellerin geçici kutuları, kameraya yakından başlayarak.</summary>
         void KutuAdim()
@@ -3376,7 +3393,8 @@ namespace KuryeTycoon
             }
             var sw = System.Diagnostics.Stopwatch.StartNew();
             kutuSw.Start();
-            while (kutuKuyrugu.Count > 0 && sw.Elapsed.TotalMilliseconds < KutuButcesiMs)
+            float butce = AcilisHizli ? AcilisButcesiMs : KutuButcesiMs;
+            while (kutuKuyrugu.Count > 0 && sw.Elapsed.TotalMilliseconds < butce)
             {
                 var (sablon, e) = kutuKuyrugu[kutuKuyrugu.Count - 1];
                 kutuKuyrugu.RemoveAt(kutuKuyrugu.Count - 1);

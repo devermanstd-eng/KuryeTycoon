@@ -394,7 +394,7 @@ namespace KuryeTycoon
             CompanyProfile.Primary = primary;
             CompanyProfile.Secondary = secondary;
             if (newGameSlot >= 0) SaveSystem.Slot = newGameSlot;
-            deferred = () => GameBootstrap.I.StartGame();
+            deferred = () => YuklemePerdesi.Baslat(() => GameBootstrap.I.StartGame());   // u143: yükleme ekranı
         }
 
         // ------------------------------------------------------------------ ortak parçalar
@@ -650,12 +650,12 @@ namespace KuryeTycoon
                     {
                         if (!MasaTikSerbest()) return;   // eski kayıtta "Devam et"in çift tıkı "Yine de aç" sayılmasın
                         if (sor) { confirmOldSlot = slot; return; }
-                        deferred = () =>
+                        deferred = () => YuklemePerdesi.Baslat(() =>   // u143: yükleme ekranı
                         {
                             confirmOldSlot = -1;
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-                        };
+                        });
                     };
                     if (i == enYeni) KurVurguDugme(dugmeler, devamYazi, null, devam, true, "kurulum-dg", "kurulum-devam");
                     else U.Dugme(dugmeler, devamYazi, devam, "ilk", "kurulum-devam");

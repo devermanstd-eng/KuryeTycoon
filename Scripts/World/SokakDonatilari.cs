@@ -252,6 +252,9 @@ namespace KuryeTycoon
         // açılış donmasının ~3 sn'si buydu). City3D.LateUpdate her karede Adim() çağırır; şehir yeniden kurulunca eskisi biter.
         static IEnumerator<bool> kurulum;
         const double AdimButceMs = 4.0;
+        /// <summary>u143: kurulumun ilerlemesi 0–1 (yükleme ekranı). Kurulum yoksa 1.</summary>
+        public static float Ilerleme => kurulum == null ? 1f : ilerleme;
+        static float ilerleme;
         static readonly System.Diagnostics.Stopwatch toplamSw = new System.Diagnostics.Stopwatch();
         static int kurulumKare;
 
@@ -260,6 +263,7 @@ namespace KuryeTycoon
         {
             kurulum = null;
             kurulum = Kurulum(parent, tohum);
+            ilerleme = 0f;
             toplamSw.Reset();
             kurulumKare = 0;
         }
@@ -273,8 +277,12 @@ namespace KuryeTycoon
             kurulumKare++;
             try
             {
-                while (sw.Elapsed.TotalMilliseconds < AdimButceMs)
+                double butce = City3D.AcilisHizli ? 80.0 : AdimButceMs;   // u143: yükleme ekranı açıkken karede daha çok
+                while (sw.Elapsed.TotalMilliseconds < butce)
+                {
                     if (!kurulum.MoveNext()) { kurulum = null; break; }
+                    if (!kurulum.Current) break;   // u143: arka plan hesabını bekliyor: bu karede sürdürme
+                }
             }
             catch (System.Exception e)
             {
@@ -297,9 +305,11 @@ namespace KuryeTycoon
             var rng = new System.Random(tohum * 31 + 7);
             var top = new Toplayici();
 
+            int yolNo = 0, yolSayi = Mathf.Max(1, SehirPlani.Yollar.Count);
             foreach (var c in SehirPlani.Yollar)
             {
                 if (parent == null) yield break;
+                ilerleme = 0.5f * (yolNo++ / (float)yolSayi);   // u143: yollar ilk yarı, birleştirme ikinci yarı
                 yield return true;
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
@@ -456,8 +466,36 @@ namespace KuryeTycoon
             }
 
             // Birleştir: bölge ve malzeme başına tek mesh (65 bin köşeyi aşarsa parçalara böl)
+            double yerlesimMs = toplamSw.Elapsed.TotalMilliseconds;   // u143: yerleşim / birleştirme payı (Console)
+            // u143: atölye donatılarının birleştirme hesabı bütün çekirdeklerde (AtolyeBirlestirici.Hesapla); ana iş parçacığında
+            // yalnız kaynak mesh'lerin okunması (önce) ve Mesh / nesne kurulumu (sonra). Eskiden ~3,9 sn ana iş parçacığındaydı.
+            var hazirliklar = new Dictionary<(Material, Vector2Int), AtolyeBirlestirici.Hazirlik>();
             foreach (var kv in bolgeler)
             {
+                var malz = kv.Key.Item1;
+                if (!malz.name.StartsWith("Pastel_")) continue;
+                var ornekler = new List<AtolyeBirlestirici.Ornek>(kv.Value.Count);
+                foreach (var kopya in kv.Value)
+                {
+                    Vector3 yer = kopya.transform.GetColumn(3);
+                    ornekler.Add(new AtolyeBirlestirici.Ornek { mesh = kopya.mesh, sub = kopya.subMeshIndex, m = kopya.transform,
+                        faz = R01(Mathf.RoundToInt(yer.x * 53f), Mathf.RoundToInt(yer.y * 53f), 5) * 6.2832f });
+                }
+                hazirliklar[kv.Key] = AtolyeBirlestirici.Hazirla(malz, ornekler, Olcek);
+                yield return true;
+            }
+            var anahtarlar = new List<(Material, Vector2Int)>(hazirliklar.Keys);
+            var sonuclar = new AtolyeBirlestirici.Sonuc[anahtarlar.Count];
+            var gorev = System.Threading.Tasks.Task.Run(() =>
+                System.Threading.Tasks.Parallel.For(0, anahtarlar.Count, i => { sonuclar[i] = AtolyeBirlestirici.Hesapla(hazirliklar[anahtarlar[i]]); }));
+            while (!gorev.IsCompleted) yield return false;   // bekle (Adim bu karede durur)
+            if (gorev.IsFaulted) Debug.LogException(gorev.Exception);
+            var hesaplar = new Dictionary<(Material, Vector2Int), AtolyeBirlestirici.Sonuc>();
+            for (int i = 0; i < anahtarlar.Count; i++) hesaplar[anahtarlar[i]] = sonuclar[i];
+            int bolgeNo = 0;
+            foreach (var kv in bolgeler)
+            {
+                ilerleme = 0.5f + 0.5f * (bolgeNo++ / (float)Mathf.Max(1, bolgeler.Count));
                 yield return true;
                 if (parent == null) yield break;
                 var liste = kv.Value;
@@ -467,14 +505,8 @@ namespace KuryeTycoon
                 if (malz.name.StartsWith("Pastel_"))
                 {
                     // Atölye donatıları: kalem çizgisinin öbür ucu ve animasyon sabitleri de taşınmalı (AtolyeBirlestirici)
-                    var ornekler = new List<AtolyeBirlestirici.Ornek>(liste.Count);
-                    foreach (var kopya in liste)
-                    {
-                        Vector3 yer = kopya.transform.GetColumn(3);
-                        ornekler.Add(new AtolyeBirlestirici.Ornek { mesh = kopya.mesh, sub = kopya.subMeshIndex, m = kopya.transform,
-                            faz = R01(Mathf.RoundToInt(yer.x * 53f), Mathf.RoundToInt(yer.y * 53f), 5) * 6.2832f });
-                    }
-                    sonuc.AddRange(AtolyeBirlestirici.Kur(bk, "Donatılar · " + malz.name, malz, ornekler, Olcek, true));
+                    if (hesaplar.TryGetValue(kv.Key, out var hesap) && hesap != null)
+                        sonuc.AddRange(AtolyeBirlestirici.Kur(bk, "Donatılar · " + malz.name, malz, hesap, Olcek, true));
                 }
                 else
                 {
@@ -521,7 +553,7 @@ namespace KuryeTycoon
             }
             AtolyeBirlestirici.Bosalt();
             Debug.Log($"Kurye Tycoon · sokak donatıları: {top.adet} parça, {sonuc.Count} birleşik mesh " +
-                      $"(u142: {kurulumKare} karede, toplam {toplamSw.Elapsed.TotalMilliseconds:0} ms)");
+                      $"(u142: {kurulumKare} karede, toplam {toplamSw.Elapsed.TotalMilliseconds:0} ms; yerleşim {yerlesimMs:0} ms)");
         }
     }
 }

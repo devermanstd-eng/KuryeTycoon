@@ -208,11 +208,11 @@ namespace KuryeTycoon
                 AnaEkranaGec(AnaEkran.Kayitlar);
                 return;
             }
-            deferred = () =>
+            deferred = () => YuklemePerdesi.Baslat(() =>   // u143: yükleme ekranı
             {
                 SaveSystem.Slot = slot;
                 if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-            };
+            });
         }
 
         static void OyundanCik()
