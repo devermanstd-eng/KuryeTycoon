@@ -42,6 +42,9 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>u142: U.SimgeAyarla bunu okur (v2'de pencerelerde de 3D simgeler).</summary>
+        internal static bool HudV2Acik => HudV2;
+
         bool hudV2Uygulanan;
         float v2PencereAlt = 206f;
         /// <summary>v2: harita araçları satırının üst kenarı (ekran y); lejant bunun üstünde açılır.</summary>

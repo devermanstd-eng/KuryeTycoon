@@ -63,7 +63,7 @@ namespace KuryeTycoon.EditorTools
         /// Gelişim ağacının 3D simgeleri (u141): Tools/Blender/gelisim_simgeler.py (hud_simgeler.py'nin sahnesi ve
         /// malzemeleriyle) → Resources/UI/Ikonlar/Hud3D/ic_ag_*.png (256 px). Prefab adımı yok.
         /// </summary>
-        [MenuItem("Kurye Tycoon/Blender/Gelişim ağacı simgelerini üret")]
+        [MenuItem("Kurye Tycoon/Blender/Gelişim ve arayüz simgelerini üret")]
         static void GelisimSimgeleri() => Calistir("gelisim_simgeler.py", null);
 
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]

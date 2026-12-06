@@ -100,16 +100,92 @@ namespace KuryeTycoon
 
         public static void SimgeAyarla(VisualElement e, Icons.Kind k, Color renk)
         {
-            Texture2D tex = ElCizimiSimge && k != Icons.Kind.Close ? Icons.ElCizimi(k) : null;
-            Color ton = tex != null ? new Color(1f, 1f, 1f, renk.a) : renk;
-            if (tex == null) tex = Icons.Get(k);
-            if (e.userData is Icons.Kind eski && eski == k && e.style.unityBackgroundImageTintColor.value == ton) return;
+            string ad3 = GameUI.HudV2Acik ? Simge3DAdi(k, renk) : null;
+            Texture2D tex = ad3 != null ? Hud3DDoku(ad3) : null;
+            Color ton;
+            if (tex != null)
+                ton = new Color(1f, 1f, 1f, ad3 == "itibar_bos" ? 1f : renk.a);
+            else
+            {
+                tex = ElCizimiSimge && k != Icons.Kind.Close ? Icons.ElCizimi(k) : null;
+                ton = tex != null ? new Color(1f, 1f, 1f, renk.a) : renk;
+                if (tex == null) tex = Icons.Get(k);
+            }
+            if (e.userData is Icons.Kind eski && eski == k && e.style.unityBackgroundImageTintColor.value == ton
+                && e.style.backgroundImage.value.texture == tex) return;
             e.userData = k;
             e.style.backgroundImage = new StyleBackground(tex);
             e.style.unityBackgroundImageTintColor = ton;
 #if UNITY_2022_2_OR_NEWER
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
+        }
+
+        // ------------------------------------------------------------------ 3D simgeler (u142)
+
+        static readonly Dictionary<string, Texture2D> hud3D = new Dictionary<string, Texture2D>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Hud3DSifirla() => hud3D.Clear();
+
+        /// <summary>Resources/UI/Ikonlar/Hud3D/ic_&lt;ad&gt;.png (Blender, 256 px). Yoksa null (bir kez uyarır).</summary>
+        public static Texture2D Hud3DDoku(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            if (hud3D.TryGetValue(ad, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
+            if (t == null) Debug.LogWarning("3D simge bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
+            hud3D[ad] = t;
+            return t;
+        }
+
+        /// <summary>
+        /// u142: HUD v2'de pencere, liste ve kartlardaki simgeler de Blender'da çizilmiş 3D simgeler
+        /// (Tools/Blender/hud_simgeler.py ve gelisim_simgeler.py). Karşılığı olmayan (Kapat ×) eski düz simgeyle çizilir.
+        /// Yıldız: rengi soluksa (StarOff) boş yıldız simgesi.
+        /// </summary>
+        public static string Simge3DAdi(Icons.Kind k, Color renk)
+        {
+            switch (k)
+            {
+                case Icons.Kind.Orders: return "siparisler";
+                case Icons.Kind.Couriers: return "kurye";
+                case Icons.Kind.Hiring: return "ag_isealim";
+                case Icons.Kind.Support: return "mesaj";
+                case Icons.Kind.Upgrades: return "ag_gelisim";
+                case Icons.Kind.Shops: return "isletme";
+                case Icons.Kind.Equipment: return "ag_ekipman";
+                case Icons.Kind.Campaigns: return "ag_kampanya";
+                case Icons.Kind.Finance: return "sirket";   // menüde "Şirket"
+                case Icons.Kind.Settings: return "ayarlar";
+                case Icons.Kind.Wallet: case Icons.Kind.Coins: return "kasa";
+                case Icons.Kind.Star: return renk.a < 0.5f ? "itibar_bos" : "itibar";
+                case Icons.Kind.Clock: return "ag_saat";
+                case Icons.Kind.Sun: return "hava_gunesli";
+                case Icons.Kind.Cloud: return "hava_bulutlu";
+                case Icons.Kind.Rain: return "hava_yagmurlu";
+                case Icons.Kind.Snow: return "hava_karli";
+                case Icons.Kind.Storm: return "hava_firtina";
+                case Icons.Kind.Bolt: return "boost";
+                case Icons.Kind.Pause: return "duraklat";
+                case Icons.Kind.Play: return "oynat";
+                case Icons.Kind.Warning: return "dikkat";
+                case Icons.Kind.Heart: return "ag_kalp";
+                case Icons.Kind.Flag: return "ag_bayrak";
+                case Icons.Kind.Phone: return "ag_telefon";
+                case Icons.Kind.Basket: return "ag_sepet";
+                case Icons.Kind.Chart: return "kar";
+                case Icons.Kind.Moon: return "ay";
+                case Icons.Kind.Calendar: return "takvim";
+                case Icons.Kind.Bike: return "ag_bisiklet";
+                case Icons.Kind.Scooter: return "ag_scooter";
+                case Icons.Kind.Moto: return "motor";
+                case Icons.Kind.Car: return "ag_araba";
+                case Icons.Kind.Smile: return "ag_gulen";
+                case Icons.Kind.Meh: return "notr";
+                case Icons.Kind.Frown: return "uzgun";
+                default: return null;   // Close, Save
+            }
         }
 
         public static Label Cip(VisualElement ust, string metin, Color renk)

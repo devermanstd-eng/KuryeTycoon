@@ -248,20 +248,59 @@ namespace KuryeTycoon
             return null;
         }
 
-        /// <summary>Organik şehir donatılarını kurar; parent: City3D kökü. Kurulan nesneleri döndürür.</summary>
-        public static List<GameObject> Kur(Transform parent, int tohum)
+        // u142: donatılar açılışta tek seferde değil, oyun başladıktan sonra karede en çok ~AdimButceMs kurulur (yalnız süs;
+        // açılış donmasının ~3 sn'si buydu). City3D.LateUpdate her karede Adim() çağırır; şehir yeniden kurulunca eskisi biter.
+        static IEnumerator<bool> kurulum;
+        const double AdimButceMs = 4.0;
+        static readonly System.Diagnostics.Stopwatch toplamSw = new System.Diagnostics.Stopwatch();
+        static int kurulumKare;
+
+        /// <summary>Organik şehir donatılarını kurmaya başlar (parent: City3D kökü); asıl iş sonraki karelerde Adim() ile.</summary>
+        public static void Kur(Transform parent, int tohum)
+        {
+            kurulum = null;
+            kurulum = Kurulum(parent, tohum);
+            toplamSw.Reset();
+            kurulumKare = 0;
+        }
+
+        /// <summary>Bekleyen donatı kurulumunu sürdürür: karede en çok ~AdimButceMs.</summary>
+        public static void Adim()
+        {
+            if (kurulum == null) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            toplamSw.Start();
+            kurulumKare++;
+            try
+            {
+                while (sw.Elapsed.TotalMilliseconds < AdimButceMs)
+                    if (!kurulum.MoveNext()) { kurulum = null; break; }
+            }
+            catch (System.Exception e)
+            {
+                kurulum = null;
+                Debug.LogException(e);
+            }
+            toplamSw.Stop();
+        }
+
+        /// <summary>Kurulum sürüyor mu (Performans Ölçümü bekler).</summary>
+        public static bool Kuruluyor => kurulum != null;
+
+        static IEnumerator<bool> Kurulum(Transform parent, int tohum)
         {
             var sonuc = new List<GameObject>();
             Yukle();
-            if (turler.Count == 0 || !SehirPlani.Aktif) return sonuc;
+            if (turler.Count == 0 || !SehirPlani.Aktif) yield break;
             IzgaraKur();
+            yield return true;
             var rng = new System.Random(tohum * 31 + 7);
             var top = new Toplayici();
 
-            int ci = 0;
             foreach (var c in SehirPlani.Yollar)
             {
-                ci++;
+                if (parent == null) yield break;
+                yield return true;
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
                 bool araSokak = sinif == SehirPlani.AraSokak;
@@ -339,6 +378,7 @@ namespace KuryeTycoon
             // Plan kırsalı veriyorsa yollar eğri çizgiler: ana ve ikincil yollar boyunca (köy yollarında yok) aralıklı direkler
             foreach (var c in SehirPlani.KirYollari)
             {
+                yield return true;
                 if (c == null || c.Sayi < 2 || c.Sinif >= SehirPlani.Sokak) continue;
                 float yari = OrganikSehir3D.KirAsfalt(c.Sinif) * 0.5f;
                 float yol = 0f, sonraki = 0.7f;
@@ -418,6 +458,8 @@ namespace KuryeTycoon
             // Birleştir: bölge ve malzeme başına tek mesh (65 bin köşeyi aşarsa parçalara böl)
             foreach (var kv in bolgeler)
             {
+                yield return true;
+                if (parent == null) yield break;
                 var liste = kv.Value;
                 var malz = kv.Key.Item1;
                 var bk = BolgeKoku(kv.Key.Item2);
@@ -460,6 +502,11 @@ namespace KuryeTycoon
                     bas = son;
                 }
                 }
+                // u142: kurulum oyun başladıktan sonra bittiği için gece ışıkları yeni parçaları ayrıca öğrenir
+                if (GeceIsiklari.I != null)
+                    for (int i = sonuc0; i < sonuc.Count; i++)
+                        if (sonuc[i] != null)
+                            foreach (var r in sonuc[i].GetComponentsInChildren<Renderer>(true)) GeceIsiklari.I.KumeEkle(r);
                 // lamba başları (gece ışıkları) uzakta da görünür; gerisi uzaktan gizlenir
                 if (!IsikMalzemesi(malz))
                     for (int i = sonuc0; i < sonuc.Count; i++)
@@ -473,8 +520,8 @@ namespace KuryeTycoon
                 lg.RecalculateBounds();
             }
             AtolyeBirlestirici.Bosalt();
-            Debug.Log($"Kurye Tycoon · sokak donatıları: {top.adet} parça, {sonuc.Count} birleşik mesh");
-            return sonuc;
+            Debug.Log($"Kurye Tycoon · sokak donatıları: {top.adet} parça, {sonuc.Count} birleşik mesh " +
+                      $"(u142: {kurulumKare} karede, toplam {toplamSw.Elapsed.TotalMilliseconds:0} ms)");
         }
     }
 }
