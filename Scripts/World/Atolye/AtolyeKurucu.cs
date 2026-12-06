@@ -1500,6 +1500,9 @@ namespace KuryeTycoon
                 // u79: en uzak görünüm (LOD2, şehir kümelerinde birleşir) de az ve iri kartlı: alçak poligonlu top taç kalmasın
                 YaprakKartla(h.uzak, true, tohum, true);
             }
+            // u138: birleştirme, normaller ve sınır da burada (arka plan iş parçacığı)
+            if (h.grup != null) foreach (var gv in h.grup.Values) Onhazirla(gv);
+            Onhazirla(h.tek); Onhazirla(h.hafif); Onhazirla(h.uzak); Onhazirla(h.uzakBina);
             return h;
         }
 
@@ -1913,7 +1916,40 @@ namespace KuryeTycoon
             public List<Vector4> uv0a;         // çevre animasyonlu mesh (zw: animasyon sabitleri)
             public List<List<int>> ucgen;      // alt-mesh başına üçgenler (sonuncusu kalem çizgileri, varsa)
             public List<string> malzemeAdlari;
+            // u138: arka planda hazırlanan (Onhazirla): köşe normalleri ve sınır; varsa ana iş parçacığı yeniden hesaplamaz
+            public List<Vector3> normal;
+            public Bounds sinir;
+            public bool hazir;
+            // u138: GPU'ya tek seferde yüklenecek hazır tamponlar (Onhazirla): iç içe köşe dizisi, indeksler, alt mesh tanımları
+            public KoseD2[] tampon2;
+            public KoseD4[] tampon4;
+            public ushort[] indeks16;
+            public int[] indeks32;
+            public UnityEngine.Rendering.SubMeshDescriptor[] altlar;
         }
+
+        // u138: köşe düzeni (Unity sırası: konum, normal, renk, uv0, uv1). Animasyonsuz mesh'te uv0 iki, animasyonluda dört bileşen.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct KoseD2 { public Vector3 p, n; public Color32 c; public Vector2 uv0; public Vector3 uv1; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct KoseD4 { public Vector3 p, n; public Color32 c; public Vector4 uv0; public Vector3 uv1; }
+
+        static readonly UnityEngine.Rendering.VertexAttributeDescriptor[] Duzen2 =
+        {
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 2),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord1, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+        };
+        static readonly UnityEngine.Rendering.VertexAttributeDescriptor[] Duzen4 =
+        {
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord1, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+        };
 
         // ---------------------------------------------------------------- boyalı yaprak kartları (u76)
         // Ağacın yaprak yüzeyleri (Pastel_Yaprak_*) yerine aynı yerlere küme küme küçük yaprak kartları dizilir; kartlar
@@ -2089,7 +2125,35 @@ namespace KuryeTycoon
         {
             malzemeAdlari = new List<string>();
             if (v == null) return null;
-            RenkBirlestir(v);   // u136: yalnız rengi farklı yüzey malzemeleri tek malzemede (renk köşede)
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (v.hazir && v.altlar != null && (v.tampon2 != null || v.tampon4 != null))
+            {
+                // u138: tamponlar arka planda hazır: tek kopya, doğrulama ve yeniden hesap yok
+                var hm = new Mesh { name = v.ad };
+                const UnityEngine.Rendering.MeshUpdateFlags bayrak = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
+                    UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
+                int kn = v.kose.Count;
+                if (v.tampon4 != null) { hm.SetVertexBufferParams(kn, Duzen4); hm.SetVertexBufferData(v.tampon4, 0, 0, kn, 0, bayrak); }
+                else { hm.SetVertexBufferParams(kn, Duzen2); hm.SetVertexBufferData(v.tampon2, 0, 0, kn, 0, bayrak); }
+                if (v.indeks32 != null)
+                {
+                    hm.SetIndexBufferParams(v.indeks32.Length, UnityEngine.Rendering.IndexFormat.UInt32);
+                    hm.SetIndexBufferData(v.indeks32, 0, 0, v.indeks32.Length, bayrak);
+                }
+                else
+                {
+                    hm.SetIndexBufferParams(v.indeks16.Length, UnityEngine.Rendering.IndexFormat.UInt16);
+                    hm.SetIndexBufferData(v.indeks16, 0, 0, v.indeks16.Length, bayrak);
+                }
+                hm.subMeshCount = v.altlar.Length;
+                for (int i = 0; i < v.altlar.Length; i++) hm.SetSubMesh(i, v.altlar[i], bayrak);
+                hm.bounds = v.sinir;
+                malzemeAdlari = new List<string>(v.malzemeAdlari);
+                v.tampon2 = null; v.tampon4 = null; v.indeks16 = null; v.indeks32 = null;   // bellek: kopyalandı
+                MeshKurMs += sw.Elapsed.TotalMilliseconds;
+                return hm;
+            }
+            if (!v.hazir) RenkBirlestir(v);   // u136: yalnız rengi farklı yüzey malzemeleri tek malzemede (renk köşede)
             var mesh = new Mesh { name = v.ad };
             if (v.kose.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(v.kose);
@@ -2097,11 +2161,121 @@ namespace KuryeTycoon
             if (v.uv0a != null) mesh.SetUVs(0, v.uv0a); else mesh.SetUVs(0, v.uv0);
             mesh.SetUVs(1, v.uv1);
             mesh.subMeshCount = v.ucgen.Count;
-            for (int i = 0; i < v.ucgen.Count; i++) mesh.SetTriangles(v.ucgen[i], i);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
+            bool hazir = v.hazir && v.normal != null && v.normal.Count == v.kose.Count;
+            for (int i = 0; i < v.ucgen.Count; i++) mesh.SetTriangles(v.ucgen[i], i, !hazir);
+            if (hazir)
+            {
+                // u138: normaller ve sınır arka planda hesaplandı (Onhazirla): şehir kurulurken ana iş parçacığı takılmasın
+                mesh.SetNormals(v.normal);
+                mesh.bounds = v.sinir;
+            }
+            else
+            {
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+            }
             malzemeAdlari = new List<string>(v.malzemeAdlari);
+            MeshKurMs += sw.Elapsed.TotalMilliseconds;
             return mesh;
+        }
+
+        /// <summary>u138: ana iş parçacığında mesh kurmaya giden toplam süre (ms; AtolyeUretici.SureyiYaz yazar ve sıfırlar).</summary>
+        public static double MeshKurMs;
+
+        /// <summary>
+        /// u138: ana iş parçacığının işini arka plana alır (HamKur'un sonunda): malzeme birleştirme, köşe normalleri (alan ağırlıklı,
+        /// RecalculateNormals gibi yalnız aynı köşeyi paylaşan üçgenlerden) ve sınır. Eskiden şehir kurulurken her şablon ana iş
+        /// parçacığında ortalama 27 ms tutuyordu (945 şablon, 06.12): ilk iki dakika kare kare takılıyordu.
+        /// </summary>
+        public static void Onhazirla(MeshVeri v)
+        {
+            if (v == null || v.hazir || v.kose == null || v.ucgen == null) return;
+            RenkBirlestir(v);
+            int n = v.kose.Count;
+            var nor = new Vector3[n];
+            foreach (var liste in v.ucgen)
+            {
+                if (liste == null) continue;
+                for (int i = 0; i + 2 < liste.Count; i += 3)
+                {
+                    int a = liste[i], b = liste[i + 1], c = liste[i + 2];
+                    if ((uint)a >= (uint)n || (uint)b >= (uint)n || (uint)c >= (uint)n) continue;
+                    Vector3 pa = v.kose[a];
+                    Vector3 f = Vector3.Cross(v.kose[b] - pa, v.kose[c] - pa);
+                    nor[a] += f; nor[b] += f; nor[c] += f;
+                }
+            }
+            var normal = new List<Vector3>(n);
+            Vector3 min = n > 0 ? v.kose[0] : Vector3.zero, max = min;
+            for (int i = 0; i < n; i++)
+            {
+                var f = nor[i];
+                float m = f.magnitude;
+                normal.Add(m > 1e-20f ? f / m : Vector3.zero);
+                var p = v.kose[i];
+                min = Vector3.Min(min, p); max = Vector3.Max(max, p);
+            }
+            var sinir = new Bounds();
+            sinir.SetMinMax(min, max);
+            v.normal = normal;
+            v.sinir = sinir;
+            v.hazir = true;
+            TamponHazirla(v);
+        }
+
+        /// <summary>u138: köşeleri tek dizide iç içe, indeksleri tek dizide toplar; alt mesh tanımları (sınırlarıyla).</summary>
+        static void TamponHazirla(MeshVeri v)
+        {
+            int n = v.kose.Count;
+            if (n == 0 || v.renk == null || v.renk.Count != n || v.uv1 == null || v.uv1.Count != n) return;
+            bool d4 = v.uv0a != null;
+            if (d4 ? v.uv0a.Count != n : v.uv0 == null || v.uv0.Count != n) return;
+            if (d4)
+            {
+                var t = new KoseD4[n];
+                for (int i = 0; i < n; i++) t[i] = new KoseD4 { p = v.kose[i], n = v.normal[i], c = v.renk[i], uv0 = v.uv0a[i], uv1 = v.uv1[i] };
+                v.tampon4 = t;
+            }
+            else
+            {
+                var t = new KoseD2[n];
+                for (int i = 0; i < n; i++) t[i] = new KoseD2 { p = v.kose[i], n = v.normal[i], c = v.renk[i], uv0 = v.uv0[i], uv1 = v.uv1[i] };
+                v.tampon2 = t;
+            }
+            int toplam = 0;
+            foreach (var l in v.ucgen) toplam += l != null ? l.Count : 0;
+            bool buyuk = n > 65535;
+            int[] i32 = buyuk ? new int[toplam] : null;
+            ushort[] i16 = buyuk ? null : new ushort[toplam];
+            var altlar = new UnityEngine.Rendering.SubMeshDescriptor[v.ucgen.Count];
+            int bas = 0;
+            for (int s = 0; s < v.ucgen.Count; s++)
+            {
+                var l = v.ucgen[s];
+                int say = l != null ? l.Count : 0;
+                int kmin = int.MaxValue, kmax = -1;
+                Vector3 bmin = Vector3.zero, bmax = Vector3.zero;
+                for (int i = 0; i < say; i++)
+                {
+                    int k = l[i];
+                    if (buyuk) i32[bas + i] = k; else i16[bas + i] = (ushort)k;
+                    if (k < kmin) kmin = k;
+                    if (k > kmax) kmax = k;
+                    var p = v.kose[k];
+                    if (i == 0) { bmin = bmax = p; } else { bmin = Vector3.Min(bmin, p); bmax = Vector3.Max(bmax, p); }
+                }
+                var d = new UnityEngine.Rendering.SubMeshDescriptor(bas, say, MeshTopology.Triangles);
+                if (say > 0)
+                {
+                    d.firstVertex = kmin;
+                    d.vertexCount = kmax - kmin + 1;
+                    var b = new Bounds(); b.SetMinMax(bmin, bmax);
+                    d.bounds = b;
+                }
+                altlar[s] = d;
+                bas += say;
+            }
+            v.indeks16 = i16; v.indeks32 = i32; v.altlar = altlar;
         }
 
         // ---------------------------------------------------------------- birleşik malzeme (u136)
@@ -2142,8 +2316,13 @@ namespace KuryeTycoon
         public static string BirlesikAd(string ad)
         {
             if (ad == null || !ad.StartsWith("Pastel_") || ad.Contains("_Kose_")) return null;
+            // u138: gece ışığı veren camlar, vitrinler ve lambalar kendi gruplarında birleşir (renk köşede). Grup adı gece ışıklarının
+            // tanıdığı öneki korur (Pastel_Cam_, Pastel_Cam2_, Pastel_Cam3_, Pastel_Vitrin_, Pastel_Isik_, Pastel_Isik_Sokak);
+            // gece kopyası köşe rengini kısar (Pastel.shader: _KoseGuc; GeceIsiklari.Night). Yazı ayrı kalır (gece rengi addan).
+            string isikGrup = IsikGrubu(ad);
+            if (isikGrup != null) return "Pastel_" + isikGrup + (AnimModu(ad) != AnimYok ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
             if (ad.StartsWith("Pastel_Cizgi") || ad.StartsWith(YaprakKartOnek) || ad.StartsWith("Pastel_Cam") || ad.StartsWith("Pastel_Vitrin") ||
-                ad.StartsWith("Pastel_Isik") || ad.StartsWith("Pastel_Yazi") || ad.StartsWith("Pastel_Yaprak") || ad.StartsWith("Pastel_DalKar") ||
+                ad.StartsWith("Pastel_Isik") || ad.StartsWith("Pastel_Yazi") || ad.StartsWith("Pastel_DalKar") ||
                 ad.StartsWith("Pastel_Igne")) return null;
             // u136: animasyonlu yüzeyler (kapı ve pencere kanatları, sallanan süsler) de birleşir: animasyonun türü ve sabitleri
             // köşede (renk alfası, uv0.zw); malzeme yalnız _Animasyon'u açar. Ayrı grup: "_Kose_Salin_" (işaret _Animasyon = 1 içindir).
@@ -2151,13 +2330,43 @@ namespace KuryeTycoon
             var parca = ad.Split('_');
             if (parca.Length < 3 || parca[1].Length == 0) return null;
             string et = parca[1];
-            if (et.StartsWith("Kir") || SehirMevsim.Bitki(et)) return null;
+            if (et.StartsWith("Kir")) return null;
+            // u138: bitkiler de birleşir; mevsim rengi gölgelendiricide (Pastel.shader: _KoseMevsim). Üç grup: çim (çim formülü,
+            // kar 0,95), ağaç / çalı (0,55), öteki bitkiler ve yapraklar (0,45); kışın dökülen yapraklar ayrı (_Dokum addan).
+            string bitki = BitkiGrubu(et, parca);
+            if (bitki != null) return "Pastel_" + bitki + (anim0(ad) ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
+            if (SehirMevsim.Bitki(et)) return null;
             float kar = SehirMevsim.KarTutar(et);
             bool isl = SehirMevsim.Islanir(et);
             string kan = et;
             foreach (var k in KanonikEtiketler)
                 if (Mathf.Approximately(SehirMevsim.KarTutar(k), kar) && SehirMevsim.Islanir(k) == isl) { kan = k; break; }
             return "Pastel_" + kan + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
+        }
+
+        static bool anim0(string ad) => AnimModu(ad) != AnimYok;
+
+        /// <summary>u138: bitki malzemesinin birleşik grubu (Cim, Agac, Yaprak, Yaprak_Dok); bitki değilse null.</summary>
+        public static string BitkiGrubu(string et, string[] parca)
+        {
+            if (!SehirMevsim.Bitki(et)) return null;
+            if (et == "Cim" || et == "YCim" || et == "Saha" || et == "YYesil") return "Cim";
+            if (et == "Agac" || et == "Cali") return "Agac";
+            if (et == "Yaprak" && parca.Length > 3 && parca[2] == "Dok") return "Yaprak_Dok";
+            return "Yaprak";
+        }
+
+        /// <summary>u138: birleşecek ışık veren malzemenin grubu (Cam, Cam2, Cam3, Vitrin, Isik, Isik_Sokak); değilse null.</summary>
+        static string IsikGrubu(string ad)
+        {
+            var parca = ad.Split('_');
+            if (parca.Length < 3) return null;
+            switch (parca[1])
+            {
+                case "Cam": case "Cam2": case "Cam3": case "Vitrin": return parca[1];
+                case "Isik": return parca[2] == "Sokak" ? "Isik_Sokak" : "Isik";
+                default: return null;
+            }
         }
 
         /// <summary>MeshOlustur'dan: birleşecek alt mesh'leri gruplara toplar, renklerini köşelere yazar (yerinde; ikinci çağrı bir şey yapmaz).</summary>
@@ -2168,7 +2377,9 @@ namespace KuryeTycoon
             var hedef = new string[n];
             int birlesen = 0;
             for (int i = 0; i < n; i++) if ((hedef[i] = BirlesikAd(v.malzemeAdlari[i])) != null) birlesen++;
-            if (birlesen < 2) { TaniEkle(n, v.malzemeAdlari); return; }
+            // u138: tek birleşen malzeme de köşe rengine geçer (ağacın uzak görünümü: gövde + yaprak kartı; kümede ağaç başına ayrı
+            // gövde malzemesi kalıyordu, küme başına ~3 çizim çağrısı)
+            if (birlesen < 1) { TaniEkle(n, v.malzemeAdlari); return; }
 
             int ilkSay = v.kose.Count;
             var sahip = new int[ilkSay];
@@ -2399,6 +2610,8 @@ namespace KuryeTycoon
             }
             Color renk = AddanRenk(ad);
             Ayar(m, "_KoseRenk", ad.Contains("_Kose_") ? 1f : 0f);   // u136: birleşik malzeme (renk köşede)
+            // u138: birleşik bitki malzemesi: mevsim rengi gölgelendiricide (1 bitki, 2 çim formülü)
+            Ayar(m, "_KoseMevsim", ad.StartsWith("Pastel_Cim_Kose_") ? 2f : ad.StartsWith("Pastel_Agac_Kose_") || ad.StartsWith("Pastel_Yaprak_Kose_") || ad.StartsWith("Pastel_Yaprak_Dok_Kose_") ? 1f : 0f);
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", renk);
             if (m.HasProperty("_Color")) m.SetColor("_Color", renk);
             // Görünüm (Pastel.shader varsayılanları)

@@ -1188,10 +1188,44 @@ namespace KuryeTycoon
         /// <summary>Kendi binalarımız gerçek boylarıyla oranlı: hipermarket evden geniş, ama komşu kareye taşmaz.</summary>
         static float OwnFootprint(GameObject prefab, float baseFoot)
         {
+            // u138: kurulmamış atölye şablonunun boyu için şablon ana iş parçacığında kurulmaz: ölçü yerleşime ertelenir
+            if (AyakErtelenir(prefab)) return -baseFoot;
+            return OwnFootprintHesap(prefab, baseFoot);
+        }
+
+        static float OwnFootprintHesap(GameObject prefab, float baseFoot)
+        {
             const float RefWidth = 14f;   // metre: tipik müstakil ev arsası
             float w = Width(prefab);
             return Mathf.Min(0.99f, baseFoot * Mathf.Clamp(w / RefWidth, 0.95f, 1.3f));
         }
+
+        // ---------- u138: ertelenen ayak ölçüsü ----------
+        // Şehir kurulurken her kendi binamızın ayağı şablonun gerçek eninden hesaplanıyordu (OwnFootprint → Width → PrefabSize):
+        // kurulmamış atölye şablonu bunun için ana iş parçacığında baştan kuruluyordu (~214 şablon × ~65 ms: "Şirketi Kur"dan sonra
+        // ~14 sn donma). Ayak yalnız bina yerine konunca gerekir (o ana kadar yerinde kutu durur, model arka planda kurulur):
+        // ölçü kodlanıp (eksi) yerleşime ertelenir, AddPrefab şablon kurulunca çözer. Sonuç eskisiyle aynı.
+        //  −b          : OwnFootprint(şablon, b)
+        //  −(10 + b)   : b × Clamp(en / 14, 0,95, 1,1) (çiftlik yapıları)
+
+        static bool AyakErtelenir(GameObject prefab) =>
+            prefab != null && AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab) && !sizeCache.ContainsKey(prefab);
+
+        static float CiftlikAyak(GameObject prefab, float ayak) =>
+            AyakErtelenir(prefab) ? -(10f + ayak) : CiftlikAyakHesap(prefab, ayak);
+
+        static float CiftlikAyakHesap(GameObject prefab, float ayak) => ayak * Mathf.Clamp(Width(prefab) / 14f, 0.95f, 1.1f);
+
+        /// <summary>Ertelenmiş (eksi) ayak ölçüsünü çözer (şablon kurulmamışsa burada kurulur).</summary>
+        static float AyakCoz(GameObject prefab, float f)
+        {
+            if (f >= 0f) return f;
+            float x = -f;
+            return x >= 10f ? CiftlikAyakHesap(prefab, x - 10f) : OwnFootprintHesap(prefab, x);
+        }
+
+        /// <summary>Yer tutucu kutu için kaba ayak (ertelenmişse taban değeri).</summary>
+        static float AyakKaba(float f) => f >= 0f ? f : -f >= 10f ? -f - 10f : -f;
 
         /// <summary>Karenin bloğu bir simge yapıya ayrıldıysa (yollar hariç) true. Yol karesi değilse çağrılır.</summary>
         static bool frontageRoadOnly(CityMap map, int x, int y) => map.IsRoad(x, y);
@@ -1466,7 +1500,7 @@ namespace KuryeTycoon
                 var prefab = AtolyeUretici.KirSurumu(havuz[rng.Next(havuz.Length)]);
                 // ahır ve ambar evden büyük (gerçekte 25–35 m; atölye arsası 14 m olduğundan modeli büyüterek)
                 float ayak = tur == 0 ? 0.85f : tur == 1 ? 1.25f : tur == 2 ? 1.15f : 1.05f;
-                AddPrefab(prefab, anchor, ayak * Mathf.Clamp(Width(prefab) / 14f, 0.95f, 1.1f), aci, null, q - anchor, 0f, false, true);
+                AddPrefab(prefab, anchor, CiftlikAyak(prefab, ayak), aci, null, q - anchor, 0f, false, true);
                 n++;
             }
             if (n > 0) Debug.Log($"Kurye Tycoon: kırda {SehirPlani.Ciftlikler?.Sayi ?? 0} çiftlik avlusu, {n} çiftlik yapısı (plandan).");
@@ -2156,7 +2190,9 @@ namespace KuryeTycoon
             if (etiket.StartsWith("Kir")) return m;
             bool bitki = SehirMevsim.Bitki(etiket);
             if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) return m;
-            int anahtar = bitki ? cesit : 0;
+            // u138: birleşik bitki malzemesi (renk köşede) mevsimi ve sonbahar çeşidini gölgelendiricide hesaplar: tek kopya yeter
+            bool kose = m.name.Contains("_Kose_");
+            int anahtar = bitki && !kose ? cesit : 0;
             if (mevsimKopya.TryGetValue((m, anahtar), out var k) && k != null) return k;
             k = new Material(m) { name = m.name };   // ad aynı kalır: gece ışıkları ve vurgu ada bakar
             Color asil = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
@@ -2218,6 +2254,8 @@ namespace KuryeTycoon
                 if (m.HasProperty(KarKarisimId) && m.name.Contains("_Kose_"))
                 {
                     // u136: birleşik malzeme: renk köşede, taban (ıslaklık) çarpan; kar gölgelendiricide karışır (Pastel.shader)
+                    // u138: bitkide mevsim rengi de gölgelendiricide (_KoseMevsim): taban asıl renginde (beyaz) kalır
+                    if (SehirMevsim.Bitki(etiket)) c = asil;
                     c.a = asil.a;
                     m.SetColor("_BaseColor", c);
                     m.SetFloat(KarKarisimId, k);
@@ -2502,10 +2540,11 @@ namespace KuryeTycoon
             // planda (kameraya yakın olan önce) kurulunca yerine geçer. Dükkân binaları hemen kurulur (canlı dükkân bağlanır).
             if (shop == null && AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab))
             {
-                YerTutucu(prefab, tile, footprint, faceAngle, offset, targetHeight, registerHeight, ownModel);
+                YerTutucu(prefab, tile, footprint, faceAngle, offset, targetHeight, registerHeight, ownModel);   // ayak ertelenmiş olabilir (eksi)
                 return;
             }
             AtolyeUretici.Hazirla(prefab);   // atölye şablonu: mesh'leri ilk kullanımda kurulur
+            footprint = AyakCoz(prefab, footprint);   // u138: ertelenmiş ayak ölçüsü (şablon artık kurulu)
             // Organik şehirde binalar yola dönük, açıları 90'ın katı değil: döndürülmüş kare komşuya taşmasın diye küçülür
             if (CityMap.Organik && footprint > 0f)
             {
@@ -3081,6 +3120,9 @@ namespace KuryeTycoon
         readonly Dictionary<GameObject, List<Bekleyen>> bekleyenler = new Dictionary<GameObject, List<Bekleyen>>();
         int arkaPlanKurulan;
         float arkaPlanBaslangic;
+        int apKare, apYavas;                 // u138: kurulum sırasında kare sayısı, 25 ms'yi geçen kare
+        float apKareToplam;
+        double apAdimToplam, apAdimEnUzun;
 
         /// <summary>Şehirde henüz kurulmamış atölye modeli kaldı mı (yükleme ekranı / hata raporu için).</summary>
         public int BekleyenModel => bekleyenler.Count;
@@ -3091,9 +3133,10 @@ namespace KuryeTycoon
             // kutunun boyu tasarımın kat sayısından (3 m kat + çatı); arsa 14 m, karede 0,97
             int kat = AtolyeUretici.KatSayisi(prefab);
             float h = Mathf.Max(0.06f, (kat * 3f + 1.2f) * (0.97f / 14f)) * OwnHeightBoost;
+            float kaba = AyakKaba(footprint);   // u138: kutu için kaba ayak; Bekleyen asıl (ertelenmiş olabilir) değeri saklar
             // Kutu rengi bölgenin çatı / duvar tonuna yakın: şehir kurulurken uzaktan beyaz kutu ormanı görünmesin
             var yerRenk = Color.Lerp(CityMap.RoofColor(CityMap.ZoneOf(tile), tile.x, tile.y), new Color(0.80f, 0.74f, 0.66f), 0.5f);
-            AddBoxR(tile, new Vector2(footprint * 0.62f, footprint * 0.62f), h, yerRenk, null, false, offset, false);
+            AddBoxR(tile, new Vector2(kaba * 0.62f, kaba * 0.62f), h, yerRenk, null, false, offset, false);
             var p = pieces[pieces.Count - 1];
             if (!bekleyenler.TryGetValue(prefab, out var l)) bekleyenler[prefab] = l = new List<Bekleyen>();
             if (bekleyenler.Count == 1 && l.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
@@ -3110,6 +3153,9 @@ namespace KuryeTycoon
         void ArkaPlanAdim()
         {
             if (bekleyenler.Count == 0) return;
+            // u138: kurulum sırasındaki kareler (ilk dakikalar): bitince Console'a yazılır
+            float kareMs = Time.unscaledDeltaTime * 1000f;
+            apKare++; apKareToplam += kareMs; if (kareMs > 25f) apYavas++;
             var cam = Camera.main;
             Vector2 odak = default;
             bool odakVar = cam != null && MapCamera.I != null && MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out odak);
@@ -3168,9 +3214,17 @@ namespace KuryeTycoon
                 if (liste.Count == 0) bekleyenler.Remove(sablon);
             }
             if (degisti) lastGrow = -1f;      // yeni parçalar yükselme oranını ve görünürlüğünü alsın
+            double adimMs = sw.Elapsed.TotalMilliseconds;
+            apAdimToplam += adimMs; if (adimMs > apAdimEnUzun) apAdimEnUzun = adimMs;
             if (bekleyenler.Count == 0)
             {
-                Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn)");
+                Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn; " +
+                          $"{apKare} kare, ortalama {(apKare > 0 ? apKareToplam / apKare : 0f):0.0} ms/kare, 25 ms'yi geçen {apYavas} kare; " +
+                          $"kurulum adımı ortalama {(apKare > 0 ? apAdimToplam / apKare : 0):0.0} ms, en uzun {apAdimEnUzun:0} ms; " +
+                          $"karede ortalama: kümeler {(apKare > 0 ? apSure[1] / apKare : 0):0.0}, temeller {(apKare > 0 ? apSure[2] / apKare : 0):0.0}, " +
+                          $"kır/mevsim {(apKare > 0 ? apSure[3] / apKare : 0):0.0}, yükselme {(apKare > 0 ? apSure[4] / apKare : 0):0.0} ms)");
+                apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
+                System.Array.Clear(apSure, 0, apSure.Length);
                 AtolyeUretici.SureyiYaz();
                 Refresh(true);           // mevsim malzemeleri ve kilit solgunluğu yeni binalara
                 Built?.Invoke();         // gece ışıkları yeni pencereleri toplasın
@@ -3180,19 +3234,30 @@ namespace KuryeTycoon
         void LateUpdate()
         {
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
+            // u138: şehir kurulurken bölüm süreleri (kurulum bitince ArkaPlanAdim Console'a yazar)
+            bool olc = bekleyenler.Count > 0;
+            var sw = olc ? System.Diagnostics.Stopwatch.StartNew() : null;
             ArkaPlanAdim();
+            if (olc) { apSure[0] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KumeAdim();
+            if (olc) { apSure[1] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             TemelAdim();   // u136
+            if (olc) { apSure[2] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KirGuncelle();
             SehirMevsimGuncelle();
             if (CityMap.I.UnlockLevel != lastUnlock || ContractCount() != lastContracts) Refresh(true);
+            if (olc) { apSure[3] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
 
             float g = MapCamera.I.Tilt01;
             if (Mathf.Abs(g - lastGrow) < 0.001f) return;
             lastGrow = g;
             foreach (var p in pieces) ParcaBuyut(p, g);
             TemelGuncelle(g, false);
+            if (olc) apSure[4] += sw.Elapsed.TotalMilliseconds;
         }
+
+        // u138: kurulum sırasında LateUpdate bölümleri (ms toplamı): arka plan, kümeler, temeller, kır + mevsim + boyama, yükselme
+        readonly double[] apSure = new double[5];
 
         /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>
         static void ParcaBuyut(Piece p, float g)

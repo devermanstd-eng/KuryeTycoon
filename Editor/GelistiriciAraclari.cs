@@ -173,6 +173,17 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Karlı")] static void HavaKarli() => Hava(WeatherKind.Karli);
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Fırtına")] static void HavaFirtina() => Hava(WeatherKind.Firtina);
 
+        // u138: birleşik malzemelerin kar ve gece görünümünü denemek için (görüntü; kayıt bir sonraki otomatik kayıtta bu hâliyle yazılır)
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Tam kar (kar yağışı + kar örtüsü en çok)")]
+        static void TamKar()
+        {
+            if (WeatherSystem.I == null || CityMap.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            WeatherSystem.I.Restore(WeatherKind.Karli);
+            CityMap.I.SetSnowCover(0.55f);
+            Debug.Log("Kurye Tycoon: tam kar (deneme)");
+        }
+        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 22:00 (gece)")] static void Saat22() => Saat(22f);
+
         static void Hava(WeatherKind k)
         {
             if (WeatherSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
@@ -202,6 +213,26 @@ namespace KuryeTycoon.EditorTools
             float gun = Mathf.Floor(c.TotalMinutes / 1440f) * 1440f;
             c.RestoreTime(gun + saat * 60f, c.StartDay);
             Debug.Log("Kurye Tycoon: saat " + saat.ToString("0.0") + " (deneme)");
+        }
+
+        // u138: birleşik bitki malzemeleri (mevsim rengi gölgelendiricide) şehirde gerçekten kullanılıyor mu
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Birleşik bitki malzemelerini say (Console)")]
+        static void BitkiSay()
+        {
+            if (City3D.I == null || City3D.I.Root == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            var say = new System.Collections.Generic.Dictionary<string, int>();
+            var ornek = new System.Collections.Generic.Dictionary<string, Material>();
+            foreach (var r in City3D.I.Root.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !m.name.Contains("_Kose_")) continue;
+                    string k = m.name + (m.HasProperty("_KoseMevsim") ? " mevsim=" + m.GetFloat("_KoseMevsim") : " (özellik yok)");
+                    say.TryGetValue(k, out int c); say[k] = c + 1; ornek[k] = m;
+                }
+            var sb = new System.Text.StringBuilder("Kurye Tycoon · birleşik malzemeler (renderer sayısı): ");
+            foreach (var kv in say) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(" | ");
+            sb.Append(" _KuryeMevsimW=").Append(Shader.GetGlobalVector("_KuryeMevsimW")).Append(" kış=").Append(Shader.GetGlobalFloat("_KuryeMevsimKis"));
+            Debug.Log(sb.ToString());
         }
 
         static void Mevsim(int durum)

@@ -56,6 +56,7 @@ namespace KuryeTycoon
             public float oran;              // üyelerin en büyük boy / geçiş oranı
             public bool uzakta;             // uygulanan durum
             public float rel;               // son hesaplanan ekran payı / geçiş payı (1'in altı: hepsi LOD2'de; sıralama için)
+            public float sonUye = -99f;     // u138: son üyenin eklendiği an (şehir kurulurken küme sakinleşince kurulur)
         }
 
         readonly Dictionary<Vector2Int, Kume> kumeler = new Dictionary<Vector2Int, Kume>();
@@ -79,6 +80,35 @@ namespace KuryeTycoon
         static readonly List<Material> kMalzeme = new List<Material>();
         static readonly Stack<List<int>> kListeHavuzu = new Stack<List<int>>();
         static readonly Dictionary<(Material, int), Material> camKovaMalzeme = new Dictionary<(Material, int), Material>();
+
+        /// <summary>u138 (Performans Ölçümü): küme sayısı, uzakta çizilen, ortalama alt mesh ve en sık malzeme önekleri.</summary>
+        public string KumeOzeti()
+        {
+            int kurulu = 0, uzakta = 0, alt = 0;
+            var onek = new Dictionary<string, int>();
+            foreach (var k in kumeListe)
+            {
+                if (k.mr == null) continue;
+                kurulu++;
+                if (k.uzakta) uzakta++;
+                foreach (var m in k.mr.sharedMaterials)
+                {
+                    alt++;
+                    if (m == null) continue;
+                    var p = m.name.Split('_');
+                    string et = p.Length > 1 ? p[0] + "_" + p[1] : m.name;
+                    if (m.name.Contains("_Kose_")) et += "(köşe)";
+                    onek.TryGetValue(et, out int c);
+                    onek[et] = c + 1;
+                }
+            }
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"{kumeListe.Count} küme, {kurulu} birleşik model ({uzakta} uzakta çiziliyor), ortalama {(kurulu > 0 ? alt / (float)kurulu : 0):0.0} alt mesh; en sık: ");
+            var l = new List<KeyValuePair<string, int>>(onek);
+            l.Sort((x, y) => y.Value.CompareTo(x.Value));
+            for (int i = 0; i < l.Count && i < 16; i++) sb.Append(i > 0 ? ", " : "").Append(l[i].Key).Append(' ').Append(l[i].Value);
+            return sb.ToString();
+        }
 
         /// <summary>Kümeleri sıfırlar (şehir yeniden kurulurken; kökle birlikte birleşik modeller de silinir).</summary>
         void KumeleriSifirla()
@@ -144,6 +174,7 @@ namespace KuryeTycoon
             float oran = boy / Mathf.Max(0.0005f, lods[1].screenRelativeTransitionHeight);
             k.uyeler.Add(new KumeUye { holder = holder, lodlar = lodlar.ToArray(), uzak = uzak.ToArray(), kova = kova, oran = oran, agac = agac });
             k.kirli = true;   // küme uzaktaysa yeni bina kendi LOD'larıyla görünür kalır; küme yeniden kurulunca birleşik modele girer
+            k.sonUye = Time.unscaledTime;
         }
 
         /// <summary>Her karede (LateUpdate): kirli kümeleri kurar, kameraya göre küme / tek bina geçişlerini yapar.</summary>
@@ -179,19 +210,25 @@ namespace KuryeTycoon
                 foreach (var k in kumeListe) k.kirli = true;
             }
 
-            // kurulum: şehir tamamlandıktan sonra (arka planda bekleyen model yokken), karede birkaç ms
-            if (bekleyenler.Count == 0 && g > 0.05f)
+            // kurulum: karede birkaç ms. u138: şehir kurulurken de (eskiden ancak bütün modeller bitince): 4 sn yeni üye almamış
+            // küme kurulur, bütçe yarı (arka plan kurulumu da karede ~6 ms alıyor). Eskiden ilk ~2 dakika bütün binalar tek tek
+            // çiziliyordu (on binlerce renderer): kurulum boyunca kare ortalama ~68 ms.
+            bool kuruluyor = bekleyenler.Count > 0;
+            if (g > 0.05f)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 int kurulan = 0;
+                float simdi = Time.unscaledTime;
+                double butceMs = kuruluyor ? KumeKareButcesiMs * 0.5 : KumeKareButcesiMs;
                 foreach (var k in kumeListe)
                 {
+                    if (sw.Elapsed.TotalMilliseconds >= butceMs) break;
                     if (!k.kirli) continue;
+                    if (kuruluyor && simdi - k.sonUye < 4f) continue;
                     KumeKur(k, g);
                     kurulan++;
-                    if (sw.Elapsed.TotalMilliseconds >= KumeKareButcesiMs) break;
                 }
-                if (kurulan > 0 && Time.unscaledTime - kumeSonLog > 30f)
+                if (kurulan > 0 && !kuruluyor && Time.unscaledTime - kumeSonLog > 30f)
                 {
                     bool hepsi = true;
                     foreach (var k in kumeListe) if (k.kirli) { hepsi = false; break; }
@@ -303,6 +340,9 @@ namespace KuryeTycoon
                     m.GetUVs(0, tU0);
                     m.GetUVs(1, tU1);
                     int n = tV.Count, taban = kV.Count;
+                    // u138: parçanın sonbahar çeşidi (City3D.SehirMevsimTak ile aynı formül): birleşik bitki malzemesi köşeden okur
+                    var rp = r.transform.position;
+                    float cesitW = 1f + Mathf.Abs(Mathf.RoundToInt(rp.x * 3.1f) * 7 + Mathf.RoundToInt(rp.y * 2.3f) * 13) % 3;
                     for (int i = 0; i < n; i++)
                     {
                         var v = M.MultiplyPoint3x4(tV[i]);
@@ -312,7 +352,9 @@ namespace KuryeTycoon
                         var renk = i < tC.Count ? tC[i] : new Color32(255, 255, 255, 255);
                         if (u.agac) renk.a = 255;   // köşe animasyonu kapalı (model uzayına göre; birleşik mesh'te uzay farklı)
                         kC.Add(renk);
-                        kU0.Add(i < tU0.Count ? tU0[i] : Vector4.zero);
+                        var uv0 = i < tU0.Count ? tU0[i] : Vector4.zero;
+                        if (renk.a == 255 && uv0.w == 0f) uv0.w = cesitW;   // animasyonsuz köşede w boş (Pastel.shader: PastelKoseMevsim)
+                        kU0.Add(uv0);
                         // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
                         var u1 = i < tU1.Count ? tU1[i] : tV[i];
                         kU1.Add(u.agac ? M.MultiplyPoint3x4(u1) : u1);
