@@ -299,7 +299,7 @@ namespace KuryeTycoon
             // Takvim: numarasız sayfa; ayın günü üstüne yazıyla konur (her gün değişir)
             v2TakvimSimge = V2Simge(zaman, "takvim_sayfa", "v2d-zaman-3d");
             v2TakvimGun = U.Kalin(v2TakvimSimge, "", "v2d-takvim-gun");
-            var zamanYazi = U.Gecirgen(zaman, "kolon");
+            var zamanYazi = U.Gecirgen(zaman, "kolon", "v2d-zaman-yazi");   // u140: sabit en (saat değişince ayraç kaymasın)
             v2Saat = U.Kalin(zamanYazi, "", "v2d-saat");
             v2Tarih = U.Kalin(zamanYazi, "", "v2d-altyazi");
             U.Gecirgen(zaman, "v2d-ayrac-ince");
@@ -414,12 +414,17 @@ namespace KuryeTycoon
             // tepsiyle dikeyde ortalı. Boşluk darsa iki satıra sarar (asla tepsiye ya da panele binmez).
             {
                 float bosSol = 14f + dockW + 12f, bosSag = sw - sag - panelW - 12f;
-                float bosW = Mathf.Max(120f, bosSag - bosSol);
-                if (aracKok.style.maxWidth != bosW) aracKok.style.maxWidth = bosW;
-                float aw = Mathf.Min(V2Olcu(aracKok.layout.width, 520f), bosW);
-                float ah = V2Olcu(aracKok.layout.height, 46f);
-                aracKok.style.left = bosSol + Mathf.Max(0f, (bosW - aw) / 2f);
-                aracKok.style.bottom = 12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f);
+                // u140: tam piksele yuvarlanır ve yarım pikselden küçük değişim uygulanmaz: yazıların ölçüsü konuma göre kesirli
+                // değişiyordu, konum her karede biraz kayıp düğmeler titriyordu
+                float bosW = Mathf.Round(Mathf.Max(120f, bosSag - bosSol));
+                if (!(Mathf.Abs(aracKok.resolvedStyle.maxWidth.value - bosW) <= 0.5f)) aracKok.style.maxWidth = bosW;
+                float aw = Mathf.Ceil(Mathf.Min(V2Olcu(aracKok.layout.width, 520f), bosW));
+                float ah = Mathf.Ceil(V2Olcu(aracKok.layout.height, 46f));
+                float aracSol = Mathf.Round(bosSol + Mathf.Max(0f, (bosW - aw) / 2f));
+                float aracAlt = Mathf.Round(12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f));
+                // NaN (henüz yerleşmemiş) de yazılır
+                if (!(Mathf.Abs(aracKok.resolvedStyle.left - aracSol) <= 1.5f)) aracKok.style.left = aracSol;
+                if (!(Mathf.Abs(aracKok.resolvedStyle.bottom - aracAlt) <= 1.5f)) aracKok.style.bottom = aracAlt;
                 v2AracUst = sh - (12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f) + ah);
             }
             // Harita katmanı menüsü satırın tamamının üstünde açılır (satır sarınca ilk satırın üstüne binmesin) ve
