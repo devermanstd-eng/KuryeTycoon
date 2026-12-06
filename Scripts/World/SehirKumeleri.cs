@@ -56,6 +56,7 @@ namespace KuryeTycoon
             public float oran;              // üyelerin en büyük boy / geçiş oranı
             public bool uzakta;             // uygulanan durum
             public float rel;               // son hesaplanan ekran payı / geçiş payı (1'in altı: hepsi LOD2'de; sıralama için)
+            public float sonUye = -99f;     // u138: son üyenin eklendiği an (şehir kurulurken küme sakinleşince kurulur)
         }
 
         readonly Dictionary<Vector2Int, Kume> kumeler = new Dictionary<Vector2Int, Kume>();
@@ -173,6 +174,7 @@ namespace KuryeTycoon
             float oran = boy / Mathf.Max(0.0005f, lods[1].screenRelativeTransitionHeight);
             k.uyeler.Add(new KumeUye { holder = holder, lodlar = lodlar.ToArray(), uzak = uzak.ToArray(), kova = kova, oran = oran, agac = agac });
             k.kirli = true;   // küme uzaktaysa yeni bina kendi LOD'larıyla görünür kalır; küme yeniden kurulunca birleşik modele girer
+            k.sonUye = Time.unscaledTime;
         }
 
         /// <summary>Her karede (LateUpdate): kirli kümeleri kurar, kameraya göre küme / tek bina geçişlerini yapar.</summary>
@@ -208,19 +210,25 @@ namespace KuryeTycoon
                 foreach (var k in kumeListe) k.kirli = true;
             }
 
-            // kurulum: şehir tamamlandıktan sonra (arka planda bekleyen model yokken), karede birkaç ms
-            if (bekleyenler.Count == 0 && g > 0.05f)
+            // kurulum: karede birkaç ms. u138: şehir kurulurken de (eskiden ancak bütün modeller bitince): 4 sn yeni üye almamış
+            // küme kurulur, bütçe yarı (arka plan kurulumu da karede ~6 ms alıyor). Eskiden ilk ~2 dakika bütün binalar tek tek
+            // çiziliyordu (on binlerce renderer): kurulum boyunca kare ortalama ~68 ms.
+            bool kuruluyor = bekleyenler.Count > 0;
+            if (g > 0.05f)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 int kurulan = 0;
+                float simdi = Time.unscaledTime;
+                double butceMs = kuruluyor ? KumeKareButcesiMs * 0.5 : KumeKareButcesiMs;
                 foreach (var k in kumeListe)
                 {
+                    if (sw.Elapsed.TotalMilliseconds >= butceMs) break;
                     if (!k.kirli) continue;
+                    if (kuruluyor && simdi - k.sonUye < 4f) continue;
                     KumeKur(k, g);
                     kurulan++;
-                    if (sw.Elapsed.TotalMilliseconds >= KumeKareButcesiMs) break;
                 }
-                if (kurulan > 0 && Time.unscaledTime - kumeSonLog > 30f)
+                if (kurulan > 0 && !kuruluyor && Time.unscaledTime - kumeSonLog > 30f)
                 {
                     bool hepsi = true;
                     foreach (var k in kumeListe) if (k.kirli) { hepsi = false; break; }

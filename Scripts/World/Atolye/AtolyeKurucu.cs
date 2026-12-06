@@ -1920,7 +1920,36 @@ namespace KuryeTycoon
             public List<Vector3> normal;
             public Bounds sinir;
             public bool hazir;
+            // u138: GPU'ya tek seferde yüklenecek hazır tamponlar (Onhazirla): iç içe köşe dizisi, indeksler, alt mesh tanımları
+            public KoseD2[] tampon2;
+            public KoseD4[] tampon4;
+            public ushort[] indeks16;
+            public int[] indeks32;
+            public UnityEngine.Rendering.SubMeshDescriptor[] altlar;
         }
+
+        // u138: köşe düzeni (Unity sırası: konum, normal, renk, uv0, uv1). Animasyonsuz mesh'te uv0 iki, animasyonluda dört bileşen.
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct KoseD2 { public Vector3 p, n; public Color32 c; public Vector2 uv0; public Vector3 uv1; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct KoseD4 { public Vector3 p, n; public Color32 c; public Vector4 uv0; public Vector3 uv1; }
+
+        static readonly UnityEngine.Rendering.VertexAttributeDescriptor[] Duzen2 =
+        {
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 2),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord1, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+        };
+        static readonly UnityEngine.Rendering.VertexAttributeDescriptor[] Duzen4 =
+        {
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Color, UnityEngine.Rendering.VertexAttributeFormat.UNorm8, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0, UnityEngine.Rendering.VertexAttributeFormat.Float32, 4),
+            new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord1, UnityEngine.Rendering.VertexAttributeFormat.Float32, 3),
+        };
 
         // ---------------------------------------------------------------- boyalı yaprak kartları (u76)
         // Ağacın yaprak yüzeyleri (Pastel_Yaprak_*) yerine aynı yerlere küme küme küçük yaprak kartları dizilir; kartlar
@@ -2097,6 +2126,33 @@ namespace KuryeTycoon
             malzemeAdlari = new List<string>();
             if (v == null) return null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (v.hazir && v.altlar != null && (v.tampon2 != null || v.tampon4 != null))
+            {
+                // u138: tamponlar arka planda hazır: tek kopya, doğrulama ve yeniden hesap yok
+                var hm = new Mesh { name = v.ad };
+                const UnityEngine.Rendering.MeshUpdateFlags bayrak = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
+                    UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
+                int kn = v.kose.Count;
+                if (v.tampon4 != null) { hm.SetVertexBufferParams(kn, Duzen4); hm.SetVertexBufferData(v.tampon4, 0, 0, kn, 0, bayrak); }
+                else { hm.SetVertexBufferParams(kn, Duzen2); hm.SetVertexBufferData(v.tampon2, 0, 0, kn, 0, bayrak); }
+                if (v.indeks32 != null)
+                {
+                    hm.SetIndexBufferParams(v.indeks32.Length, UnityEngine.Rendering.IndexFormat.UInt32);
+                    hm.SetIndexBufferData(v.indeks32, 0, 0, v.indeks32.Length, bayrak);
+                }
+                else
+                {
+                    hm.SetIndexBufferParams(v.indeks16.Length, UnityEngine.Rendering.IndexFormat.UInt16);
+                    hm.SetIndexBufferData(v.indeks16, 0, 0, v.indeks16.Length, bayrak);
+                }
+                hm.subMeshCount = v.altlar.Length;
+                for (int i = 0; i < v.altlar.Length; i++) hm.SetSubMesh(i, v.altlar[i], bayrak);
+                hm.bounds = v.sinir;
+                malzemeAdlari = new List<string>(v.malzemeAdlari);
+                v.tampon2 = null; v.tampon4 = null; v.indeks16 = null; v.indeks32 = null;   // bellek: kopyalandı
+                MeshKurMs += sw.Elapsed.TotalMilliseconds;
+                return hm;
+            }
             if (!v.hazir) RenkBirlestir(v);   // u136: yalnız rengi farklı yüzey malzemeleri tek malzemede (renk köşede)
             var mesh = new Mesh { name = v.ad };
             if (v.kose.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -2164,6 +2220,62 @@ namespace KuryeTycoon
             v.normal = normal;
             v.sinir = sinir;
             v.hazir = true;
+            TamponHazirla(v);
+        }
+
+        /// <summary>u138: köşeleri tek dizide iç içe, indeksleri tek dizide toplar; alt mesh tanımları (sınırlarıyla).</summary>
+        static void TamponHazirla(MeshVeri v)
+        {
+            int n = v.kose.Count;
+            if (n == 0 || v.renk == null || v.renk.Count != n || v.uv1 == null || v.uv1.Count != n) return;
+            bool d4 = v.uv0a != null;
+            if (d4 ? v.uv0a.Count != n : v.uv0 == null || v.uv0.Count != n) return;
+            if (d4)
+            {
+                var t = new KoseD4[n];
+                for (int i = 0; i < n; i++) t[i] = new KoseD4 { p = v.kose[i], n = v.normal[i], c = v.renk[i], uv0 = v.uv0a[i], uv1 = v.uv1[i] };
+                v.tampon4 = t;
+            }
+            else
+            {
+                var t = new KoseD2[n];
+                for (int i = 0; i < n; i++) t[i] = new KoseD2 { p = v.kose[i], n = v.normal[i], c = v.renk[i], uv0 = v.uv0[i], uv1 = v.uv1[i] };
+                v.tampon2 = t;
+            }
+            int toplam = 0;
+            foreach (var l in v.ucgen) toplam += l != null ? l.Count : 0;
+            bool buyuk = n > 65535;
+            int[] i32 = buyuk ? new int[toplam] : null;
+            ushort[] i16 = buyuk ? null : new ushort[toplam];
+            var altlar = new UnityEngine.Rendering.SubMeshDescriptor[v.ucgen.Count];
+            int bas = 0;
+            for (int s = 0; s < v.ucgen.Count; s++)
+            {
+                var l = v.ucgen[s];
+                int say = l != null ? l.Count : 0;
+                int kmin = int.MaxValue, kmax = -1;
+                Vector3 bmin = Vector3.zero, bmax = Vector3.zero;
+                for (int i = 0; i < say; i++)
+                {
+                    int k = l[i];
+                    if (buyuk) i32[bas + i] = k; else i16[bas + i] = (ushort)k;
+                    if (k < kmin) kmin = k;
+                    if (k > kmax) kmax = k;
+                    var p = v.kose[k];
+                    if (i == 0) { bmin = bmax = p; } else { bmin = Vector3.Min(bmin, p); bmax = Vector3.Max(bmax, p); }
+                }
+                var d = new UnityEngine.Rendering.SubMeshDescriptor(bas, say, MeshTopology.Triangles);
+                if (say > 0)
+                {
+                    d.firstVertex = kmin;
+                    d.vertexCount = kmax - kmin + 1;
+                    var b = new Bounds(); b.SetMinMax(bmin, bmax);
+                    d.bounds = b;
+                }
+                altlar[s] = d;
+                bas += say;
+            }
+            v.indeks16 = i16; v.indeks32 = i32; v.altlar = altlar;
         }
 
         // ---------------------------------------------------------------- birleşik malzeme (u136)
