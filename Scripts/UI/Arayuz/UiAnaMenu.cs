@@ -63,6 +63,13 @@ namespace KuryeTycoon
             bool onIsitBitti = false;
             amMenu.schedule.Execute(() => { if (!onIsitBitti) onIsitBitti = AtolyeUretici.OnIsitAdim(3.0); })
                   .StartingIn(300).Every(0).Until(() => onIsitBitti);
+            // u146: ilk açılışta (önbellek boş) bina modelleri menüdeyken hazırlanır: ilerleme menünün altında
+            var isitYazi = U.Yazi(orta, "", "anamenu-isitma");
+            amMenu.schedule.Execute(() =>
+            {
+                bool sur = AtolyeUretici.IsitmaSuruyor && AtolyeUretici.IsitmaHesaplanan > 0;
+                U.Metin(isitYazi, sur ? $"İlk açılış: şehir modelleri hazırlanıyor… %{AtolyeUretici.IsitmaIlerleme * 100f:0} (beklemeden de başlayabilirsin)" : "");
+            }).StartingIn(500).Every(250);
             U.Yazi(amMenu, DebugReport.CodeVersion, "anamenu-surum");
 
             // 2) Kayıtlar
@@ -226,8 +233,19 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ayarlar ekranı
 
+        static readonly string[] SehirTuruAdlari = { "Organik", "Izgara (eski)" };
+
         void AyarlarIcerik(Yazici y)
         {
+            // u146: şehir türü (organik varsayılan). Kayıtlar türe göre ayrı tutulur: liste yenilenir.
+            y.Bolum("Şehir", "Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. " +
+                             "Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür.");
+            y.Secim(SehirTuruAdlari, SehirPlani.Aktif ? 0 : 1, v =>
+            {
+                SehirPlani.Ayarla(v == 0);
+                setupSaveChecked = false;
+                kurKayitImza = null;
+            });
             y.Bolum("Ses");
             y.Onay("Sesler (teslimat, bildirim, kilometre taşı)", GameSounds.Enabled, v => GameSounds.Enabled = v);
             if (GameSounds.Enabled)

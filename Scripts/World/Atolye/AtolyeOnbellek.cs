@@ -24,7 +24,7 @@ namespace KuryeTycoon
         public static bool Acik = true;
         /// <summary>Bina üretim kodunun sürümü: AtolyeKurucu'nun ürettiği mesh değişince artır (önbellek geçersiz olur).</summary>
         public const int UreticiSurum = 1;
-        const int Surum = 1;          // dosya biçimi
+        const int Surum = 2;          // dosya biçimi (u146: 2 = köşe ve indeks baytları karıştırılmış, indeksler fark olarak)
         const uint Imza = 0x4B54414F; // "OATK"
 
         static string klasor;
@@ -88,6 +88,12 @@ namespace KuryeTycoon
                 foreach (char c in s) { h ^= c; h *= 1099511628211UL; }
             return h.ToString("x16");
         }
+
+        /// <summary>u146: önbellekte bulunamayan (hesaplanan) şablon sayısı (yükleme ekranı "ilk açılış" notu).</summary>
+        public static int Kacan => kacan;
+
+        /// <summary>u146: anahtarın dosyası var mı (iş parçacığından çağrılabilir).</summary>
+        public static bool Var(string anahtar) => anahtar != null && klasor != null && File.Exists(Path.Combine(klasor, anahtar));
 
         public static string Durum => $"önbellekten {okunan} ({okunanBayt / (1024 * 1024)} MB), yazılan {yazilan} ({yazilanBayt / (1024 * 1024)} MB), kaçan {kacan}";
 
@@ -158,13 +164,56 @@ namespace KuryeTycoon
             int koseBoy = kn * (d4 ? Marshal.SizeOf<AtolyeKurucu.KoseD4>() : Marshal.SizeOf<AtolyeKurucu.KoseD2>());
             v.yerelD4 = d4; v.yerelKoseSayisi = kn;
             v.yerelKose = new Unity.Collections.NativeArray<byte>(koseBoy, Unity.Collections.Allocator.Persistent, Unity.Collections.NativeArrayOptions.UninitializedMemory);
-            Doldur(r, v.yerelKose.AsSpan());
+            KarisikOku(r, v.yerelKose.AsSpan(), koseBoy / Math.Max(1, kn));
             bool i32 = r.ReadBoolean();
             int ixn = r.ReadInt32();
             v.yerelI32 = i32; v.yerelIndeksSayisi = ixn;
             v.yerelIndeks = new Unity.Collections.NativeArray<byte>(ixn * (i32 ? 4 : 2), Unity.Collections.Allocator.Persistent, Unity.Collections.NativeArrayOptions.UninitializedMemory);
-            Doldur(r, v.yerelIndeks.AsSpan());
+            var ix = v.yerelIndeks.AsSpan();
+            KarisikOku(r, ix, i32 ? 4 : 2);
+            // fark olarak yazılmıştı: toplam alınır (taşma kasıtlı)
+            if (i32) { var a = MemoryMarshal.Cast<byte, int>(ix); for (int i = 1; i < a.Length; i++) a[i] = unchecked(a[i] + a[i - 1]); }
+            else { var a = MemoryMarshal.Cast<byte, ushort>(ix); for (int i = 1; i < a.Length; i++) a[i] = unchecked((ushort)(a[i] + a[i - 1])); }
             return v;
+        }
+
+        // u146: köşe dizisinin baytları "adım" (köşe boyu) kadar gruba ayrılıp sırayla yazılır (önce bütün köşelerin 0. baytı,
+        // sonra 1. ...): benzer baytlar yan yana gelir, Deflate ~%40 daha iyi sıkıştırır. Kayıpsız.
+        [ThreadStatic] static byte[] gecici;
+        static byte[] GeciciAl(int n)
+        {
+            if (gecici == null || gecici.Length < n) gecici = new byte[Math.Max(n, 1 << 20)];
+            return gecici;
+        }
+
+        static void KarisikOku(BinaryReader r, Span<byte> hedef, int adim)
+        {
+            int boy = hedef.Length;
+            if (boy == 0) return;
+            if (adim <= 1) { Doldur(r, hedef); return; }
+            var t = GeciciAl(boy);
+            Doldur(r, t.AsSpan(0, boy));
+            int n = boy / adim;
+            for (int j = 0; j < adim; j++)
+            {
+                int k = j * n;
+                for (int i = 0; i < n; i++) hedef[i * adim + j] = t[k + i];
+            }
+        }
+
+        static void KarisikYaz(BinaryWriter w, ReadOnlySpan<byte> veri, int adim)
+        {
+            int boy = veri.Length;
+            if (boy == 0) return;
+            if (adim <= 1) { w.Write(veri); return; }
+            var t = GeciciAl(boy);
+            int n = boy / adim;
+            for (int j = 0; j < adim; j++)
+            {
+                int k = j * n;
+                for (int i = 0; i < n; i++) t[k + i] = veri[i * adim + j];
+            }
+            w.Write(t, 0, boy);
         }
 
         static void Doldur(BinaryReader r, Span<byte> hedef)
@@ -211,7 +260,7 @@ namespace KuryeTycoon
                 long boy;
                 using (var fs = new FileStream(gecici, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
                 {
-                    using (var ds = new DeflateStream(fs, System.IO.Compression.CompressionLevel.Fastest, true))
+                    using (var ds = new DeflateStream(fs, System.IO.Compression.CompressionLevel.Optimal, true))
                     using (var w = new BinaryWriter(new BufferedStream(ds, 1 << 16)))
                     {
                         w.Write(Imza); w.Write(Surum);
@@ -258,12 +307,23 @@ namespace KuryeTycoon
             }
             bool d4 = v.tampon4 != null;
             w.Write(d4);
-            if (d4) { w.Write(v.tampon4.Length); w.Write(MemoryMarshal.AsBytes(v.tampon4.AsSpan())); }
-            else { w.Write(v.tampon2.Length); w.Write(MemoryMarshal.AsBytes(v.tampon2.AsSpan())); }
+            if (d4) { w.Write(v.tampon4.Length); KarisikYaz(w, MemoryMarshal.AsBytes(v.tampon4.AsSpan()), Marshal.SizeOf<AtolyeKurucu.KoseD4>()); }
+            else { w.Write(v.tampon2.Length); KarisikYaz(w, MemoryMarshal.AsBytes(v.tampon2.AsSpan()), Marshal.SizeOf<AtolyeKurucu.KoseD2>()); }
             bool i32 = v.indeks32 != null;
             w.Write(i32);
-            if (i32) { w.Write(v.indeks32.Length); w.Write(MemoryMarshal.AsBytes(v.indeks32.AsSpan())); }
-            else { w.Write(v.indeks16.Length); w.Write(MemoryMarshal.AsBytes(v.indeks16.AsSpan())); }
+            // indeksler fark olarak (ardışık üçgenler yakın köşeleri kullanır: farklar küçük, iyi sıkışır)
+            if (i32)
+            {
+                var a = v.indeks32; var f = new int[a.Length];
+                for (int i = 0; i < a.Length; i++) f[i] = i == 0 ? a[0] : unchecked(a[i] - a[i - 1]);
+                w.Write(a.Length); KarisikYaz(w, MemoryMarshal.AsBytes(f.AsSpan()), 4);
+            }
+            else
+            {
+                var a = v.indeks16; var f = new ushort[a.Length];
+                for (int i = 0; i < a.Length; i++) f[i] = i == 0 ? a[0] : unchecked((ushort)(a[i] - a[i - 1]));
+                w.Write(a.Length); KarisikYaz(w, MemoryMarshal.AsBytes(f.AsSpan()), 2);
+            }
         }
 
         static void PlanYaz(BinaryWriter w, AtolyeKurucu.IcPlani p)

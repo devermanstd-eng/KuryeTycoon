@@ -126,7 +126,7 @@ namespace KuryeTycoon
         static readonly Tarla[] BosTarla = new Tarla[0];
         static readonly Yer[] BosYer = new Yer[0];
 
-        /// <summary>Organik şehir açık mı? (Plan dosyası varsa ve ayar açıksa.)</summary>
+        /// <summary>Organik şehir açık mı? (Plan dosyası varsa ve ayar açıksa; u146'dan beri varsayılan açık.)</summary>
         public static bool Aktif
         {
             get
@@ -134,9 +134,13 @@ namespace KuryeTycoon
                 if (!aktifOkundu)
                 {
                     aktifOkundu = true;
-                    // u144: derlenmiş oyunda "-organik" komut satırı (Kurye Tycoon > Windows derlemesi editördeki ayarı geçirir)
-                    bool arg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-organik") >= 0;
-                    aktif = (arg || PlayerPrefs.GetInt(Anahtar, 0) == 1) && Yukle();
+                    // u146: organik şehir varsayılan (ızgara şehir ana menü > Ayarlar > Şehir'den seçilir). Komut satırı ayarı ezer:
+                    // "-organik" / "-izgara" (Kurye Tycoon > Windows derlemesi editördeki ayarı geçirir)
+                    var argv = System.Environment.GetCommandLineArgs();
+                    bool istek = System.Array.IndexOf(argv, "-organik") >= 0 ? true
+                               : System.Array.IndexOf(argv, "-izgara") >= 0 ? false
+                               : PlayerPrefs.GetInt(Anahtar, 1) == 1;
+                    aktif = istek && Yukle();
                 }
                 return aktif;
             }

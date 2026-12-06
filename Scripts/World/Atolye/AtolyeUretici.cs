@@ -65,6 +65,7 @@ namespace KuryeTycoon
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
             onMetinler = null; onTasarimlar = null; onSira = 0; onCevreIsler = null; onCevreGorev = null;   // u142
+            isitmaDur = true; onbellekIsitma = null; isitilan = isitToplam = isitHesaplanan = 0;   // u146
         }
 
         /// <summary>Şablonları atar: tasarım ya da parça kütüphanesi değiştiyse sonraki istekte yeniden kurulur (editör).</summary>
@@ -160,6 +161,56 @@ namespace KuryeTycoon
         // Şehir kurulurken (City3D.LoadPack) ~1,3 sn: bütün bina tasarımlarının okunması (~0,45 sn) ve çevre modellerinin
         // (ağaç, çalı, donatı, nehir öğesi) hesabı (~0,8 sn). Oyuncu ana menüdeyken tasarımlar karede birkaç ms okunur, çevre
         // modellerinin ham mesh hesabı arka plan iş parçacığında yapılır; şehir kurulunca yalnız kalan iş (Mesh, GameObject).
+        // ---------------------------------------------------------------- u146: ilk açılışta menüde önbellek ısıtma
+        // Önbellek boşken (ilk açılış, UreticiSurum değişince) bina şablonlarının ham mesh hesabı ana menüdeyken arka planda yapılır
+        // ve diske yazılır (çekirdeklerin ikisi boş bırakılır). Oyun başlayınca durur; kalanları yükleme ekranı hesaplar.
+        static Task onbellekIsitma;
+        static volatile bool isitmaDur;
+        static int isitilan, isitToplam;
+
+        /// <summary>Menüde önbellek ısıtması sürüyor mu; sürüyorsa ilerleme (0–1).</summary>
+        public static bool IsitmaSuruyor => onbellekIsitma != null && !onbellekIsitma.IsCompleted;
+        public static float IsitmaIlerleme => isitToplam <= 0 ? 1f : isitilan / (float)isitToplam;
+        /// <summary>Isıtmada gerçekten hesaplanan (önbellekte olmayan) şablon sayısı.</summary>
+        public static int IsitmaHesaplanan => isitHesaplanan;
+        static int isitHesaplanan;
+
+        /// <summary>Oyun başlarken çağrılır: menüdeki önbellek ısıtması durur (yükleme kendi hesabını yapar).</summary>
+        public static void OnbellekIsitmayiDurdur() { isitmaDur = true; }
+
+        static void OnbellekIsitBaslat(List<(string metin, string kaynak)> metinler, List<BinaTasarimi> tasarimlar)
+        {
+            if (onbellekIsitma != null || !IsParcacigiVar || metinler == null || tasarimlar == null || !AtolyeOnbellek.Hazirla()) return;
+            var isler = new List<(string metin, BinaTasarimi t)>();
+            for (int i = 0; i < tasarimlar.Count && i < metinler.Count; i++)
+            {
+                var t = tasarimlar[i];
+                if (t == null || (t.bloklar.Count == 0 && t.susler.Count == 0)) continue;
+                isler.Add((metinler[i].metin, t));
+            }
+            isitmaDur = false; isitilan = 0; isitHesaplanan = 0; isitToplam = isler.Count;
+            int cekirdek = Mathf.Max(1, SystemInfo.processorCount - 2);
+            onbellekIsitma = Task.Run(() =>
+            {
+                var po = new ParallelOptions { MaxDegreeOfParallelism = cekirdek };
+                Parallel.ForEach(isler, po, (is_, durum) =>
+                {
+                    if (isitmaDur) { durum.Stop(); return; }
+                    try
+                    {
+                        string a = AtolyeOnbellek.Anahtar(is_.metin, "");
+                        if (a != null && !AtolyeOnbellek.Var(a))
+                        {
+                            AtolyeOnbellek.Yaz(a, AtolyeKurucu.HamKur(is_.t, true));
+                            System.Threading.Interlocked.Increment(ref isitHesaplanan);
+                        }
+                    }
+                    catch (System.Exception) { }   // ısıtma isteğe bağlı: hata olursa şablon yüklemede hesaplanır
+                    System.Threading.Interlocked.Increment(ref isitilan);
+                });
+            });
+        }
+
         static List<(string metin, string kaynak)> onMetinler;
         static List<BinaTasarimi> onTasarimlar;
         static int onSira;
@@ -197,6 +248,7 @@ namespace KuryeTycoon
                 while (onSira < onMetinler.Count && sw.Elapsed.TotalMilliseconds < butceMs)
                     onTasarimlar.Add(AtolyeKurucu.TasarimOku(onMetinler[onSira++].metin));
                 if (onSira < onMetinler.Count) return false;
+                OnbellekIsitBaslat(onMetinler, onTasarimlar);   // u146
             }
             return onCevreGorev == null || onCevreGorev.IsCompleted;
         }

@@ -28,6 +28,8 @@ namespace KuryeTycoon
         int bekleKare;
         float baslangic, dolmaBaslangic;
         bool saatDurdu, eskiDurgun;
+        int kacanBas;
+        int gcBasSayi;   // yükleme sırasındaki çöp toplama sayısı (Console)
         Camera kamera;
         int eskiMaske;        // perde açıkken şehir çizilmez (perde opak): kareler kısalır, şehir işleri daha çabuk biter
         bool maskeKapali;     // (-1 "her şey" demek: ayrı bayrak)
@@ -56,6 +58,8 @@ namespace KuryeTycoon
         {
             is_ = a;
             asama = Asama.Bekle;
+            AtolyeUretici.OnbellekIsitmayiDurdur();   // u146: menüdeki önbellek ısıtması yüklemeyle yarışmasın
+            kacanBas = AtolyeOnbellek.Kacan;
             bekleKare = 3;   // panel kurulsun ve perde en az bir kez çizilsin
             baslangic = Time.realtimeSinceStartup;
             Kur();
@@ -79,12 +83,15 @@ namespace KuryeTycoon
                 City3D.AcilisHizli = true;
                 kamera = Camera.main;
                 if (kamera != null) { eskiMaske = kamera.cullingMask; kamera.cullingMask = 0; maskeKapali = true; }
+                gcBasSayi = System.GC.CollectionCount(0);
                 return;
             }
             if (asama == Asama.Doluyor)
             {
                 float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
-                Yaz("Şehir dolduruluyor…", 0.5f + 0.5f * p);
+                // u146: önbellek boşsa (ilk açılış) bina modelleri hesaplanıyor: uzun sürer, oyuncu bilsin
+                bool ilk = AtolyeOnbellek.Kacan - kacanBas > 30;
+                Yaz(ilk ? "İlk açılış: şehir modelleri hazırlanıyor… (yalnız bir kez, sonraki açılışlar kısa)" : "Şehir dolduruluyor…", 0.5f + 0.5f * p);
                 if (p >= 1f || Time.realtimeSinceStartup - dolmaBaslangic > EnUzunDolmaSn) Kapat();
             }
         }
@@ -93,7 +100,7 @@ namespace KuryeTycoon
         {
             if (asama == Asama.Doluyor)
                 Debug.Log($"Kurye Tycoon · yükleme ekranı: {Time.realtimeSinceStartup - baslangic:0.0} sn " +
-                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn)");
+                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi})");
             asama = Asama.Yok;
             City3D.AcilisHizli = false;
             if (kamera != null && maskeKapali) kamera.cullingMask = eskiMaske;

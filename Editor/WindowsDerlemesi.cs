@@ -9,7 +9,7 @@ namespace KuryeTycoon.EditorTools
     /// <summary>
     /// u144: derlenmiş oyunu denemek için Windows derlemesi. Derleme profili gerekmez (Unity 6'da File > Build And Run profil
     /// ister, profil dosyası projeye yazılır). Çıktı proje klasöründe "Derleme/KuryeTycoon.exe" (repo dışı); bitince oyun açılır.
-    /// Editörde organik şehir açıksa oyun "-organik" ile başlar. Oyunun günlüğü: %USERPROFILE%/AppData/LocalLow/DefaultCompany/KuryeTycoon/Player.log (kayıtlar editörle ortak).
+    /// Oyun editördeki şehir ayarıyla başlar ("-organik" / "-izgara"). Oyunun günlüğü: %USERPROFILE%/AppData/LocalLow/DefaultCompany/KuryeTycoon/Player.log (kayıtlar editörle ortak).
     /// </summary>
     static class WindowsDerlemesi
     {
@@ -40,7 +40,7 @@ namespace KuryeTycoon.EditorTools
             Debug.Log($"Kurye Tycoon · derleme: {o.result}, {o.totalTime.TotalSeconds:0} sn, {o.totalSize / (1024 * 1024)} MB, " +
                       $"{o.totalErrors} hata → {yol}");
             // organik şehir editörde PlayerPrefs ayarı: derlenmiş oyuna komut satırıyla geçer (SehirPlani.Aktif)
-            if (o.result == BuildResult.Succeeded) System.Diagnostics.Process.Start(yol, SehirPlani.Aktif ? "-organik" : "");
+            if (o.result == BuildResult.Succeeded) System.Diagnostics.Process.Start(yol, SehirPlani.Aktif ? "-organik" : "-izgara");
         }
     }
 }
