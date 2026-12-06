@@ -274,7 +274,7 @@ def ic_oynat():
 
 
 def ic_ay():
-    """Gece: hilal ve kucuk yildiz."""
+    """Gece: egik hilal ve altinda kucuk bulut (yildiz yok: bayraga benzemesin)."""
     pts = []
     for i in range(40):            # dis yay
         a = math.radians(40 + 280 * i / 39)
@@ -282,8 +282,13 @@ def ic_ay():
     for i in range(40):            # ic yay (ters yonde)
         a = math.radians(320 - 280 * i / 39)
         pts.append((0.40 + 0.70 * math.cos(a) * 0.98, 0.70 * math.sin(a) * 0.86))
-    prism(pts, 0.40, M('gold', 0.22, 0.7), bevel=0.10, seg=5)
-    prism(star_pts(0.24, 0.10), 0.14, M('yellow', 0.2, 0.8, 0.6), loc=(0.72, -0.10, 0.62), bevel=0.03)
+    t = math.radians(-35)          # hilalin agzi sag uste baksin
+    pts = [(x * math.cos(t) - z * math.sin(t), x * math.sin(t) + z * math.cos(t)) for x, z in pts]
+    prism(pts, 0.40, M('gold', 0.22, 0.7), loc=(-0.08, 0, 0.12), bevel=0.10, seg=5)
+    bl = M('white', 0.35, 0.3)
+    for (x, z, r) in ((0.30, -0.62, 0.26), (0.58, -0.56, 0.32), (0.86, -0.66, 0.22)):
+        sph(r, bl, (x, -0.30, z))
+    box((0.74, 0.40, 0.18), bl, (0.58, -0.30, -0.78), bevel=0.09, seg=4)
     return (-0.12, 0.0, 0.10)
 
 
