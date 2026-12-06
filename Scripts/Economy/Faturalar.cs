@@ -558,25 +558,24 @@ namespace KuryeTycoon
                     Kapat(f, kk, true);
                 });
             }
-            ev.Add($"İflas et (+{BekleyenTecrube} tecrübe puanı)", () => IflasEt(true));
+            ev.Add($"İflas et (+{BekleyenTecrube} tecrübe puanı)", () => IflasEt(true, f));
             EventManager.I.Push(ev);
         }
 
         // ------------------------------------------------------------------ iflas ve satış
 
-        /// <summary>Döngüyü iflasla kapatır: tecrübe kalıcı olur, kayıt silinir, kurulum ekranına dönülür.</summary>
-        public void IflasEt(bool zorunlu)
+        /// <summary>
+        /// Döngüyü iflasla kapatır. u133: tecrübe, kayıt silme ve ekranlar IflasAkisi'nde (özet → kalır/gider → pano → yeni şirket;
+        /// ana menüye dönülmez). odenemeyen: haczedilen fatura (zorunlu iflasta).
+        /// </summary>
+        public void IflasEt(bool zorunlu, Fatura odenemeyen = null)
         {
             if (TestModu.Aktif) { TestIflas(zorunlu); return; }   // u83: testte kayıt silinmez, oyun sürer
-            long p = Tecrube.DonguyuKapat(OdenenDongu, BuyukHedefler.Puan, BorcOdenen, true);
-            SaveSystem.DeleteSlot(SaveSystem.Slot);
-            EventManager.I.Push(new GameEvent(zorunlu ? "İflas" : "İflas başvurusu",
-                $"{CompanyProfile.Name} kapandı. Bu döngüde {OdenenSayi} fatura ödedin, toplam {Ft(OdenenDongu)}.\n\n" +
-                $"Kalıcı tecrübe: +{p} puan (toplam {Tecrube.Veri.puan}). Kurulum ekranında rozetlere ve marka geliştirmelerine harca; " +
-                "yeni şirket daha güçlü başlar ve bir sonraki döngüde daha çok fatura ödersin.")
-                .Ozet("Tecrübe", $"+{p}", 1).Ozet("Döngü", $"{Tecrube.Veri.dongu}.", 0)
-                .Gorunum("donusum", new long[] { OdenenSayi, OdenenDongu, p, Tecrube.Veri.puan, Tecrube.Veri.dongu })
-                .Add("Yeni döngüye başla", () => { Tecrube.PanoyuAc = true; GameBootstrap.Restart(); }));
+            string neden = zorunlu && odenemeyen != null
+                ? $"{odenemeyen.no}. fatura ({odenemeyen.ad}, {Ft(odenemeyen.tutar)}) ödenemedi: haciz geldi, kasa yetmedi"
+                : zorunlu ? "bir fatura ödenemedi: haciz geldi, kasa yetmedi"
+                : "iflas başvurusunu kendin yaptın";
+            IflasAkisi.Baslat(neden, odenemeyen, zorunlu);
         }
 
         /// <summary>Şirket satışı (Marka.Sat): döngü kapanır, satış puanı da tecrübeye eklenir.</summary>

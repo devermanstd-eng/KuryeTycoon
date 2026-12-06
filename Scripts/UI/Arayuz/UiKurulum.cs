@@ -47,6 +47,7 @@ namespace KuryeTycoon
         bool kurulumV2;   // kurulum ekranı hangi görünümle kuruldu
         Yazici ky;                   // yalnız geliştirici testi penceresinin içeriği
         int setupSenaryo;            // oyun türü (Senaryo.Tur)
+        bool iflasAyarYuklendi;      // u133
         int setupAnlatici = 1;       // olay anlatıcısı (Anlatici.Tur), varsayılan Klasik
 
         readonly List<KurVurgu> kurVurgular = new List<KurVurgu>();
@@ -99,6 +100,20 @@ namespace KuryeTycoon
                 kurulumDoc = go.AddComponent<UIDocument>();
                 kurulumDoc.panelSettings = kurulumPanel;
                 go.SetActive(true);
+            }
+            // u133: iflastan sonra yeni şirket batanın ayarlarıyla hazır (ad, renkler, zorluk, tür, anlatıcı, yuva). Kök kurulmadan önce:
+            // ad kutusu değerini kurulurken alır.
+            if (IflasAkisi.AyarVar && !iflasAyarYuklendi)
+            {
+                iflasAyarYuklendi = true;
+                companyName = IflasAkisi.Ad;
+                primary = IflasAkisi.Ana;
+                secondary = IflasAkisi.Ikinci;
+                setupDifficulty = (DifficultyLevel)IflasAkisi.Zorluk;
+                setupDifficultyLoaded = true;
+                setupSenaryo = IflasAkisi.Senaryo_;
+                setupAnlatici = IflasAkisi.Anlatici_;
+                if (IflasAkisi.Yuva >= 0) newGameSlot = IflasAkisi.Yuva;
             }
             if (kurulumKok == null && !KurulumKokKur()) return;   // panel bir sonraki karede hazır olur
             if (Tecrube.PanoyuAc)

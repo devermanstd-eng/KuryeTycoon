@@ -122,6 +122,14 @@ namespace KuryeTycoon
             var basliklar = U.Gecirgen(ust, "kolon");
             U.Kalin(basliklar, $"Rozet panosu · {Tecrube.Yuva + 1}. yuva", "pano-baslik");   // u98: her yuvanın kendi tecrübesi
             U.Yazi(basliklar, "Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır.", "pano-baslik-alt");
+            // u133: iflastan gelindiyse batma nedeni ve bir öneri (IflasAkisi)
+            var iflas = IflasAkisi.Son;
+            if (iflas != null)
+            {
+                var (oneriAd, oneriNeden) = IflasAkisi.Oneri();
+                string satir = $"Seni batıran: {iflas.neden}." + (oneriAd.Length > 0 ? $" Önerilen: {oneriAd} ({oneriNeden})." : "");
+                U.Renk(U.Kalin(basliklar, satir, "pano-baslik-alt"), U.Hardal);
+            }
             var hap = U.Gecirgen(ust, "masa-hap", "pano-hap");
             U.Simge(hap, Icons.Kind.Star, Color.white, 22f);
             U.Kalin(hap, v.puan.ToString(), "masa-hap-yazi");
@@ -198,7 +206,19 @@ namespace KuryeTycoon
                                     }, "ilk", panoSifirlaOnay ? "tehlike" : null);
             sifirla.SetEnabled(harcanan > 0);
             U.Gecirgen(alt, "esnek");
-            MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
+            if (IflasAkisi.Son != null)
+            {
+                // u133: iflas akışının 4. adımı. Aynı ad, renk ve ayarlarla tek tıkla yeni şirket; ya da kurulum ekranında değiştir.
+                MasaDugme(alt, "Adı ve rengi değiştir", "kurulum ekranı", () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; });
+                MasaDugme(alt, "Hemen başla", $"{companyName} · {v.dongu}. döngü", () =>
+                {
+                    if (!MasaTikSerbest()) return;
+                    panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva;
+                    KurulumBasla();
+                }, "vurgu");
+            }
+            else
+                MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
 
             // Bilgi kartı (üstüne gelince)
             panoIpucu = U.Gecirgen(panoPerde, "pano-ipucu");

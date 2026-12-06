@@ -159,6 +159,7 @@ namespace KuryeTycoon
         public bool LoadGame()
         {
             if (Started) return false;
+            IflasAkisi.Bitti();
             var d = SaveSystem.ReadSave();
             if (d == null)
             {
@@ -259,6 +260,7 @@ namespace KuryeTycoon
         public void StartGame()
         {
             if (Started) return;
+            IflasAkisi.Bitti();   // u133: iflas akışı yeni şirketle biter
 
             Denge.Sifirla();
             Anlatici.Sifirla();
