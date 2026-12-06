@@ -216,12 +216,18 @@ namespace KuryeTycoon
             w.Write(t, 0, boy);
         }
 
+        // u149: okuma sabit bir tampondan: Mono'nun DeflateStream'i Read(Span) çağrısında her okuma için okunan boyda yeni bir dizi
+        // ayırıyordu (binlerce şablonun bütün köşe verisi kadar çöp; yükleme ekranında GB'larca).
+        [ThreadStatic] static byte[] okumaTamponu;
+
         static void Doldur(BinaryReader r, Span<byte> hedef)
         {
+            var t = okumaTamponu ?? (okumaTamponu = new byte[1 << 16]);
             while (hedef.Length > 0)
             {
-                int n = r.Read(hedef);
+                int n = r.Read(t, 0, Math.Min(t.Length, hedef.Length));
                 if (n <= 0) throw new EndOfStreamException();
+                t.AsSpan(0, n).CopyTo(hedef);
                 hedef = hedef.Slice(n);
             }
         }

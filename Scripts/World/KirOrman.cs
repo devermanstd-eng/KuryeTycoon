@@ -165,8 +165,10 @@ namespace KuryeTycoon
         {
             int kart = k.v.Count / 4;
             if (kart < UzakAdim * 2) return;
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector4>(); var mk = new List<Vector3>();
-            var c = new List<Color32>(); var t = new List<int>();
+            // u149: listeler baştan doğru boyda (büyürken kopyalanmasın: 577 parça, ~4 milyon köşe)
+            int kk = (kart + UzakAdim - 1) / UzakAdim * 4;
+            var v = new List<Vector3>(kk); var n = new List<Vector3>(kk); var uv = new List<Vector4>(kk); var mk = new List<Vector3>(kk);
+            var c = new List<Color32>(kk); var t = new List<int>(kk / 4 * 6);
             for (int i = 0; i < kart; i += UzakAdim)
             {
                 int a = i * 4;

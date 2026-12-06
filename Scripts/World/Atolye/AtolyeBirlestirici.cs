@@ -63,11 +63,30 @@ namespace KuryeTycoon
             internal Matrix4x4 ters;   // taşıyıcının ters dönüşümü (ana iş parçacığında hesaplanır)
         }
 
-        /// <summary>Hesabın sonucu: bir ya da birkaç mesh'in köşe dizileri.</summary>
+        /// <summary>u149: birleşik mesh'in bir köşesi (GPU tamponuyla aynı düzen: konum, normal, renk, uv0, uv1).</summary>
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        internal struct Kose
+        {
+            public Vector3 p, n;
+            public Color32 c;
+            public Vector4 u0;
+            public Vector3 u1;
+        }
+
+        static readonly VertexAttributeDescriptor[] KoseDuzeni =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 3),
+        };
+
+        /// <summary>Hesabın sonucu: bir ya da birkaç mesh'in köşe ve indeks dizileri (ilk kn / tn eleman geçerli).</summary>
         public class Sonuc
         {
-            internal readonly List<(Vector3[] v, Vector3[] n, Color32[] c, Vector4[] u0, Vector3[] u1, int[] t)> parcalar =
-                new List<(Vector3[], Vector3[], Color32[], Vector4[], Vector3[], int[])>();
+            // u149: GPU tamponuna doğrudan yazılacak düzende (eskiden beş ayrı liste, ToArray ve RecalculateBounds)
+            internal readonly List<(Kose[] v, int kn, int[] t, ushort[] t16, int tn, Bounds b)> parcalar = new List<(Kose[], int, int[], ushort[], int, Bounds)>();
         }
 
         public static Hazirlik Hazirla(Material malzeme, List<Ornek> liste, float olcek)
@@ -94,24 +113,35 @@ namespace KuryeTycoon
             if (h == null || h.liste.Count == 0) return sonuc;
             bool cizgi = h.cizgi;
             var ters = h.ters;
-
-            var V = new List<Vector3>();
-            var N = new List<Vector3>();
-            var C = new List<Color32>();
-            var U0 = new List<Vector4>();
-            var U1 = new List<Vector3>();
-            var T = new List<int>();
             var beyaz = new Color32(255, 255, 255, 255);
             const int Sinir = 300000;
+            // u149: diziler baştan yeterli boyda (köşe sayısı indeks sayısını geçmez): büyürken kopyalanmaz. Eskiden donatıların
+            // birleştirilmesi yükleme ekranında ~1,9 GB çöp üretiyordu (beş liste, büyüme kopyaları, ToArray).
+            int kalanIndeks = 0, enBuyuk = 0;
+            foreach (var ucl in h.uc) { kalanIndeks += ucl.Length; enBuyuk = Mathf.Max(enBuyuk, ucl.Length); }
+            Kose[] K = null; int[] T = null; int kn = 0, tn = 0;
+            Vector3 min = default, max = default;
+            void Ac()
+            {
+                K = new Kose[Mathf.Max(1, Mathf.Min(kalanIndeks, Sinir + enBuyuk))];
+                T = new int[Mathf.Max(1, kalanIndeks < (Sinir + enBuyuk) * 4 ? kalanIndeks : (Sinir + enBuyuk) * 4)];
+                kn = 0; tn = 0;
+                min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            }
+            Ac();
             // kaynak köşe → birleşik köşe; her hesabın kendi dizileri (hesaplar aynı anda çalışabilir)
             var esleler = new Dictionary<Kaynak, (int[] esle, int[] damga)>();
             int damgaNo = 0;
 
             void Bitir()
             {
-                if (T.Count == 0) return;
-                sonuc.parcalar.Add((V.ToArray(), N.ToArray(), C.ToArray(), U0.ToArray(), U1.ToArray(), T.ToArray()));
-                V.Clear(); N.Clear(); C.Clear(); U0.Clear(); U1.Clear(); T.Clear();
+                if (tn == 0) return;
+                var b = new Bounds(); b.SetMinMax(min, max);
+                ushort[] t16 = null;
+                if (kn <= 65000) { t16 = new ushort[tn]; for (int i = 0; i < tn; i++) t16[i] = (ushort)T[i]; }   // küçük indeks (burada, arka planda)
+                sonuc.parcalar.Add((K, kn, t16 == null ? T : null, t16, tn, b));
+                Ac();
             }
 
             for (int oi = 0; oi < h.liste.Count; oi++)
@@ -119,7 +149,9 @@ namespace KuryeTycoon
                 var o = h.liste[oi];
                 var k = h.kaynak[oi];
                 var uc = h.uc[oi];
-                if (V.Count + uc.Length > Sinir) Bitir();
+                if (kn + uc.Length > Sinir) Bitir();
+                if (tn + uc.Length > T.Length) Bitir();   // indeks dizisi doldu (çok tekrar eden köşeli parça)
+                kalanIndeks -= uc.Length;
                 if (!esleler.TryGetValue(k, out var ed)) esleler[k] = ed = (new int[k.v.Length], new int[k.v.Length]);
                 var M = ters * o.m;
                 int damga = ++damgaNo;
@@ -133,12 +165,10 @@ namespace KuryeTycoon
                     if (ed.damga[s] != damga)
                     {
                         ed.damga[s] = damga;
-                        ed.esle[s] = V.Count;
+                        ed.esle[s] = kn;
                         Vector3 p = M.MultiplyPoint3x4(k.v[s]);
-                        V.Add(p);
-                        N.Add(nVar ? M.MultiplyVector(k.n[s]).normalized : Vector3.up);
+                        min = Vector3.Min(min, p); max = Vector3.Max(max, p);
                         Color32 c = cVar ? k.c[s] : beyaz;
-                        C.Add(c);
                         Vector4 u = u0Var ? k.uv0[s] : Vector4.zero;
                         // animasyon sabitleri kopyanın yerine taşınır (AtolyeKurucu.Topla ile aynı anlam)
                         switch (AtolyeKurucu.AlfadanMod(c.a))
@@ -156,16 +186,22 @@ namespace KuryeTycoon
                             }
                             case AtolyeKurucu.AnimKanat:
                                 // u101: açılan kanat birleşik mesh'te açılmaz (sabitleri kopyanın yerine taşınmıyor): durağan köşe olur
-                                c.a = 255; C[C.Count - 1] = c;
+                                c.a = 255;
                                 u.z = 0f; u.w = 0f; break;
                             case AtolyeKurucu.AnimYok:
                                 u.z = 0f; u.w = 0f; break;
                         }
-                        U0.Add(u);
-                        // kalem çizgisi: şeridin öbür ucu da taşınır; yüzeyde uv1 = konum (AtolyeKurucu.MeshYap)
-                        U1.Add(cizgi && u1Var ? M.MultiplyPoint3x4(k.uv1[s]) : p);
+                        K[kn++] = new Kose
+                        {
+                            p = p,
+                            n = nVar ? M.MultiplyVector(k.n[s]).normalized : Vector3.up,
+                            c = c,
+                            u0 = u,
+                            // kalem çizgisi: şeridin öbür ucu da taşınır; yüzeyde uv1 = konum (AtolyeKurucu.MeshYap)
+                            u1 = cizgi && u1Var ? M.MultiplyPoint3x4(k.uv1[s]) : p,
+                        };
                     }
-                    T.Add(ed.esle[s]);
+                    T[tn++] = ed.esle[s];
                 }
             }
             Bitir();
@@ -178,16 +214,26 @@ namespace KuryeTycoon
             var sonuc = new List<GameObject>();
             if (h == null || malzeme == null) return sonuc;
             bool cizgi = malzeme.name.StartsWith("Pastel_Cizgi");
-            foreach (var (v, n, c, u0, u1, t) in h.parcalar)
+            const MeshUpdateFlags Bayrak = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
+            foreach (var (v, kn, t, t16, tn, b) in h.parcalar)
             {
-                var mesh = new Mesh { name = "Atolye_" + ad, indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                mesh.SetVertices(v);
-                mesh.SetNormals(n);
-                mesh.SetColors(c);
-                mesh.SetUVs(0, u0);
-                mesh.SetUVs(1, u1);
-                mesh.SetTriangles(t, 0);
-                mesh.RecalculateBounds();
+                // u149: tek seferde GPU tamponuna (eskiden beş SetXxx(List), SetTriangles ve RecalculateBounds)
+                var mesh = new Mesh { name = "Atolye_" + ad };
+                mesh.SetVertexBufferParams(kn, KoseDuzeni);
+                mesh.SetVertexBufferData(v, 0, 0, kn, 0, Bayrak);
+                if (t16 == null)
+                {
+                    mesh.SetIndexBufferParams(tn, IndexFormat.UInt32);
+                    mesh.SetIndexBufferData(t, 0, 0, tn, Bayrak);
+                }
+                else
+                {
+                    mesh.SetIndexBufferParams(tn, IndexFormat.UInt16);
+                    mesh.SetIndexBufferData(t16, 0, 0, tn, Bayrak);
+                }
+                mesh.subMeshCount = 1;
+                mesh.SetSubMesh(0, new SubMeshDescriptor(0, tn) { bounds = b, firstVertex = 0, vertexCount = kn }, Bayrak);
+                mesh.bounds = b;
                 var go = new GameObject(ad);
                 go.transform.SetParent(ust, false);
                 go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
