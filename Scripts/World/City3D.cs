@@ -3459,13 +3459,14 @@ namespace KuryeTycoon
         {
             get
             {
-                float kutu = kutuKuyrugu.Count == 0 || kutuIlk <= 0 ? 1f : 1f - kutuKuyrugu.Count / (float)kutuIlk;
+                // u148: perde açıkken geçici kutu kurulmaz (KutuAdim): ilerlemeye girmez
+                float kutu = AcilisHizli || kutuKuyrugu.Count == 0 || kutuIlk <= 0 ? 1f : 1f - kutuKuyrugu.Count / (float)kutuIlk;
                 float donati = SokakDonatilari.Ilerleme;
                 // u144: binaların asıl modelleri de beklenir (önbellekten okunur; önbellek yoksa ilk açılışta hesaplanır)
                 int kalan = 0;
                 foreach (var l in bekleyenler.Values) kalan += l.Count;
                 float model = modelIlk <= 0 ? 1f : 1f - kalan / (float)modelIlk;
-                if (kutuKuyrugu.Count == 0 && !SokakDonatilari.Kuruluyor && bekleyenler.Count == 0) return 1f;
+                if ((AcilisHizli || kutuKuyrugu.Count == 0) && !SokakDonatilari.Kuruluyor && bekleyenler.Count == 0) return 1f;
                 return Mathf.Min(0.99f, kutu * 0.1f + donati * 0.1f + model * 0.8f);
             }
         }
@@ -3474,6 +3475,9 @@ namespace KuryeTycoon
         void KutuAdim()
         {
             if (kutuKuyrugu.Count == 0) return;
+            // u148: yükleme ekranı açıkken kamera şehri çizmez ve perde bütün modelleri bekler: kutular hiç görünmeden silinirdi
+            // (derlenmiş oyunda ~7 200 kutu, ~2 sn). Perde kapanınca modeli hâlâ gelmemiş yerler için kurulur.
+            if (AcilisHizli) return;
             if (kutuKare == 0) { kutuKurulan = 0; kutuSw.Reset(); }
             kutuKare++;
             var map = CityMap.I;
