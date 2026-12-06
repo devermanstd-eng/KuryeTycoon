@@ -195,7 +195,7 @@ namespace KuryeTycoon.EditorTools
                 Object.DestroyImmediate(c, true);
             }
             p.components.Clear();
-            p.isDirty = true;
+            EditorUtility.SetDirty(p);   // u156: VolumeProfile.isDirty eskidi (CS0618)
         }
 
         // ---------------------------------------------------------------- gölge

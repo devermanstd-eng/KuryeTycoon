@@ -30,6 +30,7 @@ namespace KuryeTycoon
         bool saatDurdu, eskiDurgun;
         int kacanBas;
         int gcBasSayi;   // yükleme sırasındaki çöp toplama sayısı (Console)
+        int dolmaKare;   // u156
         // u146: yükleme sırasında çöp toplamanın süresi ve ayrılan bellek (geliştirme derlemesi ve editör: ProfilerRecorder)
         Unity.Profiling.ProfilerRecorder gcSureKayit, gcAyrilanKayit;
         double gcSureMs, gcAyrilanMb;
@@ -87,6 +88,9 @@ namespace KuryeTycoon
                 kamera = Camera.main;
                 if (kamera != null) { eskiMaske = kamera.cullingMask; kamera.cullingMask = 0; maskeKapali = true; }
                 gcBasSayi = System.GC.CollectionCount(0);
+                System.Array.Clear(City3D.AcilisOlcum, 0, City3D.AcilisOlcum.Length);   // u156
+                System.Array.Clear(City3D.AcilisSayi, 0, City3D.AcilisSayi.Length);
+                City3D.AcilisBosKare = 0; dolmaKare = 0;
                 gcSureMs = 0; gcAyrilanMb = 0;
                 try
                 {
@@ -98,6 +102,7 @@ namespace KuryeTycoon
             }
             if (asama == Asama.Doluyor)
             {
+                dolmaKare++;
                 if (gcSureKayit.Valid) gcSureMs += gcSureKayit.LastValue / 1e6;           // ns → ms (önceki kare)
                 if (gcAyrilanKayit.Valid) gcAyrilanMb += gcAyrilanKayit.LastValue / (1024.0 * 1024.0);
                 float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
@@ -115,6 +120,19 @@ namespace KuryeTycoon
                           $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi}" +
                           (gcSureKayit.Valid ? $", GC süresi {gcSureMs:0} ms" : "") +
                           (gcAyrilanKayit.Valid ? $", ayrılan bellek {gcAyrilanMb:0} MB (bütün iş parçacıkları)" : "") + ")");
+            if (asama == Asama.Doluyor)   // u156: şehir dolarken hangi iş ne kadar (ana iş parçacığı, ms)
+            {
+                var sb = new System.Text.StringBuilder("Kurye Tycoon · yükleme ekranı işleri: ");
+                double top = 0;
+                for (int i = 0; i < City3D.AcilisOlcum.Length; i++)
+                {
+                    top += City3D.AcilisOlcum[i];
+                    sb.Append($"{City3D.AcilisOlcumAd[i]} {City3D.AcilisOlcum[i]:0}" + (City3D.AcilisSayi[i] > 0 ? $" ({City3D.AcilisSayi[i]} adet)" : "") + ", ");
+                }
+                double dolma = (Time.realtimeSinceStartup - dolmaBaslangic) * 1000.0;
+                sb.Append($"toplam {top:0} ms; geri kalan (çizim, diğer betikler, GC) {dolma - top:0} ms; {dolmaKare} kare, modelsiz bekleme {City3D.AcilisBosKare} kare");
+                Debug.Log(sb.ToString());
+            }
             if (gcSureKayit.Valid) gcSureKayit.Dispose();
             if (gcAyrilanKayit.Valid) gcAyrilanKayit.Dispose();
             asama = Asama.Yok;

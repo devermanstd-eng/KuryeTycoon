@@ -207,9 +207,9 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 o.fogCoord = ComputeFogFactor(p.positionCS.z);
                 // ağacın sonbahar çeşidi: City3D.SehirMevsimTak ile aynı formül (renderer'ın dünya konumundan)
                 float3 nk = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
-                int cesit = abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3;
+                int cesit = (int)((uint)abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3u);   // u156: uint mod (tamsayı bölme uyarısı)
                 // u79: birçok ağacı tek mesh'te taşıyan kır ormanı ağaç başına çeşidi köşede verir (TEXCOORD0.w = 1 + çeşit)
-                if (v.uv.w > 0.5) cesit = (int)(v.uv.w - 0.5) % 3;
+                if (v.uv.w > 0.5) cesit = (int)((uint)(v.uv.w - 0.5) % 3u);
                 o.mevsim = _SabitRenk > 0.5 ? _BaseColor.rgb : BY_Mevsim(_BaseColor.rgb, cesit);
                 return o;
             }

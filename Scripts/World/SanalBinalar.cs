@@ -30,7 +30,7 @@ namespace KuryeTycoon
         class SanalBina
         {
             public GameObject sablon;   // asıl şablon (ertelenmiş yakın modelleri bu anahtarla)
-            public GameObject kaynak;   // tek parça sürümü (kopyalanan)
+            public GameObject kaynak;   // tek parça sürümü (kopyalanan); u156: null ise ilk kurulumda TekSurum(sablon)
             public SablonBilgi bilgi;
             public Vector3 yerelPoz;
             public Quaternion yerelRot;
@@ -41,31 +41,39 @@ namespace KuryeTycoon
             public GameObject inst;   // kurulunca
         }
 
-        static readonly Dictionary<GameObject, SablonBilgi> sablonBilgileri = new Dictionary<GameObject, SablonBilgi>();
+        static readonly Dictionary<GameObject, SablonBilgi> tekBilgileri = new Dictionary<GameObject, SablonBilgi>();   // u156: şablon → bilgi
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void SablonBilgileriSifirla() => sablonBilgileri.Clear();
+        static void SablonBilgileriSifirla() => tekBilgileri.Clear();
 
-        /// <summary>Şablon sanal kurulmaya uygun mu (KumeAdayi ile aynı koşullar, yalnız bina uzak modeli) ve ölçüleri.</summary>
-        static SablonBilgi SablonBilgisi(GameObject kaynak)
+        /// <summary>
+        /// Şablon sanal kurulmaya uygun mu (KumeAdayi ile aynı koşullar, yalnız bina uzak modeli) ve ölçüleri (tek parça sürümünün).
+        /// u156: tek parça sürümünü (TekSurum) kurmadan, asıl şablondan aynı bilgi: parçalı LOD0 yerine LOD0Tek sayılır (TekSurum'un
+        /// yaptığı değişiklik). Yükleme ekranında şablon başına bir kopya (~1 ms, 1000+ şablon) yapılmıyordu; kopya artık yalnız
+        /// bina gerçekten kurulunca (yaklaşınca) yapılır. Şablonun tek parça modeli yoksa null (TekSurum de şablonun kendisini döner).
+        /// </summary>
+        static SablonBilgi SablonBilgisiTek(GameObject prefab)
         {
-            if (kaynak == null) return null;
-            if (sablonBilgileri.TryGetValue(kaynak, out var b)) return b;
+            if (prefab == null) return null;
+            if (tekBilgileri.TryGetValue(prefab, out var b)) return b;
+            var kok = prefab.transform;
+            var tekT = kok.Find("LOD0Tek");
+            var parcali = kok.Find("LOD0");
+            var lg = prefab.GetComponent<LODGroup>();
+            if (tekT == null || parcali == null || lg == null || tekT.GetComponent<Renderer>() == null) { tekBilgileri[prefab] = null; return null; }
             b = new SablonBilgi();
-            sablonBilgileri[kaynak] = b;
-            var kok = kaynak.transform;
-            var lg = kaynak.GetComponent<LODGroup>();
-            if (lg == null) return b;
+            tekBilgileri[prefab] = b;
             var lods = lg.GetLODs();
             if (lods.Length != 3 || lods[2].renderers == null || lods[2].renderers.Length == 0) return b;
             var lodlar = new List<Transform>(4);
             foreach (Transform c in kok)
-                if (c.name == "LOD0" || c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge") lodlar.Add(c);
-            if (lodlar.Count == 0) return b;
-            foreach (var l in lods)
-                foreach (var r in l.renderers)
+                if (c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge" || c == tekT) lodlar.Add(c);
+            // TekSurum: LOD0'ın renderer'ları = tek parça model + parçalı LOD0'ın dışındakiler (gölge modeli)
+            for (int li = 0; li < lods.Length; li++)
+                foreach (var r in lods[li].renderers)
                 {
                     if (r == null) continue;
+                    if (li == 0 && r.transform.IsChildOf(parcali)) continue;   // tek parça sürümde yok
                     bool icinde = false;
                     foreach (var g in lodlar) if (r.transform == g || r.transform.IsChildOf(g)) { icinde = true; break; }
                     if (!icinde) return b;
@@ -79,20 +87,29 @@ namespace KuryeTycoon
                 b.uzak.Add((mf.sharedMesh, kokTers * r.transform.localToWorldMatrix, AtolyeAyari.PastelZeminCevir(r.sharedMaterials)));
             }
             if (b.uzak.Count == 0) return b;
-            // şablon görünmez kökte (hiyerarşide kapalı): nesnede açık olacak parçalar kendi etkinlik zincirine bakılarak seçilir
-            foreach (var r in kaynak.GetComponentsInChildren<Renderer>(true))
+            foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
             {
-                if (!EtkinZincir(r.transform, kok)) continue;
-                if (!(r is MeshRenderer)) return b;   // başka tür renderer: sınır nesneyle aynı hesaplanamaz
+                var t = r.transform;
+                if (t.IsChildOf(parcali)) continue;                        // tek parça sürümde silinir
+                bool tekte = t.IsChildOf(tekT);
+                if (tekte ? !EtkinZincirTek(t, kok, tekT) : !EtkinZincir(t, kok)) continue;   // LOD0Tek tek parça sürümde açılır
+                if (!(r is MeshRenderer)) return b;
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) return b;
-                b.sinirlar.Add((kokTers * r.transform.localToWorldMatrix, mf.sharedMesh.bounds));
+                b.sinirlar.Add((kokTers * t.localToWorldMatrix, mf.sharedMesh.bounds));
             }
             if (b.sinirlar.Count == 0) return b;
             b.lgBoy = lg.size;
             b.gecis1 = lods[1].screenRelativeTransitionHeight;
             b.uygun = true;
             return b;
+        }
+
+        /// <summary>EtkinZincir, ama tek parça kökünün (LOD0Tek) kendi kapalılığı sayılmaz (TekSurum onu açar).</summary>
+        static bool EtkinZincirTek(Transform t, Transform kok, Transform tekT)
+        {
+            for (; t != null && t != kok; t = t.parent) if (t != tekT && !t.gameObject.activeSelf) return false;
+            return true;
         }
 
         static bool EtkinZincir(Transform t, Transform kok)
@@ -183,6 +200,7 @@ namespace KuryeTycoon
         {
             var v = u.sanal;
             AtolyeUretici.MeshleriDoldur(v.sablon);   // u151: yakın modeller ertelenmişse önce yazılır
+            if (v.kaynak == null) v.kaynak = TekSurum(v.sablon);   // u156: tek parça sürüm ilk kurulumda
             var inst = Instantiate(v.kaynak, u.holder, false);
             inst.transform.localPosition = v.yerelPoz;
             inst.transform.localRotation = v.yerelRot;
