@@ -320,7 +320,12 @@ namespace KuryeTycoon.EditorTools
         static List<Renderer> AdaGore(string ad, bool altlar)
         {
             var l = new List<Renderer>();
-            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+#if UNITY_6000_4_OR_NEWER
+            var bulunanTransform = Object.FindObjectsByType<Transform>();
+#else
+            var bulunanTransform = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+#endif
+            foreach (var t in bulunanTransform)
             {
                 if (t.name != ad) continue;
                 if (altlar) l.AddRange(t.GetComponentsInChildren<Renderer>(false));
@@ -362,7 +367,12 @@ namespace KuryeTycoon.EditorTools
         static void CanlilariTopla()
         {
             canliR.Clear();
-            foreach (var r in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)) canliR.Add(r);
+#if UNITY_6000_4_OR_NEWER
+            var bulunanSkinnedMeshRenderer = Object.FindObjectsByType<SkinnedMeshRenderer>();
+#else
+            var bulunanSkinnedMeshRenderer = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None);
+#endif
+            foreach (var r in bulunanSkinnedMeshRenderer) canliR.Add(r);
             var tr = Traffic.I;
             if (tr != null && tr.Kok != null) canliR.AddRange(tr.Kok.GetComponentsInChildren<Renderer>());
         }
@@ -399,7 +409,12 @@ namespace KuryeTycoon.EditorTools
             var tekil1 = new HashSet<Mesh>();
             long binaKopya = 0, cevreKopya = 0, kopyaUcgen0 = 0, kopyaUcgen1 = 0, cevreUcgen0 = 0;
             // Sahnenin tamamı (yalnız açık nesneler: kapalı "Atölye şablonları" kökü sayılmaz)
-            foreach (var lg in Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+#if UNITY_6000_4_OR_NEWER
+            var bulunanLODGroup = Object.FindObjectsByType<LODGroup>();
+#else
+            var bulunanLODGroup = Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None);
+#endif
+            foreach (var lg in bulunanLODGroup)
             {
                 if (!lg.gameObject.name.Contains("_atolye_")) continue;
                 var lods = lg.GetLODs();
@@ -449,7 +464,12 @@ namespace KuryeTycoon.EditorTools
             r.AppendLine($"  mesh belleği {bellek / 1048576.0:0} MB, okunabilir (işlemci kopyası duran) mesh {okunur}");
             r.AppendLine($"Şehir ağaçları ve çalıları (atölye): {cevreKopya} kopya, yakın görünümde {cevreUcgen0:N0} üçgen");
 
-            var tumR = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+#if UNITY_6000_4_OR_NEWER
+            var bulunanRenderer = Object.FindObjectsByType<Renderer>();
+#else
+            var bulunanRenderer = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+#endif
+            var tumR = bulunanRenderer;
             foreach (var dr in tumR)
             {
                 var ust = dr.transform.parent;

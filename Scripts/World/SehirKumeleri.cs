@@ -322,7 +322,9 @@ namespace KuryeTycoon
             bool hepsiKurulu = true;
             foreach (var k in kumeListe) if (k.kirli && k.uyeler.Count > 0) { hepsiKurulu = false; break; }
             if (hepsiKurulu) kumeGecisYapildi = true;
+            AcOlc(5);
             SomutAdim();   // u150
+            AcOlc(6);
         }
 
         /// <summary>Kümeyi uzak (birleşik model) ya da yakın (binaların kendi LOD'ları) hâline getirir.</summary>

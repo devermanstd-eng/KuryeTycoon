@@ -5,8 +5,7 @@ namespace KuryeTycoon
     /// <summary>Kurye listesi ve başvurular için araç filtresi: Hepsi / Bisiklet / E-scooter / Motosiklet / Araba.</summary>
     public partial class GameUI
     {
-        int courierFilter = -1;        // -1 = hepsi, yoksa (int)VehicleKind
-        int applicationFilter = -1;
+        int applicationFilter = -1;    // -1 = hepsi, yoksa (int)VehicleKind (u156: kullanılmayan courierFilter silindi, CS0414)
 
         static readonly VehicleKind[] FilterKinds =
             { VehicleKind.Bisiklet, VehicleKind.EScooter, VehicleKind.Motosiklet, VehicleKind.Araba };

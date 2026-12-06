@@ -2877,16 +2877,17 @@ namespace KuryeTycoon
                 footprint /= AtolyeAyari.YalnizAtolye && ArsaOlculu(prefab.name) ? Mathf.Sqrt(kucul) : kucul;
             }
             var holder = Holder(prefab.name, tile, offset);
-            // u147: dükkân olmayan kopya şablonun tek parça sürümünden kopyalanır (parçalı LOD0 hiç kopyalanmaz, silinmez)
-            var kaynak = shop == null ? TekSurum(prefab) : prefab;
-            bool hazirTek = kaynak != prefab;
             // Kendi binalarımızın önü hep +Z (Blender'da −Y): paket için olan cephe düzeltmesi uygulanmaz
             float duzeltme = ownModel ? 0f : FrontOffset;
             var yerelRot = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
             // u150: dükkân olmayan atölye binası sanal kurulur: nesnesi yok, uzaktan şehir kümesinde şablonun en uzak modeliyle
             // çizilir; küme kameraya yaklaşınca asıl nesne kurulur (SanalBinalar.cs). Ölçüler şablondan, nesneyle aynı hesapla.
-            var sb = SanalBinalarAcik && hazirTek && AtolyeAyari.AtolyeMi(prefab.name) && !AgacSalinimi.AgacMi(prefab) ? SablonBilgisi(kaynak) : null;
+            // u156: ölçüler tek parça sürümü kurulmadan şablondan (SablonBilgisiTek); tek parça sürüm bina kurulunca yapılır.
+            var sb = SanalBinalarAcik && shop == null && AtolyeAyari.AtolyeMi(prefab.name) && !AgacSalinimi.AgacMi(prefab) ? SablonBilgisiTek(prefab) : null;
             bool sanal = sb != null && sb.uygun;
+            // u147: dükkân olmayan kopya şablonun tek parça sürümünden kopyalanır (parçalı LOD0 hiç kopyalanmaz, silinmez)
+            var kaynak = sanal ? null : shop == null ? TekSurum(prefab) : prefab;
+            bool hazirTek = sanal || kaynak != prefab;
             Vector3 yerelPoz = Vector3.zero;
             float sanalOlcek = 1f;
             GameObject inst = null;
@@ -2980,6 +2981,7 @@ namespace KuryeTycoon
             if (targetHeight <= 0f && registerHeight) heightByTile[tile] = heightByTile.TryGetValue(tile, out float eskiH) ? Mathf.Max(eskiH, height * mul) : height * mul;
             if (sanal)
             {
+                sonSanal = true;
                 // u150: nesne yok; küme modeli ve sonradan kurulacak nesne bu kayıttan
                 SanalKumeAdayi(holder, new SanalBina { sablon = prefab, kaynak = kaynak, bilgi = sb, yerelPoz = yerelPoz, yerelRot = yerelRot, olcek = sanalOlcek,
                                                        seed = seed, tile = tile, boyCarpani = mul });
@@ -3540,7 +3542,23 @@ namespace KuryeTycoon
 
         /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
         public static bool AcilisHizli;
-        const float AcilisButcesiMs = 250f;   // u144: perde açıkken karede bu kadar iş (kare başına sabit yük var); u152: 120 → 250 (daha az kare, sabit yük daha az tekrarlanır)
+
+        /// <summary>
+        /// u156: yükleme ekranındaki şehir işlerinin süreleri (ms), YuklemePerdesi kapanınca Console'a yazar: hangi iş yüklemeyi uzatıyor.
+        /// 0 model hazırla, 1 yerleştirmenin geri kalanı, 2 kır ormanı, 3 donatı, 4 kutu, 5 kümeler, 6 sanal bina kurma, 7 temel/kır/mevsim/büyüme,
+        /// 8 sanal bina yerleştirme, 9 nesneli model yerleştirme (ağaç, dükkân...), 10 yer tutucu silme. AcilisSayi: adetler.
+        /// AcilisBosKare: bekleyen model var ama hiçbiri hazır değildi (disk ya da arka plan hesabı bekleniyor).
+        /// </summary>
+        public static readonly double[] AcilisOlcum = new double[11];
+        public static readonly string[] AcilisOlcumAd = { "model hazırla", "model yerleştir (sıralama, diğer)", "kır ormanı", "donatı", "kutu", "kümeler", "sanal bina", "temel/kır/büyüme",
+                                                          "yerleştir: sanal", "yerleştir: nesne", "yer tutucu silme" };
+        public static readonly int[] AcilisSayi = new int[11];
+        public static int AcilisBosKare;
+        bool sonSanal;   // u156 ölçüm: son AddPrefabIc sanal mı kurdu
+        static readonly System.Diagnostics.Stopwatch acSw = new System.Diagnostics.Stopwatch();
+        static void AcOlc(int i) { if (!AcilisHizli) return; AcilisOlcum[i] += acSw.Elapsed.TotalMilliseconds; acSw.Restart(); }
+        static void AcOlcSay(int i) { if (!AcilisHizli) return; AcilisSayi[i]++; AcOlc(i); }
+        public const float AcilisButcesiMs = 250f;   // u144: perde açıkken karede bu kadar iş (kare başına sabit yük var); u152: 120 → 250 (daha az kare, sabit yük daha az tekrarlanır)
 
         /// <summary>u143: açılıştan sonraya kalan şehir işlerinin (geçici kutular, sokak donatıları) ilerlemesi, 0–1. 1: bitti.</summary>
         public float AcilisIlerleme
@@ -3646,15 +3664,20 @@ namespace KuryeTycoon
 
             // hesabı biten şablonlar: mesh'ler kurulur, kopyalar odağa en yakından başlayarak yerleşir
             bool degisti = false;
+            bool hazirVardi = false;
+            acSw.Restart();
             foreach (var (_, sablon) in arkaPlanSira)
             {
                 if (sw.Elapsed.TotalMilliseconds >= butce) break;
                 if (!AtolyeUretici.HazirMi(sablon)) continue;
+                hazirVardi = true;
                 var liste = bekleyenler[sablon];
                 if (AtolyeUretici.Kurulmadi(sablon)) arkaPlanKurulan++;
+                AcOlc(1);
                 AtolyeUretici.MeshErtele = SanalBinalarAcik;   // u151: yakın modeller ilk kopyaya ya da oyun sırasına ertelenir
                 AtolyeUretici.Hazirla(sablon);
                 AtolyeUretici.MeshErtele = false;
+                AcOlc(0);
                 // u65: büyük şehirde bir şablonun yüzlerce kopyası olabilir; hepsi tek karede yerleştirilirse oyun takılır. Odağa en
                 // yakın kopyadan başlanır; süre dolunca kalanlar listede bekler (şablon artık hazır: sonraki karelerde yalnız kopyalanır).
                 if (odakVar && liste.Count > 1)
@@ -3667,18 +3690,24 @@ namespace KuryeTycoon
                     var e = liste[liste.Count - 1];      // sıralıysa en yakın sonda
                     liste.RemoveAt(liste.Count - 1);
                     e.bitti = true;
+                    AcOlc(1);
                     if (e.yer != null)   // u142: hazır model ertelenmişse yer tutucu yok
                     {
                         pieces.Remove(e.yer);
                         if (e.yer.t != null) Destroy(e.yer.t.gameObject);
+                        AcOlcSay(10);
                     }
+                    sonSanal = false;
                     AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own);
+                    AcOlcSay(sonSanal ? 8 : 9);
                     if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
                     else degisti = true;
                     if (sw.Elapsed.TotalMilliseconds >= butce) break;
                 }
                 if (liste.Count == 0) bekleyenler.Remove(sablon);
             }
+            AcOlc(1);
+            if (AcilisHizli && !hazirVardi && bekleyenler.Count > 0) AcilisBosKare++;
             if (degisti) lastGrow = -1f;      // yeni parçalar yükselme oranını ve görünürlüğünü alsın
             double adimMs = sw.Elapsed.TotalMilliseconds;
             apAdimToplam += adimMs; if (adimMs > apAdimEnUzun) apAdimEnUzun = adimMs;
@@ -3706,12 +3735,17 @@ namespace KuryeTycoon
             bool olc = bekleyenler.Count > 0;
             var sw = olc ? System.Diagnostics.Stopwatch.StartNew() : null;
             ArkaPlanAdim();
+            acSw.Restart();
             KirOrman.Adim();   // u139: arka planda hesaplanan kır ormanının mesh'leri, karede birkaç ms
+            AcOlc(2);
             if (!AcilisHizli && bekleyenler.Count == 0) AtolyeUretici.ErtelenenAdim(2.0);   // u151: ertelenmiş yakın modeller
             SokakDonatilari.Adim();   // u142: sokak donatıları açılıştan sonra, karede birkaç ms
+            AcOlc(3);
             KutuAdim();               // u143: bekleyen modellerin geçici kutuları, karede ~3 ms
+            AcOlc(4);
             if (olc) { apSure[0] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KumeAdim();
+            AcOlc(5);
             if (olc) { apSure[1] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             TemelAdim();   // u136
             if (olc) { apSure[2] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
@@ -3721,11 +3755,12 @@ namespace KuryeTycoon
             if (olc) { apSure[3] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
 
             float g = MapCamera.I.Tilt01;
-            if (Mathf.Abs(g - lastGrow) < 0.001f) return;
+            if (Mathf.Abs(g - lastGrow) < 0.001f) { AcOlc(7); return; }
             lastGrow = g;
             foreach (var p in pieces) ParcaBuyut(p, g);
             TemelGuncelle(g, false);
             if (olc) apSure[4] += sw.Elapsed.TotalMilliseconds;
+            AcOlc(7);
         }
 
         // u138: kurulum sırasında LateUpdate bölümleri (ms toplamı): arka plan, kümeler, temeller, kır + mevsim + boyama, yükselme
