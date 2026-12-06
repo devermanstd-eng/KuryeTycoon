@@ -114,7 +114,7 @@ namespace KuryeTycoon
                 Debug.Log($"Kurye Tycoon · yükleme ekranı: {Time.realtimeSinceStartup - baslangic:0.0} sn " +
                           $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi}" +
                           (gcSureKayit.Valid ? $", GC süresi {gcSureMs:0} ms" : "") +
-                          (gcAyrilanKayit.Valid ? $", ana iş parçacığında ayrılan {gcAyrilanMb:0} MB" : "") + ")");
+                          (gcAyrilanKayit.Valid ? $", ayrılan bellek {gcAyrilanMb:0} MB (bütün iş parçacıkları)" : "") + ")");
             if (gcSureKayit.Valid) gcSureKayit.Dispose();
             if (gcAyrilanKayit.Valid) gcAyrilanKayit.Dispose();
             asama = Asama.Yok;

@@ -301,6 +301,8 @@ namespace KuryeTycoon
                     data.antialiasing = GrafikKalitesi.KenarYumusatma;
                 }
             }
+            // u149: yükleme ekranı açıkken kamera şehri çizmiyor: ışık, ortam ve maket güncellemesi atlanır (perde kapanınca ilk karede yapılır)
+            if (City3D.AcilisHizli) return;
             UpdateLighting();
         }
 
