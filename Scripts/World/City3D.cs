@@ -2358,21 +2358,29 @@ namespace KuryeTycoon
         void SehirMevsimTak()
         {
             if (root == null) return;
-            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
-            {
-                if (r is ParticleSystemRenderer) continue;
-                var mats = r.sharedMaterials;
-                bool degisti = false;
-                var p = r.transform.position;
-                int cesit = Mathf.Abs(Mathf.RoundToInt(p.x * 3.1f) * 7 + Mathf.RoundToInt(p.y * 2.3f) * 13) % 3;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    var y = SehirMalzemesi(mats[i], cesit);
-                    if (y != mats[i]) { mats[i] = y; degisti = true; }
-                }
-                if (degisti) r.sharedMaterials = mats;
-            }
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) MevsimTak(r);
             sehirSonGuncelleme = -99f;
+        }
+
+        /// <summary>u150: tek parçanın malzemelerini mevsim kopyalarına çevirir (SehirMevsimTak; sonradan kurulan binalar için de).</summary>
+        static void MevsimTak(Renderer r)
+        {
+            if (r is ParticleSystemRenderer) return;
+            var mats = r.sharedMaterials;
+            if (MevsimDizisi(mats, r.transform.position)) r.sharedMaterials = mats;
+        }
+
+        /// <summary>u150: diziyi yerinde mevsim kopyalarına çevirir (değiştiyse true). p: parçanın dünya konumu (sonbahar çeşidi).</summary>
+        static bool MevsimDizisi(Material[] mats, Vector3 p)
+        {
+            bool degisti = false;
+            int cesit = Mathf.Abs(Mathf.RoundToInt(p.x * 3.1f) * 7 + Mathf.RoundToInt(p.y * 2.3f) * 13) % 3;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var y = SehirMalzemesi(mats[i], cesit);
+                if (y != mats[i]) { mats[i] = y; degisti = true; }
+            }
+            return degisti;
         }
 
         void SehirMevsimGuncelle()
@@ -2715,6 +2723,28 @@ namespace KuryeTycoon
             finally { olc.Stop(); }
         }
 
+        /// <summary>Bina kopyasının gölge ayarları (AddPrefabIc ve sonradan kurulan sanal binalar).</summary>
+        static void GolgeAyarla(GameObject inst, Renderer[] renderers)
+        {
+            bool golgeModeli = inst.transform.Find("Golge") != null;
+            foreach (var r in renderers)
+            {
+
+                // Binalar gölge düşürür ve alır (güneş: Gorsel3D). 2D Renderer'da bu ayarların etkisi yok.
+                // u74: en uzak bina modeli (LOD2) gölge düşürmez: ekranda küçükken gölgesi seçilmiyor, ama her gölge kademesinde
+                // yeniden çiziliyordu (Yüksek'te 4 kademe)
+                // u75: gölge modeli olan binada ("Golge", AtolyeUretici.GolgeEkle) gölgeyi yalnız o düşürür, öteki parçalar düşürmez
+                if (r.name == "Golge" && r.transform.parent == inst.transform)
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                else
+                    r.shadowCastingMode = golgeModeli || (r.name == "LOD2" && r.transform.parent == inst.transform)
+                        ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                r.receiveShadows = true;
+                // (u72) sortingOrder verilmez: 0 dışındaki sıra renderer'ı GPU Resident Drawer'ın dışında bırakır (her bina ayrı
+                // çizim komutu olur). Binalar opak ve derinlik testli: çizim sırası görüntüyü değiştirmez.
+            }
+        }
+
         // ---------- u147: şablonun tek parça sürümü ----------
         // İçi olan (gruplu) binanın dükkân olmayan her kopyasında parçalı LOD0 (6 renderer, ~110 alt mesh) kopyalanıyor, sonra
         // tek parça model (LOD0Tek) yerine geçirilip parçalı silinyordu (yüklemede kare başına ~20 ms). Bu iş şablon başına bir kez
@@ -2789,12 +2819,23 @@ namespace KuryeTycoon
             // u147: dükkân olmayan kopya şablonun tek parça sürümünden kopyalanır (parçalı LOD0 hiç kopyalanmaz, silinmez)
             var kaynak = shop == null ? TekSurum(prefab) : prefab;
             bool hazirTek = kaynak != prefab;
-            var inst = Instantiate(kaynak, holder, false);
-            inst.transform.localPosition = Vector3.zero;
-            inst.transform.localScale = Vector3.one;
             // Kendi binalarımızın önü hep +Z (Blender'da −Y): paket için olan cephe düzeltmesi uygulanmaz
             float duzeltme = ownModel ? 0f : FrontOffset;
-            inst.transform.localRotation = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
+            var yerelRot = Quaternion.Euler(0f, 0f, faceAngle + duzeltme) * Quaternion.Euler(-90f, 0f, 0f);
+            // u150: dükkân olmayan atölye binası sanal kurulur: nesnesi yok, uzaktan şehir kümesinde şablonun en uzak modeliyle
+            // çizilir; küme kameraya yaklaşınca asıl nesne kurulur (SanalBinalar.cs). Ölçüler şablondan, nesneyle aynı hesapla.
+            var sb = SanalBinalarAcik && hazirTek && AtolyeAyari.AtolyeMi(prefab.name) && !AgacSalinimi.AgacMi(prefab) ? SablonBilgisi(kaynak) : null;
+            bool sanal = sb != null && sb.uygun;
+            Vector3 yerelPoz = Vector3.zero;
+            float sanalOlcek = 1f;
+            GameObject inst = null;
+            Renderer[] renderers = null;
+            if (!sanal)
+            {
+            inst = Instantiate(kaynak, holder, false);
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localScale = Vector3.one;
+            inst.transform.localRotation = yerelRot;
 
             // u75: içi olan binanın (gruplu) dükkân olmayan kopyası: çatısı kalkmaz, içi gösterilmez; parçalı yakın model yerine tek
             // parça yakın model ("LOD0Tek", AtolyeUretici): 6 renderer ve ~110 alt mesh yerine 1 renderer ve ~30 alt mesh
@@ -2826,26 +2867,14 @@ namespace KuryeTycoon
                 foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
                 foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
             }
-            var renderers = inst.GetComponentsInChildren<Renderer>();
+            renderers = inst.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) { Destroy(holder.gameObject); return; }
-            bool golgeModeli = inst.transform.Find("Golge") != null;
-            foreach (var r in renderers)
-            {
-                // Binalar gölge düşürür ve alır (güneş: Gorsel3D). 2D Renderer'da bu ayarların etkisi yok.
-                // u74: en uzak bina modeli (LOD2) gölge düşürmez: ekranda küçükken gölgesi seçilmiyor, ama her gölge kademesinde
-                // yeniden çiziliyordu (Yüksek'te 4 kademe)
-                // u75: gölge modeli olan binada ("Golge", AtolyeUretici.GolgeEkle) gölgeyi yalnız o düşürür, öteki parçalar düşürmez
-                if (r.name == "Golge" && r.transform.parent == inst.transform)
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-                else
-                    r.shadowCastingMode = golgeModeli || (r.name == "LOD2" && r.transform.parent == inst.transform)
-                        ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
-                r.receiveShadows = true;
-                // (u72) sortingOrder verilmez: 0 dışındaki sıra renderer'ı GPU Resident Drawer'ın dışında bırakır (her bina ayrı
-                // çizim komutu olur). Binalar opak ve derinlik testli: çizim sırası görüntüyü değiştirmez.
+            GolgeAyarla(inst, renderers);
             }
+            Bounds Sinir() => sanal ? SanalSinir(sb, holder, yerelPoz, yerelRot, sanalOlcek) : CombinedBounds(renderers);
 
-            var b = CombinedBounds(renderers);
+            var b = Sinir();
+
             float horiz = Mathf.Max(b.size.x, b.size.y);
             // Bölge modelleri (Bolge_*) hep 14 m arsaya göre çizildi, arsa levhası yok: sabit ölçek (bütün binalar aynı
             // metre ölçüsünde, bina boyları birbirine göre tutarlı) ve arsanın ortası (model kökü) karenin ortasına
@@ -2853,13 +2882,13 @@ namespace KuryeTycoon
             // Blok binaları tam 10 m kare: ölçek sabit (1 m = 0,1 kare), çizgi kabuğu yüzünden küçülüp aralarında boşluk kalmasın
             float s = targetHeight > 0f ? targetHeight / Mathf.Max(0.001f, b.size.z)
                     : prefab.name.StartsWith("Blok_") ? footprint * 0.1f : bolge ? footprint / (AtolyeSehirOlcegi(prefab.name) ? 12.5f : 14f) : footprint / Mathf.Max(0.001f, horiz);
-            inst.transform.localScale = Vector3.one * s;
-            b = CombinedBounds(renderers);
-            if (bolge) inst.transform.position += new Vector3(0f, 0f, -b.max.z);
-            else inst.transform.position += new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
-            float height = b.size.z;
+            if (sanal) sanalOlcek = s; else inst.transform.localScale = Vector3.one * s;
+            b = Sinir();
+            var kay = bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
             // Kendi binalarımızın arsa levhasının üstü, yol kaldırımıyla aynı seviyede olsun (bina ne gömük ne havada)
-            if (ownModel && !bolge) inst.transform.position += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
+            if (ownModel && !bolge) kay += new Vector3(0f, 0f, OwnLotDepth * s + OwnSidewalkTop);
+            if (sanal) yerelPoz += holder.InverseTransformVector(kay); else inst.transform.position += kay;
+            float height = b.size.z;
             // Araziye otur: tepelerde yukarıda, nehir kıyısında aşağıda (şehrin içi düz: 0)
             // Arazi yüksekliği tutucunun konumuna (modelin değil): yükselme animasyonu tutucuyu z'de ölçekler, ofset ölçeklenmesin
             if (CityMap.Organik)
@@ -2887,6 +2916,13 @@ namespace KuryeTycoon
             pieces.Add(new Piece { t = holder, height = height * mul, prefab = true, tile = tile, shop = shop, varSeed = seed, heightMul = mul });
             // bir arsada birden çok şerit olabilir: en yüksek olanı
             if (targetHeight <= 0f && registerHeight) heightByTile[tile] = heightByTile.TryGetValue(tile, out float eskiH) ? Mathf.Max(eskiH, height * mul) : height * mul;
+            if (sanal)
+            {
+                // u150: nesne yok; küme modeli ve sonradan kurulacak nesne bu kayıttan
+                SanalKumeAdayi(holder, new SanalBina { kaynak = kaynak, bilgi = sb, yerelPoz = yerelPoz, yerelRot = yerelRot, olcek = sanalOlcek,
+                                                       seed = seed, tile = tile, boyCarpani = mul });
+                return;
+            }
             if (AgacSalinimi.AgacMi(prefab)) AgacSalinimi.Uygula(renderers);   // rüzgârda salınım (renklendirmeden önce: kopyalar asıl sayılsın)
             Tint(renderers, !CityMap.I.IsUnlocked(tile), seed);
             // İçi modelli binalar ("_Cati" çocuğu olanlar, ör. mahalle bakkalı): kamera yaklaşınca çatı kalkar
@@ -2904,7 +2940,7 @@ namespace KuryeTycoon
             }
             // u101: konut türündeki atölye binası: kameraya yakınken sakinleri kapıda görünür (yalnız görsel; YasayanSehir)
             if (shop == null && AtolyeAyari.AtolyeMi(prefab.name)) YasayanSehir.EvEkle(inst, tile);
-            if (shop == null) KumeAdayi(holder, inst);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
+            if (shop == null) KumeAdayi(holder, inst, mul);   // u75: uzaktayken kümenin birleşik modeliyle çizilir (SehirKumeleri)
         }
 
         // ---------- Renk: ortak malzeme kopyaları (performans) ----------
@@ -2989,40 +3025,6 @@ namespace KuryeTycoon
             return true;
         }
 
-        static void TintVaried(Renderer[] rs, bool dark, int seed)
-        {
-            int vs = seed % VaryCount;
-            foreach (var r in rs)
-            {
-                // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
-                var orig = Originals(r);
-                int anahtar = DiziAnahtari(orig, vs, dark);
-                if (tintDizi.TryGetValue(anahtar, out var adaylar))
-                {
-                    Material[] bulunan = null;
-                    foreach (var (o, sn) in adaylar) if (AyniDizi(o, orig)) { bulunan = sn; break; }
-                    if (bulunan != null) { r.sharedMaterials = bulunan; continue; }
-                }
-                else tintDizi[anahtar] = adaylar = new List<(Material[], Material[])>();
-                var mats = new Material[orig.Length];
-                for (int i = 0; i < orig.Length; i++)
-                {
-                    var m = orig[i];
-                    mats[i] = m;
-                    if (m == null || m.name.StartsWith("Cizgi")) continue;   // siyah çizgi hep siyah
-                    if (m.name.Contains("_Kose_")) { if (dark && KoseKilitli(m, out var km)) mats[i] = km; continue; }   // u136
-                    Color c0 = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
-                    Color c = Vary(c0, m.name, vs);
-                    bool varied = c != c0;
-                    if (!varied && !dark) continue;                           // rengi değişmeyen: özgün malzeme
-                    if (dark) c = CityMap.LockedTint(c);
-                    mats[i] = Tinted(m, (varied ? vs + 1 : 0) + (dark ? 100 : 0), c);
-                }
-                adaylar.Add(((Material[])orig.Clone(), mats));
-                r.sharedMaterials = mats;
-            }
-        }
-
         static float Rand01(int seed, int k) => ((seed * 73856093 ^ k * 19349663 ^ 0x5bd1e995) & 0xffff) / 65535f;
 
         /// <summary>Malzeme adına göre renk oynatma: duvar/kapı/panjur belirgin, çatı/baca/taban hafif, diğerleri aynı.</summary>
@@ -3055,25 +3057,49 @@ namespace KuryeTycoon
         /// </summary>
         static void Tint(Renderer[] rs, bool dark, int seed = -1)
         {
-            if (seed >= 0) { TintVaried(rs, dark, seed); return; }
-            foreach (var r in rs)
+            // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
+            foreach (var r in rs) r.sharedMaterials = BoyaDizisi(Originals(r), dark, seed);
+        }
+
+        /// <summary>
+        /// u150: özgün malzeme dizisinin boyanmış hâli (kilitli bölge solukluğu, kendi binalarımızda tohumlu renk çeşidi). Renderer
+        /// gerekmez: sanal binaların küme modeli de aynı malzemeleri alır (SanalBinalar). Sonuç önbellekte (tintDizi).
+        /// </summary>
+        static Material[] BoyaDizisi(Material[] orig, bool dark, int seed)
+        {
+            if (seed < 0 && !dark) return orig;   // malzemenin kendi rengi
+            int vs = seed >= 0 ? seed % VaryCount : -1;
+            int anahtar = DiziAnahtari(orig, vs, dark);
+            if (tintDizi.TryGetValue(anahtar, out var adaylar))
             {
-                // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
-                var orig = Originals(r);
-                if (!dark) { r.sharedMaterials = orig; continue; } // malzemenin kendi rengi
-                // Kilitli bölge: her malzeme kendi renginin soluk hâli (düz gri değil)
-                var mats = new Material[orig.Length];
-                for (int i = 0; i < orig.Length; i++)
-                {
-                    var m = orig[i];
-                    mats[i] = m;
-                    if (m == null || m.name.StartsWith("Cizgi") || m.name.StartsWith("IsikHavuz")) continue;
-                    if (KoseKilitli(m, out var km)) { mats[i] = km; continue; }   // u136: birleşik malzeme
-                    var c = CityMap.LockedTint(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color);
-                    mats[i] = Tinted(m, 100, c);
-                }
-                r.sharedMaterials = mats;
+                foreach (var (o, sn) in adaylar) if (AyniDizi(o, orig)) return sn;
             }
+            else tintDizi[anahtar] = adaylar = new List<(Material[], Material[])>();
+            var mats = new Material[orig.Length];
+            for (int i = 0; i < orig.Length; i++)
+            {
+                var m = orig[i];
+                mats[i] = m;
+                if (seed < 0)
+                {
+                    // Kilitli bölge: her malzeme kendi renginin soluk hâli (düz gri değil)
+                    if (m == null || m.name.StartsWith("Cizgi") || m.name.StartsWith("IsikHavuz")) continue;
+                    if (KoseKilitli(m, out var km0)) { mats[i] = km0; continue; }   // u136: birleşik malzeme
+                    var c0k = CityMap.LockedTint(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color);
+                    mats[i] = Tinted(m, 100, c0k);
+                    continue;
+                }
+                if (m == null || m.name.StartsWith("Cizgi")) continue;   // siyah çizgi hep siyah
+                if (m.name.Contains("_Kose_")) { if (dark && KoseKilitli(m, out var km)) mats[i] = km; continue; }   // u136
+                Color c0 = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
+                Color c = Vary(c0, m.name, vs);
+                bool varied = c != c0;
+                if (!varied && !dark) continue;                           // rengi değişmeyen: özgün malzeme
+                if (dark) c = CityMap.LockedTint(c);
+                mats[i] = Tinted(m, (varied ? vs + 1 : 0) + (dark ? 100 : 0), c);
+            }
+            adaylar.Add(((Material[])orig.Clone(), mats));
+            return mats;
         }
 
         /// <summary>Grafik kalitesi: Düşük'te yol ve zemin parçaları gölge düşürmez (gölge geçişindeki çizim sayısı azalır).</summary>
@@ -3466,7 +3492,8 @@ namespace KuryeTycoon
                 int kalan = 0;
                 foreach (var l in bekleyenler.Values) kalan += l.Count;
                 float model = modelIlk <= 0 ? 1f : 1f - kalan / (float)modelIlk;
-                if ((AcilisHizli || kutuKuyrugu.Count == 0) && !SokakDonatilari.Kuruluyor && bekleyenler.Count == 0) return 1f;
+                // u150: kümeler ve yakındaki sanal binalar da beklenir (kümesi kurulmayan sanal binanın görüntüsü yok)
+                if ((AcilisHizli || kutuKuyrugu.Count == 0) && !SokakDonatilari.Kuruluyor && bekleyenler.Count == 0 && KumelerHazir) return 1f;
                 return Mathf.Min(0.99f, kutu * 0.1f + donati * 0.1f + model * 0.8f);
             }
         }

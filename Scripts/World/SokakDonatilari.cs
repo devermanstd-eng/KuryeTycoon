@@ -108,6 +108,8 @@ namespace KuryeTycoon
         class Toplayici
         {
             public readonly Dictionary<Material, List<CombineInstance>> malzeme = new Dictionary<Material, List<CombineInstance>>();
+            // u150: yerleşim arka planda; Unity nesnesine dokunan işler (CombineInstance.mesh, malzeme anahtarı) sonra ana iş parçacığında
+            public readonly List<(Mesh mesh, int sub, Material mat, Matrix4x4 m)> kayit = new List<(Mesh, int, Material, Matrix4x4)>();
             public readonly Dictionary<Vector2Int, List<Vector3>> dolu = new Dictionary<Vector2Int, List<Vector3>>();   // (x, y, boşluk)
             public int adet;
         }
@@ -138,11 +140,7 @@ namespace KuryeTycoon
             var rot = Quaternion.Euler(0f, 0f, aci) * Quaternion.Euler(-90f, 0f, 0f);
             var poz = new Vector3(p.x, p.y, ZKaldirim - t.taban * Olcek + Arazi.Z(p));
             var dunya = Matrix4x4.TRS(poz, rot, Vector3.one * Olcek);
-            foreach (var (mesh, sub, mat, m) in t.parcalar)
-            {
-                if (!top.malzeme.TryGetValue(mat, out var ci)) top.malzeme[mat] = ci = new List<CombineInstance>();
-                ci.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = dunya * m });
-            }
+            foreach (var (mesh, sub, mat, m) in t.parcalar) top.kayit.Add((mesh, sub, mat, dunya * m));
             var hk = new Vector2Int(hx, hy);
             if (!top.dolu.TryGetValue(hk, out var hl)) top.dolu[hk] = hl = new List<Vector3>();
             hl.Add(new Vector3(p.x, p.y, bosluk));
@@ -306,6 +304,11 @@ namespace KuryeTycoon
             // ana iş parçacığında ~1,7 sn (yükleme ekranında). Sonuç aynı (tohumlu rastgele, aynı sıra).
             var top = new Toplayici();
             int w = CityMap.Width, h = CityMap.Height;
+            // u150: tembel kurulan ortak önbellekler ve ayar burada (ana iş parçacığında) ısınır: arka planda Unity nesnesine
+            // (ayar dosyası, nesne kimliği) dokunulursa editör "yalnız ana iş parçacığından" hatası veriyordu (u148, donatılar kurulmuyordu)
+            CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
+            Arazi.Z(0f, 0f);
+            _ = AtolyeAyari.SehirYukseltisi;
             void Yerlestir()
             {
                 var rng = new System.Random(tohum * 31 + 7);
@@ -447,6 +450,12 @@ namespace KuryeTycoon
             while (!yerlesim.IsCompleted) yield return false;   // arka planı bekle (karede iş yok)
             if (yerlesim.IsFaulted) throw yerlesim.Exception.InnerException ?? yerlesim.Exception;
             if (parent == null) yield break;
+            foreach (var (mesh, sub, mat, m) in top.kayit)
+            {
+                if (!top.malzeme.TryGetValue(mat, out var ci)) top.malzeme[mat] = ci = new List<CombineInstance>();
+                ci.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = m });
+            }
+            top.kayit.Clear();
             ilerleme = 0.5f;
 
             // u138: bölgelere ayır (Bolge × Bolge kare): eskiden her malzeme bütün şehri kaplayan tek mesh'ti, kamera yakındayken
