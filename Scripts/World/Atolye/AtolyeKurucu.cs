@@ -1468,6 +1468,13 @@ namespace KuryeTycoon
             public TurVeri tur;
             public MeshVeri tek, hafif, uzak;           // tek: içsiz yakın görünüm (gruplu binada da, u75); hafif: LOD1; uzak: ağaç / çalı LOD2
             public MeshVeri uzakBina;                   // bina LOD2 (u72): bloklardan kutu gövde, cam şeridi, çatı
+
+            /// <summary>u145: kullanılmadan atılırsa yerel belleği bırakır.</summary>
+            public void YerelBirak()
+            {
+                tek?.YerelBirak(); hafif?.YerelBirak(); uzak?.YerelBirak(); uzakBina?.YerelBirak();
+                if (grup != null) foreach (var g in grup.Values) g?.YerelBirak();
+            }
         }
 
         /// <summary>
@@ -1940,6 +1947,18 @@ namespace KuryeTycoon
             public ushort[] indeks16;
             public int[] indeks32;
             public UnityEngine.Rendering.SubMeshDescriptor[] altlar;
+            // u145: önbellekten okunan köşe ve indeks verisi yerel bellekte (çöp toplayıcı görmez; derlenmiş oyunda yükleme
+            // sırasında yüzlerce tam GC oluyordu). MeshOlustur kullanır ve bırakır.
+            public Unity.Collections.NativeArray<byte> yerelKose, yerelIndeks;
+            public int yerelKoseSayisi, yerelIndeksSayisi;
+            public bool yerelD4, yerelI32;
+
+            /// <summary>u145: yerel belleği bırakır (kullanılmadan atılan veri için).</summary>
+            public void YerelBirak()
+            {
+                if (yerelKose.IsCreated) yerelKose.Dispose();
+                if (yerelIndeks.IsCreated) yerelIndeks.Dispose();
+            }
         }
 
         // u138: köşe düzeni (Unity sırası: konum, normal, renk, uv0, uv1). Animasyonsuz mesh'te uv0 iki, animasyonluda dört bileşen.
@@ -2140,6 +2159,42 @@ namespace KuryeTycoon
             malzemeAdlari = new List<string>();
             if (v == null) return null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (v.hazir && v.altlar != null && v.yerelKose.IsCreated && v.yerelIndeks.IsCreated)
+            {
+                // u145: önbellekten yerel belleğe okunmuş tamponlar
+                var ym = new Mesh { name = v.ad };
+                const UnityEngine.Rendering.MeshUpdateFlags yb = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
+                    UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
+                int kn2 = v.yerelKoseSayisi;
+                if (v.yerelD4)
+                {
+                    ym.SetVertexBufferParams(kn2, Duzen4);
+                    ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD4>(1), 0, 0, kn2, 0, yb);
+                }
+                else
+                {
+                    ym.SetVertexBufferParams(kn2, Duzen2);
+                    ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD2>(1), 0, 0, kn2, 0, yb);
+                }
+                int ixn = v.yerelIndeksSayisi;
+                if (v.yerelI32)
+                {
+                    ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt32);
+                    ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<int>(1), 0, 0, ixn, yb);
+                }
+                else
+                {
+                    ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt16);
+                    ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<ushort>(1), 0, 0, ixn, yb);
+                }
+                ym.subMeshCount = v.altlar.Length;
+                for (int i = 0; i < v.altlar.Length; i++) ym.SetSubMesh(i, v.altlar[i], yb);
+                ym.bounds = v.sinir;
+                malzemeAdlari = new List<string>(v.malzemeAdlari);
+                v.YerelBirak();
+                MeshKurMs += sw.Elapsed.TotalMilliseconds;
+                return ym;
+            }
             if (v.hazir && v.altlar != null && (v.tampon2 != null || v.tampon4 != null))
             {
                 // u138: tamponlar arka planda hazır: tek kopya, doğrulama ve yeniden hesap yok

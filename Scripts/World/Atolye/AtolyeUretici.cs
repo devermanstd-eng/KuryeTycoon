@@ -336,7 +336,12 @@ namespace KuryeTycoon
         {
             var sil = new List<GameObject>();
             foreach (var kv in hazirlik) if (kv.Value.IsCompleted) sil.Add(kv.Key);
-            foreach (var g in sil) hazirlik.Remove(g);
+            foreach (var g in sil)
+            {
+                var gorev = hazirlik[g];
+                if (gorev.Status == TaskStatus.RanToCompletion) gorev.Result?.YerelBirak();   // u145: yerel bellek
+                hazirlik.Remove(g);
+            }
         }
 
         /// <summary>Şablon <see cref="Hazirla"/> için hazır mı (yeni hesap başlatmaz).</summary>

@@ -101,9 +101,9 @@ namespace KuryeTycoon
             try
             {
                 if (!File.Exists(yol)) { System.Threading.Interlocked.Increment(ref kacan); return null; }
-                using (var fs = new FileStream(yol, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16))
+                using (var fs = new FileStream(yol, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 14))
                 using (var ds = new DeflateStream(fs, CompressionMode.Decompress))
-                using (var r = new BinaryReader(new BufferedStream(ds, 1 << 16)))
+                using (var r = new BinaryReader(ds))
                 {
                     if (r.ReadUInt32() != Imza || r.ReadInt32() != Surum) return null;
                     var h = new AtolyeKurucu.HamBina();
@@ -152,14 +152,18 @@ namespace KuryeTycoon
                 d.bounds = new Bounds(bc, be * 2f);
                 v.altlar[i] = d;
             }
+            // u145: köşe ve indeks verisi yerel belleğe (NativeArray): çöp toplayıcıya yük olmaz
             bool d4 = r.ReadBoolean();
             int kn = r.ReadInt32();
-            if (d4) { v.tampon4 = new AtolyeKurucu.KoseD4[kn]; Doldur(r, MemoryMarshal.AsBytes(v.tampon4.AsSpan())); }
-            else { v.tampon2 = new AtolyeKurucu.KoseD2[kn]; Doldur(r, MemoryMarshal.AsBytes(v.tampon2.AsSpan())); }
+            int koseBoy = kn * (d4 ? Marshal.SizeOf<AtolyeKurucu.KoseD4>() : Marshal.SizeOf<AtolyeKurucu.KoseD2>());
+            v.yerelD4 = d4; v.yerelKoseSayisi = kn;
+            v.yerelKose = new Unity.Collections.NativeArray<byte>(koseBoy, Unity.Collections.Allocator.Persistent, Unity.Collections.NativeArrayOptions.UninitializedMemory);
+            Doldur(r, v.yerelKose.AsSpan());
             bool i32 = r.ReadBoolean();
             int ixn = r.ReadInt32();
-            if (i32) { v.indeks32 = new int[ixn]; Doldur(r, MemoryMarshal.AsBytes(v.indeks32.AsSpan())); }
-            else { v.indeks16 = new ushort[ixn]; Doldur(r, MemoryMarshal.AsBytes(v.indeks16.AsSpan())); }
+            v.yerelI32 = i32; v.yerelIndeksSayisi = ixn;
+            v.yerelIndeks = new Unity.Collections.NativeArray<byte>(ixn * (i32 ? 4 : 2), Unity.Collections.Allocator.Persistent, Unity.Collections.NativeArrayOptions.UninitializedMemory);
+            Doldur(r, v.yerelIndeks.AsSpan());
             return v;
         }
 

@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-06 u144 (bina modelleri disk önbelleğinde, yükleme ekranı bütün şehri bekler)";
+        public const string CodeVersion = "2026-12-06 u145 (önbellekten okunan mesh verisi yerel bellekte: derlenmiş oyunda yükleme 34,8 → 17,7 sn)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
