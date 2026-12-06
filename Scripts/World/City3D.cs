@@ -3184,8 +3184,11 @@ namespace KuryeTycoon
             {
                 Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn; " +
                           $"{apKare} kare, ortalama {(apKare > 0 ? apKareToplam / apKare : 0f):0.0} ms/kare, 25 ms'yi geçen {apYavas} kare; " +
-                          $"kurulum adımı ortalama {(apKare > 0 ? apAdimToplam / apKare : 0):0.0} ms, en uzun {apAdimEnUzun:0} ms)");
+                          $"kurulum adımı ortalama {(apKare > 0 ? apAdimToplam / apKare : 0):0.0} ms, en uzun {apAdimEnUzun:0} ms; " +
+                          $"karede ortalama: kümeler {(apKare > 0 ? apSure[1] / apKare : 0):0.0}, temeller {(apKare > 0 ? apSure[2] / apKare : 0):0.0}, " +
+                          $"kır/mevsim {(apKare > 0 ? apSure[3] / apKare : 0):0.0}, yükselme {(apKare > 0 ? apSure[4] / apKare : 0):0.0} ms)");
                 apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
+                System.Array.Clear(apSure, 0, apSure.Length);
                 AtolyeUretici.SureyiYaz();
                 Refresh(true);           // mevsim malzemeleri ve kilit solgunluğu yeni binalara
                 Built?.Invoke();         // gece ışıkları yeni pencereleri toplasın
@@ -3195,19 +3198,30 @@ namespace KuryeTycoon
         void LateUpdate()
         {
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
+            // u138: şehir kurulurken bölüm süreleri (kurulum bitince ArkaPlanAdim Console'a yazar)
+            bool olc = bekleyenler.Count > 0;
+            var sw = olc ? System.Diagnostics.Stopwatch.StartNew() : null;
             ArkaPlanAdim();
+            if (olc) { apSure[0] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KumeAdim();
+            if (olc) { apSure[1] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             TemelAdim();   // u136
+            if (olc) { apSure[2] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KirGuncelle();
             SehirMevsimGuncelle();
             if (CityMap.I.UnlockLevel != lastUnlock || ContractCount() != lastContracts) Refresh(true);
+            if (olc) { apSure[3] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
 
             float g = MapCamera.I.Tilt01;
             if (Mathf.Abs(g - lastGrow) < 0.001f) return;
             lastGrow = g;
             foreach (var p in pieces) ParcaBuyut(p, g);
             TemelGuncelle(g, false);
+            if (olc) apSure[4] += sw.Elapsed.TotalMilliseconds;
         }
+
+        // u138: kurulum sırasında LateUpdate bölümleri (ms toplamı): arka plan, kümeler, temeller, kır + mevsim + boyama, yükselme
+        readonly double[] apSure = new double[5];
 
         /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>
         static void ParcaBuyut(Piece p, float g)
