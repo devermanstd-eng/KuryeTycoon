@@ -420,6 +420,7 @@ namespace KuryeTycoon.EditorTools
                 if (m.isReadable) okunur++;
             }
             r.AppendLine($"Atölye binaları: {binaKopya} kopya, {tekil0.Count} farklı yakın mesh (LOD0), {tekil1.Count} farklı uzak mesh (LOD1)");
+            r.AppendLine("  " + AtolyeKurucu.BirlesmeOzeti());   // u136
             r.AppendLine($"  yakın görünüm: {ucgen0:N0} üçgen (tekil), ortalama {(tekil0.Count > 0 ? ucgen0 / tekil0.Count : 0):N0}/mesh, " +
                          $"kalem çizgisi payı {cizgi0:N0} (%{(ucgen0 > 0 ? 100.0 * cizgi0 / ucgen0 : 0):0}); " +
                          $"ortalama {(tekil0.Count > 0 ? (float)altMesh / tekil0.Count : 0):0.0} alt mesh (malzeme) / mesh");

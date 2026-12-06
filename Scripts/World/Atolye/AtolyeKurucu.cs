@@ -2059,6 +2059,24 @@ namespace KuryeTycoon
             yeniAd.Add(YaprakKartOnek + (igne ? "Igne_" : dok ? "Dok_" : "") + hex);
             v.ucgen = yeniUc;
             v.malzemeAdlari = yeniAd;
+            TaniEkle(n, yeniAd);
+        }
+
+        static void TaniEkle(int once, List<string> adlar)
+        {
+            lock (kalanEtiket)
+            {
+                taniMesh++; taniOnce += once; taniSonra += adlar.Count;
+                foreach (var ad in adlar)
+                {
+                    if (ad == null || ad.Contains("_Kose_")) continue;
+                    var p = ad.Split('_');
+                    string et = p.Length > 1 ? p[0] + "_" + p[1] : ad;
+                    if (AnimModu(ad) != AnimYok) et += "(anim)";
+                    kalanEtiket.TryGetValue(et, out int c);
+                    kalanEtiket[et] = c + 1;
+                }
+            }
         }
 
         /// <summary>Grubun mesh'i: önce yüzey köşeleri (beyaz köşe rengi), sonra çizgi köşeleri. yKaydir: kök bu yüksekliğe taşınır.</summary>
@@ -2100,6 +2118,24 @@ namespace KuryeTycoon
         /// </summary>
         public static bool RenkBirlestirAcik = true;
 
+        // Tanı (Performans Ölçümü raporu): birleşmeden kalan alt mesh'lerin etiketleri ve mesh başına alt mesh önce/sonra
+        static readonly Dictionary<string, int> kalanEtiket = new Dictionary<string, int>();
+        static int taniMesh, taniOnce, taniSonra;
+
+        /// <summary>Birleştirmenin özeti: mesh sayısı, ortalama alt mesh önce → sonra, ayrı kalanların en sık 20 etiketi.</summary>
+        public static string BirlesmeOzeti()
+        {
+            var sb = new System.Text.StringBuilder();
+            lock (kalanEtiket)
+            {
+                sb.Append($"Birleşik malzeme (u136): {taniMesh} mesh, ortalama alt mesh {(taniMesh > 0 ? taniOnce / (float)taniMesh : 0):0.0} → {(taniMesh > 0 ? taniSonra / (float)taniMesh : 0):0.0}; ayrı kalan etiketler (alt mesh sayısı): ");
+                var l = new List<KeyValuePair<string, int>>(kalanEtiket);
+                l.Sort((x, y) => y.Value.CompareTo(x.Value));
+                for (int i = 0; i < l.Count && i < 20; i++) sb.Append(i > 0 ? ", " : "").Append(l[i].Key).Append(' ').Append(l[i].Value);
+            }
+            return sb.ToString();
+        }
+
         /// <summary>Kar/ıslanma grubunun adı: aynı davranıştaki etiketler bu sıradaki ilk etiketle adlanır (malzeme sayısı az kalsın).</summary>
         static readonly string[] KanonikEtiketler = { "Duz", "Cati", "Tas", "Taban", "Yol", "Toprak", "Araba", "PSu", "Tente" };
 
@@ -2131,7 +2167,7 @@ namespace KuryeTycoon
             var hedef = new string[n];
             int birlesen = 0;
             for (int i = 0; i < n; i++) if ((hedef[i] = BirlesikAd(v.malzemeAdlari[i])) != null) birlesen++;
-            if (birlesen < 2) return;
+            if (birlesen < 2) { TaniEkle(n, v.malzemeAdlari); return; }
 
             int ilkSay = v.kose.Count;
             var sahip = new int[ilkSay];
