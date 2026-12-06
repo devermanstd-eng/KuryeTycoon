@@ -31,6 +31,33 @@ namespace KuryeTycoon.EditorTools
             IflasAkisi.Baslat("deneme: geliştirici menüsünden iflas");
         }
 
+        [MenuItem("Kurye Tycoon/Deneme: Tecrübe puanı ekle (+200, bu yuva)")]
+        static void TecrubeEkle()
+        {
+            if (!Application.isPlaying)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas (kayıtlar ekranı da olur). Puan açık yuvanın tecrübesine eklenir.", "Tamam");
+                return;
+            }
+            Tecrube.Veri.puan += 200;
+            Tecrube.Veri.toplamPuan += 200;
+            Tecrube.Kaydet();
+            Debug.Log($"Kurye Tycoon: {Tecrube.Yuva + 1}. yuvanın tecrübesine 200 puan eklendi (harcanabilir {Tecrube.Veri.puan}).");
+        }
+
+        [MenuItem("Kurye Tycoon/Deneme: Kasayı eksiye düşür (kasa krizi testi)")]
+        static void KasaKrizi()
+        {
+            if (!Application.isPlaying || GameBootstrap.I == null || !GameBootstrap.I.Started || EconomyManager.I == null)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve bir oyun başlat.", "Tamam");
+                return;
+            }
+            var e = EconomyManager.I;
+            e.money = e.bankruptcyLimit - 400000;   // sınırın 1 000 € altı: gece kontrolünde kasa krizi başlar
+            Debug.Log($"Kurye Tycoon: kasa {GameData.Ft(e.money)} yapıldı; gece kasa krizi kartı gelir, toparlanmazsa {e.graceDays} gün sonra iflas.");
+        }
+
         [MenuItem("Kurye Tycoon/Deneme: Bütün kuryeleri arabaya bindir")]
         static void HepsiArabali()
         {
