@@ -2145,7 +2145,9 @@ namespace KuryeTycoon
             if (ad.StartsWith("Pastel_Cizgi") || ad.StartsWith(YaprakKartOnek) || ad.StartsWith("Pastel_Cam") || ad.StartsWith("Pastel_Vitrin") ||
                 ad.StartsWith("Pastel_Isik") || ad.StartsWith("Pastel_Yazi") || ad.StartsWith("Pastel_Yaprak") || ad.StartsWith("Pastel_DalKar") ||
                 ad.StartsWith("Pastel_Igne")) return null;
-            if (AnimModu(ad) != AnimYok) return null;
+            // u136: animasyonlu yüzeyler (kapı ve pencere kanatları, sallanan süsler) de birleşir: animasyonun türü ve sabitleri
+            // köşede (renk alfası, uv0.zw); malzeme yalnız _Animasyon'u açar. Ayrı grup: "_Kose_Salin_" (işaret _Animasyon = 1 içindir).
+            bool anim = AnimModu(ad) != AnimYok;
             var parca = ad.Split('_');
             if (parca.Length < 3 || parca[1].Length == 0) return null;
             string et = parca[1];
@@ -2155,7 +2157,7 @@ namespace KuryeTycoon
             string kan = et;
             foreach (var k in KanonikEtiketler)
                 if (Mathf.Approximately(SehirMevsim.KarTutar(k), kar) && SehirMevsim.Islanir(k) == isl) { kan = k; break; }
-            return "Pastel_" + kan + "_Kose_ffffff";
+            return "Pastel_" + kan + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
         }
 
         /// <summary>MeshOlustur'dan: birleşecek alt mesh'leri gruplara toplar, renklerini köşelere yazar (yerinde; ikinci çağrı bir şey yapmaz).</summary>
