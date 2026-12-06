@@ -1871,7 +1871,8 @@ namespace KuryeTycoon
             // Çimen: iki yumuşak ton arasında geniş lekeler, üstüne ince doku
             var cA = KirCimA[durum];
             var cB = KirCimB[durum];
-            for (int j = 0; j < TH; j++)
+            // u139: satırlar çekirdeklere dağılır (3072 × 3072 piksel: açılışta ~3 sn sürüyordu)
+            System.Threading.Tasks.Parallel.For(0, TH, j =>
             {
                 float wy = y0 + (j + 0.5f) * sy;
                 for (int i = 0; i < TW; i++)
@@ -1883,7 +1884,7 @@ namespace KuryeTycoon
                     c.a = 1f;
                     px[j * TW + i] = c;
                 }
-            }
+            });
 
             // Tarlalar: ekin sıraları (yatay ya da dikey), kenarda koyu çit izi, hafif renk dalgası; mevsim tonuna doğru kayar
             int fi = 0;
@@ -1900,7 +1901,8 @@ namespace KuryeTycoon
                 if (cokgen) { sa = Mathf.Sin(f.aci * Mathf.Deg2Rad); ca = Mathf.Cos(f.aci * Mathf.Deg2Rad); }
                 int i0 = Mathf.Max(0, Mathf.FloorToInt((r.xMin - x0) / sx)), i1 = Mathf.Min(TW - 1, Mathf.CeilToInt((r.xMax - x0) / sx));
                 int j0 = Mathf.Max(0, Mathf.FloorToInt((r.yMin - y0) / sy)), j1 = Mathf.Min(TH - 1, Mathf.CeilToInt((r.yMax - y0) / sy));
-                for (int j = j0; j <= j1; j++)
+                // u139: tarlanın satırları çekirdeklere dağılır (tarlalar sırayla: üst üste binenler eskisi gibi)
+                System.Threading.Tasks.Parallel.For(j0, j1 + 1, j =>
                 {
                     float wy = y0 + (j + 0.5f) * sy;
                     for (int i = i0; i <= i1; i++)
@@ -1945,7 +1947,7 @@ namespace KuryeTycoon
                         c.a = 1f;
                         px[k] = c;
                     }
-                }
+                });
             }
 
             var t = new Texture2D(TW, TH, TextureFormat.RGBA32, true)
@@ -3374,6 +3376,7 @@ namespace KuryeTycoon
             bool olc = bekleyenler.Count > 0;
             var sw = olc ? System.Diagnostics.Stopwatch.StartNew() : null;
             ArkaPlanAdim();
+            KirOrman.Adim();   // u139: arka planda hesaplanan kır ormanının mesh'leri, karede birkaç ms
             if (olc) { apSure[0] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }
             KumeAdim();
             if (olc) { apSure[1] += sw.Elapsed.TotalMilliseconds; sw.Restart(); }

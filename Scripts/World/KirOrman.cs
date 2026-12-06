@@ -211,6 +211,7 @@ namespace KuryeTycoon
         public static void Kur(Transform parent, CityMap map, Material ornek, IList<Vector2> dolu, int tohum)
         {
             if (!CityMap.Organik || map == null) return;
+            OncekiniBitir();   // u139
             var olc = System.Diagnostics.Stopwatch.StartNew();   // u139: bölüm süreleri (Console)
             var olcYazi = new System.Text.StringBuilder();
             void Olc(string ad) { olcYazi.Append(ad).Append(' ').Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(", "); olc.Restart(); }
@@ -273,11 +274,18 @@ namespace KuryeTycoon
                 return !izgara[i, j];
             }
             Olc("ızgara");
+            // u139: ağaçların geometrisi arka plan iş parçacığında hesaplanır (açılışta ~6 sn sürüyordu); mesh'ler sonra, karede
+            // birkaç ms (Adim, City3D.LateUpdate). Ortak önbellekler (nehir, kır yolu, kent uzaklığı) önce burada ısınır.
+            CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
+            Arazi.Tepe(0f, 0f);
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (W - 1)), Mathf.Max(-p.y, p.y - (H - 1)));
             float Z(Vector2 p) => ZeminZ - Arazi.Tepe(p.x, p.y);
 
+            int ormanAgac = 0, cali = 0, meyve = 0;
+            var kokParent = parent;
+            hesap = System.Threading.Tasks.Task.Run(() =>
+            {
             // 1) Ormanlar: büyük ölçekli gürültü lekesi; tepelere çıktıkça orman artar ve çam ağırlıklı olur
-            int ormanAgac = 0;
             float adim = seviye == GrafikKalitesi.Dusuk ? 0.75f : 0.6f;
             for (float x = -Pay; x < W - 1 + Pay; x += adim)
                 for (float y = -Pay; y < H - 1 + Pay; y += adim)
@@ -314,7 +322,6 @@ namespace KuryeTycoon
 
             Olc("orman");
             // 2) Çalı çitleri: tarla kenarlarında alçak çalı sıraları (tarlaları birbirinden ayırır)
-            int cali = 0;
             float citOlasilik = 0.32f * yogunluk;
             foreach (var f in map.Fields)
             {
@@ -365,7 +372,6 @@ namespace KuryeTycoon
 
             Olc("çitler");
             // 3) Meyve bahçeleri: çiftliklerin arkasında sıra sıra küçük ağaçlar
-            int meyve = 0;
             foreach (var c in map.Farms)
             {
                 var bas = c + new Vector2(-1.4f, 1.3f);
@@ -383,6 +389,44 @@ namespace KuryeTycoon
             }
 
             Olc("bahçeler");
+            });
+            kurulum = MeshleriKur(kokParent, ornek, seviye, () => (ormanAgac, cali, meyve), olc, olcYazi);
+        }
+
+        // u139: arka plan hesabı ve sonra karede birkaç ms kurulan mesh'ler
+        static System.Threading.Tasks.Task hesap;
+        static IEnumerator<bool> kurulum;
+        const double AdimButceMs = 4.0;
+
+        /// <summary>Hesap bittiyse ağaç mesh'lerini kurar, karede en çok ~AdimButceMs (City3D.LateUpdate her karede çağırır).</summary>
+        public static void Adim()
+        {
+            if (kurulum == null || hesap == null || !hesap.IsCompleted) return;
+            if (hesap.IsFaulted)
+            {
+                Debug.LogError("Kurye Tycoon · kır ormanı arka planda kurulamadı: " + hesap.Exception?.GetBaseException());
+                kurulum = null; hesap = null; yaprakKart = null; igneKart = null;
+                return;
+            }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (kurulum != null && sw.Elapsed.TotalMilliseconds < AdimButceMs)
+                if (!kurulum.MoveNext()) { kurulum = null; hesap = null; }
+        }
+
+        /// <summary>Şehir yeniden kurulurken: süren hesabı bekler, yarım kalmış mesh kurulumunu bırakır.</summary>
+        static void OncekiniBitir()
+        {
+            if (hesap != null) { try { hesap.Wait(); } catch { } }
+            hesap = null; kurulum = null;
+        }
+
+        static IEnumerator<bool> MeshleriKur(Transform parent, Material ornek, int seviye, System.Func<(int, int, int)> sayilar,
+                                             System.Diagnostics.Stopwatch olc, System.Text.StringBuilder olcYazi)
+        {
+            if (parent == null) yield break;
+            var (ormanAgac, cali, meyve) = sayilar();
+            olcYazi.Append("arka plan ").Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(", ");
+            olc.Restart();
             Material Mat(string ad, Color c)
             {
                 var sh = ornek != null ? ornek.shader : Shader.Find("Universal Render Pipeline/Lit");
@@ -397,6 +441,7 @@ namespace KuryeTycoon
             kok.SetParent(parent, false);
             for (int i = 0; i < parcalar.Length; i++)
             {
+                if (kok == null) yield break;   // şehir yeniden kuruldu
                 var pr = parcalar[i];
                 if (pr.v.Count == 0) continue;
                 var mesh = new Mesh { name = "KirOrman_" + i, indexFormat = IndexFormat.UInt32 };
@@ -412,6 +457,7 @@ namespace KuryeTycoon
                 mr.shadowCastingMode = seviye == GrafikKalitesi.Dusuk ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 mr.receiveShadows = true;
                 parcalar[i] = null;
+                yield return true;
             }
             // u79: boyalı taçlar (yapraklı ve iğne yapraklı) iki mesh
             var ysh = Shader.Find("KuryeTycoon/BoyaliYaprak");
@@ -434,6 +480,7 @@ namespace KuryeTycoon
             {
                 var k = kv.Value;
                 if (k.v.Count == 0) continue;
+                if (kok == null) yield break;
                 kartSay += k.v.Count / 4;
                 var mesh = new Mesh { name = g == 0 ? "KirOrman_BoyaliYaprak" : "KirOrman_BoyaliIgne", indexFormat = IndexFormat.UInt32 };
                 mesh.SetVertices(k.v); mesh.SetNormals(k.n); mesh.SetUVs(0, k.uv); mesh.SetUVs(1, k.merkez); mesh.SetColors(k.c);
@@ -447,9 +494,10 @@ namespace KuryeTycoon
                 mr.shadowCastingMode = seviye == GrafikKalitesi.Dusuk ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 mr.receiveShadows = true;
                 UzakGorunumEkle(go, mr, k, mesh.name);   // u136
+                yield return true;
             }
             yaprakKart = null; igneKart = null;
-            Olc("mesh");
+            olcYazi.Append("mesh ").Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(" (kare kare), ");
             Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı ({olcYazi}ms).");
         }
 
