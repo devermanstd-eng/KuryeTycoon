@@ -1101,6 +1101,13 @@ namespace KuryeTycoon
 
         void Update()
         {
+            long t0 = SimOlcum.Basla();   // u133: geç oyun performans ölçümü
+            UpdateIc();
+            SimOlcum.Bitir(SimOlcum.Bolum.Kurye, t0);
+        }
+
+        void UpdateIc()
+        {
             var clock = GameClock.I;
             float dm = clock != null ? clock.DeltaMinutes : 0f;
 

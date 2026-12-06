@@ -47,6 +47,7 @@ namespace KuryeTycoon
         bool kurulumV2;   // kurulum ekranı hangi görünümle kuruldu
         Yazici ky;                   // yalnız geliştirici testi penceresinin içeriği
         int setupSenaryo;            // oyun türü (Senaryo.Tur)
+        bool iflasAyarYuklendi, iflasEkranAyarlandi;   // u133
         int setupAnlatici = 1;       // olay anlatıcısı (Anlatici.Tur), varsayılan Klasik
 
         readonly List<KurVurgu> kurVurgular = new List<KurVurgu>();
@@ -82,7 +83,18 @@ namespace KuryeTycoon
             if (!goster) { KurulumKaldir(); return; }
             U.Acik = HudV2;   // u104: ana menü ve kurulum da görünüm ayarını izler (bu satır UiGuncelle'den önce çalışır)
             // Görünüm ana menünün ayarlarından değişti: ekran yeni paletle baştan kurulur (hangi ekranda olunduğu korunur)
-            if (kurulumKok != null && kurulumV2 != HudV2) { KurulumKaldir(); return; }
+            // u133: KurulumKaldir ana menüye ve kapalı panoya sıfırlar; burada yalnız görünüm yenilenir, ekran ve pano korunur.
+            // Eskiden ayar ilk karelerde yüklenince ekran yeniden kuruluyor, iflastan sonraki "kurulum + pano" isteği kayboluyor ve
+            // oyuncu ana menüye düşüyordu.
+            if (kurulumKok != null && kurulumV2 != HudV2)
+            {
+                var ekran = anaEkran;
+                bool pano = panoAcik;
+                KurulumKaldir();
+                anaEkran = ekran;
+                panoAcik = pano;
+                return;
+            }
             if (kurulumDoc == null)
             {
                 kurulumPanel = ScriptableObject.CreateInstance<PanelSettings>();
@@ -100,8 +112,33 @@ namespace KuryeTycoon
                 kurulumDoc.panelSettings = kurulumPanel;
                 go.SetActive(true);
             }
+            // u133: iflastan sonra yeni şirket batanın ayarlarıyla hazır (ad, renkler, zorluk, tür, anlatıcı, yuva). Kök kurulmadan önce:
+            // ad kutusu değerini kurulurken alır.
+            if (IflasAkisi.AyarVar && !iflasAyarYuklendi)
+            {
+                iflasAyarYuklendi = true;
+                companyName = IflasAkisi.Ad;
+                primary = IflasAkisi.Ana;
+                secondary = IflasAkisi.Ikinci;
+                setupDifficulty = (DifficultyLevel)IflasAkisi.Zorluk;
+                setupDifficultyLoaded = true;
+                setupSenaryo = IflasAkisi.Senaryo_;
+                setupAnlatici = IflasAkisi.Anlatici_;
+                if (IflasAkisi.Yuva >= 0) newGameSlot = IflasAkisi.Yuva;
+            }
             if (kurulumKok == null && !KurulumKokKur()) return;   // panel bir sonraki karede hazır olur
-            if (Tecrube.PanoyuAc)
+            // u133: iflas akışı (IflasAkisi.AyarVar) her arayüz örneğinde bir kez kurulum ekranını açar; tek seferlik PanoyuAc'a
+            // güvenilmez. "Yeni şirkete geç" eski arayüzün karesinde çalışır: eski arayüz aynı karede kurulumu kurup bayrağı tüketiyor,
+            // sonra yok ediliyordu; yeni arayüz bayrağı görmüyor ve ana menüden başlıyordu (oyuncunun "iflasta ana menüye atıyor" şikâyeti).
+            if (IflasAkisi.AyarVar && !iflasEkranAyarlandi)
+            {
+                iflasEkranAyarlandi = true;
+                Tecrube.PanoyuAc = false;
+                anaEkran = AnaEkran.Kurulum;
+                newGameSlot = IflasAkisi.Yuva >= 0 ? IflasAkisi.Yuva : SaveSystem.Slot;
+                if (Tecrube.Veri.puan > 0 && IflasAkisi.Senaryo_ == (int)Senaryo.Tur.Klasik) { panoAcik = true; panoSifirlaOnay = false; }
+            }
+            else if (Tecrube.PanoyuAc)
             {
                 anaEkran = AnaEkran.Kurulum;    // u97: iflastan sonra ana menüyü atla, pano kurulumun üstünde açılır
                 newGameSlot = SaveSystem.Slot;  // u98: yeni şirket batanın yuvasında kurulur (tecrübesi orada)

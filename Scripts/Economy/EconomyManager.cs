@@ -1525,10 +1525,16 @@ namespace KuryeTycoon
                 return;
             }
             bankrupt = true;
+            // u133: oyuncuda iflas akışı (tecrübe, kalır/gider, pano, aynı ayarlarla yeni şirket; ana menüye dönülmez).
+            // Eskiden "Yeniden başla" tecrübe vermeden, kaydı silmeden ana menüye atıyordu; "Borçla devam et" de oyuncuya görünüyordu.
+            if (!TestModu.Aktif)
+            {
+                IflasAkisi.Baslat($"kasa {graceDays} gün eksi kaldı (borç {Ft(-money)}), toparlanamadın");
+                return;
+            }
             EventManager.I.Push(new GameEvent("İflas!",
                     $"Şirketin borcu {Ft(-money)} oldu ve {graceDays} gün içinde toparlanamadı. İflas ettin.")
-                .Add("Yeniden başla", () => GameBootstrap.Restart())
-                .Add("Borçla devam et (sadece test için)", () => { bankrupt = false; daysUnderLimit = 0; crisisWarned = false; }));
+                .Add("Borçla devam et (test)", () => { bankrupt = false; daysUnderLimit = 0; crisisWarned = false; }));
         }
     }
 }

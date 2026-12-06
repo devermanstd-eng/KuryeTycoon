@@ -18,6 +18,19 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Kurye Tycoon: kuruluş borcu bitti sayıldı; haftalık işletme faturası ve aylık vergi aşaması başladı.");
         }
 
+        [MenuItem("Kurye Tycoon/Deneme: İflas et (iflas akışı testi)")]
+        static void IflasEt()
+        {
+            if (!Application.isPlaying || GameBootstrap.I == null || !GameBootstrap.I.Started || TestModu.Aktif)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve bir oyun başlat (test modunda değil). Bu kaydın yuvası silinir.", "Tamam");
+                return;
+            }
+            if (!EditorUtility.DisplayDialog("Kurye Tycoon", $"Şirket iflas ettirilsin mi? {SaveSystem.Slot + 1}. yuvadaki kayıt silinir; tecrübe puanı yazılır.", "İflas et", "Vazgeç"))
+                return;
+            IflasAkisi.Baslat("deneme: geliştirici menüsünden iflas");
+        }
+
         [MenuItem("Kurye Tycoon/Deneme: Bütün kuryeleri arabaya bindir")]
         static void HepsiArabali()
         {

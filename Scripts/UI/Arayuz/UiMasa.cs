@@ -32,6 +32,8 @@ namespace KuryeTycoon
         int faturaSeciliNo = -1;          // elle açıkken gösterilen faturanın numarası (-1: sıradaki)
         bool gunSonuAyrinti;
         bool masaIflasOnay;
+        int iflasSayfa;                   // u133: iflas akışı (0 özet, 1 kalır/gider)
+        GameEvent iflasSayfaOlay;
 
         float masaSonTik = -10f;
 
@@ -89,7 +91,7 @@ namespace KuryeTycoon
                 masaCiziliOlay = olay ? ev : null;
                 masaCiziliElle = elle;
                 masaPerde.Clear();
-                masaPerde.EnableInClassList("siyah", olay && ev.gorunum == "donusum");
+                masaPerde.EnableInClassList("siyah", olay && (ev.gorunum == "donusum" || ev.gorunum == "iflas"));
                 if (olay)
                     switch (ev.gorunum)
                     {
@@ -97,6 +99,7 @@ namespace KuryeTycoon
                         case "kartsec": KartSecKur(ev); break;
                         case "fatura": FaturaKagidiKur(ev, ev.veri as Fatura); break;
                         case "donusum": DonusumKur(ev); break;
+                        case "iflas": IflasKur(ev); break;   // u133
                         default: throw new InvalidOperationException("bilinmeyen görünüm: " + ev.gorunum);
                     }
                 else FaturaKagidiKur(null, SeciliFatura());
@@ -121,7 +124,7 @@ namespace KuryeTycoon
         {
             var sb = new System.Text.StringBuilder();
             sb.Append(olay ? ev.GetHashCode().ToString() + ev.gorunum : "elle" + faturaSeciliNo);
-            sb.Append('|').Append(gunSonuAyrinti).Append(masaIflasOnay);
+            sb.Append('|').Append(gunSonuAyrinti).Append(masaIflasOnay).Append(iflasSayfa);
             var e = EconomyManager.I;
             if (e != null) sb.Append('|').Append(e.money).Append('|').Append(e.FreeCash);
             var f = Faturalar.I;
@@ -169,7 +172,7 @@ namespace KuryeTycoon
             U.Zemin(U.Gecirgen(bas, "olay-serit"), UITheme.Accent);
             // HUD v2 (u113): başlıkta 3B simge (şerit gizli, HudV2.uss)
             string simge3d = kart.ClassListContains("masa-fatura") ? "fatura" : kart.ClassListContains("masa-vardiya") ? "takvim"
-                           : kart.ClassListContains("masa-donusum") ? "bil_kupa" : "dikkat";
+                           : kart.ClassListContains("masa-iflas") ? "bil_uyari" : kart.ClassListContains("masa-donusum") ? "bil_kupa" : "dikkat";
             V2Simge(bas, simge3d, "masa-3d", "v2-yalniz");
             var yazilar = U.Gecirgen(bas, "masa-bas-yazilar");
             U.Kalin(yazilar, baslik, "masa-bas-baslik");
@@ -699,6 +702,97 @@ namespace KuryeTycoon
                 int idx = c;
                 MasaDugme(alt, ev.choices[c].label, null, () => MasaSec(idx), c == 0 ? "vurgu" : null);
             }
+        }
+
+        /// <summary>
+        /// u133 iflas akışının 1. ve 2. adımı (IflasAkisi). Sayfa 0: özet (dayanılan gün, faturalar tek tek, tecrübeye dönüşüm,
+        /// neden). Sayfa 1: ne kalır, ne gider; "Yeni şirkete geç" kurulum ekranına rozet panosuyla gider (ana menü atlanır).
+        /// </summary>
+        void IflasKur(GameEvent ev)
+        {
+            var o = ev.veri as IflasAkisi.Ozet;
+            if (o == null) throw new InvalidOperationException("iflas özeti yok");
+            if (iflasSayfaOlay != ev) { iflasSayfaOlay = ev; iflasSayfa = 0; }
+            var sahne = U.Gecirgen(masaPerde, "masa-sahne");
+
+            if (iflasSayfa == 0)
+            {
+                var kart = MasaKart(sahne, $"{o.sirket} battı", o.klasik ? $"{o.gun}. gün · {o.dongu - 1}. döngü bitti" : $"{o.gun}. gün dayandın", out var bas, "masa-donusum", "masa-iflas");
+                var h = U.Gecirgen(U.Gecirgen(bas, "masa-haplar"), "masa-hap");
+                U.Simge(h, Icons.Kind.Star, Color.white, 18f);
+                U.Kalin(h, "+" + o.puan, "masa-hap-yazi");
+                U.Yazi(h, "tecrübe", "masa-hap-alt");
+
+                var govde = U.Gecirgen(kart, "masa-govde");
+                var karolar = U.Gecirgen(govde, "masa-karolar");
+                MasaKaro(karolar, Icons.Kind.Clock, "DAYANDIĞIN", $"{o.gun} gün", o.oncekiEnIyi > 0 && o.odenenSayi > o.oncekiEnIyi ? "yeni rekor!" : "bu döngüde");
+                MasaKaro(karolar, Icons.Kind.Finance, "ÖDENEN FATURA", o.odenenSayi.ToString(), Ft(o.odenen));
+                MasaKaro(karolar, Icons.Kind.Star, "KAZANILAN TECRÜBE", "+" + o.puan,
+                         o.hedefPuan > 0 ? $"faturalardan {o.puan - o.hedefPuan} + hedeflerden {o.hedefPuan}" : "her 50 € = 1 puan",
+                         o.puan > 0 ? U.Hardal : (Color?)null);
+
+                if (o.faturalar.Count > 0)
+                {
+                    var liste = U.Gecirgen(govde, "masa-kutu");
+                    U.Kalin(liste, "FATURALAR", "masa-etiket");
+                    int bas0 = Math.Max(0, o.faturalar.Count - 8);   // en çok son 8 fatura
+                    if (bas0 > 0) U.Yazi(liste, $"… önceki {bas0} fatura", "masa-not");
+                    for (int i = bas0; i < o.faturalar.Count; i++)
+                    {
+                        var x = o.faturalar[i];
+                        MasaSatir(liste, x.ad, x.odendi ? $"{Ft(x.tutar)} · ödendi" : $"{Ft(x.tutar)} · ödenemedi",   // ✓/✗ yazı tipinde yok
+                                  x.odendi ? (Color?)null : U.Kotu);
+                    }
+                }
+                U.Renk(U.Kalin(govde, "Neden battın: " + o.neden, "masa-donusum-yazi"), U.Kotu);
+                U.Yazi(govde, o.puan > 0
+                    ? $"Faturalara ödediğin her 50 € kalıcı 1 tecrübe puanı oldu. Toplam harcanabilir puanın: {o.toplamPuan}."
+                    : o.odenenSayi > 0 ? $"Ödediğin {Ft(o.odenen)} tecrübe puanına yetmedi (her 50 € = 1 puan). Bir sonrakinde daha çok fatura öde."
+                    : "Bu döngüde fatura ödenmediği için tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde.", "masa-donusum-alt");
+
+                var alt = U.Gecirgen(kart, "masa-alt");
+                U.Gecirgen(alt, "esnek");
+                MasaDugme(alt, "Devam", "ne kalır, ne gider", () => { if (MasaTikSerbest()) iflasSayfa = 1; }, "vurgu");
+                return;
+            }
+
+            var kart2 = MasaKart(sahne, "Ne kalır, ne gider", o.klasik ? $"{o.dongu}. döngü başlıyor" : "yeni şirket", out var bas2, "masa-donusum");
+            var h2 = U.Gecirgen(U.Gecirgen(bas2, "masa-haplar"), "masa-hap");
+            U.Simge(h2, Icons.Kind.Star, Color.white, 18f);
+            U.Kalin(h2, o.toplamPuan.ToString(), "masa-hap-yazi");
+            U.Yazi(h2, "harcanabilir puan", "masa-hap-alt");
+
+            var g2 = U.Gecirgen(kart2, "masa-govde");
+            var ikili = U.Gecirgen(g2, "masa-ikili");
+            var kalir = U.Gecirgen(ikili, "masa-kutu", "esnek");
+            U.Renk(U.Kalin(kalir, "KALIR", "masa-etiket"), U.Iyi);
+            var tv = Tecrube.Veri;
+            int rozet = 0; foreach (var r in tv.rozet) if (r) rozet++;
+            int perk = 0; foreach (var lv in Marka.Veri.seviye) perk += lv;
+            MasaSatir(kalir, "Tecrübe puanı", $"{o.toplamPuan} puan");
+            MasaSatir(kalir, "Rozetler", $"{rozet} / {Tecrube.RozetAdlari.Length}");
+            MasaSatir(kalir, "Marka geliştirmeleri", $"{perk} seviye");
+            MasaSatir(kalir, "En iyi döngü", tv.enIleriFatura > 0 ? $"{tv.enIleriFatura} fatura" : "—");
+            MasaSatir(kalir, "Şirket adı ve renkleri", "istersen aynı");
+
+            var gider = U.Gecirgen(ikili, "masa-kutu", "esnek");
+            U.Renk(U.Kalin(gider, "SIFIRLANIR", "masa-etiket"), U.Kotu);
+            MasaSatir(gider, "Kasa", Ft(o.kasa), o.kasa < 0 ? U.Kotu : (Color?)null);
+            MasaSatir(gider, "Kuryeler", o.kurye.ToString());
+            MasaSatir(gider, "Dükkân sözleşmeleri", o.dukkan.ToString());
+            MasaSatir(gider, "Açık bölgeler", o.bolge.ToString());
+            MasaSatir(gider, "Geliştirmeler, gelişim ağacı", "sıfır");
+            MasaSatir(gider, "Faturalar", "1. faturadan");
+
+            U.Yazi(g2, o.klasik && o.toplamPuan > 0
+                ? "Sırada tecrübe panosu: puanlarını rozetlere ve marka geliştirmelerine harca, sonra yeni şirketi tek tıkla kur."
+                : "Sırada yeni şirket: aynı ad ve renklerle tek tıkla kurabilirsin.", "masa-donusum-alt");
+
+            var alt2 = U.Gecirgen(kart2, "masa-alt");
+            MasaDugme(alt2, "← Geri", null, () => { if (MasaTikSerbest()) iflasSayfa = 0; }, "ilk");
+            U.Gecirgen(alt2, "esnek");
+            MasaDugme(alt2, o.klasik && o.toplamPuan > 0 ? "Tecrübe panosuna geç" : "Yeni şirkete geç", "ana menüye dönmeden",
+                      () => MasaSec(0), "vurgu");
         }
     }
 }

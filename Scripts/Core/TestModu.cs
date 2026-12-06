@@ -584,6 +584,7 @@ namespace KuryeTycoon
         long enDusukKasa;
         int enDusukKasaGun;
         readonly List<string> fpsSatirlari = new List<string>();
+        readonly List<string> simSatirlari = new List<string>();   // u133: SimOlcum, 30 günde bir
         float fpsToplam; int fpsGun, fpsDusukGun;
         float enKotuFps = float.MaxValue; int enKotuFpsGun;
 
@@ -598,6 +599,9 @@ namespace KuryeTycoon
             float fpsMin = gunEnUzunKare > 0f ? 1f / gunEnUzunKare : 0f;
             float gercek = Time.realtimeSinceStartup - gunBasiGercek;
             gunKare = 0; gunSure = 0f; gunEnUzunKare = 0f; gunBasiGercek = Time.realtimeSinceStartup;
+            if (gunNo == 1) SimOlcum.AlVeSifirla();
+            else if (gunNo % 30 == 0)
+                simSatirlari.Add($"{gunNo,3}. gün · kurye {cm.Couriers.Count} · bekleyen {OrderManager.I.Pending.Count} · yolda {OrderManager.I.Active.Count} · {SimOlcum.AlVeSifirla()}");
             if (gunNo > 1)   // ilk gün kurulumun yükünü taşır, ortalamaya katılmaz
             {
                 fpsToplam += fpsOrt; fpsGun++;
@@ -964,6 +968,11 @@ namespace KuryeTycoon
                 sb.AppendLine($"Hız sınırı: {GameClock.I.SinirliKare} karede oyun saati karede {GameClock.MaxKareDakika:0} dk ile sınırlandı " +
                               "(FPS düşük: simülasyon doğru kalsın diye test istenen hızdan yavaş aktı)");
             sb.AppendLine("(Hız yüksek olduğu için FPS normal oyundan biraz düşük çıkabilir; günlük değerler gunluk.csv'de.)");
+            if (simSatirlari.Count > 0)
+            {
+                sb.AppendLine("Kare başına sistem süresi (ms, 30 günlük ortalama; u133 SimOlcum). Kalan süre: çizim, fizik ve ölçülmeyen betikler:");
+                foreach (var l in simSatirlari) sb.AppendLine("  " + l);
+            }
 
             Baslik(sb, "MENÜLER");
             if (Guide.I != null)

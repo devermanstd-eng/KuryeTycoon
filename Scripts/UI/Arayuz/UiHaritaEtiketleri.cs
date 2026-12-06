@@ -450,8 +450,10 @@ namespace KuryeTycoon
         void LateUpdate()
         {
             if (ui == null) return;
+            long t0 = SimOlcum.Basla();   // u133
             try { ui.HaritaUstuKareSonu(); }
             catch (System.Exception ex) { Debug.LogException(ex); }
+            SimOlcum.Bitir(SimOlcum.Bolum.Etiket, t0);
         }
     }
 }

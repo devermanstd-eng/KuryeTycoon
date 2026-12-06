@@ -278,6 +278,13 @@ namespace KuryeTycoon
 
         void Update()
         {
+            long t0 = SimOlcum.Basla();   // u133: geç oyun performans ölçümü
+            UpdateIc();
+            SimOlcum.Bitir(SimOlcum.Bolum.Trafik, t0);
+        }
+
+        void UpdateIc()
+        {
             if (agents.Count == 0 || CityMap.I == null) return;
             var clock = GameClock.I;
             bool paused = clock == null || clock.Paused;
