@@ -87,6 +87,7 @@ namespace KuryeTycoon.EditorTools
             rapor = new StringBuilder();
             sonuclar.Clear();
             Sayim(city);
+            GrupSayimi();   // u158
             AsamalariKur();
 
             rBatch = Kaydedici(ProfilerCategory.Render, "Batches Count");
@@ -140,7 +141,7 @@ namespace KuryeTycoon.EditorTools
                 new Asama { ad = "Kır parselleri ve kır zemini gizli", ac = () => { Gizle(AdaGore("Kır parselleri (3D)", true)); Gizle(AdaGore("Kır zemini (3D)", true)); }, kapat = GizleGeri },
                 new Asama
                 {
-                    ad = "Hepsi birden kapalı (yalnız zemin ve yollar)",
+                    ad = "Hepsi birden kapalı (binalar, ağaç, orman, donatı, canlılar; zemin, yollar, kümeler, kır kalır)",
                     ac = () =>
                     {
                         SsaoKapat();
@@ -157,11 +158,22 @@ namespace KuryeTycoon.EditorTools
                         KameraVerisi(d => { d.renderShadows = true; d.renderPostProcessing = true; });
                     }
                 },
+                // u158: ekranda en çok üçgen çizen gruplar tek tek (yukarıdakilerin saymadığı zemin, yol, su, kır, gökyüzü ...)
+                // ve bütün sahne gizliyken kalan sabit yük (ekran efektleri, arayüz, temizleme, gökyüzü)
+            };
+            foreach (var g in agirGruplar)
+            {
+                var liste = g.r;
+                asamalar.Add(new Asama { ad = $"Grup gizli: {g.ad} ({g.r.Count} parça, {g.ucgen:N0} üçgen)", ac = () => Gizle(liste), kapat = GizleGeri });
+            }
+            asamalar.Add(new Asama { ad = "Bütün 3D sahne gizli (kalan: ekran efektleri, arayüz, gökyüzü, temizleme)", ac = () => Gizle(tumGorunen), kapat = GizleGeri });
+            asamalar.AddRange(new List<Asama>
+            {
                 new Asama { ad = "Taban (yeniden: kayma var mı)" },
                 // u139: en sonda: maximumLODLevel değişince tek düzeyli LODGroup'lar (donatı ve kır parseli bölgeleri) GPU Resident
                 // Drawer'dan düşüp ölçümün geri kalanını kaydırıyordu (oyunda bu ayar hiç değişmez)
                 new Asama { ad = "Atölye ve ağaçlar hep uzak görünümde (LOD1)", ac = () => { eskiLod = QualitySettings.maximumLODLevel; QualitySettings.maximumLODLevel = 1; }, kapat = LodGeri },
-            };
+            });
         }
 
         static void SonrakiAsama()
@@ -378,6 +390,64 @@ namespace KuryeTycoon.EditorTools
         }
 
         // ---------------------------------------------------------------- sayım
+
+        // ---------------------------------------------------------------- u158: görünen renderer grupları
+        class Grup { public string ad; public readonly List<Renderer> r = new List<Renderer>(); public long ucgen; public int altMesh; }
+        static readonly List<Grup> agirGruplar = new List<Grup>();
+        static readonly List<Renderer> tumGorunen = new List<Renderer>();
+        const int AgirGrupSayisi = 14;
+
+        /// <summary>Kök yolunun ilk üç düzeyi; şehrin içindekiler şehir kökünün bir altına kadar (ör. ".../3D Şehir/Şehir zemini (3D)").</summary>
+        static string GrupAdi(Transform t)
+        {
+            var adlar = new List<string>(8);
+            for (var x = t; x != null; x = x.parent) adlar.Add(x.name);
+            adlar.Reverse();
+            // şehrin kökü ("…/3D Şehir/3D Şehir") altındaki birinci düzey ayrı grup (zemin, yollar, su, kümeler, kır ...)
+            int sehir = adlar.LastIndexOf("3D Şehir");
+            int n = Mathf.Min(sehir >= 0 ? sehir + 2 : 3, adlar.Count);
+            return string.Join("/", adlar.GetRange(0, n));
+        }
+
+        /// <summary>
+        /// Kamerada görünen (isVisible) bütün renderer'lar gruplara ayrılır; üçgen sayısına göre en büyük gruplar rapora yazılır
+        /// ve her biri ayrı bir aşamada gizlenip ölçülür. Yukarıdaki aşamaların saymadığı yükü (zemin, yollar, su, kır, gökyüzü,
+        /// hava) bulmak için (07.12: her şey gizliyken bile GPU 10,5 ms).
+        /// </summary>
+        static void GrupSayimi()
+        {
+            agirGruplar.Clear(); tumGorunen.Clear();
+            var gruplar = new Dictionary<string, Grup>();
+#if UNITY_6000_4_OR_NEWER
+            var hepsi = Object.FindObjectsByType<Renderer>();
+#else
+            var hepsi = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+#endif
+            foreach (var r in hepsi)
+            {
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || !r.isVisible || r.forceRenderingOff) continue;
+                tumGorunen.Add(r);
+                string ad = GrupAdi(r.transform);
+                if (!gruplar.TryGetValue(ad, out var g)) gruplar[ad] = g = new Grup { ad = ad };
+                g.r.Add(r);
+                Mesh m = null;
+                if (r is MeshRenderer) { var mf = r.GetComponent<MeshFilter>(); m = mf != null ? mf.sharedMesh : null; }
+                else if (r is SkinnedMeshRenderer smr) m = smr.sharedMesh;
+                if (m != null)
+                {
+                    for (int i = 0; i < m.subMeshCount; i++) g.ucgen += (long)m.GetIndexCount(i) / 3;
+                    g.altMesh += m.subMeshCount;
+                }
+            }
+            var sirali = new List<Grup>(gruplar.Values);
+            sirali.Sort((a, b) => b.ucgen.CompareTo(a.ucgen));
+            var r2 = rapor;
+            r2.AppendLine($"Kamerada görünen renderer: {tumGorunen.Count}, {gruplar.Count} grup. En çok üçgen çizenler (parça, alt mesh, üçgen):");
+            for (int i = 0; i < sirali.Count && i < 25; i++)
+                r2.AppendLine($"  {sirali[i].ad}: {sirali[i].r.Count}, {sirali[i].altMesh}, {sirali[i].ucgen:N0}");
+            for (int i = 0; i < sirali.Count && agirGruplar.Count < AgirGrupSayisi; i++) agirGruplar.Add(sirali[i]);
+            r2.AppendLine();
+        }
 
         static void Sayim(City3D city)
         {

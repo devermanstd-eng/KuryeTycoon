@@ -1958,6 +1958,7 @@ namespace KuryeTycoon
             {
                 if (yerelKose.IsCreated) yerelKose.Dispose();
                 if (yerelIndeks.IsCreated) yerelIndeks.Dispose();
+                AtolyeOnbellek.YerelKayitSil(this);   // u158
             }
         }
 
