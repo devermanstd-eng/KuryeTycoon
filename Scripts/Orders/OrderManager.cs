@@ -194,6 +194,13 @@ namespace KuryeTycoon
 
         void Update()
         {
+            long t0 = SimOlcum.Basla();   // u133: geç oyun performans ölçümü
+            UpdateIc();
+            SimOlcum.Bitir(SimOlcum.Bolum.Siparis, t0);
+        }
+
+        void UpdateIc()
+        {
             if (GameBootstrap.I == null || !GameBootstrap.I.Started) return;
             float dm = GameClock.I.DeltaMinutes;
             if (dm <= 0f) return;
@@ -232,7 +239,9 @@ namespace KuryeTycoon
                 if (assignTimer >= 0.5f)
                 {
                     assignTimer = 0f;
+                    long ta = SimOlcum.Basla();
                     AutoAssign();
+                    SimOlcum.Bitir(SimOlcum.Bolum.Atama, ta);
                 }
             }
         }
@@ -840,10 +849,26 @@ namespace KuryeTycoon
             return n;
         }
 
+        /// <summary>
+        /// u133 (performans): atanabilir kuryeler (CanTakeMore ve BagYoung) her çağrıda bir kez süzülür; siparişe bağlı değerler
+        /// (gelir, gereken kâr) kurye döngüsünün dışında, kurye ücreti çift başına bir kez hesaplanır. Sonuç eskisiyle aynı:
+        /// bir çağrı içinde atama kuryenin kapasitesini yalnız azaltır, eski paketi taze yapmaz. Eskiden 128× hızda her karede
+        /// bekleyen her sipariş için bütün kuryeler taranıyordu (geç oyunda 350 kurye × 100+ sipariş × 3 tur).
+        /// </summary>
+        static readonly List<Courier> atamaAdaylari = new List<Courier>();
+
         void AutoAssign()
         {
+            if (Pending.Count == 0) return;
+            atamaAdaylari.Clear();
+            foreach (var c in CourierManager.I.Couriers)
+                if (c.CanTakeMore && c.BagYoung) atamaAdaylari.Add(c);
+            if (atamaAdaylari.Count == 0) return;
+
             float now = GameClock.I.TotalMinutes;
             bool idleSurplus = IdleCourierCount() > AktifBekleyen;
+            bool akilli = UpgradeManager.I.SmartDispatch;
+            var eco = EconomyManager.I;
             // İki tur: önce ekspres siparişler (30 dk sözü var), sonra diğerleri. Kargo paketleri en sona kalır:
             // boşta kurye yoksa yemek siparişinin önüne geçmez.
             for (int tur = 0; tur < 3; tur++)
@@ -863,20 +888,23 @@ namespace KuryeTycoon
                     o.rejectedBy.Clear();
                 }
 
+                int gelir = o.CompanyIncome + o.aboneUcreti;          // ProfitIf'in kuryeden bağımsız kısmı
+                int gereken = eco.RequiredAssignProfit(o);
                 Courier best = null;
                 float bestScore = float.MaxValue;
-                foreach (var c in CourierManager.I.Couriers)
+                foreach (var c in atamaAdaylari)
                 {
                     if (!c.CanTakeMore || !c.CanCarry(o) || o.rejectedBy.Contains(c)) continue;
                     if (!c.BagYoung) continue;   // çantasında eski paket varsa önce onları bitirsin
                     if (o.cashPay && !c.CanTakeCash(o.CashAmount)) continue; // nakit limiti
-                    int profit = EconomyManager.I.ProfitIf(o, c);
-                    if (profit < EconomyManager.I.RequiredAssignProfit(o)) continue; // zararına / çok az kârlı iş yok
+                    int ucret = eco.CourierPay(c, o.distance);
+                    int profit = gelir - ucret;
+                    if (profit < gereken) continue; // zararına / çok az kârlı iş yok
                     float score = EstimateEta(c, o, idleSurplus);
-                    if (UpgradeManager.I.SmartDispatch)
+                    if (akilli)
                     {
                         // Akıllı dispatcher: teklifi beğenmesi muhtemel kuryeyi öne alır
-                        int courierGets = EconomyManager.I.CourierPay(c, o.distance) + CampaignManager.I.BoostAmount(EconomyManager.I.CourierPay(c, o.distance));
+                        int courierGets = ucret + CampaignManager.I.BoostAmount(ucret);
                         if (!c.LikesOffer(o, courierGets)) score += 30f;
                         if (prioritizeProfit) score -= profit / 40f;
                     }

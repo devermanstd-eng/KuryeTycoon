@@ -65,6 +65,13 @@ namespace KuryeTycoon
 
         void Update()
         {
+            long t0 = SimOlcum.Basla();   // u133: geç oyun performans ölçümü
+            UpdateIc();
+            SimOlcum.Bitir(SimOlcum.Bolum.Arayuz, t0);
+        }
+
+        void UpdateIc()
+        {
             if (deferred != null)
             {
                 var a = deferred;
