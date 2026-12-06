@@ -30,6 +30,9 @@ namespace KuryeTycoon
         bool saatDurdu, eskiDurgun;
         int kacanBas;
         int gcBasSayi;   // yükleme sırasındaki çöp toplama sayısı (Console)
+        // u146: yükleme sırasında çöp toplamanın süresi ve ayrılan bellek (geliştirme derlemesi ve editör: ProfilerRecorder)
+        Unity.Profiling.ProfilerRecorder gcSureKayit, gcAyrilanKayit;
+        double gcSureMs, gcAyrilanMb;
         Camera kamera;
         int eskiMaske;        // perde açıkken şehir çizilmez (perde opak): kareler kısalır, şehir işleri daha çabuk biter
         bool maskeKapali;     // (-1 "her şey" demek: ayrı bayrak)
@@ -84,10 +87,19 @@ namespace KuryeTycoon
                 kamera = Camera.main;
                 if (kamera != null) { eskiMaske = kamera.cullingMask; kamera.cullingMask = 0; maskeKapali = true; }
                 gcBasSayi = System.GC.CollectionCount(0);
+                gcSureMs = 0; gcAyrilanMb = 0;
+                try
+                {
+                    gcSureKayit = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC.Collect");
+                    gcAyrilanKayit = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                }
+                catch (Exception) { }
                 return;
             }
             if (asama == Asama.Doluyor)
             {
+                if (gcSureKayit.Valid) gcSureMs += gcSureKayit.LastValue / 1e6;           // ns → ms (önceki kare)
+                if (gcAyrilanKayit.Valid) gcAyrilanMb += gcAyrilanKayit.LastValue / (1024.0 * 1024.0);
                 float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
                 // u146: önbellek boşsa (ilk açılış) bina modelleri hesaplanıyor: uzun sürer, oyuncu bilsin
                 bool ilk = AtolyeOnbellek.Kacan - kacanBas > 30;
@@ -100,7 +112,11 @@ namespace KuryeTycoon
         {
             if (asama == Asama.Doluyor)
                 Debug.Log($"Kurye Tycoon · yükleme ekranı: {Time.realtimeSinceStartup - baslangic:0.0} sn " +
-                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi})");
+                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi}" +
+                          (gcSureKayit.Valid ? $", GC süresi {gcSureMs:0} ms" : "") +
+                          (gcAyrilanKayit.Valid ? $", ana iş parçacığında ayrılan {gcAyrilanMb:0} MB" : "") + ")");
+            if (gcSureKayit.Valid) gcSureKayit.Dispose();
+            if (gcAyrilanKayit.Valid) gcAyrilanKayit.Dispose();
             asama = Asama.Yok;
             City3D.AcilisHizli = false;
             if (kamera != null && maskeKapali) kamera.cullingMask = eskiMaske;

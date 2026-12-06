@@ -14,7 +14,13 @@ namespace KuryeTycoon.EditorTools
     static class WindowsDerlemesi
     {
         [MenuItem("Kurye Tycoon/Windows derlemesi (deneme)")]
-        static void Derle()
+        static void Derle() => Derle(false);
+
+        /// <summary>u146: geliştirme derlemesi, açılınca editörün Profiler'ına bağlanır (yükleme ölçümü için).</summary>
+        [MenuItem("Kurye Tycoon/Windows derlemesi (profil, geliştirme)")]
+        static void DerleProfil() => Derle(true);
+
+        static void Derle(bool profil)
         {
             var sahneler = EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToArray();
             if (sahneler.Length == 0)
@@ -34,7 +40,7 @@ namespace KuryeTycoon.EditorTools
                 scenes = sahneler,
                 locationPathName = yol,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
+                options = profil ? BuildOptions.Development | BuildOptions.ConnectWithProfiler : BuildOptions.None
             });
             var o = rapor.summary;
             Debug.Log($"Kurye Tycoon · derleme: {o.result}, {o.totalTime.TotalSeconds:0} sn, {o.totalSize / (1024 * 1024)} MB, " +
