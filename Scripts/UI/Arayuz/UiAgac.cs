@@ -366,34 +366,7 @@ namespace KuryeTycoon
             return e;
         }
 
-        static string AgacSimge3D(Icons.Kind k)
-        {
-            switch (k)
-            {
-                case Icons.Kind.Orders: return "siparisler";
-                case Icons.Kind.Couriers: return "kurye";
-                case Icons.Kind.Shops: return "isletme";
-                case Icons.Kind.Settings: return "ayarlar";
-                case Icons.Kind.Coins: case Icons.Kind.Wallet: return "kasa";
-                case Icons.Kind.Star: return "itibar";
-                case Icons.Kind.Bolt: return "boost";
-                case Icons.Kind.Chart: return "kar";
-                case Icons.Kind.Upgrades: return "ag_gelisim";
-                case Icons.Kind.Hiring: return "ag_isealim";
-                case Icons.Kind.Equipment: return "ag_ekipman";
-                case Icons.Kind.Campaigns: return "ag_kampanya";
-                case Icons.Kind.Clock: return "ag_saat";
-                case Icons.Kind.Heart: return "ag_kalp";
-                case Icons.Kind.Flag: return "ag_bayrak";
-                case Icons.Kind.Phone: return "ag_telefon";
-                case Icons.Kind.Basket: return "ag_sepet";
-                case Icons.Kind.Bike: return "ag_bisiklet";
-                case Icons.Kind.Scooter: return "ag_scooter";
-                case Icons.Kind.Car: return "ag_araba";
-                case Icons.Kind.Smile: return "ag_gulen";
-                default: return null;
-            }
-        }
+        static string AgacSimge3D(Icons.Kind k) => U.Simge3DAdi(k, Color.white);
 
         Label AgacKaynak(VisualElement ust, Icons.Kind k)
         {

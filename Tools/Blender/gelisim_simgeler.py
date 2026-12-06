@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Kurye Tycoon - Gelisim agaci 3D simgeleri (u140).
-Unity: Kurye Tycoon > Blender > Gelisim agaci simgelerini uret. Blender arka planda (-b) calisir.
+"""Kurye Tycoon - Gelisim agaci ve arayuz 3D simgeleri (u141, u142).
+Unity: Kurye Tycoon > Blender > Gelisim ve arayuz simgelerini uret. Blender arka planda (-b) calisir.
 Sahne, isik, kamera, malzemeler ve yardimcilar hud_simgeler.py'den (ayni gorunum). Cikti:
-  Resources/UI/Ikonlar/Hud3D/ic_ag_<ad>.png (256 px; .meta dosyalari repoda hazir, GUID degismez)
+  Resources/UI/Ikonlar/Hud3D/ic_<ad>.png (256 px; .meta dosyalari repoda hazir, GUID degismez)
+u142: pencerelerdeki duz simgelerin 3D karsiliklari (motor, notr, uzgun, duraklat, oynat, ay) da burada.
   ~/FoxCourier/hud_icons_final/gelisim/<ad>_<res>.png (buyuk kopya)
 Agacta HUD'da 3D'si olan simgeler (siparisler, kurye, isletme, ayarlar, kasa, itibar, boost, kar) olduklari gibi kullanilir;
 burada yalniz yeni olanlar cizilir. Eksenler: x saga, z yukari, on -Y; simge yaklasik [-1, 1] kutusunda.
@@ -205,10 +206,96 @@ def ic_ag_gulen():
     return (-0.10, 0.0, 0.12)
 
 
+# ------------------------------------------------------------------ u142: arayuz simgeleri (pencereler, listeler)
+
+def _yuz(agiz):
+    """Sari yuz; agiz: -1 uzgun, 0 duz, 1 gulen."""
+    R = 0.95
+    sph(R, M('yellow', 0.25, 0.6))
+
+    def yuzde(x, z, lift=0.0):
+        return (x, -math.sqrt(max(0.0, R * R - x * x - z * z)) - lift, z)
+
+    ch = M('char', 0.45, 0.2)
+    for sx in (-1, 1):
+        sph(0.11, ch, yuzde(0.30 * sx, 0.26, -0.02), scale=(1, 0.6, 1.45))
+    if agiz == 0:
+        chain([yuzde(x, -0.34, 0.02) for x in (-0.34, -0.12, 0.12, 0.34)], 0.055, ch)
+    else:
+        pts = []
+        for i in range(9):
+            a = math.radians(-60 + 120 * i / 8)
+            pts.append(yuzde(0.42 * math.sin(a), -0.44 + 0.18 * math.cos(a), 0.02))
+        chain(pts, 0.055, ch)
+        for sx in (-1, 1):   # kaslar asagi egik
+            capsule(yuzde(0.18 * sx, 0.50, 0.0), yuzde(0.42 * sx, 0.42, 0.0), 0.035, ch)
+        sph(0.10, M('sky', 0.15, 0.9), yuzde(0.40, 0.02, -0.04), scale=(0.8, 0.5, 1.3))   # gozyasi
+    return (-0.10, 0.0, 0.12)
+
+
+def ic_notr():
+    """Moral orta: duz agizli yuz."""
+    return _yuz(0)
+
+
+def ic_uzgun():
+    """Moral dusuk: uzgun yuz, gozyasi."""
+    return _yuz(-1)
+
+
+def ic_motor():
+    """Motosiklet: kirmizi kurye motoru, arkada teslimat kutusu."""
+    ch, rd = M('char', 0.45, 0.2), M('red')
+    for x in (-0.66, 0.66):
+        torus(0.30, 0.10, ch, (x, 0, -0.58), axis='Y')
+        cyl(0.12, 0.16, M('grey_l', 0.25, 0.6), (x, 0, -0.58), axis='Y', bevel=0.03)
+    box((0.86, 0.40, 0.34), rd, (0.02, 0, -0.30), bevel=0.12, seg=5)                    # govde
+    box((0.70, 0.36, 0.12), ch, (-0.18, 0, -0.06), bevel=0.05)                          # sele
+    capsule((0.40, 0, -0.30), (0.66, 0, -0.58), 0.06, M('grey_l', 0.25, 0.6))         # catal
+    capsule((0.40, 0, -0.30), (0.56, 0, 0.30), 0.07, rd)
+    capsule((0.56, -0.34, 0.32), (0.56, 0.34, 0.32), 0.05, ch)                          # gidon
+    sph(0.10, M('yellow', 0.2, 0.8, 0.6), (0.70, -0.02, 0.12))                          # far
+    box((0.56, 0.52, 0.50), M('orange'), (-0.62, 0, 0.30), bevel=0.07)                   # kutu
+    box((0.30, 0.04, 0.14), M('white', 0.3, 0.4), (-0.62, -0.27, 0.34), bevel=0.02)
+    return (0, 0, 0.22)
+
+
+def ic_duraklat():
+    """Duraklat: iki yuvarlak kenarli cubuk."""
+    for x in (-0.36, 0.36):
+        box((0.46, 0.46, 1.70), M('blue'), (x, 0, 0), bevel=0.16, seg=5)
+    return (-0.10, 0.0, 0.22)
+
+
+def ic_oynat():
+    """Oynat: yesil ucgen."""
+    prism([(-0.62, -0.92), (0.86, 0.0), (-0.62, 0.92)], 0.50, M('green', 0.25, 0.6), bevel=0.14, seg=5)
+    return (-0.10, 0.0, 0.22)
+
+
+def ic_ay():
+    """Gece: hilal ve kucuk yildiz."""
+    pts = []
+    for i in range(40):            # dis yay
+        a = math.radians(40 + 280 * i / 39)
+        pts.append((0.92 * math.cos(a), 0.92 * math.sin(a)))
+    for i in range(40):            # ic yay (ters yonde)
+        a = math.radians(320 - 280 * i / 39)
+        pts.append((0.40 + 0.70 * math.cos(a) * 0.98, 0.70 * math.sin(a) * 0.86))
+    prism(pts, 0.40, M('gold', 0.22, 0.7), bevel=0.10, seg=5)
+    prism(star_pts(0.24, 0.10), 0.14, M('yellow', 0.2, 0.8, 0.6), loc=(0.72, -0.10, 0.62), bevel=0.03)
+    return (-0.12, 0.0, 0.10)
+
+
 ICONS = [("ag_gelisim", ic_ag_gelisim), ("ag_isealim", ic_ag_isealim), ("ag_ekipman", ic_ag_ekipman),
          ("ag_kampanya", ic_ag_kampanya), ("ag_saat", ic_ag_saat), ("ag_kalp", ic_ag_kalp), ("ag_bayrak", ic_ag_bayrak),
          ("ag_telefon", ic_ag_telefon), ("ag_sepet", ic_ag_sepet), ("ag_bisiklet", ic_ag_bisiklet),
-         ("ag_scooter", ic_ag_scooter), ("ag_araba", ic_ag_araba), ("ag_gulen", ic_ag_gulen)]
+         ("ag_scooter", ic_ag_scooter), ("ag_araba", ic_ag_araba), ("ag_gulen", ic_ag_gulen),
+         ("notr", ic_notr), ("uzgun", ic_uzgun), ("motor", ic_motor),
+         ("duraklat", ic_duraklat), ("oynat", ic_oynat), ("ay", ic_ay)]
+if os.environ.get("KURYE_SIMGE_SADECE"):   # ornek: KURYE_SIMGE_SADECE=ay,motor
+    _sec = set(os.environ["KURYE_SIMGE_SADECE"].split(","))
+    ICONS = [(a, f) for a, f in ICONS if a in _sec]
 
 try:
     main()

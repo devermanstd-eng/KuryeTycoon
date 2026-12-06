@@ -61,6 +61,7 @@ namespace KuryeTycoon
             kirSurumu.Clear();
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
+            onMetinler = null; onTasarimlar = null; onSira = 0; onCevreIsler = null; onCevreGorev = null;   // u142
         }
 
         /// <summary>Şablonları atar: tasarım ya da parça kütüphanesi değiştiyse sonraki istekte yeniden kurulur (editör).</summary>
@@ -103,23 +104,15 @@ namespace KuryeTycoon
             if (binalar != null && (binalar.Count == 0 || binalar[0] != null)) return binalar;
             binalar = new List<GameObject>();
             if (AtolyeKurucu.Kut == null) return binalar;
-            var dosyalar = Resources.LoadAll<TextAsset>(AtolyeKurucu.TasarimKaynak);
-            System.Array.Sort(dosyalar, (p, q) => string.CompareOrdinal(p.name, q.name));
             var adlar = new HashSet<string>();
-            // Bir dosyada tek tasarım ya da paket ({"tasarimlar": ["<tasarım JSON'u>", ...]}: Tools/Blender/sehir_tasarimlari.py)
-            var metinler = new List<(string metin, string kaynak)>();
-            foreach (var d in dosyalar)
+            // u142: ana menüde (OnIsitAdim) okunmaya başlanmış olabilir: okunmuşlar kullanılır, kalanı burada okunur
+            var metinler = onMetinler ?? TasarimMetinleri();
+            var okunmus = onTasarimlar;
+            onMetinler = null; onTasarimlar = null; onSira = 0;
+            for (int i = 0; i < metinler.Count; i++)
             {
-                if (d.text.StartsWith("{\"tasarimlar\""))
-                {
-                    var paket = JsonUtility.FromJson<TasarimPaketi>(d.text);
-                    if (paket?.tasarimlar != null) foreach (var m in paket.tasarimlar) metinler.Add((m, d.name));
-                }
-                else metinler.Add((d.text, d.name));
-            }
-            foreach (var (metin, kaynak) in metinler)
-            {
-                var t = AtolyeKurucu.TasarimOku(metin);
+                var (metin, kaynak) = metinler[i];
+                var t = okunmus != null && i < okunmus.Count ? okunmus[i] : AtolyeKurucu.TasarimOku(metin);
                 if (t == null) continue;
                 if (t.bloklar.Count == 0 && t.susler.Count == 0) { Yok(t); continue; }
                 string ad = AtolyeKurucu.ModelAdi(t);
@@ -139,6 +132,70 @@ namespace KuryeTycoon
         }
 
         [System.Serializable] class TasarimPaketi { public string[] tasarimlar; }
+
+        /// <summary>Bütün tasarımların JSON metinleri, ad sırasıyla. Bir dosyada tek tasarım ya da paket
+        /// ({"tasarimlar": ["&lt;tasarım JSON'u&gt;", ...]}: Tools/Blender/sehir_tasarimlari.py).</summary>
+        static List<(string metin, string kaynak)> TasarimMetinleri()
+        {
+            var dosyalar = Resources.LoadAll<TextAsset>(AtolyeKurucu.TasarimKaynak);
+            System.Array.Sort(dosyalar, (p, q) => string.CompareOrdinal(p.name, q.name));
+            var metinler = new List<(string metin, string kaynak)>();
+            foreach (var d in dosyalar)
+            {
+                if (d.text.StartsWith("{\"tasarimlar\""))
+                {
+                    var paket = JsonUtility.FromJson<TasarimPaketi>(d.text);
+                    if (paket?.tasarimlar != null) foreach (var m in paket.tasarimlar) metinler.Add((m, d.name));
+                }
+                else metinler.Add((d.text, d.name));
+            }
+            return metinler;
+        }
+
+        // ---------------------------------------------------------------- u142: ana menüde ön ısıtma
+        // Şehir kurulurken (City3D.LoadPack) ~1,3 sn: bütün bina tasarımlarının okunması (~0,45 sn) ve çevre modellerinin
+        // (ağaç, çalı, donatı, nehir öğesi) hesabı (~0,8 sn). Oyuncu ana menüdeyken tasarımlar karede birkaç ms okunur, çevre
+        // modellerinin ham mesh hesabı arka plan iş parçacığında yapılır; şehir kurulunca yalnız kalan iş (Mesh, GameObject).
+        static List<(string metin, string kaynak)> onMetinler;
+        static List<BinaTasarimi> onTasarimlar;
+        static int onSira;
+        static List<(string ad, bool lod, bool agac, string nehirTur, BinaTasarimi t)> onCevreIsler;
+        static Task<AtolyeKurucu.HamBina[]> onCevreGorev;
+
+        /// <summary>
+        /// u142: ana menü açıkken her karede çağrılır: en çok ~butceMs iş yapar. Yapacak iş kalmadıysa true (bir daha çağırmaya gerek yok).
+        /// </summary>
+        public static bool OnIsitAdim(double butceMs)
+        {
+            if (AtolyeKurucu.Kut == null) return true;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (agaclar == null && onCevreGorev == null && IsParcacigiVar)
+            {
+                var isler = CevreIsleri(AtolyeKurucu.Kut);
+                onCevreIsler = isler;
+                onCevreGorev = Task.Run(() =>
+                {
+                    var h = new AtolyeKurucu.HamBina[isler.Count];
+                    Parallel.For(0, isler.Count, i => { h[i] = AtolyeKurucu.HamKur(isler[i].t, isler[i].lod); });
+                    return h;
+                });
+                return false;
+            }
+            if (binalar == null)
+            {
+                if (onMetinler == null)
+                {
+                    onMetinler = TasarimMetinleri();
+                    onTasarimlar = new List<BinaTasarimi>(onMetinler.Count);
+                    onSira = 0;
+                    return false;
+                }
+                while (onSira < onMetinler.Count && sw.Elapsed.TotalMilliseconds < butceMs)
+                    onTasarimlar.Add(AtolyeKurucu.TasarimOku(onMetinler[onSira++].metin));
+                if (onSira < onMetinler.Count) return false;
+            }
+            return onCevreGorev == null || onCevreGorev.IsCompleted;
+        }
 
         /// <summary>
         /// u102: şablonun kır sürümü: arsa zemini süsleri ("arsa_" ile başlayan: çim, avlu, çakıl hücreleri) atılmış kopya.
@@ -343,10 +400,57 @@ namespace KuryeTycoon
             var kt = AtolyeKurucu.Kut;
             if (kt == null) return;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var sayac = new Dictionary<string, int>();
             int n = 0;
             // u72: önce bütün parçaların tasarımı (ana iş parçacığı), sonra mesh hesapları bütün çekirdeklerde paralel,
-            // en son Mesh / GameObject kurulumu yine ana iş parçacığında
+            // en son Mesh / GameObject kurulumu yine ana iş parçacığında. u142: ana menüde başlamışsa onun sonucu beklenir.
+            List<(string ad, bool lod, bool agac, string nehirTur, BinaTasarimi t)> isler;
+            AtolyeKurucu.HamBina[] hamlar = null;
+            if (onCevreGorev != null && onCevreIsler != null)
+            {
+                isler = onCevreIsler;
+                try { hamlar = onCevreGorev.Result; }
+                catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: çevre modellerinin ön hesabı olmadı, sırayla kuruluyor: " + ex.GetBaseException().Message); }
+                onCevreIsler = null; onCevreGorev = null;
+                if (hamlar == null) hamlar = new AtolyeKurucu.HamBina[isler.Count];
+            }
+            else
+            {
+                isler = CevreIsleri(kt);
+                hamlar = new AtolyeKurucu.HamBina[isler.Count];
+                if (IsParcacigiVar)
+                {
+                    try { Parallel.For(0, isler.Count, i => { hamlar[i] = AtolyeKurucu.HamKur(isler[i].t, isler[i].lod); }); }
+                    catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: çevre modelleri paralel kurulamadı, sırayla kuruluyor: " + ex.GetBaseException().Message); }
+                }
+            }
+            for (int i = 0; i < isler.Count; i++)
+            {
+                var (ad, lod, agac, nehirTur, t) = isler[i];
+                var go = Sablon(ad);
+                try
+                {
+                    if (hamlar[i] != null) DoldurHam(go, hamlar[i], lod);
+                    else Doldur(go, t, lod);
+                }
+                catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + ad + "' kurulamadı: " + ex); }
+                Yok(t);
+                if (nehirTur != null)
+                {
+                    if (!nehir.TryGetValue(nehirTur, out var nl)) nehir[nehirTur] = nl = new List<GameObject>();
+                    nl.Add(go);
+                }
+                else (agac ? agaclar : donatilar).Add(go);
+                n++;
+            }
+            sw.Stop();
+            toplamMs += sw.Elapsed.TotalMilliseconds;
+            kurulan += n;
+        }
+
+        /// <summary>Çevre parçalarının (ağaç, çalı, donatı, nehir öğesi) şablon adları ve tek parçalı tasarımları (ana iş parçacığı).</summary>
+        static List<(string ad, bool lod, bool agac, string nehirTur, BinaTasarimi t)> CevreIsleri(AtolyeKurucu.Kutuphane kt)
+        {
+            var sayac = new Dictionary<string, int>();
             var isler = new List<(string ad, bool lod, bool agac, string nehirTur, BinaTasarimi t)>();
             foreach (var p in kt.parcalar)
             {
@@ -371,34 +475,7 @@ namespace KuryeTycoon
                 t.susler.Add(new BinaTasarimi.Sus { ad = p.ad, olcek = 1f, renk = 0 });
                 isler.Add((ad, lod, agac, nehirTur, t));
             }
-            var hamlar = new AtolyeKurucu.HamBina[isler.Count];
-            if (IsParcacigiVar)
-            {
-                try { Parallel.For(0, isler.Count, i => { hamlar[i] = AtolyeKurucu.HamKur(isler[i].t, isler[i].lod); }); }
-                catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: çevre modelleri paralel kurulamadı, sırayla kuruluyor: " + ex.GetBaseException().Message); }
-            }
-            for (int i = 0; i < isler.Count; i++)
-            {
-                var (ad, lod, agac, nehirTur, t) = isler[i];
-                var go = Sablon(ad);
-                try
-                {
-                    if (hamlar[i] != null) DoldurHam(go, hamlar[i], lod);
-                    else Doldur(go, t, lod);
-                }
-                catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + ad + "' kurulamadı: " + ex); }
-                Yok(t);
-                if (nehirTur != null)
-                {
-                    if (!nehir.TryGetValue(nehirTur, out var nl)) nehir[nehirTur] = nl = new List<GameObject>();
-                    nl.Add(go);
-                }
-                else (agac ? agaclar : donatilar).Add(go);
-                n++;
-            }
-            sw.Stop();
-            toplamMs += sw.Elapsed.TotalMilliseconds;
-            kurulan += n;
+            return isler;
         }
 
         // ---------------------------------------------------------------- sahne (zemin + binalar)

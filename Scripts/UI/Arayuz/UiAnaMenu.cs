@@ -58,6 +58,11 @@ namespace KuryeTycoon
             }, "anamenu-dg");
             U.Dugme(liste, "Ayarlar", () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
             U.Dugme(liste, "Çıkış", () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
+            // u142: oyuncu menüdeyken şehir kurulumunun bir kısmı önceden: bina tasarımları karede ~3 ms okunur, çevre
+            // modellerinin hesabı arka planda (AtolyeUretici.OnIsitAdim). "Devam et" ya da yeni oyunda açılış o kadar kısalır.
+            bool onIsitBitti = false;
+            amMenu.schedule.Execute(() => { if (!onIsitBitti) onIsitBitti = AtolyeUretici.OnIsitAdim(3.0); })
+                  .StartingIn(300).Every(0).Until(() => onIsitBitti);
             U.Yazi(amMenu, DebugReport.CodeVersion, "anamenu-surum");
 
             // 2) Kayıtlar
