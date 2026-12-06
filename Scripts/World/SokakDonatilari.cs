@@ -24,6 +24,16 @@ namespace KuryeTycoon
         const float Olcek = 0.1f;                    // 1 m → kare (biraz abartılı: üstten bakınca seçilsin)
         // Asfalt ve kaldırım genişliği yolun sınıfına göre: OrganikSehir3D.Asfalt / KaldirimGenisligi
         const float ZKaldirim = -0.003f;
+        /// <summary>u138: donatı bölgesinin kenarı (kare) ve küçük donatıların gizlendiği ekran payı.</summary>
+        const float Bolge = 24f;
+        const float UzakPay = 0.3f;     // LOD çarpanı 1,25 ile: bütün şehir görünümünde (yere ~205) gizli, ~185'ten yakında görünür
+
+        /// <summary>Gece yanan lamba başı malzemesi (GeceIsiklari tanır): uzaktan da çizilir.</summary>
+        static bool IsikMalzemesi(Material m)
+        {
+            string n = m != null ? m.name : "";
+            return n.StartsWith("YIsik") || n.StartsWith("PIsik") || n.StartsWith("Isik_") || n.StartsWith("Pastel_Isik") || n.StartsWith("TSari_isik");
+        }
 
         class Tur
         {
@@ -381,11 +391,38 @@ namespace KuryeTycoon
                 }
             }
 
-            // Birleştir: malzeme başına tek mesh (65 bin köşeyi aşarsa parçalara böl)
+            // u138: bölgelere ayır (Bolge × Bolge kare): eskiden her malzeme bütün şehri kaplayan tek mesh'ti, kamera yakındayken
+            // de ~3 milyon üçgenin hepsi çiziliyordu (ekran kartında ~1,5 ms). Bölge mesh'i ekran dışındaysa çizilmez; uzaktan
+            // (bölge ekranın %UzakPay'ından küçükken) küçük donatılar gizlenir, lamba başları (gece ışıkları) hep kalır.
+            var bolgeler = new Dictionary<(Material, Vector2Int), List<CombineInstance>>();
             foreach (var kv in top.malzeme)
+                foreach (var kopya in kv.Value)
+                {
+                    Vector3 yer = kopya.transform.GetColumn(3);
+                    var b = new Vector2Int(Mathf.FloorToInt(yer.x / Bolge), Mathf.FloorToInt(yer.y / Bolge));
+                    if (!bolgeler.TryGetValue((kv.Key, b), out var l)) bolgeler[(kv.Key, b)] = l = new List<CombineInstance>();
+                    l.Add(kopya);
+                }
+            var bolgeKok = new Dictionary<Vector2Int, Transform>();
+            var bolgeUzak = new Dictionary<Vector2Int, List<Renderer>>();
+            Transform BolgeKoku(Vector2Int b)
+            {
+                if (bolgeKok.TryGetValue(b, out var t)) return t;
+                t = new GameObject($"Donatılar · bölge {b.x},{b.y}").transform;
+                t.SetParent(parent, false);
+                bolgeKok[b] = t;
+                bolgeUzak[b] = new List<Renderer>();
+                return t;
+            }
+
+            // Birleştir: bölge ve malzeme başına tek mesh (65 bin köşeyi aşarsa parçalara böl)
+            foreach (var kv in bolgeler)
             {
                 var liste = kv.Value;
-                if (kv.Key.name.StartsWith("Pastel_"))
+                var malz = kv.Key.Item1;
+                var bk = BolgeKoku(kv.Key.Item2);
+                int sonuc0 = sonuc.Count;
+                if (malz.name.StartsWith("Pastel_"))
                 {
                     // Atölye donatıları: kalem çizgisinin öbür ucu ve animasyon sabitleri de taşınmalı (AtolyeBirlestirici)
                     var ornekler = new List<AtolyeBirlestirici.Ornek>(liste.Count);
@@ -395,9 +432,10 @@ namespace KuryeTycoon
                         ornekler.Add(new AtolyeBirlestirici.Ornek { mesh = kopya.mesh, sub = kopya.subMeshIndex, m = kopya.transform,
                             faz = R01(Mathf.RoundToInt(yer.x * 53f), Mathf.RoundToInt(yer.y * 53f), 5) * 6.2832f });
                     }
-                    sonuc.AddRange(AtolyeBirlestirici.Kur(parent, "Donatılar · " + kv.Key.name, kv.Key, ornekler, Olcek, true));
-                    continue;
+                    sonuc.AddRange(AtolyeBirlestirici.Kur(bk, "Donatılar · " + malz.name, malz, ornekler, Olcek, true));
                 }
+                else
+                {
                 int bas = 0;
                 while (bas < liste.Count)
                 {
@@ -408,19 +446,31 @@ namespace KuryeTycoon
                         son++;
                     }
                     var parca = liste.GetRange(bas, son - bas).ToArray();
-                    var mesh = new Mesh { name = "Donatilar_" + kv.Key.name, indexFormat = IndexFormat.UInt32 };
+                    var mesh = new Mesh { name = "Donatilar_" + malz.name, indexFormat = IndexFormat.UInt32 };
                     mesh.CombineMeshes(parca, true, true);
                     mesh.RecalculateBounds();
-                    var go = new GameObject("Donatılar · " + kv.Key.name);
-                    go.transform.SetParent(parent, false);
+                    var go = new GameObject("Donatılar · " + malz.name);
+                    go.transform.SetParent(bk, false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>();
-                    mr.sharedMaterial = kv.Key;
+                    mr.sharedMaterial = malz;
                     mr.shadowCastingMode = ShadowCastingMode.On;
                     mr.receiveShadows = true;
                     sonuc.Add(go);
                     bas = son;
                 }
+                }
+                // lamba başları (gece ışıkları) uzakta da görünür; gerisi uzaktan gizlenir
+                if (!IsikMalzemesi(malz))
+                    for (int i = sonuc0; i < sonuc.Count; i++)
+                        if (sonuc[i] != null) bolgeUzak[kv.Key.Item2].AddRange(sonuc[i].GetComponentsInChildren<Renderer>(true));
+            }
+            foreach (var kv in bolgeUzak)
+            {
+                if (kv.Value.Count == 0) continue;
+                var lg = bolgeKok[kv.Key].gameObject.AddComponent<LODGroup>();
+                lg.SetLODs(new[] { new LOD(UzakPay, kv.Value.ToArray()) });
+                lg.RecalculateBounds();
             }
             AtolyeBirlestirici.Bosalt();
             Debug.Log($"Kurye Tycoon · sokak donatıları: {top.adet} parça, {sonuc.Count} birleşik mesh");

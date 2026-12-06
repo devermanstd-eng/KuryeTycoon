@@ -294,17 +294,22 @@ namespace KuryeTycoon
             for (int x = 0; x < W; x++)
                 for (int y = 0; y < H; y++) saf[x, y] = SehirPlani.SafKir(x, y);
             var bosRenk = new Color32(128, 172, 88, 0);
-            var agirlik = new float[6];
-            for (int j = 0; j < th; j++)
+            // u139: satırlar çekirdeklere dağılır (büyük planda ~4 bin × 4 bin piksel: açılışta ~3 sn sürüyordu). Satırlar
+            // birbirinden bağımsız; ortak önbellekler (nehir uzaklığı, zemin ayarı) önce burada ısınır.
+            Renk(Desen.Cim, 0f, 0f); Arazi.NehirCukur(0f, 0f);
+            int TW = tw, PK = PikselKare;
+            var tb0 = taban;
+            System.Threading.Tasks.Parallel.For(0, th, j =>
             {
-                float wy = -0.5f + (j + 0.5f) / PikselKare;
+                var agirlik = new float[6];
+                float wy = -0.5f + (j + 0.5f) / PK;
                 for (int i = 0; i < tw; i++)
                 {
                     float wx = -0.5f + (i + 0.5f) / PikselKare;
                     // Dört komşu karenin ağırlıkları (kare merkezleri tam sayıda), kenara yakın daha keskin geçiş
                     float gx = Mathf.Clamp(wx, 0f, W - 1.0001f), gy = Mathf.Clamp(wy, 0f, H - 1.0001f);
                     int ix = Mathf.FloorToInt(gx), iy = Mathf.FloorToInt(gy);
-                    if (saf[ix, iy] && saf[ix + 1, iy] && saf[ix, iy + 1] && saf[ix + 1, iy + 1]) { taban[j * tw + i] = bosRenk; continue; }
+                    if (saf[ix, iy] && saf[ix + 1, iy] && saf[ix, iy + 1] && saf[ix + 1, iy + 1]) { tb0[j * TW + i] = bosRenk; continue; }
                     float fx = Yumusat(gx - ix), fy = Yumusat(gy - iy);
                     for (int q = 0; q < 6; q++) agirlik[q] = 0f;
                     agirlik[(int)desen[ix, iy]] += (1 - fx) * (1 - fy);
@@ -324,9 +329,9 @@ namespace KuryeTycoon
                     float cuk = Arazi.NehirCukur(wx, wy);
                     if (cuk > 0.05f && cuk < 0.95f) c = Color.Lerp(c, new Color(0.42f, 0.40f, 0.30f), Mathf.Sin(cuk * Mathf.PI) * 0.45f);
                     c.a = 1f;
-                    taban[j * tw + i] = c;
+                    tb0[j * TW + i] = c;
                 }
-            }
+            });
             if (doku == null || doku.width != tw || doku.height != th)
             {
                 if (doku != null) Object.Destroy(doku);
@@ -382,19 +387,23 @@ namespace KuryeTycoon
             {
                 if (mevsimli == null || mevsimli.Length != taban.Length) mevsimli = new Color32[taban.Length];
                 mevsimliAnahtar = mevsim;
-                for (int j = 0; j < th; j++)
+                // u139: satırlar çekirdeklere dağılır (mevsim değişince oyun takılmasın)
+                int TW = tw, PK = PikselKare;
+                var tb0 = taban; var ms = mevsimli;
+                float s0 = son, k0 = kurak, kis0 = kis;
+                System.Threading.Tasks.Parallel.For(0, th, j =>
                 {
-                    float my = -0.5f + (j + 0.5f) / PikselKare;
-                    for (int i = 0; i < tw; i++)
+                    float my = -0.5f + (j + 0.5f) / PK;
+                    for (int i = 0; i < TW; i++)
                     {
-                        var tb = taban[j * tw + i];
-                        if (tb.a == 0) { mevsimli[j * tw + i] = tb; continue; }
-                        float mx = -0.5f + (i + 0.5f) / PikselKare;
-                        Color mc = MevsimRengi(tb, mx, my, son, kurak, kis);
+                        var tb = tb0[j * TW + i];
+                        if (tb.a == 0) { ms[j * TW + i] = tb; continue; }
+                        float mx = -0.5f + (i + 0.5f) / PK;
+                        Color mc = MevsimRengi(tb, mx, my, s0, k0, kis0);
                         mc.a = 1f;
-                        mevsimli[j * tw + i] = mc;
+                        ms[j * TW + i] = mc;
                     }
-                }
+                });
             }
             var kaynak = mevsimVar ? mevsimli : taban;
             int W = CityMap.Width, H = CityMap.Height;
@@ -405,29 +414,32 @@ namespace KuryeTycoon
             if (boya == null || boya.Length != taban.Length) boya = new Color32[taban.Length];
             var px = boya;
             var karRenk = new Color(0.93f, 0.95f, 0.98f);
-            for (int j = 0; j < th; j++)
+            // u139: satırlar çekirdeklere dağılır (bölge açılınca, kar ve ıslaklıkta oyun takılmasın)
+            int TW2 = tw, PK2 = PikselKare;
+            var tbA = taban;
+            System.Threading.Tasks.Parallel.For(0, th, j =>
             {
-                float wy = -0.5f + (j + 0.5f) / PikselKare;
+                float wy = -0.5f + (j + 0.5f) / PK2;
                 float gy = Mathf.Clamp(wy, 0f, H - 1.0001f);
                 int iy = Mathf.FloorToInt(gy);
                 float fy = Yumusat(gy - iy);
-                for (int i = 0; i < tw; i++)
+                for (int i = 0; i < TW2; i++)
                 {
-                    var tb = taban[j * tw + i];
-                    if (tb.a == 0) { tb.a = 255; px[j * tw + i] = tb; continue; }      // saf kır: zemin mesh'i burayı çizmez
-                    float wx = -0.5f + (i + 0.5f) / PikselKare;
+                    var tb = tbA[j * TW2 + i];
+                    if (tb.a == 0) { tb.a = 255; px[j * TW2 + i] = tb; continue; }      // saf kır: zemin mesh'i burayı çizmez
+                    float wx = -0.5f + (i + 0.5f) / PK2;
                     float gx = Mathf.Clamp(wx, 0f, W - 1.0001f);
                     int ix = Mathf.FloorToInt(gx);
                     float fx = Yumusat(gx - ix);
                     float kl = Mathf.Lerp(Mathf.Lerp(kilitli[ix, iy], kilitli[ix + 1, iy], fx), Mathf.Lerp(kilitli[ix, iy + 1], kilitli[ix + 1, iy + 1], fx), fy);
-                    Color c = kaynak[j * tw + i];
+                    Color c = kaynak[j * TW2 + i];
                     if (islakA > 0f) c = Color.Lerp(c, new Color(c.r * 0.62f, c.g * 0.66f, c.b * 0.78f + 0.04f), islakA);
                     if (karA > 0f) c = Color.Lerp(c, karRenk, karA);
                     if (kl > 0.001f) c = Color.Lerp(c, CityMap.LockedTint(c), kl);
                     c.a = 1f;
-                    px[j * tw + i] = c;
+                    px[j * TW2 + i] = c;
                 }
-            }
+            });
             doku.SetPixels32(px);
             doku.Apply(true);
         }

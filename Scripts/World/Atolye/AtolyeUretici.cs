@@ -180,6 +180,7 @@ namespace KuryeTycoon
             if (!bekleyen.TryGetValue(sablon, out var t)) return;
             bekleyen.Remove(sablon);
             AtolyeKurucu.HamBina ham = null;
+            var swTum = System.Diagnostics.Stopwatch.StartNew();   // u138: bekleme dahil (çağıran tanısı)
             if (hazirlik.TryGetValue(sablon, out var gorev))
             {
                 hazirlik.Remove(sablon);
@@ -188,7 +189,7 @@ namespace KuryeTycoon
                 catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: '" + sablon.name + "' arka planda kurulamadı, yeniden deneniyor: " + ex.GetBaseException().Message); }
             }
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            if (ham == null) CagiraniSay();   // u138: ana iş parçacığında baştan kurulan şablonun çağıranı (SureyiYaz yazar)
+            bool bastan = ham == null;
             try
             {
                 if (ham != null) DoldurHam(sablon, ham, true);
@@ -199,13 +200,15 @@ namespace KuryeTycoon
             toplamMs += sw.Elapsed.TotalMilliseconds;
             if (sw.Elapsed.TotalMilliseconds > enUzunMs) enUzunMs = sw.Elapsed.TotalMilliseconds;
             kurulan++;
+            CagiraniSay(bastan, swTum.Elapsed.TotalMilliseconds);   // u138: çağıran, süre (SureyiYaz yazar)
             Yok(t);
         }
 
-        static readonly Dictionary<string, int> cagiranlar = new Dictionary<string, int>();
+        static readonly Dictionary<string, (int n, int bastan, double ms)> cagiranlar = new Dictionary<string, (int, int, double)>();
 
-        static void CagiraniSay()
+        static void CagiraniSay(bool bastan, double ms)
         {
+            if (cagiranlar.Count > 64) return;
             var st = new System.Diagnostics.StackTrace(2, false);
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < st.FrameCount && i < 4; i++)
@@ -216,8 +219,8 @@ namespace KuryeTycoon
                 sb.Append(m.Name);
             }
             string k = sb.ToString();
-            cagiranlar.TryGetValue(k, out int c);
-            cagiranlar[k] = c + 1;
+            cagiranlar.TryGetValue(k, out var c);
+            cagiranlar[k] = (c.n + 1, c.bastan + (bastan ? 1 : 0), c.ms + ms);
         }
 
         /// <summary>Verilen tasarımdan hemen bir şablon kurar (ör. oyuncunun merkez ofisi: adı ve rengi oyuna göre). Kurulamazsa null.</summary>
@@ -241,6 +244,24 @@ namespace KuryeTycoon
             if (!IsParcacigiVar || AtolyeKurucu.Kut == null) return true;   // Hazirla eski yoldan kurar
             hazirlik[sablon] = Task.Run(() => AtolyeKurucu.HamKur(t, true));
             return false;
+        }
+
+        /// <summary>
+        /// u138: verilen şablonların ham mesh hesabını hepsi birden arka planda başlatır (kurulmamış olanlar). Hemen kurulması
+        /// gereken şablonlar (dükkân binaları) için: <see cref="Hazirla"/> yalnız bitmiş sonucu bekler, hesaplar çekirdeklere dağılır.
+        /// </summary>
+        public static void OnceHazirla(IEnumerable<GameObject> sablonlar)
+        {
+            if (sablonlar == null || bekleyen.Count == 0) return;
+            foreach (var s in sablonlar) if (s != null && bekleyen.ContainsKey(s)) ArkaPlandaHazirla(s);
+        }
+
+        /// <summary>u138: şehir kurulunca, kullanılmadan biten arka plan hesaplarını bırakır (bellek; gerekirse yeniden hesaplanır).</summary>
+        public static void KullanilmayanHesaplariBirak()
+        {
+            var sil = new List<GameObject>();
+            foreach (var kv in hazirlik) if (kv.Value.IsCompleted) sil.Add(kv.Key);
+            foreach (var g in sil) hazirlik.Remove(g);
         }
 
         /// <summary>Şablon <see cref="Hazirla"/> için hazır mı (yeni hesap başlatmaz).</summary>
@@ -277,8 +298,9 @@ namespace KuryeTycoon
                       $"{ucgen} üçgen; {bekleyen.Count} tasarım kullanılmadı)");
             if (cagiranlar.Count > 0)
             {
-                var sb = new System.Text.StringBuilder("Kurye Tycoon · atölye: ana iş parçacığında baştan kurulan şablonların çağıranları: ");
-                foreach (var kv in cagiranlar) sb.Append(kv.Value).Append("× ").Append(kv.Key).Append(" | ");
+                var sb = new System.Text.StringBuilder("Kurye Tycoon · atölye: şablon kuran çağıranlar (adet, baştan kurulan, ms): ");
+                foreach (var kv in cagiranlar) sb.Append(kv.Value.n).Append("× (").Append(kv.Value.bastan).Append(" baştan, ")
+                    .Append(kv.Value.ms.ToString("0")).Append(" ms) ").Append(kv.Key).Append(" | ");
                 Debug.Log(sb.ToString());
                 cagiranlar.Clear();
             }
