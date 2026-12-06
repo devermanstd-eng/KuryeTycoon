@@ -172,7 +172,7 @@ namespace KuryeTycoon
             U.Zemin(U.Gecirgen(bas, "olay-serit"), UITheme.Accent);
             // HUD v2 (u113): başlıkta 3B simge (şerit gizli, HudV2.uss)
             string simge3d = kart.ClassListContains("masa-fatura") ? "fatura" : kart.ClassListContains("masa-vardiya") ? "takvim"
-                           : kart.ClassListContains("masa-donusum") ? "bil_kupa" : "dikkat";
+                           : kart.ClassListContains("masa-iflas") ? "bil_uyari" : kart.ClassListContains("masa-donusum") ? "bil_kupa" : "dikkat";
             V2Simge(bas, simge3d, "masa-3d", "v2-yalniz");
             var yazilar = U.Gecirgen(bas, "masa-bas-yazilar");
             U.Kalin(yazilar, baslik, "masa-bas-baslik");
@@ -717,7 +717,7 @@ namespace KuryeTycoon
 
             if (iflasSayfa == 0)
             {
-                var kart = MasaKart(sahne, $"{o.sirket} battı", o.klasik ? $"{o.gun}. gün · {o.dongu - 1}. döngü bitti" : $"{o.gun}. gün dayandın", out var bas, "masa-donusum");
+                var kart = MasaKart(sahne, $"{o.sirket} battı", o.klasik ? $"{o.gun}. gün · {o.dongu - 1}. döngü bitti" : $"{o.gun}. gün dayandın", out var bas, "masa-donusum", "masa-iflas");
                 var h = U.Gecirgen(U.Gecirgen(bas, "masa-haplar"), "masa-hap");
                 U.Simge(h, Icons.Kind.Star, Color.white, 18f);
                 U.Kalin(h, "+" + o.puan, "masa-hap-yazi");
@@ -747,6 +747,7 @@ namespace KuryeTycoon
                 U.Renk(U.Kalin(govde, "Neden battın: " + o.neden, "masa-donusum-yazi"), U.Kotu);
                 U.Yazi(govde, o.puan > 0
                     ? $"Faturalara ödediğin her 50 € kalıcı 1 tecrübe puanı oldu. Toplam harcanabilir puanın: {o.toplamPuan}."
+                    : o.odenenSayi > 0 ? $"Ödediğin {Ft(o.odenen)} tecrübe puanına yetmedi (her 50 € = 1 puan). Bir sonrakinde daha çok fatura öde."
                     : "Bu döngüde fatura ödenmediği için tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde.", "masa-donusum-alt");
 
                 var alt = U.Gecirgen(kart, "masa-alt");

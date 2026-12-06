@@ -78,6 +78,9 @@ namespace KuryeTycoon
                 deferred = null;
                 a();
             }
+            // u133: yeniden başlatma (iflas, satış, yükleme hatası) bu karede olduysa bu arayüz eski oyunundur ve kare sonunda
+            // yok edilecek. Kurulum ekranını kurup yeni oyunun tek seferlik bayraklarını (Tecrube.PanoyuAc) tüketmesin.
+            if (GameBootstrap.I == null || transform.parent != GameBootstrap.I.transform) return;
             KurulumGuncelle();   // oyun başlamadan: kurulum ekranı (Arayuz/UiKurulum.cs)
             UiGuncelle();   // UI Toolkit arayüzü (Arayuz/UiKok.cs)
             // Büyük kurye kartı da ortada, perdeli bir kutu (UI Toolkit). Test modunda telefon ve bina kartı çekilirken de IMGUI çizmez.
