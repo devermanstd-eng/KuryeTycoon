@@ -2059,7 +2059,6 @@ namespace KuryeTycoon
             yeniAd.Add(YaprakKartOnek + (igne ? "Igne_" : dok ? "Dok_" : "") + hex);
             v.ucgen = yeniUc;
             v.malzemeAdlari = yeniAd;
-            TaniEkle(n, yeniAd);
         }
 
         static void TaniEkle(int once, List<string> adlar)
@@ -2221,6 +2220,7 @@ namespace KuryeTycoon
             }
             v.ucgen = yeniUc;
             v.malzemeAdlari = yeniAd;
+            TaniEkle(n, yeniAd);
         }
 
         /// <summary>Grubun ham mesh dizileri (Unity nesnesi oluşturmaz; arka planda çalışabilir). Boşsa null.</summary>
