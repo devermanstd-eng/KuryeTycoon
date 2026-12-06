@@ -521,6 +521,12 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · dükkân binası yenilendi: {shop.def.name} ({tile.x}, {tile.y})");
         }
 
+        /// <summary>
+        /// u153: şehri yükleme ekranının arkasında yeniden kurar (ayar değişince). Eskiden doğrudan Rebuild: ~20 sn geçici kutular,
+        /// FPS 5. Perde açıkken saat durur, kamera çizmez, işler büyük bütçeyle yapılır (YuklemePerdesi).
+        /// </summary>
+        public void PerdeliYenidenKur() => YuklemePerdesi.Baslat(() => { if (I != null) I.Rebuild(); });
+
         /// <summary>Ayar değişince şehri yeniden kurar.</summary>
         public void Rebuild()
         {

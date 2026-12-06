@@ -210,12 +210,18 @@ namespace KuryeTycoon.EditorTools
             bool ok = DarkStore.I.Open();
             Debug.Log($"Kurye Tycoon: DarkStore aç (deneme): {(ok ? "açıldı" : "açılamadı " + DarkStore.I.LockReason)}, {sw.Elapsed.TotalMilliseconds:0} ms");
         }
-        [MenuItem("Kurye Tycoon/Deneme: Şehir/Şehri yeniden kur (yükleme ekranı yok)")]
+        [MenuItem("Kurye Tycoon/Deneme: Şehir/Şimdi kaydet (bu yuva)")]
+        static void SimdiKaydet()
+        {
+            if (SaveSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            Debug.Log("Kurye Tycoon: kaydet (deneme): " + (SaveSystem.I.Save(false) ? "kaydedildi" : "kaydedilemedi"));
+        }
+        [MenuItem("Kurye Tycoon/Deneme: Şehir/Şehri yeniden kur (ayar değişmiş gibi)")]
         static void SehriYenidenKur()
         {
             if (City3D.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
-            City3D.I.Rebuild();
-            Debug.Log("Kurye Tycoon: şehir yeniden kuruldu (deneme)");
+            City3D.I.PerdeliYenidenKur();   // u153: ayarlardaki gibi yükleme ekranının arkasında
+            Debug.Log("Kurye Tycoon: şehir yeniden kuruluyor (deneme)");
         }
 
         static void Hava(WeatherKind k)
