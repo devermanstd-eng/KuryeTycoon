@@ -188,6 +188,7 @@ namespace KuryeTycoon
                 catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: '" + sablon.name + "' arka planda kurulamadı, yeniden deneniyor: " + ex.GetBaseException().Message); }
             }
             var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (ham == null) CagiraniSay();   // u138: ana iş parçacığında baştan kurulan şablonun çağıranı (SureyiYaz yazar)
             try
             {
                 if (ham != null) DoldurHam(sablon, ham, true);
@@ -199,6 +200,24 @@ namespace KuryeTycoon
             if (sw.Elapsed.TotalMilliseconds > enUzunMs) enUzunMs = sw.Elapsed.TotalMilliseconds;
             kurulan++;
             Yok(t);
+        }
+
+        static readonly Dictionary<string, int> cagiranlar = new Dictionary<string, int>();
+
+        static void CagiraniSay()
+        {
+            var st = new System.Diagnostics.StackTrace(2, false);
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < st.FrameCount && i < 4; i++)
+            {
+                var m = st.GetFrame(i)?.GetMethod();
+                if (m == null) continue;
+                if (sb.Length > 0) sb.Append(" ← ");
+                sb.Append(m.Name);
+            }
+            string k = sb.ToString();
+            cagiranlar.TryGetValue(k, out int c);
+            cagiranlar[k] = c + 1;
         }
 
         /// <summary>Verilen tasarımdan hemen bir şablon kurar (ör. oyuncunun merkez ofisi: adı ve rengi oyuna göre). Kurulamazsa null.</summary>
@@ -256,6 +275,13 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · atölye: {kurulan} model oyun çalışırken kuruldu, toplam {toplamMs:0} ms " +
                       $"(model başına ortalama {toplamMs / kurulan:0.0} ms, en uzun {enUzunMs:0} ms; mesh kurulumu {AtolyeKurucu.MeshKurMs:0} ms; " +
                       $"{ucgen} üçgen; {bekleyen.Count} tasarım kullanılmadı)");
+            if (cagiranlar.Count > 0)
+            {
+                var sb = new System.Text.StringBuilder("Kurye Tycoon · atölye: ana iş parçacığında baştan kurulan şablonların çağıranları: ");
+                foreach (var kv in cagiranlar) sb.Append(kv.Value).Append("× ").Append(kv.Key).Append(" | ");
+                Debug.Log(sb.ToString());
+                cagiranlar.Clear();
+            }
             toplamMs = 0; kurulan = 0; ucgen = 0; enUzunMs = 0; AtolyeKurucu.MeshKurMs = 0;
         }
 
