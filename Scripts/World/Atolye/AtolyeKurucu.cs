@@ -2154,44 +2154,53 @@ namespace KuryeTycoon
         }
 
         /// <summary>Ham diziler → Mesh (yalnız ana iş parçacığında). Veri yoksa null.</summary>
+        /// <summary>u151: veri önbellekten yerel belleğe okunmuş mu (YerelYaz ile mesh'e yazılabilir).</summary>
+        public static bool YerelHazir(MeshVeri v) => v != null && v.hazir && v.altlar != null && v.yerelKose.IsCreated && v.yerelIndeks.IsCreated;
+
+        /// <summary>u151: yerel tamponları verilen (boş ya da ertelenmiş) mesh'e yazar ve yerel belleği bırakır.</summary>
+        public static void YerelYaz(Mesh ym, MeshVeri v)
+        {
+            const UnityEngine.Rendering.MeshUpdateFlags yb = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
+                UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
+            int kn2 = v.yerelKoseSayisi;
+            if (v.yerelD4)
+            {
+                ym.SetVertexBufferParams(kn2, Duzen4);
+                ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD4>(1), 0, 0, kn2, 0, yb);
+            }
+            else
+            {
+                ym.SetVertexBufferParams(kn2, Duzen2);
+                ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD2>(1), 0, 0, kn2, 0, yb);
+            }
+            int ixn = v.yerelIndeksSayisi;
+            if (v.yerelI32)
+            {
+                ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt32);
+                ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<int>(1), 0, 0, ixn, yb);
+            }
+            else
+            {
+                ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt16);
+                ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<ushort>(1), 0, 0, ixn, yb);
+            }
+            ym.subMeshCount = v.altlar.Length;
+            for (int i = 0; i < v.altlar.Length; i++) ym.SetSubMesh(i, v.altlar[i], yb);
+            ym.bounds = v.sinir;
+            v.YerelBirak();
+        }
+
         public static Mesh MeshOlustur(MeshVeri v, out List<string> malzemeAdlari)
         {
             malzemeAdlari = new List<string>();
             if (v == null) return null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            if (v.hazir && v.altlar != null && v.yerelKose.IsCreated && v.yerelIndeks.IsCreated)
+            if (YerelHazir(v))
             {
                 // u145: önbellekten yerel belleğe okunmuş tamponlar
                 var ym = new Mesh { name = v.ad };
-                const UnityEngine.Rendering.MeshUpdateFlags yb = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
-                    UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
-                int kn2 = v.yerelKoseSayisi;
-                if (v.yerelD4)
-                {
-                    ym.SetVertexBufferParams(kn2, Duzen4);
-                    ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD4>(1), 0, 0, kn2, 0, yb);
-                }
-                else
-                {
-                    ym.SetVertexBufferParams(kn2, Duzen2);
-                    ym.SetVertexBufferData(v.yerelKose.Reinterpret<KoseD2>(1), 0, 0, kn2, 0, yb);
-                }
-                int ixn = v.yerelIndeksSayisi;
-                if (v.yerelI32)
-                {
-                    ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt32);
-                    ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<int>(1), 0, 0, ixn, yb);
-                }
-                else
-                {
-                    ym.SetIndexBufferParams(ixn, UnityEngine.Rendering.IndexFormat.UInt16);
-                    ym.SetIndexBufferData(v.yerelIndeks.Reinterpret<ushort>(1), 0, 0, ixn, yb);
-                }
-                ym.subMeshCount = v.altlar.Length;
-                for (int i = 0; i < v.altlar.Length; i++) ym.SetSubMesh(i, v.altlar[i], yb);
-                ym.bounds = v.sinir;
+                YerelYaz(ym, v);
                 malzemeAdlari = new List<string>(v.malzemeAdlari);
-                v.YerelBirak();
                 MeshKurMs += sw.Elapsed.TotalMilliseconds;
                 return ym;
             }

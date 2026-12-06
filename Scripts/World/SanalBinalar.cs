@@ -29,7 +29,8 @@ namespace KuryeTycoon
         /// <summary>Nesnesi (henüz) kurulmamış bina: tutucuya göre yerel dönüşüm, renk tohumu, karesi.</summary>
         class SanalBina
         {
-            public GameObject kaynak;
+            public GameObject sablon;   // asıl şablon (ertelenmiş yakın modelleri bu anahtarla)
+            public GameObject kaynak;   // tek parça sürümü (kopyalanan)
             public SablonBilgi bilgi;
             public Vector3 yerelPoz;
             public Quaternion yerelRot;
@@ -181,6 +182,7 @@ namespace KuryeTycoon
         void Somutlastir(Kume k, KumeUye u)
         {
             var v = u.sanal;
+            AtolyeUretici.MeshleriDoldur(v.sablon);   // u151: yakın modeller ertelenmişse önce yazılır
             var inst = Instantiate(v.kaynak, u.holder, false);
             inst.transform.localPosition = v.yerelPoz;
             inst.transform.localRotation = v.yerelRot;

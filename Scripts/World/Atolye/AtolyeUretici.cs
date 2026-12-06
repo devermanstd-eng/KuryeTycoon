@@ -666,6 +666,68 @@ namespace KuryeTycoon
         }
 
         /// <summary>Hazır ham veriden (<see cref="AtolyeKurucu.HamKur"/>) şablonun mesh'lerini ve LOD'larını kurar (ana iş parçacığı).</summary>
+        // ---------------------------------------------------------------- u151: ertelenmiş yakın modeller
+        // Yükleme ekranında şehir binalarının yakın modelleri (LOD0, LOD1, gruplu parçalar, tek parça) boş mesh olarak açılır (sınır
+        // kutusu doğru); veri şablonun ilk gerçek kopyasından önce (MeshleriDoldur) ya da oyun sırasında karede birkaç ms'lik
+        // dilimlerle (ErtelenenAdim) yazılır. Sanal binalar (City3D) yaklaşılana kadar yalnız uzak modeli (LOD2) kullanır.
+        // Eskiden yüklemede bütün şablonların bütün mesh'leri kuruluyordu (~4 sn).
+
+        /// <summary>u151: açıkken Hazirla'nın kurduğu yakın modeller ertelenir (City3D yükleme ekranında açar).</summary>
+        public static bool MeshErtele;
+        static readonly Dictionary<GameObject, List<(Mesh m, AtolyeKurucu.MeshVeri v)>> ertelenen = new Dictionary<GameObject, List<(Mesh, AtolyeKurucu.MeshVeri)>>();
+        static readonly List<GameObject> ertelenenSira = new List<GameObject>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ErtelenenSifirla() { ertelenen.Clear(); ertelenenSira.Clear(); }
+
+        /// <summary>Ertelenmiş yakın mesh'i olan şablon sayısı.</summary>
+        public static int ErtelenenSayisi => ertelenen.Count;
+
+        static Mesh MeshAl(GameObject kok, AtolyeKurucu.MeshVeri v, out List<string> adlar)
+        {
+            if (MeshErtele && AtolyeKurucu.YerelHazir(v))
+            {
+                var m = new Mesh { name = v.ad };
+                m.bounds = v.sinir;
+                adlar = new List<string>(v.malzemeAdlari);
+                if (!ertelenen.TryGetValue(kok, out var l)) { ertelenen[kok] = l = new List<(Mesh, AtolyeKurucu.MeshVeri)>(); ertelenenSira.Add(kok); }
+                l.Add((m, v));
+                return m;
+            }
+            return AtolyeKurucu.MeshOlustur(v, out adlar);
+        }
+
+        /// <summary>u151: şablonun ertelenmiş yakın modellerini hemen yazar (kopyası kurulmadan önce çağrılır).</summary>
+        public static void MeshleriDoldur(GameObject sablon)
+        {
+            if (sablon == null || ertelenen.Count == 0 || !ertelenen.TryGetValue(sablon, out var l)) return;
+            ertelenen.Remove(sablon);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var (m, v) in l) if (m != null) AtolyeKurucu.YerelYaz(m, v); else v.YerelBirak();
+            AtolyeKurucu.MeshKurMs += sw.Elapsed.TotalMilliseconds;
+        }
+
+        /// <summary>u151: oyun sırasında ertelenmiş mesh'leri karede en çok butceMs yazar (yerel bellek de boşalır).</summary>
+        public static void ErtelenenAdim(double butceMs)
+        {
+            if (ertelenen.Count == 0) { ertelenenSira.Clear(); return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            while (ertelenenSira.Count > 0 && sw.Elapsed.TotalMilliseconds < butceMs)
+            {
+                var s = ertelenenSira[ertelenenSira.Count - 1];
+                ertelenenSira.RemoveAt(ertelenenSira.Count - 1);
+                if (s == null)
+                {
+                    // şablon silindi: yerel belleği bırak
+                    var silinen = new List<GameObject>();
+                    foreach (var kv in ertelenen) if (kv.Key == null) { foreach (var (_, v) in kv.Value) v.YerelBirak(); silinen.Add(kv.Key); }
+                    foreach (var k in silinen) ertelenen.Remove(k);
+                    continue;
+                }
+                MeshleriDoldur(s);
+            }
+        }
+
         static void DoldurHam(GameObject kokGo, AtolyeKurucu.HamBina h, bool lod)
         {
             string ad = kokGo.name;
@@ -674,16 +736,16 @@ namespace KuryeTycoon
                 var kur = new AtolyeKurucu.Kurulum { plan = h.plan, tur = h.tur };
                 foreach (var kv in h.grup)
                 {
-                    var m = AtolyeKurucu.MeshOlustur(kv.Value, out var gAdlar);
+                    var m = MeshAl(kokGo, kv.Value, out var gAdlar);
                     if (m == null) continue;
                     kur.mesh[kv.Key] = m;
                     kur.malzeme[kv.Key] = gAdlar;
                 }
-                var gHafif = AtolyeKurucu.MeshOlustur(h.hafif, out var gHafifAdlar);
+                var gHafif = MeshAl(kokGo, h.hafif, out var gHafifAdlar);
                 var gUzak = AtolyeKurucu.MeshOlustur(h.uzakBina, out var gUzakAdlar);
                 GrupluDoldur(kokGo, kur, gHafif, gHafifAdlar, gUzak, gUzakAdlar);
                 // u75: tek parça yakın model (kapalı): şehirde dükkân olmayan kopyada parçalı LOD0'ın yerine geçer (City3D.AddPrefab)
-                var gTek = AtolyeKurucu.MeshOlustur(h.tek, out var gTekAdlar);
+                var gTek = MeshAl(kokGo, h.tek, out var gTekAdlar);
                 if (gTek != null)
                 {
                     gTek.name = ad + "_Tek";
@@ -691,12 +753,13 @@ namespace KuryeTycoon
                 }
                 return;
             }
-            var mesh = AtolyeKurucu.MeshOlustur(h.tek, out var adlar);
+            List<string> adlar;
+            var mesh = lod ? MeshAl(kokGo, h.tek, out adlar) : AtolyeKurucu.MeshOlustur(h.tek, out adlar);
             if (mesh == null) return;
             mesh.name = ad;
             Say(mesh);
             List<string> hafifAdlar = null;
-            var hafif = lod ? AtolyeKurucu.MeshOlustur(h.hafif, out hafifAdlar) : null;
+            var hafif = lod ? MeshAl(kokGo, h.hafif, out hafifAdlar) : null;
             if (hafif != null)
             {
                 hafif.name = ad + "_Hafif";

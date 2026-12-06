@@ -192,6 +192,23 @@ namespace KuryeTycoon.EditorTools
         }
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 22:00 (gece)")] static void Saat22() => Saat(22f);
 
+        // u151: sanal binaların bölge açılınca boyanmasını ve şehir yeniden kurulunca görünmesini denemek için
+        // (bu yuvanın kaydına bir sonraki otomatik kayıtta yazılır)
+        [MenuItem("Kurye Tycoon/Deneme: Şehir/Sonraki bölgeyi aç (bedelsiz, bu yuva)")]
+        static void SonrakiBolge()
+        {
+            if (CityMap.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            CityMap.I.RestoreUnlockLevel(CityMap.I.UnlockLevel + 1);
+            Debug.Log("Kurye Tycoon: bölge seviyesi " + CityMap.I.UnlockLevel + " (deneme)");
+        }
+        [MenuItem("Kurye Tycoon/Deneme: Şehir/Şehri yeniden kur (yükleme ekranı yok)")]
+        static void SehriYenidenKur()
+        {
+            if (City3D.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            City3D.I.Rebuild();
+            Debug.Log("Kurye Tycoon: şehir yeniden kuruldu (deneme)");
+        }
+
         static void Hava(WeatherKind k)
         {
             if (WeatherSystem.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
