@@ -509,6 +509,7 @@ namespace KuryeTycoon
             binaBolge = null;
             if (CityMap.Organik) Arazi.Hazirla();   // nehir yatağı ve tepeler: modeller araziye oturur
             SuKiyisi.Hazirla();                     // su gölgelendiricisine nehir yatağı derinliği (kıyı köpüğü, sığ renk)
+            Bolum("arazi");
             bool roads3D = UsePack && UseRoads && roadStraight != null && roadCross != null;
 
             root = new GameObject("3D Şehir").transform;
@@ -834,7 +835,6 @@ namespace KuryeTycoon
             }
             Bolum("binalar");
             if (CityMap.Organik) OrganikYollarKur(map);
-            Bolum("yollar ve donatılar");
             BuildCountryside(map, pack, packTreesOk, rng);
             Bolum("kır");
             Refresh(true);
@@ -862,12 +862,18 @@ namespace KuryeTycoon
             // Yol ağı ve nehir uzaktan (2D harita) da görünür kalır: 3D binalarla birlikte gizlenmez, kilitli bölgede kararmaz
             // Bölgeye göre desenli 3D zemin (nehir yatağı çukur), canlı nehir (tekneler, ördekler, sazlık)
             organikOrnek = ornek;
+            Bolum("yol hazırlığı");
             OrganikZemin.Kur(root, ornek);
+            Bolum("zemin");
             map.Zemin3D();
+            Bolum("zemin 3D");
             OrganikSehir3D.Kur(root, ornek);
+            Bolum("yol ağı");
             NehirHayati.Kur(root, 99);
+            Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*)
             if (UsePack) SokakDonatilari.Kur(root, 777);
+            Bolum("donatılar");
         }
 
         /// <summary>
@@ -1466,6 +1472,7 @@ namespace KuryeTycoon
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
                 else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
                 Cim.Kur(root, map, cimEvler);
+                Bolum("çim");
             }
             int sira = 0;
             bool extras = UsePack && countryExtras != null && countryExtras.Length > 0;
