@@ -466,6 +466,61 @@ namespace KuryeTycoon
             return heightByTile.TryGetValue(tile, out float h) ? h * g : 0f;
         }
 
+        /// <summary>
+        /// u152: tek bir dükkânın binasını yeniden kurar (DarkStore açıldı / yüklendi). O karedeki eski bina sökülür, dükkân binası
+        /// (Build ile aynı seçim) kurulur. Eskiden bütün şehir yeniden kuruluyordu: ~20 sn geçici kutular, FPS 5. Şehir henüz
+        /// kurulmadıysa bir şey yapmaz (kurulurken dükkân zaten haritada).
+        /// </summary>
+        public void DukkanBinasiYenile(Shop shop)
+        {
+            var map = CityMap.I;
+            if (root == null || shop == null || map == null) return;
+            var tile = shop.tile;
+            // eski bina: tutucuları, bekleyen modeli ve kümedeki yeri
+            for (int i = pieces.Count - 1; i >= 0; i--)
+            {
+                var p = pieces[i];
+                if (p.tile != tile || p.flat) continue;
+                if (p.t != null) { KumeKirlet(p.t.position); Destroy(p.t.gameObject); }
+                pieces.RemoveAt(i);
+            }
+            foreach (var l in bekleyenler.Values) l.RemoveAll(e => e.tile == tile);
+            heightByTile.Remove(tile);
+
+            var zone = CityMap.ZoneOf(tile);
+            if (CityMap.Organik) zone = BinaBolgesi(tile, zone);
+            if (zone == Zone.Mall) return;   // AVM'deki dükkânın ayrı binası yok (Build ile aynı)
+            bool pack = UsePack && packBuildings != null && packBuildings.Length > 0;
+            bool own = UsePack && ownAll != null && ownAll.Length > 0;
+            float face = FaceAngle(map, tile);
+            var rng = new System.Random(tile.x * 7919 + tile.y * 104729);
+            int ilk = pieces.Count;
+            hazirErtele = false;
+            var ownShop = own ? OwnForShop(shop.def.name, rng) : null;
+            if (ownShop != null) AddPrefab(ownShop, tile, OwnFootprint(ownShop, 0.92f), face, shop, default, 0f, true, true);
+            else if (pack) AddPrefab(Pick(packBuildings, rng, 2, true), tile, 0.66f, face, shop);
+            else AddBox(tile, 0.8f, 0.75f, shop.def.color, shop, false);
+            // yeni parçalar: kutu rengi, mevsim, gece ışıkları, kar, yükselme (bütün şehri yeniden boyamadan)
+            for (int i = ilk; i < pieces.Count; i++)
+            {
+                var p = pieces[i];
+                if (p.t == null) continue;
+                if (!p.prefab && p.mf != null) Paint(p.mf.mesh, BoxColor(p, map));
+                var rs = p.t.GetComponentsInChildren<Renderer>(true);
+                foreach (var r in rs) MevsimTak(r);
+                if (GeceIsiklari.I != null) foreach (var r in rs) GeceIsiklari.I.KumeEkle(r);
+                if (karKuruldu && karKuyruk == null)
+                {
+                    int d0 = karDuz.Count, e0 = karEgik.Count;
+                    foreach (var r in rs) KarKabuguEkle(r);
+                    for (int j = d0; j < karDuz.Count; j++) if (karDuz[j] != null) karDuz[j].SetActive(karDuzGorunur);
+                    for (int j = e0; j < karEgik.Count; j++) if (karEgik[j] != null) karEgik[j].SetActive(karEgikGorunur);
+                }
+                if (MapCamera.I != null) ParcaBuyut(p, MapCamera.I.Tilt01);
+            }
+            Debug.Log($"Kurye Tycoon · dükkân binası yenilendi: {shop.def.name} ({tile.x}, {tile.y})");
+        }
+
         /// <summary>Ayar değişince şehri yeniden kurar.</summary>
         public void Rebuild()
         {
@@ -3479,7 +3534,7 @@ namespace KuryeTycoon
 
         /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
         public static bool AcilisHizli;
-        const float AcilisButcesiMs = 120f;   // u144: perde açıkken karede bu kadar iş (kare başına sabit yük var)
+        const float AcilisButcesiMs = 250f;   // u144: perde açıkken karede bu kadar iş (kare başına sabit yük var); u152: 120 → 250 (daha az kare, sabit yük daha az tekrarlanır)
 
         /// <summary>u143: açılıştan sonraya kalan şehir işlerinin (geçici kutular, sokak donatıları) ilerlemesi, 0–1. 1: bitti.</summary>
         public float AcilisIlerleme

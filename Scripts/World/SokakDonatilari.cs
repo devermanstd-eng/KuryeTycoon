@@ -275,7 +275,7 @@ namespace KuryeTycoon
             kurulumKare++;
             try
             {
-                double butce = City3D.AcilisHizli ? 120.0 : AdimButceMs;   // u143: yükleme ekranı açıkken karede daha çok
+                double butce = City3D.AcilisHizli ? 250.0 : AdimButceMs;   // u143: yükleme ekranı açıkken karede daha çok (u152: 250)
                 while (sw.Elapsed.TotalMilliseconds < butce)
                 {
                     if (!kurulum.MoveNext()) { kurulum = null; break; }

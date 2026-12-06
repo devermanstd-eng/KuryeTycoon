@@ -188,6 +188,13 @@ namespace KuryeTycoon
             k.sonUye = Time.unscaledTime;
         }
 
+        /// <summary>u152: dünya noktasının kümesi yeniden kurulsun (üyesi silindi ya da değişti).</summary>
+        void KumeKirlet(Vector3 p)
+        {
+            var anahtar = new Vector2Int(Mathf.FloorToInt(p.x / KumeBoyu), Mathf.FloorToInt(p.y / KumeBoyu));
+            if (kumeler.TryGetValue(anahtar, out var k)) k.kirli = true;
+        }
+
         // u150: yükleme ekranı bütün kümelerin kurulmasını ve yakındaki sanal binaların kurulmasını bekler (sanal binanın kümesi
         // kurulmadan görüntüsü yok)
         bool kumeGecisYapildi;
