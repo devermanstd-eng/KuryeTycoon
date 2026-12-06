@@ -47,6 +47,13 @@ namespace KuryeTycoon
             if (!otoAtamaKilitli || EconomyManager.I == null || EventManager.I == null) return;
             if (EconomyManager.I.Year.deliveries < OtoAtamaTeslim && KuryeSayisiKurucuHaric < OtoAtamaKurye) return;
             otoAtamaKilitli = false;
+            OtoAtamaKarti();
+        }
+
+        /// <summary>"Otomatik atama açıldı" kartı (u138: Deneme menüsü de gösterir; kilidi değiştirmez).</summary>
+        public void OtoAtamaKarti()
+        {
+            if (EventManager.I == null) return;
             EventManager.I.Push(new GameEvent("Otomatik atama açıldı",
                 "Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n\n" +
                 "Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde " +

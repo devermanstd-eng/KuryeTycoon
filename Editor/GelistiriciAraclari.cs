@@ -215,6 +215,14 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Kurye Tycoon: saat " + saat.ToString("0.0") + " (deneme)");
         }
 
+        // u138: "Otomatik atama açıldı" kartının görünümünü denemek için (kartın "aç" seçeneği otomatik atamayı açar)
+        [MenuItem("Kurye Tycoon/Deneme: Bildirim/Otomatik atama açıldı kartı")]
+        static void OtoAtamaKarti()
+        {
+            if (OrderManager.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            OrderManager.I.OtoAtamaKarti();
+        }
+
         // u138: birleşik bitki malzemeleri (mevsim rengi gölgelendiricide) şehirde gerçekten kullanılıyor mu
         [MenuItem("Kurye Tycoon/Deneme: Mevsim/Birleşik bitki malzemelerini say (Console)")]
         static void BitkiSay()

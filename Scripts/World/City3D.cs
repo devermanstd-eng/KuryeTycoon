@@ -482,6 +482,7 @@ namespace KuryeTycoon
         {
             var map = CityMap.I;
             if (map == null) return;
+            float buildBas = Time.realtimeSinceStartup;   // u138: süre (Console)
             LoadPack();
             bool pack = UsePack && packBuildings.Length > 0;
             bool own = UsePack && ownAll.Length > 0;
@@ -509,6 +510,16 @@ namespace KuryeTycoon
 
             var shopTiles = new Dictionary<Vector2Int, Shop>();
             foreach (var s in map.Shops) shopTiles[s.tile] = s;
+            // u138: dükkân binaları hemen kurulur (canlı dükkân bağlanır): adayların ham mesh hesabı şimdiden, hepsi birden arka
+            // planda başlar; yerleşim sırası gelince AddPrefab yalnız bitmiş sonucu bekler. Eskiden her biri ana iş parçacığında
+            // sırayla ~65 ms kuruluyordu.
+            if (UsePack && ownByKey != null && AtolyeAyari.YalnizAtolye)
+            {
+                var gorulen = new HashSet<string>();
+                foreach (var s in map.Shops)
+                    if (s?.def != null && gorulen.Add(s.def.name) && ownByKey.TryGetValue(s.def.name, out var adaylar))
+                        AtolyeUretici.OnceHazirla(adaylar);
+            }
 
             var rng = new System.Random(12345);
             SimgeBloklariniSec(map, shopTiles);
@@ -814,6 +825,7 @@ namespace KuryeTycoon
             BuildCountryside(map, pack, packTreesOk, rng);
             Refresh(true);
             foreach (var p in pieces) p.t.gameObject.SetActive(false);
+            Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms");   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
         }
@@ -2013,8 +2025,104 @@ namespace KuryeTycoon
                 }
                 kirParseller.Add(tutucu.gameObject);
             }
+            KirParselleriBirlestir(parent);   // u138
             kirSonGuncelleme = -999f;
             KirGuncelle();
+        }
+
+        /// <summary>
+        /// u138: kır parselleri bölge (KirBolge × KirBolge kare), LOD düzeyi ve malzeme başına tek mesh'te birleşir; bölgenin kendi
+        /// LODGroup'u var (yakın / hafif görünüm). Eskiden her parsel ayrı model (LOD0 + LOD1, birkaç malzeme): ~1,4 bin çizim
+        /// çağrısı, ~1 ms. Malzemeler aynı (mevsim rengi KirGuncelle'de malzemeye yazılır), görünüm değişmez. Parsel modelleri
+        /// okunabilir olmalı (Kir_alan_*.fbx: Read/Write); değilse parseller olduğu gibi kalır.
+        /// </summary>
+        void KirParselleriBirlestir(Transform parent)
+        {
+            if (kirParseller.Count == 0) return;
+            const float KirBolge = 24f;
+            var w2l = parent.worldToLocalMatrix;
+            // (bölge, LOD, malzeme) → parçalar; bölge başına parsel boyu toplamı (LOD geçişini ölçeklemek için)
+            var gruplar = new Dictionary<(Vector2Int, int, Material), List<CombineInstance>>();
+            var golgeli = new Dictionary<(Vector2Int, int, Material), bool>();
+            var bolgeBoy = new Dictionary<Vector2Int, (float toplam, int n)>();
+            float lod0Pay = 0.08f;
+            var silinecek = new List<GameObject>();
+            foreach (var tg in kirParseller)
+            {
+                if (tg == null) continue;
+                var lg = tg.GetComponentInChildren<LODGroup>();
+                if (lg == null) return;   // beklenmeyen yapı: dokunma
+                var lods = lg.GetLODs();
+                if (lods.Length > 0) lod0Pay = lods[0].screenRelativeTransitionHeight;
+                Vector3 merkez = tg.transform.position;
+                var bk = new Vector2Int(Mathf.FloorToInt(merkez.x / KirBolge), Mathf.FloorToInt(merkez.y / KirBolge));
+                var rs = tg.GetComponentsInChildren<Renderer>();
+                if (rs.Length > 0)
+                {
+                    var b = CombinedBounds(rs);
+                    bolgeBoy.TryGetValue(bk, out var bb);
+                    bolgeBoy[bk] = (bb.toplam + Mathf.Max(b.size.x, b.size.y), bb.n + 1);
+                }
+                for (int li = 0; li < lods.Length && li < 2; li++)
+                    foreach (var r in lods[li].renderers)
+                    {
+                        if (r == null) continue;
+                        var mf = r.GetComponent<MeshFilter>();
+                        var mesh = mf != null ? mf.sharedMesh : null;
+                        if (mesh == null) continue;
+                        if (!mesh.isReadable) return;   // birleştirilemez: parseller olduğu gibi kalır
+                        var mats = r.sharedMaterials;
+                        var M = w2l * r.localToWorldMatrix;
+                        for (int sm = 0; sm < mesh.subMeshCount && sm < mats.Length; sm++)
+                        {
+                            var key = (bk, li, mats[sm]);
+                            if (!gruplar.TryGetValue(key, out var l)) gruplar[key] = l = new List<CombineInstance>();
+                            l.Add(new CombineInstance { mesh = mesh, subMeshIndex = sm, transform = M });
+                            golgeli[key] = r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off;
+                        }
+                    }
+                silinecek.Add(tg);
+            }
+            if (gruplar.Count == 0) return;
+
+            var bolgeler = new Dictionary<Vector2Int, (GameObject go, List<Renderer> l0, List<Renderer> l1)>();
+            foreach (var kv in gruplar)
+            {
+                var (bk, li, malz) = kv.Key;
+                if (!bolgeler.TryGetValue(bk, out var bg))
+                {
+                    var g = new GameObject($"Kır parselleri · bölge {bk.x},{bk.y}");
+                    g.transform.SetParent(parent, false);
+                    bg = (g, new List<Renderer>(), new List<Renderer>());
+                    bolgeler[bk] = bg;
+                }
+                var mesh = new Mesh { name = $"KirParsel_{bk.x}_{bk.y}_L{li}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.CombineMeshes(kv.Value.ToArray(), true, true);
+                mesh.RecalculateBounds();
+                var go = new GameObject((li == 0 ? "LOD0 · " : "LOD1 · ") + (malz != null ? malz.name : "?"));
+                go.transform.SetParent(bg.go.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = malz;
+                mr.shadowCastingMode = golgeli[kv.Key] ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = true;
+                mr.sortingOrder = 1;
+                (li == 0 ? bg.l0 : bg.l1).Add(mr);
+            }
+            kirParseller.Clear();
+            foreach (var kv in bolgeler)
+            {
+                var (g, l0, l1) = kv.Value;
+                var lg = g.AddComponent<LODGroup>();
+                lg.RecalculateBounds();
+                // parselin kendi geçiş payı, bölge boyuna oranlanır: yakın görünüm aynı uzaklıkta açılır
+                float parsel = bolgeBoy.TryGetValue(kv.Key, out var bb) && bb.n > 0 ? bb.toplam / bb.n : 3f;
+                float pay = Mathf.Clamp(lod0Pay * lg.size / Mathf.Max(0.5f, parsel), 0.01f, 0.95f);
+                if (l1.Count > 0) lg.SetLODs(new[] { new LOD(pay, l0.ToArray()), new LOD(0.0005f, l1.ToArray()) });
+                else lg.SetLODs(new[] { new LOD(0.0005f, l0.ToArray()) });
+                kirParseller.Add(g);
+            }
+            foreach (var tg in silinecek) Destroy(tg);
         }
 
         /// <summary>
@@ -3226,6 +3334,7 @@ namespace KuryeTycoon
                 apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
                 System.Array.Clear(apSure, 0, apSure.Length);
                 AtolyeUretici.SureyiYaz();
+                AtolyeUretici.KullanilmayanHesaplariBirak();   // u138
                 Refresh(true);           // mevsim malzemeleri ve kilit solgunluğu yeni binalara
                 Built?.Invoke();         // gece ışıkları yeni pencereleri toplasın
             }

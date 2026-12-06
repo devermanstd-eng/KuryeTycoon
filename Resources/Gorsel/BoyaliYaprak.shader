@@ -26,6 +26,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
         _Dokum("Yaprak döken (1) / her dem yeşil (0)", Float) = 0
         [Toggle] _SabitRenk("Renk koddan (mevsim formülü yok; Cim her mevsim kendisi verir)", Float) = 0
         [HDR] _EmissionColor("Işıma", Color) = (0, 0, 0, 1)
+        [Toggle] _KoseRenk("Renk köşede (TEXCOORD2, doğrusal; şehir kümesi, u138)", Float) = 0
         [HideInInspector] _Color("Renk (eski)", Color) = (1, 1, 1, 1)
     }
 
@@ -44,6 +45,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
         half _SabitRenk;
         half4 _EmissionColor;
         half4 _Color;
+        half _KoseRenk;
     CBUFFER_END
 
     float4 _KuryeMevsimW;     // ilkbahar (taze), yaz, kurak, sonbahar
@@ -152,6 +154,7 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 float3 normalOS : NORMAL;
                 float4 uv : TEXCOORD0;
                 float3 kume : TEXCOORD1;
+                float4 renk2 : TEXCOORD2;       // u138: şehir kümesinde kartın rengi (_KoseRenk; doğrusal)
                 half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -210,7 +213,9 @@ Shader "KuryeTycoon/BoyaliYaprak"
                 int cesit = abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3;
                 // u79: birçok ağacı tek mesh'te taşıyan kır ormanı ağaç başına çeşidi köşede verir (TEXCOORD0.w = 1 + çeşit)
                 if (v.uv.w > 0.5) cesit = (int)(v.uv.w - 0.5) % 3;
-                o.mevsim = _SabitRenk > 0.5 ? _BaseColor.rgb : BY_Mevsim(_BaseColor.rgb, cesit);
+                // u138: şehir kümesinde renkleri farklı kartlar tek malzemede: renk köşede (SehirKumeleri.KumeKur)
+                half3 asil = _KoseRenk > 0.5 ? (half3)v.renk2.rgb : _BaseColor.rgb;
+                o.mevsim = _SabitRenk > 0.5 ? asil : BY_Mevsim(asil, cesit);
                 return o;
             }
 
