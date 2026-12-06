@@ -128,7 +128,6 @@ namespace KuryeTycoon.EditorTools
                 new Asama { ad = "Ortam gölgesi (SSAO) kapalı", ac = SsaoKapat, kapat = SsaoAc },
                 new Asama { ad = "Ekran efektleri kapalı (renk, ışıma, tilt-shift)", her = () => KameraVerisi(d => d.renderPostProcessing = false), kapat = () => KameraVerisi(d => d.renderPostProcessing = true) },
                 new Asama { ad = "Çözünürlük yarıya (ekran kartı dolgu payı)", ac = () => Olcek(0.5f), kapat = OlcekGeri },
-                new Asama { ad = "Atölye ve ağaçlar hep uzak görünümde (LOD1)", ac = () => { eskiLod = QualitySettings.maximumLODLevel; QualitySettings.maximumLODLevel = 1; }, kapat = LodGeri },
                 new Asama { ad = $"Atölye binaları gizli ({binaR.Count} parça)", ac = () => Gizle(binaR), kapat = GizleGeri },
                 new Asama { ad = $"Şehir ağaçları ve çalıları gizli ({cevreR.Count} parça)", ac = () => Gizle(cevreR), kapat = GizleGeri },
                 new Asama { ad = $"Kır ormanı gizli ({ormanR.Count} parça)", ac = () => Gizle(ormanR), kapat = GizleGeri },
@@ -159,6 +158,9 @@ namespace KuryeTycoon.EditorTools
                     }
                 },
                 new Asama { ad = "Taban (yeniden: kayma var mı)" },
+                // u139: en sonda: maximumLODLevel değişince tek düzeyli LODGroup'lar (donatı ve kır parseli bölgeleri) GPU Resident
+                // Drawer'dan düşüp ölçümün geri kalanını kaydırıyordu (oyunda bu ayar hiç değişmez)
+                new Asama { ad = "Atölye ve ağaçlar hep uzak görünümde (LOD1)", ac = () => { eskiLod = QualitySettings.maximumLODLevel; QualitySettings.maximumLODLevel = 1; }, kapat = LodGeri },
             };
         }
 
