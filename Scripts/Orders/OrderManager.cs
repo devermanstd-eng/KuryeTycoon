@@ -55,7 +55,7 @@ namespace KuryeTycoon
         {
             if (EventManager.I == null) return;
             EventManager.I.Push(new GameEvent("Otomatik atama açıldı",
-                "Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n\n" +
+                "Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n" +
                 "Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde " +
                 "\"Otomatik atama\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.")
                 .Ozet("Durum", "kilit açıldı", 1)

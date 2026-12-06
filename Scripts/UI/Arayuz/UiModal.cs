@@ -68,6 +68,7 @@ namespace KuryeTycoon
         {
             string m = (baslik ?? "").ToLowerInvariant();
             if (m.Contains("hoş geldin")) return "sirket";
+            if (m.Contains("atama") || m.Contains("sipariş")) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
             if (m.Contains("fatura") || m.Contains("tahsilat") || m.Contains("haciz") || m.Contains("borç") || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
             if (m.Contains("iflas") || m.Contains("sil") || m.Contains("emin") || m.Contains("kov") || m.Contains("sat")) return "bil_uyari";
             if (m.Contains("kilometre") || m.Contains("rekor") || m.Contains("tebrik") || m.Contains("ödül") || m.Contains("başarım")) return "bil_kupa";
@@ -160,7 +161,10 @@ namespace KuryeTycoon
 
             if (katlanir)
             {
-                var ay = U.Dugme(icerik, olayAyrintiAcik ? "Ayrıntıları gizle ▲" : "Ayrıntılar (gelir, gider, kasa) ▼",
+                // u139: "(gelir, gider, kasa)" yalnız raporlarda doğru; öbür kartlarda düz "Ayrıntılar"
+                string bl = (ev.title ?? "").ToLowerInvariant();
+                bool rapor = bl.Contains("rapor") || bl.Contains("gün sonu") || bl.Contains("hafta") || bl.Contains("ay sonu") || bl.Contains("yıl sonu");
+                var ay = U.Dugme(icerik, olayAyrintiAcik ? "Ayrıntıları gizle ▲" : rapor ? "Ayrıntılar (gelir, gider, kasa) ▼" : "Ayrıntılar ▼",
                                  () => olayAyrintiAcik = !olayAyrintiAcik, "kucuk-dg", "olay-ayrinti");
                 ay.style.alignSelf = Align.FlexStart;
             }
