@@ -95,6 +95,12 @@ namespace KuryeTycoon
         }
 
         /// <summary>2. adımın sonu: şehir yeniden kurulur, kurulum ekranı rozet panosuyla açılır (ana menü atlanır).</summary>
+        /// <summary>
+        /// u154: "Hemen başla" 2. sayfadan (tecrübe puanı yokken pano atlanır): yeniden başlatmadan sonra kurulum ekranı aynı ad, renk
+        /// ve ayarlarla yeni şirketi kendisi kurar (UiKurulum). Eskiden oyuncu kurulum ekranında bir kez daha "Şirketi Kur"a basıyordu.
+        /// </summary>
+        public static bool HemenBasla;
+
         public static void YeniSirketeGec()
         {
             Tecrube.PanoyuAc = true;
@@ -106,6 +112,7 @@ namespace KuryeTycoon
         {
             Son = null;
             AyarVar = false;
+            HemenBasla = false;
         }
 
         /// <summary>

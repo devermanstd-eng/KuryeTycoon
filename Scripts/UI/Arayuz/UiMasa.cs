@@ -791,8 +791,15 @@ namespace KuryeTycoon
             var alt2 = U.Gecirgen(kart2, "masa-alt");
             MasaDugme(alt2, "← Geri", null, () => { if (MasaTikSerbest()) iflasSayfa = 0; }, "ilk");
             U.Gecirgen(alt2, "esnek");
-            MasaDugme(alt2, o.klasik && o.toplamPuan > 0 ? "Tecrübe panosuna geç" : "Yeni şirkete geç", "ana menüye dönmeden",
-                      () => MasaSec(0), "vurgu");
+            if (o.klasik && o.toplamPuan > 0)
+                MasaDugme(alt2, "Tecrübe panosuna geç", "ana menüye dönmeden", () => MasaSec(0), "vurgu");
+            else
+            {
+                // u154: puan yokken pano atlanır; "Hemen başla" aynı ad, renk ve ayarlarla tek tıkla yeni şirket (eskiden kurulum
+                // ekranında bir kez daha "Şirketi Kur" gerekiyordu)
+                MasaDugme(alt2, "Adı ve rengi değiştir", "kurulum ekranı", () => MasaSec(0));
+                MasaDugme(alt2, "Hemen başla", $"{o.sirket} · aynı ayarlar", () => { IflasAkisi.HemenBasla = true; MasaSec(0); }, "vurgu");
+            }
         }
     }
 }
