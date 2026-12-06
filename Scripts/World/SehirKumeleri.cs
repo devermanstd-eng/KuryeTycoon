@@ -75,27 +75,6 @@ namespace KuryeTycoon
         static readonly List<Vector3> kV = new List<Vector3>(), kN = new List<Vector3>(), kU1 = new List<Vector3>();
         static readonly List<Color32> kC = new List<Color32>();
         static readonly List<Vector4> kU0 = new List<Vector4>();
-        static readonly List<Vector4> kU2 = new List<Vector4>();   // u138: yaprak kartının rengi (BoyaliYaprak _KoseRenk)
-        static readonly Dictionary<(Shader, float, float, float, int), Material> kartKose = new Dictionary<(Shader, float, float, float, int), Material>();
-        static readonly int KoseRenkId = Shader.PropertyToID("_KoseRenk"), DokumId = Shader.PropertyToID("_Dokum"),
-                            SabitRenkId = Shader.PropertyToID("_SabitRenk"), BicimId = Shader.PropertyToID("_Bicim"), BaseColorId = Shader.PropertyToID("_BaseColor");
-
-        /// <summary>
-        /// u138: boyalı yaprak kartı malzemesinin kümedeki ortak kopyası (renk köşede, TEXCOORD2). Kümede ağaç türü başına ayrı
-        /// kart malzemesi vardı (küme başına ~2,4 çizim çağrısı). Yalnız rengi farklı kartlar birleşir; dökülme, sabit renk ve ot
-        /// biçimi ayrı kalır. Uygun değilse null.
-        /// </summary>
-        static Material KartKose(Material m)
-        {
-            if (m == null || !m.name.StartsWith(AtolyeKurucu.YaprakKartOnek) || !m.HasProperty(KoseRenkId)) return null;
-            var anahtar = (m.shader, m.GetFloat(DokumId), m.GetFloat(SabitRenkId), m.GetFloat(BicimId), m.renderQueue);
-            if (kartKose.TryGetValue(anahtar, out var k) && k != null) return k;
-            k = new Material(m) { name = AtolyeKurucu.YaprakKartOnek + "Kose" };
-            k.SetFloat(KoseRenkId, 1f);
-            k.SetColor(BaseColorId, Color.white);
-            kartKose[anahtar] = k;
-            return k;
-        }
         static readonly List<int> tI = new List<int>();
         static readonly Dictionary<Material, List<int>> kAlt = new Dictionary<Material, List<int>>();
         static readonly List<Material> kMalzeme = new List<Material>();
@@ -141,8 +120,6 @@ namespace KuryeTycoon
             kumeTint = int.MinValue;
             foreach (var m in camKovaMalzeme.Values) if (m != null) Destroy(m);
             camKovaMalzeme.Clear();
-            foreach (var m in kartKose.Values) if (m != null) Destroy(m);   // u138
-            kartKose.Clear();
         }
 
         /// <summary>
@@ -333,8 +310,7 @@ namespace KuryeTycoon
             if (k.uyeler.Count == 0) { if (k.uzakta) KumeDurum(k, false); return; }
 
             var merkez = new Vector3((k.anahtar.x + 0.5f) * KumeBoyu, (k.anahtar.y + 0.5f) * KumeBoyu, 0f);
-            kV.Clear(); kN.Clear(); kC.Clear(); kU0.Clear(); kU1.Clear(); kU2.Clear();
-            bool kartVar = false;
+            kV.Clear(); kN.Clear(); kC.Clear(); kU0.Clear(); kU1.Clear();
             foreach (var l in kAlt.Values) { l.Clear(); kListeHavuzu.Push(l); }
             kAlt.Clear();
             kMalzeme.Clear();
@@ -382,7 +358,6 @@ namespace KuryeTycoon
                         // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
                         var u1 = i < tU1.Count ? tU1[i] : tV[i];
                         kU1.Add(u.agac ? M.MultiplyPoint3x4(u1) : u1);
-                        kU2.Add(Vector4.zero);
                     }
                     var mats = r.sharedMaterials;
                     for (int s = 0; s < m.subMeshCount && s < mats.Length; s++)
@@ -390,17 +365,6 @@ namespace KuryeTycoon
                         var mat = GeceIsiklari.Gunduz(mats[s]);
                         if (mat == null || m.GetTopology(s) != MeshTopology.Triangles) continue;
                         if (mat.name.StartsWith("Pastel_Cam_")) mat = CamKovasi(mat, u.kova);
-                        var kk = KartKose(mat);
-                        if (kk != null)
-                        {
-                            // kartın rengi köşeye (doğrusal: gölgelendiricideki _BaseColor gibi), malzeme ortak kopya
-                            Color lc = mat.GetColor(BaseColorId).linear;
-                            var c4 = new Vector4(lc.r, lc.g, lc.b, 1f);
-                            m.GetTriangles(tI, s);
-                            foreach (int t in tI) kU2[taban + t] = c4;
-                            mat = kk;
-                            kartVar = true;
-                        }
                         if (!kAlt.TryGetValue(mat, out var liste))
                         {
                             liste = kListeHavuzu.Count > 0 ? kListeHavuzu.Pop() : new List<int>();
@@ -421,7 +385,6 @@ namespace KuryeTycoon
             mesh.SetColors(kC);
             mesh.SetUVs(0, kU0);
             mesh.SetUVs(1, kU1);
-            if (kartVar) mesh.SetUVs(2, kU2);
             mesh.subMeshCount = kMalzeme.Count;
             for (int i = 0; i < kMalzeme.Count; i++) mesh.SetTriangles(kAlt[kMalzeme[i]], i, false);
             mesh.RecalculateBounds();
