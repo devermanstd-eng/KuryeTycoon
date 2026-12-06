@@ -215,6 +215,26 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Kurye Tycoon: saat " + saat.ToString("0.0") + " (deneme)");
         }
 
+        // u138: birleşik bitki malzemeleri (mevsim rengi gölgelendiricide) şehirde gerçekten kullanılıyor mu
+        [MenuItem("Kurye Tycoon/Deneme: Mevsim/Birleşik bitki malzemelerini say (Console)")]
+        static void BitkiSay()
+        {
+            if (City3D.I == null || City3D.I.Root == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            var say = new System.Collections.Generic.Dictionary<string, int>();
+            var ornek = new System.Collections.Generic.Dictionary<string, Material>();
+            foreach (var r in City3D.I.Root.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !m.name.Contains("_Kose_")) continue;
+                    string k = m.name + (m.HasProperty("_KoseMevsim") ? " mevsim=" + m.GetFloat("_KoseMevsim") : " (özellik yok)");
+                    say.TryGetValue(k, out int c); say[k] = c + 1; ornek[k] = m;
+                }
+            var sb = new System.Text.StringBuilder("Kurye Tycoon · birleşik malzemeler (renderer sayısı): ");
+            foreach (var kv in say) sb.Append(kv.Key).Append(' ').Append(kv.Value).Append(" | ");
+            sb.Append(" _KuryeMevsimW=").Append(Shader.GetGlobalVector("_KuryeMevsimW")).Append(" kış=").Append(Shader.GetGlobalFloat("_KuryeMevsimKis"));
+            Debug.Log(sb.ToString());
+        }
+
         static void Mevsim(int durum)
         {
             KirDurum.Zorla = durum;
