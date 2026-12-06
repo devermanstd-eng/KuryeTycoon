@@ -2510,3 +2510,9 @@ Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
 .yukleme-yazi { margin-top: 14px; font-size: 20px; color: rgb(200, 210, 230); -unity-text-align: middle-center; }
 /* u146: ana menüde ilk açılış önbellek ısıtması */
 .anamenu-isitma { font-size: 14px; color: var(--soluk); -unity-text-align: middle-center; margin-top: 14px; }
+
+/* u155: köşedeki FPS göstergesi (FpsGostergesi.cs) */
+.fps-gosterge { position: absolute; top: 4px; left: 50%; translate: -50% 0; padding: 2px 8px; border-radius: 6px; background-color: rgba(20, 26, 40, 0.72); color: rgb(235, 240, 250); font-size: 15px; -unity-font-style: bold; }
+.fps-iyi { color: rgb(120, 220, 140); }
+.fps-orta { color: rgb(245, 200, 90); }
+.fps-kotu { color: rgb(255, 110, 100); }

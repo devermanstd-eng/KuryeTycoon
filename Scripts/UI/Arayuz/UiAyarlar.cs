@@ -197,6 +197,7 @@ namespace KuryeTycoon
                 string fps = GrafikOlcer.I != null && GrafikOlcer.I.Fps > 0f ? $" · şu an ~{GrafikOlcer.I.Fps:0} FPS" : "";
                 string oto = GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? $"Otomatik → {GrafikKalitesi.Adlar[GrafikKalitesi.Seviye]}" : GrafikKalitesi.Adlar[GrafikKalitesi.Seviye];
                 y.Kucuk(Gorsel3D.Active ? $"Geçerli: {oto}{fps}" : $"3D ışık kapalı (eski düz görünüm){fps}");
+                y.Onay("Ekranda FPS göster (üst orta: kare hızı ve en uzun kare)", FpsGostergesi.Acik, v => FpsGostergesi.Acik = v);
                 y.Kucuk($"Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {GrafikKalitesi.EkranHz} Hz; fazlası ekranda görünmez. " +
                         "Sınırsız: ekran kartı hep tam güçte çalışır (dizüstü ısınır).");
                 y.Secim(new[] { "30", "60", $"Ekran ({GrafikKalitesi.EkranHz})", "Sınırsız" }, KareIndeksi(GrafikKalitesi.KareSiniriSecimi),
