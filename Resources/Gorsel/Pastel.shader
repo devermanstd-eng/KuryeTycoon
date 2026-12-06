@@ -52,6 +52,12 @@ Shader "KuryeTycoon/Pastel"
         [Header(Animasyon)]
         [Toggle] _Animasyon("Çevre animasyonu (köşe alfası: mod)", Float) = 0
 
+        [Header(Birlesik malzeme u136)]
+        [Toggle] _KoseRenk("Renk köşede (sRGB; birleşik bina malzemesi)", Float) = 0
+        [Toggle] _Kilitli("Kilitli bölge soluklaştırması", Float) = 0
+        _KarKarisim("Kar karışımı", Range(0, 1)) = 0
+        _KarRenk("Kar rengi", Color) = (0.93, 0.95, 0.98, 1)
+
         // URP/Lit uyumu (oyun kodu bu adları kullanıyor)
         [HideInInspector] _Smoothness("Smoothness", Range(0, 1)) = 0.1
         [HideInInspector] _Metallic("Metallic", Range(0, 1)) = 0
@@ -90,6 +96,10 @@ Shader "KuryeTycoon/Pastel"
         half _Surface;
         half _Dokum;
         half _Animasyon;
+        half _KoseRenk;
+        half _Kilitli;
+        half _KarKarisim;
+        half4 _KarRenk;
     CBUFFER_END
 
     // Kış (global; City3D mevsime göre, Bina Atölyesi "Kış önizlemesi" ile yazar): yaprak döken ağaçların yaprakları
@@ -221,6 +231,18 @@ Shader "KuryeTycoon/Pastel"
                 PastelMevsimKirp();
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half3 taban = tex.rgb * _BaseColor.rgb * i.color.rgb;
+                // u136: birleşik bina malzemesi. Rengi yalnız farklı olan yüzeyler tek malzemede: renk köşede (sRGB yazıldı,
+                // _BaseColor gibi doğrusala çevrilir). Kilitli bölge soluklaşması (CityMap.LockedTint) ve kar burada.
+                // Öteki malzemelerde üçü de kapalı (köşe beyaz, _KarKarisim 0): görüntü değişmez.
+                #if !defined(UNITY_COLORSPACE_GAMMA)
+                if (_KoseRenk > 0.5) taban = tex.rgb * _BaseColor.rgb * SRGBToLinear(i.color.rgb);
+                #endif
+                if (_Kilitli > 0.5)
+                {
+                    half gri = dot(taban, half3(0.3h, 0.59h, 0.11h));
+                    taban = lerp(taban, gri.xxx, 0.5h) * 0.84h;
+                }
+                taban = lerp(taban, _KarRenk.rgb, _KarKarisim);
                 half alfa = tex.a * _BaseColor.a;
 
                 float3 N = SafeNormalize(i.normalWS);            // sıfır normal (bozuk üçgen) NaN vermesin: bloom onu siyah daireye çevirir

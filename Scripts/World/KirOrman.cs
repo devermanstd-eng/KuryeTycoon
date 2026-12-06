@@ -154,6 +154,47 @@ namespace KuryeTycoon
             for (int i = 0; i < ikoV.Length; i++) ikoV[i] = ikoV[i].normalized;
         }
 
+        // ---------------------------------------------------------------- uzak görünüm (u136)
+        // Kır ormanı 577 parça, ~6,6 milyon üçgen: ekran kartının ~5 ms'si (Performans Ölçümü 06.12; şehre genel bakışta orman hep
+        // uzakta). Her kart parçasına bir uzak görünüm: kartların üçte biri, boşluk kalmasın diye 1,7 kat büyük. Parça ekranın
+        // UzakEsik'inden büyük görününce (yakınlaşınca) tam kartlar çizilir.
+        const int UzakAdim = 3;
+        const float UzakBuyut = 1.7f, UzakEsik = 0.22f;
+
+        static void UzakGorunumEkle(GameObject go, MeshRenderer yakin, Kartlar k, string ad)
+        {
+            int kart = k.v.Count / 4;
+            if (kart < UzakAdim * 2) return;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector4>(); var mk = new List<Vector3>();
+            var c = new List<Color32>(); var t = new List<int>();
+            for (int i = 0; i < kart; i += UzakAdim)
+            {
+                int a = i * 4;
+                var o = (k.v[a] + k.v[a + 1] + k.v[a + 2] + k.v[a + 3]) * 0.25f;
+                int b0 = v.Count;
+                for (int j = 0; j < 4; j++)
+                {
+                    v.Add(o + (k.v[a + j] - o) * UzakBuyut);
+                    n.Add(k.n[a + j]); uv.Add(k.uv[a + j]); mk.Add(k.merkez[a + j]); c.Add(k.c[a + j]);
+                }
+                t.Add(b0); t.Add(b0 + 1); t.Add(b0 + 2); t.Add(b0); t.Add(b0 + 2); t.Add(b0 + 3);
+            }
+            var mesh = new Mesh { name = ad + "_Uzak", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, mk); mesh.SetColors(c);
+            mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var uzak = new GameObject("Uzak");
+            uzak.transform.SetParent(go.transform, false);
+            uzak.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = uzak.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = yakin.sharedMaterial;
+            mr.shadowCastingMode = yakin.shadowCastingMode;
+            mr.receiveShadows = true;
+            var grup = go.AddComponent<LODGroup>();
+            grup.SetLODs(new[] { new LOD(UzakEsik, new Renderer[] { yakin }), new LOD(0.0005f, new Renderer[] { mr }) });
+            grup.RecalculateBounds();
+        }
+
         /// <summary>Kır bitki örtüsünü kurar. ornek: şehrin bir malzemesi (aynı gölgelendirici); dolu: köy/çiftlik noktaları.</summary>
         static bool[,] acikIzgara;
         static int acikW, acikH;
@@ -398,6 +439,7 @@ namespace KuryeTycoon
                 mr.sharedMaterial = kartMat[g];
                 mr.shadowCastingMode = seviye == GrafikKalitesi.Dusuk ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 mr.receiveShadows = true;
+                UzakGorunumEkle(go, mr, k, mesh.name);   // u136
             }
             yaprakKart = null; igneKart = null;
             Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı.");
