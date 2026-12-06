@@ -137,6 +137,8 @@ namespace KuryeTycoon
                 anaEkran = AnaEkran.Kurulum;
                 newGameSlot = IflasAkisi.Yuva >= 0 ? IflasAkisi.Yuva : SaveSystem.Slot;
                 if (Tecrube.Veri.puan > 0 && IflasAkisi.Senaryo_ == (int)Senaryo.Tur.Klasik) { panoAcik = true; panoSifirlaOnay = false; }
+                // u154: 2. sayfada "Hemen başla" seçildi (puan yok, pano yok): aynı ad, renk ve ayarlarla doğrudan kur
+                if (IflasAkisi.HemenBasla && !panoAcik) { IflasAkisi.HemenBasla = false; KurulumBasla(); }
             }
             else if (Tecrube.PanoyuAc)
             {

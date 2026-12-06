@@ -42,7 +42,8 @@ if not errorlevel 1 (
   pause & exit /b 2
 )
 
-rem 4) Calistir
+rem 4) Calistir. u154: -nographics yok: Windows'ta grafik aygiti olmadan kameralar goruntu hedefi kuramiyor, Unity
+rem    parcacik ciziminde cokuyordu. Ekran kartiyla batchmode da pencere acmaz.
 for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd_HHmmss"') do set "ZAMAN=%%T"
 set "CIKTI=%PROJE%\TopluTest\toplu_%ZAMAN%"
 mkdir "%CIKTI%" 2>nul
@@ -53,7 +54,7 @@ echo ==^> Koşular: %SEC% · Klasik %GUN% gün · hız %HIZ%x · zaman aşımı 
 echo ==^> Rapor: %CIKTI%
 echo Bu pencereyi kapatma. İlerleme için: %LOG%
 echo.
-"%UNITY%" -batchmode -nographics -projectPath "%PROJE%" -executeMethod KuryeTycoon.EditorTools.TopluTest.Calistir -logFile "%LOG%" -topluCikti "%CIKTI%" -topluHiz %HIZ% -topluSec %SEC% -topluGun %GUN% -topluZamanAsimi %ZAMAN_ASIMI%
+"%UNITY%" -batchmode -projectPath "%PROJE%" -executeMethod KuryeTycoon.EditorTools.TopluTest.Calistir -logFile "%LOG%" -topluCikti "%CIKTI%" -topluHiz %HIZ% -topluSec %SEC% -topluGun %GUN% -topluZamanAsimi %ZAMAN_ASIMI%
 set KOD=%ERRORLEVEL%
 
 echo.
