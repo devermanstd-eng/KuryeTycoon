@@ -2377,7 +2377,9 @@ namespace KuryeTycoon
             var hedef = new string[n];
             int birlesen = 0;
             for (int i = 0; i < n; i++) if ((hedef[i] = BirlesikAd(v.malzemeAdlari[i])) != null) birlesen++;
-            if (birlesen < 2) { TaniEkle(n, v.malzemeAdlari); return; }
+            // u138: tek birleşen malzeme de köşe rengine geçer (ağacın uzak görünümü: gövde + yaprak kartı; kümede ağaç başına ayrı
+            // gövde malzemesi kalıyordu, küme başına ~3 çizim çağrısı)
+            if (birlesen < 1) { TaniEkle(n, v.malzemeAdlari); return; }
 
             int ilkSay = v.kose.Count;
             var sahip = new int[ilkSay];
