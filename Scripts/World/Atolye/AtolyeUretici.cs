@@ -39,6 +39,8 @@ namespace KuryeTycoon
         // u102: tasarımın JSON metni (kır sürümü için yeniden okunur) ve kurulan kır sürümleri
         static readonly Dictionary<GameObject, string> kaynakMetin = new Dictionary<GameObject, string>();
         static readonly HashSet<GameObject> parselli = new HashSet<GameObject>();   // u124: arsası parsel düzeniyle döşenen şablonlar
+        // u144: şablonun önbellek metni (tasarım JSON'u; kır sürümünde "#kir" eki): AtolyeOnbellek anahtarı buradan
+        static readonly Dictionary<GameObject, (string metin, string ek)> onbellekMetni = new Dictionary<GameObject, (string, string)>();
 
         /// <summary>u124: şablonun arsası parsel düzeniyle döşeniyor mu (zemin bütün arsayı kaplar; City3D yokuşta arsanın altına temel koyar).</summary>
         public static bool Parselli(GameObject sablon) => sablon != null && parselli.Contains(sablon);
@@ -57,6 +59,7 @@ namespace KuryeTycoon
             kok = null; binalar = null; agaclar = null; donatilar = null; nehir = null;
             bekleyen.Clear();
             kaynakMetin.Clear();
+            onbellekMetni.Clear();
             parselli.Clear();
             kirSurumu.Clear();
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
@@ -125,6 +128,7 @@ namespace KuryeTycoon
                 var go = Sablon(ad);
                 bekleyen[go] = t;
                 kaynakMetin[go] = metin;
+                onbellekMetni[go] = (metin, "");
                 if (ParselDuzeni.Duzen(t) != "yok") parselli.Add(go);
                 binalar.Add(go);
             }
@@ -221,6 +225,7 @@ namespace KuryeTycoon
                     {
                         var go = Sablon(sablon.name + "_kir");
                         bekleyen[go] = t;
+                        onbellekMetni[go] = (metin, "kir");
                         sonuc = go;
                     }
                     else Yok(t);
@@ -245,6 +250,9 @@ namespace KuryeTycoon
                 try { ham = gorev.Result; }
                 catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · atölye: '" + sablon.name + "' arka planda kurulamadı, yeniden deneniyor: " + ex.GetBaseException().Message); }
             }
+            // u144: arka plan hesabı yoksa da önce disk önbelleği
+            if (ham == null && onbellekMetni.TryGetValue(sablon, out var om) && AtolyeOnbellek.Hazirla())
+                ham = AtolyeOnbellek.Oku(AtolyeOnbellek.Anahtar(om.metin, om.ek));
             var sw = System.Diagnostics.Stopwatch.StartNew();
             bool bastan = ham == null;
             try
@@ -299,7 +307,17 @@ namespace KuryeTycoon
             if (sablon == null || !bekleyen.TryGetValue(sablon, out var t)) return true;
             if (hazirlik.TryGetValue(sablon, out var gorev)) return gorev.IsCompleted;
             if (!IsParcacigiVar || AtolyeKurucu.Kut == null) return true;   // Hazirla eski yoldan kurar
-            hazirlik[sablon] = Task.Run(() => AtolyeKurucu.HamKur(t, true));
+            // u144: önce disk önbelleği (AtolyeOnbellek); yoksa hesaplanır ve yazılır
+            bool onbellek = onbellekMetni.TryGetValue(sablon, out var om) && AtolyeOnbellek.Hazirla();
+            hazirlik[sablon] = Task.Run(() =>
+            {
+                string anahtar = onbellek ? AtolyeOnbellek.Anahtar(om.metin, om.ek) : null;
+                var h = AtolyeOnbellek.Oku(anahtar);
+                if (h != null) return h;
+                h = AtolyeKurucu.HamKur(t, true);
+                AtolyeOnbellek.Yaz(anahtar, h);
+                return h;
+            });
             return false;
         }
 

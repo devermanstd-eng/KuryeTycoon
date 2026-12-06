@@ -849,6 +849,8 @@ namespace KuryeTycoon
             BuildCountryside(map, pack, packTreesOk, rng);
             hazirErtele = false;   // u142: bundan sonra (arka plan adımı) modeller gerçekten kurulur
             kutuIlk = kutuKuyrugu.Count;   // u143
+            modelIlk = 0;                  // u144
+            foreach (var l in bekleyenler.Values) modelIlk += l.Count;
             bolumYazi.Append($", [ertelenen hazır model {ertelenenHazir}]");
             Bolum("kır");
             Refresh(true);
@@ -3360,10 +3362,11 @@ namespace KuryeTycoon
         readonly System.Diagnostics.Stopwatch kutuSw = new System.Diagnostics.Stopwatch();
         const float KutuButcesiMs = 3f;
         int kutuIlk;   // Build sonunda kuyruktaki kutu sayısı (yükleme ekranının ilerlemesi)
+        int modelIlk;  // u144: Build sonunda bekleyen model kopyası sayısı
 
         /// <summary>u143: yükleme ekranı açık (YuklemePerdesi): açılıştan sonraya kalan şehir işleri karede çok daha uzun sürebilir.</summary>
         public static bool AcilisHizli;
-        const float AcilisButcesiMs = 80f;
+        const float AcilisButcesiMs = 120f;   // u144: perde açıkken karede bu kadar iş (kare başına sabit yük var)
 
         /// <summary>u143: açılıştan sonraya kalan şehir işlerinin (geçici kutular, sokak donatıları) ilerlemesi, 0–1. 1: bitti.</summary>
         public float AcilisIlerleme
@@ -3372,7 +3375,12 @@ namespace KuryeTycoon
             {
                 float kutu = kutuKuyrugu.Count == 0 || kutuIlk <= 0 ? 1f : 1f - kutuKuyrugu.Count / (float)kutuIlk;
                 float donati = SokakDonatilari.Ilerleme;
-                return kutuKuyrugu.Count == 0 && !SokakDonatilari.Kuruluyor ? 1f : Mathf.Min(0.99f, (kutu + donati) * 0.5f);
+                // u144: binaların asıl modelleri de beklenir (önbellekten okunur; önbellek yoksa ilk açılışta hesaplanır)
+                int kalan = 0;
+                foreach (var l in bekleyenler.Values) kalan += l.Count;
+                float model = modelIlk <= 0 ? 1f : 1f - kalan / (float)modelIlk;
+                if (kutuKuyrugu.Count == 0 && !SokakDonatilari.Kuruluyor && bekleyenler.Count == 0) return 1f;
+                return Mathf.Min(0.99f, kutu * 0.1f + donati * 0.1f + model * 0.8f);
             }
         }
 
@@ -3447,7 +3455,9 @@ namespace KuryeTycoon
             if (odakVar) arkaPlanSira.Sort((a, b) => a.d.CompareTo(b.d));
 
             // en yakın birkaç şablonun hesabı arka planda (çekirdek sayısı kadar, ana iş parçacığına bir çekirdek bırakılır)
-            int esZamanli = Mathf.Clamp(SystemInfo.processorCount - 1, 1, 6);
+            // u144: yükleme ekranında çoğu şablon diskten okunur (hızlı): aynı anda çok sayıda okuma başlar (bellek için üst sınır)
+            int esZamanli = AcilisHizli ? 64 : Mathf.Clamp(SystemInfo.processorCount - 1, 1, 6);
+            float butce = AcilisHizli ? AcilisButcesiMs : KareButcesiMs;   // u144: yükleme ekranında modeller de hızlı
             int suren = 0;
             foreach (var (_, sablon) in arkaPlanSira)
             {
@@ -3459,7 +3469,7 @@ namespace KuryeTycoon
             bool degisti = false;
             foreach (var (_, sablon) in arkaPlanSira)
             {
-                if (sw.Elapsed.TotalMilliseconds >= KareButcesiMs) break;
+                if (sw.Elapsed.TotalMilliseconds >= butce) break;
                 if (!AtolyeUretici.HazirMi(sablon)) continue;
                 var liste = bekleyenler[sablon];
                 if (AtolyeUretici.Kurulmadi(sablon)) arkaPlanKurulan++;
@@ -3484,7 +3494,7 @@ namespace KuryeTycoon
                     AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own);
                     if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
                     else degisti = true;
-                    if (sw.Elapsed.TotalMilliseconds >= KareButcesiMs) break;
+                    if (sw.Elapsed.TotalMilliseconds >= butce) break;
                 }
                 if (liste.Count == 0) bekleyenler.Remove(sablon);
             }
@@ -3500,6 +3510,7 @@ namespace KuryeTycoon
                           $"kır/mevsim {(apKare > 0 ? apSure[3] / apKare : 0):0.0}, yükselme {(apKare > 0 ? apSure[4] / apKare : 0):0.0} ms)");
                 apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
                 System.Array.Clear(apSure, 0, apSure.Length);
+                Debug.Log("Kurye Tycoon · atölye önbelleği: " + AtolyeOnbellek.Durum);   // u144
                 AtolyeUretici.SureyiYaz();
                 AtolyeUretici.KullanilmayanHesaplariBirak();   // u138
                 Refresh(true);           // mevsim malzemeleri ve kilit solgunluğu yeni binalara

@@ -6,6 +6,14 @@ namespace KuryeTycoon.EditorTools
     /// <summary>Oyun açıkken (Play) hızlı deneme komutları. Sadece editörde; oyuna girmez.</summary>
     public static class GelistiriciAraclari
     {
+        /// <summary>u144: binaların disk önbelleğini siler (sonraki açılışta modeller yeniden hesaplanır ve yazılır).</summary>
+        [MenuItem("Kurye Tycoon/Atölye önbelleğini sil")]
+        static void AtolyeOnbellegiSil()
+        {
+            int n = AtolyeOnbellek.Sil();
+            Debug.Log($"Kurye Tycoon · atölye önbelleği silindi ({n} dosya): {Application.persistentDataPath}/atolye_onbellek");
+        }
+
         [MenuItem("Kurye Tycoon/Deneme: Kuruluş borcunu bitir (fatura testi)")]
         static void BorcuBitir()
         {

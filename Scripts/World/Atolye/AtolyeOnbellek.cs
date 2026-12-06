@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// u144: atölye binalarının hesaplanmış ham mesh verisinin (<see cref="AtolyeKurucu.HamBina"/>) disk önbelleği.
+    /// Şehir kurulurken her bina şablonu tasarımından baştan hesaplanıyordu (bütün şehir ~70 sn, arka planda); hesap bir kez
+    /// yapılınca sonuç bu bilgisayara yazılır (Application.persistentDataPath/atolye_onbellek, şablon başına bir dosya, sıkıştırılmış)
+    /// ve sonraki açılışlarda okunur. Anahtar: tasarımın JSON metni + parça kütüphanesi + <see cref="UreticiSurum"/> + renk
+    /// birleştirme ayarı; biri değişince dosya adı değişir, eski dosyalar açılışta silinir.
+    /// <b>Bina üretim kodu (AtolyeKurucu: yerleşim, mesh, renk birleştirme, tamponlar) değişirse UreticiSurum'u bir artır</b>;
+    /// yoksa oyuncular eski modelleri görür. Elle silmek: Kurye Tycoon > Atölye önbelleğini sil.
+    /// Okuma ve yazma arka plan iş parçacığında çalışır (Unity API'si kullanmaz; klasör ve imza ana iş parçacığında hazırlanır).
+    /// Kapatmak: Acik = false.
+    /// </summary>
+    public static class AtolyeOnbellek
+    {
+        public static bool Acik = true;
+        /// <summary>Bina üretim kodunun sürümü: AtolyeKurucu'nun ürettiği mesh değişince artır (önbellek geçersiz olur).</summary>
+        public const int UreticiSurum = 1;
+        const int Surum = 1;          // dosya biçimi
+        const uint Imza = 0x4B54414F; // "OATK"
+
+        static string klasor;
+        static string ortakImza;      // kütüphane + kod sürümü + ayarlar
+        static int okunan, yazilan, kacan;
+        static long okunanBayt, yazilanBayt;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OyunBasi() { klasor = null; ortakImza = null; okunan = yazilan = kacan = 0; okunanBayt = yazilanBayt = 0; }
+
+        /// <summary>Ana iş parçacığında bir kez: klasör ve ortak imza. Önbellek kullanılamıyorsa false.</summary>
+        public static bool Hazirla()
+        {
+            if (!Acik) return false;
+            if (klasor != null) return true;
+            try
+            {
+                klasor = Path.Combine(Application.persistentDataPath, "atolye_onbellek");
+                Directory.CreateDirectory(klasor);
+                ortakImza = Ozet(AtolyeKurucu.KutImza + "|" + UreticiSurum + "|" + AtolyeKurucu.RenkBirlestirAcik + "|" + Surum).Substring(0, 8);
+                // başka imzalı (eski sürüm, eski kütüphane) dosyalar silinir: önbellek büyümesin
+                foreach (var f in Directory.GetFiles(klasor, "*.bin"))
+                    if (!Path.GetFileName(f).StartsWith(ortakImza)) { try { File.Delete(f); } catch { } }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Kurye Tycoon · atölye önbelleği kullanılamıyor: " + ex.Message);
+                klasor = null;
+                Acik = false;
+                return false;
+            }
+        }
+
+        /// <summary>Önbellek klasörünü siler (Kurye Tycoon > Atölye önbelleğini sil).</summary>
+        public static int Sil()
+        {
+            string k = Path.Combine(Application.persistentDataPath, "atolye_onbellek");
+            int n = 0;
+            if (Directory.Exists(k))
+            {
+                n = Directory.GetFiles(k).Length;
+                Directory.Delete(k, true);
+            }
+            klasor = null; ortakImza = null;
+            return n;
+        }
+
+        /// <summary>Tasarım metninin önbellek anahtarı (dosya adı). Önbellek kapalıysa null.</summary>
+        public static string Anahtar(string tasarimMetni, string ek = "")
+        {
+            if (!Hazirla() || string.IsNullOrEmpty(tasarimMetni)) return null;
+            return ortakImza + "_" + Ozet(tasarimMetni + "|" + ek) + ".bin";
+        }
+
+        /// <summary>64 bit FNV-1a, onaltılık.</summary>
+        public static string Ozet(string s)
+        {
+            ulong h = 14695981039346656037UL;
+            if (s != null)
+                foreach (char c in s) { h ^= c; h *= 1099511628211UL; }
+            return h.ToString("x16");
+        }
+
+        public static string Durum => $"önbellekten {okunan} ({okunanBayt / (1024 * 1024)} MB), yazılan {yazilan} ({yazilanBayt / (1024 * 1024)} MB), kaçan {kacan}";
+
+        // ------------------------------------------------------------------ okuma
+
+        /// <summary>Önbellekteki ham veri; yoksa ya da okunamazsa null. Arka plan iş parçacığında çağrılabilir.</summary>
+        public static AtolyeKurucu.HamBina Oku(string anahtar)
+        {
+            if (anahtar == null || klasor == null) return null;
+            string yol = Path.Combine(klasor, anahtar);
+            try
+            {
+                if (!File.Exists(yol)) { System.Threading.Interlocked.Increment(ref kacan); return null; }
+                using (var fs = new FileStream(yol, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16))
+                using (var ds = new DeflateStream(fs, CompressionMode.Decompress))
+                using (var r = new BinaryReader(new BufferedStream(ds, 1 << 16)))
+                {
+                    if (r.ReadUInt32() != Imza || r.ReadInt32() != Surum) return null;
+                    var h = new AtolyeKurucu.HamBina();
+                    h.gruplu = r.ReadBoolean();
+                    int gn = r.ReadInt32();
+                    if (gn >= 0)
+                    {
+                        h.grup = new Dictionary<string, AtolyeKurucu.MeshVeri>();
+                        for (int i = 0; i < gn; i++) { string k = r.ReadString(); h.grup[k] = MeshOku(r); }
+                    }
+                    if (r.ReadBoolean()) h.plan = PlanOku(r);
+                    if (r.ReadBoolean()) h.tur = AtolyeKurucu.TurAdla(r.ReadString());
+                    h.tek = MeshOku(r); h.hafif = MeshOku(r); h.uzak = MeshOku(r); h.uzakBina = MeshOku(r);
+                    System.Threading.Interlocked.Increment(ref okunan);
+                    System.Threading.Interlocked.Add(ref okunanBayt, fs.Length);
+                    return h;
+                }
+            }
+            catch (Exception)
+            {
+                try { File.Delete(yol); } catch { }   // bozuk dosya: yeniden hesaplanır
+                return null;
+            }
+        }
+
+        static AtolyeKurucu.MeshVeri MeshOku(BinaryReader r)
+        {
+            if (!r.ReadBoolean()) return null;
+            var v = new AtolyeKurucu.MeshVeri { ad = r.ReadString(), hazir = true };
+            int mn = r.ReadInt32();
+            v.malzemeAdlari = new List<string>(mn);
+            for (int i = 0; i < mn; i++) v.malzemeAdlari.Add(r.ReadString());
+            var c = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            var e = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            v.sinir = new Bounds(c, e * 2f);
+            int an = r.ReadInt32();
+            v.altlar = new SubMeshDescriptor[an];
+            for (int i = 0; i < an; i++)
+            {
+                var d = new SubMeshDescriptor(r.ReadInt32(), r.ReadInt32(), (MeshTopology)r.ReadInt32())
+                {
+                    baseVertex = r.ReadInt32(), firstVertex = r.ReadInt32(), vertexCount = r.ReadInt32()
+                };
+                var bc = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                var be = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                d.bounds = new Bounds(bc, be * 2f);
+                v.altlar[i] = d;
+            }
+            bool d4 = r.ReadBoolean();
+            int kn = r.ReadInt32();
+            if (d4) { v.tampon4 = new AtolyeKurucu.KoseD4[kn]; Doldur(r, MemoryMarshal.AsBytes(v.tampon4.AsSpan())); }
+            else { v.tampon2 = new AtolyeKurucu.KoseD2[kn]; Doldur(r, MemoryMarshal.AsBytes(v.tampon2.AsSpan())); }
+            bool i32 = r.ReadBoolean();
+            int ixn = r.ReadInt32();
+            if (i32) { v.indeks32 = new int[ixn]; Doldur(r, MemoryMarshal.AsBytes(v.indeks32.AsSpan())); }
+            else { v.indeks16 = new ushort[ixn]; Doldur(r, MemoryMarshal.AsBytes(v.indeks16.AsSpan())); }
+            return v;
+        }
+
+        static void Doldur(BinaryReader r, Span<byte> hedef)
+        {
+            while (hedef.Length > 0)
+            {
+                int n = r.Read(hedef);
+                if (n <= 0) throw new EndOfStreamException();
+                hedef = hedef.Slice(n);
+            }
+        }
+
+        static AtolyeKurucu.IcPlani PlanOku(BinaryReader r)
+        {
+            var p = new AtolyeKurucu.IcPlani();
+            int n = r.ReadInt32();
+            for (int i = 0; i < n; i++) p.hucreler.Add(V2(r));
+            n = r.ReadInt32();
+            for (int i = 0; i < n; i++) p.gecit.Add(V2(r));
+            n = r.ReadInt32();
+            for (int i = 0; i < n; i++) { var k = V2(r); p.mobilya[k] = r.ReadString(); }
+            p.kasaVar = r.ReadBoolean();
+            p.kasa = V2(r); p.kapi = V2(r);
+            n = r.ReadInt32();
+            for (int i = 0; i < n; i++) p.ekKapilar.Add(V2(r));
+            p.esikZ = r.ReadSingle();
+            return p;
+        }
+
+        static Vector2Int V2(BinaryReader r) => new Vector2Int(r.ReadInt32(), r.ReadInt32());
+
+        // ------------------------------------------------------------------ yazma
+
+        /// <summary>Ham veriyi önbelleğe yazar (bütün mesh'ler hazır tamponluysa). Arka plan iş parçacığında çağrılabilir.</summary>
+        public static void Yaz(string anahtar, AtolyeKurucu.HamBina h)
+        {
+            if (anahtar == null || klasor == null || h == null) return;
+            if (!Yazilabilir(h.tek) || !Yazilabilir(h.hafif) || !Yazilabilir(h.uzak) || !Yazilabilir(h.uzakBina)) return;
+            if (h.grup != null) foreach (var gv in h.grup.Values) if (!Yazilabilir(gv)) return;
+            string yol = Path.Combine(klasor, anahtar);
+            string gecici = yol + "." + System.Threading.Thread.CurrentThread.ManagedThreadId + ".tmp";
+            try
+            {
+                long boy;
+                using (var fs = new FileStream(gecici, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+                {
+                    using (var ds = new DeflateStream(fs, System.IO.Compression.CompressionLevel.Fastest, true))
+                    using (var w = new BinaryWriter(new BufferedStream(ds, 1 << 16)))
+                    {
+                        w.Write(Imza); w.Write(Surum);
+                        w.Write(h.gruplu);
+                        w.Write(h.grup != null ? h.grup.Count : -1);
+                        if (h.grup != null) foreach (var kv in h.grup) { w.Write(kv.Key); MeshYaz(w, kv.Value); }
+                        w.Write(h.plan != null);
+                        if (h.plan != null) PlanYaz(w, h.plan);
+                        w.Write(h.tur != null && h.tur.ad != null);
+                        if (h.tur != null && h.tur.ad != null) w.Write(h.tur.ad);
+                        MeshYaz(w, h.tek); MeshYaz(w, h.hafif); MeshYaz(w, h.uzak); MeshYaz(w, h.uzakBina);
+                    }
+                    boy = fs.Length;
+                }
+                if (File.Exists(yol)) File.Delete(gecici);
+                else File.Move(gecici, yol);
+                System.Threading.Interlocked.Increment(ref yazilan);
+                System.Threading.Interlocked.Add(ref yazilanBayt, boy);
+            }
+            catch (Exception)
+            {
+                try { if (File.Exists(gecici)) File.Delete(gecici); } catch { }
+            }
+        }
+
+        static bool Yazilabilir(AtolyeKurucu.MeshVeri v) =>
+            v == null || (v.hazir && v.altlar != null && (v.tampon2 != null || v.tampon4 != null) && (v.indeks16 != null || v.indeks32 != null));
+
+        static void MeshYaz(BinaryWriter w, AtolyeKurucu.MeshVeri v)
+        {
+            w.Write(v != null);
+            if (v == null) return;
+            w.Write(v.ad ?? "");
+            var adlar = v.malzemeAdlari ?? new List<string>();
+            w.Write(adlar.Count);
+            foreach (var a in adlar) w.Write(a ?? "");
+            Vec(w, v.sinir.center); Vec(w, v.sinir.extents);
+            w.Write(v.altlar.Length);
+            foreach (var d in v.altlar)
+            {
+                w.Write(d.indexStart); w.Write(d.indexCount); w.Write((int)d.topology);
+                w.Write(d.baseVertex); w.Write(d.firstVertex); w.Write(d.vertexCount);
+                Vec(w, d.bounds.center); Vec(w, d.bounds.extents);
+            }
+            bool d4 = v.tampon4 != null;
+            w.Write(d4);
+            if (d4) { w.Write(v.tampon4.Length); w.Write(MemoryMarshal.AsBytes(v.tampon4.AsSpan())); }
+            else { w.Write(v.tampon2.Length); w.Write(MemoryMarshal.AsBytes(v.tampon2.AsSpan())); }
+            bool i32 = v.indeks32 != null;
+            w.Write(i32);
+            if (i32) { w.Write(v.indeks32.Length); w.Write(MemoryMarshal.AsBytes(v.indeks32.AsSpan())); }
+            else { w.Write(v.indeks16.Length); w.Write(MemoryMarshal.AsBytes(v.indeks16.AsSpan())); }
+        }
+
+        static void PlanYaz(BinaryWriter w, AtolyeKurucu.IcPlani p)
+        {
+            w.Write(p.hucreler.Count); foreach (var k in p.hucreler) V2(w, k);
+            w.Write(p.gecit.Count); foreach (var k in p.gecit) V2(w, k);
+            w.Write(p.mobilya.Count); foreach (var kv in p.mobilya) { V2(w, kv.Key); w.Write(kv.Value ?? ""); }
+            w.Write(p.kasaVar); V2(w, p.kasa); V2(w, p.kapi);
+            w.Write(p.ekKapilar.Count); foreach (var k in p.ekKapilar) V2(w, k);
+            w.Write(p.esikZ);
+        }
+
+        static void V2(BinaryWriter w, Vector2Int v) { w.Write(v.x); w.Write(v.y); }
+        static void Vec(BinaryWriter w, Vector3 v) { w.Write(v.x); w.Write(v.y); w.Write(v.z); }
+    }
+}

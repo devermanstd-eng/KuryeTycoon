@@ -203,6 +203,10 @@ namespace KuryeTycoon
             if (k.uzaklar != null) foreach (var p in k.uzaklar) uzak[p.ad] = p;
             foreach (var t in k.turler) tur[t.ad] = t;
             kut = k;
+            // u144: önbellek imzası: kütüphane değişince binaların önbelleği geçersiz olur (AtolyeOnbellek)
+            var imza = new System.Text.StringBuilder(AtolyeOnbellek.Ozet(metin));
+            foreach (string ek in EkDosyalar) imza.Append('_').Append(AtolyeOnbellek.Ozet(DosyaOku(ek + ".json", "Atolye/" + ek)));
+            KutImza = imza.ToString();
             return true;
         }
 
@@ -256,6 +260,16 @@ namespace KuryeTycoon
             if (Kut == null) return BosTur;
             string ad = !string.IsNullOrEmpty(t.tur) ? t.tur : t.dukkan ? "dukkan" : "konut";
             return tur.TryGetValue(ad, out var v) ? v : tur.TryGetValue("konut", out v) ? v : BosTur;
+        }
+
+        /// <summary>u144: kütüphanenin imzası (içeriğinin özeti; AtolyeOnbellek anahtarına girer).</summary>
+        public static string KutImza = "";
+
+        /// <summary>u144: türü adıyla bulur (önbellekten okunan binalar için; bulunamazsa konut). İş parçacığından okunabilir.</summary>
+        public static TurVeri TurAdla(string ad)
+        {
+            if (Kut == null) return BosTur;
+            return ad != null && tur.TryGetValue(ad, out var v) ? v : tur.TryGetValue("konut", out v) ? v : BosTur;
         }
 
         public static ParcaVeri ParcaBul(string ad) => Kut != null && ad != null && parca.TryGetValue(ad, out var p) ? p : null;
@@ -2132,7 +2146,7 @@ namespace KuryeTycoon
                 var hm = new Mesh { name = v.ad };
                 const UnityEngine.Rendering.MeshUpdateFlags bayrak = UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds |
                     UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
-                int kn = v.kose.Count;
+                int kn = v.tampon4 != null ? v.tampon4.Length : v.tampon2.Length;   // u144: önbellekten gelende kose listesi yok
                 if (v.tampon4 != null) { hm.SetVertexBufferParams(kn, Duzen4); hm.SetVertexBufferData(v.tampon4, 0, 0, kn, 0, bayrak); }
                 else { hm.SetVertexBufferParams(kn, Duzen2); hm.SetVertexBufferData(v.tampon2, 0, 0, kn, 0, bayrak); }
                 if (v.indeks32 != null)
