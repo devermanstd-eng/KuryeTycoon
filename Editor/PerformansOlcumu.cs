@@ -135,6 +135,10 @@ namespace KuryeTycoon.EditorTools
                 new Asama { ad = $"Sokak donatıları gizli ({donatiR.Count} parça)", ac = () => Gizle(donatiR), kapat = GizleGeri },
                 new Asama { ad = "Gece ışıkları betiği ve lamba ışıkları kapalı", ac = GeceKapat, kapat = GeceAc },
                 new Asama { ad = $"Yayalar, kuryeler ve trafik gizli ({canliR.Count} parça)", ac = () => { CanlilariTopla(); Gizle(canliR); }, kapat = GizleGeri },
+                // u136: uzaktaki binalar kümeler hâlinde çizilir (SehirKumeleri); temeller (u125) bina başına bir nesne; kır parselleri
+                new Asama { ad = "Şehir kümeleri gizli (uzaktaki binalar)", ac = () => Gizle(AdaGore("Şehir kümeleri", true)), kapat = GizleGeri },
+                new Asama { ad = "Bina temelleri gizli", ac = () => Gizle(AdaGore("Temel", false)), kapat = GizleGeri },
+                new Asama { ad = "Kır parselleri ve kır zemini gizli", ac = () => { Gizle(AdaGore("Kır parselleri (3D)", true)); Gizle(AdaGore("Kır zemini (3D)", true)); }, kapat = GizleGeri },
                 new Asama
                 {
                     ad = "Hepsi birden kapalı (yalnız zemin ve yollar)",
@@ -308,6 +312,19 @@ namespace KuryeTycoon.EditorTools
         {
             if (eskiLod >= 0) QualitySettings.maximumLODLevel = eskiLod;
             eskiLod = -1;
+        }
+
+        /// <summary>u136: adı verilen nesnelerin (altlar: true ise altındaki her şeyin) açık renderer'ları.</summary>
+        static List<Renderer> AdaGore(string ad, bool altlar)
+        {
+            var l = new List<Renderer>();
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (t.name != ad) continue;
+                if (altlar) l.AddRange(t.GetComponentsInChildren<Renderer>(false));
+                else { var r = t.GetComponent<Renderer>(); if (r != null) l.Add(r); }
+            }
+            return l;
         }
 
         static void Gizle(List<Renderer> l)
