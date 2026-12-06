@@ -183,18 +183,6 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Kurye Tycoon: tam kar (deneme)");
         }
         [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 22:00 (gece)")] static void Saat22() => Saat(22f);
-        [MenuItem("Kurye Tycoon/Deneme: Hava ve saat/Saat 12:00 (öğle)")] static void Saat12() => Saat(12f);
-
-        static void Saat(float saat)
-        {
-            if (GameClock.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
-            var c = GameClock.I;
-            float gunBasi = Mathf.Floor(c.TotalMinutes / 1440f) * 1440f;
-            float hedef = gunBasi + saat * 60f;
-            if (hedef < c.TotalMinutes) hedef += 1440f;   // zaman geri gitmez: ertesi günün o saati
-            c.RestoreTime(hedef, c.StartDay);
-            Debug.Log($"Kurye Tycoon: saat {saat:00}:00 (deneme)");
-        }
 
         static void Hava(WeatherKind k)
         {
