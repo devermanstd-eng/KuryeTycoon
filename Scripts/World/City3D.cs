@@ -478,11 +478,22 @@ namespace KuryeTycoon
             if (Traffic.I != null) Traffic.I.Build();   // trafik de paketin araçlarını kullanır
         }
 
+        // u138: şehir kurulumunun bölüm süreleri (Console: "şehir kuruldu (yerleşim)")
+        static readonly System.Diagnostics.Stopwatch bolumSw = new System.Diagnostics.Stopwatch();
+        static readonly System.Text.StringBuilder bolumYazi = new System.Text.StringBuilder();
+        static void Bolum(string ad)
+        {
+            if (bolumYazi.Length > 0) bolumYazi.Append(", ");
+            bolumYazi.Append(ad).Append(' ').Append(bolumSw.Elapsed.TotalMilliseconds.ToString("0"));
+            bolumSw.Restart();
+        }
+
         public void Build()
         {
             var map = CityMap.I;
             if (map == null) return;
             float buildBas = Time.realtimeSinceStartup;   // u138: süre (Console)
+            bolumSw.Restart(); bolumYazi.Clear();
             LoadPack();
             bool pack = UsePack && packBuildings.Length > 0;
             bool own = UsePack && ownAll.Length > 0;
@@ -821,11 +832,15 @@ namespace KuryeTycoon
                     }
                 }
             }
+            Bolum("binalar");
             if (CityMap.Organik) OrganikYollarKur(map);
+            Bolum("yollar ve donatılar");
             BuildCountryside(map, pack, packTreesOk, rng);
+            Bolum("kır");
             Refresh(true);
             foreach (var p in pieces) p.t.gameObject.SetActive(false);
-            Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms");   // u138
+            Bolum("boyama");
+            Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})");   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
         }
@@ -1403,7 +1418,9 @@ namespace KuryeTycoon
         void BuildCountryside(CityMap map, bool pack, bool packTreesOk, System.Random rng)
         {
             KirZeminiKur(map);
+            Bolum("kır zemini");
             KirParselleriKur(map);
+            Bolum("kır parselleri");
             KirCimenKur(map);
             var anchor = map.HQTile;
             // Plan kırsalı veriyorsa (sürüm 2) şehir dışı yollar eğri: OrganikSehir3D çizer, kare parça döşenmez
@@ -1430,7 +1447,9 @@ namespace KuryeTycoon
             if (CityMap.Organik)
             {
                 BanliyoKur(map, rng, packTreesOk);
+                Bolum("banliyö");
                 KoyleriKur(map, rng, packTreesOk);
+                Bolum("köyler");
                 // Orman ve çalılar köy evlerine ve (plan kırsalı veriyorsa şehrin hemen dışındaki) yol boyu evlere girmesin
                 var kirDolu = new List<Vector2>(koyNoktalari);
                 if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
@@ -1441,6 +1460,7 @@ namespace KuryeTycoon
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
                 KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
+                Bolum("kır ormanı");
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
