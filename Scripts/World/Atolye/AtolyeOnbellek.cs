@@ -97,6 +97,33 @@ namespace KuryeTycoon
 
         public static string Durum => $"önbellekten {okunan} ({okunanBayt / (1024 * 1024)} MB), yazılan {yazilan} ({yazilanBayt / (1024 * 1024)} MB), kaçan {kacan}";
 
+        // ------------------------------------------------------------------ u158: yerel bellek kaydı
+        // Önbellekten okunan köşe / indeks verisi yerel bellekte (NativeArray, Persistent) durur ve mesh kurulunca bırakılır.
+        // Kurulmadan kalanlar (uzaktaki sanal binaların ertelenmiş yakın modelleri, yarıda kalan yükleme) oyun kapanınca ya da
+        // editörde Play durunca bırakılmıyordu: Console'da "Leak Detected : Persistent allocates ..." çıkıyordu. Artık hepsi
+        // burada kayıtlı; Application.quitting (editörde Play'den çıkış da) kalanları bırakır.
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<AtolyeKurucu.MeshVeri, byte> yereller =
+            new System.Collections.Concurrent.ConcurrentDictionary<AtolyeKurucu.MeshVeri, byte>();
+
+        /// <summary>MeshVeri.YerelBirak çağırır: kayıttan çıkar.</summary>
+        public static void YerelKayitSil(AtolyeKurucu.MeshVeri v) { if (v != null) yereller.TryRemove(v, out _); }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void KapanisKaydi()
+        {
+            Application.quitting -= KalanlariBirak;
+            Application.quitting += KalanlariBirak;
+        }
+
+        static void KalanlariBirak()
+        {
+            foreach (var v in yereller.Keys)
+            {
+                try { v.YerelBirak(); } catch (Exception) { }
+            }
+            yereller.Clear();
+        }
+
         // ------------------------------------------------------------------ okuma
 
         /// <summary>Önbellekteki ham veri; yoksa ya da okunamazsa null. Arka plan iş parçacığında çağrılabilir.</summary>
@@ -174,6 +201,7 @@ namespace KuryeTycoon
             // fark olarak yazılmıştı: toplam alınır (taşma kasıtlı)
             if (i32) { var a = MemoryMarshal.Cast<byte, int>(ix); for (int i = 1; i < a.Length; i++) a[i] = unchecked(a[i] + a[i - 1]); }
             else { var a = MemoryMarshal.Cast<byte, ushort>(ix); for (int i = 1; i < a.Length; i++) a[i] = unchecked((ushort)(a[i] + a[i - 1])); }
+            yereller.TryAdd(v, 0);   // u158: oyun kapanırken bırakılmamışsa bırakılır
             return v;
         }
 
