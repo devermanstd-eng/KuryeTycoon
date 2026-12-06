@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-06 u152 (DarkStore açılınca yalnız depo binası kurulur, yükleme bütçesi 250 ms)";
+        public const string CodeVersion = "2026-12-06 u153 (ayar değişince şehir yükleme ekranının arkasında kurulur)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 

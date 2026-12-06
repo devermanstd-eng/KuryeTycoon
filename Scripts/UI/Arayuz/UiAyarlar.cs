@@ -254,12 +254,12 @@ namespace KuryeTycoon
                 else
                 {
                     y.Kucuk($"Şehir paketi: {nb} bina, {nt} ağaç.");
-                    y.Onay("Paketin binalarını kullan (kapalıysa kutu binalar)", City3D.UsePack, v => { City3D.UsePack = v; if (City3D.I != null) City3D.I.Rebuild(); });
+                    y.Onay("Paketin binalarını kullan (kapalıysa kutu binalar)", City3D.UsePack, v => { City3D.UsePack = v; SehriYenidenKur(); });
                     y.Kucuk("Bina cephesi düzeltme (arkası yola bakıyorsa 180°, yanı bakıyorsa 90° ya da 270°):");
-                    y.Secim(Acilar, AciIndeksi(City3D.FrontOffset), v => { City3D.FrontOffset = v * 90; if (City3D.I != null) City3D.I.Rebuild(); });
+                    y.Secim(Acilar, AciIndeksi(City3D.FrontOffset), v => { City3D.FrontOffset = v * 90; SehriYenidenKur(); });
                     if (City3D.PackRoadsOk)
                     {
-                        y.Onay("Paketin yollarını ve kaldırımlarını kullan", City3D.UseRoads, v => { City3D.UseRoads = v; if (City3D.I != null) City3D.I.Rebuild(); });
+                        y.Onay("Paketin yollarını ve kaldırımlarını kullan", City3D.UseRoads, v => { City3D.UseRoads = v; SehriYenidenKur(); });
                         if (City3D.UseRoads)
                         {
                             string[] turler = { "Düz yol", "Köşe", "T kavşak" };
@@ -267,7 +267,7 @@ namespace KuryeTycoon
                             {
                                 int tur = k;
                                 y.Kucuk($"{turler[k]} yönü:");
-                                y.Secim(Acilar, AciIndeksi(City3D.RoadOffset(tur)), v => { City3D.SetRoadOffset(tur, v * 90); if (City3D.I != null) City3D.I.Rebuild(); });
+                                y.Secim(Acilar, AciIndeksi(City3D.RoadOffset(tur)), v => { City3D.SetRoadOffset(tur, v * 90); SehriYenidenKur(); });
                             }
                             y.Kucuk("Yol çizgileri yola dik duruyorsa ya da köşeler/kavşaklar yanlış yöne açılıyorsa ilgili türün yönünü değiştir.");
                         }
@@ -346,5 +346,8 @@ namespace KuryeTycoon
                 }
             }
         }
+
+        /// <summary>u153: ayar değişince şehir yükleme ekranının arkasında yeniden kurulur (City3D.PerdeliYenidenKur).</summary>
+        static void SehriYenidenKur() { if (City3D.I != null) City3D.I.PerdeliYenidenKur(); }
     }
 }
