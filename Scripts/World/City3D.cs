@@ -548,7 +548,8 @@ namespace KuryeTycoon
         // u138: şehir kurulumunun bölüm süreleri (Console: "şehir kuruldu (yerleşim)")
         static readonly System.Diagnostics.Stopwatch bolumSw = new System.Diagnostics.Stopwatch();
         static readonly System.Text.StringBuilder bolumYazi = new System.Text.StringBuilder();
-        static void Bolum(string ad)
+        /// <summary>Build ölçümü: son bölümden bu yana geçen süreyi "şehir kuruldu" satırına adla yazar (u157: başka sınıflar da ince bölüm ekler).</summary>
+        internal static void Bolum(string ad)
         {
             if (bolumYazi.Length > 0) bolumYazi.Append(", ");
             bolumYazi.Append(ad).Append(' ').Append(bolumSw.Elapsed.TotalMilliseconds.ToString("0"));
@@ -602,6 +603,8 @@ namespace KuryeTycoon
             }
 
             Bolum("hazırlık");   // u142
+            OnHesapBaslat(map);  // u157: zemin, yol ağı ve kır dokusu binalarla aynı anda arka planda
+            Bolum("ön hesap başlatma");
             olcYer.Reset(); olcModel.Reset(); olcYerSay = olcModelSay = 0;
             hazirErtele = true; ertelenenHazir = 0;   // u142
             var rng = new System.Random(12345);
@@ -1845,12 +1848,49 @@ namespace KuryeTycoon
         static Material kirMalzeme;
         int kirDokuDurum = -1;
 
+        /// <summary>
+        /// u157: şehir kurulurken binalardan önce: şehir zemininin dokusu ve mesh dizileri (OrganikZemin), yol ağının köşe verisi
+        /// (OrganikSehir3D) ve kır zemininin pikselleri arka plan iş parçacıklarında başlar; ana iş parçacığı bu sırada binaları
+        /// yerleştirir. Hepsi yalnız harita / plan / arazi verisini okur. Tembel kurulan ortak önbellekler önce burada ısınır
+        /// (iki iş parçacığı aynı anda kurmasın). Sonuçlar ilgili Kur'da beklenir; başlamadıysa orada hesaplanır (eskisi gibi).
+        /// </summary>
+        void OnHesapBaslat(CityMap map)
+        {
+            if (!CityMap.Organik || map == null) return;
+            try
+            {
+                // ısınma (SokakDonatilari ile aynı): tembel önbellekler ve Resources'tan okunan ayarlar
+                CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
+                CityMap.KirNehirUzak(Vector2.zero); Arazi.Z(0f, 0f); Arazi.Tepe(-30f, -30f);
+                _ = AtolyeAyari.SehirYukseltisi; _ = AtolyeAyari.PastelZemin;
+                OrganikZemin.OnHesapBaslat();
+                OrganikSehir3D.OnHesapBaslat();
+                int durum = KirDurum.EnYakin();
+                if (kirDokular[durum] == null)
+                {
+                    float x0 = -KirPay - 0.5f, y0 = -KirPay - 0.5f;
+                    float w = CityMap.Width + 2f * KirPay, h = CityMap.Height + 2f * KirPay;
+                    kirOnDurum = durum;
+                    kirOnGorev = System.Threading.Tasks.Task.Run(() => KirPikselleri(map, x0, y0, w, h, durum, out kirOnTW, out kirOnTH));
+                }
+            }
+            catch (System.Exception e) { Debug.LogException(e); }
+        }
+
         void KirZeminiKur(CityMap map)
         {
             float x0 = -KirPay - 0.5f, y0 = -KirPay - 0.5f;
             float w = CityMap.Width + 2f * KirPay, h = CityMap.Height + 2f * KirPay;
             kirDokuDurum = KirDurum.EnYakin();
-            if (kirDokular[kirDokuDurum] == null) kirDokular[kirDokuDurum] = KirDokusu(map, x0, y0, w, h, kirDokuDurum);
+            if (kirDokular[kirDokuDurum] == null)
+            {
+                // u157: pikseller arka planda hesaplandıysa (aynı mevsim) yalnız doku yapılır
+                Color32[] onPx = null;
+                if (kirOnGorev != null && kirOnDurum == kirDokuDurum) { try { onPx = kirOnGorev.Result; } catch (System.Exception e) { Debug.LogException(e); } }
+                kirOnGorev = null; kirOnDurum = -1;
+                kirDokular[kirDokuDurum] = onPx != null ? KirDokuYap(onPx, kirOnTW, kirOnTH, kirDokuDurum) : KirDokusu(map, x0, y0, w, h, kirDokuDurum);
+            }
+            Bolum("kır zemini: doku");
             if (kirMalzeme == null)
             {
                 var sh = Shader.Find("Universal Render Pipeline/Lit");
@@ -1937,28 +1977,51 @@ namespace KuryeTycoon
 
         static Texture2D KirDokusu(CityMap map, float x0, float y0, float w, float h, int durum)
         {
+            var px = KirPikselleri(map, x0, y0, w, h, durum, out int TW, out int TH);
+            return KirDokuYap(px, TW, TH, durum);
+        }
+
+        static Texture2D KirDokuYap(Color32[] px, int TW, int TH, int durum)
+        {
+            var t = new Texture2D(TW, TH, TextureFormat.RGBA32, true)
+            {
+                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8
+            };
+            t.SetPixels32(px);
+            t.Apply(true, true);
+            return t;
+        }
+
+        // u157: kır dokusunun pikselleri şehir kurulurken arka planda (OnHesapBaslat); KirZeminiKur yalnız dokuyu yapar
+        static System.Threading.Tasks.Task<Color32[]> kirOnGorev;
+        static int kirOnDurum = -1, kirOnTW, kirOnTH;
+
+        /// <summary>Kır dokusunun pikselleri (iş parçacığından çağrılabilir: Unity nesnesi kullanmaz).</summary>
+        static Color32[] KirPikselleri(CityMap map, float x0, float y0, float w, float h, int durum, out int TW, out int TH)
+        {
             // u65: büyük planda (144 × 134 + kır payı = 232 kare) 1536 piksel kare başına 6,6 piksele düşerdi: 2048'e çıkar
             // u119: 2048 → 3072 (büyük planda kare başına ≈ 13 piksel)
-            int TW = w > 200f ? 3072 : 2048;
-            int TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 3072);
-            var px = new Color32[TW * TH];
-            float sx = w / TW, sy = h / TH;
+            TW = w > 200f ? 3072 : 2048;
+            TH = Mathf.Clamp(Mathf.RoundToInt(TW * h / w), 256, 3072);
+            int TWl = TW, THl = TH;   // lambda içinde out parametre kullanılamaz
+            var px = new Color32[TWl * THl];
+            float sx = w / TWl, sy = h / THl;
 
             // Çimen: iki yumuşak ton arasında geniş lekeler, üstüne ince doku
             var cA = KirCimA[durum];
             var cB = KirCimB[durum];
             // u139: satırlar çekirdeklere dağılır (3072 × 3072 piksel: açılışta ~3 sn sürüyordu)
-            System.Threading.Tasks.Parallel.For(0, TH, j =>
+            System.Threading.Tasks.Parallel.For(0, THl, j =>
             {
                 float wy = y0 + (j + 0.5f) * sy;
-                for (int i = 0; i < TW; i++)
+                for (int i = 0; i < TWl; i++)
                 {
                     float wx = x0 + (i + 0.5f) * sx;
                     float n1 = Mathf.PerlinNoise(wx * 0.07f + 31.7f, wy * 0.07f + 11.3f);
                     float n2 = Mathf.PerlinNoise(wx * 0.55f + 5.1f, wy * 0.55f + 77.9f);
                     var c = Color.Lerp(cA, cB, n1) * (0.93f + 0.12f * n2);
                     c.a = 1f;
-                    px[j * TW + i] = c;
+                    px[j * TWl + i] = c;
                 }
             });
 
@@ -1975,8 +2038,8 @@ namespace KuryeTycoon
                 bool cokgen = f.Cokgen;
                 float sa = 0f, ca = 1f;
                 if (cokgen) { sa = Mathf.Sin(f.aci * Mathf.Deg2Rad); ca = Mathf.Cos(f.aci * Mathf.Deg2Rad); }
-                int i0 = Mathf.Max(0, Mathf.FloorToInt((r.xMin - x0) / sx)), i1 = Mathf.Min(TW - 1, Mathf.CeilToInt((r.xMax - x0) / sx));
-                int j0 = Mathf.Max(0, Mathf.FloorToInt((r.yMin - y0) / sy)), j1 = Mathf.Min(TH - 1, Mathf.CeilToInt((r.yMax - y0) / sy));
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((r.xMin - x0) / sx)), i1 = Mathf.Min(TWl - 1, Mathf.CeilToInt((r.xMax - x0) / sx));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((r.yMin - y0) / sy)), j1 = Mathf.Min(THl - 1, Mathf.CeilToInt((r.yMax - y0) / sy));
                 // u139: tarlanın satırları çekirdeklere dağılır (tarlalar sırayla: üst üste binenler eskisi gibi)
                 System.Threading.Tasks.Parallel.For(j0, j1 + 1, j =>
                 {
@@ -1987,7 +2050,7 @@ namespace KuryeTycoon
                         float kenar = cokgen ? CityMap.TarlaIci(f, new Vector2(wx, wy))
                                              : Mathf.Min(Mathf.Min(wx - r.xMin, r.xMax - wx), Mathf.Min(wy - r.yMin, r.yMax - wy));
                         if (kenar < 0f) continue;
-                        int k = j * TW + i;
+                        int k = j * TWl + i;
                         Color c;
                         // u119: tarla şeritlere bölünür (her şerit kendi tonu ve ekin yönü), aralarında çit; bazı tarla
                         // kenarlarında ağaç sırası. Büyük tek renk çokgenler yerine küçük, çeşitli parseller.
@@ -2026,13 +2089,7 @@ namespace KuryeTycoon
                 });
             }
 
-            var t = new Texture2D(TW, TH, TextureFormat.RGBA32, true)
-            {
-                name = "KirZemini_" + durum, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8
-            };
-            t.SetPixels32(px);
-            t.Apply(true, true);
-            return t;
+            return px;
         }
 
         static float KirKarma(int a, int b, int c)
@@ -2883,7 +2940,8 @@ namespace KuryeTycoon
             // u150: dükkân olmayan atölye binası sanal kurulur: nesnesi yok, uzaktan şehir kümesinde şablonun en uzak modeliyle
             // çizilir; küme kameraya yaklaşınca asıl nesne kurulur (SanalBinalar.cs). Ölçüler şablondan, nesneyle aynı hesapla.
             // u156: ölçüler tek parça sürümü kurulmadan şablondan (SablonBilgisiTek); tek parça sürüm bina kurulunca yapılır.
-            var sb = SanalBinalarAcik && shop == null && AtolyeAyari.AtolyeMi(prefab.name) && !AgacSalinimi.AgacMi(prefab) ? SablonBilgisiTek(prefab) : null;
+            // u157: ağaç ve çalı da (yüklemede ~3000 kopya nesneyle kuruluyordu)
+            var sb = SanalBinalarAcik && shop == null && AtolyeAyari.AtolyeMi(prefab.name) && (SanalAgaclarAcik || !AgacSalinimi.AgacMi(prefab)) ? SablonBilgisiTek(prefab) : null;
             bool sanal = sb != null && sb.uygun;
             // u147: dükkân olmayan kopya şablonun tek parça sürümünden kopyalanır (parçalı LOD0 hiç kopyalanmaz, silinmez)
             var kaynak = sanal ? null : shop == null ? TekSurum(prefab) : prefab;

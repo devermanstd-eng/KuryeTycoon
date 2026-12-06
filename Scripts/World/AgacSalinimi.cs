@@ -50,6 +50,15 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>u157: malzeme dizisinin salınan kopyalarla hâli (yeni dizi; renderer gerekmez: sanal ağacın küme modeli).</summary>
+        public static Material[] KopyaDizisi(Material[] mats)
+        {
+            if (mats == null) return null;
+            var d = new Material[mats.Length];
+            for (int i = 0; i < mats.Length; i++) d[i] = Kopya(mats[i]);
+            return d;
+        }
+
         static Material Kopya(Material m)
         {
             if (m == null) return null;

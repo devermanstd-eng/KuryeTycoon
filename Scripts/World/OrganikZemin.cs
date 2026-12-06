@@ -33,30 +33,36 @@ namespace KuryeTycoon
 
         public static bool Var => nesne != null;
 
-        /// <summary>Zemin mesh'ini ve dokusunu kurar. parent: City3D kökü; ornek: binaların gölgelendiricisi.</summary>
-        public static GameObject Kur(Transform parent, Material ornek)
+        // ------------------------------------------------------------------ u157: arka plan ön hesabı
+        // Doku pikselleri (taban) ve mesh dizileri yalnız harita verisinden: şehir kurulurken binalarla aynı anda arka planda
+        // hesaplanır (City3D.OnHesapBaslat), Kur yalnız Texture2D / Mesh / nesneyi yapar. Önceden ~0,4 sn ana iş parçacığında.
+        class OnVeri
         {
-            if (!SehirPlani.Aktif) return null;
+            public int W, H, pk, tw, th;
+            public Color32[] taban;
+            public Vector3[] v; public Vector2[] uv; public int[] t;
+        }
+        static System.Threading.Tasks.Task<OnVeri> onGorev;
+
+        /// <summary>u157: ön hesabı başlatır (ana iş parçacığında; ortak önbellekler burada ısınır).</summary>
+        public static void OnHesapBaslat()
+        {
+            onGorev = null;
+            if (!SehirPlani.Aktif) return;
+            Isit();
             int W = CityMap.Width, H = CityMap.Height;
-            PikselKare = W * H > 14000 ? 16 : W * H > 6500 ? 20 : 24;
-            while (PikselKare > 8 && Mathf.Max(W, H) * PikselKare > 4096) PikselKare -= 2;      // doku kenarı 4096'yı geçmesin
-            DokuUret(W, H);
+            onGorev = System.Threading.Tasks.Task.Run(() => Hesapla(W, H));
+        }
 
-            var sh = ornek != null ? ornek.shader : Shader.Find("Universal Render Pipeline/Lit");
-            if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
-            if (malzeme == null || malzeme.shader != sh)
-            {
-                malzeme = new Material(sh) { name = "OrganikZemin" };
-                if (malzeme.HasProperty("_BaseColor")) malzeme.SetColor("_BaseColor", Color.white);
-                if (malzeme.HasProperty("_Smoothness")) malzeme.SetFloat("_Smoothness", 0.05f);
-                if (malzeme.HasProperty("_Metallic")) malzeme.SetFloat("_Metallic", 0f);
-                // AnimeToon gibi fırça/sarmaşık özellikleri olan gölgelendiricide hepsi kapalı
-                foreach (var ad in new[] { "_FircaGuc", "_TonFarki", "_Sarmasik", "_Cim", "_CatiFirca" })
-                    if (malzeme.HasProperty(ad)) malzeme.SetFloat(ad, 0f);
-            }
-            malzeme.mainTexture = doku;
-            if (malzeme.HasProperty("_BaseMap")) malzeme.SetTexture("_BaseMap", doku);
+        /// <summary>İş parçacıklarından önce ana iş parçacığında: tembel önbellekler ve zemin ayarı (Resources) ısınır.</summary>
+        static void Isit() { Renk(Desen.Cim, 0f, 0f); Arazi.NehirCukur(0f, 0f); Arazi.Z(0f, 0f); SehirPlani.SafKir(0, 0); }
 
+        static OnVeri Hesapla(int W, int H)
+        {
+            var o = new OnVeri { W = W, H = H };
+            o.pk = W * H > 14000 ? 16 : W * H > 6500 ? 20 : 24;
+            while (o.pk > 8 && Mathf.Max(W, H) * o.pk > 4096) o.pk -= 2;      // doku kenarı 4096'yı geçmesin
+            o.taban = TabanHesapla(W, H, o.pk, out o.tw, out o.th);
             // Mesh: şehir dikdörtgeni, nehir yatağında çukur
             float x0 = -0.5f, y0 = -0.5f;
             int nx = W * MeshAdim, ny = H * MeshAdim;
@@ -84,10 +90,43 @@ namespace KuryeTycoon
                     tl.Add(a); tl.Add(c); tl.Add(b);
                     tl.Add(b); tl.Add(c); tl.Add(d);
                 }
-            var t = tl.ToArray();
+            o.v = v; o.uv = uv; o.t = tl.ToArray();
+            return o;
+        }
+
+        /// <summary>Zemin mesh'ini ve dokusunu kurar. parent: City3D kökü; ornek: binaların gölgelendiricisi.</summary>
+        public static GameObject Kur(Transform parent, Material ornek)
+        {
+            if (!SehirPlani.Aktif) return null;
+            int W = CityMap.Width, H = CityMap.Height;
+            // u157: ön hesap (arka planda başladıysa sonucu; yoksa burada)
+            OnVeri o = null;
+            if (onGorev != null) { try { o = onGorev.Result; } catch (System.Exception e) { Debug.LogException(e); } onGorev = null; }
+            if (o == null || o.W != W || o.H != H) { Isit(); o = Hesapla(W, H); }
+            PikselKare = o.pk;
+            DokuUret(o);
+            City3D.Bolum("zemin: doku");
+
+            var sh = ornek != null ? ornek.shader : Shader.Find("Universal Render Pipeline/Lit");
+            if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (malzeme == null || malzeme.shader != sh)
+            {
+                malzeme = new Material(sh) { name = "OrganikZemin" };
+                if (malzeme.HasProperty("_BaseColor")) malzeme.SetColor("_BaseColor", Color.white);
+                if (malzeme.HasProperty("_Smoothness")) malzeme.SetFloat("_Smoothness", 0.05f);
+                if (malzeme.HasProperty("_Metallic")) malzeme.SetFloat("_Metallic", 0f);
+                // AnimeToon gibi fırça/sarmaşık özellikleri olan gölgelendiricide hepsi kapalı
+                foreach (var ad in new[] { "_FircaGuc", "_TonFarki", "_Sarmasik", "_Cim", "_CatiFirca" })
+                    if (malzeme.HasProperty(ad)) malzeme.SetFloat(ad, 0f);
+            }
+            malzeme.mainTexture = doku;
+            if (malzeme.HasProperty("_BaseMap")) malzeme.SetTexture("_BaseMap", doku);
+
+            // Mesh: şehir dikdörtgeni, nehir yatağında çukur (diziler ön hesapta)
+            var t = o.t;
             var mesh = new Mesh { name = "OrganikZemin", indexFormat = IndexFormat.UInt32 };
-            mesh.vertices = v;
-            mesh.uv = uv;
+            mesh.vertices = o.v;
+            mesh.uv = o.uv;
             mesh.triangles = t;
             mesh.RecalculateNormals();
             var nr = mesh.normals;
@@ -100,6 +139,7 @@ namespace KuryeTycoon
             }
             mesh.RecalculateBounds();
 
+            City3D.Bolum("zemin: mesh");
             if (nesne != null) Object.Destroy(nesne);
             nesne = new GameObject("Şehir zemini (3D)");
             nesne.transform.SetParent(parent, false);
@@ -279,15 +319,27 @@ namespace KuryeTycoon
             }
         }
 
-        static void DokuUret(int W, int H)
+        static void DokuUret(OnVeri o)
+        {
+            tw = o.tw; th = o.th;
+            taban = o.taban;
+            mevsimliAnahtar = -1; sonMevsim = -1; sonKilit = -1;      // u78: yeni doku: mevsim rengi ve boyama yeniden
+            if (doku == null || doku.width != tw || doku.height != th)
+            {
+                if (doku != null) Object.Destroy(doku);
+                doku = new Texture2D(tw, th, TextureFormat.RGBA32, true) { name = "OrganikZeminDokusu", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            }
+        }
+
+        /// <summary>Doku pikselleri (iş parçacığından çağrılabilir: Unity nesnesi kullanmaz).</summary>
+        static Color32[] TabanHesapla(int W, int H, int PikselKare, out int tw, out int th)
         {
             tw = W * PikselKare; th = H * PikselKare;
             var desen = new Desen[W, H];
             var kilit = new float[W, H];
             for (int x = 0; x < W; x++)
                 for (int y = 0; y < H; y++) desen[x, y] = KareDeseni(x, y);
-            taban = new Color32[tw * th];
-            mevsimliAnahtar = -1; sonMevsim = -1; sonKilit = -1;      // u78: yeni doku: mevsim rengi ve boyama yeniden
+            var taban = new Color32[tw * th];
             // Saf kır kareleri (kare ve sekiz komşusu yolsuz, susuz kır) zemin mesh'inde yok: dört komşu karesi de saf kır olan
             // pikseller hesaplanmaz (büyük planda dikdörtgenin ~%40'ı); alfa 0 ile işaretlenir, Renkle de atlar.
             var saf = new bool[W, H];
@@ -295,17 +347,16 @@ namespace KuryeTycoon
                 for (int y = 0; y < H; y++) saf[x, y] = SehirPlani.SafKir(x, y);
             var bosRenk = new Color32(128, 172, 88, 0);
             // u139: satırlar çekirdeklere dağılır (büyük planda ~4 bin × 4 bin piksel: açılışta ~3 sn sürüyordu). Satırlar
-            // birbirinden bağımsız; ortak önbellekler (nehir uzaklığı, zemin ayarı) önce burada ısınır.
-            Renk(Desen.Cim, 0f, 0f); Arazi.NehirCukur(0f, 0f);
+            // birbirinden bağımsız; ortak önbellekler (nehir uzaklığı, zemin ayarı) önce ısınmış olmalı (Isit).
             int TW = tw, PK = PikselKare;
             var tb0 = taban;
             System.Threading.Tasks.Parallel.For(0, th, j =>
             {
                 var agirlik = new float[6];
                 float wy = -0.5f + (j + 0.5f) / PK;
-                for (int i = 0; i < tw; i++)
+                for (int i = 0; i < TW; i++)
                 {
-                    float wx = -0.5f + (i + 0.5f) / PikselKare;
+                    float wx = -0.5f + (i + 0.5f) / PK;
                     // Dört komşu karenin ağırlıkları (kare merkezleri tam sayıda), kenara yakın daha keskin geçiş
                     float gx = Mathf.Clamp(wx, 0f, W - 1.0001f), gy = Mathf.Clamp(wy, 0f, H - 1.0001f);
                     int ix = Mathf.FloorToInt(gx), iy = Mathf.FloorToInt(gy);
@@ -332,11 +383,7 @@ namespace KuryeTycoon
                     tb0[j * TW + i] = c;
                 }
             });
-            if (doku == null || doku.width != tw || doku.height != th)
-            {
-                if (doku != null) Object.Destroy(doku);
-                doku = new Texture2D(tw, th, TextureFormat.RGBA32, true) { name = "OrganikZeminDokusu", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
-            }
+            return taban;
         }
 
         static float Yumusat(float f)

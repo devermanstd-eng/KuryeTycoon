@@ -433,7 +433,7 @@ namespace KuryeTycoon
                         var W = W0 * rel;
                         var mats = (Material[])BoyaDizisi(orig, karanlik, sv.seed).Clone();
                         MevsimDizisi(mats, W.GetColumn(3));
-                        ParcaEkle(um, W, mats, u.kova, false);
+                        ParcaEkle(um, W, mats, u.kova, sv.bilgi.agac);   // u157: ağaç da sanal
                     }
                     continue;
                 }
