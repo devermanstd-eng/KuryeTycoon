@@ -2072,6 +2072,7 @@ namespace KuryeTycoon
         {
             malzemeAdlari = new List<string>();
             if (v == null) return null;
+            RenkBirlestir(v);   // u136: yalnız rengi farklı yüzey malzemeleri tek malzemede (renk köşede)
             var mesh = new Mesh { name = v.ad };
             if (v.kose.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(v.kose);
@@ -2084,6 +2085,106 @@ namespace KuryeTycoon
             mesh.RecalculateBounds();
             malzemeAdlari = new List<string>(v.malzemeAdlari);
             return mesh;
+        }
+
+        // ---------------------------------------------------------------- birleşik malzeme (u136)
+
+        /// <summary>
+        /// u136 (performans): atölye binalarında mesh başına ortalama 56 alt mesh vardı; çoğu yalnız rengi farklı "Pastel_Etiket_rrggbb"
+        /// malzemeleri. Şehirde ~35 bin çizim çağrısı, ana iş parçacığının ~20 ms'si buydu (Kurye Tycoon > Performans Ölçümü,
+        /// 06.12). Burada aynı kar/ıslanma davranışındaki (KirMevsim.cs: SehirMevsim) düz yüzey malzemeleri tek alt mesh'te toplanır:
+        /// renk köşe rengine yazılır (sRGB), malzeme "Pastel_&lt;etiket&gt;_Kose_ffffff" (Pastel.shader: _KoseRenk). Kilitli bölge
+        /// soluklaşması ve kar gölgelendiricide (_Kilitli, _KarKarisim; City3D). Köşe başka bir malzemeyle paylaşılıyorsa çoğaltılır.
+        /// Ayrı kalanlar: kalem çizgisi, cam, vitrin, ışık, yazı (gece ışıkları ada bakar), bitki ve yaprak (mevsim rengi),
+        /// animasyonlu ve mevsimle kırpılan yüzeyler, kır malzemeleri. Kapatmak için RenkBirlestirAcik = false.
+        /// </summary>
+        public static bool RenkBirlestirAcik = true;
+
+        /// <summary>Kar/ıslanma grubunun adı: aynı davranıştaki etiketler bu sıradaki ilk etiketle adlanır (malzeme sayısı az kalsın).</summary>
+        static readonly string[] KanonikEtiketler = { "Duz", "Cati", "Tas", "Taban", "Yol", "Toprak", "Araba", "PSu", "Tente" };
+
+        /// <summary>Malzemenin gireceği birleşik malzemenin adı; birleşmeyecekse null.</summary>
+        public static string BirlesikAd(string ad)
+        {
+            if (ad == null || !ad.StartsWith("Pastel_") || ad.Contains("_Kose_")) return null;
+            if (ad.StartsWith("Pastel_Cizgi") || ad.StartsWith(YaprakKartOnek) || ad.StartsWith("Pastel_Cam") || ad.StartsWith("Pastel_Vitrin") ||
+                ad.StartsWith("Pastel_Isik") || ad.StartsWith("Pastel_Yazi") || ad.StartsWith("Pastel_Yaprak") || ad.StartsWith("Pastel_DalKar") ||
+                ad.StartsWith("Pastel_Igne")) return null;
+            if (AnimModu(ad) != AnimYok) return null;
+            var parca = ad.Split('_');
+            if (parca.Length < 3 || parca[1].Length == 0) return null;
+            string et = parca[1];
+            if (et.StartsWith("Kir") || SehirMevsim.Bitki(et)) return null;
+            float kar = SehirMevsim.KarTutar(et);
+            bool isl = SehirMevsim.Islanir(et);
+            string kan = et;
+            foreach (var k in KanonikEtiketler)
+                if (Mathf.Approximately(SehirMevsim.KarTutar(k), kar) && SehirMevsim.Islanir(k) == isl) { kan = k; break; }
+            return "Pastel_" + kan + "_Kose_ffffff";
+        }
+
+        /// <summary>MeshOlustur'dan: birleşecek alt mesh'leri gruplara toplar, renklerini köşelere yazar (yerinde; ikinci çağrı bir şey yapmaz).</summary>
+        static void RenkBirlestir(MeshVeri v)
+        {
+            if (!RenkBirlestirAcik || v == null || v.ucgen == null || v.malzemeAdlari == null || v.renk == null) return;
+            int n = Mathf.Min(v.ucgen.Count, v.malzemeAdlari.Count);
+            var hedef = new string[n];
+            int birlesen = 0;
+            for (int i = 0; i < n; i++) if ((hedef[i] = BirlesikAd(v.malzemeAdlari[i])) != null) birlesen++;
+            if (birlesen < 2) return;
+
+            int ilkSay = v.kose.Count;
+            var sahip = new int[ilkSay];
+            for (int k = 0; k < ilkSay; k++) sahip[k] = -1;
+            // birleşmeyen alt mesh'lerin köşeleri beyaz kalmalı: onlara dokunulmaz (paylaşılan köşe birleşen tarafta çoğaltılır)
+            for (int i = 0; i < v.ucgen.Count; i++)
+                if (i >= n || hedef[i] == null)
+                    foreach (int idx in v.ucgen[i]) sahip[idx] = -2;
+
+            var kopya = new Dictionary<long, int>();
+            var yeniUc = new List<List<int>>(v.ucgen.Count);
+            var yeniAd = new List<string>(v.ucgen.Count);
+            var grup = new Dictionary<string, List<int>>();
+            for (int i = 0; i < v.ucgen.Count; i++)
+            {
+                if (i >= n || hedef[i] == null) { yeniUc.Add(v.ucgen[i]); yeniAd.Add(i < v.malzemeAdlari.Count ? v.malzemeAdlari[i] : ""); continue; }
+                Color32 c = AddanRenk(v.malzemeAdlari[i]);
+                if (!grup.TryGetValue(hedef[i], out var liste))
+                {
+                    liste = new List<int>(v.ucgen[i].Count);
+                    grup[hedef[i]] = liste;
+                    yeniUc.Add(liste);
+                    yeniAd.Add(hedef[i]);
+                }
+                foreach (int idx in v.ucgen[i])
+                {
+                    int j = idx;
+                    if (sahip[idx] == -1)
+                    {
+                        sahip[idx] = i;
+                        var r = v.renk[idx];
+                        v.renk[idx] = new Color32(c.r, c.g, c.b, r.a);
+                    }
+                    else if (sahip[idx] != i)
+                    {
+                        long anahtar = ((long)idx << 16) | (uint)i;
+                        if (!kopya.TryGetValue(anahtar, out j))
+                        {
+                            j = v.kose.Count;
+                            v.kose.Add(v.kose[idx]);
+                            var r = v.renk[idx];
+                            v.renk.Add(new Color32(c.r, c.g, c.b, r.a));
+                            if (v.uv1 != null && idx < v.uv1.Count) v.uv1.Add(v.uv1[idx]);
+                            if (v.uv0a != null && idx < v.uv0a.Count) v.uv0a.Add(v.uv0a[idx]);
+                            if (v.uv0 != null && idx < v.uv0.Count) v.uv0.Add(v.uv0[idx]);
+                            kopya[anahtar] = j;
+                        }
+                    }
+                    liste.Add(j);
+                }
+            }
+            v.ucgen = yeniUc;
+            v.malzemeAdlari = yeniAd;
         }
 
         /// <summary>Grubun ham mesh dizileri (Unity nesnesi oluşturmaz; arka planda çalışabilir). Boşsa null.</summary>
@@ -2259,6 +2360,7 @@ namespace KuryeTycoon
                 return m;
             }
             Color renk = AddanRenk(ad);
+            Ayar(m, "_KoseRenk", ad.Contains("_Kose_") ? 1f : 0f);   // u136: birleşik malzeme (renk köşede)
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", renk);
             if (m.HasProperty("_Color")) m.SetColor("_Color", renk);
             // Görünüm (Pastel.shader varsayılanları)

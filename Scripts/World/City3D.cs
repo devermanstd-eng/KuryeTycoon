@@ -2131,6 +2131,15 @@ namespace KuryeTycoon
                 float tut = SehirMevsim.KarTutar(etiket);
                 // tutan yüzey erken beyazlar (çatı yarım karda bile çoğunlukla beyaz), yol ancak yoğun karda
                 float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(kar * (0.6f + tut * 1.2f) - (1f - tut) * 0.35f)) * tut;
+                if (m.HasProperty(KarKarisimId) && m.name.Contains("_Kose_"))
+                {
+                    // u136: birleşik malzeme: renk köşede, taban (ıslaklık) çarpan; kar gölgelendiricide karışır (Pastel.shader)
+                    c.a = asil.a;
+                    m.SetColor("_BaseColor", c);
+                    m.SetFloat(KarKarisimId, k);
+                    m.SetColor(KarRenkId, karRenk);
+                    continue;
+                }
                 c = Color.Lerp(c, karRenk, k);
                 c.a = asil.a;
                 if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
@@ -2217,6 +2226,10 @@ namespace KuryeTycoon
             var hazir = Resources.Load<Material>("Gorsel/Kar_katmani");
             if (hazir != null) return new Material(hazir) { name = "Kar_katmani" };
             var m = new Material(ornek) { name = "Kar_katmani" };
+            // u136: örnek birleşik malzemeyse köşe rengi, kilit ve kar karışımı kar katmanına geçmesin
+            if (m.HasProperty("_KoseRenk")) m.SetFloat("_KoseRenk", 0f);
+            if (m.HasProperty(KilitliId)) m.SetFloat(KilitliId, 0f);
+            if (m.HasProperty(KarKarisimId)) m.SetFloat(KarKarisimId, 0f);
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", 0f);
             m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -2564,6 +2577,24 @@ namespace KuryeTycoon
             return t;
         }
 
+        static readonly int KarKarisimId = Shader.PropertyToID("_KarKarisim"), KarRenkId = Shader.PropertyToID("_KarRenk"),
+                            KilitliId = Shader.PropertyToID("_Kilitli");
+
+        /// <summary>
+        /// u136: birleşik malzemenin (renk köşede, ad "_Kose_") kilitli bölge kopyası: soluklaşma gölgelendiricide (_Kilitli; CityMap.LockedTint
+        /// ile aynı formül). _BaseColor'u değiştirmek her rengi aynı griye çekerdi.
+        /// </summary>
+        static bool KoseKilitli(Material m, out Material t)
+        {
+            t = null;
+            if (m == null || !m.name.Contains("_Kose_") || !m.HasProperty(KilitliId)) return false;
+            if (tintCache.TryGetValue((m, 300), out t) && t != null) return true;
+            t = new Material(m) { name = m.name };
+            t.SetFloat(KilitliId, 1f);
+            tintCache[(m, 300)] = t;
+            return true;
+        }
+
         static void ClearTintCache()
         {
             foreach (var t in tintCache.Values) if (t != null) Destroy(t);
@@ -2588,6 +2619,7 @@ namespace KuryeTycoon
                     var m = orig[i];
                     mats[i] = m;
                     if (m == null || m.name.StartsWith("Cizgi")) continue;   // siyah çizgi hep siyah
+                    if (m.name.Contains("_Kose_")) { if (dark && KoseKilitli(m, out var km)) mats[i] = km; continue; }   // u136
                     Color c0 = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
                     Color c = Vary(c0, m.name, vs);
                     bool varied = c != c0;
@@ -2644,6 +2676,7 @@ namespace KuryeTycoon
                     var m = orig[i];
                     mats[i] = m;
                     if (m == null || m.name.StartsWith("Cizgi") || m.name.StartsWith("IsikHavuz")) continue;
+                    if (KoseKilitli(m, out var km)) { mats[i] = km; continue; }   // u136: birleşik malzeme
                     var c = CityMap.LockedTint(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color);
                     mats[i] = Tinted(m, 100, c);
                 }
