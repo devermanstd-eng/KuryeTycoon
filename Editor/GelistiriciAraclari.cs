@@ -201,6 +201,15 @@ namespace KuryeTycoon.EditorTools
             CityMap.I.RestoreUnlockLevel(CityMap.I.UnlockLevel + 1);
             Debug.Log("Kurye Tycoon: bölge seviyesi " + CityMap.I.UnlockLevel + " (deneme)");
         }
+        [MenuItem("Kurye Tycoon/Deneme: Şehir/DarkStore aç (kasadan öder, bu yuva)")]
+        static void DarkStoreAc()
+        {
+            if (DarkStore.I == null) { Debug.LogWarning("Kurye Tycoon: oyun açık değil."); return; }
+            if (DarkStore.I.IsOpen) { Debug.Log("Kurye Tycoon: DarkStore zaten açık (deneme)"); return; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            bool ok = DarkStore.I.Open();
+            Debug.Log($"Kurye Tycoon: DarkStore aç (deneme): {(ok ? "açıldı" : "açılamadı " + DarkStore.I.LockReason)}, {sw.Elapsed.TotalMilliseconds:0} ms");
+        }
         [MenuItem("Kurye Tycoon/Deneme: Şehir/Şehri yeniden kur (yükleme ekranı yok)")]
         static void SehriYenidenKur()
         {

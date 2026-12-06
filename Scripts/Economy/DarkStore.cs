@@ -164,7 +164,7 @@ namespace KuryeTycoon
             openedDay = GameClock.I.Day;
             for (int a = 0; a < Aisles; a++) stock[a] = 0;
             UpdateWeight();
-            if (City3D.I != null) City3D.I.Rebuild();
+            if (City3D.I != null) City3D.I.DukkanBinasiYenile(s);   // u152: yalnız depo binası (eskiden bütün şehir yeniden kuruluyordu)
             CityMap.I.RefreshColors();
             EventManager.I.Notify($"{StoreName} açıldı! Depo yeri: {CityMap.DistrictNames[CityMap.RegionOf(s.tile)]}. Raflar boş: Market penceresinden stok al.");
             return true;
@@ -347,7 +347,7 @@ namespace KuryeTycoon
             ordersTotal = d.ordersTotal; lostTotal = d.lostTotal;
             salesToday = d.salesToday; profitToday = d.profitToday; ordersToday = d.ordersToday; lostToday = d.lostToday;
             UpdateWeight();
-            if (City3D.I != null) City3D.I.Rebuild();
+            if (City3D.I != null) City3D.I.DukkanBinasiYenile(s);   // u152: yalnız depo binası (eskiden bütün şehir yeniden kuruluyordu)
         }
     }
 }
