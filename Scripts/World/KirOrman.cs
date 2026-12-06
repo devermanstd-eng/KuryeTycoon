@@ -211,6 +211,9 @@ namespace KuryeTycoon
         public static void Kur(Transform parent, CityMap map, Material ornek, IList<Vector2> dolu, int tohum)
         {
             if (!CityMap.Organik || map == null) return;
+            var olc = System.Diagnostics.Stopwatch.StartNew();   // u139: bölüm süreleri (Console)
+            var olcYazi = new System.Text.StringBuilder();
+            void Olc(string ad) { olcYazi.Append(ad).Append(' ').Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(", "); olc.Restart(); }
             rng = new System.Random(tohum);
             for (int i = 0; i < parcalar.Length; i++) parcalar[i] = new Parca();
             yaprakKart = new Dictionary<long, Kartlar>(); igneKart = new Dictionary<long, Kartlar>();
@@ -269,6 +272,7 @@ namespace KuryeTycoon
                 if (i < 0 || j < 0 || i >= gw || j >= gh) return false;
                 return !izgara[i, j];
             }
+            Olc("ızgara");
             float Uzak(Vector2 p) => Mathf.Max(Mathf.Max(-p.x, p.x - (W - 1)), Mathf.Max(-p.y, p.y - (H - 1)));
             float Z(Vector2 p) => ZeminZ - Arazi.Tepe(p.x, p.y);
 
@@ -308,6 +312,7 @@ namespace KuryeTycoon
                     ormanAgac++;
                 }
 
+            Olc("orman");
             // 2) Çalı çitleri: tarla kenarlarında alçak çalı sıraları (tarlaları birbirinden ayırır)
             int cali = 0;
             float citOlasilik = 0.32f * yogunluk;
@@ -358,6 +363,7 @@ namespace KuryeTycoon
                 }
             }
 
+            Olc("çitler");
             // 3) Meyve bahçeleri: çiftliklerin arkasında sıra sıra küçük ağaçlar
             int meyve = 0;
             foreach (var c in map.Farms)
@@ -376,6 +382,7 @@ namespace KuryeTycoon
                     }
             }
 
+            Olc("bahçeler");
             Material Mat(string ad, Color c)
             {
                 var sh = ornek != null ? ornek.shader : Shader.Find("Universal Render Pipeline/Lit");
@@ -442,7 +449,8 @@ namespace KuryeTycoon
                 UzakGorunumEkle(go, mr, k, mesh.name);   // u136
             }
             yaprakKart = null; igneKart = null;
-            Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı.");
+            Olc("mesh");
+            Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı ({olcYazi}ms).");
         }
 
         // ---------------------------------------------------------------- ağaç geometrileri (−Z yukarı)
