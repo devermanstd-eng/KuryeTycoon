@@ -347,13 +347,61 @@ namespace KuryeTycoon
                 });
         }
 
+        /// <summary>
+        /// u141: gelişim ağacı düğümünün simgesi. HUD v2'de Blender'da çizilmiş 3D simge (Resources/UI/Ikonlar/Hud3D: HUD'da
+        /// olanlar olduğu gibi, yenileri ic_ag_*; Tools/Blender/gelisim_simgeler.py); yoksa ya da klasik görünümde eski düz simge.
+        /// </summary>
+        VisualElement AgacSimgesi(VisualElement ust, Icons.Kind k, float boyDuz, float boy3d)
+        {
+            string ad = HudV2 ? AgacSimge3D(k) : null;
+            var t = ad != null ? V2Doku(ad) : null;
+            if (t == null) return U.Simge(ust, k, Color.white, boyDuz);
+            var e = U.El(ust);
+            e.pickingMode = PickingMode.Ignore;
+            e.style.width = boy3d; e.style.height = boy3d; e.style.flexShrink = 0;
+            e.style.backgroundImage = new StyleBackground(t);
+#if UNITY_2022_2_OR_NEWER
+            e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+#endif
+            return e;
+        }
+
+        static string AgacSimge3D(Icons.Kind k)
+        {
+            switch (k)
+            {
+                case Icons.Kind.Orders: return "siparisler";
+                case Icons.Kind.Couriers: return "kurye";
+                case Icons.Kind.Shops: return "isletme";
+                case Icons.Kind.Settings: return "ayarlar";
+                case Icons.Kind.Coins: case Icons.Kind.Wallet: return "kasa";
+                case Icons.Kind.Star: return "itibar";
+                case Icons.Kind.Bolt: return "boost";
+                case Icons.Kind.Chart: return "kar";
+                case Icons.Kind.Upgrades: return "ag_gelisim";
+                case Icons.Kind.Hiring: return "ag_isealim";
+                case Icons.Kind.Equipment: return "ag_ekipman";
+                case Icons.Kind.Campaigns: return "ag_kampanya";
+                case Icons.Kind.Clock: return "ag_saat";
+                case Icons.Kind.Heart: return "ag_kalp";
+                case Icons.Kind.Flag: return "ag_bayrak";
+                case Icons.Kind.Phone: return "ag_telefon";
+                case Icons.Kind.Basket: return "ag_sepet";
+                case Icons.Kind.Bike: return "ag_bisiklet";
+                case Icons.Kind.Scooter: return "ag_scooter";
+                case Icons.Kind.Car: return "ag_araba";
+                case Icons.Kind.Smile: return "ag_gulen";
+                default: return null;
+            }
+        }
+
         Label AgacKaynak(VisualElement ust, Icons.Kind k)
         {
             var s = U.Gecirgen(ust);
             s.style.flexDirection = FlexDirection.Row;
             s.style.alignItems = Align.Center;
             s.style.marginBottom = 8;
-            U.Simge(s, k, Color.white, 26f).style.marginRight = 10;
+            AgacSimgesi(s, k, 26f, 34f).style.marginRight = 10;
             var l = U.Kalin(s, "");
             l.style.fontSize = 22; l.style.color = AgBeyaz;
             return l;
@@ -398,7 +446,7 @@ namespace KuryeTycoon
             Cerceve(g.kok, U.Acik ? 4f : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
             g.kok.style.backgroundColor = AgZemin;
             g.kok.pickingMode = PickingMode.Position;
-            g.ikon = U.Simge(g.kok, d.simge, Color.white, g.boy * (U.Acik ? 0.68f : 0.55f));
+            g.ikon = AgacSimgesi(g.kok, d.simge, g.boy * (U.Acik ? 0.68f : 0.55f), g.boy * 0.86f);
             g.ikon.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
             g.soru = U.Kalin(g.kok, "?");
             Mutlak(g.soru, 0, 0, -1, -1);

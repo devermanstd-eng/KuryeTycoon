@@ -1298,8 +1298,10 @@ def main():
         log("ALL DONE")
 
 
-try:
-    main()
-except Exception:
-    log("FATAL\n" + traceback.format_exc())
-    raise
+# u140: gelisim_simgeler.py bu dosyayi yardimci kutuphane olarak yukler (HUD_SIMGE_KUTUPHANE): o zaman burada cizim yok
+if not globals().get("HUD_SIMGE_KUTUPHANE"):
+    try:
+        main()
+    except Exception:
+        log("FATAL\n" + traceback.format_exc())
+        raise
