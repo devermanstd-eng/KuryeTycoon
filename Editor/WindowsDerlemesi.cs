@@ -1,0 +1,46 @@
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+namespace KuryeTycoon.EditorTools
+{
+    /// <summary>
+    /// u144: derlenmiş oyunu denemek için Windows derlemesi. Derleme profili gerekmez (Unity 6'da File > Build And Run profil
+    /// ister, profil dosyası projeye yazılır). Çıktı proje klasöründe "Derleme/KuryeTycoon.exe" (repo dışı); bitince oyun açılır.
+    /// Editörde organik şehir açıksa oyun "-organik" ile başlar. Oyunun günlüğü: %USERPROFILE%/AppData/LocalLow/DefaultCompany/KuryeTycoon/Player.log (kayıtlar editörle ortak).
+    /// </summary>
+    static class WindowsDerlemesi
+    {
+        [MenuItem("Kurye Tycoon/Windows derlemesi (deneme)")]
+        static void Derle()
+        {
+            var sahneler = EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToArray();
+            if (sahneler.Length == 0)
+            {
+                var acik = UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().path;
+                if (!string.IsNullOrEmpty(acik)) sahneler = new[] { acik };
+            }
+            if (sahneler.Length == 0)
+            {
+                Debug.LogError("Kurye Tycoon · derleme: sahne yok (Build Settings'te ya da açık kayıtlı sahne gerekli).");
+                return;
+            }
+            string kok = Path.GetDirectoryName(Application.dataPath);
+            string yol = Path.Combine(kok, "Derleme", "KuryeTycoon.exe");
+            var rapor = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = sahneler,
+                locationPathName = yol,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            });
+            var o = rapor.summary;
+            Debug.Log($"Kurye Tycoon · derleme: {o.result}, {o.totalTime.TotalSeconds:0} sn, {o.totalSize / (1024 * 1024)} MB, " +
+                      $"{o.totalErrors} hata → {yol}");
+            // organik şehir editörde PlayerPrefs ayarı: derlenmiş oyuna komut satırıyla geçer (SehirPlani.Aktif)
+            if (o.result == BuildResult.Succeeded) System.Diagnostics.Process.Start(yol, SehirPlani.Aktif ? "-organik" : "");
+        }
+    }
+}

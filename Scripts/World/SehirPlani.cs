@@ -134,7 +134,9 @@ namespace KuryeTycoon
                 if (!aktifOkundu)
                 {
                     aktifOkundu = true;
-                    aktif = PlayerPrefs.GetInt(Anahtar, 0) == 1 && Yukle();
+                    // u144: derlenmiş oyunda "-organik" komut satırı (Kurye Tycoon > Windows derlemesi editördeki ayarı geçirir)
+                    bool arg = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-organik") >= 0;
+                    aktif = (arg || PlayerPrefs.GetInt(Anahtar, 0) == 1) && Yukle();
                 }
                 return aktif;
             }
