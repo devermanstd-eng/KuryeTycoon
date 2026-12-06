@@ -492,6 +492,8 @@ namespace KuryeTycoon
             atlikarincaSayisi = hobiSayisi = 0;
             bolgeSon.Clear();
             temelli.Clear();
+            temelBolgeleri.Clear();   // u136: kök yeniden kurulunca temel mesh'leri de baştan
+            temelKoku = null;
             binaBolge = null;
             if (CityMap.Organik) Arazi.Hazirla();   // nehir yatağı ve tepeler: modeller araziye oturur
             SuKiyisi.Hazirla();                     // su gölgelendiricisine nehir yatağı derinliği (kıyı köpüğü, sığ renk)
@@ -1005,20 +1007,102 @@ namespace KuryeTycoon
         static Material temelMalzeme;
 
         /// <summary>Tutucunun altına, binanın yönünde, yari genişliğinde ve derin boyunda taş temel (üstü binanın tabanında).</summary>
+        /// <summary>
+        /// u136 (performans): temeller her binada ayrı nesneydi (şehirde binlerce MeshRenderer, ~4,7 bin çizim çağrısı, ~2 ms; Performans
+        /// Ölçümü 06.12). Artık bölge başına tek mesh: "Temeller" kökünün altında "Temeller · bölge N". Kök z'de yükselme oranıyla
+        /// ölçeklenir (şehir kümeleri gibi); bölge kilitliyken karartılır (Tint), mevsim ve kar kopyası SehirMevsimTak'tan gelir.
+        /// Arka planda kurulan binaların temelleri gelince bölgenin mesh'i en çok saniyede bir yeniden kurulur.
+        /// </summary>
+        class TemelBolge
+        {
+            public readonly List<Matrix4x4> m = new List<Matrix4x4>();
+            public bool kirli;
+            public MeshRenderer mr;
+            public Mesh mesh;
+        }
+        readonly Dictionary<int, TemelBolge> temelBolgeleri = new Dictionary<int, TemelBolge>();
+        Transform temelKoku;
+        float temelSonKurulum = -99f;
+
         void TemelEkle(Transform holder, float aci, float yari, float derin)
         {
             if (temelMesh == null) temelMesh = TemelMeshi();
             if (temelMalzeme == null) temelMalzeme = AtolyeKurucu.Malzeme("Pastel_Tas_b7ac98");
-            var go = new GameObject("Temel");
-            go.transform.SetParent(holder, false);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.Euler(0f, 0f, aci);
-            go.transform.localScale = new Vector3(yari * 2f, yari * 2f, derin);
-            go.AddComponent<MeshFilter>().sharedMesh = temelMesh;
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = temelMalzeme;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = true;
+            // Dünya ölçüsünde (yükselme oranı 1): üst binanın tabanında, derinlik dünya biriminde
+            var ls = holder.lossyScale;
+            var m = Matrix4x4.TRS(holder.position, holder.rotation * Quaternion.Euler(0f, 0f, aci),
+                                  new Vector3(yari * 2f * Mathf.Abs(ls.x), yari * 2f * Mathf.Abs(ls.y), derin));
+            int bolge = CityMap.RegionOf(Mathf.RoundToInt(holder.position.x), Mathf.RoundToInt(holder.position.y));
+            if (!temelBolgeleri.TryGetValue(bolge, out var tb)) temelBolgeleri[bolge] = tb = new TemelBolge();
+            tb.m.Add(m);
+            tb.kirli = true;
+        }
+
+        /// <summary>Kirli bölgelerin temel mesh'ini kurar (Update'ten; en çok saniyede bir, karede bir bölge).</summary>
+        void TemelAdim()
+        {
+            if (temelBolgeleri.Count == 0 || root == null || Time.unscaledTime - temelSonKurulum < 1f) return;
+            foreach (var kv in temelBolgeleri)
+            {
+                var tb = kv.Value;
+                if (!tb.kirli) continue;
+                tb.kirli = false;
+                temelSonKurulum = Time.unscaledTime;
+                if (temelKoku == null)
+                {
+                    temelKoku = new GameObject("Temeller").transform;
+                    temelKoku.SetParent(root, false);
+                    TemelGuncelle(lastGrow >= 0f ? lastGrow : (MapCamera.I != null ? MapCamera.I.Tilt01 : 1f), false);
+                }
+                var kv0 = temelMesh.vertices; var kn0 = temelMesh.normals; var kc0 = temelMesh.colors; var kt0 = temelMesh.triangles;
+                int n = tb.m.Count;
+                var v = new List<Vector3>(n * kv0.Length); var nr = new List<Vector3>(n * kv0.Length);
+                var c = new List<Color>(n * kv0.Length); var t = new List<int>(n * kt0.Length);
+                foreach (var m in tb.m)
+                {
+                    int bas = v.Count;
+                    for (int i = 0; i < kv0.Length; i++)
+                    {
+                        v.Add(m.MultiplyPoint3x4(kv0[i]));
+                        nr.Add(m.MultiplyVector(kn0[i]).normalized);
+                        c.Add(kc0[i]);
+                    }
+                    for (int i = 0; i < kt0.Length; i++) t.Add(bas + kt0[i]);
+                }
+                if (tb.mesh == null) tb.mesh = new Mesh { name = "Temeller_" + kv.Key, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                tb.mesh.Clear();
+                tb.mesh.SetVertices(v); tb.mesh.SetNormals(nr); tb.mesh.SetColors(c); tb.mesh.SetTriangles(t, 0);
+                tb.mesh.RecalculateBounds();
+                if (tb.mr == null)
+                {
+                    var go = new GameObject("Temeller · bölge " + kv.Key);
+                    go.transform.SetParent(temelKoku, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = tb.mesh;
+                    tb.mr = go.AddComponent<MeshRenderer>();
+                    tb.mr.sharedMaterial = temelMalzeme;
+                    tb.mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    tb.mr.receiveShadows = true;
+                    var map = CityMap.I;
+                    if (map != null) Tint(new Renderer[] { tb.mr }, kv.Key > map.UnlockLevel);
+                    var mats = tb.mr.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) mats[i] = SehirMalzemesi(mats[i], 0);
+                    tb.mr.sharedMaterials = mats;
+                }
+                break;   // karede bir bölge
+            }
+        }
+
+        /// <summary>Temel kökü yükselme oranıyla (binalar gibi z'de) ölçeklenir; düz haritada gizli. Bölge açılınca karartma kalkar.</summary>
+        void TemelGuncelle(float g, bool renk)
+        {
+            if (temelKoku == null) return;
+            bool goster = g > 0.01f;
+            if (temelKoku.gameObject.activeSelf != goster) temelKoku.gameObject.SetActive(goster);
+            if (goster) temelKoku.localScale = new Vector3(1f, 1f, Mathf.Max(0.001f, g));
+            if (!renk) return;
+            var map = CityMap.I;
+            foreach (var kv in temelBolgeleri)
+                if (kv.Value.mr != null && map != null) Tint(new Renderer[] { kv.Value.mr }, kv.Key > map.UnlockLevel);
         }
 
         /// <summary>Birim temel: x, y −0,5…0,5; z 0 (üst, binanın tabanı) … 1 (alt, toprağın içi; −Z yukarı). Dört yan yüz, üstte taş harpuşta şeridi
@@ -2979,6 +3063,7 @@ namespace KuryeTycoon
             }
             lastUnlock = map.UnlockLevel;
             lastContracts = ContractCount();
+            TemelGuncelle(MapCamera.I != null ? MapCamera.I.Tilt01 : 1f, true);   // u136: bölge açılınca temeller de aydınlanır
             SehirMevsimTak();
             TintVersion++;
         }
@@ -3097,6 +3182,7 @@ namespace KuryeTycoon
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
             ArkaPlanAdim();
             KumeAdim();
+            TemelAdim();   // u136
             KirGuncelle();
             SehirMevsimGuncelle();
             if (CityMap.I.UnlockLevel != lastUnlock || ContractCount() != lastContracts) Refresh(true);
@@ -3105,6 +3191,7 @@ namespace KuryeTycoon
             if (Mathf.Abs(g - lastGrow) < 0.001f) return;
             lastGrow = g;
             foreach (var p in pieces) ParcaBuyut(p, g);
+            TemelGuncelle(g, false);
         }
 
         /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>

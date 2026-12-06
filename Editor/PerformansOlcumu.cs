@@ -137,7 +137,7 @@ namespace KuryeTycoon.EditorTools
                 new Asama { ad = $"Yayalar, kuryeler ve trafik gizli ({canliR.Count} parça)", ac = () => { CanlilariTopla(); Gizle(canliR); }, kapat = GizleGeri },
                 // u136: uzaktaki binalar kümeler hâlinde çizilir (SehirKumeleri); temeller (u125) bina başına bir nesne; kır parselleri
                 new Asama { ad = "Şehir kümeleri gizli (uzaktaki binalar)", ac = () => Gizle(AdaGore("Şehir kümeleri", true)), kapat = GizleGeri },
-                new Asama { ad = "Bina temelleri gizli", ac = () => Gizle(AdaGore("Temel", false)), kapat = GizleGeri },
+                new Asama { ad = "Bina temelleri gizli", ac = () => Gizle(AdaGore("Temeller", true)), kapat = GizleGeri },
                 new Asama { ad = "Kır parselleri ve kır zemini gizli", ac = () => { Gizle(AdaGore("Kır parselleri (3D)", true)); Gizle(AdaGore("Kır zemini (3D)", true)); }, kapat = GizleGeri },
                 new Asama
                 {
