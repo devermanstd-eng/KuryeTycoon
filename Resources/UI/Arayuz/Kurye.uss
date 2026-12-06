@@ -2508,3 +2508,5 @@ Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
 .yukleme-cubuk { width: 100%; height: 18px; border-radius: 9px; background-color: rgb(46, 59, 92); overflow: hidden; }
 .yukleme-dolu { height: 100%; width: 0; border-radius: 9px; background-color: rgb(255, 196, 64); }
 .yukleme-yazi { margin-top: 14px; font-size: 20px; color: rgb(200, 210, 230); -unity-text-align: middle-center; }
+/* u146: ana menüde ilk açılış önbellek ısıtması */
+.anamenu-isitma { font-size: 14px; color: var(--soluk); -unity-text-align: middle-center; margin-top: 14px; }

@@ -14,3 +14,6 @@
 *.ttf    binary
 *.otf    binary
 *.bundle binary
+
+# u146: Windows toplu test başlatıcısı CRLF kalsın
+*.bat    text eol=crlf
