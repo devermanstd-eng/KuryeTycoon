@@ -2715,6 +2715,55 @@ namespace KuryeTycoon
             finally { olc.Stop(); }
         }
 
+        // ---------- u147: şablonun tek parça sürümü ----------
+        // İçi olan (gruplu) binanın dükkân olmayan her kopyasında parçalı LOD0 (6 renderer, ~110 alt mesh) kopyalanıyor, sonra
+        // tek parça model (LOD0Tek) yerine geçirilip parçalı silinyordu (yüklemede kare başına ~20 ms). Bu iş şablon başına bir kez
+        // yapılır: tek parça sürüm görünmez bir kökte durur, kopyalar ondan alınır. Sonuç eskisiyle aynı.
+        static readonly Dictionary<GameObject, GameObject> tekSurum = new Dictionary<GameObject, GameObject>();
+        static Transform tekKok;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void TekSurumSifirla() { tekSurum.Clear(); tekKok = null; }
+
+        static GameObject TekSurum(GameObject prefab)
+        {
+            if (prefab == null) return prefab;
+            if (tekSurum.TryGetValue(prefab, out var v) && v != null) return v;
+            GameObject sonuc = prefab;
+            var tekT0 = prefab.transform.Find("LOD0Tek");
+            if (tekT0 != null && prefab.transform.Find("LOD0") != null && prefab.GetComponent<LODGroup>() != null &&
+                tekT0.GetComponent<Renderer>() != null)
+            {
+                if (tekKok == null)
+                {
+                    var g = new GameObject("Tek parça şablonlar");
+                    g.SetActive(false);                       // içindekiler sahnede çizilmez; kopyaları açık doğar
+                    DontDestroyOnLoad(g);
+                    tekKok = g.transform;
+                }
+                var kopya = Instantiate(prefab, tekKok, false);
+                kopya.name = prefab.name;
+                var tekT = kopya.transform.Find("LOD0Tek");
+                var parcali = kopya.transform.Find("LOD0");
+                var lg0 = kopya.GetComponent<LODGroup>();
+                var tekR = tekT.GetComponent<Renderer>();
+                var lods0 = lg0.GetLODs();
+                var yeni0 = new List<Renderer> { tekR };
+                foreach (var r in lods0[0].renderers) if (r != null && !r.transform.IsChildOf(parcali)) yeni0.Add(r);   // gölge modeli
+                lods0[0].renderers = yeni0.ToArray();
+                lg0.SetLODs(lods0);
+                tekT.gameObject.SetActive(true);
+                tekT.name = "LOD0";
+                DestroyImmediate(parcali.gameObject);
+                foreach (var col in kopya.GetComponentsInChildren<Collider>(true)) DestroyImmediate(col);
+                foreach (var rb in kopya.GetComponentsInChildren<Rigidbody>(true)) DestroyImmediate(rb);
+                foreach (var l in kopya.GetComponentsInChildren<Light>(true)) DestroyImmediate(l);
+                sonuc = kopya;
+            }
+            tekSurum[prefab] = sonuc;
+            return sonuc;
+        }
+
         void AddPrefabIc(GameObject prefab, Vector2Int tile, float footprint, float faceAngle, Shop shop,
                        Vector2 offset, float targetHeight, bool registerHeight, bool ownModel)
         {
@@ -2737,7 +2786,10 @@ namespace KuryeTycoon
                 footprint /= AtolyeAyari.YalnizAtolye && ArsaOlculu(prefab.name) ? Mathf.Sqrt(kucul) : kucul;
             }
             var holder = Holder(prefab.name, tile, offset);
-            var inst = Instantiate(prefab, holder, false);
+            // u147: dükkân olmayan kopya şablonun tek parça sürümünden kopyalanır (parçalı LOD0 hiç kopyalanmaz, silinmez)
+            var kaynak = shop == null ? TekSurum(prefab) : prefab;
+            bool hazirTek = kaynak != prefab;
+            var inst = Instantiate(kaynak, holder, false);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localScale = Vector3.one;
             // Kendi binalarımızın önü hep +Z (Blender'da −Y): paket için olan cephe düzeltmesi uygulanmaz
@@ -2746,7 +2798,7 @@ namespace KuryeTycoon
 
             // u75: içi olan binanın (gruplu) dükkân olmayan kopyası: çatısı kalkmaz, içi gösterilmez; parçalı yakın model yerine tek
             // parça yakın model ("LOD0Tek", AtolyeUretici): 6 renderer ve ~110 alt mesh yerine 1 renderer ve ~30 alt mesh
-            var tekT = inst.transform.Find("LOD0Tek");
+            var tekT = hazirTek ? null : inst.transform.Find("LOD0Tek");
             if (tekT != null)
             {
                 Transform atilan = tekT;
@@ -2768,9 +2820,12 @@ namespace KuryeTycoon
                 atilan.SetParent(null, false);   // aşağıdaki GetComponentsInChildren onu görmesin (Destroy kare sonunda)
                 Destroy(atilan.gameObject);
             }
-            foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
-            foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
-            foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
+            if (!hazirTek)   // tek parça sürümde bunlar bir kez temizlendi
+            {
+                foreach (var col in inst.GetComponentsInChildren<Collider>()) Destroy(col);
+                foreach (var rb in inst.GetComponentsInChildren<Rigidbody>()) Destroy(rb);
+                foreach (var l in inst.GetComponentsInChildren<Light>()) Destroy(l);
+            }
             var renderers = inst.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) { Destroy(holder.gameObject); return; }
             bool golgeModeli = inst.transform.Find("Golge") != null;
@@ -2905,11 +2960,33 @@ namespace KuryeTycoon
         {
             foreach (var t in tintCache.Values) if (t != null) Destroy(t);
             tintCache.Clear();
+            tintDizi.Clear();   // u147
             origMats.Clear();
             foreach (var m in mevsimKopyalari) if (m != null) Destroy(m);
             mevsimKopya.Clear();
             mevsimKopyalari.Clear();
             mevsimBoyali.Clear();
+        }
+
+        // u147: boyanmış malzeme dizisi önbelleği: sonuç yalnız (özgün malzemeler, tohum, kilitli) üçlüsüne bağlı. Eskiden her
+        // kopyanın her malzemesi için ad, renk ve ton yeniden hesaplanıyordu (yüklemede kare başına ~16 ms).
+        static readonly Dictionary<int, List<(Material[] orig, Material[] sonuc)>> tintDizi = new Dictionary<int, List<(Material[], Material[])>>();
+
+        static int DiziAnahtari(Material[] orig, int vs, bool dark)
+        {
+            unchecked
+            {
+                int h = (vs + 1) * 397 ^ (dark ? 7919 : 0) ^ orig.Length;
+                foreach (var m in orig) h = h * 31 + (m != null ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m) : 0);
+                return h;
+            }
+        }
+
+        static bool AyniDizi(Material[] a, Material[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (!ReferenceEquals(a[i], b[i])) return false;
+            return true;
         }
 
         static void TintVaried(Renderer[] rs, bool dark, int seed)
@@ -2919,6 +2996,14 @@ namespace KuryeTycoon
             {
                 // (u72) SetPropertyBlock(null) çağrılmaz: City3D property block kullanmıyor; çağrı renderer'ı GPU Resident Drawer dışına itiyordu
                 var orig = Originals(r);
+                int anahtar = DiziAnahtari(orig, vs, dark);
+                if (tintDizi.TryGetValue(anahtar, out var adaylar))
+                {
+                    Material[] bulunan = null;
+                    foreach (var (o, sn) in adaylar) if (AyniDizi(o, orig)) { bulunan = sn; break; }
+                    if (bulunan != null) { r.sharedMaterials = bulunan; continue; }
+                }
+                else tintDizi[anahtar] = adaylar = new List<(Material[], Material[])>();
                 var mats = new Material[orig.Length];
                 for (int i = 0; i < orig.Length; i++)
                 {
@@ -2933,6 +3018,7 @@ namespace KuryeTycoon
                     if (dark) c = CityMap.LockedTint(c);
                     mats[i] = Tinted(m, (varied ? vs + 1 : 0) + (dark ? 100 : 0), c);
                 }
+                adaylar.Add(((Material[])orig.Clone(), mats));
                 r.sharedMaterials = mats;
             }
         }
