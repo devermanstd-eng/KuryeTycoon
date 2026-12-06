@@ -54,7 +54,9 @@ namespace KuryeTycoon
         float timer, lightTimer, collectTimer;
         Transform collectedRoot;
 
-        const int MaxLights = 72;            // aynı anda gerçek ışık alan lamba sayısı (kameranın baktığı yer)
+        static readonly int KoseGucId = Shader.PropertyToID("_KoseGuc");
+
+        const int MaxLights = 72;           // aynı anda gerçek ışık alan lamba sayısı (kameranın baktığı yer)
 
         static readonly Color Warm = new Color(1.00f, 0.72f, 0.34f);
         static readonly Color Warm2 = new Color(1.00f, 0.82f, 0.50f);
@@ -283,6 +285,8 @@ namespace KuryeTycoon
                 default: c = new Color(1f, 0.85f, 0.6f); k = 3.0f; break;
             }
             if (locked) k *= 0.4f;
+            // u138: birleşik malzemede (renk köşede) eski "renk %85 ışığa" karışımı: köşe rengi kısılır (Pastel.shader: _KoseGuc)
+            if (m.HasProperty(KoseGucId) && m.name.Contains("_Kose_")) m.SetFloat(KoseGucId, 0.15f);
             if (variant != VSign && m.HasProperty("_BaseColor"))
                 m.SetColor("_BaseColor", Color.Lerp(m.GetColor("_BaseColor"), c, 0.85f));
             m.EnableKeyword("_EMISSION");

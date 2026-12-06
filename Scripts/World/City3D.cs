@@ -2156,7 +2156,9 @@ namespace KuryeTycoon
             if (etiket.StartsWith("Kir")) return m;
             bool bitki = SehirMevsim.Bitki(etiket);
             if (!bitki && SehirMevsim.KarTutar(etiket) <= 0f) return m;
-            int anahtar = bitki ? cesit : 0;
+            // u138: birleşik bitki malzemesi (renk köşede) mevsimi ve sonbahar çeşidini gölgelendiricide hesaplar: tek kopya yeter
+            bool kose = m.name.Contains("_Kose_");
+            int anahtar = bitki && !kose ? cesit : 0;
             if (mevsimKopya.TryGetValue((m, anahtar), out var k) && k != null) return k;
             k = new Material(m) { name = m.name };   // ad aynı kalır: gece ışıkları ve vurgu ada bakar
             Color asil = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
@@ -2218,6 +2220,8 @@ namespace KuryeTycoon
                 if (m.HasProperty(KarKarisimId) && m.name.Contains("_Kose_"))
                 {
                     // u136: birleşik malzeme: renk köşede, taban (ıslaklık) çarpan; kar gölgelendiricide karışır (Pastel.shader)
+                    // u138: bitkide mevsim rengi de gölgelendiricide (_KoseMevsim): taban asıl renginde (beyaz) kalır
+                    if (SehirMevsim.Bitki(etiket)) c = asil;
                     c.a = asil.a;
                     m.SetColor("_BaseColor", c);
                     m.SetFloat(KarKarisimId, k);
@@ -3081,6 +3085,9 @@ namespace KuryeTycoon
         readonly Dictionary<GameObject, List<Bekleyen>> bekleyenler = new Dictionary<GameObject, List<Bekleyen>>();
         int arkaPlanKurulan;
         float arkaPlanBaslangic;
+        int apKare, apYavas;                 // u138: kurulum sırasında kare sayısı, 25 ms'yi geçen kare
+        float apKareToplam;
+        double apAdimToplam, apAdimEnUzun;
 
         /// <summary>Şehirde henüz kurulmamış atölye modeli kaldı mı (yükleme ekranı / hata raporu için).</summary>
         public int BekleyenModel => bekleyenler.Count;
@@ -3110,6 +3117,9 @@ namespace KuryeTycoon
         void ArkaPlanAdim()
         {
             if (bekleyenler.Count == 0) return;
+            // u138: kurulum sırasındaki kareler (ilk dakikalar): bitince Console'a yazılır
+            float kareMs = Time.unscaledDeltaTime * 1000f;
+            apKare++; apKareToplam += kareMs; if (kareMs > 25f) apYavas++;
             var cam = Camera.main;
             Vector2 odak = default;
             bool odakVar = cam != null && MapCamera.I != null && MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out odak);
@@ -3168,9 +3178,14 @@ namespace KuryeTycoon
                 if (liste.Count == 0) bekleyenler.Remove(sablon);
             }
             if (degisti) lastGrow = -1f;      // yeni parçalar yükselme oranını ve görünürlüğünü alsın
+            double adimMs = sw.Elapsed.TotalMilliseconds;
+            apAdimToplam += adimMs; if (adimMs > apAdimEnUzun) apAdimEnUzun = adimMs;
             if (bekleyenler.Count == 0)
             {
-                Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn)");
+                Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn; " +
+                          $"{apKare} kare, ortalama {(apKare > 0 ? apKareToplam / apKare : 0f):0.0} ms/kare, 25 ms'yi geçen {apYavas} kare; " +
+                          $"kurulum adımı ortalama {(apKare > 0 ? apAdimToplam / apKare : 0):0.0} ms, en uzun {apAdimEnUzun:0} ms)");
+                apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
                 AtolyeUretici.SureyiYaz();
                 Refresh(true);           // mevsim malzemeleri ve kilit solgunluğu yeni binalara
                 Built?.Invoke();         // gece ışıkları yeni pencereleri toplasın

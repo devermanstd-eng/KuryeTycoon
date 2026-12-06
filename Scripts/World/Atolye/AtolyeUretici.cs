@@ -47,7 +47,7 @@ namespace KuryeTycoon
         static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
         /// <summary>Arka plan iş parçacığı kullanılabilir mi (WebGL'de yok).</summary>
         static bool IsParcacigiVar => Application.platform != RuntimePlatform.WebGLPlayer && SystemInfo.processorCount > 1;
-        static double toplamMs;
+        static double toplamMs, enUzunMs;   // u138: en uzun tek şablon (ana iş parçacığı)
         static int kurulan, ucgen;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -196,6 +196,7 @@ namespace KuryeTycoon
             catch (System.Exception ex) { Debug.LogError("Kurye Tycoon · atölye: '" + sablon.name + "' kurulamadı: " + ex); }
             sw.Stop();
             toplamMs += sw.Elapsed.TotalMilliseconds;
+            if (sw.Elapsed.TotalMilliseconds > enUzunMs) enUzunMs = sw.Elapsed.TotalMilliseconds;
             kurulan++;
             Yok(t);
         }
@@ -253,8 +254,9 @@ namespace KuryeTycoon
         {
             if (kurulan == 0) return;
             Debug.Log($"Kurye Tycoon · atölye: {kurulan} model oyun çalışırken kuruldu, toplam {toplamMs:0} ms " +
-                      $"(model başına ortalama {toplamMs / kurulan:0.0} ms, {ucgen} üçgen; {bekleyen.Count} tasarım kullanılmadı)");
-            toplamMs = 0; kurulan = 0; ucgen = 0;
+                      $"(model başına ortalama {toplamMs / kurulan:0.0} ms, en uzun {enUzunMs:0} ms; mesh kurulumu {AtolyeKurucu.MeshKurMs:0} ms; " +
+                      $"{ucgen} üçgen; {bekleyen.Count} tasarım kullanılmadı)");
+            toplamMs = 0; kurulan = 0; ucgen = 0; enUzunMs = 0; AtolyeKurucu.MeshKurMs = 0;
         }
 
         // ---------------------------------------------------------------- çevre modelleri (ağaç, çalı, donatı)

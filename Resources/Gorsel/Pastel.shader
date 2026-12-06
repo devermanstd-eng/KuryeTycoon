@@ -57,6 +57,8 @@ Shader "KuryeTycoon/Pastel"
         [Toggle] _Kilitli("Kilitli bölge soluklaştırması", Float) = 0
         _KarKarisim("Kar karışımı", Range(0, 1)) = 0
         _KarRenk("Kar rengi", Color) = (0.93, 0.95, 0.98, 1)
+        _KoseGuc("Köşe renginin gücü (gece ışığında düşer)", Range(0, 1)) = 1
+        _KoseMevsim("Köşe rengine mevsim (0 yok, 1 bitki, 2 çim; u138)", Float) = 0
 
         // URP/Lit uyumu (oyun kodu bu adları kullanıyor)
         [HideInInspector] _Smoothness("Smoothness", Range(0, 1)) = 0.1
@@ -100,6 +102,8 @@ Shader "KuryeTycoon/Pastel"
         half _Kilitli;
         half _KarKarisim;
         half4 _KarRenk;
+        half _KoseGuc;
+        half _KoseMevsim;
     CBUFFER_END
 
     // Kış (global; City3D mevsime göre, Bina Atölyesi "Kış önizlemesi" ile yazar): yaprak döken ağaçların yaprakları
@@ -113,6 +117,36 @@ Shader "KuryeTycoon/Pastel"
     float4 _KuryeKarikaturGolge;
 
     #include "CevreAnimasyon.hlsl"
+
+    // u138: birleşik bitki malzemesi (Pastel_Cim/Agac/Yaprak_Kose_): mevsim rengi burada, köşedeki asıl renkten (City3D yazar:
+    // _KuryeMevsimW = ilkbahar, yaz, kurak, sonbahar; _KuryeMevsimKis). SehirMevsim.Mevsim (KirMevsim.cs) ile aynı formül, sRGB'de.
+    float4 _KuryeMevsimW;
+    float _KuryeMevsimKis;
+
+    half3 PastelMevsim(half3 asil, int k, bool cim)
+    {
+        float4 w = _KuryeMevsimW;
+        float kis = _KuryeMevsimKis;
+        float top = w.x + w.y + w.z + w.w + kis;
+        if (top < 0.01) return asil;
+        half3 taze = lerp(asil, half3(asil.r * 0.92h, min(1.0h, asil.g * 1.12h), asil.b * 0.9h), 0.8h);
+        half3 kurak = lerp(asil, half3(0.74h, 0.68h, 0.40h), cim ? 0.45h : 0.22h);
+        half3 son = k == 0 ? half3(0.93h, 0.50h, 0.13h) : k == 1 ? half3(0.90h, 0.68h, 0.20h) : half3(0.86h, 0.40h, 0.12h);
+        half3 sonbahar = cim ? lerp(asil, half3(0.66h, 0.58h, 0.30h), 0.62h) : lerp(asil, son, 0.92h);
+        half3 kisR = lerp(asil, half3(0.50h, 0.44h, 0.33h), cim ? 0.45h : 0.62h);
+        return (taze * w.x + asil * w.y + kurak * w.z + sonbahar * w.w + kisR * kis) / top;
+    }
+
+    // Köşe renginin mevsimdeki hâli (yalnız _KoseMevsim açık malzemede). Sonbahar çeşidi City3D.SehirMevsimTak ile aynı formülden
+    // (nesnenin dünya konumu); şehir kümesinde köşede (TEXCOORD0.w = 1 + çeşit, SehirKumeleri.KumeKur; animasyonsuz köşe).
+    half3 PastelKoseMevsim(half4 renk, float4 uv)
+    {
+        if (_KoseMevsim < 0.5) return renk.rgb;
+        float3 nk = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+        int cesit = abs((int)round(nk.x * 3.1) * 7 + (int)round(nk.y * 2.3) * 13) % 3;
+        if (uv.w > 0.5 && renk.a > 0.99) cesit = (int)(uv.w - 0.5) % 3;
+        return PastelMevsim(renk.rgb, cesit, _KoseMevsim > 1.5);
+    }
 
     // Köşeyi (ve normalini) çevre animasyonuyla kaydırır; malzemede kapalıysa ya da köşenin modu yoksa dokunmaz
     void PastelAnimasyon(inout float3 po, inout float3 no, half4 renk, float4 uv)
@@ -219,7 +253,7 @@ Shader "KuryeTycoon/Pastel"
                 o.normalWS = TransformObjectToWorldNormal(no);
                 o.uv = TRANSFORM_TEX(v.uv.xy, _BaseMap);
                 o.fogCoord = ComputeFogFactor(p.positionCS.z);
-                o.color = half4(v.color.rgb, 1.0h);
+                o.color = half4(PastelKoseMevsim(v.color, v.uv), 1.0h);   // u138: bitki birleşik malzemesinde mevsim rengi
                 o.positionOS = v.positionOS.xyz;      // kâğıt dokusu kaymamış konuma göre (yüzeye yapışık kalır)
                 o.normalOS = v.normalOS;
                 return o;
@@ -235,7 +269,8 @@ Shader "KuryeTycoon/Pastel"
                 // _BaseColor gibi doğrusala çevrilir). Kilitli bölge soluklaşması (CityMap.LockedTint) ve kar burada.
                 // Öteki malzemelerde üçü de kapalı (köşe beyaz, _KarKarisim 0): görüntü değişmez.
                 #if !defined(UNITY_COLORSPACE_GAMMA)
-                if (_KoseRenk > 0.5) taban = tex.rgb * _BaseColor.rgb * SRGBToLinear(i.color.rgb);
+                // u138: gece ışığı yanan cam/vitrin kopyasında _KoseGuc düşer (GeceIsiklari: renk çoğunlukla ışığın rengi olsun)
+                if (_KoseRenk > 0.5) taban = tex.rgb * _BaseColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), SRGBToLinear(i.color.rgb), _KoseGuc);
                 #endif
                 if (_Kilitli > 0.5)
                 {
