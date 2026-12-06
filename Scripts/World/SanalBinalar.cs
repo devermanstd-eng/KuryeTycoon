@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// u150: sanal binalar. Dükkân olmayan atölye binalarının (şehrin ~%80'i) yüklemede nesnesi kurulmaz: konumu, ölçüsü, rengi
+    /// şablondan, nesneyle aynı hesapla bulunur (AddPrefabIc) ve bina şehir kümesine (SehirKumeleri) şablonun en uzak modeliyle
+    /// girer. Küme kameraya yaklaşınca binaları karede birkaç ms'lik dilimlerle gerçekten kurulur (Somutlastir: kopya, gölge,
+    /// boya, mevsim, gece ışıkları, kar kabuğu, kapı sakinleri); o sırada küme uzak modeliyle görünmeye devam eder. Kurulan bina
+    /// bir daha silinmez (oyuncu dolaştıkça şehir eski hâline yaklaşır). Kapatmak: <see cref="SanalBinalarAcik"/> = false.
+    /// </summary>
+    public partial class City3D
+    {
+        /// <summary>Sanal binalar açık mı (kapalıyken her bina eskisi gibi yüklemede kurulur).</summary>
+        public static bool SanalBinalarAcik = true;
+
+        /// <summary>Şablonun ölçü ve uzak model bilgisi (tek parça sürümünden, şablon başına bir kez).</summary>
+        class SablonBilgi
+        {
+            public bool uygun;
+            // nesnenin GetComponentsInChildren<Renderer>() ile bulacağı parçalar: kök uzayındaki dönüşüm ve mesh sınırı
+            public readonly List<(Matrix4x4 rel, Bounds mb)> sinirlar = new List<(Matrix4x4, Bounds)>();
+            // en uzak model (LOD2, "_UzakBina"): kümeye girer
+            public readonly List<(Mesh mesh, Matrix4x4 rel, Material[] orig)> uzak = new List<(Mesh, Matrix4x4, Material[])>();
+            public float lgBoy, gecis1;
+        }
+
+        /// <summary>Nesnesi (henüz) kurulmamış bina: tutucuya göre yerel dönüşüm, renk tohumu, karesi.</summary>
+        class SanalBina
+        {
+            public GameObject kaynak;
+            public SablonBilgi bilgi;
+            public Vector3 yerelPoz;
+            public Quaternion yerelRot;
+            public float olcek;
+            public int seed;
+            public Vector2Int tile;
+            public float boyCarpani;
+            public GameObject inst;   // kurulunca
+        }
+
+        static readonly Dictionary<GameObject, SablonBilgi> sablonBilgileri = new Dictionary<GameObject, SablonBilgi>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void SablonBilgileriSifirla() => sablonBilgileri.Clear();
+
+        /// <summary>Şablon sanal kurulmaya uygun mu (KumeAdayi ile aynı koşullar, yalnız bina uzak modeli) ve ölçüleri.</summary>
+        static SablonBilgi SablonBilgisi(GameObject kaynak)
+        {
+            if (kaynak == null) return null;
+            if (sablonBilgileri.TryGetValue(kaynak, out var b)) return b;
+            b = new SablonBilgi();
+            sablonBilgileri[kaynak] = b;
+            var kok = kaynak.transform;
+            var lg = kaynak.GetComponent<LODGroup>();
+            if (lg == null) return b;
+            var lods = lg.GetLODs();
+            if (lods.Length != 3 || lods[2].renderers == null || lods[2].renderers.Length == 0) return b;
+            var lodlar = new List<Transform>(4);
+            foreach (Transform c in kok)
+                if (c.name == "LOD0" || c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge") lodlar.Add(c);
+            if (lodlar.Count == 0) return b;
+            foreach (var l in lods)
+                foreach (var r in l.renderers)
+                {
+                    if (r == null) continue;
+                    bool icinde = false;
+                    foreach (var g in lodlar) if (r.transform == g || r.transform.IsChildOf(g)) { icinde = true; break; }
+                    if (!icinde) return b;
+                }
+            var kokTers = kok.worldToLocalMatrix;
+            foreach (var r in lods[2].renderers)
+            {
+                if (r == null) continue;
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || !mf.sharedMesh.name.EndsWith("_UzakBina")) return b;
+                b.uzak.Add((mf.sharedMesh, kokTers * r.transform.localToWorldMatrix, AtolyeAyari.PastelZeminCevir(r.sharedMaterials)));
+            }
+            if (b.uzak.Count == 0) return b;
+            // şablon görünmez kökte (hiyerarşide kapalı): nesnede açık olacak parçalar kendi etkinlik zincirine bakılarak seçilir
+            foreach (var r in kaynak.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!EtkinZincir(r.transform, kok)) continue;
+                if (!(r is MeshRenderer)) return b;   // başka tür renderer: sınır nesneyle aynı hesaplanamaz
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) return b;
+                b.sinirlar.Add((kokTers * r.transform.localToWorldMatrix, mf.sharedMesh.bounds));
+            }
+            if (b.sinirlar.Count == 0) return b;
+            b.lgBoy = lg.size;
+            b.gecis1 = lods[1].screenRelativeTransitionHeight;
+            b.uygun = true;
+            return b;
+        }
+
+        static bool EtkinZincir(Transform t, Transform kok)
+        {
+            for (; t != null && t != kok; t = t.parent) if (!t.gameObject.activeSelf) return false;
+            return true;
+        }
+
+        /// <summary>Sanal binanın dünya sınırı: nesnenin CombinedBounds'uyla aynı (her parçanın dönüşmüş mesh sınırı).</summary>
+        static Bounds SanalSinir(SablonBilgi sb, Transform holder, Vector3 yerelPoz, Quaternion yerelRot, float olcek)
+        {
+            var W = holder.localToWorldMatrix * Matrix4x4.TRS(yerelPoz, yerelRot, Vector3.one * olcek);
+            Bounds sonuc = default;
+            for (int i = 0; i < sb.sinirlar.Count; i++)
+            {
+                var (rel, mb) = sb.sinirlar[i];
+                var bb = SinirDonustur(W * rel, mb);
+                if (i == 0) sonuc = bb; else sonuc.Encapsulate(bb);
+            }
+            return sonuc;
+        }
+
+        static Bounds SinirDonustur(Matrix4x4 m, Bounds b)
+        {
+            var c = m.MultiplyPoint3x4(b.center);
+            var e = b.extents;
+            var x = new Vector3(Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z,
+                                Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z,
+                                Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
+            return new Bounds(c, x * 2f);
+        }
+
+        /// <summary>Sanal binayı kümesine ekler (KumeAdayi'nin sanal karşılığı).</summary>
+        void SanalKumeAdayi(Transform holder, SanalBina v)
+        {
+            var ls = holder.lossyScale;
+            float boy = v.bilgi.lgBoy * v.olcek * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
+            float oran = boy / Mathf.Max(0.0005f, v.bilgi.gecis1);
+            KumeyeEkle(holder, new KumeUye { holder = holder, sanal = v, oran = oran, agac = false, boyCarpani = v.boyCarpani });
+        }
+
+        // ---------------------------------------------------------------- kurulum (yaklaşınca)
+
+        readonly List<Kume> somutKuyruk = new List<Kume>();
+        const float SomutButcesiMs = 3f;
+        int somutKurulan;
+
+        void SomutKuyrugaEkle(Kume k)
+        {
+            if (!k.somutBekliyor) { k.somutBekliyor = true; somutKuyruk.Add(k); }
+        }
+
+        /// <summary>Her karede: kameraya yaklaşan kümelerin sanal binalarını karede birkaç ms'lik dilimle kurar.</summary>
+        void SomutAdim()
+        {
+            if (somutKuyruk.Count == 0) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            double butce = AcilisHizli ? AcilisButcesiMs : SomutButcesiMs;
+            if (somutKuyruk.Count > 1) somutKuyruk.Sort((a, c) => c.rel.CompareTo(a.rel));   // en büyük görünen önce
+            for (int i = 0; i < somutKuyruk.Count && sw.Elapsed.TotalMilliseconds < butce; i++)
+            {
+                var k = somutKuyruk[i];
+                foreach (var u in k.uyeler)
+                {
+                    if (sw.Elapsed.TotalMilliseconds >= butce) break;
+                    if (u.sanal == null || u.sanal.inst != null) continue;
+                    if (u.holder == null) continue;
+                    if (!u.holder.gameObject.activeInHierarchy) break;   // 2D haritada tutucular kapalı: sonra
+                    Somutlastir(k, u);
+                }
+            }
+            for (int i = somutKuyruk.Count - 1; i >= 0; i--)
+            {
+                var k = somutKuyruk[i];
+                if (SanalKalan(k) == 0) { k.somutBekliyor = false; somutKuyruk.RemoveAt(i); }
+            }
+        }
+
+        static int SanalKalan(Kume k)
+        {
+            int n = 0;
+            foreach (var u in k.uyeler) if (u.sanal != null && u.sanal.inst == null && u.holder != null) n++;
+            return n;
+        }
+
+        /// <summary>Sanal binanın asıl nesnesini kurar (AddPrefabIc'in sanal kurulumda atladığı işler).</summary>
+        void Somutlastir(Kume k, KumeUye u)
+        {
+            var v = u.sanal;
+            var inst = Instantiate(v.kaynak, u.holder, false);
+            inst.transform.localPosition = v.yerelPoz;
+            inst.transform.localRotation = v.yerelRot;
+            inst.transform.localScale = Vector3.one * v.olcek;
+            v.inst = inst;
+            somutKurulan++;
+            var rs = inst.GetComponentsInChildren<Renderer>();
+            GolgeAyarla(inst, rs);
+            Tint(rs, CityMap.I != null && !CityMap.I.IsUnlocked(v.tile), v.seed);
+            foreach (var r in rs) MevsimTak(r);
+            YasayanSehir.EvEkle(inst, v.tile);
+            if (GeceIsiklari.I != null) foreach (var r in rs) GeceIsiklari.I.KumeEkle(r);
+            if (karKuruldu && karKuyruk == null)
+            {
+                int d0 = karDuz.Count, e0 = karEgik.Count;
+                foreach (var r in rs) KarKabuguEkle(r);
+                for (int i = d0; i < karDuz.Count; i++) if (karDuz[i] != null) karDuz[i].SetActive(karDuzGorunur);
+                for (int i = e0; i < karEgik.Count; i++) if (karEgik[i] != null) karEgik[i].SetActive(karEgikGorunur);
+            }
+            var lodlar = new List<GameObject>(4);
+            foreach (Transform c in inst.transform)
+                if (c.name == "LOD0" || c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge") lodlar.Add(c.gameObject);
+            u.lodlar = lodlar.ToArray();
+            KumeUyeDurum(u, k.uzakta);
+        }
+    }
+}

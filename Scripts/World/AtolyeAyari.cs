@@ -88,7 +88,8 @@ namespace KuryeTycoon
         public static bool Binalar => Al() == null || Al().binalariKullan;
         public static bool Cevre => Al() != null && Al().cevreModelleriniKullan;
         public static bool YalnizAtolye => Binalar && Al() != null && Al().yalnizAtolye;
-        public static bool SehirYukseltisi => Al() != null && Al().sehirYukseltisi;
+        // u150: "is" ile (başvuru karşılaştırması): arka plan iş parçacığında da çağrılabilir (Arazi.Z; Object == null editörde ana iş parçacığı ister)
+        public static bool SehirYukseltisi => Al() is AtolyeAyari a && a.sehirYukseltisi;
         /// <summary>Karikatür tarzı açık mı (u98): Pastel cel gölgelendirme + koyu kontur.</summary>
         public static bool Karikatur => Al() != null && Al().karikaturTarzi;
         public static bool OyundaKalemCizgisi => Al() != null && (Al().oyundaKalemCizgisi || Al().karikaturTarzi);
