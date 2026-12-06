@@ -21,7 +21,7 @@ namespace KuryeTycoon
 
         enum Asama { Yok, Bekle, Doluyor }
 
-        const float EnUzunDolmaSn = 20f;   // şehir işleri takılırsa perde yine de kalkar
+        const float EnUzunDolmaSn = 150f;   // u144: ilk açılışta (önbellek boş) binalar hesaplanır   // şehir işleri takılırsa perde yine de kalkar
 
         Asama asama;
         Action is_;
