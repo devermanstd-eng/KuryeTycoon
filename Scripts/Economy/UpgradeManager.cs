@@ -97,7 +97,9 @@ namespace KuryeTycoon
                 // 07.12 (u162, toplu test u161, 5 şehir × 60 gün, 32×): 22: 2–4, 32: 7–24 (ort. 15,6), 45: 2–10 (ort. 6,8), 60: 8–17 gün.
                 // 22'yi 32 Industry & Campus açılınca hemen alınıyordu, 45 pahalı kaldığından 32'de yığılıyordu, 60 ucuz kaldığından 45 kısa
                 // sürüyordu. Yük 45'ten 32 ve 60'a: 32: 1,4 → 1,8 M, 45: 2,2 → 1,9 M, 60: 3,2 → 3,8 M.
-                costs = new[] { 80000, 200000, 1000000, 1800000, 1900000, 3800000, 5600000, 9000000, 14000000, 24000000, 40000000 },
+                // 08.12 (u166, toplu test u164, 5 şehir × 60 gün, 32×): 22: 3–6, 32: 6–12 (ort. 9,2), 45: 3–12 (ort. 7,4), 60: 10–24 gün
+                // (ort. 14,6), pazar payı %53–58. 32 düzeldi; 22 hâlâ kısa, 45 kısa, 60 uzun: 32: 1,8 → 2,6 M, 60: 3,8 → 4,4 M, 80: 5,6 → 4,8 M.
+                costs = new[] { 80000, 200000, 1000000, 2600000, 1900000, 4400000, 4800000, 9000000, 14000000, 24000000, 40000000 },
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
                 levelNames = new[] { "Başlangıç", "Büyüme", "Profesyonel", "Bölgesel", "Şehir", "Metropol", "Kurumsal", "Kurumsal+",
                                      "Büyük şehir", "Büyük şehir+", "Bölge lideri", "Pazar lideri" },
