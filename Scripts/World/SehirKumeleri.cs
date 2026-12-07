@@ -79,6 +79,38 @@ namespace KuryeTycoon
         static readonly List<Color32> kC = new List<Color32>();
         static readonly List<Vector4> kU0 = new List<Vector4>();
         static readonly List<int> tI = new List<int>();
+
+        /// <summary>
+        /// u161: kümeye giren kaynak mesh'in köşe verisi (bir kez okunur). Aynı şablonun uzak modeli yüzlerce kümede, yüzlerce üyede
+        /// kullanılıyor; eskiden her üye için GetVertices / GetNormals / GetColors / GetUVs / GetTriangles yeniden kopyalanıyordu
+        /// (yüklemede kümeler ~1–2 sn). Yükleme ekranı kapanınca bırakılır (KumeOnbellekBirak); oyun sırasında gelen tek tük
+        /// küme yenilemesi için tutulmaz.
+        /// </summary>
+        sealed class KaynakMesh
+        {
+            public Vector3[] v, n, u1; public Color32[] c; public Vector4[] u0;
+            public int[][] ucgen;   // alt mesh başına (üçgen değilse null)
+        }
+        static readonly Dictionary<Mesh, KaynakMesh> kaynakOnbellek = new Dictionary<Mesh, KaynakMesh>();
+
+        static KaynakMesh KaynakAl(Mesh m)
+        {
+            if (kaynakOnbellek.TryGetValue(m, out var k)) return k;
+            k = new KaynakMesh();
+            m.GetVertices(tV); k.v = tV.ToArray();
+            m.GetNormals(tN); k.n = tN.ToArray();
+            m.GetColors(tC); k.c = tC.ToArray();
+            m.GetUVs(0, tU0); k.u0 = tU0.ToArray();
+            m.GetUVs(1, tU1); k.u1 = tU1.ToArray();
+            k.ucgen = new int[m.subMeshCount][];
+            for (int s = 0; s < m.subMeshCount; s++)
+                if (m.GetTopology(s) == MeshTopology.Triangles) { m.GetTriangles(tI, s); k.ucgen[s] = tI.ToArray(); }
+            if (AcilisHizli) kaynakOnbellek[m] = k;
+            return k;
+        }
+
+        /// <summary>Yükleme ekranı kapanınca: kümelerin kaynak mesh önbelleği bırakılır (bellek).</summary>
+        public static void KumeOnbellekBirak() => kaynakOnbellek.Clear();
         static readonly Dictionary<Material, List<int>> kAlt = new Dictionary<Material, List<int>>();
         static readonly List<Material> kMalzeme = new List<Material>();
         static readonly Stack<List<int>> kListeHavuzu = new Stack<List<int>>();
@@ -384,35 +416,32 @@ namespace KuryeTycoon
             {
                 var M = Matrix4x4.Translate(new Vector3(-merkez.x, -merkez.y, 0f)) * W;
                 var MN = M.inverse.transpose;
-                m.GetVertices(tV);
-                m.GetNormals(tN);
-                m.GetColors(tC);
-                m.GetUVs(0, tU0);
-                m.GetUVs(1, tU1);
-                int n = tV.Count, taban = kV.Count;
+                var km = KaynakAl(m);   // u161: köşe verisi mesh başına bir kez
+                var sV = km.v; var sN = km.n; var sC = km.c; var sU0 = km.u0; var sU1 = km.u1;
+                int n = sV.Length, taban = kV.Count;
                 // u138: parçanın sonbahar çeşidi (City3D.SehirMevsimTak ile aynı formül): birleşik bitki malzemesi köşeden okur
                 Vector3 rp = W.GetColumn(3);
                 float cesitW = 1f + Mathf.Abs(Mathf.RoundToInt(rp.x * 3.1f) * 7 + Mathf.RoundToInt(rp.y * 2.3f) * 13) % 3;
                 for (int i = 0; i < n; i++)
                 {
-                    var v = M.MultiplyPoint3x4(tV[i]);
+                    var v = M.MultiplyPoint3x4(sV[i]);
                     kV.Add(v);
                     min = Vector3.Min(min, v); max = Vector3.Max(max, v);
-                    kN.Add(i < tN.Count ? MN.MultiplyVector(tN[i]).normalized : Vector3.back);
-                    var renk = i < tC.Count ? tC[i] : new Color32(255, 255, 255, 255);
+                    kN.Add(i < sN.Length ? MN.MultiplyVector(sN[i]).normalized : Vector3.back);
+                    var renk = i < sC.Length ? sC[i] : new Color32(255, 255, 255, 255);
                     if (agac) renk.a = 255;   // köşe animasyonu kapalı (model uzayına göre; birleşik mesh'te uzay farklı)
                     kC.Add(renk);
-                    var uv0 = i < tU0.Count ? tU0[i] : Vector4.zero;
+                    var uv0 = i < sU0.Length ? sU0[i] : Vector4.zero;
                     if (renk.a == 255 && uv0.w == 0f) uv0.w = cesitW;   // animasyonsuz köşede w boş (Pastel.shader: PastelKoseMevsim)
                     kU0.Add(uv0);
                     // u79: ağaçta TEXCOORD1 yaprak kartının küme merkezi (model uzayı): birleşik mesh'te o da taşınır
-                    var u1 = i < tU1.Count ? tU1[i] : tV[i];
+                    var u1 = i < sU1.Length ? sU1[i] : sV[i];
                     kU1.Add(agac ? M.MultiplyPoint3x4(u1) : u1);
                 }
-                for (int s = 0; s < m.subMeshCount && s < mats.Length; s++)
+                for (int s = 0; s < km.ucgen.Length && s < mats.Length; s++)
                 {
                     var mat = GeceIsiklari.Gunduz(mats[s]);
-                    if (mat == null || m.GetTopology(s) != MeshTopology.Triangles) continue;
+                    if (mat == null || km.ucgen[s] == null) continue;
                     if (mat.name.StartsWith("Pastel_Cam_")) mat = CamKovasi(mat, kova);
                     if (!kAlt.TryGetValue(mat, out var liste))
                     {
@@ -420,8 +449,8 @@ namespace KuryeTycoon
                         kAlt[mat] = liste;
                         kMalzeme.Add(mat);
                     }
-                    m.GetTriangles(tI, s);
-                    foreach (int t in tI) liste.Add(taban + t);
+                    var ucg = km.ucgen[s];
+                    for (int t = 0; t < ucg.Length; t++) liste.Add(taban + ucg[t]);
                 }
             }
 
