@@ -495,7 +495,7 @@ namespace KuryeTycoon
                 {
                     var kutu = U.Gecirgen(ic, "masa-degisim");
                     if (!string.IsNullOrEmpty(k.oncekiAd))
-                        U.Kalin(kutu, k.oncekiAd.ToUpper(new System.Globalization.CultureInfo(Dil.Ingilizce ? "en-US" : "tr-TR")), "masa-etiket");
+                        U.Kalin(kutu, k.oncekiAd.ToUpper(Dil.Turkce ? new System.Globalization.CultureInfo("tr-TR") : Dil.Kultur), "masa-etiket");
                     var os = U.Gecirgen(kutu, "masa-degisim-satir");
                     U.Kalin(os, k.once, "masa-degisim-once");
                     U.Kalin(os, "→", "masa-degisim-ok");
@@ -769,10 +769,10 @@ namespace KuryeTycoon
             var tv = Tecrube.Veri;
             int rozet = 0; foreach (var r in tv.rozet) if (r) rozet++;
             int perk = 0; foreach (var lv in Marka.Veri.seviye) perk += lv;
-            MasaSatir(kalir, Dil.L("Tecrübe puanı"), $"{o.toplamPuan} puan");
+            MasaSatir(kalir, Dil.L("Tecrübe puanı"), Dil.F("{0} puan", o.toplamPuan));
             MasaSatir(kalir, Dil.L("Rozetler"), $"{rozet} / {Tecrube.RozetAdlari.Length}");
-            MasaSatir(kalir, Dil.L("Marka geliştirmeleri"), $"{perk} seviye");
-            MasaSatir(kalir, Dil.L("En iyi döngü"), tv.enIleriFatura > 0 ? $"{tv.enIleriFatura} fatura" : "—");
+            MasaSatir(kalir, Dil.L("Marka geliştirmeleri"), Dil.F("{0} seviye", perk));
+            MasaSatir(kalir, Dil.L("En iyi döngü"), tv.enIleriFatura > 0 ? Dil.F("{0} fatura", tv.enIleriFatura) : "—");
             MasaSatir(kalir, Dil.L("Şirket adı ve renkleri"), Dil.L("istersen aynı"));
 
             var gider = U.Gecirgen(ikili, "masa-kutu", "esnek");

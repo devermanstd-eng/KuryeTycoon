@@ -411,7 +411,7 @@ namespace KuryeTycoon
             y.Yazi($"{o.customerName} · {o.AddressText}", "tel-soluk");
             y.Yazi(o.BuildingText, "tel-soluk", o.UsesStairs && o.floor >= 4 ? new Color(1f, 0.7f, 0.35f) : (Color?)null);
             if (o.cashPay) y.Yazi(Dil.F("Nakit: {0} · müşteri {1} verecek · para üstü {2}", Ft(o.CashAmount), Ft(o.cashGiven), Ft(o.CashChange)), "tel-soluk", new Color(1f, 0.7f, 0.35f));
-            if (!string.IsNullOrEmpty(o.customerNote)) y.Yazi($"\"{o.customerNote}\"", Dil.L("tel-soluk tel-italik"));
+            if (!string.IsNullOrEmpty(o.customerNote)) y.Yazi($"\"{o.customerNote}\"", "tel-soluk tel-italik");
             float left = o.deadlineAt - now;
             y.Ozel("siparis-alt", () => new TelIkili()).Ayarla(left >= 0 ? Dil.F("{0:0} dk kaldı", left) : Dil.F("{0:0} dk gecikmede", -left),
                                                                left >= 0 ? (Color?)null : PRed, Ft(o.courierPay + o.boostPay));
@@ -433,7 +433,7 @@ namespace KuryeTycoon
             MenuRow(y, "İ", Dil.L("İstatistikler"), Dil.F("Bugün {0} teslimat", c.deliveriesToday), PhoneScreen.Stats);
             MenuRow(y, "E", Dil.L("Ekstra kazan"), Dil.L("Boostlar ve hedefler"), PhoneScreen.Earn);
             MenuRow(y, "S", Dil.L("Sigorta ve haklar"), c.insured ? Dil.L("Sigortalı") : Dil.L("Sigortası yok"), PhoneScreen.Insurance);
-            MenuRow(y, "G", Dil.L("Gelen kutusu"), $"{c.inboxText.Count} mesaj", PhoneScreen.Inbox);
+            MenuRow(y, "G", Dil.L("Gelen kutusu"), Dil.F("{0} mesaj", c.inboxText.Count), PhoneScreen.Inbox);
             MenuRow(y, "D", Dil.L("Destek"), Dil.L("Sık sorulanlar"), PhoneScreen.Support);
             y.Bosluk(6);
             y.Yazi(Dil.F("Kurye uygulaması · {0}", CompanyProfile.Name), "tel-soluk");
@@ -502,7 +502,7 @@ namespace KuryeTycoon
             PRow(y, Dil.L("Tamamlanan teslimat"), del.ToString());
             PRow(y, Dil.L("Görevde ve dışında mesafe"), $"{km:0.#} km");
             PRow(y, Dil.L("Kazanç (tahmini)"), earn > 0 ? Ft(earn) : "—");
-            if (statsTab == 0) PRow(y, Dil.L("Çevrimiçi süre"), $"{c.onlineMinutesToday / 60f:0.0} saat");
+            if (statsTab == 0) PRow(y, Dil.L("Çevrimiçi süre"), Dil.F("{0:0.0} saat", c.onlineMinutesToday / 60f));
             PRow(y, Dil.L("Toplam teslimat"), c.deliveries.ToString());
         }
 
@@ -578,7 +578,7 @@ namespace KuryeTycoon
                 if (c.cashBlocked) y.Yazi(Dil.L("Hesabın kilitli: nakit borcunu kapatana kadar sipariş alamazsın."), null, PRed);
                 PRow(y, Dil.L("Keep cash ile kapatılabilir"), Ft(Math.Min(c.cashHeld, c.KeepCashCapacity)));
             }
-            PRow(y, Dil.L("Nakit teslimat"), $"{c.cashOrders} paket");
+            PRow(y, Dil.L("Nakit teslimat"), Dil.F("{0} paket", c.cashOrders));
             PRow(y, Dil.L("Müşterilerden alınan"), Ft(c.cashTakenTotal));
             PRow(y, Dil.L("Keep cash ile mahsup"), Ft(c.keepCashTotal));
             PRow(y, Dil.L("Offload ile ödenen"), Ft(c.offloadTotal));
@@ -593,7 +593,7 @@ namespace KuryeTycoon
         {
             y.Ozel("sigorta", () => new TelSigortaResim()).Ayarla(c.insured);
             y.Bosluk(6);
-            y.Yazi(c.insured ? Dil.L("Kaza sigortan aktif") : Dil.L("Kaza sigortan yok"), Dil.L("tel-baslik tel-orta"));
+            y.Yazi(c.insured ? Dil.L("Kaza sigortan aktif") : Dil.L("Kaza sigortan yok"), "tel-baslik tel-orta");
             var eco = EconomyManager.I;
             y.Yazi(c.insured
                 ? (c.insuredViaCompany
@@ -627,7 +627,7 @@ namespace KuryeTycoon
             TelBaslik(y, Dil.L("Ekipman"));
             var clock = GameClock.I;
             if (c.depositPaidTotal > 0 || c.depositOwed > 0)
-                ProfField(y, Dil.L("Depozito"), $"{Ft(c.depositPaidTotal)} kesildi" + (c.depositOwed > 0 ? Dil.F(", {0} kesilecek", Ft(c.depositOwed)) : "") +
+                ProfField(y, Dil.L("Depozito"), Dil.F("{0} kesildi", Ft(c.depositPaidTotal)) + (c.depositOwed > 0 ? Dil.F(", {0} kesilecek", Ft(c.depositOwed)) : "") +
                                          (c.depositDay > 0 ? Dil.F(" (ilk kesinti {0})", clock.DateOf(c.depositDay)) : ""));
             foreach (var k in c.equipment)
             {

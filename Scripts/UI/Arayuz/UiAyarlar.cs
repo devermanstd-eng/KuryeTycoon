@@ -358,9 +358,13 @@ namespace KuryeTycoon
         static void DilAyari(Yazici y)
         {
             y.Bolum("Dil · Language");   // dil:yok
-            y.Secim(Dil.Adlar, (int)Dil.Secili, v => Dil.Secili = (Dil.Tur)v);
+            y.DilSecim(System.Array.IndexOf(Dil.Diller, Dil.Bul(Dil.Secili)), v => Dil.Secili = Dil.Diller[v].tur);
             if (Dil.YenidenAcilisGerekli)
-                y.Kucuk("Oyunu kapatıp yeniden açınca geçerli olur. · Applies after you close and reopen the game.");   // dil:yok
+            {
+                string tr = Dil.L("Oyunu kapatıp yeniden açınca geçerli olur.");
+                const string en = "Applies after you close and reopen the game.";
+                y.Kucuk(tr == en ? en : tr + " · " + en);   // dil:yok (İngilizcesi her dilde de görünür)
+            }
         }
 
         static void SesAyarlari(Yazici y, bool dene)

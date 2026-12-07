@@ -63,6 +63,51 @@ def ceviri_mi(metin):
     return True
 
 
+def uss_siniflari():
+    """Resources altındaki .uss / .tss dosyalarındaki ve koddaki AddToClassList("…") sınıf adları."""
+    siniflar = set()
+    for kok, _, dosyalar in os.walk(os.path.join(KOK, 'Resources')):
+        for d in dosyalar:
+            if d.endswith(('.uss', '.tss')):
+                siniflar |= set(re.findall(r'\.([A-Za-z_][\w\-]*)', open(os.path.join(kok, d), encoding='utf-8').read()))
+    for kok, _, dosyalar in os.walk(os.path.join(KOK, 'Scripts')):
+        for d in dosyalar:
+            if d.endswith('.cs'):
+                siniflar |= set(re.findall(r'ClassList\w*\("([\w\-]+)"', open(os.path.join(kok, d), encoding='utf-8').read()))
+    return siniflar
+
+
+USS = None
+
+
+def sinif_listesi_mi(metin):
+    """u165: "kucuk soluk", "genis tel-dg-kucuk" gibi USS sınıf listeleri çevrilmez."""
+    global USS
+    if USS is None:
+        USS = uss_siniflari()
+    t = metin.split()
+    return bool(t) and all(x in USS for x in t)
+
+
+def tek_kelime_birim(parcalar):
+    """u165: $"{n} teslimat" gibi: delik(ler) + boşlukla ayrılmış tek küçük harfli Türkçe kelime (dosya adı / anahtar değil)."""
+    metinler = [p[1] for p in parcalar if p[0] == 'metin']
+    if not any(p[0] == 'delik' for p in parcalar):
+        return False
+    kelimeler = [m.strip() for m in metinler if m.strip()]
+    if len(kelimeler) != 1:
+        return False
+    w = kelimeler[0]
+    if not re.fullmatch(r'[a-zçğıöşü]{3,}[.!?:…]?', w):
+        return False
+    # kelime bir deliğe bitişikse (ör. "kutu{x}", "{a}px") anahtar / birim kısaltmasıdır
+    for i, p in enumerate(parcalar):
+        if p[0] == 'metin' and p[1].strip() == w:
+            if (i > 0 and not p[1].startswith(' ')) or (i + 1 < len(parcalar) and not p[1].endswith(' ')):
+                return False
+    return True
+
+
 class Lexer:
     """C# kaynak metninde string literallerini bulur (yorumları ve char literallerini atlar)."""
 
@@ -282,6 +327,8 @@ class Sarici:
             return kaynak  # satırda "dil:yok" işareti: dokunma
         # Zaten sarılı
         if re.search(r'Dil\.(L|F)\(\s*$', once):
+            if '$' not in on and sinif_listesi_mi(kaynak[len(on) + 1:-1]):
+                return kaynak
             if '$' not in on:
                 self.kaliplar.append(kaynak[len(on) + 1:-1])   # zaten sarılı: listeye yine girer
                 return kaynak
@@ -298,7 +345,9 @@ class Sarici:
         if not haric and (KARSILASTIRMA_ONCE.search(once) or KARSILASTIRMA_SONRA.match(sonra)):
             satir = once + s[k:s.find('\n', k) if s.find('\n', k) > 0 else len(s)]
             haric = NESNE_ADI.search(satir) is not None or not (TR_HARF.search(metin) or ' ' in metin.strip())
-        if haric or not ceviri_mi(metin.replace('\\n', ' ')):
+        if not haric and interp and not ceviri_mi(metin.replace('\\n', ' ')) and tek_kelime_birim(parcalar):
+            pass   # "{n} teslimat", "gider {x}": deliğin yanında boşlukla duran tek küçük harfli kelime de metindir
+        elif haric or not ceviri_mi(metin.replace('\\n', ' ')) or (not interp and sinif_listesi_mi(metin)):
             return self.interp_ic(kaynak) if interp else kaynak
         self.sayac += 1
         if not interp:
@@ -379,6 +428,8 @@ def main():
             s = open(yol, encoding='utf-8-sig').read()
             sr = Sarici(goreli)
             yeni = sr.isle(s)
+            # u165: yanlışlıkla sarılmış USS sınıf listelerini aç
+            yeni = re.sub(r'Dil\.L\(("([^"\\]*)")\)', lambda m: m.group(1) if sinif_listesi_mi(m.group(2)) else m.group(0), yeni)
             toplam += sr.sayac
             for k in sr.kaliplar:
                 tum.append((goreli, coz_csharp(k)))

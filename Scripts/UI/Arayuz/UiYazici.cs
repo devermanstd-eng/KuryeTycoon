@@ -17,7 +17,7 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         /// <summary>Türkçe büyük harf (i → İ, ı → I). CultureInfo("tr-TR") her platformda olmayabilir.</summary>
-        static string BuyukHarf(string s) => Dil.Ingilizce ? (s ?? "").ToUpperInvariant() : (s ?? "").Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();   // u165
+        static string BuyukHarf(string s) => !Dil.Turkce ? (s ?? "").ToUpper(Dil.Kultur) : (s ?? "").Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();   // u165
 
         class Yazici
         {
@@ -163,9 +163,9 @@ namespace KuryeTycoon
                 YardimRozeti(o, null);
             }
 
-            public void Kucuk(string metin) => Yazi(metin, Dil.L("kucuk soluk"));
-            public void Uyari(string metin) => Yazi(metin, Dil.L("kucuk uyari-renk"));
-            public void Not(string metin) => Yazi(metin, Dil.L("kucuk not-renk"));
+            public void Kucuk(string metin) => Yazi(metin, "kucuk soluk");
+            public void Uyari(string metin) => Yazi(metin, "kucuk uyari-renk");
+            public void Not(string metin) => Yazi(metin, "kucuk not-renk");
             public void Baslik(string metin) => Yazi(metin, "yz-baslik");
 
             /// <summary>Solda renkli nokta, yanında metin (rakip listesi gibi).</summary>
@@ -298,6 +298,42 @@ namespace KuryeTycoon
             }
 
             /// <summary>Birden çok seçilebilen çipler (ör. operasyon sorumlusunun teklif edeceği ekipmanlar). Tıklayınca seçim tersine döner.</summary>
+            /// <summary>
+            /// u165: dil seçimi. Her dil bayrağı ve kendi dilindeki adıyla (Japonca, Çince, Korece, Arapça adlar sistemin yazı tipiyle,
+            /// arayüz hangi dilde olursa olsun okunsun diye). Seçili olan şirket renginde çerçeveli.
+            /// </summary>
+            public void DilSecim(int secili, Action<int> yaz)
+            {
+                var o = Al("dil-secim", () =>
+                {
+                    var x = new Oge { e = U.El(null, "dil-secim") };
+                    for (int i = 0; i < Dil.Diller.Length; i++)
+                    {
+                        var d = Dil.Diller[i];
+                        int k = i;
+                        var kart = U.El(x.e, "dil-kart");
+                        var bayrak = U.El(kart, "dil-bayrak");
+                        var t = Resources.Load<Texture2D>("UI/Bayraklar/" + d.kod);
+                        if (t != null) bayrak.style.backgroundImage = new StyleBackground(t);
+                        var ad = U.Yazi(kart, d.ad, "dil-ad");
+                        var f = UITheme.DilYaziTipi(d.tur);
+                        if (f != null) ad.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(f));
+                        U.Tikla(kart, () => x.secim?.Invoke(k));
+                        x.secenekler.Add(ad);
+                    }
+                    return x;
+                });
+                o.secim = yaz;
+                for (int i = 0; i < o.secenekler.Count; i++)
+                {
+                    var kart = o.secenekler[i].parent;
+                    bool sec = i == secili;
+                    kart.EnableInClassList("dil-secili", sec);
+                    if (sec) { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = UITheme.Accent; }
+                    else { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = StyleKeyword.Null; }
+                }
+            }
+
             public void CokluSecim(IList<string> adlar, Func<int, bool> secili, Action<int> tik)
             {
                 var o = Al("coklu", () =>
@@ -531,7 +567,7 @@ namespace KuryeTycoon
             // ------------------------------------------------------------------ kapsayıcılar
 
             /// <summary>Kart (kutu). İçindekiler KartBitir'e kadar karta yazılır.</summary>
-            public void KartBasla(string sinif = null) => KapAc("kart", Dil.L("kart yz-kart"), sinif);
+            public void KartBasla(string sinif = null) => KapAc("kart", "kart yz-kart", sinif);
             public void KartBitir() => KapKapat();
 
             /// <summary>Yatay satır (düğmeler yan yana, sığmazsa alt satıra).</summary>

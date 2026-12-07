@@ -879,7 +879,7 @@ Münhasır sözleşme!	Exclusive contract!
 {0} münhasırlık teklifini şimdilik kabul etmedi (memnuniyet {1:0})	{0} didn't accept the exclusivity offer for now (satisfaction {1:0})
 ; prim ödenmedi.	; no bonus was paid.
 {0} {1} fiyat savaşı bitti.	{0}'s price war in {1} is over.
-Rakibin	The rival's
+Rakibin	The rival
 {0} hizmetinden şikayetçi (memnuniyet {1:0}/100): gecikme, soğuk yemek ve iptaller. 	{0} is unhappy with your service (satisfaction {1:0}/100): delays, cold food and cancellations. 
 15'in altına düşerse sözleşmeyi bozabilir.	If it drops below 15 they may break the contract.
 memnuniyetsizlik yüzünden sözleşmeyi bozdu	broke the contract because of dissatisfaction
@@ -6456,3 +6456,57 @@ Lahmacun pizza pizza (aile 40 cm)	Lahmacun pizza (family 40 cm)
 Vegan pizza (orta 28 cm)	Vegan pizza (medium 28 cm)
 Vegan pizza (büyük 32 cm)	Vegan pizza (large 32 cm)
 Vegan pizza (aile 40 cm)	Vegan pizza (family 40 cm)
+§bildirim-mesaj: mesaj —	§bildirim-mesaj: message —
+§bildirim-bilgi: ipucu:|şehir etkinliği|şehir:	§bildirim-bilgi: tip:|city event|city:
+§bildirim-çok-kötü: kötü yorum viral|raflar boş	§bildirim-çok-kötü: bad review|shelves are empty|shelves empty
+§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül	§bildirim-iyi: praise|opened|goal completed|goals|contract signed|joined the team|milestone|reward|award
+§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip	§bildirim-kötü: cancel|accident|bankrupt|resign|quit|left the|sick|complain|stolen|fine|penalty|tax debt|breakdown|broke down|rival
+§simge-şirket: hoş geldin	§simge-şirket: welcome
+§simge-sipariş: atama|sipariş	§simge-sipariş: assign|order
+§simge-fatura: fatura|tahsilat|haciz|borç|kredi|vergi|ceza	§simge-fatura: invoice|bill|collection|seizure|debt|loan|credit|tax|fine|penalty
+§simge-uyarı: iflas|sil|emin|kov|sat	§simge-uyarı: bankrupt|delete|sure|fire|sell
+§simge-kupa: kilometre|rekor|tebrik|ödül|başarım	§simge-kupa: milestone|record|congrat|reward|award|achievement
+§simge-takvim: rapor|hafta|gün sonu|ay sonu	§simge-takvim: report|week|end of day|end-of-day|end of month|month-end
+§simge-hava: hava|fırtına|kar 	§simge-hava: weather|storm|snow|rain
+§simge-ekip: kurye|ekip	§simge-ekip: courier|team
+§simge-işletme: dükkân|dükkan|sözleşme|market	§simge-işletme: shop|store|contract|market
+§simge-pazar: rakip	§simge-pazar: rival|competitor
+§simge-mesaj: mesaj|yorum	§simge-mesaj: message|review|comment
+§rapor-başlığı: rapor|gün sonu|hafta|ay sonu|yıl sonu	§rapor-başlığı: report|end of day|end-of-day|week|end of month|year-end|end of year
+{0:0.#} saat	{0:0.#} h
+{0} stok: {1}	{0} stock: {1}
+gider {0}	cost {0}
+{0} toplu	{0} batched
+{0} iptal	{0} cancelled
+{0} gitti	{0} left
+{0} teslimat	{0} deliveries
+{0} kurye	{0} couriers
+talep {0}	demand {0}
+yorulma {0}	fatigue {0}
+hava {0}	weather {0}
+{0} saat	{0} h
+{0} yolda	{0} on the way
+{0:0.#} kurye	{0:0.#} couriers
+{0} teslim	{0} delivered
+{0} paket	{0} parcels
+{0} blok	{0} blocks
+toplam {0}	total {0}
+{0} kuryeden	of {0} couriers
+rekor {0}	record {0}
+{0} sadakati	{0} loyalty
+{0} fatura	{0} invoices
+kasa {0}	cash {0}
+{0} hedefi	{0} goal
+{0} taksit	{0} instalments
+kesim {0}	cutoff {0}
+yatacak {0}	to be paid {0}
+{0} puan	{0} points
+{0} seviye	{0} levels
+{0} yorum	{0} reviews
+yenisi {0}	next one {0}
+uzak: {0}	far: {0}
+{0} red	{0} declined
+{0} mesaj	{0} messages
+{0:0.0} saat	{0:0.0} h
+{0} kesildi	{0} deducted
+Oyunu kapatıp yeniden açınca geçerli olur.	Applies after you close and reopen the game.

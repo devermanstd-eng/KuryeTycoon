@@ -54,7 +54,7 @@ namespace KuryeTycoon
                         if (m.kind == PhoneKind.Yorum && m.stars >= 1 && m.stars <= 5) { dagilim[m.stars - 1]++; listede++; }
                     float ort = cmsg.AverageStars;
                     y.KutularBasla();
-                    y.Kutu(Dil.L("Ortalama"), $"{ort:0.0}★", $"{cmsg.reviewsTotal} yorum", ort >= 4.5f ? U.Iyi : ort >= 3.8f ? (Color?)null : U.Uyari);
+                    y.Kutu(Dil.L("Ortalama"), $"{ort:0.0}★", Dil.F("{0} yorum", cmsg.reviewsTotal), ort >= 4.5f ? U.Iyi : ort >= 3.8f ? (Color?)null : U.Uyari);
                     y.Kutu(Dil.L("5★ ve 4★"), listede > 0 ? $"%{(dagilim[4] + dagilim[3]) * 100f / listede:0}" : "–", Dil.L("son yorumlarda"), null, null, U.Iyi);
                     y.Kutu(Dil.L("1★ ve 2★"), listede > 0 ? $"%{(dagilim[0] + dagilim[1]) * 100f / listede:0}" : "–", Dil.L("son yorumlarda"),
                            dagilim[0] + dagilim[1] > 0 ? U.Kotu : (Color?)null);

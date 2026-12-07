@@ -114,7 +114,7 @@ namespace KuryeTycoon
                     sonKartGunu = g.companyDay;
                     var kart = new GameEvent(Dil.L("Rekor gün!"),
                         Dil.F("Şirketin {0}. gününde bugüne kadarki en yüksek net kârı yaptı. ", g.companyDay) +
-                        $"{g.deliveries} teslimat" + (teslimatRekor ? Dil.L(" (bu da rekor)") : "") +
+                        Dil.F("{0} teslimat", g.deliveries) + (teslimatRekor ? Dil.L(" (bu da rekor)") : "") +
                         Dil.F(", en uzun zamanında teslimat serisi {0}. Bu, şirketin {1}. rekor günü.", enIyiSeri, rekorSayisi));
                     kart.Ozet(Dil.L("Bugünkü net kâr"), GameData.Ft(g.net), 1);
                     kart.Ozet(Dil.L("Önceki rekor"), eskiNet > 0 ? GameData.Ft(eskiNet) : "—");

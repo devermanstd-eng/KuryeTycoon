@@ -30,7 +30,7 @@ namespace KuryeTycoon
                     y.KutularBasla();
                     y.Kutu(Dil.L("Kurulum"), Ft(SanalMutfak.KurulumBedeli), Dil.L("ilk marka dahil"));
                     y.Kutu(Dil.L("Günlük gider"), Ft(SanalMutfak.GunlukKira + SanalMutfak.AsciGunluk), Dil.L("kira + 1 aşçı"));
-                    y.Kutu(Dil.L("Markalar"), SanalMutfak.Markalar.Length.ToString(), $"yenisi {Ft(SanalMutfak.MarkaBedeli)}");
+                    y.Kutu(Dil.L("Markalar"), SanalMutfak.Markalar.Length.ToString(), Dil.F("yenisi {0}", Ft(SanalMutfak.MarkaBedeli)));
                     y.KutularBitir();
                     foreach (var t in SanalMutfak.Markalar) y.KV(t.ad, Dil.F("{0} · sepet {1}–{2}", t.tur, Ft(t.sepetMin), Ft(t.sepetMax)));
                     if (kilit.Length > 0) y.Uyari(Dil.F("Kilitli: {0}.", kilit));

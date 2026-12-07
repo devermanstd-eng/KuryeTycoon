@@ -31,7 +31,7 @@ namespace KuryeTycoon
         /// <summary>Tamlayan eki: "TurboDrop'un", "Flash Eats'in".</summary>
         public static string In(string ad)
         {
-            if (Dil.Ingilizce) return ad + "'s";   // u165
+            if (!Dil.Turkce) return ad;   // u165: öbür dillerde kalıp tamlamayı kendi kurar ("{0}'s offer")
             char u = SonUnlu(ad);
             string e = u == 'a' ? "ın" : u == 'e' ? "in" : u == 'o' ? "un" : "ün";   // dil:yok
             return ad + "'" + (UnluyleBiter(ad) ? "n" : "") + e;
@@ -40,7 +40,7 @@ namespace KuryeTycoon
         /// <summary>Yönelme eki: "TurboDrop'a", "Flash Eats'e".</summary>
         public static string A(string ad)
         {
-            if (Dil.Ingilizce) return ad;   // u165: İngilizce kalıp "to {0}" der
+            if (!Dil.Turkce) return ad;   // u165: öbür dillerde kalıp "to {0}" der
             char u = SonUnlu(ad);
             string e = u == 'a' || u == 'o' ? "a" : "e";
             return ad + "'" + (UnluyleBiter(ad) ? "y" : "") + e;
@@ -1134,7 +1134,7 @@ namespace KuryeTycoon
             s.resignBlockedUntil = Day + 30;
             s.satisfaction = 40f;
             CityMap.I.RefreshColors();
-            EventManager.I.Push(new GameEvent($"{s.Name} gitti",
+            EventManager.I.Push(new GameEvent(Dil.F("{0} gitti", s.Name),
                 Dil.F("{0} {1}. Artık {2} ile çalışıyor. ", s.Name, reason, DukkanRakipleri(s)) +
                 Dil.F("30 gün sonra yeniden sözleşme teklif edebilirsin ({0}).", GameClock.I.DateOf(s.resignBlockedUntil))));
         }

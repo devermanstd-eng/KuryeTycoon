@@ -266,8 +266,8 @@ namespace KuryeTycoon
             var parts = new List<string>();
             if (!Mathf.Approximately(e.pay, 1f)) parts.Add(Dil.F("kurye ücretleri {0}", Pct(e.pay)));
             if (!Mathf.Approximately(e.payMotor, 1f)) parts.Add(Dil.F("motor/araba ücretleri {0}", Pct(e.payMotor)));
-            if (!Mathf.Approximately(e.demand, 1f)) parts.Add($"talep {Pct(e.demand)}");
-            if (!Mathf.Approximately(e.fatigue, 1f)) parts.Add($"yorulma {Pct(e.fatigue)}");
+            if (!Mathf.Approximately(e.demand, 1f)) parts.Add(Dil.F("talep {0}", Pct(e.demand)));
+            if (!Mathf.Approximately(e.fatigue, 1f)) parts.Add(Dil.F("yorulma {0}", Pct(e.fatigue)));
             if (!Mathf.Approximately(e.online, 1f)) parts.Add(Dil.F("{0}çalışma isteği {1}", (e.motorOnly ? Dil.L("motor/araba kuryelerinin ") : ""), Pct(e.online)));
             if (e.moraleDaily < 0f) parts.Add(Dil.L("moral her gün düşüyor"));
             else if (e.moraleDaily > 0f) parts.Add(Dil.L("moral her gün artıyor"));

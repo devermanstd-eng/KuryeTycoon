@@ -139,8 +139,8 @@ namespace KuryeTycoon
                 foreach (var c in cm.Couriers) { sayac[KuryeKariyer.Rutbe(c.level)]++; if (KuryeKariyer.EfsaneMi(c)) efsane++; }
                 y.KutularBasla();
                 y.Kutu(Dil.L("Efsaneler ekipte"), efsane.ToString(), Dil.F("koleksiyon {0}/{1}", KuryeKariyer.KoleksiyonSayisi, KuryeKariyer.EfsaneSayisi), MapFx.Altin);
-                y.Kutu(Dil.L("Usta ve üstü"), (sayac[3] + sayac[4] + sayac[5] + sayac[6]).ToString(), $"{cm.Couriers.Count} kuryeden");
-                y.Kutu(Dil.L("Seri"), Kutlama.I != null ? $"×{Kutlama.I.seri}" : "—", Kutlama.I != null ? $"rekor {Kutlama.I.enIyiSeri}" : "");
+                y.Kutu(Dil.L("Usta ve üstü"), (sayac[3] + sayac[4] + sayac[5] + sayac[6]).ToString(), Dil.F("{0} kuryeden", cm.Couriers.Count));
+                y.Kutu(Dil.L("Seri"), Kutlama.I != null ? $"×{Kutlama.I.seri}" : "—", Kutlama.I != null ? Dil.F("rekor {0}", Kutlama.I.enIyiSeri) : "");
                 y.KutularBitir();
 
                 y.Bolum(Dil.L("Rütbeler"));

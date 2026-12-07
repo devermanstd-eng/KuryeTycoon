@@ -38,7 +38,7 @@ namespace KuryeTycoon
                 y.Tablo(new[] { $"<b>{c.name}</b>", $"{Ft(c.monthlySalary)}/ay" });
                 if (!string.IsNullOrEmpty(c.note)) y.Not($"\"{c.note}\"");
                 y.Yazi(Dil.F("Yetenek {0} · işe alırsan aylık maaşlar {1}", YildizYazi(Stars(c.skill, 0.5f, 1f)), Ft(sonra)),
-                       sonra > eco.FreeCash ? Dil.L("kucuk uyari-renk") : "kucuk");
+                       sonra > eco.FreeCash ? "kucuk uyari-renk" : "kucuk");
                 y.Secim(VardiyaAdlari, (int)c.chosenShift, v => c.chosenShift = (SupportShift)v);
                 y.Secim(GunAdlari, c.chosenDays == WorkDays.PztCum ? 0 : 1, v => c.chosenDays = v == 0 ? WorkDays.PztCum : WorkDays.CarPaz);
                 y.Kucuk(ExpiryText(c.expiresAt));
@@ -104,7 +104,7 @@ namespace KuryeTycoon
                     var agent = a;
                     y.Dugme(Dil.L("İşten çıkar"), () => ui.AskConfirm(Dil.L("Destek personelini çıkar"),
                         Dil.F("{0} işten çıkarılsın mı? Bu ay çalıştığı günlerin maaşı ({1}) hemen ödenir. ", agent.name, Ft(SupportManager.ProratedSalary(agent))) +
-                        Dil.L("Vardiyası boş kalır."), Dil.L("Evet, işten çıkar"), () => sm.Fire(agent)), true, Dil.L("kucuk-dg tehlike"));
+                        Dil.L("Vardiyası boş kalır."), Dil.L("Evet, işten çıkar"), () => sm.Fire(agent)), true, "kucuk-dg tehlike");
                     y.KartBitir();
                 }
 
@@ -136,7 +136,7 @@ namespace KuryeTycoon
                     y.Dugme(Dil.L("İşten çıkar"), () => ui.AskConfirm(Dil.L("Operasyon sorumlusunu çıkar"),
                         Dil.F("{0} işten çıkarılsın mı? Bu ay çalıştığı günlerin maaşı ({1}) hemen ödenir; ", m.name, Ft(ops.AccruedThisMonth)) +
                         Dil.L("eksik ekipman teklifleri ve çanta işleri yine sana kalır."),
-                        Dil.L("Evet, işten çıkar"), () => ops.Fire()), true, Dil.L("kucuk-dg tehlike"));
+                        Dil.L("Evet, işten çıkar"), () => ops.Fire()), true, "kucuk-dg tehlike");
                     y.KartBitir();
                 }
                 else
@@ -150,7 +150,7 @@ namespace KuryeTycoon
                         y.Tablo(new[] { $"<b>{c.name}</b>", $"{Ft(c.monthlySalary)}/ay" });
                         if (!string.IsNullOrEmpty(c.note)) y.Not($"\"{c.note}\"");
                         y.Cubuk(Dil.L("Yetenek"), c.skill, new Color(0.4f, 0.75f, 1f), $"%{c.skill * 100f:0}");
-                        y.Yazi(Dil.F("İşe alırsan aylık maaşlar {0} · serbest kasan {1}", Ft(sonra), Ft(eco.FreeCash)), sonra > eco.FreeCash ? Dil.L("kucuk uyari-renk") : Dil.L("kucuk soluk"));
+                        y.Yazi(Dil.F("İşe alırsan aylık maaşlar {0} · serbest kasan {1}", Ft(sonra), Ft(eco.FreeCash)), sonra > eco.FreeCash ? "kucuk uyari-renk" : "kucuk soluk");
                         y.Kucuk(ExpiryText(c.expiresAt));
                         y.SatirBasla();
                         y.Dugme(Dil.L("İşe al"), () => ui.AskConfirm(Dil.L("Operasyon sorumlusunu işe al"),
@@ -175,7 +175,7 @@ namespace KuryeTycoon
                 y.Kucuk(Dil.L("Yeni kuryeye ekipman ne zaman sorulsun:"));
                 y.Secim(SormaAdlari, System.Array.IndexOf(SormaDegerleri, ops.minDeliveries), v => ops.minDeliveries = SormaDegerleri[v], true);
                 y.Kaydirici(Dil.L("Aylık bütçe"), ops.monthlyBudget, 0, 300000, Ft(ops.monthlyBudget), v => ops.monthlyBudget = Mathf.RoundToInt(v / 5000f) * 5000);
-                y.Yazi(Dil.F("Bu ay çanta yenilemeye harcanan: {0} / {1}", Ft(ops.spentThisMonth), Ft(ops.monthlyBudget)), ops.BudgetLeft == 0 ? Dil.L("kucuk uyari-renk") : Dil.L("kucuk soluk"));
+                y.Yazi(Dil.F("Bu ay çanta yenilemeye harcanan: {0} / {1}", Ft(ops.spentThisMonth), Ft(ops.monthlyBudget)), ops.BudgetLeft == 0 ? "kucuk uyari-renk" : "kucuk soluk");
             }
         }
     }

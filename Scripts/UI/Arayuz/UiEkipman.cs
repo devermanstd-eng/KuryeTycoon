@@ -105,7 +105,7 @@ namespace KuryeTycoon
                     y.Baslik($"{e.name} — {(Sade.Depozito ? "depozito" : Dil.L("fiyatı"))} {Ft(e.price)}");
                     y.Kucuk(e.effect);
                     y.Yazi(Dil.F("{0} kuryede var · şu an işine yarayıp eksik olan: {1} · depoda {2}", var_, lazim, cm.gearStock[(int)tur]),
-                           lazim > 0 ? Dil.L("kucuk uyari-renk") : Dil.L("kucuk soluk"));
+                           lazim > 0 ? "kucuk uyari-renk" : "kucuk soluk");
                     y.SatirBasla();
                     if (sc != null)
                     {

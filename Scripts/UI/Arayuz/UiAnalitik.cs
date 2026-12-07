@@ -78,7 +78,7 @@ namespace KuryeTycoon
                        enKotuD >= 0 ? $"{CityMap.DistrictNames[enKotuB]} · {DilimAd[enKotuD]}" : Dil.L("yeterli veri yok"), enKotuO > 0.15f ? U.Kotu : (Color?)null);
                 y.Kutu(Dil.L("En büyük kurye açığı"), acikSaat >= 0 ? Dil.F("{0:0.#} sipariş", enAcik) : "yok",
                        acikSaat >= 0 ? Dil.F("{0:00}:00–{1:00}:00 arası ortalama", acikSaat, (acikSaat + 1) % 24) : Dil.L("bekleyen sipariş hep karşılanıyor"), enAcik > 3f ? U.Uyari : (Color?)null);
-                y.Kutu(Dil.L("En boş saat"), bostaSaat >= 0 ? $"{enBosta:0.#} kurye" : "yok",
+                y.Kutu(Dil.L("En boş saat"), bostaSaat >= 0 ? Dil.F("{0:0.#} kurye", enBosta) : "yok",
                        bostaSaat >= 0 ? Dil.F("{0:00}:00 civarı boşta bekliyor", bostaSaat) : Dil.L("gündüz boşta kurye yok"));
                 y.KutularBitir();
 

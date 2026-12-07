@@ -192,7 +192,7 @@ namespace KuryeTycoon
                     float sad = rv.bolgeSadakat[b];
                     if (sad >= 0.995f) continue;
                     int bolge = b;
-                    y.Cubuk($"{CityMap.DistrictNames[b]} sadakati", sad, sad < 0.85f ? U.Kotu : U.Uyari, Dil.F("%{0:0} · siparişler −%{1:0}", sad * 100f, (1f - sad) * 100f));
+                    y.Cubuk(Dil.F("{0} sadakati", CityMap.DistrictNames[b]), sad, sad < 0.85f ? U.Kotu : U.Uyari, Dil.F("%{0:0} · siparişler −%{1:0}", sad * 100f, (1f - sad) * 100f));
                     y.Dugme(Dil.F("Geri kazanma kampanyası: kaybın yarısı geri — {0}", Ft(rv.GeriKazanmaBedeli)), () => ui.AskConfirm(Dil.L("Geri kazanma kampanyası"),
                             Dil.F("{0} bölgesinde indirim kuponu ve reklam kampanyası yapılsın mı? Rakibe alışan müşterilerin yarısı ", CityMap.DistrictNames[bolge]) +
                             Dil.F("hemen geri döner (sadakat %{0:0} → %{1:0}). ", rv.bolgeSadakat[bolge] * 100f, (rv.bolgeSadakat[bolge] + (1f - rv.bolgeSadakat[bolge]) * 0.5f) * 100f) +
@@ -244,7 +244,7 @@ namespace KuryeTycoon
             var map = CityMap.I;
             var clock = GameClock.I;
             bool acikMi = ShopHours.IsOpen(s.def);
-            y.Yazi($"{ShopHours.StatusText(s.def)} · {ShopHours.HoursText(s.def)}", acikMi ? Dil.L("kucuk not-renk") : Dil.L("kucuk uyari-renk"));
+            y.Yazi($"{ShopHours.StatusText(s.def)} · {ShopHours.HoursText(s.def)}", acikMi ? "kucuk not-renk" : "kucuk uyari-renk");
 
             if (!map.IsUnlocked(s.tile))
             {
@@ -289,7 +289,7 @@ namespace KuryeTycoon
             int kalan = s.contractEndDay - clock.Day;
             float bonus = s.commissionBonus * 100f;
             y.KutularBasla();
-            y.Kutu(Dil.L("Bu ay"), Dil.F("{0} sipariş", s.monthOrders), s.lastMonthOrders > 0 ? Dil.F("{0}{1} (geçen ay {2})", (fark >= 0 ? "+" : "−"), Mathf.Abs(fark), s.lastMonthOrders) : $"toplam {s.ordersTotal}",
+            y.Kutu(Dil.L("Bu ay"), Dil.F("{0} sipariş", s.monthOrders), s.lastMonthOrders > 0 ? Dil.F("{0}{1} (geçen ay {2})", (fark >= 0 ? "+" : "−"), Mathf.Abs(fark), s.lastMonthOrders) : Dil.F("toplam {0}", s.ordersTotal),
                    null, null, s.lastMonthOrders > 0 ? (fark >= 0 ? U.Iyi : U.Kotu) : (Color?)null);
             y.Kutu(Dil.L("Komisyon"), $"%{s.Commission * 100f:0.#}", Mathf.Abs(bonus) > 0.01f ? Dil.F("temel %{0:0.#} ({1}{2:0.#})", s.def.commission * 100f, (bonus > 0 ? "+" : "−"), Mathf.Abs(bonus)) : Dil.L("temel oran"),
                    null, Dil.L("Pazarlıkla +2 puan, münhasırlıkla −3 puan değişir."), bonus > 0.01f ? U.Iyi : bonus < -0.01f ? U.Uyari : (Color?)null);
@@ -316,7 +316,7 @@ namespace KuryeTycoon
             if (agir != null) y.Uyari(agir);
             if (s.oncelikli)
                 y.Yazi(Dil.L("Öncelikli hazırlık anlaşması var: siparişlerin sıraya girmeden hazırlanıyor, dükkan komisyondan ") +
-                       Dil.F("{0:0} puan fazla alıyor.", Mutfak.OncelikKomisyon * 100f), Dil.L("kucuk not-renk"));
+                       Dil.F("{0:0} puan fazla alıyor.", Mutfak.OncelikKomisyon * 100f), "kucuk not-renk");
             y.Dugme(s.oncelikli
                     ? Dil.F("Öncelikli hazırlığı bitir (komisyon +{0:0} puan geri gelir)", Mutfak.OncelikKomisyon * 100f)
                     : Dil.F("Öncelikli hazırlık iste: yoğun saatte ~{0:0} dk → ~{1:0} dk · komisyon −{2:0} puan", Mutfak.YogunDk(s, false), Mutfak.YogunDk(s, true), Mutfak.OncelikKomisyon * 100f),

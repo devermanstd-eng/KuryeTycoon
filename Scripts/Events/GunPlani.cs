@@ -99,7 +99,7 @@ namespace KuryeTycoon
                     float saat = (enKotuBas % 1440f) / 60f;
                     if (saat <= 21f) aksamYogun = true;
                 }
-                else parcalar.Add($"hava {t}");
+                else parcalar.Add(Dil.F("hava {0}", t));
             }
 
             if (CityEvents.I != null)

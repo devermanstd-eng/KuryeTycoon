@@ -171,7 +171,7 @@ namespace KuryeTycoon
             {
                 long hedefKari = (long)(ortKar * hedef);
                 y.Yazi(Dil.F("Sipariş başı ~{0} kâr → {1} paket ≈ {2} kâr · ödül {3}", Ft((long)ortKar), hedef, Ft(hedefKari), Ft(odul)),
-                       odul > hedefKari ? Dil.L("kucuk uyari-renk") : Dil.L("kucuk soluk"));
+                       odul > hedefKari ? "kucuk uyari-renk" : "kucuk soluk");
                 if (odul > hedefKari) y.Uyari(Dil.L("Bu ödül, o paketlerden kazandığından fazla: hedefe ulaşan her kurye zarar ettirir."));
             }
         }

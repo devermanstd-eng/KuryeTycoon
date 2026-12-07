@@ -880,7 +880,7 @@ namespace KuryeTycoon
             if (om != null)
             {
                 var extra = new List<string>();
-                if (om.batchedToday > 0) extra.Add($"{om.batchedToday} toplu");
+                if (om.batchedToday > 0) extra.Add(Dil.F("{0} toplu", om.batchedToday));
                 if (om.cancelledToday > 0)
                 {
                     int none = om.cancelledToday - om.cancelledRejectedToday - om.cancelledDelayToday;
@@ -1088,9 +1088,9 @@ namespace KuryeTycoon
 
             sb.Append(Dil.F("TESLİMAT: {0} paket (günde ortalama {1})", s.deliveries, s.deliveries / days));
             var extra = new List<string>();
-            if (weekBatched > 0) extra.Add($"{weekBatched} toplu");
+            if (weekBatched > 0) extra.Add(Dil.F("{0} toplu", weekBatched));
             if (weekCancelled > 0)
-                extra.Add($"{weekCancelled} iptal" + (weekCancelledRejected > 0 ? Dil.F(" (bunun {0}'i kuryeler reddettiği için)", weekCancelledRejected) : ""));
+                extra.Add(Dil.F("{0} iptal", weekCancelled) + (weekCancelledRejected > 0 ? Dil.F(" (bunun {0}'i kuryeler reddettiği için)", weekCancelledRejected) : ""));
             if (weekLost > 0) extra.Add(Dil.F("{0} müşteri vazgeçti", weekLost));
             if (weekBusyLost > 0) extra.Add(Dil.F("{0} müşteri yoğunluk yüzünden sipariş vermedi", weekBusyLost));
             if (weekHeavyLost > 0) extra.Add(Dil.F("{0} taşıyacak kurye yoktu", weekHeavyLost));

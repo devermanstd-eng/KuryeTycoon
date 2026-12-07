@@ -528,7 +528,7 @@ namespace KuryeTycoon
         {
             if (!c.equipRefusedUntil.TryGetValue(k, out float until)) return "";
             float h = (until - GameClock.I.TotalMinutes) / 60f;
-            return h >= 24f ? Dil.F("{0} gün", Mathf.CeilToInt(h / 24f)) : $"{Mathf.Max(1, Mathf.CeilToInt(h))} saat";
+            return h >= 24f ? Dil.F("{0} gün", Mathf.CeilToInt(h / 24f)) : Dil.F("{0} saat", Mathf.Max(1, Mathf.CeilToInt(h)));
         }
 
         /// <summary>

@@ -63,10 +63,10 @@ namespace KuryeTycoon
                 long sabit = isletme + (UpgradeManager.I != null ? UpgradeManager.I.TotalDailyCost : 0);
                 long bugunNet = e.Today.Profit - e.Today.penalties;
                 y.KutularBasla();
-                y.Kutu(Dil.L("Harcanabilir"), Ft(e.FreeCash), $"kasa {Ft(e.money)}", e.FreeCash < 0 ? U.Kotu : (Color?)null,
+                y.Kutu(Dil.L("Harcanabilir"), Ft(e.FreeCash), Dil.F("kasa {0}", Ft(e.money)), e.FreeCash < 0 ? U.Kotu : (Color?)null,
                        Dil.L("Serbest kasa = ana kasa − kuryelerin hesaplarında bekleyen ve yatacak paralar + kuryelerdeki nakit (şirkete borçları). ") +
                        Dil.L("Geliştirme, ekipman, sözleşme gibi harcamalar serbest kasadan yapılır."));
-                y.Kutu(Dil.L("Bugün net"), Ft(bugunNet), $"{e.Today.deliveries} teslimat", MoneyColor(bugunNet));
+                y.Kutu(Dil.L("Bugün net"), Ft(bugunNet), Dil.F("{0} teslimat", e.Today.deliveries), MoneyColor(bugunNet));
                 if (dun != null)
                 {
                     long dunNet = dun.Profit - dun.penalties;
@@ -112,7 +112,7 @@ namespace KuryeTycoon
                 if (yt.hedefAktif && yt.AktifTur != null)
                 {
                     var t = yt.AktifTur;
-                    y.KV($"{t.ad} hedefi", Dil.F("{0} gün kaldı", yt.KalanGun), yt.KalanGun < 10 ? U.Uyari : (Color?)null);
+                    y.KV(Dil.F("{0} hedefi", t.ad), Dil.F("{0} gün kaldı", yt.KalanGun), yt.KalanGun < 10 ? U.Uyari : (Color?)null);
                     var h = StatsHistory.I != null ? StatsHistory.I.Days : null;
                     float ort = 0f; int n = 0;
                     if (h != null) for (int i = Mathf.Max(0, h.Count - 7); i < h.Count; i++) { ort += h[i].deliveries; n++; }
@@ -143,7 +143,7 @@ namespace KuryeTycoon
                 if (loan.Failed) y.Uyari(Dil.L("Kredi ödenemedi, banka geri çağırdı ve şirket kapandı (test modunda devam ediyorsun)."));
                 var sonraki = loan.NextDue;
                 y.KutularBasla();
-                y.Kutu(Dil.L("Kalan"), Ft(loan.Remaining), $"toplam {Ft(loan.Toplam)}", null,
+                y.Kutu(Dil.L("Kalan"), Ft(loan.Remaining), Dil.F("toplam {0}", Ft(loan.Toplam)), null,
                        Dil.F("Çekilen {0} + faiz {1}. Bugüne kadar ödenen {2}.", Ft(loan.principal), Ft(loan.Faiz), Ft(loan.TotalPaid)));
                 if (sonraki != null)
                 {
@@ -155,7 +155,7 @@ namespace KuryeTycoon
                 y.KutularBitir();
                 y.Cubuk(Dil.L("Ödenen"), loan.TotalPaid / (float)Mathf.Max(1L, loan.Toplam), new Color(0.35f, 0.8f, 0.5f),
                         $"%{loan.TotalPaid * 100f / Mathf.Max(1L, loan.Toplam):0}");
-                y.AcilirBaslik(Dil.L("Taksit planı"), $"{loan.Schedule.Count} taksit", null, taksitPlani, () => taksitPlani = !taksitPlani);
+                y.AcilirBaslik(Dil.L("Taksit planı"), Dil.F("{0} taksit", loan.Schedule.Count), null, taksitPlani, () => taksitPlani = !taksitPlani);
                 if (taksitPlani)
                     foreach (var t in loan.Schedule)
                     {
@@ -215,7 +215,7 @@ namespace KuryeTycoon
                                Dil.L("ay sonuna kadar keep cash (hesabın en fazla %80'iyle mahsup) ya da offload (kartla ödeme) ile kapatılır.")
                              : Dil.L("Nakit siparişlerin parası doğrudan kasana girer.")));
                 y.KutularBasla();
-                y.Kutu(Dil.L("Hesaplarda"), Ft(e.TotalCourierBalances), $"kesim {e.NextCutText}");
+                y.Kutu(Dil.L("Hesaplarda"), Ft(e.TotalCourierBalances), Dil.F("kesim {0}", e.NextCutText));
                 y.Kutu(Dil.L("Yatacak"), Ft(e.TotalPendingPayouts), Dil.F("{0} ödeme", e.Payouts.Count));
                 if (Sade.NakitBorcu || e.TotalCashHeld > 0) y.Kutu(Dil.L("Kuryelerdeki nakit"), Ft(e.TotalCashHeld), Dil.L("şirkete borçları"));
                 if (e.depositsHeld > 0) y.Kutu(Dil.L("Depozitolar"), Ft(e.depositsHeld), Dil.L("iade borcu"), null, Dil.L("Gelir değil: ekipmanı iade eden kuryeye geri ödenir."));
@@ -313,7 +313,7 @@ namespace KuryeTycoon
                     string yazi = i == 0 ? pl.name : Dil.F("{0} · prim {1}/hafta · şirket payı %{2:0}", pl.name, Ft(pl.premium), pl.commission * 100f);
                     bool secili = e.insurancePlan == i;
                     y.Dugme((secili ? "✓ " : "") + yazi, () => { if (!secili) e.SetInsurancePlan(idx); },
-                            secili || e.CanChangeInsurancePlan, secili ? Dil.L("kucuk-dg vurgu") : "kucuk-dg");
+                            secili || e.CanChangeInsurancePlan, secili ? "kucuk-dg vurgu" : "kucuk-dg");   // dil:yok (USS sınıfı)
                     y.Kucuk(pl.desc);
                 }
                 if (!e.CanChangeInsurancePlan)

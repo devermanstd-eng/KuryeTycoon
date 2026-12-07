@@ -336,7 +336,7 @@ namespace KuryeTycoon
                               (c.askiSayisi > 0 && GameClock.I.Day - c.sonAskiGun <= 60 ? Dil.F(" Son 60 günde {0} kez askıya alındı.", c.askiSayisi) : "");
 
                 U.Metin(k.hesap, Ft(c.balance));
-                U.Metin(k.hesapAlt, c.pendingPayout > 0 ? $"yatacak {Ft(c.pendingPayout)}" : $"kesim {EconomyManager.I.NextCutText}");
+                U.Metin(k.hesapAlt, c.pendingPayout > 0 ? Dil.F("yatacak {0}", Ft(c.pendingPayout)) : Dil.F("kesim {0}", EconomyManager.I.NextCutText));
                 k.hesapIpucu = Dil.F("Hesabında biriken kazanç; kesim {0}. Bugüne kadar yatan {1}.", EconomyManager.I.NextCutText, Ft(c.receivedTotal)) +
                                Dil.F("\nKazanç: {0}/paket + {1}/km + bonus", Ft(c.V.basePay), Ft(c.V.payPerKm)) +
                                (c.tipsTotal > 0 ? Dil.F(" · bahşiş toplamı {0}", Ft(c.tipsTotal)) : "");
@@ -347,7 +347,7 @@ namespace KuryeTycoon
                 if (c.fatigue >= 0.6f) capNote += Dil.L(", yorgun −1");
                 if (UpgradeManager.I.KargoBisikletiVar(c)) capNote += Dil.L(", kargo bisikleti +2");
                 int fark = c.EffectiveCapacity - c.V.capacity;
-                U.Metin(k.kapasite, $"{c.EffectiveCapacity} paket");
+                U.Metin(k.kapasite, Dil.F("{0} paket", c.EffectiveCapacity));
                 U.Metin(k.kapasiteAlt, fark == 0 ? Dil.F("araç {0}", c.V.capacity) : Dil.F("araç {0} ({1}{2})", c.V.capacity, (fark > 0 ? "+" : "−"), Mathf.Abs(fark)));
                 U.Renk(k.kapasiteAlt, fark > 0 ? U.Iyi : fark < 0 ? U.Uyari : U.Soluk);
                 k.kapasiteIpucu = Dil.F("Aynı anda {0} paket (araç {1}{2}). Taşır: {3}.", c.EffectiveCapacity, c.V.capacity, capNote, GameData.CarryText(c.V)) +

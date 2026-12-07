@@ -117,7 +117,7 @@ namespace KuryeTycoon
             {
                 case OrderStatus.Bekliyor: return Dil.L("Kurye bekleniyor");
                 case OrderStatus.Atandi: return o.courier != null ? Dil.F("{0} dükkana gidiyor", o.courier.ShortName) : Dil.L("Kurye atandı");
-                case OrderStatus.Alindi: return o.courier != null ? $"{o.courier.ShortName} yolda" : Dil.L("Yolda");
+                case OrderStatus.Alindi: return o.courier != null ? Dil.F("{0} yolda", o.courier.ShortName) : Dil.L("Yolda");
                 case OrderStatus.Teslim: return Dil.L("Teslim edildi");
                 default: return Dil.L("İptal");
             }

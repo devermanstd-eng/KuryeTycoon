@@ -173,7 +173,7 @@ namespace KuryeTycoon
                 Dil.F("Sen yokken ekibin çalışmaya devam etti: {0} kazanç kasana eklendi.\n", Ft(kazanc)) +
                 Dil.F("Hesap: son 7 günün ortalama kârı {0}/gün × {1:0.#} saat × %{2:0} verim.", Ft(ort), sayilan, Verim(lv) * 100f) + fazla + ipucu)
                 .Ozet(Dil.L("Kazanç"), Ft(kazanc), 1)
-                .Ozet(Dil.L("Süre"), $"{sayilan:0.#} saat"));
+                .Ozet(Dil.L("Süre"), Dil.F("{0:0.#} saat", sayilan)));
         }
 
         static string Ft(long v) => GameData.Ft(v);

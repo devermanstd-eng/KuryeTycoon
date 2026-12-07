@@ -310,8 +310,8 @@ namespace KuryeTycoon
                 double eur = System.Math.Round(v / (double)FtPerEuro, 2);
                 // Kuruşu olmayan ya da 1 000 €'yu geçen tutarlarda ondalık gösterme
                 bool whole = System.Math.Abs(eur) >= 1000 || System.Math.Abs(eur - System.Math.Round(eur)) < 0.005;
-                // u165: English: "€1,575" / "−€3.50" (Türkçe: "1 575 €")
-                if (Dil.Ingilizce) return (eur < 0 ? "-€" : "€") + System.Math.Abs(eur).ToString(whole ? "#,0" : "#,0.00", inv);
+                // u165: öbür dillerde o dilin sayı biçimi ve € yeri (English "€1,575", Deutsch "1.575 €", Français "1 575 €"; Dil.Para)
+                if (!Dil.Turkce) return Dil.Para(eur, whole);
                 return eur.ToString(whole ? "#,0" : "#,0.00", inv).Replace(',', ' ').Replace('.', ',') + " €";
             }
             return v.ToString("#,0", inv).Replace(',', ' ') + " Ft";

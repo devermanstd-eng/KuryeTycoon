@@ -113,7 +113,7 @@ namespace KuryeTycoon
                 y.Yazi(Dil.L("Teslimatta sorun mu var?"), "tel-kalin14");
                 y.Bosluk(4);
                 y.SatirBasla();
-                TelDugme(y, o.markedLate ? Dil.L("Bildirildi") : Dil.L("Gecikme bildir"), () => MarkLate(c, ord), PLate, PLateText, !o.markedLate, Dil.L("genis tel-dg-orta"));
+                TelDugme(y, o.markedLate ? Dil.L("Bildirildi") : Dil.L("Gecikme bildir"), () => MarkLate(c, ord), PLate, PLateText, !o.markedLate, "genis tel-dg-orta");
                 TelBaglanti(y, Dil.L("Destek"), () => SupportForPickup(c, ord), "tel-baglanti-satir");
                 y.SatirBitir();
             }
@@ -252,21 +252,21 @@ namespace KuryeTycoon
                 {
                     c.plannedOfflineAt = -1f; c.EndShiftEarly(Dil.L("Uygulamadan: bu görevden sonra çevrimdışı")); phoneOfflineEdit = false;
                     EventManager.I.Notify(Dil.F("{0} bu görevden sonra çevrimdışı olacak.", c.ShortName));
-                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
+                }, PCard, Color.white, true, "genis tel-dg-kucuk");
                 TelDugme(y, Dil.L("1 saat sonra"), () =>
                 {
                     c.plannedOfflineAt = GameClock.I.TotalMinutes + 60f; phoneOfflineEdit = false;
                     EventManager.I.Notify(Dil.F("{0} {1}'da çevrimdışı olacak.", c.ShortName, Hm(c.plannedOfflineAt)));
-                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
+                }, PCard, Color.white, true, "genis tel-dg-kucuk");
                 y.SatirBitir();
                 y.SatirBasla();
                 TelDugme(y, Dil.L("2 saat sonra"), () =>
                 {
                     c.plannedOfflineAt = GameClock.I.TotalMinutes + 120f; phoneOfflineEdit = false;
                     EventManager.I.Notify(Dil.F("{0} {1}'da çevrimdışı olacak.", c.ShortName, Hm(c.plannedOfflineAt)));
-                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
+                }, PCard, Color.white, true, "genis tel-dg-kucuk");
                 TelDugme(y, c.plannedOfflineAt > 0f ? Dil.L("Planı kaldır") : Dil.L("Vazgeç"), () => { c.plannedOfflineAt = -1f; phoneOfflineEdit = false; },
-                         PCard, PDim, true, Dil.L("genis tel-dg-kucuk"));
+                         PCard, PDim, true, "genis tel-dg-kucuk");
                 y.SatirBitir();
             }
             TelCizgi(y);

@@ -184,10 +184,10 @@ namespace KuryeTycoon
             y.Cubuk(Dil.L("Memnuniyet"), o.memnuniyet / 100f, mc, $"{o.memnuniyet:0}/100");
             if (o.Kusgun) y.Uyari(Dil.F("Küs: {0} tarihine kadar paket göndermiyor.", GameClock.I.DateOf(o.kusBitis)));
             y.KutularBasla();
-            y.Kutu(Dil.L("Bugün"), $"{o.bugunTeslim} teslim", o.bugunGec > 0 ? Dil.F("{0} geç", o.bugunGec) : null);
+            y.Kutu(Dil.L("Bugün"), Dil.F("{0} teslim", o.bugunTeslim), o.bugunGec > 0 ? Dil.F("{0} geç", o.bugunGec) : null);
             y.Kutu(Dil.L("Teslim edilemeyen"), o.bugunKacan.ToString(), Dil.L("bugün"), o.bugunKacan > 0 ? U.Uyari : (Color?)null);
-            y.Kutu(Dil.L("Bütün ortaklar · dün"), $"{it.dunTeslim} paket", GameData.Ft(it.dunGelir));
-            y.Kutu(Dil.L("Toplam"), $"{it.toplamTeslim} paket", GameData.Ft(it.toplamGelir));
+            y.Kutu(Dil.L("Bütün ortaklar · dün"), Dil.F("{0} paket", it.dunTeslim), GameData.Ft(it.dunGelir));
+            y.Kutu(Dil.L("Toplam"), Dil.F("{0} paket", it.toplamTeslim), GameData.Ft(it.toplamGelir));
             y.KutularBitir();
         }
 
@@ -199,9 +199,9 @@ namespace KuryeTycoon
                     Dil.F("Paket başı {0} (3 km); dağıtılamayan paket için {1} ceza.", GameData.Ft(KargoAnlasmasi.Ucret(15)), GameData.Ft(KargoAnlasmasi.Ceza)));
             y.KutularBasla();
             y.Kutu(Dil.L("Bugün"), $"{k.bugunTeslim}/{k.BugunPlan}", Dil.F("çıkan {0}", k.BugunCikan));
-            y.Kutu(Dil.L("Dün"), $"{k.dunTeslim} teslim", k.dunKacan > 0 ? Dil.F("{0} kaçtı", k.dunKacan) : Dil.L("kaçan yok"), null, null, k.dunKacan > 0 ? U.Uyari : (Color?)null);
+            y.Kutu(Dil.L("Dün"), Dil.F("{0} teslim", k.dunTeslim), k.dunKacan > 0 ? Dil.F("{0} kaçtı", k.dunKacan) : Dil.L("kaçan yok"), null, null, k.dunKacan > 0 ? U.Uyari : (Color?)null);
             y.Kutu(Dil.L("Dünkü gelir"), GameData.Ft(k.dunGelir), k.dunCeza > 0 ? Dil.F("ceza −{0}", GameData.Ft(k.dunCeza)) : null);
-            y.Kutu(Dil.L("Toplam"), $"{k.toplamTeslim} paket", GameData.Ft(k.toplamGelir));
+            y.Kutu(Dil.L("Toplam"), Dil.F("{0} paket", k.toplamTeslim), GameData.Ft(k.toplamGelir));
             y.KutularBitir();
         }
 
@@ -289,10 +289,10 @@ namespace KuryeTycoon
             {
                 // v2 (u113): bina bilgisi kutularda
                 y.KutularBasla();
-                y.Kutu(Dil.L("Kat"), floors.ToString(), Addresses.Blocks(t) > 1 ? $"{Addresses.Blocks(t)} blok" : Dil.L("tek blok"));
+                y.Kutu(Dil.L("Kat"), floors.ToString(), Addresses.Blocks(t) > 1 ? Dil.F("{0} blok", Addresses.Blocks(t)) : Dil.L("tek blok"));
                 y.Kutu(Dil.L("Asansör"), Addresses.HasElevator(t) ? Dil.L("Var") : Dil.L("Yok"), Addresses.HasElevator(t) ? Dil.L("hızlı teslim") : "merdivenle",
                        null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
-                y.Kutu(Dil.L("Katta daire"), Addresses.FlatsPerFloor(t).ToString(), $"toplam {floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))}");
+                y.Kutu(Dil.L("Katta daire"), Addresses.FlatsPerFloor(t).ToString(), Dil.F("toplam {0}", floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))));
                 y.KutularBitir();
             }
             else y.Kucuk(Dil.F("{0} katlı bina · {1}{2} · katta {3} daire", floors, lift, blocks, Addresses.FlatsPerFloor(t)));

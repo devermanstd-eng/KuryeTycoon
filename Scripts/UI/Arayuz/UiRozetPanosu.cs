@@ -187,10 +187,10 @@ namespace KuryeTycoon
             U.Gecirgen(bilgi, "masa-ayrac");
             PanoSatir(bilgi, Dil.L("Döngü"), $"{v.dongu}.");
             PanoSatir(bilgi, Dil.L("İflas"), v.iflas.ToString());
-            PanoSatir(bilgi, Dil.L("Toplam kazanılan"), $"{v.toplamPuan} puan");
-            PanoSatir(bilgi, Dil.L("Harcanan"), $"{Tecrube.Harcanan} puan");
+            PanoSatir(bilgi, Dil.L("Toplam kazanılan"), Dil.F("{0} puan", v.toplamPuan));
+            PanoSatir(bilgi, Dil.L("Harcanan"), Dil.F("{0} puan", Tecrube.Harcanan));
             PanoSatir(bilgi, Dil.L("Faturalara ödenen"), Ft(v.toplamOdenen));
-            if (v.enIleriFatura > 0) PanoSatir(bilgi, Dil.L("En iyi döngü"), $"{v.enIleriFatura} fatura");
+            if (v.enIleriFatura > 0) PanoSatir(bilgi, Dil.L("En iyi döngü"), Dil.F("{0} fatura", v.enIleriFatura));
 
             // Alt: solda geri al (iki tıkla), sağda kuruluma geç
             var alt = U.Gecirgen(panoPerde, "pano-alt");

@@ -192,7 +192,7 @@ namespace KuryeTycoon
             BkYildiz(y, Dil.L("Nezaket"), CareStars(c.politeness), Dil.L("müşteriler daha yüksek puan verir."));
             BkYildiz(y, Dil.L("Dayanıklılık"), StaminaStars(c.stamina), Dil.L("geç yorulur, kapıya ve kata daha çabuk çıkar."));
             y.Bosluk(4);
-            y.KV(Dil.L("Aynı anda"), $"{c.EffectiveCapacity} paket");
+            y.KV(Dil.L("Aynı anda"), Dil.F("{0} paket", c.EffectiveCapacity));
             y.Kucuk(Dil.F("Seçicilik: {0}", c.PickinessText));
             y.Kucuk(MoralEtkisi.Aciklama(c));
             y.Bitir();
@@ -239,7 +239,7 @@ namespace KuryeTycoon
             y.Yazi("PERFORMANS", "bk-baslik");
             y.KV(Dil.L("Bugün"), Dil.F("{0} teslimat · {1}", c.deliveriesToday, Ft(c.earnedToday)));
             y.KV(Dil.L("Bu hafta"), Dil.F("{0} teslimat · {1}", c.weekDeliveries, Ft(c.earnedWeek)));
-            y.KV(Dil.L("Toplam"), $"{c.deliveries} teslimat");
+            y.KV(Dil.L("Toplam"), Dil.F("{0} teslimat", c.deliveries));
             y.KV(Dil.L("Km"), Dil.F("bugün {0:0} · hafta {1:0}", c.kmToday, c.kmWeek));
             var camp = CampaignManager.I;
             if (camp != null && camp.weeklyChallenge && !c.weeklyRewardClaimed)

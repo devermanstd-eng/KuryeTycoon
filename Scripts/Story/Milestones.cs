@@ -67,7 +67,7 @@ namespace KuryeTycoon
             Defs.Add(new MilestoneDef
             {
                 id = id, card = card, reward = reward, reputation = reputation,
-                title = target == 1 ? Dil.L("İlk teslimat") : $"{N(target)} teslimat",
+                title = target == 1 ? Dil.L("İlk teslimat") : Dil.F("{0} teslimat", N(target)),
                 text = target == 1
                     ? Dil.L("Şirketin ilk siparişini teslim etti. Her büyük şirket bir paketle başlar.")
                     : Dil.F("Şirketin toplam {0} siparişi teslim etti.", N(target)),
@@ -81,7 +81,7 @@ namespace KuryeTycoon
             Defs.Add(new MilestoneDef
             {
                 id = id, card = true, reward = reward,
-                title = $"{target} kurye",
+                title = Dil.F("{0} kurye", target),
                 text = Dil.F("Ekibinde aynı anda {0} kurye çalışıyor.", target),
                 reached = () => CourierCount >= target,
                 progress = () => $"{Mathf.Min(CourierCount, target)} / {target}"

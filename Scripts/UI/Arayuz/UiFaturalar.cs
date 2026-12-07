@@ -42,7 +42,7 @@ namespace KuryeTycoon
             if (f.Ozgur)
                 y.Kutu(Dil.L("Biriken işletme gideri"), Ft(f.BirikenIsletme), Dil.F("fatura {0} gün sonra", Mathf.Max(0, f.SonrakiIsletmeGunu - GameClock.I.CompanyDay)), null,
                        Dil.L("Kira, abonelikler, sigorta ve işletme kalemleri her gece gidere yazılır (kâr ve vergi aynı) ama kasadan haftalık faturayla çıkar."));
-            y.Kutu(Dil.L("Bu döngüde ödenen"), Ft(f.OdenenDongu), $"{f.OdenenSayi} fatura", null,
+            y.Kutu(Dil.L("Bu döngüde ödenen"), Ft(f.OdenenDongu), Dil.F("{0} fatura", f.OdenenSayi), null,
                    Dil.L("Banka kredisi taksitleri dahil. İflas ya da satışta tecrübe puanına çevrilir (tam 50 €'lar)."));
             y.Kutu(Dil.L("Bekleyen tecrübe"), $"+{f.BekleyenTecrube}", Dil.F("kalıcı: {0} · {1}. döngü", Tecrube.Veri.puan, Tecrube.Veri.dongu), U.Iyi,
                    Dil.L("İflas ya da satışta kalıcı olur. Cepte kalan para sayılmaz."));

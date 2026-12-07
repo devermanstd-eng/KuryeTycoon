@@ -250,11 +250,11 @@ namespace KuryeTycoon
                 if (o.ekspres) bilgi.Add(Dil.F("{0:0} dk sözü: {1:0} dk kaldı", HizmetSeviyeleri.EkspresSoz, Mathf.Max(0f, o.deadlineAt - now)));
                 if (bekletiliyor) bilgi.Add(Dil.L("saati gelince atanır"));
                 if (o.IsHeavy) bilgi.Add(Dil.L("ağır: araba"));
-                else if (!GameData.Vehicles[0].Ulasir(o.distance)) bilgi.Add($"uzak: {GameData.MenzilIcinArac(o.distance)}");
+                else if (!GameData.Vehicles[0].Ulasir(o.distance)) bilgi.Add(Dil.F("uzak: {0}", GameData.MenzilIcinArac(o.distance)));
                 if (o.cashPay) bilgi.Add("nakit");
                 if (o.dolap) bilgi.Add("dolaba");
                 if (o.UsesStairs && o.floor >= 4) bilgi.Add(Dil.F("{0}. kat merdiven", o.floor));
-                if (o.priceDeclines > 0) bilgi.Add($"{o.priceDeclines} red");
+                if (o.priceDeclines > 0) bilgi.Add(Dil.F("{0} red", o.priceDeclines));
                 U.Metin(s.alt, string.Join(" · ", bilgi));
                 U.Metin(s.tutar, Ft(o.CompanyIncome));
 

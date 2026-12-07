@@ -202,7 +202,7 @@ namespace KuryeTycoon
                 if (notify) EventManager.I.Notify(Dil.F("{0}: {1} için stok alınamadı, serbest kasa yetersiz.", StoreName, AisleNames[a]));
                 return 0;
             }
-            EconomyManager.I.Spend(want, $"{StoreName} stok: {AisleNames[a]}", ExpenseCategory.Stok);
+            EconomyManager.I.Spend(want, Dil.F("{0} stok: {1}", StoreName, AisleNames[a]), ExpenseCategory.Stok);
             stock[a] += want;
             UpdateWeight();
             return want;
@@ -299,7 +299,7 @@ namespace KuryeTycoon
 
             if (ordersToday > 0 || lostToday > 0)
                 EventManager.I.Notify(Dil.F("{0} dün: {1} sipariş, satış {2}, brüt kâr {3}, ", StoreName, ordersToday, GameData.Ft(salesToday), GameData.Ft(profitToday)) +
-                                      $"gider {GameData.Ft(cost)}" + (spoil > 0 ? Dil.F(", bozulan taze ürün {0}", GameData.Ft(spoil)) : "") +
+                                      Dil.F("gider {0}", GameData.Ft(cost)) + (spoil > 0 ? Dil.F(", bozulan taze ürün {0}", GameData.Ft(spoil)) : "") +
                                       (lostToday > 0 ? Dil.F(", stok yüzünden kaçan {0}", lostToday) : "") + ".");
             ordersToday = lostToday = 0;
             salesToday = profitToday = 0;

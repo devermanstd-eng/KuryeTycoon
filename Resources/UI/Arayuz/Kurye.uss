@@ -2523,3 +2523,23 @@ Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
 .test-serit-dugmeler { flex-direction: row; flex-shrink: 0; margin-left: 10px; }
 .test-serit-dugme { height: 38px; padding: 0 12px; margin: 0 0 0 6px; font-size: 15px; border-radius: 6px; border-width: 0; background-color: rgb(58, 62, 74); color: rgb(240, 242, 248); }
 .test-serit-dugme:hover { background-color: rgb(80, 86, 102); }
+
+/* u165: dil seçimi (Ayarlar > Dil · Language): bayrak + dilin kendi adı */
+.dil-secim { flex-direction: row; flex-wrap: wrap; margin: 4px 0 6px 0; }
+.dil-kart {
+    flex-direction: row;
+    align-items: center;
+    width: 172px;
+    height: 36px;
+    margin: 0 6px 6px 0;
+    padding: 0 10px 0 6px;
+    border-radius: 9px;
+    border-width: 1.5px;
+    border-color: var(--kenar);
+    background-color: var(--ton-04);
+}
+.dil-kart:hover { background-color: var(--ton-07); }
+.dil-kart.dil-secili { background-color: var(--ton-1); border-width: 2px; }
+.dil-bayrak { width: 30px; height: 20px; margin-right: 9px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.dil-ad { font-size: 13px; color: var(--yazi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.dil-kart.dil-secili > .dil-ad { -unity-font-style: bold; }
