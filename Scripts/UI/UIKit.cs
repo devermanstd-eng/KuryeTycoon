@@ -68,43 +68,6 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- bölüm başlığı
 
 
-        /// <summary>Pencerenin kaydırılan içerik alanı (başlık çubuğunun altı).</summary>
-        Rect WindowContentRect(float sh)
-        {
-            var w = WindowRect(sh);
-            float hh = WindowHeaderHeight();
-            return new Rect(w.x + 12f, w.y + hh + 8f, w.width - 24f, w.height - hh - 16f);
-        }
-
-        // ---------------------------------------------------------------- durum etiketleri
-
-        readonly List<(string text, Color color)> chips = new List<(string, Color)>();
-
-        /// <summary>Etiket ekler (uzun metin kısaltılır: etiket tek satır kalmalı).</summary>
-        void Chip(string text, Color color)
-        {
-            if (string.IsNullOrEmpty(text)) return;
-            // Uzun durum yazısı ("Çevrimdışı: Geçimini kuryelikten sağlıyor, ...") kısalır: iki noktadan öncesi kalır
-            if (text.Length > 30)
-            {
-                int k = text.IndexOf(": ", System.StringComparison.Ordinal);
-                text = k >= 4 && k <= 26 ? text.Substring(0, k) : text.Substring(0, 28).TrimEnd() + "…";
-            }
-            chips.Add((text, color));
-        }
-
-        // ---------------------------------------------------------------- anahtar / değer
-
-        void KV(string key, string value, Color? valueColor = null)
-        {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(key, kitKey);
-            GUILayout.FlexibleSpace();
-            kitVal.normal.textColor = UITheme.Yazi(valueColor ?? UITheme.Text);
-            GUILayout.Label(value, kitVal);
-            GUILayout.EndHorizontal();
-        }
-
         static Color MoneyColor(long v) => v > 0 ? UITheme.Good : v < 0 ? UITheme.Bad : UITheme.Text;
 
         /// <summary>"Ebeveyn (çocuklar okuldayken...)" → "Ebeveyn": etiketlerde parantez açıklaması yer kaplamasın.</summary>

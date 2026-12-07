@@ -496,51 +496,8 @@ namespace KuryeTycoon
         bool showMilestones;
 
         int financePage;   // 0 özet, 1 ödemeler, 2 vergi, 3 hareketler, 4 diğer
-
-        void Stats(PeriodStats s)
-        {
-            // 1) Teslimatlardan kalan
-            GUILayout.Label($"Teslimat: {s.deliveries} paket", small);
-            GUILayout.Label($"  + Komisyon {Ft(s.commission)}  + Teslimat ücreti {Ft(s.fees)}", small);
-            GUILayout.Label($"  − Kurye ödemeleri {Ft(s.courierPay)}" + (s.boosts > 0 ? $"  − Boost {Ft(s.boosts)}" : ""), small);
-            GUILayout.Label($"Teslimat kârı: {Ft(s.DeliveryProfit)}" +
-                            (s.deliveries > 0 ? $" (paket başı {Ft(s.DeliveryProfit / s.deliveries)})" : ""), label);
-
-            // 2) Yatırımlar ve sabit giderler
-            long others = s.OtherExpenses + s.rewards;
-            if (others > 0 || s.otherIncome > 0)
-            {
-                string list = "";
-                for (int i = 0; i < s.byCategory.Length; i++)
-                    if (s.byCategory[i] > 0) list += (list.Length > 0 ? ", " : "") + $"{PeriodStats.CategoryNames[i]} {Ft(s.byCategory[i])}";
-                if (s.rewards > 0) list += (list.Length > 0 ? ", " : "") + $"Hedef ödülleri {Ft(s.rewards)}";
-                GUILayout.Label($"Yatırım ve diğer giderler: −{Ft(others)}", label);
-                if (list.Length > 0) GUILayout.Label("  " + list, small);
-                if (s.otherIncome > 0) GUILayout.Label($"  + Diğer gelir (ödüller, sigorta komisyonu, kesintiler) {Ft(s.otherIncome)}", small);
-            }
-
-            // 3) Sonuç
-            if (s.penalties > 0) GUILayout.Label($"Cezalar (vergiden düşülmez): −{Ft(s.penalties)}", warn);
-            KV("Net kâr", Ft(s.Profit - s.penalties), MoneyColor(s.Profit - s.penalties));
-        }
-
         int settingsPage;   // 0 oyun, 1 ekonomi, 2 harita, 3 gelişmiş (Ayarlar penceresi: Arayuz/UiAyarlar.cs)
 
-        void Bar(string name, float v, Color c) => Bar(name, v, c, $"%{v * 100f:0}");
-
-        void Bar(string name, float v, Color c, string valueText)
-        {
-            GUILayout.BeginHorizontal();
-            if (!string.IsNullOrEmpty(name)) GUILayout.Label(name, small, GUILayout.Width(70));
-            Rect r = GUILayoutUtility.GetRect(100, 16, GUILayout.ExpandWidth(true));
-            r.y += 4;
-            r.height = 8;
-            UITheme.Box(r, new Color(0f, 0f, 0f, 0.45f), 4f);
-            float fw = r.width * Mathf.Clamp01(v);
-            if (fw > 1f) UITheme.Box(new Rect(r.x, r.y, Mathf.Max(8f, fw), r.height), c, 4f);
-            GUILayout.Label(valueText, small, GUILayout.Width(52));
-            GUILayout.EndHorizontal();
-        }
 
         GameEvent olayAyrintiFor;
         bool olayAyrintiAcik;

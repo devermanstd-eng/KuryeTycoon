@@ -2516,3 +2516,10 @@ Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
 .fps-iyi { color: rgb(120, 220, 140); }
 .fps-orta { color: rgb(245, 200, 90); }
 .fps-kotu { color: rgb(255, 110, 100); }
+
+/* u162: otomatik test şeridi (TestModu, eskiden OnGUI) */
+.test-serit { position: absolute; top: 72px; left: 50%; translate: -50% 0; width: 860px; max-width: 96%; flex-direction: row; align-items: center; padding: 8px 12px; border-radius: 8px; background-color: rgba(13, 13, 18, 0.86); }
+.test-serit-yazi { flex-grow: 1; flex-shrink: 1; color: rgb(255, 255, 255); font-size: 17px; white-space: normal; margin: 0; padding: 0; }
+.test-serit-dugmeler { flex-direction: row; flex-shrink: 0; margin-left: 10px; }
+.test-serit-dugme { height: 38px; padding: 0 12px; margin: 0 0 0 6px; font-size: 15px; border-radius: 6px; border-width: 0; background-color: rgb(58, 62, 74); color: rgb(240, 242, 248); }
+.test-serit-dugme:hover { background-color: rgb(80, 86, 102); }

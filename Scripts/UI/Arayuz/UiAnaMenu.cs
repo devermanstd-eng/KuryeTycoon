@@ -247,9 +247,7 @@ namespace KuryeTycoon
                 kurKayitImza = null;
             });
             y.Bolum("Ses");
-            y.Onay("Sesler (teslimat, bildirim, kilometre taşı)", GameSounds.Enabled, v => GameSounds.Enabled = v);
-            if (GameSounds.Enabled)
-                y.Kaydirici("Ses seviyesi", GameSounds.Volume, 0f, 1f, $"%{GameSounds.Volume * 100f:0}", v => GameSounds.Volume = v);
+            SesAyarlari(y, false);
 
             y.Bolum("Ekran");
             y.Kucuk("Ekran modu");

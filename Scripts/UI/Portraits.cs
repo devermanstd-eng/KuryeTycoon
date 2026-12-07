@@ -60,22 +60,6 @@ namespace KuryeTycoon
         /// <summary>Moral (0–1) → ifade: 0 üzgün, 1 düz, 2 gülümsüyor.</summary>
         public static int MoodOf(float morale) => morale < 0.35f ? 0 : morale < 0.7f ? 1 : 2;
 
-        /// <summary>Profil resmini çizer. shirt null ise kişinin kendi kıyafet rengi.</summary>
-        public static void Draw(Rect r, string seed, int mood, Color? shirt = null)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            var tex = Get(seed ?? "", mood, shirt);
-            if (tex == null)
-            {
-                UITheme.Box(r, Backs[Hash(seed ?? "") % (uint)Backs.Length], r.width * 0.16f);
-                return;
-            }
-            var old = GUI.color;
-            GUI.color = Color.white;
-            GUI.DrawTexture(r, tex, ScaleMode.ScaleToFit, true);
-            GUI.color = old;
-        }
-
         /// <summary>Profil resmi dokusu (UI Toolkit için). Bu karede üretim sınırı dolduysa null: bir sonraki yenilemede gelir.</summary>
         public static Texture2D Doku(string seed, int mood, Color? shirt = null) => Get(seed ?? "", mood, shirt);
 

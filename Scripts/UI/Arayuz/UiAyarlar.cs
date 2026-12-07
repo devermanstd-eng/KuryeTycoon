@@ -80,12 +80,7 @@ namespace KuryeTycoon
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
                 y.Onay("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)", PushMapSetting, v => PushMapSetting = v);
                 y.Onay("Haritada teslimat kârını göster (uçan \"+0,88 €\" yazıları)", ShowPopsSetting, v => ShowPopsSetting = v);
-                y.Onay("Sesler (teslimat, bildirim, kilometre taşı)", GameSounds.Enabled, v => GameSounds.Enabled = v);
-                if (GameSounds.Enabled)
-                {
-                    y.Kaydirici("Ses seviyesi", GameSounds.Volume, 0f, 1f, $"%{GameSounds.Volume * 100f:0}", v => GameSounds.Volume = v);
-                    y.Dugme("Sesi dene", () => GameSounds.Play(Sfx.Iyi), true, "kucuk-dg");
-                }
+                SesAyarlari(y, true);
                 y.Onay("Açıklamaları \"?\" balonu yerine hep açık göster (Kayıtlar)", ShowAllDetails, v => ShowAllDetails = v);
                 y.Onay("Bütün menüleri baştan aç (deneyimli oyuncular için)", Guide.AllMenusSetting, v => Guide.AllMenusSetting = v);
                 var g = Guide.I;
@@ -350,5 +345,25 @@ namespace KuryeTycoon
 
         /// <summary>u153: ayar değişince şehir yükleme ekranının arkasında yeniden kurulur (City3D.PerdeliYenidenKur).</summary>
         static void SehriYenidenKur() { if (City3D.I != null) City3D.I.PerdeliYenidenKur(); }
+
+        /// <summary>
+        /// u162: üç ses kanalı (müzik, şehir ve hava sesleri, efektler): açık/kapalı + seviye. Ayarlar penceresi ve ana menü Ayarlar'ı
+        /// aynı satırları kullanır. dene = true: efektler için "Sesi dene" düğmesi.
+        /// </summary>
+        static void SesAyarlari(Yazici y, bool dene)
+        {
+            y.Onay("Müzik", Muzik.Acik, v => Muzik.Acik = v);
+            if (Muzik.Acik)
+                y.Kaydirici("Müzik seviyesi", Muzik.Seviye, 0f, 1f, $"%{Muzik.Seviye * 100f:0}", v => Muzik.Seviye = v);
+            y.Onay("Şehir ve hava sesleri (trafik, yağmur, rüzgâr, kuşlar, cırcır böcekleri)", OrtamSesleri.Acik, v => OrtamSesleri.Acik = v);
+            if (OrtamSesleri.Acik)
+                y.Kaydirici("Şehir sesi seviyesi", OrtamSesleri.Seviye, 0f, 1f, $"%{OrtamSesleri.Seviye * 100f:0}", v => OrtamSesleri.Seviye = v);
+            y.Onay("Efekt sesleri (tıklama, satın alma, teslimat, bildirim)", GameSounds.Enabled, v => GameSounds.Enabled = v);
+            if (GameSounds.Enabled)
+            {
+                y.Kaydirici("Efekt seviyesi", GameSounds.Volume, 0f, 1f, $"%{GameSounds.Volume * 100f:0}", v => GameSounds.Volume = v);
+                if (dene) y.Dugme("Sesi dene", () => GameSounds.Play(Sfx.SatinAl), true, "kucuk-dg");
+            }
+        }
     }
 }

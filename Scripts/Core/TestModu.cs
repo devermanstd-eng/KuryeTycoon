@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace KuryeTycoon
 {
@@ -161,6 +162,7 @@ namespace KuryeTycoon
             Application.logMessageReceived -= OnLog;
             Kapat();
             Application.runInBackground = eskiArkaPlan;
+            if (seritBelge != null && seritBelge.panelSettings != null) Destroy(seritBelge.panelSettings);   // u162
             if (I == this) { I = null; Aktif = false; }
         }
 
@@ -181,6 +183,7 @@ namespace KuryeTycoon
 
         void Update()
         {
+            SeritGuncelle();   // u162: üst şerit (UI Toolkit)
             if (bitti || GameBootstrap.I == null || !GameBootstrap.I.Started) return;
             var clk = GameClock.I;
 
@@ -1029,42 +1032,75 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ üst şerit
 
-        GUIStyle seritYazi;
+        // u162: eskiden OnGUI ile çiziliyordu (IMGUI her zaman UI Toolkit'in üstünde, kurallar yeni OnGUI çizimini yasaklıyor).
+        // Artık kendi UIDocument'ında (oyun arayüzünün üstünde, yükleme perdesinin altında). Görünüm: Kurye.uss "test-serit*".
+        UIDocument seritBelge;
+        VisualElement serit;
+        Label seritYazi;
+        Button seritBitir, seritKlasor, seritMenu;
+        float seritSonYenileme;
 
-        void OnGUI()
+        void SeritKur()
         {
-            if (mesgul || GameBootstrap.I == null || !GameBootstrap.I.Started) return;   // ekran görüntüsüne girmesin
-            GUI.depth = -100;
-            float s = Mathf.Clamp(Screen.height / 900f, 0.8f, 2f);
-            var eskiMatris = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
-            float sw = Screen.width / s;
-            if (seritYazi == null)
-                seritYazi = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, normal = { textColor = Color.white } };
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.name = "Kurye test şeridi";
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 1f;
+            panel.sortingOrder = 900;
+            panel.clearColor = false;
+            var tema = Resources.Load<ThemeStyleSheet>("UI/Arayuz/Tema");
+            if (tema != null) panel.themeStyleSheet = tema;
+            var go = new GameObject("Test şeridi (UI Toolkit)");
+            go.SetActive(false);
+            go.transform.SetParent(transform, false);
+            seritBelge = go.AddComponent<UIDocument>();
+            seritBelge.panelSettings = panel;
+            go.SetActive(true);
 
-            float w = Mathf.Min(620f, sw - 20f);
-            var r = new Rect((sw - w) / 2f, 52f, w, bitti ? 92f : 58f);
-            var eskiRenk = GUI.color;
-            GUI.color = new Color(0.05f, 0.05f, 0.07f, 0.85f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
-            GUI.color = eskiRenk;
+            var kok = seritBelge.rootVisualElement;
+            kok.pickingMode = PickingMode.Ignore;
+            var uss = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
+            if (uss != null) kok.styleSheets.Add(uss);
+            serit = new VisualElement();
+            serit.AddToClassList("test-serit");
+            kok.Add(serit);
+            seritYazi = new Label();
+            seritYazi.AddToClassList("test-serit-yazi");
+            serit.Add(seritYazi);
+            var dugmeler = new VisualElement();
+            dugmeler.AddToClassList("test-serit-dugmeler");
+            serit.Add(dugmeler);
+            seritBitir = Dugme(dugmeler, "Testi şimdi bitir", () => Bitir("elle bitirildi"));
+            seritKlasor = Dugme(dugmeler, "Klasörü aç", KlasoruAc);
+            seritMenu = Dugme(dugmeler, "Ana menüye dön", GameBootstrap.Restart);
+        }
 
+        static Button Dugme(VisualElement ust, string metin, System.Action tik)
+        {
+            var d = new Button(tik) { text = metin };
+            d.AddToClassList("test-serit-dugme");
+            ust.Add(d);
+            return d;
+        }
+
+        /// <summary>Şeridi günceller (saniyede 4 kez). Ekran görüntüsü alınırken ve oyun başlamamışken gizli.</summary>
+        void SeritGuncelle()
+        {
+            bool goster = !Ekransiz && !mesgul && GameBootstrap.I != null && GameBootstrap.I.Started;
+            if (serit == null) { if (!goster) return; SeritKur(); }
+            serit.style.display = goster ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!goster || Time.unscaledTime - seritSonYenileme < 0.25f) return;
+            seritSonYenileme = Time.unscaledTime;
             var clk = GameClock.I;
-            if (!bitti)
-            {
-                GUI.Label(new Rect(r.x + 10, r.y + 6, w - 150, 46),
-                    $"OTOMATİK TEST · {Mathf.Min(clk.CompanyDay, HedefGun)}/{HedefGun}. gün · {clk.SpeedMultiplier:0}× · kasa {Ft(EconomyManager.I.money)}\n" +
-                    $"kart {kartToplam} · bot eylemi {Toplam(eylemSayisi)} · hata {hataToplam} · kayıt kapalı", seritYazi);
-                if (GUI.Button(new Rect(r.xMax - 132, r.y + 14, 122, 30), "Testi şimdi bitir")) Bitir("elle bitirildi");
-            }
-            else
-            {
-                GUI.Label(new Rect(r.x + 10, r.y + 6, w - 20, 50),
-                    $"Test bitti ({bitisNedeni}). Gönderilecek dosya:\n{(string.IsNullOrEmpty(zipYolu) ? klasor : zipYolu)}", seritYazi);
-                if (GUI.Button(new Rect(r.x + 10, r.y + 56, 130, 28), "Klasörü aç")) KlasoruAc();
-                if (GUI.Button(new Rect(r.x + 150, r.y + 56, 150, 28), "Ana menüye dön")) GameBootstrap.Restart();
-            }
-            GUI.matrix = eskiMatris;
+            seritYazi.text = !bitti
+                ? $"OTOMATİK TEST · {Mathf.Min(clk.CompanyDay, HedefGun)}/{HedefGun}. gün · {clk.SpeedMultiplier:0}× · kasa {Ft(EconomyManager.I.money)}\n" +
+                  $"kart {kartToplam} · bot eylemi {Toplam(eylemSayisi)} · hata {hataToplam} · kayıt kapalı"
+                : $"Test bitti ({bitisNedeni}). Gönderilecek dosya:\n{(string.IsNullOrEmpty(zipYolu) ? klasor : zipYolu)}";
+            seritBitir.style.display = bitti ? DisplayStyle.None : DisplayStyle.Flex;
+            seritKlasor.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
+            seritMenu.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         /// <summary>Özetin "Sonsuz büyüme" satırı (u68): dükkan seviyeleri, filo merkezleri, müdürler ve oyuncuya gelen kart yükü.</summary>

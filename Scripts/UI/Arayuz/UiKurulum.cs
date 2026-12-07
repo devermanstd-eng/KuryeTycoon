@@ -155,6 +155,7 @@ namespace KuryeTycoon
         {
             var root = kurulumDoc.rootVisualElement;
             if (root == null) return false;
+            GameSounds.ButonSesiBagla(root);   // u162: düğme tıklama sesi
             var stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (stil != null) root.styleSheets.Add(stil);
             else Debug.LogError("Arayüz stili bulunamadı: Resources/UI/Arayuz/Kurye.uss");

@@ -69,27 +69,6 @@ namespace KuryeTycoon
             return t;
         }
 
-        /// <summary>Simgeyi verilen renkte çizer. Kâğıt temada elle çizilmiş renkli simge kendi renkleriyle çizilir (saydamlık korunur).</summary>
-        public static void Draw(Rect r, Kind k, Color c)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            var old = GUI.color;
-            var gp = Renkli(k);
-            if (gp != null)
-            {
-                GUI.color = new Color(old.r, old.g, old.b, old.a * c.a);
-                // Çizim kenar boşluğu bırakır: biraz büyütülerek eski simgeyle aynı boyda görünür
-                float g = r.width * 0.08f;
-                GUI.DrawTexture(new Rect(r.x - g, r.y - g, r.width + 2 * g, r.height + 2 * g), gp, ScaleMode.ScaleToFit, true);
-            }
-            else
-            {
-                GUI.color = c;
-                GUI.DrawTexture(r, Get(k), ScaleMode.ScaleToFit, true);
-            }
-            GUI.color = old;
-        }
-
         static Texture2D Rasterize(Func<Vector2, float> sdf)
         {
             var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, true)
