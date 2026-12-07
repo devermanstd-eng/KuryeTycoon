@@ -94,7 +94,10 @@ namespace KuryeTycoon
                 // adımda ~×1,4–1,75 büyüyen düz bir eğri: 32: 1 → 1,4 M, 45: 3 → 2,2 M, 60: 2,4 → 3,2 M, 80: 8 → 5,6 M,
                 // 100: 14 → 9 M, 125: 24 → 14 M, 150: 70 → 24 M, 180: 120 → 40 M (125'ten sonra 70 M'lik duvar 40 günlük ölü dönem
                 // yapardı; B ve C yatırım turları 60. ve 85. günden sonra gelir, 100 ve 150'yi hızlandırır).
-                costs = new[] { 80000, 200000, 1000000, 1400000, 2200000, 3200000, 5600000, 9000000, 14000000, 24000000, 40000000 },
+                // 07.12 (u162, toplu test u161, 5 şehir × 60 gün, 32×): 22: 2–4, 32: 7–24 (ort. 15,6), 45: 2–10 (ort. 6,8), 60: 8–17 gün.
+                // 22'yi 32 Industry & Campus açılınca hemen alınıyordu, 45 pahalı kaldığından 32'de yığılıyordu, 60 ucuz kaldığından 45 kısa
+                // sürüyordu. Yük 45'ten 32 ve 60'a: 32: 1,4 → 1,8 M, 45: 2,2 → 1,9 M, 60: 3,2 → 3,8 M.
+                costs = new[] { 80000, 200000, 1000000, 1800000, 1900000, 3800000, 5600000, 9000000, 14000000, 24000000, 40000000 },
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
                 levelNames = new[] { "Başlangıç", "Büyüme", "Profesyonel", "Bölgesel", "Şehir", "Metropol", "Kurumsal", "Kurumsal+",
                                      "Büyük şehir", "Büyük şehir+", "Bölge lideri", "Pazar lideri" },
