@@ -73,6 +73,7 @@ namespace KuryeTycoon
         public static T Tikla<T>(T e, Action tik) where T : VisualElement
         {
             e.pickingMode = PickingMode.Position;
+            e.AddToClassList(GameSounds.TiklanirSinifi);   // u163: tıklama sesi (GameSounds.ButonSesiBagla)
             e.RegisterCallback<ClickEvent>(ev =>
             {
                 if (ev.button != 0) return;

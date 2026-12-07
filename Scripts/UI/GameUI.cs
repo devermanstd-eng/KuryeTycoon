@@ -91,6 +91,7 @@ namespace KuryeTycoon
         {
             UpdateMenuGroups();   // yeni açılan sekmeler, son bakılan sekme
             UpdateTutorial();
+            SesDurumIzle();       // u163: pencere açılıp kapanınca, karar kartı gelince ses (Arayuz/UiSesler.cs)
             // Harita kamerası sol panel ve üst bar dışındaki alana çizer (yakınlaştırma/kaydırma MapCamera'da).
             // Pencere açıkken harita pencerenin sağına kayar (Ayarlar'dan kapatılırsa pencere haritanın üstünde yüzer).
             if (MapCamera.I == null) return;
