@@ -3,6 +3,7 @@ rem Kurye Tycoon - Toplu simulasyon (Windows). Mac surumu: Tools/toplu_test.sh (
 rem Unity KAPALIYKEN cift tikla ya da komut satirindan:
 rem   toplu_test.bat                 hepsi, 32x (denge onayi), Klasik 60 gun
 rem   toplu_test.bat 64 tohum 120    hiz, secim (hepsi / tohum / senaryo), gun
+rem   Unity icinden: Kurye Tycoon > Toplu test baslat (Unity kapanir)  ->  toplu_test.bat 32 hepsi 60 bekle
 rem Rapor: <proje>\TopluTest\toplu_TARIH\toplu_ozet.txt. Hepsi birkac saat surer; bilgisayar uyumasin.
 chcp 65001 >nul
 setlocal EnableDelayedExpansion
@@ -35,7 +36,14 @@ if not exist "%UNITY%" (
   pause & exit /b 2
 )
 
-rem 3) Unity acik mi (ayni proje iki kez acilamaz)
+rem 3) Unity acik mi (ayni proje iki kez acilamaz). u160: 4. arguman "bekle" ise (Unity menusunden baslatildi) Unity'nin
+rem    kapanmasi en cok 3 dakika beklenir.
+if /i "%~4"=="bekle" (
+  for /l %%W in (1,1,36) do (
+    tasklist /fi "imagename eq Unity.exe" 2>nul | find /i "Unity.exe" >nul
+    if not errorlevel 1 timeout /t 5 /nobreak >nul
+  )
+)
 tasklist /fi "imagename eq Unity.exe" 2>nul | find /i "Unity.exe" >nul
 if not errorlevel 1 (
   echo HATA: Unity acik. Once Unity editorunu kapat, sonra yeniden calistir.
