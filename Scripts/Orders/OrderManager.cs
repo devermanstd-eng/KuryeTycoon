@@ -103,6 +103,15 @@ namespace KuryeTycoon
 
         void Awake() { I = this; }
 
+        /// <summary>u165: müşteri notu "kapıya bırakın" türündense temassız teslimat. Sözcükler dil tablosundan (§ satırı); notlar çevrilmiş gelir.</summary>
+        static bool NotTemassiz(string not)
+        {
+            if (string.IsNullOrEmpty(not)) return false;
+            string m = not.ToLowerInvariant();
+            foreach (var x in Dil.Sozcukler("§not-temassız: bırakın|leave it|leave at")) if (m.Contains(x)) return true;
+            return false;
+        }
+
         bool eczaneUyarildiBugun;
 
         public void Init()
@@ -587,7 +596,7 @@ namespace KuryeTycoon
                 o.cashPay = false;
             }
             // Temassız teslimat: kartla ödenen siparişlerin ~%22'si (not "kapıya bırakın" diyorsa her zaman)
-            o.noContact = !o.cashPay && !o.eczane && (Random.value < 0.22f || o.customerNote.Contains(Dil.L("bırakın")) || o.noteTranslation.Contains(Dil.L("bırakın")));
+            o.noContact = !o.cashPay && !o.eczane && (Random.value < 0.22f || NotTemassiz(o.customerNote) || NotTemassiz(o.noteTranslation));
             if (o.eczane) { o.customerNote = Dil.L("Kimlik/PIN ile teslim: kapıda bekleyin."); o.noteTranslation = ""; }
             // Paket dolabı: müşteri siparişi mahalledeki dolaptan alır (kat, asansör, kapı kodu, evde yok derdi yok)
             if (!o.cashPay && !o.eczane && UpgradeManager.I != null && Random.value < UpgradeManager.I.DolapOrani)

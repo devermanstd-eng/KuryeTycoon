@@ -2388,6 +2388,7 @@ Scripts/UI/Toasts.cs	§bildirim-mesaj: mesaj —
 Scripts/UI/Toasts.cs	§bildirim-bilgi: ipucu:|şehir etkinliği|şehir:
 Scripts/UI/Toasts.cs	§bildirim-çok-kötü: kötü yorum viral|raflar boş
 Scripts/UI/Toasts.cs	§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül
+Scripts/UI/Toasts.cs	§boost: boost
 Scripts/UI/Toasts.cs	§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip
 Scripts/UI/Tutorial.cs	Hoş geldin! Kısa bir tur
 Scripts/UI/Tutorial.cs	Haritadaki noktalar kuryelerin, simgeler sözleşmeli dükkanların. Siparişler kendiliğinden gelir ve 
@@ -4740,6 +4741,7 @@ Scripts/Orders/OrderManager.cs	"Otomatik atama" anahtarı; istediğin zaman kapa
 Scripts/Orders/OrderManager.cs	kilit açıldı
 Scripts/Orders/OrderManager.cs	Otomatik atamayı aç
 Scripts/Orders/OrderManager.cs	Şimdilik elle devam
+Scripts/Orders/OrderManager.cs	§not-temassız: bırakın|leave it|leave at
 Scripts/Orders/OrderManager.cs	{0} müşteriye kendisi ulaştı ve doğru adresi öğrendi (#{1}).
 Scripts/Orders/OrderManager.cs	#{0} müşterisi birkaç dakika sonra geldi, sipariş teslim edildi.
 Scripts/Orders/OrderManager.cs	#{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı 
@@ -4750,7 +4752,6 @@ Scripts/Orders/OrderManager.cs	{0}'dan {1} ağır sipariş geldi ama arabalı ku
 Scripts/Orders/OrderManager.cs	{0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.
 Scripts/Orders/OrderManager.cs	{0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok 
 Scripts/Orders/OrderManager.cs	({0} gerekli), kaçtı. İtibar biraz düştü. Menzil: {1}.
-Scripts/Orders/OrderManager.cs	bırakın
 Scripts/Orders/OrderManager.cs	Kimlik/PIN ile teslim: kapıda bekleyin.
 Scripts/Orders/OrderManager.cs	Paket dolabına bırakın.
 Scripts/Orders/OrderManager.cs	Müşteri #{0}

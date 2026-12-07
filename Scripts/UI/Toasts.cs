@@ -66,7 +66,7 @@ namespace KuryeTycoon
             if (Var(m, Dil.Sozcukler("§bildirim-çok-kötü: kötü yorum viral|raflar boş"))) return ToastType.Bad;
             if (Var(m, Dil.Sozcukler("§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül")))
                 return ToastType.Good;
-            if (m.Contains("boost")) return ToastType.Boost;
+            if (Var(m, Dil.Sozcukler("§boost: boost"))) return ToastType.Boost;
             if (Var(m, Dil.Sozcukler("§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip")))
                 return ToastType.Bad;
             return null;

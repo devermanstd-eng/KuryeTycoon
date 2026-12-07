@@ -80,7 +80,7 @@ namespace KuryeTycoon
             if (V("§simge-işletme: dükkân|dükkan|sözleşme|market")) return "isletme";
             if (V("§simge-pazar: rakip")) return "pazar";
             if (V("§simge-mesaj: mesaj|yorum")) return "mesaj";
-            if (m.Contains("boost")) return "boost";
+            if (V("§boost: boost")) return "boost";
             return "dikkat";
         }
 

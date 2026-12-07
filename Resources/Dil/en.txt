@@ -6521,3 +6521,5 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Applies after you close and reope
 §bildirim-rakip: rakip	§bildirim-rakip: rival|competitor
 §bildirim-şikayet: yorum|şikayet	§bildirim-şikayet: review|comment|complain
 bulutlu	cloudy
+§not-temassız: bırakın|leave it|leave at	§not-temassız: leave it|leave at|leave the
+§boost: boost	§boost: boost
