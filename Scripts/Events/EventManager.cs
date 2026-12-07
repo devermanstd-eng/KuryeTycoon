@@ -125,7 +125,7 @@ namespace KuryeTycoon
             // Bölge müdürünün işi olan kartlar açılmaz: müdür seçer, haber akışına yazar (u68)
             if (BolgeMudurleri.I != null && BolgeMudurleri.I.KartiUstlen(e)) return;
             Telemetry.Add("Karar kartı: " + e.title);
-            if (e.choices.Count == 0) e.Add("Tamam", null);
+            if (e.choices.Count == 0) e.Add(Dil.L("Tamam"), null);
             queue.Enqueue(e);
         }
 
@@ -193,10 +193,10 @@ namespace KuryeTycoon
         void ShopMissingItem(Order o)
         {
             Telemetry.Add("Olay: dükkan ürün eksik verdi");
-            string item = o.items != null && o.items.Count > 0 ? o.items[Random.Range(0, o.items.Count)].name : "bir ürün";
+            string item = o.items != null && o.items.Count > 0 ? o.items[Random.Range(0, o.items.Count)].name : Dil.L("bir ürün");
             int value = o.items != null && o.items.Count > 0 ? GameData.Round10(o.items.Find(i => i.name == item).unitPrice) : GameData.Round10(o.basket * 0.2f);
-            Notify($"#{o.id}: {o.shop.Name}'da \"{item}\" kalmamış. {o.shop.Name} müşteriye bildirdi ve ücretini ({Ft(value)}) kendisi iade etti; " +
-                   "sana ve kuryeye maliyeti yok.");
+            Notify(Dil.F("#{0}: {1}'da \"{2}\" kalmamış. {3} müşteriye bildirdi ve ücretini ({4}) kendisi iade etti; ", o.id, o.shop.Name, item, o.shop.Name, Ft(value)) +
+                   Dil.L("sana ve kuryeye maliyeti yok."));
         }
 
         /// <summary>Kurye kaynaklı sorun: müşteri desteğe ulaşırsa tutar kuryenin hesabından düşülür.</summary>
@@ -209,17 +209,17 @@ namespace KuryeTycoon
             string kind = forgot ? "forgot" : spill ? "spill" : "crush";
             // İade sadece etkilenen ürünün fiyatı (siparişin tamamı değil)
             int value = GameData.Round10(Mathf.Max(100, Menus.DamagedValue(o.items, kind, out string item)));
-            string what = forgot ? $"\"{item}\" poşetini dükkanda unuttu"
-                        : spill ? $"\"{item}\" döküldü"
-                        : wet ? $"\"{item}\" yağmurda ıslandı"
-                        : (o.shop.def.isMarket ? $"poşet yırtıldı, \"{item}\" ezildi / kırıldı" : $"\"{item}\" ezildi");
+            string what = forgot ? Dil.F("\"{0}\" poşetini dükkanda unuttu", item)
+                        : spill ? Dil.F("\"{0}\" döküldü", item)
+                        : wet ? Dil.F("\"{0}\" yağmurda ıslandı", item)
+                        : (o.shop.def.isMarket ? Dil.F("poşet yırtıldı, \"{0}\" ezildi / kırıldı", item) : Dil.F("\"{0}\" ezildi", item));
 
             // Müşterilerin çoğu desteğe yazmaz, sadece düşük puan verir
             if (Random.value > 0.6f)
             {
                 o.rating = Mathf.Max(1f, o.rating - 1f);
                 CompanyProfile.AddReputation(-0.01f);
-                Notify($"#{o.id}: {c.ShortName} teslimatında {what}. Müşteri şikayet etmedi ama düşük puan verdi ({o.rating:0.0}★).");
+                Notify(Dil.F("#{0}: {1} teslimatında {2}. Müşteri şikayet etmedi ama düşük puan verdi ({3:0.0}★).", o.id, c.ShortName, what, o.rating));
                 return;
             }
 
@@ -232,8 +232,8 @@ namespace KuryeTycoon
                 agent.handledTotal++;
                 SupportManager.I.handledThisMonth++;
                 long taken = ChargeCourier(o, c, value);
-                Notify($"#{o.id}: {c.ShortName} teslimatında {what}. Müşteri desteğe yazdı; destek ürünün ücretini ({Ft(value)}) iade etti, " +
-                       (taken >= value ? $"tutar {c.ShortName}'ın hesabından düşüldü." : $"{Ft(taken)}'ı {c.ShortName}'ın hesabından düşüldü, kalanı şirket ödedi."));
+                Notify(Dil.F("#{0}: {1} teslimatında {2}. Müşteri desteğe yazdı; destek ürünün ücretini ({3}) iade etti, ", o.id, c.ShortName, what, Ft(value)) +
+                       (taken >= value ? Dil.F("tutar {0}'ın hesabından düşüldü.", c.ShortName) : Dil.F("{0}'ı {1}'ın hesabından düşüldü, kalanı şirket ödedi.", Ft(taken), c.ShortName)));
                 return;
             }
 
@@ -241,26 +241,26 @@ namespace KuryeTycoon
             if (value <= SmallRefund)
             {
                 long kesilen = ChargeCourier(o, c, value);
-                Notify($"#{o.id}: {c.ShortName} teslimatında {what}. Müşteriye {Ft(value)} iade edildi" +
-                       (kesilen >= value ? $", kural gereği {c.ShortName}'ın hesabından düşüldü." : $"; {Ft(kesilen)}'ı {c.ShortName}'ın hesabından düşüldü, kalanı şirket ödedi."));
+                Notify(Dil.F("#{0}: {1} teslimatında {2}. Müşteriye {3} iade edildi", o.id, c.ShortName, what, Ft(value)) +
+                       (kesilen >= value ? Dil.F(", kural gereği {0}'ın hesabından düşüldü.", c.ShortName) : Dil.F("; {0}'ı {1}'ın hesabından düşüldü, kalanı şirket ödedi.", Ft(kesilen), c.ShortName)));
                 return;
             }
 
-            Push(new GameEvent(forgot ? "Eksik teslimat (kurye)" : "Hasarlı sipariş",
-                    $"#{o.id} · {o.shop.Name}: kurye {c.courierName} teslimatında {what}. Müşteri desteğe yazdı ve bu ürünün ücretini ({Ft(value)}) istiyor.\n" +
-                    "Kural: kurye kaynaklı sorunlarda iade kuryenin hesabından düşülür. İstersen şirket olarak üstlenebilirsin.")
-                .Add($"İade et, kuryeden düş (kural, moral biraz düşer)", () => ChargeCourier(o, c, value))
-                .Add($"İade et, şirket karşılasın (−{Ft(value)}, kuryenin morali artar)", () =>
+            Push(new GameEvent(forgot ? Dil.L("Eksik teslimat (kurye)") : Dil.L("Hasarlı sipariş"),
+                    Dil.F("#{0} · {1}: kurye {2} teslimatında {3}. Müşteri desteğe yazdı ve bu ürünün ücretini ({4}) istiyor.\n", o.id, o.shop.Name, c.courierName, what, Ft(value)) +
+                    Dil.L("Kural: kurye kaynaklı sorunlarda iade kuryenin hesabından düşülür. İstersen şirket olarak üstlenebilirsin."))
+                .Add(Dil.L("İade et, kuryeden düş (kural, moral biraz düşer)"), () => ChargeCourier(o, c, value))
+                .Add(Dil.F("İade et, şirket karşılasın (−{0}, kuryenin morali artar)", Ft(value)), () =>
                 {
-                    EconomyManager.I.Spend(value, $"İade #{o.id} (şirket üstlendi)", ExpenseCategory.Iade);
+                    EconomyManager.I.Spend(value, Dil.F("İade #{0} (şirket üstlendi)", o.id), ExpenseCategory.Iade);
                     c.morale = Mathf.Min(1f, c.morale + 0.05f);
                 })
-                .Add($"%50 kupon ver, kimseden düşme (−{Ft(value / 2)}, itibar −0.03)", () =>
+                .Add(Dil.F("%50 kupon ver, kimseden düşme (−{0}, itibar −0.03)", Ft(value / 2)), () =>
                 {
-                    EconomyManager.I.Spend(value / 2, $"Kupon #{o.id}", ExpenseCategory.Iade);
+                    EconomyManager.I.Spend(value / 2, Dil.F("Kupon #{0}", o.id), ExpenseCategory.Iade);
                     CompanyProfile.AddReputation(-0.03f);
                 })
-                .Add("Reddet (itibar −0.15)", () => CompanyProfile.AddReputation(-0.15f)));
+                .Add(Dil.L("Reddet (itibar −0.15)"), () => CompanyProfile.AddReputation(-0.15f)));
         }
 
         /// <summary>Bu tutara kadar kurye kaynaklı iadeler için karar kartı açılmaz (2 000 Ft = 5 €).</summary>
@@ -269,11 +269,11 @@ namespace KuryeTycoon
         /// <summary>Müşteriye iade yapılır, tutar kuryenin hesabındaki kazançtan düşülür (yetmezse kalanı şirket öder).</summary>
         long ChargeCourier(Order o, Courier c, int value)
         {
-            EconomyManager.I.Spend(value, $"İade #{o.id}", ExpenseCategory.Iade);
+            EconomyManager.I.Spend(value, Dil.F("İade #{0}", o.id), ExpenseCategory.Iade);
             long taken = System.Math.Min(c.balance, (long)value);
             c.balance -= taken;   // şirketin kuryeye borcu azalır: iade fiilen kuryeden çıkar
             c.morale = Mathf.Max(0f, c.morale - 0.05f);
-            c.AddInbox($"#{o.id} iadesi: {Ft(taken)} hesabından düşüldü ({o.shop.Name} siparişi).");
+            c.AddInbox(Dil.F("#{0} iadesi: {1} hesabından düşüldü ({2} siparişi).", o.id, Ft(taken), o.shop.Name));
             return taken;
         }
 
@@ -297,22 +297,22 @@ namespace KuryeTycoon
 
             if (c.hygieneComplaintsWeek < 3)
             {
-                Notify($"#{o.id}: müşteri {c.ShortName}'ın çantasının koktuğunu bildirdi (hijyen %{c.hygiene * 100f:0}). " +
-                       $"{c.ShortName} uyarıldı, paketi bitince çantasını temizleyecek.");
+                Notify(Dil.F("#{0}: müşteri {1}'ın çantasının koktuğunu bildirdi (hijyen %{2:0}). ", o.id, c.ShortName, c.hygiene * 100f) +
+                       Dil.F("{0} uyarıldı, paketi bitince çantasını temizleyecek.", c.ShortName));
                 return;
             }
 
             c.hygieneComplaintsWeek = 0;
             var e = GameData.Equip(EquipmentKind.TermalCanta);
-            string worn = c.BagWorn ? " Çantası yıpranmış: temizlense de tam temiz olmuyor." : "";
-            var ev = new GameEvent("Tekrarlayan hijyen şikayeti",
-                    $"{c.courierName} bu hafta 3. kez hijyen şikayeti aldı (çanta hijyeni %{c.hygiene * 100f:0}, titizlik {c.tidiness:0.00}).{worn}\n" +
-                    "Çanta temizliği kuryenin sorumluluğu; şirket olarak nasıl davranacağına sen karar ver.")
-                .Add("Ciddi uyarı yap (moral biraz düşer)", () => { c.morale = Mathf.Max(0f, c.morale - 0.05f); c.AddInbox("Son uyarı: çanta temizliği şikayetleri tekrarlarsa hesabın dondurulabilir."); });
+            string worn = c.BagWorn ? Dil.L(" Çantası yıpranmış: temizlense de tam temiz olmuyor.") : "";
+            var ev = new GameEvent(Dil.L("Tekrarlayan hijyen şikayeti"),
+                    Dil.F("{0} bu hafta 3. kez hijyen şikayeti aldı (çanta hijyeni %{1:0}, titizlik {2:0.00}).{3}\n", c.courierName, c.hygiene * 100f, c.tidiness, worn) +
+                    Dil.L("Çanta temizliği kuryenin sorumluluğu; şirket olarak nasıl davranacağına sen karar ver."))
+                .Add(Dil.L("Ciddi uyarı yap (moral biraz düşer)"), () => { c.morale = Mathf.Max(0f, c.morale - 0.05f); c.AddInbox(Dil.L("Son uyarı: çanta temizliği şikayetleri tekrarlarsa hesabın dondurulabilir.")); });
             if (c.BagWorn)
-                ev.Add($"Yeni termal çanta ver (−{Ft(e.price)})", () => CourierManager.I.ReplaceBag(c));
-            ev.Add("Hesabını 1 gün dondur (bugün çalışamaz, moral düşer)", () => CourierManager.I.SuspendForDay(c))
-              .Add("Görmezden gel (itibar −0.05)", () => CompanyProfile.AddReputation(-0.05f));
+                ev.Add(Dil.F("Yeni termal çanta ver (−{0})", Ft(e.price)), () => CourierManager.I.ReplaceBag(c));
+            ev.Add(Dil.L("Hesabını 1 gün dondur (bugün çalışamaz, moral düşer)"), () => CourierManager.I.SuspendForDay(c))
+              .Add(Dil.L("Görmezden gel (itibar −0.05)"), () => CompanyProfile.AddReputation(-0.05f));
             Push(ev);
         }
 
@@ -320,7 +320,7 @@ namespace KuryeTycoon
         [ContextMenu("Zor karar olayı dene")]
         void TestDilemma()
         {
-            if (!DilemmaEvents.RollNow()) Notify("Şu an uygun zor karar olayı yok (kurye ya da anlaşmalı dükkan az).");
+            if (!DilemmaEvents.RollNow()) Notify(Dil.L("Şu an uygun zor karar olayı yok (kurye ya da anlaşmalı dükkan az)."));
         }
 
         // ---------- Günlük rastgele olaylar ----------
@@ -348,7 +348,7 @@ namespace KuryeTycoon
                 // Bilgi olayları oyunu durduran kart değil, bildirim (60 günde 22 "Tamam" kartı çıkıyordu)
                 case 0:
                     shop.prepMultiplier = 2f;
-                    Notify($"{shop.Name} bugün personel eksikliği yaşıyor: siparişler 2 kat geç hazırlanacak, kuryeler dükkanda bekleyebilir.");
+                    Notify(Dil.F("{0} bugün personel eksikliği yaşıyor: siparişler 2 kat geç hazırlanacak, kuryeler dükkanda bekleyebilir.", shop.Name));
                     break;
 
                 case 1:
@@ -362,26 +362,26 @@ namespace KuryeTycoon
                     if (iptal < 0.03f && gec < 0.25f)
                     {
                         CompanyProfile.AddReputation(0.1f);
-                        Notify($"Viral övgü: bir müşteri {CompanyProfile.Name} kuryesinin hızını sosyal medyada övdü. İtibar +0,1");
+                        Notify(Dil.F("Viral övgü: bir müşteri {0} kuryesinin hızını sosyal medyada övdü. İtibar +0,1", CompanyProfile.Name));
                     }
                     else if (iptal > 0.10f)
                     {
                         CompanyProfile.AddReputation(-0.1f);
-                        Notify("Kötü yorum viral oldu: iptal edilen bir sipariş çok paylaşıldı. İtibar −0,1. Daha çok kurye almayı düşün.");
+                        Notify(Dil.L("Kötü yorum viral oldu: iptal edilen bir sipariş çok paylaşıldı. İtibar −0,1. Daha çok kurye almayı düşün."));
                     }
                     break;
                 }
 
                 case 2:
                     const int adCost = 30000;
-                    Push(new GameEvent("Komisyon teklifi",
-                            $"{shop.Name}, ortak reklam kampanyası karşılığında komisyonu %2 artırmayı teklif ediyor.")
-                        .Add($"Kabul et (−{Ft(adCost)}, komisyon +%2)", () =>
+                    Push(new GameEvent(Dil.L("Komisyon teklifi"),
+                            Dil.F("{0}, ortak reklam kampanyası karşılığında komisyonu %2 artırmayı teklif ediyor.", shop.Name))
+                        .Add(Dil.F("Kabul et (−{0}, komisyon +%2)", Ft(adCost)), () =>
                         {
-                            if (EconomyManager.I.TrySpend(adCost, $"Reklam: {shop.Name}", ExpenseCategory.Reklam))
+                            if (EconomyManager.I.TrySpend(adCost, Dil.F("Reklam: {0}", shop.Name), ExpenseCategory.Reklam))
                                 shop.commissionBonus += 0.02f;
                         })
-                        .Add("Reddet", null));
+                        .Add(Dil.L("Reddet"), null));
                     break;
             }
         }

@@ -66,14 +66,14 @@ namespace KuryeTycoon
 
         static readonly string[] NasilMaddeleri =
         {
-            "Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Hızlı teslimat puanını ve pazar payını büyütür.",
-            "Gelirin: dükkan komisyonu ve teslimat ücreti. Giderin: kurye hakedişi, ekipman, geliştirmeler, personel.",
-            "Kuryeler serbest çalışır: saatte iyi kazanırsa mutlu olur, uzun günler biriktikçe yorulur. Çok kurye alırsan iş başına düşen kazanç azalır.",
-            "İtibar son iki haftanın müşteri puanıdır; iptal edilen sipariş 1 yıldız sayılır.",
-            "Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artırır, Operasyon otomasyonu günlük işleri devralır ve oyun kapalıyken de kazandırır. " +
-            "Şirket değerlenince satıp daha büyük bir şehirde marka puanlarıyla yeniden başlayabilirsin.",
-            "Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.",
-            "İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.",
+            Dil.L("Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Hızlı teslimat puanını ve pazar payını büyütür."),
+            Dil.L("Gelirin: dükkan komisyonu ve teslimat ücreti. Giderin: kurye hakedişi, ekipman, geliştirmeler, personel."),
+            Dil.L("Kuryeler serbest çalışır: saatte iyi kazanırsa mutlu olur, uzun günler biriktikçe yorulur. Çok kurye alırsan iş başına düşen kazanç azalır."),
+            Dil.L("İtibar son iki haftanın müşteri puanıdır; iptal edilen sipariş 1 yıldız sayılır."),
+            Dil.L("Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artırır, Operasyon otomasyonu günlük işleri devralır ve oyun kapalıyken de kazandırır. ") +
+            Dil.L("Şirket değerlenince satıp daha büyük bir şehirde marka puanlarıyla yeniden başlayabilirsin."),
+            Dil.L("Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler."),
+            Dil.L("İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak."),
         };
 
         /// <summary>Update'ten: oyun başlamadıysa kurulum ekranını kurar ve yeniler, başladıysa kaldırır.</summary>
@@ -176,13 +176,13 @@ namespace KuryeTycoon
             // Üst: başlık ve hikâye
             var ust = U.El(kok, "kurulum-ust");
             // u97: yeni şirket ekranına kayıtlar ekranından gelinir; geri dönüş (Esc de döner: GameUI.OnGUI)
-            U.Dugme(ust, "← Kayıtlar", () => AnaEkranaGec(AnaEkran.Kayitlar), "anamenu-geri");
+            U.Dugme(ust, Dil.L("← Kayıtlar"), () => AnaEkranaGec(AnaEkran.Kayitlar), "anamenu-geri");
             var basliklar = U.Gecirgen(ust, "kurulum-ust-yazilar");
-            U.Kalin(basliklar, "KURYE TYCOON · YENİ OYUN", "masa-etiket", "kurulum-ust-etiket");
-            U.Kalin(basliklar, "Kurye Şirketini Kur", "kurulum-baslik");
+            U.Kalin(basliklar, Dil.L("KURYE TYCOON · YENİ OYUN"), "masa-etiket", "kurulum-ust-etiket");
+            U.Kalin(basliklar, Dil.L("Kurye Şirketini Kur"), "kurulum-baslik");
             kurHikaye = U.Yazi(basliklar, "", "kurulum-hikaye");
             bool gelistirici = Application.isEditor || Debug.isDebugBuild;
-            if (gelistirici) U.Dugme(ust, "Geliştirici testi", () => testBolumuAcik = true, "kucuk-dg", "kurulum-gelistirici");
+            if (gelistirici) U.Dugme(ust, Dil.L("Geliştirici testi"), () => testBolumuAcik = true, "kucuk-dg", "kurulum-gelistirici");
 
             // Orta: solda kayıtlar ve tecrübe, sağda iki kutuluk form
             var orta = U.El(kok, "kurulum-orta");
@@ -199,13 +199,13 @@ namespace KuryeTycoon
             var alt = U.El(kok, "kurulum-alt");
             var altIc = U.El(alt, "kurulum-alt-ic");
             var yuva = U.El(altIc, "kurulum-yuva");
-            U.Kalin(yuva, "YENİ OYUNUN KAYIT YUVASI", "masa-etiket");
+            U.Kalin(yuva, Dil.L("YENİ OYUNUN KAYIT YUVASI"), "masa-etiket");
             var yuvalar = new string[SaveSystem.SlotCount];
-            for (int i = 0; i < yuvalar.Length; i++) yuvalar[i] = $"{i + 1}. yuva";
+            for (int i = 0; i < yuvalar.Length; i++) yuvalar[i] = Dil.F("{0}. yuva", i + 1);
             kurYuva = KurSecimKur(yuva, yuvalar, i => newGameSlot = i, false, 0);
             kurYuvaUyari = U.Yazi(altIc, "", "kurulum-yuva-uyari");
             U.Gecirgen(altIc, "esnek");
-            kurBaslaAlt = KurVurguDugme(altIc, "Şirketi Kur ve Başla", "", KurulumBasla, false, "kurulum-dg", "kurulum-basla").alt;
+            kurBaslaAlt = KurVurguDugme(altIc, Dil.L("Şirketi Kur ve Başla"), "", KurulumBasla, false, "kurulum-dg", "kurulum-basla").alt;
 
             // Pencereler (ekranın üstünde)
             kurNasilPerde = NasilPenceresiKur(kok);
@@ -281,17 +281,17 @@ namespace KuryeTycoon
             long toplamBorc = (long)Mathf.Round(borc * (1f + (FamilyLoan.I != null ? FamilyLoan.I.faizOrani : 0.08f)) / 1000f) * 1000;
             if (Tecrube.Sifirdan)
                 U.Metin(kurHikaye,
-                        $"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Banka kredi vermedi; cebindeki {Ft(gb.BaslangicKasasi(setupDifficulty))} ve " +
-                        "kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her birkaç günde bir fatura gelecek ve " +
-                        "her seferinde büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. " +
-                        "Eski patronun artık rakiplerinden biri.");
+                        Dil.F("Yıllarca {0}'te kuryelik yaptın. Banka kredi vermedi; cebindeki {1} ve ", FamilyLoan.EskiSirket, Ft(gb.BaslangicKasasi(setupDifficulty))) +
+                        Dil.L("kendi bisikletinle kendi kurye şirketini kuruyorsun. İlk paketleri sen taşıyacaksın. Her birkaç günde bir fatura gelecek ve ") +
+                        Dil.L("her seferinde büyüyecek; batarsan faturalara ödediğin para tecrübe puanı olur, yeni şirketin daha güçlü başlar. ") +
+                        Dil.L("Eski patronun artık rakiplerinden biri."));
             else
                 U.Metin(kurHikaye,
-                        $"Yıllarca {FamilyLoan.EskiSirket}'te kuryelik yaptın. Şimdi {FamilyLoan.Banka}'tan aldığın {Ft(borc)} girişimci kredisiyle kendi kurye " +
-                        "şirketini kuruyorsun. " +
-                        (borc > gb.BaslangicKasasi(setupDifficulty) ? $"Kuruluş masraflarından sonra kasada {Ft(gb.BaslangicKasasi(setupDifficulty))} kalıyor. " : "") +
-                        $"Krediyi faiziyle ({Ft(toplamBorc)}) Temmuz sonuna kadar ayda ~{Ft(toplamBorc / 5)} taksitle geri ödemen gerekiyor; " +
-                        "eski patronun artık rakiplerinden biri.");
+                        Dil.F("Yıllarca {0}'te kuryelik yaptın. Şimdi {1}'tan aldığın {2} girişimci kredisiyle kendi kurye ", FamilyLoan.EskiSirket, FamilyLoan.Banka, Ft(borc)) +
+                        Dil.L("şirketini kuruyorsun. ") +
+                        (borc > gb.BaslangicKasasi(setupDifficulty) ? Dil.F("Kuruluş masraflarından sonra kasada {0} kalıyor. ", Ft(gb.BaslangicKasasi(setupDifficulty))) : "") +
+                        Dil.F("Krediyi faiziyle ({0}) Temmuz sonuna kadar ayda ~{1} taksitle geri ödemen gerekiyor; ", Ft(toplamBorc), Ft(toplamBorc / 5)) +
+                        Dil.L("eski patronun artık rakiplerinden biri."));
 
             // Şirketin: renk kutuları, özel renk, önizleme
             for (int h = 0; h < 2; h++)
@@ -314,7 +314,7 @@ namespace KuryeTycoon
             if (kurOzelAcik)
             {
                 Color c = editingColor == 0 ? primary : secondary;
-                U.Metin(kurOzelBaslik, editingColor == 0 ? "ÖZEL RENK · ANA RENK" : "ÖZEL RENK · İKİNCİL RENK");
+                U.Metin(kurOzelBaslik, editingColor == 0 ? Dil.L("ÖZEL RENK · ANA RENK") : Dil.L("ÖZEL RENK · İKİNCİL RENK"));
                 for (int k = 0; k < 3; k++)
                 {
                     float v = Mathf.Clamp01(k == 0 ? c.r : k == 1 ? c.g : c.b);
@@ -328,20 +328,20 @@ namespace KuryeTycoon
             KurSecimBoya(kurZorluk, Array.IndexOf(Difficulty.Levels, setupDifficulty));
             U.Metin(kurZorlukYazi, Difficulty.Description(setupDifficulty));
             KurSecimBoya(kurTur, setupSenaryo);
-            string ek = setupSenaryo == (int)Senaryo.Tur.GunlukMeydan ? $" Bugünün şehri: #{Senaryo.BugununTohumu()}." : "";
+            string ek = setupSenaryo == (int)Senaryo.Tur.GunlukMeydan ? Dil.F(" Bugünün şehri: #{0}.", Senaryo.BugununTohumu()) : "";
             U.Metin(kurTurYazi, Senaryo.Aciklamalar[setupSenaryo] + ek);
             KurSecimBoya(kurAnlatici, setupAnlatici);
-            U.Metin(kurAnlaticiYazi, Anlatici.Aciklamalar[setupAnlatici] + " Oyun sırasında Ayarlar'dan değiştirilebilir.");
+            U.Metin(kurAnlaticiYazi, Anlatici.Aciklamalar[setupAnlatici] + Dil.L(" Oyun sırasında Ayarlar'dan değiştirilebilir."));
 
             // Alt şerit: kayıt yuvası
             for (int i = 0; i < kurYuva.ogeler.Count; i++)
-                U.Metin(kurYuva.ogeler[i], $"{i + 1}. yuva" + (slotSaves[i] != null ? " (dolu)" : ""));
+                U.Metin(kurYuva.ogeler[i], Dil.F("{0}. yuva", i + 1) + (slotSaves[i] != null ? Dil.L(" (dolu)") : ""));
             KurSecimBoya(kurYuva, newGameSlot);
             bool ustuneYazar = newGameSlot >= 0 && slotSaves[newGameSlot] != null;
             U.Goster(kurYuvaUyari, ustuneYazar);
             if (ustuneYazar)
-                U.Metin(kurYuvaUyari, $"{newGameSlot + 1}. yuvadaki \"{slotSaves[newGameSlot].companyName}\" kaydı, yeni oyun ilk kez kaydedilince silinir.");
-            U.Metin(kurBaslaAlt, newGameSlot >= 0 ? $"{newGameSlot + 1}. yuvaya kaydedilir" : "");
+                U.Metin(kurYuvaUyari, Dil.F("{0}. yuvadaki \"{1}\" kaydı, yeni oyun ilk kez kaydedilince silinir.", newGameSlot + 1, slotSaves[newGameSlot].companyName));
+            U.Metin(kurBaslaAlt, newGameSlot >= 0 ? Dil.F("{0}. yuvaya kaydedilir", newGameSlot + 1) : "");
 
             // Pencereler
             U.Goster(kurNasilPerde, kurNasilAcik);
@@ -368,10 +368,10 @@ namespace KuryeTycoon
         {
             var v = Marka.Veri;
             y.KartBasla();
-            y.Baslik($"Marka · {v.puan} harcanabilir puan");
-            y.Kucuk($"{v.satilan} şirket sattın" + (string.IsNullOrEmpty(v.sonSirket) ? "" : $" (son: {v.sonSirket})") +
-                    $". Yeni Klasik oyunun {Marka.Sehirler[Marka.SiradakiSehir]} şehrinde kurulur: daha çok sipariş, daha güçlü rakipler. " +
-                    $"Satılan her şirket komisyon gelirini kalıcı %5 artırır (şu an ×{Marka.GelirCarpani:0.00}).");
+            y.Baslik(Dil.F("Marka · {0} harcanabilir puan", v.puan));
+            y.Kucuk(Dil.F("{0} şirket sattın", v.satilan) + (string.IsNullOrEmpty(v.sonSirket) ? "" : Dil.F(" (son: {0})", v.sonSirket)) +
+                    Dil.F(". Yeni Klasik oyunun {0} şehrinde kurulur: daha çok sipariş, daha güçlü rakipler. ", Marka.Sehirler[Marka.SiradakiSehir]) +
+                    Dil.F("Satılan her şirket komisyon gelirini kalıcı %5 artırır (şu an ×{0:0.00}).", Marka.GelirCarpani));
             var perkler = (MarkaPerk[])Enum.GetValues(typeof(MarkaPerk));
             foreach (var p in perkler)
             {
@@ -381,7 +381,7 @@ namespace KuryeTycoon
                 {
                     int bedel = Marka.PerkBedeli(p);
                     var perk = p;
-                    y.Dugme($"Yükselt: {Marka.PerkEtkisi(p, lv + 1)} — {bedel} puan", () => Marka.PerkAl(perk), v.puan >= bedel, "kucuk-dg");
+                    y.Dugme(Dil.F("Yükselt: {0} — {1} puan", Marka.PerkEtkisi(p, lv + 1), bedel), () => Marka.PerkAl(perk), v.puan >= bedel, "kucuk-dg");
                 }
             }
             y.KartBitir();
@@ -393,7 +393,7 @@ namespace KuryeTycoon
             Difficulty.LastChoice = setupDifficulty;
             Senaryo.Secili = (Senaryo.Tur)setupSenaryo;
             Anlatici.Secili = (Anlatici.Tur)setupAnlatici;
-            CompanyProfile.Name = string.IsNullOrEmpty(companyName.Trim()) ? "Swift Courier" : companyName.Trim();
+            CompanyProfile.Name = string.IsNullOrEmpty(companyName.Trim()) ? Dil.L("Swift Courier") : companyName.Trim();
             CompanyProfile.Primary = primary;
             CompanyProfile.Secondary = secondary;
             if (newGameSlot >= 0) SaveSystem.Slot = newGameSlot;
@@ -516,7 +516,7 @@ namespace KuryeTycoon
             var yazilar = U.Gecirgen(bas, "masa-bas-yazilar");
             U.Kalin(yazilar, baslik, "masa-bas-baslik");
             if (!string.IsNullOrEmpty(altBaslik)) U.Yazi(yazilar, altBaslik, "masa-bas-alt");
-            U.Dugme(bas, "Kapat", kapat, "kurulum-kapat");
+            U.Dugme(bas, Dil.L("Kapat"), kapat, "kurulum-kapat");
             govde = KurKaydir(kart, "kurulum-pencere-govde");
             U.Goster(perde, false);
             return perde;
@@ -538,8 +538,8 @@ namespace KuryeTycoon
             if (t == null || (t.puan <= 0 && t.toplamPuan <= 0)) return false;
             var kap = U.Gecirgen(ust, "kurulum-kayit-tecrube");
             U.Simge(kap, Icons.Kind.Star, Color.white, 16f);
-            U.Kalin(kap, $"{t.puan} tecrübe", "kurulum-kayit-tecrube-yazi");
-            U.Dugme(kap, "Rozetler", () =>
+            U.Kalin(kap, Dil.F("{0} tecrübe", t.puan), "kurulum-kayit-tecrube-yazi");
+            U.Dugme(kap, Dil.L("Rozetler"), () =>
             {
                 if (!MasaTikSerbest()) return;
                 Tecrube.YuvayaGec(slot);
@@ -569,7 +569,7 @@ namespace KuryeTycoon
 
             kurKayitKap.Clear();
             kurVurgular.RemoveAll(v => v.kayit);
-            U.Kalin(kurKayitKap, "KAYITLI OYUNLAR", "masa-etiket", "kurulum-liste-baslik");
+            U.Kalin(kurKayitKap, Dil.L("KAYITLI OYUNLAR"), "masa-etiket", "kurulum-liste-baslik");
 
             int enYeni = -1;   // kayıt zamanı "yyyy-MM-dd HH:mm": sıralı karşılaştırma yeter
             for (int i = 0; i < SaveSystem.SlotCount; i++)
@@ -585,24 +585,24 @@ namespace KuryeTycoon
                 if (sd == null)
                 {
                     var bos = U.El(kurKayitKap, "kurulum-kayit", "bos");
-                    U.Yazi(bos, $"{i + 1}. yuva", "kurulum-kayit-yuva");
-                    U.Yazi(bos, "boş", "kurulum-kayit-bos-yazi");
+                    U.Yazi(bos, Dil.F("{0}. yuva", i + 1), "kurulum-kayit-yuva");
+                    U.Yazi(bos, Dil.L("boş"), "kurulum-kayit-bos-yazi");
                     if (confirmDeleteSlot == i)
                     {
                         // u98: kaydı olmayan ama tecrübesi kalan yuva: tecrübeyi de sil
-                        U.Yazi(bos, "Bu yuvanın tecrübesi ve rozetleri silinsin mi?", "kurulum-kayit-soru");
-                        U.Dugme(bos, "Evet, sıfırla", () =>
+                        U.Yazi(bos, Dil.L("Bu yuvanın tecrübesi ve rozetleri silinsin mi?"), "kurulum-kayit-soru");
+                        U.Dugme(bos, Dil.L("Evet, sıfırla"), () =>
                         {
                             if (!MasaTikSerbest()) return;
                             deferred = () => { Tecrube.YuvayiSifirla(slot); confirmDeleteSlot = -1; kurKayitImza = null; };
                         }, "ilk", "tehlike");
-                        U.Dugme(bos, "Vazgeç", () => confirmDeleteSlot = -1);
+                        U.Dugme(bos, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                         continue;
                     }
                     if (YuvaTecrubesi(bos, slot))   // u98: kaydı gitse de yuvanın tecrübesi kalır; istenirse sıfırlanır
-                        U.Dugme(bos, "Sıfırla", () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kucuk-dg", "kurulum-sil");
+                        U.Dugme(bos, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kucuk-dg", "kurulum-sil");
                     // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
-                    U.Dugme(bos, "+ Yeni oyun", () =>
+                    U.Dugme(bos, Dil.L("+ Yeni oyun"), () =>
                     {
                         if (!MasaTikSerbest()) return;
                         newGameSlot = slot;
@@ -619,9 +619,9 @@ namespace KuryeTycoon
                 U.Renk(U.Kalin(rozet, BuyukHarf(ad.Substring(0, 1)), "kurulum-kayit-harf"), U.A(sd.secondary, 1f));
                 var metin = U.Gecirgen(ustSira, "kurulum-kayit-metin");
                 U.Kalin(metin, ad, "kurulum-kayit-ad");
-                U.Yazi(metin, $"{sd.companyDay}. gün ({sd.gameDate}) · kasa {(sd.economy != null ? Ft(sd.economy.money) : "?")}", "kurulum-kayit-alt");
-                U.Yazi(metin, $"{i + 1}. yuva · kaydedildi: {sd.savedAt}", "kurulum-kayit-alt", "minik");
-                if (eski) U.Cip(ustSira, "ESKİ SÜRÜM", U.Uyari);
+                U.Yazi(metin, Dil.F("{0}. gün ({1}) · kasa {2}", sd.companyDay, sd.gameDate, (sd.economy != null ? Ft(sd.economy.money) : "?")), "kurulum-kayit-alt");
+                U.Yazi(metin, Dil.F("{0}. yuva · kaydedildi: {1}", i + 1, sd.savedAt), "kurulum-kayit-alt", "minik");
+                if (eski) U.Cip(ustSira, Dil.L("ESKİ SÜRÜM"), U.Uyari);
                 YuvaTecrubesi(ustSira, slot);   // u98
 
                 var dugmeler = U.Gecirgen(kart, "kurulum-kayit-dugmeler");
@@ -629,8 +629,8 @@ namespace KuryeTycoon
                 {
                     var tv = Tecrube.Oku(slot);
                     U.Yazi(dugmeler, tv != null && (tv.puan > 0 || tv.toplamPuan > 0)
-                        ? $"Kayıt ve bu yuvanın tecrübesi ({tv.puan} puan, rozetler) silinsin mi?" : "Bu kayıt silinsin mi?", "kurulum-kayit-soru");
-                    U.Dugme(dugmeler, "Evet, sil", () =>
+                        ? Dil.F("Kayıt ve bu yuvanın tecrübesi ({0} puan, rozetler) silinsin mi?", tv.puan) : Dil.L("Bu kayıt silinsin mi?"), "kurulum-kayit-soru");
+                    U.Dugme(dugmeler, Dil.L("Evet, sil"), () =>
                     {
                         if (!MasaTikSerbest()) return;   // "Sil"in çift tıkı onayı da geçmesin
                         deferred = () =>
@@ -643,12 +643,12 @@ namespace KuryeTycoon
                             setupSaveChecked = false;
                         };
                     }, "ilk", "tehlike");
-                    U.Dugme(dugmeler, "Vazgeç", () => confirmDeleteSlot = -1);
+                    U.Dugme(dugmeler, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                 }
                 else
                 {
                     bool sor = eski && confirmOldSlot != slot;
-                    string devamYazi = sor || !eski ? "Yükle" : "Yine de aç";
+                    string devamYazi = sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç");
                     Action devam = () =>
                     {
                         if (!MasaTikSerbest()) return;   // eski kayıtta "Devam et"in çift tıkı "Yine de aç" sayılmasın
@@ -662,11 +662,11 @@ namespace KuryeTycoon
                     };
                     if (i == enYeni) KurVurguDugme(dugmeler, devamYazi, null, devam, true, "kurulum-dg", "kurulum-devam");
                     else U.Dugme(dugmeler, devamYazi, devam, "ilk", "kurulum-devam");
-                    U.Dugme(dugmeler, "Sil", () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kurulum-sil");
+                    U.Dugme(dugmeler, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kurulum-sil");
                 }
                 if (confirmOldSlot == i)
-                    U.Yazi(kart, "Bu kayıt oyunun eski bir sürümünden: o zamandan beri şehir planı ve bazı kurallar değişti. Açılır ama dükkanlar ve kuryeler " +
-                                 "yanlış yerde çıkabilir, denge tutmayabilir. Yeni oyun önerilir; yine de açmak için \"Yine de aç\"a bas.",
+                    U.Yazi(kart, Dil.L("Bu kayıt oyunun eski bir sürümünden: o zamandan beri şehir planı ve bazı kurallar değişti. Açılır ama dükkanlar ve kuryeler ") +
+                                 Dil.L("yanlış yerde çıkabilir, denge tutmayabilir. Yeni oyun önerilir; yine de açmak için \"Yine de aç\"a bas."),
                            "kurulum-kayit-uyari");
             }
         }
@@ -674,21 +674,21 @@ namespace KuryeTycoon
         void NasilKutusuKur(VisualElement ust)
         {
             var k = U.El(ust, "kurulum-kutu");
-            U.Kalin(k, "İLK KEZ Mİ OYNUYORSUN?", "masa-etiket");
-            U.Yazi(k, "Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Gerisi kısa rehberde.", "kurulum-not");
-            U.Dugme(k, "Nasıl oynanır?", () => kurNasilAcik = true, "kurulum-tam");
+            U.Kalin(k, Dil.L("İLK KEZ Mİ OYNUYORSUN?"), "masa-etiket");
+            U.Yazi(k, Dil.L("Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Gerisi kısa rehberde."), "kurulum-not");
+            U.Dugme(k, Dil.L("Nasıl oynanır?"), () => kurNasilAcik = true, "kurulum-tam");
         }
 
         VisualElement NasilPenceresiKur(VisualElement ust)
         {
-            var perde = KurPencere(ust, "Bu oyunda ne yapacaksın?", "Kısa rehber", () => kurNasilAcik = false, out var govde);
+            var perde = KurPencere(ust, Dil.L("Bu oyunda ne yapacaksın?"), Dil.L("Kısa rehber"), () => kurNasilAcik = false, out var govde);
             foreach (var m in NasilMaddeleri)
             {
                 var s = U.Gecirgen(govde, "kurulum-madde");
                 U.Gecirgen(s, "kurulum-madde-nokta");
                 U.Yazi(s, m, "kurulum-madde-yazi");
             }
-            U.Yazi(govde, "Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder.",
+            U.Yazi(govde, Dil.L("Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder."),
                    "kurulum-kisayol");
             return perde;
         }
@@ -698,23 +698,23 @@ namespace KuryeTycoon
         void SirketKutusuKur(VisualElement ust)
         {
             var k = U.El(ust, "kurulum-kutu", "kurulum-sutun");
-            U.Kalin(k, "Şirketin", "kurulum-kutu-baslik");
+            U.Kalin(k, Dil.L("Şirketin"), "kurulum-kutu-baslik");
             k.Add(OnizlemeKur());
 
-            U.Kalin(k, "ŞİRKET ADI", "masa-etiket", "kurulum-alan");
+            U.Kalin(k, Dil.L("ŞİRKET ADI"), "masa-etiket", "kurulum-alan");
             // Bir kez kurulur: yazarken odak kaybolmaz
             var ad = new TextField { maxLength = 24, value = companyName };
             ad.AddToClassList("kurulum-ad");
             ad.RegisterValueChangedCallback(e => companyName = e.newValue);
             k.Add(ad);
 
-            RenkSatiriKur(k, 0, "ANA RENK");
-            RenkSatiriKur(k, 1, "İKİNCİL RENK");
+            RenkSatiriKur(k, 0, Dil.L("ANA RENK"));
+            RenkSatiriKur(k, 1, Dil.L("İKİNCİL RENK"));
 
             // Özel renk: "+" kutusuyla açılır, hangi satırdan açıldıysa o rengi ayarlar
             kurOzel = U.El(k, "kurulum-ozel");
             kurOzelBaslik = U.Kalin(kurOzel, "", "masa-etiket");
-            string[] kanallar = { "Kırmızı", "Yeşil", "Mavi" };
+            string[] kanallar = { Dil.L("Kırmızı"), Dil.L("Yeşil"), Dil.L("Mavi") };
             for (int i = 0; i < kanallar.Length; i++)
             {
                 int kanal = i;
@@ -778,7 +778,7 @@ namespace KuryeTycoon
             onizHarf = U.Kalin(onizLogoIc, "K", "kurulum-harf");
             var metin = U.El(onizZemin, "kurulum-oniz-metin");
             onizAd = U.Kalin(metin, "", "kurulum-oniz-ad");
-            onizAlt = U.Yazi(metin, "Kurye montu, çanta ve araçlar bu renklerde olacak", "kurulum-oniz-alt");
+            onizAlt = U.Yazi(metin, Dil.L("Kurye montu, çanta ve araçlar bu renklerde olacak"), "kurulum-oniz-alt");
             onizKurye = U.El(onizZemin, "kurulum-kurye");
             onizKuryeIc = U.El(onizKurye, "kurulum-kurye-ic");
             return onizZemin;
@@ -805,7 +805,7 @@ namespace KuryeTycoon
         void OyunKutusuKur(VisualElement ust)
         {
             var k = U.El(ust, "kurulum-kutu", "kurulum-sutun", "ikinci");
-            U.Kalin(k, "Oyun", "kurulum-kutu-baslik");
+            U.Kalin(k, Dil.L("Oyun"), "kurulum-kutu-baslik");
 
             U.Kalin(k, "ZORLUK", "masa-etiket", "kurulum-alan", "ilk");
             var zorluklar = new string[Difficulty.Levels.Length];
@@ -813,11 +813,11 @@ namespace KuryeTycoon
             kurZorluk = KurSecimKur(k, zorluklar, i => setupDifficulty = Difficulty.Levels[i], false, 0);
             kurZorlukYazi = U.Yazi(k, "", "kurulum-aciklama");
 
-            U.Kalin(k, "OYUN TÜRÜ", "masa-etiket", "kurulum-alan");
+            U.Kalin(k, Dil.L("OYUN TÜRÜ"), "masa-etiket", "kurulum-alan");
             kurTur = KurSecimKur(k, Senaryo.Adlar, i => setupSenaryo = i, true, 3);
             kurTurYazi = U.Yazi(k, "", "kurulum-aciklama", "uzun");
 
-            U.Kalin(k, "OLAY ANLATICISI", "masa-etiket", "kurulum-alan");
+            U.Kalin(k, Dil.L("OLAY ANLATICISI"), "masa-etiket", "kurulum-alan");
             kurAnlatici = KurSecimKur(k, Anlatici.Adlar, i => setupAnlatici = i, false, 0);
             kurAnlaticiYazi = U.Yazi(k, "", "kurulum-aciklama", "uzun");
         }
@@ -826,7 +826,7 @@ namespace KuryeTycoon
 
         VisualElement TestPenceresiKur(VisualElement ust)
         {
-            var perde = KurPencere(ust, "Geliştirici: otomatik test", "Bot oynar, rapor yazar", () => testBolumuAcik = false, out var govde);
+            var perde = KurPencere(ust, Dil.L("Geliştirici: otomatik test"), Dil.L("Bot oynar, rapor yazar"), () => testBolumuAcik = false, out var govde);
             ky = new Yazici(this, govde.contentContainer);
             return perde;
         }
@@ -834,14 +834,14 @@ namespace KuryeTycoon
         /// <summary>Test penceresinin içeriği (pencere açıkken her kare; testBolumuAcik pencerenin açık olduğunu söyler).</summary>
         void TestBolumu(Yazici y)
         {
-            y.Kucuk("Bot yeni bir oyunu yüksek hızda oynar: kartları cevaplar, kurye alır, dükkanla anlaşır, borcu öder. " +
-                    "Olan her şeyi dosyaya yazar, sonunda pencerelerin ekran görüntülerini alır ve rapor klasörünü açar. " +
-                    "Kayıtlarına dokunmaz (test boyunca kayıt kapalı). Bitince oradaki .zip dosyasını gönder.");
-            y.Bolum("Süre");
+            y.Kucuk(Dil.L("Bot yeni bir oyunu yüksek hızda oynar: kartları cevaplar, kurye alır, dükkanla anlaşır, borcu öder. ") +
+                    Dil.L("Olan her şeyi dosyaya yazar, sonunda pencerelerin ekran görüntülerini alır ve rapor klasörünü açar. ") +
+                    Dil.L("Kayıtlarına dokunmaz (test boyunca kayıt kapalı). Bitince oradaki .zip dosyasını gönder."));
+            y.Bolum(Dil.L("Süre"));
             var gunler = new string[TestModu.GunSecenekleri.Length];
-            for (int i = 0; i < gunler.Length; i++) gunler[i] = TestModu.GunSecenekleri[i] switch { 180 => "6 ay", 365 => "1 yıl", int g => $"{g} gün" };
+            for (int i = 0; i < gunler.Length; i++) gunler[i] = TestModu.GunSecenekleri[i] switch { 180 => Dil.L("6 ay"), 365 => Dil.L("1 yıl"), int g => Dil.F("{0} gün", g) };
             y.Secim(gunler, Array.IndexOf(TestModu.GunSecenekleri, TestModu.HedefGun), i => TestModu.HedefGun = TestModu.GunSecenekleri[i]);
-            y.Bolum("Hız");
+            y.Bolum(Dil.L("Hız"));
             var hizlar = new string[TestModu.HizSecenekleri.Length];
             int hi = -1;
             for (int i = 0; i < hizlar.Length; i++)
@@ -850,33 +850,33 @@ namespace KuryeTycoon
                 if (Mathf.Approximately(TestModu.Hiz, TestModu.HizSecenekleri[i])) hi = i;
             }
             y.Secim(hizlar, hi, i => TestModu.Hiz = TestModu.HizSecenekleri[i]);
-            y.Bolum("Bot");
+            y.Bolum(Dil.L("Bot"));
             var turler = (TestModu.BotTuru[])Enum.GetValues(typeof(TestModu.BotTuru));
             var turAdlari = new string[turler.Length];
             for (int i = 0; i < turler.Length; i++) turAdlari[i] = TestModu.TurAdi(turler[i]);
             y.Secim(turAdlari, Array.IndexOf(turler, TestModu.Tur), i => TestModu.Tur = turler[i]);
             if (TestModu.Tur == TestModu.BotTuru.Akilli)
-                y.Kucuk("Akıllı bot kartları okuyup maliyetine ve duruma göre seçer; iptal saatlerine uygun kurye, kârlı dükkan, " +
-                        "ihtiyaca göre geliştirme, ekipman teklifi, pazarlık, fiyat ve kendi marketi kullanır. Her kararın nedeni dosyaya yazılır.");
+                y.Kucuk(Dil.L("Akıllı bot kartları okuyup maliyetine ve duruma göre seçer; iptal saatlerine uygun kurye, kârlı dükkan, ") +
+                        Dil.L("ihtiyaca göre geliştirme, ekipman teklifi, pazarlık, fiyat ve kendi marketi kullanır. Her kararın nedeni dosyaya yazılır."));
             // Gece saatleri hızlı geçtiği için gün biraz daha kısa sürer
             float dkGun = GameClock.I != null ? GameClock.I.minutesPerSecond : 2f;
             float tahminDk = 1440f / (dkGun * TestModu.Hiz) * 0.85f * TestModu.HedefGun / 60f;
-            y.Kucuk($"Zorluk: kurulum ekranındaki seçim ({Difficulty.Name(setupDifficulty)}). Tahmini süre: ~{Mathf.Max(1f, tahminDk):0} dakika " +
-                    "(bilgisayar yavaşsa daha uzun). Test sürerken Unity açık kalsın, bilgisayar uyumasın.");
-            y.Onay("Faturalar ve sıfırdan başlangıç dahil (Klasik oyun türünde)", TestModu.FaturaDahil, v => TestModu.FaturaDahil = v);
+            y.Kucuk(Dil.F("Zorluk: kurulum ekranındaki seçim ({0}). Tahmini süre: ~{1:0} dakika ", Difficulty.Name(setupDifficulty), Mathf.Max(1f, tahminDk)) +
+                    Dil.L("(bilgisayar yavaşsa daha uzun). Test sürerken Unity açık kalsın, bilgisayar uyumasın."));
+            y.Onay(Dil.L("Faturalar ve sıfırdan başlangıç dahil (Klasik oyun türünde)"), TestModu.FaturaDahil, v => TestModu.FaturaDahil = v);
             if (TestModu.FaturaDahil)
             {
-                y.Kucuk("Bot faturaları öder, sıkışınca tefeciye gider. Batınca test durmaz: iflas anı rapora yazılır, açık faturalar silinir ve " +
-                        "oyun sürer. Tecrübe puanın ve rozetlerin kullanılmaz ve değişmez.");
-                y.Onay("Kuruluş borcu bitmiş başla (geç oyunu ölçmek için)", TestModu.BorcBitmis, v => TestModu.BorcBitmis = v);
+                y.Kucuk(Dil.L("Bot faturaları öder, sıkışınca tefeciye gider. Batınca test durmaz: iflas anı rapora yazılır, açık faturalar silinir ve ") +
+                        Dil.L("oyun sürer. Tecrübe puanın ve rozetlerin kullanılmaz ve değişmez."));
+                y.Onay(Dil.L("Kuruluş borcu bitmiş başla (geç oyunu ölçmek için)"), TestModu.BorcBitmis, v => TestModu.BorcBitmis = v);
                 if (TestModu.BorcBitmis)
-                    y.Kucuk("6 kuruluş faturası gelmez: ilk günden haftalık işletme faturası, aylık vergi, büyük hedefler ve 365. gün zaferi. " +
-                            "Sıfırdan başlangıç (cep harçlığı, kurucu kurye) aynı.");
+                    y.Kucuk(Dil.L("6 kuruluş faturası gelmez: ilk günden haftalık işletme faturası, aylık vergi, büyük hedefler ve 365. gün zaferi. ") +
+                            Dil.L("Sıfırdan başlangıç (cep harçlığı, kurucu kurye) aynı."));
             }
-            y.Dugme("Otomatik testi başlat", () => deferred = () =>
+            y.Dugme(Dil.L("Otomatik testi başlat"), () => deferred = () =>
             {
                 Difficulty.Level = setupDifficulty;
-                CompanyProfile.Name = "Test Kurye";
+                CompanyProfile.Name = Dil.L("Test Kurye");
                 CompanyProfile.Primary = primary;
                 CompanyProfile.Secondary = secondary;
                 TestModu.Baslat();

@@ -16,21 +16,21 @@ namespace KuryeTycoon
 
         public static readonly string[] Adlar =
         {
-            "Gece kuşu", "Sabahçı", "Güler yüzlü", "Kestirmeci", "Dayanıklı", "Çabuk yorulur", "Sadık", "Paragöz", "Havaya aldırmaz", "Yağmuru sevmez",
+            Dil.L("Gece kuşu"), Dil.L("Sabahçı"), Dil.L("Güler yüzlü"), Dil.L("Kestirmeci"), Dil.L("Dayanıklı"), Dil.L("Çabuk yorulur"), Dil.L("Sadık"), Dil.L("Paragöz"), Dil.L("Havaya aldırmaz"), Dil.L("Yağmuru sevmez"),
         };
 
         public static readonly string[] Aciklamalar =
         {
-            "Akşam 20'den sonra %10 hızlı, sabah 7–11 arası %10 yavaş.",
-            "Sabah 6–12 arası %10 hızlı, akşam 21'den sonra %10 yavaş.",
-            "Müşteriler daha yüksek puan verir (+0,25 yıldız).",
-            "%8 hızlı ama aceleci: müşteri puanı −0,1.",
-            "%25 daha geç yorulur.",
-            "%25 daha çabuk yorulur.",
-            "Kolay kolay bırakmaz (bırakma ihtimali yarıya) ve biraz daha mutlu.",
-            "Teklif seçer (%15 daha seçici); kazancı düşük kalırsa morali daha çok bozulur.",
-            "Yağmurda, karda ve soğukta %8 hızlı (havanın yavaşlatmasını kısmen telafi eder).",
-            "Yağmurda %10 yavaş ve morali biraz düşük.",
+            Dil.L("Akşam 20'den sonra %10 hızlı, sabah 7–11 arası %10 yavaş."),
+            Dil.L("Sabah 6–12 arası %10 hızlı, akşam 21'den sonra %10 yavaş."),
+            Dil.L("Müşteriler daha yüksek puan verir (+0,25 yıldız)."),
+            Dil.L("%8 hızlı ama aceleci: müşteri puanı −0,1."),
+            Dil.L("%25 daha geç yorulur."),
+            Dil.L("%25 daha çabuk yorulur."),
+            Dil.L("Kolay kolay bırakmaz (bırakma ihtimali yarıya) ve biraz daha mutlu."),
+            Dil.L("Teklif seçer (%15 daha seçici); kazancı düşük kalırsa morali daha çok bozulur."),
+            Dil.L("Yağmurda, karda ve soğukta %8 hızlı (havanın yavaşlatmasını kısmen telafi eder)."),
+            Dil.L("Yağmurda %10 yavaş ve morali biraz düşük."),
         };
 
         /// <summary>İyi (true) mi, zorlayıcı mı (arayüzde renk).</summary>
@@ -123,18 +123,18 @@ namespace KuryeTycoon
 
         public static readonly string[] Adlar =
         {
-            "Müşteri iletişimi", "Şehir ve rota bilgisi", "Güvenli sürüş ve ilk yardım", "İlaç teslimatı sertifikası", "Kurumsal ve catering teslimatı",
+            Dil.L("Müşteri iletişimi"), Dil.L("Şehir ve rota bilgisi"), Dil.L("Güvenli sürüş ve ilk yardım"), Dil.L("İlaç teslimatı sertifikası"), Dil.L("Kurumsal ve catering teslimatı"),
         };
 
-        public static readonly string[] KisaAdlar = { "İletişim", "Rota", "Güvenli sürüş", "İlaç sertifikası", "Catering" };
+        public static readonly string[] KisaAdlar = { Dil.L("İletişim"), Dil.L("Rota"), Dil.L("Güvenli sürüş"), Dil.L("İlaç sertifikası"), Dil.L("Catering") };
 
         public static readonly string[] Aciklamalar =
         {
-            "Nezaket +0,1: müşteriler daha yüksek puan verir.",
-            "Hız becerisi +0,05: şehri daha iyi tanır, kestirmeleri bilir.",
-            "Dikkat +0,1: daha az hasar ve eksik, kaskını daha çok takar.",
-            "Eczane siparişlerini götürebilir (kimlik/PIN kontrolü, soğuk zincir). Eczanelerle anlaşınca gerekir.",
-            "Kurumsal (catering) siparişleri götürebilir: büyük, zamanı önceden belli ofis siparişleri. Motor ya da araba gerekir.",
+            Dil.L("Nezaket +0,1: müşteriler daha yüksek puan verir."),
+            Dil.L("Hız becerisi +0,05: şehri daha iyi tanır, kestirmeleri bilir."),
+            Dil.L("Dikkat +0,1: daha az hasar ve eksik, kaskını daha çok takar."),
+            Dil.L("Eczane siparişlerini götürebilir (kimlik/PIN kontrolü, soğuk zincir). Eczanelerle anlaşınca gerekir."),
+            Dil.L("Kurumsal (catering) siparişleri götürebilir: büyük, zamanı önceden belli ofis siparişleri. Motor ya da araba gerekir."),
         };
 
         static readonly int[] TabanBedel = { 24000, 32000, 28000, 40000, 36000 };
@@ -148,7 +148,7 @@ namespace KuryeTycoon
         {
             if (c == null || Var(c, t)) return false;
             int bedel = Bedel((int)t);
-            if (!EconomyManager.I.TrySpend(bedel, $"Eğitim: {Adlar[(int)t]} ({c.courierName})", ExpenseCategory.Diger)) return false;
+            if (!EconomyManager.I.TrySpend(bedel, Dil.F("Eğitim: {0} ({1})", Adlar[(int)t], c.courierName), ExpenseCategory.Diger)) return false;
             if (c.egitimler == null) c.egitimler = new List<int>();
             c.egitimler.Add((int)t);
             switch (t)
@@ -158,7 +158,7 @@ namespace KuryeTycoon
                 case Tur.GuvenliSurus: c.care = Mathf.Min(1f, c.care + 0.1f); break;
             }
             c.morale = Mathf.Clamp01(c.morale + 0.05f);
-            EventManager.I.Notify($"{c.courierName} \"{Adlar[(int)t]}\" eğitimini aldı ({GameData.Ft(bedel)}).");
+            EventManager.I.Notify(Dil.F("{0} \"{1}\" eğitimini aldı ({2}).", c.courierName, Adlar[(int)t], GameData.Ft(bedel)));
             return true;
         }
 

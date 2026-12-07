@@ -37,12 +37,12 @@ namespace KuryeTycoon
         public const float Margin = 0.30f;              // brüt marj: satışın %30'u kâr, %70'i malın alış fiyatı
         public const int RequiredDistrict = 2;          // Doğu Yakası açılınca
 
-        public static readonly string[] AisleNames = { "Temel gıda", "Taze ürün", "İçecek", "Atıştırmalık & tatlı", "Ev & kişisel bakım" };
+        public static readonly string[] AisleNames = { Dil.L("Temel gıda"), Dil.L("Taze ürün"), Dil.L("İçecek"), Dil.L("Atıştırmalık & tatlı"), Dil.L("Ev & kişisel bakım") };
         static readonly float[] AisleShare = { 0.30f, 0.20f, 0.25f, 0.15f, 0.10f };
         public const int Aisles = 5;
 
         // Depo büyüklüğü (1–3)
-        public static readonly string[] SizeNames = { "", "Küçük depo (80 m²)", "Orta depo (200 m²)", "Büyük depo (450 m²)" };
+        public static readonly string[] SizeNames = { "", Dil.L("Küçük depo (80 m²)"), Dil.L("Orta depo (200 m²)"), Dil.L("Büyük depo (450 m²)") };
         public static readonly long[] SizeCost = { 0, 900000, 1400000, 2600000 };   // açılış / büyütme bedeli (raf, soğutucu, tadilat)
         public static readonly long[] SizeRent = { 0, 14000, 26000, 48000 };        // günlük kira + elektrik
         public static readonly int[] SizePickers = { 0, 1, 2, 4 };                 // toplayıcı (günlük ücret aşağıda)
@@ -51,7 +51,7 @@ namespace KuryeTycoon
         static readonly float[] SizeDemand = { 0f, 1f, 1.6f, 2.4f };
 
         // Çeşit seviyesi (1–3): talep çarpanı ve reyon başı günlük raf gideri
-        public static readonly string[] AssortNames = { "", "Temel", "Geniş", "Çok geniş" };
+        public static readonly string[] AssortNames = { "", Dil.L("Temel"), Dil.L("Geniş"), Dil.L("Çok geniş") };
         static readonly float[] AssortDemand = { 0f, 0.8f, 1f, 1.2f };
         public static readonly long[] AssortDaily = { 0, 0, 1500, 3500 };
 
@@ -95,7 +95,7 @@ namespace KuryeTycoon
                 isMarket = true,
                 kgMin = 1.5f, kgMax = 16f
             };
-            Menus.Register(StoreName, "Sparx Express", 0.98f);   // zincir marketten biraz ucuz
+            Menus.Register(StoreName, Dil.L("Sparx Express"), 0.98f);   // zincir marketten biraz ucuz
             return def;
         }
 
@@ -141,7 +141,7 @@ namespace KuryeTycoon
             get
             {
                 if (CityMap.I == null) return "";
-                if (CityMap.I.UnlockLevel < RequiredDistrict) return $"Önce {CityMap.DistrictNames[RequiredDistrict]} bölgesini aç.";
+                if (CityMap.I.UnlockLevel < RequiredDistrict) return Dil.F("Önce {0} bölgesini aç.", CityMap.DistrictNames[RequiredDistrict]);
                 return "";
             }
         }
@@ -151,12 +151,12 @@ namespace KuryeTycoon
         public bool Open()
         {
             if (IsOpen || LockReason != "") return false;
-            if (!EconomyManager.I.TrySpendYatirim(SizeCost[1], $"{StoreName} açılışı (raf, soğutucu, tadilat)", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(SizeCost[1], Dil.F("{0} açılışı (raf, soğutucu, tadilat)", StoreName), ExpenseCategory.Gelistirme)) return false;
             var s = CityMap.I.AddOwnShop(MakeDef());
             if (s == null)
             {
-                EconomyManager.I.AddIncome(SizeCost[1], $"{StoreName} açılışı iade (yer bulunamadı)");
-                EventManager.I.Notify("Açık bölgede depo için boş yer bulunamadı.");
+                EconomyManager.I.AddIncome(SizeCost[1], Dil.F("{0} açılışı iade (yer bulunamadı)", StoreName));
+                EventManager.I.Notify(Dil.L("Açık bölgede depo için boş yer bulunamadı."));
                 return false;
             }
             shop = s;
@@ -166,7 +166,7 @@ namespace KuryeTycoon
             UpdateWeight();
             if (City3D.I != null) City3D.I.DukkanBinasiYenile(s);   // u152: yalnız depo binası (eskiden bütün şehir yeniden kuruluyordu)
             CityMap.I.RefreshColors();
-            EventManager.I.Notify($"{StoreName} açıldı! Depo yeri: {CityMap.DistrictNames[CityMap.RegionOf(s.tile)]}. Raflar boş: Market penceresinden stok al.");
+            EventManager.I.Notify(Dil.F("{0} açıldı! Depo yeri: {1}. Raflar boş: Market penceresinden stok al.", StoreName, CityMap.DistrictNames[CityMap.RegionOf(s.tile)]));
             return true;
         }
 
@@ -177,7 +177,7 @@ namespace KuryeTycoon
             if (!EconomyManager.I.TrySpendYatirim(cost, $"{StoreName}: {SizeNames[size + 1]}", ExpenseCategory.Gelistirme)) return false;
             size++;
             UpdateWeight();
-            EventManager.I.Notify($"{StoreName} büyüdü: {SizeNames[size]}. Daha çok stok, daha çok sipariş, {SizePickers[size]} toplayıcı.");
+            EventManager.I.Notify(Dil.F("{0} büyüdü: {1}. Daha çok stok, daha çok sipariş, {2} toplayıcı.", StoreName, SizeNames[size], SizePickers[size]));
             return true;
         }
 
@@ -199,7 +199,7 @@ namespace KuryeTycoon
             if (free < want) want = System.Math.Max(0, free / 100 * 100);
             if (want <= 0)
             {
-                if (notify) EventManager.I.Notify($"{StoreName}: {AisleNames[a]} için stok alınamadı, serbest kasa yetersiz.");
+                if (notify) EventManager.I.Notify(Dil.F("{0}: {1} için stok alınamadı, serbest kasa yetersiz.", StoreName, AisleNames[a]));
                 return 0;
             }
             EconomyManager.I.Spend(want, $"{StoreName} stok: {AisleNames[a]}", ExpenseCategory.Stok);
@@ -212,7 +212,7 @@ namespace KuryeTycoon
         {
             long t = 0;
             for (int a = 0; a < Aisles; a++) t += Restock(a, toFill, false);
-            if (notify && t > 0) EventManager.I.Notify($"{StoreName}: {GameData.Ft(t)} stok alındı.");
+            if (notify && t > 0) EventManager.I.Notify(Dil.F("{0}: {1} stok alındı.", StoreName, GameData.Ft(t)));
             return t;
         }
 
@@ -241,7 +241,7 @@ namespace KuryeTycoon
                 if (!lowWarnedToday)
                 {
                     lowWarnedToday = true;
-                    EventManager.I.Notify($"{StoreName}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).");
+                    EventManager.I.Notify(Dil.F("{0}: raflar boş, sipariş kaçtı! Market penceresinden stok al (ya da otomatik stoğu aç).", StoreName));
                 }
                 return false;
             }
@@ -292,15 +292,15 @@ namespace KuryeTycoon
             spoiledTotal += spoil;
             // Gider: kira, toplayıcılar, raf/soğutma
             long cost = DailyCost;
-            EconomyManager.I.Spend(SizeRent[size], $"{StoreName} kira ve elektrik", ExpenseCategory.Kira);
-            if (SizePickers[size] > 0) EconomyManager.I.Spend(SizePickers[size] * PickerDaily, $"{StoreName} toplayıcı ({SizePickers[size]} kişi)", ExpenseCategory.Maas);
+            EconomyManager.I.Spend(SizeRent[size], Dil.F("{0} kira ve elektrik", StoreName), ExpenseCategory.Kira);
+            if (SizePickers[size] > 0) EconomyManager.I.Spend(SizePickers[size] * PickerDaily, Dil.F("{0} toplayıcı ({1} kişi)", StoreName, SizePickers[size]), ExpenseCategory.Maas);
             long shelves = cost - SizeRent[size] - SizePickers[size] * PickerDaily;
-            if (shelves > 0) EconomyManager.I.Spend(shelves, $"{StoreName} geniş çeşit (raf, soğutma)", ExpenseCategory.Diger);
+            if (shelves > 0) EconomyManager.I.Spend(shelves, Dil.F("{0} geniş çeşit (raf, soğutma)", StoreName), ExpenseCategory.Diger);
 
             if (ordersToday > 0 || lostToday > 0)
-                EventManager.I.Notify($"{StoreName} dün: {ordersToday} sipariş, satış {GameData.Ft(salesToday)}, brüt kâr {GameData.Ft(profitToday)}, " +
-                                      $"gider {GameData.Ft(cost)}" + (spoil > 0 ? $", bozulan taze ürün {GameData.Ft(spoil)}" : "") +
-                                      (lostToday > 0 ? $", stok yüzünden kaçan {lostToday}" : "") + ".");
+                EventManager.I.Notify(Dil.F("{0} dün: {1} sipariş, satış {2}, brüt kâr {3}, ", StoreName, ordersToday, GameData.Ft(salesToday), GameData.Ft(profitToday)) +
+                                      $"gider {GameData.Ft(cost)}" + (spoil > 0 ? Dil.F(", bozulan taze ürün {0}", GameData.Ft(spoil)) : "") +
+                                      (lostToday > 0 ? Dil.F(", stok yüzünden kaçan {0}", lostToday) : "") + ".");
             ordersToday = lostToday = 0;
             salesToday = profitToday = 0;
             lowWarnedToday = false;

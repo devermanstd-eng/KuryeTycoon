@@ -244,20 +244,20 @@ namespace KuryeTycoon
             var kal = yv.kal; var bordur = yv.bordur; var asf = yv.asf; var cizgi = yv.cizgi; var sari = yv.sari; var ara = yv.ara;
             var korkuluk = yv.korkuluk; var derz = yv.derz; var izgaraM = yv.izgaraM; var rogar = yv.rogar; var yama = yv.yama;
             var banket = yv.banket; var cakil = yv.cakil;
-            City3D.Bolum("yol ağı: veri");
-            sonuc.Add(Nesne("Kaldırımlar (organik)", parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
-            sonuc.Add(Nesne("Bordürler (organik)", parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
-            sonuc.Add(Nesne("Yollar (organik)", parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
-            if (cizgi.v.Count > 0) sonuc.Add(Nesne("Yol çizgileri (organik)", parent, cizgi, Malzeme("OrganikCizgi", CizgiRenk)));
-            if (sari.v.Count > 0) sonuc.Add(Nesne("Yol çizgileri sarı (organik)", parent, sari, Malzeme("OrganikSariCizgi", SariRenk)));
-            if (ara.v.Count > 0) sonuc.Add(Nesne("Ara sokaklar (organik)", parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));
-            if (korkuluk.v.Count > 0) sonuc.Add(Nesne("Köprü korkulukları (organik)", parent, korkuluk, Malzeme("OrganikKopru", KopruRenk)));
-            if (banket.v.Count > 0) sonuc.Add(Nesne("Kır yolu banketi (organik)", parent, banket, Malzeme("OrganikYolKenari", YolKenariRenk)));
-            if (cakil.v.Count > 0) sonuc.Add(Nesne("Köy yolları (organik)", parent, cakil, Malzeme("OrganikCakil", CakilRenk)));
-            if (derz.v.Count > 0) sonuc.Add(Nesne("Kaldırım derzleri (organik)", parent, derz, Malzeme("OrganikKaldirimDerz", DerzRenk)));
-            if (izgaraM.v.Count > 0) sonuc.Add(Nesne("Yağmur ızgaraları (organik)", parent, izgaraM, Malzeme("OrganikIzgara", IzgaraRenk)));
-            if (rogar.v.Count > 0) sonuc.Add(Nesne("Rögar kapakları (organik)", parent, rogar, Malzeme("OrganikRogar", RogarRenk)));
-            if (yama.v.Count > 0) sonuc.Add(Nesne("Asfalt yamaları (organik)", parent, yama, Malzeme("OrganikYama", YamaRenk)));
+            City3D.Bolum(Dil.L("yol ağı: veri"));
+            sonuc.Add(Nesne(Dil.L("Kaldırımlar (organik)"), parent, kal, Malzeme("OrganikKaldirim", KaldirimRenk)));
+            sonuc.Add(Nesne(Dil.L("Bordürler (organik)"), parent, bordur, Malzeme("OrganikBordur", BordurRenk)));
+            sonuc.Add(Nesne(Dil.L("Yollar (organik)"), parent, asf, Malzeme("OrganikAsfalt", AsfaltRenk)));
+            if (cizgi.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri (organik)"), parent, cizgi, Malzeme("OrganikCizgi", CizgiRenk)));
+            if (sari.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yol çizgileri sarı (organik)"), parent, sari, Malzeme("OrganikSariCizgi", SariRenk)));
+            if (ara.v.Count > 0) sonuc.Add(Nesne(Dil.L("Ara sokaklar (organik)"), parent, ara, Malzeme("OrganikArnavut", ArnavutRenk)));
+            if (korkuluk.v.Count > 0) sonuc.Add(Nesne(Dil.L("Köprü korkulukları (organik)"), parent, korkuluk, Malzeme("OrganikKopru", KopruRenk)));
+            if (banket.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kır yolu banketi (organik)"), parent, banket, Malzeme("OrganikYolKenari", YolKenariRenk)));
+            if (cakil.v.Count > 0) sonuc.Add(Nesne(Dil.L("Köy yolları (organik)"), parent, cakil, Malzeme("OrganikCakil", CakilRenk)));
+            if (derz.v.Count > 0) sonuc.Add(Nesne(Dil.L("Kaldırım derzleri (organik)"), parent, derz, Malzeme("OrganikKaldirimDerz", DerzRenk)));
+            if (izgaraM.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yağmur ızgaraları (organik)"), parent, izgaraM, Malzeme("OrganikIzgara", IzgaraRenk)));
+            if (rogar.v.Count > 0) sonuc.Add(Nesne(Dil.L("Rögar kapakları (organik)"), parent, rogar, Malzeme("OrganikRogar", RogarRenk)));
+            if (yama.v.Count > 0) sonuc.Add(Nesne(Dil.L("Asfalt yamaları (organik)"), parent, yama, Malzeme("OrganikYama", YamaRenk)));
 
             // Parklar: plan konturlarından yumuşak kenarlı çim (kare park zemini kenarda basamak yapmasın)
             var park = new MeshKurucu();
@@ -269,12 +269,12 @@ namespace KuryeTycoon
                 if ((pts[0] - pts[pts.Count - 1]).sqrMagnitude < 1e-4f) pts.RemoveAt(pts.Count - 1);
                 Poligon(park, pts, ZPark);
             }
-            if (park.v.Count > 0) sonuc.Add(Nesne("Parklar (organik)", parent, park, Malzeme("OrganikPark", ParkRenk)));
+            if (park.v.Count > 0) sonuc.Add(Nesne(Dil.L("Parklar (organik)"), parent, park, Malzeme("OrganikPark", ParkRenk)));
 
-            City3D.Bolum("yol ağı: nesneler, park");
+            City3D.Bolum(Dil.L("yol ağı: nesneler, park"));
             DemiryoluKur(parent, sonuc);
             MezarlikKur(parent, sonuc);
-            City3D.Bolum("yol ağı: demiryolu, mezarlık");
+            City3D.Bolum(Dil.L("yol ağı: demiryolu, mezarlık"));
 
             var su = new MeshKurucu();
             duz = true;                // su yüzeyi düz
@@ -289,7 +289,7 @@ namespace KuryeTycoon
             if (su.v.Count > 0)
             {
                 var suMat = SuMalzemesi();
-                sonuc.Add(Nesne("Swan River (organik)", parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
+                sonuc.Add(Nesne(Dil.L("Swan River (organik)"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
             }
             KirNehirKur(parent, sonuc);
             duz = false;
@@ -337,9 +337,9 @@ namespace KuryeTycoon
                 }
             }
             if (balast.v.Count == 0) return;
-            sonuc.Add(Nesne("Demiryolu balastı (organik)", parent, balast, Malzeme("OrganikBalast", BalastRenk)));
-            if (travers.v.Count > 0) sonuc.Add(Nesne("Demiryolu traversleri (organik)", parent, travers, Malzeme("OrganikTravers", TraversRenk)));
-            if (ray.v.Count > 0) sonuc.Add(Nesne("Raylar (organik)", parent, ray, Malzeme("OrganikRay", RayRenk)));
+            sonuc.Add(Nesne(Dil.L("Demiryolu balastı (organik)"), parent, balast, Malzeme("OrganikBalast", BalastRenk)));
+            if (travers.v.Count > 0) sonuc.Add(Nesne(Dil.L("Demiryolu traversleri (organik)"), parent, travers, Malzeme("OrganikTravers", TraversRenk)));
+            if (ray.v.Count > 0) sonuc.Add(Nesne(Dil.L("Raylar (organik)"), parent, ray, Malzeme("OrganikRay", RayRenk)));
 
             var peron = new MeshKurucu();
             var gar = new MeshKurucu();
@@ -380,9 +380,9 @@ namespace KuryeTycoon
                     KutuMesh(cati, gar, p - yan * 0.66f, yon, 0.3f, 0.1f, 0.022f, 0.11f);
                 }
             }
-            if (peron.v.Count > 0) sonuc.Add(Nesne("Peronlar (organik)", parent, peron, Malzeme("OrganikPeron", PeronRenk)));
-            if (gar.v.Count > 0) sonuc.Add(Nesne("İstasyon binaları (organik)", parent, gar, Malzeme("OrganikGar", GarRenk)));
-            if (cati.v.Count > 0) sonuc.Add(Nesne("İstasyon çatıları (organik)", parent, cati, Malzeme("OrganikGarCati", GarCatiRenk)));
+            if (peron.v.Count > 0) sonuc.Add(Nesne(Dil.L("Peronlar (organik)"), parent, peron, Malzeme("OrganikPeron", PeronRenk)));
+            if (gar.v.Count > 0) sonuc.Add(Nesne(Dil.L("İstasyon binaları (organik)"), parent, gar, Malzeme("OrganikGar", GarRenk)));
+            if (cati.v.Count > 0) sonuc.Add(Nesne(Dil.L("İstasyon çatıları (organik)"), parent, cati, Malzeme("OrganikGarCati", GarCatiRenk)));
         }
 
         /// <summary>Çizginin `ofs` kadar yanında, `periyot` aralıklı, çizgiye dik kısa dörtgenler (traversler).</summary>
@@ -488,7 +488,7 @@ namespace KuryeTycoon
                         KutuMesh(tas, tas, o + dik * 0.085f, uzun, 0.036f, 0.012f, 0f, boy);
                     }
             }
-            if (tas.v.Count > 0) sonuc.Add(Nesne("Mezarlıklar (organik)", parent, tas, Malzeme("OrganikMezarTasi", MezarTasiRenk)));
+            if (tas.v.Count > 0) sonuc.Add(Nesne(Dil.L("Mezarlıklar (organik)"), parent, tas, Malzeme("OrganikMezarTasi", MezarTasiRenk)));
         }
 
         /// <summary>Nokta çokgenin içinde ve kenarlarına en az `pay` uzak mı (ışın sayma; çokgen içbükey olabilir)?</summary>
@@ -590,8 +590,8 @@ namespace KuryeTycoon
             }
             if (su.v.Count == 0) return;
             var suMat = SuMalzemesi();
-            sonuc.Add(Nesne("Swan River · şehir dışı", parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
-            if (kum.v.Count > 0) sonuc.Add(Nesne("Swan River kıyısı · şehir dışı", parent, kum, Malzeme("OrganikKum", KumRenk)));
+            sonuc.Add(Nesne(Dil.L("Swan River · şehir dışı"), parent, su, suMat != null ? suMat : Malzeme("OrganikSu", SuRenk), golgeAl: false));
+            if (kum.v.Count > 0) sonuc.Add(Nesne(Dil.L("Swan River kıyısı · şehir dışı"), parent, kum, Malzeme("OrganikKum", KumRenk)));
 
             // Köprüler: kır yolu × nehir kolu kesişimleri
             var kopruler = new GameObject("Kır köprüleri").transform;

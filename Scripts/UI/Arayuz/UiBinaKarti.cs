@@ -68,7 +68,7 @@ namespace KuryeTycoon
             binaHapSoz = U.Kalin(binaHaplar, "", "bina-hap");
             var kapat = U.Tikla(U.El(ust, "simge-dugme"), CloseInfo);
             binaKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
-            Ipucu(kapat, "Kapat (Esc)");
+            Ipucu(kapat, Dil.L("Kapat (Esc)"));
             U.Gecirgen(binaKok, "pencere-cizgi");
 
             binaKaydir = new ScrollView(ScrollViewMode.Vertical);
@@ -115,8 +115,8 @@ namespace KuryeTycoon
             if (infoShop != null)
             {
                 var s = infoShop;
-                string kind = s.def.isMarket ? "Market" : s.def.hotFood ? "Restoran" : "Kafe";
-                string status = !map.IsUnlocked(s.tile) ? "Kilitli bölge" : s.exclusive ? "Münhasır" : s.contracted ? "Sözleşmeli" : "Sözleşmesiz";
+                string kind = s.def.isMarket ? Dil.L("Market") : s.def.hotFood ? Dil.L("Restoran") : Dil.L("Kafe");
+                string status = !map.IsUnlocked(s.tile) ? Dil.L("Kilitli bölge") : s.exclusive ? Dil.L("Münhasır") : s.contracted ? Dil.L("Sözleşmeli") : Dil.L("Sözleşmesiz");
                 renk = s.def.color;
                 U.SimgeAyarla(binaSimge, s.def.isMarket ? Icons.Kind.Orders : Icons.Kind.Shops, renk.grayscale > 0.7f ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
                 V2Resim(binaSimge3d, s.def.isMarket ? "siparisler" : "isletme");
@@ -126,7 +126,7 @@ namespace KuryeTycoon
                 if (HudV2 && !ozel)
                 {
                     bool acik = ShopHours.IsOpen(s.def);
-                    U.Metin(binaHapAcik, acik ? "● Açık" : "● Kapalı");
+                    U.Metin(binaHapAcik, acik ? Dil.L("● Açık") : Dil.L("● Kapalı"));
                     U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
                     U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
                     U.Metin(binaHapSoz, status);
@@ -134,10 +134,10 @@ namespace KuryeTycoon
                     U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
                     U.Renk(binaHapSoz, V2Murekkep);
                 }
-                U.Metin(binaAd, s.mutfak ? "Sanal mutfak" : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
-                U.Metin(binaAlt, s.mutfak ? "Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz" :
-                                 s.isletme ? "İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)" :
-                                 s.kargo ? "Senin kargo deponun · paket dağıtımı" : s.own ? "Senin marketin · komisyonsuz" : $"{kind} · {status} · {(ShopHours.IsOpen(s.def) ? "Açık" : "Kapalı")}");
+                U.Metin(binaAd, s.mutfak ? Dil.L("Sanal mutfak") : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
+                U.Metin(binaAlt, s.mutfak ? Dil.L("Senin mutfağın · sadece uygulamada satılan markalar, komisyonsuz") :
+                                 s.isletme ? Dil.L("İş ortağın · işletme teslimatı (komisyonsuz, paket başı ücret)") :
+                                 s.kargo ? Dil.L("Senin kargo deponun · paket dağıtımı") : s.own ? Dil.L("Senin marketin · komisyonsuz") : $"{kind} · {status} · {(ShopHours.IsOpen(s.def) ? Dil.L("Açık") : Dil.L("Kapalı"))}");
                 if (HudV2 && !ozel) U.Metin(binaAlt, $"{kind} · {CityMap.DistrictOf(s.tile)}");   // v2: durum haplarda
             }
             else
@@ -164,12 +164,12 @@ namespace KuryeTycoon
         {
             var sm = SanalMutfak.I;
             if (sm == null || !sm.IsOpen) return;
-            y.Kucuk($"Aynı mutfakta {sm.Acik.Count} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.");
+            y.Kucuk(Dil.F("Aynı mutfakta {0} marka pişiyor; ayrıntılar İşletme > Mutfak'ta.", sm.Acik.Count));
             foreach (var m in sm.Acik)
-                y.KV(m.T.ad, $"menü {m.menu}/3 · popülerlik {m.populerlik:0.00} · bugün {m.bugunSiparis} sipariş");
+                y.KV(m.T.ad, Dil.F("menü {0}/3 · popülerlik {1:0.00} · bugün {2} sipariş", m.menu, m.populerlik, m.bugunSiparis));
             y.KutularBasla();
-            y.Kutu("Bugün", $"{sm.bugunSiparis} sipariş", Ft(sm.bugunSatis));
-            y.Kutu("Dün net", Ft(sm.dunSatis - sm.dunMalzeme - sm.dunGider), "satış − malzeme − gider");
+            y.Kutu(Dil.L("Bugün"), Dil.F("{0} sipariş", sm.bugunSiparis), Ft(sm.bugunSatis));
+            y.Kutu(Dil.L("Dün net"), Ft(sm.dunSatis - sm.dunMalzeme - sm.dunGider), Dil.L("satış − malzeme − gider"));
             y.KutularBitir();
         }
 
@@ -178,16 +178,16 @@ namespace KuryeTycoon
             var it = IsletmeTeslimati.I;
             var o = it != null ? it.OrtakBul(s) : null;
             if (o == null) return;
-            y.Kucuk($"{o.Ad} müşterilerine gidecek paketleri senin kuryelerinle gönderiyor: 09:00–20:00 arası, en çok 10–11 ve 14–17 saatlerinde. " +
-                    $"Paket başı {GameData.Ft(IsletmeTeslimati.Ucret(15))} (3 km), 90 dk içinde teslim edilmeli.");
+            y.Kucuk(Dil.F("{0} müşterilerine gidecek paketleri senin kuryelerinle gönderiyor: 09:00–20:00 arası, en çok 10–11 ve 14–17 saatlerinde. ", o.Ad) +
+                    Dil.F("Paket başı {0} (3 km), 90 dk içinde teslim edilmeli.", GameData.Ft(IsletmeTeslimati.Ucret(15))));
             Color mc = Color.Lerp(new Color(0.9f, 0.3f, 0.3f), new Color(0.3f, 0.85f, 0.4f), o.memnuniyet / 100f);
-            y.Cubuk("Memnuniyet", o.memnuniyet / 100f, mc, $"{o.memnuniyet:0}/100");
-            if (o.Kusgun) y.Uyari($"Küs: {GameClock.I.DateOf(o.kusBitis)} tarihine kadar paket göndermiyor.");
+            y.Cubuk(Dil.L("Memnuniyet"), o.memnuniyet / 100f, mc, $"{o.memnuniyet:0}/100");
+            if (o.Kusgun) y.Uyari(Dil.F("Küs: {0} tarihine kadar paket göndermiyor.", GameClock.I.DateOf(o.kusBitis)));
             y.KutularBasla();
-            y.Kutu("Bugün", $"{o.bugunTeslim} teslim", o.bugunGec > 0 ? $"{o.bugunGec} geç" : null);
-            y.Kutu("Teslim edilemeyen", o.bugunKacan.ToString(), "bugün", o.bugunKacan > 0 ? U.Uyari : (Color?)null);
-            y.Kutu("Bütün ortaklar · dün", $"{it.dunTeslim} paket", GameData.Ft(it.dunGelir));
-            y.Kutu("Toplam", $"{it.toplamTeslim} paket", GameData.Ft(it.toplamGelir));
+            y.Kutu(Dil.L("Bugün"), $"{o.bugunTeslim} teslim", o.bugunGec > 0 ? Dil.F("{0} geç", o.bugunGec) : null);
+            y.Kutu(Dil.L("Teslim edilemeyen"), o.bugunKacan.ToString(), Dil.L("bugün"), o.bugunKacan > 0 ? U.Uyari : (Color?)null);
+            y.Kutu(Dil.L("Bütün ortaklar · dün"), $"{it.dunTeslim} paket", GameData.Ft(it.dunGelir));
+            y.Kutu(Dil.L("Toplam"), $"{it.toplamTeslim} paket", GameData.Ft(it.toplamGelir));
             y.KutularBitir();
         }
 
@@ -195,35 +195,35 @@ namespace KuryeTycoon
         {
             var k = KargoAnlasmasi.I;
             if (k == null) return;
-            y.Kucuk($"İş günlerinde 09:00–16:00 arası paketler dağıtıma çıkar, 19:00'a kadar teslim edilmeli (cumartesi yarısı, pazar yok). " +
-                    $"Paket başı {GameData.Ft(KargoAnlasmasi.Ucret(15))} (3 km); dağıtılamayan paket için {GameData.Ft(KargoAnlasmasi.Ceza)} ceza.");
+            y.Kucuk(Dil.L("İş günlerinde 09:00–16:00 arası paketler dağıtıma çıkar, 19:00'a kadar teslim edilmeli (cumartesi yarısı, pazar yok). ") +
+                    Dil.F("Paket başı {0} (3 km); dağıtılamayan paket için {1} ceza.", GameData.Ft(KargoAnlasmasi.Ucret(15)), GameData.Ft(KargoAnlasmasi.Ceza)));
             y.KutularBasla();
-            y.Kutu("Bugün", $"{k.bugunTeslim}/{k.BugunPlan}", $"çıkan {k.BugunCikan}");
-            y.Kutu("Dün", $"{k.dunTeslim} teslim", k.dunKacan > 0 ? $"{k.dunKacan} kaçtı" : "kaçan yok", null, null, k.dunKacan > 0 ? U.Uyari : (Color?)null);
-            y.Kutu("Dünkü gelir", GameData.Ft(k.dunGelir), k.dunCeza > 0 ? $"ceza −{GameData.Ft(k.dunCeza)}" : null);
-            y.Kutu("Toplam", $"{k.toplamTeslim} paket", GameData.Ft(k.toplamGelir));
+            y.Kutu(Dil.L("Bugün"), $"{k.bugunTeslim}/{k.BugunPlan}", Dil.F("çıkan {0}", k.BugunCikan));
+            y.Kutu(Dil.L("Dün"), $"{k.dunTeslim} teslim", k.dunKacan > 0 ? Dil.F("{0} kaçtı", k.dunKacan) : Dil.L("kaçan yok"), null, null, k.dunKacan > 0 ? U.Uyari : (Color?)null);
+            y.Kutu(Dil.L("Dünkü gelir"), GameData.Ft(k.dunGelir), k.dunCeza > 0 ? Dil.F("ceza −{0}", GameData.Ft(k.dunCeza)) : null);
+            y.Kutu(Dil.L("Toplam"), $"{k.toplamTeslim} paket", GameData.Ft(k.toplamGelir));
             y.KutularBitir();
         }
 
         void BinaDukkan(Yazici y, Shop s, OrderManager om, float now)
         {
-            y.Kucuk($"Adres: {AddressOf(s.tile)} · {CityMap.DistrictOf(s.tile)}");
+            y.Kucuk(Dil.F("Adres: {0} · {1}", AddressOf(s.tile), CityMap.DistrictOf(s.tile)));
             // u128: sözleşmesiz (ya da kilitli bölgedeki) dükkanda anlaşma en üstte. Eskiden sayı kutularının, bakkal ve canlı dükkan
             // kartının altındaydı; içi canlı dükkanlarda (DukkanCanli) kart erken bittiği için "Sözleşme imzala" hiç görünmüyordu.
             bool sozlesmeUstte = !s.contracted && !s.own && !s.mutfak && !s.isletme && !s.kargo;
             if (sozlesmeUstte)
             {
-                y.Bolum(CityMap.I.IsUnlocked(s.tile) ? "Bu dükkanla anlaşman yok" : "Kilitli bölgede");
+                y.Bolum(CityMap.I.IsUnlocked(s.tile) ? Dil.L("Bu dükkanla anlaşman yok") : Dil.L("Kilitli bölgede"));
                 UiDukkanAyrinti(y, s, RivalCompany.I);
             }
             int waiting = 0, onWay = 0;
             foreach (var o in om.Pending) if (o.shop == s) waiting++;
             foreach (var o in om.Active) if (o.shop == s) onWay++;
             y.KutularBasla();
-            y.Kutu("Bekleyen", waiting.ToString(), null, waiting > 0 ? U.Uyari : (Color?)null);
-            y.Kutu("Yolda", onWay.ToString());
-            y.Kutu("Bu ay", s.monthOrders.ToString());
-            y.Kutu("Toplam", s.ordersTotal.ToString());
+            y.Kutu(Dil.L("Bekleyen"), waiting.ToString(), null, waiting > 0 ? U.Uyari : (Color?)null);
+            y.Kutu(Dil.L("Yolda"), onWay.ToString());
+            y.Kutu(Dil.L("Bu ay"), s.monthOrders.ToString());
+            y.Kutu(Dil.L("Toplam"), s.ordersTotal.ToString());
             y.KutularBitir();
             BakkalKarti(y, s);
             if (BakkalCanli.Iceride != null && BakkalCanli.Iceride == BakkalCanli.Bul(s)) return;   // içerideyken kart kısa kalır
@@ -240,7 +240,7 @@ namespace KuryeTycoon
             if (menu.Length > 0)
             {
                 y.Bosluk(4);
-                y.Dugme(showMenu ? $"Menüyü gizle ({menu.Length} ürün)" : $"Menüyü göster ({menu.Length} ürün)", () => showMenu = !showMenu, true, "kucuk-dg");
+                y.Dugme(showMenu ? Dil.F("Menüyü gizle ({0} ürün)", menu.Length) : Dil.F("Menüyü göster ({0} ürün)", menu.Length), () => showMenu = !showMenu, true, "kucuk-dg");
                 if (showMenu)
                 {
                     y.KartBasla();
@@ -264,7 +264,7 @@ namespace KuryeTycoon
             foreach (var o in om.Active) if (o.shop == s) binaListe.Add(o);
             if (binaListe.Count > 0)
             {
-                y.Bolum($"Şu anki siparişler ({binaListe.Count})");
+                y.Bolum(Dil.F("Şu anki siparişler ({0})", binaListe.Count));
                 foreach (var o in binaListe) BinaSiparis(y, o, now, true);
             }
         }
@@ -274,54 +274,54 @@ namespace KuryeTycoon
         {
             var ds = DarkStore.I;
             if (ds == null || !ds.IsOpen) return;
-            y.Kucuk($"Kendi deponun marketi · {DarkStore.SizeNames[ds.size]} · komisyon yok, brüt marj ~%{DarkStore.Margin * 100f:0}");
+            y.Kucuk(Dil.F("Kendi deponun marketi · {0} · komisyon yok, brüt marj ~%{1:0}", DarkStore.SizeNames[ds.size], DarkStore.Margin * 100f));
             y.Kucuk($"{ShopHours.StatusText(ds.shop.def)} · {ShopHours.HoursText(ds.shop.def)}");
-            y.Kucuk($"Stok {Ft(ds.TotalStock)} / {Ft(ds.Capacity)} · bugün {ds.ordersToday} sipariş, brüt kâr {Ft(ds.profitToday)}");
-            y.Dugme("Market penceresini aç", () => { CloseInfo(); OpenTab(Tab.Market); }, true, "vurgu");
+            y.Kucuk(Dil.F("Stok {0} / {1} · bugün {2} sipariş, brüt kâr {3}", Ft(ds.TotalStock), Ft(ds.Capacity), ds.ordersToday, Ft(ds.profitToday)));
+            y.Dugme(Dil.L("Market penceresini aç"), () => { CloseInfo(); OpenTab(Tab.Market); }, true, "vurgu");
         }
 
         void BinaMusteri(Yazici y, Vector2Int t, CityMap map, OrderManager om, float now)
         {
             int floors = Addresses.Floors(t);
-            string lift = Addresses.HasElevator(t) ? "asansörlü" : "asansörsüz (merdiven)";
-            string blocks = Addresses.Blocks(t) > 1 ? $" · {Addresses.Blocks(t)} blok (A, B)" : "";
+            string lift = Addresses.HasElevator(t) ? Dil.L("asansörlü") : Dil.L("asansörsüz (merdiven)");
+            string blocks = Addresses.Blocks(t) > 1 ? Dil.F(" · {0} blok (A, B)", Addresses.Blocks(t)) : "";
             if (HudV2)
             {
                 // v2 (u113): bina bilgisi kutularda
                 y.KutularBasla();
-                y.Kutu("Kat", floors.ToString(), Addresses.Blocks(t) > 1 ? $"{Addresses.Blocks(t)} blok" : "tek blok");
-                y.Kutu("Asansör", Addresses.HasElevator(t) ? "Var" : "Yok", Addresses.HasElevator(t) ? "hızlı teslim" : "merdivenle",
+                y.Kutu(Dil.L("Kat"), floors.ToString(), Addresses.Blocks(t) > 1 ? $"{Addresses.Blocks(t)} blok" : Dil.L("tek blok"));
+                y.Kutu(Dil.L("Asansör"), Addresses.HasElevator(t) ? Dil.L("Var") : Dil.L("Yok"), Addresses.HasElevator(t) ? Dil.L("hızlı teslim") : "merdivenle",
                        null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
-                y.Kutu("Katta daire", Addresses.FlatsPerFloor(t).ToString(), $"toplam {floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))}");
+                y.Kutu(Dil.L("Katta daire"), Addresses.FlatsPerFloor(t).ToString(), $"toplam {floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))}");
                 y.KutularBitir();
             }
-            else y.Kucuk($"{floors} katlı bina · {lift}{blocks} · katta {Addresses.FlatsPerFloor(t)} daire");
+            else y.Kucuk(Dil.F("{0} katlı bina · {1}{2} · katta {3} daire", floors, lift, blocks, Addresses.FlatsPerFloor(t)));
             if (DukkanKarti(y, DukkanCanli.Bul(t))) return;   // içerideyken kart kısa kalır
-            if (!map.IsUnlocked(t)) y.Uyari("Bu bina kilitli bölgede: bölge açılınca buradan sipariş gelir.");
-            if (floors >= 5 && !Addresses.HasElevator(t)) y.Uyari("Merdivenle çıkılır: teslimat uzun sürer.");
+            if (!map.IsUnlocked(t)) y.Uyari(Dil.L("Bu bina kilitli bölgede: bölge açılınca buradan sipariş gelir."));
+            if (floors >= 5 && !Addresses.HasElevator(t)) y.Uyari(Dil.L("Merdivenle çıkılır: teslimat uzun sürer."));
 
             binaListe.Clear();
             foreach (var o in om.Pending) if (o.customerTile == t) binaListe.Add(o);
             foreach (var o in om.Active) if (o.customerTile == t) binaListe.Add(o);
             if (HudV2)
             {
-                y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif siparişler");
-                if (binaListe.Count == 0) y.Kucuk("Şu an bu binadan sipariş yok. Yeni bir sipariş gelince burada görünür.");
+                y.Bolum(binaListe.Count > 0 ? Dil.F("Aktif siparişler ({0})", binaListe.Count) : Dil.L("Aktif siparişler"));
+                if (binaListe.Count == 0) y.Kucuk(Dil.L("Şu an bu binadan sipariş yok. Yeni bir sipariş gelince burada görünür."));
             }
-            else y.Bolum(binaListe.Count > 0 ? $"Aktif siparişler ({binaListe.Count})" : "Aktif sipariş yok");
+            else y.Bolum(binaListe.Count > 0 ? Dil.F("Aktif siparişler ({0})", binaListe.Count) : Dil.L("Aktif sipariş yok"));
             foreach (var o in binaListe) BinaSiparis(y, o, now, false);
 
             int n = 0;
             foreach (var o in om.History)
             {
                 if (o.customerTile != t) continue;
-                if (n++ == 0) y.Bolum("Son siparişler");
+                if (n++ == 0) y.Bolum(Dil.L("Son siparişler"));
                 y.KartBasla();
                 y.Yazi($"<b>#{o.id} {o.shop.Name}</b> · {o.customerName}");
                 y.Kucuk(o.ItemsText);
                 if (o.status == OrderStatus.Teslim)
-                    y.Kucuk($"Teslim · {o.rating:0.0}★" + (o.tip > 0 ? $" · bahşiş {Ft(o.tip)}" : "") + (o.deliveredCold ? " · " + SicakYemek.Etiket(o) : ""));
-                else y.Uyari("İptal");
+                    y.Kucuk(Dil.F("Teslim · {0:0.0}★", o.rating) + (o.tip > 0 ? Dil.F(" · bahşiş {0}", Ft(o.tip)) : "") + (o.deliveredCold ? " · " + SicakYemek.Etiket(o) : ""));
+                else y.Uyari(Dil.L("İptal"));
                 y.KartBitir();
                 if (n >= 6) break;
             }
@@ -344,10 +344,10 @@ namespace KuryeTycoon
             y.KartBasla();
             string who = showCustomer ? $"{o.customerName} · {o.AddressText}" : $"{o.shop.Name} · {o.customerName}";
             y.Yazi($"<b>#{o.id}</b> {who}");
-            y.Kucuk($"{o.ItemsText} · {GameData.KgText(o.weightKg)} · {o.DistanceKm:0.0} km" + (o.cashPay ? " · nakit" : ""));
+            y.Kucuk(Dil.F("{0} · {1} · {2:0.0} km", o.ItemsText, GameData.KgText(o.weightKg), o.DistanceKm) + (o.cashPay ? Dil.L(" · nakit") : ""));
             if (!showCustomer) y.Kucuk(o.BuildingText);
             float left = o.deadlineAt - now;
-            string time = left >= 0 ? $"{left:0} dk kaldı" : $"{-left:0} dk gecikti";
+            string time = left >= 0 ? Dil.F("{0:0} dk kaldı", left) : Dil.F("{0:0} dk gecikti", -left);
             if (left < 5f) y.Uyari($"{StatusText(o)} · {time}");
             else y.Kucuk($"{StatusText(o)} · {time}");
             y.KartBitir();

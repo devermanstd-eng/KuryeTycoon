@@ -65,7 +65,7 @@ namespace KuryeTycoon
             kok.pickingMode = PickingMode.Ignore;
             var uss = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
             if (uss != null) kok.styleSheets.Add(uss);
-            yazi = new Label("— FPS");
+            yazi = new Label(Dil.L("— FPS"));
             yazi.AddToClassList("fps-gosterge");
             yazi.pickingMode = PickingMode.Ignore;
             kok.Add(yazi);
@@ -89,7 +89,7 @@ namespace KuryeTycoon
             if (sure < 0.5f) return;
 
             float fps = kare / sure;
-            yazi.text = $"{fps:0} FPS · en uzun kare {enUzun * 1000f:0} ms";
+            yazi.text = Dil.F("{0:0} FPS · en uzun kare {1:0} ms", fps, enUzun * 1000f);
             string yeni = fps >= 50f ? "fps-iyi" : fps >= 30f ? "fps-orta" : "fps-kotu";
             if (yeni != sinif)
             {

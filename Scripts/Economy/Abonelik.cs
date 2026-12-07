@@ -130,10 +130,10 @@ namespace KuryeTycoon
         public bool Kur()
         {
             if (kuruldu) return true;
-            if (!EconomyManager.I.TrySpendYatirim(KurulumBedeli, $"{Ad} üyelik sistemi kurulumu", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(KurulumBedeli, Dil.F("{0} üyelik sistemi kurulumu", Ad), ExpenseCategory.Gelistirme)) return false;
             kuruldu = true;
             acik = true;
-            EventManager.I.Notify($"{Ad} üyeliği başladı: aylık {GameData.Ft(aylikUcret)}. Üyeler teslimat ücreti ödemez ve daha sık sipariş verir.");
+            EventManager.I.Notify(Dil.F("{0} üyeliği başladı: aylık {1}. Üyeler teslimat ücreti ödemez ve daha sık sipariş verir.", Ad, GameData.Ft(aylikUcret)));
             return true;
         }
 
@@ -144,10 +144,10 @@ namespace KuryeTycoon
             acik = ac;
             if (!ac)
             {
-                EventManager.I.Notify($"{Ad} kapatıldı: {Abone} üye üyeliğini kaybetti.");
+                EventManager.I.Notify(Dil.F("{0} kapatıldı: {1} üye üyeliğini kaybetti.", Ad, Abone));
                 abone = 0f;
             }
-            else EventManager.I.Notify($"{Ad} yeniden açıldı.");
+            else EventManager.I.Notify(Dil.F("{0} yeniden açıldı.", Ad));
         }
 
         void YeniGun()
@@ -163,7 +163,7 @@ namespace KuryeTycoon
             long gelir = GunlukGelirTahmini;
             if (gelir > 0)
             {
-                EconomyManager.I.AddIncome(gelir, $"{Ad} üyelikleri ({Abone} üye)");
+                EconomyManager.I.AddIncome(gelir, Dil.F("{0} üyelikleri ({1} üye)", Ad, Abone));
                 dunGelir = gelir;
                 toplamGelir += gelir;
             }

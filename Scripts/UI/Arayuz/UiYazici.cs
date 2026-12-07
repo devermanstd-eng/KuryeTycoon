@@ -163,9 +163,9 @@ namespace KuryeTycoon
                 YardimRozeti(o, null);
             }
 
-            public void Kucuk(string metin) => Yazi(metin, "kucuk soluk");
-            public void Uyari(string metin) => Yazi(metin, "kucuk uyari-renk");
-            public void Not(string metin) => Yazi(metin, "kucuk not-renk");
+            public void Kucuk(string metin) => Yazi(metin, Dil.L("kucuk soluk"));
+            public void Uyari(string metin) => Yazi(metin, Dil.L("kucuk uyari-renk"));
+            public void Not(string metin) => Yazi(metin, Dil.L("kucuk not-renk"));
             public void Baslik(string metin) => Yazi(metin, "yz-baslik");
 
             /// <summary>Solda renkli nokta, yanında metin (rakip listesi gibi).</summary>
@@ -531,7 +531,7 @@ namespace KuryeTycoon
             // ------------------------------------------------------------------ kapsayıcılar
 
             /// <summary>Kart (kutu). İçindekiler KartBitir'e kadar karta yazılır.</summary>
-            public void KartBasla(string sinif = null) => KapAc("kart", "kart yz-kart", sinif);
+            public void KartBasla(string sinif = null) => KapAc("kart", Dil.L("kart yz-kart"), sinif);
             public void KartBitir() => KapKapat();
 
             /// <summary>Yatay satır (düğmeler yan yana, sığmazsa alt satıra).</summary>

@@ -54,22 +54,22 @@ namespace KuryeTycoon
 
         public static readonly MarkaTanim[] Markalar =
         {
-            new MarkaTanim { ad = "Courier Burger", tur = "burger", renk = new Color(0.95f, 0.55f, 0.2f), sicak = true, sepetMin = 3000, sepetMax = 7500, kaynak = "Burger Queen", fiyat = 0.97f },
-            new MarkaTanim { ad = "Bowl & Co", tur = "sağlıklı kase", renk = new Color(0.45f, 0.75f, 0.35f), sicak = true, sepetMin = 3200, sepetMax = 7000, satirlar = new[]
+            new MarkaTanim { ad = Dil.L("Courier Burger"), tur = "burger", renk = new Color(0.95f, 0.55f, 0.2f), sicak = true, sepetMin = 3000, sepetMax = 7500, kaynak = Dil.L("Burger Queen"), fiyat = 0.97f },
+            new MarkaTanim { ad = Dil.L("Bowl & Co"), tur = Dil.L("sağlıklı kase"), renk = new Color(0.45f, 0.75f, 0.35f), sicak = true, sepetMin = 3200, sepetMax = 7000, satirlar = new[]
             {
-                "Tavuklu kinoa kase|3290|A", "Somon poke kase|3990|A", "Falafel humus kase|2990|A", "Teriyaki tofu kase|3190|A", "Biftekli pirinç kase|3790|A",
-                "Akdeniz salata kase|2790|A", "Ton balıklı poke|3890|A", "Vegan buddha kase|3090|A",
-                "Edamame|990|Y", "Humus ve pide|1190|Y", "Tatlı patates kızartması|1090|Y", "Miso çorba|890|Y",
-                "Limonata (ev yapımı)|790|I", "Yeşil smoothie|1290|I", "Kombucha|990|I", "Maden suyu|490|I",
-                "Chia puding|990|T", "Meyve kasesi|1190|T"
+                Dil.L("Tavuklu kinoa kase|3290|A"), Dil.L("Somon poke kase|3990|A"), Dil.L("Falafel humus kase|2990|A"), Dil.L("Teriyaki tofu kase|3190|A"), Dil.L("Biftekli pirinç kase|3790|A"),
+                Dil.L("Akdeniz salata kase|2790|A"), Dil.L("Ton balıklı poke|3890|A"), Dil.L("Vegan buddha kase|3090|A"),
+                Dil.L("Edamame|990|Y"), Dil.L("Humus ve pide|1190|Y"), Dil.L("Tatlı patates kızartması|1090|Y"), Dil.L("Miso çorba|890|Y"),
+                Dil.L("Limonata (ev yapımı)|790|I"), Dil.L("Yeşil smoothie|1290|I"), Dil.L("Kombucha|990|I"), Dil.L("Maden suyu|490|I"),
+                Dil.L("Chia puding|990|T"), Dil.L("Meyve kasesi|1190|T")
             }},
-            new MarkaTanim { ad = "Nonna Pizza", tur = "pizza", renk = new Color(0.85f, 0.25f, 0.25f), sicak = true, sepetMin = 3500, sepetMax = 9000, kaynak = "Pizza Hat", fiyat = 0.95f },
-            new MarkaTanim { ad = "Sweet Box", tur = "tatlı ve kahve", renk = new Color(0.9f, 0.55f, 0.75f), sicak = false, sepetMin = 2200, sepetMax = 5500, satirlar = new[]
+            new MarkaTanim { ad = Dil.L("Nonna Pizza"), tur = "pizza", renk = new Color(0.85f, 0.25f, 0.25f), sicak = true, sepetMin = 3500, sepetMax = 9000, kaynak = Dil.L("Pizza Hat"), fiyat = 0.95f },
+            new MarkaTanim { ad = Dil.L("Sweet Box"), tur = Dil.L("tatlı ve kahve"), renk = new Color(0.9f, 0.55f, 0.75f), sicak = false, sepetMin = 2200, sepetMax = 5500, satirlar = new[]
             {
-                "Latte|890|K", "Cappuccino|850|K", "Flat white|990|K", "Buzlu karamel latte|1190|K", "Sıcak çikolata|990|K", "Ev yapımı limonata|790|K",
-                "Baca keki (tarçınlı)|1290|T", "Karamelli pasta dilimi|1390|T", "Kat kat pandispanya|1490|T", "San Sebastian cheesecake|1590|T",
-                "Tiramisu|1390|T", "Brownie|890|T", "Lotus cheesecake|1490|T", "Baklava (4 dilim)|1690|T",
-                "Kurabiye (3)|690|Y", "Kruvasan|590|Y", "Çikolatalı muffin|690|Y", "Makaron (6)|1490|Y"
+                Dil.L("Latte|890|K"), Dil.L("Cappuccino|850|K"), Dil.L("Flat white|990|K"), Dil.L("Buzlu karamel latte|1190|K"), Dil.L("Sıcak çikolata|990|K"), Dil.L("Ev yapımı limonata|790|K"),
+                Dil.L("Baca keki (tarçınlı)|1290|T"), Dil.L("Karamelli pasta dilimi|1390|T"), Dil.L("Kat kat pandispanya|1490|T"), Dil.L("San Sebastian cheesecake|1590|T"),
+                Dil.L("Tiramisu|1390|T"), Dil.L("Brownie|890|T"), Dil.L("Lotus cheesecake|1490|T"), Dil.L("Baklava (4 dilim)|1690|T"),
+                Dil.L("Kurabiye (3)|690|Y"), Dil.L("Kruvasan|590|Y"), Dil.L("Çikolatalı muffin|690|Y"), Dil.L("Makaron (6)|1490|Y")
             }},
         };
 
@@ -117,8 +117,8 @@ namespace KuryeTycoon
             get
             {
                 if (CityMap.I == null || GameClock.I == null) return "";
-                if (CityMap.I.UnlockLevel < GerekliBolge) return $"önce \"{CityMap.DistrictNames[GerekliBolge]}\" bölgesini aç";
-                if (GameClock.I.CompanyDay < EnErkenGun) return $"şirketin {EnErkenGun}. gününden sonra";
+                if (CityMap.I.UnlockLevel < GerekliBolge) return Dil.F("önce \"{0}\" bölgesini aç", CityMap.DistrictNames[GerekliBolge]);
+                if (GameClock.I.CompanyDay < EnErkenGun) return Dil.F("şirketin {0}. gününden sonra", EnErkenGun);
                 return "";
             }
         }
@@ -143,12 +143,12 @@ namespace KuryeTycoon
         public bool Kur()
         {
             if (IsOpen || KilitNedeni.Length > 0) return false;
-            if (!EconomyManager.I.TrySpendYatirim(KurulumBedeli, "Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(KurulumBedeli, Dil.L("Sanal mutfak kurulumu (mutfak, ekipman, ilk marka)"), ExpenseCategory.Gelistirme)) return false;
             acilisGunu = GameClock.I.Day;
             if (!MarkaKur(0, null, 1, 0.6f, 0)) return false;
             Telemetry.Add("Sanal mutfak: kuruldu");
-            EventManager.I.Notify($"Sanal mutfak açıldı ({CityMap.DistrictOf(Acik[0].shop.tile)}): ilk markan {Markalar[0].ad} uygulamada. " +
-                                  "Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta.");
+            EventManager.I.Notify(Dil.F("Sanal mutfak açıldı ({0}): ilk markan {1} uygulamada. ", CityMap.DistrictOf(Acik[0].shop.tile), Markalar[0].ad) +
+                                  Dil.L("Komisyon yok, malzeme sepetin %32'si; yeni marka ve menü geliştirme İşletme > Mutfak'ta."));
             return true;
         }
 
@@ -156,10 +156,10 @@ namespace KuryeTycoon
         {
             int no = SiradakiMarka;
             if (!IsOpen || no < 0) return false;
-            if (!EconomyManager.I.TrySpendYatirim(MarkaBedeli, $"Sanal mutfak: yeni marka ({Markalar[no].ad})", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(MarkaBedeli, Dil.F("Sanal mutfak: yeni marka ({0})", Markalar[no].ad), ExpenseCategory.Gelistirme)) return false;
             if (!MarkaKur(no, Acik[0].shop.tile, 1, 0.6f, 0)) return false;
             Telemetry.Add("Sanal mutfak: yeni marka");
-            EventManager.I.Notify($"Yeni sanal marka: {Markalar[no].ad} ({Markalar[no].tur}). Aynı mutfakta pişer; günde {GameData.Ft(AsciGunluk)} aşçı gideri eklendi.");
+            EventManager.I.Notify(Dil.F("Yeni sanal marka: {0} ({1}). Aynı mutfakta pişer; günde {2} aşçı gideri eklendi.", Markalar[no].ad, Markalar[no].tur, GameData.Ft(AsciGunluk)));
             return true;
         }
 
@@ -168,11 +168,11 @@ namespace KuryeTycoon
         public bool MenuGelistir(MarkaDurum m)
         {
             if (m == null || m.menu >= 3) return false;
-            if (!EconomyManager.I.TrySpendYatirim(MenuBedel(m), $"Sanal mutfak: {m.T.ad} menü geliştirme", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(MenuBedel(m), Dil.F("Sanal mutfak: {0} menü geliştirme", m.T.ad), ExpenseCategory.Gelistirme)) return false;
             m.menu++;
             AgirlikGuncelle(m);
             Telemetry.Add("Sanal mutfak: menü geliştirildi");
-            EventManager.I.Notify($"{m.T.ad} menüsü {m.menu}. seviyede: talep ×{MenuTalep[m.menu]:0.00}, müşteri puanı +{0.1f * (m.menu - 1):0.0}.");
+            EventManager.I.Notify(Dil.F("{0} menüsü {1}. seviyede: talep ×{2:0.00}, müşteri puanı +{3:0.0}.", m.T.ad, m.menu, MenuTalep[m.menu], 0.1f * (m.menu - 1)));
             return true;
         }
 
@@ -221,11 +221,11 @@ namespace KuryeTycoon
         {
             if (GameBootstrap.I == null || !GameBootstrap.I.Started || !IsOpen) return;
             long gider = GunlukGider;
-            EconomyManager.I.Spend(gider, $"Sanal mutfak: kira, enerji ve {Acik.Count} aşçı", ExpenseCategory.Kira);
+            EconomyManager.I.Spend(gider, Dil.F("Sanal mutfak: kira, enerji ve {0} aşçı", Acik.Count), ExpenseCategory.Kira);
             toplamGider += gider;
             if (bugunSiparis > 0)
-                EventManager.I.NotifyQuiet($"Sanal mutfak dünkü özet: {bugunSiparis} sipariş, satış {GameData.Ft(bugunSatis)}, malzeme {GameData.Ft(bugunMalzeme)}, " +
-                                           $"gider {GameData.Ft(gider)} → {GameData.Ft(bugunSatis - bugunMalzeme - gider)}.");
+                EventManager.I.NotifyQuiet(Dil.F("Sanal mutfak dünkü özet: {0} sipariş, satış {1}, malzeme {2}, ", bugunSiparis, GameData.Ft(bugunSatis), GameData.Ft(bugunMalzeme)) +
+                                           Dil.F("gider {0} → {1}.", GameData.Ft(gider), GameData.Ft(bugunSatis - bugunMalzeme - gider)));
             dunSatis = bugunSatis; dunMalzeme = bugunMalzeme; dunSiparis = bugunSiparis; dunGider = gider;
             bugunSatis = bugunMalzeme = 0; bugunSiparis = 0;
             foreach (var m in Acik)
@@ -240,7 +240,7 @@ namespace KuryeTycoon
         {
             var m = MarkaOf(o.shop);
             long malzeme = o.stockCost;
-            if (malzeme > 0) EconomyManager.I.Spend(malzeme, $"Sanal mutfak: malzeme ({o.shop.Name})", ExpenseCategory.Stok);
+            if (malzeme > 0) EconomyManager.I.Spend(malzeme, Dil.F("Sanal mutfak: malzeme ({0})", o.shop.Name), ExpenseCategory.Stok);
             bugunSatis += o.basket; bugunMalzeme += malzeme; bugunSiparis++;
             toplamSatis += o.basket; toplamMalzeme += malzeme; toplamSiparis++;
             if (m == null) return;

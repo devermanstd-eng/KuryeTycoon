@@ -198,7 +198,7 @@ namespace KuryeTycoon
                 try
                 {
                     var installed = new HashSet<string>(Font.GetOSInstalledFontNames());
-                    foreach (var n in new[] { "Segoe UI", "SF Pro Text", "Helvetica Neue", "Inter", "Roboto", "Arial" })
+                    foreach (var n in new[] { Dil.L("Segoe UI"), Dil.L("SF Pro Text"), Dil.L("Helvetica Neue"), Dil.L("Inter"), Dil.L("Roboto"), Dil.L("Arial") })
                         if (installed.Contains(n)) { font = Font.CreateDynamicFontFromOSFont(n, 14); break; }
                 }
                 catch { font = null; }

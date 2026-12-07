@@ -60,15 +60,15 @@ namespace KuryeTycoon
         }
 
         public static string Etiket(Order o) =>
-            o.sogukSebep == 2 ? "soğuk (restoranda bekledi)" : o.sogukSebep == 3 ? "soğuk (hava)" : "soğuk";
+            o.sogukSebep == 2 ? Dil.L("soğuk (restoranda bekledi)") : o.sogukSebep == 3 ? Dil.L("soğuk (hava)") : Dil.L("soğuk");
 
         public static string Aciklama(Order o)
         {
             switch (o.sogukSebep)
             {
-                case 2: return $"Yemek soğuk teslim edildi: hazır olduktan sonra restoranda {o.pickedAt - o.readyAt:0} dk kurye bekledi.";
-                case 3: return "Yemek soğuk teslim edildi: soğuk havada çabuk soğudu (termal çanta yardımcı olur).";
-                default: return "Yemek soğuk teslim edildi: yolda çok uzun kaldı.";
+                case 2: return Dil.F("Yemek soğuk teslim edildi: hazır olduktan sonra restoranda {0:0} dk kurye bekledi.", o.pickedAt - o.readyAt);
+                case 3: return Dil.L("Yemek soğuk teslim edildi: soğuk havada çabuk soğudu (termal çanta yardımcı olur).");
+                default: return Dil.L("Yemek soğuk teslim edildi: yolda çok uzun kaldı.");
             }
         }
 
@@ -76,9 +76,9 @@ namespace KuryeTycoon
         {
             int n = Telemetry.DayCold;
             var ek = new System.Collections.Generic.List<string>();
-            if (Telemetry.DayColdTezgah > 0) ek.Add($"{Telemetry.DayColdTezgah}'i restoranda kurye beklerken");
-            if (Telemetry.DayColdHava > 0) ek.Add($"{Telemetry.DayColdHava}'i soğuk hava yüzünden");
-            return $"{n} sıcak yemek soğuk gitti" + (ek.Count > 0 ? $" ({string.Join(", ", ek)})" : "");
+            if (Telemetry.DayColdTezgah > 0) ek.Add(Dil.F("{0}'i restoranda kurye beklerken", Telemetry.DayColdTezgah));
+            if (Telemetry.DayColdHava > 0) ek.Add(Dil.F("{0}'i soğuk hava yüzünden", Telemetry.DayColdHava));
+            return Dil.F("{0} sıcak yemek soğuk gitti", n) + (ek.Count > 0 ? $" ({string.Join(", ", ek)})" : "");
         }
     }
 }

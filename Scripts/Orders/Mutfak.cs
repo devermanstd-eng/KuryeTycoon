@@ -81,14 +81,14 @@ namespace KuryeTycoon
             if (ac)
             {
                 RivalCompany.AddSatisfaction(s, 4f);
-                EventManager.I.Notify($"{s.Name} ile öncelikli hazırlık anlaşması yapıldı: siparişlerin sıraya girmeden hazırlanacak " +
-                                      $"(yoğun saatte ~{YogunDk(s, false):0} dk yerine ~{YogunDk(s, true):0} dk). Komisyonun %{s.Commission * 100f:0.#} oldu.");
+                EventManager.I.Notify(Dil.F("{0} ile öncelikli hazırlık anlaşması yapıldı: siparişlerin sıraya girmeden hazırlanacak ", s.Name) +
+                                      Dil.F("(yoğun saatte ~{0:0} dk yerine ~{1:0} dk). Komisyonun %{2:0.#} oldu.", YogunDk(s, false), YogunDk(s, true), s.Commission * 100f));
                 Telemetry.Add("Mutfak: öncelikli hazırlık anlaşması");
             }
             else
             {
                 RivalCompany.AddSatisfaction(s, -3f);
-                EventManager.I.Notify($"{s.Name} ile öncelikli hazırlık anlaşması bitti: komisyonun %{s.Commission * 100f:0.#}'e döndü.");
+                EventManager.I.Notify(Dil.F("{0} ile öncelikli hazırlık anlaşması bitti: komisyonun %{1:0.#}'e döndü.", s.Name, s.Commission * 100f));
             }
         }
 
@@ -96,8 +96,8 @@ namespace KuryeTycoon
         public static string Ozet(Shop s)
         {
             int k = Kuyruk(s);
-            string sira = k > 0 ? $" · şu an mutfakta {k} siparişin" : "";
-            return $"Hazırlık şu an ~{TahminiDk(s):0} dk (normal ~{s.def.prepMinutes * s.prepMultiplier:0} dk, yoğun saatte ~{YogunDk(s, s.oncelikli):0} dk){sira}";
+            string sira = k > 0 ? Dil.F(" · şu an mutfakta {0} siparişin", k) : "";
+            return Dil.F("Hazırlık şu an ~{0:0} dk (normal ~{1:0} dk, yoğun saatte ~{2:0} dk){3}", TahminiDk(s), s.def.prepMinutes * s.prepMultiplier, YogunDk(s, s.oncelikli), sira);
         }
     }
 }

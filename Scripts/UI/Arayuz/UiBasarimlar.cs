@@ -28,10 +28,10 @@ namespace KuryeTycoon
                 var liste = Basarimlar.Tanimlar;
                 y.Basla();
                 int acik = Basarimlar.AcikSayisi;
-                y.Yazi($"{acik} / {liste.Count} başarım açıldı.");
-                y.Yardim("Başarımlar bütün oyunlarında geçerlidir: şirketi satıp yeni şehirde başlasan da kaybolmaz. " +
-                         (TestModu.Aktif ? "Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez." : "Steam sürümünde aynı başarımlar Steam'de de açılır."));
-                y.Cubuk("Toplam", liste.Count > 0 ? acik / (float)liste.Count : 0f, Altin, $"%{(liste.Count > 0 ? acik * 100f / liste.Count : 0f):0}");
+                y.Yazi(Dil.F("{0} / {1} başarım açıldı.", acik, liste.Count));
+                y.Yardim(Dil.L("Başarımlar bütün oyunlarında geçerlidir: şirketi satıp yeni şehirde başlasan da kaybolmaz. ") +
+                         (TestModu.Aktif ? Dil.L("Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez.") : Dil.L("Steam sürümünde aynı başarımlar Steam'de de açılır.")));
+                y.Cubuk(Dil.L("Toplam"), liste.Count > 0 ? acik / (float)liste.Count : 0f, Altin, $"%{(liste.Count > 0 ? acik * 100f / liste.Count : 0f):0}");
 
                 // Uzun vadeli hedefler: açılmamışlar içinde bitmeye en yakın üç
                 var yakin = new List<(BasarimTanimi t, float v)>();
@@ -44,7 +44,7 @@ namespace KuryeTycoon
                 yakin.Sort((a, b) => b.v.CompareTo(a.v));
                 if (yakin.Count > 0)
                 {
-                    y.Bolum("Sıradaki hedefler", "Açılmamış başarımlardan bitmeye en yakın üçü.");
+                    y.Bolum(Dil.L("Sıradaki hedefler"), Dil.L("Açılmamış başarımlardan bitmeye en yakın üçü."));
                     for (int i = 0; i < Mathf.Min(3, yakin.Count); i++)
                     {
                         var t = yakin[i].t;
@@ -66,12 +66,12 @@ namespace KuryeTycoon
                     if (Basarimlar.AcikMi(t.id))
                     {
                         string tarih = Basarimlar.Tarih(t.id);
-                        y.Cubuk("✓ " + t.ad, 1f, Altin, tarih.Length > 0 ? tarih : "açıldı");
+                        y.Cubuk("✓ " + t.ad, 1f, Altin, tarih.Length > 0 ? tarih : Dil.L("açıldı"));
                     }
                     else
                     {
                         float v = t.ilerleme != null ? Deger(t) : 0f;
-                        y.Cubuk(t.ad, v, new Color(0.45f, 0.5f, 0.6f), t.ilerleme != null ? Metin(t) : "henüz değil");
+                        y.Cubuk(t.ad, v, new Color(0.45f, 0.5f, 0.6f), t.ilerleme != null ? Metin(t) : Dil.L("henüz değil"));
                     }
                     y.Kucuk(t.aciklama);
                 }

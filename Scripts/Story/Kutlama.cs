@@ -61,10 +61,10 @@ namespace KuryeTycoon
             foreach (int e in SeriEsikleri)
             {
                 if (k.seri != e) continue;
-                MapFx.Ozel(o.customerTile, $"Seri ×{e}!", MapFx.Altin);
+                MapFx.Ozel(o.customerTile, Dil.F("Seri ×{0}!", e), MapFx.Altin);
                 GameSounds.Play(Sfx.Iyi);
                 if (e >= 100 && EventManager.I != null)
-                    EventManager.I.Notify($"Seri: art arda {e} zamanında teslimat! (Şirket rekoru {k.enIyiSeri}.)");
+                    EventManager.I.Notify(Dil.F("Seri: art arda {0} zamanında teslimat! (Şirket rekoru {1}.)", e, k.enIyiSeri));
             }
             return buyuk;
         }
@@ -77,7 +77,7 @@ namespace KuryeTycoon
 
         void Boz(Vector2Int tile)
         {
-            if (seri >= 25) MapFx.Ozel(tile, $"Seri bitti ({seri})", MapFx.Bad);
+            if (seri >= 25) MapFx.Ozel(tile, Dil.F("Seri bitti ({0})", seri), MapFx.Bad);
             seri = 0;
         }
 
@@ -112,21 +112,21 @@ namespace KuryeTycoon
                 if (artis >= 0.15f && g.companyDay - sonKartGunu >= 3)
                 {
                     sonKartGunu = g.companyDay;
-                    var kart = new GameEvent("Rekor gün!",
-                        $"Şirketin {g.companyDay}. gününde bugüne kadarki en yüksek net kârı yaptı. " +
-                        $"{g.deliveries} teslimat" + (teslimatRekor ? " (bu da rekor)" : "") +
-                        $", en uzun zamanında teslimat serisi {enIyiSeri}. Bu, şirketin {rekorSayisi}. rekor günü.");
-                    kart.Ozet("Bugünkü net kâr", GameData.Ft(g.net), 1);
-                    kart.Ozet("Önceki rekor", eskiNet > 0 ? GameData.Ft(eskiNet) : "—");
-                    kart.Ozet("Artış", eskiNet > 0 ? $"+%{artis * 100f:0}" : "ilk", 1);
-                    kart.Add("Devam", null);
+                    var kart = new GameEvent(Dil.L("Rekor gün!"),
+                        Dil.F("Şirketin {0}. gününde bugüne kadarki en yüksek net kârı yaptı. ", g.companyDay) +
+                        $"{g.deliveries} teslimat" + (teslimatRekor ? Dil.L(" (bu da rekor)") : "") +
+                        Dil.F(", en uzun zamanında teslimat serisi {0}. Bu, şirketin {1}. rekor günü.", enIyiSeri, rekorSayisi));
+                    kart.Ozet(Dil.L("Bugünkü net kâr"), GameData.Ft(g.net), 1);
+                    kart.Ozet(Dil.L("Önceki rekor"), eskiNet > 0 ? GameData.Ft(eskiNet) : "—");
+                    kart.Ozet(Dil.L("Artış"), eskiNet > 0 ? $"+%{artis * 100f:0}" : "ilk", 1);
+                    kart.Add(Dil.L("Devam"), null);
                     ev.Push(kart);
                     GameSounds.Play(Sfx.Buyuk);
                 }
-                else ev.Notify($"Rekor gün: net kâr {GameData.Ft(g.net)} (önceki rekor {GameData.Ft(eskiNet)}).");
+                else ev.Notify(Dil.F("Rekor gün: net kâr {0} (önceki rekor {1}).", GameData.Ft(g.net), GameData.Ft(eskiNet)));
             }
             else if (teslimatRekor && eskiTeslimat > 0)
-                ev.NotifyQuiet($"Teslimat rekoru: bir günde {g.deliveries} teslimat (önceki {eskiTeslimat}).");
+                ev.NotifyQuiet(Dil.F("Teslimat rekoru: bir günde {0} teslimat (önceki {1}).", g.deliveries, eskiTeslimat));
         }
 
         // ------------------------------------------------------------------ kayıt

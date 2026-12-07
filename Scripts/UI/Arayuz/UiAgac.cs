@@ -214,7 +214,7 @@ namespace KuryeTycoon
             ust.style.right = 28; ust.style.top = 24;
             ust.style.flexDirection = FlexDirection.Row;
             ust.style.alignItems = Align.Center;
-            var baslik = U.Kalin(ust, "Gelişim");
+            var baslik = U.Kalin(ust, Dil.L("Gelişim"));
             baslik.style.fontSize = 28;
             baslik.style.color = AgRenk(28, 32, 40, 255);
             baslik.style.backgroundColor = AgRenk(233, 237, 240, 255);
@@ -229,10 +229,10 @@ namespace KuryeTycoon
             Cerceve(agacBekleyen, 0, Color.clear, 14);
             agacBekleyen.style.paddingLeft = 12; agacBekleyen.style.paddingRight = 12; agacBekleyen.style.paddingTop = 5; agacBekleyen.style.paddingBottom = 5;
             agacBekleyen.style.marginRight = 12;
-            Ipucu(agacBekleyen, "Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır.");
+            Ipucu(agacBekleyen, Dil.L("Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır."));
 
             // u88: Faturalar (fatura kartı) sekmesi: faturalar ve ağaç aynı sekme sırasında
-            var faturaSekme = U.Dugme(ust, "Faturalar", () => { agacAcik = false; panelOpen = false; FaturaKagidiniAc(); }, "kucuk-dg");
+            var faturaSekme = U.Dugme(ust, Dil.L("Faturalar"), () => { agacAcik = false; panelOpen = false; FaturaKagidiniAc(); }, "kucuk-dg");
             faturaSekme.style.marginRight = 8;
             agacFaturaSekme = faturaSekme;
             // Aynı menünün diğer sekmeleri (Finans, Grafik): ağaç tam ekran olduğu için sekmeler burada
@@ -244,19 +244,19 @@ namespace KuryeTycoon
                 var sd = U.Dugme(ust, grup.tabLabels[i], () => { agacAcik = false; SelectSubTab(t); }, "kucuk-dg");
                 sd.style.marginRight = 8;
             }
-            var kapat = U.Dugme(ust, "Kapat", () => { agacAcik = false; panelOpen = false; }, "kucuk-dg");
-            Ipucu(kapat, "Gelişimi kapat");
+            var kapat = U.Dugme(ust, Dil.L("Kapat"), () => { agacAcik = false; panelOpen = false; }, "kucuk-dg");
+            Ipucu(kapat, Dil.L("Gelişimi kapat"));
 
             // Sol alt: gösterim
             var gos = U.Gecirgen(agacPerde);
             gos.style.position = Position.Absolute;
             gos.style.left = 28; gos.style.bottom = 24;
-            AgacGosterim(gos, AgYesil, "En üst seviye");
-            AgacGosterim(gos, AgBeyaz, "Alınabilir");
-            AgacGosterim(gos, AgKirmizi, "Para yetmiyor");
-            AgacGosterim(gos, AgGri, "Kilitli · \"?\" komşusunu alınca açılır");
-            AgacGosterim(gos, GelisimAgaci.DalRenkleri[4], "Ar-Ge: araştırılıyor ya da sırada");
-            var nasil = U.Yazi(gos, "Sürükle: kaydır · Tekerlek: yakınlaştır · Tıkla: yükselt", "minik");
+            AgacGosterim(gos, AgYesil, Dil.L("En üst seviye"));
+            AgacGosterim(gos, AgBeyaz, Dil.L("Alınabilir"));
+            AgacGosterim(gos, AgKirmizi, Dil.L("Para yetmiyor"));
+            AgacGosterim(gos, AgGri, Dil.L("Kilitli · \"?\" komşusunu alınca açılır"));
+            AgacGosterim(gos, GelisimAgaci.DalRenkleri[4], Dil.L("Ar-Ge: araştırılıyor ya da sırada"));
+            var nasil = U.Yazi(gos, Dil.L("Sürükle: kaydır · Tekerlek: yakınlaştır · Tıkla: yükselt"), "minik");
             nasil.style.color = AgRenk(169, 179, 188, 255);
             nasil.style.marginTop = 6;
 
@@ -336,11 +336,11 @@ namespace KuryeTycoon
             long deger = Marka.SirketDegeri;
             long p = Marka.SatisTecrubesi;
             string sonraki = Marka.Sehirler[Mathf.Min(Marka.Veri.satilan + 1, Marka.Sehirler.Length - 1)];
-            AskConfirm("Şirketi sat",
-                $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} tecrübe puanı kazanırsın (satış + bu döngüde ödenen faturalar). " +
-                $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Tecrübe puanlarını kurulum ekranında " +
-                "rozetlere ve kalıcı geliştirmelere harcarsın. Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır.",
-                "Evet, sat ve yeni şehre geç", () =>
+            AskConfirm(Dil.L("Şirketi sat"),
+                Dil.F("{0} {1} değerle satılacak. Karşılığında {2} tecrübe puanı kazanırsın (satış + bu döngüde ödenen faturalar). ", CompanyProfile.Name, Ft(deger), p) +
+                Dil.F("Bu oyun biter ve kaydı silinir; {0} şehrinde yeni bir şirketle baştan başlarsın. Tecrübe puanlarını kurulum ekranında ", sonraki) +
+                Dil.L("rozetlere ve kalıcı geliştirmelere harcarsın. Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır."),
+                Dil.L("Evet, sat ve yeni şehre geç"), () =>
                 {
                     int alinan = Marka.Sat();
                     if (alinan > 0) deferred = () => GameBootstrap.Restart();
@@ -527,7 +527,7 @@ namespace KuryeTycoon
                              : yeni == AgDurum.Kilit ? (Color)new Color32(222, 226, 236, 255) : AgZemin);
                 int lv = AgacSeviye(g.d, out int mx);
                 string sv = gizli ? "" : g.d.ArGeDugumu ? ArGeEtiketi(g.d, lv, mx)
-                          : g.d.buyuk && lv > 0 ? $"{lv}/{mx}" : (!g.d.buyuk && lv > 0 ? "alındı" : "");
+                          : g.d.buyuk && lv > 0 ? $"{lv}/{mx}" : (!g.d.buyuk && lv > 0 ? Dil.L("alındı") : "");
                 U.Metin(g.seviye, sv);
             }
             agacIlkYenileme = false;
@@ -542,7 +542,7 @@ namespace KuryeTycoon
             if (d.argeMerkez) return a.Aktif != null ? $"%{a.Oran * 100f:0} · {lv}/{mx}" : $"{lv}/{mx}";
             if (lv > 0) return "tamam";
             if (a.aktif == d.arge) return $"%{a.Oran * 100f:0}";
-            if (a.Sira.Contains(d.arge)) return "sırada";
+            if (a.Sira.Contains(d.arge)) return Dil.L("sırada");
             return "";
         }
 
@@ -553,10 +553,10 @@ namespace KuryeTycoon
             var g = agacSecili;
             if (g == null)
             {
-                U.Metin(agacBilgiAd, "GELİŞİM AĞACI");
-                U.Metin(agacBilgiDeger, "Bir düğümün üstüne gel");
+                U.Metin(agacBilgiAd, Dil.L("GELİŞİM AĞACI"));
+                U.Metin(agacBilgiDeger, Dil.L("Bir düğümün üstüne gel"));
                 U.Renk(agacBilgiDeger, U.Acik ? U.Okunur(GelisimAgaci.DalRenkleri[0]) : GelisimAgaci.DalRenkleri[0]);
-                U.Metin(agacBilgiAcik, "Merkezden dışa doğru büyü. Her düğüm yanındakileri açar; küçük düğümler ucuz, kalıcı bonuslar.");
+                U.Metin(agacBilgiAcik, Dil.L("Merkezden dışa doğru büyü. Her düğüm yanındakileri açar; küçük düğümler ucuz, kalıcı bonuslar."));
                 U.Metin(agacBilgiSeviye, "");
                 U.Goster(agacBar, false);
                 U.Metin(agacBilgiAlt, "");
@@ -569,8 +569,8 @@ namespace KuryeTycoon
             if (g.durum == AgDurum.Gizli)
             {
                 U.Metin(agacBilgiAd, "?");
-                U.Metin(agacBilgiDeger, "Bilinmiyor");
-                U.Metin(agacBilgiAcik, $"Önce \"{GelisimAgaci.Bul(d.ust).Ad}\" al; sonra ne olduğu görünür.");
+                U.Metin(agacBilgiDeger, Dil.L("Bilinmiyor"));
+                U.Metin(agacBilgiAcik, Dil.F("Önce \"{0}\" al; sonra ne olduğu görünür.", GelisimAgaci.Bul(d.ust).Ad));
                 U.Metin(agacBilgiSeviye, d.dal >= 0 ? GelisimAgaci.DalAdlari[d.dal].ToUpper() : "");
                 U.Goster(agacBar, false);
                 U.Metin(agacBilgiAlt, "");
@@ -588,22 +588,22 @@ namespace KuryeTycoon
             {
                 var def = UpgradeManager.Def(d.kind);
                 U.Metin(agacBilgiAd, def.name.ToUpper());
-                U.Metin(agacBilgiDeger, lv < mx ? $"{def.levelNames[lv]}  ›  {def.levelNames[lv + 1]}" : $"{def.levelNames[lv]} (en üst)");
-                U.Metin(agacBilgiAcik, lv < mx ? $"Sonraki: {def.effect(lv + 1)}" + (lv > 0 ? $"\nŞimdi: {def.effect(lv)}" : "") : $"Şimdi: {def.effect(lv)}");
-                U.Metin(agacBilgiSeviye, $"SEVİYE: {lv} / {mx}");
+                U.Metin(agacBilgiDeger, lv < mx ? $"{def.levelNames[lv]}  ›  {def.levelNames[lv + 1]}" : Dil.F("{0} (en üst)", def.levelNames[lv]));
+                U.Metin(agacBilgiAcik, lv < mx ? Dil.F("Sonraki: {0}", def.effect(lv + 1)) + (lv > 0 ? Dil.F("\nŞimdi: {0}", def.effect(lv)) : "") : Dil.F("Şimdi: {0}", def.effect(lv)));
+                U.Metin(agacBilgiSeviye, Dil.F("SEVİYE: {0} / {1}", lv, mx));
                 int gNow = up.DailyCost(d.kind), gNext = lv < mx ? def.DailyAt(lv + 1) : gNow;
                 string kilit = lv < mx ? up.LockReason(d.kind) : "";
                 U.Metin(agacBilgiAlt, kilit.Length > 0 ? $"Kilitli: {kilit}"
-                                     : lv < mx ? $"Günlük gider {Ft(gNow)} → {Ft(gNext)} · tıkla: yükselt" : "Bu dal tamam");
+                                     : lv < mx ? Dil.F("Günlük gider {0} → {1} · tıkla: yükselt", Ft(gNow), Ft(gNext)) : Dil.L("Bu dal tamam"));
                 U.Renk(agacBilgiAlt, kilit.Length > 0 ? U.Uyari : AgRenk(169, 179, 188, 255));
             }
             else
             {
                 U.Metin(agacBilgiAd, d.ad.ToUpper());
                 U.Metin(agacBilgiDeger, AgacBonusMetni(d));
-                U.Metin(agacBilgiAcik, $"{GelisimAgaci.DalAdlari[d.dal]} dalında küçük, kalıcı bonus. Günlük gideri yok.");
-                U.Metin(agacBilgiSeviye, lv > 0 ? "ALINDI" : "TEK SEFERLİK");
-                U.Metin(agacBilgiAlt, lv > 0 ? "Bu düğüm tamam" : "Tıkla: al");
+                U.Metin(agacBilgiAcik, Dil.F("{0} dalında küçük, kalıcı bonus. Günlük gideri yok.", GelisimAgaci.DalAdlari[d.dal]));
+                U.Metin(agacBilgiSeviye, lv > 0 ? "ALINDI" : Dil.L("TEK SEFERLİK"));
+                U.Metin(agacBilgiAlt, lv > 0 ? Dil.L("Bu düğüm tamam") : Dil.L("Tıkla: al"));
                 U.Renk(agacBilgiAlt, AgRenk(169, 179, 188, 255));
             }
             AgacBarYaz();
@@ -618,13 +618,13 @@ namespace KuryeTycoon
             if (d.argeMerkez)
             {
                 var ak = a.Aktif;
-                U.Metin(agacBilgiAd, "AR-GE LABORATUVARI");
-                U.Metin(agacBilgiDeger, ak != null ? $"{ak.ad}: %{a.Oran * 100f:0}" : "Araştırma yok");
-                U.Metin(agacBilgiAcik, "Araştırma projeleri: bedeli peşin, oyun günleriyle ilerler, bitince kalıcı etki. Oyun kapalıyken de ilerler " +
-                                       $"(gerçek her saat {ArGe.CevrimdisiGunSaatBasi:0.#} oyun günü). Aynı anda bir proje; {ArGe.SiraSiniri} proje sıraya konabilir." +
-                                       (a.Sira.Count > 0 ? $"\nSırada: {string.Join(", ", a.Sira.ConvertAll(x => ArGe.Bul(x)?.ad ?? x))}" : ""));
-                U.Metin(agacBilgiSeviye, $"TAMAMLANAN: {lv} / {mx} · harcanan {Ft(a.harcanan)}");
-                U.Metin(agacBilgiAlt, ak != null ? $"{a.KalanGun:0.#} gün kaldı" : "Aşağıdaki projelerden birine tıkla");
+                U.Metin(agacBilgiAd, Dil.L("AR-GE LABORATUVARI"));
+                U.Metin(agacBilgiDeger, ak != null ? $"{ak.ad}: %{a.Oran * 100f:0}" : Dil.L("Araştırma yok"));
+                U.Metin(agacBilgiAcik, Dil.L("Araştırma projeleri: bedeli peşin, oyun günleriyle ilerler, bitince kalıcı etki. Oyun kapalıyken de ilerler ") +
+                                       Dil.F("(gerçek her saat {0:0.#} oyun günü). Aynı anda bir proje; {1} proje sıraya konabilir.", ArGe.CevrimdisiGunSaatBasi, ArGe.SiraSiniri) +
+                                       (a.Sira.Count > 0 ? Dil.F("\nSırada: {0}", string.Join(", ", a.Sira.ConvertAll(x => ArGe.Bul(x)?.ad ?? x))) : ""));
+                U.Metin(agacBilgiSeviye, Dil.F("TAMAMLANAN: {0} / {1} · harcanan {2}", lv, mx, Ft(a.harcanan)));
+                U.Metin(agacBilgiAlt, ak != null ? Dil.F("{0:0.#} gün kaldı", a.KalanGun) : Dil.L("Aşağıdaki projelerden birine tıkla"));
                 return;
             }
             var p = ArGe.Bul(d.arge);
@@ -636,17 +636,17 @@ namespace KuryeTycoon
             {
                 var adlar = new List<string>();
                 foreach (var k in p.onKosul) adlar.Add((a.Tamam(k) ? "✓ " : "") + ArGe.Bul(k).ad);
-                once = $"\nÖnce: {string.Join(", ", adlar)}";
+                once = Dil.F("\nÖnce: {0}", string.Join(", ", adlar));
             }
             U.Metin(agacBilgiAcik, p.aciklama + once);
             bool tamam = a.Tamam(p.id), aktif = a.aktif == p.id, sirada = a.Sira.Contains(p.id);
-            U.Metin(agacBilgiSeviye, tamam ? "TAMAMLANDI" : aktif ? "ARAŞTIRILIYOR" : sirada ? "SIRADA" : $"{p.gun:0} OYUN GÜNÜ");
+            U.Metin(agacBilgiSeviye, tamam ? "TAMAMLANDI" : aktif ? Dil.L("ARAŞTIRILIYOR") : sirada ? "SIRADA" : Dil.F("{0:0} OYUN GÜNÜ", p.gun));
             string engel = tamam || aktif || sirada ? "" : a.Engel(p);
-            U.Metin(agacBilgiAlt, tamam ? "Kalıcı etki açık"
-                               : aktif ? $"{a.KalanGun:0.#} gün kaldı"
-                               : sirada ? "Bedeli sırası gelince ödenir · tıkla: sıradan çıkar"
-                               : engel.Length > 0 ? $"Kilitli: {engel}"
-                               : !string.IsNullOrEmpty(a.aktif) ? "Tıkla: sıraya ekle (bedeli sırası gelince)" : "Tıkla: araştırmayı başlat");
+            U.Metin(agacBilgiAlt, tamam ? Dil.L("Kalıcı etki açık")
+                               : aktif ? Dil.F("{0:0.#} gün kaldı", a.KalanGun)
+                               : sirada ? Dil.L("Bedeli sırası gelince ödenir · tıkla: sıradan çıkar")
+                               : engel.Length > 0 ? Dil.F("Kilitli: {0}", engel)
+                               : !string.IsNullOrEmpty(a.aktif) ? Dil.L("Tıkla: sıraya ekle (bedeli sırası gelince)") : Dil.L("Tıkla: araştırmayı başlat"));
             if (engel.Length > 0) U.Renk(agacBilgiAlt, U.Uyari);
         }
 
@@ -655,9 +655,9 @@ namespace KuryeTycoon
             float simdi = GelisimAgaci.Bonus(d.tip);
             bool alindi = GelisimAgaci.Sahip(d.id);
             float once = alindi ? simdi - d.miktar : simdi, sonra = alindi ? simdi : simdi + d.miktar;
-            if (d.tip == BonusTip.SenYokken) return $"Sen yokken +{once:0} saat  ›  +{sonra:0} saat";
-            if (d.tip == BonusTip.Moral) return $"Moral +{once * 100f:0}  ›  +{sonra * 100f:0} puan";
-            string ad = d.tip == BonusTip.Komisyon ? "Komisyon" : d.tip == BonusTip.Siparis ? "Sipariş" : d.tip == BonusTip.Hiz ? "Kurye hızı" : "Başvuru";
+            if (d.tip == BonusTip.SenYokken) return Dil.F("Sen yokken +{0:0} saat  ›  +{1:0} saat", once, sonra);
+            if (d.tip == BonusTip.Moral) return Dil.F("Moral +{0:0}  ›  +{1:0} puan", once * 100f, sonra * 100f);
+            string ad = d.tip == BonusTip.Komisyon ? Dil.L("Komisyon") : d.tip == BonusTip.Siparis ? Dil.L("Sipariş") : d.tip == BonusTip.Hiz ? Dil.L("Kurye hızı") : Dil.L("Başvuru");
             return $"{ad} +%{once * 100f:0}  ›  +%{sonra * 100f:0}";
         }
 
@@ -671,11 +671,11 @@ namespace KuryeTycoon
             var ag = ArGe.I;
             bool argeSurer = ag != null && (g.d.argeMerkez ? ag.Aktif != null : g.d.arge != null && ag.aktif == g.d.arge);
             bool argeSirada = ag != null && g.d.arge != null && ag.Sira.Contains(g.d.arge);
-            if (argeSurer) { dol = ag.Oran; yazi = $"Araştırılıyor %{ag.Oran * 100f:0} · {ag.KalanGun:0.#} gün"; renk = U.A(GelisimAgaci.DalRenkleri[4], 0.55f); }
-            else if (argeSirada) { dol = 0f; yazi = $"Sırada · {Ft(bedel)} sırası gelince"; renk = AgGri; }
-            else if (g.d.argeMerkez) { dol = 0f; yazi = "Araştırma yok"; renk = AgGri; }
-            else if (bedel < 0) { dol = 1f; yazi = g.d.arge != null ? "Tamamlandı" : "En üst seviye"; renk = AgRenk(47, 90, 51, 255); }
-            else if (g.durum == AgDurum.Kilit) { dol = 0f; yazi = $"Kilitli · {Ft(bedel)}"; renk = AgGri; }
+            if (argeSurer) { dol = ag.Oran; yazi = Dil.F("Araştırılıyor %{0:0} · {1:0.#} gün", ag.Oran * 100f, ag.KalanGun); renk = U.A(GelisimAgaci.DalRenkleri[4], 0.55f); }
+            else if (argeSirada) { dol = 0f; yazi = Dil.F("Sırada · {0} sırası gelince", Ft(bedel)); renk = AgGri; }
+            else if (g.d.argeMerkez) { dol = 0f; yazi = Dil.L("Araştırma yok"); renk = AgGri; }
+            else if (bedel < 0) { dol = 1f; yazi = g.d.arge != null ? Dil.L("Tamamlandı") : Dil.L("En üst seviye"); renk = AgRenk(47, 90, 51, 255); }
+            else if (g.durum == AgDurum.Kilit) { dol = 0f; yazi = Dil.F("Kilitli · {0}", Ft(bedel)); renk = AgGri; }
             else
             {
                 dol = Mathf.Clamp01(bedel > 0 ? serbest / (float)bedel : 1f);
@@ -730,7 +730,7 @@ namespace KuryeTycoon
                     return;
                 }
                 ConfirmIfExpensive(p.bedel, "Ar-Ge",
-                    $"{p.ad}: {p.gun:0} oyun günü sürer, bitince {p.etki}. Bedel {Ft(p.bedel)} peşin. Serbest kasan {Ft(EconomyManager.I.FreeCash)}.",
+                    Dil.F("{0}: {1:0} oyun günü sürer, bitince {2}. Bedel {3} peşin. Serbest kasan {4}.", p.ad, p.gun, p.etki, Ft(p.bedel), Ft(EconomyManager.I.FreeCash)),
                     () => { if (a.Baslat(p)) AgacSatinAlindi(g); else { g.sallanma = Time.unscaledTime; agacBarFlas = Time.unscaledTime; } });
                 return;
             }
@@ -741,9 +741,9 @@ namespace KuryeTycoon
                 int cost = up.NextCost(d.kind);
                 if (cost < 0 || up.IsLocked(d.kind)) { g.sallanma = t; return; }
                 var def = UpgradeManager.Def(d.kind);
-                ConfirmIfExpensive(cost, "Geliştirme",
-                    $"{def.name}: {def.LevelText(lv + 1)}. Kurulum {Ft(cost)}, sonra günlük {Ft(def.DailyAt(lv + 1))} gider. " +
-                    $"Serbest kasan {Ft(EconomyManager.I.FreeCash)}. Kurulum bedeli geri gelmez.",
+                ConfirmIfExpensive(cost, Dil.L("Geliştirme"),
+                    Dil.F("{0}: {1}. Kurulum {2}, sonra günlük {3} gider. ", def.name, def.LevelText(lv + 1), Ft(cost), Ft(def.DailyAt(lv + 1))) +
+                    Dil.F("Serbest kasan {0}. Kurulum bedeli geri gelmez.", Ft(EconomyManager.I.FreeCash)),
                     () => { if (up.Buy(d.kind)) AgacSatinAlindi(g); else { g.sallanma = Time.unscaledTime; agacBarFlas = Time.unscaledTime; } });
             }
             else if (GelisimAgaci.KucukAl(d)) AgacSatinAlindi(g);
@@ -880,20 +880,20 @@ namespace KuryeTycoon
                 var e = EconomyManager.I;
                 U.Metin(agacKasa, Ft(e.FreeCash));
                 long ort = Buyume.OrtalamaNet(7);
-                U.Metin(agacKar, (ort >= 0 ? "+" : "−") + Ft(System.Math.Abs(ort)) + "/gün");
+                U.Metin(agacKar, (ort >= 0 ? "+" : "−") + Ft(System.Math.Abs(ort)) + Dil.L("/gün"));
                 U.Metin(agacCarpan, $"×{Buyume.KomisyonCarpani:0.00}");
-                U.Metin(agacMarka, $"{Tecrube.Veri.puan} tecrübe");
+                U.Metin(agacMarka, Dil.F("{0} tecrübe", Tecrube.Veri.puan));
                 int bekleyen = EventManager.I != null ? EventManager.I.Bekleyen : 0;
                 U.Goster(agacBekleyen, bekleyen > 0);
-                if (bekleyen > 0) U.Metin(agacBekleyen, $"{bekleyen} kart bekliyor · çıkınca açılır");
+                if (bekleyen > 0) U.Metin(agacBekleyen, Dil.F("{0} kart bekliyor · çıkınca açılır", bekleyen));
                 long deger = Marka.SirketDegeri;
                 int puan = Marka.PuanFor((long)(deger * Marka.Pay));
-                U.Metin(agacDeger, $"Şirketin değeri {Ft(deger)}" + (Marka.Pay < 0.999f ? $" (payın %{Marka.Pay * 100f:0})" : "") + $" · satarsan {Marka.SatisTecrubesi} tecrübe puanı");
+                U.Metin(agacDeger, Dil.F("Şirketin değeri {0}", Ft(deger)) + (Marka.Pay < 0.999f ? Dil.F(" (payın %{0:0})", Marka.Pay * 100f) : "") + Dil.F(" · satarsan {0} tecrübe puanı", Marka.SatisTecrubesi));
                 string engel = Marka.SatisEngeli;
                 U.Goster(agacEngel, engel.Length > 0);
-                if (engel.Length > 0) U.Metin(agacEngel, $"Satış için: {engel}.");
+                if (engel.Length > 0) U.Metin(agacEngel, Dil.F("Satış için: {0}.", engel));
                 U.Goster(agacSat, engel.Length == 0);
-                if (engel.Length == 0) U.Metin(agacSat, $"Şirketi sat ve yeni şehre geç — {Marka.SatisTecrubesi} tecrübe");
+                if (engel.Length == 0) U.Metin(agacSat, Dil.F("Şirketi sat ve yeni şehre geç — {0} tecrübe", Marka.SatisTecrubesi));
             }
             else AgacBarYaz();
 

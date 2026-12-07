@@ -57,18 +57,18 @@ namespace KuryeTycoon
         static ToastType? Classify(string msg)
         {
             string m = msg.ToLowerInvariant();
-            if (msg.StartsWith("Mesaj —")) return ToastType.Message;
-            if (msg.StartsWith("İpucu:") || msg.StartsWith("Şehir etkinliği") || msg.StartsWith("Şehir:")) return ToastType.Info;
-            if (m.Contains("kötü yorum viral")) return ToastType.Bad;
-            if (m.Contains("övgüsü viral") || m.Contains("marketin açıldı") || m.Contains("market açıldı")) return ToastType.Good;
-            if (m.Contains("raflar boş")) return ToastType.Bad;
-            if (m.Contains("hedef tamamlandı") || m.Contains("hedefler geldi") || m.Contains("açıldı!") || m.Contains("sözleşme imzalandı") ||
-                m.Contains("ekibe katıldı") || m.Contains("kilometre taşı") || m.Contains("ödül"))
+            if (msg.StartsWith(Dil.L("Mesaj —"))) return ToastType.Message;
+            if (msg.StartsWith(Dil.L("İpucu:")) || msg.StartsWith(Dil.L("Şehir etkinliği")) || msg.StartsWith(Dil.L("Şehir:"))) return ToastType.Info;
+            if (m.Contains(Dil.L("kötü yorum viral"))) return ToastType.Bad;
+            if (m.Contains(Dil.L("övgüsü viral")) || m.Contains(Dil.L("marketin açıldı")) || m.Contains(Dil.L("market açıldı"))) return ToastType.Good;
+            if (m.Contains(Dil.L("raflar boş"))) return ToastType.Bad;
+            if (m.Contains(Dil.L("hedef tamamlandı")) || m.Contains(Dil.L("hedefler geldi")) || m.Contains(Dil.L("açıldı!")) || m.Contains(Dil.L("sözleşme imzalandı")) ||
+                m.Contains(Dil.L("ekibe katıldı")) || m.Contains(Dil.L("kilometre taşı")) || m.Contains(Dil.L("ödül")))
                 return ToastType.Good;
             if (m.Contains("boost")) return ToastType.Boost;
-            if (m.Contains("iptal") || m.Contains("kaza") || m.Contains("iflas") || m.Contains("istifa") || m.Contains("ayrıldı") ||
-                m.Contains("hastalan") || m.Contains("şikayet") || m.Contains("çalındı") || m.Contains("ceza") || m.Contains("vergi borcu") ||
-                m.Contains("arıza") || m.Contains("rakip"))
+            if (m.Contains("iptal") || m.Contains("kaza") || m.Contains("iflas") || m.Contains("istifa") || m.Contains(Dil.L("ayrıldı")) ||
+                m.Contains("hastalan") || m.Contains(Dil.L("şikayet")) || m.Contains(Dil.L("çalındı")) || m.Contains("ceza") || m.Contains(Dil.L("vergi borcu")) ||
+                m.Contains(Dil.L("arıza")) || m.Contains("rakip"))
                 return ToastType.Bad;
             return null;
         }

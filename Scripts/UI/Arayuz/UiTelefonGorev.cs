@@ -28,7 +28,7 @@ namespace KuryeTycoon
         static readonly Color PCancelBg = new Color(0.32f, 0.08f, 0.06f);
         static readonly Color PLate = new Color(1f, 0.74f, 0.48f);
         static readonly Color PLateText = new Color(0.08f, 0.06f, 0.04f);
-        static readonly string[] GorevSekmeleri = { "Bilgi", "Ürünler" };
+        static readonly string[] GorevSekmeleri = { Dil.L("Bilgi"), Dil.L("Ürünler") };
 
         static string Hm(float totalMinutes)
         {
@@ -37,7 +37,7 @@ namespace KuryeTycoon
         }
 
         static string ShopAddress(Shop s) => $"{Addresses.StreetOf(s.door)} {Addresses.Number(s.tile, s.door)}, {Marka.PostaKodu} {Marka.SehirAdi}";
-        static string CustomerAddress(Order o) => $"{o.street} {o.number}" + (o.blocks > 1 ? $" {o.block} Blok" : "") + $", {Marka.PostaKodu} {Marka.SehirAdi}";
+        static string CustomerAddress(Order o) => $"{o.street} {o.number}" + (o.blocks > 1 ? Dil.F(" {0} Blok", o.block) : "") + $", {Marka.PostaKodu} {Marka.SehirAdi}";
 
         static bool InPickupPhase(Courier c) =>
             c.State == CourierState.DukkanaGidiyor || c.State == CourierState.Bekliyor;
@@ -50,7 +50,7 @@ namespace KuryeTycoon
             if (cur == null)
             {
                 // Sipariş arası (bir sonrakine geçiyor)
-                y.Yazi("Sıradaki görev hazırlanıyor", "tel-baslik");
+                y.Yazi(Dil.L("Sıradaki görev hazırlanıyor"), "tel-baslik");
                 float now = GameClock.I.TotalMinutes;
                 foreach (var o in c.CarryingList) OrderCard(y, o, c, true, now);
                 foreach (var o in c.ToPickList) OrderCard(y, o, c, false, now);
@@ -64,12 +64,12 @@ namespace KuryeTycoon
 
         void PickupView(Yazici y, Courier c, Order cur)
         {
-            y.Yazi("Teslim alınacak yer", "tel-kalin14");
+            y.Yazi(Dil.L("Teslim alınacak yer"), "tel-kalin14");
             y.Yazi(cur.shop.Name, "tel-buyuk", PAccent);
             y.Yazi(ShopAddress(cur.shop));
             TelCizgi(y);
 
-            y.Yazi("Siparişi al", "tel-baslik");
+            y.Yazi(Dil.L("Siparişi al"), "tel-baslik");
             y.Bosluk(4);
             // Bu dükkandan alınacak bütün siparişler (toplu siparişte birden fazla)
             foreach (var o in c.ToPickList)
@@ -77,20 +77,20 @@ namespace KuryeTycoon
 
             y.Bosluk(6);
             TelCizgi(y);
-            y.Yazi("Teslimatta sorun mu var?", "tel-baslik");
+            y.Yazi(Dil.L("Teslimatta sorun mu var?"), "tel-baslik");
             y.Bosluk(6);
             var siparis = cur;
             if (phoneConfirmCancel == cur.id)
             {
-                y.Yazi($"#{cur.id} iptal edilsin mi? Sipariş başka kuryeye verilir; müşteri biraz daha bekler.", "tel-soluk");
+                y.Yazi(Dil.F("#{0} iptal edilsin mi? Sipariş başka kuryeye verilir; müşteri biraz daha bekler.", cur.id), "tel-soluk");
                 y.SatirBasla();
-                TelDugme(y, "Evet, iptal et", () => { c.CancelTask(siparis); phoneConfirmCancel = -1; }, PCancelBg, PRed, true, "genis");
-                TelDugme(y, "Vazgeç", () => phoneConfirmCancel = -1, PCard, Color.white, true, "genis");
+                TelDugme(y, Dil.L("Evet, iptal et"), () => { c.CancelTask(siparis); phoneConfirmCancel = -1; }, PCancelBg, PRed, true, "genis");
+                TelDugme(y, Dil.L("Vazgeç"), () => phoneConfirmCancel = -1, PCard, Color.white, true, "genis");
                 y.SatirBitir();
             }
-            else TelDugme(y, "Bu teslimatı iptal et", () => phoneConfirmCancel = siparis.id, PCancelBg, PRed, true, "tel-dg-buyuk");
+            else TelDugme(y, Dil.L("Bu teslimatı iptal et"), () => phoneConfirmCancel = siparis.id, PCancelBg, PRed, true, "tel-dg-buyuk");
             y.Bosluk(4);
-            TelBaglanti(y, "Destekle iletişime geç", () => SupportForPickup(c, siparis));
+            TelBaglanti(y, Dil.L("Destekle iletişime geç"), () => SupportForPickup(c, siparis));
         }
 
         void CollectCard(Yazici y, Courier c, Order o)
@@ -99,26 +99,26 @@ namespace KuryeTycoon
             y.Yazi($"#{o.id}", "tel-dev24");
             y.Yazi(o.ShortCustomerName);
             TelCizgi(y);
-            y.Yazi("SİPARİŞ DETAYI", "tel-kucuk");
+            y.Yazi(Dil.L("SİPARİŞ DETAYI"), "tel-kucuk");
             foreach (var it in o.items) y.Yazi($"{it.qty} x {it.name}", "tel-soluk");
-            if (o.markedLate) y.Yazi("Gecikme bildirildi: müşteriye haber verildi (+10 dk).", "tel-soluk", PLate);
+            if (o.markedLate) y.Yazi(Dil.L("Gecikme bildirildi: müşteriye haber verildi (+10 dk)."), "tel-soluk", PLate);
             if (o.shopQueue && c.State == CourierState.Bekliyor && c.CurrentOrder == o)
-                y.Yazi($"Dükkanda sıra var · hazır olmasına ~{Mathf.Max(1f, o.readyAt - GameClock.I.TotalMinutes):0} dk", "tel-soluk", PLate);
+                y.Yazi(Dil.F("Dükkanda sıra var · hazır olmasına ~{0:0} dk", Mathf.Max(1f, o.readyAt - GameClock.I.TotalMinutes)), "tel-soluk", PLate);
 
             bool open = phoneExpanded.Contains(o.id);
             var ord = o;
             if (open)
             {
                 TelCizgi(y);
-                y.Yazi("Teslimatta sorun mu var?", "tel-kalin14");
+                y.Yazi(Dil.L("Teslimatta sorun mu var?"), "tel-kalin14");
                 y.Bosluk(4);
                 y.SatirBasla();
-                TelDugme(y, o.markedLate ? "Bildirildi" : "Gecikme bildir", () => MarkLate(c, ord), PLate, PLateText, !o.markedLate, "genis tel-dg-orta");
-                TelBaglanti(y, "Destek", () => SupportForPickup(c, ord), "tel-baglanti-satir");
+                TelDugme(y, o.markedLate ? Dil.L("Bildirildi") : Dil.L("Gecikme bildir"), () => MarkLate(c, ord), PLate, PLateText, !o.markedLate, Dil.L("genis tel-dg-orta"));
+                TelBaglanti(y, Dil.L("Destek"), () => SupportForPickup(c, ord), "tel-baglanti-satir");
                 y.SatirBitir();
             }
             TelCizgi(y);
-            string status = c.CurrentOrder == o && c.State == CourierState.Bekliyor ? "Hazırlanıyor" : "Teslim alınacak";
+            string status = c.CurrentOrder == o && c.State == CourierState.Bekliyor ? Dil.L("Hazırlanıyor") : Dil.L("Teslim alınacak");
             var alt = y.Ozel("topla-alt", () => new TelToplaAlt());
             int id = o.id;
             alt.tik = () => { if (!phoneExpanded.Remove(id)) phoneExpanded.Add(id); telKirli = true; };
@@ -130,7 +130,7 @@ namespace KuryeTycoon
 
         void DropoffView(Yazici y, Courier c, Order cur)
         {
-            y.Yazi("Teslim edilecek kişi", "tel-kalin14");
+            y.Yazi(Dil.L("Teslim edilecek kişi"), "tel-kalin14");
             y.Yazi(cur.ShortCustomerName, "tel-buyuk", PGreen);
             y.Yazi(CustomerAddress(cur));
             y.Bosluk(8);
@@ -150,26 +150,26 @@ namespace KuryeTycoon
             // Adres sorunu: hemen destek
             if (c.State == CourierState.AdresSorunu)
             {
-                WarnBox(y, o.addressIssue == AddressIssue.YanlisAdres ? "ADRES YANLIŞ İŞARETLENMİŞ" : "MÜŞTERİ KAPIYI AÇMIYOR",
-                        o.addressIssue == AddressIssue.YanlisAdres ? "Kurye binayı bulamıyor. Destek müşteriyi arayıp doğru adresi öğrenebilir."
-                                                                   : "Kurye kapıda bekliyor. Destek müşteriyi arayabilir.");
+                WarnBox(y, o.addressIssue == AddressIssue.YanlisAdres ? Dil.L("ADRES YANLIŞ İŞARETLENMİŞ") : Dil.L("MÜŞTERİ KAPIYI AÇMIYOR"),
+                        o.addressIssue == AddressIssue.YanlisAdres ? Dil.L("Kurye binayı bulamıyor. Destek müşteriyi arayıp doğru adresi öğrenebilir.")
+                                                                   : Dil.L("Kurye kapıda bekliyor. Destek müşteriyi arayabilir."));
                 var ord = o;
-                TelDugme(y, "Desteği hemen ara", () =>
+                TelDugme(y, Dil.L("Desteği hemen ara"), () =>
                 {
-                    if (c.ContactSupportNow()) EventManager.I.Notify($"{c.ShortName} #{ord.id} için desteği aradı.");
+                    if (c.ContactSupportNow()) EventManager.I.Notify(Dil.F("{0} #{1} için desteği aradı.", c.ShortName, ord.id));
                 }, PLate, PLateText, true, "tel-dg-orta");
                 y.Bosluk(6);
             }
 
-            y.Yazi("Adres detayları", "tel-baslik");
+            y.Yazi(Dil.L("Adres detayları"), "tel-baslik");
             y.Bosluk(2);
             if (o.doorCode != null)
-                DetailRow(y, "Bina kapı kodu", o.codeMissing ? "Müşteri yazmamış · kapıda arayacak (+1,5 dk)" : o.doorCode, o.codeMissing ? PLate : (Color?)null);
-            else DetailRow(y, "Bina kapı kodu", "Yok (müstakil / küçük bina)");
-            DetailRow(y, "Zil / İnterkom", o.intercom);
+                DetailRow(y, Dil.L("Bina kapı kodu"), o.codeMissing ? Dil.L("Müşteri yazmamış · kapıda arayacak (+1,5 dk)") : o.doorCode, o.codeMissing ? PLate : (Color?)null);
+            else DetailRow(y, Dil.L("Bina kapı kodu"), Dil.L("Yok (müstakil / küçük bina)"));
+            DetailRow(y, Dil.L("Zil / İnterkom"), o.intercom);
             y.KutularBasla();
-            y.Kutu("Kat", Addresses.FloorText(o.floor) + (o.blocks > 1 ? $" · {o.block} Blok" : ""));
-            y.Kutu("Daire", o.flat > 0 ? o.flat.ToString() : "—");
+            y.Kutu(Dil.L("Kat"), Addresses.FloorText(o.floor) + (o.blocks > 1 ? Dil.F(" · {0} Blok", o.block) : ""));
+            y.Kutu(Dil.L("Daire"), o.flat > 0 ? o.flat.ToString() : "—");
             y.KutularBitir();
             TelCizgi(y);
             y.Yazi(o.BuildingText, "tel-soluk", o.UsesStairs && o.floor >= 4 ? PLate : (Color?)null);
@@ -177,34 +177,34 @@ namespace KuryeTycoon
             if (!string.IsNullOrEmpty(o.customerNote))
             {
                 TelCizgi(y);
-                y.Yazi("Notlar", "tel-baslik");
+                y.Yazi(Dil.L("Notlar"), "tel-baslik");
                 bool tr = phoneTranslated.Contains(o.id);
                 y.Yazi(tr && o.noteTranslation != "" ? o.noteTranslation : o.customerNote);
                 if (o.noteTranslation != "")
                 {
                     int id = o.id;
-                    TelBaglanti(y, tr ? "Orijinali göster" : "Çevir", () => { if (!phoneTranslated.Remove(id)) phoneTranslated.Add(id); }, "tel-baglanti-sol");
+                    TelBaglanti(y, tr ? Dil.L("Orijinali göster") : Dil.L("Çevir"), () => { if (!phoneTranslated.Remove(id)) phoneTranslated.Add(id); }, "tel-baglanti-sol");
                 }
             }
 
             if (o.cashPay)
             {
                 TelCizgi(y);
-                y.Yazi("Ödeme", "tel-baslik");
-                DetailRow(y, "Nakit tahsil edilecek", Ft(o.CashAmount), PLate);
-                DetailRow(y, "Müşteri verecek / para üstü", $"{Ft(o.cashGiven)} / {Ft(o.CashChange)}");
+                y.Yazi(Dil.L("Ödeme"), "tel-baslik");
+                DetailRow(y, Dil.L("Nakit tahsil edilecek"), Ft(o.CashAmount), PLate);
+                DetailRow(y, Dil.L("Müşteri verecek / para üstü"), $"{Ft(o.cashGiven)} / {Ft(o.CashChange)}");
             }
 
             y.Bosluk(6);
-            y.Yazi("Sipariş detayı", "tel-baslik");
-            if (o.noContact) WarnBox(y, "TEMASSIZ TESLİMAT", "Lütfen siparişi müşterinin kapısına bırak. Müşteri evde olmasa da teslim edilir.");
+            y.Yazi(Dil.L("Sipariş detayı"), "tel-baslik");
+            if (o.noContact) WarnBox(y, Dil.L("TEMASSIZ TESLİMAT"), Dil.L("Lütfen siparişi müşterinin kapısına bırak. Müşteri evde olmasa da teslim edilir."));
             float left = o.deadlineAt - GameClock.I.TotalMinutes;
-            DetailRow(y, "Söz verilen süre", left >= 0 ? $"{left:0} dk kaldı · {Hm(o.deadlineAt)}" : $"{-left:0} dk gecikmede", left >= 0 ? (Color?)null : PRed);
-            DetailRow(y, "Kazanç", Ft(o.courierPay + o.boostPay));
+            DetailRow(y, Dil.L("Söz verilen süre"), left >= 0 ? Dil.F("{0:0} dk kaldı · {1}", left, Hm(o.deadlineAt)) : Dil.F("{0:0} dk gecikmede", -left), left >= 0 ? (Color?)null : PRed);
+            DetailRow(y, Dil.L("Kazanç"), Ft(o.courierPay + o.boostPay));
             if (!o.markedLate && left < 8f)
             {
                 var ord = o;
-                TelDugme(y, "Gecikme bildir (+10 dk)", () => MarkLate(c, ord), PLate, PLateText, true, "tel-dg-orta");
+                TelDugme(y, Dil.L("Gecikme bildir (+10 dk)"), () => MarkLate(c, ord), PLate, PLateText, true, "tel-dg-orta");
             }
 
             // Çantadaki diğer siparişler
@@ -214,7 +214,7 @@ namespace KuryeTycoon
             if (others > 0)
             {
                 TelCizgi(y);
-                y.Yazi("Sıradaki siparişler", "tel-baslik");
+                y.Yazi(Dil.L("Sıradaki siparişler"), "tel-baslik");
                 float now = GameClock.I.TotalMinutes;
                 foreach (var x in c.CarryingList) if (x != o) OrderCard(y, x, c, true, now);
                 foreach (var x in c.ToPickList) OrderCard(y, x, c, false, now);
@@ -223,58 +223,58 @@ namespace KuryeTycoon
 
         void DropoffItems(Yazici y, Courier c, Order o)
         {
-            y.Yazi("Ürünler", "tel-baslik");
+            y.Yazi(Dil.L("Ürünler"), "tel-baslik");
             y.Bosluk(2);
             foreach (var it in o.items) y.Yazi($"{it.qty} ×  {it.name}", "tel-kalin14");
-            y.Yazi($"{o.ItemCount} ürün · {GameData.KgText(o.weightKg)} · sepet {Ft(o.basket)}", "tel-soluk");
+            y.Yazi(Dil.F("{0} ürün · {1} · sepet {2}", o.ItemCount, GameData.KgText(o.weightKg), Ft(o.basket)), "tel-soluk");
             TelCizgi(y);
 
             // Zaman çizelgesi
-            y.Yazi("Teslimat zaman çizelgesi", "tel-baslik");
+            y.Yazi(Dil.L("Teslimat zaman çizelgesi"), "tel-baslik");
             y.Bosluk(4);
             float now = GameClock.I.TotalMinutes;
             bool picked = o.pickedAt > 0f;
-            TimelineRow(y, picked ? Hm(o.pickedAt) : Hm(Mathf.Max(now, o.readyAt)), picked, PAccent, $"{o.shop.Name}'dan teslim alma");
+            TimelineRow(y, picked ? Hm(o.pickedAt) : Hm(Mathf.Max(now, o.readyAt)), picked, PAccent, Dil.F("{0}'dan teslim alma", o.shop.Name));
             float eta = c.CurrentOrder == o ? now + EtaMinutes(c) + (c.State == CourierState.KataCikiyor ? c.DoorMinutesLeft : o.DoorMinutes(c.stamina, true)) : o.deadlineAt;
-            TimelineRow(y, Hm(eta), false, PGreen, $"{o.ShortCustomerName}'ya teslimat");
+            TimelineRow(y, Hm(eta), false, PGreen, Dil.F("{0}'ya teslimat", o.ShortCustomerName));
             y.Bosluk(8);
 
             // Çevrimdışı saati
             if (c.plannedOfflineAt > 0f)
-                y.Yazi($"Planlanan çevrimdışı saati: {Hm(c.plannedOfflineAt)}", "tel-soluk", PLate);
+                y.Yazi(Dil.F("Planlanan çevrimdışı saati: {0}", Hm(c.plannedOfflineAt)), "tel-soluk", PLate);
             if (!phoneOfflineEdit)
-                TelDugme(y, "Çevrimdışı saatini ayarla", () => phoneOfflineEdit = true, PCancelBg, PRed, true, "tel-dg-buyuk");
+                TelDugme(y, Dil.L("Çevrimdışı saatini ayarla"), () => phoneOfflineEdit = true, PCancelBg, PRed, true, "tel-dg-buyuk");
             else
             {
-                y.Yazi("Ne zaman çevrimdışı olsun? Elindeki siparişleri her zaman bitirir.", "tel-soluk");
+                y.Yazi(Dil.L("Ne zaman çevrimdışı olsun? Elindeki siparişleri her zaman bitirir."), "tel-soluk");
                 y.SatirBasla();
-                TelDugme(y, "Bu görevden sonra", () =>
+                TelDugme(y, Dil.L("Bu görevden sonra"), () =>
                 {
-                    c.plannedOfflineAt = -1f; c.EndShiftEarly("Uygulamadan: bu görevden sonra çevrimdışı"); phoneOfflineEdit = false;
-                    EventManager.I.Notify($"{c.ShortName} bu görevden sonra çevrimdışı olacak.");
-                }, PCard, Color.white, true, "genis tel-dg-kucuk");
-                TelDugme(y, "1 saat sonra", () =>
+                    c.plannedOfflineAt = -1f; c.EndShiftEarly(Dil.L("Uygulamadan: bu görevden sonra çevrimdışı")); phoneOfflineEdit = false;
+                    EventManager.I.Notify(Dil.F("{0} bu görevden sonra çevrimdışı olacak.", c.ShortName));
+                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
+                TelDugme(y, Dil.L("1 saat sonra"), () =>
                 {
                     c.plannedOfflineAt = GameClock.I.TotalMinutes + 60f; phoneOfflineEdit = false;
-                    EventManager.I.Notify($"{c.ShortName} {Hm(c.plannedOfflineAt)}'da çevrimdışı olacak.");
-                }, PCard, Color.white, true, "genis tel-dg-kucuk");
+                    EventManager.I.Notify(Dil.F("{0} {1}'da çevrimdışı olacak.", c.ShortName, Hm(c.plannedOfflineAt)));
+                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
                 y.SatirBitir();
                 y.SatirBasla();
-                TelDugme(y, "2 saat sonra", () =>
+                TelDugme(y, Dil.L("2 saat sonra"), () =>
                 {
                     c.plannedOfflineAt = GameClock.I.TotalMinutes + 120f; phoneOfflineEdit = false;
-                    EventManager.I.Notify($"{c.ShortName} {Hm(c.plannedOfflineAt)}'da çevrimdışı olacak.");
-                }, PCard, Color.white, true, "genis tel-dg-kucuk");
-                TelDugme(y, c.plannedOfflineAt > 0f ? "Planı kaldır" : "Vazgeç", () => { c.plannedOfflineAt = -1f; phoneOfflineEdit = false; },
-                         PCard, PDim, true, "genis tel-dg-kucuk");
+                    EventManager.I.Notify(Dil.F("{0} {1}'da çevrimdışı olacak.", c.ShortName, Hm(c.plannedOfflineAt)));
+                }, PCard, Color.white, true, Dil.L("genis tel-dg-kucuk"));
+                TelDugme(y, c.plannedOfflineAt > 0f ? Dil.L("Planı kaldır") : Dil.L("Vazgeç"), () => { c.plannedOfflineAt = -1f; phoneOfflineEdit = false; },
+                         PCard, PDim, true, Dil.L("genis tel-dg-kucuk"));
                 y.SatirBitir();
             }
             TelCizgi(y);
 
-            y.Yazi("Hızlı bağlantılar", "tel-baslik");
+            y.Yazi(Dil.L("Hızlı bağlantılar"), "tel-baslik");
             var r = y.Ozel("menu-satir", () => new TelMenuSatir());
             r.tik = () => TelefonSayfa(PhoneScreen.PrevTask);
-            r.Ayarla(null, "Önceki görev", null, Icons.Kind.Clock);
+            r.Ayarla(null, Dil.L("Önceki görev"), null, Icons.Kind.Clock);
         }
 
         static void TimelineRow(Yazici y, string time, bool done, Color c, string text)
@@ -298,12 +298,12 @@ namespace KuryeTycoon
         static string TaskStatusText(Courier c)
         {
             var cur = c.CurrentOrder;
-            if (cur == null) return "Sıradaki görev";
-            if (c.State == CourierState.DukkanaGidiyor) return $"Dükkana gidiyor · {EtaMinutes(c):0} dk";
-            if (c.State == CourierState.Bekliyor) return "Siparişleri al · hazırlanıyor";
-            if (c.State == CourierState.KataCikiyor) return $"Sipariş teslim ediliyor · {c.DoorMinutesLeft:0} dk";
-            if (c.State == CourierState.AdresSorunu) return "Adreste sorun var";
-            return $"Teslimata {EtaMinutes(c):0} dk";
+            if (cur == null) return Dil.L("Sıradaki görev");
+            if (c.State == CourierState.DukkanaGidiyor) return Dil.F("Dükkana gidiyor · {0:0} dk", EtaMinutes(c));
+            if (c.State == CourierState.Bekliyor) return Dil.L("Siparişleri al · hazırlanıyor");
+            if (c.State == CourierState.KataCikiyor) return Dil.F("Sipariş teslim ediliyor · {0:0} dk", c.DoorMinutesLeft);
+            if (c.State == CourierState.AdresSorunu) return Dil.L("Adreste sorun var");
+            return Dil.F("Teslimata {0:0} dk", EtaMinutes(c));
         }
 
         // ====================================================================== işlemler
@@ -313,7 +313,7 @@ namespace KuryeTycoon
             if (o == null || o.markedLate) return;
             o.markedLate = true;
             o.deadlineAt += 10f;
-            EventManager.I.Notify($"{c.ShortName} #{o.id} için gecikme bildirdi: müşteriye haber verildi, söz verilen süre +10 dk.");
+            EventManager.I.Notify(Dil.F("{0} #{1} için gecikme bildirdi: müşteriye haber verildi, söz verilen süre +10 dk.", c.ShortName, o.id));
         }
 
         /// <summary>Teslim almada destek: dükkanda bekliyorsa destek dükkanı arar (hazırlık hızlanır).</summary>
@@ -324,12 +324,12 @@ namespace KuryeTycoon
             float wait = o.readyAt - now;
             if (wait <= 0.5f)
             {
-                EventManager.I.Notify($"Destek: #{o.id} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.");
+                EventManager.I.Notify(Dil.F("Destek: #{0} dükkanda hazır görünüyor, kurye vardığında teslim alabilir.", o.id));
                 return;
             }
             if (o.shopPinged)
             {
-                EventManager.I.Notify($"Destek #{o.id} için dükkanı zaten aradı. Hazır olmasına ~{wait:0} dk.");
+                EventManager.I.Notify(Dil.F("Destek #{0} için dükkanı zaten aradı. Hazır olmasına ~{1:0} dk.", o.id, wait));
                 return;
             }
             o.shopPinged = true;
@@ -337,14 +337,14 @@ namespace KuryeTycoon
             if (agent != null)
             {
                 o.readyAt = now + wait * 0.5f;
-                EventManager.I.Notify($"Destek ({agent.name.Split(' ')[0]}) {o.shop.Name}'ı aradı: #{o.id} öne alındı, ~{wait * 0.5f:0} dk sonra hazır.");
+                EventManager.I.Notify(Dil.F("Destek ({0}) {1}'ı aradı: #{2} öne alındı, ~{3:0} dk sonra hazır.", agent.name.Split(' ')[0], o.shop.Name, o.id, wait * 0.5f));
             }
             else if (Random.value < 0.35f)
             {
                 o.readyAt = now + wait * 0.75f;
-                EventManager.I.Notify($"Vardiyada destek yok; {c.ShortName} dükkanla kendisi konuştu, #{o.id} biraz hızlandı (~{wait * 0.75f:0} dk).");
+                EventManager.I.Notify(Dil.F("Vardiyada destek yok; {0} dükkanla kendisi konuştu, #{1} biraz hızlandı (~{2:0} dk).", c.ShortName, o.id, wait * 0.75f));
             }
-            else EventManager.I.Notify($"Vardiyada destek personeli yok. {c.ShortName} beklemeye devam ediyor (~{wait:0} dk). Destek'ten personel alabilirsin.");
+            else EventManager.I.Notify(Dil.F("Vardiyada destek personeli yok. {0} beklemeye devam ediyor (~{1:0} dk). Destek'ten personel alabilirsin.", c.ShortName, wait));
         }
 
         // ====================================================================== önceki görev
@@ -354,7 +354,7 @@ namespace KuryeTycoon
             var o = c.lastDelivered;
             if (o == null)
             {
-                y.Yazi("Bugün henüz tamamlanan görev yok.", "tel-soluk");
+                y.Yazi(Dil.L("Bugün henüz tamamlanan görev yok."), "tel-soluk");
                 return;
             }
             y.Yazi($"#{o.id} · {o.shop.Name}", "tel-baslik");
@@ -362,15 +362,15 @@ namespace KuryeTycoon
             TelCizgi(y);
             foreach (var it in o.items) y.Yazi($"{it.qty} × {it.name}");
             TelCizgi(y);
-            TimelineRow(y, o.pickedAt > 0f ? Hm(o.pickedAt) : "—", true, PAccent, $"{o.shop.Name}'dan teslim alındı");
-            TimelineRow(y, Hm(o.deliveredAt), true, PGreen, o.keptByCourier ? "Müşteriye ulaşılamadı" : $"{o.ShortCustomerName}'ya teslim edildi");
+            TimelineRow(y, o.pickedAt > 0f ? Hm(o.pickedAt) : "—", true, PAccent, Dil.F("{0}'dan teslim alındı", o.shop.Name));
+            TimelineRow(y, Hm(o.deliveredAt), true, PGreen, o.keptByCourier ? Dil.L("Müşteriye ulaşılamadı") : Dil.F("{0}'ya teslim edildi", o.ShortCustomerName));
             TelCizgi(y);
-            PRow(y, "Kazanç", Ft(o.courierPay + o.boostPay));
-            if (o.tip > 0) PRow(y, "Bahşiş", Ft(o.tip), PGreen);
-            PRow(y, "Mesafe", GameData.KmText(o.distance));
-            PRow(y, "Müşteri puanı", o.rating > 0f ? $"{o.rating:0.0} ★" : "—");
+            PRow(y, Dil.L("Kazanç"), Ft(o.courierPay + o.boostPay));
+            if (o.tip > 0) PRow(y, Dil.L("Bahşiş"), Ft(o.tip), PGreen);
+            PRow(y, Dil.L("Mesafe"), GameData.KmText(o.distance));
+            PRow(y, Dil.L("Müşteri puanı"), o.rating > 0f ? $"{o.rating:0.0} ★" : "—");
             if (o.deliveredCold) y.Yazi(SicakYemek.Aciklama(o), "tel-soluk", PRed);
-            if (o.markedLate) y.Yazi("Gecikme bildirilmişti.", "tel-soluk", PLate);
+            if (o.markedLate) y.Yazi(Dil.L("Gecikme bildirilmişti."), "tel-soluk", PLate);
         }
     }
 }

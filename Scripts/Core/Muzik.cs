@@ -168,10 +168,10 @@ namespace KuryeTycoon
         {
             var l = new List<(string, bool, float[])>
             {
-                ("Sabah", false, Beste(60, 88, false, false, 101, new Akor(0, Maj7), new Akor(9, Min7), new Akor(5, Maj7), new Akor(7, Add9))),
-                ("Öğle", false, Beste(65, 92, false, false, 202, new Akor(5, Maj7), new Akor(7, Maj), new Akor(4, Min7), new Akor(9, Min7))),
-                ("Akşam", true, Beste(62, 80, false, true, 303, new Akor(0, Maj7), new Akor(4, Min7), new Akor(9, Min7), new Akor(5, Maj7))),
-                ("Gece", true, Beste(57, 72, true, true, 404, new Akor(0, Min7), new Akor(8, Maj7), new Akor(3, Maj7), new Akor(10, Maj))),
+                (Dil.L("Sabah"), false, Beste(60, 88, false, false, 101, new Akor(0, Maj7), new Akor(9, Min7), new Akor(5, Maj7), new Akor(7, Add9))),
+                (Dil.L("Öğle"), false, Beste(65, 92, false, false, 202, new Akor(5, Maj7), new Akor(7, Maj), new Akor(4, Min7), new Akor(9, Min7))),
+                (Dil.L("Akşam"), true, Beste(62, 80, false, true, 303, new Akor(0, Maj7), new Akor(4, Min7), new Akor(9, Min7), new Akor(5, Maj7))),
+                (Dil.L("Gece"), true, Beste(57, 72, true, true, 404, new Akor(0, Min7), new Akor(8, Maj7), new Akor(3, Maj7), new Akor(10, Maj))),
             };
             return l;
         }

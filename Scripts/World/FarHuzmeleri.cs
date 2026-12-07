@@ -50,10 +50,10 @@ namespace KuryeTycoon
                 enabled = false;
                 return;
             }
-            tam = new Material(sh) { name = "Far huzmesi", enableInstancing = true };
-            yarim = new Material(sh) { name = "Far huzmesi (yarım)", enableInstancing = true };
+            tam = new Material(sh) { name = Dil.L("Far huzmesi"), enableInstancing = true };
+            yarim = new Material(sh) { name = Dil.L("Far huzmesi (yarım)"), enableInstancing = true };
             // Birim dörtgen: x boyuna 0..1 (far → uç), y enine −0,5..0,5; uv.x boyuna, uv.y enine
-            dortgen = new Mesh { name = "Far huzmesi" };
+            dortgen = new Mesh { name = Dil.L("Far huzmesi") };
             dortgen.SetVertices(new List<Vector3> { new Vector3(0f, -0.5f, 0f), new Vector3(1f, -0.5f, 0f), new Vector3(1f, 0.5f, 0f), new Vector3(0f, 0.5f, 0f) });
             dortgen.SetUVs(0, new List<Vector2> { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) });
             dortgen.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);

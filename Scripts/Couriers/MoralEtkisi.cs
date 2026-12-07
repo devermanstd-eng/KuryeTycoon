@@ -22,15 +22,15 @@ namespace KuryeTycoon
             float m = c.morale;
             float teklif = (TeklifCarpani(m) - 1f) * 100f;
             float puan = (m - 0.6f) * 0.8f;
-            string t = teklif <= -1f ? $"teklif beklentisi %{-teklif:0} düşük (daha çok işi kabul eder)"
-                     : teklif >= 1f ? $"teklif beklentisi %{teklif:0} yüksek (daha seçici)" : "teklif beklentisi normal";
-            string p = Mathf.Abs(puan) < 0.02f ? "müşteri puanına etkisi yok" : $"müşteri puanı {(puan > 0 ? "+" : "−")}{Mathf.Abs(puan):0.00}";
+            string t = teklif <= -1f ? Dil.F("teklif beklentisi %{0:0} düşük (daha çok işi kabul eder)", -teklif)
+                     : teklif >= 1f ? Dil.F("teklif beklentisi %{0:0} yüksek (daha seçici)", teklif) : Dil.L("teklif beklentisi normal");
+            string p = Mathf.Abs(puan) < 0.02f ? Dil.L("müşteri puanına etkisi yok") : Dil.F("müşteri puanı {0}{1:0.00}", (puan > 0 ? "+" : "−"), Mathf.Abs(puan));
             string sad;
-            if (m < Denge.BirakmaMoralSiniri) sad = "işi bırakmayı düşünüyor, rakiplerin hedefinde";
-            else if (m < 0.45f) sad = "teklifleri reddedebilir, rakipler ayartabilir";
-            else if (m >= 0.75f) sad = "sadık: rakip teklifine kolay gitmez, sık çevrimiçi olur";
-            else sad = "sadakati normal";
-            return $"Moral %{m * 100f:0}: {t} · {p} · {sad}.";
+            if (m < Denge.BirakmaMoralSiniri) sad = Dil.L("işi bırakmayı düşünüyor, rakiplerin hedefinde");
+            else if (m < 0.45f) sad = Dil.L("teklifleri reddedebilir, rakipler ayartabilir");
+            else if (m >= 0.75f) sad = Dil.L("sadık: rakip teklifine kolay gitmez, sık çevrimiçi olur");
+            else sad = Dil.L("sadakati normal");
+            return Dil.F("Moral %{0:0}: {1} · {2} · {3}.", m * 100f, t, p, sad);
         }
     }
 }

@@ -68,7 +68,7 @@ namespace KuryeTycoon
             baslangic = Time.realtimeSinceStartup;
             Kur();
             kok.style.display = DisplayStyle.Flex;
-            Yaz("Şehir kuruluyor…", 0.06f);
+            Yaz(Dil.L("Şehir kuruluyor…"), 0.06f);
         }
 
         void Update()
@@ -108,7 +108,7 @@ namespace KuryeTycoon
                 float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
                 // u146: önbellek boşsa (ilk açılış) bina modelleri hesaplanıyor: uzun sürer, oyuncu bilsin
                 bool ilk = AtolyeOnbellek.Kacan - kacanBas > 30;
-                Yaz(ilk ? "İlk açılış: şehir modelleri hazırlanıyor… (yalnız bir kez, sonraki açılışlar kısa)" : "Şehir dolduruluyor…", 0.5f + 0.5f * p);
+                Yaz(ilk ? Dil.L("İlk açılış: şehir modelleri hazırlanıyor… (yalnız bir kez, sonraki açılışlar kısa)") : Dil.L("Şehir dolduruluyor…"), 0.5f + 0.5f * p);
                 if (p >= 1f || Time.realtimeSinceStartup - dolmaBaslangic > EnUzunDolmaSn) Kapat();
             }
         }
@@ -117,20 +117,20 @@ namespace KuryeTycoon
         {
             if (asama == Asama.Doluyor)
                 Debug.Log($"Kurye Tycoon · yükleme ekranı: {Time.realtimeSinceStartup - baslangic:0.0} sn " +
-                          $"(şehir dolması {Time.realtimeSinceStartup - dolmaBaslangic:0.0} sn; GC {System.GC.CollectionCount(0) - gcBasSayi}" +
-                          (gcSureKayit.Valid ? $", GC süresi {gcSureMs:0} ms" : "") +
-                          (gcAyrilanKayit.Valid ? $", ayrılan bellek {gcAyrilanMb:0} MB (bütün iş parçacıkları)" : "") + ")");
+                          Dil.F("(şehir dolması {0:0.0} sn; GC {1}", Time.realtimeSinceStartup - dolmaBaslangic, System.GC.CollectionCount(0) - gcBasSayi) +
+                          (gcSureKayit.Valid ? Dil.F(", GC süresi {0:0} ms", gcSureMs) : "") +
+                          (gcAyrilanKayit.Valid ? Dil.F(", ayrılan bellek {0:0} MB (bütün iş parçacıkları)", gcAyrilanMb) : "") + ")");
             if (asama == Asama.Doluyor)   // u156: şehir dolarken hangi iş ne kadar (ana iş parçacığı, ms)
             {
-                var sb = new System.Text.StringBuilder("Kurye Tycoon · yükleme ekranı işleri: ");
+                var sb = new System.Text.StringBuilder(Dil.L("Kurye Tycoon · yükleme ekranı işleri: "));
                 double top = 0;
                 for (int i = 0; i < City3D.AcilisOlcum.Length; i++)
                 {
                     top += City3D.AcilisOlcum[i];
-                    sb.Append($"{City3D.AcilisOlcumAd[i]} {City3D.AcilisOlcum[i]:0}" + (City3D.AcilisSayi[i] > 0 ? $" ({City3D.AcilisSayi[i]} adet)" : "") + ", ");
+                    sb.Append($"{City3D.AcilisOlcumAd[i]} {City3D.AcilisOlcum[i]:0}" + (City3D.AcilisSayi[i] > 0 ? Dil.F(" ({0} adet)", City3D.AcilisSayi[i]) : "") + ", ");
                 }
                 double dolma = (Time.realtimeSinceStartup - dolmaBaslangic) * 1000.0;
-                sb.Append($"toplam {top:0} ms; geri kalan (çizim, diğer betikler, GC) {dolma - top:0} ms; {dolmaKare} kare, modelsiz bekleme {City3D.AcilisBosKare} kare");
+                sb.Append(Dil.F("toplam {0:0} ms; geri kalan (çizim, diğer betikler, GC) {1:0} ms; {2} kare, modelsiz bekleme {3} kare", top, dolma - top, dolmaKare, City3D.AcilisBosKare));
                 Debug.Log(sb.ToString());
             }
             if (gcSureKayit.Valid) gcSureKayit.Dispose();

@@ -334,14 +334,14 @@ namespace KuryeTycoon
         {
             switch (o)
             {
-                case Occupation.OfisCalisani: return "Ofis çalışanı (hafta içi 17:00'den sonra)";
-                case Occupation.HaftaSonu: return "Sadece hafta sonu çalışır";
-                case Occupation.Ogrenci: return "Üniversite öğrencisi (kendi ders programına ve sınavlara göre)";
-                case Occupation.Vardiyali: return "Vardiyalı fabrika işçisi (vardiyası haftalık değişir)";
-                case Occupation.Emekli: return "Emekli (08:00–15:00)";
-                case Occupation.Ebeveyn: return "Ebeveyn (çocuklar okuldayken, hafta içi 09:00–15:00)";
-                case Occupation.GeceKuryesi: return "Gece kuryesi (20:00–03:00)";
-                default: return "Tam zamanlı kurye (her gün 10–15 ve 17–22, arada mola)";
+                case Occupation.OfisCalisani: return Dil.L("Ofis çalışanı (hafta içi 17:00'den sonra)");
+                case Occupation.HaftaSonu: return Dil.L("Sadece hafta sonu çalışır");
+                case Occupation.Ogrenci: return Dil.L("Üniversite öğrencisi (kendi ders programına ve sınavlara göre)");
+                case Occupation.Vardiyali: return Dil.L("Vardiyalı fabrika işçisi (vardiyası haftalık değişir)");
+                case Occupation.Emekli: return Dil.L("Emekli (08:00–15:00)");
+                case Occupation.Ebeveyn: return Dil.L("Ebeveyn (çocuklar okuldayken, hafta içi 09:00–15:00)");
+                case Occupation.GeceKuryesi: return Dil.L("Gece kuryesi (20:00–03:00)");
+                default: return Dil.L("Tam zamanlı kurye (her gün 10–15 ve 17–22, arada mola)");
             }
         }
 
@@ -365,7 +365,7 @@ namespace KuryeTycoon
         // ---------- Öğrenci ders programı ----------
         // Her öğrencinin kendine ait, her dönem değişen programı var: kimi sabah, kimi öğlen, kimi akşam derste.
         static readonly int[,] ClassBlocks = { { 8, 12 }, { 10, 14 }, { 12, 16 }, { 14, 18 }, { 17, 21 } };
-        static readonly string[] DayShort = { "Pzt", "Sal", "Çar", "Per", "Cum" };
+        static readonly string[] DayShort = { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum") };
 
         /// <summary>Güz dönemi Eylül–Ocak, bahar dönemi Şubat–Haziran.</summary>
         public static int SemesterIndex(GameClock c)
@@ -397,7 +397,7 @@ namespace KuryeTycoon
             for (int d = 0; d < 5; d++)
             {
                 ClassesFor(seed, sem, d, out int s1, out int e1, out int s2, out int e2);
-                string t = s1 < 0 && s2 < 0 ? "ders yok" : "";
+                string t = s1 < 0 && s2 < 0 ? Dil.L("ders yok") : "";
                 if (s1 >= 0) t += $"{s1:00}–{e1:00}";
                 if (s2 >= 0) t += (t.Length > 0 ? ", " : "") + $"{s2:00}–{e2:00}";
                 parts.Add($"{DayShort[d]} {t}");
@@ -422,11 +422,11 @@ namespace KuryeTycoon
         string TodayClassesText(GameClock c)
         {
             ClassesFor(scheduleSeed, SemesterIndex(c), c.DayOfWeek, out int s1, out int e1, out int s2, out int e2);
-            if (s1 < 0 && s2 < 0) return "Bugün dersi yok, istediği saatte çalışır";
+            if (s1 < 0 && s2 < 0) return Dil.L("Bugün dersi yok, istediği saatte çalışır");
             string t = "";
             if (s1 >= 0) t += $"{s1:00}:00–{e1:00}:00";
             if (s2 >= 0) t += (t.Length > 0 ? " ve " : "") + $"{s2:00}:00–{e2:00}:00";
-            return $"Bugün dersi {t}, kalan saatlerde çalışabilir";
+            return Dil.F("Bugün dersi {0}, kalan saatlerde çalışabilir", t);
         }
 
         static bool IsSchoolBreakForKids(GameClock c) =>
@@ -441,26 +441,26 @@ namespace KuryeTycoon
                 switch (occupation)
                 {
                     case Occupation.Ogrenci:
-                        if (IsExamPeriod(c)) return "Sınav haftası, ders çalışıyor";
-                        if (IsSchoolHoliday(c)) return "Okul tatilde, her gün çalışabilir";
-                        return c.IsWeekend ? "Hafta sonu, okul yok" : TodayClassesText(c);
+                        if (IsExamPeriod(c)) return Dil.L("Sınav haftası, ders çalışıyor");
+                        if (IsSchoolHoliday(c)) return Dil.L("Okul tatilde, her gün çalışabilir");
+                        return c.IsWeekend ? Dil.L("Hafta sonu, okul yok") : TodayClassesText(c);
                     case Occupation.OfisCalisani:
-                        return c.IsWeekend ? "Hafta sonu, ofis kapalı" : (c.Hour < 17 ? "Ofiste, mesai 17:00'de bitiyor" : "Mesai bitti");
+                        return c.IsWeekend ? Dil.L("Hafta sonu, ofis kapalı") : (c.Hour < 17 ? Dil.L("Ofiste, mesai 17:00'de bitiyor") : Dil.L("Mesai bitti"));
                     case Occupation.HaftaSonu:
-                        return c.IsWeekend ? "Hafta sonu, çalışma günü" : "Hafta içi, kendi işinde";
+                        return c.IsWeekend ? Dil.L("Hafta sonu, çalışma günü") : Dil.L("Hafta içi, kendi işinde");
                     case Occupation.Vardiyali:
-                        return FactoryMorningWeek(c) ? "Bu hafta fabrikada sabah vardiyası (15:00 sonrası kuryelik)"
-                                                     : "Bu hafta fabrikada akşam vardiyası (sabahları kuryelik)";
+                        return FactoryMorningWeek(c) ? Dil.L("Bu hafta fabrikada sabah vardiyası (15:00 sonrası kuryelik)")
+                                                     : Dil.L("Bu hafta fabrikada akşam vardiyası (sabahları kuryelik)");
                     case Occupation.Emekli:
-                        return "Emekli, sabahtan öğleden sonraya kadar çalışmayı sever";
+                        return Dil.L("Emekli, sabahtan öğleden sonraya kadar çalışmayı sever");
                     case Occupation.Ebeveyn:
-                        if (c.IsWeekend) return "Hafta sonu, çocuklarla evde";
-                        return IsSchoolBreakForKids(c) ? "Okullar tatil, çocuklar evde (az çalışır)"
-                                                       : "Çocuklar okulda: 09:00–15:00 arası çalışabilir";
+                        if (c.IsWeekend) return Dil.L("Hafta sonu, çocuklarla evde");
+                        return IsSchoolBreakForKids(c) ? Dil.L("Okullar tatil, çocuklar evde (az çalışır)")
+                                                       : Dil.L("Çocuklar okulda: 09:00–15:00 arası çalışabilir");
                     case Occupation.GeceKuryesi:
-                        return "Gece çalışır (20:00–03:00), gündüz uyur";
+                        return Dil.L("Gece çalışır (20:00–03:00), gündüz uyur");
                     default:
-                        return "Geçimini kuryelikten sağlıyor, her gün çalışabilir";
+                        return Dil.L("Geçimini kuryelikten sağlıyor, her gün çalışabilir");
                 }
             }
         }
@@ -534,7 +534,7 @@ namespace KuryeTycoon
 
             if (dayOff)
             {
-                if (IsOnline) RequestOffline("Bugün izin günü");
+                if (IsOnline) RequestOffline(Dil.L("Bugün izin günü"));
                 return;
             }
 
@@ -554,7 +554,7 @@ namespace KuryeTycoon
                              + (morale < 0.3f ? 0.15f : 0f)
                              - (boost ? 0.35f : 0f);
                 if (Random.value < pOff)
-                    RequestOffline(fatigue >= 0.8f ? "Yoruldu, eve gitti" : OccupationStatus);
+                    RequestOffline(fatigue >= 0.8f ? Dil.L("Yoruldu, eve gitti") : OccupationStatus);
             }
             else
             {
@@ -567,7 +567,7 @@ namespace KuryeTycoon
                 if (Random.value < pOn)
                 {
                     GoOnline();
-                    if (boost && pref < 0.5f) EventManager.I.Notify($"{ShortName} boost için çevrimiçi oldu.");
+                    if (boost && pref < 0.5f) EventManager.I.Notify(Dil.F("{0} boost için çevrimiçi oldu.", ShortName));
                 }
             }
         }
@@ -612,7 +612,7 @@ namespace KuryeTycoon
             toPick.Remove(o);
             if (wasCurrent) current = null;
             OrderManager.I.ReturnToPending(o, this);
-            EventManager.I.Notify($"{ShortName} #{o.id} teslimatını iptal etti, sipariş başka kuryeye gidecek.");
+            EventManager.I.Notify(Dil.F("{0} #{1} teslimatını iptal etti, sipariş başka kuryeye gidecek.", ShortName, o.id));
             if (wasCurrent) PlanNext();
             return true;
         }
@@ -762,9 +762,9 @@ namespace KuryeTycoon
             else if (monthEnd || cashHeld >= CashLimit)
             {
                 if (!cashBlocked)
-                    EventManager.I.Notify($"{courierName} nakit borcunu ({GameData.Ft(cashHeld)}) kapatmadı, hesabı kilitlendi. Ödeyene kadar sipariş alamaz.");
+                    EventManager.I.Notify(Dil.F("{0} nakit borcunu ({1}) kapatmadı, hesabı kilitlendi. Ödeyene kadar sipariş alamaz.", courierName, GameData.Ft(cashHeld)));
                 cashBlocked = true;
-                AddInbox("Nakit borcunu kapatmadığın için hesabın kilitlendi. Kapatana kadar sipariş alamazsın.");
+                AddInbox(Dil.L("Nakit borcunu kapatmadığın için hesabın kilitlendi. Kapatana kadar sipariş alamazsın."));
                 morale = Mathf.Max(0f, morale - 0.05f);
             }
         }
@@ -803,7 +803,7 @@ namespace KuryeTycoon
             var best = BestUsableVehicle(out bool any);
             if (!any)
             {
-                if (State != CourierState.Izinli) SetOnLeave(Mathf.Max(1, repairDays), "aracı tamirde");
+                if (State != CourierState.Izinli) SetOnLeave(Mathf.Max(1, repairDays), Dil.L("aracı tamirde"));
                 return;
             }
             vehicle = best;
@@ -847,7 +847,7 @@ namespace KuryeTycoon
             {
                 insured = false; // ödeyemedi, sigortası düştü
                 insuredViaCompany = false;
-                AddInbox("Sigorta primini ödeyemedin, sigortan düştü.");
+                AddInbox(Dil.L("Sigorta primini ödeyemedin, sigortan düştü."));
                 return false;
             }
             savings -= premium;
@@ -868,7 +868,7 @@ namespace KuryeTycoon
             savings -= premium;
             insurancePaid += premium;
             if (via) eco.CollectInsuranceCommission(this, premium);
-            AddInbox(via ? $"Sigortan aktif: {eco.Plan.name}, haftalık {GameData.Ft(premium)}." : $"Sigortan aktif, haftalık {GameData.Ft(premium)}.");
+            AddInbox(via ? Dil.F("Sigortan aktif: {0}, haftalık {1}.", eco.Plan.name, GameData.Ft(premium)) : Dil.F("Sigortan aktif, haftalık {0}.", GameData.Ft(premium)));
             return true;
         }
 
@@ -1011,9 +1011,9 @@ namespace KuryeTycoon
             path = null;
             if (vehicleSwitchPending) RefreshVehicle();
             if (State == CourierState.Izinli) return;
-            if (suspendAfterOrders) { suspendAfterOrders = false; wantsOffline = false; SetOnLeave(1, "hesabı donduruldu"); }
+            if (suspendAfterOrders) { suspendAfterOrders = false; wantsOffline = false; SetOnLeave(1, Dil.L("hesabı donduruldu")); }
             else if (wantsOffline) GoOffline(wantsOfflineReason);
-            else if (fatigue >= 0.95f) GoOffline("Çok yoruldu, eve gitti");
+            else if (fatigue >= 0.95f) GoOffline(Dil.L("Çok yoruldu, eve gitti"));
             else if (State != CourierState.Mola) State = CourierState.Bosta;
         }
 
@@ -1117,7 +1117,7 @@ namespace KuryeTycoon
                 if (plannedOfflineAt > 0f && clock.TotalMinutes >= plannedOfflineAt)
                 {
                     plannedOfflineAt = -1f;
-                    if (IsOnline) RequestOffline("Planladığı çevrimdışı saati geldi");
+                    if (IsOnline) RequestOffline(Dil.L("Planladığı çevrimdışı saati geldi"));
                 }
                 if (clock.Hour != lastDecisionHour)
                 {
@@ -1259,8 +1259,8 @@ namespace KuryeTycoon
                     State = CourierState.AdresSorunu;
                     issueWaitUntil = GameClock.I.TotalMinutes + 10f; // kapıda bekler, arar
                     EventManager.I.Notify(current.addressIssue == AddressIssue.YanlisAdres
-                        ? $"{ShortName} #{current.id} adresine vardı ama adres yanlış işaretlenmiş, müşteriye ulaşmaya çalışıyor."
-                        : $"{ShortName} #{current.id} adresine vardı ama müşteri evde değil, bekliyor.");
+                        ? Dil.F("{0} #{1} adresine vardı ama adres yanlış işaretlenmiş, müşteriye ulaşmaya çalışıyor.", ShortName, current.id)
+                        : Dil.F("{0} #{1} adresine vardı ama müşteri evde değil, bekliyor.", ShortName, current.id));
                     return;
                 }
                 StartDoorstep();
@@ -1279,7 +1279,7 @@ namespace KuryeTycoon
             doorUntil = GameClock.I.TotalMinutes + mins;
             State = CourierState.KataCikiyor;
             if (o.elevatorBroken)
-                EventManager.I.NotifyQuiet($"{ShortName} #{o.id}: asansör arızalı, {o.floor}. kata merdivenle çıkıyor.");
+                EventManager.I.NotifyQuiet(Dil.F("{0} #{1}: asansör arızalı, {2}. kata merdivenle çıkıyor.", ShortName, o.id, o.floor));
         }
 
         // ---------- Arayüz için: kuryenin üstündeki siparişler ----------
@@ -1294,8 +1294,8 @@ namespace KuryeTycoon
             toPick.Remove(o);
             pickupCancelsThisMonth++;
             OrderManager.I.ReturnToPending(o, this);
-            EventManager.I.Notify($"{ShortName} {o.shop.Name}'da {wait:0} dk sıra olduğu için #{o.id} teslim almayı iptal etti " +
-                                  $"(bu ay {pickupCancelsThisMonth}/{MaxPickupCancels}). Sipariş yeni kurye bekliyor.");
+            EventManager.I.Notify(Dil.F("{0} {1}'da {2:0} dk sıra olduğu için #{3} teslim almayı iptal etti ", ShortName, o.shop.Name, wait, o.id) +
+                                  Dil.F("(bu ay {0}/{1}). Sipariş yeni kurye bekliyor.", pickupCancelsThisMonth, MaxPickupCancels));
             PlanNext();
         }
 
@@ -1365,8 +1365,8 @@ namespace KuryeTycoon
         }
 
         public string PickinessText =>
-            pickiness >= 0.75f ? "Çok seçici (az kazandıran/uzak işleri sık reddeder)"
-            : pickiness >= 0.45f ? "Normal" : "Pek seçmez (çoğu işi kabul eder)";
+            pickiness >= 0.75f ? Dil.L("Çok seçici (az kazandıran/uzak işleri sık reddeder)")
+            : pickiness >= 0.45f ? Dil.L("Normal") : Dil.L("Pek seçmez (çoğu işi kabul eder)");
 
         /// <summary>Adres sorunu çözüldü: kurye doğru adrese yönlenir.</summary>
         public void RedirectTo(Vector2Int door)
@@ -1410,9 +1410,9 @@ namespace KuryeTycoon
                 if (!Has(EquipmentKind.Powerbank) && OrderCount == 0 && !wantsOffline && Random.value < 0.05f * UpgradeManager.I.PhoneDieMultiplier)
                 {
                     breakUntil = GameClock.I.TotalMinutes + 60f;
-                    breakReason = "Telefonu kapandı, şarj ediyor";
+                    breakReason = Dil.L("Telefonu kapandı, şarj ediyor");
                     State = CourierState.Mola;
-                    EventManager.I.Notify($"{courierName}'ın telefonu kapandı, 1 saat çevrimdışı. (Powerbank alınmalı)");
+                    EventManager.I.Notify(Dil.F("{0}'ın telefonu kapandı, 1 saat çevrimdışı. (Powerbank alınmalı)", courierName));
                     return;
                 }
                 PlanNext();
@@ -1436,9 +1436,9 @@ namespace KuryeTycoon
                 picked++;
             }
             if (picked > 1)
-                EventManager.I.NotifyQuiet($"{ShortName} {shop.Name}'dan {picked} siparişi birlikte aldı (toplu teslimat).");
+                EventManager.I.NotifyQuiet(Dil.F("{0} {1}'dan {2} siparişi birlikte aldı (toplu teslimat).", ShortName, shop.Name, picked));
             else if (carrying.Count > 1)
-                EventManager.I.NotifyQuiet($"{ShortName} yol üstünde {shop.Name}'a uğradı, çantasında {carrying.Count} paket var.");
+                EventManager.I.NotifyQuiet(Dil.F("{0} yol üstünde {1}'a uğradı, çantasında {2} paket var.", ShortName, shop.Name, carrying.Count));
             current = null;
             PlanNext();
         }
@@ -1464,10 +1464,10 @@ namespace KuryeTycoon
             {
                 suspendAfterOrders = true;
                 wantsOffline = true;
-                wantsOfflineReason = "Hesabı donduruldu";
+                wantsOfflineReason = Dil.L("Hesabı donduruldu");
                 return;
             }
-            SetOnLeave(days, "hesabı donduruldu");
+            SetOnLeave(days, Dil.L("hesabı donduruldu"));
         }
 
         public void SetOnLeave(int days, string reason)
@@ -1502,7 +1502,7 @@ namespace KuryeTycoon
                 repairDays--;
                 if (repairDays == 0)
                 {
-                    EventManager.I.Notify($"{courierName}'ın {GameData.Vehicle(repairingVehicle).name} tamirden çıktı.");
+                    EventManager.I.Notify(Dil.F("{0}'ın {1} tamirden çıktı.", courierName, GameData.Vehicle(repairingVehicle).name));
                     RefreshVehicle();
                 }
             }
@@ -1510,7 +1510,7 @@ namespace KuryeTycoon
             if (unavailableDays > 0)
             {
                 unavailableDays--;
-                if (unavailableDays == 0 && State == CourierState.Izinli) GoOffline("İzinden döndü, dinleniyor");
+                if (unavailableDays == 0 && State == CourierState.Izinli) GoOffline(Dil.L("İzinden döndü, dinleniyor"));
             }
 
             // İzin günü: zorunlu değil, kurye canı isterse ara sıra kendine izin verir
@@ -1522,7 +1522,7 @@ namespace KuryeTycoon
             if (!dayOff && burnout >= Denge.ZorunluIzinSiniri)
             {
                 dayOff = true;
-                if (EventManager.I != null) EventManager.I.NotifyQuiet($"{courierName} çok yorgun, bugün dinleniyor (birikmiş yorgunluk %{burnout * 100f:0}).");
+                if (EventManager.I != null) EventManager.I.NotifyQuiet(Dil.F("{0} çok yorgun, bugün dinleniyor (birikmiş yorgunluk %{1:0}).", courierName, burnout * 100f));
             }
         }
 
@@ -1586,7 +1586,7 @@ namespace KuryeTycoon
         }
 
         public string HygieneText =>
-            hygiene >= 0.75f ? "Temiz" : hygiene >= HygieneLimit ? "Biraz kirli" : hygiene >= 0.25f ? "Kirli — düşük puan, şikayet riski" : "Çok kirli — şikayet riski yüksek";
+            hygiene >= 0.75f ? Dil.L("Temiz") : hygiene >= HygieneLimit ? Dil.L("Biraz kirli") : hygiene >= 0.25f ? Dil.L("Kirli — düşük puan, şikayet riski") : Dil.L("Çok kirli — şikayet riski yüksek");
 
         public List<string> ActivePenalties()
         {
@@ -1596,19 +1596,19 @@ namespace KuryeTycoon
 
             if (V.exposed)
             {
-                if (w.Current == WeatherKind.Karli && !Has(EquipmentKind.KisMontu)) list.Add("Kar yağıyor, montu yok: %30 yavaş");
-                else if (w.Current == WeatherKind.Soguk && !Has(EquipmentKind.KisMontu)) list.Add("Hava soğuk, montu yok: %10 yavaş");
-                if (season == Season.Kis && !Has(EquipmentKind.KisMontu)) list.Add("Kışın montsuz: her gün moral düşüyor, %10 hastalanma riski");
-                if (w.IsRainy && !Has(EquipmentKind.Yagmurluk)) list.Add("Yağmur var, yağmurluğu yok: %18 yavaş, paket ıslanabilir");
-                if ((season == Season.Ilkbahar || season == Season.Sonbahar) && !Has(EquipmentKind.Yagmurluk)) list.Add("Yağmur sezonu, yağmurluğu yok: %4 hastalanma riski");
-                if (w.IsHot && !Has(EquipmentKind.YazTisort)) list.Add("Sıcak, tişörtü yok: %8 yavaş, 1,5 kat hızlı yoruluyor");
-                if (season == Season.Yaz && !Has(EquipmentKind.YazTisort)) list.Add("Yazın tişörtsüz: her gün moral düşüyor");
-                if (!Has(EquipmentKind.Kask)) list.Add("Kask yok: kaza riski yüksek, kazada daha uzun süre çalışamaz");
+                if (w.Current == WeatherKind.Karli && !Has(EquipmentKind.KisMontu)) list.Add(Dil.L("Kar yağıyor, montu yok: %30 yavaş"));
+                else if (w.Current == WeatherKind.Soguk && !Has(EquipmentKind.KisMontu)) list.Add(Dil.L("Hava soğuk, montu yok: %10 yavaş"));
+                if (season == Season.Kis && !Has(EquipmentKind.KisMontu)) list.Add(Dil.L("Kışın montsuz: her gün moral düşüyor, %10 hastalanma riski"));
+                if (w.IsRainy && !Has(EquipmentKind.Yagmurluk)) list.Add(Dil.L("Yağmur var, yağmurluğu yok: %18 yavaş, paket ıslanabilir"));
+                if ((season == Season.Ilkbahar || season == Season.Sonbahar) && !Has(EquipmentKind.Yagmurluk)) list.Add(Dil.L("Yağmur sezonu, yağmurluğu yok: %4 hastalanma riski"));
+                if (w.IsHot && !Has(EquipmentKind.YazTisort)) list.Add(Dil.L("Sıcak, tişörtü yok: %8 yavaş, 1,5 kat hızlı yoruluyor"));
+                if (season == Season.Yaz && !Has(EquipmentKind.YazTisort)) list.Add(Dil.L("Yazın tişörtsüz: her gün moral düşüyor"));
+                if (!Has(EquipmentKind.Kask)) list.Add(Dil.L("Kask yok: kaza riski yüksek, kazada daha uzun süre çalışamaz"));
             }
-            if (!Has(EquipmentKind.TermalCanta)) list.Add("Termal çanta yok: sıcak yemek 15 dk'da soğuyor (toplu siparişte risk)");
-            if (!Has(EquipmentKind.Powerbank)) list.Add("Powerbank yok: telefonu kapanabilir");
-            if (hygiene < HygieneLimit) list.Add($"Çanta hijyeni %{hygiene * 100f:0}: müşteri şikayeti ve düşük puan riski");
-            if (BagWorn) list.Add("Çantası yıprandı: temizlense de tam temiz olmuyor, yeni çanta gerekli");
+            if (!Has(EquipmentKind.TermalCanta)) list.Add(Dil.L("Termal çanta yok: sıcak yemek 15 dk'da soğuyor (toplu siparişte risk)"));
+            if (!Has(EquipmentKind.Powerbank)) list.Add(Dil.L("Powerbank yok: telefonu kapanabilir"));
+            if (hygiene < HygieneLimit) list.Add(Dil.F("Çanta hijyeni %{0:0}: müşteri şikayeti ve düşük puan riski", hygiene * 100f));
+            if (BagWorn) list.Add(Dil.L("Çantası yıprandı: temizlense de tam temiz olmuyor, yeni çanta gerekli"));
             return list;
         }
 
@@ -1621,7 +1621,7 @@ namespace KuryeTycoon
                 {
                     var k = (VehicleKind)i;
                     if (!ownedVehicles.Contains(k)) continue;
-                    string tag = k == vehicle ? " (kullanıyor)" : (repairDays > 0 && k == repairingVehicle ? $" (tamirde, {repairDays} gün)" : "");
+                    string tag = k == vehicle ? Dil.L(" (kullanıyor)") : (repairDays > 0 && k == repairingVehicle ? Dil.F(" (tamirde, {0} gün)", repairDays) : "");
                     s += (s.Length > 0 ? ", " : "") + GameData.Vehicle(k).name + tag;
                 }
                 return s;
@@ -1634,22 +1634,22 @@ namespace KuryeTycoon
             {
                 switch (State)
                 {
-                    case CourierState.Cevrimdisi: return "Çevrimdışı: " + offlineReason;
-                    case CourierState.Bosta when cashBlocked: return "Hesabı kilitli: nakit borcunu kapatması gerekiyor";
-                    case CourierState.DukkanaGidiyor: return "Dükkana gidiyor";
-                    case CourierState.Bekliyor: return "Dükkanda bekliyor";
-                    case CourierState.MusteriyeGidiyor: return wantsOffline ? "Son paketini götürüyor, sonra çıkacak" : "Müşteriye gidiyor";
+                    case CourierState.Cevrimdisi: return Dil.L("Çevrimdışı: ") + offlineReason;
+                    case CourierState.Bosta when cashBlocked: return Dil.L("Hesabı kilitli: nakit borcunu kapatması gerekiyor");
+                    case CourierState.DukkanaGidiyor: return Dil.L("Dükkana gidiyor");
+                    case CourierState.Bekliyor: return Dil.L("Dükkanda bekliyor");
+                    case CourierState.MusteriyeGidiyor: return wantsOffline ? Dil.L("Son paketini götürüyor, sonra çıkacak") : Dil.L("Müşteriye gidiyor");
                     case CourierState.AdresSorunu:
                         return current != null && current.addressIssue == AddressIssue.YanlisAdres
-                            ? "Adres yanlış, müşteriye ulaşmaya çalışıyor" : "Müşteri evde yok, kapıda bekliyor";
+                            ? Dil.L("Adres yanlış, müşteriye ulaşmaya çalışıyor") : Dil.L("Müşteri evde yok, kapıda bekliyor");
                     case CourierState.KataCikiyor:
-                        if (current == null) return "Teslim ediyor";
-                        return current.floor == 0 ? $"#{current.id} kapıda teslim ediyor"
-                             : current.UsesStairs ? $"#{current.id}: {current.floor}. kata merdivenle çıkıyor"
-                             : $"#{current.id}: asansörle {current.floor}. kata çıkıyor";
-                    case CourierState.Mola: return "Mola: " + breakReason;
-                    case CourierState.Izinli: return $"Çalışamıyor ({leaveReason}, {unavailableDays} gün)";
-                    default: return "Çevrimiçi, sipariş bekliyor";
+                        if (current == null) return Dil.L("Teslim ediyor");
+                        return current.floor == 0 ? Dil.F("#{0} kapıda teslim ediyor", current.id)
+                             : current.UsesStairs ? Dil.F("#{0}: {1}. kata merdivenle çıkıyor", current.id, current.floor)
+                             : Dil.F("#{0}: asansörle {1}. kata çıkıyor", current.id, current.floor);
+                    case CourierState.Mola: return Dil.L("Mola: ") + breakReason;
+                    case CourierState.Izinli: return Dil.F("Çalışamıyor ({0}, {1} gün)", leaveReason, unavailableDays);
+                    default: return Dil.L("Çevrimiçi, sipariş bekliyor");
                 }
             }
         }

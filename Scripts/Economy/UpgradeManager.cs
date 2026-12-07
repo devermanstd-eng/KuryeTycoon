@@ -54,7 +54,7 @@ namespace KuryeTycoon
         {
             if (I == null || I.Level(k) >= lv) return "";
             var d = Def(k);
-            return $"önce {d.name}: {d.levelNames[lv]}";
+            return Dil.F("önce {0}: {1}", d.name, d.levelNames[lv]);
         }
 
         static string FirstLock(params string[] reasons)
@@ -70,10 +70,10 @@ namespace KuryeTycoon
         {
             new UpgradeDef
             {
-                kind = UpgradeKind.Platform, name = "Kurye platformu paketi",
-                summary = "Kuryeler kendi işinin patronu ama her biri uygulamanda bir hesapla çalışır. Paket kaç aktif kurye hesabını " +
-                          "kaldırabileceğini belirler; büyük paketin sunucu ve lisans ücreti de yüksek. İlk büyük paketler yeni bölge ister " +
-                          "(22 kurye East Side, 32 kurye Industry & Campus); 80 kurye ve üstü bütün şehri (Green Hill).",
+                kind = UpgradeKind.Platform, name = Dil.L("Kurye platformu paketi"),
+                summary = Dil.L("Kuryeler kendi işinin patronu ama her biri uygulamanda bir hesapla çalışır. Paket kaç aktif kurye hesabını ") +
+                          Dil.L("kaldırabileceğini belirler; büyük paketin sunucu ve lisans ücreti de yüksek. İlk büyük paketler yeni bölge ister ") +
+                          Dil.L("(22 kurye East Side, 32 kurye Industry & Campus); 80 kurye ve üstü bütün şehri (Green Hill)."),
                 // Metropol (32 → 45) 1,6 M → 1,1 M → 0,9 M, Kurumsal (45 → 60) 2,8 M → 2,4 M → 2,0 M → 1,3 M. 15.11'de 32'de 30 gün,
                 // 16.11 sabah 32'de 17, 45'te 18; 16.11 akşam 22'de 11, 32'de 11, 45'te yine 18 gün beklendi (hedef 10–13): Green Hill
                 // 5 810 € + Kurumsal 9 745 € ≈ 15 500 €, günde ~1 000 € birikirken. Green Hill de 1,2 M → 0,9 M (CityMap.UnlockCost).
@@ -96,9 +96,9 @@ namespace KuryeTycoon
                 // yapardı; B ve C yatırım turları 60. ve 85. günden sonra gelir, 100 ve 150'yi hızlandırır).
                 costs = new[] { 80000, 200000, 1000000, 1400000, 2200000, 3200000, 5600000, 9000000, 14000000, 24000000, 40000000 },
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
-                levelNames = new[] { "Başlangıç", "Büyüme", "Profesyonel", "Bölgesel", "Şehir", "Metropol", "Kurumsal", "Kurumsal+",
-                                     "Büyük şehir", "Büyük şehir+", "Bölge lideri", "Pazar lideri" },
-                effect = lv => $"{Hesap(lv)} kurye hesabı",
+                levelNames = new[] { Dil.L("Başlangıç"), Dil.L("Büyüme"), Dil.L("Profesyonel"), Dil.L("Bölgesel"), Dil.L("Şehir"), Dil.L("Metropol"), Dil.L("Kurumsal"), Dil.L("Kurumsal+"),
+                                     Dil.L("Büyük şehir"), Dil.L("Büyük şehir+"), Dil.L("Bölge lideri"), Dil.L("Pazar lideri") },
+                effect = lv => Dil.F("{0} kurye hesabı", Hesap(lv)),
                 reqDistrict = new[] { 0, 0, 2, 3, 3, 3, 5, 5, 5, 5, 5 },   // 22: East Side, 32–60: Industry & Campus, 80+: Green Hill
                 extraLock = lv => lv == 8 ? Need(UpgradeKind.Ofis, 2)
                                 : lv == 9 ? FirstLock(Need(UpgradeKind.Ofis, 3), Need(UpgradeKind.Hub, 1))
@@ -107,144 +107,144 @@ namespace KuryeTycoon
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Ofis, name = "Merkez ofis",
-                summary = "Operasyon ve destek ekibinin çalıştığı yer; yeni kuryelerin kaydının yapıldığı ve ekipman aldığı nokta. " +
-                          "Kuryeler ofise gelmez, sahada kendi başına çalışır. Büyük ofis daha çok destek personeli alır ve daha görünürdür (daha çok başvuru).",
+                kind = UpgradeKind.Ofis, name = Dil.L("Merkez ofis"),
+                summary = Dil.L("Operasyon ve destek ekibinin çalıştığı yer; yeni kuryelerin kaydının yapıldığı ve ekipman aldığı nokta. ") +
+                          Dil.L("Kuryeler ofise gelmez, sahada kendi başına çalışır. Büyük ofis daha çok destek personeli alır ve daha görünürdür (daha çok başvuru)."),
                 costs = new[] { 250000, 700000, 1800000, 12000000 },
                 daily = new[] { 4000, 7000, 12000, 20000, 32000 },
-                levelNames = new[] { "Kiralık küçük ofis", "Sokak katında ofis", "Kat ofisi", "Şirket binası", "Şirket binası + bölge ofisleri" },
-                effect = lv => $"en fazla {SupportCapAt(lv)} destek personeli" + (lv > 0 ? $", kurye kaydı +{Pct(OfficeAppsAt(lv))}" : ""),
+                levelNames = new[] { Dil.L("Kiralık küçük ofis"), Dil.L("Sokak katında ofis"), Dil.L("Kat ofisi"), Dil.L("Şirket binası"), Dil.L("Şirket binası + bölge ofisleri") },
+                effect = lv => Dil.F("en fazla {0} destek personeli", SupportCapAt(lv)) + (lv > 0 ? Dil.F(", kurye kaydı +{0}", Pct(OfficeAppsAt(lv))) : ""),
                 reqDistrict = new[] { 0, 2, 3, 5 },
                 category = ExpenseCategory.Kira,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Dispatcher, name = "Dispatcher yazılımı",
-                summary = "Siparişlerin kuryelere nasıl dağıtılacağı. Akıllı atama siparişi önce kabul etmesi muhtemel kuryelere verir; " +
-                          "talep tahmini yoğun saatten önce kuryelere haber verir.",
+                kind = UpgradeKind.Dispatcher, name = Dil.L("Dispatcher yazılımı"),
+                summary = Dil.L("Siparişlerin kuryelere nasıl dağıtılacağı. Akıllı atama siparişi önce kabul etmesi muhtemel kuryelere verir; ") +
+                          Dil.L("talep tahmini yoğun saatten önce kuryelere haber verir."),
                 costs = new[] { 90000, 350000, 15000000 },
                 daily = new[] { 0, 800, 2000, 7000 },
-                levelNames = new[] { "Basit atama", "Akıllı atama", "Akıllı atama + talep tahmini", "Yapay zekâ dispatch + hava tahmini" },
-                effect = lv => lv == 0 ? "en yakın kuryeye teklif" : lv == 1 ? "daha az red, kâr öncelikli atama seçeneği"
-                             : lv == 2 ? "daha az red, yoğun saatlerde +%15 çevrimiçi kurye"
-                             : "daha az red, yoğun saatlerde +%20, yağmur ve karda +%20 çevrimiçi kurye (kuryelere önceden haber verilir)",
+                levelNames = new[] { Dil.L("Basit atama"), Dil.L("Akıllı atama"), Dil.L("Akıllı atama + talep tahmini"), Dil.L("Yapay zekâ dispatch + hava tahmini") },
+                effect = lv => lv == 0 ? Dil.L("en yakın kuryeye teklif") : lv == 1 ? Dil.L("daha az red, kâr öncelikli atama seçeneği")
+                             : lv == 2 ? Dil.L("daha az red, yoğun saatlerde +%15 çevrimiçi kurye")
+                             : Dil.L("daha az red, yoğun saatlerde +%20, yağmur ve karda +%20 çevrimiçi kurye (kuryelere önceden haber verilir)"),
                 reqDistrict = new[] { 0, 2, 5 },
                 extraLock = lv => lv == 3 ? Need(UpgradeKind.Ofis, 3) : "",
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Uygulama, name = "Kurye uygulaması",
-                summary = "Rota, navigasyon ve kazanç tahmini. İyi uygulamada kuryeler daha hızlı gider ve teklifleri daha kolay kabul eder.",
+                kind = UpgradeKind.Uygulama, name = Dil.L("Kurye uygulaması"),
+                summary = Dil.L("Rota, navigasyon ve kazanç tahmini. İyi uygulamada kuryeler daha hızlı gider ve teklifleri daha kolay kabul eder."),
                 costs = new[] { 110000, 400000, 12000000 },
                 daily = new[] { 0, 600, 1500, 5000 },
-                levelNames = new[] { "Eski uygulama", "Uygulama 2.0", "Uygulama 3.0 (canlı trafik)", "Uygulama 4.0 (çok duraklı rota)" },
-                effect = lv => lv == 0 ? "standart" : lv == 1 ? "kuryeler %5 hızlı, teklif beklentisi %10 düşük"
-                             : lv == 2 ? "kuryeler %8 hızlı, teklif beklentisi %15 düşük"
-                             : "kuryeler %12 hızlı, teklif beklentisi %20 düşük",
+                levelNames = new[] { Dil.L("Eski uygulama"), Dil.L("Uygulama 2.0"), Dil.L("Uygulama 3.0 (canlı trafik)"), Dil.L("Uygulama 4.0 (çok duraklı rota)") },
+                effect = lv => lv == 0 ? "standart" : lv == 1 ? Dil.L("kuryeler %5 hızlı, teklif beklentisi %10 düşük")
+                             : lv == 2 ? Dil.L("kuryeler %8 hızlı, teklif beklentisi %15 düşük")
+                             : Dil.L("kuryeler %12 hızlı, teklif beklentisi %20 düşük"),
                 reqDistrict = new[] { 0, 3, 5 },
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Dinlenme, name = "Kurye avantaj programı",
-                summary = "Kuryeler serbest çalışır; molasını, yemeğini kendisi ayarlar. Platform ise anlaşmalı firmalarla kuryelere indirim " +
-                          "sağlayabilir. Kurye kendini değerli hisseder: morali yükselir, rakibe kaçmaz.",
+                kind = UpgradeKind.Dinlenme, name = Dil.L("Kurye avantaj programı"),
+                summary = Dil.L("Kuryeler serbest çalışır; molasını, yemeğini kendisi ayarlar. Platform ise anlaşmalı firmalarla kuryelere indirim ") +
+                          Dil.L("sağlayabilir. Kurye kendini değerli hisseder: morali yükselir, rakibe kaçmaz."),
                 costs = new[] { 30000, 120000, 300000, 6000000 },
                 daily = new[] { 0, 400, 1200, 2500, 8000 },
-                levelNames = new[] { "Yok", "Akaryakıt ve telefon hattı indirimi", "+ Anlaşmalı restoranlarda yemek indirimi", "+ Sadakat programı (kıdem primi)",
-                                     "+ Kaza ve sağlık sigortası katkısı" },
-                effect = lv => lv == 0 ? "kurye her şeyi kendi karşılar" : $"her gün moral +{MoraleAt(lv) * 100f:0.#}" + (lv >= 3 ? ", kıdemli kuryeler rakibe kaçmaz" : "")
-                             + (lv >= 4 ? ", grev ihtimali yarıya iner" : ""),
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Akaryakıt ve telefon hattı indirimi"), Dil.L("+ Anlaşmalı restoranlarda yemek indirimi"), Dil.L("+ Sadakat programı (kıdem primi)"),
+                                     Dil.L("+ Kaza ve sağlık sigortası katkısı") },
+                effect = lv => lv == 0 ? Dil.L("kurye her şeyi kendi karşılar") : Dil.F("her gün moral +{0:0.#}", MoraleAt(lv) * 100f) + (lv >= 3 ? Dil.L(", kıdemli kuryeler rakibe kaçmaz") : "")
+                             + (lv >= 4 ? Dil.L(", grev ihtimali yarıya iner") : ""),
                 reqDistrict = new[] { 0, 2, 3, 5 },
                 category = ExpenseCategory.Diger,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Bakim, name = "Anlaşmalı servisler",
-                summary = "Araç bakımı ve telefon kuryenin kendi işi. Platform anlaşmalı servislerle indirim ve öncelik sağlarsa kuryeler " +
-                          "bakımı ertelemez: daha az arıza, daha az kapanan telefon.",
+                kind = UpgradeKind.Bakim, name = Dil.L("Anlaşmalı servisler"),
+                summary = Dil.L("Araç bakımı ve telefon kuryenin kendi işi. Platform anlaşmalı servislerle indirim ve öncelik sağlarsa kuryeler ") +
+                          Dil.L("bakımı ertelemez: daha az arıza, daha az kapanan telefon."),
                 costs = new[] { 40000, 150000, 350000, 9000000 },
                 daily = new[] { 0, 300, 900, 1800, 7000 },
-                levelNames = new[] { "Yok", "İndirimli powerbank ve telefon tamiri", "+ Anlaşmalı bisiklet, scooter ve motor servisi", "+ Öncelikli servis ve yedek araç kiralama",
-                                     "+ Kendi servis atölyen" },
-                effect = lv => lv == 0 ? "standart arıza ve telefon riski"
-                             : $"telefon kapanması −{Pct(PhoneAt(lv))}" + (lv >= 2 ? $", araç arızası −{Pct(BreakAt(lv))}" : ""),
+                levelNames = new[] { Dil.L("Yok"), Dil.L("İndirimli powerbank ve telefon tamiri"), Dil.L("+ Anlaşmalı bisiklet, scooter ve motor servisi"), Dil.L("+ Öncelikli servis ve yedek araç kiralama"),
+                                     Dil.L("+ Kendi servis atölyen") },
+                effect = lv => lv == 0 ? Dil.L("standart arıza ve telefon riski")
+                             : Dil.F("telefon kapanması −{0}", Pct(PhoneAt(lv))) + (lv >= 2 ? Dil.F(", araç arızası −{0}", Pct(BreakAt(lv))) : ""),
                 reqDistrict = new[] { 0, 0, 3, 5 },
                 category = ExpenseCategory.Diger,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Hijyen, name = "Çanta kontrolü ve ekipman partneri",
-                summary = "Çanta temizliği kuryenin sorumluluğu. Uygulama ara sıra çanta fotoğrafı ister (Wolt'taki gibi); ekipman partneri " +
-                          "kuryelere indirimli termal çanta ve temizlik kiti satar.",
+                kind = UpgradeKind.Hijyen, name = Dil.L("Çanta kontrolü ve ekipman partneri"),
+                summary = Dil.L("Çanta temizliği kuryenin sorumluluğu. Uygulama ara sıra çanta fotoğrafı ister (Wolt'taki gibi); ekipman partneri ") +
+                          Dil.L("kuryelere indirimli termal çanta ve temizlik kiti satar."),
                 costs = new[] { 50000, 150000 },
                 daily = new[] { 0, 200, 600 },
-                levelNames = new[] { "Yok", "Uygulamada çanta fotoğrafı kontrolü", "+ Ekipman partneri (indirimli çanta ve temizlik kiti)" },
-                effect = lv => lv == 0 ? "kontrol yok" : lv == 1 ? "kuryeler çantayı daha sık temizler"
-                             : $"daha sık temizlik, kirlenme −{Pct(DirtAt(lv))}",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Uygulamada çanta fotoğrafı kontrolü"), Dil.L("+ Ekipman partneri (indirimli çanta ve temizlik kiti)") },
+                effect = lv => lv == 0 ? Dil.L("kontrol yok") : lv == 1 ? Dil.L("kuryeler çantayı daha sık temizler")
+                             : Dil.F("daha sık temizlik, kirlenme −{0}", Pct(DirtAt(lv))),
                 category = ExpenseCategory.Diger,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Restoran, name = "Restoran entegrasyonu",
-                summary = "Dükkanlara sipariş tableti ve kasa (POS) entegrasyonu: sipariş hazır olunca doğru zamanda haber verilir, " +
-                          "kurye dükkanda daha az bekler; paketleme kontrol listesiyle eksik ürün azalır.",
+                kind = UpgradeKind.Restoran, name = Dil.L("Restoran entegrasyonu"),
+                summary = Dil.L("Dükkanlara sipariş tableti ve kasa (POS) entegrasyonu: sipariş hazır olunca doğru zamanda haber verilir, ") +
+                          Dil.L("kurye dükkanda daha az bekler; paketleme kontrol listesiyle eksik ürün azalır."),
                 costs = new[] { 120000, 450000, 10000000 },
                 daily = new[] { 0, 1000, 2500, 6000 },
-                levelNames = new[] { "Telefonla bildirim", "Dükkan tableti", "Kasa (POS) entegrasyonu + paketleme listesi",
-                                     "+ Yapay zekâ hazırlık süresi tahmini" },
-                effect = lv => lv == 0 ? "dükkanda sıra ve bekleme sık"
-                             : $"dükkanda sıra −{Pct(QueueAt(lv))}" + (lv >= 2 ? $", dükkandaki eksik ürün −{Pct(MissingAt(lv))}" : ""),
+                levelNames = new[] { Dil.L("Telefonla bildirim"), Dil.L("Dükkan tableti"), Dil.L("Kasa (POS) entegrasyonu + paketleme listesi"),
+                                     Dil.L("+ Yapay zekâ hazırlık süresi tahmini") },
+                effect = lv => lv == 0 ? Dil.L("dükkanda sıra ve bekleme sık")
+                             : Dil.F("dükkanda sıra −{0}", Pct(QueueAt(lv))) + (lv >= 2 ? Dil.F(", dükkandaki eksik ürün −{0}", Pct(MissingAt(lv))) : ""),
                 reqDistrict = new[] { 0, 2, 5 },
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Adres, name = "Müşteri uygulaması ve adres doğrulama",
-                summary = "Müşteri adresini haritada işaretler, bina girişinin fotoğrafını ve notunu ekler; kurye yaklaşınca müşteriye bildirim gider.",
+                kind = UpgradeKind.Adres, name = Dil.L("Müşteri uygulaması ve adres doğrulama"),
+                summary = Dil.L("Müşteri adresini haritada işaretler, bina girişinin fotoğrafını ve notunu ekler; kurye yaklaşınca müşteriye bildirim gider."),
                 costs = new[] { 80000, 250000, 7000000 },
                 daily = new[] { 0, 500, 1200, 4000 },
-                levelNames = new[] { "Sadece yazılı adres", "Harita pini + giriş fotoğrafı", "+ \"Kurye yaklaştı\" bildirimi",
-                                     "+ Canlı konum paylaşımı ve görüntülü bina tarifi" },   // paket dolapları ayrı geliştirme (PaketDolabi)
-                effect = lv => lv == 0 ? "yanlış adres ve evde olmayan müşteri sık"
-                             : $"yanlış adres −{Pct(WrongAddrAt(lv))}" + (lv >= 2 ? $", müşteri evde yok −{Pct(NotHomeAt(lv))}" : ""),
+                levelNames = new[] { Dil.L("Sadece yazılı adres"), Dil.L("Harita pini + giriş fotoğrafı"), Dil.L("+ \"Kurye yaklaştı\" bildirimi"),
+                                     Dil.L("+ Canlı konum paylaşımı ve görüntülü bina tarifi") },   // paket dolapları ayrı geliştirme (PaketDolabi)
+                effect = lv => lv == 0 ? Dil.L("yanlış adres ve evde olmayan müşteri sık")
+                             : Dil.F("yanlış adres −{0}", Pct(WrongAddrAt(lv))) + (lv >= 2 ? Dil.F(", müşteri evde yok −{0}", Pct(NotHomeAt(lv))) : ""),
                 reqDistrict = new[] { 0, 2, 5 },
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Reklam, name = "Reklam ve marka bilinirliği",
-                summary = "Reklam kalıcı değildir: her gün bütçe harcar. Daha çok sipariş ve kurye kaydı getirir. İstediğin zaman küçültebilirsin.",
+                kind = UpgradeKind.Reklam, name = Dil.L("Reklam ve marka bilinirliği"),
+                summary = Dil.L("Reklam kalıcı değildir: her gün bütçe harcar. Daha çok sipariş ve kurye kaydı getirir. İstediğin zaman küçültebilirsin."),
                 costs = new[] { 50000, 150000, 300000, 8000000 },
                 daily = new[] { 0, 2000, 6000, 12000, 30000 },
-                levelNames = new[] { "Reklam yok", "Sosyal medya", "Şehir panoları", "Radyo + influencer", "TV + spor kulübü sponsorluğu" },
-                effect = lv => lv == 0 ? "ağızdan ağıza" : $"sipariş +{Pct(OrdersAt(lv))}, kurye kaydı +{Pct(AdAppsAt(lv))}",
+                levelNames = new[] { Dil.L("Reklam yok"), Dil.L("Sosyal medya"), Dil.L("Şehir panoları"), Dil.L("Radyo + influencer"), Dil.L("TV + spor kulübü sponsorluğu") },
+                effect = lv => lv == 0 ? Dil.L("ağızdan ağıza") : Dil.F("sipariş +{0}, kurye kaydı +{1}", Pct(OrdersAt(lv)), Pct(AdAppsAt(lv))),
                 reqDistrict = new[] { 0, 2, 3, 5 },
                 category = ExpenseCategory.Reklam,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Hub, name = "Kurye merkezleri (mikro hub)",
-                summary = "Şehrin yoğun noktalarında kuryelerin mola verdiği, telefonunu ve aracını şarj ettiği, tuvalete ve sıcak/soğuk " +
-                          "havadan kaçabildiği küçük noktalar. Kuryeler daha az yorulur, molayı bitirip daha çabuk yeniden çevrimiçi olur. " +
-                          "Büyük platform paketleri için gerekir.",
+                kind = UpgradeKind.Hub, name = Dil.L("Kurye merkezleri (mikro hub)"),
+                summary = Dil.L("Şehrin yoğun noktalarında kuryelerin mola verdiği, telefonunu ve aracını şarj ettiği, tuvalete ve sıcak/soğuk ") +
+                          Dil.L("havadan kaçabildiği küçük noktalar. Kuryeler daha az yorulur, molayı bitirip daha çabuk yeniden çevrimiçi olur. ") +
+                          Dil.L("Büyük platform paketleri için gerekir."),
                 costs = new[] { 6000000, 16000000, 36000000 },
                 daily = new[] { 0, 6000, 14000, 26000 },
-                levelNames = new[] { "Yok", "Merkez'de bir hub", "Üç bölgede hub", "Her bölgede hub + şarj istasyonları" },
-                effect = lv => lv == 0 ? "kuryeler molayı sokakta ya da evde verir"
-                             : $"yorulma −{Pct(HubFatigueAt(lv))}, çevrimiçi kurye +{Pct(HubOnlineAt(lv))}",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Merkez'de bir hub"), Dil.L("Üç bölgede hub"), Dil.L("Her bölgede hub + şarj istasyonları") },
+                effect = lv => lv == 0 ? Dil.L("kuryeler molayı sokakta ya da evde verir")
+                             : Dil.F("yorulma −{0}, çevrimiçi kurye +{1}", Pct(HubFatigueAt(lv)), Pct(HubOnlineAt(lv))),
                 reqDistrict = new[] { 4, 5, 5 },
                 extraLock = lv => lv == 1 ? Need(UpgradeKind.Ofis, 2) : lv == 3 ? Need(UpgradeKind.Ofis, 3) : "",
                 category = ExpenseCategory.Kira,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.EFilo, name = "E-bisiklet ve scooter filosu",
-                summary = "Şirket elektrikli bisiklet ve scooter kiralar, kuryelere düşük ücretle verir (Wolt ve Foodora'nın kiralık araç " +
-                          "anlaşmaları gibi). Bisikletli kuryeler hızlanır; aracı olmayanlar da kaydolabildiği için kayıt artar.",
+                kind = UpgradeKind.EFilo, name = Dil.L("E-bisiklet ve scooter filosu"),
+                summary = Dil.L("Şirket elektrikli bisiklet ve scooter kiralar, kuryelere düşük ücretle verir (Wolt ve Foodora'nın kiralık araç ") +
+                          Dil.L("anlaşmaları gibi). Bisikletli kuryeler hızlanır; aracı olmayanlar da kaydolabildiği için kayıt artar."),
                 costs = new[] { 8000000, 24000000 },
                 daily = new[] { 0, 8000, 20000 },
-                levelNames = new[] { "Yok", "E-bisiklet kiralama", "+ E-scooter ve batarya değişim istasyonları" },
-                effect = lv => lv == 0 ? "her kurye kendi aracıyla"
-                             : $"bisiklet kuryeleri +{Pct(EBikeAt(lv))} hızlı" + (lv >= 2 ? $", e-scooter kuryeleri +{Pct(EScooterAt(lv))} hızlı" : "")
-                               + $", kurye kaydı +{Pct(FleetAppsAt(lv))}",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("E-bisiklet kiralama"), Dil.L("+ E-scooter ve batarya değişim istasyonları") },
+                effect = lv => lv == 0 ? Dil.L("her kurye kendi aracıyla")
+                             : Dil.F("bisiklet kuryeleri +{0} hızlı", Pct(EBikeAt(lv))) + (lv >= 2 ? Dil.F(", e-scooter kuryeleri +{0} hızlı", Pct(EScooterAt(lv))) : "")
+                               + Dil.F(", kurye kaydı +{0}", Pct(FleetAppsAt(lv))),
                 reqDistrict = new[] { 3, 5 },
                 extraLock = lv => lv == 2 ? Need(UpgradeKind.Hub, 1) : "",
                 category = ExpenseCategory.Ekipman,
@@ -252,99 +252,99 @@ namespace KuryeTycoon
             // ---------- Geç oyun ----------
             new UpgradeDef
             {
-                kind = UpgradeKind.KargoBisikleti, name = "Kargo bisikletleri",
-                summary = "Önünde büyük kasası olan elektrikli kargo bisikletleri (Avrupa şehirlerinde market ve kargo teslimatında yaygın). " +
-                          "Şirket alır, bisikletli kuryelere verir: aynı anda 2 paket fazla taşırlar. Çok kuryeli şirkette kurye başına daha çok iş, daha az iptal.",
+                kind = UpgradeKind.KargoBisikleti, name = Dil.L("Kargo bisikletleri"),
+                summary = Dil.L("Önünde büyük kasası olan elektrikli kargo bisikletleri (Avrupa şehirlerinde market ve kargo teslimatında yaygın). ") +
+                          Dil.L("Şirket alır, bisikletli kuryelere verir: aynı anda 2 paket fazla taşırlar. Çok kuryeli şirkette kurye başına daha çok iş, daha az iptal."),
                 costs = new[] { 1600000, 4000000, 9000000 },
                 daily = new[] { 0, 2000, 4500, 9000 },
-                levelNames = new[] { "Yok", "4 kargo bisikleti", "10 kargo bisikleti", "20 kargo bisikleti" },
-                effect = lv => lv == 0 ? "bisikletli kurye kendi bisikletiyle" : $"{KargoBisikletiAt(lv)} bisikletli kurye +2 paket taşır",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("4 kargo bisikleti"), Dil.L("10 kargo bisikleti"), Dil.L("20 kargo bisikleti") },
+                effect = lv => lv == 0 ? Dil.L("bisikletli kurye kendi bisikletiyle") : Dil.F("{0} bisikletli kurye +2 paket taşır", KargoBisikletiAt(lv)),
                 reqDistrict = new[] { 2, 3, 4 },
                 category = ExpenseCategory.Ekipman,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.PaketDolabi, name = "Paket dolapları",
-                summary = "Mahallelere akıllı paket dolapları kurulur (Foxpost, Packeta gibi). Bazı müşteriler siparişini dolaptan almayı seçer: " +
-                          "kurye kata çıkmaz, kapı kodu ve \"evde yok\" derdi olmaz, teslimat hızlanır; müşteri de memnun kalır.",
+                kind = UpgradeKind.PaketDolabi, name = Dil.L("Paket dolapları"),
+                summary = Dil.L("Mahallelere akıllı paket dolapları kurulur (Foxpost, Packeta gibi). Bazı müşteriler siparişini dolaptan almayı seçer: ") +
+                          Dil.L("kurye kata çıkmaz, kapı kodu ve \"evde yok\" derdi olmaz, teslimat hızlanır; müşteri de memnun kalır."),
                 costs = new[] { 1200000, 3600000, 8000000 },
                 daily = new[] { 0, 1500, 4000, 8000 },
-                levelNames = new[] { "Yok", "Merkez'de 5 dolap", "Üç bölgede 15 dolap", "Her bölgede 40 dolap" },
-                effect = lv => lv == 0 ? "her sipariş kapıya" : $"kartla ödenen siparişlerin %{DolapAt(lv) * 100f:0}'i dolaba (kat yok, evde yok derdi yok, puan +0,2)",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Merkez'de 5 dolap"), Dil.L("Üç bölgede 15 dolap"), Dil.L("Her bölgede 40 dolap") },
+                effect = lv => lv == 0 ? Dil.L("her sipariş kapıya") : Dil.F("kartla ödenen siparişlerin %{0:0}'i dolaba (kat yok, evde yok derdi yok, puan +0,2)", DolapAt(lv) * 100f),
                 reqDistrict = new[] { 2, 3, 5 },
                 category = ExpenseCategory.Diger,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Robot, name = "Teslimat robotları",
-                summary = "Kaldırımda giden altı tekerlekli teslimat robotları (Starship gibi). Merkeze yakın dükkanlardan 2 km'ye kadar, kartla ödenen, " +
-                          "hafif siparişleri götürür. Kurye ücreti yoktur ama yavaştır (saatte ~5 km) ve fırtınada, karda çalışmaz.",
+                kind = UpgradeKind.Robot, name = Dil.L("Teslimat robotları"),
+                summary = Dil.L("Kaldırımda giden altı tekerlekli teslimat robotları (Starship gibi). Merkeze yakın dükkanlardan 2 km'ye kadar, kartla ödenen, ") +
+                          Dil.L("hafif siparişleri götürür. Kurye ücreti yoktur ama yavaştır (saatte ~5 km) ve fırtınada, karda çalışmaz."),
                 costs = new[] { 5000000, 12000000, 24000000 },
                 daily = new[] { 0, 4000, 9000, 16000 },
-                levelNames = new[] { "Yok", "3 robot", "8 robot", "16 robot" },
-                effect = lv => lv == 0 ? "bütün teslimatları kuryeler yapar" : $"{RobotAt(lv)} robot kısa mesafe siparişleri götürür",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("3 robot"), Dil.L("8 robot"), Dil.L("16 robot") },
+                effect = lv => lv == 0 ? Dil.L("bütün teslimatları kuryeler yapar") : Dil.F("{0} robot kısa mesafe siparişleri götürür", RobotAt(lv)),
                 reqDistrict = new[] { 3, 4, 5 },
                 extraLock = lv => lv == 1 ? Need(UpgradeKind.Ofis, 2) : "",
                 category = ExpenseCategory.Ekipman,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Kargo, name = "Kargo teslimatı",
-                summary = "Yeni iş kolu: bir kargo şirketinin şehir içi paket dağıtımını üstlenirsin. Depona her sabah paketler gelir, " +
-                          "09:00–16:00 arasında dağıtıma çıkar, akşam 19:00'a kadar teslim edilmeli. Sıcak yemek gibi acelesi yok: kuryeler " +
-                          "boşta kaldıkları sakin saatlerde götürür (yemek siparişlerinin önüne geçmez). Kargo şirketi paket başına mesafeye göre öder; " +
-                          "teslim edilemeyen paket için ceza keser. Ağır paketler için arabalı kurye gerekir.",
+                kind = UpgradeKind.Kargo, name = Dil.L("Kargo teslimatı"),
+                summary = Dil.L("Yeni iş kolu: bir kargo şirketinin şehir içi paket dağıtımını üstlenirsin. Depona her sabah paketler gelir, ") +
+                          Dil.L("09:00–16:00 arasında dağıtıma çıkar, akşam 19:00'a kadar teslim edilmeli. Sıcak yemek gibi acelesi yok: kuryeler ") +
+                          Dil.L("boşta kaldıkları sakin saatlerde götürür (yemek siparişlerinin önüne geçmez). Kargo şirketi paket başına mesafeye göre öder; ") +
+                          Dil.L("teslim edilemeyen paket için ceza keser. Ağır paketler için arabalı kurye gerekir."),
                 costs = new[] { 1200000, 3500000, 9000000 },
                 daily = new[] { 0, 8000, 16000, 28000 },
-                levelNames = new[] { "Yok", "Kargo anlaşması (küçük depo)", "Bölge kargo deposu", "Şehir kargo merkezi" },
-                effect = lv => lv == 0 ? "sadece yemek ve market" : $"günde ~{KargoAnlasmasi.GunlukPaket(lv)} paket",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Kargo anlaşması (küçük depo)"), Dil.L("Bölge kargo deposu"), Dil.L("Şehir kargo merkezi") },
+                effect = lv => lv == 0 ? Dil.L("sadece yemek ve market") : Dil.F("günde ~{0} paket", KargoAnlasmasi.GunlukPaket(lv)),
                 reqDistrict = new[] { 2, 3, 4 },
                 extraLock = lv => lv == 3 ? Need(UpgradeKind.Ofis, 2) : "",
                 category = ExpenseCategory.Gelistirme,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Isletme, name = "İşletmelere teslimat",
-                summary = "Yeni iş kolu (Wolt Drive, Uber Direct gibi): eczane, çiçekçi, kitapçı, butik gibi işletmeler kendi müşterilerine " +
-                          "gidecek paketleri senin kuryelerinle gönderir. Komisyon yok: işletme teslimat başına sabit ücret öder " +
-                          $"({GameData.Ft(IsletmeTeslimati.Ucret(15))}, 3 km). Siparişler daha çok öğle ve akşam yoğunluğunun dışında gelir, " +
-                          "1,5 saat içinde teslim edilmeli; yemek siparişlerinin önüne geçmez, süresi daralınca öne alınır. " +
-                          "Geç kalırsan işletmenin memnuniyeti düşer, çok düşerse bir hafta sipariş vermez.",
+                kind = UpgradeKind.Isletme, name = Dil.L("İşletmelere teslimat"),
+                summary = Dil.L("Yeni iş kolu (Wolt Drive, Uber Direct gibi): eczane, çiçekçi, kitapçı, butik gibi işletmeler kendi müşterilerine ") +
+                          Dil.L("gidecek paketleri senin kuryelerinle gönderir. Komisyon yok: işletme teslimat başına sabit ücret öder ") +
+                          Dil.F("({0}, 3 km). Siparişler daha çok öğle ve akşam yoğunluğunun dışında gelir, ", GameData.Ft(IsletmeTeslimati.Ucret(15))) +
+                          Dil.L("1,5 saat içinde teslim edilmeli; yemek siparişlerinin önüne geçmez, süresi daralınca öne alınır. ") +
+                          Dil.L("Geç kalırsan işletmenin memnuniyeti düşer, çok düşerse bir hafta sipariş vermez."),
                 costs = new[] { 800000, 2500000, 7000000 },
                 daily = new[] { 0, 4000, 9000, 16000 },
-                levelNames = new[] { "Yok", "3 iş ortağı", "6 iş ortağı", "10 iş ortağı" },
-                effect = lv => lv == 0 ? "sadece yemek, market ve kargo" : $"{IsletmeTeslimati.OrtakSayisi(lv)} iş ortağı · günde ~{IsletmeTeslimati.GunlukTahmin(lv)} teslimat",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("3 iş ortağı"), Dil.L("6 iş ortağı"), Dil.L("10 iş ortağı") },
+                effect = lv => lv == 0 ? Dil.L("sadece yemek, market ve kargo") : Dil.F("{0} iş ortağı · günde ~{1} teslimat", IsletmeTeslimati.OrtakSayisi(lv), IsletmeTeslimati.GunlukTahmin(lv)),
                 reqDistrict = new[] { 2, 3, 4 },
                 category = ExpenseCategory.Gelistirme,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Akademi, name = "Kurye akademisi",
-                summary = "Kuryelere ücretsiz eğitim, mentorluk ve kariyer yolu. Kendini değerli hisseden kurye daha mutlu çalışır: moral hedefi " +
-                          "yükselir, teklifleri daha kolay kabul eder, işi bırakması ve rakibe gitmesi zorlaşır. Yeni kuryeler daha yüksek moralle başlar.",
+                kind = UpgradeKind.Akademi, name = Dil.L("Kurye akademisi"),
+                summary = Dil.L("Kuryelere ücretsiz eğitim, mentorluk ve kariyer yolu. Kendini değerli hisseden kurye daha mutlu çalışır: moral hedefi ") +
+                          Dil.L("yükselir, teklifleri daha kolay kabul eder, işi bırakması ve rakibe gitmesi zorlaşır. Yeni kuryeler daha yüksek moralle başlar."),
                 costs = new[] { 600000, 2500000, 8000000 },
                 daily = new[] { 0, 3000, 8000, 18000 },
-                levelNames = new[] { "Yok", "Eğitim odası", "Kurye akademisi", "Akademi kampüsü" },
-                effect = lv => lv == 0 ? "kurye kendi başına öğrenir"
-                             : $"moral +{AkademiMoralAt(lv) * 100f:0} puan, teklif beklentisi −%{(1f - AkademiTeklifAt(lv)) * 100f:0}, bırakma/ayartılma −%{(1f - AkademiAyartmaAt(lv)) * 100f:0}",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Eğitim odası"), Dil.L("Kurye akademisi"), Dil.L("Akademi kampüsü") },
+                effect = lv => lv == 0 ? Dil.L("kurye kendi başına öğrenir")
+                             : Dil.F("moral +{0:0} puan, teklif beklentisi −%{1:0}, bırakma/ayartılma −%{2:0}", AkademiMoralAt(lv) * 100f, (1f - AkademiTeklifAt(lv)) * 100f, (1f - AkademiAyartmaAt(lv)) * 100f),
                 reqDistrict = new[] { 0, 3, 4 },
                 reqOffice = new[] { 0, 2, 3 },
                 category = ExpenseCategory.Gelistirme,
             },
             new UpgradeDef
             {
-                kind = UpgradeKind.Otomasyon, name = "Operasyon otomasyonu",
-                summary = "Her gün elle yaptığın ayarları bir yazılım ve küçük bir ekip devralır: yoğun saat primleri, planlı teslimat, kurye " +
-                          "kayıtları, mutfak anlaşmaları. Ne yaptığını her sabah bildirir. Sen oyunda değilken de şirket çalışmaya devam eder: " +
-                          "oyuna dönünce \"sen yokken\" kazancı gelir (seviye arttıkça daha uzun ve daha verimli).",
+                kind = UpgradeKind.Otomasyon, name = Dil.L("Operasyon otomasyonu"),
+                summary = Dil.L("Her gün elle yaptığın ayarları bir yazılım ve küçük bir ekip devralır: yoğun saat primleri, planlı teslimat, kurye ") +
+                          Dil.L("kayıtları, mutfak anlaşmaları. Ne yaptığını her sabah bildirir. Sen oyunda değilken de şirket çalışmaya devam eder: ") +
+                          Dil.L("oyuna dönünce \"sen yokken\" kazancı gelir (seviye arttıkça daha uzun ve daha verimli)."),
                 costs = new[] { 150000, 600000, 2000000 },
                 daily = new[] { 0, 500, 1500, 4000 },
-                levelNames = new[] { "Yok", "Vardiya asistanı", "+ Kayıt asistanı", "+ Operasyon müdürü" },
-                effect = lv => (lv == 0 ? "her ayar elle"
-                             : lv == 1 ? "yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır"
-                             : lv == 2 ? "primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır"
-                             : "primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması")
-                             + $" · oyun kapalıyken kazanç %{Otomasyon.Verim(lv) * 100f:0}, en fazla {Otomasyon.SaatSiniri(lv):0} saat",
+                levelNames = new[] { Dil.L("Yok"), Dil.L("Vardiya asistanı"), Dil.L("+ Kayıt asistanı"), Dil.L("+ Operasyon müdürü") },
+                effect = lv => (lv == 0 ? Dil.L("her ayar elle")
+                             : lv == 1 ? Dil.L("yoğun saat primlerini ve planlı teslimatı kendisi açar/kapatır")
+                             : lv == 2 ? Dil.L("primler ve planlı teslimat + kurye kayıtlarını ihtiyaca göre açar/kapatır")
+                             : Dil.L("primler, planlı teslimat, kayıtlar + dükkanda bekleme uzarsa öncelikli hazırlık anlaşması"))
+                             + Dil.F(" · oyun kapalıyken kazanç %{0:0}, en fazla {1:0} saat", Otomasyon.Verim(lv) * 100f, Otomasyon.SaatSiniri(lv)),
                 reqDistrict = new[] { 0, 2, 3 },
                 category = ExpenseCategory.Gelistirme,
             },
@@ -473,16 +473,16 @@ namespace KuryeTycoon
                 var d = Def(UpgradeKind.Platform);
                 int next = Level(UpgradeKind.Platform) + 1;
                 if (next > d.MaxLevel)
-                    return $"En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {GameData.Ft(FiloMerkezi.Bedel)}, +{FiloMerkezi.HesapPerSeviye} hesap).";
+                    return Dil.F("En büyük platform paketindesin: bir bölgede filo merkezi kur ya da büyüt (İşletme > Bölgeler, {0}, +{1} hesap).", GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye);
                 int dist = d.ReqDistrict(next);
                 if (dist > 0 && CityMap.I.UnlockLevel < dist)
-                    return $"Önce \"{CityMap.DistrictNames[dist]}\" bölgesini aç (İşletme > Dükkanlar, {GameData.Ft(CityMap.BolgeBedeli(dist))}), sonra Gelişim'den kurye paketini yükselt.";
+                    return Dil.F("Önce \"{0}\" bölgesini aç (İşletme > Dükkanlar, {1}), sonra Gelişim'den kurye paketini yükselt.", CityMap.DistrictNames[dist], GameData.Ft(CityMap.BolgeBedeli(dist)));
                 string kilit = LockReason(UpgradeKind.Platform);
                 if (kilit.Length > 0)
                     return FiloMerkezi.Acik
-                        ? $"Kurye paketini yükseltmek için {kilit}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {GameData.Ft(FiloMerkezi.Bedel)}, +{FiloMerkezi.HesapPerSeviye} hesap)."
-                        : $"Kurye paketini yükseltmek için {kilit}.";
-                return $"Gelişim'den kurye paketini yükselt ({GameData.Ft(NextCost(UpgradeKind.Platform))}) ya da bir kuryeyle yollarını ayır.";
+                        ? Dil.F("Kurye paketini yükseltmek için {0}. Ya da bir bölgede filo merkezi kur (İşletme > Bölgeler, {1}, +{2} hesap).", kilit, GameData.Ft(FiloMerkezi.Bedel), FiloMerkezi.HesapPerSeviye)
+                        : Dil.F("Kurye paketini yükseltmek için {0}.", kilit);
+                return Dil.F("Gelişim'den kurye paketini yükselt ({0}) ya da bir kuryeyle yollarını ayır.", GameData.Ft(NextCost(UpgradeKind.Platform)));
             }
         }
 
@@ -495,9 +495,9 @@ namespace KuryeTycoon
             int next = Level(k) + 1;
             if (next > d.MaxLevel) return "";
             int dist = d.ReqDistrict(next);
-            if (dist > 0 && CityMap.I.UnlockLevel < dist) return $"önce \"{CityMap.DistrictNames[dist]}\" bölgesini aç";
+            if (dist > 0 && CityMap.I.UnlockLevel < dist) return Dil.F("önce \"{0}\" bölgesini aç", CityMap.DistrictNames[dist]);
             int off = d.ReqOffice(next);
-            if (off > 0 && Level(UpgradeKind.Ofis) < off) return $"önce merkez ofisi büyüt ({Def(UpgradeKind.Ofis).levelNames[off]})";
+            if (off > 0 && Level(UpgradeKind.Ofis) < off) return Dil.F("önce merkez ofisi büyüt ({0})", Def(UpgradeKind.Ofis).levelNames[off]);
             string agac = GelisimAgaci.UstKilidi(k, next);   // gelişim ağacı: ilk seviye ancak üst düğüm alınınca
             if (agac.Length > 0) return agac;
             if (d.extraLock != null) return d.extraLock(next) ?? "";
@@ -523,10 +523,10 @@ namespace KuryeTycoon
             var d = Def(k);
             int lv = Level(k);
             if (lv >= d.MaxLevel || IsLocked(k)) return false;
-            if (!EconomyManager.I.TrySpendYatirim(NextCost(k), $"Geliştirme: {d.name} → {d.levelNames[lv + 1]}", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(NextCost(k), Dil.F("Geliştirme: {0} → {1}", d.name, d.levelNames[lv + 1]), ExpenseCategory.Gelistirme)) return false;
             levels[(int)k] = lv + 1;
             int dailyNow = d.DailyAt(lv + 1);
-            EventManager.I.Notify($"{d.name} tamamlandı: {d.LevelText(lv + 1)}" + (dailyNow > 0 ? $" (günlük gider {Ft(dailyNow)})." : "."));
+            EventManager.I.Notify(Dil.F("{0} tamamlandı: {1}", d.name, d.LevelText(lv + 1)) + (dailyNow > 0 ? Dil.F(" (günlük gider {0}).", Ft(dailyNow)) : "."));
             return true;
         }
 
@@ -535,21 +535,21 @@ namespace KuryeTycoon
         {
             var d = Def(k);
             int lv = Level(k);
-            if (lv <= 0 || !d.canDowngrade) return "küçültülemez";
+            if (lv <= 0 || !d.canDowngrade) return Dil.L("küçültülemez");
             if (k == UpgradeKind.Platform && CourierManager.I.Couriers.Count > Hesap(lv - 1) + FiloMerkezi.EkHesap)
-                return $"önce kurye sayısını {Hesap(lv - 1) + FiloMerkezi.EkHesap}'e indir";
+                return Dil.F("önce kurye sayısını {0}'e indir", Hesap(lv - 1) + FiloMerkezi.EkHesap);
             if (k == UpgradeKind.Ofis && SupportManager.I != null && SupportManager.I.Agents.Count > SupportCapAt(lv - 1))
-                return $"önce destek ekibini {SupportCapAt(lv - 1)} kişiye indir";
+                return Dil.F("önce destek ekibini {0} kişiye indir", SupportCapAt(lv - 1));
             if (k == UpgradeKind.Ofis)
                 foreach (var o in Defs)
                     if (o.kind != UpgradeKind.Ofis && Level(o.kind) > 0 && o.ReqOffice(Level(o.kind)) >= lv)
-                        return $"{o.name} bu ofiste duruyor";
+                        return Dil.F("{0} bu ofiste duruyor", o.name);
             // Başka bir geliştirmenin mevcut seviyesi buna dayanıyorsa küçültülemez (ör. büyük platform paketi hub'a dayanır)
             levels[(int)k] = lv - 1;
             string dep = "";
             foreach (var o in Defs)
                 if (o.kind != k && o.extraLock != null && Level(o.kind) > 0 && !string.IsNullOrEmpty(o.extraLock(Level(o.kind))))
-                { dep = $"{o.name} ({o.levelNames[Level(o.kind)]}) buna dayanıyor"; break; }
+                { dep = Dil.F("{0} ({1}) buna dayanıyor", o.name, o.levelNames[Level(o.kind)]); break; }
             levels[(int)k] = lv;
             if (dep.Length > 0) return dep;
             return "";
@@ -560,7 +560,7 @@ namespace KuryeTycoon
             if (DowngradeBlock(k).Length > 0) return false;
             var d = Def(k);
             levels[(int)k]--;
-            EventManager.I.Notify($"{d.name} küçültüldü: {d.LevelText(Level(k))}. Günlük gider artık {Ft(d.DailyAt(Level(k)))}.");
+            EventManager.I.Notify(Dil.F("{0} küçültüldü: {1}. Günlük gider artık {2}.", d.name, d.LevelText(Level(k)), Ft(d.DailyAt(Level(k)))));
             return true;
         }
 
@@ -593,12 +593,12 @@ namespace KuryeTycoon
             {
                 int c = DailyCost(d.kind);
                 if (c <= 0) continue;
-                string label = d.kind == UpgradeKind.Ofis ? "Ofis kirası" : d.kind == UpgradeKind.Platform ? "Platform sunucu ve lisans ücreti"
-                             : d.kind == UpgradeKind.Reklam ? $"Reklam bütçesi ({d.levelNames[Level(d.kind)]})" : $"{d.name} işletme gideri";
+                string label = d.kind == UpgradeKind.Ofis ? Dil.L("Ofis kirası") : d.kind == UpgradeKind.Platform ? Dil.L("Platform sunucu ve lisans ücreti")
+                             : d.kind == UpgradeKind.Reklam ? Dil.F("Reklam bütçesi ({0})", d.levelNames[Level(d.kind)]) : Dil.F("{0} işletme gideri", d.name);
                 EconomyManager.I.Spend(c, label, d.category);
             }
             if (FiloMerkezi.GunlukGider > 0)
-                EconomyManager.I.Spend(FiloMerkezi.GunlukGider, $"Filo merkezlerinin kirası ({FiloMerkezi.Toplam} seviye)", ExpenseCategory.Kira);
+                EconomyManager.I.Spend(FiloMerkezi.GunlukGider, Dil.F("Filo merkezlerinin kirası ({0} seviye)", FiloMerkezi.Toplam), ExpenseCategory.Kira);
         }
 
         void OnNewDay()

@@ -473,8 +473,8 @@ namespace KuryeTycoon
             var m = new GameObject(ad).transform;
             m.SetParent(ust, false);
             m.localPosition = mafsal;
-            Parcacik(m, "parça", kupMesh, new Vector3(0f, -olcek.y * 0.5f, 0f), olcek, renk);
-            Parcacik(m, "uç", kupMesh, new Vector3(0f, -olcek.y - 0.03f, 0.02f), new Vector3(olcek.x * 1.05f, 0.08f, olcek.z * 1.25f), uc);
+            Parcacik(m, Dil.L("parça"), kupMesh, new Vector3(0f, -olcek.y * 0.5f, 0f), olcek, renk);
+            Parcacik(m, Dil.L("uç"), kupMesh, new Vector3(0f, -olcek.y - 0.03f, 0.02f), new Vector3(olcek.x * 1.05f, 0.08f, olcek.z * 1.25f), uc);
             return m;
         }
 
@@ -491,16 +491,16 @@ namespace KuryeTycoon
             Color ayakkabi = new Color32(0x3a, 0x2a, 0x22, 255);
             if (rol == Rol.Calisan) { ust = new Color32(0xf4, 0xf0, 0xe6, 255); alt = AltRenk[0]; }
             else if (rol == Rol.Kurye) { ust = CompanyProfile.Primary; alt = AltRenk[3]; }
-            k.bacakSol = Uzuv(kk, "bacak sol", new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            k.bacakSag = Uzuv(kk, "bacak sağ", new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            Parcacik(kk, "gövde", kupMesh, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
-            k.kolSol = Uzuv(kk, "kol sol", new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
-            k.kolSag = Uzuv(kk, "kol sağ", new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            k.bacakSol = Uzuv(kk, Dil.L("bacak sol"), new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            k.bacakSag = Uzuv(kk, Dil.L("bacak sağ"), new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            Parcacik(kk, Dil.L("gövde"), kupMesh, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
+            k.kolSol = Uzuv(kk, Dil.L("kol sol"), new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            k.kolSag = Uzuv(kk, Dil.L("kol sağ"), new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
             Parcacik(kk, "boyun", kupMesh, new Vector3(0f, 1.45f, 0f), new Vector3(0.12f, 0.08f, 0.12f), ten);
-            Parcacik(kk, "baş", kureMesh, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
-            Parcacik(kk, "saç", kureMesh, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
-            if (rol == Rol.Calisan) Parcacik(kk, "önlük", kupMesh, new Vector3(0f, 0.95f, 0.125f), new Vector3(0.34f, 0.72f, 0.02f), Vurgu());
-            if (rol == Rol.Kurye) Parcacik(kk, "çanta", kupMesh, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
+            Parcacik(kk, Dil.L("baş"), kureMesh, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
+            Parcacik(kk, Dil.L("saç"), kureMesh, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
+            if (rol == Rol.Calisan) Parcacik(kk, Dil.L("önlük"), kupMesh, new Vector3(0f, 0.95f, 0.125f), new Vector3(0.34f, 0.72f, 0.02f), Vurgu());
+            if (rol == Rol.Kurye) Parcacik(kk, Dil.L("çanta"), kupMesh, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
             kisiler.Add(k);
             return k;
         }
@@ -511,7 +511,7 @@ namespace KuryeTycoon
         void PosetVer(Kisi k)
         {
             if (k.esya != null) return;
-            k.esya = Parcacik(k.kolSag, "poşet", kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
+            k.esya = Parcacik(k.kolSag, Dil.L("poşet"), kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
         }
 
         void KisiSil(Kisi k)
@@ -896,7 +896,7 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- "İçeri gir" kamerası
 
-        public static readonly string[] BakisAd = { "Giriş", "Kasa", "Arka", "Tepeden" };
+        public static readonly string[] BakisAd = { Dil.L("Giriş"), Dil.L("Kasa"), Dil.L("Arka"), Dil.L("Tepeden") };
         int bakis;
         float bakisYaw, bakisPitch;
         Vector3 bakisGoz;

@@ -26,11 +26,11 @@ namespace KuryeTycoon
     /// </summary>
     public static class Marka
     {
-        public static readonly string[] Sehirler = { "Northbrook", "Silverdale", "Ironhold", "Sunport", "Vineford", "Millbridge", "Kingsport" };
+        public static readonly string[] Sehirler = { Dil.L("Northbrook"), Dil.L("Silverdale"), Dil.L("Ironhold"), Dil.L("Sunport"), Dil.L("Vineford"), Dil.L("Millbridge"), Dil.L("Kingsport") };
         public static readonly string[] PostaKodlari = { "11400", "21400", "31400", "41400", "51400", "61400", "71400" };
-        public static readonly string[] Takimlar = { "Northbrook FC", "Silverdale United", "Ironhold Athletic", "Sunport Rovers", "Vineford Town", "Millbridge City", "Kingsport Stars" };
+        public static readonly string[] Takimlar = { Dil.L("Northbrook FC"), Dil.L("Silverdale United"), Dil.L("Ironhold Athletic"), Dil.L("Sunport Rovers"), Dil.L("Vineford Town"), Dil.L("Millbridge City"), Dil.L("Kingsport Stars") };
 
-        public static readonly string[] PerkAdlari = { "Sermaye", "Tanınmış marka", "Kurye ağı", "Pazarlık gücü", "Deneyimli yönetim", "Hazır sistemler" };
+        public static readonly string[] PerkAdlari = { Dil.L("Sermaye"), Dil.L("Tanınmış marka"), Dil.L("Kurye ağı"), Dil.L("Pazarlık gücü"), Dil.L("Deneyimli yönetim"), Dil.L("Hazır sistemler") };
         public static readonly int[] PerkMaks = { 5, 5, 5, 5, 5, 3 };
 
         public const long PuanBirimi = 1600000;          // 4 000 €: değer bunun n² katına ulaşınca n puan
@@ -141,12 +141,12 @@ namespace KuryeTycoon
         {
             switch (p)
             {
-                case MarkaPerk.Sermaye: return $"başlangıç kasası +{GameData.Ft(SermayeBasina * lv)}";
-                case MarkaPerk.Taninirlik: return $"sipariş +%{8 * lv}";
-                case MarkaPerk.KuryeAgi: return $"kurye başvurusu +%{12 * lv}";
-                case MarkaPerk.Pazarlik: return $"komisyon geliri +%{8 * lv}";
-                case MarkaPerk.Yonetim: return $"geliştirme kurulum bedeli −%{6 * lv}";
-                default: return lv == 0 ? "otomasyon yok" : $"Otomasyon geliştirmesi {lv}. seviyede başlar";
+                case MarkaPerk.Sermaye: return Dil.F("başlangıç kasası +{0}", GameData.Ft(SermayeBasina * lv));
+                case MarkaPerk.Taninirlik: return Dil.F("sipariş +%{0}", 8 * lv);
+                case MarkaPerk.KuryeAgi: return Dil.F("kurye başvurusu +%{0}", 12 * lv);
+                case MarkaPerk.Pazarlik: return Dil.F("komisyon geliri +%{0}", 8 * lv);
+                case MarkaPerk.Yonetim: return Dil.F("geliştirme kurulum bedeli −%{0}", 6 * lv);
+                default: return lv == 0 ? Dil.L("otomasyon yok") : Dil.F("Otomasyon geliştirmesi {0}. seviyede başlar", lv);
             }
         }
 
@@ -204,11 +204,11 @@ namespace KuryeTycoon
         {
             get
             {
-                if (TestModu.Aktif) return "otomatik testte kapalı";
-                if (Senaryo.Secili != Senaryo.Tur.Klasik) return "sadece Klasik oyunda";
+                if (TestModu.Aktif) return Dil.L("otomatik testte kapalı");
+                if (Senaryo.Secili != Senaryo.Tur.Klasik) return Dil.L("sadece Klasik oyunda");
                 var c = GameClock.I;
-                if (c != null && c.CompanyDay < EnErkenSatisGunu) return $"şirket en az {EnErkenSatisGunu} günlük olmalı ({c.CompanyDay}. gün)";
-                if (PuanFor(PayinDegeri) < 1) return Pay < 0.999f ? $"payının değeri en az {GameData.Ft(PuanBirimi)} olmalı" : $"şirketin değeri en az {GameData.Ft(PuanBirimi)} olmalı";
+                if (c != null && c.CompanyDay < EnErkenSatisGunu) return Dil.F("şirket en az {0} günlük olmalı ({1}. gün)", EnErkenSatisGunu, c.CompanyDay);
+                if (PuanFor(PayinDegeri) < 1) return Pay < 0.999f ? Dil.F("payının değeri en az {0} olmalı", GameData.Ft(PuanBirimi)) : Dil.F("şirketin değeri en az {0} olmalı", GameData.Ft(PuanBirimi));
                 return "";
             }
         }
@@ -237,6 +237,6 @@ namespace KuryeTycoon
         public static long SatisTecrubesi => PuanFor(PayinDegeri) * 30L + (Faturalar.I != null ? Faturalar.I.BekleyenTecrube : 0);
 
         public static string Ozet =>
-            $"{Veri.satilan} şirket sattın · komisyon +%{(GelirCarpani - 1f) * 100f:0} kalıcı";
+            Dil.F("{0} şirket sattın · komisyon +%{1:0} kalıcı", Veri.satilan, (GelirCarpani - 1f) * 100f);
     }
 }

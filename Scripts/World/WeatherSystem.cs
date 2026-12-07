@@ -102,14 +102,14 @@ namespace KuryeTycoon
             {
                 PlatformDuyurulari.HavaDegisti(k);     // u101: kuryelerin telefonuna maskotlu hava duyurusu
                 string extra = "";
-                if (DemandFactor > 1f) extra += $" · siparişler %{(DemandFactor - 1f) * 100f:0} artar";
-                if (WeatherBonus > 0) extra += $" · kurye hava bonusu +{GameData.Ft(WeatherBonus)}";
-                if (CustomerSurcharge > 0) extra += $" · müşteriye kötü hava ücreti +{GameData.Ft(CustomerSurcharge)}";
+                if (DemandFactor > 1f) extra += Dil.F(" · siparişler %{0:0} artar", (DemandFactor - 1f) * 100f);
+                if (WeatherBonus > 0) extra += Dil.F(" · kurye hava bonusu +{0}", GameData.Ft(WeatherBonus));
+                if (CustomerSurcharge > 0) extra += Dil.F(" · müşteriye kötü hava ücreti +{0}", GameData.Ft(CustomerSurcharge));
                 float wb = CampaignManager.I != null ? CampaignManager.I.WeatherBoostPercent : 0f;
-                if (wb > 0f) extra += $" · hava boostu %{wb * 100f:0}";
+                if (wb > 0f) extra += Dil.F(" · hava boostu %{0:0}", wb * 100f);
                 // Güneş/bulut değişimi oyunu etkilemez: sessiz. Yağmur, kar gibi etkisi olanlar bildirilir.
-                if (extra.Length > 0) EventManager.I.Notify($"Hava değişti: {Name}{extra}");
-                else EventManager.I.NotifyQuiet($"Hava değişti: {Name}");
+                if (extra.Length > 0) EventManager.I.Notify(Dil.F("Hava değişti: {0}{1}", Name, extra));
+                else EventManager.I.NotifyQuiet(Dil.F("Hava değişti: {0}", Name));
             }
         }
 
@@ -134,13 +134,13 @@ namespace KuryeTycoon
         {
             switch (k)
             {
-                case WeatherKind.Sicak: return "sıcak";
+                case WeatherKind.Sicak: return Dil.L("sıcak");
                 case WeatherKind.Bulutlu: return "bulutlu";
-                case WeatherKind.Yagmurlu: return "yağmurlu";
-                case WeatherKind.Soguk: return "soğuk";
-                case WeatherKind.Karli: return "karlı";
-                case WeatherKind.Firtina: return "fırtına";
-                default: return "güneşli";
+                case WeatherKind.Yagmurlu: return Dil.L("yağmurlu");
+                case WeatherKind.Soguk: return Dil.L("soğuk");
+                case WeatherKind.Karli: return Dil.L("karlı");
+                case WeatherKind.Firtina: return Dil.L("fırtına");
+                default: return Dil.L("güneşli");
             }
         }
 
@@ -176,7 +176,7 @@ namespace KuryeTycoon
                 int ha = Mathf.FloorToInt((a % 1440f) / 60f), hb = Mathf.Clamp(Mathf.CeilToInt((b % 1440f == 0f ? 1440f : b % 1440f) / 60f), 0, 24);
                 string ad = Ad(kind);
                 if (parcalar.Count > 0 && parcalar[parcalar.Count - 1].EndsWith(ad)) return;
-                parcalar.Add(a <= bas + 1f ? (b >= bit - 1f ? $"gün boyu {ad}" : $"{hb:00}:00'e kadar {ad}") : $"{ha:00}:00'ten itibaren {ad}");
+                parcalar.Add(a <= bas + 1f ? (b >= bit - 1f ? Dil.F("gün boyu {0}", ad) : Dil.F("{0:00}:00'e kadar {1}", hb, ad)) : Dil.F("{0:00}:00'ten itibaren {1}", ha, ad));
                 float c = TalepCarpani(kind) + (Kotu(kind) ? 0.01f : 0f);
                 if (c > enKotuCarpan) { enKotuCarpan = c; kotu = kind; kotuBas = a; }
             }
@@ -270,13 +270,13 @@ namespace KuryeTycoon
             {
                 switch (Current)
                 {
-                    case WeatherKind.Sicak: return "Sıcak";
-                    case WeatherKind.Bulutlu: return "Bulutlu";
-                    case WeatherKind.Yagmurlu: return "Yağmurlu";
-                    case WeatherKind.Soguk: return "Soğuk";
-                    case WeatherKind.Karli: return "Karlı";
-                    case WeatherKind.Firtina: return "Fırtına";
-                    default: return "Güneşli";
+                    case WeatherKind.Sicak: return Dil.L("Sıcak");
+                    case WeatherKind.Bulutlu: return Dil.L("Bulutlu");
+                    case WeatherKind.Yagmurlu: return Dil.L("Yağmurlu");
+                    case WeatherKind.Soguk: return Dil.L("Soğuk");
+                    case WeatherKind.Karli: return Dil.L("Karlı");
+                    case WeatherKind.Firtina: return Dil.L("Fırtına");
+                    default: return Dil.L("Güneşli");
                 }
             }
         }

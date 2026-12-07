@@ -282,37 +282,37 @@ namespace KuryeTycoon
         {
             var o = c.lastOffer;
             y.Yazi(Ft(c.lastOfferPay), "tel-dev");
-            y.Yazi("Teslimatın tamamı için tahmini kazanç", "tel-soluk");
+            y.Yazi(Dil.L("Teslimatın tamamı için tahmini kazanç"), "tel-soluk");
             TelCizgi(y);
-            y.Yazi("<b>Teslim alınacak yer</b>");
+            y.Yazi(Dil.L("<b>Teslim alınacak yer</b>"));
             y.Yazi($"{o.shop.Name} | {Addresses.StreetOf(o.shop.door)}", "tel-vurgu", PAccent);
             y.KutularBasla();
-            y.Kutu("Rota mesafesi", GameData.KmText(o.distance));
+            y.Kutu(Dil.L("Rota mesafesi"), GameData.KmText(o.distance));
             float est = c.EstimateMinutes(o);
-            y.Kutu("Tahmini", $"{Mathf.Max(1f, est * 0.8f):0} – {est * 1.25f + 2f:0} dk");
+            y.Kutu(Dil.L("Tahmini"), Dil.F("{0:0} – {1:0} dk", Mathf.Max(1f, est * 0.8f), est * 1.25f + 2f));
             y.KutularBitir();
             if (o.cashPay)
             {
                 TelCizgi(y);
                 y.KutularBasla();
-                y.Kutu("Nakit sipariş", o.CashChange > 0 ? $"{Ft(o.CashChange)} para üstü" : "Para üstü gerekmiyor");
+                y.Kutu(Dil.L("Nakit sipariş"), o.CashChange > 0 ? Dil.F("{0} para üstü", Ft(o.CashChange)) : Dil.L("Para üstü gerekmiyor"));
                 y.KutularBitir();
             }
             if (o.weightKg >= 8f)
             {
                 TelCizgi(y);
                 y.KutularBasla();
-                y.Kutu("Ağır sipariş", GameData.KgText(o.weightKg));
+                y.Kutu(Dil.L("Ağır sipariş"), GameData.KgText(o.weightKg));
                 y.KutularBitir();
             }
             y.Bosluk(10);
-            TelHapYaz(y, c.lastOfferAccepted ? "Kabul etti" : "Reddetti", c.lastOfferAccepted ? PAccent : PRed, false);
+            TelHapYaz(y, c.lastOfferAccepted ? Dil.L("Kabul etti") : Dil.L("Reddetti"), c.lastOfferAccepted ? PAccent : PRed, false);
             if (!c.lastOfferAccepted && !string.IsNullOrEmpty(c.lastOfferReason))
-                y.Yazi($"Neden: {c.lastOfferReason}", "tel-soluk");
+                y.Yazi(Dil.F("Neden: {0}", c.lastOfferReason), "tel-soluk");
         }
 
-        static readonly string[] YogunlukBaslik = { "Normalden sakin", "Normal yoğunluk", "Çok yoğun" };
-        static readonly string[] YogunlukAd = { "Düşük", "Normal", "Yüksek" };
+        static readonly string[] YogunlukBaslik = { Dil.L("Normalden sakin"), Dil.L("Normal yoğunluk"), Dil.L("Çok yoğun") };
+        static readonly string[] YogunlukAd = { Dil.L("Düşük"), Dil.L("Normal"), Dil.L("Yüksek") };
 
         void HomeIdle(Yazici y, Courier c)
         {
@@ -330,7 +330,7 @@ namespace KuryeTycoon
             y.Bosluk(8);
             TelBoostYaz(y);
             y.Bosluk(10);
-            TelHapYaz(y, c.IsOnline ? "Çevrimiçi · sipariş bekliyor" : "Çevrimdışı", c.IsOnline ? PAccent : new Color(0.62f, 0.58f, 0.53f), true);
+            TelHapYaz(y, c.IsOnline ? Dil.L("Çevrimiçi · sipariş bekliyor") : Dil.L("Çevrimdışı"), c.IsOnline ? PAccent : new Color(0.62f, 0.58f, 0.53f), true);
             y.Yazi(c.OccupationStatus, "tel-soluk");
         }
 
@@ -364,13 +364,13 @@ namespace KuryeTycoon
             float wb = camp.WeatherBoostPercent;
             string text;
             if (active != null && active.percent >= wb) text = $"+%{active.percent * 100f:0} · {active.TimeText}";
-            else if (wb > 0f) text = $"+%{wb * 100f:0} kötü hava boostu · şimdi";
+            else if (wb > 0f) text = Dil.F("+%{0:0} kötü hava boostu · şimdi", wb * 100f);
             else
             {
                 BoostWindow next = null;
                 foreach (var w in camp.TodayWindows())
                     if (w.startHour > GameClock.I.Hour && (next == null || w.startHour < next.startHour)) next = w;
-                text = next != null ? $"+%{next.percent * 100f:0} · {next.startHour:00}:00'dan itibaren" : "Bugün başka boost yok";
+                text = next != null ? Dil.F("+%{0:0} · {1:00}:00'dan itibaren", next.percent * 100f, next.startHour) : Dil.L("Bugün başka boost yok");
             }
             var b = y.Ozel("boost", () => new TelBoost());
             b.tik = () => TelefonSayfa(PhoneScreen.Earn);
@@ -404,16 +404,16 @@ namespace KuryeTycoon
         void OrderCard(Yazici y, Order o, Courier c, bool inBag, float now)
         {
             bool currentOne = c.CurrentOrder == o;
-            string where = inBag ? (currentOne ? "TESLİM EDİLİYOR" : "ÇANTADA") : (currentOne ? "DÜKKANA GİDİYOR" : "ALINACAK");
+            string where = inBag ? (currentOne ? Dil.L("TESLİM EDİLİYOR") : Dil.L("ÇANTADA")) : (currentOne ? Dil.L("DÜKKANA GİDİYOR") : "ALINACAK");
             Color tagC = inBag ? (currentOne ? PAccent : PGreen) : (currentOne ? new Color(1f, 0.75f, 0.3f) : PDim);
             y.Ozel("siparis-bas", () => new TelBaslikEtiket()).Ayarla($"#{o.id} {o.shop.Name}", where, tagC);
-            y.Yazi($"{o.ItemCount} ürün · {GameData.KgText(o.weightKg)} — {o.ItemsText}", "tel-soluk");
+            y.Yazi(Dil.F("{0} ürün · {1} — {2}", o.ItemCount, GameData.KgText(o.weightKg), o.ItemsText), "tel-soluk");
             y.Yazi($"{o.customerName} · {o.AddressText}", "tel-soluk");
             y.Yazi(o.BuildingText, "tel-soluk", o.UsesStairs && o.floor >= 4 ? new Color(1f, 0.7f, 0.35f) : (Color?)null);
-            if (o.cashPay) y.Yazi($"Nakit: {Ft(o.CashAmount)} · müşteri {Ft(o.cashGiven)} verecek · para üstü {Ft(o.CashChange)}", "tel-soluk", new Color(1f, 0.7f, 0.35f));
-            if (!string.IsNullOrEmpty(o.customerNote)) y.Yazi($"\"{o.customerNote}\"", "tel-soluk tel-italik");
+            if (o.cashPay) y.Yazi(Dil.F("Nakit: {0} · müşteri {1} verecek · para üstü {2}", Ft(o.CashAmount), Ft(o.cashGiven), Ft(o.CashChange)), "tel-soluk", new Color(1f, 0.7f, 0.35f));
+            if (!string.IsNullOrEmpty(o.customerNote)) y.Yazi($"\"{o.customerNote}\"", Dil.L("tel-soluk tel-italik"));
             float left = o.deadlineAt - now;
-            y.Ozel("siparis-alt", () => new TelIkili()).Ayarla(left >= 0 ? $"{left:0} dk kaldı" : $"{-left:0} dk gecikmede",
+            y.Ozel("siparis-alt", () => new TelIkili()).Ayarla(left >= 0 ? Dil.F("{0:0} dk kaldı", left) : Dil.F("{0:0} dk gecikmede", -left),
                                                                left >= 0 ? (Color?)null : PRed, Ft(o.courierPay + o.boostPay));
             TelCizgi(y);
         }
@@ -427,16 +427,16 @@ namespace KuryeTycoon
             var p = y.Ozel("profil", () => new TelProfil());
             p.tik = () => TelefonSayfa(PhoneScreen.Profile);
             p.Ayarla(c.courierName, c.IsOnline);
-            MenuRow(y, "T", "Teslimat ayarları", c.V.name + " · " + c.VehiclesText, PhoneScreen.Profile);
-            MenuRow(y, "A", "Analizler", $"Bu hafta {c.weekDeliveries} teslimat", PhoneScreen.Insights);
-            MenuRow(y, "F", "Finans", $"Hesabında {Ft(c.balance)}", PhoneScreen.Finance);
-            MenuRow(y, "İ", "İstatistikler", $"Bugün {c.deliveriesToday} teslimat", PhoneScreen.Stats);
-            MenuRow(y, "E", "Ekstra kazan", "Boostlar ve hedefler", PhoneScreen.Earn);
-            MenuRow(y, "S", "Sigorta ve haklar", c.insured ? "Sigortalı" : "Sigortası yok", PhoneScreen.Insurance);
-            MenuRow(y, "G", "Gelen kutusu", $"{c.inboxText.Count} mesaj", PhoneScreen.Inbox);
-            MenuRow(y, "D", "Destek", "Sık sorulanlar", PhoneScreen.Support);
+            MenuRow(y, "T", Dil.L("Teslimat ayarları"), c.V.name + " · " + c.VehiclesText, PhoneScreen.Profile);
+            MenuRow(y, "A", Dil.L("Analizler"), Dil.F("Bu hafta {0} teslimat", c.weekDeliveries), PhoneScreen.Insights);
+            MenuRow(y, "F", Dil.L("Finans"), Dil.F("Hesabında {0}", Ft(c.balance)), PhoneScreen.Finance);
+            MenuRow(y, "İ", Dil.L("İstatistikler"), Dil.F("Bugün {0} teslimat", c.deliveriesToday), PhoneScreen.Stats);
+            MenuRow(y, "E", Dil.L("Ekstra kazan"), Dil.L("Boostlar ve hedefler"), PhoneScreen.Earn);
+            MenuRow(y, "S", Dil.L("Sigorta ve haklar"), c.insured ? Dil.L("Sigortalı") : Dil.L("Sigortası yok"), PhoneScreen.Insurance);
+            MenuRow(y, "G", Dil.L("Gelen kutusu"), $"{c.inboxText.Count} mesaj", PhoneScreen.Inbox);
+            MenuRow(y, "D", Dil.L("Destek"), Dil.L("Sık sorulanlar"), PhoneScreen.Support);
             y.Bosluk(6);
-            y.Yazi($"Kurye uygulaması · {CompanyProfile.Name}", "tel-soluk");
+            y.Yazi(Dil.F("Kurye uygulaması · {0}", CompanyProfile.Name), "tel-soluk");
             y.Bitir();
         }
 
@@ -454,15 +454,15 @@ namespace KuryeTycoon
             string title;
             switch (phoneScreen)
             {
-                case PhoneScreen.Stats: title = "İstatistiklerin"; break;
-                case PhoneScreen.Earn: title = "Ekstra kazan"; break;
-                case PhoneScreen.Insights: title = "Analizler"; break;
-                case PhoneScreen.Finance: title = "Finans"; break;
-                case PhoneScreen.Insurance: title = "Sigorta ve haklar"; break;
-                case PhoneScreen.Profile: title = "Profil"; break;
-                case PhoneScreen.Inbox: title = "Gelen kutusu"; break;
-                case PhoneScreen.PrevTask: title = "Önceki görev"; break;
-                default: title = "Nasıl yardımcı olabiliriz?"; break;
+                case PhoneScreen.Stats: title = Dil.L("İstatistiklerin"); break;
+                case PhoneScreen.Earn: title = Dil.L("Ekstra kazan"); break;
+                case PhoneScreen.Insights: title = Dil.L("Analizler"); break;
+                case PhoneScreen.Finance: title = Dil.L("Finans"); break;
+                case PhoneScreen.Insurance: title = Dil.L("Sigorta ve haklar"); break;
+                case PhoneScreen.Profile: title = Dil.L("Profil"); break;
+                case PhoneScreen.Inbox: title = Dil.L("Gelen kutusu"); break;
+                case PhoneScreen.PrevTask: title = Dil.L("Önceki görev"); break;
+                default: title = Dil.L("Nasıl yardımcı olabiliriz?"); break;
             }
             U.Metin(telAltBaslik, title);
             var y = telAltY;
@@ -484,7 +484,7 @@ namespace KuryeTycoon
         }
 
         // ---------- İstatistikler ----------
-        static readonly string[] IstatistikSekmeleri = { "Bugün", "Hafta", "Ay" };
+        static readonly string[] IstatistikSekmeleri = { Dil.L("Bugün"), Dil.L("Hafta"), Dil.L("Ay") };
 
         void PageStats(Yazici y, Courier c)
         {
@@ -493,17 +493,17 @@ namespace KuryeTycoon
             seg.Ayarla(IstatistikSekmeleri, statsTab);
             y.Bosluk(10);
             var clock = GameClock.I;
-            string when = statsTab == 0 ? clock.DateOf(clock.Day) : statsTab == 1 ? "Bu hafta (Pazartesi'den beri)" : clock.MonthName;
+            string when = statsTab == 0 ? clock.DateOf(clock.Day) : statsTab == 1 ? Dil.L("Bu hafta (Pazartesi'den beri)") : clock.MonthName;
             y.Yazi($"<b>{when}</b>");
             y.Bosluk(4);
             int del = statsTab == 0 ? c.deliveriesToday : statsTab == 1 ? c.weekDeliveries : c.monthDeliveries;
             float km = statsTab == 0 ? c.kmToday : statsTab == 1 ? c.kmWeek : c.kmMonth;
             long earn = statsTab == 0 ? c.earnedToday : statsTab == 1 ? c.earnedWeek : c.earnedMonth;
-            PRow(y, "Tamamlanan teslimat", del.ToString());
-            PRow(y, "Görevde ve dışında mesafe", $"{km:0.#} km");
-            PRow(y, "Kazanç (tahmini)", earn > 0 ? Ft(earn) : "—");
-            if (statsTab == 0) PRow(y, "Çevrimiçi süre", $"{c.onlineMinutesToday / 60f:0.0} saat");
-            PRow(y, "Toplam teslimat", c.deliveries.ToString());
+            PRow(y, Dil.L("Tamamlanan teslimat"), del.ToString());
+            PRow(y, Dil.L("Görevde ve dışında mesafe"), $"{km:0.#} km");
+            PRow(y, Dil.L("Kazanç (tahmini)"), earn > 0 ? Ft(earn) : "—");
+            if (statsTab == 0) PRow(y, Dil.L("Çevrimiçi süre"), $"{c.onlineMinutesToday / 60f:0.0} saat");
+            PRow(y, Dil.L("Toplam teslimat"), c.deliveries.ToString());
         }
 
         // ---------- Ekstra kazan ----------
@@ -515,77 +515,77 @@ namespace KuryeTycoon
             var active = camp.ActiveWindow;
             float wb = camp.WeatherBoostPercent;
             var kart = y.Ozel("boost-buyuk", () => new TelBoostBuyuk());
-            if (active != null && active.percent >= wb) kart.Ayarla(true, "Şimdi · Boost", $"+%{active.percent * 100f:0}", active.TimeText);
-            else if (wb > 0f) kart.Ayarla(true, $"Şimdi · {WeatherSystem.I.Name}", $"+%{wb * 100f:0}", "Kötü hava boostu");
+            if (active != null && active.percent >= wb) kart.Ayarla(true, Dil.L("Şimdi · Boost"), $"+%{active.percent * 100f:0}", active.TimeText);
+            else if (wb > 0f) kart.Ayarla(true, Dil.F("Şimdi · {0}", WeatherSystem.I.Name), $"+%{wb * 100f:0}", Dil.L("Kötü hava boostu"));
             else kart.Ayarla(false, null, null, null);
 
-            TelBaslik(y, "Daha sonra");
+            TelBaslik(y, Dil.L("Daha sonra"));
             int shown = 0;
             foreach (var w in camp.TodayWindows())
             {
                 if (w.startHour <= clock.Hour) continue;
-                y.Yazi($"<b>Bugün · +%{w.percent * 100f:0}</b>", "tel-deger");
+                y.Yazi(Dil.F("<b>Bugün · +%{0:0}</b>", w.percent * 100f), "tel-deger");
                 y.Yazi(w.TimeText, "tel-soluk");
                 TelCizgi(y);
                 shown++;
             }
-            if (shown == 0) y.Yazi("Bugün başka boost yok.", "tel-soluk");
-            y.Yazi("Yarının boostları gece yarısı açıklanır.", "tel-soluk");
+            if (shown == 0) y.Yazi(Dil.L("Bugün başka boost yok."), "tel-soluk");
+            y.Yazi(Dil.L("Yarının boostları gece yarısı açıklanır."), "tel-soluk");
 
-            if (camp.weeklyChallenge || camp.monthlyChallenge) TelBaslik(y, "Hedefler");
-            if (camp.weeklyChallenge) y.Ozel("hedef", () => new TelHedef()).Ayarla($"Haftalık · {Ft(camp.weeklyReward)}", c.weekDeliveries, camp.weeklyTarget, c.weeklyRewardClaimed);
-            if (camp.monthlyChallenge) y.Ozel("hedef", () => new TelHedef()).Ayarla($"Aylık · {Ft(camp.monthlyReward)}", c.monthDeliveries, camp.monthlyTarget, c.monthlyRewardClaimed);
+            if (camp.weeklyChallenge || camp.monthlyChallenge) TelBaslik(y, Dil.L("Hedefler"));
+            if (camp.weeklyChallenge) y.Ozel("hedef", () => new TelHedef()).Ayarla(Dil.F("Haftalık · {0}", Ft(camp.weeklyReward)), c.weekDeliveries, camp.weeklyTarget, c.weeklyRewardClaimed);
+            if (camp.monthlyChallenge) y.Ozel("hedef", () => new TelHedef()).Ayarla(Dil.F("Aylık · {0}", Ft(camp.monthlyReward)), c.monthDeliveries, camp.monthlyTarget, c.monthlyRewardClaimed);
         }
 
         // ---------- Analizler ----------
         void PageInsights(Yazici y, Courier c)
         {
-            y.Yazi($"Merhaba {c.courierName.Split(' ')[0]}! Bu haftan böyle gidiyor. Müşterileri mutlu ettiğin için teşekkürler!");
-            y.Yazi("Veriler anlık güncellenir", "tel-soluk");
-            TelBaslik(y, "Tamamlanan teslimat");
+            y.Yazi(Dil.F("Merhaba {0}! Bu haftan böyle gidiyor. Müşterileri mutlu ettiğin için teşekkürler!", c.courierName.Split(' ')[0]));
+            y.Yazi(Dil.L("Veriler anlık güncellenir"), "tel-soluk");
+            TelBaslik(y, Dil.L("Tamamlanan teslimat"));
             y.Ozel("buyuk-sayi", () => new TelBuyukSayi()).Ayarla(c.weekDeliveries);
             int need = c.lastWeekDeliveries - c.weekDeliveries + 1;
             y.Bosluk(4);
-            y.Yazi(need > 0 ? $"Geçen haftayı geçmek için {need} teslimat daha!" : "Geçen haftanın teslimat sayısını geçtin!");
+            y.Yazi(need > 0 ? Dil.F("Geçen haftayı geçmek için {0} teslimat daha!", need) : Dil.L("Geçen haftanın teslimat sayısını geçtin!"));
 
-            TelBaslik(y, "Kabul edilen görevler");
+            TelBaslik(y, Dil.L("Kabul edilen görevler"));
             float acc = c.offersSeenWeek > 0 ? c.offersAcceptedWeek / (float)c.offersSeenWeek : 0f;
-            y.Ozel("gosterge", () => new TelGosterge()).Ayarla(acc, $"{c.offersAcceptedWeek}/{c.offersSeenWeek} teklif", PAccent);
-            if (c.offersSeenWeek > 0 && acc < 0.5f) y.Yazi("Dikkat: birçok kazanç fırsatını kaçırıyor gibi görünüyorsun!", null, new Color(1f, 0.7f, 0.4f));
+            y.Ozel("gosterge", () => new TelGosterge()).Ayarla(acc, Dil.F("{0}/{1} teklif", c.offersAcceptedWeek, c.offersSeenWeek), PAccent);
+            if (c.offersSeenWeek > 0 && acc < 0.5f) y.Yazi(Dil.L("Dikkat: birçok kazanç fırsatını kaçırıyor gibi görünüyorsun!"), null, new Color(1f, 0.7f, 0.4f));
 
-            TelBaslik(y, "Görev tamamlama oranı");
+            TelBaslik(y, Dil.L("Görev tamamlama oranı"));
             int started = c.monthDeliveries + c.pickupCancelsThisMonth;
             float comp = started > 0 ? c.monthDeliveries / (float)started : 1f;
-            y.Ozel("gosterge", () => new TelGosterge()).Ayarla(comp, $"bu ay {c.pickupCancelsThisMonth}/{Courier.MaxPickupCancels} iptal", PAccent);
+            y.Ozel("gosterge", () => new TelGosterge()).Ayarla(comp, Dil.F("bu ay {0}/{1} iptal", c.pickupCancelsThisMonth, Courier.MaxPickupCancels), PAccent);
         }
 
         // ---------- Finans ----------
         void PageFinance(Yazici y, Courier c)
         {
             y.Yazi(Ft(c.balance), "tel-dev");
-            y.Yazi($"Hesabında · sıradaki kesim {EconomyManager.I.NextCutText}", "tel-soluk");
-            TelBaslik(y, "Ödemeler");
+            y.Yazi(Dil.F("Hesabında · sıradaki kesim {0}", EconomyManager.I.NextCutText), "tel-soluk");
+            TelBaslik(y, Dil.L("Ödemeler"));
             bool anyP = false;
             foreach (var p in EconomyManager.I.Payouts)
-                if (p.courier == c) { PRow(y, p.early ? "Yatacak (erken)" : "Yatacak", $"{Ft(p.amount)} · {GameClock.I.DateOf(p.payDay)}"); anyP = true; }
-            if (!anyP) PRow(y, "Yatacak", "—");
-            PRow(y, "Bugüne kadar yatan", Ft(c.receivedTotal));
-            PRow(y, "Erken ödeme", c.earlyPayouts > 0 ? $"{c.earlyPayouts} kez · {Ft(c.earlyPayoutTotal)}" : "—");
-            TelBaslik(y, "Nakit");
+                if (p.courier == c) { PRow(y, p.early ? Dil.L("Yatacak (erken)") : Dil.L("Yatacak"), $"{Ft(p.amount)} · {GameClock.I.DateOf(p.payDay)}"); anyP = true; }
+            if (!anyP) PRow(y, Dil.L("Yatacak"), "—");
+            PRow(y, Dil.L("Bugüne kadar yatan"), Ft(c.receivedTotal));
+            PRow(y, Dil.L("Erken ödeme"), c.earlyPayouts > 0 ? Dil.F("{0} kez · {1}", c.earlyPayouts, Ft(c.earlyPayoutTotal)) : "—");
+            TelBaslik(y, Dil.L("Nakit"));
             if (Sade.NakitBorcu)
             {
-                PRow(y, "Üzerindeki nakit", $"{Ft(c.cashHeld)} / {Ft(Courier.CashLimit)}", c.cashHeld >= Courier.CashLimit * 0.7f ? PRed : (Color?)null);
-                if (c.cashBlocked) y.Yazi("Hesabın kilitli: nakit borcunu kapatana kadar sipariş alamazsın.", null, PRed);
-                PRow(y, "Keep cash ile kapatılabilir", Ft(Math.Min(c.cashHeld, c.KeepCashCapacity)));
+                PRow(y, Dil.L("Üzerindeki nakit"), $"{Ft(c.cashHeld)} / {Ft(Courier.CashLimit)}", c.cashHeld >= Courier.CashLimit * 0.7f ? PRed : (Color?)null);
+                if (c.cashBlocked) y.Yazi(Dil.L("Hesabın kilitli: nakit borcunu kapatana kadar sipariş alamazsın."), null, PRed);
+                PRow(y, Dil.L("Keep cash ile kapatılabilir"), Ft(Math.Min(c.cashHeld, c.KeepCashCapacity)));
             }
-            PRow(y, "Nakit teslimat", $"{c.cashOrders} paket");
-            PRow(y, "Müşterilerden alınan", Ft(c.cashTakenTotal));
-            PRow(y, "Keep cash ile mahsup", Ft(c.keepCashTotal));
-            PRow(y, "Offload ile ödenen", Ft(c.offloadTotal));
-            TelBaslik(y, "Toplam");
-            PRow(y, "Toplam kazanç", Ft(c.totalEarned));
-            PRow(y, "Bahşişler", Ft(c.tipsTotal));
-            PRow(y, "Araç birikimi", Ft(c.savings));
+            PRow(y, Dil.L("Nakit teslimat"), $"{c.cashOrders} paket");
+            PRow(y, Dil.L("Müşterilerden alınan"), Ft(c.cashTakenTotal));
+            PRow(y, Dil.L("Keep cash ile mahsup"), Ft(c.keepCashTotal));
+            PRow(y, Dil.L("Offload ile ödenen"), Ft(c.offloadTotal));
+            TelBaslik(y, Dil.L("Toplam"));
+            PRow(y, Dil.L("Toplam kazanç"), Ft(c.totalEarned));
+            PRow(y, Dil.L("Bahşişler"), Ft(c.tipsTotal));
+            PRow(y, Dil.L("Araç birikimi"), Ft(c.savings));
         }
 
         // ---------- Sigorta ----------
@@ -593,49 +593,49 @@ namespace KuryeTycoon
         {
             y.Ozel("sigorta", () => new TelSigortaResim()).Ayarla(c.insured);
             y.Bosluk(6);
-            y.Yazi(c.insured ? "Kaza sigortan aktif" : "Kaza sigortan yok", "tel-baslik tel-orta");
+            y.Yazi(c.insured ? Dil.L("Kaza sigortan aktif") : Dil.L("Kaza sigortan yok"), Dil.L("tel-baslik tel-orta"));
             var eco = EconomyManager.I;
             y.Yazi(c.insured
                 ? (c.insuredViaCompany
-                    ? $"Sigortan {CompanyProfile.Name}'ın anlaşmalı sigortacısı {eco.Plan.name} üzerinden. Primini sen ödüyorsun (haftalık {Ft(c.CurrentPremium)}). Kazada masrafları sigorta karşılar ve daha kısa sürede işe dönersin."
-                    : $"Sigortanı dışarıdan kendin yaptırdın (haftalık {Ft(c.CurrentPremium)}). Kazada masrafları sigorta karşılar ve daha kısa sürede işe dönersin.")
+                    ? Dil.F("Sigortan {0}'ın anlaşmalı sigortacısı {1} üzerinden. Primini sen ödüyorsun (haftalık {2}). Kazada masrafları sigorta karşılar ve daha kısa sürede işe dönersin.", CompanyProfile.Name, eco.Plan.name, Ft(c.CurrentPremium))
+                    : Dil.F("Sigortanı dışarıdan kendin yaptırdın (haftalık {0}). Kazada masrafları sigorta karşılar ve daha kısa sürede işe dönersin.", Ft(c.CurrentPremium)))
                 : (eco.HasInsurancePartner
-                    ? $"Serbest kuryesin, sigorta zorunlu değil. İstersen {eco.Plan.name} ile haftalık {Ft(eco.Plan.premium)} karşılığında sigortalanabilirsin. Sigortasız kazada masrafları kendin ödersin."
-                    : "Serbest kurye olarak sigortanı kendin yaptırırsın. Sigortasız kazada masrafları kendin ödersin ve daha uzun süre çalışamazsın."),
+                    ? Dil.F("Serbest kuryesin, sigorta zorunlu değil. İstersen {0} ile haftalık {1} karşılığında sigortalanabilirsin. Sigortasız kazada masrafları kendin ödersin.", eco.Plan.name, Ft(eco.Plan.premium))
+                    : Dil.L("Serbest kurye olarak sigortanı kendin yaptırırsın. Sigortasız kazada masrafları kendin ödersin ve daha uzun süre çalışamazsın.")),
                 "tel-orta");
             y.Bosluk(8);
-            PRow(y, "Sigortacı", c.insured ? (c.insuredViaCompany ? eco.Plan.name : "Dışarıdan") : "—");
-            PRow(y, "Haftalık prim", Ft(c.insured ? c.CurrentPremium : (eco.HasInsurancePartner ? eco.Plan.premium : Courier.InsurancePremium)));
-            PRow(y, "Bugüne kadar ödenen", Ft(c.insurancePaid));
-            PRow(y, "Kask", c.Has(EquipmentKind.Kask) ? "Var" : "Yok", c.Has(EquipmentKind.Kask) ? (Color?)null : PRed);
+            PRow(y, Dil.L("Sigortacı"), c.insured ? (c.insuredViaCompany ? eco.Plan.name : Dil.L("Dışarıdan")) : "—");
+            PRow(y, Dil.L("Haftalık prim"), Ft(c.insured ? c.CurrentPremium : (eco.HasInsurancePartner ? eco.Plan.premium : Courier.InsurancePremium)));
+            PRow(y, Dil.L("Bugüne kadar ödenen"), Ft(c.insurancePaid));
+            PRow(y, Dil.L("Kask"), c.Has(EquipmentKind.Kask) ? Dil.L("Var") : Dil.L("Yok"), c.Has(EquipmentKind.Kask) ? (Color?)null : PRed);
         }
 
         // ---------- Profil ----------
         void PageProfile(Yazici y, Courier c)
         {
-            TelBaslik(y, "Kişisel bilgiler");
-            ProfField(y, "Ad soyad", c.courierName);
-            ProfField(y, "Kurye ID", c.courierId > 0 ? c.courierId.ToString() : "—");
-            ProfField(y, "Meslek", c.OccupationName);
-            ProfField(y, "Tecrübe", $"Seviye {c.level} · {c.deliveries} teslimat");
+            TelBaslik(y, Dil.L("Kişisel bilgiler"));
+            ProfField(y, Dil.L("Ad soyad"), c.courierName);
+            ProfField(y, Dil.L("Kurye ID"), c.courierId > 0 ? c.courierId.ToString() : "—");
+            ProfField(y, Dil.L("Meslek"), c.OccupationName);
+            ProfField(y, Dil.L("Tecrübe"), Dil.F("Seviye {0} · {1} teslimat", c.level, c.deliveries));
 
-            TelBaslik(y, "Araçlar");
-            ProfField(y, "Kullandığı", c.V.name);
-            ProfField(y, "Sahip olduğu", c.VehiclesText);
-            if (c.dreamVehicle != c.vehicle) ProfField(y, "Hayalindeki araç", $"{GameData.Vehicle(c.dreamVehicle).name} · birikim {Ft(c.savings)}");
+            TelBaslik(y, Dil.L("Araçlar"));
+            ProfField(y, Dil.L("Kullandığı"), c.V.name);
+            ProfField(y, Dil.L("Sahip olduğu"), c.VehiclesText);
+            if (c.dreamVehicle != c.vehicle) ProfField(y, Dil.L("Hayalindeki araç"), Dil.F("{0} · birikim {1}", GameData.Vehicle(c.dreamVehicle).name, Ft(c.savings)));
 
-            TelBaslik(y, "Ekipman");
+            TelBaslik(y, Dil.L("Ekipman"));
             var clock = GameClock.I;
             if (c.depositPaidTotal > 0 || c.depositOwed > 0)
-                ProfField(y, "Depozito", $"{Ft(c.depositPaidTotal)} kesildi" + (c.depositOwed > 0 ? $", {Ft(c.depositOwed)} kesilecek" : "") +
-                                         (c.depositDay > 0 ? $" (ilk kesinti {clock.DateOf(c.depositDay)})" : ""));
+                ProfField(y, Dil.L("Depozito"), $"{Ft(c.depositPaidTotal)} kesildi" + (c.depositOwed > 0 ? Dil.F(", {0} kesilecek", Ft(c.depositOwed)) : "") +
+                                         (c.depositDay > 0 ? Dil.F(" (ilk kesinti {0})", clock.DateOf(c.depositDay)) : ""));
             foreach (var k in c.equipment)
             {
                 string n = GameData.Equip(k).name;
                 int i = c.gearNames.IndexOf(n);
-                ProfField(y, n, i >= 0 ? $"{clock.DateOf(c.gearDays[i])} tarihinde teslim alındı" : "Teslim alındı");
+                ProfField(y, n, i >= 0 ? Dil.F("{0} tarihinde teslim alındı", clock.DateOf(c.gearDays[i])) : Dil.L("Teslim alındı"));
             }
-            if (c.equipment.Count == 0) y.Yazi("Ekipmanı yok.", "tel-soluk");
+            if (c.equipment.Count == 0) y.Yazi(Dil.L("Ekipmanı yok."), "tel-soluk");
         }
 
         static void ProfField(Yazici y, string k, string v)
@@ -648,7 +648,7 @@ namespace KuryeTycoon
         // ---------- Gelen kutusu ----------
         void PageInbox(Yazici y, Courier c)
         {
-            if (c.inboxText.Count == 0) { y.Yazi("Henüz mesaj yok.", "tel-soluk"); return; }
+            if (c.inboxText.Count == 0) { y.Yazi(Dil.L("Henüz mesaj yok."), "tel-soluk"); return; }
             for (int i = 0; i < c.inboxText.Count; i++)
             {
                 string zaman = i < c.inboxWhen.Count ? c.inboxWhen[i] : "";
@@ -670,24 +670,24 @@ namespace KuryeTycoon
         // ---------- Destek ----------
         void PageSupport(Yazici y, Courier c)
         {
-            y.Yazi("Merhaba! Konunu seç.", "tel-soluk");
-            TelBaslik(y, "Konular");
+            y.Yazi(Dil.L("Merhaba! Konunu seç."), "tel-soluk");
+            TelBaslik(y, Dil.L("Konular"));
             string why;
-            if (c.cashBlocked) why = "Hesabın nakit borcu yüzünden kilitli. Keep cash ya da offload ile kapatınca tekrar sipariş alırsın.";
-            else if (!c.IsOnline) why = $"Şu an çevrimdışısın ({c.StateName}).";
-            else if (c.RejectChance > 0.2f) why = $"Moralin düşük ya da yorgunsun; tekliflerin yaklaşık %{c.RejectChance * 100f:0}'ini reddediyorsun.";
-            else if (DemandLevel() == 0) why = "Şu an sipariş yoğunluğu düşük. Boost saatlerinde ve öğle/akşam yoğunluğunda daha çok teklif gelir.";
-            else why = "Yakındaki kuryeler teklifleri senden önce alıyor olabilir. Dükkanlara yakın beklemek işe yarar.";
-            SupportTopic(y, 0, "Bir süredir sipariş gelmiyor, neden?", why);
-            SupportTopic(y, 1, "Nakit siparişler", Sade.NakitBorcu
-                ? $"Müşteriden aldığın nakit şirkete borcundur. Üzerinde en fazla {Ft(Courier.CashLimit)} olabilir. Ay sonuna kadar keep cash (hesabının en fazla %80'iyle mahsup) ya da offload (kartla ödeme) ile kapatmalısın, yoksa hesabın kilitlenir."
-                : "Müşteriden aldığın nakit şirketindir; gün sonunda uygulama üzerinden şirkete aktarılır. Para üstünü doğru vermeye dikkat et.");
-            SupportTopic(y, 2, "Ödemeler", "Kazancın hesabında birikir. Ayın 15'i ve son günü kesilir, 1–2 iş günü içinde yatar. İstersen hesabının %80'ini erken çekebilirsin (2–3 iş günü).");
-            SupportTopic(y, 3, "Ekipman", Sade.Depozito
-                ? "İhtiyacın olan ekipmanı (termal çanta, mont, yağmurluk, kask…) ofisten depozitoyla alırsın; bedeli kazancından kesilir. Ayrılırken ekipmanı iade edersen depozitonun tamamı geri ödenir, etmezsen şirkette kalır."
-                : "İhtiyacın olan ekipmanı (termal çanta, mont, yağmurluk, kask…) ofisten ücretsiz alırsın. Ekipman şirketindir: ayrılırken iade etmelisin.");
-            SupportTopic(y, 4, "Sözleşme ve çalışma", "Serbest kuryesin: ne zaman çevrimiçi olacağına sen karar verirsin. Aracını ve sigortanı kendin karşılarsın. Teklifleri reddedebilirsin; dükkanda sıra varsa ayda en fazla 10 kez teslim almayı iptal edebilirsin.");
-            SupportTopic(y, 5, "Kat ve teslimat", "Adrese varınca binaya girip kata çıkarsın. Asansörlü binada bekleme + kat başı kısa süre, asansörsüz binada her kat merdivenle; ağır paketlerde daha uzun sürer ve yorar.");
+            if (c.cashBlocked) why = Dil.L("Hesabın nakit borcu yüzünden kilitli. Keep cash ya da offload ile kapatınca tekrar sipariş alırsın.");
+            else if (!c.IsOnline) why = Dil.F("Şu an çevrimdışısın ({0}).", c.StateName);
+            else if (c.RejectChance > 0.2f) why = Dil.F("Moralin düşük ya da yorgunsun; tekliflerin yaklaşık %{0:0}'ini reddediyorsun.", c.RejectChance * 100f);
+            else if (DemandLevel() == 0) why = Dil.L("Şu an sipariş yoğunluğu düşük. Boost saatlerinde ve öğle/akşam yoğunluğunda daha çok teklif gelir.");
+            else why = Dil.L("Yakındaki kuryeler teklifleri senden önce alıyor olabilir. Dükkanlara yakın beklemek işe yarar.");
+            SupportTopic(y, 0, Dil.L("Bir süredir sipariş gelmiyor, neden?"), why);
+            SupportTopic(y, 1, Dil.L("Nakit siparişler"), Sade.NakitBorcu
+                ? Dil.F("Müşteriden aldığın nakit şirkete borcundur. Üzerinde en fazla {0} olabilir. Ay sonuna kadar keep cash (hesabının en fazla %80'iyle mahsup) ya da offload (kartla ödeme) ile kapatmalısın, yoksa hesabın kilitlenir.", Ft(Courier.CashLimit))
+                : Dil.L("Müşteriden aldığın nakit şirketindir; gün sonunda uygulama üzerinden şirkete aktarılır. Para üstünü doğru vermeye dikkat et."));
+            SupportTopic(y, 2, Dil.L("Ödemeler"), Dil.L("Kazancın hesabında birikir. Ayın 15'i ve son günü kesilir, 1–2 iş günü içinde yatar. İstersen hesabının %80'ini erken çekebilirsin (2–3 iş günü)."));
+            SupportTopic(y, 3, Dil.L("Ekipman"), Sade.Depozito
+                ? Dil.L("İhtiyacın olan ekipmanı (termal çanta, mont, yağmurluk, kask…) ofisten depozitoyla alırsın; bedeli kazancından kesilir. Ayrılırken ekipmanı iade edersen depozitonun tamamı geri ödenir, etmezsen şirkette kalır.")
+                : Dil.L("İhtiyacın olan ekipmanı (termal çanta, mont, yağmurluk, kask…) ofisten ücretsiz alırsın. Ekipman şirketindir: ayrılırken iade etmelisin."));
+            SupportTopic(y, 4, Dil.L("Sözleşme ve çalışma"), Dil.L("Serbest kuryesin: ne zaman çevrimiçi olacağına sen karar verirsin. Aracını ve sigortanı kendin karşılarsın. Teklifleri reddedebilirsin; dükkanda sıra varsa ayda en fazla 10 kez teslim almayı iptal edebilirsin."));
+            SupportTopic(y, 5, Dil.L("Kat ve teslimat"), Dil.L("Adrese varınca binaya girip kata çıkarsın. Asansörlü binada bekleme + kat başı kısa süre, asansörsüz binada her kat merdivenle; ağır paketlerde daha uzun sürer ve yorar."));
         }
 
         void SupportTopic(Yazici y, int id, string title, string body)

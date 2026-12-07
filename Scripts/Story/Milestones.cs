@@ -20,7 +20,7 @@ namespace KuryeTycoon
             {
                 if (reward <= 0 && reputation <= 0f) return "";
                 if (reward <= 0) return "itibar";
-                return GameData.Ft(reward) + (reputation > 0f ? " + itibar" : "");
+                return GameData.Ft(reward) + (reputation > 0f ? Dil.L(" + itibar") : "");
             }
         }
     }
@@ -67,10 +67,10 @@ namespace KuryeTycoon
             Defs.Add(new MilestoneDef
             {
                 id = id, card = card, reward = reward, reputation = reputation,
-                title = target == 1 ? "İlk teslimat" : $"{N(target)} teslimat",
+                title = target == 1 ? Dil.L("İlk teslimat") : $"{N(target)} teslimat",
                 text = target == 1
-                    ? "Şirketin ilk siparişini teslim etti. Her büyük şirket bir paketle başlar."
-                    : $"Şirketin toplam {N(target)} siparişi teslim etti.",
+                    ? Dil.L("Şirketin ilk siparişini teslim etti. Her büyük şirket bir paketle başlar.")
+                    : Dil.F("Şirketin toplam {0} siparişi teslim etti.", N(target)),
                 reached = () => TotalDeliveries >= target,
                 progress = () => $"{N(System.Math.Min(TotalDeliveries, target))} / {N(target)}"
             });
@@ -82,7 +82,7 @@ namespace KuryeTycoon
             {
                 id = id, card = true, reward = reward,
                 title = $"{target} kurye",
-                text = $"Ekibinde aynı anda {target} kurye çalışıyor.",
+                text = Dil.F("Ekibinde aynı anda {0} kurye çalışıyor.", target),
                 reached = () => CourierCount >= target,
                 progress = () => $"{Mathf.Min(CourierCount, target)} / {target}"
             });
@@ -104,8 +104,8 @@ namespace KuryeTycoon
             Defs.Add(new MilestoneDef
             {
                 id = id, card = true, reward = reward,
-                title = $"{target} sözleşmeli dükkan",
-                text = $"{target} dükkan siparişlerini senin kuryelerinle gönderiyor.",
+                title = Dil.F("{0} sözleşmeli dükkan", target),
+                text = Dil.F("{0} dükkan siparişlerini senin kuryelerinle gönderiyor.", target),
                 reached = () => SozlesmeliDukkan >= target,
                 progress = () => $"{Mathf.Min(SozlesmeliDukkan, target)} / {target}"
             });
@@ -116,8 +116,8 @@ namespace KuryeTycoon
             Defs.Add(new MilestoneDef
             {
                 id = id, card = true, reward = reward,
-                title = $"Günde {Ft(target)} kâr",
-                text = $"Bir günde {Ft(target)} net kâr ettin.",
+                title = Dil.F("Günde {0} kâr", Ft(target)),
+                text = Dil.F("Bir günde {0} net kâr ettin.", Ft(target)),
                 reached = () =>
                 {
                     var h = StatsHistory.I;
@@ -154,34 +154,34 @@ namespace KuryeTycoon
             GunlukKar("gunluk_kar_4", 4000000, 1200000);
             Defs.Add(new MilestoneDef
             {
-                id = "bolge_2", card = true, title = "Yeni ilçe", reward = 40000,
-                text = $"{CityMap.DistrictNames[2]} açıldı. Şirket mahalleden çıkıp ilçeye yayıldı.",
+                id = "bolge_2", card = true, title = Dil.L("Yeni ilçe"), reward = 40000,
+                text = Dil.F("{0} açıldı. Şirket mahalleden çıkıp ilçeye yayıldı.", CityMap.DistrictNames[2]),
                 reached = () => CityMap.I != null && CityMap.I.UnlockLevel >= 2
             });
             Defs.Add(new MilestoneDef
             {
-                id = "bolge_3", card = true, title = "Bütün şehir", reward = 200000, reputation = 0.05f,
-                text = "Haritanın tamamında teslimat yapıyorsun.",
+                id = "bolge_3", card = true, title = Dil.L("Bütün şehir"), reward = 200000, reputation = 0.05f,
+                text = Dil.L("Haritanın tamamında teslimat yapıyorsun."),
                 reached = () => CityMap.I != null && CityMap.I.UnlockLevel >= CityMap.I.MaxLevel
             });
             Defs.Add(new MilestoneDef
             {
-                id = "itibar_4", card = true, title = "İtibar 4,0", reward = 25000,
-                text = "Müşteriler şirketini seviyor: itibarın 4,0'a ulaştı.",
+                id = "itibar_4", card = true, title = Dil.L("İtibar 4,0"), reward = 25000,
+                text = Dil.L("Müşteriler şirketini seviyor: itibarın 4,0'a ulaştı."),
                 reached = () => CompanyProfile.Reputation >= 4f,
                 progress = () => $"{CompanyProfile.Reputation:0.00} / 4,00"
             });
             Defs.Add(new MilestoneDef
             {
-                id = "itibar_45", card = true, title = "İtibar 4,5", reward = 75000,
-                text = "Şehrin en sevilen kurye şirketlerinden birisin: itibarın 4,5'e ulaştı.",
+                id = "itibar_45", card = true, title = Dil.L("İtibar 4,5"), reward = 75000,
+                text = Dil.L("Şehrin en sevilen kurye şirketlerinden birisin: itibarın 4,5'e ulaştı."),
                 reached = () => CompanyProfile.Reputation >= 4.5f,
                 progress = () => $"{CompanyProfile.Reputation:0.00} / 4,50"
             });
             Defs.Add(new MilestoneDef
             {
-                id = "gunluk_kar", card = true, title = "Büyük gün", reward = 30000,
-                text = $"Bir günde {Ft(100000)} net kâr ettin.",
+                id = "gunluk_kar", card = true, title = Dil.L("Büyük gün"), reward = 30000,
+                text = Dil.F("Bir günde {0} net kâr ettin.", Ft(100000)),
                 reached = () =>
                 {
                     var h = StatsHistory.I;
@@ -192,28 +192,28 @@ namespace KuryeTycoon
             });
             Defs.Add(new MilestoneDef
             {
-                id = "sehir_lideri", card = true, title = "Şehrin lideri", reward = 100000, reputation = 0.05f,
-                text = "Geçen hafta bütün rakiplerinden daha çok teslimat yaptın: pazarın lideri sensin.",
+                id = "sehir_lideri", card = true, title = Dil.L("Şehrin lideri"), reward = 100000, reputation = 0.05f,
+                text = Dil.L("Geçen hafta bütün rakiplerinden daha çok teslimat yaptın: pazarın lideri sensin."),
                 reached = () => RivalCompany.I != null && RivalCompany.I.myDeliveriesLastWeek > 0 && RivalCompany.I.Lideriz,
-                progress = () => RivalCompany.I != null ? $"pazar payı %{RivalCompany.I.MarketShare * 100f:0}" : ""
+                progress = () => RivalCompany.I != null ? Dil.F("pazar payı %{0:0}", RivalCompany.I.MarketShare * 100f) : ""
             });
             Defs.Add(new MilestoneDef
             {
-                id = "kurumsal", card = true, title = "Kurumsal", reward = 150000,
-                text = "Kurye platformunun Kurumsal paketine geçtin.",
+                id = "kurumsal", card = true, title = Dil.L("Kurumsal"), reward = 150000,
+                text = Dil.L("Kurye platformunun Kurumsal paketine geçtin."),
                 reached = () => UpgradeManager.I != null && UpgradeManager.I.Level(UpgradeKind.Platform) >= 7
             });
             Defs.Add(new MilestoneDef
             {
-                id = "pazar_lideri", card = true, title = "Pazar lideri", reward = 400000,
-                text = "Kurye platformunun en büyük paketine geçtin: 180 kurye hesabı.",
+                id = "pazar_lideri", card = true, title = Dil.L("Pazar lideri"), reward = 400000,
+                text = Dil.L("Kurye platformunun en büyük paketine geçtin: 180 kurye hesabı."),
                 reached = () => UpgradeManager.I != null &&
                                 UpgradeManager.I.Level(UpgradeKind.Platform) >= UpgradeManager.Def(UpgradeKind.Platform).MaxLevel
             });
             Defs.Add(new MilestoneDef
             {
-                id = "aile_borcu", card = true, title = "Söz tutuldu", reputation = 0.1f,
-                text = "Kurulum kredisini faiziyle kuruşu kuruşuna geri ödedin.",
+                id = "aile_borcu", card = true, title = Dil.L("Söz tutuldu"), reputation = 0.1f,
+                text = Dil.L("Kurulum kredisini faiziyle kuruşu kuruşuna geri ödedin."),
                 reached = () => FamilyLoan.I != null && FamilyLoan.I.Finished && FamilyLoan.I.principal > 0   // u83: kredisiz başlangıçta (sıfırdan, serbest mod) verilmez
             });
         }
@@ -236,28 +236,28 @@ namespace KuryeTycoon
                 string reward = PayReward(m);
                 if (m.card)
                 {
-                    EventManager.I.Push(new GameEvent($"Kilometre taşı: {m.title}", m.text + reward));
+                    EventManager.I.Push(new GameEvent(Dil.F("Kilometre taşı: {0}", m.title), m.text + reward));
                     GameSounds.Play(Sfx.Buyuk);
                 }
-                else EventManager.I.Notify($"Kilometre taşı: {m.title}. {m.text}{reward}");
+                else EventManager.I.Notify(Dil.F("Kilometre taşı: {0}. {1}{2}", m.title, m.text, reward));
             }
         }
 
         /// <summary>Büyük taşların kalıcı ödülü (Buyume.TasCarpani).</summary>
         static string KaliciMetin =>
-            $"\nKalıcı ödül: komisyon geliri +%{Buyume.TasBasi * 100f:0} (şimdi toplam ×{Buyume.KomisyonCarpani:0.00}).";
+            Dil.F("\nKalıcı ödül: komisyon geliri +%{0:0} (şimdi toplam ×{1:0.00}).", Buyume.TasBasi * 100f, Buyume.KomisyonCarpani);
 
         /// <summary>Ödülü öder; kart/bildirim için açıklama döner.</summary>
         static string PayReward(MilestoneDef m)
         {
-            if (m.reward > 0 && EconomyManager.I != null) EconomyManager.I.AddIncome(m.reward, $"Kilometre taşı ödülü: {m.title}");
+            if (m.reward > 0 && EconomyManager.I != null) EconomyManager.I.AddIncome(m.reward, Dil.F("Kilometre taşı ödülü: {0}", m.title));
             if (m.reputation > 0f) CompanyProfile.AddReputation(m.reputation);
             if (m.reward <= 0 && m.reputation <= 0f) return "";
-            if (m.reward <= 0) return m.card ? "\n\nÖdül: itibarın arttı." + KaliciMetin : " Ödül: itibar.";
-            string rep = m.reputation > 0f ? " ve itibar" : "";
+            if (m.reward <= 0) return m.card ? Dil.L("\n\nÖdül: itibarın arttı.") + KaliciMetin : Dil.L(" Ödül: itibar.");
+            string rep = m.reputation > 0f ? Dil.L(" ve itibar") : "";
             return m.card
-                ? $"\n\nÖdül: {Ft(m.reward)}{rep} (basın ilgisi ve sponsorluk). Kasana eklendi.{KaliciMetin}"
-                : $" Ödül: {Ft(m.reward)}{rep}.";
+                ? Dil.F("\n\nÖdül: {0}{1} (basın ilgisi ve sponsorluk). Kasana eklendi.{2}", Ft(m.reward), rep, KaliciMetin)
+                : Dil.F(" Ödül: {0}{1}.", Ft(m.reward), rep);
         }
 
         // ---------- Kayıt ----------

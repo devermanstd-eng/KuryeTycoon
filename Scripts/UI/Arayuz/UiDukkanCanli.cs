@@ -23,7 +23,7 @@ namespace KuryeTycoon
             if (iceriCikDugme == null)
             {
                 if (!gor || katUst == null) return;
-                iceriCikDugme = U.Dugme(katUst, "Dışarı çık (Esc)", null, "dg-iceri-cik");
+                iceriCikDugme = U.Dugme(katUst, Dil.L("Dışarı çık (Esc)"), null, "dg-iceri-cik");
                 iceriCikDugme.style.position = Position.Absolute;
                 iceriCikDugme.style.top = TopBar + 14f;
                 iceriCikDugme.style.left = new Length(50f, LengthUnit.Percent);
@@ -50,7 +50,7 @@ namespace KuryeTycoon
             bool iceride = DukkanCanli.Iceride == b;
             var p = b.Plan;
 
-            y.Bolum("Binanın içi" + (string.IsNullOrEmpty(p.etiket) ? "" : " · " + p.etiket));
+            y.Bolum(Dil.L("Binanın içi") + (string.IsNullOrEmpty(p.etiket) ? "" : " · " + p.etiket));
             var doku = iceride ? null : b.PencereDoku();
             var resim = y.Ozel("dukkan-pencere", () =>
             {
@@ -68,29 +68,29 @@ namespace KuryeTycoon
             y.KutularBasla();
             if (z.siparis)
             {
-                y.Kutu("Bugün", $"{z.bugun} sipariş", $"{z.teslim} teslim · {z.yolda} yolda");
-                y.Kutu("Bugünkü kazanç", Ft(z.kazanc), "teslim edilenlerden");
-                y.Kutu("Tezgâh", z.hazir > 0 ? $"{z.hazir} poşet hazır" : "boş", z.hazirlaniyor > 0 ? $"{z.hazirlaniyor} hazırlanıyor" : "hazırlanan yok",
+                y.Kutu(Dil.L("Bugün"), Dil.F("{0} sipariş", z.bugun), Dil.F("{0} teslim · {1} yolda", z.teslim, z.yolda));
+                y.Kutu(Dil.L("Bugünkü kazanç"), Ft(z.kazanc), Dil.L("teslim edilenlerden"));
+                y.Kutu(Dil.L("Tezgâh"), z.hazir > 0 ? Dil.F("{0} poşet hazır", z.hazir) : Dil.L("boş"), z.hazirlaniyor > 0 ? Dil.F("{0} hazırlanıyor", z.hazirlaniyor) : Dil.L("hazırlanan yok"),
                        z.hazir > 0 ? U.Iyi : (Color?)null);
             }
-            else y.Kutu("Durum", konut ? "Ev" : z.acik ? "Açık" : "Kapalı", konut ? "ışıklar akşam yanar" : z.acik ? "ışıklar yanıyor" : "ışıklar sönük");
-            y.Kutu("İçeride", z.simule ? $"{z.musteri} {(konut ? "kişi" : "ziyaretçi")}" : "—",
-                   z.simule ? (z.calisan > 0 ? $"{z.calisan} çalışan" : z.acik ? "şu an" : "kapalı") : "yaklaşınca görünür");
+            else y.Kutu(Dil.L("Durum"), konut ? Dil.L("Ev") : z.acik ? Dil.L("Açık") : Dil.L("Kapalı"), konut ? Dil.L("ışıklar akşam yanar") : z.acik ? Dil.L("ışıklar yanıyor") : Dil.L("ışıklar sönük"));
+            y.Kutu(Dil.L("İçeride"), z.simule ? $"{z.musteri} {(konut ? Dil.L("kişi") : Dil.L("ziyaretçi"))}" : "—",
+                   z.simule ? (z.calisan > 0 ? Dil.F("{0} çalışan", z.calisan) : z.acik ? Dil.L("şu an") : Dil.L("kapalı")) : Dil.L("yaklaşınca görünür"));
             y.KutularBitir();
-            if (!z.acik && !konut) y.Kucuk(p.siparis ? "Kapalı: kepenkler inik, vitrin karanlık." : "Kapalı: içeride kimse yok, ışıklar sönük.");
+            if (!z.acik && !konut) y.Kucuk(p.siparis ? Dil.L("Kapalı: kepenkler inik, vitrin karanlık.") : Dil.L("Kapalı: içeride kimse yok, ışıklar sönük."));
 
             if (iceride)
             {
-                y.Kucuk("İçeridesin: fareyle sürükle ya da ok tuşlarıyla etrafa bak, Tab ile yer değiştir, Esc ile çık.");
+                y.Kucuk(Dil.L("İçeridesin: fareyle sürükle ya da ok tuşlarıyla etrafa bak, Tab ile yer değiştir, Esc ile çık."));
                 for (int i = 0; i < b.BakisSayisi; i++)
                 {
                     int no = i;
-                    y.Dugme("Bakış: " + b.BakisAdi(i), () => b.BakisSec(no), b.Bakis != i, "kucuk-dg");
+                    y.Dugme(Dil.L("Bakış: ") + b.BakisAdi(i), () => b.BakisSec(no), b.Bakis != i, "kucuk-dg");
                 }
-                y.Dugme("Dışarı çık", () => IceriBakis.Cik(), true, "vurgu");
+                y.Dugme(Dil.L("Dışarı çık"), () => IceriBakis.Cik(), true, "vurgu");
                 return true;
             }
-            y.Dugme("İçeri gir", () => b.IceriGir(), true, "vurgu");
+            y.Dugme(Dil.L("İçeri gir"), () => b.IceriGir(), true, "vurgu");
             return false;
         }
     }

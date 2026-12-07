@@ -38,7 +38,7 @@ namespace KuryeTycoon
         public const int MarketDay = 7;
 
         const int FeatureCount = 6;
-        public static readonly string[] FeatureNames = { "Gelişim", "Kampanya", "Destek", "Market", "Grafik", "Yorumlar" };
+        public static readonly string[] FeatureNames = { Dil.L("Gelişim"), Dil.L("Kampanya"), Dil.L("Destek"), Dil.L("Market"), Dil.L("Grafik"), Dil.L("Yorumlar") };
 
         public int TutorialStep { get; private set; }
         /// <summary>Kurulum ekranında ve eski kayıtlarda rehber yok; yeni oyunda InitNew açar.</summary>
@@ -130,12 +130,12 @@ namespace KuryeTycoon
         {
             switch (f)
             {
-                case Feature.Gelisim: return $"{GelisimDay}. günde ya da kurye hesapların dolunca açılır.";
-                case Feature.Kampanya: return $"{KampanyaDay}. günde açılır.";
-                case Feature.Destek: return $"{DestekDay}. günde ya da {DestekCouriers} kuryen olunca açılır.";
-                case Feature.Market: return $"{MarketDay}. günde ya da {CityMap.DistrictNames[DarkStore.RequiredDistrict]} bölgesini açınca açılır.";
-                case Feature.Grafik: return $"{GrafikDay}. günde açılır (önce biraz veri birikmeli).";
-                case Feature.Mesajlar: return "İlk müşteri yorumu gelince açılır.";
+                case Feature.Gelisim: return Dil.F("{0}. günde ya da kurye hesapların dolunca açılır.", GelisimDay);
+                case Feature.Kampanya: return Dil.F("{0}. günde açılır.", KampanyaDay);
+                case Feature.Destek: return Dil.F("{0}. günde ya da {1} kuryen olunca açılır.", DestekDay, DestekCouriers);
+                case Feature.Market: return Dil.F("{0}. günde ya da {1} bölgesini açınca açılır.", MarketDay, CityMap.DistrictNames[DarkStore.RequiredDistrict]);
+                case Feature.Grafik: return Dil.F("{0}. günde açılır (önce biraz veri birikmeli).", GrafikDay);
+                case Feature.Mesajlar: return Dil.L("İlk müşteri yorumu gelince açılır.");
             }
             return "";
         }
@@ -144,12 +144,12 @@ namespace KuryeTycoon
         {
             switch (f)
             {
-                case Feature.Gelisim: return "platform paketini yükselt, kalıcı iyileştirmeler al.";
-                case Feature.Kampanya: return "boost saatleri koy, kuryeler daha çok çevrimiçi olsun.";
-                case Feature.Destek: return "maaşlı destek ekibi müşteri sorunlarını senin yerine çözer.";
-                case Feature.Market: return "kendi deponu aç, komisyon ödemeden sat.";
-                case Feature.Grafik: return "günlük, haftalık ve aylık grafikler.";
-                case Feature.Mesajlar: return "müşterilerin yorumları ve yıldızları burada.";
+                case Feature.Gelisim: return Dil.L("platform paketini yükselt, kalıcı iyileştirmeler al.");
+                case Feature.Kampanya: return Dil.L("boost saatleri koy, kuryeler daha çok çevrimiçi olsun.");
+                case Feature.Destek: return Dil.L("maaşlı destek ekibi müşteri sorunlarını senin yerine çözer.");
+                case Feature.Market: return Dil.L("kendi deponu aç, komisyon ödemeden sat.");
+                case Feature.Grafik: return Dil.L("günlük, haftalık ve aylık grafikler.");
+                case Feature.Mesajlar: return Dil.L("müşterilerin yorumları ve yıldızları burada.");
             }
             return "";
         }
@@ -205,7 +205,7 @@ namespace KuryeTycoon
                 if (!Condition((Feature)i)) continue;
                 unlockedMask |= bit;
                 if (notify && !AllMenusSetting && EventManager.I != null)
-                    EventManager.I.Notify($"Yeni menü açıldı! {FeatureNames[i]}: {UnlockText((Feature)i)}");
+                    EventManager.I.Notify(Dil.F("Yeni menü açıldı! {0}: {1}", FeatureNames[i], UnlockText((Feature)i)));
             }
         }
     }

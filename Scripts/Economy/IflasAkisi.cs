@@ -88,10 +88,10 @@ namespace KuryeTycoon
             SaveSystem.DeleteSlot(SaveSystem.Slot);
             if (GameClock.I != null) GameClock.I.Paused = true;
 
-            EventManager.I.Push(new GameEvent(zorunlu ? "İflas" : "İflas başvurusu",
-                    $"{o.sirket} kapandı. {o.gun} gün dayandın, {o.odenenSayi} fatura ödedin ({GameData.Ft(o.odenen)}). Kalıcı tecrübe: +{o.puan}.")
+            EventManager.I.Push(new GameEvent(zorunlu ? Dil.L("İflas") : Dil.L("İflas başvurusu"),
+                    Dil.F("{0} kapandı. {1} gün dayandın, {2} fatura ödedin ({3}). Kalıcı tecrübe: +{4}.", o.sirket, o.gun, o.odenenSayi, GameData.Ft(o.odenen), o.puan))
                 .Gorunum("iflas", o)
-                .Add("Yeni şirkete geç", YeniSirketeGec));
+                .Add(Dil.L("Yeni şirkete geç"), YeniSirketeGec));
         }
 
         /// <summary>2. adımın sonu: şehir yeniden kurulur, kurulum ekranı rozet panosuyla açılır (ana menü atlanır).</summary>
@@ -125,7 +125,7 @@ namespace KuryeTycoon
             var m = Marka.Veri;
             int ser = (int)MarkaPerk.Sermaye;
             if (m.seviye[ser] < Marka.PerkMaks[ser] && v.puan >= Tecrube.PerkBedeli(MarkaPerk.Sermaye))
-                return (Marka.PerkAdlari[ser], "yeni şirket daha çok parayla başlar; ilk faturalara nefes payı");
+                return (Marka.PerkAdlari[ser], Dil.L("yeni şirket daha çok parayla başlar; ilk faturalara nefes payı"));
             int st = (int)Rozet.SaglamTemel;
             if (!v.rozet[st] && v.puan >= Tecrube.RozetBedeli[st])
                 return (Tecrube.RozetAdlari[st], Tecrube.RozetEtkisi[st]);

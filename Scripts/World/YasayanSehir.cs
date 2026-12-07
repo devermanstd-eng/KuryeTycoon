@@ -426,15 +426,15 @@ namespace KuryeTycoon
             Color ten = DukkanCanli.TenRenk[(int)(Rast(tohum, 4) * DukkanCanli.TenRenk.Length) % DukkanCanli.TenRenk.Length];
             Color ayakkabi = new Color32(0x3a, 0x2a, 0x22, 255);
             if (kurye) { ust = CompanyProfile.Primary; alt = DukkanCanli.AltRenk[3]; }
-            f.bacakSol = DukkanCanli.Uzuv(kk, "bacak sol", new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            f.bacakSag = DukkanCanli.Uzuv(kk, "bacak sağ", new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            DukkanCanli.Parcacik(kk, "gövde", kup, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
-            f.kolSol = DukkanCanli.Uzuv(kk, "kol sol", new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
-            f.kolSag = DukkanCanli.Uzuv(kk, "kol sağ", new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            f.bacakSol = DukkanCanli.Uzuv(kk, Dil.L("bacak sol"), new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            f.bacakSag = DukkanCanli.Uzuv(kk, Dil.L("bacak sağ"), new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            DukkanCanli.Parcacik(kk, Dil.L("gövde"), kup, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
+            f.kolSol = DukkanCanli.Uzuv(kk, Dil.L("kol sol"), new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            f.kolSag = DukkanCanli.Uzuv(kk, Dil.L("kol sağ"), new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
             DukkanCanli.Parcacik(kk, "boyun", kup, new Vector3(0f, 1.45f, 0f), new Vector3(0.12f, 0.08f, 0.12f), ten);
-            DukkanCanli.Parcacik(kk, "baş", kure, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
-            DukkanCanli.Parcacik(kk, "saç", kure, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
-            if (kurye) DukkanCanli.Parcacik(kk, "çanta", kup, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
+            DukkanCanli.Parcacik(kk, Dil.L("baş"), kure, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
+            DukkanCanli.Parcacik(kk, Dil.L("saç"), kure, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
+            if (kurye) DukkanCanli.Parcacik(kk, Dil.L("çanta"), kup, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
             ev.figurler.Add(f);
             return f;
         }
@@ -442,7 +442,7 @@ namespace KuryeTycoon
         static void PosetVer(Figur f)
         {
             if (f.esya != null) return;
-            f.esya = DukkanCanli.Parcacik(f.kolSag, "poşet", DukkanCanli.kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
+            f.esya = DukkanCanli.Parcacik(f.kolSag, Dil.L("poşet"), DukkanCanli.kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
         }
 
         static void PosetAl(Figur f)

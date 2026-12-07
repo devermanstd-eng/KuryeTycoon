@@ -20,7 +20,7 @@ namespace KuryeTycoon
             {
                 if (CourierMessages.ShowCourierDecisions || CourierMessages.ShowCourierChatter)
                 {
-                    filtre = U.SecenekEkle(Ust(), new[] { "Tümü", "Kurye kararları", "Yorumlar" }, () => ui.msgFilter, v => { ui.msgFilter = v; Yenile(); });
+                    filtre = U.SecenekEkle(Ust(), new[] { Dil.L("Tümü"), Dil.L("Kurye kararları"), Dil.L("Yorumlar") }, () => ui.msgFilter, v => { ui.msgFilter = v; Yenile(); });
                     filtre.kok.style.marginTop = 2;
                     filtre.kok.style.marginBottom = 8;
                 }
@@ -36,14 +36,14 @@ namespace KuryeTycoon
                 filtre?.Yenile();
                 y.Basla();
 
-                y.Yazi("Teslimattan sonra müşterilerin bıraktığı yorumlar ve yıldızlar.");
-                y.Yardim("Kötü yorumların küçük bir kısmı sosyal medyada yayılabilir: itibar düşer, 2 gün siparişler azalır. " +
-                         "Çok iyi yorumlar da yayılabilir. Yorumları iyileştirmenin yolu: zamanında, sıcak ve temiz çantayla teslimat.");
+                y.Yazi(Dil.L("Teslimattan sonra müşterilerin bıraktığı yorumlar ve yıldızlar."));
+                y.Yardim(Dil.L("Kötü yorumların küçük bir kısmı sosyal medyada yayılabilir: itibar düşer, 2 gün siparişler azalır. ") +
+                         Dil.L("Çok iyi yorumlar da yayılabilir. Yorumları iyileştirmenin yolu: zamanında, sıcak ve temiz çantayla teslimat."));
                 if (cmsg.ViralActive)
                 {
                     bool iyi = cmsg.ViralFactor > 1f;
-                    if (iyi) y.Not("Viral övgü etkisi sürüyor: siparişler ~%10 fazla.");
-                    else y.Uyari("Viral kötü yorum etkisi sürüyor: siparişler ~%10 az.");
+                    if (iyi) y.Not(Dil.L("Viral övgü etkisi sürüyor: siparişler ~%10 fazla."));
+                    else y.Uyari(Dil.L("Viral kötü yorum etkisi sürüyor: siparişler ~%10 az."));
                 }
 
                 if (cmsg.reviewsTotal > 0)
@@ -54,17 +54,17 @@ namespace KuryeTycoon
                         if (m.kind == PhoneKind.Yorum && m.stars >= 1 && m.stars <= 5) { dagilim[m.stars - 1]++; listede++; }
                     float ort = cmsg.AverageStars;
                     y.KutularBasla();
-                    y.Kutu("Ortalama", $"{ort:0.0}★", $"{cmsg.reviewsTotal} yorum", ort >= 4.5f ? U.Iyi : ort >= 3.8f ? (Color?)null : U.Uyari);
-                    y.Kutu("5★ ve 4★", listede > 0 ? $"%{(dagilim[4] + dagilim[3]) * 100f / listede:0}" : "–", "son yorumlarda", null, null, U.Iyi);
-                    y.Kutu("1★ ve 2★", listede > 0 ? $"%{(dagilim[0] + dagilim[1]) * 100f / listede:0}" : "–", "son yorumlarda",
+                    y.Kutu(Dil.L("Ortalama"), $"{ort:0.0}★", $"{cmsg.reviewsTotal} yorum", ort >= 4.5f ? U.Iyi : ort >= 3.8f ? (Color?)null : U.Uyari);
+                    y.Kutu(Dil.L("5★ ve 4★"), listede > 0 ? $"%{(dagilim[4] + dagilim[3]) * 100f / listede:0}" : "–", Dil.L("son yorumlarda"), null, null, U.Iyi);
+                    y.Kutu(Dil.L("1★ ve 2★"), listede > 0 ? $"%{(dagilim[0] + dagilim[1]) * 100f / listede:0}" : "–", Dil.L("son yorumlarda"),
                            dagilim[0] + dagilim[1] > 0 ? U.Kotu : (Color?)null);
-                    if (cmsg.PendingCount > 0) y.Kutu("Cevap bekleyen", cmsg.PendingCount.ToString(), "kurye kararı", U.Uyari);
+                    if (cmsg.PendingCount > 0) y.Kutu(Dil.L("Cevap bekleyen"), cmsg.PendingCount.ToString(), Dil.L("kurye kararı"), U.Uyari);
                     y.KutularBitir();
                 }
 
                 if (cmsg.Messages.Count == 0)
                 {
-                    y.Kucuk("Henüz yorum yok. Müşteriler teslimattan sonra yorum bırakır.");
+                    y.Kucuk(Dil.L("Henüz yorum yok. Müşteriler teslimattan sonra yorum bırakır."));
                     y.Bitir();
                     return;
                 }
@@ -89,13 +89,13 @@ namespace KuryeTycoon
                 if (m.kind == PhoneKind.Yorum)
                 {
                     string ust = $"<b>{m.from}</b>" + (string.IsNullOrEmpty(m.shopName) ? "" : $" · {m.shopName}") +
-                                 $"   {YildizYazi(m.stars)}   <color=#9EA6B5>{m.timeText}</color>" + (m.viral ? "   <color=#FFA847>VİRAL</color>" : "");
+                                 $"   {YildizYazi(m.stars)}   <color=#9EA6B5>{m.timeText}</color>" + (m.viral ? Dil.L("   <color=#FFA847>VİRAL</color>") : "");
                     y.Yazi(ust, "kucuk");
                     y.Yazi($"\"{m.text}\"");
                 }
                 else
                 {
-                    y.Yazi((m.Pending ? "<color=#FFA847>●</color> " : "") + $"<b>{m.from}</b>   <color=#9EA6B5>{m.timeText}</color>", "kucuk");
+                    y.Yazi((m.Pending ? Dil.L("<color=#FFA847>●</color> ") : "") + Dil.F("<b>{0}</b>   <color=#9EA6B5>{1}</color>", m.from, m.timeText), "kucuk");
                     y.Yazi(m.text);
                 }
                 if (m.Pending)
@@ -109,7 +109,7 @@ namespace KuryeTycoon
                     }
                     y.SatirBitir();
                     float kalan = Mathf.Max(0f, m.expiresAt - GameClock.I.TotalMinutes);
-                    y.Kucuk($"{kalan:0} dk içinde cevap vermezsen kurye kendi karar verir.");
+                    y.Kucuk(Dil.F("{0:0} dk içinde cevap vermezsen kurye kendi karar verir.", kalan));
                 }
                 else if (!string.IsNullOrEmpty(m.answer)) y.Kucuk(m.answer);
                 y.KartBitir();

@@ -37,20 +37,20 @@ namespace KuryeTycoon
                 var bilgi = U.El(kok, "bilgi-kutusu");
                 var s1 = U.El(bilgi, "satir");
                 kasa = U.Kalin(U.El(s1, "kolon", "esnek"), "", "buyuk");
-                U.Yazi(kasa.parent, "Harcanabilir para", "minik", "soluk");
+                U.Yazi(kasa.parent, Dil.L("Harcanabilir para"), "minik", "soluk");
                 gider = U.Kalin(U.El(s1, "kolon", "esnek"), "", "buyuk");
-                U.Yazi(gider.parent, "Günlük toplam gider", "minik", "soluk");
+                U.Yazi(gider.parent, Dil.L("Günlük toplam gider"), "minik", "soluk");
                 hesaplar = U.Kalin(U.El(s1, "kolon", "esnek"), "", "buyuk");
-                U.Yazi(hesaplar.parent, "Kurye hesapları", "minik", "soluk");
+                U.Yazi(hesaplar.parent, Dil.L("Kurye hesapları"), "minik", "soluk");
                 fiyat = U.Yazi(bilgi, "", "minik", "soluk");
                 fiyat.style.marginTop = 6;
-                ui.Ipucu(bilgi, "Her geliştirmenin kurulum bedeli ve günlük gideri var. Sadece gerçekten gerektiğinde yükselt. " +
-                                "Büyük platform paketleri şehir büyüdükçe, tesisler ise merkez ofis büyüdükçe açılır. İşletme gideri olanları küçültebilirsin " +
-                                "(kurulum bedeli geri gelmez). Fiyatlar sabit: şirket büyüdükçe aynı geliştirme sana daha ucuz gelir.");
+                ui.Ipucu(bilgi, Dil.L("Her geliştirmenin kurulum bedeli ve günlük gideri var. Sadece gerçekten gerektiğinde yükselt. ") +
+                                Dil.L("Büyük platform paketleri şehir büyüdükçe, tesisler ise merkez ofis büyüdükçe açılır. İşletme gideri olanları küçültebilirsin ") +
+                                Dil.L("(kurulum bedeli geri gelmez). Fiyatlar sabit: şirket büyüdükçe aynı geliştirme sana daha ucuz gelir."));
 
                 // Büyüme: çarpanlar, şirket değeri ve satış (prestij)
                 var bk = U.El(kok, "kart");
-                U.Kalin(bk, "Büyüme ve şirket değeri", "buyuk");
+                U.Kalin(bk, Dil.L("Büyüme ve şirket değeri"), "buyuk");
                 bKar = U.Yazi(bk, "", "kucuk");
                 bKar.style.marginTop = 4;
                 bCarpan = U.Yazi(bk, "", "kucuk");
@@ -67,12 +67,12 @@ namespace KuryeTycoon
                     long deger = Marka.SirketDegeri;
                     long p = Marka.SatisTecrubesi;
                     string sonraki = Marka.Sehirler[Mathf.Min(Marka.Veri.satilan + 1, Marka.Sehirler.Length - 1)];
-                    ui.AskConfirm("Şirketi sat",
-                        $"{CompanyProfile.Name} {Ft(deger)} değerle satılacak. Karşılığında {p} tecrübe puanı kazanırsın (satış + bu döngüde ödenen faturalar). " +
-                        $"Bu oyun biter ve kaydı silinir; {sonraki} şehrinde yeni bir şirketle baştan başlarsın. Tecrübe puanlarını kurulum ekranında " +
-                        "rozetlere ve kalıcı geliştirmelere harcarsın (sermaye, sipariş, kurye ağı, komisyon, indirimli geliştirme, hazır otomasyon). " +
-                        "Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır.",
-                        "Evet, sat ve yeni şehre geç", () =>
+                    ui.AskConfirm(Dil.L("Şirketi sat"),
+                        Dil.F("{0} {1} değerle satılacak. Karşılığında {2} tecrübe puanı kazanırsın (satış + bu döngüde ödenen faturalar). ", CompanyProfile.Name, Ft(deger), p) +
+                        Dil.F("Bu oyun biter ve kaydı silinir; {0} şehrinde yeni bir şirketle baştan başlarsın. Tecrübe puanlarını kurulum ekranında ", sonraki) +
+                        Dil.L("rozetlere ve kalıcı geliştirmelere harcarsın (sermaye, sipariş, kurye ağı, komisyon, indirimli geliştirme, hazır otomasyon). ") +
+                        Dil.L("Ayrıca her satılan şirket komisyon gelirini kalıcı olarak %5 artırır."),
+                        Dil.L("Evet, sat ve yeni şehre geç"), () =>
                         {
                             int alinan = Marka.Sat();
                             if (alinan > 0) ui.deferred = () => GameBootstrap.Restart();
@@ -106,8 +106,8 @@ namespace KuryeTycoon
                         if (cost < 0) return;
                         string what = $"{d.name}: {d.LevelText(lv + 1)}";
                         int daily = d.DailyAt(lv + 1);
-                        ui.ConfirmIfExpensive(cost, "Geliştirme",
-                            $"{what}. Kurulum {Ft(cost)}, sonra günlük {Ft(daily)} gider. Serbest kasan {Ft(EconomyManager.I.FreeCash)}. Kurulum bedeli geri gelmez.",
+                        ui.ConfirmIfExpensive(cost, Dil.L("Geliştirme"),
+                            Dil.F("{0}. Kurulum {1}, sonra günlük {2} gider. Serbest kasan {3}. Kurulum bedeli geri gelmez.", what, Ft(cost), Ft(daily), Ft(EconomyManager.I.FreeCash)),
                             () => up.Buy(kind));
                     }, "ilk");
                     U.Gecirgen(dug, "bosluk");
@@ -117,9 +117,9 @@ namespace KuryeTycoon
                         int lv = up.Level(kind);
                         if (lv <= 0) return;
                         string what = $"{d.name}: {d.levelNames[lv]} → {d.levelNames[lv - 1]}";
-                        ui.AskConfirm("Geliştirmeyi küçült",
-                            $"{what}. Günlük gider azalır ama kurulum bedeli geri gelmez; tekrar yükseltmek için yeniden ödersin.",
-                            "Evet, küçült", () => up.Downgrade(kind));
+                        ui.AskConfirm(Dil.L("Geliştirmeyi küçült"),
+                            Dil.F("{0}. Günlük gider azalır ama kurulum bedeli geri gelmez; tekrar yükseltmek için yeniden ödersin.", what),
+                            Dil.L("Evet, küçült"), () => up.Downgrade(kind));
                     }, "kucuk-dg");
                     kartlar.Add(k);
                 }
@@ -135,25 +135,25 @@ namespace KuryeTycoon
                 U.Metin(hesaplar, $"{CourierManager.I.Couriers.Count}/{up.CourierCap}");
                 long ort = Buyume.OrtalamaNet(7);
                 float eg = Buyume.Egilim;
-                U.Metin(bKar, $"Günlük kâr (7 gün ort.): {(ort < 0 ? "−" : "+")}{Ft(System.Math.Abs(ort))}" +
-                              (Mathf.Abs(eg) > 0.05f ? $" · son 3 gün %{Mathf.Abs(eg) * 100f:0} {(eg > 0 ? "yükselişte" : "düşüşte")}" : ""));
+                U.Metin(bKar, Dil.F("Günlük kâr (7 gün ort.): {0}{1}", (ort < 0 ? "−" : "+"), Ft(System.Math.Abs(ort))) +
+                              (Mathf.Abs(eg) > 0.05f ? Dil.F(" · son 3 gün %{0:0} {1}", Mathf.Abs(eg) * 100f, (eg > 0 ? Dil.L("yükselişte") : Dil.L("düşüşte"))) : ""));
                 U.Renk(bKar, ort < 0 ? U.Kotu : U.YaziRengi);
                 U.Metin(bCarpan, Buyume.CarpanAciklama);
                 long deger = Marka.SirketDegeri;
                 int puan = Marka.PuanFor((long)(deger * Marka.Pay));
-                U.Metin(bDeger, $"Şirketin değeri {Ft(deger)} · satarsan {Marka.SatisTecrubesi} tecrübe puanı");
+                U.Metin(bDeger, Dil.F("Şirketin değeri {0} · satarsan {1} tecrübe puanı", Ft(deger), Marka.SatisTecrubesi));
                 bool markaVar = Marka.Veri.satilan > 0 || Marka.Veri.puan > 0;
-                U.Metin(bMarka, (markaVar ? $"Marka: {Marka.Ozet}. " : "") +
-                                $"Şehir: {Marka.SehirAdi}. Değer = 7 günlük ort. kâr × 90 + serbest kasa + dükkanlar + bölgeler − kalan kredi.");
+                U.Metin(bMarka, (markaVar ? Dil.F("Marka: {0}. ", Marka.Ozet) : "") +
+                                Dil.F("Şehir: {0}. Değer = 7 günlük ort. kâr × 90 + serbest kasa + dükkanlar + bölgeler − kalan kredi.", Marka.SehirAdi));
                 string engel = Marka.SatisEngeli;
                 U.Goster(bEngel, engel.Length > 0);
-                if (engel.Length > 0) U.Metin(bEngel, $"Satış için: {engel}.");
+                if (engel.Length > 0) U.Metin(bEngel, Dil.F("Satış için: {0}.", engel));
                 U.Goster(bSat, engel.Length == 0);
-                if (engel.Length == 0) U.Metin(bSat, $"Şirketi sat — {Marka.SatisTecrubesi} tecrübe puanı");
+                if (engel.Length == 0) U.Metin(bSat, Dil.F("Şirketi sat — {0} tecrübe puanı", Marka.SatisTecrubesi));
 
                 bool carpan = Denge.FiyatCarpani > 1f;
                 U.Goster(fiyat, carpan);
-                if (carpan) U.Metin(fiyat, $"Fiyat seviyesi ×{Denge.FiyatCarpani:0.00}: son 14 günün ortalama gelirine göre (şirket büyüdükçe tedarikçiler de fiyat artırır).");
+                if (carpan) U.Metin(fiyat, Dil.F("Fiyat seviyesi ×{0:0.00}: son 14 günün ortalama gelirine göre (şirket büyüdükçe tedarikçiler de fiyat artırır).", Denge.FiyatCarpani));
 
                 foreach (var k in kartlar)
                 {
@@ -166,7 +166,7 @@ namespace KuryeTycoon
                     U.SeviyeAyarla(k.seviyeler, lv, d.MaxLevel, UITheme.Accent);
                     U.Metin(k.seviyeAd, $"{d.levelNames[lv]} ({lv}/{d.MaxLevel})");
                     int dailyNow = up.DailyCost(kind);
-                    U.Metin(k.simdi, d.effect(lv) + (dailyNow > 0 ? $" · günlük {Ft(dailyNow)}" : ""));
+                    U.Metin(k.simdi, d.effect(lv) + (dailyNow > 0 ? Dil.F(" · günlük {0}", Ft(dailyNow)) : ""));
 
                     int cost = up.NextCost(kind);
                     bool maks = cost < 0;
@@ -176,15 +176,15 @@ namespace KuryeTycoon
                     if (!maks)
                     {
                         int dailyNext = d.DailyAt(lv + 1);
-                        U.Metin(k.sonraki, $"Sonraki: {d.LevelText(lv + 1)} · günlük {Ft(dailyNext)}" +
-                                           (dailyNext > dailyNow ? $" (+{Ft(dailyNext - dailyNow)}/gün)" : ""));
-                        if (kilit.Length > 0) U.Metin(k.kilit, $"Kilitli: {kilit}. (Kurulum {Ft(cost)})");
+                        U.Metin(k.sonraki, Dil.F("Sonraki: {0} · günlük {1}", d.LevelText(lv + 1), Ft(dailyNext)) +
+                                           (dailyNext > dailyNow ? Dil.F(" (+{0}/gün)", Ft(dailyNext - dailyNow)) : ""));
+                        if (kilit.Length > 0) U.Metin(k.kilit, Dil.F("Kilitli: {0}. (Kurulum {1})", kilit, Ft(cost)));
                     }
                     bool alinir = !maks && !up.IsLocked(kind);
                     U.Goster(k.yukselt, alinir);
                     if (alinir)
                     {
-                        U.Metin(k.yukselt, $"Yükselt — {Ft(cost)}");
+                        U.Metin(k.yukselt, Dil.F("Yükselt — {0}", Ft(cost)));
                         k.yukselt.SetEnabled(e.FreeCash >= cost);
                         U.Zemin(k.yukselt, e.FreeCash >= cost ? UITheme.Accent : U.Ton(0.08f));
                         U.Renk(k.yukselt, e.FreeCash >= cost ? UITheme.AccentText : U.YaziRengi);
@@ -195,7 +195,7 @@ namespace KuryeTycoon
                     {
                         string block = up.DowngradeBlock(kind);
                         k.kucult.SetEnabled(block.Length == 0);
-                        U.Metin(k.kucult, block.Length == 0 ? $"Küçült (−{Ft(d.DailyAt(lv) - d.DailyAt(lv - 1))}/gün)" : $"Küçültülemez: {block}");
+                        U.Metin(k.kucult, block.Length == 0 ? Dil.F("Küçült (−{0}/gün)", Ft(d.DailyAt(lv) - d.DailyAt(lv - 1))) : Dil.F("Küçültülemez: {0}", block));
                     }
                 }
             }
@@ -224,8 +224,8 @@ namespace KuryeTycoon
                 sezonAlt = U.Yazi(sezonKart, "", "minik", "soluk");
                 sezonAlt.style.marginTop = 5;
                 baslik = U.Bolum(kok, "");
-                var aciklama = U.Yazi(kok, "Her pazartesi 6 yeni hedef gelir. Tamamladığın hedefin ödülü hemen kasaya girer. " +
-                                           "Hedefler şirketinin büyüklüğüne göre seçilir; yarım kalan hedef için ceza yok.", "kucuk", "soluk");
+                var aciklama = U.Yazi(kok, Dil.L("Her pazartesi 6 yeni hedef gelir. Tamamladığın hedefin ödülü hemen kasaya girer. ") +
+                                           Dil.L("Hedefler şirketinin büyüklüğüne göre seçilir; yarım kalan hedef için ceza yok."), "kucuk", "soluk");
                 aciklama.style.marginBottom = 8;
                 kap = U.El(kok, "kolon");
                 toplam = U.Yazi(kok, "", "kucuk", "soluk");
@@ -237,7 +237,7 @@ namespace KuryeTycoon
                 var gm = GoalManager.I;
                 if (gm == null) return;
                 SezonYenile();
-                U.Metin(baslik, $"BU HAFTANIN HEDEFLERİ · {gm.DaysLeft} GÜN KALDI");
+                U.Metin(baslik, Dil.F("BU HAFTANIN HEDEFLERİ · {0} GÜN KALDI", gm.DaysLeft));
                 while (satirlar.Count < gm.Goals.Count)
                 {
                     var kok = U.El(kap, "kart");
@@ -261,9 +261,9 @@ namespace KuryeTycoon
                     U.Renk(ad, g.done ? U.Iyi : U.YaziRengi);
                     U.Metin(sayi, g.ProgressText);
                     cb.Ayarla(g.Progress01, g.done ? U.Iyi : UITheme.Accent);
-                    U.Metin(odul, $"Ödül: {Ft(g.reward)}" + (g.reputation > 0f ? " + itibar" : "") + (g.done ? " · alındı" : ""));
+                    U.Metin(odul, Dil.F("Ödül: {0}", Ft(g.reward)) + (g.reputation > 0f ? Dil.L(" + itibar") : "") + (g.done ? Dil.L(" · alındı") : ""));
                 }
-                U.Metin(toplam, $"Bugüne kadar tamamlanan hedef: {gm.completedTotal}");
+                U.Metin(toplam, Dil.F("Bugüne kadar tamamlanan hedef: {0}", gm.completedTotal));
             }
 
             void SezonYenile()
@@ -276,29 +276,29 @@ namespace KuryeTycoon
                 if (a != null)
                 {
                     bool gercek = se.GercekTakvimde(a);
-                    U.Metin(sezonAd, $"ETKİNLİK · {a.ad}" + (gercek ? " · gerçek takvimde de!" : ""));
+                    U.Metin(sezonAd, Dil.F("ETKİNLİK · {0}", a.ad) + (gercek ? Dil.L(" · gerçek takvimde de!") : ""));
                     if (se.hedefli)
                     {
                         float v = se.hedefTeslimat > 0 ? Mathf.Clamp01(se.BugunkuTeslimat / (float)se.hedefTeslimat) : 0f;
-                        U.Metin(sezonSayi, $"{se.BugunkuTeslimat} / {se.hedefTeslimat} teslimat · {se.KalanGun} gün");
+                        U.Metin(sezonSayi, Dil.F("{0} / {1} teslimat · {2} gün", se.BugunkuTeslimat, se.hedefTeslimat, se.KalanGun));
                         sezonCubuk.Ayarla(v, v >= 1f ? U.Iyi : UITheme.Accent);
                         U.Goster(sezonCubuk.kok, true);
-                        U.Metin(sezonAlt, $"İptal + kaçan en fazla %{se.kayipSiniri * 100f:0}. Ödül: para, itibar, kalıcı +%1 komisyon" +
-                                          (gercek ? " (×1,5)" : "") + (se.kampanya ? " · kampanya yayında" : "") + (se.prim ? " · kurye primi" : "") + ".");
+                        U.Metin(sezonAlt, Dil.F("İptal + kaçan en fazla %{0:0}. Ödül: para, itibar, kalıcı +%1 komisyon", se.kayipSiniri * 100f) +
+                                          (gercek ? " (×1,5)" : "") + (se.kampanya ? Dil.L(" · kampanya yayında") : "") + (se.prim ? Dil.L(" · kurye primi") : "") + ".");
                     }
                     else
                     {
-                        U.Metin(sezonSayi, $"{se.KalanGun} gün");
+                        U.Metin(sezonSayi, Dil.F("{0} gün", se.KalanGun));
                         U.Goster(sezonCubuk.kok, false);
-                        U.Metin(sezonAlt, "Şirket yeni kurulduğu için hedefi yok: sadece talep değişiyor. " + a.aciklama);
+                        U.Metin(sezonAlt, Dil.L("Şirket yeni kurulduğu için hedefi yok: sadece talep değişiyor. ") + a.aciklama);
                     }
                 }
                 else if (y != null)
                 {
-                    U.Metin(sezonAd, $"YAKLAŞAN ETKİNLİK · {y.ad}");
-                    U.Metin(sezonSayi, $"{bas - GameClock.I.Day} gün sonra · {y.gun} gün");
+                    U.Metin(sezonAd, Dil.F("YAKLAŞAN ETKİNLİK · {0}", y.ad));
+                    U.Metin(sezonSayi, Dil.F("{0} gün sonra · {1} gün", bas - GameClock.I.Day, y.gun));
                     U.Goster(sezonCubuk.kok, false);
-                    U.Metin(sezonAlt, y.aciklama + " Başlamadan 3 gün önce hazırlık kartı gelir.");
+                    U.Metin(sezonAlt, y.aciklama + Dil.L(" Başlamadan 3 gün önce hazırlık kartı gelir."));
                 }
             }
         }

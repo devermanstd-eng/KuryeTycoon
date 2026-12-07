@@ -24,10 +24,10 @@ namespace KuryeTycoon
     public static class Addresses
     {
         static readonly string[] AvenueNames =
-            { "Oak", "Maple", "Elm", "Willow", "Cedar", "Birch", "Pine", "Chestnut", "Ash",
-              "Holly", "Laurel", "Hazel", "Linden" };
+            { Dil.L("Oak"), Dil.L("Maple"), Dil.L("Elm"), Dil.L("Willow"), Dil.L("Cedar"), Dil.L("Birch"), Dil.L("Pine"), Dil.L("Chestnut"), Dil.L("Ash"),
+              Dil.L("Holly"), Dil.L("Laurel"), Dil.L("Hazel"), Dil.L("Linden") };
         static readonly string[] StreetNames =
-            { "Rose", "Lily", "Daisy", "Primrose", "Violet", "Ivy", "Heather", "Poppy", "Bluebell" };
+            { Dil.L("Rose"), Dil.L("Lily"), Dil.L("Daisy"), Dil.L("Primrose"), Dil.L("Violet"), Dil.L("Ivy"), Dil.L("Heather"), Dil.L("Poppy"), Dil.L("Bluebell") };
 
         public static bool IsAvenue(Vector2Int road) =>
             CityMap.Organik ? SehirPlani.Genis(SehirPlani.YolNo(road.x, road.y))
@@ -42,10 +42,10 @@ namespace KuryeTycoon
                 // Plan sürüm 2: her yolun kendi adı var (High Street, Mews, Close, Crescent …)
                 string planAdi = SehirPlani.YolAdi(no);
                 if (planAdi != null) return planAdi;
-                return SehirPlani.Genis(no) ? AvenueNames[no % AvenueNames.Length] + " Avenue" : StreetNames[no % StreetNames.Length] + " Street";
+                return SehirPlani.Genis(no) ? AvenueNames[no % AvenueNames.Length] + Dil.L(" Avenue") : StreetNames[no % StreetNames.Length] + Dil.L(" Street");
             }
-            if (IsAvenue(road)) return AvenueNames[(road.x / CityMap.Block) % AvenueNames.Length] + " Avenue";
-            return StreetNames[(road.y / CityMap.Block) % StreetNames.Length] + " Street";
+            if (IsAvenue(road)) return AvenueNames[(road.x / CityMap.Block) % AvenueNames.Length] + Dil.L(" Avenue");
+            return StreetNames[(road.y / CityMap.Block) % StreetNames.Length] + Dil.L(" Street");
         }
 
         /// <summary>Kapı numarası: yol boyunca sıra, yolun bir tarafı tek, diğer tarafı çift.</summary>
@@ -85,14 +85,14 @@ namespace KuryeTycoon
         public static int Blocks(Vector2Int t) => Floors(t) >= 7 ? 2 : 1;
         public static int FlatsPerFloor(Vector2Int t) => Floors(t) >= 4 ? 4 : 2;
 
-        public static string FloorText(int floor) => floor == 0 ? "Zemin kat" : $"{floor}. kat";
+        public static string FloorText(int floor) => floor == 0 ? Dil.L("Zemin kat") : Dil.F("{0}. kat", floor);
 
         static readonly string[] CustomerNotes =
         {
             "", "", "", "", "", "",
-            "Zili çalmayın, bebek uyuyor.", "Kapıya bırakın, lütfen.", "Kapıda ödeme yok, kartla ödendi.",
-            "Arka girişten gelin.", "Köpek var, korkmayın.", "Gelince arayın, zil bozuk.",
-            "Interkomda soyadıma basın.", "Asansör küçük, dikkat.", "Teşekkürler, iyi çalışmalar!"
+            Dil.L("Zili çalmayın, bebek uyuyor."), Dil.L("Kapıya bırakın, lütfen."), Dil.L("Kapıda ödeme yok, kartla ödendi."),
+            Dil.L("Arka girişten gelin."), Dil.L("Köpek var, korkmayın."), Dil.L("Gelince arayın, zil bozuk."),
+            Dil.L("Interkomda soyadıma basın."), Dil.L("Asansör küçük, dikkat."), Dil.L("Teşekkürler, iyi çalışmalar!")
         };
 
         public static string RandomNote() => CustomerNotes[Random.Range(0, CustomerNotes.Length)];
@@ -100,15 +100,15 @@ namespace KuryeTycoon
         // Yabancı müşterilerin İngilizce notları (kurye uygulamasında "Çevir" ile Türkçesi görünür)
         static readonly string[,] ForeignNotes =
         {
-            { "The intercom is broken, please call me!", "Kapı zili çalışmıyor, lütfen beni arayın!" },
-            { "Please leave it at the door.", "Lütfen kapının önüne bırakın." },
-            { "Ring the bell twice!", "İki kez zile basın!" },
-            { "The lift is out of order, sorry!", "Asansör çalışmıyor, kusura bakmayın!" },
-            { "Second staircase in the courtyard.", "Avludaki ikinci merdiven girişi." },
-            { "There is a dog, but it doesn't bite.", "Köpek var ama ısırmaz." },
-            { "Call me when you arrive, I'll come down.", "Gelince arayın, aşağı inerim." },
-            { "The door code is next to the intercom.", "Kapı kodu interkomun yanında yazıyor." },
-            { "Thank you so much, have a good shift!", "Çok teşekkürler, iyi çalışmalar!" },
+            { Dil.L("The intercom is broken, please call me!"), Dil.L("Kapı zili çalışmıyor, lütfen beni arayın!") },
+            { Dil.L("Please leave it at the door."), Dil.L("Lütfen kapının önüne bırakın.") },
+            { Dil.L("Ring the bell twice!"), Dil.L("İki kez zile basın!") },
+            { Dil.L("The lift is out of order, sorry!"), Dil.L("Asansör çalışmıyor, kusura bakmayın!") },
+            { Dil.L("Second staircase in the courtyard."), Dil.L("Avludaki ikinci merdiven girişi.") },
+            { Dil.L("There is a dog, but it doesn't bite."), Dil.L("Köpek var ama ısırmaz.") },
+            { Dil.L("Call me when you arrive, I'll come down."), Dil.L("Gelince arayın, aşağı inerim.") },
+            { Dil.L("The door code is next to the intercom."), Dil.L("Kapı kodu interkomun yanında yazıyor.") },
+            { Dil.L("Thank you so much, have a good shift!"), Dil.L("Çok teşekkürler, iyi çalışmalar!") },
         };
 
         /// <summary>Müşteri notu: çoğu Türkçe, bazıları İngilizce (çevirisiyle).</summary>

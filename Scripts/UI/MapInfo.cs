@@ -18,17 +18,17 @@ namespace KuryeTycoon
 
         static string CategoryName(char c, bool market)
         {
-            if (market) return c == 'L' ? "Sıvı ürünler" : c == 'F' ? "Kırılgan / taze" : "Ürünler";
+            if (market) return c == 'L' ? Dil.L("Sıvı ürünler") : c == 'F' ? Dil.L("Kırılgan / taze") : Dil.L("Ürünler");
             switch (c)
             {
-                case 'M': return "Menüler";
-                case 'A': return "Ana yemekler";
-                case 'Y': return "Yan ürünler / fırın";
-                case 'I': return "İçecekler";
-                case 'K': return "Kahveler";
-                case 'C': return "Çorbalar";
-                case 'T': return "Tatlılar";
-                default: return "Ekstralar / soslar";
+                case 'M': return Dil.L("Menüler");
+                case 'A': return Dil.L("Ana yemekler");
+                case 'Y': return Dil.L("Yan ürünler / fırın");
+                case 'I': return Dil.L("İçecekler");
+                case 'K': return Dil.L("Kahveler");
+                case 'C': return Dil.L("Çorbalar");
+                case 'T': return Dil.L("Tatlılar");
+                default: return Dil.L("Ekstralar / soslar");
             }
         }
 
@@ -115,11 +115,11 @@ namespace KuryeTycoon
         {
             switch (o.status)
             {
-                case OrderStatus.Bekliyor: return "Kurye bekleniyor";
-                case OrderStatus.Atandi: return o.courier != null ? $"{o.courier.ShortName} dükkana gidiyor" : "Kurye atandı";
-                case OrderStatus.Alindi: return o.courier != null ? $"{o.courier.ShortName} yolda" : "Yolda";
-                case OrderStatus.Teslim: return "Teslim edildi";
-                default: return "İptal";
+                case OrderStatus.Bekliyor: return Dil.L("Kurye bekleniyor");
+                case OrderStatus.Atandi: return o.courier != null ? Dil.F("{0} dükkana gidiyor", o.courier.ShortName) : Dil.L("Kurye atandı");
+                case OrderStatus.Alindi: return o.courier != null ? $"{o.courier.ShortName} yolda" : Dil.L("Yolda");
+                case OrderStatus.Teslim: return Dil.L("Teslim edildi");
+                default: return Dil.L("İptal");
             }
         }
 
@@ -127,7 +127,7 @@ namespace KuryeTycoon
         {
             var map = CityMap.I;
             var door = map.GetDoor(t);
-            return $"{Addresses.StreetOf(door)} No: {Addresses.Number(t, door)}";
+            return Dil.F("{0} No: {1}", Addresses.StreetOf(door), Addresses.Number(t, door));
         }
     }
 }

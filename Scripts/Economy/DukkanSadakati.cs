@@ -19,7 +19,7 @@ namespace KuryeTycoon
     /// </summary>
     public static class DukkanSadakati
     {
-        public static readonly string[] Adlar = { "Yeni", "Düzenli", "Sadık", "Ortak" };
+        public static readonly string[] Adlar = { Dil.L("Yeni"), Dil.L("Düzenli"), Dil.L("Sadık"), Dil.L("Ortak") };
         public static readonly float[] Esikler = { 0f, 25f, 50f, 80f };
         public const float PrimEki = 0.3f;
 
@@ -71,10 +71,10 @@ namespace KuryeTycoon
 
         public static string EtkiMetni(int lv)
         {
-            if (lv <= 0) return "henüz ek etkisi yok";
-            string t = $"sipariş +%{2 * lv}, rakip teklifinde kalma +{4 * lv} puan, münhasırlık kabulü +{6 * lv} puan";
-            if (lv == 2) t += ", rakibin anlaşma teklifini %20 ihtimalle geri çevirir";
-            if (lv >= 3) t += ", rakibin anlaşma teklifini %45 ihtimalle geri çevirir";
+            if (lv <= 0) return Dil.L("henüz ek etkisi yok");
+            string t = Dil.F("sipariş +%{0}, rakip teklifinde kalma +{1} puan, münhasırlık kabulü +{2} puan", 2 * lv, 4 * lv, 6 * lv);
+            if (lv == 2) t += Dil.L(", rakibin anlaşma teklifini %20 ihtimalle geri çevirir");
+            if (lv >= 3) t += Dil.L(", rakibin anlaşma teklifini %45 ihtimalle geri çevirir");
             return t;
         }
 
@@ -108,7 +108,7 @@ namespace KuryeTycoon
                 if (sonra > once && s.contracted)
                 {
                     Telemetry.Add($"Dükkan sadakati: {Adlar[sonra]}");
-                    string m = $"{s.Name} artık {Adlar[sonra].ToLowerInvariant()} iş ortağın (sadakat {s.sadakat:0}/100): {EtkiMetni(sonra)}.";
+                    string m = Dil.F("{0} artık {1} iş ortağın (sadakat {2:0}/100): {3}.", s.Name, Adlar[sonra].ToLowerInvariant(), s.sadakat, EtkiMetni(sonra));
                     if (sonra >= 2) EventManager.I.Notify(m); else EventManager.I.NotifyQuiet(m);
                 }
             }

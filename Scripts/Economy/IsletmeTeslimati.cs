@@ -45,16 +45,16 @@ namespace KuryeTycoon
 
         static readonly OrtakTuru[] Turler =
         {
-            new OrtakTuru { ad = "CarePlus Pharmacy", urun = "Eczane paketi (reçetesiz ilaç, bakım ürünü)", not = "Eczane: kapıda teslim, kimlik sorulmaz.", renk = new Color(0.3f, 0.75f, 0.5f), gunluk = 9f, kgMin = 0.2f, kgMax = 2f },
-            new OrtakTuru { ad = "Rose Florist", urun = "Çiçek buketi", not = "Çiçek: dik taşıyın, ezilmesin. Kart içinde.", renk = new Color(0.95f, 0.45f, 0.6f), gunluk = 6f, kgMin = 0.5f, kgMax = 3f },
-            new OrtakTuru { ad = "Page Turner Books", urun = "Kitap paketi", not = "Kitap: yağmurda ıslanmasın.", renk = new Color(0.55f, 0.45f, 0.8f), gunluk = 4f, kgMin = 0.4f, kgMax = 3f },
-            new OrtakTuru { ad = "Tech Corner", urun = "Elektronik aksesuar", not = "Elektronik: kapıda imza.", renk = new Color(0.35f, 0.55f, 0.85f), gunluk = 5f, kgMin = 0.2f, kgMax = 4f },
-            new OrtakTuru { ad = "Mode Boutique", urun = "Giyim paketi", not = "Butik: denemek için 10 dk bekleyebilirsiniz.", renk = new Color(0.85f, 0.6f, 0.35f), gunluk = 4f, kgMin = 0.3f, kgMax = 2.5f },
-            new OrtakTuru { ad = "Paws Pet Shop", urun = "Evcil hayvan maması", not = "Pet shop: ağır olabilir.", renk = new Color(0.7f, 0.55f, 0.35f), gunluk = 5f, kgMin = 1f, kgMax = 12f },
-            new OrtakTuru { ad = "Sparkle Dry Cleaning", urun = "Temizlenmiş kıyafet (askıda)", not = "Kuru temizleme: askıyı katlamayın.", renk = new Color(0.5f, 0.75f, 0.85f), gunluk = 4f, kgMin = 0.5f, kgMax = 3f },
-            new OrtakTuru { ad = "Optic Plus", urun = "Gözlük ve lens", not = "Optik: kırılacak eşya.", renk = new Color(0.6f, 0.65f, 0.7f), gunluk = 3f, kgMin = 0.1f, kgMax = 0.6f },
-            new OrtakTuru { ad = "Sport Point", urun = "Spor malzemesi", not = "Spor mağazası: büyük kutu olabilir.", renk = new Color(0.9f, 0.35f, 0.3f), gunluk = 4f, kgMin = 0.5f, kgMax = 9f },
-            new OrtakTuru { ad = "Paper & Pen", urun = "Kırtasiye ve ofis malzemesi", not = "Kırtasiye: ofise teslim, resepsiyona bırakılabilir.", renk = new Color(0.8f, 0.75f, 0.35f), gunluk = 5f, kgMin = 0.3f, kgMax = 6f },
+            new OrtakTuru { ad = Dil.L("CarePlus Pharmacy"), urun = Dil.L("Eczane paketi (reçetesiz ilaç, bakım ürünü)"), not = Dil.L("Eczane: kapıda teslim, kimlik sorulmaz."), renk = new Color(0.3f, 0.75f, 0.5f), gunluk = 9f, kgMin = 0.2f, kgMax = 2f },
+            new OrtakTuru { ad = Dil.L("Rose Florist"), urun = Dil.L("Çiçek buketi"), not = Dil.L("Çiçek: dik taşıyın, ezilmesin. Kart içinde."), renk = new Color(0.95f, 0.45f, 0.6f), gunluk = 6f, kgMin = 0.5f, kgMax = 3f },
+            new OrtakTuru { ad = Dil.L("Page Turner Books"), urun = Dil.L("Kitap paketi"), not = Dil.L("Kitap: yağmurda ıslanmasın."), renk = new Color(0.55f, 0.45f, 0.8f), gunluk = 4f, kgMin = 0.4f, kgMax = 3f },
+            new OrtakTuru { ad = Dil.L("Tech Corner"), urun = Dil.L("Elektronik aksesuar"), not = Dil.L("Elektronik: kapıda imza."), renk = new Color(0.35f, 0.55f, 0.85f), gunluk = 5f, kgMin = 0.2f, kgMax = 4f },
+            new OrtakTuru { ad = Dil.L("Mode Boutique"), urun = Dil.L("Giyim paketi"), not = Dil.L("Butik: denemek için 10 dk bekleyebilirsiniz."), renk = new Color(0.85f, 0.6f, 0.35f), gunluk = 4f, kgMin = 0.3f, kgMax = 2.5f },
+            new OrtakTuru { ad = Dil.L("Paws Pet Shop"), urun = Dil.L("Evcil hayvan maması"), not = Dil.L("Pet shop: ağır olabilir."), renk = new Color(0.7f, 0.55f, 0.35f), gunluk = 5f, kgMin = 1f, kgMax = 12f },
+            new OrtakTuru { ad = Dil.L("Sparkle Dry Cleaning"), urun = Dil.L("Temizlenmiş kıyafet (askıda)"), not = Dil.L("Kuru temizleme: askıyı katlamayın."), renk = new Color(0.5f, 0.75f, 0.85f), gunluk = 4f, kgMin = 0.5f, kgMax = 3f },
+            new OrtakTuru { ad = Dil.L("Optic Plus"), urun = Dil.L("Gözlük ve lens"), not = Dil.L("Optik: kırılacak eşya."), renk = new Color(0.6f, 0.65f, 0.7f), gunluk = 3f, kgMin = 0.1f, kgMax = 0.6f },
+            new OrtakTuru { ad = Dil.L("Sport Point"), urun = Dil.L("Spor malzemesi"), not = Dil.L("Spor mağazası: büyük kutu olabilir."), renk = new Color(0.9f, 0.35f, 0.3f), gunluk = 4f, kgMin = 0.5f, kgMax = 9f },
+            new OrtakTuru { ad = Dil.L("Paper & Pen"), urun = Dil.L("Kırtasiye ve ofis malzemesi"), not = Dil.L("Kırtasiye: ofise teslim, resepsiyona bırakılabilir."), renk = new Color(0.8f, 0.75f, 0.35f), gunluk = 5f, kgMin = 0.3f, kgMax = 6f },
         };
 
         static readonly float[] SaatAgirligi =
@@ -115,8 +115,8 @@ namespace KuryeTycoon
         {
             if (Seviye > 0 && (bugunTeslim > 0 || bugunKacan > 0))
             {
-                string m = $"İşletme teslimatı dünkü özet: {bugunTeslim} paket teslim edildi" + (bugunGec > 0 ? $" ({bugunGec} geç)" : "") +
-                           $", gelir {GameData.Ft(bugunGelir)}" + (bugunKacan > 0 ? $", {bugunKacan} paket teslim edilemedi." : ".");
+                string m = Dil.F("İşletme teslimatı dünkü özet: {0} paket teslim edildi", bugunTeslim) + (bugunGec > 0 ? Dil.F(" ({0} geç)", bugunGec) : "") +
+                           Dil.F(", gelir {0}", GameData.Ft(bugunGelir)) + (bugunKacan > 0 ? Dil.F(", {0} paket teslim edilemedi.", bugunKacan) : ".");
                 if (bugunKacan > 0) EventManager.I.Notify(m); else EventManager.I.NotifyQuiet(m);
             }
             dunTeslim = bugunTeslim; dunKacan = bugunKacan; dunGec = bugunGec; dunGelir = bugunGelir;
@@ -127,7 +127,7 @@ namespace KuryeTycoon
                 if (!o.Kusgun && o.kusBitis > 0 && GameClock.I.Day == o.kusBitis)
                 {
                     o.memnuniyet = 50f;
-                    EventManager.I.Notify($"{o.Ad} yeniden paket göndermeye başladı (memnuniyet 50/100).");
+                    EventManager.I.Notify(Dil.F("{0} yeniden paket göndermeye başladı (memnuniyet 50/100).", o.Ad));
                 }
             }
         }
@@ -196,8 +196,8 @@ namespace KuryeTycoon
                 if (i >= kayitliYerler.Count)
                 {
                     kayitliYerler.Add(shop.tile);
-                    EventManager.I.Notify($"Yeni iş ortağı: {t.ad} ({CityMap.DistrictOf(shop.tile)}). Günde ~{t.gunluk:0} paketini senin kuryelerin götürecek, " +
-                                          $"paket başı {GameData.Ft(Ucret(15))} (3 km), 90 dk içinde.");
+                    EventManager.I.Notify(Dil.F("Yeni iş ortağı: {0} ({1}). Günde ~{2:0} paketini senin kuryelerin götürecek, ", t.ad, CityMap.DistrictOf(shop.tile), t.gunluk) +
+                                          Dil.F("paket başı {0} (3 km), 90 dk içinde.", GameData.Ft(Ucret(15))));
                 }
             }
         }
@@ -247,9 +247,9 @@ namespace KuryeTycoon
             if (x.memnuniyet < 30f && !x.Kusgun)
             {
                 x.kusBitis = GameClock.I.Day + 7;
-                EventManager.I.Push(new GameEvent($"{x.Ad} küstü",
-                    $"{x.Ad} paketlerinin geç ya da hiç gitmemesinden bıktı: 7 gün paket göndermeyecek ({GameClock.I.DateOf(x.kusBitis)} tarihine kadar). " +
-                    "Sonra memnuniyet 50 ile yeniden başlar. Sakin saatlerde boşta kurye bırakmak ya da daha çok kurye almak işletme paketlerini hızlandırır."));
+                EventManager.I.Push(new GameEvent(Dil.F("{0} küstü", x.Ad),
+                    Dil.F("{0} paketlerinin geç ya da hiç gitmemesinden bıktı: 7 gün paket göndermeyecek ({1} tarihine kadar). ", x.Ad, GameClock.I.DateOf(x.kusBitis)) +
+                    Dil.L("Sonra memnuniyet 50 ile yeniden başlar. Sakin saatlerde boşta kurye bırakmak ya da daha çok kurye almak işletme paketlerini hızlandırır.")));
             }
         }
 

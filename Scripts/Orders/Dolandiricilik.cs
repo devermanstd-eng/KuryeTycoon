@@ -26,7 +26,7 @@ namespace KuryeTycoon
     /// </summary>
     public static class Dolandiricilik
     {
-        public static readonly string[] PolitikaAdlari = { "Esnek", "Kanıt iste", "Sıkı" };
+        public static readonly string[] PolitikaAdlari = { Dil.L("Esnek"), Dil.L("Kanıt iste"), Dil.L("Sıkı") };
 
         public static int Politika;          // 0 esnek · 1 kanıt iste · 2 sıkı
         public static bool KaraListe;
@@ -47,25 +47,25 @@ namespace KuryeTycoon
         {
             switch (p)
             {
-                case 1: return "Kanıt iste: kurye teslimat fotoğrafı çeker. Yalan iadelerin çoğu reddedilir; ama haklı müşterilerin bir kısmı da reddedilip kızar (itibar biraz düşer).";
-                case 2: return "Sıkı: hiç iade yok. Para kaybetmezsin ve dolandırıcılar azalır; ama haklı müşteriler kızar, itibar düşer.";
-                default: return "Esnek: her iadeyi ödersin. Müşteriler mutlu; ama yalan iadeler ödendikçe söz yayılır ve talepler artar.";
+                case 1: return Dil.L("Kanıt iste: kurye teslimat fotoğrafı çeker. Yalan iadelerin çoğu reddedilir; ama haklı müşterilerin bir kısmı da reddedilip kızar (itibar biraz düşer).");
+                case 2: return Dil.L("Sıkı: hiç iade yok. Para kaybetmezsin ve dolandırıcılar azalır; ama haklı müşteriler kızar, itibar düşer.");
+                default: return Dil.L("Esnek: her iadeyi ödersin. Müşteriler mutlu; ama yalan iadeler ödendikçe söz yayılır ve talepler artar.");
             }
         }
 
         public static string BugunOzet()
         {
-            if (TalepBugun == 0 && SahteBugun == 0 && EngellenenBugun == 0) return "Bugün iade talebi ya da şaka siparişi yok.";
+            if (TalepBugun == 0 && SahteBugun == 0 && EngellenenBugun == 0) return Dil.L("Bugün iade talebi ya da şaka siparişi yok.");
             var p = new List<string>();
-            if (TalepBugun > 0) p.Add($"{TalepBugun} iade talebi ({OdenenBugun} ödendi, {ReddedilenBugun} reddedildi)");
-            if (SahteBugun > 0) p.Add($"{SahteBugun} şaka siparişi");
-            if (EngellenenBugun > 0) p.Add($"kara liste {EngellenenBugun} siparişi engelledi");
-            return "Bugün: " + string.Join(" · ", p) + (KayipBugun > 0 ? $" · kayıp {Ft(KayipBugun)}" : "") +
-                   (un >= 0.3f ? " · dolandırıcılar platformunu konuşuyor (iade talepleri arttı)" : "");
+            if (TalepBugun > 0) p.Add(Dil.F("{0} iade talebi ({1} ödendi, {2} reddedildi)", TalepBugun, OdenenBugun, ReddedilenBugun));
+            if (SahteBugun > 0) p.Add(Dil.F("{0} şaka siparişi", SahteBugun));
+            if (EngellenenBugun > 0) p.Add(Dil.F("kara liste {0} siparişi engelledi", EngellenenBugun));
+            return Dil.L("Bugün: ") + string.Join(" · ", p) + (KayipBugun > 0 ? Dil.F(" · kayıp {0}", Ft(KayipBugun)) : "") +
+                   (un >= 0.3f ? Dil.L(" · dolandırıcılar platformunu konuşuyor (iade talepleri arttı)") : "");
         }
 
         public static string RaporSatiri() =>
-            $"{TalepBugun} iade talebi ({OdenenBugun} ödendi), {SahteBugun} şaka siparişi" + (KayipBugun > 0 ? $", kayıp {Ft(KayipBugun)}" : "");
+            Dil.F("{0} iade talebi ({1} ödendi), {2} şaka siparişi", TalepBugun, OdenenBugun, SahteBugun) + (KayipBugun > 0 ? Dil.F(", kayıp {0}", Ft(KayipBugun)) : "");
 
         // ================================================================== durum
 
@@ -137,20 +137,20 @@ namespace KuryeTycoon
         public static void SahteSonuc(Order o, Courier c)
         {
             long kayip = GameData.Round10(o.CompanyIncome + o.basket * 0.5f);   // gelir geri alınır, dükkânla yarı yarıya
-            EconomyManager.I.Spend(kayip, $"Şaka siparişi #{o.id} ({(o.cashPay ? "nakit ödenmedi" : "çalıntı kart")})", ExpenseCategory.Iade);
+            EconomyManager.I.Spend(kayip, Dil.F("Şaka siparişi #{0} ({1})", o.id, (o.cashPay ? Dil.L("nakit ödenmedi") : Dil.L("çalıntı kart"))), ExpenseCategory.Iade);
             SahteBugun++;
             KayipBugun += kayip;
             Telemetry.Add("Şaka siparişi");
             c.morale = Mathf.Max(0f, c.morale - 0.05f);
-            c.AddInbox($"#{o.id} şaka siparişiymiş, adreste kimse yoktu. Yol paran yine hesabına yazıldı.");
+            c.AddInbox(Dil.F("#{0} şaka siparişiymiş, adreste kimse yoktu. Yol paran yine hesabına yazıldı.", o.id));
             if (!adresler.Contains(o.customerTile))
             {
                 adresler.Add(o.customerTile);
                 if (adresler.Count > EnFazlaAdres) adresler.RemoveAt(0);
             }
-            EventManager.I.Notify($"#{o.id} şaka siparişiymiş: adreste kimse yok ({(o.cashPay ? "nakit ödenmedi" : "kart çalıntı çıktı")}). " +
-                                  $"Kayıp {Ft(kayip)}, {c.ShortName} boşuna gitti. " +
-                                  (KaraListe ? "Adres kara listeye alındı." : "Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez."));
+            EventManager.I.Notify(Dil.F("#{0} şaka siparişiymiş: adreste kimse yok ({1}). ", o.id, (o.cashPay ? Dil.L("nakit ödenmedi") : Dil.L("kart çalıntı çıktı"))) +
+                                  Dil.F("Kayıp {0}, {1} boşuna gitti. ", Ft(kayip), c.ShortName) +
+                                  (KaraListe ? Dil.L("Adres kara listeye alındı.") : Dil.L("Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.")));
         }
 
         // ================================================================== iade talebi
@@ -160,7 +160,7 @@ namespace KuryeTycoon
         {
             if (o == null || c == null || o.keptByCourier || o.sahte || o.dolap) return;
             // Soğuk gelen sıcak yemek: müşteri bazen haklı olarak iade ister (SicakYemek.cs)
-            if (o.deliveredCold && Random.value < SogukIadeIhtimali) { Talep(o, false, "soğuk geldi"); return; }
+            if (o.deliveredCold && Random.value < SogukIadeIhtimali) { Talep(o, false, Dil.L("soğuk geldi")); return; }
             float yalanP = 0.010f * (1f + un);
             float hakliP = 0.004f * (1f + (1f - c.care));
             float r = Random.value;
@@ -168,7 +168,7 @@ namespace KuryeTycoon
             if (r < yalanP) yalan = true;
             else if (r < yalanP + hakliP) yalan = false;
             else return;
-            Talep(o, yalan, yalan ? "gelmedi" : "eksik geldi");
+            Talep(o, yalan, yalan ? "gelmedi" : Dil.L("eksik geldi"));
         }
 
         public const float SogukIadeIhtimali = 0.15f;
@@ -189,18 +189,18 @@ namespace KuryeTycoon
             {
                 OdenenBugun++;
                 KayipBugun += tutar;
-                EconomyManager.I.Spend(tutar, $"İade #{o.id} (müşteri: \"{sebep}\")", ExpenseCategory.Iade);
+                EconomyManager.I.Spend(tutar, Dil.F("İade #{0} (müşteri: \"{1}\")", o.id, sebep), ExpenseCategory.Iade);
                 if (yalan) un = Mathf.Min(1.5f, un + (Politika == 0 ? 0.06f : 0.03f));
                 Telemetry.Add(yalan ? "İade: yalan talep ödendi" : "İade: haklı talep ödendi");
-                EventManager.I.NotifyQuiet($"#{o.id} müşterisi iade istedi (\"{sebep}\"), {Ft(tutar)} ödendi ({PolitikaAdlari[Politika]} politika).");
+                EventManager.I.NotifyQuiet(Dil.F("#{0} müşterisi iade istedi (\"{1}\"), {2} ödendi ({3} politika).", o.id, sebep, Ft(tutar), PolitikaAdlari[Politika]));
             }
             else
             {
                 ReddedilenBugun++;
                 Itibar.Iptal(yalan ? (Politika == 2 ? 0.5f : 0.3f) : 1f);   // haklı müşteri 1 yıldız; dolandırıcı bazen kötü yorum
                 Telemetry.Add(yalan ? "İade: yalan talep reddedildi" : "İade: haklı talep reddedildi");
-                EventManager.I.NotifyQuiet($"#{o.id} müşterisinin iade talebi (\"{sebep}\") reddedildi ({PolitikaAdlari[Politika]} politika)" +
-                                           (yalan ? "." : "; müşteri haklıydı ve kızdı (itibar düştü)."));
+                EventManager.I.NotifyQuiet(Dil.F("#{0} müşterisinin iade talebi (\"{1}\") reddedildi ({2} politika)", o.id, sebep, PolitikaAdlari[Politika]) +
+                                           (yalan ? "." : Dil.L("; müşteri haklıydı ve kızdı (itibar düştü).")));
             }
         }
     }

@@ -43,13 +43,13 @@ namespace KuryeTycoon
         // (Temettu). Tohum 10. → 14. gün; A 8 → 5 M, en erken 35. gün; B 32 → 20 M, 60. gün; C 100 → 60 M, 85. gün.
         public static readonly Tur[] Turlar =
         {
-            new Tur { ad = "Tohum yatırım", yatirimci = "Swan Angels", tutar = 1600000, pay = 0.12f, sure = 60,
+            new Tur { ad = Dil.L("Tohum yatırım"), yatirimci = Dil.L("Swan Angels"), tutar = 1600000, pay = 0.12f, sure = 60,
                       ilce = 2, teslimat = 150, abone = 0, enErkenGun = 14, enAzTeslimat = 80 },
-            new Tur { ad = "A serisi", yatirimci = "Northwind Ventures", tutar = 5000000, pay = 0.18f, sure = 90,
+            new Tur { ad = Dil.L("A serisi"), yatirimci = Dil.L("Northwind Ventures"), tutar = 5000000, pay = 0.18f, sure = 90,
                       ilce = 3, teslimat = 500, abone = 300, enErkenGun = 35, enAzTeslimat = 300 },
-            new Tur { ad = "B serisi", yatirimci = "Summit Capital", tutar = 20000000, pay = 0.20f, sure = 120,
+            new Tur { ad = Dil.L("B serisi"), yatirimci = Dil.L("Summit Capital"), tutar = 20000000, pay = 0.20f, sure = 120,
                       ilce = 4, teslimat = 1200, abone = 1500, enErkenGun = 60, enAzTeslimat = 700 },
-            new Tur { ad = "C serisi", yatirimci = "Euro Growth Partners", tutar = 60000000, pay = 0.20f, sure = 150,
+            new Tur { ad = Dil.L("C serisi"), yatirimci = Dil.L("Euro Growth Partners"), tutar = 60000000, pay = 0.20f, sure = 150,
                       ilce = 5, teslimat = 2500, abone = 5000, enErkenGun = 85, enAzTeslimat = 1100 },
         };
 
@@ -128,9 +128,9 @@ namespace KuryeTycoon
         public int KalanGun => hedefAktif ? Mathf.Max(0, hedefBitis - Gun) : 0;
 
         public string HedefMetni(Tur t) =>
-            (IlceHedefiVar ? $"{HedefIlce} açık bölge (şimdi {AcikIlce}) · " : "") +
-            $"günde {HedefTeslimat} teslimat (7 gün ort. {OrtTeslimat:0})" +
-            (HedefAbone > 0 ? $" · {HedefAbone} abone (şimdi {AboneSayisi})" : "");
+            (IlceHedefiVar ? Dil.F("{0} açık bölge (şimdi {1}) · ", HedefIlce, AcikIlce) : "") +
+            Dil.F("günde {0} teslimat (7 gün ort. {1:0})", HedefTeslimat, OrtTeslimat) +
+            (HedefAbone > 0 ? Dil.F(" · {0} abone (şimdi {1})", HedefAbone, AboneSayisi) : "");
 
         /// <summary>
         /// Temettü: yatırımcı payı (1 − kurucu payı) × TemettuOrani × dünkü faaliyet kârı. Geliştirme, bölge, sözleşme gibi tek
@@ -148,7 +148,7 @@ namespace KuryeTycoon
             if (faaliyet <= 0) return;
             long t = (long)(faaliyet * (1f - pay) * TemettuOrani);
             if (t < 1000) return;
-            em.Spend(t, "Yatırımcı temettüsü", ExpenseCategory.Diger);
+            em.Spend(t, Dil.L("Yatırımcı temettüsü"), ExpenseCategory.Diger);
             BugunTemettu = t;
             ToplamTemettu += t;
         }
@@ -166,10 +166,10 @@ namespace KuryeTycoon
                     kosul = 1.25f;
                     sonTeklifGunu = Gun;
                     CompanyProfile.AddReputation(0.05f);
-                    e.Push(new GameEvent($"{t.ad}: hedefler tutturuldu",
-                        $"{t.yatirimci} memnun: {HedefMetni(t)}. Basında \"hızlı büyüyen girişim\" haberleri çıktı (itibar +0,05). " +
-                        (SiradakiTur != null ? $"Sıradaki tur ({SiradakiTur.ad}) daha iyi koşullarla gelecek." : "Son tur da tamam; artık şirketi satmayı düşünebilirsin."))
-                        .Ozet("Payın", $"%{pay * 100f:0}", 0));
+                    e.Push(new GameEvent(Dil.F("{0}: hedefler tutturuldu", t.ad),
+                        Dil.F("{0} memnun: {1}. Basında \"hızlı büyüyen girişim\" haberleri çıktı (itibar +0,05). ", t.yatirimci, HedefMetni(t)) +
+                        (SiradakiTur != null ? Dil.F("Sıradaki tur ({0}) daha iyi koşullarla gelecek.", SiradakiTur.ad) : Dil.L("Son tur da tamam; artık şirketi satmayı düşünebilirsin.")))
+                        .Ozet(Dil.L("Payın"), $"%{pay * 100f:0}", 0));
                 }
                 else if (Gun > hedefBitis)
                 {
@@ -199,18 +199,18 @@ namespace KuryeTycoon
             long tutar = TeklifTutari(t);
             float p = TeklifPayi(t);
             long degerleme = (long)(tutar / p);
-            string kosulYazi = kosul > 1.01f ? " Önceki hedefleri tutturduğun için koşullar iyi." : kosul < 0.99f ? " Önceki hedefler tutmadığı için koşullar ağır." : "";
-            EventManager.I.Push(new GameEvent($"Yatırımcı teklifi: {t.ad}",
-                    $"{t.yatirimci}, {Ft(tutar)} karşılığında şirketin %{p * 100f:0} payını istiyor (şirket değerlemesi {Ft(degerleme)}).{kosulYazi}\n\n" +
-                    $"Şart: {t.sure} gün içinde {HedefMetni(t)}.\n" +
-                    $"Tutturursan sonraki tur daha iyi gelir; tutturamazsan yönetim kurulu baskısı başlar. " +
-                    $"Payın %{pay * 100f:0} → %{pay * (1f - p) * 100f:0} olur; şirketi satarken marka puanı sana düşen paydan hesaplanır. " +
-                    $"Yatırımcılar her gün faaliyet kârının, paylarının yarısı kadarını temettü olarak alır (kabul edersen kârın ~%{(1f - pay * (1f - p)) * TemettuOrani * 100f:0}'i).")
-                .Ozet("Yatırım", Ft(tutar), 1)
-                .Ozet("Verilen pay", $"%{p * 100f:0}", 3)
-                .Ozet("Süre", $"{t.sure} gün")
-                .Add("Kabul et", () => Kabul(no))
-                .Add("Reddet (bir ay sonra tekrar sorulur)", () => { teklifTur = -1; ret++; sonTeklifGunu = Gun; }));
+            string kosulYazi = kosul > 1.01f ? Dil.L(" Önceki hedefleri tutturduğun için koşullar iyi.") : kosul < 0.99f ? Dil.L(" Önceki hedefler tutmadığı için koşullar ağır.") : "";
+            EventManager.I.Push(new GameEvent(Dil.F("Yatırımcı teklifi: {0}", t.ad),
+                    Dil.F("{0}, {1} karşılığında şirketin %{2:0} payını istiyor (şirket değerlemesi {3}).{4}\n\n", t.yatirimci, Ft(tutar), p * 100f, Ft(degerleme), kosulYazi) +
+                    Dil.F("Şart: {0} gün içinde {1}.\n", t.sure, HedefMetni(t)) +
+                    Dil.L("Tutturursan sonraki tur daha iyi gelir; tutturamazsan yönetim kurulu baskısı başlar. ") +
+                    Dil.F("Payın %{0:0} → %{1:0} olur; şirketi satarken marka puanı sana düşen paydan hesaplanır. ", pay * 100f, pay * (1f - p) * 100f) +
+                    Dil.F("Yatırımcılar her gün faaliyet kârının, paylarının yarısı kadarını temettü olarak alır (kabul edersen kârın ~%{0:0}'i).", (1f - pay * (1f - p)) * TemettuOrani * 100f))
+                .Ozet(Dil.L("Yatırım"), Ft(tutar), 1)
+                .Ozet(Dil.L("Verilen pay"), $"%{p * 100f:0}", 3)
+                .Ozet(Dil.L("Süre"), Dil.F("{0} gün", t.sure))
+                .Add(Dil.L("Kabul et"), () => Kabul(no))
+                .Add(Dil.L("Reddet (bir ay sonra tekrar sorulur)"), () => { teklifTur = -1; ret++; sonTeklifGunu = Gun; }));
         }
 
         void Kabul(int no)
@@ -219,7 +219,7 @@ namespace KuryeTycoon
             long tutar = TeklifTutari(t);
             float p = TeklifPayi(t);
             teklifTur = -1;
-            EconomyManager.I.AddSermaye(tutar, $"Yatırım: {t.ad} ({t.yatirimci})");
+            EconomyManager.I.AddSermaye(tutar, Dil.F("Yatırım: {0} ({1})", t.ad, t.yatirimci));
             toplamYatirim += tutar;
             pay *= 1f - p;
             tamamlanan = no + 1;
@@ -227,21 +227,21 @@ namespace KuryeTycoon
             hedefBitis = Gun + t.sure;
             kosul = 1f;
             ret = 0;
-            EventManager.I.Notify($"{t.ad}: {Ft(tutar)} kasaya girdi. Payın %{pay * 100f:0}. Hedef {t.sure} gün: {HedefMetni(t)}.");
+            EventManager.I.Notify(Dil.F("{0}: {1} kasaya girdi. Payın %{2:0}. Hedef {3} gün: {4}.", t.ad, Ft(tutar), pay * 100f, t.sure, HedefMetni(t)));
         }
 
         void YonetimKurulu(Tur t)
         {
-            EventManager.I.Push(new GameEvent("Yönetim kurulu baskısı",
-                    $"{t?.ad} hedefleri süresinde tutmadı: {(t != null ? HedefMetni(t) : "")}. {t?.yatirimci} yönetim kurulunda hesap soruyor. " +
-                    "Sonraki yatırım turu daha ağır koşullarla gelecek. Şimdi bir taviz vermen gerekiyor.")
-                .Add("Masrafları kıs: yoğun saat primleri kapanır, kurye morali düşer", () =>
+            EventManager.I.Push(new GameEvent(Dil.L("Yönetim kurulu baskısı"),
+                    Dil.F("{0} hedefleri süresinde tutmadı: {1}. {2} yönetim kurulunda hesap soruyor. ", t?.ad, (t != null ? HedefMetni(t) : ""), t?.yatirimci) +
+                    Dil.L("Sonraki yatırım turu daha ağır koşullarla gelecek. Şimdi bir taviz vermen gerekiyor."))
+                .Add(Dil.L("Masrafları kıs: yoğun saat primleri kapanır, kurye morali düşer"), () =>
                 {
                     var c = CampaignManager.I;
                     if (c != null) { c.aksamPrimi = false; c.oglePrimi = false; }
                     if (CourierManager.I != null) foreach (var k in CourierManager.I.Couriers) k.morale = Mathf.Clamp01(k.morale - 0.06f);
                 })
-                .Add("Kurucu payından %3 ver", () => pay = Mathf.Max(0.05f, pay - 0.03f)));
+                .Add(Dil.L("Kurucu payından %3 ver"), () => pay = Mathf.Max(0.05f, pay - 0.03f)));
         }
 
         /// <summary>Finans ve ağaçta gösterilen kısa durum.</summary>
@@ -250,11 +250,11 @@ namespace KuryeTycoon
             get
             {
                 if (hedefAktif && AktifTur != null)
-                    return $"{AktifTur.ad} hedefi · {KalanGun} gün kaldı · {HedefMetni(AktifTur)}";
-                if (teklifTur >= 0) return $"{Turlar[teklifTur].ad} teklifi cevap bekliyor";
+                    return Dil.F("{0} hedefi · {1} gün kaldı · {2}", AktifTur.ad, KalanGun, HedefMetni(AktifTur));
+                if (teklifTur >= 0) return Dil.F("{0} teklifi cevap bekliyor", Turlar[teklifTur].ad);
                 var s = SiradakiTur;
-                if (s == null) return "Bütün turlar tamam";
-                return $"Sıradaki: {s.ad} (günde {s.enAzTeslimat}+ teslimat" + (s.enErkenGun > 0 ? $", {s.enErkenGun}. günden sonra)" : ")");
+                if (s == null) return Dil.L("Bütün turlar tamam");
+                return Dil.F("Sıradaki: {0} (günde {1}+ teslimat", s.ad, s.enAzTeslimat) + (s.enErkenGun > 0 ? Dil.F(", {0}. günden sonra)", s.enErkenGun) : ")");
             }
         }
 

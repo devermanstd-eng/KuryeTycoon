@@ -38,12 +38,12 @@ namespace KuryeTycoon
             kurTecrube = U.El(ust, "kurulum-kutu");
             var bas = U.Gecirgen(kurTecrube, "kurulum-tecrube-bas");
             U.Simge(bas, Icons.Kind.Star, Color.white, 22f);
-            U.Kalin(bas, "TECRÜBE", "masa-etiket", "kurulum-tecrube-etiket");
+            U.Kalin(bas, Dil.L("TECRÜBE"), "masa-etiket", "kurulum-tecrube-etiket");
             kurTecrubePuan = U.Kalin(bas, "", "kurulum-tecrube-puan");
-            U.Yazi(bas, "harcanabilir puan", "kurulum-tecrube-birim");
+            U.Yazi(bas, Dil.L("harcanabilir puan"), "kurulum-tecrube-birim");
             kurTecrubeOzet = U.Yazi(kurTecrube, "", "kurulum-not");
             kurTecrubeMarka = U.Yazi(kurTecrube, "", "kurulum-not");
-            KurVurguDugme(kurTecrube, "Rozet panosunu aç", null, () => { panoAcik = true; panoSifirlaOnay = false; }, false,
+            KurVurguDugme(kurTecrube, Dil.L("Rozet panosunu aç"), null, () => { panoAcik = true; panoSifirlaOnay = false; }, false,
                           "kurulum-dg", "kurulum-tam");
         }
 
@@ -56,14 +56,14 @@ namespace KuryeTycoon
             U.Goster(kurTecrube, goster);
             if (!goster) return;
             U.Metin(kurTecrubePuan, v.puan.ToString());
-            U.Metin(kurTecrubeOzet, $"{v.dongu}. döngü · bugüne kadar faturalara {Ft(v.toplamOdenen)} ödedin" +
-                                    (v.enIleriFatura > 0 ? $" · en iyi döngüde {v.enIleriFatura} fatura" : "") +
-                                    (v.ozgurluk ? " · özgürlüğe ulaştın" : "") + ". Faturaya ödenen her 50 € = 1 puan.");
+            U.Metin(kurTecrubeOzet, Dil.F("{0}. döngü · bugüne kadar faturalara {1} ödedin", v.dongu, Ft(v.toplamOdenen)) +
+                                    (v.enIleriFatura > 0 ? Dil.F(" · en iyi döngüde {0} fatura", v.enIleriFatura) : "") +
+                                    (v.ozgurluk ? Dil.L(" · özgürlüğe ulaştın") : "") + Dil.L(". Faturaya ödenen her 50 € = 1 puan."));
             bool marka = Marka.Veri.satilan > 0;
             U.Goster(kurTecrubeMarka, marka);
             if (marka)
-                U.Metin(kurTecrubeMarka, $"{Marka.Veri.satilan} şirket sattın: yeni Klasik oyun {Marka.Sehirler[Marka.SiradakiSehir]} şehrinde kurulur; " +
-                                         $"komisyon geliri kalıcı ×{Marka.GelirCarpani:0.00}.");
+                U.Metin(kurTecrubeMarka, Dil.F("{0} şirket sattın: yeni Klasik oyun {1} şehrinde kurulur; ", Marka.Veri.satilan, Marka.Sehirler[Marka.SiradakiSehir]) +
+                                         Dil.F("komisyon geliri kalıcı ×{0:0.00}.", Marka.GelirCarpani));
         }
 
         /// <summary>KurulumGuncelle'den her kare.</summary>
@@ -117,23 +117,23 @@ namespace KuryeTycoon
             // Üst: başlık ve harcanabilir puan
             var ust = U.Gecirgen(panoPerde, "pano-ust");
             // u90: geri düğmesi (Esc de kapatır: GameUI.OnGUI)
-            var geri = U.Dugme(ust, "← Geri", () => { panoAcik = false; panoSifirlaOnay = false; }, "pano-geri");
-            geri.tooltip = "Geri dön (Esc)";
+            var geri = U.Dugme(ust, Dil.L("← Geri"), () => { panoAcik = false; panoSifirlaOnay = false; }, "pano-geri");
+            geri.tooltip = Dil.L("Geri dön (Esc)");
             var basliklar = U.Gecirgen(ust, "kolon");
-            U.Kalin(basliklar, $"Rozet panosu · {Tecrube.Yuva + 1}. yuva", "pano-baslik");   // u98: her yuvanın kendi tecrübesi
-            U.Yazi(basliklar, "Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır.", "pano-baslik-alt");
+            U.Kalin(basliklar, Dil.F("Rozet panosu · {0}. yuva", Tecrube.Yuva + 1), "pano-baslik");   // u98: her yuvanın kendi tecrübesi
+            U.Yazi(basliklar, Dil.L("Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır."), "pano-baslik-alt");
             // u133: iflastan gelindiyse batma nedeni ve bir öneri (IflasAkisi)
             var iflas = IflasAkisi.Son;
             if (iflas != null)
             {
                 var (oneriAd, oneriNeden) = IflasAkisi.Oneri();
-                string satir = $"Seni batıran: {iflas.neden}." + (oneriAd.Length > 0 ? $" Önerilen: {oneriAd} ({oneriNeden})." : "");
+                string satir = Dil.F("Seni batıran: {0}.", iflas.neden) + (oneriAd.Length > 0 ? Dil.F(" Önerilen: {0} ({1}).", oneriAd, oneriNeden) : "");
                 U.Renk(U.Kalin(basliklar, satir, "pano-baslik-alt"), U.Hardal);
             }
             var hap = U.Gecirgen(ust, "masa-hap", "pano-hap");
             U.Simge(hap, Icons.Kind.Star, Color.white, 22f);
             U.Kalin(hap, v.puan.ToString(), "masa-hap-yazi");
-            U.Yazi(hap, "harcanabilir puan", "masa-hap-alt");
+            U.Yazi(hap, Dil.L("harcanabilir puan"), "masa-hap-alt");
 
             var orta = U.Gecirgen(panoPerde, "pano-orta");
             var pano = U.El(orta, "modal-kart", "pano");
@@ -151,7 +151,7 @@ namespace KuryeTycoon
                 rozetSayi++;
                 if (v.rozet[i]) rozetAlinan++;
             }
-            PanoBolum(kay, "Rozetler", $"{rozetAlinan} / {rozetSayi}", "Tek seferlik, kalıcı. Klasik oyunda etkili.");
+            PanoBolum(kay, Dil.L("Rozetler"), $"{rozetAlinan} / {rozetSayi}", Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."));
             var izgara = U.Gecirgen(kay, "pano-izgara");
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
             {
@@ -164,7 +164,7 @@ namespace KuryeTycoon
                          bedel, alindi, v.puan >= bedel, -1, 0, () => Tecrube.RozetAl(rr));
             }
 
-            PanoBolum(kay, "Marka geliştirmeleri", null, "Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.");
+            PanoBolum(kay, Dil.L("Marka geliştirmeleri"), null, Dil.L("Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır."));
             var izgara2 = U.Gecirgen(kay, "pano-izgara");
             foreach (MarkaPerk p in Enum.GetValues(typeof(MarkaPerk)))
             {
@@ -173,30 +173,30 @@ namespace KuryeTycoon
                 bool dolu = lv >= maks;
                 long bedel = dolu ? 0 : Tecrube.PerkBedeli(p);
                 var pp = p;
-                string etki = dolu ? Marka.PerkEtkisi(p, lv) : (lv > 0 ? $"Şimdi: {Marka.PerkEtkisi(p, lv)}\nSonraki: " : "") + Marka.PerkEtkisi(p, lv + 1);
+                string etki = dolu ? Marka.PerkEtkisi(p, lv) : (lv > 0 ? Dil.F("Şimdi: {0}\nSonraki: ", Marka.PerkEtkisi(p, lv)) : "") + Marka.PerkEtkisi(p, lv + 1);
                 PanoKaro(izgara2, PerkSimgeleri[pi % PerkSimgeleri.Length], Marka.PerkAdlari[pi], etki,
                          bedel, dolu, !dolu && v.puan >= bedel, lv, maks, () => Tecrube.PerkAl(pp));
             }
 
             // Sağ: nasıl çalışır ve sayılar
             var bilgi = U.Gecirgen(orta, "modal-kart", "pano-bilgi");
-            U.Kalin(bilgi, "Nasıl çalışır?", "pano-bilgi-baslik");
-            U.Yazi(bilgi, "Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; " +
-                          "iflas ya da şirket satışıyla döngü bitince kalıcı olur. Burada rozetlere ve marka geliştirmelerine harca: " +
-                          "her yeni şirket daha güçlü başlar.", "pano-bilgi-yazi");
+            U.Kalin(bilgi, Dil.L("Nasıl çalışır?"), "pano-bilgi-baslik");
+            U.Yazi(bilgi, Dil.L("Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; ") +
+                          Dil.L("iflas ya da şirket satışıyla döngü bitince kalıcı olur. Burada rozetlere ve marka geliştirmelerine harca: ") +
+                          Dil.L("her yeni şirket daha güçlü başlar."), "pano-bilgi-yazi");
             U.Gecirgen(bilgi, "masa-ayrac");
-            PanoSatir(bilgi, "Döngü", $"{v.dongu}.");
-            PanoSatir(bilgi, "İflas", v.iflas.ToString());
-            PanoSatir(bilgi, "Toplam kazanılan", $"{v.toplamPuan} puan");
-            PanoSatir(bilgi, "Harcanan", $"{Tecrube.Harcanan} puan");
-            PanoSatir(bilgi, "Faturalara ödenen", Ft(v.toplamOdenen));
-            if (v.enIleriFatura > 0) PanoSatir(bilgi, "En iyi döngü", $"{v.enIleriFatura} fatura");
+            PanoSatir(bilgi, Dil.L("Döngü"), $"{v.dongu}.");
+            PanoSatir(bilgi, Dil.L("İflas"), v.iflas.ToString());
+            PanoSatir(bilgi, Dil.L("Toplam kazanılan"), $"{v.toplamPuan} puan");
+            PanoSatir(bilgi, Dil.L("Harcanan"), $"{Tecrube.Harcanan} puan");
+            PanoSatir(bilgi, Dil.L("Faturalara ödenen"), Ft(v.toplamOdenen));
+            if (v.enIleriFatura > 0) PanoSatir(bilgi, Dil.L("En iyi döngü"), $"{v.enIleriFatura} fatura");
 
             // Alt: solda geri al (iki tıkla), sağda kuruluma geç
             var alt = U.Gecirgen(panoPerde, "pano-alt");
             long harcanan = Tecrube.Harcanan;
-            var sifirla = MasaDugme(alt, panoSifirlaOnay ? "Emin misin?" : "Puanları geri al",
-                                    panoSifirlaOnay ? $"+{harcanan} puan geri gelir" : "rozetler ve geliştirmeler sıfırlanır",
+            var sifirla = MasaDugme(alt, panoSifirlaOnay ? Dil.L("Emin misin?") : Dil.L("Puanları geri al"),
+                                    panoSifirlaOnay ? Dil.F("+{0} puan geri gelir", harcanan) : Dil.L("rozetler ve geliştirmeler sıfırlanır"),
                                     () =>
                                     {
                                         if (!MasaTikSerbest()) return;
@@ -209,8 +209,8 @@ namespace KuryeTycoon
             if (IflasAkisi.Son != null)
             {
                 // u133: iflas akışının 4. adımı. Aynı ad, renk ve ayarlarla tek tıkla yeni şirket; ya da kurulum ekranında değiştir.
-                MasaDugme(alt, "Adı ve rengi değiştir", "kurulum ekranı", () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; });
-                MasaDugme(alt, "Hemen başla", $"{companyName} · {v.dongu}. döngü", () =>
+                MasaDugme(alt, Dil.L("Adı ve rengi değiştir"), Dil.L("kurulum ekranı"), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; });
+                MasaDugme(alt, Dil.L("Hemen başla"), Dil.F("{0} · {1}. döngü", companyName, v.dongu), () =>
                 {
                     if (!MasaTikSerbest()) return;
                     panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva;
@@ -218,7 +218,7 @@ namespace KuryeTycoon
                 }, "vurgu");
             }
             else
-                MasaDugme(alt, "Şirketi kurmaya geç", $"{v.dongu}. döngü", () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
+                MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
 
             // Bilgi kartı (üstüne gelince)
             panoIpucu = U.Gecirgen(panoPerde, "pano-ipucu");
@@ -265,7 +265,7 @@ namespace KuryeTycoon
             U.Kalin(karo, ad, "pano-karo-ad");
             if (seviye >= 0 && maks > 0) U.Seviyeler(karo, seviye, maks, MasaVurgu).AddToClassList("pano-seviye");
             var by = U.Gecirgen(karo, "pano-bedel");
-            if (alindi) U.Kalin(by, seviye < 0 ? "✓ Alındı" : "✓ En üst seviye", "pano-bedel-yazi", "iyi");
+            if (alindi) U.Kalin(by, seviye < 0 ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye"), "pano-bedel-yazi", "iyi");
             else
             {
                 U.Simge(by, Icons.Kind.Star, Color.white, 14f);
@@ -277,10 +277,10 @@ namespace KuryeTycoon
                 if (panoIpucu == null) return;
                 U.Metin(panoIpucuAd, ad);
                 U.Metin(panoIpucuEtki, Buyut(etki));
-                if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? "Alındı" : "En üst seviye"); U.Renk(panoIpucuBedel, U.Iyi); }
+                if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? Dil.L("Alındı") : Dil.L("En üst seviye")); U.Renk(panoIpucuBedel, U.Iyi); }
                 else
                 {
-                    U.Metin(panoIpucuBedel, alinir ? $"{bedel} puan · tıkla, al" : $"{bedel} puan · puanın yetmiyor");
+                    U.Metin(panoIpucuBedel, alinir ? Dil.F("{0} puan · tıkla, al", bedel) : Dil.F("{0} puan · puanın yetmiyor", bedel));
                     U.Renk(panoIpucuBedel, alinir ? U.Hardal : U.Kotu);
                 }
                 var r = karo.worldBound;

@@ -121,7 +121,7 @@ namespace KuryeTycoon
         // ---------- CSV ----------
 
         const string Header =
-            "gun;tarih;teslimat;iptal;kacan;gelir;gider;teslimat_kari;net_kar;kurye_odemesi;ekipman;maaslar;kasa;serbest_kasa;itibar;kurye;sozlesmeli_dukkan;bolge";
+            Dil.L("gun;tarih;teslimat;iptal;kacan;gelir;gider;teslimat_kari;net_kar;kurye_odemesi;ekipman;maaslar;kasa;serbest_kasa;itibar;kurye;sozlesmeli_dukkan;bolge");
 
         static string Row(DayRecord d) =>
             string.Join(";", new[]

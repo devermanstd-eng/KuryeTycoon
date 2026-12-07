@@ -9,8 +9,8 @@ namespace KuryeTycoon
     public class PeriodStats
     {
         public static readonly string[] CategoryNames =
-            { "Ofis kirası", "Ekipman", "Sözleşmeler", "Yeni bölge", "İade / tazminat", "Kaza desteği", "Reklam", "Diğer", "Vergi ve harçlar", "Personel maaşları", "Geliştirmeler", "Market stoku",
-              "İşletme giderleri" };
+            { Dil.L("Ofis kirası"), Dil.L("Ekipman"), Dil.L("Sözleşmeler"), Dil.L("Yeni bölge"), Dil.L("İade / tazminat"), Dil.L("Kaza desteği"), Dil.L("Reklam"), Dil.L("Diğer"), Dil.L("Vergi ve harçlar"), Dil.L("Personel maaşları"), Dil.L("Geliştirmeler"), Dil.L("Market stoku"),
+              Dil.L("İşletme giderleri") };
 
         public long commission;     // dükkan komisyonları
         public long fees;           // müşteriden alınan teslimat ücretleri
@@ -308,8 +308,8 @@ namespace KuryeTycoon
             if (o.boostPay > 0 && !kurucu) CampaignManager.I.RegisterBoostPaid(o.boostPay);
 
             int profit = o.Profit;
-            string boost = o.boostPay > 0 ? $", boost {Ft(o.boostPay)}" : "";
-            Log($"#{o.id} teslim ({GameData.KmText(o.distance)}): gelir {Ft(o.CompanyIncome)}, kurye {Ft(o.courierPay)}{boost}, kâr {Ft(profit)}");
+            string boost = o.boostPay > 0 ? Dil.F(", boost {0}", Ft(o.boostPay)) : "";
+            Log(Dil.F("#{0} teslim ({1}): gelir {2}, kurye {3}{4}, kâr {5}", o.id, GameData.KmText(o.distance), Ft(o.CompanyIncome), Ft(o.courierPay), boost, Ft(profit)));
             OzelSiparisler.Teslim(o);   // u80: özel sipariş geç kaldıysa ek ücret iadesi
             CheckBankruptcy();
         }
@@ -327,8 +327,8 @@ namespace KuryeTycoon
         {
             if (FreeCash < amount)
             {
-                EventManager.I.Notify($"Yapılamadı: {label} ({Ft(amount)}). Serbest kasa {Ft(FreeCash)} — kasadaki paranın " +
-                                      $"{Ft(money - FreeCash)}'ı kuryelerin hakedişi, onlara ödenecek.");
+                EventManager.I.Notify(Dil.F("Yapılamadı: {0} ({1}). Serbest kasa {2} — kasadaki paranın ", label, Ft(amount), Ft(FreeCash)) +
+                                      Dil.F("{0}'ı kuryelerin hakedişi, onlara ödenecek.", Ft(money - FreeCash)));
                 return false;
             }
             Spend(amount, label, category);
@@ -354,7 +354,7 @@ namespace KuryeTycoon
             money += amount;
             Year.sermaye += amount;
             Today.sermaye += amount;
-            Log($"+{Ft(amount)} {label} (sermaye)");
+            Log(Dil.F("+{0} {1} (sermaye)", Ft(amount), label));
         }
 
         public void Spend(long amount, string label, ExpenseCategory category = ExpenseCategory.Diger)
@@ -365,7 +365,7 @@ namespace KuryeTycoon
                 // (kâr, vergi, raporlar aynı) ama kasadan şimdi çıkmaz: haftalık işletme faturasında birikir (Faturalar.GiderBiriktir)
                 Year.byCategory[(int)category] += amount;
                 Today.byCategory[(int)category] += amount;
-                Log($"{Ft(amount)} {label} (işletme faturasına)");
+                Log(Dil.F("{0} {1} (işletme faturasına)", Ft(amount), label));
                 Faturalar.I.GiderBiriktir(amount, label);
                 return;
             }
@@ -393,12 +393,12 @@ namespace KuryeTycoon
             if (c.depositPaid) return;
             c.depositPaid = true;
             c.depositDay = GameClock.I.Day;
-            c.AddInbox($"Ekipman depozitosu {Ft(GameData.DepositAmount)} hesabından kesildi. Ekipmanı iade edince geri ödenir.");
+            c.AddInbox(Dil.F("Ekipman depozitosu {0} hesabından kesildi. Ekipmanı iade edince geri ödenir.", Ft(GameData.DepositAmount)));
             c.balance -= GameData.DepositAmount;          // kuryenin hesabından kesilir
             Today.depositNet += GameData.DepositAmount;
             depositsHeld += GameData.DepositAmount;
-            Log($"+{Ft(GameData.DepositAmount)} ekipman depozitosu: {c.courierName} (iade borcu)");
-            EventManager.I.Notify($"{c.courierName} {Ft(GameData.DepositThreshold)} kazanca ulaştı, {Ft(GameData.DepositAmount)} ekipman depozitosu kesildi.");
+            Log(Dil.F("+{0} ekipman depozitosu: {1} (iade borcu)", Ft(GameData.DepositAmount), c.courierName));
+            EventManager.I.Notify(Dil.F("{0} {1} kazanca ulaştı, {2} ekipman depozitosu kesildi.", c.courierName, Ft(GameData.DepositThreshold), Ft(GameData.DepositAmount)));
         }
 
         public void RefundDeposit(Courier c)
@@ -406,7 +406,7 @@ namespace KuryeTycoon
             money -= GameData.DepositAmount;
             Today.depositNet -= GameData.DepositAmount;
             depositsHeld -= GameData.DepositAmount;
-            Log($"−{Ft(GameData.DepositAmount)} depozito iadesi: {c.courierName}");
+            Log(Dil.F("−{0} depozito iadesi: {1}", Ft(GameData.DepositAmount), c.courierName));
             CheckBankruptcy();
         }
 
@@ -421,8 +421,8 @@ namespace KuryeTycoon
             if (c.depositDay < 0) c.depositDay = GameClock.I.Day;
             Today.depositNet += amt;
             depositsHeld += amt;
-            Log($"+{Ft(amt)} ekipman depozitosu: {c.courierName} (iade borcu)");
-            c.AddInbox($"Ekipman depozitosu: {Ft(amt)} kazancından kesildi" + (c.depositOwed > 0 ? $", kalan {Ft(c.depositOwed)}." : ". Depozito tamamlandı."));
+            Log(Dil.F("+{0} ekipman depozitosu: {1} (iade borcu)", Ft(amt), c.courierName));
+            c.AddInbox(Dil.F("Ekipman depozitosu: {0} kazancından kesildi", Ft(amt)) + (c.depositOwed > 0 ? Dil.F(", kalan {0}.", Ft(c.depositOwed)) : Dil.L(". Depozito tamamlandı.")));
         }
 
         /// <summary>Ekipmanı iade eden kuryeye kesilmiş depozitosu geri ödenir.</summary>
@@ -434,7 +434,7 @@ namespace KuryeTycoon
             Today.depositNet -= amt;
             depositsHeld -= amt;
             c.depositPaidTotal = 0;
-            Log($"−{Ft(amt)} depozito iadesi: {c.courierName}");
+            Log(Dil.F("−{0} depozito iadesi: {1}", Ft(amt), c.courierName));
         }
 
         /// <summary>Ekipmanı iade etmeyen kuryenin kesilmiş depozitosu şirkete gelir olarak kalır.</summary>
@@ -446,7 +446,7 @@ namespace KuryeTycoon
             Year.otherIncome += amt;
             Today.otherIncome += amt;
             c.depositPaidTotal = 0;
-            Log($"İade edilmeyen ekipman: {c.courierName} depozitosu gelire geçti ({Ft(amt)})");
+            Log(Dil.F("İade edilmeyen ekipman: {0} depozitosu gelire geçti ({1})", c.courierName, Ft(amt)));
         }
 
         /// <summary>Ekipmanı iade etmeyen kuryenin depozitosu şirkete gelir olarak kalır.</summary>
@@ -455,7 +455,7 @@ namespace KuryeTycoon
             depositsHeld -= GameData.DepositAmount;
             Year.otherIncome += GameData.DepositAmount;
             Today.otherIncome += GameData.DepositAmount;
-            Log($"İade edilmeyen ekipman: {c.courierName} depozitosu gelire geçti ({Ft(GameData.DepositAmount)})");
+            Log(Dil.F("İade edilmeyen ekipman: {0} depozitosu gelire geçti ({1})", c.courierName, Ft(GameData.DepositAmount)));
         }
 
         // ---------- Kurye hesapları: kesim, erken ödeme, nakit ----------
@@ -521,8 +521,8 @@ namespace KuryeTycoon
             }
             if (n > 0)
             {
-                Log($"Hesap kesimi: {n} kurye, {Ft(total)} (1–2 iş günü içinde ödenecek)");
-                EventManager.I.Notify($"Kurye hesapları kesildi: {n} kurye, toplam {Ft(total)}. 1–2 iş günü içinde hesaplarına yatacak.");
+                Log(Dil.F("Hesap kesimi: {0} kurye, {1} (1–2 iş günü içinde ödenecek)", n, Ft(total)));
+                EventManager.I.Notify(Dil.F("Kurye hesapları kesildi: {0} kurye, toplam {1}. 1–2 iş günü içinde hesaplarına yatacak.", n, Ft(total)));
             }
         }
 
@@ -532,10 +532,10 @@ namespace KuryeTycoon
             if (amount <= 0) return;
             c.balance -= amount;
             c.earlyPayouts++;
-            c.AddInbox($"Erken ödeme talebin alındı: {Ft(amount)} (2–3 iş günü).");
+            c.AddInbox(Dil.F("Erken ödeme talebin alındı: {0} (2–3 iş günü).", Ft(amount)));
             c.earlyPayoutTotal += amount;
             SchedulePayout(c, amount, true);
-            EventManager.I.Notify($"{c.ShortName} erken ödeme istedi: {Ft(amount)} (hesabının %80'i, 2–3 iş günü içinde).");
+            EventManager.I.Notify(Dil.F("{0} erken ödeme istedi: {1} (hesabının %80'i, 2–3 iş günü içinde).", c.ShortName, Ft(amount)));
         }
 
         void ProcessPayouts()
@@ -552,7 +552,7 @@ namespace KuryeTycoon
                 n++;
                 Payouts.RemoveAt(i);
             }
-            if (n > 0) EventManager.I.Notify($"Kuryelerin hesabına {Ft(total)} yatırıldı ({n} ödeme).");
+            if (n > 0) EventManager.I.Notify(Dil.F("Kuryelerin hesabına {0} yatırıldı ({1} ödeme).", Ft(total), n));
         }
 
         void PayOut(Payout p)
@@ -561,7 +561,7 @@ namespace KuryeTycoon
             Year.payoutsPaid += p.amount;
             Today.payoutsPaid += p.amount;
             if (p.courier != null) p.courier.OnPaid(p.amount);
-            Log($"−{Ft(p.amount)} kurye ödemesi{(p.early ? " (erken)" : "")}: {p.courierName}");
+            Log(Dil.F("−{0} kurye ödemesi{1}: {2}", Ft(p.amount), (p.early ? Dil.L(" (erken)") : ""), p.courierName));
             CheckBankruptcy();
         }
 
@@ -571,7 +571,7 @@ namespace KuryeTycoon
             c.balance -= amount;
             c.cashHeld -= amount;
             c.keepCashTotal += amount;
-            Log($"Keep cash: {c.courierName} {Ft(amount)} nakdi hesabından mahsup etti");
+            Log(Dil.F("Keep cash: {0} {1} nakdi hesabından mahsup etti", c.courierName, Ft(amount)));
         }
 
         /// <summary>Offload: kurye nakdi kendi kartıyla şirkete öder.</summary>
@@ -583,7 +583,7 @@ namespace KuryeTycoon
             money += amount;
             Year.cashCollected += amount;
             Today.cashCollected += amount;
-            Log($"+{Ft(amount)} offload: {c.courierName} nakit borcunu ödedi");
+            Log(Dil.F("+{0} offload: {1} nakit borcunu ödedi", Ft(amount), c.courierName));
         }
 
         /// <summary>Ayrılan kurye: nakit mahsup/tahsil, bekleyen ve kalan hakedişler hemen ödenir.</summary>
@@ -688,7 +688,7 @@ namespace KuryeTycoon
             c.balance -= amount;
             Year.otherIncome += amount;
             Today.otherIncome += amount;
-            Log($"+{Ft(amount)} {label} (kurye hesabından kesildi)");
+            Log(Dil.F("+{0} {1} (kurye hesabından kesildi)", Ft(amount), label));
         }
 
         // ---------- Sigorta ortaklığı ----------
@@ -707,14 +707,14 @@ namespace KuryeTycoon
 
         public static readonly InsurancePlan[] InsurancePlans =
         {
-            new InsurancePlan { name = "Anlaşma yok", premium = 2500, commission = 0f, buyMultiplier = 1f,
-                desc = "Kuryeler isterse sigortayı kendileri dışarıdan yaptırır. Şirket bundan kazanmaz." },
-            new InsurancePlan { name = "Kalkan Sigorta · Ekonomik", premium = 1800, commission = 0.10f, buyMultiplier = 1.5f,
-                desc = "Ucuz prim: daha çok kurye yaptırır, komisyon düşük." },
-            new InsurancePlan { name = "Kalkan Sigorta · Standart", premium = 2500, commission = 0.18f, buyMultiplier = 1.1f,
-                desc = "Dengeli prim ve komisyon." },
-            new InsurancePlan { name = "Kalkan Sigorta · Plus", premium = 3400, commission = 0.28f, buyMultiplier = 0.65f, accidentDaysSaved = 1,
-                desc = "Pahalı ama kapsamlı: kazada kurye 1 gün erken döner. Daha az kurye yaptırır, komisyon yüksek." },
+            new InsurancePlan { name = Dil.L("Anlaşma yok"), premium = 2500, commission = 0f, buyMultiplier = 1f,
+                desc = Dil.L("Kuryeler isterse sigortayı kendileri dışarıdan yaptırır. Şirket bundan kazanmaz.") },
+            new InsurancePlan { name = Dil.L("Kalkan Sigorta · Ekonomik"), premium = 1800, commission = 0.10f, buyMultiplier = 1.5f,
+                desc = Dil.L("Ucuz prim: daha çok kurye yaptırır, komisyon düşük.") },
+            new InsurancePlan { name = Dil.L("Kalkan Sigorta · Standart"), premium = 2500, commission = 0.18f, buyMultiplier = 1.1f,
+                desc = Dil.L("Dengeli prim ve komisyon.") },
+            new InsurancePlan { name = Dil.L("Kalkan Sigorta · Plus"), premium = 3400, commission = 0.28f, buyMultiplier = 0.65f, accidentDaysSaved = 1,
+                desc = Dil.L("Pahalı ama kapsamlı: kazada kurye 1 gün erken döner. Daha az kurye yaptırır, komisyon yüksek.") },
         };
 
         public int insurancePlan;
@@ -739,9 +739,9 @@ namespace KuryeTycoon
                 else moved++;
             }
             EventManager.I.Notify(insurancePlan == 0
-                ? "Sigorta anlaşması bitti. Kuryeler sigortalarını kendi sürdürecek."
-                : $"Sigorta anlaşması: {Plan.name} (haftalık prim {Ft(Plan.premium)}, şirket payı %{Plan.commission * 100f:0})." +
-                  (moved > 0 ? $" {moved} kuryenin poliçesi yeni plana geçti." : ""));
+                ? Dil.L("Sigorta anlaşması bitti. Kuryeler sigortalarını kendi sürdürecek.")
+                : Dil.F("Sigorta anlaşması: {0} (haftalık prim {1}, şirket payı %{2:0}).", Plan.name, Ft(Plan.premium), Plan.commission * 100f) +
+                  (moved > 0 ? Dil.F(" {0} kuryenin poliçesi yeni plana geçti.", moved) : ""));
         }
 
         /// <summary>Kurye haftalık primi şirket üzerinden ödedi: komisyon şirkete gelir yazılır.</summary>
@@ -754,7 +754,7 @@ namespace KuryeTycoon
             Today.otherIncome += amount;
             insuranceIncomeToday += amount;
             insuranceIncomeTotal += amount;
-            Log($"+{Ft(amount)} sigorta komisyonu: {c.courierName}");
+            Log(Dil.F("+{0} sigorta komisyonu: {1}", Ft(amount), c.courierName));
         }
 
         public int InsuredViaCompanyCount
@@ -806,7 +806,7 @@ namespace KuryeTycoon
             money -= amount;
             Year.penalties += amount;
             Today.penalties += amount;
-            Log($"−{Ft(amount)} {label} (ceza)");
+            Log(Dil.F("−{0} {1} (ceza)", Ft(amount), label));
             CheckBankruptcy();
         }
 
@@ -829,7 +829,7 @@ namespace KuryeTycoon
             // u126: kuruluş borcu bittiyse bu sabit giderler kasadan şimdi çıkmaz, haftalık işletme faturasında birikir (Spend)
             biriktir = Faturalar.HaftalikGider;
             if (UpgradeManager.I != null) UpgradeManager.I.ChargeDaily();
-            else Spend(officeRentPerDay, "Ofis kirası", ExpenseCategory.Kira);
+            else Spend(officeRentPerDay, Dil.L("Ofis kirası"), ExpenseCategory.Kira);
             // Şirket büyüdükçe artan işletme giderleri (bölge, filo sigortası, yönetim, kurye sosyal katkısı; IsletmeGiderleri.cs)
             IsletmeGiderleri.GunlukKes(this, Today);
             biriktir = false;
@@ -840,7 +840,7 @@ namespace KuryeTycoon
                 taxDebt += interest;
                 Year.penalties += interest;
                 CompanyProfile.AddReputation(-0.03f);
-                EventManager.I.Notify($"Ödenmemiş vergi borcu büyüyor: {Ft(taxDebt)} (itibar düştü)");
+                EventManager.I.Notify(Dil.F("Ödenmemiş vergi borcu büyüyor: {0} (itibar düştü)", Ft(taxDebt)));
             }
 
             BuildDailyReport(Today);
@@ -876,7 +876,7 @@ namespace KuryeTycoon
             var sb = new System.Text.StringBuilder();
 
             // Teslimatlar
-            sb.Append($"TESLİMAT: {s.deliveries} paket");
+            sb.Append(Dil.F("TESLİMAT: {0} paket", s.deliveries));
             if (om != null)
             {
                 var extra = new List<string>();
@@ -885,18 +885,18 @@ namespace KuryeTycoon
                 {
                     int none = om.cancelledToday - om.cancelledRejectedToday - om.cancelledDelayToday;
                     var parts = new List<string>();
-                    if (none > 0) parts.Add($"{none} kurye yok/hepsi meşgul");
-                    if (om.cancelledDelayToday > 0) parts.Add($"{om.cancelledDelayToday} müşteri gecikme yüzünden vazgeçti");
-                    if (om.cancelledRejectedToday > 0) parts.Add($"{om.cancelledRejectedToday} kuryeler reddetti");
-                    extra.Add($"{om.cancelledToday} iptal ({string.Join(", ", parts)})");
+                    if (none > 0) parts.Add(Dil.F("{0} kurye yok/hepsi meşgul", none));
+                    if (om.cancelledDelayToday > 0) parts.Add(Dil.F("{0} müşteri gecikme yüzünden vazgeçti", om.cancelledDelayToday));
+                    if (om.cancelledRejectedToday > 0) parts.Add(Dil.F("{0} kuryeler reddetti", om.cancelledRejectedToday));
+                    extra.Add(Dil.F("{0} iptal ({1})", om.cancelledToday, string.Join(", ", parts)));
                 }
-                if (om.cancelledShopToday > 0) extra.Add($"{om.cancelledShopToday} sipariş dükkan iptal etti (ürün kalmadı / mutfak kapandı; senin suçun değil)");
-                if (om.cancelledCustomerToday > 0) extra.Add($"{om.cancelledCustomerToday} müşteri siparişten vazgeçti");
-                if (om.lostToday > 0) extra.Add($"{om.lostToday} müşteri ücret pahalı diye vazgeçti");
-                if (om.yogunKacanToday > 0) extra.Add($"{om.yogunKacanToday} müşteri yoğunluk uyarısını görüp sipariş vermedi (dörtte biri uygulamaya 2 yıldız bıraktı)");
-                if (om.busyLostToday > om.yogunKacanToday) extra.Add($"{om.busyLostToday - om.yogunKacanToday} müşteri çevrimiçi kurye yokken \"şu an teslimat yok\" gördü");
-                if (om.heavyLostToday > 0) extra.Add($"{om.heavyLostToday} taşıyacak kurye yoktu");
-                if (om.menzilLostToday > 0) extra.Add($"{om.menzilLostToday} uzak sipariş menzile giden kurye olmadığı için kaçtı");
+                if (om.cancelledShopToday > 0) extra.Add(Dil.F("{0} sipariş dükkan iptal etti (ürün kalmadı / mutfak kapandı; senin suçun değil)", om.cancelledShopToday));
+                if (om.cancelledCustomerToday > 0) extra.Add(Dil.F("{0} müşteri siparişten vazgeçti", om.cancelledCustomerToday));
+                if (om.lostToday > 0) extra.Add(Dil.F("{0} müşteri ücret pahalı diye vazgeçti", om.lostToday));
+                if (om.yogunKacanToday > 0) extra.Add(Dil.F("{0} müşteri yoğunluk uyarısını görüp sipariş vermedi (dörtte biri uygulamaya 2 yıldız bıraktı)", om.yogunKacanToday));
+                if (om.busyLostToday > om.yogunKacanToday) extra.Add(Dil.F("{0} müşteri çevrimiçi kurye yokken \"şu an teslimat yok\" gördü", om.busyLostToday - om.yogunKacanToday));
+                if (om.heavyLostToday > 0) extra.Add(Dil.F("{0} taşıyacak kurye yoktu", om.heavyLostToday));
+                if (om.menzilLostToday > 0) extra.Add(Dil.F("{0} uzak sipariş menzile giden kurye olmadığı için kaçtı", om.menzilLostToday));
                 if (Telemetry.DayCold > 0) extra.Add(SicakYemek.RaporSatiri());
                 if (Dolandiricilik.TalepBugun > 0 || Dolandiricilik.SahteBugun > 0) extra.Add(Dolandiricilik.RaporSatiri());
                 if (extra.Count > 0) sb.Append(" · " + string.Join(" · ", extra));
@@ -909,49 +909,49 @@ namespace KuryeTycoon
                 if (om.reputationAtDayStart >= 0f)
                 {
                     float dr = CompanyProfile.Reputation - om.reputationAtDayStart;
-                    sb.Append($"İtibar: {CompanyProfile.Reputation:0.00}/5 (dünden {(dr >= 0 ? "+" : "−")}{Mathf.Abs(dr):0.00}) · itibar düştükçe sipariş azalır\n");
+                    sb.Append(Dil.F("İtibar: {0:0.00}/5 (dünden {1}{2:0.00}) · itibar düştükçe sipariş azalır\n", CompanyProfile.Reputation, (dr >= 0 ? "+" : "−"), Mathf.Abs(dr)));
                 }
             }
 
             // Gelir
-            sb.Append($"\nGELİR: {Ft(s.Income)}\n");
-            sb.Append($"   Dükkan komisyonları: {Ft(s.commission)}\n");
-            sb.Append($"   Müşteri teslimat ücretleri: {Ft(s.fees)}\n");
-            if (s.otherIncome > 0) sb.Append($"   Diğer (hedef ve kilometre taşı ödülleri, sigorta komisyonu, kuryeden kesintiler): {Ft(s.otherIncome)}\n");
-            if (insuranceIncomeToday > 0) sb.Append($"      bunun {Ft(insuranceIncomeToday)}'ı sigorta komisyonu ({InsuredViaCompanyCount} kurye {Plan.name} ile sigortalı)\n");
+            sb.Append(Dil.F("\nGELİR: {0}\n", Ft(s.Income)));
+            sb.Append(Dil.F("   Dükkan komisyonları: {0}\n", Ft(s.commission)));
+            sb.Append(Dil.F("   Müşteri teslimat ücretleri: {0}\n", Ft(s.fees)));
+            if (s.otherIncome > 0) sb.Append(Dil.F("   Diğer (hedef ve kilometre taşı ödülleri, sigorta komisyonu, kuryeden kesintiler): {0}\n", Ft(s.otherIncome)));
+            if (insuranceIncomeToday > 0) sb.Append(Dil.F("      bunun {0}'ı sigorta komisyonu ({1} kurye {2} ile sigortalı)\n", Ft(insuranceIncomeToday), InsuredViaCompanyCount, Plan.name));
 
             // Gider
-            sb.Append($"\nGİDER: {Ft(s.Expenses)}\n");
-            sb.Append($"   Kurye hakedişleri (hesaplarına yazılan): {Ft(s.courierPay)}\n");
-            if (s.boosts > 0) sb.Append($"   Boost ödemeleri: {Ft(s.boosts)}\n");
-            if (s.rewards > 0) sb.Append($"   Hedef ödülleri: {Ft(s.rewards)}\n");
+            sb.Append(Dil.F("\nGİDER: {0}\n", Ft(s.Expenses)));
+            sb.Append(Dil.F("   Kurye hakedişleri (hesaplarına yazılan): {0}\n", Ft(s.courierPay)));
+            if (s.boosts > 0) sb.Append(Dil.F("   Boost ödemeleri: {0}\n", Ft(s.boosts)));
+            if (s.rewards > 0) sb.Append(Dil.F("   Hedef ödülleri: {0}\n", Ft(s.rewards)));
             for (int i = 0; i < s.byCategory.Length; i++)
                 if (s.byCategory[i] > 0) sb.Append($"   {PeriodStats.CategoryNames[i]}: {Ft(s.byCategory[i])}\n");
-            if (s.penalties > 0) sb.Append($"   Cezalar: {Ft(s.penalties)}\n");
+            if (s.penalties > 0) sb.Append(Dil.F("   Cezalar: {0}\n", Ft(s.penalties)));
 
             // Kâr
-            sb.Append($"\nTeslimat kârı: {Signed(s.DeliveryProfit)}");
-            if (s.deliveries > 0) sb.Append($" (paket başı {Ft(s.DeliveryProfit / s.deliveries)})");
-            sb.Append($"\nNET KÂR: {Signed(s.Profit - s.penalties)}\n");
+            sb.Append(Dil.F("\nTeslimat kârı: {0}", Signed(s.DeliveryProfit)));
+            if (s.deliveries > 0) sb.Append(Dil.F(" (paket başı {0})", Ft(s.DeliveryProfit / s.deliveries)));
+            sb.Append(Dil.F("\nNET KÂR: {0}\n", Signed(s.Profit - s.penalties)));
 
-            if (s.yatirimHarcama > 0) sb.Append($"(Giderlerin {Ft(s.yatirimHarcama)}'ı tek seferlik yatırım; işletme kârı {Signed(s.Profit - s.penalties + s.yatirimHarcama)})\n");
+            if (s.yatirimHarcama > 0) sb.Append(Dil.F("(Giderlerin {0}'ı tek seferlik yatırım; işletme kârı {1})\n", Ft(s.yatirimHarcama), Signed(s.Profit - s.penalties + s.yatirimHarcama)));
 
             // Kasa hareketi
-            if (s.sermaye > 0) sb.Append($"\nYatırımcıdan gelen sermaye: {Ft(s.sermaye)} (gelir değil, vergilenmez)");
-            if (s.loanPaid > 0) sb.Append($"\nKredi taksiti ödenen: {Ft(s.loanPaid)}");
-            if (s.payoutsPaid > 0) sb.Append($"\nKuryelerin hesabına yatan: {Ft(s.payoutsPaid)}");
-            if (s.cashOrders > 0) sb.Append($"\nNakit siparişler: {s.cashOrders}" + (s.cashCollected > 0 ? $" · kuryelerden tahsil edilen nakit {Ft(s.cashCollected)}" : ""));
-            if (s.depositNet != 0) sb.Append($"\nEkipman depozitosu (kuryeden kesilen − iade): {Signed(s.depositNet)}");
-            sb.Append($"\nKuryelere borç: hesaplarda {Ft(TotalCourierBalances)} + yatacak {Ft(TotalPendingPayouts)}" +
-                      (Sade.NakitBorcu || TotalCashHeld > 0 ? $" · kuryelerdeki nakit {Ft(TotalCashHeld)}" : ""));
-            sb.Append($"\nSerbest kasa (kurye hakedişleri düşülünce): {Ft(FreeCash)}" + (FreeCash < 0 ? " — DİKKAT: kuryelere ödeme yapamayabilirsin!" : ""));
-            if (bankLoanRemaining > 0) sb.Append($"\nAcil kredi borcu: {Ft(bankLoanRemaining)} (günde {Ft(bankLoanDaily)})");
+            if (s.sermaye > 0) sb.Append(Dil.F("\nYatırımcıdan gelen sermaye: {0} (gelir değil, vergilenmez)", Ft(s.sermaye)));
+            if (s.loanPaid > 0) sb.Append(Dil.F("\nKredi taksiti ödenen: {0}", Ft(s.loanPaid)));
+            if (s.payoutsPaid > 0) sb.Append(Dil.F("\nKuryelerin hesabına yatan: {0}", Ft(s.payoutsPaid)));
+            if (s.cashOrders > 0) sb.Append(Dil.F("\nNakit siparişler: {0}", s.cashOrders) + (s.cashCollected > 0 ? Dil.F(" · kuryelerden tahsil edilen nakit {0}", Ft(s.cashCollected)) : ""));
+            if (s.depositNet != 0) sb.Append(Dil.F("\nEkipman depozitosu (kuryeden kesilen − iade): {0}", Signed(s.depositNet)));
+            sb.Append(Dil.F("\nKuryelere borç: hesaplarda {0} + yatacak {1}", Ft(TotalCourierBalances), Ft(TotalPendingPayouts)) +
+                      (Sade.NakitBorcu || TotalCashHeld > 0 ? Dil.F(" · kuryelerdeki nakit {0}", Ft(TotalCashHeld)) : ""));
+            sb.Append(Dil.F("\nSerbest kasa (kurye hakedişleri düşülünce): {0}", Ft(FreeCash)) + (FreeCash < 0 ? Dil.L(" — DİKKAT: kuryelere ödeme yapamayabilirsin!") : ""));
+            if (bankLoanRemaining > 0) sb.Append(Dil.F("\nAcil kredi borcu: {0} (günde {1})", Ft(bankLoanRemaining), Ft(bankLoanDaily)));
             bool kasaDegisimVar = cashAtLastReport != long.MinValue;   // u88: gün sonu ekranı için (aşağıda sıfırlanıyor)
             long kasaDegisim = kasaDegisimVar ? money - cashAtLastReport : 0;
             if (cashAtLastReport != long.MinValue)
-                sb.Append($"\nKasa: {Ft(money)} (dünden {Signed(money - cashAtLastReport)})");
+                sb.Append(Dil.F("\nKasa: {0} (dünden {1})", Ft(money), Signed(money - cashAtLastReport)));
             else
-                sb.Append($"\nKasa: {Ft(money)}");
+                sb.Append(Dil.F("\nKasa: {0}", Ft(money)));
             cashAtLastReport = money;
 
             // Günün kuryesi
@@ -962,8 +962,8 @@ namespace KuryeTycoon
                 foreach (var c in cm.Couriers)
                     if (c.deliveriesToday > 0 && (best == null || c.deliveriesToday > best.deliveriesToday)) best = c;
                 if (best != null)
-                    sb.Append($"\n\nGünün kuryesi: {best.courierName} — {best.deliveriesToday} paket, {Ft(best.earnedToday)} kazandı" +
-                              (best.tipsToday > 0 ? $" ({Ft(best.tipsToday)} bahşiş)" : ""));
+                    sb.Append(Dil.F("\n\nGünün kuryesi: {0} — {1} paket, {2} kazandı", best.courierName, best.deliveriesToday, Ft(best.earnedToday)) +
+                              (best.tipsToday > 0 ? Dil.F(" ({0} bahşiş)", Ft(best.tipsToday)) : ""));
             }
 
             // Operasyon sorumlusunun bugün yaptıkları (çağrılınca sayaçları sıfırlanır)
@@ -973,16 +973,16 @@ namespace KuryeTycoon
             // Aile borcu hatırlatması
             var loan = FamilyLoan.I;
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null)
-                sb.Append($"\nSıradaki taksit: {Ft(loan.NextDue.Remaining)} → {loan.NextDue.DueText} ({loan.DaysUntil(loan.NextDue)} gün)");
+                sb.Append(Dil.F("\nSıradaki taksit: {0} → {1} ({2} gün)", Ft(loan.NextDue.Remaining), loan.NextDue.DueText, loan.DaysUntil(loan.NextDue)));
 
-            LastDailyReportTitle = $"Gün sonu raporu — {clock.DateOf(clock.Day - 1)}";
+            LastDailyReportTitle = Dil.F("Gün sonu raporu — {0}", clock.DateOf(clock.Day - 1));
             LastDailyReport = sb.ToString();
 
             if (showDailyReport)
             {
                 var kart = new GameEvent(LastDailyReportTitle, LastDailyReport)
-                    .Add("Tamam", null)
-                    .Add("Gün sonu raporlarını kapat (Ayarlar'dan açılabilir)", () => showDailyReport = false);
+                    .Add(Dil.L("Tamam"), null)
+                    .Add(Dil.L("Gün sonu raporlarını kapat (Ayarlar'dan açılabilir)"), () => showDailyReport = false);
                 // Kartın üstünde tek bakışta: teslimat, iptal, net kâr, harcanabilir para, itibar
                 int iptal = om != null ? om.cancelledToday : 0;
                 float oran = s.deliveries + iptal > 0 ? iptal / (float)(s.deliveries + iptal) : 0f;
@@ -1008,14 +1008,14 @@ namespace KuryeTycoon
                     gv.gununKuryesiPaket = best.deliveriesToday;
                 }
                 kart.Gorunum("gunsonu", gv);
-                kart.Ozet("Teslimat", s.deliveries.ToString())
-                    .Ozet("İptal", iptal > 0 ? $"{iptal} · %{oran * 100f:0}" : "0", oran > 0.05f ? 2 : oran > 0.02f ? 3 : 1)
-                    .Ozet("Net kâr", Signed(net), net >= 0 ? 1 : 2)
-                    .Ozet("Harcanabilir", Ft(FreeCash), FreeCash < 0 ? 2 : 0);
+                kart.Ozet(Dil.L("Teslimat"), s.deliveries.ToString())
+                    .Ozet(Dil.L("İptal"), iptal > 0 ? $"{iptal} · %{oran * 100f:0}" : "0", oran > 0.05f ? 2 : oran > 0.02f ? 3 : 1)
+                    .Ozet(Dil.L("Net kâr"), Signed(net), net >= 0 ? 1 : 2)
+                    .Ozet(Dil.L("Harcanabilir"), Ft(FreeCash), FreeCash < 0 ? 2 : 0);
                 if (om != null && om.reputationAtDayStart >= 0f)
                 {
                     float dr = CompanyProfile.Reputation - om.reputationAtDayStart;
-                    kart.Ozet("İtibar", $"{CompanyProfile.Reputation:0.00} {(dr > 0.005f ? "▲" : dr < -0.005f ? "▼" : "")}", dr < -0.02f ? 2 : dr > 0.02f ? 1 : 0);
+                    kart.Ozet(Dil.L("İtibar"), $"{CompanyProfile.Reputation:0.00} {(dr > 0.005f ? "▲" : dr < -0.005f ? "▼" : "")}", dr < -0.02f ? 2 : dr > 0.02f ? 1 : 0);
                 }
                 EventManager.I.Push(kart);
             }
@@ -1034,12 +1034,12 @@ namespace KuryeTycoon
             }
             int mid = (best + 1) % 24;
             string who;
-            if (weekend) who = "hafta sonu kuryesi veya öğrenci";
-            else if (mid >= 7 && mid < 14) who = "tam zamanlı kurye, emekli veya sabah vardiyalı işçi";
-            else if (mid >= 14 && mid < 17) who = "tam zamanlı kurye veya akşam vardiyalı işçi";
-            else if (mid >= 17 && mid < 23) who = "öğrenci veya ofis çalışanı (akşamları çalışırlar)";
-            else who = "gece çalışan kurye (gece talebi düşük, ücretsiz bırakılabilir)";
-            return $"İptallerin çoğu {best:00}:00–{(best + 3) % 24:00}:00 arası ({bestSum}/{total}) → bu saatler için {who} işe al.";
+            if (weekend) who = Dil.L("hafta sonu kuryesi veya öğrenci");
+            else if (mid >= 7 && mid < 14) who = Dil.L("tam zamanlı kurye, emekli veya sabah vardiyalı işçi");
+            else if (mid >= 14 && mid < 17) who = Dil.L("tam zamanlı kurye veya akşam vardiyalı işçi");
+            else if (mid >= 17 && mid < 23) who = Dil.L("öğrenci veya ofis çalışanı (akşamları çalışırlar)");
+            else who = Dil.L("gece çalışan kurye (gece talebi düşük, ücretsiz bırakılabilir)");
+            return Dil.F("İptallerin çoğu {0:00}:00–{1:00}:00 arası ({2}/{3}) → bu saatler için {4} işe al.", best, (best + 3) % 24, bestSum, total, who);
         }
 
         // ---------- Haftalık rapor ----------
@@ -1086,56 +1086,56 @@ namespace KuryeTycoon
             int days = Mathf.Max(1, weekDays.Count);
             long net = s.Profit - s.penalties;
 
-            sb.Append($"TESLİMAT: {s.deliveries} paket (günde ortalama {s.deliveries / days})");
+            sb.Append(Dil.F("TESLİMAT: {0} paket (günde ortalama {1})", s.deliveries, s.deliveries / days));
             var extra = new List<string>();
             if (weekBatched > 0) extra.Add($"{weekBatched} toplu");
             if (weekCancelled > 0)
-                extra.Add($"{weekCancelled} iptal" + (weekCancelledRejected > 0 ? $" (bunun {weekCancelledRejected}'i kuryeler reddettiği için)" : ""));
-            if (weekLost > 0) extra.Add($"{weekLost} müşteri vazgeçti");
-            if (weekBusyLost > 0) extra.Add($"{weekBusyLost} müşteri yoğunluk yüzünden sipariş vermedi");
-            if (weekHeavyLost > 0) extra.Add($"{weekHeavyLost} taşıyacak kurye yoktu");
+                extra.Add($"{weekCancelled} iptal" + (weekCancelledRejected > 0 ? Dil.F(" (bunun {0}'i kuryeler reddettiği için)", weekCancelledRejected) : ""));
+            if (weekLost > 0) extra.Add(Dil.F("{0} müşteri vazgeçti", weekLost));
+            if (weekBusyLost > 0) extra.Add(Dil.F("{0} müşteri yoğunluk yüzünden sipariş vermedi", weekBusyLost));
+            if (weekHeavyLost > 0) extra.Add(Dil.F("{0} taşıyacak kurye yoktu", weekHeavyLost));
             if (extra.Count > 0) sb.Append("\n   " + string.Join(" · ", extra));
             string whint = CancelHint(weekCancelByHour, false);
             if (whint != null) sb.Append("\n   " + whint.Replace("İptallerin çoğu", "Hafta boyunca iptallerin çoğu"));
             if (repAtWeekStart >= 0f)
             {
                 float dr = CompanyProfile.Reputation - repAtWeekStart;
-                sb.Append($"\n   İtibar: {CompanyProfile.Reputation:0.00}/5 (hafta başından {(dr >= 0 ? "+" : "−")}{Mathf.Abs(dr):0.00})");
+                sb.Append(Dil.F("\n   İtibar: {0:0.00}/5 (hafta başından {1}{2:0.00})", CompanyProfile.Reputation, (dr >= 0 ? "+" : "−"), Mathf.Abs(dr)));
             }
 
-            sb.Append($"\n\nGELİR: {Ft(s.Income)}  (komisyon {Ft(s.commission)}, teslimat ücreti {Ft(s.fees)}" +
-                      (s.otherIncome > 0 ? $", diğer {Ft(s.otherIncome)}" : "") + ")");
+            sb.Append(Dil.F("\n\nGELİR: {0}  (komisyon {1}, teslimat ücreti {2}", Ft(s.Income), Ft(s.commission), Ft(s.fees)) +
+                      (s.otherIncome > 0 ? Dil.F(", diğer {0}", Ft(s.otherIncome)) : "") + ")");
 
-            sb.Append($"\nGİDER: {Ft(s.Expenses)}\n");
-            sb.Append($"   Kurye hakedişleri (hesaplarına yazılan): {Ft(s.courierPay)}\n");
-            if (s.boosts > 0) sb.Append($"   Boost ödemeleri: {Ft(s.boosts)}\n");
-            if (s.rewards > 0) sb.Append($"   Hedef ödülleri: {Ft(s.rewards)}\n");
+            sb.Append(Dil.F("\nGİDER: {0}\n", Ft(s.Expenses)));
+            sb.Append(Dil.F("   Kurye hakedişleri (hesaplarına yazılan): {0}\n", Ft(s.courierPay)));
+            if (s.boosts > 0) sb.Append(Dil.F("   Boost ödemeleri: {0}\n", Ft(s.boosts)));
+            if (s.rewards > 0) sb.Append(Dil.F("   Hedef ödülleri: {0}\n", Ft(s.rewards)));
             for (int i = 0; i < s.byCategory.Length; i++)
                 if (s.byCategory[i] > 0) sb.Append($"   {PeriodStats.CategoryNames[i]}: {Ft(s.byCategory[i])}\n");
-            if (s.penalties > 0) sb.Append($"   Cezalar: {Ft(s.penalties)}\n");
+            if (s.penalties > 0) sb.Append(Dil.F("   Cezalar: {0}\n", Ft(s.penalties)));
 
-            sb.Append($"\nTeslimat kârı: {Signed(s.DeliveryProfit)}");
-            if (s.deliveries > 0) sb.Append($" (paket başı {Ft(s.DeliveryProfit / s.deliveries)})");
-            sb.Append($"\nNET KÂR: {Signed(net)}");
-            if (lastWeekNet != long.MinValue) sb.Append($" (geçen hafta {Signed(lastWeekNet)})");
+            sb.Append(Dil.F("\nTeslimat kârı: {0}", Signed(s.DeliveryProfit)));
+            if (s.deliveries > 0) sb.Append(Dil.F(" (paket başı {0})", Ft(s.DeliveryProfit / s.deliveries)));
+            sb.Append(Dil.F("\nNET KÂR: {0}", Signed(net)));
+            if (lastWeekNet != long.MinValue) sb.Append(Dil.F(" (geçen hafta {0})", Signed(lastWeekNet)));
 
             // En iyi / en kötü gün
             if (weekDays.Count > 1)
             {
                 var best = weekDays[0]; var worst = weekDays[0];
                 foreach (var d in weekDays) { if (d.net > best.net) best = d; if (d.net < worst.net) worst = d; }
-                sb.Append($"\nEn iyi gün: {best.date} ({Signed(best.net)}, {best.deliveries} paket)");
-                sb.Append($"\nEn kötü gün: {worst.date} ({Signed(worst.net)}, {worst.deliveries} paket)");
+                sb.Append(Dil.F("\nEn iyi gün: {0} ({1}, {2} paket)", best.date, Signed(best.net), best.deliveries));
+                sb.Append(Dil.F("\nEn kötü gün: {0} ({1}, {2} paket)", worst.date, Signed(worst.net), worst.deliveries));
             }
 
-            if (s.yatirimHarcama > 0) sb.Append($"\n\nTek seferlik yatırım harcaması: {Ft(s.yatirimHarcama)} (işletme kârı {Signed(s.Profit - s.penalties + s.yatirimHarcama)})");
-            if (s.sermaye > 0) sb.Append($"\nYatırımcıdan gelen sermaye: {Ft(s.sermaye)} (gelir değil)");
-            if (s.loanPaid > 0) sb.Append($"\n\nKredi taksiti ödenen: {Ft(s.loanPaid)}");
-            if (s.payoutsPaid > 0) sb.Append($"\nKuryelerin hesabına yatan: {Ft(s.payoutsPaid)}");
-            if (s.cashOrders > 0) sb.Append($"\nNakit siparişler: {s.cashOrders}" + (Sade.NakitBorcu || s.cashCollected > 0 ? $" · tahsil edilen nakit {Ft(s.cashCollected)}" : ""));
-            if (s.depositNet != 0) sb.Append($"\nEkipman depozitosu (kuryeden kesilen − iade): {Signed(s.depositNet)}");
-            sb.Append($"\nKasa: {Ft(money)}");
-            if (cashAtWeekStart != long.MinValue) sb.Append($" (hafta başından {Signed(money - cashAtWeekStart)})");
+            if (s.yatirimHarcama > 0) sb.Append(Dil.F("\n\nTek seferlik yatırım harcaması: {0} (işletme kârı {1})", Ft(s.yatirimHarcama), Signed(s.Profit - s.penalties + s.yatirimHarcama)));
+            if (s.sermaye > 0) sb.Append(Dil.F("\nYatırımcıdan gelen sermaye: {0} (gelir değil)", Ft(s.sermaye)));
+            if (s.loanPaid > 0) sb.Append(Dil.F("\n\nKredi taksiti ödenen: {0}", Ft(s.loanPaid)));
+            if (s.payoutsPaid > 0) sb.Append(Dil.F("\nKuryelerin hesabına yatan: {0}", Ft(s.payoutsPaid)));
+            if (s.cashOrders > 0) sb.Append(Dil.F("\nNakit siparişler: {0}", s.cashOrders) + (Sade.NakitBorcu || s.cashCollected > 0 ? Dil.F(" · tahsil edilen nakit {0}", Ft(s.cashCollected)) : ""));
+            if (s.depositNet != 0) sb.Append(Dil.F("\nEkipman depozitosu (kuryeden kesilen − iade): {0}", Signed(s.depositNet)));
+            sb.Append(Dil.F("\nKasa: {0}", Ft(money)));
+            if (cashAtWeekStart != long.MinValue) sb.Append(Dil.F(" (hafta başından {0})", Signed(money - cashAtWeekStart)));
 
             // Haftanın kuryeleri
             var cm = CourierManager.I;
@@ -1143,16 +1143,16 @@ namespace KuryeTycoon
             {
                 var list = new List<Courier>(cm.Couriers);
                 list.Sort((a, b) => b.weekDeliveries.CompareTo(a.weekDeliveries));
-                sb.Append("\n\nHaftanın kuryeleri:");
+                sb.Append(Dil.L("\n\nHaftanın kuryeleri:"));
                 for (int i = 0; i < Mathf.Min(3, list.Count); i++)
                 {
                     var c = list[i];
                     if (c.weekDeliveries == 0) break;
-                    sb.Append($"\n   {i + 1}. {c.courierName} — {c.weekDeliveries} paket, {Ft(c.earnedWeek)} kazandı");
+                    sb.Append(Dil.F("\n   {0}. {1} — {2} paket, {3} kazandı", i + 1, c.courierName, c.weekDeliveries, Ft(c.earnedWeek)));
                 }
                 int idle = 0;
                 foreach (var c in cm.Couriers) if (c.weekDeliveries == 0) idle++;
-                if (idle > 0) sb.Append($"\n   Bu hafta hiç teslimat yapmayan kurye: {idle}");
+                if (idle > 0) sb.Append(Dil.F("\n   Bu hafta hiç teslimat yapmayan kurye: {0}", idle));
             }
 
             var loan = FamilyLoan.I;
@@ -1160,26 +1160,26 @@ namespace KuryeTycoon
             if (RivalCompany.I != null)
                 sb.Append("\n\n" + (RivalCompany.I.HaftaKapanisGunu == GameClock.I.Day ? RivalCompany.I.ReportLine : RakipSatiriYeri));
             if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null)
-                sb.Append($"\n\nKredi: kalan {Ft(loan.Remaining)} · sıradaki taksit {Ft(loan.NextDue.Remaining)} → {loan.NextDue.DueText} ({loan.DaysUntil(loan.NextDue)} gün)");
+                sb.Append(Dil.F("\n\nKredi: kalan {0} · sıradaki taksit {1} → {2} ({3} gün)", Ft(loan.Remaining), Ft(loan.NextDue.Remaining), loan.NextDue.DueText, loan.DaysUntil(loan.NextDue)));
 
             string first = weekDays.Count > 0 ? weekDays[0].date : clock.DateOf(weekStartDay);
             string last = weekDays.Count > 0 ? weekDays[weekDays.Count - 1].date : clock.DateOf(clock.Day - 1);
-            LastWeeklyReportTitle = $"Haftalık rapor — {first} / {last}";
+            LastWeeklyReportTitle = Dil.F("Haftalık rapor — {0} / {1}", first, last);
             LastWeeklyReport = sb.ToString();
 
             haftalikKart = null;
             if (showWeeklyReport)
             {
                 haftalikKart = new GameEvent(LastWeeklyReportTitle, LastWeeklyReport)
-                    .Add("Tamam", null)
-                    .Add("Haftalık raporları kapat (Ayarlar'dan açılabilir)", () => showWeeklyReport = false);
+                    .Add(Dil.L("Tamam"), null)
+                    .Add(Dil.L("Haftalık raporları kapat (Ayarlar'dan açılabilir)"), () => showWeeklyReport = false);
                 float hOran = s.deliveries + weekCancelled > 0 ? weekCancelled / (float)(s.deliveries + weekCancelled) : 0f;
-                haftalikKart.Ozet("Teslimat", s.deliveries.ToString())
-                    .Ozet("İptal", $"%{hOran * 100f:0}", hOran > 0.05f ? 2 : hOran > 0.02f ? 3 : 1)
-                    .Ozet("Net kâr", Signed(net), net >= 0 ? 1 : 2);
-                if (cashAtWeekStart != long.MinValue) haftalikKart.Ozet("Kasa", Signed(money - cashAtWeekStart), money >= cashAtWeekStart ? 1 : 2);
+                haftalikKart.Ozet(Dil.L("Teslimat"), s.deliveries.ToString())
+                    .Ozet(Dil.L("İptal"), $"%{hOran * 100f:0}", hOran > 0.05f ? 2 : hOran > 0.02f ? 3 : 1)
+                    .Ozet(Dil.L("Net kâr"), Signed(net), net >= 0 ? 1 : 2);
+                if (cashAtWeekStart != long.MinValue) haftalikKart.Ozet(Dil.L("Kasa"), Signed(money - cashAtWeekStart), money >= cashAtWeekStart ? 1 : 2);
                 if (RivalCompany.I != null && RivalCompany.I.myDeliveriesLastWeek + RivalCompany.I.deliveriesLastWeek > 0)
-                    haftalikKart.Ozet("Pazar payı", $"%{RivalCompany.I.MarketShare * 100f:0}");
+                    haftalikKart.Ozet(Dil.L("Pazar payı"), $"%{RivalCompany.I.MarketShare * 100f:0}");
                 EventManager.I.Push(haftalikKart);
             }
 
@@ -1225,27 +1225,27 @@ namespace KuryeTycoon
                 // Yerel işletme vergisi: yıl başından beri gelirin %2'si (daha önce ödenen düşülür)
                 long due = Round1000(Year.Income * 0.02f) - localTaxPaidThisYear;
                 if (due < 3000) due = 3000;
-                EventManager.I.Push(new GameEvent("Yerel işletme vergisi",
-                        $"Belediye, yıl başından beri elde ettiğin gelirin %2'si oranında yerel işletme vergisi tahakkuk ettirdi: {Ft(due)}.")
-                    .Add($"Öde (−{Ft(due)})", () => { localTaxPaidThisYear += due; PayFee(due, "Yerel işletme vergisi"); })
-                    .Add("Ertele (+%10 ceza, borca yazılır)", () => { localTaxPaidThisYear += due; Postpone(due); }));
+                EventManager.I.Push(new GameEvent(Dil.L("Yerel işletme vergisi"),
+                        Dil.F("Belediye, yıl başından beri elde ettiğin gelirin %2'si oranında yerel işletme vergisi tahakkuk ettirdi: {0}.", Ft(due)))
+                    .Add(Dil.F("Öde (−{0})", Ft(due)), () => { localTaxPaidThisYear += due; PayFee(due, Dil.L("Yerel işletme vergisi")); })
+                    .Add(Dil.L("Ertele (+%10 ceza, borca yazılır)"), () => { localTaxPaidThisYear += due; Postpone(due); }));
             }
             else if (roll < 40)
             {
                 // KDV farkı: itiraz edilebilir
                 long due = Round1000(Mathf.Max(4000f, Year.fees * Random.Range(0.01f, 0.03f)));
-                EventManager.I.Push(new GameEvent("KDV farkı",
-                        $"Vergi dairesi teslimat ücretlerindeki KDV hesabında fark buldu ve {Ft(due)} ek ödeme istiyor.")
-                    .Add($"Öde (−{Ft(due)})", () => PayFee(due, "KDV farkı"))
-                    .Add("İtiraz et (%50 iptal, %50 ise 1,5 katı ödersin)", () =>
+                EventManager.I.Push(new GameEvent(Dil.L("KDV farkı"),
+                        Dil.F("Vergi dairesi teslimat ücretlerindeki KDV hesabında fark buldu ve {0} ek ödeme istiyor.", Ft(due)))
+                    .Add(Dil.F("Öde (−{0})", Ft(due)), () => PayFee(due, Dil.L("KDV farkı")))
+                    .Add(Dil.L("İtiraz et (%50 iptal, %50 ise 1,5 katı ödersin)"), () =>
                     {
                         if (Random.value < 0.5f)
-                            EventManager.I.Push(new GameEvent("İtiraz kabul edildi", "Vergi dairesi hatalı hesap yaptığını kabul etti. Ödeme iptal."));
+                            EventManager.I.Push(new GameEvent(Dil.L("İtiraz kabul edildi"), Dil.L("Vergi dairesi hatalı hesap yaptığını kabul etti. Ödeme iptal.")));
                         else
                         {
-                            PayFee(due, "KDV farkı");
-                            SpendPenalty(due / 2, "KDV itirazı reddedildi");
-                            EventManager.I.Push(new GameEvent("İtiraz reddedildi", $"İtirazın reddedildi. {Ft(due)} + {Ft(due / 2)} ceza ödendi."));
+                            PayFee(due, Dil.L("KDV farkı"));
+                            SpendPenalty(due / 2, Dil.L("KDV itirazı reddedildi"));
+                            EventManager.I.Push(new GameEvent(Dil.L("İtiraz reddedildi"), Dil.F("İtirazın reddedildi. {0} + {1} ceza ödendi.", Ft(due), Ft(due / 2))));
                         }
                     }));
             }
@@ -1254,30 +1254,30 @@ namespace KuryeTycoon
                 // Vergi denetimi
                 long fine = Round1000(Mathf.Max(10000f, Mathf.Max(0f, Year.Profit) * 0.05f + couriers * 2000f));
                 const int accountant = 15000;
-                EventManager.I.Push(new GameEvent("Vergi denetimi!",
-                        "Vergi müfettişleri kapıda. Kurye ödemelerini, depozitoları ve faturaları inceleyecekler.\n" +
-                        $"Eksik belge çıkarsa ceza {Ft(fine)} civarında olabilir.")
-                    .Add($"Muhasebeciye danış (−{Ft(accountant)}, ceza ihtimali düşer)", () =>
+                EventManager.I.Push(new GameEvent(Dil.L("Vergi denetimi!"),
+                        Dil.L("Vergi müfettişleri kapıda. Kurye ödemelerini, depozitoları ve faturaları inceleyecekler.\n") +
+                        Dil.F("Eksik belge çıkarsa ceza {0} civarında olabilir.", Ft(fine)))
+                    .Add(Dil.F("Muhasebeciye danış (−{0}, ceza ihtimali düşer)", Ft(accountant)), () =>
                     {
-                        PayFee(accountant, "Muhasebeci (denetim)");
+                        PayFee(accountant, Dil.L("Muhasebeci (denetim)"));
                         AuditResult(fine, 0.2f);
                     })
-                    .Add("Kendin hallet", () => AuditResult(fine, 0.55f)));
+                    .Add(Dil.L("Kendin hallet"), () => AuditResult(fine, 0.55f)));
             }
             else if (roll < 70)
             {
                 long fee = Round1000(Random.Range(12000f, 25000f));
-                EventManager.I.Push(new GameEvent("Belediye harcı",
-                        $"Merkez ofisin tabelası ve işyeri ruhsatı için yıllık belediye harcı geldi: {Ft(fee)}.")
-                    .Add($"Öde (−{Ft(fee)})", () => PayFee(fee, "Ruhsat ve tabela harcı"))
-                    .Add("Ertele (+%10 ceza, borca yazılır)", () => Postpone(fee)));
+                EventManager.I.Push(new GameEvent(Dil.L("Belediye harcı"),
+                        Dil.F("Merkez ofisin tabelası ve işyeri ruhsatı için yıllık belediye harcı geldi: {0}.", Ft(fee)))
+                    .Add(Dil.F("Öde (−{0})", Ft(fee)), () => PayFee(fee, Dil.L("Ruhsat ve tabela harcı")))
+                    .Add(Dil.L("Ertele (+%10 ceza, borca yazılır)"), () => Postpone(fee)));
             }
             else if (roll < 85)
             {
                 long fee = couriers * 1500L;
-                PayFee(fee, "Kurye iş güvenliği fonu");
-                EventManager.I.Push(new GameEvent("İş güvenliği fonu katkısı",
-                    $"Platform üzerinden çalışan her kurye için {Ft(1500)} iş güvenliği fonu katkısı otomatik tahsil edildi.\n{couriers} kurye → {Ft(fee)}"));
+                PayFee(fee, Dil.L("Kurye iş güvenliği fonu"));
+                EventManager.I.Push(new GameEvent(Dil.L("İş güvenliği fonu katkısı"),
+                    Dil.F("Platform üzerinden çalışan her kurye için {0} iş güvenliği fonu katkısı otomatik tahsil edildi.\n{1} kurye → {2}", Ft(1500), couriers, Ft(fee))));
             }
             else
             {
@@ -1285,9 +1285,9 @@ namespace KuryeTycoon
                 money += refund;
                 Year.otherIncome += refund;
                 Today.otherIncome += refund;
-                Log($"+{Ft(refund)} vergi iadesi");
-                EventManager.I.Push(new GameEvent("Vergi iadesi!",
-                    $"Geçen dönem fazla vergi ödediğin ortaya çıktı. Hesabına {Ft(refund)} iade yattı."));
+                Log(Dil.F("+{0} vergi iadesi", Ft(refund)));
+                EventManager.I.Push(new GameEvent(Dil.L("Vergi iadesi!"),
+                    Dil.F("Geçen dönem fazla vergi ödediğin ortaya çıktı. Hesabına {0} iade yattı.", Ft(refund))));
             }
         }
 
@@ -1295,13 +1295,13 @@ namespace KuryeTycoon
         {
             if (Random.value < chance)
             {
-                SpendPenalty(fine, "Vergi denetimi cezası");
+                SpendPenalty(fine, Dil.L("Vergi denetimi cezası"));
                 CompanyProfile.AddReputation(-0.1f);
-                EventManager.I.Push(new GameEvent("Denetim sonucu: ceza", $"Eksik belgeler bulundu. {Ft(fine)} ceza ödendi, itibar biraz düştü."));
+                EventManager.I.Push(new GameEvent(Dil.L("Denetim sonucu: ceza"), Dil.F("Eksik belgeler bulundu. {0} ceza ödendi, itibar biraz düştü.", Ft(fine))));
             }
             else
             {
-                EventManager.I.Push(new GameEvent("Denetim sonucu: temiz", "Müfettişler her şeyi düzenli buldu. Ceza yok."));
+                EventManager.I.Push(new GameEvent(Dil.L("Denetim sonucu: temiz"), Dil.L("Müfettişler her şeyi düzenli buldu. Ceza yok.")));
             }
         }
 
@@ -1341,7 +1341,7 @@ namespace KuryeTycoon
                 for (int i = 0; i < TaxRates.Length; i++)
                 {
                     if (i < TaxBrackets.Length) sb.Append($"{Ft(prev)} – {Ft(TaxBrackets[i])}: %{TaxRates[i] * 100f:0}\n");
-                    else sb.Append($"{Ft(prev)} üstü: %{TaxRates[i] * 100f:0}");
+                    else sb.Append(Dil.F("{0} üstü: %{1:0}", Ft(prev), TaxRates[i] * 100f));
                     if (i < TaxBrackets.Length) prev = TaxBrackets[i];
                 }
                 return sb.ToString();
@@ -1357,8 +1357,8 @@ namespace KuryeTycoon
         public long TahminiGeciciVergi => System.Math.Max(0L, ProgressiveTax(System.Math.Max(0L, Year.Profit)) - geciciVergiOdenen);
 
         /// <summary>Sıradaki geçici vergi tarihi (31 Mart, 30 Haziran, 30 Eylül; Aralık yıl sonu vergisi).</summary>
-        public static string SiradakiVergiTarihi(int ay) => Faturalar.Etkin ? (ay == 12 ? "31 Aralık (yıl sonu)" : "ay sonu (her ay, fatura olarak)")
-            : ay <= 3 ? "31 Mart" : ay <= 6 ? "30 Haziran" : ay <= 9 ? "30 Eylül" : "31 Aralık (yıl sonu)";
+        public static string SiradakiVergiTarihi(int ay) => Faturalar.Etkin ? (ay == 12 ? Dil.L("31 Aralık (yıl sonu)") : Dil.L("ay sonu (her ay, fatura olarak)"))
+            : ay <= 3 ? Dil.L("31 Mart") : ay <= 6 ? Dil.L("30 Haziran") : ay <= 9 ? Dil.L("30 Eylül") : Dil.L("31 Aralık (yıl sonu)");
 
         /// <summary>
         /// Çeyrek kapanınca (Nisan, Temmuz, Ekim başı) kademeli vergi peşin istenir: yılbaşından bu yana kârın vergisi − daha önce
@@ -1381,14 +1381,14 @@ namespace KuryeTycoon
                 string donem = sp > 0 ? onceki.Substring(sp + 1).Split(',')[0] : onceki;
                 if (t <= 0)
                 {
-                    EventManager.I.Notify($"Geçici vergi ({donem}): ödenecek vergi yok (yılbaşından bu yana kâr {Ft(yk)}).");
+                    EventManager.I.Notify(Dil.F("Geçici vergi ({0}): ödenecek vergi yok (yılbaşından bu yana kâr {1}).", donem, Ft(yk)));
                     return;
                 }
                 geciciVergiOdenen += t;
                 Faturalar.I.VergiFaturasiKes(t, donem,
-                    $"Yılbaşından bu yana vergilendirilebilir kâr {Ft(yk)}, kademeli vergisi {Ft(ProgressiveTax(yk))} " +
-                    $"(ortalama %{EffectiveTaxRate(yk) * 100f:0.0}); daha önce istenen {Ft(geciciVergiOdenen - t)}. Kötü ay geçirene az, iyi ay geçirene çok. " +
-                    "Geçici vergiler yıl sonu vergisinden düşülür.");
+                    Dil.F("Yılbaşından bu yana vergilendirilebilir kâr {0}, kademeli vergisi {1} ", Ft(yk), Ft(ProgressiveTax(yk))) +
+                    Dil.F("(ortalama %{0:0.0}); daha önce istenen {1}. Kötü ay geçirene az, iyi ay geçirene çok. ", EffectiveTaxRate(yk) * 100f, Ft(geciciVergiOdenen - t)) +
+                    Dil.L("Geçici vergiler yıl sonu vergisinden düşülür."));
                 return;
             }
             if (ay != 4 && ay != 7 && ay != 10) return;
@@ -1397,16 +1397,16 @@ namespace KuryeTycoon
             long tax = TahminiGeciciVergi;
             if (tax <= 0)
             {
-                EventManager.I.Notify($"{ceyrek}. çeyrek geçici vergisi: ödenecek vergi yok (yılbaşından bu yana kâr {Ft(kar)}).");
+                EventManager.I.Notify(Dil.F("{0}. çeyrek geçici vergisi: ödenecek vergi yok (yılbaşından bu yana kâr {1}).", ceyrek, Ft(kar)));
                 return;
             }
-            string metin = $"Çeyrek kapandı. Yılbaşından bu yana vergilendirilebilir kâr {Ft(kar)}, kademeli vergisi " +
-                           $"{Ft(ProgressiveTax(kar))} (ortalama %{EffectiveTaxRate(kar) * 100f:0.0}); bu yıl daha önce ödenen geçici vergi {Ft(geciciVergiOdenen)}.\n\n" +
-                           "Geçici vergi yıl sonu vergisinden düşülür: yıl sonunda sadece kalan fark ödenir (fazlası iade edilir).\n\n" +
-                           $"Ana kasanda {Ft(money)} var.";
-            EventManager.I.Push(new GameEvent($"{ceyrek}. çeyrek geçici vergisi — Vergi Zamanı", metin)
-                .Add($"Şimdi öde ({Ft(tax)})", () => { geciciVergiOdenen += tax; PayTax(tax); })
-                .Add("Ertele (+%10 ceza, her gün +%2 faiz, itibar düşer)", () => { geciciVergiOdenen += tax; Postpone(tax); }));
+            string metin = Dil.F("Çeyrek kapandı. Yılbaşından bu yana vergilendirilebilir kâr {0}, kademeli vergisi ", Ft(kar)) +
+                           Dil.F("{0} (ortalama %{1:0.0}); bu yıl daha önce ödenen geçici vergi {2}.\n\n", Ft(ProgressiveTax(kar)), EffectiveTaxRate(kar) * 100f, Ft(geciciVergiOdenen)) +
+                           Dil.L("Geçici vergi yıl sonu vergisinden düşülür: yıl sonunda sadece kalan fark ödenir (fazlası iade edilir).\n\n") +
+                           Dil.F("Ana kasanda {0} var.", Ft(money));
+            EventManager.I.Push(new GameEvent(Dil.F("{0}. çeyrek geçici vergisi — Vergi Zamanı", ceyrek), metin)
+                .Add(Dil.F("Şimdi öde ({0})", Ft(tax)), () => { geciciVergiOdenen += tax; PayTax(tax); })
+                .Add(Dil.L("Ertele (+%10 ceza, her gün +%2 faiz, itibar düşer)"), () => { geciciVergiOdenen += tax; Postpone(tax); }));
         }
 
         void OnNewYear(int endedYear)
@@ -1415,9 +1415,9 @@ namespace KuryeTycoon
             long yillik = ProgressiveTax(taxable);
             long pesin = geciciVergiOdenen;
             long tax = yillik - pesin;
-            LastTaxSummary = $"{endedYear}. yıl → Gelir {Ft(Year.Income)}, Gider {Ft(Year.Expenses)}, " +
-                             $"Vergilendirilebilir kâr {Ft(taxable)}, Kademeli vergi (ortalama %{EffectiveTaxRate(taxable) * 100f:0.0}) {Ft(yillik)}" +
-                             (pesin > 0 ? $", yıl içinde ödenen geçici vergi {Ft(pesin)}, kalan {Ft(System.Math.Max(0L, tax))}" : "");
+            LastTaxSummary = Dil.F("{0}. yıl → Gelir {1}, Gider {2}, ", endedYear, Ft(Year.Income), Ft(Year.Expenses)) +
+                             Dil.F("Vergilendirilebilir kâr {0}, Kademeli vergi (ortalama %{1:0.0}) {2}", Ft(taxable), EffectiveTaxRate(taxable) * 100f, Ft(yillik)) +
+                             (pesin > 0 ? Dil.F(", yıl içinde ödenen geçici vergi {0}, kalan {1}", Ft(pesin), Ft(System.Math.Max(0L, tax))) : "");
             Year = new PeriodStats();
             localTaxPaidThisYear = 0;
             geciciVergiOdenen = 0;
@@ -1425,30 +1425,30 @@ namespace KuryeTycoon
             {
                 // Peşin ödenen yıllık vergiden fazla: fark iade edilir (gelir sayılmaz)
                 money += -tax;
-                Log($"Vergi iadesi: {Ft(-tax)}");
-                EventManager.I.Push(new GameEvent($"{endedYear}. Yıl Sonu", $"Yıl içinde ödediğin geçici vergi yıllık vergiden fazla: {Ft(-tax)} iade edildi.\n\n" + LastTaxSummary));
+                Log(Dil.F("Vergi iadesi: {0}", Ft(-tax)));
+                EventManager.I.Push(new GameEvent(Dil.F("{0}. Yıl Sonu", endedYear), Dil.F("Yıl içinde ödediğin geçici vergi yıllık vergiden fazla: {0} iade edildi.\n\n", Ft(-tax)) + LastTaxSummary));
                 return;
             }
 
             if (tax <= 0)
             {
-                EventManager.I.Push(new GameEvent($"{endedYear}. Yıl Sonu",
-                    (pesin > 0 ? "Yıl içinde ödediğin geçici vergi yıllık vergiyi tam karşıladı, ek vergi yok." : "Bu yıl kâr olmadığı için vergi çıkmadı.") +
+                EventManager.I.Push(new GameEvent(Dil.F("{0}. Yıl Sonu", endedYear),
+                    (pesin > 0 ? Dil.L("Yıl içinde ödediğin geçici vergi yıllık vergiyi tam karşıladı, ek vergi yok.") : Dil.L("Bu yıl kâr olmadığı için vergi çıkmadı.")) +
                     "\n\n" + LastTaxSummary));
                 return;
             }
 
-            EventManager.I.Push(new GameEvent($"{endedYear}. Yıl Sonu — Vergi Zamanı",
-                    LastTaxSummary + $"\n\nAna kasanda {Ft(money)} var.")
-                .Add($"Şimdi öde ({Ft(tax)})", () => PayTax(tax))
-                .Add("Ertele (+%10 ceza, her gün +%2 faiz, itibar düşer)", () => Postpone(tax)));
+            EventManager.I.Push(new GameEvent(Dil.F("{0}. Yıl Sonu — Vergi Zamanı", endedYear),
+                    LastTaxSummary + Dil.F("\n\nAna kasanda {0} var.", Ft(money)))
+                .Add(Dil.F("Şimdi öde ({0})", Ft(tax)), () => PayTax(tax))
+                .Add(Dil.L("Ertele (+%10 ceza, her gün +%2 faiz, itibar düşer)"), () => Postpone(tax)));
         }
 
         public void PayTax(long amount)
         {
             money -= amount;
-            Log($"Vergi ödendi: {Ft(amount)}");
-            EventManager.I.Notify($"Vergi ödendi: {Ft(amount)}");
+            Log(Dil.F("Vergi ödendi: {0}", Ft(amount)));
+            EventManager.I.Notify(Dil.F("Vergi ödendi: {0}", Ft(amount)));
             CheckBankruptcy();
         }
 
@@ -1476,15 +1476,15 @@ namespace KuryeTycoon
         {
             if (bankrupt || money > bankruptcyLimit || crisisWarned) return;
             crisisWarned = true;
-            var ev = new GameEvent("Kasa krizi!",
-                $"Kasa {Ft(money)} oldu: ödemeleri karşılayamıyorsun. {graceDays} gün içinde kasayı {Ft(bankruptcyLimit)} üstüne çıkaramazsan iflas edersin.\n" +
-                $"Kuryelerin hesaplarında {Ft(TotalCourierBalances)}, yatacak {Ft(TotalPendingPayouts)} hakediş var.");
+            var ev = new GameEvent(Dil.L("Kasa krizi!"),
+                Dil.F("Kasa {0} oldu: ödemeleri karşılayamıyorsun. {1} gün içinde kasayı {2} üstüne çıkaramazsan iflas edersin.\n", Ft(money), graceDays, Ft(bankruptcyLimit)) +
+                Dil.F("Kuryelerin hesaplarında {0}, yatacak {1} hakediş var.", Ft(TotalCourierBalances), Ft(TotalPendingPayouts)));
             if (!emergencyLoanUsed)
             {
                 long total = (long)(emergencyLoanAmount * (1f + emergencyLoanInterest));
-                ev.Add($"Acil banka kredisi al (+{Ft(emergencyLoanAmount)}, 30 günde {Ft(total)} geri ödenir)", TakeEmergencyLoan);
+                ev.Add(Dil.F("Acil banka kredisi al (+{0}, 30 günde {1} geri ödenir)", Ft(emergencyLoanAmount), Ft(total)), TakeEmergencyLoan);
             }
-            ev.Add($"Toparlamaya çalış ({graceDays} gün süre)", null);
+            ev.Add(Dil.F("Toparlamaya çalış ({0} gün süre)", graceDays), null);
             EventManager.I.Push(ev);
         }
 
@@ -1494,7 +1494,7 @@ namespace KuryeTycoon
             money += emergencyLoanAmount;
             bankLoanRemaining = (long)(emergencyLoanAmount * (1f + emergencyLoanInterest));
             bankLoanDaily = GameData.Round10(bankLoanRemaining / 30f);
-            Log($"+{Ft(emergencyLoanAmount)} acil banka kredisi");
+            Log(Dil.F("+{0} acil banka kredisi", Ft(emergencyLoanAmount)));
             if (money > bankruptcyLimit) { crisisWarned = false; daysUnderLimit = 0; }
         }
 
@@ -1508,12 +1508,12 @@ namespace KuryeTycoon
                 money -= pay;
                 Year.byCategory[(int)ExpenseCategory.Diger] += pay;
                 Today.byCategory[(int)ExpenseCategory.Diger] += pay;
-                Log($"−{Ft(pay)} acil kredi taksiti (kalan {Ft(bankLoanRemaining)})");
+                Log(Dil.F("−{0} acil kredi taksiti (kalan {1})", Ft(pay), Ft(bankLoanRemaining)));
             }
             if (bankrupt) return;
             if (money > bankruptcyLimit)
             {
-                if (daysUnderLimit > 0) EventManager.I.Notify("Kasa toparlandı, iflas tehlikesi geçti.");
+                if (daysUnderLimit > 0) EventManager.I.Notify(Dil.L("Kasa toparlandı, iflas tehlikesi geçti."));
                 daysUnderLimit = 0;
                 crisisWarned = false;
                 return;
@@ -1522,7 +1522,7 @@ namespace KuryeTycoon
             if (!crisisWarned) CheckBankruptcy();
             if (daysUnderLimit < graceDays)
             {
-                EventManager.I.Notify($"Kasa krizi: {graceDays - daysUnderLimit} gün içinde toparlamazsan iflas.");
+                EventManager.I.Notify(Dil.F("Kasa krizi: {0} gün içinde toparlamazsan iflas.", graceDays - daysUnderLimit));
                 return;
             }
             bankrupt = true;
@@ -1530,12 +1530,12 @@ namespace KuryeTycoon
             // Eskiden "Yeniden başla" tecrübe vermeden, kaydı silmeden ana menüye atıyordu; "Borçla devam et" de oyuncuya görünüyordu.
             if (!TestModu.Aktif)
             {
-                IflasAkisi.Baslat($"kasa {graceDays} gün eksi kaldı (borç {Ft(-money)}), toparlanamadın");
+                IflasAkisi.Baslat(Dil.F("kasa {0} gün eksi kaldı (borç {1}), toparlanamadın", graceDays, Ft(-money)));
                 return;
             }
-            EventManager.I.Push(new GameEvent("İflas!",
-                    $"Şirketin borcu {Ft(-money)} oldu ve {graceDays} gün içinde toparlanamadı. İflas ettin.")
-                .Add("Borçla devam et (test)", () => { bankrupt = false; daysUnderLimit = 0; crisisWarned = false; }));
+            EventManager.I.Push(new GameEvent(Dil.L("İflas!"),
+                    Dil.F("Şirketin borcu {0} oldu ve {1} gün içinde toparlanamadı. İflas ettin.", Ft(-money), graceDays))
+                .Add(Dil.L("Borçla devam et (test)"), () => { bankrupt = false; daysUnderLimit = 0; crisisWarned = false; }));
         }
     }
 }

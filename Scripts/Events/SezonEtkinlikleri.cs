@@ -194,21 +194,21 @@ namespace KuryeTycoon
             Telemetry.Add("Sezon: duyuru");
             long bedel = KampanyaBedeli;
             bool gercek = GercekTakvimde(s);
-            var ev = new GameEvent($"Yaklaşan etkinlik: {s.ad}",
-                $"{s.ad} 3 gün sonra başlıyor ({GameClock.I.DateOf(b)}, {s.gun} gün). {s.aciklama}\n\n" +
-                "Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. " +
-                "Tutarsan para ödülü, itibar ve kalıcı +%1 komisyon." +
-                (gercek ? "\n\nGerçek takvimde de şu an bu dönemdesin: ödül ×1,5." : ""));
-            ev.Add($"Etkinlik kampanyası yap (−{GameData.Ft(bedel)}, talep +%12)", () => Hazirlik(true, false, bedel));
-            ev.Add("Kuryelere etkinlik primi (ilk 7 gün ücret +%8, daha çok kurye çevrimiçi)", () => Hazirlik(false, true, 0));
-            ev.Add($"İkisi de (−{GameData.Ft(bedel)} + kurye primi)", () => Hazirlik(true, true, bedel));
-            ev.Add("Hazırlık yapma", () => Hazirlik(false, false, 0));
+            var ev = new GameEvent(Dil.F("Yaklaşan etkinlik: {0}", s.ad),
+                Dil.F("{0} 3 gün sonra başlıyor ({1}, {2} gün). {3}\n\n", s.ad, GameClock.I.DateOf(b), s.gun, s.aciklama) +
+                Dil.L("Etkinlik boyunca hedef: son haftanın ortalaması kadar teslimat ve iptal + kaçan siparişin her zamankinden en fazla 6 puan fazla olması. ") +
+                Dil.L("Tutarsan para ödülü, itibar ve kalıcı +%1 komisyon.") +
+                (gercek ? Dil.L("\n\nGerçek takvimde de şu an bu dönemdesin: ödül ×1,5.") : ""));
+            ev.Add(Dil.F("Etkinlik kampanyası yap (−{0}, talep +%12)", GameData.Ft(bedel)), () => Hazirlik(true, false, bedel));
+            ev.Add(Dil.L("Kuryelere etkinlik primi (ilk 7 gün ücret +%8, daha çok kurye çevrimiçi)"), () => Hazirlik(false, true, 0));
+            ev.Add(Dil.F("İkisi de (−{0} + kurye primi)", GameData.Ft(bedel)), () => Hazirlik(true, true, bedel));
+            ev.Add(Dil.L("Hazırlık yapma"), () => Hazirlik(false, false, 0));
             EventManager.I.Push(ev);
         }
 
         void Hazirlik(bool kamp, bool pr, long bedel)
         {
-            if (kamp && !EconomyManager.I.TrySpend(bedel, $"Etkinlik kampanyası: {duyurulan?.ad}", ExpenseCategory.Reklam)) kamp = false;
+            if (kamp && !EconomyManager.I.TrySpend(bedel, Dil.F("Etkinlik kampanyası: {0}", duyurulan?.ad), ExpenseCategory.Reklam)) kamp = false;
             kampanya = kamp; prim = pr;
         }
 
@@ -226,13 +226,13 @@ namespace KuryeTycoon
             hedefTeslimat = Mathf.Max(30 * gunEtkin, Mathf.RoundToInt(ort * gunEtkin * s.hedefCarpani));
             kayipSiniri = KayipSiniriHesapla();
             if (prim && CrisisManager.I != null)
-                CrisisManager.I.AddEffect(new CrisisEffect { id = "sezon_prim", title = $"{s.ad}: kurye primi", pay = 1.08f, online = 1.15f }, Mathf.Min(7, s.gun));
+                CrisisManager.I.AddEffect(new CrisisEffect { id = "sezon_prim", title = Dil.F("{0}: kurye primi", s.ad), pay = 1.08f, online = 1.15f }, Mathf.Min(7, s.gun));
             Telemetry.Add("Sezon: başladı");
-            EventManager.I.Push(new GameEvent($"Etkinlik başladı: {s.ad}",
+            EventManager.I.Push(new GameEvent(Dil.F("Etkinlik başladı: {0}", s.ad),
                 $"{s.aciklama}\n\n" + (hedefli
-                    ? $"Hedef: {s.gun} günde {hedefTeslimat} teslimat ve en fazla %{kayipSiniri * 100f:0} iptal + kaçan. Hedefler > Haftalık'ta ilerlemesi görünür." +
-                      (kampanya ? " Etkinlik kampanyası yayında (talep +%12)." : "") + (prim ? " Kurye primi verildi." : "")
-                    : "Şirket yeni kurulduğu için bu etkinliğin hedefi yok; sadece talep değişir.")));
+                    ? Dil.F("Hedef: {0} günde {1} teslimat ve en fazla %{2:0} iptal + kaçan. Hedefler > Haftalık'ta ilerlemesi görünür.", s.gun, hedefTeslimat, kayipSiniri * 100f) +
+                      (kampanya ? Dil.L(" Etkinlik kampanyası yayında (talep +%12).") : "") + (prim ? Dil.L(" Kurye primi verildi.") : "")
+                    : Dil.L("Şirket yeni kurulduğu için bu etkinliğin hedefi yok; sadece talep değişir."))));
         }
 
         void Bitir(int fark)
@@ -258,18 +258,18 @@ namespace KuryeTycoon
                 tamamlanan++;
                 float carpan = GercekTakvimde(s) ? 1.5f : 1f;
                 long odul = Round1000(Mathf.Max(160000f, Buyume.OrtalamaNet(7) * s.gun * 0.4f) * carpan);
-                EconomyManager.I.AddIncome(odul, $"Etkinlik ödülü: {s.ad}");
+                EconomyManager.I.AddIncome(odul, Dil.F("Etkinlik ödülü: {0}", s.ad));
                 CompanyProfile.AddReputation(0.05f);
                 Telemetry.Add("Sezon: hedef tuttu");
-                EventManager.I.Push(new GameEvent($"{s.ad}: hedef tuttu!",
-                    $"{teslim} teslimat (hedef {hedefTeslimat}), iptal + kaçan %{oran * 100f:0.#}. Ödül {GameData.Ft(odul)}" +
-                    (carpan > 1f ? " (gerçek takvim ×1,5)" : "") + $", itibar +0,05 ve kalıcı komisyon +%1 (toplam +%{Mathf.Min(10, tamamlanan)})."));
+                EventManager.I.Push(new GameEvent(Dil.F("{0}: hedef tuttu!", s.ad),
+                    Dil.F("{0} teslimat (hedef {1}), iptal + kaçan %{2:0.#}. Ödül {3}", teslim, hedefTeslimat, oran * 100f, GameData.Ft(odul)) +
+                    (carpan > 1f ? Dil.L(" (gerçek takvim ×1,5)") : "") + Dil.F(", itibar +0,05 ve kalıcı komisyon +%1 (toplam +%{0}).", Mathf.Min(10, tamamlanan))));
             }
             else
             {
                 kacirilan++;
                 Telemetry.Add("Sezon: hedef tutmadı");
-                EventManager.I.Notify($"{s.ad} bitti: hedef tutmadı ({teslim}/{hedefTeslimat} teslimat, iptal + kaçan %{oran * 100f:0.#}, sınır %{kayipSiniri * 100f:0}).");
+                EventManager.I.Notify(Dil.F("{0} bitti: hedef tutmadı ({1}/{2} teslimat, iptal + kaçan %{3:0.#}, sınır %{4:0}).", s.ad, teslim, hedefTeslimat, oran * 100f, kayipSiniri * 100f));
             }
         }
 
@@ -333,105 +333,105 @@ namespace KuryeTycoon
         {
             Sezonlar.Add(new Sezon
             {
-                id = "ramazan", ad = "Ramazan", gun = 30, hedefCarpani = 1f,
-                aciklama = "Şehirdeki Müslüman aileler ve üniversitenin uluslararası öğrencileri oruç tutuyor: iftar saatinde döner, pide ve tatlı siparişleri, gece sahur siparişleri artar.",
+                id = "ramazan", ad = Dil.L("Ramazan"), gun = 30, hedefCarpani = 1f,
+                aciklama = Dil.L("Şehirdeki Müslüman aileler ve üniversitenin uluslararası öğrencileri oruç tutuyor: iftar saatinde döner, pide ve tatlı siparişleri, gece sahur siparişleri artar."),
                 bas = y => { int doy = 49 - 11 * (y - 1); while (doy <= 0) doy += GameClock.DaysPerYear; return (y - 1) * GameClock.DaysPerYear + doy; },
                 gunluk = (g, i) =>
                 {
-                    Etk(g, "İftar saati", 18f, 20.5f, yemek: 1.15f, aciklama: "Oruç açılıyor: iftar sofrası için yemek siparişleri.");
-                    Etk(g, "Sahur", 26.5f, 28.5f, yemek: 1.2f, aciklama: "Gece sahur siparişleri.");
+                    Etk(g, Dil.L("İftar saati"), 18f, 20.5f, yemek: 1.15f, aciklama: Dil.L("Oruç açılıyor: iftar sofrası için yemek siparişleri."));
+                    Etk(g, Dil.L("Sahur"), 26.5f, 28.5f, yemek: 1.2f, aciklama: Dil.L("Gece sahur siparişleri."));
                 },
                 gercek = t => { var bas = new DateTime(2026, 2, 18).AddDays(-10.9 * (t.Year - 2026)); return t.Date >= bas.Date && t.Date < bas.Date.AddDays(30); }
             });
             Sezonlar.Add(new Sezon
             {
-                id = "paskalya", ad = "Paskalya", gun = 3, hedefCarpani = 1f,
-                aciklama = "Şehrin Hristiyan ailelerinde büyük bayram: cumartesi jambon, yumurta ve tatlı alışverişi, pazar aile sofrası, pazartesi tatil ve dışarıdan yemek.",
+                id = "paskalya", ad = Dil.L("Paskalya"), gun = 3, hedefCarpani = 1f,
+                aciklama = Dil.L("Şehrin Hristiyan ailelerinde büyük bayram: cumartesi jambon, yumurta ve tatlı alışverişi, pazar aile sofrası, pazartesi tatil ve dışarıdan yemek."),
                 bas = y => Abs(y, 4, 4),
                 gunluk = (g, i) =>
                 {
-                    if (i == 0) Etk(g, "Paskalya alışverişi", 8f, 18f, market: 1.35f, aciklama: "Jambon, yumurta, paskalya çöreği: market siparişleri çok yüksek.");
-                    if (i == 1) Etk(g, "Paskalya sofrası", 11f, 16f, hepsi: 0.8f, aciklama: "Aileler sofrada: öğlen sipariş az.");
-                    if (i == 2) Etk(g, "Paskalya pazartesisi", 12f, 21f, yemek: 1.25f, aciklama: "Resmî tatil, kimse yemek yapmak istemiyor.");
+                    if (i == 0) Etk(g, Dil.L("Paskalya alışverişi"), 8f, 18f, market: 1.35f, aciklama: Dil.L("Jambon, yumurta, paskalya çöreği: market siparişleri çok yüksek."));
+                    if (i == 1) Etk(g, Dil.L("Paskalya sofrası"), 11f, 16f, hepsi: 0.8f, aciklama: Dil.L("Aileler sofrada: öğlen sipariş az."));
+                    if (i == 2) Etk(g, Dil.L("Paskalya pazartesisi"), 12f, 21f, yemek: 1.25f, aciklama: Dil.L("Resmî tatil, kimse yemek yapmak istemiyor."));
                 },
                 isletme = new Dictionary<int, float> { { 1, 2.5f } },
                 gercek = t => Arada(t, 3, 28, 4, 22) && t.DayOfWeek >= DayOfWeek.Friday || Arada(t, 3, 29, 4, 23) && t.DayOfWeek == DayOfWeek.Monday
             });
             Sezonlar.Add(new Sezon
             {
-                id = "anneler", ad = "Anneler Günü", gun = 1, hedefCarpani = 1.05f,
-                aciklama = "Mayısın ilk pazarı: kahvaltı ve brunch siparişleri, çiçek ve hediye paketleri (işletme teslimatında çiçekçi ×4).",
+                id = "anneler", ad = Dil.L("Anneler Günü"), gun = 1, hedefCarpani = 1.05f,
+                aciklama = Dil.L("Mayısın ilk pazarı: kahvaltı ve brunch siparişleri, çiçek ve hediye paketleri (işletme teslimatında çiçekçi ×4)."),
                 bas = y => IlkGun(y, 5, 1, 7, 6),
-                gunluk = (g, i) => Etk(g, "Anneler Günü brunch'ı", 9f, 14f, yemek: 1.3f, aciklama: "Annelere kahvaltı ve tatlı."),
+                gunluk = (g, i) => Etk(g, Dil.L("Anneler Günü brunch'ı"), 9f, 14f, yemek: 1.3f, aciklama: Dil.L("Annelere kahvaltı ve tatlı.")),
                 isletme = new Dictionary<int, float> { { 1, 4f }, { 4, 1.5f } },
                 gercek = t => t.Month == 5 && t.Day <= 7 && t.DayOfWeek == DayOfWeek.Sunday
             });
             Sezonlar.Add(new Sezon
             {
-                id = "kupafinali", ad = "Kupa finali", gun = 1, hedefCarpani = 1.05f,
-                aciklama = "Mayıs sonu büyük final akşamı: bütün şehir ekran başında, pizza, burger ve atıştırmalık.",
+                id = "kupafinali", ad = Dil.L("Kupa finali"), gun = 1, hedefCarpani = 1.05f,
+                aciklama = Dil.L("Mayıs sonu büyük final akşamı: bütün şehir ekran başında, pizza, burger ve atıştırmalık."),
                 bas = y => IlkGun(y, 5, 25, 31, 5),
-                gunluk = (g, i) => Etk(g, "Kupa finali", 19.5f, 23.5f, yemek: 1.6f, market: 1.2f, aciklama: "Final maçı: başlama düdüğünden önce sipariş yağar."),
+                gunluk = (g, i) => Etk(g, Dil.L("Kupa finali"), 19.5f, 23.5f, yemek: 1.6f, market: 1.2f, aciklama: Dil.L("Final maçı: başlama düdüğünden önce sipariş yağar.")),
                 gercek = t => t.Month == 5 && t.Day >= 25 && t.DayOfWeek == DayOfWeek.Saturday
             });
             Sezonlar.Add(new Sezon
             {
-                id = "turnuva", ad = "Yaz futbol turnuvası", gun = 32, hedefCarpani = 1f,
-                aciklama = "Dünya Kupası / Avrupa Şampiyonası ayı: iki günde bir akşam maçı, milli takımın oynadığı akşamlar çok yoğun.",
+                id = "turnuva", ad = Dil.L("Yaz futbol turnuvası"), gun = 32, hedefCarpani = 1f,
+                aciklama = Dil.L("Dünya Kupası / Avrupa Şampiyonası ayı: iki günde bir akşam maçı, milli takımın oynadığı akşamlar çok yoğun."),
                 bas = y => Abs(y, 6, 11),
                 gunluk = (g, i) =>
                 {
-                    if (i % 6 == 2) Etk(g, "Milli maç", 19f, 23.5f, yemek: 1.7f, market: 1.25f, aciklama: "Milli maç: şehir evde ya da sokakta, sipariş patlıyor.", meydan: true);
-                    else if (i % 2 == 0) Etk(g, "Turnuva maçı", 17.5f, 23f, yemek: 1.35f, aciklama: "Akşam maçı: pizza ve burger.");
+                    if (i % 6 == 2) Etk(g, Dil.L("Milli maç"), 19f, 23.5f, yemek: 1.7f, market: 1.25f, aciklama: Dil.L("Milli maç: şehir evde ya da sokakta, sipariş patlıyor."), meydan: true);
+                    else if (i % 2 == 0) Etk(g, Dil.L("Turnuva maçı"), 17.5f, 23f, yemek: 1.35f, aciklama: Dil.L("Akşam maçı: pizza ve burger."));
                 },
                 gercek = t => Arada(t, 6, 11, 7, 12)
             });
             Sezonlar.Add(new Sezon
             {
-                id = "szentistvan", ad = "Şehir Günü", gun = 1, hedefCarpani = 1.05f,
-                aciklama = "20 Ağustos, şehrin kuruluş günü: akşam havai fişek, meydanda kalabalık, sokak yemekleri.",
+                id = "szentistvan", ad = Dil.L("Şehir Günü"), gun = 1, hedefCarpani = 1.05f,
+                aciklama = Dil.L("20 Ağustos, şehrin kuruluş günü: akşam havai fişek, meydanda kalabalık, sokak yemekleri."),
                 bas = y => Abs(y, 8, 20),
-                gunluk = (g, i) => Etk(g, "Havai fişek akşamı", 17f, 23.5f, hepsi: 1.25f, aciklama: "Meydanda kutlama: çevresinden çok sipariş.", meydan: true),
+                gunluk = (g, i) => Etk(g, Dil.L("Havai fişek akşamı"), 17f, 23.5f, hepsi: 1.25f, aciklama: Dil.L("Meydanda kutlama: çevresinden çok sipariş."), meydan: true),
                 gercek = t => t.Month == 8 && t.Day == 20
             });
             Sezonlar.Add(new Sezon
             {
-                id = "okul", ad = "Okula dönüş", gun = 7, hedefCarpani = 1f,
-                aciklama = "Eylülün ilk haftası: okul ve üniversite açılıyor; sabah ve akşam market, kırtasiye ve kitap paketleri.",
+                id = "okul", ad = Dil.L("Okula dönüş"), gun = 7, hedefCarpani = 1f,
+                aciklama = Dil.L("Eylülün ilk haftası: okul ve üniversite açılıyor; sabah ve akşam market, kırtasiye ve kitap paketleri."),
                 bas = y => Abs(y, 9, 1),
                 gunluk = (g, i) =>
                 {
-                    Etk(g, "Okul alışverişi (sabah)", 7f, 10f, market: 1.2f, aciklama: "Okul öncesi kahvaltılık ve atıştırmalık.");
-                    Etk(g, "Okul alışverişi (akşam)", 15f, 19f, market: 1.2f, aciklama: "Okul dönüşü market.");
+                    Etk(g, Dil.L("Okul alışverişi (sabah)"), 7f, 10f, market: 1.2f, aciklama: Dil.L("Okul öncesi kahvaltılık ve atıştırmalık."));
+                    Etk(g, Dil.L("Okul alışverişi (akşam)"), 15f, 19f, market: 1.2f, aciklama: Dil.L("Okul dönüşü market."));
                 },
                 isletme = new Dictionary<int, float> { { 9, 3f }, { 2, 2f } },
                 gercek = t => Arada(t, 9, 1, 9, 7)
             });
             Sezonlar.Add(new Sezon
             {
-                id = "blackfriday", ad = "Black Friday haftası", gun = 5, hedefCarpani = 1.05f,
-                aciklama = "Perşembeden Cyber Monday'e indirim haftası: market sepetleri büyük, elektronik ve giyim paketleri (işletme teslimatında ×2–3).",
+                id = "blackfriday", ad = Dil.L("Black Friday haftası"), gun = 5, hedefCarpani = 1.05f,
+                aciklama = Dil.L("Perşembeden Cyber Monday'e indirim haftası: market sepetleri büyük, elektronik ve giyim paketleri (işletme teslimatında ×2–3)."),
                 bas = y => IlkGun(y, 11, 23, 29, 4) - 1,
                 gunluk = (g, i) =>
                 {
-                    if (i != 1) Etk(g, "Black Friday indirimleri", 8f, 22f, market: 1.3f, hepsi: 1.05f, aciklama: "İndirim haftası: market siparişleri yüksek.");
+                    if (i != 1) Etk(g, Dil.L("Black Friday indirimleri"), 8f, 22f, market: 1.3f, hepsi: 1.05f, aciklama: Dil.L("İndirim haftası: market siparişleri yüksek."));
                 },
                 isletme = new Dictionary<int, float> { { 3, 3f }, { 4, 2.5f }, { 8, 2f }, { 2, 1.5f } },
                 gercek = t => t.Month == 11 && t.Day >= 22 || t.Month == 12 && t.Day <= 2
             });
             Sezonlar.Add(new Sezon
             {
-                id = "advent", ad = "Noel alışverişi (advent)", gun = 23, hedefCarpani = 1f,
-                aciklama = "Aralığın ilk üç haftası: akşamları hediye ve market alışverişi, Noel pazarı. İşletme teslimatında hediye paketleri ×1,6.",
+                id = "advent", ad = Dil.L("Noel alışverişi (advent)"), gun = 23, hedefCarpani = 1f,
+                aciklama = Dil.L("Aralığın ilk üç haftası: akşamları hediye ve market alışverişi, Noel pazarı. İşletme teslimatında hediye paketleri ×1,6."),
                 bas = y => Abs(y, 12, 1),
-                gunluk = (g, i) => Etk(g, "Noel alışverişi", 16f, 21f, market: 1.1f, yemek: 1.05f, aciklama: "Hediye ve Noel hazırlığı."),
+                gunluk = (g, i) => Etk(g, Dil.L("Noel alışverişi"), 16f, 21f, market: 1.1f, yemek: 1.05f, aciklama: Dil.L("Hediye ve Noel hazırlığı.")),
                 isletme = new Dictionary<int, float> { { 1, 1.6f }, { 2, 1.6f }, { 3, 1.6f }, { 4, 1.6f }, { 8, 1.6f } },
                 gercek = t => Arada(t, 12, 1, 12, 23)
             });
             Sezonlar.Add(new Sezon
             {
-                id = "yilbasi", ad = "Yılbaşı", gun = 2, hedefCarpani = 1.05f,
-                aciklama = "Yılbaşı gecesi parti hazırlığı ve 1 Ocak öğleden sonrası akşamdan kalma şehir: yılın en yoğun iki günü.",
+                id = "yilbasi", ad = Dil.L("Yılbaşı"), gun = 2, hedefCarpani = 1.05f,
+                aciklama = Dil.L("Yılbaşı gecesi parti hazırlığı ve 1 Ocak öğleden sonrası akşamdan kalma şehir: yılın en yoğun iki günü."),
                 bas = y => Abs(y, 12, 31),
                 gunluk = null,   // talep etkisi zaten şehir takviminde (CityEvents)
                 gercek = t => t.Month == 12 && t.Day == 31 || t.Month == 1 && t.Day == 1

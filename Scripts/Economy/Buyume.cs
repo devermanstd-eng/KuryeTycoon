@@ -60,9 +60,9 @@ namespace KuryeTycoon
         }
 
         public static string CarpanAciklama =>
-            $"Komisyon geliri ×{KomisyonCarpani:0.00}: kilometre taşları ×{TasCarpani:0.00} ({KartTasSayisi} taş, her biri +%{TasBasi * 100f:0})" +
-            (Marka.GelirCarpani > 1.001f ? $", marka ×{Marka.GelirCarpani:0.00}" : "") +
-            (GelisimAgaci.Bonus(BonusTip.Komisyon) > 0f ? $", gelişim ağacı ve Ar-Ge ×{1f + GelisimAgaci.Bonus(BonusTip.Komisyon):0.00}" : "") +
-            (SezonEtkinlikleri.KaliciCarpani > 1.001f ? $", tutturulan etkinlikler ×{SezonEtkinlikleri.KaliciCarpani:0.00}" : "") + ".";
+            Dil.F("Komisyon geliri ×{0:0.00}: kilometre taşları ×{1:0.00} ({2} taş, her biri +%{3:0})", KomisyonCarpani, TasCarpani, KartTasSayisi, TasBasi * 100f) +
+            (Marka.GelirCarpani > 1.001f ? Dil.F(", marka ×{0:0.00}", Marka.GelirCarpani) : "") +
+            (GelisimAgaci.Bonus(BonusTip.Komisyon) > 0f ? Dil.F(", gelişim ağacı ve Ar-Ge ×{0:0.00}", 1f + GelisimAgaci.Bonus(BonusTip.Komisyon)) : "") +
+            (SezonEtkinlikleri.KaliciCarpani > 1.001f ? Dil.F(", tutturulan etkinlikler ×{0:0.00}", SezonEtkinlikleri.KaliciCarpani) : "") + ".";
     }
 }

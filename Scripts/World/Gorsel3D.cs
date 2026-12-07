@@ -162,7 +162,7 @@ namespace KuryeTycoon
             if (!pipelineOk)
             {
                 Debug.LogWarning("Kurye Tycoon: 3D ışık ayarı bulunamadı (Resources/" + PipelinePath + "). " +
-                                 "Unity'de \"Kurye Tycoon > 3D Işık ve Gölge Kurulumu\" menüsünü bir kez çalıştırın.");
+                                 Dil.L("Unity'de \"Kurye Tycoon > 3D Işık ve Gölge Kurulumu\" menüsünü bir kez çalıştırın."));
                 return;
             }
             AtmosferOku(true);

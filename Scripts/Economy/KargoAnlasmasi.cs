@@ -56,8 +56,8 @@ namespace KuryeTycoon
         {
             if (Seviye > 0 && (dunPlan > 0 || bugunPlan > 0))
             {
-                string m = $"Kargo dünkü özet: {bugunTeslim}/{bugunCikan} paket teslim edildi, gelir {GameData.Ft(bugunGelir)}" +
-                           (bugunKacan > 0 ? $", {bugunKacan} paket dağıtılamadı (ceza {GameData.Ft(bugunCeza)})." : ".");
+                string m = Dil.F("Kargo dünkü özet: {0}/{1} paket teslim edildi, gelir {2}", bugunTeslim, bugunCikan, GameData.Ft(bugunGelir)) +
+                           (bugunKacan > 0 ? Dil.F(", {0} paket dağıtılamadı (ceza {1}).", bugunKacan, GameData.Ft(bugunCeza)) : ".");
                 if (bugunKacan > 0) EventManager.I.Notify(m); else EventManager.I.NotifyQuiet(m);
             }
             dunTeslim = bugunTeslim; dunKacan = bugunKacan; dunGelir = bugunGelir; dunCeza = bugunCeza; dunPlan = bugunPlan;
@@ -114,8 +114,8 @@ namespace KuryeTycoon
             if (depo == null) return;
             depo.kargo = true;
             kayitliKonum = depo.tile;
-            EventManager.I.Notify($"Kargo deposu açıldı ({CityMap.DistrictNames[Mathf.Clamp(CityMap.RegionOf(depo.tile), 0, 5)]}). " +
-                                  $"İş günlerinde 09:00–16:00 arası günde ~{GunlukPaket(Seviye)} paket dağıtıma çıkar, 19:00'a kadar teslim edilmeli.");
+            EventManager.I.Notify(Dil.F("Kargo deposu açıldı ({0}). ", CityMap.DistrictNames[Mathf.Clamp(CityMap.RegionOf(depo.tile), 0, 5)]) +
+                                  Dil.F("İş günlerinde 09:00–16:00 arası günde ~{0} paket dağıtıma çıkar, 19:00'a kadar teslim edilmeli.", GunlukPaket(Seviye)));
         }
 
         void Cikar()
@@ -141,7 +141,7 @@ namespace KuryeTycoon
         {
             bugunKacan++; toplamKacan++;
             bugunCeza += Ceza; toplamCeza += Ceza;
-            EconomyManager.I.SpendPenalty(Ceza, $"Kargo: #{o.id} dağıtılamadı");
+            EconomyManager.I.SpendPenalty(Ceza, Dil.F("Kargo: #{0} dağıtılamadı", o.id));
             Telemetry.Add("Kargo: dağıtılamadı (ceza)");
         }
 

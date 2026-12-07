@@ -21,7 +21,7 @@ namespace KuryeTycoon
 
             static readonly int[] DilimBas = { 8, 11, 14, 17, 20, 23 };
             static readonly int[] DilimBit = { 11, 14, 17, 20, 23, 32 };   // 23–08 (ertesi sabah)
-            static readonly string[] DilimAd = { "08–11", "11–14", "14–17", "17–20", "20–23", "Gece" };
+            static readonly string[] DilimAd = { "08–11", "11–14", "14–17", "17–20", "20–23", Dil.L("Gece") };
 
             protected override void Kur() { y = new Yazici(ui, kok); }
 
@@ -35,14 +35,14 @@ namespace KuryeTycoon
                 sonSaat = anahtar;
                 var o = SaatAnalizi.Topla();
                 y.Basla();
-                y.Yazi("Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi.");
-                y.Yardim("Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, " +
-                         "yoğunluk ya da ağırlık yüzünden gelmeyen ya da iptal olan sipariş. Kurye açığı 10 dakikada bir ölçülür: kurye bekleyen " +
-                         "sipariş sayısından boşta bekleyen kurye sayısı çıkarılır (artı: kurye eksik, eksi: kurye boşta). Haritada yerini görmek için " +
-                         "Harita katmanı > Kaçan siparişler.");
+                y.Yazi(Dil.L("Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi."));
+                y.Yardim(Dil.L("Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, ") +
+                         Dil.L("yoğunluk ya da ağırlık yüzünden gelmeyen ya da iptal olan sipariş. Kurye açığı 10 dakikada bir ölçülür: kurye bekleyen ") +
+                         Dil.L("sipariş sayısından boşta bekleyen kurye sayısı çıkarılır (artı: kurye eksik, eksi: kurye boşta). Haritada yerini görmek için ") +
+                         Dil.L("Harita katmanı > Kaçan siparişler."));
                 if (o.gunSayisi == 0 || o.toplamSiparis + o.toplamKacan == 0)
                 {
-                    y.Kucuk("Veri birkaç saatlik oyundan sonra görünür.");
+                    y.Kucuk(Dil.L("Veri birkaç saatlik oyundan sonra görünür."));
                     y.Bitir();
                     return;
                 }
@@ -72,20 +72,20 @@ namespace KuryeTycoon
                 }
 
                 y.KutularBasla();
-                y.Kutu("Kaçan sipariş", $"%{genel * 100f:0.#}", $"{o.toplamKacan} / {o.toplamSiparis + o.toplamKacan} · {o.gunSayisi} gün",
+                y.Kutu(Dil.L("Kaçan sipariş"), $"%{genel * 100f:0.#}", Dil.F("{0} / {1} · {2} gün", o.toplamKacan, o.toplamSiparis + o.toplamKacan, o.gunSayisi),
                        genel > 0.1f ? U.Kotu : genel > 0.05f ? U.Uyari : U.Iyi);
-                y.Kutu("En çok kaçıran", enKotuD >= 0 ? $"%{enKotuO * 100f:0}" : "—",
-                       enKotuD >= 0 ? $"{CityMap.DistrictNames[enKotuB]} · {DilimAd[enKotuD]}" : "yeterli veri yok", enKotuO > 0.15f ? U.Kotu : (Color?)null);
-                y.Kutu("En büyük kurye açığı", acikSaat >= 0 ? $"{enAcik:0.#} sipariş" : "yok",
-                       acikSaat >= 0 ? $"{acikSaat:00}:00–{(acikSaat + 1) % 24:00}:00 arası ortalama" : "bekleyen sipariş hep karşılanıyor", enAcik > 3f ? U.Uyari : (Color?)null);
-                y.Kutu("En boş saat", bostaSaat >= 0 ? $"{enBosta:0.#} kurye" : "yok",
-                       bostaSaat >= 0 ? $"{bostaSaat:00}:00 civarı boşta bekliyor" : "gündüz boşta kurye yok");
+                y.Kutu(Dil.L("En çok kaçıran"), enKotuD >= 0 ? $"%{enKotuO * 100f:0}" : "—",
+                       enKotuD >= 0 ? $"{CityMap.DistrictNames[enKotuB]} · {DilimAd[enKotuD]}" : Dil.L("yeterli veri yok"), enKotuO > 0.15f ? U.Kotu : (Color?)null);
+                y.Kutu(Dil.L("En büyük kurye açığı"), acikSaat >= 0 ? Dil.F("{0:0.#} sipariş", enAcik) : "yok",
+                       acikSaat >= 0 ? Dil.F("{0:00}:00–{1:00}:00 arası ortalama", acikSaat, (acikSaat + 1) % 24) : Dil.L("bekleyen sipariş hep karşılanıyor"), enAcik > 3f ? U.Uyari : (Color?)null);
+                y.Kutu(Dil.L("En boş saat"), bostaSaat >= 0 ? $"{enBosta:0.#} kurye" : "yok",
+                       bostaSaat >= 0 ? Dil.F("{0:00}:00 civarı boşta bekliyor", bostaSaat) : Dil.L("gündüz boşta kurye yok"));
                 y.KutularBitir();
 
                 // ---------------------------------------------------------------- bölge × saat dilimi
-                y.Bolum("Bölge ve saate göre kaçan sipariş", "Hücrede kaçan sipariş oranı ve parantez içinde o dilimde gelen + kaçan sipariş sayısı (7 gün). " +
-                        "Kırmızı %15+, sarı %7+. Son satır bütün şehrin ortalama teslim süresi.");
-                var bas = new List<string> { "Bölge" };
+                y.Bolum(Dil.L("Bölge ve saate göre kaçan sipariş"), Dil.L("Hücrede kaçan sipariş oranı ve parantez içinde o dilimde gelen + kaçan sipariş sayısı (7 gün). ") +
+                        Dil.L("Kırmızı %15+, sarı %7+. Son satır bütün şehrin ortalama teslim süresi."));
+                var bas = new List<string> { Dil.L("Bölge") };
                 bas.AddRange(DilimAd);
                 y.Tablo(bas, true);
                 for (int b = 1; b <= acik; b++)
@@ -101,7 +101,7 @@ namespace KuryeTycoon
                     }
                     y.Tablo(h, false, null, r);
                 }
-                var sure = new List<string> { "Teslim süresi" };
+                var sure = new List<string> { Dil.L("Teslim süresi") };
                 var sr = new List<Color?> { null };
                 for (int d = 0; d < DilimAd.Length; d++)
                 {
@@ -126,18 +126,18 @@ namespace KuryeTycoon
                     acikL.Add(o.ortBekleyen[h] - o.ortBosta[h]);
                 }
                 System.Func<float, string> sayi = v => v.ToString("0.#");
-                y.Ozel("an_gelen", () => new GrafikKutu()).Ayarla("Saatlik gelen sipariş (günlük ortalama)", gelen, etiket, true, new Color(0.4f, 0.75f, 1f), U.Kotu, sayi);
-                y.Ozel("an_kacan", () => new GrafikKutu()).Ayarla("Saatlik kaçan sipariş (günlük ortalama)", kacan, etiket, true, U.Kotu, U.Kotu, sayi);
-                y.Ozel("an_acik", () => new GrafikKutu()).Ayarla("Kurye açığı: bekleyen sipariş − boşta kurye (artı: kurye eksik)", acikL, etiket, true,
+                y.Ozel("an_gelen", () => new GrafikKutu()).Ayarla(Dil.L("Saatlik gelen sipariş (günlük ortalama)"), gelen, etiket, true, new Color(0.4f, 0.75f, 1f), U.Kotu, sayi);
+                y.Ozel("an_kacan", () => new GrafikKutu()).Ayarla(Dil.L("Saatlik kaçan sipariş (günlük ortalama)"), kacan, etiket, true, U.Kotu, U.Kotu, sayi);
+                y.Ozel("an_acik", () => new GrafikKutu()).Ayarla(Dil.L("Kurye açığı: bekleyen sipariş − boşta kurye (artı: kurye eksik)"), acikL, etiket, true,
                                                                    new Color(1f, 0.65f, 0.3f), new Color(0.45f, 0.85f, 0.55f), sayi);
 
                 // ---------------------------------------------------------------- öneriler
-                y.Bolum("Öneriler", "Verinin işaret ettiği en somut adımlar (en fazla dört).");
+                y.Bolum(Dil.L("Öneriler"), Dil.L("Verinin işaret ettiği en somut adımlar (en fazla dört)."));
                 var oneri = Oneriler(o, acik, enKotuB, enKotuD, enKotuO, acikSaat, enAcik, bostaSaat, enBosta);
-                if (oneri.Count == 0) y.Kucuk("Şu an belirgin bir darboğaz görünmüyor: kaçan oranı düşük, kurye sayısı saatlere yetiyor.");
+                if (oneri.Count == 0) y.Kucuk(Dil.L("Şu an belirgin bir darboğaz görünmüyor: kaçan oranı düşük, kurye sayısı saatlere yetiyor."));
                 foreach (var m in oneri) y.Noktali(m, U.Uyari, "kucuk");
                 y.Bosluk(4);
-                y.Dugme("Haritada kaçan siparişleri göster", () => { ui.SetHeat(HeatMode.Kacan); ui.panelOpen = false; }, true, "kucuk-dg");
+                y.Dugme(Dil.L("Haritada kaçan siparişleri göster"), () => { ui.SetHeat(HeatMode.Kacan); ui.panelOpen = false; }, true, "kucuk-dg");
                 y.Bitir();
             }
 
@@ -149,25 +149,25 @@ namespace KuryeTycoon
                 {
                     float sure = o.OrtDakika(kotuB, DilimBas[kotuD], DilimBit[kotuD]);
                     bool uzak = kotuB >= 3;
-                    l.Add($"{CityMap.DistrictNames[kotuB]} {DilimAd[kotuD]} arası siparişlerin %{kotuO * 100f:0}'i kaçıyor" +
-                          (sure > 0f ? $" (ortalama teslim {sure:0} dk)" : "") + ". " +
-                          (uzak && up != null && up.Level(UpgradeKind.Hub) == 0 ? "Merkeze uzak: mikro hub kuryeleri oraya yakın bekletir." :
-                           "Bu saatte o bölgeye kurye yönlendir ya da yoğunluk primiyle daha çok kuryeyi çevrimiçi yap."));
+                    l.Add(Dil.F("{0} {1} arası siparişlerin %{2:0}'i kaçıyor", CityMap.DistrictNames[kotuB], DilimAd[kotuD], kotuO * 100f) +
+                          (sure > 0f ? Dil.F(" (ortalama teslim {0:0} dk)", sure) : "") + ". " +
+                          (uzak && up != null && up.Level(UpgradeKind.Hub) == 0 ? Dil.L("Merkeze uzak: mikro hub kuryeleri oraya yakın bekletir.") :
+                           Dil.L("Bu saatte o bölgeye kurye yönlendir ya da yoğunluk primiyle daha çok kuryeyi çevrimiçi yap.")));
                 }
                 if (acikSaat >= 0 && enAcik >= 2f)
-                    l.Add($"{acikSaat:00}:00 civarı ortalama {enAcik:0.#} sipariş kurye bekliyor: o saatte çalışan kurye sayısını artır " +
-                          "(yeni kurye, vardiya, yoğunluk primi) ya da müşteriye planlı teslimat sun; planlı sipariş yoğunluğu sakin saate kaydırır.");
+                    l.Add(Dil.F("{0:00}:00 civarı ortalama {1:0.#} sipariş kurye bekliyor: o saatte çalışan kurye sayısını artır ", acikSaat, enAcik) +
+                          Dil.L("(yeni kurye, vardiya, yoğunluk primi) ya da müşteriye planlı teslimat sun; planlı sipariş yoğunluğu sakin saate kaydırır."));
                 if (bostaSaat >= 0 && enBosta >= 3f)
                 {
                     bool kargo = up != null && up.Level(UpgradeKind.Kargo) > 0, isl = up != null && up.Level(UpgradeKind.Isletme) > 0;
-                    l.Add($"{bostaSaat:00}:00 civarı ortalama {enBosta:0.#} kurye boşta bekliyor. " +
-                          (!isl ? "İşletmelere teslimat (Gelişim > Yeni iş kolları) bu saatlere paket getirir." :
-                           !kargo ? "Kargo teslimatı sakin saatleri doldurur." : "Bu saatlerde kampanya ya da yeni dükkan anlaşması talep getirir."));
+                    l.Add(Dil.F("{0:00}:00 civarı ortalama {1:0.#} kurye boşta bekliyor. ", bostaSaat, enBosta) +
+                          (!isl ? Dil.L("İşletmelere teslimat (Gelişim > Yeni iş kolları) bu saatlere paket getirir.") :
+                           !kargo ? Dil.L("Kargo teslimatı sakin saatleri doldurur.") : Dil.L("Bu saatlerde kampanya ya da yeni dükkan anlaşması talep getirir.")));
                 }
                 float gece = 0f; int geceN = 0;
                 for (int b = 1; b <= acik; b++) { gece += o.KacanOrani(b, 23, 32) * o.Hacim(b, 23, 32); geceN += o.Hacim(b, 23, 32); }
                 if (geceN >= 20 && gece / geceN >= 0.2f && l.Count < 4)
-                    l.Add($"Gece (23–08) siparişlerin %{gece / geceN * 100f:0}'i kaçıyor: gece kuşu kuryeler ya da gece primi bu saatleri kurtarır.");
+                    l.Add(Dil.F("Gece (23–08) siparişlerin %{0:0}'i kaçıyor: gece kuşu kuryeler ya da gece primi bu saatleri kurtarır.", gece / geceN * 100f));
                 if (l.Count > 4) l.RemoveRange(4, l.Count - 4);
                 return l;
             }

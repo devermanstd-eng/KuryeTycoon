@@ -85,14 +85,14 @@ namespace KuryeTycoon
         {
             switch (o)
             {
-                case Occupation.OfisCalisani: return "ofis çalışanı";
-                case Occupation.HaftaSonu: return "hafta sonu";
-                case Occupation.Ogrenci: return "öğrenci";
-                case Occupation.Vardiyali: return "vardiyalı işçi";
+                case Occupation.OfisCalisani: return Dil.L("ofis çalışanı");
+                case Occupation.HaftaSonu: return Dil.L("hafta sonu");
+                case Occupation.Ogrenci: return Dil.L("öğrenci");
+                case Occupation.Vardiyali: return Dil.L("vardiyalı işçi");
                 case Occupation.Emekli: return "emekli";
                 case Occupation.Ebeveyn: return "ebeveyn";
-                case Occupation.GeceKuryesi: return "gece kuryesi";
-                default: return "tam zamanlı";
+                case Occupation.GeceKuryesi: return Dil.L("gece kuryesi");
+                default: return Dil.L("tam zamanlı");
             }
         }
 
@@ -182,12 +182,12 @@ namespace KuryeTycoon
         {
             if (UpgradeManager.I.CourierCapFull)
             {
-                EventManager.I.Notify($"Kurye hesapları dolu ({UpgradeManager.I.CourierCap}). {UpgradeManager.I.CourierCapHint}");
+                EventManager.I.Notify(Dil.F("Kurye hesapları dolu ({0}). {1}", UpgradeManager.I.CourierCap, UpgradeManager.I.CourierCapHint));
                 return;
             }
             if (!Applications.Remove(c)) return;
             Spawn(c);
-            EventManager.I.Notify($"{c.name} ({GameData.Vehicle(c.vehicle).name}) ekibe katıldı!");
+            EventManager.I.Notify(Dil.F("{0} ({1}) ekibe katıldı!", c.name, GameData.Vehicle(c.vehicle).name));
             if (GoalManager.I != null) GoalManager.I.OnHire();
         }
 
@@ -226,7 +226,7 @@ namespace KuryeTycoon
             c.stamina = 1.15f;
             c.tidiness = 0.9f;
             c.ozellikler = new List<int>();
-            c.note = "Üç yıl başkasının çantasını taşıdın. Bu sefer çanta senin.";
+            c.note = Dil.L("Üç yıl başkasının çantasını taşıdın. Bu sefer çanta senin.");
             var k = Spawn(c, false);
             k.kurucu = true;
             k.morale = 1f;
@@ -300,7 +300,7 @@ namespace KuryeTycoon
             long price = PriceOf(k);
             bool fromStock = gearStock[(int)k] > 0;
             if (fromStock) gearStock[(int)k]--;
-            else EconomyManager.I.Spend(price, $"Ekipman alımı: {e.name} ({c.courierName} için)", ExpenseCategory.Ekipman);
+            else EconomyManager.I.Spend(price, Dil.F("Ekipman alımı: {0} ({1} için)", e.name, c.courierName), ExpenseCategory.Ekipman);
             c.equipment.Add(k);
             c.NoteGear(k);
             if (c.depositGear == null) c.depositGear = new List<EquipmentKind>();
@@ -309,16 +309,16 @@ namespace KuryeTycoon
             if (!Sade.Depozito)
             {
                 // Sade: ekipman şirketin malı, depozito kesilmez; kurye ayrılırken geri getirir (HandleLeaving)
-                c.AddInbox($"{e.name} teslim aldın ({(fromStock ? "depodan" : "yeni")}). Şirket ekipmanı: ayrılırken iade etmelisin.");
+                c.AddInbox(Dil.F("{0} teslim aldın ({1}). Şirket ekipmanı: ayrılırken iade etmelisin.", e.name, (fromStock ? "depodan" : "yeni")));
                 if (notify)
-                    EventManager.I.Notify($"{c.ShortName} {e.name} istedi ve aldı ({(fromStock ? "depodan" : $"şirket satın aldı, {Ft(price)}")}).");
+                    EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}).", c.ShortName, e.name, (fromStock ? "depodan" : Dil.F("şirket satın aldı, {0}", Ft(price)))));
                 return true;
             }
             c.depositOwed += price;
             EconomyManager.I.CollectGearDeposit(c);
-            c.AddInbox($"{e.name} teslim aldın ({(fromStock ? "depodan" : "yeni")}). Depozito {Ft(price)}: ayrılırken iade edersen geri ödenir.");
+            c.AddInbox(Dil.F("{0} teslim aldın ({1}). Depozito {2}: ayrılırken iade edersen geri ödenir.", e.name, (fromStock ? "depodan" : "yeni"), Ft(price)));
             if (notify)
-                EventManager.I.Notify($"{c.ShortName} {e.name} istedi ve aldı ({(fromStock ? "depodan" : "şirket satın aldı")}); {Ft(price)} depozito kazancından kesilecek.");
+                EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}); {3} depozito kazancından kesilecek.", c.ShortName, e.name, (fromStock ? "depodan" : Dil.L("şirket satın aldı")), Ft(price)));
             return true;
         }
 
@@ -327,8 +327,8 @@ namespace KuryeTycoon
         {
             if (c.Has(k)) return;
             c.gearNudgeUntil = GameClock.I.TotalMinutes + 2f * 1440f;
-            c.AddInbox($"Hatırlatma: {GameData.Equip(k).name} almak ister misin? Depozito karşılığı ofisten alabilirsin.");
-            if (notify) EventManager.I.Notify($"{c.ShortName}'a {GameData.Equip(k).name} hatırlatıldı.");
+            c.AddInbox(Dil.F("Hatırlatma: {0} almak ister misin? Depozito karşılığı ofisten alabilirsin.", GameData.Equip(k).name));
+            if (notify) EventManager.I.Notify(Dil.F("{0}'a {1} hatırlatıldı.", c.ShortName, GameData.Equip(k).name));
         }
 
         public int RemindAll(EquipmentKind k)
@@ -336,7 +336,7 @@ namespace KuryeTycoon
             int n = 0;
             foreach (var c in Couriers)
                 if (!c.Has(k) && Usefulness(c, k) >= 0.5f) { RemindGear(c, k, false); n++; }
-            EventManager.I.Notify(n > 0 ? $"{GameData.Equip(k).name}: {n} kuryeye hatırlatıldı." : $"{GameData.Equip(k).name}: hatırlatılacak kurye yok.");
+            EventManager.I.Notify(n > 0 ? Dil.F("{0}: {1} kuryeye hatırlatıldı.", GameData.Equip(k).name, n) : Dil.F("{0}: hatırlatılacak kurye yok.", GameData.Equip(k).name));
             return n;
         }
 
@@ -394,15 +394,15 @@ namespace KuryeTycoon
             {
                 foreach (var k in c.depositGear) gearStock[(int)k]++;
                 EconomyManager.I.RefundGearDeposit(c);
-                EventManager.I.Notify($"{c.courierName} ekipmanını iade etti ({gear})" +
-                                      (paid > 0 ? $"; {GameData.Ft(paid)} depozitosu geri ödendi." : Sade.Depozito ? "; depozitosu henüz kesilmemişti." : ".") + " Ekipman depoya döndü.");
+                EventManager.I.Notify(Dil.F("{0} ekipmanını iade etti ({1})", c.courierName, gear) +
+                                      (paid > 0 ? Dil.F("; {0} depozitosu geri ödendi.", GameData.Ft(paid)) : Sade.Depozito ? Dil.L("; depozitosu henüz kesilmemişti.") : ".") + Dil.L(" Ekipman depoya döndü."));
             }
             else
             {
                 EconomyManager.I.KeepGearDeposit(c);
-                EventManager.I.Notify($"{c.courierName} ekipmanını iade etmedi ({gear}); " +
-                                      (paid > 0 ? $"{GameData.Ft(paid)} depozito şirkette kaldı." : Sade.Depozito ? "depozito kesilmemişti, ekipman kayıp." : "ekipman kayıp.") +
-                                      (c.depositOwed > 0 ? $" Kesilemeyen {GameData.Ft(c.depositOwed)} kayıp." : ""));
+                EventManager.I.Notify(Dil.F("{0} ekipmanını iade etmedi ({1}); ", c.courierName, gear) +
+                                      (paid > 0 ? Dil.F("{0} depozito şirkette kaldı.", GameData.Ft(paid)) : Sade.Depozito ? Dil.L("depozito kesilmemişti, ekipman kayıp.") : Dil.L("ekipman kayıp.")) +
+                                      (c.depositOwed > 0 ? Dil.F(" Kesilemeyen {0} kayıp.", GameData.Ft(c.depositOwed)) : ""));
             }
             c.depositGear.Clear();
             c.depositOwed = 0;
@@ -415,15 +415,15 @@ namespace KuryeTycoon
         {
             if (c != null && c.kurucu)
             {
-                if (notify) EventManager.I.Notify("Kendini işten çıkaramazsın. Yeterince kuryen olunca \"Masaya geç\" teklifi gelir.");
+                if (notify) EventManager.I.Notify(Dil.L("Kendini işten çıkaramazsın. Yeterince kuryen olunca \"Masaya geç\" teklifi gelir."));
                 return false;
             }
             if (c.OrderCount > 0)
             {
-                EventManager.I.Notify($"{c.courierName} elinde paket varken hesabı kapatılamaz.");
+                EventManager.I.Notify(Dil.F("{0} elinde paket varken hesabı kapatılamaz.", c.courierName));
                 return false;
             }
-            if (notify) EventManager.I.Notify($"{c.courierName} kurye hesabı kapatıldı.");
+            if (notify) EventManager.I.Notify(Dil.F("{0} kurye hesabı kapatıldı.", c.courierName));
             HandleLeaving(c);
             Couriers.Remove(c);
             Destroy(c.gameObject);
@@ -443,7 +443,7 @@ namespace KuryeTycoon
             p == EquipmentPayment.Sirket ? 0f : (p == EquipmentPayment.YariYariya ? 0.5f : 1f);
 
         public static string PaymentLabel(EquipmentPayment p) =>
-            p == EquipmentPayment.Sirket ? "Şirket öder" : (p == EquipmentPayment.YariYariya ? "Yarı yarıya" : "Kurye öder (hesabından)");
+            p == EquipmentPayment.Sirket ? Dil.L("Şirket öder") : (p == EquipmentPayment.YariYariya ? Dil.L("Yarı yarıya") : Dil.L("Kurye öder (hesabından)"));
 
         /// <summary>İndirimli fiyat (operasyon sorumlusu toplu alımda indirim alabilir).</summary>
         public static long PriceOf(EquipmentKind k, float discount = 0f) =>
@@ -511,13 +511,13 @@ namespace KuryeTycoon
         public static string RefuseReason(Courier c, EquipmentKind k, EquipmentPayment pay)
         {
             long cost = CourierCost(k, pay);
-            if (cost > 0 && c.balance < cost) return "hesabında yeterli para yok";
-            if (Usefulness(c, k) < 0.5f) return c.V.exposed ? "şu an gerek görmüyor" : "arabayla çalıştığı için gerek görmüyor";
-            if (k == EquipmentKind.Kask && c.care < 0.65f) return "kaskı rahatsız buluyor";
-            if (CourierShare(pay) > 0f && PartTime(c)) return "uzun süre çalışmayı düşünmüyor, para harcamak istemiyor";
-            if (c.morale < 0.4f) return "morali bozuk, şirkete güvenmiyor";
-            if (CourierShare(pay) > 0f) return "parasını kendine saklamak istiyor";
-            return "şimdilik istemiyor";
+            if (cost > 0 && c.balance < cost) return Dil.L("hesabında yeterli para yok");
+            if (Usefulness(c, k) < 0.5f) return c.V.exposed ? Dil.L("şu an gerek görmüyor") : Dil.L("arabayla çalıştığı için gerek görmüyor");
+            if (k == EquipmentKind.Kask && c.care < 0.65f) return Dil.L("kaskı rahatsız buluyor");
+            if (CourierShare(pay) > 0f && PartTime(c)) return Dil.L("uzun süre çalışmayı düşünmüyor, para harcamak istemiyor");
+            if (c.morale < 0.4f) return Dil.L("morali bozuk, şirkete güvenmiyor");
+            if (CourierShare(pay) > 0f) return Dil.L("parasını kendine saklamak istiyor");
+            return Dil.L("şimdilik istemiyor");
         }
 
         public bool OnCooldown(Courier c, EquipmentKind k) =>
@@ -528,7 +528,7 @@ namespace KuryeTycoon
         {
             if (!c.equipRefusedUntil.TryGetValue(k, out float until)) return "";
             float h = (until - GameClock.I.TotalMinutes) / 60f;
-            return h >= 24f ? $"{Mathf.CeilToInt(h / 24f)} gün" : $"{Mathf.Max(1, Mathf.CeilToInt(h))} saat";
+            return h >= 24f ? Dil.F("{0} gün", Mathf.CeilToInt(h / 24f)) : $"{Mathf.Max(1, Mathf.CeilToInt(h))} saat";
         }
 
         /// <summary>
@@ -548,28 +548,28 @@ namespace KuryeTycoon
 
             if (eco.FreeCash < companyPart)
             {
-                if (notify) EventManager.I.Notify($"Yapılamadı: {e.name} → {c.ShortName} (şirket payı {Ft(companyPart)}). Serbest kasa {Ft(eco.FreeCash)}.");
+                if (notify) EventManager.I.Notify(Dil.F("Yapılamadı: {0} → {1} (şirket payı {2}). Serbest kasa {3}.", e.name, c.ShortName, Ft(companyPart), Ft(eco.FreeCash)));
                 return OfferResult.Yapilamadi;
             }
 
             if (Random.value >= AcceptChance(c, k, pay, persuasion, discount))
             {
                 c.equipRefusedUntil[k] = GameClock.I.TotalMinutes + (retryDays >= 0f ? retryDays : manualRetryDays) * 1440f;
-                if (notify) EventManager.I.Notify($"{c.ShortName} {e.name} teklifini reddetti: {RefuseReason(c, k, pay)}.");
+                if (notify) EventManager.I.Notify(Dil.F("{0} {1} teklifini reddetti: {2}.", c.ShortName, e.name, RefuseReason(c, k, pay)));
                 return OfferResult.Ret;
             }
 
             eco.Spend(price, $"{e.name} → {c.courierName}", ExpenseCategory.Ekipman);
-            if (courierPart > 0) eco.ChargeCourier(c, courierPart, $"{e.name} payı: {c.courierName}");
+            if (courierPart > 0) eco.ChargeCourier(c, courierPart, Dil.F("{0} payı: {1}", e.name, c.courierName));
             c.equipment.Add(k);
             c.NoteGear(k);
-            c.AddInbox(courierPart == 0 ? $"{e.name} teslim aldın (şirket ödedi)." : $"{e.name} teslim aldın, {Ft(courierPart)} hesabından kesildi.");
+            c.AddInbox(courierPart == 0 ? Dil.F("{0} teslim aldın (şirket ödedi).", e.name) : Dil.F("{0} teslim aldın, {1} hesabından kesildi.", e.name, Ft(courierPart)));
             c.equipRefusedUntil.Remove(k);
             c.morale = Mathf.Min(1f, c.morale + (courierPart == 0 ? 0.03f : 0.01f));
             if (notify)
                 EventManager.I.Notify(courierPart == 0
-                    ? $"{c.ShortName} {e.name} teklifini kabul etti."
-                    : $"{c.ShortName} {e.name} teklifini kabul etti, {Ft(courierPart)} hesabından kesildi.");
+                    ? Dil.F("{0} {1} teklifini kabul etti.", c.ShortName, e.name)
+                    : Dil.F("{0} {1} teklifini kabul etti, {2} hesabından kesildi.", c.ShortName, e.name, Ft(courierPart)));
             return OfferResult.Kabul;
         }
 
@@ -581,8 +581,8 @@ namespace KuryeTycoon
             if (c.cleanRequested) return;
             c.cleanRequested = true;
             c.morale = Mathf.Max(0f, c.morale - 0.02f);
-            c.AddInbox("Çantan kirli, lütfen temizle. Müşteriler şikayet ediyor.");
-            if (notify) EventManager.I.Notify($"{c.ShortName} uyarıldı: paketi bitince çantasını temizleyecek.");
+            c.AddInbox(Dil.L("Çantan kirli, lütfen temizle. Müşteriler şikayet ediyor."));
+            if (notify) EventManager.I.Notify(Dil.F("{0} uyarıldı: paketi bitince çantasını temizleyecek.", c.ShortName));
         }
 
         /// <summary>Hesabı 1 gün dondur: kurye bugün çevrimiçi olamaz (izinli sayılır), morali düşer.</summary>
@@ -590,8 +590,8 @@ namespace KuryeTycoon
         {
             c.Suspend(1);
             c.morale = Mathf.Max(0f, c.morale - 0.15f);
-            c.AddInbox("Hesabın hijyen şikayetleri yüzünden 1 gün donduruldu. Çantanı temizle.");
-            EventManager.I.Notify($"{c.ShortName}'ın hesabı 1 gün donduruldu.");
+            c.AddInbox(Dil.L("Hesabın hijyen şikayetleri yüzünden 1 gün donduruldu. Çantanı temizle."));
+            EventManager.I.Notify(Dil.F("{0}'ın hesabı 1 gün donduruldu.", c.ShortName));
         }
 
         /// <summary>Çantası kirli tüm kuryeleri uyar (ücretsiz).</summary>
@@ -607,9 +607,9 @@ namespace KuryeTycoon
         public bool ReplaceBag(Courier c)
         {
             var e = GameData.Equip(EquipmentKind.TermalCanta);
-            if (!EconomyManager.I.TrySpend(e.price, $"Yeni çanta: {c.courierName}", ExpenseCategory.Ekipman)) return false;
+            if (!EconomyManager.I.TrySpend(e.price, Dil.F("Yeni çanta: {0}", c.courierName), ExpenseCategory.Ekipman)) return false;
             c.ReplaceBag();
-            EventManager.I.Notify($"{c.ShortName}'a yeni termal çanta verildi.");
+            EventManager.I.Notify(Dil.F("{0}'a yeni termal çanta verildi.", c.ShortName));
             return true;
         }
 
@@ -632,12 +632,12 @@ namespace KuryeTycoon
                 else { noCash = true; break; } // serbest kasa yetmedi: devam etme
             }
             string name = GameData.Equip(k).name;
-            string cashNote = noCash ? $" Serbest kasa yetmediği için kalanlara sorulamadı ({Ft(EconomyManager.I.FreeCash)})." : "";
+            string cashNote = noCash ? Dil.F(" Serbest kasa yetmediği için kalanlara sorulamadı ({0}).", Ft(EconomyManager.I.FreeCash)) : "";
             if (accepted == 0 && refused.Count == 0)
-                EventManager.I.Notify((skipped > 0 ? $"{name}: sorulacak kurye yok (arabalılara sorulmaz)." : $"{name}: sorulacak kurye yok.") + cashNote);
+                EventManager.I.Notify((skipped > 0 ? Dil.F("{0}: sorulacak kurye yok (arabalılara sorulmaz).", name) : Dil.F("{0}: sorulacak kurye yok.", name)) + cashNote);
             else
-                EventManager.I.Notify($"{name} teklifi: {accepted} kurye kabul etti" +
-                                      (refused.Count > 0 ? $", {refused.Count} reddetti — {string.Join(", ", refused)}" : "") + "." + cashNote);
+                EventManager.I.Notify(Dil.F("{0} teklifi: {1} kurye kabul etti", name, accepted) +
+                                      (refused.Count > 0 ? Dil.F(", {0} reddetti — {1}", refused.Count, string.Join(", ", refused)) : "") + "." + cashNote);
             return accepted;
         }
 
@@ -715,19 +715,19 @@ namespace KuryeTycoon
 
                 // --- Kendi parası: sigorta ve araç ---
                 if (monday && c.insured && !c.PayInsurance())
-                    EventManager.I.Notify($"{c.courierName} sigorta primini ödeyemedi, sigortası düştü.");
+                    EventManager.I.Notify(Dil.F("{0} sigorta primini ödeyemedi, sigortası düştü.", c.courierName));
                 var eco = EconomyManager.I;
                 if (!c.insured && Random.value < 0.02f * eco.Plan.buyMultiplier && c.TryBuyInsurance())
                     EventManager.I.Notify(c.insuredViaCompany
-                        ? $"{c.courierName} anlaşmalı sigortacı üzerinden sigorta yaptırdı ({eco.Plan.name})."
-                        : $"{c.courierName} kendine sigorta yaptırdı.");
+                        ? Dil.F("{0} anlaşmalı sigortacı üzerinden sigorta yaptırdı ({1}).", c.courierName, eco.Plan.name)
+                        : Dil.F("{0} kendine sigorta yaptırdı.", c.courierName));
                 // Dışarıdan sigortalı kurye, şirketin anlaşması daha uygunsa Pazartesi geçiş yapabilir
                 if (monday && c.insured && !c.insuredViaCompany && eco.HasInsurancePartner &&
                     Random.value < 0.12f * eco.Plan.buyMultiplier * (eco.Plan.premium <= Courier.InsurancePremium ? 1.5f : 0.6f))
                 {
                     c.insuredViaCompany = true;
-                    c.AddInbox($"Sigortanı {eco.Plan.name}'ye taşıdın (haftalık {Ft(eco.Plan.premium)}).");
-                    EventManager.I.Notify($"{c.courierName} sigortasını anlaşmalı sigortacıya taşıdı.");
+                    c.AddInbox(Dil.F("Sigortanı {0}'ye taşıdın (haftalık {1}).", eco.Plan.name, Ft(eco.Plan.premium)));
+                    EventManager.I.Notify(Dil.F("{0} sigortasını anlaşmalı sigortacıya taşıdı.", c.courierName));
                 }
                 if (c.OrderCount == 0 && Random.value < 0.25f && c.TryBuyDreamVehicle())
                     VehicleUpgraded(c);
@@ -742,9 +742,9 @@ namespace KuryeTycoon
         void VehicleUpgraded(Courier c)
         {
             var v = c.V;
-            string extra = v.kind == VehicleKind.Araba ? " Artık ağır siparişleri de alabilir." : "";
-            EventManager.I.Notify($"Yeni araç: {c.courierName} biriktirdiği parayla {v.name} aldı ({Ft(v.ownPrice)}). " +
-                                  $"Artık paket başı {Ft(v.basePay)} + {Ft(v.payPerKm)}/km kazanıyor, aynı anda {v.capacity} paket taşıyor.{extra}");
+            string extra = v.kind == VehicleKind.Araba ? Dil.L(" Artık ağır siparişleri de alabilir.") : "";
+            EventManager.I.Notify(Dil.F("Yeni araç: {0} biriktirdiği parayla {1} aldı ({2}). ", c.courierName, v.name, Ft(v.ownPrice)) +
+                                  Dil.F("Artık paket başı {0} + {1}/km kazanıyor, aynı anda {2} paket taşıyor.{3}", Ft(v.basePay), Ft(v.payPerKm), v.capacity, extra));
             c.morale = Mathf.Min(1f, c.morale + 0.1f);
         }
 
@@ -757,9 +757,9 @@ namespace KuryeTycoon
             c.BreakDown(days, cost);
 
             string after = c.State == CourierState.Izinli
-                ? "Başka aracı olmadığı için tamir bitene kadar çalışamayacak."
-                : $"Tamir bitene kadar {c.V.name} ile çalışacak (kazancı ve taşıma kapasitesi buna göre değişir).";
-            EventManager.I.Notify($"{c.courierName}'ın {broken.name} arızalandı ({days} gün, tamiri {Ft(cost)} kendi cebinden). {after}");
+                ? Dil.L("Başka aracı olmadığı için tamir bitene kadar çalışamayacak.")
+                : Dil.F("Tamir bitene kadar {0} ile çalışacak (kazancı ve taşıma kapasitesi buna göre değişir).", c.V.name);
+            EventManager.I.Notify(Dil.F("{0}'ın {1} arızalandı ({2} gün, tamiri {3} kendi cebinden). {4}", c.courierName, broken.name, days, Ft(cost), after));
             return true;
         }
 
@@ -771,19 +771,19 @@ namespace KuryeTycoon
                 int gun = Random.Range(1, 3);
                 bool grip = GunPlani.GripVar;
                 c.SetOnLeave(gun, "hasta");
-                EventManager.I.Notify($"{c.courierName} {(grip ? "grip oldu" : "hastalandı")}, {(gun == 1 ? "bugün" : $"{gun} gün")} çalışamayacak.");
+                EventManager.I.Notify(Dil.F("{0} {1}, {2} çalışamayacak.", c.courierName, (grip ? Dil.L("grip oldu") : Dil.L("hastalandı")), (gun == 1 ? Dil.L("bugün") : Dil.F("{0} gün", gun))));
                 Telemetry.Add(grip ? "Kurye: grip (dalga)" : "Kurye: hastalandı");
                 return true;
             }
             if (!c.V.exposed) return false;
             float risk = 0f;
             string cause = "";
-            if (season == Season.Kis && !c.Has(EquipmentKind.KisMontu)) { risk = 0.10f; cause = "montsuz çalışırken üşüttü"; }
-            else if ((season == Season.Ilkbahar || season == Season.Sonbahar) && !c.Has(EquipmentKind.Yagmurluk)) { risk = 0.04f; cause = "yağmurda ıslanıp hastalandı"; }
+            if (season == Season.Kis && !c.Has(EquipmentKind.KisMontu)) { risk = 0.10f; cause = Dil.L("montsuz çalışırken üşüttü"); }
+            else if ((season == Season.Ilkbahar || season == Season.Sonbahar) && !c.Has(EquipmentKind.Yagmurluk)) { risk = 0.04f; cause = Dil.L("yağmurda ıslanıp hastalandı"); }
             if (Random.value >= risk) return false;
 
             c.SetOnLeave(1, "hasta");
-            EventManager.I.Notify($"{c.courierName} {cause}, bugün çalışamıyor.");
+            EventManager.I.Notify(Dil.F("{0} {1}, bugün çalışamıyor.", c.courierName, cause));
             return true;
         }
 
@@ -791,9 +791,9 @@ namespace KuryeTycoon
         public void PoachToRival(Courier c, string rivalName, bool card = true)
         {
             if (c == null || c.kurucu) return;
-            if (card) EventManager.I.Push(new GameEvent("Kurye rakibe geçti",
-                $"{c.courierName} ({ShortOccupation(c.occupation)}) {TurkceEk.In(rivalName)} daha iyi boost teklifini kabul edip oraya geçti. " +
-                "Morali düşük kuryeler rakibin tekliflerine daha açık."));
+            if (card) EventManager.I.Push(new GameEvent(Dil.L("Kurye rakibe geçti"),
+                Dil.F("{0} ({1}) {2} daha iyi boost teklifini kabul edip oraya geçti. ", c.courierName, ShortOccupation(c.occupation), TurkceEk.In(rivalName)) +
+                Dil.L("Morali düşük kuryeler rakibin tekliflerine daha açık.")));
             HandleLeaving(c);
             Couriers.Remove(c);
             Destroy(c.gameObject);
@@ -809,10 +809,10 @@ namespace KuryeTycoon
             if (c.OrderCount > 0)
             {
                 c.morale = 0f;
-                EventManager.I.Notify($"{c.courierName} ayrılmaya karar verdi ({reason}); elindeki paketleri bitirince bırakacak.");
+                EventManager.I.Notify(Dil.F("{0} ayrılmaya karar verdi ({1}); elindeki paketleri bitirince bırakacak.", c.courierName, reason));
                 return;
             }
-            EventManager.I.Notify($"{c.courierName} ayrıldı: {reason}.");
+            EventManager.I.Notify(Dil.F("{0} ayrıldı: {1}.", c.courierName, reason));
             HandleLeaving(c);
             Couriers.Remove(c);
             Destroy(c.gameObject);
@@ -820,9 +820,9 @@ namespace KuryeTycoon
 
         void Quit(Courier c)
         {
-            EventManager.I.Push(new GameEvent("Kurye ayrıldı",
-                $"{c.courierName} moralinin çok düşük olduğunu söyleyerek seninle çalışmayı bıraktı. " +
-                "Yeterince sipariş, mevsime uygun ekipman ve bonuslar moral için önemli."));
+            EventManager.I.Push(new GameEvent(Dil.L("Kurye ayrıldı"),
+                Dil.F("{0} moralinin çok düşük olduğunu söyleyerek seninle çalışmayı bıraktı. ", c.courierName) +
+                Dil.L("Yeterince sipariş, mevsime uygun ekipman ve bonuslar moral için önemli.")));
             HandleLeaving(c);
             Couriers.Remove(c);
             Destroy(c.gameObject);
@@ -843,14 +843,14 @@ namespace KuryeTycoon
             if (Random.value >= risk) return;
 
             int days = helmet ? 1 : 3;
-            string helmetText = helmet ? "Kask sayesinde hafif atlattı. " : (c.V.exposed ? "Kaskı olmadığı için yaralanması ağır. " : "");
+            string helmetText = helmet ? Dil.L("Kask sayesinde hafif atlattı. ") : (c.V.exposed ? Dil.L("Kaskı olmadığı için yaralanması ağır. ") : "");
 
             if (c.insured)
             {
                 if (c.insuredViaCompany) days = Mathf.Max(1, days - EconomyManager.I.Plan.accidentDaysSaved);
                 c.SetOnLeave(days, "kaza");
                 c.morale = Mathf.Max(0f, c.morale - 0.05f);
-                EventManager.I.Notify($"{c.courierName} kaza geçirdi ({days} gün çalışamayacak). {helmetText}Masrafları sigortası karşıladı.");
+                EventManager.I.Notify(Dil.F("{0} kaza geçirdi ({1} gün çalışamayacak). {2}Masrafları sigortası karşıladı.", c.courierName, days, helmetText));
                 return;
             }
 
@@ -866,9 +866,9 @@ namespace KuryeTycoon
                 c.insuredViaCompany = EconomyManager.I.HasInsurancePartner;
             }
 
-            EventManager.I.Notify($"{c.courierName} kaza geçirdi, {days} gün çalışamayacak. {helmetText}" +
-                $"Sigortası olmadığı için ~{Ft(cost)} masrafı kendi ödedi, morali çok düştü." +
-                (buys ? " Sigorta yaptırmaya karar verdi." : ""));
+            EventManager.I.Notify(Dil.F("{0} kaza geçirdi, {1} gün çalışamayacak. {2}", c.courierName, days, helmetText) +
+                Dil.F("Sigortası olmadığı için ~{0} masrafı kendi ödedi, morali çok düştü.", Ft(cost)) +
+                (buys ? Dil.L(" Sigorta yaptırmaya karar verdi.") : ""));
         }
     }
 }

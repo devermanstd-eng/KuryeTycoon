@@ -39,7 +39,7 @@ namespace KuryeTycoon
         public static void Cancelled(Order o)
         {
             if (o == null) return;
-            Add(o.customerTile, "İptal", Bad);
+            Add(o.customerTile, Dil.L("İptal"), Bad);
             Kutlama.Iptal(o);   // seriyi bozar
         }
 

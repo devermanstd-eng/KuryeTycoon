@@ -44,7 +44,7 @@ namespace KuryeTycoon
         // 25.11 ikinci tur: 32 hesap paketi Industry & Campus'u beklerken 17–25 gün duvar oluyordu; Green Hill 39–49. günde
         // açılıyor (hedef 45–55), 60 hesap paketiyle birlikte hafifledi. Industry & Campus 1 → 0,8 M, Green Hill 3,2 → 2,8 M.
         public static readonly long[] UnlockCost = { 0, 0, 600000, 800000, 1800000, 2800000 };
-        public static readonly string[] DistrictNames = { "", "Downtown", "East Side", "Industry & Campus", "West Harbour", "Green Hill" };
+        public static readonly string[] DistrictNames = { "", Dil.L("Downtown"), Dil.L("East Side"), Dil.L("Industry & Campus"), Dil.L("West Harbour"), Dil.L("Green Hill") };
 
         /// <summary>Karenin bölgesi (1–5). Bölge sınırındaki yol, açılış sırası önce gelen bölgeye aittir.</summary>
         public static int RegionOf(int x, int y)
@@ -163,9 +163,9 @@ namespace KuryeTycoon
             if (organikLm != null) return organikLm;
             var l = new List<Landmark>
             {
-                new Landmark("Clock Tower Square", (Vector2)PlazaCenter + new Vector2(0f, 1.15f), new Color(1f, 0.92f, 0.75f)),
-                new Landmark("City Park", BelediyeCenter, new Color(0.70f, 1f, 0.70f)),
-                new Landmark("Bus Station", OtogarCenter, new Color(1f, 0.92f, 0.60f)),
+                new Landmark(Dil.L("Clock Tower Square"), (Vector2)PlazaCenter + new Vector2(0f, 1.15f), new Color(1f, 0.92f, 0.75f)),
+                new Landmark(Dil.L("City Park"), BelediyeCenter, new Color(0.70f, 1f, 0.70f)),
+                new Landmark(Dil.L("Bus Station"), OtogarCenter, new Color(1f, 0.92f, 0.60f)),
             };
             // Nehir adı: suyun üç ayrı yerinde
             var su = new List<Vector2Int>();
@@ -174,7 +174,7 @@ namespace KuryeTycoon
                     if (SehirPlani.SuVar(x, y) && SehirPlani.SuVar(x + 1, y) && SehirPlani.SuVar(x - 1, y)) su.Add(new Vector2Int(x, y));
             if (su.Count > 0)
                 for (int i = 0; i < 3; i++)
-                    l.Add(new Landmark("Swan River", su[(su.Count - 1) * (i * 2 + 1) / 6], new Color(0.65f, 0.85f, 1f)));
+                    l.Add(new Landmark(Dil.L("Swan River"), su[(su.Count - 1) * (i * 2 + 1) / 6], new Color(0.65f, 0.85f, 1f)));
             // Semt adları: her semtin yapı karelerinin ortası
             var top = new Vector2[6];
             var say = new int[6];
@@ -207,23 +207,23 @@ namespace KuryeTycoon
 
         static readonly Landmark[] IzgaraLandmarks =
         {
-            new Landmark("Old Town",           new Vector2(14f, 2f),    new Color(1f, 0.86f, 0.70f)),
-            new Landmark("Clock Tower Square",      new Vector2(18f, 7.15f), new Color(1f, 0.92f, 0.75f)),
-            new Landmark("City Park",       new Vector2(22f, 6f),    new Color(0.70f, 1f, 0.70f)),
-            new Landmark("Swan River",                new Vector2(4f, RiverY), new Color(0.65f, 0.85f, 1f)),
-            new Landmark("Swan River",                new Vector2(28f, RiverY), new Color(0.65f, 0.85f, 1f)),
-            new Landmark("Swan River",                new Vector2(40f, RiverY), new Color(0.65f, 0.85f, 1f)),
-            new Landmark("Tower Blocks",         new Vector2(18f, 20f),   new Color(1f, 0.80f, 0.85f)),
-            new Landmark("Garden Homes",        new Vector2(30f, 2f),    new Color(0.85f, 1f, 0.80f)),
-            new Landmark("Riverside Park",          new Vector2(30f, 10f),   new Color(0.70f, 1f, 0.70f)),
-            new Landmark("Hilltop Mall",             new Vector2(38f, 2f),    new Color(1f, 0.85f, 0.60f)),
-            new Landmark("Northgate Mall",       new Vector2(42f, 6f),    new Color(1f, 0.85f, 0.60f)),
-            new Landmark("Campus",               new Vector2(44f, 2f),    new Color(1f, 0.95f, 0.70f)),
-            new Landmark("Industry & Logistics",    new Vector2(42f, 18f),   new Color(0.80f, 0.92f, 0.90f)),
-            new Landmark("Swan Harbour",         new Vector2(2f, 10f),    new Color(0.75f, 0.90f, 1f)),
-            new Landmark("Bus Station",               new Vector2(6f, 6f),     new Color(1f, 0.92f, 0.60f)),
-            new Landmark("West Bank",          new Vector2(6f, 20f),    new Color(1f, 0.90f, 0.80f)),
-            new Landmark("Green Hill Villas", new Vector2(24f, 28f),   new Color(0.80f, 1f, 0.75f)),
+            new Landmark(Dil.L("Old Town"),           new Vector2(14f, 2f),    new Color(1f, 0.86f, 0.70f)),
+            new Landmark(Dil.L("Clock Tower Square"),      new Vector2(18f, 7.15f), new Color(1f, 0.92f, 0.75f)),
+            new Landmark(Dil.L("City Park"),       new Vector2(22f, 6f),    new Color(0.70f, 1f, 0.70f)),
+            new Landmark(Dil.L("Swan River"),                new Vector2(4f, RiverY), new Color(0.65f, 0.85f, 1f)),
+            new Landmark(Dil.L("Swan River"),                new Vector2(28f, RiverY), new Color(0.65f, 0.85f, 1f)),
+            new Landmark(Dil.L("Swan River"),                new Vector2(40f, RiverY), new Color(0.65f, 0.85f, 1f)),
+            new Landmark(Dil.L("Tower Blocks"),         new Vector2(18f, 20f),   new Color(1f, 0.80f, 0.85f)),
+            new Landmark(Dil.L("Garden Homes"),        new Vector2(30f, 2f),    new Color(0.85f, 1f, 0.80f)),
+            new Landmark(Dil.L("Riverside Park"),          new Vector2(30f, 10f),   new Color(0.70f, 1f, 0.70f)),
+            new Landmark(Dil.L("Hilltop Mall"),             new Vector2(38f, 2f),    new Color(1f, 0.85f, 0.60f)),
+            new Landmark(Dil.L("Northgate Mall"),       new Vector2(42f, 6f),    new Color(1f, 0.85f, 0.60f)),
+            new Landmark(Dil.L("Campus"),               new Vector2(44f, 2f),    new Color(1f, 0.95f, 0.70f)),
+            new Landmark(Dil.L("Industry & Logistics"),    new Vector2(42f, 18f),   new Color(0.80f, 0.92f, 0.90f)),
+            new Landmark(Dil.L("Swan Harbour"),         new Vector2(2f, 10f),    new Color(0.75f, 0.90f, 1f)),
+            new Landmark(Dil.L("Bus Station"),               new Vector2(6f, 6f),     new Color(1f, 0.92f, 0.60f)),
+            new Landmark(Dil.L("West Bank"),          new Vector2(6f, 20f),    new Color(1f, 0.90f, 0.80f)),
+            new Landmark(Dil.L("Green Hill Villas"), new Vector2(24f, 28f),   new Color(0.80f, 1f, 0.75f)),
         };
 
         static bool InRiverRows(int y) => y > RiverBlockY * Block && y < (RiverBlockY + 1) * Block;
@@ -345,17 +345,17 @@ namespace KuryeTycoon
         {
             switch (z)
             {
-                case Zone.OldTown: return "Eski şehir";
-                case Zone.HighRise: return "Kule bloklar";
-                case Zone.Houses: return "Bahçeli evler";
-                case Zone.Mixed: return "Çarşı";
+                case Zone.OldTown: return Dil.L("Eski şehir");
+                case Zone.HighRise: return Dil.L("Kule bloklar");
+                case Zone.Houses: return Dil.L("Bahçeli evler");
+                case Zone.Mixed: return Dil.L("Çarşı");
                 case Zone.Mall: return "AVM";
-                case Zone.Campus: return "Kampüs";
-                case Zone.Warehouse: return "Sanayi";
-                case Zone.Park: return "Park";
-                case Zone.Plaza: return "Meydan";
-                case Zone.Country: return "Kır";
-                default: return "Nehir";
+                case Zone.Campus: return Dil.L("Kampüs");
+                case Zone.Warehouse: return Dil.L("Sanayi");
+                case Zone.Park: return Dil.L("Park");
+                case Zone.Plaza: return Dil.L("Meydan");
+                case Zone.Country: return Dil.L("Kır");
+                default: return Dil.L("Nehir");
             }
         }
 
@@ -1214,7 +1214,7 @@ namespace KuryeTycoon
                     groundBase[x, y] = c;
                     // Köprüler teknelerin üstünde çizilsin (tekne altından geçer)
                     int order = BridgeAt(x, y) ? 2 : 0;
-                    ground[x, y] = SpriteFactory.Create($"Kare {x},{y}", root, false, c, ToWorld(new Vector2(x, y)), 1.01f, order);
+                    ground[x, y] = SpriteFactory.Create(Dil.F("Kare {0},{1}", x, y), root, false, c, ToWorld(new Vector2(x, y)), 1.01f, order);
                     if (WaterAt(x, y)) waterTiles.Add(new Vector2Int(x, y));
 
                     var t = new Vector2Int(x, y);
@@ -1415,7 +1415,7 @@ namespace KuryeTycoon
                     {
                         // AVM / otogar: bloğun tamamını kaplayan tek büyük çatı
                         bool otogar = new Vector2Int(x, y) == OtogarCenter;
-                        Deco(otogar ? "Otogar" : "AVM", roofRoot, false, otogar ? OtogarColor : MallColor, p, new Vector2(2.6f, 2.6f), 1);
+                        Deco(otogar ? Dil.L("Otogar") : "AVM", roofRoot, false, otogar ? OtogarColor : MallColor, p, new Vector2(2.6f, 2.6f), 1);
                         if (otogar)
                         {
                             // Peronlarda otobüsler
@@ -1606,7 +1606,7 @@ namespace KuryeTycoon
                     float d = Vector2Int.Distance(t, at.Value) + (IsUnlocked(t) ? 0f : 1000f);
                     if (d < enYakin) { enYakin = d; yakin = t; }
                 }
-                Debug.LogWarning($"Kurye Tycoon: kayıttaki dükkân yeri {at.Value} bu şehir planında geçersiz; {(yakin.x >= 0 ? yakin.ToString() : "yeni bir yer")} kullanılıyor.");
+                Debug.LogWarning($"Kurye Tycoon: kayıttaki dükkân yeri {at.Value} bu şehir planında geçersiz; {(yakin.x >= 0 ? yakin.ToString() : Dil.L("yeni bir yer"))} kullanılıyor.");
                 at = yakin.x >= 0 ? yakin : (Vector2Int?)null;
             }
             if (at.HasValue) tile = at.Value;
@@ -1737,10 +1737,10 @@ namespace KuryeTycoon
         {
             if (UnlockLevel >= MaxLevel) return false;
             long cost = BolgeBedeli(UnlockLevel + 1);
-            if (!EconomyManager.I.TrySpendYatirim(cost, $"Yeni bölge: {DistrictNames[UnlockLevel + 1]}", ExpenseCategory.Bolge)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(cost, Dil.F("Yeni bölge: {0}", DistrictNames[UnlockLevel + 1]), ExpenseCategory.Bolge)) return false;
             UnlockLevel++;
             RefreshColors();
-            EventManager.I.Notify($"{DistrictNames[UnlockLevel]} açıldı! Yeni dükkanlarla sözleşme yapabilirsin.");
+            EventManager.I.Notify(Dil.F("{0} açıldı! Yeni dükkanlarla sözleşme yapabilirsin.", DistrictNames[UnlockLevel]));
             return true;
         }
 
@@ -1749,17 +1749,17 @@ namespace KuryeTycoon
             if (s.contracted || !IsUnlocked(s.tile)) return false;
             if (GameClock.I.Day < s.resignBlockedUntil)
             {
-                EventManager.I.Notify($"{s.Name} şimdilik yeni sözleşme istemiyor ({GameClock.I.DateOf(s.resignBlockedUntil)} tarihinden sonra dene).");
+                EventManager.I.Notify(Dil.F("{0} şimdilik yeni sözleşme istemiyor ({1} tarihinden sonra dene).", s.Name, GameClock.I.DateOf(s.resignBlockedUntil)));
                 return false;
             }
-            if (!EconomyManager.I.TrySpendYatirim(s.def.contractCost, $"Sözleşme: {s.Name}", ExpenseCategory.Sozlesme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(s.def.contractCost, Dil.F("Sözleşme: {0}", s.Name), ExpenseCategory.Sozlesme)) return false;
             s.contracted = true;
             s.contractStartDay = GameClock.I.Day;
             s.contractEndDay = GameClock.I.Day + (RivalCompany.I != null ? RivalCompany.I.contractDays : 182);
             s.satisfaction = Mathf.Max(s.satisfaction, 60f);
             RefreshColors();
             if (GoalManager.I != null) GoalManager.I.OnContract();
-            EventManager.I.Notify($"{s.Name} ile sözleşme imzalandı (komisyon %{s.Commission * 100f:0.#}).");
+            EventManager.I.Notify(Dil.F("{0} ile sözleşme imzalandı (komisyon %{1:0.#}).", s.Name, s.Commission * 100f));
             return true;
         }
 

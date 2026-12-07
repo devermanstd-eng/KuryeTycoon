@@ -20,7 +20,7 @@ namespace KuryeTycoon
         public long savedTotal;        // pazarlıkla şirkete kazandırdığı
 
         public string ShiftText => SupportManager.ShiftLabel(shift);
-        public string DaysText => days == WorkDays.PztCum ? "Pazartesi–Cuma" : "Çarşamba–Pazar";
+        public string DaysText => days == WorkDays.PztCum ? Dil.L("Pazartesi–Cuma") : Dil.L("Çarşamba–Pazar");
 
         bool WorksOn(int dayOfWeek) =>
             days == WorkDays.PztCum ? dayOfWeek <= 4 : dayOfWeek >= 2;
@@ -90,12 +90,12 @@ namespace KuryeTycoon
 
         static readonly string[] Notes =
         {
-            "Daha önce bir çağrı merkezinde çalıştım.",
-            "Üç dil konuşuyorum: Türkçe, İngilizce, Almanca.",
-            "Sabırlıyımdır, zor müşterilerle iyi anlaşırım.",
-            "İlk işim olacak ama çok hızlı öğrenirim.",
-            "Eskiden kuryeydim, kuryelerin dilinden anlarım.",
-            "E-ticaret firmasında müşteri hizmetleri yöneticisiydim."
+            Dil.L("Daha önce bir çağrı merkezinde çalıştım."),
+            Dil.L("Üç dil konuşuyorum: Türkçe, İngilizce, Almanca."),
+            Dil.L("Sabırlıyımdır, zor müşterilerle iyi anlaşırım."),
+            Dil.L("İlk işim olacak ama çok hızlı öğrenirim."),
+            Dil.L("Eskiden kuryeydim, kuryelerin dilinden anlarım."),
+            Dil.L("E-ticaret firmasında müşteri hizmetleri yöneticisiydim.")
         };
 
         void Awake() { I = this; }
@@ -112,9 +112,9 @@ namespace KuryeTycoon
         {
             switch (s)
             {
-                case SupportShift.Sabah: return "Sabah 06:00–14:00";
-                case SupportShift.Ogle: return "Öğle 14:00–22:00";
-                default: return "Gece 22:00–06:00";
+                case SupportShift.Sabah: return Dil.L("Sabah 06:00–14:00");
+                case SupportShift.Ogle: return Dil.L("Öğle 14:00–22:00");
+                default: return Dil.L("Gece 22:00–06:00");
             }
         }
 
@@ -151,7 +151,7 @@ namespace KuryeTycoon
         /// <summary>Başvuruyu reddet; yerine ertesi gün yenisi gelir.</summary>
         public void Reject(SupportCandidate c)
         {
-            if (Candidates.Remove(c)) EventManager.I.Notify($"{c.name} adlı adayın destek başvurusu reddedildi.");
+            if (Candidates.Remove(c)) EventManager.I.Notify(Dil.F("{0} adlı adayın destek başvurusu reddedildi.", c.name));
         }
 
         /// <summary>Süresi dolan başvuruları kaldırır.</summary>
@@ -165,7 +165,7 @@ namespace KuryeTycoon
         {
             if (UpgradeManager.I != null && Agents.Count >= UpgradeManager.I.SupportCap)
             {
-                EventManager.I.Notify($"Ofiste yer yok: en fazla {UpgradeManager.I.SupportCap} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.");
+                EventManager.I.Notify(Dil.F("Ofiste yer yok: en fazla {0} destek personeli çalışabilir. Gelişim > Merkez ofis'i büyüt.", UpgradeManager.I.SupportCap));
                 return;
             }
             if (!Candidates.Remove(c)) return;
@@ -177,7 +177,7 @@ namespace KuryeTycoon
                 shift = c.chosenShift,
                 days = c.chosenDays
             });
-            EventManager.I.Notify($"{c.name} destek ekibine katıldı ({ShiftLabel(c.chosenShift)}, maaş {Ft(c.monthlySalary)}/ay).");
+            EventManager.I.Notify(Dil.F("{0} destek ekibine katıldı ({1}, maaş {2}/ay).", c.name, ShiftLabel(c.chosenShift), Ft(c.monthlySalary)));
         }
 
         /// <summary>İşten çıkarırken o ay çalıştığı günlerin maaşı hemen ödenir.</summary>
@@ -185,8 +185,8 @@ namespace KuryeTycoon
         {
             if (!Agents.Remove(a)) return;
             long due = ProratedSalary(a);
-            if (due > 0) EconomyManager.I.Spend(due, $"Son maaş: {a.name}", ExpenseCategory.Maas);
-            EventManager.I.Notify($"{a.name} destek ekibinden ayrıldı (son maaşı {Ft(due)}).");
+            if (due > 0) EconomyManager.I.Spend(due, Dil.F("Son maaş: {0}", a.name), ExpenseCategory.Maas);
+            EventManager.I.Notify(Dil.F("{0} destek ekibinden ayrıldı (son maaşı {1}).", a.name, Ft(due)));
         }
 
         public static long ProratedSalary(SupportAgent a)
@@ -241,8 +241,8 @@ namespace KuryeTycoon
                 total += pay;
                 a.daysEmployedThisMonth = 0;
             }
-            EconomyManager.I.Spend(total, $"Destek ekibi maaşları ({Agents.Count} kişi)", ExpenseCategory.Maas);
-            EventManager.I.Notify($"Destek ekibine aylık maaş ödendi: {Ft(total)}. Geçen ay {handledThisMonth} şikayet çözdüler.");
+            EconomyManager.I.Spend(total, Dil.F("Destek ekibi maaşları ({0} kişi)", Agents.Count), ExpenseCategory.Maas);
+            EventManager.I.Notify(Dil.F("Destek ekibine aylık maaş ödendi: {0}. Geçen ay {1} şikayet çözdüler.", Ft(total), handledThisMonth));
             handledThisMonth = 0;
         }
 
@@ -283,13 +283,13 @@ namespace KuryeTycoon
 
             float share = Mathf.Lerp(0.6f, 0.3f, Mathf.InverseLerp(0.5f, 1f, a.skill));
             long cost = GameData.Round10(value * share);
-            EconomyManager.I.Spend(cost, $"Destek çözümü #{o.id} ({problem})", ExpenseCategory.Iade);
+            EconomyManager.I.Spend(cost, Dil.F("Destek çözümü #{0} ({1})", o.id, problem), ExpenseCategory.Iade);
             if (a.skill >= 0.85f) Itibar.Puan(5f);   // memnun kalan müşteri 5 yıldız bırakır (tek müşteri: olay değil)
 
             a.handledTotal++;
             a.savedTotal += value - cost;
             handledThisMonth++;
-            EventManager.I.Notify($"Destek ({a.name.Split(' ')[0]}) #{o.id} {problem} şikayetini çözdü: %{share * 100f:0} kupon (−{Ft(cost)}, tam iade {Ft(value)} olacaktı).");
+            EventManager.I.Notify(Dil.F("Destek ({0}) #{1} {2} şikayetini çözdü: %{3:0} kupon (−{4}, tam iade {5} olacaktı).", a.name.Split(' ')[0], o.id, problem, share * 100f, Ft(cost), Ft(value)));
             return true;
         }
 
@@ -307,11 +307,11 @@ namespace KuryeTycoon
             handledThisMonth++;
             if (Random.value > Mathf.Lerp(0.7f, 0.95f, Mathf.InverseLerp(0.5f, 1f, a.skill)))
             {
-                EventManager.I.Notify($"Destek ({a.name.Split(' ')[0]}) #{o.id} müşterisine ulaşamadı.");
+                EventManager.I.Notify(Dil.F("Destek ({0}) #{1} müşterisine ulaşamadı.", a.name.Split(' ')[0], o.id));
                 return false;
             }
             Itibar.Puan(5f);
-            EventManager.I.Notify($"Destek ({a.name.Split(' ')[0]}) #{o.id} müşterisini arayıp doğru adresi buldu, kurye yönlendirildi. Müşteri memnun kaldı (5 yıldız).");
+            EventManager.I.Notify(Dil.F("Destek ({0}) #{1} müşterisini arayıp doğru adresi buldu, kurye yönlendirildi. Müşteri memnun kaldı (5 yıldız).", a.name.Split(' ')[0], o.id));
             return true;
         }
 
@@ -324,7 +324,7 @@ namespace KuryeTycoon
             handledThisMonth++;
             if (Random.value > 0.8f) return false;
             Itibar.Puan(5f);
-            EventManager.I.Notify($"Destek ({a.name.Split(' ')[0]}) #{o.id} müşterisini aradı, müşteri eve döndü ve siparişini aldı (5 yıldız).");
+            EventManager.I.Notify(Dil.F("Destek ({0}) #{1} müşterisini aradı, müşteri eve döndü ve siparişini aldı (5 yıldız).", a.name.Split(' ')[0], o.id));
             return true;
         }
 
@@ -337,7 +337,7 @@ namespace KuryeTycoon
             o.supportCalled = true;
             a.handledTotal++;
             handledThisMonth++;
-            EventManager.I.NotifyQuiet($"Destek ({a.name.Split(' ')[0]}) #{o.id} müşterisini arayıp gecikme için özür diledi, {extraWaitMinutes:0} dk ek süre aldı.");
+            EventManager.I.NotifyQuiet(Dil.F("Destek ({0}) #{1} müşterisini arayıp gecikme için özür diledi, {2:0} dk ek süre aldı.", a.name.Split(' ')[0], o.id, extraWaitMinutes));
             return true;
         }
     }

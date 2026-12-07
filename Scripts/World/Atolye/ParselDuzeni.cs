@@ -25,8 +25,8 @@ namespace KuryeTycoon
         const float Kenar = 6.72f;     // kenar çitinin çizgisi (arsanın dış kenarından biraz içeride: komşu arsanın çitiyle üst üste binmesin)
 
         public static readonly string[] Turler = { "", "yok", "bahce", "villa", "teras", "dukkan", "ofis", "avm", "sanayi", "kampus" };
-        public static readonly string[] Etiketler = { "Otomatik (bölgeye ve türe göre)", "Yok (arsa çıplak)", "Bahçeli ev", "Villa", "Sıra ev / apartman",
-                                                      "Dükkân", "Ofis", "AVM", "Sanayi", "Kampüs" };
+        public static readonly string[] Etiketler = { Dil.L("Otomatik (bölgeye ve türe göre)"), Dil.L("Yok (arsa çıplak)"), Dil.L("Bahçeli ev"), Dil.L("Villa"), Dil.L("Sıra ev / apartman"),
+                                                      Dil.L("Dükkân"), Dil.L("Ofis"), "AVM", Dil.L("Sanayi"), Dil.L("Kampüs") };
 
         static readonly HashSet<string> KirBolge = new HashSet<string> { "koy", "c_ev", "c_ahir", "c_ambar", "c_sundurma", "ciftlik", "park", "ucra" };
         // üstüne ağaç / çalı / süs konmayan zeminler (yol, otopark, veranda)

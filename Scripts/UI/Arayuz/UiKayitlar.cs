@@ -45,27 +45,27 @@ namespace KuryeTycoon
                 y.Basla();
                 if (ks == null)
                 {
-                    y.Uyari("Kayıt sistemi bulunamadı.");
+                    y.Uyari(Dil.L("Kayıt sistemi bulunamadı."));
                     y.Bitir();
                     return;
                 }
                 float now = clock.TotalMinutes;
 
-                y.Yazi("Kuryeler uygulamaya kendileri kaydolur; sen kimseyi tek tek seçmezsin, kuralları belirlersin.");
-                y.Yardim("Kayıt olanlar sırayla formu doldurur, belgelerini yükler, kontrol edilir ve ekipmanını alır; " +
-                         "sonra hesabı açılır. Her aşamada bir kısmı vazgeçer. Hesabı açılan kurye ilk haftasında yeterince iş bulamazsa bırakabilir. " +
-                         "Kuryeler paket ve km başı kazanır, maaş yoktur. Çok kurye = kişi başı az paket = düşük moral: gerekirse kaydı kapat.");
+                y.Yazi(Dil.L("Kuryeler uygulamaya kendileri kaydolur; sen kimseyi tek tek seçmezsin, kuralları belirlersin."));
+                y.Yardim(Dil.L("Kayıt olanlar sırayla formu doldurur, belgelerini yükler, kontrol edilir ve ekipmanını alır; ") +
+                         Dil.L("sonra hesabı açılır. Her aşamada bir kısmı vazgeçer. Hesabı açılan kurye ilk haftasında yeterince iş bulamazsa bırakabilir. ") +
+                         Dil.L("Kuryeler paket ve km başı kazanır, maaş yoktur. Çok kurye = kişi başı az paket = düşük moral: gerekirse kaydı kapat."));
 
                 y.KutularBasla();
-                y.Kutu("Kurye hesapları", $"{cm.Couriers.Count}/{up.CourierCap}", up.CourierCapFull ? $"{ks.HesapBekleyen} kişi bekliyor" : "açık yer var",
+                y.Kutu(Dil.L("Kurye hesapları"), $"{cm.Couriers.Count}/{up.CourierCap}", up.CourierCapFull ? Dil.F("{0} kişi bekliyor", ks.HesapBekleyen) : Dil.L("açık yer var"),
                        up.CourierCapFull ? U.Uyari : (Color?)null, up.CourierCapFull ? up.CourierCapHint : null);
-                y.Kutu("Süreçte", ks.Adaylar.Count.ToString(), ks.BeklemeListesi > 0 ? $"bekleme listesi {ks.BeklemeListesi}" : "aday");
-                y.Kutu("Bu hafta kayıt", ks.haftaKayit.ToString(), $"{ks.haftaAktif} hesap açıldı");
-                y.Kutu("Kayıt hızı", $"~{24f * 60f / 210f * ks.KayitCarpani:0.#}/gün", "itibar, bonus, kampanya", null,
-                       "Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre.");
+                y.Kutu(Dil.L("Süreçte"), ks.Adaylar.Count.ToString(), ks.BeklemeListesi > 0 ? Dil.F("bekleme listesi {0}", ks.BeklemeListesi) : "aday");
+                y.Kutu(Dil.L("Bu hafta kayıt"), ks.haftaKayit.ToString(), Dil.F("{0} hesap açıldı", ks.haftaAktif));
+                y.Kutu(Dil.L("Kayıt hızı"), Dil.F("~{0:0.#}/gün", 24f * 60f / 210f * ks.KayitCarpani), Dil.L("itibar, bonus, kampanya"), null,
+                       Dil.L("Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre."));
                 y.KutularBitir();
                 if (up.CourierCapFull)
-                    y.Uyari($"Kurye hesapları dolu: süreci bitiren {ks.HesapBekleyen} kişi hesap bekliyor. {up.CourierCapHint}");
+                    y.Uyari(Dil.F("Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}", ks.HesapBekleyen, up.CourierCapHint));
 
                 Kapsama();   // haftalık kurye kapsaması (KapsamaTablosu.cs)
                 Huni(ks);
@@ -84,7 +84,7 @@ namespace KuryeTycoon
                 y.Bitir();
             }
 
-            static readonly string[] KapsamaBaslik = { "", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
+            static readonly string[] KapsamaBaslik = { "", Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") };
             readonly string[] kapsamaHucre = new string[8];
             readonly Color?[] kapsamaRenk = new Color?[8];
 
@@ -92,9 +92,9 @@ namespace KuryeTycoon
             {
                 var k = ui.Kapsama();
                 if (k == null) return;
-                y.Bolum("Haftalık kurye kapsaması",
-                        "Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. " +
-                        "Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil).");
+                y.Bolum(Dil.L("Haftalık kurye kapsaması"),
+                        Dil.L("Sayılar: haftanın o günü o saatlerde çalışan kurye. Kırmızı: sipariş var ama kurye yok. Sarı: kurye az. ") +
+                        Dil.L("Gri: o saatlerde sipariş az. Kuryeler çalışma saatlerine göre sayılır (Kayıtlar'daki adaylar dahil değil)."));
                 y.KartBasla("kapsama-tablo");
                 y.Tablo(KapsamaBaslik, true);
                 for (int p = 0; p < 4; p++)
@@ -109,7 +109,7 @@ namespace KuryeTycoon
                                            : du == KapsamaDurum.Sakin ? U.Soluk : U.Iyi;
                     }
                     y.Tablo(kapsamaHucre, false, null, kapsamaRenk,
-                            $"{WorkPartNames[p]} {WorkPartRange(p)}: sipariş {TalepAdi(k.talep[0, p])} (hafta içi), {TalepAdi(k.talep[5, p])} (hafta sonu)");
+                            Dil.F("{0} {1}: sipariş {2} (hafta içi), {3} (hafta sonu)", WorkPartNames[p], WorkPartRange(p), TalepAdi(k.talep[0, p]), TalepAdi(k.talep[5, p])));
                 }
                 y.KartBitir();
 
@@ -120,20 +120,20 @@ namespace KuryeTycoon
                     if (gunler.Length == 0) continue;
                     hepsiTamam = false;
                     int bolum = p;
-                    y.Kucuk($"{WorkPartNames[p]} eksik ({gunler}). {KapsamaIpucu(p)}");
-                    y.Dugme($"{WorkPartNames[p]} çalışan adayları göster", () =>
+                    y.Kucuk(Dil.F("{0} eksik ({1}). {2}", WorkPartNames[p], gunler, KapsamaIpucu(p)));
+                    y.Dugme(Dil.F("{0} çalışan adayları göster", WorkPartNames[p]), () =>
                     {
                         System.Array.Clear(ui.workParts, 0, 4);
                         ui.workParts[bolum] = true;
                         ui.applicationFilter = -1;
                     }, true, "kucuk-dg");
                 }
-                if (hepsiTamam) y.Kucuk("Siparişin beklendiği bütün saatlerde yeterli kurye var.");
+                if (hepsiTamam) y.Kucuk(Dil.L("Siparişin beklendiği bütün saatlerde yeterli kurye var."));
             }
 
             void Huni(KayitSistemi ks)
             {
-                y.Bolum("Kayıt süreci", "Her aşamada şu an kaç kişi var; parantez içinde bu hafta o aşamada vazgeçenler.");
+                y.Bolum(Dil.L("Kayıt süreci"), Dil.L("Her aşamada şu an kaç kişi var; parantez içinde bu hafta o aşamada vazgeçenler."));
                 int toplam = ks.Adaylar.Count, sira = 0;
                 for (int i = 0; i < 5; i++)
                 {
@@ -142,114 +142,114 @@ namespace KuryeTycoon
                     sira++;
                     int n = ks.AsamadakiSayi(s);
                     int b = ks.haftaBirakan[i];
-                    string ek = s == KayitAsamasi.Ekipman && ks.HesapBekleyen > 0 ? $" · {ks.HesapBekleyen} hesap bekliyor" : "";
+                    string ek = s == KayitAsamasi.Ekipman && ks.HesapBekleyen > 0 ? Dil.F(" · {0} hesap bekliyor", ks.HesapBekleyen) : "";
                     y.Cubuk($"{sira}. {KayitSistemi.AsamaAdi(s)}", toplam > 0 ? n / (float)Mathf.Max(4, toplam) : 0f, AsamaRenk[i],
                             $"{n}" + (b > 0 ? $" (−{b})" : "") + ek, 112f);
                 }
-                y.Kucuk($"Bu hafta: {ks.haftaKayit} kayıt · {ks.haftaAktif} hesap açıldı · {ks.haftaElenen} kontrolde elendi · " +
-                        $"{ks.haftaIlkHafta} ilk haftada bıraktı · {ks.haftaAski} askı");
+                y.Kucuk(Dil.F("Bu hafta: {0} kayıt · {1} hesap açıldı · {2} kontrolde elendi · ", ks.haftaKayit, ks.haftaAktif, ks.haftaElenen) +
+                        Dil.F("{0} ilk haftada bıraktı · {1} askı", ks.haftaIlkHafta, ks.haftaAski));
                 if (ks.gecenHaftaKayit + ks.gecenHaftaAktif > 0)
                 {
                     int gb = 0;
                     foreach (var x in ks.gecenHaftaBirakan) gb += x;
-                    y.Kucuk($"Geçen hafta: {ks.gecenHaftaKayit} kayıt · {ks.gecenHaftaAktif} hesap açıldı · {gb} vazgeçti · " +
-                            $"{ks.gecenHaftaElenen} elendi · {ks.gecenHaftaIlkHafta} ilk haftada bıraktı");
+                    y.Kucuk(Dil.F("Geçen hafta: {0} kayıt · {1} hesap açıldı · {2} vazgeçti · ", ks.gecenHaftaKayit, ks.gecenHaftaAktif, gb) +
+                            Dil.F("{0} elendi · {1} ilk haftada bıraktı", ks.gecenHaftaElenen, ks.gecenHaftaIlkHafta));
                 }
             }
 
             void KayitDurumu(KayitSistemi ks)
             {
-                y.Bolum("Kayıt durumu (araç türüne göre)", "Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bekleyenler saatte bir kişi sürece girer.");
+                y.Bolum(Dil.L("Kayıt durumu (araç türüne göre)"), Dil.L("Kapalı araç türünde yeni kayıtlar bekleme listesine yazılır. Açınca bekleyenler saatte bir kişi sürece girer."));
                 aracAdlari.Clear();
                 for (int v = 0; v < 4; v++)
                 {
                     string ad = GameData.Vehicle((VehicleKind)v).name;
-                    aracAdlari.Add(ks.acik[v] ? $"{ad}: açık" : $"{ad}: kapalı" + (ks.bekleme[v] > 0 ? $" ({ks.bekleme[v]} bekliyor)" : ""));
+                    aracAdlari.Add(ks.acik[v] ? Dil.F("{0}: açık", ad) : Dil.F("{0}: kapalı", ad) + (ks.bekleme[v] > 0 ? Dil.F(" ({0} bekliyor)", ks.bekleme[v]) : ""));
                 }
                 y.CokluSecim(aracAdlari, v => ks.acik[v], v => ks.acik[v] = !ks.acik[v]);
                 if (ks.Dolu)
-                    y.Uyari($"Kurye hesapları dolu ve süreçte {ks.Adaylar.Count} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor " +
-                            $"({ks.BeklemeListesi} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.");
+                    y.Uyari(Dil.F("Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor ", ks.Adaylar.Count) +
+                            Dil.F("({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi));
             }
 
             void Kontrol(KayitSistemi ks)
             {
-                y.Bolum("Kontrol sıkılığı", "Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.");
+                y.Bolum(Dil.L("Kontrol sıkılığı"), Dil.L("Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir."));
                 y.Secim(KayitSistemi.KontrolAdlari, ks.kontrol, v => ks.kontrol = v);
-                y.Kucuk(ks.kontrol == 0 ? "Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de)."
-                      : ks.kontrol == 1 ? "Normal: 0,5–1,5 gün; çok özensiz adaylar elenir."
-                      : "Sıkı: 1,5–3 gün; özensiz ya da kaba adaylar elenir, uzun bekleyen bir kısmı vazgeçer.");
+                y.Kucuk(ks.kontrol == 0 ? Dil.L("Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).")
+                      : ks.kontrol == 1 ? Dil.L("Normal: 0,5–1,5 gün; çok özensiz adaylar elenir.")
+                      : Dil.L("Sıkı: 1,5–3 gün; özensiz ya da kaba adaylar elenir, uzun bekleyen bir kısmı vazgeçer."));
             }
 
             void Kampanyalar(KayitSistemi ks)
             {
-                y.Bolum("Kayıt kampanyaları");
+                y.Bolum(Dil.L("Kayıt kampanyaları"));
                 for (int k = 0; k < 3; k++)
                 {
-                    BonusAdlari[k] = k == 0 ? "Yok" : $"+{Ft(KayitSistemi.BonusTutar[k])}";
-                    PrimAdlari[k] = k == 0 ? "Yok" : Ft(KayitSistemi.PrimTutar[k]);
+                    BonusAdlari[k] = k == 0 ? Dil.L("Yok") : $"+{Ft(KayitSistemi.BonusTutar[k])}";
+                    PrimAdlari[k] = k == 0 ? Dil.L("Yok") : Ft(KayitSistemi.PrimTutar[k]);
                 }
-                y.Yazi($"Yeni kurye bonusu (ilk {KayitSistemi.BonusAdet} teslimata paket başı)", "kucuk");
-                y.Yardim("Kayıtları artırır, süreçte ve ilk haftada vazgeçeni azaltır. Bedeli kampanya gideri olarak ödenir.");
+                y.Yazi(Dil.F("Yeni kurye bonusu (ilk {0} teslimata paket başı)", KayitSistemi.BonusAdet), "kucuk");
+                y.Yardim(Dil.L("Kayıtları artırır, süreçte ve ilk haftada vazgeçeni azaltır. Bedeli kampanya gideri olarak ödenir."));
                 y.Secim(BonusAdlari, ks.yeniBonus, v => ks.yeniBonus = v);
-                y.Yazi($"Tavsiye primi (tavsiye edilen {KayitSistemi.BonusAdet} teslimata ulaşınca, tavsiye edene)", "kucuk");
-                y.Yardim("Morali iyi kuryeler arkadaşlarını getirir. Tavsiyeyle gelenler süreçte yarı yarıya daha az vazgeçer.");
+                y.Yazi(Dil.F("Tavsiye primi (tavsiye edilen {0} teslimata ulaşınca, tavsiye edene)", KayitSistemi.BonusAdet), "kucuk");
+                y.Yardim(Dil.L("Morali iyi kuryeler arkadaşlarını getirir. Tavsiyeyle gelenler süreçte yarı yarıya daha az vazgeçer."));
                 y.Secim(PrimAdlari, ks.tavsiyePrim, v => ks.tavsiyePrim = v);
                 int gun = GameClock.I.Day;
                 y.SatirBasla();
-                y.Dugme(ks.ReklamAktif ? $"Sosyal medya reklamı sürüyor ({ks.reklamBitis - gun + 1} gün)"
-                                       : $"Sosyal medya reklamı (7 gün, kayıt +%60) −{Ft(ks.ReklamBedeli)}",
-                        () => ui.ConfirmIfExpensive(ks.ReklamBedeli, "Kurye reklamı",
-                            $"7 gün sosyal medya reklamı {Ft(ks.ReklamBedeli)} karşılığında verilsin mi?", ks.ReklamVer),
+                y.Dugme(ks.ReklamAktif ? Dil.F("Sosyal medya reklamı sürüyor ({0} gün)", ks.reklamBitis - gun + 1)
+                                       : Dil.F("Sosyal medya reklamı (7 gün, kayıt +%60) −{0}", Ft(ks.ReklamBedeli)),
+                        () => ui.ConfirmIfExpensive(ks.ReklamBedeli, Dil.L("Kurye reklamı"),
+                            Dil.F("7 gün sosyal medya reklamı {0} karşılığında verilsin mi?", Ft(ks.ReklamBedeli)), ks.ReklamVer),
                         !ks.ReklamAktif, "kucuk-dg");
                 y.Dugme(ks.IlanAktif ? $"Üniversite ilanı sürüyor ({ks.ilanBitis - gun + 1} gün)"
-                                     : $"Üniversite ilanı (7 gün, öğrenci ×2) −{Ft(ks.IlanBedeli)}",
-                        () => ui.ConfirmIfExpensive(ks.IlanBedeli, "Üniversite ilanı",
-                            $"7 gün üniversite ilanı {Ft(ks.IlanBedeli)} karşılığında asılsın mı?", ks.IlanVer),
+                                     : Dil.F("Üniversite ilanı (7 gün, öğrenci ×2) −{0}", Ft(ks.IlanBedeli)),
+                        () => ui.ConfirmIfExpensive(ks.IlanBedeli, Dil.L("Üniversite ilanı"),
+                            Dil.F("7 gün üniversite ilanı {0} karşılığında asılsın mı?", Ft(ks.IlanBedeli)), ks.IlanVer),
                         !ks.IlanAktif, "kucuk-dg");
                 y.SatirBitir();
             }
 
             void Kurallar(KayitSistemi ks, CourierManager cm)
             {
-                y.Bolum("Hesap kuralları", $"Kurala uymayan kuryenin hesabı otomatik olarak {KayitSistemi.AskiGun} gün askıya alınır; 60 gün içinde 3. askıda hesap kapanır.");
-                for (int k = 0; k < 4; k++) PuanAdlari[k] = k == 0 ? "Kural yok" : $"{KayitSistemi.PuanSinir[k]:0.0}";
-                for (int k = 0; k < 3; k++) IptalAdlari[k] = k == 0 ? "Kural yok" : $"{KayitSistemi.IptalSinir[k] - 1}";
-                y.Kucuk("Müşteri puanı en az (son ~30 teslimat):");
+                y.Bolum(Dil.L("Hesap kuralları"), Dil.F("Kurala uymayan kuryenin hesabı otomatik olarak {0} gün askıya alınır; 60 gün içinde 3. askıda hesap kapanır.", KayitSistemi.AskiGun));
+                for (int k = 0; k < 4; k++) PuanAdlari[k] = k == 0 ? Dil.L("Kural yok") : $"{KayitSistemi.PuanSinir[k]:0.0}";
+                for (int k = 0; k < 3; k++) IptalAdlari[k] = k == 0 ? Dil.L("Kural yok") : $"{KayitSistemi.IptalSinir[k] - 1}";
+                y.Kucuk(Dil.L("Müşteri puanı en az (son ~30 teslimat):"));
                 y.Secim(PuanAdlari, ks.puanKurali, v => ks.puanKurali = v);
-                y.Kucuk("Ayda teslim almayı iptal en fazla:");
+                y.Kucuk(Dil.L("Ayda teslim almayı iptal en fazla:"));
                 y.Secim(IptalAdlari, ks.iptalKurali, v => ks.iptalKurali = v);
-                y.Kucuk("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:");
+                y.Kucuk(Dil.L("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:"));
                 y.Secim(KacakCalisma.KontrolAdlari, ks.kimlikKontrol, v => ks.kimlikKontrol = v);
                 y.Kucuk(KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
                 int supheli = 0;
                 foreach (var c in cm.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
-                if (supheli > 0) y.Uyari($"{supheli} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").");
+                if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli));
                 int risk = 0, askida = 0;
                 foreach (var c in cm.Couriers)
                 {
                     if (ks.Askida(c)) { askida++; continue; }
                     if (ks.MinPuan > 0f && c.puanAdet >= 20 && c.puanOrt < ks.MinPuan + 0.15f) risk++;
                 }
-                if (risk > 0) y.Uyari($"{risk} kuryenin puanı sınıra yakın.");
-                if (askida > 0) y.Kucuk($"Şu an hesabı askıda: {askida} kurye (Kuryeler penceresinde kartında yazar).");
+                if (risk > 0) y.Uyari(Dil.F("{0} kuryenin puanı sınıra yakın.", risk));
+                if (askida > 0) y.Kucuk(Dil.F("Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).", askida));
             }
 
             void Adaylar(KayitSistemi ks, float now)
             {
-                y.Bolum($"Süreçteki adaylar ({ks.Adaylar.Count})");
+                y.Bolum(Dil.F("Süreçteki adaylar ({0})", ks.Adaylar.Count));
                 if (ks.Adaylar.Count == 0)
                 {
-                    y.Kucuk(ks.BeklemeListesi > 0 ? $"Süreçte kimse yok; bekleme listesinde {ks.BeklemeListesi} kişi var (kaydı aç)."
-                                                  : "Şu an süreçte kimse yok. Yeni kayıtlar zamanla gelir.");
+                    y.Kucuk(ks.BeklemeListesi > 0 ? Dil.F("Süreçte kimse yok; bekleme listesinde {0} kişi var (kaydı aç).", ks.BeklemeListesi)
+                                                  : Dil.L("Şu an süreçte kimse yok. Yeni kayıtlar zamanla gelir."));
                     if (ui.AnyWorkPart)
-                        y.Kucuk("Saat filtresi aday geldiğinde burada görünür. Kayıtları hızlandırmak için yukarıdaki kayıt kampanyalarına bak.");
+                        y.Kucuk(Dil.L("Saat filtresi aday geldiğinde burada görünür. Kayıtları hızlandırmak için yukarıdaki kayıt kampanyalarına bak."));
                     return;
                 }
                 if (ks.Adaylar.Count >= 5)
                 {
                     filtreAdlari.Clear();
-                    filtreAdlari.Add($"Hepsi ({ks.Adaylar.Count})");
+                    filtreAdlari.Add(Dil.F("Hepsi ({0})", ks.Adaylar.Count));
                     foreach (var v in FilterKinds)
                     {
                         int n = 0;
@@ -288,7 +288,7 @@ namespace KuryeTycoon
                     foreach (var a in ks.Adaylar) if (ui.WorkInfoFor(a.aday.occupation, a.aday.scheduleSeed, GameClock.I).parts[i]) n++;
                     saatAdlari.Add($"{WorkPartNames[i]} ({n})");
                 }
-                y.Kucuk("Çalışma saati (birden fazla seçebilirsin) · Sabah 06–12 · Öğlen 12–17 · Akşam 17–22 · Gece 22–06");
+                y.Kucuk(Dil.L("Çalışma saati (birden fazla seçebilirsin) · Sabah 06–12 · Öğlen 12–17 · Akşam 17–22 · Gece 22–06"));
                 y.CokluSecim(saatAdlari, i => ui.workParts[i], i => ui.workParts[i] = !ui.workParts[i]);
                 if (!ui.AnyWorkPart) return;
 
@@ -298,9 +298,9 @@ namespace KuryeTycoon
                 var secilen = new List<string>();
                 for (int i = 0; i < 4; i++) if (ui.workParts[i]) secilen.Add(WorkPartNames[i]);
                 string ne = string.Join(" + ", secilen);
-                y.Kucuk(kalan == 0 ? $"{ne}: bu saatlerin hepsinde çalışan aday yok."
-                                   : $"{ne}: bu saatlerin hepsinde çalışan {kalan} aday gösteriliyor.");
-                y.Dugme("Saat filtresini kaldır", () => System.Array.Clear(ui.workParts, 0, 4), true, "kucuk-dg");
+                y.Kucuk(kalan == 0 ? Dil.F("{0}: bu saatlerin hepsinde çalışan aday yok.", ne)
+                                   : Dil.F("{0}: bu saatlerin hepsinde çalışan {1} aday gösteriliyor.", ne, kalan));
+                y.Dugme(Dil.L("Saat filtresini kaldır"), () => System.Array.Clear(ui.workParts, 0, 4), true, "kucuk-dg");
             }
 
             void Aday(KayitAdayi a, float now)
@@ -314,24 +314,24 @@ namespace KuryeTycoon
                 cipAd.Add(KayitSistemi.AsamaAdi(a.asama)); cipRenk.Add(AsamaRenk[(int)a.asama]);
                 cipAd.Add(KayitSistemi.TurAdi(a.tur)); cipRenk.Add(NeutralTone);
                 cipAd.Add(ShortLabel(Courier.OccupationLabel(cand.occupation))); cipRenk.Add(NeutralTone);
-                if (a.hesapBekliyor) { cipAd.Add("Hesap sınırı dolu"); cipRenk.Add(U.Uyari); }
+                if (a.hesapBekliyor) { cipAd.Add(Dil.L("Hesap sınırı dolu")); cipRenk.Add(U.Uyari); }
                 else
                 {
                     float h = Mathf.Max(0f, (a.asamaBitis - now) / 60f);
-                    cipAd.Add(h < 1f ? "az kaldı" : h < 24f ? $"~{h:0} saat" : $"~{h / 24f:0.#} gün");
+                    cipAd.Add(h < 1f ? Dil.L("az kaldı") : h < 24f ? Dil.F("~{0:0} saat", h) : Dil.F("~{0:0.#} gün", h / 24f));
                     cipRenk.Add(NeutralTone);
                 }
                 y.Cipler(cipAd, cipRenk);
                 if (ac)
                 {
-                    y.Kucuk(KayitSistemi.TurAciklama(a.tur) + (a.tavsiyeEdenAd.Length > 0 ? $" Tavsiye eden: {a.tavsiyeEdenAd}." : ""));
+                    y.Kucuk(KayitSistemi.TurAciklama(a.tur) + (a.tavsiyeEdenAd.Length > 0 ? Dil.F(" Tavsiye eden: {0}.", a.tavsiyeEdenAd) : ""));
                     if (!string.IsNullOrEmpty(cand.note)) y.Not($"\"{cand.note}\"");
-                    y.Tablo(new[] { "Hız", YildizYazi(SpeedStars(cand.speedSkill)), "Dikkat", YildizYazi(CareStars(cand.care)) });
-                    y.Tablo(new[] { "Nezaket", YildizYazi(CareStars(cand.politeness)), "Dayanıklılık", YildizYazi(StaminaStars(cand.stamina)) });
+                    y.Tablo(new[] { Dil.L("Hız"), YildizYazi(SpeedStars(cand.speedSkill)), Dil.L("Dikkat"), YildizYazi(CareStars(cand.care)) });
+                    y.Tablo(new[] { Dil.L("Nezaket"), YildizYazi(CareStars(cand.politeness)), Dil.L("Dayanıklılık"), YildizYazi(StaminaStars(cand.stamina)) });
                     if (GameClock.I != null)
-                        y.Kucuk("Çalışma saatleri: " + string.Join("  ·  ", ui.WorkInfoFor(cand.occupation, cand.scheduleSeed, GameClock.I).lines));
-                    y.KV("Seçicilik", cand.pickiness >= 0.75f ? "çok seçici" : cand.pickiness >= 0.45f ? "normal" : "pek seçici değil");
-                    y.KV("Sigorta", cand.insured ? "kendi sigortası var" : "sigortasız");
+                        y.Kucuk(Dil.L("Çalışma saatleri: ") + string.Join("  ·  ", ui.WorkInfoFor(cand.occupation, cand.scheduleSeed, GameClock.I).lines));
+                    y.KV(Dil.L("Seçicilik"), cand.pickiness >= 0.75f ? Dil.L("çok seçici") : cand.pickiness >= 0.45f ? "normal" : Dil.L("pek seçici değil"));
+                    y.KV(Dil.L("Sigorta"), cand.insured ? Dil.L("kendi sigortası var") : Dil.L("sigortasız"));
                 }
                 y.KartBitir();
             }

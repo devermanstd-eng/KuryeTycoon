@@ -57,7 +57,7 @@ namespace KuryeTycoon
         [Tooltip("Hızlı bulanıklığın (Gaussian, yalnız uzak taraf: ekranın üstü) en büyük yarıçapı")]
         [Range(0.5f, 1.5f)] public float hizliBulaniklik = 1.0f;
         [Tooltip("Güçlü ekran kartı için: Yüksek kalitede iki kenarlı Bokeh bulanıklığı. 25.11'de M2 Air'de kare hızını yarıya " +
-                 "indirdi (24 → 12 FPS); kapalıyken her kalitede hızlı Gaussian.")]
+                 Dil.L("indirdi (24 → 12 FPS); kapalıyken her kalitede hızlı Gaussian."))]
         public bool bokehTiltShift = false;
 
         [Header("Ortam gölgesi (SSAO): binaların, ağaçların ve araçların yere bastığı yer")]
