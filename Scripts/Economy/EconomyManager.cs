@@ -344,6 +344,7 @@ namespace KuryeTycoon
             if (!TrySpend(amount, label, category)) return false;
             Year.yatirimHarcama += amount;
             Today.yatirimHarcama += amount;
+            GameSounds.Play(Sfx.SatinAl);   // u162: "ka-çing"
             return true;
         }
 

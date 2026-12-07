@@ -88,67 +88,6 @@ namespace KuryeTycoon
         public static Color Accent => CompanyProfile.Primary;
         public static Color AccentText => CompanyProfile.Secondary;
 
-        // ---------- Çizim ----------
-
-        /// <summary>Yuvarlak köşeli dolu dikdörtgen (sadece Repaint'te çizer).</summary>
-        public static void Box(Rect r, Color c, float radius = 10f)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            if (KagitAcik && KoyuZemin(c) && r.width >= 14f && r.height >= 14f)
-            {
-                // Kâğıt panel: Grease Pencil ile çizilmiş krem çerçeve (Blender: Tools/Blender/arayuz_gp.py) ya da yedek doku
-                KagitPanel(r, Zemin(c), radius);
-                return;
-            }
-            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, Zemin(c), 0f, radius);
-        }
-
-        static GUIStyle panelStyle, kartStyle;
-        static bool panelTried;
-
-        static GUIStyle PanelStyle(string ad)
-        {
-            var t = Resources.Load<Texture2D>("UI/Panel/" + ad);
-            if (t == null) return null;
-            int b = Mathf.RoundToInt(t.width * 0.27f);
-            return new GUIStyle { normal = { background = t }, border = new RectOffset(b, b, b, b) };
-        }
-
-        /// <summary>Krem kâğıt panel + mürekkep çerçeve. Köşe boyu kutuya göre küçülür (küçük çiplerde de düzgün).</summary>
-        static void KagitPanel(Rect r, Color fill, float radius)
-        {
-            if (!panelTried) { panelTried = true; panelStyle = PanelStyle("panel"); kartStyle = PanelStyle("kart"); }
-            var st = Lum(fill) < 0.96f ? panelStyle : kartStyle ?? panelStyle;
-            float min = Mathf.Min(r.width, r.height);
-            if (st != null && min >= 28f && radius >= 6f)
-            {
-                var old = GUI.color;
-                // Doku kendi krem rengini taşır; istenen ton (hover, kart) çarpımla yaklaştırılır
-                var tex = Lum(fill) < 0.96f ? new Color(0.984f, 0.953f, 0.886f) : new Color(1f, 0.979f, 0.94f);
-                GUI.color = new Color(old.r * Mathf.Clamp01(fill.r / tex.r), old.g * Mathf.Clamp01(fill.g / tex.g), old.b * Mathf.Clamp01(fill.b / tex.b), old.a * fill.a);
-                st.Draw(r, false, false, false, false);
-                GUI.color = old;
-                return;
-            }
-            float rad = Mathf.Min(radius, min * 0.5f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, fill, 0f, rad);
-            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(Ink.r, Ink.g, Ink.b, fill.a), 1.6f, rad);
-        }
-
-        /// <summary>Yuvarlak köşeli çerçeve.</summary>
-        public static void Outline(Rect r, Color c, float width, float radius = 10f)
-        {
-            if (Event.current.type != EventType.Repaint) return;
-            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, KagitAcik && Lum(c) > 0.6f && Sat(c) < 0.2f ? new Color(Ink.r, Ink.g, Ink.b, Mathf.Max(0.35f, c.a)) : c, width, radius);
-        }
-
-        /// <summary>Hafif gölgeli kart.</summary>
-        public static void Shadowed(Rect r, Color c, float radius = 12f, float shadow = 6f)
-        {
-            Box(new Rect(r.x - 1, r.y + 2, r.width + 2, r.height + shadow), new Color(0.23f, 0.17f, 0.12f, KagitAcik ? 0.18f : 0.28f), radius + 2f);
-            Box(r, c, radius);
-        }
-
         // ---------- Dokular (GUIStyle arka planları için 9-dilimli) ----------
 
         static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
