@@ -18,7 +18,8 @@ namespace KuryeTycoon
         }
 
         static readonly string[] VardiyaAdlari = { SupportManager.ShiftLabel((SupportShift)0), SupportManager.ShiftLabel((SupportShift)1), SupportManager.ShiftLabel((SupportShift)2) };
-        static readonly string[] GunAdlari = { Dil.L("Pazartesi–Cuma"), Dil.L("Çarşamba–Pazar") };
+        static string[] _GunAdlari_d; static int _GunAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] GunAdlari => Dil.Kur(ref _GunAdlari_d, ref _GunAdlari_s, () => new string[] { Dil.L("Pazartesi–Cuma"), Dil.L("Çarşamba–Pazar") });
 
         /// <summary>Destek başvuruları (Destek ve Kayıtlar pencereleri ortak).</summary>
         void UiDestekAdaylari(Yazici y)
@@ -59,7 +60,8 @@ namespace KuryeTycoon
         {
             Yazici y;
             readonly List<string> ekipmanAdlari = new List<string>();
-            static readonly string[] SormaAdlari = { Dil.L("Hemen"), Dil.L("10 teslimattan sonra"), Dil.L("30 teslimattan sonra"), Dil.L("60 teslimattan sonra") };
+            static string[] _SormaAdlari_d; static int _SormaAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] SormaAdlari => Dil.Kur(ref _SormaAdlari_d, ref _SormaAdlari_s, () => new string[] { Dil.L("Hemen"), Dil.L("10 teslimattan sonra"), Dil.L("30 teslimattan sonra"), Dil.L("60 teslimattan sonra") });
             static readonly int[] SormaDegerleri = { 0, 10, 30, 60 };
 
             protected override void Kur() { y = new Yazici(ui, kok); }

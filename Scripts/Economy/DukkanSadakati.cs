@@ -19,7 +19,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class DukkanSadakati
     {
-        public static readonly string[] Adlar = { Dil.L("Yeni"), Dil.L("Düzenli"), Dil.L("Sadık"), Dil.L("Ortak") };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Yeni"), Dil.L("Düzenli"), Dil.L("Sadık"), Dil.L("Ortak") });
         public static readonly float[] Esikler = { 0f, 25f, 50f, 80f };
         public const float PrimEki = 0.3f;
 

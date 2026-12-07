@@ -602,7 +602,7 @@ namespace KuryeTycoon
                 U.Metin(agacBilgiAd, d.ad.ToUpper());
                 U.Metin(agacBilgiDeger, AgacBonusMetni(d));
                 U.Metin(agacBilgiAcik, Dil.F("{0} dalında küçük, kalıcı bonus. Günlük gideri yok.", GelisimAgaci.DalAdlari[d.dal]));
-                U.Metin(agacBilgiSeviye, lv > 0 ? "ALINDI" : Dil.L("TEK SEFERLİK"));
+                U.Metin(agacBilgiSeviye, lv > 0 ? Dil.L("ALINDI") : Dil.L("TEK SEFERLİK"));
                 U.Metin(agacBilgiAlt, lv > 0 ? Dil.L("Bu düğüm tamam") : Dil.L("Tıkla: al"));
                 U.Renk(agacBilgiAlt, AgRenk(169, 179, 188, 255));
             }
@@ -640,7 +640,7 @@ namespace KuryeTycoon
             }
             U.Metin(agacBilgiAcik, p.aciklama + once);
             bool tamam = a.Tamam(p.id), aktif = a.aktif == p.id, sirada = a.Sira.Contains(p.id);
-            U.Metin(agacBilgiSeviye, tamam ? "TAMAMLANDI" : aktif ? Dil.L("ARAŞTIRILIYOR") : sirada ? "SIRADA" : Dil.F("{0:0} OYUN GÜNÜ", p.gun));
+            U.Metin(agacBilgiSeviye, tamam ? Dil.L("TAMAMLANDI") : aktif ? Dil.L("ARAŞTIRILIYOR") : sirada ? Dil.L("SIRADA") : Dil.F("{0:0} OYUN GÜNÜ", p.gun));
             string engel = tamam || aktif || sirada ? "" : a.Engel(p);
             U.Metin(agacBilgiAlt, tamam ? Dil.L("Kalıcı etki açık")
                                : aktif ? Dil.F("{0:0.#} gün kaldı", a.KalanGun)

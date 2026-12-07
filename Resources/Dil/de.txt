@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Gilt, nachdem du das Spiel geschl
 bulutlu	bewölkt
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: legen|vor die tür|paketschrank|leave it
+ALINDI	GEKAUFT
+TAMAMLANDI	ABGESCHLOSSEN
+SIRADA	ALS NÄCHSTES
+LEJANT	LEGENDE
+AVM	EKZ
+KASA	KASSE
+ZORLUK	SCHWIERIGKEIT
+PUAN	BEWERTUNG
+HESABI	KONTOSTAND
+TOPLAM	GESAMT
+FATURALAR	RECHNUNGEN
+KALIR	BLEIBT
+SIFIRLANIR	WIRD ZURÜCKGESETZT
+BEKLEYEN	WARTEND
+YOLDA	UNTERWEGS
+ALINACAK	ABZUHOLEN

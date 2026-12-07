@@ -14,13 +14,13 @@ namespace KuryeTycoon
     {
         public enum Tur { GeceKusu, Sabahci, GulerYuzlu, Kestirmeci, Dayanikli, CabukYorulur, Sadik, Paragoz, HavayaAldirmaz, YagmurSevmez }
 
-        public static readonly string[] Adlar =
-        {
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] {
             Dil.L("Gece kuşu"), Dil.L("Sabahçı"), Dil.L("Güler yüzlü"), Dil.L("Kestirmeci"), Dil.L("Dayanıklı"), Dil.L("Çabuk yorulur"), Dil.L("Sadık"), Dil.L("Paragöz"), Dil.L("Havaya aldırmaz"), Dil.L("Yağmuru sevmez"),
-        };
+        });
 
-        public static readonly string[] Aciklamalar =
-        {
+        static string[] _Aciklamalar_d; static int _Aciklamalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Aciklamalar => Dil.Kur(ref _Aciklamalar_d, ref _Aciklamalar_s, () => new string[] {
             Dil.L("Akşam 20'den sonra %10 hızlı, sabah 7–11 arası %10 yavaş."),
             Dil.L("Sabah 6–12 arası %10 hızlı, akşam 21'den sonra %10 yavaş."),
             Dil.L("Müşteriler daha yüksek puan verir (+0,25 yıldız)."),
@@ -31,7 +31,7 @@ namespace KuryeTycoon
             Dil.L("Teklif seçer (%15 daha seçici); kazancı düşük kalırsa morali daha çok bozulur."),
             Dil.L("Yağmurda, karda ve soğukta %8 hızlı (havanın yavaşlatmasını kısmen telafi eder)."),
             Dil.L("Yağmurda %10 yavaş ve morali biraz düşük."),
-        };
+        });
 
         /// <summary>İyi (true) mi, zorlayıcı mı (arayüzde renk).</summary>
         public static readonly bool[] Olumlu = { true, true, true, true, true, false, true, false, true, false };
@@ -121,21 +121,22 @@ namespace KuryeTycoon
     {
         public enum Tur { Iletisim, Rota, GuvenliSurus, Ilac, Catering }
 
-        public static readonly string[] Adlar =
-        {
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] {
             Dil.L("Müşteri iletişimi"), Dil.L("Şehir ve rota bilgisi"), Dil.L("Güvenli sürüş ve ilk yardım"), Dil.L("İlaç teslimatı sertifikası"), Dil.L("Kurumsal ve catering teslimatı"),
-        };
+        });
 
-        public static readonly string[] KisaAdlar = { Dil.L("İletişim"), Dil.L("Rota"), Dil.L("Güvenli sürüş"), Dil.L("İlaç sertifikası"), Dil.L("Catering") };
+        static string[] _KisaAdlar_d; static int _KisaAdlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] KisaAdlar => Dil.Kur(ref _KisaAdlar_d, ref _KisaAdlar_s, () => new string[] { Dil.L("İletişim"), Dil.L("Rota"), Dil.L("Güvenli sürüş"), Dil.L("İlaç sertifikası"), Dil.L("Catering") });
 
-        public static readonly string[] Aciklamalar =
-        {
+        static string[] _Aciklamalar_d; static int _Aciklamalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Aciklamalar => Dil.Kur(ref _Aciklamalar_d, ref _Aciklamalar_s, () => new string[] {
             Dil.L("Nezaket +0,1: müşteriler daha yüksek puan verir."),
             Dil.L("Hız becerisi +0,05: şehri daha iyi tanır, kestirmeleri bilir."),
             Dil.L("Dikkat +0,1: daha az hasar ve eksik, kaskını daha çok takar."),
             Dil.L("Eczane siparişlerini götürebilir (kimlik/PIN kontrolü, soğuk zincir). Eczanelerle anlaşınca gerekir."),
             Dil.L("Kurumsal (catering) siparişleri götürebilir: büyük, zamanı önceden belli ofis siparişleri. Motor ya da araba gerekir."),
-        };
+        });
 
         static readonly int[] TabanBedel = { 24000, 32000, 28000, 40000, 36000 };
 

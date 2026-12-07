@@ -21,8 +21,8 @@ namespace KuryeTycoon
             public string[] tabLabels;
         }
 
-        static readonly MenuGroupDef[] MenuGroups =
-        {
+        static MenuGroupDef[] _MenuGroups_d; static int _MenuGroups_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static MenuGroupDef[] MenuGroups => Dil.Kur(ref _MenuGroups_d, ref _MenuGroups_s, () => new MenuGroupDef[] {
             new MenuGroupDef { label = Dil.L("Siparişler"), title = Dil.L("Siparişler"), icon = Icons.Kind.Orders, tabs = new[] { Tab.Siparisler }, tabLabels = new[] { Dil.L("Siparişler") } },
             new MenuGroupDef { label = Dil.L("Hedefler"), title = Dil.L("Hedefler"), icon = Icons.Kind.Flag, tabs = new[] { Tab.Hedefler, Tab.Basarimlar }, tabLabels = new[] { Dil.L("Haftalık"), Dil.L("Başarımlar") } },
             new MenuGroupDef
@@ -44,7 +44,7 @@ namespace KuryeTycoon
                 tabLabels = new[] { Dil.L("Finans"), Dil.L("Gelişim"), Dil.L("Grafik"), Dil.L("Analitik") }
             },
             new MenuGroupDef { label = Dil.L("Ayarlar"), title = Dil.L("Ayarlar"), icon = Icons.Kind.Settings, tabs = new[] { Tab.Ayarlar }, tabLabels = new[] { Dil.L("Ayarlar") } },
-        };
+        });
 
         static int GroupIndexOf(Tab t)
         {

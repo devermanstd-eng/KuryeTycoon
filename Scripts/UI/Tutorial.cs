@@ -17,8 +17,8 @@ namespace KuryeTycoon
             public string gorsel;                // u101: kartın üstündeki maskot tilki (PlatformDuyurulari sabitleri; boş: yok)
         }
 
-        static readonly TutorialStepDef[] TutorialSteps =
-        {
+        static TutorialStepDef[] _TutorialSteps_d; static int _TutorialSteps_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static TutorialStepDef[] TutorialSteps => Dil.Kur(ref _TutorialSteps_d, ref _TutorialSteps_s, () => new TutorialStepDef[] {
             new TutorialStepDef
             {
                 title = Dil.L("Hoş geldin! Kısa bir tur"), gorsel = PlatformDuyurulari.RehberHosGeldin,
@@ -62,7 +62,7 @@ namespace KuryeTycoon
                 text = Dil.L("Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. ") +
                        Dil.L("Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).")
             },
-        };
+        });
 
         static readonly Color TutorialColor = new Color(1f, 0.82f, 0.25f);
         GUIStyle tutTitle, tutText, tutStep;

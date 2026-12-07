@@ -18,8 +18,10 @@ namespace KuryeTycoon
         const float WorkMaybe = 0.2f;    // bu ve üstü: bazen çalışır
         const int WorkPartMinHours = 2;  // filtre: o bölümde en az bu kadar saat kesin çalışan aday
 
-        static readonly string[] WorkDayNames = { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") };
-        static readonly string[] WorkPartNames = { Dil.L("Sabah"), Dil.L("Öğlen"), Dil.L("Akşam"), Dil.L("Gece") };
+        static string[] _WorkDayNames_d; static int _WorkDayNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] WorkDayNames => Dil.Kur(ref _WorkDayNames_d, ref _WorkDayNames_s, () => new string[] { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") });
+        static string[] _WorkPartNames_d; static int _WorkPartNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] WorkPartNames => Dil.Kur(ref _WorkPartNames_d, ref _WorkPartNames_s, () => new string[] { Dil.L("Sabah"), Dil.L("Öğlen"), Dil.L("Akşam"), Dil.L("Gece") });
         static readonly int[] WorkPartFrom = { 6, 12, 17, 22 };
         static readonly int[] WorkPartTo = { 12, 17, 22, 30 };   // 30 = ertesi gün 06:00
 

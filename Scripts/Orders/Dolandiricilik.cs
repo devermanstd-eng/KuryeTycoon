@@ -26,7 +26,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class Dolandiricilik
     {
-        public static readonly string[] PolitikaAdlari = { Dil.L("Esnek"), Dil.L("Kanıt iste"), Dil.L("Sıkı") };
+        static string[] _PolitikaAdlari_d; static int _PolitikaAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] PolitikaAdlari => Dil.Kur(ref _PolitikaAdlari_d, ref _PolitikaAdlari_s, () => new string[] { Dil.L("Esnek"), Dil.L("Kanıt iste"), Dil.L("Sıkı") });
 
         public static int Politika;          // 0 esnek · 1 kanıt iste · 2 sıkı
         public static bool KaraListe;

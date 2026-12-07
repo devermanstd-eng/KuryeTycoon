@@ -88,15 +88,15 @@ namespace KuryeTycoon
 
         static string Ft(long v) => GameData.Ft(v);
 
-        static readonly string[] Notes =
-        {
+        static string[] _Notes_d; static int _Notes_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Notes => Dil.Kur(ref _Notes_d, ref _Notes_s, () => new string[] {
             Dil.L("Daha önce bir çağrı merkezinde çalıştım."),
             Dil.L("Üç dil konuşuyorum: Türkçe, İngilizce, Almanca."),
             Dil.L("Sabırlıyımdır, zor müşterilerle iyi anlaşırım."),
             Dil.L("İlk işim olacak ama çok hızlı öğrenirim."),
             Dil.L("Eskiden kuryeydim, kuryelerin dilinden anlarım."),
             Dil.L("E-ticaret firmasında müşteri hizmetleri yöneticisiydim.")
-        };
+        });
 
         void Awake() { I = this; }
 

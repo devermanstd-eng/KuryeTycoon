@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Si applica dopo aver chiuso e ria
 bulutlu	nuvoloso
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: lascialo|alla porta|davanti alla porta|leave it
+ALINDI	ACQUISTATO
+TAMAMLANDI	COMPLETATO
+SIRADA	IN CODA
+LEJANT	LEGENDA
+AVM	CENTRO COMMERCIALE
+KASA	CASSA
+ZORLUK	DIFFICOLTÀ
+PUAN	VOTO
+HESABI	SALDO
+TOPLAM	TOTALE
+FATURALAR	BOLLETTE
+KALIR	RESTA
+SIFIRLANIR	SI AZZERA
+BEKLEYEN	IN ATTESA
+YOLDA	IN VIAGGIO
+ALINACAK	DA RITIRARE

@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	关闭并重新启动游戏后生
 bulutlu	多云
 §boost: boost	§boost: 冲单奖励|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: 放在门口|放入快递柜|门口|leave it
+ALINDI	已购买
+TAMAMLANDI	已完成
+SIRADA	下一项
+LEJANT	图例
+AVM	商场
+KASA	现金
+ZORLUK	难度
+PUAN	评分
+HESABI	余额
+TOPLAM	合计
+FATURALAR	账单
+KALIR	保留
+SIFIRLANIR	清零
+BEKLEYEN	等待中
+YOLDA	在途
+ALINACAK	待取

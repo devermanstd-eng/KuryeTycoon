@@ -43,7 +43,8 @@ namespace KuryeTycoon
     {
         public const string Merkez = "merkez";
         public const string ArGeLab = "arge";
-        public static readonly string[] DalAdlari = { Dil.L("Operasyon"), Dil.L("Kurye"), Dil.L("Müşteri ve dükkan"), Dil.L("Yeni iş kolları"), "Ar-Ge" };
+        static string[] _DalAdlari_d; static int _DalAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] DalAdlari => Dil.Kur(ref _DalAdlari_d, ref _DalAdlari_s, () => new string[] { Dil.L("Operasyon"), Dil.L("Kurye"), Dil.L("Müşteri ve dükkan"), Dil.L("Yeni iş kolları"), "Ar-Ge" });
         public static readonly Color[] DalRenkleri =
         {
             new Color32(76, 195, 255, 255), new Color32(126, 217, 87, 255), new Color32(255, 180, 84, 255), new Color32(232, 138, 210, 255),

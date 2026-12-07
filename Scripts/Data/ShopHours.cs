@@ -23,35 +23,35 @@ namespace KuryeTycoon
         static readonly Dictionary<string, Hours> Table = new Dictionary<string, Hours>
         {
             // Yemek
-            { Dil.L("Burger Queen"),   Nonstop },
-            { Dil.L("McDanold's"),     Nonstop },
-            { Dil.L("Non-Stop Gyros"), Nonstop },
-            { Dil.L("Kebab King"),     H(10, 26, 10, 28) },     // 10:00–02:00, hafta sonu 04:00'e kadar
-            { Dil.L("Starbocks"),      H(7, 21, 8, 20) },
-            { Dil.L("Pizza Hat"),      H(11, 23, 11, 24) },
-            { "KFG",            H(10, 23, 10, 25) },     // hafta sonu 01:00'e kadar
-            { Dil.L("Sushi Samurai"),  H(11, 22, 12, 22) },
-            { Dil.L("Fish & Ships"),   H(11, 22, 11, 22) },
-            { Dil.L("Station Snack Bar"),    H(5, 23, 6, 23) },
-            { Dil.L("Villa Gourmet"),  H(12, 23, 12, 24) },
+            { "Burger Queen",   Nonstop },   // dil:yok
+            { "McDanold's",     Nonstop },   // dil:yok
+            { "Non-Stop Gyros", Nonstop },   // dil:yok
+            { "Kebab King",     H(10, 26, 10, 28) },     // 10:00–02:00, hafta sonu 04:00'e kadar   // dil:yok
+            { "Starbocks",      H(7, 21, 8, 20) },   // dil:yok
+            { "Pizza Hat",      H(11, 23, 11, 24) },   // dil:yok
+            { "KFG",            H(10, 23, 10, 25) },     // hafta sonu 01:00'e kadar   // dil:yok
+            { "Sushi Samurai",  H(11, 22, 12, 22) },   // dil:yok
+            { "Fish & Ships",   H(11, 22, 11, 22) },   // dil:yok
+            { "Station Snack Bar",    H(5, 23, 6, 23) },   // dil:yok
+            { "Villa Gourmet",  H(12, 23, 12, 24) },   // dil:yok
             // Market
-            { Dil.L("Sparx Express"),  H(6, 21, 7, 19) },
-            { "InterSparx",     H(7, 21, 7, 20) },
-            { "BioSparx",       H(7, 20, 8, 18) },
+            { "Sparx Express",  H(6, 21, 7, 19) },   // dil:yok
+            { "InterSparx",     H(7, 21, 7, 20) },   // dil:yok
+            { "BioSparx",       H(7, 20, 8, 18) },   // dil:yok
             { DarkStore.StoreName, H(7, 24, 8, 24) },     // kendi marketin (dark store)
             { KargoAnlasmasi.DepoAdi, H(8, 19, 8, 14) },  // kargo deposu (pazar kapalı ama tablo hafta sonunu tek tutuyor)
             // Bakkal: 24 saat
-            { Dil.L("Market 24"),      Nonstop },
-            { Dil.L("24/7 Corner Store"),   Nonstop },
-            { Dil.L("Corner Shop"),  Nonstop },
-            { Dil.L("Day & Night Market"),  Nonstop },
-            { Dil.L("Mini Mart"),       Nonstop },
-            { Dil.L("Harbour 24"), Nonstop },
-            { Dil.L("Village Store"),       Nonstop },
+            { "Market 24",      Nonstop },   // dil:yok
+            { "24/7 Corner Store",   Nonstop },   // dil:yok
+            { "Corner Shop",  Nonstop },   // dil:yok
+            { "Day & Night Market",  Nonstop },   // dil:yok
+            { "Mini Mart",       Nonstop },   // dil:yok
+            { "Harbour 24", Nonstop },   // dil:yok
+            { "Village Store",       Nonstop },   // dil:yok
             // Eczane (patika): hafta içi 8–20, cumartesi 8–14; nöbetçi eczane 24 saat
-            { Dil.L("Central Pharmacy"), H(8, 20, 8, 14) },
-            { Dil.L("High Street Pharmacy"),    H(8, 20, 8, 14) },
-            { Dil.L("Harbour Night Pharmacy"), Nonstop },
+            { "Central Pharmacy", H(8, 20, 8, 14) },   // dil:yok
+            { "High Street Pharmacy",    H(8, 20, 8, 14) },   // dil:yok
+            { "Harbour Night Pharmacy", Nonstop },   // dil:yok
         };
 
         /// <summary>Yeni bir dükkanın saatleri (ör. sanal mutfak markaları).</summary>

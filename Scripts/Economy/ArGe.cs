@@ -35,7 +35,8 @@ namespace KuryeTycoon
             public BonusTip? tip2; public float miktar2;
         }
 
-        public static readonly List<Proje> Projeler = new List<Proje>
+        static List<Proje> _Projeler_d; static int _Projeler_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static List<Proje> Projeler => Dil.Kur(ref _Projeler_d, ref _Projeler_s, () => new List<Proje>
         {
             new Proje { id = "rota", ad = Dil.L("Rota optimizasyonu"), bedel = 400000, gun = 4, tip = BonusTip.Hiz, miktar = 0.03f,
                 aciklama = Dil.L("Trafik ve tek yön verisiyle kuryeye en kısa yolu gösteren algoritma."), etki = Dil.L("kurye hızı +%3") },
@@ -58,7 +59,7 @@ namespace KuryeTycoon
                 etki = Dil.L("robot filosuna 4 drone (hafif, yakın siparişler; kurye ücreti yok)") },
             new Proje { id = "drone2", ad = Dil.L("Drone filosu"), bedel = 9000000, gun = 15, onKosul = new[] { "drone", "bulut" },
                 aciklama = Dil.L("Pilot başarılı: izin genişler, şehrin her yerinde daha çok drone uçar (fırtınada ve karda yine yere iner)."), etki = Dil.L("drone sayısı 4 → 12") },
-        };
+        });
 
         readonly HashSet<string> tamamlanan = new HashSet<string>();
         public readonly List<string> Sira = new List<string>();

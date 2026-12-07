@@ -28,7 +28,8 @@ namespace KuryeTycoon
         static readonly Color PCancelBg = new Color(0.32f, 0.08f, 0.06f);
         static readonly Color PLate = new Color(1f, 0.74f, 0.48f);
         static readonly Color PLateText = new Color(0.08f, 0.06f, 0.04f);
-        static readonly string[] GorevSekmeleri = { Dil.L("Bilgi"), Dil.L("Ürünler") };
+        static string[] _GorevSekmeleri_d; static int _GorevSekmeleri_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] GorevSekmeleri => Dil.Kur(ref _GorevSekmeleri_d, ref _GorevSekmeleri_s, () => new string[] { Dil.L("Bilgi"), Dil.L("Ürünler") });
 
         static string Hm(float totalMinutes)
         {

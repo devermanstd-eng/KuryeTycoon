@@ -28,7 +28,8 @@ namespace KuryeTycoon
 
         static RivalCompany Rv => RivalCompany.I;
 
-        public static readonly List<Hedef> Liste = new List<Hedef>
+        static List<Hedef> _Liste_d; static int _Liste_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static List<Hedef> Liste => Dil.Kur(ref _Liste_d, ref _Liste_s, () => new List<Hedef>
         {
             new Hedef { id = "borc", ad = Dil.L("Kuruluş borcu"), aciklama = Dil.L("Altı haftalık kuruluş faturasını (vergi dairesi dahil) öde."), puan = 150,
                         tamam = () => Faturalar.I != null && Faturalar.I.Ozgur,
@@ -45,7 +46,7 @@ namespace KuryeTycoon
             new Hedef { id = "filo", ad = Dil.L("Büyük filo"), aciklama = Dil.L("60 kuryelik bir ekibe ulaş."), puan = 200,
                         tamam = () => CourierManager.I != null && CourierManager.I.Couriers.Count >= 60,
                         ilerleme = () => CourierManager.I != null ? Dil.F("{0} / 60 kurye", CourierManager.I.Couriers.Count) : "" },
-        };
+        });
 
         static readonly List<string> tamamlanan = new List<string>();
         static readonly List<string> tarih = new List<string>();

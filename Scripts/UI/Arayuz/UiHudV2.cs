@@ -23,7 +23,8 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ ayar
 
         const string HudV2Key = "KuryeTycoon.HudV2";
-        static readonly string[] HudV2Adlar = { Dil.L("v2 Neşeli"), Dil.L("Klasik") };
+        static string[] _HudV2Adlar_d; static int _HudV2Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] HudV2Adlar => Dil.Kur(ref _HudV2Adlar_d, ref _HudV2Adlar_s, () => new string[] { Dil.L("v2 Neşeli"), Dil.L("Klasik") });
         static int hudV2Cache = -1;
 
         /// <summary>Arayüz görünümü: v2 "Neşeli tycoon" (varsayılan) ya da klasik koyu görünüm. Bu bilgisayarda kalıcı.</summary>
@@ -248,7 +249,7 @@ namespace KuryeTycoon
             var ust = U.Gecirgen(v2Durum, "v2d-ust");
             var kasa = U.El(ust, "v2d-kasa");
             Ipucu(kasa, gKasa.ipucu);
-            U.Kalin(kasa, "KASA", "v2d-etiket");
+            U.Kalin(kasa, Dil.L("KASA"), "v2d-etiket");
             v2Kasa = U.Kalin(kasa, "", "v2d-kasa-deger");
             v2KasaAlt = U.Kalin(kasa, "", "v2d-altyazi");
             U.Gecirgen(ust, "bosluk");

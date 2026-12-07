@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Zadziała po zamknięciu i ponown
 bulutlu	pochmurno
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: zostaw|pod drzwiami|paczkomat|leave it
+ALINDI	KUPIONE
+TAMAMLANDI	UKOŃCZONE
+SIRADA	W KOLEJCE
+LEJANT	LEGENDA
+AVM	CENTRUM HANDLOWE
+KASA	KASA
+ZORLUK	POZIOM TRUDNOŚCI
+PUAN	OCENA
+HESABI	SALDO
+TOPLAM	RAZEM
+FATURALAR	RACHUNKI
+KALIR	ZOSTAJE
+SIFIRLANIR	ZERUJE SIĘ
+BEKLEYEN	OCZEKUJĄCE
+YOLDA	W DRODZE
+ALINACAK	DO ODBIORU

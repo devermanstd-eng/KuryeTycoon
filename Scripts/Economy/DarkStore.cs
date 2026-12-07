@@ -37,12 +37,14 @@ namespace KuryeTycoon
         public const float Margin = 0.30f;              // brüt marj: satışın %30'u kâr, %70'i malın alış fiyatı
         public const int RequiredDistrict = 2;          // Doğu Yakası açılınca
 
-        public static readonly string[] AisleNames = { Dil.L("Temel gıda"), Dil.L("Taze ürün"), Dil.L("İçecek"), Dil.L("Atıştırmalık & tatlı"), Dil.L("Ev & kişisel bakım") };
+        static string[] _AisleNames_d; static int _AisleNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] AisleNames => Dil.Kur(ref _AisleNames_d, ref _AisleNames_s, () => new string[] { Dil.L("Temel gıda"), Dil.L("Taze ürün"), Dil.L("İçecek"), Dil.L("Atıştırmalık & tatlı"), Dil.L("Ev & kişisel bakım") });
         static readonly float[] AisleShare = { 0.30f, 0.20f, 0.25f, 0.15f, 0.10f };
         public const int Aisles = 5;
 
         // Depo büyüklüğü (1–3)
-        public static readonly string[] SizeNames = { "", Dil.L("Küçük depo (80 m²)"), Dil.L("Orta depo (200 m²)"), Dil.L("Büyük depo (450 m²)") };
+        static string[] _SizeNames_d; static int _SizeNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] SizeNames => Dil.Kur(ref _SizeNames_d, ref _SizeNames_s, () => new string[] { "", Dil.L("Küçük depo (80 m²)"), Dil.L("Orta depo (200 m²)"), Dil.L("Büyük depo (450 m²)") });
         public static readonly long[] SizeCost = { 0, 900000, 1400000, 2600000 };   // açılış / büyütme bedeli (raf, soğutucu, tadilat)
         public static readonly long[] SizeRent = { 0, 14000, 26000, 48000 };        // günlük kira + elektrik
         public static readonly int[] SizePickers = { 0, 1, 2, 4 };                 // toplayıcı (günlük ücret aşağıda)
@@ -51,7 +53,8 @@ namespace KuryeTycoon
         static readonly float[] SizeDemand = { 0f, 1f, 1.6f, 2.4f };
 
         // Çeşit seviyesi (1–3): talep çarpanı ve reyon başı günlük raf gideri
-        public static readonly string[] AssortNames = { "", Dil.L("Temel"), Dil.L("Geniş"), Dil.L("Çok geniş") };
+        static string[] _AssortNames_d; static int _AssortNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] AssortNames => Dil.Kur(ref _AssortNames_d, ref _AssortNames_s, () => new string[] { "", Dil.L("Temel"), Dil.L("Geniş"), Dil.L("Çok geniş") });
         static readonly float[] AssortDemand = { 0f, 0.8f, 1f, 1.2f };
         public static readonly long[] AssortDaily = { 0, 0, 1500, 3500 };
 

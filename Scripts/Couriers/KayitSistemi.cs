@@ -71,7 +71,8 @@ namespace KuryeTycoon
         public int kimlikKontrol;                               // kimlik doğrulama (selfie): 0 yok · 1 ara sıra · 2 her vardiya (KacakCalisma.cs)
         public int reklamBitis = -1, ilanBitis = -1;            // kampanyanın sürdüğü son gün
 
-        public static readonly string[] KontrolAdlari = { Dil.L("Hızlı"), Dil.L("Normal"), Dil.L("Sıkı") };
+        static string[] _KontrolAdlari_d; static int _KontrolAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] KontrolAdlari => Dil.Kur(ref _KontrolAdlari_d, ref _KontrolAdlari_s, () => new string[] { Dil.L("Hızlı"), Dil.L("Normal"), Dil.L("Sıkı") });
         public static readonly long[] BonusTutar = { 0, 150, 300 };
         public static readonly long[] PrimTutar = { 0, 6000, 12000 };
         public static readonly float[] PuanSinir = { 0f, 4.0f, 4.3f, 4.5f };
@@ -403,8 +404,8 @@ namespace KuryeTycoon
             return p;
         }
 
-        static readonly string[] BirakmaNedeni =
-            { Dil.L("kayıt formunu yarıda bıraktı"), Dil.L("belgelerini yüklemedi"), Dil.L("kontrol uzun sürünce vazgeçti"), Dil.L("eğitime gelmedi"), Dil.L("ekipmanı almaya gelmedi") };
+        static string[] _BirakmaNedeni_d; static int _BirakmaNedeni_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] BirakmaNedeni => Dil.Kur(ref _BirakmaNedeni_d, ref _BirakmaNedeni_s, () => new string[] { Dil.L("kayıt formunu yarıda bıraktı"), Dil.L("belgelerini yüklemedi"), Dil.L("kontrol uzun sürünce vazgeçti"), Dil.L("eğitime gelmedi"), Dil.L("ekipmanı almaya gelmedi") });
 
         void Ilerle(KayitAdayi a)
         {

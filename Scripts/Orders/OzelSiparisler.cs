@@ -16,7 +16,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class OzelSiparisler
     {
-        public static readonly string[] Adlar = { Dil.L("Acil"), "VIP", Dil.L("Toplu ofis siparişi"), Dil.L("Kırılgan pasta"), Dil.L("Ünlü müşteri"), Dil.L("Altın sipariş") };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Acil"), "VIP", Dil.L("Toplu ofis siparişi"), Dil.L("Kırılgan pasta"), Dil.L("Ünlü müşteri"), Dil.L("Altın sipariş") });
         static readonly int[] AcilisFaturasi = { 1, 2, 3, 3, 4, 5 };   // u126: faturalar haftalık (önce 1, 2, 3, 4, 6, 8: 3 günde bir)
         static readonly float[] Siklik = { 0.030f, 0.020f, 0.012f, 0.012f, 0.006f, 0.003f };
         static readonly float[] EkOran = { 0.70f, 1.20f, 0.50f, 0.90f, 3.00f, 25f };

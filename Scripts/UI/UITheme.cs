@@ -215,6 +215,15 @@ namespace KuryeTycoon
         /// u165: Inter'in içermediği harfler (Japonca, Çince, Korece, Arapça) için sistemde kurulu yazı tipi; dilin listesindeki kurulu
         /// olanların hepsi sırayla yedek. Latin / Kiril dillerde null (Inter yeter). Dil seçimindeki dil adları da bununla yazılır.
         /// </summary>
+        /// <summary>u165: Play'ler arasında (alan yeniden yüklenmeden) sistem yazı tipleri yok edilir; önbellek her oyun başında boşalır.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void YaziTipiOnbellekSifirla()
+        {
+            dilFontlari.Clear();
+            fontTried = false; font = null;
+            boldTried = false; boldFont = null;
+        }
+
         public static Font DilYaziTipi(Dil.Tur tur)
         {
             if (dilFontlari.TryGetValue(tur, out var f)) return f;

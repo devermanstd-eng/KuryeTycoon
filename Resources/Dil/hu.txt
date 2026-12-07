@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	A játék bezárása és újraind
 bulutlu	felhős
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: ajtó előtt|csomagautomat|tedd a|leave it
+ALINDI	MEGVÉVE
+TAMAMLANDI	KÉSZ
+SIRADA	KÖVETKEZŐ
+LEJANT	JELMAGYARÁZAT
+AVM	PLÁZA
+KASA	KASSZA
+ZORLUK	NEHÉZSÉG
+PUAN	ÉRTÉKELÉS
+HESABI	EGYENLEG
+TOPLAM	ÖSSZESEN
+FATURALAR	SZÁMLÁK
+KALIR	MARAD
+SIFIRLANIR	NULLÁZÓDIK
+BEKLEYEN	VÁRAKOZIK
+YOLDA	ÚTON
+ALINACAK	FELVENNI

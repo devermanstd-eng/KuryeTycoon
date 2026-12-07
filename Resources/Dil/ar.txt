@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	يُطبَّق بعد إغلاق 
 bulutlu	غائم
 §boost: boost	§boost: boost|تعزيز
 §not-temassız: bırakın|leave it|leave at	§not-temassız: تركه|اتركه|اتركها|عند الباب|أمام الباب|خزانة الطرود|leave it
+ALINDI	تم الشراء
+TAMAMLANDI	مكتمل
+SIRADA	التالي
+LEJANT	مفتاح الخريطة
+AVM	مركز تسوق
+KASA	الصندوق
+ZORLUK	الصعوبة
+PUAN	التقييم
+HESABI	الرصيد
+TOPLAM	الإجمالي
+FATURALAR	الفواتير
+KALIR	يبقى
+SIFIRLANIR	يُصفَّر
+BEKLEYEN	في الانتظار
+YOLDA	في الطريق
+ALINACAK	للاستلام

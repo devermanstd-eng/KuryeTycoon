@@ -29,7 +29,8 @@ namespace KuryeTycoon
             readonly List<Label> saatOgeler = new List<Label>();
             string ozetImza = "";
 
-            static readonly string[] SiraAdlari = { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") };
+            static string[] _SiraAdlari_d; static int _SiraAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
 
             class Kart
             {
@@ -142,10 +143,10 @@ namespace KuryeTycoon
                 k.eksikler = U.Yazi(k.ayrinti, "", "kucuk", "uyari-renk");
                 k.eksikler.style.marginBottom = 4;
                 var kutular = U.Gecirgen(k.ayrinti, "yz-kutular");
-                (k.puan, k.puanAlt) = MetrikKutu(kutular, "PUAN", () => k.puanIpucu);
-                (k.hesap, k.hesapAlt) = MetrikKutu(kutular, "HESABI", () => k.hesapIpucu);
+                (k.puan, k.puanAlt) = MetrikKutu(kutular, Dil.L("PUAN"), () => k.puanIpucu);
+                (k.hesap, k.hesapAlt) = MetrikKutu(kutular, Dil.L("HESABI"), () => k.hesapIpucu);
                 (k.kapasite, k.kapasiteAlt) = MetrikKutu(kutular, Dil.L("KAPASİTE"), () => k.kapasiteIpucu);
-                (k.toplam, k.toplamAlt) = MetrikKutu(kutular, "TOPLAM", () => k.toplamIpucu);
+                (k.toplam, k.toplamAlt) = MetrikKutu(kutular, Dil.L("TOPLAM"), () => k.toplamIpucu);
 
                 k.yildizlar = U.Gecirgen(k.ayrinti, "beceri-izgara");
                 BeceriSatiri(k.yildizlar, k, Dil.L("Hız"), c2 => SpeedStars(c2.speedSkill), Dil.L("teslimatları daha çabuk bitirir."));

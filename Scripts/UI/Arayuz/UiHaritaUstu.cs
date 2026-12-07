@@ -18,11 +18,11 @@ namespace KuryeTycoon
         Label katmanDugmeYazi, lejantYazi, gorunumYazi, katmanNot;
         readonly List<(VisualElement kok, Label ad, HeatMode m)> katmanOgeleri = new List<(VisualElement, Label, HeatMode)>();
 
-        static readonly string[] KatmanAciklamalari =
-        {
+        static string[] _KatmanAciklamalari_d; static int _KatmanAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] KatmanAciklamalari => Dil.Kur(ref _KatmanAciklamalari_d, ref _KatmanAciklamalari_s, () => new string[] {
             Dil.L("Sadece şehir"), Dil.L("Son 7 gün: nereden sipariş geliyor"), Dil.L("İptal, pahalı bulan, yoğunlukta kaçan"),
             Dil.L("Hangi mahalleye geç gidiliyor"), Dil.L("Şu an müsait kuryeye uzaklık"), Dil.L("Dükkan başına günlük kâr"),
-        };
+        });
 
         VisualElement AracEkle(VisualElement grup, string yazi, System.Action tik, string ipucu, Icons.Kind? simge = null)
         {

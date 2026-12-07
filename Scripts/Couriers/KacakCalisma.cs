@@ -21,7 +21,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class KacakCalisma
     {
-        public static readonly string[] KontrolAdlari = { Dil.L("Yok"), Dil.L("Ara sıra"), Dil.L("Her vardiya") };
+        static string[] _KontrolAdlari_d; static int _KontrolAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] KontrolAdlari => Dil.Kur(ref _KontrolAdlari_d, ref _KontrolAdlari_s, () => new string[] { Dil.L("Yok"), Dil.L("Ara sıra"), Dil.L("Her vardiya") });
         static readonly float[] YakalamaGunluk = { 0f, 0.18f, 0.65f };
         static readonly float[] MoralGunluk = { 0f, 0.004f, 0.012f };
         const int IlkGun = 10;
@@ -31,7 +32,8 @@ namespace KuryeTycoon
         public const float SupheEsigi = 0.4f;
         const float DenetimIhtimali = 0.35f;
         const float KazaIhtimali = 0.012f;
-        static readonly string[] Kiracilar = { "kuzeni", Dil.L("ev arkadaşı"), Dil.L("bir tanıdığı"), Dil.L("kardeşi"), Dil.L("eski iş arkadaşı") };
+        static string[] _Kiracilar_d; static int _Kiracilar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Kiracilar => Dil.Kur(ref _Kiracilar_d, ref _Kiracilar_s, () => new string[] { "kuzeni", Dil.L("ev arkadaşı"), Dil.L("bir tanıdığı"), Dil.L("kardeşi"), Dil.L("eski iş arkadaşı") });
 
         static string Ft(long v) => GameData.Ft(v);
         static int Kontrol => KayitSistemi.I != null ? Mathf.Clamp(KayitSistemi.I.kimlikKontrol, 0, 2) : 0;

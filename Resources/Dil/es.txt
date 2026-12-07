@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Se aplica al cerrar y volver a ab
 bulutlu	nublado
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: déjalo|déjelo|en la puerta|leave it
+ALINDI	COMPRADO
+TAMAMLANDI	COMPLETADO
+SIRADA	A CONTINUACIÓN
+LEJANT	LEYENDA
+AVM	CENTRO COMERCIAL
+KASA	CAJA
+ZORLUK	DIFICULTAD
+PUAN	PUNTUACIÓN
+HESABI	SALDO
+TOPLAM	TOTAL
+FATURALAR	FACTURAS
+KALIR	SE MANTIENE
+SIFIRLANIR	SE REINICIA
+BEKLEYEN	EN ESPERA
+YOLDA	EN CAMINO
+ALINACAK	POR RECOGER

@@ -19,17 +19,18 @@ namespace KuryeTycoon
     {
         public enum Tur { Klasik, BorcBatagi, RakibinSehri, HizliBuyume, Serbest, GunlukMeydan }
 
-        public static readonly string[] Adlar = { Dil.L("Klasik"), Dil.L("Borç batağı"), Dil.L("Rakiplerin şehri"), Dil.L("Hızlı büyüme"), Dil.L("Serbest mod"), Dil.L("Günlük meydan okuma") };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Klasik"), Dil.L("Borç batağı"), Dil.L("Rakiplerin şehri"), Dil.L("Hızlı büyüme"), Dil.L("Serbest mod"), Dil.L("Günlük meydan okuma") });
 
-        public static readonly string[] Aciklamalar =
-        {
+        static string[] _Aciklamalar_d; static int _Aciklamalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Aciklamalar => Dil.Kur(ref _Aciklamalar_d, ref _Aciklamalar_s, () => new string[] {
             Dil.L("Sıfırdan başla: kredi yok, ilk paketleri sen taşırsın. Faturaları öde, büyü; batarsan tecrübeyle yeniden başla."),
             Dil.L("Kurulum kredisi 15 000 € (+%8 faiz), Mart–Temmuz beş taksit. Hedef: krediyi zamanında kapat. Zor."),
             Dil.L("Üç platform da güçlü, TurboDrop şehrin bütün dükkanlarıyla çalışıyor. Hedef: 90 gün içinde şehrin lideri ol (bir haftada her rakipten çok teslimat)."),
             Dil.L("Bir yatırımcı 6 000 € ek sermaye verdi. Hedef: 60 gün içinde 25 kurye ve son 7 günde günde ortalama 1 000 € gelir."),
             Dil.L("250 000 € kasa, borç yok, hedef yok. Şehri kur, dene, eğlen."),
             Dil.L("Herkes bugün aynı şehirle başlar. 14 gün sonra puanın: teslimat × itibar / 5. Her gün yeni şehir."),
-        };
+        });
 
         public static Tur Secili = Tur.Klasik;
         /// <summary>0 sürüyor, 1 başarılı, 2 başarısız.</summary>

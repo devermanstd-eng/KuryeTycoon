@@ -84,7 +84,8 @@ namespace KuryeTycoon
                 y.Bitir();
             }
 
-            static readonly string[] KapsamaBaslik = { "", Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") };
+            static string[] _KapsamaBaslik_d; static int _KapsamaBaslik_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] KapsamaBaslik => Dil.Kur(ref _KapsamaBaslik_d, ref _KapsamaBaslik_s, () => new string[] { "", Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") });
             readonly string[] kapsamaHucre = new string[8];
             readonly Color?[] kapsamaRenk = new Color?[8];
 

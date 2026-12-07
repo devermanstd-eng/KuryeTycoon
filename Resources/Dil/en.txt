@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Applies after you close and reope
 bulutlu	cloudy
 §not-temassız: bırakın|leave it|leave at	§not-temassız: leave it|leave at|leave the
 §boost: boost	§boost: boost
+ALINDI	BOUGHT
+TAMAMLANDI	COMPLETED
+SIRADA	NEXT UP
+LEJANT	LEGEND
+AVM	MALL
+KASA	CASH
+ZORLUK	DIFFICULTY
+PUAN	RATING
+HESABI	BALANCE
+TOPLAM	TOTAL
+FATURALAR	BILLS
+KALIR	KEPT
+SIFIRLANIR	RESET
+BEKLEYEN	WAITING
+YOLDA	ON THE WAY
+ALINACAK	TO PICK UP

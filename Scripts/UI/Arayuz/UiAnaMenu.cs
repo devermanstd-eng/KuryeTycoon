@@ -32,7 +32,8 @@ namespace KuryeTycoon
         readonly List<string> amKaliteAdlari = new List<string>();
         string[] amKareAdlari;
 
-        static readonly string[] EkranModuAdlari = { Dil.L("Tam ekran"), Dil.L("Pencereli tam ekran"), Dil.L("Pencere") };
+        static string[] _EkranModuAdlari_d; static int _EkranModuAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] EkranModuAdlari => Dil.Kur(ref _EkranModuAdlari_d, ref _EkranModuAdlari_s, () => new string[] { Dil.L("Tam ekran"), Dil.L("Pencereli tam ekran"), Dil.L("Pencere") });
         static readonly FullScreenMode[] EkranModlari = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.FullScreenWindow, FullScreenMode.Windowed };
 
         // ------------------------------------------------------------------ kurulum (KurulumKokKur'dan bir kez)
@@ -233,7 +234,8 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ayarlar ekranı
 
-        static readonly string[] SehirTuruAdlari = { Dil.L("Organik"), Dil.L("Izgara (eski)") };
+        static string[] _SehirTuruAdlari_d; static int _SehirTuruAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] SehirTuruAdlari => Dil.Kur(ref _SehirTuruAdlari_d, ref _SehirTuruAdlari_s, () => new string[] { Dil.L("Organik"), Dil.L("Izgara (eski)") });
 
         void AyarlarIcerik(Yazici y)
         {

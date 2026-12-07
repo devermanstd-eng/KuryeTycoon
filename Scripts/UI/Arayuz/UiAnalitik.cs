@@ -21,7 +21,8 @@ namespace KuryeTycoon
 
             static readonly int[] DilimBas = { 8, 11, 14, 17, 20, 23 };
             static readonly int[] DilimBit = { 11, 14, 17, 20, 23, 32 };   // 23–08 (ertesi sabah)
-            static readonly string[] DilimAd = { "08–11", "11–14", "14–17", "17–20", "20–23", Dil.L("Gece") };
+            static string[] _DilimAd_d; static int _DilimAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] DilimAd => Dil.Kur(ref _DilimAd_d, ref _DilimAd_s, () => new string[] { "08–11", "11–14", "14–17", "17–20", "20–23", Dil.L("Gece") });
 
             protected override void Kur() { y = new Yazici(ui, kok); }
 

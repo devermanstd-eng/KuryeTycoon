@@ -18,11 +18,12 @@ namespace KuryeTycoon
     {
         // ------------------------------------------------------------------ rütbeler
 
-        public static readonly string[] Rutbeler = { Dil.L("Çaylak"), Dil.L("Kurye"), Dil.L("Deneyimli"), Dil.L("Usta"), Dil.L("Kıdemli"), Dil.L("Uzman"), Dil.L("Şehrin efsanesi") };
+        static string[] _Rutbeler_d; static int _Rutbeler_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Rutbeler => Dil.Kur(ref _Rutbeler_d, ref _Rutbeler_s, () => new string[] { Dil.L("Çaylak"), Dil.L("Kurye"), Dil.L("Deneyimli"), Dil.L("Usta"), Dil.L("Kıdemli"), Dil.L("Uzman"), Dil.L("Şehrin efsanesi") });
         static readonly int[] RutbeSeviyesi = { 1, 2, 4, 6, 8, 10, 13 };
 
-        public static readonly string[] RutbeAyricaliklari =
-        {
+        static string[] _RutbeAyricaliklari_d; static int _RutbeAyricaliklari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RutbeAyricaliklari => Dil.Kur(ref _RutbeAyricaliklari_d, ref _RutbeAyricaliklari_s, () => new string[] {
             "—",
             "—",
             "—",
@@ -30,7 +31,7 @@ namespace KuryeTycoon
             Dil.L("Müşteriler daha yüksek puan verir (+0,1 yıldız), Usta ayrıcalığı da var."),
             Dil.L("%10 daha geç yorulur, önceki ayrıcalıklar da var."),
             Dil.L("Şehri avucunun içi gibi bilir: %3 hızlı, önceki ayrıcalıklar da var."),
-        };
+        });
 
         public static int Rutbe(int seviye)
         {
@@ -63,17 +64,18 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ efsaneler
 
-        public static readonly string[] EfsaneLakaplari = { Dil.L("Night Owl"), Dil.L("Clockwork"), Dil.L("Rainmaker"), Dil.L("Local Hero"), Dil.L("Iron Legs"), Dil.L("Old Hand") };
+        static string[] _EfsaneLakaplari_d; static int _EfsaneLakaplari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] EfsaneLakaplari => Dil.Kur(ref _EfsaneLakaplari_d, ref _EfsaneLakaplari_s, () => new string[] { Dil.L("Night Owl"), Dil.L("Clockwork"), Dil.L("Rainmaker"), Dil.L("Local Hero"), Dil.L("Iron Legs"), Dil.L("Old Hand") });
 
-        public static readonly string[] EfsaneAciklamalari =
-        {
+        static string[] _EfsaneAciklamalari_d; static int _EfsaneAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] EfsaneAciklamalari => Dil.Kur(ref _EfsaneAciklamalari_d, ref _EfsaneAciklamalari_s, () => new string[] {
             Dil.L("Akşam 20'den sabah 6'ya kadar %20 hızlı. Gece siparişleri onu bekler."),
             Dil.L("Her zaman %12 hızlı ve dakik: müşteriler +0,2 yıldız verir."),
             Dil.L("Yağmurda, karda ve soğukta %18 hızlı: kötü hava onu yavaşlatmaz, tersine hızlandırır."),
             Dil.L("Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek."),
             Dil.L("Neredeyse yorulmaz: yorgunluk yarıya iner."),
             Dil.L("Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir."),
-        };
+        });
 
         public const int EfsaneSayisi = 6;
         const float EfsaneIhtimali = 0.012f;

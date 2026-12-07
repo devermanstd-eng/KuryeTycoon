@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Вступит в силу пос
 bulutlu	облачно
 §boost: boost	§boost: буст|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: оставьте|у двери|постамат|leave it
+ALINDI	КУПЛЕНО
+TAMAMLANDI	ЗАВЕРШЕНО
+SIRADA	ДАЛЕЕ
+LEJANT	ЛЕГЕНДА
+AVM	ТЦ
+KASA	КАССА
+ZORLUK	СЛОЖНОСТЬ
+PUAN	РЕЙТИНГ
+HESABI	БАЛАНС
+TOPLAM	ИТОГО
+FATURALAR	СЧЕТА
+KALIR	ОСТАЁТСЯ
+SIFIRLANIR	ОБНУЛЯЕТСЯ
+BEKLEYEN	ОЖИДАЮТ
+YOLDA	В ПУТИ
+ALINACAK	К ПОЛУЧЕНИЮ

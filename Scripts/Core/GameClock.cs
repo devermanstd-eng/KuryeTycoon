@@ -18,8 +18,10 @@ namespace KuryeTycoon
             private set { instance = value; }
         }
 
-        static readonly string[] DayNames = { Dil.L("Pazartesi"), Dil.L("Salı"), Dil.L("Çarşamba"), Dil.L("Perşembe"), Dil.L("Cuma"), Dil.L("Cumartesi"), Dil.L("Pazar") };
-        static readonly string[] MonthNames = { Dil.L("Ocak"), Dil.L("Şubat"), Dil.L("Mart"), Dil.L("Nisan"), Dil.L("Mayıs"), Dil.L("Haziran"), Dil.L("Temmuz"), Dil.L("Ağustos"), Dil.L("Eylül"), Dil.L("Ekim"), Dil.L("Kasım"), Dil.L("Aralık") };
+        static string[] _DayNames_d; static int _DayNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] DayNames => Dil.Kur(ref _DayNames_d, ref _DayNames_s, () => new string[] { Dil.L("Pazartesi"), Dil.L("Salı"), Dil.L("Çarşamba"), Dil.L("Perşembe"), Dil.L("Cuma"), Dil.L("Cumartesi"), Dil.L("Pazar") });
+        static string[] _MonthNames_d; static int _MonthNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] MonthNames => Dil.Kur(ref _MonthNames_d, ref _MonthNames_s, () => new string[] { Dil.L("Ocak"), Dil.L("Şubat"), Dil.L("Mart"), Dil.L("Nisan"), Dil.L("Mayıs"), Dil.L("Haziran"), Dil.L("Temmuz"), Dil.L("Ağustos"), Dil.L("Eylül"), Dil.L("Ekim"), Dil.L("Kasım"), Dil.L("Aralık") });
         static readonly int[] MonthDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
         public const int DaysPerYear = 365;

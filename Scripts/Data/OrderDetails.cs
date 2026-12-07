@@ -23,11 +23,11 @@ namespace KuryeTycoon
     /// </summary>
     public static class Addresses
     {
-        static readonly string[] AvenueNames =
-            { Dil.L("Oak"), Dil.L("Maple"), Dil.L("Elm"), Dil.L("Willow"), Dil.L("Cedar"), Dil.L("Birch"), Dil.L("Pine"), Dil.L("Chestnut"), Dil.L("Ash"),
-              Dil.L("Holly"), Dil.L("Laurel"), Dil.L("Hazel"), Dil.L("Linden") };
-        static readonly string[] StreetNames =
-            { Dil.L("Rose"), Dil.L("Lily"), Dil.L("Daisy"), Dil.L("Primrose"), Dil.L("Violet"), Dil.L("Ivy"), Dil.L("Heather"), Dil.L("Poppy"), Dil.L("Bluebell") };
+        static string[] _AvenueNames_d; static int _AvenueNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] AvenueNames => Dil.Kur(ref _AvenueNames_d, ref _AvenueNames_s, () => new string[] { Dil.L("Oak"), Dil.L("Maple"), Dil.L("Elm"), Dil.L("Willow"), Dil.L("Cedar"), Dil.L("Birch"), Dil.L("Pine"), Dil.L("Chestnut"), Dil.L("Ash"),
+              Dil.L("Holly"), Dil.L("Laurel"), Dil.L("Hazel"), Dil.L("Linden") });
+        static string[] _StreetNames_d; static int _StreetNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] StreetNames => Dil.Kur(ref _StreetNames_d, ref _StreetNames_s, () => new string[] { Dil.L("Rose"), Dil.L("Lily"), Dil.L("Daisy"), Dil.L("Primrose"), Dil.L("Violet"), Dil.L("Ivy"), Dil.L("Heather"), Dil.L("Poppy"), Dil.L("Bluebell") });
 
         public static bool IsAvenue(Vector2Int road) =>
             CityMap.Organik ? SehirPlani.Genis(SehirPlani.YolNo(road.x, road.y))
@@ -87,19 +87,19 @@ namespace KuryeTycoon
 
         public static string FloorText(int floor) => floor == 0 ? Dil.L("Zemin kat") : Dil.F("{0}. kat", floor);
 
-        static readonly string[] CustomerNotes =
-        {
+        static string[] _CustomerNotes_d; static int _CustomerNotes_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] CustomerNotes => Dil.Kur(ref _CustomerNotes_d, ref _CustomerNotes_s, () => new string[] {
             "", "", "", "", "", "",
             Dil.L("Zili çalmayın, bebek uyuyor."), Dil.L("Kapıya bırakın, lütfen."), Dil.L("Kapıda ödeme yok, kartla ödendi."),
             Dil.L("Arka girişten gelin."), Dil.L("Köpek var, korkmayın."), Dil.L("Gelince arayın, zil bozuk."),
             Dil.L("Interkomda soyadıma basın."), Dil.L("Asansör küçük, dikkat."), Dil.L("Teşekkürler, iyi çalışmalar!")
-        };
+        });
 
         public static string RandomNote() => CustomerNotes[Random.Range(0, CustomerNotes.Length)];
 
         // Yabancı müşterilerin İngilizce notları (kurye uygulamasında "Çevir" ile Türkçesi görünür)
-        static readonly string[,] ForeignNotes =
-        {
+        static string[,] _ForeignNotes_d; static int _ForeignNotes_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[,] ForeignNotes => Dil.Kur(ref _ForeignNotes_d, ref _ForeignNotes_s, () => new string[,] {
             { Dil.L("The intercom is broken, please call me!"), Dil.L("Kapı zili çalışmıyor, lütfen beni arayın!") },
             { Dil.L("Please leave it at the door."), Dil.L("Lütfen kapının önüne bırakın.") },
             { Dil.L("Ring the bell twice!"), Dil.L("İki kez zile basın!") },
@@ -109,7 +109,7 @@ namespace KuryeTycoon
             { Dil.L("Call me when you arrive, I'll come down."), Dil.L("Gelince arayın, aşağı inerim.") },
             { Dil.L("The door code is next to the intercom."), Dil.L("Kapı kodu interkomun yanında yazıyor.") },
             { Dil.L("Thank you so much, have a good shift!"), Dil.L("Çok teşekkürler, iyi çalışmalar!") },
-        };
+        });
 
         /// <summary>Müşteri notu: çoğu Türkçe, bazıları İngilizce (çevirisiyle).</summary>
         public static void RandomNote(out string note, out string translation)

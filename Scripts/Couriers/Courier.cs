@@ -365,7 +365,8 @@ namespace KuryeTycoon
         // ---------- Öğrenci ders programı ----------
         // Her öğrencinin kendine ait, her dönem değişen programı var: kimi sabah, kimi öğlen, kimi akşam derste.
         static readonly int[,] ClassBlocks = { { 8, 12 }, { 10, 14 }, { 12, 16 }, { 14, 18 }, { 17, 21 } };
-        static readonly string[] DayShort = { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum") };
+        static string[] _DayShort_d; static int _DayShort_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] DayShort => Dil.Kur(ref _DayShort_d, ref _DayShort_s, () => new string[] { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum") });
 
         /// <summary>Güz dönemi Eylül–Ocak, bahar dönemi Şubat–Haziran.</summary>
         public static int SemesterIndex(GameClock c)

@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	게임을 종료하고 다시 실
 bulutlu	흐림
 §boost: boost	§boost: 부스트|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: 문 앞|택배함|두세요|놓아|leave it
+ALINDI	구매함
+TAMAMLANDI	완료
+SIRADA	다음
+LEJANT	범례
+AVM	쇼핑몰
+KASA	현금
+ZORLUK	난이도
+PUAN	평점
+HESABI	잔액
+TOPLAM	합계
+FATURALAR	청구서
+KALIR	유지
+SIFIRLANIR	초기화
+BEKLEYEN	대기 중
+YOLDA	이동 중
+ALINACAK	픽업 예정

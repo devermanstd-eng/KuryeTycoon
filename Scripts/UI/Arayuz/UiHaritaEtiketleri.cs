@@ -68,7 +68,7 @@ namespace KuryeTycoon
         {
             lejantKok = U.El(katHud, "lejant");
             lejantKok.style.bottom = 52f;            // araç çubuğunun üstünde (LegendRect ile aynı yer)
-            U.Kalin(lejantKok, "LEJANT", "lejant-baslik");
+            U.Kalin(lejantKok, Dil.L("LEJANT"), "lejant-baslik");
             var ogeler = new List<(Color c, string t)>
             {
                 (CityMap.RoadColor, Dil.L("Yol")),
@@ -80,7 +80,7 @@ namespace KuryeTycoon
                 (CityMap.LegendColor(Zone.HighRise), Dil.L("Kule bloklar (7–12 kat, asansör)")),
                 (CityMap.LegendColor(Zone.Houses), Dil.L("Bahçeli evler (1–2 kat)")),
                 (CityMap.LegendColor(Zone.Mixed), Dil.L("Çarşı (3–6 kat)")),
-                (CityMap.MallColor, "AVM"),
+                (CityMap.MallColor, Dil.L("AVM")),
                 (CityMap.LegendColor(Zone.Campus), Dil.L("Kampüs (2–4 kat)")),
                 (CityMap.LegendColor(Zone.Warehouse), Dil.L("Sanayi (1–2 kat)")),
                 (CityMap.RailBedColor, Dil.L("Tren yolu")),

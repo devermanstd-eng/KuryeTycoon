@@ -14,13 +14,14 @@ namespace KuryeTycoon
     {
         public enum Tur { Sakin, Klasik, Rastgele }
 
-        public static readonly string[] Adlar = { Dil.L("Sakin"), Dil.L("Klasik"), Dil.L("Rastgele") };
-        public static readonly string[] Aciklamalar =
-        {
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Sakin"), Dil.L("Klasik"), Dil.L("Rastgele") });
+        static string[] _Aciklamalar_d; static int _Aciklamalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Aciklamalar => Dil.Kur(ref _Aciklamalar_d, ref _Aciklamalar_s, () => new string[] {
             Dil.L("Kötü olaylar seyrek; büyük bir olaydan sonra bir hafta nefes aldırır, zor günlerden sonra bazen küçük bir yardım gelir. Şehri kurmaya odaklanmak için."),
             Dil.L("Dengeli: krizler 10–22 günde bir, büyük olaydan sonra 3 gün mola. Önerilen."),
             Dil.L("Ne zaman ne geleceği belli değil: aralık 4–30 gün, mola yok, art arda iki kriz de gelebilir."),
-        };
+        });
 
         public static Tur Secili = Tur.Klasik;
         static int sonBuyukOlayGunu = -999;

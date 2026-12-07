@@ -51,7 +51,8 @@ namespace KuryeTycoon
             }
         }
 
-        public static readonly string[] SeviyeAdlari = { "sakin", "tetikte", Dil.L("saldırıda") };
+        static string[] _SeviyeAdlari_d; static int _SeviyeAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] SeviyeAdlari => Dil.Kur(ref _SeviyeAdlari_d, ref _SeviyeAdlari_s, () => new string[] { "sakin", "tetikte", Dil.L("saldırıda") });
 
         /// <summary>Haftalık: seviye değiştiyse oyuncuya söylenir.</summary>
         void TehditSeviyesiniDuyur(int seviye)

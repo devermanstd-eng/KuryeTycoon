@@ -64,8 +64,8 @@ namespace KuryeTycoon
         VisualElement onizZemin, onizLogoDis, onizLogoIc, onizKurye, onizKuryeIc;
         Label onizHarf, onizAd, onizAlt;
 
-        static readonly string[] NasilMaddeleri =
-        {
+        static string[] _NasilMaddeleri_d; static int _NasilMaddeleri_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] NasilMaddeleri => Dil.Kur(ref _NasilMaddeleri_d, ref _NasilMaddeleri_s, () => new string[] {
             Dil.L("Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Hızlı teslimat puanını ve pazar payını büyütür."),
             Dil.L("Gelirin: dükkan komisyonu ve teslimat ücreti. Giderin: kurye hakedişi, ekipman, geliştirmeler, personel."),
             Dil.L("Kuryeler serbest çalışır: saatte iyi kazanırsa mutlu olur, uzun günler biriktikçe yorulur. Çok kurye alırsan iş başına düşen kazanç azalır."),
@@ -74,7 +74,7 @@ namespace KuryeTycoon
             Dil.L("Şirket değerlenince satıp daha büyük bir şehirde marka puanlarıyla yeniden başlayabilirsin."),
             Dil.L("Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler."),
             Dil.L("İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak."),
-        };
+        });
 
         /// <summary>Update'ten: oyun başlamadıysa kurulum ekranını kurar ve yeniler, başladıysa kaldırır.</summary>
         void KurulumGuncelle()
@@ -807,7 +807,7 @@ namespace KuryeTycoon
             var k = U.El(ust, "kurulum-kutu", "kurulum-sutun", "ikinci");
             U.Kalin(k, Dil.L("Oyun"), "kurulum-kutu-baslik");
 
-            U.Kalin(k, "ZORLUK", "masa-etiket", "kurulum-alan", "ilk");
+            U.Kalin(k, Dil.L("ZORLUK"), "masa-etiket", "kurulum-alan", "ilk");
             var zorluklar = new string[Difficulty.Levels.Length];
             for (int i = 0; i < zorluklar.Length; i++) zorluklar[i] = Difficulty.Name(Difficulty.Levels[i]);
             kurZorluk = KurSecimKur(k, zorluklar, i => setupDifficulty = Difficulty.Levels[i], false, 0);

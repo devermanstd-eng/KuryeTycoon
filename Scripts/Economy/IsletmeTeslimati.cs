@@ -43,8 +43,8 @@ namespace KuryeTycoon
             public float gunluk, kgMin, kgMax;
         }
 
-        static readonly OrtakTuru[] Turler =
-        {
+        static OrtakTuru[] _Turler_d; static int _Turler_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static OrtakTuru[] Turler => Dil.Kur(ref _Turler_d, ref _Turler_s, () => new OrtakTuru[] {
             new OrtakTuru { ad = Dil.L("CarePlus Pharmacy"), urun = Dil.L("Eczane paketi (reçetesiz ilaç, bakım ürünü)"), not = Dil.L("Eczane: kapıda teslim, kimlik sorulmaz."), renk = new Color(0.3f, 0.75f, 0.5f), gunluk = 9f, kgMin = 0.2f, kgMax = 2f },
             new OrtakTuru { ad = Dil.L("Rose Florist"), urun = Dil.L("Çiçek buketi"), not = Dil.L("Çiçek: dik taşıyın, ezilmesin. Kart içinde."), renk = new Color(0.95f, 0.45f, 0.6f), gunluk = 6f, kgMin = 0.5f, kgMax = 3f },
             new OrtakTuru { ad = Dil.L("Page Turner Books"), urun = Dil.L("Kitap paketi"), not = Dil.L("Kitap: yağmurda ıslanmasın."), renk = new Color(0.55f, 0.45f, 0.8f), gunluk = 4f, kgMin = 0.4f, kgMax = 3f },
@@ -55,7 +55,7 @@ namespace KuryeTycoon
             new OrtakTuru { ad = Dil.L("Optic Plus"), urun = Dil.L("Gözlük ve lens"), not = Dil.L("Optik: kırılacak eşya."), renk = new Color(0.6f, 0.65f, 0.7f), gunluk = 3f, kgMin = 0.1f, kgMax = 0.6f },
             new OrtakTuru { ad = Dil.L("Sport Point"), urun = Dil.L("Spor malzemesi"), not = Dil.L("Spor mağazası: büyük kutu olabilir."), renk = new Color(0.9f, 0.35f, 0.3f), gunluk = 4f, kgMin = 0.5f, kgMax = 9f },
             new OrtakTuru { ad = Dil.L("Paper & Pen"), urun = Dil.L("Kırtasiye ve ofis malzemesi"), not = Dil.L("Kırtasiye: ofise teslim, resepsiyona bırakılabilir."), renk = new Color(0.8f, 0.75f, 0.35f), gunluk = 5f, kgMin = 0.3f, kgMax = 6f },
-        };
+        });
 
         static readonly float[] SaatAgirligi =
         {   // 09 10   11   12   13   14   15   16   17   18   19

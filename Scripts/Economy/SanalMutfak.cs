@@ -52,8 +52,8 @@ namespace KuryeTycoon
             public string kaynak; public float fiyat = 1f;
         }
 
-        public static readonly MarkaTanim[] Markalar =
-        {
+        static MarkaTanim[] _Markalar_d; static int _Markalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static MarkaTanim[] Markalar => Dil.Kur(ref _Markalar_d, ref _Markalar_s, () => new MarkaTanim[] {
             new MarkaTanim { ad = Dil.L("Courier Burger"), tur = "burger", renk = new Color(0.95f, 0.55f, 0.2f), sicak = true, sepetMin = 3000, sepetMax = 7500, kaynak = Dil.L("Burger Queen"), fiyat = 0.97f },
             new MarkaTanim { ad = Dil.L("Bowl & Co"), tur = Dil.L("sağlıklı kase"), renk = new Color(0.45f, 0.75f, 0.35f), sicak = true, sepetMin = 3200, sepetMax = 7000, satirlar = new[]
             {
@@ -71,7 +71,7 @@ namespace KuryeTycoon
                 Dil.L("Tiramisu|1390|T"), Dil.L("Brownie|890|T"), Dil.L("Lotus cheesecake|1490|T"), Dil.L("Baklava (4 dilim)|1690|T"),
                 Dil.L("Kurabiye (3)|690|Y"), Dil.L("Kruvasan|590|Y"), Dil.L("Çikolatalı muffin|690|Y"), Dil.L("Makaron (6)|1490|Y")
             }},
-        };
+        });
 
         public class MarkaDurum
         {

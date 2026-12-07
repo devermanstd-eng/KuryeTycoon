@@ -24,7 +24,8 @@ namespace KuryeTycoon
     {
         public static RestoranReklam I { get; private set; }
 
-        public static readonly string[] SeviyeAdlari = { Dil.L("Yok"), Dil.L("Az"), Dil.L("Orta"), Dil.L("Yoğun") };
+        static string[] _SeviyeAdlari_d; static int _SeviyeAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] SeviyeAdlari => Dil.Kur(ref _SeviyeAdlari_d, ref _SeviyeAdlari_s, () => new string[] { Dil.L("Yok"), Dil.L("Az"), Dil.L("Orta"), Dil.L("Yoğun") });
         static readonly float[] SatisPayi = { 0f, 0.025f, 0.04f, 0.06f };
         static readonly float[] Ceza = { 0f, 0.03f, 0.07f, 0.12f };
         static readonly float[] Oran = { 0f, 0.3f, 0.5f, 0.7f };

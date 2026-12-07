@@ -175,17 +175,18 @@ namespace KuryeTycoon
         /// u86 notu: katlanarak büyüyen haftalık eğri başta çok küçük, sonda duvar gibiydi; bu tablo eski eğrinin toplamı, o hata yok.
         /// </summary>
         static readonly int[] TabloEuro = { 25, 1200, 5800, 15000, 31000, 85000 };
-        static readonly string[] BorcAdlari = { Dil.L("Kurulum harcı"), Dil.L("Ofis kirası ve depozito"), Dil.L("Sigorta ve sunucu"), Dil.L("Ruhsat ve muhasebe"),
-                                                Dil.L("Avukat ve yazılım lisansları"), Dil.L("Vergi dairesi") };
-        static readonly string[] BorcAciklama =
-        {
+        static string[] _BorcAdlari_d; static int _BorcAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] BorcAdlari => Dil.Kur(ref _BorcAdlari_d, ref _BorcAdlari_s, () => new string[] { Dil.L("Kurulum harcı"), Dil.L("Ofis kirası ve depozito"), Dil.L("Sigorta ve sunucu"), Dil.L("Ruhsat ve muhasebe"),
+                                                Dil.L("Avukat ve yazılım lisansları"), Dil.L("Vergi dairesi") });
+        static string[] _BorcAciklama_d; static int _BorcAciklama_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] BorcAciklama => Dil.Kur(ref _BorcAciklama_d, ref _BorcAciklama_s, () => new string[] {
             Dil.L("Şirket tescili ve oda kaydı."),
             Dil.L("İlk ayın ofis kirası, depozito, elektrik ve internet."),
             Dil.L("Filo sigortası, uygulama sunucusu ve telefon hatları. Büyük fatura."),
             Dil.L("Belediye ruhsatı, muhasebeci ve kurye sigorta primleri."),
             Dil.L("Sözleşme avukatı, yazılım lisansları, trafik cezaları. Büyük fatura."),
             Dil.L("Kuruluştan bu yana biriken bütün vergi farkları. Bu da ödenince kuruluş borcun biter."),
-        };
+        });
 
         static long Zorluk(double t)
         {
@@ -600,7 +601,8 @@ namespace KuryeTycoon
             public Action anlik;
         }
 
-        static readonly List<KartTanim> Havuz = new List<KartTanim>
+        static List<KartTanim> _Havuz_d; static int _Havuz_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static List<KartTanim> Havuz => Dil.Kur(ref _Havuz_d, ref _Havuz_s, () => new List<KartTanim>
         {
             new KartTanim { id = "k_kom", ad = Dil.L("Sadık dükkanlar"), aciklama = Dil.L("döngü boyu komisyon +%4"), tip = BonusTip.Komisyon, miktar = 0.04f },
             new KartTanim { id = "k_sip", ad = Dil.L("Ağızdan ağıza"), aciklama = Dil.L("döngü boyu sipariş +%3"), tip = BonusTip.Siparis, miktar = 0.03f },
@@ -614,7 +616,7 @@ namespace KuryeTycoon
             new KartTanim { id = "a_nakit", ad = Dil.L("Unutulan alacak"), aciklama = Dil.L("kasaya hemen bir günlük ortalama kâr"), gun = -1 },
             new KartTanim { id = "a_ind", ad = Dil.L("Pazarlık"), aciklama = Dil.L("bir sonraki fatura −%15"), gun = -1 },
             new KartTanim { id = "a_tef", ad = Dil.L("Vinnie'ye iyilik"), aciklama = Dil.L("tefeci borcunun yarısı silinir"), gun = -1 },
-        };
+        });
 
         static KartTanim Tanim(string id) { foreach (var k in Havuz) if (k.id == id) return k; return null; }
 

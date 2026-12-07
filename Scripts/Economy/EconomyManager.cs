@@ -8,9 +8,9 @@ namespace KuryeTycoon
 
     public class PeriodStats
     {
-        public static readonly string[] CategoryNames =
-            { Dil.L("Ofis kirası"), Dil.L("Ekipman"), Dil.L("Sözleşmeler"), Dil.L("Yeni bölge"), Dil.L("İade / tazminat"), Dil.L("Kaza desteği"), Dil.L("Reklam"), Dil.L("Diğer"), Dil.L("Vergi ve harçlar"), Dil.L("Personel maaşları"), Dil.L("Geliştirmeler"), Dil.L("Market stoku"),
-              Dil.L("İşletme giderleri") };
+        static string[] _CategoryNames_d; static int _CategoryNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] CategoryNames => Dil.Kur(ref _CategoryNames_d, ref _CategoryNames_s, () => new string[] { Dil.L("Ofis kirası"), Dil.L("Ekipman"), Dil.L("Sözleşmeler"), Dil.L("Yeni bölge"), Dil.L("İade / tazminat"), Dil.L("Kaza desteği"), Dil.L("Reklam"), Dil.L("Diğer"), Dil.L("Vergi ve harçlar"), Dil.L("Personel maaşları"), Dil.L("Geliştirmeler"), Dil.L("Market stoku"),
+              Dil.L("İşletme giderleri") });
 
         public long commission;     // dükkan komisyonları
         public long fees;           // müşteriden alınan teslimat ücretleri
@@ -705,8 +705,8 @@ namespace KuryeTycoon
             public string desc;
         }
 
-        public static readonly InsurancePlan[] InsurancePlans =
-        {
+        static InsurancePlan[] _InsurancePlans_d; static int _InsurancePlans_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static InsurancePlan[] InsurancePlans => Dil.Kur(ref _InsurancePlans_d, ref _InsurancePlans_s, () => new InsurancePlan[] {
             new InsurancePlan { name = Dil.L("Anlaşma yok"), premium = 2500, commission = 0f, buyMultiplier = 1f,
                 desc = Dil.L("Kuryeler isterse sigortayı kendileri dışarıdan yaptırır. Şirket bundan kazanmaz.") },
             new InsurancePlan { name = Dil.L("Kalkan Sigorta · Ekonomik"), premium = 1800, commission = 0.10f, buyMultiplier = 1.5f,
@@ -715,7 +715,7 @@ namespace KuryeTycoon
                 desc = Dil.L("Dengeli prim ve komisyon.") },
             new InsurancePlan { name = Dil.L("Kalkan Sigorta · Plus"), premium = 3400, commission = 0.28f, buyMultiplier = 0.65f, accidentDaysSaved = 1,
                 desc = Dil.L("Pahalı ama kapsamlı: kazada kurye 1 gün erken döner. Daha az kurye yaptırır, komisyon yüksek.") },
-        };
+        });
 
         public int insurancePlan;
         public int insurancePlanChangeDay = -999;

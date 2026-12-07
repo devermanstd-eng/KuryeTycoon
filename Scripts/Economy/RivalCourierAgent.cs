@@ -25,7 +25,8 @@ namespace KuryeTycoon
         float facing = 180f;
         Vector2 lastPos;
 
-        static readonly string[] Names = { Dil.L("Adam"), Dil.L("Harry"), Dil.L("Lily"), Dil.L("Zoe"), Dil.L("Ryan"), Dil.L("Holly"), Dil.L("Owen"), Dil.L("Megan"), Dil.L("Daniel"), Dil.L("Amy"), Dil.L("Sam"), Dil.L("Lucy") };
+        static string[] _Names_d; static int _Names_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Names => Dil.Kur(ref _Names_d, ref _Names_s, () => new string[] { Dil.L("Adam"), Dil.L("Harry"), Dil.L("Lily"), Dil.L("Zoe"), Dil.L("Ryan"), Dil.L("Holly"), Dil.L("Owen"), Dil.L("Megan"), Dil.L("Daniel"), Dil.L("Amy"), Dil.L("Sam"), Dil.L("Lucy") });
 
         public void Init(Vector2Int start, int index, int rakipNo = 0)
         {

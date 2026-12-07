@@ -35,13 +35,13 @@ namespace KuryeTycoon
         /// <summary>Bir tecrübe puanı için faturaya ödenmesi gereken (Ft): 50 €.</summary>
         public const long PuanBasina = 20000;
 
-        public static readonly string[] RozetAdlari =
-        {
+        static string[] _RozetAdlari_d; static int _RozetAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RozetAdlari => Dil.Kur(ref _RozetAdlari_d, ref _RozetAdlari_s, () => new string[] {
             Dil.L("Dakik ödeyici"), Dil.L("Erken kuş"), Dil.L("Kart ustası"), Dil.L("Tefecinin dostu"), Dil.L("Şanslı zar"), Dil.L("VIP ağı"), Dil.L("Altın dokunuş"), Dil.L("Sağlam temel"), Dil.L("Hızlı öğrenen")
-        };
+        });
         public static readonly long[] RozetBedeli = { 75, 150, 300, 200, 500, 800, 2500, 1200, 5000 };
-        public static readonly string[] RozetEtkisi =
-        {
+        static string[] _RozetEtkisi_d; static int _RozetEtkisi_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RozetEtkisi => Dil.Kur(ref _RozetEtkisi_d, ref _RozetEtkisi_s, () => new string[] {
             Dil.L("faturayı erken ödediğin her gün, döngü boyunca kurye hızı +%1 (en çok +%15)"),
             Dil.L("faturayı her 4 gün erken ödeyişte, döngü boyunca sipariş +%2 (en çok +%20)"),
             Dil.L("fatura ödeyince 3 yerine 4 kart arasından seçersin"),
@@ -51,7 +51,7 @@ namespace KuryeTycoon
             Dil.L("altın siparişin ikramiyesi iki katı"),
             Dil.L("her döngü kasaya ilk haftanın faturasının 4 katı sermaye ile başlar"),
             Dil.L("kazanılan tecrübe puanı +%25"),
-        };
+        });
 
         static TecrubeVeri veri;
 

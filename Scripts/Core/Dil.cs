@@ -109,7 +109,7 @@ namespace KuryeTycoon
         public static bool YenidenAcilisGerekli => Secili != Aktif;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { hazir = false; tablo = null; lock (sozcukOnbellek) sozcukOnbellek.Clear(); }
+        static void OyunBasi() { hazir = false; tablo = null; surum++; lock (sozcukOnbellek) sozcukOnbellek.Clear(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Yukle() => Hazirla();
@@ -150,6 +150,20 @@ namespace KuryeTycoon
                 else sb.Append(c);
             }
             return sb.ToString();
+        }
+
+        static int surum = 1;
+
+        /// <summary>
+        /// Dil metni içeren statik liste / tablo için tembel kurulum (u165). Statik alan başlatıcıları editörde oyun başlamadan
+        /// (dil okunmadan) çalışabiliyor ve alan yeniden yüklenmeden Play'e geçince Türkçe kalıyordu; bu yüzden böyle alanlar
+        /// "static T Ad => Dil.Kur(ref _Ad, ref _AdS, () => …)" biçiminde: her oyun başında (dil okununca) bir kez yeniden kurulur.
+        /// </summary>
+        public static T Kur<T>(ref T alan, ref int alanSurum, System.Func<T> kur)
+        {
+            if (!hazir) Hazirla();
+            if (alanSurum != surum) { alan = kur(); alanSurum = surum; }
+            return alan;
         }
 
         /// <summary>Sabit metin.</summary>

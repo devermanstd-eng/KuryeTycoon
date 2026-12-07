@@ -66,8 +66,8 @@ namespace KuryeTycoon
         static string Ft(long v) => GameData.Ft(v);
         static string Pct(float m) => $"%{Mathf.Abs(m - 1f) * 100f:0}";
 
-        public static readonly UpgradeDef[] Defs =
-        {
+        static UpgradeDef[] _Defs_d; static int _Defs_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static UpgradeDef[] Defs => Dil.Kur(ref _Defs_d, ref _Defs_s, () => new UpgradeDef[] {
             new UpgradeDef
             {
                 kind = UpgradeKind.Platform, name = Dil.L("Kurye platformu paketi"),
@@ -348,7 +348,7 @@ namespace KuryeTycoon
                 reqDistrict = new[] { 0, 2, 3 },
                 category = ExpenseCategory.Gelistirme,
             },
-        };
+        });
 
         static float AkademiMoralAt(int lv) => new[] { 0f, 0.04f, 0.08f, 0.12f }[Mathf.Clamp(lv, 0, 3)];
         static float AkademiTeklifAt(int lv) => new[] { 1f, 0.97f, 0.94f, 0.9f }[Mathf.Clamp(lv, 0, 3)];

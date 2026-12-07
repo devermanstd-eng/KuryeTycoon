@@ -2462,6 +2462,7 @@ Scripts/UI/Arayuz/UiAgac.cs	SEVİYE: {0} / {1}
 Scripts/UI/Arayuz/UiAgac.cs	Günlük gider {0} → {1} · tıkla: yükselt
 Scripts/UI/Arayuz/UiAgac.cs	Bu dal tamam
 Scripts/UI/Arayuz/UiAgac.cs	{0} dalında küçük, kalıcı bonus. Günlük gideri yok.
+Scripts/UI/Arayuz/UiAgac.cs	ALINDI
 Scripts/UI/Arayuz/UiAgac.cs	TEK SEFERLİK
 Scripts/UI/Arayuz/UiAgac.cs	Bu düğüm tamam
 Scripts/UI/Arayuz/UiAgac.cs	Tıkla: al
@@ -2474,7 +2475,9 @@ Scripts/UI/Arayuz/UiAgac.cs	TAMAMLANAN: {0} / {1} · harcanan {2}
 Scripts/UI/Arayuz/UiAgac.cs	{0:0.#} gün kaldı
 Scripts/UI/Arayuz/UiAgac.cs	Aşağıdaki projelerden birine tıkla
 Scripts/UI/Arayuz/UiAgac.cs	\nÖnce: {0}
+Scripts/UI/Arayuz/UiAgac.cs	TAMAMLANDI
 Scripts/UI/Arayuz/UiAgac.cs	ARAŞTIRILIYOR
+Scripts/UI/Arayuz/UiAgac.cs	SIRADA
 Scripts/UI/Arayuz/UiAgac.cs	{0:0} OYUN GÜNÜ
 Scripts/UI/Arayuz/UiAgac.cs	Kalıcı etki açık
 Scripts/UI/Arayuz/UiAgac.cs	Bedeli sırası gelince ödenir · tıkla: sıradan çıkar
@@ -3456,6 +3459,7 @@ Scripts/UI/Arayuz/UiGelisim.cs	YAKLAŞAN ETKİNLİK · {0}
 Scripts/UI/Arayuz/UiGelisim.cs	{0} gün sonra · {1} gün
 Scripts/UI/Arayuz/UiGelisim.cs	 Başlamadan 3 gün önce hazırlık kartı gelir.
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Fotoğraf modu · F10 ya da Esc: arayüzü geri getir
+Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	LEJANT
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Yol
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Köprü (nehri sadece buradan geç)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Nehir
@@ -3465,6 +3469,7 @@ Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Eski şehir (3–5 kat)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Kule bloklar (7–12 kat, asansör)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Bahçeli evler (1–2 kat)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Çarşı (3–6 kat)
+Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	AVM
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Kampüs (2–4 kat)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Sanayi (1–2 kat)
 Scripts/UI/Arayuz/UiHaritaEtiketleri.cs	Tren yolu
@@ -3503,6 +3508,7 @@ Scripts/UI/Arayuz/UiHaritaUstu.cs	Haftalık hedefler
 Scripts/UI/Arayuz/UiHaritaUstu.cs	+{0} hedef daha · {1}/{2} bitti · tıkla
 Scripts/UI/Arayuz/UiHudV2.cs	v2 Neşeli
 Scripts/UI/Arayuz/UiHudV2.cs	Klasik
+Scripts/UI/Arayuz/UiHudV2.cs	KASA
 Scripts/UI/Arayuz/UiHudV2.cs	Müşteri yorumları ve kurye mesajları
 Scripts/UI/Arayuz/UiHudV2.cs	çevrimiçi
 Scripts/UI/Arayuz/UiHudV2.cs	çevrimiçi kurye
@@ -3748,6 +3754,7 @@ Scripts/UI/Arayuz/UiKurulum.cs	Kırmızı
 Scripts/UI/Arayuz/UiKurulum.cs	Yeşil
 Scripts/UI/Arayuz/UiKurulum.cs	Mavi
 Scripts/UI/Arayuz/UiKurulum.cs	Kurye montu, çanta ve araçlar bu renklerde olacak
+Scripts/UI/Arayuz/UiKurulum.cs	ZORLUK
 Scripts/UI/Arayuz/UiKurulum.cs	OYUN TÜRÜ
 Scripts/UI/Arayuz/UiKurulum.cs	OLAY ANLATICISI
 Scripts/UI/Arayuz/UiKurulum.cs	Geliştirici: otomatik test
@@ -3781,7 +3788,10 @@ Scripts/UI/Arayuz/UiKuryeler.cs	Araba
 Scripts/UI/Arayuz/UiKuryeler.cs	Saat:
 Scripts/UI/Arayuz/UiKuryeler.cs	{0} {1}: bu saatlerde çalışan kuryeler. Birden fazla seçersen hepsinde çalışanlar kalır; tekrar tıklayınca kalkar.
 Scripts/UI/Arayuz/UiKuryeler.cs	Sırala:
+Scripts/UI/Arayuz/UiKuryeler.cs	PUAN
+Scripts/UI/Arayuz/UiKuryeler.cs	HESABI
 Scripts/UI/Arayuz/UiKuryeler.cs	KAPASİTE
+Scripts/UI/Arayuz/UiKuryeler.cs	TOPLAM
 Scripts/UI/Arayuz/UiKuryeler.cs	siparişte eksik ve hasar az olur.
 Scripts/UI/Arayuz/UiKuryeler.cs	Meslek
 Scripts/UI/Arayuz/UiKuryeler.cs	Saatler
@@ -3974,6 +3984,7 @@ Scripts/UI/Arayuz/UiMasa.cs	tecrübe
 Scripts/UI/Arayuz/UiMasa.cs	DAYANDIĞIN
 Scripts/UI/Arayuz/UiMasa.cs	yeni rekor!
 Scripts/UI/Arayuz/UiMasa.cs	faturalardan {0} + hedeflerden {1}
+Scripts/UI/Arayuz/UiMasa.cs	FATURALAR
 Scripts/UI/Arayuz/UiMasa.cs	… önceki {0} fatura
 Scripts/UI/Arayuz/UiMasa.cs	{0} · ödendi
 Scripts/UI/Arayuz/UiMasa.cs	{0} · ödenemedi
@@ -3985,6 +3996,7 @@ Scripts/UI/Arayuz/UiMasa.cs	ne kalır, ne gider
 Scripts/UI/Arayuz/UiMasa.cs	Ne kalır, ne gider
 Scripts/UI/Arayuz/UiMasa.cs	yeni şirket
 Scripts/UI/Arayuz/UiMasa.cs	harcanabilir puan
+Scripts/UI/Arayuz/UiMasa.cs	KALIR
 Scripts/UI/Arayuz/UiMasa.cs	Tecrübe puanı
 Scripts/UI/Arayuz/UiMasa.cs	{0} puan
 Scripts/UI/Arayuz/UiMasa.cs	Marka geliştirmeleri
@@ -3992,6 +4004,7 @@ Scripts/UI/Arayuz/UiMasa.cs	{0} seviye
 Scripts/UI/Arayuz/UiMasa.cs	En iyi döngü
 Scripts/UI/Arayuz/UiMasa.cs	Şirket adı ve renkleri
 Scripts/UI/Arayuz/UiMasa.cs	istersen aynı
+Scripts/UI/Arayuz/UiMasa.cs	SIFIRLANIR
 Scripts/UI/Arayuz/UiMasa.cs	Dükkân sözleşmeleri
 Scripts/UI/Arayuz/UiMasa.cs	Açık bölgeler
 Scripts/UI/Arayuz/UiMasa.cs	Geliştirmeler, gelişim ağacı
@@ -4137,7 +4150,9 @@ Scripts/UI/Arayuz/UiSiparisler.cs	Kaçtı
 Scripts/UI/Arayuz/UiSiparisler.cs	{0}'e kadar
 Scripts/UI/Arayuz/UiSiparisler.cs	Kabul edildi
 Scripts/UI/Arayuz/UiSiparisler.cs	Kurye bekliyor
+Scripts/UI/Arayuz/UiSiparisler.cs	BEKLEYEN
 Scripts/UI/Arayuz/UiSiparisler.cs	Bekleyen sipariş yok.
+Scripts/UI/Arayuz/UiSiparisler.cs	YOLDA
 Scripts/UI/Arayuz/UiSiparisler.cs	{0} · {1}/{2} paket · {3} · {4}
 Scripts/UI/Arayuz/UiSiparisler.cs	SON TESLİMATLAR
 Scripts/UI/Arayuz/UiSiparisler.cs	 · müşteriye ulaşılamadı
@@ -4206,6 +4221,7 @@ Scripts/UI/Arayuz/UiTelefon.cs	Bugün başka boost yok
 Scripts/UI/Arayuz/UiTelefon.cs	TESLİM EDİLİYOR
 Scripts/UI/Arayuz/UiTelefon.cs	ÇANTADA
 Scripts/UI/Arayuz/UiTelefon.cs	DÜKKANA GİDİYOR
+Scripts/UI/Arayuz/UiTelefon.cs	ALINACAK
 Scripts/UI/Arayuz/UiTelefon.cs	{0} ürün · {1} — {2}
 Scripts/UI/Arayuz/UiTelefon.cs	Nakit: {0} · müşteri {1} verecek · para üstü {2}
 Scripts/UI/Arayuz/UiTelefon.cs	{0:0} dk gecikmede
@@ -4496,24 +4512,6 @@ Scripts/UI/Arayuz/YuklemePerdesi.cs	 ({0} adet)
 Scripts/UI/Arayuz/YuklemePerdesi.cs	toplam {0:0} ms; geri kalan (çizim, diğer betikler, GC) {1:0} ms; {2} kare, modelsiz bekleme {3} kare
 Scripts/World/BakkalCanli.cs	Giriş
 Scripts/World/Cim.cs	Cim
-Scripts/World/City3D.cs	McDanold's
-Scripts/World/City3D.cs	Market 24
-Scripts/World/City3D.cs	Kebab King
-Scripts/World/City3D.cs	Starbocks
-Scripts/World/City3D.cs	Sushi Samurai
-Scripts/World/City3D.cs	Fish & Ships
-Scripts/World/City3D.cs	Station Snack Bar
-Scripts/World/City3D.cs	Villa Gourmet
-Scripts/World/City3D.cs	Non-Stop Gyros
-Scripts/World/City3D.cs	24/7 Corner Store
-Scripts/World/City3D.cs	Corner Shop
-Scripts/World/City3D.cs	Day & Night Market
-Scripts/World/City3D.cs	Mini Mart
-Scripts/World/City3D.cs	Harbour 24
-Scripts/World/City3D.cs	Village Store
-Scripts/World/City3D.cs	Central Pharmacy
-Scripts/World/City3D.cs	High Street Pharmacy
-Scripts/World/City3D.cs	Harbour Night Pharmacy
 Scripts/World/City3D.cs	paket ayarı
 Scripts/World/City3D.cs	paket binaları
 Scripts/World/City3D.cs	paket ağaçları
@@ -5014,18 +5012,6 @@ Scripts/Data/GameData.cs	Wright
 Scripts/Data/GameData.cs	Hughes
 Scripts/Data/GameData.cs	Green
 Scripts/Data/GameData.cs	Carter
-Scripts/Data/GameData.cs	Szpar Express
-Scripts/Data/GameData.cs	Otogar Büfé
-Scripts/Data/GameData.cs	ABC Non-Stop
-Scripts/Data/GameData.cs	Sarok Kisbolt
-Scripts/Data/GameData.cs	Éjjel-Nappali
-Scripts/Data/GameData.cs	Mini ABC
-Scripts/Data/GameData.cs	Kikötő Non-Stop
-Scripts/Data/GameData.cs	Falu ABC
-Scripts/Data/GameData.cs	Szent István Patika
-Scripts/Data/GameData.cs	Belvárosi Patika
-Scripts/Data/GameData.cs	Kikötő Ügyeletes Patika
-Scripts/Data/GameData.cs	Döner Kral
 Scripts/Data/GameData.cs	Ahmet
 Scripts/Data/GameData.cs	Mehmet
 Scripts/Data/GameData.cs	Ayşe

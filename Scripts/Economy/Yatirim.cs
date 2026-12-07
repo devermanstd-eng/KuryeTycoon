@@ -41,8 +41,8 @@ namespace KuryeTycoon
         // 24.11 (u30, 5 şehir × 120 gün): A serisi ~29. günde 20–25 bin € getiriyor, 60 ve 80 hesaplık paketler hemen
         // alınıyordu; 120. günde kasada ~200 bin € birikiyordu. Turlar daha geç ve daha küçük; yatırımcı her gün temettü alır
         // (Temettu). Tohum 10. → 14. gün; A 8 → 5 M, en erken 35. gün; B 32 → 20 M, 60. gün; C 100 → 60 M, 85. gün.
-        public static readonly Tur[] Turlar =
-        {
+        static Tur[] _Turlar_d; static int _Turlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static Tur[] Turlar => Dil.Kur(ref _Turlar_d, ref _Turlar_s, () => new Tur[] {
             new Tur { ad = Dil.L("Tohum yatırım"), yatirimci = Dil.L("Swan Angels"), tutar = 1600000, pay = 0.12f, sure = 60,
                       ilce = 2, teslimat = 150, abone = 0, enErkenGun = 14, enAzTeslimat = 80 },
             new Tur { ad = Dil.L("A serisi"), yatirimci = Dil.L("Northwind Ventures"), tutar = 5000000, pay = 0.18f, sure = 90,
@@ -51,7 +51,7 @@ namespace KuryeTycoon
                       ilce = 4, teslimat = 1200, abone = 1500, enErkenGun = 60, enAzTeslimat = 700 },
             new Tur { ad = Dil.L("C serisi"), yatirimci = Dil.L("Euro Growth Partners"), tutar = 60000000, pay = 0.20f, sure = 150,
                       ilce = 5, teslimat = 2500, abone = 5000, enErkenGun = 85, enAzTeslimat = 1100 },
-        };
+        });
 
         /// <summary>Yatırımcılar her gün dünkü faaliyet kârından (tek seferlik alımlar hariç) paylarının bu oranını temettü alır.</summary>
         public const float TemettuOrani = 0.5f;

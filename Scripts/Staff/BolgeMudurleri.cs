@@ -48,12 +48,13 @@ namespace KuryeTycoon
     {
         public static BolgeMudurleri I { get; private set; }
 
-        public static readonly string[] UzmanlikAdlari = { Dil.L("Satış"), Dil.L("İlişki") };
-        public static readonly string[] UzmanlikAciklamalari =
-        {
+        static string[] _UzmanlikAdlari_d; static int _UzmanlikAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] UzmanlikAdlari => Dil.Kur(ref _UzmanlikAdlari_d, ref _UzmanlikAdlari_s, () => new string[] { Dil.L("Satış"), Dil.L("İlişki") });
+        static string[] _UzmanlikAciklamalari_d; static int _UzmanlikAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] UzmanlikAciklamalari => Dil.Kur(ref _UzmanlikAciklamalari_d, ref _UzmanlikAciklamalari_s, () => new string[] {
             Dil.L("Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme."),
             Dil.L("Dükkanlarla arası iyidir: memnuniyet artışı ×2, sözleşme yenilemede dükkanı mevcut şartlarla tutma ihtimali yüksek."),
-        };
+        });
         static readonly int[] SeviyeGunu = { 0, 7, 20, 40, 70 };
         public const float HucumSuresiDk = 120f;
         public const float HucumCarpanDegeri = 1.5f;

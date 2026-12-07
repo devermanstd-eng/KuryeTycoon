@@ -44,7 +44,8 @@ namespace KuryeTycoon
         // 25.11 ikinci tur: 32 hesap paketi Industry & Campus'u beklerken 17–25 gün duvar oluyordu; Green Hill 39–49. günde
         // açılıyor (hedef 45–55), 60 hesap paketiyle birlikte hafifledi. Industry & Campus 1 → 0,8 M, Green Hill 3,2 → 2,8 M.
         public static readonly long[] UnlockCost = { 0, 0, 600000, 800000, 1800000, 2800000 };
-        public static readonly string[] DistrictNames = { "", Dil.L("Downtown"), Dil.L("East Side"), Dil.L("Industry & Campus"), Dil.L("West Harbour"), Dil.L("Green Hill") };
+        static string[] _DistrictNames_d; static int _DistrictNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] DistrictNames => Dil.Kur(ref _DistrictNames_d, ref _DistrictNames_s, () => new string[] { "", Dil.L("Downtown"), Dil.L("East Side"), Dil.L("Industry & Campus"), Dil.L("West Harbour"), Dil.L("Green Hill") });
 
         /// <summary>Karenin bölgesi (1–5). Bölge sınırındaki yol, açılış sırası önce gelen bölgeye aittir.</summary>
         public static int RegionOf(int x, int y)
@@ -205,8 +206,8 @@ namespace KuryeTycoon
             return organikLm;
         }
 
-        static readonly Landmark[] IzgaraLandmarks =
-        {
+        static Landmark[] _IzgaraLandmarks_d; static int _IzgaraLandmarks_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static Landmark[] IzgaraLandmarks => Dil.Kur(ref _IzgaraLandmarks_d, ref _IzgaraLandmarks_s, () => new Landmark[] {
             new Landmark(Dil.L("Old Town"),           new Vector2(14f, 2f),    new Color(1f, 0.86f, 0.70f)),
             new Landmark(Dil.L("Clock Tower Square"),      new Vector2(18f, 7.15f), new Color(1f, 0.92f, 0.75f)),
             new Landmark(Dil.L("City Park"),       new Vector2(22f, 6f),    new Color(0.70f, 1f, 0.70f)),
@@ -224,7 +225,7 @@ namespace KuryeTycoon
             new Landmark(Dil.L("Bus Station"),               new Vector2(6f, 6f),     new Color(1f, 0.92f, 0.60f)),
             new Landmark(Dil.L("West Bank"),          new Vector2(6f, 20f),    new Color(1f, 0.90f, 0.80f)),
             new Landmark(Dil.L("Green Hill Villas"), new Vector2(24f, 28f),   new Color(0.80f, 1f, 0.75f)),
-        };
+        });
 
         static bool InRiverRows(int y) => y > RiverBlockY * Block && y < (RiverBlockY + 1) * Block;
         static bool IsBridgeX(int x) => System.Array.IndexOf(BridgeX, x) >= 0;
@@ -349,7 +350,7 @@ namespace KuryeTycoon
                 case Zone.HighRise: return Dil.L("Kule bloklar");
                 case Zone.Houses: return Dil.L("Bahçeli evler");
                 case Zone.Mixed: return Dil.L("Çarşı");
-                case Zone.Mall: return "AVM";
+                case Zone.Mall: return Dil.L("AVM");
                 case Zone.Campus: return Dil.L("Kampüs");
                 case Zone.Warehouse: return Dil.L("Sanayi");
                 case Zone.Park: return Dil.L("Park");
@@ -1415,7 +1416,7 @@ namespace KuryeTycoon
                     {
                         // AVM / otogar: bloğun tamamını kaplayan tek büyük çatı
                         bool otogar = new Vector2Int(x, y) == OtogarCenter;
-                        Deco(otogar ? Dil.L("Otogar") : "AVM", roofRoot, false, otogar ? OtogarColor : MallColor, p, new Vector2(2.6f, 2.6f), 1);
+                        Deco(otogar ? Dil.L("Otogar") : Dil.L("AVM"), roofRoot, false, otogar ? OtogarColor : MallColor, p, new Vector2(2.6f, 2.6f), 1);
                         if (otogar)
                         {
                             // Peronlarda otobüsler

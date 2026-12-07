@@ -311,8 +311,10 @@ namespace KuryeTycoon
                 y.Yazi(Dil.F("Neden: {0}", c.lastOfferReason), "tel-soluk");
         }
 
-        static readonly string[] YogunlukBaslik = { Dil.L("Normalden sakin"), Dil.L("Normal yoğunluk"), Dil.L("Çok yoğun") };
-        static readonly string[] YogunlukAd = { Dil.L("Düşük"), Dil.L("Normal"), Dil.L("Yüksek") };
+        static string[] _YogunlukBaslik_d; static int _YogunlukBaslik_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] YogunlukBaslik => Dil.Kur(ref _YogunlukBaslik_d, ref _YogunlukBaslik_s, () => new string[] { Dil.L("Normalden sakin"), Dil.L("Normal yoğunluk"), Dil.L("Çok yoğun") });
+        static string[] _YogunlukAd_d; static int _YogunlukAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] YogunlukAd => Dil.Kur(ref _YogunlukAd_d, ref _YogunlukAd_s, () => new string[] { Dil.L("Düşük"), Dil.L("Normal"), Dil.L("Yüksek") });
 
         void HomeIdle(Yazici y, Courier c)
         {
@@ -404,7 +406,7 @@ namespace KuryeTycoon
         void OrderCard(Yazici y, Order o, Courier c, bool inBag, float now)
         {
             bool currentOne = c.CurrentOrder == o;
-            string where = inBag ? (currentOne ? Dil.L("TESLİM EDİLİYOR") : Dil.L("ÇANTADA")) : (currentOne ? Dil.L("DÜKKANA GİDİYOR") : "ALINACAK");
+            string where = inBag ? (currentOne ? Dil.L("TESLİM EDİLİYOR") : Dil.L("ÇANTADA")) : (currentOne ? Dil.L("DÜKKANA GİDİYOR") : Dil.L("ALINACAK"));
             Color tagC = inBag ? (currentOne ? PAccent : PGreen) : (currentOne ? new Color(1f, 0.75f, 0.3f) : PDim);
             y.Ozel("siparis-bas", () => new TelBaslikEtiket()).Ayarla($"#{o.id} {o.shop.Name}", where, tagC);
             y.Yazi(Dil.F("{0} ürün · {1} — {2}", o.ItemCount, GameData.KgText(o.weightKg), o.ItemsText), "tel-soluk");
@@ -484,7 +486,8 @@ namespace KuryeTycoon
         }
 
         // ---------- İstatistikler ----------
-        static readonly string[] IstatistikSekmeleri = { Dil.L("Bugün"), Dil.L("Hafta"), Dil.L("Ay") };
+        static string[] _IstatistikSekmeleri_d; static int _IstatistikSekmeleri_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] IstatistikSekmeleri => Dil.Kur(ref _IstatistikSekmeleri_d, ref _IstatistikSekmeleri_s, () => new string[] { Dil.L("Bugün"), Dil.L("Hafta"), Dil.L("Ay") });
 
         void PageStats(Yazici y, Courier c)
         {

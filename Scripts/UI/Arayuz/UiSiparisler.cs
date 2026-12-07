@@ -122,12 +122,12 @@ namespace KuryeTycoon
                     U.CipRengi(r.durum, t.bitti ? (t.basarili ? U.Iyi : U.Kotu) : t.kabul ? UITheme.Accent : U.Uyari);
                 });
 
-                bekleyenBaslik = U.Bolum(kok, "BEKLEYEN");
+                bekleyenBaslik = U.Bolum(kok, Dil.L("BEKLEYEN"));
                 bekleyenBos = U.Yazi(kok, Dil.L("Bekleyen sipariş yok."), "kucuk", "soluk");
                 bekleyenKap = U.El(kok, "kolon");
                 bekleyen = new U.Liste<int, Order, Satir>(bekleyenKap, o => o.id, SatirKur, s => s.kok, SatirYenile);
 
-                yoldaBaslik = U.Bolum(kok, "YOLDA");
+                yoldaBaslik = U.Bolum(kok, Dil.L("YOLDA"));
                 robotNot = U.Yazi(kok, "", "kucuk", "soluk");
                 yoldaKap = U.El(kok, "kolon");
                 yolda = new U.Liste<Courier, Courier, YoldaSatir>(yoldaKap, c => c, c =>

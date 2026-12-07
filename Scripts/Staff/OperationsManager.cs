@@ -65,15 +65,15 @@ namespace KuryeTycoon
             EquipmentKind.Kask, EquipmentKind.TermalCanta, EquipmentKind.Powerbank
         };
 
-        static readonly string[] Notes =
-        {
+        static string[] _Notes_d; static int _Notes_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Notes => Dil.Kur(ref _Notes_d, ref _Notes_s, () => new string[] {
             Dil.L("Bir lojistik firmasında depo ve filo işlerine baktım."),
             Dil.L("Eskiden kuryeydim, neyin eksik olduğunu yoldan bilirim."),
             Dil.L("Tedarikçilerle pazarlık etmeyi severim."),
             Dil.L("Excel'siz yaşayamam, her kuruşu takip ederim."),
             Dil.L("İlk işim olacak ama düzenli biriyimdir."),
             Dil.L("Bir yemek zincirinde vardiya müdürlüğü yaptım.")
-        };
+        });
 
         static string Ft(long v) => GameData.Ft(v);
 

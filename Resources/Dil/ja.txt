@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	ゲームを終了して再起動
 bulutlu	くもり
 §boost: boost	§boost: ブースト|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: 置いて|玄関前|宅配ロッカー|leave it
+ALINDI	購入済み
+TAMAMLANDI	完了
+SIRADA	次
+LEJANT	凡例
+AVM	モール
+KASA	現金
+ZORLUK	難易度
+PUAN	評価
+HESABI	残高
+TOPLAM	合計
+FATURALAR	請求書
+KALIR	残るもの
+SIFIRLANIR	リセット
+BEKLEYEN	待機中
+YOLDA	移動中
+ALINACAK	受け取り待ち

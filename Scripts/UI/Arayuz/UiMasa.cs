@@ -399,7 +399,7 @@ namespace KuryeTycoon
             MasaSatir(dokum, Dil.L("Net kâr"), (iyi ? "+" : "−") + Ft(Math.Abs(v.net)), iyi ? U.Iyi : U.Kotu, true);
 
             var kasa = U.Gecirgen(ikili, "masa-kutu", "dar");
-            U.Kalin(kasa, "KASA", "masa-etiket");
+            U.Kalin(kasa, Dil.L("KASA"), "masa-etiket");
             U.Kalin(kasa, Ft(v.kasa), "masa-kasa");
             if (v.kasaDegisimVar)
                 U.Renk(U.Yazi(kasa, Dil.L("dünden ") + (v.kasaDegisim >= 0 ? "+" : "−") + Ft(Math.Abs(v.kasaDegisim)), "masa-kasa-alt"),
@@ -734,7 +734,7 @@ namespace KuryeTycoon
                 if (o.faturalar.Count > 0)
                 {
                     var liste = U.Gecirgen(govde, "masa-kutu");
-                    U.Kalin(liste, "FATURALAR", "masa-etiket");
+                    U.Kalin(liste, Dil.L("FATURALAR"), "masa-etiket");
                     int bas0 = Math.Max(0, o.faturalar.Count - 8);   // en çok son 8 fatura
                     if (bas0 > 0) U.Yazi(liste, Dil.F("… önceki {0} fatura", bas0), "masa-not");
                     for (int i = bas0; i < o.faturalar.Count; i++)
@@ -765,7 +765,7 @@ namespace KuryeTycoon
             var g2 = U.Gecirgen(kart2, "masa-govde");
             var ikili = U.Gecirgen(g2, "masa-ikili");
             var kalir = U.Gecirgen(ikili, "masa-kutu", "esnek");
-            U.Renk(U.Kalin(kalir, "KALIR", "masa-etiket"), U.Iyi);
+            U.Renk(U.Kalin(kalir, Dil.L("KALIR"), "masa-etiket"), U.Iyi);
             var tv = Tecrube.Veri;
             int rozet = 0; foreach (var r in tv.rozet) if (r) rozet++;
             int perk = 0; foreach (var lv in Marka.Veri.seviye) perk += lv;
@@ -776,7 +776,7 @@ namespace KuryeTycoon
             MasaSatir(kalir, Dil.L("Şirket adı ve renkleri"), Dil.L("istersen aynı"));
 
             var gider = U.Gecirgen(ikili, "masa-kutu", "esnek");
-            U.Renk(U.Kalin(gider, "SIFIRLANIR", "masa-etiket"), U.Kotu);
+            U.Renk(U.Kalin(gider, Dil.L("SIFIRLANIR"), "masa-etiket"), U.Kotu);
             MasaSatir(gider, Dil.L("Kasa"), Ft(o.kasa), o.kasa < 0 ? U.Kotu : (Color?)null);
             MasaSatir(gider, Dil.L("Kuryeler"), o.kurye.ToString());
             MasaSatir(gider, Dil.L("Dükkân sözleşmeleri"), o.dukkan.ToString());

@@ -6523,3 +6523,19 @@ Oyunu kapatıp yeniden açınca geçerli olur.	Prend effet après avoir fermé e
 bulutlu	nuageux
 §boost: boost	§boost: boost|boost
 §not-temassız: bırakın|leave it|leave at	§not-temassız: déposez|à la porte|devant la porte|leave it
+ALINDI	ACHETÉ
+TAMAMLANDI	TERMINÉ
+SIRADA	À SUIVRE
+LEJANT	LÉGENDE
+AVM	CENTRE COMMERCIAL
+KASA	CAISSE
+ZORLUK	DIFFICULTÉ
+PUAN	NOTE
+HESABI	SOLDE
+TOPLAM	TOTAL
+FATURALAR	FACTURES
+KALIR	CONSERVÉ
+SIFIRLANIR	RÉINITIALISÉ
+BEKLEYEN	EN ATTENTE
+YOLDA	EN ROUTE
+ALINACAK	À RÉCUPÉRER

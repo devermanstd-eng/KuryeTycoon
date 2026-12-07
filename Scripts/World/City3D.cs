@@ -64,17 +64,17 @@ namespace KuryeTycoon
         /// <summary>Dükkan adı → kendi binasının ad parçası (FastFood_burger_queen_1_1 gibi).</summary>
         static readonly Dictionary<string, string> ShopModel = new Dictionary<string, string>
         {
-            { Dil.L("Burger Queen"), "FastFood_burger_queen" }, { Dil.L("McDanold's"), "FastFood_mcdanolds" },
-            { Dil.L("Sparx Express"), "Market_szpar_express" }, { Dil.L("Market 24"), "Market_market_24" }, { "InterSparx", "Market_interszpar" },
+            { "Burger Queen", "FastFood_burger_queen" }, { "McDanold's", "FastFood_mcdanolds" },   // dil:yok
+            { "Sparx Express", "Market_szpar_express" }, { "Market 24", "Market_market_24" }, { "InterSparx", "Market_interszpar" },   // dil:yok
             // Altı dükkanlı binalar (Blender: MODEL = "dukkan")
-            { Dil.L("Kebab King"), "Dukkan_doner_kral" }, { Dil.L("Starbocks"), "Dukkan_starbocks" }, { Dil.L("Pizza Hat"), "Dukkan_pizza_hat" },
-            { "KFG", "Dukkan_kfg" }, { Dil.L("Sushi Samurai"), "Dukkan_sushi_samurai" }, { Dil.L("Fish & Ships"), "Dukkan_fish_ships" },
-            { Dil.L("Station Snack Bar"), "Dukkan_otogar_bufe" }, { Dil.L("Villa Gourmet"), "Dukkan_villa_gourmet" }, { Dil.L("Non-Stop Gyros"), "Dukkan_nonstop_gyros" },
-            { "BioSparx", "Dukkan_bioszpar" }, { Dil.L("24/7 Corner Store"), "Dukkan_abc_nonstop" }, { Dil.L("Corner Shop"), BakkalOnek },
-            { Dil.L("Day & Night Market"), "Dukkan_ejjel_nappali" }, { Dil.L("Mini Mart"), "Dukkan_mini_abc" }, { Dil.L("Harbour 24"), "Dukkan_kikoto_nonstop" },
-            { Dil.L("Village Store"), "Dukkan_falu_abc" },
+            { "Kebab King", "Dukkan_doner_kral" }, { "Starbocks", "Dukkan_starbocks" }, { "Pizza Hat", "Dukkan_pizza_hat" },   // dil:yok
+            { "KFG", "Dukkan_kfg" }, { "Sushi Samurai", "Dukkan_sushi_samurai" }, { "Fish & Ships", "Dukkan_fish_ships" },   // dil:yok
+            { "Station Snack Bar", "Dukkan_otogar_bufe" }, { "Villa Gourmet", "Dukkan_villa_gourmet" }, { "Non-Stop Gyros", "Dukkan_nonstop_gyros" },   // dil:yok
+            { "BioSparx", "Dukkan_bioszpar" }, { "24/7 Corner Store", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },   // dil:yok
+            { "Day & Night Market", "Dukkan_ejjel_nappali" }, { "Mini Mart", "Dukkan_mini_abc" }, { "Harbour 24", "Dukkan_kikoto_nonstop" },   // dil:yok
+            { "Village Store", "Dukkan_falu_abc" },   // dil:yok
             // Eczaneler: yalnız Bina Atölyesi'nde binası var (Dukkan_eczane_atolye_*); yoksa eskisi gibi paket binası
-            { Dil.L("Central Pharmacy"), "Dukkan_eczane" }, { Dil.L("High Street Pharmacy"), "Dukkan_eczane" }, { Dil.L("Harbour Night Pharmacy"), "Dukkan_eczane" },
+            { "Central Pharmacy", "Dukkan_eczane" }, { "High Street Pharmacy", "Dukkan_eczane" }, { "Harbour Night Pharmacy", "Dukkan_eczane" },   // dil:yok
         };
         /// <summary>
         /// Mahalle bakkalı (Blender: Tools/Blender/bakkal.py → Dukkan_bakkal_1): içi modelli, çatısı kalkan (CatiKaldir) yeni
@@ -84,7 +84,7 @@ namespace KuryeTycoon
         /// <summary>Yeni modelin prefabı henüz kurulmadıysa (Blender çalıştırılmadı) kullanılacak eski bina.</summary>
         static readonly Dictionary<string, string> ShopModelYedek = new Dictionary<string, string>
         {
-            { Dil.L("Corner Shop"), "Dukkan_sarok_kisbolt" },
+            { "Corner Shop", "Dukkan_sarok_kisbolt" },   // dil:yok
         };
         /// <summary>14 m arsaya göre çizilmiş, arsa levhasız modeller: sabit ölçek, kök karenin ortasına (bkz. AddPrefab).</summary>
         static bool ArsaOlculu(string ad) => ad.StartsWith("Bolge_") || ad.StartsWith(BakkalOnek) || AtolyeAyari.AtolyeMi(ad);   // atölye binaları da 14 m arsaya göre
@@ -3608,8 +3608,9 @@ namespace KuryeTycoon
         /// AcilisBosKare: bekleyen model var ama hiçbiri hazır değildi (disk ya da arka plan hesabı bekleniyor).
         /// </summary>
         public static readonly double[] AcilisOlcum = new double[11];
-        public static readonly string[] AcilisOlcumAd = { Dil.L("model hazırla"), Dil.L("model yerleştir (sıralama, diğer)"), Dil.L("kır ormanı"), Dil.L("donatı"), "kutu", Dil.L("kümeler"), Dil.L("sanal bina"), Dil.L("temel/kır/büyüme"),
-                                                          Dil.L("yerleştir: sanal"), Dil.L("yerleştir: nesne"), Dil.L("yer tutucu silme") };
+        static string[] _AcilisOlcumAd_d; static int _AcilisOlcumAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] AcilisOlcumAd => Dil.Kur(ref _AcilisOlcumAd_d, ref _AcilisOlcumAd_s, () => new string[] { Dil.L("model hazırla"), Dil.L("model yerleştir (sıralama, diğer)"), Dil.L("kır ormanı"), Dil.L("donatı"), "kutu", Dil.L("kümeler"), Dil.L("sanal bina"), Dil.L("temel/kır/büyüme"),
+                                                          Dil.L("yerleştir: sanal"), Dil.L("yerleştir: nesne"), Dil.L("yer tutucu silme") });
         public static readonly int[] AcilisSayi = new int[11];
         public static int AcilisBosKare;
         bool sonSanal;   // u156 ölçüm: son AddPrefabIc sanal mı kurdu

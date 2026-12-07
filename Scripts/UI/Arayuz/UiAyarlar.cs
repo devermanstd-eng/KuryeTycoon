@@ -20,9 +20,12 @@ namespace KuryeTycoon
             readonly List<string> havaAdlari = new List<string>();
             readonly List<WeatherKind> havalar = new List<WeatherKind>();
             static readonly string[] Acilar = { "0°", "90°", "180°", "270°" };
-            static readonly string[] KarakterModlari = { Dil.L("Işıklı"), Dil.L("Düz renk"), Dil.L("Kapalı (daire)") };
-            static readonly string[] AracRenkModlari = { Dil.L("Karışık (her kurye kendi rengi)"), Dil.L("Şirket rengi"), Dil.L("Tek fabrika rengi") };
-            static readonly string[] EfektSecimleri = { Dil.L("Kaliteye göre"), Dil.L("Açık"), Dil.L("Kapalı") };
+            static string[] _KarakterModlari_d; static int _KarakterModlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] KarakterModlari => Dil.Kur(ref _KarakterModlari_d, ref _KarakterModlari_s, () => new string[] { Dil.L("Işıklı"), Dil.L("Düz renk"), Dil.L("Kapalı (daire)") });
+            static string[] _AracRenkModlari_d; static int _AracRenkModlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] AracRenkModlari => Dil.Kur(ref _AracRenkModlari_d, ref _AracRenkModlari_s, () => new string[] { Dil.L("Karışık (her kurye kendi rengi)"), Dil.L("Şirket rengi"), Dil.L("Tek fabrika rengi") });
+            static string[] _EfektSecimleri_d; static int _EfektSecimleri_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] EfektSecimleri => Dil.Kur(ref _EfektSecimleri_d, ref _EfektSecimleri_s, () => new string[] { Dil.L("Kaliteye göre"), Dil.L("Açık"), Dil.L("Kapalı") });
 
             // Seçim şeridi sırası: kaliteye göre (−1), açık (1), kapalı (0)
             static int EfektIndeksi(int secim) => secim == GrafikKalitesi.SecimAcik ? 1 : secim == GrafikKalitesi.SecimKapali ? 2 : 0;

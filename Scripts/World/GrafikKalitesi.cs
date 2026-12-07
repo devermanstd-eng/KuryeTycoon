@@ -21,7 +21,8 @@ namespace KuryeTycoon
     public static class GrafikKalitesi
     {
         public const int Dusuk = 0, Orta = 1, Yuksek = 2, Otomatik = -1;
-        public static readonly string[] Adlar = { Dil.L("Düşük"), Dil.L("Orta"), Dil.L("Yüksek") };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Düşük"), Dil.L("Orta"), Dil.L("Yüksek") });
 
         const string AyarKey = "KuryeTycoon.GrafikKalitesi";
         const string OtoKey = "KuryeTycoon.GrafikOtomatikSonuc";

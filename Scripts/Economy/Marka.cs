@@ -26,11 +26,14 @@ namespace KuryeTycoon
     /// </summary>
     public static class Marka
     {
-        public static readonly string[] Sehirler = { Dil.L("Northbrook"), Dil.L("Silverdale"), Dil.L("Ironhold"), Dil.L("Sunport"), Dil.L("Vineford"), Dil.L("Millbridge"), Dil.L("Kingsport") };
+        static string[] _Sehirler_d; static int _Sehirler_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Sehirler => Dil.Kur(ref _Sehirler_d, ref _Sehirler_s, () => new string[] { Dil.L("Northbrook"), Dil.L("Silverdale"), Dil.L("Ironhold"), Dil.L("Sunport"), Dil.L("Vineford"), Dil.L("Millbridge"), Dil.L("Kingsport") });
         public static readonly string[] PostaKodlari = { "11400", "21400", "31400", "41400", "51400", "61400", "71400" };
-        public static readonly string[] Takimlar = { Dil.L("Northbrook FC"), Dil.L("Silverdale United"), Dil.L("Ironhold Athletic"), Dil.L("Sunport Rovers"), Dil.L("Vineford Town"), Dil.L("Millbridge City"), Dil.L("Kingsport Stars") };
+        static string[] _Takimlar_d; static int _Takimlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Takimlar => Dil.Kur(ref _Takimlar_d, ref _Takimlar_s, () => new string[] { Dil.L("Northbrook FC"), Dil.L("Silverdale United"), Dil.L("Ironhold Athletic"), Dil.L("Sunport Rovers"), Dil.L("Vineford Town"), Dil.L("Millbridge City"), Dil.L("Kingsport Stars") });
 
-        public static readonly string[] PerkAdlari = { Dil.L("Sermaye"), Dil.L("Tanınmış marka"), Dil.L("Kurye ağı"), Dil.L("Pazarlık gücü"), Dil.L("Deneyimli yönetim"), Dil.L("Hazır sistemler") };
+        static string[] _PerkAdlari_d; static int _PerkAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] PerkAdlari => Dil.Kur(ref _PerkAdlari_d, ref _PerkAdlari_s, () => new string[] { Dil.L("Sermaye"), Dil.L("Tanınmış marka"), Dil.L("Kurye ağı"), Dil.L("Pazarlık gücü"), Dil.L("Deneyimli yönetim"), Dil.L("Hazır sistemler") });
         public static readonly int[] PerkMaks = { 5, 5, 5, 5, 5, 3 };
 
         public const long PuanBirimi = 1600000;          // 4 000 €: değer bunun n² katına ulaşınca n puan

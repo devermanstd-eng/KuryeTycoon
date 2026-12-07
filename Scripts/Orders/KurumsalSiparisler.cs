@@ -33,11 +33,11 @@ namespace KuryeTycoon
         public int ToplamKacan { get; private set; }
         int sayac, sonUretimGunu = -1;
 
-        static readonly string[] OfisAdlari =
-        {
+        static string[] _OfisAdlari_d; static int _OfisAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] OfisAdlari => Dil.Kur(ref _OfisAdlari_d, ref _OfisAdlari_s, () => new string[] {
             Dil.L("Bir yazılım şirketi"), Dil.L("Belediye binası"), Dil.L("Banka şubesi"), Dil.L("Bir okulun öğretmenler odası"), Dil.L("Hastane personeli"),
             Dil.L("Avukatlık bürosu"), Dil.L("Reklam ajansı"), Dil.L("Üniversite bölümü"), Dil.L("Lojistik firması"), Dil.L("Mimarlık ofisi"),
-        };
+        });
 
         void Awake() { I = this; }
 
