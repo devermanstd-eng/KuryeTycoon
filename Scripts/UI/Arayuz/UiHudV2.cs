@@ -23,7 +23,8 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ ayar
 
         const string HudV2Key = "KuryeTycoon.HudV2";
-        static readonly string[] HudV2Adlar = { "v2 Neşeli", "Klasik" };
+        static string[] _HudV2Adlar_d; static int _HudV2Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] HudV2Adlar => Dil.Kur(ref _HudV2Adlar_d, ref _HudV2Adlar_s, () => new string[] { Dil.L("v2 Neşeli"), Dil.L("Klasik") });
         static int hudV2Cache = -1;
 
         /// <summary>Arayüz görünümü: v2 "Neşeli tycoon" (varsayılan) ya da klasik koyu görünüm. Bu bilgisayarda kalıcı.</summary>
@@ -248,7 +249,7 @@ namespace KuryeTycoon
             var ust = U.Gecirgen(v2Durum, "v2d-ust");
             var kasa = U.El(ust, "v2d-kasa");
             Ipucu(kasa, gKasa.ipucu);
-            U.Kalin(kasa, "KASA", "v2d-etiket");
+            U.Kalin(kasa, Dil.L("KASA"), "v2d-etiket");
             v2Kasa = U.Kalin(kasa, "", "v2d-kasa-deger");
             v2KasaAlt = U.Kalin(kasa, "", "v2d-altyazi");
             U.Gecirgen(ust, "bosluk");
@@ -276,7 +277,7 @@ namespace KuryeTycoon
             var itibarAlt = U.Gecirgen(itibarSol, "v2d-itibar-satir");
             v2Itibar = U.Kalin(itibarAlt, "", "v2d-itibar-deger");
             v2ItibarOk = U.Kalin(itibarAlt, "", "v2d-itibar-ok");
-            U.Kalin(itibarAlt, "itibar", "v2d-altyazi", "v2d-itibar-etiket");
+            U.Kalin(itibarAlt, Dil.L("itibar"), "v2d-altyazi", "v2d-itibar-etiket");
 
             var kurye = U.El(orta, "v2d-cip");
             Ipucu(kurye, gKurye.ipucu);
@@ -321,7 +322,7 @@ namespace KuryeTycoon
             v2MesajDisk = U.Gecirgen(v2Mesaj, "v2-mesaj-disk");
             V2Simge(v2Mesaj, "mesaj", "v2-mesaj-3d");
             v2MesajRozet = U.Kalin(v2Mesaj, "", "v2-rozet");
-            Ipucu(v2Mesaj, "Müşteri yorumları ve kurye mesajları");
+            Ipucu(v2Mesaj, Dil.L("Müşteri yorumları ve kurye mesajları"));
             U.Goster(v2Durum, false);
             U.Goster(v2Mesaj, false);
         }
@@ -500,7 +501,7 @@ namespace KuryeTycoon
             U.Metin(v2Kurye, gKurye.deger.text);
             string kuryeAlt = gKurye.alt.text;
             // "çevrimiçi · hesaplar dolu" kutuya sığmıyordu: kısaltılır (ayrıntı ipucunda)
-            U.Metin(v2KuryeAlt, kuryeAlt == "çevrimiçi" ? "çevrimiçi kurye" : kuryeAlt.Contains("hesaplar dolu") ? "hesaplar dolu" : kuryeAlt);
+            U.Metin(v2KuryeAlt, kuryeAlt == Dil.L("çevrimiçi") ? Dil.L("çevrimiçi kurye") : kuryeAlt.Contains(Dil.L("hesaplar dolu")) ? Dil.L("hesaplar dolu") : kuryeAlt);
             var up = UpgradeManager.I;
             U.Renk(v2KuryeAlt, up != null && up.CourierCapFull ? V2KirmiziYazi : V2Soluk);
 
@@ -525,7 +526,7 @@ namespace KuryeTycoon
 
             bool seriVar = U.Gorunur(gSeri.kok);
             U.Goster(v2Seri, seriVar);
-            if (seriVar) U.Metin(v2Seri, "Seri " + gSeri.deger.text);
+            if (seriVar) U.Metin(v2Seri, Dil.L("Seri ") + gSeri.deger.text);
         }
 
         /// <summary>Yazı belli uzunluğu geçince küçülür (satır içi; kısa yazıda USS boyuna döner). Yer sabit kalır.</summary>

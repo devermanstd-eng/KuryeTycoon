@@ -264,13 +264,13 @@ namespace KuryeTycoon
         public static string EffectText(CrisisEffect e)
         {
             var parts = new List<string>();
-            if (!Mathf.Approximately(e.pay, 1f)) parts.Add($"kurye ücretleri {Pct(e.pay)}");
-            if (!Mathf.Approximately(e.payMotor, 1f)) parts.Add($"motor/araba ücretleri {Pct(e.payMotor)}");
-            if (!Mathf.Approximately(e.demand, 1f)) parts.Add($"talep {Pct(e.demand)}");
-            if (!Mathf.Approximately(e.fatigue, 1f)) parts.Add($"yorulma {Pct(e.fatigue)}");
-            if (!Mathf.Approximately(e.online, 1f)) parts.Add($"{(e.motorOnly ? "motor/araba kuryelerinin " : "")}çalışma isteği {Pct(e.online)}");
-            if (e.moraleDaily < 0f) parts.Add("moral her gün düşüyor");
-            else if (e.moraleDaily > 0f) parts.Add("moral her gün artıyor");
+            if (!Mathf.Approximately(e.pay, 1f)) parts.Add(Dil.F("kurye ücretleri {0}", Pct(e.pay)));
+            if (!Mathf.Approximately(e.payMotor, 1f)) parts.Add(Dil.F("motor/araba ücretleri {0}", Pct(e.payMotor)));
+            if (!Mathf.Approximately(e.demand, 1f)) parts.Add(Dil.F("talep {0}", Pct(e.demand)));
+            if (!Mathf.Approximately(e.fatigue, 1f)) parts.Add(Dil.F("yorulma {0}", Pct(e.fatigue)));
+            if (!Mathf.Approximately(e.online, 1f)) parts.Add(Dil.F("{0}çalışma isteği {1}", (e.motorOnly ? Dil.L("motor/araba kuryelerinin ") : ""), Pct(e.online)));
+            if (e.moraleDaily < 0f) parts.Add(Dil.L("moral her gün düşüyor"));
+            else if (e.moraleDaily > 0f) parts.Add(Dil.L("moral her gün artıyor"));
             return string.Join(", ", parts);
         }
 
@@ -324,7 +324,7 @@ namespace KuryeTycoon
             for (int i = Effects.Count - 1; i >= 0; i--)
             {
                 if (Day < Effects[i].endDay) continue;
-                EventManager.I.Notify($"Sona erdi: {Effects[i].title}.");
+                EventManager.I.Notify(Dil.F("Sona erdi: {0}.", Effects[i].title));
                 Effects.RemoveAt(i);
             }
             // Günlük moral etkileri
@@ -334,14 +334,14 @@ namespace KuryeTycoon
             // Çalışan statüsü: işveren maliyeti ve biraz daha yüksek bağlılık
             if (employees && Couriers.Count > 0)
             {
-                EconomyManager.I.Spend(EmployeeDailyCost(Couriers.Count), $"Kurye çalışan maliyeti ({Couriers.Count} kişi: hakedişin %28'i + kişi başı {Ft(EmployeeDailyFixed)})", ExpenseCategory.Maas);
+                EconomyManager.I.Spend(EmployeeDailyCost(Couriers.Count), Dil.F("Kurye çalışan maliyeti ({0} kişi: hakedişin %28'i + kişi başı {1})", Couriers.Count, Ft(EmployeeDailyFixed)), ExpenseCategory.Maas);
                 foreach (var c in Couriers) if (c.morale < 0.75f) c.morale = Mathf.Min(0.75f, c.morale + 0.01f);
             }
             else if (karma && Couriers.Count > 0)
             {
                 long k = KarmaGunlukMaliyet(false);
                 int n = CalisanSayisi();
-                if (k > 0) EconomyManager.I.Spend(k, $"Kurye çalışan maliyeti (karma model, {n} çalışan kurye)", ExpenseCategory.Maas);
+                if (k > 0) EconomyManager.I.Spend(k, Dil.F("Kurye çalışan maliyeti (karma model, {0} çalışan kurye)", n), ExpenseCategory.Maas);
                 foreach (var c in Couriers) if (c.calisan && c.morale < 0.75f) c.morale = Mathf.Min(0.75f, c.morale + 0.01f);
             }
 
@@ -363,31 +363,31 @@ namespace KuryeTycoon
                 int n = Couriers.Count, aciktaKalan = 0;
                 foreach (var c in Couriers) if (!c.calisan && TamZamanli(c)) aciktaKalan++;
                 long uyum = KarmaAylikUyum(false);
-                if (uyum > 0) EconomyManager.I.Spend(uyum, "Platform yasası: serbest kuryeler için hukuki uyum (karma model)", ExpenseCategory.Vergi);
+                if (uyum > 0) EconomyManager.I.Spend(uyum, Dil.L("Platform yasası: serbest kuryeler için hukuki uyum (karma model)"), ExpenseCategory.Vergi);
                 if (n > 0 && aciktaKalan > 0 && Random.value < 0.12f * aciktaKalan / n * 3f)
                 {
                     long fine = Round1000(Mathf.Max(500000f, aciktaKalan * (float)KuryeBasiCeza));
-                    EconomyManager.I.Spend(fine, "Çalışma denetimi cezası (tam zamanlı serbest kurye)", ExpenseCategory.Vergi);
-                    EventManager.I.Push(new GameEvent("Çalışma denetimi: ceza",
-                        $"Müfettişler {aciktaKalan} kuryenin bu ay tam zamanlı çalıştığı hâlde serbest kaldığını tespit etti. Ceza: {Ft(fine)}. " +
-                        "Karma modelde tam zamanlı kuryeler her ay başında çalışan statüsüne geçer."));
+                    EconomyManager.I.Spend(fine, Dil.L("Çalışma denetimi cezası (tam zamanlı serbest kurye)"), ExpenseCategory.Vergi);
+                    EventManager.I.Push(new GameEvent(Dil.L("Çalışma denetimi: ceza"),
+                        Dil.F("Müfettişler {0} kuryenin bu ay tam zamanlı çalıştığı hâlde serbest kaldığını tespit etti. Ceza: {1}. ", aciktaKalan, Ft(fine)) +
+                        Dil.L("Karma modelde tam zamanlı kuryeler her ay başında çalışan statüsüne geçer.")));
                 }
                 int gecen = 0;
                 foreach (var c in Couriers)
                     if (!c.calisan && TamZamanli(c)) { c.calisan = true; c.morale = Mathf.Min(1f, c.morale + 0.05f); gecen++; }
                 if (gecen > 0)
-                    EventManager.I.Notify($"Karma model: {gecen} kurye tam zamanlı çalıştığı için çalışan statüsüne geçti (toplam {CalisanSayisi()} çalışan kurye).");
+                    EventManager.I.Notify(Dil.F("Karma model: {0} kurye tam zamanlı çalıştığı için çalışan statüsüne geçti (toplam {1} çalışan kurye).", gecen, CalisanSayisi()));
             }
             if (lawStage == 2 && !employees && !karma && lawMonthlyFee > 0)
             {
-                EconomyManager.I.Spend(lawMonthlyFee, "Platform yasası: hukuki uyum ve sözleşme denetimi", ExpenseCategory.Vergi);
+                EconomyManager.I.Spend(lawMonthlyFee, Dil.L("Platform yasası: hukuki uyum ve sözleşme denetimi"), ExpenseCategory.Vergi);
                 if (Random.value < SerbestDenetimIhtimali())
                 {
                     long fine = DenetimCezasi();
-                    EconomyManager.I.Spend(fine, "Çalışma denetimi cezası (kurye statüsü)", ExpenseCategory.Vergi);
-                    EventManager.I.Push(new GameEvent("Çalışma denetimi: ceza",
-                        $"Müfettişler bazı kuryelerin fiilen tam zamanlı çalıştığını tespit etti. Ceza: {Ft(fine)}. " +
-                        "Kuryeleri çalışan statüsüne alırsan bu risk kalkar."));
+                    EconomyManager.I.Spend(fine, Dil.L("Çalışma denetimi cezası (kurye statüsü)"), ExpenseCategory.Vergi);
+                    EventManager.I.Push(new GameEvent(Dil.L("Çalışma denetimi: ceza"),
+                        Dil.F("Müfettişler bazı kuryelerin fiilen tam zamanlı çalıştığını tespit etti. Ceza: {0}. ", Ft(fine)) +
+                        Dil.L("Kuryeleri çalışan statüsüne alırsan bu risk kalkar.")));
                 }
             }
         }
@@ -428,27 +428,27 @@ namespace KuryeTycoon
         {
             lastStrikeDay = Day;
             Telemetry.Add("Kriz: kurye grevi");
-            EventManager.I.Push(new GameEvent("Kuryeler grev hazırlığında",
-                    $"Kurye temsilcileri ücretlere %15 zam istiyor (ortalama moral %{AvgMorale() * 100f:0}). " +
-                    "Kabul edilmezse bugünden itibaren 2 gün grev yapacaklar: kuryelerin çoğu çevrimdışı kalır, siparişler kaçar.")
-                .Add("Kabul et: 6 hafta boyunca ücretler +%15 (moral +12)", () =>
+            EventManager.I.Push(new GameEvent(Dil.L("Kuryeler grev hazırlığında"),
+                    Dil.F("Kurye temsilcileri ücretlere %15 zam istiyor (ortalama moral %{0:0}). ", AvgMorale() * 100f) +
+                    Dil.L("Kabul edilmezse bugünden itibaren 2 gün grev yapacaklar: kuryelerin çoğu çevrimdışı kalır, siparişler kaçar."))
+                .Add(Dil.L("Kabul et: 6 hafta boyunca ücretler +%15 (moral +12)"), () =>
                 {
-                    AddEffect(new CrisisEffect { id = "grev_zam", title = "Grev anlaşması: ücretler +%15", pay = 1.15f }, 42);
+                    AddEffect(new CrisisEffect { id = "grev_zam", title = Dil.L("Grev anlaşması: ücretler +%15"), pay = 1.15f }, 42);
                     AddMorale(0.12f);
                 })
-                .Add("Uzlaş: 6 hafta +%7 (bir kısmı yine de 1 gün iş bırakabilir)", () =>
+                .Add(Dil.L("Uzlaş: 6 hafta +%7 (bir kısmı yine de 1 gün iş bırakabilir)"), () =>
                 {
-                    AddEffect(new CrisisEffect { id = "grev_uzlasma", title = "Grev uzlaşması: ücretler +%7", pay = 1.07f }, 42);
+                    AddEffect(new CrisisEffect { id = "grev_uzlasma", title = Dil.L("Grev uzlaşması: ücretler +%7"), pay = 1.07f }, 42);
                     if (Random.value < 0.4f)
                     {
-                        AddEffect(new CrisisEffect { id = "grev_kismi", title = "Kısmi iş bırakma", online = 0.6f, offlineReason = "İş bırakma eyleminde" }, 1);
-                        EventManager.I.Notify("Kuryelerin bir kısmı uzlaşmayı az bulup bugün iş bıraktı.");
+                        AddEffect(new CrisisEffect { id = "grev_kismi", title = Dil.L("Kısmi iş bırakma"), online = 0.6f, offlineReason = Dil.L("İş bırakma eyleminde") }, 1);
+                        EventManager.I.Notify(Dil.L("Kuryelerin bir kısmı uzlaşmayı az bulup bugün iş bıraktı."));
                     }
                     else AddMorale(0.05f);
                 })
-                .Add("Reddet: 2 gün grev (moral −12, itibar düşer)", () =>
+                .Add(Dil.L("Reddet: 2 gün grev (moral −12, itibar düşer)"), () =>
                 {
-                    AddEffect(new CrisisEffect { id = "grev", title = "Kurye grevi", online = 0.3f, offlineReason = "Grevde" }, 2);
+                    AddEffect(new CrisisEffect { id = "grev", title = Dil.L("Kurye grevi"), online = 0.3f, offlineReason = Dil.L("Grevde") }, 2);
                     AddMorale(-0.12f);
                     CompanyProfile.AddReputation(-0.05f);
                 }));
@@ -461,16 +461,16 @@ namespace KuryeTycoon
             Telemetry.Add("Kriz: uygulama çöktü");
             long coupon = Round1000(AvgDailyIncome() * 0.08f);
             long server = Round1000(Mathf.Max(4000000f, AvgDailyIncome() * 2f));
-            var ev = new GameEvent("Uygulama çöktü!",
-                "Sunucu arızası: 2 saat boyunca yeni sipariş alınamayacak. Yoldaki siparişler teslim edilmeye devam ediyor. " +
-                "Müşteriler sosyal medyada şikayet ediyor.");
-            ev.Add($"Müşterilere özür kuponu gönder (−{Ft(coupon)}, itibar korunur)", () =>
-                EconomyManager.I.Spend(coupon, "Uygulama çökmesi: özür kuponları", ExpenseCategory.Reklam));
-            ev.Add("Sadece duyuru yap (itibar −0,08)", () => CompanyProfile.AddReputation(-0.08f));
+            var ev = new GameEvent(Dil.L("Uygulama çöktü!"),
+                Dil.L("Sunucu arızası: 2 saat boyunca yeni sipariş alınamayacak. Yoldaki siparişler teslim edilmeye devam ediyor. ") +
+                Dil.L("Müşteriler sosyal medyada şikayet ediyor."));
+            ev.Add(Dil.F("Müşterilere özür kuponu gönder (−{0}, itibar korunur)", Ft(coupon)), () =>
+                EconomyManager.I.Spend(coupon, Dil.L("Uygulama çökmesi: özür kuponları"), ExpenseCategory.Reklam));
+            ev.Add(Dil.L("Sadece duyuru yap (itibar −0,08)"), () => CompanyProfile.AddReputation(-0.08f));
             if (!serverUpgraded)
-                ev.Add($"Yedekli sunucuya geç (−{Ft(server)}, ileride çökme çok seyrek)", () =>
+                ev.Add(Dil.F("Yedekli sunucuya geç (−{0}, ileride çökme çok seyrek)", Ft(server)), () =>
                 {
-                    EconomyManager.I.Spend(server, "Yedekli sunucu altyapısı", ExpenseCategory.Gelistirme);
+                    EconomyManager.I.Spend(server, Dil.L("Yedekli sunucu altyapısı"), ExpenseCategory.Gelistirme);
                     serverUpgraded = true;
                     CompanyProfile.AddReputation(-0.04f);
                 });
@@ -483,21 +483,21 @@ namespace KuryeTycoon
             Telemetry.Add("Kriz: akaryakıt zammı");
             int n = MotorizedCount();
             long card = Round1000(n * 40000f);
-            EventManager.I.Push(new GameEvent("Akaryakıt zammı",
-                    $"Benzinin litresi bir gecede ~%18 arttı. {n} motor ve araba kuryenin masrafı yükseldi; destek alamazlarsa daha az çalışacaklar. " +
-                    "Bisiklet ve scooter kuryeleri etkilenmiyor.")
-                .Add("Yakıt desteği: motor/araba kurye ücretleri 3 hafta +%12", () =>
-                    AddEffect(new CrisisEffect { id = "yakit_destek", title = "Yakıt desteği: motor/araba ücretleri +%12", payMotor = 1.12f }, 21))
-                .Add($"Tek seferlik yakıt kartı (−{Ft(card)}, etkisi yarıya iner)", () =>
+            EventManager.I.Push(new GameEvent(Dil.L("Akaryakıt zammı"),
+                    Dil.F("Benzinin litresi bir gecede ~%18 arttı. {0} motor ve araba kuryenin masrafı yükseldi; destek alamazlarsa daha az çalışacaklar. ", n) +
+                    Dil.L("Bisiklet ve scooter kuryeleri etkilenmiyor."))
+                .Add(Dil.L("Yakıt desteği: motor/araba kurye ücretleri 3 hafta +%12"), () =>
+                    AddEffect(new CrisisEffect { id = "yakit_destek", title = Dil.L("Yakıt desteği: motor/araba ücretleri +%12"), payMotor = 1.12f }, 21))
+                .Add(Dil.F("Tek seferlik yakıt kartı (−{0}, etkisi yarıya iner)", Ft(card)), () =>
                 {
-                    EconomyManager.I.Spend(card, "Kuryelere yakıt kartı", ExpenseCategory.Diger);
+                    EconomyManager.I.Spend(card, Dil.L("Kuryelere yakıt kartı"), ExpenseCategory.Diger);
                     AddMorale(0.05f, true);
-                    AddEffect(new CrisisEffect { id = "yakit", title = "Akaryakıt zammı (yakıt kartı verildi)", motorOnly = true,
-                                                 online = 0.92f, moraleDaily = -0.01f, offlineReason = "Benzin pahalı, bugün az çalışıyor" }, 21);
+                    AddEffect(new CrisisEffect { id = "yakit", title = Dil.L("Akaryakıt zammı (yakıt kartı verildi)"), motorOnly = true,
+                                                 online = 0.92f, moraleDaily = -0.01f, offlineReason = Dil.L("Benzin pahalı, bugün az çalışıyor") }, 21);
                 })
-                .Add("Bir şey yapma (3 hafta: daha az çalışırlar, moral düşer)", () =>
-                    AddEffect(new CrisisEffect { id = "yakit", title = "Akaryakıt zammı", motorOnly = true,
-                                                 online = 0.8f, moraleDaily = -0.03f, offlineReason = "Benzin pahalı, bugün az çalışıyor" }, 21)));
+                .Add(Dil.L("Bir şey yapma (3 hafta: daha az çalışırlar, moral düşer)"), () =>
+                    AddEffect(new CrisisEffect { id = "yakit", title = Dil.L("Akaryakıt zammı"), motorOnly = true,
+                                                 online = 0.8f, moraleDaily = -0.03f, offlineReason = Dil.L("Benzin pahalı, bugün az çalışıyor") }, 21)));
         }
 
         void Heatwave()
@@ -505,18 +505,18 @@ namespace KuryeTycoon
             lastHeatDay = Day;
             Telemetry.Add("Kriz: sıcak dalgası");
             long kits = Round1000(Couriers.Count * 6000f);
-            EventManager.I.Push(new GameEvent("Sıcak dalgası",
-                    "5 gün boyunca 35°C üstü bekleniyor. İçecek ve dondurma siparişleri artacak (+%15), " +
-                    "açıkta çalışan kuryeler çok daha çabuk yorulacak.")
-                .Add($"Su ve soğutma paketi dağıt (−{Ft(kits)}, yorulma +%15)", () =>
+            EventManager.I.Push(new GameEvent(Dil.L("Sıcak dalgası"),
+                    Dil.L("5 gün boyunca 35°C üstü bekleniyor. İçecek ve dondurma siparişleri artacak (+%15), ") +
+                    Dil.L("açıkta çalışan kuryeler çok daha çabuk yorulacak."))
+                .Add(Dil.F("Su ve soğutma paketi dağıt (−{0}, yorulma +%15)", Ft(kits)), () =>
                 {
-                    EconomyManager.I.Spend(kits, "Sıcak dalgası: su ve soğutma paketleri", ExpenseCategory.Ekipman);
-                    AddEffect(new CrisisEffect { id = "sicak", title = "Sıcak dalgası (soğutma paketi var)", demand = 1.15f, fatigue = 1.15f }, 5);
+                    EconomyManager.I.Spend(kits, Dil.L("Sıcak dalgası: su ve soğutma paketleri"), ExpenseCategory.Ekipman);
+                    AddEffect(new CrisisEffect { id = "sicak", title = Dil.L("Sıcak dalgası (soğutma paketi var)"), demand = 1.15f, fatigue = 1.15f }, 5);
                 })
-                .Add("Sıcak primi: 5 gün ücretler +%8 (daha çok kurye çıkar)", () =>
-                    AddEffect(new CrisisEffect { id = "sicak", title = "Sıcak dalgası (sıcak primi)", demand = 1.15f, fatigue = 1.3f, online = 1.1f, pay = 1.08f }, 5))
-                .Add("Bir şey yapma (yorulma +%50, moral düşer)", () =>
-                    AddEffect(new CrisisEffect { id = "sicak", title = "Sıcak dalgası", demand = 1.15f, fatigue = 1.5f, moraleDaily = -0.02f }, 5)));
+                .Add(Dil.L("Sıcak primi: 5 gün ücretler +%8 (daha çok kurye çıkar)"), () =>
+                    AddEffect(new CrisisEffect { id = "sicak", title = Dil.L("Sıcak dalgası (sıcak primi)"), demand = 1.15f, fatigue = 1.3f, online = 1.1f, pay = 1.08f }, 5))
+                .Add(Dil.L("Bir şey yapma (yorulma +%50, moral düşer)"), () =>
+                    AddEffect(new CrisisEffect { id = "sicak", title = Dil.L("Sıcak dalgası"), demand = 1.15f, fatigue = 1.5f, moraleDaily = -0.02f }, 5)));
         }
 
         /// <summary>35. gün: yasa 10 gün sonra yürürlüğe giriyor (hazırlanmak için).</summary>
@@ -525,13 +525,13 @@ namespace KuryeTycoon
             lawAnnounced = true;
             Telemetry.Add("Kriz: platform yasası duyurusu");
             int n = Couriers.Count, tam = TamZamanliSayisi();
-            EventManager.I.Push(new GameEvent("Platform yasası geliyor",
-                "AB'nin platform çalışması direktifi (2024/2831) ülkelerin kendi yasalarına aktarılıyor; ülkedeki düzenleme " +
-                $"{YasaGunu - YasaDuyuruGunu} gün sonra yürürlüğe giriyor. Uygulama ve algoritmayla yönetilen kurye, aksi kanıtlanana kadar " +
-                "çalışan sayılacak; algoritmanın nasıl iş dağıttığı da kuryelere açıklanmak zorunda.\n\n" +
-                $"Şu an {n} kuryenden {tam}'i günde ortalama {TamZamanSaat:0} saatten fazla çevrimiçi: yasa en çok bunları ilgilendiriyor. " +
-                "Karar günü üç yol olacak: hepsini çalışan yapmak, sadece tam zamanlıları çalışan yapmak (karma model) ya da serbest " +
-                "kalıp denetim riskini göze almak."));
+            EventManager.I.Push(new GameEvent(Dil.L("Platform yasası geliyor"),
+                Dil.L("AB'nin platform çalışması direktifi (2024/2831) ülkelerin kendi yasalarına aktarılıyor; ülkedeki düzenleme ") +
+                Dil.F("{0} gün sonra yürürlüğe giriyor. Uygulama ve algoritmayla yönetilen kurye, aksi kanıtlanana kadar ", YasaGunu - YasaDuyuruGunu) +
+                Dil.L("çalışan sayılacak; algoritmanın nasıl iş dağıttığı da kuryelere açıklanmak zorunda.\n\n") +
+                Dil.F("Şu an {0} kuryenden {1}'i günde ortalama {2:0} saatten fazla çevrimiçi: yasa en çok bunları ilgilendiriyor. ", n, tam, TamZamanSaat) +
+                Dil.L("Karar günü üç yol olacak: hepsini çalışan yapmak, sadece tam zamanlıları çalışan yapmak (karma model) ya da serbest ") +
+                Dil.L("kalıp denetim riskini göze almak.")));
         }
 
         void PlatformLaw()
@@ -546,39 +546,39 @@ namespace KuryeTycoon
             float risk = SerbestDenetimIhtimali();
             long fine = DenetimCezasi();
             long lawyer = Round1000(Mathf.Max(1500000f, AvgDailyIncome() * 0.5f));
-            var ev = new GameEvent("Platform Çalışanları Yasası",
-                "AB'nin platform çalışması direktifi ülkede yürürlüğe girdi: uygulama ve algoritmayla yönetilen kuryeler " +
-                "artık çalışan sayılabilir. Şirketin kurye modelini seçmesi gerekiyor. Bu karar kalıcıdır.\n\n" +
-                $"• Hepsi çalışan: kurye hakedişlerinin %{EmployeeCostShare * 100f:0}'i kadar işveren maliyeti + kurye başına günde {Ft(EmployeeDailyFixed)} " +
-                $"(şu an {n} kurye → günde ~{Ft(daily)}). Moral artar, kurye işi zor bırakır, rakip kuryelerini ayartamaz, grev ihtimali düşer.\n" +
-                $"• Karma model: günde {TamZamanSaat:0} saatten fazla çalışan {tam} tam zamanlı kurye çalışan olur (günde ~{Ft(karmaGunluk)}), " +
-                $"yarı zamanlılar serbest kalır (ayda {Ft(karmaAylik)} uyum gideri). Her ay başında yeni tam zamanlılar da çalışan olur. " +
-                "Çalışan kuryeler daha mutlu ve sadık; diğerleri eskisi gibi.\n" +
-                $"• Hepsi serbest: her ay {Ft(monthly)} hukuki uyum gideri ve her ay %{risk * 100f:0} ihtimalle ~{Ft(fine)} denetim cezası " +
-                $"(tam zamanlı kurye çoğaldıkça risk ve ceza artar: serbest tutulan her tam zamanlı kurye için {Ft(KuryeBasiCeza)} geriye dönük prim ve ceza).");
-            ev.Add($"Bütün kuryeleri çalışan statüsüne al (günde ~{Ft(daily)})", () =>
+            var ev = new GameEvent(Dil.L("Platform Çalışanları Yasası"),
+                Dil.L("AB'nin platform çalışması direktifi ülkede yürürlüğe girdi: uygulama ve algoritmayla yönetilen kuryeler ") +
+                Dil.L("artık çalışan sayılabilir. Şirketin kurye modelini seçmesi gerekiyor. Bu karar kalıcıdır.\n\n") +
+                Dil.F("• Hepsi çalışan: kurye hakedişlerinin %{0:0}'i kadar işveren maliyeti + kurye başına günde {1} ", EmployeeCostShare * 100f, Ft(EmployeeDailyFixed)) +
+                Dil.F("(şu an {0} kurye → günde ~{1}). Moral artar, kurye işi zor bırakır, rakip kuryelerini ayartamaz, grev ihtimali düşer.\n", n, Ft(daily)) +
+                Dil.F("• Karma model: günde {0:0} saatten fazla çalışan {1} tam zamanlı kurye çalışan olur (günde ~{2}), ", TamZamanSaat, tam, Ft(karmaGunluk)) +
+                Dil.F("yarı zamanlılar serbest kalır (ayda {0} uyum gideri). Her ay başında yeni tam zamanlılar da çalışan olur. ", Ft(karmaAylik)) +
+                Dil.L("Çalışan kuryeler daha mutlu ve sadık; diğerleri eskisi gibi.\n") +
+                Dil.F("• Hepsi serbest: her ay {0} hukuki uyum gideri ve her ay %{1:0} ihtimalle ~{2} denetim cezası ", Ft(monthly), risk * 100f, Ft(fine)) +
+                Dil.F("(tam zamanlı kurye çoğaldıkça risk ve ceza artar: serbest tutulan her tam zamanlı kurye için {0} geriye dönük prim ve ceza).", Ft(KuryeBasiCeza)));
+            ev.Add(Dil.F("Bütün kuryeleri çalışan statüsüne al (günde ~{0})", Ft(daily)), () =>
             {
                 lawStage = 2; employees = true; karma = false;
                 AddMorale(0.15f);
-                EventManager.I.Notify("Kuryelerin artık çalışan statüsünde. Günlük işveren maliyeti giderlerde 'Personel maaşları' altında.");
+                EventManager.I.Notify(Dil.L("Kuryelerin artık çalışan statüsünde. Günlük işveren maliyeti giderlerde 'Personel maaşları' altında."));
             });
-            ev.Add($"Karma model: {tam} tam zamanlı kuryeyi çalışan yap (günde ~{Ft(karmaGunluk)}, ayda {Ft(karmaAylik)} uyum)", () =>
+            ev.Add(Dil.F("Karma model: {0} tam zamanlı kuryeyi çalışan yap (günde ~{1}, ayda {2} uyum)", tam, Ft(karmaGunluk), Ft(karmaAylik)), () =>
             {
                 lawStage = 2; employees = false; karma = true; lawMonthlyFee = 0;
                 foreach (var c in Couriers)
                     if (TamZamanli(c)) { c.calisan = true; c.morale = Mathf.Min(1f, c.morale + 0.12f); }
                 Telemetry.Add("Platform yasası: karma model");
-                EventManager.I.Notify($"Karma model: {CalisanSayisi()} tam zamanlı kurye çalışan statüsüne geçti. Yarı zamanlılar serbest kaldı.");
+                EventManager.I.Notify(Dil.F("Karma model: {0} tam zamanlı kurye çalışan statüsüne geçti. Yarı zamanlılar serbest kaldı.", CalisanSayisi()));
             });
-            ev.Add($"Serbest çalışan kalsın (her ay −{Ft(monthly)}, denetim riski %{risk * 100f:0})", () =>
+            ev.Add(Dil.F("Serbest çalışan kalsın (her ay −{0}, denetim riski %{1:0})", Ft(monthly), risk * 100f), () =>
             {
                 lawStage = 2; employees = false; karma = false; lawMonthlyFee = monthly;
                 AddMorale(-0.04f);
             });
             if (lawStage == 0)
-                ev.Add($"Avukat tut, kararı 90 gün ertele (−{Ft(lawyer)})", () =>
+                ev.Add(Dil.F("Avukat tut, kararı 90 gün ertele (−{0})", Ft(lawyer)), () =>
                 {
-                    EconomyManager.I.Spend(lawyer, "Platform yasası: hukuk danışmanlığı", ExpenseCategory.Diger);
+                    EconomyManager.I.Spend(lawyer, Dil.L("Platform yasası: hukuk danışmanlığı"), ExpenseCategory.Diger);
                     lawStage = 1; lawDecisionDay = Day + 90;
                 });
             EventManager.I.Push(ev);
@@ -590,14 +590,14 @@ namespace KuryeTycoon
             get
             {
                 var parts = new List<string>();
-                foreach (var e in Effects) parts.Add($"{e.title} ({DaysLeft(e)} gün): {EffectText(e)}");
-                if (OrdersBlocked) parts.Add($"Uygulama çökmüş: {OutageMinutesLeft:0} dk daha sipariş yok");
-                parts.Add(employees ? "Kurye modeli: çalışan statüsü" :
-                          karma ? $"Kurye modeli: karma ({CalisanSayisi()} çalışan, {Couriers.Count - CalisanSayisi()} serbest)" :
-                          lawStage == 2 ? $"Kurye modeli: serbest çalışan (aylık uyum {Ft(lawMonthlyFee)})" :
-                          lawStage == 1 ? $"Platform yasası ertelendi ({GameClock.I.DateOf(lawDecisionDay)})" : "Kurye modeli: serbest çalışan");
-                parts.Add(serverUpgraded ? "Sunucu: yedekli" : "Sunucu: tek");
-                parts.Add($"Sonraki kriz en erken: {GameClock.I.DateOf(nextCrisisDay)}");
+                foreach (var e in Effects) parts.Add(Dil.F("{0} ({1} gün): {2}", e.title, DaysLeft(e), EffectText(e)));
+                if (OrdersBlocked) parts.Add(Dil.F("Uygulama çökmüş: {0:0} dk daha sipariş yok", OutageMinutesLeft));
+                parts.Add(employees ? Dil.L("Kurye modeli: çalışan statüsü") :
+                          karma ? Dil.F("Kurye modeli: karma ({0} çalışan, {1} serbest)", CalisanSayisi(), Couriers.Count - CalisanSayisi()) :
+                          lawStage == 2 ? Dil.F("Kurye modeli: serbest çalışan (aylık uyum {0})", Ft(lawMonthlyFee)) :
+                          lawStage == 1 ? Dil.F("Platform yasası ertelendi ({0})", GameClock.I.DateOf(lawDecisionDay)) : Dil.L("Kurye modeli: serbest çalışan"));
+                parts.Add(serverUpgraded ? Dil.L("Sunucu: yedekli") : Dil.L("Sunucu: tek"));
+                parts.Add(Dil.F("Sonraki kriz en erken: {0}", GameClock.I.DateOf(nextCrisisDay)));
                 return string.Join("\n", parts);
             }
         }

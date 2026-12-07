@@ -33,11 +33,11 @@ namespace KuryeTycoon
         public int ToplamKacan { get; private set; }
         int sayac, sonUretimGunu = -1;
 
-        static readonly string[] OfisAdlari =
-        {
-            "Bir yazılım şirketi", "Belediye binası", "Banka şubesi", "Bir okulun öğretmenler odası", "Hastane personeli",
-            "Avukatlık bürosu", "Reklam ajansı", "Üniversite bölümü", "Lojistik firması", "Mimarlık ofisi",
-        };
+        static string[] _OfisAdlari_d; static int _OfisAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] OfisAdlari => Dil.Kur(ref _OfisAdlari_d, ref _OfisAdlari_s, () => new string[] {
+            Dil.L("Bir yazılım şirketi"), Dil.L("Belediye binası"), Dil.L("Banka şubesi"), Dil.L("Bir okulun öğretmenler odası"), Dil.L("Hastane personeli"),
+            Dil.L("Avukatlık bürosu"), Dil.L("Reklam ajansı"), Dil.L("Üniversite bölümü"), Dil.L("Lojistik firması"), Dil.L("Mimarlık ofisi"),
+        });
 
         void Awake() { I = this; }
 
@@ -77,9 +77,9 @@ namespace KuryeTycoon
                 {
                     t.siparisVerildi = true;
                     t.siparis = OrderManager.I.OzelSiparis(t.dukkan, t.ofis, t.sepet, t.kg, t.ucret, t.teslimAt - 20f, t.teslimAt + 5f,
-                        $"{t.ofisAdi}: {t.kisi} kişilik öğle yemeği. Resepsiyona, saatinde.");
-                    EventManager.I.Notify($"Kurumsal sipariş hazırlanıyor: {t.ofisAdi}, {t.kisi} kişi, {t.dukkan.Name} · teslim {Saat(t.teslimAt)}. " +
-                                          (KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering, true) == 0 ? "Dikkat: çevrimiçi catering eğitimli kurye yok!" : ""));
+                        Dil.F("{0}: {1} kişilik öğle yemeği. Resepsiyona, saatinde.", t.ofisAdi, t.kisi));
+                    EventManager.I.Notify(Dil.F("Kurumsal sipariş hazırlanıyor: {0}, {1} kişi, {2} · teslim {3}. ", t.ofisAdi, t.kisi, t.dukkan.Name, Saat(t.teslimAt)) +
+                                          (KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering, true) == 0 ? Dil.L("Dikkat: çevrimiçi catering eğitimli kurye yok!") : ""));
                 }
             }
         }
@@ -132,8 +132,8 @@ namespace KuryeTycoon
                 };
                 if (t.sonKabul <= now) continue;
                 Teklifler.Add(t);
-                EventManager.I.Notify($"Kurumsal sipariş teklifi: {t.ofisAdi}, {kisi} kişilik öğle yemeği ({dukkan.Name}), teslim {Saat(teslim)}. " +
-                                      $"Teslimat ücreti {Ft(ucret)} + zamanında prim {Ft(t.odul)}. Siparişler penceresinden kabul et.");
+                EventManager.I.Notify(Dil.F("Kurumsal sipariş teklifi: {0}, {1} kişilik öğle yemeği ({2}), teslim {3}. ", t.ofisAdi, kisi, dukkan.Name, Saat(teslim)) +
+                                      Dil.F("Teslimat ücreti {0} + zamanında prim {1}. Siparişler penceresinden kabul et.", Ft(ucret), Ft(t.odul)));
             }
         }
 
@@ -142,8 +142,8 @@ namespace KuryeTycoon
             if (t == null || t.bitti || t.kabul) return;
             t.kabul = true;
             int egitimli = KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering);
-            EventManager.I.Notify($"Kurumsal sipariş kabul edildi: {t.ofisAdi}, teslim {Saat(t.teslimAt)}." +
-                                  (egitimli == 0 ? " Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim." : ""));
+            EventManager.I.Notify(Dil.F("Kurumsal sipariş kabul edildi: {0}, teslim {1}.", t.ofisAdi, Saat(t.teslimAt)) +
+                                  (egitimli == 0 ? Dil.L(" Catering eğitimli (motorlu/arabalı) kuryen yok: Kuryeler > kart > Eğitim.") : ""));
         }
 
         public void Reddet(Teklif t)
@@ -168,12 +168,12 @@ namespace KuryeTycoon
             if (gecikme <= 0f)
             {
                 t.basarili = true;
-                EconomyManager.I.AddIncome(t.odul, $"Kurumsal sipariş primi ({t.ofisAdi})");
+                EconomyManager.I.AddIncome(t.odul, Dil.F("Kurumsal sipariş primi ({0})", t.ofisAdi));
                 Itibar.Olay(0.03f);
                 RivalCompany.AddSatisfaction(t.dukkan, 6f);
-                EventManager.I.Notify($"Kurumsal sipariş zamanında teslim edildi: {t.ofisAdi} memnun. Prim {Ft(t.odul)}.");
+                EventManager.I.Notify(Dil.F("Kurumsal sipariş zamanında teslim edildi: {0} memnun. Prim {1}.", t.ofisAdi, Ft(t.odul)));
             }
-            else EventManager.I.Notify($"Kurumsal sipariş {gecikme:0} dk geç teslim edildi: {t.ofisAdi} primi ödemedi.");
+            else EventManager.I.Notify(Dil.F("Kurumsal sipariş {0:0} dk geç teslim edildi: {1} primi ödemedi.", gecikme, t.ofisAdi));
         }
 
         /// <summary>OrderManager: kurumsal sipariş teslim saatini geçti, kaçtı.</summary>
@@ -185,7 +185,7 @@ namespace KuryeTycoon
             ToplamKacan++;
             Itibar.Olay(-0.08f);
             RivalCompany.AddSatisfaction(t.dukkan, -12f);
-            EventManager.I.Notify($"Kurumsal sipariş teslim edilemedi: {t.ofisAdi} {t.kisi} kişiyle aç kaldı. İtibar ve {t.dukkan.Name} memnuniyeti düştü.");
+            EventManager.I.Notify(Dil.F("Kurumsal sipariş teslim edilemedi: {0} {1} kişiyle aç kaldı. İtibar ve {2} memnuniyeti düştü.", t.ofisAdi, t.kisi, t.dukkan.Name));
         }
 
         public static string SaatYazi(float dk) => Saat(dk);

@@ -27,7 +27,7 @@ namespace KuryeTycoon
         public bool ArGeDugumu => arge != null || argeMerkez;
 
         public string Ad => buyuk ? UpgradeManager.Def(kind).name
-                          : argeMerkez ? "Ar-Ge laboratuvarı"
+                          : argeMerkez ? Dil.L("Ar-Ge laboratuvarı")
                           : arge != null ? (ArGe.Bul(arge)?.ad ?? arge) : ad;
     }
 
@@ -43,7 +43,8 @@ namespace KuryeTycoon
     {
         public const string Merkez = "merkez";
         public const string ArGeLab = "arge";
-        public static readonly string[] DalAdlari = { "Operasyon", "Kurye", "Müşteri ve dükkan", "Yeni iş kolları", "Ar-Ge" };
+        static string[] _DalAdlari_d; static int _DalAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] DalAdlari => Dil.Kur(ref _DalAdlari_d, ref _DalAdlari_s, () => new string[] { Dil.L("Operasyon"), Dil.L("Kurye"), Dil.L("Müşteri ve dükkan"), Dil.L("Yeni iş kolları"), "Ar-Ge" });
         public static readonly Color[] DalRenkleri =
         {
             new Color32(76, 195, 255, 255), new Color32(126, 217, 87, 255), new Color32(255, 180, 84, 255), new Color32(232, 138, 210, 255),
@@ -72,38 +73,38 @@ namespace KuryeTycoon
             // Operasyon (yukarı)
             B("dispatcher", UpgradeKind.Dispatcher, null, 0, -140, 0, Icons.Kind.Chart);
             B("otomasyon", UpgradeKind.Otomasyon, "dispatcher", -130, -240, 0, Icons.Kind.Settings);
-            K("k_senyokken", "+2 saat sen yokken", BonusTip.SenYokken, 2f, 100000, "otomasyon", -250, -320, 0, Icons.Kind.Clock);
-            K("k_siparis1", "+%3 sipariş", BonusTip.Siparis, 0.03f, 60000, "dispatcher", 0, -280, 0, Icons.Kind.Orders);
+            K("k_senyokken", Dil.L("+2 saat sen yokken"), BonusTip.SenYokken, 2f, 100000, "otomasyon", -250, -320, 0, Icons.Kind.Clock);
+            K("k_siparis1", Dil.L("+%3 sipariş"), BonusTip.Siparis, 0.03f, 60000, "dispatcher", 0, -280, 0, Icons.Kind.Orders);
             B("hub", UpgradeKind.Hub, "dispatcher", 130, -240, 0, Icons.Kind.Shops);
             B("robot", UpgradeKind.Robot, "hub", 220, -360, 0, Icons.Kind.Equipment);
-            K("k_komisyon1", "+%2 komisyon", BonusTip.Komisyon, 0.02f, 400000, "hub", 80, -380, 0, Icons.Kind.Coins);
+            K("k_komisyon1", Dil.L("+%2 komisyon"), BonusTip.Komisyon, 0.02f, 400000, "hub", 80, -380, 0, Icons.Kind.Coins);
             B("platform", UpgradeKind.Platform, null, 200, -110, 0, Icons.Kind.Couriers);
-            K("k_basvuru1", "+%5 kurye başvurusu", BonusTip.Basvuru, 0.05f, 60000, "platform", 330, -180, 0, Icons.Kind.Hiring);
+            K("k_basvuru1", Dil.L("+%5 kurye başvurusu"), BonusTip.Basvuru, 0.05f, 60000, "platform", 330, -180, 0, Icons.Kind.Hiring);
             // Kurye (sola)
             B("dinlenme", UpgradeKind.Dinlenme, null, -150, 0, 1, Icons.Kind.Heart);
             B("uygulama", UpgradeKind.Uygulama, "dinlenme", -280, -80, 1, Icons.Kind.Phone);
-            K("k_hiz1", "+%2 kurye hızı", BonusTip.Hiz, 0.02f, 80000, "uygulama", -400, -160, 1, Icons.Kind.Bolt);
+            K("k_hiz1", Dil.L("+%2 kurye hızı"), BonusTip.Hiz, 0.02f, 80000, "uygulama", -400, -160, 1, Icons.Kind.Bolt);
             B("efilo", UpgradeKind.EFilo, "uygulama", -420, -40, 1, Icons.Kind.Bike);
             B("kargobisiklet", UpgradeKind.KargoBisikleti, "efilo", -560, -90, 1, Icons.Kind.Scooter);
-            K("k_hiz2", "+%2 kurye hızı", BonusTip.Hiz, 0.02f, 500000, "efilo", -550, 40, 1, Icons.Kind.Bolt);
+            K("k_hiz2", Dil.L("+%2 kurye hızı"), BonusTip.Hiz, 0.02f, 500000, "efilo", -550, 40, 1, Icons.Kind.Bolt);
             B("akademi", UpgradeKind.Akademi, "dinlenme", -280, 90, 1, Icons.Kind.Star);
-            K("k_moral", "+3 puan moral", BonusTip.Moral, 0.03f, 50000, "akademi", -410, 120, 1, Icons.Kind.Smile);
-            K("k_basvuru2", "+%8 kurye başvurusu", BonusTip.Basvuru, 0.08f, 150000, "akademi", -350, 210, 1, Icons.Kind.Hiring);
+            K("k_moral", Dil.L("+3 puan moral"), BonusTip.Moral, 0.03f, 50000, "akademi", -410, 120, 1, Icons.Kind.Smile);
+            K("k_basvuru2", Dil.L("+%8 kurye başvurusu"), BonusTip.Basvuru, 0.08f, 150000, "akademi", -350, 210, 1, Icons.Kind.Hiring);
             B("bakim", UpgradeKind.Bakim, "dinlenme", -160, 170, 1, Icons.Kind.Equipment);
             if (Sade.Hijyen) B("hijyen", UpgradeKind.Hijyen, "bakim", -230, 290, 1, Icons.Kind.Basket);
             // Müşteri ve dükkan (sağa)
             B("restoran", UpgradeKind.Restoran, null, 150, 0, 2, Icons.Kind.Shops);
-            K("k_komisyon2", "+%2 komisyon", BonusTip.Komisyon, 0.02f, 100000, "restoran", 270, -60, 2, Icons.Kind.Coins);
+            K("k_komisyon2", Dil.L("+%2 komisyon"), BonusTip.Komisyon, 0.02f, 100000, "restoran", 270, -60, 2, Icons.Kind.Coins);
             B("adres", UpgradeKind.Adres, "restoran", 300, 50, 2, Icons.Kind.Flag);
             B("dolap", UpgradeKind.PaketDolabi, "adres", 450, 20, 2, Icons.Kind.Basket);
-            K("k_siparis2", "+%3 sipariş", BonusTip.Siparis, 0.03f, 600000, "dolap", 580, -40, 2, Icons.Kind.Orders);
-            K("k_komisyon3", "+%2 komisyon", BonusTip.Komisyon, 0.02f, 200000, "adres", 420, 150, 2, Icons.Kind.Coins);
+            K("k_siparis2", Dil.L("+%3 sipariş"), BonusTip.Siparis, 0.03f, 600000, "dolap", 580, -40, 2, Icons.Kind.Orders);
+            K("k_komisyon3", Dil.L("+%2 komisyon"), BonusTip.Komisyon, 0.02f, 200000, "adres", 420, 150, 2, Icons.Kind.Coins);
             B("reklam", UpgradeKind.Reklam, null, 150, 150, 2, Icons.Kind.Campaigns);
-            K("k_siparis3", "+%3 sipariş", BonusTip.Siparis, 0.03f, 120000, "reklam", 250, 260, 2, Icons.Kind.Orders);
+            K("k_siparis3", Dil.L("+%3 sipariş"), BonusTip.Siparis, 0.03f, 120000, "reklam", 250, 260, 2, Icons.Kind.Orders);
             // Yeni iş kolları (aşağı)
             B("kargo", UpgradeKind.Kargo, null, 0, 160, 3, Icons.Kind.Car);
             B("isletme", UpgradeKind.Isletme, null, 130, 310, 3, Icons.Kind.Basket);
-            K("k_komisyon4", "+%2 komisyon", BonusTip.Komisyon, 0.02f, 300000, "kargo", 0, 290, 3, Icons.Kind.Coins);
+            K("k_komisyon4", Dil.L("+%2 komisyon"), BonusTip.Komisyon, 0.02f, 300000, "kargo", 0, 290, 3, Icons.Kind.Coins);
             // Ar-Ge (en aşağıda; u71): laboratuvar baştan açık, projeler ön koşul sırasıyla. Çizgi ilk ön koşula gider;
             // birden çok ön koşulu olan projenin (drone, drone filosu) öteki koşulu bilgi kutusunda yazar ve ArGe kuralı uygular.
             Ekle(new AgacDugum { id = ArGeLab, argeMerkez = true, konum = new Vector2(-260, 440), dal = 4, simge = Icons.Kind.Upgrades });
@@ -156,7 +157,7 @@ namespace KuryeTycoon
             if (hedefSeviye != 1) return "";
             var d = Bul(k);
             if (d == null || d.ust == null || Sahip(d.ust)) return "";
-            return $"önce ağaçta \"{Bul(d.ust).Ad}\" al";
+            return Dil.F("önce ağaçta \"{0}\" al", Bul(d.ust).Ad);
         }
 
         // ------------------------------------------------------------------ küçük düğümler
@@ -179,18 +180,18 @@ namespace KuryeTycoon
         public static string KucukEngeli(AgacDugum d)
         {
             if (d == null || d.buyuk) return "";
-            if (d.ArGeDugumu) return "Ar-Ge projesi";   // küçük bonus değil (ArGe.Engel)
-            if (alinan.Contains(d.id)) return "alındı";
-            if (!Acik(d)) return $"önce \"{Bul(d.ust).Ad}\" al";
+            if (d.ArGeDugumu) return Dil.L("Ar-Ge projesi");   // küçük bonus değil (ArGe.Engel)
+            if (alinan.Contains(d.id)) return Dil.L("alındı");
+            if (!Acik(d)) return Dil.F("önce \"{0}\" al", Bul(d.ust).Ad);
             return "";
         }
 
         public static bool KucukAl(AgacDugum d)
         {
             if (KucukEngeli(d).Length > 0) return false;
-            if (!EconomyManager.I.TrySpendYatirim(d.bedel, $"Gelişim ağacı: {d.ad}", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(d.bedel, Dil.F("Gelişim ağacı: {0}", d.ad), ExpenseCategory.Gelistirme)) return false;
             alinan.Add(d.id);
-            EventManager.I.Notify($"Gelişim ağacı: {d.ad} alındı (kalıcı).");
+            EventManager.I.Notify(Dil.F("Gelişim ağacı: {0} alındı (kalıcı).", d.ad));
             return true;
         }
 

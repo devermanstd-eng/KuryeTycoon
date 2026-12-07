@@ -52,6 +52,6 @@ namespace KuryeTycoon
 
         /// <summary>Bahşiş haberinde neden ("villadan", "ücra evden"); normal muhitte boş.</summary>
         public static string Neden(Vector2Int t) =>
-            Of(t) == Tur.Zengin ? " (villa muhiti)" : Of(t) == Tur.Ucra ? " (ücra ev)" : "";
+            Of(t) == Tur.Zengin ? Dil.L(" (villa muhiti)") : Of(t) == Tur.Ucra ? Dil.L(" (ücra ev)") : "";
     }
 }

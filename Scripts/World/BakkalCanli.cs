@@ -729,7 +729,8 @@ namespace KuryeTycoon
         };
         static readonly float[] BakisYaw = { 150f, 49f, -90f, 10f };      // Kasa: (3,5; 1,7) noktasına, yani tezgâha bakar
         static readonly float[] BakisPitch = { -6f, -12f, -9f, -4f };
-        public static readonly string[] BakisAd = { "Giriş", "Kasa", "Raflar", "Soğutucular" };
+        static string[] _BakisAd_d; static int _BakisAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] BakisAd => Dil.Kur(ref _BakisAd_d, ref _BakisAd_s, () => new string[] { Dil.L("Giriş"), Dil.L("Kasa"), Dil.L("Raflar"), Dil.L("Soğutucular") });
         int bakis;
         float bakisYaw, bakisPitch;
         Light icIsik;

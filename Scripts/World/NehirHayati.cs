@@ -350,7 +350,7 @@ namespace KuryeTycoon
                     }
                 }
             foreach (var kv in malzeme)
-                AtolyeBirlestirici.Kur(transform, "Sazlık · " + kv.Key.name, kv.Key, kv.Value, SazOlcek, false);
+                AtolyeBirlestirici.Kur(transform, Dil.L("Sazlık · ") + kv.Key.name, kv.Key, kv.Value, SazOlcek, false);
             AtolyeBirlestirici.Bosalt();
         }
 
@@ -395,7 +395,7 @@ namespace KuryeTycoon
                     }
                 }
             if (v.Count == 0) return;
-            var m = new Mesh { name = "Sazlik", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var m = new Mesh { name = Dil.L("Sazlik"), indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             m.SetVertices(v);
             m.SetTriangles(tr, 0);
             m.RecalculateNormals();

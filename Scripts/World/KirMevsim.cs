@@ -10,7 +10,8 @@ namespace KuryeTycoon
     public static class KirDurum
     {
         public const int Taze = 0, Yaz = 1, Kurak = 2, Sonbahar = 3, Kis = 4;
-        public static readonly string[] Adlar = { "taze", "yaz", "kurak", "sonbahar", "kış" };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("taze"), Dil.L("yaz"), Dil.L("kurak"), Dil.L("sonbahar"), Dil.L("kış") });
 
         // (ay, 0 = 1 Ocak … 12 = yıl sonu; durum)
         static readonly (float ay, int durum)[] Anahtar =

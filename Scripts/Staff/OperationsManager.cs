@@ -65,15 +65,15 @@ namespace KuryeTycoon
             EquipmentKind.Kask, EquipmentKind.TermalCanta, EquipmentKind.Powerbank
         };
 
-        static readonly string[] Notes =
-        {
-            "Bir lojistik firmasında depo ve filo işlerine baktım.",
-            "Eskiden kuryeydim, neyin eksik olduğunu yoldan bilirim.",
-            "Tedarikçilerle pazarlık etmeyi severim.",
-            "Excel'siz yaşayamam, her kuruşu takip ederim.",
-            "İlk işim olacak ama düzenli biriyimdir.",
-            "Bir yemek zincirinde vardiya müdürlüğü yaptım."
-        };
+        static string[] _Notes_d; static int _Notes_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Notes => Dil.Kur(ref _Notes_d, ref _Notes_s, () => new string[] {
+            Dil.L("Bir lojistik firmasında depo ve filo işlerine baktım."),
+            Dil.L("Eskiden kuryeydim, neyin eksik olduğunu yoldan bilirim."),
+            Dil.L("Tedarikçilerle pazarlık etmeyi severim."),
+            Dil.L("Excel'siz yaşayamam, her kuruşu takip ederim."),
+            Dil.L("İlk işim olacak ama düzenli biriyimdir."),
+            Dil.L("Bir yemek zincirinde vardiya müdürlüğü yaptım.")
+        });
 
         static string Ft(long v) => GameData.Ft(v);
 
@@ -126,7 +126,7 @@ namespace KuryeTycoon
         /// <summary>Başvuruyu reddet; yerine ertesi gün yenisi gelir.</summary>
         public void Reject(OpsPerson c)
         {
-            if (Candidates.Remove(c)) EventManager.I.Notify($"{c.name} adlı adayın operasyon sorumluluğu başvurusu reddedildi.");
+            if (Candidates.Remove(c)) EventManager.I.Notify(Dil.F("{0} adlı adayın operasyon sorumluluğu başvurusu reddedildi.", c.name));
         }
 
         public void Hire(OpsPerson c)
@@ -135,8 +135,8 @@ namespace KuryeTycoon
             c.daysEmployedThisMonth = 0;
             Manager = c;
             lastPassDay = -1; // saat 09:00'u geçtiyse bugünkü işlere hemen bakar
-            EventManager.I.Notify($"{c.name} operasyon sorumlusu olarak işe başladı (maaş {Ft(c.monthlySalary)}/ay). " +
-                                  "Her sabah 09:00'da kuryelerin eksiklerine bakacak.");
+            EventManager.I.Notify(Dil.F("{0} operasyon sorumlusu olarak işe başladı (maaş {1}/ay). ", c.name, Ft(c.monthlySalary)) +
+                                  Dil.L("Her sabah 09:00'da kuryelerin eksiklerine bakacak."));
         }
 
         /// <summary>İşten çıkarırken o ay çalıştığı günlerin maaşı hemen ödenir.</summary>
@@ -146,8 +146,8 @@ namespace KuryeTycoon
             var m = Manager;
             Manager = null;
             long due = Prorated(m, GameClock.I.DaysInMonth);
-            if (due > 0) EconomyManager.I.Spend(due, $"Son maaş: {m.name} (operasyon)", ExpenseCategory.Maas);
-            EventManager.I.Notify($"{m.name} operasyon sorumluluğundan ayrıldı (son maaşı {Ft(due)}).");
+            if (due > 0) EconomyManager.I.Spend(due, Dil.F("Son maaş: {0} (operasyon)", m.name), ExpenseCategory.Maas);
+            EventManager.I.Notify(Dil.F("{0} operasyon sorumluluğundan ayrıldı (son maaşı {1}).", m.name, Ft(due)));
         }
 
         static long Prorated(OpsPerson m, int daysInMonth) =>
@@ -175,8 +175,8 @@ namespace KuryeTycoon
             long pay = Prorated(Manager, md[prevMonth]);
             Manager.daysEmployedThisMonth = 0;
             if (pay <= 0) return;
-            EconomyManager.I.Spend(pay, $"Operasyon sorumlusu maaşı ({Manager.name})", ExpenseCategory.Maas);
-            EventManager.I.Notify($"Operasyon sorumlusuna aylık maaş ödendi: {Ft(pay)}.");
+            EconomyManager.I.Spend(pay, Dil.F("Operasyon sorumlusu maaşı ({0})", Manager.name), ExpenseCategory.Maas);
+            EventManager.I.Notify(Dil.F("Operasyon sorumlusuna aylık maaş ödendi: {0}.", Ft(pay)));
         }
 
         // ---------- Günlük iş ----------
@@ -217,7 +217,7 @@ namespace KuryeTycoon
             if (Random.value > Reliability)
             {
                 dayPostponed = true;
-                lastPassSummary = $"{GameClock.I.DayName}: ekipman işlerini erteledi.";
+                lastPassSummary = Dil.F("{0}: ekipman işlerini erteledi.", GameClock.I.DayName);
                 return;
             }
 
@@ -248,11 +248,11 @@ namespace KuryeTycoon
             dayAccepted += accepted;
             dayBags += bags;
             lastPassSummary = offers == 0 && bags == 0
-                ? $"{GameClock.I.DayName}: yapılacak iş yoktu."
-                : $"{GameClock.I.DayName}: {offers} kuryeye ekipman hatırlatıldı" + (bags > 0 ? $", {bags} çanta yenilendi" : "") + ".";
+                ? Dil.F("{0}: yapılacak iş yoktu.", GameClock.I.DayName)
+                : Dil.F("{0}: {1} kuryeye ekipman hatırlatıldı", GameClock.I.DayName, offers) + (bags > 0 ? Dil.F(", {0} çanta yenilendi", bags) : "") + ".";
             if (offers > 0 || bags > 0)
-                EventManager.I.Notify($"Operasyon ({FirstName}): {offers} kuryeye ekipman hatırlattı" +
-                                      (bags > 0 ? $", {bags} çanta yenilendi" : "") + ". Ayrıntı gün sonu raporunda.");
+                EventManager.I.Notify(Dil.F("Operasyon ({0}): {1} kuryeye ekipman hatırlattı", FirstName, offers) +
+                                      (bags > 0 ? Dil.F(", {0} çanta yenilendi", bags) : "") + Dil.L(". Ayrıntı gün sonu raporunda."));
         }
 
         /// <summary>Gün içinde çantası kirlenen kuryeleri uyarır. Yeteneksiz sorumlu bazen fark etmez.</summary>
@@ -269,7 +269,7 @@ namespace KuryeTycoon
                 n++;
             }
             dayWarned += n;
-            if (n > 0) EventManager.I.Notify($"Operasyon ({FirstName}): {n} kuryeyi çanta temizliği için uyardı.");
+            if (n > 0) EventManager.I.Notify(Dil.F("Operasyon ({0}): {1} kuryeyi çanta temizliği için uyardı.", FirstName, n));
         }
 
         // ---------- Kayıt ----------
@@ -306,7 +306,7 @@ namespace KuryeTycoon
             if (HasManager)
             {
                 var parts = new List<string>();
-                if (dayPostponed) parts.Add("bugün ekipman işlerini erteledi");
+                if (dayPostponed) parts.Add(Dil.L("bugün ekipman işlerini erteledi"));
                 if (dayOffers > 0)
                 {
                     string given = "";
@@ -316,20 +316,20 @@ namespace KuryeTycoon
                         foreach (var kv in dayGiven) g.Add($"{GameData.Equip(kv.Key).name} ×{kv.Value}");
                         given = $" ({string.Join(", ", g)})";
                     }
-                    parts.Add($"{dayOffers} teklif, {dayAccepted} kabul{given}");
+                    parts.Add(Dil.F("{0} teklif, {1} kabul{2}", dayOffers, dayAccepted, given));
                 }
                 if (dayRefused.Count > 0)
                 {
                     int shown = Mathf.Min(5, dayRefused.Count);
                     string list = string.Join(", ", dayRefused.GetRange(0, shown));
-                    if (dayRefused.Count > shown) list += $" ve {dayRefused.Count - shown} ret daha";
+                    if (dayRefused.Count > shown) list += Dil.F(" ve {0} ret daha", dayRefused.Count - shown);
                     parts.Add("reddeden: " + list);
                 }
-                if (dayBags > 0) parts.Add($"{dayBags} yıpranmış çanta yenilendi");
-                if (dayWarned > 0) parts.Add($"{dayWarned} kurye çanta temizliği için uyarıldı");
-                if (daySpent > 0) parts.Add($"ekipmana {Ft(daySpent)} (bu ay {Ft(spentThisMonth)} / bütçe {Ft(monthlyBudget)})");
-                if (dayBudgetHit) parts.Add("aylık ekipman bütçesi doldu, bazı teklifler yapılamadı");
-                s = $"Operasyon sorumlusu ({Manager.name}): " + (parts.Count > 0 ? string.Join(" · ", parts) : "bugün yapılacak iş yoktu");
+                if (dayBags > 0) parts.Add(Dil.F("{0} yıpranmış çanta yenilendi", dayBags));
+                if (dayWarned > 0) parts.Add(Dil.F("{0} kurye çanta temizliği için uyarıldı", dayWarned));
+                if (daySpent > 0) parts.Add(Dil.F("ekipmana {0} (bu ay {1} / bütçe {2})", Ft(daySpent), Ft(spentThisMonth), Ft(monthlyBudget)));
+                if (dayBudgetHit) parts.Add(Dil.L("aylık ekipman bütçesi doldu, bazı teklifler yapılamadı"));
+                s = Dil.F("Operasyon sorumlusu ({0}): ", Manager.name) + (parts.Count > 0 ? string.Join(" · ", parts) : Dil.L("bugün yapılacak iş yoktu"));
             }
 
             dayOffers = dayAccepted = dayBags = dayWarned = 0;

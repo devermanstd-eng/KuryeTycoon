@@ -128,7 +128,7 @@ namespace KuryeTycoon
             rewardsPaidThisMonth = 0;
             rewardsClaimedThisMonth = 0;
             if (monthlyChallenge)
-                EventManager.I.Notify($"{GameClock.I.MonthName} başladı! Aylık hedef: {monthlyTarget} paket → {Ft(monthlyReward)} ödül.");
+                EventManager.I.Notify(Dil.F("{0} başladı! Aylık hedef: {1} paket → {2} ödül.", GameClock.I.MonthName, monthlyTarget, Ft(monthlyReward)));
         }
 
         void StartNewWeek()
@@ -147,7 +147,7 @@ namespace KuryeTycoon
             rewardsPaidThisWeek = 0;
             rewardsClaimedThisWeek = 0;
             if (weeklyChallenge)
-                EventManager.I.Notify($"Yeni hafta! Haftalık hedef: {weeklyTarget} paket → {Ft(weeklyReward)} ödül.");
+                EventManager.I.Notify(Dil.F("Yeni hafta! Haftalık hedef: {0} paket → {1} ödül.", weeklyTarget, Ft(weeklyReward)));
         }
 
         /// <summary>Hafta içi günler için rastgele boost saatleri belirler ve duyurur.</summary>
@@ -166,7 +166,7 @@ namespace KuryeTycoon
                         int end = Mathf.Min(23, start + Random.Range(1, 3));
                         if (Overlaps(start, end)) continue;
                         float pct = Mathf.Round(Random.Range(0.10f, Mathf.Max(0.10f, weekdayMaxPercent)) * 20f) / 20f; // %5 adımlar
-                        WeekdayBoosts.Add(new BoostWindow { startHour = start, endHour = end, percent = pct, label = "Hafta içi boost" });
+                        WeekdayBoosts.Add(new BoostWindow { startHour = start, endHour = end, percent = pct, label = Dil.L("Hafta içi boost") });
                         break;
                     }
                 }
@@ -178,9 +178,9 @@ namespace KuryeTycoon
             {
                 string list = "";
                 foreach (var w in today) list += (list.Length > 0 ? ", " : "") + $"{w.TimeText} %{w.percent * 100f:0}";
-                EventManager.I.Notify($"{clock.DayName} boostları: {list}");
+                EventManager.I.Notify(Dil.F("{0} boostları: {1}", clock.DayName, list));
                 if (CourierManager.I != null)
-                    foreach (var c in CourierManager.I.Couriers) c.AddInbox($"Bugünün boostları: {list}");
+                    foreach (var c in CourierManager.I.Couriers) c.AddInbox(Dil.F("Bugünün boostları: {0}", list));
             }
         }
 
@@ -196,15 +196,15 @@ namespace KuryeTycoon
         {
             var list = new List<BoostWindow>();
             if (aksamPrimi)
-                list.Add(new BoostWindow { startHour = aksamPrimiBas, endHour = aksamPrimiBit, percent = aksamPrimiYuzde, label = "Akşam yoğunluk primi" });
+                list.Add(new BoostWindow { startHour = aksamPrimiBas, endHour = aksamPrimiBit, percent = aksamPrimiYuzde, label = Dil.L("Akşam yoğunluk primi") });
             if (oglePrimi)
-                list.Add(new BoostWindow { startHour = oglePrimiBas, endHour = oglePrimiBit, percent = oglePrimiYuzde, label = "Öğle yoğunluk primi" });
+                list.Add(new BoostWindow { startHour = oglePrimiBas, endHour = oglePrimiBit, percent = oglePrimiYuzde, label = Dil.L("Öğle yoğunluk primi") });
             if (GameClock.I.IsWeekend)
             {
                 if (weekendMorningBoost)
-                    list.Add(new BoostWindow { startHour = weekendMorningStart, endHour = weekendMorningEnd, percent = weekendMorningPercent, label = "Hafta sonu sabah boostu" });
+                    list.Add(new BoostWindow { startHour = weekendMorningStart, endHour = weekendMorningEnd, percent = weekendMorningPercent, label = Dil.L("Hafta sonu sabah boostu") });
                 if (weekendLunchBoost)
-                    list.Add(new BoostWindow { startHour = weekendLunchStart, endHour = weekendLunchEnd, percent = weekendLunchPercent, label = "Hafta sonu öğle boostu" });
+                    list.Add(new BoostWindow { startHour = weekendLunchStart, endHour = weekendLunchEnd, percent = weekendLunchPercent, label = Dil.L("Hafta sonu öğle boostu") });
             }
             else
             {
@@ -256,31 +256,31 @@ namespace KuryeTycoon
             if (weeklyChallenge && !c.weeklyRewardClaimed && c.weekDeliveries >= weeklyTarget)
             {
                 c.weeklyRewardClaimed = true;
-                EconomyManager.I.SpendCampaign(weeklyReward, $"Haftalık hedef ödülü: {c.courierName}");
+                EconomyManager.I.SpendCampaign(weeklyReward, Dil.F("Haftalık hedef ödülü: {0}", c.courierName));
                 c.Earn(weeklyReward);
-                c.AddInbox($"Tebrikler! Haftalık hedefe ulaştın ({weeklyTarget} paket), {Ft(weeklyReward)} ödül hesabına yazıldı.");
+                c.AddInbox(Dil.F("Tebrikler! Haftalık hedefe ulaştın ({0} paket), {1} ödül hesabına yazıldı.", weeklyTarget, Ft(weeklyReward)));
                 c.morale = Mathf.Min(1f, c.morale + 0.15f);
                 rewardsPaidThisWeek += weeklyReward;
                 rewardsClaimedThisWeek++;
-                EventManager.I.Notify($"{c.courierName} haftalık hedefe ulaştı ({weeklyTarget} paket) ve {Ft(weeklyReward)} ödül aldı!");
+                EventManager.I.Notify(Dil.F("{0} haftalık hedefe ulaştı ({1} paket) ve {2} ödül aldı!", c.courierName, weeklyTarget, Ft(weeklyReward)));
             }
 
             if (monthlyChallenge && !c.monthlyRewardClaimed && c.monthDeliveries >= monthlyTarget)
             {
                 c.monthlyRewardClaimed = true;
-                EconomyManager.I.SpendCampaign(monthlyReward, $"Aylık hedef ödülü: {c.courierName}");
+                EconomyManager.I.SpendCampaign(monthlyReward, Dil.F("Aylık hedef ödülü: {0}", c.courierName));
                 c.Earn(monthlyReward);
-                c.AddInbox($"Ayın kuryesi! {monthlyTarget}+ paket, {Ft(monthlyReward)} ödül hesabına yazıldı.");
+                c.AddInbox(Dil.F("Ayın kuryesi! {0}+ paket, {1} ödül hesabına yazıldı.", monthlyTarget, Ft(monthlyReward)));
                 c.morale = Mathf.Min(1f, c.morale + 0.1f);
                 rewardsPaidThisMonth += monthlyReward;
                 rewardsClaimedThisMonth++;
                 // Ayda bir kart (ilk ulaşan); sonrakiler bildirim. 60 günlük testte 16 kart açılıyordu.
                 if (rewardsClaimedThisMonth == 1)
-                    EventManager.I.Push(new GameEvent("Ayın kuryesi!",
-                        $"{c.courierName} bu ay {monthlyTarget}+ paket teslim etti ve {Ft(monthlyReward)} ekstra kazandı. Morali tavan yaptı!\n\n" +
-                        "Bu ay hedefe ulaşan diğer kuryeler de aynı ödülü alır; onlar bildirim olarak gelir."));
+                    EventManager.I.Push(new GameEvent(Dil.L("Ayın kuryesi!"),
+                        Dil.F("{0} bu ay {1}+ paket teslim etti ve {2} ekstra kazandı. Morali tavan yaptı!\n\n", c.courierName, monthlyTarget, Ft(monthlyReward)) +
+                        Dil.L("Bu ay hedefe ulaşan diğer kuryeler de aynı ödülü alır; onlar bildirim olarak gelir.")));
                 else
-                    EventManager.I.Notify($"{c.courierName} de bu ay {monthlyTarget}+ paket teslim etti, {Ft(monthlyReward)} ödül aldı.");
+                    EventManager.I.Notify(Dil.F("{0} de bu ay {1}+ paket teslim etti, {2} ödül aldı.", c.courierName, monthlyTarget, Ft(monthlyReward)));
             }
         }
     }

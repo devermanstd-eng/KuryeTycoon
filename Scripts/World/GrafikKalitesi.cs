@@ -21,7 +21,8 @@ namespace KuryeTycoon
     public static class GrafikKalitesi
     {
         public const int Dusuk = 0, Orta = 1, Yuksek = 2, Otomatik = -1;
-        public static readonly string[] Adlar = { "Düşük", "Orta", "Yüksek" };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Düşük"), Dil.L("Orta"), Dil.L("Yüksek") });
 
         const string AyarKey = "KuryeTycoon.GrafikKalitesi";
         const string OtoKey = "KuryeTycoon.GrafikOtomatikSonuc";
@@ -407,7 +408,7 @@ namespace KuryeTycoon
             float once = QualitySettings.lodBias;
             GrafikKalitesi.Uygula();
             Debug.Log($"Kurye Tycoon · grafik: {GrafikKalitesi.Adlar[GrafikKalitesi.Seviye]} yeniden uygulandı " +
-                      $"(LOD çarpanı {once:0.00} → {QualitySettings.lodBias:0.00}).");
+                      Dil.F("(LOD çarpanı {0:0.00} → {1:0.00}).", once, QualitySettings.lodBias));
         }
 
         void Karar()
@@ -420,7 +421,7 @@ namespace KuryeTycoon
             {
                 deneme++;
                 GrafikKalitesi.OtoSonuc = sv - 1;
-                Bildir($"Oyun kasıyordu (~{Fps:0} FPS): grafik kalitesi {GrafikKalitesi.Adlar[sv - 1]} yapıldı. Ayarlar > Harita'dan değiştirebilirsin.");
+                Bildir(Dil.F("Oyun kasıyordu (~{0:0} FPS): grafik kalitesi {1} yapıldı. Ayarlar > Harita'dan değiştirebilirsin.", Fps, GrafikKalitesi.Adlar[sv - 1]));
                 bekle = 4f;
             }
             else if (Fps > 55f && sv == GrafikKalitesi.Orta && deneme == 0)

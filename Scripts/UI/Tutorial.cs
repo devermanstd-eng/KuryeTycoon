@@ -17,52 +17,52 @@ namespace KuryeTycoon
             public string gorsel;                // u101: kartın üstündeki maskot tilki (PlatformDuyurulari sabitleri; boş: yok)
         }
 
-        static readonly TutorialStepDef[] TutorialSteps =
-        {
+        static TutorialStepDef[] _TutorialSteps_d; static int _TutorialSteps_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static TutorialStepDef[] TutorialSteps => Dil.Kur(ref _TutorialSteps_d, ref _TutorialSteps_s, () => new TutorialStepDef[] {
             new TutorialStepDef
             {
-                title = "Hoş geldin! Kısa bir tur", gorsel = PlatformDuyurulari.RehberHosGeldin,
-                text = "Haritadaki noktalar kuryelerin, simgeler sözleşmeli dükkanların. Siparişler kendiliğinden gelir ve " +
-                       "otomatik atanır; senin işin şirketi büyütmek.\nSürükle = kaydır · tekerlek = yakınlaş · Boşluk = duraklat"
+                title = Dil.L("Hoş geldin! Kısa bir tur"), gorsel = PlatformDuyurulari.RehberHosGeldin,
+                text = Dil.L("Haritadaki noktalar kuryelerin, simgeler sözleşmeli dükkanların. Siparişler kendiliğinden gelir ve ") +
+                       Dil.L("otomatik atanır; senin işin şirketi büyütmek.\nSürükle = kaydır · tekerlek = yakınlaş · Boşluk = duraklat")
             },
             new TutorialStepDef
             {
-                title = "Siparişler", target = Tab.Siparisler, gorsel = PlatformDuyurulari.RehberSiparisler,
-                text = "Bekleyen ve yoldaki siparişler burada. Soldaki yanıp sönen Siparişler simgesine tıkla."
+                title = Dil.L("Siparişler"), target = Tab.Siparisler, gorsel = PlatformDuyurulari.RehberSiparisler,
+                text = Dil.L("Bekleyen ve yoldaki siparişler burada. Soldaki yanıp sönen Siparişler simgesine tıkla.")
             },
             new TutorialStepDef
             {
-                title = "Kuryeler", target = Tab.Kuryeler, gorsel = PlatformDuyurulari.RehberKuryeler,
-                text = "Ekip menüsünü aç. Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar; durumlarını burada görürsün."
+                title = Dil.L("Kuryeler"), target = Tab.Kuryeler, gorsel = PlatformDuyurulari.RehberKuryeler,
+                text = Dil.L("Ekip menüsünü aç. Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar; durumlarını burada görürsün.")
             },
             new TutorialStepDef
             {
-                title = "Kayıtlar", target = Tab.IseAlim, gorsel = PlatformDuyurulari.RehberKayitlar,
-                text = "Ekip menüsünün Kayıtlar sekmesine geç. Kuryeler uygulamaya kendileri kaydolur ve süreci bitirince hesapları açılır; sen kuralları ve kampanyaları belirlersin."
+                title = Dil.L("Kayıtlar"), target = Tab.IseAlim, gorsel = PlatformDuyurulari.RehberKayitlar,
+                text = Dil.L("Ekip menüsünün Kayıtlar sekmesine geç. Kuryeler uygulamaya kendileri kaydolur ve süreci bitirince hesapları açılır; sen kuralları ve kampanyaları belirlersin.")
             },
             new TutorialStepDef
             {
-                title = "Dükkanlar", target = Tab.Dukkanlar, gorsel = PlatformDuyurulari.RehberDukkanlar,
-                text = "İşletme menüsünü aç. Daha çok dükkanla sözleşme = daha çok sipariş; yeni bölgeleri de buradan açarsın."
+                title = Dil.L("Dükkanlar"), target = Tab.Dukkanlar, gorsel = PlatformDuyurulari.RehberDukkanlar,
+                text = Dil.L("İşletme menüsünü aç. Daha çok dükkanla sözleşme = daha çok sipariş; yeni bölgeleri de buradan açarsın.")
             },
             new TutorialStepDef
             {
-                title = "Hedefler", target = Tab.Hedefler, gorsel = PlatformDuyurulari.RehberHedefler,
-                text = "Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer."
+                title = Dil.L("Hedefler"), target = Tab.Hedefler, gorsel = PlatformDuyurulari.RehberHedefler,
+                text = Dil.L("Her pazartesi 6 hedef gelir. Tamamladığın hedefin ödülü hemen kasana girer.")
             },
             new TutorialStepDef
             {
-                title = "Hız", gorsel = PlatformDuyurulari.RehberHiz,
-                text = "Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç.",
+                title = Dil.L("Hız"), gorsel = PlatformDuyurulari.RehberHiz,
+                text = Dil.L("Zamanı üst bardan ya da 1–8 tuşlarıyla hızlandır. Devam etmek için 2x ya da üstünü seç."),
                 done = () => GameClock.I != null && !GameClock.I.Paused && GameClock.I.SpeedMultiplier >= 2f
             },
             new TutorialStepDef
             {
-                title = "Hazırsın!", gorsel = PlatformDuyurulari.RehberHazir,
-                text = "Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. " +
-                       "Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık)."
+                title = Dil.L("Hazırsın!"), gorsel = PlatformDuyurulari.RehberHazir,
+                text = Dil.L("Kasanı ve kredi taksitlerini Finans'ta izle; yıl sonunda vergi var, kasanda yedek tut. ") +
+                       Dil.L("Soluk menüler ilerleyen günlerde açılacak. Esc = menü (kaydet / çık).")
             },
-        };
+        });
 
         static readonly Color TutorialColor = new Color(1f, 0.82f, 0.25f);
         GUIStyle tutTitle, tutText, tutStep;

@@ -32,7 +32,8 @@ namespace KuryeTycoon
         readonly List<string> amKaliteAdlari = new List<string>();
         string[] amKareAdlari;
 
-        static readonly string[] EkranModuAdlari = { "Tam ekran", "Pencereli tam ekran", "Pencere" };
+        static string[] _EkranModuAdlari_d; static int _EkranModuAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] EkranModuAdlari => Dil.Kur(ref _EkranModuAdlari_d, ref _EkranModuAdlari_s, () => new string[] { Dil.L("Tam ekran"), Dil.L("Pencereli tam ekran"), Dil.L("Pencere") });
         static readonly FullScreenMode[] EkranModlari = { FullScreenMode.ExclusiveFullScreen, FullScreenMode.FullScreenWindow, FullScreenMode.Windowed };
 
         // ------------------------------------------------------------------ kurulum (KurulumKokKur'dan bir kez)
@@ -45,19 +46,19 @@ namespace KuryeTycoon
             var orta = U.Gecirgen(amMenu, "anamenu-orta");
             U.Kalin(orta, "KURYE", "anamenu-logo-ust");
             U.Kalin(orta, "TYCOON", "anamenu-logo");
-            U.Yazi(orta, "Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.", "anamenu-slogan");
+            U.Yazi(orta, Dil.L("Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol."), "anamenu-slogan");
             amHata = U.Yazi(orta, "", "kurulum-hata", "anamenu-hata");
             var liste = U.El(orta, "anamenu-liste");
-            amDevam = KurVurguDugme(liste, "Devam et", "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
-            U.Dugme(liste, "Kayıtlar / Yeni oyun", () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); }, "anamenu-dg");
-            amTecrube = U.Dugme(liste, "Tecrübe", () =>
+            amDevam = KurVurguDugme(liste, Dil.L("Devam et"), "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
+            U.Dugme(liste, Dil.L("Kayıtlar / Yeni oyun"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); }, "anamenu-dg");
+            amTecrube = U.Dugme(liste, Dil.L("Tecrübe"), () =>
             {
                 if (!MasaTikSerbest()) return;
                 panoAcik = true;
                 panoSifirlaOnay = false;
             }, "anamenu-dg");
-            U.Dugme(liste, "Ayarlar", () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
-            U.Dugme(liste, "Çıkış", () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
+            U.Dugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
+            U.Dugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
             // u142: oyuncu menüdeyken şehir kurulumunun bir kısmı önceden: bina tasarımları karede ~3 ms okunur, çevre
             // modellerinin hesabı arka planda (AtolyeUretici.OnIsitAdim). "Devam et" ya da yeni oyunda açılış o kadar kısalır.
             bool onIsitBitti = false;
@@ -68,15 +69,15 @@ namespace KuryeTycoon
             amMenu.schedule.Execute(() =>
             {
                 bool sur = AtolyeUretici.IsitmaSuruyor && AtolyeUretici.IsitmaHesaplanan > 0;
-                U.Metin(isitYazi, sur ? $"İlk açılış: şehir modelleri hazırlanıyor… %{AtolyeUretici.IsitmaIlerleme * 100f:0} (beklemeden de başlayabilirsin)" : "");
+                U.Metin(isitYazi, sur ? Dil.F("İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)", AtolyeUretici.IsitmaIlerleme * 100f) : "");
             }).StartingIn(500).Every(250);
             U.Yazi(amMenu, DebugReport.CodeVersion, "anamenu-surum");
 
             // 2) Kayıtlar
             amKayit = U.El(root, "kurulum-zemin", "anamenu-ekran");
             kurSeritler.Add(U.Gecirgen(amKayit, "kurulum-serit"));
-            EkranUstKur(amKayit, "KURYE TYCOON · KAYITLAR", "Kayıtlı oyunlar",
-                        "Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.");
+            EkranUstKur(amKayit, Dil.L("KURYE TYCOON · KAYITLAR"), Dil.L("Kayıtlı oyunlar"),
+                        Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."));
             var kayitGovde = KurKaydir(amKayit, "anamenu-govde");
             amKayitHata = U.Yazi(kayitGovde, "", "kurulum-hata");
             kurKayitKap = U.El(kayitGovde, "kurulum-kayitlar", "anamenu-kayitlar");
@@ -85,16 +86,16 @@ namespace KuryeTycoon
             // 3) Ayarlar
             amAyar = U.El(root, "kurulum-zemin", "anamenu-ekran");
             kurSeritler.Add(U.Gecirgen(amAyar, "kurulum-serit"));
-            EkranUstKur(amAyar, "KURYE TYCOON · AYARLAR", "Ayarlar",
-                        "Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.");
+            EkranUstKur(amAyar, Dil.L("KURYE TYCOON · AYARLAR"), Dil.L("Ayarlar"),
+                        Dil.L("Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var."));
             var ayarGovde = KurKaydir(amAyar, "anamenu-govde");
             var kart = U.El(ayarGovde, "kurulum-kutu", "anamenu-ayar-kart");
             ay = new Yazici(this, kart);
 
             amKaliteAdlari.Clear();
-            amKaliteAdlari.Add("Otomatik");
+            amKaliteAdlari.Add(Dil.L("Otomatik"));
             amKaliteAdlari.AddRange(GrafikKalitesi.Adlar);
-            amKareAdlari = new[] { "30", "60", $"Ekran ({GrafikKalitesi.EkranHz})", "Sınırsız" };
+            amKareAdlari = new[] { "30", "60", Dil.F("Ekran ({0})", GrafikKalitesi.EkranHz), Dil.L("Sınırsız") };
             amCozunurlukler.Clear();
             amCozunurlukAdlari.Clear();
         }
@@ -103,7 +104,7 @@ namespace KuryeTycoon
         void EkranUstKur(VisualElement ekran, string etiket, string baslik, string aciklama)
         {
             var ust = U.El(ekran, "kurulum-ust", "anamenu-ust");
-            U.Dugme(ust, "← Ana menü", () => AnaEkranaGec(AnaEkran.Menu), "anamenu-geri");
+            U.Dugme(ust, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "anamenu-geri");
             var yazilar = U.Gecirgen(ust, "kurulum-ust-yazilar");
             U.Kalin(yazilar, etiket, "masa-etiket", "kurulum-ust-etiket");
             U.Kalin(yazilar, baslik, "kurulum-baslik");
@@ -176,13 +177,13 @@ namespace KuryeTycoon
                 {
                     var sd = slotSaves[slot];
                     string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
-                    U.Metin(amDevam.alt, $"{ad} · {sd.companyDay}. gün · {slot + 1}. yuva" + (SaveSystem.IsOld(sd) ? " · eski sürüm" : ""));
+                    U.Metin(amDevam.alt, Dil.F("{0} · {1}. gün · {2}. yuva", ad, sd.companyDay, slot + 1) + (SaveSystem.IsOld(sd) ? Dil.L(" · eski sürüm") : ""));
                 }
                 // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
                 int ty = slot >= 0 ? slot : SaveSystem.Slot;
                 if (!panoAcik) Tecrube.YuvayaGec(ty);
                 long puan = Tecrube.Veri.puan;
-                U.Metin(amTecrube, puan > 0 ? $"Tecrübe ({puan} puan · {Tecrube.Yuva + 1}. yuva)" : $"Tecrübe ({Tecrube.Yuva + 1}. yuva)");
+                U.Metin(amTecrube, puan > 0 ? Dil.F("Tecrübe ({0} puan · {1}. yuva)", puan, Tecrube.Yuva + 1) : Dil.F("Tecrübe ({0}. yuva)", Tecrube.Yuva + 1));
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
             {
@@ -233,43 +234,45 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ ayarlar ekranı
 
-        static readonly string[] SehirTuruAdlari = { "Organik", "Izgara (eski)" };
+        static string[] _SehirTuruAdlari_d; static int _SehirTuruAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] SehirTuruAdlari => Dil.Kur(ref _SehirTuruAdlari_d, ref _SehirTuruAdlari_s, () => new string[] { Dil.L("Organik"), Dil.L("Izgara (eski)") });
 
         void AyarlarIcerik(Yazici y)
         {
+            DilAyari(y);   // u165
             // u146: şehir türü (organik varsayılan). Kayıtlar türe göre ayrı tutulur: liste yenilenir.
-            y.Bolum("Şehir", "Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. " +
-                             "Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür.");
+            y.Bolum(Dil.L("Şehir"), Dil.L("Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. ") +
+                             Dil.L("Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür."));
             y.Secim(SehirTuruAdlari, SehirPlani.Aktif ? 0 : 1, v =>
             {
                 SehirPlani.Ayarla(v == 0);
                 setupSaveChecked = false;
                 kurKayitImza = null;
             });
-            y.Bolum("Ses");
+            y.Bolum(Dil.L("Ses"));
             SesAyarlari(y, false);
 
-            y.Bolum("Ekran");
-            y.Kucuk("Ekran modu");
+            y.Bolum(Dil.L("Ekran"));
+            y.Kucuk(Dil.L("Ekran modu"));
             y.Secim(EkranModuAdlari, EkranModuIndeksi(), v => Screen.fullScreenMode = EkranModlari[v]);
             if (amCozunurlukler.Count == 0) CozunurlukleriTopla();
-            y.Kucuk($"Çözünürlük (şu an {Screen.width} × {Screen.height})");
+            y.Kucuk(Dil.F("Çözünürlük (şu an {0} × {1})", Screen.width, Screen.height));
             y.Secim(amCozunurlukAdlari, CozunurlukIndeksi(), v =>
             {
                 var r = amCozunurlukler[v];
                 Screen.SetResolution(r.x, r.y, Screen.fullScreenMode);
             }, true);
             if (Application.isEditor)
-                y.Kucuk("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.");
-            y.Kucuk("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)");
+                y.Kucuk(Dil.L("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır."));
+            y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)"));
             y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
-            y.Kucuk("Arayüz boyutu");
+            y.Kucuk(Dil.L("Arayüz boyutu"));
             y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
 
-            y.Bolum("Grafik", "Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar.");
+            y.Bolum(Dil.L("Grafik"), Dil.L("Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar."));
             y.Secim(amKaliteAdlari, GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? 0 : GrafikKalitesi.Ayar + 1,
                     v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
-            y.Kucuk($"Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {GrafikKalitesi.EkranHz} Hz; fazlası ekranda görünmez.");
+            y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
             y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
         }
 

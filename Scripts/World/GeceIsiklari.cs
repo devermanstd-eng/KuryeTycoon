@@ -268,7 +268,7 @@ namespace KuryeTycoon
         {
             int key = variant + (locked ? 100 : 0);
             if (nightMats.TryGetValue((day, key), out var m) && m != null) return m;
-            m = new Material(day) { name = day.name + " (gece)" };
+            m = new Material(day) { name = day.name + Dil.L(" (gece)") };
             Color c; float k;
             switch (variant)
             {

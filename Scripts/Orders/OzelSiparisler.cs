@@ -16,7 +16,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class OzelSiparisler
     {
-        public static readonly string[] Adlar = { "Acil", "VIP", "Toplu ofis siparişi", "Kırılgan pasta", "Ünlü müşteri", "Altın sipariş" };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Acil"), "VIP", Dil.L("Toplu ofis siparişi"), Dil.L("Kırılgan pasta"), Dil.L("Ünlü müşteri"), Dil.L("Altın sipariş") });
         static readonly int[] AcilisFaturasi = { 1, 2, 3, 3, 4, 5 };   // u126: faturalar haftalık (önce 1, 2, 3, 4, 6, 8: 3 günde bir)
         static readonly float[] Siklik = { 0.030f, 0.020f, 0.012f, 0.012f, 0.006f, 0.003f };
         static readonly float[] EkOran = { 0.70f, 1.20f, 0.50f, 0.90f, 3.00f, 25f };
@@ -34,8 +35,8 @@ namespace KuryeTycoon
             for (int i = 0; i < AcilisFaturasi.Length; i++) if (odenenSayi >= AcilisFaturasi[i]) n = i + 1;
             if (n > acikTur && bildir && EventManager.I != null)
                 for (int i = acikTur; i < n; i++)
-                    EventManager.I.Push(new GameEvent($"Yeni sipariş türü: {Adlar[i]}", Aciklama(i))
-                        .Ozet("Ek ücret", i == 5 ? "×25" : $"+%{EkOran[i] * 100f:0}", 1).Add("Güzel", null));
+                    EventManager.I.Push(new GameEvent(Dil.F("Yeni sipariş türü: {0}", Adlar[i]), Aciklama(i))
+                        .Ozet(Dil.L("Ek ücret"), i == 5 ? "×25" : $"+%{EkOran[i] * 100f:0}", 1).Add(Dil.L("Güzel"), null));
             acikTur = n;
         }
 
@@ -43,12 +44,12 @@ namespace KuryeTycoon
         {
             switch (i)
             {
-                case 0: return "Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.";
-                case 1: return "VIP müşteri: teslimat ücreti %120 fazla. Zamanında gelirse itibarın biraz artar, geç kalırsan ek ücret iade ve itibar düşer.";
-                case 2: return "Ofis toplu sipariş veriyor: sepet ve komisyon üç katı, teslimat ücreti %50 fazla.";
-                case 3: return "Kırılgan pasta: teslimat ücreti %90 fazla. Geç ya da ezik (soğumuş) giderse ek ücret iade.";
-                case 4: return "Ünlü bir müşteri: teslimat ücreti dört katı. Zamanında gelirse itibar artar, geç kalırsan herkes duyar (itibar −0,1).";
-                default: return "Altın sipariş: binde birkaç siparişte bir gelir, teslimat ücretinin 25 katı ikramiye taşır.";
+                case 0: return Dil.L("Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.");
+                case 1: return Dil.L("VIP müşteri: teslimat ücreti %120 fazla. Zamanında gelirse itibarın biraz artar, geç kalırsan ek ücret iade ve itibar düşer.");
+                case 2: return Dil.L("Ofis toplu sipariş veriyor: sepet ve komisyon üç katı, teslimat ücreti %50 fazla.");
+                case 3: return Dil.L("Kırılgan pasta: teslimat ücreti %90 fazla. Geç ya da ezik (soğumuş) giderse ek ücret iade.");
+                case 4: return Dil.L("Ünlü bir müşteri: teslimat ücreti dört katı. Zamanında gelirse itibar artar, geç kalırsan herkes duyar (itibar −0,1).");
+                default: return Dil.L("Altın sipariş: binde birkaç siparişte bir gelir, teslimat ücretinin 25 katı ikramiye taşır.");
             }
         }
 
@@ -88,8 +89,8 @@ namespace KuryeTycoon
             Telemetry.Add($"Özel sipariş: {Adlar[tur]}");
             if (tur >= 4)
                 EventManager.I.Notify(tur == 5
-                    ? $"Altın sipariş! #{o.id} {o.shop.Name}: {GameData.Ft(ek)} ikramiye. Zamanında götür!"
-                    : $"Ünlü müşteri #{o.id} ({o.shop.Name}) sipariş verdi. Geç kalma!");
+                    ? Dil.F("Altın sipariş! #{0} {1}: {2} ikramiye. Zamanında götür!", o.id, o.shop.Name, GameData.Ft(ek))
+                    : Dil.F("Ünlü müşteri #{0} ({1}) sipariş verdi. Geç kalma!", o.id, o.shop.Name));
         }
 
         public static Color Renk => Altin;
@@ -104,14 +105,14 @@ namespace KuryeTycoon
             if (gec)
             {
                 BugunGec++;
-                EconomyManager.I.Spend(o.ozelEk, $"#{o.id} {Adlar[o.ozelTur]} iadesi (geç)", ExpenseCategory.Iade);
+                EconomyManager.I.Spend(o.ozelEk, Dil.F("#{0} {1} iadesi (geç)", o.id, Adlar[o.ozelTur]), ExpenseCategory.Iade);
                 if (o.ozelTur == 1) CompanyProfile.AddReputation(-0.03f);
-                if (o.ozelTur == 4) { CompanyProfile.AddReputation(-0.1f); EventManager.I.Notify($"Ünlü müşteri #{o.id} geç kalan siparişini paylaştı. İtibar düştü."); }
+                if (o.ozelTur == 4) { CompanyProfile.AddReputation(-0.1f); EventManager.I.Notify(Dil.F("Ünlü müşteri #{0} geç kalan siparişini paylaştı. İtibar düştü.", o.id)); }
                 return;
             }
             if (o.ozelTur == 1) CompanyProfile.AddReputation(0.01f);
-            if (o.ozelTur == 4) { CompanyProfile.AddReputation(0.03f); EventManager.I.Notify($"Ünlü müşteri #{o.id} siparişini zamanında aldı ve paylaştı!"); }
-            if (o.ozelTur == 5) EventManager.I.Notify($"Altın sipariş #{o.id} teslim edildi: +{GameData.Ft(o.ozelEk)} ikramiye!");
+            if (o.ozelTur == 4) { CompanyProfile.AddReputation(0.03f); EventManager.I.Notify(Dil.F("Ünlü müşteri #{0} siparişini zamanında aldı ve paylaştı!", o.id)); }
+            if (o.ozelTur == 5) EventManager.I.Notify(Dil.F("Altın sipariş #{0} teslim edildi: +{1} ikramiye!", o.id, GameData.Ft(o.ozelEk)));
         }
 
         public static void YeniGun() { BugunGelen = 0; BugunGec = 0; }

@@ -87,7 +87,7 @@ namespace KuryeTycoon
             return k;
         }
 
-        static string TalepAdi(float t) => t >= KapsamaYogun ? "yoğun" : t >= KapsamaOrta ? "orta" : "sakin";
+        static string TalepAdi(float t) => t >= KapsamaYogun ? Dil.L("yoğun") : t >= KapsamaOrta ? Dil.L("orta") : Dil.L("sakin");
 
         /// <summary>Bu gün bölümünde eksik ya da az olan günler ("Pzt, Sal, Cum"); hiç yoksa boş.</summary>
         string KapsamaEksikGunler(KapsamaVerisi k, int p, bool sadeceEksik)
@@ -98,8 +98,8 @@ namespace KuryeTycoon
                 var du = k.durum[d, p];
                 if (du == KapsamaDurum.Eksik || (!sadeceEksik && du == KapsamaDurum.Az)) gunler.Add(WorkDayNames[d]);
             }
-            if (gunler.Count == 7) return "her gün";
-            if (gunler.Count == 5 && gunler[0] == "Pzt" && gunler[4] == "Cum") return "hafta içi";
+            if (gunler.Count == 7) return Dil.L("her gün");
+            if (gunler.Count == 5 && gunler[0] == "Pzt" && gunler[4] == "Cum") return Dil.L("hafta içi");
             return string.Join(", ", gunler);
         }
 
@@ -107,9 +107,9 @@ namespace KuryeTycoon
         {
             switch (p)
             {
-                case 2: return "Üniversite ilanı öğrenci getirir; öğrenciler çoğunlukla akşam çalışır.";
-                case 3: return "Gece çalışan kurye seyrek kaydolur; yeni kurye bonusu kayıtları hızlandırır.";
-                default: return "Kurye reklamı ve yeni kurye bonusu kayıtları hızlandırır.";
+                case 2: return Dil.L("Üniversite ilanı öğrenci getirir; öğrenciler çoğunlukla akşam çalışır.");
+                case 3: return Dil.L("Gece çalışan kurye seyrek kaydolur; yeni kurye bonusu kayıtları hızlandırır.");
+                default: return Dil.L("Kurye reklamı ve yeni kurye bonusu kayıtları hızlandırır.");
             }
         }
 
@@ -124,7 +124,7 @@ namespace KuryeTycoon
                 if (gunler.Length == 0) continue;
                 uyarilar.Add(new Uyari
                 {
-                    metin = $"{WorkPartNames[p]} kurye yok: {gunler}",
+                    metin = Dil.F("{0} kurye yok: {1}", WorkPartNames[p], gunler),
                     renk = UITheme.Warn, yer = CityMap.I != null ? (Vector2)CityMap.I.HQTile : Vector2.zero, kayitlar = true, kapsamaBolum = p,
                     oncelik = 1.4f,
                 });

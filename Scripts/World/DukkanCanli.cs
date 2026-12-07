@@ -896,7 +896,8 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- "İçeri gir" kamerası
 
-        public static readonly string[] BakisAd = { "Giriş", "Kasa", "Arka", "Tepeden" };
+        static string[] _BakisAd_d; static int _BakisAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] BakisAd => Dil.Kur(ref _BakisAd_d, ref _BakisAd_s, () => new string[] { Dil.L("Giriş"), Dil.L("Kasa"), Dil.L("Arka"), Dil.L("Tepeden") });
         int bakis;
         float bakisYaw, bakisPitch;
         Vector3 bakisGoz;

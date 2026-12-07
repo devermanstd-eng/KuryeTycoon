@@ -427,7 +427,7 @@ namespace KuryeTycoon
         {
             if (parent == null) yield break;
             var (ormanAgac, cali, meyve) = sayilar();
-            olcYazi.Append("arka plan ").Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(", ");
+            olcYazi.Append(Dil.L("arka plan ")).Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(", ");
             olc.Restart();
             Material Mat(string ad, Color c)
             {
@@ -499,7 +499,7 @@ namespace KuryeTycoon
                 yield return true;
             }
             yaprakKart = null; igneKart = null;
-            olcYazi.Append("mesh ").Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(" (kare kare), ");
+            olcYazi.Append("mesh ").Append(olc.Elapsed.TotalMilliseconds.ToString("0")).Append(Dil.L(" (kare kare), "));
             Debug.Log($"Kurye Tycoon: kır bitki örtüsü: {ormanAgac} orman ağacı, {cali} çalı, {meyve} meyve ağacı, {kartSay} boyalı yaprak kartı ({olcYazi}ms).");
         }
 

@@ -59,56 +59,56 @@ namespace KuryeTycoon
             GameData.LoadCurrency();
             EnsureCamera();
 
-            var clock = Make<GameClock>("Saat");
+            var clock = Make<GameClock>(Dil.L("Saat"));
             clock.Paused = true; // şirket kurulana kadar zaman durur
 
-            Make<EconomyManager>("Ekonomi");
-            Make<StatsHistory>("İstatistik");
-            Make<WeatherSystem>("Hava");
-            Make<CityMap>("Şehir Haritası");
-            Make<City3D>("3D Şehir");
-            Make<Traffic>("Trafik");
-            Make<WeatherFx>("Hava Efektleri");
-            Make<MapCamera>("Harita Kamerası");
-            Make<CourierManager>("Kurye Yönetimi");
-            Make<KayitSistemi>("Kurye Kayıtları");
-            Make<RobotFilo>("Robotlar");
-            Make<KurumsalSiparisler>("Kurumsal Siparişler");
-            Make<OrderManager>("Siparişler");
-            Make<CampaignManager>("Kampanyalar");
-            Make<GoalManager>("Haftalık Hedefler");
-            Make<DarkStore>("Kendi Marketin");
-            Make<CityEvents>("Şehir Etkinlikleri");
-            Make<CrisisManager>("Krizler");
-            Make<CourierMessages>("Kurye Mesajları");
-            Make<HizmetSeviyeleri>("Hizmet Seviyeleri");
-            Make<KargoAnlasmasi>("Kargo");
-            Make<GunPlani>("Gün Planı");
-            Make<Abonelik>("Abonelik");
-            Make<RestoranReklam>("Restoran Reklamları");
-            Make<Yatirim>("Yatırım");
-            Make<IsletmeTeslimati>("İşletme Teslimatı");
-            Make<Basarimlar>("Başarımlar");
-            Make<SezonEtkinlikleri>("Sezon Etkinlikleri");
-            Make<SanalMutfak>("Sanal Mutfak");
+            Make<EconomyManager>(Dil.L("Ekonomi"));
+            Make<StatsHistory>(Dil.L("İstatistik"));
+            Make<WeatherSystem>(Dil.L("Hava"));
+            Make<CityMap>(Dil.L("Şehir Haritası"));
+            Make<City3D>(Dil.L("3D Şehir"));
+            Make<Traffic>(Dil.L("Trafik"));
+            Make<WeatherFx>(Dil.L("Hava Efektleri"));
+            Make<MapCamera>(Dil.L("Harita Kamerası"));
+            Make<CourierManager>(Dil.L("Kurye Yönetimi"));
+            Make<KayitSistemi>(Dil.L("Kurye Kayıtları"));
+            Make<RobotFilo>(Dil.L("Robotlar"));
+            Make<KurumsalSiparisler>(Dil.L("Kurumsal Siparişler"));
+            Make<OrderManager>(Dil.L("Siparişler"));
+            Make<CampaignManager>(Dil.L("Kampanyalar"));
+            Make<GoalManager>(Dil.L("Haftalık Hedefler"));
+            Make<DarkStore>(Dil.L("Kendi Marketin"));
+            Make<CityEvents>(Dil.L("Şehir Etkinlikleri"));
+            Make<CrisisManager>(Dil.L("Krizler"));
+            Make<CourierMessages>(Dil.L("Kurye Mesajları"));
+            Make<HizmetSeviyeleri>(Dil.L("Hizmet Seviyeleri"));
+            Make<KargoAnlasmasi>(Dil.L("Kargo"));
+            Make<GunPlani>(Dil.L("Gün Planı"));
+            Make<Abonelik>(Dil.L("Abonelik"));
+            Make<RestoranReklam>(Dil.L("Restoran Reklamları"));
+            Make<Yatirim>(Dil.L("Yatırım"));
+            Make<IsletmeTeslimati>(Dil.L("İşletme Teslimatı"));
+            Make<Basarimlar>(Dil.L("Başarımlar"));
+            Make<SezonEtkinlikleri>(Dil.L("Sezon Etkinlikleri"));
+            Make<SanalMutfak>(Dil.L("Sanal Mutfak"));
             Make<ArGe>("Ar-Ge");
-            Make<Kutlama>("Kutlamalar");
-            Make<Faturalar>("Faturalar");
-            Make<BolgeMudurleri>("Bölge Müdürleri");
-            Make<Otomasyon>("Otomasyon");
-            Make<DebugReport>("Hata Ayıklama");
-            Make<UpgradeManager>("Geliştirmeler");
-            Make<SupportManager>("Destek Ekibi");
-            Make<OperationsManager>("Operasyon Sorumlusu");
-            Make<RivalCompany>("Rakip Şirket");
-            Make<RivalFleet>("Rakip Kuryeler");
-            Make<FamilyLoan>("Hikaye - Kurulum Kredisi");
-            Make<Milestones>("Kilometre Taşları");
-            Make<Guide>("Rehber");
-            Make<GameSounds>("Sesler");
-            Make<SaveSystem>("Kayıt");
-            Make<EventManager>("Olaylar");
-            Make<GameUI>("Arayüz");
+            Make<Kutlama>(Dil.L("Kutlamalar"));
+            Make<Faturalar>(Dil.L("Faturalar"));
+            Make<BolgeMudurleri>(Dil.L("Bölge Müdürleri"));
+            Make<Otomasyon>(Dil.L("Otomasyon"));
+            Make<DebugReport>(Dil.L("Hata Ayıklama"));
+            Make<UpgradeManager>(Dil.L("Geliştirmeler"));
+            Make<SupportManager>(Dil.L("Destek Ekibi"));
+            Make<OperationsManager>(Dil.L("Operasyon Sorumlusu"));
+            Make<RivalCompany>(Dil.L("Rakip Şirket"));
+            Make<RivalFleet>(Dil.L("Rakip Kuryeler"));
+            Make<FamilyLoan>(Dil.L("Hikaye - Kurulum Kredisi"));
+            Make<Milestones>(Dil.L("Kilometre Taşları"));
+            Make<Guide>(Dil.L("Rehber"));
+            Make<GameSounds>(Dil.L("Sesler"));
+            Make<SaveSystem>(Dil.L("Kayıt"));
+            Make<EventManager>(Dil.L("Olaylar"));
+            Make<GameUI>(Dil.L("Arayüz"));
         }
 
         T Make<T>(string objName) where T : Component
@@ -163,12 +163,12 @@ namespace KuryeTycoon
             var d = SaveSystem.ReadSave();
             if (d == null)
             {
-                LastLoadError = "Kayıt dosyası okunamadı.";
+                LastLoadError = Dil.L("Kayıt dosyası okunamadı.");
                 return false;
             }
             try
             {
-                CompanyProfile.Name = string.IsNullOrEmpty(d.companyName) ? "Swift Courier" : d.companyName;
+                CompanyProfile.Name = string.IsNullOrEmpty(d.companyName) ? Dil.L("Swift Courier") : d.companyName;
                 CompanyProfile.Primary = d.primary;
                 CompanyProfile.Secondary = d.secondary;
                 Itibar.Yukle(d.itibarToplam, d.itibarAdet, d.itibarGun, d.itibarOlay, Mathf.Clamp(d.reputation, 1f, 5f));
@@ -221,7 +221,7 @@ namespace KuryeTycoon
             catch (System.Exception ex)
             {
                 Debug.LogError($"Kayıt yüklenemedi: {ex}");
-                LastLoadError = $"Kayıt yüklenemedi: {ex.Message}";
+                LastLoadError = Dil.F("Kayıt yüklenemedi: {0}", ex.Message);
                 Restart();
                 return false;
             }
@@ -230,7 +230,7 @@ namespace KuryeTycoon
             Started = true;
             GameClock.I.SpeedMultiplier = 1f;
             GameClock.I.Paused = false;
-            EventManager.I.Notify($"Kayıtlı oyun yüklendi ({d.gameDate}). Kayıt anında yolda olan siparişler iptal oldu, kuryeler merkez ofiste.");
+            EventManager.I.Notify(Dil.F("Kayıtlı oyun yüklendi ({0}). Kayıt anında yolda olan siparişler iptal oldu, kuryeler merkez ofiste.", d.gameDate));
             Otomasyon.SenYokken(d.kayitUtc);   // oyun kapalıyken kazanç (incremental)
             return true;
         }
@@ -322,20 +322,20 @@ namespace KuryeTycoon
             GameClock.I.Paused = false;
 
             // Kısa tutuldu: menüleri ilk gün rehberi (Tutorial.cs) tek tek gösterir, ayrıntılar pencerelerdeki "Ayrıntı"da.
-            EventManager.I.Push(new GameEvent($"Hoş geldin, {CompanyProfile.Name}!",
-                (Marka.AktifSehir > 0 ? $"Yeni şehir: {Marka.SehirAdi}. Önceki şirketlerinden kalanlar: {Marka.Ozet}. " +
-                                        "Bu şehir daha büyük (daha çok sipariş) ama rakipler de daha güçlü.\n\n" : "") +
+            EventManager.I.Push(new GameEvent(Dil.F("Hoş geldin, {0}!", CompanyProfile.Name),
+                (Marka.AktifSehir > 0 ? Dil.F("Yeni şehir: {0}. Önceki şirketlerinden kalanlar: {1}. ", Marka.SehirAdi, Marka.Ozet) +
+                                        Dil.L("Bu şehir daha büyük (daha çok sipariş) ama rakipler de daha güçlü.\n\n") : "") +
                 (sifirdan
-                    ? "Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; " +
-                      "ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır. Siparişleri kuryelere (başta kendine) sen atarsın: " +
-                      "Siparişler > Ata; 20 teslimattan sonra otomatik atama açılır.\n\n" +
-                      "Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, " +
-                      "ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n"
-                    : "2 kuryen ve 2 sözleşmeli dükkanın var. İlk siparişleri kuryelere sen dağıt (Siparişler > Ata); 20 teslimattan sonra otomatik atama açılır.\n") +
-                (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? "Amacın: faturaları öde, büyü, rakiplerini geç.\n\n" : "Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n")
-                                                       : $"Senaryo: {Senaryo.Adlar[(int)Senaryo.Secili]}. {Senaryo.Aciklamalar[(int)Senaryo.Secili]}\n\n") +
-                "Kartı kapatınca kısa bir rehber başlayacak.\n\n" +
-                "Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder."));
+                    ? Dil.L("Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; ") +
+                      Dil.L("ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır. Siparişleri kuryelere (başta kendine) sen atarsın: ") +
+                      Dil.L("Siparişler > Ata; 20 teslimattan sonra otomatik atama açılır.\n\n") +
+                      Dil.L("Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, ") +
+                      Dil.L("ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n")
+                    : Dil.L("2 kuryen ve 2 sözleşmeli dükkanın var. İlk siparişleri kuryelere sen dağıt (Siparişler > Ata); 20 teslimattan sonra otomatik atama açılır.\n")) +
+                (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? Dil.L("Amacın: faturaları öde, büyü, rakiplerini geç.\n\n") : Dil.L("Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n"))
+                                                       : Dil.F("Senaryo: {0}. {1}\n\n", Senaryo.Adlar[(int)Senaryo.Secili], Senaryo.Aciklamalar[(int)Senaryo.Secili])) +
+                Dil.L("Kartı kapatınca kısa bir rehber başlayacak.\n\n") +
+                Dil.L("Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder.")));
             Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve tecrübe rozetleri
             // u128: ilk siparişleri oyuncu elle atar (otomatik atama 20 teslimattan ya da 3 kuryeden sonra açılır). Testte açık kalır.
             if (!TestModu.Aktif) { OrderManager.I.otoAtamaKilitli = true; OrderManager.I.autoAssign = false; }

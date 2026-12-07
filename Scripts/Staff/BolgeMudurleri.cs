@@ -48,12 +48,13 @@ namespace KuryeTycoon
     {
         public static BolgeMudurleri I { get; private set; }
 
-        public static readonly string[] UzmanlikAdlari = { "Satış", "İlişki" };
-        public static readonly string[] UzmanlikAciklamalari =
-        {
-            "Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme.",
-            "Dükkanlarla arası iyidir: memnuniyet artışı ×2, sözleşme yenilemede dükkanı mevcut şartlarla tutma ihtimali yüksek.",
-        };
+        static string[] _UzmanlikAdlari_d; static int _UzmanlikAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] UzmanlikAdlari => Dil.Kur(ref _UzmanlikAdlari_d, ref _UzmanlikAdlari_s, () => new string[] { Dil.L("Satış"), Dil.L("İlişki") });
+        static string[] _UzmanlikAciklamalari_d; static int _UzmanlikAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] UzmanlikAciklamalari => Dil.Kur(ref _UzmanlikAciklamalari_d, ref _UzmanlikAciklamalari_s, () => new string[] {
+            Dil.L("Yeni dükkan bulur ve sipariş getirir: talep etkisi ×1,5, iki günde bir yeni sözleşme."),
+            Dil.L("Dükkanlarla arası iyidir: memnuniyet artışı ×2, sözleşme yenilemede dükkanı mevcut şartlarla tutma ihtimali yüksek."),
+        });
         static readonly int[] SeviyeGunu = { 0, 7, 20, 40, 70 };
         public const float HucumSuresiDk = 120f;
         public const float HucumCarpanDegeri = 1.5f;
@@ -147,8 +148,8 @@ namespace KuryeTycoon
             m.hucumHazirGun = GameClock.I.Day + HucumBeklemeGun;
             m.hucumSayisi++;
             Telemetry.Add("Müdür hücumu");
-            EventManager.I.Notify($"{m.ad}: {CityMap.DistrictNames[m.bolge]} sipariş hücumu başladı. 2 saat boyunca bölgedeki dükkanlara sipariş ×{HucumCarpanDegeri:0.#}. " +
-                                  "Yeterli kurye çevrimiçi değilse siparişler kaçar.");
+            EventManager.I.Notify(Dil.F("{0}: {1} sipariş hücumu başladı. 2 saat boyunca bölgedeki dükkanlara sipariş ×{2:0.#}. ", m.ad, CityMap.DistrictNames[m.bolge], HucumCarpanDegeri) +
+                                  Dil.L("Yeterli kurye çevrimiçi değilse siparişler kaçar."));
             return true;
         }
 
@@ -192,20 +193,20 @@ namespace KuryeTycoon
         public bool Ata(BolgeMuduru aday, int bolge)
         {
             if (aday == null || !Adaylar.Contains(aday) || MuduruOf(bolge) != null || CityMap.I == null || bolge > CityMap.I.UnlockLevel) return false;
-            if (!EconomyManager.I.TrySpend(IseAlimBedeli(aday), $"Bölge müdürü işe alımı: {aday.ad}", ExpenseCategory.Maas)) return false;
+            if (!EconomyManager.I.TrySpend(IseAlimBedeli(aday), Dil.F("Bölge müdürü işe alımı: {0}", aday.ad), ExpenseCategory.Maas)) return false;
             aday.bolge = bolge;
             Adaylar.Remove(aday);
             Mudurler.Add(aday);
             Telemetry.Add("Bölge müdürü atandı");
-            EventManager.I.Notify($"{aday.ad} {CityMap.DistrictNames[bolge]} bölge müdürü oldu ({UzmanlikAdlari[aday.uzmanlik]}). " +
-                                  $"Bölgedeki dükkanlarla artık o ilgileniyor.");
+            EventManager.I.Notify(Dil.F("{0} {1} bölge müdürü oldu ({2}). ", aday.ad, CityMap.DistrictNames[bolge], UzmanlikAdlari[aday.uzmanlik]) +
+                                  Dil.L("Bölgedeki dükkanlarla artık o ilgileniyor."));
             return true;
         }
 
         public void GorevdenAl(BolgeMuduru m)
         {
             if (m == null || !Mudurler.Remove(m)) return;
-            EventManager.I.Notify($"{m.ad} {CityMap.DistrictNames[m.bolge]} bölge müdürlüğünden ayrıldı.");
+            EventManager.I.Notify(Dil.F("{0} {1} bölge müdürlüğünden ayrıldı.", m.ad, CityMap.DistrictNames[m.bolge]));
         }
 
         // ------------------------------------------------------------------ günlük iş
@@ -221,7 +222,7 @@ namespace KuryeTycoon
             long maas = GunlukToplamMaas;
             if (maas > 0)
             {
-                EconomyManager.I.Spend(maas, $"Bölge müdürlerinin maaşı ({Mudurler.Count} kişi)", ExpenseCategory.Maas);
+                EconomyManager.I.Spend(maas, Dil.F("Bölge müdürlerinin maaşı ({0} kişi)", Mudurler.Count), ExpenseCategory.Maas);
                 odenen += maas;
             }
             var yapilan = new List<string>();
@@ -230,14 +231,14 @@ namespace KuryeTycoon
                 int eskiLv = Seviye(m);
                 m.gun++;
                 if (Seviye(m) > eskiLv)
-                    yapilan.Add($"{m.ad} deneyim kazandı ({Seviye(m)}. seviye, talep +%{TalepEki(m) * 100f:0.#})");
+                    yapilan.Add(Dil.F("{0} deneyim kazandı ({1}. seviye, talep +%{2:0.#})", m.ad, Seviye(m), TalepEki(m) * 100f));
                 Ilgilen(m);
                 string imza = YeniSozlesme(m, clk.Day);
                 if (imza != null) yapilan.Add(imza);
                 string yatirim = OtoYatirim(m);
                 if (yatirim != null) yapilan.Add(yatirim);
             }
-            if (yapilan.Count > 0) EventManager.I.Notify("Bölge müdürleri: " + string.Join(" · ", yapilan) + ".");
+            if (yapilan.Count > 0) EventManager.I.Notify(Dil.L("Bölge müdürleri: ") + string.Join(" · ", yapilan) + ".");
         }
 
         void Ilgilen(BolgeMuduru m)
@@ -262,7 +263,7 @@ namespace KuryeTycoon
             if (!CityMap.I.SignContract(en)) return null;
             m.sonSozlesmeGunu = gun;
             m.imzalanan++;
-            return $"{m.ad} {en.Name} ile sözleşme imzaladı ({GameData.Ft(en.def.contractCost)})";
+            return Dil.F("{0} {1} ile sözleşme imzaladı ({2})", m.ad, en.Name, GameData.Ft(en.def.contractCost));
         }
 
         /// <summary>
@@ -299,7 +300,7 @@ namespace KuryeTycoon
             if (alinan == 0) return null;
             m.yatirimSayisi += alinan;
             m.yatirimToplam += harcanan;
-            return $"{m.ad} bölgedeki dükkanlara {alinan} ortaklık seviyesi yatırdı ({GameData.Ft(harcanan)})" + (donum > 0 ? $", {donum} dönüm noktası" : "");
+            return Dil.F("{0} bölgedeki dükkanlara {1} ortaklık seviyesi yatırdı ({2})", m.ad, alinan, GameData.Ft(harcanan)) + (donum > 0 ? Dil.F(", {0} dönüm noktası", donum) : "");
         }
 
         // ------------------------------------------------------------------ kartları devralma (u68)
@@ -352,19 +353,19 @@ namespace KuryeTycoon
             if (Mudurler.Count == 0 || e == null || string.IsNullOrEmpty(e.title) || CityMap.I == null) return false;
             string t = e.title;
 
-            if (t.StartsWith("Gün sonu raporu") && Mudurler.Count >= KartRaporuIcinMudur)
+            if (t.StartsWith(Dil.L("Gün sonu raporu")) && Mudurler.Count >= KartRaporuIcinMudur)
             {
                 Telemetry.Add("Müdür kararı: Gün sonu raporu");
                 string ozet = "";
                 if (e.ozet != null)
                     foreach (var o in e.ozet) ozet += (ozet.Length > 0 ? " · " : "") + $"{o.baslik} {o.deger}";
-                EventManager.I.Notify(t + (ozet.Length > 0 ? ": " + ozet : "") + " (bölge müdürleri raporu okudu, ayrıntı İstatistik'te).");
+                EventManager.I.Notify(t + (ozet.Length > 0 ? ": " + ozet : "") + Dil.L(" (bölge müdürleri raporu okudu, ayrıntı İstatistik'te)."));
                 return true;
             }
 
             // Kurye kaynaklı iade (u70): siparişin dükkanının bölgesinde müdür varsa o karar verir. Kural: iade kuryeden düşülür;
             // kuryenin morali düşükse (0,5 altı) şirket üstlenir.
-            if (t == "Eksik teslimat (kurye)" || t == "Hasarlı sipariş")
+            if (t == Dil.L("Eksik teslimat (kurye)") || t == Dil.L("Hasarlı sipariş"))
             {
                 var ds = DukkanMetinde(e.body);
                 var km = ds != null ? MuduruOf(CityMap.RegionOf(ds.tile)) : null;
@@ -375,13 +376,13 @@ namespace KuryeTycoon
                         if (!string.IsNullOrEmpty(c.courierName) && e.body.Contains(c.courierName) &&
                             (kurye == null || c.courierName.Length > kurye.courierName.Length)) kurye = c;
                 bool sirket = kurye != null && kurye.morale < 0.5f;
-                int ks = Secenek(e, sirket ? "şirket karşılasın" : "kuryeden düş");
+                int ks = Secenek(e, sirket ? Dil.L("şirket karşılasın") : Dil.L("kuryeden düş"));
                 if (ks < 0) return false;
                 var ksec = e.choices[ks];
                 km.kartKarari++;
                 Telemetry.Add("Müdür kararı: " + t);
-                EventManager.I.Notify($"{km.ad} ({CityMap.DistrictNames[km.bolge]} müdürü) senin yerine karar verdi: {t} → {ksec.label} · " +
-                                      (sirket ? $"{kurye.ShortName}'ın morali düşük ({kurye.morale:0.00})" : "kural: kurye kaynaklı iade kuryeden düşülür") + ".");
+                EventManager.I.Notify(Dil.F("{0} ({1} müdürü) senin yerine karar verdi: {2} → {3} · ", km.ad, CityMap.DistrictNames[km.bolge], t, ksec.label) +
+                                      (sirket ? Dil.F("{0}'ın morali düşük ({1:0.00})", kurye.ShortName, kurye.morale) : Dil.L("kural: kurye kaynaklı iade kuryeden düşülür")) + ".");
                 ksec.action?.Invoke();
                 return true;
             }
@@ -389,7 +390,7 @@ namespace KuryeTycoon
             const string indirimEki = " indirim istiyor";
             Shop s;
             if (t.EndsWith(indirimEki)) s = DukkanAdla(t.Substring(0, t.Length - indirimEki.Length));
-            else if (t == "Komisyon teklifi" || t == "Dükkan komisyon indirimi istiyor") s = DukkanMetinde(e.body);
+            else if (t == Dil.L("Komisyon teklifi") || t == Dil.L("Dükkan komisyon indirimi istiyor")) s = DukkanMetinde(e.body);
             else return false;
             if (s == null) return false;
             var m = MuduruOf(CityMap.RegionOf(s.tile));
@@ -403,9 +404,9 @@ namespace KuryeTycoon
                 // Hacim indirimi (−2 puan): dükkan memnuniyetsizse ya da siparişlerin büyük kısmı ondan geliyorsa kabul
                 bool kabul = s.satisfaction < 50f || pay >= 0.2f;
                 sec = Secenek(e, kabul ? "kabul" : "reddet");
-                neden = kabul ? $"memnuniyet {s.satisfaction:0}, siparişlerin %{pay * 100f:0}'i: dükkanı kaybetmemek için" : $"memnuniyet {s.satisfaction:0} yeterli, komisyon korunur";
+                neden = kabul ? Dil.F("memnuniyet {0:0}, siparişlerin %{1:0}'i: dükkanı kaybetmemek için", s.satisfaction, pay * 100f) : Dil.F("memnuniyet {0:0} yeterli, komisyon korunur", s.satisfaction);
             }
-            else if (t == "Komisyon teklifi")
+            else if (t == Dil.L("Komisyon teklifi"))
             {
                 // Ortak reklam karşılığı +2 puan komisyon: 3 aylık ek komisyon bedelin 1,5 katını geçiyorsa kabul
                 float gunluk = Mathf.Max(s.lastMonthOrders / 30f, s.monthOrders / (float)Mathf.Max(1, GameClock.I.DayOfMonth));
@@ -413,21 +414,21 @@ namespace KuryeTycoon
                 long kazanc = (long)(gunluk * sepet * 0.02f * 90f);
                 bool kabul = kazanc > 45000 && EconomyManager.I.FreeCash > 120000;
                 sec = Secenek(e, kabul ? "kabul" : "reddet");
-                neden = $"3 ayda ~{GameData.Ft(kazanc)} ek komisyon" + (kabul ? "" : ", değmez");
+                neden = Dil.F("3 ayda ~{0} ek komisyon", GameData.Ft(kazanc)) + (kabul ? "" : Dil.L(", değmez"));
             }
             else
             {
                 // Kalıcı −3 puan: reddetmek memnuniyeti 30 düşürür; dükkan önemliyse ve gidecekse kabul
                 bool kabul = s.satisfaction - 30f < 40f && pay >= 0.1f;
                 sec = Secenek(e, kabul ? "kabul" : "reddet");
-                neden = kabul ? $"memnuniyet {s.satisfaction:0}: reddedilirse dükkan gider (siparişlerin %{pay * 100f:0}'i)" : $"memnuniyet {s.satisfaction:0}, kalıcı indirim verilmez";
+                neden = kabul ? Dil.F("memnuniyet {0:0}: reddedilirse dükkan gider (siparişlerin %{1:0}'i)", s.satisfaction, pay * 100f) : Dil.F("memnuniyet {0:0}, kalıcı indirim verilmez", s.satisfaction);
             }
             if (sec < 0) return false;
 
             var secim = e.choices[sec];
             m.kartKarari++;
             Telemetry.Add("Müdür kararı: " + t);
-            EventManager.I.Notify($"{m.ad} ({CityMap.DistrictNames[m.bolge]} müdürü) senin yerine karar verdi: {t} → {secim.label} · {neden}.");
+            EventManager.I.Notify(Dil.F("{0} ({1} müdürü) senin yerine karar verdi: {2} → {3} · {4}.", m.ad, CityMap.DistrictNames[m.bolge], t, secim.label, neden));
             secim.action?.Invoke();
             return true;
         }
@@ -445,8 +446,8 @@ namespace KuryeTycoon
             eslestir = UnityEngine.Random.value >= TutmaIhtimali(m, s);
             m.yenilenen++;
             EventManager.I.Notify(eslestir
-                ? $"Bölge müdürün {m.ad}, {TurkceEk.In(rakipAd)} teklifine eşitleyerek {s.Name} sözleşmesini 6 ay uzattı."
-                : $"Bölge müdürün {m.ad}, {rakipAd} teklif vermesine rağmen {s.Name} sözleşmesini mevcut şartlarla 6 ay uzattı.");
+                ? Dil.F("Bölge müdürün {0}, {1} teklifine eşitleyerek {2} sözleşmesini 6 ay uzattı.", m.ad, TurkceEk.In(rakipAd), s.Name)
+                : Dil.F("Bölge müdürün {0}, {1} teklif vermesine rağmen {2} sözleşmesini mevcut şartlarla 6 ay uzattı.", m.ad, rakipAd, s.Name));
             return true;
         }
 

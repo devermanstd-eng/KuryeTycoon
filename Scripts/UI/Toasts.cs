@@ -54,23 +54,34 @@ namespace KuryeTycoon
             return c != null ? $"{c.Hour:00}:{c.Minute:00}" : "";
         }
 
+        /// <summary>
+        /// Bildirimin türü, metindeki anahtar sözcüklere göre. u165: sözcük listeleri dil tablosundan (Dil.Sozcukler); her dilde
+        /// çevrilen metinde geçen kökler. Sıra önemli: ilk eşleşen tür kazanır.
+        /// </summary>
         static ToastType? Classify(string msg)
         {
             string m = msg.ToLowerInvariant();
-            if (msg.StartsWith("Mesaj —")) return ToastType.Message;
-            if (msg.StartsWith("İpucu:") || msg.StartsWith("Şehir etkinliği") || msg.StartsWith("Şehir:")) return ToastType.Info;
-            if (m.Contains("kötü yorum viral")) return ToastType.Bad;
-            if (m.Contains("övgüsü viral") || m.Contains("marketin açıldı") || m.Contains("market açıldı")) return ToastType.Good;
-            if (m.Contains("raflar boş")) return ToastType.Bad;
-            if (m.Contains("hedef tamamlandı") || m.Contains("hedefler geldi") || m.Contains("açıldı!") || m.Contains("sözleşme imzalandı") ||
-                m.Contains("ekibe katıldı") || m.Contains("kilometre taşı") || m.Contains("ödül"))
+            if (Basliyor(m, Dil.Sozcukler("§bildirim-mesaj: mesaj —"))) return ToastType.Message;
+            if (Basliyor(m, Dil.Sozcukler("§bildirim-bilgi: ipucu:|şehir etkinliği|şehir:"))) return ToastType.Info;
+            if (Var(m, Dil.Sozcukler("§bildirim-çok-kötü: kötü yorum viral|raflar boş"))) return ToastType.Bad;
+            if (Var(m, Dil.Sozcukler("§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül")))
                 return ToastType.Good;
-            if (m.Contains("boost")) return ToastType.Boost;
-            if (m.Contains("iptal") || m.Contains("kaza") || m.Contains("iflas") || m.Contains("istifa") || m.Contains("ayrıldı") ||
-                m.Contains("hastalan") || m.Contains("şikayet") || m.Contains("çalındı") || m.Contains("ceza") || m.Contains("vergi borcu") ||
-                m.Contains("arıza") || m.Contains("rakip"))
+            if (Var(m, Dil.Sozcukler("§boost: boost"))) return ToastType.Boost;
+            if (Var(m, Dil.Sozcukler("§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip")))
                 return ToastType.Bad;
             return null;
+        }
+
+        static bool Var(string m, string[] sozler)
+        {
+            foreach (var s in sozler) if (m.Contains(s)) return true;
+            return false;
+        }
+
+        static bool Basliyor(string m, string[] sozler)
+        {
+            foreach (var s in sozler) if (m.StartsWith(s)) return true;
+            return false;
         }
 
         bool ToastAt(Vector2 m, float sw)

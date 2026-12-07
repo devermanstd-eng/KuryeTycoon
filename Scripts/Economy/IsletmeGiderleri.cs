@@ -67,8 +67,8 @@ namespace KuryeTycoon
         {
             var rv = RivalCompany.I;
             long net = Ortalama(7, r => r.net, out int sayi);
-            if (sayi >= 3 && net < 0) { neden = "son 7 gün zararda"; return ZararTavani; }
-            if (rv != null && rv.priceWarDays > 0) { neden = "fiyat savaşı sürüyor"; return SavasTavani; }
+            if (sayi >= 3 && net < 0) { neden = Dil.L("son 7 gün zararda"); return ZararTavani; }
+            if (rv != null && rv.priceWarDays > 0) { neden = Dil.L("fiyat savaşı sürüyor"); return SavasTavani; }
             neden = "";
             return NormalTavan;
         }
@@ -91,13 +91,13 @@ namespace KuryeTycoon
             var l = new List<Kalem>();
             void Ekle(string ad, string aciklama, long tutar) { if (tutar > 0) l.Add(new Kalem { ad = ad, aciklama = aciklama, tam = tutar }); }
 
-            Ekle("Bölge operasyonu", $"{bolge} açık bölge: her yeni bölgede saha ekibi, teslim noktası ve depo kirası " +
-                                     "(2. bölge 25 €, 3. 50 €, 4. 85 €, 5. 130 € / gün).", BolgeOperasyonu(bolge));
-            Ekle("Filo sorumluluk sigortası", $"{n} kurye: 11–20. kurye için kişi başı 2 €, 21–35. için 3,5 €, 36+ için 5 € / gün.", FiloSigortasi(n));
-            Ekle("Yönetim ve İK", $"{n} kurye: 15. kuryeden sonra her ek kurye 4 € × (1 + ek/30) / gün; ekip büyüdükçe koordinasyon pahalanır.", Yonetim(n));
+            Ekle(Dil.L("Bölge operasyonu"), Dil.F("{0} açık bölge: her yeni bölgede saha ekibi, teslim noktası ve depo kirası ", bolge) +
+                                     Dil.L("(2. bölge 25 €, 3. 50 €, 4. 85 €, 5. 130 € / gün)."), BolgeOperasyonu(bolge));
+            Ekle(Dil.L("Filo sorumluluk sigortası"), Dil.F("{0} kurye: 11–20. kurye için kişi başı 2 €, 21–35. için 3,5 €, 36+ için 5 € / gün.", n), FiloSigortasi(n));
+            Ekle(Dil.L("Yönetim ve İK"), Dil.F("{0} kurye: 15. kuryeden sonra her ek kurye 4 € × (1 + ek/30) / gün; ekip büyüdükçe koordinasyon pahalanır.", n), Yonetim(n));
             float oran = KatkiOrani(n);
-            Ekle("Kurye sosyal katkısı", $"{n} kurye: platform çalışanları yasası gereği kurye ödemelerinin %{oran * 100f:0}'i " +
-                                         "(21–35 kuryede %3, 36+ kuryede %6).", (long)(kuryeOdemesi * oran));
+            Ekle(Dil.L("Kurye sosyal katkısı"), Dil.F("{0} kurye: platform çalışanları yasası gereği kurye ödemelerinin %{1:0}'i ", n, oran * 100f) +
+                                         Dil.L("(21–35 kuryede %3, 36+ kuryede %6)."), (long)(kuryeOdemesi * oran));
 
             tamToplam = 0;
             foreach (var k in l) tamToplam += k.tam;
@@ -132,13 +132,13 @@ namespace KuryeTycoon
         {
             var kalemler = Hesapla(bugun.courierPay, bugun.DeliveryProfit, out long tam, out long kesilen, out _, out float oran, out string neden);
             foreach (var k in kalemler)
-                if (k.kesilen > 0) eco.Spend(k.kesilen, "İşletme: " + k.ad, ExpenseCategory.Isletme);
+                if (k.kesilen > 0) eco.Spend(k.kesilen, Dil.L("İşletme: ") + k.ad, ExpenseCategory.Isletme);
 
             int kademe = Kademe();
             if (sonKademe >= 0 && kademe > sonKademe && kesilen > 0)
-                EventManager.I.Notify($"Şirket büyüdü, işletme giderleri arttı: günde {GameData.Ft(kesilen)}" +
-                                      (kesilen < tam ? $" (tamamı {GameData.Ft(tam)}; tavan: teslimat kârının %{oran * 100f:0}'i{(neden.Length > 0 ? ", " + neden : "")})" : "") +
-                                      ". Kalemler: Finans > Özet.");
+                EventManager.I.Notify(Dil.F("Şirket büyüdü, işletme giderleri arttı: günde {0}", GameData.Ft(kesilen)) +
+                                      (kesilen < tam ? Dil.F(" (tamamı {0}; tavan: teslimat kârının %{1:0}'i{2})", GameData.Ft(tam), oran * 100f, (neden.Length > 0 ? ", " + neden : "")) : "") +
+                                      Dil.L(". Kalemler: Finans > Özet."));
             sonKademe = kademe;
         }
     }

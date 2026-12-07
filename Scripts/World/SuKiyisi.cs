@@ -37,7 +37,7 @@ namespace KuryeTycoon
                 if (doku != null) Object.Destroy(doku);
                 doku = new Texture2D(w, h, TextureFormat.R8, false, true)
                 {
-                    name = "Nehir kıyısı",
+                    name = Dil.L("Nehir kıyısı"),
                     wrapMode = TextureWrapMode.Clamp,
                     filterMode = FilterMode.Bilinear,
                     hideFlags = HideFlags.HideAndDontSave,

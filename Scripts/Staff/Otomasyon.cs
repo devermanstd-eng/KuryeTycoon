@@ -49,7 +49,7 @@ namespace KuryeTycoon
             bugunIslem = yapilan.Count;
             toplamIslem += yapilan.Count;
             if (yapilan.Count > 0)
-                EventManager.I.Notify("Otomasyon: " + string.Join(" · ", yapilan) + ".");
+                EventManager.I.Notify(Dil.L("Otomasyon: ") + string.Join(" · ", yapilan) + ".");
         }
 
         static DayRecord SonGun()
@@ -83,30 +83,30 @@ namespace KuryeTycoon
                 {
                     camp.aksamPrimi = true;
                     camp.aksamPrimiYuzde = 0.2f;
-                    yapilan.Add($"akşam primi açıldı (dün iptal %{iptal * 100f:0})");
+                    yapilan.Add(Dil.F("akşam primi açıldı (dün iptal %{0:0})", iptal * 100f));
                 }
                 else if (camp.aksamPrimi && iptal < 0.015f && OrtMoral > 0.6f)
                 {
                     camp.aksamPrimi = false;
-                    yapilan.Add("akşam primi kapatıldı (iptal yok, moral iyi)");
+                    yapilan.Add(Dil.L("akşam primi kapatıldı (iptal yok, moral iyi)"));
                 }
                 if (!camp.oglePrimi && iptal > 0.07f)
                 {
                     camp.oglePrimi = true;
                     camp.oglePrimiYuzde = 0.15f;
-                    yapilan.Add($"öğle primi açıldı (dün iptal %{iptal * 100f:0})");
+                    yapilan.Add(Dil.F("öğle primi açıldı (dün iptal %{0:0})", iptal * 100f));
                 }
                 else if (camp.oglePrimi && iptal < 0.02f && OrtMoral > 0.6f)
                 {
                     camp.oglePrimi = false;
-                    yapilan.Add("öğle primi kapatıldı");
+                    yapilan.Add(Dil.L("öğle primi kapatıldı"));
                 }
             }
             var hz = HizmetSeviyeleri.I;
             if (hz != null && !hz.planliAcik && son.deliveries > 0 && son.yogunKacan > son.deliveries * 0.02f)
             {
                 hz.planliAcik = true;
-                yapilan.Add($"planlı teslimat açıldı (dün {son.yogunKacan} sipariş yoğunluktan kaçtı)");
+                yapilan.Add(Dil.F("planlı teslimat açıldı (dün {0} sipariş yoğunluktan kaçtı)", son.yogunKacan));
             }
         }
 
@@ -120,12 +120,12 @@ namespace KuryeTycoon
             {
                 int acilan = 0;
                 for (int v = 0; v < ks.acik.Length; v++) if (!ks.acik[v]) { ks.acik[v] = true; acilan++; }
-                if (acilan > 0) yapilan.Add($"kurye kayıtları açıldı (iptal %{iptal * 100f:0}, atama bekleme {son.avgAssignWait:0.0} dk)");
+                if (acilan > 0) yapilan.Add(Dil.F("kurye kayıtları açıldı (iptal %{0:0}, atama bekleme {1:0.0} dk)", iptal * 100f, son.avgAssignWait));
             }
             else if (kuryeBasi > 0f && kuryeBasi < 5f && iptal < 0.02f && ks.acik[(int)VehicleKind.Bisiklet])
             {
                 ks.acik[(int)VehicleKind.Bisiklet] = false;
-                yapilan.Add($"bisiklet kaydı kapatıldı (kurye başı dün {kuryeBasi:0.#} teslimat)");
+                yapilan.Add(Dil.F("bisiklet kaydı kapatıldı (kurye başı dün {0:0.#} teslimat)", kuryeBasi));
             }
         }
 
@@ -140,7 +140,7 @@ namespace KuryeTycoon
             }
             if (en == null || en.monthOrders + en.lastMonthOrders < 40) return;
             Mutfak.Degistir(en, true);
-            yapilan.Add($"{en.Name} ile öncelikli hazırlık anlaşması (dükkanda bekleme {son.avgPickupWait:0} dk)");
+            yapilan.Add(Dil.F("{0} ile öncelikli hazırlık anlaşması (dükkanda bekleme {1:0} dk)", en.Name, son.avgPickupWait));
         }
 
         // ------------------------------------------------------------------ oyun kapalıyken
@@ -160,20 +160,20 @@ namespace KuryeTycoon
             long ort = Buyume.OrtalamaNet(7);
             if (ort <= 0)
             {
-                EventManager.I.Notify($"Sen yokken ({saat:0.#} saat) şirket kâr etmedi: son 7 günün ortalaması eksi. Önce şirketi kâra geçir.");
+                EventManager.I.Notify(Dil.F("Sen yokken ({0:0.#} saat) şirket kâr etmedi: son 7 günün ortalaması eksi. Önce şirketi kâra geçir.", saat));
                 return;
             }
             long kazanc = (long)(ort * sayilan * Verim(lv));
             kazanc = (kazanc / 100) * 100;
             if (kazanc <= 0) return;
-            EconomyManager.I.AddIncome(kazanc, $"Sen yokken ({sayilan:0.#} saat)");
-            string fazla = saat > sinir ? $"\n\n{saat:0.#} saat yoktun ama otomasyonun en fazla {sinir:0} saati sayıyor." : "";
-            string ipucu = lv < 3 ? $"\nOperasyon otomasyonunu yükseltirsen daha uzun süre ve daha verimli kazanırsın (sonraki seviye: %{Verim(lv + 1) * 100f:0}, {SaatSiniri(lv + 1):0} saat)." : "";
-            EventManager.I.Push(new GameEvent("Sen yokken",
-                $"Sen yokken ekibin çalışmaya devam etti: {Ft(kazanc)} kazanç kasana eklendi.\n" +
-                $"Hesap: son 7 günün ortalama kârı {Ft(ort)}/gün × {sayilan:0.#} saat × %{Verim(lv) * 100f:0} verim." + fazla + ipucu)
-                .Ozet("Kazanç", Ft(kazanc), 1)
-                .Ozet("Süre", $"{sayilan:0.#} saat"));
+            EconomyManager.I.AddIncome(kazanc, Dil.F("Sen yokken ({0:0.#} saat)", sayilan));
+            string fazla = saat > sinir ? Dil.F("\n\n{0:0.#} saat yoktun ama otomasyonun en fazla {1:0} saati sayıyor.", saat, sinir) : "";
+            string ipucu = lv < 3 ? Dil.F("\nOperasyon otomasyonunu yükseltirsen daha uzun süre ve daha verimli kazanırsın (sonraki seviye: %{0:0}, {1:0} saat).", Verim(lv + 1) * 100f, SaatSiniri(lv + 1)) : "";
+            EventManager.I.Push(new GameEvent(Dil.L("Sen yokken"),
+                Dil.F("Sen yokken ekibin çalışmaya devam etti: {0} kazanç kasana eklendi.\n", Ft(kazanc)) +
+                Dil.F("Hesap: son 7 günün ortalama kârı {0}/gün × {1:0.#} saat × %{2:0} verim.", Ft(ort), sayilan, Verim(lv) * 100f) + fazla + ipucu)
+                .Ozet(Dil.L("Kazanç"), Ft(kazanc), 1)
+                .Ozet(Dil.L("Süre"), Dil.F("{0:0.#} saat", sayilan)));
         }
 
         static string Ft(long v) => GameData.Ft(v);

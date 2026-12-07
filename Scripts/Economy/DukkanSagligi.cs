@@ -25,7 +25,7 @@ namespace KuryeTycoon
 
         public static bool Kapali(Shop s) => s != null && s.kapanisGunu >= 0 && GameClock.I != null && GameClock.I.Day < s.kapanisGunu + KapaliGun;
 
-        public static string Durum(Shop s) => s.kasa >= Zorlaniyor ? "Sağlam" : s.kasa >= BatmakUzere ? "Zorlanıyor" : "Batmak üzere";
+        public static string Durum(Shop s) => s.kasa >= Zorlaniyor ? Dil.L("Sağlam") : s.kasa >= BatmakUzere ? Dil.L("Zorlanıyor") : Dil.L("Batmak üzere");
 
         public static bool Zayif(Shop s) => s != null && s.contracted && s.kasa < Zorlaniyor;
 
@@ -49,7 +49,7 @@ namespace KuryeTycoon
                     s.seviye = 0;
                     s.batmaUyarildi = false;
                     s.gunlukOrt = -1f;
-                    EventManager.I.Notify($"{s.Name} yeni sahibiyle yeniden açıldı. İşletme > Dükkanlar'dan sözleşme yapabilirsin.");
+                    EventManager.I.Notify(Dil.F("{0} yeni sahibiyle yeniden açıldı. İşletme > Dükkanlar'dan sözleşme yapabilirsin.", s.Name));
                 }
                 // Destek (komisyon indirimi) süresi doldu
                 if (s.destekBitis >= 0 && day >= s.destekBitis)
@@ -95,14 +95,14 @@ namespace KuryeTycoon
         {
             var dukkan = s;
             long reklam = GameData.Round10(Mathf.Max(60000f, CrisisManager.AvgDailyIncome() * 1f));
-            string neden = $"senin üzerinden günde ~{s.gunlukOrt:0.#} sipariş alıyor" +
-                           (s.rivalContracted ? ", siparişlerini rakiple de paylaşıyor" : "") +
-                           (s.satisfaction < 45f ? ", hizmetinden de memnun değil" : "");
-            var ev = new GameEvent($"{s.Name} zor durumda",
-                    $"{s.Name}'ın sahibi aradı: {neden}. Kirayı ödeyemiyor; böyle giderse kapanacak. " +
-                    "Kapanırsa sözleşmen biter ve bu dükkândan sipariş gelmez.");
+            string neden = Dil.F("senin üzerinden günde ~{0:0.#} sipariş alıyor", s.gunlukOrt) +
+                           (s.rivalContracted ? Dil.L(", siparişlerini rakiple de paylaşıyor") : "") +
+                           (s.satisfaction < 45f ? Dil.L(", hizmetinden de memnun değil") : "");
+            var ev = new GameEvent(Dil.F("{0} zor durumda", s.Name),
+                    Dil.F("{0}'ın sahibi aradı: {1}. Kirayı ödeyemiyor; böyle giderse kapanacak. ", s.Name, neden) +
+                    Dil.L("Kapanırsa sözleşmen biter ve bu dükkândan sipariş gelmez."));
             if (s.destekBitis < 0)
-                ev.Add("Komisyonu 30 gün %5 indir (gelirin azalır, dükkân toparlanır)", () =>
+                ev.Add(Dil.L("Komisyonu 30 gün %5 indir (gelirin azalır, dükkân toparlanır)"), () =>
                 {
                     dukkan.destekKomisyon = 0.05f;
                     dukkan.commissionBonus -= 0.05f;
@@ -110,17 +110,17 @@ namespace KuryeTycoon
                     dukkan.kasa = Mathf.Min(100f, dukkan.kasa + 5f);
                     dukkan.satisfaction = Mathf.Min(100f, dukkan.satisfaction + 5f);
                 });
-            ev.Add($"Reklamını yap (−{Ft(reklam)}; dükkâna daha çok müşteri gelir)", () =>
+            ev.Add(Dil.F("Reklamını yap (−{0}; dükkâna daha çok müşteri gelir)", Ft(reklam)), () =>
             {
-                if (!EconomyManager.I.TrySpend(reklam, $"Dükkân reklamı: {dukkan.Name}", ExpenseCategory.Reklam))
+                if (!EconomyManager.I.TrySpend(reklam, Dil.F("Dükkân reklamı: {0}", dukkan.Name), ExpenseCategory.Reklam))
                 {
-                    EventManager.I.Notify($"Kasa reklam için yetmedi; {dukkan.Name} kendi başının çaresine bakacak.");
+                    EventManager.I.Notify(Dil.F("Kasa reklam için yetmedi; {0} kendi başının çaresine bakacak.", dukkan.Name));
                     return;
                 }
                 dukkan.kasa = Mathf.Min(100f, dukkan.kasa + 30f);
                 dukkan.satisfaction = Mathf.Min(100f, dukkan.satisfaction + 5f);
             });
-            ev.Add("Bir şey yapma (kapanabilir)", null);
+            ev.Add(Dil.L("Bir şey yapma (kapanabilir)"), null);
             EventManager.I.Push(ev);
             Telemetry.Add("Dükkân zor durumda");
         }
@@ -138,10 +138,10 @@ namespace KuryeTycoon
             s.kasaSonAy = -1;
             CityMap.I.RefreshColors();
             Telemetry.Add("Dükkân battı");
-            EventManager.I.Push(new GameEvent($"{s.Name} kapandı",
-                $"{s.Name} battı ve kepenk indirdi. Sözleşmen sona erdi; bu dükkândan artık sipariş gelmeyecek. " +
-                $"Yaklaşık {KapaliGun} gün sonra ({GameClock.I.DateOf(s.resignBlockedUntil)}) yerine yeni bir işletme açılabilir. " +
-                "Dükkânlara iyi hizmet ver: az sipariş, gecikme ve rakiple paylaşım onları zayıflatır."));
+            EventManager.I.Push(new GameEvent(Dil.F("{0} kapandı", s.Name),
+                Dil.F("{0} battı ve kepenk indirdi. Sözleşmen sona erdi; bu dükkândan artık sipariş gelmeyecek. ", s.Name) +
+                Dil.F("Yaklaşık {0} gün sonra ({1}) yerine yeni bir işletme açılabilir. ", KapaliGun, GameClock.I.DateOf(s.resignBlockedUntil)) +
+                Dil.L("Dükkânlara iyi hizmet ver: az sipariş, gecikme ve rakiple paylaşım onları zayıflatır.")));
         }
     }
 }

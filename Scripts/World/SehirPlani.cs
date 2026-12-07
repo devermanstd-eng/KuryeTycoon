@@ -250,7 +250,7 @@ namespace KuryeTycoon
             YumusakKur();
             KirBilgisiKur();
             Debug.Log($"Kurye Tycoon: organik şehir planı yüklendi (sürüm {v.surum}, tohum {v.tohum}, {w}×{h}, {v.yollar?.Length ?? 0} yol çizgisi" +
-                      (KirPlanli ? $", kır: {v.kirYollari?.Length ?? 0} yol, {v.tarlalar?.Length ?? 0} tarla)." : ")."));
+                      (KirPlanli ? Dil.F(", kır: {0} yol, {1} tarla).", v.kirYollari?.Length ?? 0, v.tarlalar?.Length ?? 0) : ")."));
             return true;
         }
 

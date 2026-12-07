@@ -114,16 +114,16 @@ namespace KuryeTycoon
                 UiBildirimYenile();
                 UiRehberYenile();
             }
-            catch (Exception ex) { UiHata("çubuklar ve pencere", ex); }
+            catch (Exception ex) { UiHata(Dil.L("çubuklar ve pencere"), ex); }
             // Haritaya bağlı kartlar ayrı ayrı: birinde hata olursa o kart kapanır, olay kartı ve Esc menüsü çalışmaya devam eder
             try { UiTelefonYenile(agir); }   // kayma ve harita her karede
-            catch (Exception ex) { UiHata("kurye telefonu", ex); popupCourier = null; if (telKok != null) U.Goster(telKok, false); }
+            catch (Exception ex) { UiHata(Dil.L("kurye telefonu"), ex); popupCourier = null; if (telKok != null) U.Goster(telKok, false); }
             try { UiBinaKartiYenile(agir); }
-            catch (Exception ex) { UiHata("bina kartı", ex); CloseInfo(); if (binaKok != null) U.Goster(binaKok, false); }
+            catch (Exception ex) { UiHata(Dil.L("bina kartı"), ex); CloseInfo(); if (binaKok != null) U.Goster(binaKok, false); }
             try { UiBuyukKartYenile(agir); }
-            catch (Exception ex) { UiHata("büyük kurye kartı", ex); CloseBigCard(); if (bkPerde != null) U.Goster(bkPerde, false); }
+            catch (Exception ex) { UiHata(Dil.L("büyük kurye kartı"), ex); CloseBigCard(); if (bkPerde != null) U.Goster(bkPerde, false); }
             try { UiModalYenile(agir); }
-            catch (Exception ex) { UiHata("olay kartı / menü / onay", ex); }
+            catch (Exception ex) { UiHata(Dil.L("olay kartı / menü / onay"), ex); }
         }
 
         bool uiKurulamadi;

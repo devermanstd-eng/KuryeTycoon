@@ -44,16 +44,16 @@ namespace KuryeTycoon
         {
             switch (m)
             {
-                case HeatMode.Siparis: return "Sipariş yoğunluğu";
-                case HeatMode.Kacan: return "Kaçan siparişler";
-                case HeatMode.TeslimSuresi: return "Teslimat süresi";
-                case HeatMode.Kapsama: return "Kurye kapsaması";
-                case HeatMode.DukkanKari: return "Dükkan kârlılığı";
-                default: return "Kapalı";
+                case HeatMode.Siparis: return Dil.L("Sipariş yoğunluğu");
+                case HeatMode.Kacan: return Dil.L("Kaçan siparişler");
+                case HeatMode.TeslimSuresi: return Dil.L("Teslimat süresi");
+                case HeatMode.Kapsama: return Dil.L("Kurye kapsaması");
+                case HeatMode.DukkanKari: return Dil.L("Dükkan kârlılığı");
+                default: return Dil.L("Kapalı");
             }
         }
 
-        string HeatButtonText => heatMode == HeatMode.Kapali ? "Harita katmanı ▲" : HeatName(heatMode) + " ▲";
+        string HeatButtonText => heatMode == HeatMode.Kapali ? Dil.L("Harita katmanı ▲") : HeatName(heatMode) + " ▲";
 
         /// <summary>Alttaki çubukta, buton yanındaki açıklama (katman açıkken).</summary>
         string HeatCaption
@@ -63,18 +63,18 @@ namespace KuryeTycoon
                 switch (heatMode)
                 {
                     case HeatMode.Siparis:
-                        return $"Son 7 gün · {heatTotal} sipariş · mavi az → kırmızı çok · H: sonraki";
+                        return Dil.F("Son 7 gün · {0} sipariş · mavi az → kırmızı çok · H: sonraki", heatTotal);
                     case HeatMode.Kacan:
-                        return $"Son 7 gün · {heatTotal} kaçan sipariş (iptal, pahalı bulan, yoğunluk) · H: sonraki";
+                        return Dil.F("Son 7 gün · {0} kaçan sipariş (iptal, pahalı bulan, yoğunluk) · H: sonraki", heatTotal);
                     case HeatMode.TeslimSuresi:
-                        return heatTotal == 0 ? "Son 7 günde teslimat yok"
-                            : $"Son 7 gün · {heatTotal} teslimat, ortalama {heatGenelOrt:0} dk · yeşil ≤ 25 dk, kırmızı ≥ 45 dk · H: sonraki";
+                        return heatTotal == 0 ? Dil.L("Son 7 günde teslimat yok")
+                            : Dil.F("Son 7 gün · {0} teslimat, ortalama {1:0} dk · yeşil ≤ 25 dk, kırmızı ≥ 45 dk · H: sonraki", heatTotal, heatGenelOrt);
                     case HeatMode.Kapsama:
-                        return heatOnline == 0 ? "Şu an müsait kurye yok: bütün harita kırmızı"
-                            : $"Şu an · en yakın müsait kuryeye uzaklık ({heatOnline} kurye) · yeşil ≤ 1 km, kırmızı ≥ 2,5 km · H: sonraki";
+                        return heatOnline == 0 ? Dil.L("Şu an müsait kurye yok: bütün harita kırmızı")
+                            : Dil.F("Şu an · en yakın müsait kuryeye uzaklık ({0} kurye) · yeşil ≤ 1 km, kırmızı ≥ 2,5 km · H: sonraki", heatOnline);
                     case HeatMode.DukkanKari:
-                        return $"Son 7 gün · dükkan başına günlük ortalama kâr (kurye ve stok düşülmüş)" +
-                               (heatZararda > 0 ? $" · {heatZararda} dükkan zararda" : "") + " · H: kapat";
+                        return Dil.L("Son 7 gün · dükkan başına günlük ortalama kâr (kurye ve stok düşülmüş)") +
+                               (heatZararda > 0 ? Dil.F(" · {0} dükkan zararda", heatZararda) : "") + Dil.L(" · H: kapat");
                     default: return "";
                 }
             }
@@ -274,8 +274,8 @@ namespace KuryeTycoon
             color = Color.white;
             if (heatMode != HeatMode.DukkanKari || !s.contracted) return false;
             long k = DukkanKari.GunlukKar(s, out int adet);
-            if (adet == 0) { text = s.Name + " · teslimat yok"; color = new Color(0.6f, 0.6f, 0.65f); return true; }
-            text = $"{s.Name} · {(k >= 0 ? "+" : "")}{GameData.Ft(k)}/gün";
+            if (adet == 0) { text = s.Name + Dil.L(" · teslimat yok"); color = new Color(0.6f, 0.6f, 0.65f); return true; }
+            text = Dil.F("{0} · {1}{2}/gün", s.Name, (k >= 0 ? "+" : ""), GameData.Ft(k));
             color = k >= 0 ? new Color(0.45f, 0.92f, 0.55f) : new Color(1f, 0.45f, 0.4f);
             return true;
         }

@@ -25,20 +25,22 @@ namespace KuryeTycoon
         static bool UnluyleBiter(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
-            return "aáeéıiíoóöőuúüű".IndexOf(char.ToLowerInvariant(s[s.Length - 1])) >= 0;
+            return "aáeéıiíoóöőuúüű".IndexOf(char.ToLowerInvariant(s[s.Length - 1])) >= 0;   // dil:yok (Türkçe ek kuralı)
         }
 
         /// <summary>Tamlayan eki: "TurboDrop'un", "Flash Eats'in".</summary>
         public static string In(string ad)
         {
+            if (!Dil.Turkce) return ad;   // u165: öbür dillerde kalıp tamlamayı kendi kurar ("{0}'s offer")
             char u = SonUnlu(ad);
-            string e = u == 'a' ? "ın" : u == 'e' ? "in" : u == 'o' ? "un" : "ün";
+            string e = u == 'a' ? "ın" : u == 'e' ? "in" : u == 'o' ? "un" : "ün";   // dil:yok
             return ad + "'" + (UnluyleBiter(ad) ? "n" : "") + e;
         }
 
         /// <summary>Yönelme eki: "TurboDrop'a", "Flash Eats'e".</summary>
         public static string A(string ad)
         {
+            if (!Dil.Turkce) return ad;   // u165: öbür dillerde kalıp "to {0}" der
             char u = SonUnlu(ad);
             string e = u == 'a' || u == 'o' ? "a" : "e";
             return ad + "'" + (UnluyleBiter(ad) ? "y" : "") + e;
@@ -50,7 +52,7 @@ namespace KuryeTycoon
     public class Rakip
     {
         public string ad = "TurboDrop";
-        public string kisa = "Turbo";
+        public string kisa = Dil.L("Turbo");
         public Color renk = new Color(0.62f, 0.32f, 0.85f);
 
         // Kişilik (sabit)
@@ -75,8 +77,8 @@ namespace KuryeTycoon
 
         public float EffectiveReputation => Mathf.Min(5f, reputation + (marketingDays > 0 ? 0.4f : 0f));
         public float Service => RivalCompany.ServiceFactor(avgMinutes, lateRate);
-        public string MoodText => aggression > 0.66f ? "çok saldırgan" : aggression > 0.33f ? "saldırgan" : aggression > 0.1f ? "temkinli" : "sakin";
-        public string Tanim => fiyatEgilimi >= 0.8f ? "ucuz ve hızlı büyüyen" : kaliteEgilimi >= 0.8f ? "kaliteli ve seçici" : "şehrin en eski platformu";
+        public string MoodText => aggression > 0.66f ? Dil.L("çok saldırgan") : aggression > 0.33f ? Dil.L("saldırgan") : aggression > 0.1f ? Dil.L("temkinli") : Dil.L("sakin");
+        public string Tanim => fiyatEgilimi >= 0.8f ? Dil.L("ucuz ve hızlı büyüyen") : kaliteEgilimi >= 0.8f ? Dil.L("kaliteli ve seçici") : Dil.L("şehrin en eski platformu");
     }
 
     /// <summary>
@@ -107,13 +109,13 @@ namespace KuryeTycoon
 
         static List<Rakip> Varsayilanlar() => new List<Rakip>
         {
-            new Rakip { ad = "TurboDrop", kisa = "Turbo", renk = new Color(0.62f, 0.32f, 0.85f),
+            new Rakip { ad = "TurboDrop", kisa = Dil.L("Turbo"), renk = new Color(0.62f, 0.32f, 0.85f),
                         buyume = 1f, fiyatEgilimi = 0.5f, kaliteEgilimi = 0.5f, saldirganlik = 1f,
                         reputation = 3.4f, couriers = 7, money = 1500000 },
-            new Rakip { ad = "Panda Courier", kisa = "Panda", renk = new Color(0.93f, 0.27f, 0.55f),
+            new Rakip { ad = Dil.L("Panda Courier"), kisa = Dil.L("Panda"), renk = new Color(0.93f, 0.27f, 0.55f),
                         buyume = 0.7f, fiyatEgilimi = 0.2f, kaliteEgilimi = 0.9f, saldirganlik = 0.75f,
                         reputation = 3.8f, couriers = 4, money = 1200000, quality = 0.15f },
-            new Rakip { ad = "Flash Eats", kisa = "Flash", renk = new Color(0.96f, 0.76f, 0.12f),
+            new Rakip { ad = Dil.L("Flash Eats"), kisa = Dil.L("Flash"), renk = new Color(0.96f, 0.76f, 0.12f),
                         buyume = 1.35f, fiyatEgilimi = 1f, kaliteEgilimi = 0.2f, saldirganlik = 1.25f,
                         reputation = 3.0f, couriers = 3, money = 900000 },
         };
@@ -474,9 +476,9 @@ namespace KuryeTycoon
         public static string PerformanceText(Shop s)
         {
             float total = s.perfOk + s.perfLate + s.perfCancel;
-            if (total < 8f) return "Henüz yeterli sipariş yok: dükkan seni tanıyor (hedef memnuniyet 65).";
-            return $"Son günler: zamanında %{s.perfOk / total * 100f:0}, gecikmeli %{s.perfLate / total * 100f:0}, iptal %{s.perfCancel / total * 100f:0}" +
-                   (s.perfCold > 0.5f ? $", soğuk {s.perfCold:0}" : "") + $" → memnuniyet {TargetSatisfaction(s):0}'a doğru gidiyor.";
+            if (total < 8f) return Dil.L("Henüz yeterli sipariş yok: dükkan seni tanıyor (hedef memnuniyet 65).");
+            return Dil.F("Son günler: zamanında %{0:0}, gecikmeli %{1:0}, iptal %{2:0}", s.perfOk / total * 100f, s.perfLate / total * 100f, s.perfCancel / total * 100f) +
+                   (s.perfCold > 0.5f ? Dil.F(", soğuk {0:0}", s.perfCold) : "") + Dil.F(" → memnuniyet {0:0}'a doğru gidiyor.", TargetSatisfaction(s));
         }
 
         /// <summary>Teslimat sonrası: zamanında artar, gecikme ve soğuk yemek düşürür.</summary>
@@ -517,13 +519,13 @@ namespace KuryeTycoon
             {
                 s.commissionBonus += 0.02f;
                 AddSatisfaction(s, -5f);
-                EventManager.I.Notify($"Pazarlık başarılı: {s.Name} komisyonu 2 puan artırmayı kabul etti. Yeni oran: {Pct(s.Commission)}.");
+                EventManager.I.Notify(Dil.F("Pazarlık başarılı: {0} komisyonu 2 puan artırmayı kabul etti. Yeni oran: {1}.", s.Name, Pct(s.Commission)));
             }
             else
             {
                 AddSatisfaction(s, -12f);
-                EventManager.I.Notify($"Pazarlık başarısız: {s.Name} teklifini reddetti ve biraz küstü (memnuniyet {s.satisfaction:0}). " +
-                                      "Bir ay sonra yeniden deneyebilirsin; zamanında teslimat memnuniyeti artırır.");
+                EventManager.I.Notify(Dil.F("Pazarlık başarısız: {0} teklifini reddetti ve biraz küstü (memnuniyet {1:0}). ", s.Name, s.satisfaction) +
+                                      Dil.L("Bir ay sonra yeniden deneyebilirsin; zamanında teslimat memnuniyeti artırır."));
             }
         }
 
@@ -549,22 +551,22 @@ namespace KuryeTycoon
             s.negotiateCooldownUntil = Day + 30;
             if (Random.value < ExclusiveChance(s, primli))
             {
-                if (primli && !EconomyManager.I.TrySpendYatirim(prim, $"Münhasırlık primi: {s.Name}", ExpenseCategory.Sozlesme)) primli = false;
+                if (primli && !EconomyManager.I.TrySpendYatirim(prim, Dil.F("Münhasırlık primi: {0}", s.Name), ExpenseCategory.Sozlesme)) primli = false;
                 if (primli) Telemetry.Add("Münhasırlık: primli kabul");
                 string eski = DukkanRakipleri(s);
                 MakeExclusive(s);
                 s.commissionBonus -= 0.03f;
                 AddSatisfaction(s, 8f);
-                EventManager.I.Push(new GameEvent("Münhasır sözleşme!",
-                    $"{s.Name} artık sadece seninle çalışacak" + (eski.Length > 0 ? $" ({eski} ile anlaşmasını bitirdi)" : "") +
-                    $". Siparişler +%15, komisyon {Pct(s.Commission)}. Sözleşme {GameClock.I.DateOf(s.contractEndDay)} tarihine kadar." +
-                    (primli ? $" Münhasırlık primi: {GameData.Ft(prim)}." : "")));
+                EventManager.I.Push(new GameEvent(Dil.L("Münhasır sözleşme!"),
+                    Dil.F("{0} artık sadece seninle çalışacak", s.Name) + (eski.Length > 0 ? Dil.F(" ({0} ile anlaşmasını bitirdi)", eski) : "") +
+                    Dil.F(". Siparişler +%15, komisyon {0}. Sözleşme {1} tarihine kadar.", Pct(s.Commission), GameClock.I.DateOf(s.contractEndDay)) +
+                    (primli ? Dil.F(" Münhasırlık primi: {0}.", GameData.Ft(prim)) : "")));
             }
             else
             {
                 AddSatisfaction(s, -3f);
-                EventManager.I.Notify($"{s.Name} münhasırlık teklifini şimdilik kabul etmedi (memnuniyet {s.satisfaction:0})" +
-                                      (primli ? "; prim ödenmedi." : "."));
+                EventManager.I.Notify(Dil.F("{0} münhasırlık teklifini şimdilik kabul etmedi (memnuniyet {1:0})", s.Name, s.satisfaction) +
+                                      (primli ? Dil.L("; prim ödenmedi.") : "."));
             }
         }
 
@@ -629,7 +631,7 @@ namespace KuryeTycoon
             if (priceWarDays > 0 && --priceWarDays == 0)
             {
                 var o = RakipAt(warOwner);
-                EventManager.I.Notify($"{(o != null ? TurkceEk.In(o.ad) : "Rakibin")} {CityMap.DistrictNames[Mathf.Clamp(warDistrict, 0, 5)]} fiyat savaşı bitti.");
+                EventManager.I.Notify(Dil.F("{0} {1} fiyat savaşı bitti.", (o != null ? TurkceEk.In(o.ad) : Dil.L("Rakibin")), CityMap.DistrictNames[Mathf.Clamp(warDistrict, 0, 5)]));
                 SavasBittiSadakat(warDistrict, TehditSeviyesi >= 2);
                 warDistrict = 0;
             }
@@ -647,12 +649,12 @@ namespace KuryeTycoon
                 {
                     s.lowSatisfactionWarned = true;
                     // Bilgi: oyunu durduran kart değil, bildirim kartı
-                    EventManager.I.Notify($"{s.Name} hizmetinden şikayetçi (memnuniyet {s.satisfaction:0}/100): gecikme, soğuk yemek ve iptaller. " +
-                                          "15'in altına düşerse sözleşmeyi bozabilir.");
+                    EventManager.I.Notify(Dil.F("{0} hizmetinden şikayetçi (memnuniyet {1:0}/100): gecikme, soğuk yemek ve iptaller. ", s.Name, s.satisfaction) +
+                                          Dil.L("15'in altına düşerse sözleşmeyi bozabilir."));
                 }
                 else if (s.satisfaction >= 45f) s.lowSatisfactionWarned = false;
 
-                if (s.satisfaction < 15f && Random.value < 0.2f) { LoseShop(s, "memnuniyetsizlik yüzünden sözleşmeyi bozdu", TeklifVeren(s)); continue; }
+                if (s.satisfaction < 15f && Random.value < 0.2f) { LoseShop(s, Dil.L("memnuniyetsizlik yüzünden sözleşmeyi bozdu"), TeklifVeren(s)); continue; }
                 if (Day >= s.contractEndDay) Renewal(s);
             }
 
@@ -814,11 +816,11 @@ namespace KuryeTycoon
             {
                 Telemetry.Add("Rakip: senin dükkanınla anlaştı");
                 // Sık olabildiği için oyunu durduran kart değil bildirim; Dükkanlar'da da yazar
-                EventManager.I.Notify($"{r.ad}, {s.Name} ile de anlaştı: bu dükkanın siparişleri artık " +
-                                      $"{(DukkanRakipSayisi(s) > 1 ? "rakiplerle" : "ikiniz arasında")} paylaşılıyor (payın ~%{MyFraction(s) * 100f:0}). " +
-                                      "Münhasırlık önerirsen rakipler çıkar.");
+                EventManager.I.Notify(Dil.F("{0}, {1} ile de anlaştı: bu dükkanın siparişleri artık ", r.ad, s.Name) +
+                                      Dil.F("{0} paylaşılıyor (payın ~%{1:0}). ", (DukkanRakipSayisi(s) > 1 ? Dil.L("rakiplerle") : Dil.L("ikiniz arasında")), MyFraction(s) * 100f) +
+                                      Dil.L("Münhasırlık önerirsen rakipler çıkar."));
             }
-            else EventManager.I.Notify($"{r.ad}, {s.Name} ile anlaştı.");
+            else EventManager.I.Notify(Dil.F("{0}, {1} ile anlaştı.", r.ad, s.Name));
         }
 
         // ================================================================ rakiplerin hamleleri
@@ -834,10 +836,10 @@ namespace KuryeTycoon
             r.fundingCooldownUntil = Day + (TehditSeviyesi >= 2 ? 45 : 60);
             r.yatirimGunu = Day;
             Telemetry.Add("Rakip: yatırım turu");
-            EventManager.I.Push(new GameEvent($"{r.ad} yatırım aldı",
-                $"Rakip {r.ad}, pazar payını geri almak için yatırımcılardan {GameData.Ft(amount)} topladı. " +
-                "Önümüzdeki haftalarda daha çok kurye alacak, hizmet kalitesini yükseltecek ve dükkanlarına, kuryelerine teklif yapacak.\n\n" +
-                $"Pazar payın: %{MarketShare * 100f:0}. İtibarını yüksek tut, iyi dükkanlarla münhasırlık yap, kuryelerinin moralini koru."));
+            EventManager.I.Push(new GameEvent(Dil.F("{0} yatırım aldı", r.ad),
+                Dil.F("Rakip {0}, pazar payını geri almak için yatırımcılardan {1} topladı. ", r.ad, GameData.Ft(amount)) +
+                Dil.L("Önümüzdeki haftalarda daha çok kurye alacak, hizmet kalitesini yükseltecek ve dükkanlarına, kuryelerine teklif yapacak.\n\n") +
+                Dil.F("Pazar payın: %{0:0}. İtibarını yüksek tut, iyi dükkanlarla münhasırlık yap, kuryelerinin moralini koru.", MarketShare * 100f)));
         }
 
         void RivalMove(int i)
@@ -879,13 +881,13 @@ namespace KuryeTycoon
             var r = Rakipler[ri];
             if (!shop.contracted)
             {
-                EventManager.I.Notify($"{r.ad}, {shop.Name} için teklifini geri çekti: dükkan zaten seninle çalışmıyor.");
+                EventManager.I.Notify(Dil.F("{0}, {1} için teklifini geri çekti: dükkan zaten seninle çalışmıyor.", r.ad, shop.Name));
                 return;
             }
             bool saldiri = TehditSeviyesi >= 2;
             if (shop.exclusive && !saldiri)
             {
-                EventManager.I.Notify($"{r.ad}, {shop.Name} münhasır olduğu için teklifini geri çekti.");
+                EventManager.I.Notify(Dil.F("{0}, {1} münhasır olduğu için teklifini geri çekti.", r.ad, shop.Name));
                 return;
             }
             if (shop.exclusive) { MunhasirDukkanTeklifi(ri, shop); return; }
@@ -894,31 +896,31 @@ namespace KuryeTycoon
             // Saldırıdayken rakip daha cömert davranır; öncelikli hazırlık anlaşması olan dükkan daha sadık
             float keep = Mathf.Clamp(0.15f + shop.satisfaction / 100f * 0.8f - (saldiri ? 0.1f : 0f) + SadakatEki(shop), 0.15f, 0.95f);
             Telemetry.Add("Rakip: dükkan teklifi");
-            var ev = new GameEvent($"{r.ad}, {shop.Name} dükkanına göz dikti",
-                $"{r.ad} ({r.Tanim}) sözleşmen bitmeden {shop.Name} dükkanına {Pct(offer)} komisyonla teklif verdi " +
-                $"(senin oranın {Pct(shop.Commission)}, memnuniyet {shop.satisfaction:0}/100, geçen ay {shop.lastMonthOrders} sipariş).");
-            ev.Add($"Karşı teklif ver (→ {Pct(shop.Commission - 0.03f)}, sözleşme 6 ay uzar, memnuniyet +6)", () =>
+            var ev = new GameEvent(Dil.F("{0}, {1} dükkanına göz dikti", r.ad, shop.Name),
+                Dil.F("{0} ({1}) sözleşmen bitmeden {2} dükkanına {3} komisyonla teklif verdi ", r.ad, r.Tanim, shop.Name, Pct(offer)) +
+                Dil.F("(senin oranın {0}, memnuniyet {1:0}/100, geçen ay {2} sipariş).", Pct(shop.Commission), shop.satisfaction, shop.lastMonthOrders));
+            ev.Add(Dil.F("Karşı teklif ver (→ {0}, sözleşme 6 ay uzar, memnuniyet +6)", Pct(shop.Commission - 0.03f)), () =>
             {
                 shop.commissionBonus -= 0.03f; Renew(shop); AddSatisfaction(shop, 6f);
             });
             if (shop.satisfaction >= 50f)
             {
                 float chance = Mathf.Clamp(ExclusiveChance(shop) + 0.15f, 0f, 0.95f);
-                ev.Add($"Münhasırlık öner (→ {Pct(shop.Commission - 0.04f)}, bütün rakipler çıkar · kabul ihtimali %{chance * 100f:0})", () =>
+                ev.Add(Dil.F("Münhasırlık öner (→ {0}, bütün rakipler çıkar · kabul ihtimali %{1:0})", Pct(shop.Commission - 0.04f), chance * 100f), () =>
                 {
                     if (Random.value < chance)
                     {
                         shop.commissionBonus -= 0.04f; MakeExclusive(shop); AddSatisfaction(shop, 8f);
-                        EventManager.I.Notify($"{shop.Name} münhasırlığı kabul etti: artık sadece seninle çalışıyor.");
+                        EventManager.I.Notify(Dil.F("{0} münhasırlığı kabul etti: artık sadece seninle çalışıyor.", shop.Name));
                     }
-                    else if (Random.value < keep) { AddSatisfaction(shop, -5f); EventManager.I.Notify($"{shop.Name} münhasırlığı reddetti ama seninle devam ediyor."); }
-                    else LoseShop(shop, $"münhasırlığı reddetti ve {TurkceEk.In(r.ad)} teklifini kabul etti", ri);
+                    else if (Random.value < keep) { AddSatisfaction(shop, -5f); EventManager.I.Notify(Dil.F("{0} münhasırlığı reddetti ama seninle devam ediyor.", shop.Name)); }
+                    else LoseShop(shop, Dil.F("münhasırlığı reddetti ve {0} teklifini kabul etti", TurkceEk.In(r.ad)), ri);
                 });
             }
-            ev.Add($"Bir şey yapma (kalma ihtimali %{keep * 100f:0})", () =>
+            ev.Add(Dil.F("Bir şey yapma (kalma ihtimali %{0:0})", keep * 100f), () =>
             {
-                if (Random.value < keep) EventManager.I.Notify($"{shop.Name} {TurkceEk.In(r.ad)} teklifini reddetti, seninle devam ediyor.");
-                else LoseShop(shop, $"{TurkceEk.In(r.ad)} teklifini kabul etti", ri);
+                if (Random.value < keep) EventManager.I.Notify(Dil.F("{0} {1} teklifini reddetti, seninle devam ediyor.", shop.Name, TurkceEk.In(r.ad)));
+                else LoseShop(shop, Dil.F("{0} teklifini kabul etti", TurkceEk.In(r.ad)), ri);
             });
             EventManager.I.Push(ev);
         }
@@ -951,33 +953,33 @@ namespace KuryeTycoon
         void CourierRaidOn(int ri, List<Courier> targets)
         {
             var r = Rakipler[ri];
-            if (targets.Count == 0) { EventManager.I.Notify($"{r.ad} kurye teklifinden vazgeçti: hedeflediği kuryeler artık sende değil."); return; }
+            if (targets.Count == 0) { EventManager.I.Notify(Dil.F("{0} kurye teklifinden vazgeçti: hedeflediği kuryeler artık sende değil.", r.ad)); return; }
             if (CrisisManager.Employees)
             {
-                EventManager.I.Notify($"{r.ad} kuryelerine daha yüksek ücret teklif etti ama çalışan statüsündeki kuryelerin hiçbiri gitmedi.");
+                EventManager.I.Notify(Dil.F("{0} kuryelerine daha yüksek ücret teklif etti ama çalışan statüsündeki kuryelerin hiçbiri gitmedi.", r.ad));
                 return;
             }
             int n = targets.Count;
             int zamYuzde = TehditSeviyesi >= 2 ? 30 : 20;
             var names = new List<string>();
             foreach (var c in targets)
-                names.Add($"{c.courierName} (seviye {c.level}{(c.egitimler != null && c.egitimler.Count > 0 ? $", {c.egitimler.Count} sertifika" : "")}, moral %{c.morale * 100f:0})");
+                names.Add(Dil.F("{0} (seviye {1}{2}, moral %{3:0})", c.courierName, c.level, (c.egitimler != null && c.egitimler.Count > 0 ? Dil.F(", {0} sertifika", c.egitimler.Count) : ""), c.morale * 100f));
             long bonus = Round1000(n * 30000f);
             Telemetry.Add("Rakip: kurye teklifi");
-            EventManager.I.Push(new GameEvent($"{r.ad} kuryelerini ayartıyor",
-                    $"{r.ad}, en değerli {n} kuryene %{zamYuzde} daha yüksek ücret teklif etti: {string.Join(", ", names)}.\n\n" +
-                    "Morali yüksek kurye daha çok kalır (moral %90 olan, %30 olandan belirgin şekilde daha sadık).")
-                .Add("Tüm kurye ücretlerini 4 hafta +%10 artır (hepsi kalır, moral +8)", () =>
+            EventManager.I.Push(new GameEvent(Dil.F("{0} kuryelerini ayartıyor", r.ad),
+                    Dil.F("{0}, en değerli {1} kuryene %{2} daha yüksek ücret teklif etti: {3}.\n\n", r.ad, n, zamYuzde, string.Join(", ", names)) +
+                    Dil.L("Morali yüksek kurye daha çok kalır (moral %90 olan, %30 olandan belirgin şekilde daha sadık)."))
+                .Add(Dil.L("Tüm kurye ücretlerini 4 hafta +%10 artır (hepsi kalır, moral +8)"), () =>
                 {
-                    CrisisManager.I.AddEffect(new CrisisEffect { id = "rakip_zam", title = $"{r.ad} karşısında zam: ücretler +%10", pay = 1.1f }, 28);
+                    CrisisManager.I.AddEffect(new CrisisEffect { id = "rakip_zam", title = Dil.F("{0} karşısında zam: ücretler +%10", r.ad), pay = 1.1f }, 28);
                     foreach (var c in CourierManager.I.Couriers) c.morale = Mathf.Clamp01(c.morale + 0.08f);
                 })
-                .Add($"Sadece bu {n} kuryeye prim ver (−{GameData.Ft(bonus)}, her biri %85 kalır)", () =>
+                .Add(Dil.F("Sadece bu {0} kuryeye prim ver (−{1}, her biri %85 kalır)", n, GameData.Ft(bonus)), () =>
                 {
-                    EconomyManager.I.Spend(bonus, "Rakibe karşı kurye primi", ExpenseCategory.Diger);
+                    EconomyManager.I.Spend(bonus, Dil.L("Rakibe karşı kurye primi"), ExpenseCategory.Diger);
                     RaidOutcome(r, targets, 0.85f, 0.15f);
                 })
-                .Add("Bırak (her biri ortalama %55 ihtimalle gider; morali yüksek olan daha az)", () => RaidOutcome(r, targets, 0.45f, -0.05f)));
+                .Add(Dil.L("Bırak (her biri ortalama %55 ihtimalle gider; morali yüksek olan daha az)"), () => RaidOutcome(r, targets, 0.45f, -0.05f)));
         }
 
         void RaidOutcome(Rakip r, List<Courier> targets, float stay, float moraleDelta)
@@ -994,8 +996,8 @@ namespace KuryeTycoon
                 else { gone.Add(c.courierName); CourierManager.I.PoachToRival(c, r.ad, false); }
             }
             r.couriers += gone.Count;
-            EventManager.I.Notify(gone.Count == 0 ? "Teklif alan kuryelerin hepsi seninle kaldı."
-                : $"{gone.Count} kurye {TurkceEk.A(r.ad)} geçti: {string.Join(", ", gone)}.");
+            EventManager.I.Notify(gone.Count == 0 ? Dil.L("Teklif alan kuryelerin hepsi seninle kaldı.")
+                : Dil.F("{0} kurye {1} geçti: {2}.", gone.Count, TurkceEk.A(r.ad), string.Join(", ", gone)));
         }
 
         /// <summary>
@@ -1026,16 +1028,16 @@ namespace KuryeTycoon
             string dn = CityMap.DistrictNames[warDistrict];
             long cost = Round1000(Mathf.Max(400000f, CrisisManager.AvgDailyIncome() * 0.5f));
             Telemetry.Add("Rakip: fiyat savaşı");
-            EventManager.I.Push(new GameEvent($"Fiyat savaşı: {dn}",
-                    $"{r.ad}, {dn} bölgesinde {priceWarDays} gün boyunca teslimat ücretini sıfırladı. Bu bölgedeki siparişlerin %{(1f - warFactor) * 100f:0} düşecek.\n\n" +
-                    "Savaş sürerken büyüme giderleri (İşletme giderleri) hafifler: şirket tek seferde batmasın.")
-                .Add($"Karşı kampanya yap (−{GameData.Ft(cost)}, kayıp %10'a iner, müşteriler sende kalır)", () =>
+            EventManager.I.Push(new GameEvent(Dil.F("Fiyat savaşı: {0}", dn),
+                    Dil.F("{0}, {1} bölgesinde {2} gün boyunca teslimat ücretini sıfırladı. Bu bölgedeki siparişlerin %{3:0} düşecek.\n\n", r.ad, dn, priceWarDays, (1f - warFactor) * 100f) +
+                    Dil.L("Savaş sürerken büyüme giderleri (İşletme giderleri) hafifler: şirket tek seferde batmasın."))
+                .Add(Dil.F("Karşı kampanya yap (−{0}, kayıp %10'a iner, müşteriler sende kalır)", GameData.Ft(cost)), () =>
                 {
-                    EconomyManager.I.Spend(cost, $"Fiyat savaşı karşı kampanyası ({dn})", ExpenseCategory.Reklam);
+                    EconomyManager.I.Spend(cost, Dil.F("Fiyat savaşı karşı kampanyası ({0})", dn), ExpenseCategory.Reklam);
                     warFactor = 0.9f;
                     savasGormezden = false;
                 })
-                .Add($"Görmezden gel (bölgede siparişler −%{(1f - warFactor) * 100f:0}; savaş bitince müşterilerin bir kısmı rakipte kalır: kalıcı −%{(saldiri ? 16 : 12)})",
+                .Add(Dil.F("Görmezden gel (bölgede siparişler −%{0:0}; savaş bitince müşterilerin bir kısmı rakipte kalır: kalıcı −%{1})", (1f - warFactor) * 100f, (saldiri ? 16 : 12)),
                     () => { savasGormezden = true; }));
         }
 
@@ -1045,15 +1047,15 @@ namespace KuryeTycoon
             r.marketingDays = 14;
             long cost = Round1000(Mathf.Max(300000f, CrisisManager.AvgDailyIncome() * 0.4f));
             Telemetry.Add("Rakip: reklam atağı");
-            EventManager.I.Push(new GameEvent($"{r.ad} reklam atağında",
-                    $"{r.ad} şehrin her yerine ilan verdi ve 2 hafta boyunca müşterilere daha iyi görünecek " +
-                    "(paylaşılan dükkanlarda siparişlerin bir kısmı rakibe kayar).")
-                .Add($"Sen de reklam ver (−{GameData.Ft(cost)}, etkisi 1 haftaya iner)", () =>
+            EventManager.I.Push(new GameEvent(Dil.F("{0} reklam atağında", r.ad),
+                    Dil.F("{0} şehrin her yerine ilan verdi ve 2 hafta boyunca müşterilere daha iyi görünecek ", r.ad) +
+                    Dil.L("(paylaşılan dükkanlarda siparişlerin bir kısmı rakibe kayar)."))
+                .Add(Dil.F("Sen de reklam ver (−{0}, etkisi 1 haftaya iner)", GameData.Ft(cost)), () =>
                 {
-                    EconomyManager.I.Spend(cost, "Rakibe karşı reklam", ExpenseCategory.Reklam);
+                    EconomyManager.I.Spend(cost, Dil.L("Rakibe karşı reklam"), ExpenseCategory.Reklam);
                     r.marketingDays = 7;
                 })
-                .Add("Görmezden gel", null));
+                .Add(Dil.L("Görmezden gel"), null));
         }
 
         void OnNewMonth()
@@ -1066,11 +1068,11 @@ namespace KuryeTycoon
                 if (!s.contracted || s.own || s.lastMonthOrders < volumeTier || s.commissionBonus <= -0.04f || Random.value < 0.5f) continue;
 
                 var shop = s;
-                EventManager.I.Push(new GameEvent($"{s.Name} indirim istiyor",
-                        $"{s.Name} geçen ay {s.lastMonthOrders} sipariş verdi ({volumeTier}+). Bu hacim için komisyonun 2 puan düşmesini istiyor " +
-                        $"(şu an {Pct(s.Commission)}).")
-                    .Add($"Kabul et (→ {Pct(s.Commission - 0.02f)}, memnuniyet +15)", () => { shop.commissionBonus -= 0.02f; AddSatisfaction(shop, 15f); })
-                    .Add("Reddet (memnuniyet −15)", () => AddSatisfaction(shop, -15f)));
+                EventManager.I.Push(new GameEvent(Dil.F("{0} indirim istiyor", s.Name),
+                        Dil.F("{0} geçen ay {1} sipariş verdi ({2}+). Bu hacim için komisyonun 2 puan düşmesini istiyor ", s.Name, s.lastMonthOrders, volumeTier) +
+                        Dil.F("(şu an {0}).", Pct(s.Commission)))
+                    .Add(Dil.F("Kabul et (→ {0}, memnuniyet +15)", Pct(s.Commission - 0.02f)), () => { shop.commissionBonus -= 0.02f; AddSatisfaction(shop, 15f); })
+                    .Add(Dil.L("Reddet (memnuniyet −15)"), () => AddSatisfaction(shop, -15f)));
             }
         }
 
@@ -1081,7 +1083,7 @@ namespace KuryeTycoon
             if (!rivalOffer || AktifRakip == 0)
             {
                 Renew(s);
-                EventManager.I.Notify($"{s.Name} sözleşmesini 6 ay uzattı ({GameClock.I.DateOf(s.contractEndDay)} tarihine kadar).");
+                EventManager.I.Notify(Dil.F("{0} sözleşmesini 6 ay uzattı ({1} tarihine kadar).", s.Name, GameClock.I.DateOf(s.contractEndDay)));
                 return;
             }
 
@@ -1097,19 +1099,19 @@ namespace KuryeTycoon
                 AddSatisfaction(s, eslestir ? 5f : 2f);
                 return;
             }
-            var ev = new GameEvent("Sözleşme yenileme: rakip teklifi",
-                $"{s.Name} ile sözleşmen bitti. {r.ad} dükkana {Pct(offer)} komisyonla teklif verdi " +
-                $"(senin oranın {Pct(s.Commission)}, memnuniyet {s.satisfaction:0}/100).");
-            ev.Add($"Teklife eşitle (→ {Pct(offer)}), 6 ay uzat", () => { shop.commissionBonus -= shop.Commission - offer; Renew(shop); AddSatisfaction(shop, 5f); });
+            var ev = new GameEvent(Dil.L("Sözleşme yenileme: rakip teklifi"),
+                Dil.F("{0} ile sözleşmen bitti. {1} dükkana {2} komisyonla teklif verdi ", s.Name, r.ad, Pct(offer)) +
+                Dil.F("(senin oranın {0}, memnuniyet {1:0}/100).", Pct(s.Commission), s.satisfaction));
+            ev.Add(Dil.F("Teklife eşitle (→ {0}), 6 ay uzat", Pct(offer)), () => { shop.commissionBonus -= shop.Commission - offer; Renew(shop); AddSatisfaction(shop, 5f); });
             if (s.satisfaction >= 50f)
-                ev.Add($"Münhasırlık öner (→ {Pct(s.Commission - 0.03f)}, bütün rakipler çıkar, siparişler +%15)", () =>
+                ev.Add(Dil.F("Münhasırlık öner (→ {0}, bütün rakipler çıkar, siparişler +%15)", Pct(s.Commission - 0.03f)), () =>
                 {
                     shop.commissionBonus -= 0.03f; MakeExclusive(shop); AddSatisfaction(shop, 8f);
                 });
-            ev.Add($"Mevcut şartlarda ısrar et (kalma ihtimali %{s.satisfaction:0})", () =>
+            ev.Add(Dil.F("Mevcut şartlarda ısrar et (kalma ihtimali %{0:0})", s.satisfaction), () =>
             {
-                if (Random.value < shop.satisfaction / 100f) { Renew(shop); AddSatisfaction(shop, -5f); EventManager.I.Notify($"{shop.Name} mevcut şartlarla devam etmeyi kabul etti."); }
-                else LoseShop(shop, $"{TurkceEk.In(r.ad)} teklifini kabul etti", ri);
+                if (Random.value < shop.satisfaction / 100f) { Renew(shop); AddSatisfaction(shop, -5f); EventManager.I.Notify(Dil.F("{0} mevcut şartlarla devam etmeyi kabul etti.", shop.Name)); }
+                else LoseShop(shop, Dil.F("{0} teklifini kabul etti", TurkceEk.In(r.ad)), ri);
             });
             EventManager.I.Push(ev);
             s.contractEndDay = Day + 3; // karar verilmezse birkaç gün sonra yine sorulur
@@ -1132,9 +1134,9 @@ namespace KuryeTycoon
             s.resignBlockedUntil = Day + 30;
             s.satisfaction = 40f;
             CityMap.I.RefreshColors();
-            EventManager.I.Push(new GameEvent($"{s.Name} gitti",
-                $"{s.Name} {reason}. Artık {DukkanRakipleri(s)} ile çalışıyor. " +
-                $"30 gün sonra yeniden sözleşme teklif edebilirsin ({GameClock.I.DateOf(s.resignBlockedUntil)})."));
+            EventManager.I.Push(new GameEvent(Dil.F("{0} gitti", s.Name),
+                Dil.F("{0} {1}. Artık {2} ile çalışıyor. ", s.Name, reason, DukkanRakipleri(s)) +
+                Dil.F("30 gün sonra yeniden sözleşme teklif edebilirsin ({0}).", GameClock.I.DateOf(s.resignBlockedUntil))));
         }
 
         /// <summary>Haftalık rapor satırı.</summary>
@@ -1142,12 +1144,12 @@ namespace KuryeTycoon
         {
             get
             {
-                var sb = new System.Text.StringBuilder($"Pazar payın ~%{MarketShare * 100f:0}. Rakipler:");
+                var sb = new System.Text.StringBuilder(Dil.F("Pazar payın ~%{0:0}. Rakipler:", MarketShare * 100f));
                 foreach (var r in Rakipler)
                 {
-                    if (r.satinAlindi) { sb.Append($"\n• {r.ad}: senin (satın alındı)"); continue; }
-                    sb.Append($"\n• {r.ad}: pay ~%{PayiOf(r) * 100f:0} · itibar {r.reputation:0.0}/5 · {r.couriers} kurye · " +
-                              $"{ShopCountOf(Rakipler.IndexOf(r))} dükkan · ~{r.deliveriesLastWeek} teslimat · tavrı: {r.MoodText}");
+                    if (r.satinAlindi) { sb.Append(Dil.F("\n• {0}: senin (satın alındı)", r.ad)); continue; }
+                    sb.Append(Dil.F("\n• {0}: pay ~%{1:0} · itibar {2:0.0}/5 · {3} kurye · ", r.ad, PayiOf(r) * 100f, r.reputation, r.couriers) +
+                              Dil.F("{0} dükkan · ~{1} teslimat · tavrı: {2}", ShopCountOf(Rakipler.IndexOf(r)), r.deliveriesLastWeek, r.MoodText));
                 }
                 return sb.ToString();
             }
@@ -1183,7 +1185,7 @@ namespace KuryeTycoon
             if (satilikRakip >= 0 && !SatilikAcik)
             {
                 var eski = RakipAt(satilikRakip);
-                if (eski != null && !eski.satinAlindi) EventManager.I.Notify($"{eski.ad} satış teklifinin süresi doldu: yatırımcılar başka alıcıyla anlaştı.");
+                if (eski != null && !eski.satinAlindi) EventManager.I.Notify(Dil.F("{0} satış teklifinin süresi doldu: yatırımcılar başka alıcıyla anlaştı.", eski.ad));
                 satilikRakip = -1;
             }
             if (SatilikAcik) return;
@@ -1205,19 +1207,19 @@ namespace KuryeTycoon
             var r = Rakipler[i];
             long bedel = SatinAlmaBedeli(i);
             long serbest = EconomyManager.I.FreeCash;
-            var ev = new GameEvent($"{r.ad} satılık",
-                    $"{r.ad} zor durumda: geçen hafta pazar payı ~%{PayiOf(r) * 100f:0}, kasası {(r.money < 0 ? "eksi" : "eriyor")}. " +
-                    "Yatırımcıları şirketi sana satmak istiyor.\n\n" +
-                    $"Satın alırsan bu platform şehirden çekilir: çalıştığı {ShopCountOf(i)} dükkanda müşterileri sana kalır, " +
-                    "seninle sözleşmesi olmayanlar sözleşmeleriyle birlikte sana geçer. Diğer rakipler yerinde kalır.\n\n" +
-                    $"Teklif {SatilikSure} gün açık kalır (sağ üstte görünür); para yetince oradan satın alabilirsin. Harcanabilir paran: {GameData.Ft(serbest)}.")
-                .Ozet("Bedel", GameData.Ft(bedel), serbest >= bedel ? 0 : 2)
-                .Ozet("Kuryesi", r.couriers.ToString())
-                .Ozet("Dükkanı", ShopCountOf(i).ToString())
-                .Ozet("Pazar payın", $"%{MarketShare * 100f:0}", 1);
-            if (serbest >= bedel) ev.Add($"Satın al ({GameData.Ft(bedel)})", () => SatinAl(i));
-            else ev.Add($"Para biriktireceğim (teklif {SatilikSure} gün açık)", null);   // tutar metinde: bot puanlaması etiketteki €'yu gider sanar
-            ev.Add("İlgilenmiyorum", () => { satilikRakip = -1; });
+            var ev = new GameEvent(Dil.F("{0} satılık", r.ad),
+                    Dil.F("{0} zor durumda: geçen hafta pazar payı ~%{1:0}, kasası {2}. ", r.ad, PayiOf(r) * 100f, (r.money < 0 ? Dil.L("eksi") : Dil.L("eriyor"))) +
+                    Dil.L("Yatırımcıları şirketi sana satmak istiyor.\n\n") +
+                    Dil.F("Satın alırsan bu platform şehirden çekilir: çalıştığı {0} dükkanda müşterileri sana kalır, ", ShopCountOf(i)) +
+                    Dil.L("seninle sözleşmesi olmayanlar sözleşmeleriyle birlikte sana geçer. Diğer rakipler yerinde kalır.\n\n") +
+                    Dil.F("Teklif {0} gün açık kalır (sağ üstte görünür); para yetince oradan satın alabilirsin. Harcanabilir paran: {1}.", SatilikSure, GameData.Ft(serbest)))
+                .Ozet(Dil.L("Bedel"), GameData.Ft(bedel), serbest >= bedel ? 0 : 2)
+                .Ozet(Dil.L("Kuryesi"), r.couriers.ToString())
+                .Ozet(Dil.L("Dükkanı"), ShopCountOf(i).ToString())
+                .Ozet(Dil.L("Pazar payın"), $"%{MarketShare * 100f:0}", 1);
+            if (serbest >= bedel) ev.Add(Dil.F("Satın al ({0})", GameData.Ft(bedel)), () => SatinAl(i));
+            else ev.Add(Dil.F("Para biriktireceğim (teklif {0} gün açık)", SatilikSure), null);   // tutar metinde: bot puanlaması etiketteki €'yu gider sanar
+            ev.Add(Dil.L("İlgilenmiyorum"), () => { satilikRakip = -1; });
             EventManager.I.Push(ev);
         }
 
@@ -1227,7 +1229,7 @@ namespace KuryeTycoon
             var r = RakipAt(i);
             if (r == null || r.satinAlindi) return;
             long bedel = SatinAlmaBedeli(i);
-            if (!EconomyManager.I.TrySpend(bedel, $"{r.ad} satın alındı", ExpenseCategory.Diger)) return;
+            if (!EconomyManager.I.TrySpend(bedel, Dil.F("{0} satın alındı", r.ad), ExpenseCategory.Diger)) return;
             r.satinAlindi = true;
             if (satilikRakip == i) satilikRakip = -1;
             int devralinan = 0;
@@ -1251,10 +1253,10 @@ namespace KuryeTycoon
             if (warOwner == i) { priceWarDays = 0; warDistrict = 0; }
             Itibar.Olay(0.1f);
             if (CityMap.I != null) CityMap.I.RefreshColors();
-            EventManager.I.Push(new GameEvent($"{r.ad} artık senin",
-                $"Anlaşma imzalandı: {r.ad} şehirden çekiliyor. " +
-                (devralinan > 0 ? $"{devralinan} dükkan sözleşmesiyle birlikte sana geçti (Dükkanlar). " : "") +
-                (AktifRakip > 0 ? $"Şehirde {AktifRakip} rakibin kaldı." : "Şehirde rakibin kalmadı: bütün müşteriler senin uygulamanda.")));
+            EventManager.I.Push(new GameEvent(Dil.F("{0} artık senin", r.ad),
+                Dil.F("Anlaşma imzalandı: {0} şehirden çekiliyor. ", r.ad) +
+                (devralinan > 0 ? Dil.F("{0} dükkan sözleşmesiyle birlikte sana geçti (Dükkanlar). ", devralinan) : "") +
+                (AktifRakip > 0 ? Dil.F("Şehirde {0} rakibin kaldı.", AktifRakip) : Dil.L("Şehirde rakibin kalmadı: bütün müşteriler senin uygulamanda."))));
         }
 
         /// <summary>Geçen haftaya göre pazar payı değişimi (puan).</summary>

@@ -463,7 +463,7 @@ namespace KuryeTycoon
                 if (p.Length < 3 || !seen.Add(p[0])) continue;   // aynı isimli ürün iki kez eklenmesin
                 int price = int.Parse(p[1]);
                 if (!Mathf.Approximately(priceMul, 1f)) price = Mathf.Max(50, Mathf.RoundToInt(price * priceMul / 10f) * 10 - 1);
-                list.Add(new Item { name = p[0], price = price, cat = p[2][0] });
+                list.Add(new Item { name = Dil.L(p[0]), price = price, cat = p[2][0] });   // u165: ürün adı oyun dilinde (Dil.L, en.txt; Menus.cs sarılmaz)
             }
             return list.ToArray();
         }

@@ -52,8 +52,8 @@ namespace KuryeTycoon
                 Debug.LogWarning("Kurye Tycoon: SecimHalkasi gölgelendiricisi bulunamadı (Resources/Gorsel/SecimHalkasi.shader).");
                 return false;
             }
-            mat = new Material(sh) { name = "Seçim halkası" };
-            var mesh = new Mesh { name = "Seçim halkası" };
+            mat = new Material(sh) { name = Dil.L("Seçim halkası") };
+            var mesh = new Mesh { name = Dil.L("Seçim halkası") };
             mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f) };
             mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
             mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };

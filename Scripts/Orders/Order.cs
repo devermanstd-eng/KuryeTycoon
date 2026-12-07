@@ -177,13 +177,13 @@ namespace KuryeTycoon
         public string ItemsText => Menus.Text(items);
         public int ItemCount { get { int n = 0; foreach (var i in items) n += i.qty; return n; } }
 
-        public string AddressText => dolap ? $"Paket dolabı · {street} No: {number} önü" :
-            $"{street} No: {number}" + (blocks > 1 ? $", {block} Blok" : "") + $", {Addresses.FloorText(floor)}" +
-            (flat > 0 ? $", Daire {flat}" : "");
+        public string AddressText => dolap ? Dil.F("Paket dolabı · {0} No: {1} önü", street, number) :
+            Dil.F("{0} No: {1}", street, number) + (blocks > 1 ? Dil.F(", {0} Blok", block) : "") + $", {Addresses.FloorText(floor)}" +
+            (flat > 0 ? Dil.F(", Daire {0}", flat) : "");
 
-        public string BuildingText => dolap ? "Paket dolabı · kurye pakedi dolaba bırakır, müşteri kodla alır" :
-            $"{floors} katlı bina · " + (floor == 0 ? "zemin kat, kapıda teslim" :
-            elevator ? (elevatorBroken ? "asansör ARIZALI, merdivenle" : "asansörlü") : "asansör yok, merdivenle");
+        public string BuildingText => dolap ? Dil.L("Paket dolabı · kurye pakedi dolaba bırakır, müşteri kodla alır") :
+            Dil.F("{0} katlı bina · ", floors) + (floor == 0 ? Dil.L("zemin kat, kapıda teslim") :
+            elevator ? (elevatorBroken ? Dil.L("asansör ARIZALI, merdivenle") : Dil.L("asansörlü")) : Dil.L("asansör yok, merdivenle"));
 
         /// <summary>Adresi binanın kalıcı bilgilerinden kurar (aynı bina her zaman aynı sokak, numara ve kat sayısı).</summary>
         public void SetAddress(Vector2Int tile, Vector2Int door)
@@ -201,7 +201,7 @@ namespace KuryeTycoon
             elevatorBroken = elevator && Random.value < 0.08f;
             doorCode = Addresses.DoorCode(tile);
             codeMissing = doorCode != null && Random.value < 0.12f;
-            intercom = flat > 0 ? flat.ToString() : "Kapı zili";
+            intercom = flat > 0 ? flat.ToString() : Dil.L("Kapı zili");
         }
 
         /// <summary>
@@ -239,10 +239,10 @@ namespace KuryeTycoon
             {
                 switch (customerType)
                 {
-                    case CustomerType.Aceleci: return "Aceleci müşteri";
-                    case CustomerType.Comert: return "Cömert müşteri";
-                    case CustomerType.Zor: return "Zor müşteri";
-                    default: return "Normal müşteri";
+                    case CustomerType.Aceleci: return Dil.L("Aceleci müşteri");
+                    case CustomerType.Comert: return Dil.L("Cömert müşteri");
+                    case CustomerType.Zor: return Dil.L("Zor müşteri");
+                    default: return Dil.L("Normal müşteri");
                 }
             }
         }

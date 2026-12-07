@@ -64,17 +64,17 @@ namespace KuryeTycoon
         /// <summary>Dükkan adı → kendi binasının ad parçası (FastFood_burger_queen_1_1 gibi).</summary>
         static readonly Dictionary<string, string> ShopModel = new Dictionary<string, string>
         {
-            { "Burger Queen", "FastFood_burger_queen" }, { "McDanold's", "FastFood_mcdanolds" },
-            { "Sparx Express", "Market_szpar_express" }, { "Market 24", "Market_market_24" }, { "InterSparx", "Market_interszpar" },
+            { "Burger Queen", "FastFood_burger_queen" }, { "McDanold's", "FastFood_mcdanolds" },   // dil:yok
+            { "Sparx Express", "Market_szpar_express" }, { "Market 24", "Market_market_24" }, { "InterSparx", "Market_interszpar" },   // dil:yok
             // Altı dükkanlı binalar (Blender: MODEL = "dukkan")
-            { "Kebab King", "Dukkan_doner_kral" }, { "Starbocks", "Dukkan_starbocks" }, { "Pizza Hat", "Dukkan_pizza_hat" },
-            { "KFG", "Dukkan_kfg" }, { "Sushi Samurai", "Dukkan_sushi_samurai" }, { "Fish & Ships", "Dukkan_fish_ships" },
-            { "Station Snack Bar", "Dukkan_otogar_bufe" }, { "Villa Gourmet", "Dukkan_villa_gourmet" }, { "Non-Stop Gyros", "Dukkan_nonstop_gyros" },
-            { "BioSparx", "Dukkan_bioszpar" }, { "24/7 Corner Store", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },
-            { "Day & Night Market", "Dukkan_ejjel_nappali" }, { "Mini Mart", "Dukkan_mini_abc" }, { "Harbour 24", "Dukkan_kikoto_nonstop" },
-            { "Village Store", "Dukkan_falu_abc" },
+            { "Kebab King", "Dukkan_doner_kral" }, { "Starbocks", "Dukkan_starbocks" }, { "Pizza Hat", "Dukkan_pizza_hat" },   // dil:yok
+            { "KFG", "Dukkan_kfg" }, { "Sushi Samurai", "Dukkan_sushi_samurai" }, { "Fish & Ships", "Dukkan_fish_ships" },   // dil:yok
+            { "Station Snack Bar", "Dukkan_otogar_bufe" }, { "Villa Gourmet", "Dukkan_villa_gourmet" }, { "Non-Stop Gyros", "Dukkan_nonstop_gyros" },   // dil:yok
+            { "BioSparx", "Dukkan_bioszpar" }, { "24/7 Corner Store", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },   // dil:yok
+            { "Day & Night Market", "Dukkan_ejjel_nappali" }, { "Mini Mart", "Dukkan_mini_abc" }, { "Harbour 24", "Dukkan_kikoto_nonstop" },   // dil:yok
+            { "Village Store", "Dukkan_falu_abc" },   // dil:yok
             // Eczaneler: yalnız Bina Atölyesi'nde binası var (Dukkan_eczane_atolye_*); yoksa eskisi gibi paket binası
-            { "Central Pharmacy", "Dukkan_eczane" }, { "High Street Pharmacy", "Dukkan_eczane" }, { "Harbour Night Pharmacy", "Dukkan_eczane" },
+            { "Central Pharmacy", "Dukkan_eczane" }, { "High Street Pharmacy", "Dukkan_eczane" }, { "Harbour Night Pharmacy", "Dukkan_eczane" },   // dil:yok
         };
         /// <summary>
         /// Mahalle bakkalı (Blender: Tools/Blender/bakkal.py → Dukkan_bakkal_1): içi modelli, çatısı kalkan (CatiKaldir) yeni
@@ -84,7 +84,7 @@ namespace KuryeTycoon
         /// <summary>Yeni modelin prefabı henüz kurulmadıysa (Blender çalıştırılmadı) kullanılacak eski bina.</summary>
         static readonly Dictionary<string, string> ShopModelYedek = new Dictionary<string, string>
         {
-            { "Corner Shop", "Dukkan_sarok_kisbolt" },
+            { "Corner Shop", "Dukkan_sarok_kisbolt" },   // dil:yok
         };
         /// <summary>14 m arsaya göre çizilmiş, arsa levhasız modeller: sabit ölçek, kök karenin ortasına (bkz. AddPrefab).</summary>
         static bool ArsaOlculu(string ad) => ad.StartsWith("Bolge_") || ad.StartsWith(BakkalOnek) || AtolyeAyari.AtolyeMi(ad);   // atölye binaları da 14 m arsaya göre
@@ -125,11 +125,11 @@ namespace KuryeTycoon
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
             Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi ? 0f : 1f);
             AtolyeAyari.KarikaturUygula();     // u98: karikatür tarzı (Pastel cel gölgelendirme + koyu kontur)
-            Bolum("paket ayarı");   // u142 ölçüm
+            Bolum(Dil.L("paket ayarı"));   // u142 ölçüm
             var loaded = Resources.LoadAll<GameObject>(PackFolder + "/Binalar");
-            Bolum("paket binaları");
+            Bolum(Dil.L("paket binaları"));
             packTrees = Resources.LoadAll<GameObject>(PackFolder + "/Agaclar");
-            Bolum("paket ağaçları");
+            Bolum(Dil.L("paket ağaçları"));
             // Bina Atölyesi modelleri dosya değil: oyun çalışırken tasarımlardan kurulan şablonlar (AtolyeUretici). Klasörde
             // eski kaydedilmiş atölye prefabı kaldıysa (yerel, depoda yok) kullanılmaz: aynı ad iki kez havuza girmesin.
             {
@@ -142,9 +142,9 @@ namespace KuryeTycoon
                 if (AtolyeAyari.Cevre) agacListe.AddRange(AtolyeUretici.Agaclar());
                 packTrees = agacListe.ToArray();
             }
-            Bolum("atölye şablonları");
+            Bolum(Dil.L("atölye şablonları"));
             packRoads = Resources.LoadAll<GameObject>(PackFolder + "/Yollar");
-            Bolum("paket yolları");
+            Bolum(Dil.L("paket yolları"));
 
             // Kendi binalarımız paketten ayrı tutulur: genişlik süzgecine girmez, yerine göre seçilir
             var all = new List<GameObject>();
@@ -602,9 +602,9 @@ namespace KuryeTycoon
                         AtolyeUretici.OnceHazirla(adaylar);
             }
 
-            Bolum("hazırlık");   // u142
+            Bolum(Dil.L("hazırlık"));   // u142
             OnHesapBaslat(map);  // u157: zemin, yol ağı ve kır dokusu binalarla aynı anda arka planda
-            Bolum("ön hesap başlatma");
+            Bolum(Dil.L("ön hesap başlatma"));
             olcYer.Reset(); olcModel.Reset(); olcYerSay = olcModelSay = 0;
             hazirErtele = true; ertelenenHazir = 0;   // u142
             var rng = new System.Random(12345);
@@ -907,7 +907,7 @@ namespace KuryeTycoon
                     }
                 }
             }
-            bolumYazi.Append($", [yer tutucu {olcYerSay}: {olcYer.Elapsed.TotalMilliseconds:0} ms, model {olcModelSay}: {olcModel.Elapsed.TotalMilliseconds:0} ms]");
+            bolumYazi.Append(Dil.F(", [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]", olcYerSay, olcYer.Elapsed.TotalMilliseconds, olcModelSay, olcModel.Elapsed.TotalMilliseconds));
             Bolum("binalar");
             if (CityMap.Organik) OrganikYollarKur(map);
             BuildCountryside(map, pack, packTreesOk, rng);
@@ -915,8 +915,8 @@ namespace KuryeTycoon
             kutuIlk = kutuKuyrugu.Count;   // u143
             modelIlk = 0;                  // u144
             foreach (var l in bekleyenler.Values) modelIlk += l.Count;
-            bolumYazi.Append($", [ertelenen hazır model {ertelenenHazir}]");
-            Bolum("kır");
+            bolumYazi.Append(Dil.F(", [ertelenen hazır model {0}]", ertelenenHazir));
+            Bolum(Dil.L("kır"));
             Refresh(true);
             foreach (var p in pieces) p.t.gameObject.SetActive(false);
             Bolum("boyama");
@@ -942,13 +942,13 @@ namespace KuryeTycoon
             // Yol ağı ve nehir uzaktan (2D harita) da görünür kalır: 3D binalarla birlikte gizlenmez, kilitli bölgede kararmaz
             // Bölgeye göre desenli 3D zemin (nehir yatağı çukur), canlı nehir (tekneler, ördekler, sazlık)
             organikOrnek = ornek;
-            Bolum("yol hazırlığı");
+            Bolum(Dil.L("yol hazırlığı"));
             OrganikZemin.Kur(root, ornek);
             Bolum("zemin");
             map.Zemin3D();
-            Bolum("zemin 3D");
+            Bolum(Dil.L("zemin 3D"));
             OrganikSehir3D.Kur(root, ornek);
-            Bolum("yol ağı");
+            Bolum(Dil.L("yol ağı"));
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
@@ -1503,9 +1503,9 @@ namespace KuryeTycoon
         void BuildCountryside(CityMap map, bool pack, bool packTreesOk, System.Random rng)
         {
             KirZeminiKur(map);
-            Bolum("kır zemini");
+            Bolum(Dil.L("kır zemini"));
             KirParselleriKur(map);
-            Bolum("kır parselleri");
+            Bolum(Dil.L("kır parselleri"));
             KirCimenKur(map);
             var anchor = map.HQTile;
             // Plan kırsalı veriyorsa (sürüm 2) şehir dışı yollar eğri: OrganikSehir3D çizer, kare parça döşenmez
@@ -1532,9 +1532,9 @@ namespace KuryeTycoon
             if (CityMap.Organik)
             {
                 BanliyoKur(map, rng, packTreesOk);
-                Bolum("banliyö");
+                Bolum(Dil.L("banliyö"));
                 KoyleriKur(map, rng, packTreesOk);
-                Bolum("köyler");
+                Bolum(Dil.L("köyler"));
                 // Orman ve çalılar köy evlerine ve (plan kırsalı veriyorsa şehrin hemen dışındaki) yol boyu evlere girmesin
                 var kirDolu = new List<Vector2>(koyNoktalari);
                 if (CityMap.KirPlanli) kirDolu.AddRange(banliyoEvleri);
@@ -1545,13 +1545,13 @@ namespace KuryeTycoon
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
                 KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
-                Bolum("kır ormanı");
+                Bolum(Dil.L("kır ormanı"));
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
                 else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
                 Cim.Kur(root, map, cimEvler);
-                Bolum("çim");
+                Bolum(Dil.L("çim"));
             }
             int sira = 0;
             bool extras = UsePack && countryExtras != null && countryExtras.Length > 0;
@@ -1890,7 +1890,7 @@ namespace KuryeTycoon
                 kirOnGorev = null; kirOnDurum = -1;
                 kirDokular[kirDokuDurum] = onPx != null ? KirDokuYap(onPx, kirOnTW, kirOnTH, kirDokuDurum) : KirDokusu(map, x0, y0, w, h, kirDokuDurum);
             }
-            Bolum("kır zemini: doku");
+            Bolum(Dil.L("kır zemini: doku"));
             if (kirMalzeme == null)
             {
                 var sh = Shader.Find("Universal Render Pipeline/Lit");
@@ -2387,7 +2387,7 @@ namespace KuryeTycoon
             string etiket = m.name.Split('_')[0];
             if (!etiket.StartsWith("Kir")) return m;
             if (kirKopya.TryGetValue(m, out var k) && k != null) return k;
-            k = new Material(m) { name = m.name + " (mevsim)" };
+            k = new Material(m) { name = m.name + Dil.L(" (mevsim)") };
             Color asil = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.color;
             kirKopya[m] = k;
             kirBoyali.Add((k, etiket, asil));
@@ -3608,8 +3608,9 @@ namespace KuryeTycoon
         /// AcilisBosKare: bekleyen model var ama hiçbiri hazır değildi (disk ya da arka plan hesabı bekleniyor).
         /// </summary>
         public static readonly double[] AcilisOlcum = new double[11];
-        public static readonly string[] AcilisOlcumAd = { "model hazırla", "model yerleştir (sıralama, diğer)", "kır ormanı", "donatı", "kutu", "kümeler", "sanal bina", "temel/kır/büyüme",
-                                                          "yerleştir: sanal", "yerleştir: nesne", "yer tutucu silme" };
+        static string[] _AcilisOlcumAd_d; static int _AcilisOlcumAd_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] AcilisOlcumAd => Dil.Kur(ref _AcilisOlcumAd_d, ref _AcilisOlcumAd_s, () => new string[] { Dil.L("model hazırla"), Dil.L("model yerleştir (sıralama, diğer)"), Dil.L("kır ormanı"), Dil.L("donatı"), "kutu", Dil.L("kümeler"), Dil.L("sanal bina"), Dil.L("temel/kır/büyüme"),
+                                                          Dil.L("yerleştir: sanal"), Dil.L("yerleştir: nesne"), Dil.L("yer tutucu silme") });
         public static readonly int[] AcilisSayi = new int[11];
         public static int AcilisBosKare;
         bool sonSanal;   // u156 ölçüm: son AddPrefabIc sanal mı kurdu
@@ -3772,10 +3773,10 @@ namespace KuryeTycoon
             if (bekleyenler.Count == 0)
             {
                 Debug.Log($"Kurye Tycoon · atölye: {arkaPlanKurulan} şehir modeli arka planda kuruldu ({Time.realtimeSinceStartup - arkaPlanBaslangic:0.0} sn; " +
-                          $"{apKare} kare, ortalama {(apKare > 0 ? apKareToplam / apKare : 0f):0.0} ms/kare, 25 ms'yi geçen {apYavas} kare; " +
-                          $"kurulum adımı ortalama {(apKare > 0 ? apAdimToplam / apKare : 0):0.0} ms, en uzun {apAdimEnUzun:0} ms; " +
-                          $"karede ortalama: kümeler {(apKare > 0 ? apSure[1] / apKare : 0):0.0}, temeller {(apKare > 0 ? apSure[2] / apKare : 0):0.0}, " +
-                          $"kır/mevsim {(apKare > 0 ? apSure[3] / apKare : 0):0.0}, yükselme {(apKare > 0 ? apSure[4] / apKare : 0):0.0} ms)");
+                          Dil.F("{0} kare, ortalama {1:0.0} ms/kare, 25 ms'yi geçen {2} kare; ", apKare, (apKare > 0 ? apKareToplam / apKare : 0f), apYavas) +
+                          Dil.F("kurulum adımı ortalama {0:0.0} ms, en uzun {1:0} ms; ", (apKare > 0 ? apAdimToplam / apKare : 0), apAdimEnUzun) +
+                          Dil.F("karede ortalama: kümeler {0:0.0}, temeller {1:0.0}, ", (apKare > 0 ? apSure[1] / apKare : 0), (apKare > 0 ? apSure[2] / apKare : 0)) +
+                          Dil.F("kır/mevsim {0:0.0}, yükselme {1:0.0} ms)", (apKare > 0 ? apSure[3] / apKare : 0), (apKare > 0 ? apSure[4] / apKare : 0)));
                 apKare = apYavas = 0; apKareToplam = 0f; apAdimToplam = apAdimEnUzun = 0;
                 System.Array.Clear(apSure, 0, apSure.Length);
                 Debug.Log("Kurye Tycoon · atölye önbelleği: " + AtolyeOnbellek.Durum);   // u144

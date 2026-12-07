@@ -34,7 +34,7 @@ namespace KuryeTycoon
         public static float StartCashFor(DifficultyLevel d) => d == DifficultyLevel.Kolay ? 1.2f : d == DifficultyLevel.Zor ? 0.55f : 0.65f;
 
         public static string Name(DifficultyLevel d) =>
-            d == DifficultyLevel.Kolay ? "Kolay" : d == DifficultyLevel.Zor ? "Zor" : "Normal";
+            d == DifficultyLevel.Kolay ? Dil.L("Kolay") : d == DifficultyLevel.Zor ? Dil.L("Zor") : Dil.L("Normal");
 
         /// <summary>Kurulum ekranında gösterilen başlangıç kasası (Klasik oyunda tecrübe çarpanı ve Sermaye dahil).</summary>
         static string Kasa(DifficultyLevel d) =>
@@ -45,11 +45,11 @@ namespace KuryeTycoon
             switch (d)
             {
                 case DifficultyLevel.Kolay:
-                    return "Oyunu öğrenmek için: daha çok sipariş (+%15), kuryeler daha az seçici, kurye kayıtları daha sık, başlangıç kasası " + Kasa(d) + ".";
+                    return Dil.L("Oyunu öğrenmek için: daha çok sipariş (+%15), kuryeler daha az seçici, kurye kayıtları daha sık, başlangıç kasası ") + Kasa(d) + ".";
                 case DifficultyLevel.Zor:
-                    return "Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kayıtları daha seyrek, başlangıç kasası " + Kasa(d) + ".";
+                    return Dil.L("Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kayıtları daha seyrek, başlangıç kasası ") + Kasa(d) + ".";
                 default:
-                    return "Oyunun dengelendiği seviye. Başlangıç kasası " + Kasa(d) + ": ilk iki hafta kasa dar, her harcamayı düşün.";
+                    return Dil.L("Oyunun dengelendiği seviye. Başlangıç kasası ") + Kasa(d) + Dil.L(": ilk iki hafta kasa dar, her harcamayı düşün.");
             }
         }
 

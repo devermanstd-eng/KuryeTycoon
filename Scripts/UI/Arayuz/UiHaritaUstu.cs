@@ -18,11 +18,11 @@ namespace KuryeTycoon
         Label katmanDugmeYazi, lejantYazi, gorunumYazi, katmanNot;
         readonly List<(VisualElement kok, Label ad, HeatMode m)> katmanOgeleri = new List<(VisualElement, Label, HeatMode)>();
 
-        static readonly string[] KatmanAciklamalari =
-        {
-            "Sadece şehir", "Son 7 gün: nereden sipariş geliyor", "İptal, pahalı bulan, yoğunlukta kaçan",
-            "Hangi mahalleye geç gidiliyor", "Şu an müsait kuryeye uzaklık", "Dükkan başına günlük kâr",
-        };
+        static string[] _KatmanAciklamalari_d; static int _KatmanAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] KatmanAciklamalari => Dil.Kur(ref _KatmanAciklamalari_d, ref _KatmanAciklamalari_s, () => new string[] {
+            Dil.L("Sadece şehir"), Dil.L("Son 7 gün: nereden sipariş geliyor"), Dil.L("İptal, pahalı bulan, yoğunlukta kaçan"),
+            Dil.L("Hangi mahalleye geç gidiliyor"), Dil.L("Şu an müsait kuryeye uzaklık"), Dil.L("Dükkan başına günlük kâr"),
+        });
 
         VisualElement AracEkle(VisualElement grup, string yazi, System.Action tik, string ipucu, Icons.Kind? simge = null)
         {
@@ -43,21 +43,21 @@ namespace KuryeTycoon
             aracKok.style.left = DockW + 10f;
 
             var g1 = U.El(aracKok, "arac-grup");
-            AracEkle(g1, "+", () => MapCamera.I?.ZoomStep(1.5f), "Yakınlaş (tekerlek)");
-            AracEkle(g1, "−", () => MapCamera.I?.ZoomStep(-1.5f), "Uzaklaş (tekerlek)");
-            AracEkle(g1, "↺", () => MapCamera.I?.Rotate(-45f), "Sola döndür (Q)");
-            AracEkle(g1, "↻", () => MapCamera.I?.Rotate(45f), "Sağa döndür (E)");
-            AracEkle(g1, "Tümü", () => MapCamera.I?.ResetView(), "Bütün haritayı göster (0)");
+            AracEkle(g1, "+", () => MapCamera.I?.ZoomStep(1.5f), Dil.L("Yakınlaş (tekerlek)"));
+            AracEkle(g1, "−", () => MapCamera.I?.ZoomStep(-1.5f), Dil.L("Uzaklaş (tekerlek)"));
+            AracEkle(g1, "↺", () => MapCamera.I?.Rotate(-45f), Dil.L("Sola döndür (Q)"));
+            AracEkle(g1, "↻", () => MapCamera.I?.Rotate(45f), Dil.L("Sağa döndür (E)"));
+            AracEkle(g1, Dil.L("Tümü"), () => MapCamera.I?.ResetView(), Dil.L("Bütün haritayı göster (0)"));
 
             var g2 = U.El(aracKok, "arac-grup");
-            var lej = AracEkle(g2, "Lejant", () => legendOpen = !legendOpen, "Haritadaki renk ve simgelerin anlamı");
+            var lej = AracEkle(g2, Dil.L("Lejant"), () => legendOpen = !legendOpen, Dil.L("Haritadaki renk ve simgelerin anlamı"));
             lejantYazi = lej.Q<Label>();
-            var gor = AracEkle(g2, "Düz harita", () => MapCamera.I?.ToggleFlatMode(), "Düz harita / 3D görünüm (M)");
+            var gor = AracEkle(g2, Dil.L("Düz harita"), () => MapCamera.I?.ToggleFlatMode(), Dil.L("Düz harita / 3D görünüm (M)"));
             gorunumYazi = gor.Q<Label>();
 
             var g3 = U.El(aracKok, "arac-grup");
-            katmanDugme = AracEkle(g3, "Harita katmanı ▲", () => heatMenuOpen = !heatMenuOpen,
-                "Harita katmanları: sipariş yoğunluğu, kaçan siparişler, teslimat süresi, kurye kapsaması, dükkan kârlılığı (H: sırayla)");
+            katmanDugme = AracEkle(g3, Dil.L("Harita katmanı ▲"), () => heatMenuOpen = !heatMenuOpen,
+                Dil.L("Harita katmanları: sipariş yoğunluğu, kaçan siparişler, teslimat süresi, kurye kapsaması, dükkan kârlılığı (H: sırayla)"));
             katmanDugmeYazi = katmanDugme.Q<Label>();
             katmanMenu = U.El(g3, "katman-menu");
             katmanMenu.style.left = 0;
@@ -73,9 +73,9 @@ namespace KuryeTycoon
 
             var yardim = U.El(aracKok, "arac-grup");
             var soru = AracEkle(yardim, "?", null, null);
-            Ipucu(soru, "Harita kısayolları\nTekerlek: yakınlaş · sol sürükle: kaydır · sağ sürükle ya da Q/E: döndür\n" +
-                        "N: kuzey · M: düz harita · 0: tüm harita · H: harita katmanları\n" +
-                        "Boşluk: duraklat · 1–8: hız · Esc: menü · F10: fotoğraf modu");
+            Ipucu(soru, Dil.L("Harita kısayolları\nTekerlek: yakınlaş · sol sürükle: kaydır · sağ sürükle ya da Q/E: döndür\n") +
+                        Dil.L("N: kuzey · M: düz harita · 0: tüm harita · H: harita katmanları\n") +
+                        Dil.L("Boşluk: duraklat · 1–8: hız · Esc: menü · F10: fotoğraf modu"));
 
             katmanNot = U.Yazi(aracKok, "", "katman-not");
             U.Goster(katmanNot, false);
@@ -93,8 +93,8 @@ namespace KuryeTycoon
                 }
             U.Metin(katmanDugmeYazi, HeatButtonText);
             if (heatMode != HeatMode.Kapali) U.Zemin(katmanDugme, U.A(UITheme.Accent, 0.35f)); else ZeminSil(katmanDugme);
-            U.Metin(lejantYazi, legendOpen ? "Lejant ✓" : "Lejant");
-            if (mc != null) U.Metin(gorunumYazi, mc.FlatMode ? "3D görünüm" : "Düz harita");
+            U.Metin(lejantYazi, legendOpen ? Dil.L("Lejant ✓") : Dil.L("Lejant"));
+            if (mc != null) U.Metin(gorunumYazi, mc.FlatMode ? Dil.L("3D görünüm") : Dil.L("Düz harita"));
             bool not = heatMode != HeatMode.Kapali;
             U.Goster(katmanNot, not);
             if (not && agir) U.Metin(katmanNot, HeatCaption);
@@ -156,7 +156,7 @@ namespace KuryeTycoon
             olayBaslik.style.marginLeft = 8;
             U.Gecirgen(bas, "bosluk");
             olayOk = U.Yazi(bas, "▼", "kucuk", "soluk");
-            Ipucu(bas, "Tıkla: küçült / aç");
+            Ipucu(bas, Dil.L("Tıkla: küçült / aç"));
 
             olayDikkat = U.Gecirgen(olayKok, "kolon");
             for (int i = 0; i < OlayDikkatMax; i++)
@@ -198,7 +198,7 @@ namespace KuryeTycoon
             U.Metin(olayOk, kucuk ? "▲" : "▼");
             U.SimgeAyarla(olayBaslikSimge, nUyari > 0 ? Icons.Kind.Warning : Icons.Kind.Clock, nUyari > 0 ? U.Uyari : U.Soluk);
             if (HudV2) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.Accent);
-            U.Metin(olayBaslik, nUyari > 0 ? $"Dikkat ({nUyari})" : "Son olaylar");
+            U.Metin(olayBaslik, nUyari > 0 ? Dil.F("Dikkat ({0})", nUyari) : Dil.L("Son olaylar"));
 
             U.Goster(olayDikkat, !kucuk && nUyari > 0);
             U.Goster(olayAkis, !kucuk && feed.Count > 0);
@@ -213,7 +213,7 @@ namespace KuryeTycoon
                 if (!vr) continue;
                 var u = uyarilar[i];
                 U.Zemin(nokta, u.renk);
-                U.Metin(yazi, i == OlayDikkatMax - 1 && nUyari > OlayDikkatMax ? $"{u.metin} (+{nUyari - OlayDikkatMax} daha)" : u.metin);
+                U.Metin(yazi, i == OlayDikkatMax - 1 && nUyari > OlayDikkatMax ? Dil.F("{0} (+{1} daha)", u.metin, nUyari - OlayDikkatMax) : u.metin);
             }
             for (int i = 0; i < akisSatirlari.Count; i++)
             {
@@ -245,7 +245,7 @@ namespace KuryeTycoon
             var bas = U.Gecirgen(hedefKok, "satir", "hedef-bas");
             U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f, "hedef-bayrak");   // klasik; v2'de gizli
             V2Resim(U.Gecirgen(bas, "hedef-3d", "v2-yalniz"), "hedefler");       // v2: başlığın solunda 3B hedef tahtası
-            var t = U.Kalin(bas, "Haftalık hedefler", "kucuk", "hedef-baslik");
+            var t = U.Kalin(bas, Dil.L("Haftalık hedefler"), "kucuk", "hedef-baslik");
             t.style.marginLeft = 8;
             U.Gecirgen(bas, "bosluk");
             hedefKalan = U.Yazi(bas, "", "kucuk", "soluk", "hedef-kalan");
@@ -278,7 +278,7 @@ namespace KuryeTycoon
                 U.Renk(hedefSenaryo, HudV2 ? (Senaryo.Durum == 1 ? V2Yesil : Senaryo.Durum == 2 ? V2Kirmizi : V2Murekkep)
                                            : Senaryo.Durum == 1 ? U.Iyi : Senaryo.Durum == 2 ? U.Kotu : U.Okunur(ItibarRengi));
             }
-            U.Metin(hedefKalan, $"{gm.DaysLeft} gün kaldı");
+            U.Metin(hedefKalan, Dil.F("{0} gün kaldı", gm.DaysLeft));
             var hedefler = TrackerGoals();
             for (int i = 0; i < hedefSatirlari.Count; i++)
             {
@@ -302,7 +302,7 @@ namespace KuryeTycoon
             {
                 int done = 0;
                 foreach (var g in gm.Goals) if (g.done) done++;
-                U.Metin(hedefEk, $"+{ek} hedef daha · {done}/{gm.Goals.Count} bitti · tıkla");
+                U.Metin(hedefEk, Dil.F("+{0} hedef daha · {1}/{2} bitti · tıkla", ek, done, gm.Goals.Count));
             }
         }
     }

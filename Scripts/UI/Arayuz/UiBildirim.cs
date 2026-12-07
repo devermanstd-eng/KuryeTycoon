@@ -68,16 +68,16 @@ namespace KuryeTycoon
         {
             switch (t.type)
             {
-                case ToastType.Good: renk = U.Iyi; simge = Icons.Kind.Star; bas = "Harika"; break;
-                case ToastType.Boost: renk = new Color(1f, 0.62f, 0.20f); simge = Icons.Kind.Bolt; bas = "Boost"; break;
+                case ToastType.Good: renk = U.Iyi; simge = Icons.Kind.Star; bas = Dil.L("Harika"); break;
+                case ToastType.Boost: renk = new Color(1f, 0.62f, 0.20f); simge = Icons.Kind.Bolt; bas = Dil.L("Boost"); break;
                 case ToastType.Info:
                     renk = new Color(0.40f, 0.70f, 1f);
-                    bool sehir = t.text.StartsWith("Şehir");
+                    bool sehir = t.text.StartsWith(Dil.L("Şehir"));
                     simge = sehir ? Icons.Kind.Calendar : Icons.Kind.Clock;
-                    bas = sehir ? "Şehir" : "İpucu";
+                    bas = sehir ? Dil.L("Şehir") : Dil.L("İpucu");
                     break;
-                case ToastType.Message: renk = new Color(0.55f, 0.85f, 0.65f); simge = Icons.Kind.Phone; bas = "Kurye mesajı · tıkla"; break;
-                default: renk = U.Kotu; simge = Icons.Kind.Warning; bas = "Dikkat"; break;
+                case ToastType.Message: renk = new Color(0.55f, 0.85f, 0.65f); simge = Icons.Kind.Phone; bas = Dil.L("Kurye mesajı · tıkla"); break;
+                default: renk = U.Kotu; simge = Icons.Kind.Warning; bas = Dil.L("Dikkat"); break;
             }
         }
 
@@ -88,35 +88,36 @@ namespace KuryeTycoon
         static void V2BildirimGorunumu(Toast t, out string simge, out string bas, out Color renk)
         {
             string m = (t.text ?? "").ToLowerInvariant();
+            bool V(string anahtar) { foreach (var x in Dil.Sozcukler(anahtar)) if (m.Contains(x)) return true; return false; }   // u165: sözcükler dil tablosundan
             switch (t.type)
             {
                 case ToastType.Message:
-                    simge = "mesaj"; bas = "Kurye mesajı · tıkla"; renk = new Color32(31, 168, 140, 255); return;
+                    simge = "mesaj"; bas = Dil.L("Kurye mesajı · tıkla"); renk = new Color32(31, 168, 140, 255); return;
                 case ToastType.Info:
                     renk = new Color32(47, 134, 235, 255);
-                    if (t.text.StartsWith("Şehir")) { simge = "takvim"; bas = "Şehir"; }
-                    else { simge = "bil_ipucu"; bas = "İpucu"; }
+                    if (V("§bildirim-şehir: şehir etkinliği|şehir:")) { simge = "takvim"; bas = Dil.L("Şehir"); }
+                    else { simge = "bil_ipucu"; bas = Dil.L("İpucu"); }
                     return;
                 case ToastType.Boost:
                     renk = new Color32(240, 122, 26, 255);
-                    if (m.StartsWith("hava değişti") && WeatherSystem.I != null) { simge = V2HavaSimgesi(WeatherSystem.I.Current); bas = "Hava değişti"; }
-                    else { simge = "boost"; bas = "Boost"; }
+                    if (V("§bildirim-hava: hava değişti") && WeatherSystem.I != null) { simge = V2HavaSimgesi(WeatherSystem.I.Current); bas = Dil.L("Hava değişti"); }
+                    else { simge = "boost"; bas = Dil.L("Boost"); }
                     return;
                 case ToastType.Good:
                     renk = new Color32(31, 158, 69, 255);
-                    if (m.Contains("kilometre taşı") || m.Contains("ödül") || m.Contains("hedef tamamlandı") || m.Contains("rekor")) { simge = "bil_kupa"; bas = "Tebrikler"; }
-                    else if (m.Contains("ekibe katıldı")) { simge = "kurye"; bas = "Yeni kurye"; }
-                    else if (m.Contains("sözleşme") || m.Contains("açıldı")) { simge = "isletme"; bas = "Harika"; }
-                    else { simge = "bil_onay"; bas = "Harika"; }
+                    if (V("§bildirim-tebrik: kilometre taşı|ödül|hedef tamamlandı|rekor")) { simge = "bil_kupa"; bas = Dil.L("Tebrikler"); }
+                    else if (V("§bildirim-yeni-kurye: ekibe katıldı")) { simge = "kurye"; bas = Dil.L("Yeni kurye"); }
+                    else if (V("§bildirim-işletme: sözleşme|açıldı")) { simge = "isletme"; bas = Dil.L("Harika"); }
+                    else { simge = "bil_onay"; bas = Dil.L("Harika"); }
                     return;
                 default:
                     renk = new Color32(229, 53, 43, 255);
-                    if (m.Contains("iptal")) { simge = "bil_iptal"; bas = "İptal"; }
-                    else if (m.Contains("ceza") || m.Contains("vergi") || m.Contains("çalındı") || m.Contains("iflas")) { simge = "fatura"; bas = "Para"; }
-                    else if (m.Contains("istifa") || m.Contains("ayrıldı") || m.Contains("hastalan")) { simge = "kurye"; bas = "Kurye"; }
-                    else if (m.Contains("rakip")) { simge = "pazar"; bas = "Rakip"; }
-                    else if (m.Contains("yorum") || m.Contains("şikayet")) { simge = "itibar_bos"; bas = "Şikayet"; }
-                    else { simge = "bil_uyari"; bas = "Dikkat"; renk = new Color32(232, 120, 20, 255); }
+                    if (V("§bildirim-iptal: iptal")) { simge = "bil_iptal"; bas = Dil.L("İptal"); }
+                    else if (V("§bildirim-para: ceza|vergi|çalındı|iflas")) { simge = "fatura"; bas = Dil.L("Para"); }
+                    else if (V("§bildirim-kurye: istifa|ayrıldı|hastalan")) { simge = "kurye"; bas = Dil.L("Kurye"); }
+                    else if (V("§bildirim-rakip: rakip")) { simge = "pazar"; bas = Dil.L("Rakip"); }
+                    else if (V("§bildirim-şikayet: yorum|şikayet")) { simge = "itibar_bos"; bas = Dil.L("Şikayet"); }
+                    else { simge = "bil_uyari"; bas = Dil.L("Dikkat"); renk = new Color32(232, 120, 20, 255); }
                     return;
             }
         }
@@ -252,7 +253,7 @@ namespace KuryeTycoon
         {
             rehberVurgu = U.Gecirgen(katUst, "rehber-vurgu");
             rehberTikla = U.Gecirgen(katUst, "rehber-tikla");
-            rehberTiklaYazi = U.Kalin(rehberTikla, "← Tıkla", "rehber-tikla-yazi");
+            rehberTiklaYazi = U.Kalin(rehberTikla, Dil.L("← Tıkla"), "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
             V2Zemin(rehberKart, 26f);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
@@ -269,7 +270,7 @@ namespace KuryeTycoon
             rehberIleri = U.Dugme(alt, "", () => deferred = () => Guide.I?.NextStep(TutorialSteps.Length), "ilk");
             rehberIleri.style.minWidth = 110;
             U.Gecirgen(alt, "bosluk");
-            rehberKapat = U.Dugme(alt, "Rehberi kapat", () => deferred = () => Guide.I?.FinishTutorial(), "kucuk-dg");
+            rehberKapat = U.Dugme(alt, Dil.L("Rehberi kapat"), () => deferred = () => Guide.I?.FinishTutorial(), "kucuk-dg");
             U.Goster(rehberVurgu, false);
             U.Goster(rehberTikla, false);
             U.Goster(rehberKart, false);
@@ -295,13 +296,13 @@ namespace KuryeTycoon
                 bool son = index == TutorialSteps.Length - 1;
                 bool bekler = st.target != null || st.done != null;   // kendiliğinden geçen adım
                 U.Metin(rehberBaslik, st.title);
-                U.Metin(rehberAdim, $"Rehber {index + 1}/{TutorialSteps.Length}");
+                U.Metin(rehberAdim, Dil.F("Rehber {0}/{1}", index + 1, TutorialSteps.Length));
                 U.Metin(rehberMetin, st.text);
                 var doku = PlatformDuyurulari.Gorsel(st.gorsel);
                 rehberResim.style.backgroundImage = doku != null ? new StyleBackground(doku) : new StyleBackground(StyleKeyword.None);
                 U.Goster(rehberResim, doku != null);
                 U.Sinif(rehberKart, "resimli", doku != null);
-                rehberIleri.text = son ? "Bitir" : (bekler ? "Atla" : "Devam");
+                rehberIleri.text = son ? Dil.L("Bitir") : (bekler ? Dil.L("Atla") : Dil.L("Devam"));
                 U.Sinif(rehberIleri, "kucuk-dg", bekler);
                 if (bekler || HudV2) { ZeminSil(rehberIleri); RenkSil(rehberIleri); }   // v2: sarı düğme HudV2.uss'ten
                 else { U.Zemin(rehberIleri, UITheme.Accent); U.Renk(rehberIleri, UITheme.AccentText); }
@@ -340,7 +341,7 @@ namespace KuryeTycoon
             if (U.Gorunur(rehberTikla))
             {
                 // v2: menü alttaki tepside yan yana; "Tıkla" düğmenin üstünde durur (yanında komşu düğme var)
-                U.Metin(rehberTiklaYazi, HudV2 ? "▼ Tıkla" : "← Tıkla");
+                U.Metin(rehberTiklaYazi, HudV2 ? Dil.L("▼ Tıkla") : Dil.L("← Tıkla"));
                 rehberTikla.style.left = HudV2 ? r.center.x - 32f : r.xMax + 10f;
                 rehberTikla.style.top = HudV2 ? r.y - 34f : r.center.y - 13f;
                 U.Zemin(rehberTikla, U.A(TutorialColor, 0.85f + 0.15f * nabiz));

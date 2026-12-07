@@ -39,7 +39,7 @@ namespace KuryeTycoon
                 string key;
                 string lbl;
                 if (mode == 0) { key = d.companyDay.ToString(); lbl = ShortDate(d.date); }
-                else if (mode == 1) { int w = (d.companyDay - 1) / 7 + 1; key = w.ToString(); lbl = $"{w}. hafta"; }
+                else if (mode == 1) { int w = (d.companyDay - 1) / 7 + 1; key = w.ToString(); lbl = Dil.F("{0}. hafta", w); }
                 else { key = MonthOf(d.date); lbl = key; }
                 if (cur == null || key != curKey)
                 {

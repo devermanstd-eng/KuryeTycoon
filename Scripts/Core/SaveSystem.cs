@@ -336,19 +336,19 @@ namespace KuryeTycoon
         }
 
         public static string Summary(SaveData d) =>
-            d == null ? "" : $"{d.companyName} · {d.companyDay}. gün ({d.gameDate}) · kasa {Ft(d.economy.money)} · kaydedildi: {d.savedAt}";
+            d == null ? "" : Dil.F("{0} · {1}. gün ({2}) · kasa {3} · kaydedildi: {4}", d.companyName, d.companyDay, d.gameDate, Ft(d.economy.money), d.savedAt);
 
         public bool Save(bool auto)
         {
             if (TestModu.Aktif)
             {
                 // Otomatik test oyuncunun kayıtlarının üstüne yazmasın
-                if (!auto && EventManager.I != null) EventManager.I.Notify("Otomatik test sırasında kayıt kapalı.");
+                if (!auto && EventManager.I != null) EventManager.I.Notify(Dil.L("Otomatik test sırasında kayıt kapalı."));
                 return false;
             }
             if (!CanSaveNow)
             {
-                EventManager.I.Notify("Kaydetmek için önce açık kartı kapat.");
+                EventManager.I.Notify(Dil.L("Kaydetmek için önce açık kartı kapat."));
                 return false;
             }
             try
@@ -361,13 +361,13 @@ namespace KuryeTycoon
                 File.Copy(tmp, SavePath, true);
                 File.Delete(tmp);
                 LastSaveText = $"{GameClock.I.DateOf(GameClock.I.Day)} {GameClock.I.Hour:00}:{GameClock.I.Minute:00}";
-                if (!auto) EventManager.I.Notify($"Oyun kaydedildi ({Slot + 1}. yuva).");
+                if (!auto) EventManager.I.Notify(Dil.F("Oyun kaydedildi ({0}. yuva).", Slot + 1));
                 return true;
             }
             catch (System.Exception ex)
             {
                 Debug.LogError($"Kayıt başarısız: {ex}");
-                EventManager.I.Notify($"Kayıt başarısız: {ex.Message}");
+                EventManager.I.Notify(Dil.F("Kayıt başarısız: {0}", ex.Message));
                 return false;
             }
         }
@@ -412,7 +412,7 @@ namespace KuryeTycoon
             var d = new SaveData
             {
                 version = Version,
-                savedAt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                savedAt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"),   // dil:yok
                 gameDate = clock.DateText,
                 companyDay = clock.CompanyDay,
                 companyName = CompanyProfile.Name,
@@ -524,9 +524,9 @@ namespace KuryeTycoon
             if (planDegisti)
             {
                 Debug.LogWarning($"Kurye Tycoon: kayıt başka bir şehir planıyla alınmış (kayıt: \"{d.sehirPlani}\", şimdi: \"{SehirPlani.Kimlik}\"). " +
-                                 "Dükkân ve depo yerleri yeni haritaya göre yeniden yerleşti.");
+                                 Dil.L("Dükkân ve depo yerleri yeni haritaya göre yeniden yerleşti."));
                 if (EventManager.I != null)
-                    EventManager.I.Notify("Şehrin haritası yenilendi: dükkânlar ve depoların yeni adreslerine taşındı. Sözleşmelerin, kuryelerin ve kasan aynı.");
+                    EventManager.I.Notify(Dil.L("Şehrin haritası yenilendi: dükkânlar ve depoların yeni adreslerine taşındı. Sözleşmelerin, kuryelerin ve kasan aynı."));
             }
             foreach (var ss in d.shops)
             {

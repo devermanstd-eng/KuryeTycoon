@@ -105,7 +105,7 @@ namespace KuryeTycoon
             if (o == null || o.W != W || o.H != H) { Isit(); o = Hesapla(W, H); }
             PikselKare = o.pk;
             DokuUret(o);
-            City3D.Bolum("zemin: doku");
+            City3D.Bolum(Dil.L("zemin: doku"));
 
             var sh = ornek != null ? ornek.shader : Shader.Find("Universal Render Pipeline/Lit");
             if (sh == null) sh = Shader.Find("Universal Render Pipeline/Lit");
@@ -139,7 +139,7 @@ namespace KuryeTycoon
             }
             mesh.RecalculateBounds();
 
-            City3D.Bolum("zemin: mesh");
+            City3D.Bolum(Dil.L("zemin: mesh"));
             if (nesne != null) Object.Destroy(nesne);
             nesne = new GameObject("Şehir zemini (3D)");
             nesne.transform.SetParent(parent, false);
