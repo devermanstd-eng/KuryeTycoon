@@ -62,14 +62,22 @@ namespace KuryeTycoon
             var kok = prefab.transform;
             // u157: ağaç ve çalı (tek parça sürümü yok, şablonun kendisi kopyalanır): parçalı LOD0 olduğu gibi kalır
             bool agac = AgacSalinimi.AgacMi(prefab) && kok.Find("LOD0Tek") == null;
-            var tekT = agac ? null : kok.Find("LOD0Tek");
-            var parcali = agac ? null : kok.Find("LOD0");
+            // u161: park (Bolge_park_*, iki düzey: LOD0 + LOD1 "_Hafif"): kümede hafif modeliyle (u159), artık o da sanal.
+            // Yüklemede park başına 120–320 alt mesh'lik nesne kopyalanıyordu.
+            bool park = !agac && ParkMi(prefab.name) && kok.Find("LOD0Tek") == null;
+            bool tekYok = agac || park;
+            var tekT = tekYok ? null : kok.Find("LOD0Tek");
+            var parcali = tekYok ? null : kok.Find("LOD0");
             var lg = prefab.GetComponent<LODGroup>();
-            if (lg == null || (!agac && (tekT == null || parcali == null || tekT.GetComponent<Renderer>() == null))) { tekBilgileri[prefab] = null; return null; }
+            if (lg == null || (!tekYok && (tekT == null || parcali == null || tekT.GetComponent<Renderer>() == null))) { tekBilgileri[prefab] = null; return null; }
             b = new SablonBilgi();
             tekBilgileri[prefab] = b;
+            // parkın kümedeki modeli hafif (LOD1) modeli: yakın modeller ertelenmişse (u151) boş mesh olurdu, burada yazılır
+            // (şablon başına bir kez; kopya başına nesne kurulmaz). Binada ve ağaçta kümedeki uzak model zaten hemen kurulur.
+            if (park) AtolyeUretici.MeshleriDoldur(prefab);
             var lods = lg.GetLODs();
-            if (lods.Length != 3 || lods[2].renderers == null || lods[2].renderers.Length == 0) return b;
+            int uzakDuzey = park ? 1 : 2;
+            if (lods.Length != (park ? 2 : 3) || lods[uzakDuzey].renderers == null || lods[uzakDuzey].renderers.Length == 0) return b;
             var lodlar = new List<Transform>(4);
             foreach (Transform c in kok)
                 if (c.name == "LOD1" || c.name == "LOD2" || c.name == "Golge" || (tekT != null ? c == tekT : c.name == "LOD0")) lodlar.Add(c);
@@ -84,13 +92,14 @@ namespace KuryeTycoon
                     if (!icinde) return b;
                 }
             var kokTers = kok.worldToLocalMatrix;
-            foreach (var r in lods[2].renderers)
+            foreach (var r in lods[uzakDuzey].renderers)
             {
                 if (r == null) continue;
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return b;
                 string mad = mf.sharedMesh.name;
-                if (agac && mad.EndsWith("_Uzak")) b.agac = true;               // KumeAdayi ile aynı ayrım
+                if (park) { if (!mad.EndsWith("_Hafif")) return b; b.agac = true; }   // KumeAdayi: park kümede ağaç gibi (animasyon kapalı)
+                else if (agac && mad.EndsWith("_Uzak")) b.agac = true;               // KumeAdayi ile aynı ayrım
                 else if (!mad.EndsWith("_UzakBina")) return b;
                 // ağaçta malzemeler önce salınan kopyalara (AgacSalinimi.Uygula, renklendirmeden önce: Originals bunları görür)
                 var ms = agac ? AgacSalinimi.KopyaDizisi(r.sharedMaterials) : r.sharedMaterials;
@@ -110,7 +119,7 @@ namespace KuryeTycoon
             }
             if (b.sinirlar.Count == 0) return b;
             b.lgBoy = lg.size;
-            b.gecis1 = lods[1].screenRelativeTransitionHeight;
+            b.gecis1 = lods[park ? 0 : 1].screenRelativeTransitionHeight;   // kümeye geçiş: parkta LOD0 → LOD1 (KumeAdayi ile aynı)
             b.uygun = true;
             return b;
         }
@@ -225,7 +234,7 @@ namespace KuryeTycoon
             }
             var rs = inst.GetComponentsInChildren<Renderer>();
             GolgeAyarla(inst, rs);
-            if (v.bilgi.agac || AgacSalinimi.AgacMi(v.sablon)) AgacSalinimi.Uygula(rs);   // u157: renklendirmeden önce
+            if (AgacSalinimi.AgacMi(v.sablon)) AgacSalinimi.Uygula(rs);   // u157: renklendirmeden önce (u161: bilgi.agac parkta da açık, ona değil)
             Tint(rs, CityMap.I != null && !CityMap.I.IsUnlocked(v.tile), v.seed);
             foreach (var r in rs) MevsimTak(r);
             YasayanSehir.EvEkle(inst, v.tile);

@@ -137,6 +137,7 @@ namespace KuryeTycoon
             if (gcAyrilanKayit.Valid) gcAyrilanKayit.Dispose();
             asama = Asama.Yok;
             City3D.AcilisHizli = false;
+            City3D.KumeOnbellekBirak();   // u161
             if (kamera != null && maskeKapali) kamera.cullingMask = eskiMaske;
             kamera = null; maskeKapali = false;
             if (saatDurdu && GameClock.I != null) GameClock.I.Paused = eskiDurgun;
