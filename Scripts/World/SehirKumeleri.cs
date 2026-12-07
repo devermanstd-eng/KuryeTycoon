@@ -137,16 +137,21 @@ namespace KuryeTycoon
             var lg = inst.GetComponent<LODGroup>();
             if (lg == null) return;
             var lods = lg.GetLODs();
-            if (lods.Length != 3 || lods[2].renderers == null || lods[2].renderers.Length == 0) return;
+            // u159: park (Bolge_park_*, iki düzey: LOD0 + LOD1 "_Hafif", uzak modeli yok): kümeye hafif modeliyle girer. Şehirde ~100
+            // park, her biri 10–12 alt mesh: uzaktan ~1000 ayrı çizim çağrısıydı. Kümede köşe animasyonu kapalı (ağaç gibi).
+            bool park = lods.Length == 2 && ParkMi(inst.name);
+            int uzakDuzey = park ? 1 : 2;
+            if ((!park && lods.Length != 3) || lods[uzakDuzey].renderers == null || lods[uzakDuzey].renderers.Length == 0) return;
             var uzak = new List<Renderer>();
-            bool agac = false;
-            foreach (var r in lods[2].renderers)
+            bool agac = park;
+            foreach (var r in lods[uzakDuzey].renderers)
             {
                 if (r == null) continue;
                 var mf = r.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) return;
                 string mad = mf.sharedMesh.name;
-                if (mad.EndsWith("_Uzak")) agac = true;
+                if (park) { if (!mad.EndsWith("_Hafif")) return; }
+                else if (mad.EndsWith("_Uzak")) agac = true;
                 else if (!mad.EndsWith("_UzakBina")) return;
                 uzak.Add(r);
             }
@@ -167,9 +172,13 @@ namespace KuryeTycoon
 
             var ls = inst.transform.lossyScale;
             float boy = lg.size * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
-            float oran = boy / Mathf.Max(0.0005f, lods[1].screenRelativeTransitionHeight);
+            // kümenin uzak modeline geçiş: binada LOD1 → LOD2, parkta LOD0 → LOD1 (kümedeki model parkın hafif modeli)
+            float oran = boy / Mathf.Max(0.0005f, lods[park ? 0 : 1].screenRelativeTransitionHeight);
             KumeyeEkle(holder, new KumeUye { holder = holder, lodlar = lodlar.ToArray(), uzak = uzak.ToArray(), oran = oran, agac = agac, boyCarpani = boyCarpani });
         }
+
+        /// <summary>u159: atölye parkı mı (Bolge_park_..._atolye_...; kopyanın adı "(Clone)" ile biter).</summary>
+        static bool ParkMi(string ad) => ad != null && ad.StartsWith("Bolge_park") && AtolyeAyari.AtolyeMi(ad);
 
         /// <summary>Üyeyi tutucusunun kümesine ekler (cam kovası tutucunun yerinden).</summary>
         void KumeyeEkle(Transform holder, KumeUye uye)
