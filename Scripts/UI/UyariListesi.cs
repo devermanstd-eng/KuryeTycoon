@@ -65,8 +65,8 @@ namespace KuryeTycoon
                 float w = now - enEski.createdAt;
                 uyarilar.Add(new Uyari
                 {
-                    metin = bekleyen == 1 ? $"#{enEski.id} {enEski.shop.Name}: {w:0} dk'dır kurye bekliyor"
-                                          : $"{bekleyen} sipariş kurye bekliyor (en eskisi {w:0} dk)",
+                    metin = bekleyen == 1 ? Dil.F("#{0} {1}: {2:0} dk'dır kurye bekliyor", enEski.id, enEski.shop.Name, w)
+                                          : Dil.F("{0} sipariş kurye bekliyor (en eskisi {1:0} dk)", bekleyen, w),
                     renk = UITheme.Warn, yer = enEski.shop.tile, dukkan = enEski.shop,
                     oncelik = 3f + Mathf.Min(1f, w / 30f),
                 });
@@ -87,7 +87,7 @@ namespace KuryeTycoon
                 string kim = enGec.courier != null ? " · " + enGec.courier.ShortName : "";
                 uyarilar.Add(new Uyari
                 {
-                    metin = gec == 1 ? $"#{enGec.id} geç kalıyor (+{fark:0} dk){kim}" : $"{gec} sipariş geç kalıyor (en çok +{fark:0} dk)",
+                    metin = gec == 1 ? Dil.F("#{0} geç kalıyor (+{1:0} dk){2}", enGec.id, fark, kim) : Dil.F("{0} sipariş geç kalıyor (en çok +{1:0} dk)", gec, fark),
                     renk = UITheme.Bad, yer = enGec.customerTile, kurye = enGec.courier,
                     oncelik = 3.5f + Mathf.Min(1f, fark / 20f),
                 });
@@ -99,7 +99,7 @@ namespace KuryeTycoon
                 if (!s.contracted || s.own || s.satisfaction >= 40f) continue;
                 uyarilar.Add(new Uyari
                 {
-                    metin = $"{s.Name}: memnuniyet %{s.satisfaction:0}" + (s.satisfaction < 25f ? ", ayrılabilir" : ""),
+                    metin = Dil.F("{0}: memnuniyet %{1:0}", s.Name, s.satisfaction) + (s.satisfaction < 25f ? Dil.L(", ayrılabilir") : ""),
                     renk = s.satisfaction < 25f ? UITheme.Bad : UITheme.Warn, yer = s.tile, dukkan = s,
                     oncelik = 2f + (40f - s.satisfaction) / 40f,
                 });
@@ -111,19 +111,19 @@ namespace KuryeTycoon
                 if (c.morale < Denge.BirakmaMoralSiniri)
                     uyarilar.Add(new Uyari
                     {
-                        metin = $"{c.ShortName} bırakmayı düşünüyor (moral %{c.morale * 100f:0})",
+                        metin = Dil.F("{0} bırakmayı düşünüyor (moral %{1:0})", c.ShortName, c.morale * 100f),
                         renk = UITheme.Bad, yer = c.Position, kurye = c, oncelik = 2.5f,
                     });
                 else if (c.IsOnline && (c.burnout >= 0.6f || c.fatigue >= 0.85f))
                     uyarilar.Add(new Uyari
                     {
-                        metin = $"{c.ShortName} çok yorgun: dinlendir ya da izin ver",
+                        metin = Dil.F("{0} çok yorgun: dinlendir ya da izin ver", c.ShortName),
                         renk = UITheme.Warn, yer = c.Position, kurye = c, oncelik = 1.5f + c.burnout,
                     });
                 if (Sade.NakitBorcu && c.cashHeld >= Courier.CashLimit * 0.7f)
                     uyarilar.Add(new Uyari
                     {
-                        metin = $"{c.ShortName}: üzerinde {GameData.Ft(c.cashHeld)} nakit",
+                        metin = Dil.F("{0}: üzerinde {1} nakit", c.ShortName, GameData.Ft(c.cashHeld)),
                         renk = UITheme.Warn, yer = c.Position, kurye = c, oncelik = 1.2f,
                     });
             }
@@ -136,7 +136,7 @@ namespace KuryeTycoon
             if (omz != null && omz.menzilLostToday > 0)
                 uyarilar.Add(new Uyari
                 {
-                    metin = $"Bugün {omz.menzilLostToday} uzak sipariş kaçtı: motorlu/arabalı kurye yok",
+                    metin = Dil.F("Bugün {0} uzak sipariş kaçtı: motorlu/arabalı kurye yok", omz.menzilLostToday),
                     renk = UITheme.Warn, yer = CityMap.I != null ? (Vector2)CityMap.I.HQTile : Vector2.zero,
                     kayitlar = true, kapsamaBolum = -1, oncelik = 1.5f,
                 });

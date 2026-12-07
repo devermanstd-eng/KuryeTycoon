@@ -14,9 +14,10 @@ namespace KuryeTycoon
     public partial class GameUI : MonoBehaviour
     {
         enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }
-        static readonly string[] BaseTabNames = { "Siparişler", "Kuryeler", "Kayıtlar", "Destek", "Geliştirmeler", "Dükkanlar", "Ekipman", "Kampanyalar", "Finans", "Ayarlar", "Haftalık Hedefler",
-                                                  "Müşteri Yorumları", "Kendi Marketin", "İstatistikler", "Analitik", "Başarımlar", "Sanal Mutfak", "Ar-Ge",
-                                                  "Bölge Müdürleri", "Efsane Kuryeler" };
+        static string[] _BaseTabNames_d; static int _BaseTabNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] BaseTabNames => Dil.Kur(ref _BaseTabNames_d, ref _BaseTabNames_s, () => new string[] { Dil.L("Siparişler"), Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Destek"), Dil.L("Geliştirmeler"), Dil.L("Dükkanlar"), Dil.L("Ekipman"), Dil.L("Kampanyalar"), Dil.L("Finans"), Dil.L("Ayarlar"), Dil.L("Haftalık Hedefler"),
+                                                  Dil.L("Müşteri Yorumları"), Dil.L("Kendi Marketin"), Dil.L("İstatistikler"), Dil.L("Analitik"), Dil.L("Başarımlar"), Dil.L("Sanal Mutfak"), "Ar-Ge",
+                                                  Dil.L("Bölge Müdürleri"), Dil.L("Efsane Kuryeler") });
 
         public float panelWidth = 560f;     // açılan pencerenin genişliği (kimlik kartları ve kurye tablosu sığsın)
         const float TopBar = 60f;
@@ -39,7 +40,7 @@ namespace KuryeTycoon
         System.Action deferred; // listeleri değiştiren işlemler bir sonraki Update'te yapılır
 
         // Kurulum ekranı
-        string companyName = "Swift Courier";
+        string companyName = Dil.L("Swift Courier");
         Color primary, secondary;
         int editingColor;
 
@@ -400,13 +401,13 @@ namespace KuryeTycoon
         {
             switch (k)
             {
-                case WeatherKind.Sicak: return "Sıcak";
-                case WeatherKind.Bulutlu: return "Bulutlu";
-                case WeatherKind.Yagmurlu: return "Yağmur";
-                case WeatherKind.Soguk: return "Soğuk";
-                case WeatherKind.Karli: return "Kar";
-                case WeatherKind.Firtina: return "Fırtına";
-                default: return "Güneş";
+                case WeatherKind.Sicak: return Dil.L("Sıcak");
+                case WeatherKind.Bulutlu: return Dil.L("Bulutlu");
+                case WeatherKind.Yagmurlu: return Dil.L("Yağmur");
+                case WeatherKind.Soguk: return Dil.L("Soğuk");
+                case WeatherKind.Karli: return Dil.L("Kar");
+                case WeatherKind.Firtina: return Dil.L("Fırtına");
+                default: return Dil.L("Güneş");
             }
         }
 
@@ -488,8 +489,8 @@ namespace KuryeTycoon
         {
             if (expiresAt <= 0f || GameClock.I == null) return "";
             float h = (expiresAt - GameClock.I.TotalMinutes) / 60f;
-            if (h <= 24f) return $"Başvuru bu gece sona erer ({Mathf.Max(0f, h):0} saat kaldı).";
-            return $"Başvuru yarın gece sona erer ({h:0} saat kaldı).";
+            if (h <= 24f) return Dil.F("Başvuru bu gece sona erer ({0:0} saat kaldı).", Mathf.Max(0f, h));
+            return Dil.F("Başvuru yarın gece sona erer ({0:0} saat kaldı).", h);
         }
 
         // ---------------------------------------------------------------- grafikler (son 30 gün)

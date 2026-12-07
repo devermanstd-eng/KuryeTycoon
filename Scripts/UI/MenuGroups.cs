@@ -21,30 +21,30 @@ namespace KuryeTycoon
             public string[] tabLabels;
         }
 
-        static readonly MenuGroupDef[] MenuGroups =
-        {
-            new MenuGroupDef { label = "Siparişler", title = "Siparişler", icon = Icons.Kind.Orders, tabs = new[] { Tab.Siparisler }, tabLabels = new[] { "Siparişler" } },
-            new MenuGroupDef { label = "Hedefler", title = "Hedefler", icon = Icons.Kind.Flag, tabs = new[] { Tab.Hedefler, Tab.Basarimlar }, tabLabels = new[] { "Haftalık", "Başarımlar" } },
+        static MenuGroupDef[] _MenuGroups_d; static int _MenuGroups_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static MenuGroupDef[] MenuGroups => Dil.Kur(ref _MenuGroups_d, ref _MenuGroups_s, () => new MenuGroupDef[] {
+            new MenuGroupDef { label = Dil.L("Siparişler"), title = Dil.L("Siparişler"), icon = Icons.Kind.Orders, tabs = new[] { Tab.Siparisler }, tabLabels = new[] { Dil.L("Siparişler") } },
+            new MenuGroupDef { label = Dil.L("Hedefler"), title = Dil.L("Hedefler"), icon = Icons.Kind.Flag, tabs = new[] { Tab.Hedefler, Tab.Basarimlar }, tabLabels = new[] { Dil.L("Haftalık"), Dil.L("Başarımlar") } },
             new MenuGroupDef
             {
-                label = "Ekip", title = "Ekip", icon = Icons.Kind.Couriers,
+                label = Dil.L("Ekip"), title = Dil.L("Ekip"), icon = Icons.Kind.Couriers,
                 tabs = new[] { Tab.Kuryeler, Tab.IseAlim, Tab.Ekipman, Tab.Destek, Tab.Efsaneler },
-                tabLabels = new[] { "Kuryeler", "Kayıtlar", "Ekipman", "Destek", "Efsaneler" }
+                tabLabels = new[] { Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Ekipman"), Dil.L("Destek"), Dil.L("Efsaneler") }
             },
             new MenuGroupDef
             {
-                label = "İşletme", title = "İşletme", icon = Icons.Kind.Shops,
+                label = Dil.L("İşletme"), title = Dil.L("İşletme"), icon = Icons.Kind.Shops,
                 tabs = new[] { Tab.Dukkanlar, Tab.Bolgeler, Tab.Market, Tab.Mutfak, Tab.Kampanyalar },
-                tabLabels = new[] { "Dükkanlar", "Bölgeler", "Market", "Mutfak", "Kampanya" }
+                tabLabels = new[] { Dil.L("Dükkanlar"), Dil.L("Bölgeler"), Dil.L("Market"), Dil.L("Mutfak"), Dil.L("Kampanya") }
             },
             new MenuGroupDef
             {
-                label = "Şirket", title = "Şirket", icon = Icons.Kind.Finance,
+                label = Dil.L("Şirket"), title = Dil.L("Şirket"), icon = Icons.Kind.Finance,
                 tabs = new[] { Tab.Finans, Tab.Gelistirmeler, Tab.Istatistik, Tab.Analitik },   // Ar-Ge gelişim ağacında (u71)
-                tabLabels = new[] { "Finans", "Gelişim", "Grafik", "Analitik" }
+                tabLabels = new[] { Dil.L("Finans"), Dil.L("Gelişim"), Dil.L("Grafik"), Dil.L("Analitik") }
             },
-            new MenuGroupDef { label = "Ayarlar", title = "Ayarlar", icon = Icons.Kind.Settings, tabs = new[] { Tab.Ayarlar }, tabLabels = new[] { "Ayarlar" } },
-        };
+            new MenuGroupDef { label = Dil.L("Ayarlar"), title = Dil.L("Ayarlar"), icon = Icons.Kind.Settings, tabs = new[] { Tab.Ayarlar }, tabLabels = new[] { Dil.L("Ayarlar") } },
+        });
 
         static int GroupIndexOf(Tab t)
         {

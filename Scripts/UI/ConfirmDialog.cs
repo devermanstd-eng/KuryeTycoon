@@ -36,7 +36,7 @@ namespace KuryeTycoon
         /// <summary>Tutar eşiğin üstündeyse onay sorar, değilse hemen yapar.</summary>
         void ConfirmIfExpensive(long cost, string title, string text, System.Action onYes)
         {
-            if (cost >= ConfirmThreshold) AskConfirm(title, text, $"Evet, öde ({Ft(cost)})", onYes);
+            if (cost >= ConfirmThreshold) AskConfirm(title, text, Dil.F("Evet, öde ({0})", Ft(cost)), onYes);
             else onYes();
         }
 

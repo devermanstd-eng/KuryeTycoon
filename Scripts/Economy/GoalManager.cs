@@ -24,21 +24,21 @@ namespace KuryeTycoon
             {
                 switch (kind)
                 {
-                    case GoalKind.Teslimat: return $"Bu hafta {target} teslimat yap";
-                    case GoalKind.YuksekPuan: return $"{target} teslimatı 4,5★ ve üstü puanla tamamla";
-                    case GoalKind.IptalsizGun: return $"{target} günü hiç iptal olmadan bitir";
-                    case GoalKind.SicakYemek: return $"{target} sıcak yemeği soğumadan teslim et";
-                    case GoalKind.YeniSozlesme: return target > 1 ? $"{target} yeni dükkanla sözleşme imzala" : "Yeni bir dükkanla sözleşme imzala";
-                    case GoalKind.BoostTeslimat: return $"Boost saatlerinde {target} teslimat yap";
-                    case GoalKind.YeniKurye: return target > 1 ? $"{target} yeni kurye işe al" : "Yeni bir kurye işe al";
-                    case GoalKind.UzakTeslimat: return $"3 km'den uzak {target} sipariş teslim et";
-                    case GoalKind.MarketTeslimat: return $"{target} market siparişi teslim et";
-                    case GoalKind.GeceTeslimat: return $"Gece (22:00–03:00) {target} teslimat yap";
-                    case GoalKind.YagmurTeslimat: return $"Yağmur ya da karda {target} teslimat yap";
-                    case GoalKind.Bahsis: return $"Kuryelerin bu hafta {GameData.Ft(target)} bahşiş toplasın";
-                    case GoalKind.Kar: return $"Teslimatlardan {GameData.Ft(target)} kâr et";
-                    case GoalKind.TopluTeslimat: return $"{target} siparişi toplu teslimatla götür";
-                    default: return $"{target} siparişi geç kalmadan teslim et";
+                    case GoalKind.Teslimat: return Dil.F("Bu hafta {0} teslimat yap", target);
+                    case GoalKind.YuksekPuan: return Dil.F("{0} teslimatı 4,5★ ve üstü puanla tamamla", target);
+                    case GoalKind.IptalsizGun: return Dil.F("{0} günü hiç iptal olmadan bitir", target);
+                    case GoalKind.SicakYemek: return Dil.F("{0} sıcak yemeği soğumadan teslim et", target);
+                    case GoalKind.YeniSozlesme: return target > 1 ? Dil.F("{0} yeni dükkanla sözleşme imzala", target) : Dil.L("Yeni bir dükkanla sözleşme imzala");
+                    case GoalKind.BoostTeslimat: return Dil.F("Boost saatlerinde {0} teslimat yap", target);
+                    case GoalKind.YeniKurye: return target > 1 ? Dil.F("{0} yeni kurye işe al", target) : Dil.L("Yeni bir kurye işe al");
+                    case GoalKind.UzakTeslimat: return Dil.F("3 km'den uzak {0} sipariş teslim et", target);
+                    case GoalKind.MarketTeslimat: return Dil.F("{0} market siparişi teslim et", target);
+                    case GoalKind.GeceTeslimat: return Dil.F("Gece (22:00–03:00) {0} teslimat yap", target);
+                    case GoalKind.YagmurTeslimat: return Dil.F("Yağmur ya da karda {0} teslimat yap", target);
+                    case GoalKind.Bahsis: return Dil.F("Kuryelerin bu hafta {0} bahşiş toplasın", GameData.Ft(target));
+                    case GoalKind.Kar: return Dil.F("Teslimatlardan {0} kâr et", GameData.Ft(target));
+                    case GoalKind.TopluTeslimat: return Dil.F("{0} siparişi toplu teslimatla götür", target);
+                    default: return Dil.F("{0} siparişi geç kalmadan teslim et", target);
                 }
             }
         }
@@ -98,9 +98,9 @@ namespace KuryeTycoon
             int unfinished = 0;
             foreach (var g in Goals) if (!g.done) unfinished++;
             if (Goals.Count > 0 && unfinished > 0)
-                EventManager.I.Notify($"Hafta bitti: {Goals.Count - unfinished}/{Goals.Count} hedef tamamlandı. Yeni haftalık hedefler geldi.");
+                EventManager.I.Notify(Dil.F("Hafta bitti: {0}/{1} hedef tamamlandı. Yeni haftalık hedefler geldi.", Goals.Count - unfinished, Goals.Count));
             else if (Goals.Count > 0)
-                EventManager.I.Notify("Haftanın bütün hedefleri tamamlandı! Yeni haftalık hedefler geldi.");
+                EventManager.I.Notify(Dil.L("Haftanın bütün hedefleri tamamlandı! Yeni haftalık hedefler geldi."));
 
             lastWeekDeliveries = Goals.Count > 0 ? weekDeliveries : 0;
             weekDeliveries = 0;
@@ -183,9 +183,9 @@ namespace KuryeTycoon
         {
             g.done = true;
             completedTotal++;
-            EconomyManager.I.AddIncome(g.reward, $"Hedef ödülü: {g.Title}");
+            EconomyManager.I.AddIncome(g.reward, Dil.F("Hedef ödülü: {0}", g.Title));
             if (g.reputation > 0f) CompanyProfile.AddReputation(g.reputation);
-            EventManager.I.Notify($"Hedef tamamlandı: {g.Title}. Ödül {GameData.Ft(g.reward)}" + (g.reputation > 0f ? " ve itibar." : "."));
+            EventManager.I.Notify(Dil.F("Hedef tamamlandı: {0}. Ödül {1}", g.Title, GameData.Ft(g.reward)) + (g.reputation > 0f ? Dil.L(" ve itibar.") : "."));
         }
 
         // ---------- Olaylar ----------

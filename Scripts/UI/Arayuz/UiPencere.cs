@@ -119,7 +119,7 @@ namespace KuryeTycoon
             pencereBaslik = U.Kalin(bs, "", "pencere-baslik");
             var kapat = U.Tikla(U.El(bs, "simge-dugme"), () => panelOpen = false);
             pencereKapatSimge = U.Simge(kapat, Icons.Kind.Close, U.Soluk, 12f);
-            Ipucu(kapat, "Kapat");
+            Ipucu(kapat, Dil.L("Kapat"));
             sekmeSerit = U.El(ust, "sekmeler");
             U.El(ust, "pencere-cizgi");
             pencereGovde = U.El(pencereKok, "pencere-govde");

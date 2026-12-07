@@ -132,13 +132,13 @@ namespace KuryeTycoon
                     if (m == null) continue;
                     var p = m.name.Split('_');
                     string et = p.Length > 1 ? p[0] + "_" + p[1] : m.name;
-                    if (m.name.Contains("_Kose_")) et += "(köşe)";
+                    if (m.name.Contains("_Kose_")) et += Dil.L("(köşe)");
                     onek.TryGetValue(et, out int c);
                     onek[et] = c + 1;
                 }
             }
             var sb = new System.Text.StringBuilder();
-            sb.Append($"{kumeListe.Count} küme, {kurulu} birleşik model ({uzakta} uzakta çiziliyor), ortalama {(kurulu > 0 ? alt / (float)kurulu : 0):0.0} alt mesh; en sık: ");
+            sb.Append(Dil.F("{0} küme, {1} birleşik model ({2} uzakta çiziliyor), ortalama {3:0.0} alt mesh; en sık: ", kumeListe.Count, kurulu, uzakta, (kurulu > 0 ? alt / (float)kurulu : 0)));
             var l = new List<KeyValuePair<string, int>>(onek);
             l.Sort((x, y) => y.Value.CompareTo(x.Value));
             for (int i = 0; i < l.Count && i < 16; i++) sb.Append(i > 0 ? ", " : "").Append(l[i].Key).Append(' ').Append(l[i].Value);

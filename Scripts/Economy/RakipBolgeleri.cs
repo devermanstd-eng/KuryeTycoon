@@ -30,11 +30,11 @@ namespace KuryeTycoon
             float once = bolgeSadakat[bolge];
             bolgeSadakat[bolge] = Mathf.Max(0.6f, once - kayip);
             Telemetry.Add("Rakip: fiyat savaşı kalıcı bölge kaybı");
-            EventManager.I.Push(new GameEvent($"{CityMap.DistrictNames[bolge]}: müşteriler rakibe alıştı",
-                $"Fiyat savaşına karşılık vermediğin için {CityMap.DistrictNames[bolge]} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. " +
-                $"Bu bölgedeki siparişlerin kalıcı olarak %{(once - bolgeSadakat[bolge]) * 100f:0} daha az (bölge sadakati %{bolgeSadakat[bolge] * 100f:0}).\n\n" +
-                "İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır.")
-                .Add("Tamam", null));
+            EventManager.I.Push(new GameEvent(Dil.F("{0}: müşteriler rakibe alıştı", CityMap.DistrictNames[bolge]),
+                Dil.F("Fiyat savaşına karşılık vermediğin için {0} bölgesindeki müşterilerin bir kısmı rakibin uygulamasına alıştı. ", CityMap.DistrictNames[bolge]) +
+                Dil.F("Bu bölgedeki siparişlerin kalıcı olarak %{0:0} daha az (bölge sadakati %{1:0}).\n\n", (once - bolgeSadakat[bolge]) * 100f, bolgeSadakat[bolge] * 100f) +
+                Dil.L("İyi hizmetle (itibar 4,2 ve üstü) müşteriler yavaşça geri döner. Dükkanlar > Rakipler'deki geri kazanma kampanyası kaybın yarısını hemen geri alır."))
+                .Add(Dil.L("Tamam"), null));
         }
 
         /// <summary>Her gece: iyi hizmet kaybı yavaşça geri getirir.</summary>
@@ -57,12 +57,12 @@ namespace KuryeTycoon
         {
             if (!GeriKazanabilirMi(bolge)) return;
             long bedel = GeriKazanmaBedeli;
-            if (!EconomyManager.I.TrySpend(bedel, $"Geri kazanma kampanyası ({CityMap.DistrictNames[bolge]})", ExpenseCategory.Reklam)) return;
+            if (!EconomyManager.I.TrySpend(bedel, Dil.F("Geri kazanma kampanyası ({0})", CityMap.DistrictNames[bolge]), ExpenseCategory.Reklam)) return;
             float once = bolgeSadakat[bolge];
             bolgeSadakat[bolge] = Mathf.Min(1f, once + (1f - once) * 0.5f);
             sonGeriKazanmaGunu = Day;
-            EventManager.I.Notify($"{CityMap.DistrictNames[bolge]} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. " +
-                                  $"Bölge sadakati %{once * 100f:0} → %{bolgeSadakat[bolge] * 100f:0}.");
+            EventManager.I.Notify(Dil.F("{0} bölgesinde geri kazanma kampanyası: indirim kuponları ve reklam. ", CityMap.DistrictNames[bolge]) +
+                                  Dil.F("Bölge sadakati %{0:0} → %{1:0}.", once * 100f, bolgeSadakat[bolge] * 100f));
             Telemetry.Add("Rakip: geri kazanma kampanyası");
         }
 

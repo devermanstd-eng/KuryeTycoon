@@ -18,19 +18,20 @@ namespace KuryeTycoon
     {
         // ------------------------------------------------------------------ rütbeler
 
-        public static readonly string[] Rutbeler = { "Çaylak", "Kurye", "Deneyimli", "Usta", "Kıdemli", "Uzman", "Şehrin efsanesi" };
+        static string[] _Rutbeler_d; static int _Rutbeler_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Rutbeler => Dil.Kur(ref _Rutbeler_d, ref _Rutbeler_s, () => new string[] { Dil.L("Çaylak"), Dil.L("Kurye"), Dil.L("Deneyimli"), Dil.L("Usta"), Dil.L("Kıdemli"), Dil.L("Uzman"), Dil.L("Şehrin efsanesi") });
         static readonly int[] RutbeSeviyesi = { 1, 2, 4, 6, 8, 10, 13 };
 
-        public static readonly string[] RutbeAyricaliklari =
-        {
+        static string[] _RutbeAyricaliklari_d; static int _RutbeAyricaliklari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RutbeAyricaliklari => Dil.Kur(ref _RutbeAyricaliklari_d, ref _RutbeAyricaliklari_s, () => new string[] {
             "—",
             "—",
             "—",
-            "Kolay kolay bırakmaz (bırakma ihtimali −%25).",
-            "Müşteriler daha yüksek puan verir (+0,1 yıldız), Usta ayrıcalığı da var.",
-            "%10 daha geç yorulur, önceki ayrıcalıklar da var.",
-            "Şehri avucunun içi gibi bilir: %3 hızlı, önceki ayrıcalıklar da var.",
-        };
+            Dil.L("Kolay kolay bırakmaz (bırakma ihtimali −%25)."),
+            Dil.L("Müşteriler daha yüksek puan verir (+0,1 yıldız), Usta ayrıcalığı da var."),
+            Dil.L("%10 daha geç yorulur, önceki ayrıcalıklar da var."),
+            Dil.L("Şehri avucunun içi gibi bilir: %3 hızlı, önceki ayrıcalıklar da var."),
+        });
 
         public static int Rutbe(int seviye)
         {
@@ -56,24 +57,25 @@ namespace KuryeTycoon
             int r0 = Rutbe(eski), r1 = Rutbe(c.level);
             if (r1 > r0 && EventManager.I != null)
             {
-                EventManager.I.Notify($"{c.courierName} artık {Rutbeler[r1]} (tecrübe {c.level}). {RutbeAyricaliklari[r1]}");
+                EventManager.I.Notify(Dil.F("{0} artık {1} (tecrübe {2}). {3}", c.courierName, Rutbeler[r1], c.level, RutbeAyricaliklari[r1]));
                 GameSounds.Play(Sfx.Iyi);
             }
         }
 
         // ------------------------------------------------------------------ efsaneler
 
-        public static readonly string[] EfsaneLakaplari = { "Night Owl", "Clockwork", "Rainmaker", "Local Hero", "Iron Legs", "Old Hand" };
+        static string[] _EfsaneLakaplari_d; static int _EfsaneLakaplari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] EfsaneLakaplari => Dil.Kur(ref _EfsaneLakaplari_d, ref _EfsaneLakaplari_s, () => new string[] { Dil.L("Night Owl"), Dil.L("Clockwork"), Dil.L("Rainmaker"), Dil.L("Local Hero"), Dil.L("Iron Legs"), Dil.L("Old Hand") });
 
-        public static readonly string[] EfsaneAciklamalari =
-        {
-            "Akşam 20'den sabah 6'ya kadar %20 hızlı. Gece siparişleri onu bekler.",
-            "Her zaman %12 hızlı ve dakik: müşteriler +0,2 yıldız verir.",
-            "Yağmurda, karda ve soğukta %18 hızlı: kötü hava onu yavaşlatmaz, tersine hızlandırır.",
-            "Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek.",
-            "Neredeyse yorulmaz: yorgunluk yarıya iner.",
-            "Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir.",
-        };
+        static string[] _EfsaneAciklamalari_d; static int _EfsaneAciklamalari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] EfsaneAciklamalari => Dil.Kur(ref _EfsaneAciklamalari_d, ref _EfsaneAciklamalari_s, () => new string[] {
+            Dil.L("Akşam 20'den sabah 6'ya kadar %20 hızlı. Gece siparişleri onu bekler."),
+            Dil.L("Her zaman %12 hızlı ve dakik: müşteriler +0,2 yıldız verir."),
+            Dil.L("Yağmurda, karda ve soğukta %18 hızlı: kötü hava onu yavaşlatmaz, tersine hızlandırır."),
+            Dil.L("Herkes onu tanır: müşteriler +0,5 yıldız verir, morali hep yüksek."),
+            Dil.L("Neredeyse yorulmaz: yorgunluk yarıya iner."),
+            Dil.L("Şirketin ilk günlerinden beri buradaymış gibi: neredeyse hiç bırakmaz, her teslimat iki kat tecrübe verir."),
+        });
 
         public const int EfsaneSayisi = 6;
         const float EfsaneIhtimali = 0.012f;
@@ -113,10 +115,10 @@ namespace KuryeTycoon
             a.care = Mathf.Max(a.care, 0.85f);
             a.politeness = Mathf.Max(a.politeness, 0.85f);
             a.pickiness = Mathf.Min(a.pickiness, 0.4f);
-            a.note = $"Efsane kurye: {EfsaneAciklamalari[e]}";
+            a.note = Dil.F("Efsane kurye: {0}", EfsaneAciklamalari[e]);
             if (EventManager.I != null && GameBootstrap.I != null && GameBootstrap.I.Started)
             {
-                EventManager.I.Notify($"Efsane bir kurye başvurdu: {a.name}. {EfsaneAciklamalari[e]} Ekip > Kayıtlar'da, kaçırma!");
+                EventManager.I.Notify(Dil.F("Efsane bir kurye başvurdu: {0}. {1} Ekip > Kayıtlar'da, kaçırma!", a.name, EfsaneAciklamalari[e]));
                 GameSounds.Play(Sfx.Iyi);
             }
         }
@@ -130,9 +132,9 @@ namespace KuryeTycoon
             PlayerPrefs.SetInt(KoleksiyonAnahtari, mask | (1 << c.efsane));
             PlayerPrefs.Save();
             if (EventManager.I != null)
-                EventManager.I.Push(new GameEvent($"Efsane koleksiyonu: {EfsaneLakaplari[c.efsane]}",
-                    $"{c.courierName} ekibine katıldı. {EfsaneAciklamalari[c.efsane]}\n\nKoleksiyonda {KoleksiyonSayisi}/{EfsaneSayisi} efsane var " +
-                    "(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır."));
+                EventManager.I.Push(new GameEvent(Dil.F("Efsane koleksiyonu: {0}", EfsaneLakaplari[c.efsane]),
+                    Dil.F("{0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var ", c.courierName, EfsaneAciklamalari[c.efsane], KoleksiyonSayisi, EfsaneSayisi) +
+                    Dil.L("(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.")));
         }
 
         public static bool Koleksiyonda(int e) => (PlayerPrefs.GetInt(KoleksiyonAnahtari, 0) & (1 << e)) != 0;

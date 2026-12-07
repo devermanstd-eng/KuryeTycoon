@@ -36,22 +36,22 @@ namespace KuryeTycoon
                 var bm = BolgeMudurleri.I;
                 var map = CityMap.I;
                 if (bm == null || map == null) return;
-                y.Yazi("Her bölgeye bir müdür ata: bölgedeki dükkanları senin yerine yönetsin.");
-                y.Yardim("Müdür bölgesindeki dükkanların siparişini artırır, memnuniyetlerini her gün yükseltir, sözleşme yenilemede rakip teklif " +
-                         "gelince kart açmadan karar verir (mevcut şartlarla tutar ya da teklife eşitler) ve istersen yeni dükkanlarla anlaşır " +
-                         "(kasada bedelin 3 katı varsa). Görevde kaldıkça deneyim kazanır (5 seviye). Maaşı her gün ödenir; atarken bir aylık maaş işe alım bedeli. " +
-                         "Ayrıca bölgedeki dükkanların komisyon kartlarında senin yerine karar verir, istersen her sabah dükkan ortaklık seviyelerine yatırım yapar " +
-                         "ve iki günde bir 2 saatlik sipariş hücumu başlatabilir. Kurye kaynaklı iade kartlarını da o karara bağlar. İki ve daha çok müdür varken gün sonu raporu kart olarak açılmaz.");
-                if (!BolgeMudurleri.Acik) { y.Uyari("İkinci bölge açılınca müdür atayabilirsin (Gelişim > yeni bölge)."); return; }
+                y.Yazi(Dil.L("Her bölgeye bir müdür ata: bölgedeki dükkanları senin yerine yönetsin."));
+                y.Yardim(Dil.L("Müdür bölgesindeki dükkanların siparişini artırır, memnuniyetlerini her gün yükseltir, sözleşme yenilemede rakip teklif ") +
+                         Dil.L("gelince kart açmadan karar verir (mevcut şartlarla tutar ya da teklife eşitler) ve istersen yeni dükkanlarla anlaşır ") +
+                         Dil.L("(kasada bedelin 3 katı varsa). Görevde kaldıkça deneyim kazanır (5 seviye). Maaşı her gün ödenir; atarken bir aylık maaş işe alım bedeli. ") +
+                         Dil.L("Ayrıca bölgedeki dükkanların komisyon kartlarında senin yerine karar verir, istersen her sabah dükkan ortaklık seviyelerine yatırım yapar ") +
+                         Dil.L("ve iki günde bir 2 saatlik sipariş hücumu başlatabilir. Kurye kaynaklı iade kartlarını da o karara bağlar. İki ve daha çok müdür varken gün sonu raporu kart olarak açılmaz."));
+                if (!BolgeMudurleri.Acik) { y.Uyari(Dil.L("İkinci bölge açılınca müdür atayabilirsin (Gelişim > yeni bölge).")); return; }
 
                 y.KutularBasla();
-                y.Kutu("Müdürler", $"{bm.Mudurler.Count} / {map.UnlockLevel}", "açık bölge başına bir", UITheme.Accent);
-                y.Kutu("Günlük maaş", Ft(bm.GunlukToplamMaas), $"toplam ödenen {Ft(bm.odenen)}");
+                y.Kutu(Dil.L("Müdürler"), $"{bm.Mudurler.Count} / {map.UnlockLevel}", Dil.L("açık bölge başına bir"), UITheme.Accent);
+                y.Kutu(Dil.L("Günlük maaş"), Ft(bm.GunlukToplamMaas), Dil.F("toplam ödenen {0}", Ft(bm.odenen)));
                 int yen = 0, imz = 0;
                 foreach (var m in bm.Mudurler) { yen += m.yenilenen; imz += m.imzalanan; }
-                y.Kutu("İşleri", $"{imz} yeni · {yen} yenileme", "sözleşme");
-                y.Kutu("Kurye hesapları", $"{CourierManager.I.Couriers.Count}/{UpgradeManager.I.CourierCap}",
-                       FiloMerkezi.Toplam > 0 ? $"filo merkezlerinden +{FiloMerkezi.EkHesap}" : FiloMerkezi.Acik ? "filo merkezi kurulabilir" : "100 hesaptan sonra filo merkezi");
+                y.Kutu(Dil.L("İşleri"), Dil.F("{0} yeni · {1} yenileme", imz, yen), Dil.L("sözleşme"));
+                y.Kutu(Dil.L("Kurye hesapları"), $"{CourierManager.I.Couriers.Count}/{UpgradeManager.I.CourierCap}",
+                       FiloMerkezi.Toplam > 0 ? Dil.F("filo merkezlerinden +{0}", FiloMerkezi.EkHesap) : FiloMerkezi.Acik ? Dil.L("filo merkezi kurulabilir") : Dil.L("100 hesaptan sonra filo merkezi"));
                 y.KutularBitir();
                 y.Yardim(FiloMerkezi.Aciklama);
 
@@ -59,41 +59,41 @@ namespace KuryeTycoon
                 {
                     var m = bm.MuduruOf(b);
                     y.KartBasla();
-                    y.Baslik($"{CityMap.DistrictNames[b]} · {bm.DukkanSayisi(b, true)} sözleşmeli, {bm.DukkanSayisi(b, false)} sözleşmesiz dükkan");
+                    y.Baslik(Dil.F("{0} · {1} sözleşmeli, {2} sözleşmesiz dükkan", CityMap.DistrictNames[b], bm.DukkanSayisi(b, true), bm.DukkanSayisi(b, false)));
                     if (m != null)
                     {
                         var mm = m;
                         int lv = BolgeMudurleri.Seviye(m);
                         int kalan = BolgeMudurleri.SonrakiSeviyeyeGun(m);
-                        y.KV("Müdür", $"{m.ad} · {BolgeMudurleri.UzmanlikAdlari[m.uzmanlik]} · yetenek %{m.yetenek * 100f:0}");
-                        y.KV("Deneyim", $"{lv}. seviye · {m.gun} gün" + (kalan > 0 ? $" (sonraki seviyeye {kalan} gün)" : " (en üst)"));
-                        y.KV("Etkisi", $"sipariş +%{BolgeMudurleri.TalepEki(m) * 100f:0.#} · memnuniyet +{BolgeMudurleri.MemnuniyetArtisi(m):0.#}/gün", U.Iyi);
-                        y.KV("Maaş", $"{Ft(BolgeMudurleri.AylikMaas(m))}/ay ({Ft(BolgeMudurleri.GunlukMaas(m))}/gün)");
-                        y.KV("İşleri", $"{m.imzalanan} yeni sözleşme · {m.yenilenen} yenileme · {m.kartKarari} karar · {m.yatirimSayisi} dükkan seviyesi ({Ft(m.yatirimToplam)})");
-                        y.Onay("Yeni dükkanlarla kendisi anlaşsın", m.otoSozlesme, val => mm.otoSozlesme = val);
-                        y.Onay("Dükkan seviyelerine kendisi yatırsın", m.otoYatirim, val => mm.otoYatirim = val);
+                        y.KV(Dil.L("Müdür"), Dil.F("{0} · {1} · yetenek %{2:0}", m.ad, BolgeMudurleri.UzmanlikAdlari[m.uzmanlik], m.yetenek * 100f));
+                        y.KV(Dil.L("Deneyim"), Dil.F("{0}. seviye · {1} gün", lv, m.gun) + (kalan > 0 ? Dil.F(" (sonraki seviyeye {0} gün)", kalan) : Dil.L(" (en üst)")));
+                        y.KV(Dil.L("Etkisi"), Dil.F("sipariş +%{0:0.#} · memnuniyet +{1:0.#}/gün", BolgeMudurleri.TalepEki(m) * 100f, BolgeMudurleri.MemnuniyetArtisi(m)), U.Iyi);
+                        y.KV(Dil.L("Maaş"), Dil.F("{0}/ay ({1}/gün)", Ft(BolgeMudurleri.AylikMaas(m)), Ft(BolgeMudurleri.GunlukMaas(m))));
+                        y.KV(Dil.L("İşleri"), Dil.F("{0} yeni sözleşme · {1} yenileme · {2} karar · {3} dükkan seviyesi ({4})", m.imzalanan, m.yenilenen, m.kartKarari, m.yatirimSayisi, Ft(m.yatirimToplam)));
+                        y.Onay(Dil.L("Yeni dükkanlarla kendisi anlaşsın"), m.otoSozlesme, val => mm.otoSozlesme = val);
+                        y.Onay(Dil.L("Dükkan seviyelerine kendisi yatırsın"), m.otoYatirim, val => mm.otoYatirim = val);
                         if (m.otoYatirim)
-                            y.Kaydirici("Günlük yatırım payı", m.yatirimYuzde, 5f, 60f, $"serbest kasanın %{m.yatirimYuzde}'i",
+                            y.Kaydirici(Dil.L("Günlük yatırım payı"), m.yatirimYuzde, 5f, 60f, Dil.F("serbest kasanın %{0}'i", m.yatirimYuzde),
                                         val => mm.yatirimYuzde = Mathf.RoundToInt(val / 5f) * 5);
                         if (BolgeMudurleri.HucumAktif(m))
-                            y.Not($"Sipariş hücumu sürüyor: bölgede siparişler ×{BolgeMudurleri.HucumCarpanDegeri:0.#}.");
+                            y.Not(Dil.F("Sipariş hücumu sürüyor: bölgede siparişler ×{0:0.#}.", BolgeMudurleri.HucumCarpanDegeri));
                         else
-                            y.Dugme(BolgeMudurleri.HucumHazir(m) ? $"Sipariş hücumu başlat (2 saat, sipariş ×{BolgeMudurleri.HucumCarpanDegeri:0.#})"
-                                                                 : $"Sipariş hücumu ({GameClock.I.DateOf(m.hucumHazirGun)} hazır)",
+                            y.Dugme(BolgeMudurleri.HucumHazir(m) ? Dil.F("Sipariş hücumu başlat (2 saat, sipariş ×{0:0.#})", BolgeMudurleri.HucumCarpanDegeri)
+                                                                 : Dil.F("Sipariş hücumu ({0} hazır)", GameClock.I.DateOf(m.hucumHazirGun)),
                                     () => bm.HucumBaslat(mm), BolgeMudurleri.HucumHazir(m), "kucuk-dg");
-                        y.Dugme("Görevden al", () => ui.AskConfirm("Görevden al", $"{mm.ad} bölge müdürlüğünden ayrılacak. İşe alım bedeli geri gelmez.",
-                            "Evet, görevden al", () => bm.GorevdenAl(mm)), true, "kucuk-dg");
+                        y.Dugme(Dil.L("Görevden al"), () => ui.AskConfirm(Dil.L("Görevden al"), Dil.F("{0} bölge müdürlüğünden ayrılacak. İşe alım bedeli geri gelmez.", mm.ad),
+                            Dil.L("Evet, görevden al"), () => bm.GorevdenAl(mm)), true, "kucuk-dg");
                     }
                     else
                     {
-                        y.Kucuk("Müdür yok: sözleşme yenilemeleri sana kart olarak gelir.");
+                        y.Kucuk(Dil.L("Müdür yok: sözleşme yenilemeleri sana kart olarak gelir."));
                         int bb = b;
                         foreach (var a in bm.Adaylar)
                         {
                             var aa = a;
                             long bedel = BolgeMudurleri.IseAlimBedeli(a);
-                            y.Dugme($"{a.ad} ({BolgeMudurleri.UzmanlikAdlari[a.uzmanlik]}, yetenek %{a.yetenek * 100f:0}" + (a.gun > 0 ? ", tecrübeli" : "") +
-                                    $") ata — {Ft(bedel)}, sonra {Ft(BolgeMudurleri.AylikMaas(a))}/ay",
+                            y.Dugme(Dil.F("{0} ({1}, yetenek %{2:0}", a.ad, BolgeMudurleri.UzmanlikAdlari[a.uzmanlik], a.yetenek * 100f) + (a.gun > 0 ? Dil.L(", tecrübeli") : "") +
+                                    Dil.F(") ata — {0}, sonra {1}/ay", Ft(bedel), Ft(BolgeMudurleri.AylikMaas(a))),
                                     () => bm.Ata(aa, bb), EconomyManager.I.FreeCash >= bedel, "kucuk-dg");
                         }
                     }
@@ -101,11 +101,11 @@ namespace KuryeTycoon
                     y.KartBitir();
                 }
 
-                y.Bolum("Adaylar");
+                y.Bolum(Dil.L("Adaylar"));
                 for (int u = 0; u < BolgeMudurleri.UzmanlikAdlari.Length; u++)
-                    y.Kucuk($"{BolgeMudurleri.UzmanlikAdlari[u]} uzmanı: {BolgeMudurleri.UzmanlikAciklamalari[u]}");
-                if (bm.Adaylar.Count == 0) y.Kucuk("Aday yok. Ara: 3 aday gelir (ücretsiz).");
-                y.Dugme(bm.AdayYenilenebilir ? "Aday ara" : "Aday ara (3 günde bir)", () => bm.AdaylariYenile(), bm.AdayYenilenebilir, "kucuk-dg");
+                    y.Kucuk(Dil.F("{0} uzmanı: {1}", BolgeMudurleri.UzmanlikAdlari[u], BolgeMudurleri.UzmanlikAciklamalari[u]));
+                if (bm.Adaylar.Count == 0) y.Kucuk(Dil.L("Aday yok. Ara: 3 aday gelir (ücretsiz)."));
+                y.Dugme(bm.AdayYenilenebilir ? Dil.L("Aday ara") : Dil.L("Aday ara (3 günde bir)"), () => bm.AdaylariYenile(), bm.AdayYenilenebilir, "kucuk-dg");
             }
 
             /// <summary>Bölgenin filo merkezi (u68): seviye, eklediği hesap ve büyütme düğmesi.</summary>
@@ -114,10 +114,10 @@ namespace KuryeTycoon
                 int lv = FiloMerkezi.Seviye(bolge);
                 string kilit = FiloMerkezi.Kilit(bolge);
                 long bedel = FiloMerkezi.Bedel;
-                y.KV("Filo merkezi", lv > 0 ? $"{lv}. seviye · +{lv * FiloMerkezi.HesapPerSeviye} kurye hesabı · kira {Ft(lv * FiloMerkezi.SeviyeGunlukGider)}/gün" : "yok");
-                if (kilit.Length > 0) { y.Kucuk($"Filo merkezi için {kilit}."); return; }
+                y.KV(Dil.L("Filo merkezi"), lv > 0 ? Dil.F("{0}. seviye · +{1} kurye hesabı · kira {2}/gün", lv, lv * FiloMerkezi.HesapPerSeviye, Ft(lv * FiloMerkezi.SeviyeGunlukGider)) : "yok");
+                if (kilit.Length > 0) { y.Kucuk(Dil.F("Filo merkezi için {0}.", kilit)); return; }
                 int bb = bolge;
-                y.Dugme(lv > 0 ? $"Filo merkezini büyüt (+{FiloMerkezi.HesapPerSeviye} hesap) — {Ft(bedel)}" : $"Filo merkezi kur (+{FiloMerkezi.HesapPerSeviye} hesap) — {Ft(bedel)}",
+                y.Dugme(lv > 0 ? Dil.F("Filo merkezini büyüt (+{0} hesap) — {1}", FiloMerkezi.HesapPerSeviye, Ft(bedel)) : Dil.F("Filo merkezi kur (+{0} hesap) — {1}", FiloMerkezi.HesapPerSeviye, Ft(bedel)),
                         () => FiloMerkezi.Kur(bb), EconomyManager.I.FreeCash >= bedel, "kucuk-dg");
             }
         }
@@ -130,48 +130,48 @@ namespace KuryeTycoon
             {
                 var cm = CourierManager.I;
                 if (cm == null) return;
-                y.Yazi("Kuryeler teslimat yaptıkça seviye atlar ve rütbe kazanır. Çok nadiren lakaplı bir efsane kurye başvurur.");
-                y.Yardim("Seviye hızı artırır (seviye başı +%4); rütbeler küçük ayrıcalıklar ekler. Efsaneler başvuruların yaklaşık %1'i (şirketin 5. gününden sonra), " +
-                         "kayıt sürecinde neredeyse hiç vazgeçmez. İşe aldığın efsaneler bu bilgisayardaki koleksiyona yazılır.");
+                y.Yazi(Dil.L("Kuryeler teslimat yaptıkça seviye atlar ve rütbe kazanır. Çok nadiren lakaplı bir efsane kurye başvurur."));
+                y.Yardim(Dil.L("Seviye hızı artırır (seviye başı +%4); rütbeler küçük ayrıcalıklar ekler. Efsaneler başvuruların yaklaşık %1'i (şirketin 5. gününden sonra), ") +
+                         Dil.L("kayıt sürecinde neredeyse hiç vazgeçmez. İşe aldığın efsaneler bu bilgisayardaki koleksiyona yazılır."));
 
                 var sayac = new int[KuryeKariyer.Rutbeler.Length];
                 int efsane = 0;
                 foreach (var c in cm.Couriers) { sayac[KuryeKariyer.Rutbe(c.level)]++; if (KuryeKariyer.EfsaneMi(c)) efsane++; }
                 y.KutularBasla();
-                y.Kutu("Efsaneler ekipte", efsane.ToString(), $"koleksiyon {KuryeKariyer.KoleksiyonSayisi}/{KuryeKariyer.EfsaneSayisi}", MapFx.Altin);
-                y.Kutu("Usta ve üstü", (sayac[3] + sayac[4] + sayac[5] + sayac[6]).ToString(), $"{cm.Couriers.Count} kuryeden");
-                y.Kutu("Seri", Kutlama.I != null ? $"×{Kutlama.I.seri}" : "—", Kutlama.I != null ? $"rekor {Kutlama.I.enIyiSeri}" : "");
+                y.Kutu(Dil.L("Efsaneler ekipte"), efsane.ToString(), Dil.F("koleksiyon {0}/{1}", KuryeKariyer.KoleksiyonSayisi, KuryeKariyer.EfsaneSayisi), MapFx.Altin);
+                y.Kutu(Dil.L("Usta ve üstü"), (sayac[3] + sayac[4] + sayac[5] + sayac[6]).ToString(), Dil.F("{0} kuryeden", cm.Couriers.Count));
+                y.Kutu(Dil.L("Seri"), Kutlama.I != null ? $"×{Kutlama.I.seri}" : "—", Kutlama.I != null ? Dil.F("rekor {0}", Kutlama.I.enIyiSeri) : "");
                 y.KutularBitir();
 
-                y.Bolum("Rütbeler");
+                y.Bolum(Dil.L("Rütbeler"));
                 for (int r = 0; r < KuryeKariyer.Rutbeler.Length; r++)
                 {
                     int minLv = 0;
                     for (int lv = 1; lv < 40; lv++) if (KuryeKariyer.Rutbe(lv) == r) { minLv = lv; break; }
                     string ayr = KuryeKariyer.RutbeAyricaliklari[r];
-                    y.KV($"{KuryeKariyer.Rutbeler[r]} (seviye {minLv}+) · {sayac[r]} kurye", ayr == "—" ? "seviye hız bonusu" : ayr);
+                    y.KV(Dil.F("{0} (seviye {1}+) · {2} kurye", KuryeKariyer.Rutbeler[r], minLv, sayac[r]), ayr == "—" ? Dil.L("seviye hız bonusu") : ayr);
                 }
 
-                y.Bolum("Ekipteki en tecrübeliler");
+                y.Bolum(Dil.L("Ekipteki en tecrübeliler"));
                 var liste = new System.Collections.Generic.List<Courier>(cm.Couriers);
                 liste.Sort((a, b) => b.level != a.level ? b.level.CompareTo(a.level) : b.deliveries.CompareTo(a.deliveries));
                 for (int i = 0; i < liste.Count && i < 8; i++)
                 {
                     var c = liste[i];
                     int sonraki = KuryeKariyer.SonrakiRutbeSeviyesi(c.level);
-                    y.Noktali($"{c.courierName} · {KuryeKariyer.RutbeAdi(c.level)} (seviye {c.level}) · {c.deliveries} teslimat" +
-                              (sonraki > 0 ? $" · {KuryeKariyer.Rutbeler[KuryeKariyer.Rutbe(c.level) + 1]} için seviye {sonraki}" : ""),
+                    y.Noktali(Dil.F("{0} · {1} (seviye {2}) · {3} teslimat", c.courierName, KuryeKariyer.RutbeAdi(c.level), c.level, c.deliveries) +
+                              (sonraki > 0 ? Dil.F(" · {0} için seviye {1}", KuryeKariyer.Rutbeler[KuryeKariyer.Rutbe(c.level) + 1], sonraki) : ""),
                               KuryeKariyer.EfsaneMi(c) ? MapFx.Altin : U.Soluk);
                 }
-                if (liste.Count == 0) y.Kucuk("Henüz kurye yok.");
+                if (liste.Count == 0) y.Kucuk(Dil.L("Henüz kurye yok."));
 
-                y.Bolum("Efsane koleksiyonu");
+                y.Bolum(Dil.L("Efsane koleksiyonu"));
                 for (int e = 0; e < KuryeKariyer.EfsaneSayisi; e++)
                 {
                     bool sahip = KuryeKariyer.Koleksiyonda(e);
                     y.KartBasla();
                     y.Baslik((sahip ? "★ " : "? ") + KuryeKariyer.EfsaneLakaplari[e]);
-                    y.Kucuk(sahip ? KuryeKariyer.EfsaneAciklamalari[e] : "Henüz tanışmadın. Başvurular arasında bir gün çıkabilir.");
+                    y.Kucuk(sahip ? KuryeKariyer.EfsaneAciklamalari[e] : Dil.L("Henüz tanışmadın. Başvurular arasında bir gün çıkabilir."));
                     y.KartBitir();
                 }
             }

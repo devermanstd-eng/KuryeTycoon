@@ -19,17 +19,18 @@ namespace KuryeTycoon
     {
         public enum Tur { Klasik, BorcBatagi, RakibinSehri, HizliBuyume, Serbest, GunlukMeydan }
 
-        public static readonly string[] Adlar = { "Klasik", "Borç batağı", "Rakiplerin şehri", "Hızlı büyüme", "Serbest mod", "Günlük meydan okuma" };
+        static string[] _Adlar_d; static int _Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("Klasik"), Dil.L("Borç batağı"), Dil.L("Rakiplerin şehri"), Dil.L("Hızlı büyüme"), Dil.L("Serbest mod"), Dil.L("Günlük meydan okuma") });
 
-        public static readonly string[] Aciklamalar =
-        {
-            "Sıfırdan başla: kredi yok, ilk paketleri sen taşırsın. Faturaları öde, büyü; batarsan tecrübeyle yeniden başla.",
-            "Kurulum kredisi 15 000 € (+%8 faiz), Mart–Temmuz beş taksit. Hedef: krediyi zamanında kapat. Zor.",
-            "Üç platform da güçlü, TurboDrop şehrin bütün dükkanlarıyla çalışıyor. Hedef: 90 gün içinde şehrin lideri ol (bir haftada her rakipten çok teslimat).",
-            "Bir yatırımcı 6 000 € ek sermaye verdi. Hedef: 60 gün içinde 25 kurye ve son 7 günde günde ortalama 1 000 € gelir.",
-            "250 000 € kasa, borç yok, hedef yok. Şehri kur, dene, eğlen.",
-            "Herkes bugün aynı şehirle başlar. 14 gün sonra puanın: teslimat × itibar / 5. Her gün yeni şehir.",
-        };
+        static string[] _Aciklamalar_d; static int _Aciklamalar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] Aciklamalar => Dil.Kur(ref _Aciklamalar_d, ref _Aciklamalar_s, () => new string[] {
+            Dil.L("Sıfırdan başla: kredi yok, ilk paketleri sen taşırsın. Faturaları öde, büyü; batarsan tecrübeyle yeniden başla."),
+            Dil.L("Kurulum kredisi 15 000 € (+%8 faiz), Mart–Temmuz beş taksit. Hedef: krediyi zamanında kapat. Zor."),
+            Dil.L("Üç platform da güçlü, TurboDrop şehrin bütün dükkanlarıyla çalışıyor. Hedef: 90 gün içinde şehrin lideri ol (bir haftada her rakipten çok teslimat)."),
+            Dil.L("Bir yatırımcı 6 000 € ek sermaye verdi. Hedef: 60 gün içinde 25 kurye ve son 7 günde günde ortalama 1 000 € gelir."),
+            Dil.L("250 000 € kasa, borç yok, hedef yok. Şehri kur, dene, eğlen."),
+            Dil.L("Herkes bugün aynı şehirle başlar. 14 gün sonra puanın: teslimat × itibar / 5. Her gün yeni şehir."),
+        });
 
         public static Tur Secili = Tur.Klasik;
         /// <summary>0 sürüyor, 1 başarılı, 2 başarısız.</summary>
@@ -74,7 +75,7 @@ namespace KuryeTycoon
             {
                 case Tur.HizliBuyume:
                     eco.money += BuyumeSermaye;   // sermaye: gelir sayılmaz (fiyat seviyesini şişirmesin)
-                    EventManager.I.Notify($"Yatırımcı sermayesi kasaya girdi: {GameData.Ft(BuyumeSermaye)}.");
+                    EventManager.I.Notify(Dil.F("Yatırımcı sermayesi kasaya girdi: {0}.", GameData.Ft(BuyumeSermaye)));
                     break;
                 case Tur.Serbest:
                     eco.money = SerbestKasa;
@@ -105,21 +106,21 @@ namespace KuryeTycoon
             {
                 if (!HedefVar) return "";
                 string ad = Adlar[(int)Secili];
-                if (Durum == 1) return $"{ad}: tamamlandı ✓";
-                if (Durum == 2) return $"{ad}: başarısız";
+                if (Durum == 1) return Dil.F("{0}: tamamlandı ✓", ad);
+                if (Durum == 2) return Dil.F("{0}: başarısız", ad);
                 switch (Secili)
                 {
                     case Tur.BorcBatagi:
                         var fl = FamilyLoan.I;
-                        return fl == null ? ad : $"{ad} · kalan borç {GameData.Ft(fl.Remaining)}";
+                        return fl == null ? ad : Dil.F("{0} · kalan borç {1}", ad, GameData.Ft(fl.Remaining));
                     case Tur.RakibinSehri:
                         var rv = RivalCompany.I;
-                        return $"{ad} · {Mathf.Max(0, RakipGun - Gun)} gün · pazar payın %{(rv != null ? rv.MarketShare * 100f : 0f):0}" +
-                               (rv != null && rv.Lideriz ? " · şu an liderisin" : " · lider değilsin");
+                        return Dil.F("{0} · {1} gün · pazar payın %{2:0}", ad, Mathf.Max(0, RakipGun - Gun), (rv != null ? rv.MarketShare * 100f : 0f)) +
+                               (rv != null && rv.Lideriz ? Dil.L(" · şu an liderisin") : Dil.L(" · lider değilsin"));
                     case Tur.HizliBuyume:
-                        return $"{ad} · {Mathf.Max(0, BuyumeGun - Gun)} gün · {CourierManager.I.Couriers.Count}/25 kurye · günde {GameData.Ft(OrtalamaGelir(7))} / {GameData.Ft(400000)}";
+                        return Dil.F("{0} · {1} gün · {2}/25 kurye · günde {3} / {4}", ad, Mathf.Max(0, BuyumeGun - Gun), CourierManager.I.Couriers.Count, GameData.Ft(OrtalamaGelir(7)), GameData.Ft(400000));
                     case Tur.GunlukMeydan:
-                        return $"Günlük meydan okuma · {Mathf.Max(0, GunlukGun - Gun + 1)} gün · puan {Puan()}";
+                        return Dil.F("Günlük meydan okuma · {0} gün · puan {1}", Mathf.Max(0, GunlukGun - Gun + 1), Puan());
                 }
                 return ad;
             }
@@ -156,17 +157,17 @@ namespace KuryeTycoon
             switch (Secili)
             {
                 case Tur.BorcBatagi:
-                    if (FamilyLoan.I != null && FamilyLoan.I.Finished && !FamilyLoan.I.Failed) Bitir(true, "Kredinin tamamını ödedin. Şehir artık seni ciddiye alıyor.");
-                    else if (FamilyLoan.I != null && FamilyLoan.I.Failed) Bitir(false, "Taksitleri ödeyemedin.");
+                    if (FamilyLoan.I != null && FamilyLoan.I.Finished && !FamilyLoan.I.Failed) Bitir(true, Dil.L("Kredinin tamamını ödedin. Şehir artık seni ciddiye alıyor."));
+                    else if (FamilyLoan.I != null && FamilyLoan.I.Failed) Bitir(false, Dil.L("Taksitleri ödeyemedin."));
                     break;
                 case Tur.RakibinSehri:
                     var rv = RivalCompany.I;
-                    if (rv != null && gun >= 14 && rv.Lideriz) Bitir(true, $"Geçen hafta her rakipten çok teslimat yaptın (pazar payın %{rv.MarketShare * 100f:0}): şehrin lideri artık sensin.");
-                    else if (gun > RakipGun) Bitir(false, $"90 gün doldu, liderliği alamadın (pazar payın %{(rv != null ? rv.MarketShare * 100f : 0f):0}).");
+                    if (rv != null && gun >= 14 && rv.Lideriz) Bitir(true, Dil.F("Geçen hafta her rakipten çok teslimat yaptın (pazar payın %{0:0}): şehrin lideri artık sensin.", rv.MarketShare * 100f));
+                    else if (gun > RakipGun) Bitir(false, Dil.F("90 gün doldu, liderliği alamadın (pazar payın %{0:0}).", (rv != null ? rv.MarketShare * 100f : 0f)));
                     break;
                 case Tur.HizliBuyume:
-                    if (CourierManager.I.Couriers.Count >= 25 && OrtalamaGelir(7) >= 400000) Bitir(true, "25 kurye ve günde 1 000 € gelir: yatırımcı yeni tur için kapıda.");
-                    else if (gun > BuyumeGun) Bitir(false, "60 gün doldu: yatırımcı ek tur yapmayacak. Şirket senin, oynamaya devam edebilirsin.");
+                    if (CourierManager.I.Couriers.Count >= 25 && OrtalamaGelir(7) >= 400000) Bitir(true, Dil.L("25 kurye ve günde 1 000 € gelir: yatırımcı yeni tur için kapıda."));
+                    else if (gun > BuyumeGun) Bitir(false, Dil.L("60 gün doldu: yatırımcı ek tur yapmayacak. Şirket senin, oynamaya devam edebilirsin."));
                     break;
                 case Tur.GunlukMeydan:
                     if (gun > GunlukGun)
@@ -175,9 +176,9 @@ namespace KuryeTycoon
                         int enIyi = PlayerPrefs.GetInt(EnIyiKey, 0);
                         bool rekor = p > enIyi;
                         if (rekor && !TestModu.Aktif) { PlayerPrefs.SetInt(EnIyiKey, p); PlayerPrefs.Save(); }   // test botu oyuncunun rekorunu yazmasın
-                        Bitir(true, $"Bugünün şehrinde 14 gün: {Teslimatlar()} teslimat, itibar {CompanyProfile.Reputation:0.0}. Puanın {p}." +
-                                    (rekor ? " Bu bilgisayardaki en iyi puan!" : $" Bu bilgisayardaki en iyi: {enIyi}.") +
-                                    " Yarın yeni bir şehir gelecek.");
+                        Bitir(true, Dil.F("Bugünün şehrinde 14 gün: {0} teslimat, itibar {1:0.0}. Puanın {2}.", Teslimatlar(), CompanyProfile.Reputation, p) +
+                                    (rekor ? Dil.L(" Bu bilgisayardaki en iyi puan!") : Dil.F(" Bu bilgisayardaki en iyi: {0}.", enIyi)) +
+                                    Dil.L(" Yarın yeni bir şehir gelecek."));
                     }
                     break;
             }
@@ -186,13 +187,13 @@ namespace KuryeTycoon
         static void Bitir(bool basarili, string metin)
         {
             Durum = basarili ? 1 : 2;
-            var ev = new GameEvent(basarili ? $"Senaryo tamamlandı: {Adlar[(int)Secili]}" : $"Senaryo başarısız: {Adlar[(int)Secili]}",
-                metin + "\n\nOyun devam ediyor; istersen şirketi büyütmeyi sürdür.")
-                .Ozet("Gün", Gun.ToString())
-                .Ozet("Kurye", CourierManager.I.Couriers.Count.ToString())
-                .Ozet("İtibar", $"{CompanyProfile.Reputation:0.0}", CompanyProfile.Reputation >= 4f ? 1 : 0)
-                .Ozet("Sonuç", basarili ? "Başarılı" : "Başarısız", basarili ? 1 : 2);
-            ev.Add("Tamam", null);
+            var ev = new GameEvent(basarili ? Dil.F("Senaryo tamamlandı: {0}", Adlar[(int)Secili]) : Dil.F("Senaryo başarısız: {0}", Adlar[(int)Secili]),
+                metin + Dil.L("\n\nOyun devam ediyor; istersen şirketi büyütmeyi sürdür."))
+                .Ozet(Dil.L("Gün"), Gun.ToString())
+                .Ozet(Dil.L("Kurye"), CourierManager.I.Couriers.Count.ToString())
+                .Ozet(Dil.L("İtibar"), $"{CompanyProfile.Reputation:0.0}", CompanyProfile.Reputation >= 4f ? 1 : 0)
+                .Ozet(Dil.L("Sonuç"), basarili ? Dil.L("Başarılı") : Dil.L("Başarısız"), basarili ? 1 : 2);
+            ev.Add(Dil.L("Tamam"), null);
             EventManager.I.Push(ev);
         }
     }

@@ -523,7 +523,7 @@ namespace KuryeTycoon
                 {
                     // Atölye donatıları: kalem çizgisinin öbür ucu ve animasyon sabitleri de taşınmalı (AtolyeBirlestirici)
                     if (hesaplar.TryGetValue(kv.Key, out var hesap) && hesap != null)
-                        sonuc.AddRange(AtolyeBirlestirici.Kur(bk, "Donatılar · " + malz.name, malz, hesap, Olcek, true));
+                        sonuc.AddRange(AtolyeBirlestirici.Kur(bk, Dil.L("Donatılar · ") + malz.name, malz, hesap, Olcek, true));
                 }
                 else
                 {
@@ -570,7 +570,7 @@ namespace KuryeTycoon
             }
             AtolyeBirlestirici.Bosalt();
             Debug.Log($"Kurye Tycoon · sokak donatıları: {top.adet} parça, {sonuc.Count} birleşik mesh " +
-                      $"(u142: {kurulumKare} karede, toplam {toplamSw.Elapsed.TotalMilliseconds:0} ms; yerleşim {yerlesimMs:0} ms)");
+                      Dil.F("(u142: {0} karede, toplam {1:0} ms; yerleşim {2:0} ms)", kurulumKare, toplamSw.Elapsed.TotalMilliseconds, yerlesimMs));
         }
     }
 }

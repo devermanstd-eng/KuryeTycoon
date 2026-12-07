@@ -131,24 +131,24 @@ namespace KuryeTycoon
             if (crisis.AvgMorale() >= Denge.ZamMoralSiniri) return null;   // memnun kuryeler zam istemez
             const float raise = 0.10f;
             const int weeks = 6;
-            return new GameEvent("Kuryeler paket başı ücret artışı istiyor",
-                    "Kuryeler WhatsApp grubunda birleşti: paket başına aldıkları paranın artan fiyatlara yetişmediğini söylüyorlar. " +
-                    "Paket başı ücret artmazsa kuryelerin hepsinin morali düşecek; mutsuz kuryeler uygulamayı daha az açar.")
-                .Add($"Kabul et: {weeks} hafta boyunca paket başı ücretler +%{raise * 100f:0} (her teslimat daha pahalı)", () =>
+            return new GameEvent(Dil.L("Kuryeler paket başı ücret artışı istiyor"),
+                    Dil.L("Kuryeler WhatsApp grubunda birleşti: paket başına aldıkları paranın artan fiyatlara yetişmediğini söylüyorlar. ") +
+                    Dil.L("Paket başı ücret artmazsa kuryelerin hepsinin morali düşecek; mutsuz kuryeler uygulamayı daha az açar."))
+                .Add(Dil.F("Kabul et: {0} hafta boyunca paket başı ücretler +%{1:0} (her teslimat daha pahalı)", weeks, raise * 100f), () =>
                 {
                     crisis.AddEffect(new CrisisEffect
                     {
                         id = "paket_ucret",
-                        title = $"Paket başı ücret artışı: +%{raise * 100f:0}",
+                        title = Dil.F("Paket başı ücret artışı: +%{0:0}", raise * 100f),
                         pay = 1f + raise,
                     }, weeks * 7);
                     MoraleAll(0.05f);
-                    EventManager.I.Notify($"Paket başı ücretler {weeks} hafta boyunca %{raise * 100f:0} arttı.");
+                    EventManager.I.Notify(Dil.F("Paket başı ücretler {0} hafta boyunca %{1:0} arttı.", weeks, raise * 100f));
                 })
-                .Add("Reddet: tüm kuryelerin morali −12", () =>
+                .Add(Dil.L("Reddet: tüm kuryelerin morali −12"), () =>
                 {
                     MoraleAll(-0.12f);
-                    EventManager.I.Notify("Paket başı ücret artışı reddedildi; kuryelerin morali düştü.");
+                    EventManager.I.Notify(Dil.L("Paket başı ücret artışı reddedildi; kuryelerin morali düştü."));
                 });
         }
 
@@ -159,20 +159,20 @@ namespace KuryeTycoon
             if (eco.money < 100000) return null;
             long penalty = GameData.Round10(Mathf.Max(25000f, eco.money * 0.03f));
             const int lawyer = 15000;
-            return new GameEvent("Vergi müfettişi kapıda",
-                    "Vergi müfettişi geçen ayın kurye hakedişlerinde eksik fatura buldu ve ceza kesmek istiyor. " +
-                    "Uzlaşırsan iş hemen kapanır. İtiraz edersen avukat tutman gerekir: kazanabilirsin de, cezayı büyütebilirsin de.")
-                .Add($"Uzlaş: cezayı hemen öde (−{Ft(penalty)})", () => eco.SpendPenalty(penalty, "Vergi uzlaşma cezası"))
-                .Add($"İtiraz et: avukat −{Ft(lawyer)}; %50 ihtimalle kaybedersin, o zaman ceza −{Ft(penalty * 3 / 2)} ve itibar düşer", () =>
+            return new GameEvent(Dil.L("Vergi müfettişi kapıda"),
+                    Dil.L("Vergi müfettişi geçen ayın kurye hakedişlerinde eksik fatura buldu ve ceza kesmek istiyor. ") +
+                    Dil.L("Uzlaşırsan iş hemen kapanır. İtiraz edersen avukat tutman gerekir: kazanabilirsin de, cezayı büyütebilirsin de."))
+                .Add(Dil.F("Uzlaş: cezayı hemen öde (−{0})", Ft(penalty)), () => eco.SpendPenalty(penalty, Dil.L("Vergi uzlaşma cezası")))
+                .Add(Dil.F("İtiraz et: avukat −{0}; %50 ihtimalle kaybedersin, o zaman ceza −{1} ve itibar düşer", Ft(lawyer), Ft(penalty * 3 / 2)), () =>
                 {
-                    Spend(lawyer, "Avukat (vergi itirazı)");
+                    Spend(lawyer, Dil.L("Avukat (vergi itirazı)"));
                     if (Random.value < 0.5f)
-                        EventManager.I.Notify("Vergi itirazını kazandın! Sadece avukat ücreti ödendi.");
+                        EventManager.I.Notify(Dil.L("Vergi itirazını kazandın! Sadece avukat ücreti ödendi."));
                     else
                     {
-                        eco.SpendPenalty(penalty * 3 / 2, "Vergi cezası (itiraz kaybedildi)");
+                        eco.SpendPenalty(penalty * 3 / 2, Dil.L("Vergi cezası (itiraz kaybedildi)"));
                         CompanyProfile.AddReputation(-0.05f);
-                        EventManager.I.Notify($"Vergi itirazını kaybettin: {Ft(penalty * 3 / 2)} ceza ödendi.");
+                        EventManager.I.Notify(Dil.F("Vergi itirazını kaybettin: {0} ceza ödendi.", Ft(penalty * 3 / 2)));
                     }
                 });
         }
@@ -182,18 +182,18 @@ namespace KuryeTycoon
         {
             var shop = RandomContractedShop(s => s.Commission >= 0.1f);
             if (shop == null) return null;
-            return new GameEvent("Dükkan komisyon indirimi istiyor",
-                    $"{shop.Name}'ın sahibi aradı: rakip platform ona daha düşük komisyon teklif etmiş. " +
-                    $"Senin komisyonun (şu an %{shop.Commission * 100f:0}) inmezse rakiple çalışmayı düşündüğünü söylüyor.")
-                .Add("Kabul et: bu dükkanın komisyonu kalıcı olarak −%3 (her siparişte daha az kazanırsın)", () =>
+            return new GameEvent(Dil.L("Dükkan komisyon indirimi istiyor"),
+                    Dil.F("{0}'ın sahibi aradı: rakip platform ona daha düşük komisyon teklif etmiş. ", shop.Name) +
+                    Dil.F("Senin komisyonun (şu an %{0:0}) inmezse rakiple çalışmayı düşündüğünü söylüyor.", shop.Commission * 100f))
+                .Add(Dil.L("Kabul et: bu dükkanın komisyonu kalıcı olarak −%3 (her siparişte daha az kazanırsın)"), () =>
                 {
                     shop.commissionBonus -= 0.03f;
                     shop.satisfaction = Mathf.Min(100f, shop.satisfaction + 5f);
                 })
-                .Add("Reddet: dükkanın memnuniyeti −30 (sözleşmeyi bitirebilir)", () =>
+                .Add(Dil.L("Reddet: dükkanın memnuniyeti −30 (sözleşmeyi bitirebilir)"), () =>
                 {
                     shop.satisfaction = Mathf.Max(0f, shop.satisfaction - 30f);
-                    EventManager.I.Notify($"{shop.Name} indirimi reddetmene kızdı. Memnuniyet %{shop.satisfaction:0}.");
+                    EventManager.I.Notify(Dil.F("{0} indirimi reddetmene kızdı. Memnuniyet %{1:0}.", shop.Name, shop.satisfaction));
                 });
         }
 
@@ -204,20 +204,20 @@ namespace KuryeTycoon
             if (fleet.Count < 2) return null;
             const int perCourier = 1500;
             long fine = System.Math.Max(5000L, (long)fleet.Count * perCourier);
-            return new GameEvent("Belediyeden toplu park cezası",
-                    "Belediye, teslimat sırasında kaldırıma ve bisiklet yoluna park eden kuryeler yüzünden platformuna toplu ceza kesti. " +
-                    "Kuryeler serbest çalışıyor ama ceza senin adına geldi.\n" +
-                    "Cezayı kim ödeyecek?")
-                .Add($"Şirket ödesin (−{Ft(fine)})", () => Spend(fine, "Belediye park cezası"))
-                .Add($"Kuryelerin hakedişinden kes (kişi başı {Ft(perCourier)}): kuryelerin morali düşer", () =>
+            return new GameEvent(Dil.L("Belediyeden toplu park cezası"),
+                    Dil.L("Belediye, teslimat sırasında kaldırıma ve bisiklet yoluna park eden kuryeler yüzünden platformuna toplu ceza kesti. ") +
+                    Dil.L("Kuryeler serbest çalışıyor ama ceza senin adına geldi.\n") +
+                    Dil.L("Cezayı kim ödeyecek?"))
+                .Add(Dil.F("Şirket ödesin (−{0})", Ft(fine)), () => Spend(fine, Dil.L("Belediye park cezası")))
+                .Add(Dil.F("Kuryelerin hakedişinden kes (kişi başı {0}): kuryelerin morali düşer", Ft(perCourier)), () =>
                 {
-                    Spend(fine, "Belediye park cezası (kuryelerden kesildi)");
+                    Spend(fine, Dil.L("Belediye park cezası (kuryelerden kesildi)"));
                     foreach (var c in Fleet)
                     {
                         long taken = System.Math.Min(c.balance, (long)perCourier);
                         c.balance -= taken;   // şirketin kuryeye borcu azalır: ceza fiilen kuryeden çıkar
                         c.morale = Mathf.Max(0f, c.morale - 0.08f);
-                        if (taken > 0) c.AddInbox($"Belediye park cezası: {Ft(taken)} hesabından düşüldü.");
+                        if (taken > 0) c.AddInbox(Dil.F("Belediye park cezası: {0} hesabından düşüldü.", Ft(taken)));
                     }
                 });
         }
@@ -229,11 +229,11 @@ namespace KuryeTycoon
         {
             if (Fleet.Count < 3) return null;
             const int cam = 25000, lost = 10000;
-            return new GameEvent("Ekipman noktasında hırsızlık",
-                    $"Ekipman teslim noktasından termal çantalar ve montlar kayboldu (yaklaşık {Ft(lost)}). Kapıda zorlama izi yok; " +
-                    "ekipman almaya gelen kuryelerden biri olabilir.")
-                .Add($"Kamera ve kilit sistemi kur (−{Ft(cam)})", () => Spend(cam, "Depo güvenlik sistemi"))
-                .Add("Ekipman alan her kuryeye kimlik ve çanta kontrolü yap: kuryelerin morali düşer", () => MoraleAll(-0.1f));
+            return new GameEvent(Dil.L("Ekipman noktasında hırsızlık"),
+                    Dil.F("Ekipman teslim noktasından termal çantalar ve montlar kayboldu (yaklaşık {0}). Kapıda zorlama izi yok; ", Ft(lost)) +
+                    Dil.L("ekipman almaya gelen kuryelerden biri olabilir."))
+                .Add(Dil.F("Kamera ve kilit sistemi kur (−{0})", Ft(cam)), () => Spend(cam, Dil.L("Depo güvenlik sistemi")))
+                .Add(Dil.L("Ekipman alan her kuryeye kimlik ve çanta kontrolü yap: kuryelerin morali düşer"), () => MoraleAll(-0.1f));
         }
 
         /// <summary>Pahalı bir sipariş yanlış adrese teslim edildi.</summary>
@@ -242,17 +242,17 @@ namespace KuryeTycoon
             var c0 = Pick(FreeCouriers());
             if (c0 == null) return null;
             const int value = 24000;
-            return new GameEvent("Pahalı sipariş kayboldu",
-                    $"Kurye {c0.courierName} büyük bir market siparişini yanlış apartmana bırakmış; kimse geri vermiyor. " +
-                    $"Müşteri {Ft(value)} iade istiyor. Kural olarak kurye kaynaklı sorunda iade kuryenin hakedişinden düşülür.")
-                .Add($"İadeyi şirket ödesin (−{Ft(value)})", () => EconomyManager.I.Spend(value, "Kayıp sipariş iadesi", ExpenseCategory.Iade))
-                .Add($"Yarı yarıya: {Ft(value / 2)} kuryenin hakedişinden düşülsün, kuryenin morali düşer", () =>
+            return new GameEvent(Dil.L("Pahalı sipariş kayboldu"),
+                    Dil.F("Kurye {0} büyük bir market siparişini yanlış apartmana bırakmış; kimse geri vermiyor. ", c0.courierName) +
+                    Dil.F("Müşteri {0} iade istiyor. Kural olarak kurye kaynaklı sorunda iade kuryenin hakedişinden düşülür.", Ft(value)))
+                .Add(Dil.F("İadeyi şirket ödesin (−{0})", Ft(value)), () => EconomyManager.I.Spend(value, Dil.L("Kayıp sipariş iadesi"), ExpenseCategory.Iade))
+                .Add(Dil.F("Yarı yarıya: {0} kuryenin hakedişinden düşülsün, kuryenin morali düşer", Ft(value / 2)), () =>
                 {
-                    EconomyManager.I.Spend(value, "Kayıp sipariş iadesi (yarısı kuryeden)", ExpenseCategory.Iade);
+                    EconomyManager.I.Spend(value, Dil.L("Kayıp sipariş iadesi (yarısı kuryeden)"), ExpenseCategory.Iade);
                     long taken = System.Math.Min(c0.balance, (long)(value / 2));
                     c0.balance -= taken;
                     c0.morale = Mathf.Max(0f, c0.morale - 0.08f);
-                    c0.AddInbox($"Kayıp sipariş: {Ft(taken)} hesabından düşüldü.");
+                    c0.AddInbox(Dil.F("Kayıp sipariş: {0} hesabından düşüldü.", Ft(taken)));
                 });
         }
 

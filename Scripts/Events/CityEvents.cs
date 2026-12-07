@@ -145,9 +145,9 @@ namespace KuryeTycoon
             Plan();
             int m = GameClock.I.Month, d = GameClock.I.DayOfMonth;
             if ((m == 12 && d == 12) || (m == 5 && d == 18))
-                EventManager.I.Notify("Şehir: sınav dönemi başladı. Öğrenciler gündüz daha az sipariş veriyor ama gece geç saatte acıkıyorlar.");
+                EventManager.I.Notify(Dil.L("Şehir: sınav dönemi başladı. Öğrenciler gündüz daha az sipariş veriyor ama gece geç saatte acıkıyorlar."));
             if ((m == 1 && d == 25) || (m == 6 && d == 22))
-                EventManager.I.Notify("Şehir: sınav dönemi bitti, öğrenci siparişleri normale döndü.");
+                EventManager.I.Notify(Dil.L("Şehir: sınav dönemi bitti, öğrenci siparişleri normale döndü."));
         }
 
         void Plan()
@@ -191,29 +191,29 @@ namespace KuryeTycoon
             int dow = GameClock.I.DayOfWeekOf(absDay);
 
             if (m == 12 && dd == 24)
-                Add(new CityEvent { title = "Noel arifesi", day = absDay, fromHour = 9, toHour = 15, market = 1.7f, food = 0.9f,
-                    desc = "Herkes son dakika alışverişinde: market siparişleri patlıyor. Akşam aileler evde, yemek siparişi az." });
+                Add(new CityEvent { title = Dil.L("Noel arifesi"), day = absDay, fromHour = 9, toHour = 15, market = 1.7f, food = 0.9f,
+                    desc = Dil.L("Herkes son dakika alışverişinde: market siparişleri patlıyor. Akşam aileler evde, yemek siparişi az.") });
             if (m == 12 && dd == 24)
-                Add(new CityEvent { title = "Noel akşamı", day = absDay, fromHour = 17, toHour = 24, demand = 0.55f,
-                    desc = "Aileler sofrada: akşam siparişleri çok az. Kuryelerin bir kısmını erken eve gönderebilirsin." });
+                Add(new CityEvent { title = Dil.L("Noel akşamı"), day = absDay, fromHour = 17, toHour = 24, demand = 0.55f,
+                    desc = Dil.L("Aileler sofrada: akşam siparişleri çok az. Kuryelerin bir kısmını erken eve gönderebilirsin.") });
             if (m == 12 && (dd == 25 || dd == 26))
-                Add(new CityEvent { title = "Noel tatili", day = absDay, fromHour = 11, toHour = 22, demand = 0.85f, food = 1.15f, market = 0.6f,
-                    desc = "Marketlerin çoğu kapalı, evde kalanlar yemek söylüyor." });
+                Add(new CityEvent { title = Dil.L("Noel tatili"), day = absDay, fromHour = 11, toHour = 22, demand = 0.85f, food = 1.15f, market = 0.6f,
+                    desc = Dil.L("Marketlerin çoğu kapalı, evde kalanlar yemek söylüyor.") });
             if (m == 12 && dd == 31)
-                Add(new CityEvent { title = "Yılbaşı gecesi", day = absDay, fromHour = 16, toHour = 23.5f, demand = 1.45f, market = 1.3f,
-                    desc = "Parti hazırlığı: pizza, atıştırmalık, içecek. Akşam boyunca yoğunluk; gece yarısı herkes sokakta." });
+                Add(new CityEvent { title = Dil.L("Yılbaşı gecesi"), day = absDay, fromHour = 16, toHour = 23.5f, demand = 1.45f, market = 1.3f,
+                    desc = Dil.L("Parti hazırlığı: pizza, atıştırmalık, içecek. Akşam boyunca yoğunluk; gece yarısı herkes sokakta.") });
             if (m == 1 && dd == 1)
-                Add(new CityEvent { title = "Yeni yıl sabahı", day = absDay, fromHour = 6, toHour = 12, demand = 0.45f,
-                    desc = "Şehir uyuyor. Öğleden sonra herkes uyanınca burger ve döner siparişleri artar." });
+                Add(new CityEvent { title = Dil.L("Yeni yıl sabahı"), day = absDay, fromHour = 6, toHour = 12, demand = 0.45f,
+                    desc = Dil.L("Şehir uyuyor. Öğleden sonra herkes uyanınca burger ve döner siparişleri artar.") });
             if (m == 1 && dd == 1)
-                Add(new CityEvent { title = "Yeni yıl öğleden sonrası", day = absDay, fromHour = 12, toHour = 21, food = 1.35f,
-                    desc = "Akşamdan kalma şehir: fast food siparişleri çok yüksek." });
+                Add(new CityEvent { title = Dil.L("Yeni yıl öğleden sonrası"), day = absDay, fromHour = 12, toHour = 21, food = 1.35f,
+                    desc = Dil.L("Akşamdan kalma şehir: fast food siparişleri çok yüksek.") });
             if (m == 2 && dd == 14)
-                Add(new CityEvent { title = "Sevgililer Günü", day = absDay, fromHour = 18, toHour = 23, food = 1.3f,
-                    desc = "Evde romantik akşam yemeği: sushi ve gurme restoranlar çok sipariş alıyor." });
+                Add(new CityEvent { title = Dil.L("Sevgililer Günü"), day = absDay, fromHour = 18, toHour = 23, food = 1.3f,
+                    desc = Dil.L("Evde romantik akşam yemeği: sushi ve gurme restoranlar çok sipariş alıyor.") });
             if (m == 11 && dow == 4 && dd >= 23)
-                Add(new CityEvent { title = "Black Friday", day = absDay, fromHour = 8, toHour = 22, market = 1.3f, demand = 1.05f,
-                    desc = "İndirim günü: market siparişleri ve sepetler büyük." });
+                Add(new CityEvent { title = Dil.L("Black Friday"), day = absDay, fromHour = 8, toHour = 22, market = 1.3f, demand = 1.05f,
+                    desc = Dil.L("İndirim günü: market siparişleri ve sepetler büyük.") });
         }
 
         static int MonthOfDayOfYear(int d)
@@ -231,31 +231,31 @@ namespace KuryeTycoon
                 {
                     int dow = Random.value < 0.5f ? 2 : (Random.value < 0.5f ? 5 : 6);
                     float kick = Random.value < 0.5f ? 18.5f : 20.75f;
-                    Add(new CityEvent { title = $"Maç akşamı: {Marka.Takim}", day = weekStart + dow, fromHour = kick - 1.5f, toHour = kick + 2f,
-                        food = 1.4f, market = 1.15f, desc = "Şehrin takımı oynuyor. Maçı evde izleyenler pizza, burger ve bira söylüyor; maç başlamadan hemen önce yoğunluk zirve yapar." });
+                    Add(new CityEvent { title = Dil.F("Maç akşamı: {0}", Marka.Takim), day = weekStart + dow, fromHour = kick - 1.5f, toHour = kick + 2f,
+                        food = 1.4f, market = 1.15f, desc = Dil.L("Şehrin takımı oynuyor. Maçı evde izleyenler pizza, burger ve bira söylüyor; maç başlamadan hemen önce yoğunluk zirve yapar.") });
                     break;
                 }
                 case 1: // Konser
                 {
                     int dow = Random.value < 0.5f ? 4 : 5;
-                    Add(new CityEvent { title = "Clock Tower Square'de konser", day = weekStart + dow, fromHour = 19, toHour = 23.5f,
+                    Add(new CityEvent { title = Dil.L("Clock Tower Square'de konser"), day = weekStart + dow, fromHour = 19, toHour = 23.5f,
                         demand = 1.12f, spotX = CityMap.PlazaCenter.x, spotY = CityMap.PlazaCenter.y, spotRadius = 5, spotShare = 0.35f,
-                        desc = "Meydanda açık hava konseri: çevredeki evlere ve ofislere sipariş yağıyor, meydanın etrafı kalabalık (trafik yavaş)." });
+                        desc = Dil.L("Meydanda açık hava konseri: çevredeki evlere ve ofislere sipariş yağıyor, meydanın etrafı kalabalık (trafik yavaş).") });
                     break;
                 }
                 case 2: // Sokak festivali
                 {
                     int dow = Random.value < 0.5f ? 5 : 6;
-                    Add(new CityEvent { title = "City Park sokak festivali", day = weekStart + dow, fromHour = 11, toHour = 20,
+                    Add(new CityEvent { title = Dil.L("City Park sokak festivali"), day = weekStart + dow, fromHour = 11, toHour = 20,
                         demand = 1.08f, food = 1.1f, spotX = CityMap.BelediyeCenter.x, spotY = CityMap.BelediyeCenter.y, spotRadius = 6, spotShare = 0.3f,
-                        desc = "Gün boyu festival: parkın çevresinden çok sipariş gelir. Dükkanlar da kalabalık." });
+                        desc = Dil.L("Gün boyu festival: parkın çevresinden çok sipariş gelir. Dükkanlar da kalabalık.") });
                     break;
                 }
                 default: // Yağmurlu pazar sinema / dizi gecesi gibi: büyük dizi finali
                 {
                     int dow = Random.Range(0, 7);
-                    Add(new CityEvent { title = "Popüler dizinin finali", day = weekStart + dow, fromHour = 19.5f, toHour = 22.5f, food = 1.25f,
-                        desc = "Herkes evde ekran başında: akşam yemek siparişleri artar." });
+                    Add(new CityEvent { title = Dil.L("Popüler dizinin finali"), day = weekStart + dow, fromHour = 19.5f, toHour = 22.5f, food = 1.25f,
+                        desc = Dil.L("Herkes evde ekran başında: akşam yemek siparişleri artar.") });
                     break;
                 }
             }
@@ -278,12 +278,12 @@ namespace KuryeTycoon
                 if (!e.announced && (hour >= 8 || hour >= e.fromHour - 1f))
                 {
                     e.announced = true;
-                    EventManager.I.Notify($"Şehir etkinliği bugün {e.TimeText}: {e.title}. {e.desc}");
+                    EventManager.I.Notify(Dil.F("Şehir etkinliği bugün {0}: {1}. {2}", e.TimeText, e.title, e.desc));
                 }
                 if (!e.started && hour >= Mathf.FloorToInt(e.fromHour) && hour < e.toHour)
                 {
                     e.started = true;
-                    EventManager.I.Notify($"Şehir etkinliği başladı: {e.title} ({e.TimeText}). {ImpactText(e)}");
+                    EventManager.I.Notify(Dil.F("Şehir etkinliği başladı: {0} ({1}). {2}", e.title, e.TimeText, ImpactText(e)));
                 }
             }
 
@@ -294,13 +294,13 @@ namespace KuryeTycoon
         {
             var parts = new List<string>();
             float all = e.demand;
-            if (all > 1.01f) parts.Add($"siparişler ~%{(all - 1f) * 100f:0} fazla");
-            else if (all < 0.99f) parts.Add($"siparişler ~%{(1f - all) * 100f:0} az");
-            if (e.food > 1.01f) parts.Add($"yemek siparişleri ~%{(e.food - 1f) * 100f:0} fazla");
-            else if (e.food < 0.99f) parts.Add($"yemek siparişleri az");
-            if (e.market > 1.01f) parts.Add($"market siparişleri ~%{(e.market - 1f) * 100f:0} fazla");
-            else if (e.market < 0.99f) parts.Add("market siparişleri az");
-            if (e.HasSpot) parts.Add($"siparişlerin ~%{e.spotShare * 100f:0}'i etkinlik alanından");
+            if (all > 1.01f) parts.Add(Dil.F("siparişler ~%{0:0} fazla", (all - 1f) * 100f));
+            else if (all < 0.99f) parts.Add(Dil.F("siparişler ~%{0:0} az", (1f - all) * 100f));
+            if (e.food > 1.01f) parts.Add(Dil.F("yemek siparişleri ~%{0:0} fazla", (e.food - 1f) * 100f));
+            else if (e.food < 0.99f) parts.Add(Dil.L("yemek siparişleri az"));
+            if (e.market > 1.01f) parts.Add(Dil.F("market siparişleri ~%{0:0} fazla", (e.market - 1f) * 100f));
+            else if (e.market < 0.99f) parts.Add(Dil.L("market siparişleri az"));
+            if (e.HasSpot) parts.Add(Dil.F("siparişlerin ~%{0:0}'i etkinlik alanından", e.spotShare * 100f));
             return parts.Count > 0 ? char.ToUpper(parts[0][0]) + string.Join(", ", parts).Substring(1) + "." : "";
         }
 
@@ -329,17 +329,17 @@ namespace KuryeTycoon
             if (hour == 16 && hintDay != day)
             {
                 hintDay = day;
-                string why = lastDayBad ? $"Dün {hist[hist.Count - 1].cancelled + hist[hist.Count - 1].lost} sipariş iptal oldu ya da kaçtı. " : "";
-                string how = !canHire ? "Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt."
-                           : apps > 0 ? $"Kayıt sürecinde {apps} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır."
-                           : "Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.";
-                EventManager.I.Notify($"İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {why}{couriers} kuryen var, bu kadar dükkan için en az {want} önerilir. {how}");
+                string why = lastDayBad ? Dil.F("Dün {0} sipariş iptal oldu ya da kaçtı. ", hist[hist.Count - 1].cancelled + hist[hist.Count - 1].lost) : "";
+                string how = !canHire ? Dil.L("Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.")
+                           : apps > 0 ? Dil.F("Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.", apps)
+                           : Dil.L("Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.");
+                EventManager.I.Notify(Dil.F("İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}", why, couriers, want, how));
             }
             else if (hour == 10 && lunchHintDay != day && early && couriers < want - 1)
             {
                 lunchHintDay = day;
-                EventManager.I.Notify($"İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {couriers} kuryen var. Siparişler bekletilirse iptal olur — " +
-                                      (canHire ? "Kayıtlar'dan kayıt kampanyası başlat." : "Gelişim'den kurye sınırını artır."));
+                EventManager.I.Notify(Dil.F("İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — ", couriers) +
+                                      (canHire ? Dil.L("Kayıtlar'dan kayıt kampanyası başlat.") : Dil.L("Gelişim'den kurye sınırını artır.")));
             }
         }
 

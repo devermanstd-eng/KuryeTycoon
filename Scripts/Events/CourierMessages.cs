@@ -114,7 +114,7 @@ namespace KuryeTycoon
         {
             if (!ShowCourierChatter) return;
             Add(PhoneKind.Bilgi, c.courierName, text);
-            if (toast) EventManager.I.Notify($"Mesaj — {c.ShortName}: {text}");
+            if (toast) EventManager.I.Notify(Dil.F("Mesaj — {0}: {1}", c.ShortName, text));
         }
 
         void Ask(Courier c, string text, int defaultOption, params (string, System.Action)[] options)
@@ -125,7 +125,7 @@ namespace KuryeTycoon
             foreach (var o in options) { m.optionTexts.Add(o.Item1); m.optionActions.Add(o.Item2); }
             m.defaultOption = Mathf.Clamp(defaultOption, 0, options.Length - 1);
             m.expiresAt = GameClock.I.TotalMinutes + 30f;
-            EventManager.I.Notify($"Mesaj — {c.ShortName}: {text} (cevap bekliyor)");
+            EventManager.I.Notify(Dil.F("Mesaj — {0}: {1} (cevap bekliyor)", c.ShortName, text));
         }
 
         public void Answer(PhoneMessage m, int option, bool auto = false)
@@ -133,7 +133,7 @@ namespace KuryeTycoon
             if (!m.Pending || option < 0 || option >= m.optionActions.Count) return;
             m.answered = true;
             m.read = true;
-            m.answer = (auto ? "Cevap gelmedi, kurye kendi karar verdi: " : "Cevabın: ") + m.optionTexts[option];
+            m.answer = (auto ? Dil.L("Cevap gelmedi, kurye kendi karar verdi: ") : Dil.L("Cevabın: ")) + m.optionTexts[option];
             var act = m.optionActions[option];
             m.optionActions = null;
             act?.Invoke();
@@ -177,32 +177,32 @@ namespace KuryeTycoon
             {
                 if (c.fatigue > 0.55f && Random.value < 0.6f)
                 {
-                    Ask(c, "Çok yoruldum, 20 dakika mola verebilir miyim? Bir şeyler atıştırıp dinleneceğim.", 0,
-                        ("Tabii, dinlen", () => { c.TakeBreak(20f, "Mola: dinleniyor"); c.morale = Mathf.Clamp01(c.morale + 0.05f); }),
-                        ("Şimdi olmaz, yoğunluk var", () => { c.morale = Mathf.Clamp01(c.morale - 0.07f); c.fatigue = Mathf.Min(1f, c.fatigue + 0.05f); }));
+                    Ask(c, Dil.L("Çok yoruldum, 20 dakika mola verebilir miyim? Bir şeyler atıştırıp dinleneceğim."), 0,
+                        (Dil.L("Tabii, dinlen"), () => { c.TakeBreak(20f, Dil.L("Mola: dinleniyor")); c.morale = Mathf.Clamp01(c.morale + 0.05f); }),
+                        (Dil.L("Şimdi olmaz, yoğunluk var"), () => { c.morale = Mathf.Clamp01(c.morale - 0.07f); c.fatigue = Mathf.Min(1f, c.fatigue + 0.05f); }));
                     return;
                 }
                 if (rainy && c.V.exposed && !c.Has(EquipmentKind.Yagmurluk) && Random.value < 0.6f)
                 {
-                    Ask(c, "Sırılsıklam oldum, yağmurluğum yok. Bugünlük eve gidebilir miyim?", 0,
-                        ("Git, geçmiş olsun", () => { c.EndShiftEarly("Yağmurda ıslandı, eve gitti"); c.morale = Mathf.Clamp01(c.morale + 0.03f); }),
-                        (Sade.Depozito ? "Yağmurluk gönder (depozitolu)" : "Yağmurluk gönder", () => { CourierManager.I.IssueGear(c, EquipmentKind.Yagmurluk, true); c.morale = Mathf.Clamp01(c.morale + 0.02f); }),
-                        ("Biraz daha dayan", () => { c.morale = Mathf.Clamp01(c.morale - 0.08f); }));
+                    Ask(c, Dil.L("Sırılsıklam oldum, yağmurluğum yok. Bugünlük eve gidebilir miyim?"), 0,
+                        (Dil.L("Git, geçmiş olsun"), () => { c.EndShiftEarly(Dil.L("Yağmurda ıslandı, eve gitti")); c.morale = Mathf.Clamp01(c.morale + 0.03f); }),
+                        (Sade.Depozito ? Dil.L("Yağmurluk gönder (depozitolu)") : Dil.L("Yağmurluk gönder"), () => { CourierManager.I.IssueGear(c, EquipmentKind.Yagmurluk, true); c.morale = Mathf.Clamp01(c.morale + 0.02f); }),
+                        (Dil.L("Biraz daha dayan"), () => { c.morale = Mathf.Clamp01(c.morale - 0.08f); }));
                     return;
                 }
                 if (!c.Has(EquipmentKind.Powerbank) && Random.value < 0.25f)
                 {
-                    Ask(c, "Telefonumun şarjı %9 kaldı, birazdan kapanacak.", 1,
-                        (Sade.Depozito ? "Powerbank gönder (depozitolu)" : "Powerbank gönder", () => CourierManager.I.IssueGear(c, EquipmentKind.Powerbank, true)),
-                        ("Molada şarj et (30 dk)", () => c.TakeBreak(30f, "Telefonunu şarj ediyor")));
+                    Ask(c, Dil.L("Telefonumun şarjı %9 kaldı, birazdan kapanacak."), 1,
+                        (Sade.Depozito ? Dil.L("Powerbank gönder (depozitolu)") : Dil.L("Powerbank gönder"), () => CourierManager.I.IssueGear(c, EquipmentKind.Powerbank, true)),
+                        (Dil.L("Molada şarj et (30 dk)"), () => c.TakeBreak(30f, Dil.L("Telefonunu şarj ediyor"))));
                     return;
                 }
                 if ((c.vehicle == VehicleKind.Bisiklet || c.vehicle == VehicleKind.EScooter || c.vehicle == VehicleKind.Motosiklet) && Random.value < 0.12f)
                 {
-                    string part = c.vehicle == VehicleKind.EScooter ? "Scooterın lastiği patladı" : c.vehicle == VehicleKind.Motosiklet ? "Motorun lastiği patladı" : "Bisikletin lastiği patladı";
-                    Ask(c, $"{part}! Yakında bir tamirci var, 35–40 dakika sürer.", 0,
-                        ("Tamir ettir, bekleriz", () => c.TakeBreak(38f, "Lastik tamiri")),
-                        ("Bugünlük eve git", () => { c.EndShiftEarly("Lastiği patladı"); c.morale = Mathf.Clamp01(c.morale + 0.01f); }));
+                    string part = c.vehicle == VehicleKind.EScooter ? Dil.L("Scooterın lastiği patladı") : c.vehicle == VehicleKind.Motosiklet ? Dil.L("Motorun lastiği patladı") : Dil.L("Bisikletin lastiği patladı");
+                    Ask(c, Dil.F("{0}! Yakında bir tamirci var, 35–40 dakika sürer.", part), 0,
+                        (Dil.L("Tamir ettir, bekleriz"), () => c.TakeBreak(38f, Dil.L("Lastik tamiri"))),
+                        (Dil.L("Bugünlük eve git"), () => { c.EndShiftEarly(Dil.L("Lastiği patladı")); c.morale = Mathf.Clamp01(c.morale + 0.01f); }));
                     return;
                 }
             }
@@ -211,34 +211,34 @@ namespace KuryeTycoon
             switch (st)
             {
                 case CourierState.MusteriyeGidiyor:
-                    if (rainy) Info(c, Pick("Yağmurdan yollar kaygan, yavaş gidiyorum. Birkaç dakika gecikebilirim.",
-                                            "Yağmur çok şiddetli, paketi korumaya çalışıyorum."));
-                    else Info(c, Pick("Trafik çok sıkışık, siparişe ~5 dakika gecikeceğim.",
-                                      "Yol çalışması var, başka yoldan dolaşıyorum.",
-                                      "Siparişi aldım, müşteriye gidiyorum. 10 dakikaya oradayım.",
-                                      "Köprüde kaza var, trafik durdu. Biraz gecikeceğim."));
+                    if (rainy) Info(c, Pick(Dil.L("Yağmurdan yollar kaygan, yavaş gidiyorum. Birkaç dakika gecikebilirim."),
+                                            Dil.L("Yağmur çok şiddetli, paketi korumaya çalışıyorum.")));
+                    else Info(c, Pick(Dil.L("Trafik çok sıkışık, siparişe ~5 dakika gecikeceğim."),
+                                      Dil.L("Yol çalışması var, başka yoldan dolaşıyorum."),
+                                      Dil.L("Siparişi aldım, müşteriye gidiyorum. 10 dakikaya oradayım."),
+                                      Dil.L("Köprüde kaza var, trafik durdu. Biraz gecikeceğim.")));
                     break;
                 case CourierState.AdresSorunu:
-                    Info(c, Pick("Müşteri telefonu açmıyor, kapıda bekliyorum.",
-                                 "Adres yanlış işaretlenmiş galiba, binayı bulamıyorum. Destek müşteriyi arayabilir mi?",
-                                 "Zil çalışmıyor, müşteriye mesaj attım, bekliyorum."), true);
+                    Info(c, Pick(Dil.L("Müşteri telefonu açmıyor, kapıda bekliyorum."),
+                                 Dil.L("Adres yanlış işaretlenmiş galiba, binayı bulamıyorum. Destek müşteriyi arayabilir mi?"),
+                                 Dil.L("Zil çalışmıyor, müşteriye mesaj attım, bekliyorum.")), true);
                     break;
                 case CourierState.Bekliyor:
                 case CourierState.DukkanaGidiyor:
-                    Info(c, Pick("Dükkanda sipariş hâlâ hazır değil, 10 dakikadır bekliyorum.",
-                                 "Dükkanda çok kalabalık var, sıradayım.",
-                                 "Dükkan siparişi yanlış hazırlamış, düzeltmelerini bekliyorum."));
+                    Info(c, Pick(Dil.L("Dükkanda sipariş hâlâ hazır değil, 10 dakikadır bekliyorum."),
+                                 Dil.L("Dükkanda çok kalabalık var, sıradayım."),
+                                 Dil.L("Dükkan siparişi yanlış hazırlamış, düzeltmelerini bekliyorum.")));
                     break;
                 case CourierState.KataCikiyor:
-                    Info(c, Pick("Asansör bozuk, 6. kata merdivenle çıkıyorum", "Bina girişi kilitli, müşteri aşağı iniyor."));
+                    Info(c, Pick(Dil.L("Asansör bozuk, 6. kata merdivenle çıkıyorum"), Dil.L("Bina girişi kilitli, müşteri aşağı iniyor.")));
                     break;
                 case CourierState.Bosta:
-                    if (c.morale > 0.8f) Info(c, Pick("Bugün işler iyi gidiyor, teşekkürler!", "Boştayım, yeni sipariş bekliyorum."));
-                    else if (c.morale < 0.35f) Info(c, Pick("Bugün hiç sipariş düşmüyor, sıkıldım.", "Kazanç çok az bu ara... Biraz daha iş gelse iyi olur."), true);
-                    else Info(c, "Boştayım, yeni sipariş bekliyorum.");
+                    if (c.morale > 0.8f) Info(c, Pick(Dil.L("Bugün işler iyi gidiyor, teşekkürler!"), Dil.L("Boştayım, yeni sipariş bekliyorum.")));
+                    else if (c.morale < 0.35f) Info(c, Pick(Dil.L("Bugün hiç sipariş düşmüyor, sıkıldım."), Dil.L("Kazanç çok az bu ara... Biraz daha iş gelse iyi olur.")), true);
+                    else Info(c, Dil.L("Boştayım, yeni sipariş bekliyorum."));
                     break;
                 case CourierState.Mola:
-                    Info(c, Pick("Mola veriyorum, birazdan devam edeceğim.", "Bir şeyler atıştırıyorum, 10 dakikaya buradayım."));
+                    Info(c, Pick(Dil.L("Mola veriyorum, birazdan devam edeceğim."), Dil.L("Bir şeyler atıştırıyorum, 10 dakikaya buradayım.")));
                     break;
             }
         }
@@ -254,7 +254,7 @@ namespace KuryeTycoon
         {
             if (o == null || c == null || !ReviewsEnabled) return;
             if (o.tip >= 1000 && Random.value < 0.35f)
-                Info(c, $"Müşteri {GameData.Ft(o.tip)} bahşiş verdi, çok mutlu oldum!");
+                Info(c, Dil.F("Müşteri {0} bahşiş verdi, çok mutlu oldum!", GameData.Ft(o.tip)));
 
             int stars = Mathf.Clamp(Mathf.RoundToInt(o.rating), 1, 5);
             float chance = stars <= 2 ? 0.3f : stars >= 5 ? 0.18f : 0.1f;
@@ -278,7 +278,7 @@ namespace KuryeTycoon
                 CompanyProfile.AddReputation(-0.1f);
                 viralFactor = 0.9f;
                 viralUntil = GameClock.I.TotalMinutes + 2 * 1440f;
-                EventManager.I.Notify($"Kötü yorum viral oldu! {o.customerName}: \"{text}\" — sosyal medyada yayıldı. İtibar −0,1, 2 gün siparişler ~%10 az.");
+                EventManager.I.Notify(Dil.F("Kötü yorum viral oldu! {0}: \"{1}\" — sosyal medyada yayıldı. İtibar −0,1, 2 gün siparişler ~%10 az.", o.customerName, text));
             }
             else if (stars >= 5 && Random.value < 0.02f)
             {
@@ -286,7 +286,7 @@ namespace KuryeTycoon
                 CompanyProfile.AddReputation(0.05f);
                 viralFactor = 1.1f;
                 viralUntil = GameClock.I.TotalMinutes + 2 * 1440f;
-                EventManager.I.Notify($"Müşteri övgüsü viral oldu! {o.customerName}: \"{text}\" — itibar +0,05, 2 gün siparişler ~%10 fazla.");
+                EventManager.I.Notify(Dil.F("Müşteri övgüsü viral oldu! {0}: \"{1}\" — itibar +0,05, 2 gün siparişler ~%10 fazla.", o.customerName, text));
             }
         }
 
@@ -296,27 +296,27 @@ namespace KuryeTycoon
             var parts = new List<string>();
             if (stars >= 5)
             {
-                parts.Add(Pick($"{k} çok hızlı ve kibar, teşekkürler!", "Süper hızlı teslimat", "Her şey mükemmeldi.",
-                               $"Kurye {k} güler yüzlüydü, tavsiye ederim.", "Söylenen saatten önce geldi!"));
-                if (o.shop != null && o.shop.def.hotFood && !o.deliveredCold) parts.Add(Pick("Yemek sıcacıktı.", "Yemek hâlâ dumanı tüterken geldi."));
-                if (WeatherSystem.I != null && WeatherSystem.I.IsRainy) parts.Add("Bu yağmurda geldiği için ayrıca teşekkürler.");
+                parts.Add(Pick(Dil.F("{0} çok hızlı ve kibar, teşekkürler!", k), Dil.L("Süper hızlı teslimat"), Dil.L("Her şey mükemmeldi."),
+                               Dil.F("Kurye {0} güler yüzlüydü, tavsiye ederim.", k), Dil.L("Söylenen saatten önce geldi!")));
+                if (o.shop != null && o.shop.def.hotFood && !o.deliveredCold) parts.Add(Pick(Dil.L("Yemek sıcacıktı."), Dil.L("Yemek hâlâ dumanı tüterken geldi.")));
+                if (WeatherSystem.I != null && WeatherSystem.I.IsRainy) parts.Add(Dil.L("Bu yağmurda geldiği için ayrıca teşekkürler."));
             }
             else if (stars == 4)
             {
-                parts.Add(Pick("Gayet iyiydi.", "Teslimat iyiydi, biraz daha hızlı olabilirdi.", "Kurye kibardı, sorun yok.", "Güzel, yine sipariş veririm."));
+                parts.Add(Pick(Dil.L("Gayet iyiydi."), Dil.L("Teslimat iyiydi, biraz daha hızlı olabilirdi."), Dil.L("Kurye kibardı, sorun yok."), Dil.L("Güzel, yine sipariş veririm.")));
             }
             else if (stars == 3)
             {
-                parts.Add(Pick("Fena değil ama biraz geç geldi.", "Ortalama bir teslimat.", "İdare eder."));
-                if (o.deliveredCold) parts.Add("Yemek ılık gelmişti.");
+                parts.Add(Pick(Dil.L("Fena değil ama biraz geç geldi."), Dil.L("Ortalama bir teslimat."), Dil.L("İdare eder.")));
+                if (o.deliveredCold) parts.Add(Dil.L("Yemek ılık gelmişti."));
             }
             else
             {
-                if (late > 10f) parts.Add(Pick($"{Mathf.RoundToInt(late)} dakika geç geldi!", "Çok geç geldi, açlıktan öldük.", "Söylenen süreden çok sonra geldi."));
-                if (o.deliveredCold) parts.Add(Pick("Yemek buz gibiydi.", "Pizza soğuk geldi, rezalet."));
-                if (c.hygiene < Courier.HygieneLimit) parts.Add("Çanta çok kirliydi.");
-                if (o.customerType == CustomerType.Zor) parts.Add(Pick("Kurye kapıda beni beklettirdi.", "Hiç memnun kalmadım."));
-                if (parts.Count == 0) parts.Add(Pick("Hiç memnun kalmadım.", "Bir daha sipariş vermem.", "Kötü bir deneyimdi."));
+                if (late > 10f) parts.Add(Pick(Dil.F("{0} dakika geç geldi!", Mathf.RoundToInt(late)), Dil.L("Çok geç geldi, açlıktan öldük."), Dil.L("Söylenen süreden çok sonra geldi.")));
+                if (o.deliveredCold) parts.Add(Pick(Dil.L("Yemek buz gibiydi."), Dil.L("Pizza soğuk geldi, rezalet.")));
+                if (c.hygiene < Courier.HygieneLimit) parts.Add(Dil.L("Çanta çok kirliydi."));
+                if (o.customerType == CustomerType.Zor) parts.Add(Pick(Dil.L("Kurye kapıda beni beklettirdi."), Dil.L("Hiç memnun kalmadım.")));
+                if (parts.Count == 0) parts.Add(Pick(Dil.L("Hiç memnun kalmadım."), Dil.L("Bir daha sipariş vermem."), Dil.L("Kötü bir deneyimdi.")));
             }
             return string.Join(" ", parts);
         }
@@ -339,7 +339,7 @@ namespace KuryeTycoon
                 {
                     if (m.kind == PhoneKind.Bilgi && !ShowCourierChatter) continue;   // eski kayıtlardaki kurye bilgi mesajları
                     if (m.kind == PhoneKind.Karar && !ShowCourierDecisions) continue;   // eski kayıtlardaki kurye karar mesajları
-                    if (m.kind == PhoneKind.Karar && !m.answered) { m.answered = true; m.answer = "Oyun kaydedildi, cevap verilmedi."; }
+                    if (m.kind == PhoneKind.Karar && !m.answered) { m.answered = true; m.answer = Dil.L("Oyun kaydedildi, cevap verilmedi."); }
                     Messages.Add(m);
                 }
             viralUntil = s.viralUntil;

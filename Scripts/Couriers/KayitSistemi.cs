@@ -71,7 +71,8 @@ namespace KuryeTycoon
         public int kimlikKontrol;                               // kimlik doğrulama (selfie): 0 yok · 1 ara sıra · 2 her vardiya (KacakCalisma.cs)
         public int reklamBitis = -1, ilanBitis = -1;            // kampanyanın sürdüğü son gün
 
-        public static readonly string[] KontrolAdlari = { "Hızlı", "Normal", "Sıkı" };
+        static string[] _KontrolAdlari_d; static int _KontrolAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] KontrolAdlari => Dil.Kur(ref _KontrolAdlari_d, ref _KontrolAdlari_s, () => new string[] { Dil.L("Hızlı"), Dil.L("Normal"), Dil.L("Sıkı") });
         public static readonly long[] BonusTutar = { 0, 150, 300 };
         public static readonly long[] PrimTutar = { 0, 6000, 12000 };
         public static readonly float[] PuanSinir = { 0f, 4.0f, 4.3f, 4.5f };
@@ -97,11 +98,11 @@ namespace KuryeTycoon
         {
             switch (a)
             {
-                case KayitAsamasi.Kayit: return "Kayıt formu";
-                case KayitAsamasi.Belge: return "Belge yükleme";
-                case KayitAsamasi.Kontrol: return "Kontrol";
-                case KayitAsamasi.Egitim: return "Eğitim";
-                default: return "Ekipman alma";
+                case KayitAsamasi.Kayit: return Dil.L("Kayıt formu");
+                case KayitAsamasi.Belge: return Dil.L("Belge yükleme");
+                case KayitAsamasi.Kontrol: return Dil.L("Kontrol");
+                case KayitAsamasi.Egitim: return Dil.L("Eğitim");
+                default: return Dil.L("Ekipman alma");
             }
         }
 
@@ -109,11 +110,11 @@ namespace KuryeTycoon
         {
             switch (t)
             {
-                case KayitTuru.OkulKooperatifi: return "Okul kooperatifi";
-                case KayitTuru.CalismaIzinli: return "Çalışma izinli";
-                case KayitTuru.Tavsiye: return "Tavsiyeyle";
-                case KayitTuru.EskiKurye: return "Geri dönen kurye";
-                default: return "Bireysel (şahıs şirketi)";
+                case KayitTuru.OkulKooperatifi: return Dil.L("Okul kooperatifi");
+                case KayitTuru.CalismaIzinli: return Dil.L("Çalışma izinli");
+                case KayitTuru.Tavsiye: return Dil.L("Tavsiyeyle");
+                case KayitTuru.EskiKurye: return Dil.L("Geri dönen kurye");
+                default: return Dil.L("Bireysel (şahıs şirketi)");
             }
         }
 
@@ -121,11 +122,11 @@ namespace KuryeTycoon
         {
             switch (t)
             {
-                case KayitTuru.OkulKooperatifi: return "Öğrenci, okul kooperatifi üzerinden çalışır: belgeleri hızlı, sınav haftalarında az çalışır.";
-                case KayitTuru.CalismaIzinli: return "AB dışından, çalışma izniyle: çok çalışır ve az seçicidir, ama izin kontrolü uzun sürer.";
-                case KayitTuru.Tavsiye: return "Bir kuryenin arkadaşı: süreçte daha az vazgeçer. 30 teslimata ulaşınca tavsiye edene prim ödenir.";
-                case KayitTuru.EskiKurye: return "Daha önce kuryelik yapmış: belgesi sistemde, kontrolü yarı sürede biter, tecrübeli başlar.";
-                default: return "Kendi vergi numarasıyla çalışan serbest kurye (şahıs şirketi).";
+                case KayitTuru.OkulKooperatifi: return Dil.L("Öğrenci, okul kooperatifi üzerinden çalışır: belgeleri hızlı, sınav haftalarında az çalışır.");
+                case KayitTuru.CalismaIzinli: return Dil.L("AB dışından, çalışma izniyle: çok çalışır ve az seçicidir, ama izin kontrolü uzun sürer.");
+                case KayitTuru.Tavsiye: return Dil.L("Bir kuryenin arkadaşı: süreçte daha az vazgeçer. 30 teslimata ulaşınca tavsiye edene prim ödenir.");
+                case KayitTuru.EskiKurye: return Dil.L("Daha önce kuryelik yapmış: belgesi sistemde, kontrolü yarı sürede biter, tecrübeli başlar.");
+                default: return Dil.L("Kendi vergi numarasıyla çalışan serbest kurye (şahıs şirketi).");
             }
         }
 
@@ -358,7 +359,7 @@ namespace KuryeTycoon
             a.asamaBitis = GameClock.I.TotalMinutes + Sure(a);
             Adaylar.Add(a);
             haftaKayit++;
-            EventManager.I.NotifyQuiet($"Yeni kurye kaydı: {a.aday.name} ({GameData.Vehicle(a.aday.vehicle).name}, {TurAdi(a.tur)})");
+            EventManager.I.NotifyQuiet(Dil.F("Yeni kurye kaydı: {0} ({1}, {2})", a.aday.name, GameData.Vehicle(a.aday.vehicle).name, TurAdi(a.tur)));
         }
 
         /// <summary>Adayın bulunduğu aşamanın süresi (oyun dakikası).</summary>
@@ -403,8 +404,8 @@ namespace KuryeTycoon
             return p;
         }
 
-        static readonly string[] BirakmaNedeni =
-            { "kayıt formunu yarıda bıraktı", "belgelerini yüklemedi", "kontrol uzun sürünce vazgeçti", "eğitime gelmedi", "ekipmanı almaya gelmedi" };
+        static string[] _BirakmaNedeni_d; static int _BirakmaNedeni_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] BirakmaNedeni => Dil.Kur(ref _BirakmaNedeni_d, ref _BirakmaNedeni_s, () => new string[] { Dil.L("kayıt formunu yarıda bıraktı"), Dil.L("belgelerini yüklemedi"), Dil.L("kontrol uzun sürünce vazgeçti"), Dil.L("eğitime gelmedi"), Dil.L("ekipmanı almaya gelmedi") });
 
         void Ilerle(KayitAdayi a)
         {
@@ -417,7 +418,7 @@ namespace KuryeTycoon
                 {
                     if (!a.hesapBekliyor) { a.hesapBekliyor = true; a.beklemeBasi = now; }
                     a.asamaBitis = now + 60f;
-                    if (now - a.beklemeBasi > 2880f && Random.value < 0.02f) Birak(a, "hesabı açılmayınca başka platforma gitti", 4);
+                    if (now - a.beklemeBasi > 2880f && Random.value < 0.02f) Birak(a, Dil.L("hesabı açılmayınca başka platforma gitti"), 4);
                     return;
                 }
                 if (Random.value < BirakmaIhtimali(a)) { Birak(a, BirakmaNedeni[4], 4); return; }
@@ -436,7 +437,7 @@ namespace KuryeTycoon
                 {
                     Adaylar.Remove(a);
                     haftaElenen++;
-                    EventManager.I.NotifyQuiet($"{c.name} kontrolde elendi ({KontrolAdlari[kontrol]} kontrol).");
+                    EventManager.I.NotifyQuiet(Dil.F("{0} kontrolde elendi ({1} kontrol).", c.name, KontrolAdlari[kontrol]));
                     return;
                 }
             }
@@ -451,7 +452,7 @@ namespace KuryeTycoon
         {
             Adaylar.Remove(a);
             haftaBirakan[Mathf.Clamp(asama, 0, 4)]++;
-            EventManager.I.NotifyQuiet($"{a.aday.name} kayıttan vazgeçti: {neden}.");
+            EventManager.I.NotifyQuiet(Dil.F("{0} kayıttan vazgeçti: {1}.", a.aday.name, neden));
         }
 
         void Aktiflestir(KayitAdayi a)
@@ -464,9 +465,9 @@ namespace KuryeTycoon
             c.tavsiyeEden = a.tavsiyeEden;
             PlatformDuyurulari.HosGeldin(c);
             haftaAktif++;
-            string kim = a.tur == KayitTuru.EskiKurye ? "geri döndü" : "kayıt sürecini tamamladı";
-            EventManager.I.Notify($"{c.courierName} ({GameData.Vehicle(c.vehicle).name}, {TurAdi(a.tur)}) {kim}: kurye hesabı açıldı." +
-                                  (a.tur == KayitTuru.Tavsiye && a.tavsiyeEdenAd.Length > 0 ? $" ({a.tavsiyeEdenAd} tavsiye etti)" : ""));
+            string kim = a.tur == KayitTuru.EskiKurye ? Dil.L("geri döndü") : Dil.L("kayıt sürecini tamamladı");
+            EventManager.I.Notify(Dil.F("{0} ({1}, {2}) {3}: kurye hesabı açıldı.", c.courierName, GameData.Vehicle(c.vehicle).name, TurAdi(a.tur), kim) +
+                                  (a.tur == KayitTuru.Tavsiye && a.tavsiyeEdenAd.Length > 0 ? Dil.F(" ({0} tavsiye etti)", a.tavsiyeEdenAd) : ""));
         }
 
         // ================================================================ kampanyalar
@@ -478,17 +479,17 @@ namespace KuryeTycoon
         public void ReklamVer()
         {
             if (ReklamAktif) return;
-            if (!EconomyManager.I.TrySpend(ReklamBedeli, "Kurye kaydı: sosyal medya reklamı", ExpenseCategory.Reklam)) return;
+            if (!EconomyManager.I.TrySpend(ReklamBedeli, Dil.L("Kurye kaydı: sosyal medya reklamı"), ExpenseCategory.Reklam)) return;
             reklamBitis = Day + 6;
-            EventManager.I.Notify("Sosyal medyada kurye reklamı başladı: 7 gün boyunca kayıtlar %60 artar.");
+            EventManager.I.Notify(Dil.L("Sosyal medyada kurye reklamı başladı: 7 gün boyunca kayıtlar %60 artar."));
         }
 
         public void IlanVer()
         {
             if (IlanAktif) return;
-            if (!EconomyManager.I.TrySpend(IlanBedeli, "Kurye kaydı: üniversite ilanı", ExpenseCategory.Reklam)) return;
+            if (!EconomyManager.I.TrySpend(IlanBedeli, Dil.L("Kurye kaydı: üniversite ilanı"), ExpenseCategory.Reklam)) return;
             ilanBitis = Day + 6;
-            EventManager.I.Notify("Üniversiteye kurye ilanı asıldı: 7 gün boyunca öğrenci kayıtları iki katına çıkar.");
+            EventManager.I.Notify(Dil.L("Üniversiteye kurye ilanı asıldı: 7 gün boyunca öğrenci kayıtları iki katına çıkar."));
         }
 
         /// <summary>Teslimattan sonra: kuryenin puanı, yeni kurye bonusu ve tavsiye primi.</summary>
@@ -500,7 +501,7 @@ namespace KuryeTycoon
 
             if (c.aktifGun > 0 && c.deliveries <= BonusAdet && YeniKuryeBonusu > 0)
             {
-                EconomyManager.I.SpendCampaign(YeniKuryeBonusu, $"Yeni kurye bonusu: {c.courierName}");
+                EconomyManager.I.SpendCampaign(YeniKuryeBonusu, Dil.F("Yeni kurye bonusu: {0}", c.courierName));
                 c.Earn(YeniKuryeBonusu);
             }
 
@@ -511,11 +512,11 @@ namespace KuryeTycoon
                 Courier r = null;
                 foreach (var k in CourierManager.I.Couriers) if (k.courierId == c.tavsiyeEden) { r = k; break; }
                 if (r == null) return;
-                EconomyManager.I.SpendCampaign(TavsiyePrimi, $"Tavsiye primi: {r.courierName}");
+                EconomyManager.I.SpendCampaign(TavsiyePrimi, Dil.F("Tavsiye primi: {0}", r.courierName));
                 r.Earn(TavsiyePrimi);
                 r.morale = Mathf.Min(1f, r.morale + 0.05f);
-                r.AddInbox($"Tavsiye ettiğin {c.courierName} {BonusAdet} teslimata ulaştı: {Ft(TavsiyePrimi)} tavsiye primi hesabına yazıldı.");
-                EventManager.I.Notify($"{r.courierName}, tavsiye ettiği {c.courierName} {BonusAdet} teslimata ulaşınca {Ft(TavsiyePrimi)} prim aldı.");
+                r.AddInbox(Dil.F("Tavsiye ettiğin {0} {1} teslimata ulaştı: {2} tavsiye primi hesabına yazıldı.", c.courierName, BonusAdet, Ft(TavsiyePrimi)));
+                EventManager.I.Notify(Dil.F("{0}, tavsiye ettiği {1} {2} teslimata ulaşınca {3} prim aldı.", r.courierName, c.courierName, BonusAdet, Ft(TavsiyePrimi)));
             }
         }
 
@@ -529,7 +530,7 @@ namespace KuryeTycoon
             if (c == null || Askida(c)) return false;
             if (c.OrderCount > 0)
             {
-                if (elle) EventManager.I.Notify($"{c.courierName} elinde paket varken hesabı askıya alınamaz.");
+                if (elle) EventManager.I.Notify(Dil.F("{0} elinde paket varken hesabı askıya alınamaz.", c.courierName));
                 return false;
             }
             c.askiSayisi = Day - c.sonAskiGun > 60 ? 1 : c.askiSayisi + 1;
@@ -537,18 +538,18 @@ namespace KuryeTycoon
             haftaAski++;
             if (c.askiSayisi >= 3)
             {
-                EventManager.I.Notify($"{c.courierName} hesabı kapatıldı: 60 gün içinde 3. askı ({neden}).");
+                EventManager.I.Notify(Dil.F("{0} hesabı kapatıldı: 60 gün içinde 3. askı ({1}).", c.courierName, neden));
                 CourierManager.I.Fire(c, false);
                 return true;
             }
             c.askiBitis = Day + AskiGun;
-            c.SetOnLeave(AskiGun, "hesabı askıda");
+            c.SetOnLeave(AskiGun, Dil.L("hesabı askıda"));
             c.morale = Mathf.Clamp01(c.morale - 0.15f);
             c.pickupCancelsThisMonth = 0;
             // Döndüğünde aynı puanla hemen yeniden askıya alınmasın: puan geçmişi yarıya iner
             c.puanAdet = Mathf.Min(c.puanAdet, 10);
-            c.AddInbox($"Hesabın {AskiGun} gün askıya alındı: {neden}. {(c.askiSayisi == 2 ? "Bir askı daha olursa hesabın kapanacak." : "")}");
-            EventManager.I.Notify($"{c.courierName} hesabı {AskiGun} gün askıya alındı: {neden} (60 günde {c.askiSayisi}. askı).");
+            c.AddInbox(Dil.F("Hesabın {0} gün askıya alındı: {1}. {2}", AskiGun, neden, (c.askiSayisi == 2 ? Dil.L("Bir askı daha olursa hesabın kapanacak.") : "")));
+            EventManager.I.Notify(Dil.F("{0} hesabı {1} gün askıya alındı: {2} (60 günde {3}. askı).", c.courierName, AskiGun, neden, c.askiSayisi));
             return true;
         }
 
@@ -579,7 +580,7 @@ namespace KuryeTycoon
                         if (Random.value < p)
                         {
                             haftaIlkHafta++;
-                            cm.Resign(c, $"ilk haftasında {c.deliveries} teslimat yaptı, beklediği kazancı bulamadı");
+                            cm.Resign(c, Dil.F("ilk haftasında {0} teslimat yaptı, beklediği kazancı bulamadı", c.deliveries));
                             continue;
                         }
                     }
@@ -588,9 +589,9 @@ namespace KuryeTycoon
                 // Hesap kuralları
                 if (Askida(c)) continue;
                 if (MinPuan > 0f && c.puanAdet >= 20 && c.puanOrt < MinPuan)
-                    AskiyaAl(c, $"müşteri puanı {c.puanOrt:0.0} (kural: en az {MinPuan:0.0})", false);
+                    AskiyaAl(c, Dil.F("müşteri puanı {0:0.0} (kural: en az {1:0.0})", c.puanOrt, MinPuan), false);
                 else if (MaxIptal > 0 && c.pickupCancelsThisMonth >= MaxIptal)
-                    AskiyaAl(c, $"bu ay {c.pickupCancelsThisMonth} kez teslim almayı iptal etti (kural: en fazla {MaxIptal - 1})", false);
+                    AskiyaAl(c, Dil.F("bu ay {0} kez teslim almayı iptal etti (kural: en fazla {1})", c.pickupCancelsThisMonth, MaxIptal - 1), false);
             }
         }
     }

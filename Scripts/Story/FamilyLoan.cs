@@ -120,21 +120,21 @@ namespace KuryeTycoon
             ready = true;
 
             var first = Schedule[0];
-            EventManager.I.Push(new GameEvent("Bir hayalin başlangıcı",
-                $"Üç yıl boyunca {TurkceEk.In(EskiSirket)} mor çantasını taşıdın. Yağmurda, karda, gece yarısı...\n" +
-                "Her ay paket başı ücret biraz daha düştü, uygulama her ay biraz daha çok şey istedi. " +
-                $"Bir gece vardiya arkadaşın {EskiArkadas} durakta söylendi: \"Bu işi bizden iyi bilen yok, ama parayı hep başkası kazanıyor.\"\n\n" +
-                $"Ertesi sabah {TurkceEk.In(Banka)} şubesindeydin. Temsilci {Temsilci} iş planını okudu, gözlüğünü çıkardı:\n" +
-                $"\"{Ft(principal)} girişimci kredisi verebiliriz. Faiziyle {Ft(Toplam)}, Temmuz sonuna kadar beş taksit. " +
-                "Taksiti aksatırsanız notunuz düşer; üçüncüsünde krediyi geri çağırırız.\"\n\n" +
+            EventManager.I.Push(new GameEvent(Dil.L("Bir hayalin başlangıcı"),
+                Dil.F("Üç yıl boyunca {0} mor çantasını taşıdın. Yağmurda, karda, gece yarısı...\n", TurkceEk.In(EskiSirket)) +
+                Dil.L("Her ay paket başı ücret biraz daha düştü, uygulama her ay biraz daha çok şey istedi. ") +
+                Dil.F("Bir gece vardiya arkadaşın {0} durakta söylendi: \"Bu işi bizden iyi bilen yok, ama parayı hep başkası kazanıyor.\"\n\n", EskiArkadas) +
+                Dil.F("Ertesi sabah {0} şubesindeydin. Temsilci {1} iş planını okudu, gözlüğünü çıkardı:\n", TurkceEk.In(Banka), Temsilci) +
+                Dil.F("\"{0} girişimci kredisi verebiliriz. Faiziyle {1}, Temmuz sonuna kadar beş taksit. ", Ft(principal), Ft(Toplam)) +
+                Dil.L("Taksiti aksatırsanız notunuz düşer; üçüncüsünde krediyi geri çağırırız.\"\n\n") +
                 (principal > EconomyManager.I.money
-                    ? $"Ofisin depozitosu, ilk iki kuryenin ekipmanı ve uygulamanın kurulumu {Ft(principal - EconomyManager.I.money)} tuttu; kasada {Ft(EconomyManager.I.money)} kaldı.\n\n"
+                    ? Dil.F("Ofisin depozitosu, ilk iki kuryenin ekipmanı ve uygulamanın kurulumu {0} tuttu; kasada {1} kaldı.\n\n", Ft(principal - EconomyManager.I.money), Ft(EconomyManager.I.money))
                     : "") +
-                $"Taksitler: her ayın sonunda {Ft(each)} ({first.DueText}, ...). Erken ödeyebilirsin. " +
-                $"{maxTrust} taksit kaçırırsan banka krediyi geri çağırır ve şirket kapanır.\n\n" +
-                $"Eski patronun {EskiSirket} artık rakibin. Şehirde onlardan başka platformlar da var.\n\n" +
-                $"{EskiArkadas} ve durağın birkaç eski kuryesi seninle gelmek istiyor: belgeleri hazır, hesapları bugün açılacak.")
-                .Add("İmzala. Bu sefer kendi şirketim için çalışacağım.", null));
+                Dil.F("Taksitler: her ayın sonunda {0} ({1}, ...). Erken ödeyebilirsin. ", Ft(each), first.DueText) +
+                Dil.F("{0} taksit kaçırırsan banka krediyi geri çağırır ve şirket kapanır.\n\n", maxTrust) +
+                Dil.F("Eski patronun {0} artık rakibin. Şehirde onlardan başka platformlar da var.\n\n", EskiSirket) +
+                Dil.F("{0} ve durağın birkaç eski kuryesi seninle gelmek istiyor: belgeleri hazır, hesapları bugün açılacak.", EskiArkadas))
+                .Add(Dil.L("İmzala. Bu sefer kendi şirketim için çalışacağım."), null));
         }
 
         public Installment NextDue
@@ -166,14 +166,14 @@ namespace KuryeTycoon
             {
                 int left = DaysUntil(due);
                 if (left == 7)
-                    EventManager.I.Notify($"{Banka} SMS: \"Kredi taksitinizin ({Ft(due.Remaining)}) vadesine 7 gün kaldı: {due.DueText}.\"");
+                    EventManager.I.Notify(Dil.F("{0} SMS: \"Kredi taksitinizin ({1}) vadesine 7 gün kaldı: {2}.\"", Banka, Ft(due.Remaining), due.DueText));
                 else if (left == 1)
-                    EventManager.I.Push(new GameEvent("Yarın taksit günü",
-                        $"{Temsilci} ({Banka}) e-posta attı: \"Yarın {due.DueText}, {Ft(due.Remaining)} tutarındaki taksitinizin son günü. " +
-                        "Hesabınızda bakiye bulundurmanızı rica ederiz.\"\n\n" +
-                        $"Kasanda {Ft(EconomyManager.I.money)} var.")
-                        .Add($"Şimdi öde ({Ft(due.Remaining)})", () => Pay(due.Remaining))
-                        .Add("Yarına kadar biraz daha kazanırım", null));
+                    EventManager.I.Push(new GameEvent(Dil.L("Yarın taksit günü"),
+                        Dil.F("{0} ({1}) e-posta attı: \"Yarın {2}, {3} tutarındaki taksitinizin son günü. ", Temsilci, Banka, due.DueText, Ft(due.Remaining)) +
+                        Dil.L("Hesabınızda bakiye bulundurmanızı rica ederiz.\"\n\n") +
+                        Dil.F("Kasanda {0} var.", Ft(EconomyManager.I.money)))
+                        .Add(Dil.F("Şimdi öde ({0})", Ft(due.Remaining)), () => Pay(due.Remaining))
+                        .Add(Dil.L("Yarına kadar biraz daha kazanırım"), null));
             }
 
             StoryBeats();
@@ -189,10 +189,10 @@ namespace KuryeTycoon
                 if (deliveriesMilestone < m && total >= m)
                 {
                     deliveriesMilestone = m;
-                    string msg = m == 100 ? $"{EskiArkadas} yazdı: \"Senin kuryeleri gördüm abi! 100 teslimat olmuş, {EskiSirket}'te herkes seni konuşuyor.\""
-                               : m == 500 ? $"{EskiArkadas}: \"500 teslimat ha? {EskiSirket}'te bölge müdürü adını sordu, tedirgin olmuşlar.\""
-                               : m == 1000 ? $"{EskiArkadas}: \"Bin teslimat! Bizim duraktaki yarı kuryeler sana geçmek istiyor.\""
-                               : $"{Temsilci} ({Banka}): \"Şubede sizin şirketi örnek gösteriyoruz. Büyüme kredisi düşünürseniz kapımız açık.\"";
+                    string msg = m == 100 ? Dil.F("{0} yazdı: \"Senin kuryeleri gördüm abi! 100 teslimat olmuş, {1}'te herkes seni konuşuyor.\"", EskiArkadas, EskiSirket)
+                               : m == 500 ? Dil.F("{0}: \"500 teslimat ha? {1}'te bölge müdürü adını sordu, tedirgin olmuşlar.\"", EskiArkadas, EskiSirket)
+                               : m == 1000 ? Dil.F("{0}: \"Bin teslimat! Bizim duraktaki yarı kuryeler sana geçmek istiyor.\"", EskiArkadas)
+                               : Dil.F("{0} ({1}): \"Şubede sizin şirketi örnek gösteriyoruz. Büyüme kredisi düşünürseniz kapımız açık.\"", Temsilci, Banka);
                     EventManager.I.Notify(msg);
                 }
             }
@@ -205,11 +205,11 @@ namespace KuryeTycoon
             amount = System.Math.Min(amount, Remaining);
             if (EconomyManager.I.money < amount)
             {
-                EventManager.I.Notify($"Kasada yeterli para yok ({Ft(amount)} gerekiyor).");
+                EventManager.I.Notify(Dil.F("Kasada yeterli para yok ({0} gerekiyor).", Ft(amount)));
                 return false;
             }
 
-            EconomyManager.I.PayLoan(amount, $"{Banka} kredi taksiti");
+            EconomyManager.I.PayLoan(amount, Dil.F("{0} kredi taksiti", Banka));
             TotalPaid += amount;
             if (Faturalar.I != null) Faturalar.I.BankaOdemesi(amount);   // u80: banka taksiti de tecrübe puanı sayılır
 
@@ -223,7 +223,7 @@ namespace KuryeTycoon
                 if (t.Remaining == 0)
                 {
                     t.closed = true;
-                    EventManager.I.Notify($"{t.DueText} kredi taksiti ödendi. {Banka}: \"Ödemeniz için teşekkür ederiz.\"");
+                    EventManager.I.Notify(Dil.F("{0} kredi taksiti ödendi. {1}: \"Ödemeniz için teşekkür ederiz.\"", t.DueText, Banka));
                 }
             }
             // Erken ödenen fazlalık sonraki taksitlerden düşülmüş olur
@@ -243,7 +243,7 @@ namespace KuryeTycoon
 
             if (Trust <= 0)
             {
-                Fail($"{t.DueText} taksitini de ödeyemedin. {Banka} krediyi geri çağırdı.");
+                Fail(Dil.F("{0} taksitini de ödeyemedin. {1} krediyi geri çağırdı.", t.DueText, Banka));
                 return;
             }
 
@@ -257,14 +257,14 @@ namespace KuryeTycoon
             next.amount += unpaid;
 
             string mood = Trust == 2
-                ? $"{Temsilci} aradı, sesi nazik ama kesindi:\n\"Bu sefer gecikme notu düştük. Bir sonraki taksitte sorun çıkmasın lütfen.\""
-                : $"{Banka}'tan imzalı bir mektup geldi:\n\"Son uyarıdır. Bir taksit daha ödenmezse kredi sözleşmesi feshedilir ve şirket varlıklarına haciz başlatılır.\"";
+                ? Dil.F("{0} aradı, sesi nazik ama kesindi:\n\"Bu sefer gecikme notu düştük. Bir sonraki taksitte sorun çıkmasın lütfen.\"", Temsilci)
+                : Dil.F("{0}'tan imzalı bir mektup geldi:\n\"Son uyarıdır. Bir taksit daha ödenmezse kredi sözleşmesi feshedilir ve şirket varlıklarına haciz başlatılır.\"", Banka);
 
-            EventManager.I.Push(new GameEvent("Taksit kaçtı!",
-                $"{t.DueText} taksitinden {Ft(unpaid)} ödenemedi.\n\n{mood}\n\n" +
-                $"Ödenmeyen tutar {next.DueText} taksitine eklendi (yeni taksit {Ft(next.Remaining)}). " +
-                $"Kredi notu: {Trust}/{maxTrust}")
-                .Add("Telafi edeceğim.", null));
+            EventManager.I.Push(new GameEvent(Dil.L("Taksit kaçtı!"),
+                Dil.F("{0} taksitinden {1} ödenemedi.\n\n{2}\n\n", t.DueText, Ft(unpaid), mood) +
+                Dil.F("Ödenmeyen tutar {0} taksitine eklendi (yeni taksit {1}). ", next.DueText, Ft(next.Remaining)) +
+                Dil.F("Kredi notu: {0}/{1}", Trust, maxTrust))
+                .Add(Dil.L("Telafi edeceğim."), null));
         }
 
         void Finish()
@@ -275,24 +275,24 @@ namespace KuryeTycoon
             foreach (var c in CourierManager.I.Couriers) c.morale = Mathf.Min(1f, c.morale + 0.1f);
 
             string ending = Trust == maxTrust
-                ? "Tek bir taksit bile kaçırmadın."
-                : "Kolay olmadı, birkaç kez sendeledin ama sonunda başardın.";
-            EventManager.I.Push(new GameEvent("Kredi bitti!",
-                $"Son taksiti yatırdığın akşam {EskiArkadas} seni eski durağa çağırdı, kuryeler sana kahve ısmarladı. {ending}\n\n" +
-                $"\"Bizden biri patron oldu ve {EskiSirket}'e kafa tutuyor,\" dedi {EskiArkadas}. \"Unutma nereden geldiğini.\"\n\n" +
-                $"{Banka} kredisi kapandı. Bundan sonrası tamamen senin: şirketini istediğin kadar büyüt.")
-                .Add("Devam et (serbest mod)", null));
+                ? Dil.L("Tek bir taksit bile kaçırmadın.")
+                : Dil.L("Kolay olmadı, birkaç kez sendeledin ama sonunda başardın.");
+            EventManager.I.Push(new GameEvent(Dil.L("Kredi bitti!"),
+                Dil.F("Son taksiti yatırdığın akşam {0} seni eski durağa çağırdı, kuryeler sana kahve ısmarladı. {1}\n\n", EskiArkadas, ending) +
+                Dil.F("\"Bizden biri patron oldu ve {0}'e kafa tutuyor,\" dedi {1}. \"Unutma nereden geldiğini.\"\n\n", EskiSirket, EskiArkadas) +
+                Dil.F("{0} kredisi kapandı. Bundan sonrası tamamen senin: şirketini istediğin kadar büyüt.", Banka))
+                .Add(Dil.L("Devam et (serbest mod)"), null));
         }
 
         void Fail(string reason)
         {
             Failed = true;
-            EventManager.I.Push(new GameEvent("Son: Şirket kapandı",
-                reason + "\n\nKuryelere veda ettin, dükkanlarla sözleşmeleri bitirdin. Belki bir gün yeniden denersin... " +
-                $"{EskiSirket} kapıyı açık bıraktı: \"İstersen yine kuryelik yapabilirsin.\"\n\n" +
-                $"Ödenen: {Ft(TotalPaid)} / {Ft(Toplam)}")
-                .Add("Yeniden başla", () => GameBootstrap.Restart())
-                .Add("Devam et (sadece test için)", null));
+            EventManager.I.Push(new GameEvent(Dil.L("Son: Şirket kapandı"),
+                reason + Dil.L("\n\nKuryelere veda ettin, dükkanlarla sözleşmeleri bitirdin. Belki bir gün yeniden denersin... ") +
+                Dil.F("{0} kapıyı açık bıraktı: \"İstersen yine kuryelik yapabilirsin.\"\n\n", EskiSirket) +
+                Dil.F("Ödenen: {0} / {1}", Ft(TotalPaid), Ft(Toplam)))
+                .Add(Dil.L("Yeniden başla"), () => GameBootstrap.Restart())
+                .Add(Dil.L("Devam et (sadece test için)"), null));
         }
 
         public string TopBarText
@@ -300,11 +300,11 @@ namespace KuryeTycoon
             get
             {
                 if (!ready) return "";
-                if (Finished) return "Kredi: ödendi";
-                if (Failed) return "Kredi: ödenemedi";
+                if (Finished) return Dil.L("Kredi: ödendi");
+                if (Failed) return Dil.L("Kredi: ödenemedi");
                 var n = NextDue;
-                if (n == null) return $"Kredi: {Ft(Remaining)}";
-                return $"Kredi: {Ft(Remaining)} · Taksit {Ft(n.Remaining)} → {n.DueText} ({DaysUntil(n)} gün) · Not {Trust}/{maxTrust}";
+                if (n == null) return Dil.F("Kredi: {0}", Ft(Remaining));
+                return Dil.F("Kredi: {0} · Taksit {1} → {2} ({3} gün) · Not {4}/{5}", Ft(Remaining), Ft(n.Remaining), n.DueText, DaysUntil(n), Trust, maxTrust);
             }
         }
     }

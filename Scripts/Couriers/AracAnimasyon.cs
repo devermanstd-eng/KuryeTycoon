@@ -278,12 +278,12 @@ namespace KuryeTycoon
     {
         public static readonly (string kod, string ad, string hex)[] Polo6N2 =
         {
-            ("LA7W", "Reflex Silber", "#c3c7cb"), ("LB9A", "Candy Weiss", "#f1f1ec"), ("L041", "Schwarz", "#141416"),
-            ("LC9Z", "Black Magic Perleffekt", "#1b1b20"), ("LP3G", "Flash Rot", "#c3161d"), ("LC3X", "Murano Rot", "#7f1c27"),
-            ("LC3W", "Rosewood Rot", "#5e2a2c"), ("LW5Z", "Jazz Blau Perleffekt", "#1e3c86"), ("LB5N", "Indigo Blau Perleffekt", "#232c58"),
-            ("LA5M", "Mercato Blau", "#2d4a78"), ("LA5F", "Summer Blau", "#6e9dcc"), ("LA5C", "Surf Blau", "#3b78b2"),
-            ("LC7V", "Blue Anthracite Perleffekt", "#2a3038"), ("LS7N", "Satin Grau", "#7c8086"), ("LC6M", "Brillant Grün Perleffekt", "#1f5a3a"),
-            ("LC6X", "Oceanic Grün Perleffekt", "#2e5b5a"), ("LA6C", "Ever Grün", "#1e3b2b"), ("LA6S", "Science Grün", "#8dbb3c"),
+            ("LA7W", Dil.L("Reflex Silber"), "#c3c7cb"), ("LB9A", Dil.L("Candy Weiss"), "#f1f1ec"), ("L041", Dil.L("Schwarz"), "#141416"),
+            ("LC9Z", Dil.L("Black Magic Perleffekt"), "#1b1b20"), ("LP3G", Dil.L("Flash Rot"), "#c3161d"), ("LC3X", Dil.L("Murano Rot"), "#7f1c27"),
+            ("LC3W", Dil.L("Rosewood Rot"), "#5e2a2c"), ("LW5Z", Dil.L("Jazz Blau Perleffekt"), "#1e3c86"), ("LB5N", Dil.L("Indigo Blau Perleffekt"), "#232c58"),
+            ("LA5M", Dil.L("Mercato Blau"), "#2d4a78"), ("LA5F", Dil.L("Summer Blau"), "#6e9dcc"), ("LA5C", Dil.L("Surf Blau"), "#3b78b2"),
+            ("LC7V", Dil.L("Blue Anthracite Perleffekt"), "#2a3038"), ("LS7N", Dil.L("Satin Grau"), "#7c8086"), ("LC6M", Dil.L("Brillant Grün Perleffekt"), "#1f5a3a"),
+            ("LC6X", Dil.L("Oceanic Grün Perleffekt"), "#2e5b5a"), ("LA6C", Dil.L("Ever Grün"), "#1e3b2b"), ("LA6S", Dil.L("Science Grün"), "#8dbb3c"),
         };
 
         const string ModKey = "KuryeTycoon.AracRenkModu", RenkKey = "KuryeTycoon.AracRengi";

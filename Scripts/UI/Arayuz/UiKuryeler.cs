@@ -29,7 +29,8 @@ namespace KuryeTycoon
             readonly List<Label> saatOgeler = new List<Label>();
             string ozetImza = "";
 
-            static readonly string[] SiraAdlari = { "Durum", "Moral", "Yorgunluk", "Bugün", "Ad" };
+            static string[] _SiraAdlari_d; static int _SiraAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+            static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
 
             class Kart
             {
@@ -52,20 +53,20 @@ namespace KuryeTycoon
             {
                 var ust = Ust();   // özet, filtre ve sıralama kaymaz
                 ozet = U.El(ust, "cipler");
-                ui.Ipucu(ozet, "Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar. Saatte iyi kazanınca mutlu olurlar; uzun günler yorgunluk biriktirir. " +
-                               "Asıl mesleklerine, yorgunluklarına ve günlük hayatlarına göre çevrimiçi/çevrimdışı olurlar; onları zorlayamazsın. " +
-                               "Kendi araçlarını ve sigortalarını kendi kazançlarından öderler.");
+                ui.Ipucu(ozet, Dil.L("Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar. Saatte iyi kazanınca mutlu olurlar; uzun günler yorgunluk biriktirir. ") +
+                               Dil.L("Asıl mesleklerine, yorgunluklarına ve günlük hayatlarına göre çevrimiçi/çevrimdışı olurlar; onları zorlayamazsın. ") +
+                               Dil.L("Kendi araçlarını ve sigortalarını kendi kazançlarından öderler."));
 
                 var filtreler = U.El(ust, "satir");
                 filtreler.style.marginTop = 6;
                 filtreler.style.marginBottom = 6;
-                filtre = U.SecenekEkle(filtreler, new[] { "Hepsi", "Bisiklet", "Scooter", "Motor", "Araba" }, () => arac + 1, v => arac = v - 1);
+                filtre = U.SecenekEkle(filtreler, new[] { Dil.L("Hepsi"), Dil.L("Bisiklet"), Dil.L("Scooter"), Dil.L("Motor"), Dil.L("Araba") }, () => arac + 1, v => arac = v - 1);
                 filtre.kok.style.flexGrow = 1;
 
                 // Saat filtresi: birden fazla seçilebilir
                 var ss = U.El(ust, "satir");
                 ss.style.marginBottom = 6;
-                U.Yazi(ss, "Saat:", "kucuk", "soluk").style.marginRight = 8;
+                U.Yazi(ss, Dil.L("Saat:"), "kucuk", "soluk").style.marginRight = 8;
                 var saatKok = U.El(ss, "secenekler");
                 saatKok.style.flexGrow = 1;
                 for (int i = 0; i < 4; i++)
@@ -74,13 +75,13 @@ namespace KuryeTycoon
                     var l = U.Kalin(saatKok, WorkPartNames[i], "secenek");
                     l.pickingMode = PickingMode.Position;
                     U.Tikla(l, () => { saat[b] = !saat[b]; SaatYenile(CourierManager.I); });
-                    ui.Ipucu(l, $"{WorkPartNames[i]} {WorkPartRange(i)}: bu saatlerde çalışan kuryeler. Birden fazla seçersen hepsinde çalışanlar kalır; tekrar tıklayınca kalkar.");
+                    ui.Ipucu(l, Dil.F("{0} {1}: bu saatlerde çalışan kuryeler. Birden fazla seçersen hepsinde çalışanlar kalır; tekrar tıklayınca kalkar.", WorkPartNames[i], WorkPartRange(i)));
                     saatOgeler.Add(l);
                 }
 
                 var sr = U.El(ust, "satir");
                 sr.style.marginBottom = 8;
-                U.Yazi(sr, "Sırala:", "kucuk", "soluk").style.marginRight = 8;
+                U.Yazi(sr, Dil.L("Sırala:"), "kucuk", "soluk").style.marginRight = 8;
                 siralama = U.SecenekEkle(sr, SiraAdlari, () => sira, v => sira = v);
                 siralama.kok.style.flexGrow = 1;
 
@@ -98,7 +99,7 @@ namespace KuryeTycoon
 
                 k.portre = U.Gecirgen(k.ust, "portre");
                 k.yildiz = U.Kalin(k.portre, "", "yildiz");
-                ui.Ipucu(k.yildiz, () => $"Tecrübe {k.c.level}: teslimat yaptıkça artar; her seviye biraz daha hızlı.");
+                ui.Ipucu(k.yildiz, () => Dil.F("Tecrübe {0}: teslimat yaptıkça artar; her seviye biraz daha hızlı.", k.c.level));
 
                 var ana = U.Gecirgen(k.ust, "kurye-ana");
                 var ilk = U.Gecirgen(ana, "satir");
@@ -128,11 +129,11 @@ namespace KuryeTycoon
                 }
 
                 var m = U.Gecirgen(ana, "olcu");
-                U.Yazi(m, "Moral", "olcu-ad");
+                U.Yazi(m, Dil.L("Moral"), "olcu-ad");
                 k.moral = U.CubukEkle(m, 0f, U.Iyi);
                 k.moralDeger = U.Yazi(m, "", "olcu-deger");
                 var y = U.Gecirgen(ana, "olcu");
-                U.Yazi(y, "Yorgunluk", "olcu-ad");
+                U.Yazi(y, Dil.L("Yorgunluk"), "olcu-ad");
                 k.yorgunluk = U.CubukEkle(y, 0f, FatigueColor);
                 k.yorgDeger = U.Yazi(y, "", "olcu-deger");
 
@@ -142,30 +143,30 @@ namespace KuryeTycoon
                 k.eksikler = U.Yazi(k.ayrinti, "", "kucuk", "uyari-renk");
                 k.eksikler.style.marginBottom = 4;
                 var kutular = U.Gecirgen(k.ayrinti, "yz-kutular");
-                (k.puan, k.puanAlt) = MetrikKutu(kutular, "PUAN", () => k.puanIpucu);
-                (k.hesap, k.hesapAlt) = MetrikKutu(kutular, "HESABI", () => k.hesapIpucu);
-                (k.kapasite, k.kapasiteAlt) = MetrikKutu(kutular, "KAPASİTE", () => k.kapasiteIpucu);
-                (k.toplam, k.toplamAlt) = MetrikKutu(kutular, "TOPLAM", () => k.toplamIpucu);
+                (k.puan, k.puanAlt) = MetrikKutu(kutular, Dil.L("PUAN"), () => k.puanIpucu);
+                (k.hesap, k.hesapAlt) = MetrikKutu(kutular, Dil.L("HESABI"), () => k.hesapIpucu);
+                (k.kapasite, k.kapasiteAlt) = MetrikKutu(kutular, Dil.L("KAPASİTE"), () => k.kapasiteIpucu);
+                (k.toplam, k.toplamAlt) = MetrikKutu(kutular, Dil.L("TOPLAM"), () => k.toplamIpucu);
 
                 k.yildizlar = U.Gecirgen(k.ayrinti, "beceri-izgara");
-                BeceriSatiri(k.yildizlar, k, "Hız", c2 => SpeedStars(c2.speedSkill), "teslimatları daha çabuk bitirir.");
-                BeceriSatiri(k.yildizlar, k, "Dikkat", c2 => CareStars(c2.care), "siparişte eksik ve hasar az olur.");
-                BeceriSatiri(k.yildizlar, k, "Nezaket", c2 => CareStars(c2.politeness), "müşteriler daha yüksek puan verir.");
-                BeceriSatiri(k.yildizlar, k, "Dayanıklılık", c2 => StaminaStars(c2.stamina), "geç yorulur, kapıya ve kata daha çabuk çıkar.");
+                BeceriSatiri(k.yildizlar, k, Dil.L("Hız"), c2 => SpeedStars(c2.speedSkill), Dil.L("teslimatları daha çabuk bitirir."));
+                BeceriSatiri(k.yildizlar, k, Dil.L("Dikkat"), c2 => CareStars(c2.care), Dil.L("siparişte eksik ve hasar az olur."));
+                BeceriSatiri(k.yildizlar, k, Dil.L("Nezaket"), c2 => CareStars(c2.politeness), Dil.L("müşteriler daha yüksek puan verir."));
+                BeceriSatiri(k.yildizlar, k, Dil.L("Dayanıklılık"), c2 => StaminaStars(c2.stamina), Dil.L("geç yorulur, kapıya ve kata daha çabuk çıkar."));
 
-                k.meslek = BilgiSatiri(k.ayrinti, "Meslek", out var meslekSatir);
+                k.meslek = BilgiSatiri(k.ayrinti, Dil.L("Meslek"), out var meslekSatir);
                 ui.Ipucu(meslekSatir, () => k.meslekIpucu);
-                k.sigorta = BilgiSatiri(k.ayrinti, "Sigorta", out _);
-                k.ekipman = BilgiSatiri(k.ayrinti, "Ekipman", out _);
-                k.saatler = BilgiSatiri(k.ayrinti, "Saatler", out _);
-                k.menzil = BilgiSatiri(k.ayrinti, "Menzil", out _);
-                k.hedef = BilgiSatiri(k.ayrinti, "Hedefler", out k.hedefSatir);
+                k.sigorta = BilgiSatiri(k.ayrinti, Dil.L("Sigorta"), out _);
+                k.ekipman = BilgiSatiri(k.ayrinti, Dil.L("Ekipman"), out _);
+                k.saatler = BilgiSatiri(k.ayrinti, Dil.L("Saatler"), out _);
+                k.menzil = BilgiSatiri(k.ayrinti, Dil.L("Menzil"), out _);
+                k.hedef = BilgiSatiri(k.ayrinti, Dil.L("Hedefler"), out k.hedefSatir);
 
                 // Eğitimler: şirket öder, beceri artar ya da yeni sipariş türü açılır. Alınanlar yeşil çip, alınmayanlar düğme.
                 var egitim = U.El(k.ayrinti, "satir");
                 egitim.style.flexWrap = Wrap.Wrap;
                 egitim.style.marginTop = 6;
-                U.Yazi(egitim, "Eğitim", "kucuk", "soluk").style.width = 72;
+                U.Yazi(egitim, Dil.L("Eğitim"), "kucuk", "soluk").style.width = 72;
                 foreach (KuryeEgitim.Tur t in System.Enum.GetValues(typeof(KuryeEgitim.Tur)))
                 {
                     var tt = t;
@@ -181,29 +182,29 @@ namespace KuryeTycoon
                 var dugmeler = U.El(k.ayrinti, "satir");
                 dugmeler.style.marginTop = 8;
                 dugmeler.style.flexWrap = Wrap.Wrap;
-                U.Dugme(dugmeler, "Büyük kart", () => ui.OpenBigCard(k.c), "kucuk-dg", "ilk");
-                U.Dugme(dugmeler, "Telefon", () => ui.TelefonAc(k.c), "kucuk-dg");
-                U.Dugme(dugmeler, "Ekipman", () => { ui.selectedCourier = k.c; ui.tab = Tab.Ekipman; ui.panelOpen = true; ui.scroll = Vector2.zero; }, "kucuk-dg");
-                k.cantaDugme = U.Dugme(dugmeler, "Yeni çanta", () => CourierManager.I.ReplaceBag(k.c), "kucuk-dg");
-                k.selfieDugme = U.Dugme(dugmeler, "Selfie iste", () => KacakCalisma.SelfieIste(k.c), "kucuk-dg");
+                U.Dugme(dugmeler, Dil.L("Büyük kart"), () => ui.OpenBigCard(k.c), "kucuk-dg", "ilk");
+                U.Dugme(dugmeler, Dil.L("Telefon"), () => ui.TelefonAc(k.c), "kucuk-dg");
+                U.Dugme(dugmeler, Dil.L("Ekipman"), () => { ui.selectedCourier = k.c; ui.tab = Tab.Ekipman; ui.panelOpen = true; ui.scroll = Vector2.zero; }, "kucuk-dg");
+                k.cantaDugme = U.Dugme(dugmeler, Dil.L("Yeni çanta"), () => CourierManager.I.ReplaceBag(k.c), "kucuk-dg");
+                k.selfieDugme = U.Dugme(dugmeler, Dil.L("Selfie iste"), () => KacakCalisma.SelfieIste(k.c), "kucuk-dg");
                 U.Gecirgen(dugmeler, "bosluk");
-                k.askiDugme = U.Dugme(dugmeler, "Askıya al", () =>
+                k.askiDugme = U.Dugme(dugmeler, Dil.L("Askıya al"), () =>
                 {
                     var cr = k.c;
                     var ks = KayitSistemi.I;
                     if (ks == null) return;
-                    ui.AskConfirm("Hesabı askıya al",
-                        $"{cr.courierName} hesabı {KayitSistemi.AskiGun} gün askıya alınsın mı? Bu sürede sipariş alamaz, morali düşer. " +
-                        "60 gün içinde 3. askıda hesap kendiliğinden kapanır.",
-                        "Evet, askıya al", () => ks.AskiyaAl(cr, "operasyon kararı", true));
+                    ui.AskConfirm(Dil.L("Hesabı askıya al"),
+                        Dil.F("{0} hesabı {1} gün askıya alınsın mı? Bu sürede sipariş alamaz, morali düşer. ", cr.courierName, KayitSistemi.AskiGun) +
+                        Dil.L("60 gün içinde 3. askıda hesap kendiliğinden kapanır."),
+                        Dil.L("Evet, askıya al"), () => ks.AskiyaAl(cr, Dil.L("operasyon kararı"), true));
                 }, "kucuk-dg");
-                k.cikarDugme = U.Dugme(dugmeler, "Hesabı kapat", () =>
+                k.cikarDugme = U.Dugme(dugmeler, Dil.L("Hesabı kapat"), () =>
                 {
                     var cr = k.c;
-                    ui.AskConfirm("Kurye hesabını kapat",
-                        $"{cr.courierName} ({cr.V.name}, {cr.deliveries} teslimat) kurye hesabı kapatılsın mı? " +
-                        $"Hesabında bekleyen {Ft(cr.balance)} ve varsa depozitosu ödenir. Bu geri alınamaz.",
-                        "Evet, hesabı kapat", () => CourierManager.I.Fire(cr));
+                    ui.AskConfirm(Dil.L("Kurye hesabını kapat"),
+                        Dil.F("{0} ({1}, {2} teslimat) kurye hesabı kapatılsın mı? ", cr.courierName, cr.V.name, cr.deliveries) +
+                        Dil.F("Hesabında bekleyen {0} ve varsa depozitosu ödenir. Bu geri alınamaz.", Ft(cr.balance)),
+                        Dil.L("Evet, hesabı kapat"), () => CourierManager.I.Fire(cr));
                 }, "kucuk-dg", "tehlike");
                 return k;
             }
@@ -271,16 +272,16 @@ namespace KuryeTycoon
             static List<string> Sorunlar(Courier c)
             {
                 var l = new List<string>();
-                if (c.cashBlocked) l.Add("Hesabı kilitli: nakit borcunu kapatması gerekiyor");
-                if (c.morale < Denge.BirakmaMoralSiniri) l.Add("Bırakmayı düşünüyor (moral düşük)");
-                if (c.burnout >= 0.5f) l.Add(c.burnout >= Denge.ZorunluIzinSiniri ? "Tükenmiş: izin günü yapacak" : "Yorgunluk birikti");
-                else if (c.fatigue >= 0.6f) l.Add("Yorgun");
-                if (c.cashHeld >= Courier.CashLimit * 0.7f && !c.cashBlocked && Sade.NakitBorcu) l.Add("Nakit borcu yüksek");
-                if (Sade.Hijyen && c.hygiene < Courier.HygieneLimit) l.Add("Çanta kirli");
-                if (c.BagWorn) l.Add("Çanta yıpranmış: yenisi gerekiyor");
-                if (KacakCalisma.Supheli(c)) l.Add($"Şüpheli: {c.kacakIpucu}");
+                if (c.cashBlocked) l.Add(Dil.L("Hesabı kilitli: nakit borcunu kapatması gerekiyor"));
+                if (c.morale < Denge.BirakmaMoralSiniri) l.Add(Dil.L("Bırakmayı düşünüyor (moral düşük)"));
+                if (c.burnout >= 0.5f) l.Add(c.burnout >= Denge.ZorunluIzinSiniri ? Dil.L("Tükenmiş: izin günü yapacak") : Dil.L("Yorgunluk birikti"));
+                else if (c.fatigue >= 0.6f) l.Add(Dil.L("Yorgun"));
+                if (c.cashHeld >= Courier.CashLimit * 0.7f && !c.cashBlocked && Sade.NakitBorcu) l.Add(Dil.L("Nakit borcu yüksek"));
+                if (Sade.Hijyen && c.hygiene < Courier.HygieneLimit) l.Add(Dil.L("Çanta kirli"));
+                if (c.BagWorn) l.Add(Dil.L("Çanta yıpranmış: yenisi gerekiyor"));
+                if (KacakCalisma.Supheli(c)) l.Add(Dil.F("Şüpheli: {0}", c.kacakIpucu));
                 foreach (var p in c.ActivePenalties()) l.Add(p);
-                if (c.RejectChance > 0f) l.Add($"Teklif reddedebilir (%{c.RejectChance * 100f:0})");
+                if (c.RejectChance > 0f) l.Add(Dil.F("Teklif reddedebilir (%{0:0})", c.RejectChance * 100f));
                 return l;
             }
 
@@ -303,7 +304,7 @@ namespace KuryeTycoon
                 U.Metin(k.aracAd, c.V.name);
                 U.Metin(k.durum, ShortState(c));
                 U.CipRengi(k.durum, CourierStateColor(c));
-                U.Metin(k.bugun, $"Bugün {c.deliveriesToday} teslimat · {Ft(c.earnedToday)}");
+                U.Metin(k.bugun, Dil.F("Bugün {0} teslimat · {1}", c.deliveriesToday, Ft(c.earnedToday)));
                 k.moral.Ayarla(c.morale, Icons.MoodColor(c.morale));
                 U.Metin(k.moralDeger, $"%{c.morale * 100f:0}");
                 k.yorgunluk.Ayarla(c.fatigue, FatigueColor);
@@ -327,58 +328,58 @@ namespace KuryeTycoon
                 bool askida = ks != null && ks.Askida(c);
                 U.Metin(k.puan, c.puanAdet >= 5 ? $"{c.puanOrt:0.0}★" : "—");
                 U.Renk(k.puan, c.puanAdet < 5 ? U.YaziRengi : c.puanOrt >= 4.5f ? U.Iyi : c.puanOrt >= 3.8f ? U.YaziRengi : U.Uyari);
-                string puanAlt = askida ? $"askıda · {c.askiBitis - GameClock.I.Day} gün"
-                               : c.aktifGun > 0 && !c.ilkHaftaTamam ? "ilk haftası"
-                               : c.puanAdet >= 5 ? "son ~30 teslimat" : "az teslimat";
+                string puanAlt = askida ? Dil.F("askıda · {0} gün", c.askiBitis - GameClock.I.Day)
+                               : c.aktifGun > 0 && !c.ilkHaftaTamam ? Dil.L("ilk haftası")
+                               : c.puanAdet >= 5 ? Dil.L("son ~30 teslimat") : Dil.L("az teslimat");
                 U.Metin(k.puanAlt, puanAlt);
                 U.Renk(k.puanAlt, askida ? U.Kotu : U.Soluk);
-                k.puanIpucu = "Müşterilerin bu kuryeye verdiği puanların ortalaması (son ~30 teslimat)." +
-                              (c.askiSayisi > 0 && GameClock.I.Day - c.sonAskiGun <= 60 ? $" Son 60 günde {c.askiSayisi} kez askıya alındı." : "");
+                k.puanIpucu = Dil.L("Müşterilerin bu kuryeye verdiği puanların ortalaması (son ~30 teslimat).") +
+                              (c.askiSayisi > 0 && GameClock.I.Day - c.sonAskiGun <= 60 ? Dil.F(" Son 60 günde {0} kez askıya alındı.", c.askiSayisi) : "");
 
                 U.Metin(k.hesap, Ft(c.balance));
-                U.Metin(k.hesapAlt, c.pendingPayout > 0 ? $"yatacak {Ft(c.pendingPayout)}" : $"kesim {EconomyManager.I.NextCutText}");
-                k.hesapIpucu = $"Hesabında biriken kazanç; kesim {EconomyManager.I.NextCutText}. Bugüne kadar yatan {Ft(c.receivedTotal)}." +
-                               $"\nKazanç: {Ft(c.V.basePay)}/paket + {Ft(c.V.payPerKm)}/km + bonus" +
-                               (c.tipsTotal > 0 ? $" · bahşiş toplamı {Ft(c.tipsTotal)}" : "");
+                U.Metin(k.hesapAlt, c.pendingPayout > 0 ? Dil.F("yatacak {0}", Ft(c.pendingPayout)) : Dil.F("kesim {0}", EconomyManager.I.NextCutText));
+                k.hesapIpucu = Dil.F("Hesabında biriken kazanç; kesim {0}. Bugüne kadar yatan {1}.", EconomyManager.I.NextCutText, Ft(c.receivedTotal)) +
+                               Dil.F("\nKazanç: {0}/paket + {1}/km + bonus", Ft(c.V.basePay), Ft(c.V.payPerKm)) +
+                               (c.tipsTotal > 0 ? Dil.F(" · bahşiş toplamı {0}", Ft(c.tipsTotal)) : "");
 
                 string capNote = "";
-                if (c.morale >= 0.8f) capNote += ", moral yüksek +1";
-                if (c.morale < 0.35f) capNote += ", moral düşük −1";
-                if (c.fatigue >= 0.6f) capNote += ", yorgun −1";
-                if (UpgradeManager.I.KargoBisikletiVar(c)) capNote += ", kargo bisikleti +2";
+                if (c.morale >= 0.8f) capNote += Dil.L(", moral yüksek +1");
+                if (c.morale < 0.35f) capNote += Dil.L(", moral düşük −1");
+                if (c.fatigue >= 0.6f) capNote += Dil.L(", yorgun −1");
+                if (UpgradeManager.I.KargoBisikletiVar(c)) capNote += Dil.L(", kargo bisikleti +2");
                 int fark = c.EffectiveCapacity - c.V.capacity;
-                U.Metin(k.kapasite, $"{c.EffectiveCapacity} paket");
-                U.Metin(k.kapasiteAlt, fark == 0 ? $"araç {c.V.capacity}" : $"araç {c.V.capacity} ({(fark > 0 ? "+" : "−")}{Mathf.Abs(fark)})");
+                U.Metin(k.kapasite, Dil.F("{0} paket", c.EffectiveCapacity));
+                U.Metin(k.kapasiteAlt, fark == 0 ? Dil.F("araç {0}", c.V.capacity) : Dil.F("araç {0} ({1}{2})", c.V.capacity, (fark > 0 ? "+" : "−"), Mathf.Abs(fark)));
                 U.Renk(k.kapasiteAlt, fark > 0 ? U.Iyi : fark < 0 ? U.Uyari : U.Soluk);
-                k.kapasiteIpucu = $"Aynı anda {c.EffectiveCapacity} paket (araç {c.V.capacity}{capNote}). Taşır: {GameData.CarryText(c.V)}." +
-                                  $"\nTeklif seçiciliği: {c.PickinessText}";
+                k.kapasiteIpucu = Dil.F("Aynı anda {0} paket (araç {1}{2}). Taşır: {3}.", c.EffectiveCapacity, c.V.capacity, capNote, GameData.CarryText(c.V)) +
+                                  Dil.F("\nTeklif seçiciliği: {0}", c.PickinessText);
 
                 U.Metin(k.toplam, $"{c.deliveries}");
                 U.Metin(k.toplamAlt, "teslimat");
-                k.toplamIpucu = $"Bugüne kadar {c.deliveries} teslimat. Araçları: {c.VehiclesText}.";
+                k.toplamIpucu = Dil.F("Bugüne kadar {0} teslimat. Araçları: {1}.", c.deliveries, c.VehiclesText);
 
                 // Kısa bilgi
-                U.Metin(k.meslek, $"{c.OccupationName} · bugün {c.OccupationStatus}" + (c.dayOff ? " · izin günü" : "") +
-                                    (CrisisManager.CalisanMi(c) ? " · çalışan statüsü" : CrisisManager.YasaKararVerildi ? " · serbest" : "") +
-                                    (CrisisManager.TamZamanli(c) ? $" · günde ~{c.ortSaat:0.#} sa (tam zamanlı)" : ""));
-                k.meslekIpucu = c.occupation == Occupation.Ogrenci ? $"Ders programı: {Courier.ScheduleText(c.scheduleSeed, GameClock.I)}" : null;
-                U.Metin(k.sigorta, c.insured ? $"var · {(c.insuredViaCompany ? EconomyManager.I.Plan.name : "dışarıdan")} · {Ft(c.CurrentPremium)}/hafta"
-                                             : "yok (kazada masrafını kendi öder, daha uzun süre çalışamaz)");
+                U.Metin(k.meslek, Dil.F("{0} · bugün {1}", c.OccupationName, c.OccupationStatus) + (c.dayOff ? Dil.L(" · izin günü") : "") +
+                                    (CrisisManager.CalisanMi(c) ? Dil.L(" · çalışan statüsü") : CrisisManager.YasaKararVerildi ? Dil.L(" · serbest") : "") +
+                                    (CrisisManager.TamZamanli(c) ? Dil.F(" · günde ~{0:0.#} sa (tam zamanlı)", c.ortSaat) : ""));
+                k.meslekIpucu = c.occupation == Occupation.Ogrenci ? Dil.F("Ders programı: {0}", Courier.ScheduleText(c.scheduleSeed, GameClock.I)) : null;
+                U.Metin(k.sigorta, c.insured ? Dil.F("var · {0} · {1}/hafta", (c.insuredViaCompany ? EconomyManager.I.Plan.name : Dil.L("dışarıdan")), Ft(c.CurrentPremium))
+                                             : Dil.L("yok (kazada masrafını kendi öder, daha uzun süre çalışamaz)"));
                 U.Renk(k.sigorta, c.insured ? U.YaziRengi : U.Uyari);
-                U.Metin(k.ekipman, $"{EquipmentText(c)} · çanta {c.bagUses}/{Courier.BagWornUses}" + (c.BagWorn ? " (yıprandı)" : ""));
+                U.Metin(k.ekipman, Dil.F("{0} · çanta {1}/{2}", EquipmentText(c), c.bagUses, Courier.BagWornUses) + (c.BagWorn ? Dil.L(" (yıprandı)") : ""));
                 if (GameClock.I != null)
                     U.Metin(k.saatler, string.Join("  ·  ", ui.WorkInfoFor(c.occupation, c.scheduleSeed, GameClock.I).lines));
-                U.Metin(k.menzil, c.V.maxKm <= 0f ? $"{c.V.name}: sınırsız (her uzaklığa gider)" : $"{c.V.name}: tek teslimatta en çok {c.V.MenzilYazi}");
+                U.Metin(k.menzil, c.V.maxKm <= 0f ? Dil.F("{0}: sınırsız (her uzaklığa gider)", c.V.name) : Dil.F("{0}: tek teslimatta en çok {1}", c.V.name, c.V.MenzilYazi));
                 var camp = CampaignManager.I;
                 var hedefler = new List<string>();
-                if (camp.weeklyChallenge) hedefler.Add(c.weeklyRewardClaimed ? "haftalık tamam" : $"haftalık {c.weekDeliveries}/{camp.weeklyTarget}");
-                if (camp.monthlyChallenge) hedefler.Add(c.monthlyRewardClaimed ? "aylık tamam" : $"aylık {c.monthDeliveries}/{camp.monthlyTarget}");
+                if (camp.weeklyChallenge) hedefler.Add(c.weeklyRewardClaimed ? Dil.L("haftalık tamam") : Dil.F("haftalık {0}/{1}", c.weekDeliveries, camp.weeklyTarget));
+                if (camp.monthlyChallenge) hedefler.Add(c.monthlyRewardClaimed ? Dil.L("aylık tamam") : Dil.F("aylık {0}/{1}", c.monthDeliveries, camp.monthlyTarget));
                 U.Goster(k.hedefSatir, hedefler.Count > 0);
                 U.Metin(k.hedef, string.Join(" · ", hedefler));
                 k.cantaDugme.SetEnabled(c.BagWorn);
                 U.Goster(k.selfieDugme, KacakCalisma.Supheli(c));
                 k.selfieDugme.SetEnabled(KacakCalisma.SelfieIstenebilir(c));
-                U.Metin(k.cantaDugme, $"Yeni çanta (−{Ft(GameData.Equip(EquipmentKind.TermalCanta).price)})");
+                U.Metin(k.cantaDugme, Dil.F("Yeni çanta (−{0})", Ft(GameData.Equip(EquipmentKind.TermalCanta).price)));
                 long serbest = EconomyManager.I.FreeCash;
                 foreach (var (b, durum, t) in k.egitimler)
                 {
@@ -389,13 +390,13 @@ namespace KuryeTycoon
                     int bedel = KuryeEgitim.Bedel((int)t);
                     bool aracUygun = t != KuryeEgitim.Tur.Catering || c.vehicle == VehicleKind.Motosiklet || c.vehicle == VehicleKind.Araba;
                     string ad = KuryeEgitim.Adlar[(int)t];
-                    U.Metin(b, aracUygun ? $"{ad} · {Ft(bedel)}" : $"{ad} · motor/araba gerekir");
+                    U.Metin(b, aracUygun ? $"{ad} · {Ft(bedel)}" : Dil.F("{0} · motor/araba gerekir", ad));
                     b.SetEnabled(aracUygun && serbest >= bedel);
                 }
                 k.cikarDugme.SetEnabled(c.OrderCount == 0);
-                U.Metin(k.cikarDugme, c.OrderCount == 0 ? "Hesabı kapat" : "Hesabı kapat (paketi var)");
+                U.Metin(k.cikarDugme, c.OrderCount == 0 ? Dil.L("Hesabı kapat") : Dil.L("Hesabı kapat (paketi var)"));
                 k.askiDugme.SetEnabled(ks != null && c.OrderCount == 0 && !askida);
-                U.Metin(k.askiDugme, askida ? "Askıda" : $"Askıya al ({KayitSistemi.AskiGun} gün)");
+                U.Metin(k.askiDugme, askida ? Dil.L("Askıda") : Dil.F("Askıya al ({0} gün)", KayitSistemi.AskiGun));
             }
 
             static int Kiyasla(Courier a, Courier b, int sira)
@@ -434,16 +435,16 @@ namespace KuryeTycoon
                 {
                     ozetImza = imza;
                     ozet.Clear();
-                    U.Cip(ozet, $"{cm.Couriers.Count}/{up.CourierCap} hesap", up.CourierCapFull ? U.Uyari : U.Notr);
-                    U.Cip(ozet, $"{cm.OnlineCount} çevrimiçi", cm.OnlineCount > 0 ? U.Iyi : U.Notr);
+                    U.Cip(ozet, Dil.F("{0}/{1} hesap", cm.Couriers.Count, up.CourierCap), up.CourierCapFull ? U.Uyari : U.Notr);
+                    U.Cip(ozet, Dil.F("{0} çevrimiçi", cm.OnlineCount), cm.OnlineCount > 0 ? U.Iyi : U.Notr);
                     if (cm.Couriers.Count > 0)
-                        U.Cip(ozet, $"ort. moral %{om * 100f:0}", om >= 0.6f ? U.Iyi : om >= 0.4f ? U.Uyari : U.Kotu);
-                    if (yorgun > 0) U.Cip(ozet, $"{yorgun} kurye yorgun", U.Uyari);
-                    if (birakacak > 0) U.Cip(ozet, $"{birakacak} kurye bırakabilir", U.Kotu);
+                        U.Cip(ozet, Dil.F("ort. moral %{0:0}", om * 100f), om >= 0.6f ? U.Iyi : om >= 0.4f ? U.Uyari : U.Kotu);
+                    if (yorgun > 0) U.Cip(ozet, Dil.F("{0} kurye yorgun", yorgun), U.Uyari);
+                    if (birakacak > 0) U.Cip(ozet, Dil.F("{0} kurye bırakabilir", birakacak), U.Kotu);
                 }
 
                 // Filtre adlarında sayılar
-                string[] adlar = { "Hepsi", "Bisiklet", "Scooter", "Motor", "Araba" };
+                string[] adlar = { Dil.L("Hepsi"), Dil.L("Bisiklet"), Dil.L("Scooter"), Dil.L("Motor"), Dil.L("Araba") };
                 for (int i = 0; i < filtre.ogeler.Count; i++)
                 {
                     int n = i == 0 ? cm.Couriers.Count : ui.CourierCountByVehicle((VehicleKind)(i - 1));
@@ -459,8 +460,8 @@ namespace KuryeTycoon
                 liste.Sort((a, b) => Kiyasla(a, b, s));
                 U.Goster(bosNot, liste.Count == 0);
                 if (liste.Count == 0)
-                    U.Metin(bosNot, cm.Couriers.Count == 0 ? "Henüz kurye yok: Kayıtlar sekmesinden kayıt sürecine bak."
-                                                           : SaatSecili ? "Bu araç ve saatlerde çalışan kurye yok." : "Bu araçla çalışan kurye yok.");
+                    U.Metin(bosNot, cm.Couriers.Count == 0 ? Dil.L("Henüz kurye yok: Kayıtlar sekmesinden kayıt sürecine bak.")
+                                                           : SaatSecili ? Dil.L("Bu araç ve saatlerde çalışan kurye yok.") : Dil.L("Bu araçla çalışan kurye yok."));
                 kartlar.Esitle(liste);
                 acik.RemoveWhere(c => !cm.Couriers.Contains(c));
             }

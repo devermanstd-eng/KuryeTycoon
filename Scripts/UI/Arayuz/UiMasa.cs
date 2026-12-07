@@ -107,7 +107,7 @@ namespace KuryeTycoon
             }
             catch (Exception ex)
             {
-                UiHata("masa ekranı (" + (olay ? ev.gorunum : "fatura") + ")", ex);
+                UiHata(Dil.L("masa ekranı (") + (olay ? ev.gorunum : "fatura") + ")", ex);
                 masaPerde.Clear();
                 U.Goster(masaPerde, false);
                 masaImza = "";
@@ -250,7 +250,7 @@ namespace KuryeTycoon
                 var h = U.Gecirgen(k, "masa-hap");
                 U.Simge(h, Icons.Kind.Star, Color.white, 18f);
                 U.Kalin(h, Tecrube.Veri.puan.ToString(), "masa-hap-yazi");
-                U.Yazi(h, $"+{f.BekleyenTecrube} bu döngü", "masa-hap-alt");
+                U.Yazi(h, Dil.F("+{0} bu döngü", f.BekleyenTecrube), "masa-hap-alt");
             }
         }
 
@@ -258,9 +258,9 @@ namespace KuryeTycoon
         string FaturaDurumu(Fatura x)
         {
             var f = Faturalar.I;
-            if (x.kapandi) return $"{x.no}. {x.ad} · ödendi ({Ft(x.tutar)})";
+            if (x.kapandi) return Dil.F("{0}. {1} · ödendi ({2})", x.no, x.ad, Ft(x.tutar));
             int kalan = f.KalanGun(x);
-            string gun = kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "bugün son gün" : $"{kalan} gün kaldı";
+            string gun = kalan < 0 ? Dil.F("{0} gün gecikti", -kalan) : kalan == 0 ? Dil.L("bugün son gün") : Dil.F("{0} gün kaldı", kalan);
             return $"{x.no}. {x.ad} · {Ft(x.Kalan)} · {gun}";
         }
 
@@ -275,8 +275,8 @@ namespace KuryeTycoon
             if (f == null || !Faturalar.Etkin) return;
             var kap = U.Gecirgen(ust, "masa-kutu", "yol");
             var bas = U.Gecirgen(kap, "yol-bas");
-            U.Kalin(bas, "FATURA ROTASI", "masa-etiket");
-            U.Yazi(bas, $"{f.BorcOdenen} / {Faturalar.SonFatura} durak geçildi", "yol-sayac");
+            U.Kalin(bas, Dil.L("FATURA ROTASI"), "masa-etiket");
+            U.Yazi(bas, Dil.F("{0} / {1} durak geçildi", f.BorcOdenen, Faturalar.SonFatura), "yol-sayac");
             if (tik != null)
             {
                 int i = f.Liste.IndexOf(secili);
@@ -286,9 +286,9 @@ namespace KuryeTycoon
                 U.Dugme(bas, "▶", () => { if (sonraki != null) tik(sonraki); }, "kucuk-dg", "yol-ok").SetEnabled(sonraki != null);
             }
 
-            string varsayilan = f.Ozgur ? "Kuruluş borcu bitti: artık haftalık işletme faturası ve aylık vergi geliyor."
+            string varsayilan = f.Ozgur ? Dil.L("Kuruluş borcu bitti: artık haftalık işletme faturası ve aylık vergi geliyor.")
                               : secili != null ? FaturaDurumu(secili)
-                              : "Açık fatura yok; sıradaki fatura yolda.";
+                              : Dil.L("Açık fatura yok; sıradaki fatura yolda.");
             var alt = U.Yazi(null, varsayilan, "yol-alt");
             if (f.Ozgur) alt.AddToClassList("iyi");
 
@@ -312,7 +312,7 @@ namespace KuryeTycoon
                     d.AddToClassList("kilitli");
                     if (no == Faturalar.SonFatura) U.Simge(d, Icons.Kind.Flag, U.A(Color.white, 0.55f), 14f);
                     else U.Kalin(d, no.ToString(), "yol-no");
-                    ipucu = no == Faturalar.SonFatura ? $"{no}. durak · son kuruluş faturası: ödenince borç biter" : $"{no}. durak · henüz gelmedi";
+                    ipucu = no == Faturalar.SonFatura ? Dil.F("{0}. durak · son kuruluş faturası: ödenince borç biter", no) : Dil.F("{0}. durak · henüz gelmedi", no);
                 }
                 else
                 {
@@ -361,52 +361,52 @@ namespace KuryeTycoon
             bool iyi = v.net >= 0;
 
             var sahne = U.Gecirgen(masaPerde, "masa-sahne");
-            var kart = MasaKart(sahne, "Vardiya raporu", v.tarih, out var bas, "masa-vardiya");
-            U.Cip(bas, iyi ? "Kârlı gün" : "Zararlı gün", iyi ? U.Iyi : U.Kotu);
+            var kart = MasaKart(sahne, Dil.L("Vardiya raporu"), v.tarih, out var bas, "masa-vardiya");
+            U.Cip(bas, iyi ? Dil.L("Kârlı gün") : Dil.L("Zararlı gün"), iyi ? U.Iyi : U.Kotu);
             MasaHaplar(bas);
 
             var govde = U.Gecirgen(kart, "masa-govde");
 
             // Üst sıra: sayı karoları
             var karolar = U.Gecirgen(govde, "masa-karolar");
-            MasaKaro(karolar, Icons.Kind.Orders, "TESLİMAT", v.teslimat.ToString(), "paket");
+            MasaKaro(karolar, Icons.Kind.Orders, Dil.L("TESLİMAT"), v.teslimat.ToString(), "paket");
             Color iptalRenk = v.iptalOrani > 0.05f ? U.Kotu : v.iptalOrani > 0.02f ? U.Uyari : U.Iyi;
-            MasaKaro(karolar, Icons.Kind.Frown, "İPTAL", v.iptal.ToString(),
-                     v.iptal > 0 ? $"siparişlerin %{v.iptalOrani * 100f:0}'i" : "iptal yok", iptalRenk);
+            MasaKaro(karolar, Icons.Kind.Frown, Dil.L("İPTAL"), v.iptal.ToString(),
+                     v.iptal > 0 ? Dil.F("siparişlerin %{0:0}'i", v.iptalOrani * 100f) : Dil.L("iptal yok"), iptalRenk);
             if (v.itibarVar)
             {
                 string ok = v.itibarDegisim > 0.005f ? " ▲" : v.itibarDegisim < -0.005f ? " ▼" : "";
                 Color ir = v.itibarDegisim < -0.02f ? U.Kotu : v.itibarDegisim > 0.02f ? U.Iyi : U.YaziRengi;
-                MasaKaro(karolar, Icons.Kind.Star, "İTİBAR", $"{v.itibar:0.00}{ok}",
-                         "dünden " + (v.itibarDegisim >= 0f ? "+" : "−") + Mathf.Abs(v.itibarDegisim).ToString("0.00"), ir);
+                MasaKaro(karolar, Icons.Kind.Star, Dil.L("İTİBAR"), $"{v.itibar:0.00}{ok}",
+                         Dil.L("dünden ") + (v.itibarDegisim >= 0f ? "+" : "−") + Mathf.Abs(v.itibarDegisim).ToString("0.00"), ir);
             }
             bool kuryeVar = !string.IsNullOrEmpty(v.gununKuryesi);
-            MasaKaro(karolar, Icons.Kind.Couriers, "GÜNÜN KURYESİ", kuryeVar ? v.gununKuryesi : "—",
-                     kuryeVar ? v.gununKuryesiPaket + " paket" : "Bugün teslimat yok").AddToClassList("genis");
+            MasaKaro(karolar, Icons.Kind.Couriers, Dil.L("GÜNÜN KURYESİ"), kuryeVar ? v.gununKuryesi : "—",
+                     kuryeVar ? v.gununKuryesiPaket + " paket" : Dil.L("Bugün teslimat yok")).AddToClassList("genis");
 
             // Orta: kazanç dökümü ve kasa
             var ikili = U.Gecirgen(govde, "masa-ikili");
             var dokum = U.Gecirgen(ikili, "masa-kutu", "esnek");
-            U.Kalin(dokum, "KAZANÇ DÖKÜMÜ", "masa-etiket");
-            MasaSatir(dokum, "Gelir", Ft(v.gelir));
+            U.Kalin(dokum, Dil.L("KAZANÇ DÖKÜMÜ"), "masa-etiket");
+            MasaSatir(dokum, Dil.L("Gelir"), Ft(v.gelir));
             var cipler = U.Gecirgen(dokum, "masa-cipler");
             MasaCip(cipler, Icons.Kind.Shops, "komisyon", v.komisyon);
-            MasaCip(cipler, Icons.Kind.Orders, "teslimat ücreti", v.ucret);
-            if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, "diğer", v.digerGelir);
-            MasaSatir(dokum, "Gider", (v.gider > 0 ? "−" : "") + Ft(v.gider));
-            if (v.kuryeHakedis > 0) U.Yazi(dokum, $"bunun {Ft(v.kuryeHakedis)}'ı kurye hakedişi", "masa-not");
+            MasaCip(cipler, Icons.Kind.Orders, Dil.L("teslimat ücreti"), v.ucret);
+            if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, Dil.L("diğer"), v.digerGelir);
+            MasaSatir(dokum, Dil.L("Gider"), (v.gider > 0 ? "−" : "") + Ft(v.gider));
+            if (v.kuryeHakedis > 0) U.Yazi(dokum, Dil.F("bunun {0}'ı kurye hakedişi", Ft(v.kuryeHakedis)), "masa-not");
             U.Gecirgen(dokum, "masa-ayrac");
-            MasaSatir(dokum, "Net kâr", (iyi ? "+" : "−") + Ft(Math.Abs(v.net)), iyi ? U.Iyi : U.Kotu, true);
+            MasaSatir(dokum, Dil.L("Net kâr"), (iyi ? "+" : "−") + Ft(Math.Abs(v.net)), iyi ? U.Iyi : U.Kotu, true);
 
             var kasa = U.Gecirgen(ikili, "masa-kutu", "dar");
-            U.Kalin(kasa, "KASA", "masa-etiket");
+            U.Kalin(kasa, Dil.L("KASA"), "masa-etiket");
             U.Kalin(kasa, Ft(v.kasa), "masa-kasa");
             if (v.kasaDegisimVar)
-                U.Renk(U.Yazi(kasa, "dünden " + (v.kasaDegisim >= 0 ? "+" : "−") + Ft(Math.Abs(v.kasaDegisim)), "masa-kasa-alt"),
+                U.Renk(U.Yazi(kasa, Dil.L("dünden ") + (v.kasaDegisim >= 0 ? "+" : "−") + Ft(Math.Abs(v.kasaDegisim)), "masa-kasa-alt"),
                        v.kasaDegisim >= 0 ? U.Iyi : U.Kotu);
             U.Gecirgen(kasa, "esnek");
             U.Gecirgen(kasa, "masa-ayrac");
-            MasaSatir(kasa, "Harcanabilir", Ft(v.serbest), v.serbest < 0 ? U.Kotu : (Color?)null);
+            MasaSatir(kasa, Dil.L("Harcanabilir"), Ft(v.serbest), v.serbest < 0 ? U.Kotu : (Color?)null);
 
             // Fatura rotası
             if (fat) FaturaYolu(govde, f.Siradaki, null);
@@ -425,32 +425,32 @@ namespace KuryeTycoon
 
             // Alt şerit: solda yan işler, sağda fatura ve Devam
             var alt = U.Gecirgen(kart, "masa-alt");
-            MasaDugme(alt, "Geliştirmeler", null, () => MasaSec(0, () => SekmeyeGit(Tab.Gelistirmeler)), "ilk");
+            MasaDugme(alt, Dil.L("Geliştirmeler"), null, () => MasaSec(0, () => SekmeyeGit(Tab.Gelistirmeler)), "ilk");
             if (fat && !f.KumarBugunOynandi)
             {
                 long serbest = Math.Max(0L, EconomyManager.I.FreeCash);
                 long bahis = serbest / 4 / 4000 * 4000;
                 if (bahis > 0)
-                    MasaDugme(alt, "Çift ya da hiç", Ft(bahis), () => AskConfirm("Çift ya da hiç",
-                        $"Harcanabilir paranın dörtte biri, {Ft(bahis)} ortaya konacak. %{f.KumarSansi * 100f:0} ihtimalle iki katı geri gelir, yoksa gider. Günde bir kez.",
-                        "At", () => f.CiftYaDaHic(bahis)));
+                    MasaDugme(alt, Dil.L("Çift ya da hiç"), Ft(bahis), () => AskConfirm(Dil.L("Çift ya da hiç"),
+                        Dil.F("Harcanabilir paranın dörtte biri, {0} ortaya konacak. %{1:0} ihtimalle iki katı geri gelir, yoksa gider. Günde bir kez.", Ft(bahis), f.KumarSansi * 100f),
+                        Dil.L("At"), () => f.CiftYaDaHic(bahis)));
             }
             U.Gecirgen(alt, "esnek");
             var s = fat ? f.Siradaki : null;
             if (s != null)
             {
                 int g = f.KalanGun(s);
-                string gy = g < 0 ? $"{-g} gün gecikti" : g == 0 ? "Bugün son gün" : $"{g} gün kaldı";
-                MasaDugme(alt, "Fatura · " + Ft(s.Kalan), gy, () => MasaSec(0, () => FaturaKagidiniAc(s.no)),
+                string gy = g < 0 ? Dil.F("{0} gün gecikti", -g) : g == 0 ? Dil.L("Bugün son gün") : Dil.F("{0} gün kaldı", g);
+                MasaDugme(alt, Dil.L("Fatura · ") + Ft(s.Kalan), gy, () => MasaSec(0, () => FaturaKagidiniAc(s.no)),
                           g < 0 ? "tehlike" : g <= 1 ? "uyari" : null);
             }
-            MasaDugme(alt, "Devam", null, () => MasaSec(0), "vurgu");
+            MasaDugme(alt, Dil.L("Devam"), null, () => MasaSec(0), "vurgu");
 
             var linkler = U.Gecirgen(sahne, "masa-linkler");
-            U.Tikla(U.Yazi(linkler, gunSonuAyrinti ? "Ayrıntıları gizle ▲" : "Ayrıntılı rapor ▼", "masa-link"),
+            U.Tikla(U.Yazi(linkler, gunSonuAyrinti ? Dil.L("Ayrıntıları gizle ▲") : Dil.L("Ayrıntılı rapor ▼"), "masa-link"),
                     () => { if (MasaTikSerbest()) gunSonuAyrinti = !gunSonuAyrinti; });
             if (ev.choices.Count > 1)
-                U.Tikla(U.Yazi(linkler, "Gün sonu ekranını kapat (Ayarlar'dan açılır)", "masa-link"), () => MasaSec(1));
+                U.Tikla(U.Yazi(linkler, Dil.L("Gün sonu ekranını kapat (Ayarlar'dan açılır)"), "masa-link"), () => MasaSec(1));
         }
 
         void MasaCip(VisualElement ust, Icons.Kind k, string ad, long deger)
@@ -471,9 +471,9 @@ namespace KuryeTycoon
             var sahne = U.Gecirgen(masaPerde, "masa-sahne");
             var bas = U.Gecirgen(sahne, "masa-secim-bas");
             var f = Faturalar.I;
-            if (f != null) U.Cip(bas, $"{f.OdenenSayi}. fatura ödendi", U.Iyi);
-            U.Kalin(bas, "Bir avantaj seç", "masa-secim-baslik");
-            U.Yazi(bas, f != null ? "Kalıcı avantajlar bu döngü bitene kadar sürer." : ev.body, "masa-secim-alt");
+            if (f != null) U.Cip(bas, Dil.F("{0}. fatura ödendi", f.OdenenSayi), U.Iyi);
+            U.Kalin(bas, Dil.L("Bir avantaj seç"), "masa-secim-baslik");
+            U.Yazi(bas, f != null ? Dil.L("Kalıcı avantajlar bu döngü bitene kadar sürer.") : ev.body, "masa-secim-alt");
 
             var sira = U.Gecirgen(sahne, "masa-secenekler");
             for (int i = 0; i < kartlar.Count; i++)
@@ -495,13 +495,13 @@ namespace KuryeTycoon
                 {
                     var kutu = U.Gecirgen(ic, "masa-degisim");
                     if (!string.IsNullOrEmpty(k.oncekiAd))
-                        U.Kalin(kutu, k.oncekiAd.ToUpper(new System.Globalization.CultureInfo("tr-TR")), "masa-etiket");
+                        U.Kalin(kutu, k.oncekiAd.ToUpper(Dil.Turkce ? new System.Globalization.CultureInfo("tr-TR") : Dil.Kultur), "masa-etiket");
                     var os = U.Gecirgen(kutu, "masa-degisim-satir");
                     U.Kalin(os, k.once, "masa-degisim-once");
                     U.Kalin(os, "→", "masa-degisim-ok");
                     U.Kalin(os, k.sonra, "masa-degisim-sonra");
                 }
-                MasaDugme(ic, "Seç", null, () => MasaSec(idx), "vurgu", "masa-secenek-dg");
+                MasaDugme(ic, Dil.L("Seç"), null, () => MasaSec(idx), "vurgu", "masa-secenek-dg");
             }
         }
 
@@ -530,10 +530,10 @@ namespace KuryeTycoon
                 }
                 else U.Tikla(l, tik);
             }
-            Sekme("Faturalar", true, null);
-            Sekme("Gelişim ağacı", false, () => { faturaKagidiAcik = false; SekmeyeGit(Tab.Gelistirmeler); });
-            Sekme("Finans", false, () => { faturaKagidiAcik = false; financePage = 0; SekmeyeGit(Tab.Finans); });
-            Sekme("Kuryeler", false, () => { faturaKagidiAcik = false; SekmeyeGit(Tab.Kuryeler); });
+            Sekme(Dil.L("Faturalar"), true, null);
+            Sekme(Dil.L("Gelişim ağacı"), false, () => { faturaKagidiAcik = false; SekmeyeGit(Tab.Gelistirmeler); });
+            Sekme(Dil.L("Finans"), false, () => { faturaKagidiAcik = false; financePage = 0; SekmeyeGit(Tab.Finans); });
+            Sekme(Dil.L("Kuryeler"), false, () => { faturaKagidiAcik = false; SekmeyeGit(Tab.Kuryeler); });
         }
 
         /// <summary>
@@ -550,8 +550,8 @@ namespace KuryeTycoon
 
             var sahne = U.Gecirgen(masaPerde, "masa-sahne");
             if (elle) MasaSekmeler(sahne);
-            string baslik = elle ? "Faturalar" : string.IsNullOrEmpty(ev.title) ? "Yeni fatura" : ev.title;
-            var kart = MasaKart(sahne, baslik, elle ? "Fatura ödenince bir avantaj seçersin" : null, out var bas,
+            string baslik = elle ? Dil.L("Faturalar") : string.IsNullOrEmpty(ev.title) ? Dil.L("Yeni fatura") : ev.title;
+            var kart = MasaKart(sahne, baslik, elle ? Dil.L("Fatura ödenince bir avantaj seçersin") : null, out var bas,
                                 "masa-fatura", elle ? null : "olayli");
             MasaHaplar(bas);
 
@@ -568,20 +568,20 @@ namespace KuryeTycoon
             U.Kalin(adlar, Faturalar.Kurum(x), "fis-kurum");
             U.Kalin(adlar, x.ad, "fis-ad");
             var durum = U.Gecirgen(fu, "fis-durum");
-            if (x.kapandi) U.Cip(durum, "Ödendi", U.Iyi);
-            else if (kalan < 0) U.Cip(durum, "Gecikti", U.Kotu);
-            else if (x.son) U.Cip(durum, "Son fatura", U.Hardal);
-            else if (x.buyuk) U.Cip(durum, "Büyük fatura", U.Uyari);
-            else U.Cip(durum, "Ödeme bekliyor", U.Soluk);
-            U.Yazi(durum, "No " + (1000 + (x.no * 7919 + 4275) % 9000), "fis-no");
+            if (x.kapandi) U.Cip(durum, Dil.L("Ödendi"), U.Iyi);
+            else if (kalan < 0) U.Cip(durum, Dil.L("Gecikti"), U.Kotu);
+            else if (x.son) U.Cip(durum, Dil.L("Son fatura"), U.Hardal);
+            else if (x.buyuk) U.Cip(durum, Dil.L("Büyük fatura"), U.Uyari);
+            else U.Cip(durum, Dil.L("Ödeme bekliyor"), U.Soluk);
+            U.Yazi(durum, Dil.L("No ") + (1000 + (x.no * 7919 + 4275) % 9000), "fis-no");
 
             var rakamlar = U.Gecirgen(fis, "fis-rakamlar");
             var tk = U.Gecirgen(rakamlar, "fis-tutar-kap");
-            U.Kalin(tk, x.kapandi ? "ÖDENEN TUTAR" : "ÖDENECEK TUTAR", "masa-etiket");
+            U.Kalin(tk, x.kapandi ? Dil.L("ÖDENEN TUTAR") : Dil.L("ÖDENECEK TUTAR"), "masa-etiket");
             U.Kalin(tk, Ft(x.kapandi ? x.tutar : x.Kalan), "fis-tutar");
             var vade = U.Gecirgen(rakamlar, "fis-vade");
-            U.Kalin(vade, "SON ÖDEME", "masa-etiket");
-            var vd = U.Kalin(vade, x.kapandi ? "Kapandı" : kalan < 0 ? $"{-kalan} gün gecikti" : kalan == 0 ? "Bugün" : $"{kalan} gün",
+            U.Kalin(vade, Dil.L("SON ÖDEME"), "masa-etiket");
+            var vd = U.Kalin(vade, x.kapandi ? Dil.L("Kapandı") : kalan < 0 ? Dil.F("{0} gün gecikti", -kalan) : kalan == 0 ? Dil.L("Bugün") : Dil.F("{0} gün", kalan),
                              "fis-vade-deger");
             U.Renk(vd, x.kapandi ? U.Iyi : kalan < 0 ? U.Kotu : kalan <= 1 ? U.Uyari : U.YaziRengi);
             // HUD v2: son ödeme kutusu duruma göre hafif tonlu (HudV2.uss)
@@ -592,11 +592,11 @@ namespace KuryeTycoon
             {
                 var cs = U.Gecirgen(fis, "fis-cubuk-satir");
                 U.CubukEkle(cs, x.tutar > 0 ? x.odenen / (float)x.tutar : 0f, U.Iyi);
-                U.Yazi(cs, $"toplam {Ft(x.tutar)}, {Ft(x.odenen)} ödendi", "fis-cubuk-yazi");
+                U.Yazi(cs, Dil.F("toplam {0}, {1} ödendi", Ft(x.tutar), Ft(x.odenen)), "fis-cubuk-yazi");
             }
             if (!string.IsNullOrEmpty(x.aciklama)) U.Yazi(fis, x.aciklama, "fis-aciklama");
             if (!x.kapandi)
-                U.Yazi(fis, "Son gününü geçirme: tahsilatçı her gece kazancından keser, ardından haciz gelir.", "fis-not");
+                U.Yazi(fis, Dil.L("Son gününü geçirme: tahsilatçı her gece kazancından keser, ardından haciz gelir."), "fis-not");
 
             // Fatura rotası (elle açıkken duraklar ve oklar faturalar arasında gezer)
             FaturaYolu(sol, x, elle ? (Action<Fatura>)(y => { faturaSeciliNo = y.no; masaIflasOnay = false; }) : null);
@@ -632,20 +632,20 @@ namespace KuryeTycoon
             bool tefeci = eksik > 0 && f.TefeciAcik(eksik);
             if (eksik > 0)
             {
-                U.Yazi(notlar, $"Harcanabilir paran {Ft(Math.Max(0L, e.FreeCash))}: {Ft(eksik)} eksik.", "masa-not");
+                U.Yazi(notlar, Dil.F("Harcanabilir paran {0}: {1} eksik.", Ft(Math.Max(0L, e.FreeCash)), Ft(eksik)), "masa-not");
                 if (!tefeci)
-                    U.Yazi(notlar, f.TefeciBorc > 0 ? $"{Faturalar.Tefeci}'ye zaten {Ft(f.TefeciBorc)} borcun var." :
-                                   !f.TefeciMusait ? $"{Faturalar.Tefeci} şimdilik borç vermiyor." : $"{Faturalar.Tefeci} bu kadar büyük borç vermiyor.",
+                    U.Yazi(notlar, f.TefeciBorc > 0 ? Dil.F("{0}'ye zaten {1} borcun var.", Faturalar.Tefeci, Ft(f.TefeciBorc)) :
+                                   !f.TefeciMusait ? Dil.F("{0} şimdilik borç vermiyor.", Faturalar.Tefeci) : Dil.F("{0} bu kadar büyük borç vermiyor.", Faturalar.Tefeci),
                            "masa-not");
             }
             if (f.Gecikmis != null)
-                U.Renk(U.Yazi(notlar, $"Tahsilatçı bu gece dünkü kârının %{f.TahsilatciBuGece * 100f:0}'ini alacak · bu döngüde aldığı {Ft(f.TahsilatciKesilen)}",
+                U.Renk(U.Yazi(notlar, Dil.F("Tahsilatçı bu gece dünkü kârının %{0:0}'ini alacak · bu döngüde aldığı {1}", f.TahsilatciBuGece * 100f, Ft(f.TahsilatciKesilen)),
                               "masa-not"), U.Kotu);
 
             // Alt şerit: solda İflas et (ilk zorunlu iflastan sonra), sağda Kapat · Vinnie · Öde
             if (Tecrube.Veri.elleIflas && !f.Ozgur)
-                MasaDugme(alt, masaIflasOnay ? "Emin misin?" : "İflas et",
-                          masaIflasOnay ? $"+{f.BekleyenTecrube} puan · kayıt silinir" : $"+{f.BekleyenTecrube} tecrübe",
+                MasaDugme(alt, masaIflasOnay ? Dil.L("Emin misin?") : Dil.L("İflas et"),
+                          masaIflasOnay ? Dil.F("+{0} puan · kayıt silinir", f.BekleyenTecrube) : Dil.F("+{0} tecrübe", f.BekleyenTecrube),
                           () =>
                           {
                               if (!MasaTikSerbest()) return;
@@ -655,18 +655,18 @@ namespace KuryeTycoon
                               deferred = () => f.IflasEt(false);
                           }, "tehlike", "ilk");
             U.Gecirgen(alt, "esnek");
-            MasaDugme(alt, "Kapat", null, () => faturaKagidiAcik = false, "ilk");
+            MasaDugme(alt, Dil.L("Kapat"), null, () => faturaKagidiAcik = false, "ilk");
             if (tefeci)
             {
                 long t = f.TefeciTeklif(eksik);
-                MasaDugme(alt, $"{Faturalar.Tefeci}'yi ara", $"{Ft(t)} borç · geri {Ft(f.TefeciGeriOdeme(t))}", () => AskConfirm("Tefeciden borç",
-                    $"{Faturalar.Tefeci} {Ft(t)} verir; geri ödemen {Ft(f.TefeciGeriOdeme(t))}. Ödeyene kadar her gece dünkü kârının " +
-                    "%5–10'unu payı olarak alır (borçtan düşmez); iki haftayı geçerse payı ikiye katlanır.",
-                    "Al", () => f.TefecidenAl(t)));
+                MasaDugme(alt, Dil.F("{0}'yi ara", Faturalar.Tefeci), Dil.F("{0} borç · geri {1}", Ft(t), Ft(f.TefeciGeriOdeme(t))), () => AskConfirm(Dil.L("Tefeciden borç"),
+                    Dil.F("{0} {1} verir; geri ödemen {2}. Ödeyene kadar her gece dünkü kârının ", Faturalar.Tefeci, Ft(t), Ft(f.TefeciGeriOdeme(t))) +
+                    Dil.L("%5–10'unu payı olarak alır (borçtan düşmez); iki haftayı geçerse payı ikiye katlanır."),
+                    Dil.L("Al"), () => f.TefecidenAl(t)));
             }
             if (!x.kapandi)
             {
-                var ode = MasaDugme(alt, "Öde", Ft(x.Kalan), () => { f.Ode(x); masaIflasOnay = false; }, "vurgu");
+                var ode = MasaDugme(alt, Dil.L("Öde"), Ft(x.Kalan), () => { f.Ode(x); masaIflasOnay = false; }, "vurgu");
                 ode.SetEnabled(e.FreeCash >= x.Kalan);
             }
         }
@@ -679,21 +679,21 @@ namespace KuryeTycoon
             if (d == null || d.Length < 5) throw new InvalidOperationException("dönüşüm verisi yok");
             long sayi = d[0], odenen = d[1], puan = d[2], toplam = d[3], dongu = d[4];
             var sahne = U.Gecirgen(masaPerde, "masa-sahne");
-            var kart = MasaKart(sahne, "Döngü kapandı", $"{dongu}. döngü başlıyor", out var bas, "masa-donusum");
+            var kart = MasaKart(sahne, Dil.L("Döngü kapandı"), Dil.F("{0}. döngü başlıyor", dongu), out var bas, "masa-donusum");
             var h = U.Gecirgen(U.Gecirgen(bas, "masa-haplar"), "masa-hap");
             U.Simge(h, Icons.Kind.Star, Color.white, 18f);
             U.Kalin(h, toplam.ToString(), "masa-hap-yazi");
-            U.Yazi(h, "toplam puan", "masa-hap-alt");
+            U.Yazi(h, Dil.L("toplam puan"), "masa-hap-alt");
 
             var govde = U.Gecirgen(kart, "masa-govde");
             var karolar = U.Gecirgen(govde, "masa-karolar");
-            MasaKaro(karolar, Icons.Kind.Finance, "ÖDENEN FATURA", sayi.ToString(), "bu döngüde");
-            MasaKaro(karolar, Icons.Kind.Coins, "TOPLAM ÖDEME", Ft(odenen), "her 50 € = 1 puan");
-            MasaKaro(karolar, Icons.Kind.Star, "KAZANILAN TECRÜBE", "+" + puan, "kalıcı puan", puan > 0 ? U.Hardal : (Color?)null);
+            MasaKaro(karolar, Icons.Kind.Finance, Dil.L("ÖDENEN FATURA"), sayi.ToString(), Dil.L("bu döngüde"));
+            MasaKaro(karolar, Icons.Kind.Coins, Dil.L("TOPLAM ÖDEME"), Ft(odenen), Dil.L("her 50 € = 1 puan"));
+            MasaKaro(karolar, Icons.Kind.Star, Dil.L("KAZANILAN TECRÜBE"), "+" + puan, Dil.L("kalıcı puan"), puan > 0 ? U.Hardal : (Color?)null);
             U.Kalin(govde, sayi > 0
-                ? $"{sayi} fatura ödedin, toplam {Ft(odenen)}. Bu {puan} tecrübe puanı eder."
-                : "Hiç fatura ödemeden battın: bu döngüden tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde.", "masa-donusum-yazi");
-            U.Yazi(govde, "Puanları kurulum ekranındaki rozet panosunda harca; yeni şirket daha güçlü başlar.", "masa-donusum-alt");
+                ? Dil.F("{0} fatura ödedin, toplam {1}. Bu {2} tecrübe puanı eder.", sayi, Ft(odenen), puan)
+                : Dil.L("Hiç fatura ödemeden battın: bu döngüden tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde."), "masa-donusum-yazi");
+            U.Yazi(govde, Dil.L("Puanları kurulum ekranındaki rozet panosunda harca; yeni şirket daha güçlü başlar."), "masa-donusum-alt");
 
             var alt = U.Gecirgen(kart, "masa-alt");
             U.Gecirgen(alt, "esnek");
@@ -717,88 +717,88 @@ namespace KuryeTycoon
 
             if (iflasSayfa == 0)
             {
-                var kart = MasaKart(sahne, $"{o.sirket} battı", o.klasik ? $"{o.gun}. gün · {o.dongu - 1}. döngü bitti" : $"{o.gun}. gün dayandın", out var bas, "masa-donusum", "masa-iflas");
+                var kart = MasaKart(sahne, Dil.F("{0} battı", o.sirket), o.klasik ? Dil.F("{0}. gün · {1}. döngü bitti", o.gun, o.dongu - 1) : Dil.F("{0}. gün dayandın", o.gun), out var bas, "masa-donusum", "masa-iflas");
                 var h = U.Gecirgen(U.Gecirgen(bas, "masa-haplar"), "masa-hap");
                 U.Simge(h, Icons.Kind.Star, Color.white, 18f);
                 U.Kalin(h, "+" + o.puan, "masa-hap-yazi");
-                U.Yazi(h, "tecrübe", "masa-hap-alt");
+                U.Yazi(h, Dil.L("tecrübe"), "masa-hap-alt");
 
                 var govde = U.Gecirgen(kart, "masa-govde");
                 var karolar = U.Gecirgen(govde, "masa-karolar");
-                MasaKaro(karolar, Icons.Kind.Clock, "DAYANDIĞIN", $"{o.gun} gün", o.oncekiEnIyi > 0 && o.odenenSayi > o.oncekiEnIyi ? "yeni rekor!" : "bu döngüde");
-                MasaKaro(karolar, Icons.Kind.Finance, "ÖDENEN FATURA", o.odenenSayi.ToString(), Ft(o.odenen));
-                MasaKaro(karolar, Icons.Kind.Star, "KAZANILAN TECRÜBE", "+" + o.puan,
-                         o.hedefPuan > 0 ? $"faturalardan {o.puan - o.hedefPuan} + hedeflerden {o.hedefPuan}" : "her 50 € = 1 puan",
+                MasaKaro(karolar, Icons.Kind.Clock, Dil.L("DAYANDIĞIN"), Dil.F("{0} gün", o.gun), o.oncekiEnIyi > 0 && o.odenenSayi > o.oncekiEnIyi ? Dil.L("yeni rekor!") : Dil.L("bu döngüde"));
+                MasaKaro(karolar, Icons.Kind.Finance, Dil.L("ÖDENEN FATURA"), o.odenenSayi.ToString(), Ft(o.odenen));
+                MasaKaro(karolar, Icons.Kind.Star, Dil.L("KAZANILAN TECRÜBE"), "+" + o.puan,
+                         o.hedefPuan > 0 ? Dil.F("faturalardan {0} + hedeflerden {1}", o.puan - o.hedefPuan, o.hedefPuan) : Dil.L("her 50 € = 1 puan"),
                          o.puan > 0 ? U.Hardal : (Color?)null);
 
                 if (o.faturalar.Count > 0)
                 {
                     var liste = U.Gecirgen(govde, "masa-kutu");
-                    U.Kalin(liste, "FATURALAR", "masa-etiket");
+                    U.Kalin(liste, Dil.L("FATURALAR"), "masa-etiket");
                     int bas0 = Math.Max(0, o.faturalar.Count - 8);   // en çok son 8 fatura
-                    if (bas0 > 0) U.Yazi(liste, $"… önceki {bas0} fatura", "masa-not");
+                    if (bas0 > 0) U.Yazi(liste, Dil.F("… önceki {0} fatura", bas0), "masa-not");
                     for (int i = bas0; i < o.faturalar.Count; i++)
                     {
                         var x = o.faturalar[i];
-                        MasaSatir(liste, x.ad, x.odendi ? $"{Ft(x.tutar)} · ödendi" : $"{Ft(x.tutar)} · ödenemedi",   // ✓/✗ yazı tipinde yok
+                        MasaSatir(liste, x.ad, x.odendi ? Dil.F("{0} · ödendi", Ft(x.tutar)) : Dil.F("{0} · ödenemedi", Ft(x.tutar)),   // ✓/✗ yazı tipinde yok
                                   x.odendi ? (Color?)null : U.Kotu);
                     }
                 }
-                U.Renk(U.Kalin(govde, "Neden battın: " + o.neden, "masa-donusum-yazi"), U.Kotu);
+                U.Renk(U.Kalin(govde, Dil.L("Neden battın: ") + o.neden, "masa-donusum-yazi"), U.Kotu);
                 U.Yazi(govde, o.puan > 0
-                    ? $"Faturalara ödediğin her 50 € kalıcı 1 tecrübe puanı oldu. Toplam harcanabilir puanın: {o.toplamPuan}."
-                    : o.odenenSayi > 0 ? $"Ödediğin {Ft(o.odenen)} tecrübe puanına yetmedi (her 50 € = 1 puan). Bir sonrakinde daha çok fatura öde."
-                    : "Bu döngüde fatura ödenmediği için tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde.", "masa-donusum-alt");
+                    ? Dil.F("Faturalara ödediğin her 50 € kalıcı 1 tecrübe puanı oldu. Toplam harcanabilir puanın: {0}.", o.toplamPuan)
+                    : o.odenenSayi > 0 ? Dil.F("Ödediğin {0} tecrübe puanına yetmedi (her 50 € = 1 puan). Bir sonrakinde daha çok fatura öde.", Ft(o.odenen))
+                    : Dil.L("Bu döngüde fatura ödenmediği için tecrübe puanı yok. Bir sonrakinde ilk faturayı hemen öde."), "masa-donusum-alt");
 
                 var alt = U.Gecirgen(kart, "masa-alt");
                 U.Gecirgen(alt, "esnek");
-                MasaDugme(alt, "Devam", "ne kalır, ne gider", () => { if (MasaTikSerbest()) iflasSayfa = 1; }, "vurgu");
+                MasaDugme(alt, Dil.L("Devam"), Dil.L("ne kalır, ne gider"), () => { if (MasaTikSerbest()) iflasSayfa = 1; }, "vurgu");
                 return;
             }
 
-            var kart2 = MasaKart(sahne, "Ne kalır, ne gider", o.klasik ? $"{o.dongu}. döngü başlıyor" : "yeni şirket", out var bas2, "masa-donusum");
+            var kart2 = MasaKart(sahne, Dil.L("Ne kalır, ne gider"), o.klasik ? Dil.F("{0}. döngü başlıyor", o.dongu) : Dil.L("yeni şirket"), out var bas2, "masa-donusum");
             var h2 = U.Gecirgen(U.Gecirgen(bas2, "masa-haplar"), "masa-hap");
             U.Simge(h2, Icons.Kind.Star, Color.white, 18f);
             U.Kalin(h2, o.toplamPuan.ToString(), "masa-hap-yazi");
-            U.Yazi(h2, "harcanabilir puan", "masa-hap-alt");
+            U.Yazi(h2, Dil.L("harcanabilir puan"), "masa-hap-alt");
 
             var g2 = U.Gecirgen(kart2, "masa-govde");
             var ikili = U.Gecirgen(g2, "masa-ikili");
             var kalir = U.Gecirgen(ikili, "masa-kutu", "esnek");
-            U.Renk(U.Kalin(kalir, "KALIR", "masa-etiket"), U.Iyi);
+            U.Renk(U.Kalin(kalir, Dil.L("KALIR"), "masa-etiket"), U.Iyi);
             var tv = Tecrube.Veri;
             int rozet = 0; foreach (var r in tv.rozet) if (r) rozet++;
             int perk = 0; foreach (var lv in Marka.Veri.seviye) perk += lv;
-            MasaSatir(kalir, "Tecrübe puanı", $"{o.toplamPuan} puan");
-            MasaSatir(kalir, "Rozetler", $"{rozet} / {Tecrube.RozetAdlari.Length}");
-            MasaSatir(kalir, "Marka geliştirmeleri", $"{perk} seviye");
-            MasaSatir(kalir, "En iyi döngü", tv.enIleriFatura > 0 ? $"{tv.enIleriFatura} fatura" : "—");
-            MasaSatir(kalir, "Şirket adı ve renkleri", "istersen aynı");
+            MasaSatir(kalir, Dil.L("Tecrübe puanı"), Dil.F("{0} puan", o.toplamPuan));
+            MasaSatir(kalir, Dil.L("Rozetler"), $"{rozet} / {Tecrube.RozetAdlari.Length}");
+            MasaSatir(kalir, Dil.L("Marka geliştirmeleri"), Dil.F("{0} seviye", perk));
+            MasaSatir(kalir, Dil.L("En iyi döngü"), tv.enIleriFatura > 0 ? Dil.F("{0} fatura", tv.enIleriFatura) : "—");
+            MasaSatir(kalir, Dil.L("Şirket adı ve renkleri"), Dil.L("istersen aynı"));
 
             var gider = U.Gecirgen(ikili, "masa-kutu", "esnek");
-            U.Renk(U.Kalin(gider, "SIFIRLANIR", "masa-etiket"), U.Kotu);
-            MasaSatir(gider, "Kasa", Ft(o.kasa), o.kasa < 0 ? U.Kotu : (Color?)null);
-            MasaSatir(gider, "Kuryeler", o.kurye.ToString());
-            MasaSatir(gider, "Dükkân sözleşmeleri", o.dukkan.ToString());
-            MasaSatir(gider, "Açık bölgeler", o.bolge.ToString());
-            MasaSatir(gider, "Geliştirmeler, gelişim ağacı", "sıfır");
-            MasaSatir(gider, "Faturalar", "1. faturadan");
+            U.Renk(U.Kalin(gider, Dil.L("SIFIRLANIR"), "masa-etiket"), U.Kotu);
+            MasaSatir(gider, Dil.L("Kasa"), Ft(o.kasa), o.kasa < 0 ? U.Kotu : (Color?)null);
+            MasaSatir(gider, Dil.L("Kuryeler"), o.kurye.ToString());
+            MasaSatir(gider, Dil.L("Dükkân sözleşmeleri"), o.dukkan.ToString());
+            MasaSatir(gider, Dil.L("Açık bölgeler"), o.bolge.ToString());
+            MasaSatir(gider, Dil.L("Geliştirmeler, gelişim ağacı"), Dil.L("sıfır"));
+            MasaSatir(gider, Dil.L("Faturalar"), Dil.L("1. faturadan"));
 
             U.Yazi(g2, o.klasik && o.toplamPuan > 0
-                ? "Sırada tecrübe panosu: puanlarını rozetlere ve marka geliştirmelerine harca, sonra yeni şirketi tek tıkla kur."
-                : "Sırada yeni şirket: aynı ad ve renklerle tek tıkla kurabilirsin.", "masa-donusum-alt");
+                ? Dil.L("Sırada tecrübe panosu: puanlarını rozetlere ve marka geliştirmelerine harca, sonra yeni şirketi tek tıkla kur.")
+                : Dil.L("Sırada yeni şirket: aynı ad ve renklerle tek tıkla kurabilirsin."), "masa-donusum-alt");
 
             var alt2 = U.Gecirgen(kart2, "masa-alt");
-            MasaDugme(alt2, "← Geri", null, () => { if (MasaTikSerbest()) iflasSayfa = 0; }, "ilk");
+            MasaDugme(alt2, Dil.L("← Geri"), null, () => { if (MasaTikSerbest()) iflasSayfa = 0; }, "ilk");
             U.Gecirgen(alt2, "esnek");
             if (o.klasik && o.toplamPuan > 0)
-                MasaDugme(alt2, "Tecrübe panosuna geç", "ana menüye dönmeden", () => MasaSec(0), "vurgu");
+                MasaDugme(alt2, Dil.L("Tecrübe panosuna geç"), Dil.L("ana menüye dönmeden"), () => MasaSec(0), "vurgu");
             else
             {
                 // u154: puan yokken pano atlanır; "Hemen başla" aynı ad, renk ve ayarlarla tek tıkla yeni şirket (eskiden kurulum
                 // ekranında bir kez daha "Şirketi Kur" gerekiyordu)
-                MasaDugme(alt2, "Adı ve rengi değiştir", "kurulum ekranı", () => MasaSec(0));
-                MasaDugme(alt2, "Hemen başla", $"{o.sirket} · aynı ayarlar", () => { IflasAkisi.HemenBasla = true; MasaSec(0); }, "vurgu");
+                MasaDugme(alt2, Dil.L("Adı ve rengi değiştir"), Dil.L("kurulum ekranı"), () => MasaSec(0));
+                MasaDugme(alt2, Dil.L("Hemen başla"), Dil.F("{0} · aynı ayarlar", o.sirket), () => { IflasAkisi.HemenBasla = true; MasaSec(0); }, "vurgu");
             }
         }
     }

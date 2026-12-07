@@ -193,17 +193,56 @@ namespace KuryeTycoon
             {
                 if (fontTried) return font;
                 fontTried = true;
+                font = DilYaziTipi(Dil.Aktif);   // u165: Japonca, Çince, Korece, Arapça: sistemin yazı tipi (Inter bu harfleri içermez)
+                if (font != null) return font;
                 font = Resources.Load<Font>("Fonts/Inter-Regular");
                 if (font != null) return font;
                 try
                 {
                     var installed = new HashSet<string>(Font.GetOSInstalledFontNames());
-                    foreach (var n in new[] { "Segoe UI", "SF Pro Text", "Helvetica Neue", "Inter", "Roboto", "Arial" })
+                    foreach (var n in new[] { Dil.L("Segoe UI"), Dil.L("SF Pro Text"), Dil.L("Helvetica Neue"), Dil.L("Inter"), Dil.L("Roboto"), Dil.L("Arial") })
                         if (installed.Contains(n)) { font = Font.CreateDynamicFontFromOSFont(n, 14); break; }
                 }
                 catch { font = null; }
                 return font;
             }
+        }
+
+        static readonly Dictionary<Dil.Tur, Font> dilFontlari = new Dictionary<Dil.Tur, Font>();
+        static HashSet<string> kuruluFontlar;
+
+        /// <summary>
+        /// u165: Inter'in içermediği harfler (Japonca, Çince, Korece, Arapça) için sistemde kurulu yazı tipi; dilin listesindeki kurulu
+        /// olanların hepsi sırayla yedek. Latin / Kiril dillerde null (Inter yeter). Dil seçimindeki dil adları da bununla yazılır.
+        /// </summary>
+        /// <summary>u165: Play'ler arasında (alan yeniden yüklenmeden) sistem yazı tipleri yok edilir; önbellek her oyun başında boşalır.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void YaziTipiOnbellekSifirla()
+        {
+            dilFontlari.Clear();
+            fontTried = false; font = null;
+            boldTried = false; boldFont = null;
+        }
+
+        public static Font DilYaziTipi(Dil.Tur tur)
+        {
+            if (dilFontlari.TryGetValue(tur, out var f)) return f;
+            f = null;
+            var adlar = Dil.Bul(tur).yaziTipleri;
+            if (adlar != null)
+            {
+                try
+                {
+                    if (kuruluFontlar == null) kuruluFontlar = new HashSet<string>(Font.GetOSInstalledFontNames());
+                    var bulunan = new List<string>();
+                    foreach (var n in adlar) if (kuruluFontlar.Contains(n)) bulunan.Add(n);
+                    if (bulunan.Count > 0) f = Font.CreateDynamicFontFromOSFont(bulunan.ToArray(), 14);
+                    else Debug.LogWarning($"Kurye Tycoon · {Dil.Bul(tur).ad} için sistem yazı tipi bulunamadı ({string.Join(", ", adlar)}); harfler kutu görünebilir.");
+                }
+                catch (System.Exception e) { Debug.LogWarning("Kurye Tycoon · sistem yazı tipi açılamadı: " + e.Message); f = null; }
+            }
+            dilFontlari[tur] = f;
+            return f;
         }
 
         static Font boldFont;
@@ -216,6 +255,7 @@ namespace KuryeTycoon
             {
                 if (boldTried) return boldFont;
                 boldTried = true;
+                if (DilYaziTipi(Dil.Aktif) != null) return boldFont = null;   // u165: sistem yazı tipiyle Unity'nin kalın stili
                 boldFont = Resources.Load<Font>("Fonts/Inter-SemiBold");
                 return boldFont;
             }

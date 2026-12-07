@@ -50,43 +50,43 @@ namespace KuryeTycoon
             {
                 var e = EconomyManager.I;
                 if (e == null) return "";
-                return $"Kasa: {Ft(e.money)}. Şirketin bütün parası.\n" +
-                       $"Harcanabilir: {Ft(e.FreeCash)}. Kuryelere ödenecek hakedişler düşülünce kalan; harcamalarını buna göre yap.\n" +
-                       "Kurye hakedişleri ayın 15'inde ve son günü kasadan ödenir.";
+                return Dil.F("Kasa: {0}. Şirketin bütün parası.\n", Ft(e.money)) +
+                       Dil.F("Harcanabilir: {0}. Kuryelere ödenecek hakedişler düşülünce kalan; harcamalarını buna göre yap.\n", Ft(e.FreeCash)) +
+                       Dil.L("Kurye hakedişleri ayın 15'inde ve son günü kasadan ödenir.");
             });
             gKar = GostergeEkle(sol, Icons.Kind.Chart, KasaRengi, () =>
             {
                 long ort = Buyume.OrtalamaNet(7);
                 float eg = Buyume.Egilim;
-                return $"Son 7 günün ortalama net kârı: {Ft(ort)}/gün" +
-                       (Mathf.Abs(eg) > 0.05f ? $" (son 3 gün {(eg > 0 ? "yükselişte" : "düşüşte")}, %{Mathf.Abs(eg) * 100f:0})" : "") + ".\n" +
-                       Buyume.CarpanAciklama + " Her büyük kilometre taşı geliri kalıcı olarak artırır.\n" +
-                       (Marka.Veri.satilan > 0 || Marka.Veri.puan > 0 ? $"Marka: {Marka.Ozet}.\n" : "") +
-                       $"Şirketin değeri {Ft(Marka.SirketDegeri)} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).";
+                return Dil.F("Son 7 günün ortalama net kârı: {0}/gün", Ft(ort)) +
+                       (Mathf.Abs(eg) > 0.05f ? Dil.F(" (son 3 gün {0}, %{1:0})", (eg > 0 ? Dil.L("yükselişte") : Dil.L("düşüşte")), Mathf.Abs(eg) * 100f) : "") + ".\n" +
+                       Buyume.CarpanAciklama + Dil.L(" Her büyük kilometre taşı geliri kalıcı olarak artırır.\n") +
+                       (Marka.Veri.satilan > 0 || Marka.Veri.puan > 0 ? Dil.F("Marka: {0}.\n", Marka.Ozet) : "") +
+                       Dil.F("Şirketin değeri {0} (Gelişim > Büyüme: şirketi satıp yeni şehirde marka puanıyla başlayabilirsin).", Ft(Marka.SirketDegeri));
             });
             U.Tikla(gKar.kok, () => SekmeyeGit(Tab.Gelistirmeler));
             gItibar = GostergeEkle(sol, Icons.Kind.Star, ItibarRengi, () =>
             {
                 float f = ItibarFarki();
-                return $"İtibar {CompanyProfile.Reputation:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim " +
-                       "en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). " +
-                       $"Bugün {(f >= 0 ? "+" : "−")}{Mathf.Abs(f):0.00}. İtibar yükseldikçe sipariş artar.";
+                return Dil.F("İtibar {0:0.00} / 5. Son 14 günün müşteri puanı ortalaması (iptal 1 yıldız sayılır; geç teslim ", CompanyProfile.Reputation) +
+                       Dil.L("en az yarım yıldız götürür; yoğunluk yüzünden vazgeçen müşterilerin dörtte biri 2 yıldız bırakır). ") +
+                       Dil.F("Bugün {0}{1:0.00}. İtibar yükseldikçe sipariş artar.", (f >= 0 ? "+" : "−"), Mathf.Abs(f));
             });
             gKurye = GostergeEkle(sol, Icons.Kind.Couriers, UITheme.Accent, () =>
             {
                 var cm = CourierManager.I;
                 var up = UpgradeManager.I;
                 if (cm == null) return "";
-                return $"Şu an çevrimiçi {cm.OnlineCount} kurye, toplam {cm.Couriers.Count}." +
-                       (up != null ? $" Kurye hesabı sınırı {up.CourierCap} (Gelişim > platform paketi)." : "");
+                return Dil.F("Şu an çevrimiçi {0} kurye, toplam {1}.", cm.OnlineCount, cm.Couriers.Count) +
+                       (up != null ? Dil.F(" Kurye hesabı sınırı {0} (Gelişim > platform paketi).", up.CourierCap) : "");
             });
             gPazar = GostergeEkle(sol, Icons.Kind.Chart, KasaRengi, PazarIpucu);
             U.Tikla(gPazar.kok, () => SekmeyeGit(Tab.Dukkanlar));
             gSeri = GostergeEkle(sol, Icons.Kind.Bolt, MapFx.Altin, () =>
             {
                 var k = Kutlama.I;
-                return k == null ? "" : $"Seri: art arda {k.seri} zamanında teslimat (şirket rekoru {k.enIyiSeri}). Geç teslimat ya da iptal seriyi bozar. " +
-                                        $"Rekor gün sayısı {k.rekorSayisi}, en kârlı gün {Ft(k.rekorNet)}.";
+                return k == null ? "" : Dil.F("Seri: art arda {0} zamanında teslimat (şirket rekoru {1}). Geç teslimat ya da iptal seriyi bozar. ", k.seri, k.enIyiSeri) +
+                                        Dil.F("Rekor gün sayısı {0}, en kârlı gün {1}.", k.rekorSayisi, Ft(k.rekorNet));
             });
 
             U.Gecirgen(ustKok, "bosluk");
@@ -94,7 +94,7 @@ namespace KuryeTycoon
             gZaman = GostergeEkle(ustKok, Icons.Kind.Sun, Color.white, () =>
             {
                 var c = GameClock.I;
-                return c == null ? "" : $"{c.DayName}, {c.DayOfMonth} {c.MonthName} · {DayNight.PhaseName} · {c.SeasonName} · Yıl {c.Year} · şirketin {c.CompanyDay}. günü";
+                return c == null ? "" : Dil.F("{0}, {1} {2} · {3} · {4} · Yıl {5} · şirketin {6}. günü", c.DayName, c.DayOfMonth, c.MonthName, DayNight.PhaseName, c.SeasonName, c.Year, c.CompanyDay);
             });
             gZaman.kok.AddToClassList("zaman");
 
@@ -103,7 +103,7 @@ namespace KuryeTycoon
             ustOynatSimge = U.Simge(ustOynat, Icons.Kind.Pause, Color.white, 16f);
             ustOynatSimge.AddToClassList("v2-gizli");   // HUD v2: beyaz düğmede açık renkli simge okunmuyor, yerine koyu yazı
             ustOynatYazi = U.Kalin(ustOynat, "II", "hiz-oynat-yazi", "v2-yalniz");
-            Ipucu(ustOynat, "Duraklat / devam (Boşluk)");
+            Ipucu(ustOynat, Dil.L("Duraklat / devam (Boşluk)"));
             foreach (float sp in new[] { 1f, 2f, 4f, 8f, 16f, 32f })
             {
                 float s = sp;
@@ -112,7 +112,7 @@ namespace KuryeTycoon
                 hizDilimleri.Add((l, sp));
             }
             hizEk = U.Kalin(hiz, "", "hiz-dilim");
-            Ipucu(hizEk, "Klavyeden seçilen hız (6–8). Normal hızlar için soldakilerden birine bas.");
+            Ipucu(hizEk, Dil.L("Klavyeden seçilen hız (6–8). Normal hızlar için soldakilerden birine bas."));
 
             DurumKur();
         }
@@ -160,11 +160,11 @@ namespace KuryeTycoon
             var rv = RivalCompany.I;
             if (rv == null) return "";
             var sb = new System.Text.StringBuilder();
-            sb.Append($"Pazar payın: geçen hafta şehirdeki teslimatların %{rv.MarketShare * 100f:0}'i sende");
-            sb.Append(rv.ShareTrend >= 0f ? $" (+{rv.ShareTrend * 100f:0.0} puan)." : $" (−{-rv.ShareTrend * 100f:0.0} puan).");
+            sb.Append(Dil.F("Pazar payın: geçen hafta şehirdeki teslimatların %{0:0}'i sende", rv.MarketShare * 100f));
+            sb.Append(rv.ShareTrend >= 0f ? Dil.F(" (+{0:0.0} puan).", rv.ShareTrend * 100f) : Dil.F(" (−{0:0.0} puan).", -rv.ShareTrend * 100f));
             foreach (var r in rv.Rakipler)
-                if (!r.satinAlindi) sb.Append($"\n{r.ad}: %{rv.PayiOf(r) * 100f:0} · {r.couriers} kurye · itibar {r.reputation:0.0}");
-            sb.Append("\nTıkla: Dükkanlar > Rakipler.");
+                if (!r.satinAlindi) sb.Append(Dil.F("\n{0}: %{1:0} · {2} kurye · itibar {3:0.0}", r.ad, rv.PayiOf(r) * 100f, r.couriers, r.reputation));
+            sb.Append(Dil.L("\nTıkla: Dükkanlar > Rakipler."));
             return sb.ToString();
         }
 
@@ -214,17 +214,17 @@ namespace KuryeTycoon
             U.Metin(ustAd, CompanyProfile.Name);
 
             bool eksi = eco.FreeCash < 0;
-            GostergeAyarla(gKasa, Ft(eco.money), "harcanabilir " + Ft(eco.FreeCash), KasaRengi, null, eksi ? U.Kotu : (Color?)null);
+            GostergeAyarla(gKasa, Ft(eco.money), Dil.F("harcanabilir {0}", Ft(eco.FreeCash)), KasaRengi, null, eksi ? U.Kotu : (Color?)null);
             long karOrt = Buyume.OrtalamaNet(7);
             float karEg = Buyume.Egilim;
             GostergeAyarla(gKar, (karOrt >= 0 ? "+" : "−") + Ft(System.Math.Abs(karOrt)) + (karEg > 0.05f ? " ▲" : karEg < -0.05f ? " ▼" : ""),
-                           $"günlük kâr · ×{Buyume.KomisyonCarpani:0.00}", KasaRengi, karOrt < 0 ? U.Kotu : (Color?)null);
+                           Dil.F("günlük kâr · ×{0:0.00}", Buyume.KomisyonCarpani), KasaRengi, karOrt < 0 ? U.Kotu : (Color?)null);
             float fark = ItibarFarki();
-            GostergeAyarla(gItibar, $"{CompanyProfile.Reputation:0.0}" + (fark > 0.01f ? " ▲" : fark < -0.01f ? " ▼" : ""), "itibar", ItibarRengi,
+            GostergeAyarla(gItibar, $"{CompanyProfile.Reputation:0.0}" + (fark > 0.01f ? " ▲" : fark < -0.01f ? " ▼" : ""), Dil.L("itibar"), ItibarRengi,
                            fark < -0.01f ? new Color(1f, 0.6f, 0.5f) : (Color?)null);
             var up = UpgradeManager.I;
             bool dolu = up != null && up.CourierCapFull;
-            GostergeAyarla(gKurye, $"{cm.OnlineCount} / {cm.Couriers.Count}", dolu ? "çevrimiçi · hesaplar dolu" : "çevrimiçi", prim, null,
+            GostergeAyarla(gKurye, $"{cm.OnlineCount} / {cm.Couriers.Count}", dolu ? Dil.L("çevrimiçi · hesaplar dolu") : Dil.L("çevrimiçi"), prim, null,
                            dolu ? Turuncu : (Color?)null);
             PazarYenile();
             GostergeAyarla(gZaman, $"{clock.Hour:00}:{clock.Minute:00}", $"{KisaGun(clock.DayName)} {clock.DayOfMonth} {KisaAy(clock.MonthName)} · {weather.Name}",
@@ -237,7 +237,7 @@ namespace KuryeTycoon
             var kut = Kutlama.I;
             bool seriVar = kut != null && kut.seri >= 10 && sw >= 1240f;
             U.Goster(gSeri.kok, seriVar);
-            if (seriVar) GostergeAyarla(gSeri, $"×{kut.seri}", $"seri · rekor {kut.enIyiSeri}", MapFx.Altin, kut.seri >= kut.enIyiSeri ? MapFx.Altin : (Color?)null);
+            if (seriVar) GostergeAyarla(gSeri, $"×{kut.seri}", Dil.F("seri · rekor {0}", kut.enIyiSeri), MapFx.Altin, kut.seri >= kut.enIyiSeri ? MapFx.Altin : (Color?)null);
 
             DurumYenile(eco);
         }
@@ -249,7 +249,7 @@ namespace KuryeTycoon
             bool veriYok = rv.myDeliveriesLastWeek + rv.deliveriesLastWeek == 0;
             if (veriYok)
             {
-                GostergeAyarla(gPazar, "—", $"pazar payı · {rv.AktifRakip} rakip", U.Soluk);
+                GostergeAyarla(gPazar, "—", Dil.F("pazar payı · {0} rakip", rv.AktifRakip), U.Soluk);
                 return;
             }
             float pay = rv.MarketShare, tr = rv.ShareTrend;
@@ -259,20 +259,20 @@ namespace KuryeTycoon
             // En büyük rakibi açık ara geçtiysen yeşil, başa başsa turuncu, gerideysen kırmızı
             Color renk = pay >= enbPay * 1.15f ? KasaRengi : pay >= enbPay * 0.8f ? Turuncu : U.Kotu;
             GostergeAyarla(gPazar, $"%{pay * 100f:0}" + (tr > 0.005f ? " ▲" : tr < -0.005f ? " ▼" : ""),
-                           enb != null ? $"pazar payı · {enb.kisa} %{enbPay * 100f:0}" : "pazar payı", renk);
+                           enb != null ? Dil.F("pazar payı · {0} %{1:0}", enb.kisa, enbPay * 100f) : Dil.L("pazar payı"), renk);
         }
 
         static string KisaGun(string gun)
         {
             switch (gun)
             {
-                case "Pazartesi": return "Pzt";
-                case "Salı": return "Sal";
-                case "Çarşamba": return "Çar";
-                case "Perşembe": return "Per";
-                case "Cuma": return "Cum";
-                case "Cumartesi": return "Cmt";
-                case "Pazar": return "Paz";
+                case "Pazartesi": return Dil.L("Pzt");
+                case "Salı": return Dil.L("Sal");
+                case "Çarşamba": return Dil.L("Çar");
+                case "Perşembe": return Dil.L("Per");
+                case "Cuma": return Dil.L("Cum");
+                case "Cumartesi": return Dil.L("Cmt");
+                case "Pazar": return Dil.L("Paz");
                 default: return string.IsNullOrEmpty(gun) || gun.Length <= 3 ? gun : gun.Substring(0, 3);
             }
         }
@@ -357,22 +357,22 @@ namespace KuryeTycoon
 
             // Acil olanlar üstte
             if (CrisisManager.OrdersBlocked)
-                DurumEkle("cokme", Icons.Kind.Warning, U.Kotu, "Uygulama çöktü", $"{CrisisManager.OutageMinutesLeft:0} dk daha sipariş gelmiyor");
+                DurumEkle("cokme", Icons.Kind.Warning, U.Kotu, Dil.L("Uygulama çöktü"), Dil.F("{0:0} dk daha sipariş gelmiyor", CrisisManager.OutageMinutesLeft));
             if (eco.taxDebt > 0)
-                DurumEkle("vergi", Icons.Kind.Warning, U.Kotu, $"Vergi borcu {Ft(eco.taxDebt)}", "Her gün %2 büyür · tıkla: Finans",
+                DurumEkle("vergi", Icons.Kind.Warning, U.Kotu, Dil.F("Vergi borcu {0}", Ft(eco.taxDebt)), Dil.L("Her gün %2 büyür · tıkla: Finans"),
                           () => { financePage = 0; SekmeyeGit(Tab.Finans); });
             if (CrisisManager.I != null)
             {
                 int i = 0;
                 foreach (var ce in CrisisManager.I.Effects)
-                    DurumEkle("kriz" + i++, Icons.Kind.Warning, Turuncu, ce.title, $"{CrisisManager.I.DaysLeft(ce)} gün daha", () => SekmeyeGit(Tab.Dukkanlar));
+                    DurumEkle("kriz" + i++, Icons.Kind.Warning, Turuncu, ce.title, Dil.F("{0} gün daha", CrisisManager.I.DaysLeft(ce)), () => SekmeyeGit(Tab.Dukkanlar));
             }
             var rv = RivalCompany.I;
             if (rv != null && rv.priceWarDays > 0 && rv.warDistrict > 0)
             {
                 var wo = rv.RakipAt(rv.warOwner);
-                DurumEkle("savas", Icons.Kind.Flag, U.Kotu, $"Fiyat savaşı: {(wo != null ? wo.ad : "rakip")}",
-                          $"{CityMap.DistrictNames[rv.warDistrict]} · {rv.priceWarDays} gün · oradaki siparişler −%{(1f - rv.warFactor) * 100f:0}",
+                DurumEkle("savas", Icons.Kind.Flag, U.Kotu, Dil.F("Fiyat savaşı: {0}", (wo != null ? wo.ad : "rakip")),
+                          Dil.F("{0} · {1} gün · oradaki siparişler −%{2:0}", CityMap.DistrictNames[rv.warDistrict], rv.priceWarDays, (1f - rv.warFactor) * 100f),
                           () => SekmeyeGit(Tab.Dukkanlar));
             }
             if (rv != null) RakipDurumlari(rv);
@@ -386,8 +386,8 @@ namespace KuryeTycoon
                 var n = loan.NextDue;
                 int gun = loan.DaysUntil(n);
                 Color r = gun <= 3 && eco.money < n.Remaining ? U.Kotu : gun <= 7 ? Turuncu : BilgiRengi;
-                DurumEkle("kredi", Icons.Kind.Wallet, r, $"Taksit {Ft(n.Remaining)} · {n.DueText}",
-                          $"{(gun <= 0 ? "bugün" : gun + " gün kaldı")} · kalan kredi {Ft(loan.Remaining)} · not {loan.Trust}/{loan.maxTrust}",
+                DurumEkle("kredi", Icons.Kind.Wallet, r, Dil.F("Taksit {0} · {1}", Ft(n.Remaining), n.DueText),
+                          Dil.F("{0} · kalan kredi {1} · not {2}/{3}", (gun <= 0 ? Dil.L("bugün") : gun + Dil.L(" gün kaldı")), Ft(loan.Remaining), loan.Trust, loan.maxTrust),
                           () => { financePage = 0; SekmeyeGit(Tab.Finans); });
             }
 
@@ -398,8 +398,8 @@ namespace KuryeTycoon
                 var fs = fat.Siradaki;
                 int fg = fat.KalanGun(fs);
                 Color fr = fg < 0 || (fg <= 1 && eco.FreeCash < fs.Kalan) ? U.Kotu : fg <= 2 ? Turuncu : BilgiRengi;
-                DurumEkle("fatura", Icons.Kind.Wallet, fr, fg < 0 ? $"Gecikmiş fatura {Ft(fs.Kalan)}" : $"Fatura {Ft(fs.Kalan)} · {fs.ad}",
-                          $"{(fg < 0 ? $"{-fg} gün gecikti, tahsilatçı kesiyor" : fg == 0 ? "bugün son gün" : fg + " gün kaldı")} · bu döngüde {fat.OdenenSayi} fatura · tecrübe +{fat.BekleyenTecrube} · tıkla: faturayı aç",
+                DurumEkle("fatura", Icons.Kind.Wallet, fr, fg < 0 ? Dil.F("Gecikmiş fatura {0}", Ft(fs.Kalan)) : Dil.F("Fatura {0} · {1}", Ft(fs.Kalan), fs.ad),
+                          Dil.F("{0} · bu döngüde {1} fatura · tecrübe +{2} · tıkla: faturayı aç", (fg < 0 ? Dil.F("{0} gün gecikti, tahsilatçı kesiyor", -fg) : fg == 0 ? Dil.L("bugün son gün") : fg + Dil.L(" gün kaldı")), fat.OdenenSayi, fat.BekleyenTecrube),
                           () => FaturaKagidiniAc());
             }
 
@@ -407,20 +407,20 @@ namespace KuryeTycoon
             var boost = CampaignManager.I != null ? CampaignManager.I.ActiveWindow : null;
             float wBoost = CampaignManager.I != null ? CampaignManager.I.WeatherBoostPercent : 0f;
             if (boost != null && boost.percent >= wBoost)
-                DurumEkle("boost", Icons.Kind.Bolt, Turuncu, $"Boost %{boost.percent * 100f:0}", $"{boost.TimeText} · kuryeler daha çok çevrimiçi olur",
+                DurumEkle("boost", Icons.Kind.Bolt, Turuncu, Dil.F("Boost %{0:0}", boost.percent * 100f), Dil.F("{0} · kuryeler daha çok çevrimiçi olur", boost.TimeText),
                           () => SekmeyeGit(Tab.Kampanyalar));
             else if (wBoost > 0f)
-                DurumEkle("boost", Icons.Kind.Bolt, Turuncu, $"Hava boostu %{wBoost * 100f:0}", "Kötü havada kuryelere ek ücret",
+                DurumEkle("boost", Icons.Kind.Bolt, Turuncu, Dil.F("Hava boostu %{0:0}", wBoost * 100f), Dil.L("Kötü havada kuryelere ek ücret"),
                           () => SekmeyeGit(Tab.Kampanyalar));
             var ce2 = CityEvents.I != null ? CityEvents.I.ActiveNow : null;
             if (ce2 != null)
             {
                 var etk = ce2;
-                DurumEkle("sehir", Icons.Kind.Calendar, BilgiRengi, etk.title, etk.TimeText + (etk.HasSpot ? " · tıkla: haritada göster" : ""),
+                DurumEkle("sehir", Icons.Kind.Calendar, BilgiRengi, etk.title, etk.TimeText + (etk.HasSpot ? Dil.L(" · tıkla: haritada göster") : ""),
                           etk.HasSpot ? (Action)(() => { if (MapCamera.I != null) MapCamera.I.FocusOn(etk.Spot, 0.7f); }) : null);
             }
             if (GameClock.I.NightFastActive && !GameClock.I.Paused)
-                DurumEkle("gece", Icons.Kind.Moon, new Color(0.55f, 0.6f, 1f), $"Gece hızlı · {GameClock.I.EffectiveSpeed:0}×", "Gece sipariş azken zaman hızlı akar");
+                DurumEkle("gece", Icons.Kind.Moon, new Color(0.55f, 0.6f, 1f), Dil.F("Gece hızlı · {0:0}×", GameClock.I.EffectiveSpeed), Dil.L("Gece sipariş azken zaman hızlı akar"));
 
             durumGoster.Clear();
             for (int i = 0; i < durumKullanilan; i++) durumGoster.Add(durumListe[i]);
@@ -471,8 +471,8 @@ namespace KuryeTycoon
             var map = CityMap.I;
             if (om == null || map == null) return;
             if (!om.autoAssign && om.Pending.Count > 0)
-                DurumEkle("elle", Icons.Kind.Orders, om.Pending.Count >= 3 ? U.Kotu : Turuncu, $"{om.Pending.Count} sipariş atama bekliyor",
-                          om.otoAtamaKilitli ? $"Elle atama: tıkla, kuryeye ver · otomatik atama: {om.OtoAtamaIlerleme}" : "Otomatik atama kapalı · tıkla: Siparişler",
+                DurumEkle("elle", Icons.Kind.Orders, om.Pending.Count >= 3 ? U.Kotu : Turuncu, Dil.F("{0} sipariş atama bekliyor", om.Pending.Count),
+                          om.otoAtamaKilitli ? Dil.F("Elle atama: tıkla, kuryeye ver · otomatik atama: {0}", om.OtoAtamaIlerleme) : Dil.L("Otomatik atama kapalı · tıkla: Siparişler"),
                           () => SekmeyeGit(Tab.Siparisler));
 
             // Yalnız kuryeler gerçekten yetişmiyorsa (yoğunluk) gizli. "Hesaplar dolu, başvuran bekliyor" oyunun başında neredeyse hep
@@ -491,8 +491,8 @@ namespace KuryeTycoon
                 if (en != null)
                 {
                     var hedef = en;
-                    DurumEkle("anlas", Icons.Kind.Shops, U.Iyi, say == 1 ? $"Dükkanla anlaş: {en.Name}" : $"{say} dükkanla anlaşabilirsin",
-                              $"Öneri: {en.Name} · komisyon %{en.Commission * 100f:0.#} · sözleşme {Ft(en.def.contractCost)} · tıkla: dükkan kartı",
+                    DurumEkle("anlas", Icons.Kind.Shops, U.Iyi, say == 1 ? Dil.F("Dükkanla anlaş: {0}", en.Name) : Dil.F("{0} dükkanla anlaşabilirsin", say),
+                              Dil.F("Öneri: {0} · komisyon %{1:0.#} · sözleşme {2} · tıkla: dükkan kartı", en.Name, en.Commission * 100f, Ft(en.def.contractCost)),
                               () => { DukkanKartiAc(hedef); if (MapCamera.I != null) MapCamera.I.FocusOn(hedef.tile, 0.7f); });
                 }
             }
@@ -505,12 +505,12 @@ namespace KuryeTycoon
                 var r = rv.RakipAt(ri);
                 long rb = rv.SatinAlmaBedeli(ri);
                 bool yeter = eco.FreeCash >= rb;
-                DurumEkle("satilik", Icons.Kind.Flag, yeter ? U.Iyi : Turuncu, $"{r.ad} satılık · {rv.SatilikKalanGun} gün",
-                          yeter ? $"{Ft(rb)} · satın alırsan şehirden çekilir, dükkanları sana geçer · tıkla: satın al"
-                                : $"{Ft(rb)} · harcanabilir {Ft(eco.FreeCash)} · eksik {Ft(rb - eco.FreeCash)}",
-                          yeter ? (System.Action)(() => AskConfirm($"{r.ad} satın al", $"{r.ad} {Ft(rb)} karşılığında satın alınsın mı? Şehirden çekilir; " +
-                                                   $"sözleşmesiz dükkanları sana geçer. Serbest kasan: {Ft(EconomyManager.I.FreeCash)}.",
-                                                   $"Evet, satın al ({Ft(rb)})", () => rv.SatinAl(ri)))
+                DurumEkle("satilik", Icons.Kind.Flag, yeter ? U.Iyi : Turuncu, Dil.F("{0} satılık · {1} gün", r.ad, rv.SatilikKalanGun),
+                          yeter ? Dil.F("{0} · satın alırsan şehirden çekilir, dükkanları sana geçer · tıkla: satın al", Ft(rb))
+                                : Dil.F("{0} · harcanabilir {1} · eksik {2}", Ft(rb), Ft(eco.FreeCash), Ft(rb - eco.FreeCash)),
+                          yeter ? (System.Action)(() => AskConfirm(Dil.F("{0} satın al", r.ad), Dil.F("{0} {1} karşılığında satın alınsın mı? Şehirden çekilir; ", r.ad, Ft(rb)) +
+                                                   Dil.F("sözleşmesiz dükkanları sana geçer. Serbest kasan: {0}.", Ft(EconomyManager.I.FreeCash)),
+                                                   Dil.F("Evet, satın al ({0})", Ft(rb)), () => rv.SatinAl(ri)))
                                 : null);
             }
 
@@ -519,11 +519,11 @@ namespace KuryeTycoon
                 int sonraki = map.UnlockLevel + 1;
                 long bedel = CityMap.BolgeBedeli(sonraki);
                 if (eco.FreeCash >= bedel)
-                    DurumEkle("bolge", Icons.Kind.Flag, U.Iyi, $"Yeni bölge açılabilir: {CityMap.DistrictNames[sonraki]}",
-                              $"{Ft(bedel)} · yeni dükkanlar ve müşteriler · harcanabilir {Ft(eco.FreeCash)} · tıkla: aç",
-                              () => AskConfirm("Yeni bölge aç", $"{CityMap.DistrictNames[sonraki]} {Ft(bedel)} karşılığında açılsın mı? " +
-                                               $"Serbest kasan: {Ft(EconomyManager.I.FreeCash)}. Bölge açmak geri alınamaz.",
-                                               $"Evet, aç ({Ft(bedel)})", () => map.TryUnlockNext()));
+                    DurumEkle("bolge", Icons.Kind.Flag, U.Iyi, Dil.F("Yeni bölge açılabilir: {0}", CityMap.DistrictNames[sonraki]),
+                              Dil.F("{0} · yeni dükkanlar ve müşteriler · harcanabilir {1} · tıkla: aç", Ft(bedel), Ft(eco.FreeCash)),
+                              () => AskConfirm(Dil.L("Yeni bölge aç"), Dil.F("{0} {1} karşılığında açılsın mı? ", CityMap.DistrictNames[sonraki], Ft(bedel)) +
+                                               Dil.F("Serbest kasan: {0}. Bölge açmak geri alınamaz.", Ft(EconomyManager.I.FreeCash)),
+                                               Dil.F("Evet, aç ({0})", Ft(bedel)), () => map.TryUnlockNext()));
             }
         }
 
@@ -538,9 +538,9 @@ namespace KuryeTycoon
             if (om != null && (om.IsBusy || om.yogunKacanToday >= 15))
             {
                 int toplam = om.yogunKacanToday + EconomyManager.I.Today.deliveries;
-                DurumEkle("yogun", Icons.Kind.Warning, om.IsBusy ? U.Kotu : Turuncu, "Yoğunluk: kuryeler yetişmiyor",
-                          $"Bugün {om.yogunKacanToday} müşteri vazgeçti (%{(toplam > 0 ? om.yogunKacanToday * 100f / toplam : 0f):0}) · itibar düşüyor · " +
-                          "teslimat alanı daraldı · çare: kurye, boost ya da biraz daha yüksek ücret",
+                DurumEkle("yogun", Icons.Kind.Warning, om.IsBusy ? U.Kotu : Turuncu, Dil.L("Yoğunluk: kuryeler yetişmiyor"),
+                          Dil.F("Bugün {0} müşteri vazgeçti (%{1:0}) · itibar düşüyor · ", om.yogunKacanToday, (toplam > 0 ? om.yogunKacanToday * 100f / toplam : 0f)) +
+                          Dil.L("teslimat alanı daraldı · çare: kurye, boost ya da biraz daha yüksek ücret"),
                           () => SekmeyeGit(Tab.Siparisler));
             }
 
@@ -559,15 +559,15 @@ namespace KuryeTycoon
             {
                 long bb = 0;
                 for (int b = map.UnlockLevel + 1; b <= bolge; b++) bb += CityMap.BolgeBedeli(b);
-                alt = $"Önce {CityMap.DistrictNames[bolge]} bölgesi ({Ft(bb)}), sonra {pd.levelNames[sonraki]} paketi ({Ft(paket)}) · harcanabilir {Ft(eco.FreeCash)}";
+                alt = Dil.F("Önce {0} bölgesi ({1}), sonra {2} paketi ({3}) · harcanabilir {4}", CityMap.DistrictNames[bolge], Ft(bb), pd.levelNames[sonraki], Ft(paket), Ft(eco.FreeCash));
             }
             else
             {
                 string kilit = up.LockReason(UpgradeKind.Platform);
-                alt = kilit.Length > 0 ? $"{pd.levelNames[sonraki]} paketi ({Ft(paket)}): {kilit}"
-                                       : $"{pd.levelNames[sonraki]} paketi {Ft(paket)} ({pd.effect(sonraki)}) · harcanabilir {Ft(eco.FreeCash)}";
+                alt = kilit.Length > 0 ? Dil.F("{0} paketi ({1}): {2}", pd.levelNames[sonraki], Ft(paket), kilit)
+                                       : Dil.F("{0} paketi {1} ({2}) · harcanabilir {3}", pd.levelNames[sonraki], Ft(paket), pd.effect(sonraki), Ft(eco.FreeCash));
             }
-            DurumEkle("hesap", Icons.Kind.Couriers, Turuncu, $"Kurye hesapları dolu · {ks.HesapBekleyen} kişi bekliyor", alt,
+            DurumEkle("hesap", Icons.Kind.Couriers, Turuncu, Dil.F("Kurye hesapları dolu · {0} kişi bekliyor", ks.HesapBekleyen), alt,
                       () => SekmeyeGit(bolgeLazim ? Tab.Dukkanlar : Tab.Gelistirmeler));
         }
 
@@ -580,9 +580,9 @@ namespace KuryeTycoon
             int sev = rv.TehditSeviyesi;
             if (sev >= 1)
                 DurumEkle("tehdit", Icons.Kind.Flag, sev >= 2 ? U.Kotu : Turuncu,
-                          sev >= 2 ? "Rakipler saldırıda" : "Rakipler tetikte",
-                          $"Pazar payın %{rv.MarketShare * 100f:0} (eşik %{(sev >= 2 ? rv.TehditEsigi2 : rv.TehditEsigi1) * 100f:0}) · " +
-                          (sev >= 2 ? "sık hamle, yatırım, kurye ve münhasır dükkan teklifleri" : "hamleler sıklaşır, yatırım ararlar"),
+                          sev >= 2 ? Dil.L("Rakipler saldırıda") : Dil.L("Rakipler tetikte"),
+                          Dil.F("Pazar payın %{0:0} (eşik %{1:0}) · ", rv.MarketShare * 100f, (sev >= 2 ? rv.TehditEsigi2 : rv.TehditEsigi1) * 100f) +
+                          (sev >= 2 ? Dil.L("sık hamle, yatırım, kurye ve münhasır dükkan teklifleri") : Dil.L("hamleler sıklaşır, yatırım ararlar")),
                           () => SekmeyeGit(Tab.Dukkanlar));
             int bugun = GameClock.I.Day;
             for (int i = 0; i < rv.Tehditler.Count; i++)
@@ -591,26 +591,26 @@ namespace KuryeTycoon
                 var r = rv.RakipAt(t.rakip);
                 if (r == null || r.satinAlindi) continue;
                 int kalan = t.gun - bugun;
-                string ne = kalan <= 0 ? "bu gece" : kalan == 1 ? "yarın" : $"{kalan} gün içinde";
+                string ne = kalan <= 0 ? Dil.L("bu gece") : kalan == 1 ? Dil.L("yarın") : Dil.F("{0} gün içinde", kalan);
                 switch (t.Tur)
                 {
                     case TehditTur.Dukkan:
                         var s = rv.TehditDukkani(t);
                         if (s == null) break;
-                        DurumEkle("th" + i, Icons.Kind.Shops, Turuncu, $"{r.kisa}: {s.Name} dükkanına teklif",
-                                  $"{ne} · memnuniyet {s.satisfaction:0}/100 · " +
-                                  (s.exclusive ? "münhasır ama rakipler saldırıda, bu da hedef" : "münhasırlık önerirsen geri çekilir"),
+                        DurumEkle("th" + i, Icons.Kind.Shops, Turuncu, Dil.F("{0}: {1} dükkanına teklif", r.kisa, s.Name),
+                                  Dil.F("{0} · memnuniyet {1:0}/100 · ", ne, s.satisfaction) +
+                                  (s.exclusive ? Dil.L("münhasır ama rakipler saldırıda, bu da hedef") : Dil.L("münhasırlık önerirsen geri çekilir")),
                                   () => SekmeyeGit(Tab.Dukkanlar));
                         break;
                     case TehditTur.Kurye:
                         string adlar = t.kuryeler.Count <= 3 ? string.Join(", ", t.kuryeler)
                                      : string.Join(", ", t.kuryeler.GetRange(0, 3)) + $" +{t.kuryeler.Count - 3}";
-                        DurumEkle("th" + i, Icons.Kind.Couriers, Turuncu, $"{r.kisa}: {t.kuryeler.Count} kuryene teklif",
-                                  $"{ne} · {adlar} · morali yüksek olan kalır", () => SekmeyeGit(Tab.Kuryeler));
+                        DurumEkle("th" + i, Icons.Kind.Couriers, Turuncu, Dil.F("{0}: {1} kuryene teklif", r.kisa, t.kuryeler.Count),
+                                  Dil.F("{0} · {1} · morali yüksek olan kalır", ne, adlar), () => SekmeyeGit(Tab.Kuryeler));
                         break;
                     case TehditTur.FiyatSavasi:
-                        DurumEkle("th" + i, Icons.Kind.Flag, U.Kotu, $"{r.kisa}: fiyat savaşı hazırlığı",
-                                  $"{CityMap.DistrictNames[Mathf.Clamp(t.bolge, 0, CityMap.DistrictNames.Length - 1)]} · {ne} başlıyor",
+                        DurumEkle("th" + i, Icons.Kind.Flag, U.Kotu, Dil.F("{0}: fiyat savaşı hazırlığı", r.kisa),
+                                  Dil.F("{0} · {1} başlıyor", CityMap.DistrictNames[Mathf.Clamp(t.bolge, 0, CityMap.DistrictNames.Length - 1)], ne),
                                   () => SekmeyeGit(Tab.Dukkanlar));
                         break;
                 }
@@ -620,8 +620,8 @@ namespace KuryeTycoon
                 var r = rv.Rakipler[i];
                 int gecen = bugun - r.yatirimGunu;
                 if (r.satinAlindi || gecen < 0 || gecen >= 21) continue;
-                DurumEkle("yatirim" + i, Icons.Kind.Coins, Turuncu, $"{r.ad} yatırım aldı",
-                          $"{21 - gecen} gün daha hızla büyüyor: kurye alıyor, hizmetini iyileştiriyor", () => SekmeyeGit(Tab.Dukkanlar));
+                DurumEkle("yatirim" + i, Icons.Kind.Coins, Turuncu, Dil.F("{0} yatırım aldı", r.ad),
+                          Dil.F("{0} gün daha hızla büyüyor: kurye alıyor, hizmetini iyileştiriyor", 21 - gecen), () => SekmeyeGit(Tab.Dukkanlar));
             }
         }
     }

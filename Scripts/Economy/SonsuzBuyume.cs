@@ -78,21 +78,21 @@ namespace KuryeTycoon
             long b = Bedel(s);
             if (EconomyManager.I.FreeCash < b)
             {
-                if (!sessiz) EventManager.I.Notify($"{s.Name} ortaklık seviyesi için serbest kasa yetmiyor ({GameData.Ft(b)}).");
+                if (!sessiz) EventManager.I.Notify(Dil.F("{0} ortaklık seviyesi için serbest kasa yetmiyor ({1}).", s.Name, GameData.Ft(b)));
                 return false;
             }
-            if (!EconomyManager.I.TrySpendYatirim(b, $"Dükkan ortaklığı: {s.Name} → {s.seviye + 1}. seviye", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(b, Dil.F("Dükkan ortaklığı: {0} → {1}. seviye", s.Name, s.seviye + 1), ExpenseCategory.Gelistirme)) return false;
             int eskiDonum = DonumSayisi(s.seviye);
             s.seviye++;
             Telemetry.Add("Dükkan seviyesi");
             if (DonumSayisi(s.seviye) > eskiDonum)
             {
                 Telemetry.Add("Dükkan dönüm noktası");
-                EventManager.I.Notify($"{s.Name} {s.seviye}. ortaklık seviyesine ulaştı: siparişleri ×{DonumCarpani:0.#} (toplam ×{Carpan(s.seviye):0.0}). " +
-                                      $"Sonraki dönüm noktası {SonrakiDonum(s.seviye)}. seviye.");
+                EventManager.I.Notify(Dil.F("{0} {1}. ortaklık seviyesine ulaştı: siparişleri ×{2:0.#} (toplam ×{3:0.0}). ", s.Name, s.seviye, DonumCarpani, Carpan(s.seviye)) +
+                                      Dil.F("Sonraki dönüm noktası {0}. seviye.", SonrakiDonum(s.seviye)));
             }
             else if (!sessiz)
-                EventManager.I.NotifyQuiet($"{s.Name} ortaklık seviyesi {s.seviye} (sipariş ×{Carpan(s.seviye):0.00}).");
+                EventManager.I.NotifyQuiet(Dil.F("{0} ortaklık seviyesi {1} (sipariş ×{2:0.00}).", s.Name, s.seviye, Carpan(s.seviye)));
             return true;
         }
 
@@ -127,10 +127,10 @@ namespace KuryeTycoon
         }
 
         public static string Aciklama =>
-            "Dükkana ortak yatırım: uygulamada öne çıkarma, profesyonel menü fotoğrafları, paketleme malzemesi, ikinci sipariş tableti ve " +
-            $"hazırlık hattı. Her seviye siparişi +%{SeviyeBasiTalep * 100f:0} artırır; {string.Join(", ", Donumler)}. seviyelerde " +
-            $"(sonra her {DonumSonrasiAralik} seviyede) siparişler ×{DonumCarpani:0.#} olur. Bedel her seviyede ×{BedelBuyume:0.00} büyür. " +
-            "Seviye sınırı yok; artan sipariş daha çok kurye ister.";
+            Dil.L("Dükkana ortak yatırım: uygulamada öne çıkarma, profesyonel menü fotoğrafları, paketleme malzemesi, ikinci sipariş tableti ve ") +
+            Dil.F("hazırlık hattı. Her seviye siparişi +%{0:0} artırır; {1}. seviyelerde ", SeviyeBasiTalep * 100f, string.Join(", ", Donumler)) +
+            Dil.F("(sonra her {0} seviyede) siparişler ×{1:0.#} olur. Bedel her seviyede ×{2:0.00} büyür. ", DonumSonrasiAralik, DonumCarpani, BedelBuyume) +
+            Dil.L("Seviye sınırı yok; artan sipariş daha çok kurye ister.");
     }
 
     /// <summary>
@@ -169,8 +169,8 @@ namespace KuryeTycoon
         public static string Kilit(int bolge)
         {
             if (!Acik)
-                return $"önce kurye platformu paketi: {UpgradeManager.Def(UpgradeKind.Platform).levelNames[GerekenPlatform]} (100 kurye hesabı)";
-            if (CityMap.I == null || bolge < 1 || bolge > CityMap.I.UnlockLevel) return "önce bölgeyi aç";
+                return Dil.F("önce kurye platformu paketi: {0} (100 kurye hesabı)", UpgradeManager.Def(UpgradeKind.Platform).levelNames[GerekenPlatform]);
+            if (CityMap.I == null || bolge < 1 || bolge > CityMap.I.UnlockLevel) return Dil.L("önce bölgeyi aç");
             return "";
         }
 
@@ -189,12 +189,12 @@ namespace KuryeTycoon
             if (Kilit(bolge).Length > 0 || EconomyManager.I == null) return false;
             long b = Bedel;
             string ad = CityMap.DistrictNames[bolge];
-            if (!EconomyManager.I.TrySpendYatirim(b, $"Filo merkezi: {ad} → {seviye[bolge] + 1}. seviye", ExpenseCategory.Gelistirme)) return false;
+            if (!EconomyManager.I.TrySpendYatirim(b, Dil.F("Filo merkezi: {0} → {1}. seviye", ad, seviye[bolge] + 1), ExpenseCategory.Gelistirme)) return false;
             seviye[bolge]++;
             Telemetry.Add("Filo merkezi");
             if (!sessiz)
-                EventManager.I.Notify($"{ad} filo merkezi {seviye[bolge]}. seviyede: +{HesapPerSeviye} kurye hesabı (toplam kurye sınırı " +
-                                      $"{UpgradeManager.I.CourierCap}). Günlük kira {GameData.Ft(GunlukGider)}.");
+                EventManager.I.Notify(Dil.F("{0} filo merkezi {1}. seviyede: +{2} kurye hesabı (toplam kurye sınırı ", ad, seviye[bolge], HesapPerSeviye) +
+                                      Dil.F("{0}). Günlük kira {1}.", UpgradeManager.I.CourierCap, GameData.Ft(GunlukGider)));
             return true;
         }
 
@@ -208,8 +208,8 @@ namespace KuryeTycoon
         }
 
         public static string Aciklama =>
-            "Büyük şehir paketinden (100 kurye hesabı) sonra her bölgede bir filo merkezi kurabilirsin: kuryelerin kaydının yapıldığı, " +
-            $"ekipman aldığı, vardiya planlanan bir bina. Her seviye +{HesapPerSeviye} kurye hesabı, günlük kirası {GameData.Ft(SeviyeGunlukGider)}. " +
-            $"Bedel bütün merkezlerin toplam seviyesiyle ×{BedelBuyume:0.00} büyür. Sınır yok.";
+            Dil.L("Büyük şehir paketinden (100 kurye hesabı) sonra her bölgede bir filo merkezi kurabilirsin: kuryelerin kaydının yapıldığı, ") +
+            Dil.F("ekipman aldığı, vardiya planlanan bir bina. Her seviye +{0} kurye hesabı, günlük kirası {1}. ", HesapPerSeviye, GameData.Ft(SeviyeGunlukGider)) +
+            Dil.F("Bedel bütün merkezlerin toplam seviyesiyle ×{0:0.00} büyür. Sınır yok.", BedelBuyume);
     }
 }

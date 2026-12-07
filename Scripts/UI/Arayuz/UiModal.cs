@@ -43,7 +43,7 @@ namespace KuryeTycoon
             // u88: masa görünümlü olaylar (gün sonu, kart seçimi, kâğıt fatura, iflas) olay kartı yerine tam ekran çizilir
             bool masa = false;
             try { masa = MasaYenile(agir); }
-            catch (System.Exception ex) { UiHata("masa ekranı", ex); }
+            catch (System.Exception ex) { UiHata(Dil.L("masa ekranı"), ex); }
             bool olayKartta = tur == UiModalTur.Olay && !masa;
             U.Goster(modalPerde, tur == UiModalTur.Menu || tur == UiModalTur.Onay || olayKartta);
             U.Goster(olayKart, olayKartta);
@@ -67,18 +67,20 @@ namespace KuryeTycoon
         static string V2OlaySimgesi(string baslik)
         {
             string m = (baslik ?? "").ToLowerInvariant();
-            if (m.Contains("hoş geldin")) return "sirket";
-            if (m.Contains("atama") || m.Contains("sipariş")) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
-            if (m.Contains("fatura") || m.Contains("tahsilat") || m.Contains("haciz") || m.Contains("borç") || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
-            if (m.Contains("iflas") || m.Contains("sil") || m.Contains("emin") || m.Contains("kov") || m.Contains("sat")) return "bil_uyari";
-            if (m.Contains("kilometre") || m.Contains("rekor") || m.Contains("tebrik") || m.Contains("ödül") || m.Contains("başarım")) return "bil_kupa";
-            if (m.Contains("rapor") || m.Contains("hafta") || m.Contains("gün sonu") || m.Contains("ay sonu")) return "takvim";
-            if (m.Contains("hava") || m.Contains("fırtına") || m.Contains("kar ")) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";
-            if (m.Contains("kurye") || m.Contains("ekip")) return "ekip";
-            if (m.Contains("dükkân") || m.Contains("dükkan") || m.Contains("sözleşme") || m.Contains("market")) return "isletme";
-            if (m.Contains("rakip")) return "pazar";
-            if (m.Contains("mesaj") || m.Contains("yorum")) return "mesaj";
-            if (m.Contains("boost")) return "boost";
+            bool V(string anahtar) { foreach (var x in Dil.Sozcukler(anahtar)) if (m.Contains(x)) return true; return false; }
+            // u165: sözcük listeleri dil tablosundan (her dilde başlıkta geçen kökler)
+            if (V("§simge-şirket: hoş geldin")) return "sirket";
+            if (V("§simge-sipariş: atama|sipariş")) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
+            if (V("§simge-fatura: fatura|tahsilat|haciz|borç|kredi|vergi|ceza")) return "fatura";
+            if (V("§simge-uyarı: iflas|sil|emin|kov|sat")) return "bil_uyari";
+            if (V("§simge-kupa: kilometre|rekor|tebrik|ödül|başarım")) return "bil_kupa";
+            if (V("§simge-takvim: rapor|hafta|gün sonu|ay sonu")) return "takvim";
+            if (V("§simge-hava: hava|fırtına|kar ")) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";
+            if (V("§simge-ekip: kurye|ekip")) return "ekip";
+            if (V("§simge-işletme: dükkân|dükkan|sözleşme|market")) return "isletme";
+            if (V("§simge-pazar: rakip")) return "pazar";
+            if (V("§simge-mesaj: mesaj|yorum")) return "mesaj";
+            if (V("§boost: boost")) return "boost";
             return "dikkat";
         }
 
@@ -163,8 +165,9 @@ namespace KuryeTycoon
             {
                 // u139: "(gelir, gider, kasa)" yalnız raporlarda doğru; öbür kartlarda düz "Ayrıntılar"
                 string bl = (ev.title ?? "").ToLowerInvariant();
-                bool rapor = bl.Contains("rapor") || bl.Contains("gün sonu") || bl.Contains("hafta") || bl.Contains("ay sonu") || bl.Contains("yıl sonu");
-                var ay = U.Dugme(icerik, olayAyrintiAcik ? "Ayrıntıları gizle ▲" : rapor ? "Ayrıntılar (gelir, gider, kasa) ▼" : "Ayrıntılar ▼",
+                bool rapor = false;
+                foreach (var x in Dil.Sozcukler("§rapor-başlığı: rapor|gün sonu|hafta|ay sonu|yıl sonu")) rapor |= bl.Contains(x);   // u165
+                var ay = U.Dugme(icerik, olayAyrintiAcik ? Dil.L("Ayrıntıları gizle ▲") : rapor ? Dil.L("Ayrıntılar (gelir, gider, kasa) ▼") : Dil.L("Ayrıntılar ▼"),
                                  () => olayAyrintiAcik = !olayAyrintiAcik, "kucuk-dg", "olay-ayrinti");
                 ay.style.alignSelf = Align.FlexStart;
             }
@@ -196,10 +199,10 @@ namespace KuryeTycoon
         {
             var menuBas = U.Gecirgen(menuKart, "satir", "modal-bas");
             V2Simge(menuBas, "ayarlar", "modal-3d", "v2-yalniz");
-            U.Kalin(menuBas, "Menü", "modal-baslik");
-            U.Yazi(menuKart, "Oyun duraklatıldı. Esc ile kapanır.", "kucuk", "soluk");
+            U.Kalin(menuBas, Dil.L("Menü"), "modal-baslik");
+            U.Yazi(menuKart, Dil.L("Oyun duraklatıldı. Esc ile kapanır."), "kucuk", "soluk");
 
-            var devam = U.Dugme(menuKart, "Devam et", () => deferred = () => SetPauseMenu(false), "modal-dg");
+            var devam = U.Dugme(menuKart, Dil.L("Devam et"), () => deferred = () => SetPauseMenu(false), "modal-dg");
             devam.style.marginTop = 12;
             VurguDugme(devam);
 
@@ -207,12 +210,12 @@ namespace KuryeTycoon
             menuKaydet = U.Dugme(menuKayitBolum, "", () => { var s = SaveSystem.I; if (s != null) deferred = () => { s.Save(false); menuIlkKez = true; }; }, "modal-dg");
             var yr = U.Gecirgen(menuKayitBolum, "satir");
             yr.style.marginTop = 6;
-            U.Yazi(yr, "Başka yuvaya kaydet:", "kucuk", "soluk").style.width = 140;
+            U.Yazi(yr, Dil.L("Başka yuvaya kaydet:"), "kucuk", "soluk").style.width = 140;
             menuYuvalar = U.Gecirgen(yr, "satir");
             menuYuvalar.style.flexGrow = 1;
             menuKayitYazi = U.Yazi(menuKayitBolum, "", "kucuk", "soluk");
             menuKayitYazi.style.marginTop = 8;
-            menuOtomatik = U.OnayEkle(menuKayitBolum, "Her gece otomatik kaydet",
+            menuOtomatik = U.OnayEkle(menuKayitBolum, Dil.L("Her gece otomatik kaydet"),
                 () => SaveSystem.I != null && SaveSystem.I.autoSave, v => { if (SaveSystem.I != null) SaveSystem.I.autoSave = v; });
             menuOtomatik.kok.style.marginTop = 8;
 
@@ -220,22 +223,22 @@ namespace KuryeTycoon
             ayrac.style.marginTop = 8;
             ayrac.style.marginBottom = 4;
 
-            menuAnaDugme = U.Dugme(menuKart, "Ana menüye dön", () => deferred = () => { confirmMainMenu = true; menuIlkKez = true; }, "modal-dg");
+            menuAnaDugme = U.Dugme(menuKart, Dil.L("Ana menüye dön"), () => deferred = () => { confirmMainMenu = true; menuIlkKez = true; }, "modal-dg");
             menuAnaOnay = U.Gecirgen(menuKart, "kolon");
             menuAnaOnay.style.marginTop = 6;
-            U.Yazi(menuAnaOnay, "Son kayıttan sonraki ilerleme kaybolur. Emin misin?", "kucuk", "uyari-renk");
+            U.Yazi(menuAnaOnay, Dil.L("Son kayıttan sonraki ilerleme kaybolur. Emin misin?"), "kucuk", "uyari-renk");
             var ao = U.Gecirgen(menuAnaOnay, "satir");
             ao.style.marginTop = 6;
-            var evet = U.Dugme(ao, "Evet, ana menüye dön", () => deferred = () => { SetPauseMenu(false); GameBootstrap.Restart(); }, "genis", "ilk", "tehlike");
+            var evet = U.Dugme(ao, Dil.L("Evet, ana menüye dön"), () => deferred = () => { SetPauseMenu(false); GameBootstrap.Restart(); }, "genis", "ilk", "tehlike");
             evet.style.height = 32;
-            U.Dugme(ao, "Vazgeç", () => deferred = () => { confirmMainMenu = false; menuIlkKez = true; }, "genis").style.height = 32;
+            U.Dugme(ao, Dil.L("Vazgeç"), () => deferred = () => { confirmMainMenu = false; menuIlkKez = true; }, "genis").style.height = 32;
 
-            menuKaydetCik = U.Dugme(menuKart, "Kaydet ve çık", () =>
+            menuKaydetCik = U.Dugme(menuKart, Dil.L("Kaydet ve çık"), () =>
             {
                 var s = SaveSystem.I;
                 if (s != null) deferred = () => { if (s.Save(false)) QuitGame(); };
             }, "modal-dg");
-            U.Dugme(menuKart, "Kaydetmeden çık", () => deferred = QuitGame, "modal-dg");
+            U.Dugme(menuKart, Dil.L("Kaydetmeden çık"), () => deferred = QuitGame, "modal-dg");
         }
 
         void MenuKartYenile()
@@ -249,10 +252,10 @@ namespace KuryeTycoon
             if (save == null) return;
 
             bool kaydedilir = SaveSystem.CanSaveNow;
-            menuKaydet.text = $"Kaydet ({SaveSystem.Slot + 1}. yuva)";
+            menuKaydet.text = Dil.F("Kaydet ({0}. yuva)", SaveSystem.Slot + 1);
             menuKaydet.SetEnabled(kaydedilir);
             menuKaydetCik.SetEnabled(kaydedilir);
-            U.Metin(menuKayitYazi, string.IsNullOrEmpty(save.LastSaveText) ? "Bu oturumda henüz kaydedilmedi." : $"Son kayıt: {save.LastSaveText}");
+            U.Metin(menuKayitYazi, string.IsNullOrEmpty(save.LastSaveText) ? Dil.L("Bu oturumda henüz kaydedilmedi.") : Dil.F("Son kayıt: {0}", save.LastSaveText));
             menuOtomatik.Yenile();
 
             // Diğer yuvalar: dolu olanlar "üstüne yaz" der
@@ -269,7 +272,7 @@ namespace KuryeTycoon
                 if (i == SaveSystem.Slot) continue;
                 int slot = i;
                 bool dolu = SaveSystem.SlotHasSave(i);
-                var b = U.Dugme(menuYuvalar, $"{i + 1}" + (dolu ? " (üstüne yaz)" : ""), () => deferred = () =>
+                var b = U.Dugme(menuYuvalar, $"{i + 1}" + (dolu ? Dil.L(" (üstüne yaz)") : ""), () => deferred = () =>
                 {
                     Tecrube.YuvayaKopyala(slot);   // u98: şirket hangi yuvaya giderse tecrübesi de onunla gider
                     SaveSystem.Slot = slot;
@@ -301,7 +304,7 @@ namespace KuryeTycoon
             satir.style.marginTop = 16;
             onayEvet = U.Dugme(satir, "", AcceptConfirm, "genis", "ilk", "modal-dg");
             VurguDugme(onayEvet);
-            U.Dugme(satir, "Vazgeç", () => deferred = CloseConfirm, "genis", "modal-dg");
+            U.Dugme(satir, Dil.L("Vazgeç"), () => deferred = CloseConfirm, "genis", "modal-dg");
         }
 
         void OnayKartYenile()

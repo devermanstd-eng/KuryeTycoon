@@ -27,7 +27,7 @@ namespace KuryeTycoon
             get
             {
                 int t = EconomyManager.I != null ? EconomyManager.I.Year.deliveries : 0;
-                return $"{Mathf.Min(t, OtoAtamaTeslim)} / {OtoAtamaTeslim} teslimat ya da {Mathf.Min(KuryeSayisiKurucuHaric, OtoAtamaKurye)} / {OtoAtamaKurye} kurye";
+                return Dil.F("{0} / {1} teslimat ya da {2} / {3} kurye", Mathf.Min(t, OtoAtamaTeslim), OtoAtamaTeslim, Mathf.Min(KuryeSayisiKurucuHaric, OtoAtamaKurye), OtoAtamaKurye);
             }
         }
 
@@ -54,13 +54,13 @@ namespace KuryeTycoon
         public void OtoAtamaKarti()
         {
             if (EventManager.I == null) return;
-            EventManager.I.Push(new GameEvent("Otomatik atama açıldı",
-                "Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n" +
-                "Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde " +
-                "\"Otomatik atama\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir.")
-                .Ozet("Durum", "kilit açıldı", 1)
-                .Add("Otomatik atamayı aç", () => autoAssign = true)
-                .Add("Şimdilik elle devam", null));
+            EventManager.I.Push(new GameEvent(Dil.L("Otomatik atama açıldı"),
+                Dil.L("Siparişleri kuryelere kendin dağıtmayı öğrendin: hangi kurye boşta, hangisi yakın, nakit limiti, araç menzili ve ağırlık.\n") +
+                Dil.L("Artık bunu yazılıma bırakabilirsin: otomatik atama her yeni siparişi en uygun kuryeye teklif eder (Siparişler penceresinde ") +
+                Dil.L("\"Otomatik atama\" anahtarı; istediğin zaman kapatıp elle dönebilirsin). Akıllı atama (toplu teslimat, yoğunluk) Gelişim'de Dispatcher yazılımıyla gelir."))
+                .Ozet(Dil.L("Durum"), Dil.L("kilit açıldı"), 1)
+                .Add(Dil.L("Otomatik atamayı aç"), () => autoAssign = true)
+                .Add(Dil.L("Şimdilik elle devam"), null));
         }
         public bool prioritizeProfit = false;
 
@@ -102,6 +102,15 @@ namespace KuryeTycoon
         static string Ft(long v) => GameData.Ft(v);
 
         void Awake() { I = this; }
+
+        /// <summary>u165: müşteri notu "kapıya bırakın" türündense temassız teslimat. Sözcükler dil tablosundan (§ satırı); notlar çevrilmiş gelir.</summary>
+        static bool NotTemassiz(string not)
+        {
+            if (string.IsNullOrEmpty(not)) return false;
+            string m = not.ToLowerInvariant();
+            foreach (var x in Dil.Sozcukler("§not-temassız: bırakın|leave it|leave at")) if (m.Contains(x)) return true;
+            return false;
+        }
 
         bool eczaneUyarildiBugun;
 
@@ -306,7 +315,7 @@ namespace KuryeTycoon
                 if (!solved && Random.value < 0.75f)
                 {
                     solved = true;
-                    EventManager.I.Notify($"{c.ShortName} müşteriye kendisi ulaştı ve doğru adresi öğrendi (#{o.id}).");
+                    EventManager.I.Notify(Dil.F("{0} müşteriye kendisi ulaştı ve doğru adresi öğrendi (#{1}).", c.ShortName, o.id));
                 }
                 if (solved)
                 {
@@ -333,7 +342,7 @@ namespace KuryeTycoon
             {
                 if (!o.sahte && Random.value < 0.7f)   // şaka siparişinde kimse gelmez
                 {
-                    EventManager.I.NotifyQuiet($"#{o.id} müşterisi birkaç dakika sonra geldi, sipariş teslim edildi.");
+                    EventManager.I.NotifyQuiet(Dil.F("#{0} müşterisi birkaç dakika sonra geldi, sipariş teslim edildi.", o.id));
                     c.DeliverHere();
                     return;
                 }
@@ -366,8 +375,8 @@ namespace KuryeTycoon
             if (History.Count > 50) History.RemoveAt(History.Count - 1);
             CampaignManager.I.OnDelivered(c);
             if (o.sahte) { Dolandiricilik.SahteSonuc(o, c); return; }
-            EventManager.I.Notify($"#{o.id} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {c.ShortName}'da kaldı " +
-                                  "(müşteri ücreti ödedi, yemek kuryenin oldu).");
+            EventManager.I.Notify(Dil.F("#{0} müşterisine hiçbir şekilde ulaşılamadı. Sipariş {1}'da kaldı ", o.id, c.ShortName) +
+                                  Dil.L("(müşteri ücreti ödedi, yemek kuryenin oldu)."));
         }
 
         /// <summary>
@@ -482,8 +491,8 @@ namespace KuryeTycoon
                 if (!eczaneUyarildiBugun)
                 {
                     eczaneUyarildiBugun = true;
-                    EventManager.I.Notify($"{shop.Name}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. " +
-                                          "Kuryeler > kart > Eğitim: \"İlaç teslimatı sertifikası\".");
+                    EventManager.I.Notify(Dil.F("{0}'dan sipariş geldi ama çevrimiçi ilaç sertifikalı kurye yok, alınamadı. ", shop.Name) +
+                                          Dil.L("Kuryeler > kart > Eğitim: \"İlaç teslimatı sertifikası\"."));
                 }
                 return;
             }
@@ -497,8 +506,8 @@ namespace KuryeTycoon
                 {
                     heavyWarnedToday = true;
                     EventManager.I.Notify(kg >= GameData.HeavyKg
-                        ? $"{shop.Name}'dan {GameData.KgText(kg)} ağır sipariş geldi ama arabalı kuryen yok, alınamadı."
-                        : $"{shop.Name}'dan {GameData.KgText(kg)} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.");
+                        ? Dil.F("{0}'dan {1} ağır sipariş geldi ama arabalı kuryen yok, alınamadı.", shop.Name, GameData.KgText(kg))
+                        : Dil.F("{0}'dan {1} sipariş geldi ama taşıyabilecek kurye yok, alınamadı.", shop.Name, GameData.KgText(kg)));
                 }
                 return;
             }
@@ -514,8 +523,8 @@ namespace KuryeTycoon
                 if (!menzilWarnedToday)
                 {
                     menzilWarnedToday = true;
-                    EventManager.I.Notify($"{shop.Name}'dan {GameData.KmText(dist)} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok " +
-                                          $"({GameData.MenzilIcinArac(dist)} gerekli), kaçtı. İtibar biraz düştü. Menzil: {GameData.MenzilOzeti()}.");
+                    EventManager.I.Notify(Dil.F("{0}'dan {1} uzaklığa sipariş geldi ama bu mesafeye giden kuryen yok ", shop.Name, GameData.KmText(dist)) +
+                                          Dil.F("({0} gerekli), kaçtı. İtibar biraz düştü. Menzil: {1}.", GameData.MenzilIcinArac(dist), GameData.MenzilOzeti()));
                 }
                 return;
             }
@@ -587,8 +596,8 @@ namespace KuryeTycoon
                 o.cashPay = false;
             }
             // Temassız teslimat: kartla ödenen siparişlerin ~%22'si (not "kapıya bırakın" diyorsa her zaman)
-            o.noContact = !o.cashPay && !o.eczane && (Random.value < 0.22f || o.customerNote.Contains("bırakın") || o.noteTranslation.Contains("bırakın"));
-            if (o.eczane) { o.customerNote = "Kimlik/PIN ile teslim: kapıda bekleyin."; o.noteTranslation = ""; }
+            o.noContact = !o.cashPay && !o.eczane && (Random.value < 0.22f || NotTemassiz(o.customerNote) || NotTemassiz(o.noteTranslation));
+            if (o.eczane) { o.customerNote = Dil.L("Kimlik/PIN ile teslim: kapıda bekleyin."); o.noteTranslation = ""; }
             // Paket dolabı: müşteri siparişi mahalledeki dolaptan alır (kat, asansör, kapı kodu, evde yok derdi yok)
             if (!o.cashPay && !o.eczane && UpgradeManager.I != null && Random.value < UpgradeManager.I.DolapOrani)
             {
@@ -600,7 +609,7 @@ namespace KuryeTycoon
                 o.codeMissing = false;
                 o.doorCode = null;
                 o.addressIssue = AddressIssue.Yok;
-                o.customerNote = "Paket dolabına bırakın.";
+                o.customerNote = Dil.L("Paket dolabına bırakın.");
                 o.noteTranslation = "";
             }
             Dolandiricilik.SiparisOlustu(o);   // şaka siparişi mi (adreste kimse yok)
@@ -619,7 +628,7 @@ namespace KuryeTycoon
                 else if (hz.EkspresSecer(o, o.readyAt - now)) hz.EkspresUygula(o);
             }
             OzelSiparisler.Uygula(o);   // u80: fatura döngüsünün özel sipariş türleri (acil, VIP, ünlü, altın...)
-            o.marker = SpriteFactory.Create($"Müşteri #{o.id}", markerRoot, true,
+            o.marker = SpriteFactory.Create(Dil.F("Müşteri #{0}", o.id), markerRoot, true,
                 o.ozelTur >= 0 ? OzelSiparisler.Renk : o.IsHeavy ? new Color(0.75f, 0.35f, 1f) : new Color(1f, 0.6f, 0.2f),
                 CityMap.ToWorld(custTile), o.IsHeavy ? 0.6f : 0.45f, 15); // 3D binaların üstünde görünsün
 
@@ -669,8 +678,8 @@ namespace KuryeTycoon
                 if (rejected) cancelledRejectedToday++;
                 Itibar.Iptal(1f);   // müşteri 1 yıldız vermiş sayılır
                 IptalBildir(rejected
-                    ? $"#{o.id} ({o.shop.Name}) iptal oldu: kuryeler teklifi gördü ama kabul etmedi. İtibar düştü."
-                    : $"#{o.id} ({o.shop.Name}) kurye bulunamadığı için iptal oldu. İtibar düştü.");
+                    ? Dil.F("#{0} ({1}) iptal oldu: kuryeler teklifi gördü ama kabul etmedi. İtibar düştü.", o.id, o.shop.Name)
+                    : Dil.F("#{0} ({1}) kurye bulunamadığı için iptal oldu. İtibar düştü.", o.id, o.shop.Name));
             }
         }
 
@@ -693,7 +702,7 @@ namespace KuryeTycoon
             if (CityEvents.I != null)
             {
                 var e = CityEvents.I.ActiveNow;
-                if (e != null && (e.title.Contains("Noel") || e.title.Contains("Yılbaşı"))) holiday = 3f;
+                if (e != null && (e.title.Contains("Noel") || e.title.Contains(Dil.L("Yılbaşı")))) holiday = 3f;
             }
 
             float pShop = (o.shop.def.isMarket ? 0.020f : 0.008f) * (lastHour ? 2.5f : 1f) * (night ? 1.5f : 1f) * holiday;
@@ -704,14 +713,14 @@ namespace KuryeTycoon
                 o.cancelPlan = 1;
                 o.cancelAt = now + Random.Range(2f, 10f);
                 o.cancelReason = o.shop.def.isMarket
-                    ? (Random.value < 0.75f ? "ürünlerin çoğu stokta kalmamış" : "market çok yoğun, siparişi hazırlayamıyor")
-                    : lastHour ? "mutfak kapanmak üzere" : (Random.value < 0.5f ? "bir ürün kalmamış" : "mutfak çok yoğun");
+                    ? (Random.value < 0.75f ? Dil.L("ürünlerin çoğu stokta kalmamış") : Dil.L("market çok yoğun, siparişi hazırlayamıyor"))
+                    : lastHour ? Dil.L("mutfak kapanmak üzere") : (Random.value < 0.5f ? Dil.L("bir ürün kalmamış") : Dil.L("mutfak çok yoğun"));
             }
             else if (r < pShop + pMind)
             {
                 o.cancelPlan = 2;
                 o.cancelAt = now + Random.Range(0.5f, 3f);
-                o.cancelReason = "müşteri fikrini değiştirdi";
+                o.cancelReason = Dil.L("müşteri fikrini değiştirdi");
             }
         }
 
@@ -749,8 +758,8 @@ namespace KuryeTycoon
             {
                 float waited = now - o.createdAt;
                 o.cancelReason = o.courier == null
-                    ? $"{waited:0} dk kurye bulunamadı, vazgeçti"
-                    : $"söz verilen saati {over:0} dk geçti, vazgeçti";
+                    ? Dil.F("{0:0} dk kurye bulunamadı, vazgeçti", waited)
+                    : Dil.F("söz verilen saati {0:0} dk geçti, vazgeçti", over);
                 CancelOrder(o, 3);
             }
         }
@@ -764,7 +773,7 @@ namespace KuryeTycoon
             float now = GameClock.I.TotalMinutes;
             if (now - iptalBildirimAni >= 60f)
             {
-                EventManager.I.Notify(metin + (iptalBekleyen > 0 ? $" (Son bir saatte {iptalBekleyen} iptal daha: Kayıtlar'a bak.)" : ""));
+                EventManager.I.Notify(metin + (iptalBekleyen > 0 ? Dil.F(" (Son bir saatte {0} iptal daha: Kayıtlar'a bak.)", iptalBekleyen) : ""));
                 iptalBildirimAni = now;
                 iptalBekleyen = 0;
             }
@@ -794,23 +803,23 @@ namespace KuryeTycoon
             if (atShop && c != null)
             {
                 int comp = Mathf.RoundToInt(c.V.basePay * 0.6f / 10f) * 10;
-                EconomyManager.I.SpendCampaign(comp, $"Boşa gidiş ücreti #{o.id}: {c.courierName}");
+                EconomyManager.I.SpendCampaign(comp, Dil.F("Boşa gidiş ücreti #{0}: {1}", o.id, c.courierName));
                 c.Earn(comp);
             }
 
-            string who = c != null ? $" ({c.ShortName} {(atShop ? "dükkanda bekliyordu, boşa gidiş ücreti aldı" : "yoldaydı, yeni işe geçti")})" : "";
+            string who = c != null ? $" ({c.ShortName} {(atShop ? Dil.L("dükkanda bekliyordu, boşa gidiş ücreti aldı") : Dil.L("yoldaydı, yeni işe geçti"))})" : "";
             switch (reason)
             {
                 case 1:
                     cancelledShopToday++;
                     Telemetry.Add("İptal: dükkan iptal etti");
                     Itibar.Iptal(0.3f);   // müşteri biraz da uygulamaya kızar
-                    EventManager.I.Notify($"#{o.id} {o.shop.Name} siparişi iptal etti: {o.cancelReason}.{who}");
+                    EventManager.I.Notify(Dil.F("#{0} {1} siparişi iptal etti: {2}.{3}", o.id, o.shop.Name, o.cancelReason, who));
                     break;
                 case 2:
                     cancelledCustomerToday++;
                     Telemetry.Add("İptal: müşteri vazgeçti");
-                    EventManager.I.Notify($"#{o.id} ({o.shop.Name}) müşteri siparişten vazgeçti.{who}");
+                    EventManager.I.Notify(Dil.F("#{0} ({1}) müşteri siparişten vazgeçti.{2}", o.id, o.shop.Name, who));
                     break;
                 default:
                     cancelledToday++;
@@ -820,11 +829,11 @@ namespace KuryeTycoon
                     if (GoalManager.I != null) GoalManager.I.OnCancelled();
                     if (RivalCompany.I != null) RivalCompany.I.OnCancelled(o);
                     Itibar.Iptal(1f);
-                    IptalBildir($"#{o.id} ({o.shop.Name}) müşteri iptal etti: {o.cancelReason}. İtibar düştü.{who}");
+                    IptalBildir(Dil.F("#{0} ({1}) müşteri iptal etti: {2}. İtibar düştü.{3}", o.id, o.shop.Name, o.cancelReason, who));
                     break;
             }
             Telemetry.Add($"İptal dükkan: {o.shop.Name}");
-            Telemetry.Line($"İPTAL ({(reason == 1 ? "dükkan" : reason == 2 ? "müşteri" : "gecikme")}) #{o.id} {o.shop.Name} · {o.cancelReason} · {now - o.createdAt:0} dk");
+            Telemetry.Line($"İPTAL ({(reason == 1 ? Dil.L("dükkan") : reason == 2 ? Dil.L("müşteri") : "gecikme")}) #{o.id} {o.shop.Name} · {o.cancelReason} · {now - o.createdAt:0} dk");
         }
 
         /// <param name="idleSurplus">Bekleyen siparişten fazla boşta kurye varsa true: toplu taşıma yerine boş kurye tercih edilir.</param>
@@ -936,17 +945,17 @@ namespace KuryeTycoon
             if (o.status != OrderStatus.Bekliyor || c == null || !c.CanTakeMore || o.rejectedBy.Contains(c)) return false;
             if (o.cashPay && !c.CanTakeCash(o.CashAmount))
             {
-                if (manual) EventManager.I.Notify($"#{o.id} nakit sipariş: {c.ShortName}'ın nakit limiti dolu ({GameData.Ft(c.cashHeld)} / {GameData.Ft(Courier.CashLimit)}).");
+                if (manual) EventManager.I.Notify(Dil.F("#{0} nakit sipariş: {1}'ın nakit limiti dolu ({2} / {3}).", o.id, c.ShortName, GameData.Ft(c.cashHeld), GameData.Ft(Courier.CashLimit)));
                 return false;
             }
             if (!c.V.Ulasir(o.distance))
             {
-                EventManager.I.Notify($"#{o.id} ({GameData.KmText(o.distance)}) {c.ShortName}'ın aracının menzili dışında ({c.V.name}: {c.V.MenzilYazi}); {GameData.MenzilIcinArac(o.distance)} gerekli.");
+                EventManager.I.Notify(Dil.F("#{0} ({1}) {2}'ın aracının menzili dışında ({3}: {4}); {5} gerekli.", o.id, GameData.KmText(o.distance), c.ShortName, c.V.name, c.V.MenzilYazi, GameData.MenzilIcinArac(o.distance)));
                 return false;
             }
             if (!c.CanCarry(o))
             {
-                EventManager.I.Notify($"#{o.id} ({GameData.KgText(o.weightKg)}) {c.ShortName}'ın aracına fazla ağır.");
+                EventManager.I.Notify(Dil.F("#{0} ({1}) {2}'ın aracına fazla ağır.", o.id, GameData.KgText(o.weightKg), c.ShortName));
                 return false;
             }
 
@@ -955,8 +964,8 @@ namespace KuryeTycoon
             if (o.CompanyIncome + o.aboneUcreti - pay < need)   // abone: teslimat ücretini üyelik karşılıyor
             {
                 EventManager.I.Notify(o.CompanyIncome - pay < 0
-                    ? $"#{o.id} {c.ShortName}'a atanamadı: zararına iş olur ({Ft(o.CompanyIncome - pay)})."
-                    : $"#{o.id} {c.ShortName}'a atanamadı: kâr {Ft(o.CompanyIncome - pay)}, en az {Ft(need)} olmalı.");
+                    ? Dil.F("#{0} {1}'a atanamadı: zararına iş olur ({2}).", o.id, c.ShortName, Ft(o.CompanyIncome - pay))
+                    : Dil.F("#{0} {1}'a atanamadı: kâr {2}, en az {3} olmalı.", o.id, c.ShortName, Ft(o.CompanyIncome - pay), Ft(need)));
                 return false;
             }
             pay = EconomyManager.I.CourierPayActual(c, o.distance);   // kriz zamları dahil gerçek ödeme (kârdan çıkar)
@@ -965,22 +974,22 @@ namespace KuryeTycoon
             int boost = CampaignManager.I.BoostAmount(pay);
             if (!c.WillAcceptOffer(o, pay + boost))
             {
-                c.NoteOffer(o, pay + boost, false, $"kazanç düşük (saatlik ~{Ft((long)c.OfferHourly(o, pay + boost))})");
+                c.NoteOffer(o, pay + boost, false, Dil.F("kazanç düşük (saatlik ~{0})", Ft((long)c.OfferHourly(o, pay + boost))));
                 o.rejectedBy.Add(c);
                 o.priceDeclines++;
                 rejectedToday++;
                 if (manual)
-                    EventManager.I.Notify($"{c.ShortName} #{o.id} teklifini beğenmedi: tahmini {Ft(pay + boost)} için ~{c.EstimateMinutes(o):0} dk " +
-                                          $"(saatlik ~{Ft((long)c.OfferHourly(o, pay + boost))}).");
+                    EventManager.I.Notify(Dil.F("{0} #{1} teklifini beğenmedi: tahmini {2} için ~{3:0} dk ", c.ShortName, o.id, Ft(pay + boost), c.EstimateMinutes(o)) +
+                                          Dil.F("(saatlik ~{0}).", Ft((long)c.OfferHourly(o, pay + boost))));
                 return false;
             }
 
             if (Random.value < c.RejectChance)
             {
-                c.NoteOffer(o, pay + boost, false, c.fatigue >= 0.75f ? "çok yorgun" : "morali düşük");
+                c.NoteOffer(o, pay + boost, false, c.fatigue >= 0.75f ? Dil.L("çok yorgun") : Dil.L("morali düşük"));
                 o.rejectedBy.Add(c);
                 rejectedToday++;
-                EventManager.I.Notify($"{c.ShortName} #{o.id} siparişini reddetti (moral %{c.morale * 100f:0}, yorgunluk %{c.fatigue * 100f:0}).");
+                EventManager.I.Notify(Dil.F("{0} #{1} siparişini reddetti (moral %{2:0}, yorgunluk %{3:0}).", c.ShortName, o.id, c.morale * 100f, c.fatigue * 100f));
                 return false;
             }
 
@@ -1042,8 +1051,8 @@ namespace KuryeTycoon
             c.morale = Mathf.Min(1f, c.morale + (o.tip >= 800 ? 0.02f : 0.01f));
             if (o.tip >= 2000)   // 5 €'dan büyük bahşiş haber akışına düşer; küçükleri gün sonu raporunda
             {
-                string why = badWeather ? " (kötü havada geldiği için)" : (o.IsHeavy ? " (ağır paketi kapıya taşıdığı için)" : Muhit.Neden(o.customerTile));
-                EventManager.I.Notify($"{c.ShortName} müşteriden {GameData.Ft(o.tip)} bahşiş aldı{why}!");
+                string why = badWeather ? Dil.L(" (kötü havada geldiği için)") : (o.IsHeavy ? Dil.L(" (ağır paketi kapıya taşıdığı için)") : Muhit.Neden(o.customerTile));
+                EventManager.I.Notify(Dil.F("{0} müşteriden {1} bahşiş aldı{2}!", c.ShortName, GameData.Ft(o.tip), why));
             }
         }
 
@@ -1146,7 +1155,7 @@ namespace KuryeTycoon
             o.catering = true;
             o.readyAt = hazirAt;
             o.deadlineAt = sozAt;
-            o.marker = SpriteFactory.Create($"Kurumsal #{o.id}", markerRoot, true, new Color(1f, 0.85f, 0.3f),
+            o.marker = SpriteFactory.Create(Dil.F("Kurumsal #{0}", o.id), markerRoot, true, new Color(1f, 0.85f, 0.3f),
                 CityMap.ToWorld(custTile), 0.6f, 15);
             Pending.Add(o);
             shop.ordersTotal++;
@@ -1179,18 +1188,18 @@ namespace KuryeTycoon
                 deliveryFee = ucret,
                 feeBase = ucret,
                 createdAt = now,
-                items = new List<OrderItem> { new OrderItem { name = kg >= 8f ? "Büyük kargo kolisi" : "Kargo paketi", qty = 1, unitPrice = 0, cat = 'N' } },
+                items = new List<OrderItem> { new OrderItem { name = kg >= 8f ? Dil.L("Büyük kargo kolisi") : Dil.L("Kargo paketi"), qty = 1, unitPrice = 0, cat = 'N' } },
                 customerName = GameData.RandomName(),
                 stockCost = 0
             };
             o.SetAddress(custTile, custDoor);
-            o.customerNote = "Kargo: imza gerekmez, evde yoksa kapıya bırakın.";
+            o.customerNote = Dil.L("Kargo: imza gerekmez, evde yoksa kapıya bırakın.");
             o.noteTranslation = "";
             o.noContact = Random.value < 0.6f;
             o.kargo = true;
             o.readyAt = now + 2f;
             o.deadlineAt = Mathf.Max(now + 90f, sonAn);
-            o.marker = SpriteFactory.Create($"Kargo #{o.id}", markerRoot, true, new Color(0.75f, 0.58f, 0.36f),
+            o.marker = SpriteFactory.Create(Dil.F("Kargo #{0}", o.id), markerRoot, true, new Color(0.75f, 0.58f, 0.36f),
                 CityMap.ToWorld(custTile), 0.4f, 15);
             Pending.Add(o);
             depo.ordersTotal++;
@@ -1235,7 +1244,7 @@ namespace KuryeTycoon
             o.isletme = true;
             o.readyAt = now + 4f;
             o.deadlineAt = now + IsletmeTeslimati.TeslimSuresi;
-            o.marker = SpriteFactory.Create($"İşletme #{o.id}", markerRoot, true, ortak.def.color, CityMap.ToWorld(custTile), 0.4f, 15);
+            o.marker = SpriteFactory.Create(Dil.F("İşletme #{0}", o.id), markerRoot, true, ortak.def.color, CityMap.ToWorld(custTile), 0.4f, 15);
             Pending.Add(o);
             ortak.ordersTotal++;
             return o;

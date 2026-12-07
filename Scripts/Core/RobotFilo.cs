@@ -44,7 +44,7 @@ namespace KuryeTycoon
             public SpriteRenderer govde, halka;
             public bool drone;
             public float Dakika => drone ? KareDakika * DroneHizCarpani : KareDakika;
-            public string Ad => drone ? $"Drone {no}" : $"Robot {no}";
+            public string Ad => drone ? Dil.F("Drone {0}", no) : Dil.F("Robot {0}", no);
         }
 
         public readonly List<Robot> Robotlar = new List<Robot>();
@@ -239,8 +239,8 @@ namespace KuryeTycoon
         public string DurumMetni()
         {
             if (Robotlar.Count == 0) return "";
-            string hava = HavaUygun ? "" : " · hava yüzünden yeni iş almıyor";
-            return $"Robotlar: {Yolda}/{Robotlar.Count} yolda · bugün {BugunTeslim} teslimat, {GameData.Ft(BugunTasarruf)} kurye ücreti cepte{hava}";
+            string hava = HavaUygun ? "" : Dil.L(" · hava yüzünden yeni iş almıyor");
+            return Dil.F("Robotlar: {0}/{1} yolda · bugün {2} teslimat, {3} kurye ücreti cepte{4}", Yolda, Robotlar.Count, BugunTeslim, GameData.Ft(BugunTasarruf), hava);
         }
     }
 }

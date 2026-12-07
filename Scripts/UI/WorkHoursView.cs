@@ -18,8 +18,10 @@ namespace KuryeTycoon
         const float WorkMaybe = 0.2f;    // bu ve üstü: bazen çalışır
         const int WorkPartMinHours = 2;  // filtre: o bölümde en az bu kadar saat kesin çalışan aday
 
-        static readonly string[] WorkDayNames = { "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz" };
-        static readonly string[] WorkPartNames = { "Sabah", "Öğlen", "Akşam", "Gece" };
+        static string[] _WorkDayNames_d; static int _WorkDayNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] WorkDayNames => Dil.Kur(ref _WorkDayNames_d, ref _WorkDayNames_s, () => new string[] { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt"), Dil.L("Paz") });
+        static string[] _WorkPartNames_d; static int _WorkPartNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] WorkPartNames => Dil.Kur(ref _WorkPartNames_d, ref _WorkPartNames_s, () => new string[] { Dil.L("Sabah"), Dil.L("Öğlen"), Dil.L("Akşam"), Dil.L("Gece") });
         static readonly int[] WorkPartFrom = { 6, 12, 17, 22 };
         static readonly int[] WorkPartTo = { 12, 17, 22, 30 };   // 30 = ertesi gün 06:00
 
@@ -63,19 +65,19 @@ namespace KuryeTycoon
             for (int d = 0; d < 7; d++) week[d] = WorkLevels(occ, seed, clock, d, 0);
 
             if (AllSame(week, 0, 6))
-                info.lines.Add("Her gün " + HoursText(week[0]));
+                info.lines.Add(Dil.L("Her gün ") + HoursText(week[0]));
             else
             {
                 var nextMon = WorkLevels(occ, seed, clock, 0, 1);
                 if (AllSame(week, 0, 4) && !Same(nextMon, week[0]))
                 {
                     // Vardiyalı işçi: vardiyası haftalık değişir
-                    info.lines.Add("Bu hafta içi " + HoursText(week[0]));
-                    info.lines.Add("Gelecek hafta içi " + HoursText(nextMon));
+                    info.lines.Add(Dil.L("Bu hafta içi ") + HoursText(week[0]));
+                    info.lines.Add(Dil.L("Gelecek hafta içi ") + HoursText(nextMon));
                     AddPart(info, nextMon);
                 }
-                else AddDayRuns(info, week, 0, 4, "Hafta içi");
-                AddDayRuns(info, week, 5, 6, "Hafta sonu");
+                else AddDayRuns(info, week, 0, 4, Dil.L("Hafta içi"));
+                AddDayRuns(info, week, 5, 6, Dil.L("Hafta sonu"));
             }
             for (int d = 0; d < 7; d++) AddPart(info, week[d]);
 
@@ -117,7 +119,7 @@ namespace KuryeTycoon
             string sure = HourRanges(lv, 2);
             if (sure.Length > 0) return sure;
             string maybe = HourRanges(lv, 1);
-            return maybe.Length > 0 ? $"ara sıra ({maybe})" : "çalışmaz";
+            return maybe.Length > 0 ? Dil.F("ara sıra ({0})", maybe) : Dil.L("çalışmaz");
         }
 
         static byte[] WorkLevels(Occupation occ, int seed, GameClock clock, int dow, int weekOffset)
@@ -149,7 +151,7 @@ namespace KuryeTycoon
             int n = 0;
             for (int h = 0; h < 24; h++) if (lv[h] == want) n++;
             if (n == 0) return "";
-            if (n == 24) return "bütün gün";
+            if (n == 24) return Dil.L("bütün gün");
             int start = 0;
             while (lv[start] == want) start++;
             var parts = new List<string>();

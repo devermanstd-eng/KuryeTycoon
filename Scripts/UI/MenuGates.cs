@@ -83,7 +83,8 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- arayüz boyutu
 
         const string UiSizeKey = "KuryeTycoon.ArayuzBoyutu";
-        static readonly string[] UiSizeNames = { "Küçük", "Normal", "Büyük", "Çok büyük" };
+        static string[] _UiSizeNames_d; static int _UiSizeNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] UiSizeNames => Dil.Kur(ref _UiSizeNames_d, ref _UiSizeNames_s, () => new string[] { Dil.L("Küçük"), Dil.L("Normal"), Dil.L("Büyük"), Dil.L("Çok büyük") });
         static readonly float[] UiSizeFactors = { 0.9f, 1f, 1.15f, 1.3f };
         static int uiSizeCache = -1;
 

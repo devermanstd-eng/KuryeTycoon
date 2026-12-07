@@ -49,7 +49,7 @@ namespace KuryeTycoon
             if (gripBitis > 0 && clk.Day > gripBitis)
             {
                 gripBitis = 0;
-                EventManager.I.Notify("Grip dalgası geçti: kuryelerin hastalanma ihtimali normale döndü.");
+                EventManager.I.Notify(Dil.L("Grip dalgası geçti: kuryelerin hastalanma ihtimali normale döndü."));
             }
             // Sonbahar ve kışta ara sıra grip dalgası (en az 20 gün arayla); bir gün önceden duyurulur
             var s = clk.Season;
@@ -59,10 +59,10 @@ namespace KuryeTycoon
                 gripBaslangic = clk.Day + 1;
                 gripBitis = gripBaslangic + Random.Range(3, 6);
                 sonGripGunu = clk.Day;
-                EventManager.I.Push(new GameEvent("Şehirde grip dalgası",
-                    $"Doktorlar grip vakalarının arttığını söylüyor. Yarından itibaren {gripBitis - gripBaslangic + 1} gün boyunca kuryelerin hastalanma ihtimali " +
-                    "4 katına çıkıyor: her gün birkaç kurye çalışamayabilir.\n\nYoğun saatler için kurye sayını gözden geçir; yoğun saat primi " +
-                    "çevrimdışı kuryeleri çevrimiçi çeker.").Add("Tamam", null));
+                EventManager.I.Push(new GameEvent(Dil.L("Şehirde grip dalgası"),
+                    Dil.F("Doktorlar grip vakalarının arttığını söylüyor. Yarından itibaren {0} gün boyunca kuryelerin hastalanma ihtimali ", gripBitis - gripBaslangic + 1) +
+                    Dil.L("4 katına çıkıyor: her gün birkaç kurye çalışamayabilir.\n\nYoğun saatler için kurye sayını gözden geçir; yoğun saat primi ") +
+                    Dil.L("çevrimdışı kuryeleri çevrimiçi çeker.")).Add(Dil.L("Tamam"), null));
                 Telemetry.Add("Olay: grip dalgası");
             }
         }
@@ -95,11 +95,11 @@ namespace KuryeTycoon
                 if (WeatherSystem.Kotu(enKotu))
                 {
                     onemli = true;
-                    parcalar.Add($"hava {t} (siparişler +%{(WeatherSystem.TalepCarpani(enKotu) - 1f) * 100f:0}, açık araçlı kuryeler isteksiz)");
+                    parcalar.Add(Dil.F("hava {0} (siparişler +%{1:0}, açık araçlı kuryeler isteksiz)", t, (WeatherSystem.TalepCarpani(enKotu) - 1f) * 100f));
                     float saat = (enKotuBas % 1440f) / 60f;
                     if (saat <= 21f) aksamYogun = true;
                 }
-                else parcalar.Add($"hava {t}");
+                else parcalar.Add(Dil.F("hava {0}", t));
             }
 
             if (CityEvents.I != null)
@@ -114,13 +114,13 @@ namespace KuryeTycoon
             int izinli = 0;
             if (CourierManager.I != null)
                 foreach (var c in CourierManager.I.Couriers) if (c.unavailableDays > 1) izinli++;
-            if (izinli > 0) parcalar.Add($"{izinli} kurye izinde/hasta");
-            if (gripBitis > 0 && yarin >= gripBaslangic && yarin <= gripBitis) { onemli = true; parcalar.Add("grip dalgası sürüyor"); }
+            if (izinli > 0) parcalar.Add(Dil.F("{0} kurye izinde/hasta", izinli));
+            if (gripBitis > 0 && yarin >= gripBaslangic && yarin <= gripBitis) { onemli = true; parcalar.Add(Dil.L("grip dalgası sürüyor")); }
 
-            string metin = $"Yarının planı ({clk.DateOf(yarin)}): " + string.Join(" · ", parcalar) + ".";
+            string metin = Dil.F("Yarının planı ({0}): ", clk.DateOf(yarin)) + string.Join(" · ", parcalar) + ".";
             var camp = CampaignManager.I;
             if (aksamYogun && camp != null && !camp.aksamPrimi)
-                metin += " Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.";
+                metin += Dil.L(" Öneri: akşam yoğun geçecek, Kampanyalar'dan akşam primini açabilirsin.");
             return metin;
         }
 

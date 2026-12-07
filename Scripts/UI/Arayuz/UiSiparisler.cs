@@ -58,40 +58,40 @@ namespace KuryeTycoon
             protected override void Kur()
             {
                 var om = OrderManager.I;
-                otoAta = U.OnayEkle(kok, "Otomatik atama (dispatcher)", () => OrderManager.I.autoAssign,
+                otoAta = U.OnayEkle(kok, Dil.L("Otomatik atama (dispatcher)"), () => OrderManager.I.autoAssign,
                                     v => { if (!OrderManager.I.otoAtamaKilitli) OrderManager.I.autoAssign = v; });
                 elleNot = U.Yazi(kok, "", "kucuk", "uyari-renk");   // u128: otomatik atama kilitliyken
-                karOncele = U.OnayEkle(kok, "Atamada kârı öncele (kapalıysa en hızlı kurye)", () => OrderManager.I.prioritizeProfit,
+                karOncele = U.OnayEkle(kok, Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"), () => OrderManager.I.prioritizeProfit,
                                        v => OrderManager.I.prioritizeProfit = v);
-                basitNot = U.Yazi(kok, "Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.", "kucuk", "soluk");
-                yogunluk = U.Yazi(kok, "YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma.",
+                basitNot = U.Yazi(kok, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."), "kucuk", "soluk");
+                yogunluk = U.Yazi(kok, Dil.L("YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma."),
                                   "kucuk", "uyari-renk");
                 yogunluk.style.marginTop = 4;
                 kayipOzet = U.Yazi(kok, "", "kucuk", "soluk");
 
                 // Dolandırıcılık ve iade (Dolandiricilik.cs)
-                var iadeBaslik = U.Yazi(kok, "İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):", "kucuk", "soluk");
+                var iadeBaslik = U.Yazi(kok, Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):"), "kucuk", "soluk");
                 iadeBaslik.style.marginTop = 8;
                 iadePolitikasi = U.SecenekEkle(kok, Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => Dolandiricilik.Politika = v);
                 ui.Ipucu(iadePolitikasi.kok, () => Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
-                karaListe = U.OnayEkle(kok, "Kara liste: şaka sipariş veren adreslerden sipariş alma", () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
+                karaListe = U.OnayEkle(kok, Dil.L("Kara liste: şaka sipariş veren adreslerden sipariş alma"), () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
                 iadeOzet = U.Yazi(kok, "", "kucuk", "soluk");
                 kayipOzet.style.marginTop = 4;
                 ui.Ipucu(kayipOzet, () =>
                 {
                     var o = OrderManager.I;
-                    return $"Yoğunluk yüzünden sipariş vermeyen {o.busyLostToday} · vazgeçen müşteri (ücret pahalı) {o.lostToday} · " +
-                           $"iptal {o.cancelledToday} (kuryeler reddetti {o.cancelledRejectedToday}, müşteri gecikmeden vazgeçti {o.cancelledDelayToday}) · " +
-                           $"dükkan iptal etti {o.cancelledShopToday} · müşteri fikrini değiştirdi {o.cancelledCustomerToday} · " +
-                           $"taşıyacak kurye olmadığı için alınamayan {o.heavyLostToday} · menzile giden kurye olmadığı için kaçan {o.menzilLostToday} · " +
-                           $"kuryelerin reddettiği teklif {o.rejectedToday}.\n" +
-                           "Yoğunlukta uygulama müşterilere uzun teslimat uyarısı gösterir: sipariş kaybolur, vazgeçenlerin dörtte biri uygulamaya 2 yıldız verir (itibar düşer). Teslimat alanı da daralır: uzak sipariş alınmaz.\n" +
-                           $"Ağırlık: 20 kg'a kadar bisiklet, scooter, motor ve araba; {GameData.HeavyKg:0} kg ve üstü sadece araba.\n" +
-                           $"Menzil (tek teslimatta en uzun yol): {GameData.MenzilOzeti()}. Bu mesafeye giden kurye yoksa sipariş kaçar ve itibar biraz düşer.";
+                    return Dil.F("Yoğunluk yüzünden sipariş vermeyen {0} · vazgeçen müşteri (ücret pahalı) {1} · ", o.busyLostToday, o.lostToday) +
+                           Dil.F("iptal {0} (kuryeler reddetti {1}, müşteri gecikmeden vazgeçti {2}) · ", o.cancelledToday, o.cancelledRejectedToday, o.cancelledDelayToday) +
+                           Dil.F("dükkan iptal etti {0} · müşteri fikrini değiştirdi {1} · ", o.cancelledShopToday, o.cancelledCustomerToday) +
+                           Dil.F("taşıyacak kurye olmadığı için alınamayan {0} · menzile giden kurye olmadığı için kaçan {1} · ", o.heavyLostToday, o.menzilLostToday) +
+                           Dil.F("kuryelerin reddettiği teklif {0}.\n", o.rejectedToday) +
+                           Dil.L("Yoğunlukta uygulama müşterilere uzun teslimat uyarısı gösterir: sipariş kaybolur, vazgeçenlerin dörtte biri uygulamaya 2 yıldız verir (itibar düşer). Teslimat alanı da daralır: uzak sipariş alınmaz.\n") +
+                           Dil.F("Ağırlık: 20 kg'a kadar bisiklet, scooter, motor ve araba; {0:0} kg ve üstü sadece araba.\n", GameData.HeavyKg) +
+                           Dil.F("Menzil (tek teslimatta en uzun yol): {0}. Bu mesafeye giden kurye yoksa sipariş kaçar ve itibar biraz düşer.", GameData.MenzilOzeti());
                 });
 
                 // Kurumsal (catering) teklifler: kabul edilirse teslim saatinden ~50 dk önce sipariş açılır
-                kurumsalBaslik = U.Bolum(kok, "KURUMSAL SİPARİŞLER");
+                kurumsalBaslik = U.Bolum(kok, Dil.L("KURUMSAL SİPARİŞLER"));
                 kurumsalNot = U.Yazi(kok, "", "minik", "soluk");
                 kurumsalNot.style.marginBottom = 4;
                 kurumsalKap = U.El(kok, "kolon");
@@ -104,30 +104,30 @@ namespace KuryeTycoon
                     r.ad = U.Kalin(ana, "", "siparis-ad");
                     r.alt = U.Yazi(ana, "", "siparis-alt");
                     r.durum = U.Kalin(r.kok, "", "cip");
-                    r.kabul = U.Dugme(r.kok, "Kabul et", () => { KurumsalSiparisler.I.KabulEt(r.t); ui.UiSekmeyiYenile(); }, "kucuk-dg");
-                    r.red = U.Dugme(r.kok, "Reddet", () => { KurumsalSiparisler.I.Reddet(r.t); ui.UiSekmeyiYenile(); }, "kucuk-dg");
+                    r.kabul = U.Dugme(r.kok, Dil.L("Kabul et"), () => { KurumsalSiparisler.I.KabulEt(r.t); ui.UiSekmeyiYenile(); }, "kucuk-dg");
+                    r.red = U.Dugme(r.kok, Dil.L("Reddet"), () => { KurumsalSiparisler.I.Reddet(r.t); ui.UiSekmeyiYenile(); }, "kucuk-dg");
                     return r;
                 }, r => r.kok, (r, t) =>
                 {
                     r.t = t;
-                    U.Metin(r.ad, $"{t.ofisAdi} · {t.kisi} kişi · {t.dukkan.Name}");
-                    U.Metin(r.alt, $"Teslim {KurumsalSiparisler.SaatYazi(t.teslimAt)} · ücret {Ft(t.ucret)} + zamanında prim {Ft(t.odul)} · {GameData.KgText(t.kg)}");
+                    U.Metin(r.ad, Dil.F("{0} · {1} kişi · {2}", t.ofisAdi, t.kisi, t.dukkan.Name));
+                    U.Metin(r.alt, Dil.F("Teslim {0} · ücret {1} + zamanında prim {2} · {3}", KurumsalSiparisler.SaatYazi(t.teslimAt), Ft(t.ucret), Ft(t.odul), GameData.KgText(t.kg)));
                     bool karar = !t.kabul && !t.bitti;
                     U.Goster(r.kabul, karar);
                     U.Goster(r.red, karar);
-                    string durum = t.bitti ? (t.basarili ? "Teslim ✓" : t.kabul ? (t.siparis != null && t.siparis.status == OrderStatus.Teslim ? "Geç teslim" : "Kaçtı") : "Kapandı")
-                                 : !t.kabul ? $"{KurumsalSiparisler.SaatYazi(t.sonKabul)}'e kadar"
-                                 : !t.siparisVerildi ? "Kabul edildi" : t.siparis != null && t.siparis.courier != null ? "Yolda" : "Kurye bekliyor";
+                    string durum = t.bitti ? (t.basarili ? Dil.L("Teslim ✓") : t.kabul ? (t.siparis != null && t.siparis.status == OrderStatus.Teslim ? Dil.L("Geç teslim") : Dil.L("Kaçtı")) : Dil.L("Kapandı"))
+                                 : !t.kabul ? Dil.F("{0}'e kadar", KurumsalSiparisler.SaatYazi(t.sonKabul))
+                                 : !t.siparisVerildi ? Dil.L("Kabul edildi") : t.siparis != null && t.siparis.courier != null ? Dil.L("Yolda") : Dil.L("Kurye bekliyor");
                     U.Metin(r.durum, durum);
                     U.CipRengi(r.durum, t.bitti ? (t.basarili ? U.Iyi : U.Kotu) : t.kabul ? UITheme.Accent : U.Uyari);
                 });
 
-                bekleyenBaslik = U.Bolum(kok, "BEKLEYEN");
-                bekleyenBos = U.Yazi(kok, "Bekleyen sipariş yok.", "kucuk", "soluk");
+                bekleyenBaslik = U.Bolum(kok, Dil.L("BEKLEYEN"));
+                bekleyenBos = U.Yazi(kok, Dil.L("Bekleyen sipariş yok."), "kucuk", "soluk");
                 bekleyenKap = U.El(kok, "kolon");
                 bekleyen = new U.Liste<int, Order, Satir>(bekleyenKap, o => o.id, SatirKur, s => s.kok, SatirYenile);
 
-                yoldaBaslik = U.Bolum(kok, "YOLDA");
+                yoldaBaslik = U.Bolum(kok, Dil.L("YOLDA"));
                 robotNot = U.Yazi(kok, "", "kucuk", "soluk");
                 yoldaKap = U.El(kok, "kolon");
                 yolda = new U.Liste<Courier, Courier, YoldaSatir>(yoldaKap, c => c, c =>
@@ -143,10 +143,10 @@ namespace KuryeTycoon
                     U.SimgeAyarla(y.simge, Icons.Of(c.vehicle), U.Soluk);
                     string ids = c.CurrentOrder != null ? "#" + c.CurrentOrder.id : "";
                     foreach (var q in c.QueuedOrders) ids += " #" + q.id;
-                    U.Metin(y.yazi, $"{c.ShortName} · {c.OrderCount}/{c.EffectiveCapacity} paket · {ShortState(c)} · {ids}");
+                    U.Metin(y.yazi, Dil.F("{0} · {1}/{2} paket · {3} · {4}", c.ShortName, c.OrderCount, c.EffectiveCapacity, ShortState(c), ids));
                 });
 
-                sonBaslik = U.Bolum(kok, "SON TESLİMATLAR");
+                sonBaslik = U.Bolum(kok, Dil.L("SON TESLİMATLAR"));
                 sonKap = U.El(kok, "kolon");
                 son = new U.Liste<int, Order, SonSatir>(sonKap, o => o.id, o =>
                 {
@@ -158,8 +158,8 @@ namespace KuryeTycoon
                 }, s => s.kok, (s, o) =>
                 {
                     string kim = o.courier != null ? o.courier.ShortName : o.robot ? "robot" : "-";
-                    string ek = o.keptByCourier ? " · müşteriye ulaşılamadı" : o.deliveredCold ? " · " + SicakYemek.Etiket(o) : o.dolap ? " · dolaba" : o.batched ? " · toplu" : "";
-                    string yildiz = o.keptByCourier ? "puan yok" : $"★{o.rating:0.0}";
+                    string ek = o.keptByCourier ? Dil.L(" · müşteriye ulaşılamadı") : o.deliveredCold ? " · " + SicakYemek.Etiket(o) : o.dolap ? Dil.L(" · dolaba") : o.batched ? Dil.L(" · toplu") : "";
+                    string yildiz = o.keptByCourier ? Dil.L("puan yok") : $"★{o.rating:0.0}";
                     U.Metin(s.yazi, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name} → {kim} · {GameData.KmText(o.distance)} · {yildiz} · kâr {Ft(o.Profit)}{ek}");
                     U.Renk(s.yazi, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.Soluk);
                 });
@@ -175,7 +175,7 @@ namespace KuryeTycoon
                 s.ad = U.Kalin(ana, "", "siparis-ad");
                 s.alt = U.Yazi(ana, "", "siparis-alt");
                 s.tutar = U.Kalin(s.satir, "", "tutar");
-                s.ata = U.Dugme(s.satir, "Ata", () =>
+                s.ata = U.Dugme(s.satir, Dil.L("Ata"), () =>
                 {
                     if (s.enIyi != null) { OrderManager.I.Assign(s.o, s.enIyi, true); ui.UiSekmeyiYenile(); }
                 }, "kucuk-dg");
@@ -193,7 +193,7 @@ namespace KuryeTycoon
                 s.reddedenler = U.Yazi(s.ayrinti, "", "kucuk", "uyari-renk");
                 s.ucret = U.Yazi(s.ayrinti, "", "minik", "soluk");
                 s.ucret.style.marginTop = 4;
-                U.Bolum(s.ayrinti, "UYGUN KURYELER");
+                U.Bolum(s.ayrinti, Dil.L("UYGUN KURYELER"));
                 s.kuryeKap = U.El(s.ayrinti, "kolon");
                 s.kuryeler = new U.Liste<Courier, Courier, KuryeSecim>(s.kuryeKap, c => c, c => KuryeSecimKur(s, c), k => k.kok,
                     (k, c) => KuryeSecimYenile(s, k));
@@ -207,7 +207,7 @@ namespace KuryeTycoon
                 k.kok.style.minHeight = 28;
                 k.simge = U.Simge(k.kok, Icons.Of(c.vehicle), U.YaziRengi, 14f, "mini-simge");
                 k.yazi = U.Yazi(k.kok, "", "kucuk", "tek-satir", "esnek");
-                k.ata = U.Dugme(k.kok, "Ata", () => { OrderManager.I.Assign(s.o, k.c, true); ui.UiSekmeyiYenile(); }, "kucuk-dg");
+                k.ata = U.Dugme(k.kok, Dil.L("Ata"), () => { OrderManager.I.Assign(s.o, k.c, true); ui.UiSekmeyiYenile(); }, "kucuk-dg");
                 return k;
             }
 
@@ -221,11 +221,11 @@ namespace KuryeTycoon
                 int p = eco.ProfitIf(o, c);
                 int pay = eco.CourierPay(c, o.distance);
                 int courierGets = pay + CampaignManager.I.BoostAmount(pay);
-                string mood = c.LikesOffer(o, courierGets) ? "" : " · beğenmeyebilir";
-                string txt = rejected ? $"{c.ShortName} · reddetti"
-                           : p >= need ? $"{c.ShortName} · kurye {Ft(courierGets)} · kâr +{Ft(p)}{mood}"
-                           : p >= 0 ? $"{c.ShortName} · kâr az ({Ft(p)})"
-                           : $"{c.ShortName} · zarar {Ft(p)}";
+                string mood = c.LikesOffer(o, courierGets) ? "" : Dil.L(" · beğenmeyebilir");
+                string txt = rejected ? Dil.F("{0} · reddetti", c.ShortName)
+                           : p >= need ? Dil.F("{0} · kurye {1} · kâr +{2}{3}", c.ShortName, Ft(courierGets), Ft(p), mood)
+                           : p >= 0 ? Dil.F("{0} · kâr az ({1})", c.ShortName, Ft(p))
+                           : Dil.F("{0} · zarar {1}", c.ShortName, Ft(p));
                 U.Metin(k.yazi, txt);
                 U.Renk(k.yazi, p >= need && !rejected ? U.YaziRengi : U.Soluk);
                 k.ata.SetEnabled(p >= need && !rejected);
@@ -243,18 +243,18 @@ namespace KuryeTycoon
                 float kalan = Mathf.Max(0f, o.createdAt + om.pendingTimeout - now);
                 if (o.planli || o.kargo) kalan = Mathf.Max(0f, o.deadlineAt - now);   // planlı/kargo: teslim saatine kalan
                 bool bekletiliyor = o.holdUntil > now;
-                U.Metin(s.sure, bekletiliyor ? $"{(o.holdUntil - now):0} dk sonra" : $"{kalan:0} dk");
+                U.Metin(s.sure, bekletiliyor ? Dil.F("{0:0} dk sonra", (o.holdUntil - now)) : $"{kalan:0} dk");
                 U.CipRengi(s.sure, bekletiliyor ? U.Notr : kalan <= 5f ? U.Kotu : kalan <= 10f ? U.Uyari : U.Notr);
-                U.Metin(s.ad, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name}" + (o.ekspres ? " · EKSPRES" : o.planli ? " · planlı" : o.kargo ? " · kargo" : ""));
+                U.Metin(s.ad, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name}" + (o.ekspres ? Dil.L(" · EKSPRES") : o.planli ? Dil.L(" · planlı") : o.kargo ? Dil.L(" · kargo") : ""));
                 var bilgi = new List<string> { GameData.KmText(o.distance), GameData.KgText(o.weightKg), o.CustomerTypeName };
-                if (o.ekspres) bilgi.Add($"{HizmetSeviyeleri.EkspresSoz:0} dk sözü: {Mathf.Max(0f, o.deadlineAt - now):0} dk kaldı");
-                if (bekletiliyor) bilgi.Add("saati gelince atanır");
-                if (o.IsHeavy) bilgi.Add("ağır: araba");
-                else if (!GameData.Vehicles[0].Ulasir(o.distance)) bilgi.Add($"uzak: {GameData.MenzilIcinArac(o.distance)}");
+                if (o.ekspres) bilgi.Add(Dil.F("{0:0} dk sözü: {1:0} dk kaldı", HizmetSeviyeleri.EkspresSoz, Mathf.Max(0f, o.deadlineAt - now)));
+                if (bekletiliyor) bilgi.Add(Dil.L("saati gelince atanır"));
+                if (o.IsHeavy) bilgi.Add(Dil.L("ağır: araba"));
+                else if (!GameData.Vehicles[0].Ulasir(o.distance)) bilgi.Add(Dil.F("uzak: {0}", GameData.MenzilIcinArac(o.distance)));
                 if (o.cashPay) bilgi.Add("nakit");
                 if (o.dolap) bilgi.Add("dolaba");
-                if (o.UsesStairs && o.floor >= 4) bilgi.Add($"{o.floor}. kat merdiven");
-                if (o.priceDeclines > 0) bilgi.Add($"{o.priceDeclines} red");
+                if (o.UsesStairs && o.floor >= 4) bilgi.Add(Dil.F("{0}. kat merdiven", o.floor));
+                if (o.priceDeclines > 0) bilgi.Add(Dil.F("{0} red", o.priceDeclines));
                 U.Metin(s.alt, string.Join(" · ", bilgi));
                 U.Metin(s.tutar, Ft(o.CompanyIncome));
 
@@ -273,8 +273,8 @@ namespace KuryeTycoon
                 s.enIyi = best;
                 U.Goster(s.ata, best != null);
                 U.Goster(s.ataYok, best == null);
-                if (best != null) U.Metin(s.ata, $"Ata: {best.ShortName}");
-                else U.Metin(s.ataYok, eligible == 0 ? (o.IsHeavy ? "Arabalı kurye yok" : "Müsait kurye yok") : "Kâr eden yok");
+                if (best != null) U.Metin(s.ata, Dil.F("Ata: {0}", best.ShortName));
+                else U.Metin(s.ataYok, eligible == 0 ? (o.IsHeavy ? Dil.L("Arabalı kurye yok") : Dil.L("Müsait kurye yok")) : Dil.L("Kâr eden yok"));
 
                 bool ac = acik.Contains(o.id);
                 U.Sinif(s.satir, "acik", ac);
@@ -282,19 +282,19 @@ namespace KuryeTycoon
                 if (!ac) return;
                 U.Metin(s.adres, $"{o.customerName} — {o.AddressText}");
                 U.Metin(s.bina, o.BuildingText);
-                U.Metin(s.urunler, $"Sipariş ({o.ItemCount} ürün): {o.ItemsText}");
+                U.Metin(s.urunler, Dil.F("Sipariş ({0} ürün): {1}", o.ItemCount, o.ItemsText));
                 U.Goster(s.notu, !string.IsNullOrEmpty(o.customerNote));
-                U.Metin(s.notu, $"Not: \"{o.customerNote}\"");
+                U.Metin(s.notu, Dil.F("Not: \"{0}\"", o.customerNote));
                 U.Goster(s.nakit, o.cashPay);
-                if (o.cashPay) U.Metin(s.nakit, $"Nakit: müşteri {Ft(o.cashGiven)} verecek, tutar {Ft(o.CashAmount)}, para üstü {Ft(o.CashChange)}.");
+                if (o.cashPay) U.Metin(s.nakit, Dil.F("Nakit: müşteri {0} verecek, tutar {1}, para üstü {2}.", Ft(o.cashGiven), Ft(o.CashAmount), Ft(o.CashChange)));
                 bool red = o.priceDeclines > 0 || o.shopQueue;
                 U.Goster(s.reddedenler, red);
-                if (red) U.Metin(s.reddedenler, o.shopQueue ? "Önceki kurye dükkandaki sıra yüzünden bıraktı."
-                                                           : "Kuryeler kazancı beğenmedi: bonus çarpanı ya da boost kabul edilmesini kolaylaştırır.");
-                U.Metin(s.ucret, $"Sepet {Ft(o.basket)} · komisyon {Ft(o.commissionIncome)} + teslimat ücreti {Ft(o.deliveryFee)} = gelir {Ft(o.CompanyIncome)}\n" +
-                                 $"Teslimat ücreti: taban {Ft(o.feeBase)} + {GameData.KmText(o.distance)} × {Ft(eco.feePerKm)} = {Ft(o.feeKm)}" +
-                                 (o.feeWeather > 0 ? $" + kötü hava {Ft(o.feeWeather)}" : "") +
-                                 (o.feeExtra > 0 ? $" + ek {Ft(o.feeExtra)} (kurye ücretini karşılamak için)" : ""));
+                if (red) U.Metin(s.reddedenler, o.shopQueue ? Dil.L("Önceki kurye dükkandaki sıra yüzünden bıraktı.")
+                                                           : Dil.L("Kuryeler kazancı beğenmedi: bonus çarpanı ya da boost kabul edilmesini kolaylaştırır."));
+                U.Metin(s.ucret, Dil.F("Sepet {0} · komisyon {1} + teslimat ücreti {2} = gelir {3}\n", Ft(o.basket), Ft(o.commissionIncome), Ft(o.deliveryFee), Ft(o.CompanyIncome)) +
+                                 Dil.F("Teslimat ücreti: taban {0} + {1} × {2} = {3}", Ft(o.feeBase), GameData.KmText(o.distance), Ft(eco.feePerKm), Ft(o.feeKm)) +
+                                 (o.feeWeather > 0 ? Dil.F(" + kötü hava {0}", Ft(o.feeWeather)) : "") +
+                                 (o.feeExtra > 0 ? Dil.F(" + ek {0} (kurye ücretini karşılamak için)", Ft(o.feeExtra)) : ""));
                 var uygunlar = new List<Courier>();
                 foreach (var c in CourierManager.I.Couriers) if (Uygun(o, c)) uygunlar.Add(c);
                 uygunlar.Sort((a, b) => eco.ProfitIf(o, b).CompareTo(eco.ProfitIf(o, a)));
@@ -309,8 +309,8 @@ namespace KuryeTycoon
                 otoAta.kok.SetEnabled(!om.otoAtamaKilitli);
                 U.Goster(elleNot, om.otoAtamaKilitli);
                 if (om.otoAtamaKilitli)
-                    U.Metin(elleNot, $"Elle atama: her siparişi bir kuryeye sen ver (satırdaki \"Ata\" en uygun kuryeye, açınca kurye seçip \"Ata\"). " +
-                                     $"Otomatik atama açılır: {om.OtoAtamaIlerleme}.");
+                    U.Metin(elleNot, Dil.L("Elle atama: her siparişi bir kuryeye sen ver (satırdaki \"Ata\" en uygun kuryeye, açınca kurye seçip \"Ata\"). ") +
+                                     Dil.F("Otomatik atama açılır: {0}.", om.OtoAtamaIlerleme));
                 iadePolitikasi.Yenile();
                 karaListe.Yenile();
                 U.Metin(iadeOzet, Dolandiricilik.BugunOzet());
@@ -320,7 +320,7 @@ namespace KuryeTycoon
                 U.Goster(basitNot, !akilli);
                 U.Goster(yogunluk, om.IsBusy);
                 int lostTotal = om.busyLostToday + om.lostToday + om.cancelledToday + om.heavyLostToday + om.menzilLostToday;
-                U.Metin(kayipOzet, $"Bugün kaybedilen sipariş: {lostTotal} · toplu teslimat: {om.batchedToday}  (ayrıntı için üstüne gel)");
+                U.Metin(kayipOzet, Dil.F("Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)", lostTotal, om.batchedToday));
 
                 var ks = KurumsalSiparisler.I;
                 bool kurumsalVar = ks != null && ks.Teklifler.Count > 0;
@@ -329,20 +329,20 @@ namespace KuryeTycoon
                 if (kurumsalVar)
                 {
                     int egitimli = KuryeEgitim.Sayi(KuryeEgitim.Tur.Catering);
-                    U.Metin(kurumsalNot, egitimli > 0 ? $"Catering eğitimli kurye: {egitimli} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti."
-                                                      : "Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye).");
+                    U.Metin(kurumsalNot, egitimli > 0 ? Dil.F("Catering eğitimli kurye: {0} (motor/araba). Zamanında teslim: prim, itibar, dükkan memnuniyeti.", egitimli)
+                                                      : Dil.L("Catering eğitimli kuryen yok: Kuryeler > kart > Eğitim (motorlu ya da arabalı kurye)."));
                     kurumsal.Esitle(ks.Teklifler);
                 }
                 else kurumsal.Esitle(new List<KurumsalSiparisler.Teklif>());
 
-                U.Metin(bekleyenBaslik, $"BEKLEYEN ({om.Pending.Count})");
+                U.Metin(bekleyenBaslik, Dil.F("BEKLEYEN ({0})", om.Pending.Count));
                 U.Goster(bekleyenBos, om.Pending.Count == 0);
                 var gosterilen = om.Pending.Count > GosterMax ? om.Pending.GetRange(0, GosterMax) : om.Pending;
                 bekleyen.Esitle(gosterilen);
                 acik.RemoveWhere(id => !om.Pending.Exists(p => p.id == id));
 
                 int robotYolda = RobotFilo.I != null ? RobotFilo.I.Yolda : 0;
-                U.Metin(yoldaBaslik, robotYolda > 0 ? $"YOLDA ({om.Active.Count} + {robotYolda} ROBOTTA)" : $"YOLDA ({om.Active.Count})");
+                U.Metin(yoldaBaslik, robotYolda > 0 ? Dil.F("YOLDA ({0} + {1} ROBOTTA)", om.Active.Count, robotYolda) : Dil.F("YOLDA ({0})", om.Active.Count));
                 bool robot = RobotFilo.I != null && RobotFilo.I.Robotlar.Count > 0;
                 U.Goster(robotNot, robot);
                 if (robot) U.Metin(robotNot, RobotFilo.I.DurumMetni());

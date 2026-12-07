@@ -131,8 +131,8 @@ namespace KuryeTycoon
             int bs = Mathf.RoundToInt(bas) % (24 * 60);
             int bt = Mathf.RoundToInt(bas + PlanliPencere) % (24 * 60);
             string aralik = $"{bs / 60:00}:{bs % 60:00}–{bt / 60:00}:{bt % 60:00}";
-            o.customerNote = $"Planlı teslimat: {aralik}. " + o.customerNote;
-            if (!string.IsNullOrEmpty(o.noteTranslation)) o.noteTranslation = $"Planlı teslimat: {aralik}. " + o.noteTranslation;
+            o.customerNote = Dil.F("Planlı teslimat: {0}. ", aralik) + o.customerNote;
+            if (!string.IsNullOrEmpty(o.noteTranslation)) o.noteTranslation = Dil.F("Planlı teslimat: {0}. ", aralik) + o.noteTranslation;
             o.cancelPlan = 0;   // saatini kendisi seçti: hemen vazgeçmez
             planliBugun++; planliToplam++;
             if (kurtarilan) { planliKurtarilanBugun++; planliKurtarilanToplam++; Telemetry.Add("Sipariş: yoğunlukta planlı teslimata döndü"); }
@@ -148,7 +148,7 @@ namespace KuryeTycoon
             if (gec <= 0f) return 0.3f;   // söz tutuldu: müşteri çok memnun
             ekspresGecBugun++; ekspresGecToplam++;
             ekspresIadeBugun += o.ekspresUcret; ekspresIadeToplam += o.ekspresUcret;
-            if (o.ekspresUcret > 0) EconomyManager.I.Spend(o.ekspresUcret, $"#{o.id} ekspres ücreti iadesi (geç kaldı)", ExpenseCategory.Iade);
+            if (o.ekspresUcret > 0) EconomyManager.I.Spend(o.ekspresUcret, Dil.F("#{0} ekspres ücreti iadesi (geç kaldı)", o.id), ExpenseCategory.Iade);
             Telemetry.Add("Teslim: ekspres geç (ücret iade)");
             return -0.5f;
         }

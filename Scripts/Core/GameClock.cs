@@ -18,8 +18,10 @@ namespace KuryeTycoon
             private set { instance = value; }
         }
 
-        static readonly string[] DayNames = { "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar" };
-        static readonly string[] MonthNames = { "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
+        static string[] _DayNames_d; static int _DayNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] DayNames => Dil.Kur(ref _DayNames_d, ref _DayNames_s, () => new string[] { Dil.L("Pazartesi"), Dil.L("Salı"), Dil.L("Çarşamba"), Dil.L("Perşembe"), Dil.L("Cuma"), Dil.L("Cumartesi"), Dil.L("Pazar") });
+        static string[] _MonthNames_d; static int _MonthNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] MonthNames => Dil.Kur(ref _MonthNames_d, ref _MonthNames_s, () => new string[] { Dil.L("Ocak"), Dil.L("Şubat"), Dil.L("Mart"), Dil.L("Nisan"), Dil.L("Mayıs"), Dil.L("Haziran"), Dil.L("Temmuz"), Dil.L("Ağustos"), Dil.L("Eylül"), Dil.L("Ekim"), Dil.L("Kasım"), Dil.L("Aralık") });
         static readonly int[] MonthDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
         public const int DaysPerYear = 365;
@@ -193,15 +195,15 @@ namespace KuryeTycoon
             {
                 switch (Season)
                 {
-                    case Season.Kis: return "Kış";
-                    case Season.Ilkbahar: return "İlkbahar";
-                    case Season.Yaz: return "Yaz";
-                    default: return "Sonbahar";
+                    case Season.Kis: return Dil.L("Kış");
+                    case Season.Ilkbahar: return Dil.L("İlkbahar");
+                    case Season.Yaz: return Dil.L("Yaz");
+                    default: return Dil.L("Sonbahar");
                 }
             }
         }
 
-        public string DateText => $"{DayOfMonth} {MonthName}, Yıl {Year}";
+        public string DateText => Dil.F("{0} {1}, Yıl {2}", DayOfMonth, MonthName, Year);
 
         public int DayOfMonthOf(int absDay)
         {
@@ -242,6 +244,6 @@ namespace KuryeTycoon
             while (m < 11 && d > MonthDays[m]) { d -= MonthDays[m]; m++; }
             return $"{d} {MonthNames[m]}, {DayNames[((absDay - startDay) % 7 + 7) % 7]}";
         }
-        public string TimeText => $"{DateText} · {DayName} {Hour:00}:{Minute:00} · {CompanyDay}. gün";
+        public string TimeText => Dil.F("{0} · {1} {2:00}:{3:00} · {4}. gün", DateText, DayName, Hour, Minute, CompanyDay);
     }
 }

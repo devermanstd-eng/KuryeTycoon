@@ -158,7 +158,7 @@ namespace KuryeTycoon
             }
             var tris = new List<int>();
             for (int i = 0; i < m.subMeshCount; i++) tris.AddRange(m.GetTriangles(i));
-            var c = new Mesh { name = m.name + " (tek)" };
+            var c = new Mesh { name = m.name + Dil.L(" (tek)") };
             c.indexFormat = m.indexFormat;
             c.SetVertices(m.vertices);
             c.SetNormals(m.normals);
@@ -299,11 +299,11 @@ namespace KuryeTycoon
                 if (retryTimer <= 0f) { retryTimer = 3f; TryInit(); }
             }
             // Neden çizilmiyor: Console'a bir kez yazılır (sorun ararken işe yarar)
-            string reason = !initDone ? "Resources/" + Folder + " içinde Hava_ prefabı yok (prefab aracını çalıştırın)"
-                : !Gorsel3D.Active ? "3D ışık kapalı (Kurye Tycoon > 3D Işık ve Gölge Kurulumu)"
-                : !WeatherFx.Enabled ? "hava efektleri ayarlardan kapalı"
-                : fx == null || mc == null || cam == null || CityMap.I == null ? "oyun henüz hazır değil"
-                : GameBootstrap.I == null || !GameBootstrap.I.Started ? "oyun başlamadı"
+            string reason = !initDone ? "Resources/" + Folder + Dil.L(" içinde Hava_ prefabı yok (prefab aracını çalıştırın)")
+                : !Gorsel3D.Active ? Dil.L("3D ışık kapalı (Kurye Tycoon > 3D Işık ve Gölge Kurulumu)")
+                : !WeatherFx.Enabled ? Dil.L("hava efektleri ayarlardan kapalı")
+                : fx == null || mc == null || cam == null || CityMap.I == null ? Dil.L("oyun henüz hazır değil")
+                : GameBootstrap.I == null || !GameBootstrap.I.Started ? Dil.L("oyun başlamadı")
                 : null;
             if (reason != lastReason)
             {
@@ -439,7 +439,7 @@ namespace KuryeTycoon
         {
             var arr = storm ? stormClouds : whiteClouds;
             var go = Spawn(arr[Random.Range(0, arr.Length)], root);
-            go.name = storm ? "Fırtına bulutu" : "Bulut";
+            go.name = storm ? Dil.L("Fırtına bulutu") : Dil.L("Bulut");
             var rs = go.GetComponentsInChildren<Renderer>();
             var b = new Bounds();
             bool any = false;

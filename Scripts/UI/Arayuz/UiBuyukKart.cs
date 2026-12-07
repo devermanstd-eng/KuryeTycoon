@@ -63,7 +63,7 @@ namespace KuryeTycoon
             var bas = U.Gecirgen(ic, "satir", "bk-bas");
             bkPortre = U.Gecirgen(bas, "portre", "bk-portre");
             bkSeviye = U.Kalin(bkPortre, "", "yildiz", "bk-seviye");
-            Ipucu(bkSeviye, () => bigCardCourier != null ? $"Tecrübe {bigCardCourier.level}: teslimat yaptıkça artar; her seviye biraz daha hızlı." : "");
+            Ipucu(bkSeviye, () => bigCardCourier != null ? Dil.F("Tecrübe {0}: teslimat yaptıkça artar; her seviye biraz daha hızlı.", bigCardCourier.level) : "");
             var sag = U.Gecirgen(bas, "esnek", "bk-kimlik");
             var adSatir = U.Gecirgen(sag, "satir");
             bkAd = U.Kalin(adSatir, "", "bk-ad", "tek-satir");
@@ -78,11 +78,11 @@ namespace KuryeTycoon
             bkSaatler.style.marginTop = 2f;
             bkCipler = U.Gecirgen(sag, "cipler");
             var m = U.Gecirgen(sag, "olcu");
-            U.Yazi(m, "Moral", "olcu-ad");
+            U.Yazi(m, Dil.L("Moral"), "olcu-ad");
             bkMoral = U.CubukEkle(m, 0f, U.Iyi);
             bkMoralDeger = U.Yazi(m, "", "olcu-deger");
             var yo = U.Gecirgen(sag, "olcu");
-            U.Yazi(yo, "Yorgunluk", "olcu-ad");
+            U.Yazi(yo, Dil.L("Yorgunluk"), "olcu-ad");
             bkYorgunluk = U.CubukEkle(yo, 0f, FatigueColor);
             bkYorgDeger = U.Yazi(yo, "", "olcu-deger");
 
@@ -96,13 +96,13 @@ namespace KuryeTycoon
 
             // Düğmeler: kaymaz, hep altta
             var dg = bkDugmeler = U.El(bkKart, "satir", "bk-dugmeler");
-            U.Dugme(dg, "Telefonunu aç", () =>
+            U.Dugme(dg, Dil.L("Telefonunu aç"), () =>
             {
                 var c = bigCardCourier;
                 CloseBigCard();
                 if (c != null) TelefonAc(c);
             }, "ilk");
-            U.Dugme(dg, "Ekipman", () =>
+            U.Dugme(dg, Dil.L("Ekipman"), () =>
             {
                 var c = bigCardCourier;
                 CloseBigCard();
@@ -112,7 +112,7 @@ namespace KuryeTycoon
                 scroll = Vector2.zero;
             });
             U.Gecirgen(dg, "bosluk");
-            U.Dugme(dg, "Kapat", CloseBigCard).style.minWidth = 110f;
+            U.Dugme(dg, Dil.L("Kapat"), CloseBigCard).style.minWidth = 110f;
             U.Goster(bkPerde, false);
         }
 
@@ -151,7 +151,7 @@ namespace KuryeTycoon
             U.SimgeAyarla(bkAracSimge, Icons.Of(c.vehicle), U.Soluk);
             U.Metin(bkArac, c.V.name);
             U.Metin(bkMeslek, c.OccupationName);
-            U.Metin(bkSaatler, "Çalışma saatleri: " + string.Join("  ·  ", WorkInfoFor(c.occupation, c.scheduleSeed, GameClock.I).lines));
+            U.Metin(bkSaatler, Dil.L("Çalışma saatleri: ") + string.Join("  ·  ", WorkInfoFor(c.occupation, c.scheduleSeed, GameClock.I).lines));
             CiplerAyarla(c);
             bkMoral.Ayarla(c.morale, Icons.MoodColor(c.morale));
             U.Metin(bkMoralDeger, $"%{c.morale * 100f:0}");
@@ -171,8 +171,8 @@ namespace KuryeTycoon
         {
             bkCipAd.Clear(); bkCipRenk.Clear();
             bkCipAd.Add(c.StateName); bkCipRenk.Add(CourierStateColor(c));
-            if (c.fatigue >= 0.6f) { bkCipAd.Add("Yorgun"); bkCipRenk.Add(U.Uyari); }
-            if (!c.insured) { bkCipAd.Add("Sigortasız"); bkCipRenk.Add(NeutralTone); }
+            if (c.fatigue >= 0.6f) { bkCipAd.Add(Dil.L("Yorgun")); bkCipRenk.Add(U.Uyari); }
+            if (!c.insured) { bkCipAd.Add(Dil.L("Sigortasız")); bkCipRenk.Add(NeutralTone); }
             while (bkCipler.childCount < bkCipAd.Count) U.Cip(bkCipler, "", Color.white);
             while (bkCipler.childCount > bkCipAd.Count) bkCipler.RemoveAt(bkCipler.childCount - 1);
             for (int i = 0; i < bkCipAd.Count; i++)
@@ -186,14 +186,14 @@ namespace KuryeTycoon
         void BkBeceriler(Yazici y, Courier c)
         {
             y.Basla();
-            y.Yazi("BECERİLER", "bk-baslik");
-            BkYildiz(y, "Hız", SpeedStars(c.speedSkill), "teslimatları daha çabuk bitirir.");
-            BkYildiz(y, "Dikkat", CareStars(c.care), "siparişte eksik ve hasar az olur, kaskını daha çok takar.");
-            BkYildiz(y, "Nezaket", CareStars(c.politeness), "müşteriler daha yüksek puan verir.");
-            BkYildiz(y, "Dayanıklılık", StaminaStars(c.stamina), "geç yorulur, kapıya ve kata daha çabuk çıkar.");
+            y.Yazi(Dil.L("BECERİLER"), "bk-baslik");
+            BkYildiz(y, Dil.L("Hız"), SpeedStars(c.speedSkill), Dil.L("teslimatları daha çabuk bitirir."));
+            BkYildiz(y, Dil.L("Dikkat"), CareStars(c.care), Dil.L("siparişte eksik ve hasar az olur, kaskını daha çok takar."));
+            BkYildiz(y, Dil.L("Nezaket"), CareStars(c.politeness), Dil.L("müşteriler daha yüksek puan verir."));
+            BkYildiz(y, Dil.L("Dayanıklılık"), StaminaStars(c.stamina), Dil.L("geç yorulur, kapıya ve kata daha çabuk çıkar."));
             y.Bosluk(4);
-            y.KV("Aynı anda", $"{c.EffectiveCapacity} paket");
-            y.Kucuk($"Seçicilik: {c.PickinessText}");
+            y.KV(Dil.L("Aynı anda"), Dil.F("{0} paket", c.EffectiveCapacity));
+            y.Kucuk(Dil.F("Seçicilik: {0}", c.PickinessText));
             y.Kucuk(MoralEtkisi.Aciklama(c));
             y.Bitir();
         }
@@ -223,13 +223,13 @@ namespace KuryeTycoon
         {
             y.Basla();
             y.Yazi("PARA", "bk-baslik");
-            y.KV("Hesabı", Ft(c.balance));
-            y.KV("Kesim", EconomyManager.I.NextCutText);
-            if (c.pendingPayout > 0) y.KV("Yatacak", Ft(c.pendingPayout));
-            y.KV("Bugüne kadar yatan", Ft(c.receivedTotal));
-            y.KV("Bahşiş (toplam)", Ft(c.tipsTotal));
-            y.KV("Paket başı", Ft(c.V.basePay));
-            y.KV("Km başı", $"{Ft(c.V.payPerKm)} + bonus");
+            y.KV(Dil.L("Hesabı"), Ft(c.balance));
+            y.KV(Dil.L("Kesim"), EconomyManager.I.NextCutText);
+            if (c.pendingPayout > 0) y.KV(Dil.L("Yatacak"), Ft(c.pendingPayout));
+            y.KV(Dil.L("Bugüne kadar yatan"), Ft(c.receivedTotal));
+            y.KV(Dil.L("Bahşiş (toplam)"), Ft(c.tipsTotal));
+            y.KV(Dil.L("Paket başı"), Ft(c.V.basePay));
+            y.KV(Dil.L("Km başı"), Dil.F("{0} + bonus", Ft(c.V.payPerKm)));
             y.Bitir();
         }
 
@@ -237,13 +237,13 @@ namespace KuryeTycoon
         {
             y.Basla();
             y.Yazi("PERFORMANS", "bk-baslik");
-            y.KV("Bugün", $"{c.deliveriesToday} teslimat · {Ft(c.earnedToday)}");
-            y.KV("Bu hafta", $"{c.weekDeliveries} teslimat · {Ft(c.earnedWeek)}");
-            y.KV("Toplam", $"{c.deliveries} teslimat");
-            y.KV("Km", $"bugün {c.kmToday:0} · hafta {c.kmWeek:0}");
+            y.KV(Dil.L("Bugün"), Dil.F("{0} teslimat · {1}", c.deliveriesToday, Ft(c.earnedToday)));
+            y.KV(Dil.L("Bu hafta"), Dil.F("{0} teslimat · {1}", c.weekDeliveries, Ft(c.earnedWeek)));
+            y.KV(Dil.L("Toplam"), Dil.F("{0} teslimat", c.deliveries));
+            y.KV(Dil.L("Km"), Dil.F("bugün {0:0} · hafta {1:0}", c.kmToday, c.kmWeek));
             var camp = CampaignManager.I;
             if (camp != null && camp.weeklyChallenge && !c.weeklyRewardClaimed)
-                y.Cubuk("Haftalık", c.weekDeliveries / (float)Mathf.Max(1, camp.weeklyTarget), new Color(0.4f, 0.7f, 1f),
+                y.Cubuk(Dil.L("Haftalık"), c.weekDeliveries / (float)Mathf.Max(1, camp.weeklyTarget), new Color(0.4f, 0.7f, 1f),
                         $"{c.weekDeliveries}/{camp.weeklyTarget}");
             y.Bitir();
         }
@@ -251,13 +251,13 @@ namespace KuryeTycoon
         void BkEkipman(Yazici y, Courier c)
         {
             y.Basla();
-            y.Yazi("EKİPMAN", "bk-baslik");
+            y.Yazi(Dil.L("EKİPMAN"), "bk-baslik");
             y.Kucuk(EquipmentText(c));
             y.Bosluk(4);
-            y.KV("Çanta kullanımı", $"{c.bagUses}/{Courier.BagWornUses}", c.BagWorn ? U.Uyari : (Color?)null);
-            if (c.BagWorn) y.Uyari("Çanta yıprandı, yenisi gerekiyor.");
-            y.KV("Sigorta", c.insured ? $"var · haftalık {Ft(c.CurrentPremium)}" : "yok");
-            y.KV("Araçları", c.VehiclesText);
+            y.KV(Dil.L("Çanta kullanımı"), $"{c.bagUses}/{Courier.BagWornUses}", c.BagWorn ? U.Uyari : (Color?)null);
+            if (c.BagWorn) y.Uyari(Dil.L("Çanta yıprandı, yenisi gerekiyor."));
+            y.KV(Dil.L("Sigorta"), c.insured ? Dil.F("var · haftalık {0}", Ft(c.CurrentPremium)) : "yok");
+            y.KV(Dil.L("Araçları"), c.VehiclesText);
             y.Bitir();
         }
     }

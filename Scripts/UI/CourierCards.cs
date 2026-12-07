@@ -42,18 +42,18 @@ namespace KuryeTycoon
 
         static string ShortState(Courier c)
         {
-            if (c.cashBlocked) return "Hesap kilitli";
+            if (c.cashBlocked) return Dil.L("Hesap kilitli");
             switch (c.State)
             {
-                case CourierState.Cevrimdisi: return "Çevrimdışı";
-                case CourierState.Bosta: return "Boşta";
-                case CourierState.DukkanaGidiyor: return "Dükkana";
-                case CourierState.Bekliyor: return "Dükkanda";
-                case CourierState.MusteriyeGidiyor: return "Müşteriye";
-                case CourierState.AdresSorunu: return "Adres sorunu";
-                case CourierState.KataCikiyor: return "Teslim ediyor";
-                case CourierState.Mola: return "Molada";
-                case CourierState.Izinli: return "İzinli";
+                case CourierState.Cevrimdisi: return Dil.L("Çevrimdışı");
+                case CourierState.Bosta: return Dil.L("Boşta");
+                case CourierState.DukkanaGidiyor: return Dil.L("Dükkana");
+                case CourierState.Bekliyor: return Dil.L("Dükkanda");
+                case CourierState.MusteriyeGidiyor: return Dil.L("Müşteriye");
+                case CourierState.AdresSorunu: return Dil.L("Adres sorunu");
+                case CourierState.KataCikiyor: return Dil.L("Teslim ediyor");
+                case CourierState.Mola: return Dil.L("Molada");
+                case CourierState.Izinli: return Dil.L("İzinli");
                 default: return c.StateName;
             }
         }

@@ -11,7 +11,7 @@ namespace KuryeTycoon
         public Vector2 Position { get; private set; }
         public bool carrying;
         public bool leaving;
-        public string label = "Turbo";
+        public string label = Dil.L("Turbo");
         public int rakip;                                    // RivalCompany.Rakipler sırası
         public Color renk = RivalFleet.RivalColor;
 
@@ -25,7 +25,8 @@ namespace KuryeTycoon
         float facing = 180f;
         Vector2 lastPos;
 
-        static readonly string[] Names = { "Adam", "Harry", "Lily", "Zoe", "Ryan", "Holly", "Owen", "Megan", "Daniel", "Amy", "Sam", "Lucy" };
+        static string[] _Names_d; static int _Names_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Names => Dil.Kur(ref _Names_d, ref _Names_s, () => new string[] { Dil.L("Adam"), Dil.L("Harry"), Dil.L("Lily"), Dil.L("Zoe"), Dil.L("Ryan"), Dil.L("Holly"), Dil.L("Owen"), Dil.L("Megan"), Dil.L("Daniel"), Dil.L("Amy"), Dil.L("Sam"), Dil.L("Lucy") });
 
         public void Init(Vector2Int start, int index, int rakipNo = 0)
         {
@@ -34,7 +35,7 @@ namespace KuryeTycoon
             rakip = rakipNo;
             var r = RivalCompany.I != null ? RivalCompany.I.RakipAt(rakip) : null;
             if (r != null) renk = r.renk;
-            label = (r != null ? r.kisa : "Turbo") + " · " + Names[Random.Range(0, Names.Length)];
+            label = (r != null ? r.kisa : Dil.L("Turbo")) + " · " + Names[Random.Range(0, Names.Length)];
             var v = GameData.Vehicles[Random.Range(0, 3)]; // çoğu bisiklet/scooter/motor
             speed = v.tilesPerMinute * Random.Range(0.85f, 1.1f);
             transform.position = CityMap.ToWorld(Position);

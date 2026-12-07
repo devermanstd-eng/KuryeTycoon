@@ -52,7 +52,7 @@ namespace KuryeTycoon
         public static Bolum CurrentBolum => BolumOf(HourF);
 
         public static string BolumAdi(Bolum b) =>
-            b == Bolum.Sabah ? "Sabah" : b == Bolum.Gunduz ? "Gündüz" : b == Bolum.Aksam ? "Akşam" : "Gece";
+            b == Bolum.Sabah ? Dil.L("Sabah") : b == Bolum.Gunduz ? Dil.L("Gündüz") : b == Bolum.Aksam ? Dil.L("Akşam") : Dil.L("Gece");
 
         /// <summary>Güneş sabahın başında doğar, akşamın ortasında batar (gece 21'de tam karanlık).</summary>
         public static float Sunrise => SabahBaslar;

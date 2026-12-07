@@ -18,7 +18,7 @@ namespace KuryeTycoon
             var z = b.OzetAl();
             bool iceride = BakkalCanli.Iceride == b;
 
-            y.Bolum("Dükkânın içi");
+            y.Bolum(Dil.L("Dükkânın içi"));
             // Canlı pencere: içeriden küçük görüntü (içerideyken ana kamera zaten orada)
             var doku = iceride ? null : b.PencereDoku();
             var resim = y.Ozel("bakkal-pencere", () =>
@@ -34,56 +34,56 @@ namespace KuryeTycoon
             U.Goster(resim, doku != null);
 
             y.KutularBasla();
-            y.Kutu("Bugün", $"{z.bugun} sipariş", $"{z.teslim} teslim · {z.yolda} yolda");
-            y.Kutu("Bugünkü kazanç", Ft(z.kazanc), "teslim edilenlerden");
-            y.Kutu("Tezgâh", z.hazir > 0 ? $"{z.hazir} poşet hazır" : "boş", z.hazirlaniyor > 0 ? $"{z.hazirlaniyor} hazırlanıyor" : "hazırlanan yok",
+            y.Kutu(Dil.L("Bugün"), Dil.F("{0} sipariş", z.bugun), Dil.F("{0} teslim · {1} yolda", z.teslim, z.yolda));
+            y.Kutu(Dil.L("Bugünkü kazanç"), Ft(z.kazanc), Dil.L("teslim edilenlerden"));
+            y.Kutu(Dil.L("Tezgâh"), z.hazir > 0 ? Dil.F("{0} poşet hazır", z.hazir) : Dil.L("boş"), z.hazirlaniyor > 0 ? Dil.F("{0} hazırlanıyor", z.hazirlaniyor) : Dil.L("hazırlanan yok"),
                    z.hazir > 0 ? U.Iyi : (Color?)null);
-            y.Kutu("İçeride", z.simule ? $"{z.musteri} müşteri" : "—", z.simule ? (z.acik ? "şu an" : "kapalı") : "yaklaşınca görünür");
+            y.Kutu(Dil.L("İçeride"), z.simule ? Dil.F("{0} müşteri", z.musteri) : "—", z.simule ? (z.acik ? Dil.L("şu an") : Dil.L("kapalı")) : Dil.L("yaklaşınca görünür"));
             y.KutularBitir();
             Color stokRenk = z.stok > 0.5f ? U.Iyi : z.stok > 0.25f ? U.Hardal : U.Uyari;
-            y.Cubuk("Raf doluluğu", z.stok, stokRenk, $"%{z.stok * 100f:0}");
-            y.Kucuk(z.tedarik ? "Tedarik kamyoneti arka kapıda: koliler iniyor, raflar doluyor."
-                              : !z.acik ? "Dükkân kapalı: kepenkler inik." : "Raflar gün içinde boşalır; her sabah 06:30'da tedarik gelir.");
+            y.Cubuk(Dil.L("Raf doluluğu"), z.stok, stokRenk, $"%{z.stok * 100f:0}");
+            y.Kucuk(z.tedarik ? Dil.L("Tedarik kamyoneti arka kapıda: koliler iniyor, raflar doluyor.")
+                              : !z.acik ? Dil.L("Dükkân kapalı: kepenkler inik.") : Dil.L("Raflar gün içinde boşalır; her sabah 06:30'da tedarik gelir."));
 
             if (iceride)
             {
-                y.Kucuk("İçeridesin: fareyle sürükle ya da ok tuşlarıyla etrafa bak, Tab ile yer değiştir, Esc ile çık.");
+                y.Kucuk(Dil.L("İçeridesin: fareyle sürükle ya da ok tuşlarıyla etrafa bak, Tab ile yer değiştir, Esc ile çık."));
                 for (int i = 0; i < BakkalCanli.BakisAd.Length; i++)
                 {
                     int no = i;
-                    y.Dugme("Bakış: " + BakkalCanli.BakisAd[i], () => b.BakisSec(no), b.Bakis != i, "kucuk-dg");
+                    y.Dugme(Dil.L("Bakış: ") + BakkalCanli.BakisAd[i], () => b.BakisSec(no), b.Bakis != i, "kucuk-dg");
                 }
                 // Tanı: bu satır Console'da görünmüyorsa tıklama düğmeye hiç ulaşmıyor demektir (ekranın üstündeki düğme ayrı çalışır)
-                y.Dugme("Dışarı çık", () => { Debug.Log("Kurye Tycoon · bakkal kartı: 'Dışarı çık' tıklandı"); IceriBakis.Cik(); }, true, "vurgu");
+                y.Dugme(Dil.L("Dışarı çık"), () => { Debug.Log("Kurye Tycoon · bakkal kartı: 'Dışarı çık' tıklandı"); IceriBakis.Cik(); }, true, "vurgu");
                 return;
             }
-            y.Dugme("İçeri gir", () => b.IceriGir(), true, "vurgu");
+            y.Dugme(Dil.L("İçeri gir"), () => b.IceriGir(), true, "vurgu");
 
             // Tıklanan nesne ve süsler
             var n = b.SeciliNesne;
             if (n == BakkalCanli.Nesne.Yok)
             {
-                y.Kucuk("İçerideki raflara, kasaya, soğutuculara ya da vitrine tıklayabilirsin.");
+                y.Kucuk(Dil.L("İçerideki raflara, kasaya, soğutuculara ya da vitrine tıklayabilirsin."));
                 return;
             }
-            y.Bolum(n == BakkalCanli.Nesne.Raf ? "Raflar" : n == BakkalCanli.Nesne.Kasa ? "Kasa" : n == BakkalCanli.Nesne.Sogutucu ? "Soğutucular" : "Vitrin");
+            y.Bolum(n == BakkalCanli.Nesne.Raf ? Dil.L("Raflar") : n == BakkalCanli.Nesne.Kasa ? Dil.L("Kasa") : n == BakkalCanli.Nesne.Sogutucu ? Dil.L("Soğutucular") : Dil.L("Vitrin"));
             switch (n)
             {
                 case BakkalCanli.Nesne.Raf:
-                    y.Kucuk($"Üç orta raf ve duvar rafı. Doluluk %{z.stok * 100f:0}: satış ve siparişlerle boşalır, sabah tedarikle dolar.");
+                    y.Kucuk(Dil.F("Üç orta raf ve duvar rafı. Doluluk %{0:0}: satış ve siparişlerle boşalır, sabah tedarikle dolar.", z.stok * 100f));
                     break;
                 case BakkalCanli.Nesne.Kasa:
-                    y.Kucuk(z.hazir > 0 ? $"Tezgâhta {z.hazir} sipariş poşeti kuryesini bekliyor." :
-                            z.hazirlaniyor > 0 ? "Kasiyer siparişi raflardan topluyor." : "Kasiyer müşterilere bakıyor.");
-                    BakkalSus(y, BakkalCanli.SusKasa2, "İkinci kasa");
+                    y.Kucuk(z.hazir > 0 ? Dil.F("Tezgâhta {0} sipariş poşeti kuryesini bekliyor.", z.hazir) :
+                            z.hazirlaniyor > 0 ? Dil.L("Kasiyer siparişi raflardan topluyor.") : Dil.L("Kasiyer müşterilere bakıyor."));
+                    BakkalSus(y, BakkalCanli.SusKasa2, Dil.L("İkinci kasa"));
                     break;
                 case BakkalCanli.Nesne.Sogutucu:
-                    y.Kucuk("Üç içecek soğutucusu ve dondurma dolabı.");
-                    BakkalSus(y, BakkalCanli.SusSogutucu, "Yeni soğutucu dolap");
+                    y.Kucuk(Dil.L("Üç içecek soğutucusu ve dondurma dolabı."));
+                    BakkalSus(y, BakkalCanli.SusSogutucu, Dil.L("Yeni soğutucu dolap"));
                     break;
                 default:
-                    y.Kucuk("Sokağa bakan iki vitrin: ekmek ve meyve teşhiri.");
-                    BakkalSus(y, BakkalCanli.SusVitrin, "Vitrin yenileme");
+                    y.Kucuk(Dil.L("Sokağa bakan iki vitrin: ekmek ve meyve teşhiri."));
+                    BakkalSus(y, BakkalCanli.SusVitrin, Dil.L("Vitrin yenileme"));
                     break;
             }
         }
@@ -92,7 +92,7 @@ namespace KuryeTycoon
         void BakkalSus(Yazici y, int sus, string ad)
         {
             bool var_ = BakkalCanli.Sus(sus);
-            y.Dugme(var_ ? ad + ": kaldır" : ad + ": ekle (görsel)", () => BakkalCanli.SusDegistir(sus), true, "kucuk-dg");
+            y.Dugme(var_ ? ad + Dil.L(": kaldır") : ad + Dil.L(": ekle (görsel)"), () => BakkalCanli.SusDegistir(sus), true, "kucuk-dg");
         }
     }
 }

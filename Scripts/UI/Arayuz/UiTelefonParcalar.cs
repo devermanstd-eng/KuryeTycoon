@@ -273,9 +273,9 @@ namespace KuryeTycoon
                 if (cur != null)
                 {
                     float eta = EtaMinutes(c);
-                    string yazi = c.State == CourierState.KataCikiyor ? $"Binada {c.DoorMinutesLeft:0} dk"
-                                : c.State == CourierState.Bekliyor ? "Dükkanda bekliyor"
-                                : dukkana ? $"Teslim alma {eta:0} dk" : $"Teslimat {eta:0} dk";
+                    string yazi = c.State == CourierState.KataCikiyor ? Dil.F("Binada {0:0} dk", c.DoorMinutesLeft)
+                                : c.State == CourierState.Bekliyor ? Dil.L("Dükkanda bekliyor")
+                                : dukkana ? Dil.F("Teslim alma {0:0} dk", eta) : Dil.F("Teslimat {0:0} dk", eta);
                     U.Metin(balonYazi, yazi);
                     U.Zemin(balonNokta, dukkana ? PAccent : PGreen);
                     var tp = P(hedef, w, h);
@@ -668,7 +668,7 @@ namespace KuryeTycoon
                 ust = U.Yazi(ic, "", "tel-soluk-yazi");
                 orta = U.Kalin(ic, "", "tel-boost-buyuk-deger");
                 alt = U.Yazi(ic, "", "tel-soluk-yazi");
-                bos = U.Yazi(this, "Şu an aktif boost yok", "tel-govde-yazi");
+                bos = U.Yazi(this, Dil.L("Şu an aktif boost yok"), "tel-govde-yazi");
                 bos.style.alignSelf = Align.Center;
                 bos.style.marginLeft = 14f;
             }
@@ -722,7 +722,7 @@ namespace KuryeTycoon
             public TelYogunluk()
             {
                 AddToClassList("tel-yogunluk");
-                U.Yazi(this, "Sipariş yoğunluğu", "tel-soluk-yazi");
+                U.Yazi(this, Dil.L("Sipariş yoğunluğu"), "tel-soluk-yazi");
                 var k = U.Gecirgen(this, "tel-yogunluk-cubuklar");
                 for (int i = 0; i < 3; i++)
                 {
@@ -932,7 +932,7 @@ namespace KuryeTycoon
                 U.Renk(avatar, CompanyProfile.Primary);
                 U.Metin(avatar, string.IsNullOrEmpty(isim) ? "?" : isim.Substring(0, 1));
                 U.Metin(ad, isim);
-                U.Metin(durum, cevrimici ? "Çevrimiçi" : "Çevrimdışı");
+                U.Metin(durum, cevrimici ? Dil.L("Çevrimiçi") : Dil.L("Çevrimdışı"));
                 U.Renk(durum, cevrimici ? PGreen : PDim);
             }
         }
@@ -1015,7 +1015,7 @@ namespace KuryeTycoon
             public void Ayarla(string isim, int olan, int hedef, bool bitti)
             {
                 U.Metin(ad, isim);
-                U.Metin(deger, bitti ? "Tamamlandı" : $"{olan}/{hedef}");
+                U.Metin(deger, bitti ? Dil.L("Tamamlandı") : $"{olan}/{hedef}");
                 U.Renk(deger, bitti ? PGreen : PDim);
                 float v = bitti ? 1f : Mathf.Clamp01(olan / (float)Mathf.Max(1, hedef));
                 U.Goster(dolu, v > 0f);
@@ -1035,7 +1035,7 @@ namespace KuryeTycoon
                 pickingMode = PickingMode.Ignore;
                 var ic = U.Gecirgen(this, "tel-buyuk-sayi-ic");
                 sayi = U.Kalin(ic, "", "tel-buyuk-sayi-deger");
-                U.Kalin(ic, "Tamamlanan teslimat", "tel-buyuk-sayi-yazi");
+                U.Kalin(ic, Dil.L("Tamamlanan teslimat"), "tel-buyuk-sayi-yazi");
                 var canta = U.Gecirgen(this, "tel-canta");
                 U.Gecirgen(canta, "tel-canta-sap");
             }

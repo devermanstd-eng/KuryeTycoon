@@ -70,39 +70,39 @@ namespace KuryeTycoon
             {
                 if (sonYagmurGunu == gun) return;
                 sonYagmurGunu = gun;
-                Herkese(Yagmurluk, k == WeatherKind.Firtina ? "Fırtına uyarısı" : "Yağmur uyarısı",
-                        "Yollar kaygan, görüş azalıyor. Hızını yola göre ayarla, yağmurluğunu giy ve paketleri ıslatmadan teslim et. " +
-                        "Kötü havada siparişler artar, kendine dikkat ederek çalış.");
+                Herkese(Yagmurluk, k == WeatherKind.Firtina ? Dil.L("Fırtına uyarısı") : Dil.L("Yağmur uyarısı"),
+                        Dil.L("Yollar kaygan, görüş azalıyor. Hızını yola göre ayarla, yağmurluğunu giy ve paketleri ıslatmadan teslim et. ") +
+                        Dil.L("Kötü havada siparişler artar, kendine dikkat ederek çalış."));
             }
             else if (k == WeatherKind.Karli || k == WeatherKind.Soguk)
             {
                 if (sonKisGunu == gun) return;
                 sonKisGunu = gun;
-                Herkese(Semsiye, k == WeatherKind.Karli ? "Kar uyarısı" : "Soğuk hava hatırlatması",
-                        "Kış geldi: buzlanma ve kar teslimatları yavaşlatabilir. Yola daha erken çık, sıcak giyin ve gerekiyorsa mola ver. " +
-                        "Aracının ve ekipmanının kışa hazır olduğundan emin ol.");
+                Herkese(Semsiye, k == WeatherKind.Karli ? Dil.L("Kar uyarısı") : Dil.L("Soğuk hava hatırlatması"),
+                        Dil.L("Kış geldi: buzlanma ve kar teslimatları yavaşlatabilir. Yola daha erken çık, sıcak giyin ve gerekiyorsa mola ver. ") +
+                        Dil.L("Aracının ve ekipmanının kışa hazır olduğundan emin ol."));
             }
         }
 
         /// <summary>Ayın 15'i ve son günü hesap kesilince (EconomyManager.CutPayPeriod), kesilen her kuryeye.</summary>
         public static void HesapKesildi(Courier c, long tutar)
         {
-            c?.AddDuyuru(Uzanmis, "Hesap dönemi kapandı",
-                $"Bu dönemki kazancın {GameData.Ft(tutar)}. 1–2 iş günü içinde hesabına yatacak. Nakit borcun varsa kesintiye uğramamak için kapatmayı unutma.");
+            c?.AddDuyuru(Uzanmis, Dil.L("Hesap dönemi kapandı"),
+                Dil.F("Bu dönemki kazancın {0}. 1–2 iş günü içinde hesabına yatacak. Nakit borcun varsa kesintiye uğramamak için kapatmayı unutma.", GameData.Ft(tutar)));
         }
 
         /// <summary>Hakediş hesabına yatınca (Courier.OnPaid).</summary>
         public static void OdemeYatti(Courier c, long tutar)
         {
-            c?.AddDuyuru(Kitap, "Ödemen yattı",
-                $"Hesabına {GameData.Ft(tutar)} yattı. Tutar beklediğinden farklıysa Destek > Ödemeler'de nasıl hesaplandığını okuyabilirsin.");
+            c?.AddDuyuru(Kitap, Dil.L("Ödemen yattı"),
+                Dil.F("Hesabına {0} yattı. Tutar beklediğinden farklıysa Destek > Ödemeler'de nasıl hesaplandığını okuyabilirsin.", GameData.Ft(tutar)));
         }
 
         /// <summary>Kimlik doğrulaması onaylanınca (KacakCalisma.SelfieIste).</summary>
         public static void KimlikDogrulandi(Courier c)
         {
-            c?.AddDuyuru(Gozluk, "Hesabın güvende",
-                "Kimlik doğrulaması için gönderdiğin selfie onaylandı. Hesabını yalnızca senin kullandığından emin olmak için ara sıra tekrar isteyebiliriz.");
+            c?.AddDuyuru(Gozluk, Dil.L("Hesabın güvende"),
+                Dil.L("Kimlik doğrulaması için gönderdiğin selfie onaylandı. Hesabını yalnızca senin kullandığından emin olmak için ara sıra tekrar isteyebiliriz."));
         }
 
         /// <summary>Yeni kurye hesabı açılınca (KayitSistemi).</summary>
@@ -110,8 +110,8 @@ namespace KuryeTycoon
         {
             if (c == null) return;
             string sirket = string.IsNullOrEmpty(CompanyProfile.Name) ? "ekibe" : CompanyProfile.Name + " ailesine";
-            c.AddDuyuru(Portre, "Hoş geldin!",
-                $"Hesabın açıldı, {sirket} hoş geldin. Uygulamayı açıp çevrimiçi olduğunda teklifler gelmeye başlar. Sorun olursa Destek her zaman burada.");
+            c.AddDuyuru(Portre, Dil.L("Hoş geldin!"),
+                Dil.F("Hesabın açıldı, {0} hoş geldin. Uygulamayı açıp çevrimiçi olduğunda teklifler gelmeye başlar. Sorun olursa Destek her zaman burada.", sirket));
         }
     }
 }

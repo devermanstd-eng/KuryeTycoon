@@ -21,7 +21,8 @@ namespace KuryeTycoon
     /// </summary>
     public static class KacakCalisma
     {
-        public static readonly string[] KontrolAdlari = { "Yok", "Ara sıra", "Her vardiya" };
+        static string[] _KontrolAdlari_d; static int _KontrolAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] KontrolAdlari => Dil.Kur(ref _KontrolAdlari_d, ref _KontrolAdlari_s, () => new string[] { Dil.L("Yok"), Dil.L("Ara sıra"), Dil.L("Her vardiya") });
         static readonly float[] YakalamaGunluk = { 0f, 0.18f, 0.65f };
         static readonly float[] MoralGunluk = { 0f, 0.004f, 0.012f };
         const int IlkGun = 10;
@@ -31,7 +32,8 @@ namespace KuryeTycoon
         public const float SupheEsigi = 0.4f;
         const float DenetimIhtimali = 0.35f;
         const float KazaIhtimali = 0.012f;
-        static readonly string[] Kiracilar = { "kuzeni", "ev arkadaşı", "bir tanıdığı", "kardeşi", "eski iş arkadaşı" };
+        static string[] _Kiracilar_d; static int _Kiracilar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        static string[] Kiracilar => Dil.Kur(ref _Kiracilar_d, ref _Kiracilar_s, () => new string[] { Dil.L("kuzeni"), Dil.L("ev arkadaşı"), Dil.L("bir tanıdığı"), Dil.L("kardeşi"), Dil.L("eski iş arkadaşı") });
 
         static string Ft(long v) => GameData.Ft(v);
         static int Kontrol => KayitSistemi.I != null ? Mathf.Clamp(KayitSistemi.I.kimlikKontrol, 0, 2) : 0;
@@ -40,9 +42,9 @@ namespace KuryeTycoon
         {
             switch (k)
             {
-                case 1: return "Ara sıra selfie: hesabını başkasına kullandıranların yaklaşık yarısı birkaç günde yakalanır; kuryeler biraz sıkılır.";
-                case 2: return "Her vardiyada selfie: neredeyse hepsi hemen yakalanır; ama kuryeler sıkılır, morali her gün biraz düşer.";
-                default: return "Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da denetimde ortaya çıkar.";
+                case 1: return Dil.L("Ara sıra selfie: hesabını başkasına kullandıranların yaklaşık yarısı birkaç günde yakalanır; kuryeler biraz sıkılır.");
+                case 2: return Dil.L("Her vardiyada selfie: neredeyse hepsi hemen yakalanır; ama kuryeler sıkılır, morali her gün biraz düşer.");
+                default: return Dil.L("Kontrol yok: bedava, ama hesabını kiralayan kurye ancak ipuçlarından ya da denetimde ortaya çıkar.");
             }
         }
 
@@ -70,10 +72,10 @@ namespace KuryeTycoon
                 float saat = c.onlineMinutesToday / 60f;
                 float beklenen = BeklenenSaat(c, clock);
                 if (saat > beklenen + 3f)
-                    Ipucu(c, 0.25f, $"dün {saat:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{beklenen:0} saat");
+                    Ipucu(c, 0.25f, Dil.F("dün {0:0} saat çevrimiçi kaldı, çalışma saatleri günde ~{1:0} saat", saat, beklenen));
 
-                if (Random.value < YakalamaGunluk[Kontrol]) { Yakala(c, "kimlik kontrolünde selfie tutmadı", false); return; }
-                if (c.deliveriesToday > 0 && Random.value < KazaIhtimali) { Yakala(c, "hesabıyla teslimat yapan kişi kaza yaptı", true); return; }
+                if (Random.value < YakalamaGunluk[Kontrol]) { Yakala(c, Dil.L("kimlik kontrolünde selfie tutmadı"), false); return; }
+                if (c.deliveriesToday > 0 && Random.value < KazaIhtimali) { Yakala(c, Dil.L("hesabıyla teslimat yapan kişi kaza yaptı"), true); return; }
                 if (Random.value < 0.04f) { c.kacak = false; c.kacakGun = 0; }   // kiracı kendisi bıraktı
             }
             else if (Baslar(c, clock))
@@ -119,7 +121,7 @@ namespace KuryeTycoon
             c.kacakSuphe = Mathf.Min(1f, c.kacakSuphe + miktar);
             c.kacakIpucu = neden;
             if (!onceki && Supheli(c))
-                EventManager.I.Notify($"{c.ShortName} şüpheli: {neden}. Hesabını başkası mı kullanıyor? Kuryeler > kart > \"Selfie iste\".");
+                EventManager.I.Notify(Dil.F("{0} şüpheli: {1}. Hesabını başkası mı kullanıyor? Kuryeler > kart > \"Selfie iste\".", c.ShortName, neden));
         }
 
         // ================================================================== teslimat
@@ -132,10 +134,10 @@ namespace KuryeTycoon
             {
                 o.rating = Mathf.Max(1f, o.rating - 1f);
                 Itibar.Olay(-0.01f);
-                Ipucu(c, 0.2f, $"#{o.id} müşterisi: \"gelen kurye uygulamadaki fotoğrafa benzemiyordu\"");
+                Ipucu(c, 0.2f, Dil.F("#{0} müşterisi: \"gelen kurye uygulamadaki fotoğrafa benzemiyordu\"", o.id));
             }
             else if ((c.vehicle == VehicleKind.Bisiklet || c.vehicle == VehicleKind.EScooter) && Random.value < 0.12f)
-                Ipucu(c, 0.06f, $"#{o.id} teslimatı bir {c.V.name.ToLowerInvariant()} için fazla hızlıydı");
+                Ipucu(c, 0.06f, Dil.F("#{0} teslimatı bir {1} için fazla hızlıydı", o.id, c.V.name.ToLowerInvariant()));
         }
 
         // ================================================================== selfie
@@ -145,12 +147,12 @@ namespace KuryeTycoon
         {
             if (c == null || GameClock.I == null || !SelfieIstenebilir(c)) return;
             c.kacakSelfieGun = GameClock.I.Day;
-            if (c.kacak && Random.value < 0.9f) { Yakala(c, "istediğin selfie tutmadı", false); return; }
+            if (c.kacak && Random.value < 0.9f) { Yakala(c, Dil.L("istediğin selfie tutmadı"), false); return; }
             c.kacakSuphe = 0f;
             c.kacakIpucu = "";
             c.morale = Mathf.Max(0f, c.morale - 0.03f);
             PlatformDuyurulari.KimlikDogrulandi(c);
-            EventManager.I.Notify($"{c.ShortName} selfie gönderdi: hesabını kendisi kullanıyor. Şüphelenilmesine biraz alındı (moral −3).");
+            EventManager.I.Notify(Dil.F("{0} selfie gönderdi: hesabını kendisi kullanıyor. Şüphelenilmesine biraz alındı (moral −3).", c.ShortName));
         }
 
         // ================================================================== yakalanma
@@ -170,38 +172,38 @@ namespace KuryeTycoon
             if (kaza)
             {
                 long kazaCeza = GameData.Round10(Mathf.Max(32000f, CrisisManager.AvgDailyIncome() * 2f));
-                EconomyManager.I.Spend(kazaCeza, $"Sigortasız kaza (hesap paylaşımı: {c.courierName})", ExpenseCategory.Kaza);
+                EconomyManager.I.Spend(kazaCeza, Dil.F("Sigortasız kaza (hesap paylaşımı: {0})", c.courierName), ExpenseCategory.Kaza);
                 Itibar.Olay(-0.2f);
-                kazaYazi = $"\nKayıtsız ve sigortasız biri senin adına teslimat yaparken kaza yaptı; masraf ve ceza {Ft(kazaCeza)} senden kesildi, haber yerel basına düştü (itibar −0,2).";
+                kazaYazi = Dil.F("\nKayıtsız ve sigortasız biri senin adına teslimat yaparken kaza yaptı; masraf ve ceza {0} senden kesildi, haber yerel basına düştü (itibar −0,2).", Ft(kazaCeza));
             }
 
             if (c.kacakUyarildi)
             {
                 var cr = c;
-                EventManager.I.Push(new GameEvent("Hesap paylaşımı: ikinci kez",
-                        $"{c.courierName} uyarılmasına rağmen hesabını yine başkasına ({kim}) kullandırmış ({neden}). Kural gereği hesabı kapanıyor.{kazaYazi}")
-                    .Add("Hesabını kapat", () => CourierManager.I.Fire(cr)));
+                EventManager.I.Push(new GameEvent(Dil.L("Hesap paylaşımı: ikinci kez"),
+                        Dil.F("{0} uyarılmasına rağmen hesabını yine başkasına ({1}) kullandırmış ({2}). Kural gereği hesabı kapanıyor.{3}", c.courierName, kim, neden, kazaYazi))
+                    .Add(Dil.L("Hesabını kapat"), () => CourierManager.I.Fire(cr)));
                 return;
             }
 
             long ceza = CezaBirimi();
             var k = c;
-            EventManager.I.Push(new GameEvent("Hesap paylaşımı yakalandı",
-                    $"{c.courierName}'ın hesabıyla {kim} teslimat yapıyormuş ({neden}). {c.ShortName} parasının yetmediğini söylüyor. " +
-                    $"Kayıtsız biri senin adına teslimat yapıyordu: kimliği doğrulanmamış, sigortası yok.{kazaYazi}")
-                .Add("Hesabını kapat (diğer kuryelerin morali biraz düşer)", () =>
+            EventManager.I.Push(new GameEvent(Dil.L("Hesap paylaşımı yakalandı"),
+                    Dil.F("{0}'ın hesabıyla {1} teslimat yapıyormuş ({2}). {3} parasının yetmediğini söylüyor. ", c.courierName, kim, neden, c.ShortName) +
+                    Dil.F("Kayıtsız biri senin adına teslimat yapıyordu: kimliği doğrulanmamış, sigortası yok.{0}", kazaYazi))
+                .Add(Dil.L("Hesabını kapat (diğer kuryelerin morali biraz düşer)"), () =>
                 {
                     if (CourierManager.I.Fire(k))
                         foreach (var o in CourierManager.I.Couriers) o.morale = Mathf.Max(0f, o.morale - 0.02f);
                 })
-                .Add($"Uyar, {Ft(ceza)} ceza kes ve devam et (itibar düşer; tekrar ederse hesap kapanır)", () =>
+                .Add(Dil.F("Uyar, {0} ceza kes ve devam et (itibar düşer; tekrar ederse hesap kapanır)", Ft(ceza)), () =>
                 {
                     long alinan = System.Math.Min(k.balance, ceza);
                     k.balance -= alinan;   // şirketin kuryeye borcu azalır: ceza fiilen kuryeden çıkar
                     k.kacakUyarildi = true;
                     k.morale = Mathf.Max(0f, k.morale - 0.1f);
                     Itibar.Olay(-0.05f);
-                    k.AddInbox($"Hesap paylaşımı uyarısı: {Ft(alinan)} ceza hesabından düşüldü. Tekrar edersen hesabın kapanır.");
+                    k.AddInbox(Dil.F("Hesap paylaşımı uyarısı: {0} ceza hesabından düşüldü. Tekrar edersen hesabın kapanır.", Ft(alinan)));
                 }));
         }
 
@@ -222,7 +224,7 @@ namespace KuryeTycoon
             long birim = CezaBirimi() * 3;
             long tavan = System.Math.Max(birim, CrisisManager.AvgDailyIncome() * 2L);
             long ceza = System.Math.Min(birim * kacaklar.Count, tavan);
-            EconomyManager.I.Spend(ceza, "Denetim cezası: hesap paylaşımı (kaçak çalışma)", ExpenseCategory.Vergi);
+            EconomyManager.I.Spend(ceza, Dil.L("Denetim cezası: hesap paylaşımı (kaçak çalışma)"), ExpenseCategory.Vergi);
             Itibar.Olay(-0.1f);
             var adlar = new List<string>();
             foreach (var c in kacaklar)
@@ -230,12 +232,12 @@ namespace KuryeTycoon
                 adlar.Add(c.ShortName);
                 c.kacak = false; c.kacakGun = 0; c.kacakSuphe = 0f; c.kacakIpucu = "";
                 c.kacakUyarildi = true;
-                c.AddInbox("Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır.");
+                c.AddInbox(Dil.L("Denetimde hesabının başkası tarafından kullanıldığı ortaya çıktı. Tekrar edersen hesabın kapanır."));
             }
             Telemetry.Add("Kaçak çalışma: denetimde ortaya çıktı", kacaklar.Count);
-            EventManager.I.Push(new GameEvent("Denetim: hesap paylaşımı",
-                $"Ay sonu denetiminde {kacaklar.Count} kurye hesabının ({string.Join(", ", adlar)}) başkaları tarafından kullanıldığı ortaya çıktı. " +
-                $"Ceza: {Ft(ceza)}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler."));
+            EventManager.I.Push(new GameEvent(Dil.L("Denetim: hesap paylaşımı"),
+                Dil.F("Ay sonu denetiminde {0} kurye hesabının ({1}) başkaları tarafından kullanıldığı ortaya çıktı. ", kacaklar.Count, string.Join(", ", adlar)) +
+                Dil.F("Ceza: {0}, itibar düştü. Kayıtlar > Hesap kuralları > Kimlik doğrulama bunu önler.", Ft(ceza))));
         }
     }
 }

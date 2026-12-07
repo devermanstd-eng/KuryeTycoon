@@ -89,7 +89,7 @@ namespace KuryeTycoon
             go.transform.SetParent(parent, false);
             var c = go.AddComponent<Cim>();
             c.map = map;
-            c.malzeme = new Material(sh) { name = "Cim", enableInstancing = true };
+            c.malzeme = new Material(sh) { name = Dil.L("Cim"), enableInstancing = true };
             c.meshler = new Mesh[TurSayisi];
             c.meshler[Kisa] = KisaCim(11);
             c.meshler[Uzun] = UzunOt(23);

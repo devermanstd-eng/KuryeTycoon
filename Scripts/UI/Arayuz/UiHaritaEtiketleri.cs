@@ -56,7 +56,7 @@ namespace KuryeTycoon
             LejantKur();
 
             // Fotoğraf modunda arayüz (uiKok) gizli: ipucu kökte, her şeyin üstünde
-            fotoIpucu = U.Yazi(root, "Fotoğraf modu · F10 ya da Esc: arayüzü geri getir", "foto-ipucu");
+            fotoIpucu = U.Yazi(root, Dil.L("Fotoğraf modu · F10 ya da Esc: arayüzü geri getir"), "foto-ipucu");
             U.Goster(fotoIpucu, false);
 
             var surucu = gameObject.GetComponent<HaritaUstuSurucu>();
@@ -68,30 +68,30 @@ namespace KuryeTycoon
         {
             lejantKok = U.El(katHud, "lejant");
             lejantKok.style.bottom = 52f;            // araç çubuğunun üstünde (LegendRect ile aynı yer)
-            U.Kalin(lejantKok, "LEJANT", "lejant-baslik");
+            U.Kalin(lejantKok, Dil.L("LEJANT"), "lejant-baslik");
             var ogeler = new List<(Color c, string t)>
             {
-                (CityMap.RoadColor, "Yol"),
-                (CityMap.BridgeColor, "Köprü (nehri sadece buradan geç)"),
-                (CityMap.WaterColor, "Nehir"),
-                (CityMap.GrassColor, "Park"),
-                (CityMap.PlazaColor, "Meydan"),
-                (CityMap.LegendColor(Zone.OldTown), "Eski şehir (3–5 kat)"),
-                (CityMap.LegendColor(Zone.HighRise), "Kule bloklar (7–12 kat, asansör)"),
-                (CityMap.LegendColor(Zone.Houses), "Bahçeli evler (1–2 kat)"),
-                (CityMap.LegendColor(Zone.Mixed), "Çarşı (3–6 kat)"),
-                (CityMap.MallColor, "AVM"),
-                (CityMap.LegendColor(Zone.Campus), "Kampüs (2–4 kat)"),
-                (CityMap.LegendColor(Zone.Warehouse), "Sanayi (1–2 kat)"),
-                (CityMap.RailBedColor, "Tren yolu"),
-                (CompanyProfile.Primary, "Merkez ofis"),
+                (CityMap.RoadColor, Dil.L("Yol")),
+                (CityMap.BridgeColor, Dil.L("Köprü (nehri sadece buradan geç)")),
+                (CityMap.WaterColor, Dil.L("Nehir")),
+                (CityMap.GrassColor, Dil.L("Park")),
+                (CityMap.PlazaColor, Dil.L("Meydan")),
+                (CityMap.LegendColor(Zone.OldTown), Dil.L("Eski şehir (3–5 kat)")),
+                (CityMap.LegendColor(Zone.HighRise), Dil.L("Kule bloklar (7–12 kat, asansör)")),
+                (CityMap.LegendColor(Zone.Houses), Dil.L("Bahçeli evler (1–2 kat)")),
+                (CityMap.LegendColor(Zone.Mixed), Dil.L("Çarşı (3–6 kat)")),
+                (CityMap.MallColor, Dil.L("AVM")),
+                (CityMap.LegendColor(Zone.Campus), Dil.L("Kampüs (2–4 kat)")),
+                (CityMap.LegendColor(Zone.Warehouse), Dil.L("Sanayi (1–2 kat)")),
+                (CityMap.RailBedColor, Dil.L("Tren yolu")),
+                (CompanyProfile.Primary, Dil.L("Merkez ofis")),
             };
             foreach (var (c, t) in ogeler)
             {
                 var satir = U.El(lejantKok, "lejant-satir");
                 var kare = U.El(satir, "lejant-renk");
                 U.Zemin(kare, c);
-                if (t == "Merkez ofis") lejantMerkezRenk = kare;
+                if (t == Dil.L("Merkez ofis")) lejantMerkezRenk = kare;
                 U.Yazi(satir, t, "lejant-yazi");
             }
             U.Goster(lejantKok, false);
@@ -187,7 +187,7 @@ namespace KuryeTycoon
             // 2) Merkez ofis
             float hqTop = BuildingTop(CityMap.I.HQTile);
             QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(0f, hqTop + 0.05f), CompanyProfile.Initial, CompanyProfile.Secondary, false, null, true);
-            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), "Merkez", Color.white, false, null, true);
+            QueueLabel(cam, CityMap.ToWorld(CityMap.I.HQTile) + MapCamera.LabelOffset(-0.7f, hqTop + 0.35f), Dil.L("Merkez"), Color.white, false, null, true);
 
             // 3) Dükkanlar (uzaktayken sözleşmesizler gizlenir: harita kalabalık olmasın)
             foreach (var s in CityMap.I.Shops)
@@ -203,7 +203,7 @@ namespace KuryeTycoon
                 bool batti = DukkanSagligi.Kapali(s);
                 bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
                 QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
-                    batti ? s.Name + " · Kapandı" : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : " · Kapalı"),
+                    batti ? s.Name + Dil.L(" · Kapandı") : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : Dil.L(" · Kapalı")),
                     !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : AnlasRengi);
             }
 
@@ -292,7 +292,7 @@ namespace KuryeTycoon
         // kartı, anlaşma en üstte
         static readonly Color AnlasRengi = new Color(0.55f, 0.95f, 0.55f);
         static string SozlesmesizEtiket(Shop s) =>
-            s.Name + (s.def.contractCost > 0 ? $" · + anlaş ({GameData.Ft(s.def.contractCost)})" : " · + anlaş (ücretsiz)");
+            s.Name + (s.def.contractCost > 0 ? Dil.F(" · + anlaş ({0})", GameData.Ft(s.def.contractCost)) : Dil.L(" · + anlaş (ücretsiz)"));
 
         void EtiketYaz(Etiket e, in LabelReq q)
         {

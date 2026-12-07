@@ -35,23 +35,23 @@ namespace KuryeTycoon
         /// <summary>Bir tecrübe puanı için faturaya ödenmesi gereken (Ft): 50 €.</summary>
         public const long PuanBasina = 20000;
 
-        public static readonly string[] RozetAdlari =
-        {
-            "Dakik ödeyici", "Erken kuş", "Kart ustası", "Tefecinin dostu", "Şanslı zar", "VIP ağı", "Altın dokunuş", "Sağlam temel", "Hızlı öğrenen"
-        };
+        static string[] _RozetAdlari_d; static int _RozetAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RozetAdlari => Dil.Kur(ref _RozetAdlari_d, ref _RozetAdlari_s, () => new string[] {
+            Dil.L("Dakik ödeyici"), Dil.L("Erken kuş"), Dil.L("Kart ustası"), Dil.L("Tefecinin dostu"), Dil.L("Şanslı zar"), Dil.L("VIP ağı"), Dil.L("Altın dokunuş"), Dil.L("Sağlam temel"), Dil.L("Hızlı öğrenen")
+        });
         public static readonly long[] RozetBedeli = { 75, 150, 300, 200, 500, 800, 2500, 1200, 5000 };
-        public static readonly string[] RozetEtkisi =
-        {
-            "faturayı erken ödediğin her gün, döngü boyunca kurye hızı +%1 (en çok +%15)",
-            "faturayı her 4 gün erken ödeyişte, döngü boyunca sipariş +%2 (en çok +%20)",
-            "fatura ödeyince 3 yerine 4 kart arasından seçersin",
-            "tefeci faizi %10 → %5, günlük payı yarıya iner",
-            "çift ya da hiç kazanma şansı %50 → %55",
-            "özel siparişler %50 daha sık gelir",
-            "altın siparişin ikramiyesi iki katı",
-            "her döngü kasaya ilk haftanın faturasının 4 katı sermaye ile başlar",
-            "kazanılan tecrübe puanı +%25",
-        };
+        static string[] _RozetEtkisi_d; static int _RozetEtkisi_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
+        public static string[] RozetEtkisi => Dil.Kur(ref _RozetEtkisi_d, ref _RozetEtkisi_s, () => new string[] {
+            Dil.L("faturayı erken ödediğin her gün, döngü boyunca kurye hızı +%1 (en çok +%15)"),
+            Dil.L("faturayı her 4 gün erken ödeyişte, döngü boyunca sipariş +%2 (en çok +%20)"),
+            Dil.L("fatura ödeyince 3 yerine 4 kart arasından seçersin"),
+            Dil.L("tefeci faizi %10 → %5, günlük payı yarıya iner"),
+            Dil.L("çift ya da hiç kazanma şansı %50 → %55"),
+            Dil.L("özel siparişler %50 daha sık gelir"),
+            Dil.L("altın siparişin ikramiyesi iki katı"),
+            Dil.L("her döngü kasaya ilk haftanın faturasının 4 katı sermaye ile başlar"),
+            Dil.L("kazanılan tecrübe puanı +%25"),
+        });
 
         static TecrubeVeri veri;
 
@@ -294,6 +294,6 @@ namespace KuryeTycoon
         }
 
         public static string Ozet =>
-            $"{Veri.puan} tecrübe puanı · {Veri.dongu}. döngü" + (Veri.enIleriFatura > 0 ? $" · en iyi döngü {Veri.enIleriFatura} fatura" : "");
+            Dil.F("{0} tecrübe puanı · {1}. döngü", Veri.puan, Veri.dongu) + (Veri.enIleriFatura > 0 ? Dil.F(" · en iyi döngü {0} fatura", Veri.enIleriFatura) : "");
     }
 }

@@ -23,35 +23,35 @@ namespace KuryeTycoon
         static readonly Dictionary<string, Hours> Table = new Dictionary<string, Hours>
         {
             // Yemek
-            { "Burger Queen",   Nonstop },
-            { "McDanold's",     Nonstop },
-            { "Non-Stop Gyros", Nonstop },
-            { "Kebab King",     H(10, 26, 10, 28) },     // 10:00–02:00, hafta sonu 04:00'e kadar
-            { "Starbocks",      H(7, 21, 8, 20) },
-            { "Pizza Hat",      H(11, 23, 11, 24) },
-            { "KFG",            H(10, 23, 10, 25) },     // hafta sonu 01:00'e kadar
-            { "Sushi Samurai",  H(11, 22, 12, 22) },
-            { "Fish & Ships",   H(11, 22, 11, 22) },
-            { "Station Snack Bar",    H(5, 23, 6, 23) },
-            { "Villa Gourmet",  H(12, 23, 12, 24) },
+            { "Burger Queen",   Nonstop },   // dil:yok
+            { "McDanold's",     Nonstop },   // dil:yok
+            { "Non-Stop Gyros", Nonstop },   // dil:yok
+            { "Kebab King",     H(10, 26, 10, 28) },     // 10:00–02:00, hafta sonu 04:00'e kadar   // dil:yok
+            { "Starbocks",      H(7, 21, 8, 20) },   // dil:yok
+            { "Pizza Hat",      H(11, 23, 11, 24) },   // dil:yok
+            { "KFG",            H(10, 23, 10, 25) },     // hafta sonu 01:00'e kadar   // dil:yok
+            { "Sushi Samurai",  H(11, 22, 12, 22) },   // dil:yok
+            { "Fish & Ships",   H(11, 22, 11, 22) },   // dil:yok
+            { "Station Snack Bar",    H(5, 23, 6, 23) },   // dil:yok
+            { "Villa Gourmet",  H(12, 23, 12, 24) },   // dil:yok
             // Market
-            { "Sparx Express",  H(6, 21, 7, 19) },
-            { "InterSparx",     H(7, 21, 7, 20) },
-            { "BioSparx",       H(7, 20, 8, 18) },
+            { "Sparx Express",  H(6, 21, 7, 19) },   // dil:yok
+            { "InterSparx",     H(7, 21, 7, 20) },   // dil:yok
+            { "BioSparx",       H(7, 20, 8, 18) },   // dil:yok
             { DarkStore.StoreName, H(7, 24, 8, 24) },     // kendi marketin (dark store)
             { KargoAnlasmasi.DepoAdi, H(8, 19, 8, 14) },  // kargo deposu (pazar kapalı ama tablo hafta sonunu tek tutuyor)
             // Bakkal: 24 saat
-            { "Market 24",      Nonstop },
-            { "24/7 Corner Store",   Nonstop },
-            { "Corner Shop",  Nonstop },
-            { "Day & Night Market",  Nonstop },
-            { "Mini Mart",       Nonstop },
-            { "Harbour 24", Nonstop },
-            { "Village Store",       Nonstop },
+            { "Market 24",      Nonstop },   // dil:yok
+            { "24/7 Corner Store",   Nonstop },   // dil:yok
+            { "Corner Shop",  Nonstop },   // dil:yok
+            { "Day & Night Market",  Nonstop },   // dil:yok
+            { "Mini Mart",       Nonstop },   // dil:yok
+            { "Harbour 24", Nonstop },   // dil:yok
+            { "Village Store",       Nonstop },   // dil:yok
             // Eczane (patika): hafta içi 8–20, cumartesi 8–14; nöbetçi eczane 24 saat
-            { "Central Pharmacy", H(8, 20, 8, 14) },
-            { "High Street Pharmacy",    H(8, 20, 8, 14) },
-            { "Harbour Night Pharmacy", Nonstop },
+            { "Central Pharmacy", H(8, 20, 8, 14) },   // dil:yok
+            { "High Street Pharmacy",    H(8, 20, 8, 14) },   // dil:yok
+            { "Harbour Night Pharmacy", Nonstop },   // dil:yok
         };
 
         /// <summary>Yeni bir dükkanın saatleri (ör. sanal mutfak markaları).</summary>
@@ -101,22 +101,22 @@ namespace KuryeTycoon
             return $"{hh:00}:{mm:00}";
         }
 
-        static string Range(float o, float c) => c >= 24f && o <= 0f ? "24 saat" : $"{T(o)}–{T(c)}";
+        static string Range(float o, float c) => c >= 24f && o <= 0f ? Dil.L("24 saat") : $"{T(o)}–{T(c)}";
 
         /// <summary>"Hafta içi 06:00–21:00 · Hafta sonu 07:00–19:00" ya da "24 saat açık".</summary>
         public static string HoursText(ShopDef d)
         {
             var h = Of(d);
-            if (h.Always) return "24 saat açık";
+            if (h.Always) return Dil.L("24 saat açık");
             string wd = Range(h.openWd, h.closeWd), we = Range(h.openWe, h.closeWe);
-            return wd == we ? $"Her gün {wd}" : $"Hafta içi {wd} · Hafta sonu {we}";
+            return wd == we ? Dil.F("Her gün {0}", wd) : Dil.F("Hafta içi {0} · Hafta sonu {1}", wd, we);
         }
 
         /// <summary>"Açık · 21:00'da kapanır" / "Kapalı · 06:00'da açılır".</summary>
         public static string StatusText(ShopDef d)
         {
             var h = Of(d);
-            if (h.Always) return "Açık · 24 saat";
+            if (h.Always) return Dil.L("Açık · 24 saat");
             if (GameClock.I == null) return "";
             float now = GameClock.I.TotalMinutes;
             bool open = IsOpenAt(d, now);
@@ -128,12 +128,12 @@ namespace KuryeTycoon
                 {
                     float rounded = Mathf.Floor(t / 15f) * 15f;
                     string when = T((rounded % 1440f) / 60f);
-                    if (open) return $"Açık · {when}'da kapanır";
+                    if (open) return Dil.F("Açık · {0}'da kapanır", when);
                     bool tomorrow = Mathf.FloorToInt(rounded / 1440f) > Mathf.FloorToInt(now / 1440f);
-                    return $"Kapalı · {(tomorrow ? "yarın " : "")}{when}'da açılır";
+                    return Dil.F("Kapalı · {0}{1}'da açılır", (tomorrow ? Dil.L("yarın ") : ""), when);
                 }
             }
-            return open ? "Açık" : "Kapalı";
+            return open ? Dil.L("Açık") : Dil.L("Kapalı");
         }
     }
 }
