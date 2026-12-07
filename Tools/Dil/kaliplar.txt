@@ -1057,7 +1057,6 @@ Scripts/Economy/SonsuzBuyume.cs	{0}). Günlük kira {1}.
 Scripts/Economy/SonsuzBuyume.cs	Büyük şehir paketinden (100 kurye hesabı) sonra her bölgede bir filo merkezi kurabilirsin: kuryelerin kaydının yapıldığı, 
 Scripts/Economy/SonsuzBuyume.cs	ekipman aldığı, vardiya planlanan bir bina. Her seviye +{0} kurye hesabı, günlük kirası {1}. 
 Scripts/Economy/SonsuzBuyume.cs	Bedel bütün merkezlerin toplam seviyesiyle ×{0:0.00} büyür. Sınır yok.
-Scripts/Economy/StatsHistory.cs	gun;tarih;teslimat;iptal;kacan;gelir;gider;teslimat_kari;net_kar;kurye_odemesi;ekipman;maaslar;kasa;serbest_kasa;itibar;kurye;sozlesmeli_dukkan;bolge
 Scripts/Economy/Tecrube.cs	Dakik ödeyici
 Scripts/Economy/Tecrube.cs	Erken kuş
 Scripts/Economy/Tecrube.cs	Kart ustası
