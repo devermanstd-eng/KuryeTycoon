@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	게임이 아직 준비되지 않았어요
 oyun başlamadı	게임이 시작되지 않았어요
 Fırtına bulutu	Fırtına bulutu
 Bulut	Bulut
-kış	kış
 ızgara	ızgara
 çitler	çitler
 bahçeler	bahçeler
@@ -6539,3 +6538,35 @@ SIFIRLANIR	초기화
 BEKLEYEN	대기 중
 YOLDA	이동 중
 ALINACAK	픽업 예정
+sakin	평온
+tetikte	경계 중
+temkinli	신중
+rakiplerle	경쟁사와
+eksi	적자
+eriyor	감소 중
+standart	표준
+itibar	평판
+izinli	휴가 중
+emekli	은퇴자
+ebeveyn	부모
+depodan	재고에서
+yeni	새 장비
+hasta	병가
+kaza	사고
+kuzeni	사촌
+orta	보통
+merdivenle	계단으로
+kimse yok	없음
+vardiyada	근무 중
+kararlar sana	직접 결정
+sepetten	주문 금액 기준
+bitti	종료
+aday	지원자
+normal	보통
+harcanabilir {0}	사용 가능 {0}
+taze	신록
+yaz	여름
+kurak	가뭄
+sonbahar	가을
+gelmedi	도착 안 함
+kış	겨울

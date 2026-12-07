@@ -138,7 +138,7 @@ namespace KuryeTycoon
                 costs = new[] { 110000, 400000, 12000000 },
                 daily = new[] { 0, 600, 1500, 5000 },
                 levelNames = new[] { Dil.L("Eski uygulama"), Dil.L("Uygulama 2.0"), Dil.L("Uygulama 3.0 (canlı trafik)"), Dil.L("Uygulama 4.0 (çok duraklı rota)") },
-                effect = lv => lv == 0 ? "standart" : lv == 1 ? Dil.L("kuryeler %5 hızlı, teklif beklentisi %10 düşük")
+                effect = lv => lv == 0 ? Dil.L("standart") : lv == 1 ? Dil.L("kuryeler %5 hızlı, teklif beklentisi %10 düşük")
                              : lv == 2 ? Dil.L("kuryeler %8 hızlı, teklif beklentisi %15 düşük")
                              : Dil.L("kuryeler %12 hızlı, teklif beklentisi %20 düşük"),
                 reqDistrict = new[] { 0, 3, 5 },

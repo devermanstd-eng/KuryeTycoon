@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	le jeu n'est pas encore prêt
 oyun başlamadı	le jeu n'a pas commencé
 Fırtına bulutu	Nuage d'orage
 Bulut	Nuage
-kış	hiver
 ızgara	grille
 çitler	clôtures
 bahçeler	jardins
@@ -6539,3 +6538,35 @@ SIFIRLANIR	RÉINITIALISÉ
 BEKLEYEN	EN ATTENTE
 YOLDA	EN ROUTE
 ALINACAK	À RÉCUPÉRER
+sakin	calme
+tetikte	en alerte
+temkinli	prudent
+rakiplerle	avec les concurrents
+eksi	dans le rouge
+eriyor	en baisse
+standart	standard
+itibar	réputation
+izinli	en congé
+emekli	retraité
+ebeveyn	parent
+depodan	du stock
+yeni	neuf
+hasta	malade
+kaza	accident
+kuzeni	cousin
+orta	moyen
+merdivenle	par l'escalier
+kimse yok	personne
+vardiyada	en service
+kararlar sana	à toi de décider
+sepetten	du panier
+bitti	terminé
+aday	candidats
+normal	normal
+harcanabilir {0}	disponible {0}
+taze	frais
+yaz	été
+kurak	sec
+sonbahar	automne
+gelmedi	jamais arrivé
+kış	hiver

@@ -87,7 +87,7 @@ namespace KuryeTycoon
             return k;
         }
 
-        static string TalepAdi(float t) => t >= KapsamaYogun ? Dil.L("yoğun") : t >= KapsamaOrta ? "orta" : "sakin";
+        static string TalepAdi(float t) => t >= KapsamaYogun ? Dil.L("yoğun") : t >= KapsamaOrta ? Dil.L("orta") : Dil.L("sakin");
 
         /// <summary>Bu gün bölümünde eksik ya da az olan günler ("Pzt, Sal, Cum"); hiç yoksa boş.</summary>
         string KapsamaEksikGunler(KapsamaVerisi k, int p, bool sadeceEksik)

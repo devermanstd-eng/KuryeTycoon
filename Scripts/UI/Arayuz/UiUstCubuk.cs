@@ -214,13 +214,13 @@ namespace KuryeTycoon
             U.Metin(ustAd, CompanyProfile.Name);
 
             bool eksi = eco.FreeCash < 0;
-            GostergeAyarla(gKasa, Ft(eco.money), "harcanabilir " + Ft(eco.FreeCash), KasaRengi, null, eksi ? U.Kotu : (Color?)null);
+            GostergeAyarla(gKasa, Ft(eco.money), Dil.F("harcanabilir {0}", Ft(eco.FreeCash)), KasaRengi, null, eksi ? U.Kotu : (Color?)null);
             long karOrt = Buyume.OrtalamaNet(7);
             float karEg = Buyume.Egilim;
             GostergeAyarla(gKar, (karOrt >= 0 ? "+" : "−") + Ft(System.Math.Abs(karOrt)) + (karEg > 0.05f ? " ▲" : karEg < -0.05f ? " ▼" : ""),
                            Dil.F("günlük kâr · ×{0:0.00}", Buyume.KomisyonCarpani), KasaRengi, karOrt < 0 ? U.Kotu : (Color?)null);
             float fark = ItibarFarki();
-            GostergeAyarla(gItibar, $"{CompanyProfile.Reputation:0.0}" + (fark > 0.01f ? " ▲" : fark < -0.01f ? " ▼" : ""), "itibar", ItibarRengi,
+            GostergeAyarla(gItibar, $"{CompanyProfile.Reputation:0.0}" + (fark > 0.01f ? " ▲" : fark < -0.01f ? " ▼" : ""), Dil.L("itibar"), ItibarRengi,
                            fark < -0.01f ? new Color(1f, 0.6f, 0.5f) : (Color?)null);
             var up = UpgradeManager.I;
             bool dolu = up != null && up.CourierCapFull;

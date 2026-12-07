@@ -301,7 +301,7 @@ namespace KuryeTycoon
         {
             gameObject.name = "Kurye " + courierName;
             if (unavailableDays > 0)
-                SetOnLeave(unavailableDays, string.IsNullOrEmpty(leaveReason) ? "izinli" : leaveReason);
+                SetOnLeave(unavailableDays, string.IsNullOrEmpty(leaveReason) ? Dil.L("izinli") : leaveReason);
             else
             {
                 bool online = Preference() >= 0.5f;

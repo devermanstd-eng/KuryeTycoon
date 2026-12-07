@@ -77,7 +77,7 @@ namespace KuryeTycoon
 
         public float EffectiveReputation => Mathf.Min(5f, reputation + (marketingDays > 0 ? 0.4f : 0f));
         public float Service => RivalCompany.ServiceFactor(avgMinutes, lateRate);
-        public string MoodText => aggression > 0.66f ? Dil.L("çok saldırgan") : aggression > 0.33f ? Dil.L("saldırgan") : aggression > 0.1f ? "temkinli" : "sakin";
+        public string MoodText => aggression > 0.66f ? Dil.L("çok saldırgan") : aggression > 0.33f ? Dil.L("saldırgan") : aggression > 0.1f ? Dil.L("temkinli") : Dil.L("sakin");
         public string Tanim => fiyatEgilimi >= 0.8f ? Dil.L("ucuz ve hızlı büyüyen") : kaliteEgilimi >= 0.8f ? Dil.L("kaliteli ve seçici") : Dil.L("şehrin en eski platformu");
     }
 
@@ -817,7 +817,7 @@ namespace KuryeTycoon
                 Telemetry.Add("Rakip: senin dükkanınla anlaştı");
                 // Sık olabildiği için oyunu durduran kart değil bildirim; Dükkanlar'da da yazar
                 EventManager.I.Notify(Dil.F("{0}, {1} ile de anlaştı: bu dükkanın siparişleri artık ", r.ad, s.Name) +
-                                      Dil.F("{0} paylaşılıyor (payın ~%{1:0}). ", (DukkanRakipSayisi(s) > 1 ? "rakiplerle" : Dil.L("ikiniz arasında")), MyFraction(s) * 100f) +
+                                      Dil.F("{0} paylaşılıyor (payın ~%{1:0}). ", (DukkanRakipSayisi(s) > 1 ? Dil.L("rakiplerle") : Dil.L("ikiniz arasında")), MyFraction(s) * 100f) +
                                       Dil.L("Münhasırlık önerirsen rakipler çıkar."));
             }
             else EventManager.I.Notify(Dil.F("{0}, {1} ile anlaştı.", r.ad, s.Name));
@@ -1208,7 +1208,7 @@ namespace KuryeTycoon
             long bedel = SatinAlmaBedeli(i);
             long serbest = EconomyManager.I.FreeCash;
             var ev = new GameEvent(Dil.F("{0} satılık", r.ad),
-                    Dil.F("{0} zor durumda: geçen hafta pazar payı ~%{1:0}, kasası {2}. ", r.ad, PayiOf(r) * 100f, (r.money < 0 ? "eksi" : "eriyor")) +
+                    Dil.F("{0} zor durumda: geçen hafta pazar payı ~%{1:0}, kasası {2}. ", r.ad, PayiOf(r) * 100f, (r.money < 0 ? Dil.L("eksi") : Dil.L("eriyor"))) +
                     Dil.L("Yatırımcıları şirketi sana satmak istiyor.\n\n") +
                     Dil.F("Satın alırsan bu platform şehirden çekilir: çalıştığı {0} dükkanda müşterileri sana kalır, ", ShopCountOf(i)) +
                     Dil.L("seninle sözleşmesi olmayanlar sözleşmeleriyle birlikte sana geçer. Diğer rakipler yerinde kalır.\n\n") +

@@ -89,8 +89,8 @@ namespace KuryeTycoon
                 case Occupation.HaftaSonu: return Dil.L("hafta sonu");
                 case Occupation.Ogrenci: return Dil.L("öğrenci");
                 case Occupation.Vardiyali: return Dil.L("vardiyalı işçi");
-                case Occupation.Emekli: return "emekli";
-                case Occupation.Ebeveyn: return "ebeveyn";
+                case Occupation.Emekli: return Dil.L("emekli");
+                case Occupation.Ebeveyn: return Dil.L("ebeveyn");
                 case Occupation.GeceKuryesi: return Dil.L("gece kuryesi");
                 default: return Dil.L("tam zamanlı");
             }
@@ -309,16 +309,16 @@ namespace KuryeTycoon
             if (!Sade.Depozito)
             {
                 // Sade: ekipman şirketin malı, depozito kesilmez; kurye ayrılırken geri getirir (HandleLeaving)
-                c.AddInbox(Dil.F("{0} teslim aldın ({1}). Şirket ekipmanı: ayrılırken iade etmelisin.", e.name, (fromStock ? "depodan" : "yeni")));
+                c.AddInbox(Dil.F("{0} teslim aldın ({1}). Şirket ekipmanı: ayrılırken iade etmelisin.", e.name, (fromStock ? Dil.L("depodan") : Dil.L("yeni"))));
                 if (notify)
-                    EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}).", c.ShortName, e.name, (fromStock ? "depodan" : Dil.F("şirket satın aldı, {0}", Ft(price)))));
+                    EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}).", c.ShortName, e.name, (fromStock ? Dil.L("depodan") : Dil.F("şirket satın aldı, {0}", Ft(price)))));
                 return true;
             }
             c.depositOwed += price;
             EconomyManager.I.CollectGearDeposit(c);
-            c.AddInbox(Dil.F("{0} teslim aldın ({1}). Depozito {2}: ayrılırken iade edersen geri ödenir.", e.name, (fromStock ? "depodan" : "yeni"), Ft(price)));
+            c.AddInbox(Dil.F("{0} teslim aldın ({1}). Depozito {2}: ayrılırken iade edersen geri ödenir.", e.name, (fromStock ? Dil.L("depodan") : Dil.L("yeni")), Ft(price)));
             if (notify)
-                EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}); {3} depozito kazancından kesilecek.", c.ShortName, e.name, (fromStock ? "depodan" : Dil.L("şirket satın aldı")), Ft(price)));
+                EventManager.I.Notify(Dil.F("{0} {1} istedi ve aldı ({2}); {3} depozito kazancından kesilecek.", c.ShortName, e.name, (fromStock ? Dil.L("depodan") : Dil.L("şirket satın aldı")), Ft(price)));
             return true;
         }
 
@@ -770,7 +770,7 @@ namespace KuryeTycoon
             {
                 int gun = Random.Range(1, 3);
                 bool grip = GunPlani.GripVar;
-                c.SetOnLeave(gun, "hasta");
+                c.SetOnLeave(gun, Dil.L("hasta"));
                 EventManager.I.Notify(Dil.F("{0} {1}, {2} çalışamayacak.", c.courierName, (grip ? Dil.L("grip oldu") : Dil.L("hastalandı")), (gun == 1 ? Dil.L("bugün") : Dil.F("{0} gün", gun))));
                 Telemetry.Add(grip ? "Kurye: grip (dalga)" : "Kurye: hastalandı");
                 return true;
@@ -848,14 +848,14 @@ namespace KuryeTycoon
             if (c.insured)
             {
                 if (c.insuredViaCompany) days = Mathf.Max(1, days - EconomyManager.I.Plan.accidentDaysSaved);
-                c.SetOnLeave(days, "kaza");
+                c.SetOnLeave(days, Dil.L("kaza"));
                 c.morale = Mathf.Max(0f, c.morale - 0.05f);
                 EventManager.I.Notify(Dil.F("{0} kaza geçirdi ({1} gün çalışamayacak). {2}Masrafları sigortası karşıladı.", c.courierName, days, helmetText));
                 return;
             }
 
             days += 2; // sigortasız: tedavi ve tamir daha uzun sürer
-            c.SetOnLeave(days, "kaza");
+            c.SetOnLeave(days, Dil.L("kaza"));
             c.morale = Mathf.Max(0f, c.morale - 0.2f);
             long cost = Mathf.RoundToInt(c.V.ownPrice * 0.06f / 1000f) * 1000 + 10000;
             c.savings = System.Math.Max(0L, c.savings - cost);

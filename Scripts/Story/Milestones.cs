@@ -19,7 +19,7 @@ namespace KuryeTycoon
             get
             {
                 if (reward <= 0 && reputation <= 0f) return "";
-                if (reward <= 0) return "itibar";
+                if (reward <= 0) return Dil.L("itibar");
                 return GameData.Ft(reward) + (reputation > 0f ? Dil.L(" + itibar") : "");
             }
         }

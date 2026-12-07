@@ -59,7 +59,7 @@ namespace KuryeTycoon
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kurye hesapları"), $"{cm.Couriers.Count}/{up.CourierCap}", up.CourierCapFull ? Dil.F("{0} kişi bekliyor", ks.HesapBekleyen) : Dil.L("açık yer var"),
                        up.CourierCapFull ? U.Uyari : (Color?)null, up.CourierCapFull ? up.CourierCapHint : null);
-                y.Kutu(Dil.L("Süreçte"), ks.Adaylar.Count.ToString(), ks.BeklemeListesi > 0 ? Dil.F("bekleme listesi {0}", ks.BeklemeListesi) : "aday");
+                y.Kutu(Dil.L("Süreçte"), ks.Adaylar.Count.ToString(), ks.BeklemeListesi > 0 ? Dil.F("bekleme listesi {0}", ks.BeklemeListesi) : Dil.L("aday"));
                 y.Kutu(Dil.L("Bu hafta kayıt"), ks.haftaKayit.ToString(), Dil.F("{0} hesap açıldı", ks.haftaAktif));
                 y.Kutu(Dil.L("Kayıt hızı"), Dil.F("~{0:0.#}/gün", 24f * 60f / 210f * ks.KayitCarpani), Dil.L("itibar, bonus, kampanya"), null,
                        Dil.L("Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre."));
@@ -331,7 +331,7 @@ namespace KuryeTycoon
                     y.Tablo(new[] { Dil.L("Nezaket"), YildizYazi(CareStars(cand.politeness)), Dil.L("Dayanıklılık"), YildizYazi(StaminaStars(cand.stamina)) });
                     if (GameClock.I != null)
                         y.Kucuk(Dil.L("Çalışma saatleri: ") + string.Join("  ·  ", ui.WorkInfoFor(cand.occupation, cand.scheduleSeed, GameClock.I).lines));
-                    y.KV(Dil.L("Seçicilik"), cand.pickiness >= 0.75f ? Dil.L("çok seçici") : cand.pickiness >= 0.45f ? "normal" : Dil.L("pek seçici değil"));
+                    y.KV(Dil.L("Seçicilik"), cand.pickiness >= 0.75f ? Dil.L("çok seçici") : cand.pickiness >= 0.45f ? Dil.L("normal") : Dil.L("pek seçici değil"));
                     y.KV(Dil.L("Sigorta"), cand.insured ? Dil.L("kendi sigortası var") : Dil.L("sigortasız"));
                 }
                 y.KartBitir();

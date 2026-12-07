@@ -290,7 +290,7 @@ namespace KuryeTycoon
                 // v2 (u113): bina bilgisi kutularda
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kat"), floors.ToString(), Addresses.Blocks(t) > 1 ? Dil.F("{0} blok", Addresses.Blocks(t)) : Dil.L("tek blok"));
-                y.Kutu(Dil.L("Asansör"), Addresses.HasElevator(t) ? Dil.L("Var") : Dil.L("Yok"), Addresses.HasElevator(t) ? Dil.L("hızlı teslim") : "merdivenle",
+                y.Kutu(Dil.L("Asansör"), Addresses.HasElevator(t) ? Dil.L("Var") : Dil.L("Yok"), Addresses.HasElevator(t) ? Dil.L("hızlı teslim") : Dil.L("merdivenle"),
                        null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
                 y.Kutu(Dil.L("Katta daire"), Addresses.FlatsPerFloor(t).ToString(), Dil.F("toplam {0}", floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))));
                 y.KutularBitir();

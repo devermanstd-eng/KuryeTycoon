@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	игра ещё не готова
 oyun başlamadı	игра не началась
 Fırtına bulutu	Fırtına bulutu
 Bulut	Bulut
-kış	kış
 ızgara	ızgara
 çitler	çitler
 bahçeler	bahçeler
@@ -6539,3 +6538,35 @@ SIFIRLANIR	ОБНУЛЯЕТСЯ
 BEKLEYEN	ОЖИДАЮТ
 YOLDA	В ПУТИ
 ALINACAK	К ПОЛУЧЕНИЮ
+sakin	спокойно
+tetikte	настороже
+temkinli	осторожно
+rakiplerle	с конкурентами
+eksi	в минусе
+eriyor	тает
+standart	стандарт
+itibar	репутация
+izinli	в отпуске
+emekli	пенсионер
+ebeveyn	родитель
+depodan	со склада
+yeni	новое
+hasta	болен
+kaza	авария
+kuzeni	двоюродный брат
+orta	средне
+merdivenle	по лестнице
+kimse yok	никого
+vardiyada	на смене
+kararlar sana	решаете вы
+sepetten	от корзины
+bitti	завершено
+aday	кандидаты
+normal	обычно
+harcanabilir {0}	свободно {0}
+taze	свежо
+yaz	лето
+kurak	засуха
+sonbahar	осень
+gelmedi	не доставлено
+kış	зима

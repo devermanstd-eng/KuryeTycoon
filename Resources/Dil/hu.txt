@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	a játék még nem áll készen
 oyun başlamadı	a játék még nem indult el
 Fırtına bulutu	Fırtına bulutu
 Bulut	Bulut
-kış	kış
 ızgara	ızgara
 çitler	çitler
 bahçeler	bahçeler
@@ -6539,3 +6538,35 @@ SIFIRLANIR	NULLÁZÓDIK
 BEKLEYEN	VÁRAKOZIK
 YOLDA	ÚTON
 ALINACAK	FELVENNI
+sakin	nyugodt
+tetikte	éber
+temkinli	óvatos
+rakiplerle	a riválisokkal
+eksi	mínuszban
+eriyor	fogy
+standart	alap
+itibar	hírnév
+izinli	szabadságon
+emekli	nyugdíjas
+ebeveyn	szülő
+depodan	raktárból
+yeni	új
+hasta	beteg
+kaza	baleset
+kuzeni	unokatestvér
+orta	közepes
+merdivenle	lépcsőn
+kimse yok	senki
+vardiyada	műszakban
+kararlar sana	te döntesz
+sepetten	a kosárból
+bitti	véget ért
+aday	jelöltek
+normal	normál
+harcanabilir {0}	elkölthető {0}
+taze	friss
+yaz	nyár
+kurak	aszály
+sonbahar	ősz
+gelmedi	meg sem érkezett
+kış	tél

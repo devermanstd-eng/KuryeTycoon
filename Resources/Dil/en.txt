@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	the game isn't ready yet
 oyun başlamadı	the game hasn't started
 Fırtına bulutu	Fırtına bulutu
 Bulut	Bulut
-kış	kış
 ızgara	ızgara
 çitler	çitler
 bahçeler	bahçeler
@@ -6539,3 +6538,35 @@ SIFIRLANIR	RESET
 BEKLEYEN	WAITING
 YOLDA	ON THE WAY
 ALINACAK	TO PICK UP
+sakin	calm
+tetikte	alert
+temkinli	cautious
+rakiplerle	with rivals
+eksi	in the red
+eriyor	shrinking
+standart	standard
+itibar	reputation
+izinli	on leave
+emekli	retiree
+ebeveyn	parent
+depodan	from stock
+yeni	new
+hasta	sick
+kaza	accident
+kuzeni	cousin
+orta	medium
+merdivenle	by stairs
+kimse yok	no one
+vardiyada	on shift
+kararlar sana	you decide
+sepetten	of basket
+bitti	ended
+aday	candidates
+normal	normal
+harcanabilir {0}	spendable {0}
+taze	fresh
+yaz	summer
+kurak	dry
+sonbahar	autumn
+gelmedi	never arrived
+kış	winter

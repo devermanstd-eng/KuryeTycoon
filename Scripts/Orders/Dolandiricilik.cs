@@ -169,7 +169,7 @@ namespace KuryeTycoon
             if (r < yalanP) yalan = true;
             else if (r < yalanP + hakliP) yalan = false;
             else return;
-            Talep(o, yalan, yalan ? "gelmedi" : Dil.L("eksik geldi"));
+            Talep(o, yalan, yalan ? Dil.L("gelmedi") : Dil.L("eksik geldi"));
         }
 
         public const float SogukIadeIhtimali = 0.15f;

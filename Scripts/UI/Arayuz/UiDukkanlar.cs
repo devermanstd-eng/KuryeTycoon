@@ -264,7 +264,7 @@ namespace KuryeTycoon
             if (!s.contracted)
             {
                 y.KutularBasla();
-                y.Kutu(Dil.L("Komisyon"), $"%{s.Commission * 100f:0.#}", "sepetten");
+                y.Kutu(Dil.L("Komisyon"), $"%{s.Commission * 100f:0.#}", Dil.L("sepetten"));
                 y.Kutu(Dil.L("Sepet"), $"{Ft(s.def.basketMin)}–{Ft(s.def.basketMax)}", $"{GameData.KgText(s.def.kgMin)}–{GameData.KgText(s.def.kgMax)}");
                 y.Kutu(Dil.L("Hazırlık"), Dil.F("~{0:0} dk", s.def.prepMinutes), null);
                 y.Kutu(Dil.L("Sözleşme"), Ft(s.def.contractCost), Dil.L("bir kez"));

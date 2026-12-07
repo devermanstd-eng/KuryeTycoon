@@ -4640,7 +4640,6 @@ oyun henüz hazır değil	o jogo ainda não está pronto
 oyun başlamadı	o jogo não começou
 Fırtına bulutu	Fırtına bulutu
 Bulut	Bulut
-kış	kış
 ızgara	ızgara
 çitler	çitler
 bahçeler	bahçeler
@@ -6539,3 +6538,35 @@ SIFIRLANIR	ZERA
 BEKLEYEN	AGUARDANDO
 YOLDA	A CAMINHO
 ALINACAK	A RETIRAR
+sakin	calmo
+tetikte	em alerta
+temkinli	cauteloso
+rakiplerle	com os rivais
+eksi	no vermelho
+eriyor	encolhendo
+standart	padrão
+itibar	reputação
+izinli	de folga
+emekli	aposentado
+ebeveyn	pai/mãe
+depodan	do estoque
+yeni	novo
+hasta	doente
+kaza	acidente
+kuzeni	primo
+orta	médio
+merdivenle	pela escada
+kimse yok	ninguém
+vardiyada	no turno
+kararlar sana	você decide
+sepetten	do pedido
+bitti	encerrado
+aday	candidatos
+normal	normal
+harcanabilir {0}	disponível {0}
+taze	fresco
+yaz	verão
+kurak	seco
+sonbahar	outono
+gelmedi	nunca chegou
+kış	inverno

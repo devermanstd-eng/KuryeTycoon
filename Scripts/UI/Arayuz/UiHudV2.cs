@@ -277,7 +277,7 @@ namespace KuryeTycoon
             var itibarAlt = U.Gecirgen(itibarSol, "v2d-itibar-satir");
             v2Itibar = U.Kalin(itibarAlt, "", "v2d-itibar-deger");
             v2ItibarOk = U.Kalin(itibarAlt, "", "v2d-itibar-ok");
-            U.Kalin(itibarAlt, "itibar", "v2d-altyazi", "v2d-itibar-etiket");
+            U.Kalin(itibarAlt, Dil.L("itibar"), "v2d-altyazi", "v2d-itibar-etiket");
 
             var kurye = U.El(orta, "v2d-cip");
             Ipucu(kurye, gKurye.ipucu);
