@@ -61,13 +61,13 @@ namespace KuryeTycoon
         static ToastType? Classify(string msg)
         {
             string m = msg.ToLowerInvariant();
-            if (Basliyor(m, Dil.Sozcukler(Dil.L("§bildirim-mesaj: mesaj —")))) return ToastType.Message;
-            if (Basliyor(m, Dil.Sozcukler(Dil.L("§bildirim-bilgi: ipucu:|şehir etkinliği|şehir:")))) return ToastType.Info;
-            if (Var(m, Dil.Sozcukler(Dil.L("§bildirim-çok-kötü: kötü yorum viral|raflar boş")))) return ToastType.Bad;
-            if (Var(m, Dil.Sozcukler(Dil.L("§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül"))))
+            if (Basliyor(m, Dil.Sozcukler("§bildirim-mesaj: mesaj —"))) return ToastType.Message;
+            if (Basliyor(m, Dil.Sozcukler("§bildirim-bilgi: ipucu:|şehir etkinliği|şehir:"))) return ToastType.Info;
+            if (Var(m, Dil.Sozcukler("§bildirim-çok-kötü: kötü yorum viral|raflar boş"))) return ToastType.Bad;
+            if (Var(m, Dil.Sozcukler("§bildirim-iyi: övgüsü viral|marketin açıldı|market açıldı|hedef tamamlandı|hedefler geldi|açıldı!|sözleşme imzalandı|ekibe katıldı|kilometre taşı|ödül")))
                 return ToastType.Good;
             if (m.Contains("boost")) return ToastType.Boost;
-            if (Var(m, Dil.Sozcukler(Dil.L("§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip"))))
+            if (Var(m, Dil.Sozcukler("§bildirim-kötü: iptal|kaza|iflas|istifa|ayrıldı|hastalan|şikayet|çalındı|ceza|vergi borcu|arıza|rakip")))
                 return ToastType.Bad;
             return null;
         }

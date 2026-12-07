@@ -2775,20 +2775,21 @@ Scripts/UI/Arayuz/UiBildirim.cs	Boost
 Scripts/UI/Arayuz/UiBildirim.cs	İpucu
 Scripts/UI/Arayuz/UiBildirim.cs	Kurye mesajı · tıkla
 Scripts/UI/Arayuz/UiBildirim.cs	Dikkat
-Scripts/UI/Arayuz/UiBildirim.cs	hava değişti
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-şehir: şehir etkinliği|şehir:
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-hava: hava değişti
 Scripts/UI/Arayuz/UiBildirim.cs	Hava değişti
-Scripts/UI/Arayuz/UiBildirim.cs	kilometre taşı
-Scripts/UI/Arayuz/UiBildirim.cs	ödül
-Scripts/UI/Arayuz/UiBildirim.cs	hedef tamamlandı
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-tebrik: kilometre taşı|ödül|hedef tamamlandı|rekor
 Scripts/UI/Arayuz/UiBildirim.cs	Tebrikler
-Scripts/UI/Arayuz/UiBildirim.cs	ekibe katıldı
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-yeni-kurye: ekibe katıldı
 Scripts/UI/Arayuz/UiBildirim.cs	Yeni kurye
-Scripts/UI/Arayuz/UiBildirim.cs	sözleşme
-Scripts/UI/Arayuz/UiBildirim.cs	çalındı
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-işletme: sözleşme|açıldı
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-iptal: iptal
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-para: ceza|vergi|çalındı|iflas
 Scripts/UI/Arayuz/UiBildirim.cs	Para
-Scripts/UI/Arayuz/UiBildirim.cs	ayrıldı
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-kurye: istifa|ayrıldı|hastalan
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-rakip: rakip
 Scripts/UI/Arayuz/UiBildirim.cs	Rakip
-Scripts/UI/Arayuz/UiBildirim.cs	şikayet
+Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-şikayet: yorum|şikayet
 Scripts/UI/Arayuz/UiBildirim.cs	Şikayet
 Scripts/UI/Arayuz/UiBildirim.cs	← Tıkla
 Scripts/UI/Arayuz/UiBildirim.cs	Rehberi kapat
@@ -2880,6 +2881,7 @@ Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Günlük maaş
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	toplam ödenen {0}
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	İşleri
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	{0} yeni · {1} yenileme
+Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	sözleşme
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Kurye hesapları
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	filo merkezlerinden +{0}
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	filo merkezi kurulabilir
@@ -2995,6 +2997,7 @@ Scripts/UI/Arayuz/UiDestek.cs	Aylık maaş
 Scripts/UI/Arayuz/UiDestek.cs	bu ay birikmiş {0}
 Scripts/UI/Arayuz/UiDestek.cs	Ay sonunda ödenir.
 Scripts/UI/Arayuz/UiDestek.cs	Bu ay çözülen
+Scripts/UI/Arayuz/UiDestek.cs	şikayet
 Scripts/UI/Arayuz/UiDestek.cs	Ay sonu maaşı ({0}) serbest kasandan ({1}) fazla, aynı günlerde kurye ödemeleri de var: iflas riski!
 Scripts/UI/Arayuz/UiDestek.cs	Destek ekibi ({0})
 Scripts/UI/Arayuz/UiDestek.cs	Henüz destek personelin yok. Aşağıdaki başvurulardan birini işe al.
@@ -4645,6 +4648,7 @@ Scripts/World/WeatherSystem.cs	 · hava boostu %{0:0}
 Scripts/World/WeatherSystem.cs	Hava değişti: {0}{1}
 Scripts/World/WeatherSystem.cs	Hava değişti: {0}
 Scripts/World/WeatherSystem.cs	sıcak
+Scripts/World/WeatherSystem.cs	bulutlu
 Scripts/World/WeatherSystem.cs	yağmurlu
 Scripts/World/WeatherSystem.cs	soğuk
 Scripts/World/WeatherSystem.cs	karlı
@@ -4931,7 +4935,6 @@ Scripts/Core/SaveSystem.cs	Otomatik test sırasında kayıt kapalı.
 Scripts/Core/SaveSystem.cs	Kaydetmek için önce açık kartı kapat.
 Scripts/Core/SaveSystem.cs	Oyun kaydedildi ({0}. yuva).
 Scripts/Core/SaveSystem.cs	Kayıt başarısız: {0}
-Scripts/Core/SaveSystem.cs	yyyy-MM-dd HH:mm
 Scripts/Core/SaveSystem.cs	Dükkân ve depo yerleri yeni haritaya göre yeniden yerleşti.
 Scripts/Core/SaveSystem.cs	Şehrin haritası yenilendi: dükkânlar ve depoların yeni adreslerine taşındı. Sözleşmelerin, kuryelerin ve kasan aynı.
 Scripts/Core/Senaryo.cs	Borç batağı

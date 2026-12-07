@@ -135,7 +135,7 @@ namespace KuryeTycoon
             switch (k)
             {
                 case WeatherKind.Sicak: return Dil.L("sıcak");
-                case WeatherKind.Bulutlu: return "bulutlu";
+                case WeatherKind.Bulutlu: return Dil.L("bulutlu");
                 case WeatherKind.Yagmurlu: return Dil.L("yağmurlu");
                 case WeatherKind.Soguk: return Dil.L("soğuk");
                 case WeatherKind.Karli: return Dil.L("karlı");

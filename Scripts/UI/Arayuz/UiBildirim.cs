@@ -88,34 +88,35 @@ namespace KuryeTycoon
         static void V2BildirimGorunumu(Toast t, out string simge, out string bas, out Color renk)
         {
             string m = (t.text ?? "").ToLowerInvariant();
+            bool V(string anahtar) { foreach (var x in Dil.Sozcukler(anahtar)) if (m.Contains(x)) return true; return false; }   // u165: sözcükler dil tablosundan
             switch (t.type)
             {
                 case ToastType.Message:
                     simge = "mesaj"; bas = Dil.L("Kurye mesajı · tıkla"); renk = new Color32(31, 168, 140, 255); return;
                 case ToastType.Info:
                     renk = new Color32(47, 134, 235, 255);
-                    if (t.text.StartsWith(Dil.L("Şehir"))) { simge = "takvim"; bas = Dil.L("Şehir"); }
+                    if (V("§bildirim-şehir: şehir etkinliği|şehir:")) { simge = "takvim"; bas = Dil.L("Şehir"); }
                     else { simge = "bil_ipucu"; bas = Dil.L("İpucu"); }
                     return;
                 case ToastType.Boost:
                     renk = new Color32(240, 122, 26, 255);
-                    if (m.StartsWith(Dil.L("hava değişti")) && WeatherSystem.I != null) { simge = V2HavaSimgesi(WeatherSystem.I.Current); bas = Dil.L("Hava değişti"); }
+                    if (V("§bildirim-hava: hava değişti") && WeatherSystem.I != null) { simge = V2HavaSimgesi(WeatherSystem.I.Current); bas = Dil.L("Hava değişti"); }
                     else { simge = "boost"; bas = Dil.L("Boost"); }
                     return;
                 case ToastType.Good:
                     renk = new Color32(31, 158, 69, 255);
-                    if (m.Contains(Dil.L("kilometre taşı")) || m.Contains(Dil.L("ödül")) || m.Contains(Dil.L("hedef tamamlandı")) || m.Contains("rekor")) { simge = "bil_kupa"; bas = Dil.L("Tebrikler"); }
-                    else if (m.Contains(Dil.L("ekibe katıldı"))) { simge = "kurye"; bas = Dil.L("Yeni kurye"); }
-                    else if (m.Contains(Dil.L("sözleşme")) || m.Contains(Dil.L("açıldı"))) { simge = "isletme"; bas = Dil.L("Harika"); }
+                    if (V("§bildirim-tebrik: kilometre taşı|ödül|hedef tamamlandı|rekor")) { simge = "bil_kupa"; bas = Dil.L("Tebrikler"); }
+                    else if (V("§bildirim-yeni-kurye: ekibe katıldı")) { simge = "kurye"; bas = Dil.L("Yeni kurye"); }
+                    else if (V("§bildirim-işletme: sözleşme|açıldı")) { simge = "isletme"; bas = Dil.L("Harika"); }
                     else { simge = "bil_onay"; bas = Dil.L("Harika"); }
                     return;
                 default:
                     renk = new Color32(229, 53, 43, 255);
-                    if (m.Contains("iptal")) { simge = "bil_iptal"; bas = Dil.L("İptal"); }
-                    else if (m.Contains("ceza") || m.Contains("vergi") || m.Contains(Dil.L("çalındı")) || m.Contains("iflas")) { simge = "fatura"; bas = Dil.L("Para"); }
-                    else if (m.Contains("istifa") || m.Contains(Dil.L("ayrıldı")) || m.Contains("hastalan")) { simge = "kurye"; bas = Dil.L("Kurye"); }
-                    else if (m.Contains("rakip")) { simge = "pazar"; bas = Dil.L("Rakip"); }
-                    else if (m.Contains("yorum") || m.Contains(Dil.L("şikayet"))) { simge = "itibar_bos"; bas = Dil.L("Şikayet"); }
+                    if (V("§bildirim-iptal: iptal")) { simge = "bil_iptal"; bas = Dil.L("İptal"); }
+                    else if (V("§bildirim-para: ceza|vergi|çalındı|iflas")) { simge = "fatura"; bas = Dil.L("Para"); }
+                    else if (V("§bildirim-kurye: istifa|ayrıldı|hastalan")) { simge = "kurye"; bas = Dil.L("Kurye"); }
+                    else if (V("§bildirim-rakip: rakip")) { simge = "pazar"; bas = Dil.L("Rakip"); }
+                    else if (V("§bildirim-şikayet: yorum|şikayet")) { simge = "itibar_bos"; bas = Dil.L("Şikayet"); }
                     else { simge = "bil_uyari"; bas = Dil.L("Dikkat"); renk = new Color32(232, 120, 20, 255); }
                     return;
             }

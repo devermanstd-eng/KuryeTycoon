@@ -69,17 +69,17 @@ namespace KuryeTycoon
             string m = (baslik ?? "").ToLowerInvariant();
             bool V(string anahtar) { foreach (var x in Dil.Sozcukler(anahtar)) if (m.Contains(x)) return true; return false; }
             // u165: sözcük listeleri dil tablosundan (her dilde başlıkta geçen kökler)
-            if (V(Dil.L("§simge-şirket: hoş geldin"))) return "sirket";
-            if (V(Dil.L("§simge-sipariş: atama|sipariş"))) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
-            if (V(Dil.L("§simge-fatura: fatura|tahsilat|haciz|borç|kredi|vergi|ceza"))) return "fatura";
-            if (V(Dil.L("§simge-uyarı: iflas|sil|emin|kov|sat"))) return "bil_uyari";
-            if (V(Dil.L("§simge-kupa: kilometre|rekor|tebrik|ödül|başarım"))) return "bil_kupa";
-            if (V(Dil.L("§simge-takvim: rapor|hafta|gün sonu|ay sonu"))) return "takvim";
-            if (V(Dil.L("§simge-hava: hava|fırtına|kar "))) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";
-            if (V(Dil.L("§simge-ekip: kurye|ekip"))) return "ekip";
-            if (V(Dil.L("§simge-işletme: dükkân|dükkan|sözleşme|market"))) return "isletme";
-            if (V(Dil.L("§simge-pazar: rakip"))) return "pazar";
-            if (V(Dil.L("§simge-mesaj: mesaj|yorum"))) return "mesaj";
+            if (V("§simge-şirket: hoş geldin")) return "sirket";
+            if (V("§simge-sipariş: atama|sipariş")) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
+            if (V("§simge-fatura: fatura|tahsilat|haciz|borç|kredi|vergi|ceza")) return "fatura";
+            if (V("§simge-uyarı: iflas|sil|emin|kov|sat")) return "bil_uyari";
+            if (V("§simge-kupa: kilometre|rekor|tebrik|ödül|başarım")) return "bil_kupa";
+            if (V("§simge-takvim: rapor|hafta|gün sonu|ay sonu")) return "takvim";
+            if (V("§simge-hava: hava|fırtına|kar ")) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";
+            if (V("§simge-ekip: kurye|ekip")) return "ekip";
+            if (V("§simge-işletme: dükkân|dükkan|sözleşme|market")) return "isletme";
+            if (V("§simge-pazar: rakip")) return "pazar";
+            if (V("§simge-mesaj: mesaj|yorum")) return "mesaj";
             if (m.Contains("boost")) return "boost";
             return "dikkat";
         }
@@ -166,7 +166,7 @@ namespace KuryeTycoon
                 // u139: "(gelir, gider, kasa)" yalnız raporlarda doğru; öbür kartlarda düz "Ayrıntılar"
                 string bl = (ev.title ?? "").ToLowerInvariant();
                 bool rapor = false;
-                foreach (var x in Dil.Sozcukler(Dil.L("§rapor-başlığı: rapor|gün sonu|hafta|ay sonu|yıl sonu"))) rapor |= bl.Contains(x);   // u165
+                foreach (var x in Dil.Sozcukler("§rapor-başlığı: rapor|gün sonu|hafta|ay sonu|yıl sonu")) rapor |= bl.Contains(x);   // u165
                 var ay = U.Dugme(icerik, olayAyrintiAcik ? Dil.L("Ayrıntıları gizle ▲") : rapor ? Dil.L("Ayrıntılar (gelir, gider, kasa) ▼") : Dil.L("Ayrıntılar ▼"),
                                  () => olayAyrintiAcik = !olayAyrintiAcik, "kucuk-dg", "olay-ayrinti");
                 ay.style.alignSelf = Align.FlexStart;

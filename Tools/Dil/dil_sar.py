@@ -334,6 +334,9 @@ class Sarici:
                 return kaynak
             return self.interp_ic(kaynak)
         govde = kaynak[len(on) + 1:-1]
+        if govde.startswith('§') and '$' not in on:
+            self.kaliplar.append(govde)   # u165: anahtar sözcük listesi (Dil.Sozcukler) sarılmaz ama tabloda olmalı
+            return kaynak
         interp = '$' in on
         if interp:
             parcalar = parcala_interp(govde)

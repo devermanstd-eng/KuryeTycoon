@@ -2384,8 +2384,8 @@ Mesaj —	Message —
 Şehir:	City:
 kötü yorum viral	bad review went viral
 övgüsü viral	praise went viral
-marketin açıldı	Warehouse location
-market açıldı	Warehouse location
+marketin açıldı	your store opened
+market açıldı	store opened
 raflar boş	shelves are empty
 hedef tamamlandı	Goal complete
 hedefler geldi	goals have arrived
@@ -2395,7 +2395,7 @@ ekibe katıldı	joined the team
 kilometre taşı	Milestone
 ödül	reward
 ayrıldı	left
-şikayet	complain
+şikayet	complaints
 çalındı	went missing
 vergi borcu	tax debt
 arıza	broke down
@@ -4013,13 +4013,13 @@ Henüz yorum yok. Müşteriler teslimattan sonra yorum bırakır.	No reviews yet
 <b>{0}</b>   <color=#9EA6B5>{1}</color>	<b>{0}</b>   <color=#9EA6B5>{1}</color>
 {0:0} dk içinde cevap vermezsen kurye kendi karar verir.	If you don't reply within {0:0} min the courier decides themselves.
 masa ekranı	desk screen
-hoş geldin	elcome
+hoş geldin	welcome
 sipariş	order
 borç	debt
-başarım	Achievement
-gün sonu	Daily report
+başarım	achievement
+gün sonu	end of day
 ay sonu	end-of-month
-fırtına	torm
+fırtına	storm
 dükkân	shop
 dükkan	shop
 yıl sonu	End of Year
@@ -6510,3 +6510,14 @@ uzak: {0}	far: {0}
 {0:0.0} saat	{0:0.0} h
 {0} kesildi	{0} deducted
 Oyunu kapatıp yeniden açınca geçerli olur.	Applies after you close and reopen the game.
+§bildirim-şehir: şehir etkinliği|şehir:	§bildirim-şehir: city event|city:
+§bildirim-hava: hava değişti	§bildirim-hava: weather changed|weather has changed
+§bildirim-tebrik: kilometre taşı|ödül|hedef tamamlandı|rekor	§bildirim-tebrik: milestone|reward|award|goal completed|goal complete|record
+§bildirim-yeni-kurye: ekibe katıldı	§bildirim-yeni-kurye: joined the team
+§bildirim-işletme: sözleşme|açıldı	§bildirim-işletme: contract|opened|is open
+§bildirim-iptal: iptal	§bildirim-iptal: cancel
+§bildirim-para: ceza|vergi|çalındı|iflas	§bildirim-para: fine|penalty|tax|stolen|went missing|bankrupt
+§bildirim-kurye: istifa|ayrıldı|hastalan	§bildirim-kurye: resign|quit|left|sick|ill
+§bildirim-rakip: rakip	§bildirim-rakip: rival|competitor
+§bildirim-şikayet: yorum|şikayet	§bildirim-şikayet: review|comment|complain
+bulutlu	cloudy
