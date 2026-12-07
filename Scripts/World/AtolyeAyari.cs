@@ -13,20 +13,20 @@ namespace KuryeTycoon
         const string Yol = "Gorsel/AtolyeAyari";
 
         [Tooltip("Atölye binaları şehirde kullanılsın. Kapalıyken hiçbiri yerleşmez. Açıkken bölge havuzlarına aday olarak girer; " +
-                 Dil.L("bir dükkânın (ör. Burger Queen) atölye binası varsa o dükkân için yalnız atölye binası seçilir."))]
+                 "bir dükkânın (ör. Burger Queen) atölye binası varsa o dükkân için yalnız atölye binası seçilir.")]
         public bool binalariKullan = true;
         [Tooltip("Şehir yalnız atölye binalarıyla kurulsun: bölge, ev, kamu, sanayi, kule ve blok havuzlarındaki eski modeller " +
-                 Dil.L("(paket binaları, Londra blokları, referans binaları) kullanılmaz; atölye binası olmayan havuz (ör. çiftlik) eskisi gibi. ") +
-                 Dil.L("Bölge havuzlarını Tools/Blender/sehir_tasarimlari.py doldurur (Resources/Atolye/Tasarimlar/sehir_paketi.json)."))]
+                 "(paket binaları, Londra blokları, referans binaları) kullanılmaz; atölye binası olmayan havuz (ör. çiftlik) eskisi gibi. " +
+                 "Bölge havuzlarını Tools/Blender/sehir_tasarimlari.py doldurur (Resources/Atolye/Tasarimlar/sehir_paketi.json).")]
         public bool yalnizAtolye = false;
         [Tooltip("Şehrin içi de yumuşak tepeli (nehir vadide, yamaçlar ve tepeler; Arazi.SehirTepe). Kapalıyken şehir düz, tepeler " +
-                 Dil.L("yalnız şehrin dışında."))]
+                 "yalnız şehrin dışında.")]
         public bool sehirYukseltisi = true;
         [Tooltip("Atölye ağaçları, çalıları ve sokak donatıları kullanılsın. Açıkken atölye ağacı varsa yalnız onlar dikilir; " +
-                 Dil.L("bir donatı türünün (bank, lamba ...) atölye modeli varsa o türde yalnız o kullanılır."))]
+                 "bir donatı türünün (bank, lamba ...) atölye modeli varsa o türde yalnız o kullanılır.")]
         public bool cevreModelleriniKullan = false;
         [Tooltip("Oyunda da modellerin kendi kalem çizgileri (Pastel_Cizgi) çizilsin. Kapalıyken konturu yalnız ekran geçişi " +
-                 Dil.L("(Mürekkep çizgisi) çizer: çift çizgi olmaz. Ekran geçişi kapalıysa bunu açın."))]
+                 "(Mürekkep çizgisi) çizer: çift çizgi olmaz. Ekran geçişi kapalıysa bunu açın.")]
         public bool oyundaKalemCizgisi = true;
         [Header("Oyunda kalem çizgisi (atölye önizlemesi etkilenmez)")]
         [Tooltip("Çizgi kalınlığı, piksel (atölyede 1,15).")]
@@ -42,18 +42,18 @@ namespace KuryeTycoon
         [Tooltip("Bu uzaklıkta (kare) çizgi en soluk; ayrıntı çizgileri bundan önce tamamen söner.")]
         [Range(2f, 120f)] public float cizgiUzak = 26f;
         [Tooltip("Şehrin zemini pastel görünsün: yol, kaldırım, bordür, şerit, çim ve meydan malzemeleri Bina Atölyesi'nin pastel " +
-                 Dil.L("paletine (Pastel gölgelendiricisi) geçer; organik zeminin dokusu ve çim tutamları da pastel tonlara döner. ") +
-                 Dil.L("Yol ağı ve geometri aynı kalır. Kapalıyken eski görünüm."))]
+                 "paletine (Pastel gölgelendiricisi) geçer; organik zeminin dokusu ve çim tutamları da pastel tonlara döner. " +
+                 "Yol ağı ve geometri aynı kalır. Kapalıyken eski görünüm.")]
         public bool oyundaPastelZemin = false;
         [Tooltip("Yaşayan şehir (yalnız görsel): figür geçerken kapı kanatları açılır, konut pencerelerinin bir kısmı saate ve havaya göre " +
-                 Dil.L("açılır, kameraya yakın evlerde sakinler sabah çıkar, akşam döner, kuryeyi kapıda karşılar. Kapalıyken hepsi durur."))]
+                 "açılır, kameraya yakın evlerde sakinler sabah çıkar, akşam döner, kuryeyi kapıda karşılar. Kapalıyken hepsi durur.")]
         public bool canliKapiPencere = true;
 
         [Header("Karikatür tarzı (u98)")]
         [Tooltip("Bina Atölyesi modelleri (binalar, yollar, donatılar: Pastel gölgelendiricisinin çizdiği her şey) karikatür / cel " +
-                 Dil.L("gölgelendirmeyle çizilsin: fırça darbesi ve sulu boya lekesi yok, ışık iki tonlu ve keskin, gölge tonu sıcak-mora ") +
-                 Dil.L("kayar, renkler daha doygun; kalem çizgileri koyu mürekkep konturu olur (oyunda kalem çizgisi kapalı olsa da açılır). ") +
-                 Dil.L("Kapalıyken boyalı tarz (u77). Atölye önizlemesi de bu ayara uyar."))]
+                 "gölgelendirmeyle çizilsin: fırça darbesi ve sulu boya lekesi yok, ışık iki tonlu ve keskin, gölge tonu sıcak-mora " +
+                 "kayar, renkler daha doygun; kalem çizgileri koyu mürekkep konturu olur (oyunda kalem çizgisi kapalı olsa da açılır). " +
+                 "Kapalıyken boyalı tarz (u77). Atölye önizlemesi de bu ayara uyar.")]
         public bool karikaturTarzi = false;
         [Tooltip("Karikatür tarzında renk doygunluğu çarpanı (1: palet olduğu gibi; pastel palet 1,3 civarında canlanır).")]
         [Range(0.8f, 2f)] public float karikaturDoygunluk = 1.35f;
@@ -62,7 +62,7 @@ namespace KuryeTycoon
         [Tooltip("Karikatür tarzında kontur kalınlığı, piksel.")]
         [Range(0.4f, 3f)] public float karikaturCizgiKalinlik = 0.7f;
         [Tooltip("Karikatür tarzında kontur rengi çarpanı (yüzeyin koyusu bununla çarpılır; küçük = daha koyu mürekkep, " +
-                 Dil.L("1'e yakın = yüzeyin kendi koyu tonu)."))]
+                 "1'e yakın = yüzeyin kendi koyu tonu).")]
         [Range(0.1f, 1f)] public float karikaturCizgiKoyuluk = 0.9f;
         [Tooltip("Karikatür tarzında bina ana hatlarının koyuluğu (saydamlık, 1: tam).")]
         [Range(0f, 1f)] public float karikaturAnaHat = 0.5f;
@@ -149,11 +149,11 @@ namespace KuryeTycoon
         // Zemin malzemesi adının başı → pastel karşılığı (uzun önek önce). Yol parçalarının ve parkların malzemeleri adla eşlenir.
         static readonly string[,] PastelEsleme =
         {
-            { "YKaldirim2", "Pastel_Kaldirim_d8d0bf" }, { "YKaldirim", "Pastel_Kaldirim_e6dfd0" }, { Dil.L("Kaldirim"), "Pastel_Kaldirim_e6dfd0" },
+            { "YKaldirim2", "Pastel_Kaldirim_d8d0bf" }, { "YKaldirim", "Pastel_Kaldirim_e6dfd0" }, { "Kaldirim", "Pastel_Kaldirim_e6dfd0" },
             { "YAsfalt", "Pastel_Asfalt_958f9c" }, { "TAsfalt", "Pastel_Asfalt_958f9c" }, { "YolKoyu", "Pastel_Asfalt_878190" },
             { "YolTasi", "Pastel_Meydan_d9cbb6" }, { "TasYol", "Pastel_Meydan_d9cbb6" }, { "TasAvlu", "Pastel_Meydan_cbbba3" }, { "TuglaZemin", "Pastel_Meydan_cbbba3" },
-            { "YBordur", "Pastel_Tas_dcd6ca" }, { "YSerit", "Pastel_Silme_fbf7ee" }, { "YBeyaz", "Pastel_Silme_fbf7ee" }, { Dil.L("Serit"), "Pastel_Silme_fbf7ee" },
-            { "YCim_koyu", "Pastel_Cim_aed396" }, { "YCim", "Pastel_Cim_bfe0a8" }, { Dil.L("Cim"), "Pastel_Cim_bfe0a8" }, { "YToprak", "Pastel_Toprak_d9c09a" },
+            { "YBordur", "Pastel_Tas_dcd6ca" }, { "YSerit", "Pastel_Silme_fbf7ee" }, { "YBeyaz", "Pastel_Silme_fbf7ee" }, { "Serit", "Pastel_Silme_fbf7ee" },
+            { "YCim_koyu", "Pastel_Cim_aed396" }, { "YCim", "Pastel_Cim_bfe0a8" }, { "Cim", "Pastel_Cim_bfe0a8" }, { "YToprak", "Pastel_Toprak_d9c09a" },
         };
 
         /// <summary>

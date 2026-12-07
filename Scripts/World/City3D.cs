@@ -2639,7 +2639,7 @@ namespace KuryeTycoon
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.DisableKeyword("_ALPHATEST_ON");
-            m.SetOverrideTag("RenderType", Dil.L("Transparent"));
+            m.SetOverrideTag("RenderType", "Transparent");
             m.SetShaderPassEnabled("DepthOnly", false);
             m.SetShaderPassEnabled("ShadowCaster", false);
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 10;
@@ -3445,7 +3445,7 @@ namespace KuryeTycoon
         /// <summary>Dikdörtgen tabanlı kutu (köprü korkuluğu, AVM, çeşme için).</summary>
         void AddBoxR(Vector2Int tile, Vector2 size, float height, Color c, Shop shop, bool hq, Vector2 offset = default, bool registerHeight = true)
         {
-            var holder = Holder(shop != null ? shop.def.name + " (3D)" : hq ? Dil.L("Merkez Ofis (3D)") : Dil.L("Bina"), tile, offset);
+            var holder = Holder(shop != null ? shop.def.name + " (3D)" : hq ? "Merkez Ofis (3D)" : "Bina", tile, offset);
             holder.localScale = new Vector3(size.x, size.y, 0.001f);
             if (CityMap.Organik) holder.position += new Vector3(0f, 0f, OturmaZ(holder.position.x, holder.position.y, size.x * 0.5f));
             var mf = holder.gameObject.AddComponent<MeshFilter>();

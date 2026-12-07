@@ -237,6 +237,7 @@ namespace KuryeTycoon
 
         void AyarlarIcerik(Yazici y)
         {
+            DilAyari(y);   // u165
             // u146: şehir türü (organik varsayılan). Kayıtlar türe göre ayrı tutulur: liste yenilenir.
             y.Bolum(Dil.L("Şehir"), Dil.L("Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. ") +
                              Dil.L("Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür."));

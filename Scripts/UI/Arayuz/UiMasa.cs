@@ -495,7 +495,7 @@ namespace KuryeTycoon
                 {
                     var kutu = U.Gecirgen(ic, "masa-degisim");
                     if (!string.IsNullOrEmpty(k.oncekiAd))
-                        U.Kalin(kutu, k.oncekiAd.ToUpper(new System.Globalization.CultureInfo("tr-TR")), "masa-etiket");
+                        U.Kalin(kutu, k.oncekiAd.ToUpper(new System.Globalization.CultureInfo(Dil.Ingilizce ? "en-US" : "tr-TR")), "masa-etiket");
                     var os = U.Gecirgen(kutu, "masa-degisim-satir");
                     U.Kalin(os, k.once, "masa-degisim-once");
                     U.Kalin(os, "→", "masa-degisim-ok");

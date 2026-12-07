@@ -11,7 +11,7 @@ namespace KuryeTycoon
     /// karşılığı bulunur. Tabloda yoksa Türkçesi görünür (eksik çeviri oyunu bozmaz; Tools/Dil/dil_eksik.py eksikleri listeler).
     ///
     /// Tablo biçimi (UTF-8): her satır "Türkçe&lt;TAB&gt;English". Metindeki satır sonu \n, sekme \t, ters bölü \\ olarak yazılır.
-    /// F kalıplarında {0}, {1:0.0}, {2,3} gibi yer tutucular iki tarafta da aynı olmalı (sıra değişebilir). # ile başlayan satır açıklama.
+    /// F kalıplarında {0}, {1:0.0}, {2,3} gibi yer tutucular iki tarafta da aynı olmalı (sıra değişebilir). Sekmesiz satır açıklamadır.
     ///
     /// Dil ayarı PlayerPrefs'te (KuryeTycoon.Dil); ilk açılışta sistem dili Türkçe ise Türkçe, değilse English. Değişiklik oyun yeniden
     /// açılınca tamamen geçerli olur: bazı listeler (sekme adları, geliştirme adları…) oyun açılırken bir kez kurulur.
@@ -59,9 +59,8 @@ namespace KuryeTycoon
             if (ta == null) { Debug.LogWarning("Kurye Tycoon · dil tablosu bulunamadı: Resources/Dil/en.txt (metinler Türkçe kalır)"); return; }
             foreach (var satir in ta.text.Split('\n'))
             {
-                if (satir.Length == 0 || satir[0] == '#') continue;
                 int t = satir.IndexOf('\t');
-                if (t <= 0) continue;
+                if (t <= 0) continue;   // boş ya da açıklama satırı (sekmesiz); "#{0} …" kalıpları sekmeli olduğu için okunur
                 string tr = Coz(satir.Substring(0, t)), en = Coz(satir.Substring(t + 1).TrimEnd('\r'));
                 if (en.Length > 0) tablo[tr] = en;
             }

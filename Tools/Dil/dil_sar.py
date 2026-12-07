@@ -20,7 +20,7 @@ DebugReport, SimOlcum, Editor/, Atolye/ kurucu araçları) hiç dokunulmaz.
 import os, re, sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-HARIC_DOSYA = re.compile(r'(TestModu|TopluTest|DebugReport|SimOlcum|Dil\.cs$|Data/Menus\.cs|/Editor/|Atolye/Atolye(Kurucu|Uretici|Onbellek)|PerformansOlcumu|SesSentez)')
+HARIC_DOSYA = re.compile(r'(TestModu|TopluTest|DebugReport|SimOlcum|Dil\.cs$|Data/Menus\.cs|World/Atolye|AtolyeAyari|DioramaAyari|AtmosferAyari|/Editor/|Atolye/Atolye(Kurucu|Uretici|Onbellek)|PerformansOlcumu|SesSentez)')
 
 # Literalden hemen önce gelen metinde bunlar varsa sarılmaz (aynı satır, literalin solu)
 HARIC_ONCE = re.compile(
@@ -31,7 +31,7 @@ HARIC_ONCE = re.compile(
     r'IndexOf\(|LastIndexOf\(|\.Replace\(|\.Split\(|Regex\.\w+\(|new\s+Regex\(|'
     r'\bcase\s+$|\bconst\s+string\b|Path\.\w+\(|File\.\w+\(|Directory\.\w+\(|OpenURL\(|ProfilerRecorder\.\w+\(|'
     r'nameof\(|Animator\.\w+\(|\.Play\(|CrossFade\(|LayerMask\.\w+\(|SystemInfo|GetComponent\w*<|Process\.Start\(|'
-    r'\[\s*"$|\btypeof\(|Sprite\.Create\(|Texture2D\(|AudioClip\.Create\(|Klip\(|TextAsset|\.text\s*==\s*$|\bthrow\s+new\s+\w+\($)'
+    r'\[\s*"$|\btypeof\(|Sprite\.Create\(|Texture2D\(|AudioClip\.Create\(|Klip\(|SetOverrideTag\(|Uzuv\(|Parcacik\(|Holder\(|TextAsset|\.text\s*==\s*$|\bthrow\s+new\s+\w+\($)'
 )
 # Literal öznitelik içindeyse: satırdaki son '[' ile literal arasında ']' yok ve '[' bir tanımlayıcıyla '(' başlıyor
 OZNITELIK = re.compile(r'\[\s*[A-Z]\w*(\s*\(|\s*,)[^\]]*$')

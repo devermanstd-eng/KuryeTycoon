@@ -206,8 +206,8 @@ namespace KuryeTycoon
             var m = new GameObject(ad).transform;
             m.SetParent(ust, false);
             m.localPosition = mafsal;
-            Parcacik(m, Dil.L("parça"), kupMesh, new Vector3(0f, -olcek.y * 0.5f, 0f), olcek, renk);
-            Parcacik(m, Dil.L("uç"), kupMesh, new Vector3(0f, -olcek.y - 0.03f, 0.02f), new Vector3(olcek.x * 1.05f, 0.08f, olcek.z * 1.25f), uc);
+            Parcacik(m, "parça", kupMesh, new Vector3(0f, -olcek.y * 0.5f, 0f), olcek, renk);
+            Parcacik(m, "uç", kupMesh, new Vector3(0f, -olcek.y - 0.03f, 0.02f), new Vector3(olcek.x * 1.05f, 0.08f, olcek.z * 1.25f), uc);
             return m;
         }
 
@@ -236,18 +236,18 @@ namespace KuryeTycoon
             else if (rol == Rol.Kurye) { ust = CompanyProfile.Primary; alt = AltRenk[3]; }
             else if (rol == Rol.Sofor) { ust = new Color32(0x3f, 0x8a, 0x4a, 255); alt = AltRenk[1]; }
 
-            k.bacakSol = Uzuv(kok_, Dil.L("bacak sol"), new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            k.bacakSag = Uzuv(kok_, Dil.L("bacak sağ"), new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
-            Parcacik(kok_, Dil.L("gövde"), kupMesh, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
-            k.kolSol = Uzuv(kok_, Dil.L("kol sol"), new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
-            k.kolSag = Uzuv(kok_, Dil.L("kol sağ"), new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            k.bacakSol = Uzuv(kok_, "bacak sol", new Vector3(-0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            k.bacakSag = Uzuv(kok_, "bacak sağ", new Vector3(0.09f, 0.82f, 0f), new Vector3(0.14f, 0.76f, 0.17f), alt, ayakkabi);
+            Parcacik(kok_, "gövde", kupMesh, new Vector3(0f, 1.11f, 0f), new Vector3(0.42f, 0.62f, 0.24f), ust);
+            k.kolSol = Uzuv(kok_, "kol sol", new Vector3(-0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
+            k.kolSag = Uzuv(kok_, "kol sağ", new Vector3(0.27f, 1.38f, 0f), new Vector3(0.1f, 0.5f, 0.1f), ust, ten);
             Parcacik(kok_, "boyun", kupMesh, new Vector3(0f, 1.45f, 0f), new Vector3(0.12f, 0.08f, 0.12f), ten);
-            Parcacik(kok_, Dil.L("baş"), kureMesh, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
-            Parcacik(kok_, Dil.L("saç"), kureMesh, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
+            Parcacik(kok_, "baş", kureMesh, new Vector3(0f, 1.62f, 0f), new Vector3(0.28f, 0.3f, 0.28f), ten);
+            Parcacik(kok_, "saç", kureMesh, new Vector3(0f, 1.69f, -0.03f), new Vector3(0.3f, 0.22f, 0.3f), sac);
             if (rol == Rol.Kasiyer || rol == Rol.Kasiyer2)
-                Parcacik(kok_, Dil.L("önlük"), kupMesh, new Vector3(0f, 0.95f, 0.125f), new Vector3(0.34f, 0.72f, 0.02f), new Color32(0x2f, 0x6b, 0x57, 255));
+                Parcacik(kok_, "önlük", kupMesh, new Vector3(0f, 0.95f, 0.125f), new Vector3(0.34f, 0.72f, 0.02f), new Color32(0x2f, 0x6b, 0x57, 255));
             if (rol == Rol.Kurye)
-                Parcacik(kok_, Dil.L("çanta"), kupMesh, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
+                Parcacik(kok_, "çanta", kupMesh, new Vector3(0f, 1.15f, -0.27f), new Vector3(0.4f, 0.48f, 0.28f), CompanyProfile.Primary);
             kisiler.Add(k);
             return k;
         }
@@ -257,7 +257,7 @@ namespace KuryeTycoon
         {
             if (k.esya != null) { Destroy(k.esya); k.esya = null; }
             if (tur == 1) k.esya = Parcacik(k.kolSag, "sepet", kupMesh, new Vector3(0f, -0.66f, 0.06f), new Vector3(0.3f, 0.2f, 0.36f), new Color32(0xc8, 0x34, 0x2f, 255));
-            else if (tur == 2) k.esya = Parcacik(k.kolSag, Dil.L("poşet"), kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
+            else if (tur == 2) k.esya = Parcacik(k.kolSag, "poşet", kupMesh, new Vector3(0f, -0.72f, 0.04f), new Vector3(0.17f, 0.32f, 0.26f), new Color32(0xc4, 0x9a, 0x6c, 255));
             else if (tur == 3) k.esya = Parcacik(k.kok, "koli", kupMesh, new Vector3(0f, 1.05f, 0.32f), new Vector3(0.42f, 0.32f, 0.36f), new Color32(0xc4, 0x9a, 0x6c, 255));
         }
 

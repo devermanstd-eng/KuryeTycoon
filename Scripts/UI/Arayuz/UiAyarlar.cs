@@ -71,6 +71,7 @@ namespace KuryeTycoon
 
             void Oyun(EconomyManager e)
             {
+                DilAyari(y);   // u165
                 y.Bolum(Dil.L("Arayüz"),
                         Dil.F("Kilitli menüler: Gelişim {0}. günde, Kampanya {1}., Grafik {2}., Destek {3}., ", Guide.GelisimDay, Guide.KampanyaDay, Guide.GrafikDay, Guide.DestekDay) +
                         Dil.F("Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. \"Bütün menüleri baştan aç\" hepsini hemen açar.", Guide.MarketDay));
@@ -350,6 +351,18 @@ namespace KuryeTycoon
         /// u162: üç ses kanalı (müzik, şehir ve hava sesleri, efektler): açık/kapalı + seviye. Ayarlar penceresi ve ana menü Ayarlar'ı
         /// aynı satırları kullanır. dene = true: efektler için "Sesi dene" düğmesi.
         /// </summary>
+        /// <summary>
+        /// u165: oyun dili. İki dilde de okunsun diye başlık ve not her iki dilde yazılır (Dil.L ile sarılmaz). Değişiklik oyun yeniden
+        /// açılınca tamamen geçerli olur (bazı listeler açılışta bir kez kurulur; Dil.cs).
+        /// </summary>
+        static void DilAyari(Yazici y)
+        {
+            y.Bolum("Dil · Language");   // dil:yok
+            y.Secim(Dil.Adlar, (int)Dil.Secili, v => Dil.Secili = (Dil.Tur)v);
+            if (Dil.YenidenAcilisGerekli)
+                y.Kucuk("Oyunu kapatıp yeniden açınca geçerli olur. · Applies after you close and reopen the game.");   // dil:yok
+        }
+
         static void SesAyarlari(Yazici y, bool dene)
         {
             y.Onay(Dil.L("Müzik"), Muzik.Acik, v => Muzik.Acik = v);

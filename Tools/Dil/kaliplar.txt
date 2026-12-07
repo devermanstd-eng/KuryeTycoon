@@ -4471,35 +4471,8 @@ Scripts/UI/Arayuz/YuklemePerdesi.cs	, ayrılan bellek {0:0} MB (bütün iş par�
 Scripts/UI/Arayuz/YuklemePerdesi.cs	Kurye Tycoon · yükleme ekranı işleri: 
 Scripts/UI/Arayuz/YuklemePerdesi.cs	 ({0} adet)
 Scripts/UI/Arayuz/YuklemePerdesi.cs	toplam {0:0} ms; geri kalan (çizim, diğer betikler, GC) {1:0} ms; {2} kare, modelsiz bekleme {3} kare
-Scripts/World/AtolyeAyari.cs	bir dükkânın (ör. Burger Queen) atölye binası varsa o dükkân için yalnız atölye binası seçilir.
-Scripts/World/AtolyeAyari.cs	(paket binaları, Londra blokları, referans binaları) kullanılmaz; atölye binası olmayan havuz (ör. çiftlik) eskisi gibi. 
-Scripts/World/AtolyeAyari.cs	Bölge havuzlarını Tools/Blender/sehir_tasarimlari.py doldurur (Resources/Atolye/Tasarimlar/sehir_paketi.json).
-Scripts/World/AtolyeAyari.cs	yalnız şehrin dışında.
-Scripts/World/AtolyeAyari.cs	bir donatı türünün (bank, lamba ...) atölye modeli varsa o türde yalnız o kullanılır.
-Scripts/World/AtolyeAyari.cs	(Mürekkep çizgisi) çizer: çift çizgi olmaz. Ekran geçişi kapalıysa bunu açın.
-Scripts/World/AtolyeAyari.cs	paletine (Pastel gölgelendiricisi) geçer; organik zeminin dokusu ve çim tutamları da pastel tonlara döner. 
-Scripts/World/AtolyeAyari.cs	Yol ağı ve geometri aynı kalır. Kapalıyken eski görünüm.
-Scripts/World/AtolyeAyari.cs	açılır, kameraya yakın evlerde sakinler sabah çıkar, akşam döner, kuryeyi kapıda karşılar. Kapalıyken hepsi durur.
-Scripts/World/AtolyeAyari.cs	gölgelendirmeyle çizilsin: fırça darbesi ve sulu boya lekesi yok, ışık iki tonlu ve keskin, gölge tonu sıcak-mora 
-Scripts/World/AtolyeAyari.cs	kayar, renkler daha doygun; kalem çizgileri koyu mürekkep konturu olur (oyunda kalem çizgisi kapalı olsa da açılır). 
-Scripts/World/AtolyeAyari.cs	Kapalıyken boyalı tarz (u77). Atölye önizlemesi de bu ayara uyar.
-Scripts/World/AtolyeAyari.cs	1'e yakın = yüzeyin kendi koyu tonu).
-Scripts/World/AtolyeAyari.cs	Kaldirim
-Scripts/World/AtolyeAyari.cs	Serit
-Scripts/World/AtolyeAyari.cs	Cim
 Scripts/World/BakkalCanli.cs	Giriş
-Scripts/World/BakkalInsanlar.cs	parça
-Scripts/World/BakkalInsanlar.cs	uç
-Scripts/World/BakkalInsanlar.cs	bacak sol
-Scripts/World/BakkalInsanlar.cs	bacak sağ
-Scripts/World/BakkalInsanlar.cs	gövde
-Scripts/World/BakkalInsanlar.cs	kol sol
-Scripts/World/BakkalInsanlar.cs	kol sağ
-Scripts/World/BakkalInsanlar.cs	baş
-Scripts/World/BakkalInsanlar.cs	saç
-Scripts/World/BakkalInsanlar.cs	önlük
-Scripts/World/BakkalInsanlar.cs	çanta
-Scripts/World/BakkalInsanlar.cs	poşet
+Scripts/World/Cim.cs	Cim
 Scripts/World/City3D.cs	McDanold's
 Scripts/World/City3D.cs	Market 24
 Scripts/World/City3D.cs	Kebab King
@@ -4539,9 +4512,6 @@ Scripts/World/City3D.cs	kır ormanı
 Scripts/World/City3D.cs	çim
 Scripts/World/City3D.cs	kır zemini: doku
 Scripts/World/City3D.cs	 (mevsim)
-Scripts/World/City3D.cs	Transparent
-Scripts/World/City3D.cs	Merkez Ofis (3D)
-Scripts/World/City3D.cs	Bina
 Scripts/World/City3D.cs	model hazırla
 Scripts/World/City3D.cs	model yerleştir (sıralama, diğer)
 Scripts/World/City3D.cs	donatı
@@ -4591,7 +4561,6 @@ Scripts/World/CityMap.cs	{0} şimdilik yeni sözleşme istemiyor ({1} tarihinden
 Scripts/World/CityMap.cs	Sözleşme: {0}
 Scripts/World/CityMap.cs	{0} ile sözleşme imzalandı (komisyon %{1:0.#}).
 Scripts/World/DayNight.cs	Gündüz
-Scripts/World/DioramaAyari.cs	indirdi (24 → 12 FPS); kapalıyken her kalitede hızlı Gaussian.
 Scripts/World/DukkanCanli.cs	Arka
 Scripts/World/DukkanCanli.cs	Tepeden
 Scripts/World/FarHuzmeleri.cs	Far huzmesi
@@ -4666,13 +4635,6 @@ Scripts/World/WeatherSystem.cs	{0:00}:00'ten itibaren {1}
 Scripts/World/WeatherSystem.cs	Yağmurlu
 Scripts/World/WeatherSystem.cs	Karlı
 Scripts/World/WeatherSystem.cs	Güneşli
-Scripts/World/Atolye/ParselDuzeni.cs	Otomatik (bölgeye ve türe göre)
-Scripts/World/Atolye/ParselDuzeni.cs	Yok (arsa çıplak)
-Scripts/World/Atolye/ParselDuzeni.cs	Bahçeli ev
-Scripts/World/Atolye/ParselDuzeni.cs	Villa
-Scripts/World/Atolye/ParselDuzeni.cs	Sıra ev / apartman
-Scripts/World/Atolye/ParselDuzeni.cs	Dükkân
-Scripts/World/Atolye/ParselDuzeni.cs	Ofis
 Scripts/Orders/Dolandiricilik.cs	Esnek
 Scripts/Orders/Dolandiricilik.cs	Kanıt iste
 Scripts/Orders/Dolandiricilik.cs	Kanıt iste: kurye teslimat fotoğrafı çeker. Yalan iadelerin çoğu reddedilir; ama haklı müşterilerin bir kısmı da reddedilip kızar (itibar biraz düşer).

@@ -17,7 +17,7 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         /// <summary>Türkçe büyük harf (i → İ, ı → I). CultureInfo("tr-TR") her platformda olmayabilir.</summary>
-        static string BuyukHarf(string s) => (s ?? "").Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();
+        static string BuyukHarf(string s) => Dil.Ingilizce ? (s ?? "").ToUpperInvariant() : (s ?? "").Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant();   // u165
 
         class Yazici
         {
