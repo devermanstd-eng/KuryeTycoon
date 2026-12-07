@@ -57,6 +57,7 @@ namespace KuryeTycoon
         static ToastType? Classify(string msg)
         {
             string m = msg.ToLowerInvariant();
+            if (Dil.Ingilizce) return SinifEn(msg, m);   // u165
             if (msg.StartsWith(Dil.L("Mesaj —"))) return ToastType.Message;
             if (msg.StartsWith(Dil.L("İpucu:")) || msg.StartsWith(Dil.L("Şehir etkinliği")) || msg.StartsWith(Dil.L("Şehir:"))) return ToastType.Info;
             if (m.Contains(Dil.L("kötü yorum viral"))) return ToastType.Bad;
@@ -71,6 +72,27 @@ namespace KuryeTycoon
                 m.Contains(Dil.L("arıza")) || m.Contains("rakip"))
                 return ToastType.Bad;
             return null;
+        }
+
+        /// <summary>u165: English bildirimlerin türü (Türkçe anahtar sözcükler çeviride kaybolur).</summary>
+        static ToastType? SinifEn(string msg, string m)
+        {
+            if (msg.StartsWith("Message —")) return ToastType.Message;   // dil:yok
+            if (msg.StartsWith("Tip:") || msg.StartsWith("City event") || msg.StartsWith("City:")) return ToastType.Info;   // dil:yok
+            if (Var(m, "bad review", "shelves are empty", "shelves empty")) return ToastType.Bad;   // dil:yok
+            if (Var(m, "praise", "opened", "goal completed", "goals", "contract signed", "joined the team", "milestone", "reward", "award"))   // dil:yok
+                return ToastType.Good;
+            if (m.Contains("boost")) return ToastType.Boost;
+            if (Var(m, "cancel", "accident", "bankrupt", "resign", "quit", "left the", "sick", "complain", "stolen", "fine", "penalty", "tax debt",   // dil:yok
+                    "breakdown", "broke down", "rival"))   // dil:yok
+                return ToastType.Bad;
+            return null;
+        }
+
+        static bool Var(string m, params string[] sozler)
+        {
+            foreach (var s in sozler) if (m.Contains(s)) return true;
+            return false;
         }
 
         bool ToastAt(Vector2 m, float sw)

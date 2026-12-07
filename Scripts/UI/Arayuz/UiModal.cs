@@ -67,6 +67,7 @@ namespace KuryeTycoon
         static string V2OlaySimgesi(string baslik)
         {
             string m = (baslik ?? "").ToLowerInvariant();
+            if (Dil.Ingilizce) return SimgeEn(m);   // u165
             if (m.Contains(Dil.L("hoş geldin"))) return "sirket";
             if (m.Contains("atama") || m.Contains(Dil.L("sipariş"))) return "siparisler";   // u139: "Otomatik atama açıldı" zil değil
             if (m.Contains("fatura") || m.Contains("tahsilat") || m.Contains("haciz") || m.Contains(Dil.L("borç")) || m.Contains("kredi") || m.Contains("vergi") || m.Contains("ceza")) return "fatura";
@@ -79,6 +80,25 @@ namespace KuryeTycoon
             if (m.Contains("rakip")) return "pazar";
             if (m.Contains("mesaj") || m.Contains("yorum")) return "mesaj";
             if (m.Contains("boost")) return "boost";
+            return "dikkat";
+        }
+
+        /// <summary>u165: English başlıklar için aynı eşleme.</summary>
+        static string SimgeEn(string m)
+        {
+            bool V(params string[] s) { foreach (var x in s) if (m.Contains(x)) return true; return false; }
+            if (V("welcome")) return "sirket";   // dil:yok
+            if (V("assign", "order")) return "siparisler";   // dil:yok
+            if (V("invoice", "bill", "collection", "seizure", "debt", "loan", "credit", "tax", "fine", "penalty")) return "fatura";   // dil:yok
+            if (V("bankrupt", "delete", "sure", "fire", "sell")) return "bil_uyari";   // dil:yok
+            if (V("milestone", "record", "congrat", "reward", "award", "achievement")) return "bil_kupa";   // dil:yok
+            if (V("report", "week", "end of day", "end-of-day", "end of month", "month-end")) return "takvim";   // dil:yok
+            if (V("weather", "storm", "snow", "rain")) return WeatherSystem.I != null ? V2HavaSimgesi(WeatherSystem.I.Current) : "hava_gunesli";   // dil:yok
+            if (V("courier", "team")) return "ekip";   // dil:yok
+            if (V("shop", "store", "contract", "market")) return "isletme";   // dil:yok
+            if (V("rival", "competitor")) return "pazar";   // dil:yok
+            if (V("message", "review", "comment")) return "mesaj";   // dil:yok
+            if (V("boost")) return "boost";   // dil:yok
             return "dikkat";
         }
 
@@ -163,7 +183,7 @@ namespace KuryeTycoon
             {
                 // u139: "(gelir, gider, kasa)" yalnız raporlarda doğru; öbür kartlarda düz "Ayrıntılar"
                 string bl = (ev.title ?? "").ToLowerInvariant();
-                bool rapor = bl.Contains("rapor") || bl.Contains(Dil.L("gün sonu")) || bl.Contains("hafta") || bl.Contains(Dil.L("ay sonu")) || bl.Contains(Dil.L("yıl sonu"));
+                bool rapor = bl.Contains("rapor") || bl.Contains("report") || bl.Contains(Dil.L("gün sonu")) || bl.Contains("hafta") || bl.Contains(Dil.L("ay sonu")) || bl.Contains(Dil.L("yıl sonu"));
                 var ay = U.Dugme(icerik, olayAyrintiAcik ? Dil.L("Ayrıntıları gizle ▲") : rapor ? Dil.L("Ayrıntılar (gelir, gider, kasa) ▼") : Dil.L("Ayrıntılar ▼"),
                                  () => olayAyrintiAcik = !olayAyrintiAcik, "kucuk-dg", "olay-ayrinti");
                 ay.style.alignSelf = Align.FlexStart;
