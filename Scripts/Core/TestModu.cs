@@ -178,13 +178,17 @@ namespace KuryeTycoon
         int sonKararSaati = -1, islenenGun, durakSayisi;
         int gunKare; float gunSure, gunEnUzunKare;
         bool takildiYazildi;
+        float sonKareGercek;
 
         void Update()
         {
             if (bitti || GameBootstrap.I == null || !GameBootstrap.I.Started) return;
             var clk = GameClock.I;
 
-            float dt = Time.unscaledDeltaTime;
+            // u162: toplu testin sabit adımında (Time.captureDeltaTime) deltaTime gerçek kare süresi değildir; FPS gerçek saatten ölçülür
+            float simdi = Time.realtimeSinceStartup;
+            float dt = Time.captureDeltaTime > 0f && sonKareGercek > 0f ? simdi - sonKareGercek : Time.unscaledDeltaTime;
+            sonKareGercek = simdi;
             gunKare++; gunSure += dt;
             if (dt > gunEnUzunKare) gunEnUzunKare = dt;
 

@@ -26,6 +26,11 @@ namespace KuryeTycoon
     ///   -topluHiz &lt;16|32|64|128&gt; oyun hızı (varsayılan 64; denge onayı için 32 önerilir)
     ///   -topluSec &lt;hepsi|tohum|senaryo&gt;
     ///   -topluGun &lt;10–365&gt;       Klasik tohum koşularının ve Serbest'in süresi (varsayılan 60; uzun vade dengesi için 120)
+    ///   -topluAdimDk &lt;0–4&gt;      u162: sabit adım: her kare tam bu kadar oyun dakikası ilerler (varsayılan 0,5) ve kareler
+    ///                            gerçek saati beklemeden olabildiğince hızlı koşar (Time.captureDeltaTime). 0,5 dk/kare eski
+    ///                            32× koşuların (batch'te ~140 FPS → karede ~0,45 dk) inceliğidir; sonuçlar karşılaştırılabilir
+    ///                            kalır, süre bilgisayarın hızına bağlanır. 0 = eski davranış (gerçek zaman × hız).
+    ///   -topluCizim &lt;kapali|acik&gt; u162: koşu sırasında kameralar hiçbir şey çizmez (varsayılan kapali; yalnız hız için)
     /// </summary>
     public class TopluTestKosucu : MonoBehaviour
     {
@@ -103,6 +108,9 @@ namespace KuryeTycoon
 
         readonly List<Kosu> kosular = new List<Kosu>();
         float hiz;
+        float adimDk = VarsayilanAdimDk;
+        bool cizimKapali = true;
+        public const float VarsayilanAdimDk = 0.5f;
         int klasikGun = VarsayilanKlasikGun;
         int toplamHata, kosuIciHata;
         float baslangicGercek;
@@ -123,6 +131,9 @@ namespace KuryeTycoon
         void Start()
         {
             hiz = float.TryParse(Arg("-topluHiz", "64"), NumberStyles.Float, Inv, out float h) ? Mathf.Clamp(h, 1f, 128f) : 64f;
+            adimDk = float.TryParse(Arg("-topluAdimDk", VarsayilanAdimDk.ToString(Inv)), NumberStyles.Float, Inv, out float ad)
+                ? Mathf.Clamp(ad, 0f, GameClock.MaxKareDakika) : VarsayilanAdimDk;
+            cizimKapali = Arg("-topluCizim", "kapali").ToLowerInvariant() != "acik";
             string sec = Arg("-topluSec", "hepsi").ToLowerInvariant();
             klasikGun = int.TryParse(Arg("-topluGun", VarsayilanKlasikGun.ToString(Inv)), NumberStyles.Integer, Inv, out int g)
                 ? Mathf.Clamp(g, 10, 365) : VarsayilanKlasikGun;
@@ -141,7 +152,7 @@ namespace KuryeTycoon
                 Ekle(Senaryo.Tur.GunlukMeydan, Senaryo.GunlukGun + 1);
             }
 
-            Log($"{kosular.Count} koşu, hız {hiz}×, Klasik {klasikGun} gün, rapor: {RaporKlasoru}");
+            Log($"{kosular.Count} koşu, hız {hiz}×, {AdimYazi()}, Klasik {klasikGun} gün, rapor: {RaporKlasoru}");
             StartCoroutine(Calis());
         }
 
@@ -149,6 +160,28 @@ namespace KuryeTycoon
             kosular.Add(new Kosu { ad = "senaryo_" + DosyaAdi(Senaryo.Adlar[(int)t]), senaryo = t, haritaTohumu = TestModu.SabitHaritaTohumu, hedefGun = gun });
 
         static void Log(string m) => Debug.Log("[TopluTest] " + m);
+
+        string AdimYazi() => (adimDk > 0f ? $"sabit adım {adimDk:0.##} dk/kare (kare beklemesiz)" : "gerçek zaman") +
+                             (cizimKapali ? " · çizim kapalı" : "");
+
+        /// <summary>
+        /// u162: koşuyu hızlandırır. Sabit adım: deltaTime her karede aynı (oyun saati karede tam adimDk ilerler), kare sınırı ve
+        /// dikey eşitleme kapalı, kareler beklemeden arka arkaya koşar. Çizim kapalı: kameraların katman maskesi boş (Camera.main
+        /// yerinde kalır, hiçbir şey çizilmez). Grafik ayarı (GrafikKalitesi) her yeni oyunda kare sınırını yeniden kurabildiği için
+        /// koşu boyunca karede bir çağrılır; kameralar seyrek taranır.
+        /// </summary>
+        void HizAyarla(int kare)
+        {
+            if (adimDk > 0f && GameClock.I != null)
+            {
+                Time.captureDeltaTime = adimDk / Mathf.Max(0.01f, GameClock.I.minutesPerSecond * hiz);
+                if (Application.targetFrameRate != -1) Application.targetFrameRate = -1;
+                if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0;
+            }
+            if (cizimKapali && kare % 60 == 0)
+                foreach (var cam in Camera.allCameras)
+                    if (cam.cullingMask != 0) cam.cullingMask = 0;
+        }
 
         // ------------------------------------------------------------------ koşular
 
@@ -179,6 +212,7 @@ namespace KuryeTycoon
             try { File.WriteAllText(Path.Combine(RaporKlasoru, "toplu_ozet.txt"), Ozet(kosular.Count), new UTF8Encoding(false)); }
             catch (System.Exception ex) { Debug.LogError("[TopluTest] toplu_ozet.txt yazılamadı: " + ex.Message); CikisKodu = 1; }
             Log($"BİTTİ · çıkış kodu {CikisKodu} · koşularda {kosuIciHata} hata, koşu dışında {disHata} hata · rapor: {RaporKlasoru}");
+            Time.captureDeltaTime = 0f;
             Bitti = true;
         }
 
@@ -212,9 +246,10 @@ namespace KuryeTycoon
             float dakikaSn = Mathf.Max(0.01f, GameClock.I.minutesPerSecond * hiz);
             float sinir = k.hedefGun * 1440f / dakikaSn * 3f + 120f;
 
-            int sonGun = 0;
+            int sonGun = 0, kare = 0;
             while (TestModu.I == tm && !tm.RaporHazir)
             {
+                HizAyarla(kare++);
                 // Gün sonu kaydı eklenince o günün pazar payını al (gunluk.csv'de de var; özet için burada tutulur)
                 var sh = StatsHistory.I;
                 if (sh != null && sh.Days.Count > sonGun)
@@ -405,7 +440,7 @@ namespace KuryeTycoon
             sb.AppendLine($"Kod sürümü: {DebugReport.CodeVersion}");
             sb.AppendLine($"Tarih: {System.DateTime.Now:yyyy-MM-dd HH:mm} · Unity {Application.unityVersion} · {SystemInfo.operatingSystem} · " +
                           $"batch {(Application.isBatchMode ? "evet" : "hayır")} · grafik {SystemInfo.graphicsDeviceType}");
-            sb.AppendLine($"Ayarlar: bot akıllı · hız {hiz}× · bot tohumu {TestModu.SabitBotTohumu} · ekran görüntüsü yok");
+            sb.AppendLine($"Ayarlar: bot akıllı · hız {hiz}× · {AdimYazi()} · bot tohumu {TestModu.SabitBotTohumu} · ekran görüntüsü yok");
             sb.AppendLine($"Durum: {biten}/{kosular.Count} koşu bitti · gerçek süre {dk:0.0} dk · koşularda {kosuIciHata} hata, toplam {toplamHata} hata");
             sb.AppendLine($"Denge bandı: pazar payı %{PayAlt * 100f:0}–{PayUst * 100f:0} (Rakiplerin şehri ve Serbest hariç) · kurye paketi beklemesi {PaketBeklemeAlt}–{PaketBeklemeUst} gün (22–60 hesap; üstü ≤ {PaketBeklemeUst})");
             sb.AppendLine($"Not: Klasik senaryo ayrıca koşulmadı; tohum1 koşusu odur (aynı şehir, aynı bot tohumu, {klasikGun} gün).");
