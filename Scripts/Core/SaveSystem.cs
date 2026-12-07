@@ -412,7 +412,7 @@ namespace KuryeTycoon
             var d = new SaveData
             {
                 version = Version,
-                savedAt = System.DateTime.Now.ToString(Dil.L("yyyy-MM-dd HH:mm")),
+                savedAt = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm"),   // dil:yok
                 gameDate = clock.DateText,
                 companyDay = clock.CompanyDay,
                 companyName = CompanyProfile.Name,
