@@ -36,17 +36,23 @@ if not exist "%UNITY%" (
   pause & exit /b 2
 )
 
-rem 3) Unity acik mi (ayni proje iki kez acilamaz). u160: 4. arguman "bekle" ise (Unity menusunden baslatildi) Unity'nin
-rem    kapanmasi en cok 3 dakika beklenir.
-if /i "%~4"=="bekle" (
-  for /l %%W in (1,1,36) do (
-    tasklist /fi "imagename eq Unity.exe" 2>nul | find /i "Unity.exe" >nul
-    if not errorlevel 1 timeout /t 5 /nobreak >nul
-  )
+rem 3) Bu proje Unity'de acik mi (ayni proje iki kez acilamaz). u160: surec adina degil projenin kilit dosyasina bakilir
+rem    (Temp\UnityLockfile, acik editor kilitli tutar): baska projede acik Unity ya da kapanirken artakalan yardimci
+rem    Unity.exe surecleri engellemez. 4. arguman "bekle" ise (Unity menusunden baslatildi) en cok 3 dakika beklenir.
+set "KILIT=%PROJE%\Temp\UnityLockfile"
+set "SAY=0"
+:kilit
+set "ACIK="
+if exist "%KILIT%" (
+  2>nul ( >>"%KILIT%" (call ) ) || set "ACIK=1"
 )
-tasklist /fi "imagename eq Unity.exe" 2>nul | find /i "Unity.exe" >nul
-if not errorlevel 1 (
-  echo HATA: Unity acik. Once Unity editorunu kapat, sonra yeniden calistir.
+if defined ACIK (
+  if /i "%~4"=="bekle" if !SAY! LSS 36 (
+    set /a SAY+=1
+    timeout /t 5 /nobreak >nul
+    goto kilit
+  )
+  echo HATA: Proje Unity'de acik. Once Unity editorunu kapat, sonra yeniden calistir.
   pause & exit /b 2
 )
 
