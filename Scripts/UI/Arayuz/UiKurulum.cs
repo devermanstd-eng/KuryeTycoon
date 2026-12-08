@@ -619,7 +619,7 @@ namespace KuryeTycoon
                 U.Renk(U.Kalin(rozet, BuyukHarf(ad.Substring(0, 1)), "kurulum-kayit-harf"), U.A(sd.secondary, 1f));
                 var metin = U.Gecirgen(ustSira, "kurulum-kayit-metin");
                 U.Kalin(metin, ad, "kurulum-kayit-ad");
-                U.Yazi(metin, Dil.F("{0}. gün ({1}) · kasa {2}", sd.companyDay, sd.gameDate, (sd.economy != null ? Ft(sd.economy.money) : "?")), "kurulum-kayit-alt");
+                U.Yazi(metin, Dil.F("{0}. gün ({1}) · kasa {2}", sd.companyDay, KayitTarihi(sd), (sd.economy != null ? Ft(sd.economy.money) : "?")), "kurulum-kayit-alt");
                 U.Yazi(metin, Dil.F("{0}. yuva · kaydedildi: {1}", i + 1, sd.savedAt), "kurulum-kayit-alt", "minik");
                 if (eski) U.Cip(ustSira, Dil.L("ESKİ SÜRÜM"), U.Uyari);
                 YuvaTecrubesi(ustSira, slot);   // u98
@@ -882,5 +882,8 @@ namespace KuryeTycoon
                 TestModu.Baslat();
             }, true, "vurgu");
         }
+
+        /// <summary>u167: kaydın oyun içi tarihi o anki dilde (kayıtta dakika varsa ondan; eski kayıtta yazılan metin).</summary>
+        static string KayitTarihi(SaveData sd) => sd.totalMinutes > 0f ? GameClock.DateTextOf(sd.totalMinutes) : sd.gameDate;
     }
 }

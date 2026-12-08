@@ -109,17 +109,26 @@ namespace KuryeTycoon
         /// <summary>
         /// u167: dili oyun kapanmadan değiştirir. Tablo ve kültür yeniden okunur, dil metni içeren statik listeler (Dil.Kur) bir
         /// sonraki erişimde yeni dille kurulur, arayüz yeniden kurulur (GameBootstrap.ArayuzuYenidenKur: açık pencere ve sekme korunur).
-        /// Oyun içinde daha önce üretilmiş metinler (gelmiş mesajlar, bildirim geçmişi, kurye notları) üretildikleri dilde kalır.
+        /// Daha önce üretilip saklanan metinler (kurye mesajları, gelen kutusu, olay akışı) DilCeviri ile yeni dile çevrilir (u168).
         /// </summary>
         public static void Degistir(Tur t)
         {
             Secili = t;
             if (hazir && aktif == t) return;
+            var eskiTablo = tablo;
+            bool eskiTurkce = !hazir || aktif == Tur.Turkce;
+            DilCeviri.EskiAdlariAl();
             hazir = false;
             tablo = null;
             surum++;
             lock (sozcukOnbellek) sozcukOnbellek.Clear();
             Hazirla();
+            // daha önce üretilip saklanan metinler (kurye mesajları, gelen kutusu, olay akışı) de yeni dile
+            if (!(eskiTurkce && aktif == Tur.Turkce))
+            {
+                DilCeviri.Hazirla(eskiTablo, eskiTurkce, tablo);
+                DilCeviri.Uygula();
+            }
             UITheme.DilDegisti();
             if (GameBootstrap.I != null) GameBootstrap.I.ArayuzuYenidenKur();
         }
