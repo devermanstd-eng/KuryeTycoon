@@ -6570,3 +6570,27 @@ kurak	secco
 sonbahar	autunno
 gelmedi	mai arrivato
 kış	inverno
+Karnaval haftası	Settimana di Carnevale
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Sette settimane prima di Pasqua, l'ultima festa prima della Quaresima: frittelle e dolci il Giovedì grasso, feste in maschera e sfilata di Carnevale in piazza nel fine settimana, ultima festa il martedì sera.
+Yağlı Perşembe	Giovedì grasso
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Frittelle, crêpe e dolci: tanti ordini da forni e caffè.
+Kostüm partileri	Feste in maschera
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Feste di Carnevale a casa e nei locali: pizza, snack, bevande.
+Karnaval alayı	Sfilata di Carnevale
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Sfilata in maschera in piazza: tanti ordini dai dintorni, traffico lento.
+Karnaval salısı	Martedì grasso
+Perhizden önceki son akşam: dışarıdan yemek.	L'ultima sera prima della Quaresima: si mangia fuori.
+Ekim bira festivali	Festa della birra d'ottobre
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	L'ultimo fine settimana di settembre: tendoni della birra, banda e salsicce in piazza; la sera si ordinano a casa anche grigliate, brezel e snack.
+Bira çadırları	Tendoni della birra
+Festival akşamı: sosis, ızgara ve içecek.	Sera di festa: salsicce, grigliate e bevande.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 ottobre: feste in maschera e bambini che fanno dolcetto o scherzetto; la sera ordini di pizza e caramelle.
+Cadılar Bayramı gecesi	Notte di Halloween
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Feste e caramelle: tanti ordini di cibo e spesa la sera.
+Aziz Martin Günü	San Martino
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 novembre: vino novello e oca arrosto; i bambini sfilano con le lanterne e i menù d'oca dei ristoranti vanno a ruba la sera.
+Kaz ziyafeti	Cena dell'oca
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Il menù di San Martino dei ristoranti: oca e vino novello.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

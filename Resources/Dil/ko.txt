@@ -6570,3 +6570,27 @@ kurak	가뭄
 sonbahar	가을
 gelmedi	도착 안 함
 kış	겨울
+Karnaval haftası	카니발 주간
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	부활절 7주 전, 사순절 전 마지막 축제: 기름진 목요일에는 도넛과 디저트, 주말에는 코스튬 파티와 광장의 카니발 퍼레이드, 화요일 저녁에는 마지막 축하.
+Yağlı Perşembe	기름진 목요일
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	도넛, 크레이프, 디저트: 빵집과 카페 주문이 많아요.
+Kostüm partileri	코스튬 파티
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	집과 클럽에서 열리는 카니발 파티: 피자, 간식, 음료.
+Karnaval alayı	카니발 퍼레이드
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	광장의 코스튬 퍼레이드: 주변 주문이 많고 교통이 느려요.
+Karnaval salısı	참회 화요일
+Perhizden önceki son akşam: dışarıdan yemek.	사순절 전 마지막 저녁: 외식이 많아요.
+Ekim bira festivali	10월 맥주 축제
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	9월 마지막 주말: 광장에 맥주 텐트, 브라스 밴드, 소시지. 저녁에는 집으로 그릴 요리, 프레첼, 간식 주문도 들어와요.
+Bira çadırları	맥주 텐트
+Festival akşamı: sosis, ızgara ve içecek.	축제의 밤: 소시지, 그릴 요리, 음료.
+Cadılar Bayramı	핼러윈
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	10월 31일: 코스튬 파티와 집집마다 사탕을 받으러 다니는 아이들. 저녁에는 피자와 사탕 주문.
+Cadılar Bayramı gecesi	핼러윈 밤
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	파티와 사탕: 저녁 음식과 마트 주문이 많아요.
+Aziz Martin Günü	성 마르티노 축일
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11월 11일: 햇와인과 거위 요리의 날. 아이들은 등불을 들고 행진하고, 레스토랑의 거위 메뉴는 저녁에 주문이 몰려요.
+Kaz ziyafeti	거위 만찬
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	레스토랑의 성 마르티노 메뉴: 거위와 햇와인.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

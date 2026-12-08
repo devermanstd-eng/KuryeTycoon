@@ -177,7 +177,7 @@ namespace KuryeTycoon
             if (today.Count > 0)
             {
                 string list = "";
-                foreach (var w in today) list += (list.Length > 0 ? ", " : "") + $"{w.TimeText} %{w.percent * 100f:0}";
+                foreach (var w in today) list += (list.Length > 0 ? ", " : "") + Dil.F("{0} %{1:0}", w.TimeText, w.percent * 100f);
                 EventManager.I.Notify(Dil.F("{0} boostları: {1}", clock.DayName, list));
                 if (CourierManager.I != null)
                     foreach (var c in CourierManager.I.Couriers) c.AddInbox(Dil.F("Bugünün boostları: {0}", list));

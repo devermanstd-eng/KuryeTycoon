@@ -6570,3 +6570,27 @@ kurak	جفاف
 sonbahar	خريف
 gelmedi	لم يصل
 kış	شتاء
+Karnaval haftası	أسبوع الكرنفال
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	قبل عيد الفصح بسبعة أسابيع، آخر احتفال قبل الصوم الكبير: الكعك المقلي والحلويات في الخميس الدسم، وحفلات تنكرية وموكب الكرنفال في الساحة في عطلة نهاية الأسبوع، وآخر احتفال مساء الثلاثاء.
+Yağlı Perşembe	الخميس الدسم
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	كعك مقلي وكريب وحلويات: طلبات كثيرة من المخابز والمقاهي.
+Kostüm partileri	حفلات تنكرية
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	حفلات الكرنفال في البيوت والنوادي: بيتزا ووجبات خفيفة ومشروبات.
+Karnaval alayı	موكب الكرنفال
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	موكب تنكري في الساحة: طلبات كثيرة من المنطقة المحيطة، والمرور بطيء.
+Karnaval salısı	ثلاثاء المرفع
+Perhizden önceki son akşam: dışarıdan yemek.	آخر مساء قبل الصوم الكبير: الناس يأكلون خارج البيت.
+Ekim bira festivali	مهرجان أكتوبر للبيرة
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	آخر عطلة نهاية أسبوع في سبتمبر: خيام البيرة وفرقة نحاسية ونقانق في الساحة؛ وفي المساء تُطلب المشويات والبريتزل والوجبات الخفيفة إلى البيوت أيضًا.
+Bira çadırları	خيام البيرة
+Festival akşamı: sosis, ızgara ve içecek.	مساء المهرجان: نقانق ومشويات ومشروبات.
+Cadılar Bayramı	الهالوين
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 أكتوبر: حفلات تنكرية وأطفال يجمعون الحلوى من بيت إلى بيت؛ وفي المساء طلبات البيتزا والحلوى.
+Cadılar Bayramı gecesi	ليلة الهالوين
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	حفلات وحلوى: طلبات كثيرة للطعام والبقالة في المساء.
+Aziz Martin Günü	عيد القديس مارتن
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 نوفمبر: النبيذ الجديد والإوز المشوي؛ يسير الأطفال بالفوانيس، وتلقى قوائم الإوز في المطاعم طلبًا كبيرًا في المساء.
+Kaz ziyafeti	وليمة الإوز
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	قائمة القديس مارتن في المطاعم: إوز ونبيذ جديد.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

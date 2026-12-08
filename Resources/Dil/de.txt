@@ -6570,3 +6570,27 @@ kurak	trocken
 sonbahar	Herbst
 gelmedi	nie angekommen
 kış	Winter
+Karnaval haftası	Faschingswoche
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Sieben Wochen vor Ostern, die letzte Feier vor der Fastenzeit: Krapfen und Süßes am Unsinnigen Donnerstag, am Wochenende Kostümpartys und ein Faschingsumzug auf dem Platz, am Dienstagabend die letzte Feier.
+Yağlı Perşembe	Unsinniger Donnerstag
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Krapfen, Crêpes und Süßes: viele Bestellungen bei Bäckereien und Cafés.
+Kostüm partileri	Kostümpartys
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Faschingspartys zu Hause und in Clubs: Pizza, Snacks, Getränke.
+Karnaval alayı	Faschingsumzug
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Kostümumzug auf dem Platz: viele Bestellungen aus der Umgebung, der Verkehr ist langsam.
+Karnaval salısı	Faschingsdienstag
+Perhizden önceki son akşam: dışarıdan yemek.	Der letzte Abend vor der Fastenzeit: Essen von außer Haus.
+Ekim bira festivali	Oktoberfest
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	Das letzte Septemberwochenende: Bierzelte, Blaskapelle und Würstchen auf dem Platz; abends werden auch Gegrilltes, Brezeln und Snacks nach Hause bestellt.
+Bira çadırları	Bierzelte
+Festival akşamı: sosis, ızgara ve içecek.	Festabend: Würstchen, Gegrilltes und Getränke.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31. Oktober: Kostümpartys und Kinder, die von Tür zu Tür Süßigkeiten sammeln; abends Pizza und Süßigkeiten.
+Cadılar Bayramı gecesi	Halloween-Nacht
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Partys und Süßigkeiten: abends viele Essens- und Supermarktbestellungen.
+Aziz Martin Günü	Martinstag
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11. November: neuer Wein und Martinsgans; Kinder ziehen mit Laternen umher, die Gänsemenüs der Restaurants sind abends sehr gefragt.
+Kaz ziyafeti	Martinsgansessen
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Das Martinsmenü der Restaurants: Gans und neuer Wein.
+%{0}	{0} %
+{0} %{1:0}	{0} {1:0} %

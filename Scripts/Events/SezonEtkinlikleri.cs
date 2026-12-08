@@ -19,8 +19,9 @@ namespace KuryeTycoon
     }
 
     /// <summary>
-    /// Sezonluk etkinlikler (oyun takvimiyle): Ramazan, Paskalya, Anneler Günü, kupa finali, yaz turnuvası, Şehir Günü,
-    /// okula dönüş, Black Friday haftası, Noel alışverişi (advent), yılbaşı. Teslimat platformlarının gerçekte en yoğun günleri.
+    /// Sezonluk etkinlikler (oyun takvimiyle, Avrupa takvimi): karnaval haftası, Paskalya, Anneler Günü, kupa finali, yaz turnuvası,
+    /// Şehir Günü, okula dönüş, Ekim bira festivali, Cadılar Bayramı, Aziz Martin Günü, Black Friday haftası, Noel alışverişi (advent),
+    /// yılbaşı. Teslimat platformlarının gerçekte en yoğun günleri. (u169: Ramazan çıkarıldı, yerine karnaval; üç sonbahar günü eklendi.)
     ///  • Talep: her gün belli saatlerde CityEvents'e etkinlik yazar (yemek / market / bütün siparişler çarpanı, bazen meydanda alan).
     ///    İşletme teslimatı ortakları da etkilenir (Anneler Günü çiçekçi ×4, Black Friday elektronik ×3...).
     ///  • Hedef: etkinlik boyunca son 7 günün ortalaması kadar (kısa etkinlikte %5 fazla) teslimat ve iptal + kaçan oranı son 14 günün
@@ -79,6 +80,17 @@ namespace KuryeTycoon
         {
             I = this;
             if (Sezonlar.Count == 0) Tanimla();
+        }
+
+        /// <summary>Dil değişince: etkinlik adları ve açıklamaları yeni dilde yeniden tanımlanır (aktif / duyurulan id'den bulunur).</summary>
+        public static void DilDegisti()
+        {
+            string aktifId = I != null && I.Aktif != null ? I.Aktif.id : null, duyuruId = I != null && I.duyurulan != null ? I.duyurulan.id : null;
+            Sezonlar.Clear();
+            Tanimla();
+            if (I == null) return;
+            I.Aktif = aktifId != null ? Sezonlar.Find(x => x.id == aktifId) : null;
+            I.duyurulan = duyuruId != null ? Sezonlar.Find(x => x.id == duyuruId) : null;
         }
 
         public void Init()
@@ -323,6 +335,15 @@ namespace KuryeTycoon
             return Abs(y, m, gun1);
         }
 
+        /// <summary>Gerçek takvimde Paskalya pazarı (Gregoryen, "anonim" algoritma).</summary>
+        static DateTime GercekPaskalya(int y)
+        {
+            int a = y % 19, b = y / 100, c = y % 100, d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3;
+            int h = (19 * a + b - d - g + 15) % 30, i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+            int m = (a + 11 * h + 22 * l) / 451, ay = (h + l - 7 * m + 114) / 31, gun = (h + l - 7 * m + 114) % 31 + 1;
+            return new DateTime(y, ay, gun);
+        }
+
         static bool Arada(DateTime t, int m1, int d1, int m2, int d2)
         {
             var a = new DateTime(t.Year, m1, d1); var b = new DateTime(t.Year, m2, d2);
@@ -333,15 +354,17 @@ namespace KuryeTycoon
         {
             Sezonlar.Add(new Sezon
             {
-                id = "ramazan", ad = Dil.L("Ramazan"), gun = 30, hedefCarpani = 1f,
-                aciklama = Dil.L("Şehirdeki Müslüman aileler ve üniversitenin uluslararası öğrencileri oruç tutuyor: iftar saatinde döner, pide ve tatlı siparişleri, gece sahur siparişleri artar."),
-                bas = y => { int doy = 49 - 11 * (y - 1); while (doy <= 0) doy += GameClock.DaysPerYear; return (y - 1) * GameClock.DaysPerYear + doy; },
+                id = "karnaval", ad = Dil.L("Karnaval haftası"), gun = 6, hedefCarpani = 1f,
+                aciklama = Dil.L("Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama."),
+                bas = y => Abs(y, 4, 4) - 52,
                 gunluk = (g, i) =>
                 {
-                    Etk(g, Dil.L("İftar saati"), 18f, 20.5f, yemek: 1.15f, aciklama: Dil.L("Oruç açılıyor: iftar sofrası için yemek siparişleri."));
-                    Etk(g, Dil.L("Sahur"), 26.5f, 28.5f, yemek: 1.2f, aciklama: Dil.L("Gece sahur siparişleri."));
+                    if (i == 0) Etk(g, Dil.L("Yağlı Perşembe"), 9f, 17f, yemek: 1.2f, aciklama: Dil.L("Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek."));
+                    if (i == 2) Etk(g, Dil.L("Kostüm partileri"), 19f, 24f, yemek: 1.25f, market: 1.15f, aciklama: Dil.L("Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek."));
+                    if (i == 3) Etk(g, Dil.L("Karnaval alayı"), 13f, 19f, hepsi: 1.2f, aciklama: Dil.L("Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş."), meydan: true);
+                    if (i == 5) Etk(g, Dil.L("Karnaval salısı"), 17f, 23f, yemek: 1.25f, aciklama: Dil.L("Perhizden önceki son akşam: dışarıdan yemek."));
                 },
-                gercek = t => { var bas = new DateTime(2026, 2, 18).AddDays(-10.9 * (t.Year - 2026)); return t.Date >= bas.Date && t.Date < bas.Date.AddDays(30); }
+                gercek = t => { var p = GercekPaskalya(t.Year); return t.Date >= p.AddDays(-52) && t.Date <= p.AddDays(-47); }
             });
             Sezonlar.Add(new Sezon
             {
@@ -406,6 +429,30 @@ namespace KuryeTycoon
                 },
                 isletme = new Dictionary<int, float> { { 9, 3f }, { 2, 2f } },
                 gercek = t => Arada(t, 9, 1, 9, 7)
+            });
+            Sezonlar.Add(new Sezon
+            {
+                id = "birafestivali", ad = Dil.L("Ekim bira festivali"), gun = 3, hedefCarpani = 1.05f,
+                aciklama = Dil.L("Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi."),
+                bas = y => IlkGun(y, 9, 24, 30, 4),
+                gunluk = (g, i) => Etk(g, Dil.L("Bira çadırları"), 16f, 23.5f, yemek: 1.3f, market: 1.15f, aciklama: Dil.L("Festival akşamı: sosis, ızgara ve içecek."), meydan: i == 1),
+                gercek = t => Arada(t, 9, 19, 10, 5)
+            });
+            Sezonlar.Add(new Sezon
+            {
+                id = "cadilar", ad = Dil.L("Cadılar Bayramı"), gun = 1, hedefCarpani = 1.05f,
+                aciklama = Dil.L("31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri."),
+                bas = y => Abs(y, 10, 31),
+                gunluk = (g, i) => Etk(g, Dil.L("Cadılar Bayramı gecesi"), 17f, 23.5f, yemek: 1.3f, market: 1.25f, aciklama: Dil.L("Parti ve şeker: akşam yemek ve market siparişleri yüksek.")),
+                gercek = t => t.Month == 10 && t.Day == 31
+            });
+            Sezonlar.Add(new Sezon
+            {
+                id = "azizmartin", ad = Dil.L("Aziz Martin Günü"), gun = 1, hedefCarpani = 1.05f,
+                aciklama = Dil.L("11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır."),
+                bas = y => Abs(y, 11, 11),
+                gunluk = (g, i) => Etk(g, Dil.L("Kaz ziyafeti"), 17f, 22f, yemek: 1.25f, aciklama: Dil.L("Restoranların Aziz Martin menüsü: kaz ve yeni şarap.")),
+                gercek = t => t.Month == 11 && t.Day == 11
             });
             Sezonlar.Add(new Sezon
             {
