@@ -6594,3 +6594,4 @@ Kaz ziyafeti	Banquete de ganso
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	El menú de San Martín de los restaurantes: ganso y vino nuevo.
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Consejo: se acerca la hora punta de la cena (18:00–21:00). {0}{1}

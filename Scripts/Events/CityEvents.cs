@@ -320,20 +320,27 @@ namespace KuryeTycoon
             int want = Mathf.Max(3, Mathf.CeilToInt(contracted * 0.6f) + 1);
             bool early = GameClock.I.CompanyDay <= 21;
             var hist = StatsHistory.I != null ? StatsHistory.I.Days : null;
-            bool lastDayBad = hist != null && hist.Count > 0 && hist[hist.Count - 1].cancelled + hist[hist.Count - 1].lost >= 6;
+            // u170: "kötü gün" teslimata oranla (en az 6 ve günün %5'i): büyük şirkette 6 iptal her gün oluyordu, ipucu 120 günün 119'unda geldi
+            var dun = hist != null && hist.Count > 0 ? hist[hist.Count - 1] : null;
+            int dunKayip = dun != null ? dun.cancelled + dun.lost : 0;
+            bool lastDayBad = dun != null && dunKayip >= Mathf.Max(6, Mathf.CeilToInt(dun.deliveries * 0.05f));
             if (!early && !lastDayBad) return;
             if (couriers >= want && !lastDayBad) return;
+            if (!early && day - hintDay < 3) return;   // ilk 3 haftadan sonra en çok 3 günde bir
             bool canHire = !UpgradeManager.I.CourierCapFull;
             int apps = KayitSistemi.I != null ? KayitSistemi.I.Adaylar.Count : 0;
 
             if (hour == 16 && hintDay != day)
             {
                 hintDay = day;
-                string why = lastDayBad ? Dil.F("Dün {0} sipariş iptal oldu ya da kaçtı. ", hist[hist.Count - 1].cancelled + hist[hist.Count - 1].lost) : "";
+                string why = lastDayBad ? Dil.F("Dün {0} sipariş iptal oldu ya da kaçtı. ", dunKayip) : "";
                 string how = !canHire ? Dil.L("Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.")
                            : apps > 0 ? Dil.F("Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.", apps)
                            : Dil.L("Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.");
-                EventManager.I.Notify(Dil.F("İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}", why, couriers, want, how));
+                // Kurye sayısı öneriyi zaten geçiyorsa "en az N önerilir" yanıltıcıydı (100 kuryeye "en az 12")
+                EventManager.I.Notify(couriers >= want
+                    ? Dil.F("İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}", why, how)
+                    : Dil.F("İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}", why, couriers, want, how));
             }
             else if (hour == 10 && lunchHintDay != day && early && couriers < want - 1)
             {

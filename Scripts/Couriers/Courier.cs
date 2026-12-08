@@ -576,7 +576,7 @@ namespace KuryeTycoon
                 if (Random.value < pOn)
                 {
                     GoOnline();
-                    if (boost && pref < 0.5f) EventManager.I.Notify(Dil.F("{0} boost için çevrimiçi oldu.", ShortName));
+                    if (boost && pref < 0.5f) EventManager.I.NotifyQuiet(Dil.F("{0} boost için çevrimiçi oldu.", ShortName));
                 }
             }
         }

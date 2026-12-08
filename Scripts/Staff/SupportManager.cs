@@ -311,7 +311,7 @@ namespace KuryeTycoon
                 return false;
             }
             Itibar.Puan(5f);
-            EventManager.I.Notify(Dil.F("Destek ({0}) #{1} müşterisini arayıp doğru adresi buldu, kurye yönlendirildi. Müşteri memnun kaldı (5 yıldız).", a.name.Split(' ')[0], o.id));
+            EventManager.I.NotifyQuiet(Dil.F("Destek ({0}) #{1} müşterisini arayıp doğru adresi buldu, kurye yönlendirildi. Müşteri memnun kaldı (5 yıldız).", a.name.Split(' ')[0], o.id));
             return true;
         }
 
@@ -324,7 +324,7 @@ namespace KuryeTycoon
             handledThisMonth++;
             if (Random.value > 0.8f) return false;
             Itibar.Puan(5f);
-            EventManager.I.Notify(Dil.F("Destek ({0}) #{1} müşterisini aradı, müşteri eve döndü ve siparişini aldı (5 yıldız).", a.name.Split(' ')[0], o.id));
+            EventManager.I.NotifyQuiet(Dil.F("Destek ({0}) #{1} müşterisini aradı, müşteri eve döndü ve siparişini aldı (5 yıldız).", a.name.Split(' ')[0], o.id));
             return true;
         }
 
