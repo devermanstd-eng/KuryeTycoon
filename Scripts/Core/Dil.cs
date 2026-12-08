@@ -15,7 +15,7 @@ namespace KuryeTycoon
     /// "§ad: a|b|c" biçimli satırlar anahtar sözcük listesidir (Dil.Sozcukler): bildirim türü ve olay simgesi bunlarla seçilir.
     ///
     /// Dil ayarı PlayerPrefs'te (KuryeTycoon.Dil, dilin kodu: "tr", "en", "de"…); ilk açılışta sistem diline en yakın dil, yoksa English.
-    /// Değişiklik oyun yeniden açılınca tamamen geçerli olur: bazı listeler (sekme adları, geliştirme adları…) açılışta bir kez kurulur.
+    /// Değişiklik anında geçerli (u167, Dil.Degistir): arayüz yeni dille yeniden kurulur.
     /// Japonca, Çince, Korece ve Arapça için arayüz yazı tipi sistemin yazı tipidir (UITheme.UIFont; Inter bu harfleri içermez).
     /// Arapça sağdan sola yazılır: Unity 6.5+ UI Toolkit metni varsayılan olarak Advanced Text Generator (HarfBuzz + ICU) ile dizer;
     /// harf birleştirme ve yön kendiliğinden doğru olur. Arayüz düzeni (sol / sağ) aynalanmaz.
@@ -66,7 +66,7 @@ namespace KuryeTycoon
         static CultureInfo kultur = CultureInfo.InvariantCulture;
         static readonly Dictionary<string, string[]> sozcukOnbellek = new Dictionary<string, string[]>();
 
-        /// <summary>Oyun bu dille açıldı (değişiklik yeniden açılınca geçerli).</summary>
+        /// <summary>Etkin dil.</summary>
         public static Tur Aktif { get { Hazirla(); return aktif; } }
         public static Bilgi AktifBilgi => Bul(Aktif);
         public static bool Turkce => Aktif == Tur.Turkce;
@@ -82,7 +82,7 @@ namespace KuryeTycoon
             return Diller[1];
         }
 
-        /// <summary>Kayıtlı tercih (Ayarlar'da gösterilen; Aktif'ten farklıysa yeniden açılış gerekir).</summary>
+        /// <summary>Kayıtlı tercih. Değiştirmek için Degistir (yalnız kaydı yazmak için bu).</summary>
         public static Tur Secili
         {
             get
@@ -106,7 +106,23 @@ namespace KuryeTycoon
             return Tur.English;
         }
 
-        public static bool YenidenAcilisGerekli => Secili != Aktif;
+        /// <summary>
+        /// u167: dili oyun kapanmadan değiştirir. Tablo ve kültür yeniden okunur, dil metni içeren statik listeler (Dil.Kur) bir
+        /// sonraki erişimde yeni dille kurulur, arayüz yeniden kurulur (GameBootstrap.ArayuzuYenidenKur: açık pencere ve sekme korunur).
+        /// Oyun içinde daha önce üretilmiş metinler (gelmiş mesajlar, bildirim geçmişi, kurye notları) üretildikleri dilde kalır.
+        /// </summary>
+        public static void Degistir(Tur t)
+        {
+            Secili = t;
+            if (hazir && aktif == t) return;
+            hazir = false;
+            tablo = null;
+            surum++;
+            lock (sozcukOnbellek) sozcukOnbellek.Clear();
+            Hazirla();
+            UITheme.DilDegisti();
+            if (GameBootstrap.I != null) GameBootstrap.I.ArayuzuYenidenKur();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi() { hazir = false; tablo = null; surum++; lock (sozcukOnbellek) sozcukOnbellek.Clear(); }

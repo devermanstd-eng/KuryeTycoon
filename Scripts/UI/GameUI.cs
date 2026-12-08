@@ -62,6 +62,39 @@ namespace KuryeTycoon
             EventManager.Notified += OnNotified;
             primary = CompanyProfile.Primary;
             secondary = CompanyProfile.Secondary;
+            DilDurumunuUygula();
+        }
+
+        // ---------------------------------------------------------------- u167: dil değişince arayüz yeniden kurulur
+
+        class DilDurumu
+        {
+            public Tab tab; public bool panelOpen; public int settingsPage;
+            public AnaEkran anaEkran; public string companyName; public Color primary, secondary;
+        }
+        static DilDurumu dilDurumu;
+
+        /// <summary>Arayüz yeni dille yeniden kurulmadan önce: açık pencere / sekme / ana menü ekranı ve kurulum seçimleri saklanır.</summary>
+        public void DilIcinDurumSakla()
+        {
+            dilDurumu = new DilDurumu
+            {
+                tab = tab, panelOpen = panelOpen, settingsPage = settingsPage,
+                anaEkran = anaEkran, companyName = companyName, primary = primary, secondary = secondary,
+            };
+        }
+
+        void DilDurumunuUygula()
+        {
+            var d = dilDurumu;
+            dilDurumu = null;
+            if (d == null) return;
+            tab = d.tab; panelOpen = d.panelOpen; settingsPage = d.settingsPage;
+            anaEkran = d.anaEkran;
+            if (GameBootstrap.I == null || !GameBootstrap.I.Started)
+            {
+                companyName = d.companyName; primary = d.primary; secondary = d.secondary;
+            }
         }
 
         void Update()

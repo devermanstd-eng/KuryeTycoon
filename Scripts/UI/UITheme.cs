@@ -224,6 +224,13 @@ namespace KuryeTycoon
             boldTried = false; boldFont = null;
         }
 
+        /// <summary>u167: dil oyun içinde değişti: arayüz yazı tipi yeniden seçilir (Japonca ↔ Latin geçişi). Sistem yazı tipleri saklı kalır.</summary>
+        public static void DilDegisti()
+        {
+            fontTried = false; font = null;
+            boldTried = false; boldFont = null;
+        }
+
         public static Font DilYaziTipi(Dil.Tur tur)
         {
             if (dilFontlari.TryGetValue(tur, out var f)) return f;
