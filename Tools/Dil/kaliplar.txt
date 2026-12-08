@@ -276,6 +276,7 @@ Scripts/Economy/EconomyManager.cs	Personel maaşları
 Scripts/Economy/EconomyManager.cs	Geliştirmeler
 Scripts/Economy/EconomyManager.cs	Market stoku
 Scripts/Economy/EconomyManager.cs	İşletme giderleri
+Scripts/Economy/EconomyManager.cs	Gün sonu raporu hazır
 Scripts/Economy/EconomyManager.cs	, boost {0}
 Scripts/Economy/EconomyManager.cs	#{0} teslim ({1}): gelir {2}, kurye {3}{4}, kâr {5}
 Scripts/Economy/EconomyManager.cs	Yapılamadı: {0} ({1}). Serbest kasa {2} — kasadaki paranın 
@@ -366,6 +367,7 @@ Scripts/Economy/EconomyManager.cs	İptal
 Scripts/Economy/EconomyManager.cs	Net kâr
 Scripts/Economy/EconomyManager.cs	Harcanabilir
 Scripts/Economy/EconomyManager.cs	İtibar
+Scripts/Economy/EconomyManager.cs	{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)
 Scripts/Economy/EconomyManager.cs	hafta sonu kuryesi veya öğrenci
 Scripts/Economy/EconomyManager.cs	tam zamanlı kurye, emekli veya sabah vardiyalı işçi
 Scripts/Economy/EconomyManager.cs	tam zamanlı kurye veya akşam vardiyalı işçi
@@ -2449,6 +2451,7 @@ Scripts/UI/UyariListesi.cs	#{0} geç kalıyor (+{1:0} dk){2}
 Scripts/UI/UyariListesi.cs	{0} sipariş geç kalıyor (en çok +{1:0} dk)
 Scripts/UI/UyariListesi.cs	{0}: memnuniyet %{1:0}
 Scripts/UI/UyariListesi.cs	, ayrılabilir
+Scripts/UI/UyariListesi.cs	{0} kurye yemeği soğuk götürüyor: termal çanta yok
 Scripts/UI/UyariListesi.cs	{0} bırakmayı düşünüyor (moral %{1:0})
 Scripts/UI/UyariListesi.cs	{0} çok yorgun: dinlendir ya da izin ver
 Scripts/UI/UyariListesi.cs	{0}: üzerinde {1} nakit
@@ -4507,6 +4510,9 @@ Scripts/UI/Arayuz/UiUstCubuk.cs	Kötü havada kuryelere ek ücret
 Scripts/UI/Arayuz/UiUstCubuk.cs	 · tıkla: haritada göster
 Scripts/UI/Arayuz/UiUstCubuk.cs	Gece hızlı · {0:0}×
 Scripts/UI/Arayuz/UiUstCubuk.cs	Gece sipariş azken zaman hızlı akar
+Scripts/UI/Arayuz/UiUstCubuk.cs	Daralt
+Scripts/UI/Arayuz/UiUstCubuk.cs	Yalnız en önemli {0} kart görünsün
+Scripts/UI/Arayuz/UiUstCubuk.cs	+{0} daha
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0} sipariş atama bekliyor
 Scripts/UI/Arayuz/UiUstCubuk.cs	Elle atama: tıkla, kuryeye ver · otomatik atama: {0}
 Scripts/UI/Arayuz/UiUstCubuk.cs	Otomatik atama kapalı · tıkla: Siparişler
@@ -4864,9 +4870,22 @@ Scripts/Orders/SicakYemek.cs	soğuk (hava)
 Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: hazır olduktan sonra restoranda {0:0} dk kurye bekledi.
 Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: soğuk havada çabuk soğudu (termal çanta yardımcı olur).
 Scripts/Orders/SicakYemek.cs	Yemek soğuk teslim edildi: yolda çok uzun kaldı.
+Scripts/Orders/SicakYemek.cs	yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama
+Scripts/Orders/SicakYemek.cs	soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)
+Scripts/Orders/SicakYemek.cs	yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç
+Scripts/Orders/SicakYemek.cs	kurye geç geliyor
+Scripts/Orders/SicakYemek.cs	soğuk hava
+Scripts/Orders/SicakYemek.cs	yol uzun
+Scripts/Orders/SicakYemek.cs	Sıcak yemek: son günlerde %{0:0} soğuk gitti.
+Scripts/Orders/SicakYemek.cs	Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.
+Scripts/Orders/SicakYemek.cs	{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})
+Scripts/Orders/SicakYemek.cs	Yemeği soğuk götürüyor (~%{0:0})
+Scripts/Orders/SicakYemek.cs	: termal çantası yok
 Scripts/Orders/SicakYemek.cs	{0}'i restoranda kurye beklerken
 Scripts/Orders/SicakYemek.cs	{0}'i soğuk hava yüzünden
 Scripts/Orders/SicakYemek.cs	{0} sıcak yemek soğuk gitti
+Scripts/Orders/SicakYemek.cs	. En çok: {0} %{1:0} ({2})
+Scripts/Orders/SicakYemek.cs	. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)
 Scripts/Core/Anlatici.cs	Sakin
 Scripts/Core/Anlatici.cs	Rastgele
 Scripts/Core/Anlatici.cs	Kötü olaylar seyrek; büyük bir olaydan sonra bir hafta nefes aldırır, zor günlerden sonra bazen küçük bir yardım gelir. Şehri kurmaya odaklanmak için.

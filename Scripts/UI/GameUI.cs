@@ -121,7 +121,14 @@ namespace KuryeTycoon
             OrtaKutuAcik = UiAktif && (UiAcikModal != UiModalTur.Yok || BigCardOpen || testKartCekimi);
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.ArayuzGec, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             UpdateMenuGroups();   // yeni açılan sekmeler, son bakılan sekme
             UpdateTutorial();

@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Marcińskie menu restau
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Wskazówka: zbliża się wieczorny szczyt (18:00–21:00). {0}{1}
+Gün sonu raporu hazır	Raport dzienny gotowy
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} dostaw · netto {2} · anulowane {3:0}% (kliknij: otwórz)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	Kurierzy dowożący jedzenie zimne: {0}, brak torby termicznej
+Daralt	Zwiń
+Yalnız en önemli {0} kart görünsün	Pokazuj tylko {0} najważniejsze karty
++{0} daha	+{0} więcej
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	kurier przyjeżdża za późno, gdy jedzenie jest gotowe, i stygnie na ladzie: dodaj kurierów w tej dzielnicy, dyspozytora albo szybsze przydzielanie
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	w zimnie szybko stygnie: torby termiczne dla kurierów (Sprzęt)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	za długo jest w drodze (dalecy klienci, zamówienia zbiorcze): torby termiczne (Sprzęt) albo szybszy pojazd
+kurye geç geliyor	kurier się spóźnia
+soğuk hava	zimna pogoda
+yol uzun	długa trasa
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Ciepłe jedzenie: w ostatnich dniach {0:0}% dotarło zimne.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Ciepłe jedzenie: w ostatnich dniach {0:0}% dotarło zimne. Przyczyna: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: {1:0}% ciepłego jedzenia dociera zimne ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Dowozi jedzenie zimne (~{0:0}%)
+: termal çantası yok	: brak torby termicznej
+. En çok: {0} %{1:0} ({2})	. Najgorzej: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. Kurierzy, którzy często dowożą zimne jedzenie i nie mają torby termicznej: {0} (Sprzęt)

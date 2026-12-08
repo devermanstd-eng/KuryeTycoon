@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Restaurants' St Martin'
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Tip: the evening rush (18:00–21:00) is coming. {0}{1}
+Gün sonu raporu hazır	Daily report ready
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} deliveries · net {2} · cancelled {3:0}% (click: open)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} couriers deliver food cold: no thermal bag
+Daralt	Collapse
+Yalnız en önemli {0} kart görünsün	Show only the {0} most important cards
++{0} daha	+{0} more
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	the courier arrives late after the food is ready, so it cools on the counter: add couriers in this district, a dispatcher or faster assignment
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	it cools fast in cold weather: give couriers thermal bags (Equipment)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	it stays on the road too long (far customers, batched orders): thermal bags (Equipment) or a faster vehicle
+kurye geç geliyor	courier arrives late
+soğuk hava	cold weather
+yol uzun	long trip
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Hot food: {0:0}% arrived cold in recent days.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Hot food: {0:0}% arrived cold in recent days. Cause: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: {1:0}% of hot food arrives cold ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Delivers food cold (~{0:0}%)
+: termal çantası yok	: no thermal bag
+. En çok: {0} %{1:0} ({2})	. Worst: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} couriers often deliver food cold and have no thermal bag (Equipment)

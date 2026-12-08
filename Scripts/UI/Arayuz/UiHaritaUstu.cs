@@ -173,12 +173,23 @@ namespace KuryeTycoon
             for (int i = 0; i < OlayAkisMax; i++)
             {
                 int k = i;
-                var kok = U.El(olayAkis, "olay-oge");
+                var kok = U.Tikla(U.El(olayAkis, "olay-oge"), () => AkisSatirinaTikla(k));
                 var nokta = U.Gecirgen(kok, "olay-nokta");
                 var yazi = U.Yazi(kok, "", "olay-yazi", "tek-satir");
                 Ipucu(kok, () => EventManager.I != null && k < EventManager.I.Feed.Count ? EventManager.I.Feed[k] : "");
                 akisSatirlari.Add((kok, nokta, yazi));
             }
+        }
+
+        /// <summary>u171: "Gün sonu raporu hazır" satırı tıklanınca son rapor kartı açılır.</summary>
+        static bool RaporSatiri(string satir) =>
+            satir != null && EconomyManager.I != null && EconomyManager.I.SonRaporKarti != null && satir.Contains(EconomyManager.I.RaporSatiriBasi);
+
+        void AkisSatirinaTikla(int k)
+        {
+            var em = EventManager.I;
+            if (em == null || k >= em.Feed.Count || !RaporSatiri(em.Feed[k])) return;
+            if (em.Current != EconomyManager.I.SonRaporKarti) em.Push(EconomyManager.I.SonRaporKarti);
         }
 
         void UiOlaylarYenile(bool agir)
@@ -224,6 +235,7 @@ namespace KuryeTycoon
                 U.Zemin(nokta, i == 0 ? UITheme.Accent : U.A(U.Soluk, 0.5f));
                 U.Renk(yazi, i == 0 ? HudYazi : HudSoluk);
                 U.Metin(yazi, feed[i]);
+                kok.EnableInClassList("tiklanir", RaporSatiri(feed[i]));
             }
         }
 

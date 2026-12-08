@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	餐厅的圣马丁菜�
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	提示：晚高峰（18:00–21:00）即将到来。{0}{1}
+Gün sonu raporu hazır	日报已生成
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}：{1} 单配送 · 净利 {2} · 取消 {3:0}%（点击：打开）
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} 名骑手送到的餐是凉的：没有保温袋
+Daralt	收起
+Yalnız en önemli {0} kart görünsün	只显示最重要的 {0} 张卡片
++{0} daha	还有 +{0}
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	餐做好后骑手来得晚，餐在柜台上凉了：给这个区域加骑手、雇调度员或加快派单
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	天冷时很快变凉：给骑手配保温袋（装备）
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	路上时间太长（远距离客户、合并订单）：保温袋（装备）或更快的交通工具
+kurye geç geliyor	骑手来晚
+soğuk hava	天气寒冷
+yol uzun	路程太长
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	热餐：最近几天有 {0:0}% 送到时已凉。
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	热餐：最近几天有 {0:0}% 送到时已凉。原因：{1}。
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}：{1:0}% 的热餐送到时已凉（{2}）
+Yemeği soğuk götürüyor (~%{0:0})	送餐常是凉的（约 {0:0}%）
+: termal çantası yok	：没有保温袋
+. En çok: {0} %{1:0} ({2})	。最严重：{0} {1:0}%（{2}）
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。{0} 名骑手常把餐送凉且没有保温袋（装备）

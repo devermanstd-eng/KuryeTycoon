@@ -144,12 +144,16 @@ namespace KuryeTycoon
             Telemetry.Add("Şaka siparişi");
             c.morale = Mathf.Max(0f, c.morale - 0.05f);
             c.AddInbox(Dil.F("#{0} şaka siparişiymiş, adreste kimse yoktu. Yol paran yine hesabına yazıldı.", o.id));
-            if (!adresler.Contains(o.customerTile))
+            bool bilinen = adresler.Contains(o.customerTile);
+            if (!bilinen)
             {
                 adresler.Add(o.customerTile);
                 if (adresler.Count > EnFazlaAdres) adresler.RemoveAt(0);
             }
-            EventManager.I.Notify(Dil.F("#{0} şaka siparişiymiş: adreste kimse yok ({1}). ", o.id, (o.cashPay ? Dil.L("nakit ödenmedi") : Dil.L("kart çalıntı çıktı"))) +
+            // u171: bilinen adresin tekrarı ya da kara liste açıkken (adres kendiliğinden listeye girer) bildirim sessiz;
+            // sayısı ve kaybı gün sonu raporunda. 120 günlük testte 180 şaka bildirimi akışı dolduruyordu.
+            bool sessiz = bilinen || KaraListe;
+            (sessiz ? (System.Action<string>)EventManager.I.NotifyQuiet : EventManager.I.Notify)(Dil.F("#{0} şaka siparişiymiş: adreste kimse yok ({1}). ", o.id, (o.cashPay ? Dil.L("nakit ödenmedi") : Dil.L("kart çalıntı çıktı"))) +
                                   Dil.F("Kayıp {0}, {1} boşuna gitti. ", Ft(kayip), c.ShortName) +
                                   (KaraListe ? Dil.L("Adres kara listeye alındı.") : Dil.L("Siparişler > Kara liste açılırsa bu adres tekrar sipariş veremez.")));
         }

@@ -202,9 +202,15 @@ namespace KuryeTycoon
             foreach (var o in list)
             {
                 if (o.marker == null) continue;
-                var p = o.marker.transform.position;
-                p.z = -City3D.I.HeightAt(Vector2Int.RoundToInt(new Vector2(p.x, p.y))) - 0.03f;
-                o.marker.transform.position = p;
+                var tr = o.marker.transform;
+                var p = tr.position;
+                // u171: yükseklik yalnız işaretçinin karesi değişince (ya da şehir yeniden kurulunca) hesaplanır
+                var kare = Vector2Int.RoundToInt(new Vector2(p.x, p.y));
+                if (kare == o.markerKare && City3D.TintVersion == o.markerSurum && p.z == o.markerZ) continue;
+                o.markerKare = kare; o.markerSurum = City3D.TintVersion;
+                p.z = -City3D.I.HeightAt(kare) - 0.03f;
+                tr.position = p;
+                o.markerZ = tr.position.z;
             }
         }
 
@@ -1280,13 +1286,15 @@ namespace KuryeTycoon
             {
                 // Sıcak yemek: termal çantayla 30 dk, çantasız 15 dk sıcak kalır (toplu siparişte risk);
                 // restoranda kurye beklerken ve soğuk havada daha çabuk soğur (SicakYemek.cs)
-                if (SicakYemek.Soguk(o, c, now, out byte sebep))
+                bool soguk = SicakYemek.Soguk(o, c, now, out byte sebep);
+                if (soguk)
                 {
                     rating -= 0.8f;
                     o.deliveredCold = true;
                     o.sogukSebep = sebep;
                     Telemetry.DayCold++;
                 }
+                SicakYemek.Kaydet(o, c, soguk, sebep);
             }
             if (o.customerType == CustomerType.Zor) rating -= 0.7f;
             if (o.customerType == CustomerType.Aceleci && late > 0f) rating -= 1f;

@@ -30,6 +30,11 @@ namespace KuryeTycoon
         Transform farSol, farSag;
         Material[] farMalzemeleri = new Material[0], stopMalzemeleri = new Material[0];
         Light farIsigi;
+        float sonFar = -1f, sonStop = -1f;   // u171: malzeme parlaklığı yalnız değişince yazılır (her karede SetColor + anahtar sözcük)
+        // u171: gerçek spot far ışığı karede en çok bu kadar araçta (çoğu araçta FarHuzmeleri'nin ucuz huzmesi yeter; 136 kuryede
+        // onlarca piksel ışığı ana iş parçacığını ve GPU'yu yoruyordu)
+        const int FarIsigiButcesi = 6;
+        static int farKaresi = -1, farSayisi;
         Vector3 ileriY, yukariY;        // kök modelin yerel uzayında ileri ve yukarı (ışık için)
         float tekerR = 0.05f, tekerAci;
         Vector3 oncekiKonum;
@@ -160,7 +165,14 @@ namespace KuryeTycoon
             p.t.localRotation = Quaternion.AngleAxis(aci * p.isaret, p.eksen) * p.ilk;
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Arac, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             if (!hazir) { Kur(); if (!hazir) return; }
             var saat = GameClock.I;
@@ -240,11 +252,22 @@ namespace KuryeTycoon
             bool kotuHava = hava == WeatherKind.Firtina || hava == WeatherKind.Yagmurlu || hava == WeatherKind.Karli;
             bool acik = gece > 0.3f || kotuHava;
             float parlak = acik ? Mathf.Lerp(0.6f, 2.2f, gece) : 0f;
-            foreach (var m in farMalzemeleri) Isik(m, new Color(1f, 0.96f, 0.85f), parlak);
-            foreach (var m in stopMalzemeleri) Isik(m, new Color(1f, 0.08f, 0.06f), acik ? Mathf.Lerp(0.35f, 1.3f, gece) : 0f);
+            if (Mathf.Abs(parlak - sonFar) > 0.02f || (parlak <= 0.001f) != (sonFar <= 0.001f))
+            {
+                sonFar = parlak;
+                foreach (var m in farMalzemeleri) Isik(m, new Color(1f, 0.96f, 0.85f), parlak);
+            }
+            float stop = acik ? Mathf.Lerp(0.35f, 1.3f, gece) : 0f;
+            if (Mathf.Abs(stop - sonStop) > 0.02f || (stop <= 0.001f) != (sonStop <= 0.001f))
+            {
+                sonStop = stop;
+                foreach (var m in stopMalzemeleri) Isik(m, new Color(1f, 0.08f, 0.06f), stop);
+            }
             if (farIsigi != null)
             {
-                bool yansin = acik && gece > 0.2f;
+                if (farKaresi != Time.frameCount) { farKaresi = Time.frameCount; farSayisi = 0; }
+                bool yansin = acik && gece > 0.2f && farSayisi < FarIsigiButcesi;
+                if (yansin) farSayisi++;
                 farIsigi.enabled = yansin;
                 if (yansin && farSol != null && farSag != null)
                 {

@@ -21,6 +21,7 @@ namespace KuryeTycoon
             public Shop dukkan;
             public float oncelik;   // büyük olan üstte
             public bool kayitlar;   // tıklayınca Kayıtlar açılır (kurye kapsaması)
+            public bool ekipman;    // u171: tıklayınca Ekipman açılır (termal çanta)
             public int kapsamaBolum;
         }
 
@@ -105,6 +106,28 @@ namespace KuryeTycoon
                 });
             }
 
+            // 3b) u171: sıcak yemeği sık soğuk giden dükkanlar (son günler %25+, en az 3 soğuk)
+            foreach (var s in CityMap.I.Shops)
+            {
+                if (!s.contracted || !s.def.hotFood) continue;
+                float sr = SicakYemek.DukkanOrani(s);
+                if (sr < SicakYemek.DukkanEsik || s.sogukYol + s.sogukTezgah + s.sogukHava < 3f) continue;
+                uyarilar.Add(new Uyari
+                {
+                    metin = SicakYemek.DukkanUyarisi(s),
+                    renk = UITheme.Warn, yer = s.tile, dukkan = s,
+                    oncelik = 1.6f + sr,
+                });
+            }
+            int sogukCantasiz = 0;
+            foreach (var c in cm.Couriers) if (SicakYemek.KuryeSoguk(c) && !c.Has(EquipmentKind.TermalCanta)) sogukCantasiz++;
+            if (sogukCantasiz > 0)
+                uyarilar.Add(new Uyari
+                {
+                    metin = Dil.F("{0} kurye yemeği soğuk götürüyor: termal çanta yok", sogukCantasiz),
+                    renk = UITheme.Warn, yer = CityMap.I.HQTile, ekipman = true, oncelik = 1.4f,
+                });
+
             // 4) Kuryeler: bırakmak üzere, çok yorgun, (nakit borcu açıksa) çok nakit taşıyan
             foreach (var c in cm.Couriers)
             {
@@ -147,6 +170,7 @@ namespace KuryeTycoon
         /// <summary>Uyarının yerine gider; kuryeyse telefonunu, dükkansa bilgi kartını açar.</summary>
         void UyariyaGit(Uyari u)
         {
+            if (u.ekipman) { tab = Tab.Ekipman; panelOpen = true; scroll = Vector2.zero; return; }
             if (u.kayitlar)
             {
                 // Kayıtlar'ı aç, o gün bölümünde çalışan adayları göster

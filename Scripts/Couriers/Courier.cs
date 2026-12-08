@@ -65,6 +65,8 @@ namespace KuryeTycoon
         public long earnedWeek;            // bu hafta kazandığı (haftalık rapor)
 
         [Header("Hijyen")]
+        public int sicakSayi;                  // u171: götürdüğü sıcak yemek sayısı
+        public float sogukOrani;               // u171: son sıcak siparişlerinden soğuk gidenlerin oranı (kayan ortalama)
         public float hygiene = 1f;             // çanta temizliği (0–1); %60 altı müşteri şikayeti
         public int bagUses;                    // mevcut çantayla yapılan teslimat (yıpranma)
         public bool cleanRequested;            // şirket uyardı: elindeki paket bitince çantasını temizler

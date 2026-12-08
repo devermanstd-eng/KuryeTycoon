@@ -72,13 +72,93 @@ namespace KuryeTycoon
             }
         }
 
+        // ------------------------------------------------------------------ u171: kim soğuk götürüyor?
+        // 120 günlük bot testinde sıcak siparişlerin %16,6'sı soğuk gitti, 857 iade ödendi; oyuncu hangi dükkanda ya da kuryede
+        // olduğunu göremiyordu. Dükkan: son ~5 günün karnesi (her gün %20 unutulur). Kurye: son siparişlerin kayan ortalaması.
+
+        public const float DukkanEsik = 0.25f, KuryeEsik = 0.30f;
+
+        /// <summary>Sıcak yemek teslim edilince (OrderManager): dükkanın ve kuryenin soğuk karnesi.</summary>
+        public static void Kaydet(Order o, Courier c, bool soguk, byte sebep)
+        {
+            var s = o.shop;
+            if (s != null)
+            {
+                s.sicakSay += 1f;
+                if (soguk)
+                {
+                    if (sebep == 2) s.sogukTezgah += 1f;
+                    else if (sebep == 3) s.sogukHava += 1f;
+                    else s.sogukYol += 1f;
+                }
+            }
+            if (c != null)
+            {
+                c.sicakSayi++;
+                c.sogukOrani = Mathf.Lerp(c.sogukOrani, soguk ? 1f : 0f, 0.06f);
+            }
+        }
+
+        public static float DukkanOrani(Shop s)
+        {
+            if (s == null || s.sicakSay < 6f) return 0f;
+            return (s.sogukYol + s.sogukTezgah + s.sogukHava) / s.sicakSay;
+        }
+
+        public static bool KuryeSoguk(Courier c) => c != null && c.sicakSayi >= 15 && c.sogukOrani >= KuryeEsik;
+
+        /// <summary>Dükkanda soğumanın asıl sebebi ve ne yapılabileceği.</summary>
+        public static string DukkanSebebi(Shop s)
+        {
+            if (s.sogukTezgah >= s.sogukYol && s.sogukTezgah >= s.sogukHava)
+                return Dil.L("yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama");
+            if (s.sogukHava >= s.sogukYol)
+                return Dil.L("soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)");
+            return Dil.L("yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç");
+        }
+
+        static string SebepKisa(Shop s) =>
+            s.sogukTezgah >= s.sogukYol && s.sogukTezgah >= s.sogukHava ? Dil.L("kurye geç geliyor")
+            : s.sogukHava >= s.sogukYol ? Dil.L("soğuk hava") : Dil.L("yol uzun");
+
+        /// <summary>Dükkan kartı ve Dükkanlar penceresi için satır (sorun yoksa null).</summary>
+        public static string DukkanSatiri(Shop s)
+        {
+            if (s == null || !s.def.hotFood || s.sicakSay < 6f) return null;
+            float r = DukkanOrani(s);
+            if (r < 0.10f) return Dil.F("Sıcak yemek: son günlerde %{0:0} soğuk gitti.", r * 100f);
+            return Dil.F("Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.", r * 100f, DukkanSebebi(s));
+        }
+
+        /// <summary>Dikkat listesi için kısa metin.</summary>
+        public static string DukkanUyarisi(Shop s) => Dil.F("{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})", s.Name, DukkanOrani(s) * 100f, SebepKisa(s));
+
+        /// <summary>Kurye kartının sorun listesi için (sorun yoksa null).</summary>
+        public static string KuryeSatiri(Courier c)
+        {
+            if (!KuryeSoguk(c)) return null;
+            bool termal = c.Has(EquipmentKind.TermalCanta);
+            return Dil.F("Yemeği soğuk götürüyor (~%{0:0})", c.sogukOrani * 100f) + (termal ? "" : Dil.L(": termal çantası yok"));
+        }
+
         public static string RaporSatiri()
         {
             int n = Telemetry.DayCold;
             var ek = new System.Collections.Generic.List<string>();
             if (Telemetry.DayColdTezgah > 0) ek.Add(Dil.F("{0}'i restoranda kurye beklerken", Telemetry.DayColdTezgah));
             if (Telemetry.DayColdHava > 0) ek.Add(Dil.F("{0}'i soğuk hava yüzünden", Telemetry.DayColdHava));
-            return Dil.F("{0} sıcak yemek soğuk gitti", n) + (ek.Count > 0 ? $" ({string.Join(", ", ek)})" : "");
+            string satir = Dil.F("{0} sıcak yemek soğuk gitti", n) + (ek.Count > 0 ? $" ({string.Join(", ", ek)})" : "");
+            // u171: en çok soğuk giden dükkan ve termal çantasız soğuk götüren kuryeler
+            Shop en = null;
+            if (CityMap.I != null)
+                foreach (var s in CityMap.I.Shops)
+                    if (s.contracted && DukkanOrani(s) >= DukkanEsik && (en == null || DukkanOrani(s) > DukkanOrani(en))) en = s;
+            if (en != null) satir += Dil.F(". En çok: {0} %{1:0} ({2})", en.Name, DukkanOrani(en) * 100f, SebepKisa(en));
+            int cantasiz = 0;
+            if (CourierManager.I != null)
+                foreach (var c in CourierManager.I.Couriers) if (KuryeSoguk(c) && !c.Has(EquipmentKind.TermalCanta)) cantasiz++;
+            if (cantasiz > 0) satir += Dil.F(". {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)", cantasiz);
+            return satir;
         }
     }
 }

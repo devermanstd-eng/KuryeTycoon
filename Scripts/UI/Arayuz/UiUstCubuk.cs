@@ -424,6 +424,7 @@ namespace KuryeTycoon
 
             durumGoster.Clear();
             for (int i = 0; i < durumKullanilan; i++) durumGoster.Add(durumListe[i]);
+            DurumlariSinirla();
 
             // Konum: sağ üst. Kurye telefonu ya da bina kartı (sağda) açıksa onların soluna kayar (genişlikleri farklı:
             // telefon 340, bina kartı 370); yer yoksa gizlenir. Büyük kurye kartı açıksa perdesinin altında kalır.
@@ -457,6 +458,43 @@ namespace KuryeTycoon
         }
 
         const float DurumGenislik = 300f;
+
+        // u171: sağ üstte en çok 3 kart; gerisi "+N daha" kartının altında (120 günlük testte 6–7 kart üst üste duruyordu).
+        // Önem: kırmızı (acil) > turuncu (uyarı) > diğerleri; aynı önemde eklenme sırası korunur.
+        const int DurumEnCok = 3;
+        bool durumHepsi;
+        DurumOge durumDaha;
+
+        int DurumOnemi(DurumOge o) => o.renk == U.Kotu ? 0 : o.renk == Turuncu ? 1 : 2;
+
+        void DurumlariSinirla()
+        {
+            if (durumGoster.Count <= DurumEnCok + 1) { durumHepsi = false; return; }   // bir fazlası için "+1 daha" kartı yer kazandırmaz
+            var sirali = new List<DurumOge>(durumGoster);
+            int SiraOf(DurumOge x) => durumGoster.IndexOf(x);
+            sirali.Sort((a, b) => { int d = DurumOnemi(a).CompareTo(DurumOnemi(b)); return d != 0 ? d : SiraOf(a).CompareTo(SiraOf(b)); });
+            int gizli = sirali.Count - DurumEnCok;
+            durumGoster.Clear();
+            if (durumHepsi) durumGoster.AddRange(sirali);
+            else for (int i = 0; i < DurumEnCok; i++) durumGoster.Add(sirali[i]);
+            if (durumDaha == null) durumDaha = new DurumOge { anahtar = "daha" };
+            durumDaha.simge = Icons.Kind.Clock;
+            durumDaha.renk = BilgiRengi;
+            if (durumHepsi)
+            {
+                durumDaha.baslik = Dil.L("Daralt");
+                durumDaha.alt = Dil.F("Yalnız en önemli {0} kart görünsün", DurumEnCok);
+            }
+            else
+            {
+                var adlar = new System.Text.StringBuilder();
+                for (int i = DurumEnCok; i < sirali.Count && i < DurumEnCok + 3; i++) adlar.Append(adlar.Length > 0 ? " · " : "").Append(sirali[i].baslik);
+                durumDaha.baslik = Dil.F("+{0} daha", gizli);
+                durumDaha.alt = adlar.ToString();
+            }
+            durumDaha.tik = () => durumHepsi = !durumHepsi;
+            durumGoster.Add(durumDaha);
+        }
 
         /// <summary>
         /// u128 (oyuncu isteği: "dükkanlarla anlaşma kısmı görünür bir yerde değil, bulması zor; bölge açma da"):

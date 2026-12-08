@@ -280,6 +280,8 @@ namespace KuryeTycoon
                 if (Sade.Hijyen && c.hygiene < Courier.HygieneLimit) l.Add(Dil.L("Çanta kirli"));
                 if (c.BagWorn) l.Add(Dil.L("Çanta yıpranmış: yenisi gerekiyor"));
                 if (KacakCalisma.Supheli(c)) l.Add(Dil.F("Şüpheli: {0}", c.kacakIpucu));
+                string soguk = SicakYemek.KuryeSatiri(c);
+                if (soguk != null) l.Add(soguk);
                 foreach (var p in c.ActivePenalties()) l.Add(p);
                 if (c.RejectChance > 0f) l.Add(Dil.F("Teklif reddedebilir (%{0:0})", c.RejectChance * 100f));
                 return l;
