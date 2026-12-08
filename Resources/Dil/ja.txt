@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	レストランの聖�
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	ヒント：夜のピーク（18:00～21:00）が近づいています。{0}{1}
+Gün sonu raporu hazır	日次レポートができました
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}：配達{1}件 · 純利益{2} · キャンセル{3:0}%（クリックで開く）
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	配達員{0}人が料理を冷めた状態で届けています：保温バッグなし
+Daralt	たたむ
+Yalnız en önemli {0} kart görünsün	重要なカード{0}枚だけ表示
++{0} daha	ほか+{0}
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	料理ができてから配達員が遅れて着き、カウンターで冷めています：この地区に配達員を増やすか、ディスパッチャーや割り当ての高速化を
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	寒いとすぐ冷めます：配達員に保温バッグを（装備）
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	移動時間が長すぎます（遠い客、まとめ配達）：保温バッグ（装備）か速い乗り物を
+kurye geç geliyor	配達員の到着が遅い
+soğuk hava	寒い天気
+yol uzun	長い移動
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	温かい料理：最近{0:0}%が冷めて届きました。
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	温かい料理：最近{0:0}%が冷めて届きました。原因：{1}。
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}：温かい料理の{1:0}%が冷めて届く（{2}）
+Yemeği soğuk götürüyor (~%{0:0})	料理を冷めた状態で届ける（約{0:0}%）
+: termal çantası yok	：保温バッグなし
+. En çok: {0} %{1:0} ({2})	。最も多いのは{0} {1:0}%（{2}）
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。配達員{0}人がよく料理を冷めた状態で届け、保温バッグを持っていません（装備）

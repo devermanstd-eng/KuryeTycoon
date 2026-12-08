@@ -391,7 +391,14 @@ namespace KuryeTycoon
 
         static int Butce => GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 70000 : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 38000 : 16000;
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Cim, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             if (!Acik || malzeme == null || MapCamera.I == null || !MapCamera.I.ShowModels) return;
             var cam = Camera.main;

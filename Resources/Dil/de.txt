@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Das Martinsmenü der Re
 %{0}	{0} %
 {0} %{1:0}	{0} {1:0} %
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Tipp: Die Abendstoßzeit (18:00–21:00) naht. {0}{1}
+Gün sonu raporu hazır	Tagesbericht bereit
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} Lieferungen · netto {2} · storniert {3:0} % (klicken: öffnen)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} Kuriere liefern Essen kalt: keine Thermotasche
+Daralt	Einklappen
+Yalnız en önemli {0} kart görünsün	Nur die {0} wichtigsten Karten anzeigen
++{0} daha	+{0} weitere
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	der Kurier kommt zu spät, wenn das Essen fertig ist, es kühlt auf der Theke ab: mehr Kuriere in diesem Bezirk, ein Dispatcher oder schnellere Zuweisung
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	bei Kälte kühlt es schnell ab: Thermotaschen für die Kuriere (Ausrüstung)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	es ist zu lange unterwegs (weite Kunden, Sammelbestellungen): Thermotaschen (Ausrüstung) oder ein schnelleres Fahrzeug
+kurye geç geliyor	Kurier kommt spät
+soğuk hava	kaltes Wetter
+yol uzun	lange Strecke
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Warmes Essen: in den letzten Tagen kamen {0:0} % kalt an.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Warmes Essen: in den letzten Tagen kamen {0:0} % kalt an. Ursache: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: {1:0} % des warmen Essens kommen kalt an ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Liefert Essen kalt (~{0:0} %)
+: termal çantası yok	: keine Thermotasche
+. En çok: {0} %{1:0} ({2})	. Am schlimmsten: {0} {1:0} % ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} Kuriere liefern Essen oft kalt und haben keine Thermotasche (Ausrüstung)

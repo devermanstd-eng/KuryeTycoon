@@ -284,7 +284,14 @@ namespace KuryeTycoon
             volume.sharedProfile = p;
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Gorsel, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             if (!pipelineOk) return;
             var cam = Camera.main;

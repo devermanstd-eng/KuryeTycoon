@@ -301,7 +301,14 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- her kare
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.GeceIsik, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             collectTimer -= Time.unscaledDeltaTime;
             if (collectTimer <= 0f)

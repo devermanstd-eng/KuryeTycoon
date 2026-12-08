@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	قائمة القديس
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	نصيحة: ذروة المساء (18:00–21:00) تقترب. {0}{1}
+Gün sonu raporu hazır	تقرير نهاية اليوم جاهز
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} توصيلة · الصافي {2} · الإلغاء {3:0}% (انقر: فتح)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} من المناديب يوصلون الطعام باردًا: بلا حقيبة حرارية
+Daralt	طيّ
+Yalnız en önemli {0} kart görünsün	اعرض أهم {0} بطاقات فقط
++{0} daha	+{0} أخرى
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	يصل المندوب متأخرًا بعد أن يجهز الطعام فيبرد على الطاولة: أضف مناديب في هذه المنطقة أو موزّعًا أو تعيينًا أسرع
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	يبرد بسرعة في الطقس البارد: حقائب حرارية للمناديب (المعدات)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	يبقى في الطريق وقتًا طويلًا (عملاء بعيدون، طلبات مجمّعة): حقائب حرارية (المعدات) أو مركبة أسرع
+kurye geç geliyor	المندوب يتأخر
+soğuk hava	طقس بارد
+yol uzun	طريق طويل
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	الطعام الساخن: وصل {0:0}% باردًا في الأيام الأخيرة.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	الطعام الساخن: وصل {0:0}% باردًا في الأيام الأخيرة. السبب: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: يصل {1:0}% من الطعام الساخن باردًا ({2})
+Yemeği soğuk götürüyor (~%{0:0})	يوصل الطعام باردًا (~{0:0}%)
+: termal çantası yok	: بلا حقيبة حرارية
+. En çok: {0} %{1:0} ({2})	. الأسوأ: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} من المناديب يوصلون الطعام باردًا كثيرًا وليست لديهم حقيبة حرارية (المعدات)

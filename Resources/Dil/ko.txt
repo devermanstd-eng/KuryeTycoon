@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	레스토랑의 성 마
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	팁: 저녁 피크(18:00–21:00)가 다가와요. {0}{1}
+Gün sonu raporu hazır	일일 리포트가 준비됐어요
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: 배달 {1}건 · 순이익 {2} · 취소 {3:0}% (클릭: 열기)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	라이더 {0}명이 음식을 식은 채로 배달해요: 보온 가방 없음
+Daralt	접기
+Yalnız en önemli {0} kart görünsün	가장 중요한 카드 {0}장만 보기
++{0} daha	+{0}개 더
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	음식이 준비된 뒤 라이더가 늦게 와서 카운터에서 식어요: 이 지역에 라이더를 늘리거나 디스패처, 더 빠른 배정을
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	추운 날씨엔 금방 식어요: 라이더에게 보온 가방을 (장비)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	길에서 너무 오래 걸려요(먼 고객, 묶음 주문): 보온 가방(장비)이나 더 빠른 차량
+kurye geç geliyor	라이더가 늦게 옴
+soğuk hava	추운 날씨
+yol uzun	긴 이동
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	따뜻한 음식: 최근 {0:0}%가 식은 채로 도착했어요.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	따뜻한 음식: 최근 {0:0}%가 식은 채로 도착했어요. 원인: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: 따뜻한 음식의 {1:0}%가 식은 채로 도착 ({2})
+Yemeği soğuk götürüyor (~%{0:0})	음식을 식은 채로 배달 (~{0:0}%)
+: termal çantası yok	: 보온 가방 없음
+. En çok: {0} %{1:0} ({2})	. 가장 심한 곳: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. 라이더 {0}명이 자주 음식을 식은 채로 배달하고 보온 가방이 없어요 (장비)

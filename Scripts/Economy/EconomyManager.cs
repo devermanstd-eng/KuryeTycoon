@@ -120,6 +120,13 @@ namespace KuryeTycoon
         readonly List<(string date, int deliveries, long net)> weekDays = new List<(string, int, long)>();
         public string LastDailyReport = "";
         public string LastDailyReportTitle = "";
+
+        /// <summary>u171: ilk 14 günden sonra gün sonu raporu pencere açmaz, haber akışına bir satır düşer; satıra tıklayınca bu kart açılır.
+        /// (120 günlük bot testinde rapor 98 kez oyunu durdurup pencere açmıştı.) Kayda girmez: yüklemeden sonra Finans > "Dünün raporu".</summary>
+        [System.NonSerialized] public GameEvent SonRaporKarti;
+        /// <summary>Haber akışındaki rapor satırının başı (dil değişince de tanınsın diye o anki dilde kurulur).</summary>
+        public string RaporSatiriBasi => Dil.L("Gün sonu raporu hazır");
+        public const int RaporPencereGunu = 14;
         long cashAtLastReport = long.MinValue;
 
         /// <summary>Oyun başında kasa işaretlerini ayarlar (rapordaki "dünden/hafta başından" farkları için).</summary>
@@ -1017,7 +1024,13 @@ namespace KuryeTycoon
                     float dr = CompanyProfile.Reputation - om.reputationAtDayStart;
                     kart.Ozet(Dil.L("İtibar"), $"{CompanyProfile.Reputation:0.00} {(dr > 0.005f ? "▲" : dr < -0.005f ? "▼" : "")}", dr < -0.02f ? 2 : dr > 0.02f ? 1 : 0);
                 }
-                EventManager.I.Push(kart);
+                if (clock.CompanyDay - 1 <= RaporPencereGunu) EventManager.I.Push(kart);
+                else
+                {
+                    // u171: pencere yerine haber akışı (tıkla: aç). Ayrıca Finans > "Dünün raporu".
+                    SonRaporKarti = kart;
+                    EventManager.I.Notify(Dil.F("{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)", RaporSatiriBasi, s.deliveries, Signed(net), oran * 100f));
+                }
             }
         }
 

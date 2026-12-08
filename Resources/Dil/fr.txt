@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Le menu de la Saint-Mar
 %{0}	{0} %
 {0} %{1:0}	{0} {1:0} %
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Astuce : le rush du soir (18:00–21:00) approche. {0}{1}
+Gün sonu raporu hazır	Rapport du jour prêt
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0} : {1} livraisons · net {2} · annulées {3:0} % (clic : ouvrir)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} livreurs livrent les plats froids : pas de sac isotherme
+Daralt	Réduire
+Yalnız en önemli {0} kart görünsün	Afficher seulement les {0} cartes les plus importantes
++{0} daha	+{0} de plus
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	le livreur arrive en retard une fois le plat prêt, il refroidit sur le comptoir : ajoute des livreurs dans ce quartier, un dispatcher ou une assignation plus rapide
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	il refroidit vite par temps froid : des sacs isothermes pour les livreurs (Équipement)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	il reste trop longtemps sur la route (clients éloignés, commandes groupées) : sacs isothermes (Équipement) ou un véhicule plus rapide
+kurye geç geliyor	le livreur arrive tard
+soğuk hava	temps froid
+yol uzun	trajet long
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Plats chauds : {0:0} % sont arrivés froids ces derniers jours.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Plats chauds : {0:0} % sont arrivés froids ces derniers jours. Cause : {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0} : {1:0} % des plats chauds arrivent froids ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Livre les plats froids (~{0:0} %)
+: termal çantası yok	 : pas de sac isotherme
+. En çok: {0} %{1:0} ({2})	. Le pire : {0} {1:0} % ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} livreurs livrent souvent froid et n'ont pas de sac isotherme (Équipement)

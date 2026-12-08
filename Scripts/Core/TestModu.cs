@@ -188,7 +188,7 @@ namespace KuryeTycoon
             var clk = GameClock.I;
 
             float dt = Time.unscaledDeltaTime;
-            gunKare++; gunSure += dt;
+            gunKare++; gunSure += dt; SimOlcum.MotorKare();
             if (dt > gunEnUzunKare) gunEnUzunKare = dt;
 
             if (mesgul) return;

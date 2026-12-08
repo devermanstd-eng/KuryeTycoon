@@ -311,6 +311,8 @@ namespace KuryeTycoon
                      kalanGun > 0 ? Dil.F("{0} olmasına ~{1} gün (günde {2:+0.0;−0.0} puan; memnuniyet ve münhasırlık hızlandırır).", DukkanSadakati.Adlar[sv + 1], kalanGun, DukkanSadakati.GunlukArtis(s)) :
                      Dil.L("Şu an artmıyor: memnuniyeti yükselt ya da münhasırlık öner.")));
             y.Kucuk(RivalCompany.PerformanceText(s));
+            string soguk = SicakYemek.DukkanSatiri(s);
+            if (soguk != null) { if (SicakYemek.DukkanOrani(s) >= SicakYemek.DukkanEsik) y.Uyari(soguk); else y.Kucuk(soguk); }
             y.Kucuk(Dil.F("{0} · sepet {1}–{2} · ", Mutfak.Ozet(s), Ft(s.def.basketMin), Ft(s.def.basketMax)) +
                     Dil.F("{0}–{1} · toplam {2} sipariş", GameData.KgText(s.def.kgMin), GameData.KgText(s.def.kgMax), s.ordersTotal));
             if (agir != null) y.Uyari(agir);

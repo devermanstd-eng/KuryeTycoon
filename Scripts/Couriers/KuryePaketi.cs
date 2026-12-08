@@ -22,6 +22,7 @@ namespace KuryeTycoon
         readonly string[] eldekiTur = new string[2];
         GameObject kemikModeli;                 // kemiklerin bulunduğu model (değişince yeniden aranır)
         Transform sagEl, sagDirsek, solEl, solDirsek;
+        bool sagOnKol, solOnKol;   // u171: el kemiği aslında ön kol mu (her karede ad karşılaştırması çöp üretiyordu)
 
         static readonly Dictionary<string, float> Boy = new Dictionary<string, float>
         {
@@ -47,7 +48,14 @@ namespace KuryeTycoon
             IstasyonuKaldir();
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Paket, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             if (kurye == null) return;
             bool acik = KeseGorsel.Var && MapCamera.I != null && MapCamera.I.ShowModels && kurye.IsOnline;
@@ -166,18 +174,18 @@ namespace KuryeTycoon
                     if (eldeki[i] == null) continue;
                 }
                 eldeki[i].SetActive(true);
-                Tasi(eldeki[i], tur, model.transform, i == 0 ? sagEl : solEl, i == 0 ? sagDirsek : solDirsek, i == 0 ? 1f : -1f);
+                Tasi(eldeki[i], tur, model.transform, i == 0 ? sagEl : solEl, i == 0 ? sagDirsek : solDirsek, i == 0 ? 1f : -1f, i == 0 ? sagOnKol : solOnKol);
             }
         }
 
-        void Tasi(GameObject kese, string tur, Transform govde, Transform el, Transform dirsek, float taraf)
+        void Tasi(GameObject kese, string tur, Transform govde, Transform el, Transform dirsek, float taraf, bool onKol)
         {
             Vector3 yukari = Vector3.back;                       // haritada yukarısı −Z
             Vector3 elP;
             if (el != null)
             {
                 elP = el.position;
-                if (dirsek != null && el.childCount == 0 && el.name.ToLowerInvariant().Contains("forearm"))
+                if (dirsek != null && onKol && el.childCount == 0)
                     elP = el.position + (el.position - dirsek.position) * 0.9f;     // ön kol: bileğe uzat
             }
             else
@@ -197,6 +205,8 @@ namespace KuryeTycoon
             if (Vector3.Dot(taban, yukari) < zemin) taban -= yukari * (Vector3.Dot(taban, yukari) - zemin);
             KeseGorsel.Yerlestir(kese, taban, yukari, dis);
         }
+
+        static bool OnKolMu(Transform t) => t != null && t.name.ToLowerInvariant().Contains("forearm");
 
         void KemikleriBul(GameObject model)
         {
@@ -227,6 +237,8 @@ namespace KuryeTycoon
             }
             if (sagEl != null) sagDirsek = sagOn; else { sagEl = sagOn; sagDirsek = sagUst; }
             if (solEl != null) solDirsek = solOn; else { solEl = solOn; solDirsek = solUst; }
+            sagOnKol = OnKolMu(sagEl);
+            solOnKol = OnKolMu(solEl);
         }
     }
 }

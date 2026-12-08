@@ -208,6 +208,7 @@ namespace KuryeTycoon
         void BinaDukkan(Yazici y, Shop s, OrderManager om, float now)
         {
             y.Kucuk(Dil.F("Adres: {0} · {1}", AddressOf(s.tile), CityMap.DistrictOf(s.tile)));
+            if (s.contracted && SicakYemek.DukkanOrani(s) >= SicakYemek.DukkanEsik) y.Uyari(SicakYemek.DukkanSatiri(s));   // u171
             // u128: sözleşmesiz (ya da kilitli bölgedeki) dükkanda anlaşma en üstte. Eskiden sayı kutularının, bakkal ve canlı dükkan
             // kartının altındaydı; içi canlı dükkanlarda (DukkanCanli) kart erken bittiği için "Sözleşme imzala" hiç görünmüyordu.
             bool sozlesmeUstte = !s.contracted && !s.own && !s.mutfak && !s.isletme && !s.kargo;

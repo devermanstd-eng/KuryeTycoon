@@ -643,6 +643,7 @@ namespace KuryeTycoon
                 // Memnuniyet son günlerin karnesine doğru yavaşça gider (günde aradaki farkın %12'si); karne her gün %20 unutulur
                 s.satisfaction = Mathf.Clamp(s.satisfaction + (TargetSatisfaction(s) - s.satisfaction) * 0.12f, 0f, 100f);
                 s.perfOk *= 0.8f; s.perfLate *= 0.8f; s.perfCold *= 0.8f; s.perfCancel *= 0.8f; s.perfIncident *= 0.8f;
+                s.sicakSay *= 0.8f; s.sogukYol *= 0.8f; s.sogukTezgah *= 0.8f; s.sogukHava *= 0.8f;
                 s.todayLoss = 0f;
 
                 if (s.satisfaction < 35f && !s.lowSatisfactionWarned)

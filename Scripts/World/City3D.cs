@@ -3787,7 +3787,14 @@ namespace KuryeTycoon
             }
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Sehir3D, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             if (CityMap.I == null || MapCamera.I == null || pieces.Count == 0) return;
             // u138: şehir kurulurken bölüm süreleri (kurulum bitince ArkaPlanAdim Console'a yazar)

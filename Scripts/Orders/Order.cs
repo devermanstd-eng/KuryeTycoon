@@ -41,6 +41,8 @@ namespace KuryeTycoon
         public float todayLoss;            // (eski) günlük kayıp sınırı
         // Son günlerin hizmet karnesi (her gün %20 unutulur: ~5 günlük hafıza). Memnuniyet buna göre yavaşça değişir.
         public float perfOk, perfLate, perfCold, perfCancel, perfIncident;
+        // u171: sıcak yemek karnesi (aynı hafıza): sıcak teslim sayısı ve soğuk gidenlerin sebebi (SicakYemek.Kaydet)
+        public float sicakSay, sogukYol, sogukTezgah, sogukHava;
         // Dükkânın batması (DukkanSagligi.cs)
         public float kasa = 70f;           // 0–100 dükkânın mali durumu: 35 altı zorlanıyor, 18 altı batmak üzere, 8 altı kapanabilir
         public float gunlukOrt = -1f;      // senin üzerinden günlük sipariş ortalaması (son günler)
@@ -75,6 +77,9 @@ namespace KuryeTycoon
         }
 
         public int id = NextId();
+        public Vector2Int markerKare = new Vector2Int(int.MinValue, 0);   // u171: işaretçi yüksekliği son hesaplandığı kare
+        public int markerSurum = -1;
+        public float markerZ = float.NaN;
         public Shop shop;
         public Vector2Int customerTile;
         public Vector2Int customerDoor;

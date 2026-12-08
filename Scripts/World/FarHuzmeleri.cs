@@ -69,7 +69,14 @@ namespace KuryeTycoon
             if (dortgen != null) Destroy(dortgen);
         }
 
-        void LateUpdate()
+        void LateUpdate()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            LateUpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Far, t0);
+        }
+
+        void LateUpdateOlculen()
         {
             kullanilan = 0;
             var a = DioramaAyari.Gecerli;

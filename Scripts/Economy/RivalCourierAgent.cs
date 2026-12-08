@@ -84,7 +84,14 @@ namespace KuryeTycoon
             return pathIndex >= path.Count;
         }
 
-        void Update()
+        void Update()   // u171: ölçüm (SimOlcum)
+        {
+            long t0 = SimOlcum.Basla();
+            UpdateOlculen();
+            SimOlcum.Bitir(SimOlcum.Bolum.Rakip, t0);
+        }
+
+        void UpdateOlculen()
         {
             var clock = GameClock.I;
             float dm = clock != null ? clock.DeltaMinutes : 0f;

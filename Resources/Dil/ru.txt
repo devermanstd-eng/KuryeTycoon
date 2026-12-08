@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Мартинское м
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Совет: приближается вечерний пик (18:00–21:00). {0}{1}
+Gün sonu raporu hazır	Отчёт за день готов
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} доставок · чистыми {2} · отмены {3:0}% (нажми: открыть)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} курьеров привозят еду холодной: нет термосумки
+Daralt	Свернуть
+Yalnız en önemli {0} kart görünsün	Показывать только {0} самые важные карточки
++{0} daha	Ещё +{0}
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	курьер приходит поздно, когда еда уже готова, и она остывает на стойке: добавь курьеров в этом районе, диспетчера или ускорь назначение
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	в холод быстро остывает: термосумки для курьеров (Снаряжение)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	слишком долго в пути (далёкие клиенты, сборные заказы): термосумки (Снаряжение) или более быстрый транспорт
+kurye geç geliyor	курьер опаздывает
+soğuk hava	холодная погода
+yol uzun	долгий путь
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Горячая еда: за последние дни {0:0}% приехало холодным.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Горячая еда: за последние дни {0:0}% приехало холодным. Причина: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: {1:0}% горячей еды приезжает холодной ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Привозит еду холодной (~{0:0}%)
+: termal çantası yok	: нет термосумки
+. En çok: {0} %{1:0} ({2})	. Хуже всего: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} курьеров часто привозят еду холодной и не имеют термосумки (Снаряжение)

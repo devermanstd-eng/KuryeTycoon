@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Az éttermek Márton-na
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Tipp: közeleg az esti csúcs (18:00–21:00). {0}{1}
+Gün sonu raporu hazır	A napi jelentés elkészült
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} kiszállítás · nettó {2} · lemondva {3:0}% (kattints: megnyitás)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} futár hidegen viszi ki az ételt: nincs thermotáskája
+Daralt	Összecsukás
+Yalnız en önemli {0} kart görünsün	Csak a {0} legfontosabb kártya látszódjon
++{0} daha	+{0} további
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	a futár későn ér oda, amikor az étel már kész, és a pulton kihűl: vegyél fel futárokat ebbe a kerületbe, diszpécsert, vagy gyorsítsd a kiosztást
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	hidegben gyorsan kihűl: thermotáskát a futároknak (Felszerelés)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	túl sokáig van úton (távoli vevők, csoportos rendelések): thermotáska (Felszerelés) vagy gyorsabb jármű
+kurye geç geliyor	a futár késik
+soğuk hava	hideg idő
+yol uzun	hosszú út
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Meleg étel: az utóbbi napokban {0:0}% hidegen érkezett.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Meleg étel: az utóbbi napokban {0:0}% hidegen érkezett. Ok: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: a meleg étel {1:0}%-a hidegen érkezik ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Hidegen viszi ki az ételt (~{0:0}%)
+: termal çantası yok	: nincs thermotáskája
+. En çok: {0} %{1:0} ({2})	. A legrosszabb: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} futár gyakran hidegen viszi ki az ételt, és nincs thermotáskája (Felszerelés)

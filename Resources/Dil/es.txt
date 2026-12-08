@@ -6595,3 +6595,22 @@ Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	El menú de San Martín
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
 İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Consejo: se acerca la hora punta de la cena (18:00–21:00). {0}{1}
+Gün sonu raporu hazır	Informe diario listo
+{0}: {1} teslimat · net {2} · iptal %{3:0} (tıkla: aç)	{0}: {1} entregas · neto {2} · cancelados {3:0}% (clic: abrir)
+{0} kurye yemeği soğuk götürüyor: termal çanta yok	{0} repartidores entregan la comida fría: sin bolsa térmica
+Daralt	Contraer
+Yalnız en önemli {0} kart görünsün	Mostrar solo las {0} tarjetas más importantes
++{0} daha	+{0} más
+yemek hazır olunca kurye geç geliyor, tezgâhta soğuyor: bu bölgeye kurye ekle, dispatcher ya da daha hızlı atama	el repartidor llega tarde cuando la comida ya está lista y se enfría en el mostrador: añade repartidores en este distrito, un dispatcher o una asignación más rápida
+soğuk havada çabuk soğuyor: kuryelere termal çanta (Ekipman)	se enfría rápido con el frío: bolsas térmicas para los repartidores (Equipamiento)
+yolda çok uzun kalıyor (uzak müşteri, toplu sipariş): termal çanta (Ekipman) ya da daha hızlı araç	pasa demasiado tiempo en ruta (clientes lejanos, pedidos agrupados): bolsas térmicas (Equipamiento) o un vehículo más rápido
+kurye geç geliyor	el repartidor llega tarde
+soğuk hava	frío
+yol uzun	trayecto largo
+Sıcak yemek: son günlerde %{0:0} soğuk gitti.	Comida caliente: el {0:0}% llegó fría en los últimos días.
+Sıcak yemek: son günlerde %{0:0} soğuk gitti. Sebep: {1}.	Comida caliente: el {0:0}% llegó fría en los últimos días. Causa: {1}.
+{0}: sıcak yemek %{1:0} soğuk gidiyor ({2})	{0}: el {1:0}% de la comida caliente llega fría ({2})
+Yemeği soğuk götürüyor (~%{0:0})	Entrega la comida fría (~{0:0}%)
+: termal çantası yok	: sin bolsa térmica
+. En çok: {0} %{1:0} ({2})	. El peor: {0} {1:0}% ({2})
+. {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} repartidores suelen entregar frío y no tienen bolsa térmica (Equipamiento)
