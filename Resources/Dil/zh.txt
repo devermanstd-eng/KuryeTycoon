@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	送餐常是凉的（约 {0:0}%）
 : termal çantası yok	：没有保温袋
 . En çok: {0} %{1:0} ({2})	。最严重：{0} {1:0}%（{2}）
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。{0} 名骑手常把餐送凉且没有保温袋（装备）
+{0} ortada	赌注 {0}
+YAZI!	正面！
++{0} · tıkla: devam	+{0} · 点击继续
+TURA…	反面……
+−{0} · tıkla: devam	−{0} · 点击继续

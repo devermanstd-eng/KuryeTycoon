@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Liefert Essen kalt (~{0:0} %)
 : termal çantası yok	: keine Thermotasche
 . En çok: {0} %{1:0} ({2})	. Am schlimmsten: {0} {1:0} % ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} Kuriere liefern Essen oft kalt und haben keine Thermotasche (Ausrüstung)
+{0} ortada	{0} im Pott
+YAZI!	KOPF!
++{0} · tıkla: devam	+{0} · klicken: weiter
+TURA…	ZAHL …
+−{0} · tıkla: devam	−{0} · klicken: weiter

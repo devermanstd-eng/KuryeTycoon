@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Consegna il cibo freddo (~{0:0}%)
 : termal çantası yok	: niente borsa termica
 . En çok: {0} %{1:0} ({2})	. Il peggiore: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} rider consegnano spesso freddo e non hanno la borsa termica (Equipaggiamento)
+{0} ortada	{0} in palio
+YAZI!	TESTA!
++{0} · tıkla: devam	+{0} · clic: continua
+TURA…	CROCE...
+−{0} · tıkla: devam	−{0} · clic: continua

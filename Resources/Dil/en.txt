@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Delivers food cold (~{0:0}%)
 : termal çantası yok	: no thermal bag
 . En çok: {0} %{1:0} ({2})	. Worst: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} couriers often deliver food cold and have no thermal bag (Equipment)
+{0} ortada	{0} on the line
+YAZI!	HEADS!
++{0} · tıkla: devam	+{0} · click to continue
+TURA…	TAILS…
+−{0} · tıkla: devam	−{0} · click to continue

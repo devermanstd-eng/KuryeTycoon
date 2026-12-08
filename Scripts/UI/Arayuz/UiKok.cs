@@ -85,6 +85,7 @@ namespace KuryeTycoon
                 if (!uiHazir) return;
             }
 
+            UiYaziTuraGuncelle();
             float s = UiOlcek();
             uiScale = s;
             if (Mathf.Abs(uiPanel.scale - s) > 0.0005f) uiPanel.scale = s;
@@ -212,6 +213,7 @@ namespace KuryeTycoon
             UiHaritaEtiketKur(root);   // harita yazıları hud'ın en altında, lejant hud'da, foto ipucu kökte (UiHaritaEtiketleri.cs)
             UiHudV2Kur();        // HUD v2: durum paneli, mesaj düğmesi, krem zemin katmanları (UiHudV2.cs)
             HudV2Uygula();
+            UiYaziTuraKur(root); // u172: çift ya da hiç yazı turası, her şeyin üstünde (UiYaziTura.cs)
             uiHazir = true;
         }
 

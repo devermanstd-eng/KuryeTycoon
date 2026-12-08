@@ -302,5 +302,17 @@ namespace KuryeTycoon.EditorTools
             EventManager.I.Notify($"Debug: kasaya {GameData.Ft(DebugReport.DebugPara)} eklendi (menü).");
             Debug.Log($"Kurye Tycoon: kasaya {GameData.Ft(DebugReport.DebugPara)} eklendi.");
         }
+
+        [MenuItem("Kurye Tycoon/Deneme: Yazı tura animasyonu (para değişmez)")]
+        static void YaziTuraDene()
+        {
+            if (!Application.isPlaying || Faturalar.YaziTuraGoster == null)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve bir oyun başlat.", "Tamam");
+                return;
+            }
+            bool yazi = Random.value < 0.5f;
+            Faturalar.YaziTuraGoster(yazi, 100000, () => Debug.Log("Kurye Tycoon: yazı tura denemesi bitti (" + (yazi ? "yazı" : "tura") + ")."));
+        }
     }
 }

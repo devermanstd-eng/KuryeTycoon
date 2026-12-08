@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Hidegen viszi ki az ételt (~{0:0}%)
 : termal çantası yok	: nincs thermotáskája
 . En çok: {0} %{1:0} ({2})	. A legrosszabb: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} futár gyakran hidegen viszi ki az ételt, és nincs thermotáskája (Felszerelés)
+{0} ortada	Tét: {0}
+YAZI!	FEJ!
++{0} · tıkla: devam	+{0} · kattints: tovább
+TURA…	ÍRÁS...
+−{0} · tıkla: devam	−{0} · kattints: tovább

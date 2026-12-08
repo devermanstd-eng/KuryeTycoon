@@ -4550,6 +4550,11 @@ Scripts/UI/Arayuz/UiUstCubuk.cs	{0} · {1} · morali yüksek olan kalır
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0}: fiyat savaşı hazırlığı
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0} · {1} başlıyor
 Scripts/UI/Arayuz/UiUstCubuk.cs	{0} gün daha hızla büyüyor: kurye alıyor, hizmetini iyileştiriyor
+Scripts/UI/Arayuz/UiYaziTura.cs	{0} ortada
+Scripts/UI/Arayuz/UiYaziTura.cs	YAZI!
+Scripts/UI/Arayuz/UiYaziTura.cs	+{0} · tıkla: devam
+Scripts/UI/Arayuz/UiYaziTura.cs	TURA…
+Scripts/UI/Arayuz/UiYaziTura.cs	−{0} · tıkla: devam
 Scripts/UI/Arayuz/YuklemePerdesi.cs	Şehir kuruluyor…
 Scripts/UI/Arayuz/YuklemePerdesi.cs	İlk açılış: şehir modelleri hazırlanıyor… (yalnız bir kez, sonraki açılışlar kısa)
 Scripts/UI/Arayuz/YuklemePerdesi.cs	Şehir dolduruluyor…

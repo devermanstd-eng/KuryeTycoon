@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	음식을 식은 채로 배달 (~{0:0}%)
 : termal çantası yok	: 보온 가방 없음
 . En çok: {0} %{1:0} ({2})	. 가장 심한 곳: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. 라이더 {0}명이 자주 음식을 식은 채로 배달하고 보온 가방이 없어요 (장비)
+{0} ortada	판돈 {0}
+YAZI!	앞면!
++{0} · tıkla: devam	+{0} · 클릭해서 계속
+TURA…	뒷면...
+−{0} · tıkla: devam	−{0} · 클릭해서 계속
