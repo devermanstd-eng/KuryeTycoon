@@ -361,13 +361,16 @@ namespace KuryeTycoon
         static void DilAyari(Yazici y)
         {
             y.Bolum("Dil · Language");   // dil:yok
-            y.DilSecim(System.Array.IndexOf(Dil.Diller, Dil.Bul(Dil.Secili)), v => Dil.Secili = Dil.Diller[v].tur);
-            if (Dil.YenidenAcilisGerekli)
-            {
-                string tr = Dil.L("Oyunu kapatıp yeniden açınca geçerli olur.");
-                const string en = "Applies after you close and reopen the game.";
-                y.Kucuk(tr == en ? en : tr + " · " + en);   // dil:yok (İngilizcesi her dilde de görünür)
-            }
+            // u167: seçince hemen geçerli (arayüz yeni dille yeniden kurulur); kart tıklaması bitince, bir sonraki karede
+            y.DilSecim(System.Array.IndexOf(Dil.Diller, Dil.Bul(Dil.Aktif)), v => DilDegistirSonra(Dil.Diller[v].tur));
+        }
+
+        /// <summary>u167: dil değişimi tıklama olayının içinde değil, bir sonraki karede yapılır (eski arayüz olayı bitirsin).</summary>
+        static void DilDegistirSonra(Dil.Tur t)
+        {
+            if (t == Dil.Aktif) return;
+            if (GameBootstrap.I != null) GameBootstrap.I.SonrakiKarede(() => Dil.Degistir(t));
+            else Dil.Degistir(t);
         }
 
         static void SesAyarlari(Yazici y, bool dene)

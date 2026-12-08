@@ -111,6 +111,34 @@ namespace KuryeTycoon
             Make<GameUI>(Dil.L("Arayüz"));
         }
 
+        System.Action sonrakiKare;
+
+        /// <summary>u167: işi bir sonraki karenin başına bırakır (ör. arayüz kendi tıklama olayının içinde yok edilmesin).</summary>
+        public void SonrakiKarede(System.Action islem) { sonrakiKare += islem; }
+
+        void Update()
+        {
+            if (sonrakiKare == null) return;
+            var a = sonrakiKare;
+            sonrakiKare = null;
+            a();
+        }
+
+        /// <summary>
+        /// u167: dil değişti: arayüz (GameUI ve UI Toolkit belgeleri) baştan, yeni dille kurulur. Oyun durumu yöneticilerde olduğu için
+        /// etkilenmez; açık pencere, sekme, Ayarlar sayfası ve ana menü ekranı yeni arayüze taşınır (GameUI.DilIcinDurumSakla).
+        /// </summary>
+        public void ArayuzuYenidenKur()
+        {
+            foreach (var eski in GetComponentsInChildren<GameUI>(true))
+            {
+                eski.DilIcinDurumSakla();
+                eski.enabled = false;
+                Destroy(eski.gameObject);
+            }
+            Make<GameUI>(Dil.L("Arayüz"));
+        }
+
         T Make<T>(string objName) where T : Component
         {
             var go = new GameObject(objName);

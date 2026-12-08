@@ -2736,7 +2736,6 @@ Scripts/UI/Arayuz/UiAyarlar.cs	Excel ya da Google Sheets ile açılır (ayraç '
 Scripts/UI/Arayuz/UiAyarlar.cs	oyunun eski günleri de içine yazılır.
 Scripts/UI/Arayuz/UiAyarlar.cs	Her gün sonunda verileri CSV dosyasına yaz (test ve denge için)
 Scripts/UI/Arayuz/UiAyarlar.cs	Dosya: {0}
-Scripts/UI/Arayuz/UiAyarlar.cs	Oyunu kapatıp yeniden açınca geçerli olur.
 Scripts/UI/Arayuz/UiAyarlar.cs	Müzik
 Scripts/UI/Arayuz/UiAyarlar.cs	Müzik seviyesi
 Scripts/UI/Arayuz/UiAyarlar.cs	Şehir ve hava sesleri (trafik, yağmur, rüzgâr, kuşlar, cırcır böcekleri)
