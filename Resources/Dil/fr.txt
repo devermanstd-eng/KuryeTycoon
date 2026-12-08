@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Livre les plats froids (~{0:0} %)
 : termal çantası yok	 : pas de sac isotherme
 . En çok: {0} %{1:0} ({2})	. Le pire : {0} {1:0} % ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} livreurs livrent souvent froid et n'ont pas de sac isotherme (Équipement)
+{0} ortada	{0} en jeu
+YAZI!	FACE !
++{0} · tıkla: devam	+{0} · clic : continuer
+TURA…	PILE…
+−{0} · tıkla: devam	−{0} · clic : continuer

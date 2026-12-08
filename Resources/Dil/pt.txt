@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Entrega a comida fria (~{0:0}%)
 : termal çantası yok	: sem bolsa térmica
 . En çok: {0} %{1:0} ({2})	. Pior: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} entregadores costumam entregar frio e não têm bolsa térmica (Equipamento)
+{0} ortada	{0} em jogo
+YAZI!	CARA!
++{0} · tıkla: devam	+{0} · clique: continuar
+TURA…	COROA...
+−{0} · tıkla: devam	−{0} · clique: continuar

@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	Dowozi jedzenie zimne (~{0:0}%)
 : termal çantası yok	: brak torby termicznej
 . En çok: {0} %{1:0} ({2})	. Najgorzej: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. Kurierzy, którzy często dowożą zimne jedzenie i nie mają torby termicznej: {0} (Sprzęt)
+{0} ortada	Stawka: {0}
+YAZI!	ORZEŁ!
++{0} · tıkla: devam	+{0} · kliknij: dalej
+TURA…	RESZKA...
+−{0} · tıkla: devam	−{0} · kliknij: dalej

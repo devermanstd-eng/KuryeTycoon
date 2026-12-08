@@ -66,6 +66,13 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Gelişim ve arayüz simgelerini üret")]
         static void GelisimSimgeleri() => Calistir("gelisim_simgeler.py", null);
 
+        /// <summary>
+        /// Yazı tura parası (u172): Tools/Blender/para_yazitura.py → Resources/UI/YaziTura/para_00..23.png (24 karelik dönme,
+        /// 256 px). Faturalar'daki "Çift ya da hiç" bu kareleri oynatır (UiYaziTura.cs). Prefab adımı yok.
+        /// </summary>
+        [MenuItem("Kurye Tycoon/Blender/Yazı tura parasını üret")]
+        static void YaziTuraParasi() => Calistir("para_yazitura.py", null);
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {

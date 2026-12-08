@@ -1039,6 +1039,19 @@ namespace KuryeTycoon
             if (!Etkin || KumarBugunOynandi || bahis <= 0 || e.FreeCash < bahis) return;
             kumarGunu = Gun;
             bool kazandi = UnityEngine.Random.value < KumarSansi;
+            // u172: arayüz parayı havaya atar (UiYaziTura.cs); sonuç para yere düşünce işlenir. Test / toplu test hemen işler.
+            if (YaziTuraGoster != null && !TestModu.Aktif && !Application.isBatchMode)
+                YaziTuraGoster(kazandi, bahis, () => KumarSonucu(kazandi, bahis));
+            else KumarSonucu(kazandi, bahis);
+        }
+
+        /// <summary>u172: arayüzün yazı tura animasyonu (sonuç, bahis, para düşünce çağrılacak iş).</summary>
+        public static System.Action<bool, long, System.Action> YaziTuraGoster;
+
+        void KumarSonucu(bool kazandi, long bahis)
+        {
+            var e = EconomyManager.I;
+            if (e == null) return;
             if (kazandi)
             {
                 e.KumarHareketi(bahis, Dil.L("Çift ya da hiç: kazanç"));

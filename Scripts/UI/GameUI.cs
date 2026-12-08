@@ -54,7 +54,12 @@ namespace KuryeTycoon
 
         static string Ft(long v) => GameData.Ft(v);
 
-        void OnDestroy() { EventManager.Notified -= OnNotified; }
+        void OnDestroy()
+        {
+            EventManager.Notified -= OnNotified;
+            YaziTuraBitir();   // u172: arayüz yeniden kurulurken (dil değişimi) havadaki yazı turanın sonucu kaybolmasın
+            if (Faturalar.YaziTuraGoster == (System.Action<bool, long, System.Action>)YaziTuraBaslat) Faturalar.YaziTuraGoster = null;
+        }
 
         void Start()
         {

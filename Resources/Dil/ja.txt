@@ -6614,3 +6614,8 @@ Yemeği soğuk götürüyor (~%{0:0})	料理を冷めた状態で届ける（約
 : termal çantası yok	：保温バッグなし
 . En çok: {0} %{1:0} ({2})	。最も多いのは{0} {1:0}%（{2}）
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。配達員{0}人がよく料理を冷めた状態で届け、保温バッグを持っていません（装備）
+{0} ortada	賭け金 {0}
+YAZI!	表！
++{0} · tıkla: devam	+{0} · クリックで続ける
+TURA…	裏……
+−{0} · tıkla: devam	−{0} · クリックで続ける
