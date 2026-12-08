@@ -336,7 +336,7 @@ namespace KuryeTycoon
         }
 
         public static string Summary(SaveData d) =>
-            d == null ? "" : Dil.F("{0} · {1}. gün ({2}) · kasa {3} · kaydedildi: {4}", d.companyName, d.companyDay, d.gameDate, Ft(d.economy.money), d.savedAt);
+            d == null ? "" : Dil.F("{0} · {1}. gün ({2}) · kasa {3} · kaydedildi: {4}", d.companyName, d.companyDay, (d.totalMinutes > 0f ? GameClock.DateTextOf(d.totalMinutes) : d.gameDate), Ft(d.economy.money), d.savedAt);
 
         public bool Save(bool auto)
         {

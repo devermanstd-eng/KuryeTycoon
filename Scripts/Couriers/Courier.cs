@@ -254,6 +254,14 @@ namespace KuryeTycoon
             while (inboxGorsel.Count > 30) inboxGorsel.RemoveAt(inboxGorsel.Count - 1);
         }
 
+        /// <summary>u167: dil oyun içinde değişti: gelen kutusundaki eski dilde yazılmış metinler yeni dile (DilCeviri).</summary>
+        public void GelenKutusunuCevir()
+        {
+            for (int i = 0; i < inboxText.Count; i++) inboxText[i] = DilCeviri.Cevir(inboxText[i]);
+            for (int i = 0; i < inboxBaslik.Count; i++) inboxBaslik[i] = DilCeviri.Cevir(inboxBaslik[i]);
+            for (int i = 0; i < inboxWhen.Count; i++) inboxWhen[i] = DilCeviri.Tarih(inboxWhen[i]);
+        }
+
         public IReadOnlyList<Vector2Int> PathList => path;
         public int PathIndex => pathIndex;
 
@@ -366,7 +374,7 @@ namespace KuryeTycoon
         // Her öğrencinin kendine ait, her dönem değişen programı var: kimi sabah, kimi öğlen, kimi akşam derste.
         static readonly int[,] ClassBlocks = { { 8, 12 }, { 10, 14 }, { 12, 16 }, { 14, 18 }, { 17, 21 } };
         static string[] _DayShort_d; static int _DayShort_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
-        static string[] DayShort => Dil.Kur(ref _DayShort_d, ref _DayShort_s, () => new string[] { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum") });
+        internal static string[] DayShort => Dil.Kur(ref _DayShort_d, ref _DayShort_s, () => new string[] { Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum") });
 
         /// <summary>Güz dönemi Eylül–Ocak, bahar dönemi Şubat–Haziran.</summary>
         public static int SemesterIndex(GameClock c)
