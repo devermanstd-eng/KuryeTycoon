@@ -6594,3 +6594,4 @@ Kaz ziyafeti	Festin de l'oie
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Le menu de la Saint-Martin des restaurants : oie et vin nouveau.
 %{0}	{0} %
 {0} %{1:0}	{0} {1:0} %
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Astuce : le rush du soir (18:00–21:00) approche. {0}{1}

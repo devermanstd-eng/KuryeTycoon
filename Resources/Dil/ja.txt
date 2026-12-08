@@ -6594,3 +6594,4 @@ Kaz ziyafeti	ガチョウのごちそう
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	レストランの聖マルティンメニュー：ガチョウと新酒のワイン。
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	ヒント：夜のピーク（18:00～21:00）が近づいています。{0}{1}

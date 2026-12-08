@@ -251,7 +251,7 @@ namespace KuryeTycoon
                 ? Dil.F("{0}: yapılacak iş yoktu.", GameClock.I.DayName)
                 : Dil.F("{0}: {1} kuryeye ekipman hatırlatıldı", GameClock.I.DayName, offers) + (bags > 0 ? Dil.F(", {0} çanta yenilendi", bags) : "") + ".";
             if (offers > 0 || bags > 0)
-                EventManager.I.Notify(Dil.F("Operasyon ({0}): {1} kuryeye ekipman hatırlattı", FirstName, offers) +
+                EventManager.I.NotifyQuiet(Dil.F("Operasyon ({0}): {1} kuryeye ekipman hatırlattı", FirstName, offers) +
                                       (bags > 0 ? Dil.F(", {0} çanta yenilendi", bags) : "") + Dil.L(". Ayrıntı gün sonu raporunda."));
         }
 

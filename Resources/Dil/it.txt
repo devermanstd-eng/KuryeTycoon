@@ -6594,3 +6594,4 @@ Kaz ziyafeti	Cena dell'oca
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Il menù di San Martino dei ristoranti: oca e vino novello.
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Suggerimento: sta arrivando il picco serale (18:00–21:00). {0}{1}

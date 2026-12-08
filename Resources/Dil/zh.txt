@@ -6594,3 +6594,4 @@ Kaz ziyafeti	烤鹅盛宴
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	餐厅的圣马丁菜单：烤鹅和新酒。
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	提示：晚高峰（18:00–21:00）即将到来。{0}{1}

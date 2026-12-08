@@ -6594,3 +6594,4 @@ Kaz ziyafeti	Goose feast
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Restaurants' St Martin's menu: goose and new wine.
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Tip: the evening rush (18:00–21:00) is coming. {0}{1}

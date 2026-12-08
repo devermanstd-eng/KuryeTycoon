@@ -10,8 +10,8 @@ namespace KuryeTycoon
     ///  2 VIP (2.): ek ücret %120; zamanında: itibar biraz artar.
     ///  3 Toplu ofis siparişi (3.): sepet ve komisyon ×3, ek ücret %50.
     ///  4 Kırılgan pasta (4.): ek ücret %90; geç ya da soğuk → iade.
-    ///  5 Ünlü müşteri (6.): ek ücret %300; zamanında itibar +0,03, geç −0,1.
-    ///  6 Altın sipariş (8.): nadir (binde 3), teslimat ücretinin 25 katı ikramiye (Altın dokunuş rozetiyle 50).
+    ///  5 Ünlü müşteri (6.): ek ücret %300; zamanında itibar +0,03, geç −0,1. Günde en çok 2 (u170).
+    ///  6 Altın sipariş (8.): nadir (binde 3, günde en çok 1), teslimat ücretinin 25 katı ikramiye (Altın dokunuş rozetiyle 50).
     /// Sadece fatura döngüsü açıkken (Klasik oyun, test dışı). Siparişin notunun başına türü yazılır, haritada altın işaretlenir.
     /// </summary>
     public static class OzelSiparisler
@@ -25,6 +25,10 @@ namespace KuryeTycoon
 
         static int acikTur;   // açılan tür sayısı (ödenen faturaya göre)
         public static int BugunGelen, BugunGec;
+        // u170: ünlü müşteri ve altın sipariş günde en çok 2 / 1. Olasılık siparişe bağlı olduğu için büyük şirkette günde 4–5 ünlü
+        // geliyordu (120 günlük botta 220 ünlü; itibar ±0,03 / −0,1 ile itibarın asıl belirleyicisi olmuştu, bildirim akışı doluyordu).
+        static readonly int[] GunlukSinir = { 0, 0, 0, 0, 2, 1 };
+        static readonly int[] bugunTur = new int[6];
 
         public static int AcikTur => Faturalar.Etkin ? acikTur : 0;
 
@@ -69,6 +73,8 @@ namespace KuryeTycoon
                 if (r < top) { tur = i; break; }
             }
             if (tur < 0) return;
+            if (GunlukSinir[tur] > 0 && bugunTur[tur] >= GunlukSinir[tur]) return;
+            bugunTur[tur]++;
             o.ozelTur = tur;
             float now = GameClock.I.TotalMinutes;
             if (tur == 2)
@@ -115,6 +121,6 @@ namespace KuryeTycoon
             if (o.ozelTur == 5) EventManager.I.Notify(Dil.F("Altın sipariş #{0} teslim edildi: +{1} ikramiye!", o.id, GameData.Ft(o.ozelEk)));
         }
 
-        public static void YeniGun() { BugunGelen = 0; BugunGec = 0; }
+        public static void YeniGun() { BugunGelen = 0; BugunGec = 0; System.Array.Clear(bugunTur, 0, bugunTur.Length); }
     }
 }

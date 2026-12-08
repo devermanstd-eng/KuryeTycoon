@@ -6594,3 +6594,4 @@ Kaz ziyafeti	거위 만찬
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	레스토랑의 성 마르티노 메뉴: 거위와 햇와인.
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	팁: 저녁 피크(18:00–21:00)가 다가와요. {0}{1}

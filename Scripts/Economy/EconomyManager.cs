@@ -552,7 +552,7 @@ namespace KuryeTycoon
                 n++;
                 Payouts.RemoveAt(i);
             }
-            if (n > 0) EventManager.I.Notify(Dil.F("Kuryelerin hesabına {0} yatırıldı ({1} ödeme).", Ft(total), n));
+            if (n > 0) EventManager.I.NotifyQuiet(Dil.F("Kuryelerin hesabına {0} yatırıldı ({1} ödeme).", Ft(total), n));
         }
 
         void PayOut(Payout p)

@@ -6594,3 +6594,4 @@ Kaz ziyafeti	Gęsia uczta
 Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Marcińskie menu restauracji: gęś i młode wino.
 %{0}	{0}%
 {0} %{1:0}	{0} {1:0}%
+İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}	Wskazówka: zbliża się wieczorny szczyt (18:00–21:00). {0}{1}

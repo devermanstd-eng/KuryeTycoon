@@ -1575,6 +1575,7 @@ Scripts/Events/CityEvents.cs	Dün {0} sipariş iptal oldu ya da kaçtı.
 Scripts/Events/CityEvents.cs	Kurye hesabı sınırı dolu: Gelişim'den platform seviyesini yükselt.
 Scripts/Events/CityEvents.cs	Kayıt sürecinde {0} aday var: Kayıtlar'dan yeni kurye bonusu ya da reklamla hızlandır.
 Scripts/Events/CityEvents.cs	Kayıtlar'dan reklam ver ya da yeni kurye bonusu aç.
+Scripts/Events/CityEvents.cs	İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1}
 Scripts/Events/CityEvents.cs	İpucu: akşam yoğunluğu (18:00–21:00) yaklaşıyor. {0}{1} kuryen var, bu kadar dükkan için en az {2} önerilir. {3}
 Scripts/Events/CityEvents.cs	İpucu: öğle yoğunluğu (12:00–14:00) yaklaşıyor ve sadece {0} kuryen var. Siparişler bekletilirse iptal olur — 
 Scripts/Events/CityEvents.cs	Kayıtlar'dan kayıt kampanyası başlat.
