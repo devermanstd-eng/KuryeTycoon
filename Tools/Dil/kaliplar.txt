@@ -190,6 +190,7 @@ Scripts/Economy/Buyume.cs	, tutturulan etkinlikler ×{0:0.00}
 Scripts/Economy/CampaignManager.cs	{0} başladı! Aylık hedef: {1} paket → {2} ödül.
 Scripts/Economy/CampaignManager.cs	Yeni hafta! Haftalık hedef: {0} paket → {1} ödül.
 Scripts/Economy/CampaignManager.cs	Hafta içi boost
+Scripts/Economy/CampaignManager.cs	{0} %{1:0}
 Scripts/Economy/CampaignManager.cs	{0} boostları: {1}
 Scripts/Economy/CampaignManager.cs	Bugünün boostları: {0}
 Scripts/Economy/CampaignManager.cs	Akşam yoğunluk primi
@@ -1873,12 +1874,16 @@ Scripts/Events/SezonEtkinlikleri.cs	{0} teslimat (hedef {1}), iptal + kaçan %{2
 Scripts/Events/SezonEtkinlikleri.cs	 (gerçek takvim ×1,5)
 Scripts/Events/SezonEtkinlikleri.cs	, itibar +0,05 ve kalıcı komisyon +%1 (toplam +%{0}).
 Scripts/Events/SezonEtkinlikleri.cs	{0} bitti: hedef tutmadı ({1}/{2} teslimat, iptal + kaçan %{3:0.#}, sınır %{4:0}).
-Scripts/Events/SezonEtkinlikleri.cs	Ramazan
-Scripts/Events/SezonEtkinlikleri.cs	Şehirdeki Müslüman aileler ve üniversitenin uluslararası öğrencileri oruç tutuyor: iftar saatinde döner, pide ve tatlı siparişleri, gece sahur siparişleri artar.
-Scripts/Events/SezonEtkinlikleri.cs	İftar saati
-Scripts/Events/SezonEtkinlikleri.cs	Oruç açılıyor: iftar sofrası için yemek siparişleri.
-Scripts/Events/SezonEtkinlikleri.cs	Sahur
-Scripts/Events/SezonEtkinlikleri.cs	Gece sahur siparişleri.
+Scripts/Events/SezonEtkinlikleri.cs	Karnaval haftası
+Scripts/Events/SezonEtkinlikleri.cs	Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.
+Scripts/Events/SezonEtkinlikleri.cs	Yağlı Perşembe
+Scripts/Events/SezonEtkinlikleri.cs	Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.
+Scripts/Events/SezonEtkinlikleri.cs	Kostüm partileri
+Scripts/Events/SezonEtkinlikleri.cs	Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.
+Scripts/Events/SezonEtkinlikleri.cs	Karnaval alayı
+Scripts/Events/SezonEtkinlikleri.cs	Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.
+Scripts/Events/SezonEtkinlikleri.cs	Karnaval salısı
+Scripts/Events/SezonEtkinlikleri.cs	Perhizden önceki son akşam: dışarıdan yemek.
 Scripts/Events/SezonEtkinlikleri.cs	Paskalya
 Scripts/Events/SezonEtkinlikleri.cs	Şehrin Hristiyan ailelerinde büyük bayram: cumartesi jambon, yumurta ve tatlı alışverişi, pazar aile sofrası, pazartesi tatil ve dışarıdan yemek.
 Scripts/Events/SezonEtkinlikleri.cs	Paskalya alışverişi
@@ -1910,6 +1915,18 @@ Scripts/Events/SezonEtkinlikleri.cs	Okul alışverişi (sabah)
 Scripts/Events/SezonEtkinlikleri.cs	Okul öncesi kahvaltılık ve atıştırmalık.
 Scripts/Events/SezonEtkinlikleri.cs	Okul alışverişi (akşam)
 Scripts/Events/SezonEtkinlikleri.cs	Okul dönüşü market.
+Scripts/Events/SezonEtkinlikleri.cs	Ekim bira festivali
+Scripts/Events/SezonEtkinlikleri.cs	Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.
+Scripts/Events/SezonEtkinlikleri.cs	Bira çadırları
+Scripts/Events/SezonEtkinlikleri.cs	Festival akşamı: sosis, ızgara ve içecek.
+Scripts/Events/SezonEtkinlikleri.cs	Cadılar Bayramı
+Scripts/Events/SezonEtkinlikleri.cs	31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.
+Scripts/Events/SezonEtkinlikleri.cs	Cadılar Bayramı gecesi
+Scripts/Events/SezonEtkinlikleri.cs	Parti ve şeker: akşam yemek ve market siparişleri yüksek.
+Scripts/Events/SezonEtkinlikleri.cs	Aziz Martin Günü
+Scripts/Events/SezonEtkinlikleri.cs	11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.
+Scripts/Events/SezonEtkinlikleri.cs	Kaz ziyafeti
+Scripts/Events/SezonEtkinlikleri.cs	Restoranların Aziz Martin menüsü: kaz ve yeni şarap.
 Scripts/Events/SezonEtkinlikleri.cs	Black Friday haftası
 Scripts/Events/SezonEtkinlikleri.cs	Perşembeden Cyber Monday'e indirim haftası: market sepetleri büyük, elektronik ve giyim paketleri (işletme teslimatında ×2–3).
 Scripts/Events/SezonEtkinlikleri.cs	Black Friday indirimleri
@@ -4864,6 +4881,7 @@ Scripts/Core/Difficulty.cs	Oyunu öğrenmek için: daha çok sipariş (+%15), ku
 Scripts/Core/Difficulty.cs	Deneyimliler için: daha az sipariş (−%12), kuryeler daha seçici, kurye kayıtları daha seyrek, başlangıç kasası 
 Scripts/Core/Difficulty.cs	Oyunun dengelendiği seviye. Başlangıç kasası 
 Scripts/Core/Difficulty.cs	: ilk iki hafta kasa dar, her harcamayı düşün.
+Scripts/Core/DilCeviri.cs	%{0}
 Scripts/Core/GameBootstrap.cs	Saat
 Scripts/Core/GameBootstrap.cs	İstatistik
 Scripts/Core/GameBootstrap.cs	Hava

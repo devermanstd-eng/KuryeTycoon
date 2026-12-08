@@ -6570,3 +6570,27 @@ kurak	засуха
 sonbahar	осень
 gelmedi	не доставлено
 kış	зима
+Karnaval haftası	Карнавальная неделя
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	За семь недель до Пасхи — последний праздник перед постом: в Жирный четверг пончики и сладости, на выходных костюмированные вечеринки и карнавальное шествие на площади, во вторник вечером — последнее гуляние.
+Yağlı Perşembe	Жирный четверг
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Пончики, блины и сладости: много заказов из пекарен и кафе.
+Kostüm partileri	Костюмированные вечеринки
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Карнавальные вечеринки дома и в клубах: пицца, закуски, напитки.
+Karnaval alayı	Карнавальное шествие
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Костюмированное шествие на площади: много заказов из окрестностей, движение медленное.
+Karnaval salısı	Карнавальный вторник
+Perhizden önceki son akşam: dışarıdan yemek.	Последний вечер перед постом: едят вне дома.
+Ekim bira festivali	Октябрьский пивной фестиваль
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	Последние выходные сентября: пивные шатры, духовой оркестр и колбаски на площади; вечером домой тоже заказывают гриль, брецели и закуски.
+Bira çadırları	Пивные шатры
+Festival akşamı: sosis, ızgara ve içecek.	Вечер фестиваля: колбаски, гриль и напитки.
+Cadılar Bayramı	Хеллоуин
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 октября: костюмированные вечеринки и дети, собирающие сладости по домам; вечером заказы пиццы и конфет.
+Cadılar Bayramı gecesi	Ночь Хеллоуина
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Вечеринки и сладости: вечером много заказов еды и продуктов.
+Aziz Martin Günü	День святого Мартина
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 ноября: молодое вино и жареный гусь; дети ходят с фонариками, а гусиные меню ресторанов вечером очень востребованы.
+Kaz ziyafeti	Гусиный пир
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Мартинское меню ресторанов: гусь и молодое вино.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

@@ -6570,3 +6570,27 @@ kurak	aszály
 sonbahar	ősz
 gelmedi	meg sem érkezett
 kış	tél
+Karnaval haftası	Farsangi hét
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Hét héttel húsvét előtt, az utolsó mulatság a nagyböjt előtt: zsíros csütörtökön fánk és édesség, hétvégén jelmezbálok és farsangi felvonulás a téren, kedd este az utolsó mulatság.
+Yağlı Perşembe	Zsíros csütörtök
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Fánk, palacsinta és édesség: sok rendelés a pékségekből és kávézókból.
+Kostüm partileri	Jelmezbálok
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Farsangi bulik otthon és klubokban: pizza, rágcsálnivaló, ital.
+Karnaval alayı	Farsangi felvonulás
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Jelmezes felvonulás a téren: sok rendelés a környékről, lassú a forgalom.
+Karnaval salısı	Húshagyó kedd
+Perhizden önceki son akşam: dışarıdan yemek.	Az utolsó este a nagyböjt előtt: étteremből esznek.
+Ekim bira festivali	Októberi sörfesztivál
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	Szeptember utolsó hétvégéje: sörsátrak, fúvószenekar és kolbász a téren; esténként grillt, perecet és rágcsálnivalót is rendelnek haza.
+Bira çadırları	Sörsátrak
+Festival akşamı: sosis, ızgara ve içecek.	Fesztiválest: kolbász, grill és ital.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	Október 31.: jelmezes bulik és házról házra cukorkát gyűjtő gyerekek; este pizza- és édességrendelések.
+Cadılar Bayramı gecesi	Halloween éjszakája
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Bulik és édesség: este sok étel- és bolti rendelés.
+Aziz Martin Günü	Márton-nap
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	November 11.: újbor és sült liba; a gyerekek lámpással vonulnak, az éttermek libamenüje este nagyon keresett.
+Kaz ziyafeti	Libalakoma
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Az éttermek Márton-napi menüje: liba és újbor.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

@@ -129,6 +129,7 @@ namespace KuryeTycoon
                 DilCeviri.Hazirla(eskiTablo, eskiTurkce, tablo);
                 DilCeviri.Uygula();
             }
+            SezonEtkinlikleri.DilDegisti();
             UITheme.DilDegisti();
             if (GameBootstrap.I != null) GameBootstrap.I.ArayuzuYenidenKur();
         }

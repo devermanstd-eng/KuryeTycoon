@@ -6570,3 +6570,27 @@ kurak	seco
 sonbahar	outono
 gelmedi	nunca chegou
 kış	inverno
+Karnaval haftası	Semana de Carnaval
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Sete semanas antes da Páscoa, a última festa antes da Quaresma: sonhos e doces na Quinta-feira gorda, festas à fantasia e desfile de Carnaval na praça no fim de semana, e uma última comemoração na terça à noite.
+Yağlı Perşembe	Quinta-feira gorda
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Sonhos, crepes e doces: muitos pedidos em padarias e cafés.
+Kostüm partileri	Festas à fantasia
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Festas de Carnaval em casa e em baladas: pizza, petiscos, bebidas.
+Karnaval alayı	Desfile de Carnaval
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Desfile à fantasia na praça: muitos pedidos ao redor, trânsito lento.
+Karnaval salısı	Terça-feira de Carnaval
+Perhizden önceki son akşam: dışarıdan yemek.	A última noite antes da Quaresma: o pessoal come fora.
+Ekim bira festivali	Festa da cerveja de outubro
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	O último fim de semana de setembro: tendas de cerveja, banda e salsichas na praça; à noite, churrasco, pretzels e petiscos também são pedidos em casa.
+Bira çadırları	Tendas de cerveja
+Festival akşamı: sosis, ızgara ve içecek.	Noite de festa: salsichas, churrasco e bebidas.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 de outubro: festas à fantasia e crianças pedindo doces de porta em porta; à noite, pedidos de pizza e doces.
+Cadılar Bayramı gecesi	Noite de Halloween
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Festas e doces: muitos pedidos de comida e mercado à noite.
+Aziz Martin Günü	Dia de São Martinho
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 de novembro: vinho novo e ganso assado; as crianças desfilam com lanternas e os menus de ganso dos restaurantes recebem muitos pedidos à noite.
+Kaz ziyafeti	Banquete de ganso
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	O menu de São Martinho dos restaurantes: ganso e vinho novo.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

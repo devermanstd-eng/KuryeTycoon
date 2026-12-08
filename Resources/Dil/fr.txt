@@ -6570,3 +6570,27 @@ kurak	sec
 sonbahar	automne
 gelmedi	jamais arrivé
 kış	hiver
+Karnaval haftası	Semaine du carnaval
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Sept semaines avant Pâques, la dernière fête avant le Carême : beignets et douceurs le Jeudi gras, soirées déguisées et défilé de carnaval sur la place le week-end, dernière fête le mardi soir.
+Yağlı Perşembe	Jeudi gras
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Beignets, crêpes et douceurs : beaucoup de commandes dans les boulangeries et les cafés.
+Kostüm partileri	Soirées déguisées
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Fêtes de carnaval à la maison et en boîte : pizza, snacks, boissons.
+Karnaval alayı	Défilé de carnaval
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Défilé costumé sur la place : beaucoup de commandes aux alentours, la circulation est lente.
+Karnaval salısı	Mardi gras
+Perhizden önceki son akşam: dışarıdan yemek.	Dernière soirée avant le Carême : on mange à l'extérieur.
+Ekim bira festivali	Fête de la bière d'octobre
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	Le dernier week-end de septembre : chapiteaux à bière, fanfare et saucisses sur la place ; le soir, grillades, bretzels et snacks sont aussi commandés à domicile.
+Bira çadırları	Chapiteaux à bière
+Festival akşamı: sosis, ızgara ve içecek.	Soir de fête : saucisses, grillades et boissons.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 octobre : soirées déguisées et enfants qui font la tournée des bonbons ; le soir, commandes de pizzas et de bonbons.
+Cadılar Bayramı gecesi	Nuit d'Halloween
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Fêtes et bonbons : beaucoup de commandes de repas et de courses le soir.
+Aziz Martin Günü	Saint-Martin
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 novembre : vin nouveau et oie rôtie ; les enfants défilent avec des lanternes, les menus à l'oie des restaurants sont très demandés le soir.
+Kaz ziyafeti	Festin de l'oie
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Le menu de la Saint-Martin des restaurants : oie et vin nouveau.
+%{0}	{0} %
+{0} %{1:0}	{0} {1:0} %

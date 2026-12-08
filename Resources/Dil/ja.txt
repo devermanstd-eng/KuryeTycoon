@@ -6570,3 +6570,27 @@ kurak	乾燥
 sonbahar	秋
 gelmedi	届かなかった
 kış	冬
+Karnaval haftası	カーニバル週間
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	復活祭の7週間前、四旬節前の最後のお祭り。脂の木曜日にはドーナツやお菓子、週末には仮装パーティーと広場でのカーニバルパレード、火曜の夜に最後のお祝い。
+Yağlı Perşembe	脂の木曜日
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	ドーナツ、クレープ、お菓子：ベーカリーとカフェの注文が多い。
+Kostüm partileri	仮装パーティー
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	家やクラブでのカーニバルパーティー：ピザ、スナック、飲み物。
+Karnaval alayı	カーニバルパレード
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	広場で仮装パレード：周辺からの注文が多く、交通は遅め。
+Karnaval salısı	告解火曜日
+Perhizden önceki son akşam: dışarıdan yemek.	四旬節前の最後の夜：外食が多い。
+Ekim bira festivali	10月のビール祭り
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	9月最後の週末：広場にビールテント、ブラスバンド、ソーセージ。夜は家にもグリル、プレッツェル、スナックの注文が入る。
+Bira çadırları	ビールテント
+Festival akşamı: sosis, ızgara ve içecek.	お祭りの夜：ソーセージ、グリル、飲み物。
+Cadılar Bayramı	ハロウィン
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	10月31日：仮装パーティーと、家々を回ってお菓子をもらう子どもたち。夜はピザとお菓子の注文。
+Cadılar Bayramı gecesi	ハロウィンの夜
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	パーティーとお菓子：夜の料理とスーパーの注文が多い。
+Aziz Martin Günü	聖マルティンの日
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11月11日：新酒のワインとガチョウ料理の日。子どもたちはランタンを持って歩き、レストランのガチョウメニューは夜に注文が殺到する。
+Kaz ziyafeti	ガチョウのごちそう
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	レストランの聖マルティンメニュー：ガチョウと新酒のワイン。
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

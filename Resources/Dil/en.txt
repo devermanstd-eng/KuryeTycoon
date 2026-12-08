@@ -6570,3 +6570,27 @@ kurak	dry
 sonbahar	autumn
 gelmedi	never arrived
 kış	winter
+Karnaval haftası	Carnival week
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Seven weeks before Easter, the last party before Lent: doughnuts and sweets on Fat Thursday, costume parties and a carnival parade on the square at the weekend, one last celebration on Tuesday evening.
+Yağlı Perşembe	Fat Thursday
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Doughnuts, crêpes and sweets: bakery and café orders are high.
+Kostüm partileri	Costume parties
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Carnival parties at home and in clubs: pizza, snacks, drinks.
+Karnaval alayı	Carnival parade
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Costume parade on the square: lots of orders from around it, traffic is slow.
+Karnaval salısı	Shrove Tuesday
+Perhizden önceki son akşam: dışarıdan yemek.	The last evening before Lent: people eat out.
+Ekim bira festivali	October beer festival
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	The last weekend of September: beer tents, a brass band and sausages on the square; in the evenings, grills, pretzels and snacks are ordered to homes too.
+Bira çadırları	Beer tents
+Festival akşamı: sosis, ızgara ve içecek.	Festival evening: sausages, grills and drinks.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 October: costume parties and children trick-or-treating; pizza and candy orders in the evening.
+Cadılar Bayramı gecesi	Halloween night
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Parties and candy: evening food and grocery orders are high.
+Aziz Martin Günü	St Martin's Day
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 November: new wine and roast goose; children walk with lanterns, and restaurants' goose menus get lots of orders in the evening.
+Kaz ziyafeti	Goose feast
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Restaurants' St Martin's menu: goose and new wine.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

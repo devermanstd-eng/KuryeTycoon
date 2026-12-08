@@ -6570,3 +6570,27 @@ kurak	susza
 sonbahar	jesień
 gelmedi	nie dotarło
 kış	zima
+Karnaval haftası	Tydzień karnawału
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	Siedem tygodni przed Wielkanocą, ostatnia zabawa przed Wielkim Postem: w Tłusty Czwartek pączki i słodycze, w weekend bale przebierańców i karnawałowy pochód na placu, we wtorek wieczorem ostatnia zabawa.
+Yağlı Perşembe	Tłusty Czwartek
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	Pączki, naleśniki i słodycze: dużo zamówień z piekarni i kawiarni.
+Kostüm partileri	Bale przebierańców
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	Imprezy karnawałowe w domach i klubach: pizza, przekąski, napoje.
+Karnaval alayı	Pochód karnawałowy
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	Pochód przebierańców na placu: dużo zamówień z okolicy, ruch jest wolny.
+Karnaval salısı	Ostatki
+Perhizden önceki son akşam: dışarıdan yemek.	Ostatni wieczór przed Wielkim Postem: jedzenie na mieście.
+Ekim bira festivali	Październikowy festiwal piwa
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	Ostatni weekend września: namioty piwne, orkiestra dęta i kiełbaski na placu; wieczorem do domów zamawia się też grilla, precle i przekąski.
+Bira çadırları	Namioty piwne
+Festival akşamı: sosis, ızgara ve içecek.	Festiwalowy wieczór: kiełbaski, grill i napoje.
+Cadılar Bayramı	Halloween
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	31 października: imprezy przebierańców i dzieci zbierające cukierki od drzwi do drzwi; wieczorem zamówienia pizzy i słodyczy.
+Cadılar Bayramı gecesi	Noc Halloween
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	Imprezy i słodycze: wieczorem dużo zamówień jedzenia i zakupów.
+Aziz Martin Günü	Dzień Świętego Marcina
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11 listopada: młode wino i pieczona gęś; dzieci chodzą z lampionami, a gęsie menu restauracji wieczorem cieszą się dużym wzięciem.
+Kaz ziyafeti	Gęsia uczta
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	Marcińskie menu restauracji: gęś i młode wino.
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%

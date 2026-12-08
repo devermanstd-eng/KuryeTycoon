@@ -6570,3 +6570,27 @@ kurak	干旱
 sonbahar	秋季
 gelmedi	没送到
 kış	冬季
+Karnaval haftası	狂欢节周
+Paskalyadan yedi hafta önce, perhizden önceki son eğlence: Yağlı Perşembe'de krapfen ve tatlı, hafta sonu kostüm partileri ve meydanda karnaval alayı, salı akşamı son kutlama.	复活节前七周，大斋期前的最后狂欢：肥美星期四吃甜甜圈和甜点，周末有化装派对和广场上的狂欢节游行，星期二晚上最后一次庆祝。
+Yağlı Perşembe	肥美星期四
+Krapfen, krep ve tatlı: fırın ve kafe siparişleri yüksek.	甜甜圈、可丽饼和甜点：面包店和咖啡馆订单很多。
+Kostüm partileri	化装派对
+Evlerde ve kulüplerde karnaval partisi: pizza, atıştırmalık, içecek.	在家里和俱乐部的狂欢节派对：披萨、零食、饮料。
+Karnaval alayı	狂欢节游行
+Meydanda kostümlü alay: çevresinden çok sipariş, trafik yavaş.	广场上的化装游行：周边订单很多，交通缓慢。
+Karnaval salısı	忏悔星期二
+Perhizden önceki son akşam: dışarıdan yemek.	大斋期前的最后一晚：大家在外面吃饭。
+Ekim bira festivali	十月啤酒节
+Eylülün son hafta sonu: meydanda bira çadırları, bando ve sosis; akşamları evlere de ızgara, brezel ve atıştırmalık siparişi.	九月的最后一个周末：广场上有啤酒帐篷、铜管乐队和香肠；晚上也有很多人往家里点烧烤、扭结饼和零食。
+Bira çadırları	啤酒帐篷
+Festival akşamı: sosis, ızgara ve içecek.	节日之夜：香肠、烧烤和饮料。
+Cadılar Bayramı	万圣节
+31 Ekim: kostüm partileri ve kapı kapı şeker toplayan çocuklar; akşam pizza ve şeker siparişleri.	10月31日：化装派对和挨家挨户讨糖的孩子；晚上披萨和糖果订单多。
+Cadılar Bayramı gecesi	万圣节之夜
+Parti ve şeker: akşam yemek ve market siparişleri yüksek.	派对和糖果：晚上餐饮和超市订单很多。
+Aziz Martin Günü	圣马丁节
+11 Kasım: yeni şarap ve kaz yemeği günü; çocuklar fenerle yürür, restoranların kaz menüsü akşam çok sipariş alır.	11月11日：新酒和烤鹅的日子；孩子们提着灯笼游行，餐厅的烤鹅套餐晚上订单很多。
+Kaz ziyafeti	烤鹅盛宴
+Restoranların Aziz Martin menüsü: kaz ve yeni şarap.	餐厅的圣马丁菜单：烤鹅和新酒。
+%{0}	{0}%
+{0} %{1:0}	{0} {1:0}%
