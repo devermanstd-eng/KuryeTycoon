@@ -225,6 +225,14 @@ namespace KuryeTycoon
 
             // 1. Üstte, hedeflerin sağında
             float sol1 = hedefVar ? Mathf.Max(sol, hedef.xMax + BildirimAra) : sol;
+            // u182: durum sütunu (sağdaki kartlar) açılıp kapandıkça ya da bina kartı açılınca bildirimler sağa sola kayıyordu.
+            // Artık ekranın ortasına sabit: genişlik iki yandaki kutulara değmeyecek kadar daralır, orta nokta yerinde kalır.
+            if (HudV2)
+            {
+                float orta = sw / 2f;
+                float yari = Mathf.Min(BildirimEnFazla / 2f, orta - sol1, durumSol - orta);
+                if (yari * 2f >= BildirimEnAz) { x = orta - yari; y = ust; w = yari * 2f; return; }
+            }
             if (durumSol - sol1 >= BildirimEnAz) { Ortala(sol1, durumSol, ust, out x, out y, out w); return; }
             // 2. Hedeflerin altında (durum sütununun solunda)
             if (hedefVar && durumSol - sol >= BildirimEnAz) { Ortala(sol, durumSol, hedef.yMax + BildirimAra, out x, out y, out w); return; }
