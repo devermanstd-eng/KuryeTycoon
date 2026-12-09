@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	Можно заключать дог�
 Başarım: {0}	Достижение: {0}
 Sıradaki fatura yarın geliyor	Следующий счёт придёт завтра
 Sıradaki fatura {0} gün sonra geliyor	Следующий счёт придёт через {0} дн.
+Büyük Denetim	Большая проверка
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Оплатите Большую проверку, которая приходит через {0} дн. после стартовых долгов.
+kuruluş borcundan sonra	после стартовых долгов
+{0} gün sonra gelir	придёт через {0} дн.
+açık: {0} · son gün {1} gün sonra	открыто: {0} · срок через {1} дн.
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Не расслабляйтесь: через {0} дн. налоговые инспекторы придут с Большой проверкой. По доходам последней недели они найдут крупную недоплату, 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	и на оплату у вас будет неделя. Начинайте копить уже сейчас.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Налоговые инспекторы проверили все книги с момента основания и нашли крупную недоплату.
+Büyük Denetim!	Большая проверка!
+Kapıda üç müfettiş var. {0} 	У двери три инспектора. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	Нужно заплатить: {0} за {1} дн. (примерно {2} в день).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Опоздаете — как с любым счётом, придут коллектор и приставы. Заплатите до срока — получите карту в альбом мастерства.
+Denetim bitti!	Проверка окончена!
+Müfettişler defterleri kapattı: temiz çıktın.	Инспекторы закрыли книги: вы чисты.
+Geç de olsa ödendi. Müfettişler gitti.	Оплачено, хоть и с опозданием. Инспекторы ушли.
+Cesaret	Смелость
+komisyon +%3	комиссия +3%
+sipariş +%3	заказы +3%
+Tahsilatçısız	Без коллектора
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Погасите стартовые долги без единого вычета коллектора и без приставов.
+haciz cezası −%25	штраф приставов −25%
+Tefecisiz özgürlük	Свобода без ростовщика
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Погасите стартовые долги, ни разу не заняв у ростовщика.
+tefeci faizi −%20	проценты ростовщика −20%
+Erkenci	Ранняя пташка
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Оплатите все шесть стартовых счетов минимум за 2 дня до срока.
+kuruluş faturalarına +1 gün süre	+1 день на оплату стартовых счетов
+Temiz denetim	Чистая проверка
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Оплатите Большую проверку до срока, без коллектора.
+komisyon +%2	комиссия +2%
+Fırtınada kusursuz	Безупречно в шторм
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Завершите штормовой день минимум с 80 доставками и без единой отмены.
+Az kişiyle çok iş	Мало рук, много работы
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Сделайте 150 доставок за день максимум с 8 курьерами (включая роботов).
+moral +3	мораль +3
+Sıcak sıcak	С пылу с жару
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	В день с минимум 100 доставками (из них минимум 20 горячей еды) ни одно блюдо не приедет холодным.
+sipariş +%2	заказы +2%
+Akşam yoğunluğu	Вечерний наплыв
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Сделайте 60 доставок за вечер с 18:00 до 21:00, не потеряв в эти часы ни одного заказа.
+Dipten zirveye	Со дна на вершину
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Пусть касса уйдёт в минус, а затем в том же забеге дойдёт до 50 000 €.
+iflasta tecrübe +%10	опыт при банкротстве +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Сделайте 40 доставок за ночь с 22:00 до 03:00, ни одной с опозданием.
+sen yokken +1 saat	+1 ч дохода в ваше отсутствие
+Rakibi ez	Раздавить соперника
+Bir haftayı %80 pazar payıyla kapat.	Закройте неделю с долей рынка 80%.
+kurye başvurusu +%10	набор курьеров +10%
+Albüm kartı: {0}	Карта альбома: {0}
+Kalıcı bonus: {0}.	Постоянный бонус: {0}.
+{0} sayfası tamam: {1}.	Страница «{0}» собрана: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Награда альбома мастерства: карта «{0}» (навсегда: {1}).
+Albüm	Альбом
+{0} / {1} kart açıldı.	Открыто карт: {0} / {1}.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Карты альбома не приходят сами собой: каждая требует чего-то трудного в пределах одного забега. Открытая карта сохраняется при банкротстве и продаже, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	даёт небольшой постоянный бонус, а собранная страница добавляет бонус страницы.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	В этой игре альбом не работает: карты открываются только в классической игре (вне автотестов).
+Sayfa tamam: {0}.	Страница собрана: {0}.
+Sayfa bonusu: {0}.	Бонус страницы: {0}.
+(şimdi %{0:0})	(сейчас {0:0}%)
+Bonus: {0}	Бонус: {0}

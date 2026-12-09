@@ -155,6 +155,8 @@ Scripts/Economy/ArGe.cs	{0}\n\nKalıcı etki: {1}.
 Scripts/Economy/BuyukHedefler.cs	Kuruluş borcu
 Scripts/Economy/BuyukHedefler.cs	Altı haftalık kuruluş faturasını (vergi dairesi dahil) öde.
 Scripts/Economy/BuyukHedefler.cs	{0} / {1} fatura
+Scripts/Economy/BuyukHedefler.cs	Büyük Denetim
+Scripts/Economy/BuyukHedefler.cs	Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.
 Scripts/Economy/BuyukHedefler.cs	Şehrin lideri
 Scripts/Economy/BuyukHedefler.cs	Bir haftayı %70 pazar payıyla kapat (geçen haftanın teslimatları).
 Scripts/Economy/BuyukHedefler.cs	geçen hafta %{0:0}
@@ -167,6 +169,9 @@ Scripts/Economy/BuyukHedefler.cs	{0} / {1} satın alındı
 Scripts/Economy/BuyukHedefler.cs	Büyük filo
 Scripts/Economy/BuyukHedefler.cs	60 kuryelik bir ekibe ulaş.
 Scripts/Economy/BuyukHedefler.cs	{0} / 60 kurye
+Scripts/Economy/BuyukHedefler.cs	kuruluş borcundan sonra
+Scripts/Economy/BuyukHedefler.cs	{0} gün sonra gelir
+Scripts/Economy/BuyukHedefler.cs	açık: {0} · son gün {1} gün sonra
 Scripts/Economy/BuyukHedefler.cs	Büyük hedef: {0}
 Scripts/Economy/BuyukHedefler.cs	{0}\n\nTamamlandı: +{1} tecrübe puanı 
 Scripts/Economy/BuyukHedefler.cs	(döngü kapanınca kalıcı). Büyük hedefler: {0} / {1}.
@@ -521,9 +526,19 @@ Scripts/Economy/Faturalar.cs	toplam {0}.\n\nŞirketin artık kimseye kuruluş bo
 Scripts/Economy/Faturalar.cs	kira, sigorta, sunucu ve işletme giderleri her gece kesilmez, hafta boyu birikir ve her {0} günde bir İşletme faturası 
 Scripts/Economy/Faturalar.cs	olarak gelir (şirket büyüdükçe büyür). Her ay başında da o ana kadarki kârının geçici vergisi fatura olarak gelir. 
 Scripts/Economy/Faturalar.cs	Geciken faturaya yine tahsilatçı ve haciz.\n\n
+Scripts/Economy/Faturalar.cs	Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 
+Scripts/Economy/Faturalar.cs	çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n
 Scripts/Economy/Faturalar.cs	Büyük hedefler: {0}. Hepsini tamamla ya da 365. günü batmadan gör: oyunu kazanırsın.\n\n
 Scripts/Economy/Faturalar.cs	İstersen iflas ya da satışla döngüyü kapatıp {0} tecrübe puanını kalıcı yapabilirsin.
 Scripts/Economy/Faturalar.cs	Ödenen
+Scripts/Economy/Faturalar.cs	Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.
+Scripts/Economy/Faturalar.cs	Büyük Denetim!
+Scripts/Economy/Faturalar.cs	Kapıda üç müfettiş var. {0} 
+Scripts/Economy/Faturalar.cs	Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n
+Scripts/Economy/Faturalar.cs	Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.
+Scripts/Economy/Faturalar.cs	Denetim bitti!
+Scripts/Economy/Faturalar.cs	Müfettişler defterleri kapattı: temiz çıktın.
+Scripts/Economy/Faturalar.cs	Geç de olsa ödendi. Müfettişler gitti.
 Scripts/Economy/Faturalar.cs	Tahsilatçı kapıda
 Scripts/Economy/Faturalar.cs	{0} ({1}) dün ödenmedi. Fatura ödenene kadar tahsilatçı her gece kazancının bir kısmını alacak: 
 Scripts/Economy/Faturalar.cs	%{0:0}'den başlar, her gün %{1:0} artar (en çok %{2:0}). 
@@ -1539,6 +1554,45 @@ Scripts/Story/Milestones.cs	 Ödül: itibar.
 Scripts/Story/Milestones.cs	 ve itibar
 Scripts/Story/Milestones.cs	\n\nÖdül: {0}{1} (basın ilgisi ve sponsorluk). Kasana eklendi.{2}
 Scripts/Story/Milestones.cs	 Ödül: {0}{1}.
+Scripts/Story/UstalikAlbumu.cs	Faturalar
+Scripts/Story/UstalikAlbumu.cs	Cesaret
+Scripts/Story/UstalikAlbumu.cs	komisyon +%3
+Scripts/Story/UstalikAlbumu.cs	sipariş +%3
+Scripts/Story/UstalikAlbumu.cs	Tahsilatçısız
+Scripts/Story/UstalikAlbumu.cs	Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.
+Scripts/Story/UstalikAlbumu.cs	haciz cezası −%25
+Scripts/Story/UstalikAlbumu.cs	Tefecisiz özgürlük
+Scripts/Story/UstalikAlbumu.cs	Kuruluş borcunu tefeciden hiç borç almadan bitir.
+Scripts/Story/UstalikAlbumu.cs	tefeci faizi −%20
+Scripts/Story/UstalikAlbumu.cs	Erkenci
+Scripts/Story/UstalikAlbumu.cs	Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.
+Scripts/Story/UstalikAlbumu.cs	kuruluş faturalarına +1 gün süre
+Scripts/Story/UstalikAlbumu.cs	Temiz denetim
+Scripts/Story/UstalikAlbumu.cs	Büyük Denetim'i son gününden önce, tahsilatçısız öde.
+Scripts/Story/UstalikAlbumu.cs	komisyon +%2
+Scripts/Story/UstalikAlbumu.cs	Fırtınada kusursuz
+Scripts/Story/UstalikAlbumu.cs	Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.
+Scripts/Story/UstalikAlbumu.cs	Az kişiyle çok iş
+Scripts/Story/UstalikAlbumu.cs	En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.
+Scripts/Story/UstalikAlbumu.cs	moral +3
+Scripts/Story/UstalikAlbumu.cs	Sıcak sıcak
+Scripts/Story/UstalikAlbumu.cs	En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.
+Scripts/Story/UstalikAlbumu.cs	sipariş +%2
+Scripts/Story/UstalikAlbumu.cs	Akşam yoğunluğu
+Scripts/Story/UstalikAlbumu.cs	Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.
+Scripts/Story/UstalikAlbumu.cs	Dipten zirveye
+Scripts/Story/UstalikAlbumu.cs	Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.
+Scripts/Story/UstalikAlbumu.cs	iflasta tecrübe +%10
+Scripts/Story/UstalikAlbumu.cs	Gece kuşu
+Scripts/Story/UstalikAlbumu.cs	Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.
+Scripts/Story/UstalikAlbumu.cs	sen yokken +1 saat
+Scripts/Story/UstalikAlbumu.cs	Rakibi ez
+Scripts/Story/UstalikAlbumu.cs	Bir haftayı %80 pazar payıyla kapat.
+Scripts/Story/UstalikAlbumu.cs	kurye başvurusu +%10
+Scripts/Story/UstalikAlbumu.cs	Albüm kartı: {0}
+Scripts/Story/UstalikAlbumu.cs	Kalıcı bonus: {0}.
+Scripts/Story/UstalikAlbumu.cs	{0} sayfası tamam: {1}.
+Scripts/Story/UstalikAlbumu.cs	Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).
 Scripts/Events/CityEvents.cs	Şehir: sınav dönemi başladı. Öğrenciler gündüz daha az sipariş veriyor ama gece geç saatte acıkıyorlar.
 Scripts/Events/CityEvents.cs	Şehir: sınav dönemi bitti, öğrenci siparişleri normale döndü.
 Scripts/Events/CityEvents.cs	Noel arifesi
@@ -2264,7 +2318,6 @@ Scripts/Couriers/KuryeKariyer.cs	Efsane bir kurye başvurdu: {0}. {1} Ekip > Kay
 Scripts/Couriers/KuryeKariyer.cs	Efsane koleksiyonu: {0}
 Scripts/Couriers/KuryeKariyer.cs	{0} ekibine katıldı. {1}\n\nKoleksiyonda {2}/{3} efsane var 
 Scripts/Couriers/KuryeKariyer.cs	(Ekip > Efsaneler). Koleksiyon oyunlar arası kalır.
-Scripts/Couriers/KuryeOzellik.cs	Gece kuşu
 Scripts/Couriers/KuryeOzellik.cs	Sabahçı
 Scripts/Couriers/KuryeOzellik.cs	Güler yüzlü
 Scripts/Couriers/KuryeOzellik.cs	Kestirmeci
@@ -2412,6 +2465,7 @@ Scripts/UI/MenuGates.cs	Küçük
 Scripts/UI/MenuGates.cs	Büyük
 Scripts/UI/MenuGates.cs	Çok büyük
 Scripts/UI/MenuGroups.cs	Haftalık
+Scripts/UI/MenuGroups.cs	Albüm
 Scripts/UI/MenuGroups.cs	Ekip
 Scripts/UI/MenuGroups.cs	Efsaneler
 Scripts/UI/MenuGroups.cs	İşletme
@@ -2475,7 +2529,6 @@ Scripts/UI/WorkHoursView.cs	bütün gün
 Scripts/UI/Arayuz/FpsGostergesi.cs	— FPS
 Scripts/UI/Arayuz/FpsGostergesi.cs	{0:0} FPS · en uzun kare {1:0} ms
 Scripts/UI/Arayuz/UiAgac.cs	Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır.
-Scripts/UI/Arayuz/UiAgac.cs	Faturalar
 Scripts/UI/Arayuz/UiAgac.cs	Kapat
 Scripts/UI/Arayuz/UiAgac.cs	Gelişimi kapat
 Scripts/UI/Arayuz/UiAgac.cs	En üst seviye
@@ -2543,6 +2596,14 @@ Scripts/UI/Arayuz/UiAgac.cs	 (payın %{0:0})
 Scripts/UI/Arayuz/UiAgac.cs	 · satarsan {0} tecrübe puanı
 Scripts/UI/Arayuz/UiAgac.cs	Satış için: {0}.
 Scripts/UI/Arayuz/UiAgac.cs	Şirketi sat ve yeni şehre geç — {0} tecrübe
+Scripts/UI/Arayuz/UiAlbum.cs	{0} / {1} kart açıldı.
+Scripts/UI/Arayuz/UiAlbum.cs	Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 
+Scripts/UI/Arayuz/UiAlbum.cs	küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.
+Scripts/UI/Arayuz/UiAlbum.cs	Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.
+Scripts/UI/Arayuz/UiAlbum.cs	Sayfa tamam: {0}.
+Scripts/UI/Arayuz/UiAlbum.cs	Sayfa bonusu: {0}.
+Scripts/UI/Arayuz/UiAlbum.cs	(şimdi %{0:0})
+Scripts/UI/Arayuz/UiAlbum.cs	Bonus: {0}
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencereli tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencere

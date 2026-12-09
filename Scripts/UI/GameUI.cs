@@ -13,7 +13,7 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI : MonoBehaviour
     {
-        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }
+        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler, Album }
         static string[] _BaseTabNames_d; static int _BaseTabNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] BaseTabNames => Dil.Kur(ref _BaseTabNames_d, ref _BaseTabNames_s, () => new string[] { Dil.L("Siparişler"), Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Destek"), Dil.L("Geliştirmeler"), Dil.L("Dükkanlar"), Dil.L("Ekipman"), Dil.L("Kampanyalar"), Dil.L("Finans"), Dil.L("Ayarlar"), Dil.L("Haftalık Hedefler"),
                                                   Dil.L("Müşteri Yorumları"), Dil.L("Kendi Marketin"), Dil.L("İstatistikler"), Dil.L("Analitik"), Dil.L("Başarımlar"), Dil.L("Sanal Mutfak"), "Ar-Ge",

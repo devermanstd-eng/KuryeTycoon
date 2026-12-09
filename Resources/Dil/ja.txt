@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	新しい店と契約できます。
 Başarım: {0}	実績：{0}
 Sıradaki fatura yarın geliyor	次の請求書は明日届く
 Sıradaki fatura {0} gün sonra geliyor	次の請求書は{0}日後
+Büyük Denetim	大型税務調査
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	創業時の借金完済から{0}日後に来る大型税務調査を支払う。
+kuruluş borcundan sonra	創業時の借金の後
+{0} gün sonra gelir	{0}日後に来る
+açık: {0} · son gün {1} gün sonra	未払い: {0} · 期限まで{1}日
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	まだ気を抜かないで。{0}日後に税務調査官が大型税務調査に来ます。先週の稼ぎをもとに大きな差額を指摘され、
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	支払いの猶予は1週間です。今のうちに資金を貯めておきましょう。\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	税務調査官が創業以来の帳簿をすべて調べ、大きな差額を見つけました。
+Büyük Denetim!	大型税務調査！
+Kapıda üç müfettiş var. {0} 	玄関に調査官が3人。{0}
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	支払額: {0}、{1}日以内(1日あたり約{2})。\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	遅れると、他の請求書と同じく取り立て屋と差し押さえが来ます。期限前に払えば、達人アルバムのカードを獲得。
+Denetim bitti!	調査終了！
+Müfettişler defterleri kapattı: temiz çıktın.	調査官が帳簿を閉じました。潔白です。
+Geç de olsa ödendi. Müfettişler gitti.	遅れはしたが支払い完了。調査官は帰りました。
+Cesaret	度胸
+komisyon +%3	手数料+3%
+sipariş +%3	注文+3%
+Tahsilatçısız	取り立てなし
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	取り立ての天引きも差し押さえも一度もなく、創業時の借金を完済する。
+haciz cezası −%25	差し押さえの罰金−25%
+Tefecisiz özgürlük	高利貸しいらず
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	高利貸しから一度も借りずに創業時の借金を完済する。
+tefeci faizi −%20	高利貸しの利息−20%
+Erkenci	早起き
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	創業時の請求書6枚すべてを期限の2日以上前に支払う。
+kuruluş faturalarına +1 gün süre	創業時の請求書の期限+1日
+Temiz denetim	クリーンな調査
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	大型税務調査を期限前に、取り立てなしで支払う。
+komisyon +%2	手数料+2%
+Fırtınada kusursuz	嵐でも完璧
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	嵐の日を配達80件以上、キャンセルなしで終える。
+Az kişiyle çok iş	少人数で大仕事
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	配達員8人以下(ロボット含む)で1日150件配達する。
+moral +3	士気+3
+Sıcak sıcak	アツアツ
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	配達100件以上(うち温かい料理20件以上)の日に、冷めた料理を1件も届けない。
+sipariş +%2	注文+2%
+Akşam yoğunluğu	夕食ラッシュ
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	ある晩の18:00〜21:00に60件配達し、その時間帯の注文を1件も逃さない。
+Dipten zirveye	どん底から頂点へ
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	資金がマイナスになった後、同じ周回で50 000 €に到達する。
+iflasta tecrübe +%10	倒産時の経験+10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	ある夜の22:00〜03:00に40件配達し、1件も遅れない。
+sen yokken +1 saat	不在中の収益+1時間
+Rakibi ez	ライバルを圧倒
+Bir haftayı %80 pazar payıyla kapat.	市場シェア80%で1週間を終える。
+kurye başvurusu +%10	配達員の応募+10%
+Albüm kartı: {0}	アルバムカード: {0}
+Kalıcı bonus: {0}.	永続ボーナス: {0}。
+{0} sayfası tamam: {1}.	{0}のページ完成: {1}。
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	達人アルバムの報酬: {0}カード(永続: {1})。
+Albüm	アルバム
+{0} / {1} kart açıldı.	{0} / {1}枚のカードを獲得。
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	アルバムのカードは遊んでいるだけでは手に入りません。どれも1回の周回の中で難しいことを求めます。獲得したカードは倒産しても売却しても消えず、
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	小さな永続ボーナスをくれます。ページをそろえるとページボーナスも付きます。
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	このゲームではアルバムは無効です。カードはクラシックゲームでのみ獲得できます(自動テストを除く)。
+Sayfa tamam: {0}.	ページ完成: {0}。
+Sayfa bonusu: {0}.	ページボーナス: {0}。
+(şimdi %{0:0})	(現在{0:0}%)
+Bonus: {0}	ボーナス: {0}

@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	Du kannst mit neuen Läden Verträge 
 Başarım: {0}	Erfolg: {0}
 Sıradaki fatura yarın geliyor	Nächste Rechnung kommt morgen
 Sıradaki fatura {0} gün sonra geliyor	Nächste Rechnung kommt in {0} Tagen
+Büyük Denetim	Große Betriebsprüfung
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Bezahle die Große Betriebsprüfung, die {0} Tage nach den Gründungsschulden kommt.
+kuruluş borcundan sonra	nach den Gründungsschulden
+{0} gün sonra gelir	kommt in {0} Tagen
+açık: {0} · son gün {1} gün sonra	offen: {0} · fällig in {1} Tagen
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Noch nicht aufatmen: In {0} Tagen kommen Steuerprüfer zur Großen Betriebsprüfung. Nach den Einnahmen der letzten Woche finden sie eine große Differenz 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	und du hast eine Woche, um sie zu bezahlen. Spar schon jetzt Geld an.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Die Steuerprüfer haben alle Bücher seit der Gründung durchgesehen und eine große Differenz gefunden.
+Büyük Denetim!	Große Betriebsprüfung!
+Kapıda üç müfettiş var. {0} 	Drei Prüfer stehen vor der Tür. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	Zu zahlen: {0} innerhalb von {1} Tagen (etwa {2} pro Tag).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Zahlst du zu spät, kommen wie bei jeder Rechnung Eintreiber und Pfändung. Zahl vor dem Fälligkeitstag: Du gewinnst eine Karte für das Meisteralbum.
+Denetim bitti!	Prüfung beendet!
+Müfettişler defterleri kapattı: temiz çıktın.	Die Prüfer haben die Bücher geschlossen: Du bist sauber.
+Geç de olsa ödendi. Müfettişler gitti.	Bezahlt, wenn auch spät. Die Prüfer sind weg.
+Cesaret	Mut
+komisyon +%3	Provision +3 %
+sipariş +%3	Bestellungen +3 %
+Tahsilatçısız	Ohne Eintreiber
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Tilge die Gründungsschulden ohne jeden Eintreiberabzug und ohne Pfändung.
+haciz cezası −%25	Pfändungsstrafe −25 %
+Tefecisiz özgürlük	Ohne Kredithai
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Tilge die Gründungsschulden, ohne je beim Kredithai zu leihen.
+tefeci faizi −%20	Kredithai-Zinsen −20 %
+Erkenci	Frühzahler
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Bezahle alle sechs Gründungsrechnungen mindestens 2 Tage vor dem Fälligkeitstag.
+kuruluş faturalarına +1 gün süre	+1 Tag Frist für Gründungsrechnungen
+Temiz denetim	Saubere Prüfung
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Bezahle die Große Betriebsprüfung vor dem Fälligkeitstag, ohne Eintreiber.
+komisyon +%2	Provision +2 %
+Fırtınada kusursuz	Makellos im Sturm
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Beende einen Sturmtag mit mindestens 80 Lieferungen und ohne Stornierung.
+Az kişiyle çok iş	Wenige Hände, viel Arbeit
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Schaffe 150 Lieferungen an einem Tag mit höchstens 8 Kurieren (Roboter mitgezählt).
+moral +3	Moral +3
+Sıcak sıcak	Ofenheiß
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	An einem Tag mit mindestens 100 Lieferungen (mindestens 20 warmes Essen) kommt kein Essen kalt an.
+sipariş +%2	Bestellungen +2 %
+Akşam yoğunluğu	Abendansturm
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Schaffe an einem Abend zwischen 18:00 und 21:00 60 Lieferungen, ohne dass in diesen Stunden eine Bestellung verloren geht.
+Dipten zirveye	Vom Tiefpunkt nach oben
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Lass die Kasse ins Minus fallen und erreiche im selben Durchlauf 50 000 €.
+iflasta tecrübe +%10	Erfahrung bei Insolvenz +10 %
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Schaffe in einer Nacht zwischen 22:00 und 03:00 40 Lieferungen, keine davon verspätet.
+sen yokken +1 saat	+1 Std. Abwesenheitsverdienst
+Rakibi ez	Den Rivalen zerlegen
+Bir haftayı %80 pazar payıyla kapat.	Schließe eine Woche mit 80 % Marktanteil ab.
+kurye başvurusu +%10	Kurieranmeldungen +10 %
+Albüm kartı: {0}	Albumkarte: {0}
+Kalıcı bonus: {0}.	Dauerhafter Bonus: {0}.
+{0} sayfası tamam: {1}.	Seite {0} vollständig: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Belohnung im Meisteralbum: Karte {0} (dauerhaft: {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} Karten freigeschaltet.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Albumkarten kommen nicht einfach durchs Spielen: Jede verlangt etwas Schweres in einem einzigen Durchlauf. Eine freigeschaltete Karte bleibt bei Insolvenz und Verkauf erhalten, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	gibt einen kleinen dauerhaften Bonus, und eine vollständige Seite bringt einen Seitenbonus.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	Das Album ist in diesem Spiel nicht aktiv: Karten werden nur im klassischen Spiel freigeschaltet (außerhalb automatischer Tests).
+Sayfa tamam: {0}.	Seite vollständig: {0}.
+Sayfa bonusu: {0}.	Seitenbonus: {0}.
+(şimdi %{0:0})	(jetzt {0:0} %)
+Bonus: {0}	Bonus: {0}

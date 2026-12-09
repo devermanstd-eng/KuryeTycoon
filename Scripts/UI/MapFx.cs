@@ -39,6 +39,7 @@ namespace KuryeTycoon
             int p = o.Profit;
             bool buyuk = Kutlama.Teslim(o, late);   // seri sayacı; ortalamanın 3 katı kâr altın renkte uçar
             Birlestir(o.customerTile, p < 0 ? 3 : buyuk ? 2 : 1, p, p < 0 ? Bad : buyuk ? Altin : Good);
+            UstalikAlbumu.Teslim(o, late);   // u184: albüm kartlarının günlük ve saatlik izleri
             GameSounds.Play(Sfx.Teslimat);
         }
 
@@ -46,6 +47,7 @@ namespace KuryeTycoon
         {
             if (o == null) return;
             Birlestir(o.customerTile, 4, 0, Bad);
+            UstalikAlbumu.Iptal(o);
             Kutlama.Iptal(o);   // seriyi bozar
         }
 

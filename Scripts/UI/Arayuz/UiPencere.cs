@@ -158,6 +158,7 @@ namespace KuryeTycoon
             UiSekmeEkle(Tab.Istatistik, new UiIstatistik());
             UiSekmeEkle(Tab.Analitik, new UiAnalitik());
             UiSekmeEkle(Tab.Basarimlar, new UiBasarimlar());
+            UiSekmeEkle(Tab.Album, new UiAlbum());   // u184
             UiSekmeEkle(Tab.Mutfak, new UiMutfak());
             UiSekmeEkle(Tab.Bolgeler, new UiBolgeler());
             UiSekmeEkle(Tab.Efsaneler, new UiEfsaneler());

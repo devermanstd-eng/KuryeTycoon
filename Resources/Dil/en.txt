@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	You can sign contracts with new shops
 Başarım: {0}	Achievement: {0}
 Sıradaki fatura yarın geliyor	Next bill arrives tomorrow
 Sıradaki fatura {0} gün sonra geliyor	Next bill arrives in {0} days
+Büyük Denetim	Big Audit
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Pay the Big Audit that arrives {0} days after the startup debt.
+kuruluş borcundan sonra	after the startup debt
+{0} gün sonra gelir	arrives in {0} days
+açık: {0} · son gün {1} gün sonra	open: {0} · due in {1} days
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Don't relax yet: tax inspectors will come for a Big Audit in {0} days. They'll find a large difference based on last week's earnings 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	and you'll have one week to pay it. Start saving cash now.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Tax inspectors went through every ledger since the founding and found a large difference.
+Büyük Denetim!	Big Audit!
+Kapıda üç müfettiş var. {0} 	Three inspectors are at the door. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	You must pay: {0} within {1} days (about {2} per day).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Pay late and the collector and bailiffs come, like any bill. Pay before the due date: you win a card for the Mastery album.
+Denetim bitti!	Audit over!
+Müfettişler defterleri kapattı: temiz çıktın.	The inspectors closed the books: you came out clean.
+Geç de olsa ödendi. Müfettişler gitti.	Paid, if late. The inspectors are gone.
+Cesaret	Nerve
+komisyon +%3	commission +3%
+sipariş +%3	orders +3%
+Tahsilatçısız	No Collector
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Pay off the startup debt without any collector cut or bailiffs.
+haciz cezası −%25	bailiff penalty −25%
+Tefecisiz özgürlük	Loan-Shark-Free
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Pay off the startup debt without ever borrowing from the loan shark.
+tefeci faizi −%20	loan shark interest −20%
+Erkenci	Early Bird Payer
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Pay all six startup bills at least 2 days before their due date.
+kuruluş faturalarına +1 gün süre	+1 day to pay startup bills
+Temiz denetim	Clean Audit
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Pay the Big Audit before its due date, with no collector.
+komisyon +%2	commission +2%
+Fırtınada kusursuz	Flawless in the Storm
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Finish a stormy day with at least 80 deliveries and no cancellations.
+Az kişiyle çok iş	Few Hands, Big Work
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Make 150 deliveries in one day with at most 8 couriers (robots included).
+moral +3	morale +3
+Sıcak sıcak	Piping Hot
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	On a day with at least 100 deliveries (at least 20 hot food), no food arrives cold.
+sipariş +%2	orders +2%
+Akşam yoğunluğu	Evening Rush
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Make 60 deliveries between 18:00 and 21:00 one evening, with no orders missed in those hours.
+Dipten zirveye	Rock Bottom to the Top
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Let your cash go negative, then reach €50,000 in the same run.
+iflasta tecrübe +%10	experience on bankruptcy +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Make 40 deliveries between 22:00 and 03:00 one night, none of them late.
+sen yokken +1 saat	+1 hour away earnings
+Rakibi ez	Crush the Rival
+Bir haftayı %80 pazar payıyla kapat.	Close a week with 80% market share.
+kurye başvurusu +%10	courier sign-ups +10%
+Albüm kartı: {0}	Album card: {0}
+Kalıcı bonus: {0}.	Permanent bonus: {0}.
+{0} sayfası tamam: {1}.	{0} page complete: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Mastery album reward: {0} card (permanent: {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} cards unlocked.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Album cards don't come just from playing: each one asks for something hard within a single run. An unlocked card survives bankruptcy and selling, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	gives a small permanent bonus, and completing a page adds a page bonus.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	The album isn't active in this game: cards unlock only in a Classic game (outside automatic tests).
+Sayfa tamam: {0}.	Page complete: {0}.
+Sayfa bonusu: {0}.	Page bonus: {0}.
+(şimdi %{0:0})	(now {0:0}%)
+Bonus: {0}	Bonus: {0}
