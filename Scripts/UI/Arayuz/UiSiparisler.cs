@@ -53,7 +53,7 @@ namespace KuryeTycoon
             }
 
             class YoldaSatir { public VisualElement kok, simge; public Label yazi; }
-            class SonSatir { public VisualElement kok; public Label yazi; }
+            class SonSatir { public VisualElement kok; public Label baslik, yazi, kar; }
 
             protected override void Kur()
             {
@@ -148,20 +148,27 @@ namespace KuryeTycoon
 
                 sonBaslik = U.Bolum(kok, Dil.L("SON TESLİMATLAR"));
                 sonKap = U.El(kok, "kolon");
+                // u174: son teslimatlar küçük kartlar: solda sipariş ve dükkan, altında kurye / mesafe / puan / etiket; sağda kâr
                 son = new U.Liste<int, Order, SonSatir>(sonKap, o => o.id, o =>
                 {
                     var s = new SonSatir();
-                    s.kok = U.Gecirgen(null, "satir");
-                    s.kok.style.minHeight = 20;
-                    s.yazi = U.Yazi(s.kok, "", "kucuk", "soluk", "tek-satir", "esnek");
+                    s.kok = U.Gecirgen(null, "son-kart");
+                    var sol = U.Gecirgen(s.kok, "kolon", "esnek");
+                    s.baslik = U.Kalin(sol, "", "son-baslik", "tek-satir");
+                    s.yazi = U.Yazi(sol, "", "son-alt", "tek-satir");
+                    s.kar = U.Kalin(s.kok, "", "son-kar");
                     return s;
                 }, s => s.kok, (s, o) =>
                 {
-                    string kim = o.courier != null ? o.courier.ShortName : o.robot ? "robot" : "-";
+                    string kim = o.courier != null ? o.courier.ShortName : o.robot ? Dil.L("robot") : "—";
                     string ek = o.keptByCourier ? Dil.L(" · müşteriye ulaşılamadı") : o.deliveredCold ? " · " + SicakYemek.Etiket(o) : o.dolap ? Dil.L(" · dolaba") : o.batched ? Dil.L(" · toplu") : "";
                     string yildiz = o.keptByCourier ? Dil.L("puan yok") : $"★{o.rating:0.0}";
-                    U.Metin(s.yazi, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name} → {kim} · {GameData.KmText(o.distance)} · {yildiz} · kâr {Ft(o.Profit)}{ek}");
-                    U.Renk(s.yazi, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.Soluk);
+                    U.Metin(s.baslik, (o.ozelTur >= 0 ? $"★ {OzelSiparisler.Adlar[o.ozelTur]} · " : "") + $"#{o.id} {o.shop.Name}");
+                    U.Metin(s.yazi, $"→ {kim} · {GameData.KmText(o.distance)} · {yildiz}{ek}");
+                    U.Metin(s.kar, (o.Profit >= 0 ? "+" : "") + Ft(o.Profit));
+                    U.Renk(s.kar, o.Profit >= 0 ? U.Iyi : U.Kotu);
+                    U.Renk(s.baslik, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.YaziRengi);
+                    U.Renk(s.yazi, o.keptByCourier || o.deliveredCold ? U.Uyari : U.Soluk);
                 });
             }
 

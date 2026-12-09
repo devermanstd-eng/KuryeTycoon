@@ -382,7 +382,7 @@ namespace KuryeTycoon
             }
             bool kuryeVar = !string.IsNullOrEmpty(v.gununKuryesi);
             MasaKaro(karolar, Icons.Kind.Couriers, Dil.L("GÜNÜN KURYESİ"), kuryeVar ? v.gununKuryesi : "—",
-                     kuryeVar ? v.gununKuryesiPaket + " paket" : Dil.L("Bugün teslimat yok")).AddToClassList("genis");
+                     kuryeVar ? Dil.F("{0} paket", v.gununKuryesiPaket) : Dil.L("Bugün teslimat yok")).AddToClassList("genis");
 
             // Orta: kazanç dökümü ve kasa
             var ikili = U.Gecirgen(govde, "masa-ikili");
@@ -390,7 +390,7 @@ namespace KuryeTycoon
             U.Kalin(dokum, Dil.L("KAZANÇ DÖKÜMÜ"), "masa-etiket");
             MasaSatir(dokum, Dil.L("Gelir"), Ft(v.gelir));
             var cipler = U.Gecirgen(dokum, "masa-cipler");
-            MasaCip(cipler, Icons.Kind.Shops, "komisyon", v.komisyon);
+            MasaCip(cipler, Icons.Kind.Shops, Dil.L("komisyon"), v.komisyon);
             MasaCip(cipler, Icons.Kind.Orders, Dil.L("teslimat ücreti"), v.ucret);
             if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, Dil.L("diğer"), v.digerGelir);
             MasaSatir(dokum, Dil.L("Gider"), (v.gider > 0 ? "−" : "") + Ft(v.gider));

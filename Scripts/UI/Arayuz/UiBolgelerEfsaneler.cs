@@ -114,7 +114,7 @@ namespace KuryeTycoon
                 int lv = FiloMerkezi.Seviye(bolge);
                 string kilit = FiloMerkezi.Kilit(bolge);
                 long bedel = FiloMerkezi.Bedel;
-                y.KV(Dil.L("Filo merkezi"), lv > 0 ? Dil.F("{0}. seviye · +{1} kurye hesabı · kira {2}/gün", lv, lv * FiloMerkezi.HesapPerSeviye, Ft(lv * FiloMerkezi.SeviyeGunlukGider)) : "yok");
+                y.KV(Dil.L("Filo merkezi"), lv > 0 ? Dil.F("{0}. seviye · +{1} kurye hesabı · kira {2}/gün", lv, lv * FiloMerkezi.HesapPerSeviye, Ft(lv * FiloMerkezi.SeviyeGunlukGider)) : Dil.L("yok"));
                 if (kilit.Length > 0) { y.Kucuk(Dil.F("Filo merkezi için {0}.", kilit)); return; }
                 int bb = bolge;
                 y.Dugme(lv > 0 ? Dil.F("Filo merkezini büyüt (+{0} hesap) — {1}", FiloMerkezi.HesapPerSeviye, Ft(bedel)) : Dil.F("Filo merkezi kur (+{0} hesap) — {1}", FiloMerkezi.HesapPerSeviye, Ft(bedel)),

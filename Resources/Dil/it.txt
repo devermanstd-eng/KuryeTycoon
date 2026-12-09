@@ -6619,3 +6619,10 @@ YAZI!	TESTA!
 +{0} · tıkla: devam	+{0} · clic: continua
 TURA…	CROCE...
 −{0} · tıkla: devam	−{0} · clic: continua
+Para ve büyüme	Denaro e crescita
+Kalite	Qualità
+Şirket ve şehirler	Azienda e città
+yok	nessuno
+robot	robot
+komisyon	commissione
+{0}/ay	{0}/mese

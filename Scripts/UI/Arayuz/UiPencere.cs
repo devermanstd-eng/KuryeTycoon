@@ -219,6 +219,7 @@ namespace KuryeTycoon
                 bool sec = so.t == tab;
                 int rozet = BadgeOf(so.t);
                 U.Metin(so.l, so.ad + (rozet > 0 ? $" ({rozet})" : ""));
+                U.Sinif(so.l, "secili", sec);   // u174: oyunsu görünümde seçili sekme kabarık değil, basılı durur (HudV2.uss)
                 if (sec) { U.Zemin(so.l, UITheme.Accent); U.Renk(so.l, UITheme.AccentText); }
                 else { ZeminSil(so.l); RenkSil(so.l); }
                 U.Goster(so.yeni, !sec && newTabs.Contains(so.t));

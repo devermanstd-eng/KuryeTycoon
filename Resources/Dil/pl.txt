@@ -6619,3 +6619,10 @@ YAZI!	ORZEŁ!
 +{0} · tıkla: devam	+{0} · kliknij: dalej
 TURA…	RESZKA...
 −{0} · tıkla: devam	−{0} · kliknij: dalej
+Para ve büyüme	Pieniądze i rozwój
+Kalite	Jakość
+Şirket ve şehirler	Firma i miasta
+yok	brak
+robot	robot
+komisyon	prowizja
+{0}/ay	{0}/mies.

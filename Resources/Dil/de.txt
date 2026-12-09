@@ -6619,3 +6619,10 @@ YAZI!	KOPF!
 +{0} · tıkla: devam	+{0} · klicken: weiter
 TURA…	ZAHL …
 −{0} · tıkla: devam	−{0} · klicken: weiter
+Para ve büyüme	Geld und Wachstum
+Kalite	Qualität
+Şirket ve şehirler	Firma und Städte
+yok	keine
+robot	Roboter
+komisyon	Provision
+{0}/ay	{0}/Monat

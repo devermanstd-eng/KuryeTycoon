@@ -6619,3 +6619,10 @@ YAZI!	كتابة!
 +{0} · tıkla: devam	+{0} · انقر للمتابعة
 TURA…	صورة...
 −{0} · tıkla: devam	−{0} · انقر للمتابعة
+Para ve büyüme	المال والنمو
+Kalite	الجودة
+Şirket ve şehirler	الشركة والمدن
+yok	لا يوجد
+robot	روبوت
+komisyon	العمولة
+{0}/ay	{0}/شهر
