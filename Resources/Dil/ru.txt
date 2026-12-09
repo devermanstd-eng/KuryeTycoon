@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Бонус страницы: {0}.
 (şimdi %{0:0})	(сейчас {0:0}%)
 Bonus: {0}	Бонус: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Новый рубеж: теперь город вас знает. Заказы идут в полную силу.
+Bu döngüde bozuldu: tahsilatçı geldi.	Провалено в этом цикле: пришёл коллектор.
+Bu döngüde bozuldu: tefeciden borç alındı.	Провалено в этом цикле: занял у ростовщика.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Провалено в этом цикле: счёт не оплачен досрочно.
+Bugün {0}/80 teslimat	Сегодня {0}/80 доставок
+iptal oldu	отменён
+fırtına yok	без бури
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Сегодня {0}/150 доставок · {1} курьеров (макс. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Сегодня {0}/100 доставок · {1}/20 горячих
+soğuk gitti	остыл
+Akşam teslimatı {0}/60	Вечерние доставки {0}/60
+sipariş kaçtı	заказ упущен
+Kasa bu döngüde henüz eksiye düşmedi	Касса в этом цикле ещё не уходила в минус
+Kasa {0} / {1}	Касса {0} / {1}
+Gece teslimatı {0}/40	Ночные доставки {0}/40
+geç kalan var	кто-то опоздал
+Geçen hafta pazar payı %{0:0} / %80	Доля рынка на прошлой неделе {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Счёт за открытие {0}/{1}
+Bu döngüde denetim geç ödendi.	В этом цикле проверка оплачена с опозданием.
+Büyük Denetim bekleniyor	Ожидается Большая проверка
+Önce kuruluş borcu bitmeli	Сначала погасите долг за открытие
+Kazanıldı: duvarda asılı.	Получено: висит на стене.
+Henüz kazanılmadı.	Ещё не получено.
+Seviye {0} / {1}	Уровень {0} / {1}
+Ödül duvarı ({0} yeni)	Стена наград ({0} новых)
+Ödül duvarı	Стена наград
+Ödül duvarı · {0}. yuva	Стена наград · слот {0}
+ödül duvarı	стена наград

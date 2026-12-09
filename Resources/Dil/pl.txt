@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Bonus strony: {0}.
 (şimdi %{0:0})	(teraz {0:0}%)
 Bonus: {0}	Bonus: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Kamień milowy: miasto już cię zna. Zamówienia płyną pełną parą.
+Bu döngüde bozuldu: tahsilatçı geldi.	Przepadło w tym cyklu: przyszedł windykator.
+Bu döngüde bozuldu: tefeciden borç alındı.	Przepadło w tym cyklu: pożyczka od lichwiarza.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Przepadło w tym cyklu: rachunek nie został opłacony wcześniej.
+Bugün {0}/80 teslimat	Dziś {0}/80 dostaw
+iptal oldu	anulowane
+fırtına yok	bez burzy
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Dziś {0}/150 dostaw · {1} kurierów (maks. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Dziś {0}/100 dostaw · {1}/20 gorących
+soğuk gitti	wystygło
+Akşam teslimatı {0}/60	Dostawy wieczorne {0}/60
+sipariş kaçtı	zamówienie przepadło
+Kasa bu döngüde henüz eksiye düşmedi	Kasa w tym cyklu jeszcze nie spadła poniżej zera
+Kasa {0} / {1}	Kasa {0} / {1}
+Gece teslimatı {0}/40	Dostawy nocne {0}/40
+geç kalan var	ktoś się spóźnił
+Geçen hafta pazar payı %{0:0} / %80	Udział w rynku w zeszłym tygodniu {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Rachunek założycielski {0}/{1}
+Bu döngüde denetim geç ödendi.	Kontrolę opłacono w tym cyklu za późno.
+Büyük Denetim bekleniyor	Czekamy na Wielką Kontrolę
+Önce kuruluş borcu bitmeli	Najpierw spłać dług założycielski
+Kazanıldı: duvarda asılı.	Zdobyte: wisi na ścianie.
+Henüz kazanılmadı.	Jeszcze niezdobyte.
+Seviye {0} / {1}	Poziom {0} / {1}
+Ödül duvarı ({0} yeni)	Ściana nagród ({0} nowe)
+Ödül duvarı	Ściana nagród
+Ödül duvarı · {0}. yuva	Ściana nagród · slot {0}
+ödül duvarı	ściana nagród

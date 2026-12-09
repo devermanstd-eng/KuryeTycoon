@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	页面加成: {0}。
 (şimdi %{0:0})	(当前 {0:0}%)
 Bonus: {0}	加成: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	里程碑: 全城都认识你了。订单正全速涌来。
+Bu döngüde bozuldu: tahsilatçı geldi.	本轮已失败：催收员来了。
+Bu döngüde bozuldu: tefeciden borç alındı.	本轮已失败：向高利贷借了钱。
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	本轮已失败：有账单没有提前支付。
+Bugün {0}/80 teslimat	今日 {0}/80 单
+iptal oldu	已取消
+fırtına yok	无暴风
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	今日 {0}/150 单 · {1} 名骑手（最多 8）
+Bugün {0}/100 teslimat · {1}/20 sıcak	今日 {0}/100 单 · 热餐 {1}/20
+soğuk gitti	变凉了
+Akşam teslimatı {0}/60	傍晚配送 {0}/60
+sipariş kaçtı	漏单
+Kasa bu döngüde henüz eksiye düşmedi	本轮资金尚未变为负数
+Kasa {0} / {1}	资金 {0} / {1}
+Gece teslimatı {0}/40	夜间配送 {0}/40
+geç kalan var	有人迟到
+Geçen hafta pazar payı %{0:0} / %80	上周市场份额 {0:0}% / 80%
+Kuruluş faturası {0}/{1}	开业账单 {0}/{1}
+Bu döngüde denetim geç ödendi.	本轮审计付款逾期。
+Büyük Denetim bekleniyor	等待大审计
+Önce kuruluş borcu bitmeli	先还清开业债务
+Kazanıldı: duvarda asılı.	已获得：挂在墙上。
+Henüz kazanılmadı.	尚未获得。
+Seviye {0} / {1}	等级 {0} / {1}
+Ödül duvarı ({0} yeni)	荣誉墙（{0} 个新）
+Ödül duvarı	荣誉墙
+Ödül duvarı · {0}. yuva	荣誉墙 · 第 {0} 档
+ödül duvarı	荣誉墙

@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Bonus de page : {0}.
 (şimdi %{0:0})	(actuellement {0:0} %)
 Bonus: {0}	Bonus : {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Étape clé : la ville te connaît maintenant. Les commandes arrivent à plein régime.
+Bu döngüde bozuldu: tahsilatçı geldi.	Perdu ce cycle : le recouvreur est venu.
+Bu döngüde bozuldu: tefeciden borç alındı.	Perdu ce cycle : emprunt chez l'usurier.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Perdu ce cycle : une facture n'a pas été payée en avance.
+Bugün {0}/80 teslimat	Aujourd'hui {0}/80 livraisons
+iptal oldu	annulé
+fırtına yok	pas de tempête
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Aujourd'hui {0}/150 livraisons · {1} coursiers (8 max)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Aujourd'hui {0}/100 livraisons · {1}/20 chaudes
+soğuk gitti	refroidi
+Akşam teslimatı {0}/60	Livraisons du soir {0}/60
+sipariş kaçtı	commande manquée
+Kasa bu döngüde henüz eksiye düşmedi	La caisse n'est pas encore passée dans le rouge ce cycle
+Kasa {0} / {1}	Caisse {0} / {1}
+Gece teslimatı {0}/40	Livraisons de nuit {0}/40
+geç kalan var	quelqu'un était en retard
+Geçen hafta pazar payı %{0:0} / %80	Part de marché la semaine dernière {0:0} % / 80 %
+Kuruluş faturası {0}/{1}	Facture de création {0}/{1}
+Bu döngüde denetim geç ödendi.	Le contrôle a été payé en retard ce cycle.
+Büyük Denetim bekleniyor	En attente du Grand Contrôle
+Önce kuruluş borcu bitmeli	Rembourse d'abord la dette de création
+Kazanıldı: duvarda asılı.	Obtenu : accroché au mur.
+Henüz kazanılmadı.	Pas encore obtenu.
+Seviye {0} / {1}	Niveau {0} / {1}
+Ödül duvarı ({0} yeni)	Mur des trophées ({0} nouveaux)
+Ödül duvarı	Mur des trophées
+Ödül duvarı · {0}. yuva	Mur des trophées · emplacement {0}
+ödül duvarı	mur des trophées

@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Bônus de página: {0}.
 (şimdi %{0:0})	(agora {0:0}%)
 Bonus: {0}	Bônus: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Marco: a cidade já conhece você. Os pedidos estão chegando a todo vapor.
+Bu döngüde bozuldu: tahsilatçı geldi.	Perdido neste ciclo: o cobrador veio.
+Bu döngüde bozuldu: tefeciden borç alındı.	Perdido neste ciclo: pediu ao agiota.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Perdido neste ciclo: uma conta não foi paga antes.
+Bugün {0}/80 teslimat	Hoje {0}/80 entregas
+iptal oldu	cancelado
+fırtına yok	sem tempestade
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Hoje {0}/150 entregas · {1} entregadores (máx. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Hoje {0}/100 entregas · {1}/20 quentes
+soğuk gitti	esfriou
+Akşam teslimatı {0}/60	Entregas da noite {0}/60
+sipariş kaçtı	pedido perdido
+Kasa bu döngüde henüz eksiye düşmedi	O caixa ainda não ficou negativo neste ciclo
+Kasa {0} / {1}	Caixa {0} / {1}
+Gece teslimatı {0}/40	Entregas noturnas {0}/40
+geç kalan var	alguém se atrasou
+Geçen hafta pazar payı %{0:0} / %80	Participação de mercado na semana passada {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Conta de abertura {0}/{1}
+Bu döngüde denetim geç ödendi.	A auditoria foi paga com atraso neste ciclo.
+Büyük Denetim bekleniyor	Aguardando a Grande Auditoria
+Önce kuruluş borcu bitmeli	Primeiro quite a dívida de abertura
+Kazanıldı: duvarda asılı.	Conquistado: pendurado na parede.
+Henüz kazanılmadı.	Ainda não conquistado.
+Seviye {0} / {1}	Nível {0} / {1}
+Ödül duvarı ({0} yeni)	Mural de prêmios ({0} novos)
+Ödül duvarı	Mural de prêmios
+Ödül duvarı · {0}. yuva	Mural de prêmios · espaço {0}
+ödül duvarı	mural de prêmios

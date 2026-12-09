@@ -1562,34 +1562,54 @@ Scripts/Story/UstalikAlbumu.cs	sipariş +%3
 Scripts/Story/UstalikAlbumu.cs	Tahsilatçısız
 Scripts/Story/UstalikAlbumu.cs	Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.
 Scripts/Story/UstalikAlbumu.cs	haciz cezası −%25
+Scripts/Story/UstalikAlbumu.cs	Bu döngüde bozuldu: tahsilatçı geldi.
 Scripts/Story/UstalikAlbumu.cs	Tefecisiz özgürlük
 Scripts/Story/UstalikAlbumu.cs	Kuruluş borcunu tefeciden hiç borç almadan bitir.
 Scripts/Story/UstalikAlbumu.cs	tefeci faizi −%20
+Scripts/Story/UstalikAlbumu.cs	Bu döngüde bozuldu: tefeciden borç alındı.
 Scripts/Story/UstalikAlbumu.cs	Erkenci
 Scripts/Story/UstalikAlbumu.cs	Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.
 Scripts/Story/UstalikAlbumu.cs	kuruluş faturalarına +1 gün süre
+Scripts/Story/UstalikAlbumu.cs	Bu döngüde bozuldu: bir fatura erken ödenmedi.
 Scripts/Story/UstalikAlbumu.cs	Temiz denetim
 Scripts/Story/UstalikAlbumu.cs	Büyük Denetim'i son gününden önce, tahsilatçısız öde.
 Scripts/Story/UstalikAlbumu.cs	komisyon +%2
 Scripts/Story/UstalikAlbumu.cs	Fırtınada kusursuz
 Scripts/Story/UstalikAlbumu.cs	Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.
+Scripts/Story/UstalikAlbumu.cs	Bugün {0}/80 teslimat
+Scripts/Story/UstalikAlbumu.cs	iptal oldu
+Scripts/Story/UstalikAlbumu.cs	fırtına yok
 Scripts/Story/UstalikAlbumu.cs	Az kişiyle çok iş
 Scripts/Story/UstalikAlbumu.cs	En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.
 Scripts/Story/UstalikAlbumu.cs	moral +3
+Scripts/Story/UstalikAlbumu.cs	Bugün {0}/150 teslimat · {1} kurye (en çok 8)
 Scripts/Story/UstalikAlbumu.cs	Sıcak sıcak
 Scripts/Story/UstalikAlbumu.cs	En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.
 Scripts/Story/UstalikAlbumu.cs	sipariş +%2
+Scripts/Story/UstalikAlbumu.cs	Bugün {0}/100 teslimat · {1}/20 sıcak
+Scripts/Story/UstalikAlbumu.cs	soğuk gitti
 Scripts/Story/UstalikAlbumu.cs	Akşam yoğunluğu
 Scripts/Story/UstalikAlbumu.cs	Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.
+Scripts/Story/UstalikAlbumu.cs	Akşam teslimatı {0}/60
+Scripts/Story/UstalikAlbumu.cs	sipariş kaçtı
 Scripts/Story/UstalikAlbumu.cs	Dipten zirveye
 Scripts/Story/UstalikAlbumu.cs	Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.
 Scripts/Story/UstalikAlbumu.cs	iflasta tecrübe +%10
+Scripts/Story/UstalikAlbumu.cs	Kasa bu döngüde henüz eksiye düşmedi
+Scripts/Story/UstalikAlbumu.cs	Kasa {0} / {1}
 Scripts/Story/UstalikAlbumu.cs	Gece kuşu
 Scripts/Story/UstalikAlbumu.cs	Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.
 Scripts/Story/UstalikAlbumu.cs	sen yokken +1 saat
+Scripts/Story/UstalikAlbumu.cs	Gece teslimatı {0}/40
+Scripts/Story/UstalikAlbumu.cs	geç kalan var
 Scripts/Story/UstalikAlbumu.cs	Rakibi ez
 Scripts/Story/UstalikAlbumu.cs	Bir haftayı %80 pazar payıyla kapat.
 Scripts/Story/UstalikAlbumu.cs	kurye başvurusu +%10
+Scripts/Story/UstalikAlbumu.cs	Geçen hafta pazar payı %{0:0} / %80
+Scripts/Story/UstalikAlbumu.cs	Kuruluş faturası {0}/{1}
+Scripts/Story/UstalikAlbumu.cs	Bu döngüde denetim geç ödendi.
+Scripts/Story/UstalikAlbumu.cs	Büyük Denetim bekleniyor
+Scripts/Story/UstalikAlbumu.cs	Önce kuruluş borcu bitmeli
 Scripts/Story/UstalikAlbumu.cs	Albüm kartı: {0}
 Scripts/Story/UstalikAlbumu.cs	Kalıcı bonus: {0}.
 Scripts/Story/UstalikAlbumu.cs	{0} sayfası tamam: {1}.
@@ -2466,7 +2486,6 @@ Scripts/UI/MenuGates.cs	Küçük
 Scripts/UI/MenuGates.cs	Büyük
 Scripts/UI/MenuGates.cs	Çok büyük
 Scripts/UI/MenuGroups.cs	Haftalık
-Scripts/UI/MenuGroups.cs	Albüm
 Scripts/UI/MenuGroups.cs	Ekip
 Scripts/UI/MenuGroups.cs	Efsaneler
 Scripts/UI/MenuGroups.cs	İşletme
@@ -2597,6 +2616,11 @@ Scripts/UI/Arayuz/UiAgac.cs	 (payın %{0:0})
 Scripts/UI/Arayuz/UiAgac.cs	 · satarsan {0} tecrübe puanı
 Scripts/UI/Arayuz/UiAgac.cs	Satış için: {0}.
 Scripts/UI/Arayuz/UiAgac.cs	Şirketi sat ve yeni şehre geç — {0} tecrübe
+Scripts/UI/Arayuz/UiAlbum.cs	Ödül duvarı ({0} yeni)
+Scripts/UI/Arayuz/UiAlbum.cs	Ödül duvarı
+Scripts/UI/Arayuz/UiAlbum.cs	← Geri
+Scripts/UI/Arayuz/UiAlbum.cs	Geri dön (Esc)
+Scripts/UI/Arayuz/UiAlbum.cs	Ödül duvarı · {0}. yuva
 Scripts/UI/Arayuz/UiAlbum.cs	{0} / {1} kart açıldı.
 Scripts/UI/Arayuz/UiAlbum.cs	Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 
 Scripts/UI/Arayuz/UiAlbum.cs	küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.
@@ -2604,6 +2628,8 @@ Scripts/UI/Arayuz/UiAlbum.cs	Bu oyunda albüm işlemiyor: kartlar yalnız Klasik
 Scripts/UI/Arayuz/UiAlbum.cs	Sayfa tamam: {0}.
 Scripts/UI/Arayuz/UiAlbum.cs	Sayfa bonusu: {0}.
 Scripts/UI/Arayuz/UiAlbum.cs	(şimdi %{0:0})
+Scripts/UI/Arayuz/UiAlbum.cs	Kazanıldı: duvarda asılı.
+Scripts/UI/Arayuz/UiAlbum.cs	Henüz kazanılmadı.
 Scripts/UI/Arayuz/UiAlbum.cs	Bonus: {0}
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencereli tam ekran
@@ -3806,6 +3832,7 @@ Scripts/UI/Arayuz/UiKok.cs	kurye telefonu
 Scripts/UI/Arayuz/UiKok.cs	bina kartı
 Scripts/UI/Arayuz/UiKok.cs	büyük kurye kartı
 Scripts/UI/Arayuz/UiKok.cs	olay kartı / menü / onay
+Scripts/UI/Arayuz/UiKok.cs	ödül duvarı
 Scripts/UI/Arayuz/UiKurulum.cs	Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Hızlı teslimat puanını ve pazar payını büyütür.
 Scripts/UI/Arayuz/UiKurulum.cs	Gelirin: dükkan komisyonu ve teslimat ücreti. Giderin: kurye hakedişi, ekipman, geliştirmeler, personel.
 Scripts/UI/Arayuz/UiKurulum.cs	Kuryeler serbest çalışır: saatte iyi kazanırsa mutlu olur, uzun günler biriktikçe yorulur. Çok kurye alırsan iş başına düşen kazanç azalır.
@@ -4134,7 +4161,6 @@ Scripts/UI/Arayuz/UiMasa.cs	sıfır
 Scripts/UI/Arayuz/UiMasa.cs	1. faturadan
 Scripts/UI/Arayuz/UiMasa.cs	Sırada tecrübe panosu: puanlarını rozetlere ve marka geliştirmelerine harca, sonra yeni şirketi tek tıkla kur.
 Scripts/UI/Arayuz/UiMasa.cs	Sırada yeni şirket: aynı ad ve renklerle tek tıkla kurabilirsin.
-Scripts/UI/Arayuz/UiMasa.cs	← Geri
 Scripts/UI/Arayuz/UiMasa.cs	Tecrübe panosuna geç
 Scripts/UI/Arayuz/UiMasa.cs	ana menüye dönmeden
 Scripts/UI/Arayuz/UiMasa.cs	Adı ve rengi değiştir
@@ -4222,18 +4248,18 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	 · özgürlüğe ulaştın
 Scripts/UI/Arayuz/UiRozetPanosu.cs	. Faturaya ödenen her 50 € = 1 puan.
 Scripts/UI/Arayuz/UiRozetPanosu.cs	{0} şirket sattın: yeni Klasik oyun {1} şehrinde kurulur; 
 Scripts/UI/Arayuz/UiRozetPanosu.cs	komisyon geliri kalıcı ×{0:0.00}.
-Scripts/UI/Arayuz/UiRozetPanosu.cs	Geri dön (Esc)
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Rozet panosu · {0}. yuva
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır.
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Seni batıran: {0}.
 Scripts/UI/Arayuz/UiRozetPanosu.cs	 Önerilen: {0} ({1}).
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Tek seferlik, kalıcı. Klasik oyunda etkili.
-Scripts/UI/Arayuz/UiRozetPanosu.cs	Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Şimdi: {0}\nSonraki: 
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Seviye {0} / {1}
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Nasıl çalışır?
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; 
 Scripts/UI/Arayuz/UiRozetPanosu.cs	iflas ya da şirket satışıyla döngü bitince kalıcı olur. Burada rozetlere ve marka geliştirmelerine harca: 
 Scripts/UI/Arayuz/UiRozetPanosu.cs	her yeni şirket daha güçlü başlar.
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır.
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Döngü
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Toplam kazanılan
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Harcanan
@@ -4246,7 +4272,6 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	Şirketi kurmaya geç
 Scripts/UI/Arayuz/UiRozetPanosu.cs	{0}. döngü
 Scripts/UI/Arayuz/UiRozetPanosu.cs	✓ Alındı
 Scripts/UI/Arayuz/UiRozetPanosu.cs	✓ En üst seviye
-Scripts/UI/Arayuz/UiRozetPanosu.cs	Alındı
 Scripts/UI/Arayuz/UiRozetPanosu.cs	{0} puan · tıkla, al
 Scripts/UI/Arayuz/UiRozetPanosu.cs	{0} puan · puanın yetmiyor
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama (dispatcher)

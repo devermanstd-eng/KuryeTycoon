@@ -13,7 +13,7 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI : MonoBehaviour
     {
-        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler, Album }
+        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }   // u189: Album sekmesi kaldırıldı (ödül duvarı ayrı ekran: UiAlbum.cs)
         static string[] _BaseTabNames_d; static int _BaseTabNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] BaseTabNames => Dil.Kur(ref _BaseTabNames_d, ref _BaseTabNames_s, () => new string[] { Dil.L("Siparişler"), Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Destek"), Dil.L("Geliştirmeler"), Dil.L("Dükkanlar"), Dil.L("Ekipman"), Dil.L("Kampanyalar"), Dil.L("Finans"), Dil.L("Ayarlar"), Dil.L("Haftalık Hedefler"),
                                                   Dil.L("Müşteri Yorumları"), Dil.L("Kendi Marketin"), Dil.L("İstatistikler"), Dil.L("Analitik"), Dil.L("Başarımlar"), Dil.L("Sanal Mutfak"), "Ar-Ge",
@@ -163,11 +163,19 @@ namespace KuryeTycoon
             {
                 // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
                 var ke = Event.current;
-                if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
+                if (odulDuvariAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { OdulDuvariKapat(); ke.Use(); }   // u189
+                else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
                 else if (ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape && AnaMenuEscGeri()) ke.Use();   // u97: UiAnaMenu.cs
                 return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
             }
             if (!UiAktif) return;                   // arayüz kurulamadıysa nedeni Unity Console'da ve hata raporunda (F9)
+            // u189: ödül duvarı tam ekran: Esc kapatır, açıkken kısayollar ve harita fareyi almaz
+            if (odulDuvariAcik)
+            {
+                var de = Event.current;
+                if (de.type == EventType.KeyDown && de.keyCode == KeyCode.Escape) { OdulDuvariKapat(); de.Use(); }
+                return;
+            }
             if (HandlePhotoMode(sw, sh)) return;    // F10: arayüz gizli, yalnızca şehir
 
             if (ConfirmOpen) HandleConfirmKey();
