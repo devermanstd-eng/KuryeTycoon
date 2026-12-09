@@ -17,6 +17,9 @@ namespace KuryeTycoon
             public string text;
             public Color color;
             public float born;   // gerçek zaman (oyun hızından bağımsız)
+            // u180: birleştirme. tur: 0 özel yazı (birleşmez), 1 kâr, 2 büyük kâr, 3 zarar, 4 iptal
+            public int tur, adet;
+            public long tutar;
         }
 
         public const float Life = 1.6f;
@@ -33,24 +36,61 @@ namespace KuryeTycoon
             if (o == null) return;
             int p = o.Profit;
             bool buyuk = Kutlama.Teslim(o, late);   // seri sayacı; ortalamanın 3 katı kâr altın renkte uçar
-            Add(o.customerTile, p >= 0 ? "+" + GameData.Ft(p) : GameData.Ft(p), p < 0 ? Bad : buyuk ? Altin : Good);
+            Birlestir(o.customerTile, p < 0 ? 3 : buyuk ? 2 : 1, p, p < 0 ? Bad : buyuk ? Altin : Good);
             GameSounds.Play(Sfx.Teslimat);
         }
 
         public static void Cancelled(Order o)
         {
             if (o == null) return;
-            Add(o.customerTile, Dil.L("İptal"), Bad);
+            Birlestir(o.customerTile, 4, 0, Bad);
             Kutlama.Iptal(o);   // seriyi bozar
         }
 
         /// <summary>Özel uçan yazı (seri, seviye atlama...).</summary>
-        public static void Ozel(Vector2Int tile, string text, Color color) => Add(tile, text, color);
+        public static void Ozel(Vector2Int tile, string text, Color color) => Add(tile, text, color, 0, 0);
 
-        static void Add(Vector2Int tile, string text, Color color)
+        /// <summary>
+        /// u180: hızlandırınca (8×, 16×, 32×...) teslimat ve iptal yazıları üst üste biniyordu. Yakın zamanda (hıza göre
+        /// 0,25–0,9 sn), yakın yerde (hıza göre 4–14 kare) çıkmış aynı türden yazı varsa yenisi açılmaz: o yazıya eklenir
+        /// ("+12,40 € ×4", "İptal ×3"), konumu ikisinin ortasına kayar, ömrü tazelenir. Ekrandaki çakışmaları da
+        /// UiHaritaEtiketleri.UcanYazilar yukarı iterek ayırır.
+        /// </summary>
+        static void Birlestir(Vector2Int tile, int tur, long tutar, Color renk)
+        {
+            float hiz = GameClock.I != null ? GameClock.I.EffectiveSpeed : 1f;
+            float pencere = Mathf.Clamp(0.25f * Mathf.Sqrt(hiz), 0.25f, 0.9f);
+            int yaricap = Mathf.Clamp(Mathf.RoundToInt(4f * Mathf.Sqrt(hiz) / 1.4f), 4, 14);
+            float now = Time.unscaledTime;
+            for (int i = Pops.Count - 1; i >= 0; i--)
+            {
+                var q = Pops[i];
+                if (now - q.born > pencere) break;   // liste zamana göre sıralı
+                if (q.tur != tur) continue;
+                if (Mathf.Abs(q.tile.x - tile.x) > yaricap || Mathf.Abs(q.tile.y - tile.y) > yaricap) continue;
+                q.adet++;
+                q.tutar += tutar;
+                q.tile = new Vector2Int((q.tile.x + tile.x) / 2, (q.tile.y + tile.y) / 2);
+                q.text = Yazi(tur, q.tutar, q.adet);
+                q.born = now;
+                Pops.RemoveAt(i);
+                Pops.Add(q);   // en yeni sona (sıralı kalsın)
+                return;
+            }
+            Add(tile, Yazi(tur, tutar, 1), renk, tur, tutar);
+        }
+
+        static string Yazi(int tur, long tutar, int adet)
+        {
+            string ek = adet > 1 ? " ×" + adet : "";
+            if (tur == 4) return Dil.L("İptal") + ek;
+            return (tutar >= 0 ? "+" : "") + GameData.Ft(tutar) + ek;
+        }
+
+        static void Add(Vector2Int tile, string text, Color color, int tur, long tutar)
         {
             if (Pops.Count >= MaxPops) Pops.RemoveAt(0);
-            Pops.Add(new Pop { tile = tile, text = text, color = color, born = Time.unscaledTime });
+            Pops.Add(new Pop { tile = tile, text = text, color = color, born = Time.unscaledTime, tur = tur, adet = 1, tutar = tutar });
         }
     }
 
