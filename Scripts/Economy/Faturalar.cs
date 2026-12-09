@@ -172,6 +172,7 @@ namespace KuryeTycoon
                 Ozgur = true;
                 sonrakiNo = SonFatura + 1;
                 sonrakiIsletmeGunu = Gun + Aralik;
+                denetimGunu = Gun + DenetimSonra;   // u185: geç oyun testinde Büyük Denetim de gelsin
                 testBorcBitmis = true;
                 return;
             }
