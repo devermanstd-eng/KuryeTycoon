@@ -327,5 +327,28 @@ namespace KuryeTycoon.EditorTools
             OyunHissi.KutlaGoster("Chloe artık Usta!", "Kolay kolay bırakmaz (bırakma ihtimali −%25).", "kurye");
             OyunHissi.KutlaGoster("East Side açıldı!", "Yeni dükkanlarla sözleşme yapabilirsin.", "isletme");
         }
+
+        [MenuItem("Kurye Tycoon/Deneme: Albümde sıradaki kartı aç (u184)")]
+        static void AlbumDene()
+        {
+            if (!Application.isPlaying || GameBootstrap.I == null || !GameBootstrap.I.Started)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve bir oyun başlat. Kart kalıcıdır (bu yuvanın tecrübe dosyası); hepsi açıksa menü hepsini kapatır.", "Tamam");
+                return;
+            }
+            Debug.Log("Kurye Tycoon: albüm kartı: " + UstalikAlbumu.DenemeSiradaki());
+        }
+
+        [MenuItem("Kurye Tycoon/Deneme: Büyük Denetim'i şimdi getir (u184)")]
+        static void DenetimDene()
+        {
+            if (!Application.isPlaying || Faturalar.I == null || !Faturalar.Etkin)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve Klasik bir oyun başlat (faturalar yalnız Klasik oyunda). Borç bitmemişse önce bitirilir.", "Tamam");
+                return;
+            }
+            Faturalar.I.DenemeDenetim();
+            Debug.Log("Kurye Tycoon: Büyük Denetim kesildi: " + GameData.Ft(Faturalar.DenetimTutari()) + " (şu anki hesapla).");
+        }
     }
 }

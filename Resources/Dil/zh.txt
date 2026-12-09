@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	可以和新店铺签约了。
 Başarım: {0}	成就：{0}
 Sıradaki fatura yarın geliyor	下一张账单明天到
 Sıradaki fatura {0} gün sonra geliyor	下一张账单 {0} 天后到
+Büyük Denetim	大税务稽查
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	支付创业债务还清 {0} 天后到来的大税务稽查。
+kuruluş borcundan sonra	创业债务之后
+{0} gün sonra gelir	{0} 天后到来
+açık: {0} · son gün {1} gün sonra	未付: {0} · {1} 天后到期
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	先别松懈: {0} 天后税务稽查员会来进行大税务稽查。他们会根据上周的收入查出一大笔差额，
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	你将有一周时间支付。现在就开始攒钱吧。\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	税务稽查员翻遍了公司成立以来的所有账本，查出了一大笔差额。
+Büyük Denetim!	大税务稽查!
+Kapıda üç müfettiş var. {0} 	门口站着三名稽查员。{0}
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	应付: {0}，{1} 天内(平均每天约 {2})。\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	如果逾期，和其他账单一样会有催收员和强制执行。在到期前付清: 你将赢得一张大师相册卡片。
+Denetim bitti!	稽查结束!
+Müfettişler defterleri kapattı: temiz çıktın.	稽查员合上了账本: 你清清白白。
+Geç de olsa ödendi. Müfettişler gitti.	虽然晚了，但已付清。稽查员走了。
+Cesaret	胆识
+komisyon +%3	佣金 +3%
+sipariş +%3	订单 +3%
+Tahsilatçısız	无催收
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	在没有任何催收扣款和强制执行的情况下还清创业债务。
+haciz cezası −%25	强制执行罚金 −25%
+Tefecisiz özgürlük	不借高利贷
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	从未向高利贷借钱就还清创业债务。
+tefeci faizi −%20	高利贷利息 −20%
+Erkenci	早起的鸟
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	六张创业账单全部在到期前至少 2 天付清。
+kuruluş faturalarına +1 gün süre	创业账单付款期限 +1 天
+Temiz denetim	清白的稽查
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	在到期前、没有催收的情况下付清大税务稽查。
+komisyon +%2	佣金 +2%
+Fırtınada kusursuz	风暴中零失误
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	在暴风雨天完成至少 80 单配送且没有任何取消。
+Az kişiyle çok iş	人少活多
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	最多 8 名骑手(含机器人)一天完成 150 单配送。
+moral +3	士气 +3
+Sıcak sıcak	热乎乎
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	在至少 100 单配送(其中至少 20 单热食)的一天里，没有一份食物送到时变凉。
+sipariş +%2	订单 +2%
+Akşam yoğunluğu	晚餐高峰
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	某天晚上 18:00–21:00 完成 60 单配送，且这段时间没有漏掉任何订单。
+Dipten zirveye	触底反弹
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	让资金跌到负数，然后在同一轮中达到 50 000 €。
+iflasta tecrübe +%10	破产时经验 +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	某天夜里 22:00–03:00 完成 40 单配送，没有一单迟到。
+sen yokken +1 saat	离开期间收益 +1 小时
+Rakibi ez	碾压对手
+Bir haftayı %80 pazar payıyla kapat.	以 80% 的市场份额结束一周。
+kurye başvurusu +%10	骑手报名 +10%
+Albüm kartı: {0}	相册卡片: {0}
+Kalıcı bonus: {0}.	永久加成: {0}。
+{0} sayfası tamam: {1}.	{0} 页已集齐: {1}。
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	大师相册奖励: {0} 卡片(永久: {1})。
+Albüm	相册
+{0} / {1} kart açıldı.	已解锁 {0} / {1} 张卡片。
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	相册卡片不会随着游玩自动获得: 每一张都要求在一轮内完成一件难事。解锁的卡片在破产和出售后都不会消失，
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	会提供一个小的永久加成；集齐一页还会获得页面加成。
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	本局游戏中相册未启用: 卡片只能在经典模式中解锁(自动测试除外)。
+Sayfa tamam: {0}.	页面已集齐: {0}。
+Sayfa bonusu: {0}.	页面加成: {0}。
+(şimdi %{0:0})	(当前 {0:0}%)
+Bonus: {0}	加成: {0}

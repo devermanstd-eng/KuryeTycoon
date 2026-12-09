@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	Új üzletekkel köthetsz szerződés
 Başarım: {0}	Eredmény: {0}
 Sıradaki fatura yarın geliyor	A következő számla holnap jön
 Sıradaki fatura {0} gün sonra geliyor	A következő számla {0} nap múlva jön
+Büyük Denetim	Nagy adóellenőrzés
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Fizesd ki a Nagy adóellenőrzést, amely {0} nappal az indulási adósság után jön.
+kuruluş borcundan sonra	az indulási adósság után
+{0} gün sonra gelir	{0} nap múlva jön
+açık: {0} · son gün {1} gün sonra	nyitott: {0} · határidő {1} nap múlva
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Még ne lazíts: {0} nap múlva adóellenőrök jönnek Nagy adóellenőrzésre. A múlt heti bevétel alapján nagy eltérést fognak találni, 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	és egy heted lesz kifizetni. Kezdj el már most pénzt félretenni.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Az adóellenőrök az alapítás óta minden könyvet átnéztek, és nagy eltérést találtak.
+Büyük Denetim!	Nagy adóellenőrzés!
+Kapıda üç müfettiş var. {0} 	Három ellenőr áll az ajtóban. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	Fizetendő: {0}, {1} napon belül (naponta kb. {2}).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Ha késel, mint minden számlánál, jön a behajtó és a végrehajtás. Fizess a határidő előtt: kártyát nyersz a mesteralbumba.
+Denetim bitti!	Vége az ellenőrzésnek!
+Müfettişler defterleri kapattı: temiz çıktın.	Az ellenőrök lezárták a könyveket: tisztán jöttél ki.
+Geç de olsa ödendi. Müfettişler gitti.	Kifizetve, ha későn is. Az ellenőrök elmentek.
+Cesaret	Bátorság
+komisyon +%3	jutalék +3%
+sipariş +%3	rendelés +3%
+Tahsilatçısız	Behajtó nélkül
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Fizesd ki az indulási adósságot behajtói levonás és végrehajtás nélkül.
+haciz cezası −%25	végrehajtási bírság −25%
+Tefecisiz özgürlük	Uzsorás nélkül
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Fizesd ki az indulási adósságot úgy, hogy egyszer sem veszel fel uzsorakölcsönt.
+tefeci faizi −%20	uzsorakamat −20%
+Erkenci	Korán kelő
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Fizesd ki mind a hat indulási számlát legalább 2 nappal a határidő előtt.
+kuruluş faturalarına +1 gün süre	+1 nap határidő az indulási számlákra
+Temiz denetim	Tiszta ellenőrzés
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Fizesd ki a Nagy adóellenőrzést a határidő előtt, behajtó nélkül.
+komisyon +%2	jutalék +2%
+Fırtınada kusursuz	Hibátlanul a viharban
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Zárj egy viharos napot legalább 80 kiszállítással és egyetlen lemondás nélkül.
+Az kişiyle çok iş	Kevés kéz, sok munka
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Teljesíts 150 kiszállítást egy nap alatt legfeljebb 8 futárral (robotokkal együtt).
+moral +3	morál +3
+Sıcak sıcak	Forrón
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	Egy legalább 100 kiszállításos napon (ebből legalább 20 meleg étel) egyetlen étel se érkezzen hidegen.
+sipariş +%2	rendelés +2%
+Akşam yoğunluğu	Esti csúcs
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Teljesíts egy este 18:00 és 21:00 között 60 kiszállítást úgy, hogy ezekben az órákban egy rendelés se vesszen el.
+Dipten zirveye	A mélyről a csúcsra
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Hagyd mínuszba menni a kasszát, majd ugyanabban a körben érd el az 50 000 €-t.
+iflasta tecrübe +%10	tapasztalat csődkor +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Teljesíts egy éjjel 22:00 és 03:00 között 40 kiszállítást, egyiket se késve.
+sen yokken +1 saat	+1 óra távolléti bevétel
+Rakibi ez	Zúzd szét a riválist
+Bir haftayı %80 pazar payıyla kapat.	Zárj egy hetet 80%-os piaci részesedéssel.
+kurye başvurusu +%10	futárjelentkezés +10%
+Albüm kartı: {0}	Albumkártya: {0}
+Kalıcı bonus: {0}.	Tartós bónusz: {0}.
+{0} sayfası tamam: {1}.	{0} oldal kész: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Mesteralbum jutalom: {0} kártya (tartós: {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} kártya feloldva.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Az albumkártyák nem jönnek maguktól a játékkal: mindegyik valami nehezet kér egyetlen körön belül. A feloldott kártya csődben és eladáskor is megmarad, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	kis tartós bónuszt ad, és egy teljes oldal oldalbónuszt is hoz.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	Ebben a játékban az album nem működik: kártyák csak klasszikus játékban nyílnak (automatikus teszten kívül).
+Sayfa tamam: {0}.	Oldal kész: {0}.
+Sayfa bonusu: {0}.	Oldalbónusz: {0}.
+(şimdi %{0:0})	(most {0:0}%)
+Bonus: {0}	Bónusz: {0}

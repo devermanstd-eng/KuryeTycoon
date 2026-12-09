@@ -8,6 +8,7 @@ namespace KuryeTycoon
     /// puanı verir (döngü kapanınca kalıcı olur: iflas ya da satış). Zafer: bütün hedefler tamamlanınca ya da şirket 365. günü
     /// batmadan görünce (hangisi önce gelirse) "Kazandın!" kartı; oyun sürer, istenirse satışla döngü kapatılır.
     ///  • Kuruluş borcu: 6 haftalık fatura (vergi dairesi dahil) ödendi.
+    ///  • Büyük Denetim (u184): borçtan 14 gün sonra gelen, son haftanın kazancına göre büyük fatura ödendi.
     ///  • Şehrin lideri: geçen haftanın teslimatlarına göre pazar payı %70 (rakipler %55'ten sonra sertleşir; satın alma yardım eder).
     ///  • Bütün şehir: 5 bölgenin hepsi açık.
     ///  • Rakip satın al: en az bir rakip platform satın alındı (60. günden sonra teklif gelir).
@@ -34,6 +35,9 @@ namespace KuryeTycoon
             new Hedef { id = "borc", ad = Dil.L("Kuruluş borcu"), aciklama = Dil.L("Altı haftalık kuruluş faturasını (vergi dairesi dahil) öde."), puan = 150,
                         tamam = () => Faturalar.I != null && Faturalar.I.Ozgur,
                         ilerleme = () => Faturalar.I != null ? Dil.F("{0} / {1} fatura", Faturalar.I.BorcOdenen, Faturalar.SonFatura) : "" },
+            new Hedef { id = "denetim", ad = Dil.L("Büyük Denetim"), aciklama = Dil.F("Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.", Faturalar.DenetimSonra), puan = 300,
+                        tamam = () => Faturalar.I != null && Faturalar.I.DenetimGecti,
+                        ilerleme = () => DenetimIlerleme() },
             new Hedef { id = "pazar", ad = Dil.L("Şehrin lideri"), aciklama = Dil.L("Bir haftayı %70 pazar payıyla kapat (geçen haftanın teslimatları)."), puan = 400,
                         tamam = () => Rv != null && Rv.myDeliveriesLastWeek > 0 && Rv.MarketShare >= 0.70f,
                         ilerleme = () => Rv != null ? Dil.F("geçen hafta %{0:0}", Rv.MarketShare * 100f) : "" },
@@ -47,6 +51,18 @@ namespace KuryeTycoon
                         tamam = () => CourierManager.I != null && CourierManager.I.Couriers.Count >= 60,
                         ilerleme = () => CourierManager.I != null ? Dil.F("{0} / 60 kurye", CourierManager.I.Couriers.Count) : "" },
         });
+
+        /// <summary>u184: Büyük Denetim hedefinin durum yazısı.</summary>
+        static string DenetimIlerleme()
+        {
+            var f = Faturalar.I;
+            if (f == null) return "";
+            if (!f.Ozgur) return Dil.L("kuruluş borcundan sonra");
+            if (f.DenetimGunu > 0) return Dil.F("{0} gün sonra gelir", Mathf.Max(0, f.DenetimGunu - (GameClock.I != null ? GameClock.I.CompanyDay : 0)));
+            foreach (var x in f.Liste)
+                if (x.tur == 3 && !x.kapandi) return Dil.F("açık: {0} · son gün {1} gün sonra", GameData.Ft(x.Kalan), f.KalanGun(x));
+            return "";
+        }
 
         static readonly List<string> tamamlanan = new List<string>();
         static readonly List<string> tarih = new List<string>();

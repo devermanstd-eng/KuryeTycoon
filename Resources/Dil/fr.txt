@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	Tu peux signer avec de nouvelles bout
 Başarım: {0}	Succès : {0}
 Sıradaki fatura yarın geliyor	Prochaine facture demain
 Sıradaki fatura {0} gün sonra geliyor	Prochaine facture dans {0} jours
+Büyük Denetim	Grand contrôle fiscal
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Paie le Grand contrôle fiscal qui arrive {0} jours après la dette de création.
+kuruluş borcundan sonra	après la dette de création
+{0} gün sonra gelir	arrive dans {0} jours
+açık: {0} · son gün {1} gün sonra	ouvert : {0} · échéance dans {1} jours
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Ne te relâche pas : les inspecteurs des impôts viendront pour un Grand contrôle fiscal dans {0} jours. D'après les gains de la semaine dernière, ils trouveront un gros écart 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	et tu auras une semaine pour le payer. Mets de l'argent de côté dès maintenant.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Les inspecteurs des impôts ont épluché tous les registres depuis la création et trouvé un gros écart.
+Büyük Denetim!	Grand contrôle fiscal !
+Kapıda üç müfettiş var. {0} 	Trois inspecteurs sont à la porte. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	À payer : {0} sous {1} jours (environ {2} par jour).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	En retard, le recouvreur et la saisie arrivent comme pour toute facture. Paie avant l'échéance : tu gagnes une carte pour l'album de maîtrise.
+Denetim bitti!	Contrôle terminé !
+Müfettişler defterleri kapattı: temiz çıktın.	Les inspecteurs ont refermé les comptes : tu t'en sors blanchi.
+Geç de olsa ödendi. Müfettişler gitti.	Payé, même en retard. Les inspecteurs sont partis.
+Cesaret	Audace
+komisyon +%3	commission +3 %
+sipariş +%3	commandes +3 %
+Tahsilatçısız	Sans recouvreur
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Solde la dette de création sans aucune retenue du recouvreur ni saisie.
+haciz cezası −%25	pénalité de saisie −25 %
+Tefecisiz özgürlük	Liberté sans usurier
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Solde la dette de création sans jamais emprunter à l'usurier.
+tefeci faizi −%20	intérêts de l'usurier −20 %
+Erkenci	Lève-tôt
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Paie les six factures de création au moins 2 jours avant leur échéance.
+kuruluş faturalarına +1 gün süre	+1 jour pour les factures de création
+Temiz denetim	Contrôle sans tache
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Paie le Grand contrôle fiscal avant l'échéance, sans recouvreur.
+komisyon +%2	commission +2 %
+Fırtınada kusursuz	Parfait dans la tempête
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Termine une journée de tempête avec au moins 80 livraisons et aucune annulation.
+Az kişiyle çok iş	Peu de mains, beaucoup de travail
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Fais 150 livraisons en une journée avec au plus 8 livreurs (robots compris).
+moral +3	moral +3
+Sıcak sıcak	Tout chaud
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	Sur une journée d'au moins 100 livraisons (dont au moins 20 plats chauds), aucun plat n'arrive froid.
+sipariş +%2	commandes +2 %
+Akşam yoğunluğu	Rush du soir
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Fais 60 livraisons un soir entre 18 h et 21 h, sans aucune commande perdue sur ces heures.
+Dipten zirveye	Du fond au sommet
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Laisse la caisse passer dans le rouge, puis atteins 50 000 € dans la même partie.
+iflasta tecrübe +%10	expérience à la faillite +10 %
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Fais 40 livraisons une nuit entre 22 h et 3 h, aucune en retard.
+sen yokken +1 saat	+1 h de gains en ton absence
+Rakibi ez	Écraser le rival
+Bir haftayı %80 pazar payıyla kapat.	Termine une semaine avec 80 % de part de marché.
+kurye başvurusu +%10	inscriptions de livreurs +10 %
+Albüm kartı: {0}	Carte d'album : {0}
+Kalıcı bonus: {0}.	Bonus permanent : {0}.
+{0} sayfası tamam: {1}.	Page {0} complète : {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Récompense de l'album de maîtrise : carte {0} (permanent : {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} cartes débloquées.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Les cartes de l'album ne viennent pas toutes seules en jouant : chacune exige un exploit difficile dans une seule partie. Une carte débloquée survit à la faillite et à la vente, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	donne un petit bonus permanent, et une page complète ajoute un bonus de page.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	L'album n'est pas actif dans cette partie : les cartes ne se débloquent qu'en partie classique (hors tests automatiques).
+Sayfa tamam: {0}.	Page complète : {0}.
+Sayfa bonusu: {0}.	Bonus de page : {0}.
+(şimdi %{0:0})	(actuellement {0:0} %)
+Bonus: {0}	Bonus : {0}

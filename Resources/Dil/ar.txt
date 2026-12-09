@@ -6639,3 +6639,64 @@ Yeni dükkanlarla sözleşme yapabilirsin.	يمكنك التعاقد مع متا
 Başarım: {0}	إنجاز: {0}
 Sıradaki fatura yarın geliyor	الفاتورة التالية تصل غدًا
 Sıradaki fatura {0} gün sonra geliyor	الفاتورة التالية بعد {0} يوم
+Büyük Denetim	التدقيق الضريبي الكبير
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	ادفع التدقيق الضريبي الكبير الذي يأتي بعد {0} يومًا من سداد دَين التأسيس.
+kuruluş borcundan sonra	بعد دَين التأسيس
+{0} gün sonra gelir	يأتي بعد {0} يومًا
+açık: {0} · son gün {1} gün sonra	مفتوح: {0} · يستحق بعد {1} يومًا
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	لا تسترخِ بعد: بعد {0} يومًا سيأتي مفتشو الضرائب لإجراء التدقيق الكبير. بناءً على أرباح الأسبوع الماضي سيجدون فرقًا كبيرًا 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	وسيكون أمامك أسبوع لدفعه. ابدأ بادخار المال من الآن.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	راجع مفتشو الضرائب كل الدفاتر منذ التأسيس ووجدوا فرقًا كبيرًا.
+Büyük Denetim!	التدقيق الضريبي الكبير!
+Kapıda üç müfettiş var. {0} 	ثلاثة مفتشين على الباب. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	عليك أن تدفع: {0} خلال {1} يومًا (نحو {2} يوميًا).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	إن تأخرت يأتي المحصّل والحجز كما في أي فاتورة. ادفع قبل الموعد: تربح بطاقة لألبوم الإتقان.
+Denetim bitti!	انتهى التدقيق!
+Müfettişler defterleri kapattı: temiz çıktın.	أغلق المفتشون الدفاتر: خرجت نظيفًا.
+Geç de olsa ödendi. Müfettişler gitti.	دُفع ولو متأخرًا. رحل المفتشون.
+Cesaret	جرأة
+komisyon +%3	العمولة +3%
+sipariş +%3	الطلبات +3%
+Tahsilatçısız	بلا محصّل
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	سدّد دَين التأسيس دون أي اقتطاع من المحصّل ودون حجز.
+haciz cezası −%25	غرامة الحجز −25%
+Tefecisiz özgürlük	حرية بلا مرابٍ
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	سدّد دَين التأسيس دون أن تقترض من المرابي أبدًا.
+tefeci faizi −%20	فائدة المرابي −20%
+Erkenci	المبكّر
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	ادفع فواتير التأسيس الست كلها قبل موعدها بيومين على الأقل.
+kuruluş faturalarına +1 gün süre	+1 يوم مهلة لفواتير التأسيس
+Temiz denetim	تدقيق نظيف
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	ادفع التدقيق الكبير قبل موعده ودون محصّل.
+komisyon +%2	العمولة +2%
+Fırtınada kusursuz	بلا أخطاء في العاصفة
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	أنهِ يومًا عاصفًا بـ80 توصيلة على الأقل ودون أي إلغاء.
+Az kişiyle çok iş	أيدٍ قليلة وعمل كثير
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	أنجز 150 توصيلة في يوم واحد بـ8 سعاة على الأكثر (مع الروبوتات).
+moral +3	المعنويات +3
+Sıcak sıcak	ساخن طازج
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	في يوم فيه 100 توصيلة على الأقل (منها 20 وجبة ساخنة على الأقل) لا يصل أي طعام باردًا.
+sipariş +%2	الطلبات +2%
+Akşam yoğunluğu	ذروة المساء
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	أنجز 60 توصيلة في مساء واحد بين 18:00 و21:00 دون أن يفوتك أي طلب في تلك الساعات.
+Dipten zirveye	من القاع إلى القمة
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	دع الصندوق ينزل تحت الصفر ثم اصعد إلى 50 000 € في الجولة نفسها.
+iflasta tecrübe +%10	الخبرة عند الإفلاس +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	أنجز 40 توصيلة في ليلة واحدة بين 22:00 و03:00 دون أي تأخير.
+sen yokken +1 saat	+1 ساعة أثناء غيابك
+Rakibi ez	اسحق المنافس
+Bir haftayı %80 pazar payıyla kapat.	أنهِ أسبوعًا بحصة سوقية 80%.
+kurye başvurusu +%10	طلبات انضمام السعاة +10%
+Albüm kartı: {0}	بطاقة الألبوم: {0}
+Kalıcı bonus: {0}.	مكافأة دائمة: {0}.
+{0} sayfası tamam: {1}.	اكتملت صفحة {0}: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	مكافأة ألبوم الإتقان: بطاقة {0} (دائمة: {1}).
+Albüm	الألبوم
+{0} / {1} kart açıldı.	فُتحت {0} / {1} بطاقة.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	بطاقات الألبوم لا تأتي من اللعب وحده: كل واحدة تطلب أمرًا صعبًا داخل جولة واحدة. البطاقة المفتوحة تبقى بعد الإفلاس والبيع، 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	وتمنح مكافأة دائمة صغيرة، وإكمال صفحة يضيف مكافأة صفحة.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	الألبوم لا يعمل في هذه اللعبة: البطاقات تُفتح في اللعبة الكلاسيكية فقط (خارج الاختبارات التلقائية).
+Sayfa tamam: {0}.	اكتملت الصفحة: {0}.
+Sayfa bonusu: {0}.	مكافأة الصفحة: {0}.
+(şimdi %{0:0})	(الآن {0:0}%)
+Bonus: {0}	المكافأة: {0}

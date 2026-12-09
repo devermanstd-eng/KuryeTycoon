@@ -18,7 +18,7 @@ namespace KuryeTycoon
         public bool kapandi;
         public bool buyuk;           // büyük fatura (u126: 3. ve 5. kuruluş faturası)
         public bool son;             // son kuruluş faturası (vergi dairesi): ödenince kuruluş borcu biter
-        public int tur;              // u126: 0 kuruluş borcu, 1 haftalık işletme faturası, 2 aylık geçici vergi
+        public int tur;              // u126: 0 kuruluş borcu, 1 haftalık işletme faturası, 2 aylık geçici vergi, 3 Büyük Denetim (u184)
 
         public bool Isletme => tur == 1;
         public bool Vergi => tur == 2;
@@ -66,6 +66,10 @@ namespace KuryeTycoon
         public List<string> hedefTarih = new List<string>();
         public long hedefPuan;
         public bool zafer;
+        // u184: ustalık albümünün döngü izleri ve Büyük Denetim
+        public AlbumDongu album;
+        public int denetimGunu;          // 0: planlanmadı, > 0: geleceği şirket günü, −1: geldi
+        public bool denetimGecti;
     }
 
     /// <summary>
@@ -96,6 +100,9 @@ namespace KuryeTycoon
         public const int Surum = 1;                  // FaturaSave.surum
         public const float TahsilatciTaban = 0.20f, TahsilatciArtis = 0.05f, TahsilatciTavan = 0.50f;
         public const string Tefeci = "Vinnie";
+        public const int DenetimSonra = 14;          // u184: kuruluş borcu bittikten kaç gün sonra Büyük Denetim gelir
+        public const float DenetimKati = 6f;         // u184: Büyük Denetim = son 7 günün ortalama net kârı × 6 (7 gün süre)
+        public const long DenetimTaban = 5000L * 400L;   // en az 5 000 €
 
         public readonly List<Fatura> Liste = new List<Fatura>();
         int sonrakiNo = 1;
@@ -103,6 +110,11 @@ namespace KuryeTycoon
         public int OdenenSayi { get; private set; }
         public int ErkenGun { get; private set; }
         public bool Ozgur { get; private set; }
+        int denetimGunu;
+        /// <summary>u184: Büyük Denetim ödendi (büyük hedef).</summary>
+        public bool DenetimGecti { get; private set; }
+        /// <summary>u184: Büyük Denetim'in geleceği gün (0: planlanmadı, −1: geldi).</summary>
+        public int DenetimGunu => denetimGunu;
         float indirim;
         readonly List<AktifKart> kartlar = new List<AktifKart>();
         public IReadOnlyList<AktifKart> Kartlar => kartlar;
@@ -145,6 +157,8 @@ namespace KuryeTycoon
         public void YeniOyun()
         {
             OzelSiparisler.FaturaOdendi(0, false);   // önceki döngünün açtığı türler sıfırlansın
+            UstalikAlbumu.Sifirla();                 // u184: albümün döngü izleri yeni şirketle baştan
+            denetimGunu = 0; DenetimGecti = false;
             BuyukHedefler.Yukle(null, null, 0, false);   // u126: önceki oyunun hedefleri yeni oyuna taşınmasın (statik durum)
             if (!Tecrube.Etkin) return;
             if (Tecrube.Var(Rozet.SaglamTemel))
@@ -216,7 +230,7 @@ namespace KuryeTycoon
                 no = no,
                 tutar = TutarFor(no),
                 verilisGunu = Gun,
-                sonGun = Mathf.Max(Gun + 1, SonGunFor(no)),
+                sonGun = Mathf.Max(Gun + 1, SonGunFor(no)) + (no > 1 ? UstalikAlbumu.EkVade : 0),   // u184: Erkenci kartı +1 gün
                 buyuk = no == 3 || no == 5,
                 son = no >= SonFatura,
             };
@@ -382,7 +396,7 @@ namespace KuryeTycoon
             var e = EconomyManager.I;
             string etiket = (tahsil ? Dil.L("Fatura (tahsil): ") : Dil.L("Fatura: ")) + f.ad;
             if (f.tur == 1) e.TahakkukOde(k, etiket);
-            else if (f.tur == 2) e.PayTax(k);
+            else if (f.tur == 2 || f.tur == 3) e.PayTax(k);   // u184: Büyük Denetim de vergi farkıdır
             else e.Spend(k, etiket, ExpenseCategory.Diger);
         }
 
@@ -398,7 +412,9 @@ namespace KuryeTycoon
             string erkenYazi = erken > 0 && !tahsil ? Dil.F(" ({0} gün erken)", erken) : "";
             EventManager.I.Notify(Dil.F("{0} ödendi{1}: {2} · +{3} tecrübe puanı bekliyor.", f.ad, erkenYazi, Ft(f.tutar), puan));
             OzelSiparisler.FaturaOdendi(OdenenSayi);
+            if (f.tur == 3) { DenetimKapandi(f, tahsil); return; }
             if (f.tur != 0) return;                  // u126: işletme ve vergi faturası kart seçtirmez
+            UstalikAlbumu.KurulusFaturasiKapandi(erken, tahsil);
             if (f.son) { BorcBitti(); return; }
             KartSec();
         }
@@ -409,6 +425,8 @@ namespace KuryeTycoon
             {
                 Ozgur = true;
                 sonrakiIsletmeGunu = Gun + Aralik;
+                denetimGunu = Gun + DenetimSonra;   // u184
+                UstalikAlbumu.BorcBitti();
                 Tecrube.Veri.ozgurluk = true;
                 Tecrube.Kaydet();
                 EventManager.I.Push(new GameEvent(Dil.L("Kuruluş borcu bitti!"),
@@ -417,6 +435,8 @@ namespace KuryeTycoon
                     Dil.F("kira, sigorta, sunucu ve işletme giderleri her gece kesilmez, hafta boyu birikir ve her {0} günde bir İşletme faturası ", Aralik) +
                     Dil.L("olarak gelir (şirket büyüdükçe büyür). Her ay başında da o ana kadarki kârının geçici vergisi fatura olarak gelir. ") +
                     Dil.L("Geciken faturaya yine tahsilatçı ve haciz.\n\n") +
+                    Dil.F("Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark ", DenetimSonra) +
+                    Dil.L("çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n") +
                     Dil.F("Büyük hedefler: {0}. Hepsini tamamla ya da 365. günü batmadan gör: oyunu kazanırsın.\n\n", BuyukHedefler.Ozet) +
                     Dil.F("İstersen iflas ya da satışla döngüyü kapatıp {0} tecrübe puanını kalıcı yapabilirsin.", BekleyenTecrube))
                     .Ozet(Dil.L("Ödenen"), Ft(OdenenDongu), 1).Ozet(Dil.L("Tecrübe"), $"+{BekleyenTecrube}", 1)
@@ -432,6 +452,56 @@ namespace KuryeTycoon
             foreach (var f in Liste) if (f.tur == 0 && !f.kapandi) { f.odenen = f.tutar; f.kapandi = true; }
             sonrakiNo = SonFatura + 1;
             BorcBitti();
+        }
+
+        /// <summary>u184 geliştirici denemesi: borç bitmemişse bitirir, Büyük Denetim'i hemen getirir.</summary>
+        public void DenemeDenetim()
+        {
+            if (!Etkin) return;
+            if (!Ozgur) DenemeBorcuBitir();
+            if (denetimGunu >= 0) DenetimKes();
+        }
+
+        // ------------------------------------------------------------------ u184: Büyük Denetim
+
+        /// <summary>Büyük Denetim'in tutarı: son 7 günün ortalama net kârı × 6 (en az 5 000 €), zorluğa göre.</summary>
+        public static long DenetimTutari() => Zorluk(Math.Max((double)DenetimTaban, Buyume_Ortalama() * (double)DenetimKati));
+
+        /// <summary>
+        /// Bills Must Be Paid'deki kefalet gibi: kuruluş borcundan iki hafta sonra, son haftanın kazancına göre büyük, bir haftalık
+        /// vergi farkı. Diğer faturalar gibi işler (tahsilatçı, haciz, tefeci, iflas). Ödenince büyük hedef tamamlanır; son gününden
+        /// önce ödenirse Ustalık albümünde "Temiz denetim" kartı açılır.
+        /// </summary>
+        void DenetimKes()
+        {
+            denetimGunu = -1;
+            var f = new Fatura
+            {
+                no = ++digerNo, tur = 3, buyuk = true, ad = Dil.L("Büyük Denetim"),
+                aciklama = Dil.L("Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı."),
+                tutar = DenetimTutari(), verilisGunu = Gun, sonGun = Gun + Aralik,
+            };
+            Liste.Add(f);
+            if (Liste.Count > 40) Liste.RemoveAt(0);
+            long gunluk = (f.tutar / Aralik + 3999) / 4000 * 4000;   // 10 €'ya yukarı yuvarla
+            EventManager.I.Push(new GameEvent(Dil.L("Büyük Denetim!"),
+                    Dil.F("Kapıda üç müfettiş var. {0} ", f.aciklama) +
+                    Dil.F("Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n", Ft(f.tutar), Aralik, Ft(gunluk)) +
+                    Dil.L("Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın."))
+                .Ozet(Dil.L("Tutar"), Ft(f.tutar), 2).Ozet(Dil.L("Süre"), Dil.F("{0} gün", Aralik), 3)
+                .Gorunum("fatura", f)
+                .Add(Dil.F("Hemen öde ({0})", Ft(f.tutar)), () => Ode(f))
+                .Add(Dil.L("Anladım"), null));
+            Telemetry.Line($"BÜYÜK DENETİM kesildi: {f.tutar} (ortalama net {Buyume_Ortalama()})");
+        }
+
+        void DenetimKapandi(Fatura f, bool tahsil)
+        {
+            DenetimGecti = true;
+            bool temiz = !tahsil && Gun <= f.sonGun;
+            if (temiz) UstalikAlbumu.Ac("denetim");
+            OyunHissi.Kutla(Dil.L("Denetim bitti!"), temiz ? Dil.L("Müfettişler defterleri kapattı: temiz çıktın.") : Dil.L("Geç de olsa ödendi. Müfettişler gitti."), "fatura");
+            BuyukHedefler.Kontrol();
         }
 
         /// <summary>Banka kredisi taksitleri de fatura sayılır (tecrübe puanına girer).</summary>
@@ -507,6 +577,7 @@ namespace KuryeTycoon
             if (kes <= 0) return;
             EconomyManager.I.SpendPenalty(kes, Dil.F("Tahsilatçı ({0})", f.ad));
             TahsilatciKesilen += kes;
+            UstalikAlbumu.TahsilatciKesti();
             EventManager.I.Notify(Dil.F("Tahsilatçı dünkü kazancının %{0:0}'ini aldı: {1}. {2} hâlâ açık ({3}).", oran * 100f, Ft(kes), f.ad, Ft(f.Kalan)));
         }
 
@@ -515,6 +586,9 @@ namespace KuryeTycoon
             OzelSiparisler.YeniGun();
             if (!Etkin) return;
             int g = Gun;
+            UstalikAlbumu.GunBitti();   // u184: biten günün albüm kartları
+            // u184: Büyük Denetim
+            if (Ozgur && denetimGunu > 0 && g >= denetimGunu) DenetimKes();
             // yeni faturalar
             while (!Ozgur && sonrakiNo <= SonFatura && VerilisGunu(sonrakiNo) <= g) FaturaKes();
             // u126: borç bittikten sonra haftalık işletme faturası
@@ -552,7 +626,8 @@ namespace KuryeTycoon
         void Tahsil(Fatura f)
         {
             var e = EconomyManager.I;
-            long ceza = (long)Math.Round(f.Kalan * GecikmeCezasi / 400.0) * 400L;
+            UstalikAlbumu.HacizOldu();
+            long ceza = (long)Math.Round(f.Kalan * GecikmeCezasi * UstalikAlbumu.HacizCezaCarpani / 400.0) * 400L;   // u184: Tahsilatçısız kartı −%25
             if (e.money >= f.Kalan + ceza)
             {
                 long k = f.Kalan;
@@ -719,6 +794,7 @@ namespace KuryeTycoon
         {
             if (f == null) return "";
             if (f.no == 1) return Dil.L("Ticaret Sicil Müdürlüğü");
+            if (f.tur == 3) return Dil.L("Vergi Dairesi Başkanlığı");   // u184: Büyük Denetim
             if (f.son) return Dil.L("Vergi Dairesi Başkanlığı");
             string a = f.ad ?? "";
             if (a.StartsWith(Dil.L("Ofis kirası")) || a.StartsWith("Depo")) return Dil.L("Ev sahibi · Kaya Gayrimenkul");
@@ -796,7 +872,7 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ tefeci
 
-        float TefeciFaiz => Tecrube.Var(Rozet.TefecininDostu) ? 0.05f : 0.10f;
+        float TefeciFaiz => (Tecrube.Var(Rozet.TefecininDostu) ? 0.05f : 0.10f) * UstalikAlbumu.TefeciFaizCarpani;   // u184: Tefecisiz özgürlük −%20
 
         /// <summary>Tefecinin vereceği en çok: 250 € ya da son 7 günün ortalama net kârının 5 katı.</summary>
         public long TefeciSinir => Math.Max(20000L, Buyume_Ortalama() * 5) / 2000 * 2000;   // u83: taban 250 € → 50 €
@@ -818,6 +894,7 @@ namespace KuryeTycoon
             tefeciPay = UnityEngine.Random.Range(0.05f, 0.10f) * (Tecrube.Var(Rozet.TefecininDostu) ? 0.5f : 1f);
             tefeciAlisGunu = Gun;
             TefeciKesilen = 0;
+            UstalikAlbumu.TefeciKullanildi();
             EconomyManager.I.AddSermaye(tutar, Dil.F("{0}'den borç", Tefeci));
             EventManager.I.Notify(Dil.F("{0} {1} verdi. \"Geri ödemen {2}. Ödeyene kadar her gece kârından ", Tefeci, Ft(tutar), Ft(TefeciBorc)) +
                                   Dil.F("%{0:0} benim. Payım borçtan düşmez, anlaştık mı?\"", tefeciPay * 100f));
@@ -1102,6 +1179,7 @@ namespace KuryeTycoon
             surum = Surum, sonrakiIsletmeGunu = sonrakiIsletmeGunu, isletmeNo = isletmeNo, biriken = biriken,
             birikenAd = new List<string>(birikenAd), birikenTutar = new List<long>(birikenTutar),
             hedefler = BuyukHedefler.KayitAd(), hedefTarih = BuyukHedefler.KayitTarih(), hedefPuan = BuyukHedefler.Puan, zafer = BuyukHedefler.Zafer,
+            album = UstalikAlbumu.Kaydet(), denetimGunu = denetimGunu, denetimGecti = DenetimGecti,
         };
 
         /// <summary>Kayıttan. Eski kayıtta (null) fatura döngüsü bugünden başlar: ilk fatura bugün kesilir.</summary>
@@ -1110,6 +1188,8 @@ namespace KuryeTycoon
             Liste.Clear(); kartlar.Clear();
             biriken = 0; birikenAd.Clear(); birikenTutar.Clear(); sonrakiIsletmeGunu = 0; isletmeNo = 0; borcOdenenEski = 0; digerNo = 100;
             BuyukHedefler.Yukle(null, null, 0, false);
+            UstalikAlbumu.Yukle(s != null ? s.album : null);
+            denetimGunu = s != null ? s.denetimGunu : 0; DenetimGecti = s != null && s.denetimGecti;
             if (s == null)
             {
                 if (Tecrube.Etkin)
@@ -1134,6 +1214,7 @@ namespace KuryeTycoon
             { birikenAd.AddRange(s.birikenAd); birikenTutar.AddRange(s.birikenTutar); }
             foreach (var x in Liste) if (x.no > digerNo && x.tur != 0) digerNo = x.no;
             BuyukHedefler.Yukle(s.hedefler, s.hedefTarih, s.hedefPuan, s.zafer);
+            if (Ozgur && denetimGunu == 0 && !DenetimGecti) denetimGunu = Gun + DenetimSonra;   // u184 öncesi kayıt: denetim bundan sonra gelir
             if (s.surum < 1 && !Ozgur)
             {
                 // u126 öncesi kayıt (3 günde bir 12 fatura): sıradaki fatura haftalık tablodaki karşılığından devam eder.
