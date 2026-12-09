@@ -4,7 +4,8 @@ using UnityEngine;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Haritada kısa süreli uçan yazılar: teslimatta "+350 Ft" (siparişten kalan kâr), iptalde kırmızı "İptal".
+    /// Haritada kısa süreli uçan yazılar: teslimatta "+3,20 €" (şirketin o siparişten kârı: müşterinin ödediği − kuryeye giden
+    /// ve öbür kesintiler, Order.Profit; kuryenin kazancı değil), iptalde kırmızı "İptal".
     /// Oyun kodu buraya haber verir (OrderManager), GameUI UI Toolkit'te çizer (Arayuz/UiHaritaEtiketleri.cs). Ayarlar > Arayüz'den
     /// kapatılabilir.
     /// </summary>

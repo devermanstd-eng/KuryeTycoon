@@ -2564,3 +2564,6 @@ Button.dg.kurulum-kayit-rozetler { height: 26px; margin: 0; }
 .son-baslik { font-size: 13.5px; }
 .son-alt { font-size: 12px; margin-top: 1px; }
 .son-kar { font-size: 16px; margin-left: 10px; flex-shrink: 0; -unity-text-align: middle-right; }
+
+/* u178: uçan kâr yazısının para simgesi yalnız v2'de (HudV2.uss) */
+.ucan-para { display: none; }
