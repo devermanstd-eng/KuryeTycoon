@@ -1,27 +1,38 @@
 # Kurye Tycoon — Unity Kurulum Rehberi
 
-Oynanabilir 2D prototip. Hiç görsel, prefab veya Canvas gerekmez: tek bir script sahneyi kurar.
+Kurye şirketi tycoon oyunu (Unity 6, URP, UI Toolkit). Sahne, prefab veya Canvas gerekmez: oyun Play'e basınca kendini kurar.
+Depo yalnızca `Assets/KuryeTycoon` klasörüdür; Unity projesinin kendisini (Packages, ProjectSettings) herkes kendi bilgisayarında bir kez oluşturur.
 
-## 1. Proje oluştur
-1. **Unity Hub**'ı aç → **New project**.
-2. Şablon: **2D (Built-In Render Pipeline)** veya **Universal 2D**.
-3. Sürüm: **Unity 2022.3 LTS** veya **Unity 6** (2021.3+ da çalışır).
-4. Proje adı: `KuryeTycoon` → **Create project**.
+## 1. Proje oluştur (bir kez)
+1. **Unity Hub** → **Installs**: bir **Unity 6** sürümü kurulu olsun. Denenenler: Windows'ta **6000.6.7f1**, Mac'te **6000.3.1f1** (ikisinde de hatasız derleniyor).
+2. **Projects** → **New project** → şablon: **Universal 3D** ya da **Universal 2D** (URP'li herhangi biri; oyun açılırken kendi URP ayarına, `Resources/Gorsel/KuryeURP`, kendisi geçer).
+3. Proje adı istediğin gibi (ör. `KuryeTycoon`) → **Create project**. Unity açılınca kapat.
 
-## 2. Scriptleri ekle
-1. İndirdiğin `KuryeTycoon.zip` dosyasını aç.
-2. İçindeki **`KuryeTycoon`** klasörünü Unity'deki **Project** penceresinde **Assets** klasörünün içine sürükle.
-3. Unity'nin derlemesini bekle (sağ altta dönen simge durunca biter). **Console**'da kırmızı hata olmamalı.
+## 2. Depoyu projeye klonla (bir kez)
+Depo projenin `Assets` klasörünün içine, `KuryeTycoon` adıyla gelir.
+- **GitHub Desktop:** **File > Clone repository** → **URL** sekmesi → `https://github.com/devermanstd-eng/KuryeTycoon.git` →
+  **Local path**: `<proje klasörün>/Assets/KuryeTycoon` → **Clone**.
+- **Komut satırı:** proje klasöründe `git clone https://github.com/devermanstd-eng/KuryeTycoon.git Assets/KuryeTycoon`
+- Katkı yapacaksan (`main` korumalı): önce GitHub'da depoyu **Fork**'la, kendi fork'unu klonla; kurallar `KATKI.md`'de.
 
-## 3. Sahne
-Sahne kurmana gerek yok: Play'e basınca oyun kendiliğinden başlar (boş sahnede de).
-Ayarları Inspector'dan değiştirmek istersen boş bir GameObject'e `GameBootstrap` ekleyebilirsin.
+Unity'yi projeyle aç; ilk açılış dosyaları içe aktarırken birkaç dakika sürer. **Console**'da kırmızı hata olmamalı.
+
+## 3. Güncel tut (her oturumdan önce)
+1. Unity'de oyun oynatılıyorsa durdur.
+2. **GitHub Desktop** → **Fetch origin** → **Pull origin**.
+3. Pull "yerel değişiklikler var" diye durursa ve bunlar yalnız Unity'nin yeniden kaydettiği `.mat` / `.meta` dosyalarıysa
+   (sayı yuvarlaması, Unity sürüm farkı): **Discard all changes**, sonra yeniden **Pull**. Kendi işin varsa önce kendi dalına commit'le.
+4. Unity'ye dön; derleme bitince (sağ altta dönen simge durur) **Play**. Ana menünün sol altındaki kod sürümü (ör. `u184`)
+   `Scripts/Core/DebugReport.cs` > `CodeVersion` ile aynı olmalı.
+
+Kayıtlar bilgisayara özeldir (`Application.persistentDataPath`), depoya girmez: herkes kendi oyununu oynar.
 
 ## 4. Oyna
-1. **Play**'e bas.
-2. Şirket adını yaz, ana ve ikincil rengini seç → **Şirketi Kur ve Başla**.
+1. **Play**'e bas: ana menü açılır (Devam et, Kayıtlar / Yeni oyun, Tecrübe, Ayarlar).
+2. **Kayıtlar / Yeni oyun** → boş bir yuvada **+ Yeni oyun** → şirket adı, ana ve ikincil renk, zorluk ve senaryo → **Şirketi Kur ve Başla**.
 3. Kısayollar: **Boşluk** = duraklat, **1–8** = 1x / 2x / 4x / 8x / 16x / 32x / 64x / 128x hız. Takvim gerçek: şirket 1 Mart Pazartesi kurulur, vergi yılı 31 Aralık'ta biter.
-4. Game penceresi küçükse üstteki **Free Aspect**'i **Full HD (1920x1080)** yap.
+4. Game penceresinde üstteki **Free Aspect**'i **Full HD (1920x1080)** yap; arayüz boyutu **Ayarlar > Arayüz**'den.
+5. Bot testi: kurulum ekranında sağ üstteki **Geliştirici testi** (süre, hız, bot; isteğe bağlı faturalı başlangıç). Toplu denge testi aşağıda "Toplu simülasyon" satırında.
 
 ## 5. (İsteğe bağlı) 3D kurye karakterleri
 
