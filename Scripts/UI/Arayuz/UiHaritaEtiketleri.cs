@@ -353,7 +353,15 @@ namespace KuryeTycoon
                     U.Metin(e.yazi, p.text);
                     var renk = p.color;
                     renk.a = 1f;
-                    U.Renk(e.yazi, U.Acik ? U.Okunur(renk) : renk);   // v2: beyaz hap üstünde koyu ton
+                    // u178: v2'de oyunsu rozet: para simgesi + kalın yazı; türü (kâr / büyük kâr / zarar, iptal) zemin rengini seçer
+                    bool para = p.text.IndexOf('€') >= 0;
+                    bool kotu = p.color == MapFx.Bad, altin = p.color == MapFx.Altin;
+                    U.Sinif(e.kok, "kar", !kotu && !altin);
+                    U.Sinif(e.kok, "altin", altin);
+                    U.Sinif(e.kok, "kotu", kotu);
+                    U.Sinif(e.kok, "parasiz", !para);
+                    if (HudV2) U.Renk(e.yazi, kotu ? UcanKotu : altin ? UcanAltin : UcanKar);
+                    else U.Renk(e.yazi, U.Acik ? U.Okunur(renk) : renk);
                     float w = e.kok.resolvedStyle.width, h = e.kok.resolvedStyle.height;
                     if (!(w > 1f)) w = p.text.Length * 7.6f + 16f;
                     if (!(h > 1f)) h = 22f;
@@ -366,10 +374,18 @@ namespace KuryeTycoon
             for (int i = kullanilan; i < ucanlar.Count; i++) U.Goster(ucanlar[i].kok, false);
         }
 
+        static readonly Color UcanKar = new Color32(18, 116, 50, 255);
+        static readonly Color UcanAltin = new Color32(43, 29, 58, 255);
+        static readonly Color UcanKotu = new Color32(176, 30, 22, 255);
+
         Etiket YeniUcan()
         {
             var e = new Etiket { anahtar = "U" };
             e.kok = U.Gecirgen(katUcan, "ucan-yazi");
+            // u178: rozetin solunda küçük altın para (yalnız v2; yazı tura parasının ön yüzü)
+            e.simge = U.Gecirgen(e.kok, "ucan-para");
+            var doku = Resources.Load<Texture2D>("UI/YaziTura/para_00");
+            if (doku != null) e.simge.style.backgroundImage = new StyleBackground(doku);
             e.yazi = U.Kalin(e.kok, "", "ucan-yazi-metin");
             ucanlar.Add(e);
             return e;

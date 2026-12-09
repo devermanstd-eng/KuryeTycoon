@@ -1224,3 +1224,23 @@
 .v2d-fatura-dolu.hazir { background-color: rgb(60, 207, 110); }
 .v2d-fatura-dolu.kotu { background-color: rgb(255, 90, 78); }
 .v2d-fatura-tutar { font-size: 17px; color: rgb(43, 29, 58); margin-left: 12px; flex-shrink: 0; }
+
+/* ================================================================ u178: haritada uçan kâr rozetleri (UiHaritaEtiketleri.UcanYazilar)
+   Düz yazı gibi duruyordu: artık oyunsu rozet: solda küçük altın para, kalın yazı, mürekkep çerçeve ve sert alt gölge;
+   zemin türe göre: kâr açık yeşil, büyük kâr altın sarısı, zarar / iptal açık kırmızı (iptalde para yok). */
+.hud-v2 .ucan-yazi {
+    height: 30px;
+    padding: 0 11px 0 4px;
+    border-radius: 15px;
+    border-width: 2.5px;
+    border-bottom-width: 5px;
+    border-color: rgb(43, 29, 58);
+    background-color: rgb(255, 255, 255);
+}
+.hud-v2 .ucan-yazi.kar { background-color: rgb(214, 247, 222); }
+.hud-v2 .ucan-yazi.altin { background-color: rgb(255, 222, 110); }
+.hud-v2 .ucan-yazi.kotu { background-color: rgb(255, 214, 206); }
+.hud-v2 .ucan-yazi.parasiz { padding-left: 11px; }
+.hud-v2 .ucan-para { display: flex; width: 24px; height: 24px; margin-right: 4px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.hud-v2 .ucan-yazi.parasiz .ucan-para { display: none; }
+.hud-v2 .ucan-yazi-metin { font-size: 16px; -unity-font-style: bold; }
