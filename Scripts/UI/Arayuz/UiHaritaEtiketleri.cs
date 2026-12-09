@@ -348,6 +348,9 @@ namespace KuryeTycoon
                     if (sp.z < 0f) continue;
                     float x = sp.x / uiScale - etiketAlani.x;
                     float y = (Screen.height - sp.y) / uiScale - age * 26f - etiketAlani.y;
+                    // u182: ekranın dışında (ör. haritanın altında, görünmeyen bölgede) teslim edilen siparişlerin yazıları
+                    // çizilmez. Eskiden çiziliyordu ve çakışma itmesi onları üst üste yığıp ekranın altından yukarı taşıyordu.
+                    if (x < -80f || x > etiketAlani.width + 80f || y < -40f || y > etiketAlani.height + 10f) continue;
                     float a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MapFx.Life * 0.45f, MapFx.Life, age));
                     var e = kullanilan < ucanlar.Count ? ucanlar[kullanilan] : YeniUcan();
                     kullanilan++;
@@ -379,6 +382,8 @@ namespace KuryeTycoon
                             }
                         if (!cakisti) break;
                     }
+                    // u183: güvenlik: fazla yukarı itilen yazı gösterilmez, sütun gibi uzamasın (bölge sınırı MapFx.Secerek'te)
+                    if (r.center.y < y - (h + 3f) * (MapFx.BolgedeEnFazla + 0.5f) || r.yMax < 0f) { U.Goster(e.kok, false); continue; }
                     ucanYerler.Add(r);
                     Konum(e, r.position);
                     float s = Mathf.Lerp(0.82f, 1f, Mathf.SmoothStep(0f, 1f, age / 0.16f));   // belirirken hafifçe büyür
