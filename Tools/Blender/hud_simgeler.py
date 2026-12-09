@@ -1113,31 +1113,34 @@ def ic_mesaj_duz():
 # ---------------------------------------------------------------- u177: tek renk altin paralar, altta yesil banknot destesi
 def ic_kasa_banknot():
     """Kullanici istegi (09.12): altin paralar tek renk (eskiden gold / gold_l sirayla), altlarinda birkac yesil banknot;
-    paralar banknotlarin ustunde durur. Banknotlar: hafif donuk yesil kagit, ustteki notta acik yesil ic cerceve ve koyu
-    yesil oval; desteyi krem kagit bant sarar."""
+    paralar banknotlarin ustunde durur. u179: banknot destesi one (kameraya) cekildi ve buyudu, kagit bant kalkti, arkada
+    ucuncu (en uzun) altin kule. Banknotlar: hafif donuk yesil kagit, ustteki notta acik yesil ic cerceve ve koyu yesil oval."""
     g = M('gold', 0.22, 0.7)
     kagit, kagit_d, kagit_l = M('green', 0.5, 0.15), M('green_d', 0.5, 0.15), M('green_l', 0.5, 0.15)
-    # banknot destesi (yerde, hafif dagik)
+    # banknot destesi (yerde, one dogru, hafif dagik)
     alt, kal = -0.98, 0.075
-    acilar = [-0.06, 0.05, -0.02, 0.08]
+    cx, cy = 0.02, -0.30
+    acilar = [-0.06, 0.05, -0.02, 0.07]
     for i, a in enumerate(acilar):
-        box((1.95, 1.02, 0.06), kagit if i % 2 == 0 else kagit_d, (0.08 + 0.02 * i, -0.02 - 0.01 * i, alt + kal * i),
+        box((2.10, 1.30, 0.06), kagit if i % 2 == 0 else kagit_d, (cx + 0.02 * i, cy - 0.015 * i, alt + kal * i),
             rot=(0, 0, a), bevel=0.02, seg=2)
     ust = alt + kal * (len(acilar) - 1) + 0.03
     a = acilar[-1]
-    box((1.62, 0.72, 0.012), kagit_l, (0.14, -0.05, ust + 0.004), rot=(0, 0, a), bevel=0.004, seg=1)
-    box((1.48, 0.58, 0.014), kagit, (0.14, -0.05, ust + 0.010), rot=(0, 0, a), bevel=0.004, seg=1)
-    sph(1.0, kagit_d, loc=(0.14, -0.05, ust + 0.016), scale=(0.26, 0.20, 0.008), rot=(0, 0, a))
-    # kagit bant
-    box((0.30, 1.10, kal * len(acilar) + 0.04), M('cream', 0.45, 0.2), (-0.55, -0.02, alt + kal * 1.5), rot=(0, 0, 0.02),
-        bevel=0.015, seg=2)
-    # altin paralar: tek renk, banknotlarin ustunde
+    tx, ty = cx + 0.06, cy - 0.045
+    box((1.78, 0.98, 0.012), kagit_l, (tx, ty, ust + 0.004), rot=(0, 0, a), bevel=0.004, seg=1)
+    box((1.62, 0.84, 0.014), kagit, (tx, ty, ust + 0.010), rot=(0, 0, a), bevel=0.004, seg=1)
+    sph(1.0, kagit_d, loc=(tx, ty - 0.18, ust + 0.016), scale=(0.30, 0.22, 0.008), rot=(0, 0, a))
+    # altin paralar: tek renk. On iki kule banknotlarin ustunde, ucuncusu (en uzun) arkada yerde
     z = ust + 0.12
     offs = [(0.0, 0.0), (0.05, -0.03), (-0.04, 0.02), (0.03, 0.04)]
     for i, (dx, dy) in enumerate(offs):
-        cyl(0.62, 0.2, g, (-0.30 + dx, 0.16 + dy, z + 0.225 * i), bevel=0.055)
+        cyl(0.60, 0.2, g, (-0.42 + dx, -0.08 + dy, z + 0.225 * i), bevel=0.055)
     for i in range(2):
-        cyl(0.5, 0.2, g, (0.56 + 0.03 * i, -0.30, z + 0.225 * i), bevel=0.055)
+        cyl(0.48, 0.2, g, (0.50 + 0.03 * i, -0.52, z + 0.225 * i), bevel=0.055)
+    zg = alt - 0.03 + 0.1
+    arka = [(0.0, 0.0), (-0.03, 0.03), (0.04, -0.02), (-0.02, -0.04), (0.03, 0.02), (0.0, 0.03)]
+    for i, (dx, dy) in enumerate(arka):
+        cyl(0.52, 0.2, g, (0.42 + dx, 0.72 + dy, zg + 0.225 * i), bevel=0.055)
     return (0, 0, 0)
 
 
