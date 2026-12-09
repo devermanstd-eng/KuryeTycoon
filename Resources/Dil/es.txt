@@ -6619,3 +6619,10 @@ YAZI!	¡CARA!
 +{0} · tıkla: devam	+{0} · clic: continuar
 TURA…	CRUZ...
 −{0} · tıkla: devam	−{0} · clic: continuar
+Para ve büyüme	Dinero y crecimiento
+Kalite	Calidad
+Şirket ve şehirler	Empresa y ciudades
+yok	ninguno
+robot	robot
+komisyon	comisión
+{0}/ay	{0}/mes

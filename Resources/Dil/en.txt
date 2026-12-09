@@ -6619,3 +6619,10 @@ YAZI!	HEADS!
 +{0} · tıkla: devam	+{0} · click to continue
 TURA…	TAILS…
 −{0} · tıkla: devam	−{0} · click to continue
+Para ve büyüme	Money and growth
+Kalite	Quality
+Şirket ve şehirler	Company and cities
+yok	none
+robot	robot
+komisyon	commission
+{0}/ay	{0}/mo

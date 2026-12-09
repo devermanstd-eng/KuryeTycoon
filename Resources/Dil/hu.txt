@@ -6619,3 +6619,10 @@ YAZI!	FEJ!
 +{0} · tıkla: devam	+{0} · kattints: tovább
 TURA…	ÍRÁS...
 −{0} · tıkla: devam	−{0} · kattints: tovább
+Para ve büyüme	Pénz és növekedés
+Kalite	Minőség
+Şirket ve şehirler	Cég és városok
+yok	nincs
+robot	robot
+komisyon	jutalék
+{0}/ay	{0}/hó

@@ -6619,3 +6619,10 @@ YAZI!	正面！
 +{0} · tıkla: devam	+{0} · 点击继续
 TURA…	反面……
 −{0} · tıkla: devam	−{0} · 点击继续
+Para ve büyüme	资金与增长
+Kalite	质量
+Şirket ve şehirler	公司与城市
+yok	无
+robot	机器人
+komisyon	佣金
+{0}/ay	{0}/月

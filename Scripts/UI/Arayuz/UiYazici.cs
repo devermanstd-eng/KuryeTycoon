@@ -544,7 +544,7 @@ namespace KuryeTycoon
             {
                 var o = Al("cubuk", () =>
                 {
-                    var x = new Oge { e = U.Gecirgen(null, "olcu") };
+                    var x = new Oge { e = U.Gecirgen(null, "olcu", "yz-olcu") };
                     x.a = U.Yazi(x.e, "", "olcu-ad");
                     x.cubuk = U.CubukEkle(x.e, v, renk);
                     x.b = U.Yazi(x.e, "", "olcu-deger");

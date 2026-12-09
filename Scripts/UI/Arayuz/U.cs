@@ -352,7 +352,7 @@ namespace KuryeTycoon
 
         public static void Metin(TextElement l, string m)
         {
-            m = m ?? "";
+            m = Dil.Yuzde(m ?? "");   // u174: "%41" → "41%" (Türkçe dışında)
             if (l.text != m) l.text = m;
         }
 

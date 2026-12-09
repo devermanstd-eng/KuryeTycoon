@@ -6619,3 +6619,10 @@ YAZI!	FACE !
 +{0} · tıkla: devam	+{0} · clic : continuer
 TURA…	PILE…
 −{0} · tıkla: devam	−{0} · clic : continuer
+Para ve büyüme	Argent et croissance
+Kalite	Qualité
+Şirket ve şehirler	Entreprise et villes
+yok	aucun
+robot	robot
+komisyon	commission
+{0}/ay	{0}/mois

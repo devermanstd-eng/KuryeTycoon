@@ -36,7 +36,7 @@ namespace KuryeTycoon
                 var c = cand;
                 long sonra = TotalPayroll + c.monthlySalary;
                 y.KartBasla();
-                y.Tablo(new[] { $"<b>{c.name}</b>", $"{Ft(c.monthlySalary)}/ay" });
+                y.Tablo(new[] { $"<b>{c.name}</b>", Dil.F("{0}/ay", Ft(c.monthlySalary)) });
                 if (!string.IsNullOrEmpty(c.note)) y.Not($"\"{c.note}\"");
                 y.Yazi(Dil.F("Yetenek {0} · işe alırsan aylık maaşlar {1}", YildizYazi(Stars(c.skill, 0.5f, 1f)), Ft(sonra)),
                        sonra > eco.FreeCash ? "kucuk uyari-renk" : "kucuk");
@@ -127,7 +127,7 @@ namespace KuryeTycoon
                 {
                     var m = ops.Manager;
                     y.KartBasla();
-                    y.Tablo(new[] { $"<b>{m.name}</b>", $"{Ft(m.monthlySalary)}/ay" });
+                    y.Tablo(new[] { $"<b>{m.name}</b>", Dil.F("{0}/ay", Ft(m.monthlySalary)) });
                     y.KutularBasla();
                     y.Kutu(Dil.L("Yetenek"), $"%{m.skill * 100f:0}");
                     y.Kutu(Dil.L("İkna"), $"+%{ops.Persuasion * 100f:0}", Dil.L("kabul ihtimali"));
@@ -149,7 +149,7 @@ namespace KuryeTycoon
                         var c = cand;
                         long sonra = ui.TotalPayroll + c.monthlySalary;
                         y.KartBasla();
-                        y.Tablo(new[] { $"<b>{c.name}</b>", $"{Ft(c.monthlySalary)}/ay" });
+                        y.Tablo(new[] { $"<b>{c.name}</b>", Dil.F("{0}/ay", Ft(c.monthlySalary)) });
                         if (!string.IsNullOrEmpty(c.note)) y.Not($"\"{c.note}\"");
                         y.Cubuk(Dil.L("Yetenek"), c.skill, new Color(0.4f, 0.75f, 1f), $"%{c.skill * 100f:0}");
                         y.Yazi(Dil.F("İşe alırsan aylık maaşlar {0} · serbest kasan {1}", Ft(sonra), Ft(eco.FreeCash)), sonra > eco.FreeCash ? "kucuk uyari-renk" : "kucuk soluk");

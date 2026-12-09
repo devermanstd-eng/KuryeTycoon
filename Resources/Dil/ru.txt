@@ -6619,3 +6619,10 @@ YAZI!	ОРЁЛ!
 +{0} · tıkla: devam	+{0} · нажми: дальше
 TURA…	РЕШКА...
 −{0} · tıkla: devam	−{0} · нажми: дальше
+Para ve büyüme	Деньги и рост
+Kalite	Качество
+Şirket ve şehirler	Компания и города
+yok	нет
+robot	робот
+komisyon	комиссия
+{0}/ay	{0}/мес.
