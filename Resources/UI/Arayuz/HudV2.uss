@@ -1114,3 +1114,39 @@
 .hud-v2 .yildiz { background-color: rgb(43, 29, 58); color: rgb(255, 201, 60); border-color: rgb(255, 255, 255); height: 20px; font-size: 12px; border-radius: 10px; right: -6px; bottom: -4px; }
 .hud-v2 .kurye-ana .buyuk { font-size: 19px; color: rgb(43, 29, 58); }
 .hud-v2 .kurye-ana { margin-left: 12px; }
+
+/* u175: oyunda bakınca kalanlar (09.12) */
+/* Kapalı düğme: çerçevesi kalır, soluk ve düz (basılamaz) */
+.hud-v2 Button.dg:disabled { opacity: 0.45; border-bottom-width: 3px; background-color: rgb(236, 226, 200); }
+/* Kaydırıcı: kalın mürekkep çerçeveli ray, iri tutamak */
+.hud-v2 .yz-slider .unity-base-slider__drag-container { height: 28px; }
+.hud-v2 .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    height: 12px;
+    margin-top: -6px;
+    border-width: 2px;
+    border-radius: 7px;
+    border-color: rgb(43, 29, 58);
+    background-color: rgb(241, 230, 203);
+}
+.hud-v2 .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger {
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    border-width: 3px;
+    border-radius: 12px;
+    border-color: rgb(43, 29, 58);
+    background-color: rgb(255, 201, 60);
+}
+.hud-v2 .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 222, 120); }
+/* Dil seçimi: bayraklı kabarık kartlar; seçili olan şirket mavisi değil sarı ve basılı */
+.hud-v2 .dil-kart {
+    height: 40px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(43, 29, 58);
+    border-radius: 12px;
+    background-color: rgb(255, 255, 255);
+}
+.hud-v2 .dil-kart:hover { background-color: rgb(255, 236, 170); }
+.hud-v2 .dil-kart.dil-secili { background-color: rgb(255, 201, 60); border-width: 2px; border-bottom-width: 2px; margin-top: 2px; height: 38px; }
+.hud-v2 .dil-ad { color: rgb(43, 29, 58); -unity-font-style: bold; }
