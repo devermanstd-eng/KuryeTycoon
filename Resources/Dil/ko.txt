@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	페이지 완성: {0}.
 Sayfa bonusu: {0}.	페이지 보너스: {0}.
 (şimdi %{0:0})	(현재 {0:0}%)
 Bonus: {0}	보너스: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	마일스톤: 이제 도시가 당신을 압니다. 주문이 최고 속도로 들어옵니다.

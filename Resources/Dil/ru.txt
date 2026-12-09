@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	Страница собрана: {0}.
 Sayfa bonusu: {0}.	Бонус страницы: {0}.
 (şimdi %{0:0})	(сейчас {0:0}%)
 Bonus: {0}	Бонус: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Новый рубеж: теперь город вас знает. Заказы идут в полную силу.

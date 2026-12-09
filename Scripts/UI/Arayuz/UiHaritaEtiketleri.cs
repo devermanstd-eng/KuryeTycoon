@@ -46,6 +46,7 @@ namespace KuryeTycoon
             katEtkinlik = U.Gecirgen(katEtiket, "katman");
             katEtiketYazi = U.Gecirgen(katEtiket, "katman");
             katUcan = U.Gecirgen(katEtiket, "katman");   // uçan yazılar etiketlerin üstünde
+            SokakKatmaniKur();                          // u188: sokak adları en altta
 
             etkinlikHalka = U.Gecirgen(katEtkinlik, "etkinlik-halka");
             etkinlikNokta = U.Gecirgen(katEtkinlik, "etkinlik-nokta");
@@ -255,6 +256,8 @@ namespace KuryeTycoon
                 if (!q.skip) labelPlaced.Add(q.r);
                 labelReqs[i] = q;
             }
+
+            SokakAdlariYerlestir(cam);   // u188: öteki etiketlerin yerini dolu sayar
 
             // Önemsizden önemliye: sonraki eleman üstte çizilir, kuryeler en üstte kalsın
             int kullanilan = 0;

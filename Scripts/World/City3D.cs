@@ -1208,7 +1208,7 @@ namespace KuryeTycoon
         void TemelGuncelle(float g, bool renk)
         {
             if (temelKoku == null) return;
-            bool goster = g > 0.01f;
+            bool goster = g > 0.01f;   // düz haritada gizli: binalar alçakken temel yüzleri görünmez (tepeden bakılır)
             if (temelKoku.gameObject.activeSelf != goster) temelKoku.gameObject.SetActive(goster);
             if (goster) temelKoku.localScale = new Vector3(1f, 1f, Mathf.Max(0.001f, g));
             if (!renk) return;
@@ -2397,8 +2397,8 @@ namespace KuryeTycoon
         /// <summary>Mevsim, ıslaklık ve kar: parsel malzemeleri ve kır zemini birkaç saniyede bir güncellenir.</summary>
         void KirGuncelle()
         {
-            // Düz harita görünümünde 3D parseller gizlenir (binalar gibi)
-            bool goster = MapCamera.I == null || MapCamera.I.Tilt01 > 0.01f;
+            // u188: düz haritada da görünür (binalar gibi; eskiden gizlenip yerine 2D tarla kareleri çiziliyordu)
+            bool goster = true;
             if (goster != kirGorunur)
             {
                 kirGorunur = goster;
@@ -3832,17 +3832,25 @@ namespace KuryeTycoon
         // u138: kurulum sırasında LateUpdate bölümleri (ms toplamı): arka plan, kümeler, temeller, kır + mevsim + boyama, yükselme
         readonly double[] apSure = new double[5];
 
-        /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>
+        /// <summary>
+        /// u188: düz haritada binaların kalan boyu (tam boyun oranı). Eskiden düz haritada (eğim 0) binalar gizlenir, yerine 2D çatı
+        /// kareleri çizilirdi; organik şehrin tepeli 3D zemini o kareleri örttüğü için mahalleler boş kum zemin görünüyordu. Artık
+        /// binalar yere yatık kalır: tepeden bakınca çatıları ve gerçek taban şekilleri görünür (Wolt / harita uygulamaları gibi).
+        /// </summary>
+        public const float DuzBoy = 0.06f;
+
+        /// <summary>Yükselme oranının ölçeğe dönüşü: düz haritada da en az <see cref="DuzBoy"/>.</summary>
+        public static float Yukselme(float g) => Mathf.Max(DuzBoy, g);
+
+        /// <summary>Parçayı gösterir ve boyunu yükselme oranına göre verir (g: kamera eğimi 0–1; düz haritada alçak blok).</summary>
         static void ParcaBuyut(Piece p, float g)
         {
             if (p.t == null) return;
-            bool show = g > 0.01f;
-            if (p.t.gameObject.activeSelf != show) p.t.gameObject.SetActive(show);
-            if (!show) return;
+            if (!p.t.gameObject.activeSelf) p.t.gameObject.SetActive(true);
             // Kutu: birim kutu boyu kadar uzatılır. Paket modeli: zaten doğru boyda, sadece yükselme oranı.
             if (p.flat) return;
             var s = p.t.localScale;
-            p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * g));
+            p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * Yukselme(g)));
         }
     }
 }
