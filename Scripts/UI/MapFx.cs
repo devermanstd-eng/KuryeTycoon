@@ -23,6 +23,8 @@ namespace KuryeTycoon
         }
 
         public const float Life = 1.6f;
+        /// <summary>u182: kapalı: her teslimat / iptal kendi yazısıyla uçar (u180'deki "×N" toplama açılmak istenirse true).</summary>
+        public static bool Topla = false;
         const int MaxPops = 40;
         public static readonly List<Pop> Pops = new List<Pop>();
 
@@ -58,6 +60,8 @@ namespace KuryeTycoon
         /// </summary>
         static void Birlestir(Vector2Int tile, int tur, long tutar, Color renk)
         {
+            // u182: oyuncu her kazancı tek tek görmek istedi ("×N" toplama kapalı); çakışmaları UcanYazilar yukarı iterek ayırır
+            if (!Topla) { Add(tile, Yazi(tur, tutar, 1), renk, tur, tutar); return; }
             float hiz = GameClock.I != null ? GameClock.I.EffectiveSpeed : 1f;
             float pencere = Mathf.Clamp(0.25f * Mathf.Sqrt(hiz), 0.25f, 0.9f);
             int yaricap = Mathf.Clamp(Mathf.RoundToInt(4f * Mathf.Sqrt(hiz) / 1.4f), 4, 14);
