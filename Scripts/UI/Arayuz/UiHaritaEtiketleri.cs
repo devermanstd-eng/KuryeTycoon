@@ -338,6 +338,7 @@ namespace KuryeTycoon
             pops.RemoveAll(q => now - q.born > MapFx.Life);
             int kullanilan = 0;
             var cam = Camera.main;
+            ucanYerler.Clear();
             if (ShowPopsSetting && cam != null)
                 foreach (var p in pops)
                 {
@@ -365,7 +366,21 @@ namespace KuryeTycoon
                     float w = e.kok.resolvedStyle.width, h = e.kok.resolvedStyle.height;
                     if (!(w > 1f)) w = p.text.Length * 7.6f + 16f;
                     if (!(h > 1f)) h = 22f;
-                    Konum(e, new Vector2(x - w / 2f, y - h / 2f));
+                    // u180: ekranda başka rozetin üstüne düşerse onun üstüne it (eskiler yerinde kalır, yeni olan yukarı kayar)
+                    var r = new Rect(x - w / 2f, y - h / 2f, w, h);
+                    for (int deneme = 0; deneme < 8; deneme++)
+                    {
+                        bool cakisti = false;
+                        foreach (var o in ucanYerler)
+                            if (r.xMin < o.xMax + 2f && r.xMax > o.xMin - 2f && r.yMin < o.yMax + 2f && r.yMax > o.yMin - 2f)
+                            {
+                                r.y = o.yMin - h - 3f;
+                                cakisti = true;
+                            }
+                        if (!cakisti) break;
+                    }
+                    ucanYerler.Add(r);
+                    Konum(e, r.position);
                     float s = Mathf.Lerp(0.82f, 1f, Mathf.SmoothStep(0f, 1f, age / 0.16f));   // belirirken hafifçe büyür
                     e.kok.style.scale = new Scale(new Vector3(s, s, 1f));
                     e.kok.style.opacity = a;
@@ -374,6 +389,7 @@ namespace KuryeTycoon
             for (int i = kullanilan; i < ucanlar.Count; i++) U.Goster(ucanlar[i].kok, false);
         }
 
+        readonly List<Rect> ucanYerler = new List<Rect>();
         static readonly Color UcanKar = new Color32(18, 116, 50, 255);
         static readonly Color UcanAltin = new Color32(43, 29, 58, 255);
         static readonly Color UcanKotu = new Color32(176, 30, 22, 255);
