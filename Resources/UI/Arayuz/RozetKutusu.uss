@@ -1,0 +1,160 @@
+/* ---------------------------------------------------------------- u190: rozet kutusu (UiRozetPanosu.cs)
+   Rozet panosunun ortası: Blender'da önceden render edilmiş mücevher kutusu (Resources/UI/RozetKutusu/kutu.png) ve üstüne
+   yerleşim tablosuna (yerlesim.json) göre dizilen rozetler / marka nesneleri. Kutu 1200 px genişlikte tasarlanır ve kod
+   onu alana sığdırmak için ölçekler (yazılar da birlikte büyür / küçülür). Kodda pano-perde'ye eklenir; Kurye.uss'e
+   dokunmaz. PNG'ler yoksa ".yedek" sınıfıyla düz şekillerle çizilir. */
+
+.rk-alan {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-self: stretch;
+    position: relative;
+    overflow: visible;
+}
+.rk-kutu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+}
+.rk-zemin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* yuva: rozet ya da marka nesnesi */
+.rk-yuva {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    transition-property: rotate;
+    transition-duration: 0.08s;
+}
+.rk-yuva.salla { rotate: 9deg; }
+.rk-yuva.salla2 { rotate: -9deg; }
+.rk-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale, -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+}
+.rk-yuva:hover > .rk-pin { scale: 1.1 1.1; }
+/* alınmamış: karanlık siluet; puanı yetiyorsa bir tık aydınlık */
+.rk-yuva.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(34, 12, 18, 0.92); }
+.rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgba(120, 86, 70, 1); }
+.rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(200, 160, 130); }
+/* PNG yoksa: yuvarlak rozet ve düz simge */
+.rk-pin.yedek {
+    left: 10%;
+    top: 10%;
+    right: 10%;
+    bottom: 10%;
+    border-radius: 999px;
+    border-width: 3px;
+    border-color: rgb(214, 174, 92);
+    background-color: rgb(46, 26, 30);
+}
+.rk-yuva.kilitli > .rk-pin.yedek { opacity: 0.4; }
+.rk-yuva.kilitli.alinir > .rk-pin.yedek { opacity: 0.75; }
+
+/* puanı yeten: arkasında nabız gibi atan altın parıltı */
+.rk-parilti {
+    position: absolute;
+    left: -30%;
+    top: -30%;
+    right: -30%;
+    bottom: -30%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.5;
+    scale: 0.92 0.92;
+    transition-property: opacity, scale;
+    transition-duration: 0.9s;
+}
+.rk-kutu.nabiz .rk-parilti { opacity: 1; scale: 1.08 1.08; }
+
+/* pirinç plakalar: fiyat, kapak levhası, çekmece levhası (plakanın kendisi kutu.png'de) */
+.rk-etiket, .rk-levha {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+/* u190: plakaların bir kısmı kapağın gölgesinde koyu çıkıyor: fiyat açık renk ve koyu kenarlı, iki zeminde de okunur */
+.pano-perde .rk-kutu .rk-etiket-yazi {
+    font-size: 16px; color: rgb(255, 244, 222); white-space: nowrap; margin-left: 3px; -unity-text-align: middle-center;
+    -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(42, 20, 8, 1);
+    text-shadow: 0 1px 2px rgba(30, 12, 4, 0.9);
+}
+.pano-perde .rk-kutu .rk-etiket.tamam .rk-etiket-yazi { color: rgb(170, 255, 170); margin-left: 0; font-size: 18px; }
+.pano-perde .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(255, 196, 176); }
+.rk-etiket.yetmez > .rk-etiket-yildiz { opacity: 0.55; }
+.pano-perde .rk-kutu .rk-levha-yazi { font-size: 20px; color: rgb(52, 30, 10); white-space: nowrap; }
+.pano-perde .rk-kutu .rk-levha-sayi { font-size: 16px; color: rgb(92, 58, 20); white-space: nowrap; margin-left: 10px; }
+.pano-perde .rk-kutu .rk-levha-cekmece .rk-levha-yazi { font-size: 14px; }
+
+/* seviye pip'leri (marka geliştirmeleri) */
+.rk-pipler { position: absolute; flex-direction: row; align-items: center; justify-content: center; }
+.rk-pip {
+    width: 11px;
+    height: 11px;
+    margin: 0 2px 0 2px;
+    border-radius: 6px;
+    border-width: 1.5px;
+    border-color: rgb(20, 8, 6);
+    background-color: rgb(58, 22, 30);
+}
+.rk-pip.dolu { background-color: rgb(255, 198, 70); border-color: rgb(140, 96, 26); }
+
+/* BMBP tarzı bilgi kutusu: koyu, ince çerçeveli */
+.rk-ipucu {
+    position: absolute;
+    width: 300px;
+    padding: 10px 14px 11px 14px;
+    background-color: rgba(16, 10, 9, 0.96);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.75);
+    border-radius: 4px;
+    translate: -50% -100%;
+}
+.pano-perde .rk-ipucu .rk-ipucu-ad { font-size: 17px; color: rgb(250, 238, 214); white-space: normal; }
+.pano-perde .rk-ipucu .rk-ipucu-tur { font-size: 11.5px; color: rgb(196, 160, 98); white-space: normal; margin-top: 1px; }
+.pano-perde .rk-ipucu .rk-ipucu-etki { font-size: 13px; color: rgb(226, 214, 196); white-space: normal; margin: 7px 0 7px 0; }
+.pano-perde .rk-ipucu .rk-ipucu-bedel { font-size: 13px; white-space: normal; }
+.rk-ipucu-cizgi { height: 1px; background-color: rgba(214, 178, 110, 0.3); margin-top: 7px; }
+
+/* yedek kutu (kutu.png yoksa): düz şekiller */
+.rk-y { position: absolute; }
+.rk-y-ahsap {
+    background-color: rgb(58, 32, 18);
+    border-width: 3px;
+    border-color: rgb(30, 15, 8);
+    border-radius: 10px;
+}
+.rk-y-kadife {
+    background-color: rgb(106, 20, 38);
+    border-width: 2px;
+    border-color: rgb(62, 10, 22);
+    border-radius: 6px;
+}
+.rk-kutu.yedek .rk-yuva {
+    border-radius: 999px;
+    background-color: rgb(62, 10, 22);
+    border-width: 2px;
+    border-color: rgb(196, 156, 80);
+}
+.rk-kutu.yedek .rk-etiket, .rk-kutu.yedek .rk-levha {
+    background-color: rgb(214, 174, 92);
+    border-width: 1.5px;
+    border-color: rgb(142, 108, 46);
+    border-radius: 3px;
+}

@@ -40,8 +40,10 @@ namespace KuryeTycoon
             U.Tikla(k.kok, () =>
             {
                 bool mesaj = tost.type == ToastType.Message;
+                bool album = UstalikAlbumu.BildirimMi(tost.text);   // u189: albüm ödülü bildirimi ödül duvarını açar
                 toasts.Remove(tost);
-                if (mesaj && !(panelOpen && tab == Tab.Mesajlar)) OpenTab(Tab.Mesajlar);
+                if (album) OdulDuvariAc();
+                else if (mesaj && !(panelOpen && tab == Tab.Mesajlar)) OpenTab(Tab.Mesajlar);
             });
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");

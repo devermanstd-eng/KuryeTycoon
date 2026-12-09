@@ -1,0 +1,41 @@
+# Kurye Tycoon · Ödül duvarı yerleşimi (Ustalık albümü; u189, yatay tam ekran duvar)
+# Bu tabloyu iki taraf okur: Tools/Blender/odul_duvari.py (ödülleri duvarda bu yerlere koyup render eder) ve
+# Scripts/UI/Arayuz/UiAlbum.cs (PNG'leri ve yazıları aynı yerlere koyar). Birini değiştirince Blender'ı yeniden çalıştır.
+# Birim: duvar pikseli (duvar.png'nin boyutu). x, y sol üst köşe; y aşağı doğru artar. '#' sonrası yorum.
+# Düzen: üç sayfa grubu yan yana; her grubun üstünde lamba ve sayfa adı, ortada 2 × 2 ödül (Cesaret 2 + 1), altta pirinç levha.
+#
+# duvar <genişlik> <yükseklik>
+duvar 2048 1024
+# civi <y>: ödül yuvasının üstünden çiviye uzaklık (madalya ve belge buradan asılır; sallanma bu noktanın etrafında)
+civi 16
+# ray <y> <yükseklik>: yatay ahşap çıtalar (üstte korniş, altta süpürgelik; yalnız Blender çizer)
+ray 0 18
+ray 980 44
+# sutun <x> <genişlik>: grupları ayıran dikey çıtalar (yalnız Blender çizer)
+sutun 684 8
+sutun 1356 8
+# lamba <sayfa> <x> <y> <g> <h>: grubun üstündeki pirinç tablo lambası (aplik; yalnız Blender çizer, ışığı da buradan)
+lamba 0 202 30 300 30
+lamba 1 874 30 300 30
+lamba 2 1546 30 300 30
+# baslik <sayfa> <x> <y> <g> <h>: sayfa adı (arayüz yazar)
+baslik 0 102 70 500 40
+baslik 1 774 70 500 40
+baslik 2 1446 70 500 40
+# levha <sayfa> <x> <y> <g> <h>: sayfa bonusunun pirinç levhası (yazısını arayüz yazar; tamamlanmamışken soluk izi)
+levha 0 202 836 300 56
+levha 1 874 836 300 56
+levha 2 1546 836 300 56
+# odul <kart id> <sayfa> <tür: belge | plaket | madalya> <simge> <x> <y> <g> <h>
+# Ödülün adı ve ilerlemesi yuvanın altına yazılır (arayüz, yuvanın altından 70 px).
+odul tahsilatcisiz 0 belge fatura 122 130 200 260
+odul tefecisiz 0 belge zincir 382 130 200 260
+odul erkenci 0 belge takvim 122 478 200 260
+odul denetim 0 belge buyutec 382 478 200 260
+odul firtina 1 plaket firtina 794 130 200 260
+odul azkisi 1 plaket kask 1054 130 200 260
+odul sicak 1 plaket kase 794 478 200 260
+odul aksam 1 plaket aksam 1054 478 200 260
+odul dipten 2 madalya grafik 1466 130 200 260
+odul gece 2 madalya ay 1726 130 200 260
+odul rakip 2 madalya bayrak 1596 478 200 260

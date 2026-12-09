@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Bonus di pagina: {0}.
 (şimdi %{0:0})	(ora {0:0}%)
 Bonus: {0}	Bonus: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Tappa raggiunta: ora la città ti conosce. Gli ordini arrivano a pieno ritmo.
+Bu döngüde bozuldu: tahsilatçı geldi.	Perso in questo ciclo: è arrivato l'esattore.
+Bu döngüde bozuldu: tefeciden borç alındı.	Perso in questo ciclo: prestito dallo strozzino.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Perso in questo ciclo: una bolletta non è stata pagata in anticipo.
+Bugün {0}/80 teslimat	Oggi {0}/80 consegne
+iptal oldu	annullato
+fırtına yok	nessuna tempesta
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Oggi {0}/150 consegne · {1} corrieri (max 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Oggi {0}/100 consegne · {1}/20 calde
+soğuk gitti	si è raffreddato
+Akşam teslimatı {0}/60	Consegne serali {0}/60
+sipariş kaçtı	ordine perso
+Kasa bu döngüde henüz eksiye düşmedi	La cassa non è ancora andata in negativo in questo ciclo
+Kasa {0} / {1}	Cassa {0} / {1}
+Gece teslimatı {0}/40	Consegne notturne {0}/40
+geç kalan var	qualcuno era in ritardo
+Geçen hafta pazar payı %{0:0} / %80	Quota di mercato la settimana scorsa {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Bolletta di avvio {0}/{1}
+Bu döngüde denetim geç ödendi.	Il controllo è stato pagato in ritardo in questo ciclo.
+Büyük Denetim bekleniyor	In attesa del Grande Controllo
+Önce kuruluş borcu bitmeli	Prima salda il debito di avvio
+Kazanıldı: duvarda asılı.	Ottenuto: appeso al muro.
+Henüz kazanılmadı.	Non ancora ottenuto.
+Seviye {0} / {1}	Livello {0} / {1}
+Ödül duvarı ({0} yeni)	Muro dei premi ({0} nuovi)
+Ödül duvarı	Muro dei premi
+Ödül duvarı · {0}. yuva	Muro dei premi · slot {0}
+ödül duvarı	muro dei premi

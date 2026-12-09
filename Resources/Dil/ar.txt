@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	مكافأة الصفحة: {0}.
 (şimdi %{0:0})	(الآن {0:0}%)
 Bonus: {0}	المكافأة: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	محطة بارزة: المدينة تعرفك الآن. الطلبات تصل بأقصى سرعة.
+Bu döngüde bozuldu: tahsilatçı geldi.	فشل في هذه الدورة: جاء المحصّل.
+Bu döngüde bozuldu: tefeciden borç alındı.	فشل في هذه الدورة: اقترضت من المرابي.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	فشل في هذه الدورة: لم تُدفع فاتورة مبكرًا.
+Bugün {0}/80 teslimat	اليوم {0}/80 توصيلة
+iptal oldu	أُلغي
+fırtına yok	لا عاصفة
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	اليوم {0}/150 توصيلة · {1} مندوبين (8 كحد أقصى)
+Bugün {0}/100 teslimat · {1}/20 sıcak	اليوم {0}/100 توصيلة · {1}/20 ساخنة
+soğuk gitti	برد الطلب
+Akşam teslimatı {0}/60	توصيلات المساء {0}/60
+sipariş kaçtı	فات الطلب
+Kasa bu döngüde henüz eksiye düşmedi	لم يصبح الرصيد سالبًا في هذه الدورة بعد
+Kasa {0} / {1}	الرصيد {0} / {1}
+Gece teslimatı {0}/40	توصيلات الليل {0}/40
+geç kalan var	تأخر أحدهم
+Geçen hafta pazar payı %{0:0} / %80	حصة السوق الأسبوع الماضي {0:0}% / 80%
+Kuruluş faturası {0}/{1}	فاتورة التأسيس {0}/{1}
+Bu döngüde denetim geç ödendi.	دُفع التدقيق متأخرًا في هذه الدورة.
+Büyük Denetim bekleniyor	بانتظار التدقيق الكبير
+Önce kuruluş borcu bitmeli	سدّد دين التأسيس أولًا
+Kazanıldı: duvarda asılı.	مُكتسب: معلّق على الجدار.
+Henüz kazanılmadı.	لم يُكتسب بعد.
+Seviye {0} / {1}	المستوى {0} / {1}
+Ödül duvarı ({0} yeni)	جدار الجوائز ({0} جديدة)
+Ödül duvarı	جدار الجوائز
+Ödül duvarı · {0}. yuva	جدار الجوائز · الخانة {0}
+ödül duvarı	جدار الجوائز

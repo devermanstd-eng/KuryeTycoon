@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	페이지 보너스: {0}.
 (şimdi %{0:0})	(현재 {0:0}%)
 Bonus: {0}	보너스: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	마일스톤: 이제 도시가 당신을 압니다. 주문이 최고 속도로 들어옵니다.
+Bu döngüde bozuldu: tahsilatçı geldi.	이번 사이클 실패: 추심원이 왔다.
+Bu döngüde bozuldu: tefeciden borç alındı.	이번 사이클 실패: 사채업자에게 빌렸다.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	이번 사이클 실패: 청구서를 일찍 내지 않았다.
+Bugün {0}/80 teslimat	오늘 {0}/80 배달
+iptal oldu	취소됨
+fırtına yok	폭풍 없음
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	오늘 {0}/150 배달 · 배달원 {1}명 (최대 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	오늘 {0}/100 배달 · 뜨거운 음식 {1}/20
+soğuk gitti	식어 버림
+Akşam teslimatı {0}/60	저녁 배달 {0}/60
+sipariş kaçtı	주문 놓침
+Kasa bu döngüde henüz eksiye düşmedi	이번 사이클에 자금이 아직 마이너스가 된 적 없음
+Kasa {0} / {1}	자금 {0} / {1}
+Gece teslimatı {0}/40	야간 배달 {0}/40
+geç kalan var	늦은 배달 있음
+Geçen hafta pazar payı %{0:0} / %80	지난주 시장 점유율 {0:0}% / 80%
+Kuruluş faturası {0}/{1}	설립 청구서 {0}/{1}
+Bu döngüde denetim geç ödendi.	이번 사이클에 감사 비용을 늦게 냈다.
+Büyük Denetim bekleniyor	대감사 대기 중
+Önce kuruluş borcu bitmeli	먼저 설립 부채를 갚아야 함
+Kazanıldı: duvarda asılı.	획득: 벽에 걸려 있음.
+Henüz kazanılmadı.	아직 획득하지 못함.
+Seviye {0} / {1}	레벨 {0} / {1}
+Ödül duvarı ({0} yeni)	수상의 벽 (새 항목 {0})
+Ödül duvarı	수상의 벽
+Ödül duvarı · {0}. yuva	수상의 벽 · 슬롯 {0}
+ödül duvarı	수상의 벽

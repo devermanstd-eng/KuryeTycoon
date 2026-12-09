@@ -189,7 +189,7 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ Esc menüsü
 
         Label menuKayitYazi, menuKayitDugmeYazi;
-        Button menuKaydet, menuKaydetCik;
+        Button menuKaydet, menuKaydetCik, menuOdulDugme;
         VisualElement menuYuvalar, menuAnaDugme, menuAnaOnay, menuKayitBolum;
         U.Onay menuOtomatik;
         bool menuIlkKez = true;
@@ -205,6 +205,8 @@ namespace KuryeTycoon
             var devam = U.Dugme(menuKart, Dil.L("Devam et"), () => deferred = () => SetPauseMenu(false), "modal-dg");
             devam.style.marginTop = 12;
             VurguDugme(devam);
+            // u189: ödül duvarı (Ustalık albümü) tam ekran açılır; kapanınca bu menüye dönülür
+            menuOdulDugme = U.Dugme(menuKart, Dil.L("Ödül duvarı"), () => deferred = OdulDuvariAc, "modal-dg");
 
             menuKayitBolum = U.Gecirgen(menuKart, "kolon");
             menuKaydet = U.Dugme(menuKayitBolum, "", () => { var s = SaveSystem.I; if (s != null) deferred = () => { s.Save(false); menuIlkKez = true; }; }, "modal-dg");
@@ -244,6 +246,7 @@ namespace KuryeTycoon
         void MenuKartYenile()
         {
             menuIlkKez = false;
+            if (menuOdulDugme != null) menuOdulDugme.text = OdulDuvariDugmeYazisi();   // u189: yeni ödül varsa sayısı
             var save = SaveSystem.I;
             U.Goster(menuKayitBolum, save != null);
             U.Goster(menuKaydetCik, save != null);

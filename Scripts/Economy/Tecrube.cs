@@ -23,6 +23,8 @@ namespace KuryeTycoon
         public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
         public bool elleIflas;           // u82: elle iflas ilk zorunlu iflastan sonra açılır (Bills Must Be Paid gibi)
         public List<string> album = new List<string>();   // u184: Ustalık albümünde açılan kartlar (iflasta silinmez)
+        public List<string> albumGorulen = new List<string>();   // u189: ödül duvarında asılırken gösterilmiş kartlar (yeni kazanılan sallanarak asılır)
+        public bool albumGorulenKuruldu;  // u189: eski kayıtta önceden açılmış kartlar görülmüş sayılır (hepsi birden sallanmasın)
     }
 
     /// <summary>

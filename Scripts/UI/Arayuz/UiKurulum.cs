@@ -149,6 +149,7 @@ namespace KuryeTycoon
             if (Mathf.Abs(kurulumPanel.scale - s) > 0.0005f) kurulumPanel.scale = s;
             KurulumYaz();
             PanoYenile();   // u88: rozet panosu (açıksa kurulum ekranının üstünde)
+            OdulDuvariYenile(kurulumDoc.rootVisualElement);   // u189: ödül duvarı (ana menüden; Arayuz/UiAlbum.cs)
         }
 
         bool KurulumKokKur()

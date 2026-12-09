@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Oldalbónusz: {0}.
 (şimdi %{0:0})	(most {0:0}%)
 Bonus: {0}	Bónusz: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Mérföldkő: a város már ismer. A rendelések teljes gőzzel jönnek.
+Bu döngüde bozuldu: tahsilatçı geldi.	Ebben a ciklusban elveszett: jött a behajtó.
+Bu döngüde bozuldu: tefeciden borç alındı.	Ebben a ciklusban elveszett: kölcsön az uzsorástól.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Ebben a ciklusban elveszett: egy számlát nem fizettél előre.
+Bugün {0}/80 teslimat	Ma {0}/80 kézbesítés
+iptal oldu	törölve
+fırtına yok	nincs vihar
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Ma {0}/150 kézbesítés · {1} futár (max. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Ma {0}/100 kézbesítés · {1}/20 meleg
+soğuk gitti	kihűlt
+Akşam teslimatı {0}/60	Esti kézbesítés {0}/60
+sipariş kaçtı	rendelés elmaradt
+Kasa bu döngüde henüz eksiye düşmedi	A kassza ebben a ciklusban még nem ment mínuszba
+Kasa {0} / {1}	Kassza {0} / {1}
+Gece teslimatı {0}/40	Éjszakai kézbesítés {0}/40
+geç kalan var	valaki késett
+Geçen hafta pazar payı %{0:0} / %80	Múlt heti piaci részesedés {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Alapítási számla {0}/{1}
+Bu döngüde denetim geç ödendi.	Az ellenőrzést ebben a ciklusban későn fizetted.
+Büyük Denetim bekleniyor	A Nagy Ellenőrzésre vár
+Önce kuruluş borcu bitmeli	Előbb az alapítási tartozást kell rendezni
+Kazanıldı: duvarda asılı.	Megszerezve: a falon lóg.
+Henüz kazanılmadı.	Még nincs megszerezve.
+Seviye {0} / {1}	Szint {0} / {1}
+Ödül duvarı ({0} yeni)	Díjfal ({0} új)
+Ödül duvarı	Díjfal
+Ödül duvarı · {0}. yuva	Díjfal · {0}. hely
+ödül duvarı	díjfal

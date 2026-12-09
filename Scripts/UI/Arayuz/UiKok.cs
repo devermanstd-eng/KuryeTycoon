@@ -126,6 +126,8 @@ namespace KuryeTycoon
             catch (Exception ex) { UiHata(Dil.L("büyük kurye kartı"), ex); CloseBigCard(); if (bkPerde != null) U.Goster(bkPerde, false); }
             try { UiModalYenile(agir); }
             catch (Exception ex) { UiHata(Dil.L("olay kartı / menü / onay"), ex); }
+            try { OdulDuvariYenile(uiKok); }   // u189: ödül duvarı (açıksa her şeyin üstünde; Arayuz/UiAlbum.cs)
+            catch (Exception ex) { UiHata(Dil.L("ödül duvarı"), ex); odulDuvariAcik = false; }
         }
 
         bool uiKurulamadi;

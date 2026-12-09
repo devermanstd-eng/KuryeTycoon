@@ -7,7 +7,7 @@ namespace KuryeTycoon
     /// <summary>
     /// Ana menü (u97): oyun açılınca önce bu ekran gelir, şirket kurulumu (UiKurulum.cs) artık ayrı bir ekran.
     ///  • Ana menü: büyük başlık, ortada dikey düğmeler: Devam et (en yeni kayıt; altında şirket adı ve gün), Kayıtlar / Yeni oyun,
-    ///    Tecrübe (rozet panosu, UiRozetPanosu.cs), Ayarlar, Çıkış. Sol altta kod sürümü.
+    ///    Tecrübe (rozet panosu, UiRozetPanosu.cs), Ödül duvarı (u189, UiAlbum.cs), Ayarlar, Çıkış. Sol altta kod sürümü.
     ///  • Kayıtlar: 3 yuva alt alta (KayitlariYenile, UiKurulum.cs): dolu yuvada Yükle ve Sil, boş yuvada "+ Yeni oyun".
     ///    "+ Yeni oyun" o yuvayı seçip şirket kurulumu ekranına geçer.
     ///  • Ayarlar: oyuna girmeden değiştirilebilen ayarlar (ses, ekran modu, çözünürlük, arayüz boyutu, grafik kalitesi, kare sınırı).
@@ -23,7 +23,7 @@ namespace KuryeTycoon
         AnaEkran anaEkran = AnaEkran.Menu;
         VisualElement amMenu, amKayit, amAyar;
         KurVurgu amDevam;
-        Button amTecrube;
+        Button amTecrube, amOdul;
         Label amHata, amKayitHata;
         Yazici ay;   // ayarlar ekranının içeriği
 
@@ -57,6 +57,8 @@ namespace KuryeTycoon
                 panoAcik = true;
                 panoSifirlaOnay = false;
             }, "anamenu-dg");
+            // u189: ödül duvarı (Ustalık albümü; en son oynanan yuvanınki, tecrübe düğmesi gibi)
+            amOdul = U.Dugme(liste, Dil.L("Ödül duvarı"), () => { if (MasaTikSerbest()) OdulDuvariAc(); }, "anamenu-dg");
             U.Dugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
             U.Dugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
             // u142: oyuncu menüdeyken şehir kurulumunun bir kısmı önceden: bina tasarımları karede ~3 ms okunur, çevre
@@ -120,6 +122,7 @@ namespace KuryeTycoon
             amAyar = null;
             amDevam = null;
             amTecrube = null;
+            amOdul = null;
             amHata = null;
             amKayitHata = null;
             kurKayitKap = null;
@@ -181,9 +184,10 @@ namespace KuryeTycoon
                 }
                 // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
                 int ty = slot >= 0 ? slot : SaveSystem.Slot;
-                if (!panoAcik) Tecrube.YuvayaGec(ty);
+                if (!panoAcik && !odulDuvariAcik) Tecrube.YuvayaGec(ty);
                 long puan = Tecrube.Veri.puan;
                 U.Metin(amTecrube, puan > 0 ? Dil.F("Tecrübe ({0} puan · {1}. yuva)", puan, Tecrube.Yuva + 1) : Dil.F("Tecrübe ({0}. yuva)", Tecrube.Yuva + 1));
+                if (amOdul != null) U.Metin(amOdul, OdulDuvariDugmeYazisi());
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
             {

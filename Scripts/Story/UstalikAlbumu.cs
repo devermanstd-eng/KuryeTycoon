@@ -35,6 +35,7 @@ namespace KuryeTycoon
             public BonusTip tip;
             public float miktar;           // 0: tip bonusu yok (özel bonus: koddaki kancası)
             public Func<float> ilerleme;   // gösterilebilen ilerleme (yoksa null)
+            public Func<string> ilerlemeYazi;   // u189: ödül duvarında kısa ilerleme ("Gece teslimatı 26/40"; yoksa null)
         }
 
         public class Sayfa
@@ -83,43 +84,125 @@ namespace KuryeTycoon
             // Faturalar
             new Kart { id = "tahsilatcisiz", sayfa = 0, ad = Dil.L("Tahsilatçısız"),
                        kosul = Dil.L("Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir."),
-                       bonusYazi = Dil.L("haciz cezası −%25") },
+                       bonusYazi = Dil.L("haciz cezası −%25"),
+                       ilerlemeYazi = () => d.tahsilatciYedi || d.hacizOldu ? Dil.L("Bu döngüde bozuldu: tahsilatçı geldi.") : BorcYazi() },
             new Kart { id = "tefecisiz", sayfa = 0, ad = Dil.L("Tefecisiz özgürlük"),
                        kosul = Dil.L("Kuruluş borcunu tefeciden hiç borç almadan bitir."),
-                       bonusYazi = Dil.L("tefeci faizi −%20") },
+                       bonusYazi = Dil.L("tefeci faizi −%20"),
+                       ilerlemeYazi = () => d.tefeciKullandi ? Dil.L("Bu döngüde bozuldu: tefeciden borç alındı.") : BorcYazi() },
             new Kart { id = "erkenci", sayfa = 0, ad = Dil.L("Erkenci"),
                        kosul = Dil.L("Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde."),
-                       bonusYazi = Dil.L("kuruluş faturalarına +1 gün süre") },
+                       bonusYazi = Dil.L("kuruluş faturalarına +1 gün süre"),
+                       ilerlemeYazi = () => d.erkenBozuldu ? Dil.L("Bu döngüde bozuldu: bir fatura erken ödenmedi.") : BorcYazi() },
             new Kart { id = "denetim", sayfa = 0, ad = Dil.L("Temiz denetim"),
                        kosul = Dil.L("Büyük Denetim'i son gününden önce, tahsilatçısız öde."),
-                       tip = BonusTip.Komisyon, miktar = 0.02f, bonusYazi = Dil.L("komisyon +%2") },
+                       tip = BonusTip.Komisyon, miktar = 0.02f, bonusYazi = Dil.L("komisyon +%2"),
+                       ilerlemeYazi = DenetimYazi },
             // Operasyon
             new Kart { id = "firtina", sayfa = 1, ad = Dil.L("Fırtınada kusursuz"),
                        kosul = Dil.L("Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir."),
-                       tip = BonusTip.Hiz, miktar = 0.03f, bonusYazi = Dil.L("kurye hızı +%3") },
+                       tip = BonusTip.Hiz, miktar = 0.03f, bonusYazi = Dil.L("kurye hızı +%3"),
+                       ilerlemeYazi = () => Dil.F("Bugün {0}/80 teslimat", d.gunTeslim) + (d.gunIptal > 0 ? " · " + Dil.L("iptal oldu") : "")
+                                            + (d.gunFirtina ? "" : " · " + Dil.L("fırtına yok")) },
             new Kart { id = "azkisi", sayfa = 1, ad = Dil.L("Az kişiyle çok iş"),
                        kosul = Dil.L("En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap."),
-                       tip = BonusTip.Moral, miktar = 0.03f, bonusYazi = Dil.L("moral +3") },
+                       tip = BonusTip.Moral, miktar = 0.03f, bonusYazi = Dil.L("moral +3"),
+                       ilerlemeYazi = () => Dil.F("Bugün {0}/150 teslimat · {1} kurye (en çok 8)", d.gunTeslim, Mathf.Max(d.gunEnCokKurye, KuryeSayisi)) },
             new Kart { id = "sicak", sayfa = 1, ad = Dil.L("Sıcak sıcak"),
                        kosul = Dil.L("En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin."),
-                       tip = BonusTip.Siparis, miktar = 0.02f, bonusYazi = Dil.L("sipariş +%2") },
+                       tip = BonusTip.Siparis, miktar = 0.02f, bonusYazi = Dil.L("sipariş +%2"),
+                       ilerlemeYazi = () => Dil.F("Bugün {0}/100 teslimat · {1}/20 sıcak", d.gunTeslim, d.gunSicak) + (d.gunSoguk > 0 ? " · " + Dil.L("soğuk gitti") : "") },
             new Kart { id = "aksam", sayfa = 1, ad = Dil.L("Akşam yoğunluğu"),
                        kosul = Dil.L("Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın."),
                        tip = BonusTip.Komisyon, miktar = 0.02f, bonusYazi = Dil.L("komisyon +%2"),
-                       ilerleme = () => d.aksamIptal > 0 ? 0f : Mathf.Clamp01(d.aksamTeslim / 60f) },
+                       ilerleme = () => d.aksamIptal > 0 ? 0f : Mathf.Clamp01(d.aksamTeslim / 60f),
+                       ilerlemeYazi = () => Dil.F("Akşam teslimatı {0}/60", d.aksamTeslim) + (d.aksamIptal > 0 ? " · " + Dil.L("sipariş kaçtı") : "") },
             // Cesaret
             new Kart { id = "dipten", sayfa = 2, ad = Dil.L("Dipten zirveye"),
                        kosul = Dil.L("Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın."),
-                       bonusYazi = Dil.L("iflasta tecrübe +%10") },
+                       bonusYazi = Dil.L("iflasta tecrübe +%10"),
+                       ilerlemeYazi = () => !d.kasaEksi ? Dil.L("Kasa bu döngüde henüz eksiye düşmedi") :
+                                            EconomyManager.I != null ? Dil.F("Kasa {0} / {1}", GameData.Ft(EconomyManager.I.money), GameData.Ft(ZirveKasa)) : null },
             new Kart { id = "gece", sayfa = 2, ad = Dil.L("Gece kuşu"),
                        kosul = Dil.L("Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın."),
                        tip = BonusTip.SenYokken, miktar = 1f, bonusYazi = Dil.L("sen yokken +1 saat"),
-                       ilerleme = () => d.geceGec > 0 ? 0f : Mathf.Clamp01(d.geceTeslim / 40f) },
+                       ilerleme = () => d.geceGec > 0 ? 0f : Mathf.Clamp01(d.geceTeslim / 40f),
+                       ilerlemeYazi = () => Dil.F("Gece teslimatı {0}/40", d.geceTeslim) + (d.geceGec > 0 ? " · " + Dil.L("geç kalan var") : "") },
             new Kart { id = "rakip", sayfa = 2, ad = Dil.L("Rakibi ez"),
                        kosul = Dil.L("Bir haftayı %80 pazar payıyla kapat."),
                        tip = BonusTip.Basvuru, miktar = 0.10f, bonusYazi = Dil.L("kurye başvurusu +%10"),
-                       ilerleme = () => RivalCompany.I != null && RivalCompany.I.myDeliveriesLastWeek > 0 ? Mathf.Clamp01(RivalCompany.I.MarketShare / 0.80f) : 0f },
+                       ilerleme = () => RivalCompany.I != null && RivalCompany.I.myDeliveriesLastWeek > 0 ? Mathf.Clamp01(RivalCompany.I.MarketShare / 0.80f) : 0f,
+                       ilerlemeYazi = () => RivalCompany.I != null && RivalCompany.I.myDeliveriesLastWeek > 0
+                           ? Dil.F("Geçen hafta pazar payı %{0:0} / %80", RivalCompany.I.MarketShare * 100f) : null },
         });
+
+        /// <summary>u189: kuruluş borcu kartlarının ilerlemesi (ödenen kuruluş faturası).</summary>
+        static string BorcYazi()
+        {
+            var f = Faturalar.I;
+            if (f == null) return null;
+            return Dil.F("Kuruluş faturası {0}/{1}", f.BorcOdenen, Faturalar.SonFatura);
+        }
+
+        static string DenetimYazi()
+        {
+            var f = Faturalar.I;
+            if (f == null) return null;
+            if (f.DenetimGecti) return Dil.L("Bu döngüde denetim geç ödendi.");
+            return f.Ozgur ? Dil.L("Büyük Denetim bekleniyor") : Dil.L("Önce kuruluş borcu bitmeli");
+        }
+
+        // ------------------------------------------------------------------ ödül duvarı: görülme (u189)
+
+        static List<string> Gorulen
+        {
+            get
+            {
+                var v = Tecrube.Veri;
+                if (v.albumGorulen == null) v.albumGorulen = new List<string>();
+                if (!v.albumGorulenKuruldu)
+                {
+                    // Eski kayıt: ödül duvarından önce açılmış kartlar görülmüş sayılır (duvar ilk açılışta hepsini birden sallamasın)
+                    v.albumGorulenKuruldu = true;
+                    v.albumGorulen.Clear();
+                    v.albumGorulen.AddRange(Acik);
+                    Tecrube.Kaydet();
+                }
+                return v.albumGorulen;
+            }
+        }
+
+        /// <summary>Açık kart duvarda asılırken gösterildi mi (gösterilmediyse duvar onu sallanarak asar).</summary>
+        public static bool Gorulmus(string id)
+        {
+            var g = Gorulen;
+            g.RemoveAll(x => !Acik.Contains(x));
+            return g.Contains(id);
+        }
+
+        /// <summary>Açılmış ama ödül duvarında henüz görülmemiş kart sayısı (menü düğmelerindeki "yeni" işareti).</summary>
+        public static int YeniSayisi
+        {
+            get
+            {
+                int n = 0;
+                foreach (var id in Acik) if (!Gorulmus(id)) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Albüm bildirimlerinin metni: bildirime tıklanınca ödül duvarı açılır (UiBildirim.cs).</summary>
+        static readonly HashSet<string> bildirimler = new HashSet<string>();
+        public static bool BildirimMi(string metin) => metin != null && bildirimler.Contains(metin);
+
+        /// <summary>Kartın asılma anı gösterildi: bir daha sallanmasın. Kapanmış (geliştirici denemesiyle silinmiş) kartlar listeden düşer.</summary>
+        public static void GorulduIsaretle(string id)
+        {
+            var g = Gorulen;
+            g.RemoveAll(x => !Acik.Contains(x));
+            if (!g.Contains(id)) g.Add(id);
+            Tecrube.Kaydet();
+        }
 
         public static Kart Bul(string id) { foreach (var k in Kartlar) if (k.id == id) return k; return null; }
 
@@ -147,12 +230,15 @@ namespace KuryeTycoon
             if (!Etkin || AcikMi(id)) return;
             var k = Bul(id);
             if (k == null) return;
+            _ = Gorulen;   // u189: görülme listesi kartı eklemeden önce kurulsun (eski kayıtta yeni kart da sallanarak asılsın)
             Acik.Add(id);
             Tecrube.Kaydet();
             OyunHissi.Kutla(Dil.F("Albüm kartı: {0}", k.ad), Dil.F("Kalıcı bonus: {0}.", k.bonusYazi), "bil_kupa");
             string ek = "";
             if (SayfaTamam(k.sayfa)) ek = " " + Dil.F("{0} sayfası tamam: {1}.", Sayfalar[k.sayfa].ad, Sayfalar[k.sayfa].bonusYazi);
-            if (EventManager.I != null) EventManager.I.Notify(Dil.F("Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).", k.ad, k.bonusYazi) + ek);
+            string bildirim = Dil.F("Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).", k.ad, k.bonusYazi) + ek;
+            bildirimler.Add(bildirim);   // u189: tıklanınca ödül duvarı
+            if (EventManager.I != null) EventManager.I.Notify(bildirim);
             Telemetry.Line($"ALBÜM kart açıldı: {id}");
         }
 

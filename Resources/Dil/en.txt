@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Page bonus: {0}.
 (şimdi %{0:0})	(now {0:0}%)
 Bonus: {0}	Bonus: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Milestone: the city knows you now. Orders are coming in at full speed.
+Bu döngüde bozuldu: tahsilatçı geldi.	Broken this cycle: the collector came.
+Bu döngüde bozuldu: tefeciden borç alındı.	Broken this cycle: borrowed from the loan shark.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Broken this cycle: a bill wasn't paid early.
+Bugün {0}/80 teslimat	Today {0}/80 deliveries
+iptal oldu	cancelled
+fırtına yok	no storm
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Today {0}/150 deliveries · {1} couriers (max 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Today {0}/100 deliveries · {1}/20 hot
+soğuk gitti	went cold
+Akşam teslimatı {0}/60	Evening deliveries {0}/60
+sipariş kaçtı	order missed
+Kasa bu döngüde henüz eksiye düşmedi	Cash hasn't gone negative this cycle yet
+Kasa {0} / {1}	Cash {0} / {1}
+Gece teslimatı {0}/40	Night deliveries {0}/40
+geç kalan var	someone was late
+Geçen hafta pazar payı %{0:0} / %80	Last week's market share {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Setup bill {0}/{1}
+Bu döngüde denetim geç ödendi.	The audit was paid late this cycle.
+Büyük Denetim bekleniyor	Waiting for the Big Audit
+Önce kuruluş borcu bitmeli	Pay off the setup debt first
+Kazanıldı: duvarda asılı.	Earned: hanging on the wall.
+Henüz kazanılmadı.	Not earned yet.
+Seviye {0} / {1}	Level {0} / {1}
+Ödül duvarı ({0} yeni)	Award wall ({0} new)
+Ödül duvarı	Award wall
+Ödül duvarı · {0}. yuva	Award wall · slot {0}
+ödül duvarı	award wall

@@ -1,23 +1,140 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace KuryeTycoon
 {
+    /// <summary>Rozet kutusu yerleşim tablosundaki dikdörtgen (resme göre 0–1; x sağa, y aşağı).</summary>
+    [Serializable]
+    public class RkAlan { public float x0, y0, x1, y1; }
+
+    /// <summary>Rozet kutusu yerleşim tablosundaki nokta (merkez) ve isteğe bağlı boy (resme göre 0–1).</summary>
+    [Serializable]
+    public class RkNokta { public string kod; public float x, y, w, h; }
+
     /// <summary>
-    /// Rozet panosu (u88; u89'da oyunun kendi diliyle yeniden çizildi): kurulum ekranında tam ekran açılan pano. Tecrübe puanıyla
-    /// alınan rozetler ve marka geliştirmeleri kurye yeleğine takılan iğne rozetler gibi karo karo dizilir: yuvarlak rozet, adı,
-    /// (seviyeliyse) seviye çizgileri ve bedel. Alınmışlar şirket renginde, puanı yetmeyenler soluk. Üstüne gelince karonun
-    /// üstünde bilgi kartı (ad, etki, bedel), tıklayınca alınır. Sağda "Nasıl çalışır?" kartı ve sayılar, altta "Puanları geri al"
+    /// u190: rozet kutusunun yerleşimi (Resources/UI/RozetKutusu/yerlesim.json). Tek kaynak: Blender betiği
+    /// (Tools/Blender/rozet_kutusu.py) kutuyu bu tabloya göre çizer, UiRozetPanosu.cs rozetleri aynı tabloya göre yuvalara
+    /// oturtur. Koordinatlar kutu.png'ye göre 0–1 (sol üst 0,0); boylar resmin genişliğine oranla. Dosya yoksa ya da bozuksa
+    /// aşağıdaki varsayılan (json'daki değerlerin aynısı) kullanılır.
+    /// </summary>
+    [Serializable]
+    public class RozetKutusuYerlesim
+    {
+        public int surum;
+        public int genislik = 1600, yukseklik = 1280;
+        public float kapakUcu;
+        public RkAlan kutu, tepsi, cekmece;
+        public float rozetBoy = 0.088f, nesneBoy = 0.085f, etiketDy = 0.073f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
+        public RkNokta etiketBoy, levhaKapak, levhaCekmece;
+        public RkNokta[] rozetler, nesneler;
+
+        static RozetKutusuYerlesim yuklu;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void YerlesimSifirla() => yuklu = null;
+
+        public static RozetKutusuYerlesim Al()
+        {
+            if (yuklu != null) return yuklu;
+            var v = Varsayilan();
+            RozetKutusuYerlesim y = null;
+            var ta = Resources.Load<TextAsset>("UI/RozetKutusu/yerlesim");
+            if (ta != null)
+            {
+                try { y = JsonUtility.FromJson<RozetKutusuYerlesim>(ta.text); }
+                catch (Exception ex) { Debug.LogWarning("Rozet kutusu: yerlesim.json okunamadı, varsayılan yerleşim: " + ex.Message); }
+            }
+            else Debug.LogWarning("Rozet kutusu: Resources/UI/RozetKutusu/yerlesim.json yok, varsayılan yerleşim kullanılıyor.");
+            if (y == null) y = v;
+            // eksik ya da boş alanları varsayılandan tamamla (JsonUtility eksik sınıfları sıfırla doldurur)
+            if (y.genislik <= 0 || y.yukseklik <= 0) { y.genislik = v.genislik; y.yukseklik = v.yukseklik; }
+            if (Bos(y.kutu)) y.kutu = v.kutu;
+            if (Bos(y.tepsi)) y.tepsi = v.tepsi;
+            if (Bos(y.cekmece)) y.cekmece = v.cekmece;
+            if (y.rozetBoy <= 0f) y.rozetBoy = v.rozetBoy;
+            if (y.nesneBoy <= 0f) y.nesneBoy = v.nesneBoy;
+            if (y.etiketBoy == null || y.etiketBoy.w <= 0f) y.etiketBoy = v.etiketBoy;
+            if (y.levhaKapak == null || y.levhaKapak.w <= 0f) y.levhaKapak = v.levhaKapak;
+            if (y.levhaCekmece == null || y.levhaCekmece.w <= 0f) y.levhaCekmece = v.levhaCekmece;
+            if (y.rozetler == null) y.rozetler = v.rozetler;
+            if (y.nesneler == null) y.nesneler = v.nesneler;
+            y.varsayilan = v;
+            return yuklu = y;
+        }
+
+        [NonSerialized] RozetKutusuYerlesim varsayilan;
+
+        static bool Bos(RkAlan a) => a == null || a.x1 <= a.x0 || a.y1 <= a.y0;
+
+        /// <summary>i. rozetin yuvası (tabloda yoksa varsayılandan; o da yoksa tepsiye sıra sıra).</summary>
+        public RkNokta Rozet(int i) => Sec(rozetler, varsayilan?.rozetler, i, 0.18f + 0.16f * (i % 5), 0.378f + 0.167f * (i / 5));
+
+        /// <summary>i. marka geliştirmesinin çekmecedeki yeri.</summary>
+        public RkNokta Nesne(int i) => Sec(nesneler, varsayilan?.nesneler, i, 0.20f + 0.12f * i, 0.775f);
+
+        static RkNokta Sec(RkNokta[] a, RkNokta[] b, int i, float x, float y)
+        {
+            if (a != null && i < a.Length && a[i] != null) return a[i];
+            if (b != null && i < b.Length && b[i] != null) return b[i];
+            return new RkNokta { kod = "", x = x, y = y };
+        }
+
+        static RkNokta N(string kod, float x, float y, float w = 0f, float h = 0f) => new RkNokta { kod = kod, x = x, y = y, w = w, h = h };
+
+        /// <summary>yerlesim.json ile aynı değerler (dosya yoksa).</summary>
+        static RozetKutusuYerlesim Varsayilan() => new RozetKutusuYerlesim
+        {
+            surum = 1, genislik = 1600, yukseklik = 1280, kapakUcu = 0.012f,
+            kutu = new RkAlan { x0 = 0.035f, y0 = 0.245f, x1 = 0.965f, y1 = 0.705f },
+            tepsi = new RkAlan { x0 = 0.075f, y0 = 0.285f, x1 = 0.925f, y1 = 0.665f },
+            cekmece = new RkAlan { x0 = 0.084f, y0 = 0.700f, x1 = 0.916f, y1 = 0.985f },
+            etiketBoy = N("etiket", 0f, 0f, 0.075f, 0.030f),
+            levhaKapak = N("kapak", 0.5f, 0.115f, 0.30f, 0.050f),
+            levhaCekmece = N("cekmece", 0.5f, 0.685f, 0.26f, 0.026f),
+            rozetler = new[]
+            {
+                N("dakik_odeyici", 0.18f, 0.378f), N("erken_kus", 0.34f, 0.378f), N("kart_ustasi", 0.50f, 0.378f),
+                N("tefecinin_dostu", 0.66f, 0.378f), N("sansli_zar", 0.82f, 0.378f), N("vip_agi", 0.26f, 0.545f),
+                N("altin_dokunus", 0.42f, 0.545f), N("saglam_temel", 0.58f, 0.545f), N("hizli_ogrenen", 0.74f, 0.545f)
+            },
+            nesneler = new[]
+            {
+                N("sermaye", 0.20f, 0.775f), N("taninmis_marka", 0.32f, 0.775f), N("kurye_agi", 0.44f, 0.775f),
+                N("pazarlik_gucu", 0.56f, 0.775f), N("deneyimli_yonetim", 0.68f, 0.775f), N("hazir_sistemler", 0.80f, 0.775f)
+            }
+        };
+    }
+
+    /// <summary>
+    /// Rozet panosu (u88; u89'da oyunun kendi diliyle yeniden çizildi; u190'da rozet kutusu): kurulum ekranında tam ekran açılan pano.
+    /// Ortada Bills Must Be Paid'in Prestige ekranındaki mücevher kutusundan esinli, Blender'da önceden render edilmiş koyu ahşap
+    /// bir kutu durur (Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu): açık kapakta pirinç levha, bordo kadife tepside
+    /// yuvalara oturmuş emaye kurye rozetleri, altta açık çekmecede marka geliştirmeleri (seviye pip'leriyle). Alınmamışlar karanlık
+    /// siluet, altında pirinç plakada bedel; alınmışlar renkli; puanı yetenler hafif parlar. Üstüne gelince koyu, ince çerçeveli
+    /// bilgi kutusu (ad, tür / seviye, etki, bedel ya da durum), tıklayınca alınır. Yerleşim yerlesim.json'da (Blender betiğiyle ortak).
+    /// PNG'ler yoksa kutu düz şekillerle çizilir (".yedek"). Sağda "Nasıl çalışır?" kartı ve sayılar, altta "Puanları geri al"
     /// (iki tıkla) ve "Şirketi kurmaya geç". İflastan sonra kurulum ekranı panoyu kendiliğinden açar (Tecrube.PanoyuAc).
-    /// Kurulum belgesinde (UiKurulum.cs) durur; görünüm Kurye.uss'te ("pano-" sınıfları).
+    /// Kurulum belgesinde (UiKurulum.cs) durur; görünüm Kurye.uss ("pano-" sınıfları) ve RozetKutusu.uss ("rk-" sınıfları).
     /// </summary>
     public partial class GameUI
     {
         bool panoAcik, panoSifirlaOnay;
         VisualElement panoPerde, panoIpucu, kurTecrube;
-        Label panoIpucuAd, panoIpucuEtki, panoIpucuBedel, kurTecrubePuan, kurTecrubeOzet, kurTecrubeMarka;
+        Label panoIpucuAd, panoIpucuTur, panoIpucuEtki, panoIpucuBedel, kurTecrubePuan, kurTecrubeOzet, kurTecrubeMarka;
         string panoImza = "";
+        VisualElement rkAlan, rkKutu;
+
+        /// <summary>Kutunun tasarım genişliği (px); yüksekliği resmin oranından. Alan küçükse ölçeklenir.</summary>
+        const float RkGenislik = 1200f;
+        static StyleSheet rkStil;
+        static Texture2D rkParilti;
+        static readonly Dictionary<string, Texture2D> rkDokular = new Dictionary<string, Texture2D>();
+        static bool rkEksikYazildi;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; }
 
         static readonly Icons.Kind[] RozetSimgeleri =
         {
@@ -111,6 +228,8 @@ namespace KuryeTycoon
         void PanoKur()
         {
             panoPerde.Clear();
+            if (rkStil == null) rkStil = Resources.Load<StyleSheet>("UI/Arayuz/RozetKutusu");
+            if (rkStil != null && !panoPerde.styleSheets.Contains(rkStil)) panoPerde.styleSheets.Add(rkStil);
             var v = Tecrube.Veri;
             var m = Marka.Veri;
 
@@ -135,13 +254,23 @@ namespace KuryeTycoon
             U.Kalin(hap, v.puan.ToString(), "masa-hap-yazi");
             U.Yazi(hap, Dil.L("harcanabilir puan"), "masa-hap-alt");
 
+            // Orta: rozet kutusu (u190)
             var orta = U.Gecirgen(panoPerde, "pano-orta");
-            var pano = U.El(orta, "modal-kart", "pano");
-            var kay = new ScrollView(ScrollViewMode.Vertical);
-            kay.AddToClassList("kaydir");
-            kay.AddToClassList("pano-kaydir");
-            kay.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            pano.Add(kay);
+            var yer = RozetKutusuYerlesim.Al();
+            float kg = RkGenislik, ky2 = RkGenislik * yer.yukseklik / yer.genislik;
+            rkAlan = U.Gecirgen(orta, "rk-alan");
+            rkKutu = U.Gecirgen(rkAlan, "rk-kutu");
+            rkKutu.style.width = kg;
+            rkKutu.style.height = ky2;
+            rkKutu.style.visibility = Visibility.Hidden;   // ilk ölçekten önce tam boy görünmesin
+            var alan = rkAlan;
+            var kutuEl = rkKutu;
+            alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
+            kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
+
+            var zemin = RkDoku("kutu");
+            if (zemin != null) U.Gecirgen(kutuEl, "rk-zemin").style.backgroundImage = new StyleBackground(zemin);
+            else RkYedekKutu(kutuEl, yer, kg, ky2);
 
             int rozetSayi = 0, rozetAlinan = 0;
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
@@ -151,31 +280,51 @@ namespace KuryeTycoon
                 rozetSayi++;
                 if (v.rozet[i]) rozetAlinan++;
             }
-            PanoBolum(kay, Dil.L("Rozetler"), $"{rozetAlinan} / {rozetSayi}", Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."));
-            var izgara = U.Gecirgen(kay, "pano-izgara");
+
+            // kapaktaki levha ve çekmece levhası
+            var lk = yer.levhaKapak;
+            var levha = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-kapak");
+            RkYerlestir(levha, lk.x * kg, lk.y * ky2, lk.w * kg, lk.h * ky2);
+            U.Kalin(levha, Dil.L("Rozetler"), "rk-levha-yazi");
+            U.Kalin(levha, $"{rozetAlinan} / {rozetSayi}", "rk-levha-sayi");
+            var lc = yer.levhaCekmece;
+            var levha2 = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-cekmece");
+            RkYerlestir(levha2, lc.x * kg, lc.y * ky2, lc.w * kg, lc.h * ky2);
+            U.Kalin(levha2, Dil.L("Marka geliştirmeleri"), "rk-levha-yazi");
+
+            // tepsi: rozetler
+            float ew = yer.etiketBoy.w * kg, eh = yer.etiketBoy.h * ky2;
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
             {
                 int i = (int)r;
                 if (i >= Tecrube.RozetAdlari.Length) continue;
                 bool alindi = v.rozet[i];
                 long bedel = Tecrube.RozetBedeli[i];
+                bool alinir = !alindi && v.puan >= bedel;
+                var n = yer.Rozet(i);
                 var rr = r;
-                PanoKaro(izgara, RozetSimgeleri[i % RozetSimgeleri.Length], Tecrube.RozetAdlari[i], Tecrube.RozetEtkisi[i],
-                         bedel, alindi, v.puan >= bedel, -1, 0, () => Tecrube.RozetAl(rr));
+                RkYuva(kutuEl, "rozet_" + n.kod, RozetSimgeleri[i % RozetSimgeleri.Length], Tecrube.RozetAdlari[i],
+                       Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."), Tecrube.RozetEtkisi[i], bedel, alindi, alinir, -1,
+                       n.x * kg, n.y * ky2, yer.rozetBoy * kg, () => Tecrube.RozetAl(rr));
+                RkEtiket(kutuEl, n.x * kg, (n.y + yer.etiketDy) * ky2, ew, eh, alindi, alinir, bedel);
             }
 
-            PanoBolum(kay, Dil.L("Marka geliştirmeleri"), null, Dil.L("Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır."));
-            var izgara2 = U.Gecirgen(kay, "pano-izgara");
+            // çekmece: marka geliştirmeleri
             foreach (MarkaPerk p in Enum.GetValues(typeof(MarkaPerk)))
             {
                 int pi = (int)p;
                 int lv = m.seviye[pi], maks = Marka.PerkMaks[pi];
                 bool dolu = lv >= maks;
                 long bedel = dolu ? 0 : Tecrube.PerkBedeli(p);
+                bool alinir = !dolu && v.puan >= bedel;
                 var pp = p;
                 string etki = dolu ? Marka.PerkEtkisi(p, lv) : (lv > 0 ? Dil.F("Şimdi: {0}\nSonraki: ", Marka.PerkEtkisi(p, lv)) : "") + Marka.PerkEtkisi(p, lv + 1);
-                PanoKaro(izgara2, PerkSimgeleri[pi % PerkSimgeleri.Length], Marka.PerkAdlari[pi], etki,
-                         bedel, dolu, !dolu && v.puan >= bedel, lv, maks, () => Tecrube.PerkAl(pp));
+                var n = yer.Nesne(pi);
+                RkYuva(kutuEl, "nesne_" + n.kod, PerkSimgeleri[pi % PerkSimgeleri.Length], Marka.PerkAdlari[pi],
+                       Dil.F("Seviye {0} / {1}", lv, maks), etki, bedel, dolu, alinir, lv,
+                       n.x * kg, n.y * ky2, yer.nesneBoy * kg, () => Tecrube.PerkAl(pp));
+                RkPipler(kutuEl, n.x * kg, (n.y + yer.pipDy) * ky2, lv, maks);
+                RkEtiket(kutuEl, n.x * kg, (n.y + yer.nesneEtiketDy) * ky2, ew, eh, dolu, alinir, bedel);
             }
 
             // Sağ: nasıl çalışır ve sayılar
@@ -184,6 +333,9 @@ namespace KuryeTycoon
             U.Yazi(bilgi, Dil.L("Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; ") +
                           Dil.L("iflas ya da şirket satışıyla döngü bitince kalıcı olur. Burada rozetlere ve marka geliştirmelerine harca: ") +
                           Dil.L("her yeni şirket daha güçlü başlar."), "pano-bilgi-yazi");
+            U.Gecirgen(bilgi, "masa-ayrac");
+            U.Yazi(bilgi, Dil.L("Rozetler") + ": " + Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."), "pano-bilgi-yazi");
+            U.Yazi(bilgi, Dil.L("Marka geliştirmeleri") + ": " + Dil.L("Seviyeli, kalıcı; bedeli her seviyede ikiye katlanır."), "pano-bilgi-yazi");
             U.Gecirgen(bilgi, "masa-ayrac");
             PanoSatir(bilgi, Dil.L("Döngü"), $"{v.dongu}.");
             PanoSatir(bilgi, Dil.L("İflas"), v.iflas.ToString());
@@ -220,21 +372,14 @@ namespace KuryeTycoon
             else
                 MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
 
-            // Bilgi kartı (üstüne gelince)
-            panoIpucu = U.Gecirgen(panoPerde, "pano-ipucu");
-            panoIpucuAd = U.Kalin(panoIpucu, "", "pano-ipucu-ad");
-            panoIpucuEtki = U.Yazi(panoIpucu, "", "pano-ipucu-etki");
-            panoIpucuBedel = U.Kalin(panoIpucu, "", "pano-ipucu-bedel");
+            // Bilgi kutusu (üstüne gelince; BMBP tarzı koyu, ince çerçeveli)
+            panoIpucu = U.Gecirgen(panoPerde, "rk-ipucu");
+            panoIpucuAd = U.Kalin(panoIpucu, "", "rk-ipucu-ad");
+            panoIpucuTur = U.Yazi(panoIpucu, "", "rk-ipucu-tur");
+            U.Gecirgen(panoIpucu, "rk-ipucu-cizgi");
+            panoIpucuEtki = U.Yazi(panoIpucu, "", "rk-ipucu-etki");
+            panoIpucuBedel = U.Kalin(panoIpucu, "", "rk-ipucu-bedel");
             U.Goster(panoIpucu, false);
-        }
-
-        /// <summary>Bölüm başlığı: ad, isteğe bağlı sayaç çipi ("3 / 9"), altında kısa açıklama.</summary>
-        static void PanoBolum(VisualElement ust, string ad, string sayac, string aciklama)
-        {
-            var s = U.Gecirgen(ust, "pano-bolum");
-            U.Kalin(s, ad, "pano-bolum-ad");
-            if (!string.IsNullOrEmpty(sayac)) U.Cip(s, sayac, U.Soluk);
-            U.Yazi(ust, aciklama, "pano-bolum-alt");
         }
 
         static void PanoSatir(VisualElement ust, string ad, string deger)
@@ -244,59 +389,174 @@ namespace KuryeTycoon
             U.Kalin(s, deger, "pano-satir-deger");
         }
 
-        /// <summary>
-        /// Bir karo: yuvarlak iğne rozet (simge), adı, seviyeliyse seviye çizgileri, altında bedel ya da "Alındı".
-        /// Üstüne gelince bilgi kartı, tıklayınca al.
-        /// </summary>
-        void PanoKaro(VisualElement ust, Icons.Kind simge, string ad, string etki, long bedel, bool alindi, bool alinir,
-                      int seviye, int maks, Func<bool> al)
+        // ------------------------------------------------------------------ rozet kutusu (u190)
+
+        /// <summary>Kutuyu alana sığdırır (oranı korur, ortalar). Alanın boyu değişince (GeometryChangedEvent).</summary>
+        static void RkOlcekle(VisualElement alan, VisualElement kutu, float gen, float yuk)
         {
-            var karo = U.El(ust, "pano-karo");
-            if (alindi) karo.AddToClassList("alindi");
-            else if (!alinir) karo.AddToClassList("pahali");
-            var pin = U.Gecirgen(karo, "pano-pin");
-            if (alindi || seviye > 0)
+            if (alan == null || kutu == null) return;
+            var r = alan.contentRect;
+            if (float.IsNaN(r.width) || float.IsNaN(r.height) || r.width < 1f || r.height < 1f) return;
+            float k = Mathf.Min(r.width / gen, r.height / yuk);
+            kutu.style.scale = new Scale(new Vector3(k, k, 1f));
+            kutu.style.left = (r.width - gen * k) * 0.5f;
+            kutu.style.top = (r.height - yuk * k) * 0.5f;
+            kutu.style.visibility = Visibility.Visible;
+        }
+
+        /// <summary>Kutunun içinde (cx, cy) merkezli, g x y boyunda mutlak yerleşim (tasarım px).</summary>
+        static void RkYerlestir(VisualElement e, float cx, float cy, float g, float y)
+        {
+            e.style.position = Position.Absolute;
+            e.style.left = cx - g * 0.5f;
+            e.style.top = cy - y * 0.5f;
+            e.style.width = g;
+            e.style.height = y;
+        }
+
+        /// <summary>Resources/UI/RozetKutusu/&lt;ad&gt;.png (Blender, rozet_kutusu.py). Yoksa null; eksik görseller bir kez bildirilir.</summary>
+        static Texture2D RkDoku(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            if (rkDokular.TryGetValue(ad, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/RozetKutusu/" + ad);
+            if (t == null && !rkEksikYazildi)
             {
-                // sahip olunan rozet şirket renginde
-                U.Zemin(pin, U.A(UITheme.Accent, 0.28f));
-                MasaKenar(pin, MasaVurgu);
+                rkEksikYazildi = true;
+                Debug.Log("Rozet kutusu: Resources/UI/RozetKutusu/" + ad + ".png yok; düz görünüme düşülüyor. " +
+                          "Görselleri Kurye Tycoon > Blender menüsünden (rozet_kutusu.py) üret.");   // dil:yok
             }
-            U.Simge(pin, simge, Color.white, 40f);
-            U.Kalin(karo, ad, "pano-karo-ad");
-            if (seviye >= 0 && maks > 0) U.Seviyeler(karo, seviye, maks, MasaVurgu).AddToClassList("pano-seviye");
-            var by = U.Gecirgen(karo, "pano-bedel");
-            if (alindi) U.Kalin(by, seviye < 0 ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye"), "pano-bedel-yazi", "iyi");
+            rkDokular[ad] = t;
+            return t;
+        }
+
+        /// <summary>Puanı yeten rozetin arkasındaki yumuşak altın parıltı (koddan, bir kez).</summary>
+        static Texture2D RkParilti()
+        {
+            if (rkParilti != null) return rkParilti;
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                name = "RozetKutusuParilti", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    a = a * a * (3f - 2f * a);
+                    px[y * n + x] = new Color32(255, 212, 110, (byte)(a * 210f));
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return rkParilti = t;
+        }
+
+        /// <summary>kutu.png yoksa: kapak, gövde, kadife tepsi ve çekmece düz şekillerle (yerleşim aynı).</summary>
+        static void RkYedekKutu(VisualElement kutu, RozetKutusuYerlesim yer, float kg, float ky2)
+        {
+            kutu.AddToClassList("yedek");
+            void Dik(RkAlan a, float ic, params string[] s)
+            {
+                var e = U.Gecirgen(kutu, "rk-y");
+                foreach (var c in s) e.AddToClassList(c);
+                e.style.left = a.x0 * kg + ic;
+                e.style.top = a.y0 * ky2 + ic;
+                e.style.width = (a.x1 - a.x0) * kg - 2f * ic;
+                e.style.height = (a.y1 - a.y0) * ky2 - 2f * ic;
+            }
+            var ck = yer.cekmece;
+            var kapak = new RkAlan { x0 = yer.kutu.x0 + 0.05f, y0 = Mathf.Max(0.005f, yer.kapakUcu), x1 = yer.kutu.x1 - 0.05f, y1 = yer.kutu.y0 + 0.01f };
+            Dik(ck, 0f, "rk-y-ahsap");
+            Dik(ck, 12f, "rk-y-kadife");
+            Dik(kapak, 0f, "rk-y-ahsap");
+            Dik(kapak, 18f, "rk-y-kadife");
+            Dik(yer.kutu, 0f, "rk-y-ahsap");
+            Dik(yer.tepsi, 0f, "rk-y-kadife");
+        }
+
+        /// <summary>
+        /// Bir yuva: rozet ya da marka nesnesi (PNG; yoksa yuvarlak rozet ve düz simge). Sahip olunmayan karanlık siluet, sahip olunan
+        /// renkli, puanı yeten parlar. Üstüne gelince bilgi kutusu, tıklayınca al (mevcut satın alma mantığı).
+        /// </summary>
+        void RkYuva(VisualElement ust, string doku, Icons.Kind simge, string ad, string tur, string etki, long bedel, bool alindi, bool alinir,
+                    int seviye, float cx, float cy, float boy, Func<bool> al)
+        {
+            var yuva = U.El(ust, "rk-yuva");
+            RkYerlestir(yuva, cx, cy, boy, boy);
+            bool sahip = alindi || seviye > 0;
+            yuva.AddToClassList(sahip ? "renkli" : "kilitli");
+            if (alinir) yuva.AddToClassList("alinir");
+            if (alindi) yuva.AddToClassList("alindi");
+            if (alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(RkParilti());
+            var pin = U.Gecirgen(yuva, "rk-pin");
+            var tex = RkDoku(doku);
+            if (tex != null) pin.style.backgroundImage = new StyleBackground(tex);
             else
             {
-                U.Simge(by, Icons.Kind.Star, Color.white, 14f);
-                U.Kalin(by, bedel.ToString(), "pano-bedel-yazi", alinir ? null : "yetmez");
+                pin.AddToClassList("yedek");
+                if (sahip) { U.Zemin(pin, U.A(UITheme.Accent, 0.6f)); MasaKenar(pin, MasaVurgu); }
+                U.Simge(pin, simge, Color.white, boy * 0.45f);
             }
 
-            karo.RegisterCallback<PointerEnterEvent>(_ =>
+            yuva.RegisterCallback<PointerEnterEvent>(_ =>
             {
                 if (panoIpucu == null) return;
                 U.Metin(panoIpucuAd, ad);
+                U.Metin(panoIpucuTur, tur);
                 U.Metin(panoIpucuEtki, Buyut(etki));
-                if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? Dil.L("Alındı") : Dil.L("En üst seviye")); U.Renk(panoIpucuBedel, U.Iyi); }
+                if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye")); U.Renk(panoIpucuBedel, KIyiAcik); }
                 else
                 {
                     U.Metin(panoIpucuBedel, alinir ? Dil.F("{0} puan · tıkla, al", bedel) : Dil.F("{0} puan · puanın yetmiyor", bedel));
-                    U.Renk(panoIpucuBedel, alinir ? U.Hardal : U.Kotu);
+                    U.Renk(panoIpucuBedel, alinir ? KHardalAcik : KKotuAcik);
                 }
-                var r = karo.worldBound;
+                var r = yuva.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));
                 panoIpucu.style.left = p.x;
-                panoIpucu.style.top = p.y - 8f;
+                panoIpucu.style.top = p.y - 6f;
                 U.Goster(panoIpucu, true);
             });
-            karo.RegisterCallback<PointerLeaveEvent>(_ => { if (panoIpucu != null) U.Goster(panoIpucu, false); });
-            U.Tikla(karo, () =>
+            yuva.RegisterCallback<PointerLeaveEvent>(_ => { if (panoIpucu != null) U.Goster(panoIpucu, false); });
+            U.Tikla(yuva, () =>
             {
                 if (alindi || !MasaTikSerbest()) return;   // çift tık iki seviye almasın
-                if (!alinir) { karo.AddToClassList("salla"); karo.schedule.Execute(() => karo.RemoveFromClassList("salla")).StartingIn(250); return; }
+                if (!alinir) { RkSalla(yuva); return; }
                 panoSifirlaOnay = false;
                 al();   // imza değişir, pano yeniden kurulur
             });
+        }
+
+        // Bilgi kutusu her temada koyu: yazı renkleri koyu temanın renkleri (U paleti açık temada koyulaşır)
+        static readonly Color KIyiAcik = new Color32(132, 204, 118, 255), KHardalAcik = new Color32(242, 196, 84, 255),
+                              KKotuAcik = new Color32(238, 110, 88, 255);
+
+        /// <summary>Puanı yetmeyen yuva tıklanınca sağa sola sallanır.</summary>
+        static void RkSalla(VisualElement yuva)
+        {
+            yuva.AddToClassList("salla");
+            yuva.schedule.Execute(() => { yuva.RemoveFromClassList("salla"); yuva.AddToClassList("salla2"); }).StartingIn(90);
+            yuva.schedule.Execute(() => yuva.RemoveFromClassList("salla2")).StartingIn(180);
+        }
+
+        /// <summary>Pirinç plakadaki bedel (★ 300) ya da ✓.</summary>
+        static void RkEtiket(VisualElement ust, float cx, float cy, float g, float y, bool alindi, bool alinir, long bedel)
+        {
+            var e = U.Gecirgen(ust, "rk-etiket");
+            RkYerlestir(e, cx, cy, g, y);
+            if (alindi) { e.AddToClassList("tamam"); U.Kalin(e, "✓", "rk-etiket-yazi"); return; }
+            if (!alinir) e.AddToClassList("yetmez");
+            U.Simge(e, Icons.Kind.Star, Color.white, 15f, "rk-etiket-yildiz");
+            U.Kalin(e, bedel.ToString(), "rk-etiket-yazi");
+        }
+
+        /// <summary>Marka geliştirmesinin seviye pip'leri (dolu: altın).</summary>
+        static void RkPipler(VisualElement ust, float cx, float cy, int dolu, int toplam)
+        {
+            var s = U.Gecirgen(ust, "rk-pipler");
+            RkYerlestir(s, cx, cy, toplam * 15f + 8f, 17f);
+            for (int i = 0; i < toplam; i++) U.Gecirgen(s, "rk-pip", i < dolu ? "dolu" : null);
         }
 
         static string Buyut(string m) => string.IsNullOrEmpty(m) ? m : char.ToUpper(m[0], new System.Globalization.CultureInfo("tr-TR")) + m.Substring(1);

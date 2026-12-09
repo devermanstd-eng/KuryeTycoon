@@ -6701,3 +6701,30 @@ Sayfa bonusu: {0}.	Seitenbonus: {0}.
 (şimdi %{0:0})	(jetzt {0:0} %)
 Bonus: {0}	Bonus: {0}
 Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Meilenstein: Die Stadt kennt dich jetzt. Bestellungen kommen mit voller Geschwindigkeit.
+Bu döngüde bozuldu: tahsilatçı geldi.	In diesem Zyklus verloren: der Inkassomann kam.
+Bu döngüde bozuldu: tefeciden borç alındı.	In diesem Zyklus verloren: Geld vom Kredithai geliehen.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	In diesem Zyklus verloren: eine Rechnung wurde nicht früh bezahlt.
+Bugün {0}/80 teslimat	Heute {0}/80 Lieferungen
+iptal oldu	storniert
+fırtına yok	kein Sturm
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Heute {0}/150 Lieferungen · {1} Kuriere (max. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Heute {0}/100 Lieferungen · {1}/20 heiß
+soğuk gitti	kalt geworden
+Akşam teslimatı {0}/60	Abendlieferungen {0}/60
+sipariş kaçtı	Bestellung verpasst
+Kasa bu döngüde henüz eksiye düşmedi	Die Kasse war in diesem Zyklus noch nicht im Minus
+Kasa {0} / {1}	Kasse {0} / {1}
+Gece teslimatı {0}/40	Nachtlieferungen {0}/40
+geç kalan var	jemand war zu spät
+Geçen hafta pazar payı %{0:0} / %80	Marktanteil letzte Woche {0:0} % / 80 %
+Kuruluş faturası {0}/{1}	Gründungsrechnung {0}/{1}
+Bu döngüde denetim geç ödendi.	Die Prüfung wurde in diesem Zyklus zu spät bezahlt.
+Büyük Denetim bekleniyor	Warte auf die Große Prüfung
+Önce kuruluş borcu bitmeli	Zuerst die Gründungsschuld abbezahlen
+Kazanıldı: duvarda asılı.	Verdient: hängt an der Wand.
+Henüz kazanılmadı.	Noch nicht verdient.
+Seviye {0} / {1}	Stufe {0} / {1}
+Ödül duvarı ({0} yeni)	Ehrenwand ({0} neu)
+Ödül duvarı	Ehrenwand
+Ödül duvarı · {0}. yuva	Ehrenwand · Platz {0}
+ödül duvarı	Ehrenwand

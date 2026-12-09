@@ -77,6 +77,16 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Yazı tura parasını üret")]
         static void YaziTuraParasi() => Calistir("para_yazitura.py", null);
 
+        /// <summary>Ödül duvarı (u189): Tools/Blender/odul_duvari.py → Resources/UI/OdulDuvari/*.png (duvar, ödüller, boş izler,
+        /// levha). Yerleşim Resources/UI/OdulDuvari/yerlesim.txt'ten. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarını üret (Ustalık albümü)")]
+        static void OdulDuvari() => Calistir("odul_duvari.py", null);
+
+        /// <summary>u190: Rozet kutusu (rozet panosu): Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu/kutu.png,
+        /// rozet_*.png, nesne_*.png. Yerleşim Resources/UI/RozetKutusu/yerlesim.json'dan (UiRozetPanosu.cs ile ortak). Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]
+        static void RozetKutusu() => Calistir("rozet_kutusu.py", null);
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {

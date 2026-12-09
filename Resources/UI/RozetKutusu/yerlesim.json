@@ -1,0 +1,37 @@
+{
+  "aciklama": "Rozet kutusu yerlesimi. Tek kaynak: Tools/Blender/rozet_kutusu.py kutuyu bu tabloya gore cizer, UiRozetPanosu.cs rozetleri ve nesneleri bu tabloya gore yerlestirir. Koordinatlar kutu.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0); boylar resmin genisliginin orani. Degistirince kutuyu Blender'da yeniden uret.",
+  "surum": 1,
+  "genislik": 1600,
+  "yukseklik": 1280,
+  "kapakUcu": 0.012,
+  "kutu": { "x0": 0.035, "y0": 0.245, "x1": 0.965, "y1": 0.705 },
+  "tepsi": { "x0": 0.075, "y0": 0.285, "x1": 0.925, "y1": 0.665 },
+  "cekmece": { "x0": 0.084, "y0": 0.700, "x1": 0.916, "y1": 0.985 },
+  "rozetBoy": 0.088,
+  "nesneBoy": 0.085,
+  "etiketDy": 0.073,
+  "pipDy": 0.066,
+  "nesneEtiketDy": 0.098,
+  "etiketBoy": { "kod": "etiket", "x": 0.0, "y": 0.0, "w": 0.075, "h": 0.030 },
+  "levhaKapak": { "kod": "kapak", "x": 0.5, "y": 0.115, "w": 0.30, "h": 0.050 },
+  "levhaCekmece": { "kod": "cekmece", "x": 0.5, "y": 0.685, "w": 0.26, "h": 0.026 },
+  "rozetler": [
+    { "kod": "dakik_odeyici", "x": 0.18, "y": 0.378, "w": 0, "h": 0 },
+    { "kod": "erken_kus", "x": 0.34, "y": 0.378, "w": 0, "h": 0 },
+    { "kod": "kart_ustasi", "x": 0.50, "y": 0.378, "w": 0, "h": 0 },
+    { "kod": "tefecinin_dostu", "x": 0.66, "y": 0.378, "w": 0, "h": 0 },
+    { "kod": "sansli_zar", "x": 0.82, "y": 0.378, "w": 0, "h": 0 },
+    { "kod": "vip_agi", "x": 0.26, "y": 0.545, "w": 0, "h": 0 },
+    { "kod": "altin_dokunus", "x": 0.42, "y": 0.545, "w": 0, "h": 0 },
+    { "kod": "saglam_temel", "x": 0.58, "y": 0.545, "w": 0, "h": 0 },
+    { "kod": "hizli_ogrenen", "x": 0.74, "y": 0.545, "w": 0, "h": 0 }
+  ],
+  "nesneler": [
+    { "kod": "sermaye", "x": 0.20, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "taninmis_marka", "x": 0.32, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "kurye_agi", "x": 0.44, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "pazarlik_gucu", "x": 0.56, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "deneyimli_yonetim", "x": 0.68, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "hazir_sistemler", "x": 0.80, "y": 0.775, "w": 0, "h": 0 }
+  ]
+}
