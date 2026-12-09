@@ -7,7 +7,7 @@ namespace KuryeTycoon
 {
     /// <summary>
     /// u175: oyun hissi (Bills Must Be Paid'deki "para akıyor" duygusu). Yalnız HUD v2 (oyunsu) görünümde:
-    ///  1. Kasa: tutar bir anda değişmez, sayaç gibi akar; para girince haritadan kasaya madeni paralar uçar ("tink"),
+    ///  1. Kasa: tutar bir anda değişmez, sayaç gibi akar; para girince haritadan kasaya madeni paralar uçar ("tink", para yığını zıplar),
     ///     büyük harcamada kasa bir an kırmızı yanar.
     ///  2. Damga: fatura ödenince ortada iri "ÖDENDİ" damgası iner (geç ödendi / haciz turuncu, gecikince kırmızı "GECİKTİ").
     ///  3. Fatura şeridi: durum panelinin tepesinde sıradaki fatura, kalan gün ve kasanın ne kadarını karşıladığı (tıkla: fatura).
@@ -59,6 +59,7 @@ namespace KuryeTycoon
         long sonKasa;
         bool kasaHazir;
         float sonPatlama, kasaKirmiziBitis, kasaZiplama, kasaOlcek = 1f;
+        VisualElement kasaSimge;
 
         void ParaKur()
         {
@@ -105,10 +106,12 @@ namespace KuryeTycoon
             V2YaziBoyu(v2Kasa, yazi, 44f, 9);
             bool kirmizi = para < 0 || now < kasaKirmiziBitis;
             U.Renk(v2Kasa, kirmizi ? V2KirmiziYazi : V2Murekkep);
-            // para kasaya düşünce sayı bir an büyür
+            // para kasaya düşünce kasa simgesi (para yığını) bir an zıplar. Sayının kendisi büyütülmez: kutusu taşanı kırpıyor
+            // (overflow hidden), büyüyen yazının kenarları kesiliyordu (09.12 geri bildirimi).
             kasaZiplama = Mathf.MoveTowards(kasaZiplama, 0f, Time.unscaledDeltaTime * 2.2f);
-            float s = 1f + 0.07f * Mathf.Sin(kasaZiplama * Mathf.PI);
-            if (Mathf.Abs(s - kasaOlcek) > 0.0005f) { kasaOlcek = s; v2Kasa.style.scale = new Scale(new Vector3(s, s, 1f)); }
+            float s = 1f + 0.12f * Mathf.Sin(kasaZiplama * Mathf.PI);
+            if (kasaSimge == null) kasaSimge = v2Durum?.Q(className: "v2d-kasa-3d");
+            if (kasaSimge != null && Mathf.Abs(s - kasaOlcek) > 0.0005f) { kasaOlcek = s; kasaSimge.style.scale = new Scale(new Vector3(s, s, 1f)); }
 
             // uçan paralar
             Vector2 hedef = KasaHedefi();
