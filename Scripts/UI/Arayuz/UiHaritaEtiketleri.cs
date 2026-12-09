@@ -382,8 +382,8 @@ namespace KuryeTycoon
                             }
                         if (!cakisti) break;
                     }
-                    // u182: çok kalabalıkta (aynı yerde çok yazı) fazla yukarı itilen yazı gösterilmez, sütun gibi uzamasın
-                    if (r.center.y < y - (h + 3f) * 4.5f || r.yMax < 0f) { U.Goster(e.kok, false); continue; }
+                    // u183: güvenlik: fazla yukarı itilen yazı gösterilmez, sütun gibi uzamasın (bölge sınırı MapFx.Secerek'te)
+                    if (r.center.y < y - (h + 3f) * (MapFx.BolgedeEnFazla + 0.5f) || r.yMax < 0f) { U.Goster(e.kok, false); continue; }
                     ucanYerler.Add(r);
                     Konum(e, r.position);
                     float s = Mathf.Lerp(0.82f, 1f, Mathf.SmoothStep(0f, 1f, age / 0.16f));   // belirirken hafifçe büyür

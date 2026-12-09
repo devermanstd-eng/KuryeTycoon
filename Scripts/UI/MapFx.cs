@@ -60,8 +60,8 @@ namespace KuryeTycoon
         /// </summary>
         static void Birlestir(Vector2Int tile, int tur, long tutar, Color renk)
         {
-            // u182: oyuncu her kazancı tek tek görmek istedi ("×N" toplama kapalı); çakışmaları UcanYazilar yukarı iterek ayırır
-            if (!Topla) { Add(tile, Yazi(tur, tutar, 1), renk, tur, tutar); return; }
+            // u182: oyuncu her kazancı tek tek görmek istedi ("×N" toplama kapalı); u183: kalabalıkta bölgedeki en büyük 6'sı (Secerek)
+            if (!Topla) { Secerek(tile, tur, tutar, renk); return; }
             float hiz = GameClock.I != null ? GameClock.I.EffectiveSpeed : 1f;
             float pencere = Mathf.Clamp(0.25f * Mathf.Sqrt(hiz), 0.25f, 0.9f);
             int yaricap = Mathf.Clamp(Mathf.RoundToInt(4f * Mathf.Sqrt(hiz) / 1.4f), 4, 14);
@@ -80,6 +80,38 @@ namespace KuryeTycoon
                 Pops.RemoveAt(i);
                 Pops.Add(q);   // en yeni sona (sıralı kalsın)
                 return;
+            }
+            Add(tile, Yazi(tur, tutar, 1), renk, tur, tutar);
+        }
+
+        /// <summary>Bir bölgede aynı anda en fazla bu kadar kazanç / iptal yazısı uçar (u183).</summary>
+        public const int BolgedeEnFazla = 6;
+        const int BolgeYaricap = 8;   // kare
+
+        /// <summary>
+        /// u183: yazılar tek tek ama kalabalıkta en büyükleri: yakında hâlâ uçan BolgedeEnFazla yazı varsa yenisi ancak
+        /// aralarındaki en küçükten büyükse çıkar (en küçük kalkar). Karar yazı doğarken verilir: görünenler titremez.
+        /// Kâr, zarar ve iptal büyüklüğü tutarın mutlak değeridir; iptal (tutar 0) en küçük sayılır. Özel yazılar sayılmaz.
+        /// </summary>
+        static void Secerek(Vector2Int tile, int tur, long tutar, Color renk)
+        {
+            float now = Time.unscaledTime;
+            int yakin = 0, enKucuk = -1;
+            long enKucukDeger = long.MaxValue;
+            for (int i = 0; i < Pops.Count; i++)
+            {
+                var q = Pops[i];
+                if (q.tur == 0 || now - q.born > Life) continue;
+                if (Mathf.Abs(q.tile.x - tile.x) > BolgeYaricap || Mathf.Abs(q.tile.y - tile.y) > BolgeYaricap) continue;
+                yakin++;
+                long d = q.tutar < 0 ? -q.tutar : q.tutar;
+                if (d <= enKucukDeger) { enKucukDeger = d; enKucuk = i; }
+            }
+            if (yakin >= BolgedeEnFazla)
+            {
+                long yeni = tutar < 0 ? -tutar : tutar;
+                if (enKucuk < 0 || yeni <= enKucukDeger) return;   // daha büyükleri zaten uçuyor
+                Pops.RemoveAt(enKucuk);
             }
             Add(tile, Yazi(tur, tutar, 1), renk, tur, tutar);
         }
