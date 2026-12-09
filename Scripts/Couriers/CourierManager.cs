@@ -413,6 +413,9 @@ namespace KuryeTycoon
 
         public bool Fire(Courier c, bool notify)
         {
+            // u162 (paket-dengesi dalından): karar kartı açıkken kurye başka yoldan gitmiş olabilir (ör. hesap paylaşımı kartı;
+            // toplu test borç batağı koşusu): listede olmayan kurye ikinci kez çıkarılmaz
+            if (c == null || !Couriers.Contains(c)) return false;
             if (c != null && c.kurucu)
             {
                 if (notify) EventManager.I.Notify(Dil.L("Kendini işten çıkaramazsın. Yeterince kuryen olunca \"Masaya geç\" teklifi gelir."));
