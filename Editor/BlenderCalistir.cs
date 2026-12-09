@@ -59,6 +59,10 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/HUD simgelerini üret (paralar, zarf)")]
         static void HudSimgeleri() => Calistir("hud_simgeler.py", null);
 
+        /// <summary>u177: yalnız kasa simgesi (tek renk altın paralar, altta yeşil banknot destesi) → ic_kasa.png.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kasa simgesini üret (paralar ve banknotlar)")]
+        static void KasaSimgesi() => Calistir("hud_simgeler.py", null, "kasa");
+
         /// <summary>
         /// Gelişim ağacının 3D simgeleri (u141): Tools/Blender/gelisim_simgeler.py (hud_simgeler.py'nin sahnesi ve
         /// malzemeleriyle) → Resources/UI/Ikonlar/Hud3D/ic_ag_*.png (256 px). Prefab adımı yok.
@@ -126,7 +130,9 @@ namespace KuryeTycoon.EditorTools
             return null;
         }
 
-        static void Calistir(string betik, string sonraki = "Kurye Tycoon/Blender Binalarını Prefab Yap")
+        static void Calistir(string betik, string sonraki = "Kurye Tycoon/Blender Binalarını Prefab Yap") => Calistir(betik, sonraki, null);
+
+        static void Calistir(string betik, string sonraki, string hudSadece)
         {
             if (surec != null && !surec.HasExited)
             {
@@ -160,6 +166,8 @@ namespace KuryeTycoon.EditorTools
             };
             // Betik çıktı klasörünü buradan bulur (sarıcıyla çalıştığı için kendi yerini bilemez)
             bilgi.EnvironmentVariables["KURYE_TYCOON_KOK"] = Path.GetFullPath(Path.Combine(Application.dataPath, "KuryeTycoon"));
+            // u177: hud_simgeler.py yalnız bu simgeleri çizsin (virgülle; ör. "kasa")
+            if (!string.IsNullOrEmpty(hudSadece)) bilgi.EnvironmentVariables["KURYE_HUD_SADECE"] = hudSadece;
             surec = new Process { StartInfo = bilgi, EnableRaisingEvents = true };
             surec.OutputDataReceived += (s, e) => { if (e.Data != null) lock (cikti) cikti.AppendLine(e.Data); };
             surec.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (cikti) cikti.AppendLine(e.Data); };
