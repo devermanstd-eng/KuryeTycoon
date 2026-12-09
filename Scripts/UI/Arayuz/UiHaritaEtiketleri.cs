@@ -390,9 +390,9 @@ namespace KuryeTycoon
         }
 
         readonly List<Rect> ucanYerler = new List<Rect>();
-        static readonly Color UcanKar = new Color32(18, 116, 50, 255);
-        static readonly Color UcanAltin = new Color32(43, 29, 58, 255);
-        static readonly Color UcanKotu = new Color32(176, 30, 22, 255);
+        static readonly Color UcanKar = new Color32(120, 236, 112, 255);
+        static readonly Color UcanAltin = new Color32(255, 214, 64, 255);
+        static readonly Color UcanKotu = new Color32(255, 104, 88, 255);
 
         Etiket YeniUcan()
         {

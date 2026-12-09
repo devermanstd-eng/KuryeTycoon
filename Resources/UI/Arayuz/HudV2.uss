@@ -1237,11 +1237,22 @@
     border-color: rgb(43, 29, 58);
     background-color: rgb(255, 255, 255);
 }
-.hud-v2 .ucan-yazi.kar { background-color: rgb(214, 247, 222); }
-.hud-v2 .ucan-yazi.altin { background-color: rgb(255, 222, 110); }
-.hud-v2 .ucan-yazi.kotu { background-color: rgb(255, 214, 206); }
-.hud-v2 .ucan-yazi.parasiz { padding-left: 11px; }
-.hud-v2 .ucan-para { display: flex; width: 22px; height: 22px; margin-right: 4px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+/* u181: çerçeve ve zemin kalktı: yalnızca altın para ve tutar; yazı haritada okunsun diye mürekkep kontur ve gölgeli */
+.hud-v2 .ucan-yazi,
+.hud-v2 .ucan-yazi.kar,
+.hud-v2 .ucan-yazi.altin,
+.hud-v2 .ucan-yazi.kotu {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 0;
+}
+.hud-v2 .ucan-para { display: flex; width: 24px; height: 24px; margin-right: 3px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .hud-v2 .ucan-yazi.parasiz .ucan-para { display: none; }
-.hud-v2 .ucan-yazi-metin { font-size: 15px; -unity-font-style: bold; }
+.hud-v2 .ucan-yazi-metin {
+    font-size: 17px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1.6px;
+    -unity-text-outline-color: rgb(43, 29, 58);
+    text-shadow: 0 2px 0 rgba(43, 29, 58, 0.85);
+}
 /* u179: çerçeve kalın geliyordu: 2,5 / 5 px → 1,5 / 2,5 px */
