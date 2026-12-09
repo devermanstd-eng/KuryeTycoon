@@ -60,6 +60,7 @@ namespace KuryeTycoon
             public float rel;               // son hesaplanan ekran payı / geçiş payı (1'in altı: hepsi LOD2'de; sıralama için)
             public float sonUye = -99f;     // u138: son üyenin eklendiği an (şehir kurulurken küme sakinleşince kurulur)
             public bool somutBekliyor;      // u150: sanal binaları kurulma kuyruğunda
+            public float zTaban;            // u188: üyelerin en yüksekteki tabanı (−Z yukarı: en küçük z); basılırken buna göre
         }
 
         readonly Dictionary<Vector2Int, Kume> kumeler = new Dictionary<Vector2Int, Kume>();
@@ -70,6 +71,19 @@ namespace KuryeTycoon
         int kumeTint = int.MinValue;
         bool kumeKapaliUygulandi;
         float kumeSonLog = -99f;
+        float kumeSonOlcek = 1f;
+
+        /// <summary>u188: kümeyi yükselme oranına göre z'de basar, ölçeğin merkezi kümenin en yüksek tabanı.</summary>
+        void KumeBas(Kume k)
+        {
+            if (k.go == null) return;
+            float s = kumeSonOlcek;
+            var t = k.go.transform;
+            var p = t.localPosition;
+            p.z = k.zTaban * (1f - s);
+            t.localPosition = p;
+            t.localScale = new Vector3(1f, 1f, s);
+        }
 
         // birleştirme tamponları (tekrar kullanılır)
         static readonly List<Vector3> tV = new List<Vector3>(), tN = new List<Vector3>(), tU1 = new List<Vector3>();
@@ -261,10 +275,16 @@ namespace KuryeTycoon
                 kumeKoku.SetParent(root, false);
             }
             float g = MapCamera.I.Tilt01;
-            var olcek = new Vector3(1f, 1f, Mathf.Max(0.001f, g));
-            if (kumeKoku.localScale != olcek) kumeKoku.localScale = olcek;
-            bool goster = g > 0.01f;
-            if (kumeKoku.gameObject.activeSelf != goster) kumeKoku.gameObject.SetActive(goster);
+            // u188: düz haritada alçak, gizli değil. Kök değil her küme kendi en yüksek tabanına göre basılır: kök z = 0'a göre
+            // basılınca tepedeki binalar tabanlarıyla birlikte aşağı iniyor, tepeli zeminin altına gömülüyordu.
+            if (kumeKoku.localScale != Vector3.one) kumeKoku.localScale = Vector3.one;
+            if (!kumeKoku.gameObject.activeSelf) kumeKoku.gameObject.SetActive(true);
+            float kumeS = Yukselme(g);
+            if (Mathf.Abs(kumeS - kumeSonOlcek) > 0.0005f)
+            {
+                kumeSonOlcek = kumeS;
+                foreach (var k in kumeListe) KumeBas(k);
+            }
 
             if (!KumelerAcik)
             {
@@ -508,6 +528,11 @@ namespace KuryeTycoon
             mr.receiveShadows = true;
             mr.enabled = false;
             k.go = go; k.mr = mr; k.mesh = mesh;
+            float zt = 0f; bool ilk = true;
+            foreach (var u in k.uyeler)
+                if (u.holder != null) { float z = u.holder.position.z; if (ilk || z < zt) { zt = z; ilk = false; } }
+            k.zTaban = zt;
+            KumeBas(k);
             k.oran = Mathf.Max(oran, 0.1f);
             k.sinir = new Bounds();
             k.sinir.SetMinMax(min + merkez, max + merkez);   // g = 1 hâlinde dünya sınırı

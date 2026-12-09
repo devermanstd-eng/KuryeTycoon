@@ -1348,6 +1348,7 @@ Scripts/Economy/Yatirim.cs	{0} teklifi cevap bekliyor
 Scripts/Economy/Yatirim.cs	Bütün turlar tamam
 Scripts/Economy/Yatirim.cs	Sıradaki: {0} (günde {1}+ teslimat
 Scripts/Economy/Yatirim.cs	, {0}. günden sonra)
+Scripts/Economy/YeniPlatform.cs	Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.
 Scripts/Story/Basarimlar.cs	Başarım açıldı: {0}. {1}
 Scripts/Story/Basarimlar.cs	Başarım: {0}
 Scripts/Story/Basarimlar.cs	İlk paket

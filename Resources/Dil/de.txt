@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	Seite vollständig: {0}.
 Sayfa bonusu: {0}.	Seitenbonus: {0}.
 (şimdi %{0:0})	(jetzt {0:0} %)
 Bonus: {0}	Bonus: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Meilenstein: Die Stadt kennt dich jetzt. Bestellungen kommen mit voller Geschwindigkeit.

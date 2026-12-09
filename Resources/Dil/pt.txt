@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	Página completa: {0}.
 Sayfa bonusu: {0}.	Bônus de página: {0}.
 (şimdi %{0:0})	(agora {0:0}%)
 Bonus: {0}	Bônus: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Marco: a cidade já conhece você. Os pedidos estão chegando a todo vapor.

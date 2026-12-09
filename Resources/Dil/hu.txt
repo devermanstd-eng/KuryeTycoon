@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	Oldal kész: {0}.
 Sayfa bonusu: {0}.	Oldalbónusz: {0}.
 (şimdi %{0:0})	(most {0:0}%)
 Bonus: {0}	Bónusz: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Mérföldkő: a város már ismer. A rendelések teljes gőzzel jönnek.

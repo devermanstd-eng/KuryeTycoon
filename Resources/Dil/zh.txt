@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	页面已集齐: {0}。
 Sayfa bonusu: {0}.	页面加成: {0}。
 (şimdi %{0:0})	(当前 {0:0}%)
 Bonus: {0}	加成: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	里程碑: 全城都认识你了。订单正全速涌来。

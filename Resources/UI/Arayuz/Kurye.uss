@@ -1617,6 +1617,29 @@ Button.dg.yz-dugme.kucuk-dg { min-height: 26px; padding: 3px 10px 3px 10px; font
     text-shadow: 1px 1px 0 rgba(8, 7, 6, 0.75);
 }
 
+/* u188: sokak adları (düz haritada yolun üstünde, yola paralel; konum ve açı koddan). Harita uygulamalarındaki gibi küçük,
+   açık renk, koyu kenarlı: koyu asfaltta da açık kaldırımda da okunur. */
+.sokak-adi {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    margin: 0;
+    white-space: nowrap;
+    color: rgb(244, 241, 232);
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+    -unity-text-outline-width: 0.5px;
+    -unity-text-outline-color: rgba(30, 30, 36, 0.9);
+    text-shadow: 0 0 2px rgba(20, 20, 26, 0.85);
+    letter-spacing: 0.2px;
+}
+
+.sokak-adi.ana {
+    -unity-font-style: bold;
+    color: rgb(255, 236, 190);
+}
+
 /* Uçan kazanç yazısı: belirir, yukarı süzülür, kaybolur (ölçek ve saydamlık koddan) */
 .ucan-yazi {
     position: absolute;

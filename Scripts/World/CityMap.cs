@@ -1535,9 +1535,11 @@ namespace KuryeTycoon
 
         void LateUpdate()
         {
-            // Yakınlaşınca 3D binalar çıkar: 2D çatılar ve ağaçlar onların altında kalıp titremesin
+            // Yakınlaşınca 3D binalar çıkar: 2D çatılar ve ağaçlar onların altında kalıp titremesin.
+            // u188: 3D şehir varken 2D çatılar hiç çizilmez: binalar düz haritada da alçak bloklar olarak görünür (City3D.DuzBoy);
+            // organik şehrin tepeli zemini z = 0'daki 2D çatıları zaten örtüyordu.
             if (roofRoot == null) return;
-            bool flat = MapCamera.I == null || MapCamera.I.Tilt01 < 0.01f || City3D.I == null;
+            bool flat = City3D.I == null || MapCamera.I == null;
             if (roofRoot.gameObject.activeSelf != flat) roofRoot.gameObject.SetActive(flat);
         }
 

@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	ページ完成: {0}。
 Sayfa bonusu: {0}.	ページボーナス: {0}。
 (şimdi %{0:0})	(現在{0:0}%)
 Bonus: {0}	ボーナス: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	マイルストーン: 街の人があなたを知るようになりました。注文がフルペースで入ってきます。

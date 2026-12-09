@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	اكتملت الصفحة: {0}.
 Sayfa bonusu: {0}.	مكافأة الصفحة: {0}.
 (şimdi %{0:0})	(الآن {0:0}%)
 Bonus: {0}	المكافأة: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	محطة بارزة: المدينة تعرفك الآن. الطلبات تصل بأقصى سرعة.

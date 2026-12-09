@@ -6700,3 +6700,4 @@ Sayfa tamam: {0}.	Strona ukończona: {0}.
 Sayfa bonusu: {0}.	Bonus strony: {0}.
 (şimdi %{0:0})	(teraz {0:0}%)
 Bonus: {0}	Bonus: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Kamień milowy: miasto już cię zna. Zamówienia płyną pełną parą.
