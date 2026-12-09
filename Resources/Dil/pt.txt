@@ -6626,3 +6626,16 @@ yok	nenhum
 robot	robô
 komisyon	comissão
 {0}/ay	{0}/mês
+ÖDENDİ	PAGO
+GEÇ ÖDENDİ	PAGO ATRASADO
+GECİKTİ	ATRASADO
+{0} gün gecikti!	{0} dias de atraso!
+bugün son gün!	vence hoje!
+ · ödemeye hazır	 · pronto para pagar
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Próxima conta: a barra mostra quanto o caixa disponível cobre. Clique: abrir a conta.
+{0} artık {1}!	{0} agora é {1}!
+{0} açıldı!	{0} desbloqueado!
+Yeni dükkanlarla sözleşme yapabilirsin.	Você pode fechar contratos com novas lojas.
+Başarım: {0}	Conquista: {0}
+Sıradaki fatura yarın geliyor	A próxima conta chega amanhã
+Sıradaki fatura {0} gün sonra geliyor	A próxima conta chega em {0} dias

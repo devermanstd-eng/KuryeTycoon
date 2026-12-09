@@ -6626,3 +6626,16 @@ yok	なし
 robot	ロボット
 komisyon	手数料
 {0}/ay	{0}/月
+ÖDENDİ	支払済
+GEÇ ÖDENDİ	遅延支払
+GECİKTİ	期限切れ
+{0} gün gecikti!	{0}日遅延！
+bugün son gün!	今日が期限！
+ · ödemeye hazır	 · 支払い可能
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	次の請求書：バーは使える資金でどれだけ払えるかを示します。クリックで請求書を開く。
+{0} artık {1}!	{0}が{1}に昇格！
+{0} açıldı!	{0}が開放！
+Yeni dükkanlarla sözleşme yapabilirsin.	新しい店と契約できます。
+Başarım: {0}	実績：{0}
+Sıradaki fatura yarın geliyor	次の請求書は明日届く
+Sıradaki fatura {0} gün sonra geliyor	次の請求書は{0}日後

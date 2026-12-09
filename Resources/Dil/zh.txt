@@ -6626,3 +6626,16 @@ yok	无
 robot	机器人
 komisyon	佣金
 {0}/ay	{0}/月
+ÖDENDİ	已支付
+GEÇ ÖDENDİ	逾期支付
+GECİKTİ	已逾期
+{0} gün gecikti!	已逾期 {0} 天！
+bugün son gün!	今天到期！
+ · ödemeye hazır	 · 可以支付
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	下一张账单：进度条显示可用资金能覆盖多少。点击：打开账单。
+{0} artık {1}!	{0} 晋升为{1}！
+{0} açıldı!	{0} 已解锁！
+Yeni dükkanlarla sözleşme yapabilirsin.	可以和新店铺签约了。
+Başarım: {0}	成就：{0}
+Sıradaki fatura yarın geliyor	下一张账单明天到
+Sıradaki fatura {0} gün sonra geliyor	下一张账单 {0} 天后到

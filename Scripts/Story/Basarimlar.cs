@@ -117,6 +117,7 @@ namespace KuryeTycoon
             Telemetry.Add("Başarım: " + t.id);
             if (EventManager.I != null) EventManager.I.Notify(Dil.F("Başarım açıldı: {0}. {1}", t.ad, t.aciklama));
             GameSounds.Play(Sfx.Iyi);
+            OyunHissi.Kutla(Dil.F("Başarım: {0}", t.ad), t.aciklama, "bil_kupa");   // u175
         }
 
         static void SteamAc(string id)

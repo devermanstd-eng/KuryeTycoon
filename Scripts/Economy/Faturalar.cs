@@ -327,6 +327,26 @@ namespace KuryeTycoon
 
         public int KalanGun(Fatura f) => f.sonGun - Gun;
 
+        /// <summary>
+        /// u175 (fatura şeridi): açık fatura yokken sıradaki faturanın kaç gün sonra geleceği ve tahmini tutarı. Kuruluş borcunda
+        /// tutar belli; borç bittikten sonra işletme faturası o ana kadar biriken giderlerdir (büyüyebilir).
+        /// </summary>
+        public bool GelecekFatura(out int gun, out long tutar)
+        {
+            gun = 0; tutar = 0;
+            if (!Ozgur)
+            {
+                if (sonrakiNo > SonFatura) return false;
+                gun = VerilisGunu(sonrakiNo) - Gun;
+                tutar = TutarFor(sonrakiNo);
+                return true;
+            }
+            if (sonrakiIsletmeGunu <= 0) return false;
+            gun = sonrakiIsletmeGunu - Gun;
+            tutar = biriken;
+            return tutar > 0;
+        }
+
         public long AcikToplam
         {
             get { long t = 0; foreach (var f in Liste) if (!f.kapandi) t += f.Kalan; return t; }
@@ -369,6 +389,7 @@ namespace KuryeTycoon
         void Kapat(Fatura f, long odenen, bool tahsil)
         {
             f.kapandi = true;
+            OyunHissi.Damga(tahsil || f.sonGun < Gun ? OyunHissi.DamgaTur.GecOdendi : OyunHissi.DamgaTur.Odendi, f.ad, Ft(f.tutar));   // u175
             OdenenDongu += f.tutar;
             OdenenSayi++;
             int erken = Mathf.Max(0, f.sonGun - Gun);
@@ -469,6 +490,7 @@ namespace KuryeTycoon
             int gec = Gun - f.sonGun;
             if (gec == 1)
             {
+                OyunHissi.Damga(OyunHissi.DamgaTur.Gecikti, f.ad, Ft(f.Kalan));   // u175
                 EventManager.I.Push(new GameEvent(Dil.L("Tahsilatçı kapıda"),
                     Dil.F("{0} ({1}) dün ödenmedi. Fatura ödenene kadar tahsilatçı her gece kazancının bir kısmını alacak: ", f.ad, Ft(f.Kalan)) +
                     Dil.F("%{0:0}'den başlar, her gün %{1:0} artar (en çok %{2:0}). ", TahsilatciTaban * 100f, TahsilatciArtis * 100f, TahsilatciTavan * 100f) +

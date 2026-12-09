@@ -1742,6 +1742,7 @@ namespace KuryeTycoon
             UnlockLevel++;
             RefreshColors();
             EventManager.I.Notify(Dil.F("{0} açıldı! Yeni dükkanlarla sözleşme yapabilirsin.", DistrictNames[UnlockLevel]));
+            OyunHissi.Kutla(Dil.F("{0} açıldı!", DistrictNames[UnlockLevel]), Dil.L("Yeni dükkanlarla sözleşme yapabilirsin."), "isletme");   // u175
             return true;
         }
 

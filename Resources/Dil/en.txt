@@ -6626,3 +6626,16 @@ yok	none
 robot	robot
 komisyon	commission
 {0}/ay	{0}/mo
+ÖDENDİ	PAID
+GEÇ ÖDENDİ	PAID LATE
+GECİKTİ	OVERDUE
+{0} gün gecikti!	{0} days overdue!
+bugün son gün!	due today!
+ · ödemeye hazır	 · ready to pay
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Next bill: the bar shows how much of this bill your spendable cash covers. Click: open the bill.
+{0} artık {1}!	{0} is now {1}!
+{0} açıldı!	{0} unlocked!
+Yeni dükkanlarla sözleşme yapabilirsin.	You can sign contracts with new shops.
+Başarım: {0}	Achievement: {0}
+Sıradaki fatura yarın geliyor	Next bill arrives tomorrow
+Sıradaki fatura {0} gün sonra geliyor	Next bill arrives in {0} days
