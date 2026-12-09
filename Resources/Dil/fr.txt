@@ -6626,3 +6626,16 @@ yok	aucun
 robot	robot
 komisyon	commission
 {0}/ay	{0}/mois
+ÖDENDİ	PAYÉ
+GEÇ ÖDENDİ	PAYÉ EN RETARD
+GECİKTİ	EN RETARD
+{0} gün gecikti!	{0} jours de retard !
+bugün son gün!	dernier jour !
+ · ödemeye hazır	 · prêt à payer
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Prochaine facture : la barre montre quelle part ta trésorerie disponible couvre. Clic : ouvrir la facture.
+{0} artık {1}!	{0} est maintenant {1} !
+{0} açıldı!	{0} débloqué !
+Yeni dükkanlarla sözleşme yapabilirsin.	Tu peux signer avec de nouvelles boutiques.
+Başarım: {0}	Succès : {0}
+Sıradaki fatura yarın geliyor	Prochaine facture demain
+Sıradaki fatura {0} gün sonra geliyor	Prochaine facture dans {0} jours

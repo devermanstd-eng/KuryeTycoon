@@ -6626,3 +6626,16 @@ yok	없음
 robot	로봇
 komisyon	수수료
 {0}/ay	{0}/월
+ÖDENDİ	납부 완료
+GEÇ ÖDENDİ	연체 납부
+GECİKTİ	연체
+{0} gün gecikti!	{0}일 연체!
+bugün son gün!	오늘 마감!
+ · ödemeye hazır	 · 납부 가능
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	다음 청구서: 막대는 쓸 수 있는 돈으로 얼마를 낼 수 있는지 보여 줍니다. 클릭: 청구서 열기.
+{0} artık {1}!	{0}, 이제 {1}!
+{0} açıldı!	{0} 개방!
+Yeni dükkanlarla sözleşme yapabilirsin.	새 가게와 계약할 수 있습니다.
+Başarım: {0}	업적: {0}
+Sıradaki fatura yarın geliyor	다음 청구서는 내일 도착
+Sıradaki fatura {0} gün sonra geliyor	다음 청구서는 {0}일 후 도착

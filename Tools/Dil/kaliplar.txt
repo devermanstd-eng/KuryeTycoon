@@ -1334,6 +1334,7 @@ Scripts/Economy/Yatirim.cs	Bütün turlar tamam
 Scripts/Economy/Yatirim.cs	Sıradaki: {0} (günde {1}+ teslimat
 Scripts/Economy/Yatirim.cs	, {0}. günden sonra)
 Scripts/Story/Basarimlar.cs	Başarım açıldı: {0}. {1}
+Scripts/Story/Basarimlar.cs	Başarım: {0}
 Scripts/Story/Basarimlar.cs	İlk paket
 Scripts/Story/Basarimlar.cs	İlk teslimatını yap.
 Scripts/Story/Basarimlar.cs	Bin kapı
@@ -2245,6 +2246,7 @@ Scripts/Couriers/KuryeKariyer.cs	Müşteriler daha yüksek puan verir (+0,1 yıl
 Scripts/Couriers/KuryeKariyer.cs	%10 daha geç yorulur, önceki ayrıcalıklar da var.
 Scripts/Couriers/KuryeKariyer.cs	Şehri avucunun içi gibi bilir: %3 hızlı, önceki ayrıcalıklar da var.
 Scripts/Couriers/KuryeKariyer.cs	{0} artık {1} (tecrübe {2}). {3}
+Scripts/Couriers/KuryeKariyer.cs	{0} artık {1}!
 Scripts/Couriers/KuryeKariyer.cs	Night Owl
 Scripts/Couriers/KuryeKariyer.cs	Clockwork
 Scripts/Couriers/KuryeKariyer.cs	Rainmaker
@@ -2811,6 +2813,7 @@ Scripts/UI/Arayuz/UiBasarimlar.cs	Sıradaki hedefler
 Scripts/UI/Arayuz/UiBasarimlar.cs	Açılmamış başarımlardan bitmeye en yakın üçü.
 Scripts/UI/Arayuz/UiBasarimlar.cs	açıldı
 Scripts/UI/Arayuz/UiBasarimlar.cs	henüz değil
+Scripts/UI/Arayuz/UiBasarimlar.cs	{0} {1}, Yıl {2}
 Scripts/UI/Arayuz/UiBildirim.cs	Boost
 Scripts/UI/Arayuz/UiBildirim.cs	İpucu
 Scripts/UI/Arayuz/UiBildirim.cs	Kurye mesajı · tıkla
@@ -2960,6 +2963,7 @@ Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Aday ara
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Aday ara (3 günde bir)
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Filo merkezi
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	{0}. seviye · +{1} kurye hesabı · kira {2}/gün
+Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	yok
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Filo merkezi için {0}.
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Filo merkezini büyüt (+{0} hesap) — {1}
 Scripts/UI/Arayuz/UiBolgelerEfsaneler.cs	Filo merkezi kur (+{0} hesap) — {1}
@@ -3016,6 +3020,7 @@ Scripts/UI/Arayuz/UiDestek.cs	Destek başvuruları ({0})
 Scripts/UI/Arayuz/UiDestek.cs	Destek personeli maaşlıdır ve sabit vardiyada çalışır. Her başvuru {0} gün geçerli; 
 Scripts/UI/Arayuz/UiDestek.cs	reddedilen ya da süresi dolanın yerine ertesi gün yenisi gelir.
 Scripts/UI/Arayuz/UiDestek.cs	Şu an destek başvurusu yok; ertesi gün yenisi gelir.
+Scripts/UI/Arayuz/UiDestek.cs	{0}/ay
 Scripts/UI/Arayuz/UiDestek.cs	Yetenek {0} · işe alırsan aylık maaşlar {1}
 Scripts/UI/Arayuz/UiDestek.cs	İşe al ({0}, {1})
 Scripts/UI/Arayuz/UiDestek.cs	Pzt–Cum
@@ -3233,6 +3238,16 @@ Scripts/UI/Arayuz/UiDukkanlar.cs	%{0:0}'den %{1:0}'e çıkarır ve sadece dükka
 Scripts/UI/Arayuz/UiDukkanlar.cs	Kabul ederse bütün rakipler çıkar, siparişler %15 artar, komisyonun 3 puan düşer ve sözleşme 6 ay uzar.
 Scripts/UI/Arayuz/UiDukkanlar.cs	Evet, primle teklif et
 Scripts/UI/Arayuz/UiDukkanlar.cs	Yeni teklif için {0} tarihini bekle.
+Scripts/UI/Arayuz/UiEfektler.cs	ÖDENDİ
+Scripts/UI/Arayuz/UiEfektler.cs	GEÇ ÖDENDİ
+Scripts/UI/Arayuz/UiEfektler.cs	GECİKTİ
+Scripts/UI/Arayuz/UiEfektler.cs	Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.
+Scripts/UI/Arayuz/UiEfektler.cs	Sıradaki fatura yarın geliyor
+Scripts/UI/Arayuz/UiEfektler.cs	Sıradaki fatura {0} gün sonra geliyor
+Scripts/UI/Arayuz/UiEfektler.cs	{0} gün gecikti!
+Scripts/UI/Arayuz/UiEfektler.cs	bugün son gün!
+Scripts/UI/Arayuz/UiEfektler.cs	{0} gün kaldı
+Scripts/UI/Arayuz/UiEfektler.cs	 · ödemeye hazır
 Scripts/UI/Arayuz/UiEkipman.cs	Kış: montsuz kuryeler yavaşlar, hastalanır, morali her gün düşer.
 Scripts/UI/Arayuz/UiEkipman.cs	Yaz: tişörtsüz kuryeler sıcakta yavaşlar, çabuk yorulur.
 Scripts/UI/Arayuz/UiEkipman.cs	Sonbahar: yağmur sezonu, kış yaklaşıyor. Yağmurluk ve mont zamanı.
@@ -3371,7 +3386,6 @@ Scripts/UI/Arayuz/UiFinans.cs	Kurucu payın
 Scripts/UI/Arayuz/UiFinans.cs	 · alınan yatırım {0}
 Scripts/UI/Arayuz/UiFinans.cs	bugün {0} · toplam {1}
 Scripts/UI/Arayuz/UiFinans.cs	{0} hedefi
-Scripts/UI/Arayuz/UiFinans.cs	{0} gün kaldı
 Scripts/UI/Arayuz/UiFinans.cs	Açık bölge
 Scripts/UI/Arayuz/UiFinans.cs	Günlük teslimat
 Scripts/UI/Arayuz/UiFinans.cs	Abone
@@ -3973,6 +3987,7 @@ Scripts/UI/Arayuz/UiMasa.cs	dünden
 Scripts/UI/Arayuz/UiMasa.cs	GÜNÜN KURYESİ
 Scripts/UI/Arayuz/UiMasa.cs	Bugün teslimat yok
 Scripts/UI/Arayuz/UiMasa.cs	KAZANÇ DÖKÜMÜ
+Scripts/UI/Arayuz/UiMasa.cs	komisyon
 Scripts/UI/Arayuz/UiMasa.cs	teslimat ücreti
 Scripts/UI/Arayuz/UiMasa.cs	diğer
 Scripts/UI/Arayuz/UiMasa.cs	bunun {0}'ı kurye hakedişi
@@ -4200,6 +4215,7 @@ Scripts/UI/Arayuz/UiSiparisler.cs	Bekleyen sipariş yok.
 Scripts/UI/Arayuz/UiSiparisler.cs	YOLDA
 Scripts/UI/Arayuz/UiSiparisler.cs	{0} · {1}/{2} paket · {3} · {4}
 Scripts/UI/Arayuz/UiSiparisler.cs	SON TESLİMATLAR
+Scripts/UI/Arayuz/UiSiparisler.cs	robot
 Scripts/UI/Arayuz/UiSiparisler.cs	 · müşteriye ulaşılamadı
 Scripts/UI/Arayuz/UiSiparisler.cs	 · dolaba
 Scripts/UI/Arayuz/UiSiparisler.cs	 · toplu
@@ -4632,6 +4648,8 @@ Scripts/World/CityMap.cs	Otogar
 Scripts/World/CityMap.cs	yeni bir yer
 Scripts/World/CityMap.cs	Yeni bölge: {0}
 Scripts/World/CityMap.cs	{0} açıldı! Yeni dükkanlarla sözleşme yapabilirsin.
+Scripts/World/CityMap.cs	{0} açıldı!
+Scripts/World/CityMap.cs	Yeni dükkanlarla sözleşme yapabilirsin.
 Scripts/World/CityMap.cs	{0} şimdilik yeni sözleşme istemiyor ({1} tarihinden sonra dene).
 Scripts/World/CityMap.cs	Sözleşme: {0}
 Scripts/World/CityMap.cs	{0} ile sözleşme imzalandı (komisyon %{1:0.#}).
@@ -4982,7 +5000,6 @@ Scripts/Core/GameClock.cs	Kış
 Scripts/Core/GameClock.cs	İlkbahar
 Scripts/Core/GameClock.cs	Yaz
 Scripts/Core/GameClock.cs	Sonbahar
-Scripts/Core/GameClock.cs	{0} {1}, Yıl {2}
 Scripts/Core/GameClock.cs	{0} · {1} {2:00}:{3:00} · {4}. gün
 Scripts/Core/Guide.cs	{0}. günde ya da kurye hesapların dolunca açılır.
 Scripts/Core/Guide.cs	{0}. günde açılır.

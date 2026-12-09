@@ -6626,3 +6626,16 @@ yok	لا يوجد
 robot	روبوت
 komisyon	العمولة
 {0}/ay	{0}/شهر
+ÖDENDİ	مدفوع
+GEÇ ÖDENDİ	دُفع متأخرًا
+GECİKTİ	متأخر
+{0} gün gecikti!	متأخر {0} يوم!
+bugün son gün!	آخر يوم اليوم!
+ · ödemeye hazır	 · جاهز للدفع
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	الفاتورة التالية: يوضح الشريط كم يغطي نقدك المتاح منها. انقر: افتح الفاتورة.
+{0} artık {1}!	{0} أصبح الآن {1}!
+{0} açıldı!	تم فتح {0}!
+Yeni dükkanlarla sözleşme yapabilirsin.	يمكنك التعاقد مع متاجر جديدة.
+Başarım: {0}	إنجاز: {0}
+Sıradaki fatura yarın geliyor	الفاتورة التالية تصل غدًا
+Sıradaki fatura {0} gün sonra geliyor	الفاتورة التالية بعد {0} يوم

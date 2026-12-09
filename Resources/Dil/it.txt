@@ -6626,3 +6626,16 @@ yok	nessuno
 robot	robot
 komisyon	commissione
 {0}/ay	{0}/mese
+ÖDENDİ	PAGATO
+GEÇ ÖDENDİ	PAGATO IN RITARDO
+GECİKTİ	SCADUTO
+{0} gün gecikti!	{0} giorni di ritardo!
+bugün son gün!	scade oggi!
+ · ödemeye hazır	 · pronto da pagare
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Prossima bolletta: la barra mostra quanto ne copre la cassa spendibile. Clic: apri la bolletta.
+{0} artık {1}!	{0} ora è {1}!
+{0} açıldı!	{0} sbloccato!
+Yeni dükkanlarla sözleşme yapabilirsin.	Puoi firmare contratti con nuovi negozi.
+Başarım: {0}	Obiettivo: {0}
+Sıradaki fatura yarın geliyor	La prossima bolletta arriva domani
+Sıradaki fatura {0} gün sonra geliyor	La prossima bolletta arriva tra {0} giorni

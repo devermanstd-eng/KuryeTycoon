@@ -6626,3 +6626,16 @@ yok	brak
 robot	robot
 komisyon	prowizja
 {0}/ay	{0}/mies.
+ÖDENDİ	ZAPŁACONO
+GEÇ ÖDENDİ	ZAPŁACONO PO TERMINIE
+GECİKTİ	ZALEGŁE
+{0} gün gecikti!	{0} dni po terminie!
+bugün son gün!	termin dziś!
+ · ödemeye hazır	 · gotowe do zapłaty
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Następny rachunek: pasek pokazuje, ile pokrywa dostępna gotówka. Kliknij: otwórz rachunek.
+{0} artık {1}!	{0} jest teraz {1}!
+{0} açıldı!	{0} odblokowane!
+Yeni dükkanlarla sözleşme yapabilirsin.	Możesz podpisywać umowy z nowymi sklepami.
+Başarım: {0}	Osiągnięcie: {0}
+Sıradaki fatura yarın geliyor	Następny rachunek przyjdzie jutro
+Sıradaki fatura {0} gün sonra geliyor	Następny rachunek za {0} dni

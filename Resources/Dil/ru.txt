@@ -6626,3 +6626,16 @@ yok	нет
 robot	робот
 komisyon	комиссия
 {0}/ay	{0}/мес.
+ÖDENDİ	ОПЛАЧЕНО
+GEÇ ÖDENDİ	ОПЛАЧЕНО С ОПОЗДАНИЕМ
+GECİKTİ	ПРОСРОЧЕНО
+{0} gün gecikti!	Просрочено на {0} дн.!
+bugün son gün!	сегодня последний день!
+ · ödemeye hazır	 · можно оплатить
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Следующий счёт: полоса показывает, какую часть покрывают свободные деньги. Нажми: открыть счёт.
+{0} artık {1}!	{0} теперь {1}!
+{0} açıldı!	{0} открыт!
+Yeni dükkanlarla sözleşme yapabilirsin.	Можно заключать договоры с новыми заведениями.
+Başarım: {0}	Достижение: {0}
+Sıradaki fatura yarın geliyor	Следующий счёт придёт завтра
+Sıradaki fatura {0} gün sonra geliyor	Следующий счёт придёт через {0} дн.

@@ -6626,3 +6626,16 @@ yok	nincs
 robot	robot
 komisyon	jutalék
 {0}/ay	{0}/hó
+ÖDENDİ	FIZETVE
+GEÇ ÖDENDİ	KÉSVE FIZETVE
+GECİKTİ	LEJÁRT
+{0} gün gecikti!	{0} nap késés!
+bugün son gün!	ma a határidő!
+ · ödemeye hazır	 · kifizethető
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Következő számla: a sáv mutatja, mennyit fedez a költhető pénzed. Kattints: számla megnyitása.
+{0} artık {1}!	{0} mostantól {1}!
+{0} açıldı!	{0} megnyílt!
+Yeni dükkanlarla sözleşme yapabilirsin.	Új üzletekkel köthetsz szerződést.
+Başarım: {0}	Eredmény: {0}
+Sıradaki fatura yarın geliyor	A következő számla holnap jön
+Sıradaki fatura {0} gün sonra geliyor	A következő számla {0} nap múlva jön

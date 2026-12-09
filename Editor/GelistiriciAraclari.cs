@@ -314,5 +314,18 @@ namespace KuryeTycoon.EditorTools
             bool yazi = Random.value < 0.5f;
             Faturalar.YaziTuraGoster(yazi, 100000, () => Debug.Log("Kurye Tycoon: yazı tura denemesi bitti (" + (yazi ? "yazı" : "tura") + ")."));
         }
+
+        [MenuItem("Kurye Tycoon/Deneme: Kutlama ve fatura damgası (u175)")]
+        static void KutlamaDene()
+        {
+            if (!Application.isPlaying || OyunHissi.KutlaGoster == null)
+            {
+                EditorUtility.DisplayDialog("Kurye Tycoon", "Önce Play'e bas ve bir oyun başlat (HUD v2 görünümü).", "Tamam");
+                return;
+            }
+            OyunHissi.DamgaGoster?.Invoke(OyunHissi.DamgaTur.Odendi, "Deneme faturası", "1 225 €");
+            OyunHissi.KutlaGoster("Chloe artık Usta!", "Kolay kolay bırakmaz (bırakma ihtimali −%25).", "kurye");
+            OyunHissi.KutlaGoster("East Side açıldı!", "Yeni dükkanlarla sözleşme yapabilirsin.", "isletme");
+        }
     }
 }

@@ -86,6 +86,7 @@ namespace KuryeTycoon
             }
 
             UiYaziTuraGuncelle();
+            UiEfektGuncelle();
             float s = UiOlcek();
             uiScale = s;
             if (Mathf.Abs(uiPanel.scale - s) > 0.0005f) uiPanel.scale = s;
@@ -214,6 +215,7 @@ namespace KuryeTycoon
             UiHudV2Kur();        // HUD v2: durum paneli, mesaj düğmesi, krem zemin katmanları (UiHudV2.cs)
             HudV2Uygula();
             UiYaziTuraKur(root); // u172: çift ya da hiç yazı turası, her şeyin üstünde (UiYaziTura.cs)
+            UiEfektKur();        // u175: kasa sayacı, uçan paralar, fatura damgası ve şeridi, kutlamalar (UiEfektler.cs)
             uiHazir = true;
         }
 

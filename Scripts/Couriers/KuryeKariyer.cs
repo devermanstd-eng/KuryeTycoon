@@ -59,6 +59,7 @@ namespace KuryeTycoon
             {
                 EventManager.I.Notify(Dil.F("{0} artık {1} (tecrübe {2}). {3}", c.courierName, Rutbeler[r1], c.level, RutbeAyricaliklari[r1]));
                 GameSounds.Play(Sfx.Iyi);
+                OyunHissi.Kutla(Dil.F("{0} artık {1}!", c.courierName, Rutbeler[r1]), RutbeAyricaliklari[r1], "kurye");   // u175
             }
         }
 

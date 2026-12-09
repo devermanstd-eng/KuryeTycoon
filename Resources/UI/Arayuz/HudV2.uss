@@ -1150,3 +1150,77 @@
 .hud-v2 .dil-kart:hover { background-color: rgb(255, 236, 170); }
 .hud-v2 .dil-kart.dil-secili { background-color: rgb(255, 201, 60); border-width: 2px; border-bottom-width: 2px; margin-top: 2px; height: 38px; }
 .hud-v2 .dil-ad { color: rgb(43, 29, 58); -unity-font-style: bold; }
+
+/* ================================================================ u175: oyun hissi (UiEfektler.cs) */
+.ef-kat { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ef-para { position: absolute; left: 0; top: 0; width: 26px; height: 26px; -unity-background-scale-mode: scale-to-fit; }
+
+/* Fatura damgası: ortada, eğik, kalın çerçeveli iri yazı */
+.ef-damga-kok { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
+.ef-damga {
+    font-size: 72px;
+    -unity-font-style: bold;
+    letter-spacing: 6px;
+    padding: 4px 26px 4px 30px;
+    border-width: 8px;
+    border-radius: 18px;
+    rotate: -12deg;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(255, 255, 255, 0.6);
+}
+.ef-damga-alt {
+    margin-top: 18px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(43, 29, 58);
+    rotate: -12deg;
+}
+
+/* Kutlama: üstte ortada kart, ekrana konfeti */
+.ef-kutlama-kok { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; overflow: hidden; }
+.ef-kutlama {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 110px;
+    max-width: 620px;
+    padding: 14px 26px 18px 18px;
+    background-color: rgb(255, 244, 216);
+    border-width: 4px;
+    border-bottom-width: 9px;
+    border-color: rgb(43, 29, 58);
+    border-radius: 26px;
+}
+.ef-kutlama-3d { width: 84px; height: 84px; margin: -26px 12px -10px -6px; rotate: -8deg; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.ef-kutlama-baslik { font-size: 28px; color: rgb(43, 29, 58); white-space: normal; }
+.ef-kutlama-alt { font-size: 14px; color: rgb(72, 60, 90); margin-top: 3px; white-space: normal; }
+.ef-konfeti { position: absolute; left: 0; top: 0; width: 10px; height: 16px; border-radius: 3px; }
+.ef-k0 { background-color: rgb(255, 201, 60); }
+.ef-k1 { background-color: rgb(76, 194, 255); }
+.ef-k2 { background-color: rgb(60, 207, 110); }
+.ef-k3 { background-color: rgb(255, 90, 78); }
+.ef-k4 { background-color: rgb(186, 120, 255); }
+.ef-k5 { background-color: rgb(255, 255, 255); }
+
+/* Fatura şeridi: durum panelinde saat / hız şeridinin üstü */
+.v2d-fatura {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 11px 9px 11px;
+    padding: 5px 12px 6px 8px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(43, 29, 58);
+    background-color: rgb(255, 255, 255);
+}
+.v2d-fatura:hover { background-color: rgb(255, 248, 222); }
+.v2d-fatura.acil { background-color: rgb(255, 236, 170); }
+.v2d-fatura.gecikti { background-color: rgb(255, 214, 206); }
+.v2d-fatura-3d { width: 30px; height: 30px; margin-right: 8px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.v2d-fatura-ust { font-size: 12.5px; color: rgb(43, 29, 58); }
+.v2d-fatura-ray { height: 10px; margin-top: 4px; border-radius: 6px; border-width: 2px; border-color: rgb(43, 29, 58); background-color: rgb(241, 230, 203); overflow: hidden; }
+.v2d-fatura-dolu { height: 100%; background-color: rgb(255, 176, 32); }
+.v2d-fatura-dolu.hazir { background-color: rgb(60, 207, 110); }
+.v2d-fatura-dolu.kotu { background-color: rgb(255, 90, 78); }
+.v2d-fatura-tutar { font-size: 17px; color: rgb(43, 29, 58); margin-left: 12px; flex-shrink: 0; }

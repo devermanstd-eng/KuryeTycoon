@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace KuryeTycoon
 {
-    public enum Sfx { Teslimat, Iyi, Kotu, Buyuk, Tik, SatinAl, Ustunde, Ac, Kapat, Kart }
+    public enum Sfx { Teslimat, Iyi, Kotu, Buyuk, Tik, SatinAl, Ustunde, Ac, Kapat, Kart, Para, Damga, Kutlama }
 
     /// <summary>
     /// Oyun efektleri, The Sims arayüzü havasında: yuvarlak, "baloncuklu" kısa sesler (perdesi bir anlığına yukarı kayan sinüs = "blup").
@@ -26,10 +26,10 @@ namespace KuryeTycoon
         int siradaki;
         static AudioClip[] clips;   // oyunlar arası tutulur (yeni oyunda yeniden üretilmez)
         readonly float[] lastPlayed = new float[System.Enum.GetValues(typeof(Sfx)).Length];
-        //                                         Teslimat Iyi   Kotu  Buyuk Tik    SatinAl Ustunde Ac    Kapat  Kart
-        static readonly float[] MinGap =         { 0.35f, 0.4f, 0.4f, 0.8f, 0.03f, 0.12f, 0.06f, 0.08f, 0.08f, 0.25f };   // aynı ses art arda en az bu kadar arayla
-        static readonly float[] BaseVolume =     { 0.30f, 0.42f, 0.38f, 0.48f, 0.36f, 0.48f, 0.10f, 0.32f, 0.28f, 0.34f };
-        static readonly float[] PerdeOynamasi =  { 0.03f, 0.0f, 0.0f, 0.0f, 0.05f, 0.03f, 0.08f, 0.02f, 0.02f, 0.02f };
+        //                                         Teslimat Iyi   Kotu  Buyuk Tik    SatinAl Ustunde Ac    Kapat  Kart   Para   Damga  Kutlama
+        static readonly float[] MinGap =         { 0.35f, 0.4f, 0.4f, 0.8f, 0.03f, 0.12f, 0.06f, 0.08f, 0.08f, 0.25f, 0.09f, 0.3f, 1.0f };   // aynı ses art arda en az bu kadar arayla
+        static readonly float[] BaseVolume =     { 0.30f, 0.42f, 0.38f, 0.48f, 0.36f, 0.48f, 0.10f, 0.32f, 0.28f, 0.34f, 0.22f, 0.6f, 0.5f };
+        static readonly float[] PerdeOynamasi =  { 0.03f, 0.0f, 0.0f, 0.0f, 0.05f, 0.03f, 0.08f, 0.02f, 0.02f, 0.02f, 0.10f, 0.03f, 0.0f };
 
         // ---------------------------------------------------------------- ayarlar
         const string OnKey = "KuryeTycoon.Sesler";
@@ -158,6 +158,11 @@ namespace KuryeTycoon
             Yoksa(Sfx.Buyuk, () => Seri(0.75f, (0f, 523f, 0.7f), (0.08f, 659f, 0.75f), (0.16f, 784f, 0.8f), (0.24f, 1047f, 1f), (0.36f, 1568f, 0.5f)));
             Yoksa(Sfx.Teslimat, () => Seri(0.3f, (0f, 1047f, 0.7f), (0.07f, 1568f, 0.6f)));
             Yoksa(Sfx.SatinAl, Kasa);
+            // u175: oyun hissi efektleri (UiEfektler.cs)
+            Yoksa(Sfx.Para, Tink);
+            Yoksa(Sfx.Damga, Tok);
+            Yoksa(Sfx.Kutlama, () => Seri(0.95f, (0f, 523f, 0.7f), (0.09f, 659f, 0.75f), (0.18f, 784f, 0.8f), (0.27f, 1047f, 1f),
+                                           (0.40f, 1319f, 0.7f), (0.48f, 1568f, 0.6f), (0.56f, 2093f, 0.45f)));
             return c;
         }
 
@@ -188,6 +193,40 @@ namespace KuryeTycoon
                 float w = (float)System.Math.Sin(faz) + 0.22f * (float)System.Math.Sin(2 * faz) * Mathf.Exp(-t / 0.015f);
                 d[bas + j] += w * zarf * ses;
             }
+        }
+
+        /// <summary>u175: tek madeni para "tink": kısa metalik çarpma + küçük parlak zil (kasaya giren para).</summary>
+        static float[] Tink()
+        {
+            var d = new float[(int)(0.22f * Rate)];
+            for (int j = 0; j < (int)(0.025f * Rate); j++)
+            {
+                float t = j / (float)Rate;
+                d[j] += Mathf.Sin(SesSentez.Pi2 * 5600f * t) * Mathf.Exp(-t * 180f) * 0.25f;
+            }
+            float[] ust = { 2.76f }, ustSes = { 0.25f };
+            SesSentez.Vurmali(d, Rate, 0.01, 2637f, 0.5f, 0.09f, ust, ustSes, false);
+            SesSentez.Normallestir(d, 0.8f);
+            return d;
+        }
+
+        /// <summary>u175: damga "tok": alçak, kısa, boğuk vuruş (kâğıda inen lastik damga) + hafif kâğıt hışırtısı.</summary>
+        static float[] Tok()
+        {
+            var d = new float[(int)(0.35f * Rate)];
+            var r = new System.Random(7);
+            double faz = 0;
+            for (int j = 0; j < d.Length; j++)
+            {
+                float t = j / (float)Rate;
+                float f = 70f + 90f * Mathf.Exp(-t * 30f);   // perde düşer: "tok"
+                faz += SesSentez.Pi2 * f / Rate;
+                d[j] += (float)System.Math.Sin(faz) * Mathf.Exp(-t * 14f) * Mathf.Min(1f, t / 0.002f);
+                if (t < 0.06f) d[j] += ((float)r.NextDouble() * 2f - 1f) * 0.35f * Mathf.Exp(-t * 60f);
+            }
+            SesSentez.AlcakGecir(d, Rate, 1800f);
+            SesSentez.Normallestir(d, 0.9f);
+            return d;
         }
 
         /// <summary>"Çiling": para şıngırtısı + üç yükselen parlak zil (madeni para / kasa).</summary>

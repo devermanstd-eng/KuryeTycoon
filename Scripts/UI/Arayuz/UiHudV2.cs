@@ -471,10 +471,8 @@ namespace KuryeTycoon
             // ---- değerler: üst çubuğun göstergelerinden (UiUstYenile az önce yazdı)
             var eco = EconomyManager.I;
             if (eco == null) return;
-            U.Metin(v2Kasa, gKasa.deger.text);
-            V2YaziBoyu(v2Kasa, gKasa.deger.text, 44f, 9);      // uzun tutar (1.234.567 €) kâr ayracına taşmasın
+            // u175: kasa tutarı, boyu ve rengi her karede UiEfektler.ParaGuncelle'de (sayaç gibi akar, harcamada kırmızı yanar)
             U.Metin(v2KasaAlt, gKasa.alt.text);
-            U.Renk(v2Kasa, eco.money < 0 ? V2KirmiziYazi : V2Murekkep);
             U.Renk(v2KasaAlt, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
             U.Metin(v2Kar, gKar.deger.text);
             V2YaziBoyu(v2Kar, gKar.deger.text, 26f, 9);
