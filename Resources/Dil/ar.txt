@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	المستوى {0} / {1}
 Dil	اللغة
 Boş yuva	خانة فارغة
 + Yeni şirket kur	+ أسّس شركة جديدة
+Hazır	جاهز
+Teslim et	تسليم
+Kurye ve teslimat hizmetleri	خدمات التوصيل والبريد السريع
+FATURA	فاتورة
+Alıcı	العميل
+Açıklama	الوصف
+Adet	الكمية
+Ara toplam	المجموع الفرعي
+KDV	الضريبة
+Afiyet olsun!	بالهناء والشفاء!

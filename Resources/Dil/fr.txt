@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Niveau {0} / {1}
 Dil	Langue
 Boş yuva	Emplacement vide
 + Yeni şirket kur	+ Créer une entreprise
+Hazır	Prête
+Teslim et	Livrer
+Kurye ve teslimat hizmetleri	Services de coursier et de livraison
+FATURA	FACTURE
+Alıcı	Destinataire
+Açıklama	Description
+Adet	Qté
+Ara toplam	Sous-total
+KDV	TVA
+Afiyet olsun!	Bon appétit !

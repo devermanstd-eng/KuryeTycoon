@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Poziom {0} / {1}
 Dil	Język
 Boş yuva	Pusty slot
 + Yeni şirket kur	+ Załóż nową firmę
+Hazır	Gotowe
+Teslim et	Dostarcz
+Kurye ve teslimat hizmetleri	Usługi kurierskie i dostawcze
+FATURA	FAKTURA
+Alıcı	Nabywca
+Açıklama	Opis
+Adet	Ilość
+Ara toplam	Suma częściowa
+KDV	VAT
+Afiyet olsun!	Smacznego!

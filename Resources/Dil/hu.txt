@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Szint {0} / {1}
 Dil	Nyelv
 Boş yuva	Üres hely
 + Yeni şirket kur	+ Új cég alapítása
+Hazır	Kész
+Teslim et	Kézbesítés
+Kurye ve teslimat hizmetleri	Futár- és kézbesítési szolgáltatás
+FATURA	SZÁMLA
+Alıcı	Vevő
+Açıklama	Megnevezés
+Adet	Menny.
+Ara toplam	Részösszeg
+KDV	ÁFA
+Afiyet olsun!	Jó étvágyat!

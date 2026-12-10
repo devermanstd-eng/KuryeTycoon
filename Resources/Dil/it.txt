@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Livello {0} / {1}
 Dil	Lingua
 Boş yuva	Slot vuoto
 + Yeni şirket kur	+ Fonda una nuova azienda
+Hazır	Pronto
+Teslim et	Consegna
+Kurye ve teslimat hizmetleri	Servizi di corriere e consegna
+FATURA	FATTURA
+Alıcı	Destinatario
+Açıklama	Descrizione
+Adet	Q.tà
+Ara toplam	Subtotale
+KDV	IVA
+Afiyet olsun!	Buon appetito!

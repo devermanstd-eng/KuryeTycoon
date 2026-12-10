@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Уровень {0} / {1}
 Dil	Язык
 Boş yuva	Пустой слот
 + Yeni şirket kur	+ Основать компанию
+Hazır	Готов
+Teslim et	Доставить
+Kurye ve teslimat hizmetleri	Курьерские услуги и доставка
+FATURA	СЧЁТ
+Alıcı	Получатель
+Açıklama	Описание
+Adet	Кол-во
+Ara toplam	Подытог
+KDV	НДС
+Afiyet olsun!	Приятного аппетита!

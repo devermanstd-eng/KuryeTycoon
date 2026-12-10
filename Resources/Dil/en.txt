@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Level {0} / {1}
 Dil	Language
 Boş yuva	Empty slot
 + Yeni şirket kur	+ Start a new company
+Hazır	Ready
+Teslim et	Deliver
+Kurye ve teslimat hizmetleri	Courier and delivery services
+FATURA	INVOICE
+Alıcı	Bill to
+Açıklama	Description
+Adet	Qty
+Ara toplam	Subtotal
+KDV	VAT
+Afiyet olsun!	Enjoy your meal!

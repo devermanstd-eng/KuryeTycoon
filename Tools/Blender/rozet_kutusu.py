@@ -13,6 +13,7 @@ Ciktilar (saydam zemin, Resources/UI/RozetKutusu/):
                            altta acik cekmece (bolmeli, kadife tabanli). genislik x yukseklik = yerlesim.json
   rozet_<kod>.png          9 emaye kurye rozeti (yaka ignesi), simge_px kare. Kilitli hali Unity'de karartilir (siluet).
   nesne_<kod>.png          6 marka gelistirmesi nesnesi (cekmecede durur), simge_px kare.
+  yazilar.json             u199: sahnenin ustune bindirilecek yazilarin yeri / boyu / acisi (sahne.png ile birlikte yazilir).
   sahne.png                u190b: ayni kutu, ayni isikla karanlik bir odada calisma masasinin uzerinde (yesil deri altlik,
                            sicak masa lambasi isik havuzu, kenarlarda fincan, telefon, fatura, kalem, bozuk paralar). Opak, 16:9
                            (yerlesim.json > sahne). Kutu cercevesi sahnede sahne.x0/y0/y1 dikdortgenine oturur; Unity panonun
@@ -35,6 +36,10 @@ tirtilli / kabartmali farkli boy bozuk paralar, siparis fisi. Metinler Blender F
 parcalar duz golgelenir (duz()): eski sahte yansimalarin (kahvedeki beyaz nokta, ekrandaki gri ucgen) nedeni buydu.
 Kutunun dolgu isiklari isik baglamayla (4.0+) yalniz kutuyu aydinlatir: tablada / camda sutlu yansima kalmaz.
 Cekmece bolmeleri: yerlesim.json > nesneler x'leri cekmecenin ic genisligine esit dagitildi (surum 2).
+
+u199 (dil): telefon ekrani, fatura ve fisteki yazilar render'da yok; yerleri yazilar.json'a yazilir (sahne.png ile birlikte),
+Unity oyunun diliyle bindirir (yaz(), yazilari_kaydet()). Esyalar uc pencere boyuna gore yeniden yerlesti (masa_ciz):
+fis fincanin altinda, fatura kucuk ve dikey, kalem ve paralar ayri; bakir para ve kahve lekesi kalkti.
 """
 import os, random
 
@@ -1161,18 +1166,6 @@ def snokta(S, u, v, y):
     return Vector(((S['sol'] + u * S['Tw']) * t, y, (S['ust'] - v * S['Th']) * t))
 
 
-def masaya(S, u, v, aci, fn, yukseklik=0.0):
-    """Masaya bir nesne koy: fn() yerel z-yukari ciziminde (z = 0 masa ustu), masanin normali kameraya (-Y). aci resim
-    duzleminde donus (yerel +x: aci = 0 saga, pi/2 asagi, -pi/2 yukari). yukseklik: baska bir esyanin ustunde (fatura)."""
-    global ROOT
-    p = snokta(S, u, v, Y_MASA)
-    ROOT = bos_nesne("Rk_masa_nesne", (p.x, Y_MASA - yukseklik, p.z), (math.pi / 2, aci, 0))
-    try:
-        fn()
-    finally:
-        ROOT = None
-
-
 def _keskin(ob, aci=40.0):
     """Duz golgelemede keskin kenarlar (yumusak golgeleme yuzeyler arasinda kirli gecis yapmasin). Blender surumune gore."""
     me = ob.data
@@ -1515,16 +1508,10 @@ def ms_kupa():
     chain(pts, 0.052, sr)
 
 
-def ms_kahve_lekesi():
-    """Fincanin altindan tasan kurumus kahve halkasi (masada kullanim izi): yari saydam, yer yer silik."""
-    lk = baski('#1C0D05', 0.35, 0.5, 0.85, 9.0)
-    duz(ring_prism(daire(0.36, 72), daire(0.333, 72), 0.0012, lk, loc=(0, 0, 0.0008), rot=(math.pi / 2, 0, 0), bevel=0.0))
-
-
 def ms_kalem():
     """Kullanilmis kursun kalem (14 cm, 7 mm alti koseli): sari cilali govde, acilmis ahsap uc ve grafit, sikilmis
     aluminyum yuksuk ve silgi; govdede altin yaldizli marka yazisi. Bir duz yuzu masada, ucu yerel +x'te."""
-    L, R = 1.75, 0.056
+    L, R = 1.45, 0.056   # u199: 1.75 -> 1.45 (faturanin saginda dik durur; kucuk pencerede kartla dugme arasina sigar)
     zc = R * 0.866
     prism(cokgen(R, 6, 0.0), L, plastik('#F2B705', 0.3, 0.7), loc=(0.0, 0.0, zc), rot=(0, 0, math.pi / 2), bevel=0.005)
     cyl(R * 0.93, 0.28, ahsap('#C89A6A', '#E3C29A', 0.6, 'X', 6.0, 0.0), (L / 2 + 0.14, 0, zc), axis='X', r2=0.02, bevel=0.0, segs=24)
@@ -1535,224 +1522,7 @@ def ms_kalem():
         torus(R * 1.02, 0.008, al, (-L / 2 - 0.085 + dx, 0, zc), axis='X', seg=32, rseg=8)
     cyl(R * 0.96, 0.15, plastik('#E58A86', 0.75), (-L / 2 - 0.17 - 0.07, 0, zc), axis='X', bevel=0.035, segs=32)
     # ust duz yuzde yaldizli yazi (alti kosenin ust yuzu z = 2 * zc)
-    yazi("ORDER PLEASE  HB 2", 0.042, metal('#D9B45A', 0.35, None, 0.0), -0.52, 0.0, 2 * zc + 0.0008, 'LEFT', True)
-
-
-def ms_telefon():
-    """Akilli telefon (7.2 x 15 x 0.8 cm), yuzu yukari. Saten aluminyum cerceve ve yan dugmeler, siyah cam on yuz, on
-    kamera deligi. Yanan ekranda kurye uygulamasi (gercek metin nesneleri): durum cubugu (saat, sinyal, pil), turuncu
-    baslikta "Order Please", harita onizlemesi (yollar, park, turuncu rota, kurye noktasi, teslimat ignesi), "Aktif
-    siparisler" ve iki siparis karti (dukkan, adres, mesafe, ucret, durum), yesil "Teslim et" dugmesi, alt gezinme
-    cubugu. Ekran ogeleri piksel() ile kendi isigiyla yanar; en ustte capraz cam yansimasi (cam_parlama)."""
-    W, H, T = 1.10, 2.30, 0.12
-    al = metal('#AEB3BB', 0.30, 'X', 0.5)
-    duz_levha(W, H, 0.17, T, al, (0, 0, 0), bevel=0.035)
-    box((0.024, 0.26, 0.045), al, (W / 2 + 0.004, 0.32, T * 0.5), bevel=0.008)        # guc dugmesi
-    for y, boy in ((0.62, 0.15), (0.40, 0.20)):                                        # ses dugmeleri
-        box((0.024, boy, 0.045), al, (-W / 2 - 0.004, y, T * 0.5), bevel=0.008)
-    duz_levha(W - 0.035, H - 0.035, 0.155, 0.012, ekran('#050608'), (0, 0, T), bevel=0.004)
-    z0 = T + 0.012
-    DK = 0.0008                                   # katman kalinligi
-    ew, eh = W - 0.11, H - 0.13
-    ust = eh / 2
-    zy = z0 + 9 * DK                              # yazilar
-
-    def ek(w, h, r, renk, x, y, kat, rz=0.0):
-        return duz_levha(w, h, max(r, 0.004), DK, piksel(renk), (x, y, z0 + kat * DK), rot_z=rz, bevel=0.0)
-
-    def nokta_ek(r, renk, x, y, kat):
-        return ek(2 * r, 2 * r, r, renk, x, y, kat)
-
-    def yz(metin, boy, renk, x, y, hiza='LEFT', kalin=False):
-        return yazi(metin, boy, piksel(renk), x, y, zy, hiza, kalin)
-
-    TUR, BEYAZ, KOYU, GRI = '#E8731C', '#FFFFFF', '#20232B', '#6E7480'
-    # baslik (ekranin tamami turuncu; govde sayfasi ustune biner) ve durum cubugu
-    ek(ew, eh, 0.105, TUR, 0, 0, 0)
-    yz("9:41", 0.050, BEYAZ, -0.42, ust - 0.066, 'LEFT', True)
-    for i, hh in enumerate((0.018, 0.028, 0.038)):
-        ek(0.016, hh, 0.004, BEYAZ, 0.215 + i * 0.026, ust - 0.085 + hh / 2, 1)
-    ek(0.078, 0.036, 0.009, BEYAZ, 0.385, ust - 0.066, 1)
-    ek(0.010, 0.016, 0.004, BEYAZ, 0.430, ust - 0.066, 1)
-    yz("Order Please", 0.088, BEYAZ, -0.42, ust - 0.195, 'LEFT', True)
-    nokta_ek(0.052, '#FFD9B0', 0.385, ust - 0.195, 1)
-    nokta_ek(0.022, '#B5622A', 0.385, ust - 0.182, 2)
-    # govde sayfasi
-    gy = ust - 0.30
-    ek(ew, eh - 0.30, 0.105, '#F3EFE8', 0, -0.15, 1)
-    # harita onizlemesi
-    hw, hh, hy = ew - 0.10, 0.50, gy - 0.06 - 0.25
-    ek(hw, hh, 0.045, '#DCE5D4', 0, hy, 2)
-    ek(0.26, 0.17, 0.03, '#BBD7AA', 0.27, hy + 0.125, 3)                    # park
-    ek(0.20, 0.13, 0.02, '#CBD3C6', -0.30, hy + 0.14, 3)                    # yapi adasi
-    ek(0.22, 0.12, 0.02, '#CBD3C6', -0.02, hy - 0.165, 3)
-    ek(hw, 0.036, 0.004, BEYAZ, 0, hy - 0.07, 4)                            # yollar
-    ek(0.036, hh, 0.004, BEYAZ, -0.18, hy, 4)
-    ek(0.036, hh, 0.004, BEYAZ, 0.12, hy, 4)
-    ek(0.78, 0.028, 0.004, BEYAZ, 0.02, hy + 0.04, 4, rz=0.28)
-    ek(0.44, 0.024, 0.012, TUR, -0.10, hy - 0.07, 5)                        # rota
-    ek(0.024, 0.195, 0.012, TUR, 0.12, hy + 0.0275, 5)
-    nokta_ek(0.046, BEYAZ, -0.32, hy - 0.07, 6)                             # kurye
-    nokta_ek(0.032, '#2F6FD6', -0.32, hy - 0.07, 7)
-    nokta_ek(0.044, '#D8342A', 0.12, hy + 0.125, 6)                         # teslimat ignesi
-    nokta_ek(0.016, BEYAZ, 0.12, hy + 0.125, 7)
-    # siparisler
-    ly = hy - 0.25 - 0.075
-    yz("Aktif siparişler", 0.050, KOYU, -0.445, ly, 'LEFT', True)
-    yz("2", 0.044, GRI, 0.445, ly, 'RIGHT', True)
-    kartlar = (("Burger Queen", "Çınar Sk. 12", "1,4 km", "8,40 €", "B", TUR, "Hazır", '#DDF2E2', '#1F7A3A'),
-               ("Pizza Roma", "Gül Cd. 7", "2,1 km", "6,90 €", "P", '#7B4BD8', "Hazırlanıyor", '#FFE9CF', '#A2561A'))
-    for i, (ad, adres, km, ucret, harf, renk, durum, cip, cip_yazi) in enumerate(kartlar):
-        cy = ly - 0.075 - 0.15 - i * 0.345
-        ek(hw + 0.012, 0.30 + 0.012, 0.05, '#D9D3C7', 0, cy - 0.006, 2)     # kart golgesi
-        ek(hw, 0.30, 0.045, BEYAZ, 0, cy, 3)
-        nokta_ek(0.070, renk, -0.335, cy + 0.02, 4)
-        yz(harf, 0.078, BEYAZ, -0.335, cy + 0.02, 'CENTER', True)
-        yz(ad, 0.058, KOYU, -0.235, cy + 0.070, 'LEFT', True)
-        yz(adres, 0.040, GRI, -0.235, cy + 0.005, 'LEFT')
-        cw = 0.030 * len(durum) * 0.62 + 0.05
-        ek(cw, 0.052, 0.026, cip, -0.235 + cw / 2, cy - 0.085, 4)
-        yz(durum, 0.030, cip_yazi, -0.235 + cw / 2, cy - 0.085, 'CENTER', True)
-        yz(ucret, 0.058, KOYU, 0.405, cy + 0.070, 'RIGHT', True)
-        yz(km, 0.040, GRI, 0.405, cy + 0.005, 'RIGHT')
-    # "Teslim et" dugmesi
-    by = ly - 0.075 - 0.345 - 0.30 - 0.045 - 0.085
-    ek(hw, 0.17, 0.085, '#2FA24E', 0, by, 3)
-    yz("Teslim et", 0.068, BEYAZ, 0, by, 'CENTER', True)
-    # alt gezinme cubugu ve ana ekran cizgisi
-    ny = (by - 0.085 + (-ust)) / 2 + 0.02
-    ek(0.075, 0.075, 0.02, TUR, -0.30, ny, 3)
-    nokta_ek(0.036, '#B8BCC6', 0.0, ny, 3)
-    nokta_ek(0.036, '#B8BCC6', 0.30, ny, 3)
-    ek(0.30, 0.016, 0.008, KOYU, 0, -ust + 0.035, 3)
-    # on kamera deligi ve cam yansimasi
-    sph(0.024, ekran('#000000'), (0, ust - 0.066, zy + DK), scale=(1, 1, 0.05))
-    if AYAR['cam_parlama'] > 0:
-        duz_levha(ew, eh, 0.105, DK, cam_parlama(AYAR['cam_parlama']), (0, 0, zy + 2 * DK), bevel=0.0)
-
-
-def ms_fatura():
-    """Fatura (17 x 12 cm, yatay): ortadan katlanip acilmis (kat yeri kalkik, iki yari ters egik), sol alt kosesi hafif
-    kivrik, lifli kagit. Ustunde gercek metin (Inter): logo ve firma, "FATURA", no / tarih, alici, kalemler tablosu,
-    ara toplam / KDV / TOPLAM seridi; islak murekkepli (yer yer silik) cift halkali "ÖDENDİ" muhuru. Alt kenarinda
-    kalem (yarisi kagidin ustunde). Kagit incecik izgara (kalinlik yok), baski kagidin 0.1 mm ustunde."""
-    KW, KH = 2.5, 1.8
-    kg = kagit('#F3EEE2')
-    koyu, gri, acik = baski('#23262E'), baski('#6E7078'), baski('#E3DDCF')
-    tur = baski('#E8731C', 0.6)
-    kirmizi = baski('#B3261E', 0.7, 0.92, 0.55, 22.0)
-    aci = 0.03
-    zy = 0.0015
-
-    def kivrim(x, y):   # yalniz alt yarinin sol alt kosesi (0.30 x 0.25'lik kose; baski yok)
-        s = min(1.0, max(0.0, (-x - 0.95) / 0.30))
-        t = min(1.0, max(0.0, (-y - 0.20) / 0.25))
-        return 0.09 * (s * t) ** 1.6
-
-    yarim = {}
-    for sy in (1, -1):
-        ob = _yukari_bak(kagit_yuzey(KW, KH / 2, kg, kivrim if sy < 0 else None, 50, 18))
-        ob.location = (0.0, sy * KH / 4, 0.004 + (KH / 4) * math.sin(aci))
-        ob.rotation_euler = (-sy * aci, 0.0, 0.0)
-        yarim[sy] = ob
-
-    def yer(y):
-        sy = 1 if y >= 0 else -1
-        return yarim[sy], y - sy * KH / 4
-
-    def yz(metin, boy, mat, x, y, hiza='LEFT', kalin=False, rz=0.0, dz=0.0):
-        ob, yy = yer(y)
-        return yazi(metin, boy, mat, x, yy, zy + dz, hiza, kalin, rz, ust=ob)
-
-    def cizgi(w, h, mat, x, y, dz=0.0, r=None):
-        ob, yy = yer(y)
-        if r:
-            o = duz(prism(yuvarlak_dikdortgen(w, h, r), 0.0006, mat, rot=(math.pi / 2, 0, 0), bevel=0.0))
-        else:
-            o = duz(box((w, h, 0.0006), mat, (0, 0, 0), bevel=0.0))
-        o.parent = ob
-        o.location = (x, yy, zy - 0.0006 + dz)
-        return o
-
-    sol, sag = -1.08, 1.08
-    # ust yari: logo, firma, FATURA, no / tarih, alici, tablo basligi
-    cizgi(0.22, 0.22, tur, -0.97, 0.71, r=0.045)
-    yz("OP", 0.105, baski('#FFFFFF'), -0.97, 0.71, 'CENTER', True, dz=0.0006)
-    yz("Order Please", 0.110, koyu, -0.80, 0.745, 'LEFT', True)
-    yz("Kurye ve Teslimat Hizmetleri Ltd. Şti.", 0.040, gri, -0.80, 0.662)
-    yz("Vergi No: 482 019 3371  ·  info@orderplease.app", 0.036, gri, -0.80, 0.612)
-    yz("FATURA", 0.170, koyu, sag, 0.735, 'RIGHT', True)
-    yz("No: 2026-0417", 0.044, gri, sag, 0.615, 'RIGHT')
-    yz("Tarih: 12.03.2026", 0.044, gri, sag, 0.560, 'RIGHT')
-    cizgi(sag - sol, 0.007, koyu, 0.0, 0.495)
-    yz("SAYIN", 0.032, gri, sol, 0.430, 'LEFT', True)
-    yz("Kurye Şirketi A.Ş.", 0.058, koyu, sol, 0.365, 'LEFT', True)
-    yz("Çınar Sokak No: 12, Kat 2", 0.040, gri, sol, 0.300)
-    yz("Vade: 26.03.2026", 0.044, koyu, sag, 0.365, 'RIGHT', True)
-    yz("Ödeme: Banka havalesi", 0.040, gri, sag, 0.300, 'RIGHT')
-    cizgi(sag - sol + 0.06, 0.085, acik, 0.0, 0.130)
-    yz("Açıklama", 0.042, koyu, sol, 0.130, 'LEFT', True, dz=0.0006)
-    yz("Adet", 0.042, koyu, 0.42, 0.130, 'CENTER', True, dz=0.0006)
-    yz("Tutar", 0.042, koyu, sag, 0.130, 'RIGHT', True, dz=0.0006)
-    # alt yari: kalemler, toplamlar
-    kalemler = (("Ofis kirası", "1", "650,00"), ("Kurye maaşları", "4", "1.920,00"), ("Araç bakımı ve yakıt", "1", "185,00"),
-                ("Platform komisyonu", "1", "312,40"), ("Vergi ve harçlar", "1", "246,10"))
-    for i, (ad, adet, tutar) in enumerate(kalemler):
-        y = -0.070 - i * 0.092
-        yz(ad, 0.044, koyu, sol, y)
-        yz(adet, 0.044, gri, 0.42, y, 'CENTER')
-        yz(tutar, 0.044, koyu, sag, y, 'RIGHT')
-        cizgi(sag - sol, 0.003, acik, 0.0, y - 0.046)
-    yz("Ara toplam", 0.040, gri, 0.30, -0.560)
-    yz("3.313,50", 0.040, koyu, sag, -0.560, 'RIGHT')
-    yz("KDV %20", 0.040, gri, 0.30, -0.618)
-    yz("662,70", 0.040, koyu, sag, -0.618, 'RIGHT')
-    cizgi(sag - 0.26 + 0.04, 0.088, koyu, (sag + 0.26) / 2, -0.700)
-    yz("TOPLAM", 0.050, baski('#FFFFFF'), 0.30, -0.700, 'LEFT', True, dz=0.0006)
-    yz("3.976,20 €", 0.054, baski('#FFFFFF'), sag - 0.02, -0.700, 'RIGHT', True, dz=0.0006)
-    # islak muhur: cift halka, ortada ODENDI ve tarih (egik)
-    mx, my, mr = -0.50, -0.545, 0.21
-    alt_ob, myy = yer(my)
-    for r0, r1 in ((0.285, 0.262), (0.240, 0.233)):
-        h = duz(ring_prism(daire(r0, 72), daire(r1, 72), 0.0006, kirmizi, rot=(math.pi / 2, 0, 0), bevel=0.0))
-        h.parent = alt_ob
-        h.location = (mx, myy, zy + 0.0006)
-    yz("ÖDENDİ", 0.100, kirmizi, mx + 0.010, my + 0.030, 'CENTER', True, rz=mr, dz=0.0012)
-    yz("12.03.2026", 0.040, kirmizi, mx - 0.014, my - 0.066, 'CENTER', True, rz=mr, dz=0.0012)
-    # kalem: alt kenarda, sol ucu (silgi) kagidin disinda, ucu sag altta kagidin ustunde
-    altta((0.0, -0.93, 0.010), (0.0, 0.0, 0.06), ms_kalem)
-
-
-def ms_fis():
-    """Siparis fisi (termal rulo kagit, 5.8 x 14 cm): iki ucu ruloya dogru kivrik. Yalniz genis pencerede gorunen sol
-    kenar bos kalmasin diye. Logo yazisi, siparis no, kalemler, toplam, barkod."""
-    FW, FH = 0.90, 2.15
-    kg = kagit('#F6F3EC', 0.7)
-    koyu, gri = baski('#2A2C33'), baski('#70737B')
-
-    def kivrim(x, y):
-        t = max(0.0, abs(y) / (FH / 2) - 0.72) / 0.28
-        return 0.004 + 0.11 * t ** 2.2
-
-    _yukari_bak(kagit_yuzey(FW, FH, kg, kivrim, 10, 44))
-    z = 0.0055
-    yazi("Order Please", 0.085, koyu, 0, 0.66, z, 'CENTER', True)
-    yazi("Sipariş #4827", 0.050, gri, 0, 0.555, z, 'CENTER')
-    yazi("12.03.2026  19:42", 0.040, gri, 0, 0.490, z, 'CENTER')
-    for i, (ad, tutar) in enumerate((("2 x Burger menü", "13,80"), ("1 x Patates", "2,90"), ("1 x Ayran", "1,70"), ("Teslimat", "1,50"))):
-        y = 0.36 - i * 0.085
-        yazi(ad, 0.042, koyu, -0.38, y, z)
-        yazi(tutar, 0.042, koyu, 0.38, y, z, 'RIGHT')
-    duz(box((0.76, 0.004, 0.0006), gri, (0, 0.035, z), bevel=0.0))
-    yazi("TOPLAM", 0.055, koyu, -0.38, -0.04, z, 'LEFT', True)
-    yazi("19,90 €", 0.055, koyu, 0.38, -0.04, z, 'RIGHT', True)
-    rng = random.Random(5)
-    x = -0.30
-    while x < 0.30:                                  # barkod
-        w = rng.choice((0.006, 0.006, 0.012, 0.018))
-        duz(box((w, 0.20, 0.0006), koyu, (x + w / 2, -0.30, z), bevel=0.0))
-        x += w + rng.choice((0.006, 0.010, 0.014))
-    yazi("Afiyet olsun!", 0.042, gri, 0, -0.47, z, 'CENTER')
+    yazi("ORDER PLEASE  HB 2", 0.042, metal('#D9B45A', 0.35, None, 0.0), -0.45, 0.0, 2 * zc + 0.0008, 'LEFT', True)
 
 
 def bozuk_para(r, t, dis, ic=None, rakam="1"):
@@ -1780,32 +1550,286 @@ def bozuk_para(r, t, dis, ic=None, rakam="1"):
                   rot=(math.pi / 2, 0, 0), bevel=0.0))
 
 
+# ------------------------------------------------------------------ u199: dile gore degisen yazilar (Unity bindirir)
+# Telefon ekrani, fatura ve fisteki yazilar artik render'a GIRMEZ: oyunun diline gore degismeleri icin Unity onlari sahnenin
+# ustune UI Toolkit etiketi olarak dizer (UiRozetPanosu.cs > RkYazilariKur, metinler Dil.L ile). Kamera masaya dik baktigi
+# icin masada yatan duz bir yuzeydeki yazi resimde yalniz olceklenir ve doner (perspektif bozulmasi yok): konum, boy ve aci
+# burada geometriden hesaplanir, Resources/UI/RozetKutusu/yazilar.json'a yazilir. kod: Unity'deki ceviri anahtari
+# (RkYaziMetni); metin: cevrilmeyen sabit yazi (marka, numara); "€12.5" ile baslayan metin para tutaridir (Dil.Para).
+MASA_CERCEVE = [None]     # masaya() icindeyken (S, px, pz, aci, yukseklik)
+YAZILAR = []
+_HIZA = {'LEFT': 0, 'CENTER': 1, 'RIGHT': 2}
+
+
+def yaz(kod, boy, renk, x, y, z=0.0, hiza='LEFT', kalin=False, rz=0.0, metin="", alfa=1.0, en=0.0):
+    """Bindirilecek yaziyi kaydet. (x, y, z): masaya() cercevesinde yerel nokta (hizaya gore sol / orta / sag, dikeyde orta);
+    boy: harf boyu (birim, em); rz: yerel donus (saat yonunun tersi); en: en fazla genislik (birim; uzun ceviri sigmazsa
+    Unity kucultur; 0: sinir yok). Cikti sahne.png'ye gore: x, y 0-1, boy sahne yuksekliginin, en genisliginin orani,
+    aci derece (saat yonunde)."""
+    c = MASA_CERCEVE[0]
+    if c is None:
+        return
+    S, px, pz, aci, yuk = c
+    wx = px + x * math.cos(aci) + y * math.sin(aci)
+    wz = pz - x * math.sin(aci) + y * math.cos(aci)
+    t = (Y_MASA - yuk - z) + D
+    YAZILAR.append(dict(kod=kod, metin=metin,
+                        x=round((wx / t - S['sol']) / S['Tw'], 5), y=round((S['ust'] - wz / t) / S['Th'], 5),
+                        boy=round(boy / (t * S['Th']), 5), aci=round(math.degrees(aci - rz), 2), hiza=_HIZA[hiza],
+                        renk=renk, kalin=bool(kalin), alfa=round(alfa, 3), en=round(en / (t * S['Tw']), 5)))
+
+
+def yazilari_kaydet(S):
+    yol = os.path.join(CIKTI, "yazilar.json")
+    veri = dict(aciklama="Rozet panosu sahnesinin ustune bindirilen yazilar. Tools/Blender/rozet_kutusu.py yazar (elle duzenleme); "
+                         "UiRozetPanosu.cs okur. x, y: sahne.png'de 0-1; boy: sahne yuksekliginin orani; en: genisliginin orani; "
+                         "aci: derece, saat yonunde; hiza 0 sol 1 orta 2 sag.",
+                surum=1, genislik=S['Sw'], yukseklik=S['Sh'], yazilar=YAZILAR)
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("{\n")
+        for k in ("aciklama", "surum", "genislik", "yukseklik"):
+            fh.write('  %s: %s,\n' % (json.dumps(k), json.dumps(veri[k], ensure_ascii=False)))
+        fh.write('  "yazilar": [\n')
+        fh.write(",\n".join("    " + json.dumps(y, ensure_ascii=False) for y in YAZILAR))
+        fh.write("\n  ]\n}\n")
+    log("yazildi", yol, "(%d yazi)" % len(YAZILAR))
+
+
+def ms_telefon():
+    """Akilli telefon (7.2 x 15 x 0.8 cm), yuzu yukari. Saten aluminyum cerceve ve yan dugmeler, siyah cam on yuz, on
+    kamera deligi. Yanan ekranda kurye uygulamasi: durum cubugu, turuncu baslik, harita onizlemesi (yollar, park, turuncu
+    rota, kurye noktasi, teslimat ignesi), iki siparis karti, yesil "Teslim et" dugmesi, alt gezinme cubugu. Ekran ogeleri
+    piksel() ile kendi isigiyla yanar; en ustte capraz cam yansimasi (cam_parlama).
+    u199: yazilar render'da yok, Unity bindirir (yaz()); ogeler buyutuldu (eski ekranda yazilar 1456x680'de 4-6 px'ti)."""
+    W, H, T = 1.10, 2.30, 0.12
+    al = metal('#AEB3BB', 0.30, 'X', 0.5)
+    duz_levha(W, H, 0.17, T, al, (0, 0, 0), bevel=0.035)
+    box((0.024, 0.26, 0.045), al, (W / 2 + 0.004, 0.32, T * 0.5), bevel=0.008)        # guc dugmesi
+    for y, boy in ((0.62, 0.15), (0.40, 0.20)):                                        # ses dugmeleri
+        box((0.024, boy, 0.045), al, (-W / 2 - 0.004, y, T * 0.5), bevel=0.008)
+    duz_levha(W - 0.035, H - 0.035, 0.155, 0.012, ekran('#050608'), (0, 0, T), bevel=0.004)
+    z0 = T + 0.012
+    DK = 0.0008                                   # katman kalinligi
+    ew, eh = W - 0.11, H - 0.13
+    ust = eh / 2
+    zy = z0 + 9 * DK
+
+    def ek(w, h, r, renk, x, y, kat, rz=0.0):
+        return duz_levha(w, h, max(r, 0.004), DK, piksel(renk), (x, y, z0 + kat * DK), rot_z=rz, bevel=0.0)
+
+    def nokta_ek(r, renk, x, y, kat):
+        return ek(2 * r, 2 * r, r, renk, x, y, kat)
+
+    def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0):
+        yaz(kod, boy, renk, x, y, zy, hiza, kalin, 0.0, metin, 1.0, en)
+
+    TUR, BEYAZ, KOYU, GRI = '#E8731C', '#FFFFFF', '#20232B', '#6E7480'
+    # baslik (ekranin tamami turuncu; govde sayfasi ustune biner) ve durum cubugu
+    ek(ew, eh, 0.105, TUR, 0, 0, 0)
+    yz("", 0.055, BEYAZ, -0.42, ust - 0.068, 'LEFT', True, "9:41")
+    for i, hh in enumerate((0.018, 0.028, 0.038)):
+        ek(0.016, hh, 0.004, BEYAZ, 0.215 + i * 0.026, ust - 0.087 + hh / 2, 1)
+    ek(0.078, 0.036, 0.009, BEYAZ, 0.385, ust - 0.068, 1)
+    ek(0.010, 0.016, 0.004, BEYAZ, 0.430, ust - 0.068, 1)
+    yz("", 0.105, BEYAZ, -0.42, ust - 0.205, 'LEFT', True, "Order Please")
+    # govde sayfasi
+    gy = ust - 0.32
+    ek(ew, eh - 0.32, 0.105, '#F3EFE8', 0, -0.16, 1)
+    # harita onizlemesi
+    hw, hh = ew - 0.10, 0.44
+    hy = gy - 0.05 - hh / 2
+    ek(hw, hh, 0.045, '#DCE5D4', 0, hy, 2)
+    ek(0.26, 0.15, 0.03, '#BBD7AA', 0.27, hy + 0.115, 3)                    # park
+    ek(0.20, 0.12, 0.02, '#CBD3C6', -0.30, hy + 0.125, 3)                   # yapi adasi
+    ek(0.22, 0.10, 0.02, '#CBD3C6', -0.02, hy - 0.145, 3)
+    ek(hw, 0.036, 0.004, BEYAZ, 0, hy - 0.06, 4)                            # yollar
+    ek(0.036, hh, 0.004, BEYAZ, -0.18, hy, 4)
+    ek(0.036, hh, 0.004, BEYAZ, 0.12, hy, 4)
+    ek(0.78, 0.028, 0.004, BEYAZ, 0.02, hy + 0.04, 4, rz=0.25)
+    ek(0.44, 0.026, 0.013, TUR, -0.10, hy - 0.06, 5)                        # rota
+    ek(0.026, 0.175, 0.013, TUR, 0.12, hy + 0.0275, 5)
+    nokta_ek(0.048, BEYAZ, -0.32, hy - 0.06, 6)                             # kurye
+    nokta_ek(0.034, '#2F6FD6', -0.32, hy - 0.06, 7)
+    nokta_ek(0.046, '#D8342A', 0.12, hy + 0.115, 6)                         # teslimat ignesi
+    nokta_ek(0.017, BEYAZ, 0.12, hy + 0.115, 7)
+    # siparisler
+    ly = hy - hh / 2 - 0.08
+    yz("aktif", 0.062, KOYU, -0.445, ly, 'LEFT', True, en=0.86)
+    kartlar = (("Burger Queen", "tel_km1", "€8.4", "B", TUR, "hazir", 0.34, '#DDF2E2', '#1F7A3A'),
+               ("Pizza Hat", "tel_km2", "€6.9", "P", '#7B4BD8', "hazirlaniyor", 0.52, '#FFE9CF', '#A2561A'))
+    cy = ly
+    for i, (ad, km, ucret, harf, renk, durum, cw, cip, cip_yazi) in enumerate(kartlar):
+        cy = ly - 0.08 - 0.18 - i * 0.40
+        ek(hw + 0.012, 0.36 + 0.012, 0.05, '#D9D3C7', 0, cy - 0.006, 2)     # kart golgesi
+        ek(hw, 0.36, 0.045, BEYAZ, 0, cy, 3)
+        nokta_ek(0.080, renk, -0.33, cy + 0.045, 4)
+        yz("", 0.090, BEYAZ, -0.33, cy + 0.045, 'CENTER', True, harf)
+        yz("", 0.066, KOYU, -0.225, cy + 0.090, 'LEFT', True, ad, en=0.38)
+        yz(km, 0.050, GRI, -0.225, cy + 0.010, 'LEFT')
+        ek(cw, 0.072, 0.036, cip, -0.41 + cw / 2, cy - 0.105, 4)
+        yz(durum, 0.044, cip_yazi, -0.41 + cw / 2, cy - 0.105, 'CENTER', True, en=cw - 0.06)
+        yz("", 0.066, KOYU, 0.405, cy + 0.090, 'RIGHT', True, ucret)
+    # "Teslim et" dugmesi
+    by = cy - 0.18 - 0.05 - 0.095
+    ek(hw, 0.19, 0.095, '#2FA24E', 0, by, 3)
+    yz("teslim", 0.085, BEYAZ, 0, by, 'CENTER', True, en=hw - 0.10)
+    # alt gezinme cubugu ve ana ekran cizgisi
+    ny = (by - 0.095 + (-ust)) / 2 + 0.025
+    ek(0.07, 0.07, 0.02, TUR, -0.30, ny, 3)
+    nokta_ek(0.033, '#B8BCC6', 0.0, ny, 3)
+    nokta_ek(0.033, '#B8BCC6', 0.30, ny, 3)
+    ek(0.30, 0.016, 0.008, KOYU, 0, -ust + 0.035, 3)
+    # on kamera deligi ve cam yansimasi
+    sph(0.024, ekran('#000000'), (0, ust - 0.068, zy + DK), scale=(1, 1, 0.05))
+    if AYAR['cam_parlama'] > 0:
+        duz_levha(ew, eh, 0.105, DK, cam_parlama(AYAR['cam_parlama']), (0, 0, zy + 2 * DK), bevel=0.0)
+
+
+def ms_fatura():
+    """Fatura (9.8 x 13 cm, dikey): lifli kagit, ortasinda kat izi (hafif sirt), sag alt kosesi kivrik. Basili olanlar:
+    logo karesi, cizgiler, tablo basligi ve TOPLAM seridi, islak murekkepli cift halkali muhur. u199: yazilarin hepsi
+    (FATURA, alici = oyuncunun sirketi, kalemler, toplamlar, muhurdeki ODENDI) Unity'den, oyunun diliyle (yaz()).
+    Kagit duz yatar (yazilar tam otursun); u196'daki yatay A5 "Nasil calisir?" kartina cok yakindi, kalem ve paralar
+    ustune yigiliyordu: kuculdu, kalem ve paralar ayri duruyor (masa_ciz)."""
+    KW, KH = 1.5, 2.0
+    kg = kagit('#F3EEE2')
+    koyu, acik = baski('#23262E'), baski('#E3DDCF')
+    tur = baski('#E8731C', 0.6)
+    kirmizi = baski('#B3261E', 0.7, 0.92, 0.55, 22.0)
+    KOYU, GRI, KIRMIZI, BEYAZ = '#23262E', '#6E7078', '#B3261E', '#FFFFFF'
+    zk = 0.004                                    # kagidin masadan yuksekligi
+    zy = zk + 0.0015
+
+    def bicim(x, y):   # kat izi (y = 0'da 0.7 mm sirt) ve sag alt kosede kivrim (0.25 x 0.20; baski yok)
+        s = min(1.0, max(0.0, (x - 0.50) / 0.25))
+        t = min(1.0, max(0.0, (-y - 0.80) / 0.20))
+        return zk + 0.011 * math.exp(-(y / 0.035) ** 2) + 0.08 * (s * t) ** 1.6
+
+    _yukari_bak(kagit_yuzey(KW, KH, kg, bicim, 30, 80))
+
+    def cizgi(w, h, mat, x, y, dz=0.0, r=None):
+        if r:
+            return duz(prism(yuvarlak_dikdortgen(w, h, r), 0.0006, mat, loc=(x, y, zy - 0.0006 + dz), rot=(math.pi / 2, 0, 0), bevel=0.0))
+        return duz(box((w, h, 0.0006), mat, (x, y, zy - 0.0006 + dz), bevel=0.0))
+
+    def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0, rz=0.0, alfa=0.9):
+        yaz(kod, boy, renk, x, y, zy, hiza, kalin, rz, metin, alfa, en)
+
+    sol, sag = -0.65, 0.65
+    cizgi(0.20, 0.20, tur, -0.55, 0.82, r=0.04)
+    yz("", 0.095, BEYAZ, -0.55, 0.82, 'CENTER', True, "OP", alfa=1.0)
+    yz("", 0.095, KOYU, -0.41, 0.850, 'LEFT', True, "Order Please")
+    yz("hizmet", 0.040, GRI, -0.41, 0.768, en=1.05)
+    yz("fatura", 0.150, KOYU, sol, 0.600, 'LEFT', True, en=0.78)
+    yz("", 0.046, GRI, sag, 0.635, 'RIGHT', False, "#2026-0417")
+    yz("tarih", 0.046, GRI, sag, 0.570, 'RIGHT')
+    cizgi(sag - sol, 0.006, koyu, 0.0, 0.490)
+    yz("alici", 0.038, GRI, sol, 0.430, en=0.6)
+    yz("sirket", 0.060, KOYU, sol, 0.360, 'LEFT', True, en=1.28)
+    cizgi(sag - sol + 0.05, 0.085, acik, 0.0, 0.220)
+    yz("aciklama", 0.042, KOYU, sol, 0.220, 'LEFT', True, en=0.62)
+    yz("adet", 0.042, KOYU, 0.22, 0.220, 'CENTER', True, en=0.26)
+    yz("tutar", 0.042, KOYU, sag, 0.220, 'RIGHT', True, en=0.28)
+    for i, (kod, adet, tutar) in enumerate((("kalem_kira", "1", "€650"), ("kalem_maas", "4", "€1920"),
+                                            ("kalem_komisyon", "1", "€312.4"), ("kalem_vergi", "1", "€246.1"))):
+        y = 0.110 - i * 0.100
+        yz(kod, 0.044, KOYU, sol, y, en=0.72)
+        yz("", 0.044, GRI, 0.22, y, 'CENTER', False, adet)
+        yz("", 0.044, KOYU, sag, y, 'RIGHT', False, tutar)
+        cizgi(sag - sol, 0.003, acik, 0.0, y - 0.050)
+    yz("ara_toplam", 0.040, GRI, -0.02, -0.340, en=0.36)
+    yz("", 0.040, KOYU, sag, -0.340, 'RIGHT', False, "€3128.5")
+    yz("kdv", 0.040, GRI, -0.02, -0.415, en=0.36)
+    yz("", 0.040, KOYU, sag, -0.415, 'RIGHT', False, "€625.7")
+    cizgi(sag + 0.06 + 0.04, 0.100, koyu, (sag + 0.04 - 0.06) / 2, -0.520)
+    yz("toplam", 0.050, BEYAZ, -0.02, -0.520, 'LEFT', True, en=0.30, alfa=1.0)
+    yz("", 0.052, BEYAZ, sag, -0.520, 'RIGHT', True, "€3754.2", alfa=1.0)
+    # islak muhur: cift halka (render'da), ortasinda ODENDI ve tarih (Unity, egik)
+    mx, my, mr = -0.36, -0.700, 0.21
+    for r0, r1 in ((0.250, 0.230), (0.208, 0.202)):
+        duz(ring_prism(daire(r0, 72), daire(r1, 72), 0.0006, kirmizi, loc=(mx, my, zy), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    yz("odendi", 0.092, KIRMIZI, mx - 0.006, my + 0.028, 'CENTER', True, en=0.36, rz=mr, alfa=0.82)
+    yz("tarih", 0.036, KIRMIZI, mx + 0.012, my - 0.058, 'CENTER', True, rz=mr, alfa=0.82)
+
+
+def ms_fis():
+    """Siparis fisi (termal rulo kagit, 5.8 x 12 cm): ust ucu ruloya dogru kivrik, alt yarisinin ustunde fincan durur
+    (masa_ciz). u196'da en soldaydi: 16:9'da kadraj disi, genis pencerede ekran kenarinda yarim kaliyordu. Basili: ayrac
+    cizgisi ve barkod; yazilar Unity'den (yaz())."""
+    FW, FH = 0.90, 1.90
+    kg = kagit('#F6F3EC', 0.7)
+    koyu, gri = baski('#2A2C33'), baski('#70737B')
+    KOYU, GRI = '#2A2C33', '#70737B'
+
+    def kivrim(x, y):
+        t = max(0.0, y / (FH / 2) - 0.80) / 0.20
+        return 0.004 + 0.07 * t ** 2.2
+
+    _yukari_bak(kagit_yuzey(FW, FH, kg, kivrim, 10, 44))
+    z = 0.0055
+
+    def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0):
+        yaz(kod, boy, renk, x, y, z, hiza, kalin, 0.0, metin, 0.9, en)
+
+    yz("", 0.085, KOYU, 0, 0.715, 'CENTER', True, "Order Please")
+    yz("fis_no", 0.044, GRI, 0, 0.615, 'CENTER')
+    for i, (kod, metin, tutar) in enumerate((("", "2 × Burger", "€13.8"), ("fis_ayran", "", "€2.6"), ("fis_teslimat", "", "€1.5"))):
+        y = 0.500 - i * 0.090
+        yz(kod, 0.042, KOYU, -0.38, y, 'LEFT', False, metin, en=0.50)
+        yz("", 0.042, KOYU, 0.38, y, 'RIGHT', False, tutar)
+    duz(box((0.76, 0.004, 0.0006), gri, (0, 0.255, z), bevel=0.0))
+    yz("toplam", 0.055, KOYU, -0.38, 0.185, 'LEFT', True, en=0.40)
+    yz("", 0.055, KOYU, 0.38, 0.185, 'RIGHT', True, "€17.9")
+    yz("afiyet", 0.042, GRI, 0, 0.085, 'CENTER', False, en=0.78)
+    rng = random.Random(5)
+    x = -0.30
+    while x < 0.30:                                  # barkod (alt yarisi fincanin altinda kalir)
+        w = rng.choice((0.006, 0.006, 0.012, 0.018))
+        duz(box((w, 0.16, 0.0006), koyu, (x + w / 2, -0.11, z), bevel=0.0))
+        x += w + rng.choice((0.006, 0.010, 0.014))
+
+
 def ms_paralar():
-    """Bozuk paralar: farkli boy ve metallerde (2: gumus halka + altin orta, 1: tersi, 50 / 20: altin, 5: bakir). Uclu
-    kule, yaninda duz duran 2'lik ve 1'lik, 2'ligin kenarina yaslanmis egik bir 5'lik (yuzu sag alttaki isigi yakalar).
-    Kume ~1.1 birim: 1080p'de altligin sag kenari ile "Sirketi kurmaya gec" dugmesinin arasina sigar."""
-    altin, gumus, bakir = ('#D9B45A', 0.30), ('#C5C9CF', 0.28), ('#B8693A', 0.34)
+    """Bozuk paralar, alt alta uc kume: uclu kule (50, 20, 50), 1'lik (altin halka + gumus orta) ve 2'lik (tersi).
+    u199: bakir 5'lik kalkti (egik durup isigi yakalayinca duz turuncu bir disk gibi gorunuyordu); paralar faturanin
+    saginda dar bir sutun (eskiden "Sirketi kurmaya gec" dugmesinin hemen ustune yigiliyordu)."""
+    altin, gumus = ('#D9B45A', 0.30), ('#C5C9CF', 0.28)
     k = 0.006
     z = 0.0
     for i, (r, t, rakam, kay) in enumerate(((0.186, 0.037, "50", (0.0, 0.0)), (0.171, 0.033, "20", (0.02, -0.012)), (0.186, 0.037, "50", (-0.012, 0.016)))):
-        altta((-0.30 + kay[0], 0.12 + kay[1], z), (0.0, 0.0, 0.7 + i * 1.9), lambda r=r, t=t, rakam=rakam: bozuk_para(r, t, altin, None, rakam))
+        altta((kay[0], 0.42 + kay[1], z), (0.0, 0.0, 0.7 + i * 1.9), lambda r=r, t=t, rakam=rakam: bozuk_para(r, t, altin, None, rakam))
         z += t + k + 0.001
-    altta((0.02, -0.12, 0.0), (0.0, 0.0, -0.5), lambda: bozuk_para(0.198, 0.034, gumus, altin, "2"))
-    altta((-0.36, -0.33, 0.0), (0.0, 0.0, 2.1), lambda: bozuk_para(0.179, 0.036, altin, gumus, "1"))
-    # egik 5'lik: sag kenari masada (x = 0.408), sol yani 2'ligin ust kenarinda; egim 12 derece
-    th, r5 = math.radians(12.0), 0.163
-    altta((0.408 - r5 * math.cos(th), -0.12, r5 * math.sin(th) + 0.002), (0.0, th, 0.0), lambda: bozuk_para(r5, 0.026, bakir, None, "5"))
+    altta((0.03, 0.0, 0.0), (0.0, 0.0, 2.1), lambda: bozuk_para(0.179, 0.036, altin, gumus, "1"))
+    altta((-0.03, -0.42, 0.0), (0.0, 0.0, -0.5), lambda: bozuk_para(0.198, 0.034, gumus, altin, "2"))
+
+
+def masaya(S, u, v, aci, fn, yukseklik=0.0):
+    """Masaya bir nesne koy: fn() yerel z-yukari ciziminde (z = 0 masa ustu), masanin normali kameraya (-Y). aci resim
+    duzleminde donus (yerel +x: aci = 0 saga, pi/2 asagi, -pi/2 yukari). yukseklik: baska bir esyanin ustunde (fatura).
+    u199: fn icindeki yaz() cagrilari icin cerceveyi (MASA_CERCEVE) de kurar."""
+    global ROOT
+    p = snokta(S, u, v, Y_MASA)
+    ROOT = bos_nesne("Rk_masa_nesne", (p.x, Y_MASA - yukseklik, p.z), (math.pi / 2, aci, 0))
+    MASA_CERCEVE[0] = (S, p.x, p.z, aci, yukseklik)
+    try:
+        fn()
+    finally:
+        ROOT = None
+        MASA_CERCEVE[0] = None
 
 
 def masa_ciz(S):
     """Calisma masasi, kutunun altinda yesil deri altlik ve kurye esyalari. Cizilenleri (kutu.png cizilirken gizlenecekler)
     dondurur.
-    u196: tabla tek parca levhalar degil, farkli en ve boyda ceviz citalar (ek yerleri kaydirilmis, aralarinda ince derz);
-    malzeme masa_ahsap. Esyalarin yeri oyundaki gorunen alana gore: Unity kutuyu ekranin boyuna oturtur, sahnenin yanlari
-    kirpilir (16:9'da sahnenin u = 0.11 - 0.84 araligi gorunur; ust %11 ve alt %16 hic gorunmez). Solda (baslik ile
-    "Puanlari geri al" arasi, altligin solundaki ~1.8 birimlik serit) telefon ve fincan; sagda "Nasil calisir?" kartinin
-    (artik ustte) altinda fatura + kalem ve bozuk paralar; en solda yalniz genis pencerede gorunen siparis fisi."""
+    u196: tabla farkli en ve boyda ceviz citalar (ek yerleri kaydirilmis, aralarinda ince derz); malzeme masa_ahsap.
+    Esyalarin yeri oyundaki gorunen alana gore: Unity kutuyu ekranin boyuna oturtur, sahnenin yanlari kirpilir (16:9'da
+    sahnenin u = 0.11 - 0.84 araligi gorunur; ust %11 ve alt %16 hic gorunmez).
+    u199: uc pencere boyunda (1920x1080, 1928x900, 1456x680) hicbir esya ekran kenarinda kesilmez, arayuzun altina girmez.
+    Sol sutun (altligin solundaki 1.8 birim; baslik ile "Puanlari geri al" arasi): ustte telefon, altinda siparis fisi ve
+    fisin alt ucunda fincan. Sag sutun: "Nasil calisir?" karti sabit pikselde oldugu icin kucuk pencerede sahnenin v = 0.48'e
+    kadar iner; fatura onun altinda (v 0.52 - 0.76), saginda dik duran kalem ve bozuk para sutunu (1080p'de ekranin sag kenarina kadar)."""
     n0, e0 = len(OBJS), len(EKSTRA)
+    del YAZILAR[:]
     t = Y_MASA + D
     xa, xb = S['sol'] * t, (S['sol'] + S['Tw']) * t
     za, zb = (S['ust'] - S['Th']) * t, S['ust'] * t
@@ -1829,12 +1853,12 @@ def masa_ciz(S):
     zalt = nokta(0.5, Lc['y1'], Y_CEK_UST).z
     box((b.x - a.x + 1.6, 0.04, a.z - zalt + 2.6), deri('#1F382B'), ((a.x + b.x) / 2, Y_MASA - 0.02, (a.z + zalt) / 2 + 0.5), bevel=0.03)
     # kurye esyalari (sahne.png koordinati u, v; aci: yerel +x'in resimdeki yonu, 0 saga, pi/2 asagi)
-    for ad, u, v, aci, fn in (("fis", 0.068, 0.470, -0.12, ms_fis),
-                              ("telefon", 0.179, 0.333, 0.06, ms_telefon),
-                              ("kahve lekesi", 0.199, 0.580, 0.0, ms_kahve_lekesi),
-                              ("fincan", 0.186, 0.597, 1.25, ms_kupa),
-                              ("fatura", 0.7673, 0.5767, 0.12, ms_fatura),
-                              ("paralar", 0.720, 0.757, 1.33, ms_paralar)):
+    for ad, u, v, aci, fn in (("telefon", 0.1716, 0.321, 0.06, ms_telefon),
+                              ("fis", 0.1700, 0.590, -0.10, ms_fis),
+                              ("fincan", 0.1765, 0.664, -0.9, ms_kupa),
+                              ("kalem", 0.7957, 0.630, 0.06 - math.pi / 2, ms_kalem),
+                              ("fatura", 0.7327, 0.6434, 0.07, ms_fatura),
+                              ("paralar", 0.8191, 0.6540, 0.0, ms_paralar)):
         try:
             masaya(S, u, v, aci, fn)
         except Exception:
@@ -2028,6 +2052,7 @@ def ana():
                     cd.lens, cd.shift_x, cd.shift_y = S['lens'], S['shx'], S['shy']
                     yol = os.path.join(CIKTI, "sahne.png")
                     ciz(yol, S['Sw'], S['Sh'], AYAR['ornek_sahne'])
+                    yazilari_kaydet(S)   # u199: dile gore degisen yazilarin yeri (Unity bindirir)
                     mb = os.path.getsize(yol) / 1048576.0
                     log("sahne.png %.1f MB" % mb + ("  UYARI: 10 MB'tan buyuk, cfg.json'da sahne boyunu kucult" if mb > 10 else ""))
                     r.film_transparent = True

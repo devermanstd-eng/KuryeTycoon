@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Nível {0} / {1}
 Dil	Idioma
 Boş yuva	Espaço vazio
 + Yeni şirket kur	+ Fundar nova empresa
+Hazır	Pronto
+Teslim et	Entregar
+Kurye ve teslimat hizmetleri	Serviços de courier e entrega
+FATURA	FATURA
+Alıcı	Cliente
+Açıklama	Descrição
+Adet	Qtd.
+Ara toplam	Subtotal
+KDV	Imposto
+Afiyet olsun!	Bom apetite!
