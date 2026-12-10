@@ -6759,3 +6759,9 @@ Tarih	Dátum
 Son ödeme	Fizetési határidő
 Birim fiyat	Egységár
 Teşekkür ederiz!	Köszönjük!
+Pedalı çevir	Tekerd a pedált
+Zili çal	Csengess
+Montu salla	Lengesd meg a dzsekit
+Lambayı aç / kapat	Lámpa be / ki
+Dizüstünü aç / kapat	Laptop ébresztése / altatása
+Saati kur	Húzd fel az órát

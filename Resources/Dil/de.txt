@@ -6759,3 +6759,9 @@ Tarih	Datum
 Son ödeme	Fällig am
 Birim fiyat	Einzelpreis
 Teşekkür ederiz!	Vielen Dank!
+Pedalı çevir	Pedale drehen
+Zili çal	Klingeln
+Montu salla	Jacke schwingen
+Lambayı aç / kapat	Lampe an / aus
+Dizüstünü aç / kapat	Laptop wecken / schlafen
+Saati kur	Uhr aufziehen

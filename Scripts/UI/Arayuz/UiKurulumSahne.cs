@@ -26,6 +26,10 @@ namespace KuryeTycoon
         public float hizaX = 0.08f, hizaY = 0.30f;
         public KsAlan tabela;
         public KsKatman[] katmanlar;
+        /// <summary>Tıklanabilir nesneler ve kare dizileri (UiKurulumEtkilesim.cs); eski yerlesim.json'da yok (boş).</summary>
+        public KsEtkilesim[] etkilesimler;
+        /// <summary>Güneş hüzmesinin resimdeki alanı (toz parıltıları); yoksa toz çizilmez.</summary>
+        public KsAlan toz;
 
         public static KurulumSahneYerlesim Yukle()
         {
@@ -40,6 +44,7 @@ namespace KuryeTycoon
             if (y.tabela == null || y.tabela.x1 <= y.tabela.x0 || y.tabela.y1 <= y.tabela.y0)
                 y.tabela = new KsAlan { x0 = 0.1854f, y0 = 0.2072f, x1 = 0.4528f, y1 = 0.333f };
             if (y.katmanlar == null) y.katmanlar = new KsKatman[0];
+            if (y.etkilesimler == null) y.etkilesimler = new KsEtkilesim[0];
             y.hizaX = Mathf.Clamp01(y.hizaX);
             y.hizaY = Mathf.Clamp01(y.hizaY);
             return y;
@@ -157,6 +162,7 @@ namespace KuryeTycoon
             ksTabelaAd = U.Kalin(ksTabela, "", "ks-tabela-ad");
             ksTabelaHarf.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; tabelada tek satır
             ksTabelaAd.style.whiteSpace = WhiteSpace.NoWrap;
+            KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
             var sol = U.Gecirgen(kok, "ks-sol");
@@ -281,6 +287,7 @@ namespace KuryeTycoon
                 U.Metin(ksTabelaAd, ad);
                 KsTabelaBoy();
             }
+            KeYaz();   // etkileşim kareleri (UiKurulumEtkilesim.cs)
         }
 
         /// <summary>KurulumKaldir'dan: sahne elemanları ekranla birlikte yok edildi.</summary>
@@ -295,6 +302,7 @@ namespace KuryeTycoon
             ksYer = null;
             ksSonAd = null;
             ksBoyandi = false;
+            KeSifirla();
         }
     }
 }
