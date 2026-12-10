@@ -99,6 +99,12 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesini üret (yeni oyun ekranı)")]
         static void KurulumSahnesi() => Calistir("kurulum_sahne.py", null);
 
+        /// <summary>u202: ana menünün hareketli 3D sahnesi (AnaMenuKosu.cs) için yakın plan modeller: Tools/Blender/menu_kosu_modeller.py →
+        /// Resources/MenuKosu/*.fbx (KuryeScooter, Bina_1..5, Bina_Park, Yol_A/B/Gecit, Araba_1..3, Donati_*) ve doku_*.png.
+        /// FBX doğrudan Resources'tan yüklenir; prefab adımı yok. Modeller yoksa menü eski harita modelleriyle kurulur.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü sahnesinin modellerini üret (scooter, cepheler, yol)")]
+        static void MenuKosuModelleri() => Calistir("menu_kosu_modeller.py", null);
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {

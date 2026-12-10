@@ -22,6 +22,12 @@ namespace KuryeTycoon
         public Transform onTeker, arkaTeker;
         public Transform surucu;       // kurye modelinin kökü (yoksa null)
         public Renderer farIsik;
+        /// <summary>Far ışıltısının ön takıma göre yeri ve tekerin yarıçapı (koddan scooter ile model farklı).</summary>
+        public Vector3 farYerel = new Vector3(0f, 0.28f, 0.10f);
+        public float tekerYaricap = TekerYaricap;
+        // u202: Blender modelinden kurulduysa (ModeldenKur): parçaların kendi duruşları ve sürücünün iki parçası
+        bool modelden;
+        Quaternion onTakimDurus = Quaternion.identity, onTekerDurus = Quaternion.identity, arkaTekerDurus = Quaternion.identity;
 
         // sürücü kemikleri
         readonly Dictionary<string, Transform> kemik = new Dictionary<string, Transform>();
@@ -48,6 +54,85 @@ namespace KuryeTycoon
                 case "RightLeg": return 4f;   // dil:yok
                 default: return 0f;
             }
+        }
+
+        /// <summary>
+        /// u202: Blender modelinden (Resources/MenuKosu/KuryeScooter: Tools/Blender/menu_kosu_modeller.py). Model sürüş pozunda;
+        /// parçalar ada göre bulunur: OnTakim (gidon ekseni), Teker_On, Teker_Arka (sürücü gövde meshinde). Malzemeler adlarından kurulur
+        /// (malzeme: AnaMenuKosu.ModelMalzemesi); SirketRengi* malzemeleri bu scooter'a özel kopyalanır (Renkler boyar).
+        /// Parçalar bulunamazsa null (çağıran koddan kurulan scooter'a düşer).
+        /// </summary>
+        public static KosuScooter ModeldenKur(GameObject prefab, Transform ust, int katman, System.Func<Material, Material> malzeme)
+        {
+            var s = new KosuScooter();
+            s.kok = Bos("Kurye scooter", ust);   // dil:yok
+            s.yatis = Bos("Yatış", s.kok);   // dil:yok
+            var go = Object.Instantiate(prefab, s.yatis, false);
+            go.name = prefab.name;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            foreach (var a in go.GetComponentsInChildren<Animator>(true)) Object.Destroy(a);
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+            foreach (var tr in go.GetComponentsInChildren<Transform>(true))
+            {
+                switch (tr.name)
+                {
+                    case "OnTakim": s.onTakim = tr; break;   // dil:yok
+                    case "Teker_On": s.onTeker = tr; break;   // dil:yok
+                    case "Teker_Arka": s.arkaTeker = tr; break;   // dil:yok
+                }
+            }
+            if (s.onTakim == null || s.onTeker == null || s.arkaTeker == null)
+            {
+                Debug.LogWarning("Kurye Tycoon · KuryeScooter modelinde parçalar bulunamadı (OnTakim, Teker_On, Teker_Arka); koddan kurulan scooter kullanılıyor.");   // dil:yok
+                Object.Destroy(s.kok.gameObject);
+                return null;
+            }
+            s.modelden = true;
+            // FBX'te üç hareketli parça da kökün doğrudan çocuğu, yerleri modelden gelir (elle konumlama yok);
+            // ön teker gidonla dönsün diye burada, dünya konumu korunarak gidona bağlanır
+            if (s.onTeker.parent != s.onTakim) s.onTeker.SetParent(s.onTakim, true);
+            s.onTakimDurus = s.onTakim.localRotation;
+            s.onTekerDurus = s.onTeker.localRotation;
+            s.arkaTekerDurus = s.arkaTeker.localRotation;
+            s.tekerYaricap = 0.26f;
+            s.farYerel = s.onTakim.InverseTransformPoint(s.kok.TransformPoint(new Vector3(0f, 1.20f, 0.56f)));   // farın önü (modelde)
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var sm = r.sharedMaterials;
+                for (int i = 0; i < sm.Length; i++)
+                {
+                    var m = sm[i];
+                    if (m == null) continue;
+                    bool ikinciMi = m.name.StartsWith("SirketRengi2");   // dil:yok
+                    if (ikinciMi || m.name.StartsWith("SirketRengi"))   // dil:yok
+                    {
+                        // aynı addaki malzeme bu scooter'da tek kopya
+                        Material kopya = null;
+                        foreach (var k in ikinciMi ? s.ikinciRenkli : s.anaRenkli) if (k != null) { kopya = k; break; }
+                        if (kopya == null)
+                        {
+                            kopya = KosuMesh.LitMalzeme(m.name, ikinciMi ? s.ikinci : s.ana, ikinciMi ? 0.5f : 0.62f, ikinciMi ? 0f : 0.1f);
+                            s.malzemeler.Add(kopya);
+                            (ikinciMi ? s.ikinciRenkli : s.anaRenkli).Add(kopya);
+                        }
+                        sm[i] = kopya;
+                    }
+                    else if (malzeme != null) sm[i] = malzeme(m);
+                }
+                r.sharedMaterials = sm;
+            }
+            KosuMesh.Katman(s.kok.gameObject, katman);
+            return s;
+        }
+
+        /// <summary>Gidon açısı (derece) ve tekerlerin dönüşü (derece); modelde parçaların kendi duruşunun üstüne.</summary>
+        public void GidonVeTeker(float gidon, float tekerAci)
+        {
+            onTakim.localRotation = onTakimDurus * Quaternion.Euler(0f, gidon, 0f);
+            var don = Quaternion.Euler(tekerAci, 0f, 0f);
+            onTeker.localRotation = onTekerDurus * don;
+            arkaTeker.localRotation = arkaTekerDurus * don;
         }
 
         /// <summary>Scooter'ı ve (varsa) sürücüyü kurar. katman: sahnenin katmanı.</summary>
@@ -178,6 +263,9 @@ namespace KuryeTycoon
         /// </summary>
         public void Poz(float yat, float bak, float t)
         {
+            // u204: Blender modelinde sürücü sürüş pozunda ve gövde meshinin içinde: oynatılmaz
+            // (yalnız tekerler ve gidon döner: GidonVeTeker)
+            if (modelden) return;
             if (surucu == null) return;
             foreach (var k in KemikSirasi)
                 if (kemik.TryGetValue(k, out var tr)) tr.localRotation = kayitli[k];

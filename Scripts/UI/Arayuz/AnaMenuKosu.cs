@@ -27,6 +27,13 @@ namespace KuryeTycoon
     ///    (adlarına göre ışıyan kopya: Cam2_, Cam3_, Vitrin_, Yazi_, YIsik…), lamba ışıltıları ve yerde ışık havuzları, uzakta
     ///    pus perdeleri (Resources/Gorsel/MenuSahne.shader), ekran efektleri (ton eşleme, ışıma, hafif alan derinliği).
     ///  • Kamera kuryenin sol arkasında, hafif sallanır; kurye ekranın sağında kalır (ortada menü paneli var).
+    /// u202 yakın plan modeller (Resources/MenuKosu/, Tools/Blender/menu_kosu_modeller.py; Kurye Tycoon > Blender > Ana menü
+    /// sahnesinin modellerini üret): varsa (YeniModeller) sahne onlarla kurulur: vitrinli / tenteli / balkonlu cephe modülleri
+    /// (Bina_1..5, Bina_Park), dokulu yol dilimleri (Yol_A, Yol_B, Yol_Gecit), kaldırımda donatılar (lamba, ağaç, bank, çöp kutusu,
+    /// yangın musluğu, saksı, baba, yaya geçidinde trafik lambası), arabalar (Araba_1..3), sürüş pozunda kuryeli scooter
+    /// (KuryeScooter) ve ara sıra sollanan rakip kurye. FBX'lerin kendi malzemelerine güvenilmez: malzeme adından
+    /// (MK_ad_rrggbb_pNN_mNN[_eNN]) URP/Lit kurulur (ModelMalzemesi). Kamera, akış, şeritler, trafik ve havuz mantığı aynı.
+    /// Modeller yoksa eski sahne (harita modelleri, koddan scooter) kurulur.
     /// Yerleşim: dünyada oyunun haritasından uzakta (Merkez), kendi katmanında (Katman): kamera yalnız bu katmanı çizer,
     /// ekran efektleri yalnız bu katmandaki Volume'dan gelir (oyunun maket efektleri karışmaz). Oyunun güneşi bu sırada
     /// kapalıdır (Gorsel3D.MenuSahnesi). Ölçü metre, yukarı +Y, cadde +Z yönünde.
@@ -42,7 +49,8 @@ namespace KuryeTycoon
         const int DilimSayisi = 24;         // 240 m (uzak ucu pusun içinde)
         const int KavsakAraligi = 8;        // her 8 dilimde bir kavşak
         const int ArkaDilim = 3;            // kuryenin arkasında tutulan dilim
-        const float YolUst = 0.10f;         // asfaltın üstü (modelde)
+        const float EskiYolUst = 0.10f;     // asfaltın üstü (eski harita karolarında)
+        public const string ModelKlasoru = "MenuKosu";   // dil:yok
         const float Hiz = 13f;              // kuryenin hızı (m/sn)
         static readonly float[] Seritler = { 0.95f, 2.75f };   // kuryenin gezindiği iki iz (yolun sağ yarısı)
         const float KarsiSerit = -3.2f;     // karşıdan gelenler (dış şerit: kameranın solundan geçer)
@@ -115,6 +123,7 @@ namespace KuryeTycoon
             public Transform solYuva, sagYuva;    // binaların oturduğu yer (ön-orta-taban; cepheye dönük)
             public Transform solBina, sagBina;
             public float z;
+            public bool sabitYol;                 // u202: yeni yol dilimi ters çevrilmez (şerit çizgileri simetrik değil)
         }
 
         class Araba
@@ -125,6 +134,7 @@ namespace KuryeTycoon
             public float x, z, v;
             public int tur;      // 0 karşıdan gelen, 1 bizim yönde yavaş, 2 park etmiş
             public bool aktif;
+            public bool yalnizYavas;   // u202: rakip kurye (yalnız bizim yönde, yavaş)
         }
 
         bool hazir, istenenGorunur, yokEdildi;
@@ -141,7 +151,17 @@ namespace KuryeTycoon
         readonly List<float> pusUzaklik = new List<float>();
         readonly List<Material> uretilenMalzemeler = new List<Material>();
         readonly Dictionary<Material, Material> aksamMalzemesi = new Dictionary<Material, Material>();
-        GameObject yolDuz, yolAgacli, yolKavsak, arabaPrefab;
+        GameObject yolDuz, yolAgacli, yolKavsak, yolGecit;
+        readonly List<GameObject> arabaPrefablar = new List<GameObject>();
+        // u202: yakın plan modeller
+        bool yeniModeller;
+        float yolUst = EskiYolUst;      // asfaltın üstü
+        float yolYari = Dilim * 0.5f;   // yol karosunun yarı genişliği (binaların cephesi burada)
+        GameObject scooterPrefab;
+        readonly Dictionary<string, GameObject> donatilar = new Dictionary<string, GameObject>();
+        readonly Dictionary<string, Material> modelMalzemesi = new Dictionary<string, Material>();
+        readonly List<KosuScooter> rakipler = new List<KosuScooter>();
+        const float KaldirimUst = 0.15f, AsfaltYari = 4.4f;   // yeni yol modelinde (menu_kosu_modeller.py ile aynı)
         Material isiltiMat, havuzMat, zeminMat;
         public KosuScooter scooter;
         int ilkDilim, binaSira;
@@ -230,6 +250,9 @@ namespace KuryeTycoon
             Gorsel3D.MenuSahnesi = false;
             OrtamGeriAl();
             if (scooter != null) scooter.Yoket();
+            foreach (var r in rakipler) r.Yoket();
+            rakipler.Clear();
+            modelMalzemesi.Clear();
             foreach (var m in uretilenMalzemeler) if (m != null) Destroy(m);
             uretilenMalzemeler.Clear();
             aksamMalzemesi.Clear();
@@ -247,6 +270,7 @@ namespace KuryeTycoon
 
         void VarliklariYukle()
         {
+            if (YeniModelleriYukle()) return;
             const string yollar = City3D.PackFolder + "/Yollar/";   // dil:yok
             yolDuz = Resources.Load<GameObject>(yollar + "Yol_cadde_01");   // dil:yok
             if (yolDuz == null) yolDuz = Resources.Load<GameObject>(yollar + "Yol_lane_01");   // dil:yok
@@ -283,7 +307,113 @@ namespace KuryeTycoon
                 }
             }
             if (binaPrefablar.Count == 0) throw new System.InvalidOperationException("bina modeli yok (Resources/" + City3D.PackFolder + "/Binalar/Blok_duz_*)");   // dil:yok
-            arabaPrefab = Resources.Load<GameObject>(CharacterVisuals.CarFolder + "/Arac_polo_6n2");   // dil:yok
+            var polo = Resources.Load<GameObject>(CharacterVisuals.CarFolder + "/Arac_polo_6n2");   // dil:yok
+            if (polo != null) arabaPrefablar.Add(polo);
+        }
+
+        /// <summary>
+        /// u202: yakın plan modeller (Resources/MenuKosu). Yol, en az üç cephe ve scooter varsa bu set kullanılır (true);
+        /// eksikse eski harita modelleriyle devam edilir.
+        /// </summary>
+        bool YeniModelleriYukle()
+        {
+            GameObject Yukle(string ad) => Resources.Load<GameObject>(ModelKlasoru + "/" + ad);
+            var yolA = Yukle("Yol_A");   // dil:yok
+            var sc = Yukle("KuryeScooter");   // dil:yok
+            var binalar = new List<GameObject>();
+            for (int i = 1; i <= 8; i++)
+            {
+                var b = Yukle("Bina_" + i);   // dil:yok
+                if (b != null) binalar.Add(b);
+            }
+            if (yolA == null || sc == null || binalar.Count < 3) return false;
+            yeniModeller = true;
+            yolUst = 0f;
+            yolDuz = yolA;
+            yolAgacli = Yukle("Yol_B");   // dil:yok
+            if (yolAgacli == null) yolAgacli = yolDuz;
+            yolGecit = Yukle("Yol_Gecit");   // dil:yok
+            yolKavsak = null;            // yan sokak yok: kavşak diliminde yaya geçidi
+            scooterPrefab = sc;
+            // cepheler karışık sırada; park seyrek (her turda bir)
+            for (int i = binalar.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (binalar[i], binalar[j]) = (binalar[j], binalar[i]);
+            }
+            binaPrefablar.AddRange(binalar);
+            var park = Yukle("Bina_Park");   // dil:yok
+            if (park != null) binaPrefablar.Add(park);
+            binaPrefablar.AddRange(binalar);
+            for (int i = 1; i <= 4; i++)
+            {
+                var a = Yukle("Araba_" + i);   // dil:yok
+                if (a != null) arabaPrefablar.Add(a);
+            }
+            foreach (var ad in new[] { "Lamba", "Agac_1", "Agac_2", "Bank", "Cop", "Musluk", "Saksi", "Trafik", "Baba" })   // dil:yok
+            {
+                var d = Yukle("Donati_" + ad);   // dil:yok
+                if (d != null) donatilar[ad] = d;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// u202: malzeme adından URP/Lit malzeme (FBX'in içe aktarılan malzemesi yerine; ad her zaman korunur).
+        /// MK_&lt;ad&gt;_&lt;rrggbb&gt;_p&lt;pürüzlülük %&gt;_m&lt;metal %&gt;[_e&lt;ışıma ×10&gt;]; ad "Doku…" ise Resources/MenuKosu/doku_… dokusu.
+        /// SirketRengi* ve tanınmayan adlar olduğu gibi kalır (şirket rengi scooter'da, araba boyası arabada ayrıca kopyalanır).
+        /// </summary>
+        Material ModelMalzemesi(Material m)
+        {
+            if (m == null) return null;
+            string n = m.name;
+            if (!n.StartsWith("MK_")) return AksamMat(m);   // dil:yok
+            if (modelMalzemesi.TryGetValue(n, out var var_)) return var_;
+            Material sonuc = m;
+            var p = n.Split('_');
+            if (p.Length >= 5 && p[2].Length == 6 && ColorUtility.TryParseHtmlString("#" + p[2], out var renk))
+            {
+                float puruz = 0.6f, metal = 0f, isima = 0f;
+                for (int i = 3; i < p.Length; i++)
+                {
+                    if (p[i].Length < 2 || !int.TryParse(p[i].Substring(1), out int v)) continue;
+                    if (p[i][0] == 'p') puruz = v / 100f;
+                    else if (p[i][0] == 'm') metal = v / 100f;
+                    else if (p[i][0] == 'e') isima = v / 10f;
+                }
+                sonuc = KosuMesh.LitMalzeme(n, renk, 1f - puruz, metal);
+                if (p[1].StartsWith("Doku"))   // dil:yok
+                {
+                    var doku = Resources.Load<Texture2D>(ModelKlasoru + "/doku_" + p[1].Substring(4).ToLowerInvariant());   // dil:yok
+                    if (doku != null)
+                    {
+                        if (sonuc.HasProperty("_BaseMap")) sonuc.SetTexture("_BaseMap", doku);
+                        sonuc.mainTexture = doku;
+                    }
+                    else sonuc.color = p[1].Contains("Asfalt") ? new Color(0.16f, 0.16f, 0.17f) : new Color(0.50f, 0.49f, 0.47f);   // dil:yok
+                }
+                if (isima > 0f)
+                {
+                    sonuc.EnableKeyword("_EMISSION");
+                    sonuc.SetColor("_EmissionColor", new Color(renk.r * isima, renk.g * isima, renk.b * isima, 1f));
+                    sonuc.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                }
+                uretilenMalzemeler.Add(sonuc);
+            }
+            modelMalzemesi[n] = sonuc;
+            return sonuc;
+        }
+
+        /// <summary>Yeni modelin bütün malzemelerini adlarından kurulanlarla değiştirir; FBX'in eklediği Animator atılır.</summary>
+        void ModelMalzemeleri(GameObject go)
+        {
+            foreach (var a in go.GetComponentsInChildren<Animator>(true)) Destroy(a);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var sm = r.sharedMaterials;
+                for (int i = 0; i < sm.Length; i++) sm[i] = ModelMalzemesi(sm[i]);
+                r.sharedMaterials = sm;
+            }
         }
 
         Material SahneMat(string ad, Color renk, bool toplamali, bool yumusak, int sira)
@@ -394,7 +524,7 @@ namespace KuryeTycoon
             // gökyüzü: kameraya bağlı, uzak düzlemin hemen önünde dikey geçiş; güneşin battığı yerde sıcak hale
             var gokMat = SahneMat("Gök", Color.white, false, false, 2900);   // dil:yok
             var gokRenk = new[] { Pus, Pus, new Color(1f, 0.64f, 0.38f), new Color(0.96f, 0.50f, 0.46f), new Color(0.52f, 0.37f, 0.62f), new Color(0.16f, 0.16f, 0.36f) };
-            var gokYer = new[] { 0f, 0.56f, 0.61f, 0.68f, 0.80f, 1f };
+            var gokYer = new[] { 0f, 0.60f, 0.65f, 0.72f, 0.83f, 1f };   // ufuk: kamera 9° aşağı bakıyor
             var gok = Yuzey("Gök", kamera.transform, KosuMesh.Gok(900f, 420f, gokRenk, gokYer), gokMat);   // dil:yok
             gok.localPosition = new Vector3(0f, 0f, 318f);
             var haleMat = SahneMat("Güneş halesi", new Color(1f, 0.72f, 0.40f, 0.85f), true, true, 2905);   // dil:yok
@@ -517,7 +647,7 @@ namespace KuryeTycoon
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
-            Aksamla(go);
+            if (yeniModeller) ModelMalzemeleri(go); else Aksamla(go);
             return go;
         }
 
@@ -526,6 +656,12 @@ namespace KuryeTycoon
         {
             var sarma = new GameObject(prefab.name).transform;
             var go = Ornekle(prefab, sarma);
+            if (yeniModeller)
+            {
+                // yeni cephe modüllerinin orijini zaten cephenin orta-alt noktası (tente ve balkon öne taşar: ölçülmez)
+                KosuMesh.Katman(sarma.gameObject, Katman);
+                return sarma;
+            }
             var b = Sinir(go, out bool var_);
             if (var_)
             {
@@ -573,9 +709,17 @@ namespace KuryeTycoon
             var b = Sinir(go, out bool var_);
             if (var_)
             {
-                go.transform.localPosition = new Vector3(-b.center.x, 0f, -b.center.z);
-                float boy = Mathf.Max(b.size.x, b.size.z);
-                if (boy > 0.5f && Mathf.Abs(boy - Dilim) > 0.75f) sarma.localScale = Vector3.one * (Dilim / boy);
+                if (yeniModeller)
+                {
+                    // yeni yol dilimi: orijin ortada, boyu (Z) 10 m; yarı genişliği binaların cephe çizgisi
+                    yolYari = Mathf.Max(b.extents.x, Dilim * 0.5f);
+                }
+                else
+                {
+                    go.transform.localPosition = new Vector3(-b.center.x, 0f, -b.center.z);
+                    float boy = Mathf.Max(b.size.x, b.size.z);
+                    if (boy > 0.5f && Mathf.Abs(boy - Dilim) > 0.75f) sarma.localScale = Vector3.one * (Dilim / boy);
+                }
             }
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;   // yol gölge atmaz (yalnız alır)
             if (lambali)
@@ -641,11 +785,15 @@ namespace KuryeTycoon
             }
             else
             {
-                d.yolA = YolSar(yolDuz, d.kok, true);
-                d.yolB = yolAgacli != yolDuz ? YolSar(yolAgacli, d.kok, true) : null;
+                // u202: yeni sette her 8 dilimde bir yaya geçidi (trafik lambalı); öbür dilimlerde iki yol çeşidi
+                bool gecit = yeniModeller && yolGecit != null && i % KavsakAraligi == KavsakAraligi / 2;
+                d.yolA = YolSar(gecit ? yolGecit : yolDuz, d.kok, !yeniModeller);
+                d.yolB = !gecit && yolAgacli != yolDuz ? YolSar(yolAgacli, d.kok, !yeniModeller) : null;
+                d.sabitYol = yeniModeller;
+                if (yeniModeller) DonatilariKur(d, i, gecit);
                 // bina cephesi yola bakar: soldaki +X'e (Y'de +90), sağdaki −X'e
-                d.solYuva = Yuva(d.kok, new Vector3(-Dilim * 0.5f, 0f, 0f), 90f);
-                d.sagYuva = Yuva(d.kok, new Vector3(Dilim * 0.5f, 0f, 0f), -90f);
+                d.solYuva = Yuva(d.kok, new Vector3(-yolYari, 0f, 0f), 90f);
+                d.sagYuva = Yuva(d.kok, new Vector3(yolYari, 0f, 0f), -90f);
                 d.solBina = BinaAl(); Yerlestir(d.solBina, d.solYuva);
                 d.sagBina = BinaAl(); Yerlestir(d.sagBina, d.sagYuva);
                 YolSec(d);
@@ -660,7 +808,7 @@ namespace KuryeTycoon
             d.yolA.gameObject.SetActive(!agacli);
             if (d.yolB != null) d.yolB.gameObject.SetActive(agacli);
             // lamba karonun tek yanında: karo rastgele ters çevrilir (lambalar iki yana dağılsın)
-            var don = Quaternion.Euler(0f, Random.value < 0.5f ? 180f : 0f, 0f);
+            var don = Quaternion.Euler(0f, !d.sabitYol && Random.value < 0.5f ? 180f : 0f, 0f);
             d.yolA.localRotation = don;
             if (d.yolB != null) d.yolB.localRotation = don;
         }
@@ -696,29 +844,103 @@ namespace KuryeTycoon
             return yeni;
         }
 
+        /// <summary>
+        /// u202: dilimin kaldırım donatıları (bir kez kurulur, dilimle birlikte taşınır). Lamba iki dilimde bir, sırayla sol ve
+        /// sağ kaldırımda (başındaki "Isik" çocuğuna ışıltı ve yerde ışık havuzu); lambasız yanda ağaç; cephe önünde bank / saksı,
+        /// bordür kenarında çöp kutusu / yangın musluğu / baba. Yaya geçidinde iki yanda trafik lambası.
+        /// Modellerin önü +Z: soldaki kaldırımda yola (+X) dönmek için Y'de +90, sağda −90.
+        /// </summary>
+        void DonatilariKur(DilimVeri d, int sira, bool gecit)
+        {
+            float bordur = AsfaltYari + 0.22f;            // kaldırımın yol kenarı
+            float kenarX = bordur + 0.55f, cepheX = yolYari - 0.75f;
+            var birim = KosuMesh.Dortgen("birim", 1f, 1f, Color.white, Color.white);   // dil:yok
+            Transform Koy(string ad, float x, float z, float donus)
+            {
+                if (!donatilar.TryGetValue(ad, out var prefab)) return null;
+                var sarma = new GameObject(prefab.name).transform;
+                Ornekle(prefab, sarma);
+                sarma.SetParent(d.kok, false);
+                sarma.localPosition = new Vector3(x, KaldirimUst, z);
+                sarma.localRotation = Quaternion.Euler(0f, donus, 0f);
+                return sarma;
+            }
+            if (gecit)
+            {
+                // bize bakan lamba sağda (geçidin önünde), karşı yöne bakan solda
+                Koy("Trafik", kenarX - 0.2f, -2.4f, 180f);   // dil:yok
+                Koy("Trafik", -(kenarX - 0.2f), 2.4f, 0f);   // dil:yok
+                return;
+            }
+            int lambaYani = sira % 2 == 0 ? (sira % 4 == 0 ? -1 : 1) : 0;
+            foreach (int yan in new[] { -1, 1 })
+            {
+                float don = yan < 0 ? 90f : -90f;
+                if (yan == lambaYani)
+                {
+                    var lamba = Koy("Lamba", yan * kenarX, 0f, don);   // dil:yok
+                    if (lamba != null)
+                    {
+                        Transform isik = null;
+                        foreach (var tr in lamba.GetComponentsInChildren<Transform>(true)) if (tr.name == "Isik") { isik = tr; break; }   // dil:yok
+                        Vector3 yer = isik != null ? d.kok.InverseTransformPoint(isik.position) : new Vector3(yan * (kenarX - 1.05f), KaldirimUst + 4.9f, 0f);
+                        var isilti = Yuzey("Lamba ışıltısı", d.kok, birim, isiltiMat);   // dil:yok
+                        isilti.localPosition = yer;
+                        isilti.localScale = new Vector3(2.6f, 2.6f, 1f);
+                        var havuz = Yuzey("Işık havuzu", d.kok, birim, havuzMat);   // dil:yok
+                        havuz.localPosition = new Vector3(yer.x, yolUst + 0.03f, yer.z);
+                        havuz.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        havuz.localScale = new Vector3(10f, 10f, 1f);
+                    }
+                }
+                else if (Random.value < 0.62f)
+                    Koy(Random.value < 0.6f ? "Agac_1" : "Agac_2", yan * (kenarX + 0.1f), Random.Range(-2.5f, 2.5f), Random.Range(0f, 360f));   // dil:yok
+                float zar = Random.value;
+                if (zar < 0.22f) Koy("Bank", yan * (cepheX - 0.1f), Random.Range(-3f, 3f), don);   // dil:yok
+                else if (zar < 0.42f) Koy("Saksi", yan * cepheX, Random.Range(-3.5f, 3.5f), don + 90f);   // dil:yok
+                zar = Random.value;
+                float kz = Random.Range(3.2f, 4.4f) * (Random.value < 0.5f ? -1f : 1f);
+                if (zar < 0.20f) Koy("Cop", yan * (kenarX + 0.15f), kz, don);   // dil:yok
+                else if (zar < 0.34f) Koy("Musluk", yan * (kenarX - 0.1f), kz, don);   // dil:yok
+                else if (zar < 0.50f) { Koy("Baba", yan * (kenarX - 0.2f), kz, 0f); Koy("Baba", yan * (kenarX - 0.2f), kz - Mathf.Sign(kz) * 1.6f, 0f); }   // dil:yok
+            }
+        }
+
         void KuryeVeArabalariKur()
         {
-            scooter = KosuScooter.Kur(transform, Katman);
+            if (yeniModeller && scooterPrefab != null) scooter = KosuScooter.ModeldenKur(scooterPrefab, transform, Katman, ModelMalzemesi);
+            if (scooter == null) scooter = KosuScooter.Kur(transform, Katman);
             scooter.Renkler(istenenAna, istenenIkinci);
             // far ışıltısı ve önündeki yola düşen ışık
             var birim = KosuMesh.Dortgen("birim", 1f, 1f, Color.white, Color.white);   // dil:yok
             var farIsilti = Yuzey("Far ışıltısı", scooter.onTakim, birim, isiltiMat);   // dil:yok
-            farIsilti.localPosition = new Vector3(0f, 0.28f, 0.10f);
+            farIsilti.localPosition = scooter.farYerel;
             farIsilti.localScale = new Vector3(0.9f, 0.9f, 1f);
             var farHavuz = Yuzey("Far havuzu", scooter.kok, birim, havuzMat);   // dil:yok
             farHavuz.localPosition = new Vector3(0f, 0.04f, 4.2f);
             farHavuz.localRotation = Quaternion.Euler(90f, 0f, 0f);
             farHavuz.localScale = new Vector3(4.5f, 8f, 1f);
+            // u203: sürücü için yumuşak dolgu ışığı (kameranın yanından, sol arkadan yukarıdan): koyu şirket renginde ve binaların
+            // gölgesinde de kask, omuzlar ve mont seçilsin. Gölgesiz, kısa menzilli nokta ışık; scooter'la birlikte gider.
+            var dolguGo = new GameObject("Sürücü dolgu ışığı");   // dil:yok
+            dolguGo.transform.SetParent(scooter.kok, false);
+            dolguGo.transform.localPosition = new Vector3(-1.6f, 2.6f, -2.4f);
+            var dolgu = dolguGo.AddComponent<Light>();
+            dolgu.type = LightType.Point;
+            dolgu.color = new Color(1f, 0.90f, 0.78f);
+            dolgu.intensity = 4.5f;
+            dolgu.range = 6.5f;
+            dolgu.shadows = LightShadows.None;
 
-            if (arabaPrefab == null) return;
+            if (arabaPrefablar.Count == 0) return;
             var renkler = AracRenkleri.Polo6N2;
             for (int i = 0; i < 5; i++)
             {
                 var a = new Araba();
                 a.kok = new GameObject("Araba " + i).transform;   // dil:yok
-                var go = Ornekle(arabaPrefab, a.kok);
+                var go = Ornekle(arabaPrefablar[i % arabaPrefablar.Count], a.kok);
                 var b = Sinir(go, out bool var_);
-                if (var_)
+                if (var_ && !yeniModeller)   // yeni arabaların orijini zaten ortada, yerde; ölçüleri metre
                 {
                     // burun +Z; tekerlekler yerde, gövde ortada
                     go.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
@@ -733,7 +955,7 @@ namespace KuryeTycoon
                     bool degisti = false;
                     for (int k = 0; k < sm.Length; k++)
                     {
-                        if (sm[k] == null || !sm[k].name.StartsWith("Araba_")) continue;   // dil:yok
+                        if (sm[k] == null || !(sm[k].name.StartsWith("Araba_") || sm[k].name.StartsWith("MK_ArabaBoya"))) continue;   // dil:yok
                         var kopya = new Material(sm[k]) { name = sm[k].name, hideFlags = HideFlags.DontSave };
                         kopya.color = renk;
                         uretilenMalzemeler.Add(kopya);
@@ -748,6 +970,22 @@ namespace KuryeTycoon
                 a.kok.SetParent(transform, false);
                 a.kok.gameObject.SetActive(false);
                 arabalar.Add(a);
+            }
+            // u202: rakip kurye (aynı scooter modeli, başka renkte): bizim yönde yavaş gider, kurye onu sollar
+            if (yeniModeller && scooterPrefab != null)
+            {
+                var rakip = KosuScooter.ModeldenKur(scooterPrefab, transform, Katman, ModelMalzemesi);
+                if (rakip != null)
+                {
+                    rakip.Renkler(new Color(0.80f, 0.16f, 0.20f), new Color(0.96f, 0.94f, 0.90f));
+                    rakip.Poz(0f, 0f, 0f);
+                    rakipler.Add(rakip);
+                    var a = new Araba { kok = rakip.kok, yalnizYavas = true };
+                    a.tekerler.Add(rakip.onTeker);
+                    a.tekerler.Add(rakip.arkaTeker);
+                    a.kok.gameObject.SetActive(false);
+                    arabalar.Add(a);
+                }
             }
         }
 
@@ -791,16 +1029,13 @@ namespace KuryeTycoon
             float yatisHedef = Mathf.Clamp(-(vx * 8.5f + ax * 1.3f), -24f, 24f);
             yatis = Mathf.SmoothDamp(yatis, yatisHedef, ref yatisHizi, 0.16f, 400f, dt);
             float sapma = Mathf.Atan2(vx, Mathf.Max(hiz, 1f)) * Mathf.Rad2Deg;
-            scooter.kok.localPosition = new Vector3(sx, YolUst, sz);
+            scooter.kok.localPosition = new Vector3(sx, yolUst, sz);
             scooter.kok.localRotation = Quaternion.Euler(0f, sapma, 0f);
             float zipla = Mathf.Sin(zaman * 9.1f) * 0.006f + Mathf.Sin(zaman * 5.3f + 1.2f) * 0.005f;
             scooter.yatis.localPosition = new Vector3(0f, zipla, 0f);
             scooter.yatis.localRotation = Quaternion.Euler(0f, 0f, yatis);
-            scooter.onTakim.localRotation = Quaternion.Euler(0f, Mathf.Clamp(vx * 3.5f, -9f, 9f), 0f);
-            tekerAci = Mathf.Repeat(tekerAci + hiz * dt / KosuScooter.TekerYaricap * Mathf.Rad2Deg, 360f);
-            var tekerDonus = Quaternion.Euler(tekerAci, 0f, 0f);
-            scooter.onTeker.localRotation = tekerDonus;
-            scooter.arkaTeker.localRotation = tekerDonus;
+            tekerAci = Mathf.Repeat(tekerAci + hiz * dt / scooter.tekerYaricap * Mathf.Rad2Deg, 360f);
+            scooter.GidonVeTeker(Mathf.Clamp(vx * 3.5f, -9f, 9f), tekerAci);
             float bak = Mathf.Clamp(vx * 9f, -24f, 24f) + Mathf.Sin(zaman * 0.37f) * 5f;
             scooter.Poz(-yatis, bak, zaman);
 
@@ -824,8 +1059,9 @@ namespace KuryeTycoon
             kamX = Mathf.SmoothDamp(kamX, kamHedef, ref kamXHizi, 0.9f, 10f, dt);
             float g1 = Mathf.PerlinNoise(zaman * 0.9f, 3.1f) - 0.5f, g2 = Mathf.PerlinNoise(7.7f, zaman * 1.1f) - 0.5f, g3 = Mathf.PerlinNoise(zaman * 0.5f, 11.3f) - 0.5f;
             var kt = kamera.transform;
-            kt.localPosition = new Vector3(kamX + g1 * 0.07f, 2.35f + g2 * 0.05f + zipla, sz - 5.6f - (hiz - Hiz) * 0.06f);
-            kt.localRotation = Quaternion.Euler(6f + g2 * 0.5f, 5.5f + g1 * 0.7f + (sx - Seritler[0]) * 1.1f, g3 * 0.8f - yatis * 0.04f);
+            // u203: kamera biraz daha yukarıda ve aşağı bakıyor (2,35 m / 6° → 2,75 m / 9°): sürücünün kaskı ve omuzları sırt çantasının üstünden görünür
+            kt.localPosition = new Vector3(kamX + g1 * 0.07f, 2.75f + g2 * 0.05f + zipla, sz - 5.6f - (hiz - Hiz) * 0.06f);
+            kt.localRotation = Quaternion.Euler(9f + g2 * 0.5f, 5.5f + g1 * 0.7f + (sx - Seritler[0]) * 1.1f, g3 * 0.8f - yatis * 0.04f);
 
             // ---- kameraya göre duranlar: pus perdeleri, zemin, güneş halesi
             for (int i = 0; i < pusPerdeleri.Count; i++)
@@ -868,7 +1104,7 @@ namespace KuryeTycoon
                     continue;
                 }
                 if (a.tur != 0 && a.z > sz - 6f) engelVar = true;
-                a.kok.localPosition = new Vector3(a.x, YolUst, a.z);
+                a.kok.localPosition = new Vector3(a.x, yolUst, a.z);
                 if (a.v > 0.01f)
                 {
                     float aci = a.v * dt / 0.29f * Mathf.Rad2Deg;
@@ -878,17 +1114,22 @@ namespace KuryeTycoon
             if (zaman < sonrakiAraba) return;
             sonrakiAraba = zaman + Random.Range(1.6f, 4.2f);
             Araba bos = null;
-            foreach (var a in arabalar) if (!a.aktif) { bos = a; break; }
+            int bosSayisi = 0;
+            foreach (var a in arabalar)
+            {
+                if (a.aktif || (a.yalnizYavas && engelVar)) continue;
+                if (Random.Range(0, ++bosSayisi) == 0) bos = a;    // boştakilerden rastgele biri
+            }
             if (bos == null) return;
             // bizim tarafta aynı anda tek engel: kuryenin kaçacak şeridi hep boş kalır
             float zar = Random.value;
-            bos.tur = engelVar || zar < 0.55f ? 0 : zar < 0.80f ? 1 : 2;
+            bos.tur = bos.yalnizYavas ? 1 : engelVar || zar < 0.55f ? 0 : zar < 0.80f ? 1 : 2;
             if (bos.tur == 0) { bos.x = KarsiSerit; bos.v = Random.Range(9f, 13f); bos.z = sz + 235f; }
             else if (bos.tur == 1) { bos.x = Seritler[Random.Range(0, 2)]; bos.v = Random.Range(5.5f, 7.5f); bos.z = sz + 150f; }
             else { bos.x = ParkX; bos.v = 0f; bos.z = sz + 215f; }
             bos.aktif = true;
             bos.kok.localRotation = Quaternion.Euler(0f, bos.tur == 0 ? 180f : 0f, 0f);
-            bos.kok.localPosition = new Vector3(bos.x, YolUst, bos.z);
+            bos.kok.localPosition = new Vector3(bos.x, yolUst, bos.z);
             bos.kok.gameObject.SetActive(true);
         }
     }
