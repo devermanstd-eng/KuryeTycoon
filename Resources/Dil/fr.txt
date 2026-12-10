@@ -6750,3 +6750,5 @@ Adet	Qté
 Ara toplam	Sous-total
 KDV	TVA
 Afiyet olsun!	Bon appétit !
+Ana menüde hareketli 3D sahne	Scène 3D animée dans le menu principal
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Si désactivée ou si la qualité graphique est Basse, le menu principal affiche une image fixe.

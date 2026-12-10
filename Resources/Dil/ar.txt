@@ -6750,3 +6750,5 @@ Adet	الكمية
 Ara toplam	المجموع الفرعي
 KDV	الضريبة
 Afiyet olsun!	بالهناء والشفاء!
+Ana menüde hareketli 3D sahne	مشهد ثلاثي الأبعاد متحرك في القائمة الرئيسية
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	عند الإيقاف أو عندما تكون جودة الرسوم منخفضة، تعرض القائمة الرئيسية صورة ثابتة.

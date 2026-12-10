@@ -6750,3 +6750,5 @@ Adet	数量
 Ara toplam	小計
 KDV	消費税
 Afiyet olsun!	ごゆっくりどうぞ！
+Ana menüde hareketli 3D sahne	メインメニューで動く3Dシーン
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	オフのとき、またはグラフィック品質が「低」のときは、メインメニューに静止画が表示されます。

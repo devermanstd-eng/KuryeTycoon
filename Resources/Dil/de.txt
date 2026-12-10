@@ -6750,3 +6750,5 @@ Adet	Menge
 Ara toplam	Zwischensumme
 KDV	MwSt.
 Afiyet olsun!	Guten Appetit!
+Ana menüde hareketli 3D sahne	Animierte 3D-Szene im Hauptmenü
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Wenn aus oder bei niedriger Grafikqualität zeigt das Hauptmenü ein Standbild.

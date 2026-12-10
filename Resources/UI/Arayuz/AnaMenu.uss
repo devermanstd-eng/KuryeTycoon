@@ -669,3 +669,14 @@
 /* kaydırma çubuğu: ince, altın */
 .gs .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(214, 170, 96, 0.45); }
 .gs .kaydir .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgba(255, 206, 120, 0.85); }
+
+/* ---------------------------------------------------------------- u199: hareketli 3D arka plan (AnaMenuKosu.cs)
+   Sahne hazır ve görünürken köklerde "am-3b" / "gs-3b": zemin saydam (kamera görünür), statik görseller yumuşakça söner
+   ("sonuk"), alt ekranlarda perde koyulaşır (cam paneller okunaklı kalsın). Sahne yoksa bu sınıflar konmaz. */
+.am-arka, .gs-arka { transition-property: opacity; transition-duration: 0.7s; }
+.am-arka.sonuk, .gs-arka.sonuk { opacity: 0; }
+.anamenu-zemin.am-gorsel.am-3b { background-color: rgba(0, 0, 0, 0); }
+.anamenu-zemin.am-gorsel.am-3b .am-karart { background-color: rgba(12, 9, 24, 0.14); }
+.gs-zemin.gs.gs-3b { background-color: rgba(0, 0, 0, 0); }
+.gs-zemin.gs.gs-3b .gs-karart.b3,
+.gs-zemin.gs.gs-3b .gs-karart.b3.keskin { background-color: rgba(10, 8, 16, 0.66); }
