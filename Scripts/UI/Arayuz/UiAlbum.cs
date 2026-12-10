@@ -9,7 +9,9 @@ namespace KuryeTycoon
     /// <summary>
     /// u189: Ödül duvarının yerleşimi: Resources/UI/OdulDuvari/yerlesim.txt (Blender betiği Tools/Blender/odul_duvari.py de aynı
     /// tabloyu okur; birim duvar pikseli). Tablo yoksa ya da bir kart tabloda yoksa aynı düzenle (yatay, 2 × 2) kendiliğinden dizilir.
-    /// Dokular (duvar.png, odul_&lt;id&gt;.png, bos_&lt;id&gt;.png, levha.png, levha_iz.png) yoksa null döner: arayüz yedek çizime düşer.
+    /// Dokular (sahne.png, odul_&lt;id&gt;.png, bos_&lt;id&gt;.png, levha.png, levha_iz.png) yoksa null döner: arayüz yedek çizime düşer.
+    /// u192: "sahne" satırı: sahne.png'nin boyu ve duvar dikdörtgeninin sahnedeki yeri (0–1; y1 orandan). "etiket": ödülün altındaki
+    /// ad plakası (yuvaya göre).
     /// </summary>
     static class OdulDuvariYerlesim
     {
@@ -21,6 +23,13 @@ namespace KuryeTycoon
         }
 
         public static float W = 2048f, H = 1024f, Civi = 16f;
+        /// <summary>u192: tabloda "sahne" satırı var mı (yoksa ya da yerleşim kendiliğinden kurulduysa sahne.png kullanılmaz).</summary>
+        public static bool SahneVar;
+        public static float SahneG = 2048f, SahneY = 1152f, SahneX0 = 0.13f, SahneY0 = 0.09f, SahneX1 = 0.87f;
+        /// <summary>Duvar dikdörtgeninin sahnedeki alt kenarı (oran korunur: genişlik kesrinden).</summary>
+        public static float SahneY1 => SahneY0 + (SahneX1 - SahneX0) * (SahneG / SahneY) * (H / W);
+        /// <summary>u192: ad plakası yuvaya göre: x = dx, y = yuvanın altından dy, width = ek genişlik, height = yükseklik.</summary>
+        public static Rect Etiket = new Rect(-20f, 2f, 40f, 70f);
         public static readonly List<Yuva> Yuvalar = new List<Yuva>();
         public static readonly Dictionary<int, Rect> Basliklar = new Dictionary<int, Rect>();
         public static readonly Dictionary<int, Rect> Levhalar = new Dictionary<int, Rect>();
@@ -32,6 +41,8 @@ namespace KuryeTycoon
         {
             hazir = false;
             dokular.Clear();
+            SahneVar = false;
+            Etiket = new Rect(-20f, 2f, 40f, 70f);
             Yuvalar.Clear();
             Basliklar.Clear();
             Levhalar.Clear();
@@ -73,6 +84,7 @@ namespace KuryeTycoon
         static bool TabloOku()
         {
             Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear();
+            SahneVar = false;
             var ta = Resources.Load<TextAsset>("UI/OdulDuvari/yerlesim");
             if (ta == null) return false;
             var ic = CultureInfo.InvariantCulture;
@@ -92,6 +104,14 @@ namespace KuryeTycoon
                             break;
                         case "civi":
                             Civi = float.Parse(p[1], ic);
+                            break;
+                        case "sahne":
+                            SahneG = float.Parse(p[1], ic); SahneY = float.Parse(p[2], ic);
+                            SahneX0 = float.Parse(p[3], ic); SahneY0 = float.Parse(p[4], ic); SahneX1 = float.Parse(p[5], ic);
+                            SahneVar = SahneG > 0f && SahneY > 0f && SahneX1 > SahneX0;
+                            break;
+                        case "etiket":
+                            Etiket = new Rect(float.Parse(p[1], ic), float.Parse(p[2], ic), float.Parse(p[3], ic), float.Parse(p[4], ic));
                             break;
                         case "baslik":
                         case "levha":
@@ -120,6 +140,7 @@ namespace KuryeTycoon
         static void Otomatik(List<UstalikAlbumu.Kart> kartlar, int sayfaSayisi)
         {
             Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear();
+            SahneVar = false;   // sahne.png tablodaki yerleşimle çizildi: kendiliğinden dizilince oturmaz
             int n = Mathf.Max(1, sayfaSayisi);
             W = 672f * n + 32f; H = 1024f; Civi = 16f;
             for (int s = 0; s < sayfaSayisi; s++)
@@ -160,12 +181,17 @@ namespace KuryeTycoon
     /// Üstüne gelince koyu, ince çerçeveli bilgi kutusu (ad, koşul, ilerleme, kalıcı bonus). Sayfa tamamlanınca pirinç levha sayfa
     /// bonusunu gösterir (tamamlanmamışken soluk izi). Yeni kazanılmış (henüz görülmemiş) ödül duvar açılınca çiviye iner, sallanır
     /// ve parlar (TecrubeVeri.albumGorulen). PNG'ler yoksa yedek çizim. Duvardaki yazılar duvarla birlikte ölçeklenir.
+    /// u192: rozet panosu gibi gerçek bir sahne: sahne.png (karanlık ofis, ceviz lambri ve yeşil sıva bölmeler, pirinç lambalar,
+    /// aplikler, bitki, dolap) perdeyi kaplar; duvar katmanı (ödüller, yazılar) aynı dönüşümle sahnedeki duvarın üstüne oturur ve
+    /// başlığın altındaki alana sığar (her pencere oranında kartlar tam görünür). Sayfa adları, ödül adları ve bonus yazıları
+    /// sahnedeki koyu plakaların üstünde krem yazı. sahne.png yoksa eski görünüm (duvar.png ya da koddan duvar).
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
     /// </summary>
     public partial class GameUI
     {
         bool odulDuvariAcik;
-        VisualElement odPerde, odDuvar, odBilgi;
+        VisualElement odPerde, odDuvar, odBilgi, odSahne, odAlan;
+        bool odSahneli;
         Label odBaslik, odOzet, odYardim, odBilgiAd, odBilgiDurum, odBilgiKosul, odBilgiIlerleme, odBilgiBonus;
         readonly List<OdKart> odKartlar = new List<OdKart>();
         readonly List<OdSayfa> odSayfalar = new List<OdSayfa>();
@@ -256,6 +282,9 @@ namespace KuryeTycoon
             if (odStil == null) odStil = Resources.Load<StyleSheet>("UI/Arayuz/OdulDuvari");
             if (odStil != null) odPerde.styleSheets.Add(odStil);
             else Debug.LogWarning("Ödül duvarı stili bulunamadı: Resources/UI/Arayuz/OdulDuvari.uss");
+            odSahneli = false;
+            odSahne = U.Gecirgen(odPerde, "od-sahne");   // u192: en altta; başlık ve duvar üstünde
+            U.Goster(odSahne, false);
 
             var ust = U.Gecirgen(odPerde, "od-ust");
             var geri = U.Dugme(ust, Dil.L("← Geri"), OdulDuvariKapat, "pano-geri", "od-geri");
@@ -265,9 +294,12 @@ namespace KuryeTycoon
             odOzet = U.Yazi(yazilar, "", "od-ozet");
             odYardim = U.Yazi(odPerde, "", "od-yardim");
 
-            var alan = U.Gecirgen(odPerde, "od-alan");
-            alan.RegisterCallback<GeometryChangedEvent>(_ => OdOlcekle(alan));
-            odDuvar = U.El(alan, "od-duvar");
+            // Alan yalnız yer tutar (başlığın altında kalan boşluk); duvar perdede mutlak konumlu, OdOlcekle yerleştirir
+            odAlan = U.Gecirgen(odPerde, "od-alan");
+            odAlan.RegisterCallback<GeometryChangedEvent>(_ => OdOlcekle());
+            odPerde.RegisterCallback<GeometryChangedEvent>(_ => OdOlcekle());
+            odDuvar = U.El(odPerde, "od-duvar");
+            odDuvar.style.visibility = Visibility.Hidden;   // ilk ölçekten önce yanlış yerde görünmesin
             odDuvar.RegisterCallback<PointerLeaveEvent>(_ => OdBilgiGizle());
         }
 
@@ -332,9 +364,23 @@ namespace KuryeTycoon
             var sayfalar = UstalikAlbumu.Sayfalar;
             OdulDuvariYerlesim.Hazirla(kartlar, sayfalar.Count);
 
-            var duvarDoku = OdulDuvariYerlesim.Doku("duvar");
-            U.Sinif(odDuvar, "od-duvar-yedek", duvarDoku == null);
-            OdResim(odDuvar, duvarDoku != null ? duvarDoku : OdYedekDuvar());
+            // u192: sahne.png varsa oda perdeyi kaplar, duvar katmanı saydam; yoksa eski düz duvar (duvar.png ya da koddan)
+            var sahneDoku = OdulDuvariYerlesim.SahneVar ? OdulDuvariYerlesim.Doku("sahne") : null;
+            odSahneli = sahneDoku != null;
+            U.Sinif(odPerde, "od-sahneli", odSahneli);
+            U.Goster(odSahne, odSahneli);
+            if (odSahneli)
+            {
+                odSahne.style.backgroundImage = new StyleBackground(sahneDoku);
+                odDuvar.style.backgroundImage = StyleKeyword.Null;
+                U.Sinif(odDuvar, "od-duvar-yedek", false);
+            }
+            else
+            {
+                var duvarDoku = OdulDuvariYerlesim.Doku("duvar");
+                U.Sinif(odDuvar, "od-duvar-yedek", duvarDoku == null);
+                OdResim(odDuvar, duvarDoku != null ? duvarDoku : OdYedekDuvar());
+            }
 
             for (int s = 0; s < sayfalar.Count; s++)
             {
@@ -342,7 +388,7 @@ namespace KuryeTycoon
                 var sg = new OdSayfa { s = s };
                 sg.baslik = U.Kalin(odDuvar, "", "od-sayfa-baslik");
                 OdKonumla(sg.baslik, br.x, br.y, br.width, br.height);
-                OdYaziBoyu(sg.baslik, 30f);
+                OdYaziBoyu(sg.baslik, 28f);
 
                 sg.levhaIz = U.Gecirgen(odDuvar, "od-levha", "od-levha-bos");
                 OdKonumla(sg.levhaIz, lr.x, lr.y, lr.width, lr.height);
@@ -383,12 +429,14 @@ namespace KuryeTycoon
                 var od = OdulDuvariYerlesim.Doku("odul_" + k.id);
                 if (od != null) OdResim(o.asili, od); else OdYedekOdul(o.asili, yv);
 
+                // Ad ve ilerleme: ödülün altındaki koyu ad plakasının üstünde (u192; tablodaki "etiket")
+                var et = OdulDuvariYerlesim.Etiket;
                 var alt = U.Gecirgen(odDuvar, "od-alt");
-                OdKonumla(alt, yv.x - 20f, yv.y + yv.h + 2f, yv.g + 40f, 70f);
+                OdKonumla(alt, yv.x + et.x, yv.y + yv.h + et.y, yv.g + et.width, et.height);
                 o.ad = U.Kalin(alt, k.ad, "od-ad");
-                OdYaziBoyu(o.ad, 21f);
+                OdYaziBoyu(o.ad, 20f);
                 o.durum = U.Yazi(alt, "", "od-durum");
-                OdYaziBoyu(o.durum, 18f);
+                OdYaziBoyu(o.durum, 16.5f);
 
                 var oo = o;
                 o.kutu.RegisterCallback<PointerEnterEvent>(_ => OdBilgiGoster(oo));
@@ -404,30 +452,68 @@ namespace KuryeTycoon
             odBilgiIlerleme = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-ilerleme");
             odBilgiBonus = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-bonus");
             U.Goster(odBilgi, false);
-            OdOlcekle(odDuvar.parent);
+            OdOlcekle();
         }
 
-        /// <summary>Duvar alana sığar (oranı tablodan: genişlik / yükseklik); duvardaki yazılar duvarla birlikte büyür, küçülür.</summary>
-        void OdOlcekle(VisualElement alan)
+        /// <summary>
+        /// Duvar başlığın altındaki alana sığar (oranı tablodan: genişlik / yükseklik); duvardaki yazılar duvarla birlikte büyür, küçülür.
+        /// u192: sahne.png varsa (rozet panosundaki RkSahneOlcekle gibi) sahne perdeyi "cover" kaplar; ölçek, duvar dikdörtgeni alana
+        /// sığacak kadarla sınırlıdır (kartlar her oranda tam görünür). Sahne ekrandan büyükse kenarda boşluk kalmayacak gibi kaydırılır
+        /// (duvar alanın içinde kalarak); küçükse kalan kenar perdenin koyu zemininde. Duvar katmanı aynı dönüşümle sahnedeki duvara oturur.
+        /// </summary>
+        void OdOlcekle()
         {
-            if (alan == null || odDuvar == null) return;
-            float aw = alan.layout.width, ah = alan.layout.height;
-            if (float.IsNaN(aw) || float.IsNaN(ah) || aw < 10f || ah < 10f) return;
+            if (odPerde == null || odDuvar == null || odAlan == null) return;
+            float pw = odPerde.layout.width, ph = odPerde.layout.height;
+            var a = odAlan.layout;   // perdeye göre (alanın kenar boşlukları dahil değil)
+            if (float.IsNaN(pw) || float.IsNaN(ph) || float.IsNaN(a.width) || float.IsNaN(a.height) || a.width < 10f || a.height < 10f) return;
             float oran = OdulDuvariYerlesim.W / OdulDuvariYerlesim.H;
-            float w = Mathf.Floor(Mathf.Min(aw, ah * oran));
-            float h = Mathf.Floor(w / oran);
-            // (çizilmeden önce resolvedStyle NaN olabilir: "<= 0.5" değilse yaz)
-            if (!(Mathf.Abs(odDuvar.resolvedStyle.width - w) <= 0.5f) || !(Mathf.Abs(odDuvar.resolvedStyle.height - h) <= 0.5f))
+            float sol, ust, w;
+            if (odSahneli && odSahne != null)
             {
-                odDuvar.style.width = w;
-                odDuvar.style.height = h;
+                float sg = OdulDuvariYerlesim.SahneG, sy = OdulDuvariYerlesim.SahneY;
+                float x0 = OdulDuvariYerlesim.SahneX0, x1 = OdulDuvariYerlesim.SahneX1;
+                float y0 = OdulDuvariYerlesim.SahneY0, y1 = OdulDuvariYerlesim.SahneY1;
+                float s = Mathf.Min(Mathf.Max(pw / sg, ph / sy), Mathf.Min(a.width / ((x1 - x0) * sg), a.height / ((y1 - y0) * sy)));
+                float dg = sg * s, dy = sy * s;
+                float ox = a.x + a.width * 0.5f - (x0 + x1) * 0.5f * dg;
+                float oy = a.y + a.height * 0.5f - (y0 + y1) * 0.5f * dy;
+                ox = OdKaydir(ox, dg, pw, a.x - x0 * dg, a.xMax - x1 * dg);
+                oy = OdKaydir(oy, dy, ph, a.y - y0 * dy, a.yMax - y1 * dy);
+                odSahne.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+                odSahne.style.backgroundSize = new BackgroundSize(dg, dy);
+                odSahne.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox);
+                odSahne.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy);
+                sol = ox + x0 * dg;
+                ust = oy + y0 * dy;
+                w = (x1 - x0) * dg;
             }
+            else
+            {
+                w = Mathf.Floor(Mathf.Min(a.width, a.height * oran));
+                sol = Mathf.Round(a.x + (a.width - w) * 0.5f);
+                ust = Mathf.Round(a.y + (a.height - w / oran) * 0.5f);
+            }
+            float h = w / oran;
+            odDuvar.style.left = sol;
+            odDuvar.style.top = ust;
+            odDuvar.style.width = w;
+            odDuvar.style.height = h;
+            odDuvar.style.visibility = Visibility.Visible;
             float olc = w / OdulDuvariYerlesim.W;
             foreach (var y in odYazilar)
             {
                 float boy = Mathf.Max(9f, Mathf.Round(y.Value * olc * 2f) / 2f);
                 if (!(Mathf.Abs(y.Key.resolvedStyle.fontSize - boy) <= 0.1f)) y.Key.style.fontSize = boy;
             }
+        }
+
+        /// <summary>Sahne ekrandan büyükse kenarda boşluk kalmasın diye kaydırır; ama duvar [enAz, enCok] içinde (alanda) kalır.</summary>
+        static float OdKaydir(float o, float boy, float ekran, float enAz, float enCok)
+        {
+            if (boy < ekran) return o;
+            float alt = Mathf.Max(ekran - boy, enAz), ust = Mathf.Min(0f, enCok);
+            return alt > ust ? o : Mathf.Clamp(o, alt, ust);
         }
 
         void OdYaziBoyu(Label l, float duvarPikseli) => odYazilar.Add(new KeyValuePair<Label, float>(l, duvarPikseli));
