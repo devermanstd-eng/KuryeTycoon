@@ -2,8 +2,8 @@
 # Bu tabloyu iki taraf okur: Tools/Blender/odul_duvari.py (odayı, plakaları ve ödülleri bu yerlere koyup render eder) ve
 # Scripts/UI/Arayuz/UiAlbum.cs (PNG'leri ve yazıları aynı yerlere koyar). Birini değiştirince Blender'ı yeniden çalıştır.
 # Birim: duvar pikseli (duvar dikdortgeni; 1 px = 2 mm). x, y sol üst köşe; y aşağı doğru artar. '#' sonrası yorum.
-# Düzen: üç sayfa grubu yan yana, her biri duvara vidalı çam çıtalı delikli bir panoda; önünde tavandan sarkan ampul, üstte
-# sayfa adı plakası, ortada 2 × 2 ödül (Cesaret 2 + 1), her ödülün altında ad plakası, altta sayfa bonusu levhası.
+# Düzen: üç sayfa grubu yan yana, her biri duvara vidalı çam çıtalı delikli bir panoda; panonun üstünde duvarda floresan
+# armatür, panoda üstte sayfa adı plakası, ortada 2 × 2 ödül (Cesaret 2 + 1), her ödülün altında ad plakası, altta sayfa bonusu levhası.
 #
 # duvar <genişlik> <yükseklik>
 duvar 2048 1024
@@ -23,15 +23,17 @@ bolme 2068 600
 # aplik <x> <y>: artık kullanılmıyor (eski ofisteki duvar lambaları; satırlar okunur ama çizilmez)
 aplik 688 300
 aplik 1360 300
-# lamba <sayfa> <x> <y> <g> <h>: grubun önünde tavandan sarkan emaye abajurlu ampul (yalnız Blender; abajurun ağzı resimde
-# bu dikdörtgenin ortasında, ışığı da buradan)
-lamba 0 222 14 260 24
-lamba 1 894 14 260 24
-lamba 2 1566 14 260 24
+# lamba <sayfa> <x> <y> <g> <h>: panonun üstünde, duvarda floresan armatür (duvar pikseli). x ve g: gövdenin duvardaki yeri ve
+# boyu (pano ortalı); y ve h: armatürün resimde göründüğü yer (gövde üstte, tüp altta). Panonun üst kenarının (y = 46) ve sayfa
+# adı plakasının üstünde, yatay borunun (y = -48) altında kalmalı. Blender armatürü ve ışığını buraya koyar; arayüz (UiAlbum.cs)
+# ışıkta süzülen toz tanelerini bu dikdörtgenin altına, panonun önüne yerleştirir.
+lamba 0 77 -18 550 44
+lamba 1 749 -18 550 44
+lamba 2 1421 -18 550 44
 # isik <sayfa> <x> <y> <g> <h>: sayfa lambasının ışık katmanı (isik_<sayfa>.png). DİKKAT: birimi SAHNE pikseli (sahne.png'nin sol
 # üstünden; duvar pikseli değil: katman sahneye piksel piksel otursun). Sayfada açık kart yoksa lamba sönük: sahne.png bütün
-# lambalar sönükken çizilir. En az bir kart açıksa arayüz bu dikdörtgene o lambanın yandığı katmanı koyar (ampul, pano, duvardaki
-# ve zemindeki ışık havuzu; kenarları yumuşak). Pano ortalı, ~1184 px geniş (pano 444 px + iki yanda 370; komşu panoya düşen
+# lambalar sönükken çizilir. En az bir kart açıksa arayüz bu dikdörtgene o lambanın yandığı katmanı koyar (yanan tüp, pano, duvardaki
+# ve zemindeki ışık; kenarları yumuşak; floresan gibi kırpışarak yanar). Pano ortalı, ~1184 px geniş (pano 444 px + iki yanda 370; komşu panoya düşen
 # ışık da içinde), sahnenin kenarında kırpılmış, sahnenin tam boyu. Dikdörtgen sahnenin dışına taşmamalı.
 # "sahne" satırının boyu değişirse bunlar da güncellenmeli.
 isik 0 0 0 1119 1152

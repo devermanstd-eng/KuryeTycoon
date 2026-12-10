@@ -13,6 +13,7 @@ namespace KuryeTycoon
     /// u192: "sahne" satırı: sahne.png'nin boyu ve duvar dikdörtgeninin sahnedeki yeri (0–1; y1 orandan). "etiket": ödülün altındaki
     /// ad plakası (yuvaya göre).
     /// "isik" satırı: sayfa lambasının ışık katmanının (isik_&lt;sayfa&gt;.png) sahne.png'deki dikdörtgeni; birimi SAHNE pikseli.
+    /// "lamba" satırı: panonun üstündeki floresan armatürün duvardaki yeri (duvar pikseli); arayüz toz tanelerini bunun altına koyar.
     /// </summary>
     static class OdulDuvariYerlesim
     {
@@ -36,6 +37,8 @@ namespace KuryeTycoon
         public static readonly Dictionary<int, Rect> Levhalar = new Dictionary<int, Rect>();
         /// <summary>Sayfa → lambasının ışık katmanının sahne.png'deki dikdörtgeni (sahne pikseli, sol üstten; tablodaki "isik").</summary>
         public static readonly Dictionary<int, Rect> Isiklar = new Dictionary<int, Rect>();
+        /// <summary>Sayfa → panonun üstündeki floresan armatürün duvardaki dikdörtgeni (duvar pikseli; tablodaki "lamba").</summary>
+        public static readonly Dictionary<int, Rect> Lambalar = new Dictionary<int, Rect>();
         static bool hazir;
         static readonly Dictionary<string, Texture2D> dokular = new Dictionary<string, Texture2D>();
 
@@ -50,6 +53,7 @@ namespace KuryeTycoon
             Basliklar.Clear();
             Levhalar.Clear();
             Isiklar.Clear();
+            Lambalar.Clear();
         }
 
         public static Yuva Bul(string id)
@@ -87,7 +91,7 @@ namespace KuryeTycoon
 
         static bool TabloOku()
         {
-            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear();
+            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear(); Lambalar.Clear();
             SahneVar = false;
             var ta = Resources.Load<TextAsset>("UI/OdulDuvari/yerlesim");
             if (ta == null) return false;
@@ -125,6 +129,9 @@ namespace KuryeTycoon
                         case "isik":   // sahne pikseli (duvar pikseli değil)
                             Isiklar[int.Parse(p[1], ic)] = new Rect(float.Parse(p[2], ic), float.Parse(p[3], ic), float.Parse(p[4], ic), float.Parse(p[5], ic));
                             break;
+                        case "lamba":   // duvar pikseli (y eksi olabilir: armatür duvar dikdörtgeninin üst kenarına taşar)
+                            Lambalar[int.Parse(p[1], ic)] = new Rect(float.Parse(p[2], ic), float.Parse(p[3], ic), float.Parse(p[4], ic), float.Parse(p[5], ic));
+                            break;
                         case "odul":
                             Yuvalar.Add(new Yuva
                             {
@@ -146,7 +153,7 @@ namespace KuryeTycoon
         /// <summary>Tablodaki ölçülerle aynı düzen: yatay duvar, sayfa başına 672 px'lik sütun, ödüller 2 × 2 (200 × 260, aralık 60).</summary>
         static void Otomatik(List<UstalikAlbumu.Kart> kartlar, int sayfaSayisi)
         {
-            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear();
+            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear(); Lambalar.Clear();
             SahneVar = false;   // sahne.png tablodaki yerleşimle çizildi: kendiliğinden dizilince oturmaz
             int n = Mathf.Max(1, sayfaSayisi);
             W = 672f * n + 32f; H = 1024f; Civi = 16f;
@@ -193,13 +200,21 @@ namespace KuryeTycoon
     /// başlığın altındaki alana sığar (her pencere oranında kartlar tam görünür). Sayfa adları, ödül adları ve bonus yazıları
     /// sahnedeki koyu plakaların üstünde krem yazı. sahne.png yoksa eski görünüm (duvar.png ya da koddan duvar).
     /// Sahne artık lüks ofis değil, yeni oyun ekranındaki garaj ofisinin karşı duvarı: sıvalı duvar ve yağlı boya kuşak, beton
-    /// zemin, delikli panolar (her sayfa bir panoda), tavandan sarkan emaye abajurlu ampuller, koliler, raf. Yerleşim ve PNG adları
-    /// aynı; yazı plakaları yine koyu (kara tahta), yazılar krem. Üst başlık sahneliyken koyu şeritte (OdulDuvari.uss).
+    /// zemin, delikli panolar (her sayfa bir panoda), her panonun üstünde duvarda floresan armatür, koliler, raf. Yerleşim ve PNG
+    /// adları aynı; yazı plakaları yine koyu (kara tahta), yazılar krem. Üst başlık sahneliyken koyu şeritte (OdulDuvari.uss).
     /// Sayfa lambaları: sahne.png bütün lambalar sönükken çizilmiştir (serin gün ışığı, loş). Bir sayfada en az bir açık kart
-    /// varsa o sayfanın lambası yanar: isik_&lt;sayfa&gt;.png (lamba yanarken sahnenin o bölgesi; yalnız ışık farkı, kenarları
-    /// yumuşak) sahnenin üstüne, ödüllerin ve yazıların altına konur ve yavaşça belirir (.od-isik / .yanik). Yeri tablodaki "isik"
-    /// satırından (sahne pikseli), sahneyle aynı ölçek ve kaydırmayla (OdOlcekle). Sönük sayfadaki boş izler hafifçe karartılır
-    /// (.sonuk). isik_*.png yoksa katman konmaz, hiçbir şey karartılmaz (eskisi gibi).
+    /// varsa o sayfanın floresanı yanar: isik_&lt;sayfa&gt;.png (lamba yanarken sahnenin o bölgesi; yalnız ışık farkı, kenarları
+    /// yumuşak) sahnenin üstüne, ödüllerin ve yazıların altına konur. Yeri tablodaki "isik" satırından (sahne pikseli), sahneyle
+    /// aynı ölçek ve kaydırmayla (OdOlcekle). Sönük sayfadaki boş izler hafifçe karartılır (.sonuk). isik_*.png yoksa katman
+    /// konmaz, hiçbir şey karartılmaz (eskisi gibi).
+    /// Canlılık (OdCanlandir, ekran açıkken her kare; kapalıyken hiçbir şey çalışmaz):
+    ///  • Floresan gibi yanma: katmanın saydamlığı koddan. Ekran açılınca yanacak sayfalar sırayla, birkaç hızlı kırpışmayla
+    ///    yanar (~0,9 sn; her sayfada çok hafif bir "tıp": Sfx.Ustunde); ekran açıkken yeni yanan sayfa da öyle. Seyrek olarak
+    ///    (20–40 sn'de bir) yanan tüplerden biri bir an hafifçe kırpışır.
+    ///  • Toz: her panonun önünde, floresanın altında süzülen toz taneleri (kurulum ekranındakiyle aynı kod: UiToz). Yeri
+    ///    tablodaki "lamba" satırından; ödüllerin üstünde, yazıların altında. Lamba yanıyorsa çok ve parlak (katmanın
+    ///    saydamlığını izler: kırpışmada tozlar da kırpışır), sönükse birkaç soluk tane.
+    ///  • Pırıltı: arada bir (6–13 sn) asılı ödüllerden birinin arkasında altın parıltı hafifçe belirip söner.
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
     /// </summary>
     public partial class GameUI
@@ -215,6 +230,14 @@ namespace KuryeTycoon
         List<UstalikAlbumu.Kart> odKurulanKartlar;
         OdKart odUzerinde;
         float odSonYenileme = -10f;
+        // canlılık (OdCanlandir): toz taneleri, floresanın yanması / seyrek kırpışması, asılı ödülde arada bir pırıltı
+        readonly List<OdToz> odTozlar = new List<OdToz>();
+        bool odIsikSifirla;            // ekran yeni açıldı: lambalar söner, yanacak olanlar yeniden kırpışarak yanar
+        OdIsik odDipIsik;              // şu an bir anlığına kırpışan tüp
+        float odDipBas = -99f, odDipSonraki;
+        OdKart odPirilti;              // şu an pırıldayan asılı ödül
+        float odPiriltiBas, odPiriltiSonraki;
+        static readonly System.Random odRastgele = new System.Random();   // yalnız görsel: oyunun rastgele dizisine dokunmaz
 
         static StyleSheet odStil;
         static Texture2D odParlakDoku, odYedekDuvarDoku;
@@ -243,6 +266,18 @@ namespace KuryeTycoon
             public VisualElement e;
             public Rect r;        // sahne.png'deki yeri (sahne pikseli)
             public bool yanik;
+            public float yanmaBas = -1f;   // kırpışarak yanmaya başladığı an (Time.unscaledTime)
+            public float seviye;           // şu anki parlaklık (0–1) = katmanın saydamlığı
+            public float yazilan = -1f;    // stile en son yazılan değer
+            public bool tik;               // yanma sesi çalındı
+        }
+
+        /// <summary>Bir sayfanın panosunun önünde süzülen toz taneleri (UiToz).</summary>
+        class OdToz
+        {
+            public int s;
+            public VisualElement kap;
+            public readonly List<VisualElement> taneler = new List<VisualElement>();
         }
 
         /// <summary>Ödül duvarını açar (ana menü, Esc menüsü, albüm bildirimi).</summary>
@@ -250,6 +285,7 @@ namespace KuryeTycoon
         {
             odulDuvariAcik = true;
             odSonYenileme = -10f;
+            odIsikSifirla = true;   // lambalar her açılışta floresan gibi yeniden yanar
             GameSounds.Play(Sfx.Ac);
         }
 
@@ -281,6 +317,7 @@ namespace KuryeTycoon
             U.Goster(odPerde, odulDuvariAcik);
             if (!odulDuvariAcik) return;
             if (kokEleman.IndexOf(odPerde) != kokEleman.childCount - 1) odPerde.BringToFront();
+            OdCanlandir();   // her kare: floresan, toz, pırıltı (ekran kapalıyken buraya gelinmez)
             if (Time.unscaledTime - odSonYenileme < 1f) return;
             odSonYenileme = Time.unscaledTime;
             try { OdYenile(); }
@@ -300,6 +337,9 @@ namespace KuryeTycoon
             odKartlar.Clear();
             odSayfalar.Clear();
             odIsiklar.Clear();
+            odTozlar.Clear();
+            odDipIsik = null;
+            odPirilti = null;
             odYazilar.Clear();
             odKurulanKartlar = null;
             odUzerinde = null;
@@ -351,12 +391,20 @@ namespace KuryeTycoon
             // Dil değişince kart listesi yeniden kurulur (Dil.Kur): duvar da yeniden kurulur
             if (!ReferenceEquals(kartlar, odKurulanKartlar)) { OdDuvarKur(kartlar); odKurulanKartlar = kartlar; }
 
-            // Sayfa lambaları: sayfada en az bir açık kart varsa yanar (katman yavaşça belirir: OdulDuvari.uss > .od-isik.yanik)
+            // Sayfa lambaları: sayfada en az bir açık kart varsa yanar. Yeni yanan (ekran açılınca: hepsi) floresan gibi kırpışarak,
+            // sayfalar sırayla; parlaklığı her kare OdCanlandir yazar.
+            int yananSira = 0;
             foreach (var i in odIsiklar)
             {
+                bool once = i.yanik;
                 i.yanik = false;
                 foreach (var k in kartlar) if (k.sayfa == i.s && UstalikAlbumu.AcikMi(k.id)) { i.yanik = true; break; }
-                U.Sinif(i.e, "yanik", i.yanik);
+                if (i.yanik && !once)
+                {
+                    i.yanmaBas = Time.unscaledTime + 0.35f + 0.28f * yananSira;
+                    i.tik = false;
+                }
+                if (i.yanik) yananSira++;
             }
 
             foreach (var sg in odSayfalar)
@@ -380,7 +428,7 @@ namespace KuryeTycoon
                 U.Goster(o.iz, !acik);
                 U.Sinif(o.iz, "sonuk", OdSayfaSonuk(o.k.sayfa));   // lambası sönük sayfada iz (çivi) de loş
                 U.Goster(o.asili, acik);
-                U.Goster(o.parilti, acik && animde);
+                U.Goster(o.parilti, acik && (animde || o == odPirilti));
                 U.Sinif(o.ad, "kazanildi", acik);
                 U.Sinif(o.durum, "kazanildi", acik);
                 U.Metin(o.durum, acik ? o.k.bonusYazi : OdIlerlemeYazi(o.k));
@@ -403,9 +451,12 @@ namespace KuryeTycoon
             odKartlar.Clear();
             odSayfalar.Clear();
             odYazilar.Clear();
+            odTozlar.Clear();
+            odPirilti = null;
             odUzerinde = null;
             var sayfalar = UstalikAlbumu.Sayfalar;
             OdulDuvariYerlesim.Hazirla(kartlar, sayfalar.Count);
+            var yaziKatmani = new List<VisualElement>();   // plakalardaki yazılar: toz tanelerinin üstünde kalır (aşağıda öne alınır)
 
             // u192: sahne.png varsa oda perdeyi kaplar, duvar katmanı saydam; yoksa eski düz duvar (duvar.png ya da koddan)
             var sahneDoku = OdulDuvariYerlesim.SahneVar ? OdulDuvariYerlesim.Doku("sahne") : null;
@@ -430,6 +481,7 @@ namespace KuryeTycoon
             // Doku yoksa (henüz üretilmemiş) katman konmaz.
             foreach (var i in odIsiklar) i.e.RemoveFromHierarchy();
             odIsiklar.Clear();
+            odDipIsik = null;
             if (odSahneli)
                 foreach (var kv in OdulDuvariYerlesim.Isiklar)
                 {
@@ -463,6 +515,9 @@ namespace KuryeTycoon
                 if (levhaDoku != null) OdResim(sg.levha, levhaDoku); else sg.levha.AddToClassList("od-levha-yedek");
                 sg.levhaYazi = U.Kalin(sg.levha, "", "od-levha-yazi");
                 OdYaziBoyu(sg.levhaYazi, 19f);
+                yaziKatmani.Add(sg.baslik);
+                yaziKatmani.Add(sg.levhaIz);
+                yaziKatmani.Add(sg.levha);
                 odSayfalar.Add(sg);
             }
 
@@ -497,12 +552,30 @@ namespace KuryeTycoon
                 OdYaziBoyu(o.ad, 20f);
                 o.durum = U.Yazi(alt, "", "od-durum");
                 OdYaziBoyu(o.durum, 16.5f);
+                yaziKatmani.Add(alt);
 
                 var oo = o;
                 o.kutu.RegisterCallback<PointerEnterEvent>(_ => OdBilgiGoster(oo));
                 o.kutu.RegisterCallback<PointerLeaveEvent>(_ => { if (odUzerinde == oo) OdBilgiGizle(); });
                 odKartlar.Add(o);
             }
+
+            // Toz taneleri: her panonun önünde, floresanın altından bonus levhasının altına kadar (tablodaki "lamba" satırı; duvar
+            // pikseli). Ödüllerin üstünde, yazıların altında; tıklamayı geçirir. Yalnız sahneliyken (düz duvarda lamba yok).
+            if (odSahneli)
+                foreach (var kv in OdulDuvariYerlesim.Lambalar)
+                {
+                    var lr = kv.Value;
+                    if (lr.width <= 0f) continue;
+                    float alt = OdulDuvariYerlesim.Levhalar.TryGetValue(kv.Key, out var bonus) ? bonus.yMax + 20f : OdulDuvariYerlesim.H * 0.9f;
+                    float ust = lr.yMax - 4f;
+                    if (alt - ust < 40f) continue;
+                    var tz = new OdToz { s = kv.Key, kap = U.Gecirgen(odDuvar, "od-toz") };
+                    OdKonumla(tz.kap, lr.x - 10f, ust, lr.width + 20f, alt - ust);
+                    UiToz.Kur(tz.kap, tz.taneler, OdTozAdet, "od-toz-tane");
+                    odTozlar.Add(tz);
+                }
+            foreach (var e in yaziKatmani) e.BringToFront();
 
             // Bilgi kutusu en üstte (son çocuk); yazıları sabit boyda (okunur kalsın)
             odBilgi = U.Gecirgen(odDuvar, "od-bilgi");
@@ -794,6 +867,150 @@ namespace KuryeTycoon
             U.Metin(odBilgiIlerleme, il);
             U.Metin(odBilgiBonus, acik ? Dil.F("Kalıcı bonus: {0}.", k.bonusYazi) : Dil.F("Bonus: {0}", k.bonusYazi));
         }
+
+        // ------------------------------------------------------------------ canlılık: floresan, toz, pırıltı
+
+        const int OdTozAdet = 24;
+        const float OdPiriltiSure = 1.6f;
+        // Floresanın yanması: [an, an) aralıklarında parlaklık (starter birkaç kez çakar), sonra 0,35 sn'de tam parlaklığa ısınır
+        static readonly float[] odYanmaAn = { 0f, 0.07f, 0.22f, 0.27f, 0.36f, 0.45f, 0.50f };
+        static readonly float[] odYanmaSev = { 0.70f, 0.06f, 0.85f, 0.10f, 0.60f, 0.28f };
+        /// <summary>Toz, floresanın altındaki ışıkta parlar: panonun ortasında ve üstte parlak, kenarlara ve aşağı doğru söner.</summary>
+        static readonly UiToz.Isik odTozIsik = (x, y) =>
+            Mathf.Clamp01((1f - Mathf.Abs(x - 0.5f) * 2f) * 1.8f) * Mathf.Lerp(1f, 0.3f, y) * Mathf.Clamp01(y * 14f) * Mathf.Clamp01((1f - y) * 8f);
+
+        /// <summary>Floresan t saniye önce yakıldı: parlaklığı (0–1). Birkaç hızlı kırpışma, sonra sabit. Her sayfanın tüpü biraz farklı hızda.</summary>
+        static float OdFloresanYanma(float t, int sayfa)
+        {
+            if (t < 0f) return 0f;
+            t *= 1f + 0.18f * Mathf.Sin(sayfa * 2.4f + 0.7f);
+            int son = odYanmaAn.Length - 1;
+            if (t >= odYanmaAn[son])
+            {
+                float u = Mathf.Clamp01((t - odYanmaAn[son]) / 0.35f);
+                return Mathf.Lerp(0.8f, 1f, u * u * (3f - 2f * u));
+            }
+            for (int k = son - 1; k >= 0; k--)
+                if (t >= odYanmaAn[k]) return odYanmaSev[k];
+            return 0f;
+        }
+
+        /// <summary>Seyrek kırpışma: yanan tüp bir an hafifçe kısılır (çarpan; t kırpışmanın başından beri geçen süre).</summary>
+        static float OdFloresanDip(float t)
+        {
+            if (t < 0f || t >= 0.14f) return 1f;
+            if (t < 0.05f) return 0.72f;
+            return t < 0.09f ? 1f : 0.84f;
+        }
+
+        /// <summary>Sayfanın lambasının şu anki parlaklığı (0–1); ışık katmanı yoksa 0 (sahne sönük çizilmiştir).</summary>
+        float OdSayfaSeviye(int s)
+        {
+            foreach (var i in odIsiklar) if (i.s == s) return i.seviye;
+            return 0f;
+        }
+
+        void OdPiriltiBitir()
+        {
+            var o = odPirilti;
+            odPirilti = null;
+            if (o == null || o.anim != null || o.parilti == null) return;   // asılma animasyonu başladıysa parıltı onun
+            o.parilti.style.opacity = 0f;
+            U.Goster(o.parilti, false);
+        }
+
+        /// <summary>
+        /// Ekran açıkken her kare (OdulDuvariYenile): floresanların parlaklığı (kırpışarak yanma, sönme, seyrek kırpışma), toz
+        /// taneleri ve asılı ödüllerde arada bir pırıltı. Yalnız görsel; ekran kapalıyken çağrılmaz.
+        /// </summary>
+        void OdCanlandir()
+        {
+            float simdi = Time.unscaledTime;
+            if (odIsikSifirla)
+            {
+                // Ekran yeni açıldı: bütün lambalar sönük başlar; OdYenile (aynı karede) yanacak olanları sırayla yakar
+                odIsikSifirla = false;
+                foreach (var i in odIsiklar) { i.yanik = false; i.yanmaBas = -1f; i.seviye = 0f; }
+                odSonYenileme = -10f;
+                odDipIsik = null;
+                odDipSonraki = simdi + 14f + (float)odRastgele.NextDouble() * 14f;
+                OdPiriltiBitir();
+                odPiriltiSonraki = simdi + 4f + (float)odRastgele.NextDouble() * 4f;
+            }
+
+            // Floresanlar
+            foreach (var i in odIsiklar)
+            {
+                float sev;
+                if (!i.yanik) sev = Mathf.MoveTowards(i.seviye, 0f, Time.unscaledDeltaTime / 0.12f);
+                else
+                {
+                    float t = simdi - i.yanmaBas;
+                    sev = OdFloresanYanma(t, i.s);
+                    if (t >= 0f && !i.tik) { i.tik = true; GameSounds.Play(Sfx.Ustunde); }   // starter: çok hafif "tıp"
+                    if (i == odDipIsik) sev *= OdFloresanDip(simdi - odDipBas);
+                }
+                i.seviye = sev;
+                if (Mathf.Abs(sev - i.yazilan) > 0.003f) { i.yazilan = sev; i.e.style.opacity = sev; }
+            }
+            if (simdi >= odDipSonraki)
+            {
+                // 20–40 sn'de bir: bir süredir yanan tüplerden biri bir an kırpışır
+                odDipSonraki = simdi + 20f + (float)odRastgele.NextDouble() * 20f;
+                odDipIsik = null;
+                int n = 0;
+                foreach (var i in odIsiklar) if (i.yanik && simdi - i.yanmaBas > 3f) n++;
+                if (n > 0)
+                {
+                    int sec = odRastgele.Next(n);
+                    foreach (var i in odIsiklar)
+                    {
+                        if (!i.yanik || simdi - i.yanmaBas <= 3f) continue;
+                        if (sec-- == 0) { odDipIsik = i; odDipBas = simdi; break; }
+                    }
+                }
+            }
+
+            // Toz: lamba yanıyorsa bütün taneler ve parlak; sönükse üçte biri ve soluk (ortamın loş gün ışığında)
+            foreach (var tz in odTozlar)
+            {
+                float sev = OdSayfaSeviye(tz.s);
+                UiToz.Yaz(tz.kap, tz.taneler, simdi, odTozIsik, 0.22f + 0.78f * sev, 101 + tz.s * 37, sev > 0.5f ? tz.taneler.Count : tz.taneler.Count / 3);
+            }
+
+            // Pırıltı: asılı (görülmüş, animasyonu bitmiş) ödüllerden birinin arkasında altın parıltı hafifçe belirip söner
+            if (odPirilti != null)
+            {
+                float t = simdi - odPiriltiBas;
+                if (t >= OdPiriltiSure || odPirilti.anim != null) OdPiriltiBitir();
+                else odPirilti.parilti.style.opacity = 0.34f * Mathf.Sin(t / OdPiriltiSure * Mathf.PI);
+            }
+            else if (simdi >= odPiriltiSonraki)
+            {
+                odPiriltiSonraki = simdi + 6f + (float)odRastgele.NextDouble() * 7f;
+                int n = 0;
+                foreach (var o in odKartlar) if (OdPiriltiOlur(o)) n++;
+                if (n > 0)
+                {
+                    int sec = odRastgele.Next(n);
+                    foreach (var o in odKartlar)
+                    {
+                        if (!OdPiriltiOlur(o)) continue;
+                        if (sec-- != 0) continue;
+                        odPirilti = o;
+                        odPiriltiBas = simdi;
+                        o.parilti.style.scale = StyleKeyword.Null;
+                        o.parilti.style.opacity = 0f;
+                        U.Goster(o.parilti, true);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Pırıldayabilir: ödül asılı, asılma animasyonu bitmiş (ya da hiç oynamamış) ve sayfasının lambası yanıyor.</summary>
+        bool OdPiriltiOlur(OdKart o) =>
+            o.parilti != null && o.anim == null && UstalikAlbumu.AcikMi(o.k.id) && UstalikAlbumu.Gorulmus(o.k.id) && OdSayfaSeviye(o.k.sayfa) > 0.9f;
 
         // ------------------------------------------------------------------ asılma anı
 

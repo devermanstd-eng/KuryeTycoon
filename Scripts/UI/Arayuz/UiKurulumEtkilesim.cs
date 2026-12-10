@@ -218,7 +218,7 @@ namespace KuryeTycoon
             {
                 keToz = U.Gecirgen(ksTuval, "ke-toz");
                 KsYuzdeYer(keToz, ksYer.toz.x0, ksYer.toz.y0, ksYer.toz.x1, ksYer.toz.y1);
-                for (int i = 0; i < 18; i++) keTozlar.Add(U.Gecirgen(keToz, "ke-toz-tane"));
+                UiToz.Kur(keToz, keTozlar, 18, "ke-toz-tane");
             }
 
             if (ksYer.etkilesimler == null) return;
@@ -384,27 +384,11 @@ namespace KuryeTycoon
             d.akrep.style.rotate = new Rotate(new Angle(akr, AngleUnit.Degree));
         }
 
-        /// <summary>Güneş hüzmesinde süzülen toz taneleri: yavaşça kayar, parlayıp söner (yerleşimi değil, yalnız kaydırmayı değiştirir).</summary>
-        void KeTozYaz(float simdi)
-        {
-            if (keToz == null || keTozlar.Count == 0) return;
-            float w = keToz.resolvedStyle.width, h = keToz.resolvedStyle.height;
-            if (float.IsNaN(w) || float.IsNaN(h) || w < 2f || h < 2f) return;
-            for (int i = 0; i < keTozlar.Count; i++)
-            {
-                float a = i * 12.9898f, b = i * 78.233f;
-                float fx = Mathf.Repeat(Mathf.Sin(a) * 43758.5453f, 1f), fy = Mathf.Repeat(Mathf.Sin(b) * 24634.6345f, 1f);
-                float hiz = 0.006f + 0.010f * fy;
-                float x = Mathf.Repeat(fx + simdi * hiz * 0.6f + 0.02f * Mathf.Sin(simdi * 0.4f + a), 1f);
-                float y = Mathf.Repeat(fy + simdi * hiz + 0.015f * Mathf.Sin(simdi * 0.55f + b), 1f);
-                // hüzme sol üstten sağ alta iner: köşegenin çevresinde parlak, uzakta sönük
-                float huzme = Mathf.Clamp01(1f - Mathf.Abs((y - 0.15f) - x * 0.85f) * 2.2f);
-                float pir = 0.5f + 0.5f * Mathf.Sin(simdi * (0.9f + fx) + a);
-                var el = keTozlar[i];
-                el.style.translate = new Translate(x * w, y * h);
-                el.style.opacity = huzme * (0.15f + 0.55f * pir * pir);
-            }
-        }
+        /// <summary>Hüzme sol üstten sağ alta iner: toz alanının köşegeni çevresinde parlak, uzakta sönük.</summary>
+        static readonly UiToz.Isik keHuzme = (x, y) => Mathf.Clamp01(1f - Mathf.Abs((y - 0.15f) - x * 0.85f) * 2.2f);
+
+        /// <summary>Güneş hüzmesinde süzülen toz taneleri (hareket UiToz'da; ödül duvarı da aynısını kullanır).</summary>
+        void KeTozYaz(float simdi) => UiToz.Yaz(keToz, keTozlar, simdi, keHuzme);
 
         /// <summary>Sıcak noktaların imleci: sıcak renkli küçük halka (koddan, bir kez).</summary>
         static Texture2D KeImlecDoku()
