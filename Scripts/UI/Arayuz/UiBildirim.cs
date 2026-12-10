@@ -40,11 +40,14 @@ namespace KuryeTycoon
             U.Tikla(k.kok, () =>
             {
                 bool mesaj = tost.type == ToastType.Message;
-                bool album = UstalikAlbumu.BildirimMi(tost.text);   // u189: albüm ödülü bildirimi ödül duvarını açar
+                bool album = tost.album || UstalikAlbumu.BildirimMi(tost.text);   // u189: albüm ödülü bildirimi ödül duvarını açar
                 toasts.Remove(tost);
                 if (album) OdulDuvariAc();
                 else if (mesaj && !(panelOpen && tab == Tab.Mesajlar)) OpenTab(Tab.Mesajlar);
             });
+            // u191: fare üstündeyken bildirim kaybolmaz (okurken / tıklamaya giderken)
+            k.kok.RegisterCallback<PointerEnterEvent>(_ => tost.uzerinde = true);
+            k.kok.RegisterCallback<PointerLeaveEvent>(_ => { tost.uzerinde = false; tost.born = Mathf.Max(tost.born, Time.unscaledTime - tost.Life + 1.5f); });
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, Icons.Kind.Star, Color.white, 20f);   // elle çizilmiş renkli simge
@@ -170,6 +173,7 @@ namespace KuryeTycoon
             U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
             if (HudV2) U.Metin(k.saat, t.saat ?? "");
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
+            if (t.uzerinde) t.born = Mathf.Max(t.born, Time.unscaledTime - 0.3f);   // u191: fare üstünde: tam görünür kalır
             float yas = Time.unscaledTime - t.born;
             float a = Mathf.Min(Mathf.Clamp01(yas / 0.25f), Mathf.Clamp01((t.Life - yas) / 0.5f));
             float kay = (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(yas / 0.25f))) * -16f;
@@ -180,7 +184,7 @@ namespace KuryeTycoon
         void UiBildirimYenile()
         {
             float now = Time.unscaledTime;
-            toasts.RemoveAll(t => now - t.born > t.Life);
+            toasts.RemoveAll(t => !t.uzerinde && now - t.born > t.Life);
             // Gelişim ağacı açıkken anlık bildirimler gösterilmez (ağacın üstüne biniyordu); bildirim geçmişinde kalırlar
             bool goster = toasts.Count > 0 && !AgacGorunur;
             U.Goster(bildirimKok, goster);

@@ -1,9 +1,10 @@
 {
-  "aciklama": "Rozet kutusu yerlesimi. Tek kaynak: Tools/Blender/rozet_kutusu.py kutuyu bu tabloya gore cizer, UiRozetPanosu.cs rozetleri ve nesneleri bu tabloya gore yerlestirir. Koordinatlar kutu.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0); boylar resmin genisliginin orani. Degistirince kutuyu Blender'da yeniden uret.",
+  "aciklama": "Rozet kutusu yerlesimi. Tek kaynak: Tools/Blender/rozet_kutusu.py kutuyu bu tabloya gore cizer, UiRozetPanosu.cs rozetleri ve nesneleri bu tabloya gore yerlestirir. Koordinatlar kutu.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0); boylar resmin genisliginin orani. Degistirince kutuyu Blender'da yeniden uret. sahne: sahne.png boyu ve kutu.png cercevesinin sahne.png icindeki yeri (x0, y0, y1; x1 oranlardan hesaplanir, burada bilgi icin).",
   "surum": 1,
   "genislik": 1600,
   "yukseklik": 1280,
   "kapakUcu": 0.012,
+  "sahne": { "genislik": 1920, "yukseklik": 1080, "x0": 0.128, "y0": 0.100, "x1": 0.7116, "y1": 0.930 },
   "kutu": { "x0": 0.035, "y0": 0.245, "x1": 0.965, "y1": 0.705 },
   "tepsi": { "x0": 0.075, "y0": 0.285, "x1": 0.925, "y1": 0.665 },
   "cekmece": { "x0": 0.084, "y0": 0.700, "x1": 0.916, "y1": 0.985 },

@@ -13,6 +13,11 @@ namespace KuryeTycoon
     [Serializable]
     public class RkNokta { public string kod; public float x, y, w, h; }
 
+    /// <summary>u190b: sahne.png (masa ve oda) boyu ve kutu.png çerçevesinin sahnedeki yeri (0–1). x1 genişlik oranından
+    /// hesaplanır (resimlerin en-boy oranları), tabloda yalnız bilgi için durur.</summary>
+    [Serializable]
+    public class RkSahne { public int genislik, yukseklik; public float x0, y0, x1, y1; }
+
     /// <summary>
     /// u190: rozet kutusunun yerleşimi (Resources/UI/RozetKutusu/yerlesim.json). Tek kaynak: Blender betiği
     /// (Tools/Blender/rozet_kutusu.py) kutuyu bu tabloya göre çizer, UiRozetPanosu.cs rozetleri aynı tabloya göre yuvalara
@@ -25,6 +30,7 @@ namespace KuryeTycoon
         public int surum;
         public int genislik = 1600, yukseklik = 1280;
         public float kapakUcu;
+        public RkSahne sahne;
         public RkAlan kutu, tepsi, cekmece;
         public float rozetBoy = 0.088f, nesneBoy = 0.085f, etiketDy = 0.073f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
         public RkNokta etiketBoy, levhaKapak, levhaCekmece;
@@ -53,6 +59,7 @@ namespace KuryeTycoon
             if (Bos(y.kutu)) y.kutu = v.kutu;
             if (Bos(y.tepsi)) y.tepsi = v.tepsi;
             if (Bos(y.cekmece)) y.cekmece = v.cekmece;
+            if (y.sahne == null || y.sahne.genislik <= 0 || y.sahne.yukseklik <= 0 || y.sahne.y1 <= y.sahne.y0) y.sahne = v.sahne;
             if (y.rozetBoy <= 0f) y.rozetBoy = v.rozetBoy;
             if (y.nesneBoy <= 0f) y.nesneBoy = v.nesneBoy;
             if (y.etiketBoy == null || y.etiketBoy.w <= 0f) y.etiketBoy = v.etiketBoy;
@@ -87,6 +94,7 @@ namespace KuryeTycoon
         static RozetKutusuYerlesim Varsayilan() => new RozetKutusuYerlesim
         {
             surum = 1, genislik = 1600, yukseklik = 1280, kapakUcu = 0.012f,
+            sahne = new RkSahne { genislik = 1920, yukseklik = 1080, x0 = 0.128f, y0 = 0.10f, x1 = 0.7116f, y1 = 0.93f },
             kutu = new RkAlan { x0 = 0.035f, y0 = 0.245f, x1 = 0.965f, y1 = 0.705f },
             tepsi = new RkAlan { x0 = 0.075f, y0 = 0.285f, x1 = 0.925f, y1 = 0.665f },
             cekmece = new RkAlan { x0 = 0.084f, y0 = 0.700f, x1 = 0.916f, y1 = 0.985f },
@@ -232,6 +240,22 @@ namespace KuryeTycoon
             if (rkStil != null && !panoPerde.styleSheets.Contains(rkStil)) panoPerde.styleSheets.Add(rkStil);
             var v = Tecrube.Veri;
             var m = Marka.Veri;
+            var yer = RozetKutusuYerlesim.Al();
+            float kg = RkGenislik, ky2 = RkGenislik * yer.yukseklik / yer.genislik;
+
+            // u190b: sahne.png varsa pano karanlık bir odada, masanın üstündeki kutu: sahne tüm alanı kaplar (cover), kutunun
+            // katmanı (rozetler, plakalar) sahnedeki kutunun üstüne oturur. Yoksa eski görünüm (kutu.png ya da düz şekiller).
+            var sahneDoku = RkSahneDoku();
+            bool sahneli = sahneDoku != null;
+            panoPerde.EnableInClassList("rk-sahneli", sahneli);
+            panoPerde.EnableInClassList("rk-koyu", sahneli);
+            VisualElement sahneEl = null;
+            if (sahneli)
+            {
+                sahneEl = U.Gecirgen(panoPerde, "rk-sahne");
+                sahneEl.style.backgroundImage = new StyleBackground(sahneDoku);
+                rkKutu = U.Gecirgen(panoPerde, "rk-kutu");
+            }
 
             // Üst: başlık ve harcanabilir puan
             var ust = U.Gecirgen(panoPerde, "pano-ust");
@@ -256,21 +280,28 @@ namespace KuryeTycoon
 
             // Orta: rozet kutusu (u190)
             var orta = U.Gecirgen(panoPerde, "pano-orta");
-            var yer = RozetKutusuYerlesim.Al();
-            float kg = RkGenislik, ky2 = RkGenislik * yer.yukseklik / yer.genislik;
-            rkAlan = U.Gecirgen(orta, "rk-alan");
-            rkKutu = U.Gecirgen(rkAlan, "rk-kutu");
+            rkAlan = U.Gecirgen(orta, "rk-alan");   // sahnede yalnız yer tutar (bilgi kartı sağda kalsın)
+            if (!sahneli) rkKutu = U.Gecirgen(rkAlan, "rk-kutu");
             rkKutu.style.width = kg;
             rkKutu.style.height = ky2;
             rkKutu.style.visibility = Visibility.Hidden;   // ilk ölçekten önce tam boy görünmesin
             var alan = rkAlan;
             var kutuEl = rkKutu;
-            alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
+            if (sahneli)
+            {
+                var sEl = sahneEl;
+                var sDoku = sahneDoku;
+                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, ky2));
+            }
+            else alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
             kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
 
-            var zemin = RkDoku("kutu");
-            if (zemin != null) U.Gecirgen(kutuEl, "rk-zemin").style.backgroundImage = new StyleBackground(zemin);
-            else RkYedekKutu(kutuEl, yer, kg, ky2);
+            if (!sahneli)
+            {
+                var zemin = RkDoku("kutu");
+                if (zemin != null) U.Gecirgen(kutuEl, "rk-zemin").style.backgroundImage = new StyleBackground(zemin);
+                else RkYedekKutu(kutuEl, yer, kg, ky2);
+            }
 
             int rozetSayi = 0, rozetAlinan = 0;
             foreach (Rozet r in Enum.GetValues(typeof(Rozet)))
@@ -402,6 +433,43 @@ namespace KuryeTycoon
             kutu.style.left = (r.width - gen * k) * 0.5f;
             kutu.style.top = (r.height - yuk * k) * 0.5f;
             kutu.style.visibility = Visibility.Visible;
+        }
+
+        /// <summary>
+        /// u190b: sahne.png perdeyi "cover" kaplar (scale-and-crop: oran korunur, ortadan kırpılır). Kutu katmanı aynı dönüşümle
+        /// sahnedeki kutunun çerçevesine (yerlesim.json > sahne) yerleşir ve ölçeklenir.
+        /// </summary>
+        static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float yuk)
+        {
+            if (sahne == null || kutu == null || yer == null || dokuG <= 0 || dokuY <= 0) return;
+            var r = sahne.contentRect;
+            if (float.IsNaN(r.width) || float.IsNaN(r.height) || r.width < 1f || r.height < 1f) return;
+            // u191: geniş pencerede "cover" kutunun altını (çekmeceleri) kırpıyordu. Ölçek kutunun boyunu aşmaz, dikeyde
+            // kutu görünür kalacak şekilde kaydırılır; kalan kenar perdenin koyu zemininde kalır.
+            float s = Mathf.Min(Mathf.Max(r.width / dokuG, r.height / dokuY), r.height / ((yer.y1 - yer.y0) * dokuY));
+            float dg = dokuG * s, dy = dokuY * s;
+            float ox = (r.width - dg) * 0.5f;
+            float oy = r.height * 0.5f - (yer.y0 + yer.y1) * 0.5f * dy;
+            if (dy >= r.height) oy = Mathf.Clamp(oy, r.height - dy, 0f);
+            sahne.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+            sahne.style.backgroundSize = new BackgroundSize(dg, dy);
+            sahne.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox);
+            sahne.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy);
+            float k = (yer.y1 - yer.y0) * dy / yuk;
+            kutu.style.scale = new Scale(new Vector3(k, k, 1f));
+            kutu.style.left = ox + yer.x0 * dg;
+            kutu.style.top = oy + yer.y0 * dy;
+            kutu.style.visibility = Visibility.Visible;
+        }
+
+        /// <summary>Resources/UI/RozetKutusu/sahne.png (yoksa null, sessizce: eski görünüm).</summary>
+        static Texture2D RkSahneDoku()
+        {
+            const string ad = "@sahne";
+            if (rkDokular.TryGetValue(ad, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/RozetKutusu/sahne");
+            rkDokular[ad] = t;
+            return t;
         }
 
         /// <summary>Kutunun içinde (cx, cy) merkezli, g x y boyunda mutlak yerleşim (tasarım px).</summary>
