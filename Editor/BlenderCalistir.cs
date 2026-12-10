@@ -93,6 +93,12 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü görsellerini üret (logo ve arka plan)")]
         static void AnaMenu() => Calistir("ana_menu.py", null);
 
+        /// <summary>"Kurye Şirketini Kur" (yeni oyun) ekranının 3D sahnesi: Tools/Blender/kurulum_sahne.py → Resources/UI/Kurulum/sahne.png
+        /// (garaj ofisi, 1920×1080), katman_ana.png / katman_ikincil.png (şirket rengine boyanan parçalar) ve yerlesim.json (betik yazar).
+        /// UiKurulumSahne.cs bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesini üret (yeni oyun ekranı)")]
+        static void KurulumSahnesi() => Calistir("kurulum_sahne.py", null);
+
         [MenuItem("Kurye Tycoon/Blender/Blender yerini değiştir")]
         static void YerSec()
         {

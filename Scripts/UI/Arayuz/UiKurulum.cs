@@ -19,6 +19,7 @@ namespace KuryeTycoon
     /// üstüne gelme durumunu kaybetmez. Kayıt listesi yalnız imzası değişince yeniden kurulur; test penceresi Yazici ile yazılır.
     /// Ayrı bir UIDocument: oyunun asıl arayüzü (UiKok.UiKur) oyun başlayınca kurulur, bu ekran o zaman kaldırılır;
     /// Esc menüsünden ana menüye dönülünce yeniden kurulur. Görünüm Kurye.uss'te ("kurulum-" sınıfları, u90 bölümü).
+    /// Yeni oyun ekranı, görselleri varsa 3D sahneyle kurulur (UiKurulumSahne.cs, Kurulum3D.uss): aynı form parçaları, başka yerleşim.
     /// </summary>
     public partial class GameUI
     {
@@ -171,6 +172,9 @@ namespace KuryeTycoon
             kurVurgular.Clear();
             kurSeritler.Clear();
             kurKayitImza = null;
+            // 3D sahneli yeni oyun ekranı (UiKurulumSahne.cs: garaj ofisi, şirket rengi sahnede canlı). Görseller
+            // (Resources/UI/Kurulum) yoksa false döner ve aşağıdaki eski düz görünüm kurulur.
+            if (KsKokKur(root)) { AnaMenuKur(root); return true; }
             var kok = U.El(root, "kurulum-zemin");
             kurSeritler.Add(U.Gecirgen(kok, "kurulum-serit"));
 
@@ -232,6 +236,7 @@ namespace KuryeTycoon
             panoIpucu = null;
             panoAcik = false;
             onizZemin = null;
+            KsSifirla();   // 3D sahne (UiKurulumSahne.cs)
             kurNasilPerde = null;
             kurTestPerde = null;
             kurNasilAcik = false;
@@ -324,6 +329,7 @@ namespace KuryeTycoon
                 }
             }
             OnizlemeYenile();
+            KsYaz();   // 3D sahne: boyanan katmanlar ve tabela (UiKurulumSahne.cs)
 
             // Oyun: zorluk, tür, anlatıcı
             KurSecimBoya(kurZorluk, Array.IndexOf(Difficulty.Levels, setupDifficulty));
@@ -443,11 +449,12 @@ namespace KuryeTycoon
             s.sonAna = primary;
             s.sonIkincil = secondary;
             Color cizgi = U.Okunur(primary);
+            bool satirIci = !ksAktif;   // 3D sahneli ekranda seçili olan sıcak vurguyla (Kurulum3D.uss), şirket rengiyle değil
             for (int i = 0; i < s.ogeler.Count; i++)
             {
                 var l = s.ogeler[i];
-                bool sec = i == secili;
-                l.EnableInClassList("secili", sec);
+                bool sec = i == secili && satirIci;
+                l.EnableInClassList("secili", i == secili);
                 if (sec && s.karo)
                 {
                     l.style.backgroundColor = U.A(primary, 0.2f);
@@ -676,6 +683,8 @@ namespace KuryeTycoon
 
         void NasilKutusuKur(VisualElement ust)
         {
+            // 3D sahneli ekranda yalnız düğme (geri düğmesinin yanında): sahnenin önü kapanmasın
+            if (ksAktif) { U.Dugme(ust, Dil.L("Nasıl oynanır?"), () => kurNasilAcik = true, "ks-nasil"); return; }
             var k = U.El(ust, "kurulum-kutu");
             U.Kalin(k, Dil.L("İLK KEZ Mİ OYNUYORSUN?"), "masa-etiket");
             U.Yazi(k, Dil.L("Dükkanlarla anlaş, kurye al, siparişleri zamanında teslim ettir. Gerisi kısa rehberde."), "kurulum-not");
@@ -790,7 +799,8 @@ namespace KuryeTycoon
         void OnizlemeYenile()
         {
             if (onizZemin == null) return;
-            U.Zemin(onizZemin, primary);
+            // 3D sahneli ekranda kart koyu camdan (Kurulum3D.uss): şirket rengi logoda ve sağdaki rozette, ad krem
+            if (ksAktif) ZeminSil(onizZemin); else U.Zemin(onizZemin, primary);
             U.Zemin(onizLogoDis, secondary);
             U.Zemin(onizLogoIc, primary);
             U.Zemin(onizKurye, secondary);
@@ -799,8 +809,8 @@ namespace KuryeTycoon
             U.Metin(onizHarf, string.IsNullOrEmpty(ad) ? "K" : ad.Substring(0, 1).ToUpper());
             U.Metin(onizAd, ad);
             U.Renk(onizHarf, secondary);
-            U.Renk(onizAd, secondary);
-            U.Renk(onizAlt, secondary);
+            if (ksAktif) { RenkSil(onizAd); RenkSil(onizAlt); }
+            else { U.Renk(onizAd, secondary); U.Renk(onizAlt, secondary); }
         }
 
         // ------------------------------------------------------------------ "Oyun": zorluk, oyun türü, anlatıcı

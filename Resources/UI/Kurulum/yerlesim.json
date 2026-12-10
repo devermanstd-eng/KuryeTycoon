@@ -1,0 +1,32 @@
+{
+  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1).",
+  "surum": 1,
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "hizaX": 0.08,
+  "hizaY": 0.3,
+  "tabela": {
+    "x0": 0.1854,
+    "y0": 0.2072,
+    "x1": 0.4528,
+    "y1": 0.333
+  },
+  "katmanlar": [
+    {
+      "kod": "ana",
+      "renk": 0,
+      "x0": 0.01771,
+      "y0": 0.20278,
+      "x1": 0.49375,
+      "y1": 0.88056
+    },
+    {
+      "kod": "ikincil",
+      "renk": 1,
+      "x0": 0.01562,
+      "y0": 0.21296,
+      "x1": 0.49531,
+      "y1": 0.82778
+    }
+  ]
+}
