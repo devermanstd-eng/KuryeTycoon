@@ -38,6 +38,9 @@ namespace KuryeTycoon
     public class RozetKutusuYerlesim
     {
         public int surum;
+        /// <summary>u206: kutunun renk teması (Blender betiği tam kalite üretimde yazar: klasik, lacivert, zumrut, deri, kurye,
+        /// bordo, fildisi). Pano "rk-tema-&lt;ad&gt;" sınıfını alır; fiyat hapı ve levha yazısı renkleri RozetKutusu.uss'te.</summary>
+        public string tema;
         public int genislik = 1600, yukseklik = 1280;
         public float kapakUcu;
         public RkSahne sahne;
@@ -157,6 +160,9 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYaziTablo = null; rkYaziArandi = false; }
 
+        /// <summary>Kutu temaları (Tools/Blender/rozet_kutusu.py > TEMALAR ile aynı adlar).</summary>
+        static readonly string[] RkTemalar = { "klasik", "lacivert", "zumrut", "deri", "kurye", "bordo", "fildisi" };   // dil:yok
+
         static readonly Icons.Kind[] RozetSimgeleri =
         {
             Icons.Kind.Clock, Icons.Kind.Sun, Icons.Kind.Flag, Icons.Kind.Phone, Icons.Kind.Coins,
@@ -263,6 +269,9 @@ namespace KuryeTycoon
             bool sahneli = sahneDoku != null;
             panoPerde.EnableInClassList("rk-sahneli", sahneli);
             panoPerde.EnableInClassList("rk-koyu", sahneli);
+            // u206: kutunun teması (yerlesim.json > tema): plakaların üstündeki hap ve yazı renkleri temaya uyar
+            string tema = string.IsNullOrEmpty(yer.tema) ? "klasik" : yer.tema.Trim().ToLowerInvariant();   // dil:yok
+            foreach (var t in RkTemalar) panoPerde.EnableInClassList("rk-tema-" + t, t == tema);
             VisualElement sahneEl = null, yazilarEl = null;
             if (sahneli)
             {

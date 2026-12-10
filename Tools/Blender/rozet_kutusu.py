@@ -18,6 +18,12 @@ Ciktilar (saydam zemin, Resources/UI/RozetKutusu/):
                            sicak masa lambasi isik havuzu, kenarlarda fincan, telefon, fatura, kalem, bozuk paralar). Opak, 16:9
                            (yerlesim.json > sahne). Kutu cercevesi sahnede sahne.x0/y0/y1 dikdortgenine oturur; Unity panonun
                            tum alanina "cover" serer ve rozetleri ayni donusumle yerlestirir. Varsayilan calisma bunu da uretir.
+Tema (u206): kutunun renkleri TEMALAR tablosundan: klasik (koyu ceviz, kirmizi kadife, pirinc), lacivert (bal mese, lacivert,
+pirinc), zumrut (siyah lake, zumrut, altin), deri (kahve deri, krem suet, krom), kurye (mat antrasit, turuncu, siyah metal),
+bordo (maun, sarap bordosu, eski pirinc), fildisi (fildisi lake, petrol mavisi, roze altin). Secim: cfg.json "kutu_tema" ya da
+KURYE_KUTU_TEMA. Onizleme: KURYE_KUTU_ONIZLEME=1 (ya da cfg "onizleme": true) butun temalari 960 px, dusuk ornekle
+~/FoxCourier/hud_icons_final/rozet_kutusu/onizleme/<tema>.png ve Tools/Blender/_onizleme/<tema>.png'ye cizer; oyunun dosyalari
+(Resources/UI/RozetKutusu) degismez.
 Ayar: ~/FoxCourier/hud_icons_final/rozet_kutusu/cfg.json (AYAR anahtarlari; ornek: {"kutu_isik": 1.2, "ornek_kutu": 64}).
 Yalniz bir kismi: KURYE_HUD_SADECE=kutu (kutu+sahne) | sahne | rozetler | nesneler | <kod>,<kod> (virgulle).
 Eksenler: x saga, z yukari, on -Y (kamera -Y'den +Y'ye bakar).
@@ -50,7 +56,7 @@ sumen (kabarik kenar, dikis, asinma, temas golgesi) ve cekmece agzi (pirinc cita
 oyunu parasi tarzinda duz pastel kagit (bes deger, bes renk); bozuk paralar oyunun kendi tek metalli jetonlari ("OP" /
 teslimat cantasi kabartmasi; rakam, yildiz, cift metal yok).
 """
-import os, random
+import os, random, re, shutil
 
 _kok = os.environ.get("KURYE_TYCOON_KOK", "")
 _hud = os.path.join(_kok, "Tools", "Blender", "hud_simgeler.py") if _kok else "hud_simgeler.py"
@@ -66,7 +72,10 @@ AYAR = dict(ornek_kutu=160, ornek_sahne=192, ornek_simge=96, simge_px=192, kutu_
             # u196: ekran_isik telefon ekraninin parlakligi; cam_parlama ekrandaki capraz cam yansimasi (0: yok); esya_isik
             # sag alttaki esyalarin dolgu isigi (0: yok); isik_bagla kutunun dolgu isiklari yalniz kutuyu aydinlatsin (4.0+)
             ekran_isik=0.6, cam_parlama=1.0, esya_isik=1.0, isik_bagla=True,
-            temas_golgesi=1.0)   # u203: kutunun sumendeki yumusak temas golgesi (0: yok)
+            temas_golgesi=1.0,
+            # u206: kutu_tema kutunun renk temasi (TEMALAR; KURYE_KUTU_TEMA ortam degiskeni de olur). onizleme: butun temalari
+            # kucuk ve dusuk ornekle cizer (KURYE_KUTU_ONIZLEME=1), oyunun dosyalarina dokunmaz
+            kutu_tema='klasik', onizleme=False, onizleme_ornek=40, onizleme_en=960)   # u203: kutunun sumendeki yumusak temas golgesi (0: yok)
 
 # Derinlikler (kamera -Y'de; buyuk y = uzak). Kadife tepsi yuzeyi y = 0.
 Y_ON = -0.35          # govdenin on (ust) cercevesi
@@ -306,13 +315,13 @@ def metal(renk, puruz=0.28, firca='Y', asinma=1.0):
     return m
 
 
-def pirinc_plaka():
+def pirinc_plaka(renk='#B8913F'):
     """u190b: fiyat / levha plakasi. Tam metal ayna gibi lamba yansitiyordu; yari metal saten. u192: yatay fircalanmis,
     kenarlari asinmis pirinc (metalik 0.7, puruz 0.42: yansima dagilir, butun plakalar ayni tonda kalir)."""
-    k = ('plaka',)
+    k = ('plaka', renk)
     if k in _MATS:
         return _MATS[k]
-    m, nt, b, col = _yeni_mat("Rk_plaka", '#B8913F')
+    m, nt, b, col = _yeni_mat("Rk_plaka", renk)
     b.inputs["Roughness"].default_value = 0.42
     set_in(b, ("Metallic",), 0.7)
     set_in(b, ("Specular IOR Level", "Specular"), 0.35)
@@ -345,7 +354,12 @@ def kadife(renk, puruz=0.92):
     set_in(b, ("Specular IOR Level", "Specular"), 0.12)
     set_in(b, ("Sheen Weight", "Sheen"), 1.0)
     set_in(b, ("Sheen Roughness",), 0.32)
-    set_in(b, ("Sheen Tint",), (1.0, 0.70, 0.74, 1.0))   # 4.x'te renk; 3.x'te sayi (set_in hatayi yutar)
+    # 4.x'te renk; 3.x'te sayi (set_in hatayi yutar). u206: kirmizi kadifede eski pembe parlama; baska renklerde kendi acik tonu
+    if col[0] >= col[1] and col[0] >= col[2]:
+        set_in(b, ("Sheen Tint",), (1.0, 0.70, 0.74, 1.0))
+    else:
+        en_ = max(col) or 1.0
+        set_in(b, ("Sheen Tint",), (min(1.0, 0.45 + 0.55 * col[0] / en_), min(1.0, 0.45 + 0.55 * col[1] / en_), min(1.0, 0.45 + 0.55 * col[2] / en_), 1.0))
     try:
         v = _koord(nt, (1.0, 1.0, 1.0))
         ezik = _aralik(nt, _gurultu(nt, v, 2.6, 5.0, 0.62, 0.6), 0.3, 0.7, 0.0, 1.0)
@@ -966,6 +980,110 @@ NESNELER = {"sermaye": ns_sermaye, "taninmis_marka": ns_taninmis_marka, "kurye_a
             "pazarlik_gucu": ns_pazarlik_gucu, "deneyimli_yonetim": ns_deneyimli_yonetim, "hazir_sistemler": ns_hazir_sistemler}
 
 
+# ------------------------------------------------------------------ u206: kutu temalari
+# Kutunun renkleri tek tablodan. govde / ic: ('ahsap', koyu, acik, puruz, cila) | ('lake', renk) | ('deri', renk, puruz) |
+# ('mat', renk). kadife: ic doseme (tepsi, kapak, cekmece tabani) ve koyusu (yuva cukuru, kapitone dugmeler). metal: kosebent,
+# mentese, cita, yuva halkasi; metal_koyu: vida, plaka cercevesi; plaka: fiyat / levha plakalari. sumen: kutunun altindaki
+# deri altlik ve kenar bandi. Arayuzdeki fiyat hapi ve levha yazisi renkleri RozetKutusu.uss'te ".rk-tema-<ad>" kurallarinda;
+# tam kalite uretimde tema adi yerlesim.json > tema'ya yazilir, UiRozetPanosu.cs o sinifi ekler.
+TEMALAR = {
+    # koyu ceviz + kirmizi kadife + pirinc (u190'dan beri)
+    "klasik": dict(govde=('ahsap', '#2E170C', '#5E3219', 0.40, 0.45), ic=('ahsap', '#1E0F07', '#3C2010', 0.5, 0.2),
+                   kadife='#6A1426', kadife_koyu='#3E0A16', metal='#D6AE5C', metal_puruz=0.26, metal_koyu='#8E6C2E',
+                   plaka='#B8913F', sumen='#1F382B', sumen_bant='#1A3024'),
+    # bal rengi mese + lacivert kadife + pirinc; konyak deri altlik
+    "lacivert": dict(govde=('ahsap', '#8A5A2B', '#C99A5B', 0.42, 0.40), ic=('ahsap', '#5E3B1C', '#8E6234', 0.5, 0.2),
+                     kadife='#14254F', kadife_koyu='#0B1530', metal='#D6AE5C', metal_puruz=0.26, metal_koyu='#8E6C2E',
+                     plaka='#B8913F', sumen='#5A3620', sumen_bant='#4A2C1A'),
+    # siyah piyano lakesi + zumrut kadife + altin; siyah deri altlik
+    "zumrut": dict(govde=('lake', '#0A0A0C'), ic=('mat', '#111214'),
+                   kadife='#0C5A3C', kadife_koyu='#06301F', metal='#E6BE55', metal_puruz=0.22, metal_koyu='#9A7A2E',
+                   plaka='#C9A548', sumen='#15171A', sumen_bant='#101113'),
+    # koyu kahve deri kapli, dikisli + krem suet + krom; arduvaz altlik
+    "deri": dict(govde=('deri', '#3A2416', 0.50), ic=('ahsap', '#2A1A10', '#4A2E1C', 0.5, 0.2),
+                 kadife='#CDBE9E', kadife_koyu='#A8987A', metal='#C9CED6', metal_puruz=0.20, metal_koyu='#8A9099',
+                 plaka='#B4BAC3', sumen='#2B3138', sumen_bant='#22272D', dikis='#CDBB8C'),
+    # oyunun kimligi: mat antrasit + turuncu kadife + mat siyah metal; siyah altlik
+    "kurye": dict(govde=('mat', '#2A2C31'), ic=('mat', '#1C1D21'),
+                  kadife='#D9641A', kadife_koyu='#8E3C0C', metal='#2B2C30', metal_puruz=0.45, metal_koyu='#17181B',
+                  plaka='#1F2023', sumen='#1A1B1E', sumen_bant='#141518'),
+    # maun + sarap bordosu + eskitilmis pirinc; koyu yesil altlik
+    "bordo": dict(govde=('ahsap', '#3A1208', '#7A2E18', 0.38, 0.55), ic=('ahsap', '#220A05', '#48180C', 0.5, 0.2),
+                  kadife='#4E0C24', kadife_koyu='#2C0612', metal='#A8843E', metal_puruz=0.38, metal_koyu='#6A5226',
+                  plaka='#9A7B3C', sumen='#1C3327', sumen_bant='#16291F'),
+    # fildisi lake + petrol mavisi kadife + roze altin; vizon altlik
+    "fildisi": dict(govde=('lake', '#E4DCCB'), ic=('mat', '#CFC6B4'),
+                    kadife='#1F5A66', kadife_koyu='#113840', metal='#D9A07A', metal_puruz=0.24, metal_koyu='#9A6A4C',
+                    plaka='#C4906C', sumen='#5A4A3A', sumen_bant='#4A3C2E'),
+}
+TEMA = dict(TEMALAR["klasik"])
+
+
+def tema_sec(ad):
+    """Etkin temayi kur (bilinmeyen ad: klasik). Etkin adi dondurur."""
+    if ad not in TEMALAR:
+        log("UYARI: bilinmeyen kutu temasi '%s'; klasik kullaniliyor. Temalar: %s" % (ad, ", ".join(TEMALAR)))
+        ad = "klasik"
+    TEMA.clear()
+    TEMA.update(TEMALAR[ad])
+    return ad
+
+
+def lake(renk, puruz=0.2):
+    """Piyano lakesi: duz renk, ayna gibi kalin cila (hafif portakal kabugu dalgasi), kenarlarda incecik acilma."""
+    k = ('lake', renk, puruz)
+    if k in _MATS:
+        return _MATS[k]
+    m, nt, b, col = _yeni_mat("Rk_lake", renk)
+    b.inputs["Roughness"].default_value = puruz
+    set_in(b, ("Specular IOR Level", "Specular"), 0.5)
+    set_in(b, ("Coat Weight", "Clearcoat"), 1.0)
+    set_in(b, ("Coat Roughness", "Clearcoat Roughness"), 0.035)
+    try:
+        v = _koord(nt, (1.0, 1.0, 1.0))
+        kenar, oyuk = _asinma(nt, b, col, puruz, 0.5)
+        acik = (min(1.0, col[0] * 1.3 + 0.03), min(1.0, col[1] * 1.3 + 0.03), min(1.0, col[2] * 1.3 + 0.03))
+        _bag(nt, _karistir(nt, kenar, col, acik), b.inputs["Base Color"])
+        _kabartma(nt, b, _gurultu(nt, v, 22.0, 2.0, 0.5), 0.012, 0.01, kaplama_da=True)
+    except Exception as e:
+        log("lake dokusu kurulamadi (duz):", e)
+    _MATS[k] = m
+    return m
+
+
+def mat_boya(renk, puruz=0.58):
+    """Mat toz boya (antrasit govde, cekmece ici): cilasiz, ince kumlu doku, hafif ton farki, kenarlarda acilma."""
+    k = ('mat_boya', renk, puruz)
+    if k in _MATS:
+        return _MATS[k]
+    m, nt, b, col = _yeni_mat("Rk_mat_boya", renk)
+    b.inputs["Roughness"].default_value = puruz
+    set_in(b, ("Specular IOR Level", "Specular"), 0.35)
+    try:
+        v = _koord(nt, (1.0, 1.0, 1.0))
+        renk_s = _karistir(nt, _aralik(nt, _gurultu(nt, v, 3.0, 3.0, 0.5), 0.3, 0.7, 0.0, 1.0), _ton(col, 0.9), _ton(col, 1.08))
+        kenar, oyuk = _asinma(nt, b, col, puruz, 0.7)
+        acik = (min(1.0, col[0] * 1.6 + 0.04), min(1.0, col[1] * 1.6 + 0.04), min(1.0, col[2] * 1.6 + 0.04))
+        _bag(nt, _karistir(nt, kenar, renk_s, acik), b.inputs["Base Color"])
+        _kabartma(nt, b, _gurultu(nt, v, 180.0, 1.0, 0.5), 0.03, 0.004)
+    except Exception as e:
+        log("mat boya dokusu kurulamadi (duz):", e)
+    _MATS[k] = m
+    return m
+
+
+def govde_mat(yon='X', ic=False):
+    """Etkin temanin govde (ic=True: cekmece ici, bolmeler) malzemesi. yon: ahsapta damarin uzandigi eksen."""
+    t = TEMA['ic' if ic else 'govde']
+    if t[0] == 'ahsap':
+        return ahsap(t[1], t[2], t[3], yon, 1.0, t[4])
+    if t[0] == 'lake':
+        return lake(t[1])
+    if t[0] == 'deri':
+        return sumen_deri(t[1], t[2])
+    return mat_boya(t[1])
+
+
 # ------------------------------------------------------------------ kutu
 def etiket_plakasi(u, v, y_on, w, h, mat, kenar, vida=True):
     """Pirinc fiyat / ad plakasi; on yuzu y_on'da, resimde (u, v) merkezli w x h (oran). u192: iki ucunda vida basi
@@ -990,13 +1108,13 @@ def kutu_ciz():
     Lk, Lt, Lc = YER['kutu'], YER['tepsi'], YER['cekmece']
     eb = YER['etiketBoy']
     # u192: ahsap damari parcanin uzun ekseninde (yatay cubuk X, dikey cubuk Z); koyu ahsap (cekmece ici, bolmeler) daha mat
-    AH = {'X': ahsap(yon='X'), 'Z': ahsap(yon='Z')}
-    AHK = {'X': ahsap('#1E0F07', '#3C2010', 0.5, 'X', 1.0, 0.2), 'Z': ahsap('#1E0F07', '#3C2010', 0.5, 'Z', 1.0, 0.2),
-           'Y': ahsap('#1E0F07', '#3C2010', 0.5, 'Y', 1.0, 0.2)}
+    # u206: renkler etkin temadan (TEMALAR; klasik: koyu ceviz, kirmizi kadife, pirinc)
+    AH = {'X': govde_mat('X'), 'Z': govde_mat('Z')}
+    AHK = {'X': govde_mat('X', True), 'Z': govde_mat('Z', True), 'Y': govde_mat('Y', True)}
     ah, ahk = AH['X'], AHK['X']
-    kd, kdk = kadife('#6A1426'), kadife('#3E0A16')
-    pr, prk = metal('#D6AE5C', 0.26, 'X'), metal('#8E6C2E', 0.36, 'X')
-    plk = pirinc_plaka()   # u190b: fiyat ve levha plakalari: saten pirinc (ayna gibi isik yansitmasin, hepsi esit parlak)
+    kd, kdk = kadife(TEMA['kadife']), kadife(TEMA['kadife_koyu'])
+    pr, prk = metal(TEMA['metal'], TEMA['metal_puruz'], 'X'), metal(TEMA['metal_koyu'], TEMA['metal_puruz'] + 0.10, 'X')
+    plk = pirinc_plaka(TEMA['plaka'])   # u190b: fiyat ve levha plakalari: saten (ayna gibi isik yansitmasin, hepsi esit parlak)
 
     def cubuk(x0, x1, z0, z1, mat=None, y0=Y_ON, y1=Y_ARKA, bevel=0.05, koyu=False):
         if mat is None:   # damar yonu: en uzun kenar
@@ -1015,6 +1133,19 @@ def kutu_ciz():
     cubuk(X0, X1, Z0, Zi0)
     cubuk(X0, Xi0, Zi0, Zi1)
     cubuk(Xi1, X1, Zi0, Zi1)
+    if TEMA.get('dikis'):   # u206: deri kapli govde: ust cercevenin dis ve ic kenarinda dikis (tek tek ilmekler)
+        ilmek = []
+        boy, ara, en = 0.060, 0.032, 0.010
+        for x0, x1, z0, z1 in ((X0 + 0.06, X1 - 0.06, Z0 + 0.06, Z1 - 0.06), (Xi0 - 0.055, Xi1 + 0.055, Zi0 - 0.055, Zi1 + 0.055)):
+            x = x0 + 0.26
+            while x + boy < x1 - 0.26:
+                ilmek += [(x, z0 - en / 2, x + boy, z0 + en / 2), (x, z1 - en / 2, x + boy, z1 + en / 2)]
+                x += boy + ara
+            z = z0 + 0.26
+            while z + boy < z1 - 0.26:
+                ilmek += [(x0 - en / 2, z, x0 + en / 2, z + boy), (x1 - en / 2, z, x1 + en / 2, z + boy)]
+                z += boy + ara
+        altta((0.0, Y_ON - 0.0015, 0.0), (math.pi / 2, 0.0, 0.0), lambda: duz_kareler(ilmek, plastik(TEMA['dikis'], 0.7), 0.0, name="KutuDikis"))
     # kadife tepsi
     box((Xi1 - Xi0 + 0.12, 0.30, Zi1 - Zi0 + 0.12), kd, ((Xi0 + Xi1) / 2, Y_KADIFE + 0.15, (Zi0 + Zi1) / 2), bevel=0.02)
     # çerçevenin iç kenarında ince pirinç çıta, dış köşelerde pirinç köşebent
@@ -1996,7 +2127,7 @@ def sumen_ciz(W, H, golgeler):
     bandi, bandin sirtinda dikis olugu ve tek tek ilmekler (acik renk iplik), kose ve kenarlarda asinma; ince taneli
     deri (sumen_deri). Ortada kutunun ve cekmecenin oturdugu yerde yumusak temas golgesi. golgeler: dunya XZ'sinde ayak
     izleri [(cx, cz, yx, yy), ...]."""
-    koyu, bant_m = sumen_deri('#1F382B'), sumen_deri('#1A3024', 0.42)
+    koyu, bant_m = sumen_deri(TEMA['sumen']), sumen_deri(TEMA['sumen_bant'], 0.42)
     T, bw, bh = 0.035, 0.11, 0.012                # taban kalinligi, bant eni, bant kabarikligi
     box((W, H, T), koyu, (0, 0, T / 2), bevel=0.012, seg=3)
     for w, h, x, y in ((W, bw, 0, H / 2 - bw / 2), (W, bw, 0, -H / 2 + bw / 2), (bw, H - 2 * bw + 0.02, -W / 2 + bw / 2, 0), (bw, H - 2 * bw + 0.02, W / 2 - bw / 2, 0)):
@@ -2212,6 +2343,25 @@ def simge_isiklari():
             add_area("Rk_Top", (0.0, -0.35, 4.3), 70 * k, 3.5)]
 
 
+def tema_yaz(ad):
+    """Tam kalite uretimden sonra etkin temanin adini yerlesim.json > tema'ya yazar (yalniz o alan; dosyanin gerisi aynen
+    kalir). UiRozetPanosu.cs panoya "rk-tema-<ad>" sinifini ekler, RozetKutusu.uss fiyat hapi / levha renklerini uydurur."""
+    try:
+        with open(YERLESIM_YOLU, encoding="utf-8") as fh:
+            metin = fh.read()
+        yeni, n = re.subn(r'("tema"\s*:\s*")[^"]*(")', lambda m: m.group(1) + ad + m.group(2), metin, count=1)
+        if n == 0:
+            yeni, n = re.subn(r'("surum"\s*:\s*\d+\s*,)', lambda m: m.group(1) + '\n  "tema": "%s",' % ad, metin, count=1)
+        if n and yeni != metin:
+            with open(YERLESIM_YOLU, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(yeni)
+            log("yerlesim.json > tema:", ad)
+        elif not n:
+            log("UYARI: yerlesim.json'a tema yazilamadi (surum alani yok)")
+    except Exception as e:
+        log("UYARI: yerlesim.json'a tema yazilamadi:", e)
+
+
 def ana():
     global SC, ROOT, K, D, ORAN
     ayar_oku()
@@ -2220,6 +2370,16 @@ def ana():
     with open(YERLESIM_YOLU, encoding="utf-8") as fh:
         YER.update(json.load(fh))
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
+    # u206: kutu temasi ve tema onizlemeleri
+    tema_adi = (os.environ.get("KURYE_KUTU_TEMA", "").strip() or str(AYAR.get('kutu_tema') or "klasik")).lower()
+    onizleme = bool(AYAR.get('onizleme')) or os.environ.get("KURYE_KUTU_ONIZLEME", "").strip().lower() not in ("", "0", "false", "hayir")
+    oniz_klasor = os.path.join(OUT_DIR, "onizleme")
+    oniz_kopya = os.path.join(_kok, "Tools", "Blender", "_onizleme") if _kok else None
+    if onizleme:   # butun temalar, kucuk ve dusuk ornekli; oyunun dosyalari degismez
+        isler = [(ad, os.path.join(oniz_klasor, ad + ".png")) for ad in TEMALAR]
+        os.makedirs(oniz_klasor, exist_ok=True)
+    else:
+        isler = [(tema_adi, None)]
 
     def istendi(ad, grup):
         return not secim or ad in secim or grup in secim
@@ -2284,7 +2444,11 @@ def ana():
         # 1) kutu ve sahne (perspektif kamera, tepsiye dik). Ayni sahne, ayni isik: kutu.png masa gizli ve saydam (eski görünüm /
         #    yedek), sahne.png masa, altlik ve esyalarla, kutu masaya oturmus (u190b).
         kutu_iste, sahne_iste = istendi("kutu", "kutu"), istendi("sahne", "kutu")
-        if kutu_iste or sahne_iste:
+        if onizleme:
+            kutu_iste, sahne_iste = False, True
+        for is_tema, oniz_yol in (isler if (kutu_iste or sahne_iste) else []):
+            etkin_tema = tema_sec(is_tema)
+            log("kutu temasi:", etkin_tema, "(onizleme)" if oniz_yol else "")
             t1 = time.time()
             ROOT = None
             cd.type = 'PERSP'
@@ -2322,11 +2486,22 @@ def ana():
                         pass
                     SC.view_settings.exposure = AYAR['sahne_pozlama']
                     cd.lens, cd.shift_x, cd.shift_y = S['lens'], S['shx'], S['shy']
-                    yol = os.path.join(CIKTI, "sahne.png")
-                    ciz(yol, S['Sw'], S['Sh'], AYAR['ornek_sahne'])
-                    yazilari_kaydet(S)   # u199: dile gore degisen yazilarin yeri (Unity bindirir)
-                    mb = os.path.getsize(yol) / 1048576.0
-                    log("sahne.png %.1f MB" % mb + ("  UYARI: 10 MB'tan buyuk, cfg.json'da sahne boyunu kucult" if mb > 10 else ""))
+                    if oniz_yol:   # u206: tema onizlemesi (yazilar Unity'den bindirildigi icin burada yok)
+                        en = int(AYAR['onizleme_en'])
+                        ciz(oniz_yol, en, int(round(en * S['Sh'] / float(S['Sw']))), int(AYAR['onizleme_ornek']))
+                        if oniz_kopya:
+                            try:
+                                os.makedirs(oniz_kopya, exist_ok=True)
+                                shutil.copyfile(oniz_yol, os.path.join(oniz_kopya, etkin_tema + ".png"))
+                            except Exception as e:
+                                log("onizleme kopyalanamadi:", e)
+                    else:
+                        yol = os.path.join(CIKTI, "sahne.png")
+                        ciz(yol, S['Sw'], S['Sh'], AYAR['ornek_sahne'])
+                        yazilari_kaydet(S)   # u199: dile gore degisen yazilarin yeri (Unity bindirir)
+                        tema_yaz(etkin_tema)   # u206: arayuz renkleri temaya uysun (yerlesim.json > tema)
+                        mb = os.path.getsize(yol) / 1048576.0
+                        log("sahne.png %.1f MB" % mb + ("  UYARI: 10 MB'tan buyuk, cfg.json'da sahne boyunu kucult" if mb > 10 else ""))
                     r.film_transparent = True
                     r.image_settings.color_mode = 'RGBA'
                     SC.view_settings.exposure = AYAR['pozlama']
@@ -2354,7 +2529,7 @@ def ana():
         isiklar = simge_isiklari()
         px = int(AYAR['simge_px'])
         for kod, fn in ROZETLER.items():
-            if not istendi(kod, "rozetler"):
+            if onizleme or not istendi(kod, "rozetler"):
                 continue
             t1 = time.time()
             try:
@@ -2373,7 +2548,7 @@ def ana():
             clear_icon()
             ekstra_temizle()
         for kod, fn in NESNELER.items():
-            if not istendi(kod, "nesneler"):
+            if onizleme or not istendi(kod, "nesneler"):
                 continue
             t1 = time.time()
             try:
@@ -2421,7 +2596,7 @@ def ana():
                 bpy.data.cameras.remove(c)
         except Exception as e:
             log("temizlik:", e)
-        log("ROZET KUTUSU BITTI ->", CIKTI)
+        log("ROZET KUTUSU BITTI ->", (oniz_klasor + (" ve " + oniz_kopya if oniz_kopya else "")) if onizleme else CIKTI)
 
 
 try:

@@ -21,3 +21,7 @@ Resources/SehirPaketi/Agaclar/*_atolye_*.prefab
 Resources/SehirPaketi/Agaclar/*_atolye_*.prefab.meta
 Resources/SehirPaketi/Donatilar/*_atolye_*.prefab
 Resources/SehirPaketi/Donatilar/*_atolye_*.prefab.meta
+
+# Rozet kutusu tema önizlemeleri (Kurye Tycoon > Blender > Rozet kutusu tema önizlemeleri): karşılaştırma için, depoya girmez
+Tools/Blender/_onizleme/
+Tools/Blender/_onizleme.meta
