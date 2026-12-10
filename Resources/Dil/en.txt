@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Level {0} / {1}
 Ödül duvarı	Award wall
 Ödül duvarı · {0}. yuva	Award wall · slot {0}
 ödül duvarı	award wall
+Dil	Language
+Boş yuva	Empty slot
++ Yeni şirket kur	+ Start a new company

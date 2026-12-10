@@ -256,10 +256,22 @@ namespace KuryeTycoon
             public Label yazi;
             public Func<bool> oku;
             public Action<bool> yaz;
+            /// <summary>u196: renk satır içi değil; işaretliyken kutu yalnız "secili" sınıfını alır (Yazici.SinifliSecim, giriş ekranı Ayarlar).</summary>
+            public bool sinifli;
             public void Yenile()
             {
                 bool v = oku();
                 Goster(isaret, v);
+                if (sinifli)
+                {
+                    kutu.EnableInClassList("secili", v);
+                    if (kutu.style.backgroundColor.keyword != StyleKeyword.Null)
+                    {
+                        kutu.style.backgroundColor = StyleKeyword.Null;
+                        kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor = StyleKeyword.Null;
+                    }
+                    return;
+                }
                 Zemin(kutu, v ? UITheme.Accent : new Color(0, 0, 0, 0));
                 kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor =
                     v ? UITheme.Accent : Ton(0.4f);

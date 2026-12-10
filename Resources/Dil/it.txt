@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Livello {0} / {1}
 Ödül duvarı	Muro dei premi
 Ödül duvarı · {0}. yuva	Muro dei premi · slot {0}
 ödül duvarı	muro dei premi
+Dil	Lingua
+Boş yuva	Slot vuoto
++ Yeni şirket kur	+ Fonda una nuova azienda

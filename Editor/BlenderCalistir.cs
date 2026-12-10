@@ -87,8 +87,9 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]
         static void RozetKutusu() => Calistir("rozet_kutusu.py", null);
 
-        /// <summary>u192: "Order Please" giriş ekranı: Tools/Blender/ana_menu.py → Resources/UI/AnaMenu/logo.png (saydam 3D logo) ve
-        /// arka.png (1920×1080 akşamüstü sokak). UiAnaMenu.cs ve yükleme ekranı bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
+        /// <summary>u192: "Order Please" giriş ekranı: Tools/Blender/ana_menu.py → Resources/UI/AnaMenu/logo.png (saydam 3D logo),
+        /// arka.png (2048×1152 akşamüstü sokak) ve u196'dan beri arka_bulanik.png (1024×576; Kayıtlı oyunlar ve Ayarlar'ın arka planı).
+        /// UiAnaMenu.cs ve yükleme ekranı bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Ana menü görsellerini üret (logo ve arka plan)")]
         static void AnaMenu() => Calistir("ana_menu.py", null);
 

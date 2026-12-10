@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Nivel {0} / {1}
 Ödül duvarı	Muro de premios
 Ödül duvarı · {0}. yuva	Muro de premios · ranura {0}
 ödül duvarı	muro de premios
+Dil	Idioma
+Boş yuva	Ranura vacía
++ Yeni şirket kur	+ Fundar una empresa

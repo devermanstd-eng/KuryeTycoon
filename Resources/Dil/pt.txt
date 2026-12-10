@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Nível {0} / {1}
 Ödül duvarı	Mural de prêmios
 Ödül duvarı · {0}. yuva	Mural de prêmios · espaço {0}
 ödül duvarı	mural de prêmios
+Dil	Idioma
+Boş yuva	Espaço vazio
++ Yeni şirket kur	+ Fundar nova empresa

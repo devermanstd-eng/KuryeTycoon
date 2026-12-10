@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Poziom {0} / {1}
 Ödül duvarı	Ściana nagród
 Ödül duvarı · {0}. yuva	Ściana nagród · slot {0}
 ödül duvarı	ściana nagród
+Dil	Język
+Boş yuva	Pusty slot
++ Yeni şirket kur	+ Załóż nową firmę

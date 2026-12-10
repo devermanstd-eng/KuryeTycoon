@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	레벨 {0} / {1}
 Ödül duvarı	수상의 벽
 Ödül duvarı · {0}. yuva	수상의 벽 · 슬롯 {0}
 ödül duvarı	수상의 벽
+Dil	언어
+Boş yuva	빈 슬롯
++ Yeni şirket kur	+ 새 회사 설립

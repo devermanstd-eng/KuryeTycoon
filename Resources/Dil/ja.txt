@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	レベル {0} / {1}
 Ödül duvarı	表彰の壁
 Ödül duvarı · {0}. yuva	表彰の壁 · スロット {0}
 ödül duvarı	表彰の壁
+Dil	言語
+Boş yuva	空きスロット
++ Yeni şirket kur	＋新しい会社を作る
