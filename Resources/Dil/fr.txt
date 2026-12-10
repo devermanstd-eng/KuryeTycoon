@@ -6759,3 +6759,9 @@ Tarih	Date
 Son ödeme	Échéance
 Birim fiyat	Prix unitaire
 Teşekkür ederiz!	Merci !
+Pedalı çevir	Faire tourner les pédales
+Zili çal	Sonner la sonnette
+Montu salla	Balancer la veste
+Lambayı aç / kapat	Allumer / éteindre la lampe
+Dizüstünü aç / kapat	Réveiller / mettre en veille le portable
+Saati kur	Remonter l'horloge

@@ -6759,3 +6759,9 @@ Tarih	날짜
 Son ödeme	납부 기한
 Birim fiyat	단가
 Teşekkür ederiz!	감사합니다!
+Pedalı çevir	페달 돌리기
+Zili çal	벨 울리기
+Montu salla	재킷 흔들기
+Lambayı aç / kapat	램프 켜기 / 끄기
+Dizüstünü aç / kapat	노트북 깨우기 / 잠자기
+Saati kur	시계 태엽 감기

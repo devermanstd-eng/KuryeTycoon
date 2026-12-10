@@ -107,6 +107,19 @@ namespace KuryeTycoon
             k.PlayOneShot(clips[i], BaseVolume[i] * Volume);
         }
 
+        /// <summary>
+        /// Listede olmayan (koddan sentezlenmiş) bir klibi efekt kanalından çalar: efekt ses düzeyine ve aç / kapa ayarına uyar.
+        /// Kurulum sahnesinin etkileşim sesleri (UiKurulumEtkilesim.cs > KurulumSesleri) buradan çalınır.
+        /// </summary>
+        public static void PlayKlip(AudioClip klip, float ses = 1f, float perde = 1f)
+        {
+            if (klip == null || I == null || !Enabled || I.kaynaklar[0] == null) return;
+            var k = I.kaynaklar[I.siradaki];
+            I.siradaki = (I.siradaki + 1) % KaynakSayisi;
+            k.pitch = perde;
+            k.PlayOneShot(klip, Mathf.Clamp01(ses) * Volume);
+        }
+
         // ---------------------------------------------------------------- arayüz bağlantısı
 
         /// <summary>U.Tikla ile tıklanır yapılan elemanların (kart, satır, onay kutusu) sınıfı: tıklama sesi bunlarda da çalar.</summary>

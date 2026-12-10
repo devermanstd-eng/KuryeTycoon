@@ -6759,3 +6759,9 @@ Tarih	Fecha
 Son ödeme	Vencimiento
 Birim fiyat	Precio unitario
 Teşekkür ederiz!	¡Gracias!
+Pedalı çevir	Girar los pedales
+Zili çal	Tocar el timbre
+Montu salla	Balancear la chaqueta
+Lambayı aç / kapat	Encender / apagar la lámpara
+Dizüstünü aç / kapat	Activar / suspender el portátil
+Saati kur	Dar cuerda al reloj

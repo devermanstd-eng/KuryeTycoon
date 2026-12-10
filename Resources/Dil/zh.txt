@@ -6759,3 +6759,9 @@ Tarih	日期
 Son ödeme	付款期限
 Birim fiyat	单价
 Teşekkür ederiz!	谢谢惠顾！
+Pedalı çevir	转动踏板
+Zili çal	按响车铃
+Montu salla	晃动夹克
+Lambayı aç / kapat	开 / 关台灯
+Dizüstünü aç / kapat	唤醒 / 休眠笔记本
+Saati kur	给时钟上弦

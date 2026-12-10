@@ -6759,3 +6759,9 @@ Tarih	日付
 Son ödeme	支払期限
 Birim fiyat	単価
 Teşekkür ederiz!	ありがとうございました！
+Pedalı çevir	ペダルを回す
+Zili çal	ベルを鳴らす
+Montu salla	ジャケットを揺らす
+Lambayı aç / kapat	ランプをオン / オフ
+Dizüstünü aç / kapat	ノートPCを起動 / スリープ
+Saati kur	時計を巻く

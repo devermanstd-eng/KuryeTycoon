@@ -6759,3 +6759,9 @@ Tarih	Дата
 Son ödeme	Срок оплаты
 Birim fiyat	Цена за ед.
 Teşekkür ederiz!	Спасибо!
+Pedalı çevir	Крутить педали
+Zili çal	Позвонить в звонок
+Montu salla	Качнуть куртку
+Lambayı aç / kapat	Включить / выключить лампу
+Dizüstünü aç / kapat	Разбудить / усыпить ноутбук
+Saati kur	Завести часы

@@ -6759,3 +6759,9 @@ Tarih	Data
 Son ödeme	Scadenza
 Birim fiyat	Prezzo unitario
 Teşekkür ederiz!	Grazie!
+Pedalı çevir	Gira i pedali
+Zili çal	Suona il campanello
+Montu salla	Fai oscillare la giacca
+Lambayı aç / kapat	Accendi / spegni la lampada
+Dizüstünü aç / kapat	Riattiva / sospendi il portatile
+Saati kur	Carica l'orologio

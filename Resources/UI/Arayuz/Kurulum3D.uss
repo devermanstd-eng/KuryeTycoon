@@ -269,3 +269,78 @@
 }
 .kurulum-zemin.ks-kok Button.dg.kurulum-dg.kurulum-basla:hover { scale: 1.02 1.02; }
 .kurulum-zemin.ks-kok Button.dg.kurulum-dg.kurulum-basla:active { border-bottom-width: 3px; scale: 0.98 0.98; }
+
+/* ---------------------------------------------------------------- etkileşimler (UiKurulumEtkilesim.cs)
+   Sahnedeki tıklanabilir nesneler: görünmez sıcak nokta (üstüne gelince yumuşak sıcak parıltı ve kısa ipucu), kare yamaları
+   (yer ve resim koddan), saat ibreleri ve güneş hüzmesindeki toz taneleri. Hepsi tuvalin içinde, formun altında. */
+.ke-yama {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ke-sicak {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+}
+.ke-parilti {
+    position: absolute;
+    left: -22%;
+    right: -22%;
+    top: -22%;
+    bottom: -22%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.ke-sicak.ust > .ke-parilti { opacity: 0.42; }
+.ke-sicak:active > .ke-parilti { opacity: 0.7; }
+.kurulum-zemin.ks-kok .ke-sicak > .ke-ipucu {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 4px;
+    padding: 3px 9px 4px 9px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    background-color: rgba(18, 12, 9, 0.88);
+    color: rgb(250, 238, 214);
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.kurulum-zemin.ks-kok .ke-sicak.ust > .ke-ipucu { opacity: 1; }
+/* saat: kadranın üstünde arayüzün çizdiği ibreler (alt ucundan döner) */
+.ke-kadran { position: absolute; }
+.ke-ibre {
+    position: absolute;
+    bottom: 50%;
+    transform-origin: 50% 100%;
+    background-color: rgb(24, 25, 28);
+    border-radius: 2px;
+}
+.ke-ibre.akrep { left: 47.6%; width: 4.8%; height: 27%; }
+.ke-ibre.yelkovan { left: 48.4%; width: 3.2%; height: 41%; }
+.ke-ibre-gobek {
+    position: absolute;
+    left: 46%;
+    top: 46%;
+    width: 8%;
+    height: 8%;
+    border-radius: 50%;
+    background-color: rgb(176, 150, 92);
+}
+/* toz taneleri (yeri ve saydamlığı koddan, her kare) */
+.ke-toz { position: absolute; overflow: hidden; }
+.ke-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(255, 232, 190);
+    opacity: 0;
+}

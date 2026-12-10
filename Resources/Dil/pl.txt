@@ -6759,3 +6759,9 @@ Tarih	Data
 Son ödeme	Termin płatności
 Birim fiyat	Cena jedn.
 Teşekkür ederiz!	Dziękujemy!
+Pedalı çevir	Zakręć pedałami
+Zili çal	Zadzwoń dzwonkiem
+Montu salla	Rozkołysz kurtkę
+Lambayı aç / kapat	Włącz / wyłącz lampę
+Dizüstünü aç / kapat	Wybudź / uśpij laptopa
+Saati kur	Nakręć zegar

@@ -6759,3 +6759,9 @@ Tarih	التاريخ
 Son ödeme	تاريخ الاستحقاق
 Birim fiyat	سعر الوحدة
 Teşekkür ederiz!	شكرًا لكم!
+Pedalı çevir	أدر الدواسات
+Zili çal	اقرع الجرس
+Montu salla	هزّ السترة
+Lambayı aç / kapat	تشغيل / إطفاء المصباح
+Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
+Saati kur	املأ الساعة
