@@ -6750,3 +6750,5 @@ Adet	수량
 Ara toplam	소계
 KDV	부가세
 Afiyet olsun!	맛있게 드세요!
+Ana menüde hareketli 3D sahne	메인 메뉴의 움직이는 3D 장면
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	끄거나 그래픽 품질이 낮음일 때는 메인 메뉴에 정지 이미지가 표시됩니다.

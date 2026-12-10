@@ -6750,3 +6750,5 @@ Adet	Cant.
 Ara toplam	Subtotal
 KDV	IVA
 Afiyet olsun!	¡Buen provecho!
+Ana menüde hareketli 3D sahne	Escena 3D animada en el menú principal
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Si está desactivada o la calidad gráfica es Baja, el menú principal muestra una imagen fija.

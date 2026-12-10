@@ -31,6 +31,10 @@ namespace KuryeTycoon
     ///    Kontroller aynı Yazici çağrıları (AyarBolumu); görünümleri AnaMenu.uss'te ".gs .gs-ayar" altında (Yazici.SinifliSecim:
     ///    seçili öğe satır içi renk yerine "secili" sınıfı alır). Oyun içi Esc > Ayarlar (UiAyarlar.cs) etkilenmez.
     /// Görseller yoksa (amCam = false) üç ekran da eski düz görünümle, eski kodla kurulur.
+    /// u199 hareketli 3D arka plan (AnaMenuKosu.cs): cam temada, ayar açıksa (Ayarlar > Grafik) ana menünün, Kayıtlı oyunlar'ın ve
+    /// Ayarlar'ın arkasında scooter'lı kuryenin caddede ilerlediği gerçek zamanlı sahne çizilir. AnaMenuYaz her kare
+    /// AnaMenuKosu.Surdur'u çağırır; sahne hazırsa köklere "am-3b" / "gs-3b" sınıfı konur (zemin saydam, statik görsel söner,
+    /// alt ekranlarda koyu perde). Sahne kurulamazsa ya da kapalıysa statik görseller (arka.png, arka_bulanik.png) görünür.
     /// </summary>
     public partial class GameUI
     {
@@ -56,6 +60,9 @@ namespace KuryeTycoon
         ScrollView amAyarKaydir;
         readonly List<Button> amSekmeler = new List<Button>();
         static int amAyarBolum;   // statik: dil ya da arayüz görünümü değişince ekran yeniden kurulur, seçili bölüm kalsın
+        // u199: 3D arka plan açıkken sönen statik görseller ve koyulaşan perdeler (alt ekranlar)
+        readonly List<VisualElement> gsArkalar = new List<VisualElement>(), gsKarartlar = new List<VisualElement>(), gsKokler = new List<VisualElement>();
+        bool am3B;
         const int AmAyarBolumSayisi = 5;
 
         readonly List<Vector2Int> amCozunurlukler = new List<Vector2Int>();
@@ -181,6 +188,8 @@ namespace KuryeTycoon
             amMenu.schedule.Execute(AnaMenuCanlandir).Every(33);
 
             // 2) Kayıtlar
+            gsArkalar.Clear(); gsKarartlar.Clear(); gsKokler.Clear();
+            am3B = false;
             amSekmeler.Clear();
             amAyarKaydir = null;
             if (amCam)
@@ -323,7 +332,9 @@ namespace KuryeTycoon
             var bulanik = AnaMenuGorselleri.ArkaBulanik;
             var arka = U.Gecirgen(ekran, "gs-arka");
             arka.style.backgroundImage = new StyleBackground(bulanik != null ? bulanik : AnaMenuGorselleri.Arka);
-            U.Gecirgen(ekran, "gs-karart").EnableInClassList("keskin", bulanik == null);
+            var karart = U.Gecirgen(ekran, "gs-karart");
+            karart.EnableInClassList("keskin", bulanik == null);
+            gsKokler.Add(ekran); gsArkalar.Add(arka); gsKarartlar.Add(karart);   // u199: 3D arka plan açılınca (Am3BUygula)
             var ust = U.El(ekran, "gs-ust");
             GsDugme(ust, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
             var yazilar = U.Gecirgen(ust, "gs-ust-yazilar");
@@ -501,6 +512,8 @@ namespace KuryeTycoon
             amAyarKaydir = null;
             amSekmeler.Clear();
             amCam = false;
+            gsArkalar.Clear(); gsKarartlar.Clear(); gsKokler.Clear();
+            am3B = false;
         }
 
         void AnaEkranaGec(AnaEkran ekran)
@@ -528,9 +541,33 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ her kare (KurulumYaz'ın sonunda)
 
+        /// <summary>
+        /// u199: hareketli 3D arka plan (AnaMenuKosu). Her kare: sahne istenir (şirket kurulumu, rozet panosu ve ödül duvarı opak:
+        /// o sırada kamera durur); hazır ve görünürse kökler saydamlaşır, statik görseller söner (AnaMenu.uss: am-3b / gs-3b).
+        /// </summary>
+        void Am3BUygula(int sonYuva)
+        {
+            bool b3 = false;
+            if (amCam)
+            {
+                var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
+                if (sd != null && sd.primary.a > 0.01f) AnaMenuKosu.Renkler(sd.primary, sd.secondary);
+                else AnaMenuKosu.Renkler(new Color(0.94f, 0.48f, 0.10f), new Color(1f, 0.95f, 0.85f));
+                b3 = AnaMenuKosu.Surdur(anaEkran != AnaEkran.Kurulum && !panoAcik && !odulDuvariAcik);
+            }
+            if (b3 == am3B) return;
+            am3B = b3;
+            amMenu.EnableInClassList("am-3b", b3);
+            amArka?.EnableInClassList("sonuk", b3);
+            foreach (var k in gsKokler) k.EnableInClassList("gs-3b", b3);
+            foreach (var a in gsArkalar) a.EnableInClassList("sonuk", b3);
+            foreach (var k in gsKarartlar) k.EnableInClassList("b3", b3);
+        }
+
         void AnaMenuYaz()
         {
             if (amMenu == null) return;
+            Am3BUygula(EnYeniYuva());
             U.Goster(amMenu, anaEkran == AnaEkran.Menu);
             U.Goster(amKayit, anaEkran == AnaEkran.Kayitlar);
             U.Goster(amAyar, anaEkran == AnaEkran.Ayarlar);
@@ -776,6 +813,9 @@ namespace KuryeTycoon
                             v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
                     y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
                     y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
+                    // u199: ana menünün hareketli 3D arka planı (AnaMenuKosu); kapalıyken ya da Düşük kalitede statik görsel
+                    y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
+                    y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
                     break;
             }
         }

@@ -6750,3 +6750,5 @@ Adet	Qty
 Ara toplam	Subtotal
 KDV	VAT
 Afiyet olsun!	Enjoy your meal!
+Ana menüde hareketli 3D sahne	Animated 3D scene in the main menu
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	When off, or when graphics quality is Low, the main menu shows a still image.
