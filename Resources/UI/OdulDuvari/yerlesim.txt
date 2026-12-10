@@ -1,9 +1,9 @@
-# Kurye Tycoon · Ödül duvarı yerleşimi (Ustalık albümü; u192: karanlık ofiste gerçek duvar sahnesi)
+# Kurye Tycoon · Ödül duvarı yerleşimi (Ustalık albümü; garaj ofisinin karşı duvarı, kurulum ekranındaki odayla aynı)
 # Bu tabloyu iki taraf okur: Tools/Blender/odul_duvari.py (odayı, plakaları ve ödülleri bu yerlere koyup render eder) ve
 # Scripts/UI/Arayuz/UiAlbum.cs (PNG'leri ve yazıları aynı yerlere koyar). Birini değiştirince Blender'ı yeniden çalıştır.
 # Birim: duvar pikseli (duvar dikdortgeni; 1 px = 2 mm). x, y sol üst köşe; y aşağı doğru artar. '#' sonrası yorum.
-# Düzen: üç sayfa grubu yan yana, her biri ceviz pervazlı yeşil sıva bir bölmede; üstte pirinç lamba ve sayfa adı plakası,
-# ortada 2 × 2 ödül (Cesaret 2 + 1), her ödülün altında ad plakası, altta sayfa bonusu levhası.
+# Düzen: üç sayfa grubu yan yana, her biri duvara vidalı çam çıtalı delikli bir panoda; önünde tavandan sarkan ampul, üstte
+# sayfa adı plakası, ortada 2 × 2 ödül (Cesaret 2 + 1), her ödülün altında ad plakası, altta sayfa bonusu levhası.
 #
 # duvar <genişlik> <yükseklik>
 duvar 2048 1024
@@ -14,20 +14,21 @@ sahne 2048 1152 0.13 0.09 0.87
 civi 16
 # etiket <dx> <dy> <ek genişlik> <yükseklik>: her ödülün altındaki ad plakası (yuvaya göre: x + dx, yuvanın altı + dy)
 etiket -14 6 28 70
-# bolme <x> <genişlik>: lambrinin yeşil sıva bölmeleri (yalnız Blender; duvarın dışına taşanlar sahnenin kenarlarında)
+# bolme <x> <genişlik>: delikli panoların yeri (yalnız Blender; duvarın dışına taşanlar çizilmez: orada çıplak duvar ve eşyalar)
 bolme -620 600
 bolme 52 600
 bolme 724 600
 bolme 1396 600
 bolme 2068 600
-# aplik <x> <y>: gruplar arasındaki dikmelerde abajurlu duvar lambası (yalnız Blender)
+# aplik <x> <y>: artık kullanılmıyor (eski ofisteki duvar lambaları; satırlar okunur ama çizilmez)
 aplik 688 300
 aplik 1360 300
-# lamba <sayfa> <x> <y> <g> <h>: grubun üstündeki pirinç tablo lambası (yalnız Blender, ışığı da buradan)
+# lamba <sayfa> <x> <y> <g> <h>: grubun önünde tavandan sarkan emaye abajurlu ampul (yalnız Blender; abajurun ağzı resimde
+# bu dikdörtgenin ortasında, ışığı da buradan)
 lamba 0 222 14 260 24
 lamba 1 894 14 260 24
 lamba 2 1566 14 260 24
-# baslik <sayfa> <x> <y> <g> <h>: sayfa adının koyu, mat plakası (yazıyı arayüz yazar; lambadan biraz aşağıda)
+# baslik <sayfa> <x> <y> <g> <h>: sayfa adının koyu, mat plakası (kara tahta boyalı; yazıyı arayüz yazar)
 baslik 0 162 72 380 50
 baslik 1 834 72 380 50
 baslik 2 1506 72 380 50
