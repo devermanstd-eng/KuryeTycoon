@@ -32,7 +32,7 @@ namespace KuryeTycoon
         public float kapakUcu;
         public RkSahne sahne;
         public RkAlan kutu, tepsi, cekmece;
-        public float rozetBoy = 0.088f, nesneBoy = 0.085f, etiketDy = 0.073f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
+        public float rozetBoy = 0.088f, nesneBoy = 0.085f, etiketDy = 0.077f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
         public RkNokta etiketBoy, levhaKapak, levhaCekmece;
         public RkNokta[] rozetler, nesneler;
 
@@ -94,7 +94,7 @@ namespace KuryeTycoon
         static RozetKutusuYerlesim Varsayilan() => new RozetKutusuYerlesim
         {
             surum = 1, genislik = 1600, yukseklik = 1280, kapakUcu = 0.012f,
-            sahne = new RkSahne { genislik = 1920, yukseklik = 1080, x0 = 0.128f, y0 = 0.10f, x1 = 0.7116f, y1 = 0.93f },
+            sahne = new RkSahne { genislik = 1920, yukseklik = 1080, x0 = 0.218f, y0 = 0.17f, x1 = 0.6821f, y1 = 0.83f },
             kutu = new RkAlan { x0 = 0.035f, y0 = 0.245f, x1 = 0.965f, y1 = 0.705f },
             tepsi = new RkAlan { x0 = 0.075f, y0 = 0.285f, x1 = 0.925f, y1 = 0.665f },
             cekmece = new RkAlan { x0 = 0.084f, y0 = 0.700f, x1 = 0.916f, y1 = 0.985f },
@@ -262,7 +262,7 @@ namespace KuryeTycoon
             // u90: geri düğmesi (Esc de kapatır: GameUI.OnGUI)
             var geri = U.Dugme(ust, Dil.L("← Geri"), () => { panoAcik = false; panoSifirlaOnay = false; }, "pano-geri");
             geri.tooltip = Dil.L("Geri dön (Esc)");
-            var basliklar = U.Gecirgen(ust, "kolon");
+            var basliklar = U.Gecirgen(ust, "kolon", "pano-baslik-kutu");   // u192: sahnede koyu panel (RozetKutusu.uss)
             U.Kalin(basliklar, Dil.F("Rozet panosu · {0}. yuva", Tecrube.Yuva + 1), "pano-baslik");   // u98: her yuvanın kendi tecrübesi
             U.Yazi(basliklar, Dil.L("Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır."), "pano-baslik-alt");
             // u133: iflastan gelindiyse batma nedeni ve bir öneri (IflasAkisi)
@@ -291,7 +291,8 @@ namespace KuryeTycoon
             {
                 var sEl = sahneEl;
                 var sDoku = sahneDoku;
-                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, ky2));
+                float ustPay = iflas != null ? RkUstPayIflas : RkUstPay;   // iflas satırı başlığı bir satır uzatır
+                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay));
             }
             else alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
             kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
@@ -435,27 +436,45 @@ namespace KuryeTycoon
             kutu.style.visibility = Visibility.Visible;
         }
 
+        /// <summary>u192: sahnede kutunun bıraktığı paylar (panel px). Üstte başlık şeridi (pano-ust: 24 + 56), altta kenar payı;
+        /// sağda "Nasıl çalışır?" kartı (pano-bilgi 304 + pano-orta sağ payı 32 + 24 boşluk); solda en çok 280 (alttaki
+        /// "Puanları geri al" düğmesi çekmecenin önünde kalmasın). Kurye.uss'teki pano-ust / pano-orta / pano-bilgi ölçüleriyle eş.</summary>
+        const float RkUstPay = 88f, RkUstPayIflas = 104f, RkAltPay = 16f, RkSagPay = 360f, RkSolPayEnCok = 280f;
+
         /// <summary>
-        /// u190b: sahne.png perdeyi "cover" kaplar (scale-and-crop: oran korunur, ortadan kırpılır). Kutu katmanı aynı dönüşümle
-        /// sahnedeki kutunun çerçevesine (yerlesim.json > sahne) yerleşir ve ölçeklenir.
+        /// u190b: sahne.png perdeyi kaplar; kutu katmanı aynı dönüşümle sahnedeki kutunun çerçevesine (yerlesim.json > sahne)
+        /// yerleşir ve ölçeklenir. u192: kutu artık ekranın tam boyunu doldurmaz: başlık şeridinin altı ile alt kenar payı
+        /// arasına ve sağdaki kartın soluna sığar (üstte, altta nefes payı; başlık, düğmeler ve kart kutuya binmez). Sahne
+        /// resmi kutunun çevresinde geniş bir masa bıraktığı için bu ölçekte de ekranı kaplar; kaplamazsa (çok geniş / dar
+        /// pencere) kaplama öncelikli: ölçek büyür, resim kenara dayanır (koyu boşluk kalmaz).
         /// </summary>
-        static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float yuk)
+        static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float gen, float yuk, float ustPay)
         {
-            if (sahne == null || kutu == null || yer == null || dokuG <= 0 || dokuY <= 0) return;
+            if (sahne == null || kutu == null || yer == null || dokuG <= 0 || dokuY <= 0 || gen <= 0f || yuk <= 0f) return;
             var r = sahne.contentRect;
             if (float.IsNaN(r.width) || float.IsNaN(r.height) || r.width < 1f || r.height < 1f) return;
-            // u191: geniş pencerede "cover" kutunun altını (çekmeceleri) kırpıyordu. Ölçek kutunun boyunu aşmaz, dikeyde
-            // kutu görünür kalacak şekilde kaydırılır; kalan kenar perdenin koyu zemininde kalır.
-            float s = Mathf.Min(Mathf.Max(r.width / dokuG, r.height / dokuY), r.height / ((yer.y1 - yer.y0) * dokuY));
+            float W = r.width, H = r.height;
+            float sol = Mathf.Clamp(W * 0.12f, 24f, RkSolPayEnCok), sag = W - RkSagPay;
+            if (sag - sol < W * 0.45f) { sol = 24f; sag = Mathf.Max(W - RkSagPay, W * 0.6f); }   // dar pencere
+            float ust = Mathf.Min(ustPay, H * 0.2f), alt = Mathf.Min(RkAltPay, H * 0.05f);
+            float kh = Mathf.Max(1f, H - ust - alt);               // kutunun ekrandaki yüksekliği
+            float kw = kh * gen / yuk;
+            if (kw > sag - sol) { kw = Mathf.Max(1f, sag - sol); kh = kw * yuk / gen; }
+            float hb = Mathf.Max(0.05f, yer.y1 - yer.y0);
+            float s = kh / (hb * dokuY);
+            s = Mathf.Max(s, Mathf.Max(W / dokuG, H / dokuY));     // sahne her zaman ekranı kaplasın
             float dg = dokuG * s, dy = dokuY * s;
-            float ox = (r.width - dg) * 0.5f;
-            float oy = r.height * 0.5f - (yer.y0 + yer.y1) * 0.5f * dy;
-            if (dy >= r.height) oy = Mathf.Clamp(oy, r.height - dy, 0f);
+            kh = hb * dy;
+            kw = kh * gen / yuk;
+            float ox = (sol + sag) * 0.5f - kw * 0.5f - yer.x0 * dg;
+            float oy = (ust + H - alt) * 0.5f - kh * 0.5f - yer.y0 * dy;
+            ox = Mathf.Clamp(ox, W - dg, 0f);
+            oy = Mathf.Clamp(oy, H - dy, 0f);
             sahne.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
             sahne.style.backgroundSize = new BackgroundSize(dg, dy);
             sahne.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox);
             sahne.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy);
-            float k = (yer.y1 - yer.y0) * dy / yuk;
+            float k = kh / yuk;
             kutu.style.scale = new Scale(new Vector3(k, k, 1f));
             kutu.style.left = ox + yer.x0 * dg;
             kutu.style.top = oy + yer.y0 * dy;
@@ -608,15 +627,17 @@ namespace KuryeTycoon
             yuva.schedule.Execute(() => yuva.RemoveFromClassList("salla2")).StartingIn(180);
         }
 
-        /// <summary>Pirinç plakadaki bedel (★ 300) ya da ✓.</summary>
+        /// <summary>Pirinç plakadaki bedel (★ 300) ya da ✓. u192: yıldız ve sayı plakanın ortasında tek koyu hapta (sarı yıldız
+        /// pirinç plakanın üstünde kayboluyordu).</summary>
         static void RkEtiket(VisualElement ust, float cx, float cy, float g, float y, bool alindi, bool alinir, long bedel)
         {
             var e = U.Gecirgen(ust, "rk-etiket");
             RkYerlestir(e, cx, cy, g, y);
-            if (alindi) { e.AddToClassList("tamam"); U.Kalin(e, "✓", "rk-etiket-yazi"); return; }
+            var ic = U.Gecirgen(e, "rk-etiket-ic");
+            if (alindi) { e.AddToClassList("tamam"); U.Kalin(ic, "✓", "rk-etiket-yazi"); return; }
             if (!alinir) e.AddToClassList("yetmez");
-            U.Simge(e, Icons.Kind.Star, Color.white, 15f, "rk-etiket-yildiz");
-            U.Kalin(e, bedel.ToString(), "rk-etiket-yazi");
+            U.Simge(ic, Icons.Kind.Star, Color.white, 14f, "rk-etiket-yildiz");
+            U.Kalin(ic, bedel.ToString(), "rk-etiket-yazi");
         }
 
         /// <summary>Marka geliştirmesinin seviye pip'leri (dolu: altın).</summary>
