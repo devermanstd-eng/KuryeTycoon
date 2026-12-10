@@ -1,33 +1,41 @@
-# Kurye Tycoon · Ödül duvarı yerleşimi (Ustalık albümü; u189, yatay tam ekran duvar)
-# Bu tabloyu iki taraf okur: Tools/Blender/odul_duvari.py (ödülleri duvarda bu yerlere koyup render eder) ve
+# Kurye Tycoon · Ödül duvarı yerleşimi (Ustalık albümü; u192: karanlık ofiste gerçek duvar sahnesi)
+# Bu tabloyu iki taraf okur: Tools/Blender/odul_duvari.py (odayı, plakaları ve ödülleri bu yerlere koyup render eder) ve
 # Scripts/UI/Arayuz/UiAlbum.cs (PNG'leri ve yazıları aynı yerlere koyar). Birini değiştirince Blender'ı yeniden çalıştır.
-# Birim: duvar pikseli (duvar.png'nin boyutu). x, y sol üst köşe; y aşağı doğru artar. '#' sonrası yorum.
-# Düzen: üç sayfa grubu yan yana; her grubun üstünde lamba ve sayfa adı, ortada 2 × 2 ödül (Cesaret 2 + 1), altta pirinç levha.
+# Birim: duvar pikseli (duvar dikdortgeni; 1 px = 2 mm). x, y sol üst köşe; y aşağı doğru artar. '#' sonrası yorum.
+# Düzen: üç sayfa grubu yan yana, her biri ceviz pervazlı yeşil sıva bir bölmede; üstte pirinç lamba ve sayfa adı plakası,
+# ortada 2 × 2 ödül (Cesaret 2 + 1), her ödülün altında ad plakası, altta sayfa bonusu levhası.
 #
 # duvar <genişlik> <yükseklik>
 duvar 2048 1024
+# sahne <genişlik> <yükseklik> <x0> <y0> <x1>: sahne.png'nin boyu ve duvar dikdörtgeninin sahnedeki yeri (0–1; y1 orandan).
+# Arayüz sahneyi ekranı kaplayacak gibi serer, duvar dikdörtgenini ekrandaki alana sığdırır (kartlar her oranda tam görünür).
+sahne 2048 1152 0.13 0.09 0.87
 # civi <y>: ödül yuvasının üstünden çiviye uzaklık (madalya ve belge buradan asılır; sallanma bu noktanın etrafında)
 civi 16
-# ray <y> <yükseklik>: yatay ahşap çıtalar (üstte korniş, altta süpürgelik; yalnız Blender çizer)
-ray 0 18
-ray 980 44
-# sutun <x> <genişlik>: grupları ayıran dikey çıtalar (yalnız Blender çizer)
-sutun 684 8
-sutun 1356 8
-# lamba <sayfa> <x> <y> <g> <h>: grubun üstündeki pirinç tablo lambası (aplik; yalnız Blender çizer, ışığı da buradan)
-lamba 0 202 30 300 30
-lamba 1 874 30 300 30
-lamba 2 1546 30 300 30
-# baslik <sayfa> <x> <y> <g> <h>: sayfa adı (arayüz yazar)
-baslik 0 102 70 500 40
-baslik 1 774 70 500 40
-baslik 2 1446 70 500 40
-# levha <sayfa> <x> <y> <g> <h>: sayfa bonusunun pirinç levhası (yazısını arayüz yazar; tamamlanmamışken soluk izi)
+# etiket <dx> <dy> <ek genişlik> <yükseklik>: her ödülün altındaki ad plakası (yuvaya göre: x + dx, yuvanın altı + dy)
+etiket -14 6 28 70
+# bolme <x> <genişlik>: lambrinin yeşil sıva bölmeleri (yalnız Blender; duvarın dışına taşanlar sahnenin kenarlarında)
+bolme -620 600
+bolme 52 600
+bolme 724 600
+bolme 1396 600
+bolme 2068 600
+# aplik <x> <y>: gruplar arasındaki dikmelerde abajurlu duvar lambası (yalnız Blender)
+aplik 688 300
+aplik 1360 300
+# lamba <sayfa> <x> <y> <g> <h>: grubun üstündeki pirinç tablo lambası (yalnız Blender, ışığı da buradan)
+lamba 0 222 14 260 24
+lamba 1 894 14 260 24
+lamba 2 1566 14 260 24
+# baslik <sayfa> <x> <y> <g> <h>: sayfa adının koyu, mat plakası (yazıyı arayüz yazar; lambadan biraz aşağıda)
+baslik 0 162 72 380 50
+baslik 1 834 72 380 50
+baslik 2 1506 72 380 50
+# levha <sayfa> <x> <y> <g> <h>: sayfa bonusunun koyu zemini; tamamlanınca üstüne pirinç levha (yazısını arayüz yazar)
 levha 0 202 836 300 56
 levha 1 874 836 300 56
 levha 2 1546 836 300 56
 # odul <kart id> <sayfa> <tür: belge | plaket | madalya> <simge> <x> <y> <g> <h>
-# Ödülün adı ve ilerlemesi yuvanın altına yazılır (arayüz, yuvanın altından 70 px).
 odul tahsilatcisiz 0 belge fatura 122 130 200 260
 odul tefecisiz 0 belge zincir 382 130 200 260
 odul erkenci 0 belge takvim 122 478 200 260
