@@ -78,8 +78,9 @@ namespace KuryeTycoon
         /// <summary>i. rozetin yuvası (tabloda yoksa varsayılandan; o da yoksa tepsiye sıra sıra).</summary>
         public RkNokta Rozet(int i) => Sec(rozetler, varsayilan?.rozetler, i, 0.18f + 0.16f * (i % 5), 0.378f + 0.167f * (i / 5));
 
-        /// <summary>i. marka geliştirmesinin çekmecedeki yeri.</summary>
-        public RkNokta Nesne(int i) => Sec(nesneler, varsayilan?.nesneler, i, 0.20f + 0.12f * i, 0.775f);
+        /// <summary>i. marka geliştirmesinin çekmecedeki yeri. u196: bölmeler çekmecenin iç genişliğine eşit dağılır (0.188 +
+        /// 0.1248 i); eskiden (0.20 + 0.12 i) iki uçtaki bölme ortadakilerden geniş kalıyor, nesne ortasında durmuyordu.</summary>
+        public RkNokta Nesne(int i) => Sec(nesneler, varsayilan?.nesneler, i, 0.188f + 0.1248f * i, 0.775f);
 
         static RkNokta Sec(RkNokta[] a, RkNokta[] b, int i, float x, float y)
         {
@@ -93,7 +94,7 @@ namespace KuryeTycoon
         /// <summary>yerlesim.json ile aynı değerler (dosya yoksa).</summary>
         static RozetKutusuYerlesim Varsayilan() => new RozetKutusuYerlesim
         {
-            surum = 1, genislik = 1600, yukseklik = 1280, kapakUcu = 0.012f,
+            surum = 2, genislik = 1600, yukseklik = 1280, kapakUcu = 0.012f,
             sahne = new RkSahne { genislik = 1920, yukseklik = 1080, x0 = 0.218f, y0 = 0.17f, x1 = 0.6821f, y1 = 0.83f },
             kutu = new RkAlan { x0 = 0.035f, y0 = 0.245f, x1 = 0.965f, y1 = 0.705f },
             tepsi = new RkAlan { x0 = 0.075f, y0 = 0.285f, x1 = 0.925f, y1 = 0.665f },
@@ -109,8 +110,8 @@ namespace KuryeTycoon
             },
             nesneler = new[]
             {
-                N("sermaye", 0.20f, 0.775f), N("taninmis_marka", 0.32f, 0.775f), N("kurye_agi", 0.44f, 0.775f),
-                N("pazarlik_gucu", 0.56f, 0.775f), N("deneyimli_yonetim", 0.68f, 0.775f), N("hazir_sistemler", 0.80f, 0.775f)
+                N("sermaye", 0.188f, 0.775f), N("taninmis_marka", 0.313f, 0.775f), N("kurye_agi", 0.438f, 0.775f),
+                N("pazarlik_gucu", 0.562f, 0.775f), N("deneyimli_yonetim", 0.687f, 0.775f), N("hazir_sistemler", 0.812f, 0.775f)
             }
         };
     }
@@ -359,7 +360,8 @@ namespace KuryeTycoon
                 RkEtiket(kutuEl, n.x * kg, (n.y + yer.nesneEtiketDy) * ky2, ew, eh, dolu, alinir, bedel);
             }
 
-            // Sağ: nasıl çalışır ve sayılar
+            // Sağ: nasıl çalışır ve sayılar. u196: sahnede kart puan hapının hemen altında, onunla aynı genişlikte durur
+            // (RozetKutusu.uss: align-self flex-start); altındaki masa boş kalır: fatura, kalem ve paralar orada görünür.
             var bilgi = U.Gecirgen(orta, "modal-kart", "pano-bilgi");
             U.Kalin(bilgi, Dil.L("Nasıl çalışır?"), "pano-bilgi-baslik");
             U.Yazi(bilgi, Dil.L("Faturaları öde, tecrübe puanı kazan: faturaya ödediğin her 50 € için 1 puan. Puanlar ömür boyu senin; ") +
@@ -437,7 +439,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>u192: sahnede kutunun bıraktığı paylar (panel px). Üstte başlık şeridi (pano-ust: 24 + 56), altta kenar payı;
-        /// sağda "Nasıl çalışır?" kartı (pano-bilgi 304 + pano-orta sağ payı 32 + 24 boşluk); solda en çok 280 (alttaki
+        /// sağda "Nasıl çalışır?" kartı ve üstünde aynı genişlikte puan hapı (304 + pano-orta sağ payı 32 + 24 boşluk); solda en çok 280 (alttaki
         /// "Puanları geri al" düğmesi çekmecenin önünde kalmasın). Kurye.uss'teki pano-ust / pano-orta / pano-bilgi ölçüleriyle eş.</summary>
         const float RkUstPay = 88f, RkUstPayIflas = 104f, RkAltPay = 16f, RkSagPay = 360f, RkSolPayEnCok = 280f;
 
