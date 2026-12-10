@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Szint {0} / {1}
 Ödül duvarı	Díjfal
 Ödül duvarı · {0}. yuva	Díjfal · {0}. hely
 ödül duvarı	díjfal
+Dil	Nyelv
+Boş yuva	Üres hely
++ Yeni şirket kur	+ Új cég alapítása

@@ -570,6 +570,8 @@ namespace KuryeTycoon
 
             kurKayitKap.Clear();
             kurVurgular.RemoveAll(v => v.kayit);
+            // u196: giriş görselleri varsa cam temalı kartlar (UiAnaMenu.cs → KayitKartlariCam); aşağısı görsel yokken eski düz liste
+            if (amCam) { KayitKartlariCam(); return; }
             U.Kalin(kurKayitKap, Dil.L("KAYITLI OYUNLAR"), "masa-etiket", "kurulum-liste-baslik");
 
             int enYeni = -1;   // kayıt zamanı "yyyy-MM-dd HH:mm": sıralı karşılaştırma yeter

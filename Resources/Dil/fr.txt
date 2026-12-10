@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Niveau {0} / {1}
 Ödül duvarı	Mur des trophées
 Ödül duvarı · {0}. yuva	Mur des trophées · emplacement {0}
 ödül duvarı	mur des trophées
+Dil	Langue
+Boş yuva	Emplacement vide
++ Yeni şirket kur	+ Créer une entreprise

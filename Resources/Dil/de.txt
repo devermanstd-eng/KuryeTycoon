@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	Stufe {0} / {1}
 Ödül duvarı	Ehrenwand
 Ödül duvarı · {0}. yuva	Ehrenwand · Platz {0}
 ödül duvarı	Ehrenwand
+Dil	Sprache
+Boş yuva	Leerer Slot
++ Yeni şirket kur	+ Neue Firma gründen

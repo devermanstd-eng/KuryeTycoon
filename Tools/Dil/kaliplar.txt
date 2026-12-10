@@ -2675,6 +2675,9 @@ Scripts/UI/Arayuz/UiAnaMenu.cs	Arayüz görünümü (v2 Neşeli: açık paneller
 Scripts/UI/Arayuz/UiAnaMenu.cs	Arayüz boyutu
 Scripts/UI/Arayuz/UiAnaMenu.cs	Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar.
 Scripts/UI/Arayuz/UiAnaMenu.cs	Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Dil
+Scripts/UI/Arayuz/UiAnaMenu.cs	Boş yuva
+Scripts/UI/Arayuz/UiAnaMenu.cs	+ Yeni şirket kur
 Scripts/UI/Arayuz/UiAnalitik.cs	Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi.
 Scripts/UI/Arayuz/UiAnalitik.cs	Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, 
 Scripts/UI/Arayuz/UiAnalitik.cs	yoğunluk ya da ağırlık yüzünden gelmeyen ya da iptal olan sipariş. Kurye açığı 10 dakikada bir ölçülür: kurye bekleyen 

@@ -3,7 +3,12 @@
    Kurye.uss / HudV2.uss'e dokunmaz. Arka plan ve 3D logo Resources/UI/AnaMenu/ (Blender: Tools/Blender/ana_menu.py).
    Görseller varsa kökte "am-gorsel" sınıfı: sahne "cover" serilir, düğmeler koyu yarı saydam bir panelde, yazılar açık renk.
    Görseller yoksa "am-duz": eski düz zemin ve yazı logo; ipucu ve son oyun kartı temaya uygun (klasik koyu / v2 krem).
-   Canlandırma (arka planın yavaş yakınlaşması, logonun nefesi, parıltı) koddan satır içi; burada yalnız başlangıç değerleri. */
+   Canlandırma (arka planın yavaş yakınlaşması, logonun nefesi, parıltı) koddan satır içi; burada yalnız başlangıç değerleri.
+   u196 "cam + pirinç" dili (dosyanın ikinci yarısı, "gs-" sınıfları): giriş ekranlarının üçü de (ana menü, Kayıtlı oyunlar, Ayarlar)
+   Blender sahnesinin üstünde koyu yarı saydam cam paneller, ince pirinç kenar, krem yazı, altın-turuncu vurgu. Düğmeler "dg"
+   sınıfını almaz (Kurye.uss / HudV2.uss'in düğme kuralları karışmasın): Button.gs-dg. Ayarlar'daki Yazici kontrolleri
+   (.secenek, .yz-cip, .onay, .yz-slider, .dil-kart) yalnız ".gs .gs-ayar" altında yeniden stillenir; oyun içi Esc > Ayarlar aynı
+   kontrolleri kendi görünümüyle kullanmaya devam eder. Görseller yoksa bu sınıfların hiçbiri kullanılmaz (eski düz ekranlar). */
 
 .anamenu-zemin { overflow: hidden; }
 
@@ -59,70 +64,82 @@
     margin: 2px 0 14px 0;
     padding: 5px 18px 6px 18px;
     border-radius: 16px;
-    background-color: rgba(18, 13, 32, 0.68);
+    background-color: rgba(16, 12, 22, 0.70);
     border-width: 1px;
-    border-color: rgba(255, 214, 160, 0.20);
+    border-color: rgba(214, 170, 96, 0.40);
     text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.9);
 }
 .anamenu-zemin.am-gorsel .anamenu-isitma { color: rgb(255, 236, 210); text-shadow: 0px 1px 4px rgba(0, 0, 0, 0.9); }
 .anamenu-zemin.am-gorsel .anamenu-surum { color: rgba(255, 244, 228, 0.72); text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.9); }
 
-/* düğme paneli: görsellerle koyu yarı saydam kart */
+/* düğme paneli: görsellerle koyu cam, ince pirinç kenar, üstte kısa altın çizgi */
 .am-panel { align-items: center; flex-shrink: 0; }
 .anamenu-zemin.am-gorsel .am-panel {
-    padding: 18px 20px 14px 20px;
-    border-radius: 22px;
-    background-color: rgba(18, 13, 32, 0.68);
+    padding: 20px 22px 14px 22px;
+    border-radius: 14px;
+    background-color: rgba(16, 12, 22, 0.74);
     border-width: 1px;
-    border-color: rgba(255, 214, 160, 0.22);
+    border-color: rgba(214, 170, 96, 0.55);
 }
-.anamenu-zemin.am-gorsel Button.dg.anamenu-dg { height: 48px; margin-bottom: 9px; }
-.anamenu-zemin.am-gorsel Button.dg.kurulum-dg.anamenu-dg { height: 58px; }
-.anamenu-zemin.am-gorsel Button.dg.anamenu-cikis { margin-top: 10px; margin-bottom: 2px; }
-
-/* düğmeler: üstüne gelince hafif büyür (Button.dg'nin scale geçişiyle), basınca hafif içeri */
+.am-panel-cizgi { display: none; }
+.anamenu-zemin.am-gorsel .am-panel-cizgi {
+    display: flex;
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 96px;
+    margin-left: -48px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: rgb(255, 206, 120);
+}
+.anamenu-zemin.am-gorsel .anamenu-liste { width: 380px; }
+/* eski düz görünümün düğmeleri (görsel yokken): üstüne gelince hafif büyür */
 .anamenu-zemin Button.dg.anamenu-dg:hover { scale: 1.04 1.04; }
 .anamenu-zemin Button.dg.anamenu-dg:active { scale: 0.98 0.98; }
 
-/* ipucu kartı (6 sn'de bir değişir; yazı söner ve yeniden belirir) */
+/* ipucu kartı (6 sn'de bir değişir; yazı söner ve yeniden belirir; alttaki ince çizgi kalan süre) */
 .am-ipucu {
-    width: 440px;
+    width: 460px;
     margin-top: 14px;
-    padding: 9px 14px 11px 14px;
-    border-radius: 14px;
-    background-color: rgba(18, 13, 32, 0.6);
+    padding: 10px 16px 13px 16px;
+    border-radius: 12px;
+    background-color: rgba(16, 12, 22, 0.66);
     border-width: 1px;
-    border-color: rgba(255, 214, 160, 0.18);
+    border-color: rgba(214, 170, 96, 0.36);
     flex-shrink: 0;
-    transition-property: background-color;
+    overflow: hidden;
+    transition-property: background-color, border-color;
     transition-duration: 0.15s;
 }
-.am-ipucu:hover { background-color: rgba(18, 13, 32, 0.76); }
-.am-ipucu-bas { flex-direction: row; align-items: center; margin-bottom: 3px; }
-.am-ipucu-etiket { font-size: 12px; color: rgb(255, 196, 64); letter-spacing: 1px; }
-.am-ipucu-no { margin-left: auto; font-size: 11px; color: rgba(255, 255, 255, 0.45); }
-.am-ipucu-yazi { font-size: 13.5px; color: rgb(246, 240, 232); white-space: normal; min-height: 36px; }
+.am-ipucu:hover { background-color: rgba(16, 12, 22, 0.82); border-color: rgba(255, 206, 120, 0.70); }
+.am-ipucu-bas { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.am-ipucu-nokta { width: 6px; height: 6px; margin-right: 8px; rotate: 45deg; background-color: rgb(255, 196, 64); }
+.am-ipucu-etiket { font-size: 11.5px; color: rgb(255, 200, 96); letter-spacing: 2px; }
+.am-ipucu-no { margin-left: auto; font-size: 11px; color: rgba(246, 236, 214, 0.45); }
+.am-ipucu-yazi { font-size: 13.5px; color: rgb(246, 236, 214); white-space: normal; min-height: 36px; }
 .am-ipucu-yazi, .am-ipucu-no { transition-property: opacity, translate; transition-duration: 0.22s; }
 .am-ipucu-yazi.gizli, .am-ipucu-no.gizli { opacity: 0; translate: 0 4px; }
+.am-ipucu-sure { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background-color: rgba(255, 196, 64, 0.75); }
 
 /* sağ altta son oyun */
 .am-son {
     position: absolute;
     right: 24px;
     bottom: 16px;
-    width: 270px;
+    width: 280px;
     flex-direction: row;
-    padding: 10px 12px 10px 10px;
+    padding: 10px 14px 11px 10px;
     border-radius: 12px;
-    background-color: rgba(18, 13, 32, 0.6);
+    background-color: rgba(16, 12, 22, 0.66);
     border-width: 1px;
-    border-color: rgba(255, 214, 160, 0.18);
+    border-color: rgba(214, 170, 96, 0.36);
 }
 .am-son-serit { width: 4px; border-radius: 2px; margin-right: 10px; background-color: rgb(255, 196, 64); }
 .am-son-yazilar { flex-grow: 1; flex-shrink: 1; }
-.am-son-etiket { font-size: 11px; color: rgb(255, 196, 64); letter-spacing: 1px; }
-.am-son-ad { font-size: 15px; color: rgb(255, 255, 255); margin-top: 1px; }
-.am-son-alt { font-size: 12px; color: rgba(246, 240, 232, 0.78); white-space: normal; margin-top: 1px; }
+.am-son-etiket { font-size: 11px; color: rgb(255, 200, 96); letter-spacing: 2px; }
+.am-son-ad { font-size: 15px; color: rgb(255, 250, 240); margin-top: 1px; }
+.am-son-alt { font-size: 12px; color: rgba(246, 236, 214, 0.78); white-space: normal; margin-top: 1px; }
 
 /* görsel yokken açık temada (HUD v2): krem kartlar, mürekkep kenar */
 .hud-v2 .anamenu-zemin.am-duz .am-ipucu,
@@ -162,3 +179,493 @@
     margin-bottom: 30px;
     -unity-background-scale-mode: scale-to-fit;
 }
+
+/* ================================================================ u196: "cam + pirinç" giriş ekranları (gs-)
+   Kök elemanlar "gs" sınıfını alır: ana menü (anamenu-zemin.am-gorsel.gs) ve alt ekranlar (gs-zemin.gs: Kayıtlı oyunlar, Ayarlar).
+   Renkler: cam rgba(16,12,22,~0.7) · pirinç kenar rgba(214,170,96,~0.5) · krem yazı rgb(246,236,214) · soluk rgb(196,182,160)
+   · altın etiket rgb(255,200,96) · ana düğme altın-turuncu geçiş (doku koddan: AnaMenuGorselleri.AltinGecis).
+   Kök, tema değişkenlerini klasik koyu değerlere geri çeker: HUD v2 (açık tema) açıkken de buradaki yazılar krem kalır. */
+
+.anamenu-zemin.am-gorsel.gs,
+.gs-zemin.gs {
+    --yazi: rgb(246, 236, 214);
+    --soluk: rgb(196, 182, 160);
+    --etiket: rgb(255, 200, 96);
+    --iyi: rgb(132, 204, 118);
+    --kotu: rgb(244, 132, 110);
+    --uyari: rgb(255, 180, 92);
+    --sari: rgb(255, 200, 96);
+    --cizgi: rgba(214, 170, 96, 0.24);
+    --kenar: rgba(214, 170, 96, 0.40);
+    --cerceve: rgba(214, 170, 96, 0.70);
+    --cukur: rgba(0, 0, 0, 0.30);
+    --dugme: rgba(28, 22, 34, 0.80);
+    --dugme-ust: rgba(58, 44, 40, 0.90);
+    --ton-03: rgba(255, 240, 222, 0.03);
+    --ton-04: rgba(255, 240, 222, 0.04);
+    --ton-045: rgba(255, 240, 222, 0.045);
+    --ton-05: rgba(255, 240, 222, 0.05);
+    --ton-06: rgba(255, 240, 222, 0.06);
+    --ton-07: rgba(255, 240, 222, 0.07);
+    --ton-08: rgba(255, 240, 222, 0.08);
+    --ton-1: rgba(255, 240, 222, 0.1);
+    --ton-12: rgba(255, 240, 222, 0.12);
+    --ton-13: rgba(255, 240, 222, 0.13);
+    --ton-14: rgba(255, 240, 222, 0.14);
+    --ton-18: rgba(255, 240, 222, 0.18);
+    --ton-2: rgba(255, 240, 222, 0.2);
+    --ton-22: rgba(255, 240, 222, 0.22);
+    --ton-25: rgba(255, 240, 222, 0.25);
+    --ton-3: rgba(255, 240, 222, 0.3);
+    --ton-32: rgba(255, 240, 222, 0.32);
+    --ton-35: rgba(255, 240, 222, 0.35);
+    --ton-45: rgba(255, 240, 222, 0.45);
+    --ton-5: rgba(255, 240, 222, 0.5);
+}
+
+/* ---------------------------------------------------------------- düğmeler (Button.gs-dg; "dg" sınıfı yok)
+   Varsayılan: koyu cam, ince pirinç kenar, krem yazı. Üstüne gelince kenar altına döner, içinden sıcak bir ışıltı geçer
+   (gs-dg-isilti: koddan konan yumuşak parıltı dokusu), düğme çok hafif büyür. */
+.gs Button.gs-dg {
+    position: relative;
+    height: 46px;
+    margin: 0 0 9px 0;
+    padding: 0 16px 0 16px;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.52);
+    border-radius: 12px;
+    background-color: rgba(28, 22, 34, 0.80);
+    color: rgb(246, 236, 214);
+    font-size: 17px;
+    letter-spacing: 0.4px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition-property: background-color, border-color, color, scale, opacity;
+    transition-duration: 0.12s;
+}
+.gs Button.gs-dg:hover {
+    background-color: rgba(62, 46, 40, 0.92);
+    border-color: rgb(255, 210, 128);
+    color: rgb(255, 250, 238);
+    scale: 1.025 1.025;
+}
+.gs Button.gs-dg:active,
+.gs Button.gs-dg:hover:active {
+    background-color: rgba(24, 18, 28, 0.95);
+    border-color: rgb(255, 196, 96);
+    scale: 0.985 0.985;
+}
+.gs Button.gs-dg:disabled { opacity: 0.45; }
+.gs-dg-isilti {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    top: -90%;
+    bottom: -90%;
+    opacity: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    transition-property: opacity;
+    transition-duration: 0.18s;
+}
+.gs Button.gs-dg:hover > .gs-dg-isilti { opacity: 0.34; }
+.gs .gs-dg-yazi { font-size: 17px; color: rgb(246, 236, 214); -unity-text-align: middle-center; white-space: nowrap; }
+.gs .gs-dg-alt { font-size: 12px; color: rgba(246, 236, 214, 0.75); -unity-text-align: middle-center; white-space: nowrap; margin-top: 1px; }
+
+/* ana düğme (Devam et, Yükle): altın-turuncu geçiş, koyu yazı */
+.gs Button.gs-dg.gs-ana {
+    background-color: rgb(246, 164, 62);
+    border-color: rgb(255, 228, 168);
+    color: rgb(46, 24, 10);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(236, 230, 224);
+    transition-property: all;
+}
+.gs Button.gs-dg.gs-ana:hover {
+    background-color: rgb(255, 184, 84);
+    border-color: rgb(255, 246, 214);
+    color: rgb(46, 24, 10);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+.gs Button.gs-dg.gs-ana:active,
+.gs Button.gs-dg.gs-ana:hover:active {
+    background-color: rgb(232, 148, 52);
+    -unity-background-image-tint-color: rgb(214, 204, 196);
+}
+.gs Button.gs-dg.gs-ana:hover > .gs-dg-isilti { opacity: 0.5; }
+.gs Button.gs-dg.gs-ana .gs-dg-yazi { color: rgb(46, 24, 10); }
+.gs Button.gs-dg.gs-ana .gs-dg-alt { color: rgba(46, 24, 10, 0.80); }
+
+/* küçük ikincil düğme; tehlike (Sil): kırmızımsı ince kenar, zemin neredeyse yok */
+.gs Button.gs-dg.gs-kucuk { height: 30px; margin: 0; padding: 0 12px 0 12px; border-radius: 9px; font-size: 12.5px; letter-spacing: 0.2px; }
+.gs Button.gs-dg.gs-tehlike { background-color: rgba(70, 20, 16, 0.30); border-color: rgba(244, 132, 110, 0.50); color: rgb(244, 156, 136); }
+.gs Button.gs-dg.gs-tehlike:hover { background-color: rgba(150, 40, 30, 0.50); border-color: rgb(255, 150, 128); color: rgb(255, 226, 216); }
+.gs Button.gs-dg.gs-tehlike.dolu { background-color: rgba(176, 48, 36, 0.85); border-color: rgb(255, 160, 140); color: rgb(255, 240, 232); }
+.gs Button.gs-dg.gs-tehlike.dolu:hover { background-color: rgb(206, 62, 46); }
+/* sessiz (Çıkış): daha soluk, üstüne gelince normal */
+.gs Button.gs-dg.gs-sessiz { opacity: 0.72; background-color: rgba(20, 16, 26, 0.62); border-color: rgba(214, 170, 96, 0.30); }
+.gs Button.gs-dg.gs-sessiz:hover { opacity: 1; }
+
+/* ---------------------------------------------------------------- ana menü düğmeleri */
+.anamenu-zemin.am-gorsel.gs Button.gs-dg.am-dg { height: 48px; }
+.anamenu-zemin.am-gorsel.gs Button.gs-dg.am-devam {
+    height: 62px;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: center;
+}
+.gs .am-devam .gs-dg-yazi { font-size: 21px; letter-spacing: 0.6px; }
+.gs .am-devam .gs-dg-alt { font-size: 12.5px; margin-top: 2px; }
+/* şirket rengi: Devam et'in sol kenarında ince şerit (renk koddan) */
+.am-devam-serit { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background-color: rgb(255, 196, 64); }
+.anamenu-zemin.am-gorsel.gs Button.gs-dg.am-cikis { margin-top: 10px; margin-bottom: 2px; height: 42px; font-size: 15px; }
+
+/* ---------------------------------------------------------------- alt ekranlar: zemin, üst satır, cam panel */
+.gs-zemin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(14, 11, 18);
+    color: rgb(246, 236, 214);
+    font-size: 13px;
+    align-items: center;
+    overflow: hidden;
+}
+.gs-arka {
+    position: absolute;
+    left: -2%;
+    top: -2%;
+    right: -2%;
+    bottom: -2%;
+    -unity-background-scale-mode: scale-and-crop;
+}
+/* bulanık görsel (arka_bulanik.png) zaten karartılmış; yoksa keskin sahne gelir ve "keskin" sınıfıyla iyice karartılır */
+.gs-karart { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(10, 8, 16, 0.18); }
+.gs-karart.keskin { background-color: rgba(10, 8, 16, 0.80); }
+
+.gs-ust {
+    width: 100%;
+    max-width: 1080px;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 26px 32px 14px 32px;
+    flex-shrink: 0;
+}
+.gs Button.gs-dg.gs-geri { height: 40px; margin: 4px 22px 0 0; padding: 0 18px 0 16px; border-radius: 20px; font-size: 14px; flex-shrink: 0; flex-grow: 0; min-width: 120px; width: auto; white-space: nowrap; -unity-text-align: middle-center; }
+.gs-ust-yazilar { flex-grow: 1; flex-shrink: 1; }
+.gs-ust-etiket { font-size: 11.5px; color: rgb(255, 200, 96); letter-spacing: 3px; margin-bottom: 3px; }
+.gs-baslik { font-size: 34px; color: rgb(255, 248, 232); white-space: nowrap; text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.7); }
+.gs-aciklama { font-size: 13.5px; color: rgb(214, 200, 178); margin-top: 6px; white-space: normal; max-width: 760px; text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.8); }
+.gs-govde { width: 100%; max-width: 1080px; flex-grow: 1; flex-shrink: 1; padding: 4px 32px 24px 32px; }
+.gs-hata {
+    margin-bottom: 10px;
+    padding: 9px 14px 9px 14px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgba(244, 132, 110, 0.6);
+    background-color: rgba(90, 24, 18, 0.55);
+    color: rgb(255, 214, 204);
+    font-size: 13px;
+    white-space: normal;
+}
+
+.gs-kart {
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.46);
+    background-color: rgba(16, 12, 22, 0.74);
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Kayıtlı oyunlar: yan yana üç dikey yuva kartı
+   Kart: üstte şirket renginde bant (yuva no, "SON OYUN"), banda binen logo dairesi, ad, simgeli satırlar, altta düğmeler.
+   Kartlar eşit genişler (flex-basis 0); dar ekranda eşit daralır (uzun ad üç noktayla kesilir). */
+.gs-kayitlar { flex-direction: row; align-items: stretch; margin: 8px -9px 8px -9px; }
+.gs-kayit {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 452px;
+    margin: 0 9px 0 9px;
+    padding: 0 0 20px 0;
+    transition-property: border-color, background-color, translate;
+    transition-duration: 0.15s;
+}
+.gs-kayit:hover { border-color: rgba(255, 210, 128, 0.90); background-color: rgba(22, 16, 28, 0.84); translate: 0 -3px; }
+.gs-kayit.son { border-color: rgba(255, 206, 120, 0.85); }
+.gs-kayit-bant {
+    height: 74px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 11px 12px 0 16px;
+    background-color: rgb(60, 50, 70);
+}
+.gs-kayit-yuva { flex-grow: 1; font-size: 11.5px; letter-spacing: 2.4px; color: rgb(255, 255, 255); white-space: nowrap; }
+/* şirket logosu: şirket renginde daire, ikincil renkte baş harf; kart renginde kalın halka (banttan ayrılsın) */
+.gs-kayit-logo {
+    width: 96px;
+    height: 96px;
+    margin-top: -48px;
+    align-self: center;
+    border-radius: 48px;
+    border-width: 4px;
+    border-color: rgb(20, 15, 25);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: rgb(60, 50, 70);
+}
+.gs-kayit-harf { font-size: 44px; -unity-text-align: middle-center; color: rgb(255, 255, 255); }
+.gs-kayit-ad {
+    margin: 12px 18px 0 18px;
+    font-size: 24px;
+    color: rgb(255, 250, 238);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+.gs-rozet {
+    margin-left: 8px;
+    padding: 3px 9px 3px 9px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: rgba(255, 206, 120, 0.85);
+    background-color: rgba(16, 12, 22, 0.78);
+    color: rgb(255, 214, 140);
+    font-size: 10.5px;
+    letter-spacing: 1.4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.gs-rozet.uyari { border-color: rgba(255, 150, 110, 0.85); color: rgb(255, 184, 150); }
+.gs-rozet.orta { align-self: center; margin: 8px 0 0 0; }
+.gs-kayit-bilgiler {
+    margin: 14px 22px 0 22px;
+    padding-top: 12px;
+    border-top-width: 1px;
+    border-color: rgba(214, 170, 96, 0.28);
+    flex-shrink: 0;
+}
+.gs-bilgi { flex-direction: row; align-items: center; min-height: 28px; }
+.gs-bilgi-simge { width: 18px; height: 18px; margin-right: 11px; flex-shrink: 0; }
+.gs-bilgi-yazi { font-size: 14px; color: rgb(232, 220, 198); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.gs-bilgi-yazi.soluk { color: rgb(184, 170, 150); font-size: 12.5px; white-space: normal; }
+.gs-bilgi-yazi.altin { color: rgb(255, 208, 110); font-size: 15px; }
+.gs-bilgi-yazi.eksi { color: rgb(244, 132, 110); font-size: 15px; }
+.gs Button.gs-dg.gs-rozetler { height: 24px; margin: 0 0 0 auto; padding: 0 10px 0 10px; font-size: 11.5px; border-radius: 8px; }
+.gs-esnek { flex-grow: 1; flex-shrink: 1; min-height: 16px; }
+.gs-kayit-alt { margin: 0 22px 0 22px; align-items: stretch; flex-shrink: 0; }
+.gs Button.gs-dg.gs-yukle { height: 50px; margin: 0 0 10px 0; font-size: 18px; }
+.gs-kayit-alt > Button.gs-dg.gs-kucuk { align-self: center; }
+/* silme / sıfırlama onayı: soru ve iki düğme, "Yükle"nin yerinde */
+.gs-soru { font-size: 13.5px; color: rgb(255, 196, 180); white-space: normal; -unity-text-align: middle-center; margin-bottom: 10px; }
+.gs-kayit-onay { flex-direction: row; justify-content: center; }
+.gs-kayit-onay > Button.gs-dg.gs-kucuk { margin: 0 4px 0 4px; height: 36px; font-size: 13px; flex-grow: 1; flex-basis: 0; }
+.gs-uyari-yazi {
+    margin: 10px 22px 0 22px;
+    padding: 9px 12px 9px 12px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: rgba(255, 180, 92, 0.45);
+    background-color: rgba(255, 160, 60, 0.10);
+    font-size: 12px;
+    color: rgb(255, 208, 150);
+    white-space: normal;
+    flex-shrink: 0;
+}
+/* boş yuva: davet kartı (daha saydam; bant renksiz, "+" halkası) */
+.gs-kayit.bos { background-color: rgba(16, 12, 22, 0.52); border-color: rgba(214, 170, 96, 0.32); }
+.gs-kayit.bos:hover { background-color: rgba(26, 20, 30, 0.76); border-color: rgba(255, 210, 128, 0.90); }
+.gs-kayit.bos > .gs-kayit-bant { background-color: rgba(255, 240, 222, 0.05); }
+.gs-kayit.bos .gs-kayit-yuva { color: rgb(196, 182, 160); }
+.gs-kayit-logo.bos { background-color: rgb(30, 24, 34); border-width: 2px; border-color: rgba(255, 206, 120, 0.75); }
+.gs-kayit-logo.bos > .gs-kayit-harf { font-size: 50px; color: rgb(255, 206, 120); margin-top: -5px; }
+.gs-kayit.bos > .gs-kayit-ad { color: rgb(214, 200, 178); }
+.gs-kayit.bos > .gs-kayit-bilgiler { border-top-width: 0; }
+.gs Button.gs-dg.gs-yeni { height: 50px; margin: 0 0 10px 0; font-size: 16px; border-color: rgba(255, 206, 120, 0.85); color: rgb(255, 214, 140); }
+.gs Button.gs-dg.gs-yeni:hover { color: rgb(255, 246, 220); }
+
+/* ---------------------------------------------------------------- Ayarlar: solda bölüm listesi, sağda içerik */
+.gs-ayar-panel {
+    width: 94%;
+    max-width: 1016px;
+    max-height: 600px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    margin: 4px 0 26px 0;
+}
+.gs-sekmeler {
+    width: 204px;
+    flex-shrink: 0;
+    padding: 16px 12px 16px 12px;
+    border-right-width: 1px;
+    border-color: rgba(214, 170, 96, 0.28);
+    background-color: rgba(0, 0, 0, 0.22);
+}
+.gs-sekme-baslik { font-size: 11px; color: rgb(255, 200, 96); letter-spacing: 2.5px; margin: 2px 0 12px 10px; }
+.gs Button.gs-dg.gs-sekme {
+    height: 44px;
+    margin: 0 0 6px 0;
+    padding: 0 12px 0 16px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+    font-size: 15.5px;
+    color: rgb(214, 200, 178);
+    -unity-text-align: middle-left;
+}
+.gs Button.gs-dg.gs-sekme:hover { background-color: rgba(255, 240, 222, 0.07); border-color: rgba(214, 170, 96, 0.35); color: rgb(255, 250, 238); scale: 1 1; }
+.gs Button.gs-dg.gs-sekme.secili {
+    background-color: rgba(255, 196, 64, 0.14);
+    border-color: rgba(255, 206, 120, 0.80);
+    color: rgb(255, 222, 150);
+}
+.gs-sekme-isaret { position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background-color: rgb(255, 196, 64); display: none; }
+.gs Button.gs-dg.gs-sekme.secili > .gs-sekme-isaret { display: flex; }
+.gs-ayar-govde { flex-grow: 1; flex-shrink: 1; padding: 2px 14px 20px 28px; }
+.gs-ayar { padding-right: 12px; }
+
+/* ---- Yazici kontrolleri, yalnız bu ekranda (oyun içi Ayarlar etkilenmez). Seçili öğeler "secili" sınıfıyla (satır içi renk yok:
+        Yazici.SinifliSecim). Seçicilerdeki fazladan sınıflar HudV2.uss'in aynı kontrol kurallarından güçlü olsun diye. */
+.gs .gs-ayar .bolum { margin-top: 20px; margin-bottom: 12px; }
+.gs .gs-ayar .bolum-yazi { font-size: 14px; color: rgb(255, 206, 120); letter-spacing: 2.4px; }
+.gs .gs-ayar .bolum-cizgi { height: 1px; margin-left: 12px; border-radius: 0; opacity: 1; background-color: rgba(214, 170, 96, 0.30); }
+.gs .gs-ayar .yz-satir { margin-top: 10px; margin-bottom: 2px; }
+.gs .gs-ayar .yz-metin { font-size: 13.5px; color: rgb(246, 236, 214); }
+.gs .gs-ayar .yz-metin.kucuk { font-size: 12.5px; }
+.gs .gs-ayar .yz-metin.soluk { color: rgb(196, 182, 160); }
+.gs .gs-ayar .yardim-rozet {
+    background-color: rgba(255, 196, 64, 0.12);
+    border-width: 1px;
+    border-color: rgba(255, 206, 120, 0.60);
+    color: rgb(255, 214, 140);
+}
+.gs .gs-ayar .yardim-rozet:hover { background-color: rgba(255, 196, 64, 0.30); color: rgb(255, 250, 238); }
+
+/* seçim şeridi (tek seçim): koyu oluk, seçili parça altın geçişli hap */
+.gs .gs-ayar .secenekler {
+    height: auto;
+    min-height: 42px;
+    padding: 4px;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.34);
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.34);
+}
+.gs .gs-ayar .secenekler > .secenek {
+    height: 32px;
+    min-height: 32px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 9px;
+    font-size: 13.5px;
+    color: rgb(206, 192, 170);
+    transition-property: background-color, color, border-color;
+    transition-duration: 0.12s;
+}
+.gs .gs-ayar .secenekler > .secenek:hover { background-color: rgba(255, 240, 222, 0.08); color: rgb(255, 250, 238); }
+.gs .gs-ayar .secenekler > .secenek.secili,
+.gs .gs-ayar .secenekler > .secenek.secili:hover {
+    border-width: 1px;
+    border-color: rgb(255, 228, 168);
+    background-color: rgb(244, 160, 60);
+    color: rgb(46, 24, 10);
+}
+/* çipler (çözünürlük listesi): cam hap, seçili altın */
+.gs .gs-ayar .yz-cipler > .yz-cip {
+    height: 32px;
+    padding: 0 14px 0 14px;
+    margin: 0 7px 7px 0;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.36);
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.30);
+    font-size: 12.5px;
+    color: rgb(214, 200, 178);
+    transition-property: background-color, color, border-color;
+    transition-duration: 0.12s;
+}
+.gs .gs-ayar .yz-cipler > .yz-cip:hover { border-color: rgb(255, 210, 128); color: rgb(255, 250, 238); background-color: rgba(62, 46, 40, 0.80); }
+.gs .gs-ayar .yz-cipler > .yz-cip.secili,
+.gs .gs-ayar .yz-cipler > .yz-cip.secili:hover {
+    border-color: rgb(255, 228, 168);
+    background-color: rgb(244, 160, 60);
+    color: rgb(46, 24, 10);
+}
+/* onay kutusu: pirinç kenarlı koyu kutu, işaretliyken altın dolgu (tik koyu) */
+.gs .gs-ayar .onay { margin-top: 6px; margin-bottom: 6px; }
+.gs .gs-ayar .onay > .onay-kutu {
+    width: 24px;
+    height: 24px;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.70);
+    border-radius: 7px;
+    background-color: rgba(0, 0, 0, 0.36);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+.gs .gs-ayar .onay:hover > .onay-kutu { border-color: rgb(255, 222, 150); }
+.gs .gs-ayar .onay > .onay-kutu.secili { background-color: rgb(246, 168, 64); border-color: rgb(255, 232, 176); }
+/* tikin rengi: Yazici.SinifliSecim açıkken satır içi beyaz ton kaldırılır, buradaki koyu ton geçer */
+.gs .gs-ayar .onay > .onay-kutu > .onay-isaret { width: 15px; height: 15px; -unity-background-image-tint-color: rgb(46, 24, 10); }
+.gs .gs-ayar .onay > .onay-yazi { margin-left: 11px; font-size: 14px; color: rgb(246, 236, 214); }
+/* kaydırıcı: ince koyu ray, altın tutamak */
+.gs .gs-ayar .yz-kaydir { min-height: 34px; margin: 0 0 4px 35px; }
+.gs .gs-ayar .yz-kaydir-ad { width: 150px; font-size: 13px; color: rgb(196, 182, 160); }
+.gs .gs-ayar .yz-kaydir-deger { min-width: 54px; font-size: 13.5px; color: rgb(255, 214, 140); }
+.gs .gs-ayar .yz-slider .unity-base-slider__drag-container { height: 26px; }
+.gs .gs-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    height: 6px;
+    margin-top: -3px;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgba(214, 170, 96, 0.45);
+    background-color: rgba(0, 0, 0, 0.45);
+}
+.gs .gs-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger {
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    border-width: 2px;
+    border-radius: 10px;
+    border-color: rgb(255, 240, 204);
+    background-color: rgb(246, 168, 64);
+}
+.gs .gs-ayar .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 204, 110); }
+/* dil kartları: bayrak + ad; cam zemin, seçili altın çerçeve ve hafif altın dolgu (bayrak renkleri bozulmaz) */
+.gs .gs-ayar .dil-secim { margin: 6px 0 4px 0; }
+.gs .gs-ayar .dil-secim > .dil-kart {
+    width: 188px;
+    height: 44px;
+    margin: 0 10px 10px 0;
+    padding: 0 12px 0 10px;
+    border-width: 1px;
+    border-color: rgba(214, 170, 96, 0.34);
+    border-radius: 11px;
+    background-color: rgba(0, 0, 0, 0.30);
+    transition-property: background-color, border-color, scale;
+    transition-duration: 0.12s;
+}
+.gs .gs-ayar .dil-secim > .dil-kart:hover { background-color: rgba(62, 46, 40, 0.80); border-color: rgb(255, 210, 128); scale: 1.03 1.03; }
+.gs .gs-ayar .dil-secim > .dil-kart.dil-secili,
+.gs .gs-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    height: 44px;
+    margin-top: 0;
+    border-width: 2px;
+    border-color: rgb(255, 206, 120);
+    background-color: rgba(255, 196, 64, 0.20);
+}
+.gs .gs-ayar .dil-secim > .dil-kart > .dil-bayrak { width: 34px; height: 23px; margin-right: 11px; border-radius: 3px; }
+.gs .gs-ayar .dil-secim > .dil-kart > .dil-ad { font-size: 14px; color: rgb(246, 236, 214); }
+.gs .gs-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(255, 232, 176); }
+
+/* kaydırma çubuğu: ince, altın */
+.gs .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(214, 170, 96, 0.45); }
+.gs .kaydir .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgba(255, 206, 120, 0.85); }

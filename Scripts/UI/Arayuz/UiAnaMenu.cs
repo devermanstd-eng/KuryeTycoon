@@ -19,6 +19,18 @@ namespace KuryeTycoon
     /// (yavaş nefes, arkasında yumuşak parıltı) Resources/UI/AnaMenu/'den (Tools/Blender/ana_menu.py); düğmeler koyu yarı saydam
     /// panelde, altında 6 sn'de bir değişen ipucu kartı, sağ altta son oyunun özeti. Görünüm AnaMenu.uss'te ("am-" sınıfları).
     /// Görseller yoksa "am-gorsel" sınıfı konmaz: eski düz zemin ve yazı logo (ipucu ve son oyun kartı yine görünür).
+    /// u196 "cam + pirinç" dili (amCam: görseller ve AnaMenu.uss varsa): üç giriş ekranı da sahnenin üstünde koyu cam panel, ince
+    /// pirinç kenar, krem yazı, altın-turuncu vurgu ("gs-" sınıfları; düğmeler GsDugme: "dg" sınıfı almaz, Kurye.uss / HudV2.uss
+    /// düğme kuralları karışmaz).
+    ///  • Ana menü: düğmeler cam; "Devam et" altın geçişli, sol kenarında şirket renginde ince şerit; ipucu kartının altında süre çizgisi.
+    ///  • Kayıtlı oyunlar (KayitKartlariCam; UiKurulum.KayitlariYenile çağırır): arka plan sahnenin bulanık hâli
+    ///    (Resources/UI/AnaMenu/arka_bulanik.png; yoksa keskin sahne daha koyu perdeyle). Yuvalar yan yana üç dikey kart: şirket
+    ///    renginde bant ve logo dairesi, büyük ad, simgeli gün / kasa / kayıt satırları, "Yükle" ana düğme, "Sil" küçük ikincil;
+    ///    boş yuva "+ Yeni şirket kur" davet kartı. Silme / sıfırlama / eski sürüm onayları eskisiyle aynı davranır.
+    ///  • Ayarlar: cam panelde solda bölüm listesi (Dil, Şehir, Ses, Ekran, Grafik; amAyarBolum), sağda yalnız seçili bölüm.
+    ///    Kontroller aynı Yazici çağrıları (AyarBolumu); görünümleri AnaMenu.uss'te ".gs .gs-ayar" altında (Yazici.SinifliSecim:
+    ///    seçili öğe satır içi renk yerine "secili" sınıfı alır). Oyun içi Esc > Ayarlar (UiAyarlar.cs) etkilenmez.
+    /// Görseller yoksa (amCam = false) üç ekran da eski düz görünümle, eski kodla kurulur.
     /// </summary>
     public partial class GameUI
     {
@@ -37,6 +49,14 @@ namespace KuryeTycoon
         float amIpucuZaman;
         bool amIpucuUst, amSonDar;
         string amSonImza;
+        // u196: cam + pirinç dili (görseller varsa) ve Ayarlar'ın bölüm listesi
+        bool amCam;
+        VisualElement amDevamSerit, amIpucuSure;
+        Color amDevamSeritRenk;
+        ScrollView amAyarKaydir;
+        readonly List<Button> amSekmeler = new List<Button>();
+        static int amAyarBolum;   // statik: dil ya da arayüz görünümü değişince ekran yeniden kurulur, seçili bölüm kalsın
+        const int AmAyarBolumSayisi = 5;
 
         readonly List<Vector2Int> amCozunurlukler = new List<Vector2Int>();
         readonly List<string> amCozunurlukAdlari = new List<string>();
@@ -72,8 +92,10 @@ namespace KuryeTycoon
             if (amStil != null) amMenu.styleSheets.Add(amStil);
             var arkaDoku = AnaMenuGorselleri.Arka;
             var logoDoku = AnaMenuGorselleri.Logo;
+            amCam = arkaDoku != null && amStil != null;   // u196
             amMenu.EnableInClassList("am-gorsel", arkaDoku != null);
             amMenu.EnableInClassList("am-duz", arkaDoku == null);
+            amMenu.EnableInClassList("gs", amCam);
             amArka = null;
             if (arkaDoku != null)
             {
@@ -100,19 +122,23 @@ namespace KuryeTycoon
             U.Yazi(orta, Dil.L("Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol."), "anamenu-slogan");
             amHata = U.Yazi(orta, "", "kurulum-hata", "anamenu-hata");
             var panel = U.El(orta, "am-panel");
+            U.Gecirgen(panel, "am-panel-cizgi");   // u196: panelin üst kenarında kısa altın çizgi (yalnız görsellerle görünür)
             var liste = U.El(panel, "anamenu-liste");
-            amDevam = KurVurguDugme(liste, Dil.L("Devam et"), "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
-            U.Dugme(liste, Dil.L("Kayıtlar / Yeni oyun"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); }, "anamenu-dg");
-            amTecrube = U.Dugme(liste, Dil.L("Tecrübe"), () =>
+            // u196: düğmelerin sırası ve işleri aynı; görünüm cam temada GsDugme (AmDugme), düz görünümde eski "dg"
+            amDevamSerit = null;
+            amDevam = amCam ? AmDevamKur(liste)
+                            : KurVurguDugme(liste, Dil.L("Devam et"), "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
+            AmDugme(liste, Dil.L("Kayıtlar / Yeni oyun"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); });
+            amTecrube = AmDugme(liste, Dil.L("Tecrübe"), () =>
             {
                 if (!MasaTikSerbest()) return;
                 panoAcik = true;
                 panoSifirlaOnay = false;
-            }, "anamenu-dg");
+            });
             // u189: ödül duvarı (Ustalık albümü; en son oynanan yuvanınki, tecrübe düğmesi gibi)
-            amOdul = U.Dugme(liste, Dil.L("Ödül duvarı"), () => { if (MasaTikSerbest()) OdulDuvariAc(); }, "anamenu-dg");
-            U.Dugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); }, "anamenu-dg");
-            U.Dugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, "anamenu-dg", "anamenu-cikis");
+            amOdul = AmDugme(liste, Dil.L("Ödül duvarı"), () => { if (MasaTikSerbest()) OdulDuvariAc(); });
+            AmDugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); });
+            AmDugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, true);
             // u142: oyuncu menüdeyken şehir kurulumunun bir kısmı önceden: bina tasarımları karede ~3 ms okunur, çevre
             // modellerinin hesabı arka planda (AtolyeUretici.OnIsitAdim). "Devam et" ya da yeni oyunda açılış o kadar kısalır.
             bool onIsitBitti = false;
@@ -128,9 +154,11 @@ namespace KuryeTycoon
             // u192: ipucu kartı (6 sn'de bir sıradaki; tıklayınca hemen, fare üstündeyken durur)
             amIpucu = U.El(orta, "am-ipucu");
             var ipBas = U.Gecirgen(amIpucu, "am-ipucu-bas");
-            U.Kalin(ipBas, Dil.L("İpucu"), "am-ipucu-etiket");
+            U.Gecirgen(ipBas, "am-ipucu-nokta");
+            U.Kalin(ipBas, BuyukHarf(Dil.L("İpucu")), "am-ipucu-etiket");
             amIpucuNo = U.Yazi(ipBas, "", "am-ipucu-no");
             amIpucuYazi = U.Yazi(amIpucu, "", "am-ipucu-yazi");
+            amIpucuSure = U.Gecirgen(amIpucu, "am-ipucu-sure");   // u196: sıradaki ipucuna kalan süre (AnaMenuCanlandir)
             amIpucuUst = false;
             amIpucu.RegisterCallback<PointerEnterEvent>(_ => amIpucuUst = true);
             amIpucu.RegisterCallback<PointerLeaveEvent>(_ => amIpucuUst = false);
@@ -153,23 +181,64 @@ namespace KuryeTycoon
             amMenu.schedule.Execute(AnaMenuCanlandir).Every(33);
 
             // 2) Kayıtlar
-            amKayit = U.El(root, "kurulum-zemin", "anamenu-ekran");
-            kurSeritler.Add(U.Gecirgen(amKayit, "kurulum-serit"));
-            EkranUstKur(amKayit, Dil.L("ORDER PLEASE · KAYITLAR"), Dil.L("Kayıtlı oyunlar"),
-                        Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."));
-            var kayitGovde = KurKaydir(amKayit, "anamenu-govde");
-            amKayitHata = U.Yazi(kayitGovde, "", "kurulum-hata");
-            kurKayitKap = U.El(kayitGovde, "kurulum-kayitlar", "anamenu-kayitlar");
+            amSekmeler.Clear();
+            amAyarKaydir = null;
+            if (amCam)
+            {
+                // u196: bulanık sahnenin üstünde cam kartlar (liste KayitKartlariCam'da)
+                amKayit = GsEkranKur(root, Dil.L("ORDER PLEASE · KAYITLAR"), Dil.L("Kayıtlı oyunlar"),
+                                     Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."));
+                var kayitGovde = KurKaydir(amKayit, "gs-govde");
+                amKayitHata = U.Yazi(kayitGovde, "", "gs-hata");
+                kurKayitKap = U.El(kayitGovde, "gs-kayitlar");
+            }
+            else
+            {
+                amKayit = U.El(root, "kurulum-zemin", "anamenu-ekran");
+                kurSeritler.Add(U.Gecirgen(amKayit, "kurulum-serit"));
+                EkranUstKur(amKayit, Dil.L("ORDER PLEASE · KAYITLAR"), Dil.L("Kayıtlı oyunlar"),
+                            Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."));
+                var kayitGovde = KurKaydir(amKayit, "anamenu-govde");
+                amKayitHata = U.Yazi(kayitGovde, "", "kurulum-hata");
+                kurKayitKap = U.El(kayitGovde, "kurulum-kayitlar", "anamenu-kayitlar");
+            }
             kurKayitImza = null;   // liste yeni kapta yeniden kurulsun
 
             // 3) Ayarlar
-            amAyar = U.El(root, "kurulum-zemin", "anamenu-ekran");
-            kurSeritler.Add(U.Gecirgen(amAyar, "kurulum-serit"));
-            EkranUstKur(amAyar, Dil.L("ORDER PLEASE · AYARLAR"), Dil.L("Ayarlar"),
-                        Dil.L("Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var."));
-            var ayarGovde = KurKaydir(amAyar, "anamenu-govde");
-            var kart = U.El(ayarGovde, "kurulum-kutu", "anamenu-ayar-kart");
-            ay = new Yazici(this, kart);
+            if (amCam)
+            {
+                // u196: cam panel; solda bölüm listesi, sağda seçili bölümün ayarları (AyarBolumu)
+                amAyar = GsEkranKur(root, Dil.L("ORDER PLEASE · AYARLAR"), Dil.L("Ayarlar"),
+                                    Dil.L("Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var."));
+                var ayarPanel = U.El(amAyar, "gs-kart", "gs-ayar-panel");
+                var sekmeler = U.El(ayarPanel, "gs-sekmeler");
+                U.Kalin(sekmeler, BuyukHarf(Dil.L("Ayarlar")), "gs-sekme-baslik");
+                string[] bolumAdlari = { Dil.L("Dil"), Dil.L("Şehir"), Dil.L("Ses"), Dil.L("Ekran"), Dil.L("Grafik") };
+                for (int i = 0; i < AmAyarBolumSayisi; i++)
+                {
+                    int k = i;
+                    var sekme = GsDugme(sekmeler, bolumAdlari[i], () =>
+                    {
+                        amAyarBolum = k;
+                        if (amAyarKaydir != null) amAyarKaydir.scrollOffset = Vector2.zero;
+                    }, "gs-sekme");
+                    U.Gecirgen(sekme, "gs-sekme-isaret");
+                    amSekmeler.Add(sekme);
+                }
+                amAyarBolum = Mathf.Clamp(amAyarBolum, 0, AmAyarBolumSayisi - 1);
+                amAyarKaydir = KurKaydir(ayarPanel, "gs-ayar-govde");
+                ay = new Yazici(this, U.El(amAyarKaydir, "gs-ayar")) { SinifliSecim = true };
+            }
+            else
+            {
+                amAyar = U.El(root, "kurulum-zemin", "anamenu-ekran");
+                kurSeritler.Add(U.Gecirgen(amAyar, "kurulum-serit"));
+                EkranUstKur(amAyar, Dil.L("ORDER PLEASE · AYARLAR"), Dil.L("Ayarlar"),
+                            Dil.L("Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var."));
+                var ayarGovde = KurKaydir(amAyar, "anamenu-govde");
+                var kart = U.El(ayarGovde, "kurulum-kutu", "anamenu-ayar-kart");
+                ay = new Yazici(this, kart);
+            }
 
             amKaliteAdlari.Clear();
             amKaliteAdlari.Add(Dil.L("Otomatik"));
@@ -190,6 +259,226 @@ namespace KuryeTycoon
             if (!string.IsNullOrEmpty(aciklama)) U.Yazi(yazilar, aciklama, "kurulum-hikaye");
         }
 
+        // ------------------------------------------------------------------ u196: cam + pirinç dili (yardımcılar)
+
+        /// <summary>
+        /// Cam temalı düğme (AnaMenu.uss, "Button.gs-dg"): U.Dugme gibi (odak almaz, tıklama üst elemana geçmez) ama "dg" sınıfı
+        /// yok: Kurye.uss ve HudV2.uss'in düğme kuralları (beyaz zemin, kalın mürekkep kenar) uygulanmaz. İçindeki "gs-dg-isilti"
+        /// üstüne gelince beliren sıcak parıltı. Sınıflar: gs-ana (altın), gs-kucuk, gs-tehlike, gs-sessiz…
+        /// </summary>
+        static Button GsDugme(VisualElement ust, string metin, System.Action tik, params string[] siniflar)
+        {
+            var b = new Button(tik) { text = metin ?? "" };
+            b.AddToClassList("gs-dg");
+            foreach (var s in siniflar) if (!string.IsNullOrEmpty(s)) b.AddToClassList(s);
+            b.focusable = false;
+            b.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            U.Kalinlastir(b);
+            var isilti = U.Gecirgen(b, "gs-dg-isilti");
+            isilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+            ust?.Add(b);
+            return b;
+        }
+
+        /// <summary>Altın geçişli ana düğme ("Devam et", "Yükle"): zemini koddan üretilen dikey geçiş dokusu.</summary>
+        static Button GsAnaDugme(VisualElement ust, string metin, System.Action tik, params string[] siniflar)
+        {
+            var b = GsDugme(ust, metin, tik, siniflar);
+            b.AddToClassList("gs-ana");
+            b.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.AltinGecis);
+            return b;
+        }
+
+        /// <summary>Ana menü düğmesi: cam temada Button.gs-dg.am-dg, düz görünümde eski Button.dg.anamenu-dg. cikis: daha sessiz, üstünde boşluk.</summary>
+        Button AmDugme(VisualElement ust, string metin, System.Action tik, bool cikis = false)
+        {
+            if (amCam) return GsDugme(ust, metin, tik, "am-dg", cikis ? "am-cikis" : null, cikis ? "gs-sessiz" : null);
+            return U.Dugme(ust, metin, tik, "anamenu-dg", cikis ? "anamenu-cikis" : null);
+        }
+
+        /// <summary>
+        /// Cam temada "Devam et": altın geçişli büyük düğme, altında şirket adı ve gün; sol kenarında son oyunun şirket renginde
+        /// ince şerit (AnaMenuYaz boyar). Şirket rengine boyanan düğmelerden (kurVurgular) değildir.
+        /// </summary>
+        KurVurgu AmDevamKur(VisualElement ust)
+        {
+            var b = GsAnaDugme(ust, "", AnaMenuDevam, "am-dg", "am-devam");
+            amDevamSerit = U.Gecirgen(b, "am-devam-serit");
+            amDevamSeritRenk = default;
+            var v = new KurVurgu { d = b };
+            v.yazi = U.Kalin(b, Dil.L("Devam et"), "gs-dg-yazi");
+            v.alt = U.Yazi(b, "", "gs-dg-alt");
+            return v;
+        }
+
+        /// <summary>
+        /// Cam temalı alt ekranın kökü: sahnenin bulanık hâli (yoksa keskin sahne, daha koyu perde), üstte "← Ana menü", küçük
+        /// etiket, başlık ve açıklama. İçerik (kaydırılan gövde ya da panel) çağıranda eklenir.
+        /// </summary>
+        VisualElement GsEkranKur(VisualElement root, string etiket, string baslik, string aciklama)
+        {
+            var ekran = U.El(root, "gs-zemin", "gs");
+            var stil = AnaMenuGorselleri.Stil;
+            if (stil != null) ekran.styleSheets.Add(stil);
+            var bulanik = AnaMenuGorselleri.ArkaBulanik;
+            var arka = U.Gecirgen(ekran, "gs-arka");
+            arka.style.backgroundImage = new StyleBackground(bulanik != null ? bulanik : AnaMenuGorselleri.Arka);
+            U.Gecirgen(ekran, "gs-karart").EnableInClassList("keskin", bulanik == null);
+            var ust = U.El(ekran, "gs-ust");
+            GsDugme(ust, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
+            var yazilar = U.Gecirgen(ust, "gs-ust-yazilar");
+            U.Kalin(yazilar, etiket, "gs-ust-etiket");
+            U.Kalin(yazilar, baslik, "gs-baslik");
+            if (!string.IsNullOrEmpty(aciklama)) U.Yazi(yazilar, aciklama, "gs-aciklama");
+            return ekran;
+        }
+
+        /// <summary>Kayıt kartındaki simgeli bilgi satırı (simge + yazı); yazıyı döndürür. ek: "soluk", "altin", "eksi".</summary>
+        static Label GsBilgi(VisualElement ust, Icons.Kind simge, string metin, string ek = null)
+        {
+            var s = U.Gecirgen(ust, "gs-bilgi");
+            U.Simge(s, simge, Color.white, 0f, "gs-bilgi-simge");
+            return U.Yazi(s, metin, "gs-bilgi-yazi", ek);
+        }
+
+        /// <summary>u98'deki YuvaTecrubesi'nin cam temalı hâli: yuvanın tecrübe puanı ve "Rozetler" düğmesi. Tecrübe yoksa çizmez (false).</summary>
+        bool GsTecrube(VisualElement ust, int slot)
+        {
+            var t = Tecrube.Oku(slot);
+            if (t == null || (t.puan <= 0 && t.toplamPuan <= 0)) return false;
+            var s = U.Gecirgen(ust, "gs-bilgi");
+            U.Simge(s, Icons.Kind.Star, Color.white, 0f, "gs-bilgi-simge");
+            U.Kalin(s, Dil.F("{0} tecrübe", t.puan), "gs-bilgi-yazi", "altin");
+            GsDugme(s, Dil.L("Rozetler"), () =>
+            {
+                if (!MasaTikSerbest()) return;
+                Tecrube.YuvayaGec(slot);
+                panoAcik = true;
+                panoSifirlaOnay = false;
+            }, "gs-kucuk", "gs-rozetler");
+            return true;
+        }
+
+        /// <summary>
+        /// u196: Kayıtlı oyunlar, cam temada (UiKurulum.KayitlariYenile'den; kap temizlenmiş, imza değişmiş): yuvalar yan yana üç
+        /// dikey kart. Dolu yuva: üstte şirket renginde bant (yuva numarası, en yeni kayıtta "SON OYUN"), banda binen logo dairesi
+        /// (şirket rengi, ikincil renkte baş harf), büyük ad, simgeli satırlar (gün ve oyun tarihi · kasa · kayıt zamanı · tecrübe),
+        /// altta "Yükle" (altın) ve küçük "Sil". Davranış eski listeyle aynı: eski sürüm kaydında önce uyarı, sonra "Yine de aç";
+        /// Sil → onay → kayıt + tecrübe silinir; boş yuvada yeni şirket (o yuvaya) ve kalan tecrübeyi sıfırlama.
+        /// </summary>
+        void KayitKartlariCam()
+        {
+            int enYeni = EnYeniYuva();
+            for (int i = 0; i < SaveSystem.SlotCount; i++)
+            {
+                int slot = i;
+                var sd = slotSaves[i];
+                if (sd == null) { BosYuvaKartiCam(slot); continue; }
+                bool eski = SaveSystem.IsOld(sd);
+                string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
+                Color ana = U.A(sd.primary, 1f), ikinci = U.A(sd.secondary, 1f);
+
+                var kart = U.El(kurKayitKap, "gs-kart", "gs-kayit");
+                kart.EnableInClassList("son", i == enYeni);
+                var bant = U.Gecirgen(kart, "gs-kayit-bant");
+                U.Zemin(bant, ana);
+                U.Renk(U.Kalin(bant, BuyukHarf(Dil.F("{0}. yuva", i + 1)), "gs-kayit-yuva"), ikinci);
+                if (i == enYeni) U.Kalin(bant, Dil.L("SON OYUN"), "gs-rozet");
+                var logo = U.Gecirgen(kart, "gs-kayit-logo");
+                U.Zemin(logo, ana);
+                U.Renk(U.Kalin(logo, BuyukHarf(ad.Substring(0, 1)), "gs-kayit-harf"), ikinci);
+                U.Kalin(kart, ad, "gs-kayit-ad");
+                if (eski) U.Kalin(kart, Dil.L("ESKİ SÜRÜM"), "gs-rozet", "uyari", "orta");
+
+                var bilgiler = U.Gecirgen(kart, "gs-kayit-bilgiler");
+                GsBilgi(bilgiler, Icons.Kind.Calendar, Dil.F("{0}. gün", sd.companyDay) + " · " + KayitTarihi(sd));   // dil:yok (ayraç)
+                bool ekside = sd.economy != null && sd.economy.money < 0;
+                U.Kalinlastir(GsBilgi(bilgiler, Icons.Kind.Coins, sd.economy != null ? Ft(sd.economy.money) : "?", ekside ? "eksi" : "altin"));
+                GsBilgi(bilgiler, Icons.Kind.Save, Dil.F("{0}. yuva · kaydedildi: {1}", i + 1, sd.savedAt), "soluk");
+                GsTecrube(bilgiler, slot);   // u98
+                if (confirmOldSlot == i)
+                    U.Yazi(kart, Dil.L("Bu kayıt oyunun eski bir sürümünden: o zamandan beri şehir planı ve bazı kurallar değişti. Açılır ama dükkanlar ve kuryeler ") +
+                                 Dil.L("yanlış yerde çıkabilir, denge tutmayabilir. Yeni oyun önerilir; yine de açmak için \"Yine de aç\"a bas."),
+                           "gs-uyari-yazi");
+
+                U.Gecirgen(kart, "gs-esnek");
+                var alt = U.Gecirgen(kart, "gs-kayit-alt");
+                if (confirmDeleteSlot == i)
+                {
+                    var tv = Tecrube.Oku(slot);
+                    U.Yazi(alt, tv != null && (tv.puan > 0 || tv.toplamPuan > 0)
+                        ? Dil.F("Kayıt ve bu yuvanın tecrübesi ({0} puan, rozetler) silinsin mi?", tv.puan) : Dil.L("Bu kayıt silinsin mi?"), "gs-soru");
+                    var onay = U.Gecirgen(alt, "gs-kayit-onay");
+                    GsDugme(onay, Dil.L("Evet, sil"), () =>
+                    {
+                        if (!MasaTikSerbest()) return;   // "Sil"in çift tıkı onayı da geçmesin
+                        deferred = () =>
+                        {
+                            SaveSystem.DeleteSlot(slot);
+                            Tecrube.YuvayiSifirla(slot);   // u98: "Sil" yuvayı tamamen sıfırlar (kayıt + tecrübe + rozetler)
+                            kurKayitImza = null;
+                            confirmDeleteSlot = -1;
+                            newGameSlot = -1;
+                            setupSaveChecked = false;
+                        };
+                    }, "gs-kucuk", "gs-tehlike", "dolu");
+                    GsDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "gs-kucuk");
+                }
+                else
+                {
+                    bool sor = eski && confirmOldSlot != slot;
+                    GsAnaDugme(alt, sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç"), () =>
+                    {
+                        if (!MasaTikSerbest()) return;   // eski kayıtta "Yükle"nin çift tıkı "Yine de aç" sayılmasın
+                        if (sor) { confirmOldSlot = slot; return; }
+                        deferred = () => YuklemePerdesi.Baslat(() =>   // u143: yükleme ekranı
+                        {
+                            confirmOldSlot = -1;
+                            SaveSystem.Slot = slot;
+                            if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
+                        });
+                    }, "gs-yukle");
+                    GsDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "gs-kucuk", "gs-tehlike");
+                }
+            }
+        }
+
+        /// <summary>Boş yuva: "+ Yeni şirket kur" davet kartı (yeni oyun bu yuvaya kaydedilir). Kaydı gitmiş ama tecrübesi kalan yuvada puan, Rozetler ve Sıfırla.</summary>
+        void BosYuvaKartiCam(int slot)
+        {
+            var kart = U.El(kurKayitKap, "gs-kart", "gs-kayit", "bos");
+            var bant = U.Gecirgen(kart, "gs-kayit-bant");
+            U.Kalin(bant, BuyukHarf(Dil.F("{0}. yuva", slot + 1)), "gs-kayit-yuva");
+            var logo = U.Gecirgen(kart, "gs-kayit-logo", "bos");
+            U.Kalin(logo, "+", "gs-kayit-harf");   // dil:yok
+            U.Kalin(kart, Dil.L("Boş yuva"), "gs-kayit-ad");
+            var bilgiler = U.Gecirgen(kart, "gs-kayit-bilgiler");
+            bool tecrubeVar = GsTecrube(bilgiler, slot);   // u98: kaydı gitse de yuvanın tecrübesi kalır; istenirse sıfırlanır
+            U.Gecirgen(kart, "gs-esnek");
+            var alt = U.Gecirgen(kart, "gs-kayit-alt");
+            if (confirmDeleteSlot == slot)
+            {
+                // u98: kaydı olmayan ama tecrübesi kalan yuva: tecrübeyi de sil
+                U.Yazi(alt, Dil.L("Bu yuvanın tecrübesi ve rozetleri silinsin mi?"), "gs-soru");
+                var onay = U.Gecirgen(alt, "gs-kayit-onay");
+                GsDugme(onay, Dil.L("Evet, sıfırla"), () =>
+                {
+                    if (!MasaTikSerbest()) return;
+                    deferred = () => { Tecrube.YuvayiSifirla(slot); confirmDeleteSlot = -1; kurKayitImza = null; };
+                }, "gs-kucuk", "gs-tehlike", "dolu");
+                GsDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "gs-kucuk");
+                return;
+            }
+            // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
+            GsDugme(alt, Dil.L("+ Yeni şirket kur"), () =>
+            {
+                if (!MasaTikSerbest()) return;
+                newGameSlot = slot;
+                AnaEkranaGec(AnaEkran.Kurulum);
+            }, "gs-yeni");
+            if (tecrubeVar) GsDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "gs-kucuk", "gs-tehlike");
+        }
+
         /// <summary>KurulumKaldir'dan: oyun başlayınca ya da ana menüye dönülünce. Bir dahaki sefere ana menüden başlar.</summary>
         void AnaMenuKaldir()
         {
@@ -208,6 +497,10 @@ namespace KuryeTycoon
             amIpucuYazi = amIpucuNo = amSonAd = amSonAlt = null;
             amSonImza = null;
             amIpucuUst = amSonDar = false;
+            amDevamSerit = amIpucuSure = null;
+            amAyarKaydir = null;
+            amSekmeler.Clear();
+            amCam = false;
         }
 
         void AnaEkranaGec(AnaEkran ekran)
@@ -262,6 +555,11 @@ namespace KuryeTycoon
                     var sd = slotSaves[slot];
                     string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName;
                     U.Metin(amDevam.alt, Dil.F("{0} · {1}. gün · {2}. yuva", ad, sd.companyDay, slot + 1) + (SaveSystem.IsOld(sd) ? Dil.L(" · eski sürüm") : ""));
+                    if (amDevamSerit != null)   // u196: "Devam et"in kenarındaki şerit son oyunun şirket renginde
+                    {
+                        Color serit = sd.primary.a > 0.01f ? U.A(sd.primary, 1f) : new Color(1f, 0.77f, 0.25f);
+                        if (serit != amDevamSeritRenk) { amDevamSeritRenk = serit; U.Zemin(amDevamSerit, serit); }
+                    }
                 }
                 // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
                 int ty = slot >= 0 ? slot : SaveSystem.Slot;
@@ -274,7 +572,13 @@ namespace KuryeTycoon
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
             {
                 ay.Basla();
-                AyarlarIcerik(ay);
+                if (amCam)
+                {
+                    // u196: yalnız seçili bölüm; soldaki listede seçili olan işaretli
+                    for (int i = 0; i < amSekmeler.Count; i++) amSekmeler[i].EnableInClassList("secili", i == amAyarBolum);
+                    AyarBolumu(ay, amAyarBolum);
+                }
+                else AyarlarIcerik(ay);
                 ay.Bitir();
             }
         }
@@ -370,6 +674,8 @@ namespace KuryeTycoon
             }
             if (amLogoParilti != null)
                 amLogoParilti.style.opacity = 0.40f + 0.22f * Mathf.Sin(t * (2f * Mathf.PI / 4.8f) - 0.7f);
+            if (amIpucuSure != null)   // u196: sıradaki ipucuna kalan süre (fare karttayken döngü durur, çizgi de)
+                amIpucuSure.style.width = Length.Percent(amIpucuUst ? 0f : Mathf.Clamp01((t - amIpucuZaman) / AmIpucuSn) * 100f);
             if (amIpucuYazi != null && !amIpucuUst && t - amIpucuZaman >= AmIpucuSn) AmIpucuGec();
         }
 
@@ -417,43 +723,61 @@ namespace KuryeTycoon
         static string[] _SehirTuruAdlari_d; static int _SehirTuruAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] SehirTuruAdlari => Dil.Kur(ref _SehirTuruAdlari_d, ref _SehirTuruAdlari_s, () => new string[] { Dil.L("Organik"), Dil.L("Izgara (eski)") });
 
+        /// <summary>Düz görünümde (görsel yokken) bütün bölümler alt alta; cam temada yalnız seçili bölüm (AnaMenuYaz → AyarBolumu).</summary>
         void AyarlarIcerik(Yazici y)
         {
-            DilAyari(y);   // u165
-            // u146: şehir türü (organik varsayılan). Kayıtlar türe göre ayrı tutulur: liste yenilenir.
-            y.Bolum(Dil.L("Şehir"), Dil.L("Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. ") +
-                             Dil.L("Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür."));
-            y.Secim(SehirTuruAdlari, SehirPlani.Aktif ? 0 : 1, v =>
-            {
-                SehirPlani.Ayarla(v == 0);
-                setupSaveChecked = false;
-                kurKayitImza = null;
-            });
-            y.Bolum(Dil.L("Ses"));
-            SesAyarlari(y, false);
+            for (int i = 0; i < AmAyarBolumSayisi; i++) AyarBolumu(y, i);
+        }
 
-            y.Bolum(Dil.L("Ekran"));
-            y.Kucuk(Dil.L("Ekran modu"));
-            y.Secim(EkranModuAdlari, EkranModuIndeksi(), v => Screen.fullScreenMode = EkranModlari[v]);
-            if (amCozunurlukler.Count == 0) CozunurlukleriTopla();
-            y.Kucuk(Dil.F("Çözünürlük (şu an {0} × {1})", Screen.width, Screen.height));
-            y.Secim(amCozunurlukAdlari, CozunurlukIndeksi(), v =>
+        /// <summary>Ayarlar ekranının bir bölümü: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik (cam temadaki sol listenin sırası).</summary>
+        void AyarBolumu(Yazici y, int bolum)
+        {
+            switch (bolum)
             {
-                var r = amCozunurlukler[v];
-                Screen.SetResolution(r.x, r.y, Screen.fullScreenMode);
-            }, true);
-            if (Application.isEditor)
-                y.Kucuk(Dil.L("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır."));
-            y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)"));
-            y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
-            y.Kucuk(Dil.L("Arayüz boyutu"));
-            y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
-
-            y.Bolum(Dil.L("Grafik"), Dil.L("Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar."));
-            y.Secim(amKaliteAdlari, GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? 0 : GrafikKalitesi.Ayar + 1,
-                    v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
-            y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
-            y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
+                case 0:
+                    DilAyari(y);   // u165
+                    break;
+                case 1:
+                    // u146: şehir türü (organik varsayılan). Kayıtlar türe göre ayrı tutulur: liste yenilenir.
+                    y.Bolum(Dil.L("Şehir"), Dil.L("Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. ") +
+                                     Dil.L("Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları görünür."));
+                    y.Secim(SehirTuruAdlari, SehirPlani.Aktif ? 0 : 1, v =>
+                    {
+                        SehirPlani.Ayarla(v == 0);
+                        setupSaveChecked = false;
+                        kurKayitImza = null;
+                    });
+                    break;
+                case 2:
+                    y.Bolum(Dil.L("Ses"));
+                    SesAyarlari(y, false);
+                    break;
+                case 3:
+                    y.Bolum(Dil.L("Ekran"));
+                    y.Kucuk(Dil.L("Ekran modu"));
+                    y.Secim(EkranModuAdlari, EkranModuIndeksi(), v => Screen.fullScreenMode = EkranModlari[v]);
+                    if (amCozunurlukler.Count == 0) CozunurlukleriTopla();
+                    y.Kucuk(Dil.F("Çözünürlük (şu an {0} × {1})", Screen.width, Screen.height));
+                    y.Secim(amCozunurlukAdlari, CozunurlukIndeksi(), v =>
+                    {
+                        var r = amCozunurlukler[v];
+                        Screen.SetResolution(r.x, r.y, Screen.fullScreenMode);
+                    }, true);
+                    if (Application.isEditor)
+                        y.Kucuk(Dil.L("Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır."));
+                    y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)"));
+                    y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
+                    y.Kucuk(Dil.L("Arayüz boyutu"));
+                    y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
+                    break;
+                case 4:
+                    y.Bolum(Dil.L("Grafik"), Dil.L("Oyun kasıyorsa kaliteyi düşür. Otomatik: oyun kare hızına bakıp kendisi ayarlar."));
+                    y.Secim(amKaliteAdlari, GrafikKalitesi.Ayar == GrafikKalitesi.Otomatik ? 0 : GrafikKalitesi.Ayar + 1,
+                            v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
+                    y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
+                    y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
+                    break;
+            }
         }
 
         static int EkranModuIndeksi()
@@ -498,30 +822,35 @@ namespace KuryeTycoon
     }
 
     /// <summary>
-    /// u192: "Order Please" giriş ekranının görselleri: Resources/UI/AnaMenu/arka.png (1920×1080 sokak sahnesi) ve logo.png (saydam
-    /// 3D logo). Unity'de Kurye Tycoon > Blender > Ana menü görsellerini üret (Tools/Blender/ana_menu.py). Dosya yoksa null döner;
-    /// ana menü (UiAnaMenu) ve yükleme ekranı (YuklemePerdesi) o zaman eski düz görünümü çizer. Stil: Resources/UI/Arayuz/AnaMenu.uss.
+    /// u192: "Order Please" giriş ekranının görselleri: Resources/UI/AnaMenu/arka.png (2048×1152 sokak sahnesi), logo.png (saydam
+    /// 3D logo) ve u196'dan beri arka_bulanik.png (1024×576: sahnenin bulanık, karartılmış hâli; Kayıtlı oyunlar ve Ayarlar'ın arka
+    /// planı). Unity'de Kurye Tycoon > Blender > Ana menü görsellerini üret (Tools/Blender/ana_menu.py). Dosya yoksa null döner;
+    /// ana menü (UiAnaMenu) ve yükleme ekranı (YuklemePerdesi) o zaman eski düz görünümü çizer; yalnız arka_bulanik.png yoksa alt
+    /// ekranlar keskin sahneyi daha koyu perdeyle gösterir. Stil: Resources/UI/Arayuz/AnaMenu.uss.
     /// </summary>
     public static class AnaMenuGorselleri
     {
         static bool arandi;
-        static Texture2D arka, logo, parilti;
+        static Texture2D arka, arkaBulanik, logo, parilti, altinGecis;
         static StyleSheet stil;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; arka = null; logo = null; parilti = null; stil = null; }
+        static void OyunBasi() { arandi = false; arka = null; arkaBulanik = null; logo = null; parilti = null; altinGecis = null; stil = null; }
 
         static void Ara()
         {
             if (arandi) return;
             arandi = true;
             arka = Resources.Load<Texture2D>("UI/AnaMenu/arka");
+            arkaBulanik = Resources.Load<Texture2D>("UI/AnaMenu/arka_bulanik");
             logo = Resources.Load<Texture2D>("UI/AnaMenu/logo");
             stil = Resources.Load<StyleSheet>("UI/Arayuz/AnaMenu");
             if (stil == null) Debug.LogWarning("Kurye Tycoon · ana menü stili bulunamadı: Resources/UI/Arayuz/AnaMenu.uss");
         }
 
         public static Texture2D Arka { get { Ara(); return arka; } }
+        /// <summary>u196: sahnenin bulanık, karartılmış hâli (alt ekranların arka planı). Yoksa null.</summary>
+        public static Texture2D ArkaBulanik { get { Ara(); return arkaBulanik; } }
         public static Texture2D Logo { get { Ara(); return logo; } }
         public static StyleSheet Stil { get { Ara(); return stil; } }
 
@@ -552,6 +881,41 @@ namespace KuryeTycoon
                 parilti.SetPixels32(px);
                 parilti.Apply(false, true);
                 return parilti;
+            }
+        }
+
+        /// <summary>
+        /// u196: ana düğmelerin ("Devam et", "Yükle") altın-turuncu dikey geçişi (UI Toolkit'te USS geçişi yok; kodda üretilen
+        /// 4×64 doku, düğmeye gerilir). Üstte açık altın, altta sıcak turuncu; en üstte ince bir ışık çizgisi.
+        /// </summary>
+        public static Texture2D AltinGecis
+        {
+            get
+            {
+                if (altinGecis != null) return altinGecis;
+                const int w = 4, h = 64;
+                altinGecis = new Texture2D(w, h, TextureFormat.RGBA32, false)
+                {
+                    name = "AnaMenu_altin_gecis",
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear,
+                    hideFlags = HideFlags.DontSave,
+                };
+                var ust = new Color(1.00f, 0.84f, 0.45f);
+                var orta = new Color(0.99f, 0.69f, 0.28f);
+                var alt = new Color(0.92f, 0.50f, 0.17f);
+                var px = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float t = y / (float)(h - 1);   // 0 alt, 1 üst
+                    Color c = t < 0.5f ? Color.Lerp(alt, orta, t * 2f) : Color.Lerp(orta, ust, (t - 0.5f) * 2f);
+                    if (y >= h - 3) c = Color.Lerp(c, Color.white, 0.35f);
+                    Color32 c32 = c;
+                    for (int x = 0; x < w; x++) px[y * w + x] = c32;
+                }
+                altinGecis.SetPixels32(px);
+                altinGecis.Apply(false, true);
+                return altinGecis;
             }
         }
     }

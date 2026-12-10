@@ -6737,3 +6737,6 @@ Seviye {0} / {1}	等级 {0} / {1}
 Ödül duvarı	荣誉墙
 Ödül duvarı · {0}. yuva	荣誉墙 · 第 {0} 档
 ödül duvarı	荣誉墙
+Dil	语言
+Boş yuva	空存档位
++ Yeni şirket kur	+ 创建新公司
