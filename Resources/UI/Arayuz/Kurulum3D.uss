@@ -1,0 +1,271 @@
+/* ---------------------------------------------------------------- "Kurye Şirketini Kur": 3D sahneli yeni oyun ekranı (UiKurulumSahne.cs)
+   Kurye.uss'teki "kurulum-" kurallarına ek; yalnız yeni oyun ekranının köküne (kurulum-zemin + ks-kok) eklenir, Kurye.uss /
+   HudV2.uss'e dokunmaz. Görseller Resources/UI/Kurulum/ (Blender: Tools/Blender/kurulum_sahne.py); yoksa bu dosya hiç
+   yüklenmez ve eski düz görünüm çizilir.
+   Düzen: sahne (garaj ofisi) bütün ekranı kaplar ("cover", yeri koddan); solda yalnız geri / "Nasıl oynanır?" düğmeleri ve
+   (varsa) tecrübe kutusu, sağda başlık + "Şirketin" ve "Oyun" panelleri + kayıt yuvası ve başlat. Sol yarı sahneye kalır:
+   tabela, mont, bisiklet ve çanta seçilen şirket rengine boyanır (ks-katman: gri tonlu katman × -unity-background-image-tint-color).
+   Görsel dil (bütün yeni 3D ekranlarla ortak): koyu yarı saydam "cam" panel, 1 px pirinç kenar, krem yazı, seçili olan sıcak
+   turuncu / altın. Açık temada (HUD v2) da aynı görünür: seçiciler ".hud-v2 ..." kurallarından güçlü (en az üç sınıf). */
+
+.kurulum-zemin.ks-kok {
+    flex-direction: row;
+    align-items: stretch;
+    overflow: hidden;
+    background-color: rgb(12, 9, 7);
+}
+
+/* sahne ve boyanan katmanlar (yer ve boy koddan: KsOlcekle) */
+.ks-tuval {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ks-katman {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.18s;
+}
+/* tabela: şirket logosu (harf) ve adı; boylar koddan (tabelanın ekrandaki boyuna göre) */
+.ks-tabela {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.ks-tabela-logo { align-items: center; justify-content: center; flex-shrink: 0; transition-property: background-color; transition-duration: 0.18s; }
+.ks-tabela-harf { -unity-text-align: middle-center; white-space: nowrap; }
+.ks-tabela-ad {
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.3);
+    transition-property: color;
+    transition-duration: 0.18s;
+}
+
+/* sütunlar */
+.ks-sol { width: 290px; flex-shrink: 1; padding: 20px 0 20px 24px; }
+.ks-sol-ust { flex-direction: row; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
+.ks-bos { flex-grow: 1; flex-shrink: 1; }
+.ks-sag { width: 47%; min-width: 660px; max-width: 800px; flex-shrink: 0; padding: 20px 24px 20px 0; }
+
+/* cam panel: başlık, form kutuları, alt şerit, tecrübe kutusu. Renk değişkenleri panelin içinde koyu zemine göre */
+.kurulum-zemin.ks-kok .ks-cam,
+.kurulum-zemin.ks-kok .kurulum-kutu,
+.kurulum-zemin.ks-kok .kurulum-perde .modal-kart {
+    --yazi: rgb(246, 236, 218);
+    --soluk: rgb(208, 192, 166);
+    --etiket: rgb(228, 194, 130);
+    --kart: rgba(255, 236, 204, 0.06);
+    --kart-ust: rgba(255, 236, 204, 0.13);
+    --kagit-acik: rgba(255, 236, 204, 0.05);
+    --zemin-koyu: rgba(0, 0, 0, 0.38);
+    --cukur: rgba(0, 0, 0, 0.36);
+    --kenar: rgba(214, 178, 110, 0.36);
+    --cerceve: rgba(214, 178, 110, 0.55);
+    --cizgi: rgba(255, 236, 204, 0.12);
+    --dugme: rgba(255, 236, 204, 0.08);
+    --dugme-ust: rgba(255, 236, 204, 0.16);
+    --kotu: rgb(246, 132, 108);
+    --uyari: rgb(245, 170, 86);
+    --sari: rgb(244, 200, 92);
+    --ton-07: rgba(255, 240, 222, 0.07);
+    --ton-18: rgba(255, 240, 222, 0.18);
+    --ton-32: rgba(255, 240, 222, 0.32);
+    --ton-35: rgba(255, 240, 222, 0.35);
+    --ton-45: rgba(255, 240, 222, 0.45);
+    background-color: rgba(18, 12, 9, 0.84);
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 12px;
+    color: rgb(246, 236, 218);
+}
+/* pencereler ("Nasıl oynanır?", geliştirici testi) aynı camdan, daha az saydam */
+.kurulum-zemin.ks-kok .kurulum-perde .modal-kart { background-color: rgba(20, 14, 10, 0.97); border-radius: 14px; }
+.kurulum-zemin.ks-kok .kurulum-perde .modal-kart .yazi { color: rgb(240, 230, 212); }
+.kurulum-zemin.ks-kok .kurulum-perde .masa-bas-baslik { color: rgb(252, 242, 224); }
+.kurulum-zemin.ks-kok .masa-etiket { color: rgb(228, 194, 130); letter-spacing: 1px; }
+.kurulum-zemin.ks-kok .kurulum-kutu { margin-bottom: 0; }
+.kurulum-zemin.ks-kok .ks-sol .kurulum-kutu { padding: 12px 14px 14px 14px; margin-bottom: 10px; }
+.kurulum-zemin.ks-kok .ks-sol .kurulum-hata { margin-bottom: 10px; background-color: rgba(60, 14, 10, 0.92); color: rgb(255, 204, 190); border-width: 1px; border-color: rgb(236, 112, 92); }
+
+/* başlık paneli */
+.kurulum-zemin.ks-kok .ks-baslik {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 12px 16px 14px 18px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+.kurulum-zemin.ks-kok .kurulum-ust-etiket { margin-bottom: 2px; }
+.kurulum-zemin.ks-kok .kurulum-baslik { font-size: 28px; color: rgb(252, 242, 224); }
+.kurulum-zemin.ks-kok .kurulum-hikaye { font-size: 12.5px; color: rgb(214, 198, 172); max-width: 100%; margin-top: 6px; }
+
+/* form: iki panel yan yana (kaydırılır) */
+.ks-form { flex-grow: 1; flex-shrink: 1; margin-bottom: 12px; }
+.kurulum-zemin.ks-kok .ks-form .unity-scroll-view__content-container { padding-right: 0; }
+.kurulum-zemin.ks-kok .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(255, 236, 204, 0.32); }
+.kurulum-zemin.ks-kok .kurulum-sutun { padding: 14px 18px 18px 18px; }
+.kurulum-zemin.ks-kok .kurulum-sutun.ikinci { margin-left: 12px; }
+.kurulum-zemin.ks-kok .kurulum-kutu-baslik { font-size: 18px; color: rgb(252, 242, 224); margin-bottom: 12px; }
+.kurulum-zemin.ks-kok .kurulum-alan { margin-top: 14px; }
+.kurulum-zemin.ks-kok .kurulum-alan.ilk { margin-top: 0; }
+.kurulum-zemin.ks-kok .kurulum-aciklama { color: rgb(208, 192, 166); margin-top: 7px; }
+.kurulum-zemin.ks-kok .kurulum-not { color: rgb(208, 192, 166); }
+
+/* şirket önizleme kartı: logo (harf) + ad; zemini koddan boyanmaz (şirket rengi logoda, tabelada ve sahnede) */
+.kurulum-zemin.ks-kok .kurulum-onizleme {
+    height: 70px;
+    padding: 0 12px 0 11px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.42);
+    background-color: rgba(255, 236, 204, 0.07);
+}
+.kurulum-zemin.ks-kok .kurulum-logo { width: 48px; height: 48px; border-radius: 11px; padding: 4px; }
+.kurulum-zemin.ks-kok .kurulum-logo-ic { border-radius: 8px; }
+.kurulum-zemin.ks-kok .kurulum-harf { font-size: 23px; }
+.kurulum-zemin.ks-kok .kurulum-oniz-metin { margin: 0 10px 0 12px; }
+.kurulum-zemin.ks-kok .kurulum-oniz-ad { font-size: 18px; color: rgb(252, 242, 224); }
+.kurulum-zemin.ks-kok .kurulum-oniz-alt { font-size: 11.5px; color: rgb(208, 192, 166); margin-top: 1px; }
+.kurulum-zemin.ks-kok .kurulum-kurye { width: 32px; height: 32px; border-radius: 16px; padding: 6px; }
+.kurulum-zemin.ks-kok .kurulum-kurye-ic { border-radius: 10px; }
+
+/* şirket adı */
+.kurulum-zemin.ks-kok .kurulum-ad > .unity-text-field__input {
+    padding: 7px 11px 7px 11px;
+    border-radius: 9px;
+    border-width: 1px;
+    background-color: rgba(0, 0, 0, 0.4);
+    border-color: rgba(214, 178, 110, 0.42);
+    color: rgb(250, 240, 222);
+    --unity-cursor-color: rgb(255, 214, 150);
+    --unity-selection-color: rgba(238, 160, 58, 0.45);
+}
+.kurulum-zemin.ks-kok .kurulum-ad:focus > .unity-text-field__input { border-color: rgb(240, 180, 88); }
+
+/* renk düğmeleri: daire; seçili olan krem halkalı ve biraz büyük */
+.kurulum-zemin.ks-kok .kurulum-renk {
+    width: 24px;
+    height: 24px;
+    margin: 0 5px 7px 0;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.65);
+}
+.kurulum-zemin.ks-kok .kurulum-renk:hover { scale: 1.14 1.14; }
+.kurulum-zemin.ks-kok .kurulum-renk.secili { border-width: 2px; border-color: rgb(255, 240, 214); scale: 1.2 1.2; }
+.kurulum-zemin.ks-kok .kurulum-renk.ozel { background-color: rgba(255, 236, 204, 0.1); border-color: rgba(214, 178, 110, 0.6); margin-right: 0; }
+.kurulum-zemin.ks-kok .kurulum-renk.ozel.acik { border-color: rgb(240, 180, 88); }
+.kurulum-zemin.ks-kok .kurulum-renk.ozel.secili { border-color: rgb(255, 240, 214); }
+.kurulum-zemin.ks-kok .kurulum-renk-arti { font-size: 15px; color: rgb(238, 222, 196); }
+.kurulum-zemin.ks-kok .kurulum-renkler { margin-bottom: -7px; }
+.kurulum-zemin.ks-kok .kurulum-ozel {
+    margin-top: 14px;
+    padding: 10px 12px 6px 12px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.36);
+    background-color: rgba(0, 0, 0, 0.3);
+}
+.kurulum-zemin.ks-kok .kurulum-kanal-ad { width: 60px; color: rgb(208, 192, 166); }
+.kurulum-zemin.ks-kok .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { background-color: rgba(255, 236, 204, 0.2); }
+.kurulum-zemin.ks-kok .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger {
+    background-color: rgb(240, 176, 80);
+    border-color: rgb(40, 24, 8);
+}
+
+/* seçenek şeridi (zorluk, anlatıcı, yuva): seçili olan sıcak dolgu (renk USS'ten; kod satır içi boyamaz) */
+.kurulum-zemin.ks-kok .secenekler {
+    background-color: rgba(0, 0, 0, 0.36);
+    border-width: 1px;
+    border-top-width: 1px;
+    border-color: rgba(214, 178, 110, 0.36);
+    border-radius: 10px;
+    padding: 3px;
+}
+.kurulum-zemin.ks-kok .secenek { height: 30px; border-radius: 7px; font-size: 13px; color: rgb(214, 198, 172); transition-property: background-color, color; transition-duration: 0.1s; }
+.kurulum-zemin.ks-kok .secenek:hover { background-color: rgba(255, 236, 204, 0.12); color: rgb(252, 242, 224); }
+.kurulum-zemin.ks-kok .secenek.secili,
+.kurulum-zemin.ks-kok .secenek.secili:hover { background-color: rgb(238, 160, 58); color: rgb(40, 24, 8); }
+
+/* karolar (oyun türü): seçili olan sıcak çerçeve ve hafif dolgu */
+.kurulum-zemin.ks-kok .kurulum-karo {
+    min-height: 38px;
+    margin-left: 6px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.32);
+    background-color: rgba(255, 236, 204, 0.05);
+    color: rgb(214, 198, 172);
+    font-size: 12.5px;
+}
+.kurulum-zemin.ks-kok .kurulum-karo.ilk { margin-left: 0; }
+.kurulum-zemin.ks-kok .kurulum-karo-sira { margin-bottom: 6px; }
+.kurulum-zemin.ks-kok .kurulum-karolar { margin-bottom: -6px; }
+.kurulum-zemin.ks-kok .kurulum-karo:hover { background-color: rgba(255, 236, 204, 0.13); color: rgb(252, 242, 224); }
+.kurulum-zemin.ks-kok .kurulum-karo.secili,
+.kurulum-zemin.ks-kok .kurulum-karo.secili:hover {
+    background-color: rgba(238, 160, 58, 0.24);
+    border-color: rgb(240, 180, 88);
+    color: rgb(255, 244, 226);
+}
+
+/* düğmeler: koyu cam, pirinç kenar. Şirket rengindeki düğmelerin (başlat, rozet panosu) zemini ve yazısı koddan (satır içi) */
+.kurulum-zemin.ks-kok Button.dg {
+    min-height: 0;
+    background-color: rgba(18, 12, 9, 0.86);
+    border-width: 1px;
+    border-bottom-width: 2px;
+    border-color: rgba(214, 178, 110, 0.6);
+    border-bottom-color: rgba(120, 88, 40, 0.9);
+    border-radius: 10px;
+    color: rgb(250, 238, 214);
+}
+.kurulum-zemin.ks-kok Button.dg:hover { background-color: rgba(46, 30, 18, 0.95); border-color: rgba(240, 204, 130, 0.9); border-bottom-color: rgba(150, 110, 50, 0.95); }
+.kurulum-zemin.ks-kok Button.dg:active { border-bottom-width: 2px; scale: 0.97 0.97; }
+.kurulum-zemin.ks-kok Button.dg.kucuk-dg { min-height: 0; border-width: 1px; border-bottom-width: 2px; border-radius: 8px; }
+.kurulum-zemin.ks-kok Button.dg.kucuk-dg:active { border-bottom-width: 2px; }
+.kurulum-zemin.ks-kok Button.dg.anamenu-geri { height: 34px; margin: 0; padding: 0 14px 0 12px; font-size: 13px; }
+.kurulum-zemin.ks-kok Button.dg.ks-nasil { height: 34px; margin: 0 0 0 8px; padding: 0 14px 0 14px; font-size: 13px; }
+.kurulum-zemin.ks-kok Button.dg.kurulum-dg { border-color: rgba(255, 228, 176, 0.7); border-bottom-color: rgba(0, 0, 0, 0.5); }
+.kurulum-zemin.ks-kok Button.dg.kurulum-tam { height: 34px; margin: 8px 0 0 0; }
+/* geliştirici testi: küçük ve göze batmayan (yalnız Editor ve geliştirme sürümünde) */
+.kurulum-zemin.ks-kok Button.dg.kurulum-gelistirici {
+    height: 22px;
+    margin: 0 0 0 10px;
+    padding: 0 8px 0 8px;
+    font-size: 10px;
+    border-radius: 7px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.3);
+    border-bottom-color: rgba(214, 178, 110, 0.3);
+    background-color: rgba(255, 236, 204, 0.04);
+    color: rgb(190, 174, 150);
+    opacity: 0.55;
+}
+.kurulum-zemin.ks-kok Button.dg.kurulum-gelistirici:hover { opacity: 1; }
+
+/* alt panel: kayıt yuvası ve başlat */
+.kurulum-zemin.ks-kok .ks-alt { padding: 12px 14px 12px 16px; flex-shrink: 0; }
+.ks-alt-sira { flex-direction: row; align-items: flex-end; }
+.kurulum-zemin.ks-kok .kurulum-yuva { width: auto; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.kurulum-zemin.ks-kok .kurulum-yuva > .masa-etiket { margin-bottom: 6px; }
+.kurulum-zemin.ks-kok .kurulum-yuva-uyari { max-width: 100%; margin: 8px 0 0 0; font-size: 12px; color: rgb(246, 150, 124); }
+.kurulum-zemin.ks-kok Button.dg.kurulum-dg.kurulum-basla {
+    height: 56px;
+    min-width: 270px;
+    margin: 0 0 0 14px;
+    padding: 0 24px 0 24px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+}
+.kurulum-zemin.ks-kok Button.dg.kurulum-dg.kurulum-basla:hover { scale: 1.02 1.02; }
+.kurulum-zemin.ks-kok Button.dg.kurulum-dg.kurulum-basla:active { border-bottom-width: 3px; scale: 0.98 0.98; }
