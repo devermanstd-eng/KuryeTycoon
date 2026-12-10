@@ -4310,6 +4310,7 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	Son ödeme
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Birim fiyat
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Ödeme
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Teşekkür ederiz!
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Bugünkü kazanç
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama (dispatcher)
 Scripts/UI/Arayuz/UiSiparisler.cs	Atamada kârı öncele (kapalıysa en hızlı kurye)
 Scripts/UI/Arayuz/UiSiparisler.cs	Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.

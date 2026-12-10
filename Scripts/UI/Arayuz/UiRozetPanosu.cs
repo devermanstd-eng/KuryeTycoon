@@ -586,6 +586,7 @@ namespace KuryeTycoon
                 case "hazir": return Dil.L("Hazır");
                 case "hazirlaniyor": return Dil.L("Hazırlanıyor");
                 case "teslim": return Dil.L("Teslim et");
+                case "kazanc": return Dil.L("Bugünkü kazanç");
                 case "bugun": return Dil.L("Bugün");
                 case "hedef": return Dil.L("Hedef");
                 case "teslimat": return Dil.L("Teslimat");
