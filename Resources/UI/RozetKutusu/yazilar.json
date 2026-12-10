@@ -1,5 +1,5 @@
 {
-  "aciklama": "Rozet panosu sahnesinin ustune bindirilen yazilar. Tools/Blender/rozet_kutusu.py yazar (elle duzenleme); UiRozetPanosu.cs okur. x, y: sahne.png'de 0-1; boy: sahne yuksekliginin orani; en: genisliginin orani; aci: derece, saat yonunde; hiza 0 sol 1 orta 2 sag.",
+  "aciklama": "Rozet panosu sahnesinin ustune bindirilen yazilar. Tools/Blender/rozet_kutusu.py yazar (elle duzenleme); UiRozetPanosu.cs okur. x, y: sahne.png'de 0-1; boy: sahne yuksekliginin orani; en: genisliginin orani; aci: derece, saat yonunde; hiza 0 sol 1 orta 2 sag. canli: arayuzun canlandirdigi noktalar (kahve: buhar ve parilti; grafik_ucu: nabiz); x, y: sahne.png'de 0-1, r: genisligin orani.",
   "surum": 1,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -70,5 +70,9 @@
     {"kod": "tesekkur", "metin": "", "x": 0.6871, "y": 0.67949, "boy": 0.00393, "aci": 1.72, "hiza": 0, "renk": "#4C4F58", "kalin": false, "alfa": 1.0, "en": 0.06499},
     {"kod": "odendi", "metin": "", "x": 0.7186, "y": 0.63909, "boy": 0.0104, "aci": -12.03, "hiza": 1, "renk": "#B3261E", "kalin": true, "alfa": 0.8, "en": 0.0234},
     {"kod": "tarih", "metin": "", "x": 0.7196, "y": 0.64886, "boy": 0.00416, "aci": -12.03, "hiza": 1, "renk": "#B3261E", "kalin": true, "alfa": 0.8, "en": 0.0}
+  ],
+  "canli": [
+    {"kod": "grafik_ucu", "x": 0.19139, "y": 0.29374, "r": 0.00138},
+    {"kod": "kahve", "x": 0.15703, "y": 0.67567, "r": 0.03475}
   ]
 }

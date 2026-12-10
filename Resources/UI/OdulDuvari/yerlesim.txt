@@ -28,6 +28,15 @@ aplik 1360 300
 lamba 0 222 14 260 24
 lamba 1 894 14 260 24
 lamba 2 1566 14 260 24
+# isik <sayfa> <x> <y> <g> <h>: sayfa lambasının ışık katmanı (isik_<sayfa>.png). DİKKAT: birimi SAHNE pikseli (sahne.png'nin sol
+# üstünden; duvar pikseli değil: katman sahneye piksel piksel otursun). Sayfada açık kart yoksa lamba sönük: sahne.png bütün
+# lambalar sönükken çizilir. En az bir kart açıksa arayüz bu dikdörtgene o lambanın yandığı katmanı koyar (ampul, pano, duvardaki
+# ve zemindeki ışık havuzu; kenarları yumuşak). Pano ortalı, ~1184 px geniş (pano 444 px + iki yanda 370; komşu panoya düşen
+# ışık da içinde), sahnenin kenarında kırpılmış, sahnenin tam boyu. Dikdörtgen sahnenin dışına taşmamalı.
+# "sahne" satırının boyu değişirse bunlar da güncellenmeli.
+isik 0 0 0 1119 1152
+isik 1 432 0 1184 1152
+isik 2 929 0 1119 1152
 # baslik <sayfa> <x> <y> <g> <h>: sayfa adının koyu, mat plakası (kara tahta boyalı; yazıyı arayüz yazar)
 baslik 0 162 72 380 50
 baslik 1 834 72 380 50

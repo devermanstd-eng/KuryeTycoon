@@ -14,8 +14,11 @@ Ciktilar (saydam zemin, Resources/UI/RozetKutusu/):
   rozet_<kod>.png          9 emaye kurye rozeti (yaka ignesi), simge_px kare. Kilitli hali Unity'de karartilir (siluet).
   nesne_<kod>.png          6 marka gelistirmesi nesnesi (cekmecede durur), simge_px kare.
   yazilar.json             u199: sahnenin ustune bindirilecek yazilarin yeri / boyu / acisi (sahne.png ile birlikte yazilir).
-  sahne.png                u190b: ayni kutu, ayni isikla karanlik bir odada calisma masasinin uzerinde (yesil deri altlik,
-                           sicak masa lambasi isik havuzu, kenarlarda fincan, telefon, fatura, kalem, bozuk paralar). Opak, 16:9
+  yazilar.json > canli     u210: arayuzun canlandirdigi noktalar (kahvenin yuzeyi: buhar ve pariltisi; telefondaki grafigin
+                           uc noktasi: nabiz). Yazilarla ayni izdusum (canli()); x, y sahne.png'de 0-1, r genisligin orani.
+  sahne.png                u190b: ayni kutu calisma masasinin uzerinde (yesil deri altlik, kenarlarda fincan, telefon, fatura,
+                           kalem, bozuk paralar). u210: isik garajla (kurulum_sahne.py) ayni havada: tepeden sicak ampul /
+                           masa lambasi, soldan (yan kapi) serin gun isigi; eskisi karanlik oda + kehribar isik havuzuydu. Opak, 16:9
                            (yerlesim.json > sahne). Kutu cercevesi sahnede sahne.x0/y0/y1 dikdortgenine oturur; Unity panonun
                            tum alanina "cover" serer ve rozetleri ayni donusumle yerlestirir. Varsayilan calisma bunu da uretir.
 Tema (u206): kutunun renkleri TEMALAR tablosundan: klasik (koyu ceviz, kirmizi kadife, pirinc), lacivert (bal mese, lacivert,
@@ -55,6 +58,14 @@ u203: telefon ekrani sade (koyu kazanc karti + tek alan grafigi, bir siparis sat
 sumen (kabarik kenar, dikis, asinma, temas golgesi) ve cekmece agzi (pirinc cita, kosebent, ayna plaka); banknotlar kutu
 oyunu parasi tarzinda duz pastel kagit (bes deger, bes renk); bozuk paralar oyunun kendi tek metalli jetonlari ("OP" /
 teslimat cantasi kabartmasi; rakam, yildiz, cift metal yok).
+
+u210 (isik ve canli noktalar): sahne.png'nin isigi "Kurye Sirketini Kur" garajindakiyle (kurulum_sahne.py > isiklar_kur,
+ampul_ciz) ayni havada: masa ayni masa. Sicak ampul / masa lambasi (1.0, 0.80, 0.56) kalir ama kisilir ve konisi genisler
+(kenarlar kararmaz); soldan, yan kapidan gelen serin gun isigi (0.78, 0.88, 1.0; gun_isiklari()) eklenir; dunya notr-serin;
+pozlama 0.35 (garajla ayni). kutu.png ve simgeler eski isikla cizilir (gun isigi yalniz sahne.png'de acilir). Ayar: gun_isik,
+lamba_sahne, lamba_koni. Ayrica kahvenin yuzeyi ve telefondaki grafigin uc noktasi yazilar.json > canli'ya yazilir (canli()):
+UiRozetPanosu.cs kahvenin ustune hep donen buhar ve hafif parilti, grafigin ucuna nabiz bindirir (yeniden render gerekmez:
+dosyada "canli" yoksa Unity bugunku yerlesimden hesaplanmis sabitleri kullanir).
 """
 import os, random, re, shutil
 
@@ -67,12 +78,16 @@ CIKTI = os.path.join(_kok, "Resources", "UI", "RozetKutusu") if _kok else OUT_DI
 YERLESIM_YOLU = os.path.join(_kok, "Resources", "UI", "RozetKutusu", "yerlesim.json") if _kok else "yerlesim.json"
 
 AYAR = dict(ornek_kutu=160, ornek_sahne=192, ornek_simge=96, simge_px=192, kutu_isik=1.0, lamba_isik=1.0, simge_isik=1.0,
-            pozlama=0.2, sahne_pozlama=0.4, png_sikistirma=100,
+            pozlama=0.2, sahne_pozlama=0.35, png_sikistirma=100,   # u210: sahne_pozlama 0.4 -> 0.35 (garajla ayni)
             lens=50.0, sahne=6.0,
             # u196: ekran_isik telefon ekraninin parlakligi; cam_parlama ekrandaki capraz cam yansimasi (0: yok); esya_isik
             # sag alttaki esyalarin dolgu isigi (0: yok); isik_bagla kutunun dolgu isiklari yalniz kutuyu aydinlatsin (4.0+)
             ekran_isik=0.6, cam_parlama=1.0, esya_isik=1.0, isik_bagla=True,
             temas_golgesi=1.0,
+            # u210: sahne.png'nin isigi garajla ayni havada. gun_isik: soldan (yan kapi) gelen serin gun isiginin carpani
+            # (0: yok, eski karanlik oda); lamba_sahne: sicak lambanin sahne.png'deki carpani (kutu.png'de 1); lamba_koni:
+            # lambanin sahne.png'deki koni acisi (derece; eskisi 95: kenarlar karanlikti)
+            gun_isik=1.0, lamba_sahne=0.8, lamba_koni=125.0,
             # u206: kutu_tema kutunun renk temasi (TEMALAR; KURYE_KUTU_TEMA ortam degiskeni de olur). onizleme: butun temalari
             # kucuk ve dusuk ornekle cizer (KURYE_KUTU_ONIZLEME=1), oyunun dosyalarina dokunmaz
             kutu_tema='klasik', onizleme=False, onizleme_ornek=40, onizleme_en=960)   # u203: kutunun sumendeki yumusak temas golgesi (0: yok)
@@ -1650,6 +1665,7 @@ def ms_kupa():
     lathe(prof, sr, (0, 0, 0), sub=1, segs=72)
     # kahve (seviye z = 0.66; ic yaricap ~0.50) ve krema halkasi
     duz(cyl(0.500, 0.02, kahve(), (0, 0, 0.650), bevel=0.0, segs=96))
+    canli("kahve", 0.0, 0.0, 0.660, 0.500)   # u210: Unity kahvenin ustune buhar ve parilti bindirir
     duz(ring_prism(daire(0.498, 96), daire(0.40, 96), 0.003, kopuk(), loc=(0, 0, 0.6625), rot=(math.pi / 2, 0, 0), bevel=0.0))
     # ic cidarda, kahvenin biraz ustunde kurumus kahve izi
     torus(dis(0.71) - 0.057, 0.006, baski('#5A3418', 0.5, 0.7, 0.7, 30.0), (0, 0, 0.71), rz=0.022, seg=72, rseg=8)
@@ -1671,6 +1687,7 @@ def ms_kupa():
 # (RkYaziMetni); metin: cevrilmeyen sabit yazi (marka, numara); "€12.5" ile baslayan metin para tutaridir (Dil.Para).
 MASA_CERCEVE = [None]     # masaya() icindeyken (S, px, pz, aci, yukseklik)
 YAZILAR = []
+CANLI = []                # u210: arayuzun canlandirdigi noktalar (canli())
 _HIZA = {'LEFT': 0, 'CENTER': 1, 'RIGHT': 2}
 
 
@@ -1692,11 +1709,27 @@ def yaz(kod, boy, renk, x, y, z=0.0, hiza='LEFT', kalin=False, rz=0.0, metin="",
                         renk=renk, kalin=bool(kalin), alfa=round(alfa, 3), en=round(en / (t * S['Tw']), 5)))
 
 
+def canli(kod, x, y, z=0.0, r=0.0):
+    """u210: arayuzun canlandiracagi bir noktayi kaydet (kahvenin yuzeyi: buhar; grafigin ucu: nabiz). (x, y, z): masaya()
+    cercevesinde yerel nokta, r: yaricap (birim). yaz() ile ayni izdusum; cikti sahne.png'ye gore: x, y 0-1, r genisligin
+    orani. masaya() disinda (kurulum_sahne.py esyalari kendi cercevesinde cizerken) hicbir sey yapmaz."""
+    c = MASA_CERCEVE[0]
+    if c is None:
+        return
+    S, px, pz, aci, yuk = c
+    wx = px + x * math.cos(aci) + y * math.sin(aci)
+    wz = pz - x * math.sin(aci) + y * math.cos(aci)
+    t = (Y_MASA - yuk - z) + D
+    CANLI.append(dict(kod=kod, x=round((wx / t - S['sol']) / S['Tw'], 5), y=round((S['ust'] - wz / t) / S['Th'], 5),
+                      r=round(r / (t * S['Tw']), 5)))
+
+
 def yazilari_kaydet(S):
     yol = os.path.join(CIKTI, "yazilar.json")
     veri = dict(aciklama="Rozet panosu sahnesinin ustune bindirilen yazilar. Tools/Blender/rozet_kutusu.py yazar (elle duzenleme); "
                          "UiRozetPanosu.cs okur. x, y: sahne.png'de 0-1; boy: sahne yuksekliginin orani; en: genisliginin orani; "
-                         "aci: derece, saat yonunde; hiza 0 sol 1 orta 2 sag.",
+                         "aci: derece, saat yonunde; hiza 0 sol 1 orta 2 sag. canli: arayuzun canlandirdigi noktalar "
+                         "(kahve: buhar ve parilti; grafik_ucu: nabiz); x, y: sahne.png'de 0-1, r: genisligin orani.",
                 surum=1, genislik=S['Sw'], yukseklik=S['Sh'], yazilar=YAZILAR)
     with open(yol, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("{\n")
@@ -1704,8 +1737,11 @@ def yazilari_kaydet(S):
             fh.write('  %s: %s,\n' % (json.dumps(k), json.dumps(veri[k], ensure_ascii=False)))
         fh.write('  "yazilar": [\n')
         fh.write(",\n".join("    " + json.dumps(y, ensure_ascii=False) for y in YAZILAR))
+        fh.write("\n  ],\n")
+        fh.write('  "canli": [\n')   # u210
+        fh.write(",\n".join("    " + json.dumps(c, ensure_ascii=False) for c in CANLI))
         fh.write("\n  ]\n}\n")
-    log("yazildi", yol, "(%d yazi)" % len(YAZILAR))
+    log("yazildi", yol, "(%d yazi, %d canli nokta)" % (len(YAZILAR), len(CANLI)))
 
 
 def jeton(r, t, renk, desen="OP"):
@@ -1863,6 +1899,7 @@ def ms_telefon():
         ek(math.hypot(bx - ax, by_ - ay) + 0.016, 0.020, 0.010, TUR, (ax + bx) / 2, (ay + by_) / 2, 3, rz=math.atan2(by_ - ay, bx - ax))
     nokta_ek(0.034, BEYAZ, P[-1][0], P[-1][1], 4)
     nokta_ek(0.021, TUR, P[-1][0], P[-1][1], 5)
+    canli("grafik_ucu", P[-1][0], P[-1][1], zy, 0.021)   # u210: Unity grafigin ucuna nabiz bindirir
     # aktif siparis satiri
     ch = 0.34
     cy = ky - kh / 2 - 0.075 - ch / 2
@@ -2222,6 +2259,7 @@ def masa_ciz(S):
     kadar iner; fatura onun altinda (v 0.52 - 0.76), saginda dik duran kalem ve bozuk para sutunu (1080p'de ekranin sag kenarina kadar)."""
     n0, e0 = len(OBJS), len(EKSTRA)
     del YAZILAR[:]
+    del CANLI[:]
     t = Y_MASA + D
     xa, xb = S['sol'] * t, (S['sol'] + S['Tw']) * t
     za, zb = (S['ust'] - S['Th']) * t, S['ust'] * t
@@ -2293,7 +2331,9 @@ def isik_bagla(isiklar, alicilar):
 
 
 def sahne_isiklari():
-    """Sicak masa lambasi (spot: ortada isik havuzu, kenarlara dogru karanlik), cok hafif soguk dolgu, kapaga ust isik ve
+    """u210: bunlar kutunun isiklari (kutu.png bunlarla cizilir); sahne.png'de lamba kisilir, konisi genisler ve gun isigi
+    (gun_isiklari()) eklenir: ana(). Lambanin rengi garajdaki ampulle ayni (1.0, 0.80, 0.56).
+    Sicak masa lambasi (spot: ortada isik havuzu, kenarlara dogru karanlik), cok hafif soguk dolgu, kapaga ust isik ve
     u192: cekmeceye yandan yumusak sicak dolgu (bolmeler ve nesneler okunsun). Isiklar plakalarin ayna yansima konisinin
     (kameranin cevresi) disinda: plakalar esit parlak kalir. Golgeler yumusak (genis isik kaynaklari).
     u196: sira [lamba, cekmece, dolgu, ust, esya]; cekmece ve dolgu isik baglamayla yalniz kutuya (ana()). "Rk_esya": sag
@@ -2320,6 +2360,26 @@ def sahne_isiklari():
         es = add_area("Rk_esya", (8.3, -5.0, -9.3), 540 * AYAR['esya_isik'], 5.0, (1.0, 0.88, 0.72))   # u202: 420 -> 540 (fatura soluk kaliyordu)
         look_at(es, (4.5, Y_MASA, -1.5))
         liste.append(es)
+    return liste
+
+
+def gun_isiklari():
+    """u210: sahne.png'nin gun isigi; garajdaki (kurulum_sahne.py > isiklar_kur) "Ks_kapi" dolgusunun karsiligi: soldan, yan
+    kapidan gelen genis, serin alan isigi (0.78, 0.88, 1.0). Masaya yatik gelir (ahsabin dokusu ve esyalarin saga dusen
+    yumusak golgeleri); tabladaki ayna goruntusu resmin sol kenarinin disinda kalir (kameradan tan x < -0.89; resim
+    -0.70'te biter): cilali tablada, telefon caminda ve kahvede sutlu leke yapmaz. Guc: kutunun ortasinda sicak lambanin
+    ~%30'u (garajda kapi / ampul orani). kutu.png cizilirken gizlidir (ana()). AYAR['gun_isik'] = 0 ise yok."""
+    liste = []
+    g = float(AYAR.get('gun_isik', 1.0))
+    if g > 0:
+        kp = add_area("Rk_kapi", (-20.0, -5.0, 2.0), 5000 * g, 10.0, (0.78, 0.88, 1.0))
+        try:
+            kp.data.shape = 'RECTANGLE'
+            kp.data.size_y = 6.0
+        except Exception:
+            pass
+        look_at(kp, (0.0, Y_MASA, 0.0))
+        liste.append(kp)
     return liste
 
 
@@ -2462,6 +2522,9 @@ def ana():
                 bg.inputs[0].default_value = (0.25, 0.20, 0.16, 1)
                 bg.inputs[1].default_value = 0.06
             isiklar = sahne_isiklari()
+            gunluk = gun_isiklari()            # u210: yalniz sahne.png'de acilir
+            for lo in gunluk:
+                lo.hide_render = True
             alici_kol = None
             try:
                 kutu_ciz()
@@ -2486,6 +2549,18 @@ def ana():
                         pass
                     SC.view_settings.exposure = AYAR['sahne_pozlama']
                     cd.lens, cd.shift_x, cd.shift_y = S['lens'], S['shx'], S['shy']
+                    # u210: garajin isigi: serin gun isigi acilir, sicak lamba kisilir ve konisi genisler (kenarlar
+                    # kararmaz), dunya notr-serin. Kutunun kendi isiklari (cekmece, dolgu, ust) aynen kalir.
+                    lamba = isiklar[0].data
+                    lamba_eski = (lamba.energy, lamba.spot_size, lamba.spot_blend)
+                    lamba.energy = lamba_eski[0] * float(AYAR.get('lamba_sahne', 0.8))
+                    lamba.spot_size = math.radians(float(AYAR.get('lamba_koni', 125.0)))
+                    lamba.spot_blend = 0.9
+                    for lo in gunluk:
+                        lo.hide_render = False
+                    if bg and gunluk:
+                        bg.inputs[0].default_value = (0.20, 0.23, 0.28, 1)
+                        bg.inputs[1].default_value = 0.12
                     if oniz_yol:   # u206: tema onizlemesi (yazilar Unity'den bindirildigi icin burada yok)
                         en = int(AYAR['onizleme_en'])
                         ciz(oniz_yol, en, int(round(en * S['Sh'] / float(S['Sw']))), int(AYAR['onizleme_ornek']))
@@ -2506,13 +2581,19 @@ def ana():
                     r.image_settings.color_mode = 'RGBA'
                     SC.view_settings.exposure = AYAR['pozlama']
                     cd.lens, cd.shift_x, cd.shift_y = AYAR['lens'], 0.0, 0.0
+                    lamba.energy, lamba.spot_size, lamba.spot_blend = lamba_eski
+                    for lo in gunluk:
+                        lo.hide_render = True
+                    if bg:
+                        bg.inputs[0].default_value = (0.25, 0.20, 0.16, 1)
+                        bg.inputs[1].default_value = 0.06
                 log("ok kutu/sahne %d nesne %.1fs" % (len(OBJS), time.time() - t1))
             except Exception:
                 log("HATA kutu/sahne\n" + traceback.format_exc())
             clear_icon()
             ekstra_temizle()
             yazi_temizle()
-            isiklari_sil(isiklar)
+            isiklari_sil(isiklar + gunluk)
             try:
                 if alici_kol is not None:
                     bpy.data.collections.remove(alici_kol)
