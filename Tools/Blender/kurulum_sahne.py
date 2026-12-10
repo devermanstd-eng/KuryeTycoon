@@ -24,6 +24,11 @@ Ciktilar (Resources/UI/Kurulum/):
   yerlesim.json        BU BETIK YAZAR: resim boyu, tabelanin ve katmanlarin resimdeki yeri (0-1; x saga, y asagi), "cover" hizasi.
                        UiKurulumSahne.cs okur. Elle degistirme; sahneyi degistirip yeniden uret.
 Ayar: ~/FoxCourier/hud_icons_final/kurulum_sahne/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.3, "gunes": 5.0, "ornek": 128}).
+Masa rozet panosundaki masanin aynisi: Tools/Blender/rozet_kutusu.py'nin fonksiyonlari (masa_ahsap, sumen_ciz, ms_kupa, ms_telefon,
+ms_paralar, ms_banknotlar, ms_kalem) dogrudan yuklenir (rk_yukle; o dosya degismez, orada yapilan degisiklik buraya da yansir).
+Hiz: toz hacmi yalniz ana sahnede; etkilesim kareleri tozsuz ve daha az ornekle, yalniz degisen bolge; yamalar "taban + (kare i -
+kare 0)" farkiyla yazilir (parlaklik / dikis farki olmaz); iki boyama maskesi tek cizimde; hareketsiz etkilesimlerin maskesi
+taban maskesinden kirpilir; sahne verisi cizimler arasinda bellekte kalir (use_persistent_data).
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek). Etkilesim kareleri olmadan: KURYE_HUD_SADECE=karesiz.
 Etkilesim (bkz. "etkilesimler" bolumu): e_<kod>_<k>.png (+ _ana / _ikincil) yamalari ve yerlesim.json > etkilesimler.
 
@@ -46,7 +51,7 @@ import random
 OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "kurulum_sahne")
 CIKTI = os.path.join(_kok, "Resources", "UI", "Kurulum") if _kok else OUT_DIR
 
-AYAR = dict(genislik=1920, yukseklik=1080, ornek=256, ornek_maske=64, pozlama=0.35, png_sikistirma=90,
+AYAR = dict(genislik=1920, yukseklik=1080, ornek=192, ornek_kare=128, ornek_maske=40, pozlama=0.35, png_sikistirma=90,
             gunes=6.0,        # sabah gunesi (W/m2)
             gok=0.6,          # kapidan giren gok isigi (dunya arka plani)
             kapi=60.0,        # kapidaki yumusak soguk dolgu (alan isigi, W)
@@ -68,12 +73,13 @@ TABELA_Y = -0.045
 
 # Bisiklet: arka tekerin yere degdigi nokta, yonu (derece; 0 = duvara paralel, on saga; eksi = on taraf kameraya dogru),
 # yatisi (eksi = sol yanina, masaya dogru) ve direksiyon acisi.
-BIS_YER = (-2.85, -0.51, 0.0)
-BIS_YON, BIS_YATIS, BIS_DIREKSIYON = -43.0, -25.0, 24.0
+BIS_YER = (-2.82, -0.47, 0.0)
+BIS_YON, BIS_YATIS, BIS_DIREKSIYON = -43.0, -21.4, 24.0
 
 ANA, IKINCIL = [], []     # boyanabilir nesneler (katmanlar)
 EKSTRA = []               # OBJS disinda olusturulanlar (bos nesne)
 HACIM = []                # toz hacmi (maskelerde gizlenir)
+MASKE_MAT = {}            # maske cizimindeki isik yayan malzemeler (ana kirmizi, ikincil yesil)
 KAZANC = {}               # katman dosyasi -> parlaklik carpani (etkilesim yamalarinin katmanlari ayni carpani kullanir)
 POZ = {}                  # etkilesim karelerinde oynatilan parcalar (kok / nesne / isik)
 GRUP = {}                 # etkilesimli nesne gruplari: kod -> [nesne] (sicak nokta ve yama alani bunlardan hesaplanir)
@@ -263,7 +269,7 @@ def _kenar_cizgi(nt, v, olcek, kalinlik, rastgele=1.0):
 def _ao_kir(nt, b, renk_s, col, guc=0.55, mesafe=0.22):
     """Kose ve dip kirlenmesi (Cycles AO dugumu): duvar-zemin birlesimi, esyalarin arkasi koyulasir. Kurulamazsa renk aynen kalir."""
     try:
-        ao = _d(nt, "ShaderNodeAmbientOcclusion", {"Distance": mesafe}, samples=8)
+        ao = _d(nt, "ShaderNodeAmbientOcclusion", {"Distance": mesafe}, samples=4)
         maske = _aralik(nt, ao.outputs["AO"], 0.35, 0.95, guc, 0.0)
         return _karistir(nt, maske, renk_s, _ton(col, 0.32))
     except Exception as e:
@@ -1117,6 +1123,78 @@ def tabela_ciz():
 
 
 # ------------------------------------------------------------------ masa ve ustundekiler
+# Rozet panosunun masasi (Tools/Blender/rozet_kutusu.py) ile AYNI olsun diye o betigin fonksiyonlari dogrudan yuklenir:
+# dosyanin sonundaki "ana()" cagrisindan onceki kismi ayri bir ad alaninda calistirilir (kendi hud_simgeler kopyasi, kendi
+# metal / plastik / ahsap adlari: bizimkilerle cakismaz). Sahne (SC), kayit listesi (_MADE) ve gunluk bizimkine baglanir;
+# cizdigi nesneler bizim OBJS / EKSTRA listelerine aktarilir. O betik "1 birim ~ 6.5 cm" ile calisir: RK_OLCEK.
+RK = {}
+RK_OLCEK = 0.065
+
+
+def rk_yukle():
+    if RK:
+        return bool(RK.get('ok'))
+    RK['ok'] = False
+    try:
+        yol = os.path.join(_kok, "Tools", "Blender", "rozet_kutusu.py") if _kok else "rozet_kutusu.py"
+        with open(yol, encoding="utf-8") as fh:
+            kaynak = fh.read()
+        son = kaynak.rfind("\ntry:\n    ana()")
+        if son < 0:
+            raise RuntimeError("rozet_kutusu.py'nin sonunda ana() cagrisi bulunamadi")
+        ns = {'__name__': 'rozet_kutusu_kutuphane'}
+        exec(compile(kaynak[:son] + "\n", yol, 'exec'), ns)
+        ns['SC'] = SC
+        ns['_MADE'] = _MADE
+        ns['log'] = log
+        ns['ROOT'] = None
+        RK['ns'] = ns
+        RK['ok'] = True
+        log("rozet_kutusu.py yuklendi (masa, sumen, esyalar ortak)")
+    except Exception:
+        log("UYARI: rozet_kutusu.py yuklenemedi; masa kendi ahsabimizla, rozet esyalari olmadan cizilir\n" + traceback.format_exc())
+    return RK['ok']
+
+
+def rk_ciz(fn_adi, loc, rz=0.0, *args):
+    """Rozet betiginin bir cizim fonksiyonunu (yerel z yukari, z = 0 masa ustu) loc'ta, rz donusuyle, metreye olcekleyerek cizer."""
+    global ROOT
+    ns = RK['ns']
+    kok = kok_ac("Ks_rk_" + fn_adi, loc, (0.0, 0.0, rz))
+    kok.scale = (RK_OLCEK, RK_OLCEK, RK_OLCEK)
+    ns['ROOT'] = kok
+    n0 = len(OBJS)
+    try:
+        ns[fn_adi](*args)
+    finally:
+        ns['ROOT'] = None
+        OBJS.extend(ns['OBJS'])
+        del ns['OBJS'][:]
+        EKSTRA.extend(ns['EKSTRA'])
+        del ns['EKSTRA'][:]
+        kok_kapat()
+    return list(OBJS[n0:])
+
+
+def rk_kutu(x0, x1, y0, y1, z0, z1, mat, bevel=0.004, damar='on'):
+    """Rozet biriminde tasarlanmis malzemeli (masa_ahsap: damar yerel X'te, yuz yerel XZ'de) kutu: 1 / RK_OLCEK boyunda kurulur,
+    nesne RK_OLCEK ile olceklenir (doku rozet masasindakiyle ayni incelikte). damar: 'on' (on yuz, damar yatay) | 'ust' (tabla:
+    ust yuz, damar x boyunca) | 'dik' (bacak: damar dikey) | 'yan' (yan yuz, damar y boyunca)."""
+    S = RK_OLCEK
+    w, d, h = (x1 - x0) / S, (y1 - y0) / S, (z1 - z0) / S
+    c = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    if damar == 'ust':
+        ob = box((w, h, d), mat, c, rot=(-math.pi / 2, 0.0, 0.0), bevel=bevel / S, seg=2)
+    elif damar == 'dik':
+        ob = box((h, d, w), mat, c, rot=(0.0, -math.pi / 2, 0.0), bevel=bevel / S, seg=2)
+    elif damar == 'yan':
+        ob = box((d, w, h), mat, c, rot=(0.0, 0.0, math.pi / 2), bevel=bevel / S, seg=2)
+    else:
+        ob = box((w, d, h), mat, c, bevel=bevel / S, seg=2)
+    ob.scale = (S, S, S)
+    return ob
+
+
 def yaprak(w, h, mat, loc, rz=0.0, kivrik=0.004, tohum=0, yatay=True, nu=10, nv=10, rot=None):
     """Kagit yapragi: hafif dalgali, koseleri kivrik ince ag. yatay: masada yatar (x-y), degilse duvarda (x-z)."""
     def fn(u, v):
@@ -1128,39 +1206,51 @@ def yaprak(w, h, mat, loc, rz=0.0, kivrik=0.004, tohum=0, yatay=True, nu=10, nv=
 
 
 def masa_ciz():
-    """Eski ahsap masa (x -1.9 .. -0.5, duvara dayali): dort tahtali tabla (kenari asinmis), etek, konik bacaklar ve gergi cubugu,
-    sagda cerceveli uc cekmece (pirinc kulp, anahtar deligi). Ustunde mafsalli masa lambasi, dizustu (tuslu klavye, ekranda kurye
-    uygulamasi), kahve kupasi, fis mili, kivrik kagitlar ve kalem, kalemlik, telefon, bozuk paralar ve banknotlar ("cebindeki 16 EUR")."""
+    """Calisma masasi (x -1.9 .. -0.5, duvara dayali): ROZET PANOSUNDAKI MASANIN AYNISI (oyunda bag kurulsun): ayni ceviz citali
+    tabla (masa_ahsap), ayni deri sumen (sumen_ciz), ustunde ayni fincan, telefon, jetonlar, banknotlar ve kalem. Bunlar
+    Tools/Blender/rozet_kutusu.py'den dogrudan yuklenir (rk_yukle: kopya yok, orasi degisince burasi da degisir). Govde, bacaklar
+    ve cerceveli uc cekmece de ayni cevizden. Ayrica mafsalli masa lambasi, dizustu (sumenin ustunde), fis mili, kagitlar, kalemlik."""
     x0, x1, y0, y1, zt = -1.9, -0.5, -0.68, -0.03, 0.76
-    govde = ahsap('#33200F', '#6A4424', 0.6, 'Z', 9.0, 0.05, 0.8)
-    yatay_a = ahsap('#33200F', '#6A4424', 0.6, 'X', 9.0, 0.05, 0.8)
-    # tabla: dort tahta (araliklari ve hafif ton / yukseklik farki)
-    n = 4
-    pd = (y1 - (y0 - 0.03)) / n
-    for i in range(n):
-        tb = ahsap(('#3B2413', '#402814', '#372110', '#3E2615')[i], ('#7B4F2A', '#82552E', '#744A27', '#7E522C')[i], 0.5, 'X', 9.0, 0.15, 0.9)
-        kutu(x0 - 0.03, x1 + 0.03, y0 - 0.03 + pd * i + 0.0012, y0 - 0.03 + pd * (i + 1) - 0.0012, zt - 0.038, zt - (0.0008 if i % 2 else 0.0), tb, bevel=0.004, seg=3)
-    kutu(x0, x1, y0, y0 + 0.02, zt - 0.14, zt - 0.038, yatay_a, bevel=0.003)                 # on etek
-    kutu(x0, x0 + 0.02, y0, y1 - 0.02, zt - 0.14, zt - 0.038, govde, bevel=0.003)            # yan etek
+    rk = rk_yukle()
+    # Ceviz: rozet panosundaki masanin malzemesi (masa_ahsap; rozet biriminde tasarlandigi icin parcalar rk_kutu ile kurulur).
+    # Yuklenemezse ayni renklerde kendi ahsabimiz (olcek ayni birime gore).
+    ceviz = RK['ns']['masa_ahsap']() if rk else ahsap('#24130A', '#5C3820', 0.42, 'X', 10.0 * RK_OLCEK, 0.7, 0.3)
+    # tabla: rozet masasindaki gibi farkli en ve boyda ceviz citalar (ek yerleri kaydirilmis, aralarinda ince derz)
+    rng = random.Random(11)
+    ya, yb, xa, xb = y0 - 0.03, y1, x0 - 0.03, x1 + 0.03
+    y = ya
+    while y < yb - 1e-6:
+        h = min(rng.uniform(1.05, 1.45) * RK_OLCEK, yb - y)                # cita eni 7 - 9.5 cm
+        if yb - (y + h) < 0.03:
+            h = yb - y
+        x = xa - rng.uniform(0.0, 3.0) * RK_OLCEK
+        while x < xb - 1e-6:
+            L = rng.uniform(5.0, 9.5) * RK_OLCEK
+            c0, c1 = max(x, xa), min(x + L, xb)
+            if c1 - c0 > 0.004:
+                rk_kutu(c0 + 0.0003, c1 - 0.0003, y + 0.0003, y + h - 0.0003, zt - 0.038, zt, ceviz, bevel=0.0012, damar='ust')
+            x += L
+        y += h
+    rk_kutu(x0, x1, y0, y0 + 0.02, zt - 0.14, zt - 0.038, ceviz, bevel=0.003)                 # on etek
+    rk_kutu(x0, x0 + 0.02, y0 + 0.02, y1 - 0.02, zt - 0.14, zt - 0.038, ceviz, bevel=0.003, damar='yan')   # yan etek
     for x in (x0 + 0.035, x1 - 0.48):
-        for y in (y0 + 0.035, y1 - 0.055):
-            boru((x, y, zt - 0.04), (x, y, 0.0), 0.03, govde, bevel=0.003, segs=4, r2=0.021)   # konik kare bacak
-            cyl(0.02, 0.006, metal('#55585C', 0.5), (x, y, 0.003), bevel=0.001, segs=12)
-    boru((x0 + 0.035, y1 - 0.055, 0.16), (x1 - 0.48, y1 - 0.055, 0.16), 0.014, yatay_a, bevel=0.002, segs=4)   # gergi
+        for yy in (y0 + 0.035, y1 - 0.055):
+            rk_kutu(x - 0.027, x + 0.027, yy - 0.027, yy + 0.027, 0.006, zt - 0.038, ceviz, bevel=0.004, damar='dik')   # bacak
+            cyl(0.024, 0.006, metal('#55585C', 0.5), (x, yy, 0.003), bevel=0.001, segs=12)
+    rk_kutu(x0 + 0.035, x1 - 0.48, y1 - 0.066, y1 - 0.044, 0.15, 0.172, ceviz, bevel=0.003)   # gergi
     # cekmece dolabi: govde, cerceveli cekmece onleri (gomme pano), kulp, anahtar deligi
     cx0, cx1 = x1 - 0.44, x1
-    kutu(cx0, cx1, y0 + 0.012, y1 - 0.02, 0.06, zt - 0.04, govde, bevel=0.004)
+    rk_kutu(cx0, cx1, y0 + 0.012, y1 - 0.02, 0.06, zt - 0.04, ceviz, bevel=0.004)
     for x in (cx0 + 0.03, cx1 - 0.03):
-        kutu(x - 0.02, x + 0.02, y0 + 0.03, y0 + 0.07, 0.0, 0.06, govde, bevel=0.004)
+        rk_kutu(x - 0.02, x + 0.02, y0 + 0.03, y0 + 0.07, 0.0, 0.06, ceviz, bevel=0.004, damar='dik')
     pir = metal('#A8935A', 0.38, 0.9)
     for i in range(3):
         z0 = 0.085 + i * 0.207
         a0, a1, hh = cx0 + 0.018, cx1 - 0.018, 0.192
-        cz = ahsap(('#3B2413', '#372110', '#402814')[i], ('#7B4F2A', '#744A27', '#82552E')[i], 0.5, 'X', 9.0, 0.15, 0.9)
-        kutu(a0, a1, y0 - 0.002, y0 + 0.016, z0, z0 + hh, cz, bevel=0.003)                                    # zemin pano
-        for (b0, b1, c0, c1) in ((a0, a1, z0, z0 + 0.03), (a0, a1, z0 + hh - 0.03, z0 + hh), (a0, a0 + 0.03, z0 + 0.03, z0 + hh - 0.03),
-                                 (a1 - 0.03, a1, z0 + 0.03, z0 + hh - 0.03)):
-            kutu(b0, b1, y0 - 0.009, y0 + 0.01, c0, c1, cz, bevel=0.0035, seg=3)                               # cerceve
+        rk_kutu(a0, a1, y0 - 0.002, y0 + 0.016, z0, z0 + hh, ceviz, bevel=0.003)                                # zemin pano
+        for (b0, b1, c0, c1, dm) in ((a0, a1, z0, z0 + 0.03, 'on'), (a0, a1, z0 + hh - 0.03, z0 + hh, 'on'), (a0, a0 + 0.03, z0 + 0.03, z0 + hh - 0.03, 'dik'),
+                                     (a1 - 0.03, a1, z0 + 0.03, z0 + hh - 0.03, 'dik')):
+            rk_kutu(b0, b1, y0 - 0.009, y0 + 0.01, c0, c1, ceviz, bevel=0.0035, damar=dm)                       # cerceve
         mx_ = (a0 + a1) / 2
         yol_boru(egri([(mx_ - 0.045, y0 - 0.004, z0 + 0.11), (mx_ - 0.04, y0 - 0.03, z0 + 0.105), (mx_, y0 - 0.034, z0 + 0.10),
                        (mx_ + 0.04, y0 - 0.03, z0 + 0.105), (mx_ + 0.045, y0 - 0.004, z0 + 0.11)], 6), 0.0048, pir, segs=10, ad="Kulp")
@@ -1169,6 +1259,14 @@ def masa_ciz():
         if i == 2:
             cyl(0.008, 0.002, pir, (mx_, y0 - 0.003, z0 + 0.155), axis='Y', bevel=0.0006, segs=14)
             box((0.0022, 0.002, 0.007), duz('#0C0B0A', 0.8), (mx_, y0 - 0.0042, z0 + 0.153), bevel=0.0)
+    # deri sumen (rozet panosundaki kutunun altindaki sumenin aynisi; dizustu ustunde durur): 62 x 40 cm
+    SUMEN_Z = 0.0
+    if rk:
+        try:
+            rk_ciz('sumen_ciz', (-1.22, -0.36, zt), 0.0, 9.5, 6.2, [])
+            SUMEN_Z = 0.047 * RK_OLCEK
+        except Exception:
+            log("HATA sumen\n" + traceback.format_exc())
     # --- masa lambasi (solda): agir taban, iki kollu mafsal, yayli; emaye abajur (ici beyaz), anahtar
     n_lamba = len(OBJS)
     lx, ly = -1.74, -0.22
@@ -1200,22 +1298,23 @@ def masa_ciz():
     lp = Vector((lx + 0.125, ly - 0.056, zt + 0.408)) + hd * 0.105
     POZ['lamba_isik'] = isik('SPOT', "Ks_masa_lambasi", tuple(lp), tuple(lp + hd * 0.4), AYAR['masa_lambasi'], (1.0, 0.78, 0.52),
          spot_size=math.radians(115), spot_blend=0.6, shadow_soft_size=0.03)
+    zd = zt + SUMEN_Z
     # --- dizustu (ekran kameraya / oyuncuya bakar): govde, tuslar, dokunmatik yuzey, mentese, ekran
     px, py = -1.22, -0.34
     n_diz = len(OBJS)
     gum = metal('#A3A7AC', 0.34, 0.6)
-    kutu(px - 0.16, px + 0.16, py - 0.11, py + 0.11, zt, zt + 0.013, gum, bevel=0.004, seg=3)
-    kutu(px - 0.146, px + 0.146, py - 0.022, py + 0.092, zt + 0.0128, zt + 0.0134, plastik('#1B1D21', 0.55), bevel=0.0)     # klavye yuvasi
+    kutu(px - 0.16, px + 0.16, py - 0.11, py + 0.11, zd, zd + 0.013, gum, bevel=0.004, seg=3)
+    kutu(px - 0.146, px + 0.146, py - 0.022, py + 0.092, zd + 0.0128, zd + 0.0134, plastik('#1B1D21', 0.55), bevel=0.0)     # klavye yuvasi
     tus = plastik('#26282D', 0.5)
     for r_ in range(5):
         for c_ in range(14):
             if r_ == 0 and 4 <= c_ <= 9:
                 continue
-            box((0.0172, 0.0172, 0.0016), tus, (px - 0.1365 + c_ * 0.021, py + 0.078 - (4 - r_) * 0.021, zt + 0.0142), bevel=0.0006)
-    box((0.122, 0.0172, 0.0016), tus, (px - 0.0, py - 0.006, zt + 0.0142), bevel=0.0006)                                     # bosluk tusu
-    kutu(px - 0.05, px + 0.05, py - 0.098, py - 0.035, zt + 0.0128, zt + 0.0133, metal('#8F9399', 0.3, 0.3), bevel=0.0)      # dokunmatik yuzey
-    boru((px - 0.12, py + 0.112, zt + 0.013), (px + 0.12, py + 0.112, zt + 0.013), 0.0055, plastik('#1B1D21', 0.5), segs=12)
-    kok_ac("Ks_ekran", (px, py + 0.115, zt + 0.014), (math.radians(-14), 0, 0))
+            box((0.0172, 0.0172, 0.0016), tus, (px - 0.1365 + c_ * 0.021, py + 0.078 - (4 - r_) * 0.021, zd + 0.0142), bevel=0.0006)
+    box((0.122, 0.0172, 0.0016), tus, (px - 0.0, py - 0.006, zd + 0.0142), bevel=0.0006)                                     # bosluk tusu
+    kutu(px - 0.05, px + 0.05, py - 0.098, py - 0.035, zd + 0.0128, zd + 0.0133, metal('#8F9399', 0.3, 0.3), bevel=0.0)      # dokunmatik yuzey
+    boru((px - 0.12, py + 0.112, zd + 0.013), (px + 0.12, py + 0.112, zd + 0.013), 0.0055, plastik('#1B1D21', 0.5), segs=12)
+    kok_ac("Ks_ekran", (px, py + 0.115, zd + 0.014), (math.radians(-14), 0, 0))
     box((0.32, 0.006, 0.215), gum, (0, 0, 0.1075), bevel=0.003)
     box((0.312, 0.001, 0.207), _mat(('ekran_cam',), "Ks_ekran_cam", '#050608', 0.06, None, kaplama=1.0), (0, -0.0034, 0.1075), bevel=0.0)
     ek = lambda renk, guc: isikli(renk, guc)
@@ -1238,18 +1337,17 @@ def masa_ciz():
     POZ['ekran'] = list(OBJS[n_ekran:])                                     # ekrandaki isikli parcalar: "dizustu" kapaninca gizlenir
     kok_kapat()
     GRUP['dizustu'] = list(OBJS[n_diz:])
-    POZ['ekran_isik'] = isik('AREA', "Ks_ekran_isigi", (px, py + 0.06, zt + 0.12), (px, py - 0.4, zt + 0.02), 0.35, (0.75, 0.82, 1.0), shape='RECTANGLE', size=0.28, size_y=0.17)
-    # --- kahve kupasi (dudak payi, ic kahve, tabanda halka izi)
-    kx, ky = -1.52, -0.45
-    sr = _mat(('seramik',), "Ks_seramik", '#E9E3D5', 0.15, None, kaplama=0.8)
-    prof = [(0.0, 0.010), (0.030, 0.011), (0.036, 0.017), (0.037, 0.088), (0.038, 0.094), (0.040, 0.095), (0.0415, 0.090),
-            (0.0415, 0.009), (0.040, 0.003), (0.037, 0.0), (0.0, 0.0)]
-    lathe(prof, sr, (kx, ky, zt), sub=1, segs=48)
-    cyl(0.0365, 0.002, _mat(('kahve',), "Ks_kahve", '#2B160A', 0.08, None, kaplama=1.0), (kx, ky, zt + 0.078), bevel=0.0, segs=40)
-    yol_boru(egri([(kx - 0.040, ky, zt + 0.078), (kx - 0.066, ky, zt + 0.074), (kx - 0.072, ky, zt + 0.05), (kx - 0.062, ky, zt + 0.028), (kx - 0.040, ky, zt + 0.026)], 6),
-             0.0058, sr, segs=10, yassi=0.75, ad="Kupa_kulp")
-    cyl(0.043, 0.0002, _mat(('halka_izi',), "Ks_halka_izi", '#241408', 0.25, None), (kx + 0.11, ky - 0.09, zt + 0.0002), bevel=0.0, segs=40)
-    cyl(0.0395, 0.0003, ahsap('#3B2413', '#7B4F2A', 0.5, 'X', 9.0, 0.15, 0.9), (kx + 0.11, ky - 0.09, zt + 0.0002), bevel=0.0, segs=40)
+    POZ['ekran_isik'] = isik('AREA', "Ks_ekran_isigi", (px, py + 0.06, zd + 0.12), (px, py - 0.4, zd + 0.02), 0.35, (0.75, 0.82, 1.0), shape='RECTANGLE', size=0.28, size_y=0.17)
+    # --- fincan, telefon, jetonlar, banknotlar ve kalem: rozet panosundaki masanin esyalari (ayni model, malzeme ve oran).
+    # Telefonun ve faturanin yazilari orada arayuzden bindirilir; burada telefon yazisiz (grafikli ekran) durur.
+    if rk:
+        for ad, loc, rz in (("ms_kupa", (-1.60, -0.47, zt), math.radians(205.0)), ("ms_telefon", (-0.985, -0.535, zt), math.radians(8.0)),
+                            ("ms_paralar", (-0.66, -0.58, zt), math.radians(20.0)), ("ms_banknotlar", (-0.64, -0.25, zt), math.radians(14.0)),
+                            ("ms_kalem", (-0.745, -0.455, zt), math.radians(36.0))):
+            try:
+                rk_ciz(ad, loc, rz)
+            except Exception:
+                log("HATA masa esyasi", ad, "\n" + traceback.format_exc())
     # --- kagitlar (kivrik), fis mili, kalem, kalemlik
     yaprak(0.15, 0.21, yazili_kagit('#F2EDE0', '#3A3C46', 105.0, 'Y'), (-0.88, -0.40, zt + 0.0012), 0.10, 0.006, 1)
     yaprak(0.15, 0.21, kagit('#F6E7B0'), (-0.868, -0.408, zt + 0.0022), -0.06, 0.004, 2)
@@ -1259,28 +1357,11 @@ def masa_ciz():
     for i in range(7):
         yaprak(0.058, 0.09 + 0.02 * (i % 3), yazili_kagit('#F7F4EC', '#4A4C55', 260.0, 'Y'), (-1.02 + 0.004 * math.sin(i * 2.1), -0.16 + 0.004 * math.cos(i * 1.3), zt + 0.012 + i * 0.006),
                0.5 * i + 0.2, 0.012, 10 + i, nu=6, nv=6)
-    boru((-0.80, -0.50, zt + 0.011), (-0.69, -0.42, zt + 0.011), 0.0038, plastik('#F2B705', 0.3, 0.6), segs=6)
-    boru((-0.69, -0.42, zt + 0.011), (-0.676, -0.41, zt + 0.011), 0.0036, ahsap('#C89A6A', '#E3C29A', 0.6, 'X', 40.0, 0.0, 0.0), segs=6, r2=0.0006)
-    boru((-0.812, -0.509, zt + 0.011), (-0.80, -0.50, zt + 0.011), 0.004, metal('#C9CDD3', 0.3), segs=8)
-    boru((-0.824, -0.518, zt + 0.011), (-0.812, -0.509, zt + 0.011), 0.0038, plastik('#E58A86', 0.75), segs=8)
     kl = (-1.42, -0.14)
     lathe([(0.0, 0.004), (0.031, 0.004), (0.031, 0.095), (0.034, 0.095), (0.034, 0.0), (0.0, 0.0)], metal('#3E4246', 0.45, 0.8), (kl[0], kl[1], zt), sub=0, segs=28)
     for i, (renk, egx, egy, boy) in enumerate((('#1E5AA8', 0.12, 0.05, 0.15), ('#B3261E', -0.1, 0.12, 0.145), ('#F2B705', 0.02, -0.14, 0.16), ('#222326', -0.13, -0.06, 0.14))):
         p0 = (kl[0] + egx * 0.08, kl[1] + egy * 0.08, zt + 0.006)
         boru(p0, (p0[0] + egx * boy, p0[1] + egy * boy, p0[2] + boy), 0.0038, plastik(renk, 0.35, 0.5), bevel=0.001, segs=8)
-    # --- telefon (ekrani yanik: bildirim), bozuk paralar ve banknotlar: cebindeki 16 EUR
-    kutu(-1.02, -0.948, -0.60, -0.45, zt, zt + 0.008, metal('#30333A', 0.3), bevel=0.003, seg=3)
-    kutu(-1.016, -0.952, -0.596, -0.454, zt + 0.008, zt + 0.0088, _mat(('cam_siyah',), "Ks_cam_siyah", '#06070A', 0.08, None, kaplama=1.0), bevel=0.0)
-    kutu(-1.011, -0.957, -0.55, -0.52, zt + 0.0088, zt + 0.0090, isikli('#E9E2D2', 0.9), bevel=0.0)
-    kutu(-1.007, -0.999, -0.546, -0.524, zt + 0.0090, zt + 0.0091, isikli('#E8731C', 1.6), bevel=0.0)
-    au, gm = metal('#D8B45A', 0.3, 0.5), metal('#C5C8CE', 0.3, 0.5)
-    for i, (dx, dy, mt, r) in enumerate(((0.0, 0.0, au, 0.0125), (0.0, 0.0, au, 0.0125), (0.001, 0.001, gm, 0.0116), (0.034, 0.012, au, 0.0125),
-                                         (0.022, -0.03, gm, 0.0116), (-0.03, -0.018, au, 0.011))):
-        z = zt + 0.0011 + (i * 0.0022 if i < 3 else 0.0)
-        cyl(r, 0.0021, mt, (-0.66 + dx, -0.57 + dy, z), bevel=0.0005, segs=28)
-        cyl(r * 0.72, 0.0004, mt, (-0.66 + dx, -0.57 + dy, z + 0.0011), bevel=0.0, segs=24)
-    for i, (c, rz) in enumerate((('#7FA98A', 0.35), ('#C98C7A', 0.18))):
-        yaprak(0.13, 0.068, kagit(c, 0.7), (-0.63 + i * 0.012, -0.24 - i * 0.02, zt + 0.0008 + i * 0.001), rz, 0.005, 30 + i, nu=8, nv=6)
 
 
 # ------------------------------------------------------------------ mantar pano ve sehir haritasi
@@ -2192,16 +2273,18 @@ def raf_ciz():
     # Akrep ve yelkovan "saat" yamasinda gizlenir: arayuz kendi ibrelerini cizer (gercek saat; tiklayinca hizli tur).
     n_saat = len(OBJS)
     cyl(0.152, 0.034, plastik('#1E1F23', 0.4, 0.3), (0.0, -0.019, 2.2), axis='Y', bevel=0.009, segs=64)
-    cyl(0.137, 0.004, kagit('#F4F1EA', 0.6), (0.0, -0.034, 2.2), axis='Y', bevel=0.0, segs=64)
+    # kadran kasanin on yuzunden 3 mm onde (eskiden ayni duzlemdeydi: iki yuzey titresip koyu ucgen desen yapiyordu)
+    lathe([(0.0, 0.003), (0.138, 0.003), (0.138, 0.0), (0.0, 0.0)], duz('#F3F0E8', 0.7), (0.0, -0.036, 2.2), rot=(math.pi / 2, 0, 0), sub=0, segs=72)
+    torus(0.143, 0.0075, metal('#B9BCC0', 0.3, 0.6), (0.0, -0.037, 2.2), axis='Y', rz=0.006, seg=72, rseg=12)
     for k in range(60):
         a = 2 * math.pi * k / 60.0
         buyuk = k % 5 == 0
         r = 0.122 if buyuk else 0.127
-        box((0.006 if buyuk else 0.002, 0.0008, 0.02 if buyuk else 0.008), duz('#16171A', 0.5), (r * math.sin(a), -0.0365, 2.2 + r * math.cos(a)), rot=(0, a, 0), bevel=0.0)
+        box((0.007 if buyuk else 0.0022, 0.0008, 0.022 if buyuk else 0.008), duz('#16171A', 0.5), (r * math.sin(a), -0.0396, 2.2 + r * math.cos(a)), rot=(0, a, 0), bevel=0.0)
     for aci, boy, kal in ((math.radians(-125), 0.072, 0.0055), (math.radians(30), 0.112, 0.0038)):
-        boru((-0.012 * math.cos(aci), -0.0395, 2.2 - 0.012 * math.sin(aci)), (boy * math.cos(aci), -0.0395, 2.2 + boy * math.sin(aci)), kal, duz('#16171A', 0.5), segs=6, r2=kal * 0.5)
+        boru((-0.012 * math.cos(aci), -0.0425, 2.2 - 0.012 * math.sin(aci)), (boy * math.cos(aci), -0.0425, 2.2 + boy * math.sin(aci)), kal, duz('#16171A', 0.5), segs=6, r2=kal * 0.5)
     POZ['saat_ibre'] = list(OBJS[-2:])
-    cyl(0.008, 0.006, metal('#B9A56A', 0.3), (0.0, -0.041, 2.2), axis='Y', bevel=0.002, segs=16)
+    cyl(0.008, 0.006, metal('#B9A56A', 0.3), (0.0, -0.045, 2.2), axis='Y', bevel=0.002, segs=16)
     GRUP['saat'] = list(OBJS[n_saat:])
 
 
@@ -2264,6 +2347,14 @@ def temizle():
     HACIM.clear()
     POZ.clear()
     GRUP.clear()
+    MASKE_MAT.clear()
+    KAZANC.clear()
+    if RK.get('ok'):
+        try:
+            RK['ns']['yazi_temizle']()
+        except Exception:
+            pass
+    RK.clear()
 
 
 # ------------------------------------------------------------------ cizim ve katmanlar
@@ -2289,77 +2380,111 @@ def ciz(yol, px_x, px_y, ornek, sinir=None):
     log("yazildi", yol)
 
 
-def maske_ciz(grup, yol, px_x, px_y, sinir=None):
-    """Yalniz grup nesneleri gorunur (gerisi "holdout": onlerini kapatan nesneler maskeyi de keser), saydam zemin.
-    Alfa = boyanabilir parcanin o pikseldeki payi (kenar yumusatma ve alan derinligi sahne.png ile ayni)."""
-    secili = set(o.name for o in grup)
-    for h in HACIM:                       # toz hacmi kamerayi sarar: maskede gizli (yoksa her sey "holdout" olur)
+def _emisyon_mat(ad, renk):
+    m = bpy.data.materials.new(ad)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    _MADE['materials'].append(m)
+    nt = m.node_tree
+    cik = nt.nodes.get("Material Output")
+    for n in nt.nodes:
+        if n.bl_idname == "ShaderNodeOutputMaterial":
+            cik = n
+    b = nt.nodes.get("Principled BSDF")
+    if b is not None:
+        nt.nodes.remove(b)
+    em = _d(nt, "ShaderNodeEmission", {"Color": (renk[0], renk[1], renk[2], 1.0), "Strength": 1.0})
+    nt.links.new(em.outputs[0], cik.inputs["Surface"])
+    return m
+
+
+def maske_ciz(yol, px_x, px_y, sinir=None):
+    """Iki boyama katmaninin maskesi TEK cizimde (cizim sayisi yariya iner): ana grubun nesneleri saf kirmizi, ikincil grubunkiler
+    saf yesil isik yayar; gerisi "holdout" (onlerini kapatan nesneler maskeyi de keser), zemin saydam, toz hacmi gizli.
+    Goruntu donusumu bu sirada 'Standard' (renkler bozulmasin). Sonra maske_oku: ana = alfa * K / (K + Y), ikincil = alfa * Y / (K + Y)."""
+    if 'k' not in MASKE_MAT:
+        MASKE_MAT['k'] = _emisyon_mat("Ks_maske_ana", (1.0, 0.0, 0.0))
+        MASKE_MAT['y'] = _emisyon_mat("Ks_maske_ikincil", (0.0, 1.0, 0.0))
+    eski = []
+    adlar = set()
+    for grup, mat in ((ANA, MASKE_MAT['k']), (IKINCIL, MASKE_MAT['y'])):
+        for o in grup:
+            adlar.add(o.name)
+            me = o.data
+            eski.append((me, [me.materials[i] for i in range(len(me.materials))]))
+            for i in range(len(me.materials)):
+                me.materials[i] = mat
+    for h in HACIM:
         h.hide_render = True
     for o in SC.objects:
-        if o.type == 'MESH':
-            o.is_holdout = o.name not in secili
+        if o.type in ('MESH', 'FONT', 'CURVE'):
+            o.is_holdout = o.name not in adlar
+    vs = SC.view_settings
+    onceki = (vs.view_transform, vs.look, vs.exposure)
     try:
+        try:
+            vs.view_transform = 'Standard'
+            vs.look = 'None'
+        except Exception:
+            pass
+        vs.exposure = 0.0
         ciz(yol, px_x, px_y, int(AYAR['ornek_maske']), sinir)
     finally:
+        try:
+            vs.view_transform = onceki[0]
+            vs.look = onceki[1]
+        except Exception:
+            pass
+        vs.exposure = onceki[2]
         for o in SC.objects:
-            if o.type == 'MESH':
+            if o.type in ('MESH', 'FONT', 'CURVE'):
                 o.is_holdout = False
-        for h in HACIM:
-            h.hide_render = False
+        for me, mats in eski:
+            for i, mt in enumerate(mats):
+                me.materials[i] = mt
 
 
-def katman_yaz(sahne_yol, maske_yol, hedef, pay=3):
-    """sahne.png'nin maskedeki piksellerini saydam, kirpilmis bir PNG'ye yazar (renk sahneden, alfa maskeden; parlaklik
+def maske_oku(yol):
+    """maske_ciz ciktisi -> (ana, ikincil) kaplama dizileri (h, w; satirlar alttan yukari)."""
+    import numpy as np
+    a = _oku(yol)
+    top = a[:, :, 0] + a[:, :, 1]
+    pay = np.where(top > 1e-4, a[:, :, 0] / np.maximum(top, 1e-4), 0.0)
+    al = a[:, :, 3]
+    return al * pay, al * (1.0 - pay) * (top > 1e-4)
+
+
+def katman_yaz(sahne, alfa, hedef, pay=3):
+    """Sahnenin (dizi) maskedeki piksellerini saydam, kirpilmis bir PNG'ye yazar (renk sahneden, alfa maskeden; parlaklik
     AYAR['katman_kazanc'] ile sinirli yukseltilir: carpilan renk canli kalsin). Donus: resimdeki yeri (x0, y0, x1, y1; 0-1, y asagi)."""
     import numpy as np
-    a = bpy.data.images.load(sahne_yol)
-    m = bpy.data.images.load(maske_yol)
-    try:
-        w, h = a.size[0], a.size[1]
-        if m.size[0] != w or m.size[1] != h:
-            raise RuntimeError("maske boyu sahneyle ayni degil")
-        ra = np.empty(w * h * 4, dtype=np.float32)
-        rm = np.empty(w * h * 4, dtype=np.float32)
-        a.pixels.foreach_get(ra)
-        m.pixels.foreach_get(rm)
-        ra = ra.reshape(h, w, 4)
-        alfa = rm.reshape(h, w, 4)[:, :, 3]
-        ys, xs = np.where(alfa > 0.004)
-        if len(xs) == 0:
-            log("UYARI: maske bos:", maske_yol)
-            return None
-        x0, x1 = max(0, int(xs.min()) - pay), min(w, int(xs.max()) + 1 + pay)
-        y0, y1 = max(0, int(ys.min()) - pay), min(h, int(ys.max()) + 1 + pay)
-        renk = ra[y0:y1, x0:x1, :3].copy()
-        al = alfa[y0:y1, x0:x1]
-        ic = al > 0.95
-        kazanc = 1.0
-        if ic.any():
-            par = renk[ic].max(axis=1)
-            p97 = float(np.percentile(par, 97.0))
-            if p97 > 1e-3:
-                kazanc = max(1.0, min(float(AYAR['katman_kazanc']), 0.96 / p97))
-        cik = np.empty((y1 - y0, x1 - x0, 4), dtype=np.float32)
-        cik[:, :, :3] = np.clip(renk * kazanc, 0.0, 1.0)
-        cik[:, :, 3] = np.clip(al, 0.0, 1.0)
-        img = bpy.data.images.new("Ks_katman", x1 - x0, y1 - y0, alpha=True)
-        try:
-            try:
-                img.alpha_mode = 'STRAIGHT'
-            except Exception:
-                pass
-            img.pixels.foreach_set(cik.ravel())
-            img.filepath_raw = hedef
-            img.file_format = 'PNG'
-            img.save()
-        finally:
-            bpy.data.images.remove(img)
-        log("yazildi", hedef, "%dx%d kazanc %.2f" % (x1 - x0, y1 - y0, kazanc))
-        KAZANC[os.path.basename(hedef)] = kazanc
-        return (x0 / w, 1.0 - y1 / h, x1 / w, 1.0 - y0 / h)
-    finally:
-        bpy.data.images.remove(a)
-        bpy.data.images.remove(m)
+    h, w = sahne.shape[0], sahne.shape[1]
+    if alfa.shape[0] != h or alfa.shape[1] != w:
+        raise RuntimeError("maske boyu sahneyle ayni degil")
+    ys, xs = np.where(alfa > 0.004)
+    if len(xs) == 0:
+        log("UYARI: maske bos:", hedef)
+        return None
+    x0, x1 = max(0, int(xs.min()) - pay), min(w, int(xs.max()) + 1 + pay)
+    y0, y1 = max(0, int(ys.min()) - pay), min(h, int(ys.max()) + 1 + pay)
+    renk = sahne[y0:y1, x0:x1, :3].copy()
+    al = alfa[y0:y1, x0:x1]
+    ic = al > 0.95
+    kazanc = 1.0
+    if ic.any():
+        par = renk[ic].max(axis=1)
+        p97 = float(np.percentile(par, 97.0))
+        if p97 > 1e-3:
+            kazanc = max(1.0, min(float(AYAR['katman_kazanc']), 0.96 / p97))
+    cik = np.empty((y1 - y0, x1 - x0, 4), dtype=np.float32)
+    cik[:, :, :3] = renk * kazanc
+    cik[:, :, 3] = al
+    _yaz(cik, hedef)
+    log("yazildi", hedef, "%dx%d kazanc %.2f" % (x1 - x0, y1 - y0, kazanc))
+    KAZANC[os.path.basename(hedef)] = kazanc
+    return (x0 / w, 1.0 - y1 / h, x1 / w, 1.0 - y0 / h)
 
 
 # ------------------------------------------------------------------ etkilesimler (sicak noktalar ve kare dizileri)
@@ -2535,64 +2660,108 @@ def _yaz(dizi, hedef):
         bpy.data.images.remove(img)
 
 
-def yama_yaz(kare_yol, hedef, yumusak=7):
-    """Opak yamayi kenarlari yumusak saydam (yumusak piksel) yazar: tabandaki gurultu / gurultu giderme farki dikis yapmasin."""
+def _kirp(dizi, yama, h_tam):
+    """Tam kare diziden (satirlar alttan yukari) yama dikdortgenini (piksel, sol ustten) keser."""
+    x0, y0, x1, y1 = yama
+    return dizi[h_tam - y1:h_tam - y0, x0:x1]
+
+
+def yama_yaz(renk, hedef, yumusak=7):
+    """Opak yamayi (h, w, 3+) kenarlari yumusak saydam yazar (taban resme dikissiz oturur). -> bayt"""
     import numpy as np
-    a = _oku(kare_yol)
-    h, w = a.shape[0], a.shape[1]
+    h, w = renk.shape[0], renk.shape[1]
     ys = np.minimum(np.arange(h), np.arange(h)[::-1]).astype(np.float32)[:, None]
     xs = np.minimum(np.arange(w), np.arange(w)[::-1]).astype(np.float32)[None, :]
     al = np.clip((np.minimum(ys, xs) + 0.5) / float(max(1, yumusak)), 0.0, 1.0)
-    a = a.copy()
-    a[:, :, 3] = al * al * (3 - 2 * al)
-    _yaz(a, hedef)
+    cik = np.empty((h, w, 4), dtype=np.float32)
+    cik[:, :, :3] = renk[:, :, :3]
+    cik[:, :, 3] = al * al * (3 - 2 * al)
+    _yaz(cik, hedef)
     return os.path.getsize(hedef)
 
 
-def yama_katman_yaz(kare_yol, maske_yol, hedef, kazanc):
+def yama_katman_yaz(renk, alfa, hedef, kazanc):
     """Yamanin boyanabilir katmani: renk yamadan (taban katmanla ayni parlaklik carpani), alfa maskeden. Maske bossa yazmaz (0)."""
     import numpy as np
-    a, m = _oku(kare_yol), _oku(maske_yol)
-    h, w = min(a.shape[0], m.shape[0]), min(a.shape[1], m.shape[1])
-    al = m[:h, :w, 3]
+    h, w = min(renk.shape[0], alfa.shape[0]), min(renk.shape[1], alfa.shape[1])
+    al = alfa[:h, :w]
     if float(al.max()) < 0.02:
         if os.path.exists(hedef):
             os.remove(hedef)
         return 0
     cik = np.empty((h, w, 4), dtype=np.float32)
-    cik[:, :, :3] = a[:h, :w, :3] * kazanc
+    cik[:, :, :3] = renk[:h, :w, :3] * kazanc
     cik[:, :, 3] = al
     _yaz(cik, hedef)
     return os.path.getsize(hedef)
 
 
-def etkilesim_kareleri(alanlar, px_x, px_y, ornek, maske_modu):
-    """maske_modu False: her karenin opak yamasini cizer (sahne ayarlariyla). True: ana / ikincil maskelerini cizip yama ve
-    katman dosyalarini yazar. Sonunda her sey taban durusa doner. -> toplam bayt (maske_modu True iken)."""
+def kare_yolu(kod, i, ek=""):
+    return os.path.join(OUT_DIR, "kare_%s_%d%s.png" % (kod, i, ek))
+
+
+def etkilesim_kareleri_ciz(alanlar, px_x, px_y, ornek):
+    """Her etkilesimin opak yamalarini cizer: kare 0 (taban durus) ve 1..n; yalniz yama dikdortgeni, TOZ HACMI KAPALI (hizli).
+    Tabanla parlaklik / gurultu farki yama_birlestir'de giderilir (fark yontemi). Sonunda her sey taban durusa doner."""
+    for h in HACIM:
+        h.hide_render = True
+    try:
+        for d in alanlar:
+            kod = d['kod']
+            try:
+                for i in range(0, d['kare'] + 1):
+                    poz(kod, i)
+                    ciz(kare_yolu(kod, i), px_x, px_y, ornek, d['yama'])
+                log("ok etkilesim kareleri", kod, d['yama'])
+            except Exception:
+                d['hata'] = True
+                log("HATA etkilesim", kod, "\n" + traceback.format_exc())
+            finally:
+                try:
+                    poz(kod, 0)
+                except Exception:
+                    pass
+    finally:
+        for h in HACIM:
+            h.hide_render = False
+
+
+def etkilesim_yamalari_yaz(alanlar, sahne, ana, iki, px_x, px_y):
+    """Yamalari ve katmanlarini yazar. FARK YONTEMI: yama = sahne (tozlu, tam ornekli taban) + (kare i - kare 0); ikisi de tozsuz
+    ve ayni tohumla cizildigi icin degismeyen pikseller tabanla birebir ayni kalir (dikis, parlaklik farki yok), degisen
+    pikseller tabanin isigina oturur. Maskeler: hareketli dizilerde her kare icin tek maske cizimi (iki katman birden); hareketsiz
+    olanlarda (lamba, dizustu, saat) taban maskesinden kirpilir (cizim yok). -> toplam bayt"""
+    import numpy as np
     toplam = 0
+    h_tam = sahne.shape[0]
     for d in alanlar:
+        if d.get('hata'):
+            continue
         kod = d['kod']
         try:
+            taban = _kirp(sahne, d['yama'], h_tam)
+            k0 = _oku(kare_yolu(kod, 0))
             for i in range(1, d['kare'] + 1):
-                poz(kod, i)
-                kare_yol = os.path.join(OUT_DIR, "kare_%s_%d.png" % (kod, i))
-                if not maske_modu:
-                    ciz(kare_yol, px_x, px_y, ornek, d['yama'])
-                    continue
-                hedef = os.path.join(CIKTI, "e_%s_%d.png" % (kod, i))
-                toplam += yama_yaz(kare_yol, hedef)
-                for kat, grup in (("ana", ANA), ("ikincil", IKINCIL)):
-                    maske_yol = os.path.join(OUT_DIR, "kare_%s_%d_%s.png" % (kod, i, kat))
-                    maske_ciz(grup, maske_yol, px_x, px_y, d['yama'])
-                    n = yama_katman_yaz(kare_yol, maske_yol, os.path.join(CIKTI, "e_%s_%d_%s.png" % (kod, i, kat)),
-                                        KAZANC.get("katman_%s.png" % kat, 1.0))
+                ki = _oku(kare_yolu(kod, i))
+                hh, ww = min(taban.shape[0], k0.shape[0], ki.shape[0]), min(taban.shape[1], k0.shape[1], ki.shape[1])
+                renk = np.clip(taban[:hh, :ww, :3] + (ki[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
+                toplam += yama_yaz(renk, os.path.join(CIKTI, "e_%s_%d.png" % (kod, i)))
+                if d['tur'] == 'dizi':
+                    poz(kod, i)
+                    my = kare_yolu(kod, i, "_maske")
+                    maske_ciz(my, px_x, px_y, d['yama'])
+                    m_ana, m_iki = maske_oku(my)
+                else:
+                    m_ana, m_iki = _kirp(ana, d['yama'], h_tam), _kirp(iki, d['yama'], h_tam)
+                for kat, alfa in (("ana", m_ana), ("ikincil", m_iki)):
+                    n = yama_katman_yaz(renk, alfa, os.path.join(CIKTI, "e_%s_%d_%s.png" % (kod, i, kat)), KAZANC.get("katman_%s.png" % kat, 1.0))
                     toplam += n
                     if n:
                         d[kat] = True
-            log("ok etkilesim", kod, "maske" if maske_modu else "kare", d['yama'])
+            log("ok etkilesim yamalari", kod)
         except Exception:
             d['hata'] = True
-            log("HATA etkilesim", kod, "\n" + traceback.format_exc())
+            log("HATA etkilesim yamasi", kod, "\n" + traceback.format_exc())
         finally:
             try:
                 poz(kod, 0)
@@ -2631,8 +2800,8 @@ def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=()):
              "kx0": round(x0 / float(px_x), 5), "ky0": round(y0 / float(px_y), 5), "kx1": round(x1 / float(px_x), 5), "ky1": round(y1 / float(px_y), 5),
              "ana": bool(d.get('ana')), "ikincil": bool(d.get('ikincil')), "cx": 0.0, "cy": 0.0, "r": 0.0}
         if d['tur'] == 'saat':
-            cu, cv = resimde(0.0, -0.04, 2.2)
-            e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(0.137 / (TW * (-0.04 - KAM_Y)), 5)
+            cu, cv = resimde(0.0, -0.039, 2.2)
+            e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(0.138 / (TW * (-0.039 - KAM_Y)), 5)
         veri["etkilesimler"].append(e)
     tu0, tv0 = resimde(-3.1, -0.2, 1.95)
     tu1, tv1 = resimde(-0.9, -1.4, 0.05)
@@ -2720,14 +2889,18 @@ def ana():
             SC.cycles.use_denoising = True
         except Exception:
             pass
-        for ad, deger in (("use_adaptive_sampling", True), ("adaptive_threshold", 0.015), ("max_bounces", 8),
-                          ("diffuse_bounces", 4), ("glossy_bounces", 4), ("transmission_bounces", 2),
+        for ad, deger in (("use_adaptive_sampling", True), ("adaptive_threshold", 0.025), ("adaptive_min_samples", 32), ("max_bounces", 6),
+                          ("diffuse_bounces", 3), ("glossy_bounces", 4), ("transmission_bounces", 2),
                           ("transparent_max_bounces", 4), ("caustics_reflective", False), ("caustics_refractive", False),
                           ("sample_clamp_indirect", 8.0), ("volume_bounces", 0)):
             try:
                 setattr(SC.cycles, ad, deger)
             except Exception:
                 pass
+        try:
+            r.use_persistent_data = True      # art arda cizimlerde sahne verisi (BVH, dokular) bellekte kalir: her yama icin yeniden kurulmaz
+        except Exception:
+            pass
         try:
             prefs = bpy.context.preferences.addons['cycles'].preferences
             if prefs.compute_device_type and prefs.compute_device_type != 'NONE':
@@ -2748,36 +2921,39 @@ def ana():
         isiklar_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 
-        # 1) sahne (opak) ve etkilesim karelerinin opak yamalari (ayni ayarlar, yalniz degisen bolge)
+        # 1) sahne (opak; toz hacmi yalniz burada) ve etkilesim karelerinin opak yamalari (tozsuz, daha az ornek, yalniz degisen bolge)
         sahne_yol = os.path.join(CIKTI, "sahne.png")
         ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0
-        log("sahne.png %.1f MB" % mb + ("  UYARI: 10 MB'tan buyuk, cfg.json'da boyu kucult" if mb > 10 else ""))
+        log("sahne.png %.1f MB, %.0f sn" % (mb, time.time() - t1) + ("  UYARI: 10 MB'tan buyuk, cfg.json'da boyu kucult" if mb > 10 else ""))
+        t2 = time.time()
         alanlar = [] if "karesiz" in secim else etkilesim_alanlari(px_x, px_y)
-        etkilesim_kareleri(alanlar, px_x, px_y, ornek, False)
+        etkilesim_kareleri_ciz(alanlar, px_x, px_y, max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek']))))
+        log("etkilesim kareleri %.0f sn" % (time.time() - t2))
 
-        # 2) maskeler (saydam; isik onemsiz: az sekme, gurultu giderme kapali) ve katmanlar
+        # 2) maskeler (saydam; isik yok: sekme 0, gurultu giderme kapali; iki katman tek cizimde) ve katmanlar, yamalar
+        t2 = time.time()
         r.film_transparent = True
         r.image_settings.color_mode = 'RGBA'
         try:
             SC.cycles.use_denoising = False
-            SC.cycles.max_bounces = 1
+            SC.cycles.max_bounces = 0
             SC.cycles.use_adaptive_sampling = False
         except Exception:
             pass
+        import numpy as np
+        sahne = _oku(sahne_yol)
+        maske_yol = os.path.join(OUT_DIR, "maske.png")
+        maske_ciz(maske_yol, px_x, px_y)
+        m_ana, m_iki = maske_oku(maske_yol)
         katmanlar = []
-        for kod, renk, grup in (("ana", 0, ANA), ("ikincil", 1, IKINCIL)):
-            if not grup:
-                log("UYARI: katman bos:", kod)
-                continue
+        for kod, renk, alfa in (("ana", 0, m_ana), ("ikincil", 1, m_iki)):
             try:
-                maske_yol = os.path.join(OUT_DIR, "maske_%s.png" % kod)
-                maske_ciz(grup, maske_yol, px_x, px_y)
-                katmanlar.append((kod, renk, katman_yaz(sahne_yol, maske_yol, os.path.join(CIKTI, "katman_%s.png" % kod))))
+                katmanlar.append((kod, renk, katman_yaz(sahne, alfa, os.path.join(CIKTI, "katman_%s.png" % kod))))
             except Exception:
                 log("HATA katman", kod, "\n" + traceback.format_exc())
-        bayt = etkilesim_kareleri(alanlar, px_x, px_y, ornek, True)
-        log("etkilesim kareleri toplam %.2f MB" % (bayt / 1048576.0) + ("  UYARI: 6 MB'tan buyuk" if bayt > 6 * 1048576 else ""))
+        bayt = etkilesim_yamalari_yaz(alanlar, sahne, m_ana, m_iki, px_x, px_y)
+        log("etkilesim yamalari toplam %.2f MB, maskeler ve yamalar %.0f sn" % (bayt / 1048576.0, time.time() - t2) + ("  UYARI: 6 MB'tan buyuk" if bayt > 6 * 1048576 else ""))
         yerlesim_yaz(px_x, px_y, katmanlar, alanlar)
         log("ok kurulum sahnesi %.1fs" % (time.time() - t1))
     finally:

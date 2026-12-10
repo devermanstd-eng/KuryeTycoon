@@ -318,11 +318,11 @@
     position: absolute;
     bottom: 50%;
     transform-origin: 50% 100%;
-    background-color: rgb(24, 25, 28);
-    border-radius: 2px;
+    background-color: rgb(20, 21, 24);
+    border-radius: 3px;
 }
-.ke-ibre.akrep { left: 47.6%; width: 4.8%; height: 27%; }
-.ke-ibre.yelkovan { left: 48.4%; width: 3.2%; height: 41%; }
+.ke-ibre.akrep { left: 46.8%; width: 6.4%; height: 27%; }
+.ke-ibre.yelkovan { left: 47.8%; width: 4.4%; height: 40%; }
 .ke-ibre-gobek {
     position: absolute;
     left: 46%;
