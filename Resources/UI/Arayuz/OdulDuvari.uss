@@ -19,6 +19,17 @@
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
 }
+/* Sayfa lambasının ışık katmanı (isik_<sayfa>.png; UiAlbum.cs > OdIsik): sahne gibi perdeyi kaplar, resmi sahnenin üstüne oturur
+   (boyu ve yeri kodda). Sayfada açık kart yokken görünmez (lamba sönük: sahne.png sönük çizilmiştir); varsa yavaşça yanar. */
+.od-perde .od-isik {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.4s;
+    transition-timing-function: ease-out;
+}
+.od-perde .od-isik.yanik { opacity: 1; }
 /* Garaj duvarının üstü açık sıva: krem yazılar koyu şeritte (yağlı boya kuşağının çizgisi gibi koyu yeşil-gri) */
 .od-perde.od-sahneli .od-ust,
 .od-perde.od-sahneli .od-yardim {
@@ -86,6 +97,9 @@
 .od-duvar .od-yuva { position: absolute; }
 
 .od-duvar .od-iz { opacity: 0.8; }       /* soluk iz: Blender'dakinden de biraz hafif */
+/* Lambası sönük sayfa: boş iz ve bonus zemininin izi lamba yanarken çizildi; sönük sahnede parlak kalmasın (serin, loş) */
+.od-duvar .od-iz.sonuk,
+.od-duvar .od-levha-bos.sonuk { -unity-background-image-tint-color: rgb(138, 150, 168); }
 
 .od-duvar .od-katman {
     position: absolute;

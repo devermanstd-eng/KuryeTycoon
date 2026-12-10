@@ -12,6 +12,7 @@ namespace KuryeTycoon
     /// Dokular (sahne.png, odul_&lt;id&gt;.png, bos_&lt;id&gt;.png, levha.png, levha_iz.png) yoksa null döner: arayüz yedek çizime düşer.
     /// u192: "sahne" satırı: sahne.png'nin boyu ve duvar dikdörtgeninin sahnedeki yeri (0–1; y1 orandan). "etiket": ödülün altındaki
     /// ad plakası (yuvaya göre).
+    /// "isik" satırı: sayfa lambasının ışık katmanının (isik_&lt;sayfa&gt;.png) sahne.png'deki dikdörtgeni; birimi SAHNE pikseli.
     /// </summary>
     static class OdulDuvariYerlesim
     {
@@ -33,6 +34,8 @@ namespace KuryeTycoon
         public static readonly List<Yuva> Yuvalar = new List<Yuva>();
         public static readonly Dictionary<int, Rect> Basliklar = new Dictionary<int, Rect>();
         public static readonly Dictionary<int, Rect> Levhalar = new Dictionary<int, Rect>();
+        /// <summary>Sayfa → lambasının ışık katmanının sahne.png'deki dikdörtgeni (sahne pikseli, sol üstten; tablodaki "isik").</summary>
+        public static readonly Dictionary<int, Rect> Isiklar = new Dictionary<int, Rect>();
         static bool hazir;
         static readonly Dictionary<string, Texture2D> dokular = new Dictionary<string, Texture2D>();
 
@@ -46,6 +49,7 @@ namespace KuryeTycoon
             Yuvalar.Clear();
             Basliklar.Clear();
             Levhalar.Clear();
+            Isiklar.Clear();
         }
 
         public static Yuva Bul(string id)
@@ -83,7 +87,7 @@ namespace KuryeTycoon
 
         static bool TabloOku()
         {
-            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear();
+            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear();
             SahneVar = false;
             var ta = Resources.Load<TextAsset>("UI/OdulDuvari/yerlesim");
             if (ta == null) return false;
@@ -118,6 +122,9 @@ namespace KuryeTycoon
                             var r = new Rect(float.Parse(p[2], ic), float.Parse(p[3], ic), float.Parse(p[4], ic), float.Parse(p[5], ic));
                             (p[0] == "baslik" ? Basliklar : Levhalar)[int.Parse(p[1], ic)] = r;
                             break;
+                        case "isik":   // sahne pikseli (duvar pikseli değil)
+                            Isiklar[int.Parse(p[1], ic)] = new Rect(float.Parse(p[2], ic), float.Parse(p[3], ic), float.Parse(p[4], ic), float.Parse(p[5], ic));
+                            break;
                         case "odul":
                             Yuvalar.Add(new Yuva
                             {
@@ -139,7 +146,7 @@ namespace KuryeTycoon
         /// <summary>Tablodaki ölçülerle aynı düzen: yatay duvar, sayfa başına 672 px'lik sütun, ödüller 2 × 2 (200 × 260, aralık 60).</summary>
         static void Otomatik(List<UstalikAlbumu.Kart> kartlar, int sayfaSayisi)
         {
-            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear();
+            Yuvalar.Clear(); Basliklar.Clear(); Levhalar.Clear(); Isiklar.Clear();
             SahneVar = false;   // sahne.png tablodaki yerleşimle çizildi: kendiliğinden dizilince oturmaz
             int n = Mathf.Max(1, sayfaSayisi);
             W = 672f * n + 32f; H = 1024f; Civi = 16f;
@@ -188,6 +195,11 @@ namespace KuryeTycoon
     /// Sahne artık lüks ofis değil, yeni oyun ekranındaki garaj ofisinin karşı duvarı: sıvalı duvar ve yağlı boya kuşak, beton
     /// zemin, delikli panolar (her sayfa bir panoda), tavandan sarkan emaye abajurlu ampuller, koliler, raf. Yerleşim ve PNG adları
     /// aynı; yazı plakaları yine koyu (kara tahta), yazılar krem. Üst başlık sahneliyken koyu şeritte (OdulDuvari.uss).
+    /// Sayfa lambaları: sahne.png bütün lambalar sönükken çizilmiştir (serin gün ışığı, loş). Bir sayfada en az bir açık kart
+    /// varsa o sayfanın lambası yanar: isik_&lt;sayfa&gt;.png (lamba yanarken sahnenin o bölgesi; yalnız ışık farkı, kenarları
+    /// yumuşak) sahnenin üstüne, ödüllerin ve yazıların altına konur ve yavaşça belirir (.od-isik / .yanik). Yeri tablodaki "isik"
+    /// satırından (sahne pikseli), sahneyle aynı ölçek ve kaydırmayla (OdOlcekle). Sönük sayfadaki boş izler hafifçe karartılır
+    /// (.sonuk). isik_*.png yoksa katman konmaz, hiçbir şey karartılmaz (eskisi gibi).
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
     /// </summary>
     public partial class GameUI
@@ -198,6 +210,7 @@ namespace KuryeTycoon
         Label odBaslik, odOzet, odYardim, odBilgiAd, odBilgiDurum, odBilgiKosul, odBilgiIlerleme, odBilgiBonus;
         readonly List<OdKart> odKartlar = new List<OdKart>();
         readonly List<OdSayfa> odSayfalar = new List<OdSayfa>();
+        readonly List<OdIsik> odIsiklar = new List<OdIsik>();   // sayfa lambalarının ışık katmanları (odSahne'nin çocukları)
         readonly List<KeyValuePair<Label, float>> odYazilar = new List<KeyValuePair<Label, float>>();   // yazı → duvar pikselinde boyu
         List<UstalikAlbumu.Kart> odKurulanKartlar;
         OdKart odUzerinde;
@@ -221,6 +234,15 @@ namespace KuryeTycoon
             public int s;
             public Label baslik, levhaYazi, izYazi;
             public VisualElement levha, levhaIz;
+        }
+
+        /// <summary>Sayfa lambasının ışık katmanı: isik_&lt;sayfa&gt;.png, sahnenin üstünde; sayfada açık kart varsa görünür.</summary>
+        class OdIsik
+        {
+            public int s;
+            public VisualElement e;
+            public Rect r;        // sahne.png'deki yeri (sahne pikseli)
+            public bool yanik;
         }
 
         /// <summary>Ödül duvarını açar (ana menü, Esc menüsü, albüm bildirimi).</summary>
@@ -277,6 +299,7 @@ namespace KuryeTycoon
             if (odPerde != null) { foreach (var o in odKartlar) o.anim?.Pause(); odPerde.RemoveFromHierarchy(); }
             odKartlar.Clear();
             odSayfalar.Clear();
+            odIsiklar.Clear();
             odYazilar.Clear();
             odKurulanKartlar = null;
             odUzerinde = null;
@@ -328,6 +351,14 @@ namespace KuryeTycoon
             // Dil değişince kart listesi yeniden kurulur (Dil.Kur): duvar da yeniden kurulur
             if (!ReferenceEquals(kartlar, odKurulanKartlar)) { OdDuvarKur(kartlar); odKurulanKartlar = kartlar; }
 
+            // Sayfa lambaları: sayfada en az bir açık kart varsa yanar (katman yavaşça belirir: OdulDuvari.uss > .od-isik.yanik)
+            foreach (var i in odIsiklar)
+            {
+                i.yanik = false;
+                foreach (var k in kartlar) if (k.sayfa == i.s && UstalikAlbumu.AcikMi(k.id)) { i.yanik = true; break; }
+                U.Sinif(i.e, "yanik", i.yanik);
+            }
+
             foreach (var sg in odSayfalar)
             {
                 if (sg.s >= sayfalar.Count) continue;
@@ -337,6 +368,7 @@ namespace KuryeTycoon
                 U.Metin(sg.baslik, $"{sayfalar[sg.s].ad} · {a}/{n}");
                 U.Goster(sg.levha, tamam);
                 U.Goster(sg.levhaIz, !tamam);
+                U.Sinif(sg.levhaIz, "sonuk", OdSayfaSonuk(sg.s));
                 U.Metin(sg.levhaYazi, Dil.F("Sayfa tamam: {0}.", sayfalar[sg.s].bonusYazi));
                 U.Metin(sg.izYazi, Dil.F("Sayfa bonusu: {0}.", sayfalar[sg.s].bonusYazi));
             }
@@ -346,6 +378,7 @@ namespace KuryeTycoon
                 bool acik = UstalikAlbumu.AcikMi(o.k.id);
                 bool animde = o.anim != null;
                 U.Goster(o.iz, !acik);
+                U.Sinif(o.iz, "sonuk", OdSayfaSonuk(o.k.sayfa));   // lambası sönük sayfada iz (çivi) de loş
                 U.Goster(o.asili, acik);
                 U.Goster(o.parilti, acik && animde);
                 U.Sinif(o.ad, "kazanildi", acik);
@@ -354,6 +387,13 @@ namespace KuryeTycoon
                 if (acik && !animde && !UstalikAlbumu.Gorulmus(o.k.id)) OdAsil(o);
             }
             if (odUzerinde != null) OdBilgiDoldur(odUzerinde);
+        }
+
+        /// <summary>Sayfanın lambası sönük mü: ışık katmanı var ve sayfada açık kart yok (katmanı olmayan sayfa sönük sayılmaz).</summary>
+        bool OdSayfaSonuk(int s)
+        {
+            foreach (var i in odIsiklar) if (i.s == s) return !i.yanik;
+            return false;
         }
 
         void OdDuvarKur(List<UstalikAlbumu.Kart> kartlar)
@@ -384,6 +424,23 @@ namespace KuryeTycoon
                 U.Sinif(odDuvar, "od-duvar-yedek", duvarDoku == null);
                 OdResim(odDuvar, duvarDoku != null ? duvarDoku : OdYedekDuvar());
             }
+
+            // Sayfa lambalarının ışık katmanları: sahnenin üstünde (odSahne'nin çocukları), başlığın, ödüllerin ve yazıların altında.
+            // Sahne gibi perdeyi kaplayan öğenin arka plan resmi: boyu ve yeri OdOlcekle'de, sahneyle aynı ölçek ve kaydırmayla.
+            // Doku yoksa (henüz üretilmemiş) katman konmaz.
+            foreach (var i in odIsiklar) i.e.RemoveFromHierarchy();
+            odIsiklar.Clear();
+            if (odSahneli)
+                foreach (var kv in OdulDuvariYerlesim.Isiklar)
+                {
+                    if (kv.Value.width <= 0f || kv.Value.height <= 0f) continue;
+                    var isikDoku = OdulDuvariYerlesim.Doku("isik_" + kv.Key.ToString(CultureInfo.InvariantCulture));
+                    if (isikDoku == null) continue;
+                    var e = U.Gecirgen(odSahne, "od-isik");
+                    e.style.backgroundImage = new StyleBackground(isikDoku);
+                    e.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
+                    odIsiklar.Add(new OdIsik { s = kv.Key, e = e, r = kv.Value });
+                }
 
             for (int s = 0; s < sayfalar.Count; s++)
             {
@@ -487,6 +544,12 @@ namespace KuryeTycoon
                 odSahne.style.backgroundSize = new BackgroundSize(dg, dy);
                 odSahne.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox);
                 odSahne.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy);
+                foreach (var i in odIsiklar)   // ışık katmanları: sahne pikseli × ölçek, sahnenin köşesinden
+                {
+                    i.e.style.backgroundSize = new BackgroundSize(i.r.width * s, i.r.height * s);
+                    i.e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox + i.r.x * s);
+                    i.e.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy + i.r.y * s);
+                }
                 sol = ox + x0 * dg;
                 ust = oy + y0 * dy;
                 w = (x1 - x0) * dg;

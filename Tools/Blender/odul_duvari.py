@@ -7,14 +7,23 @@ kurulur. Eski boyali siva duvar (ustu kirli beyaz / bej, catlak ve akinti izli; 
 kusak ve ustunde koyu cizgi), koyu asinmis supurgelik, tavana yakin galvaniz elektrik borusu (kelepceli; solda buat, inen boru
 ve anahtar), yag lekeli catlak beton zemin. Her sayfa grubu duvara vidalanmis cam citali bir delikli panoda (sunta / duralit):
 odul civileri panoya cakili. Her panonun onunde tavandan sarkan emaye abajurlu bir ampul (kurulum sahnesindeki lambanin aynisi)
-ve gorunmeyen bir tavan spotu: panolarda sicak, sade isik havuzlari; kenarlar ve duvarin ustu daha los. Solda ust uste teslimat
-kolileri ve duvara dayali firca supurge, sagda boyali celik raf: ustunde kucuk bir kupa ve klasorler, alt katlarda koliler.
+ve gorunmeyen bir tavan spotu. Solda ust uste teslimat kolileri ve duvara dayali firca supurge, sagda boyali celik raf: ustunde
+kucuk bir kupa ve klasorler, alt katlarda koliler.
+Isik (kurulum sahnesiyle ayni hava): oda ayni sabah isiginda. Bu duvar kapinin karsisinda oldugu icin gunes dusmez; kapi
+tarafindan (bu bakista sagda; AYAR kapi_taraf) soguk gok dolgusu (0.78, 0.88, 1.0), dunya arka plani ayni soguk ton, kamera
+tarafindan cok hafif ilik dolgu (1.0, 0.93, 0.84). Ampuller kurulumdaki ampulun aynisi: SPOT 40 W (1.0, 0.80, 0.56), isik yayan
+ampul '#FFD79A'; tavan spotu ampulun isik havuzunu tamamlar (daha az doygun sicak). Yanan panoda ilik-notr, sonuk panoda serin
+ve los gun isigi.
+Sayfa lambalari: bir sayfada acik kart yoksa o sayfanin lambasi SONUK. sahne.png butun lambalar sonukken cizilir; her sayfa icin
+yalniz o sayfanin lambasi yanarken sahnenin tablodaki "isik" dikdortgeni yeniden cizilir ve sahne.png'den farki isik_<sayfa>.png
+olarak yazilir (asagida). Arayuz, sayfada en az bir acik kart varsa o katmani sahnenin ustune koyar.
 Sayfa adlari, odul adlari ve sayfa bonusu zemini kara tahta boyali mat koyu plakalar (sayfa adi ve bonus zemini galvaniz
 vidali): yazilari Unity yazar (krem yazi, koyu zemin). Plakalarin dikdortgenleri tablodan, eskisiyle ayni.
 
 Yerlesim: Resources/UI/OdulDuvari/yerlesim.txt (Scripts/UI/Arayuz/UiAlbum.cs de ayni tabloyu okur; birim duvar pikseli).
 Tablodaki "bolme" satirlari panolarin x araligi (duvarin disina tasanlar cizilmez: orada ciplak duvar ve esyalar), "lamba"
-satirlari sarkan ampullerin resimdeki yeri (abajurun agzi); "aplik" satirlari artik kullanilmiyor.
+satirlari sarkan ampullerin resimdeki yeri (abajurun agzi), "isik" satirlari sayfa lambasinin isik katmaninin sahne.png'deki
+dikdortgeni (birimi SAHNE pikseli; duvar pikseli degil); "aplik" satirlari artik kullanilmiyor.
 Kamera: perspektif, duvara dik. Odul duzlemi (y = 0, panolarin on yuzu) resimde dogrusal: "duvar" dikdortgeni (2048 x 1024
 duvar pikseli) sahne.png'de tablodaki "sahne" kesrine (x0, y0, x1; y1 orandan) birebir oturur. Sivali duvar panolarin
 arkasinda (y = DUVAR_Y). Unity sahneyi perdeye "cover" serer, duvar katmanini (oduller, yazilar) ayni donusumle yerlestirir.
@@ -29,14 +38,23 @@ Odul turleri (tablodaki tur):
 Simgeler (tablodaki simge): fatura, zincir, takvim, buyutec, firtina, kask, kase, aksam, grafik, ay, bayrak.
 
 Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
-  sahne.png            - opak garaj duvari (odulsuz; panolar, plakalar, ampuller, koliler, supurge, raf). Boyu tablodaki "sahne"
+  sahne.png            - opak garaj duvari (odulsuz; panolar, plakalar, ampuller, koliler, supurge, raf), BUTUN LAMBALAR SONUK:
+                         yalniz serin gun isigi (los ama okunur). Boyu tablodaki "sahne"
+  isik_<sayfa>.png     - o sayfanin lambasi yanarken sahnenin "isik" dikdortgeni (ampul, pano, duvardaki ve zemindeki isik
+                         havuzu). Yalniz isik farki: renk ve alfa, sahne.png'nin ustune konunca yanan goruntuyu verecek kadar
+                         (alfa = fark buyudukce artar, lambanin etkilemedigi yerde 0); kenarlari ayrica yumusak saydam. Boylece
+                         yan yana iki sayfanin katmanlari ust uste binince birbirinin isigini silmez. sahne.png diskte yoksa ya
+                         da boyu tutmuyorsa duz yama (opak, kenarlari yumusak) yazilir.
   odul_<id>.png        - asili odul (civi, tel / kurdele ve golgesiyle), yuvanin dikdortgeni (saydam)
   bos_<id>.png         - bos civi ve panoda odulun soluk izi (saydam)
   levha.png, levha_iz.png - sayfa bonusunun pirinc levhasi / bos zeminin vida delikleri (saydam)
   (eski duvar.png artik kullanilmiyor: sahne.png yazilinca silinir)
-Sahne degisince HEPSI yeniden uretilmeli (odul golgeleri ve izler yeni isiga gore).
+Oduller, izler ve levha BUTUN LAMBALAR YANARKEN cizilir (asili odulun sayfasi zaten yanar; sonuk sayfadaki izleri arayuz hafifce
+karartir).
+Sahne degisince HEPSI yeniden uretilmeli (odul golgeleri ve izler yeni isiga gore; isik katmanlari sahne.png'nin farki).
 Ayar: ~/FoxCourier/hud_icons_final/odul_duvari/cfg.json (AYAR anahtarlari; ornek: {"spot_isik": 1.3, "pozlama": 0.5}).
-Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, levha, <kart id>),
+Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, isik, isik_<sayfa>, levha, <kart id>;
+"sahne" isik katmanlarini da yeniden cizer, "isik" yalniz katmanlari: diskteki sahne.png guncel olmali),
 KURYE_ODUL_ORNEK (odul render ornek sayisi), KURYE_ODUL_POZ (pozlama; cfg'dekini ezer).
 Eksenler: x saga, z yukari, odul duzlemi y = 0, nesneler onunde (y < 0), kamera -Y'den bakar.
 """
@@ -50,20 +68,28 @@ TABLO = os.path.join(CIKTI, "yerlesim.txt")
 SADECE = set(s.strip() for s in os.environ.get("KURYE_ODUL_SADECE", "").split(",") if s.strip())
 if "duvar" in SADECE:
     SADECE.add("sahne")
+if "sahne" in SADECE:
+    SADECE.add("isik")     # isik katmanlari sahne.png'nin farki: sahne degisince onlar da yeniden
 AYAR_YOLU = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "odul_duvari", "cfg.json")
 
 AYAR = dict(
     ornek_sahne=160,      # sahne.png Cycles ornek sayisi (gurultu giderici acik)
     ornek_odul=64,        # her odul / iz / levha kirpintisi
+    ornek_isik=96,        # sayfa lambasi isik katmanlari (isik_<sayfa>.png; sahnenin yalniz "isik" dikdortgeni cizilir:
+                          # uc katman toplam ~1.7 sahne alani, bu ornekle kabaca bir sahne render'i kadar surer)
+    isik_yumusak=160,     # isik katmaninin kenar yumusatmasi (sahne pikseli; sahnenin kenarina dayanan kenarlar yumusatilmaz)
     odul_olcek=1.5,       # odul PNG'lerinin sahneye gore cozunurluk carpani (1.5: sahnedekinden %50 keskin)
     uzaklik=7.0,          # kameranin duvara uzakligi (m); kucukse perspektif artar
-    pozlama=0.35,         # Khronos PBR Neutral pozlamasi (sahne karanliksa artir)
-    spot_isik=1.0,        # gorunmeyen tavan spotlari (her panonun ortasinda isik havuzu)
-    lamba_isik=1.0,       # tavandan sarkan emaye abajurlu ampuller
-    dolgu_isik=1.0,       # onden hafif oda isigi (kenarlar simsiyah kalmasin)
-    kose_isik=1.0,        # kolilerin ve raftaki kupanin uzerindeki spotlar
+    pozlama=0.35,         # Khronos PBR Neutral pozlamasi (kurulum sahnesiyle ayni deger; sahne karanliksa artir)
+    gok=0.10,             # dunya arka plani: soguk gok isigi (her yone esit, cok yumusak ortam isigi)
+    kapi_isik=0.45,       # kapi tarafindan gelen soguk gun isigi dolgusu (lambalar sonukken odayi bu aydinlatir)
+    kapi_taraf=1.0,       # kapi hangi yanda: 1 sag (kurulum sahnesindeki sol duvar kapisi bu bakista sagda kalir), -1 sol
+    spot_isik=1.8,        # gorunmeyen tavan spotlari (her panonun ortasinda isik havuzu; sayfa lambasiyla yanar / soner)
+    lamba_isik=1.5,       # tavandan sarkan emaye abajurlu ampuller (sayfa lambasi)
+    dolgu_isik=0.6,       # kamera tarafindan hafif ilik oda isigi (kenarlar simsiyah kalmasin)
+    kose_isik=1.0,        # kolilerin ve raftaki kupanin uzerindeki hafif spotlar (hep yanar)
     yansima=1.0,          # metal ve camda yansiyan (kameraya gorunmeyen) parlak paneller
-    pano_renk='#94724C',  # delikli panolarin rengi (boyasiz duralit; acik gri boyali icin ornek '#B4B2A4')
+    pano_renk='#8A7052',  # delikli panolarin rengi (boyasiz duralit: notr kahve; acik gri boyali icin ornek '#B4B2A4')
     png_sikistirma=90,
 )
 try:
@@ -86,7 +112,7 @@ def yaz(*a):
 # ------------------------------------------------------------------ yerlesim tablosu
 def tablo_oku(yol):
     t = dict(duvar=(2048, 1024), civi=16, sahne=(2048, 1152, 0.13, 0.09, 0.87), etiket=(-14, 6, 28, 70),
-             bolme=[], aplik=[], lamba={}, baslik={}, levha={}, odul=[])
+             bolme=[], aplik=[], lamba={}, isik={}, baslik={}, levha={}, odul=[])
     with open(yol, encoding="utf-8") as fh:
         for satir in fh:
             p = satir.split("#", 1)[0].split()
@@ -106,7 +132,7 @@ def tablo_oku(yol):
                     t["bolme"].append((int(a[0]), int(a[1])))
                 elif k == "aplik":
                     t["aplik"].append((int(a[0]), int(a[1])))
-                elif k in ("lamba", "baslik", "levha"):
+                elif k in ("lamba", "isik", "baslik", "levha"):
                     t[k][int(a[0])] = tuple(int(v) for v in a[1:5])
                 elif k == "odul":
                     t["odul"].append(dict(id=a[0], sayfa=int(a[1]), tur=a[2], simge=a[3],
@@ -916,6 +942,7 @@ if _p:
 M_EMAYE = malzeme("emaye", '#2E4A40', 0.16, 0.0, 0.8)
 M_EMAYE_IC = malzeme("emaye_ic", '#EDE9DC', 0.35)
 M_AMPUL = isik_mal("ampul", '#FFD79A', 14.0 * AYAR["lamba_isik"])
+M_AMPUL_SONUK = malzeme("ampul_sonuk", '#D8D2C4', 0.2, 0.0, 0.5)      # sonuk lambanin ampulu (kurulum sahnesindeki gibi buzlu cam)
 # Esyalar: koliler, bant, etiket, supurge, raf, klasorler
 M_KARTON = [karton_mal("karton_%d" % i, c) for i, c in enumerate(('#B48A58', '#A87E50', '#BC9462'))]
 M_BANT = malzeme("bant", '#C9B58C', 0.28, 0.0, 0.4)
@@ -1080,9 +1107,11 @@ for s, (lx, ly, lg, lh) in sorted(T["levha"].items()):
 # ------------------------------------------------------------------ tavandan sarkan emaye abajurlu ampuller (her panonun onunde)
 # Kurulum sahnesindeki lambanin aynisi. Duvardan LAMBA_Y uzakta; abajurun agzi resimde tablodaki "lamba" satirinin ortasinda
 # (panonun hemen ustu). Golge dusurmezler: gorunmeyen tavan spotlarinin isiginda abajurun golgesi odullerin ustune dusmesin.
+# Her sayfanin lambasi ayri yanar / soner (lamba_yak): LAMBALAR sayfa -> ampulun yeri, LAMBA_AMPUL sayfa -> ampul nesnesi.
 grup("lamba")
 LAMBA_Y = -1.0
-LAMBALAR = []
+LAMBALAR = {}
+LAMBA_AMPUL = {}
 for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
     wx, wz = duz(X(lx + lg / 2.0), Z(ly + lh / 2.0), LAMBA_Y)
     wz = min(wz, TAVAN - 0.26)
@@ -1092,8 +1121,8 @@ for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
     dis = [(0.028 + 0.142 * (k / 14.0) ** 1.35, 0.105 * (1.0 - (k / 14.0) ** 0.8)) for k in range(15)]
     golgesiz(torna(dis, wx, LAMBA_Y, wz, M_EMAYE, 56, ad="lamba_abajur", kapak=False))
     golgesiz(torna([(r * 0.985, h - 0.0012) for r, h in dis], wx, LAMBA_Y, wz, M_EMAYE_IC, 56, ad="lamba_abajur_ic", kapak=False))
-    golgesiz(kure(wx, LAMBA_Y, wz + 0.036, 0.028, M_AMPUL, (1, 1, 1.25), ad="lamba_ampul"))
-    LAMBALAR.append((wx, wz))
+    LAMBA_AMPUL[s] = golgesiz(kure(wx, LAMBA_Y, wz + 0.036, 0.028, M_AMPUL, (1, 1, 1.25), ad="lamba_ampul"))
+    LAMBALAR[s] = (wx, wz)
 
 
 # ------------------------------------------------------------------ oda: solda koliler ve supurge, sagda raf, kupa, klasorler
@@ -1526,6 +1555,12 @@ _grup = None
 yaz("sahne kuruldu:", len(bpy.data.objects), "nesne")
 
 # ------------------------------------------------------------------ isiklar
+# Kurulum sahnesiyle (kurulum_sahne.py > isiklar_kur, ampul_ciz) ayni hava ve ayni renkler. Orada sabah gunesi sol duvardaki
+# kapidan girip arka duvara duser; bu duvar onun karsisi (kamera oteki yone bakar): gunes dusmez, kapi bu bakista sagda kalir.
+# Hep yanan ortam isigi serin: dunya (gok), kapi tarafindan genis soguk alan isigi, kamera tarafindan cok hafif ilik dolgu.
+# Sicak isik yalniz sayfa lambalarindan: sarkan ampul (kurulumdaki SPOT) + isik havuzunu tamamlayan gorunmeyen tavan spotu.
+# Kabaca duvarin ortasindaki aydinlanma: ortam ~%30, yanan lamba ~%70 (yanan pano ilik-notr; sonuk pano serin, ~1.8 durak los).
+GOK_RENK = (0.78, 0.88, 1.0)
 dunya = sc.world or bpy.data.worlds.new("dunya")
 sc.world = dunya
 try:
@@ -1534,17 +1569,23 @@ except Exception:
     pass
 bg = dunya.node_tree.nodes.get("Background")
 if bg:
-    bg.inputs[0].default_value = (0.30, 0.24, 0.18, 1.0)
-    bg.inputs[1].default_value = 0.02
+    bg.inputs[0].default_value = (GOK_RENK[0], GOK_RENK[1], GOK_RENK[2], 1.0)
+    bg.inputs[1].default_value = float(AYAR["gok"])
 
 
 def yone(o, hedef):
     o.rotation_euler = (Vector(hedef) - Vector(o.location)).to_track_quat('-Z', 'Y').to_euler()
 
 
-def alan(ad, enerji, boy, konum, hedef, renk=(1.0, 0.95, 0.88)):
+def alan(ad, enerji, boy, konum, hedef, renk=(1.0, 0.93, 0.84), boy_y=None):
     l = bpy.data.lights.new(ad, "AREA")
     l.energy, l.size, l.color = enerji, boy, renk
+    if boy_y is not None:
+        try:
+            l.shape = 'RECTANGLE'
+            l.size_y = boy_y
+        except Exception:
+            pass
     o = bpy.data.objects.new(ad, l)
     sc.collection.objects.link(o)
     o.location = konum
@@ -1556,7 +1597,7 @@ def alan(ad, enerji, boy, konum, hedef, renk=(1.0, 0.95, 0.88)):
     return o
 
 
-def spot(ad, enerji, konum, hedef, aci=60.0, harman=0.7, renk=(1.0, 0.83, 0.62), yumusak=0.12):
+def spot(ad, enerji, konum, hedef, aci=60.0, harman=0.7, renk=(1.0, 0.90, 0.76), yumusak=0.12):
     l = bpy.data.lights.new(ad, "SPOT")
     l.energy = enerji
     l.spot_size = math.radians(aci)
@@ -1574,24 +1615,46 @@ def spot(ad, enerji, konum, hedef, aci=60.0, harman=0.7, renk=(1.0, 0.83, 0.62),
     return o
 
 
-# Onden hafif oda isigi (kenarlar okunur kalsin, ama isik havuzlarini duzlestirmesin)
-alan("dolgu", 90.0 * AYAR["dolgu_isik"], 4.0, (CAMX + 0.8, -DIST - 1.0, CAMZ + 0.9), (CAMX, 0.0, CAMZ), (1.0, 0.92, 0.82))
-# Sarkan ampuller: abajurun altindan asagi ve duvara genis, sicak isik (kurulum sahnesindeki ampulun rengi)
-for i, (lx_, lz_) in enumerate(LAMBALAR):
-    spot("ampul_%d" % i, 45.0 * AYAR["lamba_isik"], (lx_, LAMBA_Y, lz_ - 0.004), (lx_, LAMBA_Y, ZEMIN), 150.0, 0.5,
-         (1.0, 0.80, 0.56), 0.04)
-# Her panonun ustunde tavandan gorunmeyen bir spot: grubun ortasinda yumusak sicak isik havuzu (alt siradaki oduller de okunur),
-# panolarin arasi ve kenarlar daha los
-for s_no in sorted(T["lamba"]):
+# Kapidan giren soguk gok isigi (kurulumdaki "Ks_kapi" rengi): kapi tarafindan, capraz; kapiya yakin pano biraz daha aydinlik
+_kt = 1.0 if float(AYAR["kapi_taraf"]) >= 0 else -1.0
+alan("kapi", 260.0 * AYAR["kapi_isik"], 3.2, (CAMX + _kt * 3.5, -5.5, CAMZ + 0.6), (CAMX, 0.0, CAMZ), GOK_RENK, 2.2)
+# Kamera tarafindan cok hafif ilik dolgu (kurulumdaki "Ks_dolgu" rengi; odaya dusen gunesin yansimasi gibi)
+alan("dolgu", 90.0 * AYAR["dolgu_isik"], 4.0, (CAMX - _kt * 0.8, -DIST - 1.0, CAMZ + 0.9), (CAMX, 0.0, CAMZ), (1.0, 0.93, 0.84))
+# Sayfa lambalari: SAYFA_ISIK sayfa -> o lambanin isiklari (lamba_yak ile birlikte yanar / soner)
+SAYFA_ISIK = {}
+# Sarkan ampuller: abajurun altindan asagi ve duvara genis, sicak isik (kurulum sahnesindeki ampulun gucu, rengi ve acisi)
+for s_no, (lx_, lz_) in sorted(LAMBALAR.items()):
+    SAYFA_ISIK.setdefault(s_no, []).append(
+        spot("ampul_%d" % s_no, 40.0 * AYAR["lamba_isik"], (lx_, LAMBA_Y, lz_ - 0.004), (lx_, LAMBA_Y, ZEMIN), 155.0, 0.5,
+             (1.0, 0.80, 0.56), 0.04))
+# Her panonun ustunde tavandan gorunmeyen bir spot: ampulun isik havuzunu grubun ortasina tasir (alt siradaki oduller de okunur);
+# ampulden daha az doygun sicak (resim turuncuya kaymasin). Lambasi olmayan sayfaya spot konmaz.
+for s_no in sorted(LAMBALAR):
     yuvalar = [od for od in T["odul"] if od["sayfa"] == s_no]
     if not yuvalar:
         continue
     gx_ = (min(od["x"] for od in yuvalar) + max(od["x"] + od["g"] for od in yuvalar)) / 2.0
     gy_ = (min(od["y"] for od in yuvalar) + max(od["y"] + od["h"] for od in yuvalar)) / 2.0
-    spot("tavan_spot_%d" % s_no, 240.0 * AYAR["spot_isik"], (X(gx_), -1.5, TAVAN - 0.02), (X(gx_), 0.0, Z(gy_) - 0.05), 64.0, 0.75)
-# Kose spotlari: kolilere ve rafin ustundeki kupaya
-spot("koli_spot", 70.0 * AYAR["kose_isik"], (KOLI[0] + 0.7, -1.6, TAVAN - 0.02), (KOLI[0], KOLI[1], ZEMIN + 0.6), 40.0, 0.8)
-spot("kupa_spot", 90.0 * AYAR["kose_isik"], (KUPA[0] + 0.1, -1.3, TAVAN - 0.02), (KUPA[0], KUPA[1], ust + 0.12), 36.0, 0.8)
+    SAYFA_ISIK.setdefault(s_no, []).append(
+        spot("tavan_spot_%d" % s_no, 150.0 * AYAR["spot_isik"], (X(gx_), -1.5, TAVAN - 0.02), (X(gx_), 0.0, Z(gy_) - 0.05), 64.0, 0.75))
+# Kose spotlari: kolilere ve rafin ustundeki kupaya; hafif ve ilik-notr (hep yanar: lambalar sonukken de koseler okunur)
+spot("koli_spot", 35.0 * AYAR["kose_isik"], (KOLI[0] + 0.7, -1.6, TAVAN - 0.02), (KOLI[0], KOLI[1], ZEMIN + 0.6), 40.0, 0.8, (1.0, 0.93, 0.84))
+spot("kupa_spot", 45.0 * AYAR["kose_isik"], (KUPA[0] + 0.1, -1.3, TAVAN - 0.02), (KUPA[0], KUPA[1], ust + 0.12), 36.0, 0.8, (1.0, 0.93, 0.84))
+
+
+def lamba_yak(yanan=None):
+    """Sayfa lambalarini yakar / sondurur. yanan: yanacak sayfalarin kumesi (None: hepsi; bos kume: hepsi sonuk).
+    Sonuk lambanin isiklari render'a girmez, ampulu isik yaymayan buzlu cama doner."""
+    for s_no in set(SAYFA_ISIK) | set(LAMBA_AMPUL):
+        acik = yanan is None or s_no in yanan
+        for o in SAYFA_ISIK.get(s_no, ()):
+            o.hide_render = not acik
+        amp = LAMBA_AMPUL.get(s_no)
+        if amp is not None:
+            try:
+                amp.data.materials[0] = M_AMPUL if acik else M_AMPUL_SONUK
+            except Exception as e:
+                yaz("ampul malzemesi degistirilemedi:", s_no, e)
 
 
 def yansima_paneli(ad, konum, boyut, guc, aci_y=None):
@@ -1676,6 +1739,7 @@ except Exception:
 r.resolution_percentage = 100
 r.image_settings.file_format = 'PNG'
 try:
+    r.image_settings.color_depth = '8'
     r.image_settings.compression = int(AYAR["png_sikistirma"])
 except Exception:
     pass
@@ -1712,8 +1776,11 @@ def goster(ad):
 
 
 def render_sahne():
+    """sahne.png: butun sayfa lambalari SONUK (yalniz serin gun isigi). Yanan lambalar isik_<sayfa>.png katmanlarinda."""
     goster("sahne")
+    lamba_yak(set())
     r.use_border = False
+    r.use_crop_to_border = False
     r.film_transparent = False
     r.image_settings.color_mode = 'RGB'
     r.resolution_x, r.resolution_y = SG, SY
@@ -1733,9 +1800,158 @@ def render_sahne():
             yaz("silinemedi:", f, e)
 
 
+# ------------------------------------------------------------------ sayfa lambalarinin isik katmanlari (isik_<sayfa>.png)
+def _oku(yol):
+    """PNG -> (h, w, kanal) float dizisi (satirlar alttan yukari, Blender sirasi; 8 bit resimde degerler ekran uzayinda)."""
+    import numpy as np
+    img = bpy.data.images.load(yol, check_existing=False)
+    try:
+        w, h = img.size[0], img.size[1]
+        n = len(img.pixels) // max(1, w * h)
+        a = np.empty(w * h * n, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        return a.reshape(h, w, n)
+    finally:
+        bpy.data.images.remove(img)
+
+
+def _yaz_png(dizi, hedef):
+    """(h, w, 4) float dizisi (satirlar alttan yukari, duz alfa) -> 8 bit RGBA PNG."""
+    import numpy as np
+    h, w = dizi.shape[0], dizi.shape[1]
+    img = bpy.data.images.new("odul_isik_katmani", w, h, alpha=True)
+    try:
+        try:
+            img.alpha_mode = 'STRAIGHT'
+        except Exception:
+            pass
+        img.pixels.foreach_set(np.clip(dizi, 0.0, 1.0).astype(np.float32).ravel())
+        img.filepath_raw = hedef
+        img.file_format = 'PNG'
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+
+
+def isik_dikdortgeni(s_no):
+    """Tablodaki "isik" satiri (sahne pikseli, sol ustten), sahnenin icine kirpilmis: (x0, y0, x1, y1) ya da None."""
+    d = T["isik"].get(s_no)
+    if d is None:
+        return None
+    x0, y0 = max(0, d[0]), max(0, d[1])
+    x1, y1 = min(SG, d[0] + d[2]), min(SY, d[1] + d[3])
+    if (x0, y0, x1 - x0, y1 - y0) != tuple(d):
+        yaz("UYARI: isik %d dikdortgeni sahnenin disina tasiyor, kirpildi (tabloyu duzelt: arayuz tablodaki degeri kullanir)" % s_no)
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        return None
+    return x0, y0, x1, y1
+
+
+_TABAN = {}
+
+
+def taban_oku():
+    """Diskteki sahne.png (lambalar sonuk) -> (SY, SG, >=3) dizi; yoksa ya da boyu tutmuyorsa None. Bir kez okunur."""
+    if "dizi" not in _TABAN:
+        _TABAN["dizi"] = None
+        yol = os.path.join(CIKTI, "sahne.png")
+        try:
+            if os.path.exists(yol):
+                a = _oku(yol)
+                if a.shape[0] == SY and a.shape[1] == SG and a.shape[2] >= 3:
+                    _TABAN["dizi"] = a
+                else:
+                    yaz("UYARI: sahne.png boyu tabloyla tutmuyor:", a.shape[1], "x", a.shape[0])
+            else:
+                yaz("UYARI: sahne.png yok")
+        except Exception as e:
+            yaz("sahne.png okunamadi:", e)
+    return _TABAN["dizi"]
+
+
+def isik_katmani_yaz(yol, kutu_px):
+    """Yanan render'in kirpintisini (yol; opak) isik katmanina cevirir ve ayni dosyaya yazar.
+    taban = sahne.png'nin ayni dikdortgeni (lambalar sonuk), fark = yanan - taban. Katman tabanin ustune konunca (alfa ile)
+    yanan goruntuyu vermeli: taban + alfa * (renk - taban) = yanan. Alfa bunu saglayan en kucuk degerin 1.5 kati (renk 0-1
+    araliginda kalsin diye gereken; lambanin etkilemedigi yerde 0), renk = taban + fark / alfa. Alfa kucuk kaldikca alttaki
+    komsu sayfanin isigi (onun katmani) silinmez. Sonra alfa kenar yumusatmasiyla carpilir (isik kenara dogru soner; sahnenin
+    kendi kenarina dayanan kenarlar yumusatilmaz). Taban yoksa: duz yama (renk = yanan, alfa = kenar yumusatmasi)."""
+    import numpy as np
+    x0, y0, x1, y1 = kutu_px
+    yanan = _oku(yol)
+    h, w = min(yanan.shape[0], y1 - y0), min(yanan.shape[1], x1 - x0)
+    if (yanan.shape[0], yanan.shape[1]) != (y1 - y0, x1 - x0):
+        yaz("UYARI: kirpinti boyu beklenenden farkli:", yanan.shape[1], "x", yanan.shape[0], "beklenen", x1 - x0, "x", y1 - y0)
+    yanan = yanan[:h, :w, :3].astype(np.float32)
+    # Kenar yumusatmasi (satirlar alttan yukari: dizinin ilk satiri resmin alt kenari)
+    yum = float(max(1, int(AYAR["isik_yumusak"])))
+    buyuk = 1e9
+    ix = np.arange(w, dtype=np.float32)
+    iy = np.arange(h, dtype=np.float32)
+    sol = ix if x0 > 0 else np.full(w, buyuk, dtype=np.float32)
+    sag = ix[::-1] if x1 < SG else np.full(w, buyuk, dtype=np.float32)
+    alt = iy if y1 < SY else np.full(h, buyuk, dtype=np.float32)
+    ustk = iy[::-1] if y0 > 0 else np.full(h, buyuk, dtype=np.float32)
+    k = np.clip((np.minimum(np.minimum(sol, sag)[None, :], np.minimum(alt, ustk)[:, None]) + 0.5) / yum, 0.0, 1.0)
+    k = k * k * (3.0 - 2.0 * k)
+    cik = np.empty((h, w, 4), dtype=np.float32)
+    taban = taban_oku()
+    if taban is None:
+        yaz("UYARI: taban (sahne.png) yok: duz yama yaziliyor (komsu sayfanin isigini ortebilir)")
+        cik[:, :, :3] = yanan
+        cik[:, :, 3] = k
+    else:
+        tb = taban[SY - y1:SY - y0, x0:x1, :3][:h, :w].astype(np.float32)
+        fark = yanan - tb
+        # payda tabani 0.03: cok koyu yerde (delik, kara tahta) render gurultusu alfayi sisirmesin
+        gerek = np.where(fark > 0.0, fark / np.maximum(1.0 - tb, 1e-3), -fark / np.maximum(tb, 0.03)).max(axis=2)
+        alfa = np.clip(gerek * 1.5, 0.0, 1.0)
+        alfa = np.ceil(alfa * 255.0 - 1e-4) / 255.0              # dosyadaki 8 bit alfa: renk ona gore hesaplanir
+        guvenli = np.maximum(alfa, 1.0 / 255.0)[:, :, None]
+        cik[:, :, :3] = np.clip(tb + fark / guvenli, 0.0, 1.0)
+        cik[:, :, 3] = alfa * k
+        yaz("  isik farki: ortalama alfa %.2f, en buyuk %.2f" % (float(alfa.mean()), float(alfa.max())))
+    _yaz_png(cik, yol)
+
+
+def render_isik(s_no):
+    """isik_<sayfa>.png: yalniz bu sayfanin lambasi yanarken sahnenin tablodaki "isik" dikdortgeni (sahneyle ayni kamera ve
+    cozunurluk, border render), sonra sahne.png'den farki katmana cevrilir (isik_katmani_yaz)."""
+    kutu_px = isik_dikdortgeni(s_no)
+    dosya = "isik_%d.png" % s_no
+    if kutu_px is None:
+        yaz("isik katmani atlandi (tabloda 'isik %d' satiri yok ya da bos):" % s_no, dosya)
+        return
+    if s_no not in SAYFA_ISIK and s_no not in LAMBA_AMPUL:
+        yaz("isik katmani atlandi (sayfanin lambasi yok):", dosya)
+        return
+    x0, y0, x1, y1 = kutu_px
+    goster("sahne")
+    lamba_yak({s_no})
+    r.film_transparent = False
+    r.image_settings.color_mode = 'RGBA'          # alfa 1; katman ayni dosyaya RGBA yazilacak
+    r.resolution_x, r.resolution_y = SG, SY
+    r.use_border = True
+    r.use_crop_to_border = True
+    r.border_min_x, r.border_max_x = (x0 + 0.01) / SG, (x1 + 0.01) / SG
+    r.border_min_y, r.border_max_y = (SY - y1 + 0.01) / SY, (SY - y0 + 0.01) / SY
+    sc.cycles.samples = int(AYAR["ornek_isik"])
+    yol = os.path.join(CIKTI, dosya)
+    r.filepath = yol
+    bpy.ops.render.render(write_still=True)
+    try:
+        isik_katmani_yaz(yol, kutu_px)
+    except Exception as e:
+        yaz("UYARI: isik katmani islenemedi (dosya opak kirpinti olarak kaldi):", dosya, e)
+    mb = os.path.getsize(yol) / 1048576.0 if os.path.exists(yol) else 0.0
+    yaz("yazildi", dosya, "%dx%d %.1f MB" % (x1 - x0, y1 - y0, mb))
+
+
 def render_kirp(ad, dosya, x, y, g, h):
-    """Ayni kamerayla sahnenin (x, y, g, h) duvar dikdortgenini kirparak cizer (saydam; duvar golge yakalayici)."""
+    """Ayni kamerayla sahnenin (x, y, g, h) duvar dikdortgenini kirparak cizer (saydam; duvar golge yakalayici).
+    Butun sayfa lambalari yanar (asili odulun sayfasi arayuzde de yanar)."""
     goster(ad)
+    lamba_yak(None)
     olc = float(AYAR["odul_olcek"])
     r.film_transparent = True
     r.image_settings.color_mode = 'RGBA'
@@ -1757,6 +1973,10 @@ def render_kirp(ad, dosya, x, y, g, h):
 os.makedirs(CIKTI, exist_ok=True)
 if istendi("sahne"):
     render_sahne()
+# Isik katmanlari sahne.png'den sonra (onun farki). Tabloda "isik" satiri olan her sayfa icin.
+for s_no in sorted(T["isik"]):
+    if istendi("isik") or istendi("isik_%d" % s_no):
+        render_isik(s_no)
 for od in T["odul"]:
     if istendi(od["id"]):
         render_kirp("odul_" + od["id"], "odul_%s.png" % od["id"], od["x"], od["y"], od["g"], od["h"])
@@ -1765,5 +1985,6 @@ if lv and istendi("levha"):
     render_kirp("levha", "levha.png", *lv)
     render_kirp("levha_iz", "levha_iz.png", *lv)
 r.use_border = False
+lamba_yak(None)
 
 print("ODUL DUVARI BITTI %.0f sn -> %s" % (time.time() - _T0, CIKTI))

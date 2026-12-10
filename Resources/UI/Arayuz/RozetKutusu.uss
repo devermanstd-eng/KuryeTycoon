@@ -311,6 +311,30 @@
     letter-spacing: 0;
 }
 
+/* ---------------------------------------------------------------- u210: masadaki canlı katman
+   Sahne tek resim; hareket arayüzden: kahvenin üstünde buhar tutamları, yüzeyinde hafif parıltı, telefondaki grafiğin
+   ucunda nabız halkası (UiRozetPanosu.cs > RkCanliKur). Katman yazı katmanı gibi sahnenin tasarım boyunda, kod ölçekler;
+   yer, boy ve her karedeki translate / scale / opacity koddan (satır içi), görünüm burada. */
+.rk-canli {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+    overflow: visible;
+}
+.rk-buhar, .rk-canli-parilti {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.rk-buhar { -unity-background-image-tint-color: rgb(255, 251, 244); }
+.rk-canli-parilti { -unity-background-image-tint-color: rgb(255, 232, 200); opacity: 0.1; }
+.rk-canli-nabiz {
+    position: absolute;
+    border-radius: 50%;
+    border-width: 1.5px;
+    border-color: rgb(232, 115, 28);
+}
+
 /* ---------------------------------------------------------------- u206: kutu temaları
    Kutunun renkleri Blender'da temadan gelir (rozet_kutusu.py > TEMALAR); kod panoya "rk-tema-<ad>" sınıfını ekler
    (yerlesim.json > tema). Burada yalnız kutunun üstüne binen arayüz parçaları temaya uyar: fiyat hapı (zemin, kenar,

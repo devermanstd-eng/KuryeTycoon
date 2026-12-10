@@ -25,8 +25,14 @@ namespace KuryeTycoon
     [Serializable]
     public class RkYazi { public string kod, metin, renk; public float x, y, boy, aci, alfa, en; public int hiza; public bool kalin; }
 
+    /// <summary>u210: sahnede arayüzün canlandırdığı bir nokta (yazilar.json > canli; Tools/Blender/rozet_kutusu.py > canli()
+    /// yazar). kod: "kahve" (fincandaki kahvenin yüzeyi: buhar ve parıltı), "grafik_ucu" (telefondaki kazanç grafiğinin uç
+    /// noktası: nabız). x, y: sahne.png'de 0–1 (merkez); r: yarıçap, sahne genişliğinin oranı.</summary>
     [Serializable]
-    public class RkYazilar { public int surum, genislik, yukseklik; public RkYazi[] yazilar; }
+    public class RkCanli { public string kod; public float x, y, r; }
+
+    [Serializable]
+    public class RkYazilar { public int surum, genislik, yukseklik; public RkYazi[] yazilar; public RkCanli[] canli; }
 
     /// <summary>
     /// u190: rozet kutusunun yerleşimi (Resources/UI/RozetKutusu/yerlesim.json). Tek kaynak: Blender betiği
@@ -136,6 +142,7 @@ namespace KuryeTycoon
     /// yuvalara oturmuş emaye kurye rozetleri, altta açık çekmecede marka geliştirmeleri (seviye pip'leriyle). Alınmamışlar karanlık
     /// siluet, altında pirinç plakada bedel; alınmışlar renkli; puanı yetenler hafif parlar. Üstüne gelince koyu, ince çerçeveli
     /// bilgi kutusu (ad, tür / seviye, etki, bedel ya da durum), tıklayınca alınır. Yerleşim yerlesim.json'da (Blender betiğiyle ortak).
+    /// u210: masa hep canlı (kahvenin buharı ve parıltısı, telefondaki grafiğin nabzı: RkCanliKur).
     /// PNG'ler yoksa kutu düz şekillerle çizilir (".yedek"). Sağda "Nasıl çalışır?" kartı ve sayılar, altta "Puanları geri al"
     /// (iki tıkla) ve "Şirketi kurmaya geç". İflastan sonra kurulum ekranı panoyu kendiliğinden açar (Tecrube.PanoyuAc).
     /// Kurulum belgesinde (UiKurulum.cs) durur; görünüm Kurye.uss ("pano-" sınıfları) ve RozetKutusu.uss ("rk-" sınıfları).
@@ -147,18 +154,21 @@ namespace KuryeTycoon
         Label panoIpucuAd, panoIpucuTur, panoIpucuEtki, panoIpucuBedel, kurTecrubePuan, kurTecrubeOzet, kurTecrubeMarka;
         string panoImza = "";
         VisualElement rkAlan, rkKutu;
+        /// <summary>u210: masadaki canlı katmanın (buhar, parıltı, nabız) kare işi; pano kapalıyken duraklatılır.</summary>
+        IVisualElementScheduledItem rkCanliIs;
+        bool rkCanliDurdu;
 
         /// <summary>Kutunun tasarım genişliği (px); yüksekliği resmin oranından. Alan küçükse ölçeklenir.</summary>
         const float RkGenislik = 1200f;
         static StyleSheet rkStil;
-        static Texture2D rkParilti;
+        static Texture2D rkParilti, rkYumusak;
         static readonly Dictionary<string, Texture2D> rkDokular = new Dictionary<string, Texture2D>();
         static bool rkEksikYazildi;
         static RkYazilar rkYaziTablo;
         static bool rkYaziArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYaziTablo = null; rkYaziArandi = false; }
+        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkYaziTablo = null; rkYaziArandi = false; }
 
         /// <summary>Kutu temaları (Tools/Blender/rozet_kutusu.py > TEMALAR ile aynı adlar).</summary>
         static readonly string[] RkTemalar = { "klasik", "lacivert", "zumrut", "deri", "kurye", "bordo", "fildisi" };   // dil:yok
@@ -227,6 +237,11 @@ namespace KuryeTycoon
                 panoImza = "";
             }
             U.Goster(panoPerde, panoAcik);
+            if (rkCanliIs != null && rkCanliDurdu == panoAcik)   // u210: buhar yalnız pano açıkken döner
+            {
+                rkCanliDurdu = !panoAcik;
+                if (panoAcik) rkCanliIs.Resume(); else rkCanliIs.Pause();
+            }
             if (!panoAcik) return;
 
             string imza = PanoImzasi();
@@ -255,6 +270,9 @@ namespace KuryeTycoon
 
         void PanoKur()
         {
+            rkCanliIs?.Pause();   // u210: eski katmanın kare işi (katman aşağıda Clear ile gider)
+            rkCanliIs = null;
+            rkCanliDurdu = false;
             panoPerde.Clear();
             if (rkStil == null) rkStil = Resources.Load<StyleSheet>("UI/Arayuz/RozetKutusu");
             if (rkStil != null && !panoPerde.styleSheets.Contains(rkStil)) panoPerde.styleSheets.Add(rkStil);
@@ -272,12 +290,14 @@ namespace KuryeTycoon
             // u206: kutunun teması (yerlesim.json > tema): plakaların üstündeki hap ve yazı renkleri temaya uyar
             string tema = string.IsNullOrEmpty(yer.tema) ? "klasik" : yer.tema.Trim().ToLowerInvariant();   // dil:yok
             foreach (var t in RkTemalar) panoPerde.EnableInClassList("rk-tema-" + t, t == tema);
-            VisualElement sahneEl = null, yazilarEl = null;
+            VisualElement sahneEl = null, yazilarEl = null, canliEl = null;
+            float canliGen = 0f;
             if (sahneli)
             {
                 sahneEl = U.Gecirgen(panoPerde, "rk-sahne");
                 sahneEl.style.backgroundImage = new StyleBackground(sahneDoku);
                 yazilarEl = RkYazilariKur(panoPerde);   // u199: telefon, fatura ve fişteki yazılar oyunun diliyle (sahnenin hemen üstünde)
+                canliEl = RkCanliKur(panoPerde, yer.sahne, out canliGen);   // u210: kahvenin buharı, telefondaki grafiğin nabzı
                 rkKutu = U.Gecirgen(panoPerde, "rk-kutu");
             }
 
@@ -317,7 +337,9 @@ namespace KuryeTycoon
                 var sDoku = sahneDoku;
                 float ustPay = iflas != null ? RkUstPayIflas : RkUstPay;   // iflas satırı başlığı bir satır uzatır
                 var yEl = yazilarEl;
-                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay, yEl));
+                var cEl = canliEl;
+                float cGen = canliGen;
+                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay, yEl, cEl, cGen));
             }
             else alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
             kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
@@ -475,7 +497,7 @@ namespace KuryeTycoon
         /// pencere) kaplama öncelikli: ölçek büyür, resim kenara dayanır (koyu boşluk kalmaz).
         /// </summary>
         static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float gen, float yuk, float ustPay,
-                                   VisualElement yazilar = null)
+                                   VisualElement yazilar = null, VisualElement canli = null, float canliGen = 0f)
         {
             if (sahne == null || kutu == null || yer == null || dokuG <= 0 || dokuY <= 0 || gen <= 0f || yuk <= 0f) return;
             var r = sahne.contentRect;
@@ -516,6 +538,137 @@ namespace KuryeTycoon
                 yazilar.style.top = oy;
                 yazilar.style.visibility = Visibility.Visible;
             }
+            if (canli != null && canliGen > 0f)
+            {
+                // u210: canlı katman da sahnenin tasarım boyunda; sahneyle aynı yere, aynı ölçeğe
+                float kc = dg / canliGen;
+                canli.style.scale = new Scale(new Vector3(kc, kc, 1f));
+                canli.style.left = ox;
+                canli.style.top = oy;
+                canli.style.visibility = Visibility.Visible;
+            }
+        }
+
+        // ------------------------------------------------------------------ u210: masadaki canlı katman
+
+        /// <summary>Kahvenin üstünde aynı anda dönen buhar tutamı sayısı.</summary>
+        const int RkBuharSayi = 7;
+
+        /// <summary>yazilar.json > canli'daki nokta; dosyada yoksa (u210'dan önce üretilmiş sahne) verilen sabit. Sabitler
+        /// bugünkü yerleşimden, Blender betiğinin izdüşümüyle hesaplandı (rozet_kutusu.py > masa_ciz: fincan u 0.1765 v 0.664,
+        /// telefon u 0.1716 v 0.321; yerlesim.json > sahne). Eşyalar taşınırsa sahne yeniden üretilir, yerler dosyadan gelir.</summary>
+        static RkCanli RkCanliNokta(RkYazilar tablo, string kod, float x, float y, float r)
+        {
+            if (tablo != null && tablo.canli != null)
+                foreach (var c in tablo.canli)
+                    if (c != null && c.kod == kod && c.r > 0f) return c;
+            return new RkCanli { kod = kod, x = x, y = y, r = r };
+        }
+
+        /// <summary>
+        /// u210: rozet masası hep canlı. Sahne önceden render edilmiş tek resim olduğu için hareket arayüzden bindirilir:
+        /// fincandaki kahvenin üstünde hiç durmadan yükselen buhar (yumuşak beyaz tutamlar: yükselir, sağa sola salınır,
+        /// büyür, solar; her biri ayrı sürede ve ayrı fazda, döngü göze batmaz), kahvenin yüzeyinde çok hafif gezinen bir
+        /// parıltı ve telefondaki kazanç grafiğinin uç noktasında yavaş bir nabız halkası. Katman sahnenin tasarım boyunda
+        /// kurulur (yazı katmanı gibi), RkSahneOlcekle sahneyle birlikte taşır ve ölçekler; kutunun ve arayüzün altında
+        /// kalır. Yerler yazilar.json > canli'dan (yoksa RkCanliNokta'daki sabitler). Hareket Time.unscaledTime ile, katmanın
+        /// kendi zamanlayıcısında (16 ms); yalnız translate / scale / opacity değişir (yerleşim yeniden hesaplanmaz). Pano
+        /// kapanınca iş duraklatılır (PanoYenile), pano yeniden kurulunca katmanla birlikte gider.
+        /// </summary>
+        VisualElement RkCanliKur(VisualElement ust, RkSahne sahne, out float gen)
+        {
+            var tablo = RkYaziTablosu();
+            gen = tablo != null ? tablo.genislik : (sahne != null ? sahne.genislik : 0);
+            float yuk = tablo != null ? tablo.yukseklik : (sahne != null ? sahne.yukseklik : 0);
+            if (gen <= 0f || yuk <= 0f) { gen = 0f; return null; }
+            var kat = U.Gecirgen(ust, "rk-canli");
+            kat.style.width = gen;
+            kat.style.height = yuk;
+            kat.style.visibility = Visibility.Hidden;   // ilk ölçekten önce görünmesin
+            var doku = new StyleBackground(RkYumusak());
+
+            // kahve: yüzeyde parıltı, üstünde buhar
+            var kahve = RkCanliNokta(tablo, "kahve", 0.15703f, 0.67567f, 0.03475f);   // dil:yok
+            float kx = kahve.x * gen, ky = kahve.y * yuk, kr = kahve.r * gen;
+            var parilti = U.Gecirgen(kat, "rk-canli-parilti");
+            RkYerlestir(parilti, kx - kr * 0.12f, ky - kr * 0.10f, kr * 0.95f, kr * 0.50f);
+            parilti.style.backgroundImage = doku;
+            parilti.style.rotate = new Rotate(new Angle(-24f, AngleUnit.Degree));
+            var buhar = new VisualElement[RkBuharSayi];
+            for (int i = 0; i < RkBuharSayi; i++)
+            {
+                var b = U.Gecirgen(kat, "rk-buhar");
+                RkYerlestir(b, kx, ky, kr * 0.80f, kr * 1.20f);
+                b.style.backgroundImage = doku;
+                b.style.opacity = 0f;
+                buhar[i] = b;
+            }
+
+            // telefon: kazanç grafiğinin uç noktasında nabız halkası
+            var uc = RkCanliNokta(tablo, "grafik_ucu", 0.19139f, 0.29374f, 0.00138f);   // dil:yok
+            float nr = Mathf.Max(uc.r * gen * 1.7f, 3.5f);
+            var nabiz = U.Gecirgen(kat, "rk-canli-nabiz");
+            RkYerlestir(nabiz, uc.x * gen, uc.y * yuk, nr * 2f, nr * 2f);
+            nabiz.style.opacity = 0f;
+
+            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, parilti, nabiz, kr)).Every(16);
+            rkCanliDurdu = false;
+            return kat;
+        }
+
+        /// <summary>Canlı katmanın bir karesi (RkCanliKur'un zamanlayıcısından). kr: kahvenin yarıçapı (katmanın tasarım px'i).</summary>
+        static void RkCanliKare(VisualElement[] buhar, VisualElement parilti, VisualElement nabiz, float kr)
+        {
+            float t = Time.unscaledTime;
+            for (int i = 0; i < buhar.Length; i++)
+            {
+                // her tutamın ömrü biraz farklı (4.6 – 5.6 sn), başlangıcı altın oranla kaydırılmış: düzenli sıra görünmez
+                float sure = 4.6f + 0.25f * ((i * 37) % 5);
+                float p = Mathf.Repeat(t / sure + i * 0.618f, 1f);
+                float x0 = kr * 0.34f * Mathf.Sin(i * 2.4f), y0 = kr * 0.18f * Mathf.Cos(i * 2.4f);   // kahvenin yüzeyinde çıkış yeri
+                float salinim = Mathf.Sin(p * 5.2f + i * 1.7f + t * 0.35f);
+                float dx = x0 * (1f - 0.3f * p) + salinim * kr * 0.30f * p + kr * 0.22f * p;   // hafifçe sağa (kapı solda)
+                float dy = y0 - kr * (0.10f + 1.75f * p);
+                float olcek = 0.45f + 1.25f * p;
+                float gir = Mathf.Clamp01(p / 0.18f);
+                float a = gir * gir * (3f - 2f * gir) * Mathf.Pow(1f - p, 1.6f) * 0.42f;
+                var b = buhar[i];
+                b.style.translate = new Translate(new Length(dx), new Length(dy));
+                b.style.scale = new Scale(new Vector3(olcek * 0.9f, olcek, 1f));
+                b.style.rotate = new Rotate(new Angle(salinim * 14f * p, AngleUnit.Degree));
+                b.style.opacity = a;
+            }
+            // kahvenin yüzeyi: çok yavaş gezinen, belli belirsiz parıltı
+            parilti.style.translate = new Translate(new Length(kr * 0.10f * Mathf.Cos(t * 0.40f)), new Length(kr * 0.07f * Mathf.Sin(t * 0.53f)));
+            parilti.style.opacity = 0.10f + 0.06f * Mathf.Sin(t * 0.9f) + 0.03f * Mathf.Sin(t * 2.3f);
+            // grafiğin ucu: büyüyüp solan halka
+            float q = Mathf.Repeat(t / 1.9f, 1f);
+            float ns = 1f + 2.2f * q;
+            nabiz.style.scale = new Scale(new Vector3(ns, ns, 1f));
+            nabiz.style.opacity = (1f - q) * (1f - q) * 0.9f;
+        }
+
+        /// <summary>Yumuşak kenarlı beyaz leke (koddan, bir kez): buhar tutamları ve kahvedeki parıltı; rengi USS'ten (tint).</summary>
+        static Texture2D RkYumusak()
+        {
+            if (rkYumusak != null) return rkYumusak;
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                name = "RozetKutusuYumusak", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    a = a * a * (3f - 2f * a);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(a * a * 255f));
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return rkYumusak = t;
         }
 
         /// <summary>Resources/UI/RozetKutusu/yazilar.json (yoksa null, sessizce: yazısı render'da olan eski sahne).</summary>
