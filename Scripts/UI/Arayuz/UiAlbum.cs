@@ -185,6 +185,9 @@ namespace KuryeTycoon
     /// aplikler, bitki, dolap) perdeyi kaplar; duvar katmanı (ödüller, yazılar) aynı dönüşümle sahnedeki duvarın üstüne oturur ve
     /// başlığın altındaki alana sığar (her pencere oranında kartlar tam görünür). Sayfa adları, ödül adları ve bonus yazıları
     /// sahnedeki koyu plakaların üstünde krem yazı. sahne.png yoksa eski görünüm (duvar.png ya da koddan duvar).
+    /// Sahne artık lüks ofis değil, yeni oyun ekranındaki garaj ofisinin karşı duvarı: sıvalı duvar ve yağlı boya kuşak, beton
+    /// zemin, delikli panolar (her sayfa bir panoda), tavandan sarkan emaye abajurlu ampuller, koliler, raf. Yerleşim ve PNG adları
+    /// aynı; yazı plakaları yine koyu (kara tahta), yazılar krem. Üst başlık sahneliyken koyu şeritte (OdulDuvari.uss).
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
     /// </summary>
     public partial class GameUI

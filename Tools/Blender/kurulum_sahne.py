@@ -1058,6 +1058,10 @@ def oda_ciz():
     sup = ahsap('#1E1D1B', '#3A3835', 0.6, 'X', 10.0, 0.05, 1.0)
     for x0, x1 in ((-3.6, -1.25), (-1.247, 1.6), (1.603, 4.2)):            # supurgelik (uc parca, aralari derzli, ustu pahli)
         kutu(x0, x1, -0.018, 0.0, 0.0, 0.092, sup, bevel=0.005, seg=3)
+    # sol duvar (kadrajin sol kenarinda gorunen kose): ayni boya kusak, cizgi ve supurgelik kapiya kadar devam eder
+    kutu(-3.6, -3.596, -0.55, -0.004, 0.0, 1.0, siva('#55655F', 0.9, 1.0), bevel=0.0)
+    kutu(-3.6, -3.594, -0.55, -0.006, 1.0, 1.035, siva('#34403C', 0.7, 0.6), bevel=0.0)
+    kutu(-3.6, -3.582, -0.55, -0.018, 0.0, 0.092, sup, bevel=0.005, seg=3)
     # elektrik borusu, kelepceler (vidali), buat ve anahtar
     gal = metal('#9A9DA1', 0.45)
     boru((-3.6, -0.03, 2.52), (4.2, -0.03, 2.52), 0.011, gal, segs=16)
@@ -2500,11 +2504,11 @@ def katman_yaz(sahne, alfa, hedef, pay=3):
 # katmanlar, yama, yamanin katmanlari: hareket eden parca boyali parcanin onunden gecse de dogru gorunur.
 # tur: 'dizi' (kareler oynar, tabana doner) | 'anahtar' (tikla: yama kalir; tekrar tikla: kalkar) | 'saat' (ibresiz kadran yamasi
 # hep durur, ibreleri arayuz cizer).
-MONT_ACI = (0.0, 3.4, 4.6, 1.6, -2.6, -3.2)          # derece; kare 0 = taban
+MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u209: mont yalniz hafifce kipirdar)
 ETKILESIM = [
-    dict(kod='pedal', tur='dizi', kare=9, fps=14, tekrar=2, ses='pedal', pay=14),
-    dict(kod='zil', tur='dizi', kare=3, fps=18, tekrar=2, ses='zil', pay=12, en_az=30),
-    dict(kod='mont', tur='dizi', kare=5, fps=9, tekrar=1, ses='mont', pay=10),
+    dict(kod='pedal', tur='dizi', kare=9, fps=26, tekrar=3, ses='pedal', pay=14),
+    dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30),
+    dict(kod='mont', tur='dizi', kare=5, fps=22, tekrar=1, ses='mont', pay=10),
     dict(kod='lamba', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=16,
          ek=((-2.02, -0.02, 1.52), (-0.98, -0.02, 1.52), (-2.02, -0.72, 0.70), (-0.98, -0.72, 0.70))),     # isik havuzu: masa ve arkasindaki pano
     dict(kod='dizustu', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=26),
