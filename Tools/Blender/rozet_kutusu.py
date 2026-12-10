@@ -13,8 +13,12 @@ Ciktilar (saydam zemin, Resources/UI/RozetKutusu/):
                            altta acik cekmece (bolmeli, kadife tabanli). genislik x yukseklik = yerlesim.json
   rozet_<kod>.png          9 emaye kurye rozeti (yaka ignesi), simge_px kare. Kilitli hali Unity'de karartilir (siluet).
   nesne_<kod>.png          6 marka gelistirmesi nesnesi (cekmecede durur), simge_px kare.
+  sahne.png                u190b: ayni kutu, ayni isikla karanlik bir odada calisma masasinin uzerinde (yesil deri altlik,
+                           sicak masa lambasi isik havuzu, kenarlarda kask, kupa, fatura, bozuk paralar). Opak, 16:9
+                           (yerlesim.json > sahne). Kutu cercevesi sahnede sahne.x0/y0/y1 dikdortgenine oturur; Unity panonun
+                           tum alanina "cover" serer ve rozetleri ayni donusumle yerlestirir. Varsayilan calisma bunu da uretir.
 Ayar: ~/FoxCourier/hud_icons_final/rozet_kutusu/cfg.json (AYAR anahtarlari; ornek: {"kutu_isik": 1.2, "ornek_kutu": 64}).
-Yalniz bir kismi: KURYE_HUD_SADECE=kutu | rozetler | nesneler | <kod>,<kod> (virgulle).
+Yalniz bir kismi: KURYE_HUD_SADECE=kutu (kutu+sahne) | sahne | rozetler | nesneler | <kod>,<kod> (virgulle).
 Eksenler: x saga, z yukari, on -Y (kamera -Y'den +Y'ye bakar).
 """
 import os
@@ -27,7 +31,8 @@ OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final",
 CIKTI = os.path.join(_kok, "Resources", "UI", "RozetKutusu") if _kok else OUT_DIR
 YERLESIM_YOLU = os.path.join(_kok, "Resources", "UI", "RozetKutusu", "yerlesim.json") if _kok else "yerlesim.json"
 
-AYAR = dict(ornek_kutu=160, ornek_simge=96, simge_px=192, kutu_isik=1.0, simge_isik=1.0, pozlama=0.2,
+AYAR = dict(ornek_kutu=160, ornek_sahne=192, ornek_simge=96, simge_px=192, kutu_isik=1.0, lamba_isik=1.0, simge_isik=1.0,
+            pozlama=0.2, sahne_pozlama=0.4, png_sikistirma=100,
             lens=50.0, sahne=6.0)
 
 # Derinlikler (kamera -Y'de; buyuk y = uzak). Kadife tepsi yuzeyi y = 0.
@@ -36,7 +41,8 @@ Y_KADIFE = 0.0        # tepsi kadifesi: yuvalar bu duzlemde
 Y_ARKA = 1.6          # govdenin arkasi (gorunmez)
 Y_CEK_UST = 0.35      # cekmece duvarlarinin ust kenari
 Y_CEK_YUZEY = 1.15    # cekmece kadife tabani: nesneler bu duzlemde
-Y_CEK_ALT = 1.45
+Y_CEK_ALT = 1.58      # u190b: cekmece dibi masaya degecek kadar (temas golgesi)
+Y_MASA = 1.6          # masa tablasinin ustu (govdenin arkasi buraya oturur)
 CEK_DUVAR = 0.12
 KAPAK_KALINLIK = 0.22
 PIN_ORTO = 2.5        # rozet PNG'sinin genisligi (dunya birimi); rozet yaricapi 1 -> PNG'nin %80'i
@@ -164,6 +170,30 @@ def ahsap(koyu='#2E170C', acik='#5E3219', puruz=0.40):
     except Exception as e:
         log("ahsap dokusu kurulamadi (duz renk):", e)
     m.diffuse_color = (*hx(koyu), 1)
+    _MATS[k] = m
+    _MADE['materials'].append(m)
+    return m
+
+
+def pirinc_plaka():
+    """u190b: fiyat / levha plakasi. Tam metal ve parlak pirinc, kameranin karsisindaki bir isigi ayna gibi yansitiyordu
+    (sagdaki "500" plakasi dolgu isiginin yansimasiyla bembeyaz cikti). Yari metal, mat saten: lamba isigini dagitarak alir,
+    butun plakalar ayni tonda."""
+    k = ('plaka',)
+    if k in _MATS:
+        return _MATS[k]
+    m = bpy.data.materials.new("Rk_plaka")
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    b = m.node_tree.nodes.get("Principled BSDF")
+    col = hx('#B8913F')
+    b.inputs["Base Color"].default_value = (*col, 1)
+    b.inputs["Roughness"].default_value = 0.55
+    set_in(b, ("Metallic",), 0.45)
+    set_in(b, ("Specular IOR Level", "Specular"), 0.3)
+    m.diffuse_color = (*col, 1)
     _MATS[k] = m
     _MADE['materials'].append(m)
     return m
@@ -533,6 +563,7 @@ def kutu_ciz():
     ahk = ahsap('#1E0F07', '#3C2010', 0.5)
     kd, kdk = kadife('#6A1426'), kadife('#3E0A16')
     pr, prk = metal('#D6AE5C', 0.26), metal('#8E6C2E', 0.36)
+    plk = pirinc_plaka()   # u190b: fiyat ve levha plakalari: saten pirinc (ayna gibi isik yansitmasin, hepsi esit parlak)
 
     def cubuk(x0, x1, z0, z1, mat=ah, y0=Y_ON, y1=Y_ARKA, bevel=0.05):
         return box((x1 - x0, y1 - y0, z1 - z0), mat, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), bevel=bevel)
@@ -568,9 +599,9 @@ def kutu_ciz():
         torus(rp + 0.05, 0.055, kd, (p.x, Y_KADIFE - 0.005, p.z), axis='Y')
         torus(rp + 0.006, 0.016, pr, (p.x, Y_KADIFE - 0.012, p.z), axis='Y')
         cyl(rp, 0.04, kdk, (p.x, Y_KADIFE + 0.005, p.z), axis='Y', bevel=0.01)
-        etiket_plakasi(r['x'], r['y'] + YER['etiketDy'], Y_KADIFE - 0.03, eb['w'], eb['h'], pr, prk)
+        etiket_plakasi(r['x'], r['y'] + YER['etiketDy'], Y_KADIFE - 0.03, eb['w'], eb['h'], plk, prk)
     lv = YER['levhaCekmece']
-    etiket_plakasi(lv['x'], lv['y'], Y_ON - 0.03, lv['w'], lv['h'], pr, prk)
+    etiket_plakasi(lv['x'], lv['y'], Y_ON - 0.03, lv['w'], lv['h'], plk, prk)
 
     # çekmece: gövdenin altından çekilmiş, bölmeli, kadife tabanlı
     a, b = nokta(Lc['x0'], Lc['y0'], Y_CEK_UST), nokta(Lc['x1'], Lc['y1'], Y_CEK_UST)
@@ -589,7 +620,7 @@ def kutu_ciz():
         x = nokta((us[i] + us[i + 1]) / 2, 0.8, Y_CEK_YUZEY).x
         cubuk(x - 0.025, x + 0.025, Zd0 + w, Zd1 - w, ahk, Y_CEK_UST + 0.12, Y_CEK_YUZEY, 0.012)
     for n in YER['nesneler']:
-        etiket_plakasi(n['x'], n['y'] + YER['nesneEtiketDy'], Y_CEK_YUZEY - 0.03, eb['w'], eb['h'], pr, prk)
+        etiket_plakasi(n['x'], n['y'] + YER['nesneEtiketDy'], Y_CEK_YUZEY - 0.03, eb['w'], eb['h'], plk, prk)
 
     # kapak: gövdenin üst kenarındaki menteşeden açık, iç yüzü kameraya; uzak kenarı resimde kapakUcu'nda
     Lb, Lu, tk = X1 - X0, Z1 - Z0, KAPAK_KALINLIK
@@ -641,7 +672,7 @@ def kutu_ciz():
     _, zb = kesis(lk['x'], lk['y'] + lk['h'] / 2)
     pw, ph = abs(xb - xa), abs(za - zb)
     kapaga(box((pw + 0.06, 0.03, ph + 0.06), prk, (cx, -0.105, cz), bevel=0.012))
-    kapaga(box((pw, 0.03, ph), pr, (cx, -0.12, cz), bevel=0.01))
+    kapaga(box((pw, 0.03, ph), plk, (cx, -0.12, cz), bevel=0.01))
     for sx in (-1, 1):
         for sz in (-1, 1):
             kapaga(sph(0.018, prk, (cx + sx * (pw / 2 - 0.04), -0.137, cz + sz * (ph / 2 - 0.03)), scale=(1, 0.5, 1)))
@@ -669,7 +700,134 @@ def kutu_ciz():
         if not (ua < n_['x'] - YER['nesneBoy'] / 2 and n_['x'] + YER['nesneBoy'] / 2 < ub and n_['y'] + YER['nesneEtiketDy'] < vb):
             log("UYARI: nesne cekmecenin kenarina tasiyor:", n_['kod'])
 
-    golge_yakalayici(40.0, (0.0, 2.2, 0.0), (math.pi / 2, 0, 0))
+    # u190b: arkadaki golge yakalayici kaldirildi (saydam kutu.png'de zeminden acik bir dikdortgen birakiyordu);
+    # kutu artik sahne.png'de masaya oturur, golgesi masaya duser.
+
+
+
+# ------------------------------------------------------------------ u190b: sahne (karanlik oda, calisma masasi, lamba)
+def sahne_kamera():
+    """sahne.png kamerasi: kutu kamerasiyla ayni yer ve yon, yalniz daha genis (lens) ve kaydirilmis (shift). Boylece kutu.png'nin
+    cercevesi sahne.png'de yerlesim.json > sahne'deki dikdortgene birebir oturur (genislik oranindan hesaplanir, x1 bilgi icin)."""
+    sh = YER.get('sahne') or {}
+    sw, shh = int(sh.get('genislik', 1920)), int(sh.get('yukseklik', 1080))
+    x0, y0, y1 = float(sh.get('x0', 0.128)), float(sh.get('y0', 0.10)), float(sh.get('y1', 0.93))
+    tkw, tkh = K, K * ORAN                       # kutu cercevesinin tanjant genisligi / yuksekligi
+    th = tkh / (y1 - y0)
+    tw = th * sw / shh
+    sol, ust = -tkw / 2 - x0 * tw, tkh / 2 + y0 * th
+    log("sahne: kutu cercevesi x %.4f-%.4f (json x1 %.4f)" % (x0, x0 + tkw / tw, float(sh.get('x1', -1))))
+    return dict(Sw=sw, Sh=shh, Tw=tw, Th=th, sol=sol, ust=ust, lens=36.0 / tw, shx=(sol + tw / 2) / tw, shy=(ust - th / 2) / tw)
+
+
+def snokta(S, u, v, y):
+    """sahne.png'de (u, v) noktasinda gorunen, y derinligindeki dunya noktasi."""
+    t = y + D
+    return Vector(((S['sol'] + u * S['Tw']) * t, y, (S['ust'] - v * S['Th']) * t))
+
+
+def masaya(S, u, v, aci, fn):
+    """Masaya bir nesne koy: fn() yerel z-yukari ciziminde (z = 0 masa ustu), masanin normali kameraya (-Y)."""
+    global ROOT
+    p = snokta(S, u, v, Y_MASA)
+    ROOT = bos_nesne("Rk_masa_nesne", (p.x, Y_MASA, p.z), (math.pi / 2, aci, 0))
+    try:
+        fn()
+    finally:
+        ROOT = None
+
+
+def ms_kupa():
+    """Kahve kupasi (ustten: kahve, kenar, kulp)."""
+    sr = M('#E9E2D4', 0.3, 0.6)
+    cyl(0.62, 1.10, sr, (0, 0, 0.55), bevel=0.05)
+    cyl(0.63, 0.22, M('#F07A1A', 0.35, 0.5), (0, 0, 0.62), bevel=0.02)
+    cyl(0.54, 0.04, M('#3A2214', 0.12, 0.8), (0, 0, 1.04), bevel=0.0)
+    torus(0.58, 0.045, sr, (0, 0, 1.10))
+    torus(0.30, 0.08, sr, (0.72, 0, 0.58), axis='Y')
+
+
+def ms_telefon():
+    """Kurye telefonu (u191: kaskin yerine; kubbe ustten bakista kameraya tasip sag altta dev gorunuyordu). Duz, masada yatar:
+    siyah govde, koyu lacivert ekran, ustte turuncu uygulama seridi, ortada iki siparis karti ve yesil 'teslim' dugmesi."""
+    box((1.05, 2.05, 0.09), KOMUR(), (0, 0, 0.045), bevel=0.06)
+    box((0.93, 1.85, 0.01), M('#14233A', 0.2, 0.6, emit=0.25), (0, 0, 0.095), bevel=0.0)
+    box((0.93, 0.26, 0.012), M('#F07A1A', 0.35, 0.4, emit=0.35), (0, 0.78, 0.1), bevel=0.0)
+    for k in range(2):
+        box((0.80, 0.38, 0.012), M('#E9E2D4', 0.5, 0.2, emit=0.15), (0, 0.38 - k * 0.48, 0.1), bevel=0.01)
+    box((0.62, 0.20, 0.014), M('#3DAA5C', 0.35, 0.4, emit=0.35), (0, -0.70, 0.1), bevel=0.02)
+
+
+def ms_fatura():
+    """Katlanmis fatura zarfi ve kirmizi 'odendi' muhru, ustunde iki bozuk para."""
+    box((3.2, 1.9, 0.05), M('paper', 0.6, 0.1), (0, 0, 0.03), bevel=0.01)
+    box((3.1, 0.02, 0.012), M('grey_l', 0.6, 0.1), (0, 0, 0.06), bevel=0.0)
+    for i, w in enumerate((1.9, 1.5, 1.7)):
+        box((w, 0.07, 0.01), M('grey', 0.6, 0.1), (-0.45 + (w - 1.9) / 2, -0.55 + i * 0.18, 0.06), bevel=0.0)
+    ring_prism(daire(0.42, 48), daire(0.34, 48), 0.02, M('#B8322A', 0.5, 0.2), loc=(0.95, 0.45, 0.065), rot=(math.pi / 2, 0, 0), bevel=0.0)
+    cyl(0.20, 0.05, ALTIN(), (-0.9, 0.35, 0.09), bevel=0.012)
+    cyl(0.20, 0.05, ALTIN(), (-0.62, 0.52, 0.11), rot=(0.12, 0, 0), bevel=0.012)
+
+
+def ms_paralar():
+    for x, y, n in ((0.0, 0.0, 3), (0.55, 0.30, 1), (0.35, -0.45, 1)):
+        for i in range(n):
+            cyl(0.20, 0.05, ALTIN(), (x + 0.02 * i, y, 0.025 + i * 0.052), bevel=0.012)
+
+
+def ms_kalem():
+    capsule((-1.1, 0, 0.09), (0.95, 0, 0.09), 0.08, M('#F2C230', 0.4, 0.4))
+    cyl(0.08, 0.22, M('kraft', 0.6, 0.1), (1.06, 0, 0.09), axis='X', r2=0.001, bevel=0.0)   # +x ucu sivri
+    cyl(0.085, 0.16, GUMUS(), (-1.12, 0, 0.09), axis='X', bevel=0.01)
+
+
+def masa_ciz(S):
+    """Calisma masasi (tahta tabla), kutunun altinda yesil deri altlik ve kenarlarda kurye esyalari. Cizilenleri dondurur."""
+    n0 = len(OBJS)
+    t = Y_MASA + D
+    xa, xb = S['sol'] * t, (S['sol'] + S['Tw']) * t
+    za, zb = (S['ust'] - S['Th']) * t, S['ust'] * t
+    gw, gh = (xb - xa) + 6.0, (zb - za) + 6.0
+    cx, cz = (xa + xb) / 2, (za + zb) / 2
+    tahta = ahsap('#2A180D', '#5C3A20', 0.35)
+    n = 5
+    ph = gh / n
+    for i in range(n):
+        box((gw, 0.30, ph - 0.04), tahta, (cx, Y_MASA + 0.15, cz - gh / 2 + ph * (i + 0.5)), bevel=0.012)
+    box((gw, 0.10, gh), M('#0B0705', 0.8, 0.0), (cx, Y_MASA + 0.36, cz), bevel=0.0)
+    # kutunun altindaki deri altlik
+    Lk, Lc = YER['kutu'], YER['cekmece']
+    a, b = nokta(Lk['x0'], Lk['y0'], Y_ON), nokta(Lk['x1'], Lk['y1'], Y_ON)
+    zalt = nokta(0.5, Lc['y1'], Y_CEK_UST).z
+    box((b.x - a.x + 1.6, 0.04, a.z - zalt + 2.6), M('#1F382B', 0.55, 0.25), ((a.x + b.x) / 2, Y_MASA - 0.02, (a.z + zalt) / 2 + 0.5), bevel=0.02)
+    # kurye esyalari (kutuyu golgede birakmayacak kadar kenarda)
+    masaya(S, 0.055, 0.50, 0.3, ms_kupa)
+    masaya(S, 0.050, 0.20, 1.25, ms_kalem)
+    masaya(S, 0.865, 0.15, 0.22, ms_fatura)
+    masaya(S, 0.880, 0.80, -0.35, ms_telefon)
+    masaya(S, 0.740, 0.90, 0.4, ms_paralar)
+    masaya(S, 0.045, 0.86, -0.3, ms_paralar)
+    return list(OBJS[n0:])
+
+
+def sahne_isiklari():
+    """Sicak masa lambasi (spot: ortada isik havuzu, kenarlara dogru karanlik), cok hafif soguk dolgu ve kapaga ust isik.
+    Isiklar plakalarin ayna yansima konisinin (kameranin cevresi) disinda: plakalar esit parlak kalir."""
+    k, kl = AYAR['kutu_isik'], AYAR['lamba_isik']
+    ld = bpy.data.lights.new("Rk_lamba", 'SPOT')
+    ld.energy = 4200 * kl
+    ld.color = (1.0, 0.80, 0.56)
+    ld.spot_size = math.radians(95)
+    ld.spot_blend = 0.85
+    ld.shadow_soft_size = 0.35
+    _MADE['lights'].append(ld)
+    lo = bpy.data.objects.new("Rk_lamba", ld)
+    SC.collection.objects.link(lo)
+    lo.location = (-3.2, -5.2, 4.2)
+    look_at(lo, (0.0, 1.0, 0.2))
+    return [lo,
+            add_area("Rk_dolgu", (-12.0, -6.0, -7.0), 250 * k, 6.0, (0.85, 0.90, 1.0)),
+            add_area("Rk_ust", (1.0, -1.5, 12.0), 500 * k, 5.0, (1.0, 0.92, 0.82))]
 
 
 # ------------------------------------------------------------------ sahne ve cizim
@@ -753,8 +911,10 @@ def ana():
         except Exception as e:
             log("gpu:", e)
 
-        # 1) kutu (perspektif kamera, tepsiye dik)
-        if istendi("kutu", "kutu"):
+        # 1) kutu ve sahne (perspektif kamera, tepsiye dik). Ayni sahne, ayni isik: kutu.png masa gizli ve saydam (eski görünüm /
+        #    yedek), sahne.png masa, altlik ve esyalarla, kutu masaya oturmus (u190b).
+        kutu_iste, sahne_iste = istendi("kutu", "kutu"), istendi("sahne", "kutu")
+        if kutu_iste or sahne_iste:
             t1 = time.time()
             ROOT = None
             cd.type = 'PERSP'
@@ -765,21 +925,46 @@ def ana():
             cam.location = (0.0, -D, 0.0)
             cam.rotation_euler = (math.pi / 2, 0.0, 0.0)
             if bg:
-                bg.inputs[0].default_value = (0.30, 0.26, 0.22, 1)
-                bg.inputs[1].default_value = 0.25
-            k = AYAR['kutu_isik']
-            isiklar = [add_area("Rk_anahtar", (-7.0, -11.0, 9.0), 2800 * k, 7.0, (1.0, 0.93, 0.84)),
-                       add_area("Rk_dolgu", (8.0, -10.0, 1.0), 700 * k, 8.0, (0.92, 0.95, 1.0)),
-                       add_area("Rk_ust", (0.0, -4.0, 10.0), 1000 * k, 6.0, (1.0, 0.95, 0.88))]
+                bg.inputs[0].default_value = (0.25, 0.20, 0.16, 1)
+                bg.inputs[1].default_value = 0.06
+            isiklar = sahne_isiklari()
             try:
                 kutu_ciz()
-                ciz(os.path.join(CIKTI, "kutu.png"), int(YER['genislik']), int(YER['yukseklik']), AYAR['ornek_kutu'])
-                log("ok kutu %d nesne %.1fs" % (len(OBJS), time.time() - t1))
+                S = sahne_kamera()
+                masa = masa_ciz(S)
+                if kutu_iste:
+                    for o in masa:
+                        o.hide_render = True
+                    cd.lens, cd.shift_x, cd.shift_y = AYAR['lens'], 0.0, 0.0
+                    ciz(os.path.join(CIKTI, "kutu.png"), int(YER['genislik']), int(YER['yukseklik']), AYAR['ornek_kutu'])
+                    for o in masa:
+                        o.hide_render = False
+                if sahne_iste:
+                    r.film_transparent = False
+                    r.image_settings.color_mode = 'RGB'
+                    try:
+                        r.image_settings.compression = int(AYAR['png_sikistirma'])
+                    except Exception:
+                        pass
+                    SC.view_settings.exposure = AYAR['sahne_pozlama']
+                    cd.lens, cd.shift_x, cd.shift_y = S['lens'], S['shx'], S['shy']
+                    yol = os.path.join(CIKTI, "sahne.png")
+                    ciz(yol, S['Sw'], S['Sh'], AYAR['ornek_sahne'])
+                    mb = os.path.getsize(yol) / 1048576.0
+                    log("sahne.png %.1f MB" % mb + ("  UYARI: 10 MB'tan buyuk, cfg.json'da sahne boyunu kucult" if mb > 10 else ""))
+                    r.film_transparent = True
+                    r.image_settings.color_mode = 'RGBA'
+                    SC.view_settings.exposure = AYAR['pozlama']
+                    cd.lens, cd.shift_x, cd.shift_y = AYAR['lens'], 0.0, 0.0
+                log("ok kutu/sahne %d nesne %.1fs" % (len(OBJS), time.time() - t1))
             except Exception:
-                log("HATA kutu\n" + traceback.format_exc())
+                log("HATA kutu/sahne\n" + traceback.format_exc())
             clear_icon()
             ekstra_temizle()
             isiklari_sil(isiklar)
+            r.film_transparent = True
+            r.image_settings.color_mode = 'RGBA'
+            SC.view_settings.exposure = AYAR['pozlama']
 
         # 2) rozetler ve 3) nesneler (simge sahnesi: hud_simgeler.py ışıkları)
         if bg:

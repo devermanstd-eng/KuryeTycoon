@@ -94,9 +94,13 @@
     font-size: 16px; color: rgb(255, 244, 222); white-space: nowrap; margin-left: 3px; -unity-text-align: middle-center;
     -unity-font-style: bold; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(42, 20, 8, 1);
     text-shadow: 0 1px 2px rgba(30, 12, 4, 0.9);
+    /* u190b: ek güvence: plaka parlak çıksa da yazının arkasında hafif koyu bir zemin */
+    background-color: rgba(28, 12, 4, 0.74);
+    border-radius: 4px;
+    padding: 0 5px 1px 5px;
 }
 .pano-perde .rk-kutu .rk-etiket.tamam .rk-etiket-yazi { color: rgb(170, 255, 170); margin-left: 0; font-size: 18px; }
-.pano-perde .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(255, 196, 176); }
+.pano-perde .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(255, 222, 204); }
 .rk-etiket.yetmez > .rk-etiket-yildiz { opacity: 0.55; }
 .pano-perde .rk-kutu .rk-levha-yazi { font-size: 20px; color: rgb(52, 30, 10); white-space: nowrap; }
 .pano-perde .rk-kutu .rk-levha-sayi { font-size: 16px; color: rgb(92, 58, 20); white-space: nowrap; margin-left: 10px; }
@@ -158,3 +162,42 @@
     border-color: rgb(142, 108, 46);
     border-radius: 3px;
 }
+
+/* ---------------------------------------------------------------- u190b: sahne (karanlık oda, çalışma masası)
+   sahne.png perdeyi kaplar (cover); kutu katmanı (.rk-kutu) perdenin doğrudan çocuğu, kod onu sahnedeki kutuya oturtur.
+   Zemin karanlık olduğu için başlık, puan hapı ve "Nasıl çalışır?" kartı koyu yarı saydam ve açık yazılı (açık temada da).
+   Seçiciler üç sınıflı: Kurye.uss / HudV2.uss'teki ".hud-v2 .pano-perde" ve ".hud-v2 .modal-kart" kurallarını geçsin. */
+.rk-sahne {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.pano-perde.rk-sahneli.rk-koyu {
+    background-color: rgb(10, 7, 5);
+    --yazi: rgb(245, 236, 220);
+    --soluk: rgb(204, 188, 164);
+    --etiket: rgb(214, 190, 150);
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-baslik { color: rgb(250, 240, 222); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.pano-perde.rk-sahneli.rk-koyu .pano-baslik-alt { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
+.pano-perde.rk-sahneli.rk-koyu .pano-hap {
+    background-color: rgba(18, 11, 8, 0.82);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.6);
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-yazi { color: rgb(255, 214, 120); }
+.pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-alt { color: rgb(204, 188, 164); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi {
+    background-color: rgba(16, 10, 8, 0.84);
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 6px;
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .yazi { color: rgb(226, 214, 196); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-bilgi-baslik { color: rgb(250, 238, 214); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-satir-ad { color: rgb(196, 176, 148); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .masa-ayrac { background-color: rgba(214, 178, 110, 0.3); }
