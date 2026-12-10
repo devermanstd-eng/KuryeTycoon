@@ -6765,3 +6765,6 @@ Montu salla	ジャケットを揺らす
 Lambayı aç / kapat	ランプをオン / オフ
 Dizüstünü aç / kapat	ノートPCを起動 / スリープ
 Saati kur	時計を巻く
+Tahmini varış	到着予定
+Müşteri	お客様
+{0} dk	{0}分

@@ -6765,3 +6765,6 @@ Montu salla	Качнуть куртку
 Lambayı aç / kapat	Включить / выключить лампу
 Dizüstünü aç / kapat	Разбудить / усыпить ноутбук
 Saati kur	Завести часы
+Tahmini varış	Ожидаемое прибытие
+Müşteri	Клиент
+{0} dk	{0} мин

@@ -326,13 +326,13 @@
     position: absolute;
     -unity-background-scale-mode: stretch-to-fill;
 }
-.rk-buhar { -unity-background-image-tint-color: rgb(255, 251, 244); }
+.rk-buhar { -unity-background-image-tint-color: rgb(246, 244, 240); }   /* ince, soluk buhar kıvrımı */
 .rk-canli-parilti { -unity-background-image-tint-color: rgb(255, 232, 200); opacity: 0.1; }
 .rk-canli-nabiz {
     position: absolute;
     border-radius: 50%;
     border-width: 1.5px;
-    border-color: rgb(232, 115, 28);
+    border-color: rgb(61, 139, 255);   /* telefondaki haritada kuryenin mavi noktası */
 }
 
 /* ---------------------------------------------------------------- u206: kutu temaları

@@ -6765,3 +6765,6 @@ Montu salla	Swing the jacket
 Lambayı aç / kapat	Turn the lamp on / off
 Dizüstünü aç / kapat	Wake / sleep the laptop
 Saati kur	Wind the clock
+Tahmini varış	Estimated arrival
+Müşteri	Customer
+{0} dk	{0} min

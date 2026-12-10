@@ -6765,3 +6765,6 @@ Montu salla	晃动夹克
 Lambayı aç / kapat	开 / 关台灯
 Dizüstünü aç / kapat	唤醒 / 休眠笔记本
 Saati kur	给时钟上弦
+Tahmini varış	预计到达
+Müşteri	顾客
+{0} dk	{0}分钟

@@ -6765,3 +6765,6 @@ Montu salla	Rozkołysz kurtkę
 Lambayı aç / kapat	Włącz / wyłącz lampę
 Dizüstünü aç / kapat	Wybudź / uśpij laptopa
 Saati kur	Nakręć zegar
+Tahmini varış	Szacowany przyjazd
+Müşteri	Klient
+{0} dk	{0} min
