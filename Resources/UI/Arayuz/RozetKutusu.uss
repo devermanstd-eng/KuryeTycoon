@@ -115,7 +115,18 @@
 .rk-etiket.yetmez .rk-etiket-yildiz { opacity: 0.8; }
 .pano-perde .rk-kutu .rk-levha-yazi { font-size: 20px; color: rgb(52, 30, 10); white-space: nowrap; }
 .pano-perde .rk-kutu .rk-levha-sayi { font-size: 16px; color: rgb(92, 58, 20); white-space: nowrap; margin-left: 10px; }
-.pano-perde .rk-kutu .rk-levha-cekmece .rk-levha-yazi { font-size: 14px; }
+/* u196: çekmece levhası kutunun gölgesinde kalıyor, koyu kahve yazı pirinçte okunmuyordu. Fiyat plakalarıyla aynı dil:
+   plakanın ortasında koyu hap, krem yazı (kenarda pirinç görünür). */
+.pano-perde .rk-kutu .rk-levha-cekmece .rk-levha-yazi {
+    font-size: 13px;
+    color: rgb(250, 236, 208);
+    letter-spacing: 0.6px;
+    padding: 1px 12px 2px 12px;
+    border-radius: 5px;
+    background-color: rgba(26, 13, 6, 0.86);
+    border-width: 1px;
+    border-color: rgba(255, 220, 140, 0.38);
+}
 
 /* seviye pip'leri (marka geliştirmeleri) */
 .rk-pipler { position: absolute; flex-direction: row; align-items: center; justify-content: center; }
@@ -138,7 +149,7 @@
     background-color: rgba(16, 10, 9, 0.96);
     border-width: 1px;
     border-color: rgba(214, 178, 110, 0.75);
-    border-radius: 4px;
+    border-radius: 10px;   /* u196: sahnedeki panellerle aynı köşe */
     translate: -50% -100%;
 }
 .pano-perde .rk-ipucu .rk-ipucu-ad { font-size: 17px; color: rgb(250, 238, 214); white-space: normal; }
@@ -198,7 +209,7 @@
    sahneye ait görünür. Vurgu düğmesinin rengi koddan (satır içi) gelir, ona dokunulmaz. */
 .pano-perde.rk-sahneli.rk-koyu .pano-baslik-kutu {
     padding: 5px 16px 7px 14px;
-    border-radius: 10px;
+    border-radius: 12px;
     background-color: rgba(18, 11, 8, 0.86);
     border-width: 1px;
     border-color: rgba(214, 178, 110, 0.5);
@@ -214,6 +225,7 @@
     border-bottom-color: rgba(120, 88, 40, 0.9);
     color: rgb(250, 238, 214);
     opacity: 1;
+    border-radius: 12px;   /* u196: geri düğmesi (hap) ve alt düğmeler de panellerle aynı köşede */
 }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.pano-geri:hover,
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:hover {
@@ -222,18 +234,22 @@
 }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg .masa-dg-yazi { color: rgb(250, 238, 214); }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg .masa-dg-alt { color: rgb(204, 186, 158); }
-/* devre dışı ("Puanları geri al", harcanan yokken): soluk ama okunur; yarı saydam değil */
+/* devre dışı ("Puanları geri al", harcanan yokken). u196: zemin öbür panellerle aynı koyulukta (0.82 saydamlıkta masanın
+   parlak yerinde süt gibi gri görünüyordu); devre dışı olduğu kalın alt kenarın (basılabilir düğme) kalkmasından, soluk
+   kenar ve yazıdan anlaşılır. Kenar 1 px + üstte 2 px boşluk: yazı yerinden oynamaz. */
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled,
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled {
     opacity: 1;
-    background-color: rgba(18, 11, 8, 0.82);
-    border-color: rgba(214, 178, 110, 0.28);
-    border-bottom-color: rgba(214, 178, 110, 0.28);
+    background-color: rgba(18, 11, 8, 0.9);
+    border-color: rgba(214, 178, 110, 0.22);
+    border-bottom-color: rgba(214, 178, 110, 0.22);
+    border-bottom-width: 1px;
+    padding-bottom: 2px;
 }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-yazi,
-.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(178, 164, 144); opacity: 1; }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(156, 144, 128); opacity: 1; }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-alt,
-.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(150, 136, 118); opacity: 1; }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(128, 117, 103); opacity: 1; }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike {
     background-color: rgba(96, 22, 16, 0.94);
     border-color: rgb(236, 112, 92);
@@ -241,11 +257,18 @@
 }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike .masa-dg-yazi { color: rgb(255, 226, 214); }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike .masa-dg-alt { color: rgb(246, 180, 160); }
+/* u196: sağ sütun tek hizada: puan hapı "Nasıl çalışır?" kartıyla aynı genişlikte (304) ve aynı köşede, kart hemen
+   altında başlar (eskiden kart dikeyde ortalanıyordu: hapla sol kenarları tutmuyor, arada sahnedeki fatura yarım
+   görünüyordu). Kartın altı masaya kalır: fatura, kalem ve paralar orada (rozet_kutusu.py > masa_ciz). */
 .pano-perde.rk-sahneli.rk-koyu .pano-hap {
-    background-color: rgba(18, 11, 8, 0.88);
+    background-color: rgba(18, 11, 8, 0.9);
     border-width: 1px;
     border-bottom-width: 1px;
     border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 12px;
+    width: 304px;
+    height: 48px;
+    justify-content: center;
 }
 .pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-yazi { color: rgb(255, 214, 120); }
 .pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-alt { color: rgb(204, 188, 164); }
@@ -254,7 +277,8 @@
     border-width: 1px;
     border-bottom-width: 1px;
     border-color: rgba(214, 178, 110, 0.55);
-    border-radius: 6px;
+    border-radius: 12px;
+    align-self: flex-start;
 }
 .pano-perde.rk-sahneli.rk-koyu .pano-bilgi .yazi { color: rgb(226, 214, 196); }
 .pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-bilgi-baslik { color: rgb(250, 238, 214); }

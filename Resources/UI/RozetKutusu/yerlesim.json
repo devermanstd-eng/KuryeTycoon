@@ -1,6 +1,6 @@
 {
   "aciklama": "Rozet kutusu yerlesimi. Tek kaynak: Tools/Blender/rozet_kutusu.py kutuyu bu tabloya gore cizer, UiRozetPanosu.cs rozetleri ve nesneleri bu tabloya gore yerlestirir. Koordinatlar kutu.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0); boylar resmin genisliginin orani. Degistirince kutuyu Blender'da yeniden uret. sahne: sahne.png boyu ve kutu.png cercevesinin sahne.png icindeki yeri (x0, y0, y1; x1 oranlardan hesaplanir, burada bilgi icin).",
-  "surum": 1,
+  "surum": 2,
   "genislik": 1600,
   "yukseklik": 1280,
   "kapakUcu": 0.012,
@@ -28,11 +28,11 @@
     { "kod": "hizli_ogrenen", "x": 0.74, "y": 0.545, "w": 0, "h": 0 }
   ],
   "nesneler": [
-    { "kod": "sermaye", "x": 0.20, "y": 0.775, "w": 0, "h": 0 },
-    { "kod": "taninmis_marka", "x": 0.32, "y": 0.775, "w": 0, "h": 0 },
-    { "kod": "kurye_agi", "x": 0.44, "y": 0.775, "w": 0, "h": 0 },
-    { "kod": "pazarlik_gucu", "x": 0.56, "y": 0.775, "w": 0, "h": 0 },
-    { "kod": "deneyimli_yonetim", "x": 0.68, "y": 0.775, "w": 0, "h": 0 },
-    { "kod": "hazir_sistemler", "x": 0.80, "y": 0.775, "w": 0, "h": 0 }
+    { "kod": "sermaye", "x": 0.188, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "taninmis_marka", "x": 0.313, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "kurye_agi", "x": 0.438, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "pazarlik_gucu", "x": 0.562, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "deneyimli_yonetim", "x": 0.687, "y": 0.775, "w": 0, "h": 0 },
+    { "kod": "hazir_sistemler", "x": 0.812, "y": 0.775, "w": 0, "h": 0 }
   ]
 }
