@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Fonde ta
 Kayıtlar / Yeni oyun	Sauvegardes / Nouvelle partie
 Çıkış	Quitter
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Premier lancement : préparation des modèles de la ville… {0:0} % (tu peux commencer sans attendre)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · SAUVEGARDES
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · SAUVEGARDES
 Kayıtlı oyunlar	Parties sauvegardées
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Charge une sauvegarde ou fonde une nouvelle entreprise dans un emplacement vide. Le jeu sauvegarde automatiquement dans cet emplacement chaque nuit.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · PARAMÈTRES
+ORDER PLEASE · AYARLAR	ORDER PLEASE · PARAMÈTRES
+SON OYUN	DERNIÈRE PARTIE
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Ayez assez de livreurs en ligne avant le rush du midi (12:00–14:00) et du soir (18:00–21:00) : les commandes qui attendent sont annulées.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Le mauvais temps amène des commandes : sous la pluie, elles augmentent, mais les livreurs ralentissent.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	Une commande annulée compte comme 1 étoile : la réputation est la note client des deux dernières semaines.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Trop de livreurs et le gain par course baisse ; les livreurs fatigués qui gagnent peu peuvent partir.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	Un rival peut lancer une guerre des prix ; si vous l'ignorez, la fidélité du quartier baisse pour de bon.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Gardez une réserve : factures et impôts tombent ; si la caisse passe dans le rouge sans se redresser, c'est la faillite.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	La faillite n'est pas la fin : vous gagnez des points d'expérience et achetez des insignes permanents dans Expérience.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Chaque lundi apporte 6 objectifs ; la récompense d'un objectif atteint va directement dans la caisse.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Enregistré sur cet ordinateur. Plus de paramètres dans Échap > Paramètres pendant la partie.
 Otomatik	Auto
 Ekran ({0})	Écran ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	La ville est vivante : le jour et la nuit, la météo, la circulation et les événements urbains influencent commandes et livreurs.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Premier objectif : rembourser le prêt bancaire à temps. Ensuite : devenir la plus grande société de livraison de la ville.
 ← Kayıtlar	← Sauvegardes
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · NOUVELLE PARTIE
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · NOUVELLE PARTIE
 Kurye Şirketini Kur	Fonde ta société de livraison
 Geliştirici testi	Test développeur
 YENİ OYUNUN KAYIT YUVASI	EMPLACEMENT DE SAUVEGARDE DE LA NOUVELLE PARTIE

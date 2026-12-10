@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Откр
 Kayıtlar / Yeni oyun	Сохранения / Новая игра
 Çıkış	Выход
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Первый запуск: подготовка моделей города… {0:0}% (можно начать, не дожидаясь)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · СОХРАНЕНИЯ
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · СОХРАНЕНИЯ
 Kayıtlı oyunlar	Сохранённые игры
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Загрузите сохранение или создайте новую компанию в пустом слоте. Игра каждую ночь сама сохраняется в этот слот.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · НАСТРОЙКИ
+ORDER PLEASE · AYARLAR	ORDER PLEASE · НАСТРОЙКИ
+SON OYUN	ПОСЛЕДНЯЯ ИГРА
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Перед обеденным (12:00–14:00) и вечерним (18:00–21:00) пиком держи в сети достаточно курьеров: ждущие заказы отменяются.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Плохая погода приносит заказы: в дождь их больше, но курьеры едут медленнее.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	Отменённый заказ считается за 1 звезду: репутация — это оценка клиентов за последние две недели.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Если нанять слишком много курьеров, заработок за заказ падает; уставшие и мало зарабатывающие курьеры могут уйти.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	Конкурент может начать ценовую войну; если её игнорировать, лояльность в этом районе упадёт навсегда.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Держи запас в кассе: приходят счета и налоги; если касса уйдёт в минус и не восстановится, ты обанкротишься.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	Банкротство — не конец: ты получаешь очки опыта и покупаешь постоянные значки в разделе «Опыт».
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Каждый понедельник появляется 6 целей; награда за выполненную цель сразу идёт в кассу.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Хранятся на этом компьютере. Больше настроек — в игре: Esc > Настройки.
 Otomatik	Авто
 Ekran ({0})	Экран ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	Город живёт: день и ночь, погода, трафик и городские события влияют на заказы и курьеров.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Первая цель: вовремя выплатить банковский кредит. Дальше — стать крупнейшей курьерской компанией в городе.
 ← Kayıtlar	← Сохранения
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · НОВАЯ ИГРА
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · НОВАЯ ИГРА
 Kurye Şirketini Kur	Основайте свою курьерскую компанию
 Geliştirici testi	Тест разработчика
 YENİ OYUNUN KAYIT YUVASI	СЛОТ СОХРАНЕНИЯ ДЛЯ НОВОЙ ИГРЫ

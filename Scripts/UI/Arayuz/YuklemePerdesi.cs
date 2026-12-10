@@ -10,7 +10,8 @@ namespace KuryeTycoon
     /// açılıştan sonraya kalan şehir işleri (geçici kutular, sokak donatıları: City3D.AcilisIlerleme) bitene kadar durur; bu sırada
     /// oyun saati durur ve şehir işleri karede çok daha fazla zaman alır (City3D.AcilisHizli). Perde kalkınca şehir dolu ve oyun akıcı.
     /// Binaların asıl modelleri (~70 sn) beklenmez: önceden olduğu gibi arka planda, ekrana yakın olanlardan başlayarak gelir.
-    /// Ayrı bir UIDocument (en üstte); oyun arayüzü yeniden kurulsa da yaşar. Görünüm: Kurye.uss "yukleme-*".
+    /// Ayrı bir UIDocument (en üstte); oyun arayüzü yeniden kurulsa da yaşar. Görünüm: Kurye.uss "yukleme-*"; u192: varsa ana menünün
+    /// arka planı (karartılmış) ve 3D "Order Please" logosu (AnaMenuGorselleri, AnaMenu.uss "yukleme-arka / -karart / -logo-resim").
     /// </summary>
     public class YuklemePerdesi : MonoBehaviour
     {
@@ -178,15 +179,38 @@ namespace KuryeTycoon
             kok.AddToClassList("yukleme-perde");
             kok.pickingMode = PickingMode.Position;   // perde açıkken tıklamalar alttaki ekrana gitmesin
             kokEl.Add(kok);
+            // u192: "Order Please" görselleri (ana menüdekiyle aynı; yoksa eski düz perde ve yazı logo)
+            var amStil = AnaMenuGorselleri.Stil;
+            if (amStil != null) kokEl.styleSheets.Add(amStil);
+            if (AnaMenuGorselleri.Arka != null)
+            {
+                var arka = new VisualElement { pickingMode = PickingMode.Ignore };
+                arka.AddToClassList("yukleme-arka");
+                arka.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Arka);
+                kok.Add(arka);
+                var karart = new VisualElement { pickingMode = PickingMode.Ignore };
+                karart.AddToClassList("yukleme-karart");
+                kok.Add(karart);
+            }
             var orta = new VisualElement();
             orta.AddToClassList("yukleme-orta");
             kok.Add(orta);
-            var ust = new Label("KURYE");
-            ust.AddToClassList("yukleme-logo-ust");
-            orta.Add(ust);
-            var logo = new Label("TYCOON");
-            logo.AddToClassList("yukleme-logo");
-            orta.Add(logo);
+            if (AnaMenuGorselleri.Logo != null)
+            {
+                var logoResim = new VisualElement { pickingMode = PickingMode.Ignore };
+                logoResim.AddToClassList("yukleme-logo-resim");
+                logoResim.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Logo);
+                orta.Add(logoResim);
+            }
+            else
+            {
+                var ust = new Label("ORDER");     // dil:yok (oyunun adı)
+                ust.AddToClassList("yukleme-logo-ust");
+                orta.Add(ust);
+                var logo = new Label("PLEASE!");  // dil:yok
+                logo.AddToClassList("yukleme-logo");
+                orta.Add(logo);
+            }
             var cubuk = new VisualElement();
             cubuk.AddToClassList("yukleme-cubuk");
             orta.Add(cubuk);

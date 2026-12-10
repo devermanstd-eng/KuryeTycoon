@@ -179,7 +179,7 @@ namespace KuryeTycoon
             // u97: yeni şirket ekranına kayıtlar ekranından gelinir; geri dönüş (Esc de döner: GameUI.OnGUI)
             U.Dugme(ust, Dil.L("← Kayıtlar"), () => AnaEkranaGec(AnaEkran.Kayitlar), "anamenu-geri");
             var basliklar = U.Gecirgen(ust, "kurulum-ust-yazilar");
-            U.Kalin(basliklar, Dil.L("KURYE TYCOON · YENİ OYUN"), "masa-etiket", "kurulum-ust-etiket");
+            U.Kalin(basliklar, Dil.L("ORDER PLEASE · YENİ OYUN"), "masa-etiket", "kurulum-ust-etiket");
             U.Kalin(basliklar, Dil.L("Kurye Şirketini Kur"), "kurulum-baslik");
             kurHikaye = U.Yazi(basliklar, "", "kurulum-hikaye");
             bool gelistirici = Application.isEditor || Debug.isDebugBuild;

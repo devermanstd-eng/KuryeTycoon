@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Gründe 
 Kayıtlar / Yeni oyun	Spielstände / Neues Spiel
 Çıkış	Beenden
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Erster Start: Stadtmodelle werden vorbereitet … {0:0} % (du kannst auch sofort starten)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · SPIELSTÄNDE
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · SPIELSTÄNDE
 Kayıtlı oyunlar	Gespeicherte Spiele
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Lade einen Spielstand oder gründe in einem leeren Slot eine neue Firma. Das Spiel speichert jede Nacht automatisch in diesem Slot.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · EINSTELLUNGEN
+ORDER PLEASE · AYARLAR	ORDER PLEASE · EINSTELLUNGEN
+SON OYUN	LETZTES SPIEL
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Sorge vor dem Mittags- (12:00–14:00) und Abendansturm (18:00–21:00) für genug Kuriere online: Wartende Bestellungen werden storniert.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Schlechtes Wetter bringt Bestellungen: Bei Regen steigen die Bestellungen, aber Kuriere werden langsamer.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	Eine stornierte Bestellung zählt als 1 Stern: Der Ruf ist die Kundenbewertung der letzten zwei Wochen.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Stellst du zu viele Kuriere ein, sinkt der Verdienst pro Auftrag; schlecht verdienende, müde Kuriere können kündigen.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	Ein Konkurrent kann einen Preiskampf beginnen; ignorierst du ihn, sinkt die Treue in diesem Viertel dauerhaft.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Halte eine Reserve in der Kasse: Rechnungen und Steuern kommen; fällt die Kasse ins Minus und erholt sich nicht, gehst du pleite.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	Eine Pleite ist nicht das Ende: Du bekommst Erfahrungspunkte und kaufst unter Erfahrung dauerhafte Abzeichen.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Jeden Montag kommen 6 Ziele; die Belohnung eines erfüllten Ziels landet sofort in deiner Kasse.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Auf diesem Computer gespeichert. Weitere Einstellungen findest du im Spiel unter Esc > Einstellungen.
 Otomatik	Automatisch
 Ekran ({0})	Bildschirm ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	Die Stadt lebt: Tag und Nacht, Wetter, Verkehr und Stadtevents beeinflussen Bestellungen und Kuriere.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Erstes Ziel: den Bankkredit pünktlich zurückzahlen. Danach: die größte Kurierfirma der Stadt werden.
 ← Kayıtlar	← Spielstände
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · NEUES SPIEL
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · NEUES SPIEL
 Kurye Şirketini Kur	Gründe deine Kurierfirma
 Geliştirici testi	Entwicklertest
 YENİ OYUNUN KAYIT YUVASI	SPEICHERSLOT FÜR DAS NEUE SPIEL

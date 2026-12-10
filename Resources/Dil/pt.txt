@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Crie sua
 Kayıtlar / Yeni oyun	Saves / Novo jogo
 Çıkış	Sair
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Primeira execução: preparando modelos da cidade… {0:0}% (você pode começar sem esperar)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · SAVES
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · SAVES
 Kayıtlı oyunlar	Jogos salvos
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Carregue um save ou crie uma nova empresa em um espaço vazio. O jogo se salva nesse espaço toda noite.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · CONFIGURAÇÕES
+ORDER PLEASE · AYARLAR	ORDER PLEASE · CONFIGURAÇÕES
+SON OYUN	ÚLTIMO JOGO
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Tenha entregadores suficientes online antes do pico do almoço (12:00–14:00) e da noite (18:00–21:00): pedidos que esperam são cancelados.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Tempo ruim traz pedidos: na chuva eles aumentam, mas os entregadores ficam mais lentos.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	Um pedido cancelado conta como 1 estrela: a reputação é a nota dos clientes das últimas duas semanas.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Contrate entregadores demais e o ganho por entrega cai; entregadores cansados e mal pagos podem sair.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	Um rival pode começar uma guerra de preços; se você ignorar, a fidelidade naquele bairro cai de vez.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Mantenha uma reserva no caixa: contas e impostos chegam; se o caixa ficar negativo e não se recuperar, você vai à falência.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	A falência não é o fim: você ganha pontos de experiência e compra insígnias permanentes em Experiência.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Toda segunda-feira chegam 6 metas; a recompensa de uma meta concluída entra na hora no seu caixa.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Salvo neste computador. Há mais configurações em Esc > Configurações durante o jogo.
 Otomatik	Automático
 Ekran ({0})	Tela ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	A cidade está viva: dia e noite, clima, trânsito e eventos da cidade afetam pedidos e entregadores.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Primeira meta: pagar o empréstimo do banco em dia. Depois: ser a maior empresa de entregas da cidade.
 ← Kayıtlar	← Saves
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · NOVO JOGO
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · NOVO JOGO
 Kurye Şirketini Kur	Funde sua empresa de entregas
 Geliştirici testi	Teste de desenvolvedor
 YENİ OYUNUN KAYIT YUVASI	ESPAÇO DE SAVE DO NOVO JOGO

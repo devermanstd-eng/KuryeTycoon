@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	나만�
 Kayıtlar / Yeni oyun	저장 / 새 게임
 Çıkış	종료
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	첫 실행: 도시 모델 준비 중… {0:0}%(기다리지 않고 시작해도 돼요)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · 저장
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · 저장
 Kayıtlı oyunlar	저장된 게임
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	저장 파일을 불러오거나 빈 슬롯에서 새 회사를 시작하세요. 게임은 매일 밤 해당 슬롯에 자동 저장돼요.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · 설정
+ORDER PLEASE · AYARLAR	ORDER PLEASE · 설정
+SON OYUN	최근 게임
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	점심(12:00–14:00)과 저녁(18:00–21:00) 피크 전에 충분한 라이더를 온라인으로 두세요. 기다린 주문은 취소됩니다.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	궂은 날씨는 주문을 부릅니다. 비가 오면 주문은 늘지만 라이더는 느려집니다.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	취소된 주문은 별 1개로 계산됩니다. 평판은 최근 2주간의 고객 평점입니다.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	라이더를 너무 많이 뽑으면 건당 수입이 줄어듭니다. 적게 벌고 지친 라이더는 그만둘 수 있습니다.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	경쟁사가 가격 전쟁을 시작할 수 있습니다. 무시하면 그 지역의 충성도가 영구히 떨어집니다.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	금고에 여유 자금을 두세요. 청구서와 세금이 옵니다. 금고가 마이너스로 떨어져 회복하지 못하면 파산합니다.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	파산이 끝이 아닙니다. 경험치를 얻고 경험치 메뉴에서 영구 배지를 살 수 있습니다.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	매주 월요일 6개의 목표가 나옵니다. 달성한 목표의 보상은 바로 금고에 들어옵니다.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	이 컴퓨터에 저장돼요. 게임 중 Esc > 설정에 더 많은 설정이 있어요.
 Otomatik	자동
 Ekran ({0})	화면({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	도시는 살아 있어요: 낮과 밤, 날씨, 교통, 도시 이벤트가 주문과 라이더에 영향을 줘요.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	첫 목표: 은행 대출을 제때 갚기. 그다음: 도시 최대의 배달 회사 되기.
 ← Kayıtlar	← 저장
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · 새 게임
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · 새 게임
 Kurye Şirketini Kur	배달 회사 설립
 Geliştirici testi	개발자 테스트
 YENİ OYUNUN KAYIT YUVASI	새 게임 저장 슬롯
