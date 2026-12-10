@@ -51,7 +51,7 @@ namespace KuryeTycoon
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, Icons.Kind.Star, Color.white, 20f);   // elle çizilmiş renkli simge
-            var zemin = V2Zemin(k.kok, 20f);   // HUD v2: krem zemin, kenar bildirimin renginde
+            var zemin = V2Zemin(k.kok, V2YayKart);   // HUD v2: krem zemin, kenar bildirimin renginde
             k.kenar = zemin.kenar;
             k.yuz = zemin.yuz;
             // HUD v2 (u112): düz simge yerine 3B simge, kartın sol kenarından biraz taşar
@@ -270,7 +270,7 @@ namespace KuryeTycoon
             rehberTiklaYazi = U.Kalin(rehberTikla, Dil.L("← Tıkla"), "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
-            V2Zemin(rehberKart, 26f);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
+            V2Zemin(rehberKart, V2YayPanel);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
             rehberResim = U.Gecirgen(rehberKart, "rehber-resim");     // u101: maskot tilki (adımın görseli yoksa gizli)
             var ust = U.Gecirgen(rehberKart, "satir");
             ust.style.alignItems = Align.FlexStart;
