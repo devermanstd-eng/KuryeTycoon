@@ -6752,3 +6752,10 @@ KDV	消費税
 Afiyet olsun!	ごゆっくりどうぞ！
 Ana menüde hareketli 3D sahne	メインメニューで動く3Dシーン
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	オフのとき、またはグラフィック品質が「低」のときは、メインメニューに静止画が表示されます。
+Hedef	目標
+Vergi No	登録番号
+Fatura No	請求書番号
+Tarih	日付
+Son ödeme	支払期限
+Birim fiyat	単価
+Teşekkür ederiz!	ありがとうございました！

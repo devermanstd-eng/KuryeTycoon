@@ -586,12 +586,23 @@ namespace KuryeTycoon
                 case "hazir": return Dil.L("Hazır");
                 case "hazirlaniyor": return Dil.L("Hazırlanıyor");
                 case "teslim": return Dil.L("Teslim et");
+                case "bugun": return Dil.L("Bugün");
+                case "hedef": return Dil.L("Hedef");
+                case "teslimat": return Dil.L("Teslimat");
                 case "tel_km1": return (1.4).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
                 case "tel_km2": return (2.1).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
                 // fatura (alıcı: oyuncunun şirketi)
                 case "hizmet": return Dil.L("Kurye ve teslimat hizmetleri");
                 case "fatura": return Dil.L("FATURA");
                 case "tarih": return tarih.ToString("d", Dil.Kultur);   // dil:yok
+                case "vade": return tarih.AddDays(14).ToString("d", Dil.Kultur);   // dil:yok
+                case "vergi_no": return Dil.L("Vergi No") + ": 482 019 3371";
+                case "fatura_no": return Dil.L("Fatura No");
+                case "tarih_etiket": return Dil.L("Tarih");
+                case "son_odeme": return Dil.L("Son ödeme");
+                case "birim": return Dil.L("Birim fiyat");
+                case "odeme": return Dil.L("Ödeme") + ":";
+                case "tesekkur": return Dil.L("Teşekkür ederiz!");
                 case "alici": return Dil.L("Alıcı");
                 case "sirket": return string.IsNullOrWhiteSpace(companyName) ? Dil.L("Swift Courier") : companyName.Trim();
                 case "aciklama": return Dil.L("Açıklama");

@@ -6752,3 +6752,10 @@ KDV	Imposto
 Afiyet olsun!	Bom apetite!
 Ana menüde hareketli 3D sahne	Cena 3D animada no menu principal
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Quando desativada ou com qualidade gráfica Baixa, o menu principal mostra uma imagem estática.
+Hedef	Meta
+Vergi No	CNPJ
+Fatura No	N.º da fatura
+Tarih	Data
+Son ödeme	Vencimento
+Birim fiyat	Preço unitário
+Teşekkür ederiz!	Obrigado!

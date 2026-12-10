@@ -6752,3 +6752,10 @@ KDV	НДС
 Afiyet olsun!	Приятного аппетита!
 Ana menüde hareketli 3D sahne	Анимированная 3D-сцена в главном меню
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Если выключено или качество графики низкое, в главном меню показывается статичное изображение.
+Hedef	Цель
+Vergi No	ИНН
+Fatura No	Счёт №
+Tarih	Дата
+Son ödeme	Срок оплаты
+Birim fiyat	Цена за ед.
+Teşekkür ederiz!	Спасибо!

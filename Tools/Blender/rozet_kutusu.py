@@ -40,6 +40,10 @@ Cekmece bolmeleri: yerlesim.json > nesneler x'leri cekmecenin ic genisligine esi
 u199 (dil): telefon ekrani, fatura ve fisteki yazilar render'da yok; yerleri yazilar.json'a yazilir (sahne.png ile birlikte),
 Unity oyunun diliyle bindirir (yaz(), yazilari_kaydet()). Esyalar uc pencere boyuna gore yeniden yerlesti (masa_ciz):
 fis fincanin altinda, fatura kucuk ve dikey, kalem ve paralar ayri; bakir para ve kahve lekesi kalkti.
+
+u202: telefon ekraninda grafikler (cubuk, halka, cizgi); fatura yatay ve gercek fatura duzeninde (firma blogu, no / tarih
+kutusu, ince cizgili tablo, toplamlar, IBAN satiri, dipnot, QR benzeri kod, duzensiz kenarli islak muhur); bozuk paralarin
+yaninda uc banknot (oyunun kendi tasarimi, guilloche benzeri procedural desen); kalemin ucu ince ve sivri.
 """
 import os, random
 
@@ -1508,23 +1512,6 @@ def ms_kupa():
     chain(pts, 0.052, sr)
 
 
-def ms_kalem():
-    """Kullanilmis kursun kalem (14 cm, 7 mm alti koseli): sari cilali govde, acilmis ahsap uc ve grafit, sikilmis
-    aluminyum yuksuk ve silgi; govdede altin yaldizli marka yazisi. Bir duz yuzu masada, ucu yerel +x'te."""
-    L, R = 1.45, 0.056   # u199: 1.75 -> 1.45 (faturanin saginda dik durur; kucuk pencerede kartla dugme arasina sigar)
-    zc = R * 0.866
-    prism(cokgen(R, 6, 0.0), L, plastik('#F2B705', 0.3, 0.7), loc=(0.0, 0.0, zc), rot=(0, 0, math.pi / 2), bevel=0.005)
-    cyl(R * 0.93, 0.28, ahsap('#C89A6A', '#E3C29A', 0.6, 'X', 6.0, 0.0), (L / 2 + 0.14, 0, zc), axis='X', r2=0.02, bevel=0.0, segs=24)
-    cyl(0.021, 0.06, metal('#3B3B40', 0.45, None, 0.0), (L / 2 + 0.31, 0, zc), axis='X', r2=0.003, bevel=0.0, segs=16)
-    al = metal('#C9CDD3', 0.3, 'X', 0.5)
-    cyl(R * 1.02, 0.17, al, (-L / 2 - 0.085, 0, zc), axis='X', bevel=0.008, segs=32)
-    for dx in (-0.04, 0.04):
-        torus(R * 1.02, 0.008, al, (-L / 2 - 0.085 + dx, 0, zc), axis='X', seg=32, rseg=8)
-    cyl(R * 0.96, 0.15, plastik('#E58A86', 0.75), (-L / 2 - 0.17 - 0.07, 0, zc), axis='X', bevel=0.035, segs=32)
-    # ust duz yuzde yaldizli yazi (alti kosenin ust yuzu z = 2 * zc)
-    yazi("ORDER PLEASE  HB 2", 0.042, metal('#D9B45A', 0.35, None, 0.0), -0.45, 0.0, 2 * zc + 0.0008, 'LEFT', True)
-
-
 def bozuk_para(r, t, dis, ic=None, rakam="1"):
     """Gercek oranli bozuk para (alt yuzu z = 0): tirtilli kenar, yuzde kalkik kenar halkasi, kabartma rakam ve yildiz
     yayi; ic verilirse cift metalli (ortasi ayri metal). dis / ic: (renk, puruz). Fircalama para ekseni cevresinde."""
@@ -1595,12 +1582,62 @@ def yazilari_kaydet(S):
     log("yazildi", yol, "(%d yazi)" % len(YAZILAR))
 
 
+def duz_kareler(dortgenler, mat, z, name="Kareler"):
+    """Tek mesh'te cok sayida duz dikdortgen (QR kodu, barkod): dortgenler = [(x0, y0, x1, y1), ...], XY duzleminde, z'de."""
+    bm = bmesh.new()
+    for x0, y0, x1, y1 in dortgenler:
+        bm.faces.new([bm.verts.new(p) for p in ((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z))])   # +z'ye bakar
+    return duz(finish(bm, name, mat, (0, 0, 0), (0, 0, 0), 0.0))
+
+
+def qr_kareleri(cx, cy, boy, n=21, tohum=7):
+    """QR koduna benzeyen kare deseni (uc kosede bulucu kareler, gerisi rastgele; gercek bir kod degil)."""
+    rng = random.Random(tohum)
+    m = boy / n
+    dolu = [[rng.random() < 0.48 for _ in range(n)] for _ in range(n)]
+    for bx, by in ((0, 0), (n - 7, 0), (0, n - 7)):
+        for i in range(-1, 8):
+            for j in range(-1, 8):
+                x, y = bx + i, by + j
+                if 0 <= x < n and 0 <= y < n:
+                    kenar = i in (0, 6) or j in (0, 6)
+                    dolu[y][x] = 0 <= i <= 6 and 0 <= j <= 6 and (kenar or (2 <= i <= 4 and 2 <= j <= 4))
+    out = []
+    for y in range(n):
+        for x in range(n):
+            if dolu[y][x]:
+                x0, y0 = cx - boy / 2 + x * m, cy + boy / 2 - (y + 1) * m
+                out.append((x0, y0, x0 + m * 1.02, y0 + m * 1.02))
+    return out
+
+
+def ms_kalem():
+    """Kullanilmis kursun kalem (7 mm alti koseli): sari cilali govde, bicakla / kalemtirasla acilmis uzun ahsap koni
+    (yontma yuzeyleri duz golgeli), sivri grafit uc, sikilmis aluminyum yuksuk ve silgi; govdede yaldizli marka yazisi.
+    Bir duz yuzu masada, ucu yerel +x'te. u202: uc tombikti (koni kisa ve kalin, grafit kutuk): koni boyu capin ~3.5 kati,
+    govdenin duz yuzleriyle ayni kalinlikta baslar (alti kosenin koseleri ince bir disli gibi kalir), grafit ince ve sivri."""
+    L, R = 1.45, 0.056
+    zc = R * 0.866
+    prism(cokgen(R, 6, 0.0), L, plastik('#F2B705', 0.3, 0.7), loc=(0.0, 0.0, zc), rot=(0, 0, math.pi / 2), bevel=0.004)
+    kb, gb = 0.36, 0.105                              # ahsap koni boyu, acikta kalan grafit
+    rk, rg = R * 0.885, 0.0165                        # koni tabani (duz yuzlerin hemen ustu), grafit tabani
+    duz(cyl(rk, kb, ahsap('#C79563', '#E6C8A0', 0.62, 'X', 7.0, 0.0), (L / 2 + kb / 2 - 0.002, 0, zc), axis='X', r2=rg, bevel=0.0, segs=11), 20.0)
+    cyl(rg, gb, metal('#34353A', 0.38, None, 0.0), (L / 2 + kb + gb / 2 - 0.004, 0, zc), axis='X', r2=0.0018, bevel=0.0, segs=20)
+    al = metal('#C9CDD3', 0.3, 'X', 0.5)
+    cyl(R * 1.02, 0.17, al, (-L / 2 - 0.085, 0, zc), axis='X', bevel=0.008, segs=32)
+    for dx in (-0.04, 0.04):
+        torus(R * 1.02, 0.008, al, (-L / 2 - 0.085 + dx, 0, zc), axis='X', seg=32, rseg=8)
+    cyl(R * 0.96, 0.15, plastik('#E58A86', 0.75), (-L / 2 - 0.17 - 0.07, 0, zc), axis='X', bevel=0.035, segs=32)
+    yazi("ORDER PLEASE  HB 2", 0.042, metal('#D9B45A', 0.35, None, 0.0), -0.45, 0.0, 2 * zc + 0.0008, 'LEFT', True)
+
+
 def ms_telefon():
     """Akilli telefon (7.2 x 15 x 0.8 cm), yuzu yukari. Saten aluminyum cerceve ve yan dugmeler, siyah cam on yuz, on
-    kamera deligi. Yanan ekranda kurye uygulamasi: durum cubugu, turuncu baslik, harita onizlemesi (yollar, park, turuncu
-    rota, kurye noktasi, teslimat ignesi), iki siparis karti, yesil "Teslim et" dugmesi, alt gezinme cubugu. Ekran ogeleri
-    piksel() ile kendi isigiyla yanar; en ustte capraz cam yansimasi (cam_parlama).
-    u199: yazilar render'da yok, Unity bindirir (yaz()); ogeler buyutuldu (eski ekranda yazilar 1456x680'de 4-6 px'ti)."""
+    kamera deligi. Yanan ekranda kurye uygulamasi; ekran ogeleri piksel() ile kendi isigiyla yanar, en ustte capraz cam
+    yansimasi (cam_parlama). Yazilar render'da yok, Unity bindirir (yaz()).
+    u202: ekranda grafikler (geometri, dilden bagimsiz): harita onizlemesi, "Bugun" kazanc karosu (7 gunluk cubuk grafik,
+    bugun turuncu), "Hedef" karosu (halka grafik, %72), "Teslimat" karosu (cizgi grafik: alti dolgulu, son nokta
+    isaretli), bir siparis karti ve yesil "Teslim et" dugmesi."""
     W, H, T = 1.10, 2.30, 0.12
     al = metal('#AEB3BB', 0.30, 'X', 0.5)
     duz_levha(W, H, 0.17, T, al, (0, 0, 0), bevel=0.035)
@@ -1620,10 +1657,14 @@ def ms_telefon():
     def nokta_ek(r, renk, x, y, kat):
         return ek(2 * r, 2 * r, r, renk, x, y, kat)
 
+    def sekil(pts, renk, kat):
+        """Serbest cokgen (ekran koordinatinda x, y). prism XZ'de cizer ve yatirilinca y isaret degistirir: -y verilir."""
+        return duz(prism([(px, -py) for px, py in pts], DK, piksel(renk), loc=(0, 0, z0 + kat * DK + DK / 2), rot=(math.pi / 2, 0, 0), bevel=0.0))
+
     def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0):
         yaz(kod, boy, renk, x, y, zy, hiza, kalin, 0.0, metin, 1.0, en)
 
-    TUR, BEYAZ, KOYU, GRI = '#E8731C', '#FFFFFF', '#20232B', '#6E7480'
+    TUR, BEYAZ, KOYU, GRI, YESIL = '#E8731C', '#FFFFFF', '#20232B', '#6E7480', '#2FA24E'
     # baslik (ekranin tamami turuncu; govde sayfasi ustune biner) ve durum cubugu
     ek(ew, eh, 0.105, TUR, 0, 0, 0)
     yz("", 0.055, BEYAZ, -0.42, ust - 0.068, 'LEFT', True, "9:41")
@@ -1635,50 +1676,89 @@ def ms_telefon():
     # govde sayfasi
     gy = ust - 0.32
     ek(ew, eh - 0.32, 0.105, '#F3EFE8', 0, -0.16, 1)
+    hw = ew - 0.10                                 # icerik eni (0.89)
     # harita onizlemesi
-    hw, hh = ew - 0.10, 0.44
-    hy = gy - 0.05 - hh / 2
+    hh = 0.30
+    hy = gy - 0.045 - hh / 2
     ek(hw, hh, 0.045, '#DCE5D4', 0, hy, 2)
-    ek(0.26, 0.15, 0.03, '#BBD7AA', 0.27, hy + 0.115, 3)                    # park
-    ek(0.20, 0.12, 0.02, '#CBD3C6', -0.30, hy + 0.125, 3)                   # yapi adasi
-    ek(0.22, 0.10, 0.02, '#CBD3C6', -0.02, hy - 0.145, 3)
-    ek(hw, 0.036, 0.004, BEYAZ, 0, hy - 0.06, 4)                            # yollar
-    ek(0.036, hh, 0.004, BEYAZ, -0.18, hy, 4)
-    ek(0.036, hh, 0.004, BEYAZ, 0.12, hy, 4)
-    ek(0.78, 0.028, 0.004, BEYAZ, 0.02, hy + 0.04, 4, rz=0.25)
-    ek(0.44, 0.026, 0.013, TUR, -0.10, hy - 0.06, 5)                        # rota
-    ek(0.026, 0.175, 0.013, TUR, 0.12, hy + 0.0275, 5)
-    nokta_ek(0.048, BEYAZ, -0.32, hy - 0.06, 6)                             # kurye
-    nokta_ek(0.034, '#2F6FD6', -0.32, hy - 0.06, 7)
-    nokta_ek(0.046, '#D8342A', 0.12, hy + 0.115, 6)                         # teslimat ignesi
-    nokta_ek(0.017, BEYAZ, 0.12, hy + 0.115, 7)
-    # siparisler
-    ly = hy - hh / 2 - 0.08
-    yz("aktif", 0.062, KOYU, -0.445, ly, 'LEFT', True, en=0.86)
-    kartlar = (("Burger Queen", "tel_km1", "€8.4", "B", TUR, "hazir", 0.34, '#DDF2E2', '#1F7A3A'),
-               ("Pizza Hat", "tel_km2", "€6.9", "P", '#7B4BD8', "hazirlaniyor", 0.52, '#FFE9CF', '#A2561A'))
-    cy = ly
-    for i, (ad, km, ucret, harf, renk, durum, cw, cip, cip_yazi) in enumerate(kartlar):
-        cy = ly - 0.08 - 0.18 - i * 0.40
-        ek(hw + 0.012, 0.36 + 0.012, 0.05, '#D9D3C7', 0, cy - 0.006, 2)     # kart golgesi
-        ek(hw, 0.36, 0.045, BEYAZ, 0, cy, 3)
-        nokta_ek(0.080, renk, -0.33, cy + 0.045, 4)
-        yz("", 0.090, BEYAZ, -0.33, cy + 0.045, 'CENTER', True, harf)
-        yz("", 0.066, KOYU, -0.225, cy + 0.090, 'LEFT', True, ad, en=0.38)
-        yz(km, 0.050, GRI, -0.225, cy + 0.010, 'LEFT')
-        ek(cw, 0.072, 0.036, cip, -0.41 + cw / 2, cy - 0.105, 4)
-        yz(durum, 0.044, cip_yazi, -0.41 + cw / 2, cy - 0.105, 'CENTER', True, en=cw - 0.06)
-        yz("", 0.066, KOYU, 0.405, cy + 0.090, 'RIGHT', True, ucret)
-    # "Teslim et" dugmesi
-    by = cy - 0.18 - 0.05 - 0.095
-    ek(hw, 0.19, 0.095, '#2FA24E', 0, by, 3)
-    yz("teslim", 0.085, BEYAZ, 0, by, 'CENTER', True, en=hw - 0.10)
-    # alt gezinme cubugu ve ana ekran cizgisi
-    ny = (by - 0.095 + (-ust)) / 2 + 0.025
-    ek(0.07, 0.07, 0.02, TUR, -0.30, ny, 3)
-    nokta_ek(0.033, '#B8BCC6', 0.0, ny, 3)
-    nokta_ek(0.033, '#B8BCC6', 0.30, ny, 3)
-    ek(0.30, 0.016, 0.008, KOYU, 0, -ust + 0.035, 3)
+    ek(0.24, 0.10, 0.025, '#BBD7AA', 0.28, hy + 0.085, 3)                   # park
+    ek(0.20, 0.09, 0.02, '#CBD3C6', -0.30, hy + 0.09, 3)                    # yapi adasi
+    ek(0.22, 0.07, 0.02, '#CBD3C6', -0.02, hy - 0.105, 3)
+    ek(hw, 0.032, 0.004, BEYAZ, 0, hy - 0.04, 4)                            # yollar
+    ek(0.032, hh, 0.004, BEYAZ, -0.18, hy, 4)
+    ek(0.032, hh, 0.004, BEYAZ, 0.12, hy, 4)
+    ek(0.44, 0.024, 0.012, TUR, -0.10, hy - 0.04, 5)                        # rota
+    ek(0.024, 0.125, 0.012, TUR, 0.12, hy + 0.0105, 5)
+    nokta_ek(0.044, BEYAZ, -0.32, hy - 0.04, 6)                             # kurye
+    nokta_ek(0.031, '#2F6FD6', -0.32, hy - 0.04, 7)
+    nokta_ek(0.042, '#D8342A', 0.12, hy + 0.075, 6)                         # teslimat ignesi
+    nokta_ek(0.016, BEYAZ, 0.12, hy + 0.075, 7)
+
+    def karo(w, h, x, y):
+        ek(w + 0.012, h + 0.012, 0.045, '#D9D3C7', x, y - 0.006, 2)        # golge
+        ek(w, h, 0.04, BEYAZ, x, y, 3)
+
+    # iki karo: solda bugunun kazanci (cubuk grafik), sagda hedef halkasi
+    kh = 0.44
+    ky = hy - hh / 2 - 0.045 - kh / 2
+    kw = (hw - 0.04) / 2
+    xs, xg = -hw / 2 + kw / 2, hw / 2 - kw / 2
+    karo(kw, kh, xs, ky)
+    yz("bugun", 0.044, GRI, xs - kw / 2 + 0.035, ky + kh / 2 - 0.055, 'LEFT', False, en=kw - 0.07)
+    yz("", 0.072, KOYU, xs - kw / 2 + 0.035, ky + kh / 2 - 0.135, 'LEFT', True, "€86.4")
+    taban = ky - kh / 2 + 0.045
+    for i, deger in enumerate((0.42, 0.55, 0.38, 0.70, 0.62, 0.84, 1.0)):
+        bh = 0.20 * deger
+        ek(0.036, bh, 0.012, TUR if i == 6 else '#F3C9A6', xs - kw / 2 + 0.058 + i * 0.0525, taban + bh / 2, 4)
+    ek(kw - 0.07, 0.004, 0.002, '#E2DDD2', xs, taban - 0.004, 4)
+    karo(kw, kh, xg, ky)
+    yz("hedef", 0.044, GRI, xg - kw / 2 + 0.035, ky + kh / 2 - 0.055, 'LEFT', False, en=kw - 0.07)
+    hx_, hy_ = xg, ky - 0.045
+    r0, r1, oran = 0.135, 0.098, 0.72
+
+    def yay(a0, a1, n=48):   # saat 12'den saat yonunde a0..a1 (0-1) halka dilimi
+        dis_ = [(hx_ + r0 * math.sin(2 * math.pi * (a0 + (a1 - a0) * i / n)), hy_ + r0 * math.cos(2 * math.pi * (a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        ic_ = [(hx_ + r1 * math.sin(2 * math.pi * (a0 + (a1 - a0) * i / n)), hy_ + r1 * math.cos(2 * math.pi * (a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        return dis_ + ic_[::-1]
+
+    duz(ring_prism(daire(r0, 72), daire(r1, 72), DK, piksel('#E7E2D8'), loc=(hx_, hy_, z0 + 4 * DK + DK / 2), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    sekil(yay(0.0, oran), YESIL, 5)
+    for a in (0.0, oran):                                                   # yuvarlak uclar
+        rm = (r0 + r1) / 2
+        nokta_ek((r0 - r1) / 2, YESIL, hx_ + rm * math.sin(2 * math.pi * a), hy_ + rm * math.cos(2 * math.pi * a), 5)
+    yz("", 0.060, KOYU, hx_, hy_, 'CENTER', True, "%72")
+    # genis karo: teslimat sayisi ve cizgi grafik
+    th = 0.26
+    ty = ky - kh / 2 - 0.045 - th / 2
+    karo(hw, th, 0, ty)
+    yz("teslimat", 0.044, GRI, -hw / 2 + 0.035, ty + 0.060, 'LEFT', False, en=0.34)
+    yz("", 0.080, KOYU, -hw / 2 + 0.035, ty - 0.040, 'LEFT', True, "23")
+    gx0, gx1, gy0, gy1 = -0.06, hw / 2 - 0.05, ty - th / 2 + 0.045, ty + th / 2 - 0.045
+    veri = (0.30, 0.42, 0.36, 0.55, 0.48, 0.66, 0.60, 0.82, 0.74, 1.0)
+    P = [(gx0 + (gx1 - gx0) * i / (len(veri) - 1), gy0 + (gy1 - gy0) * d) for i, d in enumerate(veri)]
+    sekil(P + [(gx1, gy0 - 0.012), (gx0, gy0 - 0.012)], '#DDEBFA', 4)       # cizginin alti
+    for (ax, ay), (bx, by_) in zip(P, P[1:]):
+        uz = math.hypot(bx - ax, by_ - ay)
+        ek(uz + 0.014, 0.016, 0.008, '#2F6FD6', (ax + bx) / 2, (ay + by_) / 2, 5, rz=math.atan2(by_ - ay, bx - ax))
+    nokta_ek(0.026, BEYAZ, P[-1][0], P[-1][1], 6)
+    nokta_ek(0.017, '#2F6FD6', P[-1][0], P[-1][1], 7)
+    # siparis karti
+    ch = 0.30
+    cy = ty - th / 2 - 0.045 - ch / 2
+    karo(hw, ch, 0, cy)
+    nokta_ek(0.075, TUR, -0.335, cy + 0.03, 4)
+    yz("", 0.085, BEYAZ, -0.335, cy + 0.03, 'CENTER', True, "B")
+    yz("", 0.062, KOYU, -0.235, cy + 0.070, 'LEFT', True, "Burger Queen", en=0.38)
+    yz("tel_km1", 0.046, GRI, -0.235, cy - 0.005, 'LEFT')
+    cw = 0.34
+    ek(cw, 0.064, 0.032, '#DDF2E2', 0.405 - cw / 2, cy - 0.085, 4)
+    yz("hazir", 0.040, '#1F7A3A', 0.405 - cw / 2, cy - 0.085, 'CENTER', True, en=cw - 0.06)
+    yz("", 0.062, KOYU, 0.405, cy + 0.070, 'RIGHT', True, "€8.4")
+    # "Teslim et" dugmesi ve ana ekran cizgisi
+    by = cy - ch / 2 - 0.045 - 0.09
+    ek(hw, 0.18, 0.09, YESIL, 0, by, 3)
+    yz("teslim", 0.082, BEYAZ, 0, by, 'CENTER', True, en=hw - 0.10)
+    ek(0.30, 0.016, 0.008, KOYU, 0, -ust + 0.032, 3)
     # on kamera deligi ve cam yansimasi
     sph(0.024, ekran('#000000'), (0, ust - 0.068, zy + DK), scale=(1, 1, 0.05))
     if AYAR['cam_parlama'] > 0:
@@ -1686,70 +1766,203 @@ def ms_telefon():
 
 
 def ms_fatura():
-    """Fatura (9.8 x 13 cm, dikey): lifli kagit, ortasinda kat izi (hafif sirt), sag alt kosesi kivrik. Basili olanlar:
-    logo karesi, cizgiler, tablo basligi ve TOPLAM seridi, islak murekkepli cift halkali muhur. u199: yazilarin hepsi
-    (FATURA, alici = oyuncunun sirketi, kalemler, toplamlar, muhurdeki ODENDI) Unity'den, oyunun diliyle (yaz()).
-    Kagit duz yatar (yazilar tam otursun); u196'daki yatay A5 "Nasil calisir?" kartina cok yakindi, kalem ve paralar
-    ustune yigiliyordu: kuculdu, kalem ve paralar ayri duruyor (masa_ciz)."""
-    KW, KH = 1.5, 2.0
-    kg = kagit('#F3EEE2')
-    koyu, acik = baski('#23262E'), baski('#E3DDCF')
+    """Fatura (13 x 9.4 cm, yatay; ustundeki banknotlarin ucuna binebilsin diye masadan 0.8 mm yukarida). Lifli kagit,
+    uce katlanmis mektup gibi iki kat izi (hafif sirt), sag ust kosesi kivrik. Gercek fatura duzeni: solda firma blogu
+    (logo, ad, hizmet, iletisim, vergi no), sagda FATURA ve no / tarih / son odeme kutusu, alici blogu, ince cizgili
+    tablo (gri zeminli baslik; aciklama, adet, birim fiyat, tutar), saga hizali ara toplam / KDV / TOPLAM seridi, altta
+    odeme satiri (IBAN), dipnot ve QR benzeri kod; sol altta egik, yarim saydam, kenari duzensiz islak muhur.
+    Basili sekiller render'da, yazilarin hepsi Unity'den oyunun diliyle (yaz()); murekkep koyu, kontrast yuksek.
+    u202: dikey kucuk faturada satirlar soluk ve okunmuyordu; yatay duzende harfler ~1.4 kat buyuk."""
+    KW, KH = 2.0, 1.45
+    kg = kagit('#F6F1E6')
+    koyu, acik, ince = baski('#17191E'), baski('#E2DCCD'), baski('#B9B2A2')
     tur = baski('#E8731C', 0.6)
-    kirmizi = baski('#B3261E', 0.7, 0.92, 0.55, 22.0)
-    KOYU, GRI, KIRMIZI, BEYAZ = '#23262E', '#6E7078', '#B3261E', '#FFFFFF'
-    zk = 0.004                                    # kagidin masadan yuksekligi
+    kirmizi = baski('#B3261E', 0.7, 0.86, 0.60, 26.0)
+    leke = baski('#B3261E', 0.8, 0.10, 0.80, 9.0)
+    KOYU, GRI, KIRMIZI, BEYAZ = '#17191E', '#4C4F58', '#B3261E', '#FFFFFF'
+    zk = 0.012
     zy = zk + 0.0015
 
-    def bicim(x, y):   # kat izi (y = 0'da 0.7 mm sirt) ve sag alt kosede kivrim (0.25 x 0.20; baski yok)
-        s = min(1.0, max(0.0, (x - 0.50) / 0.25))
-        t = min(1.0, max(0.0, (-y - 0.80) / 0.20))
-        return zk + 0.011 * math.exp(-(y / 0.035) ** 2) + 0.08 * (s * t) ** 1.6
+    def bicim(x, y):   # iki kat izi (y = +-KH/6) ve sag ust kosede kivrim (0.15 x 0.12; baski yok)
+        s = min(1.0, max(0.0, (x - 0.85) / 0.15))
+        t = min(1.0, max(0.0, (y - 0.605) / 0.12))
+        return zk + 0.010 * (math.exp(-((y - KH / 6) / 0.03) ** 2) + math.exp(-((y + KH / 6) / 0.03) ** 2)) + 0.05 * (s * t) ** 1.6
 
-    _yukari_bak(kagit_yuzey(KW, KH, kg, bicim, 30, 80))
+    _yukari_bak(kagit_yuzey(KW, KH, kg, bicim, 40, 72))
 
     def cizgi(w, h, mat, x, y, dz=0.0, r=None):
         if r:
             return duz(prism(yuvarlak_dikdortgen(w, h, r), 0.0006, mat, loc=(x, y, zy - 0.0006 + dz), rot=(math.pi / 2, 0, 0), bevel=0.0))
         return duz(box((w, h, 0.0006), mat, (x, y, zy - 0.0006 + dz), bevel=0.0))
 
-    def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0, rz=0.0, alfa=0.9):
+    def yz(kod, boy, renk, x, y, hiza='LEFT', kalin=False, metin="", en=0.0, rz=0.0, alfa=1.0):
         yaz(kod, boy, renk, x, y, zy, hiza, kalin, rz, metin, alfa, en)
 
-    sol, sag = -0.65, 0.65
-    cizgi(0.20, 0.20, tur, -0.55, 0.82, r=0.04)
-    yz("", 0.095, BEYAZ, -0.55, 0.82, 'CENTER', True, "OP", alfa=1.0)
-    yz("", 0.095, KOYU, -0.41, 0.850, 'LEFT', True, "Order Please")
-    yz("hizmet", 0.040, GRI, -0.41, 0.768, en=1.05)
-    yz("fatura", 0.150, KOYU, sol, 0.600, 'LEFT', True, en=0.78)
-    yz("", 0.046, GRI, sag, 0.635, 'RIGHT', False, "#2026-0417")
-    yz("tarih", 0.046, GRI, sag, 0.570, 'RIGHT')
-    cizgi(sag - sol, 0.006, koyu, 0.0, 0.490)
-    yz("alici", 0.038, GRI, sol, 0.430, en=0.6)
-    yz("sirket", 0.060, KOYU, sol, 0.360, 'LEFT', True, en=1.28)
-    cizgi(sag - sol + 0.05, 0.085, acik, 0.0, 0.220)
-    yz("aciklama", 0.042, KOYU, sol, 0.220, 'LEFT', True, en=0.62)
-    yz("adet", 0.042, KOYU, 0.22, 0.220, 'CENTER', True, en=0.26)
-    yz("tutar", 0.042, KOYU, sag, 0.220, 'RIGHT', True, en=0.28)
-    for i, (kod, adet, tutar) in enumerate((("kalem_kira", "1", "€650"), ("kalem_maas", "4", "€1920"),
-                                            ("kalem_komisyon", "1", "€312.4"), ("kalem_vergi", "1", "€246.1"))):
-        y = 0.110 - i * 0.100
-        yz(kod, 0.044, KOYU, sol, y, en=0.72)
-        yz("", 0.044, GRI, 0.22, y, 'CENTER', False, adet)
-        yz("", 0.044, KOYU, sag, y, 'RIGHT', False, tutar)
-        cizgi(sag - sol, 0.003, acik, 0.0, y - 0.050)
-    yz("ara_toplam", 0.040, GRI, -0.02, -0.340, en=0.36)
-    yz("", 0.040, KOYU, sag, -0.340, 'RIGHT', False, "€3128.5")
-    yz("kdv", 0.040, GRI, -0.02, -0.415, en=0.36)
-    yz("", 0.040, KOYU, sag, -0.415, 'RIGHT', False, "€625.7")
-    cizgi(sag + 0.06 + 0.04, 0.100, koyu, (sag + 0.04 - 0.06) / 2, -0.520)
-    yz("toplam", 0.050, BEYAZ, -0.02, -0.520, 'LEFT', True, en=0.30, alfa=1.0)
-    yz("", 0.052, BEYAZ, sag, -0.520, 'RIGHT', True, "€3754.2", alfa=1.0)
-    # islak muhur: cift halka (render'da), ortasinda ODENDI ve tarih (Unity, egik)
-    mx, my, mr = -0.36, -0.700, 0.21
-    for r0, r1 in ((0.250, 0.230), (0.208, 0.202)):
-        duz(ring_prism(daire(r0, 72), daire(r1, 72), 0.0006, kirmizi, loc=(mx, my, zy), rot=(math.pi / 2, 0, 0), bevel=0.0))
-    yz("odendi", 0.092, KIRMIZI, mx - 0.006, my + 0.028, 'CENTER', True, en=0.36, rz=mr, alfa=0.82)
-    yz("tarih", 0.036, KIRMIZI, mx + 0.012, my - 0.058, 'CENTER', True, rz=mr, alfa=0.82)
+    sol, sag = -0.90, 0.90
+    # firma blogu
+    cizgi(0.21, 0.21, tur, sol + 0.105, 0.575, r=0.04)
+    yz("", 0.100, BEYAZ, sol + 0.105, 0.575, 'CENTER', True, "OP")
+    yz("", 0.088, KOYU, sol + 0.26, 0.625, 'LEFT', True, "Order Please")
+    yz("hizmet", 0.040, GRI, sol + 0.26, 0.553, en=0.78)
+    yz("", 0.036, GRI, sol + 0.26, 0.503, 'LEFT', False, "orderplease.app  ·  +36 1 555 0142")
+    yz("vergi_no", 0.036, GRI, sol + 0.26, 0.458, en=0.78)
+    # FATURA ve no / tarih / son odeme kutusu
+    yz("fatura", 0.125, KOYU, sag, 0.620, 'RIGHT', True, en=0.66)
+    kx0, kx1 = 0.26, sag
+    cizgi(kx1 - kx0, 0.150, acik, (kx0 + kx1) / 2, 0.475)
+    for i, (kod, deger_kod, deger) in enumerate((("fatura_no", "", "2026-0417"), ("tarih_etiket", "tarih", ""), ("son_odeme", "vade", ""))):
+        y = 0.520 - i * 0.045
+        yz(kod, 0.034, GRI, kx0 + 0.03, y, en=0.30)
+        yz(deger_kod, 0.034, KOYU, kx1 - 0.03, y, 'RIGHT', True, deger)
+    cizgi(sag - sol, 0.007, koyu, 0.0, 0.385)
+    # alici
+    yz("alici", 0.034, GRI, sol, 0.335, en=0.5)
+    yz("sirket", 0.062, KOYU, sol, 0.275, 'LEFT', True, en=1.2)
+    # tablo: gri zeminli baslik, ince cizgili satirlar
+    sx_adet, sx_birim = 0.20, 0.52
+    cizgi(sag - sol + 0.04, 0.072, acik, 0.0, 0.180)
+    yz("aciklama", 0.040, KOYU, sol, 0.180, 'LEFT', True, en=0.7)
+    yz("adet", 0.040, KOYU, sx_adet, 0.180, 'CENTER', True, en=0.22)
+    yz("birim", 0.040, KOYU, sx_birim, 0.180, 'RIGHT', True, en=0.30)
+    yz("tutar", 0.040, KOYU, sag, 0.180, 'RIGHT', True, en=0.30)
+    for i, (kod, adet, birim, tutar) in enumerate((("kalem_kira", "1", "€650", "€650"), ("kalem_maas", "4", "€480", "€1920"),
+                                                   ("kalem_komisyon", "1", "€312.4", "€312.4"), ("kalem_vergi", "1", "€246.1", "€246.1"))):
+        y = 0.095 - i * 0.078
+        yz(kod, 0.046, KOYU, sol, y, en=0.95)
+        yz("", 0.046, GRI, sx_adet, y, 'CENTER', False, adet)
+        yz("", 0.046, GRI, sx_birim, y, 'RIGHT', False, birim)
+        yz("", 0.046, KOYU, sag, y, 'RIGHT', True, tutar)
+        cizgi(sag - sol, 0.003, ince, 0.0, y - 0.039)
+    for x in (0.07, 0.31, 0.57):                                             # dikey ince cizgiler (sutun aralari)
+        cizgi(0.003, 4 * 0.078 + 0.072, ince, x, 0.180 + 0.036 - (4 * 0.078 + 0.072) / 2)
+    # toplamlar (saga hizali)
+    tx = 0.30
+    yz("ara_toplam", 0.040, GRI, tx, -0.262, en=0.30)
+    yz("", 0.040, KOYU, sag, -0.262, 'RIGHT', False, "€3128.5")
+    yz("kdv", 0.040, GRI, tx, -0.318, en=0.30)
+    yz("", 0.040, KOYU, sag, -0.318, 'RIGHT', False, "€625.7")
+    cizgi(sag - tx + 0.07, 0.092, koyu, (sag + tx) / 2, -0.400)
+    yz("toplam", 0.052, BEYAZ, tx, -0.400, 'LEFT', True, en=0.26)
+    yz("", 0.056, BEYAZ, sag, -0.400, 'RIGHT', True, "€3754.2")
+    # alt: odeme satiri, dipnot, QR benzeri kod
+    cizgi(sag - sol, 0.003, ince, 0.0, -0.500)
+    q = 0.20
+    duz_kareler(qr_kareleri(sag - q / 2, -0.615, q), koyu, zy)
+    yz("odeme", 0.036, KOYU, sol, -0.548, 'LEFT', True, en=0.34)
+    yz("", 0.036, KOYU, sol + 0.36, -0.548, 'LEFT', False, "IBAN  OP42 2026 0417 3313 8500")
+    yz("tesekkur", 0.034, GRI, sol, -0.668, en=1.0)
+    # islak muhur: kenari duzensiz cift halka + icte silik murekkep lekesi (render), ortasinda ODENDI ve tarih (Unity)
+    mx, my, mr = -0.42, -0.330, 0.24
+
+    def halka(r, kay):
+        return [(r * (1 + 0.012 * math.sin(5 * a + kay) + 0.007 * math.sin(13 * a + 2 * kay)) * math.cos(a),
+                 r * (1 + 0.012 * math.sin(5 * a + kay) + 0.007 * math.sin(13 * a + 2 * kay)) * math.sin(a))
+                for a in (2 * math.pi * i / 96 for i in range(96))]
+
+    for r0, r1, kay in ((0.250, 0.228, 0.4), (0.205, 0.198, 1.7)):
+        duz(ring_prism(halka(r0, kay), halka(r1, kay + 0.6), 0.0006, kirmizi, loc=(mx, my, zy + 0.0008), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    duz(prism(halka(0.245, 2.2), 0.0005, leke, loc=(mx + 0.006, my - 0.004, zy + 0.0004), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    yz("odendi", 0.090, KIRMIZI, mx - 0.006, my + 0.026, 'CENTER', True, en=0.36, rz=mr, alfa=0.80)
+    yz("tarih", 0.036, KIRMIZI, mx + 0.012, my - 0.058, 'CENTER', True, rz=mr, alfa=0.80)
+
+
+def banknot_kagit(renk):
+    """Banknot kagidi (oyunun kendi parasi): acik zemin ustunde ince dalgali cizgi aglari (guilloche benzeri: iki yonde
+    bukulmus bantlar) ve ortada halka halka rozet; pamuklu kagit dokusu. Yerel x banknotun boyu."""
+    k = ('banknot', renk)
+    if k in _MATS:
+        return _MATS[k]
+    m, nt, b, col = _yeni_mat("Rk_banknot", renk)
+    b.inputs["Roughness"].default_value = 0.7
+    set_in(b, ("Specular IOR Level", "Specular"), 0.3)
+    set_in(b, ("Sheen Weight", "Sheen"), 0.25)
+    try:
+        acik = (min(1.0, col[0] * 0.25 + 0.62), min(1.0, col[1] * 0.25 + 0.60), min(1.0, col[2] * 0.25 + 0.55))
+        v = _koord(nt, (1.0, 1.0, 1.0), rastgele=False)
+        w1 = _d(nt, "ShaderNodeTexWave", {"Scale": 46.0, "Distortion": 7.0, "Detail": 1.0, "Detail Scale": 0.5}, wave_type='BANDS', bands_direction='Y')
+        w2 = _d(nt, "ShaderNodeTexWave", {"Scale": 34.0, "Distortion": 9.0, "Detail": 1.0, "Detail Scale": 0.35}, wave_type='BANDS', bands_direction='DIAGONAL')
+        w3 = _d(nt, "ShaderNodeTexWave", {"Scale": 30.0, "Distortion": 1.2, "Detail": 0.0}, wave_type='RINGS', rings_direction='SPHERICAL')
+        for w in (w1, w2, w3):
+            _bag(nt, v, w.inputs["Vector"])
+        c1 = _aralik(nt, w1.outputs["Fac"], 0.42, 0.58, 0.0, 0.42)
+        c2 = _aralik(nt, w2.outputs["Fac"], 0.44, 0.56, 0.0, 0.30)
+        uz = _d(nt, "ShaderNodeVectorMath", operation='LENGTH')
+        _bag(nt, v, uz.inputs[0])
+        rozet = _islem(nt, 'MULTIPLY', _aralik(nt, w3.outputs["Fac"], 0.40, 0.60, 0.0, 0.65), _aralik(nt, uz.outputs["Value"], 0.26, 0.40, 1.0, 0.0))
+        renk_s = _karistir(nt, c1, acik, _ton(col, 0.9))
+        renk_s = _karistir(nt, c2, renk_s, _ton(col, 0.6))
+        renk_s = _karistir(nt, rozet, renk_s, _ton(col, 0.45))
+        lif = _gurultu(nt, v, 110.0, 3.0, 0.6)
+        renk_s = _karistir(nt, _aralik(nt, lif, 0.4, 0.7, 0.0, 0.12), renk_s, _ton(col, 0.5))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        _kabartma(nt, b, lif, 0.05, 0.004)
+    except Exception as e:
+        log("banknot dokusu kurulamadi (duz):", e)
+    _MATS[k] = m
+    return m
+
+
+def banknot(deger, renk, z=0.0):
+    """Bir banknot (12 x 6.3 cm; yerel merkezde, z'de yatar). Oyunun kendi tasarimi (gercek bir para birimi degil):
+    guilloche desenli kagit (banknot_kagit), ince cerceve, solda acik filigran ovali, ortada rozetin ustunde yildiz,
+    sagda parlak guvenlik seridi, koselerde deger rakami, altta seri numarasi, "ORDER PLEASE" yazisi. Sag alt kosesi kalkik."""
+    BW, BH = 1.85, 0.97
+    kg = banknot_kagit(renk)
+    murekkep = _banknot_murekkep(renk)
+
+    def bicim(x, y):   # sag alt kose hafif kalkik (0.12 x 0.10; baski yok; ust kenar faturanin altinda, duz kalmali)
+        s = min(1.0, max(0.0, (x - 0.805) / 0.12))
+        t = min(1.0, max(0.0, (-y - 0.385) / 0.10))
+        return z + 0.035 * (s * t) ** 1.5
+
+    _yukari_bak(kagit_yuzey(BW, BH, kg, bicim, 36, 20, name="Banknot"))
+    zb = z + 0.0008
+    # cerceve (dort ince cubuk), filigran ovali, guvenlik seridi
+    cw, chh = BW - 0.10, BH - 0.10
+    for w, h, x, y in ((cw, 0.008, 0, chh / 2), (cw, 0.008, 0, -chh / 2), (0.008, chh, -cw / 2, 0), (0.008, chh, cw / 2, 0)):
+        duz(box((w, h, 0.0005), murekkep, (x, y, zb), bevel=0.0))
+    oval = [(-0.58 + 0.20 * math.cos(2 * math.pi * i / 48), 0.30 * math.sin(2 * math.pi * i / 48)) for i in range(48)]
+    duz(prism(oval, 0.0005, baski('#F4EFE2', 0.8, 0.55), loc=(0, 0, zb), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    duz(box((0.045, BH - 0.02, 0.0005), metal('#D8DDE6', 0.22, None, 0.0), (0.46, 0, zb), bevel=0.0))
+    # ortadaki rozetin ustunde yildiz ve halka
+    duz(ring_prism(daire(0.215, 64), daire(0.205, 64), 0.0005, murekkep, loc=(0, 0, zb), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    duz(prism(star_pts(0.13, 0.055, n=8), 0.0005, murekkep, loc=(0, 0, zb), rot=(math.pi / 2, 0, 0), bevel=0.0))
+    # rakamlar, yazi, seri no (rakam ve marka: dile bagli degil, render'da)
+    zt = zb + 0.0006
+    yazi(deger, 0.26, murekkep, -BW / 2 + 0.10, BH / 2 - 0.19, zt, 'LEFT', True)
+    yazi(deger, 0.26, murekkep, BW / 2 - 0.10, -BH / 2 + 0.19, zt, 'RIGHT', True)
+    yazi(deger, 0.11, murekkep, BW / 2 - 0.10, BH / 2 - 0.12, zt, 'RIGHT', True)
+    yazi("ORDER PLEASE", 0.062, murekkep, 0.0, BH / 2 - 0.115, zt, 'CENTER', True, aralik=1.25)
+    yazi("OP 4827 0193 %s" % deger, 0.045, baski('#2A2C33'), -BW / 2 + 0.10, -BH / 2 + 0.105, zt, 'LEFT', False)
+
+
+def _banknot_murekkep(renk):
+    c = hx(renk)
+    return baski((c[0] * 0.30, c[1] * 0.30, c[2] * 0.30), 0.6)
+
+
+def ms_banknotlar():
+    """Uc banknot, hafif yelpaze (alttan uste 20 mavi-yesil, 10 kizil, 50 turuncu-kahve); faturanin alt kenarinin altina
+    girer, ustlerinde kalem ve bir bozuk para durur (masa_ciz)."""
+    for i, (deger, renk, dx, dy, a) in enumerate((("20", '#2E7F8C', -0.035, -0.03, -0.085), ("10", '#B5523E', 0.0, 0.0, 0.0), ("50", '#C4823A', 0.03, 0.03, 0.075))):
+        altta((dx, dy, 0.0), (0.0, 0.0, a), lambda deger=deger, renk=renk, i=i: banknot(deger, renk, 0.002 + i * 0.003))
+
+
+def ms_paralar():
+    """Bozuk paralar (banknotlarin saginda, alt alta): uclu kule (50, 20, 50) ve 1'lik (altin halka + gumus orta).
+    2'lik banknotlarin ustunde durur (ms_para_iki)."""
+    altin, gumus = ('#D9B45A', 0.30), ('#C5C9CF', 0.28)
+    k = 0.006
+    z = 0.0
+    for i, (r, t, rakam, kay) in enumerate(((0.186, 0.037, "50", (0.0, 0.0)), (0.171, 0.033, "20", (0.02, -0.012)), (0.186, 0.037, "50", (-0.012, 0.016)))):
+        altta((kay[0], 0.20 + kay[1], z), (0.0, 0.0, 0.7 + i * 1.9), lambda r=r, t=t, rakam=rakam: bozuk_para(r, t, altin, None, rakam))
+        z += t + k + 0.001
+    altta((0.0, -0.21, 0.0), (0.0, 0.0, 2.1), lambda: bozuk_para(0.179, 0.036, altin, gumus, "1"))
+
+
+def ms_para_iki():
+    """Banknotlarin ustunde kagit agirligi gibi duran 2'lik (gumus halka + altin orta)."""
+    bozuk_para(0.198, 0.034, ('#C5C9CF', 0.28), ('#D9B45A', 0.30), "2")
 
 
 def ms_fis():
@@ -1787,20 +2000,6 @@ def ms_fis():
         w = rng.choice((0.006, 0.006, 0.012, 0.018))
         duz(box((w, 0.16, 0.0006), koyu, (x + w / 2, -0.11, z), bevel=0.0))
         x += w + rng.choice((0.006, 0.010, 0.014))
-
-
-def ms_paralar():
-    """Bozuk paralar, alt alta uc kume: uclu kule (50, 20, 50), 1'lik (altin halka + gumus orta) ve 2'lik (tersi).
-    u199: bakir 5'lik kalkti (egik durup isigi yakalayinca duz turuncu bir disk gibi gorunuyordu); paralar faturanin
-    saginda dar bir sutun (eskiden "Sirketi kurmaya gec" dugmesinin hemen ustune yigiliyordu)."""
-    altin, gumus = ('#D9B45A', 0.30), ('#C5C9CF', 0.28)
-    k = 0.006
-    z = 0.0
-    for i, (r, t, rakam, kay) in enumerate(((0.186, 0.037, "50", (0.0, 0.0)), (0.171, 0.033, "20", (0.02, -0.012)), (0.186, 0.037, "50", (-0.012, 0.016)))):
-        altta((kay[0], 0.42 + kay[1], z), (0.0, 0.0, 0.7 + i * 1.9), lambda r=r, t=t, rakam=rakam: bozuk_para(r, t, altin, None, rakam))
-        z += t + k + 0.001
-    altta((0.03, 0.0, 0.0), (0.0, 0.0, 2.1), lambda: bozuk_para(0.179, 0.036, altin, gumus, "1"))
-    altta((-0.03, -0.42, 0.0), (0.0, 0.0, -0.5), lambda: bozuk_para(0.198, 0.034, gumus, altin, "2"))
 
 
 def masaya(S, u, v, aci, fn, yukseklik=0.0):
@@ -1853,14 +2052,18 @@ def masa_ciz(S):
     zalt = nokta(0.5, Lc['y1'], Y_CEK_UST).z
     box((b.x - a.x + 1.6, 0.04, a.z - zalt + 2.6), deri('#1F382B'), ((a.x + b.x) / 2, Y_MASA - 0.02, (a.z + zalt) / 2 + 0.5), bevel=0.03)
     # kurye esyalari (sahne.png koordinati u, v; aci: yerel +x'in resimdeki yonu, 0 saga, pi/2 asagi)
-    for ad, u, v, aci, fn in (("telefon", 0.1716, 0.321, 0.06, ms_telefon),
-                              ("fis", 0.1700, 0.590, -0.10, ms_fis),
-                              ("fincan", 0.1765, 0.664, -0.9, ms_kupa),
-                              ("kalem", 0.7957, 0.630, 0.06 - math.pi / 2, ms_kalem),
-                              ("fatura", 0.7327, 0.6434, 0.07, ms_fatura),
-                              ("paralar", 0.8191, 0.6540, 0.0, ms_paralar)):
+    # u202: sag sutun (v 0.52 - 0.79, 16:9'da u <= 0.84): yatay fatura, alt kenarinin altindan cikan banknot yelpazesi,
+    # ustlerinde capraz kalem ve 2'lik; saglarinda bozuk para sutunu. yuk: masadan yukseklik (banknotlarin ustu).
+    for ad, u, v, aci, fn, yuk in (("telefon", 0.1716, 0.321, 0.06, ms_telefon, 0.0),
+                                   ("fis", 0.1700, 0.590, -0.10, ms_fis, 0.0),
+                                   ("fincan", 0.1765, 0.664, -0.9, ms_kupa, 0.0),
+                                   ("banknotlar", 0.7440, 0.7190, -0.05, ms_banknotlar, 0.0),
+                                   ("fatura", 0.7464, 0.6053, 0.03, ms_fatura, 0.0),
+                                   ("2'lik", 0.7120, 0.7200, 0.4, ms_para_iki, 0.011),
+                                   ("kalem", 0.7367, 0.7677, -0.488, ms_kalem, 0.011),
+                                   ("paralar", 0.8205, 0.7400, 0.0, ms_paralar, 0.0)):
         try:
-            masaya(S, u, v, aci, fn)
+            masaya(S, u, v, aci, fn, yuk)
         except Exception:
             log("HATA masa esyasi", ad, "\n" + traceback.format_exc())
     return list(OBJS[n0:]) + list(EKSTRA[e0:])
@@ -1914,7 +2117,7 @@ def sahne_isiklari():
              add_area("Rk_dolgu", (-12.0, -6.0, -7.0), 250 * k, 6.0, (0.85, 0.90, 1.0)),
              add_area("Rk_ust", (1.0, -1.5, 12.0), 500 * k, 5.0, (1.0, 0.92, 0.82))]
     if AYAR['esya_isik'] > 0:
-        es = add_area("Rk_esya", (8.3, -5.0, -9.3), 420 * AYAR['esya_isik'], 5.0, (1.0, 0.88, 0.72))
+        es = add_area("Rk_esya", (8.3, -5.0, -9.3), 540 * AYAR['esya_isik'], 5.0, (1.0, 0.88, 0.72))   # u202: 420 -> 540 (fatura soluk kaliyordu)
         look_at(es, (4.5, Y_MASA, -1.5))
         liste.append(es)
     return liste
