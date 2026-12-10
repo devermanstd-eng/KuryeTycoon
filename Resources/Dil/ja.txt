@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	自分�
 Kayıtlar / Yeni oyun	セーブ／ニューゲーム
 Çıkış	終了
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	初回起動：街のモデルを準備中… {0:0}%（待たずに始めることもできます）
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · セーブ
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · セーブ
 Kayıtlı oyunlar	セーブデータ
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	セーブデータをロードするか、空きスロットで新しい会社を始めましょう。ゲームは毎晩そのスロットに自動保存されます。
-KURYE TYCOON · AYARLAR	KURYE TYCOON · 設定
+ORDER PLEASE · AYARLAR	ORDER PLEASE · 設定
+SON OYUN	前回のゲーム
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	昼(12:00–14:00)と夜(18:00–21:00)のピーク前に、十分な配達員をオンラインにしておこう。待たされた注文はキャンセルされます。
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	悪天候は注文を呼ぶ。雨の日は注文が増えるが、配達員は遅くなる。
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	キャンセルされた注文は星1つと数えられる。評判は直近2週間の顧客評価です。
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	配達員を増やしすぎると1件あたりの稼ぎが減る。稼げず疲れた配達員は辞めてしまうことも。
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	ライバルが価格競争を仕掛けてくることも。放っておくと、その地区の顧客ロイヤルティは元に戻らない。
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	金庫に余裕を残しておこう。請求書と税金がやって来る。残高がマイナスのまま戻らなければ倒産です。
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	倒産は終わりじゃない。経験ポイントを獲得し、「経験」で永続バッジを手に入れよう。
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	毎週月曜日に6つの目標が届く。達成した目標の報酬はすぐに金庫に入ります。
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	このPCに保存されます。プレイ中はEsc > 設定でさらに多くの設定ができます。
 Otomatik	自動
 Ekran ({0})	画面（{0}）
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	街は生きています：昼夜、天候、交通、街のイベントが注文と配達員に影響します。
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	最初の目標：銀行ローンを期日通りに返済すること。その次は：街一番の配達会社になること。
 ← Kayıtlar	← セーブ
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · ニューゲーム
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · ニューゲーム
 Kurye Şirketini Kur	配達会社を設立しよう
 Geliştirici testi	開発者テスト
 YENİ OYUNUN KAYIT YUVASI	ニューゲームのセーブスロット

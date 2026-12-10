@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Start yo
 Kayıtlar / Yeni oyun	Saves / New game
 Çıkış	Quit
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	First launch: preparing city models… {0:0}% (you can start without waiting)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · SAVES
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · SAVES
 Kayıtlı oyunlar	Saved games
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Load a save or start a new company in an empty slot. The game saves itself to that slot every night.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · SETTINGS
+ORDER PLEASE · AYARLAR	ORDER PLEASE · SETTINGS
+SON OYUN	LAST GAME
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Have enough couriers online before the lunch (12:00–14:00) and evening (18:00–21:00) rush: orders that wait get cancelled.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Bad weather brings orders: in the rain orders go up, but couriers slow down.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	A cancelled order counts as 1 star: reputation is the customer rating of the last two weeks.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Hire too many couriers and earnings per job drop; underpaid, tired couriers may quit.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	A rival may start a price war; ignore it and loyalty in that district drops for good.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Keep a cash reserve: bills and taxes arrive; if your cash goes negative and doesn't recover, you go bankrupt.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	Bankruptcy isn't the end: you earn experience points and buy permanent badges under Experience.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Every Monday brings 6 goals; the reward for a completed goal goes straight into your cash.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Stored on this computer. There are more settings under Esc > Settings during the game.
 Otomatik	Auto
 Ekran ({0})	Screen ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	The city is alive: day and night, weather, traffic and city events affect orders and couriers.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	First goal: pay the bank loan on time. After that: become the biggest courier company in the city.
 ← Kayıtlar	← Saves
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · NEW GAME
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · NEW GAME
 Kurye Şirketini Kur	Found Your Courier Company
 Geliştirici testi	Developer test
 YENİ OYUNUN KAYIT YUVASI	SAVE SLOT FOR THE NEW GAME

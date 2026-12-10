@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	أسّس
 Kayıtlar / Yeni oyun	الحفظ / لعبة جديدة
 Çıkış	خروج
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	التشغيل الأول: جارٍ تجهيز نماذج المدينة… {0:0}% (يمكنك البدء دون انتظار)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · الحفظ
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · الحفظ
 Kayıtlı oyunlar	الألعاب المحفوظة
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	حمّل حفظًا أو أسّس شركة جديدة في خانة فارغة. تحفظ اللعبة نفسها في تلك الخانة كل ليلة.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · الإعدادات
+ORDER PLEASE · AYARLAR	ORDER PLEASE · الإعدادات
+SON OYUN	آخر لعبة
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	اجعل عددًا كافيًا من السعاة متصلين قبل ذروة الغداء (12:00–14:00) والمساء (18:00–21:00): الطلبات المنتظرة تُلغى.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	الطقس السيئ يجلب الطلبات: في المطر تزيد الطلبات لكن السعاة يتباطؤون.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	الطلب الملغى يُحسب نجمة واحدة: السمعة هي تقييم العملاء في آخر أسبوعين.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	إذا وظّفت سعاة كثيرين قلّ ربح كل مهمة؛ والسعاة المتعبون قليلو الدخل قد يستقيلون.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	قد يبدأ منافس حرب أسعار؛ إن تجاهلتها ينخفض الولاء في تلك المنطقة نهائيًا.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	احتفظ باحتياطي في الخزنة: تصل الفواتير والضرائب؛ وإن صارت الخزنة بالسالب ولم تتعافَ تُفلس.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	الإفلاس ليس النهاية: تكسب نقاط خبرة وتشتري شارات دائمة من قسم الخبرة.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	كل يوم اثنين تصل 6 أهداف؛ ومكافأة الهدف المكتمل تدخل خزنتك فورًا.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	محفوظة على هذا الحاسوب. توجد إعدادات أخرى في Esc > الإعدادات أثناء اللعب.
 Otomatik	تلقائي
 Ekran ({0})	الشاشة ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	المدينة حيّة: الليل والنهار، والطقس، والمرور، وأحداث المدينة تؤثر في الطلبات والسعاة.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	الهدف الأول: سداد القرض البنكي في موعده. وبعده: أن تصبح أكبر شركة توصيل في المدينة.
 ← Kayıtlar	← الحفظ
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · لعبة جديدة
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · لعبة جديدة
 Kurye Şirketini Kur	أسّس شركة التوصيل الخاصة بك
 Geliştirici testi	اختبار المطوّر
 YENİ OYUNUN KAYIT YUVASI	خانة الحفظ للعبة الجديدة

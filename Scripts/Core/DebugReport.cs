@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-10 u193 (ödül duvarı gerçek sahne)";
+        public const string CodeVersion = "2026-12-10 u194 (Order Please adı ve giriş ekranı)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
@@ -180,7 +180,7 @@ namespace KuryeTycoon
         {
             var clock = GameClock.I;
             var eco = EconomyManager.I;
-            sb.AppendLine("KURYE TYCOON — HATA AYIKLAMA RAPORU");
+            sb.AppendLine("ORDER PLEASE — HATA AYIKLAMA RAPORU");
             sb.AppendLine($"Kod sürümü: {CodeVersion}");
             sb.AppendLine($"Rapor zamanı (gerçek): {System.DateTime.Now:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine($"Unity {Application.unityVersion} · {SystemInfo.operatingSystem} · {Screen.width}x{Screen.height}");

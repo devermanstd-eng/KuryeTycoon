@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	创办�
 Kayıtlar / Yeni oyun	存档 / 新游戏
 Çıkış	退出
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	首次启动：正在准备城市模型… {0:0}%（也可以不等待直接开始）
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · 存档
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · 存档
 Kayıtlı oyunlar	已保存的游戏
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	读取存档，或在空存档位中创建新公司。游戏每晚都会自动保存到该存档位。
-KURYE TYCOON · AYARLAR	KURYE TYCOON · 设置
+ORDER PLEASE · AYARLAR	ORDER PLEASE · 设置
+SON OYUN	上次游戏
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	午间(12:00–14:00)和晚间(18:00–21:00)高峰前要让足够的骑手在线:等太久的订单会被取消。
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	坏天气带来订单:下雨时订单增加,但骑手会变慢。
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	被取消的订单按1星计算:声誉是最近两周的顾客评分。
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	骑手招得太多,每单收入就会下降;赚得少又疲惫的骑手可能会离开。
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	对手可能发起价格战;如果置之不理,该区域的忠诚度会永久下降。
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	金库里要留余钱:账单和税款会来;金库跌成负数又恢复不了,就会破产。
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	破产不是终点:你会获得经验点数,并在“经验”中购买永久徽章。
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	每周一会出现6个目标;完成目标的奖励会立即进入金库。
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	保存在本机。游戏中按 Esc > 设置 可查看更多选项。
 Otomatik	自动
 Ekran ({0})	屏幕（{0}）
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	城市是鲜活的：昼夜、天气、交通和城市事件都会影响订单和骑手。
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	首要目标：按时偿还银行贷款。之后：成为全城最大的配送公司。
 ← Kayıtlar	← 存档
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · 新游戏
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · 新游戏
 Kurye Şirketini Kur	创办你的配送公司
 Geliştirici testi	开发者测试
 YENİ OYUNUN KAYIT YUVASI	新游戏的存档位

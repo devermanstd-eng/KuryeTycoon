@@ -2634,14 +2634,24 @@ Scripts/UI/Arayuz/UiAlbum.cs	Bonus: {0}
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencereli tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencere
+Scripts/UI/Arayuz/UiAnaMenu.cs	Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.
+Scripts/UI/Arayuz/UiAnaMenu.cs	İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.
+Scripts/UI/Arayuz/UiAnaMenu.cs	İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.
+Scripts/UI/Arayuz/UiAnaMenu.cs	Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.
 Scripts/UI/Arayuz/UiAnaMenu.cs	Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.
 Scripts/UI/Arayuz/UiAnaMenu.cs	Kayıtlar / Yeni oyun
 Scripts/UI/Arayuz/UiAnaMenu.cs	Çıkış
 Scripts/UI/Arayuz/UiAnaMenu.cs	İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)
-Scripts/UI/Arayuz/UiAnaMenu.cs	KURYE TYCOON · KAYITLAR
+Scripts/UI/Arayuz/UiAnaMenu.cs	İpucu
+Scripts/UI/Arayuz/UiAnaMenu.cs	SON OYUN
+Scripts/UI/Arayuz/UiAnaMenu.cs	ORDER PLEASE · KAYITLAR
 Scripts/UI/Arayuz/UiAnaMenu.cs	Kayıtlı oyunlar
 Scripts/UI/Arayuz/UiAnaMenu.cs	Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.
-Scripts/UI/Arayuz/UiAnaMenu.cs	KURYE TYCOON · AYARLAR
+Scripts/UI/Arayuz/UiAnaMenu.cs	ORDER PLEASE · AYARLAR
 Scripts/UI/Arayuz/UiAnaMenu.cs	Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.
 Scripts/UI/Arayuz/UiAnaMenu.cs	Otomatik
 Scripts/UI/Arayuz/UiAnaMenu.cs	Ekran ({0})
@@ -2651,6 +2661,7 @@ Scripts/UI/Arayuz/UiAnaMenu.cs	{0} · {1}. gün · {2}. yuva
 Scripts/UI/Arayuz/UiAnaMenu.cs	 · eski sürüm
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tecrübe ({0} puan · {1}. yuva)
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tecrübe ({0}. yuva)
+Scripts/UI/Arayuz/UiAnaMenu.cs	{0}. gün ({1}) · kasa {2}
 Scripts/UI/Arayuz/UiAnaMenu.cs	Organik
 Scripts/UI/Arayuz/UiAnaMenu.cs	Izgara (eski)
 Scripts/UI/Arayuz/UiAnaMenu.cs	Organik: gerçek harita planından eğri sokaklı, nehirli şehir (varsayılan). Izgara: eski dama tahtası şehir. 
@@ -2903,7 +2914,6 @@ Scripts/UI/Arayuz/UiBasarimlar.cs	açıldı
 Scripts/UI/Arayuz/UiBasarimlar.cs	henüz değil
 Scripts/UI/Arayuz/UiBasarimlar.cs	{0} {1}, Yıl {2}
 Scripts/UI/Arayuz/UiBildirim.cs	Boost
-Scripts/UI/Arayuz/UiBildirim.cs	İpucu
 Scripts/UI/Arayuz/UiBildirim.cs	Kurye mesajı · tıkla
 Scripts/UI/Arayuz/UiBildirim.cs	Dikkat
 Scripts/UI/Arayuz/UiBildirim.cs	§bildirim-şehir: şehir etkinliği|şehir:
@@ -3842,7 +3852,7 @@ Scripts/UI/Arayuz/UiKurulum.cs	Şirket değerlenince satıp daha büyük bir şe
 Scripts/UI/Arayuz/UiKurulum.cs	Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.
 Scripts/UI/Arayuz/UiKurulum.cs	İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.
 Scripts/UI/Arayuz/UiKurulum.cs	← Kayıtlar
-Scripts/UI/Arayuz/UiKurulum.cs	KURYE TYCOON · YENİ OYUN
+Scripts/UI/Arayuz/UiKurulum.cs	ORDER PLEASE · YENİ OYUN
 Scripts/UI/Arayuz/UiKurulum.cs	Kurye Şirketini Kur
 Scripts/UI/Arayuz/UiKurulum.cs	Geliştirici testi
 Scripts/UI/Arayuz/UiKurulum.cs	YENİ OYUNUN KAYIT YUVASI
@@ -3877,7 +3887,6 @@ Scripts/UI/Arayuz/UiKurulum.cs	Evet, sıfırla
 Scripts/UI/Arayuz/UiKurulum.cs	Vazgeç
 Scripts/UI/Arayuz/UiKurulum.cs	Sıfırla
 Scripts/UI/Arayuz/UiKurulum.cs	+ Yeni oyun
-Scripts/UI/Arayuz/UiKurulum.cs	{0}. gün ({1}) · kasa {2}
 Scripts/UI/Arayuz/UiKurulum.cs	{0}. yuva · kaydedildi: {1}
 Scripts/UI/Arayuz/UiKurulum.cs	ESKİ SÜRÜM
 Scripts/UI/Arayuz/UiKurulum.cs	Kayıt ve bu yuvanın tecrübesi ({0} puan, rozetler) silinsin mi?

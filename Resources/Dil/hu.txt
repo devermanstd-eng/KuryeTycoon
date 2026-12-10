@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Alapíts
 Kayıtlar / Yeni oyun	Mentések / Új játék
 Çıkış	Kilépés
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Első indítás: városmodellek előkészítése… {0:0}% (várakozás nélkül is kezdhetsz)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · MENTÉSEK
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · MENTÉSEK
 Kayıtlı oyunlar	Mentett játékok
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Tölts be egy mentést, vagy alapíts új céget egy üres helyen. A játék minden éjjel automatikusan abba a helybe ment.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · BEÁLLÍTÁSOK
+ORDER PLEASE · AYARLAR	ORDER PLEASE · BEÁLLÍTÁSOK
+SON OYUN	UTOLSÓ JÁTÉK
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Az ebédidős (12:00–14:00) és az esti (18:00–21:00) csúcs előtt legyen elég futár online: a várakozó rendelések törlődnek.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	A rossz idő rendelést hoz: esőben több a rendelés, de a futárok lassabbak.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	A törölt rendelés 1 csillagnak számít: a hírnév az elmúlt két hét vásárlói értékelése.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Túl sok futárnál csökken a munkánkénti kereset; a keveset kereső, fáradt futárok kiléphetnek.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	A rivális árháborút indíthat; ha nem foglalkozol vele, abban a kerületben tartósan csökken a hűség.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Tarts tartalékot a kasszában: jönnek a számlák és az adó; ha a kassza mínuszba megy és nem áll helyre, csődbe mész.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	A csőd nem a vég: tapasztalati pontot kapsz, és a Tapasztalat menüben tartós jelvényeket veszel.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Minden hétfőn 6 cél érkezik; a teljesített cél jutalma azonnal a kasszádba kerül.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Ezen a számítógépen tárolva. Játék közben az Esc > Beállítások menüben több beállítás is van.
 Otomatik	Automatikus
 Ekran ({0})	Képernyő ({0})
@@ -3679,7 +3688,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	A város él: a napszak, az időjárás, a forgalom és a városi események hatnak a rendelésekre és a futárokra.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Első cél: időben visszafizetni a banki hitelt. Utána: a város legnagyobb futárcégévé válni.
 ← Kayıtlar	← Mentések
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · ÚJ JÁTÉK
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · ÚJ JÁTÉK
 Kurye Şirketini Kur	Alapítsd meg a futárcégedet
 Geliştirici testi	Fejlesztői teszt
 YENİ OYUNUN KAYIT YUVASI	AZ ÚJ JÁTÉK MENTÉSI HELYE

@@ -1,0 +1,164 @@
+/* ---------------------------------------------------------------- u192: "Order Please" giriş ekranı (UiAnaMenu.cs)
+   Kurye.uss'teki "anamenu-" kurallarına ek; yalnız ana menü elemanına ve yükleme perdesine (YuklemePerdesi.cs) eklenir,
+   Kurye.uss / HudV2.uss'e dokunmaz. Arka plan ve 3D logo Resources/UI/AnaMenu/ (Blender: Tools/Blender/ana_menu.py).
+   Görseller varsa kökte "am-gorsel" sınıfı: sahne "cover" serilir, düğmeler koyu yarı saydam bir panelde, yazılar açık renk.
+   Görseller yoksa "am-duz": eski düz zemin ve yazı logo; ipucu ve son oyun kartı temaya uygun (klasik koyu / v2 krem).
+   Canlandırma (arka planın yavaş yakınlaşması, logonun nefesi, parıltı) koddan satır içi; burada yalnız başlangıç değerleri. */
+
+.anamenu-zemin { overflow: hidden; }
+
+/* arka plan: kapla (cover), üstünde hafif karartma */
+.am-arka {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+    transform-origin: 50% 45%;
+}
+.am-karart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(12, 9, 24, 0.24);
+}
+
+/* 3D logo (boyu koddan: kalan yere göre) ve arkasındaki parıltı */
+.am-logo-kap { width: 550px; height: 250px; margin-bottom: 2px; flex-shrink: 0; }
+.am-logo-parilti {
+    position: absolute;
+    left: -16%;
+    right: -16%;
+    top: -26%;
+    bottom: -26%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.5;
+}
+.am-logo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    transform-origin: 50% 60%;
+}
+
+/* yazı logo (görsel yoksa): "ORDER" üstte, "PLEASE!" büyük */
+.anamenu-zemin .anamenu-logo-ust { font-size: 34px; letter-spacing: 16px; }
+
+/* görsellerle: slogan ve küçük yazılar sahne üstünde okunsun */
+.anamenu-zemin.am-gorsel .anamenu-orta { padding-bottom: 8px; }
+/* u192b: slogan sahnenin üstünde zor okunuyordu: koyu yarı saydam hap zemin + gölge */
+.anamenu-zemin.am-gorsel .anamenu-slogan {
+    color: rgb(255, 242, 226);
+    font-size: 16px;
+    margin: 2px 0 14px 0;
+    padding: 5px 18px 6px 18px;
+    border-radius: 16px;
+    background-color: rgba(18, 13, 32, 0.68);
+    border-width: 1px;
+    border-color: rgba(255, 214, 160, 0.20);
+    text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.9);
+}
+.anamenu-zemin.am-gorsel .anamenu-isitma { color: rgb(255, 236, 210); text-shadow: 0px 1px 4px rgba(0, 0, 0, 0.9); }
+.anamenu-zemin.am-gorsel .anamenu-surum { color: rgba(255, 244, 228, 0.72); text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.9); }
+
+/* düğme paneli: görsellerle koyu yarı saydam kart */
+.am-panel { align-items: center; flex-shrink: 0; }
+.anamenu-zemin.am-gorsel .am-panel {
+    padding: 18px 20px 14px 20px;
+    border-radius: 22px;
+    background-color: rgba(18, 13, 32, 0.68);
+    border-width: 1px;
+    border-color: rgba(255, 214, 160, 0.22);
+}
+.anamenu-zemin.am-gorsel Button.dg.anamenu-dg { height: 48px; margin-bottom: 9px; }
+.anamenu-zemin.am-gorsel Button.dg.kurulum-dg.anamenu-dg { height: 58px; }
+.anamenu-zemin.am-gorsel Button.dg.anamenu-cikis { margin-top: 10px; margin-bottom: 2px; }
+
+/* düğmeler: üstüne gelince hafif büyür (Button.dg'nin scale geçişiyle), basınca hafif içeri */
+.anamenu-zemin Button.dg.anamenu-dg:hover { scale: 1.04 1.04; }
+.anamenu-zemin Button.dg.anamenu-dg:active { scale: 0.98 0.98; }
+
+/* ipucu kartı (6 sn'de bir değişir; yazı söner ve yeniden belirir) */
+.am-ipucu {
+    width: 440px;
+    margin-top: 14px;
+    padding: 9px 14px 11px 14px;
+    border-radius: 14px;
+    background-color: rgba(18, 13, 32, 0.6);
+    border-width: 1px;
+    border-color: rgba(255, 214, 160, 0.18);
+    flex-shrink: 0;
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
+.am-ipucu:hover { background-color: rgba(18, 13, 32, 0.76); }
+.am-ipucu-bas { flex-direction: row; align-items: center; margin-bottom: 3px; }
+.am-ipucu-etiket { font-size: 12px; color: rgb(255, 196, 64); letter-spacing: 1px; }
+.am-ipucu-no { margin-left: auto; font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+.am-ipucu-yazi { font-size: 13.5px; color: rgb(246, 240, 232); white-space: normal; min-height: 36px; }
+.am-ipucu-yazi, .am-ipucu-no { transition-property: opacity, translate; transition-duration: 0.22s; }
+.am-ipucu-yazi.gizli, .am-ipucu-no.gizli { opacity: 0; translate: 0 4px; }
+
+/* sağ altta son oyun */
+.am-son {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    width: 270px;
+    flex-direction: row;
+    padding: 10px 12px 10px 10px;
+    border-radius: 12px;
+    background-color: rgba(18, 13, 32, 0.6);
+    border-width: 1px;
+    border-color: rgba(255, 214, 160, 0.18);
+}
+.am-son-serit { width: 4px; border-radius: 2px; margin-right: 10px; background-color: rgb(255, 196, 64); }
+.am-son-yazilar { flex-grow: 1; flex-shrink: 1; }
+.am-son-etiket { font-size: 11px; color: rgb(255, 196, 64); letter-spacing: 1px; }
+.am-son-ad { font-size: 15px; color: rgb(255, 255, 255); margin-top: 1px; }
+.am-son-alt { font-size: 12px; color: rgba(246, 240, 232, 0.78); white-space: normal; margin-top: 1px; }
+
+/* görsel yokken açık temada (HUD v2): krem kartlar, mürekkep kenar */
+.hud-v2 .anamenu-zemin.am-duz .am-ipucu,
+.hud-v2 .anamenu-zemin.am-duz .am-son {
+    background-color: rgb(255, 248, 230);
+    border-width: 2px;
+    border-color: rgb(43, 29, 58);
+}
+.hud-v2 .anamenu-zemin.am-duz .am-ipucu:hover { background-color: rgb(255, 240, 200); }
+.hud-v2 .anamenu-zemin.am-duz .am-ipucu-etiket,
+.hud-v2 .anamenu-zemin.am-duz .am-son-etiket { color: rgb(176, 104, 0); }
+.hud-v2 .anamenu-zemin.am-duz .am-ipucu-yazi,
+.hud-v2 .anamenu-zemin.am-duz .am-son-ad { color: rgb(43, 29, 58); }
+.hud-v2 .anamenu-zemin.am-duz .am-ipucu-no,
+.hud-v2 .anamenu-zemin.am-duz .am-son-alt { color: rgb(78, 76, 100); }
+
+/* yükleme ekranı (YuklemePerdesi.cs): aynı sahne, daha karanlık; yazı logo yerine 3D logo */
+.yukleme-arka {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.yukleme-karart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(14, 10, 26, 0.62);
+}
+.yukleme-logo-resim {
+    width: 540px;
+    height: 245px;
+    margin-bottom: 30px;
+    -unity-background-scale-mode: scale-to-fit;
+}
