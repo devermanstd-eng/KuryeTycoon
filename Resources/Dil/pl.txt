@@ -6752,3 +6752,10 @@ KDV	VAT
 Afiyet olsun!	Smacznego!
 Ana menüde hareketli 3D sahne	Animowana scena 3D w menu głównym
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Gdy wyłączona lub przy niskiej jakości grafiki, menu główne pokazuje nieruchomy obraz.
+Hedef	Cel
+Vergi No	NIP
+Fatura No	Nr faktury
+Tarih	Data
+Son ödeme	Termin płatności
+Birim fiyat	Cena jedn.
+Teşekkür ederiz!	Dziękujemy!

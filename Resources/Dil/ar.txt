@@ -6752,3 +6752,10 @@ KDV	الضريبة
 Afiyet olsun!	بالهناء والشفاء!
 Ana menüde hareketli 3D sahne	مشهد ثلاثي الأبعاد متحرك في القائمة الرئيسية
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	عند الإيقاف أو عندما تكون جودة الرسوم منخفضة، تعرض القائمة الرئيسية صورة ثابتة.
+Hedef	الهدف
+Vergi No	الرقم الضريبي
+Fatura No	رقم الفاتورة
+Tarih	التاريخ
+Son ödeme	تاريخ الاستحقاق
+Birim fiyat	سعر الوحدة
+Teşekkür ederiz!	شكرًا لكم!

@@ -4300,6 +4300,16 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	Ara toplam
 Scripts/UI/Arayuz/UiRozetPanosu.cs	KDV
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Ayran
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Afiyet olsun!
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Bugün
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Hedef
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Teslimat
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Vergi No
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Fatura No
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Tarih
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Son ödeme
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Birim fiyat
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Ödeme
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Teşekkür ederiz!
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama (dispatcher)
 Scripts/UI/Arayuz/UiSiparisler.cs	Atamada kârı öncele (kapalıysa en hızlı kurye)
 Scripts/UI/Arayuz/UiSiparisler.cs	Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.

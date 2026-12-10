@@ -6752,3 +6752,10 @@ KDV	VAT
 Afiyet olsun!	Enjoy your meal!
 Ana menüde hareketli 3D sahne	Animated 3D scene in the main menu
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	When off, or when graphics quality is Low, the main menu shows a still image.
+Hedef	Goal
+Vergi No	Tax ID
+Fatura No	Invoice no.
+Tarih	Date
+Son ödeme	Due date
+Birim fiyat	Unit price
+Teşekkür ederiz!	Thank you!

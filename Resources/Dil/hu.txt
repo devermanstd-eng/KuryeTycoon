@@ -6752,3 +6752,10 @@ KDV	ÁFA
 Afiyet olsun!	Jó étvágyat!
 Ana menüde hareketli 3D sahne	Animált 3D jelenet a főmenüben
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Kikapcsolva vagy Alacsony grafikai minőségnél a főmenü állóképet mutat.
+Hedef	Cél
+Vergi No	Adószám
+Fatura No	Számlaszám
+Tarih	Dátum
+Son ödeme	Fizetési határidő
+Birim fiyat	Egységár
+Teşekkür ederiz!	Köszönjük!

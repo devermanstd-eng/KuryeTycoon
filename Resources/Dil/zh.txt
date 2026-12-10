@@ -6752,3 +6752,10 @@ KDV	增值税
 Afiyet olsun!	祝您用餐愉快！
 Ana menüde hareketli 3D sahne	主菜单动态 3D 场景
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	关闭或画质为“低”时，主菜单显示静态图片。
+Hedef	目标
+Vergi No	税号
+Fatura No	发票号
+Tarih	日期
+Son ödeme	付款期限
+Birim fiyat	单价
+Teşekkür ederiz!	谢谢惠顾！
