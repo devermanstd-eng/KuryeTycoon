@@ -314,7 +314,7 @@ namespace KuryeTycoon
             k.simgeKutu = U.Gecirgen(k.kok, "durum-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, o.simge, o.renk, 15f);
             k.simge3d = U.Gecirgen(k.kok, "durum-3d", "v2-yalniz");   // HUD v2: 3B simge
-            k.kenar = V2Zemin(k.kok, 20f).kenar;                      // HUD v2: krem zemin, kenar olayın renginde
+            k.kenar = V2Zemin(k.kok, V2YayKart).kenar;                      // HUD v2: krem zemin, kenar olayın renginde
             var yazi = U.Gecirgen(k.kok, "durum-yazi");
             k.baslik = U.Kalin(yazi, "", "durum-baslik");
             k.alt = U.Yazi(yazi, "", "durum-alt");

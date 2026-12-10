@@ -117,10 +117,14 @@ namespace KuryeTycoon
 
         static Vector2 AgacYer(Vector2 konum) => new Vector2(konum.x + AgacOrtaX, konum.y + AgacOrtaY);
 
+        /// <summary>u192: açık temada (HUD v2) çerçeve kalınlıkları; klasik koyu görünüm çağrıdaki değerleri kullanır.</summary>
+        const float AgAcikInceCerceve = 1.5f;   // ince kutu çerçevesi (eski 2,5)
+        const float AgAcikDugumCerceve = 2.5f;  // düğüm kenarı (eski 4; klasikte 3)
+
         static void Cerceve(VisualElement e, float w, Color c, float r)
         {
-            // Açık temada ince kutu çerçeveleri krem kartta kayboluyordu: kalın ve koyu
-            if (U.Acik && w > 0f && w < 2f) { w = 2.5f; c = new Color32(72, 78, 108, 255); }
+            // Açık temada ince kutu çerçeveleri krem kartta kayboluyordu: koyu (u192: 2,5 → 1,5 px, renk koyu kaldı)
+            if (U.Acik && w > 0f && w < 2f) { w = AgAcikInceCerceve; c = new Color32(72, 78, 108, 255); }
             e.style.borderTopWidth = w; e.style.borderBottomWidth = w; e.style.borderLeftWidth = w; e.style.borderRightWidth = w;
             e.style.borderTopColor = c; e.style.borderBottomColor = c; e.style.borderLeftColor = c; e.style.borderRightColor = c;
             e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r; e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
@@ -416,7 +420,7 @@ namespace KuryeTycoon
             g.kok.style.alignItems = Align.Center;
             g.kok.style.justifyContent = Justify.Center;
             g.kok.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
-            Cerceve(g.kok, U.Acik ? 4f : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
+            Cerceve(g.kok, U.Acik ? AgAcikDugumCerceve : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
             g.kok.style.backgroundColor = AgZemin;
             g.kok.pickingMode = PickingMode.Position;
             g.ikon = AgacSimgesi(g.kok, d.simge, g.boy * (U.Acik ? 0.68f : 0.55f), g.boy * 0.86f);
