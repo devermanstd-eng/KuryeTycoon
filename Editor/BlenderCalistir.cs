@@ -87,6 +87,20 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]
         static void RozetKutusu() => Calistir("rozet_kutusu.py", null);
 
+        /// <summary>u206: rozet kutusunun bütün renk temalarını (rozet_kutusu.py > TEMALAR) karşılaştırmak için küçük ve hızlı
+        /// önizlemeler: KURYE_KUTU_ONIZLEME=1 ile çalışır, oyunun dosyalarına (Resources/UI/RozetKutusu) dokunmaz. Çıktı:
+        /// ~/FoxCourier/hud_icons_final/rozet_kutusu/onizleme/&lt;tema&gt;.png ve Tools/Blender/_onizleme/&lt;tema&gt;.png (git'e girmez).
+        /// Seçilen tema tam kalite için cfg.json'da "kutu_tema" ile (ya da KURYE_KUTU_TEMA) verilip "Rozet kutusunu üret" çalıştırılır.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet kutusu tema önizlemeleri (tüm temalar)")]
+        static void RozetKutusuOnizleme()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KUTU_ONIZLEME", "1" } };
+            Calistir("rozet_kutusu.py", null);
+        }
+
+        /// <summary>Bir sonraki Calistir çağrısında Blender'a verilecek ek ortam değişkenleri (çağrı bunları alır ve sıfırlar).</summary>
+        static System.Collections.Generic.Dictionary<string, string> ekOrtam;
+
         /// <summary>u192: "Order Please" giriş ekranı: Tools/Blender/ana_menu.py → Resources/UI/AnaMenu/logo.png (saydam 3D logo),
         /// arka.png (2048×1152 akşamüstü sokak) ve u196'dan beri arka_bulanik.png (1024×576; Kayıtlı oyunlar ve Ayarlar'ın arka planı).
         /// UiAnaMenu.cs ve yükleme ekranı bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
@@ -196,6 +210,9 @@ namespace KuryeTycoon.EditorTools
             bilgi.EnvironmentVariables["KURYE_TYCOON_KOK"] = Path.GetFullPath(Path.Combine(Application.dataPath, "KuryeTycoon"));
             // u177: hud_simgeler.py yalnız bu simgeleri çizsin (virgülle; ör. "kasa")
             if (!string.IsNullOrEmpty(hudSadece)) bilgi.EnvironmentVariables["KURYE_HUD_SADECE"] = hudSadece;
+            // u206: çağıranın verdiği ek ortam değişkenleri (ör. KURYE_KUTU_ONIZLEME); bir kez kullanılır
+            if (ekOrtam != null) foreach (var kv in ekOrtam) bilgi.EnvironmentVariables[kv.Key] = kv.Value;
+            ekOrtam = null;
             surec = new Process { StartInfo = bilgi, EnableRaisingEvents = true };
             surec.OutputDataReceived += (s, e) => { if (e.Data != null) lock (cikti) cikti.AppendLine(e.Data); };
             surec.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (cikti) cikti.AppendLine(e.Data); };
