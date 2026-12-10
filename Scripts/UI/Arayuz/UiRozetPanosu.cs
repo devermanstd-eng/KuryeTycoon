@@ -26,7 +26,7 @@ namespace KuryeTycoon
     public class RkYazi { public string kod, metin, renk; public float x, y, boy, aci, alfa, en; public int hiza; public bool kalin; }
 
     /// <summary>u210: sahnede arayüzün canlandırdığı bir nokta (yazilar.json > canli; Tools/Blender/rozet_kutusu.py > canli()
-    /// yazar). kod: "kahve" (fincandaki kahvenin yüzeyi: buhar ve parıltı), "grafik_ucu" (telefondaki kazanç grafiğinin uç
+    /// yazar). kod: "kahve" (fincandaki kahvenin yüzeyi: buhar ve parıltı), "kurye_nokta" (telefondaki haritada kuryenin yeri; eskisi "grafik_ucu", kazanç grafiğinin uç
     /// noktası: nabız). x, y: sahne.png'de 0–1 (merkez); r: yarıçap, sahne genişliğinin oranı.</summary>
     [Serializable]
     public class RkCanli { public string kod; public float x, y, r; }
@@ -168,7 +168,7 @@ namespace KuryeTycoon
         static bool rkYaziArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkYaziTablo = null; rkYaziArandi = false; }
+        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkTutam = null; rkYaziTablo = null; rkYaziArandi = false; }
 
         /// <summary>Kutu temaları (Tools/Blender/rozet_kutusu.py > TEMALAR ile aynı adlar).</summary>
         static readonly string[] RkTemalar = { "klasik", "lacivert", "zumrut", "deri", "kurye", "bordo", "fildisi" };   // dil:yok
@@ -552,7 +552,7 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ u210: masadaki canlı katman
 
         /// <summary>Kahvenin üstünde aynı anda dönen buhar tutamı sayısı.</summary>
-        const int RkBuharSayi = 7;
+        const int RkBuharSayi = 9;
 
         /// <summary>yazilar.json > canli'daki nokta; dosyada yoksa (u210'dan önce üretilmiş sahne) verilen sabit. Sabitler
         /// bugünkü yerleşimden, Blender betiğinin izdüşümüyle hesaplandı (rozet_kutusu.py > masa_ciz: fincan u 0.1765 v 0.664,
@@ -585,62 +585,55 @@ namespace KuryeTycoon
             kat.style.width = gen;
             kat.style.height = yuk;
             kat.style.visibility = Visibility.Hidden;   // ilk ölçekten önce görünmesin
-            var doku = new StyleBackground(RkYumusak());
+            var doku = new StyleBackground(RkTutam());
 
-            // kahve: yüzeyde parıltı, üstünde buhar
+            // kahve: üstünde ince buhar kıvrımları (yüzeydeki parıltı kalktı: sahte duruyordu; parlaklık render'da)
             var kahve = RkCanliNokta(tablo, "kahve", 0.15703f, 0.67567f, 0.03475f);   // dil:yok
             float kx = kahve.x * gen, ky = kahve.y * yuk, kr = kahve.r * gen;
-            var parilti = U.Gecirgen(kat, "rk-canli-parilti");
-            RkYerlestir(parilti, kx - kr * 0.12f, ky - kr * 0.10f, kr * 0.95f, kr * 0.50f);
-            parilti.style.backgroundImage = doku;
-            parilti.style.rotate = new Rotate(new Angle(-24f, AngleUnit.Degree));
             var buhar = new VisualElement[RkBuharSayi];
             for (int i = 0; i < RkBuharSayi; i++)
             {
                 var b = U.Gecirgen(kat, "rk-buhar");
-                RkYerlestir(b, kx, ky, kr * 0.80f, kr * 1.20f);
+                RkYerlestir(b, kx, ky, kr * 0.34f, kr * 1.30f);
                 b.style.backgroundImage = doku;
                 b.style.opacity = 0f;
                 buhar[i] = b;
             }
 
-            // telefon: kazanç grafiğinin uç noktasında nabız halkası
-            var uc = RkCanliNokta(tablo, "grafik_ucu", 0.19139f, 0.29374f, 0.00138f);   // dil:yok
-            float nr = Mathf.Max(uc.r * gen * 1.7f, 3.5f);
+            // telefon: haritadaki kurye noktasında nabız halkası (eski: kazanç grafiğinin ucu)
+            var uc = RkCanliNokta(tablo, "kurye_nokta", 0.17429f, 0.32615f, 0.00197f);   // dil:yok
+            float nr = Mathf.Max(uc.r * gen * 1.6f, 3.5f);
             var nabiz = U.Gecirgen(kat, "rk-canli-nabiz");
             RkYerlestir(nabiz, uc.x * gen, uc.y * yuk, nr * 2f, nr * 2f);
             nabiz.style.opacity = 0f;
 
-            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, parilti, nabiz, kr)).Every(16);
+            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, nabiz, kr)).Every(16);
             rkCanliDurdu = false;
             return kat;
         }
 
         /// <summary>Canlı katmanın bir karesi (RkCanliKur'un zamanlayıcısından). kr: kahvenin yarıçapı (katmanın tasarım px'i).</summary>
-        static void RkCanliKare(VisualElement[] buhar, VisualElement parilti, VisualElement nabiz, float kr)
+        static void RkCanliKare(VisualElement[] buhar, VisualElement nabiz, float kr)
         {
             float t = Time.unscaledTime;
             for (int i = 0; i < buhar.Length; i++)
             {
-                // her tutamın ömrü biraz farklı (4.6 – 5.6 sn), başlangıcı altın oranla kaydırılmış: düzenli sıra görünmez
-                float sure = 4.6f + 0.25f * ((i * 37) % 5);
+                // ince, uzun kıvrımlar: her birinin ömrü farklı (5.2 – 6.8 sn), başlangıcı altın oranla kaydırılmış.
+                // Tepeden bakış: buhar kahvenin üstünden yavaşça süzülür, kıvrılır, incelir ve kaybolur; parlak leke yok.
+                float sure = 5.2f + 0.4f * ((i * 37) % 5);
                 float p = Mathf.Repeat(t / sure + i * 0.618f, 1f);
-                float x0 = kr * 0.34f * Mathf.Sin(i * 2.4f), y0 = kr * 0.18f * Mathf.Cos(i * 2.4f);   // kahvenin yüzeyinde çıkış yeri
-                float salinim = Mathf.Sin(p * 5.2f + i * 1.7f + t * 0.35f);
-                float dx = x0 * (1f - 0.3f * p) + salinim * kr * 0.30f * p + kr * 0.22f * p;   // hafifçe sağa (kapı solda)
-                float dy = y0 - kr * (0.10f + 1.75f * p);
-                float olcek = 0.45f + 1.25f * p;
-                float gir = Mathf.Clamp01(p / 0.18f);
-                float a = gir * gir * (3f - 2f * gir) * Mathf.Pow(1f - p, 1.6f) * 0.42f;
+                float x0 = kr * 0.40f * Mathf.Sin(i * 2.4f), y0 = kr * 0.22f * Mathf.Cos(i * 2.4f);   // kahvenin yüzeyinde çıkış yeri
+                float kivrim = Mathf.Sin(p * 6.5f + i * 1.7f + t * 0.45f);
+                float dx = x0 * (1f - 0.4f * p) + kivrim * kr * 0.22f * p + kr * 0.18f * p;   // hafifçe sağa (kapı solda)
+                float dy = y0 - kr * (0.05f + 1.20f * p);
+                float gir = Mathf.Clamp01(p / 0.25f);
+                float a = gir * gir * (3f - 2f * gir) * Mathf.Pow(1f - p, 1.8f) * 0.20f;
                 var b = buhar[i];
                 b.style.translate = new Translate(new Length(dx), new Length(dy));
-                b.style.scale = new Scale(new Vector3(olcek * 0.9f, olcek, 1f));
-                b.style.rotate = new Rotate(new Angle(salinim * 14f * p, AngleUnit.Degree));
+                b.style.scale = new Scale(new Vector3(0.7f + 0.9f * p, 0.8f + 0.5f * p, 1f));
+                b.style.rotate = new Rotate(new Angle(kivrim * 28f * (0.3f + p), AngleUnit.Degree));
                 b.style.opacity = a;
             }
-            // kahvenin yüzeyi: çok yavaş gezinen, belli belirsiz parıltı
-            parilti.style.translate = new Translate(new Length(kr * 0.10f * Mathf.Cos(t * 0.40f)), new Length(kr * 0.07f * Mathf.Sin(t * 0.53f)));
-            parilti.style.opacity = 0.10f + 0.06f * Mathf.Sin(t * 0.9f) + 0.03f * Mathf.Sin(t * 2.3f);
             // grafiğin ucu: büyüyüp solan halka
             float q = Mathf.Repeat(t / 1.9f, 1f);
             float ns = 1f + 2.2f * q;
@@ -669,6 +662,39 @@ namespace KuryeTycoon
             t.SetPixels32(px);
             t.Apply(false, true);
             return rkYumusak = t;
+        }
+
+        static Texture2D rkTutam;
+
+        /// <summary>Buhar kıvrımı dokusu (koddan, bir kez): ince, uzun, ortası hafifçe S kıvrımlı, kenarları çok yumuşak
+        /// beyaz şerit (yukarı doğru incelir). Rengi USS'ten (tint).</summary>
+        static Texture2D RkTutam()
+        {
+            if (rkTutam != null) return rkTutam;
+            const int w = 32, h = 96;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = "RozetKutusuBuhar", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + 0.5f) / h;                                   // 0 alt (kahve), 1 üst
+                float merkez = 0.5f + 0.16f * Mathf.Sin(v * 5.5f);          // S kıvrımı
+                float en = Mathf.Lerp(0.20f, 0.07f, v);                     // yukarı doğru incelir
+                float boy = Mathf.Sin(Mathf.PI * Mathf.Clamp01(v)) ;        // iki uçta söner
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x + 0.5f) / w;
+                    float d = Mathf.Abs(u - merkez) / en;
+                    float a = Mathf.Clamp01(1f - d);
+                    a = a * a * (3f - 2f * a) * boy;
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return rkTutam = t;
         }
 
         /// <summary>Resources/UI/RozetKutusu/yazilar.json (yoksa null, sessizce: yazısı render'da olan eski sahne).</summary>
@@ -752,6 +778,9 @@ namespace KuryeTycoon
                 case "bugun": return Dil.L("Bugün");
                 case "hedef": return Dil.L("Hedef");
                 case "teslimat": return Dil.L("Teslimat");
+                case "tel_varis": return Dil.L("Tahmini varış");
+                case "tel_sure": return Dil.F("{0} dk", 8);
+                case "tel_musteri": return Dil.L("Müşteri");
                 case "tel_km1": return (1.4).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
                 case "tel_km2": return (2.1).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
                 // fatura (alıcı: oyuncunun şirketi)

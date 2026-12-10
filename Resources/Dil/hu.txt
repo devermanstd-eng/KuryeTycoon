@@ -6765,3 +6765,6 @@ Montu salla	Lengesd meg a dzsekit
 Lambayı aç / kapat	Lámpa be / ki
 Dizüstünü aç / kapat	Laptop ébresztése / altatása
 Saati kur	Húzd fel az órát
+Tahmini varış	Várható érkezés
+Müşteri	Ügyfél
+{0} dk	{0} perc

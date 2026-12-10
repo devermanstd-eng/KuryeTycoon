@@ -6765,3 +6765,6 @@ Montu salla	هزّ السترة
 Lambayı aç / kapat	تشغيل / إطفاء المصباح
 Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
 Saati kur	املأ الساعة
+Tahmini varış	وصول متوقع
+Müşteri	العميل
+{0} dk	{0} د

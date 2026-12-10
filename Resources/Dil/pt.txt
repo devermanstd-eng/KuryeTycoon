@@ -6765,3 +6765,6 @@ Montu salla	Balançar a jaqueta
 Lambayı aç / kapat	Ligar / desligar a luminária
 Dizüstünü aç / kapat	Ativar / suspender o notebook
 Saati kur	Dar corda no relógio
+Tahmini varış	Chegada prevista
+Müşteri	Cliente
+{0} dk	{0} min

@@ -6765,3 +6765,6 @@ Montu salla	Balancer la veste
 Lambayı aç / kapat	Allumer / éteindre la lampe
 Dizüstünü aç / kapat	Réveiller / mettre en veille le portable
 Saati kur	Remonter l'horloge
+Tahmini varış	Arrivée estimée
+Müşteri	Client
+{0} dk	{0} min
