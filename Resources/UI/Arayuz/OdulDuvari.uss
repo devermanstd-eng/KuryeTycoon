@@ -20,16 +20,13 @@
     left: 0; top: 0; right: 0; bottom: 0;
 }
 /* Sayfa lambasının ışık katmanı (isik_<sayfa>.png; UiAlbum.cs > OdIsik): sahne gibi perdeyi kaplar, resmi sahnenin üstüne oturur
-   (boyu ve yeri kodda). Sayfada açık kart yokken görünmez (lamba sönük: sahne.png sönük çizilmiştir); varsa yavaşça yanar. */
+   (boyu ve yeri kodda). Sayfada açık kart yokken görünmez (lamba sönük: sahne.png sönük çizilmiştir); varsa floresan gibi
+   kırpışarak yanar: saydamlığı her kare koddan (UiAlbum.cs > OdCanlandir). Geçiş (transition) yok: kırpışma keskin kalsın. */
 .od-perde .od-isik {
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
     opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.4s;
-    transition-timing-function: ease-out;
 }
-.od-perde .od-isik.yanik { opacity: 1; }
 /* Garaj duvarının üstü açık sıva: krem yazılar koyu şeritte (yağlı boya kuşağının çizgisi gibi koyu yeşil-gri) */
 .od-perde.od-sahneli .od-ust,
 .od-perde.od-sahneli .od-yardim {
@@ -95,6 +92,20 @@
 }
 
 .od-duvar .od-yuva { position: absolute; }
+
+/* Floresanın ışığında süzülen toz taneleri (UiToz; alanın yeri kodda: tablodaki "lamba" satırından; tanelerin yeri ve
+   saydamlığı her kare koddan). Ödüllerin üstünde, yazıların altında; kurulum ekranındaki .ke-toz-tane'nin serin beyazı. */
+.od-duvar .od-toz { position: absolute; overflow: hidden; }
+.od-duvar .od-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(232, 242, 255);
+    opacity: 0;
+}
 
 .od-duvar .od-iz { opacity: 0.8; }       /* soluk iz: Blender'dakinden de biraz hafif */
 /* Lambası sönük sayfa: boş iz ve bonus zemininin izi lamba yanarken çizildi; sönük sahnede parlak kalmasın (serin, loş) */

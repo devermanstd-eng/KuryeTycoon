@@ -6,14 +6,16 @@ Sahne: yeni oyun ekranindaki garaj ofisinin (Tools/Blender/kurulum_sahne.py) KAR
 kurulur. Eski boyali siva duvar (ustu kirli beyaz / bej, catlak ve akinti izli; altta 1 m yer yer soyulmus yesil-gri yagli boya
 kusak ve ustunde koyu cizgi), koyu asinmis supurgelik, tavana yakin galvaniz elektrik borusu (kelepceli; solda buat, inen boru
 ve anahtar), yag lekeli catlak beton zemin. Her sayfa grubu duvara vidalanmis cam citali bir delikli panoda (sunta / duralit):
-odul civileri panoya cakili. Her panonun onunde tavandan sarkan emaye abajurlu bir ampul (kurulum sahnesindeki lambanin aynisi)
-ve gorunmeyen bir tavan spotu. Solda ust uste teslimat kolileri ve duvara dayali firca supurge, sagda boyali celik raf: ustunde
-kucuk bir kupa ve klasorler, alt katlarda koliler.
+odul civileri panoya cakili. Her panonun hemen ustunde, duvarda bir floresan armatur (atolye tipi: iki kisa galvaniz kolla
+duvara tutturulmus, panoya dogru egik beyaz sac govde ve yansitici, altinda tek ciplak T8 tup, uclarinda duylar; kablosu duvardan
+yukari, yatay galvaniz borudaki buata gider) ve gorunmeyen, golgesiz bir tavan dolgu spotu. Solda ust uste teslimat kolileri ve
+duvara dayali firca supurge, sagda boyali celik raf: ustunde kucuk bir kupa ve klasorler, alt katlarda koliler.
 Isik (kurulum sahnesiyle ayni hava): oda ayni sabah isiginda. Bu duvar kapinin karsisinda oldugu icin gunes dusmez; kapi
 tarafindan (bu bakista sagda; AYAR kapi_taraf) soguk gok dolgusu (0.78, 0.88, 1.0), dunya arka plani ayni soguk ton, kamera
-tarafindan cok hafif ilik dolgu (1.0, 0.93, 0.84). Ampuller kurulumdaki ampulun aynisi: SPOT 40 W (1.0, 0.80, 0.56), isik yayan
-ampul '#FFD79A'; tavan spotu ampulun isik havuzunu tamamlar (daha az doygun sicak). Yanan panoda ilik-notr, sonuk panoda serin
-ve los gun isigi.
+tarafindan cok hafif ilik dolgu (1.0, 0.93, 0.84). Sayfa lambalari serin beyaz floresan (~4000 K; (0.93, 0.97, 1.0)): isik
+yayan tup + tupun hemen altinda, panoya dogru egik ince uzun ALAN isigi (tablo lambasi gibi: panonun ustu parlak, asagi dogru
+yumusakca soner; tup ayrica arkasindaki duvara hafifce vurur) + isigi alt siraya ve zemine tasiyan golgesiz tavan dolgu spotu.
+Yanan panoda notr-serin beyaz ve belirgin aydinlik, sonuk panoda serin ve los gun isigi (tup gri, buzlu cam).
 Sayfa lambalari: bir sayfada acik kart yoksa o sayfanin lambasi SONUK. sahne.png butun lambalar sonukken cizilir; her sayfa icin
 yalniz o sayfanin lambasi yanarken sahnenin tablodaki "isik" dikdortgeni yeniden cizilir ve sahne.png'den farki isik_<sayfa>.png
 olarak yazilir (asagida). Arayuz, sayfada en az bir acik kart varsa o katmani sahnenin ustune koyar.
@@ -22,7 +24,8 @@ vidali): yazilari Unity yazar (krem yazi, koyu zemin). Plakalarin dikdortgenleri
 
 Yerlesim: Resources/UI/OdulDuvari/yerlesim.txt (Scripts/UI/Arayuz/UiAlbum.cs de ayni tabloyu okur; birim duvar pikseli).
 Tablodaki "bolme" satirlari panolarin x araligi (duvarin disina tasanlar cizilmez: orada ciplak duvar ve esyalar), "lamba"
-satirlari sarkan ampullerin resimdeki yeri (abajurun agzi), "isik" satirlari sayfa lambasinin isik katmaninin sahne.png'deki
+satirlari floresan armaturlerin yeri (x ve genislik: govdenin duvardaki yeri ve boyu; y ve yukseklik: resimde gorundugu yer;
+arayuz toz tanelerini bu satirdan panonun onune koyar), "isik" satirlari sayfa lambasinin isik katmaninin sahne.png'deki
 dikdortgeni (birimi SAHNE pikseli; duvar pikseli degil); "aplik" satirlari artik kullanilmiyor.
 Kamera: perspektif, duvara dik. Odul duzlemi (y = 0, panolarin on yuzu) resimde dogrusal: "duvar" dikdortgeni (2048 x 1024
 duvar pikseli) sahne.png'de tablodaki "sahne" kesrine (x0, y0, x1; y1 orandan) birebir oturur. Sivali duvar panolarin
@@ -38,10 +41,10 @@ Odul turleri (tablodaki tur):
 Simgeler (tablodaki simge): fatura, zincir, takvim, buyutec, firtina, kask, kase, aksam, grafik, ay, bayrak.
 
 Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
-  sahne.png            - opak garaj duvari (odulsuz; panolar, plakalar, ampuller, koliler, supurge, raf), BUTUN LAMBALAR SONUK:
+  sahne.png            - opak garaj duvari (odulsuz; panolar, plakalar, floresanlar, koliler, supurge, raf), BUTUN LAMBALAR SONUK:
                          yalniz serin gun isigi (los ama okunur). Boyu tablodaki "sahne"
-  isik_<sayfa>.png     - o sayfanin lambasi yanarken sahnenin "isik" dikdortgeni (ampul, pano, duvardaki ve zemindeki isik
-                         havuzu). Yalniz isik farki: renk ve alfa, sahne.png'nin ustune konunca yanan goruntuyu verecek kadar
+  isik_<sayfa>.png     - o sayfanin lambasi yanarken sahnenin "isik" dikdortgeni (yanan tup, armatur, pano, duvardaki ve
+                         zemindeki isik). Yalniz isik farki: renk ve alfa, sahne.png'nin ustune konunca yanan goruntuyu verecek kadar
                          (alfa = fark buyudukce artar, lambanin etkilemedigi yerde 0); kenarlari ayrica yumusak saydam. Boylece
                          yan yana iki sayfanin katmanlari ust uste binince birbirinin isigini silmez. sahne.png diskte yoksa ya
                          da boyu tutmuyorsa duz yama (opak, kenarlari yumusak) yazilir.
@@ -52,7 +55,7 @@ Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
 Oduller, izler ve levha BUTUN LAMBALAR YANARKEN cizilir (asili odulun sayfasi zaten yanar; sonuk sayfadaki izleri arayuz hafifce
 karartir).
 Sahne degisince HEPSI yeniden uretilmeli (odul golgeleri ve izler yeni isiga gore; isik katmanlari sahne.png'nin farki).
-Ayar: ~/FoxCourier/hud_icons_final/odul_duvari/cfg.json (AYAR anahtarlari; ornek: {"spot_isik": 1.3, "pozlama": 0.5}).
+Ayar: ~/FoxCourier/hud_icons_final/odul_duvari/cfg.json (AYAR anahtarlari; ornek: {"floresan_isik": 1.3, "pozlama": 0.5}).
 Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, isik, isik_<sayfa>, levha, <kart id>;
 "sahne" isik katmanlarini da yeniden cizer, "isik" yalniz katmanlari: diskteki sahne.png guncel olmali),
 KURYE_ODUL_ORNEK (odul render ornek sayisi), KURYE_ODUL_POZ (pozlama; cfg'dekini ezer).
@@ -84,8 +87,10 @@ AYAR = dict(
     gok=0.10,             # dunya arka plani: soguk gok isigi (her yone esit, cok yumusak ortam isigi)
     kapi_isik=0.45,       # kapi tarafindan gelen soguk gun isigi dolgusu (lambalar sonukken odayi bu aydinlatir)
     kapi_taraf=1.0,       # kapi hangi yanda: 1 sag (kurulum sahnesindeki sol duvar kapisi bu bakista sagda kalir), -1 sol
-    spot_isik=1.8,        # gorunmeyen tavan spotlari (her panonun ortasinda isik havuzu; sayfa lambasiyla yanar / soner)
-    lamba_isik=1.5,       # tavandan sarkan emaye abajurlu ampuller (sayfa lambasi)
+    floresan_isik=1.0,    # sayfa lambasi: floresan tupun parlakligi ve altindaki alan isigi (panoyu yukaridan yikar)
+    floresan_dolgu=1.0,   # sayfa lambasinin gorunmeyen, golgesiz tavan dolgu spotu (isik alt siraya ve zemine de ulassin;
+                          # lambayla birlikte yanar / soner). Eski spot_isik / lamba_isik anahtarlari artik okunmuyor
+    floresan_egim=22.0,   # armaturun panoya dogru egimi (derece; 0: isik duz asagi)
     dolgu_isik=0.6,       # kamera tarafindan hafif ilik oda isigi (kenarlar simsiyah kalmasin)
     kose_isik=1.0,        # kolilerin ve raftaki kupanin uzerindeki hafif spotlar (hep yanar)
     yansima=1.0,          # metal ve camda yansiyan (kameraya gorunmeyen) parlak paneller
@@ -392,7 +397,7 @@ def cam_mal():
 
 
 def isik_mal(ad, renk, guc):
-    """Yalniz isik yayan yuzey (lamba ici, ampul)."""
+    """Yalniz isik yayan yuzey (yanan floresan tup)."""
     m = yeni_malzeme(ad)
     nt = m.node_tree
     try:
@@ -667,7 +672,7 @@ sc = bpy.context.scene
 random.seed(1907)
 GRUP = {}            # grup adi -> nesneler (render'da gizle / goster)
 DUVAR_NESNE = []     # duvar ve oda (odul render'larinda golge yakalayici)
-LAMBA_NESNE = []     # sarkan ampuller (odul render'larinda kameraya gorunmez, isiklari ayni)
+LAMBA_NESNE = []     # floresan armaturler (odul render'larinda kameraya gorunmez; isiklari ve golgeleri ayni)
 _grup = None
 
 
@@ -906,7 +911,7 @@ def yildiz_pts(cx, cz, R, r, n=5):
 
 
 def golgesiz(o):
-    """Golge dusurmesin (soluk izler; sarkan ampuller)."""
+    """Golge dusurmesin (soluk izler)."""
     try:
         o.visible_shadow = False
     except Exception:
@@ -938,11 +943,11 @@ M_TAHTA = siva("kara_tahta", '#121614', '#1B201E', 0.9)
 _p = M_TAHTA.node_tree.nodes.get("Principled BSDF")
 if _p:
     girdi(_p, ("Specular IOR Level", "Specular"), 0.12)
-# Ampul: emaye abajur (kurulum sahnesindeki lambanin rengi), beyaz ic yuz, isik yayan ampul
-M_EMAYE = malzeme("emaye", '#2E4A40', 0.16, 0.0, 0.8)
-M_EMAYE_IC = malzeme("emaye_ic", '#EDE9DC', 0.35)
-M_AMPUL = isik_mal("ampul", '#FFD79A', 14.0 * AYAR["lamba_isik"])
-M_AMPUL_SONUK = malzeme("ampul_sonuk", '#D8D2C4', 0.2, 0.0, 0.5)      # sonuk lambanin ampulu (kurulum sahnesindeki gibi buzlu cam)
+# Floresan armatur: firin boyali beyaz-gri sac govde, daha beyaz yansitici, serin beyaz isik yayan tup (sonukken buzlu cam)
+M_FL_SAC = malzeme("floresan_sac", '#D4D6D2', 0.42, 0.0, 0.25)
+M_FL_YANSITICI = malzeme("floresan_yansitici", '#F1F2EE', 0.3, 0.0, 0.3)
+M_TUP = isik_mal("floresan_tup", '#F4FAFF', 9.0 * AYAR["floresan_isik"])
+M_TUP_SONUK = malzeme("floresan_tup_sonuk", '#DADDDB', 0.28, 0.0, 0.45)
 # Esyalar: koliler, bant, etiket, supurge, raf, klasorler
 M_KARTON = [karton_mal("karton_%d" % i, c) for i, c in enumerate(('#B48A58', '#A87E50', '#BC9462'))]
 M_BANT = malzeme("bant", '#C9B58C', 0.28, 0.0, 0.4)
@@ -1104,25 +1109,83 @@ for od in T["odul"]:
 for s, (lx, ly, lg, lh) in sorted(T["levha"].items()):
     plaka(lx, ly, lg, lh, -0.014, 0.012, ad="levha_zemin")
 
-# ------------------------------------------------------------------ tavandan sarkan emaye abajurlu ampuller (her panonun onunde)
-# Kurulum sahnesindeki lambanin aynisi. Duvardan LAMBA_Y uzakta; abajurun agzi resimde tablodaki "lamba" satirinin ortasinda
-# (panonun hemen ustu). Golge dusurmezler: gorunmeyen tavan spotlarinin isiginda abajurun golgesi odullerin ustune dusmesin.
-# Her sayfanin lambasi ayri yanar / soner (lamba_yak): LAMBALAR sayfa -> ampulun yeri, LAMBA_AMPUL sayfa -> ampul nesnesi.
+# ------------------------------------------------------------------ floresan armaturler (her panonun ustunde, duvarda)
+# Atolye tipi tek tuplu armatur: beyaz sac govde + genis yansitici, altinda ciplak T8 tup (yaricap 13 mm) ve uclarinda duylar.
+# Iki kisa galvaniz kolla duvara tutturulmus, panoya dogru FL_EGIM kadar egik (isik asagi ve duvara: tablo lambasi gibi). Tup
+# duvardan FL_Y kadar onde: pano yukaridan, cok siyirmadan aydinlanir. Kablo govdenin arkasindan duvara, oradan yatay galvaniz
+# borudaki buata cikar. Tablodaki "lamba" satiri: x ve genislik govdenin duvardaki yeri ve boyu (pano ortali; one ciktigi icin
+# yandaki panolarda resimde birkac piksel disa kayar), y ve yukseklik armaturun RESIMDE gorundugu yer (dusey perspektif
+# duzeltmeli): sayfa adi plakasinin ve panonun ust citasinin ustunde, yatay borunun altinda kalmali.
+# Kamera armature asagidan baktigi icin tup govdenin altinda gorunur: sonukken gri-beyaz buzlu cam, yanarken parlak beyaz.
+# Her sayfanin lambasi ayri yanar / soner (lamba_yak): LAMBALAR sayfa -> (merkez, tupun yari boyu), LAMBA_TUP sayfa -> tup.
+# Yerel eksenler: u = x (boy), a = govdenin eni (duvara ve yukari), n = isik yonu (asagi ve duvara).
 grup("lamba")
-LAMBA_Y = -1.0
+FL_Y = -0.24
+FL_EGIM = math.radians(float(AYAR["floresan_egim"]))
+_FA = (0.0, math.cos(FL_EGIM), math.sin(FL_EGIM))
+_FN = (0.0, math.sin(FL_EGIM), -math.cos(FL_EGIM))
+FL_TUP_N = 0.022       # tupun ekseni yansiticinin yuzunden bu kadar asagida
+FL_TUP_R = 0.013
+
+
+def fl_nokta(m, u, a, n):
+    """Armaturun yerel (u, a, n) noktasi -> dunya."""
+    return (m[0] + u, m[1] + a * _FA[1] + n * _FN[1], m[2] + a * _FA[2] + n * _FN[2])
+
+
+def fl_blok(m, u0, u1, a0, a1, n0, n1, mat, pah=0.0, ad="fl_blok"):
+    """Armaturun yerel eksenlerinde kutu (egik)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector(fl_nokta(m, (u0 + u1) / 2.0 + v.co.x * (u1 - u0), (a0 + a1) / 2.0 + v.co.y * (a1 - a0),
+                               (n0 + n1) / 2.0 + v.co.z * (n1 - n0)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return pahla(nesne(ad, bm, mat), pah, 2)
+
+
 LAMBALAR = {}
-LAMBA_AMPUL = {}
+LAMBA_TUP = {}
 for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
-    wx, wz = duz(X(lx + lg / 2.0), Z(ly + lh / 2.0), LAMBA_Y)
-    wz = min(wz, TAVAN - 0.26)
-    golgesiz(torna([(0.035, -0.03), (0.045, -0.012), (0.045, 0.0)], wx, LAMBA_Y, TAVAN, M_PLASTIK, 28, ad="lamba_gobek"))
-    golgesiz(cubuk((wx, LAMBA_Y, TAVAN - 0.03), (wx, LAMBA_Y, wz + 0.165), 0.0038, M_PLASTIK_S, ad="lamba_kablo", parca=8))
-    golgesiz(dik_silindir(wx, LAMBA_Y, wz + 0.10, wz + 0.165, 0.017, 0.017, M_PLASTIK_S, 20, ad="lamba_duy"))
-    dis = [(0.028 + 0.142 * (k / 14.0) ** 1.35, 0.105 * (1.0 - (k / 14.0) ** 0.8)) for k in range(15)]
-    golgesiz(torna(dis, wx, LAMBA_Y, wz, M_EMAYE, 56, ad="lamba_abajur", kapak=False))
-    golgesiz(torna([(r * 0.985, h - 0.0012) for r, h in dis], wx, LAMBA_Y, wz, M_EMAYE_IC, 56, ad="lamba_abajur_ic", kapak=False))
-    LAMBA_AMPUL[s] = golgesiz(kure(wx, LAMBA_Y, wz + 0.036, 0.028, M_AMPUL, (1, 1, 1.25), ad="lamba_ampul"))
-    LAMBALAR[s] = (wx, wz)
+    wx = X(lx + lg / 2.0)
+    wz = duz(wx, Z(ly + lh / 2.0), FL_Y)[1]
+    m = (wx, FL_Y, wz)
+    yb = max(0.25, lg * S / 2.0)          # govdenin yari boyu
+    yt = yb - 0.035                       # tupun yari boyu (duylarin arasi)
+    # govde (balast kutusu) ve yansitici
+    fl_blok(m, -yb, yb, -0.030, 0.030, -0.044, -0.003, M_FL_SAC, 0.004, ad="fl_govde")
+    fl_blok(m, -yb + 0.005, yb - 0.005, -0.056, 0.056, -0.004, 0.0, M_FL_YANSITICI, ad="fl_yansitici")
+    # tup: iki ucunda aluminyum basliklar ve duylar
+    uc = 0.014
+    LAMBA_TUP[s] = cubuk(fl_nokta(m, -yt + uc, 0.0, FL_TUP_N), fl_nokta(m, yt - uc, 0.0, FL_TUP_N), FL_TUP_R, M_TUP,
+                         ad="fl_tup", parca=20)
+    for yon in (-1.0, 1.0):
+        cubuk(fl_nokta(m, yon * (yt - uc), 0.0, FL_TUP_N), fl_nokta(m, yon * yt, 0.0, FL_TUP_N), FL_TUP_R + 0.0006, M_TEL,
+              ad="fl_tup_baslik", parca=20)
+        u0, u1 = sorted((yon * yt, yon * (yt + 0.018)))
+        fl_blok(m, u0, u1, -0.012, 0.012, 0.0, FL_TUP_N + FL_TUP_R + 0.002, M_PLASTIK_A, 0.002, ad="fl_duy")
+        # duvar kolu: duvarda vidali sac taban, oradan govdenin sirtina galvaniz kol ve alttan capraz destek
+        bu = yon * min(yb * 0.66, yb - 0.08)
+        sirt = fl_nokta(m, bu, 0.0, -0.044)
+        zk = sirt[2] + 0.028
+        kutu(wx + bu - 0.019, zk - 0.05, wx + bu + 0.019, zk + 0.022, DUVAR_Y - 0.004, 0.004, M_GALVANIZ, 0.001, ad="fl_kol_taban")
+        for vz in (zk - 0.038, zk + 0.01):
+            silindir(wx + bu, vz, 0.0042, DUVAR_Y - 0.0055, 0.0016, M_VIDA, 0.0004, ad="fl_kol_vida", parca=12)
+        cubuk((wx + bu, DUVAR_Y - 0.004, zk), sirt, 0.006, M_GALVANIZ, ad="fl_kol", parca=10)
+        cubuk((wx + bu, DUVAR_Y - 0.004, zk - 0.04), fl_nokta(m, bu, 0.02, -0.044), 0.004, M_GALVANIZ, ad="fl_kol_destek", parca=8)
+    # kablo: govdenin sirtindan hafif sarkarak duvara, duvardan yukari yatay borudaki buata
+    k0 = fl_nokta(m, 0.0, 0.0, -0.044)
+    k2 = (wx, DUVAR_Y - 0.006, min(k0[2] + 0.06, BORU_Z - 0.05))
+    k1 = ((k0[0] + k2[0]) / 2.0, (k0[1] + k2[1]) / 2.0, min(k0[2], k2[2]) - 0.012)
+    k3 = (wx, DUVAR_Y - 0.006, BORU_Z - 0.03)
+    for p0, p1 in ((k0, k1), (k1, k2), (k2, k3)):
+        cubuk(p0, p1, 0.004, M_PLASTIK_S, ad="fl_kablo", parca=8)
+    kure(k1[0], k1[1], k1[2], 0.004, M_PLASTIK_S, ad="fl_kablo_ek")
+    kure(k2[0], k2[1], k2[2], 0.004, M_PLASTIK_S, ad="fl_kablo_ek")
+    kutu(wx - 0.011, (k2[2] + k3[2]) / 2.0 - 0.005, wx + 0.011, (k2[2] + k3[2]) / 2.0 + 0.005, DUVAR_Y - 0.011, 0.011,
+         M_GALVANIZ, 0.001, ad="fl_kablo_kroseli")
+    kutu(wx - 0.04, BORU_Z - 0.04, wx + 0.04, BORU_Z + 0.04, DUVAR_Y - 0.047, 0.047, M_PLASTIK, 0.006, ad="fl_buat")
+    LAMBALAR[s] = (m, yt)
 
 
 # ------------------------------------------------------------------ oda: solda koliler ve supurge, sagda raf, kupa, klasorler
@@ -1558,8 +1621,9 @@ yaz("sahne kuruldu:", len(bpy.data.objects), "nesne")
 # Kurulum sahnesiyle (kurulum_sahne.py > isiklar_kur, ampul_ciz) ayni hava ve ayni renkler. Orada sabah gunesi sol duvardaki
 # kapidan girip arka duvara duser; bu duvar onun karsisi (kamera oteki yone bakar): gunes dusmez, kapi bu bakista sagda kalir.
 # Hep yanan ortam isigi serin: dunya (gok), kapi tarafindan genis soguk alan isigi, kamera tarafindan cok hafif ilik dolgu.
-# Sicak isik yalniz sayfa lambalarindan: sarkan ampul (kurulumdaki SPOT) + isik havuzunu tamamlayan gorunmeyen tavan spotu.
-# Kabaca duvarin ortasindaki aydinlanma: ortam ~%30, yanan lamba ~%70 (yanan pano ilik-notr; sonuk pano serin, ~1.8 durak los).
+# Sayfa lambalari serin beyaz floresan (FL_RENK): isik yayan tup + altinda panoya egik ince uzun alan isigi + golgesiz tavan
+# dolgu spotu. Hedef (hesapla; render'da bakilip cfg.json'daki floresan_isik / floresan_dolgu ile ayarlanir): yanan panonun ustu
+# ortamin 2-3 kati, ortasi ortam ~%40 + lamba ~%60, alti biraz daha los (asagi dogru yumusak sonme); sonuk pano serin ve los.
 GOK_RENK = (0.78, 0.88, 1.0)
 dunya = sc.world or bpy.data.worlds.new("dunya")
 sc.world = dunya
@@ -1597,8 +1661,18 @@ def alan(ad, enerji, boy, konum, hedef, renk=(1.0, 0.93, 0.84), boy_y=None):
     return o
 
 
-def spot(ad, enerji, konum, hedef, aci=60.0, harman=0.7, renk=(1.0, 0.90, 0.76), yumusak=0.12):
+def spot(ad, enerji, konum, hedef, aci=60.0, harman=0.7, renk=(1.0, 0.90, 0.76), yumusak=0.12, golge=True):
+    """golge=False: golge dusurmeyen dolgu (onundeki armaturun golgesi panoya dusmesin)."""
     l = bpy.data.lights.new(ad, "SPOT")
+    if not golge:
+        try:
+            l.use_shadow = False
+        except Exception:
+            pass
+        try:
+            l.cycles.cast_shadow = False
+        except Exception:
+            pass
     l.energy = enerji
     l.spot_size = math.radians(aci)
     l.spot_blend = harman
@@ -1622,13 +1696,17 @@ alan("kapi", 260.0 * AYAR["kapi_isik"], 3.2, (CAMX + _kt * 3.5, -5.5, CAMZ + 0.6
 alan("dolgu", 90.0 * AYAR["dolgu_isik"], 4.0, (CAMX - _kt * 0.8, -DIST - 1.0, CAMZ + 0.9), (CAMX, 0.0, CAMZ), (1.0, 0.93, 0.84))
 # Sayfa lambalari: SAYFA_ISIK sayfa -> o lambanin isiklari (lamba_yak ile birlikte yanar / soner)
 SAYFA_ISIK = {}
-# Sarkan ampuller: abajurun altindan asagi ve duvara genis, sicak isik (kurulum sahnesindeki ampulun gucu, rengi ve acisi)
-for s_no, (lx_, lz_) in sorted(LAMBALAR.items()):
+# Floresan: tupun hemen altinda (tup ve govde golge dusurmesin diye onun otesinde), tup boyunda ince dikdortgen alan isigi;
+# armaturun egimiyle asagi ve duvara bakar. Pano yukaridan yikanir (ustu parlak, asagi dogru yumusakca soner). Tupun kendisi de
+# isik yayar (M_TUP): yansiticiyi, duylari ve arkasindaki duvari aydinlatir.
+FL_RENK = (0.93, 0.97, 1.0)
+for s_no, (m_, yt_) in sorted(LAMBALAR.items()):
     SAYFA_ISIK.setdefault(s_no, []).append(
-        spot("ampul_%d" % s_no, 40.0 * AYAR["lamba_isik"], (lx_, LAMBA_Y, lz_ - 0.004), (lx_, LAMBA_Y, ZEMIN), 155.0, 0.5,
-             (1.0, 0.80, 0.56), 0.04))
-# Her panonun ustunde tavandan gorunmeyen bir spot: ampulun isik havuzunu grubun ortasina tasir (alt siradaki oduller de okunur);
-# ampulden daha az doygun sicak (resim turuncuya kaymasin). Lambasi olmayan sayfaya spot konmaz.
+        alan("floresan_%d" % s_no, 4.0 * AYAR["floresan_isik"], 2.0 * yt_ - 0.04, fl_nokta(m_, 0.0, 0.0, FL_TUP_N + FL_TUP_R + 0.008),
+             fl_nokta(m_, 0.0, 0.0, 1.0), FL_RENK, 0.03))
+# Her panonun ustunde tavandan gorunmeyen, golgesiz bir dolgu spotu (floresanla ayni renk): isigi grubun ortasina ve alt siraya,
+# biraz da zemine tasir (alt siradaki oduller de okunur). Golgesiz: armaturun golgesi panonun ustune dusmesin; odullerin golgesi
+# floresandan (yukaridan asagi, yumusak) ve ortamdan gelir. Lambasi olmayan sayfaya spot konmaz.
 for s_no in sorted(LAMBALAR):
     yuvalar = [od for od in T["odul"] if od["sayfa"] == s_no]
     if not yuvalar:
@@ -1636,7 +1714,8 @@ for s_no in sorted(LAMBALAR):
     gx_ = (min(od["x"] for od in yuvalar) + max(od["x"] + od["g"] for od in yuvalar)) / 2.0
     gy_ = (min(od["y"] for od in yuvalar) + max(od["y"] + od["h"] for od in yuvalar)) / 2.0
     SAYFA_ISIK.setdefault(s_no, []).append(
-        spot("tavan_spot_%d" % s_no, 150.0 * AYAR["spot_isik"], (X(gx_), -1.5, TAVAN - 0.02), (X(gx_), 0.0, Z(gy_) - 0.05), 64.0, 0.75))
+        spot("floresan_dolgu_%d" % s_no, 200.0 * AYAR["floresan_dolgu"], (X(gx_), -1.5, TAVAN - 0.02), (X(gx_), 0.0, Z(gy_) - 0.10),
+             64.0, 0.75, FL_RENK, 0.25, golge=False))
 # Kose spotlari: kolilere ve rafin ustundeki kupaya; hafif ve ilik-notr (hep yanar: lambalar sonukken de koseler okunur)
 spot("koli_spot", 35.0 * AYAR["kose_isik"], (KOLI[0] + 0.7, -1.6, TAVAN - 0.02), (KOLI[0], KOLI[1], ZEMIN + 0.6), 40.0, 0.8, (1.0, 0.93, 0.84))
 spot("kupa_spot", 45.0 * AYAR["kose_isik"], (KUPA[0] + 0.1, -1.3, TAVAN - 0.02), (KUPA[0], KUPA[1], ust + 0.12), 36.0, 0.8, (1.0, 0.93, 0.84))
@@ -1644,17 +1723,17 @@ spot("kupa_spot", 45.0 * AYAR["kose_isik"], (KUPA[0] + 0.1, -1.3, TAVAN - 0.02),
 
 def lamba_yak(yanan=None):
     """Sayfa lambalarini yakar / sondurur. yanan: yanacak sayfalarin kumesi (None: hepsi; bos kume: hepsi sonuk).
-    Sonuk lambanin isiklari render'a girmez, ampulu isik yaymayan buzlu cama doner."""
-    for s_no in set(SAYFA_ISIK) | set(LAMBA_AMPUL):
+    Sonuk lambanin isiklari render'a girmez, tupu isik yaymayan gri-beyaz buzlu cama doner."""
+    for s_no in set(SAYFA_ISIK) | set(LAMBA_TUP):
         acik = yanan is None or s_no in yanan
         for o in SAYFA_ISIK.get(s_no, ()):
             o.hide_render = not acik
-        amp = LAMBA_AMPUL.get(s_no)
-        if amp is not None:
+        tup = LAMBA_TUP.get(s_no)
+        if tup is not None:
             try:
-                amp.data.materials[0] = M_AMPUL if acik else M_AMPUL_SONUK
+                tup.data.materials[0] = M_TUP if acik else M_TUP_SONUK
             except Exception as e:
-                yaz("ampul malzemesi degistirilemedi:", s_no, e)
+                yaz("tup malzemesi degistirilemedi:", s_no, e)
 
 
 def yansima_paneli(ad, konum, boyut, guc, aci_y=None):
@@ -1770,7 +1849,7 @@ def goster(ad):
             pass
     for o in LAMBA_NESNE:
         try:
-            o.visible_camera = sahne_modu   # odul render'inda ampuller gorunmez ama isiklari ayni
+            o.visible_camera = sahne_modu   # odul render'inda armaturler gorunmez ama isiklari ayni
         except Exception:
             pass
 
@@ -1922,7 +2001,7 @@ def render_isik(s_no):
     if kutu_px is None:
         yaz("isik katmani atlandi (tabloda 'isik %d' satiri yok ya da bos):" % s_no, dosya)
         return
-    if s_no not in SAYFA_ISIK and s_no not in LAMBA_AMPUL:
+    if s_no not in SAYFA_ISIK and s_no not in LAMBA_TUP:
         yaz("isik katmani atlandi (sayfanin lambasi yok):", dosya)
         return
     x0, y0, x1, y1 = kutu_px
