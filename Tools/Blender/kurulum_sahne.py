@@ -62,8 +62,8 @@ AYAR = dict(genislik=1920, yukseklik=1080, ornek=192, ornek_kare=128, ornek_mask
             fstop=2.0, odak=6.0,
             katman_kazanc=1.6)   # boyanabilir katmanin parlakligi en cok bu kadar yukseltilir (renkler canli ciksin)
 
-# Kamera: (0, KAM_Y, KAM_Z), +Y'ye dik bakar. TW: yatay tanjant genisligi; A_UST: resmin ust kenarinin egimi (yukari +).
-KAM_Y, KAM_Z = -6.5, 1.5
+# Kamera: (KAM_X, KAM_Y, KAM_Z), +Y'ye dik bakar (KAM_X < 0: sol duvar dibindeki bisiklet kadraja tam girsin). TW: yatay tanjant genisligi; A_UST: resmin ust kenarinin egimi (yukari +).
+KAM_X, KAM_Y, KAM_Z = -0.65, -6.5, 1.5
 TW, A_UST = 0.985, 0.20
 TH = TW * 9.0 / 16.0
 
@@ -71,10 +71,15 @@ TH = TW * 9.0 / 16.0
 TABELA = dict(x0=-2.0, x1=-0.3, z0=1.60, z1=2.05)
 TABELA_Y = -0.045
 
+# Duvar saati merkezi (tabelanin sag ust kosesinin ustu; kurulum formunun soluna dusmeli, arayuz ibreleri buraya cizer).
+SAAT_X, SAAT_Z = -0.30, 2.25
+
 # Bisiklet: arka tekerin yere degdigi nokta, yonu (derece; 0 = duvara paralel, on saga; eksi = on taraf kameraya dogru),
-# yatisi (eksi = sol yanina, masaya dogru) ve direksiyon acisi.
-BIS_YER = (-2.82, -0.47, 0.0)
-BIS_YON, BIS_YATIS, BIS_DIREKSIYON = -43.0, -21.4, 24.0
+# yatisi (eksi = sol yanina, duvara dogru) ve direksiyon acisi (eksi = on teker kameraya dogru kirik).
+# Masanin solunda, arka duvara yasli (sol gidon ucu duvara degiyor): arka teker sol duvar kosesinde, on teker masanin sol on
+# ayaginin ~5 cm solunda biter. Masaya dayali degil: masa her kullanildiginda bisikleti cekmek gerekmesin.
+BIS_YER = (-3.24, -0.312, 0.0)
+BIS_YON, BIS_YATIS, BIS_DIREKSIYON = -8.0, -12.0, -28.0
 
 ANA, IKINCIL = [], []     # boyanabilir nesneler (katmanlar)
 EKSTRA = []               # OBJS disinda olusturulanlar (bos nesne)
@@ -96,7 +101,7 @@ def ayar_oku():
 def resimde(x, y, z):
     """Dunya noktasi -> resim koordinati (u saga, v asagi, 0-1)."""
     t = y - KAM_Y
-    return (0.5 + x / (TW * t), (A_UST - (z - KAM_Z) / t) / TH)
+    return (0.5 + (x - KAM_X) / (TW * t), (A_UST - (z - KAM_Z) / t) / TH)
 
 
 def ana_boya(*obs):
@@ -1038,13 +1043,13 @@ def oda_ciz():
     kutu(-3.78, 4.4, -9.5, 0.3, 3.0, 3.2, siva('#D6D0C4', 0.5), bevel=0.0)  # tavan
     kutu(-3.78, 4.4, -9.5, -9.2, 0.0, 3.2, sv, bevel=0.0)                   # kameranin arkasindaki duvar
     kutu(4.2, 4.4, -9.5, 0.3, 0.0, 3.2, sv, bevel=0.0)                     # sag duvar
-    # sol duvar: kapi boslugu y -4.6 .. -0.35, z 0 .. 2.35
-    kutu(-3.78, -3.6, -0.35, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    # sol duvar: kapi boslugu y -4.6 .. -0.55, z 0 .. 2.35 (koseden 55 cm: kadrajin sol kenarinda duvar gorunur, kapi degil)
+    kutu(-3.78, -3.6, -0.55, 0.3, 0.0, 3.2, sv, bevel=0.0)
     kutu(-3.78, -3.6, -9.5, -4.6, 0.0, 3.2, sv, bevel=0.0)
-    kutu(-3.78, -3.6, -4.6, -0.35, 2.35, 3.2, sv, bevel=0.0)
+    kutu(-3.78, -3.6, -4.6, -0.55, 2.35, 3.2, sv, bevel=0.0)
     # kapi kasasi ve ust vasistas citalari (resimde gorunmez; duvara ve monta cita golgesi dusurur)
     kasa = ahsap('#3A3D40', '#5A5E62', 0.6, 'Y', 8.0, 0.0, 0.3)
-    kutu(-3.74, -3.64, -4.6, -0.35, 1.95, 2.0, kasa, bevel=0.004)
+    kutu(-3.74, -3.64, -4.6, -0.55, 1.95, 2.0, kasa, bevel=0.004)
     for y in (-3.75, -2.9, -2.05, -1.2):
         kutu(-3.72, -3.66, y - 0.018, y + 0.018, 2.0, 2.35, kasa, bevel=0.003)
     # yagli boya kusak (yer yer soyulmus) ve ustundeki cizgi
@@ -1780,7 +1785,7 @@ def canta_ciz():
     """Termal teslimat cantasi (yerde, masanin sag onunde): govde ANA renk; kapak ve on arma IKINCIL renk. Siyah biyeler,
     kapak fermuari (disler, iki cekme ucu), on cep (fermuarli), gri yansitici serit, tasima tutamagi, yan sikistirma kayisi ve
     tokasi, arkada dolgulu omuz askilari. Kumas hafif sisik ve kirisik; dibi tozlu (malzeme)."""
-    kok_ac("Ks_canta", (-0.30, -1.05, 0.0), (0, 0, math.radians(-22)))
+    kok_ac("Ks_canta", (-0.62, -1.05, 0.0), (0, 0, math.radians(-22)))
     C = Canta()
     km = boyanir('branda')
     siyah = kumas('#17181B', 0.9, 520.0, 0.0)
@@ -1985,8 +1990,8 @@ def _cember(r, n=48):
 
 
 def bisiklet_ciz():
-    """Sehir bisikleti (masanin sol yanina dayali: arka teker duvar dibinde, on taraf kameraya dogru capraz, sol tutamagi masanin
-    kosesine yasli, hafif yatik, on tekeri kirik, ayaklik kapali; masanin onu acik). Kadro ANA renk; catal, camurluklar ve kadro
+    """Sehir bisikleti (masanin solunda arka duvara yasli: duvara neredeyse paralel, sol gidon ucu duvara degiyor, hafif yatik,
+    on tekeri kameraya dogru kirik, ayaklik kapali; masanin onu ve yani bos). Kadro ANA renk; catal, camurluklar ve kadro
     bantlari IKINCIL renk. Kaynak yerleri, furs takimi, kaliper frenler ve kablolari, disli aynakol, zincir (baklali), pedallar,
     percinli deri sele, tutamakli gidon, zil, far, tup cubuklu paket tasiyici, camurluk telleri."""
     global ROOT
@@ -2272,19 +2277,19 @@ def raf_ciz():
     # duvar saati (07:10): kasa, kadran, saat cizgileri, akrep / yelkovan (camsiz: karanlik odada cam kadrani karartiyordu).
     # Akrep ve yelkovan "saat" yamasinda gizlenir: arayuz kendi ibrelerini cizer (gercek saat; tiklayinca hizli tur).
     n_saat = len(OBJS)
-    cyl(0.152, 0.034, plastik('#1E1F23', 0.4, 0.3), (0.0, -0.019, 2.2), axis='Y', bevel=0.009, segs=64)
+    cyl(0.152, 0.034, plastik('#1E1F23', 0.4, 0.3), (SAAT_X, -0.019, SAAT_Z), axis='Y', bevel=0.009, segs=64)
     # kadran kasanin on yuzunden 3 mm onde (eskiden ayni duzlemdeydi: iki yuzey titresip koyu ucgen desen yapiyordu)
-    lathe([(0.0, 0.003), (0.138, 0.003), (0.138, 0.0), (0.0, 0.0)], duz('#F3F0E8', 0.7), (0.0, -0.036, 2.2), rot=(math.pi / 2, 0, 0), sub=0, segs=72)
-    torus(0.143, 0.0075, metal('#B9BCC0', 0.3, 0.6), (0.0, -0.037, 2.2), axis='Y', rz=0.006, seg=72, rseg=12)
+    lathe([(0.0, 0.003), (0.138, 0.003), (0.138, 0.0), (0.0, 0.0)], duz('#F3F0E8', 0.7), (SAAT_X, -0.036, SAAT_Z), rot=(math.pi / 2, 0, 0), sub=0, segs=72)
+    torus(0.143, 0.0075, metal('#B9BCC0', 0.3, 0.6), (SAAT_X, -0.037, SAAT_Z), axis='Y', rz=0.006, seg=72, rseg=12)
     for k in range(60):
         a = 2 * math.pi * k / 60.0
         buyuk = k % 5 == 0
         r = 0.122 if buyuk else 0.127
-        box((0.007 if buyuk else 0.0022, 0.0008, 0.022 if buyuk else 0.008), duz('#16171A', 0.5), (r * math.sin(a), -0.0396, 2.2 + r * math.cos(a)), rot=(0, a, 0), bevel=0.0)
+        box((0.007 if buyuk else 0.0022, 0.0008, 0.022 if buyuk else 0.008), duz('#16171A', 0.5), (SAAT_X + r * math.sin(a), -0.0396, SAAT_Z + r * math.cos(a)), rot=(0, a, 0), bevel=0.0)
     for aci, boy, kal in ((math.radians(-125), 0.072, 0.0055), (math.radians(30), 0.112, 0.0038)):
-        boru((-0.012 * math.cos(aci), -0.0425, 2.2 - 0.012 * math.sin(aci)), (boy * math.cos(aci), -0.0425, 2.2 + boy * math.sin(aci)), kal, duz('#16171A', 0.5), segs=6, r2=kal * 0.5)
+        boru((SAAT_X - 0.012 * math.cos(aci), -0.0425, SAAT_Z - 0.012 * math.sin(aci)), (SAAT_X + boy * math.cos(aci), -0.0425, SAAT_Z + boy * math.sin(aci)), kal, duz('#16171A', 0.5), segs=6, r2=kal * 0.5)
     POZ['saat_ibre'] = list(OBJS[-2:])
-    cyl(0.008, 0.006, metal('#B9A56A', 0.3), (0.0, -0.045, 2.2), axis='Y', bevel=0.002, segs=16)
+    cyl(0.008, 0.006, metal('#B9A56A', 0.3), (SAAT_X, -0.045, SAAT_Z), axis='Y', bevel=0.002, segs=16)
     GRUP['saat'] = list(OBJS[n_saat:])
 
 
@@ -2800,7 +2805,7 @@ def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=()):
              "kx0": round(x0 / float(px_x), 5), "ky0": round(y0 / float(px_y), 5), "kx1": round(x1 / float(px_x), 5), "ky1": round(y1 / float(px_y), 5),
              "ana": bool(d.get('ana')), "ikincil": bool(d.get('ikincil')), "cx": 0.0, "cy": 0.0, "r": 0.0}
         if d['tur'] == 'saat':
-            cu, cv = resimde(0.0, -0.039, 2.2)
+            cu, cv = resimde(SAAT_X, -0.039, SAAT_Z)
             e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(0.138 / (TW * (-0.039 - KAM_Y)), 5)
         veri["etkilesimler"].append(e)
     tu0, tv0 = resimde(-3.1, -0.2, 1.95)
@@ -2859,7 +2864,7 @@ def ana():
         cam = bpy.data.objects.new("KurulumSahne_Cam", cd)
         SC.collection.objects.link(cam)
         SC.camera = cam
-        cam.location = (0.0, KAM_Y, KAM_Z)
+        cam.location = (KAM_X, KAM_Y, KAM_Z)
         cam.rotation_euler = (math.pi / 2, 0.0, 0.0)
         r = SC.render
         r.engine = 'CYCLES'
