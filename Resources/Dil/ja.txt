@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	レベル {0} / {1}
 Dil	言語
 Boş yuva	空きスロット
 + Yeni şirket kur	＋新しい会社を作る
+Hazır	準備完了
+Teslim et	配達する
+Kurye ve teslimat hizmetleri	宅配・配達サービス
+FATURA	請求書
+Alıcı	宛先
+Açıklama	内容
+Adet	数量
+Ara toplam	小計
+KDV	消費税
+Afiyet olsun!	ごゆっくりどうぞ！

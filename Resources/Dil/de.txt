@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Stufe {0} / {1}
 Dil	Sprache
 Boş yuva	Leerer Slot
 + Yeni şirket kur	+ Neue Firma gründen
+Hazır	Bereit
+Teslim et	Zustellen
+Kurye ve teslimat hizmetleri	Kurier- und Lieferdienste
+FATURA	RECHNUNG
+Alıcı	Rechnung an
+Açıklama	Beschreibung
+Adet	Menge
+Ara toplam	Zwischensumme
+KDV	MwSt.
+Afiyet olsun!	Guten Appetit!

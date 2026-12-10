@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	레벨 {0} / {1}
 Dil	언어
 Boş yuva	빈 슬롯
 + Yeni şirket kur	+ 새 회사 설립
+Hazır	준비 완료
+Teslim et	배달하기
+Kurye ve teslimat hizmetleri	택배 및 배달 서비스
+FATURA	청구서
+Alıcı	수신
+Açıklama	내역
+Adet	수량
+Ara toplam	소계
+KDV	부가세
+Afiyet olsun!	맛있게 드세요!

@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	等级 {0} / {1}
 Dil	语言
 Boş yuva	空存档位
 + Yeni şirket kur	+ 创建新公司
+Hazır	已备好
+Teslim et	送达
+Kurye ve teslimat hizmetleri	快递与配送服务
+FATURA	发票
+Alıcı	收票方
+Açıklama	项目
+Adet	数量
+Ara toplam	小计
+KDV	增值税
+Afiyet olsun!	祝您用餐愉快！

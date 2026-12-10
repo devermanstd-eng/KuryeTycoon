@@ -6740,3 +6740,13 @@ Seviye {0} / {1}	Nivel {0} / {1}
 Dil	Idioma
 Boş yuva	Ranura vacía
 + Yeni şirket kur	+ Fundar una empresa
+Hazır	Listo
+Teslim et	Entregar
+Kurye ve teslimat hizmetleri	Servicios de mensajería y reparto
+FATURA	FACTURA
+Alıcı	Cliente
+Açıklama	Descripción
+Adet	Cant.
+Ara toplam	Subtotal
+KDV	IVA
+Afiyet olsun!	¡Buen provecho!

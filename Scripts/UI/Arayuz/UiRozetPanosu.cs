@@ -18,6 +18,16 @@ namespace KuryeTycoon
     [Serializable]
     public class RkSahne { public int genislik, yukseklik; public float x0, y0, x1, y1; }
 
+    /// <summary>u199: sahnenin üstüne bindirilen bir yazı (Resources/UI/RozetKutusu/yazilar.json; Tools/Blender/rozet_kutusu.py
+    /// yazar). x, y: sahne.png'de 0–1 (hizaya göre sol / orta / sağ nokta, dikeyde orta); boy: harf boyu, sahne yüksekliğinin
+    /// oranı; en: en fazla genişlik, sahne genişliğinin oranı (0: sınır yok); aci: derece, saat yönünde; hiza 0 sol, 1 orta,
+    /// 2 sağ. kod: çeviri anahtarı (GameUI.RkYaziMetni); metin: çevrilmeyen sabit yazı ("€12.5" ile başlıyorsa para tutarı).</summary>
+    [Serializable]
+    public class RkYazi { public string kod, metin, renk; public float x, y, boy, aci, alfa, en; public int hiza; public bool kalin; }
+
+    [Serializable]
+    public class RkYazilar { public int surum, genislik, yukseklik; public RkYazi[] yazilar; }
+
     /// <summary>
     /// u190: rozet kutusunun yerleşimi (Resources/UI/RozetKutusu/yerlesim.json). Tek kaynak: Blender betiği
     /// (Tools/Blender/rozet_kutusu.py) kutuyu bu tabloya göre çizer, UiRozetPanosu.cs rozetleri aynı tabloya göre yuvalara
@@ -141,9 +151,11 @@ namespace KuryeTycoon
         static Texture2D rkParilti;
         static readonly Dictionary<string, Texture2D> rkDokular = new Dictionary<string, Texture2D>();
         static bool rkEksikYazildi;
+        static RkYazilar rkYaziTablo;
+        static bool rkYaziArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; }
+        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYaziTablo = null; rkYaziArandi = false; }
 
         static readonly Icons.Kind[] RozetSimgeleri =
         {
@@ -231,6 +243,7 @@ namespace KuryeTycoon
             foreach (var r in v.rozet) sb.Append(r ? '1' : '0');
             foreach (var s in Marka.Veri.seviye) sb.Append(s);
             sb.Append('|').Append(ColorUtility.ToHtmlStringRGB(UITheme.Accent));   // şirket rengi kurulumda değişebilir
+            sb.Append('|').Append((int)Dil.Aktif).Append('|').Append(companyName);   // u199: masadaki yazılar (dil, faturadaki alıcı)
             return sb.ToString();
         }
 
@@ -250,11 +263,12 @@ namespace KuryeTycoon
             bool sahneli = sahneDoku != null;
             panoPerde.EnableInClassList("rk-sahneli", sahneli);
             panoPerde.EnableInClassList("rk-koyu", sahneli);
-            VisualElement sahneEl = null;
+            VisualElement sahneEl = null, yazilarEl = null;
             if (sahneli)
             {
                 sahneEl = U.Gecirgen(panoPerde, "rk-sahne");
                 sahneEl.style.backgroundImage = new StyleBackground(sahneDoku);
+                yazilarEl = RkYazilariKur(panoPerde);   // u199: telefon, fatura ve fişteki yazılar oyunun diliyle (sahnenin hemen üstünde)
                 rkKutu = U.Gecirgen(panoPerde, "rk-kutu");
             }
 
@@ -293,7 +307,8 @@ namespace KuryeTycoon
                 var sEl = sahneEl;
                 var sDoku = sahneDoku;
                 float ustPay = iflas != null ? RkUstPayIflas : RkUstPay;   // iflas satırı başlığı bir satır uzatır
-                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay));
+                var yEl = yazilarEl;
+                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay, yEl));
             }
             else alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
             kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
@@ -450,7 +465,8 @@ namespace KuryeTycoon
         /// resmi kutunun çevresinde geniş bir masa bıraktığı için bu ölçekte de ekranı kaplar; kaplamazsa (çok geniş / dar
         /// pencere) kaplama öncelikli: ölçek büyür, resim kenara dayanır (koyu boşluk kalmaz).
         /// </summary>
-        static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float gen, float yuk, float ustPay)
+        static void RkSahneOlcekle(VisualElement sahne, VisualElement kutu, RkSahne yer, int dokuG, int dokuY, float gen, float yuk, float ustPay,
+                                   VisualElement yazilar = null)
         {
             if (sahne == null || kutu == null || yer == null || dokuG <= 0 || dokuY <= 0 || gen <= 0f || yuk <= 0f) return;
             var r = sahne.contentRect;
@@ -481,6 +497,125 @@ namespace KuryeTycoon
             kutu.style.left = ox + yer.x0 * dg;
             kutu.style.top = oy + yer.y0 * dy;
             kutu.style.visibility = Visibility.Visible;
+            var yt = yazilar != null ? RkYaziTablosu() : null;
+            if (yt != null)
+            {
+                // u199: yazı katmanı sahnenin tasarım boyunda (yazilar.json > genislik); sahneyle aynı yere, aynı ölçeğe
+                float ky = dg / yt.genislik;
+                yazilar.style.scale = new Scale(new Vector3(ky, ky, 1f));
+                yazilar.style.left = ox;
+                yazilar.style.top = oy;
+                yazilar.style.visibility = Visibility.Visible;
+            }
+        }
+
+        /// <summary>Resources/UI/RozetKutusu/yazilar.json (yoksa null, sessizce: yazısı render'da olan eski sahne).</summary>
+        static RkYazilar RkYaziTablosu()
+        {
+            if (rkYaziArandi) return rkYaziTablo;
+            rkYaziArandi = true;
+            var ta = Resources.Load<TextAsset>("UI/RozetKutusu/yazilar");
+            if (ta == null) return null;
+            try
+            {
+                var t = JsonUtility.FromJson<RkYazilar>(ta.text);
+                if (t != null && t.yazilar != null && t.genislik > 0 && t.yukseklik > 0) rkYaziTablo = t;
+            }
+            catch (Exception ex) { Debug.LogWarning("Rozet kutusu: yazilar.json okunamadı, masadaki yazılar çizilmiyor: " + ex.Message); }
+            return rkYaziTablo;
+        }
+
+        /// <summary>
+        /// u199: masadaki eşyaların (telefon ekranı, fatura, sipariş fişi) yazıları. Render'da yoklar; burada oyunun diliyle
+        /// (Dil.L), sahnenin üstüne etiket olarak dizilir. Kamera masaya dik baktığı için yazı yalnız ölçeklenir ve döner:
+        /// yer, boy ve açı Blender betiğinin geometriden hesaplayıp yazdığı yazilar.json'dan. Katman sahnenin tasarım boyunda
+        /// kurulur, RkSahneOlcekle onu sahneyle birlikte taşır ve ölçekler. Japonca / Çince / Korece / Arapça arayüzün
+        /// öbür yazılarıyla aynı yoldan (sistem yazı tipi, Arapçada kendiliğinden sağdan sola). Uzun çeviri "en"e sığmazsa küçülür.
+        /// </summary>
+        VisualElement RkYazilariKur(VisualElement ust)
+        {
+            var tablo = RkYaziTablosu();
+            if (tablo == null) return null;
+            var kat = U.Gecirgen(ust, "rk-yazilar");
+            kat.style.width = tablo.genislik;
+            kat.style.height = tablo.yukseklik;
+            kat.style.visibility = Visibility.Hidden;   // ilk ölçekten önce görünmesin
+            foreach (var y in tablo.yazilar)
+            {
+                if (y == null) continue;
+                string metin = RkYaziMetni(y);
+                if (string.IsNullOrEmpty(metin)) continue;
+                var kok = U.Gecirgen(kat, "rk-yz-kok");
+                kok.style.left = y.x * tablo.genislik;
+                kok.style.top = y.y * tablo.yukseklik;
+                if (Mathf.Abs(y.aci) > 0.01f) kok.style.rotate = new Rotate(new Angle(y.aci, AngleUnit.Degree));
+                var l = U.Yazi(kok, "", "rk-yz");
+                if (y.kalin) U.Kalinlastir(l);
+                U.Metin(l, metin);
+                float boyPx = Mathf.Max(1f, y.boy * tablo.yukseklik);
+                l.style.fontSize = boyPx;
+                var renk = Color.black;
+                if (!string.IsNullOrEmpty(y.renk)) ColorUtility.TryParseHtmlString(y.renk, out renk);
+                renk.a = y.alfa > 0f ? Mathf.Clamp01(y.alfa) : 1f;
+                l.style.color = renk;
+                if (y.hiza == 2) l.style.right = 0f; else l.style.left = 0f;
+                l.style.translate = new Translate(Length.Percent(y.hiza == 1 ? -50f : 0f), Length.Percent(-50f));
+                if (y.en > 0f)
+                {
+                    float maks = y.en * tablo.genislik;
+                    bool kuculdu = false;
+                    l.RegisterCallback<GeometryChangedEvent>(e =>
+                    {
+                        if (kuculdu || e.newRect.width <= maks + 0.5f) return;
+                        kuculdu = true;
+                        l.style.fontSize = Mathf.Max(1f, boyPx * maks / e.newRect.width);
+                    });
+                }
+            }
+            return kat;
+        }
+
+        /// <summary>Masadaki bir yazının etkin dildeki metni (yazilar.json > kod). Marka adı, numaralar ve dükkân adları çevrilmez.</summary>
+        string RkYaziMetni(RkYazi y)
+        {
+            var tarih = new DateTime(2026, 3, 12);
+            switch (y.kod ?? "")
+            {
+                // telefon: kurye uygulaması
+                case "aktif": return Dil.L("Aktif siparişler");
+                case "hazir": return Dil.L("Hazır");
+                case "hazirlaniyor": return Dil.L("Hazırlanıyor");
+                case "teslim": return Dil.L("Teslim et");
+                case "tel_km1": return (1.4).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
+                case "tel_km2": return (2.1).ToString("0.0", Dil.Kultur) + " km";   // dil:yok
+                // fatura (alıcı: oyuncunun şirketi)
+                case "hizmet": return Dil.L("Kurye ve teslimat hizmetleri");
+                case "fatura": return Dil.L("FATURA");
+                case "tarih": return tarih.ToString("d", Dil.Kultur);   // dil:yok
+                case "alici": return Dil.L("Alıcı");
+                case "sirket": return string.IsNullOrWhiteSpace(companyName) ? Dil.L("Swift Courier") : companyName.Trim();
+                case "aciklama": return Dil.L("Açıklama");
+                case "adet": return Dil.L("Adet");
+                case "tutar": return Dil.L("Tutar");
+                case "kalem_kira": return Dil.L("Ofis kirası");
+                case "kalem_maas": return Dil.L("Maaş");
+                case "kalem_komisyon": return Dil.L("Komisyon");
+                case "kalem_vergi": return Dil.L("Vergi");
+                case "ara_toplam": return Dil.L("Ara toplam");
+                case "kdv": return Dil.L("KDV") + " %20";   // U.Metin yüzdeyi dile göre çevirir ("20%")
+                case "toplam": return Dil.L("TOPLAM");
+                case "odendi": return Dil.L("ÖDENDİ");
+                // sipariş fişi
+                case "fis_no": return "#4827 · 19:42";   // dil:yok
+                case "fis_ayran": return "1 × " + Dil.L("Ayran");
+                case "fis_teslimat": return Dil.L("Teslimat ücreti");
+                case "afiyet": return Dil.L("Afiyet olsun!");
+            }
+            string m = y.metin ?? "";
+            if (m.Length > 1 && m[0] == '€' &&
+                double.TryParse(m.Substring(1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double tutar))
+                return Dil.Para(tutar, false);
+            return m;
         }
 
         /// <summary>Resources/UI/RozetKutusu/sahne.png (yoksa null, sessizce: eski görünüm).</summary>

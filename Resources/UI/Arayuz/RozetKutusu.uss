@@ -247,9 +247,9 @@
     padding-bottom: 2px;
 }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-yazi,
-.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(156, 144, 128); opacity: 1; }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(196, 182, 162); opacity: 1; }
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-alt,
-.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(128, 117, 103); opacity: 1; }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(176, 162, 142); opacity: 1; font-size: 11.5px; }   /* u199: alt yazı (128, 117, 103) koyu zeminde okunmuyordu */
 .pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike {
     background-color: rgba(96, 22, 16, 0.94);
     border-color: rgb(236, 112, 92);
@@ -284,3 +284,29 @@
 .pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-bilgi-baslik { color: rgb(250, 238, 214); }
 .pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-satir-ad { color: rgb(196, 176, 148); }
 .pano-perde.rk-sahneli.rk-koyu .pano-bilgi .masa-ayrac { background-color: rgba(214, 178, 110, 0.3); }
+
+/* ---------------------------------------------------------------- u199: masadaki yazılar (dile göre)
+   Telefon ekranı, fatura ve sipariş fişindeki yazılar render'da yok; kod (RkYazilariKur) onları yazilar.json'daki yer,
+   boy ve açıyla sahnenin üstüne dizer. Katman sahnenin tasarım boyunda (1920 x 1080), kod sahneyle birlikte ölçekler.
+   Her yazı sıfır boyutlu bir kökte durur (kök döner); etiket köke göre sola / ortaya / sağa hizalanır (kod, satır içi). */
+.rk-yazilar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+    overflow: visible;
+}
+.rk-yz-kok {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+}
+.pano-perde .rk-yazilar .rk-yz {
+    position: absolute;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-left;
+    letter-spacing: 0;
+}
