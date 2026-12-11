@@ -16,6 +16,11 @@ Kamera sol arkadan saga donuk (KAM_YAW): solda arka duvarin sol kismi, ortada ke
     aleti, coklu priz ve uzatma kablosu; kepengin solunda koliler; kepengin ustunde floresan (arayuz kirpistirir).
   - kepenk yari acik, altindan alcak, sicak aksam gunesi (tozda huzme, betonda uzun iz), aralikta bulanik sokak; onunde yag
     lekeleri ve kaucuk paspas, yerde fisler.
+u227: (1) sag yan duvar kurulumun oda_ciz'iyle de BIREBIR: duvar govdesi, kusak (ayni soyulma deseni: desen nesnenin kendi
+koordinatinda), cizgi, supurgelik, boru, buat, anahtar, priz, pompa, koliler kurulumun kendi nesneleri (kurulum_odasi_duvari).
+(2) Gercek zamanli isik: garaj.png TABAN (yalniz ic lambalar), gunun saati ve yagmur icin garaj_isik_<kod>.png yamalari
+(VARYANT; ayrinti "gercek zamanli isik" bolumunde). Cikti listesine ekle: garaj_isik_sabah / ogle / ikindi / aksam / gece /
+yagmur / yagmur_gece.png.
 Her duvarda ayni yesil yagli boya kusak, beton, supurgelik ve z 2.52'deki elektrik borusu. Isik ve pozlama kurulumla ayni dil.
 
 Malzemeler, oda (siva, yesil yagli boya kusak, beton, supurgelik, elektrik borusu), bisiklet, canta, kask, koli ve ampul
@@ -75,6 +80,7 @@ AYAR = dict(genislik=1920, yukseklik=1080, ornek=192, ornek_kare=64, ornek_maske
             dolgu=20.0,         # kamera tarafindan cok hafif dolgu (W)
             vitrin=3.0,         # karsidaki vitrinin isimasi
             toz=0.02,           # havadaki toz (gunes huzmesi gorunur; 0 = kapali, render hizlanir)
+            ornek_isik=64,      # u227: gunun saati / yagmur yamalarinin ornek sayisi (7 + taban; her biri resmin ~yarisi)
             fstop=2.0, odak=6.6,
             katman_kazanc=1.6,
             bulanik_yaricap=0.016, bulanik_parlaklik=0.62)
@@ -115,9 +121,9 @@ def ayar_oku():
             AYAR.update(json.load(fh))
 
 
-def gunes_yonu():
-    """Gunes isinlarinin gittigi yon (birim vektor; disaridan iceri, asagi)."""
-    y, a = math.radians(GUNES_YUK), math.radians(GUNES_YON)
+def gunes_yonu(yuk=None, yon=None):
+    """Gunes isinlarinin gittigi yon (birim vektor; disaridan iceri, asagi). Verilmezse GUNES_YUK / GUNES_YON (o anki varyant)."""
+    y, a = math.radians(GUNES_YUK if yuk is None else yuk), math.radians(GUNES_YON if yon is None else yon)
     return Vector((-math.cos(y) * math.sin(a), -math.cos(y) * math.cos(a), -math.sin(y)))
 
 
@@ -296,7 +302,7 @@ def duvar_kusagi(x0, x1, y0, y1, eksen):
 def garaj_oda_ciz():
     """Beton zemin (derzli, yag lekeli), sivali duvarlar (yesil kusak, cizgi, supurgelik), tavan, kepenk acikligi olan arka duvar,
     iki yan duvar ve kameranin arkasindaki duvar, arka duvarda elektrik borusu ve kelepceler, buatlar, kepenk anahtari (sag yan
-    duvarin borusu ve esyalari kurulum_duvari_ek'te); esikte kaucuk paspas, yag lekeleri, yerde fisler."""
+    duvar, kusagi, borusu ve esyalari kurulum_odasi_duvari'nda); esikte kaucuk paspas, yag lekeleri, yerde fisler."""
     bt, sv = beton(), siva()
     kutu(ODA_X0 - 0.3, ODA_X1 + 0.3, ODA_Y_ON - 0.3, 0.3, -0.25, 0.0, bt, bevel=0.0)
     derz = duz('#2E2B28', 0.95)
@@ -310,14 +316,12 @@ def garaj_oda_ciz():
     kutu(KAPI_X0, KAPI_X1, 0.0, 0.3, 2.25, 3.2, sv, bevel=0.0)
     kutu(KAPI_X0 - 0.002, KAPI_X1 + 0.002, -0.001, 0.31, -0.012, 0.004, bt, bevel=0.003)               # esik
     kutu(ODA_X0 - 0.2, ODA_X0, ODA_Y_ON - 0.2, 0.3, 0.0, 3.2, sv, bevel=0.0)
-    kutu(ODA_X1, ODA_X1 + 0.2, ODA_Y_ON - 0.2, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    # sag duvarin govdesi, kusagi ve supurgeligi kurulum_odasi_duvari'nda (kurulumun kendi arka duvari)
     kutu(ODA_X0 - 0.2, ODA_X1 + 0.2, ODA_Y_ON - 0.2, 0.3, 3.0, 3.2, siva('#D6D0C4', 0.5), bevel=0.0)
     kutu(ODA_X0 - 0.2, ODA_X1 + 0.2, ODA_Y_ON - 0.2, ODA_Y_ON, 0.0, 3.2, sv, bevel=0.0)
     # yesil kusak, cizgi, supurgelik: arka duvar (kepengin iki yani), iki yan duvar (sagdaki kurulumun arka duvari)
     duvar_kusagi(ODA_X0, KAPI_X0 - 0.07, 0.0, 0.0, 'x')
-    duvar_kusagi(KAPI_X1 + 0.07, ODA_X1, 0.0, 0.0, 'x')
     duvar_kusagi(ODA_X0 - 0.2, ODA_X0, ODA_Y_ON, 0.0, 'y')
-    duvar_kusagi(ODA_X1, ODA_X1 + 0.2, ODA_Y_ON, 0.0, 'y')
     # arka duvarda elektrik borusu (kurulumdaki gibi z 2.52); kepengin solunda yukari kivrilip tamburun ustunden floresana gider
     gal = metal('#9A9DA1', 0.45)
     kel_m = metal('#6E7176', 0.4)
@@ -406,6 +410,7 @@ def disari_ciz():
     golgesiz(kutu(-8.0, 12.0, 13.0, 13.4, -0.08, 8.0, cep, bevel=0.0))
     golgesiz(kutu(-8.0, 12.0, 12.97, 13.0, -0.08, 0.45, duz('#3A302A', 0.8), bevel=0.0))
     vitrin = M('#FFC98A', 0.3, 0.0, float(AYAR['vitrin']))
+    DIS['vitrin'] = vitrin
     cer = duz('#1E1C1B', 0.5)
     for vx0, vx1 in ((-1.2, 1.6), (2.0, 5.3)):
         golgesiz(kutu(vx0, vx1, 12.98, 13.0, 0.45, 2.7, vitrin, bevel=0.0))
@@ -668,35 +673,55 @@ def kurulum_ciz(fn):
     yerlestir(fn, d=KUR_D, rz=KUR_RZ)
 
 
-def kurulum_duvari_ek():
-    """Kurulum sahnesinin oda_ciz'indeki duvar esyalari (oda geometrisi olmadan; kurulum koordinatlariyla, ayni degerler):
-    elektrik borusu ve kelepceler, buat ve inen boru, anahtar, masanin solunda priz ve masa lambasinin kablosu, bisiklet
-    pompasi, duvar dibinde iki koli."""
-    gal = metal('#9A9DA1', 0.45)
-    boru((-3.6, -0.03, 2.52), (4.2, -0.03, 2.52), 0.011, gal, segs=16)
-    for x in (-3.1, -2.2, -1.6, -0.7, 0.0, 1.6, 3.2):
-        yol_boru([(x, -0.002, 2.495), (x, -0.036, 2.50), (x, -0.043, 2.52), (x, -0.036, 2.54), (x, -0.002, 2.545)], 0.006, gal, segs=6, yassi=0.35, ad="Kelepce")
-        cyl(0.004, 0.003, metal('#6E7176', 0.4), (x, -0.004, 2.553), axis='Y', bevel=0.0008, segs=8)
-    kutu(0.42, 0.52, -0.05, 0.0, 2.47, 2.57, plastik('#D8D4CA', 0.5), bevel=0.006)
-    boru((0.47, -0.03, 2.47), (0.47, -0.03, 1.33), 0.009, gal, segs=14)
-    kutu(0.42, 0.52, -0.035, 0.0, 1.22, 1.33, plastik('#E4E0D6', 0.45), bevel=0.006)
-    kutu(0.455, 0.485, -0.042, -0.03, 1.25, 1.30, plastik('#F4F1EA', 0.35), bevel=0.003)
-    kutu(-2.16, -2.07, -0.016, 0.0, 0.40, 0.49, plastik('#E4E0D6', 0.45), bevel=0.005)
-    cyl(0.019, 0.006, plastik('#F4F1EA', 0.35), (-2.115, -0.017, 0.445), axis='Y', bevel=0.002, segs=20)
-    cyl(0.017, 0.03, plastik('#1A1A1C', 0.5), (-2.115, -0.03, 0.445), axis='Y', bevel=0.004, segs=16)
-    yol_boru(egri([(-2.115, -0.045, 0.445), (-2.10, -0.07, 0.30), (-2.0, -0.06, 0.16), (-1.92, -0.04, 0.34), (-1.90, -0.03, 0.62), (-1.86, -0.03, 0.765),
-                   (-1.80, -0.12, 0.768), (-1.75, -0.20, 0.77)], 10), 0.0028, plastik('#141416', 0.5), segs=7, ad="Kablo")
-    kok_ac("Ks_pompa", (-0.36, -0.16, 0.0), (math.radians(-9), 0, math.radians(-12)))
-    box((0.20, 0.05, 0.012), metal('#2C2E31', 0.5), (0, 0, 0.006), bevel=0.003)
-    cyl(0.019, 0.50, _mat(('pompa',), "Ks_pompa_govde", '#B5371E', 0.3, None, kaplama=0.5), (0, 0, 0.262), bevel=0.003, segs=24)
-    cyl(0.021, 0.03, metal('#2C2E31', 0.5), (0, 0, 0.52), bevel=0.003, segs=24)
-    cyl(0.005, 0.16, metal('#C6CACF', 0.25), (0, 0, 0.61), bevel=0.0, segs=10)
-    yol_boru([(-0.10, 0, 0.69), (-0.03, 0, 0.695), (0.03, 0, 0.695), (0.10, 0, 0.69)], 0.012, kaucuk(), segs=12, ad="Pompa_sap")
-    cyl(0.028, 0.006, plastik('#E9E6DE', 0.3), (0.0, -0.026, 0.10), axis='Y', bevel=0.001, segs=24)
-    yol_boru(egri([(0.0, -0.02, 0.05), (0.07, -0.05, 0.02), (0.12, -0.02, 0.10), (0.09, 0.0, 0.30), (0.03, -0.022, 0.40)], 8), 0.0045, kaucuk(), segs=8, ad="Pompa_hortum")
+def _yerel_sinir(o):
+    """Ustsuz nesnenin dunya sinir kutusu (x0, x1, y0, y1, z0, z1; ag kose noktalarindan), yoksa None."""
+    me = getattr(o, 'data', None)
+    if me is None or not hasattr(me, 'vertices') or len(me.vertices) == 0:
+        return None
+    M_ = o.matrix_basis
+    xs, ys, zs = [], [], []
+    for v in me.vertices:
+        w = M_ @ v.co
+        xs.append(w[0])
+        ys.append(w[1])
+        zs.append(w[2])
+    return (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+
+
+def kurulum_odasi_duvari():
+    """u227: kurulum_sahne.py > oda_ciz AYNEN (ayni nesneler, ayni boylar: siva / kusak / soyulma deseni nesnenin kendi
+    koordinatinda oldugu icin donusumden sonra da birebir ayni) cizilir; sonra yalniz arka duvara ait olanlar birakilir:
+    arka duvar, yesil kusak (soyulmus lekeleriyle), cizgisi, uc parca supurgelik, sol duvarin koseye yakin kusak / cizgi /
+    supurgelik parcalari, elektrik borusu ve kelepceleri, buat, inen boru ve anahtar, priz ve masa lambasinin kablosu,
+    bisiklet pompasi, duvar dibindeki iki koli. Atilanlar (bu sahnede kendi esleri var ya da kadrajda yeri yok): zemin ve
+    derzleri, tavan, kameranin arkasindaki duvar, sag duvar, sol duvarin govdesi ve kapi kasasi / citalari."""
+    n0 = len(OBJS)
+    oda_ciz()
     kok_kapat()
-    koli(0.02, -0.24, 0.0, 0.34, 0.26, 0.22, '#B48A58', 0.12, kirmizi=True)
-    koli(0.0, -0.23, 0.2245, 0.24, 0.20, 0.15, '#A87E50', -0.22)
+    sil = []
+    for o in list(OBJS[n0:]):
+        if o.parent is not None:
+            continue
+        k = _yerel_sinir(o)
+        if k is None:
+            continue
+        x0, x1, y0, y1, z0, z1 = k
+        if z1 <= 0.002 or z0 >= 2.95 or y1 < -1.0 or x1 <= -3.6 + 1e-4 or x0 >= 4.2 - 1e-4:
+            sil.append(o)
+    for o in sil:
+        try:
+            OBJS.remove(o)
+        except ValueError:
+            pass
+        try:
+            _MADE['objects'].remove(o)
+        except ValueError:
+            pass
+        try:
+            bpy.data.objects.remove(o, do_unlink=True)
+        except Exception:
+            pass
+    log("kurulum odasi: %d nesne birakildi, %d atildi" % (len(OBJS) - n0, len(sil)))
 
 
 def kapi_yani_ciz():
@@ -751,6 +776,7 @@ def garaj_isiklari_kur():
     lk = isik('AREA', "Am_kapi", ((KAPI_X0 + KAPI_X1) / 2.0, 0.5, 0.6), (0.3, -3.0, 0.8), float(AYAR['kapi']), (1.0, 0.72, 0.48),
               shape='RECTANGLE', size=KAPI_X1 - KAPI_X0, size_y=0.9)
     ld = isik('AREA', "Am_dolgu", (KAM_X, ODA_Y_ON + 0.4, 2.4), (0.8, -1.5, 1.2), float(AYAR['dolgu']), (1.0, 0.92, 0.82), shape='RECTANGLE', size=5.0, size_y=2.5)
+    DIS['gunes'], DIS['kapi'] = gl, lk
     for o in (lk, ld):
         try:
             o.visible_camera = False
@@ -765,10 +791,170 @@ def garaj_isiklari_kur():
             log("toz hacmi kurulamadi:", e)
 
 
+# ------------------------------------------------------------------ u227: gercek zamanli isik (gunun saati ve yagmur)
+# Ana menu oyuncunun saatine gore degisir (UiAnaMenuGaraj.cs > AnaMenuIsik). Her biri icin tam sahne cizilmez:
+#   garaj.png    TABAN: yalniz ic lambalar (ampul, calisma ve masa lambasi, floresan), disarisi karanlik ve gunessiz.
+#   garaj_isik_<kod>.png  her varyant icin AYNI dikdortgen (kepenk araligi, gunes izi ve kapi cevresi; isik_yama_alani):
+#                kurulumdaki fark yontemiyle yama = taban + (varyant - taban) (ikisi ayni az ornekle, ayni tohumla; toz
+#                hacmi acik: huzme gorunur), kenarlari yumusak saydam. Arayuz o anki varyantin yamasini tabanin ustune koyar,
+#                degisince yumusakca gecer.
+# Varyantlar: sabah (serin, gunes kepenge vurmaz, acik gok), ogle (yuksek gunes, kisa iz), ikindi (alcak sicak gunes, uzun iz),
+# aksam (mavi saat: gok koyu mavi, sokak lambalari ve vitrin yanar), gece (karanlik, sodyum lamba, vitrin ve neon), yagmur
+# (gunduz: gri, gunessiz, islak sokak ve birikintiler, esikte su), yagmur_gece (karanlik islak sokak, lamba yansimalari).
+VARYANT_SIRA = ("sabah", "ogle", "ikindi", "aksam", "gece", "yagmur", "yagmur_gece")
+VARYANT = {
+    #            gunes (W/m2), yukseklik, yon, renk          gok renk, guc            kapi dolgusu (W), renk     sokak lambasi, vitrin, neon, islak
+    "ic":          dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.62, 0.34), gok=(0.55, 0.62, 0.80), gg=0.03, kapi=0.0, kr=(1.0, 0.8, 0.6), lamba=0.0, vitrin=0.6, neon=0.0, islak=False),
+    "sabah":       dict(gunes=0.0, yuk=20.0, yon=32.0, gr=(1.0, 0.9, 0.8), gok=(0.72, 0.84, 1.0), gg=0.75, kapi=28.0, kr=(0.80, 0.88, 1.0), lamba=0.0, vitrin=0.4, neon=0.0, islak=False),
+    "ogle":        dict(gunes=4.6, yuk=50.0, yon=18.0, gr=(1.0, 0.96, 0.90), gok=(0.70, 0.82, 1.0), gg=0.6, kapi=20.0, kr=(1.0, 0.96, 0.9), lamba=0.0, vitrin=0.4, neon=0.0, islak=False),
+    "ikindi":      dict(gunes=3.6, yuk=11.0, yon=32.0, gr=(1.0, 0.62, 0.34), gok=(1.0, 0.70, 0.50), gg=0.35, kapi=16.0, kr=(1.0, 0.72, 0.48), lamba=0.0, vitrin=3.0, neon=0.0, islak=False),
+    "aksam":       dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.22, 0.32, 0.70), gg=0.35, kapi=7.0, kr=(0.45, 0.55, 1.0), lamba=160.0, vitrin=4.5, neon=5.0, islak=False),
+    "gece":        dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.03, 0.04, 0.08), gg=0.05, kapi=0.0, kr=(1.0, 0.7, 0.4), lamba=240.0, vitrin=5.0, neon=8.0, islak=False),
+    "yagmur":      dict(gunes=0.0, yuk=30.0, yon=32.0, gr=(1.0, 1.0, 1.0), gok=(0.60, 0.63, 0.68), gg=0.45, kapi=14.0, kr=(0.78, 0.82, 0.88), lamba=0.0, vitrin=1.5, neon=0.0, islak=True),
+    "yagmur_gece": dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.03, 0.035, 0.05), gg=0.05, kapi=0.0, kr=(1.0, 0.7, 0.4), lamba=240.0, vitrin=5.0, neon=8.0, islak=True),
+}
+DIS = {}    # varyant_uygula'nin degistirdigi nesneler: gunes, kapi, bg (dunya), lambalar, vitrin / neon malzemesi, islak, su
+
+
+def islak_mat(renk, ad):
+    """Islak yuzey (yagmurda asfalt / kaldirim): koyu, cok parlak, ince su kaplamasi; gurultuyle yer yer daha da islak."""
+    def kur(nt, b, col):
+        v = _koord(nt, (1.0, 1.0, 1.0), rastgele=False)
+        g = _aralik(nt, _gurultu(nt, v, 1.6, 4.0, 0.6), 0.35, 0.65, 0.0, 1.0)
+        _bag(nt, _karistir(nt, g, _ton(col, 0.75), _ton(col, 1.0)), b.inputs["Base Color"])
+        _bag(nt, _aralik(nt, g, 0.0, 1.0, 0.04, 0.22), b.inputs["Roughness"])
+    return _mat(('am_islak', renk), ad, renk, 0.1, kur, kaplama=0.8, yansima=0.6)
+
+
+def emisyon_ayarla(mat, guc):
+    try:
+        b = mat.node_tree.nodes.get("Principled BSDF")
+        set_in(b, ("Emission Strength",), float(guc))
+    except Exception as e:
+        log("emisyon ayarlanamadi:", e)
+
+
+def disari_varyant_ciz():
+    """disari_ciz'e ek: kaldirim / asfalt nesnelerinin islak malzemeleri, gorunmeyen sokak lambalarinin isiklari (ustte, kadraj
+    disinda; kaldirimda isik havuzu), vitrinin altinda neon serit, yagmurda sokakta ve esikte su birikintileri (yagmur disinda
+    gizli)."""
+    for o in list(OBJS):
+        if o.parent is not None or not getattr(o, 'data', None) or not hasattr(o.data, 'materials') or not o.data.materials:
+            continue
+        m = o.data.materials[0]
+        if m is None:
+            continue
+        if m.name.startswith("Am_asfalt"):
+            DIS.setdefault('islak', []).append((o, m, islak_mat('#1E1C1B', "Am_asfalt_islak")))
+        elif m.name.startswith("Am_kaldirim"):
+            DIS.setdefault('islak', []).append((o, m, islak_mat('#6E6860', "Am_kaldirim_islak")))
+    DIS['lambalar'] = []
+    for (x, y) in ((KAPI_X0 - 1.5, 1.2), (KAPI_X1 + 2.0, 11.6)):
+        lo = isik('SPOT', "Am_sokak_lambasi", (x, y, 5.2), (x + 0.3, y, 0.0), 0.0, (1.0, 0.72, 0.42),
+                  spot_size=math.radians(110), spot_blend=0.6, shadow_soft_size=0.15)
+        DIS['lambalar'].append(lo)
+    neon = M('#FF4FA8', 0.3, 0.0, 1.0)
+    neon2 = M('#3FE0FF', 0.3, 0.0, 1.0)
+    golgesiz(kutu(-1.0, 1.4, 12.93, 12.95, 0.52, 0.55, neon, bevel=0.0))
+    golgesiz(kutu(2.2, 5.1, 12.93, 12.95, 0.52, 0.55, neon2, bevel=0.0))
+    DIS['neon'] = [neon, neon2]
+    DIS['su'] = []
+    for (x, y, R) in ((1.2, 1.4, 0.45), (2.4, 4.5, 0.7), (0.3, 8.0, 0.9), (1.6, 12.0, 0.5), (KAPI_X0 + 0.9, 0.12, 0.30)):
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=False, segments=48, radius=1.08 * R)
+        zz = -0.137 if 2.8 < y < 10.8 else (0.0055 if y < 0.31 else 0.0012)
+        ob = finish(bm, "Am_su", leke_mat('#0E0F11', R, 0.95), (x, y, zz), (0, 0, x * 1.7), 0.0)
+        try:
+            ob.visible_shadow = False
+        except Exception:
+            pass
+        ob.hide_render = True
+        DIS['su'].append(ob)
+
+
+def varyant_uygula(kod):
+    """Gunes, gok, kapi dolgusu, sokak lambalari, vitrin ve neon, islak sokak ve su birikintileri: VARYANT[kod]."""
+    global GUNES_YUK, GUNES_YON
+    v = VARYANT[kod]
+    GUNES_YUK, GUNES_YON = v['yuk'], v['yon']
+    g = DIS.get('gunes')
+    if g is not None:
+        g.data.energy = v['gunes']
+        g.data.color = v['gr']
+        g.hide_render = v['gunes'] <= 0.0
+        g.rotation_euler = gunes_yonu().to_track_quat('-Z', 'Y').to_euler()
+    k = DIS.get('kapi')
+    if k is not None:
+        k.data.energy = v['kapi']
+        k.data.color = v['kr']
+    bg = DIS.get('bg')
+    if bg is not None:
+        bg.inputs[0].default_value = (*v['gok'], 1.0)
+        bg.inputs[1].default_value = v['gg']
+    for lo in DIS.get('lambalar', []):
+        lo.data.energy = v['lamba']
+    if DIS.get('vitrin') is not None:
+        emisyon_ayarla(DIS['vitrin'], v['vitrin'])
+    for m in DIS.get('neon', []):
+        emisyon_ayarla(m, v['neon'])
+    for (o, kuru, islak) in DIS.get('islak', []):
+        o.data.materials[0] = islak if v['islak'] else kuru
+    for o in DIS.get('su', []):
+        o.hide_render = not v['islak']
+
+
+def isik_yama_alani(px_x, px_y):
+    """Varyantlarin degistirdigi bolge (piksel, sol ustten): kepenk araligi ve cevresi, ogle ve ikindi gunesinin zemindeki izi,
+    kapinin onundeki zemin. Butun varyant yamalari ayni dikdortgende."""
+    zu = KEPENK_ALT + 0.6                         # kepengin alt kenarinin biraz ustu (ic yuzu disaridan isik almaz)
+    kose = [(KAPI_X0 - 0.3, -0.05, 0.0), (KAPI_X1 + 0.3, -0.05, 0.0), (KAPI_X0 - 0.3, -0.05, zu), (KAPI_X1 + 0.3, -0.05, zu)]
+    nokta = list(kose)
+    for kod in ("ikindi", "ogle"):
+        v = VARYANT[kod]
+        for p in kose[:2] + [(KAPI_X0, -0.05, KEPENK_ALT), (KAPI_X1, -0.05, KEPENK_ALT)]:
+            nokta.append(huzme_ucu(p, -3.5, v['yuk'], v['yon']))
+    nokta += [(KAPI_X0 - 1.6, -3.0, 0.0), (KAPI_X1, -1.5, 0.0)]
+    k = _uv_kutu(nokta)
+    pay = 0.04
+    x0, y0 = int(math.floor(max(0.0, k[0] - pay) * px_x)), int(math.floor(max(0.0, k[1] - pay) * px_y))
+    x1, y1 = int(math.ceil(min(1.0, k[2] + pay) * px_x)), int(math.ceil(min(1.0, k[3] + pay) * px_y))
+    return (x0, y0, x1, y1)
+
+
+def isik_yamalari_ciz(sahne, px_x, px_y, ornek):
+    """Taban (ic) ve her varyant ayni dikdortgende ve ayni az ornekle (toz hacmi acik); yama = sahne + (varyant - taban).
+    -> (dikdortgen, yazilan varyant kodlari)"""
+    import numpy as np
+    alan = isik_yama_alani(px_x, px_y)
+    yazilan = []
+    t0 = time.time()
+    varyant_uygula("ic")
+    y_taban = os.path.join(OUT_DIR, "isik_taban.png")
+    ciz(y_taban, px_x, px_y, ornek, alan)
+    k0 = _oku(y_taban)
+    taban = _kirp(sahne, alan, sahne.shape[0])
+    for kod in VARYANT_SIRA:
+        try:
+            varyant_uygula(kod)
+            yk = os.path.join(OUT_DIR, "isik_%s.png" % kod)
+            ciz(yk, px_x, px_y, ornek, alan)
+            k1 = _oku(yk)
+            hh, ww = min(taban.shape[0], k0.shape[0], k1.shape[0]), min(taban.shape[1], k0.shape[1], k1.shape[1])
+            renk = np.clip(taban[:hh, :ww, :3] + (k1[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
+            n = yama_yaz(renk, os.path.join(CIKTI, "%s_isik_%s.png" % (ONEK, kod)), yumusak=max(12, int(60 * px_x / 1920)))
+            yazilan.append(kod)
+            log("isik yamasi", kod, "%.2f MB" % (n / 1048576.0))
+        except Exception:
+            log("HATA isik yamasi", kod, "(atlandi)\n" + traceback.format_exc())
+    varyant_uygula("ic")
+    log("isik yamalari %.0f sn" % (time.time() - t0), alan)
+    return alan, yazilan
+
+
 # ------------------------------------------------------------------ resimdeki yerler
-def huzme_ucu(p, y_sinir=-3.5):
+def huzme_ucu(p, y_sinir=-3.5, yuk=None, yon=None):
     """Gunes isini p'den (kepenk araliginda) iceri: zemine ya da y_sinir'a (kadrajin alt kenari civari) ulastigi nokta."""
-    g = gunes_yonu()
+    g = gunes_yonu(yuk, yon)
     s1 = p[2] / max(1e-4, -g.z)
     s2 = (p[1] - y_sinir) / max(1e-4, -g.y)
     s = min(s1, s2)
@@ -855,11 +1041,12 @@ def tabela_veri(sahne):
     return v
 
 
-def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None):
+def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
+    vi = VARYANT["ikindi"]
     a = ((KAPI_X0 + KAPI_X1) / 2.0, -0.05, KEPENK_ALT * 0.5)
-    b = huzme_ucu(a)
+    b = huzme_ucu(a, -3.5, vi['yuk'], vi['yon'])
     kose = [(KAPI_X0, -0.05, 0.0), (KAPI_X1, -0.05, 0.0), (KAPI_X0, -0.05, KEPENK_ALT), (KAPI_X1, -0.05, KEPENK_ALT)]
-    huzme = _uv_kutu(kose + [huzme_ucu(p) for p in kose])
+    huzme = _uv_kutu(kose + [huzme_ucu(p, -3.5, vi['yuk'], vi['yon']) for p in kose])
     au, av = resimde(*a)
     bu, bv = resimde(*b)
     ul, _ = resimde(KAPI_X0, -0.05, KEPENK_ALT * 0.5)
@@ -875,8 +1062,10 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None):
                     "harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b "
                     "armanin isigi (harf rengi ana renk x bu isik). tabela: kurulum ekranindaki sirket tabelasinin (sag yan "
                     "duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. "
-                    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar.",
-        "surum": 2,
+                    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin "
+                    "(garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, "
+                    "yagmur_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
+        "surum": 3,
         "genislik": int(px_x),
         "yukseklik": int(px_y),
         "hizaX": 0.5,
@@ -891,6 +1080,9 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None):
                       genislik=round(abs(ur - ul) * 0.45, 5)),
         "armalar": armalar_veri(sahne),
         "tabela": tabela_veri(sahne),
+        "isik": _alan((isik[0][0] / float(px_x), isik[0][1] / float(px_y), isik[0][2] / float(px_x), isik[0][3] / float(px_y)))
+                if isik and isik[1] else _alan((0, 0, 0, 0)),
+        "isikVaryantlar": list(isik[1]) if isik else [],
     }
     yol = os.path.join(CIKTI, ONEK + "_yerlesim.json")
     with open(yol, "w", encoding="utf-8", newline="\n") as fh:
@@ -957,6 +1149,7 @@ def ana():
             pass
         SC.world = world
         bg = world.node_tree.nodes.get("Background")
+        DIS['bg'] = bg
         if bg:
             bg.inputs[0].default_value = (1.0, 0.70, 0.50, 1)
             bg.inputs[1].default_value = float(AYAR['gok'])
@@ -1033,6 +1226,7 @@ def ana():
             ("oda", garaj_oda_ciz, {}),
             ("kepenk", kepenk_ciz, {}),
             ("disari", disari_ciz, {}),
+            ("disari (isik varyantlari)", disari_varyant_ciz, {}),
             ("floresan", floresan_ciz, {}),
             # arka duvarin sol kismi: beyaz tahta, takvim, fis panosu (u219'daki cizimler 1.19 m saga), sigorta, aku, lastikler
             ("beyaz tahta", lambda: yerlestir(tahta_ciz, d=(1.19, 0.0, 0.0)), {}),
@@ -1043,7 +1237,7 @@ def ana():
             # cay koseli celik raf: sol yan duvar icin kurulur, arka duvara dondurulur (x -3.40 .. -1.57, odaya donuk)
             ("raf", lambda: yerlestir(yan_raf_ciz, d=(-0.85, ODA_X0, 0.0), rz=-90.0), {}),
             # sag yan duvar: kurulum ekranindaki duvar, kurulum_sahne.py'nin kendi cizimleriyle (tek kati donusum)
-            ("kurulum: duvar esyalari", lambda: kurulum_ciz(kurulum_duvari_ek), {}),
+            ("kurulum: oda (arka duvar ve esyalari)", lambda: kurulum_ciz(kurulum_odasi_duvari), {}),
             ("kurulum: tabela", lambda: kurulum_ciz(tabela_ciz), {}),
             ("kurulum: masa", lambda: kurulum_ciz(masa_ciz), {}),
             ("kurulum: pano", lambda: kurulum_ciz(pano_ciz), {}),
@@ -1063,7 +1257,8 @@ def ana():
         garaj_isiklari_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 
-        # 1) sahne (opak; toz hacmi yalniz burada)
+        # 1) sahne (opak; toz hacmi acik): TABAN = yalniz ic lambalar (u227; gunun saati ve yagmur yamalarla, adim 2b)
+        varyant_uygula("ic")
         sahne_yol = os.path.join(CIKTI, ONEK + ".png")
         ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0
@@ -1100,6 +1295,18 @@ def ana():
                 for h in HACIM:
                     h.hide_render = False
 
+        # 2b) gunun saati ve yagmur: her varyantin yamasi (ayni dikdortgen; toz hacmi acik)
+        isik = None
+        try:
+            ok_i = max(16, int(AYAR['ornek_isik']) * ornek // max(1, int(AYAR['ornek'])))
+            isik = isik_yamalari_ciz(sahne, px_x, px_y, ok_i)
+        except Exception:
+            log("HATA isik yamalari (atlandi)\n" + traceback.format_exc())
+            try:
+                varyant_uygula("ic")
+            except Exception:
+                pass
+
         # 3) bulanik kopya (alt ekranlar)
         try:
             bulanik_yaz(sahne, os.path.join(CIKTI, ONEK + "_bulanik.png"))
@@ -1129,12 +1336,13 @@ def ana():
         except Exception:
             log("HATA maskeler (katmansiz devam)\n" + traceback.format_exc())
         log("maskeler ve katmanlar %.0f sn" % (time.time() - t2))
-        garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne)
+        garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne, isik)
         log("ok ana menu garaji %.1fs" % (time.time() - t1))
     finally:
         temizle()
         FLORESAN.clear()
         DIS_NESNE.clear()
+        DIS.clear()
         try:
             if win:
                 win.scene = prev

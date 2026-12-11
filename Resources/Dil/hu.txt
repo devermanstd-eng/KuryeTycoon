@@ -6781,3 +6781,5 @@ Al · {0} puan	Vásárlás · {0} pont
 Yükselt · {0} puan	Fejlesztés · {0} pont
 Elinde: {0} puan	Van: {0} pontod
 {0} puan daha gerekli	Még {0} pont kell
+Ana menüde gerçek hava durumu	Valódi időjárás a főmenüben
+Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir.	Bekapcsolva a hozzávetőleges helyzeted (IP-cím) alapján online lekérdezzük, esik-e az eső (ipapi.co, open-meteo.com). Kikapcsolva a főmenüben nem esik; a fény továbbra is a napszakot követi.
