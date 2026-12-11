@@ -787,3 +787,16 @@
 .anamenu-zemin.am-garaj .am-son-ad { color: rgb(252, 242, 224); }
 .anamenu-zemin.am-garaj .am-son-alt { color: rgb(208, 192, 166); }
 .anamenu-zemin.am-gorsel.am-garaj .anamenu-surum { color: rgba(246, 236, 218, 0.70); }
+
+/* çanta armalarındaki şirket harfi (UiAnaMenuGaraj.cs > AmgArmaYerles; yer, perspektif, boy ve renk koddan; kurulumdaki .ks-arma gibi) */
+.am-garaj-arma { position: absolute; }
+.am-garaj-arma-orta, .am-garaj-arma-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-garaj-arma-ic { align-items: center; justify-content: center; }
+.am-garaj-arma-harf {
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+    transition-property: color;
+    transition-duration: 0.18s;
+}
