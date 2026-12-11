@@ -128,7 +128,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Denetim cezası: tam zamanlı çalıştığı hâlde serbest tutulan her kurye için geriye dönük prim ve ceza (kişi başı 450 €),
-        /// en az 5 000 € ya da 1,5 günlük ortalama gelir, en fazla 3 günlük gelir (u220, <see cref="DenetimTavani"/>).
+        /// en az 5 000 € ya da 1,5 günlük ortalama gelir, en fazla da 1,5 günlük gelir (u236; u220'de 3 gündü, <see cref="DenetimTavani"/>).
         /// (24.11 testi: eski ceza ~7 290 € ve %12 ihtimalle serbest model ayda
         /// ~7 900 €'ya geliyordu, karma ~19 600 €; seçim anlamsızdı.)
         /// </summary>
@@ -143,9 +143,12 @@ namespace KuryeTycoon
         /// u220: denetim cezasının tavanı: 3 günlük ortalama gelir (en az 5 000 €). Kişi başı 450 € büyük filoda sınırsız büyüyordu:
         /// 10.12 testinde (u207, 5 şehir × 120 gün) ceza 5 koşunun 3'ünde geldi; 60 kuryede ~27 000 € (günlük gelir ~6 000 €,
         /// serbest kasa −15 000 €'ya düştü, 80 paketi ~20 gün gecikti, 30 günlük ölü dönem), 131 kuryede ~57 000 € (kasa eksiye
-        /// düştü). Ceza yine acıtır (3 günlük gelir ≈ 10–15 günlük kâr) ama tek başına koşuyu bitirmez.
+        /// düştü).
+        /// 12.12 (u236): 3 → 1,5 günlük gelir. Kâr gelirin ancak ~%20–25'i: 3 günlük gelir 10–20 günlük kâr ediyordu. u233 testinde
+        /// ceza 5 koşunun 4'ünde ayın 1'inde (93. gün) geldi, 43–60 bin €; bir koşu −35 600 €'ya düşüp iflas etti (97. gün), ikisi
+        /// eksiye düştü. Büyük filoda ceza artık tam 1,5 günlük gelir (~20–25 bin €): ciddi ama şirketi batırmaz.
         /// </summary>
-        public static long DenetimTavani() => System.Math.Max(2000000L, AvgDailyIncome() * 3L);
+        public static long DenetimTavani() => System.Math.Max(2000000L, AvgDailyIncome() * 3L / 2);
 
         /// <summary>
         /// Çalışan statüsünün işveren maliyeti: kuryelere ödenen hakedişin %28'i (Avrupa'da işveren sosyal katkısı %13
