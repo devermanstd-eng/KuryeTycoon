@@ -166,6 +166,7 @@ namespace KuryeTycoon
                 if (odulDuvariAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { OdulDuvariKapat(); ke.Use(); }   // u189
                 else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { PanoEsc(); ke.Use(); }   // u214: önce rozet odağı
                 else if (ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape && AnaMenuEscGeri()) ke.Use();   // u97: UiAnaMenu.cs
+                else if (ke.type == EventType.KeyDown && AnaMenuTus(ke.keyCode)) ke.Use();   // garaj ana menüsünde ↑ / ↓, Enter (UiAnaMenuSutun.cs)
                 return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
             }
             if (!UiAktif) return;                   // arayüz kurulamadıysa nedeni Unity Console'da ve hata raporunda (F9)
