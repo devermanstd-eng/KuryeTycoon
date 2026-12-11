@@ -87,6 +87,23 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]
         static void RozetKutusu() => Calistir("rozet_kutusu.py", null);
 
+        /// <summary>u219: rozet panosunun yalnız masa sahnesi ve kutusu (rozet / nesne resimleri ve yakın çekimleri yeniden
+        /// render edilmez; KURYE_HUD_SADECE=kutu). Masa malzemesi ya da ışık değişince birkaç dakikada biter.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yalnız masa ve kutu")]
+        static void RozetKutusuSahne() => Calistir("rozet_kutusu.py", null, "kutu");
+
+        /// <summary>u219: sahneleri arka arkaya üretir (biri bitince Unity yenilenir, sıradaki başlar): rozet masası (yalnız kutu ve
+        /// sahne) → ödül duvarı → kurulum sahnesi → ana menü garajı. Kurulum, rozet panosunun masa / telefon / fincanını; ana menü de
+        /// kurulumun modellerini kullandığı için bu sıra. Bir adım hata verirse zincir durur.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Sahneleri sırayla üret (rozet masası, ödül duvarı, kurulum, ana menü)")]
+        static void SahneZinciri() => Calistir("rozet_kutusu.py", "Kurye Tycoon/Blender/Zincir/2 Ödül duvarı", "kutu");
+        [MenuItem("Kurye Tycoon/Blender/Zincir/2 Ödül duvarı")]
+        static void Zincir2() => Calistir("odul_duvari.py", "Kurye Tycoon/Blender/Zincir/3 Kurulum");
+        [MenuItem("Kurye Tycoon/Blender/Zincir/3 Kurulum")]
+        static void Zincir3() => Calistir("kurulum_sahne.py", "Kurye Tycoon/Blender/Zincir/4 Ana menü garajı");
+        [MenuItem("Kurye Tycoon/Blender/Zincir/4 Ana menü garajı")]
+        static void Zincir4() => Calistir("ana_menu_garaj.py", null);
+
         /// <summary>u206: rozet kutusunun bütün renk temalarını (rozet_kutusu.py > TEMALAR) karşılaştırmak için küçük ve hızlı
         /// önizlemeler: KURYE_KUTU_ONIZLEME=1 ile çalışır, oyunun dosyalarına (Resources/UI/RozetKutusu) dokunmaz. Çıktı:
         /// ~/FoxCourier/hud_icons_final/rozet_kutusu/onizleme/&lt;tema&gt;.png ve Tools/Blender/_onizleme/&lt;tema&gt;.png (git'e girmez).

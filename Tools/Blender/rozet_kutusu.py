@@ -1974,17 +1974,18 @@ def masa_ahsap(koyu='#24130A', acik='#5C3820', cila=0.7):
             c = _aralik(nt, g, esik, esik + 0.04, 0.0, 1.0)
             cizik = c if cizik is None else _islem(nt, 'MAXIMUM', cizik, c)
         renk_s = _karistir(nt, _islem(nt, 'MULTIPLY', cizik, 0.10), renk_s, _ton(ca, 1.3))
+        # u219: cizikler inceltildi ve seyreltildi (oyunda yagmur cizgisi gibi duruyordu).
         # u214: belirgin, seyrek kullanim izleri: uzun ince cizikler (uzatilmis gurultunun esyukselti cizgisi, ikinci bir
         # gurultuyle yer yer kesilir: her yerde degil) ve kucuk vuruk / ezikler (Voronoi hucre ortasi, seyrek). Cizikte cila
         # matlasir ve alttaki acik ahsap gorunur; vurukta koyu, ezik. Dunya koordinatinda: tahtadan tahtaya kesintisiz.
         uzun = None
-        for olc, don_, esik in (((0.10, 1.0, 1.4), 0.35, 0.0045), ((0.07, 1.0, 1.1), -1.05, 0.0035), ((0.14, 1.0, 1.8), 2.25, 0.004)):
+        for olc, don_, esik in (((0.10, 1.0, 1.4), 0.35, 0.0022), ((0.07, 1.0, 1.1), -1.05, 0.0018), ((0.14, 1.0, 1.8), 2.25, 0.002)):
             g = _gurultu(nt, _dunya(nt, olc, (0.0, don_, 0.0)), 1.0, 1.0, 0.5)
             c = _aralik(nt, _islem(nt, 'ABSOLUTE', _islem(nt, 'SUBTRACT', g, 0.5)), 0.0, esik, 1.0, 0.0)
-            maske = _aralik(nt, _gurultu(nt, _dunya(nt, (0.18, 0.18, 0.18), (0.0, don_, 0.0)), 1.0, 1.0, 0.5), 0.52, 0.60, 0.0, 1.0)
+            maske = _aralik(nt, _gurultu(nt, _dunya(nt, (0.18, 0.18, 0.18), (0.0, don_, 0.0)), 1.0, 1.0, 0.5), 0.63, 0.69, 0.0, 1.0)
             c = _islem(nt, 'MULTIPLY', c, maske)
             uzun = c if uzun is None else _islem(nt, 'MAXIMUM', uzun, c)
-        renk_s = _karistir(nt, _islem(nt, 'MULTIPLY', uzun, 0.45), renk_s, _ton(ca, 1.45))
+        renk_s = _karistir(nt, _islem(nt, 'MULTIPLY', uzun, 0.20), renk_s, _ton(ca, 1.25))
         vr = _d(nt, "ShaderNodeTexVoronoi", {"Scale": 2.2, "Randomness": 1.0})
         _bag(nt, _dunya(nt, (1.0, 1.0, 1.0)), vr.inputs["Vector"])
         vuruk = _islem(nt, 'MULTIPLY', _aralik(nt, vr.outputs["Distance"], 0.0, 0.026, 1.0, 0.0),
@@ -1994,10 +1995,10 @@ def masa_ahsap(koyu='#24130A', acik='#5C3820', cila=0.7):
         _bag(nt, _aralik(nt, lif, 0.3, 0.7, 0.36, 0.52), b.inputs["Roughness"])
         iz = _aralik(nt, _gurultu(nt, _dunya(nt, (0.55, 0.55, 0.55)), 1.0, 4.0, 0.6), 0.35, 0.70, 0.0, 0.10)
         cp = _islem(nt, 'ADD', _islem(nt, 'ADD', iz, 0.11), _islem(nt, 'MULTIPLY', cizik, 0.30))
-        cp = _islem(nt, 'ADD', cp, _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', uzun, vuruk), 0.40))
+        cp = _islem(nt, 'ADD', cp, _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', uzun, vuruk), 0.15))
         _bsdf_bag(nt, b, cp, ("Coat Roughness", "Clearcoat Roughness"))
         yuk = _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', lif, 0.6), _islem(nt, 'MULTIPLY', goz, -1.0))
-        yuk = _islem(nt, 'SUBTRACT', yuk, _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', uzun, vuruk), 0.8))
+        yuk = _islem(nt, 'SUBTRACT', yuk, _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', uzun, vuruk), 0.35))
         _kabartma(nt, b, yuk, 0.07, 0.006)
     except Exception as e:
         log("masa ahsabi kurulamadi (duz renk):", e)
