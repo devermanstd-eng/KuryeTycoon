@@ -429,23 +429,29 @@ namespace KuryeTycoon
         float SaldirganlikEsigi => Mathf.Clamp(0.5f - 0.05f * Rakipler.Count, 0.3f, 0.45f);
 
         /// <summary>Oyuncunun pazar payı bunun üstündeyse rakipler "hakimiyet tepkisi" verir (bkz. HakimiyetGucu).</summary>
-        public const float HakimiyetEsigi = 0.55f;
+        public const float HakimiyetEsigi = 0.52f;
+        /// <summary>Hakimiyet tepkisi eşikten bu kadar yukarıda tam güce çıkar (%52 → %60).</summary>
+        const float HakimiyetAraligi = 0.08f;
 
         /// <summary>
-        /// 0 (pay ≤ %55) → 1 (pay ≥ %65). 24.11 (u30, 5 şehir × 120 gün): oyuncu 30–90. gün arasında %58–72'ye çıkıyor, rakipler
+        /// 0 (pay ≤ %52) → 1 (pay ≥ %60). 24.11 (u30, 5 şehir × 120 gün): oyuncu 30–90. gün arasında %58–72'ye çıkıyor, rakipler
         /// saldırı seviyesindeyken bile yetişemiyordu. Bu güçle rakipler daha sık ve erken yatırım alır, haftada daha çok kurye
         /// ekler, oyuncunun dükkanlarına daha çok teklif yapar, her hafta hamle yapar ve fiyat savaşı / kurye ayartmayı seçer.
+        /// 11.12 (u233): %55 → %52, tam güç %65 → %60. u220 testinde (5 şehir × 120 gün) bitiş payı %58 / 57 / 55 / 46 / 47,
+        /// en yüksek %65 / 66 / 61 / 57 / 58 (100 paketinden sonra, 77.–98. gün): fren geç ve yumuşak başlıyordu.
         /// </summary>
-        public float HakimiyetGucu => AktifRakip == 0 ? 0f : Mathf.Clamp01((MarketShare - HakimiyetEsigi) / 0.10f);
+        public float HakimiyetGucu => AktifRakip == 0 ? 0f : Mathf.Clamp01((MarketShare - HakimiyetEsigi) / HakimiyetAraligi);
 
         /// <summary>Oyuncunun pazar payı bunun altına inince rakiplerin karşı yatırımı ve ek kurye baskısı yumuşar (TabanGucu).</summary>
-        public const float TabanEsigi = 0.46f;
+        public const float TabanEsigi = 0.48f;
 
         /// <summary>
-        /// Taban koruma: 0 (pay ≥ %46) → 1 (pay ≤ %40). 25.11 (u34, 2 şehir × 120 gün): bir şehirde pay 120. günde %40'a düştü,
+        /// Taban koruma: 0 (pay ≥ %48) → 1 (pay ≤ %42). 11.12 (u233): %46 → %48 (hakimiyet %52'ye inince ikisi payı 50 civarına
+        /// sıkıştırır; u220'de iki şehir %46–47'de bitti).
+        /// Önceki: 0 (pay ≥ %46) → 1 (pay ≤ %40). 25.11 (u34, 2 şehir × 120 gün): bir şehirde pay 120. günde %40'a düştü,
         /// diğerinde %48'de kaldı. Rakip baskısını genel olarak azaltmak öbür şehri yine %55'in üstüne çıkarabilirdi; bunun
         /// yerine yalnızca oyuncu geride kalınca yatırım ihtimali (−%70'e kadar) ve haftalık kurye ekleme (−%60'a kadar) düşer.
-        /// %55 üstündeki hakimiyet tepkisi aynen kalır (ikisi aynı anda çalışmaz).
+        /// Hakimiyet tepkisi aynen kalır (ikisi aynı anda çalışmaz).
         /// </summary>
         public float TabanGucu => AktifRakip == 0 ? 0f : Mathf.Clamp01((TabanEsigi - MarketShare) / 0.06f);
 
@@ -722,7 +728,7 @@ namespace KuryeTycoon
                 // Yatırım turu: pazar payın eşiği geçince rakip yatırımcı arar (saldırıdayken daha sık ve daha erken)
                 if (seviye >= 1 && r.aggression > 0.3f && Day >= r.fundingCooldownUntil && myDeliveriesLastWeek >= 600 &&
                     Random.value < (seviye >= 2 ? 0.5f : 0.2f) * (1f - 0.7f * tabanKoruma)) FundingRound(r);
-                // Hakimiyet tepkisi: pay %55'i geçince karşı yatırım (teslimat şartı yok, bekleme 45 yerine ~21 gün)
+                // Hakimiyet tepkisi: pay %52'yi geçince karşı yatırım (teslimat şartı yok, bekleme 45 yerine ~21 gün)
                 else if (hakimiyet > 0f && Day >= r.fundingCooldownUntil - 24 && Random.value < 0.4f + 0.5f * hakimiyet) FundingRound(r);
 
                 // Büyüme: para varsa kurye alır (saldırganken ve hızlı büyüyen platformda daha hızlı), kaliteye yatırım yapar
