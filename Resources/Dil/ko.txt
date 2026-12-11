@@ -6781,3 +6781,43 @@ Al · {0} puan	구매 · {0}점
 Yükselt · {0} puan	업그레이드 · {0}점
 Elinde: {0} puan	보유: {0}점
 {0} puan daha gerekli	{0}점 더 필요
+Roket	로켓
+Yıldız	별
+Taç	왕관
+Burger	버거
+Pizza dilimi	피자 조각
+Kalp	하트
+Yeşil yaprak	나뭇잎
+Pati	발바닥
+Hız okları	스피드 화살표
+Konum pini	위치 핀
+Kanat	날개
+Alev	불꽃
+Kronometre	스톱워치
+Kahve fincanı	커피잔
+Dünya	지구
+Kalkan	방패
+Kurye çantası	배달 가방
+Zil	종
+Elmas	다이아몬드
+Parlak güneş	태양
+Kâğıt uçak	종이비행기
+Çatal bıçak	포크와 나이프
+Düz	단색
+Dikey ikiye bölünmüş	세로 2분할
+Yatay ikiye bölünmüş	가로 2분할
+Çapraz bölünmüş	대각선 2분할
+Çapraz bant	대각선 띠
+Dikey şeritler	세로 줄무늬
+Yatay şeritler	가로 줄무늬
+Dama	체크무늬
+Dolu daire	원판
+Ok bandı	갈매기 띠
+Çerçeve	테두리
+Baş harf	머리글자
+Renkler	색상
+Arma	엠블럼
+SİMGE RENGİ	아이콘 색상
+ÖZEL RENK · SİMGE RENGİ	사용자 색상 · 아이콘 색상
+SİMGE	아이콘
+DESEN	무늬

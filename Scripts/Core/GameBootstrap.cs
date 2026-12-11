@@ -199,6 +199,11 @@ namespace KuryeTycoon
                 CompanyProfile.Name = string.IsNullOrEmpty(d.companyName) ? Dil.L("Swift Courier") : d.companyName;
                 CompanyProfile.Primary = d.primary;
                 CompanyProfile.Secondary = d.secondary;
+                var arma = ArmaVeri.Kayittan(d);   // eski kayıtta arma yok: baş harf, düz zemin, ikincil renk
+                CompanyProfile.ArmaSimge = arma.simge;
+                CompanyProfile.ArmaDesen = arma.desen;
+                CompanyProfile.ArmaRenk = arma.simgeRenk;
+                CompanyProfile.Degisti();
                 Itibar.Yukle(d.itibarToplam, d.itibarAdet, d.itibarGun, d.itibarOlay, Mathf.Clamp(d.reputation, 1f, 5f));
                 Denge.Sifirla();
                 GameClock.I.RestoreTime(d.totalMinutes, d.startDay);
@@ -289,6 +294,7 @@ namespace KuryeTycoon
         {
             if (Started) return;
             IflasAkisi.Bitti();   // u133: iflas akışı yeni şirketle biter
+            CompanyProfile.Degisti();   // yeni şirket: marka dokuları (kurye çantası, mont) yenilensin
 
             Denge.Sifirla();
             Anlatici.Sifirla();

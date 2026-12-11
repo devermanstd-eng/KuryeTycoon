@@ -28,6 +28,9 @@ YALNIZ BAZI YAMALAR: KURYE_GARAJ_SADECE=kar,kar_gece (Unity: Kurye Tycoon > Blen
 Sahne kurulur ama taban (garaj.png), floresan, bulanik kopya, maskeler ve katmanlar YENIDEN CIZILMEZ: diskteki garaj.png okunur
 (boyu ondan alinir), yalniz taban kirpintisi (ic) ve istenen varyantlar az ornekle cizilir, yama = garaj.png + (varyant - ic)
 (tam calismadaki hesabin aynisi), garaj_yerlesim.json'a yalniz isikVaryantlar kodlari eklenir.
+YALNIZ YERLESIM (render yok): KURYE_GARAJ_SADECE=yerlesim (Unity: Kurye Tycoon > Blender > Ana menü garajı: yalnız yerleşim).
+Yalniz kurulumun askisi (mont) ve cantasi kurulur, hicbir sey cizilmez; diskteki garaj_yerlesim.json'un armalar ve yazilar
+dizileri yeniden hesaplanir (kurulum_sahne.py > baski_guncelle; isik diskteki garaj_katman_*.png'den), geri kalani ayni kalir.
 Her duvarda ayni yesil yagli boya kusak, beton, supurgelik ve z 2.52'deki elektrik borusu. Isik ve pozlama kurulumla ayni dil.
 
 Malzemeler, oda (siva, yesil yagli boya kusak, beton, supurgelik, elektrik borusu), bisiklet, canta, kask, koli ve ampul
@@ -136,11 +139,11 @@ def gunes_yonu(yuk=None, yon=None):
 
 def yerlestir(fn, *args, d=(0.0, 0.0, 0.0), rz=0.0, merkez=(0.0, 0.0, 0.0)):
     """fn'yi (kurulum_sahne.py'deki sabit yerli bir cizim) cagirir, cizdigi ustsuz nesneleri, koklerini ve isiklarini merkez
-    cevresinde rz derece dondurup d kadar kaydirir (cocuklar kokleriyle gider). fn'nin ARMALAR'a yazdigi dunya noktalari
-    (cantadaki armalarin merkezi, sag ve alt kenar ortasi) da ayni donusumle tasinir."""
-    armalar = globals().get('ARMALAR')
+    cevresinde rz derece dondurup d kadar kaydirir (cocuklar kokleriyle gider). fn'nin ARMALAR'a ve YAZILAR'a yazdigi dunya
+    noktalari (armalarin ve marka adi bolgelerinin merkezi, sag ve alt kenar ortasi) da ayni donusumle tasinir."""
+    baskilar = [l for l in (globals().get('ARMALAR'), globals().get('YAZILAR')) if l is not None]
     n0, e0, l0 = len(OBJS), len(EKSTRA), len(ISIKLAR)
-    a0 = len(armalar) if armalar is not None else 0
+    b0 = [len(l) for l in baskilar]
     try:
         fn(*args)
     finally:
@@ -150,8 +153,8 @@ def yerlestir(fn, *args, d=(0.0, 0.0, 0.0), rz=0.0, merkez=(0.0, 0.0, 0.0)):
     for o in list(OBJS[n0:]) + list(EKSTRA[e0:]) + list(ISIKLAR[l0:]):
         if o.parent is None:
             o.matrix_basis = M_ @ o.matrix_basis
-    if armalar is not None:
-        for a in armalar[a0:]:
+    for l, i0 in zip(baskilar, b0):
+        for a in l[i0:]:
             for k in ('merkez', 'sag', 'alt'):
                 if k in a:
                     a[k] = tuple(M_ @ Vector(a[k]))
@@ -1106,31 +1109,9 @@ def floresan_yama_alani(px_x, px_y):
     return (max(0, x0), max(0, y0), min(px_x, x1), min(px_y, y1))
 
 
-def armalar_veri(sahne):
-    """Cantadaki basili armalar (kurulum_sahne.py > arma_ciz; yerlestir ile tasinmis dunya noktalari) -> yerlesim kayitlari:
-    cx, cy merkez; ux, uy merkezden sag kenar ortasina; vx, vy merkezden alt kenar ortasina (0-1); r, g, b armanin isigi
-    (sahnede merkez cevresinin medyani x ikincil katmanin kazanci; harfin rengi ana renk x bu isik). Kurulumdakiyle ayni."""
-    out = []
-    for a in (globals().get('ARMALAR') or []):
-        try:
-            cu, cv = resimde(*a['merkez'])
-            su, sv = resimde(*a['sag'])
-            au, av = resimde(*a['alt'])
-            isik = [1.0, 1.0, 1.0]
-            if sahne is not None:
-                import numpy as np
-                h, w = sahne.shape[0], sahne.shape[1]
-                yr = max(1, int(0.25 * math.hypot((au - cu) * w, (av - cv) * h)))
-                x_, y_ = int(cu * w), int(cv * h)
-                parca = sahne[max(0, h - 1 - y_ - yr):h - y_ + yr, max(0, x_ - yr):x_ + yr + 1, :3]
-                if parca.size:
-                    kaz = KAZANC.get(ONEK + "_katman_ikincil.png", 1.0)
-                    isik = [round(float(min(1.0, np.median(parca[:, :, k]) * kaz)), 4) for k in range(3)]
-            out.append({"kod": a['kod'], "cx": round(cu, 5), "cy": round(cv, 5), "ux": round(su - cu, 5), "uy": round(sv - cv, 5),
-                        "vx": round(au - cu, 5), "vy": round(av - cv, 5), "r": isik[0], "g": isik[1], "b": isik[2]})
-        except Exception:
-            log("HATA arma", a.get('kod'), "\n" + traceback.format_exc())
-    return out
+def katman_yolu(kod):
+    """Sirket rengi katmaninin dosyasi (garaj_katman_<kod>.png)."""
+    return os.path.join(CIKTI, "%s_katman_%s.png" % (ONEK, kod))
 
 
 def tabela_veri(sahne):
@@ -1164,6 +1145,26 @@ def tabela_veri(sahne):
     return v
 
 
+# kurulum_sahne.py'deki adlarin (kurulum yerlesimi) yerine gecer: bu sahnenin yerlesim surumu ve aciklamasi
+YERLESIM_SURUM = 4
+YERLESIM_ACIKLAMA = (
+    "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. "
+    "Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler "
+    "(garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; "
+    "floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin "
+    "ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan "
+    "kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun "
+    "sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, "
+    "r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on "
+    "cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; "
+    "arayuz kameraya cok yan duran bolgedeki adi gostermez. "
+    "tabela: kurulum ekranindaki sirket tabelasinin (sag yan "
+    "duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. "
+    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin "
+    "(garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, "
+    "yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.")
+
+
 def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
     vi = VARYANT["ikindi"]
     a = ((KAPI_X0 + KAPI_X1) / 2.0, -0.05, KEPENK_ALT * 0.5)
@@ -1175,20 +1176,10 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
     ul, _ = resimde(KAPI_X0, -0.05, KEPENK_ALT * 0.5)
     ur, _ = resimde(KAPI_X1, -0.05, KEPENK_ALT * 0.5)
     tup = resim_kutusu([FLORESAN['tup']]) if FLORESAN else None
+    k_alan = dict((kod, k) for kod, renk, k in katmanlar if k is not None)
     veri = {
-        "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. "
-                    "Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler "
-                    "(garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; "
-                    "floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin "
-                    "ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan "
-                    "kismin ne kadari soldan / ustten kirpilir (0-1). armalar: cantadaki basili armalar; arayuz son oyunun sirket "
-                    "harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b "
-                    "armanin isigi (harf rengi ana renk x bu isik). tabela: kurulum ekranindaki sirket tabelasinin (sag yan "
-                    "duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. "
-                    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin "
-                    "(garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, "
-                    "yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
-        "surum": 3,
+        "aciklama": YERLESIM_ACIKLAMA,
+        "surum": YERLESIM_SURUM,
         "genislik": int(px_x),
         "yukseklik": int(px_y),
         "hizaX": 0.5,
@@ -1201,7 +1192,9 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
         "kapi": _alan(_uv_kutu(kose)),
         "huzme": dict(_alan(huzme), ax=round(au, 5), ay=round(av, 5), bx=round(bu, 5), by=round(bv, 5),
                       genislik=round(abs(ur - ul) * 0.45, 5)),
-        "armalar": armalar_veri(sahne),
+        # armalar ve marka adi (kurulum_sahne.py > baski_kayitlari; yerlestir ile tasinmis dunya noktalari; isik katmanlardan)
+        "armalar": baski_kayitlari(ARMALAR, px_x, px_y, katman_yolu, k_alan),
+        "yazilar": baski_kayitlari(YAZILAR, px_x, px_y, katman_yolu, k_alan, yazi=True),
         "tabela": tabela_veri(sahne),
         "isik": _alan((isik[0][0] / float(px_x), isik[0][1] / float(px_y), isik[0][2] / float(px_x), isik[0][3] / float(px_y)))
                 if isik and isik[1] else _alan((0, 0, 0, 0)),
@@ -1260,8 +1253,17 @@ def ana():
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
     # KURYE_GARAJ_SADECE=kar,kar_gece: yalniz bu yamalar (taban ve katmanlar cizilmez; boy diskteki garaj.png'den)
+    # KURYE_GARAJ_SADECE=yerlesim: render yok; yalniz aski ve canta kurulur, garaj_yerlesim.json'un armalar / yazilar dizileri yazilir
     istenen = [x.strip() for x in os.environ.get("KURYE_GARAJ_SADECE", "").split(",") if x.strip()]
-    sadece = [x for x in istenen if x in VARYANT and x != "ic"]
+    yalniz_yerlesim = "yerlesim" in istenen
+    istenen = [x for x in istenen if x != "yerlesim"]
+    sadece = [] if yalniz_yerlesim else [x for x in istenen if x in VARYANT and x != "ic"]
+    if yalniz_yerlesim:
+        istenen = []
+        boy = resim_boyu(os.path.join(CIKTI, ONEK + ".png"))
+        if boy is not None:
+            px_x, px_y = boy
+        log("YALNIZ YERLESIM (render yok); boy", px_x, px_y)
     if istenen and not sadece:
         log("HATA: KURYE_GARAJ_SADECE'de gecerli varyant yok:", istenen, "gecerliler:", VARYANT_SIRA)
         return
@@ -1388,11 +1390,17 @@ def ana():
             ("kurulum: ampul", lambda: kurulum_ciz(ampul_ciz), {}),
         )
         for ad, fn, kw in parcalar:
+            if yalniz_yerlesim and ad not in ("kurulum: aski", "kurulum: canta"):
+                continue
             try:
                 fn(**kw)
             except Exception:
                 kok_kapat()
                 log("HATA", ad, "(atlandi)\n" + traceback.format_exc())
+        if yalniz_yerlesim:
+            baski_guncelle(os.path.join(CIKTI, ONEK + "_yerlesim.json"), katman_yolu, YERLESIM_ACIKLAMA, YERLESIM_SURUM)
+            log("ok yalniz yerlesim %.1fs" % (time.time() - t1))
+            return
         garaj_isiklari_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 

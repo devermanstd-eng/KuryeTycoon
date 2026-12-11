@@ -1,6 +1,6 @@
 {
-  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. armalar: cantadaki basili armalar; arayuz sirketin harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; harf rengi bununla carpilir).",
-  "surum": 2,
+  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. armalar: basili armalar (canta on / yan, mont gogsu); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. Arayuz kameraya cok yan duran bolgedeki adi gostermez.",
+  "surum": 3,
   "genislik": 1920,
   "yukseklik": 1080,
   "hizaX": 0.08,
@@ -166,9 +166,9 @@
       "uy": 0.00288,
       "vx": 6e-05,
       "vy": 0.02554,
-      "r": 0.9461,
-      "g": 0.9322,
-      "b": 0.909
+      "r": 0.9451,
+      "g": 0.9333,
+      "b": 0.9098
     },
     {
       "kod": "yan",
@@ -178,9 +178,21 @@
       "uy": -0.00466,
       "vx": -8e-05,
       "vy": 0.02194,
-      "r": 0.3896,
-      "g": 0.3571,
-      "b": 0.32
+      "r": 0.3882,
+      "g": 0.3569,
+      "b": 0.3216
+    },
+    {
+      "kod": "mont",
+      "cx": 0.20924,
+      "cy": 0.37829,
+      "ux": 0.00597,
+      "uy": 0.00018,
+      "vx": 0.00015,
+      "vy": 0.01084,
+      "r": 0.8392,
+      "g": 0.8275,
+      "b": 0.8078
     }
   ],
   "toz": {
@@ -188,5 +200,46 @@
     "y0": 0.2321,
     "x1": 0.4502,
     "y1": 0.8741
-  }
+  },
+  "yazilar": [
+    {
+      "kod": "canta",
+      "cx": 0.48806,
+      "cy": 0.84133,
+      "ux": 0.01996,
+      "uy": 0.00557,
+      "vx": 0.00019,
+      "vy": 0.01213,
+      "r": 0.9412,
+      "g": 0.9255,
+      "b": 0.898,
+      "oran": 3.3286
+    },
+    {
+      "kod": "canta_yan",
+      "cx": 0.54063,
+      "cy": 0.83584,
+      "ux": 0.00856,
+      "uy": -0.00761,
+      "vx": -0.00044,
+      "vy": 0.01136,
+      "r": 0.3451,
+      "g": 0.3176,
+      "b": 0.2863,
+      "oran": 2.9325
+    },
+    {
+      "kod": "mont",
+      "cx": 0.20467,
+      "cy": 0.39847,
+      "ux": 0.01132,
+      "uy": 0.00043,
+      "vx": 7e-05,
+      "vy": 0.00722,
+      "r": 0.7569,
+      "g": 0.7569,
+      "b": 0.749,
+      "oran": 2.7046
+    }
+  ]
 }

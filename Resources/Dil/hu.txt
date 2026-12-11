@@ -6781,3 +6781,43 @@ Al · {0} puan	Vásárlás · {0} pont
 Yükselt · {0} puan	Fejlesztés · {0} pont
 Elinde: {0} puan	Van: {0} pontod
 {0} puan daha gerekli	Még {0} pont kell
+Roket	Rakéta
+Yıldız	Csillag
+Taç	Korona
+Burger	Hamburger
+Pizza dilimi	Pizzaszelet
+Kalp	Szív
+Yeşil yaprak	Levél
+Pati	Mancs
+Hız okları	Sebességnyilak
+Konum pini	Helyjelölő
+Kanat	Szárny
+Alev	Láng
+Kronometre	Stopper
+Kahve fincanı	Kávéscsésze
+Dünya	Földgömb
+Kalkan	Pajzs
+Kurye çantası	Futártáska
+Zil	Csengő
+Elmas	Gyémánt
+Parlak güneş	Nap
+Kâğıt uçak	Papírrepülő
+Çatal bıçak	Evőeszköz
+Düz	Sima
+Dikey ikiye bölünmüş	Függőlegesen osztott
+Yatay ikiye bölünmüş	Vízszintesen osztott
+Çapraz bölünmüş	Átlósan osztott
+Çapraz bant	Átlós sáv
+Dikey şeritler	Függőleges csíkok
+Yatay şeritler	Vízszintes csíkok
+Dama	Kockás
+Dolu daire	Korong
+Ok bandı	Szarufa
+Çerçeve	Keret
+Baş harf	Kezdőbetű
+Renkler	Színek
+Arma	Embléma
+SİMGE RENGİ	IKON SZÍNE
+ÖZEL RENK · SİMGE RENGİ	EGYÉNI SZÍN · IKON SZÍNE
+SİMGE	IKON
+DESEN	MINTA

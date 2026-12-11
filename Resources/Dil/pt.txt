@@ -6781,3 +6781,43 @@ Al · {0} puan	Comprar · {0} pontos
 Yükselt · {0} puan	Melhorar · {0} pontos
 Elinde: {0} puan	Você tem: {0} pontos
 {0} puan daha gerekli	Faltam {0} pontos
+Roket	Foguete
+Yıldız	Estrela
+Taç	Coroa
+Burger	Hambúrguer
+Pizza dilimi	Fatia de pizza
+Kalp	Coração
+Yeşil yaprak	Folha
+Pati	Pata
+Hız okları	Setas de velocidade
+Konum pini	Pino de localização
+Kanat	Asa
+Alev	Chama
+Kronometre	Cronômetro
+Kahve fincanı	Xícara de café
+Dünya	Globo
+Kalkan	Escudo
+Kurye çantası	Mochila de entrega
+Zil	Sino
+Elmas	Diamante
+Parlak güneş	Sol
+Kâğıt uçak	Avião de papel
+Çatal bıçak	Talheres
+Düz	Liso
+Dikey ikiye bölünmüş	Dividido na vertical
+Yatay ikiye bölünmüş	Dividido na horizontal
+Çapraz bölünmüş	Dividido na diagonal
+Çapraz bant	Faixa diagonal
+Dikey şeritler	Listras verticais
+Yatay şeritler	Listras horizontais
+Dama	Xadrez
+Dolu daire	Disco
+Ok bandı	Chevron
+Çerçeve	Moldura
+Baş harf	Inicial
+Renkler	Cores
+Arma	Emblema
+SİMGE RENGİ	COR DO ÍCONE
+ÖZEL RENK · SİMGE RENGİ	COR PERSONALIZADA · COR DO ÍCONE
+SİMGE	ÍCONE
+DESEN	PADRÃO

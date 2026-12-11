@@ -384,7 +384,7 @@ namespace KuryeTycoon
         /// <summary>
         /// u196: Kayıtlı oyunlar, cam temada (UiKurulum.KayitlariYenile'den; kap temizlenmiş, imza değişmiş): yuvalar yan yana üç
         /// dikey kart. Dolu yuva: üstte şirket renginde bant (yuva numarası, en yeni kayıtta "SON OYUN"), banda binen logo dairesi
-        /// (şirket rengi, ikincil renkte baş harf), büyük ad, simgeli satırlar (gün ve oyun tarihi · kasa · kayıt zamanı · tecrübe),
+        /// (şirketin arması: UiArma), büyük ad, simgeli satırlar (gün ve oyun tarihi · kasa · kayıt zamanı · tecrübe),
         /// altta "Yükle" (altın) ve küçük "Sil". Davranış eski listeyle aynı: eski sürüm kaydında önce uyarı, sonra "Yine de aç";
         /// Sil → onay → kayıt + tecrübe silinir; boş yuvada yeni şirket (o yuvaya) ve kalan tecrübeyi sıfırlama.
         /// </summary>
@@ -406,9 +406,9 @@ namespace KuryeTycoon
                 U.Zemin(bant, ana);
                 U.Renk(U.Kalin(bant, BuyukHarf(Dil.F("{0}. yuva", i + 1)), "gs-kayit-yuva"), ikinci);
                 if (i == enYeni) U.Kalin(bant, Dil.L("SON OYUN"), "gs-rozet");
-                var logo = U.Gecirgen(kart, "gs-kayit-logo");
-                U.Zemin(logo, ana);
-                U.Renk(U.Kalin(logo, BuyukHarf(ad.Substring(0, 1)), "gs-kayit-harf"), ikinci);
+                var logo = UiArma.Kur(kart, "gs-kayit-logo");   // kaydın kendi arması (CompanyProfile değil)
+                logo.pickingMode = PickingMode.Ignore;
+                UiArma.Boya(logo, ArmaVeri.Kayittan(sd, ana, ikinci));
                 U.Kalin(kart, ad, "gs-kayit-ad");
                 if (eski) U.Kalin(kart, Dil.L("ESKİ SÜRÜM"), "gs-rozet", "uyari", "orta");
 

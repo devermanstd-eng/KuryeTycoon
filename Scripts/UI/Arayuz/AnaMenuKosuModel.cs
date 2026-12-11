@@ -118,6 +118,14 @@ namespace KuryeTycoon
                         }
                         sm[i] = kopya;
                     }
+                    else if (MarkaDokusu.MarkaMi(m))
+                    {
+                        // marka levhası (modelde varsa): bu scooter'a özel kopya, markanın dokusuyla
+                        var kopya = new Material(m) { name = m.name, hideFlags = HideFlags.DontSave };
+                        MarkaDokusu.Bagla(kopya);
+                        s.malzemeler.Add(kopya);
+                        sm[i] = kopya;
+                    }
                     else if (malzeme != null) sm[i] = malzeme(m);
                 }
                 r.sharedMaterials = sm;
@@ -239,6 +247,7 @@ namespace KuryeTycoon
                 {
                     if (m == null) continue;
                     malzemeler.Add(m);
+                    if (MarkaDokusu.Bagla(m)) continue;   // çantadaki ve monttaki marka levhaları: doku + beyaz
                     if (m.name.StartsWith("SirketRengi2")) ikinciRenkli.Add(m);   // dil:yok
                     else if (m.name.StartsWith("SirketRengi")) anaRenkli.Add(m);   // dil:yok
                 }

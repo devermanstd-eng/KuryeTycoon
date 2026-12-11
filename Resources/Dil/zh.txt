@@ -6781,3 +6781,43 @@ Al · {0} puan	购买 · {0} 点
 Yükselt · {0} puan	升级 · {0} 点
 Elinde: {0} puan	持有：{0} 点
 {0} puan daha gerekli	还差 {0} 点
+Roket	火箭
+Yıldız	星星
+Taç	皇冠
+Burger	汉堡
+Pizza dilimi	披萨片
+Kalp	爱心
+Yeşil yaprak	叶子
+Pati	爪印
+Hız okları	速度箭头
+Konum pini	定位图钉
+Kanat	翅膀
+Alev	火焰
+Kronometre	秒表
+Kahve fincanı	咖啡杯
+Dünya	地球
+Kalkan	盾牌
+Kurye çantası	配送包
+Zil	铃铛
+Elmas	钻石
+Parlak güneş	太阳
+Kâğıt uçak	纸飞机
+Çatal bıçak	刀叉
+Düz	纯色
+Dikey ikiye bölünmüş	左右对分
+Yatay ikiye bölünmüş	上下对分
+Çapraz bölünmüş	对角对分
+Çapraz bant	斜带
+Dikey şeritler	竖条纹
+Yatay şeritler	横条纹
+Dama	棋盘格
+Dolu daire	圆盘
+Ok bandı	V 形带
+Çerçeve	边框
+Baş harf	首字母
+Renkler	颜色
+Arma	徽标
+SİMGE RENGİ	图标颜色
+ÖZEL RENK · SİMGE RENGİ	自定义颜色 · 图标颜色
+SİMGE	图标
+DESEN	图案
