@@ -1127,7 +1127,10 @@
 /* gün dönemi ve hava (UiAnaMenuGaraj.cs > AmgIsik*, AmgHavaKur): gün dönemi / hava yamaları tabanın (garaj.png) üstünde, şirket
    katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar.
    Dış kap (kepenk aralığına kırpılır): pus ve şimşek (yumuşak leke; rengi koddan), kar taneleri, rüzgârda savrulan yaprak / kâğıt.
-   İç kap (tuvalin tamamı): içeri savrulan kar ve yapraklar. Yer, dönme ve saydamlık koddan, her kare. */
+   Yer, dönme ve saydamlık koddan, her kare.
+   Odanın tamamındaki canlılık (UiAnaMenuCanli.cs; "am-canli-"): tuvali kaplayan kap (taşan kırpılır), yumuşak lekeler (pus, lamba /
+   ekran / şarj ışığı parıltıları, buhar, ıslak zemin), tavandan damlayan su ve zemindeki halkası, pervane, şimşek. İçeri savrulan
+   kar ve yapraklar yukarıdaki tane sınıflarını kullanır. Hepsinin yeri, ölçeği ve saydamlığı koddan. */
 .am-garaj-isik { position: absolute; overflow: hidden; }
 .am-garaj-isik-yama {
     position: absolute;
@@ -1154,7 +1157,47 @@
     opacity: 0;
 }
 .am-garaj-dis { position: absolute; overflow: hidden; }
-.am-garaj-iceri { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-canli-kap { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.am-canli-leke {
+    position: absolute;
+    left: 0; top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.am-canli-flas {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(196, 214, 255);
+    opacity: 0;
+}
+.am-canli-damla {
+    position: absolute;
+    left: 0; top: 0;
+    width: 2px;
+    height: 10px;
+    border-radius: 1px;
+    background-color: rgba(214, 228, 246, 0.9);
+    opacity: 0;
+}
+.am-canli-halka {
+    position: absolute;
+    left: 0; top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: rgba(206, 220, 240, 0.9);
+    opacity: 0;
+}
+.am-canli-pervane {
+    position: absolute;
+    left: 0; top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(236, 224, 198);
+    opacity: 0;
+}
 .am-garaj-pus {
     position: absolute;
     left: -30%; top: -30%;
@@ -1173,7 +1216,6 @@
     background-color: rgb(244, 248, 255);
     opacity: 0;
 }
-.am-garaj-kar-tane.iceri { width: 4px; height: 4px; }
 .am-garaj-savrulan {
     position: absolute;
     left: 0; top: 0;

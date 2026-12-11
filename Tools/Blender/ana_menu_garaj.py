@@ -1206,6 +1206,8 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
         "isik": _alan((isik[0][0] / float(px_x), isik[0][1] / float(px_y), isik[0][2] / float(px_x), isik[0][3] / float(px_y)))
                 if isik and isik[1] else _alan((0, 0, 0, 0)),
         "isikVaryantlar": list(isik[1]) if isik else [],
+        # kamera: arayuz odadaki noktalari (metre) resme bununla dusurur (UiAnaMenuCanli.cs; resimde ile ayni hesap)
+        "kamera": {"x": KAM_X, "y": KAM_Y, "z": KAM_Z, "yaw": KAM_YAW, "tw": TW, "ust": A_UST},
     }
     yol = os.path.join(CIKTI, ONEK + "_yerlesim.json")
     with open(yol, "w", encoding="utf-8", newline="\n") as fh:
