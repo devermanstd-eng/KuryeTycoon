@@ -355,12 +355,12 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Darboğaz bu kadar gün görülmese de (aynı hesap sınırında) sürüyor sayılır (u219).</summary>
+        /// <summary>Darboğaz bu kadar gün görülmese de (aynı hesap sınırında) sürüyor sayılır (u220).</summary>
         const int DarbogazHafizaGun = 3;
         int darbogazGun = -100, darbogazTavan = -1;
 
         /// <summary>
-        /// Kurye darboğazı bugün var ya da son <see cref="DarbogazHafizaGun"/> günde, aynı hesap sınırında görüldü (u219).
+        /// Kurye darboğazı bugün var ya da son <see cref="DarbogazHafizaGun"/> günde, aynı hesap sınırında görüldü (u220).
         /// KuryeDarbogazi günlük kayba bakar ve yağmur, hafta sonu, hücum gibi günlere göre bir gün var bir gün yok olur; birikim
         /// de onunla açılıp kapanıyordu. 10.12 testinde (u207) 21.–34. günlerde birikim beş kez yeniden başladı; aradaki günlerde
         /// bölge müdürü, abonelik, dükkan seviyesi ve gelişim ağacına ~5 400 € gitti (hedef 5 500 €'luk 45 paketiydi), paket
@@ -1121,7 +1121,7 @@ namespace KuryeTycoon
 
             // Kurye darboğazı: en iyi yatırım sıradaki platform paketi. Parası yetiyorsa hemen (boş paranın tamamı kullanılır),
             // kilidi ofisteyse önce ofis; yetmiyorsa başka geliştirme alınmaz, para biriktirilir.
-            bool darbogaz = DarbogazSuruyor;   // u219: dün sakin geçtiyse de biriktirilen para pakete gider
+            bool darbogaz = DarbogazSuruyor;   // u220: dün sakin geçtiyse de biriktirilen para pakete gider
             if (darbogaz)
             {
                 var ks = KayitSistemi.I;

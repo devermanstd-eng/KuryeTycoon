@@ -128,7 +128,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Denetim cezası: tam zamanlı çalıştığı hâlde serbest tutulan her kurye için geriye dönük prim ve ceza (kişi başı 450 €),
-        /// en az 5 000 € ya da 1,5 günlük ortalama gelir, en fazla 3 günlük gelir (u219, <see cref="DenetimTavani"/>).
+        /// en az 5 000 € ya da 1,5 günlük ortalama gelir, en fazla 3 günlük gelir (u220, <see cref="DenetimTavani"/>).
         /// (24.11 testi: eski ceza ~7 290 € ve %12 ihtimalle serbest model ayda
         /// ~7 900 €'ya geliyordu, karma ~19 600 €; seçim anlamsızdı.)
         /// </summary>
@@ -140,7 +140,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// u219: denetim cezasının tavanı: 3 günlük ortalama gelir (en az 5 000 €). Kişi başı 450 € büyük filoda sınırsız büyüyordu:
+        /// u220: denetim cezasının tavanı: 3 günlük ortalama gelir (en az 5 000 €). Kişi başı 450 € büyük filoda sınırsız büyüyordu:
         /// 10.12 testinde (u207, 5 şehir × 120 gün) ceza 5 koşunun 3'ünde geldi; 60 kuryede ~27 000 € (günlük gelir ~6 000 €,
         /// serbest kasa −15 000 €'ya düştü, 80 paketi ~20 gün gecikti, 30 günlük ölü dönem), 131 kuryede ~57 000 € (kasa eksiye
         /// düştü). Ceza yine acıtır (3 günlük gelir ≈ 10–15 günlük kâr) ama tek başına koşuyu bitirmez.
