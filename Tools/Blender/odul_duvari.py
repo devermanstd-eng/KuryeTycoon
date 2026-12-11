@@ -1487,9 +1487,9 @@ def antik_metal(ad, renk, puruz=0.22, patina='#2A1A08', cukur=0.85, firca=False,
         v = _koord(nt, rastgele=True)
         ton = _aralik(nt, _gurultu(nt, v, 8.0, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0)
         renk_s = _karistir(nt, ton, _ton(col, 0.88), _ton(col, 1.06))
-        # u222: kumlu zeminde AO kumlama kabartmasini da oyuk sanip plakayi lekeli (granit gibi) karartiyordu: kumluda oyuk esigi
-        # yalniz gercek derin oyuklarda (kabartmanin dibi) acilir
-        oyuk = _aralik(nt, _ao(nt, 0.004), 0.08 if kumlu else 0.25, 0.55 if kumlu else 0.92, cukur, 0.0)
+        # u224: kumlu zemin duz bir yuzey: AO kumlama kabartmasiyla gurultulu cikiyor, gurultu giderici onu patina lekelerine
+        # (granit gibi) ceviriyordu. Kumluda oyuk / patina yok; renk ve puruz yalniz ince, duzgun kumlama.
+        oyuk = 0.0 if kumlu else _aralik(nt, _ao(nt, 0.004), 0.25, 0.92, cukur, 0.0)
         renk_s = _karistir(nt, oyuk, renk_s, hx(patina)[:3])
         kenar = _aralik(nt, _sivri(nt), 0.52, 0.60, 0.0, 0.5)
         renk_s = _karistir(nt, kenar, renk_s, _ton(col, 1.18))
@@ -1498,7 +1498,7 @@ def antik_metal(ad, renk, puruz=0.22, patina='#2A1A08', cukur=0.85, firca=False,
             cizik = _gurultu(nt, _koord(nt, (3.0, 900.0, 900.0), True), 1.0, 2.0, 0.5)
         else:
             cizik = _gurultu(nt, _koord(nt, (1.0, 1.0, 1.0), True), 160.0, 3.0, 0.6)
-        pz = _aralik(nt, cizik, 0.3, 0.7, puruz * 0.7, puruz * 1.4)
+        pz = _aralik(nt, cizik, 0.3, 0.7, puruz * (0.92 if kumlu else 0.7), puruz * (1.08 if kumlu else 1.4))
         pz = _islem(nt, 'ADD', pz, _islem(nt, 'MULTIPLY', oyuk, 0.45))
         pz = _islem(nt, 'SUBTRACT', pz, _islem(nt, 'MULTIPLY', kenar, 0.2))
         _bag(nt, pz, b.inputs["Roughness"])
