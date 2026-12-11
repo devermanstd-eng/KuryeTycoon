@@ -107,6 +107,14 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü görsellerini üret (logo ve arka plan)")]
         static void AnaMenu() => Calistir("ana_menu.py", null);
 
+        /// <summary>Ana menünün garaj arka planı (kurulum ekranı ve ödül duvarıyla aynı garaj: kepenkli duvar, akşam güneşi):
+        /// Tools/Blender/ana_menu_garaj.py → Resources/UI/AnaMenu/garaj.png (1920×1080), garaj_bulanik.png (Kayıtlı oyunlar ve
+        /// Ayarlar'ın arka planı), garaj_katman_ana.png / garaj_katman_ikincil.png (son oyunun şirket rengine boyanır),
+        /// garaj_floresan.png (floresan sönükken; kırpışma) ve garaj_yerlesim.json. UiAnaMenuGaraj.cs gösterir (AnaMenuGaraj.Kullan);
+        /// garaj.png yoksa eski sokak görünümü. Malzemeler ve modeller kurulum_sahne.py'den. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajını üret (giriş ekranı arka planı)")]
+        static void AnaMenuGaraji() => Calistir("ana_menu_garaj.py", null);
+
         /// <summary>"Kurye Şirketini Kur" (yeni oyun) ekranının 3D sahnesi: Tools/Blender/kurulum_sahne.py → Resources/UI/Kurulum/sahne.png
         /// (garaj ofisi, 1920×1080), katman_ana.png / katman_ikincil.png (şirket rengine boyanan parçalar) ve yerlesim.json (betik yazar).
         /// UiKurulumSahne.cs bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>

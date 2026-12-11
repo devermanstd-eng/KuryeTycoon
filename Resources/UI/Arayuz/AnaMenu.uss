@@ -680,3 +680,110 @@
 .gs-zemin.gs.gs-3b { background-color: rgba(0, 0, 0, 0); }
 .gs-zemin.gs.gs-3b .gs-karart.b3,
 .gs-zemin.gs.gs-3b .gs-karart.b3.keskin { background-color: rgba(10, 8, 16, 0.66); }
+
+/* ---------------------------------------------------------------- garaj arka planı (UiAnaMenuGaraj.cs; kökte "am-garaj")
+   Ana menü, kurulum ekranı ve ödül duvarıyla aynı garajın kepenkli duvarının önünde (Resources/UI/AnaMenu/garaj*.png; Blender:
+   Tools/Blender/ana_menu_garaj.py). Sahne tuvali "cover" (yeri ve boyu koddan: AmgOlcekle); şirket rengi katmanları, floresanın
+   sönük yaması ve parıltılar tuvalin içinde yüzdeyle. Saydamlıklar her kare koddan (AmgCanlandir): geçiş (transition) yok.
+   Panel, ipucu ve son oyun kartı kurulum ekranındaki (Kurulum3D.uss) koyu sıcak cam ve pirinç kenarla: zemin rgba(18,12,9,~0.84),
+   1 px kenar rgba(214,178,110,~0.5), krem yazı, pirinç etiket. Seçiciler en az iki kök sınıfıyla: yukarıdaki "gs" kurallarını ezer. */
+.am-garaj-tuval {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    transform-origin: 50% 50%;
+}
+.am-garaj-katman,
+.am-garaj-yama {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.am-garaj-yama { opacity: 1; }   /* floresan yanana kadar sönük (kod saydamlaştırır) */
+.am-garaj-parilti {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.am-garaj-parilti.kapi { -unity-background-image-tint-color: rgb(255, 176, 96); }
+.am-garaj-parilti.floresan { -unity-background-image-tint-color: rgb(206, 228, 255); }
+.am-garaj-toz { position: absolute; overflow: hidden; }
+.am-garaj-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(255, 222, 170);
+    opacity: 0;
+}
+.anamenu-zemin.am-garaj .am-karart { background-color: rgba(10, 7, 5, 0.10); }
+
+/* slogan, panel, düğmeler */
+.anamenu-zemin.am-gorsel.am-garaj .anamenu-slogan {
+    color: rgb(246, 236, 218);
+    font-size: 15px;
+    padding: 5px 16px 6px 16px;
+    border-radius: 12px;
+    background-color: rgba(18, 12, 9, 0.80);
+    border-color: rgba(214, 178, 110, 0.45);
+}
+.anamenu-zemin.am-gorsel.am-garaj .am-panel {
+    padding: 18px 20px 12px 20px;
+    border-radius: 12px;
+    background-color: rgba(18, 12, 9, 0.84);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+}
+.anamenu-zemin.am-gorsel.am-garaj .am-panel-cizgi { background-color: rgb(240, 180, 88); }
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg {
+    border-radius: 10px;
+    border-width: 1px;
+    border-bottom-width: 2px;
+    border-color: rgba(214, 178, 110, 0.45);
+    border-bottom-color: rgba(120, 88, 40, 0.90);
+    background-color: rgba(255, 236, 204, 0.06);
+    color: rgb(246, 236, 218);
+}
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg:hover {
+    background-color: rgba(238, 160, 58, 0.20);
+    border-color: rgb(240, 180, 88);
+    border-bottom-color: rgba(150, 110, 50, 0.95);
+    color: rgb(255, 244, 226);
+}
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg:active,
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg:hover:active { background-color: rgba(0, 0, 0, 0.30); scale: 0.985 0.985; }
+/* Devam et: altın-turuncu geçiş kalır; kenar kurulumdaki "Şirketi Kur ve Başla" gibi (altta kalın koyu kenar) */
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-ana {
+    border-radius: 12px;
+    border-bottom-width: 3px;
+    border-color: rgb(255, 228, 176);
+    border-bottom-color: rgba(120, 70, 20, 0.95);
+    background-color: rgb(246, 164, 62);
+    color: rgb(46, 24, 10);
+}
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-ana:hover { background-color: rgb(255, 184, 84); border-color: rgb(255, 246, 214); border-bottom-color: rgba(120, 70, 20, 0.95); }
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-ana:active,
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-ana:hover:active { background-color: rgb(232, 148, 52); }
+/* Çıkış: daha sessiz */
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-sessiz { background-color: rgba(0, 0, 0, 0.22); border-color: rgba(214, 178, 110, 0.28); border-bottom-color: rgba(120, 88, 40, 0.6); opacity: 0.78; }
+.anamenu-zemin.am-garaj.gs Button.gs-dg.am-dg.gs-sessiz:hover { opacity: 1; border-color: rgba(240, 180, 88, 0.8); }
+
+/* ipucu ve son oyun kartı */
+.anamenu-zemin.am-garaj .am-ipucu,
+.anamenu-zemin.am-garaj .am-son {
+    border-radius: 12px;
+    background-color: rgba(18, 12, 9, 0.82);
+    border-color: rgba(214, 178, 110, 0.45);
+}
+.anamenu-zemin.am-garaj .am-ipucu:hover { background-color: rgba(30, 20, 14, 0.92); border-color: rgba(240, 204, 130, 0.85); }
+.anamenu-zemin.am-garaj .am-ipucu-nokta { background-color: rgb(240, 180, 88); }
+.anamenu-zemin.am-garaj .am-ipucu-etiket,
+.anamenu-zemin.am-garaj .am-son-etiket { color: rgb(228, 194, 130); letter-spacing: 1px; font-size: 11px; }
+.anamenu-zemin.am-garaj .am-ipucu-no { color: rgba(208, 192, 166, 0.6); }
+.anamenu-zemin.am-garaj .am-ipucu-yazi { color: rgb(246, 236, 218); }
+.anamenu-zemin.am-garaj .am-ipucu-sure { background-color: rgba(240, 180, 88, 0.80); }
+.anamenu-zemin.am-garaj .am-son-ad { color: rgb(252, 242, 224); }
+.anamenu-zemin.am-garaj .am-son-alt { color: rgb(208, 192, 166); }
+.anamenu-zemin.am-gorsel.am-garaj .anamenu-surum { color: rgba(246, 236, 218, 0.70); }

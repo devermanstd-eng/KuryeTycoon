@@ -1,0 +1,336 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>Garaj sahnesinde bir dikdörtgen (0–1; x sağa, y aşağı).</summary>
+    [Serializable]
+    public class AmgAlan
+    {
+        public float x0, y0, x1, y1;
+        public bool Gecerli => x1 > x0 && y1 > y0;
+    }
+
+    /// <summary>Şirket rengine boyanan katman: garaj_katman_&lt;kod&gt;.png, renk 0 = ana / 1 = ikincil, garaj.png içindeki yeri (0–1).</summary>
+    [Serializable]
+    public class AmgKatman { public string kod; public int renk; public float x0, y0, x1, y1; }
+
+    /// <summary>Güneş hüzmesi: alanı (x0..y1), ekseni (ax, ay → bx, by; kepenk aralığından zemine) ve yarı eni (resim genişliğinin oranı).</summary>
+    [Serializable]
+    public class AmgHuzme { public float x0, y0, x1, y1, ax, ay, bx, by, genislik; }
+
+    /// <summary>
+    /// Ana menü garaj sahnesinin yerleşimi (Resources/UI/AnaMenu/garaj_yerlesim.json). Dosyayı Blender betiği
+    /// (Tools/Blender/ana_menu_garaj.py) yazar. Yoksa ya da okunamazsa betiğin kamerasından hesaplanmış varsayılanlar kullanılır.
+    /// </summary>
+    [Serializable]
+    public class AnaMenuGarajYerlesim
+    {
+        public int surum, genislik = 1920, yukseklik = 1080;
+        /// <summary>Pencere oranı resimden farklıyken taşan kısmın ne kadarı soldan / üstten kırpılır (0–1).</summary>
+        public float hizaX = 0.5f, hizaY = 0.35f;
+        public AmgKatman[] katmanlar;
+        /// <summary>garaj_floresan.png'nin (floresan sönükken o bölge) yeri.</summary>
+        public AmgAlan floresan;
+        /// <summary>Floresan tüpün yeri (parıltı).</summary>
+        public AmgAlan floresanTup;
+        /// <summary>Kepenk aralığı (akşam güneşinin girdiği yer).</summary>
+        public AmgAlan kapi;
+        public AmgHuzme huzme;
+
+        public static AnaMenuGarajYerlesim Yukle()
+        {
+            AnaMenuGarajYerlesim y = null;
+            var ta = Resources.Load<TextAsset>("UI/AnaMenu/garaj_yerlesim");
+            if (ta != null)
+            {
+                try { y = JsonUtility.FromJson<AnaMenuGarajYerlesim>(ta.text); }
+                catch (Exception ex) { Debug.LogWarning("Ana menü garajı: garaj_yerlesim.json okunamadı, varsayılan yerleşim: " + ex.Message); }   // dil:yok
+            }
+            if (y == null) y = new AnaMenuGarajYerlesim();
+            if (y.katmanlar == null) y.katmanlar = new AmgKatman[0];
+            if (y.floresan == null) y.floresan = new AmgAlan();
+            if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.415f, y0 = 0.036f, x1 = 0.585f, y1 = 0.056f };
+            if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.683f, y0 = 0.401f, x1 = 0.966f, y1 = 0.715f };
+            if (y.huzme == null || y.huzme.x1 <= y.huzme.x0 || y.huzme.y1 <= y.huzme.y0)
+                y.huzme = new AmgHuzme { x0 = 0.364f, y0 = 0.401f, x1 = 0.966f, y1 = 0.751f, ax = 0.825f, ay = 0.558f, bx = 0.641f, by = 0.970f, genislik = 0.127f };
+            y.hizaX = Mathf.Clamp01(y.hizaX);
+            y.hizaY = Mathf.Clamp01(y.hizaY);
+            if (y.genislik <= 0) y.genislik = 1920;
+            if (y.yukseklik <= 0) y.yukseklik = 1080;
+            return y;
+        }
+    }
+
+    /// <summary>
+    /// Ana menünün garaj arka planı: kurulum ekranı ve ödül duvarıyla aynı garajın kepenkli duvarı, akşam (Blender'da önceden
+    /// render edilmiş; Unity'de Kurye Tycoon > Blender > Ana menü garajını üret, Tools/Blender/ana_menu_garaj.py).
+    /// Dosyalar Resources/UI/AnaMenu/: garaj.png (sahne), garaj_bulanik.png (alt ekranlar), garaj_katman_ana / _ikincil.png
+    /// (bisiklet ve çanta: son oyunun şirket rengine boyanır), garaj_floresan.png (floresan sönükken; kırpışma), garaj_yerlesim.json.
+    /// ŞİMDİLİK ANAHTARI: <see cref="Kullan"/>. false ya da garaj.png yoksa ana menü eski sokak görünümüyle kurulur (statik
+    /// arka.png ve ayar açıksa hareketli 3D sahne, AnaMenuKosu.cs). Garaj kullanılırken 3D sokak sahnesi hiç kurulmaz.
+    /// </summary>
+    public static class AnaMenuGaraj
+    {
+        /// <summary>true: ana menü garaj arka planıyla (varsayılan). false: eski sokak (statik görsel + hareketli 3D sahne).</summary>
+        public static readonly bool Kullan = true;
+
+        static bool arandi;
+        static Texture2D sahne, bulanik, floresanSonuk;
+        static AnaMenuGarajYerlesim yerlesim;
+        static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void OyunBasi() { arandi = false; sahne = null; bulanik = null; floresanSonuk = null; yerlesim = null; katmanlar.Clear(); }
+
+        static void Ara()
+        {
+            if (arandi) return;
+            arandi = true;
+            if (!Kullan) return;
+            sahne = Resources.Load<Texture2D>("UI/AnaMenu/garaj");
+            if (sahne == null) return;   // henüz render edilmedi: sessizce eski görünüm
+            bulanik = Resources.Load<Texture2D>("UI/AnaMenu/garaj_bulanik");
+            floresanSonuk = Resources.Load<Texture2D>("UI/AnaMenu/garaj_floresan");
+            yerlesim = AnaMenuGarajYerlesim.Yukle();
+        }
+
+        /// <summary>Ana menü garajla kurulacak mı: anahtar açık, garaj.png ve ana menü stili (AnaMenu.uss) var.</summary>
+        public static bool Aktif { get { Ara(); return sahne != null && AnaMenuGorselleri.Stil != null; } }
+        public static Texture2D Sahne { get { Ara(); return sahne; } }
+        /// <summary>Sahnenin bulanık, karartılmış kopyası (Kayıtlı oyunlar ve Ayarlar'ın arka planı). Yoksa null.</summary>
+        public static Texture2D Bulanik { get { Ara(); return bulanik; } }
+        /// <summary>Floresan sönükken onun yaktığı bölge (yoksa null: kırpışma yalnız parıltıyla).</summary>
+        public static Texture2D FloresanSonuk { get { Ara(); return floresanSonuk; } }
+        public static AnaMenuGarajYerlesim Yerlesim { get { Ara(); return yerlesim; } }
+
+        /// <summary>Resources/UI/AnaMenu/garaj_katman_&lt;kod&gt;.png (yoksa null: o katman çizilmez).</summary>
+        public static Texture2D Katman(string kod)
+        {
+            if (string.IsNullOrEmpty(kod)) return null;
+            if (katmanlar.TryGetValue(kod, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_katman_" + kod);
+            katmanlar[kod] = t;
+            return t;
+        }
+    }
+
+    /// <summary>
+    /// Ana menünün garaj görünümü (UiAnaMenu.cs çağırır; yalnız <see cref="AnaMenuGaraj.Aktif"/> iken):
+    ///  • Sahne ekranı "cover" kaplar (tuval; yeri ve boyu AmgOlcekle'den), şirket rengi katmanları tuvalin içinde yüzdeyle.
+    ///  • Canlılık (AmgCanlandir, menü açıkken her ~33 ms): sahnede çok yavaş yakınlaşma; ortadaki floresan menü açılınca
+    ///    kırpışarak yanar, sonra arada bir kısa kırpışır (garaj_floresan.png'nin saydamlığı + tüpte serin parıltı); kepenk
+    ///    aralığından giren akşam güneşi yavaşça "nefes alır" (bulut geçiyor gibi) ve hüzmede toz taneleri süzülür (UiToz).
+    ///  • Menü paneli, ipucu ve son oyun kartı kurulum ekranı / ödül duvarıyla aynı koyu sıcak cam ve pirinç kenarla
+    ///    (AnaMenu.uss > "am-garaj"). Düğmeler, işlevleri ve sıraları değişmez.
+    /// </summary>
+    public partial class GameUI
+    {
+        /// <summary>Ana menü bu kurulumda garaj arka planıyla kuruldu (AnaMenuKur belirler).</summary>
+        bool amGaraj;
+        VisualElement amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
+        readonly List<VisualElement> amgKatmanEl = new List<VisualElement>();
+        readonly List<int> amgKatmanRenk = new List<int>();
+        readonly List<VisualElement> amgToz = new List<VisualElement>();
+        AnaMenuGarajYerlesim amgYer;
+        Texture2D amgDoku;
+        Color amgSonAna, amgSonIkinci;
+        bool amgBoyandi;
+        float amgYanmaBas, amgDipBas = -10f, amgDipSonraki, amgFlYazilan = -1f;
+        System.Random amgRastgele;
+        UiToz.Isik amgTozIsik;
+
+        const int AmgTozAdet = 34;
+        static readonly Color AmgVarsayilanAna = new Color(0.94f, 0.48f, 0.10f), AmgVarsayilanIkinci = new Color(1f, 0.95f, 0.85f);
+        // Floresanın yanması: [an, an) aralıklarında parlaklık (starter birkaç kez çakar), sonra 0,35 sn'de tam parlaklığa ısınır
+        static readonly float[] amgYanmaAn = { 0f, 0.08f, 0.20f, 0.26f, 0.40f, 0.47f, 0.56f };
+        static readonly float[] amgYanmaSev = { 0.75f, 0.0f, 0.9f, 0.12f, 0.7f, 0.3f };
+
+        static void AmgYuzde(VisualElement e, float x0, float y0, float x1, float y1)
+        {
+            e.style.left = Length.Percent(x0 * 100f);
+            e.style.top = Length.Percent(y0 * 100f);
+            e.style.width = Length.Percent((x1 - x0) * 100f);
+            e.style.height = Length.Percent((y1 - y0) * 100f);
+        }
+
+        /// <summary>Alanı merkezinden genişletip (gx, gy kat) yüzdeyle yerleştirir (parıltılar alanın dışına taşsın).</summary>
+        static void AmgYuzdeGenis(VisualElement e, AmgAlan a, float gx, float gy)
+        {
+            float cx = (a.x0 + a.x1) * 0.5f, cy = (a.y0 + a.y1) * 0.5f;
+            float w = (a.x1 - a.x0) * gx * 0.5f, h = (a.y1 - a.y0) * gy * 0.5f;
+            AmgYuzde(e, cx - w, cy - h, cx + w, cy + h);
+        }
+
+        /// <summary>AnaMenuKur'dan (amGaraj iken): sahne tuvali, katmanlar, floresan yaması ve parıltıları, toz. kok: ana menü kökü.</summary>
+        void AmgKur(VisualElement kok)
+        {
+            amgDoku = AnaMenuGaraj.Sahne;
+            amgYer = AnaMenuGaraj.Yerlesim ?? AnaMenuGarajYerlesim.Yukle();
+            amgKatmanEl.Clear();
+            amgKatmanRenk.Clear();
+            amgToz.Clear();
+            amgBoyandi = false;
+            amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
+            kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // sahne yerleşene kadar garajın loş tonu
+
+            amgTuval = U.Gecirgen(kok, "am-garaj-tuval");
+            amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
+            foreach (var k in amgYer.katmanlar)
+            {
+                if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
+                var kd = AnaMenuGaraj.Katman(k.kod);
+                if (kd == null) continue;
+                var e = U.Gecirgen(amgTuval, "am-garaj-katman");
+                e.style.backgroundImage = new StyleBackground(kd);
+                AmgYuzde(e, k.x0, k.y0, k.x1, k.y1);
+                amgKatmanEl.Add(e);
+                amgKatmanRenk.Add(k.renk == 1 ? 1 : 0);
+            }
+            // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
+            amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
+            amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+            AmgYuzdeGenis(amgKapiParilti, amgYer.kapi, 1.5f, 1.7f);
+            // Floresan: sönük yama (yanıkken saydam) ve tüpün serin parıltısı
+            var sonuk = AnaMenuGaraj.FloresanSonuk;
+            if (sonuk != null && amgYer.floresan.Gecerli)
+            {
+                amgFlYama = U.Gecirgen(amgTuval, "am-garaj-yama");
+                amgFlYama.style.backgroundImage = new StyleBackground(sonuk);
+                AmgYuzde(amgFlYama, amgYer.floresan.x0, amgYer.floresan.y0, amgYer.floresan.x1, amgYer.floresan.y1);
+            }
+            amgFlParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "floresan");
+            amgFlParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+            AmgYuzdeGenis(amgFlParilti, amgYer.floresanTup, 1.35f, 9f);
+            // Hüzmede süzülen toz (kurulum ekranındaki ve ödül duvarındaki kod: UiToz)
+            var h = amgYer.huzme;
+            amgTozKap = U.Gecirgen(amgTuval, "am-garaj-toz");
+            AmgYuzde(amgTozKap, h.x0, h.y0, h.x1, h.y1);
+            UiToz.Kur(amgTozKap, amgToz, AmgTozAdet, "am-garaj-toz-tane");
+            float oran = amgYer.yukseklik / (float)Mathf.Max(1, amgYer.genislik);
+            amgTozIsik = (x, y) =>
+            {
+                // tanenin resimdeki yeri → hüzmenin eksenine (ab) uzaklık (resim genişliği biriminde)
+                float ix = h.x0 + x * (h.x1 - h.x0), iy = h.y0 + y * (h.y1 - h.y0);
+                float dx = h.bx - h.ax, dy = (h.by - h.ay) * oran;
+                float px = ix - h.ax, py = (iy - h.ay) * oran;
+                float l2 = dx * dx + dy * dy;
+                float s = l2 > 1e-6f ? Mathf.Clamp01((px * dx + py * dy) / l2) : 0f;
+                float ex = px - s * dx, ey = py - s * dy;
+                float k = Mathf.Clamp01(1f - Mathf.Sqrt(ex * ex + ey * ey) / Mathf.Max(1e-4f, h.genislik));
+                return k * k * Mathf.Lerp(1f, 0.4f, s);   // kepenge yakın parlak, zemine doğru söner
+            };
+
+            amgRastgele = new System.Random();
+            float simdi = Time.unscaledTime;
+            amgYanmaBas = simdi + 0.5f;   // menü açılınca floresan kırpışarak yanar
+            amgDipBas = -10f;
+            amgDipSonraki = amgYanmaBas + 10f + (float)amgRastgele.NextDouble() * 10f;
+            amgFlYazilan = -1f;
+        }
+
+        /// <summary>Sahneyi ekrana "cover" serer (oran korunur, taşan kısım hizaX / hizaY'ye göre kırpılır). Ekran boyu değişince.</summary>
+        void AmgOlcekle()
+        {
+            if (!amGaraj || amMenu == null || amgTuval == null || amgDoku == null || amgYer == null) return;
+            float g = amMenu.layout.width, y = amMenu.layout.height;
+            if (float.IsNaN(g) || float.IsNaN(y) || g < 1f || y < 1f) return;
+            float dg0 = Mathf.Max(1, amgDoku.width), dy0 = Mathf.Max(1, amgDoku.height);
+            float s = Mathf.Max(g / dg0, y / dy0);
+            float dg = dg0 * s, dy = dy0 * s;
+            amgTuval.style.left = -(dg - g) * amgYer.hizaX;
+            amgTuval.style.top = -(dy - y) * amgYer.hizaY;
+            amgTuval.style.width = dg;
+            amgTuval.style.height = dy;
+        }
+
+        /// <summary>Bisiklet ve çanta: son oyunun şirket renkleri (kayıt yoksa varsayılan turuncu / krem). Değişince boyar.</summary>
+        void AmgRenkYaz(int sonYuva)
+        {
+            if (amgKatmanEl.Count == 0) return;
+            var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
+            Color ana = AmgVarsayilanAna, ikinci = AmgVarsayilanIkinci;
+            if (sd != null && sd.primary.a > 0.01f) { ana = sd.primary; ikinci = sd.secondary; }
+            ana.a = 1f; ikinci.a = 1f;
+            if (amgBoyandi && ana == amgSonAna && ikinci == amgSonIkinci) return;
+            amgBoyandi = true;
+            amgSonAna = ana;
+            amgSonIkinci = ikinci;
+            for (int i = 0; i < amgKatmanEl.Count; i++)
+            {
+                Color c = amgKatmanRenk[i] == 1 ? ikinci : ana;
+                // tam siyahta bile gölge / parlama biraz seçilsin (kurulum ekranındaki gibi)
+                amgKatmanEl[i].style.unityBackgroundImageTintColor = new Color(c.r * 0.94f + 0.06f, c.g * 0.94f + 0.06f, c.b * 0.94f + 0.06f, 1f);
+            }
+        }
+
+        /// <summary>Floresan t saniye önce yakıldı: parlaklığı (0–1). Birkaç hızlı çakma, sonra sabit.</summary>
+        static float AmgYanma(float t)
+        {
+            if (t < 0f) return 0f;
+            int son = amgYanmaAn.Length - 1;
+            if (t >= amgYanmaAn[son])
+            {
+                float u = Mathf.Clamp01((t - amgYanmaAn[son]) / 0.35f);
+                return Mathf.Lerp(0.85f, 1f, u * u * (3f - 2f * u));
+            }
+            for (int k = son - 1; k >= 0; k--)
+                if (t >= amgYanmaAn[k]) return amgYanmaSev[k];
+            return 0f;
+        }
+
+        /// <summary>Seyrek kırpışma (çarpan; t kırpışmanın başından beri geçen süre): iki kısa sönme, sonra tam.</summary>
+        static float AmgDip(float t)
+        {
+            if (t < 0f || t >= 0.30f) return 1f;
+            if (t < 0.05f) return 0.2f;
+            if (t < 0.10f) return 1f;
+            if (t < 0.14f) return 0.45f;
+            if (t < 0.22f) return 1f;
+            return 0.75f;
+        }
+
+        /// <summary>AnaMenuCanlandir'dan (ana menü görünürken): yakınlaşma, floresan, güneşin nefesi, toz.</summary>
+        void AmgCanlandir(float t)
+        {
+            if (amgTuval == null) return;
+            float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
+            amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
+
+            float simdi = Time.unscaledTime;
+            if (simdi >= amgDipSonraki)
+            {
+                amgDipBas = simdi;
+                amgDipSonraki = simdi + 14f + (float)amgRastgele.NextDouble() * 22f;   // 14–36 sn'de bir
+            }
+            float fl = AmgYanma(simdi - amgYanmaBas) * AmgDip(simdi - amgDipBas);
+            if (Mathf.Abs(fl - amgFlYazilan) > 0.004f)
+            {
+                amgFlYazilan = fl;
+                if (amgFlYama != null) amgFlYama.style.opacity = 1f - fl;
+                if (amgFlParilti != null) amgFlParilti.style.opacity = 0.32f * fl;
+            }
+
+            // akşam güneşi: iki yavaş dalganın toplamı (bulut geçiyor gibi); toz da onunla parlar
+            float n = 0.5f + 0.5f * (0.6f * Mathf.Sin(t * (2f * Mathf.PI / 23f)) + 0.4f * Mathf.Sin(t * (2f * Mathf.PI / 9.7f) + 1.3f));
+            if (amgKapiParilti != null) amgKapiParilti.style.opacity = 0.10f + 0.16f * n;
+            UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, 0.55f + 0.45f * n, 211);
+        }
+
+        /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
+        void AmgSifirla()
+        {
+            amGaraj = false;
+            amgTuval = amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
+            amgKatmanEl.Clear();
+            amgKatmanRenk.Clear();
+            amgToz.Clear();
+            amgYer = null;
+            amgDoku = null;
+            amgBoyandi = false;
+            amgTozIsik = null;
+        }
+    }
+}

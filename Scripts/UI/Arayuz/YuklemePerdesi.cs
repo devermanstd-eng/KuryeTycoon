@@ -182,11 +182,11 @@ namespace KuryeTycoon
             // u192: "Order Please" görselleri (ana menüdekiyle aynı; yoksa eski düz perde ve yazı logo)
             var amStil = AnaMenuGorselleri.Stil;
             if (amStil != null) kokEl.styleSheets.Add(amStil);
-            if (AnaMenuGorselleri.Arka != null)
+            if (AnaMenuGorselleri.PerdeArka != null)   // garaj arka planı varsa o (UiAnaMenuGaraj.cs), yoksa sokak
             {
                 var arka = new VisualElement { pickingMode = PickingMode.Ignore };
                 arka.AddToClassList("yukleme-arka");
-                arka.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Arka);
+                arka.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.PerdeArka);
                 kok.Add(arka);
                 var karart = new VisualElement { pickingMode = PickingMode.Ignore };
                 karart.AddToClassList("yukleme-karart");
