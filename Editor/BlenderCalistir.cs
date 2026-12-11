@@ -82,6 +82,15 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ödül duvarını üret (Ustalık albümü)")]
         static void OdulDuvari() => Calistir("odul_duvari.py", null);
 
+        /// <summary>u222: ödül duvarının yalnız plaketleri (Operasyon sayfası: duvar kırpıntısı ve yakın çekim); sahne ve ışık
+        /// katmanları yeniden render edilmez (KURYE_ODUL_SADECE).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız plaketler")]
+        static void OdulDuvariPlaketler()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "firtina,azkisi,sicak,aksam" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>u190: Rozet kutusu (rozet panosu): Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu/kutu.png,
         /// rozet_*.png, nesne_*.png. Yerleşim Resources/UI/RozetKutusu/yerlesim.json'dan (UiRozetPanosu.cs ile ortak). Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]

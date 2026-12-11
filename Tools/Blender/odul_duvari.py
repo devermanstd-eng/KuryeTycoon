@@ -1487,7 +1487,9 @@ def antik_metal(ad, renk, puruz=0.22, patina='#2A1A08', cukur=0.85, firca=False,
         v = _koord(nt, rastgele=True)
         ton = _aralik(nt, _gurultu(nt, v, 8.0, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0)
         renk_s = _karistir(nt, ton, _ton(col, 0.88), _ton(col, 1.06))
-        oyuk = _aralik(nt, _ao(nt, 0.004), 0.25, 0.92, cukur, 0.0)
+        # u222: kumlu zeminde AO kumlama kabartmasini da oyuk sanip plakayi lekeli (granit gibi) karartiyordu: kumluda oyuk esigi
+        # yalniz gercek derin oyuklarda (kabartmanin dibi) acilir
+        oyuk = _aralik(nt, _ao(nt, 0.004), 0.08 if kumlu else 0.25, 0.55 if kumlu else 0.92, cukur, 0.0)
         renk_s = _karistir(nt, oyuk, renk_s, hx(patina)[:3])
         kenar = _aralik(nt, _sivri(nt), 0.52, 0.60, 0.0, 0.5)
         renk_s = _karistir(nt, kenar, renk_s, _ton(col, 1.18))
@@ -1503,7 +1505,7 @@ def antik_metal(ad, renk, puruz=0.22, patina='#2A1A08', cukur=0.85, firca=False,
         yuk = _islem(nt, 'MULTIPLY', cizik, 0.3)
         if kumlu:
             yuk = _islem(nt, 'ADD', yuk, _gurultu(nt, v, 900.0, 1.0, 0.5))
-        _kabartma(nt, b, yuk, 0.25 if kumlu else 0.08, 0.0002)
+        _kabartma(nt, b, yuk, 0.06 if kumlu else 0.08, 0.0002)   # u222: kumlu 0.25 -> 0.06 (ince saten mat)
     return dokulu(ad, renk, puruz, kur, 0.5)
 
 
