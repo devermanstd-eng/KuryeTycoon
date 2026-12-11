@@ -10,7 +10,7 @@
   "tepsi": { "x0": 0.075, "y0": 0.285, "x1": 0.925, "y1": 0.665 },
   "cekmece": { "x0": 0.084, "y0": 0.700, "x1": 0.916, "y1": 0.985 },
   "rozetBoy": 0.088,
-  "nesneBoy": 0.085,
+  "nesneBoy": 0.105,
   "etiketDy": 0.077,
   "pipDy": 0.066,
   "nesneEtiketDy": 0.098,

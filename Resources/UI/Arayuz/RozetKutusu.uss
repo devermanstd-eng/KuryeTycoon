@@ -55,6 +55,12 @@
 .rk-yuva.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgba(156, 124, 112, 0.95); }
 .rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(186, 150, 122); }
 .rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(236, 214, 190); }
+/* u220: çekmecedeki marka geliştirmeleri: çekmece kutunun gölgesinde ve koyu kadifede, aynı koyu siluet orada ne olduğu
+   anlaşılmayacak kadar sönük kalıyordu. Alınmamışken de açık, sıcak bir ton (renk yine yok), puanı yetince neredeyse tam renk. */
+.rk-yuva.rk-nesne.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(178, 150, 134, 0.96); }
+.rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(214, 190, 172); }
+.rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(218, 190, 164); }
+.rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(246, 232, 214); }
 /* PNG yoksa: yuvarlak rozet ve düz simge */
 .rk-pin.yedek {
     left: 10%;
