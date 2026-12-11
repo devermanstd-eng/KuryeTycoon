@@ -22,6 +22,14 @@ namespace KuryeTycoon
     public class AmgHuzme { public float x0, y0, x1, y1, ax, ay, bx, by, genislik; }
 
     /// <summary>
+    /// Çantadaki basılı arma (önü / yanı): arayüz son oyunun şirket harfini bu dörtgene yazar (kurulumdaki KsArma ile aynı alanlar).
+    /// cx, cy merkez; ux, uy merkezden sağ kenar ortasına; vx, vy merkezden alt kenar ortasına (0–1; x genişliğe, y yüksekliğe
+    /// göre); r, g, b armanın ışığı (harfin rengi ana renk × bu ışık).
+    /// </summary>
+    [Serializable]
+    public class AmgArma { public string kod; public float cx, cy, ux, uy, vx, vy; public float r = 1f, g = 1f, b = 1f; }
+
+    /// <summary>
     /// Ana menü garaj sahnesinin yerleşimi (Resources/UI/AnaMenu/garaj_yerlesim.json). Dosyayı Blender betiği
     /// (Tools/Blender/ana_menu_garaj.py) yazar. Yoksa ya da okunamazsa betiğin kamerasından hesaplanmış varsayılanlar kullanılır.
     /// </summary>
@@ -39,6 +47,8 @@ namespace KuryeTycoon
         /// <summary>Kepenk aralığı (akşam güneşinin girdiği yer).</summary>
         public AmgAlan kapi;
         public AmgHuzme huzme;
+        /// <summary>Çantadaki armalar (harf yazılır); eski garaj_yerlesim.json'da yok (boş: armalar harfsiz kalır).</summary>
+        public AmgArma[] armalar;
 
         public static AnaMenuGarajYerlesim Yukle()
         {
@@ -51,6 +61,7 @@ namespace KuryeTycoon
             }
             if (y == null) y = new AnaMenuGarajYerlesim();
             if (y.katmanlar == null) y.katmanlar = new AmgKatman[0];
+            if (y.armalar == null) y.armalar = new AmgArma[0];
             if (y.floresan == null) y.floresan = new AmgAlan();
             if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.415f, y0 = 0.036f, x1 = 0.585f, y1 = 0.056f };
             if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.683f, y0 = 0.401f, x1 = 0.966f, y1 = 0.715f };
@@ -141,6 +152,12 @@ namespace KuryeTycoon
         float amgYanmaBas, amgDipBas = -10f, amgDipSonraki, amgFlYazilan = -1f;
         System.Random amgRastgele;
         UiToz.Isik amgTozIsik;
+        /// <summary>Çanta armasındaki harf: dış (döndür) > orta (ölçekle) > iç (döndür) > harf (kurulumdaki KsArmaEl gibi).</summary>
+        class AmgArmaEl { public AmgArma a; public VisualElement dis, orta, ic; public Label harf; }
+        readonly List<AmgArmaEl> amgArmalar = new List<AmgArmaEl>();
+        string amgSonHarf;
+        /// <summary>Kayıt yoksa armaya yazılan harf (oyunun adı; renkler de varsayılan turuncu / krem).</summary>
+        const string AmgVarsayilanHarf = "O";   // dil:yok
 
         const int AmgTozAdet = 34;
         static readonly Color AmgVarsayilanAna = new Color(0.94f, 0.48f, 0.10f), AmgVarsayilanIkinci = new Color(1f, 0.95f, 0.85f);
@@ -172,6 +189,8 @@ namespace KuryeTycoon
             amgKatmanEl.Clear();
             amgKatmanRenk.Clear();
             amgToz.Clear();
+            amgArmalar.Clear();
+            amgSonHarf = null;
             amgBoyandi = false;
             amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // sahne yerleşene kadar garajın loş tonu
@@ -188,6 +207,17 @@ namespace KuryeTycoon
                 AmgYuzde(e, k.x0, k.y0, k.x1, k.y1);
                 amgKatmanEl.Add(e);
                 amgKatmanRenk.Add(k.renk == 1 ? 1 : 0);
+            }
+            // Çantanın armalarına şirketin harfi (yer ve perspektif AmgArmaYerles'te; harf ve renk AmgRenkYaz'da)
+            foreach (var a in amgYer.armalar)
+            {
+                if (a == null || (Mathf.Abs(a.ux) + Mathf.Abs(a.uy)) < 1e-5f || (Mathf.Abs(a.vx) + Mathf.Abs(a.vy)) < 1e-5f) continue;
+                var k = new AmgArmaEl { a = a, dis = U.Gecirgen(amgTuval, "am-garaj-arma") };
+                k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
+                k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic");
+                k.harf = U.Kalin(k.ic, AmgVarsayilanHarf, "am-garaj-arma-harf");
+                k.harf.style.whiteSpace = WhiteSpace.NoWrap;
+                amgArmalar.Add(k);
             }
             // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
@@ -244,15 +274,54 @@ namespace KuryeTycoon
             amgTuval.style.top = -(dy - y) * amgYer.hizaY;
             amgTuval.style.width = dg;
             amgTuval.style.height = dy;
+            AmgArmaYerles(dg, dy);
         }
 
-        /// <summary>Bisiklet ve çanta: son oyunun şirket renkleri (kayıt yoksa varsayılan turuncu / krem). Değişince boyar.</summary>
+        /// <summary>
+        /// Çanta armalarındaki harfi armanın perspektifine oturtur (kurulumdaki KsArmaYerles ile aynı yöntem). Arma resimde bir
+        /// paralelkenar: yerel kare (L x L px) → [U V] / L doğrusal dönüşümü; UI Toolkit'te eğme yok, dönüşüm 2x2 tekil değer
+        /// ayrışımıyla döndür(θ) · ölçekle(s1, s2) · döndür(φ) yazılıp iç içe üç elemana dağıtılır. dg, dy: tuvalin boyu (px).
+        /// </summary>
+        void AmgArmaYerles(float dg, float dy)
+        {
+            foreach (var k in amgArmalar)
+            {
+                var a = k.a;
+                float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
+                float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
+                float m00 = ux / L, m01 = vx / L, m10 = uy / L, m11 = vy / L;
+                float e = (m00 + m11) * 0.5f, f = (m00 - m11) * 0.5f, g = (m10 + m01) * 0.5f, h = (m10 - m01) * 0.5f;
+                float q = Mathf.Sqrt(e * e + h * h), r = Mathf.Sqrt(f * f + g * g);
+                float a1 = Mathf.Atan2(g, f), a2 = Mathf.Atan2(h, e);
+                float teta = (a2 + a1) * 0.5f, fi = (a2 - a1) * 0.5f;
+                k.dis.style.left = a.cx * dg - L * 0.5f;
+                k.dis.style.top = a.cy * dy - L * 0.5f;
+                k.dis.style.width = L;
+                k.dis.style.height = L;
+                k.dis.style.rotate = new Rotate(new Angle(teta * Mathf.Rad2Deg, AngleUnit.Degree));
+                k.orta.style.scale = new Scale(new Vector3(q + r, q - r, 1f));
+                k.ic.style.rotate = new Rotate(new Angle(fi * Mathf.Rad2Deg, AngleUnit.Degree));
+                k.harf.style.fontSize = L * 0.62f;
+            }
+        }
+
+        /// <summary>
+        /// Bisiklet ve çanta: son oyunun şirket renkleri (kayıt yoksa varsayılan turuncu / krem); çanta armalarında şirket adının
+        /// ilk harfi (kayıt yoksa "O"), baskı gibi ana renk × armanın ışığı. Değişince boyar / yazar.
+        /// </summary>
         void AmgRenkYaz(int sonYuva)
         {
-            if (amgKatmanEl.Count == 0) return;
+            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0) return;
             var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
             Color ana = AmgVarsayilanAna, ikinci = AmgVarsayilanIkinci;
             if (sd != null && sd.primary.a > 0.01f) { ana = sd.primary; ikinci = sd.secondary; }
+            string ad = sd != null && !string.IsNullOrEmpty(sd.companyName) ? sd.companyName.Trim() : "";
+            string harf = ad.Length > 0 ? ad.Substring(0, 1).ToUpper() : AmgVarsayilanHarf;
+            if (harf != amgSonHarf)
+            {
+                amgSonHarf = harf;
+                foreach (var k in amgArmalar) U.Metin(k.harf, harf);
+            }
             ana.a = 1f; ikinci.a = 1f;
             if (amgBoyandi && ana == amgSonAna && ikinci == amgSonIkinci) return;
             amgBoyandi = true;
@@ -264,6 +333,10 @@ namespace KuryeTycoon
                 // tam siyahta bile gölge / parlama biraz seçilsin (kurulum ekranındaki gibi)
                 amgKatmanEl[i].style.unityBackgroundImageTintColor = new Color(c.r * 0.94f + 0.06f, c.g * 0.94f + 0.06f, c.b * 0.94f + 0.06f, 1f);
             }
+            // armadaki harf: baskı gibi ana renk, armanın ışığıyla (ikincil katman da aynı ışıkla boyanır; kurulumdaki gibi)
+            var ton = new Color(ana.r * 0.94f + 0.06f, ana.g * 0.94f + 0.06f, ana.b * 0.94f + 0.06f, 1f);
+            foreach (var k in amgArmalar)
+                k.harf.style.color = new Color(ton.r * k.a.r, ton.g * k.a.g, ton.b * k.a.b, 0.96f);
         }
 
         /// <summary>Floresan t saniye önce yakıldı: parlaklığı (0–1). Birkaç hızlı çakma, sonra sabit.</summary>
@@ -327,6 +400,8 @@ namespace KuryeTycoon
             amgKatmanEl.Clear();
             amgKatmanRenk.Clear();
             amgToz.Clear();
+            amgArmalar.Clear();
+            amgSonHarf = null;
             amgYer = null;
             amgDoku = null;
             amgBoyandi = false;

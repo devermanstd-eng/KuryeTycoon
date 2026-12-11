@@ -105,8 +105,11 @@ def gunes_yonu():
 
 def yerlestir(fn, *args, d=(0.0, 0.0, 0.0), rz=0.0, merkez=(0.0, 0.0, 0.0)):
     """fn'yi (kurulum_sahne.py'deki sabit yerli bir cizim) cagirir, cizdigi ustsuz nesneleri, koklerini ve isiklarini merkez
-    cevresinde rz derece dondurup d kadar kaydirir (cocuklar kokleriyle gider)."""
+    cevresinde rz derece dondurup d kadar kaydirir (cocuklar kokleriyle gider). fn'nin ARMALAR'a yazdigi dunya noktalari
+    (cantadaki armalarin merkezi, sag ve alt kenar ortasi) da ayni donusumle tasinir."""
+    armalar = globals().get('ARMALAR')
     n0, e0, l0 = len(OBJS), len(EKSTRA), len(ISIKLAR)
+    a0 = len(armalar) if armalar is not None else 0
     try:
         fn(*args)
     finally:
@@ -116,6 +119,11 @@ def yerlestir(fn, *args, d=(0.0, 0.0, 0.0), rz=0.0, merkez=(0.0, 0.0, 0.0)):
     for o in list(OBJS[n0:]) + list(EKSTRA[e0:]) + list(ISIKLAR[l0:]):
         if o.parent is None:
             o.matrix_basis = M_ @ o.matrix_basis
+    if armalar is not None:
+        for a in armalar[a0:]:
+            for k in ('merkez', 'sag', 'alt'):
+                if k in a:
+                    a[k] = tuple(M_ @ Vector(a[k]))
 
 
 # ------------------------------------------------------------------ ek malzemeler (kurulumun dugum yardimcilariyla)
@@ -505,7 +513,34 @@ def floresan_yama_alani(px_x, px_y):
     return (max(0, x0), max(0, y0), min(px_x, x1), min(px_y, y1))
 
 
-def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama):
+def armalar_veri(sahne):
+    """Cantadaki basili armalar (kurulum_sahne.py > arma_ciz; yerlestir ile tasinmis dunya noktalari) -> yerlesim kayitlari:
+    cx, cy merkez; ux, uy merkezden sag kenar ortasina; vx, vy merkezden alt kenar ortasina (0-1); r, g, b armanin isigi
+    (sahnede merkez cevresinin medyani x ikincil katmanin kazanci; harfin rengi ana renk x bu isik). Kurulumdakiyle ayni."""
+    out = []
+    for a in (globals().get('ARMALAR') or []):
+        try:
+            cu, cv = resimde(*a['merkez'])
+            su, sv = resimde(*a['sag'])
+            au, av = resimde(*a['alt'])
+            isik = [1.0, 1.0, 1.0]
+            if sahne is not None:
+                import numpy as np
+                h, w = sahne.shape[0], sahne.shape[1]
+                yr = max(1, int(0.25 * math.hypot((au - cu) * w, (av - cv) * h)))
+                x_, y_ = int(cu * w), int(cv * h)
+                parca = sahne[max(0, h - 1 - y_ - yr):h - y_ + yr, max(0, x_ - yr):x_ + yr + 1, :3]
+                if parca.size:
+                    kaz = KAZANC.get(ONEK + "_katman_ikincil.png", 1.0)
+                    isik = [round(float(min(1.0, np.median(parca[:, :, k]) * kaz)), 4) for k in range(3)]
+            out.append({"kod": a['kod'], "cx": round(cu, 5), "cy": round(cv, 5), "ux": round(su - cu, 5), "uy": round(sv - cv, 5),
+                        "vx": round(au - cu, 5), "vy": round(av - cv, 5), "r": isik[0], "g": isik[1], "b": isik[2]})
+        except Exception:
+            log("HATA arma", a.get('kod'), "\n" + traceback.format_exc())
+    return out
+
+
+def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None):
     a = ((KAPI_X0 + KAPI_X1) / 2.0, -0.05, KEPENK_ALT * 0.5)
     b = huzme_ucu(a)
     kose = [(KAPI_X0, -0.05, 0.0), (KAPI_X1, -0.05, 0.0), (KAPI_X0, -0.05, KEPENK_ALT), (KAPI_X1, -0.05, KEPENK_ALT)]
@@ -521,7 +556,9 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama):
                     "(garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; "
                     "floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin "
                     "ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan "
-                    "kismin ne kadari soldan / ustten kirpilir (0-1).",
+                    "kismin ne kadari soldan / ustten kirpilir (0-1). armalar: cantadaki basili armalar; arayuz son oyunun sirket "
+                    "harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b "
+                    "armanin isigi (harf rengi ana renk x bu isik).",
         "surum": 1,
         "genislik": int(px_x),
         "yukseklik": int(px_y),
@@ -535,6 +572,7 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama):
         "kapi": _alan(_uv_kutu(kose)),
         "huzme": dict(_alan(huzme), ax=round(au, 5), ay=round(av, 5), bx=round(bu, 5), by=round(bv, 5),
                       genislik=round(abs(ur - ul) * 0.45, 5)),
+        "armalar": armalar_veri(sahne),
     }
     yol = os.path.join(CIKTI, ONEK + "_yerlesim.json")
     with open(yol, "w", encoding="utf-8", newline="\n") as fh:
@@ -761,7 +799,7 @@ def ana():
         except Exception:
             log("HATA maskeler (katmansiz devam)\n" + traceback.format_exc())
         log("maskeler ve katmanlar %.0f sn" % (time.time() - t2))
-        garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama)
+        garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne)
         log("ok ana menu garaji %.1fs" % (time.time() - t1))
     finally:
         temizle()
