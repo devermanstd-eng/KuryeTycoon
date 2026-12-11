@@ -33,11 +33,16 @@ arkasinda (y = DUVAR_Y). Unity sahneyi perdeye "cover" serer, duvar katmanini (o
 Oduller ve izler AYNI kamerayla, sahnenin o dikdortgeni kirpilarak (border render) cizilir: PNG'ler sahnenin ustune piksel
 piksel oturur. Duvar, panolar ve oda bu render'larda "golge yakalayici": PNG'de yalniz nesne ve panoya dusen golgesi kalir.
 
-Odul turleri (tablodaki tur):
-  belge   - cerceveli sertifika: sade koyu ahsap cerceve, altin ic cita, paspartu, cam (yansima seridi), krem kagit, altin varak
-            simge, muhur ve kurdele; tel ile civide
-  plaket  - mat ahsap zemin uzerinde pirinc plaket (kabartma simge, kazinmis satirlar, dort vida)
-  madalya - civiye asili cizgili kurdele, halka ve altin madalya (kenar seridi, boncuklar, kabartma simge)
+Kamera biraz geride (uzaklik 8 m; tablodaki "sahne" 0.17 0.12 0.83: duvar sahnenin %66'si): ustte tavan kenari ve boru, altta
+zemin, yanlarda koliler, supurge ve raf da gorunur. "sahne" satiri degisince "isik" satirlari (sahne pikseli) da yeniden hesaplanir.
+Odul turleri (tablodaki tur; ayrintisi "oduller" bolumunun basinda):
+  belge   - gonyeli dort citali profilli cerceve (ceviz / eskimis yaldiz / abanoz lake / mese, altin boncuklu), Fresnel yansimali cam,
+            45 derece kesikli paspartu, lifli kagit: baski cerceve, altin varak kabartma simge, "ORDER PLEASE" basligi, Latince
+            satirlar, imza, kabartmali folyo muhur ve kurdeleler; arkadaki tel civinin govdesinden gecer, cerceve hafif egik asili
+  plaket  - ogee frezeli ceviz pano, fircalanmis pirinc plaka (cilali kenar, kumlanmis zemin, yastik profilli kabartma simge, antik
+            oyuklar, yarikli vidalar), kazinmis yazili isim levhasi
+  madalya - civinin govdesinden sarkan grogren dokulu cizgili kumas kurdele, atlama halkasi ve kulp, torna profilli basilmis madalya
+            (kenar, boncuk dizisi, yay yazisi, defne dallari, kabartma simge; "ay" gumus, digerleri altin)
 Simgeler (tablodaki simge): fatura, zincir, takvim, buyutec, firtina, kask, kase, aksam, grafik, ay, bayrak.
 
 Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
@@ -51,17 +56,21 @@ Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
   odul_<id>.png        - asili odul (civi, tel / kurdele ve golgesiyle), yuvanin dikdortgeni (saydam)
   bos_<id>.png         - bos civi ve panoda odulun soluk izi (saydam)
   levha.png, levha_iz.png - sayfa bonusunun pirinc levhasi / bos zeminin vida delikleri (saydam)
+  yakin_<id>.png       - odak gorunumu icin odulun ayri, keskin yakin cekimi (saydam; kendi studyo isiklari; kadraj yuvanin
+                         dikdortgeni, boyu yakin_boy). Kilitli odulde arayuz bunu koyu siluet olarak boyar
+  parlama_<id>_<k>.png - yakin cekimin ustunde gezen pariltinin k. karesi (yalniz parlama farki; yakin_parlama kadar kare)
   (eski duvar.png artik kullanilmiyor: sahne.png yazilinca silinir)
 Oduller, izler ve levha BUTUN LAMBALAR YANARKEN cizilir (asili odulun sayfasi zaten yanar; sonuk sayfadaki izleri arayuz hafifce
 karartir).
 Sahne degisince HEPSI yeniden uretilmeli (odul golgeleri ve izler yeni isiga gore; isik katmanlari sahne.png'nin farki).
 Ayar: ~/FoxCourier/hud_icons_final/odul_duvari/cfg.json (AYAR anahtarlari; ornek: {"floresan_isik": 1.3, "pozlama": 0.5}).
-Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, isik, isik_<sayfa>, levha, <kart id>;
-"sahne" isik katmanlarini da yeniden cizer, "isik" yalniz katmanlari: diskteki sahne.png guncel olmali),
+Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, isik, isik_<sayfa>, levha, <kart id>,
+yakin, yakin_<kart id>; "sahne" isik katmanlarini da yeniden cizer, "isik" yalniz katmanlari: diskteki sahne.png guncel olmali;
+<kart id> o kartin duvar kirpintilarini ve yakin cekimini, "yakin" yalniz yakin cekimleri cizer),
 KURYE_ODUL_ORNEK (odul render ornek sayisi), KURYE_ODUL_POZ (pozlama; cfg'dekini ezer).
 Eksenler: x saga, z yukari, odul duzlemi y = 0, nesneler onunde (y < 0), kamera -Y'den bakar.
 """
-import bpy, bmesh, math, os, time, json, random
+import bpy, bmesh, math, os, time, json, random, zlib
 from mathutils import Vector, Matrix
 
 _T0 = time.time()
@@ -82,7 +91,8 @@ AYAR = dict(
                           # uc katman toplam ~1.7 sahne alani, bu ornekle kabaca bir sahne render'i kadar surer)
     isik_yumusak=160,     # isik katmaninin kenar yumusatmasi (sahne pikseli; sahnenin kenarina dayanan kenarlar yumusatilmaz)
     odul_olcek=1.5,       # odul PNG'lerinin sahneye gore cozunurluk carpani (1.5: sahnedekinden %50 keskin)
-    uzaklik=7.0,          # kameranin duvara uzakligi (m); kucukse perspektif artar
+    uzaklik=8.0,          # kameranin duvara uzakligi (m); kucukse perspektif artar. (7 -> 8: kamera biraz geri; kadraj tablodaki
+                          # "sahne" satirindan: duvar sahnenin %66'si, etrafta tavan kenari, boru, zemin ve kenardaki esyalar)
     pozlama=0.35,         # Khronos PBR Neutral pozlamasi (kurulum sahnesiyle ayni deger; sahne karanliksa artir)
     gok=0.10,             # dunya arka plani: soguk gok isigi (her yone esit, cok yumusak ortam isigi)
     kapi_isik=0.45,       # kapi tarafindan gelen soguk gun isigi dolgusu (lambalar sonukken odayi bu aydinlatir)
@@ -96,6 +106,19 @@ AYAR = dict(
     yansima=1.0,          # metal ve camda yansiyan (kameraya gorunmeyen) parlak paneller
     pano_renk='#8A7052',  # delikli panolarin rengi (boyasiz duralit: notr kahve; acik gri boyali icin ornek '#B4B2A4')
     png_sikistirma=90,
+    # Yakin cekimler (odak gorunumu; UiAlbum.cs > OdOdak): yakin_<id>.png ve parlama_<id>_<k>.png
+    yakin_cek=True,       # False: yakin cekimler hic cizilmez
+    yakin_boy=900,        # yakin cekimin yuksekligi (piksel; genislik yuvanin oranindan). Ekranda ~650-800 piksele kadar keskin
+    ornek_yakin=128,      # yakin cekim ornek sayisi
+    yakin_uzaklik=1.6,    # yakin kameranin odule uzakligi (m; ~75 mm portre objektifi gibi)
+    yakin_yaw=9.0,        # yakin kameranin saga donuklugu (derece; 0: tam karsi). Az bir 3/4 bakis kenar profillerini gosterir
+    yakin_egim=4.0,       # yakin kameranin yukaridan bakisi (derece)
+    yakin_isik=1.0,       # yakin cekim isiklarinin carpani (anahtar, dolgu, tepe)
+    yakin_pozlama=None,   # yakin cekimin pozlamasi (None: "pozlama" ile ayni)
+    yakin_parlama=3,      # pariltinin gezdigi kare sayisi (0: parlama katmani yok)
+    parlama_olcek=0.5,    # parlama katmanlarinin cozunurlugu (yakin cekime gore; yumusak isik, yarim boy yeter)
+    ornek_parlama=48,     # parlama karelerinin ornek sayisi
+    parlama_guc=9.0,      # pariltiyi veren ince seridin parlakligi (yalniz yansimada gorunur)
 )
 try:
     if os.path.exists(AYAR_YOLU):
@@ -1367,23 +1390,619 @@ koli(X(DW) + 0.42, -0.26, ZEMIN + 0.48, 0.36, 0.30, 0.24, 0.05, M_KARTON[1])
 koli(X(DW) + 0.47, -0.26, ZEMIN + 0.12, 0.46, 0.32, 0.26, -0.04, M_KARTON[2], kirmizi=True)
 
 
+# ------------------------------------------------------------------ oduller: yakin plan kalitesinde gercek nesneler
+# Odak gorunumunde (UiAlbum.cs) her odul ekranin ortasinda iri gosterilir (yakin_<id>.png): odullerin hepsi metre olcusunde,
+# gercek nesneler gibi kurulur (duvar pikseli 2 mm; oduller okunsun diye gercekte oldugundan iri).
+#  belge   - dort ayri gonyeli citadan profilli cerceve (dis yuvarlak, oluk, altin boncuk, cam yuvasi; damar yonu her citada
+#            boyuna, koselerde ince gonye cizgisi). Stiller sirayla: ceviz, eskimis yaldiz (kenarlarda kirmizi astar), abanoz lake,
+#            mese. 2 mm cam (Fresnel yansimali, hafif silme izi; golgeyi gecirir), 45 derece kesik kenarli paspartu (kesikte beyaz
+#            oz), lifli krem kagit: baski cerceve, altin varak kabartma simge, "ORDER PLEASE" basligi, Latince satirlar (dilden
+#            bagimsiz), imza ve tarih, kabartmali altin folyo muhur ve iki kurdele kuyrugu. Arkadaki tel civinin govdesinden gecer;
+#            cerceve ustten hafif one egik ve bir tik yamuk asili.
+#  plaket  - ogee frezeli ceviz pano (damar, gozenek, kenar asinmasi, vernik); fircalanmis pirinc plaka: cilali kabarik kenar,
+#            kumlanmis zemin, ustunde yastik profilli kabartma simge (oyuklari antik karartmali); dort yassi basli yarikli vida;
+#            altta kazinmis yazili isim levhasi.
+#  madalya - torna profilli basilmis madalya (yukseltilmis kenar, boncuk dizisi, ust yayda kabartma harfler, altta defne dallari,
+#            ortada kabartma simge; oyuklar koyu patinali; "ay" gumus, digerleri altin), kulp ve atlama halkasi; civinin
+#            govdesinin ustunden sarkan, grogren dokulu, cizgili, hafif bombeli kumas kurdele (UV'li, kalinlikli).
+# Bos yuva: civi ve panoda odulun izi (gunesten korunmus, biraz koyu ve doygun leke; kenari yumusak, ustunde toz cizgisi).
+
+
+def _rng(anahtar):
+    """Karta ozel sabit rastgele dizi (Python'un str hash'i her calismada degisir: crc32)."""
+    return random.Random(zlib.crc32(str(anahtar).encode("utf-8")))
+
+
+def _ao(nt, mesafe, yerel=False):
+    ao = _d(nt, "ShaderNodeAmbientOcclusion", {"Distance": mesafe}, samples=8, only_local=yerel)
+    return ao.outputs["AO"]
+
+
+def _sivri(nt):
+    return _d(nt, "ShaderNodeNewGeometry").outputs["Pointiness"]
+
+
+def ahsap2(ad, koyu, acik, yon='z', puruz=0.42, cila=0.3, damar=1.0, asinma=0.6):
+    """Gercekci ahsap: 'yon' boyunca uzun damar figuru, sik yillik halka cizgileri, gozenekler (koyu benek ve kabartma), sivri
+    kenarlarda asinmis acik ton, oyuklarda kir (AO), vernik (coat). Nesne koordinati: dondurulen parcada doku da doner."""
+    def kur(nt, b, col):
+        k = hx(koyu)[:3]
+        a = hx(acik)[:3]
+        uz = {'x': (0.8, 22.0, 22.0), 'y': (22.0, 0.8, 22.0), 'z': (22.0, 22.0, 0.8)}[yon]
+        v = _koord(nt, uz, rastgele=True)
+        figur = _gurultu(nt, v, 0.9, 6.0, 0.62, 3.5)
+        lif = _gurultu(nt, v, 9.0, 8.0, 0.7, 1.2)
+        cizgi = _aralik(nt, lif, 0.46, 0.56, 0.0, 1.0)
+        renk = _karistir(nt, _aralik(nt, figur, 0.3, 0.75, 0.0, 1.0), k, a)
+        renk = _karistir(nt, _islem(nt, 'MULTIPLY', cizgi, 0.55 * damar), renk, _ton(k, 0.55))
+        gz = _gurultu(nt, _koord(nt, tuple(c * 6.0 for c in uz), True), 6.0, 2.0, 0.5)
+        gozenek = _aralik(nt, gz, 0.66, 0.74, 0.0, 1.0)
+        renk = _karistir(nt, _islem(nt, 'MULTIPLY', gozenek, 0.5), renk, _ton(k, 0.4))
+        kenar = _islem(nt, 'MULTIPLY', _aralik(nt, _sivri(nt), 0.52, 0.60, 0.0, asinma),
+                       _aralik(nt, _gurultu(nt, v, 40.0, 3.0, 0.6), 0.35, 0.65, 0.2, 1.0))
+        renk = _karistir(nt, kenar, renk, _ton(a, 1.25))
+        oyuk = _aralik(nt, _ao(nt, 0.006), 0.3, 0.95, 0.6, 0.0)
+        renk = _karistir(nt, oyuk, renk, _ton(k, 0.35))
+        _bag(nt, renk, b.inputs["Base Color"])
+        pz = _aralik(nt, cizgi, 0.0, 1.0, puruz, puruz + 0.15)
+        pz = _islem(nt, 'ADD', pz, _islem(nt, 'MULTIPLY', kenar, 0.25))
+        _bag(nt, pz, b.inputs["Roughness"])
+        yuk = _islem(nt, 'SUBTRACT', _islem(nt, 'MULTIPLY', lif, 0.4), _islem(nt, 'MULTIPLY', gozenek, 0.8))
+        _kabartma(nt, b, yuk, 0.18, 0.0008)
+    m = dokulu(ad, koyu, puruz, kur, 0.5)
+    p = m.node_tree.nodes.get("Principled BSDF")
+    if p:
+        girdi(p, ("Coat Weight", "Clearcoat"), cila)
+        girdi(p, ("Coat Roughness", "Clearcoat Roughness"), 0.16)
+    return m
+
+
+def yaldiz_mal(ad, renk='#C9962F'):
+    """Eskimis yaldiz: altin varak (ince ek yerleri, ton dalgasi), sivri kenarlarda varak asinmis ve altindan kirmizi astar (bol)
+    gorunur, oyuklarda koyu kir. Asinan ve kirli yerde metal degil, mat."""
+    def kur(nt, b, col):
+        v = _koord(nt, rastgele=True)
+        ton = _aralik(nt, _gurultu(nt, v, 25.0, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0)
+        altin = _karistir(nt, ton, _ton(col, 0.82), _ton(col, 1.08))
+        varak = _kenar_cizgi(nt, v, 60.0, 0.02)
+        altin = _karistir(nt, _islem(nt, 'MULTIPLY', varak, 0.35), altin, _ton(col, 0.6))
+        asin = _islem(nt, 'MULTIPLY', _aralik(nt, _sivri(nt), 0.52, 0.62, 0.0, 1.0),
+                      _aralik(nt, _gurultu(nt, v, 30.0, 4.0, 0.65), 0.45, 0.62, 0.0, 1.0))
+        renk_s = _karistir(nt, asin, altin, hx('#7A3322')[:3])
+        oyuk = _aralik(nt, _ao(nt, 0.008), 0.35, 0.95, 0.75, 0.0)
+        renk_s = _karistir(nt, oyuk, renk_s, (0.10, 0.07, 0.035))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        mat_ = _islem(nt, 'ADD', asin, oyuk)
+        _bag(nt, _aralik(nt, mat_, 0.0, 1.0, 1.0, 0.0), b.inputs["Metallic"])
+        _bag(nt, _aralik(nt, mat_, 0.0, 1.0, 0.26, 0.7), b.inputs["Roughness"])
+        _kabartma(nt, b, _islem(nt, 'ADD', _gurultu(nt, v, 300.0, 2.0, 0.5), varak), 0.12, 0.0004)
+    return dokulu(ad, renk, 0.28, kur, 0.5)
+
+
+def antik_metal(ad, renk, puruz=0.22, patina='#2A1A08', cukur=0.85, firca=False, kumlu=False):
+    """Basilmis / dokulmus metal: kabartmanin oyuklari koyu patinali (AO; kabartmayi okutan asil sey), sivri kenarlar cilali ve
+    acik, puruzlulukte el cilasi izleri (firca: x boyunca fircalanmis cizgiler; kumlu: kumlanmis mat zemin)."""
+    def kur(nt, b, col):
+        b.inputs["Metallic"].default_value = 1.0
+        v = _koord(nt, rastgele=True)
+        ton = _aralik(nt, _gurultu(nt, v, 8.0, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0)
+        renk_s = _karistir(nt, ton, _ton(col, 0.88), _ton(col, 1.06))
+        oyuk = _aralik(nt, _ao(nt, 0.004), 0.25, 0.92, cukur, 0.0)
+        renk_s = _karistir(nt, oyuk, renk_s, hx(patina)[:3])
+        kenar = _aralik(nt, _sivri(nt), 0.52, 0.60, 0.0, 0.5)
+        renk_s = _karistir(nt, kenar, renk_s, _ton(col, 1.18))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        if firca:
+            cizik = _gurultu(nt, _koord(nt, (3.0, 900.0, 900.0), True), 1.0, 2.0, 0.5)
+        else:
+            cizik = _gurultu(nt, _koord(nt, (1.0, 1.0, 1.0), True), 160.0, 3.0, 0.6)
+        pz = _aralik(nt, cizik, 0.3, 0.7, puruz * 0.7, puruz * 1.4)
+        pz = _islem(nt, 'ADD', pz, _islem(nt, 'MULTIPLY', oyuk, 0.45))
+        pz = _islem(nt, 'SUBTRACT', pz, _islem(nt, 'MULTIPLY', kenar, 0.2))
+        _bag(nt, pz, b.inputs["Roughness"])
+        yuk = _islem(nt, 'MULTIPLY', cizik, 0.3)
+        if kumlu:
+            yuk = _islem(nt, 'ADD', yuk, _gurultu(nt, v, 900.0, 1.0, 0.5))
+        _kabartma(nt, b, yuk, 0.25 if kumlu else 0.08, 0.0002)
+    return dokulu(ad, renk, puruz, kur, 0.5)
+
+
+def kurdele_mal(ad, kenar, orta):
+    """Madalya kurdelesi: grogren (enine siki kaburgali) kumas, UV'den cizgiler (kenar | ince orta | kenar | orta | kenar...),
+    kumas parlamasi (sheen). UV: x enine 0-1, y boyuna (kurdele eni biriminde)."""
+    def kur(nt, b, col):
+        tc = _d(nt, "ShaderNodeTexCoord")
+        ay = _d(nt, "ShaderNodeSeparateXYZ")
+        _bag(nt, tc.outputs["UV"], ay.inputs[0])
+        u, vv = ay.outputs["X"], ay.outputs["Y"]
+        rp = _d(nt, "ShaderNodeValToRGB")
+        cr = rp.color_ramp
+        cr.interpolation = 'CONSTANT'
+        dur = [(0.0, kenar), (0.045, orta), (0.075, kenar), (0.33, orta), (0.67, kenar), (0.925, orta), (0.955, kenar)]
+        cr.elements[0].position = dur[0][0]
+        cr.elements[0].color = hx(dur[0][1])
+        cr.elements[1].position = dur[1][0]
+        cr.elements[1].color = hx(dur[1][1])
+        for p_, c_ in dur[2:]:
+            e = cr.elements.new(p_)
+            e.color = hx(c_)
+        _bag(nt, u, rp.inputs["Fac"])
+        kab = _islem(nt, 'SINE', _islem(nt, 'MULTIPLY', vv, 2.0 * math.pi * 130.0))
+        ipl = _islem(nt, 'SINE', _islem(nt, 'MULTIPLY', u, 2.0 * math.pi * 90.0))
+        renk_s = _karistir(nt, _aralik(nt, kab, -1.0, 1.0, 0.0, 0.16), rp.outputs["Color"], (0.0, 0.0, 0.0))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        _kabartma(nt, b, _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', kab, 0.6), _islem(nt, 'MULTIPLY', ipl, 0.25)), 0.35, 0.0002)
+    m = dokulu(ad, kenar, 0.55, kur, 0.35)
+    p = m.node_tree.nodes.get("Principled BSDF")
+    if p:
+        girdi(p, ("Sheen Weight", "Sheen"), 0.8)
+        girdi(p, ("Sheen Roughness",), 0.35)
+    return m
+
+
+def kagit_mal(ad, renk):
+    """Kalin krem belge kagidi: lif dokusu (renk ve kabartma), seyrek pas lekeleri, paspartunun golgesinde hafif sararma."""
+    def kur(nt, b, col):
+        v = _koord(nt, rastgele=True)
+        renk_s = _karistir(nt, _aralik(nt, _gurultu(nt, v, 6.0, 5.0, 0.6), 0.3, 0.7, 0.0, 1.0), _ton(col, 0.95), _ton(col, 1.03))
+        lif = _gurultu(nt, _koord(nt, (1.0, 1.0, 1.0), True), 380.0, 4.0, 0.7, 1.5)
+        renk_s = _karistir(nt, _aralik(nt, lif, 0.55, 0.8, 0.0, 0.08), renk_s, _ton(col, 0.86))
+        lek = _aralik(nt, _gurultu(nt, v, 14.0, 3.0, 0.6), 0.70, 0.76, 0.0, 0.25)
+        renk_s = _karistir(nt, lek, renk_s, hx('#B08A5A')[:3])
+        renk_s = _karistir(nt, _aralik(nt, _ao(nt, 0.03), 0.5, 1.0, 0.25, 0.0), renk_s, _ton(col, 0.8))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        _kabartma(nt, b, lif, 0.10, 0.0003)
+    m = dokulu(ad, renk, 0.85, kur, 0.35)
+    p = m.node_tree.nodes.get("Principled BSDF")
+    if p:
+        girdi(p, ("Sheen Weight", "Sheen"), 0.3)
+    return m
+
+
+def paspartu_mal(ad, renk):
+    """Mat paspartu kartonu: cok ince lif kabartmasi, hafif ton dalgasi."""
+    def kur(nt, b, col):
+        v = _koord(nt, rastgele=True)
+        renk_s = _karistir(nt, _aralik(nt, _gurultu(nt, v, 40.0, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0), _ton(col, 0.95), _ton(col, 1.04))
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        _kabartma(nt, b, _gurultu(nt, v, 500.0, 2.0, 0.6), 0.12, 0.0003)
+    return dokulu(ad, renk, 0.92, kur, 0.3)
+
+
+def cam_mal2():
+    """Cerceve cami: saydam + Fresnel'e gore (IOR 1.52) yansima; silme izi ve parmak lekelerinde yansima biraz bulanik ve fazla.
+    Golge isinlari saydam kisimdan gecer (cam kagidi karartmaz)."""
+    m = yeni_malzeme("cam2")
+    nt = m.node_tree
+    try:
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        gl = nt.nodes.new("ShaderNodeBsdfGlossy")
+        gl.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        fr = nt.nodes.new("ShaderNodeFresnel")
+        fr.inputs["IOR"].default_value = 1.52
+        v = _koord(nt, rastgele=True)
+        leke = _aralik(nt, _gurultu(nt, v, 9.0, 5.0, 0.65), 0.55, 0.75, 0.0, 1.0)
+        _bag(nt, _aralik(nt, leke, 0.0, 1.0, 0.01, 0.12), gl.inputs["Roughness"])
+        yans = _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', fr.outputs["Fac"], 1.3), _islem(nt, 'MULTIPLY', leke, 0.025))
+        yans.node.use_clamp = True
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(yans, mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(gl.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+        try:
+            m.blend_method = 'BLEND'
+        except Exception:
+            pass
+    except Exception as e:
+        yaz("cam2 malzemesi kurulamadi:", e)
+    m.diffuse_color = (0.8, 0.85, 0.9, 0.2)
+    return m
+
+
+def iz_mal2(ad, renk, alfa):
+    """Bos yuvadaki iz: odulun arkasinda gunesten korunmus pano (biraz koyu ve doygun). Saydam + koyu kahve dagitici karisimi:
+    sahnenin isigiyla aydinlanir (lambanin altinda da pano gibi davranir, gri kagit gibi parlamaz)."""
+    m = yeni_malzeme(ad)
+    nt = m.node_tree
+    try:
+        for nd in list(nt.nodes):
+            nt.nodes.remove(nd)
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+        df.inputs[0].default_value = hx(renk)
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        mx.inputs[0].default_value = alfa
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(df.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"])
+        try:
+            m.blend_method = 'BLEND'
+        except Exception:
+            pass
+    except Exception as e:
+        yaz("iz malzemesi kurulamadi:", e)
+    m.diffuse_color = (0.1, 0.06, 0.03, alfa)
+    return m
+
+
+# Odul malzemeleri
+M_CAM2 = cam_mal2()
+M_KAGIT2 = kagit_mal("kagit2", '#F1E7CC')
+M_PAS_KREM = paspartu_mal("paspartu_krem", '#E8DFC9')
+M_PAS_YESIL = paspartu_mal("paspartu_yesil", '#23392C')
+M_PAS_LACI = paspartu_mal("paspartu_laci", '#1F2B45')
+M_PAS_FILDISI = paspartu_mal("paspartu_fildisi", '#EFE9DA')
+M_PASPARTU_IC = malzeme("paspartu_ic", '#F7F3EA', 0.9)          # 45 derece kesikte gorunen beyaz oz
+M_CER_CEVIZ = (ahsap2("cer_ceviz_y", '#24140A', '#5E3B20', 'x', 0.40, 0.30), ahsap2("cer_ceviz_d", '#24140A', '#5E3B20', 'z', 0.40, 0.30))
+M_CER_ABANOZ = (ahsap2("cer_abanoz_y", '#0B0908', '#231B16', 'x', 0.30, 0.75, 0.5, 0.8),
+                ahsap2("cer_abanoz_d", '#0B0908', '#231B16', 'z', 0.30, 0.75, 0.5, 0.8))
+M_CER_MESE = (ahsap2("cer_mese_y", '#7B5229', '#C29458', 'x', 0.45, 0.25), ahsap2("cer_mese_d", '#7B5229', '#C29458', 'z', 0.45, 0.25))
+M_YALDIZ = yaldiz_mal("yaldiz", '#C9962F')
+M_YALDIZ_K = yaldiz_mal("yaldiz_koyu", '#A87A24')
+M_FOLYO = antik_metal("folyo", '#E2AE40', 0.22, '#5A3A0C', 0.55)
+M_ALTIN_MUREKKEP = malzeme("altin_murekkep", '#B38A3A', 0.38, 0.75)
+M_MUREKKEP2 = malzeme("murekkep2", '#1F1B18', 0.55)
+M_MUHUR_K = [malzeme("muhur_kurdele_k", '#8C1D25', 0.42, 0.0, 0.0, parlak=0.9),
+             malzeme("muhur_kurdele_l", '#1E3768', 0.42, 0.0, 0.0, parlak=0.9)]
+M_CEVIZ_PANO = ahsap2("plaket_ceviz", '#321C0F', '#7E5130', 'z', 0.42, 0.32)
+M_PIRINC_FIRCA = antik_metal("pirinc_firca", '#B98A35', 0.30, '#3A2608', 0.7, firca=True)
+M_PIRINC_CILA = antik_metal("pirinc_cila", '#D6A642', 0.15, '#2E1C05', 0.95)
+M_PIRINC_KUM = antik_metal("pirinc_kum", '#A27A30', 0.55, '#3A2608', 0.6, kumlu=True)
+M_VIDA_PIRINC = antik_metal("vida_pirinc", '#C69A45', 0.22, '#2E1C05', 0.8)
+M_KAZIMA = malzeme("kazima2", '#17100A', 0.7)
+M_MADALYA_ALTIN = antik_metal("madalya_altin", '#D9A532', 0.17, '#3A2306', 0.95)
+M_MADALYA_GUMUS = antik_metal("madalya_gumus", '#CDD0D4', 0.19, '#1C1F24', 0.95)
+M_CIVI2 = antik_metal("civi2", '#80868E', 0.33, '#2A2622', 0.6)
+M_IZ2 = iz_mal2("iz2", '#2B1A0D', 0.045)
+# Cerceve stilleri (Faturalar sayfasindaki belgelere tablodaki sirayla)
+CERCEVE_STIL = [
+    dict(yatay=M_CER_CEVIZ[0], dikey=M_CER_CEVIZ[1], boncuk=M_FOLYO, paspartu=M_PAS_KREM, kurdele=0),
+    dict(yatay=M_YALDIZ, dikey=M_YALDIZ, boncuk=M_YALDIZ_K, paspartu=M_PAS_YESIL, kurdele=0),
+    dict(yatay=M_CER_ABANOZ[0], dikey=M_CER_ABANOZ[1], boncuk=M_FOLYO, paspartu=M_PAS_LACI, kurdele=1),
+    dict(yatay=M_CER_MESE[0], dikey=M_CER_MESE[1], boncuk=M_FOLYO, paspartu=M_PAS_FILDISI, kurdele=1),
+]
+BELGE_SIRA = {}
+for _od in T["odul"]:
+    if _od["tur"] == "belge":
+        BELGE_SIRA[_od["id"]] = len(BELGE_SIRA)
+
+
+# ------------------------------------------------------------------ odul geometri yardimcilari
+def yumusat(o, aci=32.0):
+    """Yumusak golgeleme, 'aci'dan keskin kenarlar keskin kalir (Blender 4.1+: set_sharpness_by_angle; eskisinde auto smooth)."""
+    me = o.data
+    try:
+        for p in me.polygons:
+            p.use_smooth = True
+    except Exception:
+        pass
+    try:
+        me.set_sharpness_by_angle(angle=math.radians(aci))
+    except Exception:
+        try:
+            me.use_auto_smooth = True
+            me.auto_smooth_angle = math.radians(aci)
+        except Exception:
+            pass
+    return o
+
+
+def nesne_cok(ad, bm, mats):
+    """Birden cok malzemeli nesne (yuzlerin material_index'i bm'de verilmis olmali)."""
+    me = bpy.data.meshes.new(ad)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    for m in mats:
+        me.materials.append(m)
+    return kaydet(bpy.data.objects.new(ad, me))
+
+
+def profil_cerceve(x0, z0, x1, z1, y_arka, profil, mats, ad="cerceve", bosluk=0.00025):
+    """Gonyeli dort citadan cerceve. Dis kenar dikdortgeni (x0, z0)-(x1, z1); profil [(d, h, mi)]: d dis kenardan ice, h arkadan
+    (y_arka) kameraya dogru yukseklik, mi o noktadan baslayan seridin malzemesi. mats: (yatay citanin, dikey citanin malzeme
+    listesi). Her cita ayri nesne (damar yonu), koselerde 'bosluk' kadar ince gonye araligi. Yuz yonleri elle dogru (disa)."""
+    def kose(d):
+        return [Vector((x0 + d, z0 + d)), Vector((x1 - d, z0 + d)), Vector((x1 - d, z1 - d)), Vector((x0 + d, z1 - d))]
+    out = []
+    for i in range(4):
+        bm = bmesh.new()
+        A, B = [], []
+        for (d, h, mi) in profil:
+            k = kose(d)
+            a, b = k[i], k[(i + 1) % 4]
+            yon = (b - a).normalized()
+            a2, b2 = a + yon * bosluk, b - yon * bosluk
+            A.append(bm.verts.new((a2.x, y_arka - h, a2.y)))
+            B.append(bm.verts.new((b2.x, y_arka - h, b2.y)))
+        for j in range(len(profil) - 1):
+            try:
+                f = bm.faces.new((A[j], B[j], B[j + 1], A[j + 1]))
+                f.material_index = profil[j][2]
+            except ValueError:
+                pass
+        out.append(yumusat(nesne_cok(ad, bm, mats[i % 2]), 32.0))
+    return out
+
+
+def profil_loft(kontur, y_arka, profil, mats, ad="loft", kapak=None, aci=32.0):
+    """Kapali konturun (kontur(d) -> [(x, z)], saat yonunun tersine, her d'de ayni nokta sayisi) profil boyunca icine dogru
+    cekilmesi: frezeli pano kenari, paspartu. kapak: son halkanin on yuzu (malzeme indisi) ya da None (delik kalir)."""
+    bm = bmesh.new()
+    hal = [[bm.verts.new((x, y_arka - h, z)) for x, z in kontur(d)] for (d, h, mi) in profil]
+    n = len(hal[0])
+    for j in range(len(hal) - 1):
+        A, B = hal[j], hal[j + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            try:
+                f = bm.faces.new((A[k], A[k2], B[k2], B[k]))
+                f.material_index = profil[j][2]
+            except ValueError:
+                pass
+    if kapak is not None:
+        try:
+            f = bm.faces.new(hal[-1])
+            f.material_index = kapak
+        except ValueError:
+            pass
+    return yumusat(nesne_cok(ad, bm, mats), aci)
+
+
+def torna_y(profil, cx, cz, y_arka, mat, parca=96, ad="torna_y"):
+    """Y ekseni (kameraya bakan) etrafinda dondurulmus profil [(r, h)]: h arkadan kameraya dogru; r = 0 olan uc merkez noktadir."""
+    bm = bmesh.new()
+    hal = []
+    for (r_, h_) in profil:
+        y = y_arka - h_
+        if r_ <= 1e-7:
+            hal.append([bm.verts.new((cx, y, cz))])
+        else:
+            hal.append([bm.verts.new((cx + r_ * math.cos(2 * math.pi * i / parca), y, cz + r_ * math.sin(2 * math.pi * i / parca)))
+                        for i in range(parca)])
+    for j in range(len(hal) - 1):
+        A, B = hal[j], hal[j + 1]
+        for i in range(parca):
+            i2 = (i + 1) % parca
+            try:
+                if len(A) == 1 and len(B) == 1:
+                    continue
+                if len(A) == 1:
+                    bm.faces.new((A[0], B[i], B[i2]))
+                elif len(B) == 1:
+                    bm.faces.new((A[i], B[0], A[i2]))
+                else:
+                    bm.faces.new((A[i], B[i], B[i2], A[i2]))
+            except ValueError:
+                pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return yumusat(nesne(ad, bm, mat), 30.0)
+
+
+def simit(cx, cy, cz, R, r, mat, eksen='Y', parca=32, kesit=12, ad="simit"):
+    """Simit (halka): eksen 'Y' kameraya bakan halka, 'X' yandan (kameradan ince dikey cizgi gibi gorunur)."""
+    bm = bmesh.new()
+    hal = []
+    for i in range(parca):
+        a = 2 * math.pi * i / parca
+        hal.append([])
+        for j in range(kesit):
+            bb = 2 * math.pi * j / kesit
+            rr, w = R + r * math.cos(bb), r * math.sin(bb)
+            p, q = rr * math.cos(a), rr * math.sin(a)
+            if eksen == 'X':
+                v = (cx + w, cy + p, cz + q)
+            elif eksen == 'Z':
+                v = (cx + p, cy + q, cz + w)
+            else:
+                v = (cx + p, cy + w, cz + q)
+            hal[-1].append(bm.verts.new(v))
+    for i in range(parca):
+        i2 = (i + 1) % parca
+        for j in range(kesit):
+            j2 = (j + 1) % kesit
+            bm.faces.new((hal[i][j], hal[i2][j], hal[i2][j2], hal[i][j2]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return nesne(ad, bm, mat, True)
+
+
+def tel_ciz(noktalar, r=0.0008):
+    """Orgulu resim teli: noktalar arasinda ince celik tel, dirseklerde kure."""
+    for a, b in zip(noktalar, noktalar[1:]):
+        cubuk(tuple(a), tuple(b), r, M_TEL, ad="tel", parca=8)
+    for p in noktalar[1:-1]:
+        kure(p[0], p[1], p[2], r, M_TEL, ad="tel_dirsek")
+
+
+def vida(x, z, y_yuzey, r, mat, rng):
+    """Yassi (pan) basli yarikli vida: torna bas ve rastgele acida koyu yarik."""
+    torna_y([(0.0, 0.30 * r), (0.72 * r, 0.30 * r), (0.90 * r, 0.25 * r), (r, 0.13 * r), (r, 0.0), (0.0, 0.0)], x, z, y_yuzey, mat, 32,
+            ad="vida")
+    prizma(donmus_dik(x, z, 1.35 * r, 0.16 * r, rng.random() * math.pi), y_yuzey - 0.30 * r - 0.00006, 0.00008, M_KAZIMA, ad="vida_yarik")
+
+
+_FONT = {}
+
+
+def font_al(tur):
+    """Yazi tipi: 'serif' / 'italik' (sistemdeki Georgia / Times / DejaVu Serif), 'sans' (projenin Inter SemiBold'u); bulunamazsa
+    Inter, o da yoksa Blender'in yerlesik yazisi (None)."""
+    if tur in _FONT:
+        return _FONT[tur]
+    wf = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    mac = "/System/Library/Fonts/Supplemental"
+    dj = "/usr/share/fonts/truetype/dejavu"
+    inter = os.path.join(kok, "Resources", "Fonts", "Inter-SemiBold.ttf")
+    adaylar = {
+        'serif': [os.path.join(wf, "georgiab.ttf"), os.path.join(wf, "georgia.ttf"), os.path.join(wf, "timesbd.ttf"),
+                  os.path.join(mac, "Georgia Bold.ttf"), os.path.join(mac, "Georgia.ttf"), "/Library/Fonts/Georgia.ttf",
+                  os.path.join(dj, "DejaVuSerif-Bold.ttf"), os.path.join(dj, "DejaVuSerif.ttf")],
+        'italik': [os.path.join(wf, "georgiai.ttf"), os.path.join(wf, "timesi.ttf"), os.path.join(mac, "Georgia Italic.ttf"),
+                   os.path.join(dj, "DejaVuSerif-Italic.ttf"), os.path.join(wf, "georgia.ttf"), os.path.join(dj, "DejaVuSerif.ttf")],
+        'sans': [],
+    }
+    f = None
+    for yol in adaylar.get(tur, []) + [inter]:
+        try:
+            if os.path.exists(yol):
+                f = bpy.data.fonts.load(yol, check_existing=True)
+                break
+        except Exception as e:
+            yaz("yazi tipi yuklenemedi:", yol, e)
+    if f is None:
+        yaz("yazi tipi bulunamadi (yerlesik yazi):", tur)
+    _FONT[tur] = f
+    return f
+
+
+def yazi(metin, x, y_yuzey, z, boy, mat, kalinlik=0.00004, font=None, aci=0.0, en_genis=None, aralik=1.0, ad="yazi"):
+    """Kameraya bakan yazi nesnesi (Blender metni): (x, z) ortasi, arkasi y_yuzey'de, 'kalinlik' kadar kabarik. boy: yazi tipi
+    boyu (m). aci: yazinin kendi duzleminde donmesi (Y ekseni; madalyanin yay yazisinda). en_genis: daha genisse kucultulur."""
+    cu = bpy.data.curves.new(ad, 'FONT')
+    cu.body = metin
+    if font is not None:
+        cu.font = font
+    cu.size = boy
+    for ozellik, deger in (("align_x", 'CENTER'), ("align_y", 'CENTER'), ("space_character", aralik), ("resolution_u", 6)):
+        try:
+            setattr(cu, ozellik, deger)
+        except Exception:
+            pass
+    cu.extrude = kalinlik / 2.0
+    cu.materials.append(mat)
+    o = kaydet(bpy.data.objects.new(ad, cu))
+    o.location = (x, y_yuzey - kalinlik / 2.0, z)
+    o.rotation_euler = (math.pi / 2.0, aci, 0.0)
+    if en_genis:
+        try:
+            bpy.context.view_layer.update()
+            gx = o.dimensions.x
+            if gx > en_genis > 0:
+                k = en_genis / gx
+                o.scale = (k, k, 1.0)
+        except Exception as e:
+            yaz("yazi olculemedi:", metin, e)
+    return o
+
+
+def yay_yazi(metin, cx, cz, r, aci_orta, aci_adim, boy, y_yuzey, mat, kalinlik, font):
+    """Madalyanin ust yayinda harf harf, soldan saga okunan kabartma yazi (harflerin ustu disa bakar)."""
+    n = len(metin)
+    for i, ch in enumerate(metin):
+        if ch == ' ':
+            continue
+        t = math.radians(aci_orta + (n - 1) / 2.0 * aci_adim - i * aci_adim)
+        yazi(ch, cx + r * math.cos(t), y_yuzey, cz + r * math.sin(t), boy, mat, kalinlik, font, aci=math.pi / 2.0 - t, ad="harf")
+
+
+def defne(cx, cz, r, y_yuzey, mat, R):
+    """Madalyanin alt yayinda iki defne dali: ince sap ve ikiser ikiser, disa ve ice acilan yastik profilli yapraklar."""
+    for s in (-1, 1):
+        sap = [(cx + r * math.cos(math.radians(270 + s * (8 + k * 14))), cz + r * math.sin(math.radians(270 + s * (8 + k * 14))))
+               for k in range(7)]
+        prizma(serit(sap, 0.012 * R), y_yuzey - 0.0005, 0.0005, mat, 0.0003, ad="defne_sap", parca=2)
+        for i in range(6):
+            th = math.radians(270 + s * (16 + i * 14))
+            olc = 1.0 - 0.06 * i
+            for dr, sap_aci in ((-0.045, -0.5), (0.045, 0.5)):
+                rr = r + dr * R
+                px_, pz_ = cx + rr * math.cos(th), cz + rr * math.sin(th)
+                yaprak = th + s * math.pi / 2.0 + s * sap_aci
+                prizma(daire(px_, pz_, 0.072 * R * olc, 14, 0.028 * R * olc, yaprak), y_yuzey - 0.0009, 0.0009, mat, 0.0007,
+                       ad="defne", parca=3, yumusak=True)
+
+
+def kurdele_serit(cx, w, zb, uc, ny, nz, mat, ad="kurdele"):
+    """Civinin govdesinin (merkez y = ny, z = nz) ustunden arkadan one sarilip sarkan kurdele; alt kenari V (kenarlarda zb, ortada
+    uc). Hafif bombeli (ortasi one), asagi dogru cok hafif dalgali ve one sarkan; UV: x enine 0-1, y boyuna (en biriminde).
+    0,5 mm kalinlikli (Solidify)."""
+    rs = 0.0029
+    NU, NT = 20, 36
+    us = [-1.0 + 2.0 * i / NU for i in range(NU + 1)]
+    bm = bmesh.new()
+    uvk = bm.loops.layers.uv.new("UVMap")
+    uvd = {}
+    satirlar = []
+    en = 2.0 * w
+
+    def zalt(u):
+        return zb - (1.0 - abs(u)) * (zb - uc)
+
+    sarim = [math.radians(150.0 - 150.0 * k / 8.0) for k in range(9)]       # 150 derece (arkada) -> 0 (onde)
+    for k, f in enumerate(sarim):
+        s_ = rs * (math.radians(150.0) - f)
+        satir = []
+        for u in us:
+            v = bm.verts.new((cx + u * w * 0.9, ny - rs * math.cos(f), nz + rs * math.sin(f)))
+            uvd[v] = ((u + 1.0) / 2.0, s_ / en)
+            satir.append(v)
+        satirlar.append(satir)
+    s0 = rs * math.radians(150.0)
+    for k in range(1, NT + 1):
+        t = k / float(NT)
+        satir = []
+        for u in us:
+            bombe = 0.0016 * (1.0 - u * u) * min(1.0, t * 6.0) + 0.0005 * math.sin(2 * math.pi * 1.3 * t + 1.7 * u) * t + 0.0009 * t
+            z = nz + t * (zalt(u) - nz)
+            v = bm.verts.new((cx + u * w * (0.9 + 0.1 * min(1.0, t * 4.0)), ny - rs - bombe, z))
+            uvd[v] = ((u + 1.0) / 2.0, (s0 + t * (nz - zalt(0.0))) / en)
+            satir.append(v)
+        satirlar.append(satir)
+    for a, b in zip(satirlar, satirlar[1:]):
+        for i in range(NU):
+            f = bm.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
+            for lp in f.loops:
+                lp[uvk].uv = uvd[lp.vert]
+    o = nesne(ad, bm, mat, True)
+    try:
+        sm = o.modifiers.new("kalinlik", 'SOLIDIFY')
+        sm.thickness = 0.0005
+        sm.offset = -1.0
+        sm.use_even_offset = True
+    except Exception as e:
+        yaz("kurdele kalinligi verilemedi:", e)
+    return o
+
+
+def _don(parcalar, M):
+    for p in parcalar:
+        p.matrix_world = M @ p.matrix_world
+
+
+def _y_donme(cx, cz, aci):
+    """Kameraya bakan duzlemde (Y ekseni) (cx, cz) etrafinda donme matrisi."""
+    return Matrix.Translation((cx, 0.0, cz)) @ Matrix.Rotation(aci, 4, 'Y') @ Matrix.Translation((-cx, 0.0, -cz))
+
+
 # ------------------------------------------------------------------ simgeler (birim kare [-1, 1], u saga, v yukari)
 class Simge:
-    """Birim karedeki simge parcalarini dunyaya tasir; her parca bir onceki katmanin onune hafifce kabarir."""
+    """Birim karedeki simge parcalarini dunyaya tasir; her parca bir onceki katmanin onune hafifce kabarir.
+    pah: kalinliga gore pah orani; dilim > 2: yastik profilli (yuvarlak kenarli, yumusak golgeli) kabartma."""
 
-    def __init__(self, cx, cz, yari, y_on, d, mat):
+    def __init__(self, cx, cz, yari, y_on, d, mat, pah=0.3, dilim=2):
         self.cx, self.cz, self.yari, self.y_on, self.d, self.mat = cx, cz, yari, y_on, d, mat
+        self.pah, self.dilim = pah, dilim
 
     def W(self, pts):
         return [(self.cx + u * self.yari, self.cz + v * self.yari) for u, v in pts]
 
-    def parca(self, pts, kat=1.0, mat=None, pah=0.3):
+    def parca(self, pts, kat=1.0, mat=None, pah=None):
         d = self.d * kat
-        return prizma(self.W(pts), self.y_on - d, d, mat or self.mat, pah=d * pah, ad="simge")
+        return prizma(self.W(pts), self.y_on - d, d, mat or self.mat, pah=d * (self.pah if pah is None else pah), ad="simge",
+                      yumusak=self.dilim > 2, parca=self.dilim)
 
     def halka(self, dis, ic, kat=1.0, mat=None):
         d = self.d * kat
-        return halka_prizma(self.W(dis), self.W(ic), self.y_on - d, d, mat or self.mat, pah=d * 0.3, ad="simge")
+        o = halka_prizma(self.W(dis), self.W(ic), self.y_on - d, d, mat or self.mat, pah=d * self.pah, ad="simge", parca=self.dilim)
+        if self.dilim > 2:
+            for p in o.data.polygons:
+                p.use_smooth = True
+        return o
 
 
 def dik(u0, v0, u1, v1):
@@ -1506,141 +2125,241 @@ SIMGELER = dict(yildiz=s_yildiz, fatura=s_fatura, zincir=s_zincir, takvim=s_takv
                 kase=s_kase, aksam=s_aksam, grafik=s_grafik, ay=s_ay, bayrak=s_bayrak)
 
 
-def simge_ciz(ad, cx, cz, boy, y_on, mat, d=None):
+def simge_ciz(ad, cx, cz, boy, y_on, mat, d=None, pah=0.3, parca=2):
+    """boy: simgenin birim karesinin kenari (duvar pikseli). parca > 2: yastik profilli kabartma."""
     f = SIMGELER.get(ad)
     if f is None:
         yaz("bilinmeyen simge (yildiz cizildi):", ad)
         f = s_yildiz
-    f(Simge(cx, cz, boy * S / 2, y_on, d if d is not None else 0.0035, mat))
+    f(Simge(cx, cz, boy * S / 2, y_on, d if d is not None else 0.0035, mat, pah, parca))
 
 
 # ------------------------------------------------------------------ oduller
 def civi(cx, cz):
-    """Duvara egik cakili civi: yuvarlak bas ve kisa govde."""
-    silindir(cx, cz, 5 * S, -0.010, 0.002, M_CIVI, 0.0006, ad="civi_bas")
-    cubuk((cx, -0.009, cz), (cx, 0.0, cz - 0.004), 1.3 * S, M_CIVI, ad="civi_govde")
+    """Panoya hafif asagi egik cakili tel civi: bombeli yuvarlak bas (kenari pahli) ve govde."""
+    R = 4.2 * S
+    torna_y([(0.0, 0.0019), (0.55 * R, 0.0018), (0.85 * R, 0.0014), (R, 0.0007), (R, 0.0), (0.0, 0.0)], cx, cz, -0.0098, M_CIVI2, 28,
+            ad="civi_bas")
+    cubuk((cx, -0.0099, cz), (cx, 0.004, cz - 0.003), 1.25 * S, M_CIVI2, ad="civi_govde")
+
+
+def cerceve_profili():
+    """Belge cercevesinin kesiti [(d, h, malzeme)]: dis kenar, 4 mm dis yuvarlak, duz, 7 mm oluk, duz, altin boncuk (malzeme 1),
+    cam yuvasinin dudagi ve arkadaki lamba (cam, paspartu ve kagit buraya oturur). d dis kenardan ice, h arkadan one (m)."""
+    p = [(0.0, 0.0, 0), (0.0, 0.016, 0)]
+    for k in range(1, 6):
+        a = math.radians(90.0 * k / 5)
+        p.append((0.004 - 0.004 * math.cos(a), 0.016 + 0.004 * math.sin(a), 0))
+    p.append((0.0062, 0.020, 0))
+    for k in range(1, 8):
+        a = math.radians(90.0 * k / 7)
+        p.append((0.013 - 0.0068 * math.cos(a), 0.020 - 0.007 * math.sin(a), 0))
+    p.append((0.0160, 0.013, 1))
+    for k in range(1, 9):
+        a = math.pi * k / 8
+        p.append((0.0178 - 0.0018 * math.cos(a), 0.013 + 0.0018 * math.sin(a), 1 if k < 8 else 0))
+    p += [(0.0200, 0.0125, 0), (0.0200, 0.0090, 0), (0.0185, 0.0090, 0), (0.0185, 0.0, 0)]
+    return p
+
+
+def plaket_profili():
+    """Plaket panosunun ogee freze kesiti [(d, h, 0)]: dik kenar, ice bombeli oluk, disa bombeli yuvarlak, on yuz."""
+    p = [(0.0, 0.0, 0), (0.0, 0.007, 0)]
+    for k in range(1, 7):
+        a = math.radians(90.0 * k / 6)
+        p.append((0.005 * math.sin(a), 0.012 - 0.005 * math.cos(a), 0))
+    p.append((0.0062, 0.012, 0))
+    for k in range(1, 9):
+        a = math.radians(90.0 * k / 8)
+        p.append((0.0122 - 0.006 * math.cos(a), 0.012 + 0.006 * math.sin(a), 0))
+    p.append((0.0135, 0.0182, 0))
+    return p
+
+
+CER_PROFIL = cerceve_profili()
+PLAKET_PROFIL = plaket_profili()
+CER_IC = 0.0188          # cam, paspartu ve kagidin cercevenin dis kenarindan iceri girdigi yer (lamba)
+PASPARTU_PAY = 0.022     # paspartunun cercevenin gorus kenarindan pencereye eni
+
+
+def belge_icerik(o, rng, wx0, wz0, wx1, wz1, yp, stil):
+    """Kagidin paspartu penceresinde gorunen yuzu: baski cerceve, simge, baslik, satirlar, imza, muhur. yp: kagidin on yuzu."""
+    W, H = wx1 - wx0, wz1 - wz0
+    ccx = (wx0 + wx1) / 2.0
+    ince = 0.00004
+    for a, b, mat in ((0.011, 0.0122, M_ALTIN_MUREKKEP), (0.0148, 0.0153, M_MUREKKEP2)):
+        halka_prizma(dik_halka(wx0 + a, wz0 + a, wx1 - a, wz1 - a), dik_halka(wx0 + b, wz0 + b, wx1 - b, wz1 - b), yp - ince, ince, mat,
+                     ad="baski_cerceve")
+    for kx, kz in ((wx0 + 0.0135, wz0 + 0.0135), (wx1 - 0.0135, wz0 + 0.0135), (wx1 - 0.0135, wz1 - 0.0135), (wx0 + 0.0135, wz1 - 0.0135)):
+        prizma(donmus_dik(kx, kz, 0.0042, 0.0042, math.pi / 4), yp - 2 * ince, 2 * ince, M_ALTIN_MUREKKEP, ad="baski_kose")
+    # altin varak simge (kabartma)
+    simge_ciz(o["simge"], ccx, wz1 - 0.235 * H, 0.27 * W / S, yp, M_FOLYO, 0.0005, pah=0.8, parca=3)
+    # baslik (oyunun adi: dilden bagimsiz) ve altinda susleme
+    yazi("ORDER PLEASE", ccx, yp, wz1 - 0.445 * H, 0.072 * W, M_MUREKKEP2, ince, font_al("serif"), en_genis=0.74 * W, aralik=1.12,
+         ad="baslik")
+    zs = wz1 - 0.512 * H
+    kutu(ccx - 0.17 * W, zs - 0.0004, ccx + 0.17 * W, zs + 0.0004, yp - ince, ince, M_ALTIN_MUREKKEP, ad="susleme")
+    prizma(donmus_dik(ccx, zs, 0.006, 0.006, math.pi / 4), yp - 2 * ince, 2 * ince, M_ALTIN_MUREKKEP, ad="susleme")
+    for i, satir in enumerate(("pro meritis singularibus", "in arte celeriter tradendi")):
+        yazi(satir, ccx, yp, wz1 - (0.585 + 0.062 * i) * H, 0.050 * W, M_MUREKKEP2, ince, font_al("italik"), en_genis=0.62 * W, ad="satir")
+    # imza: cizgi, ustunde murekkep kivrimi, altinda yil
+    iz_z = wz0 + 0.155 * H
+    ix0, ix1 = wx0 + 0.07 * W, wx0 + 0.42 * W
+    kutu(ix0, iz_z - 0.0003, ix1, iz_z + 0.0003, yp - ince, ince, M_MUREKKEP2, ad="imza_cizgi")
+    faz = rng.random() * 3.0
+    nok = []
+    for k in range(48):
+        t = k / 47.0
+        nok.append((ix0 + 0.02 * W + t * (ix1 - ix0 - 0.05 * W),
+                    iz_z + 0.035 * H + 0.028 * H * math.sin(2 * math.pi * 1.3 * t + faz) * (1.0 - 0.6 * t)
+                    + 0.010 * H * math.sin(2 * math.pi * 4.6 * t)))
+    prizma(serit(nok, 0.0010), yp - ince, ince, M_MUREKKEP2, ad="imza")
+    yazi("MMXXVI", (ix0 + ix1) / 2.0, yp, iz_z - 0.032 * H, 0.030 * W, M_MUREKKEP2, ince, font_al("serif"), aralik=1.3, ad="yil")
+    # altin folyo muhur: arkada iki kurdele kuyrugu (V kesik uclu), tirtikli disk, kabarik halka, boncuklar ve yildiz
+    sx, sz = wx0 + 0.745 * W, wz0 + 0.205 * H
+    Rm = 0.105 * W
+    kmat = M_MUHUR_K[stil.get("kurdele", 0) % len(M_MUHUR_K)]
+    for s in (-1, 1):
+        dx, dz = math.sin(math.radians(s * 24.0)), -math.cos(math.radians(24.0))
+        px_, pz_ = -dz, dx
+        wd, L = 0.42 * Rm, 1.55 * Rm
+
+        def P(u, v):
+            return (sx + px_ * u + dx * v, sz + pz_ * u + dz * v)
+
+        prizma([P(-wd / 2, 0.0), P(wd / 2, 0.0), P(wd / 2, L), P(0.0, L - 0.32 * wd), P(-wd / 2, L)], yp - 0.0003, 0.0003, kmat, 0.0001,
+               ad="muhur_kurdele")
+    prizma(yildiz_pts(sx, sz, Rm, 0.935 * Rm, 36), yp - 0.0009, 0.0006, M_FOLYO, 0.00022, ad="muhur", parca=2)
+    halka_prizma(daire(sx, sz, 0.80 * Rm, 72), daire(sx, sz, 0.71 * Rm, 72), yp - 0.0013, 0.0004, M_FOLYO, 0.00015, ad="muhur_halka")
+    for k in range(28):
+        aa = 2 * math.pi * k / 28
+        kure(sx + 0.62 * Rm * math.cos(aa), yp - 0.0009, sz + 0.62 * Rm * math.sin(aa), 0.028 * Rm, M_FOLYO, (1, 0.45, 1), ad="muhur_boncuk")
+    simge_ciz("yildiz", sx, sz, 1.05 * Rm / S, yp - 0.0009, M_FOLYO, 0.0004, pah=0.8, parca=3)
 
 
 def belge(o):
-    """Profilli koyu ahsap cerceve, altin ic cita, paspartu (kesik kenari acik), cam, kagit ve icerik."""
+    """Cerceveli sertifika (bkz. bolum basi). Dis olculer eskisiyle ayni (bos yuvanin izi ve yazilar ona gore)."""
     x, y, g, h = o["x"], o["y"], o["g"], o["h"]
+    rng = _rng(o["id"])
+    stil = CERCEVE_STIL[BELGE_SIRA.get(o["id"], 0) % len(CERCEVE_STIL)]
     cx = X(x + g / 2)
     nz = Z(y + CIVI)
     fx0, fx1 = X(x + 12), X(x + g - 12)
     fz1, fz0 = Z(y + 52), Z(y + h - 8)
+    yb = -0.004                                     # cercevenin arkasi panodan 4 mm onde (telde asili)
+    n0 = len(GRUP[_grup])
+    profil_cerceve(fx0, fz0, fx1, fz1, yb, CER_PROFIL, ((stil["yatay"], stil["boncuk"]), (stil["dikey"], stil["boncuk"])), ad="cerceve")
+    ic, m = CER_IC, PASPARTU_PAY
+    kutu(fx0 + ic, fz0 + ic, fx1 - ic, fz1 - ic, yb - 0.0088, 0.002, M_CAM2, ad="cam")
+    profil_loft(lambda d: dik_halka(fx0 + d, fz0 + d, fx1 - d, fz1 - d), yb,
+                [(ic, 0.0066, 0), (ic + m, 0.0066, 1), (ic + m + 0.0015, 0.0051, 1)], [stil["paspartu"], M_PASPARTU_IC], ad="paspartu")
+    kutu(fx0 + ic, fz0 + ic, fx1 - ic, fz1 - ic, yb - 0.0051, 0.0004, M_KAGIT2, ad="kagit")
+    w0 = ic + m + 0.0015
+    belge_icerik(o, rng, fx0 + w0, fz0 + w0, fx1 - w0, fz1 - w0, yb - 0.0051, stil)
+    # asis: alt arka kenarin etrafinda ustu one egik (tel cercevenin ust ceyreginden tutar), civinin etrafinda hafif yamuk
+    egim = math.radians(1.1 + 0.8 * rng.random())
+    yamuk = math.radians((rng.random() * 2.0 - 1.0) * 0.8)
+    Mx = Matrix.Translation((cx, yb, fz0)) @ Matrix.Rotation(egim, 4, 'X') @ Matrix.Translation((-cx, -yb, -fz0))
+    M = _y_donme(cx, nz, yamuk) @ Mx
+    _don(GRUP[_grup][n0:], M)
+    # civi ve tel: tel cercevenin arkasindaki iki halkadan civinin govdesinin ustune (yalniz civiyle cerceve arasi gorunur)
     civi(cx, nz)
-    for fx in (X(x + 40), X(x + g - 40)):
-        cubuk((cx, -0.006, nz - 0.002), (fx, -0.006, fz1 - 0.02), 0.9 * S, M_TEL, ad="tel")
-    # cerceve: dis profil (kalin, pahli) ve one dogru egimli ic basamak
-    k = 12 * S
-    halka_prizma(dik_halka(fx0, fz0, fx1, fz1), dik_halka(fx0 + k, fz0 + k, fx1 - k, fz1 - k), -0.032, 0.030, M_CERCEVE, 0.006,
-                 ad="cerceve", parca=3)
-    halka_prizma(dik_halka(fx0 + 3 * S, fz0 + 3 * S, fx1 - 3 * S, fz1 - 3 * S), dik_halka(fx0 + 8 * S, fz0 + 8 * S, fx1 - 8 * S, fz1 - 8 * S),
-                 -0.0345, 0.004, M_CERCEVE, 0.0015, ad="cerceve_sirt")
-    ik = 3 * S
-    a0, a1, b0, b1 = fx0 + k, fx1 - k, fz0 + k, fz1 - k
-    halka_prizma(dik_halka(a0, b0, a1, b1), dik_halka(a0 + ik, b0 + ik, a1 - ik, b1 - ik), -0.0245, 0.020, M_ALTIN, 0.0012, ad="ic_cita")
-    # paspartu ve kesik kenari
-    pa0, pa1, pb0, pb1 = a0 + ik, a1 - ik, b0 + ik, b1 - ik
-    m = 10 * S
-    halka_prizma(dik_halka(pa0, pb0, pa1, pb1), dik_halka(pa0 + m, pb0 + m, pa1 - m, pb1 - m), -0.019, 0.004, M_PASPARTU, 0.0006,
-                 ad="paspartu")
-    w = 1.2 * S
-    halka_prizma(dik_halka(pa0 + m - w, pb0 + m - w, pa1 - m + w, pb1 - m + w), dik_halka(pa0 + m, pb0 + m, pa1 - m, pb1 - m),
-                 -0.0188, 0.0036, M_PASPARTU_K, ad="paspartu_kesik")
-    # cam (paspartunun onunde, altin citanin arkasinda)
-    kutu(pa0, pb0, pa1, pb1, -0.0212, 0.0012, M_CAM, ad="cam")
-    # kagit
-    kutu(pa0, pb0, pa1, pb1, -0.015, 0.008, M_KAGIT, ad="kagit")
-    # icerik: simge (altin varak), baslik cizgisi ve satirlar, muhur ve kurdele
-    simge_ciz(o["simge"], cx, Z(y + 110), 54, -0.015, M_ALTIN_P, 0.0016)
-    kutu(cx - 40 * S, Z(y + 155), cx + 40 * S, Z(y + 150), -0.0153, 0.0003, M_MUREKKEP, ad="satir")
-    for (yy, ww) in ((165, 60), (175, 52), (185, 36)):
-        kutu(cx - ww * S / 2 - 10 * S, Z(y + yy + 2.5), cx + ww * S / 2 - 10 * S, Z(y + yy), -0.0153, 0.0003, M_MUREKKEP, ad="satir")
-    mx, mz = X(x + 138), Z(y + 196)
+    tepe = Vector((cx, -0.0062, nz + 0.0034))
     for sx in (-1, 1):
-        prizma([(mx + sx * 3 * S, mz), (mx + sx * 12 * S, mz - 22 * S), (mx + sx * 7 * S, mz - 18 * S), (mx + sx * 4 * S, mz - 23 * S),
-                (mx, mz - 2 * S)], -0.0157, 0.0006, M_MUHUR, ad="kurdele")
-    silindir(mx, mz, 13 * S, -0.0172, 0.0014, M_ALTIN_P, 0.0005, ad="muhur")
-    simge_ciz("yildiz", mx, mz, 15, -0.0172, M_ALTIN, 0.0006)
+        uc = M @ Vector((cx + sx * (fx1 - fx0) * 0.30, yb + 0.0005, fz1 - 0.045))
+        omuz = Vector((cx + sx * 0.007, -0.0060, nz + 0.0022))
+        tel_ciz([uc, omuz, tepe])
 
 
 def plaket(o):
+    """Frezeli ceviz panoda pirinc plaket (bkz. bolum basi). Dis olculer eskisiyle ayni."""
     x, y, g, h = o["x"], o["y"], o["g"], o["h"]
+    rng = _rng(o["id"])
     cx = X(x + g / 2)
-    civi(cx, Z(y + CIVI))       # plaketin arkasinda kalir (bos haliyle ayni yerde)
+    nz = Z(y + CIVI)
+    civi(cx, nz)       # plaketin arkasinda kalir (bos haliyle ayni yerde)
+    n0 = len(GRUP[_grup])
     bx0, bx1, bz1, bz0 = X(x + 15), X(x + g - 15), Z(y + 8), Z(y + h - 12)
-    prizma(yuvarlak_dikdortgen(bx0, bz0, bx1, bz1, 14 * S), -0.026, 0.024, M_PLAKET, 0.007, ad="plaket_zemin", parca=4)
+    yb = -0.003
+    r = 12 * S
+    profil_loft(lambda d: yuvarlak_dikdortgen(bx0 + d, bz0 + d, bx1 - d, bz1 - d, max(r - d, 0.002), 8), yb, PLAKET_PROFIL,
+                [M_CEVIZ_PANO], ad="plaket_zemin", kapak=0)
+    yuz = yb - PLAKET_PROFIL[-1][1]
+    # ana plaka: fircalanmis pirinc, cilali kabarik kenar, kumlanmis zemin, kabartma simge, dort vida
     p = 17 * S
-    px0, px1, pz0, pz1 = bx0 + p, bx1 - p, bz0 + 42 * S, bz1 - p
-    prizma(yuvarlak_dikdortgen(px0, pz0, px1, pz1, 5 * S), -0.0295, 0.0035, M_PIRINC, 0.0012, ad="plaka")
-    m = 6 * S
-    halka_prizma(dik_halka(px0 + m, pz0 + m, px1 - m, pz1 - m), dik_halka(px0 + m + S * 1.5, pz0 + m + S * 1.5, px1 - m - S * 1.5, pz1 - m - S * 1.5),
-                 -0.0298, 0.0004, M_PIRINC_K, ad="kazima")
-    simge_ciz(o["simge"], cx, (pz0 + pz1) / 2 + 12 * S, 76, -0.0295, M_PIRINC_P, 0.0035)
-    for vx in (px0 + 9 * S, px1 - 9 * S):
-        for vz in (pz0 + 9 * S, pz1 - 9 * S):
-            silindir(vx, vz, 3.5 * S, -0.0315, 0.002, M_PIRINC_P, 0.0008, ad="vida")
-    lz1, lz0 = bz0 + 34 * S, bz0 + 12 * S
-    prizma(yuvarlak_dikdortgen(cx - 58 * S, lz0, cx + 58 * S, lz1, 3 * S), -0.0285, 0.0025, M_PIRINC, 0.0008, ad="isim_levha")
-    for (dz, ww) in ((15, 80), (8, 52)):
-        kutu(cx - ww * S / 2, lz0 + (dz - 1) * S, cx + ww * S / 2, lz0 + (dz + 1.5) * S, -0.0289, 0.0004, M_PIRINC_K, ad="satir")
+    px0, px1, pz0, pz1 = bx0 + p, bx1 - p, bz0 + 46 * S, bz1 - p
+    t = 0.0016
+    prizma(yuvarlak_dikdortgen(px0, pz0, px1, pz1, 3 * S), yuz - t, t, M_PIRINC_FIRCA, 0.0005, ad="plaka")
+    yf = yuz - t
+    halka_prizma(dik_halka(px0 + 3 * S, pz0 + 3 * S, px1 - 3 * S, pz1 - 3 * S), dik_halka(px0 + 6 * S, pz0 + 6 * S, px1 - 6 * S, pz1 - 6 * S),
+                 yf - 0.0008, 0.0008, M_PIRINC_CILA, 0.0003, ad="plaka_kenar")
+    kutu(px0 + 6 * S, pz0 + 6 * S, px1 - 6 * S, pz1 - 6 * S, yf - 0.0001, 0.0001, M_PIRINC_KUM, ad="plaka_zemin")
+    simge_ciz(o["simge"], cx, (pz0 + pz1) / 2 + 4 * S, 92, yf - 0.0001, M_PIRINC_CILA, 0.0035, pah=0.85, parca=4)
+    for vx in (px0 + 12 * S, px1 - 12 * S):
+        for vz in (pz0 + 12 * S, pz1 - 12 * S):
+            vida(vx, vz, yf - 0.0001, 3.4 * S, M_VIDA_PIRINC, rng)
+    # isim levhasi: kazinmis yazi, cizgi ve yil; iki vida
+    lz1, lz0 = bz0 + 38 * S, bz0 + 12 * S
+    lzm = (lz0 + lz1) / 2
+    prizma(yuvarlak_dikdortgen(cx - 60 * S, lz0, cx + 60 * S, lz1, 3 * S), yuz - 0.0014, 0.0014, M_PIRINC_FIRCA, 0.0005, ad="isim_levha")
+    yl = yuz - 0.0014
+    yazi("ORDER PLEASE", cx, yl, lzm + 3.0 * S, 8.5 * S, M_KAZIMA, 0.00004, font_al("sans"), en_genis=92 * S, aralik=1.25, ad="kazima_yazi")
+    kutu(cx - 34 * S, lzm - 3.6 * S, cx + 34 * S, lzm - 3.1 * S, yl - 0.00004, 0.00004, M_KAZIMA, ad="kazima")
+    yazi("MMXXVI", cx, yl, lzm - 7.6 * S, 5.5 * S, M_KAZIMA, 0.00004, font_al("sans"), aralik=1.4, ad="kazima_yazi")
+    for vx in (cx - 53 * S, cx + 53 * S):
+        vida(vx, lzm, yl, 2.6 * S, M_VIDA_PIRINC, rng)
+    _don(GRUP[_grup][n0:], _y_donme(cx, nz, math.radians((rng.random() * 2.0 - 1.0) * 0.45)))
 
 
 def madalya(o):
+    """Civiye asili kurdeleli madalya (bkz. bolum basi). Kurdelenin ve madalyanin yeri eskisiyle ayni."""
     x, y, g, h = o["x"], o["y"], o["g"], o["h"]
+    rng = _rng(o["id"])
     cx = X(x + g / 2)
     nz = Z(y + CIVI)
+    civi(cx, nz)
+    n0 = len(GRUP[_grup])
     kenar, orta = KURDELE.get(o["simge"], ('#A3262B', '#F3EAD3'))
-    mk = malzeme("kurdele_k_" + kenar, kenar, 0.6, 0.0, 0.0, parlak=0.8)
-    mo = malzeme("kurdele_o_" + orta, orta, 0.6, 0.0, 0.0, parlak=0.8)
     w = 30 * S
-    zt, zb, uc = nz + 4 * S, Z(y + 128), Z(y + 142)
-
-    def vz(u):   # alt kenar: kenarlarda zb, ortada V ucu (uc)
-        return zb - (1.0 - min(1.0, abs(u - cx) / w)) * (zb - uc)
-
-    for k, mat in enumerate((mk, mo, mk)):   # uc serit: kenar, orta, kenar
-        u0 = cx - w + k * (w * 2 / 3)
-        u1 = u0 + w * 2 / 3
-        pts = [(u0, zt), (u1, zt), (u1, vz(u1))]
-        if u0 < cx < u1:
-            pts.append((cx, uc))
-        pts.append((u0, vz(u0)))
-        prizma(pts, -0.008 - 0.0002 * k, 0.003, mat, 0.0008, ad="kurdele")
-    kutu(cx - w - 2 * S, nz - 3 * S, cx + w + 2 * S, nz + 8 * S, -0.0115, 0.004, mk, 0.0015, ad="kivrim")
-    silindir(cx, nz + 1 * S, 5 * S, -0.0135, 0.002, M_CIVI, 0.0006, ad="civi_bas")
-    cubuk((cx, -0.009, nz), (cx, 0.0, nz - 0.004), 1.3 * S, M_CIVI, ad="civi_govde")
-    hz = uc - 6 * S
-    halka_prizma(daire(cx, hz, 8 * S, 24), daire(cx, hz, 5 * S, 24), -0.012, 0.003, M_ALTIN, 0.0008, ad="halka")
+    zb, uc = Z(y + 128), Z(y + 142)
+    kurdele_serit(cx, w, zb, uc, -0.005, nz, kurdele_mal("kurdele_" + o["id"], kenar, orta))
+    metal = M_MADALYA_GUMUS if o["simge"] == "ay" else M_MADALYA_ALTIN
+    yb = -0.0045
     mz = Z(y + 200)
     R = 56 * S
-    silindir(cx, mz, R, -0.016, 0.010, M_ALTIN, 0.002, parca=64, ad="madalya")
-    halka_prizma(daire(cx, mz, R - 1 * S, 64), daire(cx, mz, R - 9 * S, 64), -0.0185, 0.0025, M_ALTIN_P, 0.0009, ad="madalya_kenar")
-    for k in range(40):   # kenar boncuklari
-        a = 2 * math.pi * k / 40
-        kure(cx + (R - 13 * S) * math.cos(a), -0.0165, mz + (R - 13 * S) * math.sin(a), 1.8 * S, M_ALTIN_P, (1, 0.6, 1), ad="boncuk")
-    simge_ciz(o["simge"], cx, mz, 62, -0.016, M_ALTIN_P, 0.004)
+    simit(cx, -0.0085, Z(y + 140), 4.0 * S, 0.9 * S, metal, eksen='X', ad="atlama_halkasi")
+    simit(cx, yb - 0.0033, mz + R + 3.0 * S, 4.2 * S, 1.3 * S, metal, eksen='Y', ad="kulp")
+    prof = [(0.0, 0.0034), (0.70, 0.0034), (0.79, 0.0034), (0.83, 0.0056), (0.86, 0.0063), (0.90, 0.0066), (0.94, 0.0063),
+            (0.975, 0.0055), (1.0, 0.0042), (1.0, 0.0012), (0.985, 0.0), (0.0, 0.0)]
+    torna_y([(rr * R, hh) for rr, hh in prof], cx, mz, yb, metal, 160, ad="madalya")
+    yf = yb - 0.0034           # madalyanin alan (zemin) yuzu
+    for k in range(56):
+        a = 2 * math.pi * k / 56
+        kure(cx + 0.755 * R * math.cos(a), yf, mz + 0.755 * R * math.sin(a), 0.017 * R, metal, (1, 0.55, 1), ad="boncuk")
+    yay_yazi("ORDER PLEASE", cx, mz, 0.655 * R, 90.0, 9.6, 0.10 * R, yf, metal, 0.0007, font_al("serif"))
+    defne(cx, mz, 0.655 * R, yf, metal, R)
+    simge_ciz(o["simge"], cx, mz + 0.02 * R, 0.98 * R / S, yf, metal, 0.0026, pah=0.85, parca=4)
+    _don(GRUP[_grup][n0:], _y_donme(cx, nz, math.radians((rng.random() * 2.0 - 1.0) * 1.2)))
 
 
 TURLER = dict(belge=belge, plaket=plaket, madalya=madalya)
 
 
 # ------------------------------------------------------------------ izler (bos civi ve soluk iz)
-def iz_sekli(pts, ad, toz_ust=True):
-    """Duvarda odulun ardinda kalan soluk iz: uc kat ust uste cok saydam acik leke (kenari yumusak), istenirse ust kenarinda
-    ince toz cizgisi. Golge birakmaz."""
+def iz_sekli(pts, ad, toz_ust=True, katlar=5):
+    """Panoda odulun ardinda kalan iz: gunesten korunmus pano biraz koyu ve doygun. Ust uste 'katlar' kat cok saydam koyu kahve
+    leke (her kat biraz kucuk: kenar yumusak), istenirse ust kenarinda ince toz cizgisi. Golge birakmaz."""
     c = Vector((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)))
     yari = min(max(abs(p[0] - c.x) for p in pts), max(abs(p[1] - c.y) for p in pts))
-    for kat in range(3):
-        k = max(0.0, 1.0 - (kat * 2.5) * S / max(yari, 1e-4))
+    for kat in range(katlar):
+        k = max(0.0, 1.0 - (kat * 1.8) * S / max(yari, 1e-4))
         sek = [tuple(c + (Vector(p) - c) * k) for p in pts]
-        golgesiz(prizma(sek, -0.0006 - 0.0002 * kat, 0.0001, M_IZ, ad=ad + "_ic"))
+        golgesiz(prizma(sek, -0.0006 - 0.0002 * kat, 0.0001, M_IZ2, ad=ad + "_ic"))
     if toz_ust:
         ust_z = max(p[1] for p in pts)
         xs = [p[0] for p in pts if abs(p[1] - ust_z) < 3 * S]
         if len(xs) >= 2:
-            golgesiz(kutu(min(xs) + 2 * S, ust_z - 0.6 * S, max(xs) - 2 * S, ust_z + 1.2 * S, -0.0013, 0.0002, M_TOZ, ad=ad + "_toz"))
+            golgesiz(kutu(min(xs) + 2 * S, ust_z - 0.6 * S, max(xs) - 2 * S, ust_z + 1.2 * S, -0.0018, 0.0002, M_TOZ, ad=ad + "_toz"))
 
 
 def iz(o):
@@ -1649,8 +2368,10 @@ def iz(o):
     civi(cx, Z(y + CIVI))
     if tur == "belge":
         iz_sekli(dik_halka(X(x + 12), Z(y + h - 8), X(x + g - 12), Z(y + 52)), "iz")
+        for sx in (X(x + 16), X(x + g - 16)):     # cercevenin alt koselerinin panoya surttugu yer
+            golgesiz(prizma(daire(sx, Z(y + h - 9), 5 * S, 16, 2.2 * S), -0.0018, 0.0001, M_IZ2, ad="iz_surtunme"))
     elif tur == "plaket":
-        iz_sekli(yuvarlak_dikdortgen(X(x + 15), Z(y + h - 12), X(x + g - 15), Z(y + 8), 14 * S), "iz", False)
+        iz_sekli(yuvarlak_dikdortgen(X(x + 15), Z(y + h - 12), X(x + g - 15), Z(y + 8), 12 * S, 8), "iz", False)
     else:
         w = 30 * S
         iz_sekli([(cx - w, Z(y + CIVI - 4)), (cx + w, Z(y + CIVI - 4)), (cx + w, Z(y + 128)), (cx, Z(y + 142)), (cx - w, Z(y + 128))],
@@ -1659,8 +2380,8 @@ def iz(o):
 
 
 def levha_ciz(lx, ly, lg, lh, bos):
-    """Sayfa bonusu: koyu zemin sahnede (plaka). Tamamlaninca ustune pirinc levha vidalanir; bossa yalniz vida delikleri ve
-    soluk iz."""
+    """Sayfa bonusu: koyu zemin sahnede (plaka). Tamamlaninca ustune fircalanmis pirinc levha (kazinmis kenar cizgisi, iki yassi
+    basli vida) vidalanir; bossa yalniz vida delikleri ve soluk iz."""
     y_on = -0.014
     x0, z1 = duz(X(lx), Z(ly), y_on)
     x1, z0 = duz(X(lx + lg), Z(ly + lh), y_on)
@@ -1675,12 +2396,13 @@ def levha_ciz(lx, ly, lg, lh, bos):
         for vx, vz_ in vidalar:
             golgesiz(silindir(vx, vz_, 2.2 * S, y_on - 0.0003, 0.0002, M_DELIK, ad="vida_deligi"))
         return
-    prizma(yuvarlak_dikdortgen(x0, z0, x1, z1, 3 * S), y_on - 0.004, 0.004, M_PIRINC, 0.0015, ad="levha")
+    prizma(yuvarlak_dikdortgen(x0, z0, x1, z1, 3 * S), y_on - 0.004, 0.004, M_PIRINC_FIRCA, 0.0012, ad="levha")
     m = 4 * S
-    halka_prizma(dik_halka(x0 + m, z0 + m, x1 - m, z1 - m), dik_halka(x0 + m + S * 1.5, z0 + m + S * 1.5, x1 - m - S * 1.5, z1 - m - S * 1.5),
-                 y_on - 0.0042, 0.0004, M_PIRINC_K, ad="kazima")
+    halka_prizma(dik_halka(x0 + m, z0 + m, x1 - m, z1 - m), dik_halka(x0 + m + S * 1.2, z0 + m + S * 1.2, x1 - m - S * 1.2, z1 - m - S * 1.2),
+                 y_on - 0.00405, 0.00005, M_KAZIMA, ad="kazima")
+    rng = _rng("levha")
     for vx, vz_ in vidalar:
-        silindir(vx, vz_, 3.2 * S, y_on - 0.0058, 0.002, M_PIRINC_P, 0.0007, ad="vida")
+        vida(vx, vz_, y_on - 0.004, 3.2 * S, M_VIDA_PIRINC, rng)
 
 
 # Hepsi bir kez kurulur; render'da yalniz istenen grup gorunur
@@ -2134,6 +2856,233 @@ def render_kirp(ad, dosya, x, y, g, h):
     yaz("yazildi", dosya, "~%dx%d" % (round((u1 - u0) * r.resolution_x), round((v1 - v0) * r.resolution_y)))
 
 
+# ------------------------------------------------------------------ yakin cekimler (odak gorunumu)
+# Oyunda bir odule tiklayinca odul duvardaki yerinden ekranin ortasina ucar ve iri gosterilir (UiAlbum.cs > OdOdak). Duvardaki
+# kirpinti orada bulanik kalacagi icin her odulun ayri, keskin bir yakin cekimi cizilir:
+#  yakin_<id>.png         - yalniz odul (civi, tel / kurdele dahil; duvar, oda ve sahnenin isiklari yok), saydam zemin, kendi
+#                           "studyo" isiklariyla (sol ustten anahtar, sagdan serin dolgu, tepeden kenar isigi; metal ve camda
+#                           yalniz yansimada gorunen yumusak paneller). Kadraj tam olarak yuvanin dikdortgeni (x, y, g, h; duvardaki
+#                           odul_<id>.png ile ayni oran ve ayni yer), kamera hafif sagdan ve yukaridan bakar (yakin_yaw, yakin_egim).
+#                           Boyu yakin_boy (yukseklik).
+#  parlama_<id>_<k>.png   - ayni kamerayla, yalniz yansimada gorunen ince capraz bir serit isik k. konumdayken cizilip yakin
+#                           cekimden farki (isik_<sayfa>.png gibi: renk + alfa; yalniz parlayan yer). Arayuz bunlari sirayla
+#                           acip kapatarak odulun ustunden bir parilti gezdirir. parlama_olcek kadar kucuk (yumusak isik).
+# Kilitli odulun odak gorunumu ayni yakin cekimin koyu silueti (arayuz boyar): ayri render yok.
+SAHNE_ISIKLARI = [ob for ob in bpy.data.objects if ob.type == 'LIGHT' or ob.name.startswith(("panel_", "cam_seridi"))]
+YK = dict(kamera=None, isiklar=[], paneller=[], parlama=None)
+
+
+def gizli_panel(ad, guc, renk=(1.0, 0.95, 0.88)):
+    """Kameraya, dagilan isiga ve golgeye gorunmeyen; yalniz metalde ve camda yansiyan parlak panel (1 x 1, olcekle boyutlanir)."""
+    me = bpy.data.meshes.new(ad)
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    bm.to_mesh(me)
+    bm.free()
+    p = bpy.data.objects.new(ad, me)
+    sc.collection.objects.link(p)
+    m = bpy.data.materials.new(ad)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        nt.nodes.remove(nd)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (renk[0], renk[1], renk[2], 1.0)
+    em.inputs[1].default_value = guc
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs[0], out.inputs[0])
+    me.materials.append(m)
+    for ozellik in ("visible_camera", "visible_diffuse", "visible_shadow", "visible_transmission", "visible_volume_scatter"):
+        try:
+            setattr(p, ozellik, False)
+        except Exception:
+            pass
+    p.hide_render = True
+    return p
+
+
+def yonlendir(o, hedef, eksen=None):
+    """Duzlemin normalini (yerel +Z) hedefe cevirir; eksen verilirse yerel +Y o yone (duzlemde) yatar."""
+    n = (Vector(hedef) - Vector(o.location)).normalized()
+    if eksen is not None:
+        ey = Vector(eksen) - n * Vector(eksen).dot(n)
+        if ey.length > 1e-6:
+            ey.normalize()
+            ex = ey.cross(n)
+            o.rotation_euler = Matrix((ex, ey, n)).transposed().to_euler()
+            return
+    o.rotation_euler = n.to_track_quat('Z', 'Y').to_euler()
+
+
+def yakin_kur():
+    """Yakin cekim kamerasi, isiklari ve yansima panelleri (bir kez; ilk yakin cekimde). Hepsi yalniz yakin cekimde gorunur."""
+    if YK["kamera"] is not None:
+        return
+    kc = bpy.data.cameras.new("yakin_kamera")
+    kc.type = 'PERSP'
+    kc.sensor_fit = 'VERTICAL'
+    kc.sensor_height = 24.0
+    kc.clip_start = 0.05
+    kc.clip_end = 20.0
+    YK["kamera"] = bpy.data.objects.new("yakin_kamera", kc)
+    sc.collection.objects.link(YK["kamera"])
+    g = float(AYAR["yakin_isik"])
+    for ad, enerji, boy, renk in (("yakin_anahtar", 40.0, 0.9, (1.0, 0.95, 0.88)), ("yakin_dolgu", 10.0, 1.6, (0.88, 0.94, 1.0)),
+                                  ("yakin_tepe", 10.0, 0.5, (1.0, 0.97, 0.92))):
+        o = alan(ad, enerji * g, boy, (0.0, -2.0, 0.0), (0.0, 0.0, 0.0), renk)
+        o.hide_render = True
+        YK["isiklar"].append(o)
+    YK["paneller"] = [gizli_panel("yakin_softbox", 1.6), gizli_panel("yakin_serit", 2.2)]
+    YK["parlama"] = gizli_panel("yakin_parlama", float(AYAR["parlama_guc"]), (1.0, 0.97, 0.9))
+
+
+def yakin_yerlestir(od):
+    """Kamerayi ve isiklari odule gore yerlestirir. Kadraj: yuvanin dikdortgeni (dikey olarak tam; yatay orandan). Doner:
+    (hedef, kamera konumu, bakis yonu, sag, ust)."""
+    x, y, g, h = od["x"], od["y"], od["g"], od["h"]
+    C = Vector((X(x + g / 2.0), -0.02, Z(y + h / 2.0)))
+    D = float(AYAR["yakin_uzaklik"])
+    yw, pt = math.radians(float(AYAR["yakin_yaw"])), math.radians(float(AYAR["yakin_egim"]))
+    yon = Vector((-math.sin(yw) * math.cos(pt), math.cos(yw) * math.cos(pt), -math.sin(pt)))
+    P = C - yon * D
+    kam = YK["kamera"]
+    kam.location = P
+    kam.rotation_euler = yon.to_track_quat('-Z', 'Y').to_euler()
+    kam.data.lens = 24.0 * D / (h * S)
+    sag = yon.cross(Vector((0.0, 0.0, 1.0))).normalized()
+    ust = sag.cross(yon).normalized()
+    yerler = (C - yon * 1.1 - sag * 0.9 + ust * 0.9,       # anahtar: sol ust onden
+              C - yon * 1.3 + sag * 1.2 - ust * 0.15,      # dolgu: sagdan, serin
+              C - yon * 0.15 + ust * 0.75)                 # tepe: ustten, kenarlari yalar
+    for o, p in zip(YK["isiklar"], yerler):
+        o.location = p
+        yone(o, C)
+    sb, sr = YK["paneller"]
+    sb.location = C - yon * 1.2 + ust * 1.1
+    sb.scale = (1.6, 0.9, 1.0)
+    yonlendir(sb, C)
+    sr.location = C - yon * 1.0 - sag * 1.3 + ust * 0.2
+    sr.scale = (0.35, 1.8, 1.0)
+    yonlendir(sr, C, ust)
+    return C, P, yon, sag, ust
+
+
+def _boyutla(dizi, h, w):
+    """(H, W, n) -> (h, w, n): tam iki kat buyukse 2 x 2 ortalama, degilse en yakin komsu."""
+    import numpy as np
+    H, W = dizi.shape[0], dizi.shape[1]
+    if (H, W) == (h, w):
+        return dizi
+    if H == 2 * h and W == 2 * w:
+        return dizi.reshape(h, 2, w, 2, dizi.shape[2]).mean(axis=(1, 3))
+    yi = np.clip(((np.arange(h) + 0.5) * H / h).astype(int), 0, H - 1)
+    xi = np.clip(((np.arange(w) + 0.5) * W / w).astype(int), 0, W - 1)
+    return dizi[yi][:, xi]
+
+
+def parlama_katmani_yaz(yol, taban):
+    """Parlama karesini (yol) yakin cekime (taban, tam boy) gore farka cevirir ve ayni dosyaya yazar: yalniz parlayan yer, renk +
+    alfa (taban + alfa * (renk - taban) = parlayan). Kucuk farklar (render gurultusu) atilir; odulun disi saydam."""
+    import numpy as np
+    p = _oku(yol).astype(np.float32)
+    h, w = p.shape[0], p.shape[1]
+    tb = _boyutla(taban.astype(np.float32), h, w)
+    if p.shape[2] < 4 or tb.shape[2] < 4:
+        raise ValueError("alfa kanali yok")
+    kapsama = np.clip(np.minimum(tb[:, :, 3], p[:, :, 3]), 0.0, 1.0)
+    fark = np.maximum(p[:, :, :3] - tb[:, :, :3], 0.0)
+    gerek = (fark / np.maximum(1.0 - tb[:, :, :3], 1e-3)).max(axis=2)
+    esik = np.clip((gerek - 0.04) / 0.06, 0.0, 1.0)
+    esik = esik * esik * (3.0 - 2.0 * esik)
+    alfa = np.ceil(np.clip(gerek * 1.4, 0.0, 1.0) * 255.0 - 1e-4) / 255.0
+    guvenli = np.maximum(alfa, 1.0 / 255.0)[:, :, None]
+    cik = np.zeros((h, w, 4), dtype=np.float32)
+    cik[:, :, :3] = np.clip(tb[:, :, :3] + fark / guvenli, 0.0, 1.0)
+    cik[:, :, 3] = alfa * esik * kapsama
+    cik[:, :, :3] *= (cik[:, :, 3:4] > 0.0)
+    _yaz_png(cik, yol)
+    yaz("  parlama: ortalama alfa %.3f, en buyuk %.2f" % (float(cik[:, :, 3].mean()), float(cik[:, :, 3].max())))
+
+
+def render_yakin(od):
+    """yakin_<id>.png ve parlama_<id>_<k>.png (bkz. bolum basi)."""
+    yakin_kur()
+    C, P, yon, sag, ust = yakin_yerlestir(od)
+    ad = "odul_" + od["id"]
+    for g_, nesneler in GRUP.items():
+        for o in nesneler:
+            o.hide_render = g_ != ad
+            try:
+                o.is_shadow_catcher = False
+            except Exception:
+                pass
+    for o in SAHNE_ISIKLARI:
+        o.hide_render = True
+    for o in YK["isiklar"] + YK["paneller"]:
+        o.hide_render = False
+    YK["parlama"].hide_render = True
+    sc.camera = YK["kamera"]
+    r.use_border = False
+    r.use_crop_to_border = False
+    r.film_transparent = True
+    r.image_settings.color_mode = 'RGBA'
+    r.resolution_percentage = 100
+    r.resolution_y = int(AYAR["yakin_boy"])
+    r.resolution_x = max(16, int(round(r.resolution_y * od["g"] / float(od["h"]))))
+    sc.cycles.samples = int(AYAR["ornek_yakin"])
+    poz = AYAR.get("yakin_pozlama")
+    sc.view_settings.exposure = float(AYAR["pozlama"] if poz is None else poz)
+    yol = os.path.join(CIKTI, "yakin_%s.png" % od["id"])
+    r.filepath = yol
+    bpy.ops.render.render(write_still=True)
+    mb = os.path.getsize(yol) / 1048576.0 if os.path.exists(yol) else 0.0
+    yaz("yazildi yakin_%s.png %dx%d %.1f MB" % (od["id"], r.resolution_x, r.resolution_y, mb))
+    n = max(0, int(AYAR["yakin_parlama"]))
+    taban = None
+    if n > 0:
+        try:
+            taban = _oku(yol)
+        except Exception as e:
+            yaz("UYARI: yakin cekim okunamadi, parlama yok:", e)
+    if taban is not None:
+        r.resolution_percentage = max(10, min(100, int(round(100 * float(AYAR["parlama_olcek"])))))
+        sc.cycles.samples = int(AYAR["ornek_parlama"])
+        serit_ = YK["parlama"]
+        serit_.hide_render = False
+        capraz = math.hypot(od["g"], od["h"]) * S
+        serit_.scale = (0.10 * capraz, 3.0 * capraz, 1.0)
+        aci = math.radians(35.0)
+        eksen = sag * math.cos(aci) + ust * math.sin(aci)      # seridin boyu (capraz)
+        dik = -sag * math.sin(aci) + ust * math.cos(aci)       # seridin gezdigi yon
+        for k in range(n):
+            s_ = 0.0 if n == 1 else -0.36 + 0.72 * k / (n - 1)
+            # duz yuzeyde yansima kamerayla serit arasinin ortasinda gorunur: serit iki kat uzakta
+            serit_.location = P - yon * 0.1 + dik * (2.0 * s_ * capraz)
+            yonlendir(serit_, C, eksen)
+            py = os.path.join(CIKTI, "parlama_%s_%d.png" % (od["id"], k))
+            r.filepath = py
+            bpy.ops.render.render(write_still=True)
+            try:
+                parlama_katmani_yaz(py, taban)
+                yaz("yazildi", os.path.basename(py))
+            except Exception as e:
+                yaz("UYARI: parlama katmani islenemedi:", os.path.basename(py), e)
+        serit_.hide_render = True
+        r.resolution_percentage = 100
+    for k in range(n if taban is not None else 0, 8):         # eski (artik cizilmeyen) parlama kareleri
+        for f in ("parlama_%s_%d.png" % (od["id"], k), "parlama_%s_%d.png.meta" % (od["id"], k)):
+            try:
+                fy = os.path.join(CIKTI, f)
+                if os.path.exists(fy):
+                    os.remove(fy)
+                    yaz("eski dosya silindi:", f)
+            except Exception as e:
+                yaz("silinemedi:", f, e)
+
+
 os.makedirs(CIKTI, exist_ok=True)
 if istendi("sahne"):
     render_sahne()
@@ -2148,7 +3097,17 @@ for od in T["odul"]:
 if lv and istendi("levha"):
     render_kirp("levha", "levha.png", *lv)
     render_kirp("levha_iz", "levha_iz.png", *lv)
+# Yakin cekimler en sonda (kendi kamerasi ve isiklariyla; sahnenin isiklari bu sirada kapali)
+if AYAR.get("yakin_cek", True):
+    for od in T["odul"]:
+        if istendi("yakin") or istendi(od["id"]) or istendi("yakin_" + od["id"]):
+            render_yakin(od)
+    for o in SAHNE_ISIKLARI:
+        o.hide_render = False
+    sc.camera = ko
+    sc.view_settings.exposure = float(AYAR["pozlama"])
 r.use_border = False
+r.resolution_percentage = 100
 lamba_yak(None)
 
 print("ODUL DUVARI BITTI %.0f sn -> %s" % (time.time() - _T0, CIKTI))

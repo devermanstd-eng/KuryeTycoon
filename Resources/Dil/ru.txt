@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Уровень {0} / {1}
 Ödül duvarı ({0} yeni)	Стена наград ({0} новых)
 Ödül duvarı	Стена наград
 Ödül duvarı · {0}. yuva	Стена наград · слот {0}
+Nasıl kazanıldı	Как получено
+Nasıl kazanılır	Как получить
+{0} sayfası · {1}/{2}	Страница «{0}» · {1}/{2}
+Bu döngüdeki ilerleme	Прогресс в этом цикле
+Tıkla: yakından bak.	Щёлкните: рассмотреть поближе.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Щёлкните вне окна или нажмите Esc, чтобы закрыть.
 ödül duvarı	стена наград
 Dil	Язык
 Boş yuva	Пустой слот

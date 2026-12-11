@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Poziom {0} / {1}
 Ödül duvarı ({0} yeni)	Ściana nagród ({0} nowe)
 Ödül duvarı	Ściana nagród
 Ödül duvarı · {0}. yuva	Ściana nagród · slot {0}
+Nasıl kazanıldı	Jak zdobyto
+Nasıl kazanılır	Jak zdobyć
+{0} sayfası · {1}/{2}	Strona {0} · {1}/{2}
+Bu döngüdeki ilerleme	Postęp w tym cyklu
+Tıkla: yakından bak.	Kliknij: obejrzyj z bliska.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Kliknij poza oknem lub naciśnij Esc, aby zamknąć.
 ödül duvarı	ściana nagród
 Dil	Język
 Boş yuva	Pusty slot

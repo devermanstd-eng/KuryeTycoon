@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Level {0} / {1}
 Ödül duvarı ({0} yeni)	Award wall ({0} new)
 Ödül duvarı	Award wall
 Ödül duvarı · {0}. yuva	Award wall · slot {0}
+Nasıl kazanıldı	How it was earned
+Nasıl kazanılır	How to earn it
+{0} sayfası · {1}/{2}	{0} page · {1}/{2}
+Bu döngüdeki ilerleme	Progress this cycle
+Tıkla: yakından bak.	Click: take a closer look.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Click anywhere outside or press Esc to close.
 ödül duvarı	award wall
 Dil	Language
 Boş yuva	Empty slot

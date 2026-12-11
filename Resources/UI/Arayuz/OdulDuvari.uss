@@ -229,6 +229,7 @@
 .od-duvar .od-bilgi-durum { color: rgba(246, 231, 200, 0.55); margin-top: 1px; }
 .od-duvar .od-bilgi-ilerleme { color: rgb(159, 211, 168); }
 .od-duvar .od-bilgi-bonus { color: rgb(232, 195, 106); }
+.od-duvar .od-bilgi-ipucu { color: rgba(246, 231, 200, 0.45); font-size: 11px; margin-top: 6px; }
 
 /* ------------------------------------------------------------------ yedek çizim (Blender PNG'leri yokken) */
 .od-duvar .od-yedek-civi {
@@ -296,4 +297,150 @@
     border-color: rgb(240, 199, 102);
     align-items: center;
     justify-content: center;
+}
+
+/* ------------------------------------------------------------------ odak görünümü (ödüle tıklayınca; UiAlbum.cs > OdOdak*)
+   Perdenin son çocuğu: başlığı ve duvarı örter. Saydamlıklar, ölçek ve kaydırma her kare koddan (açılış / kapanış uçuşu); burada
+   başlangıç değerleri ve görünüm. Arka: ekranın bulanık kopyası (kod üretir); üstünde koyu örtü. Uçan ödülün boyu hedef boyu
+   (ortada), duvardaki yerine ölçekle oturur. Kilitli ödülün yakın çekimi koyu siluet (.kilitli). */
+.od-perde .od-odak {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.od-perde .od-odak-arka {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-size: 100% 100%;
+    background-color: rgb(10, 11, 10);
+    opacity: 0;
+}
+.od-perde .od-odak-karart {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(5, 6, 6);
+    opacity: 0;
+}
+.od-perde .od-odak-ucan { position: absolute; }
+.od-perde .od-odak-ic {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+/* yumuşak gölge: ödülün biraz arkasında ve altında (öne çıkmış gibi) */
+.od-perde .od-odak-golge {
+    position: absolute;
+    left: -16%; top: 6%; right: -16%; bottom: -12%;
+    background-size: 100% 100%;
+    opacity: 0;
+}
+.od-perde .od-odak-resim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-size: 100% 100%;
+}
+.od-perde .od-odak-resim.kilitli { -unity-background-image-tint-color: rgb(22, 20, 18); }
+.od-perde .od-odak-parlama { opacity: 0; }
+
+/* ayrıntı paneli: bilgi kutusunun büyüğü (koyu, ince pirinç çerçeve) */
+.od-perde .od-odak-panel {
+    position: absolute;
+    padding: 16px 20px 16px 20px;
+    background-color: rgba(16, 19, 18, 0.94);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 6px;
+    opacity: 0;
+}
+.od-perde .od-odak-panel-ust {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.od-odak .od-odak-durum {
+    font-size: 12px;
+    color: rgba(246, 231, 200, 0.62);
+    background-color: rgba(255, 240, 210, 0.08);
+    border-radius: 3px;
+    padding: 2px 8px 2px 8px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+.od-odak .od-odak-durum.kazanildi {
+    color: rgb(242, 193, 78);
+    background-color: rgba(242, 193, 78, 0.14);
+}
+.od-odak .od-odak-kapat {
+    font-size: 13px;
+    color: rgb(246, 231, 200);
+    background-color: rgba(255, 240, 210, 0.06);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.45);
+    border-radius: 4px;
+    padding: 3px 12px 3px 12px;
+    margin: 0 0 0 12px;
+}
+.od-odak .od-odak-kapat:hover {
+    background-color: rgba(214, 178, 110, 0.22);
+    border-color: rgba(242, 193, 78, 0.8);
+}
+.od-odak .od-odak-ad {
+    font-size: 26px;
+    color: rgb(246, 231, 200);
+    white-space: normal;
+    margin-bottom: 4px;
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.9);
+}
+.od-odak .od-odak-ad.kazanildi { color: rgb(255, 222, 140); }
+.od-odak .od-odak-baslik {
+    font-size: 11px;
+    color: rgba(214, 186, 132, 0.9);
+    letter-spacing: 1px;
+    margin-top: 12px;
+    white-space: normal;
+}
+.od-odak .od-odak-yazi {
+    font-size: 14px;
+    color: rgba(246, 231, 200, 0.88);
+    white-space: normal;
+    margin-top: 3px;
+}
+.od-odak .od-odak-cubuk {
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 3px;
+    background-color: rgba(255, 240, 210, 0.10);
+    overflow: hidden;
+}
+.od-odak .od-odak-cubuk-dolu {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background-color: rgb(159, 211, 168);
+}
+.od-odak .od-odak-ilerleme-yazi { color: rgb(159, 211, 168); }
+.od-odak .od-odak-bonus {
+    font-size: 15px;
+    color: rgba(232, 195, 106, 0.8);
+    margin-top: 14px;
+    white-space: normal;
+}
+.od-odak .od-odak-bonus.kazanildi { color: rgb(242, 193, 78); }
+.od-odak .od-odak-cizgi {
+    height: 1px;
+    background-color: rgba(214, 178, 110, 0.25);
+    margin: 14px 0 2px 0;
+}
+.od-odak .od-odak-sayfa {
+    font-size: 13px;
+    color: rgb(246, 231, 200);
+    margin-top: 8px;
+    white-space: normal;
+}
+.od-odak .od-odak-sayfa-bonus { font-size: 13px; color: rgba(246, 231, 200, 0.6); }
+.od-odak .od-odak-sayfa-bonus.kazanildi { color: rgb(242, 193, 78); }
+.od-odak .od-odak-ipucu {
+    font-size: 11px;
+    color: rgba(246, 231, 200, 0.42);
+    margin-top: 14px;
+    white-space: normal;
 }

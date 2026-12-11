@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Livello {0} / {1}
 Ödül duvarı ({0} yeni)	Muro dei premi ({0} nuovi)
 Ödül duvarı	Muro dei premi
 Ödül duvarı · {0}. yuva	Muro dei premi · slot {0}
+Nasıl kazanıldı	Come è stato ottenuto
+Nasıl kazanılır	Come ottenerlo
+{0} sayfası · {1}/{2}	Pagina {0} · {1}/{2}
+Bu döngüdeki ilerleme	Progresso in questo ciclo
+Tıkla: yakından bak.	Clic: guarda da vicino.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Fai clic fuori o premi Esc per chiudere.
 ödül duvarı	muro dei premi
 Dil	Lingua
 Boş yuva	Slot vuoto

@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Stufe {0} / {1}
 Ödül duvarı ({0} yeni)	Ehrenwand ({0} neu)
 Ödül duvarı	Ehrenwand
 Ödül duvarı · {0}. yuva	Ehrenwand · Platz {0}
+Nasıl kazanıldı	So wurde sie verdient
+Nasıl kazanılır	So verdienst du sie
+{0} sayfası · {1}/{2}	Seite {0} · {1}/{2}
+Bu döngüdeki ilerleme	Fortschritt in diesem Zyklus
+Tıkla: yakından bak.	Klicken: genauer ansehen.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Zum Schließen außerhalb klicken oder Esc drücken.
 ödül duvarı	Ehrenwand
 Dil	Sprache
 Boş yuva	Leerer Slot

@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Niveau {0} / {1}
 Ödül duvarı ({0} yeni)	Mur des trophées ({0} nouveaux)
 Ödül duvarı	Mur des trophées
 Ödül duvarı · {0}. yuva	Mur des trophées · emplacement {0}
+Nasıl kazanıldı	Comment elle a été obtenue
+Nasıl kazanılır	Comment l'obtenir
+{0} sayfası · {1}/{2}	Page {0} · {1}/{2}
+Bu döngüdeki ilerleme	Progression de ce cycle
+Tıkla: yakından bak.	Clic : voir de plus près.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Cliquez à l'extérieur ou appuyez sur Échap pour fermer.
 ödül duvarı	mur des trophées
 Dil	Langue
 Boş yuva	Emplacement vide

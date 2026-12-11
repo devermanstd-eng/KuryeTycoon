@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	레벨 {0} / {1}
 Ödül duvarı ({0} yeni)	수상의 벽 (새 항목 {0})
 Ödül duvarı	수상의 벽
 Ödül duvarı · {0}. yuva	수상의 벽 · 슬롯 {0}
+Nasıl kazanıldı	획득 방법
+Nasıl kazanılır	획득 조건
+{0} sayfası · {1}/{2}	{0} 페이지 · {1}/{2}
+Bu döngüdeki ilerleme	이번 사이클 진행도
+Tıkla: yakından bak.	클릭: 가까이 보기.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	바깥을 클릭하거나 Esc를 눌러 닫기.
 ödül duvarı	수상의 벽
 Dil	언어
 Boş yuva	빈 슬롯
