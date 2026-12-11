@@ -106,6 +106,11 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yalnız rozetler ve geliştirmeler")]
         static void RozetKutusuSimgeler() => Calistir("rozet_kutusu.py", null, "rozetler,nesneler");
 
+        /// <summary>u232: yalnız şanslı zar rozeti (altı nokta) ile kurye ağı ve hazır sistemler geliştirmeleri (yeni modeller);
+        /// diğer rozet ve geliştirme resimleri dokunulmadan kalır (KURYE_HUD_SADECE=sansli_zar,kurye_agi,hazir_sistemler).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yalnız şanslı zar, kurye ağı, hazır sistemler")]
+        static void RozetKutusuUcParca() => Calistir("rozet_kutusu.py", null, "sansli_zar,kurye_agi,hazir_sistemler");
+
         /// <summary>u219: sahneleri arka arkaya üretir (biri bitince Unity yenilenir, sıradaki başlar): rozet masası (yalnız kutu ve
         /// sahne) → ödül duvarı → kurulum sahnesi → ana menü garajı. Kurulum, rozet panosunun masa / telefon / fincanını; ana menü de
         /// kurulumun modellerini kullandığı için bu sıra. Bir adım hata verirse zincir durur.</summary>

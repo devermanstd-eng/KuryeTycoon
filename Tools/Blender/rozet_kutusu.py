@@ -1071,12 +1071,13 @@ def rz_tefecinin_dostu():
 
 
 def rz_sansli_zar():
-    """Sansli zar: yesil yuvarlak kare, gunes gilyos; hafif egik beyaz emaye zar yuzu (cilali kenar), kirmizi emaye bes nokta
-    (her biri metal yuvada), sag ustte acik yesil emaye dort yaprakli yonca."""
+    """Sansli zar: yesil yuvarlak kare, gunes gilyos; hafif egik beyaz emaye zar yuzu (cilali kenar), kirmizi emaye alti nokta
+    (u232: bes yerine alti, zarin en iyisi; iki sutun uc sira, her biri metal yuvada), sag ustte acik yesil emaye dort
+    yaprakli yonca."""
     pin_govde(yuvarlak_kare(), '#23934A', '#F2EBDA', 'gunes')
     a = 0.22
     kloazone(tasi(yuvarlak_dikdortgen(0.74, 0.74, 0.14, 8), -0.06, -0.06, a), '#FAF8F2', y_on=-0.10, cizgi=0.04, puruz=0.10)
-    for px, pz in ((0, 0), (-0.21, 0.21), (0.21, 0.21), (-0.21, -0.21), (0.21, -0.21)):
+    for px, pz in ((-0.19, 0.22), (0.19, 0.22), (-0.19, 0.0), (0.19, 0.0), (-0.19, -0.22), (0.19, -0.22)):
         x, z = dondur_xz(px, pz, a)
         kloazone([(x - 0.06 + p[0], z - 0.06 + p[1]) for p in daire(0.075, 32)], '#B0222A', y_on=-0.11, cizgi=0.018, kalin=0.03, puruz=0.06)
     for k in range(4):
@@ -1306,53 +1307,83 @@ def ns_taninmis_marka():
 
 
 def ns_kurye_agi():
-    """Kurye agi: kirmizi termal kurye cantasi (kup sirt cantasi). Dokuma kumas govde, kenarlarda siyah biye, kapagin
-    cevresinde fermuar (dis dis) ve iki cekme tutamagi, onde reflektor serit ve dikisli "OP" yamasi, yanda tutma kulpu,
-    arkada omuz askilari ve tokalar; ustunde dikilmis harita ignesi (agin bir noktasi) ve ayaginda kucuk golge halkasi."""
-    kr, krd = kumas('#C8392B'), kumas('#8E2219')
-    siyah = kumas('#1E1F24', 0.85)
-    W, D_, H = 1.10, 0.92, 1.00
-    zt = -0.30 + H / 2
-    rb((W, D_, H), kr, (0, 0, -0.30), r=0.12)
-    # biye: ust ve alt kenar cevresi (yuvarlak koseli dortgen boru)
-    for z in (zt - 0.10, -0.30 - H / 2 + 0.10):
-        cev = [(x, y, z) for x, y in yuvarlak_dikdortgen(W - 0.012, D_ - 0.012, 0.12, 4)]
-        boru_yol(cev, 0.022, siyah, kapali=True, segs=10)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            boru_yol([(sx * (W / 2 - 0.035), sy * (D_ / 2 - 0.035), zt - 0.10), (sx * (W / 2 - 0.035), sy * (D_ / 2 - 0.035), -0.30 - H / 2 + 0.10)],
-                     0.02, siyah, segs=10)
-    # kapak fermuari: on ve yan yuzlerde, ustten 0.16 asagida
-    zf = zt - 0.16
-    dis_m = metal('#2E3035', 0.45, None, 0.3)
-    cev = [(x, y, zf) for x, y in yuvarlak_dikdortgen(W + 0.012, D_ + 0.012, 0.13, 4)]
-    boru_yol(cev, 0.016, plastik('#202126', 0.6), kapali=True, segs=8)
-    for k in range(52):
-        x = -W / 2 + 0.06 + (W - 0.12) * k / 51
-        box((0.012, 0.02, 0.03), dis_m, (x, -D_ / 2 - 0.012, zf), bevel=0.0)
-    for x in (0.14, 0.30):                                                                       # cekme tutamaklari
-        box((0.05, 0.02, 0.06), metal('#B8BCC2', 0.3, None, 0.4), (x, -D_ / 2 - 0.03, zf - 0.02), bevel=0.008)
-        rb((0.05, 0.014, 0.14), plastik('#202126', 0.5), (x, -D_ / 2 - 0.035, zf - 0.12), r=0.02)
-    # reflektor serit ve "OP" yamasi
-    box((W - 0.10, 0.012, 0.09), metal('#D8DDE3', 0.28, 'X', 0.2), (0, -D_ / 2 - 0.004, -0.62), bevel=0.004)
-    cyl(0.17, 0.02, plastik('#E8731C', 0.5), (0, -D_ / 2 - 0.006, -0.30), axis='Y', bevel=0.006, segs=48)
-    torus(0.155, 0.006, plastik('#F6F2EA', 0.6), (0, -D_ / 2 - 0.017, -0.30), axis='Y', seg=48, rseg=6)
-    y = yazi("OP", 0.14, plastik('#F6F2EA', 0.5), 0.0, 0.0, 0.0, 'CENTER', True, kalinlik=0.006)
-    y.location = (0.0, -D_ / 2 - 0.018, -0.30)
-    y.rotation_euler = (math.pi / 2, 0.0, 0.0)
-    # yan kulp, arka askilar ve tokalar
-    boru_yol([(W / 2 + 0.005, -0.16, zt - 0.06), (W / 2 + 0.07, -0.10, zt - 0.03), (W / 2 + 0.07, 0.10, zt - 0.03), (W / 2 + 0.005, 0.16, zt - 0.06)],
-             0.028, siyah, segs=10, yumusat=4, basik=1.0)
-    for x in (-0.30, 0.30):
-        box((0.16, 0.06, 0.92), siyah, (x, D_ / 2 + 0.03, -0.26), bevel=0.02)
-        box((0.20, 0.05, 0.08), plastik('#2A2B30', 0.4), (x, D_ / 2 + 0.07, -0.56), bevel=0.015)
-    # harita ignesi: damla govde (lathe), beyaz gobek, ince golge halkasi
-    rd = plastik('#E0322A', 0.22, 0.4)
-    pin = [(0.0, 0.62), (0.10, 0.60), (0.18, 0.54), (0.215, 0.45), (0.20, 0.36), (0.15, 0.26), (0.08, 0.14), (0.02, 0.03), (0.0, 0.0)]
-    lathe(pin, rd, (0.10, -0.05, zt), sub=1, segs=56)
-    cyl(0.085, 0.03, plastik('#FFFFFF', 0.3), (0.10, -0.05 - 0.195, zt + 0.45), axis='Y', bevel=0.012, segs=40)
-    torus(0.07, 0.012, plastik('#A0221B', 0.5), (0.10, -0.05, zt + 0.004), seg=40, rseg=8)
-    return (-0.08, 0.0, 0.30)
+    """Kurye agi (u232, bastan): masada egik duran sehir haritasi panosu. Cilali ceviz cerceve (ic kenarda pirinc fileto),
+    arkada katlanir ayak; krem kagit harita: beyaz sokak izgarasi, sari ana caddeler, kivrilan mavi nehir, yesil parklar.
+    Ortada turuncu "OP" igneli merkez, cevresinde renkli toplu igneler (cam bas, celik igne) ve hepsini birbirine baglayan
+    kirmizi ip: kuryelerin agi. Altta pirinc isim levhasi."""
+    TH = math.radians(-14.0)                                # pano arkaya yaslanir
+    W, H = 1.62, 1.18                                       # cerceve dis olcusu
+    ah = ahsap('#3A1C0C', '#7A4220', 0.32, 'X', 2.5, 0.6)
+    pr = metal('#D6AE5C', 0.22, 'X', 0.5)
+    yon = -0.022                                            # kagidin on yuzu
+    pinler = [(0.04, 0.02, '#E8731C', 0.062), (-0.52, 0.30, '#D7322B', 0.046), (0.50, 0.33, '#2F6FD6', 0.046),
+              (-0.46, -0.28, '#2E9A4A', 0.046), (0.46, -0.27, '#F2B23A', 0.046), (-0.06, 0.40, '#8E44C9', 0.042),
+              (0.08, -0.40, '#D7322B', 0.042)]
+
+    def pano():
+        ring_prism(yuvarlak_dikdortgen(W, H, 0.05, 6), yuvarlak_dikdortgen(W - 0.16, H - 0.16, 0.02, 6), 0.10, ah,
+                   loc=(0, 0.0, 0), bevel=0.012)
+        ring_prism(yuvarlak_dikdortgen(W - 0.16, H - 0.16, 0.02, 6), yuvarlak_dikdortgen(W - 0.19, H - 0.19, 0.012, 6), 0.03, pr,
+                   loc=(0, -0.03, 0), bevel=0.004)
+        duz(box((W - 0.15, 0.02, H - 0.15), kagit('#ECE3CC', 0.85), (0, yon + 0.01, 0), bevel=0.0))
+        box((W - 0.10, 0.03, H - 0.10), ahsap('#2E170C', '#5E3219', 0.6, 'X', 2.0, 0.1), (0, 0.035, 0), bevel=0.0)
+        hw, hh = (W - 0.15) / 2, (H - 0.15) / 2
+        bs = lambda renk: baski(renk, 0.85)
+
+        def serit(x0, z0, x1, z1, en, mat, kat):
+            L = math.hypot(x1 - x0, z1 - z0)
+            duz(box((L, 0.002, en), mat, ((x0 + x1) / 2, yon - 0.001 - kat * 0.0015, (z0 + z1) / 2),
+                    rot=(0, -math.atan2(z1 - z0, x1 - x0), 0), bevel=0.0))
+        # parklar
+        for x0, z0, x1, z1 in ((-0.70, 0.08, -0.34, 0.44), (0.20, -0.50, 0.52, -0.12), (0.56, 0.14, 0.70, 0.46)):
+            duz(box((x1 - x0, 0.002, z1 - z0), bs('#B5D69B'), ((x0 + x1) / 2, yon - 0.001, (z0 + z1) / 2), bevel=0.0))
+        # nehir: soldan saga kivrilan mavi serit
+        nh = [(-hw + 2 * hw * i / 48, -0.03 + 0.07 * math.sin(i / 48 * 2.6 * math.pi) + 0.03 * math.sin(i / 48 * 7.0))
+              for i in range(49)]                                                                  # u232: yumusak kivrim
+        ust_k = [(x, z + 0.035) for x, z in nh]                                                      # tek parca serit (ust ust
+        alt_k = [(x, z - 0.035) for x, z in nh][::-1]                                                # binen kutular cizgili gorunuyordu)
+        duz(prism(ust_k + alt_k, 0.002, bs('#8EC3E0'), loc=(0, yon - 0.0025, 0), bevel=0.0))
+        # sokak izgarasi (beyaz, ince) ve ana caddeler (sari)
+        for x in (-0.58, -0.40, -0.22, 0.22, 0.40, 0.58):
+            serit(x, -hh, x, hh, 0.022, bs('#FBF8F0'), 2)
+        for z in (-0.40, -0.24, 0.18, 0.34):
+            serit(-hw, z, hw, z, 0.022, bs('#FBF8F0'), 2)
+        serit(0.0, -hh, 0.0, hh, 0.042, bs('#F2C14E'), 3)
+        serit(-hw, 0.02, hw, 0.02, 0.042, bs('#F2C14E'), 3)
+        serit(-0.70, -0.52, 0.70, 0.50, 0.032, bs('#F2C14E'), 3)
+        # igneler: celik igne, cam bas, bas altinda pul
+        for x, z, renk, r in pinler:
+            cyl(0.007, 0.07, metal('#C9CED6', 0.25, None, 0.2), (x, yon - 0.035, z), axis='Y', bevel=0.0, segs=12)
+            cyl(r * 0.55, 0.012, plastik(renk, 0.3, 0.3), (x, yon - 0.072, z), axis='Y', bevel=0.004, segs=32)
+            sph(r, plastik(renk, 0.14, 0.6), (x, yon - 0.072 - r * 0.85, z))
+        # kirmizi ip: merkezden her igneye, disaridakiler de halka halinde
+        ip = kumas('#B3261E', 0.7)
+        cx, cz = pinler[0][0], pinler[0][1]
+        yy = yon - 0.045
+        for x, z, _, _ in pinler[1:]:
+            boru_yol([(cx, yy, cz), (x, yy, z)], 0.006, ip, segs=8)
+        halka = [1, 5, 2, 4, 6, 3]
+        for i in range(len(halka)):
+            p0, p1 = pinler[halka[i]], pinler[halka[(i + 1) % len(halka)]]
+            boru_yol([(p0[0], yy - 0.004, p0[1]), (p1[0], yy - 0.004, p1[1])], 0.0045, ip, segs=8)
+        # pirinc isim levhasi (alt cerceve)
+        box((0.36, 0.02, 0.06), pr, (0, -0.058, -H / 2 + 0.04), bevel=0.006)
+        y = yazi("OP", 0.042, baski('#3A2A12', 0.6), 0.0, 0.0, 0.0, 'CENTER', True, kalinlik=0.003)
+        y.location = (0.0, -0.069, -H / 2 + 0.04)
+        y.rotation_euler = (math.pi / 2, 0.0, 0.0)
+        for x in (-0.15, 0.15):
+            cyl(0.012, 0.01, metal('#B08A3C', 0.3, None, 0.4), (x, -0.069, -H / 2 + 0.04), axis='Y', bevel=0.003, segs=16)
+
+    z0 = -H / 2 * math.cos(TH)                              # pano alt kenari masada
+    altta((0.0, 0.0, 0.0), (TH, 0.0, 0.0), pano)
+    # arka katlanir ayak: panonun arkasindaki mentese -> masa
+    my, mz = 0.05 * math.cos(TH) - 0.22 * math.sin(TH), 0.05 * math.sin(TH) + 0.22 * math.cos(TH)
+    fy, fz = 0.56, -H / 2 * math.cos(TH) + 0.03
+    L = math.hypot(fy - my, fz - mz)
+    phi = math.atan2(fy - my, -(fz - mz))
+    box((0.12, 0.03, L), ah, (0.0, (my + fy) / 2, (mz + fz) / 2), rot=(phi, 0.0, 0.0), bevel=0.008)
+    box((0.10, 0.04, 0.05), pr, (0.0, my + 0.02, mz), bevel=0.006)                              # mentese
+    return (0.0, 0.0, 0.14)
 
 
 def ns_pazarlik_gucu():
@@ -1424,46 +1455,69 @@ def ns_deneyimli_yonetim():
 
 
 def ns_hazir_sistemler():
-    """Hazir sistemler: katlanir kilifli ayakli tablet. Kumlanmis aluminyum govde (pahli kenar), siyah cam on yuz, on kamera;
-    yanan ekranda isletme paneli: ust serit, solda altin disli simgeli kart, sagda yukselen dort yesil cubuk ve turuncu
-    cizgi grafik, altta uc anahtar (ikisi acik). Arkada ucgen katlanmis kilif (ayak)."""
-    al = metal('#AEB3BB', 0.32, 'X', 0.4)
-    W, H = 1.56, 1.08
-    duz(prism(yuvarlak_dikdortgen(W, H, 0.09, 6), 0.08, al, loc=(0, 0.0, 0), bevel=0.025, seg=4), 30.0)
-    duz(prism(yuvarlak_dikdortgen(W - 0.04, H - 0.04, 0.075, 6), 0.012, ekran('#050608'), loc=(0, -0.046, 0), bevel=0.004), 30.0)
-    sph(0.014, ekran('#0A1022'), (0, -0.054, H / 2 - 0.045), scale=(1, 0.4, 1))
-    ew, eh = W - 0.14, H - 0.14
-    yz = -0.053
+    """Hazir sistemler (u232, bastan; otomasyon): saat makinesi gibi kendi kendine donen disli takimi. Ceviz kaide uzerinde
+    dik duran mavi celik plaka (kosede pirinc vidalar); onde birbirine gecen uc pirinc disli (dis cember, kollar, gobek,
+    ortada kirmizi yakut tas), buyuk dislinin onunde celik pinyon, celik miller. Kaidenin onunde "OP" pirinc levha."""
+    br = metal('#D6AE5C', 0.20, None, 0.5)
+    brk = metal('#B08A3C', 0.30, None, 0.4)
+    celik = metal('#C9CED6', 0.22, None, 0.3)
+    plaka = metal('#2B3442', 0.34, 'X', 0.3)
+    ah = ahsap('#2E170C', '#6A3A1C', 0.32, 'X', 2.5, 0.65)
+    PW, PH = 1.84, 1.24
+    pcx = 0.03
+    rb((PW + 0.30, 0.80, 0.16), ah, (pcx, 0.06, -PH / 2 - 0.08), r=0.05)
+    rb((PW + 0.42, 0.94, 0.06), ah, (pcx, 0.06, -PH / 2 - 0.19), r=0.025)                     # alt basamak
+    duz(prism(yuvarlak_dikdortgen(PW, PH, 0.12, 6), 0.04, plaka, loc=(pcx, 0.12, 0.0), bevel=0.012), 30.0)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = pcx + sx * (PW / 2 - 0.10), sz * (PH / 2 - 0.10)
+            cyl(0.035, 0.02, br, (x, 0.095, z), axis='Y', bevel=0.006, segs=24)
+            box((0.05, 0.004, 0.008), brk, (x, 0.084, z), rot=(0, 0.6 * sx * sz, 0), bevel=0.0)
 
-    def ek(w, h, r, renk, x, z, kat=0, guc=None):
-        return duz(prism(yuvarlak_dikdortgen(w, h, max(r, 0.003), 3), 0.002, piksel(renk, guc), loc=(x, yz - kat * 0.002, z), bevel=0.0), 30.0)
+    def disli(cx, cz, R, n, don, y=0.0, mat=br, kol=5, kalin=0.05, yakut=True):
+        dp = [(px * math.cos(don) - pz * math.sin(don), px * math.sin(don) + pz * math.cos(don)) for px, pz in dislicark(R, R - 0.06, n)]
+        ri = R - 0.13
+        dp = [(cx + px, cz + pz) for px, pz in dp]
+        ic = [(cx + ri * math.cos(don + 2 * math.pi * i / len(dp)), cz + ri * math.sin(don + 2 * math.pi * i / len(dp)))
+              for i in range(len(dp))]
+        ring_prism(dp, ic, kalin, mat, loc=(0, y, 0), bevel=0.006)
+        rh = max(0.07, R * 0.20)
+        cyl(rh, kalin + 0.02, mat, (cx, y, cz), axis='Y', bevel=0.008, segs=40)
+        torus(rh * 0.72, 0.006, brk, (cx, y - kalin / 2 - 0.012, cz), axis='Y', seg=40, rseg=6)
+        for k in range(kol):
+            a = don + 2 * math.pi * k / kol
+            L = ri - rh + 0.02
+            rm = (ri + rh) / 2
+            box((L, kalin * 0.7, 0.05 + R * 0.04), mat, (cx + rm * math.cos(a), y, cz + rm * math.sin(a)), rot=(0, -a, 0), bevel=0.006)
+        cyl(0.03, 0.14, celik, (cx, 0.04, cz), axis='Y', bevel=0.004, segs=24)                      # mil (plakaya)
+        if yakut:
+            sph(0.026, mine('#B0222A', 0.08), (cx, y - kalin / 2 - 0.02, cz), scale=(1, 0.6, 1))
 
-    ek(ew, eh, 0.03, '#0E1624', 0.0, 0.0, 0, 0.9)
-    ek(ew, 0.10, 0.03, '#1B2638', 0.0, eh / 2 - 0.05, 1, 0.9)
-    ek(0.08, 0.04, 0.02, '#FF8A3D', -ew / 2 + 0.08, eh / 2 - 0.05, 2, 1.2)
-    for k in range(3):
-        ek(0.012, 0.012, 0.006, '#9FB0C8', ew / 2 - 0.06 - k * 0.03, eh / 2 - 0.05, 2)
-    ek(0.50, 0.52, 0.04, '#182235', -0.38, 0.04, 1, 0.9)                                          # disli karti
-    ring_prism(dislicark(0.17, 0.135, 8), daire(0.06, 32), 0.006, piksel('#F2B84A', 1.4), loc=(-0.38, yz - 0.006, 0.08), bevel=0.0)
-    ek(0.30, 0.03, 0.015, '#3C4A62', -0.38, -0.15, 2)
-    ek(0.22, 0.03, 0.015, '#2C3850', -0.38, -0.20, 2)
-    ek(0.72, 0.52, 0.04, '#182235', 0.30, 0.04, 1, 0.9)                                           # grafik karti
-    for k, h in enumerate((0.12, 0.20, 0.27, 0.36)):
-        ek(0.09, h, 0.012, '#3CCB5A', 0.06 + k * 0.16, -0.18 + h / 2, 2, 1.3)
-    cizgi = [(0.03, -0.02), (0.19, 0.06), (0.35, 0.03), (0.51, 0.14), (0.62, 0.20)]
-    for (x0, z0), (x1, z1) in zip(cizgi, cizgi[1:]):
-        L = math.hypot(x1 - x0, z1 - z0)
-        duz(box((L + 0.012, 0.002, 0.014), piksel('#FF8A3D', 1.4), ((x0 + x1) / 2, yz - 0.008, (z0 + z1) / 2),
-                rot=(0, -math.atan2(z1 - z0, x1 - x0), 0), bevel=0.0))
-    for k, acik in enumerate((True, True, False)):                                                # anahtarlar
-        x = -0.50 + k * 0.30
-        ek(0.16, 0.08, 0.04, '#3CCB5A' if acik else '#3C4A62', x, -0.36, 1, 1.0)
-        ek(0.06, 0.06, 0.03, '#F4F6FA', x + (0.04 if acik else -0.04), -0.36, 2, 1.0)
-    # kilif ayagi: arkada katlanmis ucgen (koyu deri)
-    kl = sumen_deri('#2A2C31', 0.55)
-    prism([(-0.70, 0.40), (0.70, 0.40), (0.70, -0.54), (-0.70, -0.54)], 0.03, kl, loc=(0, 0.06, 0), bevel=0.01)
-    prism([(-0.70, 0.0), (0.70, 0.0), (0.70, 0.60), (-0.70, 0.60)], 0.03, kl, loc=(0, 0.30, -0.80), rot=(math.radians(62), 0, 0), bevel=0.01)
-    return (0.22, 0.0, 0.28)
+    # birbirine gecen uc disli: bosluk karsisinda dis
+    R1, n1, c1 = 0.50, 24, (-0.28, -0.05)
+    R2, n2 = 0.34, 16
+    R3, n3 = 0.22, 11
+    a12 = math.radians(20)
+    a23 = a12 + math.pi + 3.5 * 2 * math.pi / n2 - 2 * math.pi       # orta dislinin bosluguna (yaklasik -81 derece)
+    d12, d23 = R1 + R2 - 0.065, R2 + R3 - 0.065
+    c2 = (c1[0] + d12 * math.cos(a12), c1[1] + d12 * math.sin(a12))
+    c3 = (c2[0] + d23 * math.cos(a23), c2[1] + d23 * math.sin(a23))
+    disli(c1[0], c1[1], R1, n1, a12 + math.pi / n1, kol=6, yakut=False)
+    disli(c2[0], c2[1], R2, n2, a12 + math.pi, kol=5)
+    d3 = a23 + math.pi
+    disli(c3[0], c3[1], R3, n3, d3 + 0.0, kol=4, kalin=0.045)
+    # ikinci (on) katta: buyuk dislinin milinde celik pinyon ve ona gecen kucuk pirinc disli
+    pdp = dislicark(0.15, 0.11, 8)
+    ring_prism([(c1[0] + x, c1[1] + z) for x, z in pdp], [(c1[0] + x, c1[1] + z) for x, z in daire(0.05, len(pdp))], 0.06, celik,
+               loc=(0, -0.09, 0), bevel=0.005)
+    cyl(0.05, 0.24, celik, (c1[0], -0.01, c1[1]), axis='Y', bevel=0.006, segs=32)                  # pinyon mili
+    sph(0.03, mine('#B0222A', 0.08), (c1[0], -0.13, c1[1]), scale=(1, 0.6, 1))
+    # pirinc levha (kaide onu)
+    box((0.42, 0.02, 0.09), br, (pcx, -0.35, -PH / 2 - 0.08), bevel=0.006)
+    t = yazi("OP", 0.06, baski('#3A2A12', 0.6), 0.0, 0.0, 0.0, 'CENTER', True, kalinlik=0.003)
+    t.location = (pcx, -0.362, -PH / 2 - 0.08)
+    t.rotation_euler = (math.pi / 2, 0.0, 0.0)
+    return (0.0, 0.0, 0.18)
 
 
 ROZETLER = {"dakik_odeyici": rz_dakik_odeyici, "erken_kus": rz_erken_kus, "kart_ustasi": rz_kart_ustasi,
