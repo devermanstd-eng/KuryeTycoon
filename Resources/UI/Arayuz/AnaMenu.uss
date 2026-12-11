@@ -800,3 +800,5 @@
     transition-property: color;
     transition-duration: 0.18s;
 }
+/* u225: kurulumdaki tabelanın logosu (sağ yan duvarda; zemin rengi, köşe yuvarlaklığı, boy ve perspektif koddan: AmgTabelaYerles) */
+.am-garaj-tabela-logo { align-items: center; justify-content: center; }
