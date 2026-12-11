@@ -6821,3 +6821,4 @@ SİMGE RENGİ	아이콘 색상
 ÖZEL RENK · SİMGE RENGİ	사용자 색상 · 아이콘 색상
 SİMGE	아이콘
 DESEN	무늬
+Yeni şirket bu yuvaya kaydedilir.	새 회사는 이 슬롯에 저장됩니다.

@@ -1,0 +1,102 @@
+/* ---------------------------------------------------------------- Ana menü > Ayarlar: atölye sahneli görünüm (UiAyarlarSahne.cs)
+   AnaMenu.uss'teki "gs" (cam + pirinç) kurallarına ek; yalnız Ayarlar ekranının sahneli köküne (gs-zemin + gs + ays) eklenir,
+   AnaMenu.uss / Kurye.uss / HudV2.uss'e dokunmaz. Görseller Resources/UI/Ayarlar/ (Blender: Tools/Blender/ayarlar_sahne.py);
+   yoksa bu dosya hiç yüklenmez ve Ayarlar eski cam panelle çizilir.
+   Düzen: sahne (garajın atölye köşesi) bütün ekranı kaplar ("cover", yeri koddan: AysOlcekle). Ayar içeriği duvardaki kara
+   tahtanın üstünde (ays-tahta; yeri yerlesim.json'dan, tuvalin içinde yüzdeyle); kontroller AnaMenu.uss'teki ".gs .gs-ayar"
+   görünümüyle aynen (koyu zemin, krem yazı, altın seçim). Sekme düğmeleri tezgâh çekmecelerindeki etiket levhalarının tam
+   üstünde (ays-etiket); seçili sekmenin nesnesine düşen ışık önceden render edilmiş yama (ays-vurgu), opaklığı geçişle.
+   Seçiciler ".gs Button.gs-dg" kurallarından güçlü olsun diye kökün iki sınıfıyla (".gs.ays") yazıldı. */
+
+.gs-zemin.gs.ays {
+    align-items: stretch;
+    background-color: rgb(12, 9, 7);
+}
+
+/* sahne (yer ve boy koddan) ve içindekiler (yüzdeyle) */
+.ays-tuval {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* seçili sekmenin nesnesine düşen ışık: sahnenin üstünde aynı yere oturan yama */
+.ays-vurgu {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.28s;
+}
+.ays-vurgu.ustunde { opacity: 0.45; }
+.ays-vurgu.secili,
+.ays-vurgu.secili.ustunde { opacity: 1; }
+
+/* nesnenin tıklanır alanı (görünmez) */
+.ays-sicak { position: absolute; }
+
+/* kara tahta: hafif perde (tebeşir izlerini yatıştırır, yazı okunur kalır) ve kaydırılan içerik */
+.ays-tahta {
+    position: absolute;
+    flex-direction: column;
+    overflow: hidden;
+}
+.ays-tahta-perde {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 12, 10, 0.30);
+}
+.ays-govde {
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding: 0 8px 8px 22px;
+}
+.gs.ays .ays-ayar { padding-right: 14px; padding-bottom: 10px; }
+.gs.ays .ays-ayar .bolum { margin-top: 14px; }
+
+/* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
+   Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
+.gs.ays Button.gs-dg.ays-etiket {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 3px;
+    border-color: rgba(214, 170, 96, 0);
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(226, 214, 190);
+    letter-spacing: 1.6px;
+    -unity-text-align: middle-center;
+}
+.gs.ays Button.gs-dg.ays-etiket:hover,
+.gs.ays Button.gs-dg.ays-etiket.ustunde {
+    background-color: rgba(255, 240, 222, 0.10);
+    border-color: rgba(255, 210, 128, 0.70);
+    color: rgb(255, 250, 238);
+    scale: 1 1;
+}
+.gs.ays Button.gs-dg.ays-etiket.secili,
+.gs.ays Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays Button.gs-dg.ays-etiket.secili.ustunde {
+    background-color: rgb(244, 160, 60);
+    border-color: rgb(255, 228, 168);
+    color: rgb(46, 24, 10);
+    scale: 1 1;
+}
+
+/* üst satır: geri düğmesi, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
+.ays-ust {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 14px 28px 0 28px;
+}
+.gs.ays .ays-baslik { font-size: 30px; }
+.gs.ays .ays-aciklama { margin-top: 2px; font-size: 12.5px; }

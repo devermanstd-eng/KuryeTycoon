@@ -6821,3 +6821,4 @@ SİMGE RENGİ	アイコンカラー
 ÖZEL RENK · SİMGE RENGİ	カスタムカラー · アイコンカラー
 SİMGE	アイコン
 DESEN	模様
+Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。

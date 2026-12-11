@@ -6821,3 +6821,4 @@ SİMGE RENGİ	图标颜色
 ÖZEL RENK · SİMGE RENGİ	自定义颜色 · 图标颜色
 SİMGE	图标
 DESEN	图案
+Yeni şirket bu yuvaya kaydedilir.	新公司将保存到此存档位。

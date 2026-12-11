@@ -6821,3 +6821,4 @@ SİMGE RENGİ	COLOR DEL ICONO
 ÖZEL RENK · SİMGE RENGİ	COLOR PERSONALIZADO · COLOR DEL ICONO
 SİMGE	ICONO
 DESEN	PATRÓN
+Yeni şirket bu yuvaya kaydedilir.	La nueva empresa se guarda en esta ranura.

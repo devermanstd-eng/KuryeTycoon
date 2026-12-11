@@ -191,6 +191,43 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: kara tahta, tezgâh, alet panoları):
+        /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
+        /// vurgu_dil / _sehir / _ses / _ekran / _grafik.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
+        /// (betik yazar). UiAyarlarSahne.cs gösterir; sahne.png yoksa Ayarlar eski cam panelle kurulur. Malzemeler ve yardımcılar
+        /// ana_menu_garaj.py ve kurulum_sahne.py'den. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesini üret")]
+        static void AyarlarSahnesi() => Calistir("ayarlar_sahne.py", null);
+
+        /// <summary>Ayarlar sahnesinin yalnız yerleşimi (RENDER YOK, birkaç saniye): hiçbir şey kurulmaz ve çizilmez;
+        /// Resources/UI/Ayarlar/yerlesim.json betikteki sabitlerden (kamera, tahta, tezgâh, nesne yerleri) yeniden hesaplanır
+        /// (KURYE_AYARLAR_SADECE=yerlesim; boy diskteki sahne.png'den). Sahnenin kendisi değiştiyse bu yetmez: tam üretim gerekir.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız yerleşim (render yok)")]
+        static void AyarlarSahnesiYerlesim()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "yerlesim" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>"Kayıtlı oyunlar" ekranının sahnesi (ana menü ve kurulumla aynı garajın bir köşesi: ahşap panoda üç klips pano =
+        /// üç kayıt yuvası): Tools/Blender/kayitlar_sahne.py → Resources/UI/Kayitlar/sahne.png (1920×1080), yuva başına
+        /// katman_yuva&lt;N&gt;_ana.png / katman_yuva&lt;N&gt;_ikincil.png (o yuvadaki kaydın şirket rengine boyanır) ve yerlesim.json
+        /// (betik yazar: kâğıtların ve bantların resimdeki yeri). UiKayitlarSahne.cs gösterir; sahne.png yoksa bugünkü cam kartlı
+        /// ekran. Malzemeler ana_menu_garaj.py / kurulum_sahne.py'den. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesini üret")]
+        static void KayitlarSahnesi() => Calistir("kayitlar_sahne.py", null);
+
+        /// <summary>Kayıtlar sahnesinin yalnız yerleşimi (RENDER YOK, saniyeler): sahne kurulmaz, hiçbir resim yeniden çizilmez;
+        /// Resources/UI/Kayitlar/yerlesim.json'un kâğıt / bant dikdörtgenleri ve güvenli alanı betikteki sabitlerden yeniden
+        /// hesaplanır, katmanlar dizisi ve bant ışıkları aynı kalır (KURYE_KAYITLAR_SADECE=yerlesim). Klips panoların yeri ya da
+        /// kamera değiştiyse bu yetmez: tam üretim gerekir.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesi: yalnız yerleşim (render yok)")]
+        static void KayitlarSahnesiYerlesim()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_SADECE", "yerlesim" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
         /// <summary>u202: ana menünün hareketli 3D sahnesi (AnaMenuKosu.cs) için yakın plan modeller: Tools/Blender/menu_kosu_modeller.py →
         /// Resources/MenuKosu/*.fbx (KuryeScooter, Bina_1..5, Bina_Park, Yol_A/B/Gecit, Araba_1..3, Donati_*) ve doku_*.png.
         /// FBX doğrudan Resources'tan yüklenir; prefab adımı yok. Modeller yoksa menü eski harita modelleriyle kurulur.</summary>

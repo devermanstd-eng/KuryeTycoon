@@ -6821,3 +6821,4 @@ SİMGE RENGİ	COLORE DELL'ICONA
 ÖZEL RENK · SİMGE RENGİ	COLORE PERSONALIZZATO · COLORE DELL'ICONA
 SİMGE	ICONA
 DESEN	MOTIVO
+Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.

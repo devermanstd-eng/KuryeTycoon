@@ -6821,3 +6821,4 @@ SİMGE RENGİ	ICON COLOR
 ÖZEL RENK · SİMGE RENGİ	CUSTOM COLOR · ICON COLOR
 SİMGE	ICON
 DESEN	PATTERN
+Yeni şirket bu yuvaya kaydedilir.	The new company is saved to this slot.
