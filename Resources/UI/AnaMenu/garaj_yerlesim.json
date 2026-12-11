@@ -1,0 +1,81 @@
+{
+  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: cantadaki basili armalar; arayuz son oyunun sirket harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (harf rengi ana renk x bu isik).",
+  "surum": 1,
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "hizaX": 0.5,
+  "hizaY": 0.35,
+  "katmanlar": [
+    {
+      "kod": "ana",
+      "renk": 0,
+      "x0": 0.18646,
+      "y0": 0.25926,
+      "x1": 0.91719,
+      "y1": 0.7463
+    },
+    {
+      "kod": "ikincil",
+      "renk": 1,
+      "x0": 0.15104,
+      "y0": 0.24722,
+      "x1": 0.91406,
+      "y1": 0.70093
+    }
+  ],
+  "floresan": {
+    "x0": 0.28594,
+    "y0": 0.0,
+    "x1": 0.68906,
+    "y1": 0.38056
+  },
+  "floresanTup": {
+    "x0": 0.41309,
+    "y0": 0.06305,
+    "x1": 0.56208,
+    "y1": 0.06978
+  },
+  "kapi": {
+    "x0": 0.61728,
+    "y0": 0.42469,
+    "x1": 0.82099,
+    "y1": 0.65514
+  },
+  "huzme": {
+    "x0": 0.30409,
+    "y0": 0.42469,
+    "x1": 0.82099,
+    "y1": 0.76498,
+    "ax": 0.71914,
+    "ay": 0.53992,
+    "bx": 0.56423,
+    "by": 0.82424,
+    "genislik": 0.09167
+  },
+  "armalar": [
+    {
+      "kod": "on",
+      "cx": 0.26878,
+      "cy": 0.66913,
+      "ux": 0.01131,
+      "uy": 0.00057,
+      "vx": 4e-05,
+      "vy": 0.02085,
+      "r": 0.4015,
+      "g": 0.3491,
+      "b": 0.2967
+    },
+    {
+      "kod": "yan",
+      "cx": 0.31199,
+      "cy": 0.67668,
+      "ux": 0.00321,
+      "uy": -0.0041,
+      "vx": -7e-05,
+      "vy": 0.0176,
+      "r": 0.6167,
+      "g": 0.5644,
+      "b": 0.512
+    }
+  ]
+}

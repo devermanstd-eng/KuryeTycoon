@@ -1,5 +1,5 @@
 {
-  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani.",
+  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. armalar: cantadaki basili armalar; arayuz sirketin harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; harf rengi bununla carpilir).",
   "surum": 2,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -18,15 +18,15 @@
       "x0": 0.06875,
       "y0": 0.20278,
       "x1": 0.55729,
-      "y1": 0.87963
+      "y1": 0.88056
     },
     {
       "kod": "ikincil",
       "renk": 1,
       "x0": 0.02292,
       "y0": 0.21481,
-      "x1": 0.55469,
-      "y1": 0.83704
+      "x1": 0.55052,
+      "y1": 0.82685
     }
   ],
   "etkilesimler": [
@@ -117,18 +117,18 @@
     {
       "kod": "dizustu",
       "tur": "anahtar",
-      "kare": 1,
-      "fps": 1.0,
+      "kare": 7,
+      "fps": 16.0,
       "tekrar": 1,
-      "ses": "tik",
-      "x0": 0.3749,
-      "y0": 0.50292,
-      "x1": 0.43685,
-      "y1": 0.58545,
-      "kx0": 0.36354,
-      "ky0": 0.48333,
-      "kx1": 0.44792,
-      "ky1": 0.60556,
+      "ses": "kapak",
+      "x0": 0.37559,
+      "y0": 0.50394,
+      "x1": 0.43616,
+      "y1": 0.58541,
+      "kx0": 0.37083,
+      "ky0": 0.49444,
+      "kx1": 0.44115,
+      "ky1": 0.59444,
       "ana": false,
       "ikincil": false,
       "cx": 0.0,
@@ -142,19 +142,45 @@
       "fps": 1.0,
       "tekrar": 1,
       "ses": "saat",
-      "x0": 0.52833,
-      "y0": 0.10449,
-      "x1": 0.58145,
-      "y1": 0.1995,
+      "x0": 0.52854,
+      "y0": 0.10465,
+      "x1": 0.5813,
+      "y1": 0.19914,
       "kx0": 0.5276,
-      "ky0": 0.10278,
+      "ky0": 0.1037,
       "kx1": 0.58229,
       "ky1": 0.20093,
       "ana": false,
       "ikincil": false,
-      "cx": 0.555,
-      "cy": 0.15146,
-      "r": 0.02168
+      "cx": 0.55488,
+      "cy": 0.15191,
+      "r": 0.02085
+    }
+  ],
+  "armalar": [
+    {
+      "kod": "on",
+      "cx": 0.48813,
+      "cy": 0.78123,
+      "ux": 0.01263,
+      "uy": 0.00288,
+      "vx": 6e-05,
+      "vy": 0.02554,
+      "r": 0.9461,
+      "g": 0.9322,
+      "b": 0.909
+    },
+    {
+      "kod": "yan",
+      "cx": 0.54161,
+      "cy": 0.79859,
+      "ux": 0.00529,
+      "uy": -0.00466,
+      "vx": -8e-05,
+      "vy": 0.02194,
+      "r": 0.3896,
+      "g": 0.3571,
+      "b": 0.32
     }
   ],
   "toz": {
