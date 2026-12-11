@@ -39,6 +39,9 @@ namespace KuryeTycoon
     /// ödül duvarıyla aynı garajın önceden render edilmiş kepenkli duvarıyla kurulur (amGaraj; kökte "am-garaj" sınıfı: panel,
     /// ipucu ve son oyun kartı kurulumdaki koyu sıcak cam ve pirinç kenarla). O zaman 3D sokak sahnesi (AnaMenuKosu) hiç kurulmaz,
     /// Kayıtlı oyunlar ve Ayarlar'ın arkasında garajın bulanık hâli (garaj_bulanik.png) olur. Garaj yoksa eski sokak görünümü.
+    /// Garajda ana menünün düzeni ayrı (UiAnaMenuSutun.cs, AnaMenu.uss "ag-"): koyu kutu panel yerine kutusuz ince sütun (altın
+    /// "Devam et" şirket rozetiyle, gruplu yazı düğmeleri), sol altta yapışkan not ipucu, sağ altta son oyun kartı, açılışta
+    /// sırayla belirme, klavyeyle gezinme. Düğmeler, işleri ve metinleri aynı; sokak düzeni (aşağıdaki eski kod) değişmedi.
     /// </summary>
     public partial class GameUI
     {
@@ -122,80 +125,75 @@ namespace KuryeTycoon
                 amArka.style.backgroundImage = new StyleBackground(arkaDoku);
                 U.Gecirgen(amMenu, "am-karart");
             }
-            kurSeritler.Add(U.Gecirgen(amMenu, "kurulum-serit"));
-            var orta = U.Gecirgen(amMenu, "anamenu-orta");
-            amLogoKap = amLogoResim = amLogoParilti = null;
-            if (logoDoku != null)
-            {
-                amLogoKap = U.Gecirgen(orta, "am-logo-kap");
-                amLogoParilti = U.Gecirgen(amLogoKap, "am-logo-parilti");
-                amLogoParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
-                amLogoResim = U.Gecirgen(amLogoKap, "am-logo");
-                amLogoResim.style.backgroundImage = new StyleBackground(logoDoku);
-            }
+            // Garajda yeni düzen (UiAnaMenuSutun.cs: kutusuz sütun, yapışkan not ipucu, son oyun kartı); yoksa eski sokak düzeni
+            Label isitYazi;
+            if (amGaraj) isitYazi = AgMenuKur(logoDoku);
             else
             {
-                U.Kalin(orta, "ORDER", "anamenu-logo-ust");     // dil:yok (oyunun adı)
-                U.Kalin(orta, "PLEASE!", "anamenu-logo");       // dil:yok
+                kurSeritler.Add(U.Gecirgen(amMenu, "kurulum-serit"));
+                var orta = U.Gecirgen(amMenu, "anamenu-orta");
+                amLogoKap = amLogoResim = amLogoParilti = null;
+                if (logoDoku != null)
+                {
+                    amLogoKap = U.Gecirgen(orta, "am-logo-kap");
+                    amLogoParilti = U.Gecirgen(amLogoKap, "am-logo-parilti");
+                    amLogoParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+                    amLogoResim = U.Gecirgen(amLogoKap, "am-logo");
+                    amLogoResim.style.backgroundImage = new StyleBackground(logoDoku);
+                }
+                else
+                {
+                    U.Kalin(orta, "ORDER", "anamenu-logo-ust");     // dil:yok (oyunun adı)
+                    U.Kalin(orta, "PLEASE!", "anamenu-logo");       // dil:yok
+                }
+                U.Yazi(orta, Dil.L("Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol."), "anamenu-slogan");
+                amHata = U.Yazi(orta, "", "kurulum-hata", "anamenu-hata");
+                var panel = U.El(orta, "am-panel");
+                U.Gecirgen(panel, "am-panel-cizgi");   // u196: panelin üst kenarında kısa altın çizgi (yalnız görsellerle görünür)
+                var liste = U.El(panel, "anamenu-liste");
+                // u196: düğmelerin sırası ve işleri aynı; görünüm cam temada GsDugme (AmDugme), düz görünümde eski "dg"
+                amDevamSerit = null;
+                amDevam = amCam ? AmDevamKur(liste)
+                                : KurVurguDugme(liste, Dil.L("Devam et"), "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
+                AmDugme(liste, Dil.L("Kayıtlar / Yeni oyun"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); });
+                amTecrube = AmDugme(liste, Dil.L("Tecrübe"), () =>
+                {
+                    if (!MasaTikSerbest()) return;
+                    panoAcik = true;
+                    panoSifirlaOnay = false;
+                });
+                // u189: ödül duvarı (Ustalık albümü; en son oynanan yuvanınki, tecrübe düğmesi gibi)
+                amOdul = AmDugme(liste, Dil.L("Ödül duvarı"), () => { if (MasaTikSerbest()) OdulDuvariAc(); });
+                AmDugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); });
+                AmDugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, true);
+                // u146: ilk açılışta (önbellek boş) bina modelleri menüdeyken hazırlanır: ilerleme menünün altında
+                isitYazi = U.Yazi(orta, "", "anamenu-isitma");
+                // u192: ipucu kartı (6 sn'de bir sıradaki; tıklayınca hemen, fare üstündeyken durur)
+                amIpucu = U.El(orta, "am-ipucu");
+                AmIpucuIcerikKur();
+
+                // Sol altta kısa sürüm ("2026-12-10 u191"; açıklaması hata raporunda), sağ altta son oyunun özeti
+                U.Yazi(amMenu, "Order Please · " + KisaSurum(DebugReport.CodeVersion), "anamenu-surum");   // dil:yok
+                amSon = U.Gecirgen(amMenu, "am-son");
+                amSonSerit = U.Gecirgen(amSon, "am-son-serit");
+                var sonYazilar = U.Gecirgen(amSon, "am-son-yazilar");
+                U.Kalin(sonYazilar, Dil.L("SON OYUN"), "am-son-etiket");
+                amSonAd = U.Kalin(sonYazilar, "", "am-son-ad");
+                amSonAlt = U.Yazi(sonYazilar, "", "am-son-alt");
+                amSonImza = null;
+                U.Goster(amSon, false);
             }
-            U.Yazi(orta, Dil.L("Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol."), "anamenu-slogan");
-            amHata = U.Yazi(orta, "", "kurulum-hata", "anamenu-hata");
-            var panel = U.El(orta, "am-panel");
-            U.Gecirgen(panel, "am-panel-cizgi");   // u196: panelin üst kenarında kısa altın çizgi (yalnız görsellerle görünür)
-            var liste = U.El(panel, "anamenu-liste");
-            // u196: düğmelerin sırası ve işleri aynı; görünüm cam temada GsDugme (AmDugme), düz görünümde eski "dg"
-            amDevamSerit = null;
-            amDevam = amCam ? AmDevamKur(liste)
-                            : KurVurguDugme(liste, Dil.L("Devam et"), "", AnaMenuDevam, false, "kurulum-dg", "anamenu-dg", "anamenu-devam");
-            AmDugme(liste, Dil.L("Kayıtlar / Yeni oyun"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Kayitlar); });
-            amTecrube = AmDugme(liste, Dil.L("Tecrübe"), () =>
-            {
-                if (!MasaTikSerbest()) return;
-                panoAcik = true;
-                panoSifirlaOnay = false;
-            });
-            // u189: ödül duvarı (Ustalık albümü; en son oynanan yuvanınki, tecrübe düğmesi gibi)
-            amOdul = AmDugme(liste, Dil.L("Ödül duvarı"), () => { if (MasaTikSerbest()) OdulDuvariAc(); });
-            AmDugme(liste, Dil.L("Ayarlar"), () => { if (MasaTikSerbest()) AnaEkranaGec(AnaEkran.Ayarlar); });
-            AmDugme(liste, Dil.L("Çıkış"), () => { if (MasaTikSerbest()) OyundanCik(); }, true);
             // u142: oyuncu menüdeyken şehir kurulumunun bir kısmı önceden: bina tasarımları karede ~3 ms okunur, çevre
             // modellerinin hesabı arka planda (AtolyeUretici.OnIsitAdim). "Devam et" ya da yeni oyunda açılış o kadar kısalır.
             bool onIsitBitti = false;
             amMenu.schedule.Execute(() => { if (!onIsitBitti) onIsitBitti = AtolyeUretici.OnIsitAdim(3.0); })
                   .StartingIn(300).Every(0).Until(() => onIsitBitti);
-            // u146: ilk açılışta (önbellek boş) bina modelleri menüdeyken hazırlanır: ilerleme menünün altında
-            var isitYazi = U.Yazi(orta, "", "anamenu-isitma");
+            // u146: ilk açılışta hazırlanan bina modellerinin ilerlemesi (yazı iki düzende de sütunun altında)
             amMenu.schedule.Execute(() =>
             {
                 bool sur = AtolyeUretici.IsitmaSuruyor && AtolyeUretici.IsitmaHesaplanan > 0;
                 U.Metin(isitYazi, sur ? Dil.F("İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)", AtolyeUretici.IsitmaIlerleme * 100f) : "");
             }).StartingIn(500).Every(250);
-            // u192: ipucu kartı (6 sn'de bir sıradaki; tıklayınca hemen, fare üstündeyken durur)
-            amIpucu = U.El(orta, "am-ipucu");
-            var ipBas = U.Gecirgen(amIpucu, "am-ipucu-bas");
-            U.Gecirgen(ipBas, "am-ipucu-nokta");
-            U.Kalin(ipBas, BuyukHarf(Dil.L("İpucu")), "am-ipucu-etiket");
-            amIpucuNo = U.Yazi(ipBas, "", "am-ipucu-no");
-            amIpucuYazi = U.Yazi(amIpucu, "", "am-ipucu-yazi");
-            amIpucuSure = U.Gecirgen(amIpucu, "am-ipucu-sure");   // u196: sıradaki ipucuna kalan süre (AnaMenuCanlandir)
-            amIpucuUst = false;
-            amIpucu.RegisterCallback<PointerEnterEvent>(_ => amIpucuUst = true);
-            amIpucu.RegisterCallback<PointerLeaveEvent>(_ => amIpucuUst = false);
-            amIpucu.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); AmIpucuGec(); });
-            amIpucuSira = Random.Range(0, AmIpuclari.Length);
-            AmIpucuYaz();
-
-            // Sol altta kısa sürüm ("2026-12-10 u191"; açıklaması hata raporunda), sağ altta son oyunun özeti
-            U.Yazi(amMenu, "Order Please · " + KisaSurum(DebugReport.CodeVersion), "anamenu-surum");   // dil:yok
-            amSon = U.Gecirgen(amMenu, "am-son");
-            amSonSerit = U.Gecirgen(amSon, "am-son-serit");
-            var sonYazilar = U.Gecirgen(amSon, "am-son-yazilar");
-            U.Kalin(sonYazilar, Dil.L("SON OYUN"), "am-son-etiket");
-            amSonAd = U.Kalin(sonYazilar, "", "am-son-ad");
-            amSonAlt = U.Yazi(sonYazilar, "", "am-son-alt");
-            amSonImza = null;
-            U.Goster(amSon, false);
-
             amMenu.RegisterCallback<GeometryChangedEvent>(_ => AmBoyutla());
             amMenu.schedule.Execute(AnaMenuCanlandir).Every(33);
 
@@ -527,6 +525,7 @@ namespace KuryeTycoon
             amCam = false;
             gsArkalar.Clear(); gsKarartlar.Clear(); gsKokler.Clear();
             am3B = false;
+            AgSifirla();    // garaj ana menüsünün düzeni (UiAnaMenuSutun.cs)
             AmgSifirla();   // amGaraj = false
         }
 
@@ -606,7 +605,7 @@ namespace KuryeTycoon
             if (anaEkran == AnaEkran.Menu)
             {
                 int slot = EnYeniYuva();
-                U.Goster(amDevam.d, slot >= 0);
+                U.Goster(agDevamKap ?? amDevam.d, slot >= 0);   // garajda düğme, arkasındaki ışıkla birlikte
                 if (slot >= 0)
                 {
                     var sd = slotSaves[slot];
@@ -621,9 +620,13 @@ namespace KuryeTycoon
                 // u98: tecrübe yuvaya bağlı; ana menüdeki düğme en son oynanan yuvanınkini açar (her yuvanınki Kayıtlar'da)
                 int ty = slot >= 0 ? slot : SaveSystem.Slot;
                 if (!panoAcik && !odulDuvariAcik) Tecrube.YuvayaGec(ty);
-                long puan = Tecrube.Veri.puan;
-                U.Metin(amTecrube, puan > 0 ? Dil.F("Tecrübe ({0} puan · {1}. yuva)", puan, Tecrube.Yuva + 1) : Dil.F("Tecrübe ({0}. yuva)", Tecrube.Yuva + 1));
-                if (amOdul != null) U.Metin(amOdul, OdulDuvariDugmeYazisi());
+                if (amGaraj) AgMenuYaz(slot);   // şirket rozeti, tecrübe ayrıntısı, ödül duvarı rozeti (UiAnaMenuSutun.cs)
+                else
+                {
+                    long puan = Tecrube.Veri.puan;
+                    U.Metin(amTecrube, puan > 0 ? Dil.F("Tecrübe ({0} puan · {1}. yuva)", puan, Tecrube.Yuva + 1) : Dil.F("Tecrübe ({0}. yuva)", Tecrube.Yuva + 1));
+                    if (amOdul != null) U.Metin(amOdul, OdulDuvariDugmeYazisi());
+                }
                 SonOyunYaz(slot);
             }
             else if (anaEkran == AnaEkran.Ayarlar && ay != null)
@@ -652,7 +655,9 @@ namespace KuryeTycoon
             if (imza == amSonImza || sd == null) return;
             amSonImza = imza;
             U.Metin(amSonAd, string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName);
-            U.Metin(amSonAlt, Dil.F("{0}. gün ({1}) · kasa {2}", sd.companyDay, KayitTarihi(sd), (sd.economy != null ? Ft(sd.economy.money) : "?")));
+            if (amSonAlt != null)
+                U.Metin(amSonAlt, Dil.F("{0}. gün ({1}) · kasa {2}", sd.companyDay, KayitTarihi(sd), (sd.economy != null ? Ft(sd.economy.money) : "?")));
+            else AgSonYaz(sd);   // garajda gün ve kasa ayrı satırlarda
             U.Zemin(amSonSerit, sd.primary.a > 0.01f ? sd.primary : new Color(1f, 0.77f, 0.25f));
         }
 
@@ -662,6 +667,23 @@ namespace KuryeTycoon
             if (string.IsNullOrEmpty(surum)) return "";
             int p = surum.IndexOf(" (", System.StringComparison.Ordinal);
             return p > 0 ? surum.Substring(0, p) : surum;
+        }
+
+        /// <summary>İpucu kartının içi (başlık, numara, yazı, süre çizgisi) ve olayları; amIpucu kurulmuş olmalı (iki düzende ortak).</summary>
+        void AmIpucuIcerikKur()
+        {
+            var ipBas = U.Gecirgen(amIpucu, "am-ipucu-bas");
+            U.Gecirgen(ipBas, "am-ipucu-nokta");
+            U.Kalin(ipBas, BuyukHarf(Dil.L("İpucu")), "am-ipucu-etiket");
+            amIpucuNo = U.Yazi(ipBas, "", "am-ipucu-no");
+            amIpucuYazi = U.Yazi(amIpucu, "", "am-ipucu-yazi");
+            amIpucuSure = U.Gecirgen(amIpucu, "am-ipucu-sure");   // u196: sıradaki ipucuna kalan süre (AnaMenuCanlandir)
+            amIpucuUst = false;
+            amIpucu.RegisterCallback<PointerEnterEvent>(_ => amIpucuUst = true);
+            amIpucu.RegisterCallback<PointerLeaveEvent>(_ => amIpucuUst = false);
+            amIpucu.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); AmIpucuGec(); });
+            amIpucuSira = Random.Range(0, AmIpuclari.Length);
+            AmIpucuYaz();
         }
 
         void AmIpucuYaz()
@@ -703,7 +725,7 @@ namespace KuryeTycoon
             {
                 var doku = AnaMenuGorselleri.Logo;
                 float oran = doku != null && doku.height > 0 ? (float)doku.width / doku.height : 2.2f;
-                float lh = Mathf.Clamp(h - 580f, 96f, 250f);
+                float lh = amGaraj ? Mathf.Clamp(h - AgBoyutla(w), 96f, 240f) : Mathf.Clamp(h - 580f, 96f, 250f);
                 float lw = Mathf.Min(lh * oran, w * 0.9f);
                 lh = lw / oran;
                 if (Mathf.Abs(amLogoKap.resolvedStyle.height - lh) > 1f || Mathf.Abs(amLogoKap.resolvedStyle.width - lw) > 1f)
@@ -712,6 +734,7 @@ namespace KuryeTycoon
                     amLogoKap.style.height = lh;
                 }
             }
+            else if (amGaraj) AgBoyutla(w);
             amSonDar = w < 1080f;   // ortadaki panelle çakışmasın (görünürlük SonOyunYaz'da)
         }
 
@@ -720,7 +743,7 @@ namespace KuryeTycoon
         {
             if (amMenu == null || anaEkran != AnaEkran.Menu) return;
             float t = Time.realtimeSinceStartup;
-            if (amGaraj) AmgCanlandir(t);   // UiAnaMenuGaraj.cs
+            if (amGaraj) { AmgCanlandir(t); AgCanlandir(t); }   // UiAnaMenuGaraj.cs, UiAnaMenuSutun.cs
             if (amArka != null)
             {
                 float z = 1.012f + 0.038f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 50f)));
