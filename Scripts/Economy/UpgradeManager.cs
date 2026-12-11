@@ -98,7 +98,9 @@ namespace KuryeTycoon
                 //  • 80 Green Hill → West Harbour. 60'ın beklemesi = Green Hill'in açılması (60 alındıktan 8–10 gün sonra) + 14 000 €
                 //    birikim (8–12 gün): cezasız bile 17–22 gün. 100 ve üstü Green Hill'de kaldı (bölgeyi paket de açtırsın).
                 //  • 32: 1,4 → 1,8 M. 32, Industry & Campus açılınca (17. gün) hemen alınıyordu; 22'ye 13.–14. günde varılıyordu: 3–6 gün.
-                costs = new[] { 80000, 200000, 1000000, 1800000, 2200000, 3200000, 5600000, 9000000, 14000000, 24000000, 40000000 },
+                // 11.12 (u233, u220 testi): 100: 9 → 7 M. 80 paketinden sonra Green Hill (7 000 €) + 100 (22 500 €) + ofis ~31 000 €
+                //  birikiyordu, botun günlük kârı 1,5–3 bin €: 80 hesap 13–33 gün dolu kaldı, Green Hill 61. ve 73. güne kaydı.
+                costs = new[] { 80000, 200000, 1000000, 1800000, 2200000, 3200000, 5600000, 7000000, 14000000, 24000000, 40000000 },
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
                 levelNames = new[] { Dil.L("Başlangıç"), Dil.L("Büyüme"), Dil.L("Profesyonel"), Dil.L("Bölgesel"), Dil.L("Şehir"), Dil.L("Metropol"), Dil.L("Kurumsal"), Dil.L("Kurumsal+"),
                                      Dil.L("Büyük şehir"), Dil.L("Büyük şehir+"), Dil.L("Bölge lideri"), Dil.L("Pazar lideri") },

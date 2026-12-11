@@ -9,7 +9,7 @@ namespace KuryeTycoon
     /// batmadan görünce (hangisi önce gelirse) "Kazandın!" kartı; oyun sürer, istenirse satışla döngü kapatılır.
     ///  • Kuruluş borcu: 6 haftalık fatura (vergi dairesi dahil) ödendi.
     ///  • Büyük Denetim (u184): borçtan 14 gün sonra gelen, son haftanın kazancına göre büyük fatura ödendi.
-    ///  • Şehrin lideri: geçen haftanın teslimatlarına göre pazar payı %70 (rakipler %55'ten sonra sertleşir; satın alma yardım eder).
+    ///  • Şehrin lideri: geçen haftanın teslimatlarına göre pazar payı %70 (rakipler %52'den sonra sertleşir; satın alma yardım eder).
     ///  • Bütün şehir: 5 bölgenin hepsi açık.
     ///  • Rakip satın al: en az bir rakip platform satın alındı (60. günden sonra teklif gelir).
     ///  • Büyük filo: 60 kurye.
