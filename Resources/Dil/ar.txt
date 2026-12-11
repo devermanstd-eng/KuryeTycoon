@@ -6781,3 +6781,5 @@ Al · {0} puan	شراء · {0} نقطة
 Yükselt · {0} puan	تطوير · {0} نقطة
 Elinde: {0} puan	لديك: {0} نقطة
 {0} puan daha gerekli	تحتاج {0} نقطة إضافية
+Ana menüde gerçek hava durumu	الطقس الحقيقي في القائمة الرئيسية
+Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir.	عند التفعيل، يُعرف عبر الإنترنت ما إذا كانت تمطر بناءً على موقعك التقريبي (عنوان IP) (ipapi.co وopen-meteo.com). عند الإيقاف لا يظهر مطر في القائمة الرئيسية؛ ويبقى الضوء متغيرًا حسب الوقت.

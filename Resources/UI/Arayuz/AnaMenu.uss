@@ -1123,3 +1123,32 @@
 }
 /* u225: kurulumdaki tabelanın logosu (sağ yan duvarda; zemin rengi, köşe yuvarlaklığı, boy ve perspektif koddan: AmgTabelaYerles) */
 .am-garaj-tabela-logo { align-items: center; justify-content: center; }
+
+/* u227: gerçek zamanlı ışık (UiAnaMenuGaraj.cs > AmgIsik*): gün dönemi / yağmur yamaları tabanın (garaj.png) üstünde, şirket
+   katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar
+   (yer ve saydamlık koddan, her kare). */
+.am-garaj-isik { position: absolute; overflow: hidden; }
+.am-garaj-isik-yama {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.am-garaj-yagmur { position: absolute; overflow: hidden; }
+.am-garaj-yagmur-cizgi {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1.5px;
+    height: 30px;
+    border-radius: 1px;
+    background-color: rgba(214, 224, 238, 0.55);
+}
+.am-garaj-yagmur-damla {
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgba(226, 236, 248, 0.85);
+    opacity: 0;
+}

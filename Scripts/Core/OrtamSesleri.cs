@@ -52,8 +52,19 @@ namespace KuryeTycoon
         float sonrakiKus;
         readonly System.Random r = new System.Random();
 
+        // u227: ana menüde (garaj) yağmur görünürken yağmur sesi: UiAnaMenuGaraj her ~33 ms seviyeyi (0–1) bildirir; yarım saniye
+        // bildirim gelmezse (menü kapandı, başka ekran) ses kısılır.
+        static float anaMenuYagmur, anaMenuYagmurZaman = -10f;
+
+        /// <summary>u227: ana menüdeki yağmurun görünürlüğü (0–1); yağmur sesi buna göre (Ayarlar > Ses > Şehir ve hava sesleri).</summary>
+        public static void AnaMenuYagmur(float seviye)
+        {
+            anaMenuYagmur = Mathf.Clamp01(seviye);
+            anaMenuYagmurZaman = Time.realtimeSinceStartup;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { I = null; acikOnbellek = -1; seviyeOnbellek = -1f; }
+        static void OyunBasi() { I = null; acikOnbellek = -1; seviyeOnbellek = -1f; anaMenuYagmur = 0f; anaMenuYagmurZaman = -10f; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -124,6 +135,11 @@ namespace KuryeTycoon
             float genel = oyunda ? Seviye : 0f;
 
             var hedef = new float[4];
+            if (!oyunda && Acik && anaMenuYagmur > 0f && Time.realtimeSinceStartup - anaMenuYagmurZaman < 0.5f)
+            {
+                genel = Seviye;   // u227: ana menüde yağmur (yalnız yağmur katmanı, kısık)
+                hedef[Yagmur] = 0.3f * anaMenuYagmur;
+            }
             if (oyunda)
             {
                 float saat = (clk.TotalMinutes % 1440f) / 60f;

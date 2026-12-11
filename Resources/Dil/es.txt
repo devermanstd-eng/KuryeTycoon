@@ -6781,3 +6781,5 @@ Al · {0} puan	Comprar · {0} puntos
 Yükselt · {0} puan	Mejorar · {0} puntos
 Elinde: {0} puan	Tienes: {0} puntos
 {0} puan daha gerekli	Faltan {0} puntos
+Ana menüde gerçek hava durumu	Clima real en el menú principal
+Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir.	Si está activado, se consulta en línea si está lloviendo según tu ubicación aproximada (dirección IP) (ipapi.co, open-meteo.com). Si está desactivado, no se muestra lluvia en el menú principal; la luz sigue cambiando según la hora.
