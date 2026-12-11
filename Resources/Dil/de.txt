@@ -6774,3 +6774,10 @@ Saati kur	Uhr aufziehen
 Tahmini varış	Voraussichtliche Ankunft
 Müşteri	Kunde
 {0} dk	{0} Min.
+Rozet	Abzeichen
+Marka geliştirmesi	Markenverbesserung
+KURYE	KURIER
+Al · {0} puan	Kaufen · {0} Punkte
+Yükselt · {0} puan	Verbessern · {0} Punkte
+Elinde: {0} puan	Du hast: {0} Punkte
+{0} puan daha gerekli	Noch {0} Punkte nötig

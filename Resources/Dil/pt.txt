@@ -6774,3 +6774,10 @@ Saati kur	Dar corda no relógio
 Tahmini varış	Chegada prevista
 Müşteri	Cliente
 {0} dk	{0} min
+Rozet	Emblema
+Marka geliştirmesi	Melhoria de marca
+KURYE	ENTREGADOR
+Al · {0} puan	Comprar · {0} pontos
+Yükselt · {0} puan	Melhorar · {0} pontos
+Elinde: {0} puan	Você tem: {0} pontos
+{0} puan daha gerekli	Faltam {0} pontos

@@ -164,7 +164,7 @@ namespace KuryeTycoon
                 // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
                 var ke = Event.current;
                 if (odulDuvariAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { OdulDuvariKapat(); ke.Use(); }   // u189
-                else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
+                else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { PanoEsc(); ke.Use(); }   // u214: önce rozet odağı
                 else if (ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape && AnaMenuEscGeri()) ke.Use();   // u97: UiAnaMenu.cs
                 return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
             }

@@ -374,3 +374,126 @@
 .pano-perde.rk-tema-fildisi .rk-kutu .rk-levha-sayi { color: rgb(110, 62, 40); }
 .pano-perde.rk-tema-fildisi .rk-kutu .rk-pip { background-color: rgba(8, 28, 34, 0.85); border-color: rgba(240, 190, 156, 0.85); }
 .pano-perde.rk-tema-fildisi .rk-kutu .rk-pip.dolu { background-color: rgb(240, 180, 140); border-color: rgb(130, 80, 56); }
+
+/* ---------------------------------------------------------------- u214: odak görünümü
+   Rozete ya da marka geliştirmesine tıklayınca (UiRozetPanosu.cs > RkOdakAc): sahnenin bütün katmanları (.rk-sahne-kok)
+   hafifçe yakınlaşır, üstüne sahnenin bulanık kopyası biner (.rk-odak-bulanik), perde kararır ve kenarları gölgelenir; nesne
+   yuvasından kalkıp ortaya büyüyerek uçar (.rk-odak-nesne: translate / scale geçişi, değerleri koddan), yanında ayrıntı kartı
+   belirir. "rk-anlik": başlangıç değerleri geçişsiz yazılsın diye bir kare boyunca geçiş yok. Yakınlaşma (1.05) ve uçuş
+   süresi (0.46 s) kodda da var (RkOdakYakinlik, RkOdakSure). */
+.rk-sahne-kok {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
+    transition-property: scale;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-in-out-sine;
+}
+.pano-perde.rk-odak-acik .rk-sahne-kok { scale: 1.05 1.05; }
+.rk-odak-bulanik {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.45s;
+}
+.pano-perde.rk-odak-acik .rk-odak-bulanik { opacity: 0.8; }
+.rk-yuva.rk-odak-kaynak { opacity: 0; }   /* nesne yuvasından kalktı */
+
+.rk-odak {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.rk-odak-perde {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 5, 3, 0);
+    transition-property: background-color;
+    transition-duration: 0.45s;
+}
+.rk-odak.acik .rk-odak-perde { background-color: rgba(8, 5, 3, 0.5); }
+.rk-odak-kenar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.45s;
+}
+.rk-odak.acik .rk-odak-kenar { opacity: 1; }
+.rk-odak-isik {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.rk-odak-nesne {
+    position: absolute;
+    transition-property: translate, scale, opacity;
+    transition-duration: 0.46s;
+    transition-timing-function: ease-in-out-cubic;
+}
+.rk-odak.acik .rk-odak-nesne { transition-timing-function: ease-out-back; }
+.rk-odak-yuzer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.rk-odak-resim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.rk-odak-parlak { opacity: 0; }
+/* henüz alınmamış: tam renk ama hafif soluk (yuvadaki siluetin aksine ne aldığını görürsün) */
+.rk-odak-nesne.kilitli .rk-odak-resim { -unity-background-image-tint-color: rgb(222, 210, 198); }
+.rk-odak-panel {
+    position: absolute;
+    translate: 28px -50%;
+    opacity: 0;
+    padding: 18px 22px 18px 22px;
+    background-color: rgba(16, 10, 8, 0.95);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.7);
+    border-radius: 14px;
+    transition-property: opacity, translate;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-cubic;
+}
+.rk-odak.acik .rk-odak-panel { opacity: 1; translate: 0 -50%; transition-delay: 0.12s; }
+.rk-odak.rk-anlik,
+.rk-odak.rk-anlik * { transition-duration: 0s; transition-delay: 0s; }
+.pano-perde .rk-odak .rk-odak-tur { font-size: 12.5px; color: rgb(214, 178, 110); letter-spacing: 1.2px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-ad { font-size: 30px; color: rgb(252, 242, 224); white-space: normal; margin-top: 2px; }
+.pano-perde .rk-odak .rk-odak-alt { font-size: 14px; color: rgb(204, 186, 158); white-space: normal; margin-top: 4px; }
+.rk-odak-pipler { flex-direction: row; margin-top: 10px; }
+.rk-odak-pipler .rk-pip { width: 14px; height: 14px; border-radius: 7px; margin: 0 4px 0 0; }
+.rk-odak-cizgi { height: 1px; background-color: rgba(214, 178, 110, 0.3); margin: 14px 0 14px 0; }
+.pano-perde .rk-odak .rk-odak-etki { font-size: 17px; color: rgb(236, 226, 210); white-space: normal; }
+.rk-odak-bedel { flex-direction: row; align-items: center; }
+.pano-perde .rk-odak .rk-odak-bedel-yazi { font-size: 21px; color: rgb(255, 214, 120); margin-left: 6px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-elinde { font-size: 13px; color: rgb(196, 178, 150); margin-left: auto; padding-left: 12px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-eksik { font-size: 13.5px; margin-top: 6px; white-space: normal; }
+.pano-perde .rk-odak .rk-odak-durum { font-size: 19px; }
+.rk-odak-dugmeler { flex-direction: row; margin-top: 18px; }
+.rk-odak-dugmeler Button.dg.masa-dg { margin: 0 10px 0 0; }
+.rk-odak-dugmeler Button.dg.masa-dg.rk-odak-al { flex-grow: 1; }

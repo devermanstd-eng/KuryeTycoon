@@ -6774,3 +6774,10 @@ Saati kur	Wind the clock
 Tahmini varış	Estimated arrival
 Müşteri	Customer
 {0} dk	{0} min
+Rozet	Badge
+Marka geliştirmesi	Brand upgrade
+KURYE	COURIER
+Al · {0} puan	Buy · {0} points
+Yükselt · {0} puan	Upgrade · {0} points
+Elinde: {0} puan	You have: {0} points
+{0} puan daha gerekli	{0} more points needed

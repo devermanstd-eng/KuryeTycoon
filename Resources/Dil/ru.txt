@@ -6774,3 +6774,10 @@ Saati kur	Завести часы
 Tahmini varış	Ожидаемое прибытие
 Müşteri	Клиент
 {0} dk	{0} мин
+Rozet	Значок
+Marka geliştirmesi	Улучшение бренда
+KURYE	КУРЬЕР
+Al · {0} puan	Купить · {0} очк.
+Yükselt · {0} puan	Улучшить · {0} очк.
+Elinde: {0} puan	У тебя: {0} очк.
+{0} puan daha gerekli	Не хватает {0} очк.

@@ -6774,3 +6774,10 @@ Saati kur	给时钟上弦
 Tahmini varış	预计到达
 Müşteri	顾客
 {0} dk	{0}分钟
+Rozet	徽章
+Marka geliştirmesi	品牌升级
+KURYE	骑手
+Al · {0} puan	购买 · {0} 点
+Yükselt · {0} puan	升级 · {0} 点
+Elinde: {0} puan	持有：{0} 点
+{0} puan daha gerekli	还差 {0} 点

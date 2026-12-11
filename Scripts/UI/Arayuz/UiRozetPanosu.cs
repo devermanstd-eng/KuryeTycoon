@@ -141,8 +141,14 @@ namespace KuryeTycoon
     /// bir kutu durur (Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu): açık kapakta pirinç levha, bordo kadife tepside
     /// yuvalara oturmuş emaye kurye rozetleri, altta açık çekmecede marka geliştirmeleri (seviye pip'leriyle). Alınmamışlar karanlık
     /// siluet, altında pirinç plakada bedel; alınmışlar renkli; puanı yetenler hafif parlar. Üstüne gelince koyu, ince çerçeveli
-    /// bilgi kutusu (ad, tür / seviye, etki, bedel ya da durum), tıklayınca alınır. Yerleşim yerlesim.json'da (Blender betiğiyle ortak).
+    /// bilgi kutusu (ad, tür / seviye, etki, bedel ya da durum), tıklayınca odak görünümü (u214; eskiden tıklayınca alınırdı).
+    /// Yerleşim yerlesim.json'da (Blender betiğiyle ortak).
     /// u210: masa hep canlı (kahvenin buharı ve parıltısı, telefondaki grafiğin nabzı: RkCanliKur).
+    /// u214: rozete ya da marka geliştirmesine tıklayınca odak görünümü (ödül duvarındaki gibi): nesne yuvasından kalkıp ekranın
+    /// ortasına büyüyerek gelir (Blender'ın büyük yakın çekimi, &lt;ad&gt;_buyuk.png; parlama karesiyle harmanlanır, yavaşça
+    /// süzülür), arkada sahne kararır, hafif yakınlaşır ve bulanıklaşır; yanında ayrıntı kartı (tür, ad, seviye, etki, bedel,
+    /// elindeki puan) ve satın alma düğmesi (eski tıkla-al mantığı: Tecrube.RozetAl / PerkAl). Kapat düğmesi, boşluğa tıklama
+    /// ya da Esc (GameUI.OnGUI > PanoEsc) nesneyi yuvasına geri uçurur. Satın alınca pano yeniden kurulur, odak açık kalır.
     /// PNG'ler yoksa kutu düz şekillerle çizilir (".yedek"). Sağda "Nasıl çalışır?" kartı ve sayılar, altta "Puanları geri al"
     /// (iki tıkla) ve "Şirketi kurmaya geç". İflastan sonra kurulum ekranı panoyu kendiliğinden açar (Tecrube.PanoyuAc).
     /// Kurulum belgesinde (UiKurulum.cs) durur; görünüm Kurye.uss ("pano-" sınıfları) ve RozetKutusu.uss ("rk-" sınıfları).
@@ -150,6 +156,31 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         bool panoAcik, panoSifirlaOnay;
+
+        /// <summary>u214: odak görünümü için bir yuvanın bilgisi (PanoKur her kurulumda doldurur).</summary>
+        sealed class RkKayit
+        {
+            public string kod, doku, ad, tur, etki;
+            public long bedel;
+            public bool rozet, alindi, alinir;
+            public int seviye, maks;
+            public Icons.Kind simge;
+            public Func<bool> al;
+            public VisualElement yuva;
+        }
+
+        readonly Dictionary<string, RkKayit> rkKayitlar = new Dictionary<string, RkKayit>();
+        /// <summary>u214: açık odağın kaydı (null: kapalı); pano yeniden kurulunca (satın alma) odak aynı nesneyle yeniden açılır.</summary>
+        string rkOdakKod;
+        bool rkOdakKapaniyor, rkOdakAlindiAnim;
+        float rkOdakAcilis, rkOdakKapanis, rkOdakParlamaAn = -10f;
+        Vector2 rkZoomMerkez;
+        VisualElement rkSahneKok, rkOdak, rkOdakPerde, rkOdakBulanik, rkOdakIsik, rkOdakNesne, rkOdakYuzer, rkOdakResim, rkOdakParlak, rkOdakPanel;
+        IVisualElementScheduledItem rkOdakIs;
+        /// <summary>Odakta arkadaki sahnenin yakınlaşması (RozetKutusu.uss > .rk-odak-acik .rk-sahne-kok ile aynı).</summary>
+        const float RkOdakYakinlik = 1.05f;
+        /// <summary>Uçuş süresi (ms; RozetKutusu.uss > .rk-odak-nesne transition ile aynı).</summary>
+        const int RkOdakSure = 460;
         VisualElement panoPerde, panoIpucu, kurTecrube;
         Label panoIpucuAd, panoIpucuTur, panoIpucuEtki, panoIpucuBedel, kurTecrubePuan, kurTecrubeOzet, kurTecrubeMarka;
         string panoImza = "";
@@ -161,14 +192,21 @@ namespace KuryeTycoon
         /// <summary>Kutunun tasarım genişliği (px); yüksekliği resmin oranından. Alan küçükse ölçeklenir.</summary>
         const float RkGenislik = 1200f;
         static StyleSheet rkStil;
-        static Texture2D rkParilti, rkYumusak;
+        static Texture2D rkParilti, rkYumusak, rkKenar;
+        static RenderTexture rkBulanikRT;
+        static Texture rkBulanikKaynak;
         static readonly Dictionary<string, Texture2D> rkDokular = new Dictionary<string, Texture2D>();
         static bool rkEksikYazildi;
         static RkYazilar rkYaziTablo;
         static bool rkYaziArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void RkDokuSifirla() { rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkTutam = null; rkYaziTablo = null; rkYaziArandi = false; }
+        static void RkDokuSifirla()
+        {
+            rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkTutam = null; rkYaziTablo = null; rkYaziArandi = false;
+            rkKenar = null; rkBulanikKaynak = null;
+            if (rkBulanikRT != null) { rkBulanikRT.Release(); rkBulanikRT = null; }
+        }
 
         /// <summary>Kutu temaları (Tools/Blender/rozet_kutusu.py > TEMALAR ile aynı adlar).</summary>
         static readonly string[] RkTemalar = { "klasik", "lacivert", "zumrut", "deri", "kurye", "bordo", "fildisi" };   // dil:yok
@@ -237,6 +275,7 @@ namespace KuryeTycoon
                 panoImza = "";
             }
             U.Goster(panoPerde, panoAcik);
+            if (!panoAcik && rkOdakKod != null) RkOdakSifirla();   // u214: pano kapandı (Esc, Geri, kurulum): odak da kapanır
             if (rkCanliIs != null && rkCanliDurdu == panoAcik)   // u210: buhar yalnız pano açıkken döner
             {
                 rkCanliDurdu = !panoAcik;
@@ -273,6 +312,10 @@ namespace KuryeTycoon
             rkCanliIs?.Pause();   // u210: eski katmanın kare işi (katman aşağıda Clear ile gider)
             rkCanliIs = null;
             rkCanliDurdu = false;
+            rkOdakIs?.Pause();    // u214: odak katmanı da yeniden kurulur (açıksa sonda yeniden açılır)
+            rkOdakIs = null;
+            rkOdak = null;
+            rkKayitlar.Clear();
             panoPerde.Clear();
             if (rkStil == null) rkStil = Resources.Load<StyleSheet>("UI/Arayuz/RozetKutusu");
             if (rkStil != null && !panoPerde.styleSheets.Contains(rkStil)) panoPerde.styleSheets.Add(rkStil);
@@ -292,13 +335,21 @@ namespace KuryeTycoon
             foreach (var t in RkTemalar) panoPerde.EnableInClassList("rk-tema-" + t, t == tema);
             VisualElement sahneEl = null, yazilarEl = null, canliEl = null;
             float canliGen = 0f;
+            rkSahneKok = null;
+            rkOdakBulanik = null;
             if (sahneli)
             {
-                sahneEl = U.Gecirgen(panoPerde, "rk-sahne");
+                // u214: sahnenin bütün katmanları tek kökte: odak görünümünde birlikte yakınlaşır (RkOdakAc)
+                rkSahneKok = U.Gecirgen(panoPerde, "rk-sahne-kok");
+                sahneEl = U.Gecirgen(rkSahneKok, "rk-sahne");
                 sahneEl.style.backgroundImage = new StyleBackground(sahneDoku);
-                yazilarEl = RkYazilariKur(panoPerde);   // u199: telefon, fatura ve fişteki yazılar oyunun diliyle (sahnenin hemen üstünde)
-                canliEl = RkCanliKur(panoPerde, yer.sahne, out canliGen);   // u210: kahvenin buharı, telefondaki grafiğin nabzı
-                rkKutu = U.Gecirgen(panoPerde, "rk-kutu");
+                yazilarEl = RkYazilariKur(rkSahneKok);   // u199: telefon, fatura ve fişteki yazılar oyunun diliyle (sahnenin hemen üstünde)
+                canliEl = RkCanliKur(rkSahneKok, yer.sahne, out canliGen);   // u210: kahvenin buharı, telefondaki grafiğin nabzı
+                rkKutu = U.Gecirgen(rkSahneKok, "rk-kutu");
+                // u214: odakta sahnenin üstüne binen bulanık kopyası (küçültülüp büyütülmüş sahne.png): arka plan "odak dışı" görünür
+                rkOdakBulanik = U.Gecirgen(rkSahneKok, "rk-odak-bulanik");
+                var bt = RkBulanik(sahneDoku);
+                if (bt != null) rkOdakBulanik.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(bt));
             }
 
             // Üst: başlık ve harcanabilir puan
@@ -339,7 +390,12 @@ namespace KuryeTycoon
                 var yEl = yazilarEl;
                 var cEl = canliEl;
                 float cGen = canliGen;
-                sEl.RegisterCallback<GeometryChangedEvent>(_ => RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay, yEl, cEl, cGen));
+                var bEl = rkOdakBulanik;
+                sEl.RegisterCallback<GeometryChangedEvent>(_ =>
+                {
+                    RkSahneOlcekle(sEl, kutuEl, yer.sahne, sDoku.width, sDoku.height, kg, ky2, ustPay, yEl, cEl, cGen);
+                    RkBulanikEsle(sEl, bEl);
+                });
             }
             else alan.RegisterCallback<GeometryChangedEvent>(_ => RkOlcekle(alan, kutuEl, kg, ky2));
             kutuEl.schedule.Execute(() => kutuEl.ToggleInClassList("nabiz")).Every(900);
@@ -382,9 +438,12 @@ namespace KuryeTycoon
                 bool alinir = !alindi && v.puan >= bedel;
                 var n = yer.Rozet(i);
                 var rr = r;
-                RkYuva(kutuEl, "rozet_" + n.kod, RozetSimgeleri[i % RozetSimgeleri.Length], Tecrube.RozetAdlari[i],
-                       Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."), Tecrube.RozetEtkisi[i], bedel, alindi, alinir, -1,
-                       n.x * kg, n.y * ky2, yer.rozetBoy * kg, () => Tecrube.RozetAl(rr));
+                RkYuva(kutuEl, new RkKayit
+                {
+                    kod = "rozet_" + i, doku = "rozet_" + n.kod, simge = RozetSimgeleri[i % RozetSimgeleri.Length], ad = Tecrube.RozetAdlari[i],
+                    tur = Dil.L("Tek seferlik, kalıcı. Klasik oyunda etkili."), etki = Tecrube.RozetEtkisi[i], bedel = bedel,
+                    rozet = true, alindi = alindi, alinir = alinir, seviye = -1, maks = 1, al = () => Tecrube.RozetAl(rr)
+                }, n.x * kg, n.y * ky2, yer.rozetBoy * kg);
                 RkEtiket(kutuEl, n.x * kg, (n.y + yer.etiketDy) * ky2, ew, eh, alindi, alinir, bedel);
             }
 
@@ -399,9 +458,12 @@ namespace KuryeTycoon
                 var pp = p;
                 string etki = dolu ? Marka.PerkEtkisi(p, lv) : (lv > 0 ? Dil.F("Şimdi: {0}\nSonraki: ", Marka.PerkEtkisi(p, lv)) : "") + Marka.PerkEtkisi(p, lv + 1);
                 var n = yer.Nesne(pi);
-                RkYuva(kutuEl, "nesne_" + n.kod, PerkSimgeleri[pi % PerkSimgeleri.Length], Marka.PerkAdlari[pi],
-                       Dil.F("Seviye {0} / {1}", lv, maks), etki, bedel, dolu, alinir, lv,
-                       n.x * kg, n.y * ky2, yer.nesneBoy * kg, () => Tecrube.PerkAl(pp));
+                RkYuva(kutuEl, new RkKayit
+                {
+                    kod = "nesne_" + pi, doku = "nesne_" + n.kod, simge = PerkSimgeleri[pi % PerkSimgeleri.Length], ad = Marka.PerkAdlari[pi],
+                    tur = Dil.F("Seviye {0} / {1}", lv, maks), etki = etki, bedel = bedel, rozet = false, alindi = dolu, alinir = alinir,
+                    seviye = lv, maks = maks, al = () => Tecrube.PerkAl(pp)
+                }, n.x * kg, n.y * ky2, yer.nesneBoy * kg);
                 RkPipler(kutuEl, n.x * kg, (n.y + yer.pipDy) * ky2, lv, maks);
                 RkEtiket(kutuEl, n.x * kg, (n.y + yer.nesneEtiketDy) * ky2, ew, eh, dolu, alinir, bedel);
             }
@@ -460,6 +522,14 @@ namespace KuryeTycoon
             panoIpucuEtki = U.Yazi(panoIpucu, "", "rk-ipucu-etki");
             panoIpucuBedel = U.Kalin(panoIpucu, "", "rk-ipucu-bedel");
             U.Goster(panoIpucu, false);
+
+            // u214: odak görünümü (en üstte). Satın almadan sonra pano yeniden kurulduysa aynı nesneyle, uçmadan yeniden açılır.
+            RkOdakKatmaniKur();
+            if (rkOdakKod != null)
+            {
+                if (rkOdakKapaniyor || !rkKayitlar.ContainsKey(rkOdakKod)) RkOdakSifirla();
+                else RkOdakAc(rkOdakKod, false);
+            }
         }
 
         static void PanoSatir(VisualElement ust, string ad, string deger)
@@ -555,8 +625,8 @@ namespace KuryeTycoon
         const int RkBuharSayi = 9;
 
         /// <summary>yazilar.json > canli'daki nokta; dosyada yoksa (u210'dan önce üretilmiş sahne) verilen sabit. Sabitler
-        /// bugünkü yerleşimden, Blender betiğinin izdüşümüyle hesaplandı (rozet_kutusu.py > masa_ciz: fincan u 0.1765 v 0.664,
-        /// telefon u 0.1716 v 0.321; yerlesim.json > sahne). Eşyalar taşınırsa sahne yeniden üretilir, yerler dosyadan gelir.</summary>
+        /// bugünkü yerleşimden, Blender betiğinin izdüşümüyle hesaplandı (u214: rozet_kutusu.py > masa_ciz: fincan u 0.150 v 0.718,
+        /// telefon u 0.1716 v 0.315; yerlesim.json > sahne). Eşyalar taşınırsa sahne yeniden üretilir, yerler dosyadan gelir.</summary>
         static RkCanli RkCanliNokta(RkYazilar tablo, string kod, float x, float y, float r)
         {
             if (tablo != null && tablo.canli != null)
@@ -588,7 +658,7 @@ namespace KuryeTycoon
             var doku = new StyleBackground(RkTutam());
 
             // kahve: üstünde ince buhar kıvrımları (yüzeydeki parıltı kalktı: sahte duruyordu; parlaklık render'da)
-            var kahve = RkCanliNokta(tablo, "kahve", 0.15703f, 0.67567f, 0.03475f);   // dil:yok
+            var kahve = RkCanliNokta(tablo, "kahve", 0.12807f, 0.73393f, 0.03481f);   // dil:yok
             float kx = kahve.x * gen, ky = kahve.y * yuk, kr = kahve.r * gen;
             var buhar = new VisualElement[RkBuharSayi];
             for (int i = 0; i < RkBuharSayi; i++)
@@ -601,7 +671,7 @@ namespace KuryeTycoon
             }
 
             // telefon: haritadaki kurye noktasında nabız halkası (eski: kazanç grafiğinin ucu)
-            var uc = RkCanliNokta(tablo, "kurye_nokta", 0.17429f, 0.32615f, 0.00197f);   // dil:yok
+            var uc = RkCanliNokta(tablo, "kurye_nokta", 0.17078f, 0.31697f, 0.00237f);   // dil:yok
             float nr = Mathf.Max(uc.r * gen * 1.6f, 3.5f);
             var nabiz = U.Gecirgen(kat, "rk-canli-nabiz");
             RkYerlestir(nabiz, uc.x * gen, uc.y * yuk, nr * 2f, nr * 2f);
@@ -813,6 +883,8 @@ namespace KuryeTycoon
                 case "fis_ayran": return "1 × " + Dil.L("Ayran");
                 case "fis_teslimat": return Dil.L("Teslimat ücreti");
                 case "afiyet": return Dil.L("Afiyet olsun!");
+                // u214: kurye kimlik kartı
+                case "kimlik_kurye": return Dil.L("KURYE");
             }
             string m = y.metin ?? "";
             if (m.Length > 1 && m[0] == '€' &&
@@ -841,13 +913,14 @@ namespace KuryeTycoon
             e.style.height = y;
         }
 
-        /// <summary>Resources/UI/RozetKutusu/&lt;ad&gt;.png (Blender, rozet_kutusu.py). Yoksa null; eksik görseller bir kez bildirilir.</summary>
-        static Texture2D RkDoku(string ad)
+        /// <summary>Resources/UI/RozetKutusu/&lt;ad&gt;.png (Blender, rozet_kutusu.py). Yoksa null; eksik görseller bir kez bildirilir
+        /// (sessiz: bildirilmez; u214: odağın büyük / parlak kareleri yoksa küçük resim kullanılır, düz görünüme düşülmez).</summary>
+        static Texture2D RkDoku(string ad, bool sessiz = false)
         {
             if (string.IsNullOrEmpty(ad)) return null;
             if (rkDokular.TryGetValue(ad, out var t)) return t;
             t = Resources.Load<Texture2D>("UI/RozetKutusu/" + ad);
-            if (t == null && !rkEksikYazildi)
+            if (t == null && !sessiz && !rkEksikYazildi)
             {
                 rkEksikYazildi = true;
                 Debug.Log("Rozet kutusu: Resources/UI/RozetKutusu/" + ad + ".png yok; düz görünüme düşülüyor. " +
@@ -905,39 +978,41 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Bir yuva: rozet ya da marka nesnesi (PNG; yoksa yuvarlak rozet ve düz simge). Sahip olunmayan karanlık siluet, sahip olunan
-        /// renkli, puanı yeten parlar. Üstüne gelince bilgi kutusu, tıklayınca al (mevcut satın alma mantığı).
+        /// renkli, puanı yeten parlar. Üstüne gelince bilgi kutusu. u214: tıklayınca odak görünümü açılır (RkOdakAc); satın alma
+        /// odaktaki düğmeyle (aynı mantık: k.al).
         /// </summary>
-        void RkYuva(VisualElement ust, string doku, Icons.Kind simge, string ad, string tur, string etki, long bedel, bool alindi, bool alinir,
-                    int seviye, float cx, float cy, float boy, Func<bool> al)
+        void RkYuva(VisualElement ust, RkKayit k, float cx, float cy, float boy)
         {
             var yuva = U.El(ust, "rk-yuva");
+            k.yuva = yuva;
+            rkKayitlar[k.kod] = k;
             RkYerlestir(yuva, cx, cy, boy, boy);
-            bool sahip = alindi || seviye > 0;
+            bool sahip = k.alindi || k.seviye > 0;
             yuva.AddToClassList(sahip ? "renkli" : "kilitli");
-            if (alinir) yuva.AddToClassList("alinir");
-            if (alindi) yuva.AddToClassList("alindi");
-            if (alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(RkParilti());
+            if (k.alinir) yuva.AddToClassList("alinir");
+            if (k.alindi) yuva.AddToClassList("alindi");
+            if (k.alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(RkParilti());
             var pin = U.Gecirgen(yuva, "rk-pin");
-            var tex = RkDoku(doku);
+            var tex = RkDoku(k.doku);
             if (tex != null) pin.style.backgroundImage = new StyleBackground(tex);
             else
             {
                 pin.AddToClassList("yedek");
                 if (sahip) { U.Zemin(pin, U.A(UITheme.Accent, 0.6f)); MasaKenar(pin, MasaVurgu); }
-                U.Simge(pin, simge, Color.white, boy * 0.45f);
+                U.Simge(pin, k.simge, Color.white, boy * 0.45f);
             }
 
             yuva.RegisterCallback<PointerEnterEvent>(_ =>
             {
-                if (panoIpucu == null) return;
-                U.Metin(panoIpucuAd, ad);
-                U.Metin(panoIpucuTur, tur);
-                U.Metin(panoIpucuEtki, Buyut(etki));
-                if (alindi) { U.Metin(panoIpucuBedel, seviye < 0 ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye")); U.Renk(panoIpucuBedel, KIyiAcik); }
+                if (panoIpucu == null || rkOdakKod != null) return;   // odak açıkken bilgi kutusu yok
+                U.Metin(panoIpucuAd, k.ad);
+                U.Metin(panoIpucuTur, k.tur);
+                U.Metin(panoIpucuEtki, Buyut(k.etki));
+                if (k.alindi) { U.Metin(panoIpucuBedel, k.rozet ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye")); U.Renk(panoIpucuBedel, KIyiAcik); }
                 else
                 {
-                    U.Metin(panoIpucuBedel, alinir ? Dil.F("{0} puan · tıkla, al", bedel) : Dil.F("{0} puan · puanın yetmiyor", bedel));
-                    U.Renk(panoIpucuBedel, alinir ? KHardalAcik : KKotuAcik);
+                    U.Metin(panoIpucuBedel, k.alinir ? Dil.F("{0} puan · tıkla, al", k.bedel) : Dil.F("{0} puan · puanın yetmiyor", k.bedel));
+                    U.Renk(panoIpucuBedel, k.alinir ? KHardalAcik : KKotuAcik);
                 }
                 var r = yuva.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));
@@ -948,11 +1023,332 @@ namespace KuryeTycoon
             yuva.RegisterCallback<PointerLeaveEvent>(_ => { if (panoIpucu != null) U.Goster(panoIpucu, false); });
             U.Tikla(yuva, () =>
             {
-                if (alindi || !MasaTikSerbest()) return;   // çift tık iki seviye almasın
-                if (!alinir) { RkSalla(yuva); return; }
-                panoSifirlaOnay = false;
-                al();   // imza değişir, pano yeniden kurulur
+                if (rkOdakKod != null) return;
+                RkOdakAc(k.kod, true);
             });
+        }
+
+        // ------------------------------------------------------------------ u214: odak görünümü
+
+        /// <summary>Esc (GameUI.OnGUI): önce açık odağı kapatır, odak yoksa panoyu.</summary>
+        void PanoEsc()
+        {
+            if (rkOdakKod != null && !rkOdakKapaniyor && rkOdak != null) { RkOdakKapat(); return; }
+            panoAcik = false;
+            panoSifirlaOnay = false;
+        }
+
+        /// <summary>Odak katmanı (PanoKur'un sonunda; panonun en üstünde, kapalıyken gizli): karartma ve kenar gölgesi (tıklanınca
+        /// kapatır), nesnenin arkasındaki altın ışıma, uçan nesne (içinde süzülen kat: büyük resim ve parlama karesi), ayrıntı kartı.</summary>
+        void RkOdakKatmaniKur()
+        {
+            rkOdak = U.Gecirgen(panoPerde, "rk-odak");
+            rkOdakPerde = U.El(rkOdak, "rk-odak-perde");
+            U.Gecirgen(rkOdakPerde, "rk-odak-kenar").style.backgroundImage = new StyleBackground(RkKenar());
+            rkOdakPerde.RegisterCallback<ClickEvent>(e => { if (e.button == 0) RkOdakKapat(); });
+            rkOdakIsik = U.Gecirgen(rkOdak, "rk-odak-isik");
+            rkOdakIsik.style.backgroundImage = new StyleBackground(RkParilti());
+            rkOdakNesne = U.El(rkOdak, "rk-odak-nesne");   // tıklama perdeye geçmesin (nesneye tıklamak kapatmaz)
+            rkOdakYuzer = U.Gecirgen(rkOdakNesne, "rk-odak-yuzer");
+            rkOdakResim = U.Gecirgen(rkOdakYuzer, "rk-odak-resim");
+            rkOdakParlak = U.Gecirgen(rkOdakYuzer, "rk-odak-resim", "rk-odak-parlak");
+            rkOdakPanel = U.El(rkOdak, "rk-odak-panel");
+            U.Goster(rkOdak, false);
+            rkOdak.RegisterCallback<GeometryChangedEvent>(_ => { if (rkOdakKod != null && !rkOdakKapaniyor) RkOdakYerlesim(); });
+        }
+
+        /// <summary>Odaktaki nesnenin ekrandaki kutusu (panonun yerel koordinatında) ve kartın yeri: nesne solda, kart sağda,
+        /// ikisi birlikte ortada; nesne ekran yüksekliğinin ~%60'ı (büyük resmin piksel boyunu çok aşmaz: net kalsın).</summary>
+        Rect RkOdakKutusu(out float panelX, out float panelG)
+        {
+            var r = panoPerde.contentRect;
+            float W = float.IsNaN(r.width) || r.width < 1f ? 1920f : r.width, H = float.IsNaN(r.height) || r.height < 1f ? 1080f : r.height;
+            panelG = Mathf.Clamp(W * 0.27f, 300f, 400f);
+            float S = Mathf.Min(H * 0.60f, W - panelG - 160f, 700f);
+            S = Mathf.Max(S, 160f);
+            float bosluk = 40f, toplam = S + bosluk + panelG;
+            float x0 = Mathf.Max(24f, (W - toplam) * 0.5f);
+            panelX = x0 + S + bosluk;
+            return new Rect(x0, H * 0.5f - S * 0.5f, S, S);
+        }
+
+        void RkOdakYerlesim()
+        {
+            if (rkOdak == null) return;
+            var k = RkOdakKutusu(out float px, out float pg);
+            RkYerlestir(rkOdakNesne, k.center.x, k.center.y, k.width, k.height);
+            RkYerlestir(rkOdakIsik, k.center.x, k.center.y, k.width * 1.7f, k.height * 1.7f);
+            rkOdakPanel.style.position = Position.Absolute;
+            rkOdakPanel.style.left = px;
+            rkOdakPanel.style.top = k.center.y;
+            rkOdakPanel.style.width = pg;
+        }
+
+        /// <summary>Yuvanın ekrandaki kutusu (panonun yerel koordinatında). yakin: sahne odak için yakınlaşmışken ölçülüyor
+        /// (kapanışta): yakınlaşma geri alınmış hali (nesne, sahne eski boyuna dönerken yuvanın varacağı yere uçar).</summary>
+        Rect RkYuvaKutusu(VisualElement yuva, bool yakin)
+        {
+            var wb = yuva.worldBound;
+            Vector2 a = panoPerde.WorldToLocal(wb.min), b = panoPerde.WorldToLocal(wb.max);
+            if (yakin && rkSahneKok != null)
+            {
+                a = rkZoomMerkez + (a - rkZoomMerkez) / RkOdakYakinlik;
+                b = rkZoomMerkez + (b - rkZoomMerkez) / RkOdakYakinlik;
+            }
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
+        /// <summary>Nesneyi (yerinde durdururken) yuvasının üstüne taşır ve küçültür: açılışın başı, kapanışın sonu.</summary>
+        void RkOdakYuvaya(Rect yuva)
+        {
+            var k = RkOdakKutusu(out _, out _);
+            if (yuva.width < 1f || k.width < 1f) { rkOdakNesne.style.opacity = 0f; return; }
+            var d = yuva.center - k.center;
+            float s = yuva.width / k.width;
+            rkOdakNesne.style.translate = new Translate(new Length(d.x), new Length(d.y));
+            rkOdakNesne.style.scale = new Scale(new Vector3(s, s, 1f));
+            rkOdakNesne.style.opacity = 1f;
+        }
+
+        void RkOdakYerinde()
+        {
+            rkOdakNesne.style.translate = new Translate(new Length(0f), new Length(0f));
+            rkOdakNesne.style.scale = new Scale(Vector3.one);
+            rkOdakNesne.style.opacity = 1f;
+        }
+
+        /// <summary>
+        /// Odağı aç: kod rkKayitlar'da. anim: nesne yuvasından uçar (tıklama); değilse (satın almadan sonra pano yeniden kurulunca)
+        /// hemen yerinde açılır, aldıysa bir parlama ve kabarma oynar. Yuvadaki küçük resim odak boyunca gizlenir (nesne oradan kalktı).
+        /// </summary>
+        void RkOdakAc(string kod, bool anim)
+        {
+            if (rkOdak == null || panoPerde == null || !rkKayitlar.TryGetValue(kod, out var k)) return;
+            if (anim)
+            {
+                var yr = RkYuvaKutusu(k.yuva, false);
+                rkZoomMerkez = yr.center;
+            }
+            rkOdakKod = kod;
+            rkOdakKapaniyor = false;
+            rkOdakAcilis = Time.unscaledTime;
+            if (panoIpucu != null) U.Goster(panoIpucu, false);
+            foreach (var kk in rkKayitlar.Values) kk.yuva?.EnableInClassList("rk-odak-kaynak", kk == k);
+            RkOdakPanelDoldur(k);
+            RkOdakYerlesim();
+            var buyuk = RkDoku(k.doku + "_buyuk", true) ?? RkDoku(k.doku);
+            var parlak = RkDoku(k.doku + "_parlak", true);
+            rkOdakResim.style.backgroundImage = buyuk != null ? new StyleBackground(buyuk) : new StyleBackground(StyleKeyword.None);
+            rkOdakParlak.style.backgroundImage = parlak != null ? new StyleBackground(parlak) : new StyleBackground(StyleKeyword.None);
+            U.Goster(rkOdakParlak, parlak != null);
+            rkOdakNesne.EnableInClassList("kilitli", !(k.alindi || k.seviye > 0));
+            if (rkSahneKok != null) rkSahneKok.style.transformOrigin = new TransformOrigin(new Length(rkZoomMerkez.x), new Length(rkZoomMerkez.y));
+            U.Goster(rkOdak, true);
+            rkOdak.AddToClassList("rk-anlik");   // başlangıç değerleri geçişsiz yazılsın
+            if (anim)
+            {
+                rkOdak.RemoveFromClassList("acik");
+                panoPerde.RemoveFromClassList("rk-odak-acik");
+                RkOdakYuvaya(RkYuvaKutusu(k.yuva, false));
+                rkOdak.schedule.Execute(() =>
+                {
+                    if (rkOdakKod != kod || rkOdakKapaniyor) return;
+                    rkOdak.RemoveFromClassList("rk-anlik");
+                    rkOdak.AddToClassList("acik");
+                    panoPerde.AddToClassList("rk-odak-acik");
+                    RkOdakYerinde();
+                }).StartingIn(30);
+            }
+            else
+            {
+                rkOdak.AddToClassList("acik");
+                panoPerde.AddToClassList("rk-odak-acik");
+                RkOdakYerinde();
+                rkOdak.schedule.Execute(() => rkOdak?.RemoveFromClassList("rk-anlik")).StartingIn(30);
+                if (rkOdakAlindiAnim) rkOdakParlamaAn = Time.unscaledTime;
+            }
+            rkOdakAlindiAnim = false;
+            rkOdakIs?.Pause();
+            rkOdakIs = rkOdak.schedule.Execute(RkOdakKare).Every(16);
+        }
+
+        /// <summary>Odağı kapat: kart solar, sahne eski boyuna döner, nesne yuvasına uçar; sonunda katman gizlenir.</summary>
+        void RkOdakKapat()
+        {
+            if (rkOdak == null || rkOdakKod == null || rkOdakKapaniyor) return;
+            rkOdakKapaniyor = true;
+            rkOdakKapanis = Time.unscaledTime;
+            Rect hedef = rkKayitlar.TryGetValue(rkOdakKod, out var k) && k.yuva != null ? RkYuvaKutusu(k.yuva, true) : default;
+            rkOdak.RemoveFromClassList("rk-anlik");
+            rkOdak.RemoveFromClassList("acik");
+            panoPerde.RemoveFromClassList("rk-odak-acik");
+            RkOdakYuvaya(hedef);
+            var kod = rkOdakKod;
+            rkOdak.schedule.Execute(() =>
+            {
+                if (!rkOdakKapaniyor || rkOdakKod != kod) return;   // bu arada yeniden açıldı
+                RkOdakSifirla();
+            }).StartingIn(RkOdakSure);
+        }
+
+        /// <summary>Odağı hemen, animasyonsuz kapat (pano kapandı ya da kayıt yok).</summary>
+        void RkOdakSifirla()
+        {
+            rkOdakKod = null;
+            rkOdakKapaniyor = false;
+            rkOdakAlindiAnim = false;
+            rkOdakIs?.Pause();
+            rkOdakIs = null;
+            foreach (var kk in rkKayitlar.Values) kk.yuva?.RemoveFromClassList("rk-odak-kaynak");
+            panoPerde?.RemoveFromClassList("rk-odak-acik");
+            if (rkOdak != null)
+            {
+                rkOdak.RemoveFromClassList("acik");
+                U.Goster(rkOdak, false);
+            }
+        }
+
+        /// <summary>Odağın her karesi: nesne çok yavaş süzülür ve hafifçe döner, parlama karesi gelip gider (ışık rozetin üstünde
+        /// gezinir), arkadaki ışıma nefes alır; satın alınca kısa bir parlama ve kabarma.</summary>
+        void RkOdakKare()
+        {
+            if (rkOdak == null || rkOdakKod == null) return;
+            float t = Time.unscaledTime - rkOdakAcilis;
+            float dy = Mathf.Sin(t * 1.15f) * 5f, aci = Mathf.Sin(t * 0.72f + 0.6f) * 2.2f;
+            float p = Mathf.Clamp01((Time.unscaledTime - rkOdakParlamaAn) / 0.9f);
+            float kabar = p < 1f ? 1f + 0.10f * Mathf.Sin(p * Mathf.PI) : 1f;
+            rkOdakYuzer.style.translate = new Translate(new Length(0f), new Length(dy));
+            rkOdakYuzer.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree));
+            rkOdakYuzer.style.scale = new Scale(new Vector3(kabar, kabar, 1f));
+            float dalga = 0.5f + 0.5f * Mathf.Sin(t * 0.95f - 1.2f);
+            rkOdakParlak.style.opacity = dalga * dalga * (3f - 2f * dalga) * 0.95f;
+            float gor = rkOdakKapaniyor ? Mathf.Clamp01(1f - (Time.unscaledTime - rkOdakKapanis) / 0.3f) : Mathf.Clamp01(t / 0.4f);
+            float isik = 0.55f + 0.12f * Mathf.Sin(t * 1.6f) + (p < 1f ? 0.45f * (1f - p) : 0f);
+            rkOdakIsik.style.opacity = isik * gor;
+            float isikS = 1f + 0.04f * Mathf.Sin(t * 1.6f) + (p < 1f ? 0.15f * Mathf.Sin(p * Mathf.PI) : 0f);
+            rkOdakIsik.style.scale = new Scale(new Vector3(isikS, isikS, 1f));
+        }
+
+        /// <summary>Ayrıntı kartı: tür, ad, alt satır (rozet: tek seferlik; geliştirme: seviye ve pip'ler), etki, bedel ve elindeki
+        /// puan (yetmiyorsa ne kadar eksik), satın al / yükselt düğmesi (puan yetmiyorsa kapalı), kapat.</summary>
+        void RkOdakPanelDoldur(RkKayit k)
+        {
+            rkOdakPanel.Clear();
+            var v = Tecrube.Veri;
+            U.Kalin(rkOdakPanel, k.rozet ? Dil.L("Rozet") : Dil.L("Marka geliştirmesi"), "rk-odak-tur");
+            U.Kalin(rkOdakPanel, k.ad, "rk-odak-ad");
+            U.Yazi(rkOdakPanel, k.tur, "rk-odak-alt");
+            if (!k.rozet && k.maks > 0)
+            {
+                var pipler = U.Gecirgen(rkOdakPanel, "rk-odak-pipler");
+                for (int i = 0; i < k.maks; i++) U.Gecirgen(pipler, "rk-pip", i < k.seviye ? "dolu" : null);
+            }
+            U.Gecirgen(rkOdakPanel, "rk-odak-cizgi");
+            U.Yazi(rkOdakPanel, Buyut(k.etki), "rk-odak-etki");
+            U.Gecirgen(rkOdakPanel, "rk-odak-cizgi");
+            if (k.alindi)
+                U.Renk(U.Kalin(rkOdakPanel, k.rozet ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye"), "rk-odak-durum"), KIyiAcik);
+            else
+            {
+                var satir = U.Gecirgen(rkOdakPanel, "rk-odak-bedel");
+                U.Simge(satir, Icons.Kind.Star, Color.white, 22f, "rk-odak-yildiz");
+                U.Kalin(satir, Dil.F("{0} puan", k.bedel), "rk-odak-bedel-yazi");
+                U.Yazi(satir, Dil.F("Elinde: {0} puan", v.puan), "rk-odak-elinde");
+                if (!k.alinir)
+                    U.Renk(U.Yazi(rkOdakPanel, Dil.F("{0} puan daha gerekli", Math.Max(0L, k.bedel - v.puan)), "rk-odak-eksik"), KKotuAcik);
+            }
+            var dugmeler = U.Gecirgen(rkOdakPanel, "rk-odak-dugmeler");
+            if (!k.alindi)
+            {
+                string yazi = !k.rozet && k.seviye > 0 ? Dil.F("Yükselt · {0} puan", k.bedel) : Dil.F("Al · {0} puan", k.bedel);
+                var al = MasaDugme(dugmeler, yazi, null, () => RkOdakSatinAl(k), "vurgu", "rk-odak-al");
+                al.SetEnabled(k.alinir);
+            }
+            MasaDugme(dugmeler, Dil.L("Kapat (Esc)"), null, RkOdakKapat, "rk-odak-kapat");
+        }
+
+        /// <summary>Odaktaki "Al" / "Yükselt": eski tıkla-al mantığı (Tecrube.RozetAl / PerkAl). İmza değişir, pano yeniden
+        /// kurulur; odak aynı nesneyle açık kalır ve satın almayı bir parlamayla gösterir.</summary>
+        void RkOdakSatinAl(RkKayit k)
+        {
+            if (k == null || k.alindi || !k.alinir || rkOdakKapaniyor || !MasaTikSerbest()) return;   // çift tık iki seviye almasın
+            panoSifirlaOnay = false;
+            rkOdakAlindiAnim = true;
+            if (!k.al()) { rkOdakAlindiAnim = false; RkSalla(rkOdakPanel); }
+        }
+
+        /// <summary>Odak perdesinin kenar gölgesi (koddan, bir kez): ortası saydam, kenarlara doğru koyulaşan siyah.</summary>
+        static Texture2D RkKenar()
+        {
+            if (rkKenar != null) return rkKenar;
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                name = "RozetKutusuKenar", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                    float a = Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - 0.35f) / 1.0f);
+                    a = a * a * (3f - 2f * a);
+                    px[y * n + x] = new Color32(0, 0, 0, (byte)(a * 235f));
+                }
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return rkKenar = t;
+        }
+
+        /// <summary>sahne.png'nin bulanık kopyası (GPU'da yarıya yarıya küçültülür, ~1/10 boyda kalır; ekranda büyütülünce yumuşak):
+        /// odakta arka planın "odak dışı" katmanı. Bir kez üretilir.</summary>
+        static RenderTexture RkBulanik(Texture2D kaynak)
+        {
+            if (kaynak == null) return null;
+            if (rkBulanikRT != null && rkBulanikKaynak == kaynak && rkBulanikRT.IsCreated()) return rkBulanikRT;
+            try
+            {
+                int hedef = Mathf.Max(64, kaynak.width / 10);
+                Texture src = kaynak;
+                RenderTexture onceki = null;
+                int w = kaynak.width, h = kaynak.height;
+                while (w / 2 >= hedef)
+                {
+                    w /= 2;
+                    h = Mathf.Max(1, h / 2);
+                    var ara = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                    ara.filterMode = FilterMode.Bilinear;
+                    Graphics.Blit(src, ara);
+                    if (onceki != null) RenderTexture.ReleaseTemporary(onceki);
+                    onceki = ara;
+                    src = ara;
+                }
+                if (rkBulanikRT != null) rkBulanikRT.Release();
+                rkBulanikRT = new RenderTexture(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+                {
+                    name = "RozetKutusuBulanik", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave
+                };
+                rkBulanikRT.Create();
+                Graphics.Blit(src, rkBulanikRT);
+                if (onceki != null) RenderTexture.ReleaseTemporary(onceki);
+                rkBulanikKaynak = kaynak;
+                return rkBulanikRT;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("Rozet kutusu: sahnenin bulanık kopyası üretilemedi (odakta bulanıklık yok): " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Bulanık katman sahneyle aynı yerde, aynı boyda (RkSahneOlcekle'nin sahneye verdiği arka plan ölçüsü).</summary>
+        static void RkBulanikEsle(VisualElement sahne, VisualElement bulanik)
+        {
+            if (sahne == null || bulanik == null) return;
+            bulanik.style.backgroundRepeat = sahne.style.backgroundRepeat;
+            bulanik.style.backgroundSize = sahne.style.backgroundSize;
+            bulanik.style.backgroundPositionX = sahne.style.backgroundPositionX;
+            bulanik.style.backgroundPositionY = sahne.style.backgroundPositionY;
         }
 
         // Bilgi kutusu her temada koyu: yazı renkleri koyu temanın renkleri (U paleti açık temada koyulaşır)

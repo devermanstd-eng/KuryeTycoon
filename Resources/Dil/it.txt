@@ -6774,3 +6774,10 @@ Saati kur	Carica l'orologio
 Tahmini varış	Arrivo stimato
 Müşteri	Cliente
 {0} dk	{0} min
+Rozet	Distintivo
+Marka geliştirmesi	Potenziamento del marchio
+KURYE	RIDER
+Al · {0} puan	Acquista · {0} punti
+Yükselt · {0} puan	Potenzia · {0} punti
+Elinde: {0} puan	Hai: {0} punti
+{0} puan daha gerekli	Mancano {0} punti

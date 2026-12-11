@@ -6774,3 +6774,10 @@ Saati kur	시계 태엽 감기
 Tahmini varış	도착 예정
 Müşteri	고객
 {0} dk	{0}분
+Rozet	배지
+Marka geliştirmesi	브랜드 업그레이드
+KURYE	라이더
+Al · {0} puan	구매 · {0}점
+Yükselt · {0} puan	업그레이드 · {0}점
+Elinde: {0} puan	보유: {0}점
+{0} puan daha gerekli	{0}점 더 필요
