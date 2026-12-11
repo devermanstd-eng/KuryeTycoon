@@ -6774,3 +6774,10 @@ Saati kur	Nakręć zegar
 Tahmini varış	Szacowany przyjazd
 Müşteri	Klient
 {0} dk	{0} min
+Rozet	Odznaka
+Marka geliştirmesi	Ulepszenie marki
+KURYE	KURIER
+Al · {0} puan	Kup · {0} pkt
+Yükselt · {0} puan	Ulepsz · {0} pkt
+Elinde: {0} puan	Masz: {0} pkt
+{0} puan daha gerekli	Brakuje {0} pkt

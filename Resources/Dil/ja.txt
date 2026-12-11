@@ -6774,3 +6774,10 @@ Saati kur	時計を巻く
 Tahmini varış	到着予定
 Müşteri	お客様
 {0} dk	{0}分
+Rozet	バッジ
+Marka geliştirmesi	ブランド強化
+KURYE	配達員
+Al · {0} puan	購入 · {0}ポイント
+Yükselt · {0} puan	強化 · {0}ポイント
+Elinde: {0} puan	所持: {0}ポイント
+{0} puan daha gerekli	あと{0}ポイント必要

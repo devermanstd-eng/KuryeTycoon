@@ -6774,3 +6774,10 @@ Saati kur	Remonter l'horloge
 Tahmini varış	Arrivée estimée
 Müşteri	Client
 {0} dk	{0} min
+Rozet	Badge
+Marka geliştirmesi	Amélioration de marque
+KURYE	LIVREUR
+Al · {0} puan	Acheter · {0} points
+Yükselt · {0} puan	Améliorer · {0} points
+Elinde: {0} puan	Tu as : {0} points
+{0} puan daha gerekli	Il manque {0} points

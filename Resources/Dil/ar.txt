@@ -6774,3 +6774,10 @@ Saati kur	املأ الساعة
 Tahmini varış	وصول متوقع
 Müşteri	العميل
 {0} dk	{0} د
+Rozet	شارة
+Marka geliştirmesi	تطوير العلامة
+KURYE	ساعي
+Al · {0} puan	شراء · {0} نقطة
+Yükselt · {0} puan	تطوير · {0} نقطة
+Elinde: {0} puan	لديك: {0} نقطة
+{0} puan daha gerekli	تحتاج {0} نقطة إضافية

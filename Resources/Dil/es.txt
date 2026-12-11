@@ -6774,3 +6774,10 @@ Saati kur	Dar cuerda al reloj
 Tahmini varış	Llegada estimada
 Müşteri	Cliente
 {0} dk	{0} min
+Rozet	Insignia
+Marka geliştirmesi	Mejora de marca
+KURYE	REPARTIDOR
+Al · {0} puan	Comprar · {0} puntos
+Yükselt · {0} puan	Mejorar · {0} puntos
+Elinde: {0} puan	Tienes: {0} puntos
+{0} puan daha gerekli	Faltan {0} puntos

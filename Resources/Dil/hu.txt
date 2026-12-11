@@ -6774,3 +6774,10 @@ Saati kur	Húzd fel az órát
 Tahmini varış	Várható érkezés
 Müşteri	Ügyfél
 {0} dk	{0} perc
+Rozet	Jelvény
+Marka geliştirmesi	Márkafejlesztés
+KURYE	FUTÁR
+Al · {0} puan	Vásárlás · {0} pont
+Yükselt · {0} puan	Fejlesztés · {0} pont
+Elinde: {0} puan	Van: {0} pontod
+{0} puan daha gerekli	Még {0} pont kell
