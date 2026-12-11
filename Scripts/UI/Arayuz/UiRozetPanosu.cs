@@ -51,7 +51,8 @@ namespace KuryeTycoon
         public float kapakUcu;
         public RkSahne sahne;
         public RkAlan kutu, tepsi, cekmece;
-        public float rozetBoy = 0.088f, nesneBoy = 0.085f, etiketDy = 0.077f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
+        public float rozetBoy = 0.088f, nesneBoy = 0.105f,   // u220: nesneBoy 0.085 -> 0.105 (çekmecede küçük kalıyordu)
+                      etiketDy = 0.077f, pipDy = 0.066f, nesneEtiketDy = 0.098f;
         public RkNokta etiketBoy, levhaKapak, levhaCekmece;
         public RkNokta[] rozetler, nesneler;
 
@@ -983,7 +984,7 @@ namespace KuryeTycoon
         /// </summary>
         void RkYuva(VisualElement ust, RkKayit k, float cx, float cy, float boy)
         {
-            var yuva = U.El(ust, "rk-yuva");
+            var yuva = U.El(ust, "rk-yuva", k.rozet ? "rk-rozet" : "rk-nesne");   // u220: çekmecedeki geliştirmelerin kendi tonu (USS)
             k.yuva = yuva;
             rkKayitlar[k.kod] = k;
             RkYerlestir(yuva, cx, cy, boy, boy);

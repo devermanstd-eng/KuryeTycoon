@@ -3910,13 +3910,18 @@ def ana():
         except Exception:
             pass
 
-        def simge_ciz(ad, parlama_yeri):
+        def simge_ciz(ad, parlama_yeri, golge=None):
             """u214: yuvadaki kucuk resim (simge_px), odak gorunumunun buyuk resmi (<ad>_buyuk.png) ve ayni karede ikinci bir
-            sert isikla parlayan hali (<ad>_parlak.png; Unity ikisini yavasca harmanlar: isik rozetin uzerinde gezinir)."""
+            sert isikla parlayan hali (<ad>_parlak.png; Unity ikisini yavasca harmanlar: isik rozetin uzerinde gezinir).
+            u220: buyuk ve parlak karelerde golge yakalayici YOK: Cycles'in golge yakalayicisi saydam filmde nesneden sekip
+            duzleme dusen isigi da "yakalar"; ozellikle parlama isigiyla butun karede yari saydam, acik bir perde birakiyordu
+            (odakta nesnenin arkasinda kenarlari sert, egik, acik bir dikdortgen). Odakta nesne havada durur, golge gerekmez."""
             ciz(os.path.join(CIKTI, ad + ".png"), px, px, AYAR['ornek_simge'])
             bp = int(AYAR['buyuk_px'])
             if bp <= 0:
                 return
+            if golge is not None:
+                golge.hide_render = True
             ciz(os.path.join(CIKTI, ad + "_buyuk.png"), bp, bp, AYAR['ornek_buyuk'])
             if AYAR['odak_parlak']:
                 pl = add_area("Rk_parlama", parlama_yeri, 1100 * AYAR['simge_isik'], 0.7, (1.0, 0.96, 0.88))
@@ -3936,8 +3941,8 @@ def ana():
                 ROOT = bpy.data.objects.new("HudIcon_Root", None)
                 SC.collection.objects.link(ROOT)
                 ROOT.rotation_euler = fn()
-                golge_yakalayici(8.0, (0.0, 0.45, 0.0), (math.pi / 2, 0, 0))
-                simge_ciz("rozet_%s" % kod, (3.4, -3.0, 2.6))
+                gy = golge_yakalayici(8.0, (0.0, 0.45, 0.0), (math.pi / 2, 0, 0))
+                simge_ciz("rozet_%s" % kod, (3.4, -3.0, 2.6), gy)
                 log("ok rozet %-16s %.1fs" % (kod, time.time() - t1))
             except Exception:
                 log("HATA rozet", kod, "\n" + traceback.format_exc())
@@ -3962,8 +3967,8 @@ def ana():
                     for i in range(0, len(vs), step):
                         pts.append(mw @ vs[i].co)
                 fit_camera(cam, pts, dict(cam_dir=(0.40, -1.0, 0.42), lens=85.0, margin=1.08))
-                golge_yakalayici(10.0, (0.0, 0.0, min(p.z for p in pts) - 0.005), (0, 0, 0))
-                simge_ciz("nesne_%s" % kod, (-3.6, -2.4, 3.2))
+                gy = golge_yakalayici(10.0, (0.0, 0.0, min(p.z for p in pts) - 0.005), (0, 0, 0))
+                simge_ciz("nesne_%s" % kod, (-3.6, -2.4, 3.2), gy)
                 log("ok nesne %-16s %.1fs" % (kod, time.time() - t1))
             except Exception:
                 log("HATA nesne", kod, "\n" + traceback.format_exc())
