@@ -34,7 +34,7 @@ namespace KuryeTycoon
     /// Kalıcı şirket geliştirmeleri. Her birinin seviyeleri var; her seviyenin bir kurulum bedeli ve günlük işletme gideri olur
     /// (yazılım aboneliği, kira, temizlik malzemesi, reklam bütçesi…). Gerçekçi kurallar:
     ///  • Platform paketi kaç aktif kurye hesabı olabileceğini belirler. 22 ve 32 kurye yeni bölge ister, 45 ve 60 yalnız fiyatla,
-    ///    80 ve üstü bütün şehri (Green Hill) ister (26.11).
+    ///    80 West Harbour'u, 100 ve üstü bütün şehri (Green Hill) ister (11.12).
     ///  • Kuryeler serbest çalışır: dinlenme, yemek, araç bakımı ve çanta temizliği kendi işleri. Platform ancak avantaj programı,
     ///    anlaşmalı servisler ve uygulama özellikleriyle kolaylaştırır. Ofis destek ekibinin çalıştığı yerdir.
     ///  • Büyük ofis daha çok kira demek; reklam her gün bütçe harcar. İşletme gideri olan geliştirmeler küçültülebilir
@@ -94,12 +94,16 @@ namespace KuryeTycoon
                 // adımda ~×1,4–1,75 büyüyen düz bir eğri: 32: 1 → 1,4 M, 45: 3 → 2,2 M, 60: 2,4 → 3,2 M, 80: 8 → 5,6 M,
                 // 100: 14 → 9 M, 125: 24 → 14 M, 150: 70 → 24 M, 180: 120 → 40 M (125'ten sonra 70 M'lik duvar 40 günlük ölü dönem
                 // yapardı; B ve C yatırım turları 60. ve 85. günden sonra gelir, 100 ve 150'yi hızlandırır).
-                costs = new[] { 80000, 200000, 1000000, 1400000, 2200000, 3200000, 5600000, 9000000, 14000000, 24000000, 40000000 },
+                // 11.12 (u207, 5 şehir × 120 gün: 22: 3–6, 32: 8–27, 45: 1–13, 60: 16–69 gün):
+                //  • 80 Green Hill → West Harbour. 60'ın beklemesi = Green Hill'in açılması (60 alındıktan 8–10 gün sonra) + 14 000 €
+                //    birikim (8–12 gün): cezasız bile 17–22 gün. 100 ve üstü Green Hill'de kaldı (bölgeyi paket de açtırsın).
+                //  • 32: 1,4 → 1,8 M. 32, Industry & Campus açılınca (17. gün) hemen alınıyordu; 22'ye 13.–14. günde varılıyordu: 3–6 gün.
+                costs = new[] { 80000, 200000, 1000000, 1800000, 2200000, 3200000, 5600000, 9000000, 14000000, 24000000, 40000000 },
                 daily = new[] { 0, 1500, 3000, 5000, 8000, 12000, 17000, 24000, 34000, 46000, 62000, 85000 },
                 levelNames = new[] { Dil.L("Başlangıç"), Dil.L("Büyüme"), Dil.L("Profesyonel"), Dil.L("Bölgesel"), Dil.L("Şehir"), Dil.L("Metropol"), Dil.L("Kurumsal"), Dil.L("Kurumsal+"),
                                      Dil.L("Büyük şehir"), Dil.L("Büyük şehir+"), Dil.L("Bölge lideri"), Dil.L("Pazar lideri") },
                 effect = lv => Dil.F("{0} kurye hesabı", Hesap(lv)),
-                reqDistrict = new[] { 0, 0, 2, 3, 3, 3, 5, 5, 5, 5, 5 },   // 22: East Side, 32–60: Industry & Campus, 80+: Green Hill
+                reqDistrict = new[] { 0, 0, 2, 3, 3, 3, 4, 5, 5, 5, 5 },   // 22: East Side, 32–60: Industry & Campus, 80: West Harbour, 100+: Green Hill
                 extraLock = lv => lv == 8 ? Need(UpgradeKind.Ofis, 2)
                                 : lv == 9 ? FirstLock(Need(UpgradeKind.Ofis, 3), Need(UpgradeKind.Hub, 1))
                                 : lv == 10 ? FirstLock(Need(UpgradeKind.Hub, 2), Need(UpgradeKind.Dispatcher, 3))
