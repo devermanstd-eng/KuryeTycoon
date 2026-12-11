@@ -6821,3 +6821,4 @@ SİMGE RENGİ	COULEUR DE L'ICÔNE
 ÖZEL RENK · SİMGE RENGİ	COULEUR PERSONNALISÉE · COULEUR DE L'ICÔNE
 SİMGE	ICÔNE
 DESEN	MOTIF
+Yeni şirket bu yuvaya kaydedilir.	La nouvelle entreprise est enregistrée dans cet emplacement.

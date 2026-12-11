@@ -6821,3 +6821,4 @@ SİMGE RENGİ	SYMBOLFARBE
 ÖZEL RENK · SİMGE RENGİ	EIGENE FARBE · SYMBOLFARBE
 SİMGE	SYMBOL
 DESEN	MUSTER
+Yeni şirket bu yuvaya kaydedilir.	Die neue Firma wird in diesem Slot gespeichert.

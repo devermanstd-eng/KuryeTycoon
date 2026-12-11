@@ -1,0 +1,119 @@
+{
+  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin).",
+  "surum": 1,
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "hizaX": 0.5,
+  "hizaY": 0.25,
+  "guvenli": {
+    "x0": 0.15264,
+    "y0": 0.14917,
+    "x1": 0.84736,
+    "y1": 0.79563
+  },
+  "yuvalar": [
+    {
+      "x0": 0.16884,
+      "y0": 0.24693,
+      "x1": 0.36113,
+      "y1": 0.75969,
+      "bx0": 0.16882,
+      "by0": 0.28965,
+      "bx1": 0.36112,
+      "by1": 0.33903,
+      "r": 0.9451,
+      "g": 0.8902,
+      "b": 0.8235
+    },
+    {
+      "x0": 0.40386,
+      "y0": 0.24693,
+      "x1": 0.59614,
+      "y1": 0.75969,
+      "bx0": 0.40385,
+      "by0": 0.28965,
+      "bx1": 0.59615,
+      "by1": 0.33903,
+      "r": 0.9373,
+      "g": 0.8863,
+      "b": 0.8157
+    },
+    {
+      "x0": 0.63887,
+      "y0": 0.24693,
+      "x1": 0.83116,
+      "y1": 0.75969,
+      "bx0": 0.63888,
+      "by0": 0.28965,
+      "bx1": 0.83118,
+      "by1": 0.33903,
+      "r": 0.8941,
+      "g": 0.8392,
+      "b": 0.7725
+    }
+  ],
+  "katmanlar": [
+    {
+      "kod": "yuva1_ana",
+      "yuva": 0,
+      "renk": 0,
+      "x0": 0.1599,
+      "y0": 0.23796,
+      "x1": 0.38073,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva1_ikincil",
+      "yuva": 0,
+      "renk": 1,
+      "x0": 0.16667,
+      "y0": 0.33796,
+      "x1": 0.36302,
+      "y1": 0.35093
+    },
+    {
+      "kod": "yuva2_ana",
+      "yuva": 1,
+      "renk": 0,
+      "x0": 0.39479,
+      "y0": 0.23796,
+      "x1": 0.61562,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva2_ikincil",
+      "yuva": 1,
+      "renk": 1,
+      "x0": 0.40156,
+      "y0": 0.33796,
+      "x1": 0.59844,
+      "y1": 0.35093
+    },
+    {
+      "kod": "yuva3_ana",
+      "yuva": 2,
+      "renk": 0,
+      "x0": 0.62969,
+      "y0": 0.23796,
+      "x1": 0.85052,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva3_ikincil",
+      "yuva": 2,
+      "renk": 1,
+      "x0": 0.63698,
+      "y0": 0.33796,
+      "x1": 0.83333,
+      "y1": 0.35093
+    }
+  ],
+  "kamera": {
+    "x": 0.0,
+    "y": -3.2,
+    "z": 1.6,
+    "yaw": 0.0,
+    "tw": 0.592,
+    "ust": 0.1344
+  }
+}

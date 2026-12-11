@@ -6821,3 +6821,4 @@ SİMGE RENGİ	COR DO ÍCONE
 ÖZEL RENK · SİMGE RENGİ	COR PERSONALIZADA · COR DO ÍCONE
 SİMGE	ÍCONE
 DESEN	PADRÃO
+Yeni şirket bu yuvaya kaydedilir.	A nova empresa é guardada neste espaço.

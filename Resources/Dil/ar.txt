@@ -6821,3 +6821,4 @@ SİMGE RENGİ	لون الرمز
 ÖZEL RENK · SİMGE RENGİ	لون مخصص · لون الرمز
 SİMGE	الرمز
 DESEN	النقش
+Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.

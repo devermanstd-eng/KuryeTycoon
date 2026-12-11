@@ -202,7 +202,10 @@ namespace KuryeTycoon
             am3B = false;
             amSekmeler.Clear();
             amAyarKaydir = null;
-            if (amCam)
+            // KANCA (UiKayitlarSahne.cs): sahne görselleri varsa Kayıtlı oyunlar ekranı garajın klips panolu duvarıyla kurulur
+            // (amKayit, amKayitHata, kurKayitKap orada dolar); yoksa aşağıdaki cam kartlı / düz ekran aynen.
+            if (KysEkranKur(root)) { }
+            else if (amCam)
             {
                 // u196: bulanık sahnenin üstünde cam kartlar (liste KayitKartlariCam'da)
                 amKayit = GsEkranKur(root, Dil.L("ORDER PLEASE · KAYITLAR"), Dil.L("Kayıtlı oyunlar"),
@@ -224,7 +227,9 @@ namespace KuryeTycoon
             kurKayitImza = null;   // liste yeni kapta yeniden kurulsun
 
             // 3) Ayarlar
-            if (amCam)
+            // [kanca: UiAyarlarSahne.cs] atölye sahnesi varsa Ayarlar'ı o kurar (amAyar, amSekmeler, amAyarKaydir, ay); yoksa eskisi
+            if (amCam && AysKur(root)) { }
+            else if (amCam)
             {
                 // u196: cam panel; solda bölüm listesi, sağda seçili bölümün ayarları (AyarBolumu)
                 amAyar = GsEkranKur(root, Dil.L("ORDER PLEASE · AYARLAR"), Dil.L("Ayarlar"),
@@ -390,6 +395,7 @@ namespace KuryeTycoon
         /// </summary>
         void KayitKartlariCam()
         {
+            if (KysKartlar()) return;   // KANCA (UiKayitlarSahne.cs): sahne kuruluysa kartlar kâğıtların üstünde
             int enYeni = EnYeniYuva();
             for (int i = 0; i < SaveSystem.SlotCount; i++)
             {
@@ -525,6 +531,7 @@ namespace KuryeTycoon
             amCam = false;
             gsArkalar.Clear(); gsKarartlar.Clear(); gsKokler.Clear();
             am3B = false;
+            KysSifirla();   // KANCA: kayıtlar sahnesi (UiKayitlarSahne.cs)
             AgSifirla();    // garaj ana menüsünün düzeni (UiAnaMenuSutun.cs)
             AmgSifirla();   // amGaraj = false
         }

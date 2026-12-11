@@ -6821,3 +6821,4 @@ SİMGE RENGİ	ЦВЕТ ЗНАЧКА
 ÖZEL RENK · SİMGE RENGİ	СВОЙ ЦВЕТ · ЦВЕТ ЗНАЧКА
 SİMGE	ЗНАЧОК
 DESEN	УЗОР
+Yeni şirket bu yuvaya kaydedilir.	Новая компания сохраняется в этот слот.

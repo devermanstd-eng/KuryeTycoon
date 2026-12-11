@@ -6821,3 +6821,4 @@ SİMGE RENGİ	KOLOR IKONY
 ÖZEL RENK · SİMGE RENGİ	WŁASNY KOLOR · KOLOR IKONY
 SİMGE	IKONA
 DESEN	WZÓR
+Yeni şirket bu yuvaya kaydedilir.	Nowa firma zostanie zapisana w tym slocie.

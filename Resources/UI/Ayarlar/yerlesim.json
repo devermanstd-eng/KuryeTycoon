@@ -1,0 +1,138 @@
+{
+  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: kara tahtanin yazi yuzeyi (ayar icerigi buraya oturur); tahtaDis: cercevesiyle tahta. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis). guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi).",
+  "surum": 1,
+  "genislik": 2400,
+  "yukseklik": 1080,
+  "guvenli": {
+    "x0": 0.16483,
+    "y0": 0.09509,
+    "x1": 0.83517,
+    "y1": 0.972
+  },
+  "tahta": {
+    "x0": 0.27898,
+    "y0": 0.14904,
+    "x1": 0.72102,
+    "y1": 0.66055
+  },
+  "tahtaDis": {
+    "x0": 0.26371,
+    "y0": 0.11509,
+    "x1": 0.73629,
+    "y1": 0.6945
+  },
+  "sekmeler": [
+    {
+      "kod": "dil",
+      "nesne": {
+        "x0": 0.19408,
+        "y0": 0.69966,
+        "x1": 0.2883,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.17683,
+        "y0": 0.91381,
+        "x1": 0.25944,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.11542,
+        "y0": 0.6213,
+        "x1": 0.35042,
+        "y1": 0.90648
+      }
+    },
+    {
+      "kod": "sehir",
+      "nesne": {
+        "x0": 0.32749,
+        "y0": 0.69966,
+        "x1": 0.41233,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.31776,
+        "y0": 0.91381,
+        "x1": 0.40038,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.25667,
+        "y0": 0.6213,
+        "x1": 0.46792,
+        "y1": 0.90648
+      }
+    },
+    {
+      "kod": "ses",
+      "nesne": {
+        "x0": 0.4609,
+        "y0": 0.69966,
+        "x1": 0.5391,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.45869,
+        "y0": 0.91381,
+        "x1": 0.54131,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.3975,
+        "y0": 0.6213,
+        "x1": 0.6025,
+        "y1": 0.90648
+      }
+    },
+    {
+      "kod": "ekran",
+      "nesne": {
+        "x0": 0.58767,
+        "y0": 0.69966,
+        "x1": 0.67251,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.59962,
+        "y0": 0.91381,
+        "x1": 0.68224,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.53208,
+        "y0": 0.6213,
+        "x1": 0.74333,
+        "y1": 0.90648
+      }
+    },
+    {
+      "kod": "grafik",
+      "nesne": {
+        "x0": 0.7117,
+        "y0": 0.69966,
+        "x1": 0.80592,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.74056,
+        "y0": 0.91381,
+        "x1": 0.82317,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.64958,
+        "y0": 0.6213,
+        "x1": 0.88458,
+        "y1": 0.90648
+      }
+    }
+  ],
+  "kamera": {
+    "x": 0.0,
+    "y": -4.2,
+    "z": 1.6,
+    "tw169": 0.94,
+    "ust": 0.2619
+  }
+}
