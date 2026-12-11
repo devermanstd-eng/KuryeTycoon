@@ -3,27 +3,33 @@
 Unity: Kurye Tycoon > Blender > Ana menü garajını üret (giriş ekranı arka planı) (Editor/BlenderCalistir.cs). Blender arka
 planda (-b) calisir; Text Editor'den de olur. Oyunda gercek zamanli 3D yok: UiAnaMenuGaraj.cs bu PNG'leri ust uste dizer.
 
-Sahne: kurulum ekranindaki (kurulum_sahne.py) ve odul duvarindaki (odul_duvari.py) AYNI garaj, bu kez kepenkli duvar. Aksam:
-sagdaki sac kepenk yari acik, altindan alcak, sicak aksam gunesi giriyor (havadaki tozda isik huzmesi, betonda uzun sicak iz);
-kepenk araligindan karsi kaldirim, park etmis bir araba ve isikli bir vitrinin alt kismi (alan derinligiyle bulanik) gorunur.
-Solda duvara yasli kurye bisikleti (kurulumdakinin aynisi), ustunde delikli alet panosu (anahtarlar, tornavidalar, pense,
-cekic, lastik sokme, yedek ic lastik, askida kask), onun ustunde tahta raf (koliler, boya kutusu, sprey); yerde teslimat
-cantasi; kepengin solunda ust uste koliler ve supurge. Tavandan kurulumdaki yesil emaye abajurlu ampul sarkar; ortada,
-duvarin ustunde serin beyaz floresan armatur (arayuz kirpistirir). Ortadaki duvar sakin birakildi: menu paneli oraya oturur.
+Sahne (u219, bastan): kurulum ekranindaki (kurulum_sahne.py) ve odul duvarindaki (odul_duvari.py) AYNI kucuk kurye garaji,
+bu kez dorduncu duvar: kamera kurulumdaki sol kapinin onunden kepenkli duvara bakar; genis aci, ortada. Boylece:
+  - sol yan duvar kurulumun arka duvarinin ucu: kurulumdaki celik raf (etiketli koliler, plastik kasa; ortada cay kosesi:
+    caydanlik, kupalar, kahve kavanozu), kiskacli calisma lambasi, sigorta kutusu, civide iki yedek dis lastik, priz;
+  - sag yan duvar odul duvarinin ucu: dik boru ve anahtar, supurge, yangin sondurucu, kurulumdaki aski (kurye montu, kask,
+    anahtarlik), daha geride ilk odul panosunun kenari ve sonuk floresani;
+  - arka duvar: solda kurulumdaki bisiklet, ustunde beyaz tahta (teslimat listesi, rota), takvim (fatura gunleri halkali,
+    arkasina sikistirilmis faturalar), fis panosu; ortada sakin ve daha los duvar (logo ve menu) ve ustte floresan (arayuz
+    kirpistirir); sagda yari acik sac kepenk, altindan alcak, sicak aksam gunesi (tozda huzme, betonda uzun iz), aralikta
+    bulanik sokak; kepengin solunda koliler;
+  - yerde: bisikletin onunde teslimat cantasi, rafin onunde sarjdaki scooter akusu, sarj aleti, coklu priz ve uzatma
+    kablosu, kepenk onunde yag lekeleri ve kaucuk paspas, yere dusmus fisler; tavandan kurulumdaki emaye abajurlu ampul.
+Hepsinde ayni yesil yagli boya kusak, beton, supurgelik ve z 2.52'deki elektrik borusu. Isik ve pozlama kurulumla ayni dil.
 
 Malzemeler, oda (siva, yesil yagli boya kusak, beton, supurgelik, elektrik borusu), bisiklet, canta, kask, koli ve ampul
 kurulum_sahne.py'den gelir: o dosyanin sonundaki "ana()" cagrisindan onceki kismi BU betigin ad alaninda calistirilir
 (kurulum_sahne.py degismez; orada yapilan malzeme / model degisikligi buraya da yansir). Kamera ve isik dili ayni (Cycles,
 AgX, pozlama, alan derinligi, toz hacmi, numpy ile katman / yama yazimi).
 
-SIRKET RENGI: bisiklet ve canta kurulumdaki gibi notr gri cizilir; iki maske ve saydam katman (garaj_katman_ana.png,
+SIRKET RENGI: bisiklet, canta ve askidaki mont kurulumdaki gibi notr gri cizilir; iki maske ve saydam katman (garaj_katman_ana.png,
 garaj_katman_ikincil.png) yazilir. Unity son oynanan oyunun sirket renklerine boyar (kayit yoksa varsayilan turuncu / krem).
 
 Ciktilar (Resources/UI/AnaMenu/; .meta'lari Unity uretir, ice aktarma ayari Editor/ArayuzDokuAyari.cs):
   garaj.png                  opak sahne (AYAR genislik x yukseklik; varsayilan 1920 x 1080)
   garaj_bulanik.png          yari boy, bulanik ve karartilmis kopya (Kayitli oyunlar ve Ayarlar ekranlarinin arka plani)
-  garaj_katman_ana.png       saydam, kirpilmis (bisiklet kadrosu, canta govdesi)
-  garaj_katman_ikincil.png   saydam, kirpilmis (catal, camurluklar, canta kapagi)
+  garaj_katman_ana.png       saydam, kirpilmis (bisiklet kadrosu, canta govdesi, mont)
+  garaj_katman_ikincil.png   saydam, kirpilmis (catal, camurluklar, canta armalari, mont seritleri)
   garaj_floresan.png         floresan SONUKKEN o bolgenin yamasi (kenarlari yumusak); arayuz kirpismada ustune koyar
   garaj_yerlesim.json        BU BETIK YAZAR: katmanlarin, floresan yamasinin, tupun, kepenk araliginin ve gunes huzmesinin
                              resimdeki yeri (0-1; x saga, y asagi). UiAnaMenuGaraj.cs okur. Elle degistirme.
@@ -55,33 +61,39 @@ OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final",
 CIKTI = os.path.join(_kok, "Resources", "UI", "AnaMenu") if _kok else OUT_DIR
 ONEK = "garaj"
 
-AYAR = dict(genislik=1920, yukseklik=1080, ornek=192, ornek_kare=64, ornek_maske=40, pozlama=0.45, png_sikistirma=90,
-            gunes=4.6,          # aksam gunesi (W/m2): kepenk araligindan girer
-            gok=0.55,           # disaridaki gok isigi (dunya arka plani)
-            kapi=35.0,          # kepenk araligindaki sicak dolgu (gunesli kaldirimdan yansiyan isik; alan isigi, W)
-            ampul=40.0,         # tavandan sarkan emaye abajurlu ampul (W; kurulumdakinin aynisi)
-            floresan=9.0,       # floresan tupun isimasi
-            floresan_isik=55.0, # floresanin altindaki serin alan isigi (W)
-            dolgu=16.0,         # kamera tarafindan cok hafif dolgu (W)
-            vitrin=4.0,         # karsidaki vitrinin isimasi
-            toz=0.022,          # havadaki toz (gunes huzmesi gorunur; 0 = kapali, render hizlanir)
-            fstop=1.8, odak=6.6,
+# u219: pozlama, ampul, calisma lambasi, toz ve alan derinligi kurulum_sahne.py ile ayni dilde (tonlar tutsun); gunes, gok ve
+# kapi dolgusu kisildi (kepenk tarafi patliyordu), floresan sicak beyaz ve kisik (ortadaki duvar menu icin daha los)
+AYAR = dict(genislik=1920, yukseklik=1080, ornek=192, ornek_kare=64, ornek_maske=40, pozlama=0.35, png_sikistirma=90,
+            gunes=3.6,          # aksam gunesi (W/m2): kepenk araligindan girer
+            gok=0.35,           # disaridaki gok isigi (dunya arka plani)
+            kapi=16.0,          # kepenk araligindaki sicak dolgu (gunesli kaldirimdan yansiyan isik; alan isigi, W)
+            ampul=55.0,         # tavandan sarkan emaye abajurlu ampul (W; kurulumdakinin aynisi)
+            masa_lambasi=8.0,   # raftaki kiskacli calisma lambasi (W; kurulumdaki masa lambasi gibi)
+            floresan=6.0,       # floresan tupun isimasi
+            floresan_isik=26.0, # floresanin altindaki sicak beyaz alan isigi (W)
+            dolgu=20.0,         # kamera tarafindan cok hafif dolgu (W)
+            vitrin=3.0,         # karsidaki vitrinin isimasi
+            toz=0.02,           # havadaki toz (gunes huzmesi gorunur; 0 = kapali, render hizlanir)
+            fstop=2.0, odak=6.6,
             katman_kazanc=1.6,
             bulanik_yaricap=0.016, bulanik_parlaklik=0.62)
 
 # Kamera (kurulum_sahne.py ile ayni duzen): (KAM_X, KAM_Y, KAM_Z), +Y'ye dik bakar. TW: yatay tanjant genisligi; A_UST: ust kenarin egimi.
-KAM_X, KAM_Y, KAM_Z = -0.15, -6.8, 1.5
-TW, A_UST = 1.05, 0.20
+# u219: daha genis aci, ortada: arka duvarin tamami ve iki yan duvarin koseye yakin kismi gorunur (oda gibi okunur)
+KAM_X, KAM_Y, KAM_Z = 0.0, -6.8, 1.5
+TW, A_UST = 1.2, 0.22
 TH = TW * 9.0 / 16.0
 
 # Kepenk: duvardaki acikligin x araligi, kepengin alt kenari (araligin ustu) ve tamburun alti
-KAPI_X0, KAPI_X1 = 1.15, 3.15
-KEPENK_ALT, KEPENK_UST = 1.25, 2.28
+# Oda: yan duvarlarin yuzleri (sol: kurulumun arka duvari, sag: odul duvari; ikisi de koseden kameraya dogru ~2 m gorunur)
+ODA_X0, ODA_X1 = -2.8, 2.8
+KAPI_X0, KAPI_X1 = 0.95, 2.60
+KEPENK_ALT, KEPENK_UST = 1.05, 2.28
 # Floresan armatur (ortada, duvarin ustunde; menu logosunun ustune duser)
-FL_X, FL_Y, FL_Z = -0.15, -0.075, 2.68
+FL_X, FL_Y, FL_Z = -0.1, -0.075, 2.70
 FL_BOY = 1.24
 # Bisiklet: kurulumdaki yer ve durus (arka duvara yasli; sol gidon ucu duvara degiyor)
-BIS_YER = (-3.24, -0.312, 0.0)
+BIS_YER = (-2.40, -0.312, 0.0)
 BIS_YON, BIS_YATIS, BIS_DIREKSIYON = -8.0, -12.0, -28.0
 # Aksam gunesi: kepenk araligindan iceri, sola ve kameraya dogru (yukseklik / yon acisi, derece)
 GUNES_YUK, GUNES_YON = 11.0, 32.0
@@ -150,14 +162,15 @@ def sac_boya(renk, puruz=0.45, pas=0.5):
     return _mat(('am_sac', renk, puruz, pas), "Am_sac_boya", renk, puruz, kur, kaplama=0.1, yansima=0.5)
 
 
-def delikli_pano(renk='#9C7C58', adim=0.025):
-    """Delikli alet panosu (sunta / mazonit): adim aralikli delik izgarasi, ton lekeleri, lif, kenar ve dip kiri (AO)."""
+def delikli_pano(renk='#9C7C58', adim=0.025, eksen='X'):
+    """Delikli pano (sunta / mazonit): adim aralikli delik izgarasi, ton lekeleri, lif, kenar ve dip kiri (AO). eksen: panonun
+    duvar boyunca uzandigi yerel eksen ('X': arka duvar, 'Y': yan duvar); delikler o eksen ve z'de."""
     def kur(nt, b, col):
         tc = _d(nt, "ShaderNodeTexCoord")
         ay = _d(nt, "ShaderNodeSeparateXYZ")
         _bag(nt, tc.outputs["Object"], ay.inputs[0])
         k = 1.0 / adim
-        fx = _islem(nt, 'SUBTRACT', _islem(nt, 'FRACT', _islem(nt, 'MULTIPLY', ay.outputs["X"], k)), 0.5)
+        fx = _islem(nt, 'SUBTRACT', _islem(nt, 'FRACT', _islem(nt, 'MULTIPLY', ay.outputs[eksen], k)), 0.5)
         fz = _islem(nt, 'SUBTRACT', _islem(nt, 'FRACT', _islem(nt, 'MULTIPLY', ay.outputs["Z"], k)), 0.5)
         d = _islem(nt, 'SQRT', _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', fx, fx), _islem(nt, 'MULTIPLY', fz, fz)))
         delik = _aralik(nt, d, 0.15, 0.19, 1.0, 0.0)
@@ -170,7 +183,7 @@ def delikli_pano(renk='#9C7C58', adim=0.025):
         renk_s = _karistir(nt, delik, renk_s, (0.02, 0.015, 0.01))
         _bag(nt, renk_s, b.inputs["Base Color"])
         _kabartma(nt, b, _islem(nt, 'SUBTRACT', _islem(nt, 'MULTIPLY', lif, 0.2), delik), 0.4, 0.002)
-    return _mat(('am_pano', renk, adim), "Am_delikli_pano", renk, 0.8, kur, yansima=0.3)
+    return _mat(('am_pano', renk, adim, eksen), "Am_delikli_pano", renk, 0.8, kur, yansima=0.3)
 
 
 def kaldirim():
@@ -212,44 +225,100 @@ def golgesiz(o):
 
 
 # ------------------------------------------------------------------ oda (kurulumdakinin ayni malzemeleriyle)
+# Plan (kurulum ve odul duvariyla tutarli): kamera kurulumdaki sol kapinin onunden garajin DORDUNCU duvarina (kepenkli duvar)
+# bakar. Bu kadrajda sol yan duvar kurulumun arka duvarinin ucu (celik raf, etiketli koliler, sigorta kutusu, yedek lastikler),
+# sag yan duvar odul duvarinin ucu (dik elektrik borusu ve anahtar, supurge, ilk delikli panonun kenari ve sonuk floresani);
+# ikisinde de ayni yesil yagli boya kusak. Arka duvar: solda bisiklet, beyaz tahta, takvim ve fis panosu; ortada sakin, daha
+# los duvar (logo ve menu); sagda kepenk.
+def leke_mat(renk='#15120F', R=0.4, guc=0.85):
+    """Zemindeki yag lekesi: merkezden kenara sonen, gurultuyle yirtik kenarli, yari saydam ve parlak (duz ince bir kutuya)."""
+    def kur(nt, b, col):
+        tc = _d(nt, "ShaderNodeTexCoord")
+        uz = _d(nt, "ShaderNodeVectorMath", operation='LENGTH')
+        _bag(nt, tc.outputs["Object"], uz.inputs[0])
+        n = _gurultu(nt, _koord(nt, (1.0, 1.0, 1.0)), 3.0 / max(0.05, R), 4.0, 0.62)
+        d = _islem(nt, 'ADD', uz.outputs["Value"], _islem(nt, 'MULTIPLY', n, R * 0.7))
+        al = _aralik(nt, d, R * 0.65, R * 1.05, guc, 0.0)
+        _bsdf_bag(nt, b, al, ("Alpha",))
+    return _mat(('am_leke', renk, R, guc), "Am_leke", renk, 0.12, kur, kaplama=0.3)
+
+
+def leke(x, y, R, rz=0.0, guc=0.85):
+    box((2.2 * R, 2.2 * R, 0.0006), leke_mat('#15120F', R, guc), (x, y, 0.0004), rot=(0, 0, rz), bevel=0.0)
+
+
+def duvar_kusagi(x0, x1, y0, y1, eksen):
+    """Yesil yagli boya kusak (yer yer soyulmus), ustunde koyu cizgi ve supurgelik. eksen 'x': arka duvar (y0..y1 kalinlik),
+    'y': yan duvar (x0..x1 kalinlik)."""
+    sup = ahsap('#1E1D1B', '#3A3835', 0.6, 'X' if eksen == 'x' else 'Y', 10.0, 0.05, 1.0)
+    kusak, cizgi = siva('#55655F', 0.9, 1.0), siva('#34403C', 0.7, 0.6)
+    if eksen == 'x':
+        kutu(x0, x1, y0 - 0.004, y0, 0.0, 1.0, kusak, bevel=0.0)
+        kutu(x0, x1, y0 - 0.006, y0, 1.0, 1.035, cizgi, bevel=0.0)
+        kutu(x0, x1, y0 - 0.018, y0, 0.0, 0.092, sup, bevel=0.005, seg=3)
+    else:
+        s = 1.0 if x0 < 0 else -1.0                     # duvarin yuzunden odaya dogru
+        xf = x1 if x0 < 0 else x0
+        kutu(*sorted((xf, xf + s * 0.004)), y0, y1, 0.0, 1.0, kusak, bevel=0.0)
+        kutu(*sorted((xf, xf + s * 0.006)), y0, y1, 1.0, 1.035, cizgi, bevel=0.0)
+        kutu(*sorted((xf, xf + s * 0.018)), y0, y1, 0.0, 0.092, sup, bevel=0.005, seg=3)
+
+
 def garaj_oda_ciz():
-    """Beton zemin, sivali duvarlar (altta yer yer soyulmus yesil yagli boya kusak ve cizgisi, supurgelik), tavan, kepenk
-    acikligi olan arka duvar, elektrik borusu ve kelepceleri, kepengin solunda anahtar ve buat."""
+    """Beton zemin (derzli, yag lekeli), sivali duvarlar (yesil kusak, cizgi, supurgelik), tavan, kepenk acikligi olan arka duvar,
+    iki yan duvar, elektrik borulari ve kelepceler, anahtar ve buatlar, prizler; esikte kaucuk paspas, yerde fisler."""
     bt, sv = beton(), siva()
-    kutu(-4.4, 4.2, -9.5, 0.3, -0.25, 0.0, bt, bevel=0.0)
+    kutu(ODA_X0 - 0.3, ODA_X1 + 0.3, -9.5, 0.3, -0.25, 0.0, bt, bevel=0.0)
     derz = duz('#2E2B28', 0.95)
-    for y in (-2.05, -4.6):
-        kutu(-4.2, 3.8, y - 0.007, y + 0.007, -0.002, 0.0005, derz, bevel=0.0)
-    for x in (-1.3, 1.0):
+    for y in (-1.85, -4.3):
+        kutu(ODA_X0, ODA_X1, y - 0.007, y + 0.007, -0.002, 0.0005, derz, bevel=0.0)
+    for x in (-0.95, 1.05):
         kutu(x - 0.007, x + 0.007, -9.0, 0.0, -0.002, 0.0005, derz, bevel=0.0)
-    # arka duvar (yuzu y = 0) kepenk acikliginin iki yaninda ve ustunde
-    kutu(-4.2, KAPI_X0, 0.0, 0.3, 0.0, 3.2, sv, bevel=0.0)
-    kutu(KAPI_X1, 4.0, 0.0, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    # duvarlar: arka (kepenk acikligi), iki yan, tavan, kameranin arkasi
+    kutu(ODA_X0 - 0.2, KAPI_X0, 0.0, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    kutu(KAPI_X1, ODA_X1 + 0.2, 0.0, 0.3, 0.0, 3.2, sv, bevel=0.0)
     kutu(KAPI_X0, KAPI_X1, 0.0, 0.3, 2.25, 3.2, sv, bevel=0.0)
-    kutu(KAPI_X0 - 0.002, KAPI_X1 + 0.002, -0.001, 0.31, -0.012, 0.004, beton(), bevel=0.003)       # esik
-    kutu(-4.2, 3.8, -9.5, 0.3, 3.0, 3.2, siva('#D6D0C4', 0.5), bevel=0.0)                            # tavan
-    kutu(-4.4, -4.2, -9.5, 0.3, 0.0, 3.2, sv, bevel=0.0)                                             # sol duvar
-    kutu(3.8, 4.0, -9.5, 0.3, 0.0, 3.2, sv, bevel=0.0)                                               # sag duvar
-    kutu(-4.4, 4.0, -9.5, -9.2, 0.0, 3.2, sv, bevel=0.0)                                             # kameranin arkasi
-    # yagli boya kusak, cizgisi ve supurgelik (kepengin iki yaninda)
-    sup = ahsap('#1E1D1B', '#3A3835', 0.6, 'X', 10.0, 0.05, 1.0)
-    for x0, x1 in ((-4.2, KAPI_X0 - 0.06), (KAPI_X1 + 0.06, 3.8)):
-        kutu(x0, x1, -0.004, 0.0, 0.0, 1.0, siva('#55655F', 0.9, 1.0), bevel=0.0)
-        kutu(x0, x1, -0.006, 0.0, 1.0, 1.035, siva('#34403C', 0.7, 0.6), bevel=0.0)
-    for x0, x1 in ((-4.2, -1.6), (-1.597, KAPI_X0 - 0.06), (KAPI_X1 + 0.06, 3.8)):
-        kutu(x0, x1, -0.018, 0.0, 0.0, 0.092, sup, bevel=0.005, seg=3)
-    # elektrik borusu, kelepceler, buat, kepengin solunda anahtar; floresana cikan kol
+    kutu(KAPI_X0 - 0.002, KAPI_X1 + 0.002, -0.001, 0.31, -0.012, 0.004, bt, bevel=0.003)               # esik
+    kutu(ODA_X0 - 0.2, ODA_X0, -9.5, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    kutu(ODA_X1, ODA_X1 + 0.2, -9.5, 0.3, 0.0, 3.2, sv, bevel=0.0)
+    kutu(ODA_X0 - 0.2, ODA_X1 + 0.2, -9.5, 0.3, 3.0, 3.2, siva('#D6D0C4', 0.5), bevel=0.0)
+    kutu(ODA_X0 - 0.2, ODA_X1 + 0.2, -9.5, -9.2, 0.0, 3.2, sv, bevel=0.0)
+    # yesil kusak, cizgi, supurgelik: arka duvar (kepengin iki yani) ve iki yan duvar
+    duvar_kusagi(ODA_X0, KAPI_X0 - 0.07, 0.0, 0.0, 'x')
+    duvar_kusagi(KAPI_X1 + 0.07, ODA_X1, 0.0, 0.0, 'x')
+    duvar_kusagi(ODA_X0 - 0.2, ODA_X0, -9.2, 0.0, 'y')
+    duvar_kusagi(ODA_X1, ODA_X1 + 0.2, -9.2, 0.0, 'y')
+    # elektrik borulari (kurulumdaki gibi z 2.52): arka duvar boyunca ve iki yan duvarda koseden geriye; kelepceler
     gal = metal('#9A9DA1', 0.45)
-    boru((-4.2, -0.03, 2.52), (KAPI_X0 - 0.12, -0.03, 2.52), 0.011, gal, segs=16)
-    for x in (-3.6, -2.7, -1.8, -0.9, 0.3, 0.75):
+    kel_m = metal('#6E7176', 0.4)
+    boru((ODA_X0, -0.03, 2.52), (KAPI_X0 - 0.16, -0.03, 2.52), 0.011, gal, segs=16)
+    for x in (-2.45, -1.6, -0.75, 0.1, 0.7):
         yol_boru([(x, -0.002, 2.495), (x, -0.036, 2.50), (x, -0.043, 2.52), (x, -0.036, 2.54), (x, -0.002, 2.545)], 0.006, gal, segs=6, yassi=0.35, ad="Kelepce")
-        cyl(0.004, 0.003, metal('#6E7176', 0.4), (x, -0.004, 2.553), axis='Y', bevel=0.0008, segs=8)
-    kutu(0.86, 0.96, -0.05, 0.0, 2.47, 2.57, plastik('#D8D4CA', 0.5), bevel=0.006)
-    boru((0.91, -0.03, 2.47), (0.91, -0.03, 1.33), 0.009, gal, segs=14)
-    kutu(0.86, 0.96, -0.035, 0.0, 1.22, 1.33, plastik('#E4E0D6', 0.45), bevel=0.006)
-    kutu(0.895, 0.925, -0.042, -0.03, 1.25, 1.30, plastik('#F4F1EA', 0.35), bevel=0.003)
+        cyl(0.004, 0.003, kel_m, (x, -0.004, 2.553), axis='Y', bevel=0.0008, segs=8)
+    for xw, s in ((ODA_X0, 1.0), (ODA_X1, -1.0)):
+        xb = xw + s * 0.03
+        boru((xb, -0.03, 2.52), (xb, -7.0, 2.52), 0.011, gal, segs=16)
+        for y in (-0.6, -1.5, -2.4, -3.3):
+            yol_boru([(xw + s * 0.002, y, 2.495), (xw + s * 0.036, y, 2.50), (xw + s * 0.043, y, 2.52), (xw + s * 0.036, y, 2.54),
+                      (xw + s * 0.002, y, 2.545)], 0.006, gal, segs=6, yassi=0.35, ad="Kelepce")
+    # kepengin solunda buat, inen boru, kepenk anahtari
+    kutu(0.66, 0.76, -0.05, 0.0, 2.47, 2.57, plastik('#D8D4CA', 0.5), bevel=0.006)
+    boru((0.71, -0.03, 2.47), (0.71, -0.03, 1.36), 0.009, gal, segs=14)
+    kutu(0.66, 0.76, -0.035, 0.0, 1.25, 1.36, plastik('#E4E0D6', 0.45), bevel=0.006)
+    kutu(0.695, 0.725, -0.042, -0.03, 1.28, 1.33, plastik('#F4F1EA', 0.35), bevel=0.003)
+    # floresana cikan kol
     kutu(-0.79, -0.69, -0.05, 0.0, 2.47, 2.57, plastik('#D8D4CA', 0.5), bevel=0.006)
     boru((-0.74, -0.03, 2.57), (-0.74, -0.03, FL_Z + 0.03), 0.008, gal, segs=12)
+    # zemin: yag lekeleri (scooter burada duruyor), esikte kaucuk paspas, yere dusmus fisler
+    leke(1.55, -0.95, 0.32, 0.4)
+    leke(2.05, -1.35, 0.20, 1.2, 0.7)
+    leke(1.25, -1.6, 0.12, 2.0, 0.6)
+    leke(-1.0, -2.6, 0.22, 0.8, 0.45)
+    kutu(KAPI_X0 + 0.12, KAPI_X1 - 0.12, -0.72, -0.12, 0.0, 0.011, kaucuk(), bevel=0.004)
+    for i in range(9):
+        kutu(KAPI_X0 + 0.16, KAPI_X1 - 0.16, -0.68 + i * 0.065, -0.66 + i * 0.065, 0.011, 0.016, kaucuk(), bevel=0.0015)
+    for (x, y, rz, w, h) in ((0.42, -1.55, 0.5, 0.075, 0.19), (-0.35, -2.9, -0.8, 0.08, 0.15), (1.95, -2.2, 1.9, 0.07, 0.2)):
+        yaprak(w, h, yazili_kagit('#F7F4EC', '#4A4C55', 190.0, 'Y'), (x, y, 0.001), rz=rz, kivrik=0.006, tohum=int(x * 10) % 7)
 
 
 # ------------------------------------------------------------------ kepenk (yari acik)
@@ -263,7 +332,7 @@ def kepenk_ciz():
     koyu = duz('#17181A', 0.85)
     for x in (x0, x1):
         kutu(x - 0.06, x + 0.06, -0.085, -0.004, 0.0, KEPENK_UST + 0.02, gal, bevel=0.004)
-        kutu(x - 0.022, x + 0.022, -0.0875, -0.084, 0.0, KEPENK_UST + 0.02, koyu, bevel=0.0)          # rayin olugu
+        kutu(x - 0.022, x + 0.022, -0.0875, -0.084, 0.0, KEPENK_UST + 0.02, koyu, bevel=0.0)
         for z in (0.35, 1.15, 1.95):
             cyl(0.006, 0.004, metal('#6E7176', 0.4), (x + (0.04 if x > xm else -0.04), -0.088, z), axis='Y', bevel=0.001, segs=10)
     h = 0.072
@@ -272,7 +341,6 @@ def kepenk_ciz():
         zc = KEPENK_ALT + 0.06 + h * (i + 0.5)
         box((gen, 0.012, h - 0.008), sac, (xm, -0.045, zc), rot=(math.radians(4.0), 0, 0), bevel=0.004, seg=2)
         cyl(0.0065, gen, sac, (xm, -0.050, zc - h / 2.0), axis='X', bevel=0.0, segs=12)
-    # alt profil, conta, tutamak, cekme kayisi, kilit kulagi
     alu = metal('#A9ADB3', 0.35, 0.6)
     kutu(x0 - 0.03, x1 + 0.03, -0.068, -0.022, KEPENK_ALT, KEPENK_ALT + 0.062, alu, bevel=0.004)
     kutu(x0 - 0.03, x1 + 0.03, -0.060, -0.030, KEPENK_ALT - 0.014, KEPENK_ALT, kaucuk(), bevel=0.003)
@@ -282,10 +350,12 @@ def kepenk_ciz():
     box((0.035, 0.003, 0.52), kay, (xm + 0.42, -0.072, KEPENK_ALT - 0.25), rot=(0.06, 0.03, 0), bevel=0.001)
     box((0.05, 0.006, 0.05), metal('#5A5C60', 0.45), (xm + 0.42, -0.074, KEPENK_ALT - 0.52), bevel=0.003)
     kutu(x1 - 0.20, x1 - 0.14, -0.09, -0.068, KEPENK_ALT + 0.01, KEPENK_ALT + 0.05, metal('#6E7176', 0.4), bevel=0.002)
-    # tambur kutusu (sac, kenarlari pahli) ve yan kapaklari
-    kutu(x0 - 0.15, x1 + 0.15, -0.42, -0.004, KEPENK_UST, KEPENK_UST + 0.40, sac_boya('#8A958F', 0.45, 0.35), bevel=0.012, seg=3)
-    for x in (x0 - 0.155, x1 + 0.145):
+    kutu(x0 - 0.15, x1 + 0.13, -0.42, -0.004, KEPENK_UST, KEPENK_UST + 0.40, sac_boya('#8A958F', 0.45, 0.35), bevel=0.012, seg=3)
+    for x in (x0 - 0.155, x1 + 0.125):
         kutu(x, x + 0.01, -0.425, -0.004, KEPENK_UST - 0.005, KEPENK_UST + 0.405, sac_boya('#6E7A74', 0.45, 0.6), bevel=0.003)
+    # kepengin ustune yapistirilmis eski bir uyari etiketi ve kepenk ustunde soluk bir sirket cikartmasi izi
+    box((0.16, 0.002, 0.10), kagit('#E8D98A'), (xm - 0.45, -0.054, KEPENK_ALT + 0.45), rot=(math.radians(4.0), 0, 0.02), bevel=0.0)
+    box((0.10, 0.0025, 0.012), duz('#B3261E', 0.6), (xm - 0.45, -0.056, KEPENK_ALT + 0.48), rot=(math.radians(4.0), 0, 0.02), bevel=0.0)
 
 
 # ------------------------------------------------------------------ disari: kaldirim, yol, park etmis araba, karsi vitrin
@@ -302,130 +372,318 @@ def disari_ciz():
         kutu(x, x + 1.6, 6.85, 6.97, -0.14, -0.138, boya, bevel=0.0)
     kutu(-6.0, 9.0, 10.82, 11.0, -0.16, 0.0, tas, bevel=0.01)
     kutu(-6.0, 9.0, 11.0, 13.0, -0.08, 0.0, kt, bevel=0.0)
-    for x in (1.55, 2.85):                                                     # babalar
+    for x in (KAPI_X0 + 0.4, KAPI_X1 - 0.35):                                  # babalar
         cyl(0.055, 0.78, metal('#2A2C30', 0.5, 0.5), (x, 1.9, 0.39), bevel=0.006, segs=24)
         sph(0.058, metal('#2A2C30', 0.5, 0.5), (x, 1.9, 0.78))
         cyl(0.057, 0.04, duz('#C9B14A', 0.4), (x, 1.9, 0.62), bevel=0.0, segs=24)
-    # karsi cephe: sicak siva, koyu supurgelik, vitrin (isikli), kapi
     cep = siva('#B98E6A', 0.8)
     golgesiz(kutu(-8.0, 12.0, 13.0, 13.4, -0.08, 8.0, cep, bevel=0.0))
     golgesiz(kutu(-8.0, 12.0, 12.97, 13.0, -0.08, 0.45, duz('#3A302A', 0.8), bevel=0.0))
     vitrin = M('#FFC98A', 0.3, 0.0, float(AYAR['vitrin']))
     cer = duz('#1E1C1B', 0.5)
-    for vx0, vx1 in ((-1.2, 1.9), (2.3, 5.6)):
+    for vx0, vx1 in ((-1.2, 1.6), (2.0, 5.3)):
         golgesiz(kutu(vx0, vx1, 12.98, 13.0, 0.45, 2.7, vitrin, bevel=0.0))
         golgesiz(kutu(vx0 - 0.06, vx1 + 0.06, 12.94, 12.985, 0.40, 0.47, cer, bevel=0.0))
         for xx in (vx0 - 0.03, (vx0 + vx1) / 2.0, vx1 + 0.03):
             golgesiz(kutu(xx - 0.03, xx + 0.03, 12.94, 12.985, 0.45, 2.7, cer, bevel=0.0))
-    golgesiz(kutu(6.0, 7.1, 12.96, 13.0, 0.0, 2.3, duz('#2A2420', 0.6), bevel=0.0))
-    # park etmis araba (karsi seritte; arkadan gunes alir, koyu siluet)
+    golgesiz(kutu(5.7, 6.8, 12.96, 13.0, 0.0, 2.3, duz('#2A2420', 0.6), bevel=0.0))
     gov = _mat(('am_araba',), "Am_araba", '#3B4A57', 0.28, None, kaplama=0.8)
     y, zy = 9.6, -0.14
-    golgesiz(box((4.0, 1.72, 0.62), gov, (2.6, y, zy + 0.62), bevel=0.14, seg=4))
-    golgesiz(box((2.2, 1.55, 0.52), duz('#151A20', 0.12), (2.4, y, zy + 1.15), bevel=0.16, seg=4))
-    for x in (1.25, 3.95):
+    golgesiz(box((4.0, 1.72, 0.62), gov, (1.9, y, zy + 0.62), bevel=0.14, seg=4))
+    golgesiz(box((2.2, 1.55, 0.52), duz('#151A20', 0.12), (1.7, y, zy + 1.15), bevel=0.16, seg=4))
+    for x in (0.55, 3.25):
         golgesiz(cyl(0.31, 0.22, kaucuk(), (x, y - 0.78, zy + 0.31), axis='Y', bevel=0.03, segs=32))
         golgesiz(cyl(0.18, 0.02, metal('#B9BCC0', 0.3), (x, y - 0.89, zy + 0.31), axis='Y', bevel=0.004, segs=24))
-    golgesiz(box((0.06, 0.18, 0.08), M('#C0281C', 0.3, 0.0, 2.0), (0.62, y - 0.7, zy + 0.78), bevel=0.01))
+    golgesiz(box((0.06, 0.18, 0.08), M('#C0281C', 0.3, 0.0, 2.0), (-0.08, y - 0.7, zy + 0.78), bevel=0.01))
 
 
-# ------------------------------------------------------------------ sol: alet panosu, raf, kask
-def anahtar_ciz(x, z, boy, mat):
-    """Asili acik agizli / yildiz anahtar (z: ustteki halkanin merkezi)."""
-    kal = 0.004
-    torus(0.016 * boy / 0.2, 0.005 * boy / 0.2, mat, (x, -0.034, z), axis='Y', seg=24, rseg=8)
-    box((0.016 * boy / 0.2, kal, boy), mat, (x, -0.034, z - 0.016 - boy / 2.0), bevel=0.002)
-    ag_z = z - 0.032 - boy
-    box((0.034 * boy / 0.2, kal + 0.002, 0.024 * boy / 0.2), mat, (x, -0.034, ag_z), bevel=0.003)
-    for sx in (-1, 1):
-        box((0.008 * boy / 0.2, kal + 0.002, 0.026 * boy / 0.2), mat, (x + sx * 0.012 * boy / 0.2, -0.034, ag_z - 0.02 * boy / 0.2), bevel=0.002)
+# ------------------------------------------------------------------ arka duvar, sol: beyaz tahta, takvim, fis panosu
+def cizgi(x0, z0, x1, z1, mat, y=-0.0205, kal=0.0045):
+    """Duvara paralel duzlemde (y) ince serit: tahtadaki kalem cizgisi."""
+    dx, dz = x1 - x0, z1 - z0
+    L = max(1e-4, math.hypot(dx, dz))
+    box((L, 0.0012, kal), mat, ((x0 + x1) / 2, y, (z0 + z1) / 2), rot=(0, -math.atan2(dz, dx), 0), bevel=0.0)
 
 
-def alet_panosu_ciz():
-    """Bisikletin ustunde delikli alet panosu: tahta cita cerceve, cividen asili anahtarlar, tornavidalar, pense, cekic,
-    lastik sokme levyeleri, yedek ic lastik ve kask; ustunde tahta raf (koliler, boya kutusu, sprey)."""
-    px0, px1, pz0, pz1 = -3.36, -1.96, 1.16, 2.24
-    xm = (px0 + px1) / 2.0
-    box((px1 - px0, 0.016, pz1 - pz0), delikli_pano(), (xm, -0.024, (pz0 + pz1) / 2.0), bevel=0.002)
-    cita = ahsap('#5A3D22', '#8A6440', 0.55, 'X', 10.0, 0.1, 0.8)
-    kutu(px0 - 0.03, px1 + 0.03, -0.04, -0.016, pz1, pz1 + 0.03, cita, bevel=0.004)
-    kutu(px0 - 0.03, px1 + 0.03, -0.04, -0.016, pz0 - 0.03, pz0, cita, bevel=0.004)
-    for x in (px0 - 0.03, px1):
-        kutu(x, x + 0.03, -0.04, -0.016, pz0, pz1, ahsap('#5A3D22', '#8A6440', 0.55, 'Z', 10.0, 0.1, 0.8), bevel=0.004)
-    civi = metal('#8E9196', 0.35)
+def tahta_ciz():
+    """Beyaz tahta (aluminyum cerceve, kalem rafi ve iki kalem): mavi basliklar ve teslimat listesi (tikler, carpilar, kirmizi
+    halka), sagda kirmizi kalemle cizilmis bir rota (duraklar nokta), miknatislarla tutturulmus iki not."""
+    x0, x1, z0, z1 = -2.66, -1.92, 1.40, 1.98
+    rnd = random.Random(21)
+    kutu(x0, x1, -0.018, -0.004, z0, z1, plastik('#F1F2EE', 0.18, 0.3), bevel=0.002)
+    al = metal('#B9BCC0', 0.3, 0.5)
+    for (a0, a1, b0, b1) in ((x0 - 0.015, x1 + 0.015, z1, z1 + 0.015), (x0 - 0.015, x1 + 0.015, z0 - 0.015, z0), (x0 - 0.015, x0, z0, z1), (x1, x1 + 0.015, z0, z1)):
+        kutu(a0, a1, -0.024, -0.002, b0, b1, al, bevel=0.003)
+    kutu(x0 + 0.1, x1 - 0.1, -0.06, -0.002, z0 - 0.03, z0 - 0.012, al, bevel=0.003)                     # kalem rafi
+    for i, r in enumerate(('#1F4FA0', '#B3261E')):
+        cyl(0.007, 0.12, plastik(r, 0.35, 0.3), (x0 + 0.25 + i * 0.16, -0.04, z0 - 0.005), axis='X', bevel=0.002, segs=12)
+    mavi, siyah, kirmizi = duz('#1F4FA0', 0.5), duz('#202226', 0.5), duz('#B3261E', 0.5)
+    cizgi(x0 + 0.04, z1 - 0.05, x0 + 0.30, z1 - 0.05, mavi, kal=0.008)                                  # baslik
+    cizgi(x0 + 0.04, z1 - 0.065, x0 + 0.34, z1 - 0.066, mavi, kal=0.0025)
+    for i in range(7):
+        z = z1 - 0.11 - i * 0.055
+        L = rnd.uniform(0.16, 0.34)
+        cizgi(x0 + 0.08, z, x0 + 0.08 + L, z + rnd.uniform(-0.004, 0.004), siyah if i % 3 else mavi)
+        if i in (0, 1, 3, 4):                                                                      # tik
+            cizgi(x0 + 0.035, z + 0.002, x0 + 0.045, z - 0.008, mavi, kal=0.004)
+            cizgi(x0 + 0.045, z - 0.008, x0 + 0.064, z + 0.014, mavi, kal=0.004)
+        elif i == 2:                                                                               # carpi
+            cizgi(x0 + 0.035, z - 0.01, x0 + 0.058, z + 0.012, kirmizi, kal=0.004)
+            cizgi(x0 + 0.035, z + 0.012, x0 + 0.058, z - 0.01, kirmizi, kal=0.004)
+    torus(0.045, 0.002, kirmizi, (x0 + 0.23, -0.0205, z1 - 0.22), axis='Y', seg=32, rseg=6, rz=0.0008)     # halka
+    yol = [(x1 - 0.30, -0.0205, z1 - 0.10), (x1 - 0.18, -0.0205, z1 - 0.16), (x1 - 0.24, -0.0205, z1 - 0.26), (x1 - 0.10, -0.0205, z1 - 0.33),
+           (x1 - 0.16, -0.0205, z1 - 0.44)]
+    for p, q in zip(yol, yol[1:]):
+        cizgi(p[0], p[2], q[0], q[2], kirmizi, kal=0.0035)
+    for p in yol:
+        cyl(0.009, 0.002, kirmizi, p, axis='Y', bevel=0.0, segs=14)
+    for (x, z, w, h, r, m) in ((x1 - 0.14, z0 + 0.12, 0.10, 0.13, -0.08, '#F5E27A'), (x0 + 0.47, z0 + 0.09, 0.12, 0.09, 0.06, '#BFE0C2')):
+        yaprak(w, h, kagit(m), (x, -0.021, z), rz=r, kivrik=0.004, tohum=3, yatay=False)
+        cyl(0.011, 0.008, plastik('#C8331F' if m == '#F5E27A' else '#2F5E8C', 0.3, 0.4), (x, -0.027, z + h / 2 - 0.015), axis='Y', bevel=0.002, segs=16)
 
-    def civi_ciz(x, z, uz=0.05):
-        cyl(0.0035, uz, civi, (x, -0.032 - uz / 2.0, z), axis='Y', bevel=0.0, segs=10)
 
-    krom = metal('#C6CACF', 0.22, 0.4)
-    # anahtarlar (buyukten kucuge)
-    for i, boy in enumerate((0.20, 0.17, 0.145, 0.12, 0.10)):
-        x = px0 + 0.12 + i * 0.07
-        civi_ciz(x, 2.10)
-        anahtar_ciz(x, 2.09, boy, krom)
-    # tornavidalar (renkli saplar, bir askida)
-    kutu(px0 + 0.52, px0 + 0.80, -0.07, -0.032, 2.04, 2.06, metal('#4A4F55', 0.5), bevel=0.003)
-    for i, r in enumerate(('#C8331F', '#E0B020', '#2F5E8C', '#2C2C2E')):
-        x = px0 + 0.555 + i * 0.065
-        cyl(0.012, 0.09, plastik(r, 0.35, 0.3), (x, -0.051, 2.11), bevel=0.003, segs=16)
-        cyl(0.0035, 0.13, krom, (x, -0.051, 1.98), bevel=0.0, segs=10)
-    # pense (iki capraz kol, kirmizi saplar)
-    kok_ac("Am_pense", (px0 + 0.98, -0.036, 1.98), (0, math.radians(8), 0))
-    for s in (-1, 1):
-        box((0.012, 0.006, 0.17), metal('#5A5D62', 0.4), (s * 0.012, 0, -0.03), rot=(0, s * 0.12, 0), bevel=0.002)
-        cyl(0.009, 0.11, plastik('#B0281C', 0.5), (s * 0.024, 0, -0.07), rot=(0, s * 0.14, 0), bevel=0.003, segs=12)
-    cyl(0.008, 0.012, metal('#5A5D62', 0.4), (0, 0, 0.045), axis='Y', bevel=0.001, segs=12)
+def takvim_ciz():
+    """Civide asili duvar takvimi: ustte fotograf, altta gun izgarasi; uc gun kirmizi halkali (fatura gunleri), gecen gunler
+    carpili. Arkasina sikistirilmis iki fatura (biri kirmizi damgali) kenarlarindan tasar."""
+    x0, x1, z0, z1 = -1.84, -1.50, 1.42, 1.92
+    xm = (x0 + x1) / 2
+    cyl(0.003, 0.04, metal('#8E9196', 0.35), (xm, -0.02, z1 + 0.03), axis='Y', bevel=0.0, segs=8)
+    yaprak(0.20, 0.27, yazili_kagit('#F7F4EC', '#3A3C46', 120.0, 'Z'), (x0 + 0.06, -0.012, z0 + 0.15), rz=0.09, kivrik=0.004, tohum=5, yatay=False)
+    yaprak(0.20, 0.27, yazili_kagit('#F2EDE0', '#3A3C46', 150.0, 'Z'), (x1 - 0.02, -0.013, z0 + 0.12), rz=-0.12, kivrik=0.004, tohum=6, yatay=False)
+    box((0.07, 0.002, 0.025), duz('#B3261E', 0.6), (x1 + 0.03, -0.0145, z0 + 0.10), rot=(0, -0.3, 0), bevel=0.0)
+    kutu(x0, x1, -0.017, -0.015, z0, z1, kagit('#FBF8EF'), bevel=0.0)
+    foto = _mat(('am_takvim_foto',), "Am_takvim_foto", '#5C86A8', 0.6, None)
+    kutu(x0 + 0.015, x1 - 0.015, -0.0185, -0.017, z1 - 0.20, z1 - 0.015, foto, bevel=0.0)
+    kutu(x0 + 0.015, x1 - 0.015, -0.0186, -0.0172, z1 - 0.20, z1 - 0.15, duz('#C9A15A', 0.6), bevel=0.0)
+    kutu(x0 + 0.015, x1 - 0.015, -0.0186, -0.0172, z1 - 0.235, z1 - 0.215, duz('#B3261E', 0.6), bevel=0.0)
+    for k in range(10):
+        cyl(0.004, 0.012, metal('#4A4F55', 0.4), (x0 + 0.03 + k * 0.03, -0.019, z1 + 0.002), axis='X', bevel=0.0, segs=8)
+    ink = duz('#55575E', 0.7)
+    gx0, gx1, gz0, gz1 = x0 + 0.015, x1 - 0.015, z0 + 0.02, z1 - 0.25
+    for i in range(8):
+        x = gx0 + (gx1 - gx0) * i / 7.0
+        cizgi(x, gz0, x, gz1, ink, y=-0.0178, kal=0.0012)
+    for j in range(6):
+        z = gz0 + (gz1 - gz0) * j / 5.0
+        cizgi(gx0, z, gx1, z, ink, y=-0.0178, kal=0.0012)
+    cw, ch = (gx1 - gx0) / 7.0, (gz1 - gz0) / 5.0
+    kirmizi = duz('#B3261E', 0.5)
+    for (c, r) in ((2, 1), (5, 2), (3, 4)):
+        torus(min(cw, ch) * 0.36, 0.0012, kirmizi, (gx0 + (c + 0.5) * cw, -0.0182, gz1 - (r + 0.5) * ch), axis='Y', seg=24, rseg=6, rz=0.0005)
+    for c in range(7):
+        for r in range(2):
+            if r == 1 and c > 3:
+                continue
+            cx, cz = gx0 + (c + 0.5) * cw, gz1 - (r + 0.5) * ch
+            cizgi(cx - cw * 0.3, cz - ch * 0.3, cx + cw * 0.3, cz + ch * 0.3, ink, y=-0.0182, kal=0.0012)
+
+
+def fis_panosu_ciz():
+    """Kucuk mantar pano (kurulumdakinin aynisi cerceve): raptiyeli uzun kasa fisleri, teslimat fisleri, yapiskan notlar, bir kartvizit."""
+    x0, x1, z0, z1 = -1.42, -0.98, 1.38, 1.86
+    kutu(x0, x1, -0.022, -0.004, z0, z1, mantar(), bevel=0.0)
+    k = 0.026
+    cy_ = ahsap('#5A3A1E', '#9A6A3A', 0.55, 'X', 14.0, 0.12, 0.7)
+    cd_ = ahsap('#5A3A1E', '#9A6A3A', 0.55, 'Z', 14.0, 0.12, 0.7)
+    kutu(x0 - k, x1 + k, -0.034, -0.004, z1, z1 + k, cy_, bevel=0.005, seg=3)
+    kutu(x0 - k, x1 + k, -0.034, -0.004, z0 - k, z0, cy_, bevel=0.005, seg=3)
+    kutu(x0 - k, x0, -0.034, -0.004, z0, z1, cd_, bevel=0.005, seg=3)
+    kutu(x1, x1 + k, -0.034, -0.004, z0, z1, cd_, bevel=0.005, seg=3)
+    fisler = ((-1.36, 1.70, 0.055, 0.22, yazili_kagit('#F7F4EC', '#4A4C55', 260.0), 0.05, 'red'),
+              (-1.28, 1.66, 0.055, 0.26, yazili_kagit('#F4F1E8', '#3A3C46', 260.0), -0.03, 'blue'),
+              (-1.19, 1.74, 0.09, 0.09, kagit('#F5E27A'), 0.08, 'gold'),
+              (-1.09, 1.68, 0.10, 0.14, yazili_kagit('#F4EFE3', '#2E3140', 150.0), -0.06, 'green'),
+              (-1.17, 1.50, 0.11, 0.08, kagit('#F2A9B8'), -0.1, 'red'),
+              (-1.33, 1.46, 0.085, 0.05, kagit('#E9E4D8'), 0.02, 'blue'),
+              (-1.06, 1.47, 0.06, 0.12, yazili_kagit('#F7F4EC', '#4A4C55', 260.0), 0.12, 'gold'))
+    for i, (x, z, w, h, mt, aci, renk) in enumerate(fisler):
+        y = -0.0235 - i * 0.0004
+        yaprak(w, h, mt, (x, y, z), rz=aci, kivrik=0.006, tohum=i + 1, yatay=False)
+        igne(x, y - 0.0012, z + h / 2 - 0.012, renk)
+
+
+# ------------------------------------------------------------------ sol yan duvar: kurulumun arka duvarinin ucu
+def yan_raf_ciz():
+    """Sol yan duvarda kurulumdakiyle ayni celik raf (delikli dikmeler, tahta tablalar, capraz gergi): etiketli koliler, plastik
+    kasa, boya kutusu; ortada cay kosesi (elektrikli caydanlik, iki kupa, kahve kavanozu, seker kutusu); ust tablaya
+    kiskacli calisma lambasi (sicak isik havuzu). Raf odaya donuk: koli etiketleri kameraya bakar."""
+    rnd = random.Random(11)
+    dm, tahta = metal('#4A4F55', 0.5, 1.0), ahsap('#6A5136', '#A88660', 0.7, 'Y', 8.0, 0.0, 0.9)
+    xa, xb = ODA_X0 + 0.04, ODA_X0 + 0.50
+    ya, yb = -0.72, -2.55
+    for x in (xa, xb):
+        for y in (ya, yb):
+            kutu(x - 0.02, x + 0.02, y - 0.02, y + 0.02, 0.0, 2.25, dm, bevel=0.003)
+            for k in range(28):
+                box((0.002, 0.012, 0.03), duz('#0E0F10', 0.9), (x + 0.0205, y, 0.10 + k * 0.075), bevel=0.0)
+    boru((xa, ya, 0.3), (xa, yb, 2.05), 0.006, dm, segs=8)
+    boru((xa, ya, 2.05), (xa, yb, 0.3), 0.006, dm, segs=8)
+    renkler = ('#B48A58', '#A87E50', '#C09A68', '#9C7446', '#BE9460')
+    kat = (0.20, 0.84, 1.48, 2.12)
+    for z in kat:
+        kutu(xa - 0.02, xb + 0.02, yb - 0.02, ya + 0.02, z - 0.03, z, tahta, bevel=0.004)
+        kutu(xb + 0.018, xb + 0.024, yb - 0.022, ya + 0.022, z - 0.045, z + 0.004, dm, bevel=0.0015)
+    # koliler: alt, ikinci ve en ust tabla (cay kosesi ucuncude)
+    for z in (kat[0], kat[1], kat[3]):
+        y = ya - 0.08
+        while y > yb + 0.25:
+            w, h, d = rnd.uniform(0.24, 0.46), rnd.uniform(0.16, 0.36 if z < 2.0 else 0.26), rnd.uniform(0.26, 0.40)
+            if y - w < yb + 0.04:
+                break
+            koli((xa + xb) / 2 + rnd.uniform(-0.03, 0.02), y - w / 2, z, w, d, h, rnd.choice(renkler), math.pi / 2 + rnd.uniform(-0.08, 0.08),
+                 rnd.random() < 0.85, rnd.choice(('#C9B58C', '#C9B58C', '#8A6A3C')), rnd.random() < 0.3)
+            if h < 0.24 and w > 0.3 and rnd.random() < 0.6:
+                koli((xa + xb) / 2, y - w / 2 + rnd.uniform(-0.04, 0.04), z + h + 0.004, w * 0.6, d * 0.7, 0.12, rnd.choice(renkler),
+                     math.pi / 2 + rnd.uniform(-0.3, 0.3), True)
+            y -= w + rnd.uniform(0.03, 0.08)
+    # cay kosesi (ucuncu tabla)
+    z = kat[2]
+    lathe([(0.0, 0.0), (0.075, 0.0), (0.082, 0.02), (0.080, 0.16), (0.070, 0.20), (0.035, 0.215), (0.0, 0.215)], metal('#C9CCD0', 0.22, 0.4),
+          (xa + 0.22, ya - 0.22, z), sub=1, segs=32)
+    lathe([(0.0, 0.0), (0.09, 0.0), (0.09, 0.012), (0.0, 0.012)], plastik('#1C1D21', 0.4), (xa + 0.22, ya - 0.22, z), sub=0, segs=32)
+    yol_boru(egri([(xa + 0.22, ya - 0.30, z + 0.05), (xa + 0.22, ya - 0.36, z + 0.12), (xa + 0.22, ya - 0.33, z + 0.21), (xa + 0.22, ya - 0.27, z + 0.215)], 8),
+             0.012, plastik('#1C1D21', 0.4), segs=10, ad="Caydanlik_sap")
+    boru((xa + 0.22, ya - 0.145, z + 0.13), (xa + 0.24, ya - 0.10, z + 0.17), 0.012, metal('#C9CCD0', 0.22, 0.4), segs=12, r2=0.007)
+    for i, (r, dy) in enumerate((('#E8E2D6', -0.42), ('#2F5E8C', -0.53))):
+        lathe([(0.0, 0.0), (0.038, 0.0), (0.041, 0.09), (0.036, 0.09), (0.034, 0.008), (0.0, 0.008)], plastik(r, 0.25, 0.6), (xa + 0.20, ya + dy, z), sub=1, segs=28)
+        torus(0.024, 0.006, plastik(r, 0.25, 0.6), (xa + 0.24, ya + dy, z + 0.048), axis='Y', seg=20, rseg=8)
+        cyl(0.034, 0.003, duz('#2A160A', 0.2), (xa + 0.20, ya + dy, z + 0.075), bevel=0.0, segs=24)
+    cyl(0.045, 0.14, cam('#C8A880', 0.1), (xa + 0.18, ya - 0.68, z + 0.07), bevel=0.004, segs=28)
+    cyl(0.04, 0.10, duz('#3A2414', 0.8), (xa + 0.18, ya - 0.68, z + 0.05), bevel=0.0, segs=24)
+    cyl(0.048, 0.025, plastik('#B3261E', 0.4), (xa + 0.18, ya - 0.68, z + 0.152), bevel=0.004, segs=28)
+    kutu(xa + 0.08, xa + 0.22, ya - 0.92, ya - 0.80, z, z + 0.18, plastik('#E9E2CF', 0.6), bevel=0.006)
+    kutu(xa + 0.079, xa + 0.221, ya - 0.921, ya - 0.799, z + 0.07, z + 0.12, duz('#2F5E8C', 0.6), bevel=0.0)
+    koli((xa + xb) / 2, ya - 1.35, z, 0.42, 0.34, 0.26, '#A87E50', math.pi / 2 + 0.05, True, '#C9B58C', True)
+    # alt tablaya plastik kasa ve boya kutusu
+    kasa = plastik('#2F5E8C', 0.5)
+    yk = yb + 0.08
+    kutu(xa + 0.05, xb - 0.05, yk, yk + 0.38, kat[0], kat[0] + 0.02, kasa, bevel=0.004)
+    for (a0, a1, b0, b1) in ((xa + 0.05, xb - 0.05, yk, yk + 0.015), (xa + 0.05, xb - 0.05, yk + 0.365, yk + 0.38), (xa + 0.05, xa + 0.065, yk, yk + 0.38),
+                             (xb - 0.065, xb - 0.05, yk, yk + 0.38)):
+        kutu(a0, a1, b0, b1, kat[0] + 0.02, kat[0] + 0.24, kasa, bevel=0.004)
+    # kiskacli calisma lambasi: en ust tablanin on kenarinda, asagi ve odaya donuk
+    em = emaye('#2E4A40')
+    ky = ya - 0.95
+    kutu(xb + 0.01, xb + 0.05, ky - 0.03, ky + 0.03, kat[3] - 0.07, kat[3] + 0.01, metal('#3A3D42', 0.4), bevel=0.004)
+    boru((xb + 0.03, ky, kat[3] + 0.01), (xb + 0.12, ky, kat[3] + 0.18), 0.007, metal('#3A3D42', 0.4), segs=10)
+    lp = Vector((xb + 0.20, ky, kat[3] + 0.16))
+    hd = (Vector((xb + 0.75, ky - 0.25, 0.0)) - lp).normalized()
+    kok_ac("Am_calisma_lambasi", tuple(lp), hd.to_track_quat('-Z', 'Y').to_euler())
+    lathe([(0.0, 0.0), (0.03, 0.0), (0.075, -0.09), (0.078, -0.095), (0.0, -0.02)], em, (0, 0, 0.0), sub=1, segs=28)
+    sph(0.014, isikli('#FFD79A', 60.0), (0, 0, -0.04))
     kok_kapat()
-    civi_ciz(px0 + 0.98, 2.04)
-    # cekic (yatay, iki civide)
-    civi_ciz(px0 + 0.16, 1.72)
-    civi_ciz(px0 + 0.40, 1.72)
-    cyl(0.013, 0.34, ahsap('#8A6A40', '#C0A070', 0.6, 'X', 20.0, 0.0, 0.6), (px0 + 0.30, -0.05, 1.74), axis='X', bevel=0.003, segs=14)
-    box((0.03, 0.03, 0.11), metal('#3A3D42', 0.4), (px0 + 0.12, -0.05, 1.755), bevel=0.004)
-    # lastik sokme levyeleri (mavi plastik, yelpaze)
-    civi_ciz(px0 + 0.62, 1.80)
-    for i, a in enumerate((-0.18, 0.0, 0.18)):
-        box((0.018, 0.005, 0.12), plastik('#1F6FB8', 0.4, 0.2), (px0 + 0.62 + a * 0.06, -0.038 - i * 0.004, 1.74), rot=(0, a, 0), bevel=0.003)
-    # yedek ic lastik (iki kat sarilmis halka) bir civide
-    civi_ciz(px0 + 0.92, 1.80)
-    torus(0.13, 0.011, kaucuk(), (px0 + 0.92, -0.05, 1.67), axis='Y', seg=48, rseg=10)
-    torus(0.12, 0.010, kaucuk(), (px0 + 0.935, -0.062, 1.665), rot=(0, 0.1, 0), axis='Y', seg=48, rseg=10)
-    # kask: panonun sag ucunda bir kancada
-    kanca = metal('#6E7176', 0.42)
-    yol_boru(egri([(px1 - 0.16, -0.03, 1.73), (px1 - 0.16, -0.07, 1.72), (px1 - 0.16, -0.098, 1.74)], 6), 0.005, kanca, segs=10, ad="Kanca")
-    kask_ciz(px1 - 0.16, -0.135, 1.65)
-    # raf: tahta tabla ve iki sac konsol; ustunde koliler, boya kutusu, sprey
-    rz = 2.38
-    kutu(px0 - 0.05, px1 + 0.05, -0.28, -0.0, rz - 0.028, rz, ahsap('#6A5136', '#A88660', 0.7, 'X', 8.0, 0.0, 0.9), bevel=0.004)
-    for x in (px0 + 0.15, px1 - 0.15):
-        kutu(x - 0.012, x + 0.012, -0.24, -0.0, rz - 0.11, rz - 0.028, metal('#4A4F55', 0.5), bevel=0.002)
-    koli(px0 + 0.24, -0.14, rz, 0.36, 0.24, 0.22, '#B48A58', 0.05)
-    koli(px0 + 0.66, -0.15, rz, 0.30, 0.22, 0.16, '#A87E50', -0.10, True, '#8A6A3C')
-    lathe([(0.0, 0.16), (0.07, 0.16), (0.074, 0.156), (0.072, 0.15), (0.072, 0.004), (0.068, 0.0), (0.0, 0.0)], metal('#B9BCC0', 0.35, 0.8),
-          (px1 - 0.33, -0.13, rz), sub=0, segs=32)
-    cyl(0.073, 0.06, plastik('#D8C8A0', 0.6), (px1 - 0.33, -0.13, rz + 0.07), bevel=0.0, segs=32)       # etiket
-    cyl(0.03, 0.19, plastik('#C8331F', 0.35, 0.4), (px1 - 0.14, -0.12, rz + 0.095), bevel=0.006, segs=20)
-    cyl(0.02, 0.04, plastik('#E8E4DC', 0.4), (px1 - 0.14, -0.12, rz + 0.21), bevel=0.004, segs=16)
+    isik('SPOT', "Am_calisma_lambasi", tuple(lp + hd * 0.05), tuple(lp + hd), float(AYAR['masa_lambasi']), (1.0, 0.78, 0.52),
+         spot_size=math.radians(80), spot_blend=0.6, shadow_soft_size=0.03)
+    yol_boru(egri([tuple(lp), (xb + 0.10, ky + 0.05, kat[3] + 0.05), (xb + 0.02, ky + 0.2, kat[3] - 0.2), (xa + 0.05, ky + 0.3, kat[2] + 0.3)], 8),
+             0.003, plastik('#141416', 0.5), segs=6, ad="Kablo")
+
+
+def sol_duvar_ciz():
+    """Sol yan duvarin kepenk duvarina yakin kosesi: sigorta kutusu (sac, kapakli, uyari etiketli; borulara bagli), altinda
+    civide asili iki yedek dis lastik, dipte priz; prizden yere inen uzatma kablosu, coklu priz, sarj aleti ve sarjdaki scooter
+    aküsü (yesil isik)."""
+    xw = ODA_X0
+    y = -0.30
+    sac = sac_boya('#A9ABA6', 0.4, 0.3)
+    kutu(xw, xw + 0.11, y - 0.17, y + 0.17, 2.02, 2.44, sac, bevel=0.008)
+    kutu(xw + 0.11, xw + 0.118, y - 0.16, y + 0.16, 2.03, 2.43, sac_boya('#B6B8B2', 0.4, 0.35), bevel=0.003)
+    kutu(xw + 0.118, xw + 0.121, y - 0.07, y + 0.07, 2.30, 2.38, cam('#9AA3A8', 0.08), bevel=0.0)
+    box((0.002, 0.07, 0.06), duz('#E2B21E', 0.5), (xw + 0.1195, y + 0.08, 2.12), bevel=0.0)
+    box((0.002, 0.03, 0.025), duz('#1A1A1A', 0.5), (xw + 0.1205, y + 0.08, 2.12), bevel=0.0)
+    cyl(0.01, 0.02, plastik('#1A1A1C', 0.5), (xw + 0.128, y - 0.12, 2.23), axis='X', bevel=0.002, segs=12)
+    gal = metal('#9A9DA1', 0.45)
+    for dy in (-0.10, 0.0, 0.10):
+        boru((xw + 0.05, y + dy, 2.44), (xw + 0.05, y + dy, 2.52), 0.009, gal, segs=12)
+    # yedek lastikler (civide)
+    boru((xw, y, 1.62), (xw + 0.09, y, 1.63), 0.005, metal('#6E7176', 0.42), segs=8)
+    for i, (r, dz) in enumerate(((0.31, 0.0), (0.30, -0.03))):
+        torus(r, 0.022, kaucuk(), (xw + 0.04 + i * 0.045, y - 0.02 * i, 1.62 - r - 0.01 + dz), axis='X', seg=64, rseg=12)
+    # priz, uzatma kablosu, coklu priz, sarj aleti, akü
+    kutu(xw, xw + 0.016, -0.58, -0.49, 0.29, 0.38, plastik('#E4E0D6', 0.45), bevel=0.005)
+    kablo = plastik('#E8E4DA', 0.5)
+    yol_boru(egri([(xw + 0.03, -0.535, 0.335), (xw + 0.08, -0.56, 0.2), (xw + 0.12, -0.62, 0.01), (-2.45, -1.2, 0.007),
+                   (-2.35, -1.75, 0.007), (-2.2, -1.95, 0.007)], 14), 0.0045, kablo, segs=7, ad="Uzatma")
+    kok_ac("Am_coklu_priz", (-2.05, -1.98, 0.0), (0, 0, 0.35))
+    box((0.32, 0.065, 0.042), plastik('#ECE8DE', 0.4), (0, 0, 0.021), bevel=0.01)
+    for k in range(4):
+        cyl(0.018, 0.004, plastik('#D8D4CA', 0.4), (-0.11 + k * 0.07, 0, 0.043), bevel=0.001, segs=20)
+    box((0.022, 0.03, 0.012), M('#E0301E', 0.3, 0.0, 1.5), (0.145, 0, 0.046), bevel=0.003)
+    kok_kapat()
+    siyah = plastik('#141416', 0.5)
+    yol_boru(egri([(-1.98, -1.92, 0.05), (-1.9, -1.8, 0.007), (-1.85, -1.62, 0.007)], 8), 0.003, siyah, segs=6, ad="Kablo")
+    kok_ac("Am_sarj", (-1.84, -1.55, 0.0), (0, 0, -0.4))
+    box((0.15, 0.075, 0.042), plastik('#1C1D21', 0.4), (0, 0, 0.021), bevel=0.008)
+    sph(0.004, M('#3CFF6A', 0.3, 0.0, 12.0), (0.05, -0.039, 0.03))
+    kok_kapat()
+    yol_boru(egri([(-1.84, -1.48, 0.02), (-1.9, -1.35, 0.007), (-2.0, -1.25, 0.05)], 8), 0.003, siyah, segs=6, ad="Kablo")
+    kok_ac("Am_aku", (-2.08, -1.18, 0.0), (0, 0, 0.25))
+    box((0.30, 0.17, 0.22), plastik('#2A2C30', 0.45, 0.2), (0, 0, 0.11), bevel=0.012)
+    box((0.302, 0.172, 0.03), plastik('#4A4D52', 0.45), (0, 0, 0.17), bevel=0.004)
+    yol_boru(egri([(-0.09, 0, 0.22), (-0.07, 0, 0.27), (0.07, 0, 0.27), (0.09, 0, 0.22)], 8), 0.009, plastik('#1C1D21', 0.4), segs=10, ad="Aku_sap")
+    box((0.09, 0.002, 0.04), duz('#E2B21E', 0.5), (0.05, -0.086, 0.09), bevel=0.0)
+    for k in range(4):
+        box((0.012, 0.003, 0.008), M('#3CFF6A' if k < 3 else '#2A3A2A', 0.3, 0.0, 10.0 if k < 3 else 0.0), (-0.09 + k * 0.018, -0.086, 0.16), bevel=0.0)
+    kok_kapat()
+
+
+# ------------------------------------------------------------------ sag yan duvar: odul duvarinin ucu
+def sag_duvar_ciz():
+    """Sag yan duvarin kepenk duvarina yakin kosesi (odul duvarinin sol ucu): dik elektrik borusu ve anahtar, duvara yasli
+    supurge, yangin sondurucu; kurulumdaki askinin aynisi (kurye montu, kask, anahtarlik); daha geride ilk odul panosunun
+    kenari (acik renk tahta cerceveli delikli pano, koyu yesil baslik levhasi) ve ustunde sonuk atolye floresani."""
+    xw = ODA_X1
+    gal = metal('#9A9DA1', 0.45)
+    boru((xw - 0.03, -0.24, 2.52), (xw - 0.03, -0.24, 1.40), 0.009, gal, segs=14)
+    kutu(xw - 0.035, xw, -0.29, -0.19, 1.29, 1.40, plastik('#E4E0D6', 0.45), bevel=0.006)
+    kutu(xw - 0.042, xw - 0.03, -0.255, -0.225, 1.32, 1.37, plastik('#F4F1EA', 0.35), bevel=0.003)
+    # supurge
+    boru((xw - 0.20, -0.48, 0.09), (xw - 0.035, -0.44, 1.42), 0.012, ahsap('#8A6A40', '#C0A070', 0.6, 'Z', 20.0, 0.0, 0.6), segs=12)
+    kutu(xw - 0.32, xw - 0.10, -0.52, -0.44, 0.07, 0.11, plastik('#3A6A9A', 0.6), bevel=0.01)
+    kil = _mat(('kil',), "Ks_supurge_kil", '#2A2A2C', 0.9, None)
+    for i in range(20):
+        for j in range(3):
+            xx, yy = xw - 0.31 + i * 0.0105, -0.515 + j * 0.022
+            boru((xx, yy, 0.072), (xx + 0.006 * math.sin(i * 1.7 + j), yy - 0.008 + 0.006 * math.cos(i * 2.3), 0.002), 0.0045, kil, segs=5, r2=0.0035)
+    # yangin sondurucu (duvar askisinda)
+    ys = -0.80
+    kutu(xw - 0.02, xw, ys - 0.04, ys + 0.04, 0.60, 0.72, metal('#3A3D42', 0.4), bevel=0.003)
+    cyl(0.075, 0.46, _mat(('am_sondurucu',), "Am_sondurucu", '#B8231A', 0.3, None, kaplama=0.7), (xw - 0.10, ys, 0.30), bevel=0.02, segs=32)
+    cyl(0.03, 0.08, metal('#2A2C30', 0.4), (xw - 0.10, ys, 0.57), bevel=0.006, segs=16)
+    yol_boru(egri([(xw - 0.10, ys - 0.03, 0.60), (xw - 0.13, ys - 0.10, 0.52), (xw - 0.18, ys - 0.09, 0.30), (xw - 0.17, ys - 0.06, 0.20)], 8),
+             0.008, kaucuk(), segs=8, ad="Sondurucu_hortum")
+    box((0.002, 0.09, 0.12), kagit('#F4EFE3'), (xw - 0.176, ys, 0.32), bevel=0.0)
+    # odul panosunun kenari (odul_duvari.py'deki panonun diliyle)
+    py0, py1, pz0, pz1 = -3.2, -1.60, 0.90, 2.12
+    box((0.016, py1 - py0, pz1 - pz0), delikli_pano('#B99A6A', 0.025, 'Y'), (xw - 0.026, (py0 + py1) / 2, (pz0 + pz1) / 2), bevel=0.002)
+    cer = ahsap('#B08A58', '#E0C898', 0.55, 'Y', 10.0, 0.1, 0.6)
+    ced = ahsap('#B08A58', '#E0C898', 0.55, 'Z', 10.0, 0.1, 0.6)
+    kutu(xw - 0.05, xw - 0.016, py0 - 0.04, py1 + 0.04, pz1, pz1 + 0.04, cer, bevel=0.005)
+    kutu(xw - 0.05, xw - 0.016, py0 - 0.04, py1 + 0.04, pz0 - 0.04, pz0, cer, bevel=0.005)
+    kutu(xw - 0.05, xw - 0.016, py1, py1 + 0.04, pz0, pz1, ced, bevel=0.005)
+    kutu(xw - 0.06, xw - 0.04, py1 - 0.75, py1 - 0.12, pz1 - 0.10, pz1 - 0.02, duz('#1E3A30', 0.45), bevel=0.004)
+    for y in (py1 - 0.72, py1 - 0.15):
+        sph(0.006, metal('#C9B26A', 0.3), (xw - 0.061, y, pz1 - 0.06))
+    # sonuk atolye floresani (odul duvarindaki gibi; o ekranda yalniz acilan sayfanin lambasi yanar)
+    fz, fy = pz1 + 0.30, (py0 + py1) / 2
+    kutu(xw - 0.13, xw - 0.06, fy - 0.62, fy + 0.62, fz, fz + 0.045, sac_boya('#D3D5CF', 0.34, 0.15), bevel=0.004)
+    cyl(0.013, 1.18, M('#DADDDB', 0.28, 0.0), (xw - 0.095, fy, fz - 0.02), axis='Y', bevel=0.0, segs=20)
+    for dy in (-0.4, 0.4):
+        boru((xw, fy + dy, fz + 0.03), (xw - 0.07, fy + dy, fz + 0.03), 0.006, gal, segs=10)
+    # kurulumdaki aski (kurye montu, kask, anahtarlik): kepenk duvarina yakin, odaya donuk
+    yerlestir(aski_ciz, d=(xw, -3.57, 0.0), rz=-90.0)
 
 
 def kapi_yani_ciz():
-    """Kepengin solunda duvar dibinde ust uste koliler ve rayina yasli supurge."""
-    koli(0.70, -0.26, 0.0, 0.46, 0.36, 0.34, '#B48A58', 0.06, True, '#C9B58C', True)
-    koli(0.66, -0.25, 0.345, 0.34, 0.28, 0.24, '#A87E50', -0.14)
-    koli(0.70, -0.24, 0.59, 0.24, 0.20, 0.14, '#C09A68', 0.22)
-    boru((1.02, -0.11, 0.09), (0.99, -0.03, 1.40), 0.012, ahsap('#8A6A40', '#C0A070', 0.6, 'Z', 20.0, 0.0, 0.6), segs=12)
-    kutu(0.90, 1.14, -0.17, -0.10, 0.07, 0.11, plastik('#3A6A9A', 0.6), bevel=0.01)
-    kil = _mat(('kil',), "Ks_supurge_kil", '#2A2A2C', 0.9, None)
-    for i in range(22):
-        for j in range(3):
-            xx, yy = 0.912 + i * 0.0105, -0.16 + j * 0.022
-            boru((xx, yy, 0.072), (xx + 0.006 * math.sin(i * 1.7 + j), yy - 0.008 + 0.006 * math.cos(i * 2.3), 0.002), 0.0045, kil, segs=5, r2=0.0035)
+    """Kepengin solunda duvar dibinde ust uste etiketli koliler."""
+    koli(0.42, -0.26, 0.0, 0.46, 0.36, 0.34, '#B48A58', 0.06, True, '#C9B58C', True)
+    koli(0.40, -0.25, 0.345, 0.34, 0.28, 0.24, '#A87E50', -0.14)
+    koli(0.42, -0.24, 0.59, 0.24, 0.20, 0.14, '#C09A68', 0.22)
 
 
 # ------------------------------------------------------------------ floresan armatur
 def floresan_ciz():
-    """Atolye tipi floresan: beyaz sac govde, iki yana acilan yansitici kanatlar, altinda ciplak tup (isik yayar) ve duylar,
-    duvara iki galvaniz kol; altinda serin, ince uzun alan isigi (duvari ve logonun arkasini yikar)."""
+    """Atolye tipi floresan (odul duvarindakilerin aynisi dil): beyaz sac govde, yansitici kanatlar, altinda ciplak tup (isik
+    yayar) ve duylar, duvara iki galvaniz kol; altinda sicak beyaz, ince uzun alan isigi (ortadaki duvari hafifce yikar)."""
     sac = sac_boya('#D3D5CF', 0.34, 0.15)
     yan = sac_boya('#ECEDE8', 0.26, 0.05)
     box((FL_BOY + 0.04, 0.07, 0.045), sac, (FL_X, FL_Y, FL_Z + 0.03), bevel=0.004)
@@ -435,12 +693,12 @@ def floresan_ciz():
         box((0.004, 0.14, 0.06), sac, (FL_X + s * (FL_BOY / 2.0 + 0.02), FL_Y, FL_Z + 0.02), bevel=0.0015)
         box((0.02, 0.016, 0.02), duz('#2B2420', 0.32), (FL_X + s * (FL_BOY / 2.0 - 0.01), FL_Y, FL_Z - 0.022), bevel=0.003)
         boru((FL_X + s * FL_BOY * 0.33, -0.004, FL_Z + 0.03), (FL_X + s * FL_BOY * 0.33, FL_Y + 0.03, FL_Z + 0.03), 0.006, metal('#9A9DA1', 0.45), segs=10)
-    yanik = M('#F4FAFF', 0.3, 0.0, float(AYAR['floresan']))
+    yanik = M('#FFF6E8', 0.3, 0.0, float(AYAR['floresan']))
     sonuk = M('#DADDDB', 0.28, 0.0)
     tup = cyl(0.013, FL_BOY - 0.04, yanik, (FL_X, FL_Y, FL_Z - 0.022), axis='X', bevel=0.0, segs=20)
     for s in (-1, 1):
         cyl(0.0136, 0.016, metal('#C6CACF', 0.3), (FL_X + s * (FL_BOY / 2.0 - 0.028), FL_Y, FL_Z - 0.022), axis='X', bevel=0.0, segs=20)
-    lo = isik('AREA', "Am_floresan", (FL_X, FL_Y - 0.02, FL_Z - 0.05), (FL_X, -1.2, 0.6), float(AYAR['floresan_isik']), (0.93, 0.97, 1.0),
+    lo = isik('AREA', "Am_floresan", (FL_X, FL_Y - 0.02, FL_Z - 0.05), (FL_X, -1.2, 0.6), float(AYAR['floresan_isik']), (1.0, 0.96, 0.90),
               shape='RECTANGLE', size=FL_BOY, size_y=0.08)
     try:
         lo.visible_camera = False
@@ -458,15 +716,15 @@ def floresan_ayarla(yanik):
 
 # ------------------------------------------------------------------ isiklar
 def garaj_isiklari_kur():
-    """Aksam gunesi kepenk araligindan (alcak, sicak; betonda kameraya dogru uzanan iz), aralikta gunesli kaldirimdan yansiyan
-    sicak dolgu, kamera tarafindan cok hafif dolgu; havada toz (gunes huzmesi gorunur; maskelerde ve yamalarda gizlenir).
-    Floresan ve ampul kendi fonksiyonlarinda."""
+    """Kurulum sahnesinin dili: sicak ampul ve calisma lambasi havuzlari (kendi fonksiyonlarinda), kepenk araligindan alcak,
+    sicak aksam gunesi (betonda kameraya dogru uzanan iz), aralikta gunesli kaldirimdan yansiyan sicak dolgu, kamera tarafindan
+    cok hafif ilik dolgu; havada toz (gunes huzmesi gorunur; maskelerde ve yamalarda gizlenir)."""
     g = gunes_yonu()
     gl = isik('SUN', "Am_gunes", (2.0, 8.0, 3.0), None, float(AYAR['gunes']), (1.0, 0.62, 0.34), angle=math.radians(1.5))
     gl.rotation_euler = g.to_track_quat('-Z', 'Y').to_euler()
-    lk = isik('AREA', "Am_kapi", ((KAPI_X0 + KAPI_X1) / 2.0, 0.5, 0.7), (0.3, -3.0, 0.8), float(AYAR['kapi']), (1.0, 0.72, 0.48),
-              shape='RECTANGLE', size=KAPI_X1 - KAPI_X0, size_y=1.1)
-    ld = isik('AREA', "Am_dolgu", (0.0, -8.6, 2.4), (0.0, 0.0, 1.2), float(AYAR['dolgu']), (1.0, 0.92, 0.82), shape='RECTANGLE', size=6.0, size_y=2.5)
+    lk = isik('AREA', "Am_kapi", ((KAPI_X0 + KAPI_X1) / 2.0, 0.5, 0.6), (0.3, -3.0, 0.8), float(AYAR['kapi']), (1.0, 0.72, 0.48),
+              shape='RECTANGLE', size=KAPI_X1 - KAPI_X0, size_y=0.9)
+    ld = isik('AREA', "Am_dolgu", (0.0, -8.6, 2.4), (0.0, 0.0, 1.2), float(AYAR['dolgu']), (1.0, 0.92, 0.82), shape='RECTANGLE', size=5.0, size_y=2.5)
     for o in (lk, ld):
         try:
             o.visible_camera = False
@@ -474,7 +732,7 @@ def garaj_isiklari_kur():
             pass
     if float(AYAR.get('toz', 0.0)) > 0:
         try:
-            h = kutu(-3.8, 3.4, -8.85, -0.35, 0.35, 2.65, hacim_mat(float(AYAR['toz'])), bevel=0.0)
+            h = kutu(ODA_X0 + 0.35, ODA_X1 - 0.35, -8.85, -0.35, 0.35, 2.65, hacim_mat(float(AYAR['toz'])), bevel=0.0)
             h.name = "Am_hacim"
             HACIM.append(h)
         except Exception as e:
@@ -716,13 +974,18 @@ def ana():
             ("kepenk", kepenk_ciz, {}),
             ("disari", disari_ciz, {}),
             ("floresan", floresan_ciz, {}),
-            ("alet panosu", alet_panosu_ciz, {}),
+            ("beyaz tahta", tahta_ciz, {}),
+            ("takvim", takvim_ciz, {}),
+            ("fis panosu", fis_panosu_ciz, {}),
             ("kapi yani", kapi_yani_ciz, {}),
+            ("sol duvar", sol_duvar_ciz, {}),
+            ("yan raf", yan_raf_ciz, {}),
+            ("sag duvar", sag_duvar_ciz, {}),
             ("bisiklet", bisiklet_ciz, {}),
-            # kurulumdaki canta (orada masanin onunde): bisikletin onunde yerde, kameraya biraz donuk
-            ("canta", lambda: yerlestir(canta_ciz, d=(-0.95, 0.12, 0.0), rz=38.0, merkez=(-0.62, -1.05, 0.0)), {}),
-            # kurulumdaki emaye abajurlu ampul (orada tabelanin onunde): solda, bisikletin ve panonun onunde
-            ("ampul", lambda: yerlestir(ampul_ciz, d=(-1.05, -0.05, 0.0)), {}),
+            # kurulumdaki canta (orada masanin onunde): bisikletin onunde yerde, kameraya donuk (on yuz ve sag yan gorunur)
+            ("canta", lambda: yerlestir(canta_ciz, d=(-0.83, -0.25, 0.0), rz=22.0, merkez=(-0.62, -1.05, 0.0)), {}),
+            # kurulumdaki emaye abajurlu ampul (orada tabelanin onunde): solda, bisikletin, tahtanin ve takvimin onunde
+            ("ampul", lambda: yerlestir(ampul_ciz, d=(-0.55, -0.05, 0.0)), {}),
         )
         for ad, fn, kw in parcalar:
             try:

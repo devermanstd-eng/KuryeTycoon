@@ -63,10 +63,10 @@ namespace KuryeTycoon
             if (y.katmanlar == null) y.katmanlar = new AmgKatman[0];
             if (y.armalar == null) y.armalar = new AmgArma[0];
             if (y.floresan == null) y.floresan = new AmgAlan();
-            if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.415f, y0 = 0.036f, x1 = 0.585f, y1 = 0.056f };
-            if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.683f, y0 = 0.401f, x1 = 0.966f, y1 = 0.715f };
+            if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.413f, y0 = 0.056f, x1 = 0.562f, y1 = 0.077f };
+            if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.617f, y0 = 0.425f, x1 = 0.821f, y1 = 0.655f };
             if (y.huzme == null || y.huzme.x1 <= y.huzme.x0 || y.huzme.y1 <= y.huzme.y0)
-                y.huzme = new AmgHuzme { x0 = 0.364f, y0 = 0.401f, x1 = 0.966f, y1 = 0.751f, ax = 0.825f, ay = 0.558f, bx = 0.641f, by = 0.970f, genislik = 0.127f };
+                y.huzme = new AmgHuzme { x0 = 0.304f, y0 = 0.425f, x1 = 0.821f, y1 = 0.765f, ax = 0.719f, ay = 0.540f, bx = 0.564f, by = 0.824f, genislik = 0.092f };
             y.hizaX = Mathf.Clamp01(y.hizaX);
             y.hizaY = Mathf.Clamp01(y.hizaY);
             if (y.genislik <= 0) y.genislik = 1920;
