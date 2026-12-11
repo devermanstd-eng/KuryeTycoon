@@ -30,6 +30,21 @@ namespace KuryeTycoon
     public class AmgArma { public string kod; public float cx, cy, ux, uy, vx, vy; public float r = 1f, g = 1f, b = 1f; }
 
     /// <summary>
+    /// u225: kurulum ekranındaki şirket tabelasının garaj sahnesindeki (sağ yan duvar) resim köşeleri: a sol üst, b sağ üst, c sağ alt,
+    /// d sol alt (tabelanın önünde durana göre; 0–1). oran: tabelanın eni / boyu; r, g, b levhanın ışığı (yazı renkleri bununla
+    /// çarpılır). Tabela eğik durduğu için logo ve ad bu dörtgene perspektifle (homografi) yazılır.
+    /// </summary>
+    [Serializable]
+    public class AmgTabela
+    {
+        public float ax, ay, bx, by, cx, cy, dx, dy;
+        public float oran = 3.78f;
+        public float r = 1f, g = 1f, b = 1f;
+        public bool Gecerli => (Mathf.Abs(bx - ax) + Mathf.Abs(by - ay)) > 1e-4f && (Mathf.Abs(dx - ax) + Mathf.Abs(dy - ay)) > 1e-4f
+                               && (Mathf.Abs(cx - ax) + Mathf.Abs(cy - ay)) > 1e-4f;
+    }
+
+    /// <summary>
     /// Ana menü garaj sahnesinin yerleşimi (Resources/UI/AnaMenu/garaj_yerlesim.json). Dosyayı Blender betiği
     /// (Tools/Blender/ana_menu_garaj.py) yazar. Yoksa ya da okunamazsa betiğin kamerasından hesaplanmış varsayılanlar kullanılır.
     /// </summary>
@@ -49,6 +64,8 @@ namespace KuryeTycoon
         public AmgHuzme huzme;
         /// <summary>Çantadaki armalar (harf yazılır); eski garaj_yerlesim.json'da yok (boş: armalar harfsiz kalır).</summary>
         public AmgArma[] armalar;
+        /// <summary>u225: kurulum tabelası (sağ yan duvarda); eski garaj_yerlesim.json'da yok (geçersiz: tabelaya yazı yazılmaz).</summary>
+        public AmgTabela tabela;
 
         public static AnaMenuGarajYerlesim Yukle()
         {
@@ -63,10 +80,10 @@ namespace KuryeTycoon
             if (y.katmanlar == null) y.katmanlar = new AmgKatman[0];
             if (y.armalar == null) y.armalar = new AmgArma[0];
             if (y.floresan == null) y.floresan = new AmgAlan();
-            if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.413f, y0 = 0.056f, x1 = 0.562f, y1 = 0.077f };
-            if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.617f, y0 = 0.425f, x1 = 0.821f, y1 = 0.655f };
+            if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.428f, y0 = 0.046f, x1 = 0.549f, y1 = 0.066f };
+            if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.389f, y0 = 0.422f, x1 = 0.585f, y1 = 0.613f };
             if (y.huzme == null || y.huzme.x1 <= y.huzme.x0 || y.huzme.y1 <= y.huzme.y0)
-                y.huzme = new AmgHuzme { x0 = 0.304f, y0 = 0.425f, x1 = 0.821f, y1 = 0.765f, ax = 0.719f, ay = 0.540f, bx = 0.564f, by = 0.824f, genislik = 0.092f };
+                y.huzme = new AmgHuzme { x0 = 0.064f, y0 = 0.422f, x1 = 0.585f, y1 = 0.952f, ax = 0.492f, ay = 0.513f, bx = 0.426f, by = 0.724f, genislik = 0.088f };
             y.hizaX = Mathf.Clamp01(y.hizaX);
             y.hizaY = Mathf.Clamp01(y.hizaY);
             if (y.genislik <= 0) y.genislik = 1920;
@@ -158,6 +175,14 @@ namespace KuryeTycoon
         string amgSonHarf;
         /// <summary>Kayıt yoksa armaya yazılan harf (oyunun adı; renkler de varsayılan turuncu / krem).</summary>
         const string AmgVarsayilanHarf = "O";   // dil:yok
+        /// <summary>Kayıt yoksa tabelaya yazılan ad (oyunun adı).</summary>
+        const string AmgVarsayilanAd = "Order Please";   // dil:yok
+        /// <summary>Tabeladaki bir öğe (logo karesi ya da tek harf): dış (döndür) > orta (ölçekle) > iç (döndür; logoda zemin) > harf.</summary>
+        class AmgKutuEl { public VisualElement dis, orta, ic; public Label harf; }
+        AmgKutuEl amgTabLogo;
+        readonly List<AmgKutuEl> amgTabHarfler = new List<AmgKutuEl>();
+        string amgTabAd;
+        float amgDg, amgDy;
 
         const int AmgTozAdet = 34;
         static readonly Color AmgVarsayilanAna = new Color(0.94f, 0.48f, 0.10f), AmgVarsayilanIkinci = new Color(1f, 0.95f, 0.85f);
@@ -219,6 +244,15 @@ namespace KuryeTycoon
                 k.harf.style.whiteSpace = WhiteSpace.NoWrap;
                 amgArmalar.Add(k);
             }
+            // u225: kurulumdaki tabela (sağ yan duvar): son oyunun logosu ve adı, perspektifle (AmgTabelaYerles)
+            amgTabLogo = null;
+            amgTabHarfler.Clear();
+            amgTabAd = null;
+            if (amgYer.tabela != null && amgYer.tabela.Gecerli)
+            {
+                amgTabLogo = AmgKutuKur("am-garaj-tabela-logo");
+                U.Metin(amgTabLogo.harf, AmgVarsayilanHarf);
+            }
             // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
             amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
@@ -274,7 +308,139 @@ namespace KuryeTycoon
             amgTuval.style.top = -(dy - y) * amgYer.hizaY;
             amgTuval.style.width = dg;
             amgTuval.style.height = dy;
+            amgDg = dg;
+            amgDy = dy;
             AmgArmaYerles(dg, dy);
+            AmgTabelaYerles();
+        }
+
+        /// <summary>Tuvalde perspektifle yerleştirilecek boş öğe (dış > orta > iç > harf); iç'e ek sınıf verilebilir.</summary>
+        AmgKutuEl AmgKutuKur(string icSinif = null)
+        {
+            var k = new AmgKutuEl { dis = U.Gecirgen(amgTuval, "am-garaj-arma") };
+            k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
+            k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic", icSinif);
+            k.harf = U.Kalin(k.ic, "", "am-garaj-arma-harf");
+            k.harf.style.whiteSpace = WhiteSpace.NoWrap;
+            return k;
+        }
+
+        /// <summary>
+        /// Birim kareyi (s, t ∈ 0–1; (0,0) a sol üst, (1,0) b, (1,1) c, (0,1) d) tabelanın resimdeki dörtgenine götüren homografi
+        /// (0–1 resim koordinatı).
+        /// </summary>
+        static Vector2 AmgHomografi(AmgTabela T, float s, float t)
+        {
+            float x0 = T.ax, y0 = T.ay, x1 = T.bx, y1 = T.by, x2 = T.cx, y2 = T.cy, x3 = T.dx, y3 = T.dy;
+            float sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+            float a11, a21, a31, a12, a22, a32, g = 0f, h = 0f;
+            if (Mathf.Abs(sx) < 1e-7f && Mathf.Abs(sy) < 1e-7f)
+            {
+                a11 = x1 - x0; a21 = x3 - x0; a31 = x0;
+                a12 = y1 - y0; a22 = y3 - y0; a32 = y0;
+            }
+            else
+            {
+                float dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+                float pay = dx1 * dy2 - dx2 * dy1;
+                if (Mathf.Abs(pay) < 1e-9f) pay = 1e-9f;
+                g = (sx * dy2 - dx2 * sy) / pay;
+                h = (dx1 * sy - sx * dy1) / pay;
+                a11 = x1 - x0 + g * x1; a21 = x3 - x0 + h * x3; a31 = x0;
+                a12 = y1 - y0 + g * y1; a22 = y3 - y0 + h * y3; a32 = y0;
+            }
+            float w = g * s + h * t + 1f;
+            if (Mathf.Abs(w) < 1e-6f) w = 1e-6f;
+            return new Vector2((a11 * s + a21 * t + a31) / w, (a12 * s + a22 * t + a32) / w);
+        }
+
+        /// <summary>
+        /// Öğeyi tabelanın yüzeyinde (s, t) merkezli, kenarı q (tabela boyu = 1 birim) olan kareye oturtur: karenin resimdeki
+        /// paralelkenarı (o noktadaki yerel türev) arma gibi döndür · ölçekle · döndür'e ayrılır. Döner: karenin ekrandaki eni (px).
+        /// </summary>
+        float AmgKutuYerles(AmgKutuEl k, AmgTabela T, float s, float t, float q)
+        {
+            float W = Mathf.Max(0.5f, T.oran);
+            Vector2 p = AmgHomografi(T, s, t);
+            Vector2 sol = AmgHomografi(T, s - q * 0.5f / W, t), sag = AmgHomografi(T, s + q * 0.5f / W, t);
+            Vector2 ust = AmgHomografi(T, s, t - q * 0.5f), alt = AmgHomografi(T, s, t + q * 0.5f);
+            float ux = (sag.x - sol.x) * amgDg, uy = (sag.y - sol.y) * amgDy, vx = (alt.x - ust.x) * amgDg, vy = (alt.y - ust.y) * amgDy;
+            float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
+            float m00 = ux / L, m01 = vx / L, m10 = uy / L, m11 = vy / L;
+            float e = (m00 + m11) * 0.5f, f = (m00 - m11) * 0.5f, g = (m10 + m01) * 0.5f, h = (m10 - m01) * 0.5f;
+            float qq = Mathf.Sqrt(e * e + h * h), rr = Mathf.Sqrt(f * f + g * g);
+            float a1 = Mathf.Atan2(g, f), a2 = Mathf.Atan2(h, e);
+            float teta = (a2 + a1) * 0.5f, fi = (a2 - a1) * 0.5f;
+            k.dis.style.left = p.x * amgDg - L * 0.5f;
+            k.dis.style.top = p.y * amgDy - L * 0.5f;
+            k.dis.style.width = L;
+            k.dis.style.height = L;
+            k.dis.style.rotate = new Rotate(new Angle(teta * Mathf.Rad2Deg, AngleUnit.Degree));
+            k.orta.style.scale = new Scale(new Vector3(qq + rr, qq - rr, 1f));
+            k.ic.style.rotate = new Rotate(new Angle(fi * Mathf.Rad2Deg, AngleUnit.Degree));
+            return L;
+        }
+
+        /// <summary>Harfin yaklaşık eni (yazı boyunun oranı; Inter SemiBold'a yakın): dar, geniş, büyük, boşluk, diğer.</summary>
+        static float AmgHarfEni(char c)
+        {
+            if (c == ' ') return 0.28f;
+            if ("iIl.,'!|:;jtfr1".IndexOf(c) >= 0) return 0.32f;
+            if ("mwMW".IndexOf(c) >= 0) return 0.86f;
+            if (char.IsUpper(c) || char.IsDigit(c)) return 0.66f;
+            return 0.56f;
+        }
+
+        /// <summary>
+        /// Tabeladaki logo ve ad (kurulumdaki KsTabelaBoy ile aynı oranlar: iç en 0.84, logo 0.50 boy, ara 0.14 boy, yazı en çok 0.40
+        /// boy; uzun ad küçülür): satır ortalanır, her öğe kendi yerindeki perspektife oturtulur.
+        /// </summary>
+        void AmgTabelaYerles()
+        {
+            var T = amgYer?.tabela;
+            if (T == null || !T.Gecerli || amgTabLogo == null || amgDg < 1f || amgDy < 1f) return;
+            float W = Mathf.Max(0.5f, T.oran);
+            string ad = amgTabAd ?? "";
+            float ic = W * 0.84f, logo = 0.50f, ara = 0.14f;
+            float birim = 0f;
+            foreach (char c in ad) birim += AmgHarfEni(c);
+            float yazi = Mathf.Min(0.40f, (ic - logo - ara) / Mathf.Max(birim, 5f * 0.62f));
+            float toplam = logo + (ad.Length > 0 ? ara + birim * yazi : 0f);
+            float x = (W - toplam) * 0.5f;
+            float L = AmgKutuYerles(amgTabLogo, T, (x + logo * 0.5f) / W, 0.5f, logo);
+            amgTabLogo.harf.style.fontSize = L * 0.62f;
+            float yay = L * 0.22f;
+            amgTabLogo.ic.style.borderTopLeftRadius = yay;
+            amgTabLogo.ic.style.borderTopRightRadius = yay;
+            amgTabLogo.ic.style.borderBottomLeftRadius = yay;
+            amgTabLogo.ic.style.borderBottomRightRadius = yay;
+            x += logo + ara;
+            const float kare = 1.3f;   // harf kutusunun kenarı / yazı boyu
+            for (int i = 0; i < amgTabHarfler.Count && i < ad.Length; i++)
+            {
+                float en = AmgHarfEni(ad[i]) * yazi;
+                float Lh = AmgKutuYerles(amgTabHarfler[i], T, (x + en * 0.5f) / W, 0.5f, yazi * kare);
+                amgTabHarfler[i].harf.style.fontSize = Lh / kare;
+                x += en;
+            }
+        }
+
+        /// <summary>Tabelanın adı değişti: harf öğelerini yeniden kurar ve yerleştirir.</summary>
+        void AmgTabelaAdYaz(string ad)
+        {
+            if (amgTabLogo == null || ad == amgTabAd) return;
+            amgTabAd = ad;
+            foreach (var k in amgTabHarfler) k.dis.RemoveFromHierarchy();
+            amgTabHarfler.Clear();
+            foreach (char c in ad)
+            {
+                var k = AmgKutuKur();
+                U.Metin(k.harf, c.ToString());
+                amgTabHarfler.Add(k);
+            }
+            U.Metin(amgTabLogo.harf, ad.Length > 0 ? ad.Substring(0, 1).ToUpper() : AmgVarsayilanHarf);
+            AmgTabelaYerles();
+            amgBoyandi = false;   // yeni harflerin rengi de yazılsın
         }
 
         /// <summary>
@@ -311,7 +477,7 @@ namespace KuryeTycoon
         /// </summary>
         void AmgRenkYaz(int sonYuva)
         {
-            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0) return;
+            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0 && amgTabLogo == null) return;
             var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
             Color ana = AmgVarsayilanAna, ikinci = AmgVarsayilanIkinci;
             if (sd != null && sd.primary.a > 0.01f) { ana = sd.primary; ikinci = sd.secondary; }
@@ -322,6 +488,7 @@ namespace KuryeTycoon
                 amgSonHarf = harf;
                 foreach (var k in amgArmalar) U.Metin(k.harf, harf);
             }
+            AmgTabelaAdYaz(ad.Length > 0 ? ad : AmgVarsayilanAd);
             ana.a = 1f; ikinci.a = 1f;
             if (amgBoyandi && ana == amgSonAna && ikinci == amgSonIkinci) return;
             amgBoyandi = true;
@@ -337,6 +504,19 @@ namespace KuryeTycoon
             var ton = new Color(ana.r * 0.94f + 0.06f, ana.g * 0.94f + 0.06f, ana.b * 0.94f + 0.06f, 1f);
             foreach (var k in amgArmalar)
                 k.harf.style.color = new Color(ton.r * k.a.r, ton.g * k.a.g, ton.b * k.a.b, 0.96f);
+            // tabela: kurulumdaki renkler (ad ve logo zemini ikincil, logodaki harf ana), levhanın ışığıyla
+            var T = amgYer?.tabela;
+            if (amgTabLogo != null && T != null)
+            {
+                Color isik = new Color(T.r, T.g, T.b, 1f);
+                Color yazi = Color.Lerp(ikinci, Color.black, 0.10f) * isik;
+                yazi.a = 0.96f;
+                Color logoHarf = Color.Lerp(ana, Color.black, 0.12f) * isik;
+                logoHarf.a = 1f;
+                amgTabLogo.ic.style.backgroundColor = yazi;
+                amgTabLogo.harf.style.color = logoHarf;
+                foreach (var k in amgTabHarfler) k.harf.style.color = yazi;
+            }
         }
 
         /// <summary>Floresan t saniye önce yakıldı: parlaklığı (0–1). Birkaç hızlı çakma, sonra sabit.</summary>
@@ -402,6 +582,10 @@ namespace KuryeTycoon
             amgToz.Clear();
             amgArmalar.Clear();
             amgSonHarf = null;
+            amgTabLogo = null;
+            amgTabHarfler.Clear();
+            amgTabAd = null;
+            amgDg = amgDy = 0f;
             amgYer = null;
             amgDoku = null;
             amgBoyandi = false;
