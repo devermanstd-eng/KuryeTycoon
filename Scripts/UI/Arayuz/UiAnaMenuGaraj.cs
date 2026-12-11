@@ -599,6 +599,9 @@ namespace KuryeTycoon
             return 0.75f;
         }
 
+        /// <summary>Floresanın en yüksek parlaklığı (1 = render'daki tam yanık hâl; 0 = sönük yama).</summary>
+        const float AmgFlGuc = 0.5f;
+
         /// <summary>AnaMenuCanlandir'dan (ana menü görünürken): yakınlaşma, floresan, güneşin nefesi, toz.</summary>
         void AmgCanlandir(float t)
         {
@@ -612,12 +615,13 @@ namespace KuryeTycoon
                 amgDipBas = simdi;
                 amgDipSonraki = simdi + 14f + (float)amgRastgele.NextDouble() * 22f;   // 14–36 sn'de bir
             }
-            float fl = AmgYanma(simdi - amgYanmaBas) * AmgDip(simdi - amgDipBas);
+            // u230: floresan çok parlak duruyordu: tam yanıkken bile sönük yamayla yarı yarıya karışır (render'a gerek yok)
+            float fl = AmgFlGuc * AmgYanma(simdi - amgYanmaBas) * AmgDip(simdi - amgDipBas);
             if (Mathf.Abs(fl - amgFlYazilan) > 0.004f)
             {
                 amgFlYazilan = fl;
                 if (amgFlYama != null) amgFlYama.style.opacity = 1f - fl;
-                if (amgFlParilti != null) amgFlParilti.style.opacity = 0.32f * fl;
+                if (amgFlParilti != null) amgFlParilti.style.opacity = 0.18f * fl;
             }
 
             // akşam güneşi: iki yavaş dalganın toplamı (bulut geçiyor gibi); toz da onunla parlar
