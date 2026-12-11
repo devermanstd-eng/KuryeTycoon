@@ -7,7 +7,7 @@ kurulur. Eski boyali siva duvar (ustu kirli beyaz / bej, catlak ve akinti izli; 
 kusak ve ustunde koyu cizgi), koyu asinmis supurgelik, tavana yakin galvaniz elektrik borusu (kelepceli; solda buat, inen boru
 ve anahtar), yag lekeli catlak beton zemin. Her sayfa grubu duvara vidalanmis cam citali bir delikli panoda (sunta / duralit):
 odul civileri panoya cakili. Her panonun hemen ustunde, duvarda bir floresan armatur (atolye tipi: iki kisa galvaniz kolla
-duvara tutturulmus, panoya dogru egik beyaz sac govde ve yansitici, altinda tek ciplak T8 tup, uclarinda duylar; kablosu duvardan
+duvara tutturulmus, panoya dogru egik firin boyali sac govde (katlanmis kanal, uc kapaklari) ve acik kanatli yansitici, altinda tek ciplak T8 tup, uclarinda duylar; kablosu duvardan
 yukari, yatay galvaniz borudaki buata gider) ve gorunmeyen, golgesiz bir tavan dolgu spotu. Solda ust uste teslimat kolileri ve
 duvara dayali firca supurge, sagda boyali celik raf: ustunde kucuk bir kupa ve klasorler, alt katlarda koliler.
 Isik (kurulum sahnesiyle ayni hava): oda ayni sabah isiginda. Bu duvar kapinin karsisinda oldugu icin gunes dusmez; kapi
@@ -358,6 +358,53 @@ def metal_mal(ad, renk, puruz=0.22):
         nt.links.new(mr.outputs["Result"], p.inputs["Roughness"])
     except Exception as e:
         yaz("metal dokusu kurulamadi:", e)
+    m.diffuse_color = hx(renk)
+    return m
+
+
+def boyali_sac_mal(ad, renk, kir='#ABA79A', puruz=0.36):
+    """Firin boyali sac (floresan armatur): plastik gibi duz durmasin diye boyada portakal kabugu kabartmasi, tonda hafif
+    sararma / toz lekeleri, puruzlulukte dalgalanma ve cok az metal parlamasi (ince boya altindan sac)."""
+    m = yeni_malzeme(ad)
+    nt = m.node_tree
+    p = nt.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value = hx(renk)
+    p.inputs["Metallic"].default_value = 0.12
+    p.inputs["Roughness"].default_value = puruz
+    girdi(p, ("Coat Weight", "Clearcoat"), 0.12)
+    girdi(p, ("Coat Roughness", "Clearcoat Roughness"), 0.3)
+    try:
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        # ton: genis toz / sararma lekeleri
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        nz.inputs["Scale"].default_value = 5.0
+        girdi(nz, ("Detail",), 4.0)
+        rp = nt.nodes.new("ShaderNodeValToRGB")
+        rp.color_ramp.elements[0].position = 0.58   # u213b: lekeler ilk render'da beton gibi bulutlu duruyordu; seyrek ve soluk
+        rp.color_ramp.elements[0].color = hx(renk)
+        rp.color_ramp.elements[1].position = 0.92
+        rp.color_ramp.elements[1].color = hx(kir)
+        nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+        nt.links.new(nz.outputs["Fac"], rp.inputs["Fac"])
+        nt.links.new(rp.outputs["Color"], p.inputs["Base Color"])
+        # puruzluluk: lekelerde daha mat
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["To Min"].default_value = puruz * 0.8
+        mr.inputs["To Max"].default_value = puruz * 1.6
+        nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], p.inputs["Roughness"])
+        # portakal kabugu: ince boya kabartmasi
+        nz2 = nt.nodes.new("ShaderNodeTexNoise")
+        nz2.inputs["Scale"].default_value = 420.0
+        girdi(nz2, ("Detail",), 2.0)
+        bp = nt.nodes.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = 0.06
+        bp.inputs["Distance"].default_value = 0.0004
+        nt.links.new(geo.outputs["Position"], nz2.inputs["Vector"])
+        nt.links.new(nz2.outputs["Fac"], bp.inputs["Height"])
+        nt.links.new(bp.outputs["Normal"], p.inputs["Normal"])
+    except Exception as e:
+        yaz("boyali sac dokusu kurulamadi:", e)
     m.diffuse_color = hx(renk)
     return m
 
@@ -932,7 +979,8 @@ M_GALVANIZ = metal_mal("galvaniz", '#9A9DA1', 0.45)
 M_VIDA = metal_mal("vida", '#6E7176', 0.4)
 M_PLASTIK = malzeme("plastik_krem", '#E4E0D6', 0.45)                # buat, anahtar, tavan gobegi
 M_PLASTIK_A = malzeme("plastik_acik", '#F4F1EA', 0.35)
-M_PLASTIK_S = malzeme("plastik_siyah", '#161618', 0.5)              # duy, kablo, kupa kaidesi
+M_PLASTIK_S = malzeme("plastik_siyah", '#161618', 0.5)              # kablo, kupa kaidesi
+M_BAKALIT = malzeme("bakalit", '#2B2420', 0.32, 0.0, 0.2)           # floresan duyunun yuvasi (eski tip, kahverengi-siyah)
 # Panolar: delikli duralit, cam (cam agaci) cita
 M_PANO = delikli_pano_mal(str(AYAR["pano_renk"]))
 M_CITA_D = ahsap("cam_dik", '#A57F4C', '#D2B27C', 'z', 0.62, 0.0, 30.0)
@@ -944,8 +992,9 @@ _p = M_TAHTA.node_tree.nodes.get("Principled BSDF")
 if _p:
     girdi(_p, ("Specular IOR Level", "Specular"), 0.12)
 # Floresan armatur: firin boyali beyaz-gri sac govde, daha beyaz yansitici, serin beyaz isik yayan tup (sonukken buzlu cam)
-M_FL_SAC = malzeme("floresan_sac", '#D4D6D2', 0.42, 0.0, 0.25)
-M_FL_YANSITICI = malzeme("floresan_yansitici", '#F1F2EE', 0.3, 0.0, 0.3)
+# (u213: duz renkli plastik gibi duruyordu: artik boyali sac dokusu, katlanmis profil, sac kapaklar ve metal duylar)
+M_FL_SAC = boyali_sac_mal("floresan_sac", '#D3D5CF', '#BDBAAE', 0.34)
+M_FL_YANSITICI = boyali_sac_mal("floresan_yansitici", '#ECEDE8', '#D6D3C7', 0.26)
 M_TUP = isik_mal("floresan_tup", '#F4FAFF', 9.0 * AYAR["floresan_isik"])
 M_TUP_SONUK = malzeme("floresan_tup_sonuk", '#DADDDB', 0.28, 0.0, 0.45)
 # Esyalar: koliler, bant, etiket, supurge, raf, klasorler
@@ -1144,6 +1193,24 @@ def fl_blok(m, u0, u1, a0, a1, n0, n1, mat, pah=0.0, ad="fl_blok"):
     return pahla(nesne(ad, bm, mat), pah, 2)
 
 
+def fl_plaka(m, u0, u1, an0, an1, kal, mat, ad="fl_plaka"):
+    """Armaturun yerel eksenlerinde egik sac: u boyunca u0..u1, kesiti (a, n) an0'dan an1'e giden kal kalinliginda serit."""
+    a0, n0 = an0
+    a1, n1 = an1
+    da, dn = a1 - a0, n1 - n0
+    ln = math.hypot(da, dn) or 1.0
+    na, nn = -dn / ln * kal / 2.0, da / ln * kal / 2.0      # kesitte dik yon (kalinlik)
+    bm = bmesh.new()
+    vs = []
+    for u in (u0, u1):
+        for (a, n) in ((a0 + na, n0 + nn), (a1 + na, n1 + nn), (a1 - na, n1 - nn), (a0 - na, n0 - nn)):
+            vs.append(bm.verts.new(Vector(fl_nokta(m, u, a, n))))
+    for f in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        bm.faces.new([vs[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return nesne(ad, bm, mat)
+
+
 LAMBALAR = {}
 LAMBA_TUP = {}
 for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
@@ -1152,9 +1219,25 @@ for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
     m = (wx, FL_Y, wz)
     yb = max(0.25, lg * S / 2.0)          # govdenin yari boyu
     yt = yb - 0.035                       # tupun yari boyu (duylarin arasi)
-    # govde (balast kutusu) ve yansitici
-    fl_blok(m, -yb, yb, -0.030, 0.030, -0.044, -0.003, M_FL_SAC, 0.004, ad="fl_govde")
-    fl_blok(m, -yb + 0.005, yb - 0.005, -0.056, 0.056, -0.004, 0.0, M_FL_YANSITICI, ad="fl_yansitici")
+    # govde (balast kutusu): katlanmis sac kanal (sirt + iki yan, kenarlari pahli) ve icinde balast
+    sk = 0.0012                           # sac kalinligi
+    fl_blok(m, -yb, yb, -0.030, 0.030, -0.044, -0.044 + sk, M_FL_SAC, 0.0015, ad="fl_govde")
+    for ya in (-1.0, 1.0):
+        a0, a1 = sorted((ya * 0.030, ya * (0.030 - sk)))
+        fl_blok(m, -yb, yb, a0, a1, -0.044, -0.004, M_FL_SAC, 0.0008, ad="fl_govde_yan")
+    fl_blok(m, -yb * 0.45, yb * 0.45, -0.018, 0.018, -0.042, -0.016, M_VIDA, 0.002, ad="fl_balast")
+    # yansitici: ortada duz sac, iki yanda asagi ve disa acilan kanatlar (isigi yayar); uclari kivrik
+    fl_blok(m, -yb + 0.004, yb - 0.004, -0.031, 0.031, -0.005, -0.004 + sk, M_FL_YANSITICI, 0.0008, ad="fl_yansitici")
+    for ya in (-1.0, 1.0):
+        fl_plaka(m, -yb + 0.004, yb - 0.004, (ya * 0.031, -0.004), (ya * 0.060, 0.016), sk, M_FL_YANSITICI, ad="fl_kanat")
+        fl_plaka(m, -yb + 0.004, yb - 0.004, (ya * 0.060, 0.016), (ya * 0.064, 0.0145), sk, M_FL_YANSITICI, ad="fl_kanat_kivrik")
+    # uc kapaklari: govdeyi ve kanatlari kapatan sac kapak, iki vidali
+    for yu in (-1.0, 1.0):
+        u0, u1 = sorted((yu * yb, yu * (yb + 0.002)))
+        fl_blok(m, u0, u1, -0.062, 0.062, -0.045, 0.012, M_FL_SAC, 0.0012, ad="fl_kapak")
+        for va in (-0.018, 0.018):
+            vp = fl_nokta(m, yu * (yb + 0.0022), va, -0.026)
+            kure(vp[0], vp[1], vp[2], 0.0026, M_VIDA, ad="fl_kapak_vida")
     # tup: iki ucunda aluminyum basliklar ve duylar
     uc = 0.014
     LAMBA_TUP[s] = cubuk(fl_nokta(m, -yt + uc, 0.0, FL_TUP_N), fl_nokta(m, yt - uc, 0.0, FL_TUP_N), FL_TUP_R, M_TUP,
@@ -1163,7 +1246,9 @@ for s, (lx, ly, lg, lh) in sorted(T["lamba"].items()):
         cubuk(fl_nokta(m, yon * (yt - uc), 0.0, FL_TUP_N), fl_nokta(m, yon * yt, 0.0, FL_TUP_N), FL_TUP_R + 0.0006, M_TEL,
               ad="fl_tup_baslik", parca=20)
         u0, u1 = sorted((yon * yt, yon * (yt + 0.018)))
-        fl_blok(m, u0, u1, -0.012, 0.012, 0.0, FL_TUP_N + FL_TUP_R + 0.002, M_PLASTIK_A, 0.002, ad="fl_duy")
+        # duy: yansiticiya percinli galvaniz sac ayak ve tupun pimlerini tutan kucuk koyu bakalit yuva
+        fl_blok(m, u0, u1, -0.010, 0.010, 0.0, FL_TUP_N - 0.004, M_GALVANIZ, 0.0008, ad="fl_duy_ayak")
+        fl_blok(m, u0, u1, -0.009, 0.009, FL_TUP_N - 0.010, FL_TUP_N + 0.010, M_BAKALIT, 0.0015, ad="fl_duy")
         # duvar kolu: duvarda vidali sac taban, oradan govdenin sirtina galvaniz kol ve alttan capraz destek
         bu = yon * min(yb * 0.66, yb - 0.08)
         sirt = fl_nokta(m, bu, 0.0, -0.044)
