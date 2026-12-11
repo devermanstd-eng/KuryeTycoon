@@ -66,9 +66,9 @@ namespace KuryeTycoon
         public AmgArma[] armalar;
         /// <summary>u225: kurulum tabelası (sağ yan duvarda); eski garaj_yerlesim.json'da yok (geçersiz: tabelaya yazı yazılmaz).</summary>
         public AmgTabela tabela;
-        /// <summary>u227: gün dönemi / yağmur yamalarının (garaj_isik_&lt;kod&gt;.png) yeri; eski dosyada yok (yamasız: taban).</summary>
+        /// <summary>Gün dönemi / hava yamalarının (garaj_isik_&lt;kod&gt;.png) yeri; eski dosyada yok (yamasız: taban).</summary>
         public AmgAlan isik;
-        /// <summary>u227: yazılan varyant kodları (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece).</summary>
+        /// <summary>Yazılan varyant kodları (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece).</summary>
         public string[] isikVaryantlar;
 
         public static AnaMenuGarajYerlesim Yukle()
@@ -142,7 +142,7 @@ namespace KuryeTycoon
 
         static readonly Dictionary<string, Texture2D> isikYamalari = new Dictionary<string, Texture2D>();
 
-        /// <summary>u227: Resources/UI/AnaMenu/garaj_isik_&lt;kod&gt;.png (gün dönemi / yağmur yaması; yoksa null).</summary>
+        /// <summary>Resources/UI/AnaMenu/garaj_isik_&lt;kod&gt;.png (gün dönemi / hava yaması; yoksa null).</summary>
         public static Texture2D IsikYamasi(string kod)
         {
             if (string.IsNullOrEmpty(kod)) return null;
@@ -150,6 +150,38 @@ namespace KuryeTycoon
             t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_isik_" + kod);
             isikYamalari[kod] = t;
             return t;
+        }
+
+        static Texture2D pus;
+
+        /// <summary>Beyaz, kenara doğru sönen yumuşak leke (pus ve şimşek; rengi koddan boyanır). Bir kez üretilir.</summary>
+        public static Texture2D Pus
+        {
+            get
+            {
+                if (pus != null) return pus;
+                const int n = 64;
+                pus = new Texture2D(n, n, TextureFormat.RGBA32, false)
+                {
+                    name = "AnaMenu_pus",   // dil:yok
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear,
+                    hideFlags = HideFlags.DontSave,
+                };
+                var px = new Color32[n * n];
+                float r = (n - 1) * 0.5f;
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = (x - r) / r, dy = (y - r) / r;
+                        float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                        a = a * a * (3f - 2f * a);
+                        px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                    }
+                pus.SetPixels32(px);
+                pus.Apply(false, true);
+                return pus;
+            }
         }
 
         /// <summary>Resources/UI/AnaMenu/garaj_katman_&lt;kod&gt;.png (yoksa null: o katman çizilmez).</summary>
@@ -240,7 +272,7 @@ namespace KuryeTycoon
 
             amgTuval = U.Gecirgen(kok, "am-garaj-tuval");
             amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
-            AmgIsikKur();   // u227: gün dönemi / yağmur yamaları (tabanın hemen üstünde, katmanların altında)
+            AmgIsikKur();   // gün dönemi / hava yamaları (tabanın hemen üstünde, katmanların altında)
             foreach (var k in amgYer.katmanlar)
             {
                 if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
@@ -276,7 +308,7 @@ namespace KuryeTycoon
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
             amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             AmgYuzdeGenis(amgKapiParilti, amgYer.kapi, 1.5f, 1.7f);
-            AmgYagmurKur();   // u227
+            AmgHavaKur();   // pus, şimşek, kar, savrulanlar, yağmur, içeri savrulanlar
             // Floresan: sönük yama (yanıkken saydam) ve tüpün serin parıltısı
             var sonuk = AnaMenuGaraj.FloresanSonuk;
             if (sonuk != null && amgYer.floresan.Gecerli)
@@ -497,8 +529,10 @@ namespace KuryeTycoon
         /// </summary>
         void AmgRenkYaz(int sonYuva)
         {
-            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0 && amgTabLogo == null) return;
             var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
+            // kayıt varsa menü son kaydın havasıyla açılır (sonraki çekilişler rastgele; AnaMenuIsik.cs)
+            AnaMenuIsik.KayitHavasi(sd != null ? "y" + sonYuva + "|" + sd.savedAt : null, sd != null ? sd.weather : -1);   // dil:yok
+            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0 && amgTabLogo == null) return;
             Color ana = AmgVarsayilanAna, ikinci = AmgVarsayilanIkinci;
             if (sd != null && sd.primary.a > 0.01f) { ana = sd.primary; ikinci = sd.secondary; }
             string ad = sd != null && !string.IsNullOrEmpty(sd.companyName) ? sd.companyName.Trim() : "";
@@ -588,8 +622,8 @@ namespace KuryeTycoon
 
             // akşam güneşi: iki yavaş dalganın toplamı (bulut geçiyor gibi); toz da onunla parlar
             float n = 0.5f + 0.5f * (0.6f * Mathf.Sin(t * (2f * Mathf.PI / 23f)) + 0.4f * Mathf.Sin(t * (2f * Mathf.PI / 9.7f) + 1.3f));
-            AmgIsikCanlandir(simdi, n);   // u227: dönem / yağmur, kapı parıltısının rengi ve gücü, yağmur çizgileri
-            UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc, 211);
+            AmgIsikCanlandir(simdi, n);   // dönem / hava: yama, kapı parıltısının rengi ve gücü, yağmur, kar, rüzgâr, pus
+            UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
         }
 
         /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
@@ -610,31 +644,52 @@ namespace KuryeTycoon
             amgDoku = null;
             amgBoyandi = false;
             amgTozIsik = null;
-            amgIsikKap = amgYagmurKap = amgIsikOn = null;
+            amgIsikKap = amgYagmurKap = amgDisKap = amgIceriKap = amgSis = amgSimsek = amgIsikOn = null;
             amgIsikEl.Clear();
             amgIsikSev.Clear();
+            amgIsikGecici.Clear();
             amgYagmurCizgi.Clear();
             amgDamla.Clear();
-            amgIsikKod = null;
+            amgKarTane.Clear();
+            amgSavrulan.Clear();
+            amgIceriKar.Clear();
+            amgIceriYaprak.Clear();
+            amgHavaAnahtar = -1;
             amgSonCanlandir = 0f;
-            OrtamSesleri.AnaMenuYagmur(0f);
+            OrtamSesleri.AnaMenuHava(0f, 0f);
         }
 
-        // ------------------------------------------------------------------ u227: gerçek zamanlı ışık (gün dönemi, yağmur)
+        // ------------------------------------------------------------------ gün dönemi (gerçek saat) ve hava (rastgele, oyunun hava türleri)
+        // AnaMenuIsik.cs dönemi ve havayı verir (internet yok); burada yamalar (garaj_isik_<kod>.png) arasında geçiş ve arayüz
+        // efektleri: yağmur çizgileri ve damlalar, kar taneleri, rüzgârda savrulan yaprak / kâğıt, pus, şimşek, içeri savrulanlar.
 
-        VisualElement amgIsikKap, amgYagmurKap;
+        VisualElement amgIsikKap, amgYagmurKap, amgDisKap, amgIceriKap, amgSis, amgSimsek;
         readonly Dictionary<string, VisualElement> amgIsikEl = new Dictionary<string, VisualElement>();
         readonly Dictionary<VisualElement, float> amgIsikSev = new Dictionary<VisualElement, float>();
+        readonly List<VisualElement> amgIsikGecici = new List<VisualElement>();
         VisualElement amgIsikOn;           // en üstteki (hedef) yama; null: taban (yalnız iç lambalar)
-        string amgIsikKod;
+        /// <summary>Gösterilen (dönem, hava) çifti: değişince AmgIsikGec.</summary>
+        int amgHavaAnahtar = -1;
+        AnaMenuIsik.Gorunum amgGorunum;
         float amgIsikKontrol, amgSonCanlandir;
         bool amgIsikIlk;
-        Color amgKapiRenk = new Color(1f, 0.69f, 0.38f), amgKapiRenkHedef = new Color(1f, 0.69f, 0.38f);
-        float amgKapiGuc = 1f, amgKapiGucHedef = 1f, amgTozGuc = 1f, amgTozGucHedef = 1f, amgYagmurSev;
+        Color amgKapiRenk = new Color(1f, 0.69f, 0.38f), amgKapiRenkHedef = new Color(1f, 0.69f, 0.38f), amgSisRenk = Color.white;
+        float amgKapiGuc = 1f, amgKapiGucHedef = 1f, amgTozGuc = 1f, amgTozGucHedef = 1f;
+        /// <summary>Yumuşatılmış güçler (0–1): yağmur (0,6 yağmur, 1 fırtına), kar, rüzgâr, pus.</summary>
+        float amgYagmurSev, amgKarSev, amgRuzgarSev, amgSisSev;
+        /// <summary>Rüzgârın biriktirdiği yol (kar tanelerinin ve hüzmedeki tozun yana kayması; zamanla artar).</summary>
+        float amgKarKayma, amgTozKayma;
+        float amgEgimYazilan = -1f, amgSimsekBas = -10f, amgSimsekSonraki;
         readonly List<VisualElement> amgYagmurCizgi = new List<VisualElement>(), amgDamla = new List<VisualElement>();
-        const int AmgYagmurCizgiAdet = 46, AmgDamlaAdet = 6;
+        readonly List<VisualElement> amgKarTane = new List<VisualElement>(), amgSavrulan = new List<VisualElement>();
+        readonly List<VisualElement> amgIceriKar = new List<VisualElement>(), amgIceriYaprak = new List<VisualElement>();
+        const int AmgYagmurCizgiAdet = 46, AmgDamlaAdet = 6, AmgKarAdet = 44, AmgSavrulanAdet = 9, AmgIceriKarAdet = 6, AmgIceriYaprakAdet = 4;
+        static readonly string[] amgSavrulanTur = { "yaprak", "kagit", "yaprak2" };   // dil:yok
 
-        /// <summary>Varyantın kapı parıltısı rengi, gücü ve hüzmedeki tozun gücü (Blender'daki VARYANT ile uyumlu).</summary>
+        /// <summary>Tekrarlanabilir sözde rastgele (0–1): tanelerin dizilişi zamandan bağımsız.</summary>
+        static float AmgKarma(int i, float carpan) => Mathf.Repeat(Mathf.Sin(i * carpan) * 43758.5453f, 1f);
+
+        /// <summary>Yamanın (varyantın) kapı parıltısı rengi, gücü ve hüzmedeki tozun gücü (Blender'daki VARYANT ile uyumlu).</summary>
         static void AmgVaryantAyar(string kod, out Color renk, out float guc, out float toz)
         {
             switch (kod)
@@ -645,47 +700,77 @@ namespace KuryeTycoon
                 case "gece": renk = new Color(1f, 0.72f, 0.42f); guc = 0.35f; toz = 0.05f; break;
                 case "yagmur": renk = new Color(0.78f, 0.82f, 0.88f); guc = 0.6f; toz = 0f; break;
                 case "yagmur_gece": renk = new Color(1f, 0.72f, 0.42f); guc = 0.3f; toz = 0f; break;
+                case "kar": renk = new Color(0.84f, 0.91f, 1f); guc = 0.9f; toz = 0f; break;
+                case "kar_gece": renk = new Color(1f, 0.82f, 0.62f); guc = 0.4f; toz = 0f; break;
                 default: renk = new Color(1f, 0.69f, 0.38f); guc = 1f; toz = 1f; break;   // ikindi (eski render da böyle)
             }
         }
 
-        /// <summary>AmgKur'dan: varyant yamalarının kabı (tuvalin ilk çocuğu: katmanların altında) ve yağmur çizgileri.</summary>
+        /// <summary>AmgKur'dan: varyant yamalarının kabı (tuvalin ilk çocuğu: katmanların altında).</summary>
         void AmgIsikKur()
         {
             amgIsikEl.Clear();
             amgIsikSev.Clear();
             amgIsikOn = null;
-            amgIsikKod = null;
+            amgHavaAnahtar = -1;
             amgIsikKontrol = 0f;
             amgIsikIlk = true;
-            amgYagmurSev = 0f;
+            amgYagmurSev = amgKarSev = amgRuzgarSev = amgSisSev = 0f;
+            amgEgimYazilan = -1f;
+            amgSimsekBas = -10f;
+            amgSimsekSonraki = 0f;
             amgYagmurCizgi.Clear();
             amgDamla.Clear();
+            amgKarTane.Clear();
+            amgSavrulan.Clear();
+            amgIceriKar.Clear();
+            amgIceriYaprak.Clear();
             amgIsikKap = U.Gecirgen(amgTuval, "am-garaj-isik");
             var a = amgYer.isik;
             if (a != null && a.Gecerli) AmgYuzde(amgIsikKap, a.x0, a.y0, a.x1, a.y1);
             else U.Goster(amgIsikKap, false);
         }
 
-        /// <summary>AmgKur'un sonunda (kapı parıltısının üstünde): kepenk aralığında yağmur çizgileri ve kepenkten düşen damlalar.</summary>
-        void AmgYagmurKur()
+        /// <summary>
+        /// AmgKur'dan (kapı parıltısının üstünde): kepenk aralığına kırpılan dış kap (pus, şimşek, kar taneleri, savrulan yaprak /
+        /// kâğıt), yağmur kabı (çizgiler, kepenkten düşen damlalar) ve içeri savrulanların kabı (tuvalin tamamı; kırpılmaz).
+        /// </summary>
+        void AmgHavaKur()
         {
-            amgYagmurKap = U.Gecirgen(amgTuval, "am-garaj-yagmur");
-            AmgYuzde(amgYagmurKap, amgYer.kapi.x0, amgYer.kapi.y0, amgYer.kapi.x1, amgYer.kapi.y1);
-            amgYagmurKap.style.opacity = 0f;
-            for (int i = 0; i < AmgYagmurCizgiAdet; i++)
+            var k = amgYer.kapi;
+            amgDisKap = U.Gecirgen(amgTuval, "am-garaj-dis");
+            AmgYuzde(amgDisKap, k.x0, k.y0, k.x1, k.y1);
+            amgSis = U.Gecirgen(amgDisKap, "am-garaj-pus");
+            amgSis.style.backgroundImage = new StyleBackground(AnaMenuGaraj.Pus);
+            amgSimsek = U.Gecirgen(amgDisKap, "am-garaj-pus", "simsek");
+            amgSimsek.style.backgroundImage = new StyleBackground(AnaMenuGaraj.Pus);
+            for (int i = 0; i < AmgKarAdet; i++)
             {
-                var c = U.Gecirgen(amgYagmurKap, "am-garaj-yagmur-cizgi");
-                c.style.rotate = new Rotate(new Angle(7f, AngleUnit.Degree));
-                amgYagmurCizgi.Add(c);
+                var t = U.Gecirgen(amgDisKap, "am-garaj-kar-tane");
+                float boy = 2f + 2.6f * AmgKarma(i + 1, 3.17f);   // uzaktakiler küçük
+                t.style.width = boy;
+                t.style.height = boy;
+                amgKarTane.Add(t);
             }
+            for (int i = 0; i < AmgSavrulanAdet; i++)
+                amgSavrulan.Add(U.Gecirgen(amgDisKap, "am-garaj-savrulan", amgSavrulanTur[i % amgSavrulanTur.Length]));
+
+            amgYagmurKap = U.Gecirgen(amgTuval, "am-garaj-yagmur");
+            AmgYuzde(amgYagmurKap, k.x0, k.y0, k.x1, k.y1);
+            amgYagmurKap.style.opacity = 0f;
+            for (int i = 0; i < AmgYagmurCizgiAdet; i++) amgYagmurCizgi.Add(U.Gecirgen(amgYagmurKap, "am-garaj-yagmur-cizgi"));
             for (int i = 0; i < AmgDamlaAdet; i++) amgDamla.Add(U.Gecirgen(amgYagmurKap, "am-garaj-yagmur-damla"));
+
+            amgIceriKap = U.Gecirgen(amgTuval, "am-garaj-iceri");
+            for (int i = 0; i < AmgIceriKarAdet; i++) amgIceriKar.Add(U.Gecirgen(amgIceriKap, "am-garaj-kar-tane", "iceri"));
+            for (int i = 0; i < AmgIceriYaprakAdet; i++)
+                amgIceriYaprak.Add(U.Gecirgen(amgIceriKap, "am-garaj-savrulan", amgSavrulanTur[i % amgSavrulanTur.Length]));
         }
 
         /// <summary>Varyantın yaması (yoksa null). Öğe ilk istendiğinde kurulur (doku yalnız gerekince yüklenir).</summary>
         VisualElement AmgIsikEl(string kod)
         {
-            if (amgIsikKap == null || amgYer == null || amgYer.isik == null || !amgYer.isik.Gecerli) return null;
+            if (string.IsNullOrEmpty(kod) || amgIsikKap == null || amgYer == null || amgYer.isik == null || !amgYer.isik.Gecerli) return null;
             if (amgIsikEl.TryGetValue(kod, out var el)) return el;
             var doku = AnaMenuGaraj.IsikYamasi(kod);
             if (doku == null) { amgIsikEl[kod] = null; return null; }
@@ -697,14 +782,22 @@ namespace KuryeTycoon
             return el;
         }
 
-        /// <summary>Dönem ya da yağmur değişti: yeni yama en üste çıkar ve belirir (ilk açılışta hemen), alttakiler sonra söner.</summary>
-        void AmgIsikGec(string kod)
+        /// <summary>
+        /// Dönem ya da hava değişti: yeni yama en üste çıkar ve belirir (ilk açılışta hemen), alttakiler sonra söner. Yamanın
+        /// dosyası yoksa (ör. kar henüz render edilmedi) görünümün yedek yaması; efektlerin hedefleri AmgIsikCanlandir'da izlenir.
+        /// </summary>
+        void AmgIsikGec(AnaMenuIsik.Gorunum g)
         {
-            amgIsikKod = kod;
+            amgGorunum = g;
+            var el = AmgIsikEl(g.yama);
+            if (el == null) el = AmgIsikEl(g.yedek);
             bool yamaVar = amgYer.isikVaryantlar != null && amgYer.isikVaryantlar.Length > 0;
-            AmgVaryantAyar(yamaVar ? kod : "ikindi", out amgKapiRenkHedef, out amgKapiGucHedef, out amgTozGucHedef);
-            if (!yamaVar && kod.StartsWith("yagmur")) AmgVaryantAyar(kod, out amgKapiRenkHedef, out amgKapiGucHedef, out amgTozGucHedef);   // dil:yok
-            var el = AmgIsikEl(kod);
+            bool yagis = g.yagmur > 0f || g.kar > 0f;
+            // hiç yama yokken (eski render: taban ikindi güneşli) parıltı da ikindi gibi; yağışta yine o havanın tonu
+            AmgVaryantAyar(yamaVar || yagis ? g.yama : "ikindi", out var renk, out float guc, out float toz);   // dil:yok
+            amgKapiRenkHedef = Color.Lerp(renk, g.ton, Mathf.Clamp01(g.tonOran));
+            amgKapiGucHedef = guc * g.kapiCarpan;
+            amgTozGucHedef = Mathf.Min(1.3f, toz * g.tozCarpan);
             amgIsikOn = el;
             if (el != null)
             {
@@ -714,12 +807,23 @@ namespace KuryeTycoon
             if (amgIsikIlk)
             {
                 amgKapiRenk = amgKapiRenkHedef; amgKapiGuc = amgKapiGucHedef; amgTozGuc = amgTozGucHedef;
-                amgYagmurSev = kod.StartsWith("yagmur") ? 1f : 0f;   // dil:yok
+                amgYagmurSev = g.yagmur; amgKarSev = g.kar; amgRuzgarSev = g.ruzgar; amgSisSev = g.sis;
+                amgSisRenk = g.sisRenk;
             }
             amgIsikIlk = false;
         }
 
-        /// <summary>AmgCanlandir'dan: saniyede bir dönemi / yağmuru denetler; geçişler, kapı parıltısının rengi, yağmur.</summary>
+        /// <summary>Şimşeğin parlaklığı (t: çakmanın başından beri geçen süre): iki çakma, sonra sönüm.</summary>
+        static float AmgSimsekSev(float t)
+        {
+            if (t < 0f || t > 0.7f) return 0f;
+            if (t < 0.07f) return 1f;
+            if (t < 0.15f) return 0.15f;
+            if (t < 0.24f) return 0.8f;
+            return 0.8f * Mathf.Clamp01(1f - (t - 0.24f) / 0.46f);
+        }
+
+        /// <summary>AmgCanlandir'dan: saniyede bir dönemi / havayı denetler; yama geçişi, kapı parıltısı, hava efektleri ve sesi.</summary>
         void AmgIsikCanlandir(float simdi, float n)
         {
             float dt = amgSonCanlandir > 0f ? Mathf.Clamp(simdi - amgSonCanlandir, 0f, 0.2f) : 0f;
@@ -727,45 +831,138 @@ namespace KuryeTycoon
             if (simdi >= amgIsikKontrol)
             {
                 amgIsikKontrol = simdi + 1f;
-                string kod = AnaMenuIsik.SimdikiKod();
-                if (kod != amgIsikKod) AmgIsikGec(kod);
+                var donem = AnaMenuIsik.SimdikiDonem();
+                var hava = AnaMenuIsik.SimdikiHava();
+                int anahtar = (int)donem * 100 + (int)hava;
+                if (anahtar != amgHavaAnahtar)
+                {
+                    amgHavaAnahtar = anahtar;
+                    AmgIsikGec(AnaMenuIsik.Coz(donem, hava));
+                }
             }
             // yamalar: üstteki belirir (1,6 sn); tamamen görününce alttakiler söner. Üstte yama yoksa hepsi söner (taban).
             bool ustTam = amgIsikOn == null || amgIsikSev.TryGetValue(amgIsikOn, out var us) && us >= 1f;
-            var anahtarlar = new List<VisualElement>(amgIsikSev.Keys);
-            foreach (var el in anahtarlar)
+            amgIsikGecici.Clear();
+            amgIsikGecici.AddRange(amgIsikSev.Keys);
+            foreach (var el in amgIsikGecici)
             {
                 float s = amgIsikSev[el];
                 float h = el == amgIsikOn ? 1f : (amgIsikOn == null ? 0f : (ustTam ? 0f : s));
                 float y = el == amgIsikOn || amgIsikOn == null ? Mathf.MoveTowards(s, h, dt / 1.6f) : h;
                 if (Mathf.Abs(y - s) > 1e-4f) { amgIsikSev[el] = y; el.style.opacity = y; }
             }
-            // kapı parıltısı ve toz varyanta göre (yumuşak geçiş)
+            // kapı parıltısı ve toz varyanta ve havaya göre (yumuşak geçiş)
+            var g = amgGorunum;
             amgKapiRenk = Color.Lerp(amgKapiRenk, amgKapiRenkHedef, Mathf.Clamp01(dt * 1.2f));
             amgKapiGuc = Mathf.MoveTowards(amgKapiGuc, amgKapiGucHedef, dt * 0.7f);
             amgTozGuc = Mathf.MoveTowards(amgTozGuc, amgTozGucHedef, dt * 0.7f);
+            amgYagmurSev = Mathf.MoveTowards(amgYagmurSev, g.yagmur, dt * 0.5f);
+            amgKarSev = Mathf.MoveTowards(amgKarSev, g.kar, dt * 0.5f);
+            amgRuzgarSev = Mathf.MoveTowards(amgRuzgarSev, g.ruzgar, dt * 0.5f);
+            amgSisSev = Mathf.MoveTowards(amgSisSev, g.sis, dt * 0.25f);
+            if (g.sis > 0f) amgSisRenk = Color.Lerp(amgSisRenk, g.sisRenk, Mathf.Clamp01(dt * 1.2f));
+            // rüzgâr esintilerle dalgalanır (fırtınada kesintisiz); guclu: 0 (hafif) – 1 (fırtına)
+            float guclu = Mathf.InverseLerp(0.3f, 1f, amgRuzgarSev);
+            float esinti = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.6f, Mathf.PerlinNoise(simdi * 0.13f, 3.7f)));
+            esinti = Mathf.Lerp(esinti, 1f, guclu);
+            amgKarKayma += dt * amgRuzgarSev * (0.5f + 0.5f * esinti) * 0.22f;
+            amgTozKayma += dt * Mathf.Max(0f, amgRuzgarSev - 0.2f) * esinti * 0.08f;
+            // şimşek (fırtına): 6–16 sn'de bir
+            float simsek = 0f;
+            if (g.simsek && amgYagmurSev > 0.8f)
+            {
+                if (amgSimsekSonraki <= 0f) amgSimsekSonraki = simdi + 3f + (float)amgRastgele.NextDouble() * 5f;
+                else if (simdi >= amgSimsekSonraki)
+                {
+                    amgSimsekBas = simdi;
+                    amgSimsekSonraki = simdi + 6f + (float)amgRastgele.NextDouble() * 10f;
+                }
+            }
+            else amgSimsekSonraki = 0f;
+            simsek = AmgSimsekSev(simdi - amgSimsekBas);
             if (amgKapiParilti != null)
             {
-                amgKapiParilti.style.unityBackgroundImageTintColor = amgKapiRenk;
-                amgKapiParilti.style.opacity = amgKapiGuc * (0.10f + 0.16f * n);
+                amgKapiParilti.style.unityBackgroundImageTintColor = Color.Lerp(amgKapiRenk, new Color(0.85f, 0.9f, 1f), simsek);
+                amgKapiParilti.style.opacity = Mathf.Clamp01(amgKapiGuc * (0.10f + 0.16f * n) + 0.35f * simsek);
             }
-            // yağmur: kepenk aralığında çizgiler ve damlalar; ses (OrtamSesleri)
-            bool yagmur = amgIsikKod != null && amgIsikKod.StartsWith("yagmur");   // dil:yok
-            amgYagmurSev = Mathf.MoveTowards(amgYagmurSev, yagmur ? 1f : 0f, dt * 0.5f);
-            OrtamSesleri.AnaMenuYagmur(amgYagmurSev);
+            // ses: yağmur, rüzgâr (kar da hafif rüzgârla); OrtamSesleri kısar / açar
+            OrtamSesleri.AnaMenuHava(amgYagmurSev, Mathf.Max(Mathf.Clamp01((amgRuzgarSev - 0.25f) / 0.75f), 0.45f * amgKarSev));
+
+            AmgDisYaz(simdi, n, esinti, simsek);
+            AmgYagmurYaz(simdi, guclu);
+            AmgIceriYaz(simdi, esinti);
+        }
+
+        /// <summary>Kepenk aralığının içi: pus, şimşek, kar taneleri, rüzgârda savrulan yaprak ve kâğıtlar.</summary>
+        void AmgDisYaz(float simdi, float n, float esinti, float simsek)
+        {
+            if (amgDisKap == null) return;
+            if (amgSis != null)
+            {
+                amgSis.style.unityBackgroundImageTintColor = amgSisRenk;
+                amgSis.style.opacity = amgSisSev * (0.85f + 0.15f * n);
+            }
+            if (amgSimsek != null) amgSimsek.style.opacity = 0.6f * simsek;
+            float w = amgDisKap.resolvedStyle.width, h0 = amgDisKap.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h0) || w < 2f || h0 < 2f) return;
+            // kar: yavaş düşer, salınır, rüzgârla sola kayar; kenardan çıkan öbür kenardan girer
+            bool kar = amgKarSev > 0.001f;
+            for (int i = 0; i < amgKarTane.Count; i++)
+            {
+                var t = amgKarTane[i];
+                if (!kar) { if (t.style.opacity.value != 0f) t.style.opacity = 0f; continue; }
+                float fx = AmgKarma(i + 1, 12.9898f), fy = AmgKarma(i + 1, 78.233f);
+                float hiz = 0.10f + 0.12f * fy;
+                float y = Mathf.Repeat(fy + simdi * hiz, 1f) * (h0 + 12f) - 6f;
+                float x = Mathf.Repeat(fx + 0.025f * Mathf.Sin(simdi * (0.7f + fx) + i) - amgKarKayma * (0.6f + 0.8f * fy), 1f) * (w + 12f) - 6f;
+                t.style.translate = new Translate(x, y);
+                t.style.opacity = amgKarSev * (0.45f + 0.5f * fx);
+            }
+            // savrulanlar: sağdan sola uçar, hafifçe yükselip alçalır, takla atar; rüzgâr arttıkça sayıları artar
+            int gorunen = amgRuzgarSev < 0.25f ? 0 : Mathf.CeilToInt(amgSavrulan.Count * Mathf.InverseLerp(0.2f, 0.8f, amgRuzgarSev));
+            for (int i = 0; i < amgSavrulan.Count; i++)
+            {
+                var s = amgSavrulan[i];
+                if (i >= gorunen) { if (s.style.opacity.value != 0f) s.style.opacity = 0f; continue; }
+                float fx = AmgKarma(i + 3, 12.9898f), fy = AmgKarma(i + 3, 78.233f);
+                float per = 3.2f + 4.5f * fx;
+                float u = Mathf.Repeat(simdi / per + fy, 1f) / 0.42f;   // dönemin %42'sinde uçar, kalanında görünmez
+                if (u >= 1f) { if (s.style.opacity.value != 0f) s.style.opacity = 0f; continue; }
+                float x = (1.08f - 1.16f * u) * w;
+                float y = h0 * (0.40f + 0.50f * fy) + Mathf.Sin(u * 7f + i) * h0 * 0.07f - u * (1f - u) * h0 * 0.25f;
+                s.style.translate = new Translate(x, y);
+                s.style.rotate = new Rotate(new Angle(simdi * (220f + 260f * fx) + i * 40f, AngleUnit.Degree));
+                s.style.opacity = Mathf.Sin(Mathf.PI * u) * esinti * 0.9f;
+            }
+        }
+
+        /// <summary>Yağmur: kepenk aralığında çizgiler (rüzgârla eğilir, fırtınada sıklaşır) ve kepengin alt kenarından düşen damlalar.</summary>
+        void AmgYagmurYaz(float simdi, float guclu)
+        {
             if (amgYagmurKap == null) return;
-            amgYagmurKap.style.opacity = amgYagmurSev;
-            if (amgYagmurSev <= 0.001f) return;
+            float gorunur = Mathf.Clamp01(amgYagmurSev / 0.5f);
+            amgYagmurKap.style.opacity = gorunur;
+            if (gorunur <= 0.001f) return;
             float w = amgYagmurKap.resolvedStyle.width, h0 = amgYagmurKap.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h0) || w < 2f || h0 < 2f) return;
+            float egim = Mathf.Lerp(0.12f, 0.42f, guclu);
+            if (Mathf.Abs(egim - amgEgimYazilan) > 0.004f)
+            {
+                amgEgimYazilan = egim;
+                var don = new Rotate(new Angle(Mathf.Atan(egim) * Mathf.Rad2Deg, AngleUnit.Degree));
+                foreach (var c in amgYagmurCizgi) c.style.rotate = don;
+            }
+            // yağmurda çizgilerin yarısı, fırtınada hepsi
+            int cizgi = Mathf.RoundToInt(amgYagmurCizgi.Count * Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(0.6f, 1f, amgYagmurSev)));
             for (int i = 0; i < amgYagmurCizgi.Count; i++)
             {
+                var c = amgYagmurCizgi[i];
+                if (i >= cizgi) { if (c.style.opacity.value != 0f) c.style.opacity = 0f; continue; }
                 float a = i * 12.9898f, b = i * 78.233f;
                 float fx = Mathf.Repeat(Mathf.Sin(a) * 43758.5453f, 1f), fy = Mathf.Repeat(Mathf.Sin(b) * 24634.6345f, 1f);
                 float hiz = 1.3f + 0.7f * fy;
                 float y = Mathf.Repeat(fy + simdi * hiz, 1f) * (h0 + 40f) - 40f;
-                float x = fx * (w + 20f) - 10f - (y + 40f) * 0.12f;
-                var c = amgYagmurCizgi[i];
+                float x = fx * (w * (1f + egim) + 20f) - 10f - (y + 40f) * egim;
                 c.style.translate = new Translate(x, y);
                 c.style.opacity = 0.25f + 0.35f * Mathf.Repeat(fx * 7.3f, 1f);
             }
@@ -779,6 +976,41 @@ namespace KuryeTycoon
                 var d = amgDamla[i];
                 d.style.translate = new Translate(w * (0.08f + 0.84f * Mathf.Repeat(i * 0.381f, 1f)), Mathf.Min(y, h0 + 10f));
                 d.style.opacity = faz < 0.45f ? 0.35f + 0.6f * (faz / 0.45f) : (y < h0 ? 0.9f : 0f);
+            }
+        }
+
+        /// <summary>
+        /// İçeri savrulanlar: kepenk aralığının altından girip zeminde hüzmenin ekseni boyunca (kameraya doğru) süzülür ve söner.
+        /// Karda birkaç tane, rüzgârda birkaç yaprak / kâğıt. Yerler tuvalin pikselinde (amgDg, amgDy).
+        /// </summary>
+        void AmgIceriYaz(float simdi, float esinti)
+        {
+            if (amgIceriKap == null || amgYer == null || amgDg < 2f || amgDy < 2f) return;
+            float yaprak = amgRuzgarSev < 0.4f ? 0f : esinti * Mathf.InverseLerp(0.35f, 0.8f, amgRuzgarSev);
+            AmgIceriGrup(amgIceriKar, simdi, amgKarSev * 0.85f, 17, false);
+            AmgIceriGrup(amgIceriYaprak, simdi, yaprak * 0.9f, 41, true);
+        }
+
+        void AmgIceriGrup(List<VisualElement> liste, float simdi, float guc, int tohum, bool takla)
+        {
+            var k = amgYer.kapi;
+            var h = amgYer.huzme;
+            float dx = h.bx - h.ax, dy = h.by - h.ay;
+            for (int i = 0; i < liste.Count; i++)
+            {
+                var e = liste[i];
+                if (guc <= 0.001f) { if (e.style.opacity.value != 0f) e.style.opacity = 0f; continue; }
+                float fx = AmgKarma(i + tohum, 12.9898f), fy = AmgKarma(i + tohum, 78.233f);
+                float per = 4.5f + 5f * fx;
+                float u = Mathf.Repeat(simdi / per + fy, 1f) / 0.5f;   // dönemin yarısında yol alır
+                if (u >= 1f) { if (e.style.opacity.value != 0f) e.style.opacity = 0f; continue; }
+                float yol = 1f - (1f - u) * (1f - u);                 // hızlı girer, yavaşlar
+                float uzak = 0.45f + 0.55f * fx;
+                float x = Mathf.Lerp(k.x0, k.x1, 0.15f + 0.7f * fy) + (dx * uzak - 0.02f) * yol;
+                float y = k.y1 - 0.012f + dy * uzak * yol - 0.018f * Mathf.Sin(Mathf.PI * u) * (1f - 0.5f * u);
+                e.style.translate = new Translate(x * amgDg, y * amgDy);
+                if (takla) e.style.rotate = new Rotate(new Angle(simdi * (160f + 200f * fx) + i * 55f, AngleUnit.Degree));
+                e.style.opacity = guc * Mathf.Pow(Mathf.Sin(Mathf.PI * u), 0.7f);
             }
         }
     }

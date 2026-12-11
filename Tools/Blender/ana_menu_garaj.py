@@ -21,6 +21,13 @@ koordinatinda), cizgi, supurgelik, boru, buat, anahtar, priz, pompa, koliler kur
 (2) Gercek zamanli isik: garaj.png TABAN (yalniz ic lambalar), gunun saati ve yagmur icin garaj_isik_<kod>.png yamalari
 (VARYANT; ayrinti "gercek zamanli isik" bolumunde). Cikti listesine ekle: garaj_isik_sabah / ogle / ikindi / aksam / gece /
 yagmur / yagmur_gece.png.
+Hava (u227 sonrasi): arayuz havayi oyunun hava turlerinden rastgele secer (AnaMenuIsik.cs; internet yok). Kar icin iki yama daha:
+garaj_isik_kar / kar_gece.png (karla kapli kaldirim, kar yiginlari, yagan kar, soguk mavi-beyaz isik). Bulut, soguk, ruzgar ve
+firtina icin ayri render yok (arayuz efektleri).
+YALNIZ BAZI YAMALAR: KURYE_GARAJ_SADECE=kar,kar_gece (Unity: Kurye Tycoon > Blender > Ana menü garajı: yalnız kar katmanları).
+Sahne kurulur ama taban (garaj.png), floresan, bulanik kopya, maskeler ve katmanlar YENIDEN CIZILMEZ: diskteki garaj.png okunur
+(boyu ondan alinir), yalniz taban kirpintisi (ic) ve istenen varyantlar az ornekle cizilir, yama = garaj.png + (varyant - ic)
+(tam calismadaki hesabin aynisi), garaj_yerlesim.json'a yalniz isikVaryantlar kodlari eklenir.
 Her duvarda ayni yesil yagli boya kusak, beton, supurgelik ve z 2.52'deki elektrik borusu. Isik ve pozlama kurulumla ayni dil.
 
 Malzemeler, oda (siva, yesil yagli boya kusak, beton, supurgelik, elektrik borusu), bisiklet, canta, kask, koli ve ampul
@@ -801,7 +808,9 @@ def garaj_isiklari_kur():
 # Varyantlar: sabah (serin, gunes kepenge vurmaz, acik gok), ogle (yuksek gunes, kisa iz), ikindi (alcak sicak gunes, uzun iz),
 # aksam (mavi saat: gok koyu mavi, sokak lambalari ve vitrin yanar), gece (karanlik, sodyum lamba, vitrin ve neon), yagmur
 # (gunduz: gri, gunessiz, islak sokak ve birikintiler, esikte su), yagmur_gece (karanlik islak sokak, lamba yansimalari).
-VARYANT_SIRA = ("sabah", "ogle", "ikindi", "aksam", "gece", "yagmur", "yagmur_gece")
+# kar (gunduz: karla kapli kaldirim ve bordur, yol kenarinda kar yiginlari, arabada ve babalarda kar, yagan kar, soguk
+# mavi-beyaz isik; yol islak / koyu), kar_gece (ayni sokak sodyum lamba, vitrin ve neonla).
+VARYANT_SIRA = ("sabah", "ogle", "ikindi", "aksam", "gece", "yagmur", "yagmur_gece", "kar", "kar_gece")
 VARYANT = {
     #            gunes (W/m2), yukseklik, yon, renk          gok renk, guc            kapi dolgusu (W), renk     sokak lambasi, vitrin, neon, islak
     "ic":          dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.62, 0.34), gok=(0.55, 0.62, 0.80), gg=0.03, kapi=0.0, kr=(1.0, 0.8, 0.6), lamba=0.0, vitrin=0.6, neon=0.0, islak=False),
@@ -812,8 +821,10 @@ VARYANT = {
     "gece":        dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.03, 0.04, 0.08), gg=0.05, kapi=0.0, kr=(1.0, 0.7, 0.4), lamba=240.0, vitrin=5.0, neon=8.0, islak=False),
     "yagmur":      dict(gunes=0.0, yuk=30.0, yon=32.0, gr=(1.0, 1.0, 1.0), gok=(0.60, 0.63, 0.68), gg=0.45, kapi=14.0, kr=(0.78, 0.82, 0.88), lamba=0.0, vitrin=1.5, neon=0.0, islak=True),
     "yagmur_gece": dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.03, 0.035, 0.05), gg=0.05, kapi=0.0, kr=(1.0, 0.7, 0.4), lamba=240.0, vitrin=5.0, neon=8.0, islak=True),
+    "kar":         dict(gunes=0.0, yuk=30.0, yon=32.0, gr=(1.0, 1.0, 1.0), gok=(0.82, 0.88, 0.98), gg=0.70, kapi=24.0, kr=(0.84, 0.91, 1.0), lamba=0.0, vitrin=2.0, neon=0.0, islak=False, kar=True),
+    "kar_gece":    dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.05, 0.06, 0.10), gg=0.10, kapi=3.0, kr=(1.0, 0.82, 0.62), lamba=240.0, vitrin=5.0, neon=8.0, islak=False, kar=True),
 }
-DIS = {}    # varyant_uygula'nin degistirdigi nesneler: gunes, kapi, bg (dunya), lambalar, vitrin / neon malzemesi, islak, su
+DIS = {}    # varyant_uygula'nin degistirdigi nesneler: gunes, kapi, bg (dunya), lambalar, vitrin / neon malzemesi, islak, su, kar
 
 
 def islak_mat(renk, ad):
@@ -824,6 +835,50 @@ def islak_mat(renk, ad):
         _bag(nt, _karistir(nt, g, _ton(col, 0.75), _ton(col, 1.0)), b.inputs["Base Color"])
         _bag(nt, _aralik(nt, g, 0.0, 1.0, 0.04, 0.22), b.inputs["Roughness"])
     return _mat(('am_islak', renk), ad, renk, 0.1, kur, kaplama=0.8, yansima=0.6)
+
+
+def kar_mat():
+    """Taze kar: beyaz (hafif mavi), mat, yumusak dalgali yuzey."""
+    def kur(nt, b, col):
+        v = _koord(nt, (1.0, 1.0, 1.0), rastgele=False)
+        g = _aralik(nt, _gurultu(nt, v, 2.2, 4.0, 0.6), 0.3, 0.7, 0.0, 1.0)
+        _bag(nt, _karistir(nt, g, _ton(col, 0.90), _ton(col, 1.0)), b.inputs["Base Color"])
+        _kabartma(nt, b, g, 0.5, 0.02)
+    return _mat(('am_kar',), "Am_kar", '#EEF3FA', 0.6, kur, yansima=0.4, sheen=0.3)
+
+
+def kar_ciz():
+    """Kar varyantlarinin nesneleri (oburlerinde gizli; DIS['kar']): yol kenarlarinda kar yiginlari, esikte ince birikinti,
+    babalarda ve arabada kar, havada yagan kar taneleri (tek ag; alan derinligiyle bulanir)."""
+    km = kar_mat()
+    liste = []
+    # yol kenarlari (bordur diplerinde kurenmis kar) ve kaldirimdaki ortu (kaldirimin malzemesi de kara doner: varyant_uygula)
+    liste.append(kutu(-6.0, 9.0, 2.70, 3.45, -0.16, -0.02, km, bevel=0.06))
+    liste.append(kutu(-6.0, 9.0, 10.15, 10.86, -0.16, -0.02, km, bevel=0.06))
+    for (x, y, rx, ry, rz) in ((KAPI_X0 + 0.7, 0.22, 0.75, 0.26, 0.035), (KAPI_X1 - 0.6, 0.30, 0.55, 0.22, 0.03),
+                               (KAPI_X0 - 0.4, 1.3, 0.9, 0.5, 0.05), (KAPI_X1 + 0.3, 1.9, 0.8, 0.45, 0.05)):
+        liste.append(sph(1.0, km, (x, y, 0.0), scale=(rx, ry, rz)))                # esikte ve kaldirimda alcak tumsekler
+    for x in (KAPI_X0 + 0.4, KAPI_X1 - 0.35):                                      # babalarin tepesi
+        liste.append(sph(0.07, km, (x, 1.9, 0.815), scale=(1.0, 1.0, 0.55)))
+    y, zy = 9.6, -0.14                                                             # araba (disari_ciz ile ayni yer)
+    liste.append(box((2.1, 1.5, 0.07), km, (1.7, y, zy + 1.41 + 0.03), bevel=0.03, seg=3))
+    liste.append(box((1.0, 1.6, 0.05), km, (3.35, y, zy + 0.93 + 0.02), bevel=0.02, seg=3))
+    liste.append(box((0.6, 1.6, 0.05), km, (0.25, y, zy + 0.93 + 0.02), bevel=0.02, seg=3))
+    # yagan kar: kucuk kureler, sokagin hacminde rastgele (tohum sabit: her calismada ayni)
+    rr = random.Random(2271)
+    bm = bmesh.new()
+    for _ in range(900):
+        p = (rr.uniform(-5.0, 8.0), rr.uniform(0.45, 12.6), rr.uniform(0.02, 3.3))
+        r = rr.uniform(0.006, 0.014)
+        try:
+            bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r, matrix=Matrix.Translation(p))
+        except TypeError:
+            bmesh.ops.create_icosphere(bm, subdivisions=1, diameter=r, matrix=Matrix.Translation(p))   # eski Blender
+    liste.append(finish(bm, "Am_kar_tane", km, (0, 0, 0), (0, 0, 0), 0.0, wn=False))
+    for o in liste:
+        golgesiz(o)
+        o.hide_render = True
+    DIS['kar'] = liste
 
 
 def emisyon_ayarla(mat, guc):
@@ -844,10 +899,13 @@ def disari_varyant_ciz():
         m = o.data.materials[0]
         if m is None:
             continue
+        # (nesne, kuru, islak, karli): karda asfalt islak / koyu kalir (karli = None), kaldirim ve bordur kara doner
         if m.name.startswith("Am_asfalt"):
-            DIS.setdefault('islak', []).append((o, m, islak_mat('#1E1C1B', "Am_asfalt_islak")))
+            DIS.setdefault('islak', []).append((o, m, islak_mat('#1E1C1B', "Am_asfalt_islak"), None))
         elif m.name.startswith("Am_kaldirim"):
-            DIS.setdefault('islak', []).append((o, m, islak_mat('#6E6860', "Am_kaldirim_islak")))
+            DIS.setdefault('islak', []).append((o, m, islak_mat('#6E6860', "Am_kaldirim_islak"), kar_mat()))
+        elif m.name.startswith("Am_bordur"):
+            DIS.setdefault('islak', []).append((o, m, m, kar_mat()))
     DIS['lambalar'] = []
     for (x, y) in ((KAPI_X0 - 1.5, 1.2), (KAPI_X1 + 2.0, 11.6)):
         lo = isik('SPOT', "Am_sokak_lambasi", (x, y, 5.2), (x + 0.3, y, 0.0), 0.0, (1.0, 0.72, 0.42),
@@ -897,10 +955,16 @@ def varyant_uygula(kod):
         emisyon_ayarla(DIS['vitrin'], v['vitrin'])
     for m in DIS.get('neon', []):
         emisyon_ayarla(m, v['neon'])
-    for (o, kuru, islak) in DIS.get('islak', []):
-        o.data.materials[0] = islak if v['islak'] else kuru
+    kar = bool(v.get('kar', False))
+    for (o, kuru, islak, karli) in DIS.get('islak', []):
+        if kar:
+            o.data.materials[0] = karli if karli is not None else islak
+        else:
+            o.data.materials[0] = islak if v['islak'] else kuru
     for o in DIS.get('su', []):
         o.hide_render = not v['islak']
+    for o in DIS.get('kar', []):
+        o.hide_render = not kar
 
 
 def isik_yama_alani(px_x, px_y):
@@ -921,9 +985,10 @@ def isik_yama_alani(px_x, px_y):
     return (x0, y0, x1, y1)
 
 
-def isik_yamalari_ciz(sahne, px_x, px_y, ornek):
+def isik_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
     """Taban (ic) ve her varyant ayni dikdortgende ve ayni az ornekle (toz hacmi acik); yama = sahne + (varyant - taban).
-    -> (dikdortgen, yazilan varyant kodlari)"""
+    kodlar: yalniz bu varyantlar (None: hepsi, VARYANT_SIRA). sahne: garaj.png (tam calismada az once cizilen, KURYE_GARAJ_SADECE'de
+    diskteki): iki durumda da ayni taban, ayni hesap. -> (dikdortgen, yazilan varyant kodlari)"""
     import numpy as np
     alan = isik_yama_alani(px_x, px_y)
     yazilan = []
@@ -933,7 +998,7 @@ def isik_yamalari_ciz(sahne, px_x, px_y, ornek):
     ciz(y_taban, px_x, px_y, ornek, alan)
     k0 = _oku(y_taban)
     taban = _kirp(sahne, alan, sahne.shape[0])
-    for kod in VARYANT_SIRA:
+    for kod in (VARYANT_SIRA if kodlar is None else kodlar):
         try:
             varyant_uygula(kod)
             yk = os.path.join(OUT_DIR, "isik_%s.png" % kod)
@@ -949,6 +1014,64 @@ def isik_yamalari_ciz(sahne, px_x, px_y, ornek):
     varyant_uygula("ic")
     log("isik yamalari %.0f sn" % (time.time() - t0), alan)
     return alan, yazilan
+
+
+def resim_boyu(yol):
+    """PNG'nin boyu (genislik, yukseklik); okunamazsa None."""
+    try:
+        img = bpy.data.images.load(yol)
+        try:
+            return int(img.size[0]), int(img.size[1])
+        finally:
+            bpy.data.images.remove(img)
+    except Exception:
+        return None
+
+
+def yerlesim_varyant_ekle(alan, yazilan, px_x, px_y):
+    """KURYE_GARAJ_SADECE: garaj_yerlesim.json'un geri kalanina dokunmadan isikVaryantlar'a yeni kodlari ekler. Dosyadaki isik
+    dikdortgeni bu calismaninkiyle ayni olmali (ayni betik, ayni boy); yoksa (eski dosya) yazilir, farkliysa uyarilir."""
+    yol = os.path.join(CIKTI, ONEK + "_yerlesim.json")
+    try:
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+    except Exception:
+        log("HATA: %s okunamadi; yamalar yazildi ama yerlesime eklenemedi (once tam uretim calismali)" % yol)
+        return
+    yeni = _alan((alan[0] / float(px_x), alan[1] / float(px_y), alan[2] / float(px_x), alan[3] / float(px_y)))
+    eski = veri.get("isik") or {}
+    try:
+        gecerli = float(eski.get("x1", 0)) > float(eski.get("x0", 0)) and float(eski.get("y1", 0)) > float(eski.get("y0", 0))
+    except Exception:
+        gecerli = False
+    if not gecerli:
+        veri["isik"] = yeni
+    elif any(abs(float(eski.get(k, 0)) - float(yeni[k])) > 0.002 for k in ("x0", "y0", "x1", "y1")):
+        log("UYARI: yerlesimdeki isik dikdortgeni", eski, "bu calismaninkinden farkli", yeni,
+            "- oburleriyle ayni yere otursun diye tam uretimi yeniden calistir")
+    kodlar = list(veri.get("isikVaryantlar") or [])
+    for kod in yazilan:
+        if kod not in kodlar:
+            kodlar.append(kod)
+    veri["isikVaryantlar"] = kodlar
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(veri, fh, indent=2)
+        fh.write("\n")
+    log("yerlesim guncellendi (isikVaryantlar)", kodlar)
+
+
+def sadece_yamalar_ciz(kodlar, px_x, px_y, ornek):
+    """KURYE_GARAJ_SADECE: taban ve katmanlar cizilmez; diskteki garaj.png uzerine yalniz verilen varyantlarin yamalari."""
+    sahne_yol = os.path.join(CIKTI, ONEK + ".png")
+    sahne = _oku(sahne_yol)
+    if sahne.shape[1] != px_x or sahne.shape[0] != px_y:
+        log("HATA: %s boyu %dx%d, beklenen %dx%d; yamalar cizilmedi" % (sahne_yol, sahne.shape[1], sahne.shape[0], px_x, px_y))
+        return
+    ok_i = max(16, int(AYAR['ornek_isik']) * ornek // max(1, int(AYAR['ornek'])))
+    alan, yazilan = isik_yamalari_ciz(sahne, px_x, px_y, ok_i, kodlar)
+    if yazilan:
+        yerlesim_varyant_ekle(alan, yazilan, px_x, px_y)
+    log("ok yalniz yamalar", yazilan)
 
 
 # ------------------------------------------------------------------ resimdeki yerler
@@ -1064,7 +1187,7 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
                     "duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. "
                     "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin "
                     "(garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, "
-                    "yagmur_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
+                    "yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
         "surum": 3,
         "genislik": int(px_x),
         "yukseklik": int(px_y),
@@ -1134,6 +1257,19 @@ def ana():
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
+    # KURYE_GARAJ_SADECE=kar,kar_gece: yalniz bu yamalar (taban ve katmanlar cizilmez; boy diskteki garaj.png'den)
+    istenen = [x.strip() for x in os.environ.get("KURYE_GARAJ_SADECE", "").split(",") if x.strip()]
+    sadece = [x for x in istenen if x in VARYANT and x != "ic"]
+    if istenen and not sadece:
+        log("HATA: KURYE_GARAJ_SADECE'de gecerli varyant yok:", istenen, "gecerliler:", VARYANT_SIRA)
+        return
+    if sadece:
+        boy = resim_boyu(os.path.join(CIKTI, ONEK + ".png"))
+        if boy is None:
+            log("HATA: KURYE_GARAJ_SADECE icin once tam uretim calismali (%s.png yok)" % ONEK)
+            return
+        px_x, px_y = boy
+        log("yalniz yamalar:", sadece, "boy (diskteki %s.png)" % ONEK, px_x, px_y)
     TH = TW * float(px_y) / float(px_x)
     log("blender", bpy.app.version_string, "ayar", AYAR, "secim", sorted(secim), "boy", px_x, px_y, "ornek", ornek)
     win = bpy.context.window
@@ -1227,6 +1363,7 @@ def ana():
             ("kepenk", kepenk_ciz, {}),
             ("disari", disari_ciz, {}),
             ("disari (isik varyantlari)", disari_varyant_ciz, {}),
+            ("disari (kar)", kar_ciz, {}),
             ("floresan", floresan_ciz, {}),
             # arka duvarin sol kismi: beyaz tahta, takvim, fis panosu (u219'daki cizimler 1.19 m saga), sigorta, aku, lastikler
             ("beyaz tahta", lambda: yerlestir(tahta_ciz, d=(1.19, 0.0, 0.0)), {}),
@@ -1256,6 +1393,10 @@ def ana():
                 log("HATA", ad, "(atlandi)\n" + traceback.format_exc())
         garaj_isiklari_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
+
+        if sadece:
+            sadece_yamalar_ciz(sadece, px_x, px_y, ornek)
+            return
 
         # 1) sahne (opak; toz hacmi acik): TABAN = yalniz ic lambalar (u227; gunun saati ve yagmur yamalarla, adim 2b)
         varyant_uygula("ic")

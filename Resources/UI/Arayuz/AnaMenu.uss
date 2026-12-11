@@ -1124,9 +1124,10 @@
 /* u225: kurulumdaki tabelanın logosu (sağ yan duvarda; zemin rengi, köşe yuvarlaklığı, boy ve perspektif koddan: AmgTabelaYerles) */
 .am-garaj-tabela-logo { align-items: center; justify-content: center; }
 
-/* u227: gerçek zamanlı ışık (UiAnaMenuGaraj.cs > AmgIsik*): gün dönemi / yağmur yamaları tabanın (garaj.png) üstünde, şirket
-   katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar
-   (yer ve saydamlık koddan, her kare). */
+/* gün dönemi ve hava (UiAnaMenuGaraj.cs > AmgIsik*, AmgHavaKur): gün dönemi / hava yamaları tabanın (garaj.png) üstünde, şirket
+   katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar.
+   Dış kap (kepenk aralığına kırpılır): pus ve şimşek (yumuşak leke; rengi koddan), kar taneleri, rüzgârda savrulan yaprak / kâğıt.
+   İç kap (tuvalin tamamı): içeri savrulan kar ve yapraklar. Yer, dönme ve saydamlık koddan, her kare. */
 .am-garaj-isik { position: absolute; overflow: hidden; }
 .am-garaj-isik-yama {
     position: absolute;
@@ -1151,4 +1152,45 @@
     border-radius: 2px;
     background-color: rgba(226, 236, 248, 0.85);
     opacity: 0;
+}
+.am-garaj-dis { position: absolute; overflow: hidden; }
+.am-garaj-iceri { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-garaj-pus {
+    position: absolute;
+    left: -30%; top: -30%;
+    width: 160%;
+    height: 160%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.am-garaj-pus.simsek { -unity-background-image-tint-color: rgb(218, 230, 255); }
+.am-garaj-kar-tane {
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: rgb(244, 248, 255);
+    opacity: 0;
+}
+.am-garaj-kar-tane.iceri { width: 4px; height: 4px; }
+.am-garaj-savrulan {
+    position: absolute;
+    left: 0; top: 0;
+    width: 8px;
+    height: 4px;
+    border-top-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-top-right-radius: 1px;
+    border-bottom-left-radius: 1px;
+    background-color: rgb(166, 104, 46);
+    opacity: 0;
+}
+.am-garaj-savrulan.yaprak2 { width: 6px; height: 4px; background-color: rgb(124, 96, 44); }
+.am-garaj-savrulan.kagit {
+    width: 7px;
+    height: 5px;
+    border-top-left-radius: 1px;
+    border-bottom-right-radius: 1px;
+    background-color: rgb(222, 216, 200);
 }

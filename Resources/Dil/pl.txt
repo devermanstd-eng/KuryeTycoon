@@ -6781,5 +6781,3 @@ Al · {0} puan	Kup · {0} pkt
 Yükselt · {0} puan	Ulepsz · {0} pkt
 Elinde: {0} puan	Masz: {0} pkt
 {0} puan daha gerekli	Brakuje {0} pkt
-Ana menüde gerçek hava durumu	Prawdziwa pogoda w menu głównym
-Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir.	Gdy włączone, na podstawie przybliżonej lokalizacji (adres IP) sprawdzane jest online, czy pada deszcz (ipapi.co, open-meteo.com). Gdy wyłączone, w menu głównym nie pada; światło nadal zmienia się z porą dnia.

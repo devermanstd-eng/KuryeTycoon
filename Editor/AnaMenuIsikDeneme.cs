@@ -4,34 +4,47 @@ using UnityEngine;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u227: ana menünün (garaj) gerçek zamanlı ışığını denemek için: gün dönemini ve yağmuru zorlar (AnaMenuIsik.ZorlaDonem /
-    /// ZorlaYagmur). Play'de ana menü açıkken seç; bir saniye içinde geçer. "Otomatik" bilgisayar saatine ve (açıksa) gerçek
-    /// havaya döner. Zorlama oturum boyunca kalır (kayda yazılmaz).
+    /// Ana menünün (garaj) ışığını ve havasını denemek için: gün dönemini ve havayı zorlar (AnaMenuIsik.ZorlaDonem / ZorlaHava).
+    /// Play'de ana menü açıkken seç; bir saniye içinde geçer. Dönemde "Saate göre" bilgisayar saatine, havada "Rastgele" oyunun
+    /// hava tablosundan (gerçek ayın mevsimi) çekilişe döner; "Şimdi yeniden çek" beklemeden yeni hava çeker. Zorlama oturum
+    /// boyunca kalır (kayda yazılmaz).
     /// </summary>
     public static class AnaMenuIsikDeneme
     {
         const string Kok = "Kurye Tycoon/Deneme: Ana menü ışığı/";
 
-        [MenuItem(Kok + "Saate göre (otomatik)")] static void Otomatik() => Donem(-1);
-        [MenuItem(Kok + "Sabah")] static void Sabah() => Donem((int)AnaMenuIsik.Donem.Sabah);
-        [MenuItem(Kok + "Öğle")] static void Ogle() => Donem((int)AnaMenuIsik.Donem.Ogle);
-        [MenuItem(Kok + "İkindi (altın saat)")] static void Ikindi() => Donem((int)AnaMenuIsik.Donem.Ikindi);
-        [MenuItem(Kok + "Akşam (mavi saat)")] static void Aksam() => Donem((int)AnaMenuIsik.Donem.Aksam);
-        [MenuItem(Kok + "Gece")] static void Gece() => Donem((int)AnaMenuIsik.Donem.Gece);
-        [MenuItem(Kok + "Yağmur: var")] static void YagmurVar() => Yagmur(1);
-        [MenuItem(Kok + "Yağmur: yok")] static void YagmurYok() => Yagmur(0);
-        [MenuItem(Kok + "Yağmur: gerçek havaya göre")] static void YagmurOto() => Yagmur(-1);
+        [MenuItem(Kok + "Dönem: saate göre (otomatik)", false, 0)] static void Otomatik() => Donem(-1);
+        [MenuItem(Kok + "Dönem: sabah", false, 1)] static void Sabah() => Donem((int)AnaMenuIsik.Donem.Sabah);
+        [MenuItem(Kok + "Dönem: öğle", false, 2)] static void Ogle() => Donem((int)AnaMenuIsik.Donem.Ogle);
+        [MenuItem(Kok + "Dönem: ikindi (altın saat)", false, 3)] static void Ikindi() => Donem((int)AnaMenuIsik.Donem.Ikindi);
+        [MenuItem(Kok + "Dönem: akşam (mavi saat)", false, 4)] static void Aksam() => Donem((int)AnaMenuIsik.Donem.Aksam);
+        [MenuItem(Kok + "Dönem: gece", false, 5)] static void Gece() => Donem((int)AnaMenuIsik.Donem.Gece);
+
+        [MenuItem(Kok + "Hava: rastgele (otomatik)", false, 20)] static void HavaOto() => Hava(-1);
+        [MenuItem(Kok + "Hava: şimdi yeniden çek", false, 21)]
+        static void HavaCek()
+        {
+            AnaMenuIsik.YenidenCek();
+            Debug.Log("Kurye Tycoon · ana menü havası yeniden çekildi (" + AnaMenuIsik.GercekMevsim() + "): " + AnaMenuIsik.Ozet());
+        }
+        [MenuItem(Kok + "Hava: güneşli", false, 22)] static void HavaGunesli() => Hava((int)WeatherKind.Gunesli);
+        [MenuItem(Kok + "Hava: sıcak", false, 23)] static void HavaSicak() => Hava((int)WeatherKind.Sicak);
+        [MenuItem(Kok + "Hava: bulutlu", false, 24)] static void HavaBulutlu() => Hava((int)WeatherKind.Bulutlu);
+        [MenuItem(Kok + "Hava: yağmurlu", false, 25)] static void HavaYagmurlu() => Hava((int)WeatherKind.Yagmurlu);
+        [MenuItem(Kok + "Hava: soğuk (rüzgârlı)", false, 26)] static void HavaSoguk() => Hava((int)WeatherKind.Soguk);
+        [MenuItem(Kok + "Hava: karlı", false, 27)] static void HavaKarli() => Hava((int)WeatherKind.Karli);
+        [MenuItem(Kok + "Hava: fırtına", false, 28)] static void HavaFirtina() => Hava((int)WeatherKind.Firtina);
 
         static void Donem(int d)
         {
             AnaMenuIsik.ZorlaDonem = d;
-            Debug.Log("Kurye Tycoon · ana menü ışığı: " + (d < 0 ? "saate göre" : ((AnaMenuIsik.Donem)d).ToString()) + " → " + AnaMenuIsik.SimdikiKod());
+            Debug.Log("Kurye Tycoon · ana menü dönemi: " + (d < 0 ? "saate göre" : ((AnaMenuIsik.Donem)d).ToString()) + " → " + AnaMenuIsik.Ozet());
         }
 
-        static void Yagmur(int y)
+        static void Hava(int h)
         {
-            AnaMenuIsik.ZorlaYagmur = y;
-            Debug.Log("Kurye Tycoon · ana menü yağmuru: " + (y < 0 ? "gerçek havaya göre" : y == 1 ? "var" : "yok") + " → " + AnaMenuIsik.SimdikiKod());
+            AnaMenuIsik.ZorlaHava = h;
+            Debug.Log("Kurye Tycoon · ana menü havası: " + (h < 0 ? "rastgele" : ((WeatherKind)h).ToString()) + " → " + AnaMenuIsik.Ozet());
         }
     }
 }
