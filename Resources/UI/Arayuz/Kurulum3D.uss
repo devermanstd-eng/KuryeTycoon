@@ -46,6 +46,20 @@
     transition-duration: 0.18s;
 }
 
+/* cantadaki armalar: şirketin harfi armanın perspektifine oturtulur (dış: döndür, orta: ölçekle, iç: döndür = 2B eğik dönüşüm;
+   açılar ve ölçek koddan, KsArmaYerles). Harf rengi koddan: ana renk x armanın ışığı. */
+.ks-arma { position: absolute; }
+.ks-arma-orta, .ks-arma-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ks-arma-ic { align-items: center; justify-content: center; }
+.ks-arma-harf {
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    padding: 0;
+    margin: 0;
+    transition-property: color;
+    transition-duration: 0.18s;
+}
+
 /* sütunlar */
 .ks-sol { width: 290px; flex-shrink: 1; padding: 20px 0 20px 24px; }
 .ks-sol-ust { flex-direction: row; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
@@ -312,26 +326,40 @@
     transition-duration: 0.16s;
 }
 .kurulum-zemin.ks-kok .ke-sicak.ust > .ke-ipucu { opacity: 1; }
-/* saat: kadranın üstünde arayüzün çizdiği ibreler (alt ucundan döner) */
+/* saat: kadranın üstünde arayüzün çizdiği ibreler (kuyruklu; dönme noktası göbek). Oranlar kadranın (2 x yarıçap) yüzdesi
+   ve Blender'daki ibrelerle aynı (kurulum_sahne.py > saat_ciz): akrep 7,5 mm en, 65 mm ön, 20 mm kuyruk; yelkovan 5,5 / 108 / 22;
+   saniye 1,6 / 90 / 30 mm, ucunda 16 mm daire (72 mm'de); kadran yarıçapı 133 mm. transform-origin: göbeğin ibre içindeki yeri. */
 .ke-kadran { position: absolute; }
 .ke-ibre {
     position: absolute;
-    bottom: 50%;
-    transform-origin: 50% 100%;
     background-color: rgb(20, 21, 24);
-    border-radius: 3px;
+    border-radius: 1px;
 }
-.ke-ibre.akrep { left: 46.8%; width: 6.4%; height: 27%; }
-.ke-ibre.yelkovan { left: 47.8%; width: 4.4%; height: 40%; }
+.ke-ibre.akrep { left: 48.6%; width: 2.8%; bottom: 42.5%; height: 31.9%; transform-origin: 50% 76.5%; }
+.ke-ibre.yelkovan { left: 48.95%; width: 2.1%; bottom: 41.7%; height: 48.9%; transform-origin: 50% 83%; }
+.ke-ibre.saniye { left: 49.7%; width: 0.6%; bottom: 38.7%; height: 45.1%; transform-origin: 50% 74.9%; background-color: rgb(200, 40, 30); }
+.ke-ibre-ucu {
+    position: absolute;
+    left: -450%;
+    width: 1000%;
+    top: 8.2%;
+    height: 13.3%;
+    border-radius: 50%;
+    background-color: rgb(200, 40, 30);
+}
 .ke-ibre-gobek {
     position: absolute;
-    left: 46%;
-    top: 46%;
-    width: 8%;
-    height: 8%;
+    left: 48.4%;
+    top: 48.4%;
+    width: 3.2%;
+    height: 3.2%;
     border-radius: 50%;
-    background-color: rgb(176, 150, 92);
+    background-color: rgb(24, 25, 28);
 }
+.ke-ibre-gobek.saniye { left: 49.25%; top: 49.25%; width: 1.5%; height: 1.5%; background-color: rgb(200, 40, 30); }
+/* ibrelerin kadrana düşen gölgesi: aynı ibreler, biraz sağ altta, saydam siyah (ampul yukarıda, önde) */
+.ke-ibre-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; translate: 0.4% 1.1%; }
+.ke-ibre-golge .ke-ibre, .ke-ibre-golge .ke-ibre-ucu { background-color: rgba(0, 0, 0, 0.2); }
 /* toz taneleri (yeri ve saydamlığı koddan, her kare) */
 .ke-toz { position: absolute; overflow: hidden; }
 .ke-toz-tane {

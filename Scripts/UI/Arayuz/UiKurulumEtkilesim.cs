@@ -8,8 +8,9 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurulum sahnesinde tıklanabilir bir nesne (yerlesim.json > etkilesimler; Tools/Blender/kurulum_sahne.py yazar).
     /// x0..y1: sıcak nokta; kx0..ky1: karelerin (e_&lt;kod&gt;_&lt;k&gt;.png, varsa _ana / _ikincil) sahnedeki yeri (0–1).
-    /// tur: "dizi" (kareler oynar, tabana döner) | "anahtar" (tıkla: yama kalır; yine tıkla: kalkar) | "saat" (ibresiz kadran
-    /// yaması hep durur, ibreleri arayüz çizer; cx, cy merkez, r yarıçap = resim genişliğinin oranı).
+    /// tur: "dizi" (kareler oynar, tabana döner) | "anahtar" (tıkla: yama kalır; yine tıkla: kalkar. kare &gt; 1 ise kareler
+    /// ileri oynar ve son karede kalır, yine tıklayınca geri oynar: dizüstünün kapağı) | "saat" (ibresiz kadran yaması hep durur,
+    /// ibreleri arayüz çizer; cx, cy merkez, r kadran yarıçapı = resim genişliğinin oranı).
     /// </summary>
     [Serializable]
     public class KsEtkilesim
@@ -25,7 +26,8 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurulum sahnesinin etkileşim sesleri: dosya yok, koddan sentezlenir (SesSentez) ve GameSounds üzerinden efekt ses
     /// düzeyiyle çalınır (Ayarlar > Ses kapalıysa çalmaz). zil: iki vuruşlu çan ("çın çın"); pedal: zincir / serbest dişli
-    /// tıkırtısı; tik: anahtar tıkı; mont: kumaş hışırtısı; saat: hızlanan tik taklar.
+    /// tıkırtısı; tik: anahtar tıkı; mont: kumaş hışırtısı; saat: hızlanan tik taklar; kapak: dizüstü kapağının kapanışı
+    /// (hava + yumuşak "tok"). Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
     /// </summary>
     public static class KurulumSesleri
     {
@@ -46,12 +48,13 @@ namespace KuryeTycoon
                     "pedal" => Pedal(),
                     "mont" => Mont(),
                     "saat" => Saat(),
+                    "kapak" => Kapak(),
                     _ => Tik(),
                 };
                 k = SesSentez.Klip("Kurulum_" + ad, d, Hiz);
                 klipler[ad] = k;
             }
-            float ses = ad == "zil" ? 0.55f : ad == "mont" ? 0.5f : ad == "tik" ? 0.6f : 0.45f;
+            float ses = ad == "zil" ? 0.55f : ad == "mont" ? 0.5f : ad == "tik" ? 0.6f : ad == "kapak" ? 0.55f : 0.45f;
             GameSounds.PlayKlip(k, ses);
         }
 
@@ -144,6 +147,35 @@ namespace KuryeTycoon
             return d;
         }
 
+        /// <summary>
+        /// Dizüstü kapağı kapanırken: kısa hava hışırtısı, kapak oturduğunda (~0,4 sn; kapanış kareleri 7 kare / 16 fps) yumuşak alçak
+        /// "tok" ve mıknatısın küçük tıkı.
+        /// </summary>
+        static float[] Kapak()
+        {
+            var d = new float[(int)(0.7f * Hiz)];
+            var r = new System.Random(17);
+            var h = SesSentez.Beyaz(d.Length, r);
+            SesSentez.AlcakGecir(h, Hiz, 1100f);
+            const float vurus = 0.40f;
+            for (int j = 0; j < d.Length; j++)
+            {
+                float t = j / (float)Hiz;
+                float hava = Mathf.Clamp01(t / vurus);
+                d[j] += h[j] * 0.10f * hava * hava * (t < vurus ? 1f : Mathf.Exp(-(t - vurus) * 60f));
+                if (t >= vurus)
+                {
+                    float u = t - vurus;
+                    d[j] += Mathf.Sin(SesSentez.Pi2 * 118f * u) * Mathf.Exp(-u * 36f) * 0.8f
+                          + Mathf.Sin(SesSentez.Pi2 * 236f * u) * Mathf.Exp(-u * 60f) * 0.25f
+                          + h[j] * 0.3f * Mathf.Exp(-u * 70f);
+                }
+            }
+            Tikirti(d, r, vurus + 0.006, 2100f, 0.22f, 650f);
+            SesSentez.Normallestir(d, 0.75f);
+            return d;
+        }
+
         /// <summary>Saat kurma: hızlanıp yavaşlayan tik taklar.</summary>
         static float[] Saat()
         {
@@ -167,8 +199,9 @@ namespace KuryeTycoon
     /// Kurulum sahnesinin etkileşimleri (UiKurulumSahne.cs'e ek). Sahne önceden çizilmiş bir resim; Blender betiği her etkileşimli
     /// nesnenin resimdeki dikdörtgenini ve hareketli kısımların küçük kare dizilerini üretir. Burada: görünmez sıcak noktalar
     /// (fare üstüne gelince yumuşak parıltı, imleç ve kısa ipucu), tıklayınca ses ve kareler:
-    ///   pedal (aynakol iki tur) · zil (çın çın) · mont (askıda sallanır) · lamba ve dizüstü (aç / kapat) · saat (ibreler gerçek
-    ///   saati gösterir; tıklayınca hızlı tur) · güneş hüzmesinde süzülen toz parıltıları (tıklanmaz).
+    ///   pedal (aynakol iki tur) · zil (çın çın) · mont (askıda sallanır) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
+    ///   söner; yine tıklayınca açılır) · saat (ibreler ve saniye gerçek saati gösterir; tıklayınca hızlı tur) · güneş hüzmesinde
+    ///   süzülen toz parıltıları (tıklanmaz).
     /// Katman sırası: sahne, boyanan katmanlar, yama (opak, kenarı yumuşak), yamanın boyanan katmanları (şirket rengiyle):
     /// hareket eden parça boyalı parçanın önünden geçse de doğru görünür, renk seçimi bozulmaz. Kareler ilk kez üstüne
     /// gelindiğinde yüklenir; kare dosyaları yoksa (henüz üretilmedi) yalnız ses çalar. Sıcak noktalar formun altındadır.
@@ -178,10 +211,14 @@ namespace KuryeTycoon
         class KeDurum
         {
             public KsEtkilesim e;
-            public VisualElement sicak, yama, yamaAna, yamaIki, akrep, yelkovan;
+            public VisualElement sicak, yama, yamaAna, yamaIki, kadran;
+            /// <summary>Saat ibreleri: [0] akrep, [1] yelkovan, [2] saniye; gölgeleri aynı sırada.</summary>
+            public VisualElement[] ibre, ibreGolge;
             public Texture2D[] kare, kareAna, kareIki;
             public bool yuklendi, oynuyor, acik;
             public float bas = -99f;
+            /// <summary>Çok kareli anahtar: kare konumu (0 taban … kare son kare) ve son güncelleme zamanı.</summary>
+            public float konum, sonZaman;
             public int sonKare = -2;
         }
 
@@ -198,7 +235,7 @@ namespace KuryeTycoon
             "zil" => Dil.L("Zili çal"),
             "mont" => Dil.L("Montu salla"),
             "lamba" => Dil.L("Lambayı aç / kapat"),
-            "dizustu" => Dil.L("Dizüstünü aç / kapat"),
+            "dizustu" => Dil.L("Dizüstünü kapat / aç"),
             "saat" => Dil.L("Saati kur"),
             _ => "",
         };
@@ -236,13 +273,17 @@ namespace KuryeTycoon
                 }
                 if (e.tur == "saat" && e.r > 0f)
                 {
+                    // kadran: ibrelerin gölgesi (biraz sağ altta, saydam), akrep, yelkovan, saniye (ucu yuvarlak), göbekler.
+                    // Oranlar Blender'daki ibrelerle aynı (Kurulum3D.uss .ke-ibre); r kadranın yarıçapı.
                     var kadran = U.Gecirgen(ksTuval, "ke-kadran");
                     KsYuzdeYer(kadran, e.cx - e.r, e.cy - e.r * oran, e.cx + e.r, e.cy + e.r * oran);
-                    d.akrep = U.Gecirgen(kadran, "ke-ibre", "akrep");
-                    d.yelkovan = U.Gecirgen(kadran, "ke-ibre", "yelkovan");
+                    var golge = U.Gecirgen(kadran, "ke-ibre-golge");
+                    d.ibreGolge = KeIbreler(golge);
+                    d.ibre = KeIbreler(kadran);
                     U.Gecirgen(kadran, "ke-ibre-gobek");
-                    U.Goster(d.akrep, false);
-                    U.Goster(d.yelkovan, false);
+                    U.Gecirgen(kadran, "ke-ibre-gobek", "saniye");
+                    d.kadran = kadran;
+                    U.Goster(kadran, false);
                     KeYukle(d);                 // ibresiz kadran yaması baştan görünür
                 }
                 keListe.Add(d);
@@ -261,6 +302,15 @@ namespace KuryeTycoon
                 s.RegisterCallback<ClickEvent>(ev => { if (ev.button == 0) { KeTikla(dd); ev.StopPropagation(); } });
                 d.sicak = s;
             }
+        }
+
+        static VisualElement[] KeIbreler(VisualElement ust)
+        {
+            var saniye = U.Gecirgen(ust, "ke-ibre", "saniye");
+            U.Gecirgen(saniye, "ke-ibre-ucu");
+            var dizi = new[] { U.Gecirgen(ust, "ke-ibre", "akrep"), U.Gecirgen(ust, "ke-ibre", "yelkovan"), saniye };
+            saniye.BringToFront();      // saniye en üstte
+            return dizi;
         }
 
         VisualElement KeYamaEl(KsEtkilesim e, params string[] siniflar)
@@ -292,12 +342,15 @@ namespace KuryeTycoon
         void KeTikla(KeDurum d)
         {
             KeYukle(d);
-            KurulumSesleri.Cal(d.e.ses);
+            // çok kareli anahtarın geri dönüşü (dizüstü açılırken) ayrı ses: "<ses>_ac" (yoksa tık)
+            bool geri = d.e.tur == "anahtar" && d.e.kare > 1 && d.acik;
+            KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
             float simdi = Time.unscaledTime;
             switch (d.e.tur)
             {
                 case "anahtar":
                     d.acik = !d.acik;
+                    d.sonZaman = simdi;
                     break;
                 default:      // dizi, saat: baştan oynar
                     d.oynuyor = true;
@@ -344,7 +397,7 @@ namespace KuryeTycoon
             {
                 var e = d.e;
                 if (e.tur == "saat") { KeSaatYaz(d, simdi); continue; }
-                if (e.tur == "anahtar") { KeKareGoster(d, d.acik ? 0 : -1); continue; }
+                if (e.tur == "anahtar") { KeAnahtarYaz(d, simdi); continue; }
                 if (!d.oynuyor) { KeKareGoster(d, -1); continue; }
                 // dizi: tek turda kareler 1..n; birden çok turda her turun sonunda bir taban karesi (tam dönüş)
                 int tur = Mathf.Max(1, e.tekrar);
@@ -357,18 +410,31 @@ namespace KuryeTycoon
             KeTozYaz(simdi);
         }
 
-        /// <summary>Saat: ibresiz kadran yaması varsa arayüz ibreleri gerçek saati gösterir; tıklanınca 1,6 sn hızlı tur.</summary>
+        /// <summary>
+        /// Anahtar: tek kareli (lamba) açıkken yama durur. Çok kareli (dizüstü): açılınca kareler ileri oynar (kapak kapanır) ve
+        /// son karede kalır; yine tıklanınca geri oynar ve taban görünür. Yarıda tıklanırsa olduğu yerden döner.
+        /// </summary>
+        void KeAnahtarYaz(KeDurum d, float simdi)
+        {
+            int n = d.e.kare;
+            if (n <= 1) { KeKareGoster(d, d.acik ? 0 : -1); return; }
+            float dt = Mathf.Clamp(simdi - d.sonZaman, 0f, 0.1f);
+            d.sonZaman = simdi;
+            d.konum = Mathf.MoveTowards(d.konum, d.acik ? n : 0f, dt * Mathf.Max(1f, d.e.fps));
+            KeKareGoster(d, Mathf.Clamp(Mathf.RoundToInt(d.konum) - 1, -1, n - 1));
+        }
+
+        /// <summary>Saat: ibresiz kadran yaması varsa arayüz ibreleri gerçek saati gösterir (saniye atar); tıklanınca 1,6 sn hızlı tur.</summary>
         void KeSaatYaz(KeDurum d, float simdi)
         {
             bool yama = d.kare != null && d.kare.Length > 0 && d.kare[0] != null;
             KeKareGoster(d, yama ? 0 : -1);
-            if (d.akrep == null) return;
-            U.Goster(d.akrep, yama);
-            U.Goster(d.yelkovan, yama);
+            if (d.kadran == null) return;
+            U.Goster(d.kadran, yama);
             if (!yama) return;
             var t = DateTime.Now;
             float dk = t.Minute + t.Second / 60f;
-            float yel = dk * 6f, akr = ((t.Hour % 12) + dk / 60f) * 30f;
+            float yel = dk * 6f, akr = ((t.Hour % 12) + dk / 60f) * 30f, sn = t.Second * 6f;
             if (d.oynuyor)
             {
                 float p = (simdi - d.bas) / 1.6f;
@@ -378,10 +444,16 @@ namespace KuryeTycoon
                     float y = 1f - Mathf.Pow(1f - Mathf.Clamp01(p), 3f);
                     yel += 1080f * y;
                     akr += 360f * y;
+                    sn += 2160f * y;
                 }
             }
-            d.yelkovan.style.rotate = new Rotate(new Angle(yel, AngleUnit.Degree));
-            d.akrep.style.rotate = new Rotate(new Angle(akr, AngleUnit.Degree));
+            float[] acilar = { akr, yel, sn };
+            for (int i = 0; i < 3; i++)
+            {
+                var a = new Rotate(new Angle(acilar[i], AngleUnit.Degree));
+                if (d.ibre != null && i < d.ibre.Length) d.ibre[i].style.rotate = a;
+                if (d.ibreGolge != null && i < d.ibreGolge.Length) d.ibreGolge[i].style.rotate = a;
+            }
         }
 
         /// <summary>Hüzme sol üstten sağ alta iner: toz alanının köşegeni çevresinde parlak, uzakta sönük.</summary>

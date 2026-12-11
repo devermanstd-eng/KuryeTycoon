@@ -14,6 +14,14 @@ namespace KuryeTycoon
     public class KsKatman { public string kod; public int renk; public float x0, y0, x1, y1; }
 
     /// <summary>
+    /// Sahnedeki basılı arma (teslimat çantasının önü / yanı): arayüz şirketin harfini bu dörtgene yazar. cx, cy merkez; ux, uy
+    /// merkezden sağ kenarın ortasına, vx, vy merkezden alt kenarın ortasına (0–1; x resmin genişliğine, y yüksekliğine göre).
+    /// r, g, b: armanın ışığı (ikincil katmanın parlaklığı); harfin rengi ana renk × bu ışık.
+    /// </summary>
+    [Serializable]
+    public class KsArma { public string kod; public float cx, cy, ux, uy, vx, vy; public float r = 1f, g = 1f, b = 1f; }
+
+    /// <summary>
     /// Kurulum sahnesinin yerleşimi (Resources/UI/Kurulum/yerlesim.json). Dosyayı Blender betiği (Tools/Blender/kurulum_sahne.py)
     /// yazar: tabelanın yeri kameradan, katmanların yeri maskenin kırpıldığı dikdörtgenden. Dosya yoksa tabela varsayılan yerde,
     /// katman yok (sahne beyaz parçalarla görünür).
@@ -30,6 +38,8 @@ namespace KuryeTycoon
         public KsEtkilesim[] etkilesimler;
         /// <summary>Güneş hüzmesinin resimdeki alanı (toz parıltıları); yoksa toz çizilmez.</summary>
         public KsAlan toz;
+        /// <summary>Çantadaki armalar (şirketin harfi yazılır); eski yerlesim.json'da yok (boş).</summary>
+        public KsArma[] armalar;
 
         public static KurulumSahneYerlesim Yukle()
         {
@@ -45,6 +55,7 @@ namespace KuryeTycoon
                 y.tabela = new KsAlan { x0 = 0.1854f, y0 = 0.2072f, x1 = 0.4528f, y1 = 0.333f };
             if (y.katmanlar == null) y.katmanlar = new KsKatman[0];
             if (y.etkilesimler == null) y.etkilesimler = new KsEtkilesim[0];
+            if (y.armalar == null) y.armalar = new KsArma[0];
             y.hizaX = Mathf.Clamp01(y.hizaX);
             y.hizaY = Mathf.Clamp01(y.hizaY);
             return y;
@@ -98,7 +109,8 @@ namespace KuryeTycoon
     /// (sahne.png) bütün ekranı kaplar ("cover"); form sağda koyu cam + pirinç kenarlı panellerde, sol yarı sahneye kalır.
     /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (mont, çanta, bisiklet, tabela) ayrı saydam katmanlarda (gri tonlu ışık);
     /// katman sahnenin üstüne birebir oturur ve -unity-background-image-tint-color ile ana / ikincil renge boyanır. Tabelaya
-    /// şirketin logosu (ilk harf) ve adı yazılır (arka duvar kameraya dik: tabela resimde düz bir dikdörtgen).
+    /// şirketin logosu (ilk harf) ve adı yazılır (arka duvar kameraya dik: tabela resimde düz bir dikdörtgen). Teslimat
+    /// çantasının basılı armalarına (ikincil renk) da harf yazılır; arma eğik durduğu için harf armanın dörtgenine oturtulur.
     /// Form parçaları UiKurulum.cs'tekilerle aynı (SirketKutusuKur, OyunKutusuKur, RenkSatiriKur, KurSecimKur...): işlev birebir,
     /// yalnız yerleşim ve görünüm (Resources/UI/Arayuz/Kurulum3D.uss) farklı. Görseller yoksa KsKokKur false döner ve
     /// KurulumKokKur eski görünümü kurar.
@@ -117,6 +129,10 @@ namespace KuryeTycoon
         string ksSonAd;
         bool ksBoyandi;
         float ksTabelaG, ksTabelaY;   // tabelanın ekrandaki boyu (panel px)
+
+        /// <summary>Çanta armasına yazılan harf: dış (döndür) > orta (ölçekle) > iç (döndür) > harf.</summary>
+        class KsArmaEl { public KsArma a; public VisualElement dis, orta, ic; public Label harf; }
+        readonly List<KsArmaEl> ksArmalar = new List<KsArmaEl>();
 
         /// <summary>
         /// KurulumKokKur'dan: sahne görselleri varsa yeni oyun ekranını 3D sahneyle kurar (kurulumKok ve bütün "kur*" alanları
@@ -162,6 +178,17 @@ namespace KuryeTycoon
             ksTabelaAd = U.Kalin(ksTabela, "", "ks-tabela-ad");
             ksTabelaHarf.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; tabelada tek satır
             ksTabelaAd.style.whiteSpace = WhiteSpace.NoWrap;
+            ksArmalar.Clear();
+            foreach (var a in ksYer.armalar)
+            {
+                if (a == null || (Mathf.Abs(a.ux) + Mathf.Abs(a.uy)) < 1e-5f || (Mathf.Abs(a.vx) + Mathf.Abs(a.vy)) < 1e-5f) continue;
+                var k = new KsArmaEl { a = a, dis = U.Gecirgen(ksTuval, "ks-arma") };
+                k.orta = U.Gecirgen(k.dis, "ks-arma-orta");
+                k.ic = U.Gecirgen(k.orta, "ks-arma-ic");
+                k.harf = U.Kalin(k.ic, "K", "ks-arma-harf");
+                k.harf.style.whiteSpace = WhiteSpace.NoWrap;
+                ksArmalar.Add(k);
+            }
             KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
@@ -235,6 +262,35 @@ namespace KuryeTycoon
             ksTabelaG = (ksYer.tabela.x1 - ksYer.tabela.x0) * dg;
             ksTabelaY = (ksYer.tabela.y1 - ksYer.tabela.y0) * dy;
             KsTabelaBoy();
+            KsArmaYerles(dg, dy);
+        }
+
+        /// <summary>
+        /// Çanta armalarındaki harfi armanın perspektifine oturtur. Arma resimde bir paralelkenar: yerel kare (L x L px) →
+        /// [U V] / L doğrusal dönüşümü (U: sağ kenar, V: alt kenar yönü, px). UI Toolkit'te eğme yok; dönüşüm 2x2 tekil değer
+        /// ayrışımıyla döndür(θ) · ölçekle(s1, s2) · döndür(φ) yazılır ve iç içe üç elemana dağıtılır (hepsinin dönme noktası merkez).
+        /// </summary>
+        void KsArmaYerles(float dg, float dy)
+        {
+            foreach (var k in ksArmalar)
+            {
+                var a = k.a;
+                float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
+                float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
+                float m00 = ux / L, m01 = vx / L, m10 = uy / L, m11 = vy / L;      // yerel (1,0) -> (m00, m10), (0,1) -> (m01, m11)
+                float e = (m00 + m11) * 0.5f, f = (m00 - m11) * 0.5f, g = (m10 + m01) * 0.5f, h = (m10 - m01) * 0.5f;
+                float q = Mathf.Sqrt(e * e + h * h), r = Mathf.Sqrt(f * f + g * g);
+                float a1 = Mathf.Atan2(g, f), a2 = Mathf.Atan2(h, e);
+                float teta = (a2 + a1) * 0.5f, fi = (a2 - a1) * 0.5f;
+                k.dis.style.left = a.cx * dg - L * 0.5f;
+                k.dis.style.top = a.cy * dy - L * 0.5f;
+                k.dis.style.width = L;
+                k.dis.style.height = L;
+                k.dis.style.rotate = new Rotate(new Angle(teta * Mathf.Rad2Deg, AngleUnit.Degree));
+                k.orta.style.scale = new Scale(new Vector3(q + r, q - r, 1f));
+                k.ic.style.rotate = new Rotate(new Angle(fi * Mathf.Rad2Deg, AngleUnit.Degree));
+                k.harf.style.fontSize = L * 0.62f;
+            }
         }
 
         /// <summary>Tabeladaki logo ve yazının boyu: tabelanın ekrandaki boyuna ve adın uzunluğuna göre (uzun ad küçülür, taşmaz).</summary>
@@ -278,12 +334,17 @@ namespace KuryeTycoon
                 ksTabelaAd.style.color = yazi;
                 ksTabelaLogo.style.backgroundColor = yazi;
                 ksTabelaHarf.style.color = U.A(Color.Lerp(primary, Color.black, 0.12f), 1f);
+                // çanta armasındaki harf: baskı gibi ana renk, armanın ışığıyla (ikincil katman da aynı ışıkla boyanır)
+                var ton = KsTon(primary);
+                foreach (var k in ksArmalar)
+                    k.harf.style.color = new Color(ton.r * k.a.r, ton.g * k.a.g, ton.b * k.a.b, 0.96f);
             }
             string ad = companyName.Trim();
             if (ad != ksSonAd)
             {
                 ksSonAd = ad;
                 U.Metin(ksTabelaHarf, string.IsNullOrEmpty(ad) ? "K" : ad.Substring(0, 1).ToUpper());
+                foreach (var k in ksArmalar) U.Metin(k.harf, string.IsNullOrEmpty(ad) ? "K" : ad.Substring(0, 1).ToUpper());
                 U.Metin(ksTabelaAd, ad);
                 KsTabelaBoy();
             }
@@ -298,6 +359,7 @@ namespace KuryeTycoon
             ksTabelaHarf = ksTabelaAd = null;
             ksKatmanEl.Clear();
             ksKatmanRenk.Clear();
+            ksArmalar.Clear();
             ksDoku = null;
             ksYer = null;
             ksSonAd = null;
