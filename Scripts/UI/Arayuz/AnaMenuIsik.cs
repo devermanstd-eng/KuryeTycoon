@@ -1,89 +1,140 @@
 using System;
-using System.Globalization;
-using System.Net.Http;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace KuryeTycoon
 {
     /// <summary>
-    /// u227: ana menünün (garaj) gerçek zamanlı ışığı. Oyuncunun bilgisayar saatine göre gün dönemi (sabah, öğle, ikindi, akşam,
-    /// gece) ve isteğe bağlı gerçek hava durumuna göre yağmur. Varyant kodu Blender betiğinin (Tools/Blender/ana_menu_garaj.py >
-    /// VARYANT) yazdığı garaj_isik_&lt;kod&gt;.png yamalarıyla aynı: sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece.
-    ///  • Dönem sınırları günün uzunluğuna göre (yaklaşık gün doğumu / batımı: yılın günü ve enlem; konum bilinmiyorsa 47,5° K):
-    ///    gece (doğumdan 0,5 sa önceye kadar ve batımdan 1 sa sonra), akşam (batımdan 15 dk önce – 1 sa sonra, mavi saat), ikindi
-    ///    (batımdan 2,5 sa önce), öğle (gün ortasının 2 sa öncesinden), sabah (geri kalan).
-    ///  • Yağmur (GercekHava açıkken; Ayarlar > Grafik): yaklaşık konum IP'den (ipapi.co, olmazsa ipwho.is; 7 gün saklanır), hava
-    ///    Open-Meteo'dan (anahtar gerekmez; yağış ya da yağmur / sağanak / fırtına / kar kodu). Sonuç 30 dakika saklanır (PlayerPrefs),
-    ///    istekler arka planda ve kısa zaman aşımıyla; internet yoksa ya da bir şey ters giderse yağmur yok sayılır.
-    ///  • Deneme: Kurye Tycoon > Deneme: Ana menü ışığı (Editor/AnaMenuIsikDeneme.cs) dönemi ve yağmuru zorlar.
+    /// Ana menünün (garaj) ışığı ve havası. İnternet / konum YOK (u227'deki IP ve Open-Meteo sorgusu kaldırıldı):
+    ///  • Gün dönemi (sabah, öğle, ikindi, akşam, gece) oyuncunun bilgisayar saatinden. Dönem sınırları günün uzunluğuna göre
+    ///    (yaklaşık gün doğumu / batımı: yılın günü ve SABİT enlem, 47,5° K): gece (doğumdan 0,5 sa önceye kadar ve batımdan 1 sa
+    ///    sonra), akşam (batımdan 15 dk önce – 1 sa sonra, mavi saat), ikindi (batımdan 2,5 sa önce), öğle (gün ortasının 2 sa
+    ///    öncesinden), sabah (geri kalan).
+    ///  • Hava RASTGELE ve oyunun kendi hava türlerinden (<see cref="WeatherKind"/>): gerçek ayın mevsimine göre oyunun hava
+    ///    tablosundan çekilir (WeatherSystem.MevsimdenCek: kar yalnız kışın, sıcak yalnız yazın...). Kayıt varsa menü ilk açıldığında
+    ///    son kaydın havası gösterilir (oyundan menüye dönünce de). 10–20 dakikada bir yeniden çekilir (arayüz yumuşakça geçer).
+    ///  • Görünüm (<see cref="Coz"/>): her hava türünün yaması (Tools/Blender/ana_menu_garaj.py > VARYANT; garaj_isik_&lt;kod&gt;.png:
+    ///    sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece) ve arayüz efektleri (yağmur, kar, rüzgâr, pus,
+    ///    şimşek); UiAnaMenuGaraj.cs çizer.
+    ///  • Deneme: Kurye Tycoon > Deneme: Ana menü ışığı (Editor/AnaMenuIsikDeneme.cs) dönemi ve havayı zorlar.
     /// </summary>
     public static class AnaMenuIsik
     {
         public enum Donem { Sabah, Ogle, Ikindi, Aksam, Gece }
 
-        const string GercekHavaAnahtar = "KuryeTycoon.AnaMenuGercekHava";   // dil:yok
-        const string HavaAnahtar = "KuryeTycoon.AnaMenuHava";               // dil:yok  "unix|0/1"
-        const string KonumAnahtar = "KuryeTycoon.AnaMenuKonum";             // dil:yok  "unix|enlem|boylam"
-        const double HavaOmruSn = 30 * 60, KonumOmruSn = 7 * 24 * 3600, YenidenDeneSn = 10 * 60;
+        /// <summary>Bir (dönem, hava) çiftinin ana menüdeki görünümü. Güçler 0–1.</summary>
+        public struct Gorunum
+        {
+            /// <summary>Yama kodu (garaj_isik_&lt;kod&gt;.png) ve o dosya yoksa (henüz render edilmedi) kullanılacak kod.</summary>
+            public string yama, yedek;
+            /// <summary>Kepenk aralığındaki yağmur çizgileri (0 yok, 0,6 yağmur, 1 fırtına) ve kar taneleri.</summary>
+            public float yagmur, kar;
+            /// <summary>Rüzgâr (oyundaki WeatherFx ile aynı değerler): savrulan yaprak / kâğıt, tozun yana kayması, yağışın eğimi, ses.</summary>
+            public float ruzgar;
+            /// <summary>Aralığın üstündeki pus (bulut, soğuk, kar, sıcak) ve rengi.</summary>
+            public float sis;
+            public Color sisRenk;
+            /// <summary>Fırtına: arada şimşek çakar.</summary>
+            public bool simsek;
+            /// <summary>Kapı parıltısının rengine karışan ton (oran: tonOran), parıltının ve hüzmedeki tozun çarpanı.</summary>
+            public Color ton;
+            public float tonOran, kapiCarpan, tozCarpan;
+        }
+
+        /// <summary>Gün uzunluğu hesabındaki sabit enlem (Orta Avrupa); konum sorulmaz.</summary>
+        const float Enlem = 47.5f;
+        /// <summary>Havanın yeniden çekilme aralığı (sn, gerçek zaman).</summary>
+        const float CekilisEnAz = 10f * 60f, CekilisEnCok = 20f * 60f;
 
         /// <summary>Deneme (Editor menüsü): −1 otomatik, yoksa (int)Donem.</summary>
         public static int ZorlaDonem = -1;
-        /// <summary>Deneme: −1 otomatik, 0 kuru, 1 yağmur.</summary>
-        public static int ZorlaYagmur = -1;
+        /// <summary>Deneme: −1 otomatik (rastgele / son kayıt), yoksa (int)WeatherKind.</summary>
+        public static int ZorlaHava = -1;
 
-        static bool okundu, yagmur, konumVar;
-        static float enlem = 47.5f, boylam = 19f;
-        /// <summary>Bir sonraki çevrimiçi sorgunun zamanı (Time.realtimeSinceStartupAsDouble).</summary>
+        static bool cekildi;
+        static WeatherKind hava = WeatherKind.Gunesli;
+        /// <summary>Bir sonraki çekilişin zamanı (Time.realtimeSinceStartupAsDouble).</summary>
         static double sonraki;
-        static Task<string> gorev;
+        static System.Random rastgele;
+        /// <summary>Havası en son gösterilen kaydın anahtarı (kaydedilme zamanı): kayıt değişince (oyundan dönüş) yeniden uygulanır.</summary>
+        static string kayitAnahtar;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { okundu = false; yagmur = false; konumVar = false; sonraki = 0; gorev = null; }
-
-        /// <summary>Ayarlar > Grafik: ana menüde gerçek hava durumu (internet; varsayılan açık). Kapalıyken yağmur hiç görünmez.</summary>
-        public static bool GercekHava
+        static void OyunBasi()
         {
-            get => PlayerPrefs.GetInt(GercekHavaAnahtar, 1) == 1;
-            set { PlayerPrefs.SetInt(GercekHavaAnahtar, value ? 1 : 0); PlayerPrefs.Save(); }
+            cekildi = false; hava = WeatherKind.Gunesli; sonraki = 0; rastgele = null; kayitAnahtar = null;
         }
 
-        static double Simdi => (DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+        static System.Random Rastgele => rastgele ?? (rastgele = new System.Random(unchecked((int)DateTime.Now.Ticks) ^ Environment.TickCount));
 
-        static void Oku()
+        static double SonrakiCekilis() =>
+            Time.realtimeSinceStartupAsDouble + CekilisEnAz + Rastgele.NextDouble() * (CekilisEnCok - CekilisEnAz);
+
+        /// <summary>Gerçek ayın mevsimi (oyun takvimiyle aynı ayrım: GameClock.Season; kuzey yarımküre).</summary>
+        public static Season GercekMevsim()
         {
-            if (okundu) return;
-            okundu = true;
-            var k = PlayerPrefs.GetString(KonumAnahtar, "").Split('|');
-            if (k.Length == 3 && double.TryParse(k[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var kz)
-                && float.TryParse(k[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var en)
-                && float.TryParse(k[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var bo))
+            int m = DateTime.Now.Month;
+            if (m == 12 || m <= 2) return Season.Kis;
+            if (m <= 5) return Season.Ilkbahar;
+            if (m <= 8) return Season.Yaz;
+            return Season.Sonbahar;
+        }
+
+        /// <summary>
+        /// Arayüz bildirir (ana menü kurulurken ve kayıt listesi yenilenince): en yeni kaydın anahtarı (kaydedilme zamanı; kayıt yoksa
+        /// null) ve havası. Yeni bir kayıt görülünce menü onun havasıyla açılır; sonraki çekilişler yine rastgele.
+        /// </summary>
+        public static void KayitHavasi(string anahtar, int kayitHava)
+        {
+            anahtar = anahtar ?? "";
+            if (anahtar == kayitAnahtar) return;
+            kayitAnahtar = anahtar;
+            if (anahtar.Length == 0 || kayitHava < 0 || kayitHava > (int)WeatherKind.Firtina) return;
+            hava = (WeatherKind)kayitHava;
+            cekildi = true;
+            sonraki = SonrakiCekilis();
+        }
+
+        /// <summary>Şu anki hava (zorlanmışsa o). Süresi dolduysa yeniden çeker (her kare çağrılabilir).</summary>
+        public static WeatherKind SimdikiHava()
+        {
+            if (ZorlaHava >= 0 && ZorlaHava <= (int)WeatherKind.Firtina) return (WeatherKind)ZorlaHava;
+            if (!cekildi)
             {
-                enlem = en; boylam = bo; konumVar = Simdi - kz < KonumOmruSn;
+                cekildi = true;
+                hava = WeatherSystem.MevsimdenCek(GercekMevsim(), Rastgele);
+                sonraki = SonrakiCekilis();
             }
-            var h = PlayerPrefs.GetString(HavaAnahtar, "").Split('|');
-            if (h.Length == 2 && double.TryParse(h[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var hz) && Simdi - hz < HavaOmruSn)
+            else if (Time.realtimeSinceStartupAsDouble >= sonraki)
             {
-                yagmur = h[1] == "1";
-                sonraki = Time.realtimeSinceStartupAsDouble + (HavaOmruSn - (Simdi - hz));   // saklanan sonuç tazeyken yeniden sorma
+                // yeniden çekiliş: değişiklik görülsün diye aynısı gelirse birkaç kez daha dener (tablo ağırlıkları yine geçerli)
+                var onceki = hava;
+                for (int i = 0; i < 4 && hava == onceki; i++) hava = WeatherSystem.MevsimdenCek(GercekMevsim(), Rastgele);
+                sonraki = SonrakiCekilis();
             }
+            return hava;
+        }
+
+        /// <summary>Deneme: havayı şimdi yeniden çeker (zorlamayı kaldırır).</summary>
+        public static void YenidenCek()
+        {
+            ZorlaHava = -1;
+            hava = WeatherSystem.MevsimdenCek(GercekMevsim(), Rastgele);
+            cekildi = true;
+            sonraki = SonrakiCekilis();
         }
 
         /// <summary>Şu anki gün dönemi (bilgisayar saati; zorlanmışsa o).</summary>
         public static Donem SimdikiDonem()
         {
             if (ZorlaDonem >= 0 && ZorlaDonem <= (int)Donem.Gece) return (Donem)ZorlaDonem;
-            Oku();
             var t = DateTime.Now;
             float saat = t.Hour + t.Minute / 60f;
-            // yaklaşık gün doğumu / batımı: deklinasyon ve saat açısı; gün ortası saat diliminin boylamına göre (yaz saati dahil)
+            // yaklaşık gün doğumu / batımı: deklinasyon ve saat açısı (sabit enlem); gün ortası 12:00, yaz saatinde 13:00
             float dek = 23.44f * Mathf.Sin(2f * Mathf.PI * (284 + t.DayOfYear) / 365f) * Mathf.Deg2Rad;
-            float en = Mathf.Clamp(enlem, -65f, 65f) * Mathf.Deg2Rad;
+            float en = Enlem * Mathf.Deg2Rad;
             float cosH = Mathf.Clamp(-Mathf.Tan(en) * Mathf.Tan(dek), -1f, 1f);
             float yariGun = Mathf.Acos(cosH) * Mathf.Rad2Deg / 15f;
-            float utcFark = (float)TimeZoneInfo.Local.GetUtcOffset(t).TotalHours;
-            float ogle = konumVar ? 12f + utcFark - boylam / 15f : 12f + (TimeZoneInfo.Local.IsDaylightSavingTime(t) ? 1f : 0f);
+            float ogle = 12f + (TimeZoneInfo.Local.IsDaylightSavingTime(t) ? 1f : 0f);
             float dogum = ogle - yariGun, batim = ogle + yariGun;
             if (saat < dogum - 0.5f || saat >= batim + 1f) return Donem.Gece;
             if (saat >= batim - 0.25f) return Donem.Aksam;
@@ -92,23 +143,9 @@ namespace KuryeTycoon
             return Donem.Sabah;
         }
 
-        /// <summary>Yağmur var mı (zorlanmışsa o; GercekHava kapalıysa hayır). Gerekirse arka planda sorar (her kare çağrılabilir).</summary>
-        public static bool Yagmur
+        /// <summary>Açık havadaki yama kodu (yalnız gün dönemi).</summary>
+        public static string Kod(Donem d)
         {
-            get
-            {
-                if (ZorlaYagmur >= 0) return ZorlaYagmur == 1;
-                if (!GercekHava) return false;
-                Oku();
-                Guncelle();
-                return yagmur;
-            }
-        }
-
-        /// <summary>Varyant kodu (garaj_isik_&lt;kod&gt;.png).</summary>
-        public static string Kod(Donem d, bool yagmurVar)
-        {
-            if (yagmurVar) return d == Donem.Aksam || d == Donem.Gece ? "yagmur_gece" : "yagmur";   // dil:yok
             switch (d)
             {
                 case Donem.Sabah: return "sabah";    // dil:yok
@@ -119,93 +156,72 @@ namespace KuryeTycoon
             }
         }
 
-        public static string SimdikiKod() => Kod(SimdikiDonem(), Yagmur);
-
-        // ------------------------------------------------------------------ çevrimiçi hava (arka plan)
-
-        static void Guncelle()
+        /// <summary>
+        /// Oyunun her hava türünün ana menüdeki karşılığı (rüzgâr değerleri WeatherFx.Targets ile aynı):
+        ///  Güneşli: gün döneminin yaması, başka bir şey yok.          Sıcak: aynı yama, daha güçlü sıcak ışık ve toz, sarı pus.
+        ///  Bulutlu: gündüz güneşsiz (sabah) yama, gri pus, hafif rüzgâr.  Soğuk: gün döneminin yaması, soğuk mavi pus, esinti.
+        ///  Yağmurlu: yagmur / yagmur_gece, çizgiler ve damlalar.       Karlı: kar / kar_gece, kar taneleri, beyaz pus.
+        ///  Fırtına: yagmur / yagmur_gece, yoğun ve eğik yağmur, koyu pus, şimşek, güçlü rüzgâr.
+        /// </summary>
+        public static Gorunum Coz(Donem d, WeatherKind h)
         {
-            if (gorev != null)
+            bool karanlik = d == Donem.Aksam || d == Donem.Gece;
+            float gunduz = karanlik ? 0.5f : 1f;   // pus karanlıkta daha az seçilir
+            var g = new Gorunum { yama = Kod(d), yedek = null, sisRenk = Color.white, ton = Color.white, kapiCarpan = 1f, tozCarpan = 1f };
+            switch (h)
             {
-                if (!gorev.IsCompleted) return;
-                string sonuc = gorev.Status == TaskStatus.RanToCompletion ? gorev.Result : null;
-                gorev = null;
-                if (string.IsNullOrEmpty(sonuc)) return;   // olmadı: eski değer kalır (yoksa yağmur yok), 10 dk sonra yeniden
-                // sonuc: "yagmur(0/1)|enlem|boylam" (konum yeni sorulduysa) ya da "yagmur(0/1)"
-                var p = sonuc.Split('|');
-                yagmur = p[0] == "1";
-                sonraki = Time.realtimeSinceStartupAsDouble + HavaOmruSn;
-                PlayerPrefs.SetString(HavaAnahtar, Simdi.ToString("R", CultureInfo.InvariantCulture) + "|" + p[0]);
-                if (p.Length == 3 && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var en)
-                    && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var bo))
-                {
-                    enlem = en; boylam = bo; konumVar = true;
-                    PlayerPrefs.SetString(KonumAnahtar, Simdi.ToString("R", CultureInfo.InvariantCulture) + "|" + p[1] + "|" + p[2]);
-                }
-                PlayerPrefs.Save();
-                return;
+                case WeatherKind.Sicak:
+                    g.ruzgar = 0.05f;
+                    g.sis = karanlik ? 0f : 0.12f; g.sisRenk = new Color(1f, 0.86f, 0.56f);
+                    g.kapiCarpan = 1.2f; g.tozCarpan = 1.3f;
+                    break;
+                case WeatherKind.Bulutlu:
+                    if (!karanlik) g.yama = "sabah";   // dil:yok  güneş kepenge vurmaz
+                    g.ruzgar = 0.35f;
+                    g.sis = 0.30f * gunduz; g.sisRenk = karanlik ? new Color(0.36f, 0.39f, 0.46f) : new Color(0.72f, 0.75f, 0.80f);
+                    g.ton = new Color(0.78f, 0.80f, 0.84f); g.tonOran = karanlik ? 0.2f : 0.6f;
+                    g.kapiCarpan = 0.8f; g.tozCarpan = 0.4f;
+                    break;
+                case WeatherKind.Yagmurlu:
+                    g.yama = karanlik ? "yagmur_gece" : "yagmur";   // dil:yok
+                    g.yedek = Kod(d);
+                    g.yagmur = 0.6f; g.ruzgar = 0.3f;
+                    g.sis = 0.15f * gunduz; g.sisRenk = new Color(0.70f, 0.74f, 0.80f);
+                    break;
+                case WeatherKind.Soguk:
+                    g.ruzgar = 0.45f;
+                    g.sis = 0.22f * gunduz; g.sisRenk = new Color(0.80f, 0.88f, 1f);
+                    g.ton = new Color(0.72f, 0.84f, 1f); g.tonOran = 0.35f;
+                    g.tozCarpan = 0.6f;
+                    break;
+                case WeatherKind.Karli:
+                    g.yama = karanlik ? "kar_gece" : "kar";   // dil:yok
+                    g.yedek = karanlik ? Kod(d) : "sabah";    // dil:yok
+                    g.kar = 1f; g.ruzgar = 0.3f;
+                    g.sis = 0.25f * gunduz; g.sisRenk = new Color(0.92f, 0.95f, 1f);
+                    break;
+                case WeatherKind.Firtina:
+                    g.yama = karanlik ? "yagmur_gece" : "yagmur";   // dil:yok
+                    g.yedek = Kod(d);
+                    g.yagmur = 1f; g.ruzgar = 1f; g.simsek = true;
+                    g.sis = karanlik ? 0.2f : 0.35f; g.sisRenk = new Color(0.20f, 0.23f, 0.29f);
+                    g.kapiCarpan = 0.6f;
+                    break;
+                default:   // Güneşli
+                    g.ruzgar = 0.1f;
+                    break;
             }
-            double simdi = Time.realtimeSinceStartupAsDouble;
-            if (simdi < sonraki) return;
-            sonraki = simdi + YenidenDeneSn;   // olmazsa 10 dk sonra yeniden (olursa Guncelle 30 dk'ya çeker)
-            if (Application.internetReachability == NetworkReachability.NotReachable) return;
-            bool konumSor = !konumVar;
-            float en0 = enlem, bo0 = boylam;
-            gorev = Task.Run(() => HavaSor(konumSor, en0, bo0));
+            return g;
         }
 
-        static readonly Regex enlemRx = new Regex("\"latitude\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
-        static readonly Regex boylamRx = new Regex("\"longitude\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
-        static readonly Regex yagisRx = new Regex("\"precipitation\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)");
-        static readonly Regex kodRx = new Regex("\"weather_code\"\\s*:\\s*([0-9]+)");
+        public static Gorunum SimdikiGorunum() => Coz(SimdikiDonem(), SimdikiHava());
 
-        /// <summary>Arka planda (Unity API'si yok): gerekirse konum, sonra hava. Olmazsa null.</summary>
-        static async Task<string> HavaSor(bool konumSor, float en, float bo)
+        /// <summary>Deneme çıktısı için: şu anki dönem, hava ve yama kodu.</summary>
+        public static string Ozet()
         {
-            try
-            {
-                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) })
-                {
-                    http.DefaultRequestHeaders.UserAgent.ParseAdd("OrderPlease-game");   // dil:yok
-                    string konumEk = "";
-                    if (konumSor)
-                    {
-                        bool bulundu = false;
-                        foreach (var url in new[] { "https://ipapi.co/json/", "https://ipwho.is/" })   // dil:yok
-                        {
-                            try
-                            {
-                                string j = await http.GetStringAsync(url).ConfigureAwait(false);
-                                var me = enlemRx.Match(j);
-                                var mb = boylamRx.Match(j);
-                                if (!me.Success || !mb.Success) continue;
-                                en = float.Parse(me.Groups[1].Value, CultureInfo.InvariantCulture);
-                                bo = float.Parse(mb.Groups[1].Value, CultureInfo.InvariantCulture);
-                                bulundu = true;
-                                break;
-                            }
-                            catch (Exception) { }
-                        }
-                        if (!bulundu) return null;
-                        konumEk = "|" + en.ToString("0.###", CultureInfo.InvariantCulture) + "|" + bo.ToString("0.###", CultureInfo.InvariantCulture);
-                    }
-                    string hurl = "https://api.open-meteo.com/v1/forecast?latitude=" + en.ToString("0.###", CultureInfo.InvariantCulture)   // dil:yok
-                                  + "&longitude=" + bo.ToString("0.###", CultureInfo.InvariantCulture) + "&current=precipitation,weather_code";   // dil:yok
-                    string h = await http.GetStringAsync(hurl).ConfigureAwait(false);
-                    var my = yagisRx.Match(h);
-                    var mk = kodRx.Match(h);
-                    if (!my.Success && !mk.Success) return null;
-                    float yagis = my.Success ? float.Parse(my.Groups[1].Value, CultureInfo.InvariantCulture) : 0f;
-                    int kod = mk.Success ? int.Parse(mk.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
-                    // WMO: 51–67 çisenti / yağmur, 71–77 kar, 80–86 sağanak, 95–99 fırtına
-                    bool y = yagis > 0.05f || (kod >= 51 && kod <= 67) || (kod >= 71 && kod <= 86) || kod >= 95;
-                    return (y ? "1" : "0") + konumEk;
-                }
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            var d = SimdikiDonem();
+            var h = SimdikiHava();
+            return d + " · " + h + " → garaj_isik_" + Coz(d, h).yama;   // dil:yok
         }
     }
 }

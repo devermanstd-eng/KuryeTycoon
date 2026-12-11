@@ -83,6 +83,26 @@ namespace KuryeTycoon
             return kinds[0];
         }
 
+        /// <summary>
+        /// Ana menü (AnaMenuIsik.cs): oyun açık değilken verilen mevsimin hava tablosundan (yukarıdaki türler ve ağırlıklar) bir hava
+        /// çeker. Oyunun kendi çekilişine (Ciz) ve UnityEngine.Random'ın durumuna dokunmaz.
+        /// </summary>
+        public static WeatherKind MevsimdenCek(Season mevsim, System.Random r)
+        {
+            int s = Mathf.Clamp((int)mevsim, 0, SeasonKinds.Length - 1);
+            var kinds = SeasonKinds[s];
+            var weights = SeasonWeights[s];
+            int total = 0;
+            foreach (int w in weights) total += w;
+            int n = r != null ? r.Next(total) : 0;
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (n < weights[i]) return kinds[i];
+                n -= weights[i];
+            }
+            return kinds[0];
+        }
+
         void PlaniUzat()
         {
             if (GameClock.I == null) return;

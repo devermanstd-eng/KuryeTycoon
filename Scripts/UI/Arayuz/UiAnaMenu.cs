@@ -865,12 +865,6 @@ namespace KuryeTycoon
                         y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
                         y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
                     }
-                    else
-                    {
-                        // u227: garajda ışık oyuncunun saatine göre; yağmur isteğe bağlı gerçek hava durumundan (AnaMenuIsik.cs)
-                        y.Onay(Dil.L("Ana menüde gerçek hava durumu"), AnaMenuIsik.GercekHava, v => AnaMenuIsik.GercekHava = v);
-                        y.Kucuk(Dil.L("Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir."));
-                    }
                     break;
             }
         }

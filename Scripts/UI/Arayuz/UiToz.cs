@@ -27,9 +27,10 @@ namespace KuryeTycoon
         /// <summary>
         /// Her kare: tanelerin yeri ve saydamlığı. simdi: saniye (Time.unscaledTime). isik: tanenin bulunduğu yerde ışık (0–1).
         /// carpan: bütün tanelerin saydamlık çarpanı. tohum: tanelerin dizilişini değiştirir (yan yana alanlar aynı görünmesin).
-        /// gorunen: yalnız ilk bu kadar tane görünür (eksi: hepsi).
+        /// gorunen: yalnız ilk bu kadar tane görünür (eksi: hepsi). kaymaX: rüzgârın biriktirdiği yatay kayma (kabın eni = 1; eksi: sola);
+        /// çağıran zamanla biriktirir (taneler farklı hızda sürüklenir).
         /// </summary>
-        public static void Yaz(VisualElement kap, List<VisualElement> taneler, float simdi, Isik isik, float carpan = 1f, int tohum = 0, int gorunen = -1)
+        public static void Yaz(VisualElement kap, List<VisualElement> taneler, float simdi, Isik isik, float carpan = 1f, int tohum = 0, int gorunen = -1, float kaymaX = 0f)
         {
             if (kap == null || taneler == null || taneler.Count == 0) return;
             float w = kap.resolvedStyle.width, h = kap.resolvedStyle.height;
@@ -42,7 +43,7 @@ namespace KuryeTycoon
                 float a = k * 12.9898f, b = k * 78.233f;
                 float fx = Mathf.Repeat(Mathf.Sin(a) * 43758.5453f, 1f), fy = Mathf.Repeat(Mathf.Sin(b) * 24634.6345f, 1f);
                 float hiz = 0.006f + 0.010f * fy;
-                float x = Mathf.Repeat(fx + simdi * hiz * 0.6f + 0.02f * Mathf.Sin(simdi * 0.4f + a), 1f);
+                float x = Mathf.Repeat(fx + simdi * hiz * 0.6f + 0.02f * Mathf.Sin(simdi * 0.4f + a) + kaymaX * (0.6f + 0.8f * fy), 1f);
                 float y = Mathf.Repeat(fy + simdi * hiz + 0.015f * Mathf.Sin(simdi * 0.55f + b), 1f);
                 float isikli = isik != null ? isik(x, y) : 1f;
                 float pir = 0.5f + 0.5f * Mathf.Sin(simdi * (0.9f + fx) + a);

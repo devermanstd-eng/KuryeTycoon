@@ -6781,5 +6781,3 @@ Al · {0} puan	購入 · {0}ポイント
 Yükselt · {0} puan	強化 · {0}ポイント
 Elinde: {0} puan	所持: {0}ポイント
 {0} puan daha gerekli	あと{0}ポイント必要
-Ana menüde gerçek hava durumu	メインメニューで実際の天気
-Açıkken yağmur yağıp yağmadığı yaklaşık konumundan (IP adresi) internetten öğrenilir (ipapi.co, open-meteo.com). Kapalıyken ana menüde yağmur görünmez; ışık yine saate göre değişir.	オンにすると、おおよその現在地（IPアドレス）から雨が降っているかをオンラインで調べます（ipapi.co、open-meteo.com）。オフにするとメインメニューで雨は降りません。光は引き続き時刻に合わせて変わります。
