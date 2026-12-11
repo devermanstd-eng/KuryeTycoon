@@ -240,11 +240,24 @@ def leke_mat(renk='#15120F', R=0.4, guc=0.85):
         d = _islem(nt, 'ADD', uz.outputs["Value"], _islem(nt, 'MULTIPLY', n, R * 0.7))
         al = _aralik(nt, d, R * 0.65, R * 1.05, guc, 0.0)
         _bsdf_bag(nt, b, al, ("Alpha",))
+        # u223: parlak kaplama da yalniz lekede (alfa disinda kalan kaplama kare bir parlama birakiyordu)
+        _bsdf_bag(nt, b, _islem(nt, 'MULTIPLY', al, 0.3), ("Coat Weight", "Clearcoat"))
     return _mat(('am_leke', renk, R, guc), "Am_leke", renk, 0.12, kur, kaplama=0.3)
 
 
 def leke(x, y, R, rz=0.0, guc=0.85):
-    box((2.2 * R, 2.2 * R, 0.0006), leke_mat('#15120F', R, guc), (x, y, 0.0004), rot=(0, 0, rz), bevel=0.0)
+    # u223: kare ince kutu yerine yuvarlak, kenarsiz tek yuz (disk): kutunun yan yuzleri ve yumusak golgelemesi zeminde kare iz
+    # birakiyordu. Disk yaricapi solmanin bittigi yerde (1.08 R).
+    bm = bmesh.new()
+    bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=False, segments=48, radius=1.08 * R)
+    ob = finish(bm, "Am_leke", leke_mat('#15120F', R, guc), (x, y, 0.0006), (0, 0, rz), 0.0)
+    try:
+        for p_ in ob.data.polygons:
+            p_.use_smooth = False
+        ob.visible_shadow = False
+    except Exception:
+        pass
+    return ob
 
 
 def duvar_kusagi(x0, x1, y0, y1, eksen):
