@@ -2875,11 +2875,12 @@ def katman_yaz(sahne, alfa, hedef, pay=3):
 # ibreleri arayuz cizer).
 # dogrudan: kareler tabanla AYNI kosulda cizilir (toz hacmi acik, tam ornek) ve degisen piksellerde kare dogrudan kullanilir
 # (fark yontemi buyuk degisimde, ekranin sonmesi gibi, tabanla kare arasindaki toz / isik farkini hayalet olarak birakiyordu).
+# u229: pedal, zil ve mont da dogrudan (pedal cevrilince eski krank / pedal hayalet gibi kaliyordu).
 MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u209: mont yalniz hafifce kipirdar)
 ETKILESIM = [
-    dict(kod='pedal', tur='dizi', kare=9, fps=26, tekrar=3, ses='pedal', pay=14),
-    dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30),
-    dict(kod='mont', tur='dizi', kare=5, fps=22, tekrar=1, ses='mont', pay=10),
+    dict(kod='pedal', tur='dizi', kare=9, fps=26, tekrar=3, ses='pedal', pay=14, dogrudan=True),
+    dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30, dogrudan=True),
+    dict(kod='mont', tur='dizi', kare=5, fps=22, tekrar=1, ses='mont', pay=10, dogrudan=True),
     dict(kod='lamba', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=16,
          ek=((-2.02, -0.02, 1.52), (-0.98, -0.02, 1.52), (-2.02, -0.72, 0.70), (-0.98, -0.72, 0.70))),     # isik havuzu: masa ve arkasindaki pano
     dict(kod='dizustu', tur='anahtar', kare=DIZUSTU_KARE, fps=16, tekrar=1, ses='kapak', pay=14, dogrudan=True),
