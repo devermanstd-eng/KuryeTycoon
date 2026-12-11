@@ -6781,3 +6781,43 @@ Al · {0} puan	購入 · {0}ポイント
 Yükselt · {0} puan	強化 · {0}ポイント
 Elinde: {0} puan	所持: {0}ポイント
 {0} puan daha gerekli	あと{0}ポイント必要
+Roket	ロケット
+Yıldız	星
+Taç	王冠
+Burger	バーガー
+Pizza dilimi	ピザ一切れ
+Kalp	ハート
+Yeşil yaprak	葉っぱ
+Pati	肉球
+Hız okları	スピード矢印
+Konum pini	位置ピン
+Kanat	翼
+Alev	炎
+Kronometre	ストップウォッチ
+Kahve fincanı	コーヒーカップ
+Dünya	地球
+Kalkan	盾
+Kurye çantası	配達バッグ
+Zil	ベル
+Elmas	ダイヤ
+Parlak güneş	太陽
+Kâğıt uçak	紙飛行機
+Çatal bıçak	フォークとナイフ
+Düz	無地
+Dikey ikiye bölünmüş	縦二分割
+Yatay ikiye bölünmüş	横二分割
+Çapraz bölünmüş	斜め二分割
+Çapraz bant	斜め帯
+Dikey şeritler	縦ストライプ
+Yatay şeritler	横ストライプ
+Dama	市松模様
+Dolu daire	円
+Ok bandı	山形帯
+Çerçeve	枠
+Baş harf	頭文字
+Renkler	カラー
+Arma	エンブレム
+SİMGE RENGİ	アイコンカラー
+ÖZEL RENK · SİMGE RENGİ	カスタムカラー · アイコンカラー
+SİMGE	アイコン
+DESEN	模様

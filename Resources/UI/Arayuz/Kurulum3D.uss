@@ -28,7 +28,7 @@
     transition-property: -unity-background-image-tint-color;
     transition-duration: 0.18s;
 }
-/* tabela: şirket logosu (harf) ve adı; boylar koddan (tabelanın ekrandaki boyuna göre) */
+/* tabela: şirket arması ve adı; boylar koddan (tabelanın ekrandaki boyuna göre) */
 .ks-tabela {
     position: absolute;
     flex-direction: row;
@@ -36,8 +36,18 @@
     justify-content: center;
     overflow: hidden;
 }
-.ks-tabela-logo { align-items: center; justify-content: center; flex-shrink: 0; transition-property: background-color; transition-duration: 0.18s; }
-.ks-tabela-harf { -unity-text-align: middle-center; white-space: nowrap; }
+.ks-tabela-logo {
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-width: 1px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.18s;
+}
+/* tabela logosu: tam arma (UiArma.Kur; zemin + desen + simge / harf), ince ikincil renk çerçevenin (ks-tabela-logo) içini doldurur;
+   boyu koddan (KsTabelaBoy), çerçevenin rengi ve kalınlığı da */
+.ks-tabela-arma { flex-shrink: 0; flex-grow: 0; }
 .ks-tabela-ad {
     white-space: nowrap;
     letter-spacing: 0.5px;
@@ -46,16 +56,26 @@
     transition-duration: 0.18s;
 }
 
-/* cantadaki armalar: şirketin harfi armanın perspektifine oturtulur (dış: döndür, orta: ölçekle, iç: döndür = 2B eğik dönüşüm;
-   açılar ve ölçek koddan, KsArmaYerles). Harf rengi koddan: ana renk x armanın ışığı. */
+/* basılı armalar (çanta önü / yanı, mont göğsü): armanın simgesi ya da şirketin harfi (UiArma.KurSimge) armanın perspektifine
+   oturtulur (dış: döndür, orta: ölçekle, iç: döndür = 2B eğik dönüşüm; açılar, ölçek ve simgenin boyu koddan, KsArmaYerles).
+   Simge rengi koddan: ana renk x armanın ışığı. */
 .ks-arma { position: absolute; }
 .ks-arma-orta, .ks-arma-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .ks-arma-ic { align-items: center; justify-content: center; }
-.ks-arma-harf {
+.ks-arma-simge { flex-shrink: 0; flex-grow: 0; }
+
+/* kumaşa basılı şirket adı (çantanın ön cebi, montun göğsü; yerlesim.json > yazilar): aynı eğik dönüşüm (KsYaziYerles); kutu
+   bölgenin gerçek oranında, ad tek satır ve ortada; yazı boyu ve rengi (ikincil renk x kumaşın ışığı) koddan. Gölge yok: baskı. */
+.ks-yazi { position: absolute; }
+.ks-yazi-orta, .ks-yazi-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ks-yazi-ic { align-items: center; justify-content: center; }
+.ks-yazi-metin {
     -unity-text-align: middle-center;
     white-space: nowrap;
+    flex-shrink: 0;
     padding: 0;
     margin: 0;
+    letter-spacing: 0;
     transition-property: color;
     transition-duration: 0.18s;
 }
@@ -131,7 +151,7 @@
 .kurulum-zemin.ks-kok .kurulum-aciklama { color: rgb(208, 192, 166); margin-top: 7px; }
 .kurulum-zemin.ks-kok .kurulum-not { color: rgb(208, 192, 166); }
 
-/* şirket önizleme kartı: logo (harf) + ad; zemini koddan boyanmaz (şirket rengi logoda, tabelada ve sahnede) */
+/* şirket önizleme kartı: arma (UiArma) + ad; zemini koddan boyanmaz (şirket rengi logoda, tabelada ve sahnede) */
 .kurulum-zemin.ks-kok .kurulum-onizleme {
     height: 70px;
     padding: 0 12px 0 11px;
@@ -141,9 +161,7 @@
     border-color: rgba(214, 178, 110, 0.42);
     background-color: rgba(255, 236, 204, 0.07);
 }
-.kurulum-zemin.ks-kok .kurulum-logo { width: 48px; height: 48px; border-radius: 11px; padding: 4px; }
-.kurulum-zemin.ks-kok .kurulum-logo-ic { border-radius: 8px; }
-.kurulum-zemin.ks-kok .kurulum-harf { font-size: 23px; }
+.kurulum-zemin.ks-kok .kurulum-logo { width: 52px; height: 52px; border-radius: 12px; border-width: 1px; border-color: rgba(255, 240, 214, 0.75); }
 .kurulum-zemin.ks-kok .kurulum-oniz-metin { margin: 0 10px 0 12px; }
 .kurulum-zemin.ks-kok .kurulum-oniz-ad { font-size: 18px; color: rgb(252, 242, 224); }
 .kurulum-zemin.ks-kok .kurulum-oniz-alt { font-size: 11.5px; color: rgb(208, 192, 166); margin-top: 1px; }
@@ -163,12 +181,17 @@
 }
 .kurulum-zemin.ks-kok .kurulum-ad:focus > .unity-text-field__input { border-color: rgb(240, 180, 88); }
 
-/* renk düğmeleri: daire; seçili olan krem halkalı ve biraz büyük */
+/* sekmeler ("Renkler" / "Arma") */
+.kurulum-zemin.ks-kok .kurulum-sekmeler { margin-top: 12px; }
+.kurulum-zemin.ks-kok .kurulum-sekme > .kurulum-alan { margin-top: 11px; }
+/* renk düğmeleri: daire; seçili olan krem halkalı ve biraz büyük. İki sıra × 10 renk dar sütuna (≈270 px) sığar */
+.kurulum-zemin.ks-kok .kurulum-renk-bas { margin-bottom: 5px; }
+.kurulum-zemin.ks-kok .kurulum-renk-bas > .kurulum-renk { width: 20px; height: 20px; margin: 0; border-radius: 10px; }
 .kurulum-zemin.ks-kok .kurulum-renk {
-    width: 24px;
-    height: 24px;
-    margin: 0 5px 7px 0;
-    border-radius: 12px;
+    width: 22px;
+    height: 22px;
+    margin: 0 4px 5px 0;
+    border-radius: 11px;
     border-width: 1px;
     border-color: rgba(0, 0, 0, 0.65);
 }
@@ -177,8 +200,23 @@
 .kurulum-zemin.ks-kok .kurulum-renk.ozel { background-color: rgba(255, 236, 204, 0.1); border-color: rgba(214, 178, 110, 0.6); margin-right: 0; }
 .kurulum-zemin.ks-kok .kurulum-renk.ozel.acik { border-color: rgb(240, 180, 88); }
 .kurulum-zemin.ks-kok .kurulum-renk.ozel.secili { border-color: rgb(255, 240, 214); }
-.kurulum-zemin.ks-kok .kurulum-renk-arti { font-size: 15px; color: rgb(238, 222, 196); }
-.kurulum-zemin.ks-kok .kurulum-renkler { margin-bottom: -7px; }
+.kurulum-zemin.ks-kok .kurulum-renk-arti { font-size: 13px; color: rgb(238, 222, 196); }
+.kurulum-zemin.ks-kok .kurulum-renkler { margin-bottom: -5px; }
+/* arma seçenekleri: 7 simge / 6 desen bir sırada; seçili olan krem çerçeveli */
+.kurulum-zemin.ks-kok .kurulum-arma-izgara { margin-bottom: -4px; }
+.kurulum-zemin.ks-kok .kurulum-arma-kutu {
+    width: 34px;
+    height: 34px;
+    margin: 0 4px 4px 0;
+    padding: 1px;
+    border-radius: 9px;
+    border-width: 2px;
+}
+.kurulum-zemin.ks-kok .kurulum-arma-kutu.desen { width: 40px; height: 40px; }
+.kurulum-zemin.ks-kok .kurulum-arma-kutu:hover { border-color: rgba(255, 240, 214, 0.45); }
+.kurulum-zemin.ks-kok .kurulum-arma-kutu.secili,
+.kurulum-zemin.ks-kok .kurulum-arma-kutu.secili:hover { border-color: rgb(255, 240, 214); }
+.kurulum-zemin.ks-kok .kurulum-arma-secenek { border-radius: 6px; }
 .kurulum-zemin.ks-kok .kurulum-ozel {
     margin-top: 14px;
     padding: 10px 12px 6px 12px;

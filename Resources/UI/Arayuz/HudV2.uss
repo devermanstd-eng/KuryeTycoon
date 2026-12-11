@@ -97,13 +97,11 @@
     width: 36px;
     height: 36px;
     border-radius: 18px;
-    border-width: 0;
-    border-bottom-width: var(--v2-bas);
-    border-color: rgb(220, 230, 244);
+    border-width: 2px;
+    border-color: rgb(255, 255, 255);
 }
-/* u113: patinin yerine şirketin baş harfi (renk koddan, şirket rengi) */
-.hud-v2 .logo { align-items: center; justify-content: center; }
-.hud-v2 .logo-harf { display: flex; font-size: 20px; margin: 0; padding: 0; -unity-text-align: middle-center; }
+/* u113'te patinin yerine baş harf gelmişti; şimdi şirketin arması (UiArma: simge ya da harf, desen). Plaket şirket renginde
+   olduğu için arma beyaz halkayla ayrılır */
 .hud-v2 .sirket-adi {
     font-size: 23px;
     color: rgb(255, 255, 255);

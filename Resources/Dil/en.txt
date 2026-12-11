@@ -6781,3 +6781,43 @@ Al · {0} puan	Buy · {0} points
 Yükselt · {0} puan	Upgrade · {0} points
 Elinde: {0} puan	You have: {0} points
 {0} puan daha gerekli	{0} more points needed
+Roket	Rocket
+Yıldız	Star
+Taç	Crown
+Burger	Burger
+Pizza dilimi	Pizza slice
+Kalp	Heart
+Yeşil yaprak	Leaf
+Pati	Paw
+Hız okları	Speed arrows
+Konum pini	Location pin
+Kanat	Wing
+Alev	Flame
+Kronometre	Stopwatch
+Kahve fincanı	Coffee cup
+Dünya	Globe
+Kalkan	Shield
+Kurye çantası	Courier bag
+Zil	Bell
+Elmas	Diamond
+Parlak güneş	Sun
+Kâğıt uçak	Paper plane
+Çatal bıçak	Fork and knife
+Düz	Plain
+Dikey ikiye bölünmüş	Split vertically
+Yatay ikiye bölünmüş	Split horizontally
+Çapraz bölünmüş	Split diagonally
+Çapraz bant	Diagonal band
+Dikey şeritler	Vertical stripes
+Yatay şeritler	Horizontal stripes
+Dama	Checkered
+Dolu daire	Disc
+Ok bandı	Chevron
+Çerçeve	Border
+Baş harf	Initial
+Renkler	Colors
+Arma	Emblem
+SİMGE RENGİ	ICON COLOR
+ÖZEL RENK · SİMGE RENGİ	CUSTOM COLOR · ICON COLOR
+SİMGE	ICON
+DESEN	PATTERN

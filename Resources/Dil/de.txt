@@ -6781,3 +6781,43 @@ Al · {0} puan	Kaufen · {0} Punkte
 Yükselt · {0} puan	Verbessern · {0} Punkte
 Elinde: {0} puan	Du hast: {0} Punkte
 {0} puan daha gerekli	Noch {0} Punkte nötig
+Roket	Rakete
+Yıldız	Stern
+Taç	Krone
+Burger	Burger
+Pizza dilimi	Pizzastück
+Kalp	Herz
+Yeşil yaprak	Blatt
+Pati	Pfote
+Hız okları	Tempopfeile
+Konum pini	Standort-Pin
+Kanat	Flügel
+Alev	Flamme
+Kronometre	Stoppuhr
+Kahve fincanı	Kaffeetasse
+Dünya	Globus
+Kalkan	Schild
+Kurye çantası	Kuriertasche
+Zil	Glocke
+Elmas	Diamant
+Parlak güneş	Sonne
+Kâğıt uçak	Papierflieger
+Çatal bıçak	Besteck
+Düz	Einfarbig
+Dikey ikiye bölünmüş	Senkrecht geteilt
+Yatay ikiye bölünmüş	Waagerecht geteilt
+Çapraz bölünmüş	Schräg geteilt
+Çapraz bant	Schrägbalken
+Dikey şeritler	Längsstreifen
+Yatay şeritler	Querstreifen
+Dama	Schachbrett
+Dolu daire	Scheibe
+Ok bandı	Sparren
+Çerçeve	Rahmen
+Baş harf	Anfangsbuchstabe
+Renkler	Farben
+Arma	Wappen
+SİMGE RENGİ	SYMBOLFARBE
+ÖZEL RENK · SİMGE RENGİ	EIGENE FARBE · SYMBOLFARBE
+SİMGE	SYMBOL
+DESEN	MUSTER

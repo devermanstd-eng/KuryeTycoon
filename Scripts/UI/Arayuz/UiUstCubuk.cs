@@ -19,7 +19,7 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement ustKok, ustMarka, ustLogo, ustOynat, ustOynatSimge, ustHiz;
-        Label ustLogoHarf, ustAd, hizEk, ustOynatYazi;
+        Label ustAd, hizEk, ustOynatYazi;
         readonly List<(Label l, float hiz)> hizDilimleri = new List<(Label, float)>();
 
         class Gosterge
@@ -41,8 +41,7 @@ namespace KuryeTycoon
         {
             ustKok = U.El(katHud, "ust");
             var marka = ustMarka = U.Gecirgen(ustKok, "marka");   // logo + şirket adı tek kapsülde
-            ustLogo = U.El(marka, "logo");
-            ustLogoHarf = U.Kalin(ustLogo, "", "logo-harf");
+            ustLogo = UiArma.Kur(marka, "logo");   // şirketin arması (simge ya da baş harf, desen; UiArma.cs)
             ustAd = U.Kalin(marka, "", "sirket-adi");
 
             var sol = U.Gecirgen(ustKok, "ust-gostergeler");
@@ -208,9 +207,7 @@ namespace KuryeTycoon
             if (eco == null || weather == null || cm == null) return;
 
             if (ustKok.style.borderBottomColor != prim) ustKok.style.borderBottomColor = prim;
-            U.Zemin(ustLogo, v2 ? Color.white : prim);
-            U.Renk(ustLogoHarf, v2 ? prim : sec);
-            U.Metin(ustLogoHarf, CompanyProfile.Initial);
+            UiArma.Boya(ustLogo, ArmaVeri.Simdiki);   // v2'de plaket şirket renginde: arma beyaz halkayla ayrılır (HudV2.uss)
             U.Metin(ustAd, CompanyProfile.Name);
 
             bool eksi = eco.FreeCash < 0;

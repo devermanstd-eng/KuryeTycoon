@@ -6781,3 +6781,43 @@ Al · {0} puan	Acquista · {0} punti
 Yükselt · {0} puan	Potenzia · {0} punti
 Elinde: {0} puan	Hai: {0} punti
 {0} puan daha gerekli	Mancano {0} punti
+Roket	Razzo
+Yıldız	Stella
+Taç	Corona
+Burger	Hamburger
+Pizza dilimi	Fetta di pizza
+Kalp	Cuore
+Yeşil yaprak	Foglia
+Pati	Zampa
+Hız okları	Frecce di velocità
+Konum pini	Segnaposto
+Kanat	Ala
+Alev	Fiamma
+Kronometre	Cronometro
+Kahve fincanı	Tazza di caffè
+Dünya	Globo
+Kalkan	Scudo
+Kurye çantası	Borsa da corriere
+Zil	Campanella
+Elmas	Diamante
+Parlak güneş	Sole
+Kâğıt uçak	Aeroplanino di carta
+Çatal bıçak	Posate
+Düz	Tinta unita
+Dikey ikiye bölünmüş	Diviso in verticale
+Yatay ikiye bölünmüş	Diviso in orizzontale
+Çapraz bölünmüş	Diviso in diagonale
+Çapraz bant	Banda diagonale
+Dikey şeritler	Strisce verticali
+Yatay şeritler	Strisce orizzontali
+Dama	Scacchi
+Dolu daire	Disco
+Ok bandı	Scaglione
+Çerçeve	Cornice
+Baş harf	Iniziale
+Renkler	Colori
+Arma	Emblema
+SİMGE RENGİ	COLORE DELL'ICONA
+ÖZEL RENK · SİMGE RENGİ	COLORE PERSONALIZZATO · COLORE DELL'ICONA
+SİMGE	ICONA
+DESEN	MOTIVO

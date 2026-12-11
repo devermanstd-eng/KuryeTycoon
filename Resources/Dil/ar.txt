@@ -6781,3 +6781,43 @@ Al · {0} puan	شراء · {0} نقطة
 Yükselt · {0} puan	تطوير · {0} نقطة
 Elinde: {0} puan	لديك: {0} نقطة
 {0} puan daha gerekli	تحتاج {0} نقطة إضافية
+Roket	صاروخ
+Yıldız	نجمة
+Taç	تاج
+Burger	برغر
+Pizza dilimi	شريحة بيتزا
+Kalp	قلب
+Yeşil yaprak	ورقة شجر
+Pati	أثر مخلب
+Hız okları	أسهم السرعة
+Konum pini	دبوس الموقع
+Kanat	جناح
+Alev	لهب
+Kronometre	ساعة توقيت
+Kahve fincanı	فنجان قهوة
+Dünya	الكرة الأرضية
+Kalkan	درع
+Kurye çantası	حقيبة التوصيل
+Zil	جرس
+Elmas	ماسة
+Parlak güneş	شمس
+Kâğıt uçak	طائرة ورقية
+Çatal bıçak	شوكة وسكين
+Düz	سادة
+Dikey ikiye bölünmüş	منقسم عموديًا
+Yatay ikiye bölünmüş	منقسم أفقيًا
+Çapraz bölünmüş	منقسم قطريًا
+Çapraz bant	شريط قطري
+Dikey şeritler	خطوط عمودية
+Yatay şeritler	خطوط أفقية
+Dama	مربعات
+Dolu daire	قرص
+Ok bandı	شريط سهمي
+Çerçeve	إطار
+Baş harf	الحرف الأول
+Renkler	الألوان
+Arma	الشعار
+SİMGE RENGİ	لون الرمز
+ÖZEL RENK · SİMGE RENGİ	لون مخصص · لون الرمز
+SİMGE	الرمز
+DESEN	النقش

@@ -320,6 +320,9 @@ Button.dg.tehlike:hover { background-color: rgba(238, 110, 88, 0.28); }
     background-color: rgba(0, 0, 0, 0);
     border-bottom-width: 0;
 }
+/* Şirket arması (UiArma.cs): ana renkte zemin, desen ve simge katmanları koddan boyanır. Boyut ve köşe kullanan yerin sınıfında;
+   burada yalnız varsayılan köşe. Katmanlar (.arma-desen, .arma-simge, .arma-harf) armayı doldurur (konumları koddan). */
+.arma { border-radius: 18%; }
 .marka {
     flex-direction: row;
     align-items: center;
@@ -342,7 +345,6 @@ Button.dg.tehlike:hover { background-color: rgba(238, 110, 88, 0.28); }
     justify-content: center;
     flex-shrink: 0;
 }
-.logo-harf { font-size: 19px; -unity-text-align: middle-center; }
 .sirket-adi {
     font-size: 17px;
     margin-left: 10px;
@@ -2310,9 +2312,8 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
     border-bottom-width: 3px;
     flex-shrink: 0;
 }
-.kurulum-logo { width: 56px; height: 56px; border-radius: 12px; padding: 5px; flex-shrink: 0; }
-.kurulum-logo-ic { flex-grow: 1; border-radius: 8px; align-items: center; justify-content: center; }
-.kurulum-harf { font-size: 26px; -unity-text-align: middle-center; }
+/* önizlemedeki arma (UiArma): çerçevesi ikincil renkte (koddan), kartın ana renkteki zemininden ayrılsın */
+.kurulum-logo { width: 64px; height: 64px; border-radius: 14px; border-width: 3px; border-color: rgb(255, 255, 255); flex-shrink: 0; }
 .kurulum-oniz-metin { flex-grow: 1; flex-shrink: 1; margin: 0 16px 0 16px; }
 .kurulum-oniz-ad { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kurulum-oniz-alt { font-size: 12px; white-space: normal; margin-top: 2px; }
@@ -2329,12 +2330,21 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
     color: var(--yazi);
 }
 
-.kurulum-renkler { flex-direction: row; flex-wrap: wrap; margin-bottom: -8px; }
+/* sekmeler: "Renkler" (ana, ikincil, simge rengi) ve "Arma" (simge, desen) */
+.kurulum-sekmeler { margin-top: 16px; }
+.kurulum-sekme { flex-shrink: 0; }
+/* bir rengin başlığı: etiket, sağında "+" (özel renk) */
+.kurulum-renk-bas { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.kurulum-renk-bas > .masa-etiket { margin-bottom: 0; }
+.kurulum-renk-bas > .kurulum-renk { width: 24px; height: 24px; margin: 0; border-radius: 8px; }
+/* hazır renkler: iki sıra, sıra başına 10 (GameUI.Presets) */
+.kurulum-renkler { margin-bottom: -6px; }
+.kurulum-renk-sira { flex-direction: row; }
 .kurulum-renk {
-    width: 32px;
-    height: 32px;
-    margin: 0 8px 8px 0;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    margin: 0 6px 6px 0;
+    border-radius: 9px;
     border-width: 2px;
     border-color: var(--cerceve);
     align-items: center;
@@ -2346,8 +2356,30 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
 .kurulum-renk.secili { border-width: 3px; border-color: var(--yazi); scale: 1.1 1.1; }
 .kurulum-renk.ozel { background-color: var(--kart); border-color: var(--ton-35); }
 .kurulum-renk.ozel.acik { border-color: var(--yazi); }
-.kurulum-renk-arti { font-size: 18px; color: var(--soluk); -unity-text-align: middle-center; }
+.kurulum-renk-arti { font-size: 16px; color: var(--soluk); -unity-text-align: middle-center; margin: 0; padding: 0; }
 .kurulum-renk.ozel.secili .kurulum-renk-arti { display: none; }
+
+/* "Arma" sekmesi: simge ve desen ızgaraları. Her kutu küçük bir arma (UiArma); seçili olanın çerçevesi yanar */
+.kurulum-arma-izgara { margin-bottom: -6px; }
+.kurulum-arma-sira { flex-direction: row; }
+.kurulum-arma-kutu {
+    width: 44px;
+    height: 44px;
+    margin: 0 6px 6px 0;
+    padding: 2px;
+    border-radius: 11px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    transition-property: scale;
+    transition-duration: 0.08s;
+}
+.kurulum-arma-kutu.desen { width: 52px; height: 52px; }
+.kurulum-arma-kutu:hover { scale: 1.08 1.08; border-color: var(--ton-35); }
+.kurulum-arma-kutu.secili,
+.kurulum-arma-kutu.secili:hover { border-color: var(--yazi); }
+.kurulum-arma-secenek { flex-grow: 1; border-radius: 7px; }
+/* simge kutusunda simge biraz büyük (resimde %70'e sığar; küçük kutuda okunmuyor) */
+.kurulum-arma-kutu.simge .arma-simge { scale: 1.22 1.22; }
 .kurulum-ozel {
     margin-top: 16px;
     padding: 12px 16px 8px 16px;
@@ -2403,7 +2435,6 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
     justify-content: center;
     flex-shrink: 0;
 }
-.kurulum-kayit-harf { font-size: 18px; -unity-text-align: middle-center; }
 .kurulum-kayit-metin { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
 .kurulum-kayit-ad { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kurulum-kayit-alt { font-size: 12px; color: var(--soluk); white-space: normal; margin-top: 1px; }

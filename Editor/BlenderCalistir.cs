@@ -162,11 +162,34 @@ namespace KuryeTycoon.EditorTools
             Calistir("ana_menu_garaj.py", null);
         }
 
+        /// <summary>Ana menü garajının yalnız yerleşimi (RENDER YOK, bir iki dakika): yalnız kurulum duvarındaki askı (mont) ve çanta
+        /// kurulur, hiçbir resim yeniden çizilmez; Resources/UI/AnaMenu/garaj_yerlesim.json'un armalar ve yazilar dizileri yeniden
+        /// hesaplanır, geri kalanı aynı kalır (KURYE_GARAJ_SADECE=yerlesim). Işık diskteki garaj_katman_*.png'den okunur. Önce
+        /// "Ana menü garajını üret" en az bir kez çalışmış olmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız yerleşim (render yok)")]
+        static void AnaMenuGarajiYerlesim()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_SADECE", "yerlesim" } };
+            Calistir("ana_menu_garaj.py", null);
+        }
+
         /// <summary>"Kurye Şirketini Kur" (yeni oyun) ekranının 3D sahnesi: Tools/Blender/kurulum_sahne.py → Resources/UI/Kurulum/sahne.png
         /// (garaj ofisi, 1920×1080), katman_ana.png / katman_ikincil.png (şirket rengine boyanan parçalar) ve yerlesim.json (betik yazar).
         /// UiKurulumSahne.cs bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesini üret (yeni oyun ekranı)")]
         static void KurulumSahnesi() => Calistir("kurulum_sahne.py", null);
+
+        /// <summary>Kurulum sahnesinin yalnız yerleşimi (RENDER YOK, bir iki dakika): yalnız askı (mont) ve çanta kurulur, hiçbir
+        /// resim yeniden çizilmez; Resources/UI/Kurulum/yerlesim.json'un armalar (çanta önü / yanı, mont göğsü) ve yazilar (şirket
+        /// adının çantaya ve monta basıldığı yerler) dizileri yeniden hesaplanır, geri kalanı aynı kalır (KURYE_KURULUM_SADECE=yerlesim).
+        /// Işık diskteki katman_*.png'den okunur. Önce "Kurulum sahnesini üret" en az bir kez çalışmış olmalı. Montun ya da
+        /// çantanın modeli / kamera değiştiyse bu yetmez: tam üretim gerekir (betik günlükte uyarır).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi: yalnız yerleşim (render yok)")]
+        static void KurulumSahnesiYerlesim()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_SADECE", "yerlesim" } };
+            Calistir("kurulum_sahne.py", null);
+        }
 
         /// <summary>u202: ana menünün hareketli 3D sahnesi (AnaMenuKosu.cs) için yakın plan modeller: Tools/Blender/menu_kosu_modeller.py →
         /// Resources/MenuKosu/*.fbx (KuryeScooter, Bina_1..5, Bina_Park, Yol_A/B/Gecit, Araba_1..3, Donati_*) ve doku_*.png.

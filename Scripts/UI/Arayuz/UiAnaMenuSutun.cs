@@ -9,7 +9,7 @@ namespace KuryeTycoon
     /// Eski koyu kutu panel yerine kutusuz, ince bir sütun: logonun altında iki yanında pirinç çizgili slogan; sütunun arkasında
     /// kutu değil, sahneye yumuşakça karışan koyu bir gölge (parıltı dokusu koyu boyanır). Kepengin düz yüzeyi sütunun zemini olur,
     /// raflar, bisiklet ve mont açıkta kalır.
-    ///  • "Devam et": sıcak altın ana düğme; solda son oyunun şirket renginde rozet (ikincil renkte baş harf), yanında
+    ///  • "Devam et": sıcak altın ana düğme; solda son oyunun arması (UiArma), yanında
     ///    "şirket · gün · yuva", sağda ok. Arkasında yavaşça nefes alan sıcak ışık.
     ///  • Gruplar ince çizgilerle ayrılır: oyna (Kayıtlar / Yeni oyun) · koleksiyon (Tecrübe, Ödül duvarı) · sistem (Ayarlar, Çıkış).
     ///    Satırlar yazı düğmesi: simge, ad, sağda soluk ayrıntı (tecrübe puanı ve yuvası) ya da "yeni" sayısı rozeti. Üstüne
@@ -25,9 +25,8 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement agOrta, agDevamKap, agDevamIsik, agDevamCip;
-        Label agDevamHarf, agTecrubeDetay, agOdulRozet, agSonGun, agSonKasa;
+        Label agTecrubeDetay, agOdulRozet, agSonGun, agSonKasa;
         Button agKayitlar;
-        Color agDevamCipRenk = new Color(-1f, 0f, 0f), agDevamHarfRenk;
         readonly List<Button> agSira = new List<Button>();
         readonly List<System.Action> agIsler = new List<System.Action>();
         readonly List<VisualElement> agGirisler = new List<VisualElement>();
@@ -49,7 +48,6 @@ namespace KuryeTycoon
             agOdak = -1;
             agKlavye = false;
             agDar = false;
-            agDevamCipRenk = new Color(-1f, 0f, 0f);
 
             agOrta = U.Gecirgen(amMenu, "anamenu-orta", "ag-orta");
             // Gövde: en altta yumuşak koyu gölge (kutu yok; logonun da altında kalsın diye ilk eleman), logo, slogan, hata, sütun
@@ -188,8 +186,8 @@ namespace KuryeTycoon
             agDevamIsik.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             var b = AgDugme(agDevamKap, AnaMenuDevam, "ag-devam");
             b.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.AltinGecis);
-            agDevamCip = U.Gecirgen(b, "ag-cip");
-            agDevamHarf = U.Kalin(agDevamCip, "", "ag-cip-harf");
+            agDevamCip = UiArma.Kur(b, "ag-cip");   // son oyunun arması (AgMenuYaz boyar)
+            agDevamCip.pickingMode = PickingMode.Ignore;
             var yazilar = U.Gecirgen(b, "ag-devam-yazilar");
             var v = new KurVurgu { d = b };
             v.yazi = U.Kalin(yazilar, Dil.L("Devam et"), "ag-devam-yazi");
@@ -222,17 +220,8 @@ namespace KuryeTycoon
             var sd = slot >= 0 ? slotSaves[slot] : null;
             if (sd != null && agDevamCip != null)
             {
-                Color ana = AgVarsayilanAna, ikinci = AgVarsayilanIkinci;
-                if (sd.primary.a > 0.01f) { ana = U.A(sd.primary, 1f); ikinci = U.A(sd.secondary, 1f); }
-                if (ana != agDevamCipRenk || ikinci != agDevamHarfRenk)
-                {
-                    agDevamCipRenk = ana;
-                    agDevamHarfRenk = ikinci;
-                    U.Zemin(agDevamCip, ana);
-                    U.Renk(agDevamHarf, ikinci);
-                }
-                string ad = string.IsNullOrEmpty(sd.companyName) ? "?" : sd.companyName.Trim();
-                U.Metin(agDevamHarf, ad.Length > 0 ? BuyukHarf(ad.Substring(0, 1)) : "?");   // dil:yok
+                // Kaydın kendi arması; rengi yazılmamış çok eski kayıtta menünün sıcak turuncusu (değişmediyse Boya dokunmaz)
+                UiArma.Boya(agDevamCip, ArmaVeri.Kayittan(sd, AgVarsayilanAna, AgVarsayilanIkinci));
             }
             agKayitlar?.EnableInClassList("ag-birincil", sd == null);
 
@@ -340,7 +329,7 @@ namespace KuryeTycoon
         void AgSifirla()
         {
             agOrta = agDevamKap = agDevamIsik = agDevamCip = null;
-            agDevamHarf = agTecrubeDetay = agOdulRozet = agSonGun = agSonKasa = null;
+            agTecrubeDetay = agOdulRozet = agSonGun = agSonKasa = null;
             agKayitlar = null;
             agSira.Clear();
             agIsler.Clear();

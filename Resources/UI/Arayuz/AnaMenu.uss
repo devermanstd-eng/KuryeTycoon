@@ -1109,10 +1109,12 @@
 .anamenu-zemin.am-garaj .ag-yazi-logo.ag-gir.ag-gizli { translate: 0 -14px; }
 .anamenu-zemin.am-garaj .am-son.ag-son.ag-gir { transition-property: opacity, translate; transition-duration: 0.5s; }
 
-/* çanta armalarındaki şirket harfi (UiAnaMenuGaraj.cs > AmgArmaYerles; yer, perspektif, boy ve renk koddan; kurulumdaki .ks-arma gibi) */
+/* basılı armalardaki (çanta, mont) arma simgesi / şirket harfi (UiAnaMenuGaraj.cs > AmgArmaYerles; UiArma.KurSimge; yer, perspektif,
+   boy ve renk koddan; kurulumdaki .ks-arma gibi). am-garaj-arma-harf: tabeladaki adın harfleri (AmgKutuKur) */
 .am-garaj-arma { position: absolute; }
 .am-garaj-arma-orta, .am-garaj-arma-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .am-garaj-arma-ic { align-items: center; justify-content: center; }
+.am-garaj-arma-simge { flex-shrink: 0; flex-grow: 0; }
 .am-garaj-arma-harf {
     -unity-text-align: middle-center;
     white-space: nowrap;
@@ -1121,8 +1123,25 @@
     transition-property: color;
     transition-duration: 0.18s;
 }
-/* u225: kurulumdaki tabelanın logosu (sağ yan duvarda; zemin rengi, köşe yuvarlaklığı, boy ve perspektif koddan: AmgTabelaYerles) */
-.am-garaj-tabela-logo { align-items: center; justify-content: center; }
+/* kumaşa basılı şirket adı (çanta, mont; garaj_yerlesim.json > yazilar; UiKurulumSahne.cs > KsYaziYerles; kurulumdaki .ks-yazi gibi):
+   kutu bölgenin gerçek oranında, ad tek satır ve ortada; yer, perspektif, yazı boyu ve renk (ikincil renk x kumaşın ışığı) koddan */
+.am-garaj-yazi { position: absolute; }
+.am-garaj-yazi-orta, .am-garaj-yazi-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-garaj-yazi-ic { align-items: center; justify-content: center; }
+.am-garaj-yazi-metin {
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    letter-spacing: 0;
+    transition-property: color;
+    transition-duration: 0.18s;
+}
+/* u225: kurulumdaki tabelanın logosu (sağ yan duvarda): ince ikincil renk çerçeve içinde tam arma (UiArma.Kur). Çerçevenin rengi,
+   kalınlığı, köşe yuvarlaklığı, armanın boyu ve perspektif koddan: AmgTabelaYerles, AmgRenkYaz */
+.am-garaj-tabela-logo { align-items: center; justify-content: center; overflow: hidden; border-width: 1px; }
+.am-garaj-tabela-arma { flex-shrink: 0; flex-grow: 0; }
 
 /* gün dönemi ve hava (UiAnaMenuGaraj.cs > AmgIsik*, AmgHavaKur): gün dönemi / hava yamaları tabanın (garaj.png) üstünde, şirket
    katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar.

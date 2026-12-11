@@ -6781,3 +6781,43 @@ Al · {0} puan	Купить · {0} очк.
 Yükselt · {0} puan	Улучшить · {0} очк.
 Elinde: {0} puan	У тебя: {0} очк.
 {0} puan daha gerekli	Не хватает {0} очк.
+Roket	Ракета
+Yıldız	Звезда
+Taç	Корона
+Burger	Бургер
+Pizza dilimi	Кусок пиццы
+Kalp	Сердце
+Yeşil yaprak	Лист
+Pati	Лапа
+Hız okları	Стрелки скорости
+Konum pini	Метка на карте
+Kanat	Крыло
+Alev	Пламя
+Kronometre	Секундомер
+Kahve fincanı	Чашка кофе
+Dünya	Глобус
+Kalkan	Щит
+Kurye çantası	Сумка курьера
+Zil	Колокольчик
+Elmas	Алмаз
+Parlak güneş	Солнце
+Kâğıt uçak	Бумажный самолётик
+Çatal bıçak	Вилка и нож
+Düz	Сплошной
+Dikey ikiye bölünmüş	Разделён по вертикали
+Yatay ikiye bölünmüş	Разделён по горизонтали
+Çapraz bölünmüş	Разделён по диагонали
+Çapraz bant	Диагональная полоса
+Dikey şeritler	Вертикальные полосы
+Yatay şeritler	Горизонтальные полосы
+Dama	Шахматная клетка
+Dolu daire	Круг
+Ok bandı	Шеврон
+Çerçeve	Рамка
+Baş harf	Первая буква
+Renkler	Цвета
+Arma	Эмблема
+SİMGE RENGİ	ЦВЕТ ЗНАЧКА
+ÖZEL RENK · SİMGE RENGİ	СВОЙ ЦВЕТ · ЦВЕТ ЗНАЧКА
+SİMGE	ЗНАЧОК
+DESEN	УЗОР

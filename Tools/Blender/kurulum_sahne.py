@@ -31,6 +31,12 @@ Hiz: toz hacmi yalniz ana sahnede; etkilesim kareleri tozsuz ve daha az ornekle,
 kare 0)" farkiyla yazilir (parlaklik / dikis farki olmaz); iki boyama maskesi tek cizimde; hareketsiz etkilesimlerin maskesi
 taban maskesinden kirpilir; sahne verisi cizimler arasinda bellekte kalir (use_persistent_data).
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek). Etkilesim kareleri olmadan: KURYE_HUD_SADECE=karesiz.
+YALNIZ YERLESIM (render yok): KURYE_KURULUM_SADECE=yerlesim (Unity: Kurye Tycoon > Blender > Kurulum sahnesi: yalniz yerlesim).
+Yalniz aski (mont) ve canta kurulur, hicbir sey cizilmez; diskteki yerlesim.json'un armalar ve yazilar dizileri yeniden
+hesaplanir (isik diskteki katman_*.png'den), geri kalani oldugu gibi kalir. Once tam uretim en az bir kez calismis olmali.
+Arma ve marka adi (arayuz yazar; bkz. baski_yeri, baski_kayitlari): armalar = cantanin on / yan armasi ve montun gogus armasi
+(IKINCIL baski; arayuz simgeyi / harfi yazar), yazilar = sirket adinin basildigi duz kumas bolgeleri (cantanin on cebi, montta
+gogus armasinin alti, cantanin sag yani; ANA renk kumas, geometri eklenmez).
 Etkilesim (bkz. "etkilesimler" bolumu): e_<kod>_<k>.png (+ _ana / _ikincil) yamalari ve yerlesim.json > etkilesimler.
 
 Kalite surumu (kompozisyon, kamera, nesne yerleri ve katman sistemi ayni): kumaslar gercek geometriyle kivrimli (mont: dokum,
@@ -1816,6 +1822,10 @@ def mont_ciz(mx, my):
     cyl(0.0052, 0.0022, metal('#8E9298', 0.3), (ct[0], ct[1] - 0.0022, ct[2]), axis='Y', bevel=0.0008, segs=16)
     iki_boya(ag(lambda u, v: M_.govde(math.radians(90.0 - 21.0 - 21.0 * u), 1.405 + 0.075 * v, 0.0024 + 0.0010 * math.sin(u * math.pi) * math.sin(v * math.pi)),
                 8, 8, boyanir('mat'), ad="Mont_arma", sub=1, kalinlik=0.0015))
+    # gogus armasinin ve altindaki marka adinin yeri (arayuz yazar; aci buyudukce izleyicinin soluna gider: sol kenar buyuk aci).
+    # Ad: armanin altinda, bel seridinin ustunde kalan duz kumas (fermuar patindan kol kenarina; ANA renk, geometri eklenmez).
+    baski_yeri(ARMALAR, 'mont', lambda a, z: M_.govde(math.radians(a), z, 0.0034), 69.0, 48.0, 1.405, 1.480, 1)
+    baski_yeri(YAZILAR, 'mont', lambda a, z: M_.govde(math.radians(a), z, 0.0010), 83.0, 48.0, 1.347, 1.397, 0)
     # dik yaka (ici gorunur, onu acik V, hafif cokuk) ve yaka ici astar seridi
     def yaka(u, v):
         th = math.radians(90.0 + 9.0 + (360.0 - 18.0) * u)
@@ -2086,8 +2096,13 @@ def canta_ciz():
     surgu_ucu(cf[5], cf_n[5], Vector((0, 0, -1)), surgu, 0.034)
     # --- on arma (IKINCIL baski; harf arayuzden)
     arma_ciz(lambda x, z, off: C.on(x, z, off), 0.0, 0.268, 0.150, 'on')
+    # --- marka adi: on cebin duz paneline basili (ANA renk kumas; arayuz yazar, geometri eklenmez). x: izleyicinin sagi +
+    baski_yeri(YAZILAR, 'canta', lambda x, z: cep((XC - x) / (2 * XC), (z - ZC0) / (ZC1 - ZC0), 0.0008), -0.120, 0.120, 0.056, 0.128, 0)
     # --- sag yan: arma, ustte yatay fermuarli yan cep (surgu one yakin)
     arma_ciz(lambda x, z, off: C.yan(x, z, off), 0.0, 0.205, 0.130, 'yan')
+    # marka adi sag yanda da (armanin alti; ana menu garajinda cantanin bu yuzu gorunur). Arayuz, kameraya cok yan duran yuzdeki
+    # adi gostermez (kurulumda on cep, garajda yan yuz okunur). y: izleyicinin sagi (cantanin arkasi) +
+    baski_yeri(YAZILAR, 'canta_yan', lambda y, z: C.yan(y, z, 0.0009), -0.100, 0.100, 0.060, 0.128, 0)
     YY = C.B - C.R - 0.008
     yf = [C.yan(YY - 2 * YY * i / 40.0, 0.375, 0.0) for i in range(41)]
     yf_n = [yuzey_normal(C.govde, C.u_sag(YY - 2 * YY * i / 40.0), C.v_z(0.375), MZ) for i in range(41)]
@@ -2146,7 +2161,31 @@ def canta_ciz():
 
 
 CANTA_DONUS = -30.0        # canta yonu (derece; eksi: sag yani kameraya doner, referanstaki gibi on + yan gorunur)
-ARMALAR = []               # cantadaki armalar: yerlesim.json > armalar (arayuz sirketin harfini bu dortgene yazar)
+ARMALAR = []               # basili armalar (canta on / yan, mont gogsu): yerlesim.json > armalar (arayuz simgeyi / harfi yazar)
+YAZILAR = []               # marka adinin basildigi duz kumas bolgeleri (canta on cebi, mont gogsu): yerlesim.json > yazilar
+
+
+def baski_yeri(liste, kod, yuzey, sol, sag, alt, ust, zemin):
+    """Kumastaki bir baski bolgesini (arma ya da marka adi) dunya noktalariyla listeye (ARMALAR / YAZILAR) yazar; GEOMETRI EKLEMEZ.
+    yuzey(yatay, dikey) -> gecerli kokun (ROOT) yerel noktasi; sol / sag: izleyiciye gore sol ve sag kenarin yatay degeri,
+    alt / ust: dikey degerler. Bolge egri yuzeyde olabilir: merkez dort kenar ortasinin ortalamasi, 'sag' ve 'alt' merkezden
+    sag / alt kenar ortasina (kiris). oran: eni / boyu (metre). zemin: altindaki boyanabilir katman (0 ana, 1 ikincil; isik
+    ondan okunur)."""
+    ym, dm = (sol + sag) / 2.0, (alt + ust) / 2.0
+    if ROOT is not None:
+        R, t = _dunya(ROOT)
+    else:
+        R, t = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], [0.0, 0.0, 0.0]
+
+    def dunya(p):
+        return tuple(t[i] + R[i][0] * p[0] + R[i][1] * p[1] + R[i][2] * p[2] for i in range(3))
+    ps, pg, pa, pu = dunya(yuzey(sol, dm)), dunya(yuzey(sag, dm)), dunya(yuzey(ym, alt)), dunya(yuzey(ym, ust))
+    m = tuple((ps[i] + pg[i] + pa[i] + pu[i]) / 4.0 for i in range(3))
+    en = math.sqrt(sum((pg[i] - ps[i]) ** 2 for i in range(3)))
+    boy = math.sqrt(sum((pa[i] - pu[i]) ** 2 for i in range(3)))
+    liste.append(dict(kod=kod, zemin=int(zemin), oran=en / max(1e-6, boy), merkez=m,
+                      sag=tuple(m[i] + (pg[i] - ps[i]) / 2.0 for i in range(3)),
+                      alt=tuple(m[i] + (pa[i] - pu[i]) / 2.0 for i in range(3))))
 
 
 def arma_ciz(yuzey, xc, zc, boy, kod):
@@ -2726,6 +2765,7 @@ def temizle():
     MASKE_MAT.clear()
     KAZANC.clear()
     ARMALAR.clear()
+    YAZILAR.clear()
     if RK.get('ok'):
         try:
             RK['ns']['yazi_temizle']()
@@ -3184,21 +3224,98 @@ def etkilesim_yamalari_yaz(alanlar, sahne, ana, iki, px_x, px_y):
     return toplam
 
 
+def katman_isigi(dizi, alan, cu, cv, ru, rv):
+    """Boyanabilir katmanin (dizi: _oku ciktisi, satirlar alttan yukari; alan: resimdeki yeri x0, y0, x1, y1; 0-1, y asagi)
+    (cu, cv) cevresindeki (+-ru, +-rv; 0-1) isigi: opak piksellerin medyani [r, g, b]. Katman = sahne x kazanc oldugu icin bu,
+    arayuzun o bolgeyi boyadigi parlakliktir. Bolge katmanin disindaysa / saydamsa None."""
+    import numpy as np
+    x0, y0, x1, y1 = alan
+    h, w = dizi.shape[0], dizi.shape[1]
+    if x1 <= x0 or y1 <= y0:
+        return None
+    sx, sy = w / (x1 - x0), h / (y1 - y0)
+    x_, y_ = int((cu - x0) * sx), int((cv - y0) * sy)
+    rx, ry = max(1, int(round(ru * sx))), max(1, int(round(rv * sy)))
+    parca = dizi[max(0, h - 1 - y_ - ry):max(0, h - y_ + ry), max(0, x_ - rx):max(0, x_ + rx + 1)]
+    if parca.size == 0:
+        return None
+    opak = parca[:, :, 3] > 0.6
+    if int(opak.sum()) < 4:
+        return None
+    return [round(float(min(1.0, np.median(parca[:, :, k][opak]))), 4) for k in range(3)]
+
+
+def baski_kayitlari(liste, px_x, px_y, katman_yolu, alanlar, eski=None, yazi=False):
+    """ARMALAR / YAZILAR (dunya noktalari) -> yerlesim kayitlari: cx, cy merkez; ux, uy merkezden sag kenar ortasina; vx, vy
+    merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore); r, g, b baskinin altindaki kumasin isigi (zemin katmaninin
+    o bolgedeki medyani: arma icin ikincil, marka adi icin ana katman); yazi=True ise oran (bolgenin eni / boyu, metre) da yazilir.
+    katman_yolu(kod) -> katman PNG'si; alanlar: {kod: (x0, y0, x1, y1)} katmanin resimdeki yeri. Katman okunamazsa isik eski
+    kayittan (eski: onceki yerlesimin ayni dizisi), o da yoksa 1. Tam uretim ve yalniz-yerlesim kipi ayni hesabi kullanir."""
+    out, diziler = [], {}
+    eski_kod = dict((e.get('kod'), e) for e in (eski or []) if isinstance(e, dict))
+    for a in liste:
+        try:
+            cu, cv = resimde(*a['merkez'])
+            su, sv = resimde(*a['sag'])
+            au, av = resimde(*a['alt'])
+            ux, uy, vx, vy = su - cu, sv - cv, au - cu, av - cv
+            kat = 'ikincil' if int(a.get('zemin', 1)) == 1 else 'ana'
+            isik = None
+            try:
+                if alanlar.get(kat):
+                    if kat not in diziler:
+                        try:
+                            diziler[kat] = _oku(katman_yolu(kat))
+                        except Exception:
+                            diziler[kat] = None
+                            log("UYARI: katman okunamadi (isik eski kayittan):", katman_yolu(kat))
+                    if diziler[kat] is not None:
+                        if yazi:
+                            ru, rv = 0.7 * max(abs(ux), abs(vx)), 0.6 * max(abs(uy), abs(vy))
+                        else:
+                            yr = max(1, int(0.25 * math.hypot(vx * px_x, vy * px_y)))      # merkez cevresi (simgenin altindaki baski)
+                            ru, rv = yr / float(px_x), yr / float(px_y)
+                        isik = katman_isigi(diziler[kat], alanlar[kat], cu, cv, ru, rv)
+            except Exception:
+                log("HATA baski isigi", a.get('kod'), "\n" + traceback.format_exc())
+            if isik is None and a.get('kod') in eski_kod:
+                e = eski_kod[a['kod']]
+                isik = [float(e.get('r', 1.0)), float(e.get('g', 1.0)), float(e.get('b', 1.0))]
+            if isik is None:
+                isik = [1.0, 1.0, 1.0]
+                log("UYARI: baski isigi olculemedi (1 yazildi):", a.get('kod'))
+            k = {"kod": a['kod'], "cx": round(cu, 5), "cy": round(cv, 5), "ux": round(ux, 5), "uy": round(uy, 5),
+                 "vx": round(vx, 5), "vy": round(vy, 5), "r": isik[0], "g": isik[1], "b": isik[2]}
+            if yazi:
+                k["oran"] = round(float(a.get('oran', 1.0)), 4)
+            out.append(k)
+        except Exception:
+            log("HATA baski", a.get('kod'), "\n" + traceback.format_exc())
+    return out
+
+
+YERLESIM_SURUM = 3
+YERLESIM_ACIKLAMA = (
+    "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. "
+    "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. "
+    "katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). "
+    "hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). "
+    "etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) "
+    "yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. "
+    "armalar: basili armalar (canta on / yan, mont gogsu); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy "
+    "merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin "
+    "isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler "
+    "(canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. "
+    "Arayuz kameraya cok yan duran bolgedeki adi gostermez.")
+
+
 def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=(), sahne=None):
     T = TABELA
     u0, v0 = resimde(T['x0'], TABELA_Y, T['z1'])
     u1, v1 = resimde(T['x1'], TABELA_Y, T['z0'])
     veri = {
-        "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. "
-                    "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. "
-                    "katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). "
-                    "hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). "
-                    "etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) "
-                    "yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. "
-                    "armalar: cantadaki basili armalar; arayuz sirketin harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, "
-                    "vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin "
-                    "parlakligi; harf rengi bununla carpilir).",
-        "surum": 2,
+        "aciklama": YERLESIM_ACIKLAMA,
+        "surum": YERLESIM_SURUM,
         "genislik": int(px_x),
         "yukseklik": int(px_y),
         "hizaX": 0.08,
@@ -3220,26 +3337,11 @@ def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=(), sahne=None):
             cu, cv = resimde(SAAT_X, SAAT_YUZ_Y, SAAT_Z)
             e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(SAAT_R / (TW * (SAAT_YUZ_Y - KAM_Y)), 5)
         veri["etkilesimler"].append(e)
-    veri["armalar"] = []
-    for a in ARMALAR:
-        cu, cv = resimde(*a['merkez'])
-        su, sv = resimde(*a['sag'])
-        au, av = resimde(*a['alt'])
-        isik = [1.0, 1.0, 1.0]
-        if sahne is not None:
-            try:
-                import numpy as np
-                h, w = sahne.shape[0], sahne.shape[1]
-                yr = max(1, int(0.25 * math.hypot((au - cu) * w, (av - cv) * h)))          # merkez cevresi (harfin altindaki baski)
-                x_, y_ = int(cu * w), int(cv * h)
-                parca = sahne[max(0, h - 1 - y_ - yr):h - y_ + yr, max(0, x_ - yr):x_ + yr + 1, :3]
-                if parca.size:
-                    kaz = KAZANC.get("katman_ikincil.png", 1.0)
-                    isik = [round(float(min(1.0, np.median(parca[:, :, k]) * kaz)), 4) for k in range(3)]
-            except Exception:
-                log("HATA arma isigi", a['kod'], "\n" + traceback.format_exc())
-        veri["armalar"].append({"kod": a['kod'], "cx": round(cu, 5), "cy": round(cv, 5), "ux": round(su - cu, 5), "uy": round(sv - cv, 5),
-                                "vx": round(au - cu, 5), "vy": round(av - cv, 5), "r": isik[0], "g": isik[1], "b": isik[2]})
+    # armalar ve marka adi: isik az once yazilan katmanlardan (katman = sahne x kazanc)
+    k_alan = dict((kod, k) for kod, renk, k in katmanlar if k is not None)
+    k_yol = lambda kod: os.path.join(CIKTI, "katman_%s.png" % kod)
+    veri["armalar"] = baski_kayitlari(ARMALAR, px_x, px_y, k_yol, k_alan)
+    veri["yazilar"] = baski_kayitlari(YAZILAR, px_x, px_y, k_yol, k_alan, yazi=True)
     tu0, tv0 = resimde(-3.1, -0.2, 1.95)
     tu1, tv1 = resimde(-0.9, -1.4, 0.05)
     veri["toz"] = {"x0": round(max(0.0, tu0), 4), "y0": round(tv0, 4), "x1": round(tu1, 4), "y1": round(min(1.0, tv1), 4)}
@@ -3247,7 +3349,47 @@ def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=(), sahne=None):
     with open(yol, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(veri, fh, indent=2)
         fh.write("\n")
-    log("yazildi", yol, veri["tabela"], [k["kod"] for k in veri["katmanlar"]], [e["kod"] for e in veri["etkilesimler"]])
+    log("yazildi", yol, veri["tabela"], [k["kod"] for k in veri["katmanlar"]], [e["kod"] for e in veri["etkilesimler"]],
+        "armalar", [a["kod"] for a in veri["armalar"]], "yazilar", [a["kod"] for a in veri["yazilar"]])
+
+
+def baski_guncelle(yol, katman_yolu, aciklama, surum):
+    """Yalniz-yerlesim kipi (render yok): diskteki yerlesim dosyasinin (yol) armalar ve yazilar dizilerini bu calismada kurulan
+    ARMALAR / YAZILAR'dan yeniden yazar; geri kalan alanlara dokunmaz. Isik diskteki katman PNG'lerinden (dosyadaki katman
+    dikdortgenleriyle), okunamazsa eski kayittan. Kurulum ve ana menu garaji ortak kullanir. Donus: yazildi mi."""
+    try:
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+    except Exception:
+        log("HATA: %s okunamadi; yalniz-yerlesim icin once tam uretim calismali" % yol)
+        return False
+    if not ARMALAR or not YAZILAR:
+        log("HATA: arma / yazi yeri kurulamadi (ARMALAR %d, YAZILAR %d); %s degistirilmedi" % (len(ARMALAR), len(YAZILAR), yol))
+        return False
+    px_x, px_y = int(veri.get("genislik") or AYAR['genislik']), int(veri.get("yukseklik") or AYAR['yukseklik'])
+    k_alan = {}
+    for k in (veri.get("katmanlar") or []):
+        try:
+            k_alan[k["kod"]] = (float(k["x0"]), float(k["y0"]), float(k["x1"]), float(k["y1"]))
+        except Exception:
+            pass
+    eski = veri.get("armalar") or []
+    veri["armalar"] = baski_kayitlari(ARMALAR, px_x, px_y, katman_yolu, k_alan, eski)
+    veri["yazilar"] = baski_kayitlari(YAZILAR, px_x, px_y, katman_yolu, k_alan, veri.get("yazilar") or [], yazi=True)
+    # denetim: eski dosyada da olan armalarin yeri degismemeli (ayni kamera, ayni model); degistiyse tam uretim gerekir
+    for e in eski:
+        for a in veri["armalar"]:
+            if isinstance(e, dict) and a["kod"] == e.get("kod"):
+                fark = max(abs(float(e.get(k, 0.0)) - a[k]) for k in ("cx", "cy", "ux", "uy", "vx", "vy"))
+                if fark > 0.0015:
+                    log("UYARI: '%s' armasinin yeri diskteki yerlesimden farkli (%.4f): model / kamera degismis, tam uretim gerekir" % (a["kod"], fark))
+    veri["aciklama"] = aciklama
+    veri["surum"] = surum
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(veri, fh, indent=2)
+        fh.write("\n")
+    log("yerlesim guncellendi (render yok)", yol, "armalar", [a["kod"] for a in veri["armalar"]], "yazilar", [a["kod"] for a in veri["yazilar"]])
+    return True
 
 
 def ana():
@@ -3256,11 +3398,14 @@ def ana():
     ayar_oku()
     os.makedirs(CIKTI, exist_ok=True)
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
+    # KURYE_KURULUM_SADECE=yerlesim: render yok; yalniz aski ve canta kurulur, yerlesim.json'un armalar / yazilar dizileri yazilir
+    yalniz_yerlesim = "yerlesim" in set(s.strip() for s in os.environ.get("KURYE_KURULUM_SADECE", "").split(",") if s.strip())
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
     TH = TW * float(px_y) / float(px_x)
-    log("blender", bpy.app.version_string, "ayar", AYAR, "secim", sorted(secim), "boy", px_x, px_y, "ornek", ornek)
+    log("blender", bpy.app.version_string, "ayar", AYAR, "secim", sorted(secim), "boy", px_x, px_y, "ornek", ornek,
+        "YALNIZ YERLESIM (render yok)" if yalniz_yerlesim else "")
     win = bpy.context.window
     prev = win.scene if win else None
     SC = bpy.data.scenes.new("KurulumSahne_tmp")
@@ -3350,11 +3495,18 @@ def ana():
         ROOT = None
         for ad, fn in (("oda", oda_ciz), ("tabela", tabela_ciz), ("masa", masa_ciz), ("pano", pano_ciz), ("harita", harita_ciz),
                        ("aski", aski_ciz), ("canta", canta_ciz), ("bisiklet", bisiklet_ciz), ("raf", raf_ciz), ("ampul", ampul_ciz)):
+            if yalniz_yerlesim and ad not in ("aski", "canta"):
+                continue
             try:
                 fn()
             except Exception:
                 kok_kapat()
                 log("HATA", ad, "(atlandi)\n" + traceback.format_exc())
+        if yalniz_yerlesim:
+            baski_guncelle(os.path.join(CIKTI, "yerlesim.json"), lambda kod: os.path.join(CIKTI, "katman_%s.png" % kod),
+                           YERLESIM_ACIKLAMA, YERLESIM_SURUM)
+            log("ok yalniz yerlesim %.1fs" % (time.time() - t1))
+            return
         isiklar_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 

@@ -25,13 +25,22 @@ namespace KuryeTycoon
         static float DockW => HudV2 ? 0f : 76f;
         bool panelOpen;                     // simgeye tıklanınca açılan pencere
 
+        /// <summary>
+        /// Kurulum ekranının hazır renkleri: iki sıra (RenkSirasi'lık). Üst sıra canlı tonlar (ilk 10'u eskiden beri aynı: eski
+        /// kayıtların rengi "seçili" görünsün), alt sıra aynı sütundaki rengin koyu / pastel eşi.
+        /// </summary>
         static readonly Color[] Presets =
         {
             new Color(0.00f, 0.62f, 0.87f), new Color(0.89f, 0.20f, 0.20f), new Color(1.00f, 0.50f, 0.10f),
             new Color(1.00f, 0.80f, 0.10f), new Color(0.20f, 0.72f, 0.35f), new Color(0.10f, 0.60f, 0.60f),
             new Color(0.55f, 0.30f, 0.85f), new Color(0.95f, 0.35f, 0.60f), new Color(0.10f, 0.10f, 0.12f),
-            new Color(0.97f, 0.97f, 0.97f)
+            new Color(0.97f, 0.97f, 0.97f),
+            new Color(0.10f, 0.22f, 0.46f), new Color(0.55f, 0.10f, 0.16f), new Color(0.48f, 0.30f, 0.16f),
+            new Color(0.98f, 0.91f, 0.72f), new Color(0.08f, 0.38f, 0.22f), new Color(0.55f, 0.88f, 0.76f),
+            new Color(0.74f, 0.66f, 0.95f), new Color(0.99f, 0.74f, 0.80f), new Color(0.44f, 0.46f, 0.52f),
+            new Color(0.84f, 0.66f, 0.22f)
         };
+        const int RenkSirasi = 10;
 
         Tab tab;
         Vector2 scroll;
@@ -42,7 +51,10 @@ namespace KuryeTycoon
         // Kurulum ekranı
         string companyName = Dil.L("Swift Courier");
         Color primary, secondary;
-        int editingColor;
+        int editingColor;   // 0 ana, 1 ikincil, 2 armanın simge rengi
+        // Arma (UiArma.cs): simge -1 = baş harf, desen 0 = düz; simge rengi ikincil renkle aynıyken onu izler (RenkSec)
+        int armaSimge = -1, armaDesen;
+        Color armaRenk = Color.white;
 
         Courier selectedCourier;
         Courier popupCourier;   // haritada tıklanan kurye: sağda detay paneli
@@ -68,6 +80,9 @@ namespace KuryeTycoon
             EventManager.Notified += OnNotified;
             primary = CompanyProfile.Primary;
             secondary = CompanyProfile.Secondary;
+            armaSimge = CompanyProfile.ArmaSimge;
+            armaDesen = CompanyProfile.ArmaDesen;
+            armaRenk = CompanyProfile.ArmaRenk;
             DilDurumunuUygula();
         }
 
@@ -77,6 +92,7 @@ namespace KuryeTycoon
         {
             public Tab tab; public bool panelOpen; public int settingsPage;
             public AnaEkran anaEkran; public string companyName; public Color primary, secondary;
+            public int armaSimge, armaDesen; public Color armaRenk;
         }
         static DilDurumu dilDurumu;
 
@@ -87,6 +103,7 @@ namespace KuryeTycoon
             {
                 tab = tab, panelOpen = panelOpen, settingsPage = settingsPage,
                 anaEkran = anaEkran, companyName = companyName, primary = primary, secondary = secondary,
+                armaSimge = armaSimge, armaDesen = armaDesen, armaRenk = armaRenk,
             };
         }
 
@@ -100,6 +117,7 @@ namespace KuryeTycoon
             if (GameBootstrap.I == null || !GameBootstrap.I.Started)
             {
                 companyName = d.companyName; primary = d.primary; secondary = d.secondary;
+                armaSimge = d.armaSimge; armaDesen = d.armaDesen; armaRenk = d.armaRenk;
             }
         }
 
