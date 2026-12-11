@@ -355,6 +355,33 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>Darboğaz bu kadar gün görülmese de (aynı hesap sınırında) sürüyor sayılır (u219).</summary>
+        const int DarbogazHafizaGun = 3;
+        int darbogazGun = -100, darbogazTavan = -1;
+
+        /// <summary>
+        /// Kurye darboğazı bugün var ya da son <see cref="DarbogazHafizaGun"/> günde, aynı hesap sınırında görüldü (u219).
+        /// KuryeDarbogazi günlük kayba bakar ve yağmur, hafta sonu, hücum gibi günlere göre bir gün var bir gün yok olur; birikim
+        /// de onunla açılıp kapanıyordu. 10.12 testinde (u207) 21.–34. günlerde birikim beş kez yeniden başladı; aradaki günlerde
+        /// bölge müdürü, abonelik, dükkan seviyesi ve gelişim ağacına ~5 400 € gitti (hedef 5 500 €'luk 45 paketiydi), paket
+        /// ~8–10 gün gecikti (32 hesapta 16 gün dolu). Oyuncu bir gün sakin geçti diye biriktirdiği parayı harcamaz.
+        /// </summary>
+        bool DarbogazSuruyor
+        {
+            get
+            {
+                var up = UpgradeManager.I;
+                int gun = GameClock.I != null ? GameClock.I.Day : 0;
+                if (KuryeDarbogazi)
+                {
+                    darbogazGun = gun;
+                    darbogazTavan = up.CourierCap;
+                    return true;
+                }
+                return up.CourierCapFull && up.CourierCap == darbogazTavan && gun - darbogazGun <= DarbogazHafizaGun;
+            }
+        }
+
         /// <summary>
         /// Darboğaz var ve çözümü (sıradaki platform paketi, ya da onun istediği bölge/ofis) para bekliyor: bölge, sözleşme,
         /// market, iletişim eğitimi, diğer geliştirmeler ve erken borç ödemesi durur. Taksitler ve zorunlu giderler sürer.
@@ -363,7 +390,7 @@ namespace KuryeTycoon
         {
             get
             {
-                if (!KuryeDarbogazi) return false;
+                if (!DarbogazSuruyor) return false;
                 var up = UpgradeManager.I;
                 if (up.NextCost(UpgradeKind.Platform) <= 0) return false;   // son paket
                 string kilit = up.LockReason(UpgradeKind.Platform);
@@ -1011,7 +1038,7 @@ namespace KuryeTycoon
             if (IptalOrani(3) > 0.05f && !platformBolgeBekliyor) return;   // servis oturmadan büyüme yok
             long bedel = CityMap.BolgeBedeli(map.UnlockLevel + 1);
             // Darboğazı çözen bölge için boş paranın tamamı (ince yedekle) kullanılabilir; diğer bölgeler için yarısı
-            if (bedel > (platformBolgeBekliyor && KuryeDarbogazi ? BosDar : Bos / 2)) return;
+            if (bedel > (platformBolgeBekliyor && DarbogazSuruyor ? BosDar : Bos / 2)) return;
             if (map.TryUnlockNext())
             {
                 sonBolgeAcmaGun = clk.Day;
@@ -1094,7 +1121,7 @@ namespace KuryeTycoon
 
             // Kurye darboğazı: en iyi yatırım sıradaki platform paketi. Parası yetiyorsa hemen (boş paranın tamamı kullanılır),
             // kilidi ofisteyse önce ofis; yetmiyorsa başka geliştirme alınmaz, para biriktirilir.
-            bool darbogaz = KuryeDarbogazi;
+            bool darbogaz = DarbogazSuruyor;   // u219: dün sakin geçtiyse de biriktirilen para pakete gider
             if (darbogaz)
             {
                 var ks = KayitSistemi.I;
