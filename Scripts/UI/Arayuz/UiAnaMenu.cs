@@ -35,6 +35,10 @@ namespace KuryeTycoon
     /// Ayarlar'ın arkasında scooter'lı kuryenin caddede ilerlediği gerçek zamanlı sahne çizilir. AnaMenuYaz her kare
     /// AnaMenuKosu.Surdur'u çağırır; sahne hazırsa köklere "am-3b" / "gs-3b" sınıfı konur (zemin saydam, statik görsel söner,
     /// alt ekranlarda koyu perde). Sahne kurulamazsa ya da kapalıysa statik görseller (arka.png, arka_bulanik.png) görünür.
+    /// Garaj arka planı (UiAnaMenuGaraj.cs): AnaMenuGaraj.Kullan açık ve garaj.png varsa (varsayılan) ana menü, kurulum ekranı ve
+    /// ödül duvarıyla aynı garajın önceden render edilmiş kepenkli duvarıyla kurulur (amGaraj; kökte "am-garaj" sınıfı: panel,
+    /// ipucu ve son oyun kartı kurulumdaki koyu sıcak cam ve pirinç kenarla). O zaman 3D sokak sahnesi (AnaMenuKosu) hiç kurulmaz,
+    /// Kayıtlı oyunlar ve Ayarlar'ın arkasında garajın bulanık hâli (garaj_bulanik.png) olur. Garaj yoksa eski sokak görünümü.
     /// </summary>
     public partial class GameUI
     {
@@ -99,12 +103,20 @@ namespace KuryeTycoon
             if (amStil != null) amMenu.styleSheets.Add(amStil);
             var arkaDoku = AnaMenuGorselleri.Arka;
             var logoDoku = AnaMenuGorselleri.Logo;
-            amCam = arkaDoku != null && amStil != null;   // u196
-            amMenu.EnableInClassList("am-gorsel", arkaDoku != null);
-            amMenu.EnableInClassList("am-duz", arkaDoku == null);
+            amGaraj = AnaMenuGaraj.Aktif;   // garaj arka planı (UiAnaMenuGaraj.cs); yoksa eski sokak
+            bool gorsel = amGaraj || arkaDoku != null;
+            amCam = gorsel && amStil != null;   // u196
+            amMenu.EnableInClassList("am-gorsel", gorsel);
+            amMenu.EnableInClassList("am-duz", !gorsel);
             amMenu.EnableInClassList("gs", amCam);
+            amMenu.EnableInClassList("am-garaj", amGaraj);
             amArka = null;
-            if (arkaDoku != null)
+            if (amGaraj)
+            {
+                AmgKur(amMenu);
+                U.Gecirgen(amMenu, "am-karart");
+            }
+            else if (arkaDoku != null)
             {
                 amArka = U.Gecirgen(amMenu, "am-arka");
                 amArka.style.backgroundImage = new StyleBackground(arkaDoku);
@@ -329,9 +341,10 @@ namespace KuryeTycoon
             var ekran = U.El(root, "gs-zemin", "gs");
             var stil = AnaMenuGorselleri.Stil;
             if (stil != null) ekran.styleSheets.Add(stil);
-            var bulanik = AnaMenuGorselleri.ArkaBulanik;
+            // garajda garajın bulanık hâli (yoksa keskin garaj, koyu perdeyle), sokakta sokağınki
+            var bulanik = amGaraj ? AnaMenuGaraj.Bulanik : AnaMenuGorselleri.ArkaBulanik;
             var arka = U.Gecirgen(ekran, "gs-arka");
-            arka.style.backgroundImage = new StyleBackground(bulanik != null ? bulanik : AnaMenuGorselleri.Arka);
+            arka.style.backgroundImage = new StyleBackground(bulanik != null ? bulanik : (amGaraj ? AnaMenuGaraj.Sahne : AnaMenuGorselleri.Arka));
             var karart = U.Gecirgen(ekran, "gs-karart");
             karart.EnableInClassList("keskin", bulanik == null);
             gsKokler.Add(ekran); gsArkalar.Add(arka); gsKarartlar.Add(karart);   // u199: 3D arka plan açılınca (Am3BUygula)
@@ -514,6 +527,7 @@ namespace KuryeTycoon
             amCam = false;
             gsArkalar.Clear(); gsKarartlar.Clear(); gsKokler.Clear();
             am3B = false;
+            AmgSifirla();   // amGaraj = false
         }
 
         void AnaEkranaGec(AnaEkran ekran)
@@ -548,7 +562,13 @@ namespace KuryeTycoon
         void Am3BUygula(int sonYuva)
         {
             bool b3 = false;
-            if (amCam)
+            if (amGaraj)
+            {
+                // garaj arka planı: 3D sokak sahnesi kurulmaz (açıksa kapanır); bisiklet ve çanta son oyunun renginde
+                AnaMenuKosu.Kapat();
+                AmgRenkYaz(sonYuva);
+            }
+            else if (amCam)
             {
                 var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
                 if (sd != null && sd.primary.a > 0.01f) AnaMenuKosu.Renkler(sd.primary, sd.secondary);
@@ -678,6 +698,7 @@ namespace KuryeTycoon
             if (amMenu == null) return;
             float h = amMenu.layout.height, w = amMenu.layout.width;
             if (float.IsNaN(h) || float.IsNaN(w) || h <= 0f || w <= 0f) return;
+            AmgOlcekle();   // garaj sahnesi "cover" (yalnız garajda)
             if (amLogoKap != null)
             {
                 var doku = AnaMenuGorselleri.Logo;
@@ -699,6 +720,7 @@ namespace KuryeTycoon
         {
             if (amMenu == null || anaEkran != AnaEkran.Menu) return;
             float t = Time.realtimeSinceStartup;
+            if (amGaraj) AmgCanlandir(t);   // UiAnaMenuGaraj.cs
             if (amArka != null)
             {
                 float z = 1.012f + 0.038f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 50f)));
@@ -813,9 +835,13 @@ namespace KuryeTycoon
                             v => GrafikKalitesi.Ayar = v == 0 ? GrafikKalitesi.Otomatik : v - 1);
                     y.Kucuk(Dil.F("Kare sınırı: saniyede en çok kaç kare çizilsin. Ekranın {0} Hz; fazlası ekranda görünmez.", GrafikKalitesi.EkranHz));
                     y.Secim(amKareAdlari, AmKareIndeksi(GrafikKalitesi.KareSiniriSecimi), v => GrafikKalitesi.KareSiniriSecimi = AmKareSecimi(v));
-                    // u199: ana menünün hareketli 3D arka planı (AnaMenuKosu); kapalıyken ya da Düşük kalitede statik görsel
-                    y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
-                    y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
+                    // u199: ana menünün hareketli 3D arka planı (AnaMenuKosu); kapalıyken ya da Düşük kalitede statik görsel.
+                    // Garaj arka planı kullanılırken 3D sahne hiç kurulmaz: ayar gizli (değeri korunur)
+                    if (!amGaraj)
+                    {
+                        y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
+                        y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
+                    }
                     break;
             }
         }
@@ -889,6 +915,8 @@ namespace KuryeTycoon
         }
 
         public static Texture2D Arka { get { Ara(); return arka; } }
+        /// <summary>Yükleme ekranının arka planı: garaj arka planı kullanılıyorsa garaj (UiAnaMenuGaraj.cs), yoksa sokak (arka.png). Yoksa null.</summary>
+        public static Texture2D PerdeArka => AnaMenuGaraj.Aktif ? AnaMenuGaraj.Sahne : Arka;
         /// <summary>u196: sahnenin bulanık, karartılmış hâli (alt ekranların arka planı). Yoksa null.</summary>
         public static Texture2D ArkaBulanik { get { Ara(); return arkaBulanik; } }
         public static Texture2D Logo { get { Ara(); return logo; } }
