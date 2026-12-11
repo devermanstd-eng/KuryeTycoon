@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	等级 {0} / {1}
 Ödül duvarı ({0} yeni)	荣誉墙（{0} 个新）
 Ödül duvarı	荣誉墙
 Ödül duvarı · {0}. yuva	荣誉墙 · 第 {0} 档
+Nasıl kazanıldı	获得方式
+Nasıl kazanılır	获得条件
+{0} sayfası · {1}/{2}	{0}页 · {1}/{2}
+Bu döngüdeki ilerleme	本轮进度
+Tıkla: yakından bak.	点击：近看。
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	点击空白处或按 Esc 关闭。
 ödül duvarı	荣誉墙
 Dil	语言
 Boş yuva	空存档位

@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Szint {0} / {1}
 Ödül duvarı ({0} yeni)	Díjfal ({0} új)
 Ödül duvarı	Díjfal
 Ödül duvarı · {0}. yuva	Díjfal · {0}. hely
+Nasıl kazanıldı	Így szerezted meg
+Nasıl kazanılır	Így szerezheted meg
+{0} sayfası · {1}/{2}	{0} oldal · {1}/{2}
+Bu döngüdeki ilerleme	Haladás ebben a ciklusban
+Tıkla: yakından bak.	Kattints: nézd meg közelebbről.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	A bezáráshoz kattints mellé, vagy nyomd meg az Esc-et.
 ödül duvarı	díjfal
 Dil	Nyelv
 Boş yuva	Üres hely

@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Nivel {0} / {1}
 Ödül duvarı ({0} yeni)	Muro de premios ({0} nuevos)
 Ödül duvarı	Muro de premios
 Ödül duvarı · {0}. yuva	Muro de premios · ranura {0}
+Nasıl kazanıldı	Cómo se consiguió
+Nasıl kazanılır	Cómo conseguirlo
+{0} sayfası · {1}/{2}	Página {0} · {1}/{2}
+Bu döngüdeki ilerleme	Progreso en este ciclo
+Tıkla: yakından bak.	Clic: verlo de cerca.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Haz clic fuera o pulsa Esc para cerrar.
 ödül duvarı	muro de premios
 Dil	Idioma
 Boş yuva	Ranura vacía

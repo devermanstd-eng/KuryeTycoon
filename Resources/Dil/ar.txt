@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	المستوى {0} / {1}
 Ödül duvarı ({0} yeni)	جدار الجوائز ({0} جديدة)
 Ödül duvarı	جدار الجوائز
 Ödül duvarı · {0}. yuva	جدار الجوائز · الخانة {0}
+Nasıl kazanıldı	كيف حصلت عليه
+Nasıl kazanılır	كيف تحصل عليه
+{0} sayfası · {1}/{2}	صفحة {0} · {1}/{2}
+Bu döngüdeki ilerleme	التقدم في هذه الدورة
+Tıkla: yakından bak.	انقر: نظرة أقرب.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	انقر في مكان فارغ أو اضغط Esc للإغلاق.
 ödül duvarı	جدار الجوائز
 Dil	اللغة
 Boş yuva	خانة فارغة

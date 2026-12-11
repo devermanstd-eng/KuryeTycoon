@@ -216,13 +216,35 @@ namespace KuryeTycoon
     ///    saydamlığını izler: kırpışmada tozlar da kırpışır), sönükse birkaç soluk tane.
     ///  • Pırıltı: arada bir (6–13 sn) asılı ödüllerden birinin arkasında altın parıltı hafifçe belirip söner.
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
+    /// Odak görünümü (OdOdak*): bir ödüle (açık ya da kilitli) tıklayınca ödül duvardaki yerinden ekranın ortasına uçar ve iri
+    /// gösterilir. Duvardaki kırpıntıdan (odul_ / bos_&lt;id&gt;.png) Blender'ın ayrı, keskin yakın çekimine (yakin_&lt;id&gt;.png) geçer;
+    /// kilitliyse yakın çekim koyu siluet olur. Ortadayken hafifçe sallanır (asılı olanlar çivinin etrafında) ve arada bir
+    /// üstünden parıltı geçer (parlama_&lt;id&gt;_&lt;k&gt;.png sırayla). Arkada ekranın o anki görüntüsü bulanıklaşıp kararır ve ödüle
+    /// doğru hafifçe yakınlaşır (ScreenCapture + küçültüp kutu bulanıklığı; olmazsa yalnız kararır). Yanında ayrıntı paneli: durum,
+    /// ad, nasıl kazanılır / kazanıldı, bu döngüdeki ilerleme (çubuk ve yazı), bonus, sayfası ve sayfa bonusu. Kapat düğmesi, boş
+    /// yere tıklama ya da Esc (OdulDuvariKapat önce odağı kapatır) ödülü yerine geri uçurur. Yakın çekim yoksa duvardaki kırpıntı
+    /// büyütülür.
     /// </summary>
     public partial class GameUI
     {
         bool odulDuvariAcik;
         VisualElement odPerde, odDuvar, odBilgi, odSahne, odAlan;
         bool odSahneli;
-        Label odBaslik, odOzet, odYardim, odBilgiAd, odBilgiDurum, odBilgiKosul, odBilgiIlerleme, odBilgiBonus;
+        Label odBaslik, odOzet, odYardim, odBilgiAd, odBilgiDurum, odBilgiKosul, odBilgiIlerleme, odBilgiBonus, odBilgiIpucu;
+        // odak görünümü (ödüle tıklayınca): uçan ödül, bulanık arka, ayrıntı paneli
+        OdKart odOdak;                     // odaktaki ödül (null: odak yok)
+        bool odOdakKapaniyor;
+        float odOdakBas, odOdakE, odOdakKapanE, odOdakSalinim;
+        int odOdakParlamaSayisi;
+        Rect odOdakBaslangic, odOdakHedef, odOdakYazilan;
+        VisualElement odOdakKok, odOdakArka, odOdakKarart, odOdakUcan, odOdakIc, odOdakGolge, odOdakDuvarResim, odOdakYakin, odOdakPanel;
+        VisualElement odOdakIlerlemeKutu, odOdakCubuk, odOdakCubukDolu;
+        Label odOdakDurum, odOdakAd, odOdakKosulBaslik, odOdakKosul, odOdakIlerlemeBaslik, odOdakIlerlemeYazi, odOdakBonus, odOdakSayfa,
+              odOdakSayfaBonus, odOdakIpucu;
+        Button odOdakKapatDugme;
+        readonly List<VisualElement> odOdakParlamalar = new List<VisualElement>();
+        Texture2D odOdakBulanik;           // ekranın bulanık kopyası (odak açıkken arka plan; kapanınca silinir)
+        static Texture2D odGolgeDoku;
         readonly List<OdKart> odKartlar = new List<OdKart>();
         readonly List<OdSayfa> odSayfalar = new List<OdSayfa>();
         readonly List<OdIsik> odIsiklar = new List<OdIsik>();   // sayfa lambalarının ışık katmanları (odSahne'nin çocukları)
@@ -283,15 +305,18 @@ namespace KuryeTycoon
         /// <summary>Ödül duvarını açar (ana menü, Esc menüsü, albüm bildirimi).</summary>
         void OdulDuvariAc()
         {
+            OdOdakBitir();          // önceki açılıştan kalmış odak olmasın
             odulDuvariAcik = true;
             odSonYenileme = -10f;
             odIsikSifirla = true;   // lambalar her açılışta floresan gibi yeniden yanar
             GameSounds.Play(Sfx.Ac);
         }
 
+        /// <summary>Esc ve Geri: odak görünümü açıksa önce o kapanır (ödül yerine döner), değilse duvar kapanır.</summary>
         void OdulDuvariKapat()
         {
             if (!odulDuvariAcik) return;
+            if (odOdak != null) { OdOdakKapat(); return; }
             odulDuvariAcik = false;
             OdBilgiGizle();
             menuIlkKez = true;   // Esc menüsü açıksa düğmedeki "yeni" sayısı tazelensin
@@ -333,6 +358,7 @@ namespace KuryeTycoon
 
         void OdPerdeKur(VisualElement kokEleman)
         {
+            OdOdakBitir();
             if (odPerde != null) { foreach (var o in odKartlar) o.anim?.Pause(); odPerde.RemoveFromHierarchy(); }
             odKartlar.Clear();
             odSayfalar.Clear();
@@ -367,6 +393,7 @@ namespace KuryeTycoon
             odDuvar = U.El(odPerde, "od-duvar");
             odDuvar.style.visibility = Visibility.Hidden;   // ilk ölçekten önce yanlış yerde görünmesin
             odDuvar.RegisterCallback<PointerLeaveEvent>(_ => OdBilgiGizle());
+            OdOdakKur();   // en üstte (perdenin son çocuğu): başlığı ve duvarı örter
         }
 
         void OdYenile()
@@ -435,6 +462,7 @@ namespace KuryeTycoon
                 if (acik && !animde && !UstalikAlbumu.Gorulmus(o.k.id)) OdAsil(o);
             }
             if (odUzerinde != null) OdBilgiDoldur(odUzerinde);
+            if (odOdak != null && !odOdakKapaniyor) OdOdakDoldur(odOdak);   // ilerleme oyun sürerken değişir
         }
 
         /// <summary>Sayfanın lambası sönük mü: ışık katmanı var ve sayfada açık kart yok (katmanı olmayan sayfa sönük sayılmaz).</summary>
@@ -446,6 +474,7 @@ namespace KuryeTycoon
 
         void OdDuvarKur(List<UstalikAlbumu.Kart> kartlar)
         {
+            OdOdakBitir();   // kartlar yeniden kuruluyor (dil değişti): odaktaki kart artık yok
             foreach (var o in odKartlar) o.anim?.Pause();
             odDuvar.Clear();
             odKartlar.Clear();
@@ -557,6 +586,13 @@ namespace KuryeTycoon
                 var oo = o;
                 o.kutu.RegisterCallback<PointerEnterEvent>(_ => OdBilgiGoster(oo));
                 o.kutu.RegisterCallback<PointerLeaveEvent>(_ => { if (odUzerinde == oo) OdBilgiGizle(); });
+                // Tıklayınca odak görünümü: ödül öne gelir, ayrıntıları yazar (açılış sesi OdOdakAc'ta; genel tık sesi eklenmez)
+                o.kutu.RegisterCallback<ClickEvent>(ev =>
+                {
+                    if (ev.button != 0) return;
+                    OdOdakAc(oo);
+                    ev.StopPropagation();
+                });
                 odKartlar.Add(o);
             }
 
@@ -584,6 +620,7 @@ namespace KuryeTycoon
             odBilgiKosul = U.Yazi(odBilgi, "", "od-bilgi-yazi");
             odBilgiIlerleme = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-ilerleme");
             odBilgiBonus = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-bonus");
+            odBilgiIpucu = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-ipucu");
             U.Goster(odBilgi, false);
             OdOlcekle();
         }
@@ -831,7 +868,7 @@ namespace KuryeTycoon
 
         void OdBilgiGoster(OdKart o)
         {
-            if (odBilgi == null) return;
+            if (odBilgi == null || odOdak != null) return;   // odak açıkken bilgi kutusu yok (panel yazıyor)
             odUzerinde = o;
             OdBilgiDoldur(o);
             float dw = odDuvar.layout.width, dh = odDuvar.layout.height;
@@ -866,6 +903,7 @@ namespace KuryeTycoon
             U.Goster(odBilgiIlerleme, il.Length > 0);
             U.Metin(odBilgiIlerleme, il);
             U.Metin(odBilgiBonus, acik ? Dil.F("Kalıcı bonus: {0}.", k.bonusYazi) : Dil.F("Bonus: {0}", k.bonusYazi));
+            if (odBilgiIpucu != null) U.Metin(odBilgiIpucu, Dil.L("Tıkla: yakından bak."));
         }
 
         // ------------------------------------------------------------------ canlılık: floresan, toz, pırıltı
@@ -1006,6 +1044,8 @@ namespace KuryeTycoon
                     }
                 }
             }
+
+            OdOdakKare();   // odak görünümü (açıksa): uçuş, arka plan, salınım, parıltı
         }
 
         /// <summary>Pırıldayabilir: ödül asılı, asılma animasyonu bitmiş (ya da hiç oynamamış) ve sayfasının lambası yanıyor.</summary>
@@ -1065,6 +1105,382 @@ namespace KuryeTycoon
             o.parilti.style.opacity = p;
             float b = 1f + 0.06f * Mathf.Sin(t * 6f);
             o.parilti.style.scale = new Scale(new Vector3(b, b, 1f));
+        }
+
+        // ------------------------------------------------------------------ odak görünümü (ödüle tıklayınca)
+
+        const float OdOdakAcSure = 0.55f, OdOdakKapanSure = 0.38f;
+        /// <summary>Parıltı: odak açıldıktan ~1 sn sonra başlar, OdParlamaDonem'de bir OdParlamaGecis sürede ödülün üstünden geçer.</summary>
+        const float OdParlamaDonem = 4.2f, OdParlamaGecis = 1.1f;
+        const int OdParlamaEnCok = 6;
+
+        /// <summary>Odak katmanı (perdenin son çocuğu; OdPerdeKur): bulanık arka, karartma, uçan ödül, ayrıntı paneli. Gizli başlar.</summary>
+        void OdOdakKur()
+        {
+            odOdak = null;
+            odOdakKapaniyor = false;
+            odOdakParlamalar.Clear();
+            odOdakYazilan = new Rect(-1f, -1f, -1f, -1f);
+            odOdakKok = U.Gecirgen(odPerde, "od-odak");
+            U.Goster(odOdakKok, false);
+            // Arka: ekranın bulanık kopyası; tıklanır (boş yere tıklayınca kapanır)
+            odOdakArka = U.El(odOdakKok, "od-odak-arka");
+            odOdakArka.RegisterCallback<ClickEvent>(e => { if (e.button == 0) OdOdakKapat(); });
+            odOdakKarart = U.Gecirgen(odOdakKok, "od-odak-karart");
+            // Uçan ödül: hedef (ortadaki) boyunda; duvardaki yerine ölçek ve kaydırmayla oturur (köşesi sol üst)
+            odOdakUcan = U.El(odOdakKok, "od-odak-ucan");   // tıklanır: ödülün üstüne tıklama arkaya geçip odağı kapatmasın
+            odOdakUcan.style.transformOrigin = new TransformOrigin(Length.Percent(0f), Length.Percent(0f));
+            odOdakIc = U.Gecirgen(odOdakUcan, "od-odak-ic");   // salınım bunun üstünde (dönme noktası çivi)
+            odOdakGolge = U.Gecirgen(odOdakIc, "od-odak-golge");
+            OdResim(odOdakGolge, OdGolgeDoku());
+            odOdakDuvarResim = U.Gecirgen(odOdakIc, "od-odak-resim");
+            odOdakYakin = U.Gecirgen(odOdakIc, "od-odak-resim");
+            for (int i = 0; i < OdParlamaEnCok; i++)
+            {
+                var p = U.Gecirgen(odOdakIc, "od-odak-resim", "od-odak-parlama");
+                U.Goster(p, false);
+                odOdakParlamalar.Add(p);
+            }
+
+            // Ayrıntı paneli (yazıları OdOdakDoldur yazar: dil değişince de doğru kalsın)
+            odOdakPanel = U.El(odOdakKok, "od-odak-panel");
+            var ust = U.Gecirgen(odOdakPanel, "od-odak-panel-ust");
+            odOdakDurum = U.Kalin(ust, "", "od-odak-durum");
+            odOdakKapatDugme = U.Dugme(ust, "", OdOdakKapat, "od-odak-kapat");
+            odOdakAd = U.Kalin(odOdakPanel, "", "od-odak-ad");
+            odOdakKosulBaslik = U.Kalin(odOdakPanel, "", "od-odak-baslik");
+            odOdakKosul = U.Yazi(odOdakPanel, "", "od-odak-yazi");
+            odOdakIlerlemeKutu = U.Gecirgen(odOdakPanel, "od-odak-ilerleme");
+            odOdakIlerlemeBaslik = U.Kalin(odOdakIlerlemeKutu, "", "od-odak-baslik");
+            odOdakCubuk = U.Gecirgen(odOdakIlerlemeKutu, "od-odak-cubuk");
+            odOdakCubukDolu = U.Gecirgen(odOdakCubuk, "od-odak-cubuk-dolu");
+            odOdakIlerlemeYazi = U.Yazi(odOdakIlerlemeKutu, "", "od-odak-yazi", "od-odak-ilerleme-yazi");
+            odOdakBonus = U.Kalin(odOdakPanel, "", "od-odak-bonus");
+            U.Gecirgen(odOdakPanel, "od-odak-cizgi");
+            odOdakSayfa = U.Kalin(odOdakPanel, "", "od-odak-sayfa");
+            odOdakSayfaBonus = U.Yazi(odOdakPanel, "", "od-odak-yazi", "od-odak-sayfa-bonus");
+            odOdakIpucu = U.Yazi(odOdakPanel, "", "od-odak-ipucu");
+        }
+
+        /// <summary>Ödüle tıklandı: odak görünümünü açar (ödül duvardan ortaya uçar). Başka bir odak açık ya da kapanıyorken bir şey yapmaz.</summary>
+        void OdOdakAc(OdKart o)
+        {
+            if (o == null || o.kutu == null || odOdakKok == null || odDuvar == null || odOdak != null) return;
+            OdBilgiGizle();
+            bool acik = UstalikAlbumu.AcikMi(o.k.id);
+            var duvarDoku = OdulDuvariYerlesim.Doku((acik ? "odul_" : "bos_") + o.k.id);
+            var yakinDoku = OdulDuvariYerlesim.Doku("yakin_" + o.k.id);
+            if (yakinDoku == null) yakinDoku = OdulDuvariYerlesim.Doku("odul_" + o.k.id);   // yakın çekim henüz üretilmemiş: kırpıntı büyür
+            odOdak = o;
+            odOdakKapaniyor = false;
+            odOdakBas = Time.unscaledTime;
+            odOdakE = 0f;
+            odOdakYazilan = new Rect(-1f, -1f, -1f, -1f);
+            OdResimYaz(odOdakDuvarResim, duvarDoku);
+            OdResimYaz(odOdakYakin, yakinDoku);
+            U.Sinif(odOdakYakin, "kilitli", !acik);   // kilitli: koyu siluet
+            odOdakParlamaSayisi = 0;
+            for (int i = 0; i < odOdakParlamalar.Count; i++)
+            {
+                var pd = acik && odOdakParlamaSayisi == i
+                    ? OdulDuvariYerlesim.Doku("parlama_" + o.k.id + "_" + i.ToString(CultureInfo.InvariantCulture)) : null;
+                OdResimYaz(odOdakParlamalar[i], pd);
+                odOdakParlamalar[i].style.opacity = 0f;
+                U.Goster(odOdakParlamalar[i], pd != null);
+                if (pd != null) odOdakParlamaSayisi = i + 1;
+            }
+            // Salınım: asılı olanlar (belge, madalya) çivinin etrafında, plaket ortasından çok az
+            var yv = o.yuva;
+            bool asili = yv.tur != "plaket";
+            float civiY = asili && yv.h > 0f ? OdulDuvariYerlesim.Civi / yv.h * 100f : 50f;
+            odOdakIc.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(civiY));
+            odOdakSalinim = asili ? 0.9f : 0.3f;
+            odOdakIc.style.rotate = StyleKeyword.Null;
+            odOdakIc.style.translate = StyleKeyword.Null;
+
+            OdOdakDoldur(o);
+            U.Goster(odOdakKok, true);
+            odOdakKok.BringToFront();
+            odOdakArka.style.backgroundImage = StyleKeyword.Null;
+            if (OdOdakYer())
+            {
+                // Arka plan ödüle doğru yakınlaşır
+                float pw = odPerde.layout.width, ph = odPerde.layout.height;
+                var b = odOdakBaslangic;
+                odOdakArka.style.transformOrigin = new TransformOrigin(Length.Percent(b.center.x / pw * 100f), Length.Percent(b.center.y / ph * 100f));
+            }
+            o.kutu.style.opacity = 0f;   // duvardaki ödül uçarken yerinde görünmesin (kapanınca geri gelir)
+            OdOdakKare();
+            StartCoroutine(OdOdakYakala(o));
+            GameSounds.Play(Sfx.Ac);
+        }
+
+        static void OdResimYaz(VisualElement e, Texture2D t)
+        {
+            if (t != null) OdResim(e, t);
+            else e.style.backgroundImage = StyleKeyword.Null;
+        }
+
+        /// <summary>Kapat düğmesi, boş yere tıklama, Esc: ödül yerine geri uçar (o anki konumundan).</summary>
+        void OdOdakKapat()
+        {
+            if (odOdak == null || odOdakKapaniyor) return;
+            odOdakKapaniyor = true;
+            odOdakKapanE = odOdakE;
+            odOdakBas = Time.unscaledTime;
+            GameSounds.Play(Sfx.Kapat);
+        }
+
+        /// <summary>Odağı hemen bitirir (animasyonsuz): duvardaki ödül geri görünür, bulanık kopya silinir.</summary>
+        void OdOdakBitir()
+        {
+            if (odOdak != null && odOdak.kutu != null) odOdak.kutu.style.opacity = StyleKeyword.Null;
+            odOdak = null;
+            odOdakKapaniyor = false;
+            if (odOdakKok != null) U.Goster(odOdakKok, false);
+            if (odOdakArka != null) odOdakArka.style.backgroundImage = StyleKeyword.Null;
+            if (odOdakBulanik != null) { Destroy(odOdakBulanik); odOdakBulanik = null; }
+        }
+
+        /// <summary>
+        /// Uçan ödülün başlangıcı (duvardaki yuvası) ve hedefi (ortada, yanında panel), perde koordinatında; hedef boyunu ve panelin
+        /// yerini yazar (pencere boyu değişince de doğru kalsın diye her kare). Ölçü yoksa false.
+        /// </summary>
+        bool OdOdakYer()
+        {
+            var o = odOdak;
+            if (o == null || odPerde == null || odDuvar == null) return false;
+            float pw = odPerde.layout.width, ph = odPerde.layout.height;
+            var dl = odDuvar.layout;
+            if (float.IsNaN(pw) || float.IsNaN(ph) || pw < 10f || ph < 10f || float.IsNaN(dl.width) || dl.width < 2f) return false;
+            var yv = o.yuva;
+            float olc = dl.width / OdulDuvariYerlesim.W;
+            odOdakBaslangic = new Rect(dl.x + yv.x * olc, dl.y + yv.y * olc, yv.g * olc, yv.h * olc);
+            float panelG = Mathf.Clamp(pw * 0.28f, 300f, 420f);
+            const float Bosluk = 44f, Kenar = 40f;
+            float oran = yv.g / Mathf.Max(1f, yv.h);
+            float hh = Mathf.Max(120f, Mathf.Min(ph * 0.80f, (pw - panelG - Bosluk - 2f * Kenar) / Mathf.Max(0.05f, oran)));
+            float hw = hh * oran;
+            float sol = Mathf.Round((pw - (hw + Bosluk + panelG)) * 0.5f);
+            odOdakHedef = new Rect(sol, Mathf.Round((ph - hh) * 0.5f), hw, hh);
+            var h = odOdakHedef;
+            if (Mathf.Abs(odOdakYazilan.x - h.x) > 0.5f || Mathf.Abs(odOdakYazilan.y - h.y) > 0.5f ||
+                Mathf.Abs(odOdakYazilan.width - h.width) > 0.5f || Mathf.Abs(odOdakYazilan.height - h.height) > 0.5f)
+            {
+                odOdakYazilan = h;
+                odOdakUcan.style.left = h.x;
+                odOdakUcan.style.top = h.y;
+                odOdakUcan.style.width = h.width;
+                odOdakUcan.style.height = h.height;
+                odOdakPanel.style.left = h.xMax + Bosluk;
+                odOdakPanel.style.top = ph * 0.5f;
+                odOdakPanel.style.width = panelG;
+            }
+            return true;
+        }
+
+        static float OdYumusak(float u) => u * u * u * (u * (6f * u - 15f) + 10f);
+
+        /// <summary>Hedefi biraz aşıp yerine oturan yumuşak geçiş (ease-out-back; %3 kadar taşar).</summary>
+        static float OdTasan(float u)
+        {
+            const float c1 = 1.2f, c3 = c1 + 1f;
+            float v = u - 1f;
+            return 1f + c3 * v * v * v + c1 * v * v;
+        }
+
+        /// <summary>Her kare (OdCanlandir): açılış / kapanış uçuşu, arka planın bulanıklaşıp kararması, panelin gelişi, ortadayken
+        /// hafif salınım ve parıltı. Kapanış bitince OdOdakBitir.</summary>
+        void OdOdakKare()
+        {
+            if (odOdak == null) return;
+            if (!OdOdakYer()) return;
+            float t = Time.unscaledTime - odOdakBas;
+            float e, yer;   // e: 0 duvarda, 1 ortada (saydamlıklar); yer: konum ve ölçek (açılışta hafif taşar)
+            if (!odOdakKapaniyor)
+            {
+                float u = Mathf.Clamp01(t / OdOdakAcSure);
+                e = OdYumusak(u);
+                yer = OdTasan(u);
+            }
+            else
+            {
+                float u = Mathf.Clamp01(t / OdOdakKapanSure);
+                if (u >= 1f) { OdOdakBitir(); return; }
+                e = odOdakKapanE * (1f - OdYumusak(u));
+                yer = e;
+            }
+            odOdakE = e;
+            var b = odOdakBaslangic;
+            var h = odOdakHedef;
+            float k = Mathf.LerpUnclamped(b.width / Mathf.Max(1f, h.width), 1f, yer);
+            float tx = Mathf.LerpUnclamped(b.x - h.x, 0f, yer);
+            float ty = Mathf.LerpUnclamped(b.y - h.y, 0f, yer) - Mathf.Sin(Mathf.Clamp01(yer) * Mathf.PI) * h.height * 0.04f;   // öne çıkarken hafif yay
+            odOdakUcan.style.translate = new Translate(tx, ty);
+            odOdakUcan.style.scale = new Scale(new Vector3(k, k, 1f));
+            // Duvardaki kırpıntıdan yakın çekime geçiş; gölge ve arka plan
+            float cf = Mathf.Clamp01((e - 0.1f) / 0.6f);
+            odOdakYakin.style.opacity = cf;
+            odOdakDuvarResim.style.opacity = 1f - cf * cf;
+            odOdakGolge.style.opacity = 0.9f * e;
+            odOdakArka.style.opacity = e;
+            float z = 1f + 0.06f * e;
+            odOdakArka.style.scale = new Scale(new Vector3(z, z, 1f));
+            odOdakKarart.style.opacity = 0.58f * e;
+            float pg = Mathf.Clamp01((e - 0.5f) / 0.5f);
+            odOdakPanel.style.opacity = pg;
+            odOdakPanel.style.translate = new Translate(new Length((1f - pg) * 28f), Length.Percent(-50f));
+            // Ortadayken: hafif salınım (asılıysa çivinin etrafında) ve aşağı-yukarı nefes
+            float tb = t - OdOdakAcSure;
+            float bekle = odOdakKapaniyor ? 0f : Mathf.Clamp01(tb / 0.8f);
+            odOdakIc.style.rotate = new Rotate(bekle * odOdakSalinim * Mathf.Sin(tb * 1.3f));
+            odOdakIc.style.translate = new Translate(0f, bekle * h.height * 0.006f * Mathf.Sin(tb * 0.9f + 0.6f));
+            // Parıltı: kareler sırayla yanıp söner, ışık ödülün üstünden geçiyormuş gibi
+            int n = odOdakParlamaSayisi;
+            if (n > 0)
+            {
+                float faz = tb > 0f ? (tb + OdParlamaDonem - 1f) % OdParlamaDonem : -1f;
+                float p = faz >= 0f && faz < OdParlamaGecis ? faz / OdParlamaGecis : -1f;
+                for (int i = 0; i < n; i++)
+                {
+                    float w = 0f;
+                    if (p >= 0f) w = Mathf.Clamp01(1f - Mathf.Abs(p * (n + 1) - (i + 1)));
+                    odOdakParlamalar[i].style.opacity = w * bekle;
+                }
+            }
+        }
+
+        /// <summary>Paneli doldurur (açılışta ve OdYenile'de saniyede bir: ilerleme oyun sürerken değişir).</summary>
+        void OdOdakDoldur(OdKart o)
+        {
+            if (odOdakPanel == null || o == null) return;
+            var k = o.k;
+            bool acik = UstalikAlbumu.AcikMi(k.id);
+            U.Metin(odOdakDurum, acik ? Dil.L("Kazanıldı: duvarda asılı.") : Dil.L("Kilitli"));
+            U.Sinif(odOdakDurum, "kazanildi", acik);
+            U.Metin(odOdakKapatDugme, Dil.L("Kapat"));
+            odOdakKapatDugme.tooltip = Dil.L("Kapat (Esc)");
+            U.Metin(odOdakAd, k.ad);
+            U.Sinif(odOdakAd, "kazanildi", acik);
+            U.Metin(odOdakKosulBaslik, acik ? Dil.L("Nasıl kazanıldı") : Dil.L("Nasıl kazanılır"));
+            U.Metin(odOdakKosul, k.kosul);
+            // İlerleme: yalnız kilitliyken ve oyun sürerken (menüde son oyunun izleri kalmış olabilir)
+            string il = acik ? "" : OdIlerlemeYazi(k);
+            float v = -1f;
+            if (!acik && k.ilerleme != null && UstalikAlbumu.Etkin && GameBootstrap.I != null && GameBootstrap.I.Started)
+            {
+                try { v = Mathf.Clamp01(k.ilerleme()); } catch { v = -1f; }
+            }
+            U.Goster(odOdakIlerlemeKutu, !acik && (il.Length > 0 || v >= 0f));
+            U.Metin(odOdakIlerlemeBaslik, Dil.L("Bu döngüdeki ilerleme"));
+            U.Goster(odOdakCubuk, v >= 0f);
+            if (v >= 0f) odOdakCubukDolu.style.width = Length.Percent(v * 100f);
+            U.Goster(odOdakIlerlemeYazi, il.Length > 0);
+            U.Metin(odOdakIlerlemeYazi, il);
+            U.Metin(odOdakBonus, acik ? Dil.F("Kalıcı bonus: {0}.", k.bonusYazi) : Dil.F("Bonus: {0}", k.bonusYazi));
+            U.Sinif(odOdakBonus, "kazanildi", acik);
+            var sayfalar = UstalikAlbumu.Sayfalar;
+            bool sayfaVar = k.sayfa >= 0 && k.sayfa < sayfalar.Count;
+            U.Goster(odOdakSayfa, sayfaVar);
+            U.Goster(odOdakSayfaBonus, sayfaVar);
+            if (sayfaVar)
+            {
+                int n = 0, a = 0;
+                foreach (var kk in UstalikAlbumu.Kartlar) if (kk.sayfa == k.sayfa) { n++; if (UstalikAlbumu.AcikMi(kk.id)) a++; }
+                bool tamam = UstalikAlbumu.SayfaTamam(k.sayfa);
+                U.Metin(odOdakSayfa, Dil.F("{0} sayfası · {1}/{2}", sayfalar[k.sayfa].ad, a, n));
+                U.Metin(odOdakSayfaBonus, tamam ? Dil.F("Sayfa tamam: {0}.", sayfalar[k.sayfa].bonusYazi)
+                                                : Dil.F("Sayfa bonusu: {0}.", sayfalar[k.sayfa].bonusYazi));
+                U.Sinif(odOdakSayfaBonus, "kazanildi", tamam);
+            }
+            U.Metin(odOdakIpucu, Dil.L("Kapatmak için boş yere tıkla ya da Esc'ye bas."));
+        }
+
+        /// <summary>Karenin sonunda ekranın görüntüsünü alır, küçültüp bulanıklaştırır ve odağın arka planı yapar (alan derinliği
+        /// gibi). Odak bu arada kapandıysa bir şey yapmaz. Olmazsa arka yalnız kararır.</summary>
+        System.Collections.IEnumerator OdOdakYakala(OdKart hedef)
+        {
+            yield return new WaitForEndOfFrame();
+            if (odOdak != hedef || odOdakKapaniyor || odOdakArka == null) yield break;
+            Texture2D ham = null;
+            try
+            {
+                ham = ScreenCapture.CaptureScreenshotAsTexture();
+                var bulanik = OdBulaniklastir(ham, 200);
+                if (odOdakBulanik != null) Destroy(odOdakBulanik);
+                odOdakBulanik = bulanik;
+                odOdakArka.style.backgroundImage = new StyleBackground(bulanik);
+            }
+            catch (Exception ex) { Debug.LogWarning("Ödül duvarı: arka plan bulanıklaştırılamadı (yalnız kararır): " + ex.Message); }
+            if (ham != null) Destroy(ham);
+        }
+
+        /// <summary>Ekran görüntüsünü ~hedefGen piksel genişliğe küçültür (her hedef pikseli kaynağın bir bloğundan 4 × 4 örnek) ve
+        /// üç geçiş ayrık kutu bulanıklığıyla (≈ Gauss) yumuşatır. Büyütülünce çift doğrusal süzgeçle pürüzsüz durur.</summary>
+        static Texture2D OdBulaniklastir(Texture2D kaynak, int hedefGen)
+        {
+            int sw = kaynak.width, sh = kaynak.height;
+            int w = Mathf.Clamp(hedefGen, 16, Mathf.Max(16, sw));
+            int h = Mathf.Max(9, Mathf.RoundToInt(w * sh / (float)Mathf.Max(1, sw)));
+            var px = kaynak.GetPixels32();
+            var r = new float[w * h];
+            var g = new float[w * h];
+            var b = new float[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float sr = 0f, sg = 0f, sb = 0f;
+                    for (int j = 0; j < 4; j++)
+                        for (int i = 0; i < 4; i++)
+                        {
+                            int kx = Mathf.Min(sw - 1, (int)((x + (i + 0.5f) / 4f) * sw / w));
+                            int ky = Mathf.Min(sh - 1, (int)((y + (j + 0.5f) / 4f) * sh / h));
+                            var c = px[ky * sw + kx];
+                            sr += c.r; sg += c.g; sb += c.b;
+                        }
+                    int n = y * w + x;
+                    r[n] = sr / 16f; g[n] = sg / 16f; b[n] = sb / 16f;
+                }
+            var gecici = new float[w * h];
+            for (int gecis = 0; gecis < 3; gecis++)
+                foreach (var kanal in new[] { r, g, b })
+                {
+                    OdKutuBulanik(kanal, gecici, w, h, 3, true);
+                    OdKutuBulanik(gecici, kanal, w, h, 3, false);
+                }
+            var cik = new Color32[w * h];
+            for (int n = 0; n < cik.Length; n++)
+                cik[n] = new Color32((byte)Mathf.Clamp(Mathf.RoundToInt(r[n]), 0, 255), (byte)Mathf.Clamp(Mathf.RoundToInt(g[n]), 0, 255),
+                                     (byte)Mathf.Clamp(Mathf.RoundToInt(b[n]), 0, 255), 255);
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            t.SetPixels32(cik);
+            t.Apply(false, true);
+            return t;
+        }
+
+        /// <summary>Tek yönde kutu bulanıklığı (yarıçap yr; kenarda en yakın piksel tekrarlanır): kaynak → hedef.</summary>
+        static void OdKutuBulanik(float[] kaynak, float[] hedef, int w, int h, int yr, bool yatay)
+        {
+            int uz = yatay ? w : h, sayi = yatay ? h : w;
+            float bol = 1f / (2 * yr + 1);
+            for (int s = 0; s < sayi; s++)
+            {
+                int bas = yatay ? s * w : s, adim = yatay ? 1 : w;
+                float top = 0f;
+                for (int i = -yr; i <= yr; i++) top += kaynak[bas + Mathf.Clamp(i, 0, uz - 1) * adim];
+                for (int i = 0; i < uz; i++)
+                {
+                    hedef[bas + i * adim] = top * bol;
+                    top += kaynak[bas + Mathf.Min(i + yr + 1, uz - 1) * adim] - kaynak[bas + Mathf.Max(i - yr, 0) * adim];
+                }
+            }
+        }
+
+        /// <summary>Uçan ödülün arkasındaki yumuşak koyu gölge (ortası koyu, kenara doğru saydam).</summary>
+        static Texture2D OdGolgeDoku()
+        {
+            if (odGolgeDoku == null) odGolgeDoku = YtRadyal(new Color(0f, 0f, 0f), 0.62f, 0f);
+            return odGolgeDoku;
         }
     }
 }

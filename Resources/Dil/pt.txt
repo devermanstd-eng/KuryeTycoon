@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	Nível {0} / {1}
 Ödül duvarı ({0} yeni)	Mural de prêmios ({0} novos)
 Ödül duvarı	Mural de prêmios
 Ödül duvarı · {0}. yuva	Mural de prêmios · espaço {0}
+Nasıl kazanıldı	Como foi conquistado
+Nasıl kazanılır	Como conquistar
+{0} sayfası · {1}/{2}	Página {0} · {1}/{2}
+Bu döngüdeki ilerleme	Progresso neste ciclo
+Tıkla: yakından bak.	Clique: ver de perto.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Clique fora ou pressione Esc para fechar.
 ödül duvarı	mural de prêmios
 Dil	Idioma
 Boş yuva	Espaço vazio

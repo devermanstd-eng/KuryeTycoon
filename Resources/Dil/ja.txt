@@ -6736,6 +6736,12 @@ Seviye {0} / {1}	レベル {0} / {1}
 Ödül duvarı ({0} yeni)	表彰の壁（新着 {0}）
 Ödül duvarı	表彰の壁
 Ödül duvarı · {0}. yuva	表彰の壁 · スロット {0}
+Nasıl kazanıldı	獲得方法
+Nasıl kazanılır	獲得条件
+{0} sayfası · {1}/{2}	{0}ページ · {1}/{2}
+Bu döngüdeki ilerleme	このサイクルの進捗
+Tıkla: yakından bak.	クリック：近くで見る。
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	外側をクリックするか Esc キーで閉じます。
 ödül duvarı	表彰の壁
 Dil	言語
 Boş yuva	空きスロット
