@@ -207,6 +207,11 @@ namespace KuryeTycoon
                     y.Kucuk(Dil.L("Maket bulanıklığı (tilt-shift): ekranın uzak kenarı hafif bulanık, şehir minyatür maket gibi. Şu an: ") +
                             (ts == 2 ? Dil.L("açık (iki kenar)") : ts == 1 ? Dil.L("açık") : Dil.L("kapalı")));
                     y.Secim(EfektSecimleri, EfektIndeksi(GrafikKalitesi.TiltShiftSecimi), v => GrafikKalitesi.TiltShiftSecimi = EfektSecimi(v));
+                    // u240 deneme: ekran tabanlı tilt-shift (iki kenar, ucuz) ve karda tekerlek izi
+                    y.Onay(Dil.L("Ekran tabanlı tilt-shift (deneme): üst ve alt kenar güçlü bulanık, ortası net; kapalıyken eski hafif bulanıklık"),
+                           TiltShiftEkran.Acik, v => TiltShiftEkran.Acik = v);
+                    y.Onay(Dil.L("Karda tekerlek izi (deneme): yerde kar varken kuryelerin arkasında yavaşça silinen iz"),
+                           TekerIzleri.Acik, v => TekerIzleri.Acik = v);
                     y.Kucuk(Dil.L("Ortam gölgesi (SSAO): binaların, ağaçların ve araçların yere bastığı yerde yumuşak temas gölgesi. Şu an: ") +
                             (GrafikKalitesi.OrtamGolgesi ? Dil.L("açık") : Dil.L("kapalı")));
                     y.Secim(EfektSecimleri, EfektIndeksi(GrafikKalitesi.OrtamGolgesiSecimi), v => GrafikKalitesi.OrtamGolgesiSecimi = EfektSecimi(v));

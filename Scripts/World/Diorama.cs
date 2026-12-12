@@ -88,7 +88,7 @@ namespace KuryeTycoon
             // Yakınlaşınca tilt-shift söner (u62): yakın planda yüksek bina ekranın büyük kısmını kaplar, çatısı ve arkasındaki
             // bina odak düzleminin ötesine düşüp bulanıklaşıyordu. Zoom 0,62'den sonra azalır, 0,85'te kapalı.
             float yakin = mc != null ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.85f, mc.Zoom)) : 1f;
-            if (mod == 0 || a.tiltShiftPiksel <= 0.01f || cam == null || cam.orthographic || mc == null || mc.FlatMode ||
+            if (mod == 0 || TiltShiftEkran.Etkin || a.tiltShiftPiksel <= 0.01f || cam == null || cam.orthographic || mc == null || mc.FlatMode ||
                 yakin < 0.03f || !OdakUzakligi(cam, out float P))
             {
                 if (dof.mode.value != DepthOfFieldMode.Off) dof.mode.Override(DepthOfFieldMode.Off);

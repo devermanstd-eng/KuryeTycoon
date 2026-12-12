@@ -60,6 +60,25 @@ namespace KuryeTycoon
                  "indirdi (24 → 12 FPS); kapalıyken her kalitede hızlı Gaussian.")]
         public bool bokehTiltShift = false;
 
+        [Header("Ekran tabanlı tilt-shift (u240 deneme; Ayarlar > Harita)")]
+        [Tooltip("Üst ve alt kenardaki en büyük bulanıklık yarıçapı (1080p'de piksel). 0 kapalı.")]
+        [Range(0f, 16f)] public float ekranTiltPiksel = 7f;
+        [Tooltip("Net bandın ortası (ekran yüksekliğinin oranı; 0,5 tam orta)")]
+        [Range(0.2f, 0.8f)] public float ekranTiltMerkez = 0.5f;
+        [Tooltip("Net bandın yarı genişliği (ekran yüksekliğinin oranı)")]
+        [Range(0f, 0.4f)] public float ekranTiltNet = 0.1f;
+        [Tooltip("Netten tam bulanığa geçişin genişliği (ekran yüksekliğinin oranı)")]
+        [Range(0.05f, 0.6f)] public float ekranTiltGecis = 0.32f;
+        [Tooltip("Bandın bir tarafının gücü (1 = iki kenar eşit; ekranın hangi kenarı olduğu grafik API'sine göre değişebilir)")]
+        [Range(0f, 1.5f)] public float ekranTiltAlt = 1f;
+
+        [Header("Karda tekerlek izi (u240 deneme; Ayarlar > Harita)")]
+        [Tooltip("İzin ne kadar sürede silindiği (saniye, oyun hızıyla)")]
+        [Range(5f, 120f)] public float izOmru = 40f;
+        [Tooltip("İzin koyuluğu (0 görünmez, 1 tam)")]
+        [Range(0f, 1f)] public float izKoyuluk = 0.45f;
+        public Color izRengi = new Color(0.38f, 0.42f, 0.50f);
+
         [Header("Ortam gölgesi (SSAO): binaların, ağaçların ve araçların yere bastığı yer")]
         [Range(0f, 4f)] public float ssaoGucu = 2.1f;
         [Tooltip("Dünya biriminde (1 kare = 10 m). Küçük: yalnız temas gölgesi")]
