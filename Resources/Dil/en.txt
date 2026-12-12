@@ -6822,3 +6822,5 @@ SİMGE RENGİ	ICON COLOR
 SİMGE	ICON
 DESEN	PATTERN
 Yeni şirket bu yuvaya kaydedilir.	The new company is saved to this slot.
+Işığı yak	Turn the lights on
+Işığı kapat	Turn the lights off

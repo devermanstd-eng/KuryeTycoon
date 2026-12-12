@@ -6822,3 +6822,5 @@ SİMGE RENGİ	COR DO ÍCONE
 SİMGE	ÍCONE
 DESEN	PADRÃO
 Yeni şirket bu yuvaya kaydedilir.	A nova empresa é guardada neste espaço.
+Işığı yak	Acender a luz
+Işığı kapat	Apagar a luz

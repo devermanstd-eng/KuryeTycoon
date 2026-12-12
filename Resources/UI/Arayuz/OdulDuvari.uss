@@ -444,3 +444,126 @@
     margin-top: 14px;
     white-space: normal;
 }
+
+/* ------------------------------------------------------------------ canlılık ve ışık anahtarı (UiAlbumCanli.cs; "odc-")
+   Sahneye bağlı katmanlar odSahne'nin çocukları (ışık katmanlarının üstünde; ödüllerin ve yazıların altında). Tuvaller sahnenin
+   ekrandaki yerine kodda oturtulur (OdcOlcekle); öğelerin yeri, saydamlığı, ölçeği koddan: burada geçiş (transition) yok. */
+.od-perde .odc-tuval {
+    position: absolute;
+    left: 0; top: 0;
+    width: 10px; height: 10px;
+}
+/* anahtar kapalıyken sahnenin üstüne serilen karanlık (saydamlığı koddan: floresan gibi kırpışarak gelir) ve günün tonu (rengi koddan) */
+.od-perde .odc-karanlik,
+.od-perde .odc-ton {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.od-perde .odc-karanlik { background-color: rgb(3, 5, 12); opacity: 0; }
+.od-perde .odc-ton { background-color: rgba(0, 0, 0, 0); }
+/* yumuşak leke (tüpün parıltısı, kupanın halesi, anahtarın gece ışığı): dokusu ve rengi koddan */
+.od-perde .odc-leke {
+    position: absolute;
+    left: 0; top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* anahtarın "kapalı" yaması (anahtar_kapali.png; yeri canli.json > yama) ve yama yokken tuşun basılı yarısındaki gölge */
+.od-perde .odc-yama {
+    position: absolute;
+    background-size: 100% 100%;
+}
+.od-perde .odc-tus-golge {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.24);
+    border-radius: 1px;
+}
+/* anahtarın tıklanan alanı: fare üstündeyken sıcak, ince bir çerçeve */
+.od-perde .odc-anahtar { position: absolute; }
+.od-perde .odc-anahtar-vurgu {
+    position: absolute;
+    left: 1px; top: 1px; right: 1px; bottom: 1px;
+    border-width: 1px;
+    border-radius: 5px;
+    border-color: rgba(255, 226, 160, 0);
+    background-color: rgba(255, 236, 190, 0);
+    transition-property: border-color, background-color;
+    transition-duration: 0.14s;
+}
+.od-perde .odc-anahtar.ust .odc-anahtar-vurgu {
+    border-color: rgba(255, 226, 160, 0.75);
+    background-color: rgba(255, 236, 190, 0.10);
+}
+/* asılı ödülün üstünden kayan parıltı (parlama_<id>_<k>.png; ödülün katmanının içinde, onunla birlikte sallanır) */
+.od-duvar .odc-parlama { opacity: 0; }
+/* kupadaki yıldız: iki ince kol (biri dik); ölçeği, dönmesi ve saydamlığı koddan */
+.od-perde .odc-yildiz { position: absolute; opacity: 0; }
+.od-perde .odc-yildiz-kol {
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background-color: rgb(255, 247, 220);
+}
+.od-perde .odc-yildiz-kol.dik { rotate: 90deg; }
+/* örümcek: borudan inen ip (boyu ölçekle; üst ucu sabit) ve ucunda küçük gövde, iki ince çizgi bacak */
+.od-perde .odc-ip {
+    position: absolute;
+    width: 1px;
+    margin-left: -0.5px;
+    background-color: rgb(226, 228, 226);
+    transform-origin: 50% 0;
+    opacity: 0;
+}
+.od-perde .odc-orumcek {
+    position: absolute;
+    left: 0; top: 0;
+    width: 4px; height: 4px;
+    border-radius: 3px;
+    background-color: rgb(22, 19, 17);
+    opacity: 0;
+}
+.od-perde .odc-orumcek-bacak {
+    position: absolute;
+    left: -55%; right: -55%;
+    top: 45%;
+    height: 1px;
+    background-color: rgb(22, 19, 17);
+    rotate: 24deg;
+}
+.od-perde .odc-orumcek-bacak.ters { rotate: -24deg; }
+/* fare gölgesi: süpürgeliğin dibinde koşan koyu, yuvarlak leke ve arkasında ince kuyruk */
+.od-perde .odc-fare {
+    position: absolute;
+    left: 0; top: 0;
+    width: 12px; height: 5px;
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 2px;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 2px;
+    background-color: rgb(14, 11, 9);
+    opacity: 0;
+}
+.od-perde .odc-fare-kuyruk {
+    position: absolute;
+    left: -70%;
+    width: 75%;
+    top: 62%;
+    height: 1px;
+    background-color: rgb(14, 11, 9);
+    rotate: -7deg;
+}
+/* ışıklar kapalı: duvardaki yazılar loş (okunur kalır); geçiş yumuşak */
+.od-duvar .od-sayfa-baslik,
+.od-duvar .od-alt,
+.od-duvar .od-levha-yazi,
+.od-duvar .od-levha-iz-yazi {
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+.od-perde.od-karanlik .od-duvar .od-sayfa-baslik,
+.od-perde.od-karanlik .od-duvar .od-alt,
+.od-perde.od-karanlik .od-duvar .od-levha-yazi,
+.od-perde.od-karanlik .od-duvar .od-levha-iz-yazi { opacity: 0.7; }

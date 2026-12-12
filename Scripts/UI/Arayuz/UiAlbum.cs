@@ -215,6 +215,8 @@ namespace KuryeTycoon
     ///    tablodaki "lamba" satırından; ödüllerin üstünde, yazıların altında. Lamba yanıyorsa çok ve parlak (katmanın
     ///    saydamlığını izler: kırpışmada tozlar da kırpışır), sönükse birkaç soluk tane.
     ///  • Pırıltı: arada bir (6–13 sn) asılı ödüllerden birinin arkasında altın parıltı hafifçe belirip söner.
+    ///  • Gerisi UiAlbumCanli.cs'te ("Odc"): çalışan ışık anahtarı (oda kararır), ışığın nefesi, ödüllerde kayan parıltı,
+    ///    madalyaların sallanması, boş izlerin nefesi, kupada yıldız, örümcek, fare gölgesi, günün saatine göre ton.
     /// Oyunda arayüz kökünde (uiKok, UiGuncelle), menüde kurulum belgesinin kökünde (KurulumGuncelle). Görünüm OdulDuvari.uss.
     /// Odak görünümü (OdOdak*): bir ödüle (açık ya da kilitli) tıklayınca ödül duvardaki yerinden ekranın ortasına uçar ve iri
     /// gösterilir. Duvardaki kırpıntıdan (odul_ / bos_&lt;id&gt;.png) Blender'ın ayrı, keskin yakın çekimine (yakin_&lt;id&gt;.png) geçer;
@@ -272,6 +274,8 @@ namespace KuryeTycoon
             public Label ad, durum;
             public IVisualElementScheduledItem anim;
             public float animBas;
+            // canlılık (UiAlbumCanli.cs): çivinin çevresinde sallanma (başladığı an, yönlü güç, en son yazılan açı), boş izin nefesi
+            public float salinimBas = -99f, salinimGuc, aciYazilan, izYazilan = -1f;
         }
 
         class OdSayfa
@@ -369,6 +373,7 @@ namespace KuryeTycoon
             odYazilar.Clear();
             odKurulanKartlar = null;
             odUzerinde = null;
+            OdcSifirla();   // canlılık katmanları (UiAlbumCanli.cs) eski perdeyle gitti
 
             odPerde = U.El(kokEleman, "od-perde");   // tıklamayı tutar: alttaki arayüz ve harita tıklanmaz
             if (odStil == null) odStil = Resources.Load<StyleSheet>("UI/Arayuz/OdulDuvari");
@@ -522,6 +527,8 @@ namespace KuryeTycoon
                     e.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
                     odIsiklar.Add(new OdIsik { s = kv.Key, e = e, r = kv.Value });
                 }
+            // Canlılık katmanları ve ışık anahtarı (UiAlbumCanli.cs): ışık katmanlarının üstünde, ödüllerin altında
+            OdcKur();
 
             for (int s = 0; s < sayfalar.Count; s++)
             {
@@ -584,7 +591,7 @@ namespace KuryeTycoon
                 yaziKatmani.Add(alt);
 
                 var oo = o;
-                o.kutu.RegisterCallback<PointerEnterEvent>(_ => OdBilgiGoster(oo));
+                o.kutu.RegisterCallback<PointerEnterEvent>(_ => { OdBilgiGoster(oo); OdcDurt(oo, 1f); });   // asılı ödül hafifçe sallanır
                 o.kutu.RegisterCallback<PointerLeaveEvent>(_ => { if (odUzerinde == oo) OdBilgiGizle(); });
                 // Tıklayınca odak görünümü: ödül öne gelir, ayrıntıları yazar (açılış sesi OdOdakAc'ta; genel tık sesi eklenmez)
                 o.kutu.RegisterCallback<ClickEvent>(ev =>
@@ -660,6 +667,7 @@ namespace KuryeTycoon
                     i.e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox + i.r.x * s);
                     i.e.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, oy + i.r.y * s);
                 }
+                OdcOlcekle(ox, oy, dg, dy);   // canlılık katmanları sahneyle aynı yere
                 sol = ox + x0 * dg;
                 ust = oy + y0 * dy;
                 w = (x1 - x0) * dg;
@@ -976,6 +984,9 @@ namespace KuryeTycoon
                 odPiriltiSonraki = simdi + 4f + (float)odRastgele.NextDouble() * 4f;
             }
 
+            // Işık anahtarı (UiAlbumCanli.cs): oda = odanın aydınlığı (kapalıyken 0), lambaCarpan = kapatılırken lambaların sönmesi
+            float oda = OdcIsikAdim(simdi, out float lambaCarpan);
+
             // Floresanlar
             foreach (var i in odIsiklar)
             {
@@ -985,8 +996,9 @@ namespace KuryeTycoon
                 {
                     float t = simdi - i.yanmaBas;
                     sev = OdFloresanYanma(t, i.s);
-                    if (t >= 0f && !i.tik) { i.tik = true; GameSounds.Play(Sfx.Ustunde); }   // starter: çok hafif "tıp"
+                    if (t >= 0f && !i.tik && !odcIsikKapali) { i.tik = true; GameSounds.Play(Sfx.Ustunde); }   // starter: çok hafif "tıp"
                     if (i == odDipIsik) sev *= OdFloresanDip(simdi - odDipBas);
+                    sev *= lambaCarpan * OdcNefes(simdi, i.s);   // anahtar kapalıysa söner; yanarken ışık hafifçe nefes alır
                 }
                 i.seviye = sev;
                 if (Mathf.Abs(sev - i.yazilan) > 0.003f) { i.yazilan = sev; i.e.style.opacity = sev; }
@@ -1013,7 +1025,7 @@ namespace KuryeTycoon
             foreach (var tz in odTozlar)
             {
                 float sev = OdSayfaSeviye(tz.s);
-                UiToz.Yaz(tz.kap, tz.taneler, simdi, odTozIsik, 0.22f + 0.78f * sev, 101 + tz.s * 37, sev > 0.5f ? tz.taneler.Count : tz.taneler.Count / 3);
+                UiToz.Yaz(tz.kap, tz.taneler, simdi, odTozIsik, (0.22f + 0.78f * sev) * (0.3f + 0.7f * oda), 101 + tz.s * 37, sev > 0.5f ? tz.taneler.Count : tz.taneler.Count / 3);
             }
 
             // Pırıltı: asılı (görülmüş, animasyonu bitmiş) ödüllerden birinin arkasında altın parıltı hafifçe belirip söner
@@ -1045,6 +1057,7 @@ namespace KuryeTycoon
                 }
             }
 
+            OdcCanlandir(simdi, oda);   // sallanma, kayan parıltı, kupa, örümcek, fare, karanlık (UiAlbumCanli.cs)
             OdOdakKare();   // odak görünümü (açıksa): uçuş, arka plan, salınım, parıltı
         }
 

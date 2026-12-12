@@ -6822,3 +6822,5 @@ SİMGE RENGİ	IKON SZÍNE
 SİMGE	IKON
 DESEN	MINTA
 Yeni şirket bu yuvaya kaydedilir.	Az új cég erre a helyre mentődik.
+Işığı yak	Villany felkapcsolása
+Işığı kapat	Villany lekapcsolása

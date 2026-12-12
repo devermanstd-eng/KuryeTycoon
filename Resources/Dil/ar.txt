@@ -6822,3 +6822,5 @@ SİMGE RENGİ	لون الرمز
 SİMGE	الرمز
 DESEN	النقش
 Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.
+Işığı yak	إضاءة النور
+Işığı kapat	إطفاء النور

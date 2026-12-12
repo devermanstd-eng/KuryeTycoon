@@ -6822,3 +6822,5 @@ SİMGE RENGİ	SYMBOLFARBE
 SİMGE	SYMBOL
 DESEN	MUSTER
 Yeni şirket bu yuvaya kaydedilir.	Die neue Firma wird in diesem Slot gespeichert.
+Işığı yak	Licht einschalten
+Işığı kapat	Licht ausschalten

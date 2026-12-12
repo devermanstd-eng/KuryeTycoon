@@ -91,6 +91,24 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>Ödül duvarının yalnız odası: sahne.png, ışık katmanları (isik_*.png), ışık anahtarının kapalı yaması
+        /// (anahtar_kapali.png) ve canlılık yerleri (canli.json). Ödüller, izler ve yakın çekimler yeniden render edilmez
+        /// (panoların dışındaki çevre değişince yeter; tam üretimin ~üçte biri sürer). KURYE_ODUL_SADECE=sahne.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız sahne ve ışıklar")]
+        static void OdulDuvariSahne()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "sahne" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Ödül duvarının yalnız canlılık yerleri (canli.json; render yok, birkaç saniye). KURYE_ODUL_SADECE=canli.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız canlılık yerleri (render'sız)")]
+        static void OdulDuvariCanli()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "canli" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>u190: Rozet kutusu (rozet panosu): Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu/kutu.png,
         /// rozet_*.png, nesne_*.png. Yerleşim Resources/UI/RozetKutusu/yerlesim.json'dan (UiRozetPanosu.cs ile ortak). Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]

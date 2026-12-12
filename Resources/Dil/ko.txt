@@ -6822,3 +6822,5 @@ SİMGE RENGİ	아이콘 색상
 SİMGE	아이콘
 DESEN	무늬
 Yeni şirket bu yuvaya kaydedilir.	새 회사는 이 슬롯에 저장됩니다.
+Işığı yak	불 켜기
+Işığı kapat	불 끄기

@@ -6822,3 +6822,5 @@ SİMGE RENGİ	COLORE DELL'ICONA
 SİMGE	ICONA
 DESEN	MOTIVO
 Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.
+Işığı yak	Accendi la luce
+Işığı kapat	Spegni la luce

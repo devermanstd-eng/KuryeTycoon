@@ -6822,3 +6822,5 @@ SİMGE RENGİ	图标颜色
 SİMGE	图标
 DESEN	图案
 Yeni şirket bu yuvaya kaydedilir.	新公司将保存到此存档位。
+Işığı yak	开灯
+Işığı kapat	关灯

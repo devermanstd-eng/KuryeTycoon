@@ -148,16 +148,16 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Dizüstü kapağı kapanırken: kısa hava hışırtısı, kapak oturduğunda (~0,4 sn; kapanış kareleri 7 kare / 16 fps) yumuşak alçak
+        /// Dizüstü kapağı kapanırken: kısa hava hışırtısı, kapak oturduğunda (~0,18 sn; kapanış kareleri 7 kare / 40 fps) yumuşak alçak
         /// "tok" ve mıknatısın küçük tıkı.
         /// </summary>
         static float[] Kapak()
         {
-            var d = new float[(int)(0.7f * Hiz)];
+            var d = new float[(int)(0.48f * Hiz)];
             var r = new System.Random(17);
             var h = SesSentez.Beyaz(d.Length, r);
             SesSentez.AlcakGecir(h, Hiz, 1100f);
-            const float vurus = 0.40f;
+            const float vurus = 0.18f;   // kapağın oturduğu an: kare sayısı / fps (yerlesim.json > dizustu)
             for (int j = 0; j < d.Length; j++)
             {
                 float t = j / (float)Hiz;
