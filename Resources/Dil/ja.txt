@@ -6822,3 +6822,5 @@ SİMGE RENGİ	アイコンカラー
 SİMGE	アイコン
 DESEN	模様
 Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。
+Işığı yak	明かりをつける
+Işığı kapat	明かりを消す

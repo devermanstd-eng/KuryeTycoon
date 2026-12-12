@@ -464,7 +464,7 @@ namespace KuryeTycoon
                             confirmOldSlot = -1;
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-                        });
+                        }, PerdeSirketi(slotSaves[slot]));
                     }, "gs-yukle");
                     GsDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "gs-kucuk", "gs-tehlike");
                 }
@@ -795,7 +795,7 @@ namespace KuryeTycoon
             {
                 SaveSystem.Slot = slot;
                 if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-            });
+            }, PerdeSirketi(slotSaves[slot]));
         }
 
         static void OyundanCik()

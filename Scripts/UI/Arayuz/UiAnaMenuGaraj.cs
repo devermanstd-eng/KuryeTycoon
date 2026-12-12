@@ -45,6 +45,21 @@ namespace KuryeTycoon
     }
 
     /// <summary>
+    /// Duvar saatinin kadranı (sağ yan duvarda; kurulum ekranındaki saat). Render'da ibresizdir; arayüz ibreleri gerçek saate göre
+    /// çizer (kurulumdaki gibi: GameUI.AmgSaat*). cx, cy merkez; ux, uy merkezden kadranın sağ kenarına (saat 3); vx, vy alt
+    /// kenarına (saat 6) (0–1; x genişliğe, y yüksekliğe göre). Kadran kameraya yan durduğu için resimde elips: ibreler bu
+    /// paralelkenara oturtulur. r, g, b kadranın ışığı (ibre renkleri bununla çarpılır). Eski garaj_yerlesim.json'da yok
+    /// (geçersiz: ibre çizilmez; o render'da ibreler resmin içindedir).
+    /// </summary>
+    [Serializable]
+    public class AmgSaat
+    {
+        public float cx, cy, ux, uy, vx, vy;
+        public float r = 1f, g = 1f, b = 1f;
+        public bool Gecerli => (Mathf.Abs(ux) + Mathf.Abs(uy)) > 1e-5f && (Mathf.Abs(vx) + Mathf.Abs(vy)) > 1e-5f;
+    }
+
+    /// <summary>
     /// Sahnenin kamerası (ana_menu_garaj.py: KAM_X, KAM_Y, KAM_Z, KAM_YAW, TW, A_UST): arayüz odadaki bir noktayı (metre) resme
     /// bununla düşürür (UiAnaMenuCanli.cs: zeminde savrulan kar / yaprak, damlalar, lamba ve ekran parıltıları). Eski
     /// garaj_yerlesim.json'da yok: buradaki varsayılanlar o render'ın kamerasıdır.
@@ -76,6 +91,8 @@ namespace KuryeTycoon
         public KsYazi[] yazilar;
         /// <summary>u225: kurulum tabelası (sağ yan duvarda); eski garaj_yerlesim.json'da yok (geçersiz: tabelaya yazı yazılmaz).</summary>
         public AmgTabela tabela;
+        /// <summary>Duvar saatinin kadranı (ibreleri arayüz çizer); eski garaj_yerlesim.json'da yok (geçersiz: ibre çizilmez).</summary>
+        public AmgSaat saat;
         /// <summary>Gün dönemi / hava yamalarının (garaj_isik_&lt;kod&gt;.png) yeri; eski dosyada yok (yamasız: taban).</summary>
         public AmgAlan isik;
         /// <summary>Yazılan varyant kodları (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece).</summary>
@@ -99,6 +116,7 @@ namespace KuryeTycoon
             if (y.isik == null) y.isik = new AmgAlan();
             if (y.isikVaryantlar == null) y.isikVaryantlar = new string[0];
             if (y.kamera == null || y.kamera.tw < 0.01f) y.kamera = new AmgKamera();
+            if (y.saat == null) y.saat = new AmgSaat();   // geçersiz (sıfır): ibre çizilmez
             if (y.floresan == null) y.floresan = new AmgAlan();
             if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.428f, y0 = 0.046f, x1 = 0.549f, y1 = 0.066f };
             if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.389f, y0 = 0.422f, x1 = 0.585f, y1 = 0.613f };
@@ -249,6 +267,13 @@ namespace KuryeTycoon
         readonly List<AmgKutuEl> amgTabHarfler = new List<AmgKutuEl>();
         string amgTabAd;
         float amgDg, amgDy;
+        /// <summary>
+        /// Duvar saatinin arayüzde çizilen ibreleri (kurulumdaki "saat" gibi: UiKurulumEtkilesim.cs > KeSaatYaz; AnaMenu.uss
+        /// "am-saat-"): dış (döndür) > orta (ölçekle) > iç (döndür) > kadran (kare; ibreler kadranın yüzdesiyle) kadranın resimdeki
+        /// paralelkenarına oturur (KsEgikYerles). ibre / golge: [0] akrep, [1] yelkovan, [2] saniye. sonSn: en son yazılan saniye.
+        /// </summary>
+        class AmgSaatEl { public AmgSaat a; public VisualElement dis, orta, ic, kadran; public VisualElement[] ibre, golge; public int sonSn = -1; }
+        AmgSaatEl amgSaat;
 
         const int AmgTozAdet = 34;
         static readonly Color AmgVarsayilanAna = new Color(0.94f, 0.48f, 0.10f), AmgVarsayilanIkinci = new Color(1f, 0.95f, 0.85f);
@@ -330,6 +355,7 @@ namespace KuryeTycoon
                 amgTabLogo.arma = UiArma.Kur(amgTabLogo.ic, "am-garaj-tabela-arma");
                 amgTabLogo.arma.pickingMode = PickingMode.Ignore;
             }
+            amgSaat = AmgSaatKur(amgTuval, amgYer.saat);   // duvar saatinin ibreleri (gerçek saat; AmgCanlandir'da)
             // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
             amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
@@ -392,13 +418,93 @@ namespace KuryeTycoon
             AmgArmaYerles(dg, dy);
             KsYaziYerles(amgYazilar, dg, dy, amgYaziAd);
             AmgTabelaYerles();
+            AmgSaatYerles(amgSaat, dg, dy);
             AmcYerles();
         }
 
-        /// <summary>Tuvalde perspektifle yerleştirilecek boş öğe (dış > orta > iç > harf); iç'e ek sınıf verilebilir.</summary>
-        AmgKutuEl AmgKutuKur(string icSinif = null)
+        // ------------------------------------------------------------------ duvar saati (ibreleri arayüz çizer; durumsuz: yükleme perdesi de kullanır)
+
+        /// <summary>
+        /// Saatin ibrelerini kurar (tuvalde; yeri AmgSaatYerles'te, açıları AmgSaatYaz'da). Yerleşimde saat yoksa (eski render:
+        /// ibreler resmin içinde) null. Öğeler kurulumdakiyle aynı: ibrelerin kadrana düşen gölgesi, akrep, yelkovan, saniye
+        /// (ucu yuvarlak), göbekler; renkler kadranın ışığıyla çarpılır (garaj loş).
+        /// </summary>
+        static AmgSaatEl AmgSaatKur(VisualElement tuval, AmgSaat a)
         {
-            var k = new AmgKutuEl { dis = U.Gecirgen(amgTuval, "am-garaj-arma") };
+            if (tuval == null || a == null || !a.Gecerli) return null;
+            var k = new AmgSaatEl { a = a, dis = U.Gecirgen(tuval, "am-garaj-arma") };
+            k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
+            k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic");
+            k.kadran = U.Gecirgen(k.ic, "am-saat-kadran");
+            var golge = U.Gecirgen(k.kadran, "am-saat-golge");
+            k.golge = AmgSaatIbreler(golge);
+            k.ibre = AmgSaatIbreler(k.kadran);
+            var gobek = U.Gecirgen(k.kadran, "am-saat-gobek");
+            var gobekSn = U.Gecirgen(k.kadran, "am-saat-gobek", "saniye");
+            Color isik = new Color(Mathf.Clamp01(a.r), Mathf.Clamp01(a.g), Mathf.Clamp01(a.b), 1f);
+            Color siyah = new Color(20f / 255f, 21f / 255f, 24f / 255f, 1f) * isik, kirmizi = new Color(200f / 255f, 40f / 255f, 30f / 255f, 1f) * isik;
+            siyah.a = 1f;
+            kirmizi.a = 1f;
+            k.ibre[0].style.backgroundColor = siyah;
+            k.ibre[1].style.backgroundColor = siyah;
+            k.ibre[2].style.backgroundColor = kirmizi;
+            foreach (var c in k.ibre[2].Children()) c.style.backgroundColor = kirmizi;   // saniyenin yuvarlak ucu
+            gobek.style.backgroundColor = siyah;
+            gobekSn.style.backgroundColor = kirmizi;
+            k.dis.style.display = DisplayStyle.None;   // yeri belli olana kadar
+            return k;
+        }
+
+        /// <summary>Akrep, yelkovan, saniye (ucu yuvarlak; en üstte): kurulumdaki KeIbreler ile aynı sıra.</summary>
+        static VisualElement[] AmgSaatIbreler(VisualElement ust)
+        {
+            var saniye = U.Gecirgen(ust, "am-saat-ibre", "saniye");
+            U.Gecirgen(saniye, "am-saat-ucu");
+            var dizi = new[] { U.Gecirgen(ust, "am-saat-ibre", "akrep"), U.Gecirgen(ust, "am-saat-ibre", "yelkovan"), saniye };
+            saniye.BringToFront();
+            return dizi;
+        }
+
+        /// <summary>Kadranı (yerel kare L x L px) resimdeki paralelkenarına oturtur (basılı armalar gibi: KsEgikYerles). dg, dy: tuvalin boyu (px).</summary>
+        static void AmgSaatYerles(AmgSaatEl k, float dg, float dy)
+        {
+            if (k == null || dg < 1f || dy < 1f) return;
+            var a = k.a;
+            float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
+            float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
+            KsEgikYerles(k.dis, k.orta, k.ic, a.cx * dg, a.cy * dy, L, L, ux, uy, vx, vy);
+            k.dis.style.display = DisplayStyle.Flex;
+            AmgSaatYaz(k);
+        }
+
+        /// <summary>
+        /// İbreleri gerçek saate çevirir (kurulumdaki KeSaatYaz'ın hesabı: yelkovan ve akrep saniyeyle birlikte ilerler, saniye
+        /// atar). Her kare çağrılabilir: saniye değişmediyse dokunmaz.
+        /// </summary>
+        static void AmgSaatYaz(AmgSaatEl k)
+        {
+            if (k == null) return;
+            var t = DateTime.Now;
+            if (t.Second == k.sonSn) return;
+            k.sonSn = t.Second;
+            float dk = t.Minute + t.Second / 60f;
+            float yel = dk * 6f, akr = ((t.Hour % 12) + dk / 60f) * 30f, sn = t.Second * 6f;
+            float[] acilar = { akr, yel, sn };
+            for (int i = 0; i < 3; i++)
+            {
+                var r = new Rotate(new Angle(acilar[i], AngleUnit.Degree));
+                k.ibre[i].style.rotate = r;
+                k.golge[i].style.rotate = r;
+            }
+        }
+
+        /// <summary>Tuvalde perspektifle yerleştirilecek boş öğe (dış > orta > iç > harf); iç'e ek sınıf verilebilir.</summary>
+        AmgKutuEl AmgKutuKur(string icSinif = null) => AmgKutuKur(amgTuval, icSinif);
+
+        /// <summary>AmgKutuKur'un tuvali dışarıdan alan hâli (yükleme perdesindeki garaj da kullanır: UiYuklemeGaraj.cs).</summary>
+        static AmgKutuEl AmgKutuKur(VisualElement tuval, string icSinif)
+        {
+            var k = new AmgKutuEl { dis = U.Gecirgen(tuval, "am-garaj-arma") };
             k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
             k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic", icSinif);
             k.harf = U.Kalin(k.ic, "", "am-garaj-arma-harf");
@@ -438,8 +544,9 @@ namespace KuryeTycoon
         /// <summary>
         /// Öğeyi tabelanın yüzeyinde (s, t) merkezli, kenarı q (tabela boyu = 1 birim) olan kareye oturtur: karenin resimdeki
         /// paralelkenarı (o noktadaki yerel türev) arma gibi döndür · ölçekle · döndür'e ayrılır. Döner: karenin ekrandaki eni (px).
+        /// amgDg, amgDy: tuvalin boyu (px).
         /// </summary>
-        float AmgKutuYerles(AmgKutuEl k, AmgTabela T, float s, float t, float q)
+        static float AmgKutuYerles(AmgKutuEl k, AmgTabela T, float s, float t, float q, float amgDg, float amgDy)
         {
             float W = Mathf.Max(0.5f, T.oran);
             Vector2 p = AmgHomografi(T, s, t);
@@ -476,9 +583,11 @@ namespace KuryeTycoon
         /// Tabeladaki logo ve ad (kurulumdaki KsTabelaBoy ile aynı oranlar: iç en 0.84, logo 0.50 boy, ara 0.14 boy, yazı en çok 0.40
         /// boy; uzun ad küçülür): satır ortalanır, her öğe kendi yerindeki perspektife oturtulur.
         /// </summary>
-        void AmgTabelaYerles()
+        void AmgTabelaYerles() => AmgTabelaDiz(amgYer?.tabela, amgTabLogo, amgTabHarfler, amgTabAd, amgDg, amgDy);
+
+        /// <summary>AmgTabelaYerles'in işi (durumsuz; yükleme perdesindeki garaj da kullanır): logo ve harfler tabelanın dörtgenine dizilir. amgDg, amgDy: tuvalin boyu (px).</summary>
+        static void AmgTabelaDiz(AmgTabela T, AmgKutuEl amgTabLogo, List<AmgKutuEl> amgTabHarfler, string amgTabAd, float amgDg, float amgDy)
         {
-            var T = amgYer?.tabela;
             if (T == null || !T.Gecerli || amgTabLogo == null || amgDg < 1f || amgDy < 1f) return;
             float W = Mathf.Max(0.5f, T.oran);
             string ad = amgTabAd ?? "";
@@ -488,7 +597,7 @@ namespace KuryeTycoon
             float yazi = Mathf.Min(0.40f, (ic - logo - ara) / Mathf.Max(birim, 5f * 0.62f));
             float toplam = logo + (ad.Length > 0 ? ara + birim * yazi : 0f);
             float x = (W - toplam) * 0.5f;
-            float L = AmgKutuYerles(amgTabLogo, T, (x + logo * 0.5f) / W, 0.5f, logo);
+            float L = AmgKutuYerles(amgTabLogo, T, (x + logo * 0.5f) / W, 0.5f, logo, amgDg, amgDy);
             float yay = L * 0.22f;
             amgTabLogo.ic.style.borderTopLeftRadius = yay;
             amgTabLogo.ic.style.borderTopRightRadius = yay;
@@ -509,7 +618,7 @@ namespace KuryeTycoon
             for (int i = 0; i < amgTabHarfler.Count && i < ad.Length; i++)
             {
                 float en = AmgHarfEni(ad[i]) * yazi;
-                float Lh = AmgKutuYerles(amgTabHarfler[i], T, (x + en * 0.5f) / W, 0.5f, yazi * kare);
+                float Lh = AmgKutuYerles(amgTabHarfler[i], T, (x + en * 0.5f) / W, 0.5f, yazi * kare, amgDg, amgDy);
                 amgTabHarfler[i].harf.style.fontSize = Lh / kare;
                 x += en;
             }
@@ -594,6 +703,16 @@ namespace KuryeTycoon
             amgSonAna = ana;
             amgSonIkinci = ikinci;
             amgSonArma = arma;
+            AmgSirketBoya(amgKatmanEl, amgKatmanRenk, amgArmalar, amgYazilar, amgYer?.tabela, amgTabLogo, amgTabHarfler, ana, ikinci, arma);
+        }
+
+        /// <summary>
+        /// AmgRenkYaz'ın boyama adımı (durumsuz; yükleme perdesindeki garaj da kullanır: UiYuklemeGaraj.cs): katmanlar şirket
+        /// rengine, basılı armalar, kumaştaki ad ve tabela (logo çerçevesi, arma, harfler) verilen renklere / armaya boyanır.
+        /// </summary>
+        static void AmgSirketBoya(List<VisualElement> amgKatmanEl, List<int> amgKatmanRenk, List<AmgArmaEl> amgArmalar, List<KsYaziEl> amgYazilar,
+                                  AmgTabela T, AmgKutuEl amgTabLogo, List<AmgKutuEl> amgTabHarfler, Color ana, Color ikinci, ArmaVeri arma)
+        {
             // katmanlar: tam siyahta bile gölge / parlama biraz seçilsin (kurulum ekranındaki gibi: KsTon)
             for (int i = 0; i < amgKatmanEl.Count; i++)
                 amgKatmanEl[i].style.unityBackgroundImageTintColor = KsTon(amgKatmanRenk[i] == 1 ? ikinci : ana);
@@ -604,7 +723,6 @@ namespace KuryeTycoon
             // kumaşa basılı ad: ikincil renk, kumaşın ışığıyla (ana katman da aynı ışıkla boyanır)
             KsYaziBoya(amgYazilar, KsTon(ikinci));
             // tabela: kurulumdaki renkler (ad ve logo çerçevesi ikincil; logo tam arma), levhanın ışığıyla
-            var T = amgYer?.tabela;
             if (amgTabLogo != null && T != null)
             {
                 Color isik = new Color(T.r, T.g, T.b, 1f);
@@ -659,6 +777,7 @@ namespace KuryeTycoon
             if (amgTuval == null) return;
             float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
+            AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
 
             float simdi = Time.unscaledTime;
             if (simdi >= amgDipSonraki)
@@ -696,6 +815,7 @@ namespace KuryeTycoon
             amgTabLogo = null;
             amgTabHarfler.Clear();
             amgTabAd = null;
+            amgSaat = null;
             amgDg = amgDy = 0f;
             amgYer = null;
             amgDoku = null;

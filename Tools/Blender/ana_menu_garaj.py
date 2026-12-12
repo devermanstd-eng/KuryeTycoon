@@ -11,6 +11,9 @@ Kamera sol arkadan saga donuk (KAM_YAW): solda arka duvarin sol kismi, ortada ke
     aski: mont, kask, anahtarlik; bisiklet, canta, ampul, pompa, koliler, boru ve priz) KENDI koordinatlariyla cizilir ve tek
     bir kati donusumle (KUR_RZ, KUR_D) buraya tasinir: dizilis kurulum ekranindakiyle birebir ayni. Tabelanin koseleri
     garaj_yerlesim.json > tabela'ya yazilir; arayuz son oyunun logosunu ve adini oraya perspektifle yazar.
+    Iki fark: bisiklet ayni kosede ama odaya dogru daha acik durur (GARAJ_BIS_YER / GARAJ_BIS_YON: kurulumdaki durusla on teker
+    bu kameradan masanin arkasinda kaliyordu); duvar saati ibresiz cizilir (ibreleri arayuz gercek saate gore cizer:
+    garaj_yerlesim.json > saat).
   - arka duvarin sol kismi: cay koseli celik raf (etiketli koliler, kiskacli calisma lambasi), beyaz tahta (teslimat listesi,
     rota), takvim (fatura gunleri), fis panosu, sigorta kutusu, yedek dis lastikler, yerde sarjdaki scooter akusu, sarj
     aleti, coklu priz ve uzatma kablosu; kepengin solunda koliler; kepengin ustunde floresan (arayuz kirpistirir).
@@ -683,6 +686,70 @@ def kurulum_ciz(fn):
     yerlestir(fn, d=KUR_D, rz=KUR_RZ)
 
 
+# Bisiklet (kurulum koordinatinda; kurulum_sahne.py > BIS_YER / BIS_YON'un BU SAHNEDEKI degerleri). Kurulum ekraninda kamera
+# duvara dik bakar; burada duvar boyunca, arka sol kosenin onunden bakar: kamera, masanin sol on kosesi ve bisikletin durdugu
+# duvar dibi neredeyse ayni dogrultuda. Kurulumdaki durusla (duvara paralel, yon -8) on teker tamamen masanin arkasinda
+# kaliyordu (resimde yok) ve kadro masaya giriyormus gibi gorunuyordu. Burada arka teker ayni kosede kalir, bisiklet odaya dogru
+# daha acik durur (yon -20): on teker masanin sol on ayagindan ~15 cm solda ve ~15 cm onde biter, kameradan iki teker de tam
+# gorunur (hesap: arka teker resimde x 1197..1237, on teker 1239..1280; masa hicbir noktasini ortmez). Yatis ve direksiyon ayni;
+# duvara paket tasiyicinin sol arka kosesi ve arka camurluk yaslanir (bosluk ~1 cm). Yalniz bu sahnede: kurulum ve bu betigin
+# yardimcilarini yukleyen diger sahneler (kayitlar_sahne.py, ayarlar_sahne.py) kurulum_sahne.py'deki degerlerle cizer.
+GARAJ_BIS_YER = (-3.27, -0.294, 0.0)
+GARAJ_BIS_YON = -20.0
+
+
+def garaj_bisiklet_ciz():
+    """bisiklet_ciz, bu sahnenin durusuyla (GARAJ_BIS_YER / GARAJ_BIS_YON); kurulumun sabitleri sonra geri konur."""
+    global BIS_YER, BIS_YON
+    eski = (BIS_YER, BIS_YON)
+    BIS_YER, BIS_YON = GARAJ_BIS_YER, GARAJ_BIS_YON
+    try:
+        bisiklet_ciz()
+    finally:
+        BIS_YER, BIS_YON = eski
+
+
+def saat_ibrelerini_gizle():
+    """Duvar saatinin ibreleri ve gobegi cizilmez (kurulumdaki "saat" yamasi gibi ibresiz kadran): ibreleri arayuz gercek saate
+    gore cizer (UiAnaMenuGaraj.cs > AmgSaat*; yeri garaj_yerlesim.json > saat). Taban, yamalar ve maskeler icin gecerli."""
+    for o in POZ.get('saat_ibre', ()):
+        try:
+            o.hide_render = True
+            o.hide_viewport = True
+        except Exception:
+            pass
+
+
+def saat_veri(sahne):
+    """Duvar saatinin (kurulum_sahne.py > SAAT_*; bu sahnede sag yan duvarda) kadraninin resimdeki yeri: cx, cy merkez; ux, uy
+    merkezden kadranin sag kenarina (saat 3), vx, vy alt kenarina (saat 6) (0-1; x genislige, y yukseklige gore; armalardaki
+    gibi). Kadran kameraya yan durdugu icin resimde elips: arayuz ibreleri bu paralelkenara oturtur. r, g, b: kadranin isigi
+    (ibresiz kadranin ortasinin medyani / kadranin kendi rengi; arayuz ibre renklerini bununla carpar)."""
+    c = kurulum_noktasi((SAAT_X, SAAT_YUZ_Y, SAAT_Z))
+    sag = kurulum_noktasi((SAAT_X + SAAT_R, SAAT_YUZ_Y, SAAT_Z))
+    alt = kurulum_noktasi((SAAT_X, SAAT_YUZ_Y, SAAT_Z - SAAT_R))
+    cu, cv = resimde(*c)
+    su, sv = resimde(*sag)
+    au, av = resimde(*alt)
+    isik = [1.0, 1.0, 1.0]
+    if sahne is not None:
+        try:
+            import numpy as np
+            h, w = sahne.shape[0], sahne.shape[1]
+            # kadranin ortasi (cizgiler 0.70 R'den baslar; ibreler cizilmedi): 0.3 R'lik kare
+            rx = max(1, int(0.3 * abs(su - cu) * w))
+            ry = max(1, int(0.3 * abs(av - cv) * h))
+            x_, y_ = int(cu * w), int(cv * h)
+            parca = sahne[max(0, h - 1 - y_ - ry):h - y_ + ry, max(0, x_ - rx):x_ + rx + 1, :3]
+            if parca.size:
+                kadran = (0.949, 0.937, 0.906)     # saat_ciz > Saat_kadran '#F2EFE7'
+                isik = [round(float(min(1.0, np.median(parca[:, :, k]) / kadran[k])), 4) for k in range(3)]
+        except Exception:
+            log("HATA saat isigi\n" + traceback.format_exc())
+    return {"cx": round(cu, 5), "cy": round(cv, 5), "ux": round(su - cu, 5), "uy": round(sv - cv, 5),
+            "vx": round(au - cu, 5), "vy": round(av - cv, 5), "r": isik[0], "g": isik[1], "b": isik[2]}
+
+
 def _yerel_sinir(o):
     """Ustsuz nesnenin dunya sinir kutusu (x0, x1, y0, y1, z0, z1; ag kose noktalarindan), yoksa None."""
     me = getattr(o, 'data', None)
@@ -1146,7 +1213,7 @@ def tabela_veri(sahne):
 
 
 # kurulum_sahne.py'deki adlarin (kurulum yerlesimi) yerine gecer: bu sahnenin yerlesim surumu ve aciklamasi
-YERLESIM_SURUM = 4
+YERLESIM_SURUM = 5
 YERLESIM_ACIKLAMA = (
     "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. "
     "Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler "
@@ -1160,7 +1227,9 @@ YERLESIM_ACIKLAMA = (
     "arayuz kameraya cok yan duran bolgedeki adi gostermez. "
     "tabela: kurulum ekranindaki sirket tabelasinin (sag yan "
     "duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. "
-    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin "
+    "Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; "
+    "arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, "
+    "r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin "
     "(garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, "
     "yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.")
 
@@ -1196,6 +1265,7 @@ def garaj_yerlesim_yaz(px_x, px_y, katmanlar, fl_yama, sahne=None, isik=None):
         "armalar": baski_kayitlari(ARMALAR, px_x, px_y, katman_yolu, k_alan),
         "yazilar": baski_kayitlari(YAZILAR, px_x, px_y, katman_yolu, k_alan, yazi=True),
         "tabela": tabela_veri(sahne),
+        "saat": saat_veri(sahne),
         "isik": _alan((isik[0][0] / float(px_x), isik[0][1] / float(px_y), isik[0][2] / float(px_x), isik[0][3] / float(px_y)))
                 if isik and isik[1] else _alan((0, 0, 0, 0)),
         "isikVaryantlar": list(isik[1]) if isik else [],
@@ -1385,7 +1455,7 @@ def ana():
             ("kurulum: harita", lambda: kurulum_ciz(harita_ciz), {}),
             ("kurulum: aski", lambda: kurulum_ciz(aski_ciz), {}),
             ("kurulum: canta", lambda: kurulum_ciz(canta_ciz), {}),
-            ("kurulum: bisiklet", lambda: kurulum_ciz(bisiklet_ciz), {}),
+            ("kurulum: bisiklet", lambda: kurulum_ciz(garaj_bisiklet_ciz), {}),   # bu sahnenin durusu (GARAJ_BIS_*)
             ("kurulum: raf ve saat", lambda: kurulum_ciz(raf_ciz), {}),
             ("kurulum: ampul", lambda: kurulum_ciz(ampul_ciz), {}),
         )
@@ -1401,6 +1471,7 @@ def ana():
             baski_guncelle(os.path.join(CIKTI, ONEK + "_yerlesim.json"), katman_yolu, YERLESIM_ACIKLAMA, YERLESIM_SURUM)
             log("ok yalniz yerlesim %.1fs" % (time.time() - t1))
             return
+        saat_ibrelerini_gizle()   # ibreleri arayuz cizer (taban, yamalar ve katmanlar ibresiz)
         garaj_isiklari_kur()
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 

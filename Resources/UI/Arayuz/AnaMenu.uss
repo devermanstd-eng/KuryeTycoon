@@ -1142,6 +1142,41 @@
    kalınlığı, köşe yuvarlaklığı, armanın boyu ve perspektif koddan: AmgTabelaYerles, AmgRenkYaz */
 .am-garaj-tabela-logo { align-items: center; justify-content: center; overflow: hidden; border-width: 1px; }
 .am-garaj-tabela-arma { flex-shrink: 0; flex-grow: 0; }
+/* duvar saati (garaj_yerlesim.json > saat; UiAnaMenuGaraj.cs > AmgSaat*): render'da kadran ibresiz, ibreleri arayüz gerçek saate
+   göre çizer. Kurulum ekranındaki saatle birebir aynı oranlar (Kurulum3D.uss ".ke-ibre": kadranın, yani 2 x yarıçapın yüzdesi;
+   transform-origin göbeğin ibre içindeki yeri). Kadran "am-garaj-arma" üçlüsünün içinde: resimdeki elipse koddan oturtulur.
+   Renkler koddan (kadranın ışığıyla çarpılır); buradakiler ışıksız değerler. */
+.am-saat-kadran { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-saat-ibre {
+    position: absolute;
+    background-color: rgb(20, 21, 24);
+    border-radius: 1px;
+}
+.am-saat-ibre.akrep { left: 48.6%; width: 2.8%; bottom: 42.5%; height: 31.9%; transform-origin: 50% 76.5%; }
+.am-saat-ibre.yelkovan { left: 48.95%; width: 2.1%; bottom: 41.7%; height: 48.9%; transform-origin: 50% 83%; }
+.am-saat-ibre.saniye { left: 49.7%; width: 0.6%; bottom: 38.7%; height: 45.1%; transform-origin: 50% 74.9%; background-color: rgb(200, 40, 30); }
+.am-saat-ucu {
+    position: absolute;
+    left: -450%;
+    width: 1000%;
+    top: 8.2%;
+    height: 13.3%;
+    border-radius: 50%;
+    background-color: rgb(200, 40, 30);
+}
+.am-saat-gobek {
+    position: absolute;
+    left: 48.4%;
+    top: 48.4%;
+    width: 3.2%;
+    height: 3.2%;
+    border-radius: 50%;
+    background-color: rgb(24, 25, 28);
+}
+.am-saat-gobek.saniye { left: 49.25%; top: 49.25%; width: 1.5%; height: 1.5%; background-color: rgb(200, 40, 30); }
+/* ibrelerin kadrana düşen gölgesi: aynı ibreler, biraz sağ altta, saydam siyah */
+.am-saat-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; translate: 0.4% 1.1%; }
+.am-saat-golge .am-saat-ibre, .am-saat-golge .am-saat-ucu { background-color: rgba(0, 0, 0, 0.2); }
 
 /* gün dönemi ve hava (UiAnaMenuGaraj.cs > AmgIsik*, AmgHavaKur): gün dönemi / hava yamaları tabanın (garaj.png) üstünde, şirket
    katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar.

@@ -6822,3 +6822,5 @@ SİMGE RENGİ	ЦВЕТ ЗНАЧКА
 SİMGE	ЗНАЧОК
 DESEN	УЗОР
 Yeni şirket bu yuvaya kaydedilir.	Новая компания сохраняется в этот слот.
+Işığı yak	Включить свет
+Işığı kapat	Выключить свет

@@ -2631,6 +2631,8 @@ Scripts/UI/Arayuz/UiAlbum.cs	(şimdi %{0:0})
 Scripts/UI/Arayuz/UiAlbum.cs	Kazanıldı: duvarda asılı.
 Scripts/UI/Arayuz/UiAlbum.cs	Henüz kazanılmadı.
 Scripts/UI/Arayuz/UiAlbum.cs	Bonus: {0}
+Scripts/UI/Arayuz/UiAlbumCanli.cs	Işığı yak
+Scripts/UI/Arayuz/UiAlbumCanli.cs	Işığı kapat
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencereli tam ekran
 Scripts/UI/Arayuz/UiAnaMenu.cs	Pencere

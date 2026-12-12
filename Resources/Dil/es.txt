@@ -6822,3 +6822,5 @@ SİMGE RENGİ	COLOR DEL ICONO
 SİMGE	ICONO
 DESEN	PATRÓN
 Yeni şirket bu yuvaya kaydedilir.	La nueva empresa se guarda en esta ranura.
+Işığı yak	Encender la luz
+Işığı kapat	Apagar la luz

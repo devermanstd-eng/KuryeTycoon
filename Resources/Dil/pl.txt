@@ -6822,3 +6822,5 @@ SİMGE RENGİ	KOLOR IKONY
 SİMGE	IKONA
 DESEN	WZÓR
 Yeni şirket bu yuvaya kaydedilir.	Nowa firma zostanie zapisana w tym slocie.
+Işığı yak	Włącz światło
+Işığı kapat	Wyłącz światło

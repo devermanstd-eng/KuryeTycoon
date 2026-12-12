@@ -6822,3 +6822,5 @@ SİMGE RENGİ	COULEUR DE L'ICÔNE
 SİMGE	ICÔNE
 DESEN	MOTIF
 Yeni şirket bu yuvaya kaydedilir.	La nouvelle entreprise est enregistrée dans cet emplacement.
+Işığı yak	Allumer la lumière
+Işığı kapat	Éteindre la lumière

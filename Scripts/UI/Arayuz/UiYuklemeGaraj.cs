@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Yükleme perdesindeki (YuklemePerdesi.cs) garaj: ana menü garajının sahnesi (garaj.png) ve üstünde şirketin görünümü:
+    /// şirket rengine boyanan katmanlar (bisiklet, çanta, mont), çantadaki ve monttaki basılı arma ve ad, tabeladaki arma ve ad.
+    /// Perde eskiden yalnız garaj.png'yi gösteriyordu: resimde mont beyaz, çanta gri, tabela boştur (renk ve yazı arayüzde
+    /// eklenir), bu yüzden yükleme ekranında şirket görünmüyordu. Ana menünün öğeleri GameUI'nin kendi alanlarında ve kendi
+    /// panelinde yaşar (ana menü kalkınca gider); perde ayrı bir panel olduğu için burada kendi öğelerini kurar. Yerleştirme ve
+    /// boyama ana menüyle aynı koddur (UiAnaMenuGaraj.cs: AmgTabelaDiz, AmgSirketBoya; UiKurulumSahne.cs: KsYazi*, KsEgikYerles).
+    /// Duvar saatinin ibreleri de burada çizilir (render ibresiz: AmgSaat*). Işık yamaları, floresan kırpışması ve hava efektleri
+    /// yok: perde karartılmış, durağan bir görüntü.
+    /// </summary>
+    public partial class GameUI
+    {
+        /// <summary>
+        /// Kayıt yüklenirken perdede gösterilecek şirket (kaydın adı, renkleri, arması; ana menü garajındaki varsayılanlarla).
+        /// Kayıt yoksa null (perde şirketi yükleme bitince CompanyProfile'dan alır).
+        /// </summary>
+        internal static ArmaVeri? PerdeSirketi(SaveData sd)
+        {
+            if (sd == null) return null;
+            var v = ArmaVeri.Kayittan(sd, AmgVarsayilanAna, AmgVarsayilanIkinci);
+            if (string.IsNullOrEmpty(v.ad) || v.ad.Trim().Length == 0) v.ad = AmgVarsayilanAd;
+            return v;
+        }
+
+        internal sealed class PerdeGaraj
+        {
+            VisualElement cerceve, tuval, sirketKap;
+            AnaMenuGarajYerlesim yer;
+            Texture2D doku;
+            readonly List<VisualElement> katmanEl = new List<VisualElement>();
+            readonly List<int> katmanRenk = new List<int>();
+            readonly List<AmgArmaEl> armalar = new List<AmgArmaEl>();
+            readonly List<KsYaziEl> yazilar = new List<KsYaziEl>();
+            AmgSaatEl saat;   // duvar saatinin ibreleri (render ibresiz; yerleşimde saat yoksa null)
+            AmgKutuEl tabLogo;
+            readonly List<AmgKutuEl> tabHarfler = new List<AmgKutuEl>();
+            string ad = "";
+            float dg, dy;
+
+            /// <summary>
+            /// Perdenin arka planını garajla kurar (ust: perdenin kökü; ilk çocuk olarak eklenmeli, karartma üstüne gelir).
+            /// Garaj görselleri yoksa null (perde eski düz arka planını kullanır).
+            /// </summary>
+            public static PerdeGaraj Kur(VisualElement ust)
+            {
+                if (ust == null || !AnaMenuGaraj.Aktif) return null;
+                var g = new PerdeGaraj();
+                g.doku = AnaMenuGaraj.Sahne;
+                g.yer = AnaMenuGaraj.Yerlesim ?? AnaMenuGarajYerlesim.Yukle();
+                g.cerceve = U.Gecirgen(ust, "yukleme-arka");
+                g.cerceve.style.overflow = Overflow.Hidden;   // tuval ekrandan taşar ("cover")
+                g.tuval = U.Gecirgen(g.cerceve, "am-garaj-tuval");
+                g.tuval.style.backgroundImage = new StyleBackground(g.doku);
+                // şirketin görünümü tuvalle aynı boyda bir kapta: şirket bilinmiyorken topluca gizlenir
+                g.sirketKap = U.Gecirgen(g.tuval);
+                g.sirketKap.style.position = Position.Absolute;
+                g.sirketKap.style.left = 0f;
+                g.sirketKap.style.top = 0f;
+                g.sirketKap.style.width = Length.Percent(100f);
+                g.sirketKap.style.height = Length.Percent(100f);
+                g.sirketKap.style.display = DisplayStyle.None;
+                foreach (var k in g.yer.katmanlar)
+                {
+                    if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
+                    var kd = AnaMenuGaraj.Katman(k.kod);
+                    if (kd == null) continue;
+                    var e = U.Gecirgen(g.sirketKap, "am-garaj-katman");
+                    e.style.backgroundImage = new StyleBackground(kd);
+                    AmgYuzde(e, k.x0, k.y0, k.x1, k.y1);
+                    g.katmanEl.Add(e);
+                    g.katmanRenk.Add(k.renk == 1 ? 1 : 0);
+                }
+                foreach (var a in g.yer.yazilar)
+                {
+                    var k = KsYaziKur(g.sirketKap, a, "am-garaj-yazi");
+                    if (k != null) g.yazilar.Add(k);
+                }
+                foreach (var a in g.yer.armalar)
+                {
+                    if (a == null || (Mathf.Abs(a.ux) + Mathf.Abs(a.uy)) < 1e-5f || (Mathf.Abs(a.vx) + Mathf.Abs(a.vy)) < 1e-5f) continue;
+                    var k = new AmgArmaEl { a = a, dis = U.Gecirgen(g.sirketKap, "am-garaj-arma") };
+                    k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
+                    k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic");
+                    k.simge = UiArma.KurSimge(k.ic, "am-garaj-arma-simge");
+                    k.simge.pickingMode = PickingMode.Ignore;
+                    g.armalar.Add(k);
+                }
+                if (g.yer.tabela != null && g.yer.tabela.Gecerli)
+                {
+                    g.tabLogo = AmgKutuKur(g.sirketKap, "am-garaj-tabela-logo");
+                    g.tabLogo.harf.RemoveFromHierarchy();
+                    g.tabLogo.arma = UiArma.Kur(g.tabLogo.ic, "am-garaj-tabela-arma");
+                    g.tabLogo.arma.pickingMode = PickingMode.Ignore;
+                }
+                g.saat = AmgSaatKur(g.tuval, g.yer.saat);   // şirketten bağımsız: hep görünür
+                g.cerceve.RegisterCallback<GeometryChangedEvent>(_ => g.Olcekle());
+                return g;
+            }
+
+            /// <summary>Sahneyi perdeye "cover" serer (ana menüdeki AmgOlcekle ile aynı hiza) ve yazıları / armaları yerleştirir.</summary>
+            void Olcekle()
+            {
+                float g = cerceve.layout.width, y = cerceve.layout.height;
+                if (float.IsNaN(g) || float.IsNaN(y) || g < 1f || y < 1f || doku == null) return;
+                float dg0 = Mathf.Max(1, doku.width), dy0 = Mathf.Max(1, doku.height);
+                float s = Mathf.Max(g / dg0, y / dy0);
+                dg = dg0 * s;
+                dy = dy0 * s;
+                tuval.style.left = -(dg - g) * yer.hizaX;
+                tuval.style.top = -(dy - y) * yer.hizaY;
+                tuval.style.width = dg;
+                tuval.style.height = dy;
+                AmgSaatYerles(saat, dg, dy);
+                Yerles();
+            }
+
+            /// <summary>Perde açıkken her kare: duvar saati gerçek saati gösterir (saniye değişince yazar).</summary>
+            public void Canlandir() => AmgSaatYaz(saat);
+
+            void Yerles()
+            {
+                if (dg < 1f || dy < 1f) return;
+                foreach (var k in armalar)
+                {
+                    var a = k.a;
+                    float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
+                    float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
+                    KsEgikYerles(k.dis, k.orta, k.ic, a.cx * dg, a.cy * dy, L, L, ux, uy, vx, vy);
+                    k.simge.style.width = L * KsArmaSimgeOran;
+                    k.simge.style.height = L * KsArmaSimgeOran;
+                }
+                KsYaziYerles(yazilar, dg, dy, ad);
+                AmgTabelaDiz(yer.tabela, tabLogo, tabHarfler, ad, dg, dy);
+            }
+
+            /// <summary>
+            /// Garajı verilen şirketle boyar ve yazar (renkler, arma, ad). null: şirket bilinmiyor; şirket öğeleri gizlenir
+            /// (boyasız sahne), yükleme bitince CompanyProfile ile yeniden çağrılır.
+            /// </summary>
+            public void Yaz(ArmaVeri? sirket)
+            {
+                if (sirket == null)
+                {
+                    sirketKap.style.display = DisplayStyle.None;
+                    return;
+                }
+                var v = sirket.Value;
+                v.ad = (v.ad ?? "").Trim();
+                if (v.ad.Length == 0) v.ad = AmgVarsayilanAd;
+                v.ana.a = 1f;
+                v.ikincil.a = 1f;
+                if (v.ad != ad || (tabLogo != null && tabHarfler.Count != v.ad.Length))
+                {
+                    ad = v.ad;
+                    foreach (var k in tabHarfler) k.dis.RemoveFromHierarchy();
+                    tabHarfler.Clear();
+                    if (tabLogo != null)
+                        foreach (char c in ad)
+                        {
+                            var k = AmgKutuKur(sirketKap, null);
+                            U.Metin(k.harf, c.ToString());
+                            tabHarfler.Add(k);
+                        }
+                    KsYaziMetin(yazilar, ad);
+                    Yerles();
+                }
+                AmgSirketBoya(katmanEl, katmanRenk, armalar, yazilar, yer.tabela, tabLogo, tabHarfler, v.ana, v.ikincil, v);
+                sirketKap.style.display = DisplayStyle.Flex;
+            }
+        }
+    }
+}

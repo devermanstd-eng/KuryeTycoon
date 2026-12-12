@@ -428,7 +428,7 @@ namespace KuryeTycoon
             Anlatici.Secili = (Anlatici.Tur)setupAnlatici;
             KurulumProfilEsitle();   // ad, renkler, arma → CompanyProfile
             if (newGameSlot >= 0) SaveSystem.Slot = newGameSlot;
-            deferred = () => YuklemePerdesi.Baslat(() => GameBootstrap.I.StartGame());   // u143: yükleme ekranı
+            deferred = () => YuklemePerdesi.Baslat(() => GameBootstrap.I.StartGame(), ArmaVeri.Simdiki);   // u143: yükleme ekranı
         }
 
         /// <summary>Kurulumda seçilen renk: 0 ana, 1 ikincil, 2 armanın simge rengi.</summary>
@@ -722,7 +722,7 @@ namespace KuryeTycoon
                             confirmOldSlot = -1;
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-                        });
+                        }, PerdeSirketi(slotSaves[slot]));
                     };
                     if (i == enYeni) KurVurguDugme(dugmeler, devamYazi, null, devam, true, "kurulum-dg", "kurulum-devam");
                     else U.Dugme(dugmeler, devamYazi, devam, "ilk", "kurulum-devam");

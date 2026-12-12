@@ -368,3 +368,35 @@
     background-color: rgb(255, 226, 178);
     opacity: 0;
 }
+/* ---------------------------------------------------------------- ışık anahtarı (UiKayitlarCanli.cs > KycIsikKur)
+   Işık kapalıyken sahnenin üstüne konan önceden çizilmiş küçük yamalar (kolun "kapalı" hâli, sönük lamba): yeri yüzdeyle koddan */
+.kyc-yama {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* karanlık örtü: sahnenin, katmanların ve kartların üstünde (dokusu ve saydamlığı koddan; tıklamayı geçirir) */
+.kyc-ortu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* anahtarın tıklama alanı (yeri yüzdeyle koddan) ve fare üstündeyken yanan hafif sıcak parıltı */
+.kyc-anahtar { position: absolute; }
+.kyc-anahtar-vurgu {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    top: -22%;
+    bottom: -22%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.kyc-anahtar.ust > .kyc-anahtar-vurgu { opacity: 0.36; }
+.kyc-anahtar:active > .kyc-anahtar-vurgu { opacity: 0.6; }

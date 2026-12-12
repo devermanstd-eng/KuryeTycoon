@@ -2923,7 +2923,7 @@ ETKILESIM = [
     dict(kod='mont', tur='dizi', kare=5, fps=22, tekrar=1, ses='mont', pay=10, dogrudan=True),
     dict(kod='lamba', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=16,
          ek=((-2.02, -0.02, 1.52), (-0.98, -0.02, 1.52), (-2.02, -0.72, 0.70), (-0.98, -0.72, 0.70))),     # isik havuzu: masa ve arkasindaki pano
-    dict(kod='dizustu', tur='anahtar', kare=DIZUSTU_KARE, fps=16, tekrar=1, ses='kapak', pay=14, dogrudan=True),
+    dict(kod='dizustu', tur='anahtar', kare=DIZUSTU_KARE, fps=40, tekrar=1, ses='kapak', pay=14, dogrudan=True),   # 7 kare / 40 fps = 0.18 sn (16 fps = 0.44 sn agir kaliyordu)
     dict(kod='saat', tur='saat', kare=1, fps=1, tekrar=1, ses='saat', pay=6, dogrudan=True),
 ]
 

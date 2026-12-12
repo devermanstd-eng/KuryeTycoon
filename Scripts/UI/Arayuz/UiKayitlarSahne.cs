@@ -481,7 +481,7 @@ namespace KuryeTycoon
                             confirmOldSlot = -1;
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
-                        });
+                        }, PerdeSirketi(slotSaves[slot]));   // yükleme ekranındaki garaj bu kaydın şirket renginde
                     }, "kys-yukle");
                     KysDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
                 }
