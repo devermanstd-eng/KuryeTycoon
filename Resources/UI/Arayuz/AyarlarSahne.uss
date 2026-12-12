@@ -2,11 +2,16 @@
    AnaMenu.uss'teki "gs" (cam + pirinç) kurallarına ek; yalnız Ayarlar ekranının sahneli köküne (gs-zemin + gs + ays) eklenir,
    AnaMenu.uss / Kurye.uss / HudV2.uss'e dokunmaz. Görseller Resources/UI/Ayarlar/ (Blender: Tools/Blender/ayarlar_sahne.py);
    yoksa bu dosya hiç yüklenmez ve Ayarlar eski cam panelle çizilir.
-   Düzen: sahne (garajın atölye köşesi) bütün ekranı kaplar ("cover", yeri koddan: AysOlcekle). Ayar içeriği duvardaki kara
-   tahtanın üstünde (ays-tahta; yeri yerlesim.json'dan, tuvalin içinde yüzdeyle); kontroller AnaMenu.uss'teki ".gs .gs-ayar"
-   görünümüyle aynen (koyu zemin, krem yazı, altın seçim). Sekme düğmeleri tezgâh çekmecelerindeki etiket levhalarının tam
-   üstünde (ays-etiket); seçili sekmenin nesnesine düşen ışık önceden render edilmiş yama (ays-vurgu), opaklığı geçişle.
-   Seçiciler ".gs Button.gs-dg" kurallarından güçlü olsun diye kökün iki sınıfıyla (".gs.ays") yazıldı. */
+   Düzen: sahne (garajın atölye köşesi) bütün ekranı kaplar ("cover", yeri koddan: AysOlcekle). Ayar içeriği duvardaki ayar
+   defterinin (üstten halkalı dosya) kâğıt sayfasında (ays-tahta: sayfanın yazı alanı; yeri yerlesim.json > tahta, tuvalin
+   içinde yüzdeyle; sınıfın adı eski kara tahtadan kaldı). Kontroller KÂĞIT DİLİNDE: "Kayıtlı oyunlar" ekranındaki
+   (KayitlarSahne.uss) gibi yarı saydam koyu mürekkep yazı, kalem çizgisi çerçeveler, seçili öğe turuncu fosforlu kalem
+   dolgusu + koyu yazı. Bu kurallar AnaMenu.uss'teki ".gs .gs-ayar" (koyu zemin, krem yazı) kurallarını YALNIZ burada ezer:
+   hepsi ".gs.ays .ays-ayar" altında (kökte "ays" yalnız sahne kuruluyken var); eski cam panel (".gs .gs-ayar") ve oyun içi
+   Esc > Ayarlar (UiAyarlar.cs, bu dosyayı hiç yüklemez) etkilenmez. Sekme düğmeleri tezgâh çekmecelerindeki etiket
+   levhalarının tam üstünde (ays-etiket); defterin sağ kenarındaki renkli ayraçlar da tıklanır (ays-ayrac); seçili sekmenin
+   nesnesine düşen ışık önceden render edilmiş yama (ays-vurgu), opaklığı geçişle.
+   Seçiciler ".gs Button.gs-dg" ve ".gs .gs-ayar ..." kurallarından güçlü olsun diye kökün iki sınıfıyla (".gs.ays") yazıldı. */
 
 .gs-zemin.gs.ays {
     align-items: stretch;
@@ -36,27 +41,151 @@
 /* nesnenin tıklanır alanı (görünmez) */
 .ays-sicak { position: absolute; }
 
-/* kara tahta: hafif perde (tebeşir izlerini yatıştırır, yazı okunur kalır) ve kaydırılan içerik */
+/* defter sayfası: yazı alanı (kâğıt sahnede; burada zemin yok) ve kaydırılan içerik */
 .ays-tahta {
     position: absolute;
     flex-direction: column;
     overflow: hidden;
 }
-.ays-tahta-perde {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(8, 12, 10, 0.30);
-}
 .ays-govde {
     flex-grow: 1;
     flex-shrink: 1;
-    padding: 0 8px 8px 22px;
+    padding: 0 2px 4px 8px;
 }
-.gs.ays .ays-ayar { padding-right: 14px; padding-bottom: 10px; }
-.gs.ays .ays-ayar .bolum { margin-top: 14px; }
+.gs.ays .ays-ayar { padding-right: 12px; padding-bottom: 8px; }
+/* kaydırma çubuğu: kâğıtta ince mürekkep */
+.gs.ays .ays-govde .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(44, 38, 34, 0.42); }
+.gs.ays .ays-govde .unity-scroller--vertical:hover .unity-base-slider__dragger { background-color: rgba(44, 38, 34, 0.70); }
+
+/* defterin sağ kenarındaki renkli ayraç (sahnede render): görünmez tıklanır alan; üstüne gelince hafif aydınlanır, seçili
+   bölümünki ince mürekkep çerçeveyle öne çıkar. Yer ve boy satır içi yüzdeyle (koddan). */
+.ays-ayrac {
+    position: absolute;
+    border-width: 2px;
+    border-left-width: 0;
+    border-radius: 0 5px 5px 0;
+    border-color: rgba(24, 20, 16, 0);
+    background-color: rgba(255, 255, 255, 0);
+    transition-property: background-color, border-color;
+    transition-duration: 0.15s;
+}
+.ays-ayrac.ustunde { background-color: rgba(255, 255, 255, 0.12); }
+/* seçili ayraç: rengi örtülmesin (beyaz perde rengi siliyordu); yalnız koyu kalem çerçevesi */
+.ays-ayrac.secili,
+.ays-ayrac.secili.ustunde {
+    background-color: rgba(255, 255, 255, 0);
+    border-color: rgba(24, 20, 16, 0.85);
+}
+
+/* ---------------------------------------------------------------- ayar kontrolleri = kâğıda mürekkep
+   AnaMenu.uss > ".gs .gs-ayar ..." kurallarının kâğıt karşılıkları (aynı seçici + ".ays" ve ".ays-ayar": bir sınıf daha
+   güçlü, ayrıca bu dosya sonra eklenir). Boylar ve düzen oradan kalır; burada renkler, çerçeveler ve başlık.
+   Mürekkep rgba(44, 38, 34): KayitlarSahne.uss ile aynı; turuncu rgb(246, 164, 58): oradaki "Yükle" etiketi. */
+
+/* bölüm başlığı: sayfanın üstünde büyük başlık, altı fosforlu kalemle çizilmiş gibi; yanında kalem çizgisi */
+.gs.ays .ays-ayar .bolum { margin-top: 4px; margin-bottom: 14px; align-items: center; }
+.gs.ays .ays-ayar .bolum-yazi {
+    font-size: 25px;
+    letter-spacing: 3px;
+    color: rgba(30, 24, 20, 0.95);
+    padding: 0 10px 0 8px;
+    border-radius: 3px;
+    border-bottom-width: 5px;
+    border-color: rgba(246, 164, 58, 0.85);
+    background-color: rgba(246, 164, 58, 0.22);
+    rotate: -0.6deg;
+}
+.gs.ays .ays-ayar .bolum-cizgi { height: 2px; margin-left: 16px; border-radius: 1px; opacity: 1; background-color: rgba(44, 38, 34, 0.42); }
+.gs.ays .ays-ayar .yz-metin { color: rgba(44, 38, 34, 0.94); }
+.gs.ays .ays-ayar .yz-metin.soluk { color: rgba(84, 74, 64, 0.94); }
+.gs.ays .ays-ayar .yardim-rozet {
+    background-color: rgba(246, 164, 58, 0.30);
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.62);
+    color: rgba(34, 28, 24, 0.94);
+}
+.gs.ays .ays-ayar .yardim-rozet:hover { background-color: rgb(246, 164, 58); color: rgb(36, 18, 6); }
+
+/* seçim şeridi (tek seçim): kalemle çizilmiş kutu; seçili parça fosforlu kalemle boyanmış */
+.gs.ays .ays-ayar .secenekler {
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.55);
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.gs.ays .ays-ayar .secenekler > .secenek {
+    border-width: 1.5px;
+    border-radius: 4px;
+    color: rgba(64, 54, 46, 0.94);
+}
+.gs.ays .ays-ayar .secenekler > .secenek:hover { background-color: rgba(44, 38, 34, 0.12); color: rgb(20, 16, 12); }
+.gs.ays .ays-ayar .secenekler > .secenek.secili,
+.gs.ays .ays-ayar .secenekler > .secenek.secili:hover {
+    border-width: 1.5px;
+    border-color: rgba(132, 68, 12, 0.90);
+    background-color: rgb(246, 164, 58);
+    color: rgb(36, 18, 6);
+}
+/* çipler (çözünürlük listesi): kalem çerçeveli küçük kutular; seçili fosforlu */
+.gs.ays .ays-ayar .yz-cipler > .yz-cip {
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.50);
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: rgba(44, 38, 34, 0.94);
+}
+.gs.ays .ays-ayar .yz-cipler > .yz-cip:hover { border-color: rgba(24, 20, 16, 0.95); color: rgb(20, 16, 12); background-color: rgba(44, 38, 34, 0.12); }
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili:hover {
+    border-color: rgba(132, 68, 12, 0.90);
+    background-color: rgb(246, 164, 58);
+    color: rgb(36, 18, 6);
+}
+/* onay kutusu: kalemle çizilmiş kare; işaretliyken turuncu dolgu, koyu tik (tikin rengi AnaMenu.uss'ten: koyu) */
+.gs.ays .ays-ayar .onay > .onay-kutu {
+    border-width: 2px;
+    border-color: rgba(44, 38, 34, 0.78);
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.28);
+}
+.gs.ays .ays-ayar .onay:hover > .onay-kutu { border-color: rgb(20, 16, 12); background-color: rgba(44, 38, 34, 0.10); }
+.gs.ays .ays-ayar .onay > .onay-kutu.secili { background-color: rgb(246, 164, 58); border-color: rgba(60, 32, 8, 0.95); }
+.gs.ays .ays-ayar .onay:hover > .onay-kutu.secili { background-color: rgb(255, 178, 72); border-color: rgb(36, 18, 6); }
+.gs.ays .ays-ayar .onay > .onay-yazi { color: rgba(44, 38, 34, 0.94); }
+/* kaydırıcı: cetvelle çizilmiş mürekkep çizgisi, turuncu tutamak (koyu kenar) */
+.gs.ays .ays-ayar .yz-kaydir-ad { color: rgba(84, 74, 64, 0.94); }
+.gs.ays .ays-ayar .yz-kaydir-deger { color: rgba(34, 28, 24, 0.94); }
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    height: 4px;
+    margin-top: -2px;
+    border-width: 0;
+    border-radius: 2px;
+    background-color: rgba(44, 38, 34, 0.60);
+}
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger {
+    border-width: 2px;
+    border-color: rgb(34, 28, 24);
+    background-color: rgb(246, 164, 58);
+}
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 190, 92); }
+/* dil kartları: bayrak + ad, kalem çerçeveli; seçili kart fosforlu dolgu ve kalın koyu turuncu çerçeve. Bayrağa ince koyu
+   kenar: açık renkli bayraklar kâğıtta kaybolmasın */
+.gs.ays .ays-ayar .dil-secim > .dil-kart {
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.48);
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.gs.ays .ays-ayar .dil-secim > .dil-kart:hover { background-color: rgba(44, 38, 34, 0.12); border-color: rgba(24, 20, 16, 0.95); scale: 1.03 1.03; }
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-width: 2px;
+    border-color: rgb(132, 68, 12);
+    background-color: rgba(246, 164, 58, 0.78);
+}
+.gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-bayrak { border-width: 1px; border-color: rgba(30, 24, 20, 0.50); }
+.gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(36, 18, 6); }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
@@ -100,3 +229,133 @@
 }
 .gs.ays .ays-baslik { font-size: 30px; }
 .gs.ays .ays-aciklama { margin-top: 2px; font-size: 12.5px; }
+
+/* ---------------------------------------------------------------- sahnenin canlılığı (UiAyarlarCanli.cs; "ayc-")
+   Kap tuvali kaplar; ışık yamalarının üstünde, kara tahtanın içeriğinin ve sekme düğmelerinin altında. Yer, boy, ölçek ve
+   saydamlık koddan; burada geçiş (transition) yok. */
+.ayc-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+/* floresan kırpışırken odanın kararması, günün dönemine göre ince renk (rengi koddan), flaşın odaya vuran ışığı */
+.ayc-kis,
+.ayc-ton,
+.ayc-oda-flas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.ayc-kis { background-color: rgb(5, 6, 9); opacity: 0; }
+.ayc-ton { background-color: rgba(0, 0, 0, 0); }
+.ayc-oda-flas { background-color: rgb(236, 242, 255); opacity: 0; }
+/* yumuşak leke: tüpün ve tahtanın ışığı, buhar, küçük ışıklar, kadran, hale, objektif, flaş, kürede dolaşan ışık */
+.ayc-leke {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* tahtanın önünde süzülen tebeşir tozu */
+.ayc-toz { position: absolute; overflow: hidden; }
+.ayc-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: rgb(232, 238, 232);
+    opacity: 0;
+}
+/* Ses: nota işareti (baş + sap + bayrak; yeri, ölçeği, dönmesi koddan) */
+.ayc-nota {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 18px;
+    opacity: 0;
+}
+.ayc-nota-bas {
+    position: absolute;
+    left: 1px;
+    top: 12px;
+    width: 7px;
+    height: 5px;
+    border-radius: 3px;
+    rotate: -22deg;
+    background-color: rgb(255, 232, 186);
+}
+.ayc-nota-sap {
+    position: absolute;
+    left: 6.5px;
+    top: 2px;
+    width: 1.5px;
+    height: 13px;
+    background-color: rgb(255, 232, 186);
+}
+.ayc-nota-bayrak {
+    position: absolute;
+    left: 7px;
+    top: 3px;
+    width: 6px;
+    height: 2px;
+    border-radius: 1px;
+    rotate: 28deg;
+    background-color: rgb(255, 232, 186);
+}
+/* Ekran: televizyon ekranının ışıması ve kayan parazit çizgileri (köşe yarıçapı ve çizgi boyu koddan) */
+.ayc-tv {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    background-color: rgb(196, 232, 236);
+    opacity: 0;
+}
+.ayc-tv-cizgi {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.55);
+}
+/* Şehir: haritadaki rota noktaları, pin ve nabzı (sol üst köşe noktanın yerinde: kendi boyunun yarısı kadar geri çekilir) */
+.ayc-rota {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    translate: -50% -50%;
+    background-color: rgb(255, 214, 120);
+    opacity: 0;
+}
+.ayc-pin {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: rgb(255, 244, 228);
+    translate: -50% -50%;
+    background-color: rgb(226, 60, 40);
+    opacity: 0;
+}
+.ayc-pin-halka {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: rgb(255, 206, 150);
+    translate: -50% -50%;
+    opacity: 0;
+}

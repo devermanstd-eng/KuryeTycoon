@@ -221,6 +221,7 @@ namespace KuryeTycoon
                 kysKatmanEl.Add(e);
                 kysKatmanBilgi.Add(k);
             }
+            KycKur();   // KANCA: sahnenin canlılığı (UiKayitlarCanli.cs): katmanların altına kesitler, üstüne ışık ve toz
             // kartlar tuvalin içinde: sahneyle birlikte kayar ve ölçeklenir (liste KysKartlar'da; UiKurulum.KayitlariYenile temizler)
             kurKayitKap = U.Gecirgen(kysTuval, "kys-kartlar");
 
@@ -302,6 +303,7 @@ namespace KuryeTycoon
                 kart.style.height = py / s;
                 kart.style.scale = new Scale(new Vector3(s, s, 1f));
             }
+            KycYerles();   // KANCA: canlılık katmanları yeni boya oturur, öne gelen pano yeniden yazılır (UiKayitlarCanli.cs)
         }
 
         // ------------------------------------------------------------------ kart parçaları (kâğıda yazılan / iliştirilen)
@@ -535,6 +537,7 @@ namespace KuryeTycoon
             kysKatmanEl.Clear();
             kysKatmanBilgi.Clear();
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
+            KycSifirla();   // KANCA: canlılık katmanları (UiKayitlarCanli.cs)
         }
     }
 }

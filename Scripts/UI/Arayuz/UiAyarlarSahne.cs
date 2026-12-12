@@ -8,10 +8,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Ayarlar sahnesindeki bir sekme nesnesi (tezgâhtaki küre, harita, radyo, televizyon, fotoğraf makinesi). kod: dil | sehir |
     /// ses | ekran | grafik. nesne: nesnenin resimdeki kutusu (tıklanır), etiket: çekmecedeki etiket levhası (sekme düğmesi tam
-    /// üstüne konur), vurgu: vurgu_&lt;kod&gt;.png yamasının yeri (nesnenin spotu yanarken o bölge). Hepsi 0–1; x sağa, y aşağı.
+    /// üstüne konur), vurgu: vurgu_&lt;kod&gt;.png yamasının yeri (nesnenin spotu yanarken o bölge), ayrac: ayar defterinin sağ
+    /// kenarında o bölümün renkli ayracı (isteğe bağlı: eski yerleşimde yok, o zaman ayraç vurgusu kurulmaz). Hepsi 0–1; x sağa,
+    /// y aşağı.
     /// </summary>
     [Serializable]
-    public class AysSekme { public string kod; public KsAlan nesne, etiket, vurgu; }
+    public class AysSekme { public string kod; public KsAlan nesne, etiket, vurgu, ayrac; }
 
     /// <summary>
     /// Ayarlar sahnesinin yerleşimi (Resources/UI/Ayarlar/yerlesim.json). Dosyayı Blender betiği (Tools/Blender/ayarlar_sahne.py)
@@ -25,7 +27,8 @@ namespace KuryeTycoon
         public int surum, genislik, yukseklik;
         /// <summary>Her ekranda görünmesi gereken alan: resim ekrana "cover" serilir ama bu alan kırpılmaz.</summary>
         public KsAlan guvenli;
-        /// <summary>Kara tahtanın yazı yüzeyi: ayar içeriği buraya oturur.</summary>
+        /// <summary>Ayar defterinin (üstten halkalı dosya) kâğıt sayfasındaki yazı alanı: ayar içeriği buraya oturur. Anahtarın
+        /// adı eski kara tahtadan kaldı (yerlesim.json'un yapısı değişmesin diye).</summary>
         public KsAlan tahta;
         public AysSekme[] sekmeler;
 
@@ -112,9 +115,11 @@ namespace KuryeTycoon
     ///  • Sahne (sahne.png) ekrana "cover" serilir; resim 16:9'dan geniş çizildiği için 16:9'da iki yanı kırpılır, daha geniş
     ///    ekranda yanlardaki alet panoları açılır. yerlesim.json > guvenli alanı hiç kırpılmaz (çok dar ya da çok geniş ekranda
     ///    resim küçülür, kenarda koyu şerit kalır).
-    ///  • Ayar içeriği duvardaki kara tahtanın yazı yüzeyine oturur (yerlesim.json > tahta). İçerik eskisiyle aynı Yazici ve
-    ///    aynı AyarBolumu çağrıları (UiAnaMenu.cs > AnaMenuYaz); kontrollerin görünümü AnaMenu.uss'teki ".gs .gs-ayar" (koyu
-    ///    zemin, krem yazı, altın seçim) olduğu gibi kalır: tahta koyu, üstünde yalnız hafif bir perde var.
+    ///  • Ayar içeriği duvardaki ayar defterinin (üstten halkalı, açık duran dosya) kâğıt sayfasına oturur (yerlesim.json >
+    ///    tahta). İçerik eskisiyle aynı Yazici ve aynı AyarBolumu çağrıları (UiAnaMenu.cs > AnaMenuYaz); kontroller kâğıt
+    ///    diline çevrilir (AyarlarSahne.uss > ".gs.ays .ays-ayar": koyu mürekkep yazı, kalem çizgisi çerçeve, seçili öğe turuncu
+    ///    fosforlu kalem; "Kayıtlı oyunlar" ekranındaki kâğıtla aynı dil). Defterin sağ kenarındaki renkli ayraçlar da sekmedir:
+    ///    tıklanır, seçili bölümünki ince bir çerçeveyle öne çıkar (yerlesim.json > sekmeler[].ayrac).
     ///  • Sekmeler tezgâhtaki nesnelerdir: Dil = dünya küresi, Şehir = katlanmış harita, Ses = radyo, Ekran = televizyon,
     ///    Grafik = fotoğraf makinesi. Sekme düğmesi nesnenin altındaki çekmecenin etiket levhasının tam üstünde durur; nesnenin
     ///    kendisi de tıklanır. Seçili sekmenin nesnesine ışık düşer: o nesnenin önceden render edilmiş yaması (vurgu_&lt;kod&gt;.png)
@@ -131,7 +136,7 @@ namespace KuryeTycoon
         Texture2D aysDoku;
 
         /// <summary>Bir sekmenin sahnedeki parçaları: ışık yaması (yoksa null), nesnenin tıklanır alanı, etiket düğmesi.</summary>
-        class AysSekmeEl { public AysSekme s; public int bolum; public VisualElement vurgu, sicak; public Button etiket; }
+        class AysSekmeEl { public AysSekme s; public int bolum; public VisualElement vurgu, sicak, ayrac; public Button etiket; }
         readonly List<AysSekmeEl> aysSekmeler = new List<AysSekmeEl>();
 
         /// <summary>
@@ -159,7 +164,7 @@ namespace KuryeTycoon
             kok.styleSheets.Add(stil);
             aysKok = kok;
 
-            // Sahne ve ışık yamaları (yer ve boy AysOlcekle'den; yamalar, tahta ve etiketler tuvalin içinde yüzdeyle)
+            // Sahne ve ışık yamaları (yer ve boy AysOlcekle'den; yamalar, defter sayfası ve etiketler tuvalin içinde yüzdeyle)
             aysTuval = U.Gecirgen(kok, "ays-tuval");
             aysTuval.style.backgroundImage = new StyleBackground(doku);
             for (int i = 0; i < AmAyarBolumSayisi; i++)
@@ -175,10 +180,10 @@ namespace KuryeTycoon
                 aysSekmeler.Add(k);
             }
 
-            // Kara tahta: hafif perde ve kaydırılan ayar içeriği (kontroller AnaMenu.uss > ".gs .gs-ayar")
+            AycKur();   // KANCA: sahnenin canlılığı (UiAyarlarCanli.cs): yamaların üstünde, defterin ve düğmelerin altında
+            // Defter sayfası: kaydırılan ayar içeriği kâğıdın yazı alanında (kontroller kâğıt dilinde: AyarlarSahne.uss)
             var tahta = U.El(aysTuval, "ays-tahta");
             KsYuzdeYer(tahta, yer.tahta.x0, yer.tahta.y0, yer.tahta.x1, yer.tahta.y1);
-            U.Gecirgen(tahta, "ays-tahta-perde");
             amAyarKaydir = KurKaydir(tahta, "ays-govde");
             ay = new Yazici(this, U.El(amAyarKaydir, "gs-ayar", "ays-ayar")) { SinifliSecim = true };
 
@@ -193,8 +198,16 @@ namespace KuryeTycoon
                 U.Tikla(k.sicak, () => AysSekmeSec(sekme.bolum));
                 k.etiket = GsDugme(aysTuval, BuyukHarf(bolumAdlari[k.bolum]), () => AysSekmeSec(sekme.bolum), "ays-etiket");
                 KsYuzdeYer(k.etiket, k.s.etiket.x0, k.s.etiket.y0, k.s.etiket.x1, k.s.etiket.y1);
-                foreach (var e in new VisualElement[] { k.sicak, k.etiket })
+                // defterin sağ kenarındaki renkli ayraç (sahnede render): tıklanır, seçiliyken ince çerçeve
+                if (AyarlarSahneYerlesim.Gecerli(k.s.ayrac))
                 {
+                    k.ayrac = U.El(aysTuval, "ays-ayrac");
+                    KsYuzdeYer(k.ayrac, k.s.ayrac.x0, k.s.ayrac.y0, k.s.ayrac.x1, k.s.ayrac.y1);
+                    U.Tikla(k.ayrac, () => AysSekmeSec(sekme.bolum));
+                }
+                foreach (var e in new VisualElement[] { k.sicak, k.etiket, k.ayrac })
+                {
+                    if (e == null) continue;
                     e.RegisterCallback<PointerEnterEvent>(_ => AysUstunde(sekme, true));
                     e.RegisterCallback<PointerLeaveEvent>(_ => AysUstunde(sekme, false));
                 }
@@ -224,14 +237,16 @@ namespace KuryeTycoon
             AysVurguYaz();
         }
 
-        /// <summary>Fare nesnenin ya da etiketinin üstünde: ışık yaması yarı parlak, etiket üstüne gelinmiş gibi.</summary>
+        /// <summary>Fare nesnenin, etiketinin ya da ayracının üstünde: ışık yaması yarı parlak, etiket ve ayraç üstüne gelinmiş gibi.</summary>
         static void AysUstunde(AysSekmeEl k, bool ustunde)
         {
             k.vurgu?.EnableInClassList("ustunde", ustunde);
             k.etiket?.EnableInClassList("ustunde", ustunde);
+            k.ayrac?.EnableInClassList("ustunde", ustunde);
         }
 
-        /// <summary>Seçili bölümün nesnesinde ışık yaması görünür (geçiş AyarlarSahne.uss'te); ~50 ms'de bir ve seçim değişince.</summary>
+        /// <summary>Seçili bölümün nesnesinde ışık yaması görünür, defterdeki ayracı çerçevelenir (geçiş AyarlarSahne.uss'te);
+        /// ~50 ms'de bir ve seçim değişince.</summary>
         void AysVurguYaz()
         {
             if (aysKok == null) return;
@@ -239,6 +254,7 @@ namespace KuryeTycoon
             {
                 bool sec = k.bolum == amAyarBolum;
                 k.vurgu?.EnableInClassList("secili", sec);
+                k.ayrac?.EnableInClassList("secili", sec);
                 // seçili etiket turuncu zeminde koyu yazı (genel gs-dg kuralı yazıyı açık bırakıyordu; satır içi stil USS'i ezer)
                 if (k.etiket != null)
                     k.etiket.style.color = sec ? new StyleColor(new Color32(46, 24, 10, 255)) : new StyleColor(StyleKeyword.Null);
@@ -251,8 +267,8 @@ namespace KuryeTycoon
             resim <= ekran ? (ekran - resim) * 0.5f : Mathf.Clamp(ekran * 0.5f - merkez * resim, ekran - resim, 0f);
 
         /// <summary>
-        /// Sahneyi ekrana "cover" serer (oran korunur, ekran tam kaplanır), ama güvenli alan (tahta, nesneler, etiketler) kırpılacaksa
-        /// resmi o alan sığacak kadar küçültür (kenarda kökün koyu zemini kalır). Yamalar, tahta ve etiketler tuvalin içinde
+        /// Sahneyi ekrana "cover" serer (oran korunur, ekran tam kaplanır), ama güvenli alan (defter, nesneler, etiketler) kırpılacaksa
+        /// resmi o alan sığacak kadar küçültür (kenarda kökün koyu zemini kalır). Yamalar, defter sayfası ve etiketler tuvalin içinde
         /// yüzdeyle durduğu için birlikte ölçeklenir. Etiket yazısının boyu levhanın ekrandaki boyuna göre. Ekranın boyu değişince.
         /// </summary>
         void AysOlcekle()
@@ -277,8 +293,9 @@ namespace KuryeTycoon
                 float levha = (k.s.etiket.y1 - k.s.etiket.y0) * dy;
                 k.etiket.style.fontSize = Mathf.Clamp(levha * 0.40f, 9f, 18f);
             }
-            // açıklama yalnız başlıkla tahtanın arasına sığıyorsa
+            // açıklama yalnız başlıkla defterin arasına sığıyorsa
             if (aysAciklama != null) U.Goster(aysAciklama, ust + aysYer.tahta.y0 * dy >= 132f);
+            AycOlcekle(dg, dy);   // KANCA: canlılık katmanları tuvalin yeni boyuna oturur (UiAyarlarCanli.cs)
         }
     }
 }

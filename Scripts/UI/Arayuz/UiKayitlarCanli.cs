@@ -1,0 +1,401 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Kayıtlı oyunlar sahnesindeki bir klips pano (yerlesim.json > canli > panolar): levha (x0..y1), asıldığı çivi (px, py: fare
+    /// üstündeyken ölçeğin sabit noktası), klipsin ortası (kx, ky), dosyanın levhadan taşan tırnağı (tx0..ty1), levhanın köşe
+    /// yarıçapı (kose) ve 1 metrenin boyu (m); kose ve m resim genişliğine oran, gerisi resimde 0–1.
+    /// </summary>
+    [Serializable]
+    public class KycPano
+    {
+        public float x0, y0, x1, y1, px, py, kx, ky, tx0, ty0, tx1, ty1, kose, m;
+        public bool Gecerli => x1 - x0 > 0.01f && y1 - y0 > 0.01f && m > 0f;
+    }
+
+    /// <summary>Kayıtlı oyunlar sahnesinde hareketli katmanların tutunduğu yerler (Tools/Blender/kayitlar_sahne.py > kys_canli).</summary>
+    [Serializable]
+    public class KycYerler
+    {
+        /// <summary>Çalışma lambasının abajurunun ağzı ve ışığın duvarda baktığı nokta.</summary>
+        public ScNokta lamba, lambaHedef;
+        /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının sağ alt köşesi.</summary>
+        public ScKesit[] anahtarlar;
+        public ScKesit takvim;
+        public KycPano[] panolar;
+    }
+
+    /// <summary>yerlesim.json'un yalnız "canli" bölümü (dosyanın gerisini UiKayitlarSahne.cs > KayitlarSahneYerlesim okur).</summary>
+    [Serializable]
+    public class KycDosya
+    {
+        public KycYerler canli;
+
+        /// <summary>Okur; dosya ya da "canli" bölümü yoksa null (ekran çalışır, yalnız sahne hareketsiz kalır).</summary>
+        public static KycYerler Yukle()
+        {
+            var ta = Resources.Load<TextAsset>("UI/Kayitlar/yerlesim");
+            if (ta == null) return null;
+            try { return JsonUtility.FromJson<KycDosya>(ta.text)?.canli; }
+            catch (Exception) { return null; }
+        }
+    }
+
+    /// <summary>
+    /// Kayıtlı oyunlar sahnesinin "canlılığı" (UiKayitlarSahne.cs çağırır: KycKur, KycYerles, KycSifirla). Ana menü garajındaki
+    /// dil (UiAnaMenuCanli.cs): yeni render yok, hepsi arayüz öğesi; yerleri Blender betiğinin yazdığı yerlesim.json > canli'dan.
+    ///  • Çalışma lambası (sağ üst): abajurun ağzındaki sıcak parıltı ve duvardaki ışık havuzu nefes alır, hafifçe titrer; ışık
+    ///    konisinin içinde toz zerreleri süzülür (UiToz; kartların ALTINDA: yazının üstüne tane gelmez). Akşam / gece daha belirgin.
+    ///  • Anahtarlar (sol): ara sıra (ve ekran açılınca bir kez) kancalarında hafifçe sallanıp durulur. Her anahtar sahne
+    ///    resminden kesilmiş bir parçadır (gölgesiyle), kancanın çevresinde döner; durunca kesit gizlenir (resim aynen kalır).
+    ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra kıpırdar (aynı kesit yöntemi; rüzgârlı havada daha sık).
+    ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
+    ///    çevresinde %1,2 büyür, altına gölge düşer, klipsin çevresinde sıcak ışık yanar. Geçiş koddan (yumuşak), USS'siz.
+    ///  • Günün saatine göre ince renk tonu (AnaMenuIsik; ana menüyle aynı dönem); yağmurlu / fırtınalı havada duvarda serin,
+    ///    oynak bir ışık (dışarıdaki yağmurun yansıması gibi).
+    /// Ekran açık değilken adım hemen döner (hiçbir şey yazılmaz). Grafik kalitesi Düşük'ken adımların yarısı atlanır, toz
+    /// yarıya iner, yağmur ışığı yoktur. Görünüm: Resources/UI/Arayuz/KayitlarSahne.uss ("kyc-").
+    /// </summary>
+    public partial class GameUI
+    {
+        const int KycTozAdet = 22;
+        /// <summary>Fare üstündeyken panonun büyümesi (oran) ve geçiş hızı (1 / sn).</summary>
+        const float KycBuyume = 0.012f, KycGecisHizi = 6f;
+
+        /// <summary>Kesilip döndürülen parça (anahtar, takvim köşesi): en son yazılan açı (derece; 0 = gizli).</summary>
+        class KycKesitEl { public ScKesit k; public VisualElement e; public float aci; }
+        /// <summary>Bir klips panonun hareketli parçaları: gölgeler, levha ve tırnak kesitleri, klips ışığı; sev: öne gelme (0–1).</summary>
+        class KycPanoEl { public KycPano p; public VisualElement golge, golgeDis, levha, tirnak, isik; public float sev, yazilan = -1f; }
+
+        KycYerler kycYer;
+        VisualElement kycAlt, kycUst, kycTon, kycLamba, kycHavuz, kycTozKap;
+        readonly List<VisualElement> kycToz = new List<VisualElement>(), kycYagmur = new List<VisualElement>();
+        readonly List<KycKesitEl> kycAnahtarlar = new List<KycKesitEl>();
+        KycKesitEl kycTakvim;
+        readonly List<KycPanoEl> kycPanolar = new List<KycPanoEl>();
+        UiToz.Isik kycTozIsik;
+        System.Random kycRastgele;
+        Vector2 kycFare;
+        bool kycFareVar, kycAcik, kycAtla, kycKaranlik;
+        float kycSon, kycKontrol, kycYagmurSev, kycYagmurHedef, kycRuzgar;
+        float kycAnahtarBas = -100f, kycAnahtarSonraki, kycAnahtarGenlik, kycTakvimBas = -100f, kycTakvimSonraki, kycTakvimGenlik;
+
+        /// <summary>
+        /// KysEkranKur'dan (katmanlardan sonra, kartların kabından önce): hareketli katmanları kurar. Alt kap (gölgeler ve
+        /// sahne kesitleri) şirket rengi katmanlarının ALTINA, üst kap (ton, ışık, toz) katmanlarla kartların ARASINA girer.
+        /// </summary>
+        void KycKur()
+        {
+            KycSifirla();
+            if (!kysAktif || kysKok == null || kysTuval == null || kysDoku == null) return;
+            kycYer = KycDosya.Yukle();
+            kycRastgele = new System.Random();
+            var pus = AnaMenuGaraj.Pus;
+            var sicak = AnaMenuGorselleri.Parilti;
+
+            kycAlt = U.Gecirgen(kysTuval, "kyc-kap");
+            kycAlt.SendToBack();   // tuvalin ilk çocuğu: katmanların altında
+            kycUst = U.Gecirgen(kysTuval, "kyc-kap");
+            kycTon = U.Gecirgen(kycUst, "kyc-ton");
+
+            var y = kycYer;
+            if (y != null && y.anahtarlar != null)
+                foreach (var a in y.anahtarlar)
+                    if (a != null && a.Gecerli) kycAnahtarlar.Add(new KycKesitEl { k = a, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) });
+            if (y != null && y.takvim != null && y.takvim.Gecerli)
+                kycTakvim = new KycKesitEl { k = y.takvim, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) };
+            if (y != null && y.panolar != null)
+                for (int i = 0; i < y.panolar.Length && i < SaveSystem.SlotCount; i++)
+                {
+                    var p = y.panolar[i];
+                    if (p == null || !p.Gecerli) { kycPanolar.Add(null); continue; }
+                    var el = new KycPanoEl { p = p };
+                    el.golgeDis = U.Gecirgen(kycAlt, "kyc-golge", "dis");
+                    el.golge = U.Gecirgen(kycAlt, "kyc-golge");
+                    el.levha = ScKesitKur(kycAlt, "kyc-kesit", kysDoku);
+                    if (p.tx1 > p.tx0 && p.ty1 > p.ty0) el.tirnak = ScKesitKur(kycAlt, "kyc-kesit", kysDoku);
+                    el.isik = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                    kycPanolar.Add(el);
+                }
+
+            // yağmurda duvarda oynayan serin ışık (iki büyük leke), lambanın ışık havuzu, konideki toz, ağızdaki parıltı
+            for (int i = 0; i < 2; i++) kycYagmur.Add(ScLeke(kycUst, "kyc-leke", pus, new Color(0.70f, 0.82f, 1f)));
+            if (y != null && y.lamba != null && y.lamba.Gecerli && y.lambaHedef != null && y.lambaHedef.Gecerli)
+            {
+                kycHavuz = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                kycTozKap = U.Gecirgen(kycUst, "kyc-toz");
+                UiToz.Kur(kycTozKap, kycToz, KycTozAdet, "kyc-toz-tane");
+                kycLamba = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                // tanenin koni eksenine uzaklığı: ağızda dar, duvara doğru genişler ve söner
+                var a = y.lamba;
+                var b = y.lambaHedef;
+                float oran = kysYer != null && kysYer.genislik > 0 ? kysYer.yukseklik / (float)kysYer.genislik : 0.5625f;
+                KycTozKutusu(out float kx0, out float ky0, out float kx1, out float ky1);
+                kycTozIsik = (tx, ty) =>
+                {
+                    float px = kx0 + tx * (kx1 - kx0) - a.x, py = (ky0 + ty * (ky1 - ky0) - a.y) * oran;
+                    float dx = b.x - a.x, dy = (b.y - a.y) * oran;
+                    float l2 = dx * dx + dy * dy;
+                    float s = l2 > 1e-6f ? (px * dx + py * dy) / l2 : 0f;
+                    if (s < 0f || s > 1f) return 0f;
+                    float ex = px - s * dx, ey = py - s * dy;
+                    float k = Mathf.Clamp01(1f - Mathf.Sqrt(ex * ex + ey * ey) / (0.016f + 0.085f * s));
+                    return k * k * Mathf.Lerp(1f, 0.2f, s);
+                };
+            }
+
+            kysKok.RegisterCallback<PointerMoveEvent>(KycFareOynadi, TrickleDown.TrickleDown);
+            kysKok.RegisterCallback<PointerLeaveEvent>(_ => kycFareVar = false);
+            kysKok.schedule.Execute(KycCanlandir).Every(ScAdimMs);
+        }
+
+        /// <summary>Toz kabının resimdeki kutusu (0–1): lambanın ağzından ışığın baktığı noktaya, yanlarda payla.</summary>
+        void KycTozKutusu(out float x0, out float y0, out float x1, out float y1)
+        {
+            var a = kycYer.lamba;
+            var b = kycYer.lambaHedef;
+            x0 = Mathf.Clamp01(Mathf.Min(a.x, b.x) - 0.05f);
+            x1 = Mathf.Clamp01(Mathf.Max(a.x, b.x) + 0.05f);
+            y0 = Mathf.Clamp01(Mathf.Min(a.y, b.y) - 0.01f);
+            y1 = Mathf.Clamp01(Mathf.Max(a.y, b.y));
+        }
+
+        /// <summary>Farenin tuvaldeki yeri (piksel; panoların üstünde mi diye KycCanlandir bakar). Düğmelerin üstündeyken de gelir.</summary>
+        void KycFareOynadi(PointerMoveEvent e)
+        {
+            if (kysTuval == null) return;
+            kycFare = kysTuval.WorldToLocal((Vector2)e.position);
+            kycFareVar = true;
+        }
+
+        /// <summary>
+        /// KysKartYerles'in sonunda (ekran boyu değişti ya da kartlar yeniden kuruldu): yeri sabit öğeler (kesitler, gölgeler,
+        /// parıltılar, toz kabı) tuvalin yeni boyuna oturur; kartların ölçeği yeniden yazıldığı için öne gelme baştan uygulanır.
+        /// </summary>
+        void KycYerles()
+        {
+            if (kycUst == null || kysDg < 2f || kysDy < 2f) return;
+            float dg = kysDg, dy = kysDy;
+            foreach (var a in kycAnahtarlar) ScKesitYerles(a.e, a.k.x0, a.k.y0, a.k.x1, a.k.y1, a.k.px, a.k.py, dg, dy);
+            if (kycTakvim != null) ScKesitYerles(kycTakvim.e, kycTakvim.k.x0, kycTakvim.k.y0, kycTakvim.k.x1, kycTakvim.k.y1, kycTakvim.k.px, kycTakvim.k.py, dg, dy);
+            foreach (var el in kycPanolar)
+            {
+                if (el == null) continue;
+                var p = el.p;
+                float kose = p.kose * dg, pm = p.m * dg;
+                ScKesitYerles(el.levha, p.x0, p.y0, p.x1, p.y1, p.px, p.py, dg, dy);
+                el.levha.style.borderTopLeftRadius = el.levha.style.borderTopRightRadius = kose;
+                el.levha.style.borderBottomLeftRadius = el.levha.style.borderBottomRightRadius = kose;
+                if (el.tirnak != null) ScKesitYerles(el.tirnak, p.tx0, p.ty0, p.tx1, p.ty1, p.px, p.py, dg, dy);
+                foreach (var g in new[] { el.golge, el.golgeDis })
+                {
+                    g.style.left = p.x0 * dg;
+                    g.style.top = p.y0 * dy;
+                    g.style.width = (p.x1 - p.x0) * dg;
+                    g.style.height = (p.y1 - p.y0) * dy;
+                    g.style.borderTopLeftRadius = g.style.borderTopRightRadius = g.style.borderBottomLeftRadius = g.style.borderBottomRightRadius = kose;
+                    g.style.transformOrigin = new TransformOrigin((p.px - p.x0) * dg, (p.py - p.y0) * dy, 0f);
+                }
+                ScKoy(el.isik, p.kx * dg, p.ky * dy, 0.46f * pm, 0.26f * pm);
+                el.yazilan = -1f;   // kartın ölçeği KysKartYerles'te sıfırlandı: yeniden yaz
+            }
+            if (kycLamba != null)
+            {
+                var a = kycYer.lamba;
+                var b = kycYer.lambaHedef;
+                float pm = a.m * dg;
+                ScKoy(kycLamba, a.x * dg, a.y * dy, 0.44f * pm, 0.44f * pm);
+                ScKoy(kycHavuz, Mathf.Lerp(a.x, b.x, 0.62f) * dg, Mathf.Lerp(a.y, b.y, 0.62f) * dy, 1.15f * pm, 1.0f * pm);
+                KycTozKutusu(out float x0, out float y0, out float x1, out float y1);
+                kycTozKap.style.left = x0 * dg;
+                kycTozKap.style.top = y0 * dy;
+                kycTozKap.style.width = (x1 - x0) * dg;
+                kycTozKap.style.height = (y1 - y0) * dy;
+            }
+            for (int i = 0; i < kycYagmur.Count; i++)
+                ScKoy(kycYagmur[i], (0.22f + 0.5f * i) * dg, (0.30f + 0.12f * i) * dy, 0.62f * dg, 0.8f * dy);
+            KycPanolariYaz(true);
+        }
+
+        /// <summary>KysSifirla'dan (ve KycKur'un başında): öğeler ekranla birlikte gitti.</summary>
+        void KycSifirla()
+        {
+            kycYer = null;
+            kycAlt = kycUst = kycTon = kycLamba = kycHavuz = kycTozKap = null;
+            kycToz.Clear();
+            kycYagmur.Clear();
+            kycAnahtarlar.Clear();
+            kycTakvim = null;
+            kycPanolar.Clear();
+            kycTozIsik = null;
+            kycFareVar = kycAcik = kycAtla = kycKaranlik = false;
+            kycSon = kycKontrol = kycYagmurSev = kycYagmurHedef = kycRuzgar = 0f;
+            kycAnahtarBas = kycTakvimBas = -100f;
+            kycAnahtarSonraki = kycTakvimSonraki = 0f;
+        }
+
+        /// <summary>Her ~33 ms; yalnız Kayıtlı oyunlar ekranı açıkken iş yapar.</summary>
+        void KycCanlandir()
+        {
+            if (!kysAktif || kycUst == null || kysDg < 2f || kysDy < 2f) return;
+            if (anaEkran != AnaEkran.Kayitlar) { kycAcik = false; kycFareVar = false; return; }
+            float simdi = Time.unscaledTime;
+            if (!kycAcik)
+            {
+                // ekran yeni açıldı: anahtarlar bir kez sallanır (biri yanından geçmiş gibi), hava / dönem hemen okunur
+                kycAcik = true;
+                kycSon = 0f;
+                kycKontrol = 0f;
+                kycAnahtarBas = simdi + 0.25f;
+                kycAnahtarGenlik = 2.4f;
+                kycAnahtarSonraki = simdi + 9f + (float)kycRastgele.NextDouble() * 9f;
+                kycTakvimSonraki = simdi + 4f + (float)kycRastgele.NextDouble() * 6f;
+            }
+            kycAtla = !kycAtla;
+            bool dusuk = ScDusuk;
+            if (dusuk && kycAtla) return;
+            float dt = kycSon > 0f ? Mathf.Clamp(simdi - kycSon, 0f, 0.2f) : 0f;
+            kycSon = simdi;
+
+            if (simdi >= kycKontrol)
+            {
+                // saniyede bir: günün dönemi (ton, lambanın gücü) ve hava (yağmur ışığı, rüzgârda daha sık kıpırtı)
+                kycKontrol = simdi + 1f;
+                var donem = AnaMenuIsik.SimdikiDonem();
+                var g = AnaMenuIsik.Coz(donem, AnaMenuIsik.SimdikiHava());
+                kycKaranlik = donem == AnaMenuIsik.Donem.Aksam || donem == AnaMenuIsik.Donem.Gece;
+                kycYagmurHedef = dusuk ? 0f : g.yagmur;
+                kycRuzgar = g.ruzgar;
+                kycTon.style.backgroundColor = ScDonemTonu(donem);
+            }
+
+            // fare hangi panonun üstünde (levha ve klipsin kolu); rozet panosu açıkken hiçbiri
+            int ustunde = -1;
+            if (kycFareVar && !panoAcik)
+            {
+                float fx = kycFare.x / kysDg, fy = kycFare.y / kysDy;
+                for (int i = 0; i < kycPanolar.Count; i++)
+                {
+                    var el = kycPanolar[i];
+                    if (el != null && fx >= el.p.x0 && fx <= el.p.x1 && fy >= el.p.py && fy <= el.p.y1) { ustunde = i; break; }
+                }
+            }
+            for (int i = 0; i < kycPanolar.Count; i++)
+                if (kycPanolar[i] != null) kycPanolar[i].sev = Mathf.MoveTowards(kycPanolar[i].sev, i == ustunde ? 1f : 0f, dt * KycGecisHizi);
+            KycPanolariYaz(false);
+            foreach (var el in kycPanolar)
+                if (el != null) ScOpak(el.isik, el.sev <= 0f ? 0f : 0.22f * Mathf.SmoothStep(0f, 1f, el.sev) * (0.92f + 0.08f * Mathf.Sin(simdi * 2.2f)));
+
+            // lamba: yavaş nefes ve çok hafif titreme (ana menüdeki masa lambası gibi); karanlıkta biraz daha güçlü
+            float nefes = Mathf.Sin(simdi * 0.8f), titreme = Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f;
+            float guc = kycKaranlik ? 1.25f : 1f;
+            ScOpak(kycLamba, (0.15f + 0.035f * nefes + 0.03f * titreme) * guc);
+            ScOpak(kycHavuz, (0.05f + 0.014f * Mathf.Sin(simdi * 0.8f - 0.6f) + 0.01f * titreme) * guc);
+            if (kycTozKap != null)
+                UiToz.Yaz(kycTozKap, kycToz, simdi, kycTozIsik, (0.8f + 0.2f * nefes) * guc, 307, dusuk ? KycTozAdet / 2 : -1);
+
+            // yağmur: duvarda serin, oynak ışık
+            kycYagmurSev = Mathf.MoveTowards(kycYagmurSev, kycYagmurHedef, dt * 0.5f);
+            for (int i = 0; i < kycYagmur.Count; i++)
+                ScOpak(kycYagmur[i], kycYagmurSev <= 0.01f ? 0f
+                    : kycYagmurSev * 0.06f * (0.35f + 0.65f * Mathf.PerlinNoise(simdi * 1.3f, 3.7f + i * 5.1f)));
+
+            // anahtarlar: 9–18 sn'de bir (rüzgârda daha sık) hafif bir sarsıntı; her anahtar biraz gecikmeli ve farklı tempoda
+            if (simdi >= kycAnahtarSonraki)
+            {
+                kycAnahtarBas = simdi;
+                kycAnahtarGenlik = 1.3f + 1.3f * (float)kycRastgele.NextDouble();
+                kycAnahtarSonraki = simdi + (9f + (float)kycRastgele.NextDouble() * 9f) * (kycRuzgar >= 0.3f ? 0.6f : 1f);
+            }
+            for (int i = 0; i < kycAnahtarlar.Count; i++)
+            {
+                float f = AmgKarma(i + 3, 12.9898f);
+                KycKesitYaz(kycAnahtarlar[i], ScSalinim(simdi - kycAnahtarBas - 0.09f * i, kycAnahtarGenlik * (0.75f + 0.5f * f), 1.25f + 0.3f * f, 1.5f, 6f));
+            }
+            // takvim: sayfanın köşesi kısa bir an kıpırdar
+            if (simdi >= kycTakvimSonraki)
+            {
+                kycTakvimBas = simdi;
+                kycTakvimGenlik = 0.8f + 0.7f * (float)kycRastgele.NextDouble();
+                kycTakvimSonraki = simdi + (8f + (float)kycRastgele.NextDouble() * 12f) * (kycRuzgar >= 0.3f ? 0.5f : 1f);
+            }
+            if (kycTakvim != null) KycKesitYaz(kycTakvim, ScSalinim(simdi - kycTakvimBas, kycTakvimGenlik, 2.3f, 0.8f, 3.2f));
+        }
+
+        /// <summary>Kesiti açısıyla döndürür (derece); açı sıfıra inince kesit gizlenir (altındaki resim aynısı: dikiş kalmaz).</summary>
+        static void KycKesitYaz(KycKesitEl k, float aci)
+        {
+            if (k == null || k.e == null) return;
+            if (Mathf.Abs(aci) < 0.01f) aci = 0f;
+            if (aci == k.aci) return;
+            k.aci = aci;
+            ScOpak(k.e, aci == 0f ? 0f : 1f);
+            if (aci != 0f) k.e.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree));
+        }
+
+        /// <summary>
+        /// Panoların öne gelmesi: levha ve tırnak kesitleri, gölgeler, o yuvanın şirket rengi katmanları ve kartı çivinin
+        /// çevresinde birlikte büyür (hepsi aynı noktaya göre: üst üste kalırlar). Yalnız değişince yazar; zorla: hepsini baştan.
+        /// </summary>
+        void KycPanolariYaz(bool zorla)
+        {
+            if (kysYer == null || kysDg < 2f || kysDy < 2f) return;
+            for (int i = 0; i < kycPanolar.Count; i++)
+            {
+                var el = kycPanolar[i];
+                if (el == null) continue;
+                float e = Mathf.SmoothStep(0f, 1f, el.sev);
+                if (!zorla && Mathf.Abs(e - el.yazilan) < 0.0005f) continue;
+                el.yazilan = e;
+                var p = el.p;
+                float f = 1f + KycBuyume * e;
+                float Px = p.px * kysDg, Py = p.py * kysDy;
+                var olcek = new Scale(new Vector3(f, f, 1f));
+                bool acik = e > 0f;
+
+                // levha ve tırnak (dönüşüm noktaları çivide: ScKesitYerles), gölgeler (biraz aşağıda ve sağda: ışık soldan, üstten)
+                ScOpak(el.levha, acik ? 1f : 0f);
+                ScOpak(el.tirnak, acik ? 1f : 0f);
+                ScOpak(el.golge, 0.26f * e);
+                ScOpak(el.golgeDis, 0.12f * e);
+                if (acik)
+                {
+                    float kay = p.m * kysDg * 0.012f * e;   // gölgenin kayması: ~1,2 cm
+                    el.levha.style.scale = olcek;
+                    if (el.tirnak != null) el.tirnak.style.scale = olcek;
+                    el.golge.style.scale = olcek;
+                    el.golge.style.translate = new Translate(kay * 0.45f, kay);
+                    el.golgeDis.style.scale = new Scale(new Vector3(f * 1.012f, f * 1.008f, 1f));
+                    el.golgeDis.style.translate = new Translate(kay * 0.8f, kay * 1.9f);
+                }
+
+                // şirket rengi katmanları (dönüşüm noktası kendi ortası: çiviye göre büyüme = ölçek + kaydırma)
+                for (int n = 0; n < kysKatmanEl.Count; n++)
+                {
+                    var b = kysKatmanBilgi[n];
+                    if (b.yuva != i) continue;
+                    var ke = kysKatmanEl[n];
+                    if (!acik) { ke.style.scale = StyleKeyword.Null; ke.style.translate = StyleKeyword.Null; continue; }
+                    float cx = (b.x0 + b.x1) * 0.5f * kysDg, cy = (b.y0 + b.y1) * 0.5f * kysDy;
+                    ke.style.scale = olcek;
+                    ke.style.translate = new Translate((cx - Px) * (f - 1f), (cy - Py) * (f - 1f));
+                }
+
+                // kart (dönüşüm noktası sol üst köşesi; kendi ölçeği KysKartYerles'teki gibi kâğıdın eninden)
+                var kart = i < kysKartlar.Length ? kysKartlar[i] : null;
+                if (kart == null || i >= kysYer.yuvalar.Length) continue;
+                var k = kysYer.yuvalar[i];
+                float pg = (k.x1 - k.x0) * kysDg;
+                if (pg < 1f) continue;
+                float s = pg / Mathf.Clamp(pg, KysTasarimEnAz, KysTasarimG);
+                kart.style.scale = new Scale(new Vector3(s * f, s * f, 1f));
+                if (acik) kart.style.translate = new Translate((k.x0 * kysDg - Px) * (f - 1f), (k.y0 * kysDy - Py) * (f - 1f));
+                else kart.style.translate = StyleKeyword.Null;
+            }
+        }
+    }
+}

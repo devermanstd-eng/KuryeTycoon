@@ -310,3 +310,61 @@
     color: rgb(255, 242, 232);
 }
 .gs-zemin.gs.kys-kok Button.kys-dg.kys-tehlike.dolu:hover { background-color: rgb(206, 62, 46); color: rgb(255, 250, 244); }
+
+/* ---------------------------------------------------------------- sahnenin canlılığı (UiKayitlarCanli.cs; "kyc-")
+   İki kap tuvali kaplar: alttaki (gölgeler, sahne kesitleri) şirket rengi katmanlarının altında, üstteki (ton, ışık, toz)
+   katmanlarla kartların arasında. Yer, boy, ölçek, dönme ve saydamlık koddan; burada geçiş (transition) yok. */
+.kyc-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+/* günün dönemine göre ince renk (rengi ve alfası koddan) */
+.kyc-ton {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+/* yumuşak leke: lambanın parıltısı ve ışık havuzu, klipsin ışığı, yağmurda duvardaki ışık */
+.kyc-leke {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* sahne resminden kesilmiş parça (anahtar, takvim köşesi, klips panonun levhası ve tırnağı): arka planı sahnenin kendisi,
+   boyu ve kayması koddan; oynarken görünür */
+.kyc-kesit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+}
+/* öne gelen panonun altındaki gölge: içteki koyu, dıştaki (dis) biraz büyük ve soluk */
+.kyc-golge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgb(20, 12, 6);
+    opacity: 0;
+}
+.kyc-golge.dis { background-color: rgb(14, 9, 5); }
+/* lambanın ışık konisindeki toz */
+.kyc-toz { position: absolute; overflow: hidden; }
+.kyc-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(255, 226, 178);
+    opacity: 0;
+}

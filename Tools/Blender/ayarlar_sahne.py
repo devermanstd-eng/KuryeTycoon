@@ -4,12 +4,16 @@ Unity: Kurye Tycoon > Blender > Ayarlar sahnesini üret (Editor/BlenderCalistir.
 Editor'den de olur. Oyunda gercek zamanli 3D yok: UiAyarlarSahne.cs bu PNG'leri ust uste dizer.
 
 Sahne: ana menudeki, kurulumdaki ve odul duvarindaki AYNI garajin atolye kosesi; kamera arka duvara DUZ bakar (duvar y = 0,
-resim duzlemine paralel: tahta ve etiketler resimde duz dikdortgendir, perspektif gerekmez).
-  - ortada, duvarda buyuk KARA TAHTA (ahsap cerceve, tebesir rafi, tebesirler, silgi). Ayar icerigi bunun yazi yuzeyine
-    oturur (yerlesim.json > tahta). Beyaz tahta yerine koyu tahta: butun 3D ekranlarin ortak dili koyu zemin + krem yazi +
-    altin vurgu; ayar kontrolleri (AnaMenu.uss > ".gs .gs-ayar") bu dil icin cizildi ve koyu tahtada ek perde gerekmeden
-    okunur. Beyaz tahta ana menu garajinin duvarinda zaten var; burada parlak beyaz bir dikdortgen ekranin %35'ini kaplardi.
-  - tahtanin altinda ahsap tezgah; ustunde BES SEKME NESNESI yan yana (soldan saga, ayar bolumlerinin sirasi):
+resim duzlemine paralel: defter sayfasi ve etiketler resimde duz dikdortgendir, perspektif gerekmez).
+  - ortada, duvarda buyuk AYAR DEFTERI (kullanim kilavuzu): USTTEN HALKALI, yatay, acik duran bir dosya. Duvardaki ahsap
+    rafa oturur, duvara yaslidir; kameraya duz bakan tek buyuk kagit sayfa. Ustte metal halkalar ve mekanizma sirti, sayfanin
+    altinda arkadaki sayfalarin kat kat kenarlari, sag kenarda bes renkli AYRAC (yukaridan asagi ayar bolumlerinin sirasi),
+    sag alt kosede kahve halkasi, solda ipe bagli kursun kalem, rafta bir kalem ve silgi. Ayar icerigi sayfanin yazi alanina
+    oturur (yerlesim.json > tahta: anahtarin adi eski kara tahtadan kaldi, yapisi ayni). Kagit, "Kayitli oyunlar" ekranindaki
+    klips panolarin kagidiyla ayni malzeme (kagit('#F4EFE3')): arayuz ustune koyu murekkeple yazar (AyarlarSahne.uss).
+    Neden ustten halkali tek sayfa: ayar icerigi genis (dil listesi 4 sutun, kaydiricilar); ortadan halka gecen iki sayfalik
+    acilim icerigi ikiye bolerdi.
+  - defterin altinda ahsap tezgah; ustunde BES SEKME NESNESI yan yana (soldan saga, ayar bolumlerinin sirasi):
     dil = kucuk dunya kuresi, sehir = katlanmis sehir haritasi (yaninda pusula ve kalem), ses = eski ahsap radyo,
     ekran = kucuk tuplu televizyon, grafik = mini sehpada fotograf makinesi. Her nesnenin altindaki cekmecenin onunde pirinc
     cerceveli koyu bir ETIKET LEVHASI var: arayuz sekme dugmesini tam ustune koyar (yerlesim.json > sekmeler[].etiket).
@@ -18,7 +22,7 @@ resim duzlemine paralel: tahta ve etiketler resimde duz dikdortgendir, perspekti
     degismeyen pikseller sahneyle birebir ayni, dikis olmaz), kenarlari yumusak saydam -> vurgu_<kod>.png.
   - iki yanda delikli alet panolari (anahtar takimi, cekic, pense, tornavidalar, testere, su terazisi, serit metre, kavanoz
     rafi, ic lastik, kangal uzatma kablosu), sagda sigorta kutusu, tezgahta mengene, alet cantasi, coklu priz ve kablolar,
-    kupa, bant; duvarda ayni yesil yagli boya kusak, z 2.52'deki elektrik borusu, tahtanin ustunde ayni atolye floresani,
+    kupa, bant; duvarda ayni yesil yagli boya kusak, z 2.52'deki elektrik borusu, defterin ustunde ayni atolye floresani,
     kadrajin disinda (sol ustte) ayni emaye abajurlu ampul. Isik ve pozlama ana menu garajinin ic isiklariyla ayni dil.
   - ustte (duvarin ust seridi) baslik ve "Ana menu" dugmesi icin yer bos: arayuz oraya yazar.
 
@@ -33,16 +37,18 @@ buraya da yansir). Beton, siva, yesil kusak, ahsap, metal, delikli pano, sac boy
 Ciktilar (Resources/UI/Ayarlar/; PNG .meta'larini Unity uretir, ice aktarma ayari Editor/ArayuzDokuAyari.cs):
   sahne.png          opak sahne (AYAR genislik x yukseklik), spotlar sonuk
   vurgu_<kod>.png    kod = dil | sehir | ses | ekran | grafik: o nesnenin spotu yanarken bolgenin yamasi (kenari yumusak)
-  yerlesim.json      BU BETIK YAZAR: tahtanin yazi yuzeyi, nesnelerin, etiket levhalarinin ve yamalarin resimdeki yeri
+  yerlesim.json      BU BETIK YAZAR: defter sayfasinin yazi alani, ayraclarin, nesnelerin, etiket levhalarinin ve yamalarin yeri
                      (0-1; x saga, y asagi), guvenli alan, kamera. UiAyarlarSahne.cs okur. Elle degistirme.
+                     "canli": hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler: floresan, kupa, priz
+                     dugmesi, TV isigi ve ekrani, sigorta kutusu, radyo kadrani, objektif, kure, harita (ays_canli).
 Ayar: ~/FoxCourier/hud_icons_final/ayarlar_sahne/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.5, "vurgu": 18, "ornek": 128}).
 Sure: varsayilan ayarla (GPU) ~15-25 dk hedef; uzarsa cfg.json'da "ornek" dusur (96) ya da "genislik" 1920 yap.
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek; ayni dosyalara yazar).
 YALNIZ YERLESIM (render yok): KURYE_AYARLAR_SADECE=yerlesim (Unity: Kurye Tycoon > Blender > Ayarlar sahnesi: yalnız
-yerleşim). Hicbir sey kurulmaz ve cizilmez: yerlesim.json yalniz asagidaki sabitlerden (kamera, tahta, tezgah, nesne
+yerleşim). Hicbir sey kurulmaz ve cizilmez: yerlesim.json yalniz asagidaki sabitlerden (kamera, defter, tezgah, nesne
 yerleri) hesaplanir; boy diskteki sahne.png'den (yoksa AYAR). Bu kip Blender'siz da calisir:
     KURYE_AYARLAR_SADECE=yerlesim KURYE_TYCOON_KOK=<Assets/KuryeTycoon> python3 Tools/Blender/ayarlar_sahne.py
-Sahnede nesne / tahta / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir).
+Sahnede nesne / defter / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir).
 Olcu metre; x saga, z yukari, kamera -Y'den +Y'ye dik bakar (arka duvar y = 0).
 """
 import os
@@ -78,8 +84,8 @@ CIKTI = os.path.join(_kok, "Resources", "UI", "Ayarlar") if _kok else OUT_DIR
 
 AYAR = dict(genislik=2400, yukseklik=1080, ornek=160, ornek_kare=64, pozlama=0.35, png_sikistirma=90,
             ampul=55.0,          # emaye abajurlu ampul (W; kadrajin disinda, sol ustte: sol panoya ve tezgaha sicak havuz)
-            floresan=6.0,        # tahtanin ustundeki floresan tupun isimasi
-            floresan_isik=36.0,  # floresanin altindaki sicak beyaz alan isigi (W): tahtayi ve tezgahi yikar
+            floresan=6.0,        # defterin ustundeki floresan tupun isimasi
+            floresan_isik=36.0,  # floresanin altindaki sicak beyaz alan isigi (W): defteri ve tezgahi yikar (kagit patlarsa dusur)
             dolgu=22.0,          # kamera tarafindan cok hafif dolgu (W)
             vurgu=14.0,          # secili sekmenin nesnesine dusen spot (W)
             toz=0.0,             # havadaki toz (bu kosede gunes huzmesi yok: kapali, render hizli)
@@ -93,11 +99,26 @@ AYS_TW169 = 0.94
 AYS_A_UST = (2.70 - AYS_KAM[2]) / (0.0 - AYS_KAM[1])
 AYS_TH = AYS_TW169 * 9.0 / 16.0
 
-# Kara tahta (arka duvarda): disi (cerceve haric) x0..x1, z0..z1; yuzu y = TAHTA_Y. Cerceve TAHTA_CERCEVE kalinliginda.
-TAHTA = dict(x0=-1.12, x1=1.12, z0=1.20, z1=2.40)
-TAHTA_Y = -0.022
-TAHTA_CERCEVE = 0.04
-TAHTA_PAY = 0.035            # yazi yuzeyi tahtanin kenarindan bu kadar iceride (metre)
+# Ayar defteri (arka duvarda, ustten halkali yatay dosya). DEFTER: en ustteki kagit sayfa x0..x1, z0..z1; yuzu y = DEFTER_Y
+# (duvara paralel: resimde duz dikdortgen). DEFTER_PAY: yazi alani sayfanin kenarlarindan bu kadar iceride (metre; ustte
+# halka delikleri, sagda ayraclarin dibi). KAPAK: sayfalarin arkasindaki arka kapak (rafa oturur). RAF_Z: defterin oturdugu
+# ahsap rafin ust yuzunun hemen alti (eski tebesir rafinin yeri).
+DEFTER = dict(x0=-1.13, x1=1.07, z0=1.215, z1=2.40)
+DEFTER_Y = -0.0218
+DEFTER_PAY = dict(sol=0.05, sag=0.045, alt=0.035, ust=0.065)
+KAPAK = dict(x0=-1.17, x1=1.11, z0=1.164, z1=2.45)
+KAPAK_Y = -0.012             # kapagin on yuzu (sayfa yigini bununla DEFTER_Y arasinda)
+RAF_Z = 1.16
+# Halkalar: sayfanin ust kenarinda HALKA_SAYI tane; merkez z = sayfanin ustu - HALKA_INIS, yaricap HALKA_R (delik sayfada
+# merkezden HALKA_R asagida: yazi alaninin ust payi bunun altinda kalir).
+HALKA_SAYI, HALKA_R, HALKA_INIS = 7, 0.030, 0.012
+# Ayraclar (sayfanin sag kenarindan tasan renkli tirnaklar; yukaridan asagi AYS_SEKMELER sirasi): ilkinin ustu sayfanin
+# ustunden AYRAC_UST asagida, her biri AYRAC_BOY yuksek, AYRAC_ADIM arayla; sayfa kenarindan AYRAC_CIKINTI tasar.
+AYRAC_UST, AYRAC_BOY, AYRAC_ADIM, AYRAC_CIKINTI = 0.07, 0.17, 0.215, 0.075
+AYRAC_Y = -0.0208            # ayraclarin on yuzu (en ustteki sayfanin hemen arkasi)
+AYRAC_RENK = {"dil": '#C8452F', "sehir": '#E2A21E', "ses": '#4E8A5A', "ekran": '#3F74A8', "grafik": '#8A5AA0'}
+# Ipe bagli kalem (defterin solunda, kapakla sol pano arasinda sarkar): x merkezi; guvenli alan / tahtaDis bunu da kapsar.
+IP_KALEM_X = -1.197
 
 # Tezgah: tablanin ust yuzu z = TEZGAH_Z, on kenari y = TEZGAH_ON; x -TEZGAH_X .. TEZGAH_X (kadrajdan tasar).
 TEZGAH_Z = 0.90
@@ -108,6 +129,23 @@ TEZGAH_X = 3.0
 AYS_SEKMELER = (("dil", -1.16), ("sehir", -0.58), ("ses", 0.0), ("ekran", 0.58), ("grafik", 1.16))
 NESNE_Y = -0.36              # nesnelerin tezgahtaki y merkezi
 NESNE_YARI_EN, NESNE_YARI_DERIN, NESNE_BOY = 0.17, 0.14, 0.27   # her nesnenin sigdigi kutu (cizimler bunu asmaz)
+AYS_NESNE_RZ = {"dil": 0.0, "sehir": 0.06, "ses": 0.0, "ekran": -0.10, "grafik": 0.22}   # nesnenin yerel z donusu (radyan)
+
+# Tezgahin ustundeki ufak esyalar ve sigorta kutusu (cizimleri: tezgah_ustu_ciz, panolar_ciz AYNI sabitleri kullanir)
+KUPA_X, KUPA_Y, KUPA_BOY = -0.87, -0.20, 0.09
+PRIZ = (0.29, -0.11, 0.05)                  # coklu priz: x, y, yerel z donusu
+PRIZ_DUGME = (0.112, 0.0, 0.044)            # isikli dugmesi (prizin yerel koordinati)
+SIGORTA = (1.44, 1.78, 2.06, 2.46)          # sigorta kutusu: x0, x1, z0, z1
+# Hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu noktalar, nesnenin YEREL koordinatinda (cizimlerdeki
+# sayilarla ayni: kure_ciz, harita_nesnesi_ciz, radyo_ciz, tv_ciz, kamera_ciz). Cizim degisirse burasi da guncellenmeli.
+AYS_KURE = (0.0, 0.0, 0.145)                # kurenin merkezi (yaricap 0.085)
+AYS_HARITA = dict(g=0.30, y=0.21, derin=0.02)   # katli haritanin eni, boyu, yuzunun yerel y'si
+AYS_RADYO_KADRAN = (0.085, -0.0555, 0.125, 0.098, 0.048)   # isikli kadran: merkez x, y, z; en, boy
+AYS_RADYO_HOPARLOR = (-0.055, -0.0555, 0.185)              # notalarin ciktigi yer: hoparlorun ustu (govdenin ust kenari)
+AYS_TV_EKRAN = (-0.03, -0.1145, 0.118, 0.168, 0.133)       # ekran: merkez x, y, z; en, boy
+AYS_TV_ISIK = (0.10, -0.111, 0.040)                        # guc isigi
+AYS_KAMERA_OBJEKTIF = (0.0, -0.0805, 0.155)                # objektifin cami
+AYS_KAMERA_UST = (0.0, -0.03, 0.225)                       # vizor tumsegi (flasin ciktigi yer)
 
 # Etiket levhasi (cekmecenin onunde, yuzu y = ETIKET_Y): x merkez -+ ETIKET_YARI_EN, z ETIKET_Z0 .. ETIKET_Z1.
 ETIKET_Y = -0.6975
@@ -118,7 +156,7 @@ ETIKET_Z0, ETIKET_Z1 = 0.745, 0.825
 VURGU_ISIK_Y, VURGU_ISIK_Z = -1.25, 2.05
 VURGU_YARI_EN = 0.42
 
-# Floresan (ana_menu_garaj.py > floresan_ciz bu adlari kullanir): tahtanin ustunde, ortada.
+# Floresan (ana_menu_garaj.py > floresan_ciz bu adlari kullanir): defterin ustunde, ortada.
 FL_X, FL_Y, FL_Z = 0.0, -0.075, 2.60
 FL_BOY = 1.24
 
@@ -126,12 +164,16 @@ YERLESIM_SURUM = 1
 YERLESIM_ACIKLAMA = (
     "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), "
     "UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: "
-    "resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: kara tahtanin yazi yuzeyi (ayar icerigi buraya "
-    "oturur); tahtaDis: cercevesiyle tahta. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) "
-    "tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam "
-    "ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis). guvenli: her "
+    "resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit "
+    "sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin "
+    "butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar "
+    "bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), "
+    "etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin "
+    "spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her "
     "ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; "
-    "tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi).")
+    "tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin "
+    "(UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, kadran, tvEkran, harita) ve noktalar (kupa, prizDugme, "
+    "tvIsik, sigorta, radyo, objektif, flas, kure; m: o derinlikte 1 metrenin resim genisligine orani).")
 
 VURGU = {}       # kod -> spot nesnesi
 
@@ -167,10 +209,33 @@ def ays_alan(k):
     return {"x0": round(k[0], 5), "y0": round(k[1], 5), "x1": round(k[2], 5), "y1": round(k[3], 5)}
 
 
-def tahta_noktalari(pay):
-    """Tahtanin yuzundeki dikdortgenin iki kosesi (pay > 0: iceride, pay < 0: cerceveyle disarida)."""
-    T = TAHTA
-    return [(T['x0'] + pay, TAHTA_Y, T['z1'] - pay), (T['x1'] - pay, TAHTA_Y, T['z0'] + pay)]
+def sayfa_noktalari(yazi=False):
+    """En ustteki sayfanin (yazi: yalniz yazi alaninin, DEFTER_PAY kadar iceride) sol ust ve sag alt kosesi."""
+    D, P = DEFTER, DEFTER_PAY
+    if not yazi:
+        return [(D['x0'], DEFTER_Y, D['z1']), (D['x1'], DEFTER_Y, D['z0'])]
+    return [(D['x0'] + P['sol'], DEFTER_Y, D['z1'] - P['ust']), (D['x1'] - P['sag'], DEFTER_Y, D['z0'] + P['alt'])]
+
+
+def defter_dis_noktalari():
+    """Defterin butunu: kapak, ustte halkalar, sagda ayraclar, altta raf, solda ipe bagli kalem."""
+    K = KAPAK
+    x0 = min(K['x0'], IP_KALEM_X - 0.012)
+    x1 = max(K['x1'], DEFTER['x1'] + AYRAC_CIKINTI)
+    z1 = max(K['z1'], DEFTER['z1'] - HALKA_INIS + HALKA_R + 0.005)
+    return [(x0, KAPAK_Y, z1), (x1, KAPAK_Y, RAF_Z - 0.012)]
+
+
+def ayrac_z(i):
+    """i. ayracin (0 = en ustteki) alt ve ust z'si."""
+    ust = DEFTER['z1'] - AYRAC_UST - i * AYRAC_ADIM
+    return ust - AYRAC_BOY, ust
+
+
+def ayrac_noktalari(i):
+    """i. ayracin sayfanin kenarindan tasan (gorunen) kismi."""
+    z0, z1 = ayrac_z(i)
+    return [(DEFTER['x1'], AYRAC_Y, z1), (DEFTER['x1'] + AYRAC_CIKINTI, AYRAC_Y, z0)]
 
 
 def nesne_noktalari(cx):
@@ -183,7 +248,8 @@ def etiket_noktalari(cx):
 
 
 def vurgu_noktalari(cx):
-    """Spotun aydinlattigi bolge: tezgahin on kenarindan duvara, nesnenin iki yani; duvarda tahtanin alt kenarina kadar."""
+    """Spotun aydinlattigi bolge: tezgahin on kenarindan duvara, nesnenin iki yani; duvarda defterin alt kenarinin biraz
+    ustune kadar (z 1.32: eski tahtadaki degerle ayni, yamalarin yeri degismedi)."""
     return [(cx + sx * VURGU_YARI_EN, y, z) for sx in (-1, 1)
             for (y, z) in ((TEZGAH_ON, TEZGAH_Z - 0.06), (TEZGAH_ON, TEZGAH_Z + NESNE_BOY + 0.03), (0.0, TEZGAH_Z), (0.0, 1.32))]
 
@@ -195,18 +261,63 @@ def vurgu_alani_px(cx, px_x, px_y):
             min(px_x, int(math.ceil(k[2] * px_x))), min(px_y, int(math.ceil(k[3] * px_y))))
 
 
+def ays_dunya(kod, yerel):
+    """Sekme nesnesinin yerel noktasi -> dunya (nesnenin koku tezgahta, yerel z donusu AYS_NESNE_RZ)."""
+    cx = dict(AYS_SEKMELER)[kod]
+    c, s = math.cos(AYS_NESNE_RZ[kod]), math.sin(AYS_NESNE_RZ[kod])
+    return (cx + yerel[0] * c - yerel[1] * s, NESNE_Y + yerel[0] * s + yerel[1] * c, TEZGAH_Z + yerel[2])
+
+
+def ays_canli(px_x, px_y):
+    """Hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler; hepsi resimde 0-1 (x saga, y asagi).
+    Noktalarda m: o derinlikte 1 metrenin resim genisligine orani (arayuz metreyi piksele bununla cevirir).
+      floresan: tupun kutusu. kupa: kupanin agzi (buhar). prizDugme: coklu prizin isikli dugmesi. tvIsik: televizyonun guc
+      isigi. sigorta: sigorta kutusunun cam penceresinin sol alt kosesi (kucuk isik). kadran: radyonun isikli kadrani.
+      radyo: hoparlorun ustu (notalar buradan yukselir). tvEkran: televizyonun ekrani. objektif / flas: fotograf makinesinin
+      objektifi ve ustu. kure: dunya kuresinin merkezi. harita: katli haritanin yuzu."""
+    tw = ays_tw(px_x, px_y)
+
+    def nokta(p):
+        u, v = ays_resimde(p, px_x, px_y)
+        return {"x": round(u, 5), "y": round(v, 5), "m": round(1.0 / (tw * max(1e-4, p[1] - AYS_KAM[1])), 5)}
+
+    def kutu_(kod, k):
+        """Nesnenin on yuzundeki dikdortgen (merkez x, y, z; en, boy)."""
+        return ays_alan(ays_kutu([ays_dunya(kod, (k[0] + sx * k[3] / 2.0, k[1], k[2] + sz * k[4] / 2.0)) for sx in (-1, 1) for sz in (-1, 1)],
+                                 px_x, px_y))
+
+    pc, ps = math.cos(PRIZ[2]), math.sin(PRIZ[2])
+    dugme = (PRIZ[0] + PRIZ_DUGME[0] * pc - PRIZ_DUGME[1] * ps, PRIZ[1] + PRIZ_DUGME[0] * ps + PRIZ_DUGME[1] * pc, TEZGAH_Z + PRIZ_DUGME[2] + 0.006)
+    H = AYS_HARITA
+    return {
+        "floresan": ays_alan(ays_kutu([(FL_X - FL_BOY / 2.0 + 0.02, FL_Y, FL_Z - 0.009), (FL_X + FL_BOY / 2.0 - 0.02, FL_Y, FL_Z - 0.035)], px_x, px_y)),
+        "kupa": nokta((KUPA_X, KUPA_Y, TEZGAH_Z + KUPA_BOY)),
+        "prizDugme": nokta(dugme),
+        "tvIsik": nokta(ays_dunya("ekran", AYS_TV_ISIK)),
+        "sigorta": nokta((SIGORTA[0] + 0.125, -0.12, SIGORTA[3] - 0.115)),
+        "kadran": kutu_("ses", AYS_RADYO_KADRAN),
+        "radyo": nokta(ays_dunya("ses", AYS_RADYO_HOPARLOR)),
+        "tvEkran": kutu_("ekran", AYS_TV_EKRAN),
+        "objektif": nokta(ays_dunya("grafik", AYS_KAMERA_OBJEKTIF)),
+        "flas": nokta(ays_dunya("grafik", AYS_KAMERA_UST)),
+        "kure": nokta(ays_dunya("dil", AYS_KURE)),
+        "harita": kutu_("sehir", (0.0, H['derin'], 0.001 + H['y'] / 2.0, H['g'], H['y'])),
+    }
+
+
 def yerlesim_veri(px_x, px_y):
     sekmeler = []
     us, vs = [], []
-    for kod, cx in AYS_SEKMELER:
+    for i, (kod, cx) in enumerate(AYS_SEKMELER):
         n = ays_kutu(nesne_noktalari(cx), px_x, px_y)
         e = ays_kutu(etiket_noktalari(cx), px_x, px_y)
         v = vurgu_alani_px(cx, px_x, px_y)
         sekmeler.append({"kod": kod, "nesne": ays_alan(n), "etiket": ays_alan(e),
-                         "vurgu": ays_alan((v[0] / float(px_x), v[1] / float(px_y), v[2] / float(px_x), v[3] / float(px_y)))})
+                         "vurgu": ays_alan((v[0] / float(px_x), v[1] / float(px_y), v[2] / float(px_x), v[3] / float(px_y))),
+                         "ayrac": ays_alan(ays_kutu(ayrac_noktalari(i), px_x, px_y))})
         us += [n[0], n[2], e[0], e[2]]
         vs += [n[1], n[3], e[1], e[3]]
-    dis = ays_kutu(tahta_noktalari(-TAHTA_CERCEVE), px_x, px_y)
+    dis = ays_kutu(defter_dis_noktalari(), px_x, px_y)
     us += [dis[0], dis[2]]
     vs += [dis[1], dis[3]]
     guvenli = (max(0.0, min(us) - 0.012), max(0.0, min(vs) - 0.02), min(1.0, max(us) + 0.012), min(1.0, max(vs) + 0.015))
@@ -216,10 +327,12 @@ def yerlesim_veri(px_x, px_y):
         "genislik": int(px_x),
         "yukseklik": int(px_y),
         "guvenli": ays_alan(guvenli),
-        "tahta": ays_alan(ays_kutu(tahta_noktalari(TAHTA_PAY), px_x, px_y)),
+        "tahta": ays_alan(ays_kutu(sayfa_noktalari(True), px_x, px_y)),
         "tahtaDis": ays_alan(dis),
+        "sayfa": ays_alan(ays_kutu(sayfa_noktalari(False), px_x, px_y)),
         "sekmeler": sekmeler,
         "kamera": {"x": AYS_KAM[0], "y": AYS_KAM[1], "z": AYS_KAM[2], "tw169": AYS_TW169, "ust": round(AYS_A_UST, 5)},
+        "canli": ays_canli(px_x, px_y),
     }
 
 
@@ -245,20 +358,6 @@ def png_boyu(yol):
 
 
 # ------------------------------------------------------------------ ek malzemeler
-def kara_tahta(renk='#24332D'):
-    """Kara tahta: koyu yesil-gri mat yuzey, tebesir tozu bulutlari ve yatay silgi izleri."""
-    def kur(nt, b, col):
-        v = _koord(nt, (1.0, 1.0, 1.0), rastgele=False)
-        toz = _aralik(nt, _gurultu(nt, v, 2.2, 5.0, 0.62, 0.6), 0.35, 0.75, 0.0, 1.0)
-        renk_s = _karistir(nt, toz, _ton(col, 0.85), _ton(col, 1.35))
-        iz = _aralik(nt, _gurultu(nt, _koord(nt, (1.2, 1.0, 7.0), rastgele=False), 3.0, 3.0, 0.55), 0.5, 0.8, 0.0, 0.3)
-        renk_s = _karistir(nt, iz, renk_s, (0.30, 0.33, 0.31))
-        _bag(nt, renk_s, b.inputs["Base Color"])
-        _bag(nt, _aralik(nt, toz, 0.0, 1.0, 0.55, 0.8), b.inputs["Roughness"])
-        _kabartma(nt, b, _gurultu(nt, v, 400.0, 2.0, 0.5), 0.03, 0.0005)
-    return _mat(('ays_kara_tahta', renk), "Ays_kara_tahta", renk, 0.65, kur, yansima=0.3)
-
-
 def kure_mat():
     """Dunya kuresi: mavi deniz (ton farki), gurultuden kitalar (yesil / toprak), parlak vernik."""
     def kur(nt, b, col):
@@ -296,30 +395,65 @@ def atolye_oda_ciz():
     kutu(0.245, 0.335, -0.016, 0.0, 1.04, 1.13, plastik('#E4E0D6', 0.45), bevel=0.005)
 
 
-# ------------------------------------------------------------------ kara tahta (ayar icerigi bunun ustune yazilir)
-def kara_tahta_ciz():
-    """Kara tahta: mat koyu yuzey (yazi yuzeyi bos: arayuz yazar), gonyeli ahsap cerceve, altinda tebesir rafi (uc tebesir,
-    kecesi asinmis silgi), ust cercevede iki aski halkasi."""
-    T = TAHTA
-    k = TAHTA_CERCEVE
-    kutu(T['x0'], T['x1'], TAHTA_Y, -0.004, T['z0'], T['z1'], kara_tahta(), bevel=0.0)
+# ------------------------------------------------------------------ ayar defteri (ayar icerigi sayfasina yazilir)
+def kursun_kalem(p_arka, p_uc, renk='#E2B21E', r=0.0042):
+    """Kursun kalem p_arka'dan (silgili uc) p_uc'a (sivri uc): silgi, metal bilezik, alti kose govde, acilmis ahsap, grafit."""
+    boru(p_arka, ara(p_arka, p_uc, 0.05), r * 0.95, plastik('#D98A8A', 0.7), segs=10)
+    boru(ara(p_arka, p_uc, 0.05), ara(p_arka, p_uc, 0.11), r * 1.06, metal('#B9BCC0', 0.30, 0.6), segs=10)
+    boru(ara(p_arka, p_uc, 0.11), ara(p_arka, p_uc, 0.86), r, plastik(renk, 0.4, 0.2), segs=6)
+    boru(ara(p_arka, p_uc, 0.86), ara(p_arka, p_uc, 0.97), r, duz('#D9B88A', 0.7), segs=6, r2=r * 0.28)
+    boru(ara(p_arka, p_uc, 0.97), p_uc, r * 0.28, duz('#2A2A2E', 0.5), segs=6, r2=0.0003)
+
+
+def defter_ciz():
+    """Ayar defteri: duvardaki ahsap rafa oturan, duvara yasli, ustten halkali yatay dosya. Arkadan one: vinil arka kapak,
+    arkadaki sayfalar (alt kenarlari kat kat gorunur), renkli ayraclar (sag kenardan tasar), en ustte DUZ kagit sayfa (yazi
+    alani bos: arayuz yazar; yeri yerlesim.json > tahta). Ustte mekanizma sirti ve sayfayi delip gecen halkalar, sag alt
+    kosede kahve halkasi, solda ipe bagli kalem, rafta kursun kalem ve silgi. Sayfa kameraya paralel: resimde duz dikdortgen."""
+    D, K = DEFTER, KAPAK
+    # raf (eski tebesir rafinin yerinde): tabla, ondeki alcak kenar, altinda iki konsol
     cy_ = ahsap('#5A3A1E', '#9A6A3A', 0.55, 'X', 12.0, 0.12, 0.7)
-    cd_ = ahsap('#5A3A1E', '#9A6A3A', 0.55, 'Z', 12.0, 0.12, 0.7)
-    kutu(T['x0'] - k, T['x1'] + k, -0.042, -0.004, T['z1'], T['z1'] + k, cy_, bevel=0.005, seg=3)
-    kutu(T['x0'] - k, T['x1'] + k, -0.042, -0.004, T['z0'] - k, T['z0'], cy_, bevel=0.005, seg=3)
-    kutu(T['x0'] - k, T['x0'], -0.042, -0.004, T['z0'], T['z1'], cd_, bevel=0.005, seg=3)
-    kutu(T['x1'], T['x1'] + k, -0.042, -0.004, T['z0'], T['z1'], cd_, bevel=0.005, seg=3)
-    pir = metal('#B9A56A', 0.35, 0.8)
-    for x in (T['x0'] + 0.25, T['x1'] - 0.25):
-        torus(0.012, 0.0025, pir, (x, -0.02, T['z1'] + k + 0.008), axis='Y', seg=20, rseg=8)
-    # tebesir rafi: cercevenin altinda, one cikik; onunde alcak bir kenar
-    zr = T['z0'] - k
-    kutu(T['x0'] + 0.10, T['x1'] - 0.10, -0.10, -0.004, zr - 0.012, zr + 0.004, cy_, bevel=0.003, seg=2)
-    kutu(T['x0'] + 0.10, T['x1'] - 0.10, -0.104, -0.096, zr - 0.012, zr + 0.016, cy_, bevel=0.003, seg=2)
-    for x, renk, rz in ((-0.72, '#F2F0EA', 0.06), (-0.63, '#F3E08A', -0.10), (-0.20, '#F2F0EA', 0.02)):
-        cyl(0.005, 0.07, duz(renk, 0.9), (x, -0.062, zr + 0.009), rot=(0, 0, rz), axis='X', bevel=0.001, segs=10)
-    box((0.12, 0.045, 0.022), ahsap('#6A4A28', '#B58A52', 0.5, 'X', 12.0, 0.1, 0.5), (0.70, -0.058, zr + 0.027), rot=(0, 0, -0.05), bevel=0.004, seg=2)
-    box((0.12, 0.045, 0.012), kumas('#3A3C40', 0.95, 500.0), (0.70, -0.058, zr + 0.010), rot=(0, 0, -0.05), bevel=0.003, seg=2)
+    kutu(-1.06, 1.06, -0.10, -0.004, RAF_Z - 0.012, RAF_Z + 0.004, cy_, bevel=0.003, seg=2)
+    kutu(-1.06, 1.06, -0.104, -0.096, RAF_Z - 0.012, RAF_Z + 0.016, cy_, bevel=0.003, seg=2)
+    for x in (-0.80, 0.80):
+        kutu(x - 0.012, x + 0.012, -0.075, -0.004, RAF_Z - 0.050, RAF_Z - 0.012, metal('#6E7176', 0.42), bevel=0.002, seg=2)
+    # arka kapak (petrol mavisi vinil) ve arkadaki sayfalar: arkadaki daha asagi iner, hafif saga sola kayik
+    kutu(K['x0'], K['x1'], KAPAK_Y, -0.003, K['z0'], K['z1'], plastik('#2F4B52', 0.55), bevel=0.003, seg=2)
+    for j, (renk, dx) in enumerate((('#E2DAC6', 0.004), ('#EDE6D5', -0.003), ('#E6DFCC', 0.002))):
+        kutu(D['x0'] + dx, D['x1'] + dx, KAPAK_Y - 0.003 * (j + 1), KAPAK_Y - 0.003 * j, D['z0'] - 0.011 * (3 - j), D['z1'],
+             kagit(renk), bevel=0.0)
+    # ayraclar: sag kenardan tasan renkli tirnaklar (yukaridan asagi: dil, sehir, ses, ekran, grafik); koseleri pahli
+    w, c = AYRAC_CIKINTI + 0.015, 0.012
+    for i, (kod, cx) in enumerate(AYS_SEKMELER):
+        z0, z1 = ayrac_z(i)
+        h = (z1 - z0) / 2.0
+        pts = [(0.0, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (0.0, h)]
+        prism(pts, 0.0013, plastik(AYRAC_RENK[kod], 0.5), loc=(D['x1'] - 0.015, AYRAC_Y + 0.00065, (z0 + z1) / 2.0), bevel=0.0)
+    # en ustteki sayfa: DUZ kagit ("Kayitli oyunlar" klips panolarindaki kagitla ayni malzeme)
+    kutu(D['x0'], D['x1'], DEFTER_Y, DEFTER_Y + 0.0008, D['z0'], D['z1'], kagit('#F4EFE3'), bevel=0.0)
+    # kahve halkasi (sag alt kose): soluk ic leke, koyu dis halka, yaninda ikinci soluk yay; kagidin yuzunde 0.3-0.6 mm
+    kx, kz = D['x1'] - 0.19, D['z0'] + 0.15
+    cyl(0.055, 0.0002, duz('#EADFC6', 0.85), (kx, DEFTER_Y - 0.0003, kz), axis='Y', bevel=0.0, segs=40)
+    torus(0.055, 0.0030, duz('#C9AE84', 0.8), (kx, DEFTER_Y - 0.0005, kz), axis='Y', seg=56, rseg=6, rz=0.0002)
+    torus(0.052, 0.0012, duz('#D9C6A2', 0.8), (kx + 0.028, DEFTER_Y - 0.0004, kz - 0.013), axis='Y', seg=56, rseg=6, rz=0.0002)
+    # mekanizma sirti (kapagin ustunde, sayfanin ust kenarinin hemen ustu), iki percin, halkalar ve sayfadaki delikleri
+    krom = metal('#C6CACF', 0.25, 0.4)
+    kutu(D['x0'] + 0.06, D['x1'] - 0.06, KAPAK_Y - 0.005, KAPAK_Y, D['z1'] + 0.006, D['z1'] + 0.040, krom, bevel=0.0015, seg=2)
+    for x in (D['x0'] + 0.09, D['x1'] - 0.09):
+        cyl(0.006, 0.003, metal('#8E9196', 0.4, 0.9), (x, KAPAK_Y - 0.006, D['z1'] + 0.023), axis='Y', bevel=0.0008, segs=12)
+    hz = D['z1'] - HALKA_INIS
+    for i in range(HALKA_SAYI):
+        x = D['x0'] + 0.17 + i * (D['x1'] - D['x0'] - 0.34) / float(HALKA_SAYI - 1)
+        torus(HALKA_R, 0.0045, krom, (x, -0.020, hz), axis='X', seg=40, rseg=10)
+        cyl(0.0085, 0.0004, duz('#15120F', 0.9), (x, DEFTER_Y - 0.0002, hz - HALKA_R), axis='Y', bevel=0.0, segs=20)
+    # ipe bagli kalem: kapagin sol ust kosesindeki halka vidadan sarkar (kapakla sol alet panosunun arasinda)
+    torus(0.006, 0.0012, metal('#8E9196', 0.4), (K['x0'] + 0.002, KAPAK_Y - 0.004, K['z1'] - 0.058), axis='Y', seg=20, rseg=6)
+    yol_boru(egri([(K['x0'] + 0.002, KAPAK_Y - 0.004, K['z1'] - 0.062), (IP_KALEM_X + 0.014, -0.020, 2.20),
+                   (IP_KALEM_X + 0.001, -0.027, 1.95), (IP_KALEM_X, -0.028, 1.862)], 8), 0.0011, duz('#D8CFB8', 0.8), segs=6, ad="Kalem_ipi")
+    kursun_kalem((IP_KALEM_X, -0.028, 1.862), (IP_KALEM_X + 0.004, -0.028, 1.672), '#B3261E')
+    # rafta: sari kursun kalem ve silgi
+    kursun_kalem((0.50, -0.060, RAF_Z + 0.0082), (0.69, -0.052, RAF_Z + 0.0082), '#E2B21E')
+    box((0.05, 0.022, 0.012), plastik('#E8E2D6', 0.6), (-0.72, -0.058, RAF_Z + 0.010), rot=(0, 0, 0.12), bevel=0.003, seg=2)
 
 
 # ------------------------------------------------------------------ tezgah, cekmeceler, etiket levhalari
@@ -456,8 +590,8 @@ def kamera_ciz():
     box((0.020, 0.003, 0.012), M('#27344A', 0.05, 0.8), (0.050, -0.0305, 0.185), bevel=0.0)
 
 
-NESNE_CIZ = {"dil": (kure_ciz, 0.0), "sehir": (harita_nesnesi_ciz, 0.06), "ses": (radyo_ciz, 0.0), "ekran": (tv_ciz, -0.10),
-             "grafik": (kamera_ciz, 0.22)}
+NESNE_CIZ = {"dil": (kure_ciz, AYS_NESNE_RZ["dil"]), "sehir": (harita_nesnesi_ciz, AYS_NESNE_RZ["sehir"]), "ses": (radyo_ciz, AYS_NESNE_RZ["ses"]),
+             "ekran": (tv_ciz, AYS_NESNE_RZ["ekran"]), "grafik": (kamera_ciz, AYS_NESNE_RZ["grafik"])}
 
 
 def sekme_nesneleri_ciz():
@@ -630,7 +764,7 @@ def panolar_ciz():
     serit_metre(1.80, 1.40)
     ic_lastik(2.25, 1.93)
     kavanoz_rafi(2.02, 1.38, 3)
-    sigorta_kutusu(1.44, 1.78, 2.06, 2.46)
+    sigorta_kutusu(*SIGORTA)
 
 
 # ------------------------------------------------------------------ tezgahin ustu: mengene, alet cantasi, priz ve kablolar
@@ -661,11 +795,11 @@ def tezgah_ustu_ciz():
         box((0.03, 0.006, 0.04), cel, (s * 0.10, -0.089, 0.125), bevel=0.002, seg=2)
     kok_kapat()
     # coklu priz (radyo ile televizyonun arasinda, duvara yakin) ve kablolar
-    kok_ac("Ays_coklu_priz", (0.29, -0.11, TEZGAH_Z), (0, 0, 0.05))
+    kok_ac("Ays_coklu_priz", (PRIZ[0], PRIZ[1], TEZGAH_Z), (0, 0, PRIZ[2]))
     box((0.26, 0.06, 0.04), plastik('#ECE8DE', 0.4), (0, 0, 0.02), bevel=0.01)
     for k in range(3):
         cyl(0.018, 0.004, plastik('#D8D4CA', 0.4), (-0.085 + k * 0.065, 0, 0.041), bevel=0.001, segs=20)
-    box((0.022, 0.03, 0.012), M('#E0301E', 0.3, 0.0, 1.5), (0.112, 0, 0.044), bevel=0.003)
+    box((0.022, 0.03, 0.012), M('#E0301E', 0.3, 0.0, 1.5), PRIZ_DUGME, bevel=0.003)
     kok_kapat()
     beyaz, siyah = plastik('#E8E4DA', 0.5), plastik('#141416', 0.5)
     z = TEZGAH_Z
@@ -675,8 +809,8 @@ def tezgah_ustu_ciz():
     for x in (0.215, 0.345):
         box((0.03, 0.03, 0.025), siyah, (x, -0.112, z + 0.053), bevel=0.005, seg=2)
     # kupa (kure ile haritanin arasinda), bant rulosu ve kalem, vida kavanozu
-    kx, ky = -0.87, -0.20
-    lathe([(0.0, 0.0), (0.038, 0.0), (0.041, 0.09), (0.036, 0.09), (0.034, 0.008), (0.0, 0.008)], plastik('#E8E2D6', 0.25, 0.6), (kx, ky, z), sub=1, segs=28)
+    kx, ky = KUPA_X, KUPA_Y
+    lathe([(0.0, 0.0), (0.038, 0.0), (0.041, KUPA_BOY), (0.036, KUPA_BOY), (0.034, 0.008), (0.0, 0.008)], plastik('#E8E2D6', 0.25, 0.6), (kx, ky, z), sub=1, segs=28)
     torus(0.024, 0.006, plastik('#E8E2D6', 0.25, 0.6), (kx + 0.046, ky, z + 0.048), axis='Y', seg=20, rseg=8)
     cyl(0.034, 0.003, duz('#2A160A', 0.2), (kx, ky, z + 0.075), bevel=0.0, segs=24)
     torus(0.042, 0.011, kagit('#D9C48A', 0.6), (0.87, -0.22, z + 0.011), seg=40, rseg=10, rz=0.011)
@@ -687,7 +821,7 @@ def tezgah_ustu_ciz():
 
 # ------------------------------------------------------------------ isiklar
 def atolye_isiklari_kur():
-    """Ana menu garajinin ic isik dili: tahtanin ustunde floresan (floresan_ciz'de), kadrajin disinda sicak ampul
+    """Ana menu garajinin ic isik dili: defterin ustunde floresan (floresan_ciz'de), kadrajin disinda sicak ampul
     (ampul_ciz, yerlestir ile), kamera tarafindan cok hafif ilik dolgu. Her sekme nesnesi icin bir spot (sahnede sonuk;
     vurgu yamalari cizilirken sirayla yanar)."""
     ld = isik('AREA', "Ays_dolgu", (AYS_KAM[0], -6.6, 2.4), (0.0, 0.0, 1.3), float(AYAR['dolgu']), (1.0, 0.92, 0.82),
@@ -863,14 +997,14 @@ def ana():
         ROOT = None
         parcalar = (
             ("oda", atolye_oda_ciz),
-            ("kara tahta", kara_tahta_ciz),
+            ("ayar defteri", defter_ciz),
             ("tezgah", tezgah_ciz),
             ("sekme nesneleri", sekme_nesneleri_ciz),
             ("panolar ve aletler", panolar_ciz),
             ("tezgahin ustu", tezgah_ustu_ciz),
             ("floresan", floresan_ciz),
             # kurulumdaki emaye abajurlu ampul (-1.15, -0.95): sola ve biraz one tasinir (kadrajin ustunde kalir; sol
-            # panoya ve tezgaha sicak havuz, tahtada yansimasi olmaz)
+            # panoya ve tezgaha sicak havuz, defterin kagidini sarartmaz)
             ("ampul", lambda: yerlestir(ampul_ciz, d=(-0.75, -0.25, 0.0))),
         )
         for ad, fn in parcalar:

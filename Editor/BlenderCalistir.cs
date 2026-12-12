@@ -191,7 +191,7 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
-        /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: kara tahta, tezgâh, alet panoları):
+        /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
         /// vurgu_dil / _sehir / _ses / _ekran / _grafik.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
         /// (betik yazar). UiAyarlarSahne.cs gösterir; sahne.png yoksa Ayarlar eski cam panelle kurulur. Malzemeler ve yardımcılar

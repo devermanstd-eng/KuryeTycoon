@@ -1,25 +1,31 @@
 {
-  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: kara tahtanin yazi yuzeyi (ayar icerigi buraya oturur); tahtaDis: cercevesiyle tahta. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis). guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi).",
+  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, kadran, tvEkran, harita) ve noktalar (kupa, prizDugme, tvIsik, sigorta, radyo, objektif, flas, kure; m: o derinlikte 1 metrenin resim genisligine orani).",
   "surum": 1,
   "genislik": 2400,
   "yukseklik": 1080,
   "guvenli": {
     "x0": 0.16483,
-    "y0": 0.09509,
+    "y0": 0.09148,
     "x1": 0.83517,
     "y1": 0.972
   },
   "tahta": {
-    "x0": 0.27898,
-    "y0": 0.14904,
-    "x1": 0.72102,
-    "y1": 0.66055
+    "x0": 0.28001,
+    "y0": 0.16263,
+    "x1": 0.70878,
+    "y1": 0.65375
   },
   "tahtaDis": {
-    "x0": 0.26371,
-    "y0": 0.11509,
-    "x1": 0.73629,
-    "y1": 0.6945
+    "x0": 0.25431,
+    "y0": 0.11148,
+    "x1": 0.73268,
+    "y1": 0.69945
+  },
+  "sayfa": {
+    "x0": 0.26983,
+    "y0": 0.13321,
+    "x1": 0.71795,
+    "y1": 0.6696
   },
   "sekmeler": [
     {
@@ -41,6 +47,12 @@
         "y0": 0.6213,
         "x1": 0.35042,
         "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.16497,
+        "x1": 0.73317,
+        "y1": 0.24191
       }
     },
     {
@@ -62,6 +74,12 @@
         "y0": 0.6213,
         "x1": 0.46792,
         "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.26227,
+        "x1": 0.73317,
+        "y1": 0.3392
       }
     },
     {
@@ -83,6 +101,12 @@
         "y0": 0.6213,
         "x1": 0.6025,
         "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.35957,
+        "x1": 0.73317,
+        "y1": 0.4365
       }
     },
     {
@@ -104,6 +128,12 @@
         "y0": 0.6213,
         "x1": 0.74333,
         "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.45686,
+        "x1": 0.73317,
+        "y1": 0.53379
       }
     },
     {
@@ -125,6 +155,12 @@
         "y0": 0.6213,
         "x1": 0.88458,
         "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.55416,
+        "x1": 0.73317,
+        "y1": 0.63109
       }
     }
   ],
@@ -134,5 +170,71 @@
     "z": 1.6,
     "tw169": 0.94,
     "ust": 0.2619
+  },
+  "canli": {
+    "floresan": {
+      "x0": 0.37621,
+      "y0": 0.04097,
+      "x1": 0.62379,
+      "y1": 0.05289
+    },
+    "kupa": {
+      "x": 0.31489,
+      "y": 0.78374,
+      "m": 0.21277
+    },
+    "prizDugme": {
+      "x": 0.58351,
+      "y": 0.79548,
+      "m": 0.2078
+    },
+    "tvIsik": {
+      "x": 0.65294,
+      "y": 0.83091,
+      "m": 0.22881
+    },
+    "sigorta": {
+      "x": 0.82645,
+      "y": 0.14999,
+      "m": 0.20859
+    },
+    "kadran": {
+      "x0": 0.5081,
+      "y0": 0.77068,
+      "x1": 0.53013,
+      "y1": 0.79467
+    },
+    "radyo": {
+      "x": 0.48763,
+      "y": 0.75269,
+      "m": 0.22488
+    },
+    "tvEkran": {
+      "x0": 0.60364,
+      "y0": 0.75619,
+      "x1": 0.64234,
+      "y1": 0.82497
+    },
+    "objektif": {
+      "x": 0.76644,
+      "y": 0.76935,
+      "m": 0.22626
+    },
+    "flas": {
+      "x": 0.76053,
+      "y": 0.73107,
+      "m": 0.22333
+    },
+    "kure": {
+      "x": 0.24291,
+      "y": 0.76867,
+      "m": 0.22163
+    },
+    "harita": {
+      "x0": 0.33846,
+      "y0": 0.73436,
+      "x1": 0.40509,
+      "y1": 0.83861
+    }
   }
 }
