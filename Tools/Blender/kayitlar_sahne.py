@@ -31,12 +31,15 @@ Ciktilar (Resources/UI/Kayitlar/; PNG .meta'larini Unity uretir, ice aktarma aya
   katman_yuva<N>_ikincil.png      saydam, kirpilmis: N. yuvanin bant cizgisi
   yerlesim.json                   BU BETIK YAZAR: kagitlarin, bantlarin, katmanlarin resimdeki yeri (0-1; x saga, y asagi),
                                   "cover" hizasi, guvenli alan. UiKayitlarSahne.cs okur. Elle degistirme.
+                                  "canli": hareketli arayuz katmanlarinin (UiKayitlarCanli.cs) tutundugu yerler: calisma
+                                  lambasi, anahtarlar, takvimin kosesi, klips panolar (kys_canli).
 Ayar: ~/FoxCourier/hud_icons_final/kayitlar_sahne/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.45, "ampul": 90, "ornek": 128}).
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek; ayni dosyalara yazar).
 YALNIZ YERLESIM (render yok, saniyeler): KURYE_KAYITLAR_SADECE=yerlesim (Unity: Kurye Tycoon > Blender > Kayitlar sahnesi:
 yalniz yerlesim). Sahne kurulmaz; kagit / bant dikdortgenleri ve guvenli alan asagidaki sabitlerden yeniden hesaplanir,
 diskteki yerlesim.json'un katmanlar dizisi ve bant isiklari oldugu gibi kalir. Klips panolarin yeri / kamera degistiyse
-resimler eskir: tam uretim gerekir.
+resimler eskir: tam uretim gerekir. GEOMETRI bolumu saf Python oldugu icin ayni is Blender'siz de yapilir (bolumu calistirip
+kys_eski_yerlesim + kys_yerlesim_yaz cagirmak yeter).
 Olcu metre; x saga, z yukari, kamera -Y'den +Y'ye dik bakar (duvar y = 0).
 """
 import os
@@ -71,6 +74,22 @@ KYS_BANT = dict(ust=0.045, alt=0.097)
 KYS_CIZGI = dict(ust=0.1000, alt=0.1055)
 KYS_KLIPS_UST = 1.862        # klipsin kolunun ust ucu (guvenli alanin ust siniri)
 KYS_HIZA = (0.5, 0.25)       # pencere resimden genis / darken tasan kismin ne kadari soldan / ustten kirpilir
+# Cevredeki esyalar (cizimleri asagida: ky_anahtarlik_ciz, ky_takvim_ciz, ky_lamba_ciz AYNI sabitleri kullanir). Arayuzun
+# hareketli katmanlari (UiKayitlarCanli.cs) yerlerini bunlardan alir: kys_canli -> yerlesim.json > canli.
+KYS_LEVHA_KOSE = 0.014       # sunta levhanin kose yaricapi
+KYS_CIVI_Z = 0.036           # klips panonun asildigi civi: levhanin ust kenarindan bu kadar yukarida (panonun sallanma / olcek ekseni)
+# Anahtar askiligi: ahsap cita (x0, x1, z0, z1; on yuzu y = KYS_ASKI_Y) ve kancalardaki anahtarlar (x, etiket rengi, egim, boy)
+KYS_ASKI = dict(x0=-0.94, x1=-0.80, z0=1.790, z1=1.826)
+KYS_ASKI_Y = -0.016
+KYS_ANAHTARLAR = ((-0.915, '#C8331F', 0.10, 0.050), (-0.870, '#2F5E8C', -0.07, 0.044), (-0.825, '#D9A22E', 0.05, 0.056))
+KYS_ANAHTAR_Y = -0.0325      # anahtarlarin ve etiketlerin durdugu duzlem
+# Duvar takvimi: sayfa (x0, x1, z0, z1; on yuzu y = KYS_TAKVIM_Y). Gun izgarasi 7 x 5: kys_takvim_izgara.
+KYS_TAKVIM = dict(x0=0.745, x1=0.925, z0=1.46, z1=1.74)
+KYS_TAKVIM_Y = -0.017
+# Calisma lambasi: abajurun tepesi ve isigin baktigi nokta (duvarda); ampul tepeden 0.04, abajurun agzi 0.095 m ileride
+KYS_LAMBA = (0.80, -0.30, 1.905)
+KYS_LAMBA_HEDEF = (0.50, -0.02, 1.36)
+KYS_LAMBA_AGIZ = 0.095
 
 
 def kys_th(px_x, px_y):
@@ -125,6 +144,69 @@ def kys_guvenli(th):
     return (u0 - 0.006, v0 - 0.006, u1 + 0.006, v1 + 0.008)
 
 
+def kys_takvim_izgara():
+    """Takvimin gun izgarasi (gx0, gx1, gz0, gz1) ve hucre boyu (cw, ch): 7 sutun x 5 satir, ust satir gz1'de."""
+    T = KYS_TAKVIM
+    h = T['z1'] - T['z0']
+    gx0, gx1, gz0, gz1 = T['x0'] + 0.01, T['x1'] - 0.01, T['z0'] + 0.012, T['z1'] - h * 0.50
+    return gx0, gx1, gz0, gz1, (gx1 - gx0) / 7.0, (gz1 - gz0) / 5.0
+
+
+def _kys_kirp(a):
+    return min(1.0, max(0.0, a))
+
+
+def kys_canli(th):
+    """Hareketli arayuz katmanlarinin (UiKayitlarCanli.cs) tutundugu yerler; hepsi resimde 0-1 (x saga, y asagi).
+    m: o derinlikte 1 metrenin resim genisligine orani (arayuz metreyi piksele bununla cevirir).
+      lamba / lambaHedef: abajurun agzinin ortasi ve isigin duvarda baktigi nokta (toz zerreleri bu eksenin cevresinde).
+      anahtarlar: her anahtarin (halka, anahtar, etiket, duvardaki golgesi) kesilecek dikdortgeni ve kancadaki donme noktasi.
+      takvim: sayfanin sag alt kosesi (kenarlari hucre ortalarinda: izgara cizgisi dikis yerine denk gelmez), donme noktasi
+              sol ust kosesi.
+      panolar: her klips panonun levhasi (x0..y1; kose: kose yaricapi, resim genisligine oran), asildigi civi (px, py: fare
+               ustundeyken olcegin sabit noktasi), klipsin ortasi (kx, ky) ve dosyanin levhadan tasan tirnagi (tx0..ty1)."""
+    def nokta(x, y, z):
+        u, v = kys_resimde(x, y, z, th)
+        return {"x": round(u, 5), "y": round(v, 5), "m": round(1.0 / (KYS_TW * (y - KYS_KAM[1])), 5)}
+
+    def kesit(x0, x1, z0, z1, y, px, pz):
+        a = kys_alan((x0, x1, z0, z1), y, th)
+        p = kys_resimde(px, y, pz, th)
+        return {"x0": round(_kys_kirp(a[0]), 5), "y0": round(_kys_kirp(a[1]), 5), "x1": round(_kys_kirp(a[2]), 5), "y1": round(_kys_kirp(a[3]), 5),
+                "px": round(p[0], 5), "py": round(p[1], 5)}
+
+    # calisma lambasi: agiz = tepe + yon * KYS_LAMBA_AGIZ
+    lp, lh = KYS_LAMBA, KYS_LAMBA_HEDEF
+    d = [lh[k] - lp[k] for k in range(3)]
+    boy = math.sqrt(sum(c * c for c in d))
+    agiz = [lp[k] + d[k] / boy * KYS_LAMBA_AGIZ for k in range(3)]
+    # anahtarlar: kesit citanin hemen altindan golgenin ucuna; yanlarda komsu anahtarin kesitine dayanir (aralik 0.045 m)
+    z0 = KYS_ASKI['z0']
+    anahtarlar = [kesit(x - 0.027, x + 0.018, z0 - 0.118, z0 - 0.0015, KYS_ANAHTAR_Y, x, z0 - 0.003) for (x, _r, _a, _b) in KYS_ANAHTARLAR]
+    # takvim: sag alt kose (sutun 4.5'ten, satir 2.5'ten itibaren), disarida duvar payi (sayfanin golgesi de doner)
+    T = KYS_TAKVIM
+    gx0, _gx1, _gz0, gz1, cw, ch = kys_takvim_izgara()
+    tx, tz = gx0 + 4.5 * cw, gz1 - 2.5 * ch
+    takvim = kesit(tx, T['x1'] + 0.012, T['z0'] - 0.012, tz, KYS_TAKVIM_Y, tx, tz)
+    panolar = []
+    for i in range(KYS_YUVA):
+        K = kys_yuva_kutulari(i)
+        lv, ds = K['levha'], K['dosya']
+        cx = KYS_YUVA_X[i]
+        a = kys_alan(lv, KYS_Y_LEVHA, th)
+        civi = kys_resimde(cx, KYS_Y_LEVHA, lv[3] + KYS_CIVI_Z, th)
+        klips = kys_resimde(cx, KYS_Y_KAGIT, lv[3] - 0.02, th)
+        zc, h2 = (ds[2] + ds[3]) / 2.0, (ds[3] - ds[2]) / 2.0
+        t = kys_alan((lv[1], ds[1] + KYS_DOSYA['tirnak_g'] + 0.005, zc + h2 - KYS_DOSYA['tirnak_z1'] - 0.006, zc + h2 - KYS_DOSYA['tirnak_z0'] + 0.006),
+                     KYS_Y_DOSYA, th)
+        m = 1.0 / (KYS_TW * (KYS_Y_LEVHA - KYS_KAM[1]))
+        panolar.append({"x0": round(a[0], 5), "y0": round(a[1], 5), "x1": round(a[2], 5), "y1": round(a[3], 5),
+                        "px": round(civi[0], 5), "py": round(civi[1], 5), "kx": round(klips[0], 5), "ky": round(klips[1], 5),
+                        "tx0": round(t[0], 5), "ty0": round(t[1], 5), "tx1": round(t[2], 5), "ty1": round(t[3], 5),
+                        "kose": round(KYS_LEVHA_KOSE * m, 5), "m": round(m, 5)})
+    return {"lamba": nokta(*agiz), "lambaHedef": nokta(*lh), "anahtarlar": anahtarlar, "takvim": takvim, "panolar": panolar}
+
+
 KYS_SURUM = 1
 KYS_ACIKLAMA = (
     "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. "
@@ -133,7 +215,10 @@ KYS_ACIKLAMA = (
     "(r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan "
     "saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden "
     "farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips "
-    "pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin).")
+    "pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin). canli: hareketli "
+    "katmanlarin (UiKayitlarCanli.cs) tutundugu yerler: lamba / lambaHedef (abajurun agzi, isigin baktigi nokta; m: o "
+    "derinlikte 1 metrenin resim genisligine orani), anahtarlar ve takvim (kesilip dondurulen dikdortgen ve donme noktasi "
+    "px, py), panolar (levha, civi px / py, klips kx / ky, tirnak tx0..ty1, kose yaricapi).")
 
 
 def kys_yerlesim(px_x, px_y, katmanlar=(), isiklar=None):
@@ -160,6 +245,7 @@ def kys_yerlesim(px_x, px_y, katmanlar=(), isiklar=None):
         "yuvalar": yuvalar,
         "katmanlar": list(katmanlar),
         "kamera": {"x": KYS_KAM[0], "y": KYS_KAM[1], "z": KYS_KAM[2], "yaw": 0.0, "tw": KYS_TW, "ust": KYS_A_UST},
+        "canli": kys_canli(th),
     }
 
 
@@ -293,7 +379,7 @@ def ky_klips_pano_ciz(i):
     # levha (koseleri yuvarlak sunta)
     lv = K['levha']
     lw, lh = lv[1] - lv[0], lv[3] - lv[2]
-    prism(yuvarlak_dikdortgen(lw, lh, 0.014), 0.005, ahsap('#4E361F', '#80603A', 0.62, 'Z', 16.0, 0.0, 0.5),
+    prism(yuvarlak_dikdortgen(lw, lh, KYS_LEVHA_KOSE), 0.005, ahsap('#4E361F', '#80603A', 0.62, 'Z', 16.0, 0.0, 0.5),
           loc=(cx, KYS_Y_LEVHA + 0.0025, (lv[2] + lv[3]) / 2.0), bevel=0.0012, seg=2)
     # dosya (ANA): kagittan biraz buyuk karton, sag kenarinda tirnak
     ds = K['dosya']
@@ -323,7 +409,7 @@ def ky_klips_pano_ciz(i):
     box((0.15, 0.004, 0.006), krom, (cx, KYS_Y_KAGIT - 0.0025, zt - 0.0685), bevel=0.0015)                 # cenenin kivrik ucu
     for s in (-1, 1):
         cyl(0.0042, 0.002, metal('#8E9196', 0.4, 0.9), (cx + s * 0.052, KYS_Y_KAGIT - 0.0062, zt - 0.03), axis='Y', bevel=0.0005, segs=10)
-    civi_z = zt + 0.036
+    civi_z = zt + KYS_CIVI_Z
     torus(0.013, 0.0014, metal('#6E7176', 0.42), (cx, KYS_Y_LEVHA - 0.004, civi_z - 0.012), axis='Y', seg=28, rseg=6)
     cyl(0.0028, 0.03, metal('#6E7176', 0.42), (cx, KYS_PANO_Y - 0.013, civi_z), axis='Y', bevel=0.0, segs=8)
     cyl(0.006, 0.0018, metal('#8E9196', 0.4), (cx, KYS_PANO_Y - 0.0285, civi_z), axis='Y', bevel=0.0005, segs=12)
@@ -332,11 +418,11 @@ def ky_klips_pano_ciz(i):
 # ------------------------------------------------------------------ cevre: anahtarlar, takvim, dolap, koliler, lamba
 def ky_anahtarlik_ciz():
     """Duvarda ahsap anahtar askiligi (uc kanca): halkali anahtarlar, renkli plastik etiketler."""
-    x0, x1, z0, z1 = -0.94, -0.80, 1.790, 1.826
-    kutu(x0, x1, -0.016, 0.0, z0, z1, ahsap('#5A3A1E', '#9A6A3A', 0.55, 'X', 14.0, 0.12, 0.7), bevel=0.003, seg=2)
+    x0, x1, z0, z1 = KYS_ASKI['x0'], KYS_ASKI['x1'], KYS_ASKI['z0'], KYS_ASKI['z1']
+    kutu(x0, x1, KYS_ASKI_Y, 0.0, z0, z1, ahsap('#5A3A1E', '#9A6A3A', 0.55, 'X', 14.0, 0.12, 0.7), bevel=0.003, seg=2)
     pirinc = metal('#B9A56A', 0.35, 0.8)
     celik = metal('#A7A9AC', 0.35, 0.8)
-    for k, (x, renk, aci, boy) in enumerate(((-0.915, '#C8331F', 0.10, 0.050), (-0.870, '#2F5E8C', -0.07, 0.044), (-0.825, '#D9A22E', 0.05, 0.056))):
+    for k, (x, renk, aci, boy) in enumerate(KYS_ANAHTARLAR):
         yol_boru([(x, -0.016, z0 + 0.014), (x, -0.030, z0 + 0.010), (x, -0.034, z0 + 0.002), (x, -0.030, z0 - 0.004), (x, -0.026, z0 - 0.002)],
                  0.0016, celik, segs=6, ad="Kanca")
         zh = z0 - 0.014
@@ -352,7 +438,7 @@ def ky_anahtarlik_ciz():
 def ky_takvim_ciz():
     """Civide asili kucuk duvar takvimi (ana menu garajindaki takvimin kucugu): ustte fotograf, altta gun izgarasi; iki gun
     kirmizi halkali (fatura gunleri), gecen gunler carpili. Panonun saginda, calisma lambasinin isiginda."""
-    x0, x1, z0, z1 = 0.745, 0.925, 1.46, 1.74
+    x0, x1, z0, z1 = KYS_TAKVIM['x0'], KYS_TAKVIM['x1'], KYS_TAKVIM['z0'], KYS_TAKVIM['z1']
     xm = (x0 + x1) / 2
     w, h = x1 - x0, z1 - z0
     cyl(0.003, 0.04, metal('#8E9196', 0.35), (xm, -0.02, z1 + 0.018), axis='Y', bevel=0.0, segs=8)
@@ -365,14 +451,13 @@ def ky_takvim_ciz():
     for k in range(7):
         cyl(0.003, 0.009, metal('#4A4F55', 0.4), (x0 + 0.02 + k * (w - 0.04) / 6.0, -0.019, z1 + 0.001), axis='X', bevel=0.0, segs=8)
     ink = duz('#55575E', 0.7)
-    gx0, gx1, gz0, gz1 = x0 + 0.01, x1 - 0.01, z0 + 0.012, z1 - h * 0.50
+    gx0, gx1, gz0, gz1, cw, ch = kys_takvim_izgara()
     for i in range(8):
         x = gx0 + (gx1 - gx0) * i / 7.0
         cizgi(x, gz0, x, gz1, ink, y=-0.0178, kal=0.0009)
     for j in range(6):
         z = gz0 + (gz1 - gz0) * j / 5.0
         cizgi(gx0, z, gx1, z, ink, y=-0.0178, kal=0.0009)
-    cw, ch = (gx1 - gx0) / 7.0, (gz1 - gz0) / 5.0
     kirmizi = duz('#B3261E', 0.5)
     for (c, r) in ((2, 1), (5, 3)):
         torus(min(cw, ch) * 0.36, 0.0009, kirmizi, (gx0 + (c + 0.5) * cw, -0.0182, gz1 - (r + 0.5) * ch), axis='Y', seg=24, rseg=6, rz=0.0004)
@@ -418,8 +503,8 @@ def ky_lamba_ciz():
     gelir, emaye abajur asagi ve panoya donuk; sicak isik havuzu takvime ve sagdaki klips panoya duser."""
     em = emaye('#2E4A40')
     dm = metal('#3A3D42', 0.4)
-    lp = Vector((0.80, -0.30, 1.905))
-    hd = (Vector((0.50, -0.02, 1.36)) - lp).normalized()
+    lp = Vector(KYS_LAMBA)
+    hd = (Vector(KYS_LAMBA_HEDEF) - lp).normalized()
     boru((0.93, -0.01, 2.16), (0.93, -0.06, 2.10), 0.007, dm, segs=10)
     boru((0.93, -0.06, 2.10), tuple(lp - hd * 0.02), 0.007, dm, segs=10)
     kok_ac("Ky_calisma_lambasi", tuple(lp), hd.to_track_quat('-Z', 'Y').to_euler())

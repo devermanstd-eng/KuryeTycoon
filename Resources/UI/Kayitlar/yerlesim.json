@@ -1,5 +1,5 @@
 {
-  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin).",
+  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin). canli: hareketli katmanlarin (UiKayitlarCanli.cs) tutundugu yerler: lamba / lambaHedef (abajurun agzi, isigin baktigi nokta; m: o derinlikte 1 metrenin resim genisligine orani), anahtarlar ve takvim (kesilip dondurulen dikdortgen ve donme noktasi px, py), panolar (levha, civi px / py, klips kx / ky, tirnak tx0..ty1, kose yaricapi).",
   "surum": 1,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -115,5 +115,101 @@
     "yaw": 0.0,
     "tw": 0.592,
     "ust": 0.1344
+  },
+  "canli": {
+    "lamba": {
+      "x": 0.93579,
+      "y": 0.16951,
+      "m": 0.57475
+    },
+    "lambaHedef": {
+      "x": 0.7656,
+      "y": 0.63025,
+      "m": 0.53119
+    },
+    "anahtarlar": [
+      {
+        "x0": 0.0,
+        "y0": 0.22489,
+        "x1": 0.02164,
+        "y1": 0.33534,
+        "px": 0.01204,
+        "py": 0.22632
+      },
+      {
+        "x0": 0.02164,
+        "y0": 0.22489,
+        "x1": 0.04564,
+        "y1": 0.33534,
+        "px": 0.03604,
+        "py": 0.22632
+      },
+      {
+        "x0": 0.04564,
+        "y0": 0.22489,
+        "x1": 0.06964,
+        "y1": 0.33534,
+        "px": 0.06004,
+        "py": 0.22632
+      }
+    ],
+    "takvim": {
+      "x0": 0.95526,
+      "y0": 0.46398,
+      "x1": 0.99726,
+      "y1": 0.54701,
+      "px": 0.95526,
+      "py": 0.46398
+    },
+    "panolar": [
+      {
+        "x0": 0.15864,
+        "y0": 0.19974,
+        "x1": 0.37199,
+        "y1": 0.78763,
+        "px": 0.26532,
+        "py": 0.1656,
+        "kx": 0.26498,
+        "ky": 0.21844,
+        "tx0": 0.37193,
+        "ty0": 0.33625,
+        "tx1": 0.38127,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      },
+      {
+        "x0": 0.39333,
+        "y0": 0.19974,
+        "x1": 0.60667,
+        "y1": 0.78763,
+        "px": 0.5,
+        "py": 0.1656,
+        "kx": 0.5,
+        "ky": 0.21844,
+        "tx0": 0.60672,
+        "ty0": 0.33625,
+        "tx1": 0.61606,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      },
+      {
+        "x0": 0.62801,
+        "y0": 0.19974,
+        "x1": 0.84136,
+        "y1": 0.78763,
+        "px": 0.73468,
+        "py": 0.1656,
+        "kx": 0.73502,
+        "ky": 0.21844,
+        "tx0": 0.84152,
+        "ty0": 0.33625,
+        "tx1": 0.85086,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      }
+    ]
   }
 }
