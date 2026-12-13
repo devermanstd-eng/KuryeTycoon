@@ -225,6 +225,13 @@ namespace KuryeTycoon
                     y.Kucuk(Dil.L("Havayı dene:"));
                     y.Secim(havaAdlari, havalar.IndexOf(WeatherSystem.I.Current), v => WeatherSystem.I.Restore(havalar[v]), true);
                 }
+                if (Debug.isDebugBuild && GameClock.I != null)
+                {
+                    y.Kucuk(Dil.L("Özel gün görünümünü dene (her günün kendi renkli ledleri · Noel: kar · Yılbaşı gecesi: havai fişek · Cadılar: ton). Gece olunca görünür:"));
+                    y.Secim(OzelGunGorunumu.DeneAdlari, OzelGunGorunumu.Zorla + 1, v => OzelGunGorunumu.Dene(v - 1), true);
+                    y.Kucuk(Dil.L("Saati atla (yalnız deneme; gün sonu olayları işlemez):"));
+                    y.Secim(OzelGunGorunumu.SaatAdlari, -1, v => OzelGunGorunumu.SaatAtla(v), true);
+                }
                 y.Onay(Dil.L("Trafik: arabalar, otobüsler, yayalar (kapatmak performansı artırır)"), Traffic.Enabled,
                        v => { Traffic.Enabled = v; if (Traffic.I != null) Traffic.I.Build(); });
                 if (Traffic.Enabled)

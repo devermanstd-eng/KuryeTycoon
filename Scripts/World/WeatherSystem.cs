@@ -67,8 +67,12 @@ namespace KuryeTycoon
             PlaniUzat();
         }
 
-        static WeatherKind Ciz()
+        static WeatherKind Ciz(float atMinutes = -1f)
         {
+            // u235: Noel günlerinde (24–26 Aralık, 1 Ocak) kışın karlı hava ihtimali artar (OzelGunGorunumu). Başka günlerde
+            // rastgele sayı çekilmez, yani diğer günlerin hava dizisi değişmez.
+            float kar = OzelGunGorunumu.KarOlasiligi(atMinutes >= 0f ? atMinutes : (GameClock.I != null ? GameClock.I.TotalMinutes : -1f));
+            if (kar > 0f && GameClock.I != null && GameClock.I.Season == Season.Kis && Random.value < kar) return WeatherKind.Karli;
             int s = GameClock.I != null ? (int)GameClock.I.Season : 0;
             var kinds = SeasonKinds[s];
             var weights = SeasonWeights[s];
@@ -111,7 +115,7 @@ namespace KuryeTycoon
             while (son < now + PlanUfku)
             {
                 son += Random.Range(240f, 480f);
-                plan.Add(new Degisim { at = son, kind = Ciz() });
+                plan.Add(new Degisim { at = son, kind = Ciz(son) });
             }
         }
 

@@ -181,6 +181,8 @@ namespace KuryeTycoon
                 ciz.Doldur(full, new Color(0.02f, 0.035f, 0.11f), night * (lit3D ? 0.16f : 0.56f));
             }
 
+            OzelGunGorunumu.Ciz(ciz, sw, sh, night, dusk);   // u235: özel günlerde ton, ışık dizileri ve havai fişek
+
             if (night < 0.15f) return;
             var cam = Camera.main;
             if (cam == null || City3D.I == null || CityMap.I == null) return;
