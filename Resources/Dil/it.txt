@@ -6824,3 +6824,26 @@ DESEN	MOTIVO
 Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.
 Işığı yak	Accendi la luce
 Işığı kapat	Spegni la luce
+Faturayı cuma öde!	Pagare la bolletta venerdì!
+Burger Queen ile görüş	Incontro con Burger Queen
+Yağmurda bonus ver	Bonus con la pioggia
+Yeni bisiklet: 2 adet	Bici nuove: 2
+Kurye hizmetleri	Servizi di consegna
+Şube müdürü	Direttore di filiale
+Bisiklet tamiri	Riparazione bici
+Yapılacaklar	Da fare
+Kurye maaşları 15'inde	Stipendi dei rider il 15
+Kira: ayın 1'i	Affitto: il 1° del mese
+Kask siparişi ver	Ordinare i caschi
+Vergi beyanı	Dichiarazione dei redditi
+Banka	Banca
+Faturalar {0}	Fatture {0}
+Kurye sözleşmeleri	Contratti dei rider
+Yeni rozet açılabilir	Nuovo distintivo sbloccabile
+Fatura ödendi	Fattura pagata
+Tecrübe puanı kazandın	Hai guadagnato punti esperienza
+{0} harcanabilir puanın var	Hai {0} punti da spendere
+şimdi	ora
+Geçerlilik	Valida fino al
+BAŞARI BELGESİ	ATTESTATO DI MERITO
+{0} şirketine verilmiştir	Conferito a {0}

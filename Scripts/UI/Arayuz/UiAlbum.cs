@@ -271,6 +271,7 @@ namespace KuryeTycoon
             public UstalikAlbumu.Kart k;
             public OdulDuvariYerlesim.Yuva yuva;
             public VisualElement kutu, iz, asili, parilti;
+            public OdBelgeYazi belge;   // çerçeveli belgenin dile göre yazılan yazıları (UiAlbumBelge.cs); belge değilse null
             public Label ad, durum;
             public IVisualElementScheduledItem anim;
             public float animBas;
@@ -579,6 +580,12 @@ namespace KuryeTycoon
                 o.asili.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(yv.h > 0f ? OdulDuvariYerlesim.Civi / yv.h * 100f : 6f));
                 var od = OdulDuvariYerlesim.Doku("odul_" + k.id);
                 if (od != null) OdResim(o.asili, od); else OdYedekOdul(o.asili, yv);
+                // Çerçeveli belge: kâğıdın yazıları render'da yok, dile göre buraya yazılır (belgeler.json varsa: UiAlbumBelge.cs)
+                if (od != null && yv.tur == "belge" && OdBelgeDosya.Bul(k.id) != null)
+                {
+                    o.belge = OdBelgeKur(o.asili);
+                    OdBelgeDoldur(o.belge, k);
+                }
 
                 // Ad ve ilerleme: ödülün altındaki koyu ad plakasının üstünde (u192; tablodaki "etiket")
                 var et = OdulDuvariYerlesim.Etiket;
@@ -685,6 +692,7 @@ namespace KuryeTycoon
             odDuvar.style.height = h;
             odDuvar.style.visibility = Visibility.Visible;
             float olc = w / OdulDuvariYerlesim.W;
+            OdBelgeDuvarYerles(olc);
             foreach (var y in odYazilar)
             {
                 float boy = Mathf.Max(9f, Mathf.Round(y.Value * olc * 2f) / 2f);
@@ -1147,7 +1155,11 @@ namespace KuryeTycoon
             odOdakGolge = U.Gecirgen(odOdakIc, "od-odak-golge");
             OdResim(odOdakGolge, OdGolgeDoku());
             odOdakDuvarResim = U.Gecirgen(odOdakIc, "od-odak-resim");
+            odOdakBelgeDuvar = OdBelgeKur(odOdakIc);   // belgenin yazıları: duvar kırpıntısının üstünde (uçuşun başında)
             odOdakYakin = U.Gecirgen(odOdakIc, "od-odak-resim");
+            odOdakBelgeYakin = OdBelgeKur(odOdakIc);   // ve yakın çekimin üstünde (parıltı ikisinin de üstünden geçer)
+            U.Goster(odOdakBelgeDuvar.dis, false);
+            U.Goster(odOdakBelgeYakin.dis, false);
             for (int i = 0; i < OdParlamaEnCok; i++)
             {
                 var p = U.Gecirgen(odOdakIc, "od-odak-resim", "od-odak-parlama");
@@ -1192,6 +1204,7 @@ namespace KuryeTycoon
             OdResimYaz(odOdakDuvarResim, duvarDoku);
             OdResimYaz(odOdakYakin, yakinDoku);
             U.Sinif(odOdakYakin, "kilitli", !acik);   // kilitli: koyu siluet
+            OdOdakBelgeAc(o, acik, OdulDuvariYerlesim.Doku("yakin_" + o.k.id) != null);
             odOdakParlamaSayisi = 0;
             for (int i = 0; i < odOdakParlamalar.Count; i++)
             {
@@ -1335,6 +1348,7 @@ namespace KuryeTycoon
             float cf = Mathf.Clamp01((e - 0.1f) / 0.6f);
             odOdakYakin.style.opacity = cf;
             odOdakDuvarResim.style.opacity = 1f - cf * cf;
+            OdOdakBelgeKare(h.width, h.height, cf);
             odOdakGolge.style.opacity = 0.9f * e;
             odOdakArka.style.opacity = e;
             float z = 1f + 0.06f * e;

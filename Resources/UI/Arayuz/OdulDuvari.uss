@@ -461,7 +461,7 @@
 }
 .od-perde .odc-karanlik { background-color: rgb(3, 5, 12); opacity: 0; }
 .od-perde .odc-ton { background-color: rgba(0, 0, 0, 0); }
-/* yumuşak leke (tüpün parıltısı, kupanın halesi, anahtarın gece ışığı): dokusu ve rengi koddan */
+/* yumuşak leke (tüpün parıltısı, kupanın dudağındaki ışık noktası, anahtar göstergesinin halesi): dokusu ve rengi koddan */
 .od-perde .odc-leke {
     position: absolute;
     left: 0; top: 0;
@@ -496,45 +496,68 @@
 }
 /* asılı ödülün üstünden kayan parıltı (parlama_<id>_<k>.png; ödülün katmanının içinde, onunla birlikte sallanır) */
 .od-duvar .odc-parlama { opacity: 0; }
-/* kupadaki yıldız: iki ince kol (biri dik); ölçeği, dönmesi ve saydamlığı koddan */
-.od-perde .odc-yildiz { position: absolute; opacity: 0; }
-.od-perde .odc-yildiz-kol {
-    position: absolute;
-    left: 0; right: 0;
-    top: 50%;
-    height: 2px;
-    margin-top: -1px;
-    border-radius: 1px;
-    background-color: rgb(255, 247, 220);
-}
-.od-perde .odc-yildiz-kol.dik { rotate: 90deg; }
-/* örümcek: borudan inen ip (boyu ölçekle; üst ucu sabit) ve ucunda küçük gövde, iki ince çizgi bacak */
-.od-perde .odc-ip {
-    position: absolute;
-    width: 1px;
-    margin-left: -0.5px;
-    background-color: rgb(226, 228, 226);
-    transform-origin: 50% 0;
-    opacity: 0;
-}
+/* örümcek (UiAlbumOrumcek.cs): gövdesi, bacakları ve ipi koddan çizilir (Painter2D); yeri ve boyu koddan */
 .od-perde .odc-orumcek {
     position: absolute;
     left: 0; top: 0;
-    width: 4px; height: 4px;
-    border-radius: 3px;
-    background-color: rgb(22, 19, 17);
     opacity: 0;
 }
-.od-perde .odc-orumcek-bacak {
+/* örümcek ağları (UiAlbumAg.cs): alt tuvali kaplayan tek öğe, iplikler koddan çizilir (Painter2D) */
+.od-perde .odc-ag {
     position: absolute;
-    left: -55%; right: -55%;
-    top: 45%;
-    height: 1px;
-    background-color: rgb(22, 19, 17);
-    rotate: 24deg;
+    left: 0; top: 0; right: 0; bottom: 0;
 }
-.od-perde .odc-orumcek-bacak.ters { rotate: -24deg; }
-/* fare gölgesi: süpürgeliğin dibinde koşan koyu, yuvarlak leke ve arkasında ince kuyruk */
+/* koddan saydamlığı yazılan yamalar (kupanın ışıkta / karanlıkta hali): görünmez başlar */
+.od-perde .odc-sonuk { opacity: 0; }
+/* ışık anahtarının gösterge penceresi (ışık açıkken yeşil, kapalıyken turuncu; renkler koddan: buradakiler ilk değer): oval
+   çekirdek, ortası daha açık; yeri, boyu, köşe yuvarlaklığı ve saydamlığı koddan. Halesi ve sızan ışığı ayrı yumuşak lekeler. */
+.od-perde .odc-gosterge {
+    position: absolute;
+    left: 0; top: 0;
+    background-color: rgb(70, 220, 110);
+    border-width: 1px;
+    border-color: rgba(38, 120, 50, 0.85);
+    opacity: 0;
+}
+.od-perde .odc-gosterge-ic {
+    position: absolute;
+    left: 22%; right: 22%;
+    top: 18%; bottom: 30%;
+    border-radius: 3px;
+    background-color: rgba(200, 255, 214, 0.85);
+}
+/* çerçeveli belgenin yazıları (UiAlbumBelge.cs): kâğıdın resimdeki dörtgenine koddan oturtulan kutu (dış > orta > iç) ve içinde
+   satırlar. Satırların yeri kâğıdın yüksekliğinin kesri (render'daki simge, süsleme çizgisi, imza ve mührün arasına denk gelir:
+   odul_duvari.py > belge_icerik); yazı boyu koddan. Mürekkep rengi kâğıttaki baskıyla aynı koyu kahve; başlık altın mürekkep. */
+.od-belge { position: absolute; }
+.od-belge-orta, .od-belge-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.od-belge .od-belge-satir {
+    position: absolute;
+    left: 9%; right: 9%;
+    padding: 0; margin: 0;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    color: rgb(46, 38, 32);
+}
+.od-belge .od-belge-baslik { top: 31.5%; height: 9%; color: rgb(132, 98, 38); white-space: nowrap; }
+.od-belge .od-belge-ad { top: 44%; height: 14%; }
+.od-belge .od-belge-sirket { top: 56.5%; height: 7%; color: rgb(74, 62, 52); }
+.od-belge .od-belge-bonus { top: 64%; height: 7%; -unity-font-style: italic; color: rgb(98, 58, 30); }
+.od-belge .od-belge-tarih { left: 7%; right: 58%; top: 86.5%; height: 6%; color: rgb(74, 62, 52); white-space: nowrap; }
+/* fare (UiAlbumFare.cs): atlastan tek kareyi gösteren kırpan kutu ve içinde bütün atlas (kare değişince iç resim kayar);
+   boyu, yeri, aynalanması ve saydamlığı koddan */
+.od-perde .odc-fare-kare {
+    position: absolute;
+    left: 0; top: 0;
+    overflow: hidden;
+    opacity: 0;
+}
+.od-perde .odc-fare-resim {
+    position: absolute;
+    left: 0; top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* fare gölgesi (fare.png üretilmemişse): süpürgeliğin dibinde koşan koyu, yuvarlak leke ve arkasında ince kuyruk */
 .od-perde .odc-fare {
     position: absolute;
     left: 0; top: 0;

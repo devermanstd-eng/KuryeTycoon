@@ -6824,3 +6824,26 @@ DESEN	무늬
 Yeni şirket bu yuvaya kaydedilir.	새 회사는 이 슬롯에 저장됩니다.
 Işığı yak	불 켜기
 Işığı kapat	불 끄기
+Faturayı cuma öde!	금요일에 청구서 납부!
+Burger Queen ile görüş	Burger Queen과 미팅
+Yağmurda bonus ver	비 오는 날 보너스
+Yeni bisiklet: 2 adet	새 자전거: 2대
+Kurye hizmetleri	배달 서비스
+Şube müdürü	지점장
+Bisiklet tamiri	자전거 수리
+Yapılacaklar	할 일
+Kurye maaşları 15'inde	라이더 급여 15일
+Kira: ayın 1'i	월세: 매월 1일
+Kask siparişi ver	헬멧 주문
+Vergi beyanı	세금 신고
+Banka	은행
+Faturalar {0}	청구서 {0}
+Kurye sözleşmeleri	라이더 계약서
+Yeni rozet açılabilir	새 배지를 열 수 있습니다
+Fatura ödendi	청구서 결제 완료
+Tecrübe puanı kazandın	경험치를 얻었습니다
+{0} harcanabilir puanın var	사용 가능한 포인트 {0}점
+şimdi	지금
+Geçerlilik	유효기간
+BAŞARI BELGESİ	표창장
+{0} şirketine verilmiştir	{0} 귀하

@@ -400,3 +400,114 @@
 }
 .kyc-anahtar.ust > .kyc-anahtar-vurgu { opacity: 0.36; }
 .kyc-anahtar:active > .kyc-anahtar-vurgu { opacity: 0.6; }
+
+/* ---------------------------------------------------------------- dile / tarihe bağlı yazılar (UiKayitlarYazi.cs; "kyz-")
+   Render'da BOŞ çizilen kâğıtların üstüne arayüzün yazdıkları: pano notları (post-it, kartvizit, liste, damga), klasör sırt
+   etiketleri, duvar takviminin ay başlığı ve gün ızgarası. Kap sabit tasarım eninde (1920) dizilir, tuvalin enine koddan
+   ölçeklenir; alt kapta (kyc-kap) durduğu için günün tonu ve ışık anahtarının karanlık örtüsü üstünden geçer. Yer, boy,
+   eğim, yazı boyu, renk ve yazı tipi koddan; burada yalnız dizilim. Seçiciler ".yazi" ve ".hud-v2 ..." kurallarından güçlü. */
+.kyz-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+}
+.kyz-katman {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.kyz-kutu {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.gs-zemin.gs.kys-kok .kyz-yazi {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+/* post-it: yazı iğnenin altından başlar (üst boşluk koddan), sola yaslı (el yazısı) */
+.kyz-kutu.kyz-postit { justify-content: flex-start; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-el { -unity-text-align: upper-left; }
+/* kartvizit: ad ve altındaki satır kartın alt yarısında ortalı (üstte logo ve iğne) */
+.kyz-kutu.kyz-kart { justify-content: flex-end; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-kart-ad { letter-spacing: 0.4px; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-kart-alt { margin-top: 1px; white-space: nowrap; }
+/* çizgili liste: her satır kendi çizgi aralığında, alttaki çizgiye oturur */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-satir {
+    position: absolute;
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-align: lower-left;
+}
+.kyz-cizgi {
+    position: absolute;
+    border-radius: 1px;
+}
+/* fişteki damga: çerçeveli, eğik */
+.kyz-kutu.kyz-damga-kap { overflow: visible; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-damga {
+    white-space: nowrap;
+    padding: 1px 4px;
+    border-width: 1.5px;
+    border-radius: 2px;
+    letter-spacing: 0.6px;
+}
+/* klasör sırt etiketi: tek satır, ortalı */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-etiket-yazi { white-space: nowrap; }
+/* takvim */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-ay { white-space: nowrap; letter-spacing: 1px; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun-adi { white-space: nowrap; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun { white-space: nowrap; }
+.kyz-kutu.kyz-takvim-hucre { overflow: visible; }
+.kyz-takvim-bugun {
+    position: absolute;
+    border-width: 1.6px;
+    border-radius: 50%;
+}
+/* u239: açıklama satırı panodaki notların üstüne biniyordu: arkasına koyu, yarı saydam bir şerit (yazı okunur, notlar yine görünür) */
+.gs-zemin.gs.kys-kok .kys-ust .gs-aciklama {
+    align-self: flex-start;
+    background-color: rgba(28, 18, 10, 0.74);
+    border-radius: 6px;
+    padding: 2px 8px 3px 8px;
+    margin-left: -8px;
+}
+
+/* anahtar takımı (anahtarlar + gölgeleri): kendi saydam resmi, hep görünür; yeri, boyu ve dönmesi koddan (UiKayitlarCanli.cs) */
+.kyc-anahtar-katman {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* ışık anahtarının gösterge LED'i (ödül duvarındaki odc-gosterge ile aynı): oval çekirdek, ortası açık; rengi (açıkken yeşil,
+   kapalıyken turuncu), yeri, boyu ve köşe yuvarlaklığı koddan. Halesi ve sızan ışığı ayrı yumuşak lekeler (kyc-leke). */
+.kyc-led {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgb(70, 220, 110);
+    border-width: 1px;
+    border-color: rgba(38, 120, 50, 0.85);
+    opacity: 0;
+}
+.kyc-led-ic {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    top: 18%;
+    bottom: 30%;
+    border-radius: 3px;
+    background-color: rgba(200, 255, 214, 0.85);
+}
+/* takvimin üstündeki aylık resim (yeri koddan) */
+.kyz-takvim-gorsel {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}

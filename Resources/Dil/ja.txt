@@ -6824,3 +6824,26 @@ DESEN	模様
 Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。
 Işığı yak	明かりをつける
 Işığı kapat	明かりを消す
+Faturayı cuma öde!	金曜に請求書を払う！
+Burger Queen ile görüş	Burger Queenと打ち合わせ
+Yağmurda bonus ver	雨の日はボーナス
+Yeni bisiklet: 2 adet	新しい自転車：2台
+Kurye hizmetleri	配達サービス
+Şube müdürü	店長
+Bisiklet tamiri	自転車修理
+Yapılacaklar	やること
+Kurye maaşları 15'inde	配達員の給料は15日
+Kira: ayın 1'i	家賃：毎月1日
+Kask siparişi ver	ヘルメットを注文
+Vergi beyanı	確定申告
+Banka	銀行
+Faturalar {0}	請求書 {0}
+Kurye sözleşmeleri	配達員契約書
+Yeni rozet açılabilir	新しいバッジを解放できます
+Fatura ödendi	請求書を支払いました
+Tecrübe puanı kazandın	経験ポイントを獲得しました
+{0} harcanabilir puanın var	使えるポイント：{0}
+şimdi	今
+Geçerlilik	有効期限
+BAŞARI BELGESİ	表彰状
+{0} şirketine verilmiştir	{0} 殿

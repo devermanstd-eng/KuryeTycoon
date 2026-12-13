@@ -1,6 +1,6 @@
 {
-  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
-  "surum": 5,
+  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
+  "surum": 6,
   "genislik": 1920,
   "yukseklik": 1080,
   "hizaX": 0.5,
@@ -9,7 +9,7 @@
     {
       "kod": "ana",
       "renk": 0,
-      "x0": 0.62396,
+      "x0": 0.65938,
       "y0": 0.1537,
       "x1": 0.91146,
       "y1": 0.76481
@@ -17,7 +17,7 @@
     {
       "kod": "ikincil",
       "renk": 1,
-      "x0": 0.62031,
+      "x0": 0.7099,
       "y0": 0.16667,
       "x1": 0.90417,
       "y1": 0.72593
@@ -54,18 +54,6 @@
   },
   "armalar": [
     {
-      "kod": "mont",
-      "cx": 0.68621,
-      "cy": 0.32525,
-      "ux": 0.00324,
-      "uy": 0.0002,
-      "vx": -0.00019,
-      "vy": 0.00774,
-      "r": 0.7176,
-      "g": 0.651,
-      "b": 0.5608
-    },
-    {
       "kod": "on",
       "cx": 0.71335,
       "cy": 0.66542,
@@ -73,9 +61,9 @@
       "uy": 0.00536,
       "vx": 0.0001,
       "vy": 0.02147,
-      "r": 0.3098,
-      "g": 0.2588,
-      "b": 0.2039
+      "r": 0.4039,
+      "g": 0.3608,
+      "b": 0.3098
     },
     {
       "kod": "yan",
@@ -85,24 +73,37 @@
       "uy": 0.00056,
       "vx": -1e-05,
       "vy": 0.01951,
-      "r": 0.298,
-      "g": 0.2667,
-      "b": 0.2275
+      "r": 0.3725,
+      "g": 0.3412,
+      "b": 0.3059
     }
   ],
   "yazilar": [
     {
       "kod": "mont",
-      "cx": 0.68384,
-      "cy": 0.33954,
-      "ux": 0.00557,
-      "uy": 0.00058,
-      "vx": -4e-05,
-      "vy": 0.00513,
-      "r": 0.6157,
-      "g": 0.5569,
-      "b": 0.4706,
-      "oran": 2.7046
+      "cx": 0.68332,
+      "cy": 0.31904,
+      "ux": 0.00518,
+      "uy": 0.00029,
+      "vx": -0.00041,
+      "vy": 0.00411,
+      "r": 0.749,
+      "g": 0.7059,
+      "b": 0.6471,
+      "oran": 3.0537
+    },
+    {
+      "kod": "mont_alt",
+      "cx": 0.68319,
+      "cy": 0.32624,
+      "ux": 0.00334,
+      "uy": 0.00023,
+      "vx": 0.00013,
+      "vy": 0.00185,
+      "r": 0.6824,
+      "g": 0.6431,
+      "b": 0.5804,
+      "oran": 4.3277
     },
     {
       "kod": "canta",
@@ -112,9 +113,9 @@
       "uy": 0.00986,
       "vx": 0.00032,
       "vy": 0.01032,
-      "r": 0.302,
-      "g": 0.251,
-      "b": 0.2,
+      "r": 0.4,
+      "g": 0.3529,
+      "b": 0.302,
       "oran": 3.3286
     },
     {
@@ -125,9 +126,9 @@
       "uy": 0.00117,
       "vx": -8e-05,
       "vy": 0.00997,
-      "r": 0.2353,
-      "g": 0.2078,
-      "b": 0.1765,
+      "r": 0.302,
+      "g": 0.2745,
+      "b": 0.251,
       "oran": 2.9325
     }
   ],
@@ -141,9 +142,9 @@
     "dx": 0.73298,
     "dy": 0.29134,
     "oran": 3.7778,
-    "r": 0.96,
-    "g": 0.9064,
-    "b": 0.8366
+    "r": 0.9549,
+    "g": 0.914,
+    "b": 0.863
   },
   "saat": {
     "cx": 0.9098,
@@ -152,9 +153,41 @@
     "uy": -0.00533,
     "vx": 0.0,
     "vy": 0.03759,
-    "r": 0.3141,
-    "g": 0.3013,
-    "b": 0.2857
+    "r": 0.4132,
+    "g": 0.3976,
+    "b": 0.3809
+  },
+  "takvim": {
+    "ax": 0.28111,
+    "ay": 0.21642,
+    "bx": 0.32864,
+    "by": 0.21851,
+    "cx": 0.32864,
+    "cy": 0.33341,
+    "dx": 0.28111,
+    "dy": 0.33386,
+    "oran": 0.7143,
+    "gorsel": {
+      "x0": 0.03,
+      "y0": 0.02143,
+      "x1": 0.97,
+      "y1": 0.37857
+    },
+    "baslik": {
+      "x0": 0.03,
+      "y0": 0.38929,
+      "x1": 0.97,
+      "y1": 0.47857
+    },
+    "izgara": {
+      "x0": 0.042,
+      "y0": 0.48929,
+      "x1": 0.958,
+      "y1": 0.97143
+    },
+    "r": 0.4065,
+    "g": 0.3789,
+    "b": 0.3474
   },
   "isik": {
     "x0": 0.02344,

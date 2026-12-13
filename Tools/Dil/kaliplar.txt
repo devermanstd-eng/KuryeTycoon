@@ -2631,6 +2631,8 @@ Scripts/UI/Arayuz/UiAlbum.cs	(şimdi %{0:0})
 Scripts/UI/Arayuz/UiAlbum.cs	Kazanıldı: duvarda asılı.
 Scripts/UI/Arayuz/UiAlbum.cs	Henüz kazanılmadı.
 Scripts/UI/Arayuz/UiAlbum.cs	Bonus: {0}
+Scripts/UI/Arayuz/UiAlbumBelge.cs	BAŞARI BELGESİ
+Scripts/UI/Arayuz/UiAlbumBelge.cs	{0} şirketine verilmiştir
 Scripts/UI/Arayuz/UiAlbumCanli.cs	Işığı yak
 Scripts/UI/Arayuz/UiAlbumCanli.cs	Işığı kapat
 Scripts/UI/Arayuz/UiAnaMenu.cs	Tam ekran
@@ -4313,6 +4315,12 @@ Scripts/UI/Arayuz/UiRozetPanosu.cs	Birim fiyat
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Ödeme
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Teşekkür ederiz!
 Scripts/UI/Arayuz/UiRozetPanosu.cs	Bugünkü kazanç
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Yeni rozet açılabilir
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Fatura ödendi
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Tecrübe puanı kazandın
+Scripts/UI/Arayuz/UiRozetPanosu.cs	{0} harcanabilir puanın var
+Scripts/UI/Arayuz/UiRozetPanosu.cs	şimdi
+Scripts/UI/Arayuz/UiRozetPanosu.cs	Geçerlilik
 Scripts/UI/Arayuz/UiSiparisler.cs	Otomatik atama (dispatcher)
 Scripts/UI/Arayuz/UiSiparisler.cs	Atamada kârı öncele (kapalıysa en hızlı kurye)
 Scripts/UI/Arayuz/UiSiparisler.cs	Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde.
@@ -5328,3 +5336,18 @@ Scripts/Data/ShopHours.cs	Açık · 24 saat
 Scripts/Data/ShopHours.cs	Açık · {0}'da kapanır
 Scripts/Data/ShopHours.cs	Kapalı · {0}{1}'da açılır
 Scripts/Data/ShopHours.cs	yarın 
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Faturayı cuma öde!
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Burger Queen ile görüş
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Yağmurda bonus ver
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Yeni bisiklet: 2 adet
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kurye hizmetleri
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Şube müdürü
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Bisiklet tamiri
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Yapılacaklar
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kurye maaşları 15'inde
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kira: ayın 1'i
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kask siparişi ver
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Vergi beyanı
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Banka
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Faturalar {0}
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kurye sözleşmeleri

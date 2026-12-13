@@ -11,8 +11,8 @@ namespace KuryeTycoon
     /// eklenir), bu yüzden yükleme ekranında şirket görünmüyordu. Ana menünün öğeleri GameUI'nin kendi alanlarında ve kendi
     /// panelinde yaşar (ana menü kalkınca gider); perde ayrı bir panel olduğu için burada kendi öğelerini kurar. Yerleştirme ve
     /// boyama ana menüyle aynı koddur (UiAnaMenuGaraj.cs: AmgTabelaDiz, AmgSirketBoya; UiKurulumSahne.cs: KsYazi*, KsEgikYerles).
-    /// Duvar saatinin ibreleri de burada çizilir (render ibresiz: AmgSaat*). Işık yamaları, floresan kırpışması ve hava efektleri
-    /// yok: perde karartılmış, durağan bir görüntü.
+    /// Duvar saatinin ibreleri ve duvar takvimi de burada çizilir (render'da ibresiz kadran ve boş sayfa: AmgSaat*, AmgTakvim*).
+    /// Işık yamaları, floresan kırpışması ve hava efektleri yok: perde karartılmış, durağan bir görüntü.
     /// </summary>
     public partial class GameUI
     {
@@ -37,6 +37,8 @@ namespace KuryeTycoon
             readonly List<int> katmanRenk = new List<int>();
             readonly List<AmgArmaEl> armalar = new List<AmgArmaEl>();
             readonly List<KsYaziEl> yazilar = new List<KsYaziEl>();
+            readonly List<KsYaziEl> altYazilar = new List<KsYaziEl>();   // montta adın altındaki küçük sabit satır (yazilar > mont_alt)
+            AmgTakvimEl takvim;   // duvar takvimi (render'da boş sayfa; gerçek tarih: UiAnaMenuTakvim.cs)
             AmgSaatEl saat;   // duvar saatinin ibreleri (render ibresiz; yerleşimde saat yoksa null)
             AmgKutuEl tabLogo;
             readonly List<AmgKutuEl> tabHarfler = new List<AmgKutuEl>();
@@ -79,8 +81,11 @@ namespace KuryeTycoon
                 foreach (var a in g.yer.yazilar)
                 {
                     var k = KsYaziKur(g.sirketKap, a, "am-garaj-yazi");
-                    if (k != null) g.yazilar.Add(k);
+                    if (k == null) continue;
+                    if (AmgMontAltMi(a)) g.altYazilar.Add(k);
+                    else g.yazilar.Add(k);
                 }
+                KsYaziMetin(g.altYazilar, AmgMontAltMetin);
                 foreach (var a in g.yer.armalar)
                 {
                     if (a == null || (Mathf.Abs(a.ux) + Mathf.Abs(a.uy)) < 1e-5f || (Mathf.Abs(a.vx) + Mathf.Abs(a.vy)) < 1e-5f) continue;
@@ -99,6 +104,7 @@ namespace KuryeTycoon
                     g.tabLogo.arma.pickingMode = PickingMode.Ignore;
                 }
                 g.saat = AmgSaatKur(g.tuval, g.yer.saat);   // şirketten bağımsız: hep görünür
+                g.takvim = AmgTakvimKur(g.tuval, g.yer.takvim);   // şirketten bağımsız: hep görünür (boş sayfa kalmasın)
                 g.cerceve.RegisterCallback<GeometryChangedEvent>(_ => g.Olcekle());
                 return g;
             }
@@ -117,11 +123,16 @@ namespace KuryeTycoon
                 tuval.style.width = dg;
                 tuval.style.height = dy;
                 AmgSaatYerles(saat, dg, dy);
+                AmgTakvimYerles(takvim, dg, dy);
                 Yerles();
             }
 
             /// <summary>Perde açıkken her kare: duvar saati gerçek saati gösterir (saniye değişince yazar).</summary>
-            public void Canlandir() => AmgSaatYaz(saat);
+            public void Canlandir()
+            {
+                AmgSaatYaz(saat);
+                AmgTakvimGunKontrol(takvim);
+            }
 
             void Yerles()
             {
@@ -136,6 +147,7 @@ namespace KuryeTycoon
                     k.simge.style.height = L * KsArmaSimgeOran;
                 }
                 KsYaziYerles(yazilar, dg, dy, ad);
+                KsYaziYerles(altYazilar, dg, dy, AmgMontAltMetin);
                 AmgTabelaDiz(yer.tabela, tabLogo, tabHarfler, ad, dg, dy);
             }
 
@@ -171,6 +183,7 @@ namespace KuryeTycoon
                     Yerles();
                 }
                 AmgSirketBoya(katmanEl, katmanRenk, armalar, yazilar, yer.tabela, tabLogo, tabHarfler, v.ana, v.ikincil, v);
+                AmgMontYaziBoya(yazilar, altYazilar, v.ana);
                 sirketKap.style.display = DisplayStyle.Flex;
             }
         }

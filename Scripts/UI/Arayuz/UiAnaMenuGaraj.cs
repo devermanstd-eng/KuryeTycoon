@@ -93,6 +93,8 @@ namespace KuryeTycoon
         public AmgTabela tabela;
         /// <summary>Duvar saatinin kadranı (ibreleri arayüz çizer); eski garaj_yerlesim.json'da yok (geçersiz: ibre çizilmez).</summary>
         public AmgSaat saat;
+        /// <summary>Duvar takviminin sayfası (render'da boş; gerçek tarihi arayüz çizer: UiAnaMenuTakvim.cs); eski dosyada yok (çizilmez).</summary>
+        public AmgTakvim takvim;
         /// <summary>Gün dönemi / hava yamalarının (garaj_isik_&lt;kod&gt;.png) yeri; eski dosyada yok (yamasız: taban).</summary>
         public AmgAlan isik;
         /// <summary>Yazılan varyant kodları (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece).</summary>
@@ -117,6 +119,7 @@ namespace KuryeTycoon
             if (y.isikVaryantlar == null) y.isikVaryantlar = new string[0];
             if (y.kamera == null || y.kamera.tw < 0.01f) y.kamera = new AmgKamera();
             if (y.saat == null) y.saat = new AmgSaat();   // geçersiz (sıfır): ibre çizilmez
+            if (y.takvim == null) y.takvim = new AmgTakvim();   // geçersiz (köşeler sıfır): takvim çizilmez
             if (y.floresan == null) y.floresan = new AmgAlan();
             if (y.floresanTup == null || !y.floresanTup.Gecerli) y.floresanTup = new AmgAlan { x0 = 0.428f, y0 = 0.046f, x1 = 0.549f, y1 = 0.066f };
             if (y.kapi == null || !y.kapi.Gecerli) y.kapi = new AmgAlan { x0 = 0.389f, y0 = 0.422f, x1 = 0.585f, y1 = 0.613f };
@@ -134,7 +137,7 @@ namespace KuryeTycoon
     /// Ana menünün garaj arka planı: kurulum ekranı ve ödül duvarıyla aynı garajın kepenkli duvarı, akşam (Blender'da önceden
     /// render edilmiş; Unity'de Kurye Tycoon > Blender > Ana menü garajını üret, Tools/Blender/ana_menu_garaj.py).
     /// Dosyalar Resources/UI/AnaMenu/: garaj.png (sahne), garaj_bulanik.png (alt ekranlar), garaj_katman_ana / _ikincil.png
-    /// (bisiklet ve çanta: son oyunun şirket rengine boyanır), garaj_floresan.png (floresan sönükken; kırpışma), garaj_yerlesim.json.
+    /// (çanta ve montun gövdesi: son oyunun şirket rengine boyanır; bisiklet sabit turuncu), garaj_floresan.png (floresan sönükken; kırpışma), garaj_yerlesim.json.
     /// ŞİMDİLİK ANAHTARI: <see cref="Kullan"/>. false ya da garaj.png yoksa ana menü eski sokak görünümüyle kurulur (statik
     /// arka.png ve ayar açıksa hareketli 3D sahne, AnaMenuKosu.cs). Garaj kullanılırken 3D sokak sahnesi hiç kurulmaz.
     /// </summary>
@@ -274,8 +277,14 @@ namespace KuryeTycoon
         /// </summary>
         class AmgSaatEl { public AmgSaat a; public VisualElement dis, orta, ic, kadran; public VisualElement[] ibre, golge; public int sonSn = -1; }
         AmgSaatEl amgSaat;
+        /// <summary>Duvar takvimi (gerçek tarih; UiAnaMenuTakvim.cs) ve montta şirket adının altındaki küçük sabit satır (yazilar > mont_alt).</summary>
+        AmgTakvimEl amgTakvim;
+        readonly List<KsYaziEl> amgAltYazilar = new List<KsYaziEl>();
 
-        const int AmgTozAdet = 34;
+        // Işık hüzmeleri çok patlıyordu: hüzmedeki toz taneleri azaldı (34 → 22) ve soldu (AmgTozKis), kepenk aralığındaki sıcak
+        // parıltı yarıya indi (AmgKapiParilti*; eski değerler 0,10 + 0,16 n ve şimşekte 0,35). Render tarafı: ana_menu_garaj.py.
+        const int AmgTozAdet = 22;
+        const float AmgTozKis = 0.55f, AmgKapiPariltiTaban = 0.05f, AmgKapiPariltiNefes = 0.08f, AmgKapiPariltiSimsek = 0.22f;
         static readonly Color AmgVarsayilanAna = new Color(0.94f, 0.48f, 0.10f), AmgVarsayilanIkinci = new Color(1f, 0.95f, 0.85f);
         // Floresanın yanması: [an, an) aralıklarında parlaklık (starter birkaç kez çakar), sonra 0,35 sn'de tam parlaklığa ısınır
         static readonly float[] amgYanmaAn = { 0f, 0.08f, 0.20f, 0.26f, 0.40f, 0.47f, 0.56f };
@@ -307,6 +316,8 @@ namespace KuryeTycoon
             amgToz.Clear();
             amgArmalar.Clear();
             amgYazilar.Clear();
+            amgAltYazilar.Clear();
+            amgTakvim = null;
             amgYaziAd = null;
             amgBoyandi = false;
             amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
@@ -330,8 +341,11 @@ namespace KuryeTycoon
             foreach (var a in amgYer.yazilar)
             {
                 var k = KsYaziKur(amgTuval, a, "am-garaj-yazi");
-                if (k != null) amgYazilar.Add(k);
+                if (k == null) continue;
+                if (AmgMontAltMi(a)) amgAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz)
+                else amgYazilar.Add(k);
             }
+            KsYaziMetin(amgAltYazilar, AmgMontAltMetin);
             // Çantanın ve montun armalarına armanın simgesi / şirketin harfi (yer ve perspektif AmgArmaYerles'te; simge ve renk AmgRenkYaz'da)
             foreach (var a in amgYer.armalar)
             {
@@ -369,6 +383,9 @@ namespace KuryeTycoon
                 amgFlYama.style.backgroundImage = new StyleBackground(sonuk);
                 AmgYuzde(amgFlYama, amgYer.floresan.x0, amgYer.floresan.y0, amgYer.floresan.x1, amgYer.floresan.y1);
             }
+            // Duvar takvimi (gerçek tarih; UiAnaMenuTakvim.cs). Floresanın sönük yamasından SONRA: yamanın yumuşak sol kenarı takvim
+            // sayfasının sağ şeridine biner (render'daki boş kâğıt), altında kalırsa son sütunların rakamları solar.
+            amgTakvim = AmgTakvimKur(amgTuval, amgYer.takvim);
             amgFlParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "floresan");
             amgFlParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             AmgYuzdeGenis(amgFlParilti, amgYer.floresanTup, 1.35f, 9f);
@@ -417,8 +434,10 @@ namespace KuryeTycoon
             amgDy = dy;
             AmgArmaYerles(dg, dy);
             KsYaziYerles(amgYazilar, dg, dy, amgYaziAd);
+            KsYaziYerles(amgAltYazilar, dg, dy, AmgMontAltMetin);
             AmgTabelaYerles();
             AmgSaatYerles(amgSaat, dg, dy);
+            AmgTakvimYerles(amgTakvim, dg, dy);
             AmcYerles();
         }
 
@@ -473,6 +492,26 @@ namespace KuryeTycoon
             float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
             float L = Mathf.Max(1f, Mathf.Sqrt(ux * ux + uy * uy));
             KsEgikYerles(k.dis, k.orta, k.ic, a.cx * dg, a.cy * dy, L, L, ux, uy, vx, vy);
+            // Garajdaki saat ekranda küçük (~90 px): yüzdelik genişlikler bir pikselin altına düşüp saniye ibresi kayboluyordu.
+            // İbrelere en az piksel kalınlığı ver (ortada kalsın diye left de yeniden hesaplanır); ucun yuvarlağı ibreyle büyümesin.
+            float[] yuzde = { 2.8f, 2.1f, 0.6f }, enAz = { 3.2f, 2.4f, 1.6f };
+            for (int i = 0; i < 3; i++)
+            {
+                float w = Mathf.Max(yuzde[i] * L / 100f, enAz[i]);
+                float sol = 50f - w / L * 50f;
+                foreach (var dizi in new[] { k.ibre, k.golge })
+                {
+                    dizi[i].style.width = new Length(w, LengthUnit.Pixel);
+                    dizi[i].style.left = new Length(sol, LengthUnit.Percent);
+                }
+            }
+            float ucCap = Mathf.Max(6f * L / 100f, 4.5f), ucOran = ucCap / Mathf.Max(yuzde[2] * L / 100f, enAz[2]) * 100f;
+            foreach (var dizi in new[] { k.ibre, k.golge })
+                foreach (var c in dizi[2].Children())
+                {
+                    c.style.width = new Length(ucOran, LengthUnit.Percent);
+                    c.style.left = new Length(50f - ucOran / 2f, LengthUnit.Percent);
+                }
             k.dis.style.display = DisplayStyle.Flex;
             AmgSaatYaz(k);
         }
@@ -676,7 +715,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Bisiklet, çanta ve mont: son oyunun şirket renkleri (kayıt yoksa varsayılan turuncu / krem); basılı armalarda armanın
+        /// Çanta ve montun gövdesi (bisiklet artık sabit turuncu: katmanlarda yok): son oyunun şirket renkleri (kayıt yoksa varsayılan turuncu / krem); basılı armalarda armanın
         /// simgesi ya da şirket adının ilk harfi (kayıt yoksa "O"), baskı gibi ana renk × armanın ışığı; çantada ve montta
         /// şirketin adı (ikincil renk × kumaşın ışığı); tabelada tam arma ve ad. Değişince boyar / yazar.
         /// </summary>
@@ -685,7 +724,7 @@ namespace KuryeTycoon
             var sd = sonYuva >= 0 ? slotSaves[sonYuva] : null;
             // kayıt varsa menü son kaydın havasıyla açılır (sonraki çekilişler rastgele; AnaMenuIsik.cs)
             AnaMenuIsik.KayitHavasi(sd != null ? "y" + sonYuva + "|" + sd.savedAt : null, sd != null ? sd.weather : -1);   // dil:yok
-            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0 && amgYazilar.Count == 0 && amgTabLogo == null) return;
+            if (amgKatmanEl.Count == 0 && amgArmalar.Count == 0 && amgYazilar.Count == 0 && amgAltYazilar.Count == 0 && amgTabLogo == null) return;
             Color ana = AmgVarsayilanAna, ikinci = AmgVarsayilanIkinci;
             if (sd != null && sd.primary.a > 0.01f) { ana = sd.primary; ikinci = sd.secondary; }
             string ad = sd != null && !string.IsNullOrEmpty(sd.companyName) ? sd.companyName.Trim() : "";
@@ -704,6 +743,7 @@ namespace KuryeTycoon
             amgSonIkinci = ikinci;
             amgSonArma = arma;
             AmgSirketBoya(amgKatmanEl, amgKatmanRenk, amgArmalar, amgYazilar, amgYer?.tabela, amgTabLogo, amgTabHarfler, ana, ikinci, arma);
+            AmgMontYaziBoya(amgYazilar, amgAltYazilar, ana);   // montun göğsündeki yazılar beyaz baskı (UiAnaMenuTakvim.cs)
         }
 
         /// <summary>
@@ -778,6 +818,7 @@ namespace KuryeTycoon
             float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
             AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
+            AmgTakvimGunKontrol(amgTakvim);   // duvar takvimi: gün değiştiyse yeniden çizilir
 
             float simdi = Time.unscaledTime;
             if (simdi >= amgDipSonraki)
@@ -798,7 +839,7 @@ namespace KuryeTycoon
             // akşam güneşi: iki yavaş dalganın toplamı (bulut geçiyor gibi); toz da onunla parlar
             float n = 0.5f + 0.5f * (0.6f * Mathf.Sin(t * (2f * Mathf.PI / 23f)) + 0.4f * Mathf.Sin(t * (2f * Mathf.PI / 9.7f) + 1.3f));
             AmgIsikCanlandir(simdi, n);   // dönem / hava: yama, kapı parıltısının rengi ve gücü, yağmur, kar, rüzgâr, pus
-            UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
+            UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc * AmgTozKis, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
         }
 
         /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
@@ -811,11 +852,13 @@ namespace KuryeTycoon
             amgToz.Clear();
             amgArmalar.Clear();
             amgYazilar.Clear();
+            amgAltYazilar.Clear();
             amgYaziAd = null;
             amgTabLogo = null;
             amgTabHarfler.Clear();
             amgTabAd = null;
             amgSaat = null;
+            amgTakvim = null;
             amgDg = amgDy = 0f;
             amgYer = null;
             amgDoku = null;
@@ -1080,7 +1123,7 @@ namespace KuryeTycoon
             if (amgKapiParilti != null)
             {
                 amgKapiParilti.style.unityBackgroundImageTintColor = Color.Lerp(amgKapiRenk, new Color(0.85f, 0.9f, 1f), simsek);
-                amgKapiParilti.style.opacity = Mathf.Clamp01(amgKapiGuc * (0.10f + 0.16f * n) + 0.35f * simsek);
+                amgKapiParilti.style.opacity = Mathf.Clamp01(amgKapiGuc * (AmgKapiPariltiTaban + AmgKapiPariltiNefes * n) + AmgKapiPariltiSimsek * simsek);
             }
             // ses: yağmur, rüzgâr (kar da hafif rüzgârla); OrtamSesleri kısar / açar
             OrtamSesleri.AnaMenuHava(amgYagmurSev, Mathf.Max(Mathf.Clamp01((amgRuzgarSev - 0.25f) / 0.75f), 0.45f * amgKarSev));
