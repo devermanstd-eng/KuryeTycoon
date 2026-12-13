@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	获得了经验点
 Geçerlilik	有效期至
 BAŞARI BELGESİ	荣誉证书
 {0} şirketine verilmiştir	授予 {0}
+ödeme	付款
+fatura	账单
+tatil	假日

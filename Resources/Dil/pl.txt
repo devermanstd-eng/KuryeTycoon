@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Zdobyto punkty doświadczenia
 Geçerlilik	Ważna do
 BAŞARI BELGESİ	DYPLOM UZNANIA
 {0} şirketine verilmiştir	Przyznano firmie {0}
+ödeme	płatność
+fatura	rachunek
+tatil	święto

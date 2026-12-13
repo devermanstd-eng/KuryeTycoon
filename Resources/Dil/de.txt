@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Erfahrungspunkte erhalten
 Geçerlilik	Gültig bis
 BAŞARI BELGESİ	VERDIENSTURKUNDE
 {0} şirketine verilmiştir	Verliehen an {0}
+ödeme	Zahlung
+fatura	Rechnung
+tatil	Feiertag

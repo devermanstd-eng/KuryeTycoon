@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Tapasztalati pontot szereztél
 Geçerlilik	Érvényes
 BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
 {0} şirketine verilmiştir	Adományozva: {0}
+ödeme	befizetés
+fatura	számla
+tatil	ünnep

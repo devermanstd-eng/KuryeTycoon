@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Hai guadagnato punti esperienza
 Geçerlilik	Valida fino al
 BAŞARI BELGESİ	ATTESTATO DI MERITO
 {0} şirketine verilmiştir	Conferito a {0}
+ödeme	pagamento
+fatura	bolletta
+tatil	festa

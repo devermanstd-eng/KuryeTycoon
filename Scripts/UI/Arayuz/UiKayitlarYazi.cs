@@ -40,7 +40,8 @@ namespace KuryeTycoon
     ///    kırmızı "ÖDENDİ" damgası.
     ///  • Klasör sırt etiketleri: "Faturalar 2026" (yıl gerçek tarihten), "Vergi", "Kurye sözleşmeleri", "Sigorta"…
     ///  • Duvar takvimi: üstte o AYIN resmi (on iki ayrı çizim: takvim_01..12.png), gerçek bugünün ayı ve yılı, haftanın ilk günü dile göre (Dil.Kultur), gün ızgarası (ayın 1'i doğru
-    ///    sütunda; 4–6 satır), geçen günler kalemle çizili, bugün kırmızı halkalı. Gün değişince (gece yarısı ekran açıkken de)
+    ///    sütunda; 4–6 satır), geçen günler kalemle çizili, bugün kırmızı halkalı; ödeme günleri (1: kira, 15: maaş, ay sonu: vergi,
+    ///    cuma: fatura) ve tatiller keçeli kalemle işaretli, altta küçük açıklama satırı (TakvimIsaretleri.cs). Gün değişince (gece yarısı ekran açıkken de)
     ///    yeniden kurulur. Sayfanın kıpırdayan sağ alt köşesinde (sahne kesiti) aynı çizimin bir kopyası durur: köşe oynarken
     ///    rakamlar da kâğıtla birlikte döner.
     /// El yazısı: Resources/Fonts/ComicRelief-Regular (SIL OFL; Latin + Kiril). Bu harfleri içermeyen dillerde (Japonca, Çince,
@@ -383,7 +384,8 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ duvar takvimi
 
         /// <summary>
-        /// Takvimi (ay / yıl başlığı, gün adları, ızgara, günler, işaretler) verilen kaba bugünün tarihiyle çizer. Yerler
+        /// Takvimi (ay / yıl başlığı, gün adları, ızgara, günler, işaretler) verilen kaba bugünün tarihiyle çizer. Önemli günler
+        /// (ödeme günleri, tatiller) ve ızgaranın altındaki açıklama satırı ana menü garajındaki takvimle ortak: TakvimIsaretleri.cs. Yerler
         /// yerlesim.json > canli > takvimBaslik / takvimIzgara (render'da boş kâğıt). Haftanın ilk günü etkin dilin kültüründen
         /// (Türkçe ve Avrupa dillerinde Pazartesi, İngilizce'de Pazar); ay 4–6 hafta satırına göre ızgara boyu ayarlanır.
         /// </summary>
@@ -433,6 +435,12 @@ namespace KuryeTycoon
             // ızgara: üstte gün adları satırı (hücrenin 0,8'i kadar), altında hafta satırları
             var a = kycYer.takvimIzgara;
             float x0 = a.x0 * W, y0 = a.y0 * H, g = (a.x1 - a.x0) * W, y = (a.y1 - a.y0) * H;
+            // açıklama satırı (lejant) ızgaranın altında: sayfanın alt boşluğu + ızgaradan alınan ince bir şerit (ızgara o kadar kısalır)
+            var sayfa = kycYer.takvimSayfa;
+            float altBosluk = sayfa != null && sayfa.y1 > a.y1 ? Mathf.Max(0f, (sayfa.y1 - a.y1) * H - 1.5f) : 0f;
+            float lejantY = Mathf.Clamp(g * 0.09f, 9f, 16f), alinan = Mathf.Max(0f, lejantY - altBosluk);
+            y -= alinan;
+            TakvimIsaretleri.LejantCiz(kap, x0, y0 + y + 0.5f, g, lejantY, KyzGri, Color.white, KyzElYazisi());
             float sutun = g / 7f, satir = y / (hafta + 0.8f), adY = satir * 0.8f;
             string[] gunAdi = { Dil.L("Paz"), Dil.L("Pzt"), Dil.L("Sal"), Dil.L("Çar"), Dil.L("Per"), Dil.L("Cum"), Dil.L("Cmt") };   // DayOfWeek sırası (Pazar = 0)
             var cizgi = new Color(0.27f, 0.28f, 0.32f, 0.55f);
@@ -451,7 +459,13 @@ namespace KuryeTycoon
                 int h = kayma + gun - 1, c = h % 7, r = h / 7, dow = (haftaBasi + c) % 7;
                 float cx = x0 + (c + 0.5f) * sutun, cy = y0 + adY + (r + 0.5f) * satir;
                 var k = KyzKutu(kap, cx, cy, sutun, satir, 0f, "kyz-takvim-hucre");
-                var l = KyzYazi(k, gun.ToString(), Mathf.Min(satir * 0.56f, sutun * 0.5f), dow == 0 ? KyzKirmizi : KyzKeceli, false, "kyz-takvim-gun");
+                // önemli günler (TakvimIsaretleri.cs): tatilde rakam kırmızı; ödeme simgesi sağ altta olduğu için rakam biraz sol üste kayar
+                var isaret = TakvimIsaretleri.Gun(yil, ay, gun, Dil.Aktif);
+                var l = KyzYazi(k, gun.ToString(), Mathf.Min(satir * 0.56f, sutun * 0.5f),
+                                dow == 0 || TakvimIsaretleri.TatilMi(isaret) ? KyzKirmizi : KyzKeceli, false, "kyz-takvim-gun");
+                var kay = TakvimIsaretleri.RakamKaymasi(isaret, sutun, satir);
+                if (kay != Vector2.zero) l.style.translate = new Translate(kay.x, kay.y);
+                TakvimIsaretleri.HucreCiz(kap, isaret, gun, cx - sutun * 0.5f, cy - satir * 0.5f, sutun, satir, Color.white);
                 if (gun < bugun.Day)
                 {
                     // geçen gün: kalemle çapraz çizik (her gün biraz farklı: elle çizilmiş)

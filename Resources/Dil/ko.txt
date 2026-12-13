@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	경험치를 얻었습니다
 Geçerlilik	유효기간
 BAŞARI BELGESİ	표창장
 {0} şirketine verilmiştir	{0} 귀하
+ödeme	지불
+fatura	청구서
+tatil	휴일
