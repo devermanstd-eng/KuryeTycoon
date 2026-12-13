@@ -6824,3 +6824,26 @@ DESEN	النقش
 Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.
 Işığı yak	إضاءة النور
 Işığı kapat	إطفاء النور
+Faturayı cuma öde!	ادفع الفاتورة يوم الجمعة!
+Burger Queen ile görüş	اجتماع مع Burger Queen
+Yağmurda bonus ver	مكافأة عند المطر
+Yeni bisiklet: 2 adet	دراجات جديدة: 2
+Kurye hizmetleri	خدمات التوصيل
+Şube müdürü	مدير الفرع
+Bisiklet tamiri	إصلاح الدراجات
+Yapılacaklar	مهام
+Kurye maaşları 15'inde	رواتب السعاة يوم 15
+Kira: ayın 1'i	الإيجار: أول الشهر
+Kask siparişi ver	اطلب خوذات
+Vergi beyanı	الإقرار الضريبي
+Banka	البنك
+Faturalar {0}	الفواتير {0}
+Kurye sözleşmeleri	عقود السعاة
+Yeni rozet açılabilir	يمكن فتح شارة جديدة
+Fatura ödendi	تم دفع الفاتورة
+Tecrübe puanı kazandın	حصلت على نقاط خبرة
+{0} harcanabilir puanın var	لديك {0} نقطة قابلة للصرف
+şimdi	الآن
+Geçerlilik	صالحة حتى
+BAŞARI BELGESİ	شهادة تقدير
+{0} şirketine verilmiştir	مُنحت إلى {0}

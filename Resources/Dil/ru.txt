@@ -6824,3 +6824,26 @@ DESEN	УЗОР
 Yeni şirket bu yuvaya kaydedilir.	Новая компания сохраняется в этот слот.
 Işığı yak	Включить свет
 Işığı kapat	Выключить свет
+Faturayı cuma öde!	Оплатить счёт в пятницу!
+Burger Queen ile görüş	Встреча с Burger Queen
+Yağmurda bonus ver	Бонус в дождь
+Yeni bisiklet: 2 adet	Новые велосипеды: 2 шт.
+Kurye hizmetleri	Курьерские услуги
+Şube müdürü	Директор филиала
+Bisiklet tamiri	Ремонт велосипедов
+Yapılacaklar	Дела
+Kurye maaşları 15'inde	Зарплата курьерам 15-го
+Kira: ayın 1'i	Аренда: 1-го числа
+Kask siparişi ver	Заказать шлемы
+Vergi beyanı	Налоговая декларация
+Banka	Банк
+Faturalar {0}	Счета {0}
+Kurye sözleşmeleri	Договоры курьеров
+Yeni rozet açılabilir	Доступен новый значок
+Fatura ödendi	Счёт оплачен
+Tecrübe puanı kazandın	Получены очки опыта
+{0} harcanabilir puanın var	Доступно очков: {0}
+şimdi	сейчас
+Geçerlilik	Действует до
+BAŞARI BELGESİ	ПОЧЁТНАЯ ГРАМОТА
+{0} şirketine verilmiştir	Вручается компании {0}

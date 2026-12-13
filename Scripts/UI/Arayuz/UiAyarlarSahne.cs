@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Ayarlar sahnesindeki bir sekme nesnesi (tezgâhtaki küre, harita, radyo, televizyon, fotoğraf makinesi). kod: dil | sehir |
+    /// Ayarlar sahnesindeki bir sekme nesnesi (tezgâhtaki küre, tablet, hoparlör ve kulaklık, monitör, fotoğraf makinesi). kod: dil | sehir |
     /// ses | ekran | grafik. nesne: nesnenin resimdeki kutusu (tıklanır), etiket: çekmecedeki etiket levhası (sekme düğmesi tam
     /// üstüne konur), vurgu: vurgu_&lt;kod&gt;.png yamasının yeri (nesnenin spotu yanarken o bölge), ayrac: ayar defterinin sağ
     /// kenarında o bölümün renkli ayracı (isteğe bağlı: eski yerleşimde yok, o zaman ayraç vurgusu kurulmaz). Hepsi 0–1; x sağa,
@@ -120,9 +120,10 @@ namespace KuryeTycoon
     ///    diline çevrilir (AyarlarSahne.uss > ".gs.ays .ays-ayar": koyu mürekkep yazı, kalem çizgisi çerçeve, seçili öğe turuncu
     ///    fosforlu kalem; "Kayıtlı oyunlar" ekranındaki kâğıtla aynı dil). Defterin sağ kenarındaki renkli ayraçlar da sekmedir:
     ///    tıklanır, seçili bölümünki ince bir çerçeveyle öne çıkar (yerlesim.json > sekmeler[].ayrac).
-    ///  • Sekmeler tezgâhtaki nesnelerdir: Dil = dünya küresi, Şehir = katlanmış harita, Ses = radyo, Ekran = televizyon,
-    ///    Grafik = fotoğraf makinesi. Sekme düğmesi nesnenin altındaki çekmecenin etiket levhasının tam üstünde durur; nesnenin
-    ///    kendisi de tıklanır. Seçili sekmenin nesnesine ışık düşer: o nesnenin önceden render edilmiş yaması (vurgu_&lt;kod&gt;.png)
+    ///  • Sekmeler tezgâhtaki nesnelerdir: Dil = masa küresi ve dil kartları, Şehir = haritası açık tablet, Ses = bluetooth
+    ///    hoparlör ve kablosuz kulaklık, Ekran = ince monitör, Grafik = aynasız fotoğraf makinesi. Sekme düğmesi nesnenin altındaki
+    ///    çekmecenin etiket levhasının tam üstünde durur; nesnenin
+    ///    kendisi de tıklanır. Seçili sekmenin nesnesine (yarı güçte, göz almayan) ışık düşer: o nesnenin önceden render edilmiş yaması (vurgu_&lt;kod&gt;.png)
     ///    sahnenin üstünde yumuşakça belirir; fare üstündeyken yarı parlak.
     ///  • Üstte "← Ana menü", küçük etiket, başlık ve (yer varsa) açıklama arayüzde kalır.
     /// Yalnız garaj arka planı kullanılırken (amGaraj) ve görseller varken kurulur; yoksa AysKur false döner ve UiAnaMenu.cs

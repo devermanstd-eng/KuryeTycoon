@@ -6824,3 +6824,26 @@ DESEN	MOTIF
 Yeni şirket bu yuvaya kaydedilir.	La nouvelle entreprise est enregistrée dans cet emplacement.
 Işığı yak	Allumer la lumière
 Işığı kapat	Éteindre la lumière
+Faturayı cuma öde!	Payer la facture vendredi !
+Burger Queen ile görüş	Voir Burger Queen
+Yağmurda bonus ver	Prime les jours de pluie
+Yeni bisiklet: 2 adet	Nouveaux vélos : 2
+Kurye hizmetleri	Services de livraison
+Şube müdürü	Directeur d'agence
+Bisiklet tamiri	Réparation de vélos
+Yapılacaklar	À faire
+Kurye maaşları 15'inde	Salaires des livreurs le 15
+Kira: ayın 1'i	Loyer : le 1er du mois
+Kask siparişi ver	Commander des casques
+Vergi beyanı	Déclaration d'impôts
+Banka	Banque
+Faturalar {0}	Factures {0}
+Kurye sözleşmeleri	Contrats des livreurs
+Yeni rozet açılabilir	Nouveau badge à débloquer
+Fatura ödendi	Facture payée
+Tecrübe puanı kazandın	Points d'expérience gagnés
+{0} harcanabilir puanın var	Tu as {0} points à dépenser
+şimdi	maintenant
+Geçerlilik	Valide jusqu'au
+BAŞARI BELGESİ	CERTIFICAT DE MÉRITE
+{0} şirketine verilmiştir	Décerné à {0}

@@ -6824,3 +6824,26 @@ DESEN	WZÓR
 Yeni şirket bu yuvaya kaydedilir.	Nowa firma zostanie zapisana w tym slocie.
 Işığı yak	Włącz światło
 Işığı kapat	Wyłącz światło
+Faturayı cuma öde!	Zapłacić rachunek w piątek!
+Burger Queen ile görüş	Spotkanie z Burger Queen
+Yağmurda bonus ver	Premia za deszcz
+Yeni bisiklet: 2 adet	Nowe rowery: 2 szt.
+Kurye hizmetleri	Usługi kurierskie
+Şube müdürü	Kierownik oddziału
+Bisiklet tamiri	Naprawa rowerów
+Yapılacaklar	Do zrobienia
+Kurye maaşları 15'inde	Pensje kurierów 15.
+Kira: ayın 1'i	Czynsz: 1. dnia miesiąca
+Kask siparişi ver	Zamówić kaski
+Vergi beyanı	Zeznanie podatkowe
+Banka	Bank
+Faturalar {0}	Faktury {0}
+Kurye sözleşmeleri	Umowy kurierów
+Yeni rozet açılabilir	Nowa odznaka do odblokowania
+Fatura ödendi	Faktura opłacona
+Tecrübe puanı kazandın	Zdobyto punkty doświadczenia
+{0} harcanabilir puanın var	Punkty do wydania: {0}
+şimdi	teraz
+Geçerlilik	Ważna do
+BAŞARI BELGESİ	DYPLOM UZNANIA
+{0} şirketine verilmiştir	Przyznano firmie {0}

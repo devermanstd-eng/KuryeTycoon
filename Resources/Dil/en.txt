@@ -6824,3 +6824,26 @@ DESEN	PATTERN
 Yeni şirket bu yuvaya kaydedilir.	The new company is saved to this slot.
 Işığı yak	Turn the lights on
 Işığı kapat	Turn the lights off
+Faturayı cuma öde!	Pay the bill on Friday!
+Burger Queen ile görüş	Meet with Burger Queen
+Yağmurda bonus ver	Give a rain bonus
+Yeni bisiklet: 2 adet	New bikes: 2
+Kurye hizmetleri	Courier services
+Şube müdürü	Branch manager
+Bisiklet tamiri	Bike repair
+Yapılacaklar	To do
+Kurye maaşları 15'inde	Courier pay on the 15th
+Kira: ayın 1'i	Rent: 1st of the month
+Kask siparişi ver	Order helmets
+Vergi beyanı	Tax return
+Banka	Bank
+Faturalar {0}	Bills {0}
+Kurye sözleşmeleri	Courier contracts
+Yeni rozet açılabilir	A new badge can be unlocked
+Fatura ödendi	Bill paid
+Tecrübe puanı kazandın	You earned experience points
+{0} harcanabilir puanın var	You have {0} spendable points
+şimdi	now
+Geçerlilik	Valid until
+BAŞARI BELGESİ	CERTIFICATE OF MERIT
+{0} şirketine verilmiştir	Awarded to {0}

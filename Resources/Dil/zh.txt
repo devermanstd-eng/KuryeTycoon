@@ -6824,3 +6824,26 @@ DESEN	图案
 Yeni şirket bu yuvaya kaydedilir.	新公司将保存到此存档位。
 Işığı yak	开灯
 Işığı kapat	关灯
+Faturayı cuma öde!	周五交账单！
+Burger Queen ile görüş	约 Burger Queen 面谈
+Yağmurda bonus ver	下雨天发奖金
+Yeni bisiklet: 2 adet	新自行车：2辆
+Kurye hizmetleri	配送服务
+Şube müdürü	分店经理
+Bisiklet tamiri	自行车维修
+Yapılacaklar	待办事项
+Kurye maaşları 15'inde	15号发骑手工资
+Kira: ayın 1'i	房租：每月1号
+Kask siparişi ver	订购头盔
+Vergi beyanı	报税
+Banka	银行
+Faturalar {0}	账单 {0}
+Kurye sözleşmeleri	骑手合同
+Yeni rozet açılabilir	可解锁新徽章
+Fatura ödendi	账单已支付
+Tecrübe puanı kazandın	获得了经验点
+{0} harcanabilir puanın var	你有 {0} 点可用点数
+şimdi	现在
+Geçerlilik	有效期至
+BAŞARI BELGESİ	荣誉证书
+{0} şirketine verilmiştir	授予 {0}

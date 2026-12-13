@@ -6824,3 +6824,26 @@ DESEN	PADRÃO
 Yeni şirket bu yuvaya kaydedilir.	A nova empresa é guardada neste espaço.
 Işığı yak	Acender a luz
 Işığı kapat	Apagar a luz
+Faturayı cuma öde!	Pagar a conta na sexta!
+Burger Queen ile görüş	Reunião com o Burger Queen
+Yağmurda bonus ver	Dar bônus na chuva
+Yeni bisiklet: 2 adet	Bicicletas novas: 2
+Kurye hizmetleri	Serviços de entrega
+Şube müdürü	Gerente da filial
+Bisiklet tamiri	Conserto de bicicletas
+Yapılacaklar	A fazer
+Kurye maaşları 15'inde	Salários dos entregadores dia 15
+Kira: ayın 1'i	Aluguel: dia 1º do mês
+Kask siparişi ver	Pedir capacetes
+Vergi beyanı	Declaração de imposto
+Banka	Banco
+Faturalar {0}	Faturas {0}
+Kurye sözleşmeleri	Contratos dos entregadores
+Yeni rozet açılabilir	Novo emblema disponível
+Fatura ödendi	Fatura paga
+Tecrübe puanı kazandın	Você ganhou pontos de experiência
+{0} harcanabilir puanın var	Você tem {0} pontos para gastar
+şimdi	agora
+Geçerlilik	Válido até
+BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
+{0} şirketine verilmiştir	Concedido a {0}

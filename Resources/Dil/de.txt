@@ -6824,3 +6824,26 @@ DESEN	MUSTER
 Yeni şirket bu yuvaya kaydedilir.	Die neue Firma wird in diesem Slot gespeichert.
 Işığı yak	Licht einschalten
 Işığı kapat	Licht ausschalten
+Faturayı cuma öde!	Rechnung am Freitag zahlen!
+Burger Queen ile görüş	Treffen mit Burger Queen
+Yağmurda bonus ver	Bei Regen Bonus zahlen
+Yeni bisiklet: 2 adet	Neue Fahrräder: 2 Stück
+Kurye hizmetleri	Kurierdienste
+Şube müdürü	Filialleiter
+Bisiklet tamiri	Fahrradreparatur
+Yapılacaklar	Zu erledigen
+Kurye maaşları 15'inde	Kurierlöhne am 15.
+Kira: ayın 1'i	Miete: am 1. des Monats
+Kask siparişi ver	Helme bestellen
+Vergi beyanı	Steuererklärung
+Banka	Bank
+Faturalar {0}	Rechnungen {0}
+Kurye sözleşmeleri	Kurierverträge
+Yeni rozet açılabilir	Neues Abzeichen freischaltbar
+Fatura ödendi	Rechnung bezahlt
+Tecrübe puanı kazandın	Erfahrungspunkte erhalten
+{0} harcanabilir puanın var	Du hast {0} verfügbare Punkte
+şimdi	jetzt
+Geçerlilik	Gültig bis
+BAŞARI BELGESİ	VERDIENSTURKUNDE
+{0} şirketine verilmiştir	Verliehen an {0}

@@ -1,6 +1,6 @@
 {
-  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, kadran, tvEkran, harita) ve noktalar (kupa, prizDugme, tvIsik, sigorta, radyo, objektif, flas, kure; m: o derinlikte 1 metrenin resim genisligine orani).",
-  "surum": 1,
+  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, harita = tabletin ekrani, monitor = monitorun ekrani, objektifKutu = fotograf makinesinin on mercegi) ve noktalar (kupa, prizDugme, sigorta, kure, hoparlor = hoparlorun ustu, hoparlorOn = on yuzu, monitorIsik, objektif = on mercegin merkezi, kameraIsik, rota = tabletteki rotanin uc kosesi ve varis pini; m: o derinlikte 1 metrenin resim genisligine orani). surum 3: sekme nesneleri kure + dil kartlari, harita uygulamali tablet, hoparlor + kulaklik, monitor, aynasiz fotograf makinesi.",
+  "surum": 3,
   "genislik": 2400,
   "yukseklik": 1080,
   "guvenli": {
@@ -188,42 +188,10 @@
       "y": 0.79548,
       "m": 0.2078
     },
-    "tvIsik": {
-      "x": 0.65294,
-      "y": 0.83091,
-      "m": 0.22881
-    },
     "sigorta": {
       "x": 0.82645,
       "y": 0.14999,
       "m": 0.20859
-    },
-    "kadran": {
-      "x0": 0.5081,
-      "y0": 0.77068,
-      "x1": 0.53013,
-      "y1": 0.79467
-    },
-    "radyo": {
-      "x": 0.48763,
-      "y": 0.75269,
-      "m": 0.22488
-    },
-    "tvEkran": {
-      "x0": 0.60364,
-      "y0": 0.75619,
-      "x1": 0.64234,
-      "y1": 0.82497
-    },
-    "objektif": {
-      "x": 0.76644,
-      "y": 0.76935,
-      "m": 0.22626
-    },
-    "flas": {
-      "x": 0.76053,
-      "y": 0.73107,
-      "m": 0.22333
     },
     "kure": {
       "x": 0.24291,
@@ -231,10 +199,69 @@
       "m": 0.22163
     },
     "harita": {
-      "x0": 0.33846,
-      "y0": 0.73436,
-      "x1": 0.40509,
-      "y1": 0.83861
+      "x0": 0.33972,
+      "y0": 0.7392,
+      "x1": 0.40346,
+      "y1": 0.83181
+    },
+    "hoparlor": {
+      "x": 0.47895,
+      "y": 0.77015,
+      "m": 0.22163
+    },
+    "hoparlorOn": {
+      "x": 0.47863,
+      "y": 0.80625,
+      "m": 0.22494
+    },
+    "monitor": {
+      "x0": 0.59538,
+      "y0": 0.71909,
+      "x1": 0.66212,
+      "y1": 0.80362
+    },
+    "monitorIsik": {
+      "x": 0.65895,
+      "y": 0.80745,
+      "m": 0.22259
+    },
+    "rota": [
+      {
+        "x": 0.36582,
+        "y": 0.7978,
+        "m": 0.22116
+      },
+      {
+        "x": 0.36411,
+        "y": 0.76811,
+        "m": 0.2203
+      },
+      {
+        "x": 0.38517,
+        "y": 0.76048,
+        "m": 0.21987
+      },
+      {
+        "x": 0.38472,
+        "y": 0.74569,
+        "m": 0.21943
+      }
+    ],
+    "objektif": {
+      "x": 0.76937,
+      "y": 0.76301,
+      "m": 0.22642
+    },
+    "objektifKutu": {
+      "x0": 0.76257,
+      "y0": 0.74408,
+      "x1": 0.77612,
+      "y1": 0.78207
+    },
+    "kameraIsik": {
+      "x": 0.76918,
+      "y": 0.73424,
+      "m": 0.22031
     }
   }
 }

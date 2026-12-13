@@ -6824,3 +6824,26 @@ DESEN	PATRÓN
 Yeni şirket bu yuvaya kaydedilir.	La nueva empresa se guarda en esta ranura.
 Işığı yak	Encender la luz
 Işığı kapat	Apagar la luz
+Faturayı cuma öde!	¡Pagar la factura el viernes!
+Burger Queen ile görüş	Reunión con Burger Queen
+Yağmurda bonus ver	Dar bono por lluvia
+Yeni bisiklet: 2 adet	Bicis nuevas: 2
+Kurye hizmetleri	Servicios de reparto
+Şube müdürü	Gerente de sucursal
+Bisiklet tamiri	Reparación de bicis
+Yapılacaklar	Pendientes
+Kurye maaşları 15'inde	Sueldos de repartidores el 15
+Kira: ayın 1'i	Alquiler: día 1 del mes
+Kask siparişi ver	Pedir cascos
+Vergi beyanı	Declaración de impuestos
+Banka	Banco
+Faturalar {0}	Facturas {0}
+Kurye sözleşmeleri	Contratos de repartidores
+Yeni rozet açılabilir	Nueva insignia disponible
+Fatura ödendi	Factura pagada
+Tecrübe puanı kazandın	Has ganado puntos de experiencia
+{0} harcanabilir puanın var	Tienes {0} puntos para gastar
+şimdi	ahora
+Geçerlilik	Válida hasta
+BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
+{0} şirketine verilmiştir	Otorgado a {0}

@@ -6824,3 +6824,26 @@ DESEN	MINTA
 Yeni şirket bu yuvaya kaydedilir.	Az új cég erre a helyre mentődik.
 Işığı yak	Villany felkapcsolása
 Işığı kapat	Villany lekapcsolása
+Faturayı cuma öde!	Számlát pénteken befizetni!
+Burger Queen ile görüş	Találkozó a Burger Queennel
+Yağmurda bonus ver	Esőben bónuszt adni
+Yeni bisiklet: 2 adet	Új biciklik: 2 db
+Kurye hizmetleri	Futárszolgálat
+Şube müdürü	Üzletvezető
+Bisiklet tamiri	Kerékpárszerviz
+Yapılacaklar	Teendők
+Kurye maaşları 15'inde	Futárbérek 15-én
+Kira: ayın 1'i	Lakbér: elsején
+Kask siparişi ver	Sisakot rendelni
+Vergi beyanı	Adóbevallás
+Banka	Bank
+Faturalar {0}	Számlák {0}
+Kurye sözleşmeleri	Futárszerződések
+Yeni rozet açılabilir	Új jelvény oldható fel
+Fatura ödendi	Számla kifizetve
+Tecrübe puanı kazandın	Tapasztalati pontot szereztél
+{0} harcanabilir puanın var	{0} elkölthető pontod van
+şimdi	most
+Geçerlilik	Érvényes
+BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
+{0} şirketine verilmiştir	Adományozva: {0}
