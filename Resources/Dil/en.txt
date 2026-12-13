@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	You earned experience points
 Geçerlilik	Valid until
 BAŞARI BELGESİ	CERTIFICATE OF MERIT
 {0} şirketine verilmiştir	Awarded to {0}
+ödeme	payment
+fatura	bills
+tatil	holiday

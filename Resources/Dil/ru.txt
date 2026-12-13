@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Получены очки опыта
 Geçerlilik	Действует до
 BAŞARI BELGESİ	ПОЧЁТНАЯ ГРАМОТА
 {0} şirketine verilmiştir	Вручается компании {0}
+ödeme	оплата
+fatura	счёт
+tatil	праздник

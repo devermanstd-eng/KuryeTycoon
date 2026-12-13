@@ -385,6 +385,19 @@ namespace KuryeTycoon
             return govde;
         }
 
+        /// <summary>
+        /// Dolu yuvanın şirket rengi, odanın loş ışığına oturtulmuş: doygunluk ve parlaklık kısılır (canlı sarı / yeşil gibi renkler
+        /// kâğıdın çevresinde ışık saçan bir çerçeve gibi parlıyordu; boş yuvanın nötr kartonuyla aynı aydınlıkta dursun). Renk
+        /// tonu değişmez: şirket yine renginden tanınır. Yalnız katmanlar; bant yazısı ve arma kaydın asıl renkleriyle kalır.
+        /// </summary>
+        static Color KysSakin(Color c)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            return Color.HSVToRGB(h, s * KysRenkDoygunluk, v * KysRenkParlaklik);
+        }
+        /// <summary>Dolu yuvanın katman renginde doygunluk ve parlaklık çarpanı (1 = şirket rengi olduğu gibi).</summary>
+        const float KysRenkDoygunluk = 0.78f, KysRenkParlaklik = 0.80f;
+
         /// <summary>Yuvanın katmanlarını boyar: dolu yuvada kaydın renkleri, boş yuvada nötr karton.</summary>
         void KysYuvaBoya(int i, bool dolu, Color ana, Color ikincil)
         {
@@ -392,7 +405,7 @@ namespace KuryeTycoon
             {
                 var b = kysKatmanBilgi[n];
                 if (b.yuva != i) continue;
-                Color c = b.renk == 1 ? (dolu ? ikincil : KysBosIkincil) : (dolu ? ana : KysBosAna);
+                Color c = b.renk == 1 ? (dolu ? KysSakin(ikincil) : KysBosIkincil) : (dolu ? KysSakin(ana) : KysBosAna);
                 kysKatmanEl[n].style.unityBackgroundImageTintColor = KsTon(c);
             }
         }

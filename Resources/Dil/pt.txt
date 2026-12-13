@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	Você ganhou pontos de experiência
 Geçerlilik	Válido até
 BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
 {0} şirketine verilmiştir	Concedido a {0}
+ödeme	pagamento
+fatura	fatura
+tatil	feriado

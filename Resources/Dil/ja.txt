@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	経験ポイントを獲得しました
 Geçerlilik	有効期限
 BAŞARI BELGESİ	表彰状
 {0} şirketine verilmiştir	{0} 殿
+ödeme	支払い
+fatura	請求
+tatil	祝日

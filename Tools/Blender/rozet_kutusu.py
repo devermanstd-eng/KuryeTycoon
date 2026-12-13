@@ -1644,13 +1644,85 @@ def ns_sermaye():
     return (-0.06, 0.0, 0.22)
 
 
+def _torna_dis_kesit(prof, segs):
+    """lathe(prof, sub=1, segs) yuzeyinin gercek kesiti: (r, z) kose noktalarindan alt bolumleme (Catmull-Clark) sonrasi
+    yuzeyin uzerindeki noktalar, artan z sirasinda. prof'un ilk ve son noktasi yalniz komsu olarak kullanilir. Yuzeye bir sey
+    yapistirirken (megafonun plakasi) kontrol cokgeni degil bu kesit izlenir: alt bolumleme koseleri yuvarlatir, cevrede
+    yaricapi (4 + 2 cos d) / 6 kadar kisar."""
+    kis = (4.0 + 2.0 * math.cos(2.0 * math.pi / segs)) / 6.0
+    nk = []
+    for k in range(1, len(prof) - 1):
+        (ra, za), (rb, zb), (rc, zc) = prof[k - 1], prof[k], prof[k + 1]
+        nk.append(((ra + 4 * rb + rc) / 6.0 * kis, (za + 4 * zb + zc) / 6.0))                      # kose noktasi
+        if k + 2 < len(prof):
+            rd, zd = prof[k + 2]
+            nk.append(((ra + 23 * rb + 23 * rc + rd) / 48.0 * kis, (za + 23 * zb + 23 * zc + zd) / 48.0))   # kenar ortasi
+    return sorted(nk, key=lambda n: n[1])
+
+
+def _sarili_levha(sar, satirlar, h0, h1, mat, kolon=10, ad="Levha"):
+    """Egri yuzeye sarili levha. satirlar: [(b, a_sol, a_sag)] artan b; sar(a, b, h) -> (x, y, z). Ust yuz h1'de, alt yuz
+    h0'da (yuzeyin icinde kalirsa levha gomulu durur). Kapali govde; ust yuz yumusak, kenarlar keskin."""
+    bm = bmesh.new()
+    ust = [[bm.verts.new(sar(al + (ar - al) * i / kolon, b, h1)) for i in range(kolon + 1)] for b, al, ar in satirlar]
+    alt = [[bm.verts.new(sar(al + (ar - al) * i / kolon, b, h0)) for i in range(kolon + 1)] for b, al, ar in satirlar]
+    n = len(satirlar)
+    for j in range(n - 1):
+        for i in range(kolon):
+            bm.faces.new((ust[j][i], ust[j][i + 1], ust[j + 1][i + 1], ust[j + 1][i]))
+            bm.faces.new((alt[j][i], alt[j + 1][i], alt[j + 1][i + 1], alt[j][i + 1]))
+        bm.faces.new((ust[j][0], ust[j + 1][0], alt[j + 1][0], alt[j][0]))                          # sol kenar
+        bm.faces.new((ust[j][kolon], alt[j][kolon], alt[j + 1][kolon], ust[j + 1][kolon]))          # sag kenar
+    for i in range(kolon):
+        bm.faces.new((ust[0][i], alt[0][i], alt[0][i + 1], ust[0][i + 1]))                          # alt kenar
+        bm.faces.new((ust[n - 1][i], ust[n - 1][i + 1], alt[n - 1][i + 1], alt[n - 1][i]))          # ust kenar
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return duz(finish(bm, ad, mat, bevel=0.0))
+
+
+def _sarili_serit(sar, yol, en, h0, h1, mat, kapali=False, adim=0.008, ad="Serit"):
+    """Egri yuzeye sarili cizgi (harf govdesi): yol [(a, b)] boyunca en genisliginde, h0-h1 arasinda dikdortgen kesitli
+    kapali govde. Uzun parcalar adim'a bolunur (yuzeyin egrisini izlesin). kapali: yol halka (O harfi)."""
+    nk = []
+    cift = list(zip(yol, yol[1:] + yol[:1])) if kapali else list(zip(yol, yol[1:]))
+    for (a0, b0), (a1, b1) in cift:
+        p = max(1, int(math.ceil(math.hypot(a1 - a0, b1 - b0) / adim)))
+        nk += [(a0 + (a1 - a0) * i / p, b0 + (b1 - b0) * i / p) for i in range(p)]
+    if not kapali:
+        nk.append(yol[-1])
+    n = len(nk)
+    bm = bmesh.new()
+    halkalar = []
+    for i in range(n):
+        o = nk[(i - 1) % n] if (kapali or i > 0) else nk[i]
+        s = nk[(i + 1) % n] if (kapali or i < n - 1) else nk[i]
+        tx, ty = s[0] - o[0], s[1] - o[1]
+        tl = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / tl * en / 2, tx / tl * en / 2                                                # yolun solu
+        a, b = nk[i]
+        halkalar.append([bm.verts.new(sar(a + nx, b + ny, h0)), bm.verts.new(sar(a + nx, b + ny, h1)),
+                         bm.verts.new(sar(a - nx, b - ny, h1)), bm.verts.new(sar(a - nx, b - ny, h0))])
+    for i in range(n if kapali else n - 1):
+        A, B = halkalar[i], halkalar[(i + 1) % n]
+        for k in range(4):
+            bm.faces.new((A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]))
+    if not kapali:
+        bm.faces.new(tuple(reversed(halkalar[0])))
+        bm.faces.new(tuple(halkalar[-1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return duz(finish(bm, ad, mat, bevel=0.0))
+
+
 def ns_taninmis_marka():
     """Taninmis marka: turuncu megafon. Ince cidarli huni (lathe; dis yuzde iki takviye kaburgasi, agizda beyaz lastik dudak),
     icte koyu hoparlor izgarasi, arkada beyaz surucu govdesi (havalandirma yariklari, pil kapagi cizgisi, kubbe kapak,
-    arkasinda mikrofon izgarasi, yaninda turuncu "OP" etiketi), altta kauçuk kaplı tabanca kabza (on yuzunde uc parmak
-    kabartmasi, kirmizi tetik ve tetik korkulugu), kabzanin dibinde celik halka ve ondan gecen bilek kayisi.
-    Eskisinde huninin ustundeki beyaz yuvarlak etiket pati gibi duruyordu (kalkti: etiket govdenin yaninda, duz) ve kabzadaki
-    parmak oluklari disari tasan halkalardi."""
+    arkasinda mikrofon izgarasi), altta kauçuk kaplı tabanca kabza (on yuzunde uc parmak kabartmasi, kirmizi tetik ve tetik
+    korkulugu), kabzanin dibinde celik halka ve ondan gecen bilek kayisi.
+    "OP" plakasi huninin kameraya bakan dis yuzunde, iki kaburganin arasinda: huniye sarili (koni acilimi) koseleri yuvarlak
+    krem plaka, ustunde turuncu kabartma O ve P (mesh; FONT egrisi egri yuzeye saramaz). Plaka yuzeyden 0.005, harfler 0.009
+    yuksekte, tabanlari gomulu: bosluk / cakisma yok. Onceki denemeler: huninin ustunde beyaz yuvarlak etiket (pati gibi
+    duruyordu), sonra govdenin yaninda duz turuncu plaka (silindire teget kutu: kenari gomuluyor, pil kapagi cizgisi ustunden
+    geciyor, yukaridan bakan kamerada alta ve arkaya kaciyordu). Kabzadaki parmak oluklari eskiden disari tasan halkalardi."""
     tur, tur_k = plastik('#E8731C', 0.30, 0.3), plastik('#C95A10', 0.38, 0.2)
     beyaz, lastik = plastik('#F1EEE8', 0.36, 0.25), plastik('#1C1D22', 0.78)
     koyu = metal('#2A2C31', 0.5, None, 0.2)
@@ -1661,7 +1733,7 @@ def ns_taninmis_marka():
             (0.27, -0.30), (0.27, -0.24), (0.40, 0.02), (0.58, 0.28), (0.79, 0.58), (0.80, 0.66)]
     lathe(prof, tur, (0.12, 0.0, 0.18), ax, sub=1, segs=72)
     torus(0.835, 0.045, beyaz, (0.12 + 0.66, 0.0, 0.18), axis='X', seg=72, rseg=14)            # agiz dudagi
-    for zz, rr in ((0.10, 0.535), (0.40, 0.705)):                                                 # kaburgalar
+    for zz, rr in ((0.10, 0.51), (0.40, 0.705)):                                                 # kaburgalar
         torus(rr, 0.022, tur_k, (0.12 + zz, 0.0, 0.18), axis='X', seg=72, rseg=10)
     cyl(0.265, 0.02, koyu, (0.12 - 0.20, 0.0, 0.18), axis='X', bevel=0.004, segs=48)             # izgara (bogazin icinde)
     for k in range(-3, 4):
@@ -1677,11 +1749,69 @@ def ns_taninmis_marka():
     cyl(0.15, 0.014, koyu, (-0.858, 0.0, 0.18), axis='X', bevel=0.003, segs=40)
     for rr in (0.05, 0.10):
         torus(rr, 0.006, metal('#4A4D53', 0.4, None, 0.2), (-0.866, 0.0, 0.18), axis='X', seg=40, rseg=6)
-    # "OP" etiketi: govdenin kameraya bakan yaninda duz turuncu plaka, beyaz kabartma yazi
-    box((0.30, 0.014, 0.125), tur, (-0.43, -0.338, 0.18), bevel=0.004)
-    et = yazi("OP", 0.10, beyaz, 0.0, 0.0, 0.0, 'CENTER', True, kalinlik=0.003)
-    et.location = (-0.43, -0.3475, 0.18)
-    et.rotation_euler = (math.pi / 2, 0.0, 0.0)
+    # "OP" plakasi: huninin kameraya bakan dis yuzunde, iki kaburganin arasinda, huniye sarili krem plaka ve ustunde turuncu
+    # kabartma harfler. Yazi huni ekseni boyunca (resimde yatay) okunur, harflerin ustu cevrede yukari bakar.
+    donus = (-0.10, 0.0, 0.30)                              # megafonun durusu (asagida donen deger)
+    ys = _torna_dis_kesit(prof[1:7], 72)                    # agiz kenari -> bogaz arasinin gercek (alt bolunmus) dis yuzeyi
+    uz = [0.0]
+    for (r0_, z0_), (r1_, z1_) in zip(ys, ys[1:]):
+        uz.append(uz[-1] + math.hypot(r1_ - r0_, z1_ - z0_))
+
+    def kesit(sv):
+        """Dis yuzey kesitinde yay uzunlugu sv'deki (r, z)."""
+        for i in range(len(ys) - 1):
+            if sv <= uz[i + 1] or i == len(ys) - 2:
+                t = (sv - uz[i]) / (uz[i + 1] - uz[i])
+                return (ys[i][0] + (ys[i + 1][0] - ys[i][0]) * t, ys[i][1] + (ys[i + 1][1] - ys[i][1]) * t)
+
+    Z_ORTA, PL_EN, PL_BOY = 0.247, 0.27, 0.17               # plakanin ortasi (huni ekseninde), eni (eksen boyunca), boyu (cevrede)
+    i0 = max(i for i in range(len(ys) - 1) if ys[i][1] <= Z_ORTA)
+    s0 = uz[i0] + (uz[i0 + 1] - uz[i0]) * (Z_ORTA - ys[i0][1]) / (ys[i0 + 1][1] - ys[i0][1])
+    (ra, za), (rb_, zb) = kesit(s0 - PL_EN / 2), kesit(s0 + PL_EN / 2)
+    alfa = math.atan2(rb_ - ra, zb - za)                    # huninin plaka boyunca yari acisi
+    sin_a, cos_a = math.sin(alfa), math.cos(alfa)
+    ro0 = kesit(s0)[0] / sin_a                              # koni acilimindaki tepe uzakligi
+    # kameraya bakan meridyen: nesne kamerasinin yonu (ana() > fit_camera cam_dir) megafonun yerel eksenlerinde
+    kx_, ky_, kz_ = 0.40, -1.0, 0.42
+    ky_, kx_ = ky_ * math.cos(donus[2]) - kx_ * math.sin(donus[2]), kx_ * math.cos(donus[2]) + ky_ * math.sin(donus[2])
+    ky_, kz_ = ky_ * math.cos(donus[0]) + kz_ * math.sin(donus[0]), kz_ * math.cos(donus[0]) - ky_ * math.sin(donus[0])
+    psi0 = math.atan2(kz_, -ky_)                            # -Y'den yukari dogru aci (~15.6 derece)
+
+    def sar(a, b, h):
+        """Etiket duzlemindeki nokta -> huni yuzeyi. a: eksen boyunca agza dogru, b: cevrede yukari, h: yuzeyden disari.
+        Koni acilimi (uzunluk korunur: harfler carpilmaz); yaricap huninin gercek kesitinden, h koni normalinde."""
+        ro = math.hypot(ro0 + a, b)
+        fi = psi0 + math.atan2(b, ro0 + a) / sin_a
+        r, z = kesit(s0 + ro - ro0)
+        r, z = r + h * cos_a, z - h * sin_a
+        return (0.12 + z, -r * math.cos(fi), 0.18 + r * math.sin(fi))
+
+    PL_H, HARF_H = 0.005, 0.009                             # plakanin ve harflerin yuzeyden yuksekligi (tabanlari gomulu)
+    kose, satirlar = 0.03, []
+    for k in range(9):                                      # alt koseler
+        t = math.radians(k * 10.0)
+        satirlar.append((-PL_BOY / 2 + kose * (1 - math.cos(t)), kose * (1 - math.sin(t))))
+    n_orta = 14
+    for k in range(1, n_orta):                              # duz kenar
+        satirlar.append((-PL_BOY / 2 + kose + (PL_BOY - 2 * kose) * k / n_orta, 0.0))
+    satirlar += [(-b_, ic) for b_, ic in reversed(satirlar[:9])]                                  # ust koseler
+    _sarili_levha(sar, [(b_, -PL_EN / 2 + ic, PL_EN / 2 - ic) for b_, ic in satirlar], -0.006, PL_H, beyaz, 12, "OP_plaka")
+    # harfler: O (elips halka) ve P (govde + kavis). Huni kameraya ~40 derece yatik durdugu icin biraz genis cizilir.
+    HB, KAL = 0.11, 0.022                                   # harf boyu, cizgi kalinligi
+    O_EN, P_EN, ARA = 0.105, 0.090, 0.022
+    ax0 = -(O_EN + ARA + P_EN) / 2
+    hk = dict(h0=PL_H - 0.002, h1=HARF_H, mat=tur)
+    ocx = ax0 + O_EN / 2
+    _sarili_serit(sar, [(ocx + (O_EN - KAL) / 2 * math.cos(2 * math.pi * k / 56), (HB - KAL) / 2 * math.sin(2 * math.pi * k / 56))
+                        for k in range(56)], KAL, kapali=True, ad="OP_O", **hk)
+    px = ax0 + O_EN + ARA
+    _sarili_serit(sar, [(px + KAL / 2, -HB / 2), (px + KAL / 2, HB / 2)], KAL, ad="OP_P_govde", **hk)
+    kv_boy = 0.064                                          # P'nin kavisinin dis boyu
+    kr = (kv_boy - KAL) / 2                                 # kavisin orta cizgi yaricapi
+    kcx, kcz = px + P_EN - kv_boy / 2, HB / 2 - kv_boy / 2
+    kavis = [(px + KAL, kcz + kr)] + [(kcx + kr * math.sin(math.radians(k * 10.0)), kcz + kr * math.cos(math.radians(k * 10.0)))
+                                      for k in range(19)] + [(px + KAL, kcz - kr)]
+    _sarili_serit(sar, kavis, KAL, ad="OP_P_kavis", **hk)   # uclari govdenin yan yuzune dayanir (ust uste binme yok)
     # kabza (on tarafa egik): govdenin altindan baslar, on yuzunde uc parmak kabartmasi
     egim = 0.28
     rot_k = (0.0, egim, 0.0)
@@ -1702,7 +1832,7 @@ def ns_taninmis_marka():
     kayis = [(hx0, 0.0, hz0 - 0.046), (hx0 - 0.09, -0.07, hz0 - 0.17), (hx0 - 0.08, -0.14, hz0 - 0.36), (hx0 + 0.05, -0.12, hz0 - 0.42),
              (hx0 + 0.10, -0.05, hz0 - 0.26), (hx0 + 0.03, 0.01, hz0 - 0.08)]
     boru_yol(kayis, 0.020, kumas('#1E1F24', 0.85), kapali=True, segs=10, yumusat=6, basik=0.45)
-    return (-0.10, 0.0, 0.30)
+    return donus
 
 
 def ns_kurye_agi():

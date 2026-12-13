@@ -118,12 +118,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Yeni oyun ("Kurye Şirketini Kur") ekranının 3D sahneli görünümü. Blender'da önceden render edilmiş garaj ofisi
     /// (sahne.png) bütün ekranı kaplar ("cover"); form sağda koyu cam + pirinç kenarlı panellerde, sol yarı sahneye kalır.
-    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (mont, çanta, bisiklet, tabela) ayrı saydam katmanlarda (gri tonlu ışık);
+    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (montun gövdesi, çanta, tabela; bisiklet sabit turuncu) ayrı saydam katmanlarda (gri tonlu ışık);
     /// katman sahnenin üstüne birebir oturur ve -unity-background-image-tint-color ile ana / ikincil renge boyanır. Tabelaya
     /// şirketin arması (UiArma: zemin + desen + simge / harf) ve adı yazılır (arka duvar kameraya dik: tabela resimde düz bir
-    /// dikdörtgen). Teslimat çantasının ve montun basılı armalarına (ikincil renk) armanın simgesi (ya da harf) yazılır; arma
+    /// dikdörtgen). Teslimat çantasının basılı armalarına (ikincil renk) armanın simgesi (ya da harf) yazılır; arma
     /// eğik durduğu için simge armanın dörtgenine oturtulur. Şirketin adı da çantaya ve monta basılı gibi yazılır (yerlesim.json
-    /// > yazilar; aynı dörtgen yöntemi, ikincil renk × kumaşın ışığı).
+    /// > yazilar; aynı dörtgen yöntemi, ikincil renk × kumaşın ışığı; montta beyaz baskı ve altında küçük sabit satır: mont_alt).
     /// Form parçaları UiKurulum.cs'tekilerle aynı (SirketKutusuKur, OyunKutusuKur, RenkSatiriKur, KurSecimKur...): işlev birebir,
     /// yalnız yerleşim ve görünüm (Resources/UI/Arayuz/Kurulum3D.uss) farklı. Görseller yoksa KsKokKur false döner ve
     /// KurulumKokKur eski görünümü kurar.
@@ -154,6 +154,8 @@ namespace KuryeTycoon
         /// </summary>
         class KsYaziEl { public KsYazi a; public VisualElement dis, orta, ic; public Label yazi; public float kutuG, kutuY; public bool gorunur; }
         readonly List<KsYaziEl> ksYazilar = new List<KsYaziEl>();
+        /// <summary>Montta şirket adının altındaki küçük sabit satır (yerlesim.json > yazilar > "mont_alt"; metni ve rengi ana menüdekiyle ortak).</summary>
+        readonly List<KsYaziEl> ksAltYazilar = new List<KsYaziEl>();
 
         /// <summary>
         /// KurulumKokKur'dan: sahne görselleri varsa yeni oyun ekranını 3D sahneyle kurar (kurulumKok ve bütün "kur*" alanları
@@ -202,11 +204,15 @@ namespace KuryeTycoon
             ksTabelaAd.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; tabelada tek satır
             // şirket adı kumaşa basılı (çanta, mont): armaların altında çizilsin diye önce
             ksYazilar.Clear();
+            ksAltYazilar.Clear();
             foreach (var a in ksYer.yazilar)
             {
                 var k = KsYaziKur(ksTuval, a, "ks-yazi");
-                if (k != null) ksYazilar.Add(k);
+                if (k == null) continue;
+                if (AmgMontAltMi(a)) ksAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz; ana menüdeki gibi)
+                else ksYazilar.Add(k);
             }
+            KsYaziMetin(ksAltYazilar, AmgMontAltMetin);
             ksArmalar.Clear();
             foreach (var a in ksYer.armalar)
             {
@@ -293,6 +299,7 @@ namespace KuryeTycoon
             KsTabelaBoy();
             KsArmaYerles(dg, dy);
             KsYaziYerles(ksYazilar, dg, dy, ksSonAd);
+            KsYaziYerles(ksAltYazilar, dg, dy, AmgMontAltMetin);
         }
 
         /// <summary>
@@ -480,6 +487,8 @@ namespace KuryeTycoon
                 ksTabelaLogo.style.backgroundColor = U.A(Color.Lerp(primary, Color.black, 0.12f), 1f);
                 // kumaşa basılı ad: ikincil renk, kumaşın ışığıyla (ana katman da aynı ışıkla boyanır)
                 KsYaziBoya(ksYazilar, KsTon(secondary));
+                // montun göğsündeki ad ve altındaki satır beyaz baskı (gövde çok açıksa koyu; ana menüdekiyle aynı: UiAnaMenuTakvim.cs)
+                AmgMontYaziBoya(ksYazilar, ksAltYazilar, primary);
             }
             if (renk || !KsArmaAyni(arma, ksSonArma))
             {
@@ -517,6 +526,7 @@ namespace KuryeTycoon
             ksKatmanRenk.Clear();
             ksArmalar.Clear();
             ksYazilar.Clear();
+            ksAltYazilar.Clear();
             ksDoku = null;
             ksYer = null;
             ksSonAd = null;

@@ -6847,3 +6847,6 @@ Tecrübe puanı kazandın	حصلت على نقاط خبرة
 Geçerlilik	صالحة حتى
 BAŞARI BELGESİ	شهادة تقدير
 {0} şirketine verilmiştir	مُنحت إلى {0}
+ödeme	دفع
+fatura	فاتورة
+tatil	عطلة

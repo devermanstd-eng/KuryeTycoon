@@ -32,6 +32,9 @@ namespace KuryeTycoon
     ///  • Ay ve yıl (GameClock.MonthNameOf: dile göre), gün adları (dile göre), haftanın ilk günü dilin kültüründen (Türkçe ve
     ///    Avrupa dillerinde Pazartesi, İngilizce'de Pazar), ay 4–6 hafta satırı.
     ///  • Geçmiş günler kalemle çizili, bugün kırmızı halkalı. Gün değişince (menü açıkken gece yarısı) yeniden çizilir.
+    ///  • Önemli günler Kayıtlar sahnesindeki takvimle aynı (ortak: TakvimIsaretleri.cs): ödeme günleri (1: kira, 15: maaş, ay
+    ///    sonu: vergi, cuma: fatura noktası) ve tatiller (rakam kırmızı, köşede yıldız). Açıklama satırı burada yok: takvim
+    ///    ekranda ~90 px, yazı okunmaz (yalnız kalabalık eder).
     /// Garaj loş: bütün renkler kâğıdın ışığıyla (yerleşimdeki r, g, b) çarpılır (duvar saatinin ibreleri gibi). Çizgi kalınlığı
     /// takvimin ekrandaki ölçeğine göre seçilir (takvim ekranda ~90 px: ince çizgi bir pikselin altına düşüp kaybolmasın).
     /// Durumsuz (static): ana menü (UiAnaMenuGaraj.cs) ve yükleme perdesi (UiYuklemeGaraj.cs) aynı kodu kullanır. Stiller satır
@@ -226,7 +229,13 @@ namespace KuryeTycoon
             {
                 int h = kayma + gun - 1, c = h % 7, r = h / 7, dow = (haftaBasi + c) % 7;
                 float hx = x0 + c * sutun, hy = y0 + adY + r * satir, cx = hx + sutun * 0.5f, cy = hy + satir * 0.5f;
-                AmgTakvimYazi(kap, gun.ToString(), hx, hy, sutun, satir, Mathf.Min(satir * 0.60f, sutun * 0.56f), dow == 0 ? kirmizi : murekkep, gun == bugun.Day);
+                // önemli günler (TakvimIsaretleri.cs; Kayıtlar sahnesindeki takvimle aynı kurallar): tatilde rakam kırmızı, ödeme
+                // simgesi sağ altta (rakam biraz sol üste kayar). Takvim ekranda küçük: simgeler biraz büyük çizilir.
+                var isaret = TakvimIsaretleri.Gun(yil, ay, gun, Dil.Aktif);
+                var kay = TakvimIsaretleri.RakamKaymasi(isaret, sutun, satir);
+                AmgTakvimYazi(kap, gun.ToString(), hx + kay.x, hy + kay.y, sutun, satir, Mathf.Min(satir * 0.60f, sutun * 0.56f),
+                              dow == 0 || TakvimIsaretleri.TatilMi(isaret) ? kirmizi : murekkep, gun == bugun.Day);
+                TakvimIsaretleri.HucreCiz(kap, isaret, gun, hx, hy, sutun, satir, new Color(ir, ig, ib, 1f), 1.2f);
                 if (gun < bugun.Day)
                 {
                     // geçen gün: kalemle çapraz çizik (her gün biraz farklı: elle çizilmiş)
