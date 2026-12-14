@@ -1,0 +1,152 @@
+// Kurye Tycoon — yeni görünüm (u245 deneme): boyalı (fırça) resim efekti, bütün şehre
+//  • Geçiş 0/1: Kuwahara filtresi (genelleştirilmiş, dört çeyrek). Her pikselin çevresi dört çeyreğe bölünür; rengi en az
+//    değişen çeyreklerin ortalaması alınır. Düz yüzeyler fırça lekesi gibi birleşir, kenarlar keskin kalır (yağlı boya / guaj).
+//    Geçiş 0 yüksek kalite (7×7), geçiş 1 hızlı (5×5).
+//  • Geçiş 2: bitiriş. Renk (doygunluk, gölgeye mor-lacivert, parlağa sıcak ton), mürekkep kenarı (parlaklık farkından),
+//    kâğıt / tuval dokusu, hafif vinyet.
+//  • Ekran efektlerinden sonra YeniGorunum.cs çizer; arayüz (UI Toolkit) etkilenmez.
+Shader "KuryeTycoon/YeniGorunum"
+{
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+        ZWrite Off
+        ZTest Always
+        Cull Off
+        Blend Off
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+
+        float4 _YgTexel;        // x 1/genişlik, y 1/yükseklik, z genişlik, w yükseklik
+        float _YgAdim;          // fırça örnek aralığı (piksel)
+        float _YgGuc;           // boyanın gücü (0 kapalı, 1 tam)
+        float4 _YgGolge;        // rgb gölge tonu, a güç
+        float4 _YgParlak;       // rgb parlak tonu, a güç
+        float4 _YgMurekkep;     // rgb mürekkep rengi, a güç
+        float4 _YgDiger;        // x doygunluk, y kâğıt dokusu, z vinyet, w mürekkep kalınlığı (piksel)
+
+        half3 Ornek(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
+
+        float Parlaklik(half3 c) { return dot(c, half3(0.299, 0.587, 0.114)); }
+
+        // Genelleştirilmiş Kuwahara: dört çeyreğin ortalaması, çeyreğin değişkenliğiyle ters ağırlıklı
+        half4 Kuwahara(float2 uv, int R)
+        {
+            float3 m[4] = { float3(0,0,0), float3(0,0,0), float3(0,0,0), float3(0,0,0) };
+            float3 s[4] = { float3(0,0,0), float3(0,0,0), float3(0,0,0), float3(0,0,0) };
+            float n[4] = { 0, 0, 0, 0 };
+            float2 adim = _YgTexel.xy * _YgAdim;
+            [loop] for (int j = -R; j <= R; j++)
+            {
+                [loop] for (int i = -R; i <= R; i++)
+                {
+                    float3 c = Ornek(uv + float2(i, j) * adim);
+                    float3 c2 = c * c;
+                    if (i <= 0 && j <= 0) { m[0] += c; s[0] += c2; n[0] += 1; }
+                    if (i >= 0 && j <= 0) { m[1] += c; s[1] += c2; n[1] += 1; }
+                    if (i <= 0 && j >= 0) { m[2] += c; s[2] += c2; n[2] += 1; }
+                    if (i >= 0 && j >= 0) { m[3] += c; s[3] += c2; n[3] += 1; }
+                }
+            }
+            float3 toplam = 0;
+            float agirlik = 0;
+            [unroll] for (int k = 0; k < 4; k++)
+            {
+                float3 ort = m[k] / n[k];
+                float3 deg = abs(s[k] / n[k] - ort * ort);
+                float sigma = deg.r + deg.g + deg.b;
+                float w = 1.0 / (1.0 + pow(sigma * 400.0, 2.0));
+                toplam += ort * w;
+                agirlik += w;
+            }
+            half3 boya = toplam / max(agirlik, 1e-5);
+            half3 asil = Ornek(uv);
+            return half4(lerp(asil, boya, _YgGuc), 1);
+        }
+
+        float Hash(float2 p)
+        {
+            p = frac(p * float2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return frac(p.x * p.y);
+        }
+
+        float Gurultu(float2 p)
+        {
+            float2 i = floor(p), f = frac(p);
+            float a = Hash(i), b = Hash(i + float2(1, 0)), c = Hash(i + float2(0, 1)), d = Hash(i + float2(1, 1));
+            float2 u = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+        }
+
+        half4 Bitir(float2 uv)
+        {
+            half3 c = Ornek(uv);
+
+            // Mürekkep kenarı: parlaklık farkı (Sobel)
+            float2 t = _YgTexel.xy * _YgDiger.w;
+            float tl = Parlaklik(Ornek(uv + float2(-t.x,  t.y))), tc = Parlaklik(Ornek(uv + float2(0,  t.y))), tr = Parlaklik(Ornek(uv + float2(t.x,  t.y)));
+            float ml = Parlaklik(Ornek(uv + float2(-t.x, 0))),                                                   mr = Parlaklik(Ornek(uv + float2(t.x, 0)));
+            float bl = Parlaklik(Ornek(uv + float2(-t.x, -t.y))), bc = Parlaklik(Ornek(uv + float2(0, -t.y))), br = Parlaklik(Ornek(uv + float2(t.x, -t.y)));
+            float gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+            float gy = (tl + 2 * tc + tr) - (bl + 2 * bc + br);
+            float kenar = smoothstep(0.08, 0.35, sqrt(gx * gx + gy * gy));
+            c = lerp(c, c * _YgMurekkep.rgb, kenar * _YgMurekkep.a);
+
+            // Renk: doygunluk, gölgeye serin ton, parlağa sıcak ton (çarpma / ekran karışımı)
+            float l = Parlaklik(c);
+            c = lerp(l.xxx, c, _YgDiger.x);
+            float golge = 1.0 - smoothstep(0.0, 0.45, l);
+            c = lerp(c, c * (_YgGolge.rgb * 2.0), golge * _YgGolge.a);
+            float parlak = smoothstep(0.55, 1.0, l);
+            c = lerp(c, 1.0 - (1.0 - c) * (1.0 - _YgParlak.rgb * 0.5), parlak * _YgParlak.a);
+
+            // Kâğıt / tuval dokusu: ince tane + geniş leke (ekran uzayında sabit, titreşmez)
+            float2 px = uv * _YgTexel.zw;
+            float tane = Hash(floor(px)) - 0.5;
+            float leke = Gurultu(px / 90.0) * 0.6 + Gurultu(px / 23.0) * 0.4 - 0.5;
+            c *= 1.0 + (tane * 0.5 + leke) * _YgDiger.y;
+
+            // Vinyet
+            float2 v = uv - 0.5;
+            c *= 1.0 - dot(v, v) * _YgDiger.z * 1.6;
+            return half4(saturate(c), 1);
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "BoyaYuksek"
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag(Varyings i) : SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); return Kuwahara(i.texcoord, 3); }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "BoyaHizli"
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag(Varyings i) : SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); return Kuwahara(i.texcoord, 2); }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Bitiris"
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            half4 Frag(Varyings i) : SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); return Bitir(i.texcoord); }
+            ENDHLSL
+        }
+    }
+}
