@@ -383,7 +383,8 @@ namespace KuryeTycoon
                         for (int i = 0; i < KeBuharAdet; i++)
                         {
                             var b = U.Gecirgen(ksTuval, "ke-buhar");
-                            b.style.backgroundImage = new StyleBackground(AnaMenuGaraj.Pus);
+                            // toon: yumuşak leke yerine düz daire (KurulumToon.uss .ke-buhar; satır içi resim USS'i ezerdi)
+                            if (!ksToon) b.style.backgroundImage = new StyleBackground(AnaMenuGaraj.Pus);
                             d.buhar.Add(b);
                         }
                     }
@@ -408,11 +409,13 @@ namespace KuryeTycoon
             {
                 if (d.e.tur == "secim") continue;   // tıklanmaz: sıcak noktası yok
                 var dd = d;
-                var s = U.El(ksTuval, "ke-sicak");
+                // toon: sıcak noktalar tuvalin dışındaki kapta (aynı yer ve boy): fırça filtresi ipucu yazısını bozmasın
+                var s = U.El(ksSicakKap ?? ksTuval, "ke-sicak");
                 KsYuzdeYer(s, d.e.x0, d.e.y0, d.e.x1, d.e.y1);
                 s.style.cursor = new StyleCursor(imlec);
                 var par = U.Gecirgen(s, "ke-parilti");
-                par.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+                // toon: yumuşak parıltı yerine düz sarı çerçeve (KurulumToon.uss .ke-parilti)
+                if (!ksToon) par.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
                 U.Yazi(s, KeIpucu(d.e.kod), "ke-ipucu");
                 s.RegisterCallback<PointerEnterEvent>(_ => { dd.sicak.AddToClassList("ust"); KeYukle(dd); });
                 s.RegisterCallback<PointerLeaveEvent>(_ => dd.sicak.RemoveFromClassList("ust"));
@@ -483,7 +486,7 @@ namespace KuryeTycoon
             d.kareIki = new Texture2D[n];
             for (int i = 0; i < n; i++)
             {
-                string ad = "UI/Kurulum/e_" + d.e.kod + "_" + (i + 1);
+                string ad = KurulumSahneGorselleri.Onek + "e_" + d.e.kod + "_" + (i + 1);   // toon render varsa UI/KurulumToon/
                 d.kare[i] = Resources.Load<Texture2D>(ad);
                 if (d.e.ana) d.kareAna[i] = Resources.Load<Texture2D>(ad + "_ana");
                 if (d.e.ikincil) d.kareIki[i] = Resources.Load<Texture2D>(ad + "_ikincil");

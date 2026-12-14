@@ -251,6 +251,20 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Kurulum sahnesinin TOON denemesi (düz renkli, dört sert ışık kademesi, lacivert-mor gölgeler; ana menü garajının
+        /// toon'uyla aynı yöntem): aynı betik, aynı sahne, KURYE_KURULUM_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/KurulumToon/ (dosya adları aynı: sahne.png, katman_ana / katman_ikincil.png, e_&lt;kod&gt;_&lt;k&gt;*.png yamaları,
+        /// yerlesim.json); orijinal render'a (Resources/UI/Kurulum/) dokunmaz. Oyunda toon açıkken (Kurye Tycoon > Deneme: Fırça
+        /// efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) kurulum ekranı bu klasörü gösterir, klasör boşsa orijinali
+        /// (KurulumSahneGorselleri). Toz hacmi olmadığı için orijinalden kısa sürer ama her kare iki çizimdir (renk + ışık).
+        /// Ayar: ~/FoxCourier/hud_icons_final/kurulum_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesini üret (toon deneme)")]
+        static void KurulumSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_STIL", "toon" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
         /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
         /// vurgu_dil / _sehir / _ses / _ekran / _grafik / _klavye.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
