@@ -2135,31 +2135,48 @@ def bulanik_yaz(sahne, hedef):
 #     renginde, sirket rengine boyanan gri parcalar haric). Kademe sinirlari keskin: isik cizimi bulaniklastirilmaz.
 #   - Isik yayanlar isik ciziminde kameraya MACENTA gorunur (beyaz yerine): patlamis beyaz yuzeyden ayirt edilir, kademe rengi
 #     (gecenin soguk tonu) onlara uygulanmaz: pencere, LED ve ekranlar kendi parlak renginde kalir.
+# TUR 3 (ayrinti; "kaliteden odun verme"):
+#   - Isik DORT kademe (koyu, ara, orta, aydinlik; toon_yuzde uc yuzdelik): kutunun ustu / yani, kepenk dilimleri, mont dikisleri
+#     gibi yuzey yonu farklari ayri kademeye duser. Gece ailesi uc kademede kalir (kendi iki yuzdeligi; gorunumu ayni).
+#   - Temel rengi dugum agacina bagli BUTUN malzemeler (siva, beton, karton, ahsap, metal, kumas, kagit, tabela...) renk ciziminde
+#     kendi desenleriyle cizilir (leke, soyulmus boya, catlak, damar, kir; kose kiri icin AO dugumu de calisir), parlakligi
+#     toon_desen_kademe kademeye indirilmis halde (renk tonu korunur: parlaklik yuvarlanir, renk ayni oranla carpilir). Duz
+#     kalmasi istenen malzeme: toon_duz (ad on eki). Kumesiz, dugumle: desenler goruntu dokusu degil.
+#   - Temas golgesi: isik cizimindeki mat beyaz, AO dugumuyle kose ve nesne altlarinda koyulasir (toon_ao, toon_ao_mesafe):
+#     nesneler zemine / rafa oturur. Saydam (cam) nesneler toon'da hic cizilmez (AO isinlarini kesmesinler).
+#   - Isik cizimi esiklemeden once ~2 piksel bulaniklastirilir: SONUC bulanmaz (esik sonradan uygulanir, sinir yine keskin),
+#     yalniz kademe sinirlarindaki benek / kum gider ve ince parcalar (kablo, vida, yazi) arkalarindaki yuzeyin kademesini alir.
+#   - Gunduz daha az mavi: lavanta kaymasi yariya, sicak renklerde (R > B) dorte bire; golge kademeleri biraz daha notr.
 AYAR_TOON = dict(
-    toon_golge=(0.30, 0.33, 0.62),      # koyu golge kademesi: temel renk x bu (lacivert-mor)
-    toon_orta=(0.68, 0.70, 0.94),       # orta kademe
-    toon_acik=(1.07, 1.04, 1.05),       # aydinlik kademe (temel rengin kendisi; hafif parlak ve sicak-lavanta)
-    toon_gri=(0.0, 0.0),                # koyu ve orta kademede temel rengin griye cekilme payi (gece: renkler laciverte gomulur)
-    toon_yuzde=(30.0, 62.0),            # esikler: taban karenin isik parlakliginin bu yuzdelikleri (alttaki %30 koyu golge, ustteki %38 aydinlik)
-    toon_esik=None,                     # elle esik (isik cizimindeki parlaklik, 0-1): [koyu/orta siniri, orta/aydinlik siniri]
+    toon_golge=(0.33, 0.34, 0.58),      # koyu golge kademesi: temel renk x bu (lacivert-mor)
+    toon_ara=(0.53, 0.53, 0.75),        # ara kademe (dort kademede koyu ile orta arasi; verilmezse ikisinin ortasi)
+    toon_orta=(0.77, 0.76, 0.92),       # orta kademe
+    toon_acik=(1.08, 1.05, 1.02),       # aydinlik kademe (temel rengin kendisi; hafif parlak ve sicak)
+    toon_gri=(0.0, 0.0, 0.0),           # aydinlik disindaki kademelerde (koyudan aciga) temel rengin griye cekilme payi (gece: laciverte gomulur)
+    toon_yuzde=(20.0, 42.0, 66.0),      # esikler: taban karenin isik parlakliginin yuzdelikleri. UC deger = dort kademe (koyu %20, ara %22,
+                                        # orta %24, aydinlik %34); IKI deger = uc kademe (koyu, orta, aydinlik)
+    toon_esik=None,                     # elle esik (isik cizimindeki parlaklik, 0-1): kademe sinirlari, kucukten buyuge (2 ya da 3 deger)
     toon_gecis=0.004,                   # kademe sinirinin yari genisligi (parlaklik birimi; kucuk = keskin sinir)
     toon_doygunluk=1.42,                # temel renklerin doygunlugu (1 = aynen)
     toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
     toon_isik_renk=0.2,                 # aydinlik kademede isigin renginin (sicak gunes, serin gok) payi (0 = tamamen duz)
     toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (AYAR pozlama'ya eklenir; yalniz elle esik verildiyse onemli)
-    toon_isik_bulanik=0.0,              # isik cizimine esiklemeden once kutu bulanikligi (piksel, 1920 genislikte); 0 = yok (keskin)
+    toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte): sinir yine keskin
+                                        # (esik sonra uygulanir), kademe sinirindaki benek gider; 0 = yok
+    toon_ao=0.65,                       # temas golgesi: isik cizimindeki mat beyazin kose / nesne altinda koyulasma payi (0 = kapali)
+    toon_ao_mesafe=0.22,                # ... AO isinlarinin boyu (m)
     toon_beyaz=0.6,                     # isik cizimindeki mat beyazin yansitmasi (sekme isigi miktari)
     toon_emisyon=1.0,                   # isik yayan malzemelerin cevreye verdigi isik carpani
     toon_dolgu=0.35,                    # dolgu isiklarinin (Am_dolgu, Am_bis_dolgu, Am_mont_dolgu) guc carpani
     toon_isik_boy=0.35,                 # nokta / spot isiklarin yumusaklik boyu carpani; gunes acisi en cok 0.6 derece
     toon_floresan=0.5,                  # floresanin isik gucu carpani (arayuz orijinalde yanik / sonuk yamayi yari yariya karistirir)
-    toon_ornek_renk=24,                 # renk ciziminin ornek sayisi (yalniz kenar yumusatma)
+    toon_ornek_renk=48,                 # renk ciziminin ornek sayisi (kenar yumusatma; desenlerdeki AO kiri kumlanmasin)
     toon_alfa_esik=0.3,                 # alfa dokulu lekeler (yag, su): bu degerin ustu DUZ opak, alti yok
-    toon_lavanta=0.80,                  # notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali)
+    toon_lavanta=0.40,                  # notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali)
     toon_lavanta_renk=(0.80, 0.84, 1.18),   # ... carpilan renk (goruntu degeri)
-    toon_desenli=("Ks_harita", "Ks_foto", "Ks_yazili_kagit", "Am_takvim_foto", "Ks_mtb_grafik", "Am_delikli_pano", "Am_kaldirim"),
-                                        # deseni korunan malzemeler (ad on eki); oburleri tek duz renk
-    toon_desen_kademe=5,                # desenli malzemelerde kanal basina renk kademesi (kucuk = daha duz)
+    toon_desenli=None,                  # deseni korunan malzemeler (ad on ekleri); None = temel rengi dugume bagli HEPSI
+    toon_duz=(),                        # deseni olsa da tek duz renk kalacak malzemeler (ad on ekleri; or. ["Ks_beton"])
+    toon_desen_kademe=7,                # desenli malzemelerde parlaklik kademesi (kucuk = daha duz; renk tonu korunur)
     toon_varyant={},                    # varyant basina ek ayar (TOON_VARYANT'in ustune): {"gece": {"golge": [..], "yuzde": [..]}}
 )
 # Varyantlarin toon ayarlari (verilmeyen anahtar: gunduz varsayilani, AYAR toon_*). tam: butun kare yeniden cizilir (degilse
@@ -2174,10 +2191,10 @@ TOON_VARYANT = {
                         gri=(0.60, 0.35), taban=(0.018, 0.019, 0.052), doygunluk=1.15, isik_renk=0.0, dolgu=0.25),
     "kar_gece":    dict(tam=True, yuzde=(56.0, 85.0), golge=(0.10, 0.11, 0.24), orta=(0.27, 0.26, 0.52), acik=(0.82, 0.88, 1.0),
                         gri=(0.55, 0.30), taban=(0.020, 0.021, 0.060), doygunluk=1.20, isik_renk=0.0, dolgu=0.25),
-    "yagmur":      dict(tam=True, golge=(0.29, 0.33, 0.56), orta=(0.64, 0.69, 0.86), acik=(0.95, 0.98, 1.03),
-                        gri=(0.20, 0.10), doygunluk=1.15, isik_renk=0.1),
-    "kar":         dict(tam=True, golge=(0.31, 0.35, 0.60), orta=(0.68, 0.73, 0.92), acik=(1.0, 1.03, 1.08),
-                        gri=(0.15, 0.08), doygunluk=1.20, isik_renk=0.1),
+    "yagmur":      dict(tam=True, golge=(0.29, 0.33, 0.56), ara=(0.46, 0.50, 0.70), orta=(0.66, 0.70, 0.86), acik=(0.95, 0.98, 1.03),
+                        gri=(0.20, 0.15, 0.10), doygunluk=1.15, isik_renk=0.1),
+    "kar":         dict(tam=True, golge=(0.31, 0.35, 0.60), ara=(0.49, 0.53, 0.75), orta=(0.70, 0.74, 0.92), acik=(1.0, 1.03, 1.08),
+                        gri=(0.15, 0.12, 0.08), doygunluk=1.20, isik_renk=0.1),
 }
 TOON_DURUM = {}      # 'cift': malzeme adi -> (renk malzemesi, isik malzemesi); 'isikli': guc eslemesi; 'esik': (t1, t2); ortak malzemeler
 TOON_PARLAKLIK = (0.2126, 0.7152, 0.0722)
@@ -2376,7 +2393,9 @@ def _toon_incele(mat):
         renk = _toon_soket_rengi(temel) or dc
     oz['renk'] = tuple(max(0.0, min(1.0, float(x))) for x in renk)
     # desenli (harita, fotograf, yazili kagit...): temel rengin dugum agaci renk ciziminde kademelenerek kullanilir
-    oz['desenli'] = bool(temel.is_linked and any(mat.name.startswith(a) for a in AYAR.get('toon_desenli', ())))
+    secili = AYAR.get('toon_desenli')
+    oz['desenli'] = bool(temel.is_linked and (secili is None or any(mat.name.startswith(a) for a in secili))
+                         and not any(mat.name.startswith(a) for a in (AYAR.get('toon_duz') or ())))
     # saydam: gecirgen cam ya da sabit dusuk alfa (saat cami, ampul cami, pano penceresi): toon'da gorunmez
     gec, alfa = _toon_gir(b, ("Transmission Weight", "Transmission")), _toon_gir(b, ("Alpha",))
     try:
@@ -2419,13 +2438,37 @@ def _toon_lavanta(c):
     en, ek = max(g), min(g)
     doy = (en - ek) / en if en > 1e-4 else 0.0
     w = k * max(0.0, min(1.0, 1.0 - doy / 0.45))
+    if g[0] > g[2] * 1.06:
+        w *= 0.25          # sicak renkler (bej siva, karton, ahsap): sicak kalsin
     lr = AYAR['toon_lavanta_renk']
     g = [max(0.0, min(1.0, x * (1.0 + w * (float(lr[i]) - 1.0)))) for i, x in enumerate(g)]
     return tuple(_toon_dogrusal(x) for x in g)
 
 
+def _toon_ao_renk(nt, k):
+    """Isik cizimindeki mat beyazin rengi: k, kose ve nesne altlarinda (AO dugumu) toon_ao kadar koyu. -> soket ya da None (AO yok)."""
+    g = float(AYAR.get('toon_ao', 0.0))
+    if g <= 1e-4:
+        return None
+    try:
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+        ao.inputs["Distance"].default_value = float(AYAR['toon_ao_mesafe'])
+        try:
+            ao.samples = 8
+        except Exception:
+            pass
+        r = nt.nodes.new("ShaderNodeMapRange")
+        for ad, v in (("From Min", 0.35), ("From Max", 0.95), ("To Min", k * (1.0 - g)), ("To Max", k)):
+            r.inputs[ad].default_value = v
+        nt.links.new(ao.outputs["AO"], r.inputs["Value"])
+        return r.outputs[0]
+    except Exception as e:
+        log("toon: AO dugumu kurulamadi (temas golgesi yok):", e)
+        return None
+
+
 def _toon_ortak(ad):
-    """Ortak malzemeler: 'beyaz' (isik cizimindeki mat beyaz), 'saydam' (iki cizimde de gorunmez)."""
+    """Ortak malzemeler: 'beyaz' (isik cizimindeki mat beyaz; kose ve nesne altlarinda AO ile koyulasir), 'saydam' (gorunmez)."""
     if ad in TOON_DURUM:
         return TOON_DURUM[ad]
     m, nt, cik = _toon_bos_mat("Toon_" + ad)
@@ -2435,6 +2478,9 @@ def _toon_ortak(ad):
         k = float(AYAR['toon_beyaz'])
         d = nt.nodes.new("ShaderNodeBsdfDiffuse")
         d.inputs["Color"].default_value = (k, k, k, 1.0)
+        ao = _toon_ao_renk(nt, k)
+        if ao is not None:
+            nt.links.new(ao, d.inputs["Color"])
     nt.links.new(d.outputs[0], cik.inputs["Surface"])
     TOON_DURUM[ad] = m
     return m
@@ -2466,23 +2512,22 @@ def _toon_renk_mat(mat, oz):
         nt.links.new(_toon_gir(b, _TOON_EM_RENK).links[0].from_socket, em.inputs["Color"])
     elif b is not None and desenli:
         try:
-            # deseni kademele: goruntu (gamma) uzayinda kanal basina en yakin kademeye yuvarla, sonra dogrusala don
+            # deseni kademele: parlaklik goruntu (gamma) uzayinda en yakin kademeye yuvarlanir, renk ayni oranla carpilir (ton
+            # korunur; kanal basina yuvarlama lekelerde renk kaymasi yapardi). En koyu kademe adimin yarisi (tam siyah yok).
             adim = 1.0 / max(1, int(AYAR['toon_desen_kademe']) - 1)
-            g1 = nt.nodes.new("ShaderNodeGamma")
-            g1.inputs["Gamma"].default_value = 1.0 / 2.2
-            nt.links.new(b.inputs["Base Color"].links[0].from_socket, g1.inputs["Color"])
-            ek = nt.nodes.new("ShaderNodeVectorMath")
-            ek.operation = 'ADD'
-            nt.links.new(g1.outputs[0], ek.inputs[0])
-            ek.inputs[1].default_value = (adim * 0.5, adim * 0.5, adim * 0.5)
-            sn = nt.nodes.new("ShaderNodeVectorMath")
-            sn.operation = 'SNAP'
-            nt.links.new(ek.outputs[0], sn.inputs[0])
-            sn.inputs[1].default_value = (adim, adim, adim)
-            g2 = nt.nodes.new("ShaderNodeGamma")
-            g2.inputs["Gamma"].default_value = 2.2
-            nt.links.new(sn.outputs[0], g2.inputs["Color"])
-            nt.links.new(g2.outputs[0], em.inputs["Color"])
+            kay = b.inputs["Base Color"].links[0].from_socket
+            bw = nt.nodes.new("ShaderNodeRGBToBW")
+            nt.links.new(kay, bw.inputs[0])
+            lg = _islem(nt, 'POWER', _islem(nt, 'MAXIMUM', bw.outputs[0], 1e-4), 1.0 / 2.2)
+            q = _islem(nt, 'MAXIMUM', _islem(nt, 'SNAP', _islem(nt, 'ADD', lg, adim * 0.5), adim), adim * 0.5)
+            f = _islem(nt, 'POWER', _islem(nt, 'DIVIDE', q, lg), 2.2)
+            son_renk = _karistir(nt, 1.0, kay, f, 'MULTIPLY')
+            if mat.name not in TOON_DURUM.get('boyanir', ()):
+                lv = _toon_lavanta(oz['renk'])
+                oran = tuple(lv[i] / max(1e-4, oz['renk'][i]) for i in range(3))
+                if any(abs(x - 1.0) > 1e-3 for x in oran):
+                    son_renk = _karistir(nt, 1.0, son_renk, oran, 'MULTIPLY')
+            nt.links.new(son_renk, em.inputs["Color"])
         except Exception as e:
             log("toon: desen kademelenemedi (duz renk):", mat.name, e)
     son = em.outputs[0]
@@ -2624,28 +2669,34 @@ def _toon_esik_yolu():
 
 
 def _toon_esik_bul(isik, np, yuzde=None):
-    """Kademe esikleri (isik cizimindeki parlaklik): cfg'deki toon_esik ya da bu karenin yuzdelikleri (yuzde; None: toon_yuzde).
-    Isik yayanlarin macenta isareti parlakligi dusuk bir renk: piksel sayilari az, yuzdeligi kaydirmaz."""
+    """Kademe esikleri (isik cizimindeki parlaklik; kucukten buyuge, 2 ya da 3 deger): cfg'deki toon_esik ya da bu karenin
+    yuzdelikleri (yuzde; None: toon_yuzde). Isik yayanlarin macenta isareti az piksel: yuzdeligi kaydirmaz."""
     e = AYAR.get('toon_esik')
     if e and yuzde is None:
-        t1, t2 = float(e[0]), float(e[1])
+        t = [float(x) for x in e]
     else:
         l = _toon_parlaklik(isik, np)
         y = yuzde if yuzde is not None else AYAR['toon_yuzde']
-        t1, t2 = float(np.percentile(l, float(y[0]))), float(np.percentile(l, float(y[1])))
-        # uclar: cok karanlik / cok patlamis karede de uc kademe kalsin (tam beyaz piksel her zaman aydinlik)
-        t2 = max(0.08, min(0.90, t2))
-        t1 = max(0.03, min(t2 - 0.05, t1))
-    return (t1, min(max(t2, t1 + 0.01), 0.999))
+        t = [float(np.percentile(l, float(x))) for x in y]
+        # uclar: cok karanlik / cok patlamis karede de butun kademeler kalsin (tam beyaz piksel her zaman aydinlik)
+        n = len(t)
+        t[-1] = max(0.04 * n, min(0.90, t[-1]))
+        for i in range(n - 2, -1, -1):
+            t[i] = min(t[i], t[i + 1] - 0.03)
+        t[0] = max(0.03, t[0])
+    for i in range(1, len(t)):
+        t[i] = max(t[i], t[i - 1] + 0.01)
+    return tuple(min(0.999, x) for x in t)
 
 
 def toon_birlestir(renk, isik, px_x, np, tv=None, esik=None):
     """RENK x kademe(ISIK) -> (h, w, 4) opak dizi (goruntu degerleri). tv: varyantin toon ayarlari (toon_varyant; None: gunduz
-    varsayilani). esik: (t1, t2); None: TOON_DURUM['esik'] (tabanin esikleri)."""
+    varsayilani). esik: kademe sinirlari (2 deger: koyu / orta / aydinlik; 3 deger: koyu / ara / orta / aydinlik); None:
+    TOON_DURUM['esik'] (tabanin esikleri)."""
     def ayar(ad):
         if tv is not None and tv.get(ad) is not None:
             return tv[ad]
-        return AYAR['toon_' + ad]
+        return AYAR.get('toon_' + ad)
     hh, ww = min(renk.shape[0], isik.shape[0]), min(renk.shape[1], isik.shape[1])
     a = renk[:hh, :ww, :3].astype(np.float32)
     ham = isik[:hh, :ww, :3].astype(np.float32)
@@ -2654,32 +2705,47 @@ def toon_birlestir(renk, isik, px_x, np, tv=None, esik=None):
     li = ham * (1.0 - m) + m
     r = int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0))
     if r >= 1:
-        li = _kutu_bulanik(li, r, np)
+        li = _kutu_bulanik(li, r, np)      # esikten once: sinir keskin kalir, benek gider
     l = np.maximum(_toon_parlaklik(li, np), m[:, :, 0])
-    t1, t2 = esik if esik is not None else TOON_DURUM['esik']
+    esikler = list(esik if esik is not None else TOON_DURUM['esik'])
     g = max(1e-4, float(AYAR['toon_gecis']))
 
-    def adim(t):
-        x = np.clip((l - (t - g)) / (2.0 * g), 0.0, 1.0)
-        return (x * x * (3.0 - 2.0 * x))[:, :, None]
-    w1, w2 = adim(t1), adim(t2)
-    w2 = np.minimum(w1, w2)
-    golge, orta, acik = (np.array([float(x) for x in ayar(k)[:3]], dtype=np.float32) for k in ('golge', 'orta', 'acik'))
+    def vek(v):
+        return np.array([float(x) for x in v[:3]], dtype=np.float32)
+    golge, orta, acik = vek(ayar('golge')), vek(ayar('orta')), vek(ayar('acik'))
+    if len(esikler) >= 3:
+        ara = vek(ayar('ara')) if (tv is None or tv.get('ara') is not None or tv.get('golge') is None) else (golge + orta) * 0.5
+        renkler = [golge, ara, orta, acik]
+        esikler = esikler[:3]
+    else:
+        renkler = [golge, orta, acik]
     k = float(ayar('isik_renk'))
     if k > 1e-4:
         # isigin rengi (sicak gunes / lamba, serin gok): genis bulanik, yalniz aydinlik kademede ve kisik (yuzey duz kalsin)
         lb = _kutu_bulanik(li, max(2, int(round(0.012 * px_x))), np)
         kro = np.clip(lb / np.maximum(_toon_parlaklik(lb, np), 1e-3)[:, :, None], 0.75, 1.25)
-        acik = acik * (1.0 + k * (kro - 1.0))
+        renkler[-1] = renkler[-1] * (1.0 + k * (kro - 1.0))
     gri = a.mean(axis=2, keepdims=True)
     a = np.clip(gri + (a - gri) * float(ayar('doygunluk')), 0.0, 1.0)
     gri = a.mean(axis=2, keepdims=True)
-    kg = ayar('gri')
-    a_g = a + (gri - a) * float(kg[0])
-    a_o = a + (gri - a) * float(kg[1])
-    s = a_g * golge * (1.0 - w1) + a_o * orta * (w1 - w2) + a * acik * w2
+    kg = [float(x) for x in ayar('gri')]
+    # uc kademede gri = (koyu, orta); dort kademede (koyu, ara, orta); eksik deger 0
+    s = np.zeros_like(a)
+    onceki = None
+    for i, c in enumerate(renkler):
+        if i < len(esikler):
+            x = np.clip((l - (esikler[i] - g)) / (2.0 * g), 0.0, 1.0)
+            w = (x * x * (3.0 - 2.0 * x))[:, :, None]
+            if onceki is not None:
+                w = np.minimum(onceki, w)
+        else:
+            w = 0.0
+        pay = (1.0 if onceki is None else onceki) - w          # bu kademenin payi
+        kgi = kg[i] if (i < len(kg) and i < len(renkler) - 1) else 0.0
+        s = s + (a + (gri - a) * kgi) * c * pay
+        onceki = w
     s = np.clip(s, 0.0, 1.0)
-    tb = np.array([float(x) for x in ayar('taban')[:3]], dtype=np.float32)
+    tb = vek(ayar('taban'))
     s = s + (1.0 - s) * tb
     s = s * (1.0 - m) + a * m          # isik yayanlar: kendi renkleri (parlak; gece tonu ve taban uygulanmaz)
     cik = np.ones((hh, ww, 4), dtype=np.float32)
@@ -2762,7 +2828,7 @@ def toon_ciz(yol, px_x, px_y, ornek, sinir=None, tv=None):
                     fh.write("\n")
             except Exception as e:
                 log("toon: esikler yazilamadi:", e)
-        log("toon esikleri (koyu/orta, orta/aydinlik):", TOON_DURUM['esik'])
+        log("toon esikleri (kademe sinirlari, koyudan aciga):", TOON_DURUM['esik'])
     esik = None
     if tv is not None and tv.get('yuzde') is not None:
         if sinir is None:
@@ -2917,12 +2983,24 @@ def toon_hazirla(yukle=False):
     for m in [DIS.get('vitrin')] + list(DIS.get('neon', [])) + [FLORESAN.get('yanik'), FLORESAN.get('sonuk')]:
         if m is not None:
             toon_cift(m)
+    # butun malzemesi saydam olan nesneler (saat cami, ampul cami, pano penceresi) hic cizilmez: gorunmezlerdi ama AO isinlarini
+    # keserlerdi (arkalarindaki kadran / sigortalar kararirdi)
+    sy, gizlenen = TOON_DURUM.get('saydam'), 0
+    if sy is not None:
+        for o in SC.objects:
+            me = getattr(o, 'data', None)
+            if me is None or not hasattr(me, 'materials') or len(me.materials) == 0:
+                continue
+            if all(m is not None and toon_cift(m)[0] is sy for m in me.materials):
+                o.hide_render = True
+                gizlenen += 1
+        log("toon: %d saydam nesne gizlendi" % gizlenen)
     log("toon malzemeleri: %d yuva, %d malzeme, %d isik yayan" % (n, len(TOON_DURUM.get('cift', {})), len(TOON_DURUM.get('isikli', []))))
     if yukle and not AYAR.get('toon_esik'):
         try:
             with open(_toon_esik_yolu(), "r", encoding="utf-8") as fh:
                 e = json.load(fh)["esik"]
-            TOON_DURUM['esik'] = (float(e[0]), float(e[1]))
+            TOON_DURUM['esik'] = tuple(float(x) for x in e)
             log("toon esikleri (diskten):", TOON_DURUM['esik'])
         except Exception as e:
             log("UYARI toon: %s okunamadi; esikler ilk yamadan bulunacak (tabanla tutmayabilir)" % _toon_esik_yolu(), e)
