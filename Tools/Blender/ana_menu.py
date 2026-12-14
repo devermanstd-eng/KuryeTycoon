@@ -356,15 +356,15 @@ def logo_ciz():
     canta(ck)
 
 
-def logo_kamera(cam, cd):
-    """Dik (ortografik) kamera, hafif sag ustten: harflerin kalinligi ve golge katmani gorunur. Kare nesnelere gore kirpilir."""
+def logo_kamera(cam, cd, pay=0.18, adim=500):
+    """Dik (ortografik) kamera, hafif sag ustten: harflerin kalinligi ve golge katmani gorunur. Kare nesnelere gore kirpilir.
+    pay: kenar boslugu (satir birimi); adim: nesne basina olculen en cok nokta (temali logo: kucuk pay, sik olcum)."""
     yon = Vector((-0.10, 1.0, -0.14)).normalized()    # kameranin baktigi yon (kamera onde, hafif sagda ve yukarida)
     sag = yon.cross(Vector((0, 0, 1))).normalized()
     yuk = sag.cross(yon).normalized()
-    pts = noktalar(list(OBJS), 500)
+    pts = noktalar(list(OBJS), adim)
     xs = [p.dot(sag) for p in pts]
     ys = [p.dot(yuk) for p in pts]
-    pay = 0.18
     x0, x1, y0, y1 = min(xs) - pay, max(xs) + pay, min(ys) - pay, max(ys) + pay
     gen, yuks = x1 - x0, y1 - y0
     merkez = sag * ((x0 + x1) / 2) + yuk * ((y0 + y1) / 2)
@@ -400,7 +400,9 @@ def logo_kamera(cam, cd):
 LOGO_TEMA = os.environ.get("KURYE_LOGO", "").strip().lower() == "tema"
 AYAR_TEMA = dict(
     tema_aralik=0.07,                   # harfler arasi gorunen bosluk (satir birimi; murekkep kenar aradaki boslugu kapatir)
-    tema_susler=True,                   # zil, siparis fisi ve teslimat cantasi (False: yalniz harfler)
+    tema_susler=False,                  # zil, siparis fisi ve teslimat cantasi (u248: kapali, yalniz "ORDER PLEASE!" yazisi)
+    tema_pay=0.06,                      # kadrajin kenar payi (satir birimi); cizimden sonra saydam kenar ayrica kirpilir
+    tema_kirp_pay=4,                    # saydam kenar kirpildiktan sonra birakilan bosluk (piksel; kenar yumusatmasi kesilmesin)
     toon_ornek=64,                      # toon cizimlerinin ornek sayisi
     toon_gunes=1.5,                     # isik cizimindeki gunesin gucu (kademe esikleri on yuzun parlakligina gore: mutlak deger onemsiz)
     toon_gunes_yon=(0.45, 0.80, -0.55),  # isigin gittigi yon: sol ust onden (x saga, y kameradan uzaga, z yukari)
@@ -1132,16 +1134,46 @@ def tema_ana(cam, cd, bg):
         bg.inputs[1].default_value = 0.35
     logo_tema_ciz()
     isiklar = logo_isiklari()
-    px, py = logo_kamera(cam, cd)
-    ciz(os.path.join(CIKTI, "logo_tema.png"), px, py, int(AYAR['ornek_logo']))
+    px, py = logo_kamera(cam, cd, float(AYAR['tema_pay']), 5000)
+    y_normal = os.path.join(CIKTI, "logo_tema.png")
+    ciz(y_normal, px, py, int(AYAR['ornek_logo']))
     log("ok logo tema %d nesne %.1fs" % (len(OBJS), time.time() - t1))
     toon_klasor = os.path.join(_kok, "Resources", "UI", "AnaMenuToon") if _kok else OUT_DIR
     os.makedirs(toon_klasor, exist_ok=True)
+    y_toon = os.path.join(toon_klasor, "logo.png")
     try:
-        logo_tema_toon(isiklar, bg, px, py, os.path.join(toon_klasor, "logo.png"))
+        logo_tema_toon(isiklar, bg, px, py, y_toon)
         log("ok logo tema toon %.1fs" % (time.time() - t1))
     except Exception:
         log("HATA logo tema toon\n" + traceback.format_exc())
+        y_toon = None
+    try:
+        _tema_kirp([y for y in (y_normal, y_toon) if y and os.path.exists(y)])
+    except Exception:
+        log("HATA logo tema kirpma (kirpilmadan kaldi)\n" + traceback.format_exc())
+
+
+def _tema_kirp(yollar):
+    """u248: logolari saydam kenarlarindan ayni dikdortgenle kirpar (iki dosyanin alfa kutularinin birlesimi + tema_kirp_pay):
+    logo bosluksuz ve ortali, normal ile toon ayni boyda kalir."""
+    import numpy as np
+    if not yollar:
+        return
+    diziler = [_png_oku4(y, np) for y in yollar]
+    h, w = min(d.shape[0] for d in diziler), min(d.shape[1] for d in diziler)
+    dolu = np.zeros((h, w), dtype=bool)
+    for d in diziler:
+        dolu |= d[:h, :w, 3] > (1.5 / 255.0)
+    sat, sut = np.where(dolu.any(axis=1))[0], np.where(dolu.any(axis=0))[0]
+    if len(sat) == 0 or len(sut) == 0:
+        log("UYARI logo tema: resim bos, kirpilmadi")
+        return
+    p = int(AYAR['tema_kirp_pay'])
+    y0, y1 = max(0, int(sat[0]) - p), min(h, int(sat[-1]) + 1 + p)
+    x0, x1 = max(0, int(sut[0]) - p), min(w, int(sut[-1]) + 1 + p)
+    for y, d in zip(yollar, diziler):
+        _png_yaz4(y, d[y0:y1, x0:x1], np)
+        log("logo tema kirpildi: %s %dx%d -> %dx%d" % (os.path.basename(y), w, h, x1 - x0, y1 - y0))
 
 
 # ------------------------------------------------------------------ (b) arka plan: aksamustu sokak
