@@ -26,6 +26,7 @@ Shader "KuryeTycoon/YeniGorunum"
         float4 _YgParlak;       // rgb parlak tonu, a güç
         float4 _YgMurekkep;     // rgb mürekkep rengi, a güç
         float4 _YgDiger;        // x doygunluk, y kâğıt dokusu, z vinyet, w mürekkep kalınlığı (piksel)
+        float4 _YgPalet;        // x palet uyumu, y koyu griyi laciverte çekme (yollar), z palet doygunluk tabanı
 
         half3 Ornek(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
 
@@ -81,6 +82,47 @@ Shader "KuryeTycoon/YeniGorunum"
             return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
         }
 
+        float3 RgbHsv(float3 c)
+        {
+            float4 K = float4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+            float4 p = lerp(float4(c.bg, K.wz), float4(c.gb, K.xy), step(c.b, c.g));
+            float4 q = lerp(float4(p.xyw, c.r), float4(c.r, p.yzx), step(p.x, c.r));
+            float d = q.x - min(q.w, q.y);
+            return float3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-5)), d / (q.x + 1e-5), q.x);
+        }
+
+        float3 HsvRgb(float3 c)
+        {
+            float3 p = abs(frac(c.xxx + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+            return c.z * lerp(float3(1, 1, 1), saturate(p - 1.0), c.y);
+        }
+
+        // Paletin tonları (0–1): sarı, turuncu, mercan, pembe, mor, gece mavisi, gök mavisi, turkuaz, nane, çimen
+        static const float PaletTon[10] = { 0.125, 0.075, 0.02, 0.94, 0.74, 0.64, 0.57, 0.49, 0.42, 0.30 };
+
+        float3 PaleteCek(float3 c)
+        {
+            float3 h = RgbHsv(c);
+            float renkli = smoothstep(0.12, 0.35, h.y);              // griye dokunma
+            float enYakin = h.x, enAz = 1.0;
+            [unroll] for (int k = 0; k < 10; k++)
+            {
+                float d = abs(h.x - PaletTon[k]);
+                d = min(d, 1.0 - d);
+                if (d < enAz) { enAz = d; enYakin = PaletTon[k]; }
+            }
+            float hedef = enYakin;
+            if (abs(hedef - h.x) > 0.5) hedef += hedef < h.x ? 1.0 : -1.0;   // tonun çember üstündeki kısa yolu
+            float g = _YgPalet.x * renkli;
+            h.x = frac(lerp(h.x, hedef, g));
+            h.y = lerp(h.y, max(h.y, _YgPalet.z), g);
+            float3 r = HsvRgb(h);
+            // Koyu ve renksiz (asfalt, gölgedeki duvar): gece mavisine
+            float koyuGri = (1.0 - smoothstep(0.08, 0.25, h.y)) * (1.0 - smoothstep(0.15, 0.5, h.z));
+            r = lerp(r, r * float3(0.62, 0.66, 1.25) + float3(0.0, 0.0, 0.02), koyuGri * _YgPalet.y);
+            return r;
+        }
+
         half4 Bitir(float2 uv)
         {
             half3 c = Ornek(uv);
@@ -94,6 +136,9 @@ Shader "KuryeTycoon/YeniGorunum"
             float gy = (tl + 2 * tc + tr) - (bl + 2 * bc + br);
             float kenar = smoothstep(0.08, 0.35, sqrt(gx * gx + gy * gy));
             c = lerp(c, c * _YgMurekkep.rgb, kenar * _YgMurekkep.a);
+
+            // Palet: tonlar on renklik palete çekilir (Christmas XP / menüdeki gibi uyumlu renkler), asfalt gece mavisine
+            c = PaleteCek(c);
 
             // Renk: doygunluk, gölgeye serin ton, parlağa sıcak ton (çarpma / ekran karışımı)
             float l = Parlaklik(c);

@@ -60,6 +60,14 @@ namespace KuryeTycoon
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);
         [Range(0f, 1f)] public float parlakGucu = 0.22f;
 
+        [Header("Palet")]
+        [Tooltip("Renk tonlarını on renklik uyumlu palete çekme gücü (0 kapalı)")]
+        [Range(0f, 1f)] public float paletUyumu = 0.55f;
+        [Tooltip("Palete çekilen renklerin en düşük doygunluğu")]
+        [Range(0f, 1f)] public float paletDoygunluk = 0.5f;
+        [Tooltip("Koyu griyi (asfalt) gece mavisine çekme")]
+        [Range(0f, 1f)] public float yolLacivert = 0.6f;
+
         [Header("Kâğıt ve çerçeve")]
         [Range(0f, 0.25f)] public float kagitDokusu = 0.045f;
         [Range(0f, 1f)] public float vinyet = 0.2f;
@@ -82,6 +90,7 @@ namespace KuryeTycoon
         static readonly int ParlakId = Shader.PropertyToID("_YgParlak");
         static readonly int MurekkepId = Shader.PropertyToID("_YgMurekkep");
         static readonly int DigerId = Shader.PropertyToID("_YgDiger");
+        static readonly int PaletId = Shader.PropertyToID("_YgPalet");
 
         Material mat;
         Gecis gecis;
@@ -135,6 +144,7 @@ namespace KuryeTycoon
             mat.SetVector(GolgeId, new Vector4(golgeRengi.r, golgeRengi.g, golgeRengi.b, golgeGucu));
             mat.SetVector(ParlakId, new Vector4(parlakRengi.r, parlakRengi.g, parlakRengi.b, parlakGucu));
             mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep));
+            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert, paletDoygunluk, 0f));
             veri.scriptableRenderer.EnqueuePass(gecis);
         }
 
