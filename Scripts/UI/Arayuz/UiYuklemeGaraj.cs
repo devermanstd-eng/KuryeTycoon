@@ -130,6 +130,9 @@ namespace KuryeTycoon
                 Yerles();
             }
 
+            /// <summary>Sahnenin çizildiği tuval (toon turu: fırça filtresi buna takılır; yazı ve çubuk net kalır).</summary>
+            public VisualElement Tuval => tuval;
+
             /// <summary>Perde açıkken her kare: duvar saati gerçek saati gösterir (saniye değişince yazar).</summary>
             public void Canlandir()
             {
