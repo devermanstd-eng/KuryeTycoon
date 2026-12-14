@@ -64,7 +64,9 @@ namespace KuryeTycoon
         [Tooltip("Renk tonlarını on renklik uyumlu palete çekme gücü (0 kapalı)")]
         [Range(0f, 1f)] public float paletUyumu = 0.55f;
         [Tooltip("Palete çekilen renklerin en düşük doygunluğu")]
-        [Range(0f, 1f)] public float paletDoygunluk = 0.5f;
+        [Range(0f, 1f)] public float paletDoygunluk = 0.35f;
+        [Tooltip("Bunun üstündeki doygunluk yumuşakça bastırılır (akşamın turuncusu)")]
+        [Range(0.3f, 1f)] public float doygunlukTavani = 0.68f;
         [Tooltip("Koyu griyi (asfalt) gece mavisine çekme")]
         [Range(0f, 1f)] public float yolLacivert = 0.6f;
 
@@ -144,7 +146,7 @@ namespace KuryeTycoon
             mat.SetVector(GolgeId, new Vector4(golgeRengi.r, golgeRengi.g, golgeRengi.b, golgeGucu));
             mat.SetVector(ParlakId, new Vector4(parlakRengi.r, parlakRengi.g, parlakRengi.b, parlakGucu));
             mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep));
-            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert, paletDoygunluk, 0f));
+            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert, paletDoygunluk, doygunlukTavani));
             veri.scriptableRenderer.EnqueuePass(gecis);
         }
 

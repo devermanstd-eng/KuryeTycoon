@@ -26,7 +26,7 @@ Shader "KuryeTycoon/YeniGorunum"
         float4 _YgParlak;       // rgb parlak tonu, a güç
         float4 _YgMurekkep;     // rgb mürekkep rengi, a güç
         float4 _YgDiger;        // x doygunluk, y kâğıt dokusu, z vinyet, w mürekkep kalınlığı (piksel)
-        float4 _YgPalet;        // x palet uyumu, y koyu griyi laciverte çekme (yollar), z palet doygunluk tabanı
+        float4 _YgPalet;        // x palet uyumu, y koyu griyi laciverte çekme (yollar), z palet doygunluk tabanı, w doygunluk tavanı
 
         half3 Ornek(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
 
@@ -147,6 +147,12 @@ Shader "KuryeTycoon/YeniGorunum"
             c = lerp(c, c * (_YgGolge.rgb * 2.0), golge * _YgGolge.a);
             float parlak = smoothstep(0.55, 1.0, l);
             c = lerp(c, 1.0 - (1.0 - c) * (1.0 - _YgParlak.rgb * 0.5), parlak * _YgParlak.a);
+
+            // Doygunluk tavanı: akşam ışığında her şeyin turuncuya boğulmasını önler (yumuşak sınır)
+            float3 hsv = RgbHsv(saturate(c));
+            float tavan = _YgPalet.w;
+            hsv.y = hsv.y < tavan ? hsv.y : tavan + (1.0 - tavan) * (1.0 - exp(-(hsv.y - tavan) * 3.0)) * 0.35;
+            c = HsvRgb(hsv);
 
             // Kâğıt / tuval dokusu: ince tane + geniş leke (ekran uzayında sabit, titreşmez)
             float2 px = uv * _YgTexel.zw;
