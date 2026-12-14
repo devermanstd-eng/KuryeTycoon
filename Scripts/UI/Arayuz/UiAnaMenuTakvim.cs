@@ -27,7 +27,8 @@ namespace KuryeTycoon
     /// Garajdaki duvar takvimi: Kayıtlı oyunlar sahnesindeki takvimle (UiKayitlarYazi.cs > KyzTakvimCiz) aynı mantık, ama kamera
     /// duvara yan baktığı için sayfa resimde paralelkenardır: çizim sabit tasarım boyunda (AmgTakvimTasarimG px en) bir kutuya
     /// yapılır ve kutu sayfanın resimdeki paralelkenarına oturtulur (KsEgikYerles: dış döndür · orta ölçekle · iç döndür).
-    ///  • Üstte ayın resmi (Resources/UI/Takvim/ay_01 … ay_12.png; Tools/Takvim/takvim_aylari.py üretir; dosya yoksa render'daki
+    ///  • Üstte ayın resmi (Resources/UI/Takvim/ay_01 … ay_12.png: on iki illüstrasyonluk TEK SET, Kayıtlar sahnesindeki takvim
+    ///    de aynısını kullanır; Tools/Takvim/takvim_aylari.py üretir; dosya yoksa render'daki
     ///    soluk baskı görünür).
     ///  • Ay ve yıl (GameClock.MonthNameOf: dile göre), gün adları (dile göre), haftanın ilk günü dilin kültüründen (Türkçe ve
     ///    Avrupa dillerinde Pazartesi, İngilizce'de Pazar), ay 4–6 hafta satırı.

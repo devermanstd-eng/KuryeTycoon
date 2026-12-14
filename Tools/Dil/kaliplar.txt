@@ -5351,6 +5351,14 @@ Scripts/UI/Arayuz/UiKayitlarYazi.cs	Vergi beyanı
 Scripts/UI/Arayuz/UiKayitlarYazi.cs	Banka
 Scripts/UI/Arayuz/UiKayitlarYazi.cs	Faturalar {0}
 Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kurye sözleşmeleri
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Yakıt
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Pompa {0}
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kurşunsuz 95
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Teşekkürler!
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Teslimat fişi
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Sipariş no
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Kira makbuzu
+Scripts/UI/Arayuz/UiKayitlarYazi.cs	Garaj kirası
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	ödeme
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	fatura
 Scripts/UI/Arayuz/TakvimIsaretleri.cs	tatil

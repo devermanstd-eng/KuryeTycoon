@@ -462,6 +462,17 @@
     border-radius: 2px;
     letter-spacing: 0.6px;
 }
+/* basılı fiş (kasa / yakıt / teslimat / kira): satırlar koddan tek tek yerleşir (sol / sağ yaslı iki sütun), barkod çizgili doku */
+.kyz-kutu.kyz-fis { align-items: flex-start; justify-content: flex-start; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-fis-satir {
+    position: absolute;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.kyz-barkod {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
 /* klasör sırt etiketi: tek satır, ortalı */
 .gs-zemin.gs.kys-kok .kyz-yazi.kyz-etiket-yazi { white-space: nowrap; }
 /* takvim */

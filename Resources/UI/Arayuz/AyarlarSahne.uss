@@ -128,6 +128,20 @@
     background-color: rgb(246, 164, 58);
     color: rgb(36, 18, 6);
 }
+/* not ve uyarı satırları (Klavye: "yeni tuşa bas…", "atanamaz"): kâğıtta koyu kehribar / koyu kırmızı mürekkep */
+.gs.ays .ays-ayar .yz-metin.not-renk { color: rgb(146, 78, 10); }
+.gs.ays .ays-ayar .yz-metin.uyari-renk { color: rgb(168, 40, 24); }
+/* düğme (Klavye: "Varsayılan tuşlara dön"): kalem çerçeveli kutu */
+.gs.ays .ays-ayar Button.dg.yz-dugme {
+    align-self: flex-start;
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.62);
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: rgba(34, 28, 24, 0.94);
+}
+.gs.ays .ays-ayar Button.dg.yz-dugme:hover { background-color: rgba(44, 38, 34, 0.12); border-color: rgba(24, 20, 16, 0.95); color: rgb(20, 16, 12); }
+.gs.ays .ays-ayar Button.dg.yz-dugme:disabled { opacity: 0.45; }
 /* çipler (çözünürlük listesi): kalem çerçeveli küçük kutular; seçili fosforlu */
 .gs.ays .ays-ayar .yz-cipler > .yz-cip {
     border-width: 1.5px;
@@ -339,6 +353,15 @@
     height: 140%;
     rotate: 14deg;
     background-color: rgba(255, 255, 255, 0.28);
+}
+/* Klavye: tuşların arka ışığı (her tuş hücresine bir tane; yeri, boyu ve saydamlığı koddan) */
+.ayc-tus {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 2px;
+    background-color: rgb(126, 226, 255);
+    opacity: 0;
 }
 /* Grafik: objektifin çevresinden içeri daralan ince netleme halkası (boyu, yeri, ölçeği ve saydamlığı koddan) */
 .ayc-odak {

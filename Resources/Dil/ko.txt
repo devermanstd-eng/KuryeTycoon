@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	사운드
 Ekran	디스플레이
 Ekran modu	디스플레이 모드
+Klavye	키보드
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	동작의 키를 클릭한 다음 새 키를 누르세요. 그 키가 다른 동작에 쓰이고 있으면 둘이 서로 바뀝니다. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9, F10은 지정할 수 없습니다. 키 설정은 이 컴퓨터에 저장되며 모든 저장 파일에 적용됩니다.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	"{0}"의 새 키를 누르세요… (Esc: 취소)
+{0} tuşu atanamaz.	{0} 키는 지정할 수 없습니다.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. 이 키는 "{2}"에 쓰이고 있어서, 그쪽은 {3}(으)로 바뀌었습니다.
+Bütün tuşlar varsayılana döndü.	모든 키가 기본값으로 돌아갔습니다.
+Değiştirmek için tuşa tıkla.	바꾸려면 키를 클릭하세요.
+Varsayılan tuşlara dön	기본 키로 되돌리기
+Sabit tuşlar ve fare	고정 키와 마우스
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: 메뉴 / 뒤로 · F10: 사진 모드(인터페이스 숨김) · F9: 디버그 보고서 · Tab: 건물 안에서 시점 전환
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	마우스: 왼쪽 드래그 = 지도 이동 · 오른쪽 드래그 = 회전 · 휠 = 확대 / 축소 · 클릭 = 선택
+Duraklat / devam et	일시정지 / 계속
+Kamerayı sola kaydır	카메라 왼쪽으로
+Kamerayı sağa kaydır	카메라 오른쪽으로
+Kamerayı yukarı kaydır	카메라 위로
+Kamerayı aşağı kaydır	카메라 아래로
+Yakınlaş	확대
+Uzaklaş	축소
+Haritayı sola döndür	지도 왼쪽으로 회전
+Haritayı sağa döndür	지도 오른쪽으로 회전
+Kuzeye çevir	북쪽으로 맞추기
+Düz harita görünümü	평면 지도 보기
+Bütün haritayı göster	지도 전체 보기
+Harita katmanını değiştir	지도 레이어 전환
+Oyun hızı {0}×	게임 속도 {0}×
+Zaman	시간
+Kamera	카메라
+Boşluk	스페이스
 Çözünürlük (şu an {0} × {1})	해상도(현재 {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Unity 에디터에서는 디스플레이 모드와 해상도가 바뀌지 않아요. 빌드된 게임에서 적용돼요.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	UI 스타일(v2 경쾌함: 밝은 패널, 3D 아이콘 · 클래식: 어두움)
@@ -6839,6 +6868,14 @@ Vergi beyanı	세금 신고
 Banka	은행
 Faturalar {0}	청구서 {0}
 Kurye sözleşmeleri	라이더 계약서
+Yakıt	연료
+Pompa {0}	주유기 {0}
+Kurşunsuz 95	무연 95
+Teşekkürler!	감사합니다!
+Teslimat fişi	배달 전표
+Sipariş no	주문 번호
+Kira makbuzu	임대료 영수증
+Garaj kirası	차고 임대료
 Yeni rozet açılabilir	새 배지를 열 수 있습니다
 Fatura ödendi	청구서 결제 완료
 Tecrübe puanı kazandın	경험치를 얻었습니다

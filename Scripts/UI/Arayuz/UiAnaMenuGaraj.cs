@@ -101,6 +101,10 @@ namespace KuryeTycoon
         public string[] isikVaryantlar;
         /// <summary>Sahnenin kamerası (eski dosyada yok: varsayılan).</summary>
         public AmgKamera kamera;
+        /// <summary>Arayüzün canlı / çevirili yazdığı bölgeler (güç istasyonunun LCD'si, sayaç, tahta başlıkları; UiAnaMenuEsya.cs); eski dosyada yok (boş).</summary>
+        public AmgEkran[] ekranlar;
+        /// <summary>Küçük ışıkların odadaki yeri (akü, şarj aleti, güç istasyonu, çoklu priz, sayaç; UiAnaMenuCanli.cs); eski dosyada yok (boş: eski yerler).</summary>
+        public AmgIsikNokta[] isiklar;
 
         public static AnaMenuGarajYerlesim Yukle()
         {
@@ -117,6 +121,8 @@ namespace KuryeTycoon
             if (y.yazilar == null) y.yazilar = new KsYazi[0];
             if (y.isik == null) y.isik = new AmgAlan();
             if (y.isikVaryantlar == null) y.isikVaryantlar = new string[0];
+            if (y.ekranlar == null) y.ekranlar = new AmgEkran[0];
+            if (y.isiklar == null) y.isiklar = new AmgIsikNokta[0];
             if (y.kamera == null || y.kamera.tw < 0.01f) y.kamera = new AmgKamera();
             if (y.saat == null) y.saat = new AmgSaat();   // geçersiz (sıfır): ibre çizilmez
             if (y.takvim == null) y.takvim = new AmgTakvim();   // geçersiz (köşeler sıfır): takvim çizilmez
@@ -386,6 +392,7 @@ namespace KuryeTycoon
             // Duvar takvimi (gerçek tarih; UiAnaMenuTakvim.cs). Floresanın sönük yamasından SONRA: yamanın yumuşak sol kenarı takvim
             // sayfasının sağ şeridine biner (render'daki boş kâğıt), altında kalırsa son sütunların rakamları solar.
             amgTakvim = AmgTakvimKur(amgTuval, amgYer.takvim);
+            ameDurum = AmeKur(amgTuval, amgYer);   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (UiAnaMenuEsya.cs)
             amgFlParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "floresan");
             amgFlParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             AmgYuzdeGenis(amgFlParilti, amgYer.floresanTup, 1.35f, 9f);
@@ -438,6 +445,7 @@ namespace KuryeTycoon
             AmgTabelaYerles();
             AmgSaatYerles(amgSaat, dg, dy);
             AmgTakvimYerles(amgTakvim, dg, dy);
+            AmeYerles(ameDurum, dg, dy);
             AmcYerles();
         }
 
@@ -819,6 +827,7 @@ namespace KuryeTycoon
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
             AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
             AmgTakvimGunKontrol(amgTakvim);   // duvar takvimi: gün değiştiyse yeniden çizilir
+            AmeCanlandir(ameDurum, Time.unscaledTime);   // LCD yüzdesi, sayaç, tahta başlıkları (dil)
 
             float simdi = Time.unscaledTime;
             if (simdi >= amgDipSonraki)
@@ -876,6 +885,7 @@ namespace KuryeTycoon
             amgSonCanlandir = 0f;
             OrtamSesleri.AnaMenuHava(0f, 0f);
             AmcSifirla();
+            AmeSifirla();
         }
 
         // ------------------------------------------------------------------ gün dönemi (gerçek saat) ve hava (rastgele, oyunun hava türleri)

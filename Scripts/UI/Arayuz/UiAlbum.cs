@@ -236,7 +236,7 @@ namespace KuryeTycoon
         // odak görünümü (ödüle tıklayınca): uçan ödül, bulanık arka, ayrıntı paneli
         OdKart odOdak;                     // odaktaki ödül (null: odak yok)
         bool odOdakKapaniyor;
-        float odOdakBas, odOdakE, odOdakKapanE, odOdakSalinim;
+        float odOdakBas, odOdakE, odOdakKapanE, odOdakAciYazilan;
         int odOdakParlamaSayisi;
         Rect odOdakBaslangic, odOdakHedef, odOdakYazilan;
         VisualElement odOdakKok, odOdakArka, odOdakKarart, odOdakUcan, odOdakIc, odOdakGolge, odOdakDuvarResim, odOdakYakin, odOdakPanel;
@@ -275,8 +275,10 @@ namespace KuryeTycoon
             public Label ad, durum;
             public IVisualElementScheduledItem anim;
             public float animBas;
-            // canlılık (UiAlbumCanli.cs): çivinin çevresinde sallanma (başladığı an, yönlü güç, en son yazılan açı), boş izin nefesi
-            public float salinimBas = -99f, salinimGuc, aciYazilan, izYazilan = -1f;
+            // canlılık: çivinin çevresinde sallanma (UiAlbumSarkac.cs: sarkaç, stile en son yazılan açı), boş izin nefesi
+            public OdSarkac sarkac;
+            public float aciYazilan, izYazilan = -1f;
+            public bool civide;   // asılma animasyonunda çiviye oturdu (sallanmayı sarkaç devraldı)
         }
 
         class OdSayfa
@@ -563,6 +565,7 @@ namespace KuryeTycoon
                 var yv = OdulDuvariYerlesim.Bul(k.id);
                 if (yv == null) continue;
                 var o = new OdKart { k = k, yuva = yv };
+                o.sarkac = OdcSarkacKur(yv.tur, odKartlar.Count);
                 o.kutu = U.El(odDuvar, "od-yuva");
                 o.kutu.pickingMode = PickingMode.Position;
                 OdKonumla(o.kutu, yv.x, yv.y, yv.g, yv.h);
@@ -598,7 +601,7 @@ namespace KuryeTycoon
                 yaziKatmani.Add(alt);
 
                 var oo = o;
-                o.kutu.RegisterCallback<PointerEnterEvent>(_ => { OdBilgiGoster(oo); OdcDurt(oo, 1f); });   // asılı ödül hafifçe sallanır
+                o.kutu.RegisterCallback<PointerEnterEvent>(ev => { OdBilgiGoster(oo); OdcFareDegdi(oo, ev); });   // asılı ödül farenin geldiği yöne itilir
                 o.kutu.RegisterCallback<PointerLeaveEvent>(_ => { if (odUzerinde == oo) OdBilgiGizle(); });
                 // Tıklayınca odak görünümü: ödül öne gelir, ayrıntıları yazar (açılış sesi OdOdakAc'ta; genel tık sesi eklenmez)
                 o.kutu.RegisterCallback<ClickEvent>(ev =>
@@ -1082,6 +1085,7 @@ namespace KuryeTycoon
         {
             UstalikAlbumu.GorulduIsaretle(o.k.id);
             o.animBas = Time.unscaledTime;
+            o.civide = false;
             U.Goster(o.parilti, true);
             GameSounds.Play(Sfx.Damga);
             o.anim = o.kutu.schedule.Execute(() => OdAnimKare(o)).Every(16);
@@ -1093,7 +1097,7 @@ namespace KuryeTycoon
             float t = Time.unscaledTime - o.animBas;
             if (t >= OdAnimSon)
             {
-                o.asili.style.rotate = StyleKeyword.Null;
+                // dönmeye dokunulmaz: çiviye oturduğundan beri sarkaç yazıyor (UiAlbumSarkac.cs), durulana kadar sürer
                 o.asili.style.translate = StyleKeyword.Null;
                 o.asili.style.opacity = StyleKeyword.Null;
                 o.parilti.style.opacity = 0f;
@@ -1102,24 +1106,27 @@ namespace KuryeTycoon
                 o.anim = null;
                 return;
             }
-            float aci, dy, op;
+            float dy, op;
             if (t < OdAnimDus)
             {
                 // Yukarıdan iner, hafif yan yatmış; çiviye oturunca düzelir
                 float u = t / OdAnimDus;
                 dy = -48f * (1f - u) * (1f - u);
-                aci = -10f * (1f - u);
                 op = Mathf.Clamp01(u * 1.6f);
+                o.asili.style.rotate = new Rotate(new Angle(-10f * (1f - u), AngleUnit.Degree));
             }
             else
             {
-                // Sönümlü sallanma (çivinin etrafında)
-                float s = t - OdAnimDus;
-                aci = 12f * Mathf.Exp(-1.5f * s) * Mathf.Sin(2f * Mathf.PI * 1.15f * s);
+                // Çiviye oturdu: bundan sonra gerçek sarkaç gibi sallanıp durulur (dönmeyi OdcSarkacAdim yazar)
+                if (!o.civide)
+                {
+                    o.civide = true;
+                    o.asili.style.rotate = StyleKeyword.Null;
+                    OdcCiviyeOturdu(o);
+                }
                 dy = 0f;
                 op = 1f;
             }
-            o.asili.style.rotate = new Rotate(aci);
             o.asili.style.translate = new Translate(0, dy);
             o.asili.style.opacity = op;
             float p = t < 0.4f ? t / 0.4f : Mathf.Clamp01(1f - (t - 0.4f) / 2.4f);
@@ -1151,6 +1158,7 @@ namespace KuryeTycoon
             // Uçan ödül: hedef (ortadaki) boyunda; duvardaki yerine ölçek ve kaydırmayla oturur (köşesi sol üst)
             odOdakUcan = U.El(odOdakKok, "od-odak-ucan");   // tıklanır: ödülün üstüne tıklama arkaya geçip odağı kapatmasın
             odOdakUcan.style.transformOrigin = new TransformOrigin(Length.Percent(0f), Length.Percent(0f));
+            odOdakUcan.RegisterCallback<PointerMoveEvent>(OdOdakFareItti);   // fare üstünde gezince itilir (UiAlbumSarkac.cs)
             odOdakIc = U.Gecirgen(odOdakUcan, "od-odak-ic");   // salınım bunun üstünde (dönme noktası çivi)
             odOdakGolge = U.Gecirgen(odOdakIc, "od-odak-golge");
             OdResim(odOdakGolge, OdGolgeDoku());
@@ -1215,13 +1223,14 @@ namespace KuryeTycoon
                 U.Goster(odOdakParlamalar[i], pd != null);
                 if (pd != null) odOdakParlamaSayisi = i + 1;
             }
-            // Salınım: asılı olanlar (belge, madalya) çivinin etrafında, plaket ortasından çok az
+            // Salınım: asılı olanlar (belge, madalya) çivinin etrafında gerçek sarkaç gibi (UiAlbumSarkac.cs); plaket ortasından,
+            // yalnız durunca kısa bir titreme
             var yv = o.yuva;
             bool asili = yv.tur != "plaket";
             float civiY = asili && yv.h > 0f ? OdulDuvariYerlesim.Civi / yv.h * 100f : 50f;
             odOdakIc.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(civiY));
-            odOdakSalinim = asili ? 0.9f : 0.3f;
             odOdakIc.style.rotate = StyleKeyword.Null;
+            odOdakAciYazilan = 0f;
             odOdakIc.style.translate = StyleKeyword.Null;
 
             OdOdakDoldur(o);
@@ -1236,6 +1245,9 @@ namespace KuryeTycoon
                 odOdakArka.style.transformOrigin = new TransformOrigin(Length.Percent(b.center.x / pw * 100f), Length.Percent(b.center.y / ph * 100f));
             }
             o.kutu.style.opacity = 0f;   // duvardaki ödül uçarken yerinde görünmesin (kapanınca geri gelir)
+            // ortaya uçup durunca eylemsizlikle uçuş yönünde sallanır (uzaktan gelen daha çok)
+            float ucus = odPerde != null && odPerde.layout.width > 10f ? (odOdakHedef.center.x - odOdakBaslangic.center.x) / (odPerde.layout.width * 0.3f) : 0f;
+            OdOdakSarkacBaslat(o, ucus);
             OdOdakKare();
             StartCoroutine(OdOdakYakala(o));
             GameSounds.Play(Sfx.Ac);
@@ -1260,9 +1272,12 @@ namespace KuryeTycoon
         /// <summary>Odağı hemen bitirir (animasyonsuz): duvardaki ödül geri görünür, bulanık kopya silinir.</summary>
         void OdOdakBitir()
         {
+            var donen = odOdak;
             if (odOdak != null && odOdak.kutu != null) odOdak.kutu.style.opacity = StyleKeyword.Null;
             odOdak = null;
             odOdakKapaniyor = false;
+            // duvardaki yerine asıldı: geri uçuşun yönünde hafifçe sallanır
+            if (donen != null) OdcYerineAsildi(donen, Mathf.Sign(odOdakBaslangic.center.x - odOdakHedef.center.x));
             if (odOdakKok != null) U.Goster(odOdakKok, false);
             if (odOdakArka != null) odOdakArka.style.backgroundImage = StyleKeyword.Null;
             if (odOdakBulanik != null) { Destroy(odOdakBulanik); odOdakBulanik = null; }
@@ -1357,11 +1372,17 @@ namespace KuryeTycoon
             float pg = Mathf.Clamp01((e - 0.5f) / 0.5f);
             odOdakPanel.style.opacity = pg;
             odOdakPanel.style.translate = new Translate(new Length((1f - pg) * 28f), Length.Percent(-50f));
-            // Ortadayken: hafif salınım (asılıysa çivinin etrafında) ve aşağı-yukarı nefes
+            // Ortadayken: gerçek sarkaç (UiAlbumSarkac.cs): durunca uçuş yönünde sallanıp durulur, fare değince / esintide
+            // yeniden kıpırdar. Sürekli salınım ve aşağı-yukarı yüzme yok. Kapanırken açı uçuşla birlikte sıfıra iner.
             float tb = t - OdOdakAcSure;
             float bekle = odOdakKapaniyor ? 0f : Mathf.Clamp01(tb / 0.8f);
-            odOdakIc.style.rotate = new Rotate(bekle * odOdakSalinim * Mathf.Sin(tb * 1.3f));
-            odOdakIc.style.translate = new Translate(0f, bekle * h.height * 0.006f * Mathf.Sin(tb * 0.9f + 0.6f));
+            float sarkacAci = OdOdakSarkacAdim(Time.unscaledTime) * (odOdakKapaniyor ? Mathf.Clamp01(e / Mathf.Max(0.01f, odOdakKapanE)) : 1f);
+            if (Mathf.Abs(sarkacAci - odOdakAciYazilan) > 0.006f || (sarkacAci == 0f && odOdakAciYazilan != 0f))
+            {
+                odOdakAciYazilan = sarkacAci;
+                if (sarkacAci == 0f) odOdakIc.style.rotate = StyleKeyword.Null;
+                else odOdakIc.style.rotate = new Rotate(new Angle(sarkacAci, AngleUnit.Degree));
+            }
             // Parıltı: kareler sırayla yanıp söner, ışık ödülün üstünden geçiyormuş gibi
             int n = odOdakParlamaSayisi;
             if (n > 0)

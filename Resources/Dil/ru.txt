@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Звук
 Ekran	Экран
 Ekran modu	Режим экрана
+Klavye	Клавиатура
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Нажми на клавишу действия, затем нажми новую клавишу. Если клавиша уже занята другим действием, они поменяются местами. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 и F10 назначить нельзя. Клавиши сохраняются на этом компьютере и действуют во всех сохранениях.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Нажми новую клавишу для «{0}»… (Esc: отмена)
+{0} tuşu atanamaz.	Клавишу {0} назначить нельзя.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Эта клавиша была у «{2}»: теперь там {3}.
+Bütün tuşlar varsayılana döndü.	Все клавиши сброшены по умолчанию.
+Değiştirmek için tuşa tıkla.	Нажми на клавишу, чтобы изменить её.
+Varsayılan tuşlara dön	Сбросить клавиши по умолчанию
+Sabit tuşlar ve fare	Постоянные клавиши и мышь
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: меню / назад · F10: фоторежим (скрывает интерфейс) · F9: отчёт отладки · Tab: сменить вид внутри здания
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Мышь: тянуть левой кнопкой = двигать карту · тянуть правой = вращать · колесо = приблизить / отдалить · щелчок = выбрать
+Duraklat / devam et	Пауза / продолжить
+Kamerayı sola kaydır	Камера влево
+Kamerayı sağa kaydır	Камера вправо
+Kamerayı yukarı kaydır	Камера вверх
+Kamerayı aşağı kaydır	Камера вниз
+Yakınlaş	Приблизить
+Uzaklaş	Отдалить
+Haritayı sola döndür	Повернуть карту влево
+Haritayı sağa döndür	Повернуть карту вправо
+Kuzeye çevir	Повернуть на север
+Düz harita görünümü	Плоский вид карты
+Bütün haritayı göster	Показать всю карту
+Harita katmanını değiştir	Сменить слой карты
+Oyun hızı {0}×	Скорость игры {0}×
+Zaman	Время
+Kamera	Камера
+Boşluk	Пробел
 Çözünürlük (şu an {0} × {1})	Разрешение (сейчас {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	В Unity Editor режим экрана и разрешение не меняются; они применяются в собранной игре.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Стиль интерфейса (v2 Весёлый: светлые панели, 3D-значки · Классический: тёмный)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Налоговая декларация
 Banka	Банк
 Faturalar {0}	Счета {0}
 Kurye sözleşmeleri	Договоры курьеров
+Yakıt	Топливо
+Pompa {0}	Колонка {0}
+Kurşunsuz 95	АИ-95
+Teşekkürler!	Спасибо!
+Teslimat fişi	Квитанция о доставке
+Sipariş no	№ заказа
+Kira makbuzu	Квитанция об аренде
+Garaj kirası	Аренда гаража
 Yeni rozet açılabilir	Доступен новый значок
 Fatura ödendi	Счёт оплачен
 Tecrübe puanı kazandın	Получены очки опыта

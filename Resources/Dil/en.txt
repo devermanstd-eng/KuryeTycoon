@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Sound
 Ekran	Display
 Ekran modu	Display mode
+Klavye	Keyboard
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Click an action's key, then press the new key. If the key is already used by another action, the two swap. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 and F10 cannot be assigned. Key bindings are stored on this computer and apply to every save.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Press the new key for "{0}"… (Esc: cancel)
+{0} tuşu atanamaz.	The {0} key cannot be assigned.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. That key belonged to "{2}", which is now {3}.
+Bütün tuşlar varsayılana döndü.	All keys were reset to their defaults.
+Değiştirmek için tuşa tıkla.	Click a key to change it.
+Varsayılan tuşlara dön	Reset keys to default
+Sabit tuşlar ve fare	Fixed keys and mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / back · F10: photo mode (hides the interface) · F9: debug report · Tab: switch view inside a building
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: left-drag = pan the map · right-drag = rotate · wheel = zoom in / out · click = select
+Duraklat / devam et	Pause / resume
+Kamerayı sola kaydır	Pan camera left
+Kamerayı sağa kaydır	Pan camera right
+Kamerayı yukarı kaydır	Pan camera up
+Kamerayı aşağı kaydır	Pan camera down
+Yakınlaş	Zoom in
+Uzaklaş	Zoom out
+Haritayı sola döndür	Rotate map left
+Haritayı sağa döndür	Rotate map right
+Kuzeye çevir	Face north
+Düz harita görünümü	Flat map view
+Bütün haritayı göster	Show the whole map
+Harita katmanını değiştir	Cycle map overlay
+Oyun hızı {0}×	Game speed {0}×
+Zaman	Time
+Kamera	Camera
+Boşluk	Space
 Çözünürlük (şu an {0} × {1})	Resolution (currently {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	In the Unity Editor the display mode and resolution don't change; they apply in the built game.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Interface style (v2 Cheerful: light panels, 3D icons · Classic: dark)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Tax return
 Banka	Bank
 Faturalar {0}	Bills {0}
 Kurye sözleşmeleri	Courier contracts
+Yakıt	Fuel
+Pompa {0}	Pump {0}
+Kurşunsuz 95	Unleaded 95
+Teşekkürler!	Thank you!
+Teslimat fişi	Delivery slip
+Sipariş no	Order no.
+Kira makbuzu	Rent receipt
+Garaj kirası	Garage rent
 Yeni rozet açılabilir	A new badge can be unlocked
 Fatura ödendi	Bill paid
 Tecrübe puanı kazandın	You earned experience points

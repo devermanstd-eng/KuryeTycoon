@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Dźwięk
 Ekran	Ekran
 Ekran modu	Tryb wyświetlania
+Klavye	Klawiatura
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Kliknij klawisz akcji, a potem naciśnij nowy klawisz. Jeśli klawisz jest już używany przez inną akcję, obie zamienią się miejscami. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 i F10 nie można przypisać. Klawisze są zapisane na tym komputerze i działają we wszystkich zapisach.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Naciśnij nowy klawisz dla „{0}”… (Esc: anuluj)
+{0} tuşu atanamaz.	Klawisza {0} nie można przypisać.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Ten klawisz należał do „{2}”, które ma teraz {3}.
+Bütün tuşlar varsayılana döndü.	Wszystkie klawisze przywrócono do domyślnych.
+Değiştirmek için tuşa tıkla.	Kliknij klawisz, aby go zmienić.
+Varsayılan tuşlara dön	Przywróć domyślne klawisze
+Sabit tuşlar ve fare	Stałe klawisze i mysz
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / wstecz · F10: tryb foto (ukrywa interfejs) · F9: raport debugowania · Tab: zmiana widoku wewnątrz budynku
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mysz: przeciąganie lewym = przesuwanie mapy · przeciąganie prawym = obrót · kółko = przybliżanie / oddalanie · kliknięcie = wybór
+Duraklat / devam et	Pauza / wznów
+Kamerayı sola kaydır	Kamera w lewo
+Kamerayı sağa kaydır	Kamera w prawo
+Kamerayı yukarı kaydır	Kamera w górę
+Kamerayı aşağı kaydır	Kamera w dół
+Yakınlaş	Przybliż
+Uzaklaş	Oddal
+Haritayı sola döndür	Obróć mapę w lewo
+Haritayı sağa döndür	Obróć mapę w prawo
+Kuzeye çevir	Ustaw na północ
+Düz harita görünümü	Płaski widok mapy
+Bütün haritayı göster	Pokaż całą mapę
+Harita katmanını değiştir	Zmień warstwę mapy
+Oyun hızı {0}×	Prędkość gry {0}×
+Zaman	Czas
+Kamera	Kamera
+Boşluk	Spacja
 Çözünürlük (şu an {0} × {1})	Rozdzielczość (obecnie {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	W edytorze Unity tryb wyświetlania i rozdzielczość się nie zmieniają; działają w zbudowanej grze.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Styl interfejsu (v2 Wesoły: jasne panele, ikony 3D · Klasyczny: ciemny)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Zeznanie podatkowe
 Banka	Bank
 Faturalar {0}	Faktury {0}
 Kurye sözleşmeleri	Umowy kurierów
+Yakıt	Paliwo
+Pompa {0}	Dystrybutor {0}
+Kurşunsuz 95	Bezołowiowa 95
+Teşekkürler!	Dziękujemy!
+Teslimat fişi	Potwierdzenie dostawy
+Sipariş no	Nr zamówienia
+Kira makbuzu	Pokwitowanie czynszu
+Garaj kirası	Czynsz za garaż
 Yeni rozet açılabilir	Nowa odznaka do odblokowania
 Fatura ödendi	Faktura opłacona
 Tecrübe puanı kazandın	Zdobyto punkty doświadczenia

@@ -8,9 +8,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurulum sahnesinde tıklanabilir bir nesne (yerlesim.json > etkilesimler; Tools/Blender/kurulum_sahne.py yazar).
     /// x0..y1: sıcak nokta; kx0..ky1: karelerin (e_&lt;kod&gt;_&lt;k&gt;.png, varsa _ana / _ikincil) sahnedeki yeri (0–1).
-    /// tur: "dizi" (kareler oynar, tabana döner) | "anahtar" (tıkla: yama kalır; yine tıkla: kalkar. kare &gt; 1 ise kareler
+    /// tur: "dizi" (kareler oynar, tabana döner) | "cark" (döngüsel: kare + 1 eşit duruş tam tur eder; tıklayınca döner,
+    /// yavaşlayarak durur ve durduğu karede kalır: pedal) | "anahtar" (tıkla: yama kalır; yine tıkla: kalkar. kare &gt; 1 ise kareler
     /// ileri oynar ve son karede kalır, yine tıklayınca geri oynar: dizüstünün kapağı) | "saat" (ibresiz kadran yaması hep durur,
     /// ibreleri arayüz çizer; cx, cy merkez, r kadran yarıçapı = resim genişliğinin oranı).
+    /// yazilar: karelerle birlikte yer değiştiren baskılar (mont sallanırken göğsündeki şirket adı ve altındaki satır); eski
+    /// yerlesim.json'da yok (boş: yazı taban yerinde kalır ama yamanın üstünde görünür).
     /// </summary>
     [Serializable]
     public class KsEtkilesim
@@ -21,7 +24,16 @@ namespace KuryeTycoon
         public float x0, y0, x1, y1, kx0, ky0, kx1, ky1;
         public bool ana, ikincil;
         public float cx, cy, r;
+        public KsKareYazi[] yazilar;
     }
+
+    /// <summary>Bir baskı bölgesinin bir karedeki dörtgeni (KsYazi ile aynı alanlar: merkez, sağ ve alt kenar ortasına vektörler; 0–1).</summary>
+    [Serializable]
+    public class KsDortgen { public float cx, cy, ux, uy, vx, vy; }
+
+    /// <summary>Etkileşimin kareleriyle birlikte hareket eden baskı: kod = yerlesim.json &gt; yazilar'daki kod; kare[k] = (k + 1). karedeki dörtgen.</summary>
+    [Serializable]
+    public class KsKareYazi { public string kod; public KsDortgen[] kare; }
 
     /// <summary>
     /// Kurulum sahnesinin etkileşim sesleri: dosya yok, koddan sentezlenir (SesSentez) ve GameSounds üzerinden efekt ses
@@ -199,7 +211,8 @@ namespace KuryeTycoon
     /// Kurulum sahnesinin etkileşimleri (UiKurulumSahne.cs'e ek). Sahne önceden çizilmiş bir resim; Blender betiği her etkileşimli
     /// nesnenin resimdeki dikdörtgenini ve hareketli kısımların küçük kare dizilerini üretir. Burada: görünmez sıcak noktalar
     /// (fare üstüne gelince yumuşak parıltı, imleç ve kısa ipucu), tıklayınca ses ve kareler:
-    ///   pedal (aynakol iki tur) · zil (çın çın) · mont (askıda sallanır) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
+    ///   pedal (aynakol döner, yavaşlayarak durur ve durduğu açıda kalır; sonraki çevirme oradan sürer) · zil (çın çın) ·
+    ///   mont (askıda sallanır; göğsündeki şirket adı ve altındaki satır karelerle birlikte oynar) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
     ///   söner; yine tıklayınca açılır) · saat (ibreler ve saniye gerçek saati gösterir; tıklayınca hızlı tur) · güneş hüzmesinde
     ///   süzülen toz parıltıları (tıklanmaz).
     /// Katman sırası: sahne, boyanan katmanlar, yama (opak, kenarı yumuşak), yamanın boyanan katmanları (şirket rengiyle):
@@ -220,7 +233,27 @@ namespace KuryeTycoon
             /// <summary>Çok kareli anahtar: kare konumu (0 taban … kare son kare) ve son güncelleme zamanı.</summary>
             public float konum, sonZaman;
             public int sonKare = -2;
+            /// <summary>Çark (pedal): açı (derece, 0–360; 0 = taban duruş) ve açısal hız (derece / sn).</summary>
+            public float aci, hiz;
+            /// <summary>Yamanın örttüğü baskılar (yamanın üstüne alınır; kare verisi varsa karelerle birlikte yer değiştirir).</summary>
+            public List<KeYaziBag> yazilar;
         }
+
+        /// <summary>Yamanın üstünde duran bir baskı: öğesi, kare dörtgenleri (yoksa null: taban yerinde kalır) ve alt satır mı.</summary>
+        class KeYaziBag { public KsYaziEl el; public KsKareYazi veri; public bool alt; }
+
+        /// <summary>
+        /// Çark fiziği (pedal): tıklama KeCarkItme kadar hız verir (rastgele: her seferinde başka açıda dursun), hız her saniye
+        /// KeCarkSurtunme oranında + sabit KeCarkFren kadar düşer (önce hızlı, sona doğru yavaşlayarak), KeCarkDurma'nın altında durur.
+        /// Ortalama itmede ~1,5 sn ve ~1,3 tur (pedal sesi 1,5 sn).
+        /// </summary>
+        const float KeCarkSurtunme = 2.0f, KeCarkFren = 120f, KeCarkDurma = 25f, KeCarkEnCokHiz = 1900f;
+        static readonly Vector2 KeCarkItme = new Vector2(900f, 1300f);
+        /// <summary>Çarkların son açısı (kod → derece): ekran yeniden kurulunca pedal bıraktığın yerde durur (oturum boyunca).</summary>
+        static readonly Dictionary<string, float> keCarkAci = new Dictionary<string, float>();
+
+        /// <summary>Çark mı: yeni yerleşimde tur = "cark"; eski yerleşimde pedal "dizi" yazılıydı (9 kare = 10 duruş), o da çark sayılır.</summary>
+        static bool KeCarkMi(KsEtkilesim e) => e != null && (e.tur == "cark" || (e.tur == "dizi" && e.kod == "pedal"));
 
         readonly List<KeDurum> keListe = new List<KeDurum>();
         VisualElement keToz;
@@ -286,7 +319,18 @@ namespace KuryeTycoon
                     U.Goster(kadran, false);
                     KeYukle(d);                 // ibresiz kadran yaması baştan görünür
                 }
+                if (KeCarkMi(e) && keCarkAci.TryGetValue(e.kod, out float aci) && aci > 0.01f)
+                {
+                    d.aci = aci;
+                    KeYukle(d);                 // pedal bırakıldığı açıda: karesi baştan görünür
+                }
                 keListe.Add(d);
+            }
+            // Yamanın örttüğü baskılar (montun göğsündeki ad ve altındaki satır) yamaların üstüne, sıcak noktaların altına
+            foreach (var d in keListe)
+            {
+                KeYaziBagla(d, ksYazilar, false);
+                KeYaziBagla(d, ksAltYazilar, true);
             }
             foreach (var d in keListe)
             {
@@ -301,6 +345,40 @@ namespace KuryeTycoon
                 s.RegisterCallback<PointerLeaveEvent>(_ => dd.sicak.RemoveFromClassList("ust"));
                 s.RegisterCallback<ClickEvent>(ev => { if (ev.button == 0) { KeTikla(dd); ev.StopPropagation(); } });
                 d.sicak = s;
+            }
+        }
+
+        /// <summary>
+        /// Merkezi yamanın dikdörtgenine düşen baskıları yamaya bağlar ve öne alır: yama (opak kare) gösterilirken baskı altında
+        /// kalıp kaybolmasın. Yerleşimde o baskının kare dörtgenleri varsa (etkilesimler &gt; yazilar) kareyle birlikte oynar.
+        /// </summary>
+        void KeYaziBagla(KeDurum d, List<KsYaziEl> liste, bool alt)
+        {
+            if (d.yama == null || liste == null) return;
+            var e = d.e;
+            foreach (var k in liste)
+            {
+                if (k == null || k.a == null || k.a.cx < e.kx0 || k.a.cx > e.kx1 || k.a.cy < e.ky0 || k.a.cy > e.ky1) continue;
+                KsKareYazi veri = null;
+                if (e.yazilar != null)
+                    foreach (var y in e.yazilar)
+                        if (y != null && y.kod == k.a.kod && y.kare != null && y.kare.Length > 0) { veri = y; break; }
+                if (d.yazilar == null) d.yazilar = new List<KeYaziBag>();
+                d.yazilar.Add(new KeYaziBag { el = k, veri = veri, alt = alt });
+                k.dis.BringToFront();
+            }
+        }
+
+        /// <summary>Bağlı baskıları k. karenin (0 tabanlı; k &lt; 0: taban) dörtgenine oturtur.</summary>
+        void KeYaziKare(KeDurum d, int k)
+        {
+            if (d.yazilar == null) return;
+            foreach (var b in d.yazilar)
+            {
+                var yeni = b.veri != null && k >= 0 && k < b.veri.kare.Length ? b.veri.kare[k] : null;
+                if (ReferenceEquals(b.el.kare, yeni)) continue;
+                b.el.kare = yeni;
+                KsYaziTekYerles(b.el, ksTuvalG, ksTuvalY, b.alt ? AmgMontAltMetin : ksSonAd);
             }
         }
 
@@ -344,8 +422,21 @@ namespace KuryeTycoon
             KeYukle(d);
             // çok kareli anahtarın geri dönüşü (dizüstü açılırken) ayrı ses: "<ses>_ac" (yoksa tık)
             bool geri = d.e.tur == "anahtar" && d.e.kare > 1 && d.acik;
-            KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
             float simdi = Time.unscaledTime;
+            // dönen çarka yine tıklanınca tıkırtı üst üste binmesin: ses en çok 0,6 sn'de bir
+            if (!KeCarkMi(d.e) || simdi - d.bas > 0.6f)
+            {
+                KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
+                if (KeCarkMi(d.e)) d.bas = simdi;
+            }
+            if (KeCarkMi(d.e))
+            {
+                // pedal: bulunduğu açıdan itilir; dönerken yine tıklanırsa hızlanır
+                d.hiz = Mathf.Min(KeCarkEnCokHiz, d.hiz + UnityEngine.Random.Range(KeCarkItme.x, KeCarkItme.y));
+                if (!d.oynuyor) d.sonZaman = simdi;
+                d.oynuyor = true;
+                return;
+            }
             switch (d.e.tur)
             {
                 case "anahtar":
@@ -368,6 +459,7 @@ namespace KuryeTycoon
             KeYamaAyarla(d.yama, varMi ? d.kare[k] : null);
             KeYamaAyarla(d.yamaAna, varMi ? d.kareAna[k] : null);
             KeYamaAyarla(d.yamaIki, varMi ? d.kareIki[k] : null);
+            KeYaziKare(d, varMi ? k : -1);
         }
 
         static void KeYamaAyarla(VisualElement y, Texture2D t)
@@ -398,6 +490,7 @@ namespace KuryeTycoon
                 var e = d.e;
                 if (e.tur == "saat") { KeSaatYaz(d, simdi); continue; }
                 if (e.tur == "anahtar") { KeAnahtarYaz(d, simdi); continue; }
+                if (KeCarkMi(e)) { KeCarkYaz(d, simdi); continue; }
                 if (!d.oynuyor) { KeKareGoster(d, -1); continue; }
                 // dizi: tek turda kareler 1..n; birden çok turda her turun sonunda bir taban karesi (tam dönüş)
                 int tur = Mathf.Max(1, e.tekrar);
@@ -422,6 +515,34 @@ namespace KuryeTycoon
             d.sonZaman = simdi;
             d.konum = Mathf.MoveTowards(d.konum, d.acik ? n : 0f, dt * Mathf.Max(1f, d.e.fps));
             KeKareGoster(d, Mathf.Clamp(Mathf.RoundToInt(d.konum) - 1, -1, n - 1));
+        }
+
+        /// <summary>
+        /// Çark (pedal): kare + 1 duruş tam tur eder (duruş 0 = taban resim, p. duruş = p. kare). Açı hızla ilerler, hız sürtünmeyle
+        /// düşer; durunca en yakın duruşa oturur ve ORADA KALIR (tabana dönmez). Sonraki tıklama aynı açıdan devam eder.
+        /// </summary>
+        void KeCarkYaz(KeDurum d, float simdi)
+        {
+            int n = d.e.kare + 1;
+            if (d.e.kare <= 0) return;
+            float adim = 360f / n;
+            if (d.oynuyor)
+            {
+                float dt = Mathf.Clamp(simdi - d.sonZaman, 0f, 0.1f);
+                d.sonZaman = simdi;
+                d.aci += d.hiz * dt;
+                d.hiz -= (d.hiz * KeCarkSurtunme + KeCarkFren) * dt;
+                if (d.hiz <= KeCarkDurma)
+                {
+                    d.hiz = 0f;
+                    d.oynuyor = false;
+                    d.aci = Mathf.Round(d.aci / adim) * adim;   // gösterilen kareyle aynı duruş: sonraki çevirme sıçramadan başlar
+                }
+                d.aci = Mathf.Repeat(d.aci, 360f);
+                keCarkAci[d.e.kod] = d.aci;
+            }
+            int p = Mathf.RoundToInt(d.aci / adim) % n;
+            KeKareGoster(d, p - 1);   // p = 0: taban (yama gizli)
         }
 
         /// <summary>Saat: ibresiz kadran yaması varsa arayüz ibreleri gerçek saati gösterir (saniye atar); tıklanınca 1,6 sn hızlı tur.</summary>
