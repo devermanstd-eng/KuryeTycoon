@@ -886,6 +886,7 @@ namespace KuryeTycoon
         {
             if (amgTuval == null) return;
             float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
+            if (FircaFiltre.Acik && !FircaFiltre.OturumdaKapali) z = 1f;   // fırça filtresinde yavaş yakınlaşma yok: yeniden örnekleme resmi yumuşatıp titretiyordu
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
             AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
             AmgTakvimGunKontrol(amgTakvim);   // duvar takvimi: gün değiştiyse yeniden çizilir

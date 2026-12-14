@@ -16,7 +16,7 @@ namespace KuryeTycoon
         public const string SiddetAnahtar = "KuryeTycoon.FircaSiddet";
 
         /// <summary>Saniyedeki kaynama adımı (kenarların değişme sıklığı; elle çizilmiş animasyon gibi "ikişerli" his).</summary>
-        public const float KaynamaHizi = 8f;
+        public const float KaynamaHizi = 6f;   // 8'de titreşim gibi duruyordu
 
         public static bool Acik
         {
@@ -39,6 +39,9 @@ namespace KuryeTycoon
         // toon render (AnaMenuGaraj.ToonEtkin): render zaten düz renkli ve gölgeleri lacivert: düzleştirme (Kuwahara) yok, gece
         // tonu daha düşük (üst üste binmesin); kenar kaydırma ve gren aynı
         static readonly float[] GeceToon = { 0.08f, 0.12f, 0.16f };
+        // toon'da kenar dişleri daha ince ve gren daha az: düz render netliğini korusun ("titriyor, net değil")
+        static readonly float[] GucToon = { 1.2f, 2f, 3f };
+        static readonly float[] GrenToon = { 0.015f, 0.025f, 0.035f };
 
         /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
         public static bool OturumdaKapali;
@@ -92,8 +95,9 @@ namespace KuryeTycoon
             if (t == null) return null;
             int s = Siddet;
             var f = new FilterFunction(t);
-            f.AddParameter(new FilterParameter(Guc[s]));
-            f.AddParameter(new FilterParameter(Gren[s]));
+            bool toonG = AnaMenuGaraj.ToonEtkin;
+            f.AddParameter(new FilterParameter(toonG ? GucToon[s] : Guc[s]));
+            f.AddParameter(new FilterParameter(toonG ? GrenToon[s] : Gren[s]));
             f.AddParameter(new FilterParameter((float)(tohum % 997)));
             bool toon = AnaMenuGaraj.ToonEtkin;
             f.AddParameter(new FilterParameter(toon ? 0f : Duz[s]));

@@ -6,7 +6,7 @@
 //      _Tohum adım adım (saniyede birkaç kez) değişir: kenarlar elle çizilmiş animasyondaki gibi kaynar.
 //   2) Düzleştirme: Kuwahara (4 çeyrek x 3x3 örnek; en az değişkenli çeyreğin ortalaması). Render'ın yumuşak
 //      geçişlerini düz boya lekelerine çevirir, kenarları keskin bırakır.
-//   3) Gren: piksel başına çok ince parlaklık gürültüsü (kâğıt / pastel dokusu).
+//   3) Gren: piksel başına çok ince, SABİT parlaklık gürültüsü (kâğıt / pastel dokusu).
 //   4) Gece tonu: koyu bölgeler hafifçe laciverte çekilir.
 // Girdi UI Toolkit'in ara dokusudur (önceden alfa ile çarpılmış); okumalar kaynak alanın dışına taşmaz (kıskaç).
 Shader "KuryeTycoon/UI/FircaFiltre"
@@ -93,7 +93,9 @@ Shader "KuryeTycoon/UI/FircaFiltre"
                 float ny = Gurultu(px * float2(1.0 / 2.2, 1.0 / 30.0) + s + 31.7)
                          + 0.5 * Gurultu(px * float2(1.0 / 1.1, 1.0 / 11.0) + s * 1.3 + 11.1);
                 float2 d = (float2(nx, ny) / 1.5 - 0.5) * 2.0 * _Guc * float2(1.0, 0.45);   // ince yatay çizgili, fırça darbesi gibi dişler
-                float2 uv = clamp(i.uv + d * t, alt, ust);
+                // kaydırılan okuma tam piksel merkezine oturur: kesirli kaydırma çift doğrusal örneklemeyle bütün resmi
+                // yumuşatıyordu ("net değil"); böylece düz alanlar keskin kalır, yalnız renk sınırları dişlenir
+                float2 uv = clamp(alan.xy + (floor(px + d) + 0.5) * t, alt, ust);
 
                 half4 merkez = tex2D(_MainTex, uv);
                 float3 renk = merkez.rgb;
@@ -125,7 +127,7 @@ Shader "KuryeTycoon/UI/FircaFiltre"
                 }
 
                 // 3) gren (her kaynamada değişir)
-                float g = Karma(floor(px) + float2(_Tohum * 3.1, _Tohum * 1.7)) - 0.5;
+                float g = Karma(floor(px) + float2(17.3, 5.9)) - 0.5;   // gren sabit (kaynamayla değişmez: titreşim yapıyordu)
                 renk *= 1.0 + g * _Gren * 2.0;
 
                 // 4) gece tonu: koyu bölgeler laciverte
