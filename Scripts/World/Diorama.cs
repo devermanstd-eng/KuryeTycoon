@@ -88,6 +88,10 @@ namespace KuryeTycoon
             // Yakınlaşınca tilt-shift söner (u62): yakın planda yüksek bina ekranın büyük kısmını kaplar, çatısı ve arkasındaki
             // bina odak düzleminin ötesine düşüp bulanıklaşıyordu. Zoom 0,62'den sonra azalır, 0,85'te kapalı.
             float yakin = mc != null ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.85f, mc.Zoom)) : 1f;
+            // u251 (deneme, yeni görünüm): bulanıklık daha uzakta başlar ve daha hafif: ekranın üst yarısındaki binalar
+            // fırça filtresiyle birleşince hâlelenip silikleşiyordu
+            bool yeni = YeniGorunum.Acik;
+            float yeniBas = yeni ? 1.35f : 1f, yeniGuc = yeni ? 0.55f : 1f;
             if (mod == 0 || a.tiltShiftPiksel <= 0.01f || cam == null || cam.orthographic || mc == null || mc.FlatMode ||
                 yakin < 0.03f || !OdakUzakligi(cam, out float P))
             {
@@ -99,7 +103,7 @@ namespace KuryeTycoon
                 // URP Bokeh: CoC = (1 − P/derinlik) · maxCoC, maxCoC = (A·F)/(P − F), A = odak/diyafram, F = odak/1000 (m).
                 // Bulanıklık yarıçapı = CoC · 14 px. Kenarda istenen piksele göre diyafram hesaplanır (odak en uzun: 300 mm).
                 const float odak = 300f, F = odak / 1000f;
-                float M = a.tiltShiftPiksel * yakin / 14f / KenarOrani;
+                float M = a.tiltShiftPiksel * yeniGuc * yakin / 14f / KenarOrani;
                 float diyafram = Mathf.Clamp(odak * odak / 1000f / (M * Mathf.Max(0.5f, P - F)), 1f, 32f);
                 dof.mode.Override(DepthOfFieldMode.Bokeh);
                 dof.focusDistance.Override(P);
@@ -112,9 +116,9 @@ namespace KuryeTycoon
             {
                 // Hızlı: yalnız uzak taraf (ekranın üstü) bulanıklaşır
                 dof.mode.Override(DepthOfFieldMode.Gaussian);
-                dof.gaussianStart.Override(P * Mathf.Lerp(2.2f, 1.07f, yakin));
-                dof.gaussianEnd.Override(P * Mathf.Lerp(3.5f, 1.5f, yakin));
-                dof.gaussianMaxRadius.Override(a.hizliBulaniklik);
+                dof.gaussianStart.Override(P * Mathf.Lerp(2.2f, 1.07f, yakin) * yeniBas);
+                dof.gaussianEnd.Override(P * Mathf.Lerp(3.5f, 1.5f, yakin) * yeniBas);
+                dof.gaussianMaxRadius.Override(Mathf.Max(0.5f, a.hizliBulaniklik * yeniGuc));
                 dof.highQualitySampling.Override(false);
             }
         }
@@ -152,6 +156,14 @@ namespace KuryeTycoon
             t.sicaklik -= bulut * a.bulutluSerinlik;
             t.isimaGucu *= 1f - 0.4f * bulut * (1f - gece);
             MevsimHavasi(ref t, gece);
+            // u251 (deneme, yeni görünüm): gündüz daha kontrastlı (resimdeki gibi net), akşamın turuncusu sınırlı
+            // (sıcaklık en çok 12; eskiden altın saatte 24, her şeyi turuncuya boğuyordu)
+            if (YeniGorunum.Acik)
+            {
+                float gun = 1f - gece;
+                t.kontrast += 6f * gun;
+                t.sicaklik = Mathf.Min(t.sicaklik, Mathf.Lerp(t.sicaklik, 12f, gun));
+            }
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);
             t.pozlama = Mathf.Max(-0.25f, t.pozlama);
