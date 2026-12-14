@@ -380,6 +380,18 @@ namespace KuryeTycoon
             RenderSettings.ambientGroundColor = Color.Lerp(p.zemin, new Color(0.30f, 0.22f, 0.18f), boyali * 0.8f);
             sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.85f, boyali * 0.8f);
             sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.25f), boyali);
+            // u249 (deneme, yeni görünüm): serin ortam ışığı (gölgeler kahve değil mavi-mor, karlı resimdeki gibi), daha güçlü
+            // güneş ve daha net gölge; akşam güneşi biraz beyaza çekilir (her şey turuncuya boğulmasın). Kapatınca eskisi.
+            if (YeniGorunum.Acik)
+            {
+                float yg = boyali * 0.85f;
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.52f, 0.60f, 0.86f), yg);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, new Color(0.60f, 0.62f, 0.80f), yg);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.40f, 0.40f, 0.52f), yg);
+                sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.95f, boyali);
+                sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.45f), boyali);
+                sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.35f);
+            }
             // Anime stil (MurekkepCizgi): boyalı gökyüzü ve mavi uzak sis saate ve havaya uysun
             Shader.SetGlobalColor(AnimeGokId, p.gok);
             Shader.SetGlobalColor(AnimeUfukId, p.ufuk);

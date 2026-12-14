@@ -62,7 +62,7 @@ namespace KuryeTycoon
 
         [Header("Palet")]
         [Tooltip("Renk tonlarını on renklik uyumlu palete çekme gücü (0 kapalı)")]
-        [Range(0f, 1f)] public float paletUyumu = 0.55f;
+        [Range(0f, 1f)] public float paletUyumu = 0.3f;
         [Tooltip("Palete çekilen renklerin en düşük doygunluğu")]
         [Range(0f, 1f)] public float paletDoygunluk = 0.35f;
         [Tooltip("Bunun üstündeki doygunluk yumuşakça bastırılır (akşamın turuncusu)")]
@@ -103,6 +103,10 @@ namespace KuryeTycoon
             I = null;
             acikCache = -1;
         }
+
+        /// <summary>u249: bina ve zemin paleti şehir kurulmadan önce, ana iş parçacığında (kurulum arka planda Acik'i okuyamaz).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void PaletiHazirla() => AtolyeKurucu.YeniPaletAyarla(Acik);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()

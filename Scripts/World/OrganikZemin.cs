@@ -231,6 +231,7 @@ namespace KuryeTycoon
             float n1 = Mathf.PerlinNoise(wx * 0.8f + 3.1f, wy * 0.8f + 9.7f);
             float n2 = Mathf.PerlinNoise(wx * 3.1f + 1.7f, wy * 3.1f + 4.4f);
             float leke = n1 > 0.58f ? 1f : n2 > 0.7f ? 0.5f : 0f;        // basamaklı: suluboya lekesi gibi
+            if (AtolyeKurucu.YeniPalet) return YeniRenk(d, wx, wy, leke);
             switch (d)
             {
                 case Desen.Cim:
@@ -249,6 +250,33 @@ namespace KuryeTycoon
                 case Desen.Plaka: return Color.Lerp(new Color(0.902f, 0.875f, 0.816f), new Color(0.847f, 0.816f, 0.749f), leke);
                 case Desen.Beton: return Color.Lerp(new Color(0.84f, 0.83f, 0.80f), new Color(0.78f, 0.77f, 0.75f), leke);
                 default: return Color.Lerp(new Color(0.851f, 0.753f, 0.604f), new Color(0.769f, 0.651f, 0.486f), leke);
+            }
+        }
+
+        /// <summary>
+        /// u249 (deneme, yeni görünüm): temiz, açık zemin. Kaldırım ve taş döşeme pembe-bej yerine açık krem / taş grisi
+        /// (gölgeler üstünde net okunur), çimen daha taze ve doygun.
+        /// </summary>
+        static Color YeniRenk(Desen d, float wx, float wy, float leke)
+        {
+            switch (d)
+            {
+                case Desen.Cim:
+                case Desen.Bahce:
+                {
+                    var c = Color.Lerp(new Color(0.63f, 0.81f, 0.44f), new Color(0.56f, 0.75f, 0.39f), leke);
+                    if (d == Desen.Bahce)
+                    {
+                        int cx = Mathf.FloorToInt(wx * 14f), cy = Mathf.FloorToInt(wy * 14f);
+                        float h = Hash(cx, cy, 5);
+                        if (h > 0.985f) c = Hash(cx, cy, 6) < 0.5f ? new Color(0.93f, 0.40f, 0.47f) : new Color(0.98f, 0.82f, 0.30f);
+                    }
+                    return c;
+                }
+                case Desen.Kaldirim: return Color.Lerp(new Color(0.92f, 0.89f, 0.83f), new Color(0.87f, 0.84f, 0.78f), leke);
+                case Desen.Plaka: return Color.Lerp(new Color(0.94f, 0.93f, 0.90f), new Color(0.89f, 0.88f, 0.85f), leke);
+                case Desen.Beton: return Color.Lerp(new Color(0.86f, 0.87f, 0.88f), new Color(0.81f, 0.82f, 0.84f), leke);
+                default: return Color.Lerp(new Color(0.90f, 0.82f, 0.66f), new Color(0.84f, 0.75f, 0.59f), leke);
             }
         }
 

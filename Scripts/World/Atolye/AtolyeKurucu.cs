@@ -155,6 +155,27 @@ namespace KuryeTycoon
         public static float KatBoyu => Kut != null ? Kut.kat : 3f;
         public static int Izgara => Kut != null ? Kut.izgara : 5;
 
+        // ---------------------------------------------------------------- u249 (deneme): yeni görünümün bina paleti
+        // Christmas XP ve yeni ana menüdeki gibi: açık, sıcak duvarlar + koyu, doygun çatılar (gri-mor düz çatılar yerine).
+        // Duvar ile çatı arasındaki parlaklık farkı şehri uzaktan okunur yapar; palet dar, renkler birbiriyle uyumlu.
+        static readonly string[] YeniDuvarRenk =
+        {
+            "#f6ecd6", "#f3d27a", "#f0957a", "#f4b4a8", "#de7b58", "#93c6e4", "#6fbcb0", "#b0dfc2",
+            "#c3b2e2", "#cf5d48", "#f8f4ec", "#ebcd9f",
+        };
+        static readonly string[] YeniCatiRenk = { "#c4473a", "#d6673f", "#2f4a7a", "#3f7f78", "#56689e", "#8a3a4a", "#465673", "#b5503f" };
+
+        /// <summary>Yeni görünümün bina paleti açık mı (YeniGorunum açılışta ana iş parçacığında ayarlar).</summary>
+        public static bool YeniPalet { get; private set; }
+
+        /// <summary>Paleti değiştirir; kütüphane önceden okunduysa yeniden okunur (renkler kurulurken kütüphaneden alınır).</summary>
+        public static void YeniPaletAyarla(bool acik)
+        {
+            if (YeniPalet == acik) return;
+            YeniPalet = acik;
+            if (kut != null) Yukle();
+        }
+
         /// <summary>Parça kütüphanesini (yeniden) okur. Dosya yoksa, bozuksa ya da eski sürümse false.</summary>
         public static bool Yukle()
         {
@@ -202,6 +223,7 @@ namespace KuryeTycoon
             if (k.hafifler != null) foreach (var p in k.hafifler) hafif[p.ad] = p;
             if (k.uzaklar != null) foreach (var p in k.uzaklar) uzak[p.ad] = p;
             foreach (var t in k.turler) tur[t.ad] = t;
+            if (YeniPalet) { k.duvarRenk = YeniDuvarRenk; k.catiRenk = YeniCatiRenk; }
             kut = k;
             // u144: önbellek imzası: kütüphane değişince binaların önbelleği geçersiz olur (AtolyeOnbellek)
             var imza = new System.Text.StringBuilder(AtolyeOnbellek.Ozet(metin));
