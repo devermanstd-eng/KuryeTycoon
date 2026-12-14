@@ -104,6 +104,39 @@ namespace KuryeTycoon
             malzeme.SetFloat("_GeceTon", toon ? GeceToon[s] : Gece[s]);
             return new List<FilterFunction> { f };
         }
+
+        // ---- diğer ekranlar için genel yardımcı (toon turu): her ekran kendi tuval öğesine çağırır
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, Durum> durumlar = new();
+        sealed class Durum { public int tohum; public float sonraki; public bool takili; }
+
+        /// <summary>Ekranın arka plan/tuval öğesine fırça filtresini takar ve kaynatır; her karede (ya da sık) çağrılabilir.
+        /// Filtre kapalıysa ya da kurulamazsa söker. <paramref name="simdi"/>: Time.unscaledTime.</summary>
+        public static void Uygula(VisualElement el, float simdi)
+        {
+            if (el == null) return;
+            var d = durumlar.GetOrCreateValue(el);
+            if (!Acik || OturumdaKapali) { Kaldir(el); return; }
+            if (d.takili && simdi < d.sonraki) return;
+            d.sonraki = simdi + 1f / KaynamaHizi;
+            d.tohum++;
+            List<FilterFunction> liste = null;
+            try { liste = Liste(d.tohum); }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("Kurye Tycoon: fırça filtresi kurulamadı, kapatıldı: " + ex.Message);
+                OturumdaKapali = true;
+            }
+            if (liste == null) { Kaldir(el); return; }
+            el.style.filter = new StyleList<FilterFunction>(liste);
+            d.takili = true;
+        }
+
+        /// <summary>Öğeden fırça filtresini söker.</summary>
+        public static void Kaldir(VisualElement el)
+        {
+            if (el == null) return;
+            if (durumlar.TryGetValue(el, out var d) && d.takili) { el.style.filter = StyleKeyword.Null; d.takili = false; }
+        }
     }
 
     public partial class GameUI
