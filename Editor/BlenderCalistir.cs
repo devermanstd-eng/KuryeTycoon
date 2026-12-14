@@ -171,6 +171,29 @@ namespace KuryeTycoon.EditorTools
             Calistir("rozet_kutusu.py", null);
         }
 
+        /// <summary>Rozet panosunun TOON denemesi (düz renkli, dört sert ışık kademesi, lacivert-mor gölgeler; ana menü garajının
+        /// toon denemesiyle aynı yöntem): aynı betik, aynı kutu / masa / rozetler / geliştirmeler, KURYE_ROZET_STIL=toon ile. Çıktı
+        /// AYRI klasöre yazılır: Resources/UI/RozetKutusuToon/ (dosya adları aynı: sahne.png, kutu.png, rozet_*.png, nesne_*.png,
+        /// kimlik_*.png, yazilar.json, yerlesim.json); orijinal render'a (Resources/UI/RozetKutusu/) dokunmaz. Oyunda toon seçiliyken
+        /// (Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) UiRozetPanosu.cs bu klasörü gösterir,
+        /// dosya yoksa orijinale düşer. Ayar: ~/FoxCourier/hud_icons_final/rozet_kutusu_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (toon deneme)")]
+        static void RozetKutusuToon() => RozetKutusuToonCalistir(null);
+
+        /// <summary>Toon rozet panosunun yalnız masa sahnesi ve kutusu (KURYE_HUD_SADECE=kutu): palet / eşik ayarı denerken.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız masa ve kutu")]
+        static void RozetKutusuToonSahne() => RozetKutusuToonCalistir("kutu");
+
+        /// <summary>Toon rozet panosunun yalnız rozet ve marka geliştirmesi resimleri (KURYE_HUD_SADECE=rozetler,nesneler).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız rozetler ve geliştirmeler")]
+        static void RozetKutusuToonSimgeler() => RozetKutusuToonCalistir("rozetler,nesneler");
+
+        static void RozetKutusuToonCalistir(string sadece)
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_STIL", "toon" } };
+            Calistir("rozet_kutusu.py", null, sadece);
+        }
+
         /// <summary>Bir sonraki Calistir çağrısında Blender'a verilecek ek ortam değişkenleri (çağrı bunları alır ve sıfırlar).</summary>
         static System.Collections.Generic.Dictionary<string, string> ekOrtam;
 
