@@ -7,15 +7,22 @@ namespace KuryeTycoon
 {
     /// <summary>
     /// Ayarlar sahnesinde hareketli katmanların tutunduğu yerler (Tools/Blender/ayarlar_sahne.py > ays_canli). Kutular ve
-    /// noktalar resimde 0–1: floresan tüpü, kupanın ağzı, çoklu prizin ışıklı düğmesi, televizyonun güç ışığı ve ekranı,
-    /// sigorta kutusunun penceresi, radyonun kadranı ve hoparlörünün üstü, fotoğraf makinesinin objektifi ve üstü, kürenin
-    /// merkezi, katlı haritanın yüzü.
+    /// noktalar resimde 0–1: floresan tüpü, kupanın ağzı, çoklu prizin ışıklı düğmesi, sigorta kutusunun penceresi, masa
+    /// küresinin merkezi, tabletin ekranı (harita) ve üstündeki rotanın köşeleri, hoparlörün üstü ve ön yüzü, monitörün
+    /// ekranı ve güç ışığı, fotoğraf makinesinin ön merceği (merkezi ve kutusu) ve gövdesindeki küçük ışık, klavyenin tuş
+    /// alanı (kutusu, dört köşesi: sol üst, sağ üst, sol alt, sağ alt; tuş ızgarasının satır ve sütun sayısı). Eski yerleşimde
+    /// (sürüm 1–3) yeni anahtarlar yoktur: o nesnelerin efekti kurulmaz, gerisi çalışır.
     /// </summary>
     [Serializable]
     public class AycYerler
     {
-        public KsAlan floresan, kadran, tvEkran, harita;
-        public ScNokta kupa, prizDugme, tvIsik, sigorta, radyo, objektif, flas, kure;
+        public KsAlan floresan, harita, monitor, objektifKutu, klavye;
+        /// <summary>Tabletteki mavi rotanın üç ara köşesi ve varış pininin başı (yoksa haritanın kutusundaki sabit oranlar).</summary>
+        public ScNokta[] rota;
+        public ScNokta kupa, prizDugme, sigorta, kure, hoparlor, hoparlorOn, monitorIsik, objektif, kameraIsik;
+        /// <summary>Klavyenin tuş alanının köşeleri (sol üst, sağ üst, sol alt, sağ alt) ve tuş ızgarası (arka ışık hücreleri).</summary>
+        public ScNokta[] klavyeKose;
+        public int klavyeSatir, klavyeSutun;
     }
 
     /// <summary>yerlesim.json'un yalnız "canli" bölümü (dosyanın gerisini UiAyarlarSahne.cs > AyarlarSahneYerlesim okur).</summary>
@@ -41,30 +48,40 @@ namespace KuryeTycoon
     /// (yazının üstüne hiçbir şey gelmez).
     ///  • Her zaman: floresan vızıldar (tüpün parıltısı hafifçe oynar), 16–40 sn'de bir ve ekran açılınca kısa bir an kırpışır
     ///    (oda bir an kararır: AmgDip); tahtaya düşen ışık nefes alır; tahtanın önünde tebeşir tozu süzülür (UiToz); kupadan
-    ///    buhar tüter; çoklu prizin düğmesi, televizyonun güç ışığı ve sigorta kutusundaki küçük ışık yanıp söner; seçili
-    ///    sekmenin ışık yaması (vurgu_&lt;kod&gt;.png) nefes alır; günün saatine göre ince renk tonu (AnaMenuIsik).
-    ///  • Seçili sekmenin nesnesi canlanır (yumuşak geçişle): Dil = kürenin üstünde dolaşan ışık; Şehir = haritada sırayla
-    ///    yanan rota noktaları ve nabız atan pin; Ses = radyonun kadranı sıcak ışır, hoparlörden nota işaretleri süzülür;
-    ///    Ekran = televizyonun ekranı ışır, parazit çizgileri kayar; Grafik = objektif parlar, ara sıra flaş patlar.
-    /// Ekran açık değilken adım hemen döner. Grafik kalitesi Düşük'ken adımların yarısı atlanır, toz ve buhar azalır, flaş
-    /// odayı aydınlatmaz. Görünüm: Resources/UI/Arayuz/AyarlarSahne.uss ("ayc-").
+    ///    buhar tüter; çoklu prizin düğmesi, monitörün güç ışığı, hoparlörün ışık halkası, fotoğraf makinesinin küçük ışığı
+    ///    ve sigorta kutusundaki küçük ışık hafifçe yanar / yanıp söner; seçili sekmenin ışık yaması (vurgu_&lt;kod&gt;.png)
+    ///    nefes alır; günün saatine göre ince renk tonu (AnaMenuIsik).
+    ///  • Seçili sekmenin nesnesi canlanır (yumuşak geçişle): Dil = kürenin üstünde dolaşan ışık; Şehir = tabletteki haritada
+    ///    sırayla yanan rota noktaları ve nabız atan pin; Ses = hoparlörün ışık halkası ritimle atar, önünden ses dalgaları
+    ///    yayılır, üstünden nota işaretleri süzülür; Ekran = monitörün ekranı ışır, üstünden yumuşak bir parıltı kayar;
+    ///    Grafik = fotoğraf makinesinin objektifinde renk değiştiren bir yansıma döner, ara sıra netleme halkası daralır,
+    ///    kayıt ışığı yanıp söner; Klavye = tuşların arka ışığı dalga dalga yanıp söner, ara sıra tek bir tuş (basılmış gibi)
+    ///    parlar, klavyenin çevresinde hafif bir hale.
+    /// Parlaklıklar ölçülü: seçili nesne okunur ama göz almaz (ışık yaması yarı güçte, haleler dar). Ekran açık değilken
+    /// adım hemen döner. Grafik kalitesi Düşük'ken adımların yarısı atlanır, toz, buhar ve ses dalgası azalır. Görünüm:
+    /// Resources/UI/Arayuz/AyarlarSahne.uss ("ayc-").
     /// </summary>
     public partial class GameUI
     {
-        const int AycTozAdet = 20, AycBuharAdet = 3, AycNotaAdet = 4, AycRotaAdet = 3;
-        /// <summary>Haritadaki rota: üç ara nokta ve sondaki pin (haritanın yüzünde 0–1; x sağa, y aşağı).</summary>
+        const int AycTozAdet = 20, AycBuharAdet = 3, AycNotaAdet = 4, AycRotaAdet = 3, AycDalgaAdet = 3;
+        /// <summary>Haritadaki rota: üç ara nokta ve sondaki pin (haritanın yüzünde 0–1; x sağa, y aşağı). Yerleşimde
+        /// canli.rota varsa o kullanılır (render'daki mavi rotanın köşeleri); bu oranlar yalnız yedek.</summary>
         static readonly Vector2[] AycRotaYer = { new Vector2(0.20f, 0.50f), new Vector2(0.36f, 0.36f), new Vector2(0.55f, 0.44f), new Vector2(0.73f, 0.27f) };
 
         AycYerler aycYer;
-        VisualElement aycKap, aycKis, aycTon, aycTahtaIsik, aycTup, aycTozKap, aycPriz, aycTvIsik, aycSigorta;
-        VisualElement aycKadran, aycTv, aycTvHale, aycObjektif, aycFlas, aycOdaFlas, aycKure, aycPin, aycPinHalka;
+        VisualElement aycKap, aycKis, aycTon, aycTahtaIsik, aycTup, aycTozKap, aycPriz, aycMonitorIsik, aycSigorta;
+        VisualElement aycHoparlor, aycMonitor, aycMonitorHale, aycMonitorParilti, aycObjektif, aycOdak, aycKameraIsik, aycKure, aycPin, aycPinHalka;
         readonly List<VisualElement> aycToz = new List<VisualElement>(), aycBuhar = new List<VisualElement>(), aycNota = new List<VisualElement>();
-        readonly List<VisualElement> aycTvCizgi = new List<VisualElement>(), aycRota = new List<VisualElement>();
-        /// <summary>Bölümlerin (0 Dil … 4 Grafik) canlılığı: seçili olan 1'e, ötekiler 0'a yumuşakça gider.</summary>
+        readonly List<VisualElement> aycDalga = new List<VisualElement>(), aycRota = new List<VisualElement>();
+        /// <summary>Klavyenin arka ışık hücreleri (satır satır, soldan sağa) ve çevresindeki hale.</summary>
+        readonly List<VisualElement> aycTus = new List<VisualElement>();
+        VisualElement aycKlavyeHale;
+        int aycTusSatir, aycTusSutun;
+        /// <summary>Bölümlerin (0 Dil … 5 Klavye) canlılığı: seçili olan 1'e, ötekiler 0'a yumuşakça gider.</summary>
         readonly float[] aycSev = new float[AmAyarBolumSayisi];
         readonly bool[] aycVurguYazildi = new bool[AmAyarBolumSayisi];
         System.Random aycRastgele;
-        float aycDg, aycDy, aycSon, aycKontrol, aycDipBas = -10f, aycDipSonraki, aycFlasBas = -10f, aycFlasSonraki, aycSecimBas;
+        float aycDg, aycDy, aycSon, aycKontrol, aycDipBas = -10f, aycDipSonraki, aycSecimBas, aycDalgaBoy, aycOdakBoy;
         int aycSecili = -1;
         bool aycAcik, aycAtla;
 
@@ -88,7 +105,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// AysKur'dan (ışık yamalarından sonra, kara tahtadan önce): hareketli katmanları kurar. Çizim sırası: karartma, ton,
-        /// tahtanın ışığı ve tozu, tüpün parıltısı, tezgâhtaki ışıklar, sekme nesnelerinin efektleri, flaş.
+        /// tahtanın ışığı ve tozu, tüpün parıltısı, tezgâhtaki ışıklar, sekme nesnelerinin efektleri.
         /// </summary>
         void AycKur()
         {
@@ -112,36 +129,56 @@ namespace KuryeTycoon
             if (y.kupa != null && y.kupa.Gecerli)
                 for (int i = 0; i < AycBuharAdet; i++) aycBuhar.Add(ScLeke(aycKap, "ayc-leke", pus, new Color(0.95f, 0.95f, 0.95f), 16f));
             if (y.prizDugme != null && y.prizDugme.Gecerli) aycPriz = ScLeke(aycKap, "ayc-leke", pus, new Color(1f, 0.26f, 0.14f));
-            if (y.tvIsik != null && y.tvIsik.Gecerli) aycTvIsik = ScLeke(aycKap, "ayc-leke", pus, new Color(0.30f, 1f, 0.45f));
+            if (y.monitorIsik != null && y.monitorIsik.Gecerli) aycMonitorIsik = ScLeke(aycKap, "ayc-leke", pus, new Color(0.62f, 0.86f, 1f));
             if (y.sigorta != null && y.sigorta.Gecerli) aycSigorta = ScLeke(aycKap, "ayc-leke", pus, new Color(1f, 0.66f, 0.20f));
             // Dil: kürenin üstünde dolaşan ışık
             if (y.kure != null && y.kure.Gecerli) aycKure = ScLeke(aycKap, "ayc-leke", pus, new Color(1f, 0.96f, 0.84f), 16f);
-            // Şehir: rota noktaları, pin ve nabzı
+            // Şehir: tabletteki haritada rota noktaları, pin ve nabzı
             if (AyarlarSahneYerlesim.Gecerli(y.harita))
             {
                 for (int i = 0; i < AycRotaAdet; i++) aycRota.Add(U.Gecirgen(aycKap, "ayc-rota"));
                 aycPinHalka = U.Gecirgen(aycKap, "ayc-pin-halka");
                 aycPin = U.Gecirgen(aycKap, "ayc-pin");
             }
-            // Ses: kadranın sıcak ışığı ve notalar
-            if (AyarlarSahneYerlesim.Gecerli(y.kadran)) aycKadran = ScLeke(aycKap, "ayc-leke", sicak, Color.white);
-            if (y.radyo != null && y.radyo.Gecerli)
+            // Ses: hoparlörün ışık halkası, önünden yayılan ses dalgaları ve üstünden süzülen notalar
+            if (y.hoparlor != null && y.hoparlor.Gecerli)
+            {
+                aycHoparlor = ScLeke(aycKap, "ayc-leke", pus, new Color(0.56f, 0.88f, 1f));
                 for (int i = 0; i < AycNotaAdet; i++) aycNota.Add(AycNotaKur(aycKap, i % 2 == 1));
-            // Ekran: televizyonun çevresindeki hale, ekranın ışıması ve kayan parazit çizgileri
-            if (AyarlarSahneYerlesim.Gecerli(y.tvEkran))
-            {
-                aycTvHale = ScLeke(aycKap, "ayc-leke", pus, new Color(0.62f, 0.86f, 1f));
-                aycTv = U.Gecirgen(aycKap, "ayc-tv");
-                for (int i = 0; i < 2; i++) aycTvCizgi.Add(U.Gecirgen(aycTv, "ayc-tv-cizgi"));
             }
-            // Grafik: objektifteki parıltı, flaş ve odaya vuran ışığı
-            if (y.objektif != null && y.objektif.Gecerli) aycObjektif = ScLeke(aycKap, "ayc-leke", pus, new Color(0.70f, 0.84f, 1f));
-            if (y.flas != null && y.flas.Gecerli)
+            if (y.hoparlorOn != null && y.hoparlorOn.Gecerli)
+                for (int i = 0; i < AycDalgaAdet; i++) aycDalga.Add(U.Gecirgen(aycKap, "ayc-dalga"));
+            // Ekran: monitörün çevresindeki hale, ekranın ışıması ve üstünden kayan parıltı
+            if (AyarlarSahneYerlesim.Gecerli(y.monitor))
             {
-                aycFlas = ScLeke(aycKap, "ayc-leke", pus, Color.white);
-                aycOdaFlas = U.Gecirgen(aycKap, "ayc-oda-flas");
+                aycMonitorHale = ScLeke(aycKap, "ayc-leke", pus, new Color(0.62f, 0.72f, 1f));
+                aycMonitor = U.Gecirgen(aycKap, "ayc-monitor");
+                aycMonitorParilti = U.Gecirgen(aycMonitor, "ayc-monitor-parilti");
+            }
+            // Grafik: fotoğraf makinesinin objektifinde dönen yansıma, netleme halkası ve gövdedeki kayıt ışığı
+            if (y.objektif != null && y.objektif.Gecerli)
+            {
+                aycObjektif = ScLeke(aycKap, "ayc-leke", pus, Color.white, 16f);
+                aycOdak = U.Gecirgen(aycKap, "ayc-odak");
+            }
+            if (y.kameraIsik != null && y.kameraIsik.Gecerli) aycKameraIsik = ScLeke(aycKap, "ayc-leke", pus, new Color(1f, 0.24f, 0.16f));
+            // Klavye: tuşların arka ışığı (ızgara hücreleri) ve çevresindeki hale
+            if (AycKlavyeVar(y))
+            {
+                aycTusSatir = y.klavyeSatir;
+                aycTusSutun = y.klavyeSutun;
+                aycKlavyeHale = ScLeke(aycKap, "ayc-leke", pus, new Color(0.50f, 0.89f, 1f));
+                for (int i = 0; i < aycTusSatir * aycTusSutun; i++) aycTus.Add(U.Gecirgen(aycKap, "ayc-tus"));
             }
             AycBasla();
+        }
+
+        /// <summary>Yerleşimde klavyenin dört köşesi ve akla yatkın bir tuş ızgarası var mı.</summary>
+        static bool AycKlavyeVar(AycYerler y)
+        {
+            if (y == null || y.klavyeKose == null || y.klavyeKose.Length != 4) return false;
+            foreach (var n in y.klavyeKose) if (n == null || !n.Gecerli) return false;
+            return y.klavyeSatir >= 1 && y.klavyeSatir <= 8 && y.klavyeSutun >= 1 && y.klavyeSutun <= 24;
         }
 
         void AycBasla()
@@ -153,14 +190,16 @@ namespace KuryeTycoon
         void AycSifirla()
         {
             aycYer = null;
-            aycKap = aycKis = aycTon = aycTahtaIsik = aycTup = aycTozKap = aycPriz = aycTvIsik = aycSigorta = null;
-            aycKadran = aycTv = aycTvHale = aycObjektif = aycFlas = aycOdaFlas = aycKure = aycPin = aycPinHalka = null;
-            aycToz.Clear(); aycBuhar.Clear(); aycNota.Clear(); aycTvCizgi.Clear(); aycRota.Clear();
+            aycKap = aycKis = aycTon = aycTahtaIsik = aycTup = aycTozKap = aycPriz = aycMonitorIsik = aycSigorta = null;
+            aycHoparlor = aycMonitor = aycMonitorHale = aycMonitorParilti = aycObjektif = aycOdak = aycKameraIsik = aycKure = aycPin = aycPinHalka = null;
+            aycToz.Clear(); aycBuhar.Clear(); aycNota.Clear(); aycDalga.Clear(); aycRota.Clear(); aycTus.Clear();
+            aycKlavyeHale = null;
+            aycTusSatir = aycTusSutun = 0;
             Array.Clear(aycSev, 0, aycSev.Length);
             Array.Clear(aycVurguYazildi, 0, aycVurguYazildi.Length);
             aycDg = aycDy = aycSon = aycKontrol = 0f;
-            aycDipBas = aycFlasBas = -10f;
-            aycDipSonraki = aycFlasSonraki = aycSecimBas = 0f;
+            aycDipBas = -10f;
+            aycDipSonraki = aycSecimBas = aycDalgaBoy = aycOdakBoy = 0f;
             aycSecili = -1;
             aycAcik = aycAtla = false;
         }
@@ -194,24 +233,60 @@ namespace KuryeTycoon
                 ScKoy(aycTup, (f.x0 + f.x1) * 0.5f * dg, (f.y0 + f.y1) * 0.5f * dy, (f.x1 - f.x0) * dg * 1.3f, Mathf.Max(24f, (f.y1 - f.y0) * dy * 12f));
             }
             AycKoy(aycPriz, y.prizDugme, 0.085f, 0.07f);
-            AycKoy(aycTvIsik, y.tvIsik, 0.04f, 0.04f);
+            AycKoy(aycMonitorIsik, y.monitorIsik, 0.035f, 0.035f);
             AycKoy(aycSigorta, y.sigorta, 0.045f, 0.045f);
-            AycKoy(aycObjektif, y.objektif, 0.085f, 0.085f);
-            AycKoy(aycFlas, y.flas, 1.1f, 0.9f);
-            if (aycKadran != null)
+            AycKoy(aycHoparlor, y.hoparlor, 0.13f, 0.055f);
+            AycKoy(aycKameraIsik, y.kameraIsik, 0.03f, 0.03f);
+            // ses dalgası halkaları: boyu USS'te sabit değil, hoparlörün ekrandaki boyuna göre (ölçek koddan)
+            if (aycDalga.Count > 0)
             {
-                var k = y.kadran;
-                ScKoy(aycKadran, (k.x0 + k.x1) * 0.5f * dg, (k.y0 + k.y1) * 0.5f * dy, (k.x1 - k.x0) * dg * 2.1f, (k.y1 - k.y0) * dy * 2.6f);
+                aycDalgaBoy = Mathf.Max(8f, 0.06f * y.hoparlorOn.m * dg);
+                foreach (var e in aycDalga)
+                {
+                    e.style.width = e.style.height = aycDalgaBoy;
+                    e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = aycDalgaBoy * 0.5f;
+                    e.style.left = y.hoparlorOn.x * dg - aycDalgaBoy * 0.5f;
+                    e.style.top = y.hoparlorOn.y * dy - aycDalgaBoy * 0.5f;
+                }
             }
-            if (aycTv != null)
+            if (aycMonitor != null)
             {
-                var k = y.tvEkran;
+                var k = y.monitor;
                 float eg = (k.x1 - k.x0) * dg, ey = (k.y1 - k.y0) * dy;
-                ScKoy(aycTv, (k.x0 + k.x1) * 0.5f * dg, (k.y0 + k.y1) * 0.5f * dy, eg, ey);
-                float kose = Mathf.Min(eg, ey) * 0.16f;
-                aycTv.style.borderTopLeftRadius = aycTv.style.borderTopRightRadius = aycTv.style.borderBottomLeftRadius = aycTv.style.borderBottomRightRadius = kose;
-                ScKoy(aycTvHale, (k.x0 + k.x1) * 0.5f * dg, (k.y0 + k.y1) * 0.5f * dy, eg * 2.6f, ey * 2.4f);
-                foreach (var c in aycTvCizgi) c.style.height = Mathf.Max(2f, ey * 0.09f);
+                ScKoy(aycMonitor, (k.x0 + k.x1) * 0.5f * dg, (k.y0 + k.y1) * 0.5f * dy, eg, ey);
+                ScKoy(aycMonitorHale, (k.x0 + k.x1) * 0.5f * dg, (k.y0 + k.y1) * 0.5f * dy, eg * 1.3f, ey * 1.35f);   // dar hale: ekranın hemen çevresi
+            }
+            if (aycOdak != null)
+            {
+                // netleme halkası: merceğin ekrandaki boyunda daire (kutusu yoksa merceğin yarıçapından)
+                var k = y.objektifKutu;
+                aycOdakBoy = AyarlarSahneYerlesim.Gecerli(k) ? Mathf.Max((k.x1 - k.x0) * dg, (k.y1 - k.y0) * dy) : 0.072f * y.objektif.m * dg;
+                aycOdakBoy = Mathf.Max(8f, aycOdakBoy);
+                aycOdak.style.width = aycOdak.style.height = aycOdakBoy;
+                aycOdak.style.borderTopLeftRadius = aycOdak.style.borderTopRightRadius = aycOdak.style.borderBottomLeftRadius = aycOdak.style.borderBottomRightRadius = aycOdakBoy * 0.5f;
+                aycOdak.style.left = y.objektif.x * dg - aycOdakBoy * 0.5f;
+                aycOdak.style.top = y.objektif.y * dy - aycOdakBoy * 0.5f;
+            }
+            if (aycTus.Count > 0)
+            {
+                // hücreler tuş alanının dört köşesi arasına dizilir (klavye arkaya yatık: üst ve alt kenar aynı hizada değil)
+                var k = y.klavyeKose;
+                float hg = Mathf.Abs(k[1].x - k[0].x) * dg / aycTusSutun * 0.80f, hy = Mathf.Abs(k[2].y - k[0].y) * dy / aycTusSatir * 0.74f;
+                hg = Mathf.Max(2f, hg);
+                hy = Mathf.Max(2f, hy);
+                for (int r = 0; r < aycTusSatir; r++)
+                {
+                    float v = (r + 0.5f) / aycTusSatir;
+                    for (int c = 0; c < aycTusSutun; c++)
+                    {
+                        float u = (c + 0.5f) / aycTusSutun;
+                        float x = Mathf.Lerp(Mathf.Lerp(k[0].x, k[1].x, u), Mathf.Lerp(k[2].x, k[3].x, u), v);
+                        float yy = Mathf.Lerp(Mathf.Lerp(k[0].y, k[1].y, u), Mathf.Lerp(k[2].y, k[3].y, u), v);
+                        ScKoy(aycTus[r * aycTusSutun + c], x * dg, yy * dy, hg, hy);
+                    }
+                }
+                float kg = Mathf.Abs(k[3].x - k[0].x) * dg, ky = Mathf.Abs(k[3].y - k[0].y) * dy;
+                ScKoy(aycKlavyeHale, (k[0].x + k[3].x) * 0.5f * dg, (k[0].y + k[3].y) * 0.5f * dy, kg * 1.35f, ky * 1.9f);
             }
             if (aycPin != null)
             {
@@ -220,6 +295,11 @@ namespace KuryeTycoon
                 {
                     var e = i < aycRota.Count ? aycRota[i] : aycPin;
                     float cx = Mathf.Lerp(h.x0, h.x1, AycRotaYer[i].x) * dg, cy = Mathf.Lerp(h.y0, h.y1, AycRotaYer[i].y) * dy;
+                    if (y.rota != null && y.rota.Length == AycRotaYer.Length && y.rota[i] != null && y.rota[i].Gecerli)
+                    {
+                        cx = y.rota[i].x * dg;
+                        cy = y.rota[i].y * dy;
+                    }
                     // boyu USS'te; öğe merkezinden yerleşsin diye sol üst köşe = merkez (kaydırma USS'te: translate −%50)
                     e.style.left = cx;
                     e.style.top = cy;
@@ -259,7 +339,6 @@ namespace KuryeTycoon
             {
                 aycSecili = amAyarBolum;
                 aycSecimBas = simdi;
-                aycFlasSonraki = simdi + 0.9f;   // Grafik'e geçince ilk flaş hemen
             }
             for (int i = 0; i < aycSev.Length; i++) aycSev[i] = Mathf.MoveTowards(aycSev[i], i == aycSecili ? 1f : 0f, dt * 2.5f);
 
@@ -267,9 +346,10 @@ namespace KuryeTycoon
             AycVurguNefes(simdi);
             if (aycYer == null) return;
             AycDilSehirYaz(simdi, aycSev[0], aycSev[1]);
-            AycSesYaz(simdi, aycSev[2]);
+            AycSesYaz(simdi, aycSev[2], dusuk);
             AycEkranYaz(simdi, aycSev[3]);
-            AycGrafikYaz(simdi, aycSev[4], dusuk);
+            AycGrafikYaz(simdi, aycSev[4]);
+            AycKlavyeYaz(simdi, aycSev[AmKlavyeBolumu], dusuk);
         }
 
         /// <summary>Her zaman olanlar: floresan (vızıltı, kırpışma), tahtanın ışığı ve tozu, kupanın buharı, küçük ışıklar.</summary>
@@ -304,9 +384,9 @@ namespace KuryeTycoon
             }
             // çoklu prizin düğmesi: neon gibi hafifçe titrer; kırpışmada o da kısılır
             ScOpak(aycPriz, (0.34f + 0.07f * Mathf.Sin(simdi * 2.1f) + 0.05f * (Mathf.PerlinNoise(simdi * 9f, 7.1f) - 0.5f)) * (0.4f + 0.6f * dip));
-            // televizyonun güç ışığı: beklemede yavaşça yanıp söner, Ekran seçiliyken sürekli yanar
-            float bekleme = Mathf.Repeat(simdi, 2.4f) < 1.2f ? 0.46f : 0.10f;
-            ScOpak(aycTvIsik, Mathf.Lerp(bekleme, 0.6f, aycSev[3]));
+            // monitörün güç ışığı: beklemede yavaşça nefes alır, Ekran seçiliyken sürekli yanar
+            float bekleme = 0.22f + 0.16f * Mathf.Sin(simdi * 1.6f);
+            ScOpak(aycMonitorIsik, Mathf.Lerp(bekleme, 0.45f, aycSev[3]));
             // sigorta kutusu: 3,4 sn'de bir kısa çakan küçük ışık
             ScOpak(aycSigorta, Mathf.Repeat(simdi + 0.7f, 3.4f) < 0.16f ? 0.7f : 0.08f);
         }
@@ -324,7 +404,8 @@ namespace KuryeTycoon
                 if (nefes)
                 {
                     aycVurguYazildi[k.bolum] = true;
-                    k.vurgu.style.opacity = 0.90f + 0.10f * Mathf.Sin((simdi - aycSecimBas - 0.5f) * 1.15f + Mathf.PI * 0.5f);
+                    // yama = sahne + (yanık − sönük): 0,5 saydamlık ışığın yarısı demek (USS'teki .secili değeriyle aynı düzey)
+                    k.vurgu.style.opacity = 0.50f + 0.05f * Mathf.Sin((simdi - aycSecimBas - 0.5f) * 1.15f + Mathf.PI * 0.5f);
                 }
                 else if (aycVurguYazildi[k.bolum])
                 {
@@ -347,7 +428,7 @@ namespace KuryeTycoon
                     float boy = 0.10f * pm;
                     aycKure.style.translate = new Translate(n.x * aycDg + 0.05f * Mathf.Cos(a) * pm - 8f, n.y * aycDy - (0.012f + 0.016f * Mathf.Sin(a)) * pm - 8f);
                     aycKure.style.scale = new Scale(new Vector3(boy / 16f, boy / 16f, 1f));
-                    aycKure.style.opacity = dil * 0.34f * Mathf.Clamp01(0.5f + 0.75f * Mathf.Sin(a));
+                    aycKure.style.opacity = dil * 0.20f * Mathf.Clamp01(0.5f + 0.75f * Mathf.Sin(a));
                 }
             }
             if (aycPin == null) return;
@@ -371,12 +452,27 @@ namespace KuryeTycoon
             aycPinHalka.style.opacity = u < 0.56f ? 0f : sehir * 0.75f * (1f - q) * (1f - q);
         }
 
-        /// <summary>Ses: kadran sıcak ışır (her zaman çok hafif, seçiliyken belirgin), hoparlörden notalar süzülüp söner.</summary>
-        void AycSesYaz(float simdi, float ses)
+        /// <summary>
+        /// Ses: hoparlörün ışık halkası (her zaman çok hafif, seçiliyken ritimle atar), önünden yayılıp sönen ses dalgası
+        /// halkaları, üstünden süzülüp sönen notalar.
+        /// </summary>
+        void AycSesYaz(float simdi, float ses, bool dusuk)
         {
-            ScOpak(aycKadran, 0.05f + ses * (0.30f + 0.05f * Mathf.Sin(simdi * 1.7f) + 0.04f * (Mathf.PerlinNoise(simdi * 5f, 2.9f) - 0.5f)));
+            // ritim: saniyede ~2 vuruş; her vuruşta hızlı yükselip yavaş söner
+            float vurus = Mathf.Repeat((simdi - aycSecimBas) * 2.0f, 1f);
+            float atim = Mathf.Exp(-vurus * 4.5f);
+            ScOpak(aycHoparlor, 0.05f + ses * (0.09f + 0.16f * atim));
+            for (int i = 0; i < aycDalga.Count; i++)
+            {
+                var e = aycDalga[i];
+                if (ses <= 0f || (dusuk && i > 0)) { AmcGizle(e); continue; }
+                float u = Mathf.Repeat((simdi - aycSecimBas) / 1.5f + i / (float)aycDalga.Count, 1f);
+                float olcek = 0.5f + 2.3f * u;
+                e.style.scale = new Scale(new Vector3(olcek, olcek * 0.82f, 1f));
+                e.style.opacity = ses * 0.38f * Mathf.Clamp01(u * 6f) * (1f - u) * (1f - u);
+            }
             if (aycNota.Count == 0) return;
-            var n = aycYer.radyo;
+            var n = aycYer.hoparlor;
             float pm = n.m * aycDg;
             for (int i = 0; i < aycNota.Count; i++)
             {
@@ -386,7 +482,7 @@ namespace KuryeTycoon
                 float u = Mathf.Repeat(simdi / (3.8f + 1.2f * f) + i / (float)aycNota.Count, 1f);
                 float yon = i % 2 == 0 ? -1f : 1f;
                 float x = n.x * aycDg + (yon * (0.012f + 0.05f * u) + 0.012f * Mathf.Sin(u * 7f + i * 1.9f)) * pm;
-                float yy = n.y * aycDy - (0.02f + 0.125f * u) * pm;   // tahtanın yazı yüzeyinin altında kalır
+                float yy = n.y * aycDy - (0.02f + 0.125f * u) * pm;   // defterin yazı yüzeyinin altında kalır
                 float olcek = Mathf.Clamp(0.05f * pm / 18f * (0.8f + 0.35f * u), 0.5f, 2.4f);
                 e.style.translate = new Translate(x - 7f, yy - 9f);
                 e.style.scale = new Scale(new Vector3(olcek, olcek, 1f));
@@ -395,38 +491,77 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Ekran: televizyonun ekranı ışır ve hafifçe titrer; iki soluk parazit çizgisi yukarıdan aşağı kayar.</summary>
+        /// <summary>Ekran: monitörün ekranı yumuşakça ışır (hafif nefes); 5 sn'de bir üstünden soldan sağa bir parıltı kayar.</summary>
         void AycEkranYaz(float simdi, float ekran)
         {
-            if (aycTv == null) return;
-            if (ekran <= 0f) { AmcGizle(aycTv); AmcGizle(aycTvHale); return; }
-            float kar = Mathf.PerlinNoise(simdi * 8f, 4.2f);
-            float sicrama = Mathf.PerlinNoise(simdi * 1.1f, 9.3f) > 0.78f ? 0.07f * Mathf.PerlinNoise(simdi * 31f, 1.7f) : 0f;   // ara sıra parazit
-            aycTv.style.opacity = ekran * (0.16f + 0.07f * kar + sicrama);
-            aycTvHale.style.opacity = ekran * (0.09f + 0.03f * kar + sicrama * 0.5f);
-            float boy = aycTv.resolvedStyle.height;
-            if (float.IsNaN(boy) || boy < 2f) return;
-            for (int i = 0; i < aycTvCizgi.Count; i++)
-            {
-                float u = Mathf.Repeat(simdi * (0.22f + 0.09f * i) + 0.47f * i, 1f);
-                aycTvCizgi[i].style.translate = new Translate(0f, (u * 1.25f - 0.15f) * boy);
-            }
+            if (aycMonitor == null) return;
+            if (ekran <= 0f) { AmcGizle(aycMonitor); AmcGizle(aycMonitorHale); return; }
+            float nefes = 0.5f + 0.5f * Mathf.Sin(simdi * 0.9f);
+            aycMonitor.style.opacity = ekran * (0.06f + 0.025f * nefes);
+            aycMonitorHale.style.opacity = ekran * (0.04f + 0.015f * nefes);
+            float en = aycMonitor.resolvedStyle.width;
+            if (float.IsNaN(en) || en < 2f) return;
+            float u = Mathf.Repeat((simdi - aycSecimBas) / 5f, 1f);
+            // döngünün ilk %28'inde ekranı geçer, gerisinde ekranın dışında bekler
+            aycMonitorParilti.style.translate = new Translate((Mathf.Clamp01(u / 0.28f) * 1.5f - 0.35f) * en, 0f);
         }
 
-        /// <summary>Grafik: objektifte soluk parıltı; 7–14 sn'de bir (sekmeye geçince hemen) flaş patlar, oda bir an aydınlanır.</summary>
-        void AycGrafikYaz(float simdi, float grafik, bool dusuk)
+        /// <summary>
+        /// Klavye: tuşların arka ışığı hafifçe yanıp söner. Soldan sağa, hafif çapraz ilerleyen yavaş bir dalga (hücreler sırayla
+        /// parlar), üstüne bütün klavyenin nefesi; ~0,3 sn'de bir rastgele tek bir tuş basılmış gibi parlayıp söner. Render'daki
+        /// arka ışık sabit ve soluk: hareket yalnız buradan. Parlaklık ölçülü (en çok ~0,45). Düşük kalitede tek tuş parlaması yok.
+        /// </summary>
+        void AycKlavyeYaz(float simdi, float klavye, bool dusuk)
         {
-            ScOpak(aycObjektif, grafik * (0.20f + 0.08f * Mathf.Sin(simdi * 1.3f)));
-            if (aycFlas == null) return;
-            if (aycSecili == 4 && simdi >= aycFlasSonraki)
+            if (aycTus.Count == 0) return;
+            if (klavye <= 0f)
             {
-                aycFlasBas = simdi;
-                aycFlasSonraki = simdi + 7f + (float)aycRastgele.NextDouble() * 7f;
+                foreach (var e in aycTus) AmcGizle(e);
+                AmcGizle(aycKlavyeHale);
+                return;
             }
-            float t = simdi - aycFlasBas;
-            float f = t < 0f || t > 0.7f ? 0f : (t < 0.04f ? t / 0.04f : Mathf.Exp(-(t - 0.04f) / 0.11f));
-            ScOpak(aycFlas, 0.85f * f);
-            ScOpak(aycOdaFlas, dusuk ? 0f : 0.05f * f);
+            float t = simdi - aycSecimBas;
+            float nefes = 0.5f + 0.5f * Mathf.Sin(t * 1.3f);
+            ScOpak(aycKlavyeHale, klavye * (0.05f + 0.035f * nefes));
+            // basılan tuş: her 0,32 sn'lik dilimde bir hücre; dilimin başında parlak, sonuna doğru söner
+            float dilim = t / 0.32f;
+            int sira = Mathf.FloorToInt(dilim);
+            int basili = dusuk ? -1 : Mathf.FloorToInt(AmgKarma(sira + 7, 12.9898f) * aycTus.Count);
+            float basis = Mathf.Exp(-(dilim - sira) * 3.2f);
+            for (int r = 0; r < aycTusSatir; r++)
+                for (int c = 0; c < aycTusSutun; c++)
+                {
+                    int i = r * aycTusSutun + c;
+                    float dalga = 0.5f + 0.5f * Mathf.Sin(t * 2.4f - c * 0.52f - r * 0.35f);
+                    float a = 0.07f + 0.06f * nefes + 0.20f * dalga * dalga * dalga;
+                    if (i == basili) a += 0.30f * basis;
+                    ScOpak(aycTus[i], klavye * Mathf.Min(0.48f, a));
+                }
+        }
+
+        /// <summary>
+        /// Grafik: fotoğraf makinesinin objektifinde küçük bir yansıma merceğin içinde döner ve yavaşça renk değiştirir
+        /// (mor, turkuaz, kehribar: mercek kaplaması); 4,2 sn'de bir netleme halkası merceğin çevresinden içeri daralıp söner;
+        /// gövdedeki küçük kırmızı ışık beklemede çok soluk, seçiliyken kayıt ışığı gibi yanıp söner.
+        /// </summary>
+        void AycGrafikYaz(float simdi, float grafik)
+        {
+            ScOpak(aycKameraIsik, 0.06f + grafik * (Mathf.Repeat(simdi - aycSecimBas, 1.2f) < 0.7f ? 0.50f : 0.10f));
+            if (aycObjektif == null) return;
+            if (grafik <= 0f) { AmcGizle(aycObjektif); AmcGizle(aycOdak); return; }
+            var n = aycYer.objektif;
+            float pm = n.m * aycDg, a = simdi * 0.9f;
+            float boy = 0.034f * pm;
+            aycObjektif.style.translate = new Translate(n.x * aycDg + 0.017f * Mathf.Cos(a) * pm - 8f, n.y * aycDy - 0.015f * Mathf.Sin(a) * pm - 8f);
+            aycObjektif.style.scale = new Scale(new Vector3(boy / 16f, boy / 16f, 1f));
+            aycObjektif.style.unityBackgroundImageTintColor = Color.HSVToRGB(Mathf.Repeat(0.55f + 0.35f * Mathf.Sin(simdi * 0.33f), 1f), 0.45f, 1f);
+            aycObjektif.style.opacity = grafik * (0.30f + 0.06f * Mathf.Sin(simdi * 1.3f));
+            // netleme: halka 1,35 kattan 0,62 kata daralır, sonunda kısa bir an parlayıp söner
+            float u = Mathf.Repeat((simdi - aycSecimBas) / 4.2f, 1f);
+            float q = Mathf.Clamp01(u / 0.22f);
+            float olcek = Mathf.Lerp(1.35f, 0.62f, Mathf.SmoothStep(0f, 1f, q));
+            aycOdak.style.scale = new Scale(new Vector3(olcek, olcek, 1f));
+            aycOdak.style.opacity = u > 0.30f ? 0f : grafik * 0.42f * Mathf.Clamp01(q * 4f) * (u < 0.22f ? 1f : 1f - (u - 0.22f) / 0.08f);
         }
     }
 }

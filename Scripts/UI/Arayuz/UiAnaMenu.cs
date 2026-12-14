@@ -70,7 +70,7 @@ namespace KuryeTycoon
         // u199: 3D arka plan açıkken sönen statik görseller ve koyulaşan perdeler (alt ekranlar)
         readonly List<VisualElement> gsArkalar = new List<VisualElement>(), gsKarartlar = new List<VisualElement>(), gsKokler = new List<VisualElement>();
         bool am3B;
-        const int AmAyarBolumSayisi = 5;
+        const int AmAyarBolumSayisi = 6;   // Dil, Şehir, Ses, Ekran, Grafik, Klavye (UiAyarlarKlavye.cs)
 
         readonly List<Vector2Int> amCozunurlukler = new List<Vector2Int>();
         readonly List<string> amCozunurlukAdlari = new List<string>();
@@ -237,7 +237,7 @@ namespace KuryeTycoon
                 var ayarPanel = U.El(amAyar, "gs-kart", "gs-ayar-panel");
                 var sekmeler = U.El(ayarPanel, "gs-sekmeler");
                 U.Kalin(sekmeler, BuyukHarf(Dil.L("Ayarlar")), "gs-sekme-baslik");
-                string[] bolumAdlari = { Dil.L("Dil"), Dil.L("Şehir"), Dil.L("Ses"), Dil.L("Ekran"), Dil.L("Grafik") };
+                string[] bolumAdlari = { Dil.L("Dil"), Dil.L("Şehir"), Dil.L("Ses"), Dil.L("Ekran"), Dil.L("Grafik"), Dil.L("Klavye") };
                 for (int i = 0; i < AmAyarBolumSayisi; i++)
                 {
                     int k = i;
@@ -818,7 +818,7 @@ namespace KuryeTycoon
             for (int i = 0; i < AmAyarBolumSayisi; i++) AyarBolumu(y, i);
         }
 
-        /// <summary>Ayarlar ekranının bir bölümü: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik (cam temadaki sol listenin sırası).</summary>
+        /// <summary>Ayarlar ekranının bir bölümü: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik, 5 Klavye (cam temadaki sol listenin sırası).</summary>
         void AyarBolumu(Yazici y, int bolum)
         {
             switch (bolum)
@@ -872,6 +872,9 @@ namespace KuryeTycoon
                         y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
                         y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
                     }
+                    break;
+                case AmKlavyeBolumu:
+                    KlavyeAyari(y);   // kısayollar ve tuş atama (UiAyarlarKlavye.cs; tablo Core/Tuslar.cs)
                     break;
             }
         }

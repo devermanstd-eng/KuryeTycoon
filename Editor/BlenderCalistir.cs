@@ -109,6 +109,25 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>Ödül duvarının yalnız ışık anahtarının kapalı yaması (anahtar_kapali.png) ve canlılık yerleri (canli.json).
+        /// Göstergenin plakaya vuran ışığı ayarlanınca (cfg.json > gosterge_isik) bütün sahneyi yeniden çizmeden yeter.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız anahtar yaması")]
+        static void OdulDuvariAnahtar()
+        {
+            // Yalnız anahtar_kapali.png (sahnenin ~60 piksellik kırpıntısı: tam üretimin çok küçük bir parçası). KURYE_ODUL_SADECE=anahtar.
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "anahtar" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Ödül duvarının yalnız fare kareleri (fare.png: 12 küçük kare) ve canlılık yerleri (canli.json).
+        /// Tam üretim (Ödül duvarını üret) bunu da çizer. KURYE_ODUL_SADECE=fare.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız fare kareleri")]
+        static void OdulDuvariFare()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "fare" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>u190: Rozet kutusu (rozet panosu): Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu/kutu.png,
         /// rozet_*.png, nesne_*.png. Yerleşim Resources/UI/RozetKutusu/yerlesim.json'dan (UiRozetPanosu.cs ile ortak). Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]
@@ -209,9 +228,20 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Kurulum sahnesinin yalnız çanta ve kupa yamaları (KURYE_KURULUM_ETKILESIM=canta,kupa): sahne.png ve katmanlar
+        /// YENİDEN ÇİZİLMEZ (diskten okunur); yalnız çantanın kapak kareleri (e_canta_*.png + _ana / _ikincil) ve zorluğa göre
+        /// değişen kupanın kareleri (e_kupa_*.png) çizilir, yerlesim.json'daki kayıtları yenilenir. Bütün sahneyi ve pedal
+        /// karelerini yeniden çizmemek için; diskteki sahne.png güncel betikle üretilmiş olmalı (kamera / nesne yerleri aynı).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi: yalnız çanta ve kupa yamaları")]
+        static void KurulumSahnesiCantaKupa()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_ETKILESIM", "canta,kupa" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
         /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
-        /// vurgu_dil / _sehir / _ses / _ekran / _grafik.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
+        /// vurgu_dil / _sehir / _ses / _ekran / _grafik / _klavye.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
         /// (betik yazar). UiAyarlarSahne.cs gösterir; sahne.png yoksa Ayarlar eski cam panelle kurulur. Malzemeler ve yardımcılar
         /// ana_menu_garaj.py ve kurulum_sahne.py'den. Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesini üret")]

@@ -23,7 +23,8 @@ namespace KuryeTycoon
     {
         /// <summary>Çalışma lambasının abajurunun ağzı ve ışığın duvarda baktığı nokta.</summary>
         public ScNokta lamba, lambaHedef;
-        /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının sağ alt köşesi.</summary>
+        /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının kıvrılan sağ alt köşesi
+        /// (x1 / y1 = px / py kâğıdın köşesi; x0 / y0 kıvrımın en çok uzandığı yer).</summary>
         public ScKesit[] anahtarlar;
         public ScKesit takvim;
         public KycPano[] panolar;
@@ -32,6 +33,19 @@ namespace KuryeTycoon
         /// <summary>Işık kapalıyken sahnenin üstüne konan küçük yamaların yeri: kolun "kapalı" hâli (yama_anahtar_kapali.png) ve
         /// sönük çalışma lambası (yama_lamba_sonuk.png). Resim yoksa yama çizilmez (oda yine kararır).</summary>
         public KsAlan anahtarYama, lambaYama;
+        /// <summary>Duvar takvimi (render'da boş kâğıt; UiKayitlarYazi.cs gerçek tarihi çizer): kâğıdın tamamı, ay / yıl başlığının
+        /// yeri, gün adları + gün ızgarasının yeri. takvimKoseler: kâğıdın dört köşesi (sol üst, sağ üst, sağ alt, sol alt; x, y
+        /// çiftleri): kamera duvara dik baktığı için takvimSayfa ile aynı dikdörtgen (betik ikisini de yazar).</summary>
+        public KsAlan takvimSayfa, takvimBaslik, takvimIzgara;
+        /// <summary>Takvimin üstündeki aylık resmin yeri (render'da boş kâğıt; arayüz o ayın takvim_&lt;ay&gt;.png'sini koyar).</summary>
+        public KsAlan takvimGorsel;
+        /// <summary>Işık anahtarının kapağındaki küçük gösterge penceresi (LED: ışık açıkken yeşil, kapalıyken turuncu). Dosyada
+        /// yoksa eski davranış: yalnız ışık kapalıyken kolun üstünde turuncu parıltı.</summary>
+        public ScKesit gosterge;
+        public float[] takvimKoseler;
+        /// <summary>Panodaki boş kâğıtlar (arayüz dile göre yazar) ve klasör sırt etiketleri. Dosyada yoksa yazı çizilmez.</summary>
+        public KyzNot[] notlar;
+        public KyzEtiket[] klasorler;
     }
 
     /// <summary>yerlesim.json'un yalnız "canli" bölümü (dosyanın gerisini UiKayitlarSahne.cs > KayitlarSahneYerlesim okur).</summary>
@@ -55,19 +69,24 @@ namespace KuryeTycoon
     /// dil (UiAnaMenuCanli.cs): yeni render yok, hepsi arayüz öğesi; yerleri Blender betiğinin yazdığı yerlesim.json > canli'dan.
     ///  • Çalışma lambası (sağ üst): abajurun ağzındaki sıcak parıltı ve duvardaki ışık havuzu nefes alır, hafifçe titrer; ışık
     ///    konisinin içinde toz zerreleri süzülür (UiToz; kartların ALTINDA: yazının üstüne tane gelmez). Akşam / gece daha belirgin.
-    ///  • Anahtarlar (sol): ara sıra (ve ekran açılınca bir kez) kancalarında hafifçe sallanıp durulur. Her anahtar sahne
-    ///    resminden kesilmiş bir parçadır (gölgesiyle), kancanın çevresinde döner; durunca kesit gizlenir (resim aynen kalır).
-    ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra kıpırdar (aynı kesit yöntemi; rüzgârlı havada daha sık).
+    ///  • Anahtarlar (sol): kendiliğinden KIPIRDAMAZ; oyuncu bir takıma tıklayınca o takım bir itişle sallanır (sönümlü sarkaç:
+    ///    ~3 sn'de durulur), yanındakiler de biraz gecikmeyle ve daha az sallanır; küçük metalik bir "tink" çalar (GameSounds
+    ///    Sfx.Para: var olan ses). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
+    ///    birlikte ayrı bir saydam katmandır (anahtar_&lt;n&gt;.png; sahne.png'de anahtar yok, yalnız çıta ve kancalar): kancanın
+    ///    çevresinde döner, arkasında boşluk kalmaz, gölge de onunla salınır. (Eski üretimde katman yoksa sahneden kesit.)
+    ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra hava akımıyla KIVRILIP kalkar: kâğıt ağ olarak eğilir (eğri, gölgeli;
+    ///    UiKayitlarKivrim.cs), seyrek ve yavaş; rüzgârlı havada daha sık. Takvimin
+    ///    gün ızgarası, panodaki notlar ve klasör etiketleri render'da boştur: UiKayitlarYazi.cs seçili dilde ve gerçek tarihle yazar.
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
-    ///    çevresinde %1,2 büyür, altına gölge düşer, klipsin çevresinde sıcak ışık yanar. Geçiş koddan (yumuşak), USS'siz.
+    ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
     ///  • Günün saatine göre ince renk tonu (AnaMenuIsik; ana menüyle aynı dönem); yağmurlu / fırtınalı havada duvarda serin,
     ///    oynak bir ışık (dışarıdaki yağmurun yansıması gibi).
     ///  • Işık anahtarı (solda, borunun altındaki beyaz kutu) ÇALIŞIR: tıklayınca oda ışıkları söner (hızlı, yumuşak), tekrar
     ///    tıklayınca floresan gibi kısa bir titremeyle yanar; anahtar tıkı (KurulumSesleri "tik"). Karanlıkta sahnenin, şirket
     ///    rengi katmanlarının ve kartların üstüne koyu lacivert bir örtü gelir (kâğıtların olduğu orta bölüm daha az karanlık:
     ///    kapı aralığından gelen soğuk ışık; kartlar okunur ve kullanılır), lambanın parıltısı / ışık havuzu / tozu kapanır,
-    ///    kolun "kapalı" hâli ve sönük lamba önceden çizilmiş küçük yamalarla gösterilir (varsa), anahtarın üstünde turuncu
-    ///    gösterge ışığı yanar. Durum oturum boyunca hatırlanır (statik; kaydedilmez). Fare üstündeyken sıcak nokta imleci ve
+    ///    kolun "kapalı" hâli ve sönük lamba önceden çizilmiş küçük yamalarla gösterilir (varsa). Kapağındaki küçük gösterge
+    ///    penceresinde LED hep yanar: ışık açıkken yeşil, kapalıyken turuncu (karanlıkta bulunsun; ödül duvarıyla aynı renkler). Durum oturum boyunca hatırlanır (statik; kaydedilmez). Fare üstündeyken sıcak nokta imleci ve
     ///    hafif parıltı (kurulum sahnesindeki dil).
     /// Ekran açık değilken adım hemen döner (hiçbir şey yazılmaz). Grafik kalitesi Düşük'ken adımların yarısı atlanır, toz
     /// yarıya iner, yağmur ışığı yoktur. Görünüm: Resources/UI/Arayuz/KayitlarSahne.uss ("kyc-").
@@ -76,10 +95,19 @@ namespace KuryeTycoon
     {
         const int KycTozAdet = 22;
         /// <summary>Fare üstündeyken panonun büyümesi (oran) ve geçiş hızı (1 / sn).</summary>
-        const float KycBuyume = 0.012f, KycGecisHizi = 6f;
+        const float KycBuyume = 0.007f, KycGecisHizi = 6f;
+        /// <summary>
+        /// Fare üstündeyken klipsin çevresindeki sıcak ışığın ve panonun altına düşen gölgelerin (iç, dış) en büyük saydamlığı.
+        /// Vurgu göz almasın diye yarıya indirildi (ışık 0,22 → 0,11; gölgeler 0,26 / 0,12 → 0,15 / 0,06; büyüme %1,2 → %0,7).
+        /// </summary>
+        const float KycKlipsIsik = 0.11f, KycGolgeIc = 0.15f, KycGolgeDis = 0.06f;
 
         /// <summary>Kesilip döndürülen parça (anahtar, takvim köşesi): en son yazılan açı (derece; 0 = gizli).</summary>
-        class KycKesitEl { public ScKesit k; public VisualElement e; public float aci; }
+        /// katman: parça sahne resminden kesilmiş değil, kendi saydam resmi (anahtar_&lt;n&gt;.png: anahtarlar + gölgeleri; sahnede
+        /// anahtar yok): hep görünür, yalnız döner; arkasında boşluk kalmaz.
+        /// hiz: sarkacın açısal hızı (derece / sn); hedefAci: sarkacın o anki açısı (yazılan aci'dan ayrı: küçük açı yazılmaz);
+        /// itisZamani / itisHiz: bekleyen itiş (komşu takım tıklanınca gecikmeyle gelir; itisZamani &lt; 0: yok).
+        class KycKesitEl { public ScKesit k; public VisualElement e; public float aci; public bool katman; public float hiz, hedefAci, itisZamani = -1f, itisHiz; }
         /// <summary>Bir klips panonun hareketli parçaları: gölgeler, levha ve tırnak kesitleri, klips ışığı; sev: öne gelme (0–1).</summary>
         class KycPanoEl { public KycPano p; public VisualElement golge, golgeDis, levha, tirnak, isik; public float sev, yazilan = -1f; }
 
@@ -87,14 +115,20 @@ namespace KuryeTycoon
         VisualElement kycAlt, kycUst, kycTon, kycLamba, kycHavuz, kycTozKap;
         readonly List<VisualElement> kycToz = new List<VisualElement>(), kycYagmur = new List<VisualElement>();
         readonly List<KycKesitEl> kycAnahtarlar = new List<KycKesitEl>();
-        KycKesitEl kycTakvim;
         readonly List<KycPanoEl> kycPanolar = new List<KycPanoEl>();
         UiToz.Isik kycTozIsik;
         System.Random kycRastgele;
         Vector2 kycFare;
         bool kycFareVar, kycAcik, kycAtla, kycKaranlik;
         float kycSon, kycKontrol, kycYagmurSev, kycYagmurHedef, kycRuzgar;
-        float kycAnahtarBas = -100f, kycAnahtarSonraki, kycAnahtarGenlik, kycTakvimBas = -100f, kycTakvimSonraki, kycTakvimGenlik;
+        /// <summary>Anahtar takımlarının tıklama alanlarının kabı (kartların üstünde, karanlık örtünün altında).</summary>
+        VisualElement kycTikKap;
+        /// <summary>
+        /// Anahtar sarkacı: salınım frekansı (Hz), sönüm süresi (sn: genlik bu sürede 1/e'ye iner; ~3 sn'de durulur), tıklanan
+        /// takımın ilk genliği (derece), komşuya geçen pay (her kanca uzaklığında çarpılır) ve gecikme (sn), en büyük açı.
+        /// </summary>
+        const float KycAnahtarFrekans = 1.35f, KycAnahtarSonum = 0.72f, KycAnahtarGenlik = 6.5f, KycAnahtarKomsu = 0.45f,
+                    KycAnahtarGecikme = 0.09f, KycAnahtarEnCok = 13f;
 
         // ---- ışık anahtarı
         /// <summary>Oda ışığı kapalı mı (oyuncu duvardaki anahtarla kapattı). Oturum boyunca hatırlanır; kayda girmez.</summary>
@@ -103,6 +137,12 @@ namespace KuryeTycoon
         static Texture2D kycOrtuDoku;
         /// <summary>En üstteki kap (kartların da üstünde): karanlık örtü, anahtarın gösterge ışığı ve tıklama alanı.</summary>
         VisualElement kycTepe, kycIsikOrtu, kycIsikNeon, kycIsikSicak, kycIsikKolYama, kycIsikLambaYama;
+        /// <summary>Anahtarın kapağındaki gösterge LED'i (ödül duvarındaki anahtarla aynı dil ve renkler: UiAlbumCanli.cs):
+        /// oval çekirdek (ortası açık), yumuşak hale ve duvara sızan ışık. Işık açıkken yeşil, kapalıyken turuncu.</summary>
+        VisualElement kycLed, kycLedHale, kycLedSizma;
+        float kycLedYazilan = -1f;
+        static readonly Color KycLedYesil = new Color(0.27f, 0.86f, 0.43f), KycLedYesilIc = new Color(0.78f, 1f, 0.84f),
+                              KycLedTuruncu = new Color(1f, 0.50f, 0.14f), KycLedTuruncuIc = new Color(1f, 0.84f, 0.59f);
         /// <summary>Oda ışığının o anki seviyesi (1 = yanık, 0 = sönük) ve son tıklamanın zamanı (yanma titremesi buradan sayılır).</summary>
         float kycIsikSev = 1f, kycIsikBas = -100f;
         /// <summary>Işığın sönme hızı (1 / sn): ~0,15 sn'de söner (yumuşak ama hızlı).</summary>
@@ -125,13 +165,25 @@ namespace KuryeTycoon
             kycAlt.SendToBack();   // tuvalin ilk çocuğu: katmanların altında
             kycUst = U.Gecirgen(kysTuval, "kyc-kap");
             kycTon = U.Gecirgen(kycUst, "kyc-ton");
+            KyzKur();   // KANCA: dile / tarihe bağlı yazılar (UiKayitlarYazi.cs): alt kabın ilk çocuğu, kesitlerin ve gölgelerin altında
 
             var y = kycYer;
             if (y != null && y.anahtarlar != null)
                 foreach (var a in y.anahtarlar)
-                    if (a != null && a.Gecerli) kycAnahtarlar.Add(new KycKesitEl { k = a, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) });
-            if (y != null && y.takvim != null && y.takvim.Gecerli)
-                kycTakvim = new KycKesitEl { k = y.takvim, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) };
+                {
+                    if (a == null || !a.Gecerli) continue;
+                    // yeni üretim: anahtar takımı (gölgesiyle) ayrı saydam katman, sahnede anahtar yok. Katman dosyası yoksa
+                    // (eski üretim: anahtarlar sahne.png'de) eski yöntem: sahneden kesit, yalnız oynarken görünür.
+                    var ad = Resources.Load<Texture2D>("UI/Kayitlar/anahtar_" + (kycAnahtarlar.Count + 1));
+                    if (ad != null)
+                    {
+                        var ke = U.Gecirgen(kycAlt, "kyc-anahtar-katman");
+                        ke.style.backgroundImage = new StyleBackground(ad);
+                        kycAnahtarlar.Add(new KycKesitEl { k = a, e = ke, katman = true });
+                    }
+                    else kycAnahtarlar.Add(new KycKesitEl { k = a, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) });
+                }
+            if (y != null && y.takvim != null && y.takvim.Gecerli) KkvKur(y.takvim);   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
             if (y != null && y.panolar != null)
                 for (int i = 0; i < y.panolar.Length && i < SaveSystem.SlotCount; i++)
                 {
@@ -173,10 +225,99 @@ namespace KuryeTycoon
             }
 
             KycIsikKur(y, sicak);
+            KycAnahtarTikKur(sicak);
 
             kysKok.RegisterCallback<PointerMoveEvent>(KycFareOynadi, TrickleDown.TrickleDown);
             kysKok.RegisterCallback<PointerLeaveEvent>(_ => kycFareVar = false);
             kysKok.schedule.Execute(KycCanlandir).Every(ScAdimMs);
+        }
+
+        /// <summary>
+        /// Anahtar takımlarının tıklama alanları (KycKur'dan): her takımın GÖRÜNEN bölgesi (katmanın üst ~%70'i ve sağ ~%90'ı:
+        /// gerisi duvara düşen gölge; eski üretimde kesitin tamamı). Kartların üstündeki ayrı bir kapta (KycYerles öne alır),
+        /// karanlık örtünün altında: ışık kapalıyken vurgu da kararır. Fare üstündeyken sıcak nokta imleci ve hafif parıltı.
+        /// </summary>
+        void KycAnahtarTikKur(Texture2D sicak)
+        {
+            if (kycAnahtarlar.Count == 0) return;
+            kycTikKap = U.Gecirgen(kysTuval, "kyc-kap");
+            for (int i = 0; i < kycAnahtarlar.Count; i++)
+            {
+                var a = kycAnahtarlar[i];
+                float g = a.k.x1 - a.k.x0, b = a.k.y1 - a.k.y0;
+                var alan = U.El(kycTikKap, "kyc-anahtar", "takim");
+                if (a.katman) KsYuzdeYer(alan, a.k.x0 + g * 0.10f, a.k.y0, a.k.x1, a.k.y0 + b * 0.70f);
+                else KsYuzdeYer(alan, a.k.x0, a.k.y0, a.k.x1, a.k.y1);
+                alan.style.cursor = new StyleCursor(new UnityEngine.UIElements.Cursor { texture = KeImlecDoku(), hotspot = new Vector2(11f, 11f) });
+                var vurgu = U.Gecirgen(alan, "kyc-anahtar-vurgu");
+                vurgu.style.backgroundImage = new StyleBackground(sicak);
+                int sira = i;
+                alan.RegisterCallback<PointerEnterEvent>(_ => alan.AddToClassList("ust"));
+                alan.RegisterCallback<PointerLeaveEvent>(_ => alan.RemoveFromClassList("ust"));
+                alan.RegisterCallback<ClickEvent>(ev =>
+                {
+                    if (ev.button != 0) return;
+                    float en = alan.layout.width;
+                    KycAnahtarTikla(sira, en > 1f ? ev.localPosition.x / en : 0.5f);
+                    ev.StopPropagation();
+                });
+            }
+        }
+
+        /// <summary>
+        /// Bir anahtar takımına tıklandı (yer: tıklamanın alandaki yatay yeri, 0 sol – 1 sağ): takım tıklanan yanın tersine
+        /// itilir (ortaya yakınsa rastgele yöne), öteki takımlar kanca uzaklığına göre gecikmeyle ve azalarak aynı yöne.
+        /// İtiş açısal hız olarak eklenir (ilk genlik ≈ hız / açısal frekans): sallanırken yeniden tıklanırsa üstüne biner.
+        /// </summary>
+        void KycAnahtarTikla(int sira, float yer)
+        {
+            if (panoAcik || sira < 0 || sira >= kycAnahtarlar.Count) return;
+            // arayüzde artı açı saat yönü: kanca üstte olduğu için anahtarların ucu SOLA gider. Soldan itilen takım sağa (eksi açı).
+            float yon = yer < 0.4f ? -1f : yer > 0.6f ? 1f : (kycRastgele != null && kycRastgele.NextDouble() < 0.5 ? -1f : 1f);
+            float simdi = Time.unscaledTime;
+            float guc = 0.85f + 0.3f * (kycRastgele != null ? (float)kycRastgele.NextDouble() : 0.5f);
+            for (int i = 0; i < kycAnahtarlar.Count; i++)
+            {
+                var a = kycAnahtarlar[i];
+                int uzak = Mathf.Abs(i - sira);
+                float w = 2f * Mathf.PI * KycAnahtarFrekans;
+                a.itisHiz = yon * guc * KycAnahtarGenlik * w * Mathf.Pow(KycAnahtarKomsu, uzak);
+                a.itisZamani = simdi + KycAnahtarGecikme * uzak;
+            }
+            GameSounds.Play(Sfx.Para);   // küçük metalik "tink" (var olan efekt; Ayarlar > Ses kapalıysa çalmaz)
+        }
+
+        /// <summary>
+        /// Her adımda: anahtar takımlarının sönümlü sarkacı (θ'' = −w²θ − (2 / τ)θ'). Bekleyen itiş zamanı gelince hıza eklenir;
+        /// açı ve hız çok küçülünce takım tam durur (0: render'daki duruşu; kendiliğinden hareket yok). Adım uzunsa (Düşük
+        /// kalite, takılma) küçük alt adımlara bölünür.
+        /// </summary>
+        void KycAnahtarlariYaz(float simdi, float dt)
+        {
+            for (int i = 0; i < kycAnahtarlar.Count; i++)
+            {
+                var a = kycAnahtarlar[i];
+                if (a.itisZamani >= 0f && simdi >= a.itisZamani)
+                {
+                    float sinir = KycAnahtarEnCok * 2f * Mathf.PI * KycAnahtarFrekans;
+                    a.hiz = Mathf.Clamp(a.hiz + a.itisHiz, -sinir, sinir);
+                    a.itisZamani = -1f;
+                }
+                if (a.hiz == 0f && a.hedefAci == 0f) continue;   // duruyor
+                // her takım biraz farklı tempoda (anahtar sayısı / boyu farklı): birlikte başlayıp yavaşça ayrışırlar
+                float w = 2f * Mathf.PI * KycAnahtarFrekans * (0.93f + 0.14f * AmgKarma(i + 3, 12.9898f));
+                float kalan = dt;
+                while (kalan > 1e-5f)
+                {
+                    float h = Mathf.Min(kalan, 0.016f);
+                    kalan -= h;
+                    a.hiz += (-w * w * a.hedefAci - 2f / KycAnahtarSonum * a.hiz) * h;
+                    a.hedefAci += a.hiz * h;
+                }
+                a.hedefAci = Mathf.Clamp(a.hedefAci, -KycAnahtarEnCok, KycAnahtarEnCok);
+                if (Mathf.Abs(a.hedefAci) < 0.03f && Mathf.Abs(a.hiz) < 0.6f && a.itisZamani < 0f) { a.hedefAci = 0f; a.hiz = 0f; }
+                KycKesitYaz(a, a.hedefAci);
+            }
         }
 
         /// <summary>
@@ -195,7 +336,16 @@ namespace KuryeTycoon
             kycTepe = U.Gecirgen(kysTuval, "kyc-kap");
             kycIsikOrtu = U.Gecirgen(kycTepe, "kyc-ortu");
             kycIsikOrtu.style.backgroundImage = new StyleBackground(KycOrtuDoku());
-            kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));
+            if (y.gosterge != null && y.gosterge.Gecerli)
+            {
+                // gösterge penceresi var (yeni üretim): LED hep yanar (yeşil / turuncu); örtünün ÜSTÜNDE: karanlıkta da parlak
+                var pus = AnaMenuGaraj.Pus;
+                kycLedSizma = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
+                kycLedHale = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
+                kycLed = U.Gecirgen(kycTepe, "kyc-led");
+                U.Gecirgen(kycLed, "kyc-led-ic");
+            }
+            else kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));   // eski üretim: kolun üstünde turuncu parıltı
 
             // tıklama alanı: anahtar kutusu, çevresinde küçük payla (yüzdeyle: tuvalle birlikte ölçeklenir)
             var a = y.isikAnahtari;
@@ -214,6 +364,28 @@ namespace KuryeTycoon
             ScOpak(kycIsikOrtu, 1f - kycIsikSev);
             ScOpak(kycIsikKolYama, kycIsikKapali ? 1f : 0f);
             ScOpak(kycIsikLambaYama, 1f - kycIsikSev);
+            KycLedYaz(1f - kycIsikSev);
+        }
+
+        /// <summary>
+        /// Gösterge LED'i: k = karanlık (0 ışık açık: yeşil, 1 kapalı: turuncu; arası geçiş). Çekirdek hep görünür; hale ve
+        /// duvara sızan ışık turuncuda daha güçlü (karanlıkta anahtar bulunsun). Yalnız değişince yazar.
+        /// </summary>
+        void KycLedYaz(float k)
+        {
+            if (kycLed == null || Mathf.Abs(k - kycLedYazilan) < 0.004f) return;
+            kycLedYazilan = k;
+            Color renk = Color.Lerp(KycLedYesil, KycLedTuruncu, k);
+            kycLed.style.backgroundColor = renk;
+            kycLed.style.borderTopColor = kycLed.style.borderBottomColor = kycLed.style.borderLeftColor =
+                kycLed.style.borderRightColor = new Color(renk.r * 0.55f, renk.g * 0.55f, renk.b * 0.45f, 0.85f);
+            if (kycLed.childCount > 0)
+                kycLed[0].style.backgroundColor = Color.Lerp(KycLedYesilIc, KycLedTuruncuIc, k) * new Color(1f, 1f, 1f, 0.85f);
+            kycLedHale.style.unityBackgroundImageTintColor = renk;
+            kycLedSizma.style.unityBackgroundImageTintColor = renk;
+            ScOpak(kycLed, 1f);
+            ScOpak(kycLedHale, Mathf.Lerp(0.34f, 0.62f, k));
+            ScOpak(kycLedSizma, Mathf.Lerp(0.035f, 0.13f, k));
         }
 
         /// <summary>Işık kapalıyken görünen yama (Resources'taki resim; yoksa ya da yeri yazılmamışsa null: yama çizilmez).</summary>
@@ -252,6 +424,7 @@ namespace KuryeTycoon
             ScOpak(kycIsikLambaYama, kar);
             // anahtarın gösterge ışığı: yalnız ışık kapalıyken, çok hafif nefes alır (karanlıkta anahtar bulunsun)
             ScOpak(kycIsikNeon, kycIsikKapali ? kar * (0.5f + 0.08f * Mathf.Sin(simdi * 2.4f)) : 0f);
+            KycLedYaz(kar);
             return kycIsikSev;
         }
 
@@ -318,8 +491,18 @@ namespace KuryeTycoon
         {
             if (kycUst == null || kysDg < 2f || kysDy < 2f) return;
             float dg = kysDg, dy = kysDy;
-            foreach (var a in kycAnahtarlar) ScKesitYerles(a.e, a.k.x0, a.k.y0, a.k.x1, a.k.y1, a.k.px, a.k.py, dg, dy);
-            if (kycTakvim != null) ScKesitYerles(kycTakvim.e, kycTakvim.k.x0, kycTakvim.k.y0, kycTakvim.k.x1, kycTakvim.k.y1, kycTakvim.k.px, kycTakvim.k.py, dg, dy);
+            foreach (var a in kycAnahtarlar)
+            {
+                if (!a.katman) { ScKesitYerles(a.e, a.k.x0, a.k.y0, a.k.x1, a.k.y1, a.k.px, a.k.py, dg, dy); continue; }
+                // saydam katman: dikdörtgenine gerilir, kancanın çevresinde döner
+                float sol = a.k.x0 * dg, ust = a.k.y0 * dy;
+                a.e.style.left = sol;
+                a.e.style.top = ust;
+                a.e.style.width = (a.k.x1 - a.k.x0) * dg;
+                a.e.style.height = (a.k.y1 - a.k.y0) * dy;
+                a.e.style.transformOrigin = new TransformOrigin(a.k.px * dg - sol, a.k.py * dy - ust, 0f);
+            }
+            KkvYerles(dg, dy);   // KANCA: takvim köşesinin kıvrımı
             foreach (var el in kycPanolar)
             {
                 if (el == null) continue;
@@ -356,6 +539,16 @@ namespace KuryeTycoon
             }
             for (int i = 0; i < kycYagmur.Count; i++)
                 ScKoy(kycYagmur[i], (0.22f + 0.5f * i) * dg, (0.30f + 0.12f * i) * dy, 0.62f * dg, 0.8f * dy);
+            if (kycTikKap != null)
+            {
+                // anahtarların tıklama alanları kartların kabının üstünde, karanlık örtünün (kycTepe) hemen altında durmalı
+                int hedef = kysTuval.childCount - 1 - (kycTepe != null ? 1 : 0);
+                if (kysTuval.IndexOf(kycTikKap) != hedef)
+                {
+                    kycTikKap.BringToFront();
+                    if (kycTepe != null) kycTepe.BringToFront();
+                }
+            }
             if (kycTepe != null)
             {
                 // karanlık örtü kartların da üstünde olmalı (kartların kabı KycKur'dan sonra eklenir): en öne al
@@ -363,7 +556,21 @@ namespace KuryeTycoon
                 var a = kycYer.isikAnahtari;
                 float boy = (a.x1 - a.x0) * dg * 0.9f;
                 ScKoy(kycIsikNeon, a.px * dg, a.py * dy, boy, boy);
+                if (kycLed != null)
+                {
+                    // LED: gösterge penceresinin dikdörtgeni (oval); hale ve sızma ödül duvarındaki oranlarla (metre × m × tuval eni)
+                    var gs = kycYer.gosterge;
+                    float gx = (gs.x0 + gs.x1) * 0.5f * dg, gy = (gs.y0 + gs.y1) * 0.5f * dy;
+                    float gen = (gs.x1 - gs.x0) * dg, gboy = (gs.y1 - gs.y0) * dy;
+                    float pm = (a.x1 - a.x0) * dg / 0.08f;   // anahtar kutusu 8 cm: 1 metrenin pikseli
+                    ScKoy(kycLed, gx, gy, gen, gboy);
+                    kycLed.style.borderTopLeftRadius = kycLed.style.borderTopRightRadius =
+                        kycLed.style.borderBottomLeftRadius = kycLed.style.borderBottomRightRadius = gboy * 0.5f;
+                    ScKoy(kycLedHale, gx, gy, Mathf.Max(16f, 0.060f * pm), Mathf.Max(12f, 0.044f * pm));
+                    ScKoy(kycLedSizma, gx, gy + 0.01f * pm, Mathf.Max(44f, 0.22f * pm), Mathf.Max(40f, 0.20f * pm));
+                }
             }
+            KyzYerles();   // KANCA: yazıların kabı tuvalin yeni enine ölçeklenir (UiKayitlarYazi.cs)
             KycPanolariYaz(true);
         }
 
@@ -373,18 +580,20 @@ namespace KuryeTycoon
             kycYer = null;
             kycAlt = kycUst = kycTon = kycLamba = kycHavuz = kycTozKap = null;
             kycTepe = kycIsikOrtu = kycIsikNeon = kycIsikSicak = kycIsikKolYama = kycIsikLambaYama = null;
+            kycTikKap = null;
+            kycLed = kycLedHale = kycLedSizma = null;
+            kycLedYazilan = -1f;
             kycIsikSev = kycIsikKapali ? 0f : 1f;   // kycIsikKapali statik: ekran yeniden kurulunca da hatırlanır
             kycIsikBas = -100f;
             kycToz.Clear();
             kycYagmur.Clear();
             kycAnahtarlar.Clear();
-            kycTakvim = null;
+            KkvSifirla();   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
             kycPanolar.Clear();
             kycTozIsik = null;
             kycFareVar = kycAcik = kycAtla = kycKaranlik = false;
             kycSon = kycKontrol = kycYagmurSev = kycYagmurHedef = kycRuzgar = 0f;
-            kycAnahtarBas = kycTakvimBas = -100f;
-            kycAnahtarSonraki = kycTakvimSonraki = 0f;
+            KyzSifirla();   // KANCA: yazılar (UiKayitlarYazi.cs)
         }
 
         /// <summary>Her ~33 ms; yalnız Kayıtlı oyunlar ekranı açıkken iş yapar.</summary>
@@ -395,14 +604,11 @@ namespace KuryeTycoon
             float simdi = Time.unscaledTime;
             if (!kycAcik)
             {
-                // ekran yeni açıldı: anahtarlar bir kez sallanır (biri yanından geçmiş gibi), hava / dönem hemen okunur
+                // ekran yeni açıldı: hava / dönem hemen okunur (anahtarlar kendiliğinden sallanmaz: yalnız tıklanınca)
                 kycAcik = true;
                 kycSon = 0f;
                 kycKontrol = 0f;
-                kycAnahtarBas = simdi + 0.25f;
-                kycAnahtarGenlik = 2.4f;
-                kycAnahtarSonraki = simdi + 9f + (float)kycRastgele.NextDouble() * 9f;
-                kycTakvimSonraki = simdi + 4f + (float)kycRastgele.NextDouble() * 6f;
+                KkvBekle(simdi);
             }
             kycAtla = !kycAtla;
             bool dusuk = ScDusuk;
@@ -420,6 +626,7 @@ namespace KuryeTycoon
                 kycYagmurHedef = dusuk ? 0f : g.yagmur;
                 kycRuzgar = g.ruzgar;
                 kycTon.style.backgroundColor = ScDonemTonu(donem);
+                KyzGunKontrol();   // KANCA: gün değiştiyse takvim yeniden çizilir (UiKayitlarYazi.cs)
             }
 
             // fare hangi panonun üstünde (levha ve klipsin kolu); rozet panosu açıkken hiçbiri
@@ -439,7 +646,7 @@ namespace KuryeTycoon
             // oda ışığı (duvardaki anahtar): 1 yanık, 0 sönük; sönükken lamba, ışık havuzu ve toz kapanır, klips ışığı kısılır
             float oda = KycIsikYaz(simdi, dt);
             foreach (var el in kycPanolar)
-                if (el != null) ScOpak(el.isik, el.sev <= 0f ? 0f : 0.22f * Mathf.SmoothStep(0f, 1f, el.sev) * (0.92f + 0.08f * Mathf.Sin(simdi * 2.2f)) * (0.35f + 0.65f * oda));
+                if (el != null) ScOpak(el.isik, el.sev <= 0f ? 0f : KycKlipsIsik * Mathf.SmoothStep(0f, 1f, el.sev) * (0.96f + 0.04f * Mathf.Sin(simdi * 2.2f)) * (0.35f + 0.65f * oda));
 
             // lamba: yavaş nefes ve çok hafif titreme (ana menüdeki masa lambası gibi); karanlıkta biraz daha güçlü
             float nefes = Mathf.Sin(simdi * 0.8f), titreme = Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f;
@@ -455,26 +662,10 @@ namespace KuryeTycoon
                 ScOpak(kycYagmur[i], kycYagmurSev <= 0.01f ? 0f
                     : kycYagmurSev * 0.06f * (0.35f + 0.65f * Mathf.PerlinNoise(simdi * 1.3f, 3.7f + i * 5.1f)));
 
-            // anahtarlar: 9–18 sn'de bir (rüzgârda daha sık) hafif bir sarsıntı; her anahtar biraz gecikmeli ve farklı tempoda
-            if (simdi >= kycAnahtarSonraki)
-            {
-                kycAnahtarBas = simdi;
-                kycAnahtarGenlik = 1.3f + 1.3f * (float)kycRastgele.NextDouble();
-                kycAnahtarSonraki = simdi + (9f + (float)kycRastgele.NextDouble() * 9f) * (kycRuzgar >= 0.3f ? 0.6f : 1f);
-            }
-            for (int i = 0; i < kycAnahtarlar.Count; i++)
-            {
-                float f = AmgKarma(i + 3, 12.9898f);
-                KycKesitYaz(kycAnahtarlar[i], ScSalinim(simdi - kycAnahtarBas - 0.09f * i, kycAnahtarGenlik * (0.75f + 0.5f * f), 1.25f + 0.3f * f, 1.5f, 6f));
-            }
-            // takvim: sayfanın köşesi kısa bir an kıpırdar
-            if (simdi >= kycTakvimSonraki)
-            {
-                kycTakvimBas = simdi;
-                kycTakvimGenlik = 0.8f + 0.7f * (float)kycRastgele.NextDouble();
-                kycTakvimSonraki = simdi + (8f + (float)kycRastgele.NextDouble() * 12f) * (kycRuzgar >= 0.3f ? 0.5f : 1f);
-            }
-            if (kycTakvim != null) KycKesitYaz(kycTakvim, ScSalinim(simdi - kycTakvimBas, kycTakvimGenlik, 2.3f, 0.8f, 3.2f));
+            // anahtarlar: yalnız tıklanınca sallanır (sönümlü sarkaç); tıklanmadıkça render'daki duruşlarında sabit
+            KycAnahtarlariYaz(simdi, dt);
+            // takvim: sayfanın sağ alt köşesi ara sıra hava akımıyla kıvrılıp kalkar (seyrek, yavaş; UiKayitlarKivrim.cs)
+            KkvCanlandir(simdi, kycRuzgar);
         }
 
         /// <summary>Kesiti açısıyla döndürür (derece); açı sıfıra inince kesit gizlenir (altındaki resim aynısı: dikiş kalmaz).</summary>
@@ -484,6 +675,7 @@ namespace KuryeTycoon
             if (Mathf.Abs(aci) < 0.01f) aci = 0f;
             if (aci == k.aci) return;
             k.aci = aci;
+            if (k.katman) { k.e.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree)); return; }   // katman hep görünür
             ScOpak(k.e, aci == 0f ? 0f : 1f);
             if (aci != 0f) k.e.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree));
         }
@@ -511,8 +703,8 @@ namespace KuryeTycoon
                 // levha ve tırnak (dönüşüm noktaları çivide: ScKesitYerles), gölgeler (biraz aşağıda ve sağda: ışık soldan, üstten)
                 ScOpak(el.levha, acik ? 1f : 0f);
                 ScOpak(el.tirnak, acik ? 1f : 0f);
-                ScOpak(el.golge, 0.26f * e);
-                ScOpak(el.golgeDis, 0.12f * e);
+                ScOpak(el.golge, KycGolgeIc * e);
+                ScOpak(el.golgeDis, KycGolgeDis * e);
                 if (acik)
                 {
                     float kay = p.m * kysDg * 0.012f * e;   // gölgenin kayması: ~1,2 cm

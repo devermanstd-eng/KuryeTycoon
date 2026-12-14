@@ -1,12 +1,12 @@
 {
-  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, kadran, tvEkran, harita) ve noktalar (kupa, prizDugme, tvIsik, sigorta, radyo, objektif, flas, kure; m: o derinlikte 1 metrenin resim genisligine orani).",
-  "surum": 1,
+  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik, klavye) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, harita = tabletin ekrani, monitor = monitorun ekrani, objektifKutu = fotograf makinesinin on mercegi) ve noktalar (kupa, prizDugme, sigorta, kure, hoparlor = hoparlorun ustu, hoparlorOn = on yuzu, monitorIsik, objektif = on mercegin merkezi, kameraIsik, rota = tabletteki rotanin uc kosesi ve varis pini; klavye = klavyenin tus alaninin kutusu, klavyeKose = tus alaninin koseleri (sol ust, sag ust, sol alt, sag alt: arayuz tuslarin arka isigini bunlarin arasina dizer), klavyeSatir / klavyeSutun = tus izgarasi; m: o derinlikte 1 metrenin resim genisligine orani). surum 3: sekme nesneleri kure + dil kartlari, harita uygulamali tablet, hoparlor + kulaklik, monitor, aynasiz fotograf makinesi. surum 4: altinci sekme (klavye), buyuk monitor, nesneler 0.50 m arayla yeniden dizildi.",
+  "surum": 4,
   "genislik": 2400,
   "yukseklik": 1080,
   "guvenli": {
-    "x0": 0.16483,
+    "x0": 0.14296,
     "y0": 0.09148,
-    "x1": 0.83517,
+    "x1": 0.85704,
     "y1": 0.972
   },
   "tahta": {
@@ -31,136 +31,163 @@
     {
       "kod": "dil",
       "nesne": {
-        "x0": 0.19408,
+        "x0": 0.17338,
         "y0": 0.69966,
-        "x1": 0.2883,
+        "x1": 0.26906,
         "y1": 0.85313
       },
       "etiket": {
-        "x0": 0.17683,
+        "x0": 0.15496,
         "y0": 0.91381,
-        "x1": 0.25944,
+        "x1": 0.23757,
         "y1": 0.957
       },
       "vurgu": {
-        "x0": 0.11542,
+        "x0": 0.09375,
         "y0": 0.6213,
-        "x1": 0.35042,
+        "x1": 0.33208,
         "y1": 0.90648
       },
       "ayrac": {
         "x0": 0.7179,
-        "y0": 0.16497,
+        "y0": 0.16045,
         "x1": 0.73317,
-        "y1": 0.24191
+        "y1": 0.22833
       }
     },
     {
       "kod": "sehir",
       "nesne": {
-        "x0": 0.32749,
+        "x0": 0.28838,
         "y0": 0.69966,
-        "x1": 0.41233,
+        "x1": 0.37598,
         "y1": 0.85313
       },
       "etiket": {
-        "x0": 0.31776,
+        "x0": 0.27645,
         "y0": 0.91381,
-        "x1": 0.40038,
+        "x1": 0.35907,
         "y1": 0.957
       },
       "vurgu": {
-        "x0": 0.25667,
+        "x0": 0.21542,
         "y0": 0.6213,
-        "x1": 0.46792,
+        "x1": 0.43333,
         "y1": 0.90648
       },
       "ayrac": {
         "x0": 0.7179,
-        "y0": 0.26227,
+        "y0": 0.24507,
         "x1": 0.73317,
-        "y1": 0.3392
+        "y1": 0.31295
       }
     },
     {
       "kod": "ses",
       "nesne": {
-        "x0": 0.4609,
+        "x0": 0.40339,
         "y0": 0.69966,
-        "x1": 0.5391,
+        "x1": 0.48289,
         "y1": 0.85313
       },
       "etiket": {
-        "x0": 0.45869,
+        "x0": 0.39795,
         "y0": 0.91381,
-        "x1": 0.54131,
+        "x1": 0.48056,
         "y1": 0.957
       },
       "vurgu": {
-        "x0": 0.3975,
+        "x0": 0.33667,
         "y0": 0.6213,
-        "x1": 0.6025,
+        "x1": 0.54167,
         "y1": 0.90648
       },
       "ayrac": {
         "x0": 0.7179,
-        "y0": 0.35957,
+        "y0": 0.3297,
         "x1": 0.73317,
-        "y1": 0.4365
+        "y1": 0.39758
       }
     },
     {
       "kod": "ekran",
       "nesne": {
-        "x0": 0.58767,
-        "y0": 0.69966,
-        "x1": 0.67251,
+        "x0": 0.50107,
+        "y0": 0.66877,
+        "x1": 0.61386,
         "y1": 0.85313
       },
       "etiket": {
-        "x0": 0.59962,
+        "x0": 0.51944,
         "y0": 0.91381,
-        "x1": 0.68224,
+        "x1": 0.60205,
         "y1": 0.957
       },
       "vurgu": {
-        "x0": 0.53208,
+        "x0": 0.45833,
         "y0": 0.6213,
-        "x1": 0.74333,
+        "x1": 0.66333,
         "y1": 0.90648
       },
       "ayrac": {
         "x0": 0.7179,
-        "y0": 0.45686,
+        "y0": 0.41432,
         "x1": 0.73317,
-        "y1": 0.53379
+        "y1": 0.4822
       }
     },
     {
       "kod": "grafik",
       "nesne": {
-        "x0": 0.7117,
+        "x0": 0.62402,
         "y0": 0.69966,
-        "x1": 0.80592,
+        "x1": 0.71162,
         "y1": 0.85313
       },
       "etiket": {
-        "x0": 0.74056,
+        "x0": 0.64093,
         "y0": 0.91381,
-        "x1": 0.82317,
+        "x1": 0.72355,
         "y1": 0.957
       },
       "vurgu": {
-        "x0": 0.64958,
+        "x0": 0.56667,
         "y0": 0.6213,
-        "x1": 0.88458,
+        "x1": 0.78458,
         "y1": 0.90648
       },
       "ayrac": {
         "x0": 0.7179,
-        "y0": 0.55416,
+        "y0": 0.49895,
         "x1": 0.73317,
-        "y1": 0.63109
+        "y1": 0.56683
+      }
+    },
+    {
+      "kod": "klavye",
+      "nesne": {
+        "x0": 0.73094,
+        "y0": 0.74718,
+        "x1": 0.82662,
+        "y1": 0.85313
+      },
+      "etiket": {
+        "x0": 0.76243,
+        "y0": 0.91381,
+        "x1": 0.84504,
+        "y1": 0.957
+      },
+      "vurgu": {
+        "x0": 0.66792,
+        "y0": 0.6213,
+        "x1": 0.90625,
+        "y1": 0.90648
+      },
+      "ayrac": {
+        "x0": 0.7179,
+        "y0": 0.58357,
+        "x1": 0.73317,
+        "y1": 0.65145
       }
     }
   ],
@@ -179,62 +206,119 @@
       "y1": 0.05289
     },
     "kupa": {
-      "x": 0.31489,
+      "x": 0.28511,
       "y": 0.78374,
       "m": 0.21277
     },
     "prizDugme": {
-      "x": 0.58351,
+      "x": 0.72481,
       "y": 0.79548,
       "m": 0.2078
-    },
-    "tvIsik": {
-      "x": 0.65294,
-      "y": 0.83091,
-      "m": 0.22881
     },
     "sigorta": {
       "x": 0.82645,
       "y": 0.14999,
       "m": 0.20859
     },
-    "kadran": {
-      "x0": 0.5081,
-      "y0": 0.77068,
-      "x1": 0.53013,
-      "y1": 0.79467
-    },
-    "radyo": {
-      "x": 0.48763,
-      "y": 0.75269,
-      "m": 0.22488
-    },
-    "tvEkran": {
-      "x0": 0.60364,
-      "y0": 0.75619,
-      "x1": 0.64234,
-      "y1": 0.82497
-    },
-    "objektif": {
-      "x": 0.76644,
-      "y": 0.76935,
-      "m": 0.22626
-    },
-    "flas": {
-      "x": 0.76053,
-      "y": 0.73107,
-      "m": 0.22333
-    },
     "kure": {
-      "x": 0.24291,
+      "x": 0.22296,
       "y": 0.76867,
       "m": 0.22163
     },
     "harita": {
-      "x0": 0.33846,
-      "y0": 0.73436,
-      "x1": 0.40509,
-      "y1": 0.83861
-    }
+      "x0": 0.30191,
+      "y0": 0.7392,
+      "x1": 0.36623,
+      "y1": 0.83181
+    },
+    "hoparlor": {
+      "x": 0.42354,
+      "y": 0.77015,
+      "m": 0.22163
+    },
+    "hoparlorOn": {
+      "x": 0.4224,
+      "y": 0.80625,
+      "m": 0.22494
+    },
+    "monitor": {
+      "x0": 0.50354,
+      "y0": 0.68191,
+      "x1": 0.60764,
+      "y1": 0.81332
+    },
+    "monitorIsik": {
+      "x": 0.60338,
+      "y": 0.81645,
+      "m": 0.22259
+    },
+    "rota": [
+      {
+        "x": 0.32822,
+        "y": 0.7978,
+        "m": 0.22116
+      },
+      {
+        "x": 0.32666,
+        "y": 0.76811,
+        "m": 0.2203
+      },
+      {
+        "x": 0.3478,
+        "y": 0.76048,
+        "m": 0.21987
+      },
+      {
+        "x": 0.34741,
+        "y": 0.74569,
+        "m": 0.21943
+      }
+    ],
+    "objektif": {
+      "x": 0.67653,
+      "y": 0.76301,
+      "m": 0.22642
+    },
+    "objektifKutu": {
+      "x0": 0.66943,
+      "y0": 0.74408,
+      "x1": 0.68359,
+      "y1": 0.78207
+    },
+    "kameraIsik": {
+      "x": 0.67885,
+      "y": 0.73424,
+      "m": 0.22031
+    },
+    "klavye": {
+      "x0": 0.74216,
+      "y0": 0.76743,
+      "x1": 0.81418,
+      "y1": 0.82688
+    },
+    "klavyeKose": [
+      {
+        "x": 0.74216,
+        "y": 0.76743,
+        "m": 0.2209
+      },
+      {
+        "x": 0.81009,
+        "y": 0.76743,
+        "m": 0.2209
+      },
+      {
+        "x": 0.74536,
+        "y": 0.82688,
+        "m": 0.22382
+      },
+      {
+        "x": 0.81418,
+        "y": 0.82688,
+        "m": 0.22382
+      }
+    ],
+    "klavyeSatir": 6,
+    "klavyeSutun": 15
   }
 }

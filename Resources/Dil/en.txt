@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Sound
 Ekran	Display
 Ekran modu	Display mode
+Klavye	Keyboard
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Click an action's key, then press the new key. If the key is already used by another action, the two swap. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 and F10 cannot be assigned. Key bindings are stored on this computer and apply to every save.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Press the new key for "{0}"… (Esc: cancel)
+{0} tuşu atanamaz.	The {0} key cannot be assigned.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. That key belonged to "{2}", which is now {3}.
+Bütün tuşlar varsayılana döndü.	All keys were reset to their defaults.
+Değiştirmek için tuşa tıkla.	Click a key to change it.
+Varsayılan tuşlara dön	Reset keys to default
+Sabit tuşlar ve fare	Fixed keys and mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / back · F10: photo mode (hides the interface) · F9: debug report · Tab: switch view inside a building
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: left-drag = pan the map · right-drag = rotate · wheel = zoom in / out · click = select
+Duraklat / devam et	Pause / resume
+Kamerayı sola kaydır	Pan camera left
+Kamerayı sağa kaydır	Pan camera right
+Kamerayı yukarı kaydır	Pan camera up
+Kamerayı aşağı kaydır	Pan camera down
+Yakınlaş	Zoom in
+Uzaklaş	Zoom out
+Haritayı sola döndür	Rotate map left
+Haritayı sağa döndür	Rotate map right
+Kuzeye çevir	Face north
+Düz harita görünümü	Flat map view
+Bütün haritayı göster	Show the whole map
+Harita katmanını değiştir	Cycle map overlay
+Oyun hızı {0}×	Game speed {0}×
+Zaman	Time
+Kamera	Camera
+Boşluk	Space
 Çözünürlük (şu an {0} × {1})	Resolution (currently {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	In the Unity Editor the display mode and resolution don't change; they apply in the built game.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Interface style (v2 Cheerful: light panels, 3D icons · Classic: dark)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	Fragile cake
 Ünlü müşteri	Celebrity customer
 Altın sipariş	Golden order
 Yeni sipariş türü: {0}	New order type: {0}
+Yeni sipariş	New order
 Ek ücret	Surcharge
 Güzel	Nice
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	The customer is in a hurry: promised time 30% shorter, delivery fee 70% higher in return. If you're late you refund the surcharge.
@@ -6771,6 +6801,7 @@ Montu salla	Swing the jacket
 Lambayı aç / kapat	Turn the lamp on / off
 Dizüstünü aç / kapat	Wake / sleep the laptop
 Saati kur	Wind the clock
+Çantayı aç / kapat	Open / close the bag
 Tahmini varış	Estimated arrival
 Müşteri	Customer
 {0} dk	{0} min
@@ -6822,5 +6853,41 @@ SİMGE RENGİ	ICON COLOR
 SİMGE	ICON
 DESEN	PATTERN
 Yeni şirket bu yuvaya kaydedilir.	The new company is saved to this slot.
+Henüz kapanmış gün yok	No closed day yet
+Son {0} gün · günlük net kâr	Last {0} days · daily net profit
 Işığı yak	Turn the lights on
 Işığı kapat	Turn the lights off
+Faturayı cuma öde!	Pay the bill on Friday!
+Burger Queen ile görüş	Meet with Burger Queen
+Yağmurda bonus ver	Give a rain bonus
+Yeni bisiklet: 2 adet	New bikes: 2
+Kurye hizmetleri	Courier services
+Şube müdürü	Branch manager
+Bisiklet tamiri	Bike repair
+Yapılacaklar	To do
+Kurye maaşları 15'inde	Courier pay on the 15th
+Kira: ayın 1'i	Rent: 1st of the month
+Kask siparişi ver	Order helmets
+Vergi beyanı	Tax return
+Banka	Bank
+Faturalar {0}	Bills {0}
+Kurye sözleşmeleri	Courier contracts
+Yakıt	Fuel
+Pompa {0}	Pump {0}
+Kurşunsuz 95	Unleaded 95
+Teşekkürler!	Thank you!
+Teslimat fişi	Delivery slip
+Sipariş no	Order no.
+Kira makbuzu	Rent receipt
+Garaj kirası	Garage rent
+Yeni rozet açılabilir	A new badge can be unlocked
+Fatura ödendi	Bill paid
+Tecrübe puanı kazandın	You earned experience points
+{0} harcanabilir puanın var	You have {0} spendable points
+şimdi	now
+Geçerlilik	Valid until
+BAŞARI BELGESİ	CERTIFICATE OF MERIT
+{0} şirketine verilmiştir	Awarded to {0}
+ödeme	payment
+fatura	bills
+tatil	holiday

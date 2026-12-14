@@ -7,7 +7,7 @@ using UnityEngine;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u239: Mac derlemesi (Windows derlemesinin eşi). M2 Air'de editör yükü olmadan kare hızını ölçmek ve Mac'li arkadaşlara
+    /// u244: Mac derlemesi (Windows derlemesinin eşi). M2 Air'de editör yükü olmadan kare hızını ölçmek ve Mac'li arkadaşlara
     /// denetmek için. Çıktı proje klasöründe "Derleme/Mac/KuryeTycoon.app" (repo dışı); bitince oyun açılır ve Finder'da gösterilir
     /// (arkadaşa göndermek için: sağ tık > Sıkıştır, zip'i gönder). Derleme profili gerekmez, profil dosyası projeye yazılmaz.
     /// Oyun editördeki şehir ayarıyla başlar ("-organik" / "-izgara"); çift tıklayınca organik şehir (varsayılan).

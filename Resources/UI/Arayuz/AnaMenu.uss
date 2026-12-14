@@ -797,6 +797,10 @@
     -unity-text-align: middle-left;
 }
 
+/* Seçili / üstüne gelinen öğelerin parlaması yarıya indirildi (çok parlıyordu): aşağıdaki hover / odak değerleri eski değerle
+   dinlenme değerinin ORTASIDIR (eskiler: Devam et tonu 255,255,255 · kenarı 255,248,222 · yukarı kayma 2 px; satır zemini 0,10 ·
+   klavye kenarı 0,55 · ad rengi 255,230,184 · simge 1; birincil satır 0,26 ve kenar 255,214,140; Çıkış 0,14 / 0,55 /
+   255,196,178). Devam et'in arkasındaki nefes alan ışık da yarıda (0,30 → 0,15; kodda 0,26 ± 0,12 → 0,13 ± 0,06). */
 /* ---- Devam et: altın ana düğme; solda şirket rozeti, sağda ok; arkasında nefes alan sıcak ışık (saydamlık koddan) */
 .anamenu-zemin.am-garaj .ag-devam-kap { width: 100%; margin-bottom: 12px; flex-shrink: 0; }
 .anamenu-zemin.am-garaj .ag-devam-isik {
@@ -807,7 +811,7 @@
     bottom: -80%;
     -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: rgb(255, 170, 70);
-    opacity: 0.3;
+    opacity: 0.15;
 }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-devam {
     height: 74px;
@@ -826,10 +830,10 @@
 }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-devam:hover,
 .anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-devam.odak {
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-    border-color: rgb(255, 248, 222);
+    -unity-background-image-tint-color: rgb(246, 243, 240);
+    border-color: rgb(255, 238, 199);
     border-bottom-color: rgba(120, 70, 20, 0.95);
-    translate: 0 -2px;
+    translate: 0 -1px;
 }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-devam:active,
 .anamenu-zemin.am-garaj Button.ag-dg.ag-devam:hover:active,
@@ -889,8 +893,8 @@
     transition-duration: 0.14s;
 }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir:hover,
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.odak { background-color: rgba(255, 222, 170, 0.10); }
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.odak { border-color: rgba(240, 180, 88, 0.55); }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.odak { background-color: rgba(255, 222, 170, 0.05); }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.odak { border-color: rgba(240, 180, 88, 0.28); }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir:active,
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir:hover:active,
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir.basildi { background-color: rgba(0, 0, 0, 0.30); scale: 0.99 0.99; }
@@ -901,7 +905,7 @@
     bottom: 11px;
     width: 3px;
     border-radius: 2px;
-    background-color: rgb(240, 180, 88);
+    background-color: rgba(240, 180, 88, 0.70);
     scale: 1 0;
     transition-property: scale;
     transition-duration: 0.18s;
@@ -932,9 +936,9 @@
     transition-timing-function: ease-out-cubic;
 }
 .anamenu-zemin.am-garaj Button.ag-satir:hover > .ag-satir-simge,
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.odak > .ag-satir-simge { opacity: 1; translate: 3px 0; }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.odak > .ag-satir-simge { opacity: 0.92; translate: 3px 0; }
 .anamenu-zemin.am-garaj Button.ag-satir:hover > .ag-satir-ad,
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.odak > .ag-satir-ad { color: rgb(255, 230, 184); translate: 3px 0; }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.odak > .ag-satir-ad { color: rgb(250, 233, 201); translate: 3px 0; }
 .anamenu-zemin.am-garaj .ag-esnek { flex-grow: 1; flex-shrink: 1; min-width: 12px; }
 .anamenu-zemin.am-garaj .ag-satir-detay {
     flex-shrink: 1;
@@ -986,21 +990,21 @@
     border-color: rgba(240, 180, 88, 0.80);
     background-color: rgba(240, 180, 88, 0.16);
 }
-.anamenu-zemin.am-garaj Button.ag-dg.ag-satir.ag-birincil:hover { background-color: rgba(240, 180, 88, 0.26); border-color: rgb(255, 214, 140); }
+.anamenu-zemin.am-garaj Button.ag-dg.ag-satir.ag-birincil:hover { background-color: rgba(240, 180, 88, 0.21); border-color: rgba(248, 197, 114, 0.90); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-birincil > .ag-satir-ad { font-size: 19px; color: rgb(255, 226, 170); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-birincil > .ag-satir-ok { opacity: 1; translate: 0 0; }
 
 /* Çıkış: küçük ve soluk; üstüne gelince kırmızımsı */
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir.ag-sessiz { height: 38px; }
 .anamenu-zemin.am-garaj Button.ag-dg.ag-satir.ag-sessiz:hover,
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.ag-sessiz.odak { background-color: rgba(200, 70, 50, 0.14); }
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.ag-sessiz.odak { border-color: rgba(244, 140, 116, 0.55); }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.ag-sessiz.odak { background-color: rgba(200, 70, 50, 0.07); }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-dg.ag-satir.ag-sessiz.odak { border-color: rgba(244, 140, 116, 0.28); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-sessiz > .ag-satir-simge { width: 18px; height: 18px; margin-left: 2px; margin-right: 16px; opacity: 0.6; }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-sessiz > .ag-satir-ad { font-size: 14.5px; color: rgb(206, 190, 166); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-sessiz > .ag-satir-cizgi { background-color: rgb(236, 120, 96); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-sessiz > .ag-satir-ok { border-color: rgb(236, 120, 96); }
 .anamenu-zemin.am-garaj Button.ag-satir.ag-sessiz:hover > .ag-satir-ad,
-.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.ag-sessiz.odak > .ag-satir-ad { color: rgb(255, 196, 178); }
+.anamenu-zemin.am-garaj.ag-klavye Button.ag-satir.ag-sessiz.odak > .ag-satir-ad { color: rgb(230, 193, 172); }
 
 /* ---- ipucu: sol altta duvara bantlanmış yapışkan not (gölge, kâğıt, bant elemanları içerikten önce, mutlak) */
 .anamenu-zemin.am-garaj .am-ipucu.ag-not {
@@ -1177,6 +1181,14 @@
 /* ibrelerin kadrana düşen gölgesi: aynı ibreler, biraz sağ altta, saydam siyah */
 .am-saat-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; translate: 0.4% 1.1%; }
 .am-saat-golge .am-saat-ibre, .am-saat-golge .am-saat-ucu { background-color: rgba(0, 0, 0, 0.2); }
+/* duvar takvimi (garaj_yerlesim.json > takvim; UiAnaMenuTakvim.cs > AmgTakvim*): render'da sayfa boş, arayüz gerçek tarihi çizer.
+   Sayfa "am-garaj-arma" üçlüsünün içinde sabit tasarım boyunda (300 px en) bir kutudur; resimdeki paralelkenara koddan oturtulur.
+   Yazıların ve çizgilerin yeri, boyu ve rengi (kâğıdın ışığıyla çarpılmış) satır içi stille koddan; burada yalnız sabit kısım. */
+.am-takvim-sayfa { overflow: hidden; }
+.am-takvim-gorsel { -unity-background-scale-mode: scale-and-crop; }
+.am-takvim-yazi { letter-spacing: 0; overflow: visible; }
+.am-takvim-cizgi { border-radius: 1px; }
+.am-takvim-bugun { background-color: rgba(0, 0, 0, 0); }
 
 /* gün dönemi ve hava (UiAnaMenuGaraj.cs > AmgIsik*, AmgHavaKur): gün dönemi / hava yamaları tabanın (garaj.png) üstünde, şirket
    katmanlarının altında; saydamlıkları koddan (geçiş). Yağmur: kepenk aralığında eğik ince çizgiler ve kepenkten düşen damlalar.
@@ -1251,6 +1263,56 @@
     border-radius: 2px;
     background-color: rgb(236, 224, 198);
     opacity: 0;
+}
+/* Dört canlı ayrıntı (UiAnaMenuDetay.cs; "am-detay-"): geçen arabanın farları (tuvalin tamamı; Painter2D), telefonun üstündeki
+   bildirim balonu (kap: telefonun üstünde 300 px enli, boyu sıfır bir çizgi; balon onun üstünde ortalanır; ölçek, saydamlık ve
+   kayma koddan). Camdaki damlalar ve telefonun ekranı "am-garaj-arma" üçlüsü + "am-takvim-sayfa" içinde (stilleri satır içi). */
+.am-detay-far { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-detay-balon-kap {
+    position: absolute;
+    width: 300px;
+    height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: visible;
+    transform-origin: 50% 100%;
+}
+.am-detay-balon {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 9px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(16, 18, 24, 0.88);
+    opacity: 0;
+}
+.am-detay-balon-nokta {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    flex-shrink: 0;
+    background-color: rgb(240, 122, 26);
+}
+.am-detay-balon-yazilar { flex-direction: column; flex-shrink: 0; }
+.am-detay-balon-baslik {
+    font-size: 9.5px;
+    letter-spacing: 0.5px;
+    color: rgba(246, 236, 214, 0.62);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+.am-detay-balon-satir {
+    font-size: 12px;
+    color: rgb(255, 250, 240);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
 }
 .am-garaj-pus {
     position: absolute;

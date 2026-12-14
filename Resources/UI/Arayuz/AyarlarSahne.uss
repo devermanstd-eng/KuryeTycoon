@@ -34,9 +34,11 @@
     transition-property: opacity;
     transition-duration: 0.28s;
 }
-.ays-vurgu.ustunde { opacity: 0.45; }
+/* Yama = sahne + (spot yanık − sönük): saydamlığı ışığın gücüdür. Seçili nesnede yarı güç (okunur ama göz almaz), fare
+   üstündeyken dörtte bir; seçili yamanın nefesi koddan (UiAyarlarCanli.cs > AycVurguNefes, aynı düzeyde). */
+.ays-vurgu.ustunde { opacity: 0.24; }
 .ays-vurgu.secili,
-.ays-vurgu.secili.ustunde { opacity: 1; }
+.ays-vurgu.secili.ustunde { opacity: 0.5; }
 
 /* nesnenin tıklanır alanı (görünmez) */
 .ays-sicak { position: absolute; }
@@ -126,6 +128,20 @@
     background-color: rgb(246, 164, 58);
     color: rgb(36, 18, 6);
 }
+/* not ve uyarı satırları (Klavye: "yeni tuşa bas…", "atanamaz"): kâğıtta koyu kehribar / koyu kırmızı mürekkep */
+.gs.ays .ays-ayar .yz-metin.not-renk { color: rgb(146, 78, 10); }
+.gs.ays .ays-ayar .yz-metin.uyari-renk { color: rgb(168, 40, 24); }
+/* düğme (Klavye: "Varsayılan tuşlara dön"): kalem çerçeveli kutu */
+.gs.ays .ays-ayar Button.dg.yz-dugme {
+    align-self: flex-start;
+    border-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.62);
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: rgba(34, 28, 24, 0.94);
+}
+.gs.ays .ays-ayar Button.dg.yz-dugme:hover { background-color: rgba(44, 38, 34, 0.12); border-color: rgba(24, 20, 16, 0.95); color: rgb(20, 16, 12); }
+.gs.ays .ays-ayar Button.dg.yz-dugme:disabled { opacity: 0.45; }
 /* çipler (çözünürlük listesi): kalem çerçeveli küçük kutular; seçili fosforlu */
 .gs.ays .ays-ayar .yz-cipler > .yz-cip {
     border-width: 1.5px;
@@ -241,10 +257,9 @@
     bottom: 0;
     overflow: hidden;
 }
-/* floresan kırpışırken odanın kararması, günün dönemine göre ince renk (rengi koddan), flaşın odaya vuran ışığı */
+/* floresan kırpışırken odanın kararması, günün dönemine göre ince renk (rengi koddan) */
 .ayc-kis,
-.ayc-ton,
-.ayc-oda-flas {
+.ayc-ton {
     position: absolute;
     left: 0;
     top: 0;
@@ -253,8 +268,8 @@
 }
 .ayc-kis { background-color: rgb(5, 6, 9); opacity: 0; }
 .ayc-ton { background-color: rgba(0, 0, 0, 0); }
-.ayc-oda-flas { background-color: rgb(236, 242, 255); opacity: 0; }
-/* yumuşak leke: tüpün ve tahtanın ışığı, buhar, küçük ışıklar, kadran, hale, objektif, flaş, kürede dolaşan ışık */
+/* yumuşak leke: tüpün ve defterin ışığı, buhar, küçük ışıklar, hoparlörün halkası, monitörün halesi, objektifte dönen
+   yansıma, kürede dolaşan ışık */
 .ayc-leke {
     position: absolute;
     left: 0;
@@ -311,22 +326,51 @@
     rotate: 28deg;
     background-color: rgb(255, 232, 186);
 }
-/* Ekran: televizyon ekranının ışıması ve kayan parazit çizgileri (köşe yarıçapı ve çizgi boyu koddan) */
-.ayc-tv {
+/* Ses: hoparlörün önünden yayılan ses dalgası halkası (boyu, yeri, ölçeği ve saydamlığı koddan) */
+.ayc-dalga {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-width: 1.5px;
+    border-color: rgb(150, 224, 255);
+    opacity: 0;
+}
+/* Ekran: monitör ekranının ışıması ve üstünden kayan yumuşak parıltı (yeri ve boyu koddan) */
+.ayc-monitor {
     position: absolute;
     left: 0;
     top: 0;
     overflow: hidden;
-    background-color: rgb(196, 232, 236);
+    border-radius: 2px;
+    background-color: rgb(170, 196, 236);
     opacity: 0;
 }
-.ayc-tv-cizgi {
+.ayc-monitor-parilti {
+    position: absolute;
+    left: -22%;
+    top: -20%;
+    width: 22%;
+    height: 140%;
+    rotate: 14deg;
+    background-color: rgba(255, 255, 255, 0.28);
+}
+/* Klavye: tuşların arka ışığı (her tuş hücresine bir tane; yeri, boyu ve saydamlığı koddan) */
+.ayc-tus {
     position: absolute;
     left: 0;
-    right: 0;
     top: 0;
-    height: 6px;
-    background-color: rgba(255, 255, 255, 0.55);
+    border-radius: 2px;
+    background-color: rgb(126, 226, 255);
+    opacity: 0;
+}
+/* Grafik: objektifin çevresinden içeri daralan ince netleme halkası (boyu, yeri, ölçeği ve saydamlığı koddan) */
+.ayc-odak {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-width: 1px;
+    border-color: rgb(190, 236, 255);
+    opacity: 0;
 }
 /* Şehir: haritadaki rota noktaları, pin ve nabzı (sol üst köşe noktanın yerinde: kendi boyunun yarısı kadar geri çekilir) */
 .ayc-rota {

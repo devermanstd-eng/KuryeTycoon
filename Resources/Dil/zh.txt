@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	声音
 Ekran	显示
 Ekran modu	显示模式
+Klavye	键盘
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	点击某个操作的按键，然后按下新的按键。如果该按键已被其他操作使用，两者会互换。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9 和 F10 无法分配。按键设置保存在这台电脑上，对所有存档生效。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	请按下“{0}”的新按键…（Esc：取消）
+{0} tuşu atanamaz.	{0} 键无法分配。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。该按键原属于“{2}”，它现在改为 {3}。
+Bütün tuşlar varsayılana döndü.	所有按键已恢复默认。
+Değiştirmek için tuşa tıkla.	点击按键即可更改。
+Varsayılan tuşlara dön	恢复默认按键
+Sabit tuşlar ve fare	固定按键与鼠标
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：菜单／返回 · F10：拍照模式（隐藏界面） · F9：调试报告 · Tab：在建筑内切换视角
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	鼠标：左键拖动＝移动地图 · 右键拖动＝旋转 · 滚轮＝放大／缩小 · 点击＝选择
+Duraklat / devam et	暂停／继续
+Kamerayı sola kaydır	镜头左移
+Kamerayı sağa kaydır	镜头右移
+Kamerayı yukarı kaydır	镜头上移
+Kamerayı aşağı kaydır	镜头下移
+Yakınlaş	放大
+Uzaklaş	缩小
+Haritayı sola döndür	地图左转
+Haritayı sağa döndür	地图右转
+Kuzeye çevir	朝向正北
+Düz harita görünümü	平面地图视图
+Bütün haritayı göster	显示整张地图
+Harita katmanını değiştir	切换地图图层
+Oyun hızı {0}×	游戏速度 {0}×
+Zaman	时间
+Kamera	镜头
+Boşluk	空格
 Çözünürlük (şu an {0} × {1})	分辨率（当前 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	在 Unity 编辑器中无法更改显示模式和分辨率；它们在构建后的游戏中生效。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	界面风格（v2 欢快：浅色面板、3D 图标 · 经典：深色）
@@ -4854,6 +4883,7 @@ Kırılgan pasta	易碎蛋糕
 Ünlü müşteri	名人顾客
 Altın sipariş	黄金订单
 Yeni sipariş türü: {0}	新订单类型：{0}
+Yeni sipariş	新订单
 Ek ücret	附加费
 Güzel	不错
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	顾客赶时间：承诺时间缩短 30%，作为补偿配送费提高 70%。如果迟到，你需要退还附加费。
@@ -6771,6 +6801,7 @@ Montu salla	晃动夹克
 Lambayı aç / kapat	开 / 关台灯
 Dizüstünü aç / kapat	唤醒 / 休眠笔记本
 Saati kur	给时钟上弦
+Çantayı aç / kapat	打开 / 合上配送箱
 Tahmini varış	预计到达
 Müşteri	顾客
 {0} dk	{0}分钟
@@ -6822,5 +6853,41 @@ SİMGE RENGİ	图标颜色
 SİMGE	图标
 DESEN	图案
 Yeni şirket bu yuvaya kaydedilir.	新公司将保存到此存档位。
+Henüz kapanmış gün yok	还没有结算过的一天
+Son {0} gün · günlük net kâr	最近{0}天 · 每日净利润
 Işığı yak	开灯
 Işığı kapat	关灯
+Faturayı cuma öde!	周五交账单！
+Burger Queen ile görüş	约 Burger Queen 面谈
+Yağmurda bonus ver	下雨天发奖金
+Yeni bisiklet: 2 adet	新自行车：2辆
+Kurye hizmetleri	配送服务
+Şube müdürü	分店经理
+Bisiklet tamiri	自行车维修
+Yapılacaklar	待办事项
+Kurye maaşları 15'inde	15号发骑手工资
+Kira: ayın 1'i	房租：每月1号
+Kask siparişi ver	订购头盔
+Vergi beyanı	报税
+Banka	银行
+Faturalar {0}	账单 {0}
+Kurye sözleşmeleri	骑手合同
+Yakıt	燃油
+Pompa {0}	{0}号加油机
+Kurşunsuz 95	95号无铅汽油
+Teşekkürler!	谢谢惠顾！
+Teslimat fişi	配送单
+Sipariş no	订单号
+Kira makbuzu	租金收据
+Garaj kirası	车库租金
+Yeni rozet açılabilir	可解锁新徽章
+Fatura ödendi	账单已支付
+Tecrübe puanı kazandın	获得了经验点
+{0} harcanabilir puanın var	你有 {0} 点可用点数
+şimdi	现在
+Geçerlilik	有效期至
+BAŞARI BELGESİ	荣誉证书
+{0} şirketine verilmiştir	授予 {0}
+ödeme	付款
+fatura	账单
+tatil	假日

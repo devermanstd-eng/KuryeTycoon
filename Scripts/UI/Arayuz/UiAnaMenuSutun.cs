@@ -269,7 +269,7 @@ namespace KuryeTycoon
         void AgCanlandir(float t)
         {
             if (agDevamIsik != null)
-                agDevamIsik.style.opacity = 0.26f + 0.12f * Mathf.Sin(t * (2f * Mathf.PI / 3.6f));
+                agDevamIsik.style.opacity = 0.13f + 0.06f * Mathf.Sin(t * (2f * Mathf.PI / 3.6f));   // parlama yarıya indi (0,26 ± 0,12 idi)
         }
 
         // ------------------------------------------------------------------ klavye (GameUI.OnGUI'den; yalnız garaj ana menüsünde)

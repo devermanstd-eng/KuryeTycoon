@@ -994,13 +994,14 @@ namespace KuryeTycoon
             }
             else if (e.type == EventType.KeyDown)
             {
-                switch (e.keyCode)
+                // bakış, kamera kaydırma tuşlarıyla (Core/Tuslar.cs: varsayılan WASD / oklar; Ayarlar > Klavye'de değişir); Tab sabit
+                if (e.keyCode == KeyCode.Tab) BakisSec(bakis + 1);
+                else switch (Tuslar.Bul(e.keyCode))
                 {
-                    case KeyCode.LeftArrow: case KeyCode.A: bakisYaw += 8f; break;
-                    case KeyCode.RightArrow: case KeyCode.D: bakisYaw -= 8f; break;
-                    case KeyCode.UpArrow: case KeyCode.W: bakisPitch = Mathf.Min(55f, bakisPitch + 5f); break;
-                    case KeyCode.DownArrow: case KeyCode.S: bakisPitch = Mathf.Max(-60f, bakisPitch - 5f); break;
-                    case KeyCode.Tab: BakisSec(bakis + 1); break;
+                    case Tuslar.Eylem.KameraSol: bakisYaw += 8f; break;
+                    case Tuslar.Eylem.KameraSag: bakisYaw -= 8f; break;
+                    case Tuslar.Eylem.KameraYukari: bakisPitch = Mathf.Min(55f, bakisPitch + 5f); break;
+                    case Tuslar.Eylem.KameraAsagi: bakisPitch = Mathf.Max(-60f, bakisPitch - 5f); break;
                     default: return;
                 }
                 e.Use();

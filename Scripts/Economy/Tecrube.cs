@@ -25,6 +25,7 @@ namespace KuryeTycoon
         public List<string> album = new List<string>();   // u184: Ustalık albümünde açılan kartlar (iflasta silinmez)
         public List<string> albumGorulen = new List<string>();   // u189: ödül duvarında asılırken gösterilmiş kartlar (yeni kazanılan sallanarak asılır)
         public bool albumGorulenKuruldu;  // u189: eski kayıtta önceden açılmış kartlar görülmüş sayılır (hepsi birden sallanmasın)
+        public List<string> albumTarih = new List<string>();   // kartın kazanıldığı gün ("id=yyyy-AA-gg"; ödül duvarındaki belgede yazar; eski kayıtta yok)
     }
 
     /// <summary>

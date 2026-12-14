@@ -224,6 +224,7 @@ namespace KuryeTycoon
             KycKur();   // KANCA: sahnenin canlılığı (UiKayitlarCanli.cs): katmanların altına kesitler, üstüne ışık ve toz
             // kartlar tuvalin içinde: sahneyle birlikte kayar ve ölçeklenir (liste KysKartlar'da; UiKurulum.KayitlariYenile temizler)
             kurKayitKap = U.Gecirgen(kysTuval, "kys-kartlar");
+            KytKur();   // KANCA: boş yuvanın tozu kalkarken uçan zerrelerin kabı (UiKayitlarTozlu.cs): kartların üstünde
 
             // Üst satır (arayüzde kalır): arkasında yumuşak gölge, "← Ana menü", küçük etiket, başlık, açıklama
             var golge = U.Gecirgen(ekran, "kys-ust-golge");
@@ -385,6 +386,19 @@ namespace KuryeTycoon
             return govde;
         }
 
+        /// <summary>
+        /// Dolu yuvanın şirket rengi, odanın loş ışığına oturtulmuş: doygunluk ve parlaklık kısılır (canlı sarı / yeşil gibi renkler
+        /// kâğıdın çevresinde ışık saçan bir çerçeve gibi parlıyordu; boş yuvanın nötr kartonuyla aynı aydınlıkta dursun). Renk
+        /// tonu değişmez: şirket yine renginden tanınır. Yalnız katmanlar; bant yazısı ve arma kaydın asıl renkleriyle kalır.
+        /// </summary>
+        static Color KysSakin(Color c)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            return Color.HSVToRGB(h, s * KysRenkDoygunluk, v * KysRenkParlaklik);
+        }
+        /// <summary>Dolu yuvanın katman renginde doygunluk ve parlaklık çarpanı (1 = şirket rengi olduğu gibi).</summary>
+        const float KysRenkDoygunluk = 0.78f, KysRenkParlaklik = 0.80f;
+
         /// <summary>Yuvanın katmanlarını boyar: dolu yuvada kaydın renkleri, boş yuvada nötr karton.</summary>
         void KysYuvaBoya(int i, bool dolu, Color ana, Color ikincil)
         {
@@ -392,7 +406,7 @@ namespace KuryeTycoon
             {
                 var b = kysKatmanBilgi[n];
                 if (b.yuva != i) continue;
-                Color c = b.renk == 1 ? (dolu ? ikincil : KysBosIkincil) : (dolu ? ana : KysBosAna);
+                Color c = b.renk == 1 ? (dolu ? KysSakin(ikincil) : KysBosIkincil) : (dolu ? KysSakin(ana) : KysBosAna);
                 kysKatmanEl[n].style.unityBackgroundImageTintColor = KsTon(c);
             }
         }
@@ -409,6 +423,7 @@ namespace KuryeTycoon
         {
             if (!kysAktif || kysYer == null || kurKayitKap == null) return false;
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
+            KytKartlarBasi();   // KANCA: eski kartların toz öğeleri gitti; dolu yuva temiz sayılır (UiKayitlarTozlu.cs)
             int enYeni = EnYeniYuva();
             for (int i = 0; i < SaveSystem.SlotCount; i++)
             {
@@ -444,6 +459,7 @@ namespace KuryeTycoon
                     U.Kalinlastir(KysBilgi(bilgiler, Icons.Kind.Coins, sd.economy != null ? Ft(sd.economy.money) : "?", ekside ? "eksi" : "para"));
                     KysBilgi(bilgiler, Icons.Kind.Save, Dil.F("{0}. yuva · kaydedildi: {1}", i + 1, sd.savedAt), "soluk");
                     KysTecrube(bilgiler, slot);   // u98
+                    KygKur(govde, sd);   // KANCA: son günlerin net kârı, mini sütun grafik (UiKayitlarGrafik.cs)
                 }
 
                 U.Gecirgen(govde, "kys-esnek");
@@ -495,6 +511,7 @@ namespace KuryeTycoon
         void KysBosKart(int slot)
         {
             var govde = KysKartIskeleti(slot, true, false, default);
+            KytTozKur(slot);   // KANCA: tozlu boş kâğıt: toz tabakası ve köşede örümcek ağı (UiKayitlarTozlu.cs)
             var bas = U.Gecirgen(govde, "kys-bas", "bos");
             U.Kalin(bas, Dil.L("Boş yuva"), "kys-ad");
             U.Yazi(bas, Dil.L("Yeni şirket bu yuvaya kaydedilir."), "kys-bos-not");
@@ -521,6 +538,7 @@ namespace KuryeTycoon
             {
                 if (!MasaTikSerbest()) return;
                 newGameSlot = slot;
+                if (KytUcur(slot)) return;   // toz kalkar; animasyon bitince kurulum ekranına KytCanlandir geçer
                 AnaEkranaGec(AnaEkran.Kurulum);
             }, "kys-yeni");
             if (tecrubeVar) KysDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
@@ -538,6 +556,7 @@ namespace KuryeTycoon
             kysKatmanBilgi.Clear();
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
             KycSifirla();   // KANCA: canlılık katmanları (UiKayitlarCanli.cs)
+            KytSifirla();   // KANCA: boş yuvanın tozu (UiKayitlarTozlu.cs)
         }
     }
 }

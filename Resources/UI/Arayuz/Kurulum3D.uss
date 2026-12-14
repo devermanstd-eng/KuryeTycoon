@@ -55,6 +55,20 @@
     transition-property: color;
     transition-duration: 0.18s;
 }
+/* tabeladaki ad harf harf dizilir (UiKurulumSahne.cs > KsTabelaAdYaz): her harf ayrı etiket; yeni yazılan yukarıdan düşüp
+   yerine oturur, silinen yerinden kalkarak solar (kaydırma, ölçek ve saydamlık koddan, her kare). Kalkan harf akıştan çıkar
+   (position: absolute, yeri koddan) ki kalanlar hemen yerleşsin. */
+.ks-tabela-ad-kap {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+.ks-tabela-ad.ks-tabela-harf {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    flex-grow: 0;
+}
 
 /* basılı armalar (çanta önü / yanı, mont göğsü): armanın simgesi ya da şirketin harfi (UiArma.KurSimge) armanın perspektifine
    oturtulur (dış: döndür, orta: ölçekle, iç: döndür = 2B eğik dönüşüm; açılar, ölçek ve simgenin boyu koddan, KsArmaYerles).
@@ -398,6 +412,17 @@
 /* ibrelerin kadrana düşen gölgesi: aynı ibreler, biraz sağ altta, saydam siyah (ampul yukarıda, önde) */
 .ke-ibre-golge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; translate: 0.4% 1.1%; }
 .ke-ibre-golge .ke-ibre, .ke-ibre-golge .ke-ibre-ucu { background-color: rgba(0, 0, 0, 0.2); }
+/* kupanın buharı: yumuşak beyaz lekeler (yeri, boyu ve saydamlığı koddan, her kare; UiKurulumEtkilesim.cs > KeSecimYaz) */
+.ke-buhar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(244, 242, 238);
+    opacity: 0;
+}
 /* toz taneleri (yeri ve saydamlığı koddan, her kare) */
 .ke-toz { position: absolute; overflow: hidden; }
 .ke-toz-tane {

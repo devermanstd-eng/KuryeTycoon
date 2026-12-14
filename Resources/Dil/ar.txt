@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	الصوت
 Ekran	العرض
 Ekran modu	وضع العرض
+Klavye	لوحة المفاتيح
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	انقر على مفتاح الإجراء ثم اضغط المفتاح الجديد. إذا كان المفتاح مستخدمًا في إجراء آخر فسيتبادلان المكان. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	لا يمكن تعيين Esc و Enter و Tab و F9 و F10. تُحفظ المفاتيح على هذا الحاسوب وتسري على جميع الحفظات.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	اضغط المفتاح الجديد لـ "{0}"… (Esc: إلغاء)
+{0} tuşu atanamaz.	لا يمكن تعيين المفتاح {0}.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. كان هذا المفتاح لـ "{2}"، وأصبح الآن {3}.
+Bütün tuşlar varsayılana döndü.	أُعيدت جميع المفاتيح إلى الوضع الافتراضي.
+Değiştirmek için tuşa tıkla.	انقر على المفتاح لتغييره.
+Varsayılan tuşlara dön	إعادة المفاتيح الافتراضية
+Sabit tuşlar ve fare	المفاتيح الثابتة والفأرة
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: القائمة / رجوع · F10: وضع التصوير (يخفي الواجهة) · F9: تقرير تصحيح الأخطاء · Tab: تبديل المنظر داخل المبنى
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	الفأرة: السحب بالزر الأيسر = تحريك الخريطة · السحب بالزر الأيمن = تدوير · العجلة = تكبير / تصغير · النقر = تحديد
+Duraklat / devam et	إيقاف مؤقت / متابعة
+Kamerayı sola kaydır	تحريك الكاميرا يسارًا
+Kamerayı sağa kaydır	تحريك الكاميرا يمينًا
+Kamerayı yukarı kaydır	تحريك الكاميرا لأعلى
+Kamerayı aşağı kaydır	تحريك الكاميرا لأسفل
+Yakınlaş	تكبير
+Uzaklaş	تصغير
+Haritayı sola döndür	تدوير الخريطة يسارًا
+Haritayı sağa döndür	تدوير الخريطة يمينًا
+Kuzeye çevir	توجيه نحو الشمال
+Düz harita görünümü	عرض الخريطة المسطّح
+Bütün haritayı göster	إظهار الخريطة كاملة
+Harita katmanını değiştir	تبديل طبقة الخريطة
+Oyun hızı {0}×	سرعة اللعبة {0}×
+Zaman	الوقت
+Kamera	الكاميرا
+Boşluk	مسافة
 Çözünürlük (şu an {0} × {1})	الدقة (حاليًا {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	في محرر Unity لا يتغير وضع العرض ولا الدقة؛ بل يُطبَّقان في النسخة المبنية من اللعبة.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	نمط الواجهة (v2 مبهج: لوحات فاتحة وأيقونات ثلاثية الأبعاد · كلاسيكي: داكن)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	كعكة قابلة للكسر
 Ünlü müşteri	زبون مشهور
 Altın sipariş	طلب ذهبي
 Yeni sipariş türü: {0}	نوع طلب جديد: {0}
+Yeni sipariş	طلب جديد
 Ek ücret	رسوم إضافية
 Güzel	رائع
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	الزبون مستعجل: المدة الموعودة أقصر بنسبة 30%، وفي المقابل رسوم التوصيل أعلى بنسبة 70%. إن تأخرت تردّ الرسوم الإضافية.
@@ -6771,6 +6801,7 @@ Montu salla	هزّ السترة
 Lambayı aç / kapat	تشغيل / إطفاء المصباح
 Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
 Saati kur	املأ الساعة
+Çantayı aç / kapat	افتح / أغلق الحقيبة
 Tahmini varış	وصول متوقع
 Müşteri	العميل
 {0} dk	{0} د
@@ -6822,5 +6853,41 @@ SİMGE RENGİ	لون الرمز
 SİMGE	الرمز
 DESEN	النقش
 Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.
+Henüz kapanmış gün yok	لا يوم مكتمل بعد
+Son {0} gün · günlük net kâr	آخر {0} يوم · صافي الربح اليومي
 Işığı yak	إضاءة النور
 Işığı kapat	إطفاء النور
+Faturayı cuma öde!	ادفع الفاتورة يوم الجمعة!
+Burger Queen ile görüş	اجتماع مع Burger Queen
+Yağmurda bonus ver	مكافأة عند المطر
+Yeni bisiklet: 2 adet	دراجات جديدة: 2
+Kurye hizmetleri	خدمات التوصيل
+Şube müdürü	مدير الفرع
+Bisiklet tamiri	إصلاح الدراجات
+Yapılacaklar	مهام
+Kurye maaşları 15'inde	رواتب السعاة يوم 15
+Kira: ayın 1'i	الإيجار: أول الشهر
+Kask siparişi ver	اطلب خوذات
+Vergi beyanı	الإقرار الضريبي
+Banka	البنك
+Faturalar {0}	الفواتير {0}
+Kurye sözleşmeleri	عقود السعاة
+Yakıt	وقود
+Pompa {0}	مضخة {0}
+Kurşunsuz 95	خالٍ من الرصاص 95
+Teşekkürler!	شكرًا لكم!
+Teslimat fişi	إيصال التوصيل
+Sipariş no	رقم الطلب
+Kira makbuzu	إيصال الإيجار
+Garaj kirası	إيجار المرآب
+Yeni rozet açılabilir	يمكن فتح شارة جديدة
+Fatura ödendi	تم دفع الفاتورة
+Tecrübe puanı kazandın	حصلت على نقاط خبرة
+{0} harcanabilir puanın var	لديك {0} نقطة قابلة للصرف
+şimdi	الآن
+Geçerlilik	صالحة حتى
+BAŞARI BELGESİ	شهادة تقدير
+{0} şirketine verilmiştir	مُنحت إلى {0}
+ödeme	دفع
+fatura	فاتورة
+tatil	عطلة

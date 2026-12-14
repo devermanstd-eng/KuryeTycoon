@@ -1,6 +1,6 @@
 {
-  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. armalar: basili armalar (canta on / yan, mont gogsu); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. Arayuz kameraya cok yan duran bolgedeki adi gostermez.",
-  "surum": 3,
+  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | cark (dongusel: kare + 1 esit durus tam tur, durdugu karede kalir: pedal) | anahtar | saat | secim (tiklanmaz; arayuz kareyi secer. kupa: kare 1 Kolay, 2 Zor, 3 / 4 ayni ikisi masa lambasi sonukken; Normal'de yama yok; cx, cy, r fincanin agzi: buhar); saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). etkilesimler > yazilar: o etkilesimin kareleriyle birlikte yer degistiren baskilar (mont: gogusteki ad ve alt satir): kod + kare dizisi (her kare icin cx, cy, ux, uy, vx, vy; yazilar ile ayni anlam). toz: gunes huzmesi alani. armalar: basili armalar (canta on / yan); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. Arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar).",
+  "surum": 6,
   "genislik": 1920,
   "yukseklik": 1080,
   "hizaX": 0.08,
@@ -15,7 +15,7 @@
     {
       "kod": "ana",
       "renk": 0,
-      "x0": 0.06875,
+      "x0": 0.14635,
       "y0": 0.20278,
       "x1": 0.55729,
       "y1": 0.88056
@@ -23,7 +23,7 @@
     {
       "kod": "ikincil",
       "renk": 1,
-      "x0": 0.02292,
+      "x0": 0.13021,
       "y0": 0.21481,
       "x1": 0.55052,
       "y1": 0.82685
@@ -32,24 +32,25 @@
   "etkilesimler": [
     {
       "kod": "pedal",
-      "tur": "dizi",
-      "kare": 9,
+      "tur": "cark",
+      "kare": 35,
       "fps": 26.0,
-      "tekrar": 3,
+      "tekrar": 1,
       "ses": "pedal",
-      "x0": 0.1236,
-      "y0": 0.67441,
-      "x1": 0.16723,
-      "y1": 0.77011,
-      "kx0": 0.09167,
-      "ky0": 0.65,
-      "kx1": 0.19844,
-      "ky1": 0.79259,
-      "ana": true,
-      "ikincil": true,
+      "x0": 0.12311,
+      "y0": 0.66378,
+      "x1": 0.16587,
+      "y1": 0.75752,
+      "kx0": 0.08854,
+      "ky0": 0.63889,
+      "kx1": 0.20052,
+      "ky1": 0.77963,
+      "ana": false,
+      "ikincil": false,
       "cx": 0.0,
       "cy": 0.0,
-      "r": 0.0
+      "r": 0.0,
+      "yazilar": []
     },
     {
       "kod": "zil",
@@ -58,19 +59,20 @@
       "fps": 28.0,
       "tekrar": 2,
       "ses": "zil",
-      "x0": 0.20682,
-      "y0": 0.49368,
-      "x1": 0.22295,
-      "y1": 0.52146,
-      "kx0": 0.2026,
-      "ky0": 0.49167,
-      "kx1": 0.22708,
-      "ky1": 0.52222,
-      "ana": true,
+      "x0": 0.18623,
+      "y0": 0.50971,
+      "x1": 0.2021,
+      "y1": 0.53749,
+      "kx0": 0.18229,
+      "ky0": 0.5037,
+      "kx1": 0.20625,
+      "ky1": 0.54259,
+      "ana": false,
       "ikincil": false,
       "cx": 0.0,
       "cy": 0.0,
-      "r": 0.0
+      "r": 0.0,
+      "yazilar": []
     },
     {
       "kod": "mont",
@@ -79,19 +81,111 @@
       "fps": 22.0,
       "tekrar": 1,
       "ses": "mont",
-      "x0": 0.12699,
-      "y0": 0.25778,
-      "x1": 0.2522,
-      "y1": 0.5063,
-      "kx0": 0.12031,
-      "ky0": 0.25278,
-      "kx1": 0.25677,
+      "x0": 0.12517,
+      "y0": 0.25753,
+      "x1": 0.25333,
+      "y1": 0.50631,
+      "kx0": 0.11823,
+      "ky0": 0.25185,
+      "kx1": 0.25781,
       "ky1": 0.51481,
       "ana": true,
       "ikincil": true,
       "cx": 0.0,
       "cy": 0.0,
-      "r": 0.0
+      "r": 0.0,
+      "yazilar": [
+        {
+          "kod": "mont",
+          "kare": [
+            {
+              "cx": 0.20263,
+              "cy": 0.37052,
+              "ux": 0.01062,
+              "uy": 0.00076,
+              "vx": -0.00012,
+              "vy": 0.00579
+            },
+            {
+              "cx": 0.2022,
+              "cy": 0.37076,
+              "ux": 0.01062,
+              "uy": 0.00088,
+              "vx": -0.00015,
+              "vy": 0.00579
+            },
+            {
+              "cx": 0.20337,
+              "cy": 0.37008,
+              "ux": 0.01062,
+              "uy": 0.00054,
+              "vx": -8e-05,
+              "vy": 0.00579
+            },
+            {
+              "cx": 0.20496,
+              "cy": 0.36909,
+              "ux": 0.01063,
+              "uy": 7e-05,
+              "vx": 0.0,
+              "vy": 0.00578
+            },
+            {
+              "cx": 0.20464,
+              "cy": 0.3693,
+              "ux": 0.01063,
+              "uy": 0.00016,
+              "vx": -1e-05,
+              "vy": 0.00578
+            }
+          ]
+        },
+        {
+          "kod": "mont_alt",
+          "kare": [
+            {
+              "cx": 0.20284,
+              "cy": 0.38067,
+              "ux": 0.00664,
+              "uy": 0.00048,
+              "vx": -5e-05,
+              "vy": 0.00259
+            },
+            {
+              "cx": 0.20237,
+              "cy": 0.38092,
+              "ux": 0.00664,
+              "uy": 0.00056,
+              "vx": -6e-05,
+              "vy": 0.00259
+            },
+            {
+              "cx": 0.20365,
+              "cy": 0.38023,
+              "ux": 0.00664,
+              "uy": 0.00034,
+              "vx": -3e-05,
+              "vy": 0.00259
+            },
+            {
+              "cx": 0.20539,
+              "cy": 0.37921,
+              "ux": 0.00664,
+              "uy": 5e-05,
+              "vx": 1e-05,
+              "vy": 0.0026
+            },
+            {
+              "cx": 0.20504,
+              "cy": 0.37942,
+              "ux": 0.00664,
+              "uy": 0.00011,
+              "vx": 0.0,
+              "vy": 0.0026
+            }
+          ]
+        }
+      ]
     },
     {
       "kod": "lamba",
@@ -109,10 +203,11 @@
       "kx1": 0.45677,
       "ky1": 0.62593,
       "ana": false,
-      "ikincil": true,
+      "ikincil": false,
       "cx": 0.0,
       "cy": 0.0,
-      "r": 0.0
+      "r": 0.0,
+      "yazilar": []
     },
     {
       "kod": "dizustu",
@@ -133,7 +228,8 @@
       "ikincil": false,
       "cx": 0.0,
       "cy": 0.0,
-      "r": 0.0
+      "r": 0.0,
+      "yazilar": []
     },
     {
       "kod": "saat",
@@ -154,7 +250,52 @@
       "ikincil": false,
       "cx": 0.55488,
       "cy": 0.15191,
-      "r": 0.02085
+      "r": 0.02085,
+      "yazilar": []
+    },
+    {
+      "kod": "kupa",
+      "tur": "secim",
+      "kare": 4,
+      "fps": 1.0,
+      "tekrar": 1,
+      "ses": "",
+      "x0": 0.1709,
+      "y0": 0.3249,
+      "x1": 0.46722,
+      "y1": 0.61852,
+      "kx0": 0.26875,
+      "ky0": 0.53889,
+      "kx1": 0.36979,
+      "ky1": 0.60556,
+      "ana": false,
+      "ikincil": false,
+      "cx": 0.34006,
+      "cy": 0.56627,
+      "r": 0.00591,
+      "yazilar": []
+    },
+    {
+      "kod": "canta",
+      "tur": "anahtar",
+      "kare": 5,
+      "fps": 24.0,
+      "tekrar": 1,
+      "ses": "fermuar",
+      "x0": 0.45491,
+      "y0": 0.66443,
+      "x1": 0.55526,
+      "y1": 0.7352,
+      "kx0": 0.45052,
+      "ky0": 0.56944,
+      "kx1": 0.58125,
+      "ky1": 0.83889,
+      "ana": true,
+      "ikincil": true,
+      "cx": 0.0,
+      "cy": 0.0,
+      "r": 0.0,
+      "yazilar": []
     }
   ],
   "armalar": [
@@ -166,9 +307,9 @@
       "uy": 0.00288,
       "vx": 6e-05,
       "vy": 0.02554,
-      "r": 0.9451,
-      "g": 0.9333,
-      "b": 0.9098
+      "r": 0.949,
+      "g": 0.9373,
+      "b": 0.9137
     },
     {
       "kod": "yan",
@@ -178,30 +319,38 @@
       "uy": -0.00466,
       "vx": -8e-05,
       "vy": 0.02194,
-      "r": 0.3882,
-      "g": 0.3569,
+      "r": 0.3922,
+      "g": 0.3608,
       "b": 0.3216
-    },
-    {
-      "kod": "mont",
-      "cx": 0.20924,
-      "cy": 0.37829,
-      "ux": 0.00597,
-      "uy": 0.00018,
-      "vx": 0.00015,
-      "vy": 0.01084,
-      "r": 0.8392,
-      "g": 0.8275,
-      "b": 0.8078
     }
   ],
-  "toz": {
-    "x0": 0.1052,
-    "y0": 0.2321,
-    "x1": 0.4502,
-    "y1": 0.8741
-  },
   "yazilar": [
+    {
+      "kod": "mont",
+      "cx": 0.20412,
+      "cy": 0.36963,
+      "ux": 0.01063,
+      "uy": 0.00032,
+      "vx": -4e-05,
+      "vy": 0.00578,
+      "r": 0.8902,
+      "g": 0.8745,
+      "b": 0.8549,
+      "oran": 3.0725
+    },
+    {
+      "kod": "mont_alt",
+      "cx": 0.20447,
+      "cy": 0.37976,
+      "ux": 0.00664,
+      "uy": 0.00021,
+      "vx": -1e-05,
+      "vy": 0.00259,
+      "r": 0.8118,
+      "g": 0.8039,
+      "b": 0.7882,
+      "oran": 4.346
+    },
     {
       "kod": "canta",
       "cx": 0.48806,
@@ -210,9 +359,9 @@
       "uy": 0.00557,
       "vx": 0.00019,
       "vy": 0.01213,
-      "r": 0.9412,
-      "g": 0.9255,
-      "b": 0.898,
+      "r": 0.9373,
+      "g": 0.9216,
+      "b": 0.8941,
       "oran": 3.3286
     },
     {
@@ -225,21 +374,14 @@
       "vy": 0.01136,
       "r": 0.3451,
       "g": 0.3176,
-      "b": 0.2863,
+      "b": 0.2824,
       "oran": 2.9325
-    },
-    {
-      "kod": "mont",
-      "cx": 0.20467,
-      "cy": 0.39847,
-      "ux": 0.01132,
-      "uy": 0.00043,
-      "vx": 7e-05,
-      "vy": 0.00722,
-      "r": 0.7569,
-      "g": 0.7569,
-      "b": 0.749,
-      "oran": 2.7046
     }
-  ]
+  ],
+  "toz": {
+    "x0": 0.1052,
+    "y0": 0.2321,
+    "x1": 0.4502,
+    "y1": 0.8741
+  }
 }
