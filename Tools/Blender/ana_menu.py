@@ -25,6 +25,9 @@ Yalniz biri: KURYE_HUD_SADECE=logo | arka | son   (son: yeniden render etmeden a
   parlama / kose karartma / bulaniklik ayarini denemek icin saniyeler surer).
 u192b: vitrin ve pencereler dusuk isimali sicak gecis + raflar (patlamiyor), tabelada yalniz oyunun kendi dukkan adlari, canta harflerin disinda.
 u196: sahne bastan (gercekci modeller, islak zemin, sis, alan derinligi, parlama); 2048x1152; arka_bulanik.png eklendi.
+u247: KURYE_LOGO=tema (Unity: Kurye Tycoon > Blender > Logoyu uret (temali harfler)): yalniz TEMALI logo cizilir, saniyeler-dakika:
+  Resources/UI/AnaMenu/logo_tema.png (normal) ve Resources/UI/AnaMenuToon/logo.png (ayni tasarimin toon hali). O = hamburger,
+  P = konum ignesi, A = pizza dilimi, S = yol, ! = ketcap sisesi; ayrinti "(a2) temali logo" bolumunde. logo.png'ye dokunmaz.
 Eksenler: x saga, z yukari, kamera -Y'den +Y'ye bakar (sokak +Y yonunde uzanir).
 """
 import os
@@ -373,6 +376,732 @@ def logo_kamera(cam, cd):
     cam.rotation_euler = yon.to_track_quat('-Z', 'Y').to_euler()
     px = int(AYAR['logo_px'])
     return px, max(64, int(round(px * yuks / gen)))
+
+
+# ------------------------------------------------------------------ (a2) temali logo (KURYE_LOGO=tema)
+# u247: "ORDER PLEASE!" harflerinin bir kismi oyunun dunyasindan nesnelere doner (okunabilirlik once: 12 isaretten 5'i temali,
+# digerleri ayni kalin harfler). Ayni iki satir, ayni egim, ayni koyu murekkep kenar + golge katmani, ayni isik ve kamera.
+#   ORDER'in O'su  : hamburger (susamli ust ekmek, marul, peynir, kofte, alt ekmek); ortasinda harfin deligi
+#   PLEASE'in P'si : harita konum ignesi (yuvarlak bas = P'nin gobegi, sivrilen sap = P'nin bacagi), deligin cevresinde krem halka
+#   A              : pizza dilimi (ustte uc, altta kabuk; kabuktan alinan isirik A'nin iki bacagini verir; sucuk = A'nin gozu)
+#   S              : virajli yol (arduvaz asfalt, krem kenar cizgileri, sari kesikli orta serit)
+#   !              : bas asagi ketcap sisesi (krem kapak, etiket) ve altinda damla (unlemin noktasi)
+# Her harf ayri nesnedir: duz harfler tek karakterlik yazi egrisi (kutusu olculur), temali harfler ayni kutuya (ayni taban
+# cizgisi, ayni buyuk harf yuksekligi H) cizilen 2B konturlardan egri "plaka"lar (doldurulmus egri + extrude + bevel: yazi
+# harfleriyle ayni kenar yuvarlakligi). Konturlar GORUNEN olcudedir: plaka bevel kadar iceri kaydirilir, bevel geri sisirir.
+# Murekkep kenar: yazi harflerinde egrinin 'offset'i (eskisi gibi), plakalarda ayni miktarda disari kaydirilmis kontur.
+# Ciktilar (yalniz logo cizilir; arka plan sahnesi kurulmaz):
+#   Resources/UI/AnaMenu/logo_tema.png   normal (eski logonun isigi ve malzemeleri), saydam, AYAR['logo_px'] genislik
+#   Resources/UI/AnaMenuToon/logo.png    ayni sahnenin TOON hali: RENK cizimi (her malzeme kendi duz rengini yayar) x ISIK
+#                                        cizimi (hepsi mat beyaz, tek sert gunes) -> numpy ile sert kademeler (koyu golge / orta /
+#                                        aydinlik / ince parlak kenar), golgeler lacivert-mor; yansima ve parlaklik yok.
+#                                        Ara cizimler OUT_DIR/logo_toon_renk.png ve logo_toon_isik.png.
+# Eski logo (logo.png) bu kipte yazilmaz; KURYE_LOGO verilmezse bu bolumun hicbir satiri calismaz.
+LOGO_TEMA = os.environ.get("KURYE_LOGO", "").strip().lower() == "tema"
+AYAR_TEMA = dict(
+    tema_aralik=0.07,                   # harfler arasi gorunen bosluk (satir birimi; murekkep kenar aradaki boslugu kapatir)
+    tema_susler=True,                   # zil, siparis fisi ve teslimat cantasi (False: yalniz harfler)
+    toon_ornek=64,                      # toon cizimlerinin ornek sayisi
+    toon_gunes=1.5,                     # isik cizimindeki gunesin gucu (kademe esikleri on yuzun parlakligina gore: mutlak deger onemsiz)
+    toon_gunes_yon=(0.45, 0.80, -0.55),  # isigin gittigi yon: sol ust onden (x saga, y kameradan uzaga, z yukari)
+    toon_gunes_aci=0.8,                 # gunesin aci capi (derece; kucuk = sert golge)
+    toon_ortam=0.10,                    # isik cizimindeki ortam isigi
+    toon_esik=(0.38, 0.82, 1.16),       # kademe sinirlari, on yuzun (kameraya bakan duz yuz) isigina oranla: koyu | orta | aydinlik | parlak
+    toon_gecis=0.03,                    # kademe sinirinin yari genisligi (ayni oran; kucuk = keskin)
+    toon_golge=(0.30, 0.33, 0.62),      # koyu golge kademesi: renk x bu (lacivert-mor; ana_menu_garaj.py'deki toon ile ayni)
+    toon_orta=(0.68, 0.70, 0.94),       # orta kademe
+    toon_acik=(1.0, 1.0, 1.0),          # aydinlik kademe: rengin kendisi
+    toon_parlak=0.22,                   # parlak kenar kademesi: rengin beyaza yaklasma payi (0 = kademe yok)
+    toon_doygunluk=1.10,                # renklerin doygunlugu (1 = aynen)
+    toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert)
+    toon_murekkep='#231C52',            # toon'da murekkep kenarin rengi (lacivert)
+    toon_golge_renk='#15123A')          # toon'da golge katmaninin rengi
+if LOGO_TEMA:
+    AYAR.update(AYAR_TEMA)
+LT = dict(mur=[], s=1.0)     # mur: murekkep kenari cizilecek konturlar (dis, delikler, kok, satir olcegi)
+LT_YUZ = (math.pi / 2, 0.0, 0.0)
+LT_ON, LT_BEVEL = 0.125, 0.035   # yazi harflerinin on yuz derinligi (extrude 0.09 + bevel 0.035) ve kenar yuvarlakligi
+LT_KENAR, LT_MUR_Y, LT_GOLGE = 0.075, 0.16, (0.09, 0.36, -0.11)   # eski logodaki murekkep kenar ve golge katmani olculeri
+
+
+# ---- 2B kontur yardimcilari (bpy'siz; noktalar (x, z))
+def _alan2(p):
+    n = len(p)
+    return 0.5 * sum(p[i][0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * p[i][1] for i in range(n))
+
+
+def _tekil(pts):
+    """Art arda ayni noktalari atar (kapali kontur: son nokta ilkiyle ayniysa o da)."""
+    cik = []
+    for p in pts:
+        q = (float(p[0]), float(p[1]))
+        if not cik or math.hypot(q[0] - cik[-1][0], q[1] - cik[-1][1]) > 1e-5:
+            cik.append(q)
+    if len(cik) > 1 and math.hypot(cik[0][0] - cik[-1][0], cik[0][1] - cik[-1][1]) <= 1e-5:
+        cik.pop()
+    return cik
+
+
+def _yay(cx, cy, rx, ry, a0, a1, n=None):
+    """Elips yayi (derece; a0'dan a1'e, uclar dahil)."""
+    n = n or max(4, int(abs(a1 - a0) / 6.0))
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+            for i in range(n + 1)]
+
+
+def _daire(cx, cy, r, n=48):
+    return _yay(cx, cy, r, r, 0.0, 360.0, n)[:-1]
+
+
+def _ayna(pts, cx):
+    """Konturun x = cx dogrusuna gore aynasi (kose yaricaplari korunur)."""
+    return [(2.0 * cx - p[0],) + tuple(p[1:]) for p in reversed(pts)]
+
+
+def _kose(pts, n=7):
+    """Kapali cokgen; (x, z, r) verilen koseler yuvarlatilir (r: koseden tegete uzaklik; komsu kenarin en cok %45'i)."""
+    cik = []
+    m = len(pts)
+    for i, p in enumerate(pts):
+        r = p[2] if len(p) > 2 else 0.0
+        if r <= 0.0:
+            cik.append((p[0], p[1]))
+            continue
+        a, b = pts[i - 1], pts[(i + 1) % m]
+        ax, ay, bx, by = a[0] - p[0], a[1] - p[1], b[0] - p[0], b[1] - p[1]
+        la, lb = math.hypot(ax, ay), math.hypot(bx, by)
+        if la < 1e-9 or lb < 1e-9:
+            cik.append((p[0], p[1]))
+            continue
+        t = min(r, 0.45 * la, 0.45 * lb)
+        p0 = (p[0] + ax / la * t, p[1] + ay / la * t)
+        p2 = (p[0] + bx / lb * t, p[1] + by / lb * t)
+        for k in range(n + 1):
+            s = k / n
+            cik.append(((1 - s) ** 2 * p0[0] + 2 * s * (1 - s) * p[0] + s * s * p2[0],
+                        (1 - s) ** 2 * p0[1] + 2 * s * (1 - s) * p[1] + s * s * p2[1]))
+    return _tekil(cik)
+
+
+def _sik(pts, adim=0.02):
+    """Kapali konturun uzun kenarlarina ara noktalar ekler (kenar boyu en cok adim)."""
+    cik = []
+    n = len(pts)
+    for i, a in enumerate(pts):
+        b = pts[(i + 1) % n]
+        k = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / adim)))
+        for j in range(k):
+            cik.append((a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k))
+    return cik
+
+
+def _kaydir(pts, d):
+    """Kapali konturu d kadar disari (d < 0: iceri) kaydirir: kose noktasi iki komsu kenarin kaydirilmis hallerinin kesisimine
+    gider (sivri koselerde en cok 2 x d); asil kontura |d|'den yakin dusen noktalar atilir (dar yerlerde ilmek kalmaz;
+    kontur once siklastirilir ki atilan kose noktalarinin yerini duz kenarin komsu noktalari tutsun).
+    Sigmayan (tamamen yok olan) kontur icin bos liste."""
+    import numpy as np
+    p = _tekil(pts)
+    if len(p) < 3:
+        return []
+    if abs(d) < 1e-9:
+        return p
+    p = _sik(p)
+    yon = 1.0 if _alan2(p) > 0 else -1.0
+    P = np.array(p, dtype=np.float64)
+    E = np.roll(P, -1, axis=0) - P                       # kenar i: p[i] -> p[i + 1]
+    L = np.maximum(np.hypot(E[:, 0], E[:, 1]), 1e-12)
+    N = np.stack([E[:, 1], -E[:, 0]], axis=1) / L[:, None] * yon   # disari bakan kenar normalleri
+    N0 = np.roll(N, 1, axis=0)                           # noktadan onceki kenarin normali
+    k = np.maximum(1.0 + (N0 * N).sum(axis=1), 0.5)
+    Q = P + (N0 + N) / k[:, None] * d
+    ab2 = np.maximum((E ** 2).sum(axis=1), 1e-18)
+    AQ = Q[:, None, :] - P[None, :, :]
+    t = np.clip((AQ * E[None, :, :]).sum(axis=2) / ab2[None, :], 0.0, 1.0)
+    D = AQ - t[:, :, None] * E[None, :, :]
+    uz = np.sqrt((D ** 2).sum(axis=2)).min(axis=1)
+    cik = [(float(q[0]), float(q[1])) for q, u in zip(Q, uz) if u >= abs(d) * 0.97 - 1e-6]
+    cik = _tekil(cik)
+    return cik if len(cik) >= 3 else []
+
+
+def _yol_kaydir(yol, d):
+    """Acik yolu soluna (d > 0) ya da sagina kaydirir."""
+    cik = []
+    n = len(yol)
+    for i, (x, y) in enumerate(yol):
+        a, b = yol[max(0, i - 1)], yol[min(n - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(tx, ty) or 1.0
+        cik.append((x - ty / l * d, y + tx / l * d))
+    return cik
+
+
+def _serit(yol, yg):
+    """Acik yolun cevresinde yari genisligi yg olan serit (kapali kontur, uclar duz)."""
+    return _yol_kaydir(yol, yg) + _yol_kaydir(yol, -yg)[::-1]
+
+
+def _yol_boyu(yol):
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(yol, yol[1:]))
+
+
+def _yol_parca(yol, s0, s1):
+    """Yolun s0..s1 (yol boyunca uzaklik) arasindaki parcasi."""
+    cik = []
+    s = 0.0
+    for a, b in zip(yol, yol[1:]):
+        l = math.hypot(b[0] - a[0], b[1] - a[1])
+        if l < 1e-9:
+            continue
+        for hedef in (s0, s1):
+            if s <= hedef <= s + l:
+                u = (hedef - s) / l
+                cik.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
+        if s0 < s + l < s1:
+            cik.append((b[0], b[1]))
+        s += l
+    return _tekil(cik) if len(cik) > 1 else cik
+
+
+def _donustur(x0, zb, H):
+    """Harf kutusu birimlerinden (0..genislik, 0..1; 1 = buyuk harf yuksekligi) satir birimine."""
+    def f(pts):
+        cik = []
+        for p in pts:
+            q = (x0 + p[0] * H, zb + p[1] * H)
+            cik.append(q + (p[2] * H,) if len(p) > 2 else q)
+        return cik
+    return f
+
+
+# ---- egri plakalar
+def _egri(konturlar, mat, kal, bevel=0.0, y=0.0, ad="Lt_plaka", dx=0.0, dz=0.0):
+    """Doldurulmus 2B egri (yazi harfleri gibi: XY'de cizilir, LT_YUZ ile XZ'ye kalkar, +Z'si kameraya bakar).
+    konturlar: [(noktalar, delik_mi), ...]; kal: iki yana extrude; bevel: kenar yuvarlakligi (disari sisirir)."""
+    cv = bpy.data.curves.new(ad, 'CURVE')
+    cv.dimensions = '2D'
+    try:
+        cv.fill_mode = 'BOTH'
+    except Exception:
+        pass
+    cv.extrude = max(0.0, kal)
+    if bevel > 0:
+        cv.bevel_depth = bevel
+        cv.bevel_resolution = 5
+    for pts, delik in konturlar:
+        p = _tekil(pts)
+        if len(p) < 3:
+            continue
+        if (_alan2(p) > 0) == bool(delik):     # dis kontur saat yonunun tersine, delik saat yonunde
+            p = p[::-1]
+        sp = cv.splines.new('POLY')
+        sp.points.add(len(p) - 1)
+        for i, (x, z) in enumerate(p):
+            sp.points[i].co = (x, z, 0.0, 1.0)
+        sp.use_cyclic_u = True
+    cv.materials.append(mat)
+    YAZILAR.append(cv)
+    ob = bpy.data.objects.new(ad, cv)
+    SC.collection.objects.link(ob)
+    ob.location = (dx, y, dz)
+    ob.rotation_euler = LT_YUZ
+    if ROOT is not None:
+        ob.parent = ROOT
+    try:
+        ks = ob.modifiers.new("Kes", 'EDGE_SPLIT')    # sivri koselerde yan yuzun golgelendirmesi yayilmasin
+        ks.split_angle = math.radians(40.0)
+    except Exception:
+        pass
+    OBJS.append(ob)
+    return ob
+
+
+def plaka(dis, mat, delik=(), on=LT_ON, bevel=LT_BEVEL, y=0.0, kenar=True, ad="Lt_plaka"):
+    """Gorunen konturu dis (ve delikleri delik) olan kabartma plaka; on yuzu y - on'da (kameraya dogru), kalinligi y'ye gore
+    simetrik. kenar: murekkep kenar ve golge katmanina girer."""
+    d0 = _kose(dis)
+    h0 = [_kose(h) for h in delik]
+    if kenar:
+        LT['mur'].append((d0, h0, ROOT, LT['s']))
+    ic = _kaydir(d0, -bevel)
+    if len(ic) < 3:
+        log("UYARI logo tema: plaka bevel'e sigmadi, atlandi:", ad)
+        return None
+    kont = [(ic, False)]
+    for h in h0:
+        hh = _kaydir(h, bevel)
+        if len(hh) >= 3:
+            kont.append((hh, True))
+    return _egri(kont, mat, on - bevel, bevel, y, ad)
+
+
+def ustluk(dis, mat, taban=LT_ON, kal=0.02, bevel=0.008, delik=()):
+    """Bir plakanin on yuzune (derinligi taban) oturan ince kabartma: kal kadar disari cikar. Murekkep kenari yok."""
+    return plaka(dis, mat, delik, on=kal, bevel=bevel, y=-taban, kenar=False, ad="Lt_ustluk")
+
+
+def _murekkep_katmani(murekkep, golge):
+    """Plakalarin koyu murekkep kenari ve golge katmani (yazi harflerindeki 'offset'li kopyalarin karsiligi)."""
+    global ROOT
+    for dis, delikler, kok, s in LT['mur']:
+        ek = LT_KENAR / s - LT_BEVEL          # gorunen kenardan disari (yazi: taban kontur + offset; gorunen = taban + bevel)
+        d1 = _kaydir(dis, ek)
+        if len(d1) < 3:
+            continue
+        kont = [(d1, False)]
+        for h in delikler:
+            h1 = _kaydir(h, -ek)
+            if len(h1) >= 3 and abs(_alan2(h1)) > 1e-4:
+                kont.append((h1, True))
+        ROOT = kok
+        try:
+            _egri(kont, murekkep, 0.13, 0.0, LT_MUR_Y / s, "Lt_murekkep")
+            _egri(kont, golge, 0.10, 0.0, LT_GOLGE[1] / s, "Lt_golge", dx=LT_GOLGE[0] / s, dz=LT_GOLGE[2] / s)
+        finally:
+            ROOT = None
+
+
+# ---- temali harfler. Hepsi: (x0, zb, H) -> harf kutusunun sol alt kosesi ve buyuk harf yuksekligi (satir birimi).
+# Icerideki olculer harf kutusu biriminde (yukseklik 1); derinlikler (on, bevel, kal) satir biriminde.
+def harf_burger(x0, zb, H):
+    """O: hamburger. Genislik 1.10. Ortadaki elips harfin deligi (alt ekmege ve ust ekmege centik acar, aradaki katmanlari ikiye boler)."""
+    T = _donustur(x0, zb, H)
+    cx, cy, rx, ry = 0.55, 0.43, 0.17, 0.215
+    ekmek = M('bun', 0.38, 0.35)
+    kofte = M('#8A4A24', 0.55, 0.15)
+    peynir = M('#FFC531', 0.30, 0.45)
+    marul = M('#4CC257', 0.40, 0.30)
+    susam = M('#FFE8BD', 0.45, 0.20)
+
+    def ta(v):       # deligin sag kenarinin v yuksekligindeki acisi
+        return math.degrees(math.asin(max(-1.0, min(1.0, (v - cy) / ry))))
+
+    def dy(a0, a1):
+        return _yay(cx, cy, rx, ry, a0, a1)
+
+    def bant_sol(v0, v1, xd, r):     # deligin solunda kalan yatay bant
+        return [(xd, v0, r)] + dy(180.0 - ta(v0), 180.0 - ta(v1)) + [(xd, v1, r)]
+
+    def ikili(sol, mat, on, bevel):
+        for parca in (sol, _ayna(sol, cx)):
+            plaka(T(parca), mat, on=on, bevel=bevel)
+
+    # alt ekmek
+    plaka(T([(0.06, 0.0, 0.13), (1.04, 0.0, 0.13), (1.07, 0.24, 0.04)] + dy(ta(0.24), -180.0 - ta(0.24)) + [(0.03, 0.24, 0.04)]),
+          ekmek, on=0.125, bevel=0.05)
+    # kofte, peynir
+    ikili(bant_sol(0.24, 0.41, 0.0, 0.07), kofte, 0.140, 0.035)
+    ikili(bant_sol(0.385, 0.48, 0.01, 0.03), peynir, 0.150, 0.012)
+    # marul: alt kenari dalgali, iki yandan tasar
+    v0, v1, xd = 0.47, 0.585, -0.02
+    xs = cx - rx * math.sqrt(max(0.0, 1.0 - ((v0 - cy) / ry) ** 2))
+    dalga = [(xd + 0.04 + (xs - xd - 0.04) * i / 30.0, v0 + 0.028 * math.sin(i / 30.0 * math.pi * 5.0)) for i in range(31)]
+    ikili([(xd, v0 + 0.04, 0.03)] + dalga + dy(180.0 - ta(v0), 180.0 - ta(v1)) + [(xd, v1, 0.035)], marul, 0.160, 0.016)
+    # ust ekmek (kubbe) ve susamlar
+    plaka(T([(0.03, 0.56, 0.05)] + dy(180.0 - ta(0.56), ta(0.56)) + [(1.07, 0.56, 0.05)] + _yay(0.55, 0.56, 0.52, 0.44, 8.0, 172.0)),
+          ekmek, on=0.130, bevel=0.06)
+    for u, v, aci in ((0.20, 0.67, -18.0), (0.31, 0.80, 22.0), (0.45, 0.89, -8.0), (0.63, 0.90, 14.0), (0.79, 0.81, -24.0),
+                      (0.90, 0.67, 16.0), (0.55, 0.76, 4.0)):
+        sph(1.0, susam, (x0 + u * H, -0.131, zb + v * H), scale=(0.036 * H, 0.014, 0.018 * H), rot=(0.0, math.radians(aci), 0.0))
+    # peynirin kofteye sarkan uclari
+    for ucgen in ([(0.13, 0.405, 0.02), (0.23, 0.285, 0.035), (0.33, 0.405, 0.02)], [(0.76, 0.405, 0.02), (0.84, 0.31, 0.03), (0.92, 0.405, 0.02)]):
+        ustluk(T(ucgen), peynir, taban=0.140, kal=0.014, bevel=0.006)
+
+
+def harf_igne(x0, zb, H):
+    """P: harita konum ignesi. Genislik 0.88. Yuvarlak bas P'nin gobegi, asagi sivrilen sap P'nin bacagi."""
+    T = _donustur(x0, zb, H)
+    kirmizi = M('#F2493F', 0.28, 0.6)
+    krem = M('#FFF1DA', 0.40, 0.30)
+    cx, cy, R, xs = 0.52, 0.64, 0.36, 0.30          # bas; xs: sapin sag kenarinin basa degdigi x
+    a0 = math.degrees(math.atan2(-math.sqrt(R * R - (cx - xs) ** 2), xs - cx)) + 360.0
+    dis = [(0.0, 1.0, 0.07), (0.0, 0.42, 0.05), (0.08, 0.0, 0.04), (0.20, 0.0, 0.04)] + _yay(cx, cy, R, R, a0, 450.0)
+    plaka(T(dis), kirmizi, delik=[T(_daire(cx, cy, 0.135))])
+    ustluk(T(_daire(cx, cy, 0.215)), krem, kal=0.016, delik=[T(_daire(cx, cy, 0.135))])
+
+
+def harf_pizza(x0, zb, H):
+    """A: pizza dilimi. Genislik 1.06. Uc yukarida, kabuk altta; kabuktan alinan isirik A'nin bacak arasi; ortadaki sucuk A'nin gozu."""
+    T = _donustur(x0, zb, H)
+    cx = 0.53
+    peynir = M('#FFB52E', 0.32, 0.45)
+    kabuk = M('#E39A4C', 0.42, 0.30)
+    sucuk = M('#D8382E', 0.35, 0.40)
+    yesil = M('#3FA34D', 0.45, 0.20)
+    ix, iy = 0.16, 0.21                               # isirigin yari eksenleri
+    plaka(T([(0.0, 0.0, 0.07)] + _yay(cx, 0.0, ix, iy, 180.0, 0.0) + [(1.06, 0.0, 0.07), (0.60, 1.0, 0.05), (0.46, 1.0, 0.05)]), peynir)
+    # kabuk: alt bant (isirigin iki yaninda), govdeden kabarik
+    vk = 0.17
+    tk = math.degrees(math.asin(vk / iy))
+    sol = [(0.0, 0.0, 0.07)] + _yay(cx, 0.0, ix, iy, 180.0, 180.0 - tk) + [(0.46 * vk, vk, 0.03)]
+    for parca in (sol, _ayna(sol, cx)):
+        plaka(T(parca), kabuk, on=0.150, bevel=0.045)
+    for u, v, r in ((cx, 0.50, 0.115), (0.33, 0.31, 0.065), (0.74, 0.32, 0.07), (cx, 0.78, 0.055)):
+        ustluk(T(_daire(u, v, r, 40)), sucuk, kal=0.022, bevel=0.010)
+    for u, v in ((0.40, 0.64), (0.66, 0.60), (0.56, 0.30), (0.22, 0.24), (0.86, 0.23)):
+        ustluk(T(_daire(u, v, 0.026, 20)), yesil, kal=0.014, bevel=0.006)
+
+
+def harf_yol(x0, zb, H):
+    """S: virajli yol. Genislik 0.90. Iki U donuslu serit: arduvaz asfalt, krem kenar cizgileri, sari kesikli orta cizgi."""
+    T = _donustur(x0, zb, H)
+    asfalt = M('#59618A', 0.55, 0.15)
+    krem = M('#FFF1DA', 0.40, 0.30)
+    sari = M('#FFC531', 0.30, 0.45)
+    yg = 0.115                                        # seridin yari genisligi
+    R = (1.0 - 2.0 * yg) / 4.0                        # donus yaricapi (orta cizgi)
+    v3, v2, v1 = 1.0 - yg, 0.5, yg
+    xl, xr = yg + R, 0.90 - yg - R
+
+    def duz(xa, xb, v):
+        n = max(2, int(abs(xb - xa) / 0.04))
+        return [(xa + (xb - xa) * i / n, v) for i in range(n + 1)]
+    yol = (duz(0.78, xl, v3) + _yay(xl, v3 - R, R, R, 90.0, 270.0, 28) + duz(xl, xr, v2) +
+           _yay(xr, v2 - R, R, R, 90.0, -90.0, 28) + duz(xr, 0.12, v1))
+    yol = _tekil(T(yol))
+    plaka(_serit(yol, yg * H), asfalt)
+    for yan in (1.0, -1.0):
+        ustluk(_serit(_yol_kaydir(yol, yan * (yg - 0.032) * H), 0.013 * H), krem, kal=0.012, bevel=0.005)
+    boy = _yol_boyu(yol)
+    cizgi, ara = 0.088 * H, 0.062 * H
+    adet = max(1, int((boy - 0.06 * H + ara) / (cizgi + ara)))
+    s = (boy - (adet * cizgi + (adet - 1) * ara)) / 2.0
+    for _ in range(adet):
+        parca = _yol_parca(yol, s, s + cizgi)
+        if len(parca) > 1:
+            ustluk(_serit(parca, 0.016 * H), sari, kal=0.012, bevel=0.005)
+        s += cizgi + ara
+
+
+def harf_sise(x0, zb, H):
+    """!: bas asagi ketcap sisesi (govde yukarida, krem kapak asagida) ve altinda damla (unlemin noktasi). Genislik 0.42."""
+    T = _donustur(x0, zb, H)
+    kirmizi = M('#E5322D', 0.26, 0.6)
+    krem = M('#FFF1DA', 0.40, 0.30)
+    plaka(T([(0.11, 0.44, 0.03), (0.31, 0.44, 0.03), (0.40, 0.58, 0.06), (0.40, 1.0, 0.11), (0.02, 1.0, 0.11), (0.02, 0.58, 0.06)]),
+          kirmizi, on=0.125, bevel=0.04)
+    plaka(T([(0.16, 0.31, 0.025), (0.26, 0.31, 0.025), (0.335, 0.47, 0.03), (0.085, 0.47, 0.03)]), krem, on=0.140, bevel=0.02)
+    ustluk(T([(0.08, 0.64, 0.035), (0.34, 0.64, 0.035), (0.34, 0.88, 0.035), (0.08, 0.88, 0.035)]), krem, kal=0.014, bevel=0.006)
+    ustluk(T(_daire(0.21, 0.76, 0.062, 32)), kirmizi, taban=LT_ON + 0.014, kal=0.010, bevel=0.005)
+    plaka(T(_yay(0.21, 0.115, 0.115, 0.115, 140.0, 400.0) + [(0.21, 0.285, 0.03)]), kirmizi, on=0.125, bevel=0.04)
+
+
+# satirlar: (harf, None) duz yazi harfi; (harf, (cizen, genislik)) temali harf
+LT_UST = [('O', (harf_burger, 1.10)), ('R', None), ('D', None), ('E', None), ('R', None)]
+LT_ALT = [('P', (harf_igne, 0.88)), ('L', None), ('E', None), ('A', (harf_pizza, 1.06)), ('S', (harf_yol, 0.90)), ('E', None),
+          ('!', (harf_sise, 0.42))]
+
+
+def _kutu(obs):
+    """Nesnelerin (degistiricileri uygulanmis) dunya sinir kutusu, butun noktalardan (sinirlar ornekler; harf olcumu icin tam olan gerek)."""
+    guncelle()
+    dg = katman().depsgraph
+    mn, mx, var = [1e9, 1e9, 1e9], [-1e9, -1e9, -1e9], False
+    for ob in obs:
+        try:
+            ev = ob.evaluated_get(dg)
+            me = ev.to_mesh()
+        except Exception:
+            continue
+        try:
+            mw = ev.matrix_world
+            for v in me.vertices:
+                p = mw @ v.co
+                var = True
+                for i in range(3):
+                    mn[i] = min(mn[i], p[i])
+                    mx[i] = max(mx[i], p[i])
+        finally:
+            ev.to_mesh_clear()
+    return (tuple(mn), tuple(mx)) if var else ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
+
+
+def _satir_hazirla(tanim, mat):
+    """Duz harfleri (tek karakterlik yazi nesneleri, baslangic noktasinda) olusturur ve olcer."""
+    ogeler = []
+    for ch, tema in tanim:
+        if tema is not None:
+            ogeler.append(dict(ch=ch, tema=tema))
+            continue
+        ob = yazi_nesne(ch, 1.0, mat, (0, 0, 0), LT_YUZ, kalinlik=LT_ON - LT_BEVEL, bevel=LT_BEVEL)
+        (x0, _, z0), (x1, _, z1) = _kutu([ob])
+        ogeler.append(dict(ch=ch, tema=None, ob=ob, x0=x0, x1=x1, z0=z0, z1=z1))
+    return ogeler
+
+
+def _satir_gen(ogeler, H):
+    g = float(AYAR['tema_aralik'])
+    return sum((o['tema'][1] * H if o['tema'] is not None else o['x1'] - o['x0']) for o in ogeler) + g * (len(ogeler) - 1)
+
+
+def _satir_kur(ogeler, kok, s, H, murekkep, golge):
+    """Satirin harflerini kok'un altina soldan saga dizer (satir ortasi kok'un merkezinde; taban cizgisi -H / 2).
+    Duz harflerin murekkep kenar ve golge kopyalari burada, plakalarinki _murekkep_katmani'nda. Donus: on plandaki nesneler."""
+    global ROOT
+    g = float(AYAR['tema_aralik'])
+    x, zb = -_satir_gen(ogeler, H) / 2.0, -H / 2.0
+    ana_nesneler = []
+    ROOT = kok
+    LT['s'] = s
+    try:
+        for o in ogeler:
+            if o['tema'] is None:
+                ob = o['ob']
+                ob.parent = kok
+                lx, lz = x - o['x0'], zb - o['z0']
+                ob.location = (lx, 0.0, lz)
+                ana_nesneler.append(ob)
+                for mat, kal, d in ((murekkep, 0.13, (0.0, LT_MUR_Y, 0.0)), (golge, 0.10, LT_GOLGE)):
+                    yazi_nesne(o['ch'], 1.0, mat, (lx + d[0] / s, d[1] / s, lz + d[2] / s), LT_YUZ, kalinlik=kal, ofset=LT_KENAR / s)
+                x += o['x1'] - o['x0'] + g
+            else:
+                cizen, gen = o['tema']
+                n0 = len(OBJS)
+                cizen(x, zb, H)
+                ana_nesneler.extend(OBJS[n0:])
+                x += gen * H + g
+    finally:
+        ROOT = None
+    return ana_nesneler
+
+
+def logo_tema_ciz():
+    """Temali logo: logo_ciz'in yerlesimi (iki satir, +3 / -2 derece egim, ORDER ~ PLEASE!'in %90'i genisliginde), harfler ayri."""
+    sari = M('#FFC531', 0.22, 0.7)
+    turuncu = M('#FF6A2B', 0.22, 0.7)
+    murekkep = M('#2B1D3A', 0.45, 0.3)
+    golge = M('#170F22', 0.6, 0.1)
+    LT['mur'] = []
+    ust_o = _satir_hazirla(LT_UST, sari)
+    alt_o = _satir_hazirla(LT_ALT, turuncu)
+    duz = [o for o in ust_o + alt_o if o['tema'] is None]
+    e = [o for o in duz if o['ch'] == 'E'] or duz
+    H = max(o['z1'] - o['z0'] for o in e)       # buyuk harf yuksekligi (bevel dahil, gorunen)
+    if H < 0.2:
+        raise RuntimeError("logo tema: harf yuksekligi olculemedi (%.3f)" % H)
+    g_ust, g_alt = _satir_gen(ust_o, H), _satir_gen(alt_o, H)
+    s_ust = max(0.6, min(1.6, 0.90 * g_alt / max(1e-3, g_ust)))
+    bosluk = 0.16
+    ust_kok = bos_nesne("Lt_ust", (-0.10, 0.0, bosluk / 2 + H * s_ust / 2), (0.0, math.radians(3.0), 0.0))
+    ust_kok.scale = (s_ust, s_ust, s_ust)
+    alt_kok = bos_nesne("Lt_alt", (0.10, 0.0, -bosluk / 2 - H / 2), (0.0, math.radians(-2.0), 0.0))
+    ust = _satir_kur(ust_o, ust_kok, s_ust, H, murekkep, golge)
+    alt = _satir_kur(alt_o, alt_kok, 1.0, H, murekkep, golge)
+    _murekkep_katmani(murekkep, golge)
+    log("logo tema: H %.3f, ORDER %.2f x %.2f, PLEASE! %.2f, %d nesne" % (H, g_ust, s_ust, g_alt, len(OBJS)))
+    if not AYAR['tema_susler']:
+        return
+    (ux0, _, uz0), (ux1, _, uz1) = _kutu(ust)
+    (ax0, _, az0), (ax1, _, az1) = _kutu(alt)
+    # siparis fisi: ORDER'in sag ust kosesinin arkasindan cikar (eskisi gibi)
+    fis((ux1 - 0.30, 0.55, uz1 - 0.05), math.radians(-16.0))
+    # servis zili: hamburgerin solunda; eskisinden biraz kucuk ve uzakta (hamburgerle yarismasin, marulu ortmesin)
+    zx, zz = ux0 - 0.74, uz0 + 0.10
+    zk = bos_nesne("Am_zil", (zx, -0.05, zz), (0.0, math.radians(-14.0), 0.0))
+    zk.scale = (0.9, 0.9, 0.9)
+    zil(zk)
+    cizgi = M('#FFC531', 0.3, 0.5, emit=0.6)
+    for a in (115.0, 140.0, 165.0):
+        r0, r1 = 0.95 * 0.81, 1.25 * 0.81
+        ca = math.radians(a - 14.0)
+        p0 = (zx + math.cos(ca) * r0, -0.05, zz + 0.40 + math.sin(ca) * r0)
+        p1 = (zx + math.cos(ca) * r1, -0.05, zz + 0.40 + math.sin(ca) * r1)
+        capsule(p0, p1, 0.042, cizgi)
+    # teslimat cantasi: ketcap sisesinin saginda, asagida (eski yeri ve boyu)
+    ck = bos_nesne("Am_canta", (ax1 + 0.78, -0.25, az0 + 0.12), (math.radians(8.0), 0.0, math.radians(-28.0)))
+    ck.scale = (0.78, 0.78, 0.78)
+    canta(ck)
+
+
+# ---- toon hali: RENK x kademe(ISIK)
+def _png_oku4(yol, np):
+    img = bpy.data.images.load(yol, check_existing=False)
+    try:
+        w, h = img.size[0], img.size[1]
+        a = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+    finally:
+        bpy.data.images.remove(img)
+    return a.reshape(h, w, 4)
+
+
+def _png_yaz4(yol, dizi, np):
+    h, w = dizi.shape[0], dizi.shape[1]
+    img = bpy.data.images.new("Lt_toon", w, h, alpha=True)
+    try:
+        try:
+            img.alpha_mode = 'STRAIGHT'
+        except Exception:
+            pass
+        img.pixels.foreach_set(np.clip(dizi, 0.0, 1.0).astype(np.float32).ravel())
+        img.filepath_raw = yol
+        img.file_format = 'PNG'
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    mb = os.path.getsize(yol) / 1048576.0 if os.path.exists(yol) else 0.0
+    log("yazildi %s (%dx%d, %.1f MB)" % (yol, w, h, mb))
+
+
+def tema_toon_birlestir(renk, isik, np):
+    """renk, isik: (h, w, 4) goruntu degerleri (duz alfa). Donus: (h, w, 4) toon logo.
+    Isik ciziminin parlakligi (dogrusal) on yuzun parlakligina (en kalabalik deger: harflerin kameraya bakan duz yuzleri)
+    oranlanir; AYAR['toon_esik'] bu oranin sinirlari. Boylece gunesin gucu / pozlama esikleri kaydirmaz."""
+    h, w = min(renk.shape[0], isik.shape[0]), min(renk.shape[1], isik.shape[1])
+    a = renk[:h, :w, :3].astype(np.float32)
+    alfa = renk[:h, :w, 3].astype(np.float32)
+    li = isik[:h, :w, :3].astype(np.float32)
+    lin = np.where(li <= 0.04045, li / 12.92, ((li + 0.055) / 1.055) ** 2.4)
+    l = lin[:, :, 0] * 0.2126 + lin[:, :, 1] * 0.7152 + lin[:, :, 2] * 0.0722
+    opak = alfa > 0.98
+    ref = 0.5
+    if opak.any():
+        hist, kenar = np.histogram(l[opak], bins=128, range=(0.0, 1.0))
+        hist[:6] = 0                                   # golgedeki / isik almayan yuzler referans olmasin
+        if hist.max() > 0:
+            b = int(hist.argmax())
+            ref = float(kenar[b] + kenar[b + 1]) / 2.0
+    ref = max(ref, 0.05)
+    e1, e2, e3 = (float(x) * ref for x in AYAR['toon_esik'][:3])
+    g = max(1e-4, float(AYAR['toon_gecis']) * ref)
+
+    def adim(t):
+        x = np.clip((l - (t - g)) / (2.0 * g), 0.0, 1.0)
+        return (x * x * (3.0 - 2.0 * x))[:, :, None]
+    w1, w2, w3 = adim(e1), adim(e2), adim(e3)
+    w2 = np.minimum(w1, w2)
+    w3 = np.minimum(w2, w3)
+    p = float(AYAR['toon_parlak'])
+    if p <= 0.0:
+        w3 = w3 * 0.0
+    golge, orta, acik = (np.array([float(x) for x in AYAR[k][:3]], dtype=np.float32) for k in ('toon_golge', 'toon_orta', 'toon_acik'))
+    gri = a.mean(axis=2, keepdims=True)
+    a = np.clip(gri + (a - gri) * float(AYAR['toon_doygunluk']), 0.0, 1.0)
+    duz = np.clip(a * acik, 0.0, 1.0)
+    s = a * golge * (1.0 - w1) + a * orta * (w1 - w2) + duz * (w2 - w3) + (duz + (1.0 - duz) * p) * w3
+    s = np.clip(s, 0.0, 1.0)
+    tb = np.array([float(x) for x in AYAR['toon_taban'][:3]], dtype=np.float32)
+    s = s + (1.0 - s) * tb
+    cik = np.zeros((h, w, 4), dtype=np.float32)
+    cik[:, :, :3] = s
+    cik[:, :, 3] = alfa
+    # tamamen saydam piksellerin rengi: golge katmaninin rengi (doku suzulurken kenarda acik renk sacagi olmasin)
+    bos = alfa < (1.0 / 255.0)
+    kenar_rengi = np.array([int(str(AYAR['toon_golge_renk']).lstrip('#')[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], dtype=np.float32)
+    cik[bos, :3] = kenar_rengi * golge
+    cik[bos, 3] = 0.0
+    log("toon logo: on yuz isigi %.3f, esikler %.3f / %.3f / %.3f" % (ref, e1, e2, e3))
+    return cik
+
+
+def _duz_isikli(m, renk=None):
+    """Malzemeyi yalniz kendi duz rengini yayan hale getirir (RENK cizimi). renk: '#rrggbb' verilirse o renk."""
+    nt = m.node_tree
+    if nt is None:
+        return
+    b = nt.nodes.get("Principled BSDF")
+    cikis = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+    if cikis is None or (b is None and renk is None):
+        return
+    c = (*hx(renk), 1.0) if renk else tuple(b.inputs["Base Color"].default_value)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = c
+    em.inputs["Strength"].default_value = 1.0
+    nt.links.new(em.outputs[0], cikis.inputs["Surface"])
+
+
+def logo_tema_toon(isiklar, bg, px, py, hedef):
+    """Kurulu logo sahnesinin toon cizimi (normal cizimden SONRA cagrilir: malzemeleri kalici olarak degistirir)."""
+    import numpy as np
+    y_renk, y_isik = os.path.join(OUT_DIR, "logo_toon_renk.png"), os.path.join(OUT_DIR, "logo_toon_isik.png")
+    vs, cy = SC.view_settings, SC.cycles
+    gorunum(('Standard',))                      # renkler ve isik miktari egri uygulanmadan
+    vs.exposure = 0.0
+    try:
+        vs.gamma = 1.0
+    except Exception:
+        pass
+    ornek = int(AYAR['toon_ornek'])
+
+    def cycles_ayar(**kw):
+        for ad, deger in kw.items():
+            try:
+                setattr(cy, ad, deger)
+            except Exception as e:
+                log("cycles ayari", ad, e)
+    # 1) RENK: her malzeme kendi duz rengini yayar; isik, golge, yansima yok
+    ozel = {M('#2B1D3A', 0.45, 0.3).name: AYAR['toon_murekkep'], M('#170F22', 0.6, 0.1).name: AYAR['toon_golge_renk']}
+    gorulen = set()
+    for ob in OBJS:
+        for m in getattr(ob.data, "materials", None) or []:
+            if m is not None and m.name not in gorulen:
+                gorulen.add(m.name)
+                _duz_isikli(m, ozel.get(m.name))
+    for lo in isiklar:
+        lo.hide_render = True
+    if bg:
+        bg.inputs[1].default_value = 0.0
+    cycles_ayar(use_denoising=False, max_bounces=0, use_adaptive_sampling=False)
+    ciz(y_renk, px, py, ornek)
+    # 2) ISIK: butun yuzeyler ayni mat beyaz, tek sert gunes + az ortam isigi
+    beyaz = bpy.data.materials.new("Lt_beyaz")
+    _MADE['materials'].append(beyaz)
+    try:
+        beyaz.use_nodes = True
+    except Exception:
+        pass
+    pb = beyaz.node_tree.nodes.get("Principled BSDF")
+    pb.inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1.0)
+    pb.inputs["Roughness"].default_value = 1.0
+    set_in(pb, ("Specular IOR Level", "Specular"), 0.0)
+    set_in(pb, ("Coat Weight", "Clearcoat"), 0.0)
+    ld = bpy.data.lights.new("Lt_gunes", 'SUN')
+    ld.energy = float(AYAR['toon_gunes'])
+    try:
+        ld.angle = math.radians(float(AYAR['toon_gunes_aci']))
+    except Exception:
+        pass
+    _MADE['lights'].append(ld)
+    lo = bpy.data.objects.new("Lt_gunes", ld)
+    SC.collection.objects.link(lo)
+    lo.rotation_euler = Vector(AYAR['toon_gunes_yon']).normalized().to_track_quat('-Z', 'Y').to_euler()
+    EKSTRA.append(lo)
+    if bg:
+        bg.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+        bg.inputs[1].default_value = float(AYAR['toon_ortam'])
+    cycles_ayar(max_bounces=1)
+    katman().material_override = beyaz
+    try:
+        ciz(y_isik, px, py, ornek)
+    finally:
+        katman().material_override = None
+    _png_yaz4(hedef, tema_toon_birlestir(_png_oku4(y_renk, np), _png_oku4(y_isik, np), np), np)
+
+
+def tema_ana(cam, cd, bg):
+    """KURYE_LOGO=tema: yalniz temali logo (normal + toon). ana()'nin kurdugu sahne, kamera ve Cycles ayarlariyla."""
+    r = SC.render
+    t1 = time.time()
+    r.film_transparent = True
+    r.image_settings.color_mode = 'RGBA'
+    gorunum(('Khronos PBR Neutral', 'Standard'))
+    SC.view_settings.exposure = AYAR['logo_pozlama']
+    if bg:
+        bg.inputs[0].default_value = (0.85, 0.82, 0.92, 1)
+        bg.inputs[1].default_value = 0.35
+    logo_tema_ciz()
+    isiklar = logo_isiklari()
+    px, py = logo_kamera(cam, cd)
+    ciz(os.path.join(CIKTI, "logo_tema.png"), px, py, int(AYAR['ornek_logo']))
+    log("ok logo tema %d nesne %.1fs" % (len(OBJS), time.time() - t1))
+    toon_klasor = os.path.join(_kok, "Resources", "UI", "AnaMenuToon") if _kok else OUT_DIR
+    os.makedirs(toon_klasor, exist_ok=True)
+    try:
+        logo_tema_toon(isiklar, bg, px, py, os.path.join(toon_klasor, "logo.png"))
+        log("ok logo tema toon %.1fs" % (time.time() - t1))
+    except Exception:
+        log("HATA logo tema toon\n" + traceback.format_exc())
 
 
 # ------------------------------------------------------------------ (b) arka plan: aksamustu sokak
@@ -1981,6 +2710,14 @@ def ana():
                 SC.cycles.device = 'GPU'
         except Exception as e:
             log("gpu:", e)
+
+        # u247: KURYE_LOGO=tema -> yalniz temali logo (logo_tema.png + toon logo); eski logo, arka plan ve son islem atlanir
+        if LOGO_TEMA:
+            try:
+                tema_ana(cam, cd, bg)
+            except Exception:
+                log("HATA logo tema\n" + traceback.format_exc())
+            return
 
         # (a) logo: saydam, dik kamera, stüdyo isigi
         if istendi("logo"):

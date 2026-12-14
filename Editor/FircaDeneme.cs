@@ -9,6 +9,8 @@ namespace KuryeTycoon.EditorTools
     /// Garaj: orijinal / toon render (u246): filtrenin altındaki render'ı seçer (AnaMenuGaraj.Stil). Toon render
     /// Kurye Tycoon > Blender > Ana menü garajını üret (toon deneme) ile üretilir (Resources/UI/AnaMenuToon/); üretilmemişse
     /// toon seçili olsa da orijinal gösterilir. Play'de ana menü açıkken seçilirse menü bir sonraki karede yeni render'la kurulur.
+    /// Logo: yeni (temalı) / eski (u247): AnaMenuGorselleri.LogoEski. Yeni logo Kurye Tycoon > Blender > Logoyu üret (temalı harfler)
+    /// ile üretilir (Resources/UI/AnaMenu/logo_tema.png ve toon hâli AnaMenuToon/logo.png); üretilmemişse eski logo gösterilir.
     /// </summary>
     public static class FircaDeneme
     {
@@ -37,5 +39,17 @@ namespace KuryeTycoon.EditorTools
                                  "Üretmek için: Kurye Tycoon > Blender > Ana menü garajını üret (toon deneme).");
         }
         [MenuItem(Kok + "Garaj: toon render", true)] static bool GarajToonD() { Menu.SetChecked(Kok + "Garaj: toon render", AnaMenuGaraj.Stil == 1); return true; }
+
+        [MenuItem(Kok + "Logo: yeni (temalı)", false, 60)]
+        static void LogoYeni()
+        {
+            AnaMenuGorselleri.LogoEski = false;
+            if (!AnaMenuGorselleri.LogoTemaVar)
+                Debug.LogWarning("Kurye Tycoon: temalı logo yok (Resources/UI/AnaMenu/logo_tema.png); eski logo gösterilir. " +
+                                 "Üretmek için: Kurye Tycoon > Blender > Logoyu üret (temalı harfler).");
+        }
+        [MenuItem(Kok + "Logo: yeni (temalı)", true)] static bool LogoYeniD() { Menu.SetChecked(Kok + "Logo: yeni (temalı)", !AnaMenuGorselleri.LogoEski); return true; }
+        [MenuItem(Kok + "Logo: eski", false, 61)] static void LogoEski() => AnaMenuGorselleri.LogoEski = true;
+        [MenuItem(Kok + "Logo: eski", true)] static bool LogoEskiD() { Menu.SetChecked(Kok + "Logo: eski", AnaMenuGorselleri.LogoEski); return true; }
     }
 }
