@@ -6788,6 +6788,16 @@ KDV	Imposto
 Afiyet olsun!	Bom apetite!
 Ana menüde hareketli 3D sahne	Cena 3D animada no menu principal
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Quando desativada ou com qualidade gráfica Baixa, o menu principal mostra uma imagem estática.
+Görünüm	Aparência
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Desenho animado: as cenas dos menus são desenhadas com cores chapadas e sombras duras, e os textos ficam manuscritos. Experimental. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	O efeito pincel dá às cenas bordas trêmulas, como se pintadas à mão, e um grão fino.
+Çizim tarzı	Estilo de desenho
+Çizgi film (deneme)	Desenho animado (experimental)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	As imagens em desenho animado não estão disponíveis nesta versão: o visual clássico é exibido.
+Fırça efekti	Efeito pincel
+Fırça şiddeti	Intensidade do pincel
+Hafif	Leve
+Güçlü	Forte
 Hedef	Meta
 Vergi No	CNPJ
 Fatura No	N.º da fatura

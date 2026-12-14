@@ -6788,6 +6788,16 @@ KDV	MwSt.
 Afiyet olsun!	Guten Appetit!
 Ana menüde hareketli 3D sahne	Animierte 3D-Szene im Hauptmenü
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Wenn aus oder bei niedriger Grafikqualität zeigt das Hauptmenü ein Standbild.
+Görünüm	Darstellung
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartoon: Menüszenen werden in flächigen Farben mit harten Schatten gezeichnet, Texte erscheinen in Handschrift. Experimentell. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Der Pinseleffekt gibt den Szenen wackelnde, wie handgemalte Kanten und eine feine Körnung.
+Çizim tarzı	Zeichenstil
+Çizgi film (deneme)	Cartoon (experimentell)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Cartoon-Grafiken sind in dieser Version nicht verfügbar: Es wird die klassische Ansicht gezeigt.
+Fırça efekti	Pinseleffekt
+Fırça şiddeti	Pinselstärke
+Hafif	Leicht
+Güçlü	Stark
 Hedef	Ziel
 Vergi No	Steuernr.
 Fatura No	Rechnungsnr.

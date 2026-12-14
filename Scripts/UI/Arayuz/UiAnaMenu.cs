@@ -904,6 +904,7 @@ namespace KuryeTycoon
                         y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
                         y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
                     }
+                    GorunumAyari(y);   // çizim tarzı (klasik / çizgi film) ve fırça efekti (UiAyarlarGorunum.cs)
                     break;
                 case AmKlavyeBolumu:
                     KlavyeAyari(y);   // kısayollar ve tuş atama (UiAyarlarKlavye.cs; tablo Core/Tuslar.cs)

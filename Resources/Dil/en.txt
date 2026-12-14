@@ -6788,6 +6788,16 @@ KDV	VAT
 Afiyet olsun!	Enjoy your meal!
 Ana menüde hareketli 3D sahne	Animated 3D scene in the main menu
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	When off, or when graphics quality is Low, the main menu shows a still image.
+Görünüm	Appearance
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartoon: menu scenes are drawn in flat colors with hard shadows, and text becomes handwritten. Experimental. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	The brush effect gives scenes wobbling, hand-painted edges and a fine grain.
+Çizim tarzı	Art style
+Çizgi film (deneme)	Cartoon (experimental)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Cartoon artwork is not available in this version: the classic look is shown.
+Fırça efekti	Brush effect
+Fırça şiddeti	Brush strength
+Hafif	Light
+Güçlü	Strong
 Hedef	Goal
 Vergi No	Tax ID
 Fatura No	Invoice no.

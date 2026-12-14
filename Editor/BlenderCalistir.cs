@@ -269,6 +269,19 @@ namespace KuryeTycoon.EditorTools
             Calistir("ayarlar_sahne.py", null);
         }
 
+        /// <summary>Ayarlar sahnesinin TOON denemesi (ana menü garajındaki toon tarzı: düz renk, dört sert ışık kademesi, lacivert-mor
+        /// gölgeler, kademelenmiş desenler): aynı betik, aynı sahne, KURYE_AYARLAR_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/AyarlarToon/ (dosya adları aynı: sahne.png, vurgu_&lt;kod&gt;.png, yerlesim.json); orijinal render'a
+        /// (Resources/UI/Ayarlar/) dokunmaz. Oyunda toon stili açıkken (AnaMenuGaraj.ToonEtkin: Ayarlar > Grafik > Görünüm > Çizim
+        /// tarzı ya da Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render) UiAyarlarSahne.cs bunları gösterir; klasörde
+        /// sahne.png yoksa orijinal render. Ayar: ~/FoxCourier/hud_icons_final/ayarlar_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesini üret (toon deneme)")]
+        static void AyarlarSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_STIL", "toon" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
         /// <summary>"Kayıtlı oyunlar" ekranının sahnesi (ana menü ve kurulumla aynı garajın bir köşesi: ahşap panoda üç klips pano =
         /// üç kayıt yuvası): Tools/Blender/kayitlar_sahne.py → Resources/UI/Kayitlar/sahne.png (1920×1080), yuva başına
         /// katman_yuva&lt;N&gt;_ana.png / katman_yuva&lt;N&gt;_ikincil.png (o yuvadaki kaydın şirket rengine boyanır) ve yerlesim.json
