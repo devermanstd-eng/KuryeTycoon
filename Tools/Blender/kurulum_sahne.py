@@ -4601,8 +4601,17 @@ KS_TOON_AYAR = dict(
     toon_isik_renk=0.2,                 # aydinlik kademede isigin renginin (sicak gunes, serin gok) payi (0 = tamamen duz)
     toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (AYAR pozlama'ya eklenir; yalniz elle esik verildiyse onemli)
     toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte); 0 = yok
+    toon_yumusat=56.0,                  # LEKE: isigin kenar korumali dusuk frekans suzgecinin yaricapi (piksel, 1920 genislikte; 0 = kapali).
+                                        # Esikten once; genis duz yuzeyde (duvar, tavan, zemin) kademe siniri buyuk, temiz egri olur
+    toon_yumusat_esik=0.10,             # ... kenar esigi (en ust kademe esiginin orani): pencerede bundan kucuk isik oynamasi duzlenir,
+                                        # buyuk sicrama (nesne siniri, yuz yonu, golge kenari) yerinde kalir. Buyuk = daha cok duzler
+    toon_yumusat_tekrar=2,              # ... suzgecin ust uste uygulanma sayisi
+    toon_yumusat_ayrinti=(0.03, 0.08),  # ... ayrinti maskesi: ~2 px pencerede isik oynamasi (en ust esige oranla) ilk degerin altinda
+                                        # = duz yuzey (tam duzlenir), ikincinin ustunde = ayrinti (dikis, tabela yazisi, kablo: aynen)
     toon_ao=0.65,                       # temas golgesi: isik cizimindeki mat beyazin kose / nesne altinda koyulasma payi (0 = kapali)
     toon_ao_mesafe=0.22,                # ... AO isinlarinin boyu (m)
+    toon_ao_tavan=0.0,                  # LEKE: asagi bakan yuzlerde (tavan) temas golgesinin payi (1 = digerleri gibi, 0 = yok): tavan-duvar
+                                        # kosesinde sarkan koyu bant olmasin
     toon_beyaz=0.6,                     # isik cizimindeki mat beyazin yansitmasi (sekme isigi miktari)
     toon_emisyon=1.0,                   # isik yayan malzemelerin cevreye verdigi isik carpani
     toon_dolgu=0.35,                    # kamera tarafindaki dolgu isiginin (Ks_dolgu) guc carpani
@@ -4885,7 +4894,39 @@ def _ks_toon_ao_renk(nt, k):
         for ad, v in (("From Min", 0.35), ("From Max", 0.95), ("To Min", k * (1.0 - g)), ("To Max", k)):
             r.inputs[ad].default_value = v
         nt.links.new(ao.outputs["AO"], r.inputs["Value"])
-        return r.outputs[0]
+        pay = 1.0 - float(AYAR.get('toon_ao_tavan', 1.0))
+        if pay <= 1e-6:
+            return r.outputs[0]          # tavan AO'su digerleri gibi (eski davranis, ayni dugumler)
+        try:
+            # LEKE: asagi bakan yuzlerde (tavan) AO payi: sonuc = r + (k - r) x tavan x pay; pay = 1 - toon_ao_tavan
+            # (ana_menu_garaj.py > _toon_ao_renk ile ayni dugumler)
+            geo = nt.nodes.new("ShaderNodeNewGeometry")
+            ay = nt.nodes.new("ShaderNodeSeparateXYZ")
+            nt.links.new(geo.outputs["Normal"], ay.inputs[0])
+            tv = nt.nodes.new("ShaderNodeMapRange")
+            for ad, v in (("From Min", -0.85), ("From Max", -0.55), ("To Min", 1.0), ("To Max", 0.0)):
+                tv.inputs[ad].default_value = v
+            nt.links.new(ay.outputs["Z"], tv.inputs["Value"])
+            fark = nt.nodes.new("ShaderNodeMath")
+            fark.operation = 'SUBTRACT'
+            fark.inputs[0].default_value = k
+            nt.links.new(r.outputs[0], fark.inputs[1])
+            t1 = nt.nodes.new("ShaderNodeMath")
+            t1.operation = 'MULTIPLY'
+            nt.links.new(fark.outputs[0], t1.inputs[0])
+            nt.links.new(tv.outputs[0], t1.inputs[1])
+            pd = nt.nodes.new("ShaderNodeMath")
+            pd.operation = 'MULTIPLY'
+            nt.links.new(t1.outputs[0], pd.inputs[0])
+            pd.inputs[1].default_value = pay
+            top = nt.nodes.new("ShaderNodeMath")
+            top.operation = 'ADD'
+            nt.links.new(r.outputs[0], top.inputs[0])
+            nt.links.new(pd.outputs[0], top.inputs[1])
+            return top.outputs[0]
+        except Exception as e:
+            log("toon: tavan AO ayari kurulamadi (AO her yerde):", e)
+            return r.outputs[0]
     except Exception as e:
         log("toon: AO dugumu kurulamadi (temas golgesi yok):", e)
         return None
@@ -5137,6 +5178,158 @@ def ks_toon_pay(px_x):
     return max(_ks_toon_yaricaplar(px_x)) + 2
 
 
+# LEKE DUZELTMESI (ana_menu_garaj.py > TUR 4 ile ayni; commit ad1ede37): tavanda / ust duvarlarda / tabela cevresinde amip gibi
+# dalgali acik lekeler vardi. Genis duz yuzeyde isik cok yavas degisir; isik ciziminin dusuk frekansli gurultusu (az ornek +
+# denoiser lekesi) ve tavan-duvar kosesindeki AO bu gecisin kademe sinirini dalgalandirir. Esikten once isik parlakligi kenar
+# korumali dusuk frekans suzgecinden gecer (kendi kendine rehberli suzgec; toon_yumusat / _esik / _tekrar), kucuk ayrinti
+# (dikis, yazi, kablo) ayrinti maskesiyle (toon_yumusat_ayrinti) suzulmemis isigi kullanir; asagi bakan yuzlerde AO yok
+# (toon_ao_tavan). Ayarlar ve varsayilanlar garajinkiyle ayni; toon_yumusat 0 iken birlesim eskisiyle bayt bayt ayni.
+# YAMALAR: suzgec genis (yaricap x 4 x tekrar ~ 230 px): yama kendi kucuk cizimiyle suzulse kenarlarinda tabandan farkli kademe
+# (dikis) cikar. Bu yuzden yama, tabanin ham isik cizimine (OUT_DIR/toon_isik_taban.png; tam uretim yazar) yerlestirilip
+# yeterince genis bir pencerede (ks_toon_cevre_payi) tabanla AYNI hesapla birlestirilir (ks_toon_cevreli): yamanin degismeyen
+# pikselleri tabanla ayni kademeye oturur. kayitlar_sahne.py ve ayarlar_sahne.py de (garajin toon_ciz'i ile) bunu kullanir.
+def _ks_toon_kutu2(a, r):
+    """Iki kez ust uste kutu bulanikligi (yaricap r / 2 + r / 2: cadir cekirdek; tek kutunun kare izi kalmaz)."""
+    h = max(1, int(round(r / 2.0)))
+    return _bulanik(_bulanik(a, h), h)
+
+
+def _ks_toon_rehberli(p, r, eps, np):
+    """Kendi kendine rehberli suzgec (guided filter, He 2010): r yaricapli pencerede degisimi eps'ten kucuk yerler pencerenin
+    ortalamasina iner (duz yuzeydeki yavas isik gecisi ve leke gurultusu), buyuk sicramalar (nesne siniri, yuz yonu) yerinde kalir."""
+    m = _ks_toon_kutu2(p, r)
+    v = np.maximum(_ks_toon_kutu2(p * p, r) - m * m, 0.0)
+    a = v / (v + eps)
+    b = m - a * m
+    return _ks_toon_kutu2(a, r) * p + _ks_toon_kutu2(b, r)
+
+
+def _ks_toon_yumusat_r(px_x):
+    """Rehberli suzgecin yaricapi (piksel); 2'den kucukse suzgec kapali."""
+    return int(round(float(AYAR.get('toon_yumusat') or 0.0) * px_x / 1920.0))
+
+
+def _ks_toon_yumusat(l, px_x, birim, np):
+    """Isik parlakligini ESIKLEMEDEN ONCE genis duz yuzeylerde dusuk frekansa indirir (ana_menu_garaj.py > _toon_yumusat'in
+    aynisi; ayarlar AYAR'dan). birim: esiklerin olcusu (en ust esik)."""
+    r = _ks_toon_yumusat_r(px_x)
+    if r < 2:
+        return l
+    birim = max(1e-3, float(birim))
+    eps = (float(AYAR['toon_yumusat_esik']) * birim) ** 2
+    q = l
+    for _ in range(max(1, int(AYAR.get('toon_yumusat_tekrar') or 1))):
+        q = _ks_toon_rehberli(q, r, eps, np)
+    # ayrinti maskesi: kucuk pencerede (~2 px) parlaklik oynamasi buyukse orasi ayrintidir, isik aynen kalir
+    rs = max(1, int(round(2.0 * px_x / 1920.0)))
+    mo = _bulanik(l, rs)
+    d = np.sqrt(np.maximum(_bulanik(l * l, rs) - mo * mo, 0.0)) / birim
+    d0, d1 = [float(x) for x in AYAR['toon_yumusat_ayrinti']]
+    x = np.clip((d - d0) / max(1e-6, d1 - d0), 0.0, 1.0)
+    w = 1.0 - x * x * (3.0 - 2.0 * x)
+    w = np.clip(_bulanik(w, 2 * rs), 0.0, 1.0) ** 2      # ayrintinin cevresi de korunur (yumusak gecis)
+    return (l + (q - l) * w).astype(np.float32)
+
+
+def ks_toon_cevre_payi(px_x):
+    """Birlesimin bir pikseli ham isik ciziminde en cok bu kadar uzaktaki piksellere bakar (isik bulanikligi + rehberli suzgec /
+    ayrinti maskesi / isik rengi bulanikligi). Ayarlar AYAR'in toon_* anahtarlari (garajin AYAR_TOON'u da ayni adlarla)."""
+    r1 = max(0, int(round(float(AYAR.get('toon_isik_bulanik') or 0.0) * px_x / 1920.0)))
+    r = _ks_toon_yumusat_r(px_x)
+    h = max(1, int(round(r / 2.0))) if r >= 2 else 0
+    n = max(1, int(AYAR.get('toon_yumusat_tekrar') or 1))
+    rs = max(1, int(round(2.0 * px_x / 1920.0)))
+    r2 = max(2, int(round(0.012 * px_x))) if float(AYAR.get('toon_isik_renk') or 0.0) > 1e-4 else 0
+    return r1 + max(4 * h * n, 3 * rs if r >= 2 else 0, r2) + 4
+
+
+_KS_TOON_TABAN = {}      # tabanin ham isik cizimi: dosya yolu -> dizi (yamalar tabanin cevresinde birlestirilir)
+
+
+def _ks_toon_taban_yolu():
+    return os.path.join(OUT_DIR, "toon_isik_taban.png")
+
+
+def ks_toon_taban_isik_kaydet(y_isik, dizi=None):
+    """Tam karenin ham isik cizimini (toon_ciz'in yazdigi toon_isik.png) OUT_DIR/toon_isik_taban.png'ye kopyalar: sonraki yamalar
+    (ayni calismada ya da yalniz-yama / yalniz-etkilesim kipinde diskten) bunun cevresinde birlestirilir."""
+    import shutil
+    hedef = _ks_toon_taban_yolu()
+    try:
+        if os.path.abspath(y_isik) != os.path.abspath(hedef):
+            shutil.copyfile(y_isik, hedef)
+        _KS_TOON_TABAN[hedef] = dizi
+    except Exception as e:
+        _KS_TOON_TABAN.pop(hedef, None)
+        log("toon: tabanin isik cizimi kaydedilemedi (yamalar kendi cizimleriyle birlesir):", e)
+
+
+def ks_toon_taban_isik():
+    """Tabanin ham isik cizimi (h, w, 4; satirlar alttan yukari) ya da None (dosya yok)."""
+    hedef = _ks_toon_taban_yolu()
+    d = _KS_TOON_TABAN.get(hedef)
+    if d is None and os.path.exists(hedef):
+        try:
+            d = _oku(hedef)
+            _KS_TOON_TABAN[hedef] = d
+        except Exception as e:
+            log("toon: %s okunamadi:" % hedef, e)
+            d = None
+    return d
+
+
+def ks_toon_cevreli(birlestir, renk, isik, kutu, sinir, px_x, px_y):
+    """Yamanin birlesimi tabanin cevresinde: renk / isik (kutu dikdortgeninin cizimi; piksel, sol ustten; satirlar alttan yukari)
+    tabanin ham isik ciziminin icine yerlestirilir, sinir'in ks_toon_cevre_payi kadar genisinde birlestir(renk, isik) cagrilir
+    (rehberli suzgec tam karedeki gibi tabanin isigini gorur), sonuc sinir'a kirpilir. -> sinir boyunda dizi ya da None
+    (suzgec kapali ya da tabanin isik cizimi yok: cagiran eski yolla, yalniz yamanin kendi ciziminden birlestirir)."""
+    import numpy as np
+    if _ks_toon_yumusat_r(px_x) < 2:
+        return None
+    taban = ks_toon_taban_isik()
+    if taban is None or taban.shape[0] != px_y or taban.shape[1] != px_x:
+        if not KS_TOON_DURUM.get('taban_uyari'):
+            KS_TOON_DURUM['taban_uyari'] = True
+            log("UYARI toon: %s yok ya da boyu farkli; yamalar yalniz kendi cizimleriyle birlesir (kenarda tabandan farkli kademe "
+                "olabilir; once tam uretim calismali)" % _ks_toon_taban_yolu())
+        return None
+    kw, kh = kutu[2] - kutu[0], kutu[3] - kutu[1]
+    if renk.shape[0] < kh or renk.shape[1] < kw or isik.shape[0] < kh or isik.shape[1] < kw:
+        log("UYARI toon: yama cizimi beklenenden kucuk (%dx%d, beklenen %dx%d); kendi ciziminden birlesir"
+            % (isik.shape[1], isik.shape[0], kw, kh))
+        return None
+    pay = ks_toon_cevre_payi(px_x)
+    pen = (max(0, sinir[0] - pay), max(0, sinir[1] - pay), min(px_x, sinir[2] + pay), min(px_y, sinir[3] + pay))
+    iw = np.array(_kirp(taban, pen, px_y)[:, :, :3], dtype=np.float32)
+    rw = np.zeros_like(iw)
+    ax0, ay0, ax1, ay1 = max(kutu[0], pen[0]), max(kutu[1], pen[1]), min(kutu[2], pen[2]), min(kutu[3], pen[3])
+    if ax1 > ax0 and ay1 > ay0:
+        # satirlar alttan yukari: dizinin j. satiri resmin (h - dikdortgen[3] + j). alttan satiri
+        wr, wc = slice(pen[3] - ay1, pen[3] - ay0), slice(ax0 - pen[0], ax1 - pen[0])
+        pr, pc = slice(kutu[3] - ay1, kutu[3] - ay0), slice(ax0 - kutu[0], ax1 - kutu[0])
+        iw[wr, wc] = isik[pr, pc, :3]
+        rw[wr, wc] = renk[pr, pc, :3]
+    cik = birlestir(rw, iw)
+    return cik[pen[3] - sinir[3]:pen[3] - sinir[1], sinir[0] - pen[0]:sinir[2] - pen[0]]
+
+
+def ks_toon_yama_cevreli(yol, sinir, px_x, px_y, birlestir):
+    """Garajin toon_ciz'i (ana_menu_garaj.py) ile cizilmis bir yamayi (yol; OUT_DIR'deki toon_renk.png / toon_isik.png'den)
+    tabanin cevresinde yeniden birlestirip yol'a yazar (kayitlar_sahne.py, ayarlar_sahne.py). -> yazildi mi"""
+    import numpy as np
+    try:
+        renk = _oku(os.path.join(OUT_DIR, "toon_renk.png"))
+        isik = _oku(os.path.join(OUT_DIR, "toon_isik.png"))
+        cik = ks_toon_cevreli(lambda r_, i_: birlestir(r_, i_, px_x, np), renk, isik, sinir, sinir, px_x, px_y)
+        if cik is None:
+            return False
+        _yaz(cik, yol)
+        return True
+    except Exception:
+        log("HATA toon: yama tabanin cevresinde birlestirilemedi (kendi ciziminden birlesimi kaldi)\n" + traceback.format_exc())
+        return False
+
+
 def ks_toon_birlestir(renk, isik, px_x, np):
     """RENK x kademe(ISIK) -> (h, w, 4) opak dizi (goruntu degerleri). Esikler KS_TOON_DURUM['esik'] (2 deger: koyu / orta /
     aydinlik; 3 deger: koyu / ara / orta / aydinlik)."""
@@ -5149,9 +5342,11 @@ def ks_toon_birlestir(renk, isik, px_x, np):
     r1, r2 = _ks_toon_yaricaplar(px_x)
     if r1 >= 1:
         li = _bulanik(li, r1)      # esikten once: sinir keskin kalir, benek gider
-    l = np.maximum(_ks_toon_parlaklik(li), m[:, :, 0])
+    l = _ks_toon_parlaklik(li)
     esikler = list(KS_TOON_DURUM['esik'])
     g = max(1e-4, float(AYAR['toon_gecis']))
+    l = _ks_toon_yumusat(l, px_x, esikler[-1], np)      # LEKE: genis duz yuzeylerde kademe siniri temiz, buyuk egri
+    l = np.maximum(l, m[:, :, 0])
 
     def vek(v):
         return np.array([float(x) for x in v[:3]], dtype=np.float32)
@@ -5273,13 +5468,20 @@ def ks_toon_ciz(yol, px_x, px_y, ornek, sinir=None):
             except Exception as e:
                 log("toon: esikler yazilamadi:", e)
         log("toon esikleri (kademe sinirlari, koyudan aciga):", KS_TOON_DURUM['esik'])
-    cik = ks_toon_birlestir(renk, isik, px_x, np)
-    if gen is not None:
-        # satirlar alttan yukari (Blender): genis cizimin alt satiri resmin gen[3] satiri (bkz. _kirp)
-        sol, ust = sinir[0] - gen[0], sinir[1] - gen[1]
-        w, h = sinir[2] - sinir[0], sinir[3] - sinir[1]
-        gh = cik.shape[0]
-        cik = cik[max(0, gh - ust - h):max(0, gh - ust), sol:sol + w]
+    if gen is None:
+        ks_toon_taban_isik_kaydet(y_isik, isik)       # yamalar bunun cevresinde birlesir (ks_toon_cevreli)
+        cik = None
+    else:
+        # LEKE: yama tabanin ham isik ciziminin icinde, tabanla ayni hesapla (genis suzgecin kenar etkisi yamaya dikis birakmasin)
+        cik = ks_toon_cevreli(lambda r_, i_: ks_toon_birlestir(r_, i_, px_x, np), renk, isik, gen, sinir, px_x, px_y)
+    if cik is None:
+        cik = ks_toon_birlestir(renk, isik, px_x, np)
+        if gen is not None:
+            # satirlar alttan yukari (Blender): genis cizimin alt satiri resmin gen[3] satiri (bkz. _kirp)
+            sol, ust = sinir[0] - gen[0], sinir[1] - gen[1]
+            w, h = sinir[2] - sinir[0], sinir[3] - sinir[1]
+            gh = cik.shape[0]
+            cik = cik[max(0, gh - ust - h):max(0, gh - ust), sol:sol + w]
     _yaz(cik, yol)
     log("yazildi (toon)", yol, "%dx%d" % (cik.shape[1], cik.shape[0]))
 

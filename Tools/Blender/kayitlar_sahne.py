@@ -2101,7 +2101,15 @@ KY_AYAR_TOON = dict(
 def ky_sahne_ciz(yol, px_x, px_y, ornek, sinir=None):
     """Sahnenin cizimi (tam kare, yama, anahtar karesi): orijinal stilde kurulumun ciz'i (aynen), toon'da toon_ciz."""
     if KY_TOON:
-        return toon_ciz(yol, px_x, px_y, ornek, sinir)
+        toon_ciz(yol, px_x, px_y, ornek, sinir)
+        # LEKE (ana_menu_garaj.py TUR 4): toon_birlestir isigi genis bir suzgecten gecirir; yama kendi kucuk ciziminden suzulse
+        # kenarinda tabandan farkli kademe (dikis) olur. Tabanin ham isik cizimi saklanir, yamalar onun cevresinde yeniden
+        # birlestirilir (kurulum_sahne.py > ks_toon_cevreli). Suzgec kapaliysa (toon_yumusat 0) yama aynen kalir.
+        if sinir is None:
+            ks_toon_taban_isik_kaydet(os.path.join(OUT_DIR, "toon_isik.png"))
+        else:
+            ks_toon_yama_cevreli(yol, sinir, px_x, px_y, toon_birlestir)
+        return None
     return ciz(yol, px_x, px_y, ornek, sinir)
 
 

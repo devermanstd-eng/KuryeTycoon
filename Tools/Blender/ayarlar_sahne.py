@@ -2246,6 +2246,9 @@ def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
                 i0 = _oku(y_isik)
                 vurgu_ayarla(kod)
                 toon_ciz(y1, px_x, px_y, ornek, alan)
+                # LEKE (ana_menu_garaj.py TUR 4): yanik kare tabanin ham isiginin cevresinde yeniden birlesir (genis suzgecin kenar
+                # etkisi havuzda tabandan farkli kademe birakmasin; kurulum_sahne.py > ks_toon_cevreli). toon_isik.png degismez.
+                ks_toon_yama_cevreli(y1, alan, px_x, px_y, toon_birlestir)
                 i1 = _oku(y_isik)
                 k1 = _oku(y1)
                 taban = _kirp(sahne, alan, sahne.shape[0])
@@ -2423,6 +2426,7 @@ def ana():
         sahne_yol = os.path.join(CIKTI, "sahne.png")
         if AYS_TOON:
             toon_ciz(sahne_yol, px_x, px_y, ornek)
+            ks_toon_taban_isik_kaydet(os.path.join(OUT_DIR, "toon_isik.png"))     # vurgu yamalari bunun cevresinde birlesir
         else:
             ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0

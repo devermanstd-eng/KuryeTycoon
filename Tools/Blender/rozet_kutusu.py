@@ -5003,7 +5003,15 @@ AYAR_TOON = dict(
     toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (o resmin pozlamasina eklenir)
     toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte; kucuk resimde orantili)
     toon_simge_bulanik=1.0,             # ... rozet / gelistirme resimlerinde (piksel, 640 px'lik karede)
+    toon_yumusat=56.0,                  # LEKE: isigin kenar korumali dusuk frekans suzgecinin yaricapi (piksel, 1920 genislikte; 0 = kapali).
+                                        # Esikten once, sahne.png ve kutu.png'de (rozet resimlerinde yok); duz yuzeyde kademe siniri temiz egri
+    toon_yumusat_esik=0.10,             # ... kenar esigi (en ust kademe esiginin orani): pencerede bundan kucuk isik oynamasi duzlenir,
+                                        # buyuk sicrama (nesne siniri, yuz yonu, golge kenari) yerinde kalir. Buyuk = daha cok duzler
+    toon_yumusat_tekrar=2,              # ... suzgecin ust uste uygulanma sayisi
+    toon_yumusat_ayrinti=(0.03, 0.08),  # ... ayrinti maskesi: ~2 px pencerede isik oynamasi (en ust esige oranla) ilk degerin altinda
+                                        # = duz yuzey (tam duzlenir), ikincinin ustunde = ayrinti (dikis, oyuk, kenar: aynen)
     toon_ao=0.65,                       # temas golgesi: isik cizimindeki mat beyazin kose / nesne altinda koyulasma payi (0 = kapali)
+    toon_ao_tavan=0.0,                  # LEKE: asagi bakan yuzlerde temas golgesinin payi (1 = digerleri gibi, 0 = yok)
     toon_ao_mesafe=0.45,                # ... AO isinlarinin boyu, sahnede (birim; 1 birim = 6.5 cm -> ~3 cm)
     toon_simge_ao_mesafe=0.16,          # ... rozet / gelistirme resimlerinde (rozetin yaricapi 1 birim)
     toon_beyaz=0.6,                     # isik cizimindeki mat beyazin yansitmasi
@@ -5236,13 +5244,50 @@ def _toon_ortak(ad):
                 for gad, v in (("From Min", 0.35), ("From Max", 0.95), ("To Min", k * (1.0 - g)), ("To Max", k)):
                     r.inputs[gad].default_value = v
                 nt.links.new(ao.outputs["AO"], r.inputs["Value"])
-                nt.links.new(r.outputs[0], d.inputs["Color"])
+                rc = _toon_ao_tavan(nt, r.outputs[0], k)
+                nt.links.new(rc, d.inputs["Color"])
                 TOON_DURUM['ao_dugum'] = ao.name
             except Exception as e:
                 log("toon: AO dugumu kurulamadi (temas golgesi yok):", e)
     nt.links.new(d.outputs[0], cik.inputs["Surface"])
     TOON_DURUM[ad] = m
     return m
+
+
+def _toon_ao_tavan(nt, sok, k):
+    """LEKE (ana_menu_garaj.py > _toon_ao_renk ile ayni dugumler): asagi bakan yuzlerde AO payi: sonuc = sok + (k - sok) x tavan x
+    pay; pay = 1 - toon_ao_tavan. pay 0 ise sok aynen (eski davranis). -> soket"""
+    pay = 1.0 - float(AYAR.get('toon_ao_tavan', 1.0))
+    if pay <= 1e-6:
+        return sok
+    try:
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        ay = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(geo.outputs["Normal"], ay.inputs[0])
+        tv = nt.nodes.new("ShaderNodeMapRange")
+        for ad, v in (("From Min", -0.85), ("From Max", -0.55), ("To Min", 1.0), ("To Max", 0.0)):
+            tv.inputs[ad].default_value = v
+        nt.links.new(ay.outputs["Z"], tv.inputs["Value"])
+        fark = nt.nodes.new("ShaderNodeMath")
+        fark.operation = 'SUBTRACT'
+        fark.inputs[0].default_value = k
+        nt.links.new(sok, fark.inputs[1])
+        t1 = nt.nodes.new("ShaderNodeMath")
+        t1.operation = 'MULTIPLY'
+        nt.links.new(fark.outputs[0], t1.inputs[0])
+        nt.links.new(tv.outputs[0], t1.inputs[1])
+        pd = nt.nodes.new("ShaderNodeMath")
+        pd.operation = 'MULTIPLY'
+        nt.links.new(t1.outputs[0], pd.inputs[0])
+        pd.inputs[1].default_value = pay
+        top = nt.nodes.new("ShaderNodeMath")
+        top.operation = 'ADD'
+        nt.links.new(sok, top.inputs[0])
+        nt.links.new(pd.outputs[0], top.inputs[1])
+        return top.outputs[0]
+    except Exception as e:
+        log("toon: tavan AO ayari kurulamadi (AO her yerde):", e)
+        return sok
 
 
 def _toon_ao_mesafe(mesafe):
@@ -5490,6 +5535,51 @@ def _toon_bulanik(a, r, np, w=None):
     return np.where(payda > 1e-4, pay / np.maximum(payda, 1e-4), a).astype(np.float32)
 
 
+# LEKE DUZELTMESI (ana_menu_garaj.py > TUR 4 ile ayni; commit ad1ede37): genis duz yuzeyde isik cok yavas degisir; isik
+# ciziminin dusuk frekansli gurultusu (az ornek + denoiser lekesi) ve kose AO'su bu gecisin kademe sinirini amip gibi
+# dalgalandirir. sahne.png ve kutu.png'de (toon_ciz) esikten once isik parlakligi kenar korumali dusuk frekans suzgecinden gecer
+# (kendi kendine rehberli suzgec; toon_yumusat / _esik / _tekrar); kucuk ayrinti (toon_yumusat_ayrinti) suzulmemis isigi
+# kullanir; asagi bakan yuzlerde AO yok (toon_ao_tavan). Rozet / gelistirme resimleri (kucuk, yalniz nesne) aynen. Yama yok:
+# her resim tek parca birlesir (dikis sorunu yok). toon_yumusat 0 iken birlesim eskisiyle bayt bayt ayni.
+def _toon_kutu2(a, r, np):
+    """Iki kez ust uste kutu bulanikligi (yaricap r / 2 + r / 2: cadir cekirdek; tek kutunun kare izi kalmaz)."""
+    h = max(1, int(round(r / 2.0)))
+    return _kutu_bulanik(_kutu_bulanik(a, h, np), h, np)
+
+
+def _toon_rehberli(p, r, eps, np):
+    """Kendi kendine rehberli suzgec (guided filter, He 2010): r yaricapli pencerede degisimi eps'ten kucuk yerler pencerenin
+    ortalamasina iner (duz yuzeydeki yavas isik gecisi ve leke gurultusu), buyuk sicramalar (nesne siniri, yuz yonu) yerinde kalir."""
+    m = _toon_kutu2(p, r, np)
+    v = np.maximum(_toon_kutu2(p * p, r, np) - m * m, 0.0)
+    a = v / (v + eps)
+    b = m - a * m
+    return _toon_kutu2(a, r, np) * p + _toon_kutu2(b, r, np)
+
+
+def _toon_yumusat(l, px_x, birim, np):
+    """Isik parlakligini (h, w) ESIKLEMEDEN ONCE genis duz yuzeylerde dusuk frekansa indirir (ana_menu_garaj.py > _toon_yumusat'in
+    aynisi; ayarlar AYAR'dan). birim: esiklerin olcusu (en ust esik)."""
+    r = int(round(float(AYAR.get('toon_yumusat') or 0.0) * px_x / 1920.0))
+    if r < 2:
+        return l
+    l = l.astype(np.float32)
+    birim = max(1e-3, float(birim))
+    eps = (float(AYAR['toon_yumusat_esik']) * birim) ** 2
+    q = l
+    for _ in range(max(1, int(AYAR.get('toon_yumusat_tekrar') or 1))):
+        q = _toon_rehberli(q, r, eps, np)
+    # ayrinti maskesi: kucuk pencerede (~2 px) parlaklik oynamasi buyukse orasi ayrintidir, isik aynen kalir
+    rs = max(1, int(round(2.0 * px_x / 1920.0)))
+    mo = _kutu_bulanik(l, rs, np)
+    d = np.sqrt(np.maximum(_kutu_bulanik(l * l, rs, np) - mo * mo, 0.0)) / birim
+    d0, d1 = [float(x) for x in AYAR['toon_yumusat_ayrinti']]
+    x = np.clip((d - d0) / max(1e-6, d1 - d0), 0.0, 1.0)
+    w = 1.0 - x * x * (3.0 - 2.0 * x)
+    w = np.clip(_kutu_bulanik(w, 2 * rs, np), 0.0, 1.0) ** 2      # ayrintinin cevresi de korunur (yumusak gecis)
+    return (l + (q - l) * w).astype(np.float32)
+
+
 def _toon_parlaklik(a):
     return a[:, :, 0] * TOON_PARLAKLIK[0] + a[:, :, 1] * TOON_PARLAKLIK[1] + a[:, :, 2] * TOON_PARLAKLIK[2]
 
@@ -5517,7 +5607,7 @@ def _toon_adim(x, esik, g, np):
     return y * y * (3.0 - 2.0 * y)
 
 
-def toon_birlestir(renk, isik, np, bulanik=0, alfa=None, yuzde=None, esik=None, doygunluk=None):
+def toon_birlestir(renk, isik, np, bulanik=0, alfa=None, yuzde=None, esik=None, doygunluk=None, yumusat_px=None):
     """RENK x kademe(ISIK). renk, isik: (h, w, 4) goruntu degerleri. alfa: (h, w) nesnenin alfasi (saydam zeminli resim; None: opak).
     esik: hazir kademe sinirlari (None: yuzde ile bu resimden). -> dict(rgb sonuc, a doygunlastirilmis duz renk, m isik yayan
     maskesi, l bulanik isik parlakligi, esik)."""
@@ -5529,7 +5619,8 @@ def toon_birlestir(renk, isik, np, bulanik=0, alfa=None, yuzde=None, esik=None, 
     m = np.clip((np.minimum(ham[:, :, 0], ham[:, :, 2]) - ham[:, :, 1] - 0.3) / 0.5, 0.0, 1.0)[:, :, None]
     li = ham * (1.0 - m) + m
     li = _toon_bulanik(li, int(bulanik), np, w)      # esikten once: sinir keskin kalir, benek gider
-    l = np.maximum(_toon_parlaklik(li), m[:, :, 0])
+    l0 = _toon_parlaklik(li)
+    l = np.maximum(l0, m[:, :, 0])
     if esik is None:
         e = AYAR.get('toon_esik') if yuzde is None else None
         if e:
@@ -5541,6 +5632,9 @@ def toon_birlestir(renk, isik, np, bulanik=0, alfa=None, yuzde=None, esik=None, 
             esik = _toon_esik_bul(l, np, yuzde if yuzde is not None else AYAR['toon_yuzde'], sec)
     esikler = sorted(float(x) for x in esik)[:3]
     g = max(1e-4, float(AYAR['toon_gecis']))
+    if yumusat_px:
+        # LEKE: esikler suzulmemis isikla bulundu (yuzdelikler degismez); kademe suzulmus isiktan (yumusat_px: resmin eni)
+        l = np.maximum(_toon_yumusat(l0, yumusat_px, esikler[-1], np), m[:, :, 0])
 
     def vek(ad):
         return np.array([float(x) for x in AYAR[ad][:3]], dtype=np.float32)
@@ -5683,7 +5777,7 @@ def toon_ciz(yol, px_x, px_y, ornek, saydam=False):
     import numpy as np
     renk, isik = toon_gecisler(px_x, px_y, ornek, AYAR['toon_ao_mesafe'], saydam=saydam)
     alfa = renk[:, :, 3] if saydam else None
-    b = toon_birlestir(renk, isik, np, int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0)), alfa)
+    b = toon_birlestir(renk, isik, np, int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0)), alfa, yumusat_px=px_x)
     log("toon esikleri (kademe sinirlari, koyudan aciga):", tuple(round(x, 4) for x in b['esik']))
     _toon_yaz(b['rgb'], alfa[:b['rgb'].shape[0], :b['rgb'].shape[1]] if alfa is not None else None, yol, np)
 
