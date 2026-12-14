@@ -3182,6 +3182,7 @@ def toon_ciz(yol, px_x, px_y, ornek, sinir=None, tv=None):
     """ciz'in toon hali (ayni cagri): RENK ve ISIK girdileri (OUT_DIR/toon_renk.png, toon_isik.png) once yazilir: "pass"
     yonteminde (varsayilan, TUR 6) orijinal malzemelerle TEK cizimin render pass'lerinden (toon_pass_ciz), "eski"de iki cizimle
     (toon_eski_ciz). Sonra kademeli birlesim yol'a yazilir (toon_ciz_birlestir; iki yontemde ayni)."""
+    y_renk, y_isik = os.path.join(OUT_DIR, "toon_renk.png"), os.path.join(OUT_DIR, "toon_isik.png")
     if not (toon_pass_mi() and toon_pass_ciz(y_renk, y_isik, px_x, px_y, ornek, sinir, tv)):
         toon_eski_ciz(y_renk, y_isik, px_x, px_y, ornek, sinir, tv)
     renk, isik = _oku(y_renk), _oku(y_isik)
