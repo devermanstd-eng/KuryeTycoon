@@ -331,6 +331,7 @@ namespace KuryeTycoon
             kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // sahne yerleşene kadar garajın loş tonu
 
             amgTuval = U.Gecirgen(kok, "am-garaj-tuval");
+            amfTakili = false;   // u245: fırça filtresi yeni tuvale yeniden takılır
             amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
             AmgIsikKur();   // gün dönemi / hava yamaları (tabanın hemen üstünde, katmanların altında)
             foreach (var k in amgYer.katmanlar)
@@ -852,6 +853,7 @@ namespace KuryeTycoon
             float n = 0.5f + 0.5f * (0.6f * Mathf.Sin(t * (2f * Mathf.PI / 23f)) + 0.4f * Mathf.Sin(t * (2f * Mathf.PI / 9.7f) + 1.3f));
             AmgIsikCanlandir(simdi, n);   // dönem / hava: yama, kapı parıltısının rengi ve gücü, yağmur, kar, rüzgâr, pus
             UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc * AmgTozKis, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
+            AmgFircaCanlandir(simdi);   // u245 deneme: fırça filtresi (açık / kapalı: Kurye Tycoon > Deneme: Fırça efekti)
         }
 
         /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
