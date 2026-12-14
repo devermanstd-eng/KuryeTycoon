@@ -41,12 +41,14 @@ namespace KuryeTycoon
         public static readonly Dictionary<int, Rect> Lambalar = new Dictionary<int, Rect>();
         static bool hazir;
         static readonly Dictionary<string, Texture2D> dokular = new Dictionary<string, Texture2D>();
+        static readonly Dictionary<string, Texture2D> toonDokular = new Dictionary<string, Texture2D>();   // toon deneme (UiAlbumToon.cs)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla()
         {
             hazir = false;
             dokular.Clear();
+            toonDokular.Clear();
             SahneVar = false;
             Etiket = new Rect(-20f, 2f, 40f, 70f);
             Yuvalar.Clear();
@@ -62,9 +64,19 @@ namespace KuryeTycoon
             return null;
         }
 
-        /// <summary>Resources/UI/OdulDuvari/&lt;ad&gt;.png (yoksa null; sonuç önbellekte).</summary>
+        /// <summary>Resources/UI/OdulDuvari/&lt;ad&gt;.png (yoksa null; sonuç önbellekte). Toon denemesi açıksa (OdToon.Acik)
+        /// önce Resources/UI/OdulDuvariToon/&lt;ad&gt;.png (aynı ad), yoksa orijinali.</summary>
         public static Texture2D Doku(string ad)
         {
+            if (OdToon.Acik)
+            {
+                if (!toonDokular.TryGetValue(ad, out var tt))
+                {
+                    tt = Resources.Load<Texture2D>("UI/OdulDuvariToon/" + ad);
+                    toonDokular[ad] = tt;
+                }
+                if (tt != null) return tt;
+            }
             if (dokular.TryGetValue(ad, out var t) && t != null) return t;
             if (dokular.ContainsKey(ad)) return null;
             t = Resources.Load<Texture2D>("UI/OdulDuvari/" + ad);
@@ -345,12 +357,13 @@ namespace KuryeTycoon
         void OdulDuvariYenile(VisualElement kokEleman)
         {
             if (kokEleman == null) return;
-            if (odPerde == null || odPerde.parent != kokEleman)
+            if (odPerde == null || odPerde.parent != kokEleman || (odulDuvariAcik && odToonKurulan != OdToon.Etkin))
             {
                 if (!odulDuvariAcik) return;
                 OdPerdeKur(kokEleman);
             }
             U.Goster(odPerde, odulDuvariAcik);
+            OdToonFirca(odulDuvariAcik);   // toon denemesi: render tuvaline fırça filtresi (UiAlbumToon.cs); kapalıyken söker
             if (!odulDuvariAcik) return;
             if (kokEleman.IndexOf(odPerde) != kokEleman.childCount - 1) odPerde.BringToFront();
             OdCanlandir();   // her kare: floresan, toz, pırıltı (ekran kapalıyken buraya gelinmez)
@@ -386,6 +399,7 @@ namespace KuryeTycoon
             if (odStil == null) odStil = Resources.Load<StyleSheet>("UI/Arayuz/OdulDuvari");
             if (odStil != null) odPerde.styleSheets.Add(odStil);
             else Debug.LogWarning("Ödül duvarı stili bulunamadı: Resources/UI/Arayuz/OdulDuvari.uss");
+            OdToonKur();   // toon denemesi (UiAlbumToon.cs): açıksa sınıf, stil; kapalıyken hiçbir şey değişmez
             odSahneli = false;
             odSahne = U.Gecirgen(odPerde, "od-sahne");   // u192: en altta; başlık ve duvar üstünde
             U.Goster(odSahne, false);
@@ -875,7 +889,7 @@ namespace KuryeTycoon
         static Texture2D OdParilti()
         {
             if (odParlakDoku == null) odParlakDoku = YtRadyal(new Color(1f, 0.86f, 0.45f), 0.85f, 0f);
-            return odParlakDoku;
+            return OdToon.Parilti(odParlakDoku);   // toon: sert halkalı (UiAlbumToon.cs)
         }
 
         // ------------------------------------------------------------------ ilerleme ve bilgi kutusu
@@ -1607,7 +1621,7 @@ namespace KuryeTycoon
         static Texture2D OdGolgeDoku()
         {
             if (odGolgeDoku == null) odGolgeDoku = YtRadyal(new Color(0f, 0f, 0f), 0.62f, 0f);
-            return odGolgeDoku;
+            return OdToon.OdakGolge(odGolgeDoku);   // toon: düz lacivert, sert kenarlı (UiAlbumToon.cs)
         }
     }
 }

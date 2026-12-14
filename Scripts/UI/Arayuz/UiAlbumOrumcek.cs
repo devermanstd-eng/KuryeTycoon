@@ -290,6 +290,9 @@ namespace KuryeTycoon
                 p.lineCap = LineCap.Round;
                 p.lineJoin = LineJoin.Round;
                 float L = boy;
+                // toon denemesi (UiAlbumToon.cs): gövde düz, doygun renkler; gölge lacivert; parlaklık sert benek. Kapalıyken aynen.
+                Color bacakR = OdToon.Duz(BacakRenk), eklemR = OdToon.Duz(EklemRenk), karinR = OdToon.Duz(KarinRenk);
+                Color gogusR = OdToon.Duz(GogusRenk), desenR = OdToon.Duz(DesenRenk);
 
                 // ip: tutunma noktasından aşağı, sarkaç açısıyla
                 Vector2 o = new Vector2(r.xMin + r.width * 0.5f, r.yMin);
@@ -326,10 +329,10 @@ namespace KuryeTycoon
                 if (isik > 0.05f)
                 {
                     Vector2 kay = new Vector2(-0.62f * L, 0.34f * L);
-                    Color gr = new Color(0f, 0f, 0f, 0.11f * isik);
+                    Color gr = OdToon.Golge(0.11f * isik);
                     Elips(p, Y(new Vector2(0f, -0.30f)) + kay, yan * (0.36f * L), ileri * (0.47f * L), gr);
                     Elips(p, Y(new Vector2(0f, 0.27f)) + kay, yan * (0.26f * L), ileri * (0.31f * L), gr);
-                    Elips(p, Y(new Vector2(0f, 0f)) + kay, yan * (0.85f * L), ileri * (0.95f * L), new Color(0f, 0f, 0f, 0.035f * isik));
+                    Elips(p, Y(new Vector2(0f, 0f)) + kay, yan * (0.85f * L), ileri * (0.95f * L), OdToon.Golge(0.035f * isik));
                 }
 
                 // bacaklar (gövdenin altında kalsın diye önce)
@@ -366,35 +369,35 @@ namespace KuryeTycoon
                         h.x = -h.x; diz.x = -diz.x; bilek.x = -bilek.x; uc.x = -uc.x;
                     }
                     Vector2 ph = Y(h), pd = Y(diz), pb = Y(bilek), pu = Y(uc);
-                    Cizgi(p, ph, pd, Mathf.Max(1f, 0.15f * L), BacakRenk);
-                    Cizgi(p, pd, pb, Mathf.Max(0.9f, 0.11f * L), BacakRenk);
-                    Cizgi(p, pb, pu, Mathf.Max(0.8f, 0.075f * L), BacakRenk);
+                    Cizgi(p, ph, pd, Mathf.Max(1f, 0.15f * L), bacakR);
+                    Cizgi(p, pd, pb, Mathf.Max(0.9f, 0.11f * L), bacakR);
+                    Cizgi(p, pb, pu, Mathf.Max(0.8f, 0.075f * L), bacakR);
                     if (L >= 8f)
                     {
                         // eklemlerde açık renk halka (iri çizimde)
-                        Elips(p, pd, yan * (0.075f * L), ileri * (0.075f * L), EklemRenk);
+                        Elips(p, pd, yan * (0.075f * L), ileri * (0.075f * L), eklemR);
                     }
                 }
 
                 // çeneler (pedipalp): başın önünde iki kısa çıkıntı
                 for (int s = -1; s <= 1; s += 2)
-                    Cizgi(p, Y(new Vector2(0.07f * s, 0.50f)), Y(new Vector2(0.10f * s, 0.66f + 0.03f * Mathf.Sin(zaman * 2.3f + s))), Mathf.Max(0.9f, 0.09f * L), BacakRenk);
+                    Cizgi(p, Y(new Vector2(0.07f * s, 0.50f)), Y(new Vector2(0.10f * s, 0.66f + 0.03f * Mathf.Sin(zaman * 2.3f + s))), Mathf.Max(0.9f, 0.09f * L), bacakR);
 
                 // karın (iri, arkada) ve baş-göğüs (küçük, önde)
-                Elips(p, Y(new Vector2(0f, -0.30f)), yan * (0.31f * L), ileri * (0.42f * L), KarinRenk);
-                Elips(p, Y(new Vector2(0f, 0.27f)), yan * (0.215f * L), ileri * (0.265f * L), GogusRenk);
+                Elips(p, Y(new Vector2(0f, -0.30f)), yan * (0.31f * L), ileri * (0.42f * L), karinR);
+                Elips(p, Y(new Vector2(0f, 0.27f)), yan * (0.215f * L), ileri * (0.265f * L), gogusR);
                 // karındaki desen: ortada açık renk uzun leke ve iki benek
-                Elips(p, Y(new Vector2(0f, -0.26f)), yan * (0.075f * L), ileri * (0.24f * L), DesenRenk);
+                Elips(p, Y(new Vector2(0f, -0.26f)), yan * (0.075f * L), ileri * (0.24f * L), desenR);
                 if (L >= 8f)
                 {
-                    Elips(p, Y(new Vector2(0.14f, -0.40f)), yan * (0.05f * L), ileri * (0.07f * L), DesenRenk);
-                    Elips(p, Y(new Vector2(-0.14f, -0.40f)), yan * (0.05f * L), ileri * (0.07f * L), DesenRenk);
+                    Elips(p, Y(new Vector2(0.14f, -0.40f)), yan * (0.05f * L), ileri * (0.07f * L), desenR);
+                    Elips(p, Y(new Vector2(-0.14f, -0.40f)), yan * (0.05f * L), ileri * (0.07f * L), desenR);
                 }
                 // ışıkta karnın üstünde küçük, yumuşak parlaklık (ekranda hep sol üstte: ışık yukarıdan)
                 if (isik > 0.05f)
                 {
                     Vector2 km = Y(new Vector2(0f, -0.30f)) + new Vector2(-0.10f * L, -0.13f * L);
-                    Elips(p, km, new Vector2(0.11f * L, 0f), new Vector2(0f, 0.08f * L), new Color(IsiltiRenk.r, IsiltiRenk.g, IsiltiRenk.b, 0.20f * isik));
+                    Elips(p, km, new Vector2(0.11f * L, 0f), new Vector2(0f, 0.08f * L), new Color(IsiltiRenk.r, IsiltiRenk.g, IsiltiRenk.b, (OdToon.Acik ? 0.62f : 0.20f) * isik));
                 }
             }
         }

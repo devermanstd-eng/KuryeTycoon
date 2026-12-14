@@ -235,6 +235,19 @@ namespace KuryeTycoon.EditorTools
             Calistir("ana_menu_garaj.py", null);
         }
 
+        /// <summary>Ödül duvarının TOON denemesi (ana menü garajının toon haliyle aynı tarz: düz renk, sert ışık kademeleri,
+        /// lacivert gölgeler): aynı betik, aynı sahne, KURYE_ODUL_STIL=toon ile. Bütün çıktılar AYNI adlarla AYRI klasöre yazılır:
+        /// Resources/UI/OdulDuvariToon/ (sahne.png, isik_*.png, odul_* / bos_* / yakin_* / parlama_*, levha*, fare*, anahtar ve
+        /// kupa yamaları, canli.json, belgeler.json); orijinal render'a (Resources/UI/OdulDuvari/) dokunmaz, yerlesim.txt oradan
+        /// okunur. Oyunda toon açıkken (Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) ödül
+        /// duvarı bu klasörü kullanır; dosya yoksa orijinaline düşer. Ayar: ~/FoxCourier/hud_icons_final/odul_duvari_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarını üret (toon deneme)")]
+        static void OdulDuvariToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;

@@ -216,7 +216,8 @@ namespace KuryeTycoon
                 generateVisualContent += Ciz;
             }
 
-            static Color Boya(Color c, float carpan) => new Color(c.r * carpan, c.g * carpan, c.b * carpan, 1f);
+            // toon denemesinde düz, kademeli renk ve lacivert gölge (UiAlbumToon.cs > OdToon; kapalıyken c × carpan aynen)
+            static Color Boya(Color c, float carpan) => OdToon.Boya(c, carpan);
 
             static void Elips(Painter2D p, Vector2 m, float rx, float ry, Color renk)
             {
@@ -281,7 +282,7 @@ namespace KuryeTycoon
                 if (isik > 0.05f)
                 {
                     p.lineCap = LineCap.Round;
-                    p.strokeColor = new Color(0f, 0f, 0f, 0.13f * isik);
+                    p.strokeColor = OdToon.Golge(0.13f * isik);
                     p.lineWidth = Mathf.Max(2f, 0.040f * pm);
                     p.BeginPath();
                     bool ilk = true;
@@ -320,7 +321,8 @@ namespace KuryeTycoon
                 if (isik > 0.05f)
                 {
                     p.lineCap = LineCap.Round;
-                    p.strokeColor = new Color(Acik.r * ortam, Acik.g * ortam, Acik.b * ortam, 0.30f * isik);
+                    var ac = Boya(Acik, OdToon.Acik ? Mathf.Min(1f, ortam + 0.2f) : ortam);
+                    p.strokeColor = new Color(ac.r, ac.g, ac.b, OdToon.Acik ? 0.85f : 0.30f * isik);   // toon: düz, sert ışık şeridi
                     p.lineWidth = Mathf.Max(1f, 0.008f * pm);
                     p.BeginPath();
                     bool ilk = true;
@@ -350,7 +352,7 @@ namespace KuryeTycoon
                 // zemindeki gölge (pati kalkınca küçülür ve solar)
                 if (isik > 0.05f)
                     Elips(p, new Vector2(uc.x + yon * 0.004f * pm, kenar.y + 0.004f * pm), rPati * (1.25f - 0.3f * patiVur), rPati * 0.30f,
-                        new Color(0f, 0f, 0f, 0.20f * isik * (1f - 0.45f * patiVur)));
+                        OdToon.Golge(0.20f * isik * (1f - 0.45f * patiVur)));
                 p.lineCap = LineCap.Round;
                 Color bacak = Boya(Tuy, ortam), cizgili = Boya(Halka, ortam), ak = Boya(PatiRenk, ortam);
                 Cizgi(p, dirsek, uc, 0.034f * pm, bacak);
@@ -368,7 +370,8 @@ namespace KuryeTycoon
                 {
                     Vector2 a = pm0 + ileri * (rPati * 0.95f) + yanV * (k * rPati * 0.30f);
                     Vector2 b = pm0 + ileri * (rPati * 0.30f) + yanV * (k * rPati * 0.36f);
-                    Cizgi(p, a, b, Mathf.Max(1f, 0.0035f * pm), new Color(PatiGolge.r * ortam, PatiGolge.g * ortam, PatiGolge.b * ortam, 0.75f));
+                    var pg = Boya(PatiGolge, ortam);
+                    Cizgi(p, a, b, Mathf.Max(1f, 0.0035f * pm), new Color(pg.r, pg.g, pg.b, 0.75f));
                 }
             }
         }
@@ -419,8 +422,12 @@ namespace KuryeTycoon
                 {
                     // dıştaki göz (kenara yakın olan) biraz daha yukarıda: baş hafif eğik
                     Vector2 m = new Vector2(kenar.x + yon * (k == 0 ? 0.030f : 0.075f) * pm, y - (k == 0 ? 0.004f : 0f) * pm);
-                    Elips(p, m, rx * 2.1f, ry * 2.1f + rx * 0.5f, new Color(Disk.r, Disk.g, Disk.b, 0.07f * guc));
-                    Elips(p, m, rx * 1.35f, ry * 1.35f, new Color(Disk.r, Disk.g, Disk.b, 0.16f * guc));
+                    if (!OdToon.Acik)   // toon denemesinde yumuşak hale yok: tek sert halka (aşağıda)
+                    {
+                        Elips(p, m, rx * 2.1f, ry * 2.1f + rx * 0.5f, new Color(Disk.r, Disk.g, Disk.b, 0.07f * guc));
+                        Elips(p, m, rx * 1.35f, ry * 1.35f, new Color(Disk.r, Disk.g, Disk.b, 0.16f * guc));
+                    }
+                    else Elips(p, m, rx * 1.45f, ry * 1.45f + rx * 0.2f, new Color(Disk.r * 0.55f, Disk.g * 0.6f, Disk.b * 0.9f, 0.45f * guc));
                     Elips(p, m, rx, ry, new Color(Disk.r, Disk.g, Disk.b, 0.80f * guc));
                     Vector2 c = m + new Vector2(yon * rx * 0.30f * bakis, -ry * 0.12f);
                     Elips(p, c, rx * 0.48f, ry * 0.52f, new Color(Cekirdek.r, Cekirdek.g, Cekirdek.b, 0.85f * guc));

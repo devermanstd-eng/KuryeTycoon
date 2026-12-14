@@ -108,7 +108,8 @@ namespace KuryeTycoon
             int yil = bugun.Year, ay = bugun.Month, gun = bugun.Day;
             var isaret = TakvimIsaretleri.Gun(yil, ay, gun, Dil.Aktif);
             bool kirmiziGun = bugun.DayOfWeek == DayOfWeek.Sunday || TakvimIsaretleri.TatilMi(isaret);
-            Color Isik(float kr, float kg, float kb, float alfa) => new Color(kr * isik, kg * isik, kb * isik, alfa);
+            float ik = OdToon.Basamak(isik);   // toon denemesinde ışık sert kademeli (UiAlbumToon.cs); kapalıyken aynen
+            Color Isik(float kr, float kg, float kb, float alfa) => new Color(kr * ik, kg * ik, kb * ik, alfa);
             Color murekkep = Isik(0.15f, 0.15f, 0.17f, 0.94f), kirmizi = Isik(0.74f, 0.15f, 0.11f, 0.95f), gri = Isik(0.34f, 0.33f, 0.33f, 0.85f);
             Color ana = kirmiziGun ? kirmizi : murekkep;
 
@@ -132,7 +133,7 @@ namespace KuryeTycoon
             AmgTakvimYazi(kap, bugun.DayOfYear.ToString(), 4f, 168f, 30f, 18f, 11f, gri, false);   // dil:yok (rakam)
 
             // önemli günler (öteki takvimlerle aynı kurallar): tatil yıldızı sayının sağ üstünde, ödeme simgesi / fatura noktası sağ altında
-            var kagit = new Color(isik, isik, isik, 1f);
+            var kagit = new Color(ik, ik, ik, 1f);
             TakvimIsaretleri.HucreCiz(kap, isaret & TakvimIsaret.Tatil, gun, 178f, 40f, 34f, 34f, kagit, 1.5f);
             TakvimIsaretleri.HucreCiz(kap, isaret & ~TakvimIsaret.Tatil, gun, 160f, 98f, 54f, 50f, kagit, 1.2f);
         }
