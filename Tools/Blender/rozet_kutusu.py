@@ -6080,7 +6080,8 @@ def toon_gecisler(px_x, px_y, ornek, ao_mesafe, renk_gizle=(), yalniz_isik=False
         try:
             return _toon_pass_gecisler(px_x, px_y, ornek, ao_mesafe, renk_gizle, yalniz_isik, isik_poz, ek, saydam)
         except Exception:
-            log("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + traceback.format_exc())
+            log("UYARI toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n"
+            + traceback.format_exc().replace("Traceback (most recent call last):", "Iz (en son cagri sonda):"))
             AYAR['toon_yontem'] = "eski"
     return _toon_gecisler_eski(px_x, px_y, ornek, ao_mesafe, renk_gizle, yalniz_isik, isik_poz, ek, saydam)
 

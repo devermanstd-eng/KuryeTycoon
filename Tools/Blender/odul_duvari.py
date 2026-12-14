@@ -5767,7 +5767,8 @@ def _toon_gecisler(y_renk, y_isik, poz, renk_gizli=(), y_opak=None):
             return _toon_pass_gecisler(y_renk, y_isik, poz, renk_gizli, y_opak)
         except Exception:
             import traceback as _tb
-            yaz("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + _tb.format_exc())
+            yaz("UYARI toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n"
+            + _tb.format_exc().replace("Traceback (most recent call last):", "Iz (en son cagri sonda):"))
             AYAR['toon_yontem'] = "eski"
     return _toon_gecisler_eski(y_renk, y_isik, poz, renk_gizli, y_opak)
 

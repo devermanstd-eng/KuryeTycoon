@@ -5778,7 +5778,8 @@ def ks_toon_pass_ciz(y_renk, y_isik, px_x, px_y, ornek, gen=None):
         log("toon pass: tek cizim + birlesim %.0f sn" % (time.time() - t0), bilgi)
         return True
     except Exception:
-        log("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + traceback.format_exc())
+        log("UYARI toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n"
+            + traceback.format_exc().replace("Traceback (most recent call last):", "Iz (en son cagri sonda):"))
         AYAR['toon_yontem'] = "eski"
         return False
 

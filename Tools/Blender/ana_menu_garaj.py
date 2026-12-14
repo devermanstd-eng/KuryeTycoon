@@ -2206,6 +2206,8 @@ AYAR_TOON = dict(
                  "fi\u015f", "postit"),   # ... ad kurali: adinin bir parcasi bunlardan olan malzeme desensiz DUZ renk
     toon_duz_ad_haric=("cizgili", "yazili", "basili", "baski", "form", "etiket", "harita", "foto", "takvim", "logo", "grafik",
                        "kartvizit", "afis", "tabela", "ekran", "banknot"),   # ... ama adinda bunlardan biri varsa ad kurali yok
+    toon_beyaz_notr=0.6,                # acik / notr yuzeylerde (beyaz tahta, canta, mont) golge kademesinin lavanta tonunun notre cekilme
+                                        # payi (0 = eskisi gibi lavanta; gece ailesinde 0: ay isigi mavisi kalir)
     toon_varyant={},                    # varyant basina ek ayar (TOON_VARYANT'in ustune): {"gece": {"golge": [..], "yuzde": [..]}}
     # TUR 6 (14.12, "detaylar cok gitmis"): YENI YONTEM "pass" (varsayilan; ayrinti: Tools/Blender/toon_gecis.py). Malzemelere
     # dokunulmaz: ORIJINAL malzemelerle tek Cycles cizimi, render pass'leri cok katmanli EXR'ye; RENK = DiffCol (butun dokular,
@@ -2227,11 +2229,11 @@ AYAR_TOON = dict(
 TOON_VARYANT = {
     "aksam":       dict(tam=True, yuzde=(45.0, 78.0), golge=(0.20, 0.17, 0.38), orta=(0.52, 0.42, 0.66), acik=(1.0, 0.88, 0.84),
                         gri=(0.25, 0.10), taban=(0.030, 0.026, 0.070), doygunluk=1.30, isik_renk=0.1, dolgu=0.5),
-    "gece":        dict(tam=True, yumusat=0.0, ao_tavan=1.0, yuzde=(58.0, 86.0), golge=(0.09, 0.10, 0.22), orta=(0.25, 0.23, 0.48), acik=(0.80, 0.86, 1.0),
+    "gece":        dict(tam=True, yumusat=0.0, ao_tavan=1.0, beyaz_notr=0.0, yuzde=(58.0, 86.0), golge=(0.09, 0.10, 0.22), orta=(0.25, 0.23, 0.48), acik=(0.80, 0.86, 1.0),
                         gri=(0.55, 0.30), taban=(0.018, 0.018, 0.055), doygunluk=1.25, isik_renk=0.0, dolgu=0.25),
-    "yagmur_gece": dict(tam=True, yumusat=0.0, ao_tavan=1.0, yuzde=(58.0, 86.0), golge=(0.09, 0.10, 0.21), orta=(0.24, 0.24, 0.46), acik=(0.78, 0.85, 0.98),
+    "yagmur_gece": dict(tam=True, yumusat=0.0, ao_tavan=1.0, beyaz_notr=0.0, yuzde=(58.0, 86.0), golge=(0.09, 0.10, 0.21), orta=(0.24, 0.24, 0.46), acik=(0.78, 0.85, 0.98),
                         gri=(0.60, 0.35), taban=(0.018, 0.019, 0.052), doygunluk=1.15, isik_renk=0.0, dolgu=0.25),
-    "kar_gece":    dict(tam=True, yumusat=0.0, ao_tavan=1.0, yuzde=(56.0, 85.0), golge=(0.10, 0.11, 0.24), orta=(0.27, 0.26, 0.52), acik=(0.82, 0.88, 1.0),
+    "kar_gece":    dict(tam=True, yumusat=0.0, ao_tavan=1.0, beyaz_notr=0.0, yuzde=(56.0, 85.0), golge=(0.10, 0.11, 0.24), orta=(0.27, 0.26, 0.52), acik=(0.82, 0.88, 1.0),
                         gri=(0.55, 0.30), taban=(0.020, 0.021, 0.060), doygunluk=1.20, isik_renk=0.0, dolgu=0.25),
     "yagmur":      dict(tam=True, golge=(0.29, 0.33, 0.56), ara=(0.46, 0.50, 0.70), orta=(0.66, 0.70, 0.86), acik=(0.95, 0.98, 1.03),
                         gri=(0.20, 0.15, 0.10), doygunluk=1.15, isik_renk=0.1),
@@ -3154,6 +3156,14 @@ def toon_birlestir(renk, isik, px_x, np, tv=None, esik=None):
     a = np.clip(gri + (a - gri) * float(ayar('doygunluk')), 0.0, 1.0)
     gri = a.mean(axis=2, keepdims=True)
     kg = [float(x) for x in ayar('gri')]
+    # beyazlarda mavilik (14.12, gercek pass verisi): acik ve notr renkli yuzeylerde (beyaz tahta, termal canta, mont) golge
+    # kademelerinin lavanta tonu bu payla notre cekilir (yalniz koyulasir, morarmaz). 0 = eskisi gibi
+    bn = float(ayar('beyaz_notr') or 0.0)
+    mw = None
+    if bn > 1e-4:
+        la = _toon_parlaklik(a, np)
+        dy = a.max(axis=2) - a.min(axis=2)
+        mw = (np.clip((la - 0.50) / 0.30, 0.0, 1.0) * (1.0 - np.clip((dy - 0.08) / 0.17, 0.0, 1.0)))[:, :, None] * bn
     # uc kademede gri = (koyu, orta); dort kademede (koyu, ara, orta); eksik deger 0
     s = np.zeros_like(a)
     onceki = None
@@ -3167,6 +3177,9 @@ def toon_birlestir(renk, isik, px_x, np, tv=None, esik=None):
             w = 0.0
         pay = (1.0 if onceki is None else onceki) - w          # bu kademenin payi
         kgi = kg[i] if (i < len(kg) and i < len(renkler) - 1) else 0.0
+        if mw is not None:
+            cg = float(c.mean())
+            c = c + (cg - c) * mw
         s = s + (a + (gri - a) * kgi) * c * pay
         onceki = w
     s = np.clip(s, 0.0, 1.0)
@@ -3234,7 +3247,8 @@ def toon_pass_ciz(y_renk, y_isik, px_x, px_y, ornek, sinir=None, tv=None):
         log("toon pass: tek cizim + birlesim %.0f sn" % (time.time() - t0), bilgi)
         return True
     except Exception:
-        log("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + traceback.format_exc())
+        log("UYARI toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n"
+            + traceback.format_exc().replace("Traceback (most recent call last):", "Iz (en son cagri sonda):"))
         AYAR['toon_yontem'] = "eski"
         return False
 
