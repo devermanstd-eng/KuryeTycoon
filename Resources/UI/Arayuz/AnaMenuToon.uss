@@ -1,0 +1,68 @@
+/* Toon ana menü (deneme, u245): garaj toon render'ıyla birlikte (AnaMenuGaraj.ToonEtkin) "am-toon" sınıfı ve bu dosya eklenir.
+   Referans tarz: düz renkler, gölgesiz / geçişsiz yüzeyler, koyu lacivert zemin, lavanta çizgiler, beyaz el yazısı (Comic Relief,
+   kodda), canlı sıcak vurgular (taksi sarısı). Yazı gölgeleri, parıltılar ve cam görünümü kalkar. Yalnız AnaMenu.uss'in
+   garaj düzenini ("ag-") ezer; orijinal stilde bu dosya yüklenmez. */
+
+/* sütunun arkasındaki koyu yumuşak gölge: lacivert, düz */
+.anamenu-zemin.am-garaj.am-toon .ag-golge { -unity-background-image-tint-color: rgb(18, 16, 44); opacity: 0.82; }
+
+/* logo: arkasındaki sıcak parıltı yok (düz logo) */
+.anamenu-zemin.am-garaj.am-toon .am-logo-parilti { display: none; }
+
+/* slogan: beyaz el yazısı, gölgesiz; iki yanında lavanta çizgi */
+.anamenu-zemin.am-garaj.am-toon .ag-slogan-cizgi { height: 2px; background-color: rgb(150, 150, 222); }
+.anamenu-zemin.am-garaj.am-toon .ag-slogan-yazi { font-size: 16px; color: rgb(244, 244, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+/* ayraçlar: lavanta, düz */
+.anamenu-zemin.am-garaj.am-toon .ag-ayrac { height: 2px; background-color: rgba(150, 150, 222, 0.45); }
+
+/* Devam et: düz taksi sarısı, kalın koyu alt kenar (gölge değil, düz şerit); parıltı yok */
+.anamenu-zemin.am-garaj.am-toon .ag-devam-isik { opacity: 0; display: none; }
+.anamenu-zemin.am-garaj.am-toon Button.ag-dg.ag-devam {
+    border-radius: 12px;
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(150, 92, 28);
+    background-color: rgb(244, 190, 72);
+    background-image: none;
+}
+.anamenu-zemin.am-garaj.am-toon Button.ag-dg.ag-devam:hover,
+.anamenu-zemin.am-garaj.am-toon.ag-klavye Button.ag-dg.ag-devam.odak { background-color: rgb(252, 206, 96); }
+.anamenu-zemin.am-garaj.am-toon .ag-devam-yazi { font-size: 23px; color: rgb(36, 26, 58); }
+.anamenu-zemin.am-garaj.am-toon .ag-devam-alt { color: rgba(54, 40, 80, 0.80); }
+.anamenu-zemin.am-garaj.am-toon .ag-ok { -unity-background-image-tint-color: rgb(36, 26, 58); }
+
+/* menü satırları: beyaz el yazısı, gölgesiz; üstüne gelince sarı */
+.anamenu-zemin.am-garaj.am-toon .ag-satir-ad { color: rgb(240, 240, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); font-size: 18px; }
+.anamenu-zemin.am-garaj.am-toon Button.ag-satir:hover > .ag-satir-ad,
+.anamenu-zemin.am-garaj.am-toon.ag-klavye Button.ag-satir.odak > .ag-satir-ad { color: rgb(252, 206, 96); }
+.anamenu-zemin.am-garaj.am-toon Button.ag-satir.ag-birincil > .ag-satir-ad { font-size: 20px; color: rgb(255, 255, 255); }
+.anamenu-zemin.am-garaj.am-toon Button.ag-satir.ag-sessiz > .ag-satir-ad { font-size: 15px; color: rgb(184, 184, 232); }
+.anamenu-zemin.am-garaj.am-toon Button.ag-satir.ag-sessiz:hover > .ag-satir-ad,
+.anamenu-zemin.am-garaj.am-toon.ag-klavye Button.ag-satir.ag-sessiz.odak > .ag-satir-ad { color: rgb(244, 140, 120); }
+.anamenu-zemin.am-garaj.am-toon .ag-satir-detay { color: rgb(184, 184, 232); }
+.anamenu-zemin.am-garaj.am-toon .ag-satir-simge { -unity-background-image-tint-color: rgb(200, 200, 246); }
+
+/* ipucu notu: düz krem kâğıt, gölgesiz; bant düz */
+.anamenu-zemin.am-garaj.am-toon .ag-not-golge { display: none; }
+.anamenu-zemin.am-garaj.am-toon .ag-not-kagit { border-radius: 4px; border-bottom-width: 0; background-color: rgb(248, 236, 186); }
+.anamenu-zemin.am-garaj.am-toon .ag-not-bant { border-width: 0; background-color: rgb(190, 190, 238); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-etiket { color: rgb(196, 84, 52); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-yazi { font-size: 14.5px; color: rgb(40, 32, 66); }
+
+/* son oyun kartı: düz koyu lacivert, kalın lavanta kenar */
+.anamenu-zemin.am-garaj.am-toon .am-son.ag-son {
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-etiket { color: rgb(184, 184, 232); }
+.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-ad { color: rgb(255, 255, 255); font-size: 20px; }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi { color: rgb(214, 214, 248); }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.altin { color: rgb(252, 206, 96); }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.eksi { color: rgb(244, 140, 120); }
+
+/* sürüm yazısı */
+.anamenu-zemin.am-garaj.am-toon .anamenu-surum { color: rgba(214, 214, 248, 0.70); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }

@@ -118,7 +118,7 @@ namespace KuryeTycoon
             if (amgTuval == null) return;
             if (!FircaFiltre.Acik || FircaFiltre.OturumdaKapali)
             {
-                if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; amfTakili = false; }
+                if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; if (amLogoKap != null) amLogoKap.style.filter = StyleKeyword.Null; amfTakili = false; }
                 return;
             }
             if (amfTakili && simdi < amfSonraki) return;
@@ -134,6 +134,8 @@ namespace KuryeTycoon
             }
             if (liste == null) { if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; amfTakili = false; } return; }
             amgTuval.style.filter = new StyleList<FilterFunction>(liste);
+            // toon menüde logo da fırça kenarlı (yazılar ve düğmeler net kalır)
+            if (amLogoKap != null && amMenu != null && amMenu.ClassListContains("am-toon")) amLogoKap.style.filter = new StyleList<FilterFunction>(FircaFiltre.Liste(amfTohum));
             amfTakili = true;
         }
     }
