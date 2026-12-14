@@ -315,7 +315,7 @@ namespace KuryeTycoon
     {
         /// <summary>Ana menü bu kurulumda garaj arka planıyla kuruldu (AnaMenuKur belirler).</summary>
         bool amGaraj;
-        VisualElement amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
+        VisualElement amgFiltreKap, amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
         readonly List<VisualElement> amgKatmanEl = new List<VisualElement>();
         readonly List<int> amgKatmanRenk = new List<int>();
         readonly List<VisualElement> amgToz = new List<VisualElement>();
@@ -395,7 +395,13 @@ namespace KuryeTycoon
             amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // sahne yerleşene kadar garajın loş tonu
 
-            amgTuval = U.Gecirgen(kok, "am-garaj-tuval");
+            // fırça filtresi ekran boyundaki bu kaba takılır (tuval ekrandan büyük ve kaydırılmış: filtre doğrudan tuvale takılınca
+            // altta filtresiz, gece yamasız bir şerit kalıyordu)
+            amgFiltreKap = U.Gecirgen(kok, "am-garaj-filtrekap");
+            amgFiltreKap.style.position = Position.Absolute;
+            amgFiltreKap.style.left = 0; amgFiltreKap.style.top = 0; amgFiltreKap.style.right = 0; amgFiltreKap.style.bottom = 0;
+            amgFiltreKap.style.overflow = Overflow.Hidden;
+            amgTuval = U.Gecirgen(amgFiltreKap, "am-garaj-tuval");
             amfTakili = false;   // u245: fırça filtresi yeni tuvale yeniden takılır
             amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
             AmgIsikKur();   // gün dönemi / hava yamaları (tabanın hemen üstünde, katmanların altında)
@@ -927,6 +933,7 @@ namespace KuryeTycoon
         void AmgSifirla()
         {
             amGaraj = false;
+            amgFiltreKap = null;
             amgTuval = amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             amgKatmanEl.Clear();
             amgKatmanRenk.Clear();

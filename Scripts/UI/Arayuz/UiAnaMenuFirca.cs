@@ -149,9 +149,10 @@ namespace KuryeTycoon
         void AmgFircaCanlandir(float simdi)
         {
             if (amgTuval == null) return;
+            var hedef = amgFiltreKap ?? amgTuval;   // ekran boyundaki kap
             if (!FircaFiltre.Acik || FircaFiltre.OturumdaKapali)
             {
-                if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; if (amLogoKap != null) amLogoKap.style.filter = StyleKeyword.Null; amfTakili = false; }
+                if (amfTakili) { hedef.style.filter = StyleKeyword.Null; if (amLogoKap != null) amLogoKap.style.filter = StyleKeyword.Null; amfTakili = false; }
                 return;
             }
             if (amfTakili && simdi < amfSonraki) return;
@@ -165,8 +166,8 @@ namespace KuryeTycoon
                 Debug.LogWarning("Kurye Tycoon: fırça filtresi kurulamadı, kapatıldı: " + ex.Message);
                 FircaFiltre.OturumdaKapali = true;
             }
-            if (liste == null) { if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; amfTakili = false; } return; }
-            amgTuval.style.filter = new StyleList<FilterFunction>(liste);
+            if (liste == null) { if (amfTakili) { hedef.style.filter = StyleKeyword.Null; amfTakili = false; } return; }
+            hedef.style.filter = new StyleList<FilterFunction>(liste);
             // toon menüde logo da fırça kenarlı (yazılar ve düğmeler net kalır)
             if (amLogoKap != null && amMenu != null && amMenu.ClassListContains("am-toon")) amLogoKap.style.filter = new StyleList<FilterFunction>(FircaFiltre.Liste(amfTohum));
             amfTakili = true;
