@@ -148,7 +148,7 @@ namespace KuryeTycoon
             OdcSifirla();
             if (!odSahneli || odSahne == null) return;
             var y = odcYer = OdcDosya.Yukle();
-            var pus = AnaMenuGaraj.Pus;
+            var pus = OdToon.Leke(AnaMenuGaraj.Pus);   // toon denemesinde yumuşak leke yerine sert halkalı disk (UiAlbumToon.cs)
 
             odcAlt = U.Gecirgen(odSahne, "odc-tuval");
             odcKaranlik = U.Gecirgen(odSahne, "odc-karanlik");
