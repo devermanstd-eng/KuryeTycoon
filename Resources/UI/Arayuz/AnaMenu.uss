@@ -1264,6 +1264,56 @@
     background-color: rgb(236, 224, 198);
     opacity: 0;
 }
+/* Dört canlı ayrıntı (UiAnaMenuDetay.cs; "am-detay-"): geçen arabanın farları (tuvalin tamamı; Painter2D), telefonun üstündeki
+   bildirim balonu (kap: telefonun üstünde 300 px enli, boyu sıfır bir çizgi; balon onun üstünde ortalanır; ölçek, saydamlık ve
+   kayma koddan). Camdaki damlalar ve telefonun ekranı "am-garaj-arma" üçlüsü + "am-takvim-sayfa" içinde (stilleri satır içi). */
+.am-detay-far { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.am-detay-balon-kap {
+    position: absolute;
+    width: 300px;
+    height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    overflow: visible;
+    transform-origin: 50% 100%;
+}
+.am-detay-balon {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 9px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(16, 18, 24, 0.88);
+    opacity: 0;
+}
+.am-detay-balon-nokta {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    margin-right: 7px;
+    flex-shrink: 0;
+    background-color: rgb(240, 122, 26);
+}
+.am-detay-balon-yazilar { flex-direction: column; flex-shrink: 0; }
+.am-detay-balon-baslik {
+    font-size: 9.5px;
+    letter-spacing: 0.5px;
+    color: rgba(246, 236, 214, 0.62);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+.am-detay-balon-satir {
+    font-size: 12px;
+    color: rgb(255, 250, 240);
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
 .am-garaj-pus {
     position: absolute;
     left: -30%; top: -30%;

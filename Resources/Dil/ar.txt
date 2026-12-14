@@ -4883,6 +4883,7 @@ Kırılgan pasta	كعكة قابلة للكسر
 Ünlü müşteri	زبون مشهور
 Altın sipariş	طلب ذهبي
 Yeni sipariş türü: {0}	نوع طلب جديد: {0}
+Yeni sipariş	طلب جديد
 Ek ücret	رسوم إضافية
 Güzel	رائع
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	الزبون مستعجل: المدة الموعودة أقصر بنسبة 30%، وفي المقابل رسوم التوصيل أعلى بنسبة 70%. إن تأخرت تردّ الرسوم الإضافية.
@@ -6800,6 +6801,7 @@ Montu salla	هزّ السترة
 Lambayı aç / kapat	تشغيل / إطفاء المصباح
 Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
 Saati kur	املأ الساعة
+Çantayı aç / kapat	افتح / أغلق الحقيبة
 Tahmini varış	وصول متوقع
 Müşteri	العميل
 {0} dk	{0} د
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	لون الرمز
 SİMGE	الرمز
 DESEN	النقش
 Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.
+Henüz kapanmış gün yok	لا يوم مكتمل بعد
+Son {0} gün · günlük net kâr	آخر {0} يوم · صافي الربح اليومي
 Işığı yak	إضاءة النور
 Işığı kapat	إطفاء النور
 Faturayı cuma öde!	ادفع الفاتورة يوم الجمعة!

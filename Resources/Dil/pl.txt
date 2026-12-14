@@ -4883,6 +4883,7 @@ Kırılgan pasta	Delikatny tort
 Ünlü müşteri	Sławny klient
 Altın sipariş	Złote zamówienie
 Yeni sipariş türü: {0}	Nowy typ zamówienia: {0}
+Yeni sipariş	Nowe zamówienie
 Ek ücret	Dopłata
 Güzel	Super
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Klient się spieszy: obiecany czas krótszy o 30%, w zamian opłata za dostawę wyższa o 70%. Jeśli się spóźnisz, zwracasz dopłatę.
@@ -6800,6 +6801,7 @@ Montu salla	Rozkołysz kurtkę
 Lambayı aç / kapat	Włącz / wyłącz lampę
 Dizüstünü aç / kapat	Wybudź / uśpij laptopa
 Saati kur	Nakręć zegar
+Çantayı aç / kapat	Otwórz / zamknij torbę
 Tahmini varış	Szacowany przyjazd
 Müşteri	Klient
 {0} dk	{0} min
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	KOLOR IKONY
 SİMGE	IKONA
 DESEN	WZÓR
 Yeni şirket bu yuvaya kaydedilir.	Nowa firma zostanie zapisana w tym slocie.
+Henüz kapanmış gün yok	Brak zamkniętych dni
+Son {0} gün · günlük net kâr	Ostatnie {0} dni · dzienny zysk netto
 Işığı yak	Włącz światło
 Işığı kapat	Wyłącz światło
 Faturayı cuma öde!	Zapłacić rachunek w piątek!

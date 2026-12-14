@@ -67,7 +67,8 @@ namespace KuryeTycoon
     ///    kupa_karanlik.png (karartmanın altında): yansıma söner, kupa koyu-sıcak tona düşer, sol kenarında anahtarın
     ///    göstergesinden gelen çok zayıf turuncu ışık kalır.
     ///  • Borudan ipiyle inip çıkan örümcek (UiAlbumOrumcek.cs) ve köşelere kurduğu ağlar (UiAlbumAg.cs); süpürgeliğin dibinden ara
-    ///    sıra koşan ev faresi (UiAlbumFare.cs; ikisi de seyrek); duvardaki yırtmalı takvimde bugünün tarihi (UiAlbumTakvim.cs);
+    ///    sıra koşan ev faresi (UiAlbumFare.cs; ikisi de seyrek) ve çok seyrek, onu kovalayan kedinin kenardan görünen kuyruğu
+    ///    (UiAlbumKedi.cs); duvardaki yırtmalı takvimde bugünün tarihi (UiAlbumTakvim.cs);
     ///    günün saatine göre ince renk tonu (AnaMenuIsik; öteki sahnelerle aynı).
     /// Ekran kapalıyken hiçbir şey çalışmaz (OdCanlandir çağrılmaz). Grafik kalitesi Düşük'ken adımların yarısı atlanır; örümcek,
     /// fare ve tüp vızıltısı yoktur, parıltılar seyrekleşir. canli.json yoksa yalnız sahneye bağlı olmayanlar (parıltı, sallanma,
@@ -93,6 +94,7 @@ namespace KuryeTycoon
         readonly List<VisualElement> odcTupler = new List<VisualElement>();
         readonly VisualElement[] odcParlama = new VisualElement[OdcParlamaKare];
         OdKart odcParlamaKart;
+        bool odcParlamaAsilma;         // süren parıltı asılma anınınki (UiAlbum.cs > OdAnimKare)
         int odcParlamaSayisi;
         float odcDg, odcDy, odcSon, odcKontrol;
         float odcGecisBas = -99f;            // anahtara en son basıldığı an
@@ -117,6 +119,7 @@ namespace KuryeTycoon
             odcFareKare = odcFareResim = odcFareOn = null;
             odcFareOnIsiklar.Clear();
             odcFareAktif = false;
+            OdcKediSifirla();
             odcOrumcek = null;
             odcOrumcekKirp = null;
             odcOrAdim = OdcOrumcekAdimSayisi;
@@ -197,6 +200,7 @@ namespace KuryeTycoon
                     odcFare = U.Gecirgen(odcAlt, "odc-fare");
                     U.Gecirgen(odcFare, "odc-fare-kuyruk");
                 }
+                OdcKediKur();   // fareyi kovalayan kedinin kuyruğu / patisi / gözleri (UiAlbumKedi.cs; yalnız gerçek fare varsa)
             }
             if (y.tupler != null)
                 foreach (var t in y.tupler)
@@ -218,6 +222,10 @@ namespace KuryeTycoon
                 odcAnahtar.RegisterCallback<ClickEvent>(ev =>
                 {
                     if (ev.button != 0) return;
+#if UNITY_EDITOR
+                    // deneme (yalnız editörde): Alt + tık ışığı değiştirmez; fare hemen geçer, ardından kedi kesin gelir
+                    if (ev.altKey) { OdcKediDene(); ev.StopPropagation(); return; }
+#endif
                     OdcAnahtarTikla();
                     ev.StopPropagation();
                 });
@@ -241,6 +249,8 @@ namespace KuryeTycoon
             if (odcAlt == null || odcUst == null || dg < 2f || dy < 2f) return;
             odcDg = dg;
             odcDy = dy;
+            odcOx = ox;
+            odcOy = oy;
             foreach (var t in new[] { odcAlt, odcUst })
             {
                 t.style.left = ox;
@@ -409,6 +419,7 @@ namespace KuryeTycoon
             bool fareKosuyor = odcFareAktif, orumcekIniyor = odcOrAdim < OdcOrumcekAdimSayisi;
             if (fareKosuyor) OdcFareYaz(simdi);
             if (orumcekIniyor) OdcOrumcekYaz(simdi, karanlik);
+            if (odcKediAktif) OdcKediYaz(simdi, karanlik);   // seyrek sürpriz: fareyi kovalayan kedi (UiAlbumKedi.cs)
 
             if (simdi - odcSon < ScAdimMs * 0.001f) return;
             odcSon = simdi;
@@ -506,8 +517,10 @@ namespace KuryeTycoon
             if (odcParlamaKart != null)
             {
                 float p = (simdi - odcParlamaBas) / OdcParlamaSure;
-                bool bitti = p >= 1f || !OdcParlamaOlur(odcParlamaKart);
-                float guc = Mathf.Lerp(0.55f, 0.85f, karanlik);
+                // asılma anının parıltısı (odcParlamaAsilma): ödül henüz "animasyonda" sayılır; yalnız odak görünümü keser
+                bool gecerli = odcParlamaAsilma ? odcParlamaKart.asili != null && odcParlamaKart != odOdak : OdcParlamaOlur(odcParlamaKart);
+                bool bitti = p >= 1f || !gecerli;
+                float guc = Mathf.Lerp(odcParlamaAsilma ? 0.70f : 0.55f, 0.85f, karanlik);
                 for (int i = 0; i < odcParlamaSayisi; i++)
                     ScOpak(odcParlama[i], bitti ? 0f : guc * Mathf.Clamp01(1f - Mathf.Abs(p * (odcParlamaSayisi + 1) - (i + 1))));
                 if (bitti) odcParlamaKart = null;
@@ -527,21 +540,37 @@ namespace KuryeTycoon
                 if (sec-- == 0) { secilen = o; break; }
             }
             if (secilen == null) return;
+            OdcParlamaBaslat(secilen, simdi, false);
+        }
+
+        /// <summary>
+        /// Ödülün üstünden bir kez parıltı kaydırır ('bas' anında başlar; ileride bir an olabilir). asilma: yeni ödül çiviye
+        /// oturdu (UiAlbum.cs > OdAnimKare): sırası gelmiş başka bir parıltı varsa onun yerini alır ve seyrek parıltının sayacı
+        /// ötelenir (hemen ardından ikincisi gelmesin). Ödülün parlama kareleri üretilmemişse hiçbir şey yapmaz.
+        /// </summary>
+        void OdcParlamaBaslat(OdKart o, float bas, bool asilma)
+        {
+            if (o == null || o.asili == null) return;
             int sayi = 0;
             for (int i = 0; i < OdcParlamaKare; i++)
             {
-                var doku = OdulDuvariYerlesim.Doku("parlama_" + secilen.k.id + "_" + i.ToString(CultureInfo.InvariantCulture));
+                var doku = OdulDuvariYerlesim.Doku("parlama_" + o.k.id + "_" + i.ToString(CultureInfo.InvariantCulture));
                 if (doku == null) break;
                 if (odcParlama[i] == null) odcParlama[i] = U.Gecirgen(null, "od-katman", "odc-parlama");
-                if (odcParlama[i].parent != secilen.asili) secilen.asili.Add(odcParlama[i]);
+                if (odcParlama[i].parent != o.asili) o.asili.Add(odcParlama[i]);
                 OdResim(odcParlama[i], doku);
                 odcParlama[i].style.opacity = 0f;
                 sayi++;
             }
-            if (sayi == 0) return;   // bu ödülün parlama kareleri üretilmemiş
+            // önceki ödülün kullanılmayan kareleri görünür kalmasın (kare sayısı ödülden ödüle değişebilir)
+            for (int i = sayi; i < OdcParlamaKare; i++)
+                if (odcParlama[i] != null) odcParlama[i].style.opacity = 0f;
+            if (sayi == 0) { if (odcParlamaKart == o) odcParlamaKart = null; return; }   // bu ödülün parlama kareleri üretilmemiş
             odcParlamaSayisi = sayi;
-            odcParlamaKart = secilen;
-            odcParlamaBas = simdi;
+            odcParlamaKart = o;
+            odcParlamaBas = bas;
+            odcParlamaAsilma = asilma;
+            if (asilma) odcParlamaSonraki = Mathf.Max(odcParlamaSonraki, bas + OdcParlamaSure + 2.5f);
         }
 
         /// <summary>

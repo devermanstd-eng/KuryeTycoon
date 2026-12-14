@@ -577,6 +577,18 @@
     background-size: 100% 100%;
     opacity: 0;
 }
+/* fareyi kovalayan kedi (UiAlbumKedi.cs): kuyruk / pati (alt tuvalde) ve karanlıkta gözler (üst tuvalde) koddan çizilir
+   (Painter2D). Kırpan kutu tuvali kaplar (sahne ekrandan darsa kenardaki boşlukta görünmez); çizim öğesi de kutuyu kaplar. */
+.od-perde .odc-kedi-kirp {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+.od-perde .odc-kedi {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    opacity: 0;
+}
 /* yırtmalı takvimde günün yaprağı (UiAlbumTakvim.cs): yaprağın resimdeki dörtgenine koddan oturtulan kutu (dış > orta > iç);
    yazılar ve çizgiler koddan, satır içi stille */
 .od-perde .odc-takvim { position: absolute; }

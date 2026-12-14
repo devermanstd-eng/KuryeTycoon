@@ -11,7 +11,9 @@ namespace KuryeTycoon
     /// tur: "dizi" (kareler oynar, tabana döner) | "cark" (döngüsel: kare + 1 eşit duruş tam tur eder; tıklayınca döner,
     /// yavaşlayarak durur ve durduğu karede kalır: pedal) | "anahtar" (tıkla: yama kalır; yine tıkla: kalkar. kare &gt; 1 ise kareler
     /// ileri oynar ve son karede kalır, yine tıklayınca geri oynar: dizüstünün kapağı) | "saat" (ibresiz kadran yaması hep durur,
-    /// ibreleri arayüz çizer; cx, cy merkez, r kadran yarıçapı = resim genişliğinin oranı).
+    /// ibreleri arayüz çizer; cx, cy merkez, r kadran yarıçapı = resim genişliğinin oranı) | "secim" (tıklanmaz; kareyi arayüz
+    /// seçer ve yumuşak geçişle gösterir. "kupa": kurulum formundaki zorluğa göre masadaki fincan: kare 1 Kolay (dolu), 2 Zor
+    /// (boş, devrik + faturalar), 3 / 4 aynı ikisi masa lambası sönükken; Normal'de yama yok. cx, cy, r: fincanın ağzı, buhar).
     /// yazilar: karelerle birlikte yer değiştiren baskılar (mont sallanırken göğsündeki şirket adı ve altındaki satır); eski
     /// yerlesim.json'da yok (boş: yazı taban yerinde kalır ama yamanın üstünde görünür).
     /// </summary>
@@ -39,7 +41,8 @@ namespace KuryeTycoon
     /// Kurulum sahnesinin etkileşim sesleri: dosya yok, koddan sentezlenir (SesSentez) ve GameSounds üzerinden efekt ses
     /// düzeyiyle çalınır (Ayarlar > Ses kapalıysa çalmaz). zil: iki vuruşlu çan ("çın çın"); pedal: zincir / serbest dişli
     /// tıkırtısı; tik: anahtar tıkı; mont: kumaş hışırtısı; saat: hızlanan tik taklar; kapak: dizüstü kapağının kapanışı
-    /// (hava + yumuşak "tok"). Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
+    /// (hava + yumuşak "tok"); fermuar / fermuar_ac: teslimat çantasının kapağı açılırken (tizleşen) / kapanırken (pesleşen)
+    /// fermuar cızırtısı. Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
     /// </summary>
     public static class KurulumSesleri
     {
@@ -61,6 +64,8 @@ namespace KuryeTycoon
                     "mont" => Mont(),
                     "saat" => Saat(),
                     "kapak" => Kapak(),
+                    "fermuar" => Fermuar(true),
+                    "fermuar_ac" => Fermuar(false),
                     _ => Tik(),
                 };
                 k = SesSentez.Klip("Kurulum_" + ad, d, Hiz);
@@ -188,6 +193,33 @@ namespace KuryeTycoon
             return d;
         }
 
+        /// <summary>
+        /// Fermuar: çok sık, kısa diş tıkırtıları (saniyede ~70) ve altında ince hışırtı; açılırken tizleşir, kapanırken pesleşir.
+        /// Çantanın kapak kareleriyle aynı sürede (~0,25 sn).
+        /// </summary>
+        static float[] Fermuar(bool acilis)
+        {
+            var d = new float[(int)(0.30f * Hiz)];
+            var r = new System.Random(acilis ? 21 : 22);
+            double t = 0.004;
+            while (t < 0.25)
+            {
+                float p = (float)(t / 0.25);
+                float f = acilis ? Mathf.Lerp(1900f, 3900f, p) : Mathf.Lerp(3600f, 1700f, p);
+                Tikirti(d, r, t, f + 200f * (float)r.NextDouble(), 0.5f + 0.3f * Mathf.Sin(p * Mathf.PI), 900f);
+                t += 0.012 + 0.004 * r.NextDouble();
+            }
+            var h = SesSentez.Beyaz(d.Length, r);
+            SesSentez.AlcakGecir(h, Hiz, 5200f);
+            for (int j = 0; j < d.Length; j++)
+            {
+                float p = j / (float)d.Length;
+                d[j] += h[j] * 0.10f * Mathf.Sin(Mathf.Clamp01(p / 0.85f) * Mathf.PI);
+            }
+            SesSentez.Normallestir(d, 0.7f);
+            return d;
+        }
+
         /// <summary>Saat kurma: hızlanıp yavaşlayan tik taklar.</summary>
         static float[] Saat()
         {
@@ -214,7 +246,8 @@ namespace KuryeTycoon
     ///   pedal (aynakol döner, yavaşlayarak durur ve durduğu açıda kalır; sonraki çevirme oradan sürer) · zil (çın çın) ·
     ///   mont (askıda sallanır; göğsündeki şirket adı ve altındaki satır karelerle birlikte oynar) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
     ///   söner; yine tıklayınca açılır) · saat (ibreler ve saniye gerçek saati gösterir; tıklayınca hızlı tur) · güneş hüzmesinde
-    ///   süzülen toz parıltıları (tıklanmaz).
+    ///   süzülen toz parıltıları (tıklanmaz) · teslimat çantası (kapağı açılır, içindeki koli görünür; yine tıklayınca kapanır) ·
+    ///   kupa (tıklanmaz: formdaki zorluğa göre değişir; Kolay'da dolu ve buharı tüter, Normal'de ince buhar, Zor'da boş + faturalar).
     /// Katman sırası: sahne, boyanan katmanlar, yama (opak, kenarı yumuşak), yamanın boyanan katmanları (şirket rengiyle):
     /// hareket eden parça boyalı parçanın önünden geçse de doğru görünür, renk seçimi bozulmaz. Kareler ilk kez üstüne
     /// gelindiğinde yüklenir; kare dosyaları yoksa (henüz üretilmedi) yalnız ses çalar. Sıcak noktalar formun altındadır.
@@ -237,7 +270,20 @@ namespace KuryeTycoon
             public float aci, hiz;
             /// <summary>Yamanın örttüğü baskılar (yamanın üstüne alınır; kare verisi varsa karelerle birlikte yer değiştirir).</summary>
             public List<KeYaziBag> yazilar;
+            /// <summary>
+            /// Seçim (kupa): üstteki geçiş yaması (yama altta); alttaki / üstteki / hedef kare (0 tabanlı; -1 yok), alttakinin
+            /// saydamlığı, üsttekinin geçişi (0–1), lamba sönük müydü, ilk kare yazıldı mı; buhar lekeleri ve gücü (0–1).
+            /// </summary>
+            public VisualElement yama2;
+            public int altKare = -1, ustKare = -1, hedefKare = -2;
+            public float altOpak, gecis, buharGuc;
+            public bool sonuk, secimBasladi;
+            public List<VisualElement> buhar;
         }
+
+        /// <summary>Seçim yamasının (kupa) geçiş süresi (sn) ve buhar lekesi sayısı.</summary>
+        const float KeSecimGecisSn = 0.35f;
+        const int KeBuharAdet = 4;
 
         /// <summary>Yamanın üstünde duran bir baskı: öğesi, kare dörtgenleri (yoksa null: taban yerinde kalır) ve alt satır mı.</summary>
         class KeYaziBag { public KsYaziEl el; public KsKareYazi veri; public bool alt; }
@@ -246,9 +292,9 @@ namespace KuryeTycoon
         /// Çark fiziği (pedal): tıklama KeCarkItme kadar hız verir (rastgele: her seferinde başka açıda dursun). Yavaşlama çoğunlukla
         /// SABİT (KeCarkFren: rulman / göbek sürtünmesi) + az bir oransal pay (KeCarkSurtunme): gerçek aynakol gibi akıcı döner ve
         /// kısa sürede, sünmeden durur. (u241'de oransal pay büyüktü: son ~0,65 sn yavaş çekim gibi kare kare sürünüyordu.)
-        /// KeCarkDurma'nın altında en yakın duruşa oturur. Ortalama itmede ~0,8 sn ve ~1,4 tur.
+        /// KeCarkDurma'nın altında İLERİDEKİ duruşa oturur. Ortalama itmede ~0,7 sn ve ~1,4 tur. Tam tur 36 duruş (10°).
         /// </summary>
-        const float KeCarkSurtunme = 0.5f, KeCarkFren = 1100f, KeCarkDurma = 120f, KeCarkEnCokHiz = 1900f;
+        const float KeCarkSurtunme = 0.5f, KeCarkFren = 1100f, KeCarkDurma = 230f, KeCarkEnCokHiz = 1900f;
         static readonly Vector2 KeCarkItme = new Vector2(1000f, 1500f);
         /// <summary>Çarkların son açısı (kod → derece): ekran yeniden kurulunca pedal bıraktığın yerde durur (oturum boyunca).</summary>
         static readonly Dictionary<string, float> keCarkAci = new Dictionary<string, float>();
@@ -271,6 +317,7 @@ namespace KuryeTycoon
             "lamba" => Dil.L("Lambayı aç / kapat"),
             "dizustu" => Dil.L("Dizüstünü kapat / aç"),
             "saat" => Dil.L("Saati kur"),
+            "canta" => Dil.L("Çantayı aç / kapat"),
             _ => "",
         };
 
@@ -325,7 +372,31 @@ namespace KuryeTycoon
                     d.aci = aci;
                     KeYukle(d);                 // pedal bırakıldığı açıda: karesi baştan görünür
                 }
+                if (e.tur == "secim" && d.yama != null)
+                {
+                    // kupa: ikinci yama (geçişte üstte belirir) ve buhar lekeleri; kareler baştan yüklenir (seçili zorluk hemen görünsün)
+                    d.yama2 = KeYamaEl(e, "ke-yama");
+                    KeYukle(d);
+                    if (e.kod == "kupa" && e.r > 0f)
+                    {
+                        d.buhar = new List<VisualElement>();
+                        for (int i = 0; i < KeBuharAdet; i++)
+                        {
+                            var b = U.Gecirgen(ksTuval, "ke-buhar");
+                            b.style.backgroundImage = new StyleBackground(AnaMenuGaraj.Pus);
+                            d.buhar.Add(b);
+                        }
+                    }
+                }
                 keListe.Add(d);
+            }
+            // Yamanın örttüğü basılı armalar (çantanın önü / yanı: kapak açılınca yama çantayı örter) yamaların üstüne
+            foreach (var d in keListe)
+            {
+                if (d.yama == null) continue;
+                foreach (var k in ksArmalar)
+                    if (k != null && k.a != null && k.a.cx >= d.e.kx0 && k.a.cx <= d.e.kx1 && k.a.cy >= d.e.ky0 && k.a.cy <= d.e.ky1)
+                        k.dis.BringToFront();
             }
             // Yamanın örttüğü baskılar (montun göğsündeki ad ve altındaki satır) yamaların üstüne, sıcak noktaların altına
             foreach (var d in keListe)
@@ -335,6 +406,7 @@ namespace KuryeTycoon
             }
             foreach (var d in keListe)
             {
+                if (d.e.tur == "secim") continue;   // tıklanmaz: sıcak noktası yok
                 var dd = d;
                 var s = U.El(ksTuval, "ke-sicak");
                 KsYuzdeYer(s, d.e.x0, d.e.y0, d.e.x1, d.e.y1);
@@ -490,6 +562,7 @@ namespace KuryeTycoon
             {
                 var e = d.e;
                 if (e.tur == "saat") { KeSaatYaz(d, simdi); continue; }
+                if (e.tur == "secim") { KeSecimYaz(d, simdi); continue; }
                 if (e.tur == "anahtar") { KeAnahtarYaz(d, simdi); continue; }
                 if (KeCarkMi(e)) { KeCarkYaz(d, simdi); continue; }
                 if (!d.oynuyor) { KeKareGoster(d, -1); continue; }
@@ -519,6 +592,83 @@ namespace KuryeTycoon
         }
 
         /// <summary>
+        /// Seçim (kupa): kurulum formundaki zorluğa göre kare: Kolay 1. kare (dolu fincan), Normal taban (yama yok), Zor 2. kare
+        /// (boş, devrik fincan + fatura yığını). Masa lambası sönükken (lamba etkileşimi açık) aynı karelerin lambasız çizilmişi
+        /// (3. ve 4.; dosyası yoksa yama gizlenir: lamba yamasındaki taban fincan görünür). Zorluk değişince yeni kare eskisinin
+        /// üstünde KeSecimGecisSn'de belirir (tabana dönerken eskisi söner); lamba açılıp kapanınca geçişsiz (lamba yaması da öyle).
+        /// Buhar: Kolay'da belirgin, Normal'de ince, Zor'da yok.
+        /// </summary>
+        void KeSecimYaz(KeDurum d, float simdi)
+        {
+            int tur = setupDifficulty == DifficultyLevel.Kolay ? 0 : setupDifficulty == DifficultyLevel.Zor ? 1 : -1;
+            bool sonuk = false;
+            foreach (var o in keListe)
+                if (o.e.kod == "lamba") { sonuk = o.acik; break; }
+            int k = tur < 0 ? -1 : (sonuk ? tur + 2 : tur);
+            if (k >= 0 && (d.kare == null || k >= d.kare.Length || d.kare[k] == null)) k = -1;
+            float dt = Mathf.Clamp(simdi - d.sonZaman, 0f, 0.1f);
+            d.sonZaman = simdi;
+            if (k != d.hedefKare || sonuk != d.sonuk)
+            {
+                bool aniden = !d.secimBasladi || sonuk != d.sonuk;
+                d.secimBasladi = true;
+                d.sonuk = sonuk;
+                d.hedefKare = k;
+                // süren geçiş yarıyı geçtiyse üstteki alta iner; yenisi onun üstünde belirir (hızlı art arda seçimde takılmaz)
+                if (d.ustKare >= 0 && d.gecis >= 0.5f) { d.altKare = d.ustKare; d.altOpak = 1f; }
+                d.ustKare = -1;
+                d.gecis = 0f;
+                if (aniden) { d.altKare = k; d.altOpak = k >= 0 ? 1f : 0f; }
+                else if (k >= 0 && !(k == d.altKare && d.altOpak >= 1f)) d.ustKare = k;
+            }
+            float adim = dt / KeSecimGecisSn;
+            if (d.ustKare >= 0)
+            {
+                d.gecis += adim;
+                if (d.gecis >= 1f) { d.altKare = d.ustKare; d.altOpak = 1f; d.ustKare = -1; d.gecis = 0f; }
+            }
+            else if (d.hedefKare < 0 && d.altKare >= 0)
+            {
+                d.altOpak -= adim;
+                if (d.altOpak <= 0f) { d.altKare = -1; d.altOpak = 0f; }
+            }
+            KeSecimEl(d, d.yama, d.altKare, d.altOpak);
+            KeSecimEl(d, d.yama2, d.ustKare, Mathf.SmoothStep(0f, 1f, d.gecis));
+
+            // buhar: küçük yumuşak lekeler fincanın ağzından yükselir, büyür, söner (ana menü garajındaki fincan gibi)
+            if (d.buhar == null) return;
+            float hedef = tur == 0 ? 1f : tur < 0 ? 0.45f : 0f;
+            d.buharGuc = Mathf.MoveTowards(d.buharGuc, hedef, dt / 0.6f);
+            float rpx = d.e.r * ksTuvalG;
+            for (int i = 0; i < d.buhar.Count; i++)
+            {
+                var b = d.buhar[i];
+                if (d.buharGuc <= 0.001f || rpx < 1f) { b.style.opacity = 0f; continue; }
+                float u = Mathf.Repeat(simdi / 3.2f + i / (float)d.buhar.Count, 1f);
+                float x = d.e.cx * ksTuvalG + rpx * (0.55f * Mathf.Sin(u * 5f + i * 2.1f) + 0.5f * u);
+                float y = d.e.cy * ksTuvalY - rpx * (0.4f + 4.6f * u);
+                float boy = rpx * (1.3f + 2.2f * u);
+                b.style.translate = new Translate(x - 8f, y - 8f);
+                b.style.scale = new Scale(new Vector3(boy / 16f, boy * 1.25f / 16f, 1f));
+                b.style.opacity = (sonuk ? 0.11f : 0.2f) * d.buharGuc * Mathf.Sin(Mathf.PI * u);
+            }
+        }
+
+        /// <summary>Seçim yamasını k. kareye (0 tabanlı; k &lt; 0: gizli) ve saydamlığa çeker; resim yalnız değişince yazılır.</summary>
+        static void KeSecimEl(KeDurum d, VisualElement y, int k, float opak)
+        {
+            if (y == null) return;
+            var t = k >= 0 && opak > 0.001f && d.kare != null && k < d.kare.Length ? d.kare[k] : null;
+            if (!ReferenceEquals(y.userData, t))
+            {
+                y.userData = t;
+                if (t != null) y.style.backgroundImage = new StyleBackground(t);
+            }
+            U.Goster(y, t != null);
+            if (t != null) y.style.opacity = opak;
+        }
+
+        /// <summary>
         /// Çark (pedal): kare + 1 duruş tam tur eder (duruş 0 = taban resim, p. duruş = p. kare). Açı hızla ilerler, hız sürtünmeyle
         /// düşer; durunca en yakın duruşa oturur ve ORADA KALIR (tabana dönmez). Sonraki tıklama aynı açıdan devam eder.
         /// </summary>
@@ -537,7 +687,9 @@ namespace KuryeTycoon
                 {
                     d.hiz = 0f;
                     d.oynuyor = false;
-                    d.aci = Mathf.Round(d.aci / adim) * adim;   // gösterilen kareyle aynı duruş: sonraki çevirme sıçramadan başlar
+                    // ileriye, bir sonraki duruşa oturur: bu hızda kalan doğal yol ~bir duruş kadar. Böylece son birkaç kare tek tek,
+                    // uzun aralıklarla gelmez (eskiden en yakına yuvarlanırdı ve sona doğru yavaş çekim gibi kare kare sürünürdü)
+                    d.aci = Mathf.Ceil(d.aci / adim - 0.001f) * adim;
                 }
                 d.aci = Mathf.Repeat(d.aci, 360f);
                 keCarkAci[d.e.kod] = d.aci;

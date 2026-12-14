@@ -1,5 +1,5 @@
 {
-  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar. ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi).",
+  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar. ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). ekranlar > cam (kepenk araligindaki cam yuzeyi: yagmur damlalari / kar taneleri) ve telefon (masadaki telefonun ekrani: siparis bildirimi) UiAnaMenuDetay.cs'in cizdigi yerler; render'da karsiliklari yok. isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi).",
   "surum": 7,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -249,6 +249,36 @@
       "r": 0.2739,
       "g": 0.2521,
       "b": 0.2186
+    },
+    {
+      "kod": "cam",
+      "ax": 0.39408,
+      "ay": 0.43459,
+      "bx": 0.57573,
+      "by": 0.42399,
+      "cx": 0.57573,
+      "cy": 0.58316,
+      "dx": 0.39408,
+      "dy": 0.60893,
+      "oran": 2.0772,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
+    },
+    {
+      "kod": "telefon",
+      "ax": 0.77348,
+      "ay": 0.50046,
+      "bx": 0.78114,
+      "by": 0.50242,
+      "cx": 0.76645,
+      "cy": 0.50494,
+      "dx": 0.75884,
+      "dy": 0.50293,
+      "oran": 0.4582,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
     }
   ],
   "isiklar": [

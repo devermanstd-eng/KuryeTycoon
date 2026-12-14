@@ -322,13 +322,15 @@ namespace KuryeTycoon
             amcEkran.style.opacity = 0.11f * amcEkranSev + 0.015f * Mathf.Sin(simdi * 7f);
             // akü şarjda: ışıkları yanıp söner (1,6 sn); şarj aleti yavaşça nefes alır. Yeni render'da akünün yalnız dördüncü
             // gösterge ışığı yanıp söner (LCD'deki sıradaki hücreyle aynı tempo: 1,2 sn; UiAnaMenuEsya.cs)
-            amcAku.style.opacity = amcYeniIsiklar ? (Mathf.Repeat(simdi, 1.2f) < 0.6f ? 0.85f : 0f) : (Mathf.Repeat(simdi, 1.6f) < 0.8f ? 0.42f : 0.08f);
-            amcSarj.style.opacity = 0.14f + 0.22f * (0.5f + 0.5f * Mathf.Sin(simdi * 2.1f));
+            // Şarj dolunca (AnaMenuDetay.SarjDolu; UiAnaMenuDetay.cs) yanıp sönme ve nefes durur: yeşil ışıklar sabit yanar.
+            bool dolu = AnaMenuDetay.SarjDolu;
+            amcAku.style.opacity = amcYeniIsiklar ? (dolu || Mathf.Repeat(simdi, 1.2f) < 0.6f ? 0.85f : 0f) : (dolu || Mathf.Repeat(simdi, 1.6f) < 0.8f ? 0.42f : 0.08f);
+            amcSarj.style.opacity = dolu ? 0.30f : 0.14f + 0.22f * (0.5f + 0.5f * Mathf.Sin(simdi * 2.1f));
             if (amcYeniIsiklar)
             {
-                // güç istasyonu: düğmenin yeşil ışığı ve ekranın serin ışıması; çoklu prizin anahtarı (şimşekten sonra kırpışır);
-                // sayacın darbe ışığı 1,5 sn'de bir kısa çakar
-                amcIstasyon.style.opacity = 0.34f + 0.05f * Mathf.Sin(simdi * 1.3f);
+                // güç istasyonu: düğmenin yeşil ışığı (şarj olurken ağır ağır nefes alır, dolunca sabit) ve ekranın serin ışıması;
+                // çoklu prizin anahtarı (şimşekten sonra kırpışır); sayacın darbe ışığı 1,5 sn'de bir kısa çakar
+                amcIstasyon.style.opacity = dolu ? 0.36f : 0.27f + 0.11f * Mathf.Sin(simdi * 2.6f);
                 amcLcd.style.opacity = 0.10f + 0.02f * Mathf.Sin(simdi * 0.9f + 1f);
                 amcPriz.style.opacity = 0.30f * kesinti;
                 amcSayac.style.opacity = Mathf.Repeat(simdi, 1.5f) < 0.12f ? 0.9f : 0f;

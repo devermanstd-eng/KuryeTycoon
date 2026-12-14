@@ -4883,6 +4883,7 @@ Kırılgan pasta	Törékeny torta
 Ünlü müşteri	Híres vásárló
 Altın sipariş	Arany rendelés
 Yeni sipariş türü: {0}	Új rendeléstípus: {0}
+Yeni sipariş	Új rendelés
 Ek ücret	Felár
 Güzel	Szép
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	A vásárló siet: az ígért idő 30%-kal rövidebb, cserébe a szállítási díj 70%-kal magasabb. Ha késel, visszatéríted a felárat.
@@ -6800,6 +6801,7 @@ Montu salla	Lengesd meg a dzsekit
 Lambayı aç / kapat	Lámpa be / ki
 Dizüstünü aç / kapat	Laptop ébresztése / altatása
 Saati kur	Húzd fel az órát
+Çantayı aç / kapat	Táska nyitása / zárása
 Tahmini varış	Várható érkezés
 Müşteri	Ügyfél
 {0} dk	{0} perc
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	IKON SZÍNE
 SİMGE	IKON
 DESEN	MINTA
 Yeni şirket bu yuvaya kaydedilir.	Az új cég erre a helyre mentődik.
+Henüz kapanmış gün yok	Még nincs lezárt nap
+Son {0} gün · günlük net kâr	Utolsó {0} nap · napi nettó nyereség
 Işığı yak	Villany felkapcsolása
 Işığı kapat	Villany lekapcsolása
 Faturayı cuma öde!	Számlát pénteken befizetni!

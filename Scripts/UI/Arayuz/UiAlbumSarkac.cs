@@ -273,8 +273,9 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Yeni kazanılan ödül çiviye oturdu (OdAnimKare, iniş bitti): geliş eğiminin yönünde sallanmaya başlar. İniş −10°'den
-        /// 0'a döner: çiviye değdiği anda açı 0, hız artı yönde. Plaket yalnız kısa bir titreme.
+        /// Yeni kazanılan ödül çiviye oturdu (OdAnimKare, iniş bitti): geliş eğiminin yönünde sallanmaya başlar. İniş −7°'den
+        /// 0'a döner: çiviye değdiği anda açı 0, hız artı yönde. "Biraz" sallanır: madalya ~5°, çerçeve ~2° tepe açısıyla
+        /// başlar ve sönerek durulur; plaket yalnız kısa bir titreme.
         /// </summary>
         static void OdcCiviyeOturdu(OdKart o)
         {
@@ -282,7 +283,7 @@ namespace KuryeTycoon
             float simdi = Time.unscaledTime;
             o.sarkac.Sifirla();
             o.aciYazilan = 0f;
-            float tepe = o.yuva != null && o.yuva.tur == "madalya" ? 7.5f : o.yuva != null && o.yuva.tur == "plaket" ? 0.9f : 2.6f;
+            float tepe = o.yuva != null && o.yuva.tur == "madalya" ? 5.2f : o.yuva != null && o.yuva.tur == "plaket" ? 0.9f : 2.0f;
             o.sarkac.Durt(tepe, simdi);
         }
 

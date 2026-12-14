@@ -193,8 +193,9 @@ namespace KuryeTycoon
     /// (Blender: Tools/Blender/odul_duvari.py → Resources/UI/OdulDuvari/*.png; yerleşim yerlesim.txt).
     /// Kazanılmamış ödül: boş çivi ve duvarda soluk izi; altında adı ve bu döngüdeki ilerlemesi (UstalikAlbumu.Kart.ilerlemeYazi).
     /// Üstüne gelince koyu, ince çerçeveli bilgi kutusu (ad, koşul, ilerleme, kalıcı bonus). Sayfa tamamlanınca pirinç levha sayfa
-    /// bonusunu gösterir (tamamlanmamışken soluk izi). Yeni kazanılmış (henüz görülmemiş) ödül duvar açılınca çiviye iner, sallanır
-    /// ve parlar (TecrubeVeri.albumGorulen). PNG'ler yoksa yedek çizim. Duvardaki yazılar duvarla birlikte ölçeklenir.
+    /// bonusunu gösterir (tamamlanmamışken soluk izi). Yeni kazanılmış (henüz görülmemiş) ödülün çivisi duvar açılınca boş durur;
+    /// sayfasının lambası yanınca ödül yukarıdan çiviye iner, biraz sallanır, üstünden bir kez ışık süzülür (OdAsil; bir kez:
+    /// TecrubeVeri.albumGorulen). PNG'ler yoksa yedek çizim. Duvardaki yazılar duvarla birlikte ölçeklenir.
     /// u192: rozet panosu gibi gerçek bir sahne: sahne.png (karanlık ofis, ceviz lambri ve yeşil sıva bölmeler, pirinç lambalar,
     /// aplikler, bitki, dolap) perdeyi kaplar; duvar katmanı (ödüller, yazılar) aynı dönüşümle sahnedeki duvarın üstüne oturur ve
     /// başlığın altındaki alana sığar (her pencere oranında kartlar tam görünür). Sayfa adları, ödül adları ve bonus yazıları
@@ -279,6 +280,9 @@ namespace KuryeTycoon
             public OdSarkac sarkac;
             public float aciYazilan, izYazilan = -1f;
             public bool civide;   // asılma animasyonunda çiviye oturdu (sallanmayı sarkaç devraldı)
+            // yeni kazanılmış, henüz asılmamış: çivisi boş durur; sayfasının lambası yanınca sırayla asılır (OdAsilBekleyen)
+            public bool bekliyor;
+            public float bekleBas;
         }
 
         class OdSayfa
@@ -460,14 +464,22 @@ namespace KuryeTycoon
             {
                 bool acik = UstalikAlbumu.AcikMi(o.k.id);
                 bool animde = o.anim != null;
-                U.Goster(o.iz, !acik);
+                // Yeni kazanılmış (henüz görülmemiş) ödül hemen asılmaz: çivisi boş bekler, sayfasının lambası yanınca asılma
+                // animasyonuyla gelir (OdAsilBekleyen, her kare). Görülmüşler (ve eski kayıttakiler) doğrudan asılı durur.
+                if (!acik) o.bekliyor = false;
+                else if (!animde && !o.bekliyor && !UstalikAlbumu.Gorulmus(o.k.id))
+                {
+                    o.bekliyor = true;
+                    o.bekleBas = Time.unscaledTime;
+                }
+                bool asili = acik && !o.bekliyor;
+                U.Goster(o.iz, !asili || (animde && !o.civide));   // boş çivi ödül oturana kadar görünür
                 U.Sinif(o.iz, "sonuk", OdSayfaSonuk(o.k.sayfa));   // lambası sönük sayfada iz (çivi) de loş
-                U.Goster(o.asili, acik);
-                U.Goster(o.parilti, acik && (animde || o == odPirilti));
+                U.Goster(o.asili, asili);
+                U.Goster(o.parilti, asili && (animde || o == odPirilti));
                 U.Sinif(o.ad, "kazanildi", acik);
                 U.Sinif(o.durum, "kazanildi", acik);
                 U.Metin(o.durum, acik ? o.k.bonusYazi : OdIlerlemeYazi(o.k));
-                if (acik && !animde && !UstalikAlbumu.Gorulmus(o.k.id)) OdAsil(o);
             }
             if (odUzerinde != null) OdBilgiDoldur(odUzerinde);
             if (odOdak != null && !odOdakKapaniyor) OdOdakDoldur(odOdak);   // ilerleme oyun sürerken değişir
@@ -607,7 +619,8 @@ namespace KuryeTycoon
                 o.kutu.RegisterCallback<ClickEvent>(ev =>
                 {
                     if (ev.button != 0) return;
-                    OdOdakAc(oo);
+                    if (oo.bekliyor) OdAsil(oo);   // asılmayı bekleyen yeni ödül: tıklayınca beklemeden asılır
+                    else OdOdakAc(oo);
                     ev.StopPropagation();
                 });
                 odKartlar.Add(o);
@@ -993,6 +1006,9 @@ namespace KuryeTycoon
                 odDipSonraki = simdi + 14f + (float)odRastgele.NextDouble() * 14f;
                 OdPiriltiBitir();
                 odPiriltiSonraki = simdi + 4f + (float)odRastgele.NextDouble() * 4f;
+                // asılmayı bekleyen yeni ödüller: göz ekrana alışsın, lambalar yansın, sonra sırayla
+                odAsilSonraki = simdi + OdAsilIlkBekleme;
+                foreach (var o in odKartlar) if (o.bekliyor) o.bekleBas = simdi;
             }
 
             // Işık anahtarı (UiAlbumCanli.cs): oda = odanın aydınlığı (kapalıyken 0), lambaCarpan = kapatılırken lambaların sönmesi
@@ -1068,7 +1084,8 @@ namespace KuryeTycoon
                 }
             }
 
-            OdcCanlandir(simdi, oda);   // sallanma, kayan parıltı, kupa, örümcek, fare, karanlık (UiAlbumCanli.cs)
+            OdAsilBekleyen(simdi);      // yeni kazanılmış ödüller: lambası yanınca sırayla çiviye asılır
+            OdcCanlandir(simdi, oda);   // sallanma, kayan parıltı, kupa, örümcek, fare, kedi, karanlık (UiAlbumCanli.cs)
             OdOdakKare();   // odak görünümü (açıksa): uçuş, arka plan, salınım, parıltı
         }
 
@@ -1078,21 +1095,69 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ asılma anı
 
-        const float OdAnimDus = 0.35f, OdAnimSon = 3.2f;
+        /// <summary>
+        /// Asılma anının süreleri (sn): iniş, çiviye oturma (hafif esneme), animasyonun bütünü (parıltı sönene kadar; sallanma
+        /// sarkaçta ondan sonra da sürer). İlk bekleme: ekran açıldıktan sonra ilk ödül asılmadan önce; ara: iki ödül arasında.
+        /// </summary>
+        const float OdAnimDus = 0.38f, OdAnimOtur = 0.16f, OdAnimSon = 1.7f, OdAsilIlkBekleme = 0.7f, OdAsilAra = 0.55f;
+        /// <summary>Asılma parıltısının (ödülün arkasındaki sıcak hale) en yüksek saydamlığı: ölçülü, kısa.</summary>
+        const float OdAsilHale = 0.30f;
+        float odAsilSonraki;
 
-        /// <summary>Yeni kazanılmış ödül: yukarıdan çiviye iner, sönerek sallanır, arkasında altın parıltı. Bir kez (görüldü işaretlenir).</summary>
+        /// <summary>Sayfanın lambası (ışık katmanı) var mı: yoksa (düz duvar, eksik render) asılma lambayı beklemez.</summary>
+        bool OdSayfaLambaVar(int s)
+        {
+            foreach (var i in odIsiklar) if (i.s == s) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// OdCanlandir'dan, her kare: asılmayı bekleyen yeni ödüllerden sıradakini asar. Ödül, sayfasının floresanı yanıp
+        /// oturduktan sonra gelir (karanlıkta asılan ödül görülmez); oda ışığı anahtardan kapalıysa ya da lamba 3 sn'de
+        /// yanmadıysa beklemez. Birden çok yeni ödül varsa aralıklı (soldan sağa, duvardaki sırayla). Odak görünümü açıkken bekler.
+        /// </summary>
+        void OdAsilBekleyen(float simdi)
+        {
+            if (simdi < odAsilSonraki || odOdak != null) return;
+            foreach (var o in odKartlar)
+            {
+                if (!o.bekliyor || o.anim != null) continue;
+                float gecen = simdi - o.bekleBas;
+                if (gecen < OdAsilIlkBekleme) continue;
+                bool hazir = odcIsikKapali || !OdSayfaLambaVar(o.k.sayfa) || OdSayfaSeviye(o.k.sayfa) > 0.85f || gecen > 3f;
+                if (!hazir) continue;
+                OdAsil(o);
+                odAsilSonraki = simdi + OdAsilAra;
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Yeni kazanılmış ödül duvara asılır: yukarıdan hafifçe iner, çiviye oturur (küçük bir esneme ve "tok" sesi), gerçek
+        /// sarkaç gibi biraz sallanıp durulur (UiAlbumSarkac.cs), üstünden bir kez ışık süzülür (parlama kareleri:
+        /// UiAlbumCanli.cs > OdcParlamaBaslat) ve arkasında kısa, soluk bir sıcaklık belirip söner. Bir kez: görüldü işaretlenir
+        /// (TecrubeVeri.albumGorulen: albümün kendisi gibi tecrübe dosyasında, iflasta silinmez; eski kayıtta önceden açılmış
+        /// ödüller görülmüş sayılır: UstalikAlbumu.Gorulen).
+        /// </summary>
         void OdAsil(OdKart o)
         {
             UstalikAlbumu.GorulduIsaretle(o.k.id);
+            o.bekliyor = false;
             o.animBas = Time.unscaledTime;
             o.civide = false;
+            o.sarkac?.Sifirla();
+            o.aciYazilan = 0f;
+            U.Goster(o.asili, true);
+            o.parilti.style.scale = StyleKeyword.Null;
+            o.parilti.style.opacity = 0f;
             U.Goster(o.parilti, true);
-            GameSounds.Play(Sfx.Damga);
+            if (odPirilti == o) odPirilti = null;
+            o.anim?.Pause();
             o.anim = o.kutu.schedule.Execute(() => OdAnimKare(o)).Every(16);
             OdAnimKare(o);
         }
 
-        static void OdAnimKare(OdKart o)
+        void OdAnimKare(OdKart o)
         {
             float t = Time.unscaledTime - o.animBas;
             if (t >= OdAnimSon)
@@ -1102,6 +1167,7 @@ namespace KuryeTycoon
                 o.asili.style.opacity = StyleKeyword.Null;
                 o.parilti.style.opacity = 0f;
                 U.Goster(o.parilti, false);
+                U.Goster(o.iz, false);
                 o.anim?.Pause();
                 o.anim = null;
                 return;
@@ -1109,11 +1175,12 @@ namespace KuryeTycoon
             float dy, op;
             if (t < OdAnimDus)
             {
-                // Yukarıdan iner, hafif yan yatmış; çiviye oturunca düzelir
+                // Yukarıdan iner (yavaşlayarak), hafif yan yatmış; çiviye yaklaşırken düzelir
                 float u = t / OdAnimDus;
-                dy = -48f * (1f - u) * (1f - u);
-                op = Mathf.Clamp01(u * 1.6f);
-                o.asili.style.rotate = new Rotate(new Angle(-10f * (1f - u), AngleUnit.Degree));
+                float k = 1f - u;
+                dy = -OdAsilYukseklik(o) * k * k;
+                op = Mathf.Clamp01(u * 2.2f);
+                o.asili.style.rotate = new Rotate(new Angle(-7f * k, AngleUnit.Degree));
             }
             else
             {
@@ -1122,17 +1189,29 @@ namespace KuryeTycoon
                 {
                     o.civide = true;
                     o.asili.style.rotate = StyleKeyword.Null;
+                    U.Goster(o.iz, false);   // boş çivinin izi artık ödülün arkasında
+                    GameSounds.Play(Sfx.Damga);
                     OdcCiviyeOturdu(o);
+                    OdcParlamaBaslat(o, Time.unscaledTime + 0.10f, true);   // üstünden bir kez ışık süzülür
                 }
-                dy = 0f;
+                // oturma: askı teli / kurdele ağırlıkla bir an esner (aşağı ~%4), geri gelir
+                float v = (t - OdAnimDus) / OdAnimOtur;
+                dy = v < 1f ? 0.04f * OdAsilYukseklik(o) * Mathf.Sin(v * Mathf.PI) * (1f - v) : 0f;
                 op = 1f;
             }
             o.asili.style.translate = new Translate(0, dy);
             o.asili.style.opacity = op;
-            float p = t < 0.4f ? t / 0.4f : Mathf.Clamp01(1f - (t - 0.4f) / 2.4f);
-            o.parilti.style.opacity = p;
-            float b = 1f + 0.06f * Mathf.Sin(t * 6f);
-            o.parilti.style.scale = new Scale(new Vector3(b, b, 1f));
+            // arkadaki sıcaklık: oturduğu anda belirir (0,18 sn), ~1 sn'de söner; büyüyüp küçülmez, karanlıkta daha da soluk
+            float s = t - OdAnimDus;
+            float p = s < 0f ? 0f : s < 0.18f ? s / 0.18f : Mathf.Clamp01(1f - (s - 0.18f) / 1.0f);
+            o.parilti.style.opacity = OdAsilHale * p * p * (3f - 2f * p) * (odcIsikKapali ? 0.45f : 1f);
+        }
+
+        /// <summary>İnişin başladığı yükseklik (piksel): yuvanın ekrandaki boyunun ~%22'si (küçük ekranda da ölçülü; en az 14, en çok 60).</summary>
+        static float OdAsilYukseklik(OdKart o)
+        {
+            float h = o.kutu != null ? o.kutu.resolvedStyle.height : float.NaN;
+            return float.IsNaN(h) || h < 4f ? 36f : Mathf.Clamp(h * 0.22f, 14f, 60f);
         }
 
         // ------------------------------------------------------------------ odak görünümü (ödüle tıklayınca)

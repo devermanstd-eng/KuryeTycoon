@@ -4883,6 +4883,7 @@ Kırılgan pasta	崩れやすいケーキ
 Ünlü müşteri	有名人の顧客
 Altın sipariş	ゴールデン注文
 Yeni sipariş türü: {0}	新しい注文タイプ：{0}
+Yeni sipariş	新しい注文
 Ek ücret	追加料金
 Güzel	ナイス
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	お急ぎの顧客：約束時間が30%短い代わりに配達料が70%増し。遅れたら追加料金を返金します。
@@ -6800,6 +6801,7 @@ Montu salla	ジャケットを揺らす
 Lambayı aç / kapat	ランプをオン / オフ
 Dizüstünü aç / kapat	ノートPCを起動 / スリープ
 Saati kur	時計を巻く
+Çantayı aç / kapat	バッグを開ける / 閉じる
 Tahmini varış	到着予定
 Müşteri	お客様
 {0} dk	{0}分
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	アイコンカラー
 SİMGE	アイコン
 DESEN	模様
 Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。
+Henüz kapanmış gün yok	まだ締めた日がありません
+Son {0} gün · günlük net kâr	直近{0}日 · 1日あたりの純利益
 Işığı yak	明かりをつける
 Işığı kapat	明かりを消す
 Faturayı cuma öde!	金曜に請求書を払う！
