@@ -442,6 +442,46 @@ def _tekil(pts):
     return cik
 
 
+def _temizle(pts, eps=0.003, donus=120.0):
+    """Egriye gitmeden once kapali konturu temizler: eps'ten kisa kenarlari birlestirir, donusu 'donus' dereceden keskin
+    noktalari (geri donen mikro zikzaklar) atar; degisiklik kalmayana kadar tekrarlar. Neden: Blender 2B egri bevel'i her
+    noktada kenari 1 / cos(donus / 2) kadar disari iter (sinirsiz); _kaydir'in kucuk yaricapli koselerde biraktigi
+    0.001'lik zikzaklar (160-180 derece donus) bevel'i 10-15 kat uzatip harfin disina sivri dikenler cikariyordu
+    (ketcap sisesindeki beyaz "X", P'nin sol ustteki ucgeni ve kaybolan bacagi)."""
+    p = _tekil(pts)
+    for _ in range(40):
+        if len(p) <= 3:
+            break
+        n0 = len(p)
+        q = [p[0]]
+        for a in p[1:]:
+            if math.hypot(a[0] - q[-1][0], a[1] - q[-1][1]) >= eps:
+                q.append(a)
+        while len(q) > 3 and math.hypot(q[0][0] - q[-1][0], q[0][1] - q[-1][1]) < eps:
+            q.pop()
+        p = q
+        if len(p) <= 3:
+            break
+        sil = set()
+        m = len(p)
+        for i in range(m):
+            if (i - 1) % m in sil:          # komsu ikiliden yalniz biri atilir (once ilki), digeri bir sonraki turda bakilir
+                continue
+            a, b, c = p[i - 1], p[i], p[(i + 1) % m]
+            ux, uy, vx, vy = b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]
+            lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+            if lu < 1e-12 or lv < 1e-12:
+                sil.add(i)
+                continue
+            if math.degrees(math.acos(max(-1.0, min(1.0, (ux * vx + uy * vy) / (lu * lv))))) > donus:
+                sil.add(i)
+        if sil and m - len(sil) >= 3:
+            p = [b for i, b in enumerate(p) if i not in sil]
+        if len(p) == n0 and not sil:
+            break
+    return p
+
+
 def _yay(cx, cy, rx, ry, a0, a1, n=None):
     """Elips yayi (derece; a0'dan a1'e, uclar dahil)."""
     n = n or max(4, int(abs(a1 - a0) / 6.0))
@@ -590,7 +630,7 @@ def _egri(konturlar, mat, kal, bevel=0.0, y=0.0, ad="Lt_plaka", dx=0.0, dz=0.0):
         cv.bevel_depth = bevel
         cv.bevel_resolution = 5
     for pts, delik in konturlar:
-        p = _tekil(pts)
+        p = _temizle(pts)
         if len(p) < 3:
             continue
         if (_alan2(p) > 0) == bool(delik):     # dis kontur saat yonunun tersine, delik saat yonunde
@@ -667,7 +707,7 @@ def _murekkep_katmani(murekkep, golge):
 def harf_burger(x0, zb, H):
     """O: hamburger. Genislik 1.10. Ortadaki elips harfin deligi (alt ekmege ve ust ekmege centik acar, aradaki katmanlari ikiye boler)."""
     T = _donustur(x0, zb, H)
-    cx, cy, rx, ry = 0.55, 0.43, 0.17, 0.215
+    cx, cy, rx, ry = 0.55, 0.43, 0.2125, 0.27        # u248: delik %25 buyudu (0.17, 0.215): 3D'de O daha iyi okunsun
     ekmek = M('bun', 0.38, 0.35)
     kofte = M('#8A4A24', 0.55, 0.15)
     peynir = M('#FFC531', 0.30, 0.45)
@@ -705,7 +745,7 @@ def harf_burger(x0, zb, H):
                       (0.90, 0.67, 16.0), (0.55, 0.76, 4.0)):
         sph(1.0, susam, (x0 + u * H, -0.131, zb + v * H), scale=(0.036 * H, 0.014, 0.018 * H), rot=(0.0, math.radians(aci), 0.0))
     # peynirin kofteye sarkan uclari
-    for ucgen in ([(0.13, 0.405, 0.02), (0.23, 0.285, 0.035), (0.33, 0.405, 0.02)], [(0.76, 0.405, 0.02), (0.84, 0.31, 0.03), (0.92, 0.405, 0.02)]):
+    for ucgen in ([(0.13, 0.405, 0.02), (0.23, 0.285, 0.035), (0.33, 0.405, 0.02)], [(0.78, 0.405, 0.02), (0.86, 0.31, 0.03), (0.94, 0.405, 0.02)]):
         ustluk(T(ucgen), peynir, taban=0.140, kal=0.014, bevel=0.006)
 
 
