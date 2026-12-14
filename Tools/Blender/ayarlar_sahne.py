@@ -59,6 +59,10 @@ yerleşim). Hicbir sey kurulmaz ve cizilmez: yerlesim.json yalniz asagidaki sabi
 yerleri) hesaplanir; boy diskteki sahne.png'den (yoksa AYAR). Bu kip Blender'siz da calisir:
     KURYE_AYARLAR_SADECE=yerlesim KURYE_TYCOON_KOK=<Assets/KuryeTycoon> python3 Tools/Blender/ayarlar_sahne.py
 Sahnede nesne / defter / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir).
+TOON DENEMESI: KURYE_AYARLAR_STIL=toon (Unity: Kurye Tycoon > Blender > Ayarlar sahnesini üret (toon deneme)). Ayni sahne duz
+renkli, dort sert isik kademeli cizilir ve AYRI klasore yazilir: Resources/UI/AyarlarToon/ (sahne.png, vurgu_<kod>.png,
+yerlesim.json; adlar ayni). Orijinal cizime ve Resources/UI/Ayarlar/'a dokunmaz. Ayari ~/FoxCourier/hud_icons_final/
+ayarlar_sahne_toon/cfg.json (AYAR + ana_menu_garaj.py > AYAR_TOON + AYS_AYAR_TOON anahtarlari). Ayrinti: "toon stili" bolumu.
 Olcu metre; x saga, z yukari, kamera -Y'den +Y'ye dik bakar (arka duvar y = 0).
 """
 import os
@@ -71,6 +75,9 @@ import traceback
 
 _kok = os.environ.get("KURYE_TYCOON_KOK", "")
 AYS_YALNIZ_YERLESIM = "yerlesim" in set(s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
+# Stil (toon deneme): KURYE_AYARLAR_STIL=toon -> ayni sahnenin duz renkli, sert kademeli ikinci hali AYRI klasore yazilir
+# (Resources/UI/AyarlarToon/; dosya adlari ayni). Orijinal cizime ve dosyalarina dokunulmaz. Ayrinti: asagida "toon stili".
+AYS_TOON = os.environ.get("KURYE_AYARLAR_STIL", "").strip().lower() == "toon"
 
 if not AYS_YALNIZ_YERLESIM:
     # ------------------------------------------------------------------ ana_menu_garaj.py'nin yardimcilari (ayni ad alaninda)
@@ -89,8 +96,8 @@ else:
     def log(*a):
         print(" ".join(str(x) for x in a))
 
-OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "ayarlar_sahne")
-CIKTI = os.path.join(_kok, "Resources", "UI", "Ayarlar") if _kok else OUT_DIR
+OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "ayarlar_sahne_toon" if AYS_TOON else "ayarlar_sahne")
+CIKTI = os.path.join(_kok, "Resources", "UI", "AyarlarToon" if AYS_TOON else "Ayarlar") if _kok else OUT_DIR
 
 AYAR = dict(genislik=2400, yukseklik=1080, ornek=160, ornek_kare=64, pozlama=0.35, png_sikistirma=90,
             ampul=55.0,          # emaye abajurlu ampul (W; kadrajin disinda, sol ustte: sol panoya ve tezgaha sicak havuz)
@@ -2124,6 +2131,146 @@ def vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
             h.hide_render = False
 
 
+# ------------------------------------------------------------------ toon stili (KURYE_AYARLAR_STIL=toon; deneme)
+# Ana menu garajinin toon yontemi (ana_menu_garaj.py > "toon stili", TUR 3) bu sahneye: her cizim iki gecisten birlestirilir
+# (RENK: butun malzemeler kendi boya rengini / kademelenmis desenini isik olarak yayar; ISIK: mat beyaz + AO temas golgesi,
+# sahnenin isiklari; SONUC = RENK x dort kademe(ISIK), isik cizimi esikten once ~2 px bulanik, golgeler lacivert-mor, notr
+# renkler hafifce lavantaya kayar). Fonksiyonlar (toon_ciz, toon_cift, toon_birlestir, _toon_incele, _toon_renk_mat...) ve
+# varsayilanlar (AYAR_TOON) ana_menu_garaj.py'den, bu betigin ad alanina zaten yuklu (dosyanin basindaki exec): KOPYALANMADI,
+# oradaki duzeltme buraya da yansir. Burada yalniz bu sahneye ozel kisim var:
+#   - ays_toon_hazirla: isiklar sertlesir, dolgu kisilir; RENKLI saydam saplar (asetat tornavida sapi) duz renkli opak cizilir
+#     (garajda saydam her sey gizlenir; burada sap kaybolurdu); renksiz cam (kavanoz, su terazisi tupu, sigorta kutusunun
+#     penceresi) gizlenir: icindekiler gorunur, AO isinlarini kesmez.
+#   - ays_toon_vurgu_yamalari_ciz: sekme nesnelerinin spot yamalari. Orijinaldeki fark yontemi (sahne + (yanik - sonuk)) kademe
+#     sinirlarinda benek birakir; burada yama = sahnenin kendisi, yalniz spotun GERCEKTEN aydinlattigi piksellerde (isik
+#     ciziminde yanik - sonuk > toon_vurgu_esik; sert kenarli havuz) yanik kademeli cizim, hafif sicak ve parlak
+#     (toon_vurgu_renk: nesne zaten en aydinlik kademedeyse de havuz gorunsun). Degismeyen pikseller sahneyle birebir ayni
+#     (dikis olmaz); arayuz toon'da yamayi TAM opak gosterir (AyarlarToon.uss), ara ton olusmaz.
+# Toz hacmi ve alan derinligi kapali. Esikler tam karenin isik dagilimindan (toon_yuzde); OUT_DIR/toon_esik.json'a yazilir.
+AYS_AYAR_TOON = dict(
+    toon_vurgu_esik=0.05,               # spot havuzu: isik cizimindeki parlaklik artisi bunun ustundeyse piksel "aydinlanmis"
+    toon_vurgu_renk=(1.10, 1.06, 0.97), # havuzun icindeki renk carpani (sicak, hafif parlak); (1, 1, 1) = yalniz kademe degisimi
+    toon_cam_doygun=0.30,               # saydam malzemenin rengi bundan doygunsa (asetat sap) duz renkli opak cizilir
+)
+
+
+def _ays_doygunluk(c):
+    en, ek = max(c[:3]), min(c[:3])
+    return (en - ek) / en if en > 1e-4 else 0.0
+
+
+def ays_toon_hazirla():
+    """Sahne ve isiklar kurulduktan sonra, cizimden once (ana_menu_garaj.py > toon_hazirla'nin bu sahnedeki hali)."""
+    kd, kb = float(AYAR['toon_dolgu']), float(AYAR['toon_isik_boy'])
+    for lo in ISIKLAR:
+        try:
+            ld = lo.data
+            if lo.name.startswith("Ays_dolgu"):
+                ld.energy = ld.energy * kd
+            if ld.type in ('POINT', 'SPOT'):
+                ld.shadow_soft_size = ld.shadow_soft_size * kb
+        except Exception as e:
+            log("toon: isik ayarlanamadi:", getattr(lo, 'name', '?'), e)
+    TOON_DURUM['boyanir'] = set()        # bu sahnede sirket rengine boyanan parca yok: butun notr renkler lavantaya kayabilir
+    slotlar = _toon_slotlar()
+    # renkli saydam malzemeler: duz renkli opak cift (toon_cift onbellegine onceden yazilir)
+    ciftler = TOON_DURUM.setdefault('cift', {})
+    renkli = 0
+    for me, mats in slotlar:
+        for m in mats:
+            if m is None or m.name in ciftler:
+                continue
+            try:
+                oz = _toon_incele(m)
+                if oz['tur'] == 'saydam' and _ays_doygunluk(oz['renk']) >= float(AYAR['toon_cam_doygun']):
+                    oz2 = dict(oz, tur='duz', desenli=False, alfa_bagli=False, b=None)
+                    ciftler[m.name] = (_toon_renk_mat(m, oz2)[0], _toon_ortak('beyaz'))
+                    renkli += 1
+            except Exception:
+                log("HATA toon: renkli cam cevrilemedi (gizlenecek):", m.name, "\n" + traceback.format_exc())
+    n = 0
+    for me, mats in slotlar:
+        for m in mats:
+            if m is not None:
+                toon_cift(m)
+                n += 1
+    for m in (FLORESAN.get('yanik'), FLORESAN.get('sonuk')):
+        if m is not None:
+            toon_cift(m)
+    # butun malzemesi saydam kalan nesneler (kavanoz cami, terazi tupu, pencere) hic cizilmez
+    sy, gizlenen = TOON_DURUM.get('saydam'), 0
+    if sy is not None:
+        for o in SC.objects:
+            me = getattr(o, 'data', None)
+            if me is None or not hasattr(me, 'materials') or len(me.materials) == 0:
+                continue
+            if all(m is not None and toon_cift(m)[0] is sy for m in me.materials):
+                o.hide_render = True
+                gizlenen += 1
+    log("toon malzemeleri: %d yuva, %d malzeme, %d isik yayan, %d renkli cam opak, %d saydam nesne gizlendi"
+        % (n, len(ciftler), len(TOON_DURUM.get('isikli', [])), renkli, gizlenen))
+    log("toon stili: toz ve alan derinligi kapali, dolgu x%.2f, isik boyu x%.2f" % (kd, kb))
+
+
+def ays_toon_sayfa_denetle(sahne, px_x, px_y):
+    """Defter sayfasinin yazi alani toon'da yeterince acik mi (arayuz ustune koyu murekkeple yazar)? Yalniz log'a uyari."""
+    try:
+        x0, y0, x1, y1 = ays_kutu(sayfa_noktalari(True), px_x, px_y)
+        h, w = sahne.shape[0], sahne.shape[1]
+        kes = sahne[int(h * (1.0 - y1)):int(h * (1.0 - y0)), int(w * x0):int(w * x1), :3]      # satirlar alttan yukari
+        if kes.size == 0:
+            return
+        l = float((kes[:, :, 0] * 0.2126 + kes[:, :, 1] * 0.7152 + kes[:, :, 2] * 0.0722).mean())
+        log("toon: defter sayfasinin ortalama parlakligi %.2f" % l + ("" if l >= 0.55 else
+            "  UYARI: sayfa koyu kademede kaliyor, koyu yazi zor okunur. cfg.json'da floresan_isik'i artir ya da toon_yuzde'yi "
+            "dusur (or. [14, 32, 54]) ve yeniden uret."))
+    except Exception as e:
+        log("toon: sayfa denetlenemedi:", e)
+
+
+def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
+    """vurgu_yamalari_ciz'in toon hali (bkz. "toon stili"): yama = sahne, spotun aydinlattigi sert kenarli havuzda yanik cizim."""
+    import numpy as np
+    y_isik = os.path.join(OUT_DIR, "toon_isik.png")          # toon_ciz'in her cagrida yazdigi isik cizimi
+    esik = max(1e-3, float(AYAR['toon_vurgu_esik']))
+    carpan = np.array([float(x) for x in AYAR['toon_vurgu_renk'][:3]], dtype=np.float32)
+    r = int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0))
+    try:
+        for kod, cx in AYS_SEKMELER:
+            t2 = time.time()
+            try:
+                alan = vurgu_alani_px(cx, px_x, px_y)
+                y0, y1 = os.path.join(OUT_DIR, "vurgu_%s_0.png" % kod), os.path.join(OUT_DIR, "vurgu_%s_1.png" % kod)
+                vurgu_ayarla(None)
+                toon_ciz(y0, px_x, px_y, ornek, alan)
+                i0 = _oku(y_isik)
+                vurgu_ayarla(kod)
+                toon_ciz(y1, px_x, px_y, ornek, alan)
+                i1 = _oku(y_isik)
+                k1 = _oku(y1)
+                taban = _kirp(sahne, alan, sahne.shape[0])
+                hh = min(taban.shape[0], k1.shape[0], i0.shape[0], i1.shape[0])
+                ww = min(taban.shape[1], k1.shape[1], i0.shape[1], i1.shape[1])
+                a0, a1 = i0[:hh, :ww, :3].astype(np.float32), i1[:hh, :ww, :3].astype(np.float32)
+                # isik yayanlar isik ciziminde macenta (toon_birlestir): havuzun carpani onlara uygulanmaz
+                m = np.clip((np.minimum(a1[:, :, 0], a1[:, :, 2]) - a1[:, :, 1] - 0.3) / 0.5, 0.0, 1.0)[:, :, None]
+                fark = (_toon_parlaklik(a1, np) - _toon_parlaklik(a0, np))[:, :, None]
+                if r >= 1:
+                    fark = _kutu_bulanik(fark, r, np)        # esikten once: havuzun kenari keskin kalir, benek gider
+                w = np.clip((fark - esik) / 0.01 + 0.5, 0.0, 1.0)
+                yanik = np.clip(k1[:hh, :ww, :3] * (1.0 + (carpan - 1.0) * (1.0 - m)), 0.0, 1.0)
+                renk = taban[:hh, :ww, :3] * (1.0 - w) + yanik * w
+                n = yama_yaz(renk, os.path.join(CIKTI, "vurgu_%s.png" % kod), yumusak=max(8, int(26 * px_y / 1080)))
+                log("vurgu yamasi (toon)", kod, "%.2f MB, %.0f sn, havuz %%%.1f" % (n / 1048576.0, time.time() - t2, 100.0 * float(w.mean())), alan)
+                if float(w.mean()) < 0.002:
+                    log("UYARI toon: %s spotu isik ciziminde fark yaratmadi (yama sahneyle ayni); cfg.json'da vurgu'yu artir ya da "
+                        "toon_vurgu_esik'i dusur" % kod)
+            except Exception:
+                log("HATA vurgu yamasi", kod, "(atlandi)\n" + traceback.format_exc())
+    finally:
+        vurgu_ayarla(None)
+
+
 # ------------------------------------------------------------------ ana
 def ays_yalniz_yerlesim():
     """Render yok: yerlesim.json yalniz sabitlerden. Boy diskteki sahne.png'den (yoksa AYAR)."""
@@ -2144,7 +2291,13 @@ def ays_yalniz_yerlesim():
 def ana():
     global SC, ROOT
     os.makedirs(OUT_DIR, exist_ok=True)
+    if AYS_TOON:
+        AYAR.update(AYAR_TOON)          # toon varsayilanlari (ana_menu_garaj.py) + bu sahnenin ekleri; cfg.json hepsini ezebilir
+        AYAR.update(AYS_AYAR_TOON)
     ays_ayar_oku()
+    if AYS_TOON:
+        AYAR['toz'] = 0.0               # toon: toz hacmi yok (duz renkli cizimde hacim kullanilmaz)
+        TOON_DURUM.clear()
     os.makedirs(CIKTI, exist_ok=True)
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
@@ -2183,6 +2336,11 @@ def ana():
             cd.dof.aperture_fstop = float(AYAR['fstop'])
         except Exception as e:
             log("alan derinligi yok:", e)
+        if AYS_TOON:
+            try:
+                cd.dof.use_dof = False      # toon: her sey keskin ve duz (bulanik kenar ara ton uretir)
+            except Exception:
+                pass
         _MADE['cameras'].append(cd)
         cam_o = bpy.data.objects.new("AyarlarSahne_Cam", cd)
         SC.collection.objects.link(cam_o)
@@ -2257,11 +2415,16 @@ def ana():
                 log("HATA", ad, "(atlandi)\n" + traceback.format_exc())
         atolye_isiklari_kur()
         vurgu_ayarla(None)
+        if AYS_TOON:
+            ays_toon_hazirla()          # isiklar sertlesir, toon malzeme ciftleri kurulur
         log("kuruldu: %d nesne %.1fs" % (len(OBJS), time.time() - t1))
 
         # 1) sahne (opak; spotlar sonuk)
         sahne_yol = os.path.join(CIKTI, "sahne.png")
-        ciz(sahne_yol, px_x, px_y, ornek)
+        if AYS_TOON:
+            toon_ciz(sahne_yol, px_x, px_y, ornek)
+        else:
+            ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0
         log("sahne.png %.1f MB, %.0f sn" % (mb, time.time() - t1) + ("  UYARI: 10 MB'tan buyuk, cfg.json'da boyu kucult" if mb > 10 else ""))
 
@@ -2269,7 +2432,11 @@ def ana():
         t2 = time.time()
         try:
             sahne = _oku(sahne_yol)
-            vurgu_yamalari_ciz(sahne, px_x, px_y, max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek']))))
+            if AYS_TOON:
+                ays_toon_sayfa_denetle(sahne, px_x, px_y)
+                ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek']))))
+            else:
+                vurgu_yamalari_ciz(sahne, px_x, px_y, max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek']))))
         except Exception:
             log("HATA vurgu yamalari (atlandi)\n" + traceback.format_exc())
         log("vurgu yamalari %.0f sn" % (time.time() - t2))
@@ -2281,6 +2448,8 @@ def ana():
         temizle()
         FLORESAN.clear()
         VURGU.clear()
+        if AYS_TOON:
+            TOON_DURUM.clear()
         try:
             if win:
                 win.scene = prev

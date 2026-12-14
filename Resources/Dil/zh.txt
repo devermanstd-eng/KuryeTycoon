@@ -6788,6 +6788,16 @@ KDV	增值税
 Afiyet olsun!	祝您用餐愉快！
 Ana menüde hareketli 3D sahne	主菜单动态 3D 场景
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	关闭或画质为“低”时，主菜单显示静态图片。
+Görünüm	外观
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	卡通：菜单场景以平涂色块和硬朗阴影绘制，文字变为手写体。实验性功能。 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	笔刷效果为场景加上手绘般抖动的边缘和细腻的颗粒。
+Çizim tarzı	画风
+Çizgi film (deneme)	卡通（实验）
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	此版本尚无卡通画面：当前显示经典外观。
+Fırça efekti	笔刷效果
+Fırça şiddeti	笔刷强度
+Hafif	弱
+Güçlü	强
 Hedef	目标
 Vergi No	税号
 Fatura No	发票号

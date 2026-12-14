@@ -45,9 +45,9 @@ namespace KuryeTycoon
 
         /// <summary>Okur ve doğrular; dosya yoksa, okunamazsa ya da tahta / altı sekmeden biri eksikse null (eski, beş sekmeli
         /// yerleşimde Ayarlar cam panelle kurulur: sahne yeniden üretilmeli).</summary>
-        public static AyarlarSahneYerlesim Yukle()
+        public static AyarlarSahneYerlesim Yukle(string onek = AyarlarSahneGorselleri.OrijinalOnek)
         {
-            var ta = Resources.Load<TextAsset>("UI/Ayarlar/yerlesim");
+            var ta = Resources.Load<TextAsset>(onek + "yerlesim");
             if (ta == null) return null;
             AyarlarSahneYerlesim y;
             try { y = JsonUtility.FromJson<AyarlarSahneYerlesim>(ta.text); }
@@ -68,44 +68,110 @@ namespace KuryeTycoon
     /// nesnesine düşen ışığın yamaları (vurgu_&lt;kod&gt;.png) ve yerlesim.json. Unity'de Kurye Tycoon > Blender > Ayarlar sahnesini
     /// üret (Tools/Blender/ayarlar_sahne.py). sahne.png, yerlesim.json ya da stil (Resources/UI/Arayuz/AyarlarSahne.uss) yoksa
     /// Sahne null döner ve Ayarlar eski cam panelle kurulur.
+    /// Toon denemesi: ana menünün toon stili açıkken (<see cref="AnaMenuGaraj.ToonEtkin"/>) görseller Resources/UI/AyarlarToon/
+    /// klasöründen (aynı dosya adları; Kurye Tycoon > Blender > Ayarlar sahnesini üret (toon deneme)); orada sahne.png ya da
+    /// yerlesim.json yoksa orijinal render'a düşer (arayüz yine toon stilinde: <see cref="ToonStil"/>). Stil değişince
+    /// (AnaMenuGaraj.Surum) önbellek bırakılır.
     /// </summary>
     public static class AyarlarSahneGorselleri
     {
+        public const string OrijinalOnek = "UI/Ayarlar/";   // dil:yok
+        const string ToonOnek = "UI/AyarlarToon/";   // dil:yok
+
         /// <summary>Sekme nesnelerinin kodları, ayar bölümlerinin sırasıyla (GameUI.AyarBolumu: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik,
         /// 5 Klavye).</summary>
         public static readonly string[] Kodlar = { "dil", "sehir", "ses", "ekran", "grafik", "klavye" };   // dil:yok (dosya adları)
 
-        static bool arandi;
-        static Texture2D sahne;
-        static StyleSheet stil;
+        static bool arandi, toonRender;
+        static int arananSurum = -1;
+        static string onek = OrijinalOnek;
+        static Texture2D sahne, toonLeke;
+        static StyleSheet stil, toonStil;
         static AyarlarSahneYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> vurgular = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; stil = null; yerlesim = null; vurgular.Clear(); }
+        static void OyunBasi() { Sifirla(); arananSurum = -1; toonLeke = null; }
+
+        static void Sifirla()
+        {
+            arandi = false; toonRender = false; onek = OrijinalOnek;
+            sahne = null; stil = null; toonStil = null; yerlesim = null; vurgular.Clear();
+        }
 
         static void Ara()
         {
+            // stil değişti (orijinal / toon; AnaMenuGaraj.Stil): görseller yeni klasörden yeniden aranır
+            if (arandi && arananSurum != AnaMenuGaraj.Surum) Sifirla();
             if (arandi) return;
             arandi = true;
-            sahne = Resources.Load<Texture2D>("UI/Ayarlar/sahne");
+            arananSurum = AnaMenuGaraj.Surum;
+            if (AnaMenuGaraj.ToonEtkin)
+            {
+                // toon: kendi klasöründe sahne VE geçerli yerleşim varsa oradan; yoksa (henüz üretilmedi) sessizce orijinal render
+                toonStil = Resources.Load<StyleSheet>("UI/Arayuz/AyarlarToon");
+                var ts = Resources.Load<Texture2D>(ToonOnek + "sahne");
+                var ty = ts != null ? AyarlarSahneYerlesim.Yukle(ToonOnek) : null;
+                if (ts != null && ty != null) { sahne = ts; yerlesim = ty; onek = ToonOnek; toonRender = true; }
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "sahne");
             if (sahne == null) return;   // henüz render edilmedi: sessizce eski görünüm
             stil = Resources.Load<StyleSheet>("UI/Arayuz/AyarlarSahne");
             if (stil == null) { Debug.LogWarning("Kurye Tycoon · ayarlar sahnesi stili bulunamadı: Resources/UI/Arayuz/AyarlarSahne.uss"); sahne = null; return; }   // dil:yok
-            yerlesim = AyarlarSahneYerlesim.Yukle();
+            if (yerlesim == null) yerlesim = AyarlarSahneYerlesim.Yukle();
             if (yerlesim == null) { Debug.LogWarning("Kurye Tycoon · ayarlar sahnesi yerleşimi yok ya da eksik: Resources/UI/Ayarlar/yerlesim.json"); sahne = null; }   // dil:yok
         }
 
         public static Texture2D Sahne { get { Ara(); return sahne; } }
         public static StyleSheet Stil { get { Ara(); return stil; } }
         public static AyarlarSahneYerlesim Yerlesim { get { Ara(); return yerlesim; } }
+        /// <summary>Görsellerin Resources ön eki: toon render gösteriliyorsa UI/AyarlarToon/, yoksa UI/Ayarlar/.</summary>
+        public static string Onek { get { Ara(); return onek; } }
+        /// <summary>Şu an toon render gösteriliyor (toon stili açık ve Resources/UI/AyarlarToon/ üretilmiş).</summary>
+        public static bool ToonRender { get { Ara(); return toonRender; } }
+        /// <summary>Toon arayüz stili (Resources/UI/Arayuz/AyarlarToon.uss); toon stili kapalıysa ya da dosya yoksa null: ekran
+        /// orijinal görünümüyle kurulur. Render üretilmemiş olsa da (orijinal render'a düşülür) arayüz toon stilinde kalır.</summary>
+        public static StyleSheet ToonStil { get { Ara(); return AnaMenuGaraj.ToonEtkin ? toonStil : null; } }
 
-        /// <summary>Resources/UI/Ayarlar/vurgu_&lt;kod&gt;.png (yoksa null: o nesnede ışık yaması gösterilmez, sekme yine çalışır).</summary>
+        /// <summary>Toon'da canlı katmanların lekesi (UiAyarlarCanli.cs): yumuşak pus yerine iki kademeli, sert kenarlı beyaz
+        /// daire (içte tam, dışta yarı saydam halka; rengi koddan boyanır). Bir kez üretilir.</summary>
+        public static Texture2D ToonLeke
+        {
+            get
+            {
+                if (toonLeke != null) return toonLeke;
+                const int n = 128;
+                toonLeke = new Texture2D(n, n, TextureFormat.RGBA32, false)
+                {
+                    name = "Ayarlar_toon_leke",   // dil:yok
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear,
+                    hideFlags = HideFlags.DontSave,
+                };
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                        float r = Mathf.Sqrt(dx * dx + dy * dy);
+                        // kenarlar bir piksel yumuşak (tırtık olmasın), kademe düz
+                        float ic = Mathf.Clamp01((0.56f - r) * n * 0.5f), dis = Mathf.Clamp01((0.92f - r) * n * 0.5f);
+                        px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Max(ic, 0.45f * dis)));
+                    }
+                toonLeke.SetPixels32(px);
+                toonLeke.Apply(false, true);
+                return toonLeke;
+            }
+        }
+
+        /// <summary>Resources/UI/Ayarlar/ (toon render'da UI/AyarlarToon/) vurgu_&lt;kod&gt;.png (yoksa null: o nesnede ışık yaması gösterilmez, sekme yine çalışır).</summary>
         public static Texture2D Vurgu(string kod)
         {
             if (string.IsNullOrEmpty(kod)) return null;
+            Ara();
             if (vurgular.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Ayarlar/vurgu_" + kod);
+            // toon render'da yama da o klasörden; orada yoksa yama gösterilmez (orijinal yama toon sahnenin üstüne konmaz)
+            t = Resources.Load<Texture2D>(onek + "vurgu_" + kod);
             vurgular[kod] = t;
             return t;
         }
@@ -135,6 +201,10 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement aysKok, aysTuval;
+        /// <summary>Toon denemesi: render'ın (sahne + ışık yamaları) kendi öğesi; fırça filtresi yalnız buna takılır (defter
+        /// sayfasının yazıları, etiket düğmeleri ve canlı katmanlar tuvalin öbür çocukları: net kalır). Orijinal stilde null.</summary>
+        VisualElement aysResim;
+        bool aysToon;
         Label aysAciklama;
         AyarlarSahneYerlesim aysYer;
         Texture2D aysDoku;
@@ -149,7 +219,9 @@ namespace KuryeTycoon
         /// </summary>
         bool AysKur(VisualElement root)
         {
-            aysKok = aysTuval = null;
+            if (aysResim != null) FircaFiltre.Kaldir(aysResim);
+            aysKok = aysTuval = aysResim = null;
+            aysToon = false;
             aysAciklama = null;
             aysYer = null;
             aysDoku = null;
@@ -167,17 +239,24 @@ namespace KuryeTycoon
             if (amStil != null) kok.styleSheets.Add(amStil);
             kok.styleSheets.Add(stil);
             aysKok = kok;
+            // Toon denemesi (AnaMenuGaraj.ToonEtkin): düz renkli / el yazılı arayüz (AyarlarToon.uss, kökte "toon" sınıfı)
+            var toonStil = AyarlarSahneGorselleri.ToonStil;
+            aysToon = toonStil != null;
+            if (aysToon) { kok.styleSheets.Add(toonStil); kok.AddToClassList("toon"); }
 
             // Sahne ve ışık yamaları (yer ve boy AysOlcekle'den; yamalar, defter sayfası ve etiketler tuvalin içinde yüzdeyle)
             aysTuval = U.Gecirgen(kok, "ays-tuval");
-            aysTuval.style.backgroundImage = new StyleBackground(doku);
+            // toon: render ayrı bir öğede (fırça filtresi yalnız ona); orijinalde eskisi gibi tuvalin kendi zemini
+            var resimKap = aysTuval;
+            if (aysToon) resimKap = aysResim = U.Gecirgen(aysTuval, "ays-resim");
+            resimKap.style.backgroundImage = new StyleBackground(doku);
             for (int i = 0; i < AmAyarBolumSayisi; i++)
             {
                 var k = new AysSekmeEl { s = yer.Sekme(i), bolum = i };
                 var vd = AyarlarSahneGorselleri.Vurgu(k.s.kod);
                 if (vd != null && AyarlarSahneYerlesim.Gecerli(k.s.vurgu))
                 {
-                    k.vurgu = U.Gecirgen(aysTuval, "ays-vurgu");
+                    k.vurgu = U.Gecirgen(resimKap, "ays-vurgu");
                     k.vurgu.style.backgroundImage = new StyleBackground(vd);
                     KsYuzdeYer(k.vurgu, k.s.vurgu.x0, k.s.vurgu.y0, k.s.vurgu.x1, k.s.vurgu.y1);
                 }
@@ -229,8 +308,26 @@ namespace KuryeTycoon
             kok.RegisterCallback<GeometryChangedEvent>(_ => AysOlcekle());
             kok.schedule.Execute(AysVurguYaz).Every(50);
             AysVurguYaz();
+            if (aysToon)
+            {
+                AmToonYaziUygula(kok);
+                kok.schedule.Execute(AysToonCanlandir).Every(33);
+            }
             amAyar = kok;
             return true;
+        }
+
+        int aysToonSayac;
+
+        /// <summary>Toon denemesi, ~33 ms'de bir (yalnız Ayarlar açıkken iş yapar): render'a fırça filtresi (FircaFiltre kendi içinde
+        /// 6/sn kaynatır; kapalıysa söker) ve sonradan kurulan yazıların (Yazici içeriği sekme değişince yeniden yazılır) el
+        /// yazısına çevrilmesi (~4/sn).</summary>
+        void AysToonCanlandir()
+        {
+            if (aysKok == null || !aysToon) return;
+            if (anaEkran != AnaEkran.Ayarlar) { FircaFiltre.Kaldir(aysResim); return; }
+            FircaFiltre.Uygula(aysResim, Time.unscaledTime);
+            if (aysToonSayac++ % 8 == 0) AmToonYaziUygula(aysKok);
         }
 
         /// <summary>Sekme seçimi (etiket düğmesi ya da nesnenin kendisi): eski cam paneldeki sekme düğmesiyle aynı iş.</summary>
@@ -239,6 +336,7 @@ namespace KuryeTycoon
             amAyarBolum = Mathf.Clamp(bolum, 0, AmAyarBolumSayisi - 1);
             if (amAyarKaydir != null) amAyarKaydir.scrollOffset = Vector2.zero;
             AysVurguYaz();
+            aysToonSayac = 6;   // toon: yeni bölümün yazıları bir iki adım sonra (Yazici yazdıktan sonra) el yazısına çevrilsin
         }
 
         /// <summary>Fare nesnenin, etiketinin ya da ayracının üstünde: ışık yaması yarı parlak, etiket ve ayraç üstüne gelinmiş gibi.</summary>
@@ -261,7 +359,7 @@ namespace KuryeTycoon
                 k.ayrac?.EnableInClassList("secili", sec);
                 // seçili etiket turuncu zeminde koyu yazı (genel gs-dg kuralı yazıyı açık bırakıyordu; satır içi stil USS'i ezer)
                 if (k.etiket != null)
-                    k.etiket.style.color = sec ? new StyleColor(new Color32(46, 24, 10, 255)) : new StyleColor(StyleKeyword.Null);
+                    k.etiket.style.color = sec ? new StyleColor(aysToon ? new Color32(36, 26, 58, 255) : new Color32(46, 24, 10, 255)) : new StyleColor(StyleKeyword.Null);
             }
         }
 
