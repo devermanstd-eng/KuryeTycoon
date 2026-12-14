@@ -40,7 +40,7 @@ namespace KuryeTycoon
         // tonu daha düşük (üst üste binmesin); kenar kaydırma ve gren aynı
         static readonly float[] GeceToon = { 0.08f, 0.12f, 0.16f };
         // toon'da kenar dişleri daha ince ve gren daha az: düz render netliğini korusun ("titriyor, net değil")
-        static readonly float[] GucToon = { 1.2f, 2f, 3f };
+        static readonly float[] GucToon = { 1f, 1.5f, 2.2f };   // ayrıntı kaybolmasın (küçük yazılar, etiketler)
         static readonly float[] GrenToon = { 0.015f, 0.025f, 0.035f };
 
         /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
