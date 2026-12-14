@@ -17,6 +17,11 @@ namespace KuryeTycoon
     [Serializable]
     public class AmgKatman { public string kod; public int renk; public float x0, y0, x1, y1; }
 
+    /// <summary>Toon garaj: bir ışık varyantının şirket katmanları bölgesindeki renk oranı (varyant / taban). Katmanlar tabandan
+    /// kesildiği için gece yamasının üstünde gündüz parlaklığında kalırdı; boyama rengi bu oranla çarpılır (eski dosyada yok: 1).</summary>
+    [Serializable]
+    public class AmgIsikTon { public string kod; public float r = 1f, g = 1f, b = 1f; }
+
     /// <summary>Güneş hüzmesi: alanı (x0..y1), ekseni (ax, ay → bx, by; kepenk aralığından zemine) ve yarı eni (resim genişliğinin oranı).</summary>
     [Serializable]
     public class AmgHuzme { public float x0, y0, x1, y1, ax, ay, bx, by, genislik; }
@@ -106,6 +111,8 @@ namespace KuryeTycoon
         public AmgEkran[] ekranlar;
         /// <summary>Küçük ışıkların odadaki yeri (akü, şarj aleti, güç istasyonu, çoklu priz, sayaç; UiAnaMenuCanli.cs); eski dosyada yok (boş: eski yerler).</summary>
         public AmgIsikNokta[] isiklar;
+        /// <summary>Toon: ışık varyantı başına katman renk oranı (AmgIsikTon); orijinal render'da yok.</summary>
+        public AmgIsikTon[] isikTon;
 
         public static AnaMenuGarajYerlesim Yukle()
         {
@@ -813,7 +820,8 @@ namespace KuryeTycoon
             amgSonIkinci = ikinci;
             amgSonArma = arma;
             AmgSirketBoya(amgKatmanEl, amgKatmanRenk, amgArmalar, amgYazilar, amgYer?.tabela, amgTabLogo, amgTabHarfler, ana, ikinci, arma);
-            AmgMontYaziBoya(amgYazilar, amgAltYazilar, ana);   // montun göğsündeki yazılar beyaz baskı (UiAnaMenuTakvim.cs)
+            AmgMontYaziBoya(amgYazilar, amgAltYazilar, ana);
+            amgKatTonYazildi = false;   // toon: varyant tonu yeni renge yeniden uygulanır (AmgKatmanTonGuncelle)   // montun göğsündeki yazılar beyaz baskı (UiAnaMenuTakvim.cs)
         }
 
         /// <summary>
@@ -1056,6 +1064,39 @@ namespace KuryeTycoon
         }
 
         /// <summary>Varyantın yaması (yoksa null). Öğe ilk istendiğinde kurulur (doku yalnız gerekince yüklenir).</summary>
+        Vector3 amgKatTon = Vector3.one;
+        bool amgKatTonYazildi;
+
+        /// <summary>
+        /// Toon garaj: şirket rengine boyanan katmanlar tabandan kesildiği için ışık yamalarının üstünde çizilir; gece yamasının
+        /// üstünde gündüz parlaklığında kalmasınlar diye boyama rengi, görünen yamaların (yerleşimdeki isikTon) oranıyla çarpılır.
+        /// Yamalar alttan üste, saydamlıklarına göre karışır. Orijinal render'da isikTon yok: hiçbir şey yapmaz.
+        /// </summary>
+        void AmgKatmanTonGuncelle()
+        {
+            var tonlar = amgYer?.isikTon;
+            if (tonlar == null || tonlar.Length == 0 || amgIsikKap == null || !amgBoyandi) return;
+            Vector3 t = Vector3.one;
+            for (int i = 0; i < amgIsikKap.childCount; i++)
+            {
+                var el = amgIsikKap[i];
+                if (!amgIsikSev.TryGetValue(el, out var op) || op <= 0f) continue;
+                string kod = null;
+                foreach (var kv in amgIsikEl) if (kv.Value == el) { kod = kv.Key; break; }
+                if (kod == null) continue;
+                foreach (var it in tonlar)
+                    if (it != null && it.kod == kod) { t = Vector3.Lerp(t, new Vector3(it.r, it.g, it.b), Mathf.Clamp01(op)); break; }
+            }
+            if (amgKatTonYazildi && (t - amgKatTon).sqrMagnitude < 1e-6f) return;
+            amgKatTon = t;
+            amgKatTonYazildi = true;
+            for (int i = 0; i < amgKatmanEl.Count; i++)
+            {
+                var c = KsTon(amgKatmanRenk[i] == 1 ? amgSonIkinci : amgSonAna);
+                amgKatmanEl[i].style.unityBackgroundImageTintColor = new Color(c.r * t.x, c.g * t.y, c.b * t.z, c.a);
+            }
+        }
+
         VisualElement AmgIsikEl(string kod)
         {
             if (string.IsNullOrEmpty(kod) || amgIsikKap == null || amgYer == null || amgYer.isik == null || !amgYer.isik.Gecerli) return null;
@@ -1166,6 +1207,7 @@ namespace KuryeTycoon
             // dışarıdan gelen ışık sabit durmaz: üstteki yamanın saydamlığı oynar (altında yalnız iç lambalı taban var), böylece
             // zemindeki ışık izi, kapı çevresi ve duvarlara vuran ışık birlikte kısılıp açılır (geçen bulut, neon, fırtına)
             if (amgIsikOn != null && amgIsikSev.TryGetValue(amgIsikOn, out var ons)) amgIsikOn.style.opacity = ons * AmgIsikNefes(simdi);
+            AmgKatmanTonGuncelle();   // toon: şirket katmanları da gece / akşam tonuna iner
             // kapı parıltısı ve toz varyanta ve havaya göre (yumuşak geçiş)
             var g = amgGorunum;
             amgKapiRenk = Color.Lerp(amgKapiRenk, amgKapiRenkHedef, Mathf.Clamp01(dt * 1.2f));
