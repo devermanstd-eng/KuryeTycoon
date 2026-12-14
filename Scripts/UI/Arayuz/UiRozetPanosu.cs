@@ -84,10 +84,42 @@ namespace KuryeTycoon
         public RkNokta etiketBoy, levhaKapak, levhaCekmece;
         public RkNokta[] rozetler, nesneler;
 
-        static RozetKutusuYerlesim yuklu;
+        static RozetKutusuYerlesim yuklu, yukluToon;
+        static bool toonArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void YerlesimSifirla() => yuklu = null;
+        static void YerlesimSifirla() { yuklu = null; yukluToon = null; toonArandi = false; }
+
+        /// <summary>Toon denemesi: toon render'ın yanına yazılan kopya (Resources/UI/RozetKutusuToon/yerlesim.json; betik orijinali
+        /// kopyalar, yalnız tema alanı ayrı). Yoksa ya da okunamazsa orijinal yerleşim.</summary>
+        public static RozetKutusuYerlesim Al(bool toon)
+        {
+            if (!toon) return Al();
+            if (!toonArandi)
+            {
+                toonArandi = true;
+                var ta = Resources.Load<TextAsset>("UI/RozetKutusuToon/yerlesim");
+                if (ta != null)
+                {
+                    try
+                    {
+                        var y = JsonUtility.FromJson<RozetKutusuYerlesim>(ta.text);
+                        var v = Al();
+                        // toon kopya eksik / bozuksa orijinale düş (yarım yerleşimle kurma)
+                        if (y != null && y.genislik > 0 && y.yukseklik > 0 && !Bos(y.kutu) && !Bos(y.tepsi) && !Bos(y.cekmece) && y.sahne != null &&
+                            y.sahne.genislik > 0 && y.sahne.yukseklik > 0 && y.sahne.y1 > y.sahne.y0 && y.rozetBoy > 0f && y.nesneBoy > 0f && y.etiketBoy != null &&
+                            y.etiketBoy.w > 0f && y.levhaKapak != null && y.levhaKapak.w > 0f && y.levhaCekmece != null && y.levhaCekmece.w > 0f &&
+                            y.rozetler != null && y.nesneler != null)
+                        {
+                            y.varsayilan = v.varsayilan;
+                            yukluToon = y;
+                        }
+                    }
+                    catch (Exception ex) { Debug.LogWarning("Rozet kutusu: toon yerlesim.json okunamadı, orijinal yerleşim: " + ex.Message); }
+                }
+            }
+            return yukluToon ?? Al();
+        }
 
         public static RozetKutusuYerlesim Al()
         {
@@ -228,11 +260,22 @@ namespace KuryeTycoon
         static bool rkEksikYazildi;
         static RkYazilar rkYaziTablo;
         static bool rkYaziArandi;
+        // toon denemesi (AnaMenuGaraj.ToonEtkin): ayrı klasördeki render'lar, RozetToon.uss, el yazısı, fırça filtresi
+        const string RkKlasor = "UI/RozetKutusu/", RkToonKlasor = "UI/RozetKutusuToon/";   // dil:yok
+        static StyleSheet rkToonStil;
+        static bool rkToonStilArandi, rkToonYaziArandi;
+        static RkYazilar rkToonYaziTablo;
+        static Texture2D rkToonDaire, rkToonIsin, rkToonTutam;
+        /// <summary>Sahnenin render tuvali (fırça filtresi buna takılır; yazı ve düğmelere değil).</summary>
+        VisualElement rkSahneEl;
+        /// <summary>Pano en son toon görünümüyle mi kuruldu (odakta yakınlaşma yok, canlı katmanlar düz).</summary>
+        bool rkToonKurulu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void RkDokuSifirla()
         {
             rkDokular.Clear(); rkEksikYazildi = false; rkParilti = null; rkYumusak = null; rkTutam = null; rkYaziTablo = null; rkYaziArandi = false;
+            rkToonStil = null; rkToonStilArandi = false; rkToonYaziArandi = false; rkToonYaziTablo = null; rkToonDaire = null; rkToonIsin = null; rkToonTutam = null;
             rkKenar = null; rkBulanikKaynak = null; rkCamYansima = null;
             if (rkBulanikRT != null) { rkBulanikRT.Release(); rkBulanikRT = null; }
         }
@@ -304,6 +347,12 @@ namespace KuryeTycoon
                 panoImza = "";
             }
             U.Goster(panoPerde, panoAcik);
+            // toon denemesi: sahnenin tuvaline fırça filtresi (kendi içinde 6/sn kaynar; toon değilse ya da pano kapalıysa sökülür)
+            if (rkSahneEl != null)
+            {
+                if (panoAcik && rkToonKurulu) FircaFiltre.Uygula(rkSahneEl, Time.unscaledTime);
+                else FircaFiltre.Kaldir(rkSahneEl);
+            }
             if (!panoAcik && rkOdakKod != null) RkOdakSifirla();   // u214: pano kapandı (Esc, Geri, kurulum): odak da kapanır
             if (rkCanliIs != null && rkCanliDurdu == panoAcik)   // u210: buhar yalnız pano açıkken döner
             {
@@ -333,6 +382,7 @@ namespace KuryeTycoon
             foreach (var s in Marka.Veri.seviye) sb.Append(s);
             sb.Append('|').Append(ColorUtility.ToHtmlStringRGB(UITheme.Accent));   // şirket rengi kurulumda değişebilir
             sb.Append('|').Append((int)Dil.Aktif).Append('|').Append(companyName);   // u199: masadaki yazılar (dil, faturadaki alıcı)
+            sb.Append('|').Append(RkToon ? 't' : 'o').Append(AnaMenuGaraj.Surum);   // toon denemesi: stil değişince pano yeniden kurulur
             var sirket = RkSirket();   // yaka kartı: şirketin renkleri, arması, adı
             sb.Append('|').Append(ColorUtility.ToHtmlStringRGB(sirket.ana)).Append(ColorUtility.ToHtmlStringRGB(sirket.ikincil))
               .Append(ColorUtility.ToHtmlStringRGB(sirket.simgeRenk)).Append(sirket.simge).Append('.').Append(sirket.desen).Append('|').Append(sirket.ad);
@@ -348,12 +398,22 @@ namespace KuryeTycoon
             rkOdakIs = null;
             rkOdak = null;
             rkKayitlar.Clear();
+            FircaFiltre.Kaldir(rkSahneEl);
+            rkSahneEl = null;
             panoPerde.Clear();
             if (rkStil == null) rkStil = Resources.Load<StyleSheet>("UI/Arayuz/RozetKutusu");
             if (rkStil != null && !panoPerde.styleSheets.Contains(rkStil)) panoPerde.styleSheets.Add(rkStil);
+            // toon denemesi: düz kart / düğme (RozetToon.uss, RozetKutusu.uss'ten SONRA eklenir), görseller RozetKutusuToon'dan
+            bool toon = RkToon;
+            var toonStil = toon ? RkToonStil() : null;
+            if (toonStil != null && !panoPerde.styleSheets.Contains(toonStil)) panoPerde.styleSheets.Add(toonStil);
+            rkToonKurulu = toon;
+            panoPerde.EnableInClassList("rk-toon", toon && toonStil != null);
+            panoPerde.EnableInClassList("rk-duz", toon && toonStil != null);
+            panoPerde.EnableInClassList("rk-ustun", toon && toonStil != null);   // rk-duz / rk-ustun: yalnız USS özgüllüğü için
             var v = Tecrube.Veri;
             var m = Marka.Veri;
-            var yer = RozetKutusuYerlesim.Al();
+            var yer = RozetKutusuYerlesim.Al(toon);
             float kg = RkGenislik, ky2 = RkGenislik * yer.yukseklik / yer.genislik;
 
             // u190b: sahne.png varsa pano karanlık bir odada, masanın üstündeki kutu: sahne tüm alanı kaplar (cover), kutunun
@@ -375,6 +435,7 @@ namespace KuryeTycoon
                 rkSahneKok = U.Gecirgen(panoPerde, "rk-sahne-kok");
                 sahneEl = U.Gecirgen(rkSahneKok, "rk-sahne");
                 sahneEl.style.backgroundImage = new StyleBackground(sahneDoku);
+                rkSahneEl = sahneEl;
                 yazilarEl = RkYazilariKur(rkSahneKok);   // u199: telefon, fatura ve fişteki yazılar oyunun diliyle (sahnenin hemen üstünde)
                 canliEl = RkCanliKur(rkSahneKok, yer.sahne, out canliGen);   // u210: kahvenin buharı, telefondaki grafiğin nabzı
                 rkKutu = U.Gecirgen(rkSahneKok, "rk-kutu");
@@ -562,6 +623,7 @@ namespace KuryeTycoon
                 if (rkOdakKapaniyor || !rkKayitlar.ContainsKey(rkOdakKod)) RkOdakSifirla();
                 else RkOdakAc(rkOdakKod, false);
             }
+            RkToonYaziUygula(panoPerde, true);
         }
 
         static void PanoSatir(VisualElement ust, string ad, string deger)
@@ -687,7 +749,8 @@ namespace KuryeTycoon
             kat.style.width = gen;
             kat.style.height = yuk;
             kat.style.visibility = Visibility.Hidden;   // ilk ölçekten önce görünmesin
-            var doku = new StyleBackground(RkTutam());
+            bool toon = rkToonKurulu;
+            var doku = new StyleBackground(toon ? RkToonTutam() : RkTutam());   // toon: sert kenarlı, düz buhar
 
             // kahve: üstünde ince buhar kıvrımları (yüzeydeki parıltı kalktı: sahte duruyordu; parlaklık render'da)
             var kahve = RkCanliNokta(tablo, "kahve", 0.12807f, 0.73393f, 0.03481f);   // dil:yok
@@ -725,13 +788,13 @@ namespace KuryeTycoon
                 if (kare != null) kare.style.backgroundColor = UITheme.Accent;
             }
 
-            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, nabiz, kr, kilit)).Every(16);
+            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, nabiz, kr, kilit, toon)).Every(16);
             rkCanliDurdu = false;
             return kat;
         }
 
         /// <summary>Canlı katmanın bir karesi (RkCanliKur'un zamanlayıcısından). kr: kahvenin yarıçapı (katmanın tasarım px'i).</summary>
-        static void RkCanliKare(VisualElement[] buhar, VisualElement nabiz, float kr, RkKilitEl kilit = null)
+        static void RkCanliKare(VisualElement[] buhar, VisualElement nabiz, float kr, RkKilitEl kilit = null, bool toon = false)
         {
             RkKilitYaz(kilit);   // telefonun saati (dakika değişince)
             float t = Time.unscaledTime;
@@ -747,6 +810,7 @@ namespace KuryeTycoon
                 float dy = y0 - kr * (0.05f + 1.20f * p);
                 float gir = Mathf.Clamp01(p / 0.25f);
                 float a = gir * gir * (3f - 2f * gir) * Mathf.Pow(1f - p, 1.8f) * 0.20f;
+                if (toon) a = a > 0.07f ? 0.50f : a > 0.02f ? 0.28f : 0f;   // toon: yumuşak sönüm yerine iki düz kademe
                 var b = buhar[i];
                 b.style.translate = new Translate(new Length(dx), new Length(dy));
                 b.style.scale = new Scale(new Vector3(0.7f + 0.9f * p, 0.8f + 0.5f * p, 1f));
@@ -845,7 +909,7 @@ namespace KuryeTycoon
             ic.style.borderBottomRightRadius = kose;
 
             // duvar kâğıdı: şirket renginde iki yumuşak ışıma (altta büyük, sağ üstte küçük)
-            var leke = new StyleBackground(RkYumusak());
+            var leke = new StyleBackground(rkToonKurulu ? RkToonDaire() : RkYumusak());   // toon: yumuşak ışıma yerine düz daireler
             Color renk = RkSirket().ana;
             foreach (var (x, y, w, h, a) in new[] { (-0.45f, 0.42f, 1.9f, 0.85f, 0.62f), (0.25f, -0.22f, 1.1f, 0.6f, 0.38f) })
             {
@@ -1017,6 +1081,25 @@ namespace KuryeTycoon
         /// <summary>Resources/UI/RozetKutusu/yazilar.json (yoksa null, sessizce: yazısı render'da olan eski sahne).</summary>
         static RkYazilar RkYaziTablosu()
         {
+            if (RkToonSahne)
+            {
+                // toon sahne: yazıların, ekranların ve katmanların yeri de onunla birlikte yazılan dosyadan (yoksa orijinali)
+                if (!rkToonYaziArandi)
+                {
+                    rkToonYaziArandi = true;
+                    var tt = Resources.Load<TextAsset>(RkToonKlasor + "yazilar");   // dil:yok
+                    if (tt != null)
+                    {
+                        try
+                        {
+                            var t = JsonUtility.FromJson<RkYazilar>(tt.text);
+                            if (t != null && t.yazilar != null && t.genislik > 0 && t.yukseklik > 0) rkToonYaziTablo = t;
+                        }
+                        catch (Exception ex) { Debug.LogWarning("Rozet kutusu: toon yazilar.json okunamadı, orijinali kullanılıyor: " + ex.Message); }
+                    }
+                }
+                if (rkToonYaziTablo != null) return rkToonYaziTablo;
+            }
             if (rkYaziArandi) return rkYaziTablo;
             rkYaziArandi = true;
             var ta = Resources.Load<TextAsset>("UI/RozetKutusu/yazilar");
@@ -1154,7 +1237,7 @@ namespace KuryeTycoon
             foreach (var k in tablo.katmanlar)
             {
                 if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
-                var doku = RkDoku(k.kod, true);
+                var doku = RkKlasorDoku(RkToonSahne ? RkToonKlasor : RkKlasor, k.kod);   // sahneyle aynı klasörden (sahneden kesilmiş pikseller)
                 if (doku == null) continue;
                 var el = U.Gecirgen(kat, "rk-katman");
                 el.style.left = k.x0 * gen;
@@ -1257,11 +1340,134 @@ namespace KuryeTycoon
         /// <summary>Resources/UI/RozetKutusu/sahne.png (yoksa null, sessizce: eski görünüm).</summary>
         static Texture2D RkSahneDoku()
         {
-            const string ad = "@sahne";
-            if (rkDokular.TryGetValue(ad, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/RozetKutusu/sahne");
-            rkDokular[ad] = t;
+            if (RkToon)
+            {
+                var toon = RkKlasorDoku(RkToonKlasor, "sahne");   // dil:yok
+                if (toon != null) return toon;
+            }
+            return RkKlasorDoku(RkKlasor, "sahne");   // dil:yok
+        }
+
+        /// <summary>Verilen Resources klasöründeki resim (önbellekli; yoksa null, sessizce).</summary>
+        static Texture2D RkKlasorDoku(string klasor, string ad)
+        {
+            string anahtar = klasor + ad;
+            if (rkDokular.TryGetValue(anahtar, out var t)) return t;
+            t = Resources.Load<Texture2D>(anahtar);
+            rkDokular[anahtar] = t;
             return t;
+        }
+
+        // ------------------------------------------------------------------ toon denemesi
+
+        /// <summary>Toon görünüm seçili (tek anahtar: AnaMenuGaraj.ToonEtkin; Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render).</summary>
+        static bool RkToon => AnaMenuGaraj.ToonEtkin;
+
+        /// <summary>Sahne takımı (sahne.png, yazilar.json, kimlik katmanları) toon klasöründen mi: toon seçili VE toon sahne.png var.
+        /// Takım bölünmez: katmanlar sahneden kesildiği, yazıların yeri sahneyle birlikte yazıldığı için hep aynı klasörden gelir.</summary>
+        static bool RkToonSahne => RkToon && RkKlasorDoku(RkToonKlasor, "sahne") != null;   // dil:yok
+
+        /// <summary>Resources/UI/Arayuz/RozetToon.uss (yoksa null: toon render'lar yine gösterilir, arayüz orijinal görünümde kalır).</summary>
+        static StyleSheet RkToonStil()
+        {
+            if (rkToonStilArandi) return rkToonStil;
+            rkToonStilArandi = true;
+            rkToonStil = Resources.Load<StyleSheet>("UI/Arayuz/RozetToon");
+            if (rkToonStil == null) Debug.LogWarning("Rozet kutusu: toon stili bulunamadı (Resources/UI/Arayuz/RozetToon.uss); arayüz orijinal görünümde.");
+            return rkToonStil;
+        }
+
+        /// <summary>
+        /// Toon görünümde yazılar el yazısı (Comic Relief; ana menüdeki AmToonYaziUygula ile aynı kural): kalın yazılar (Inter SemiBold
+        /// satır içi) Comic Relief Bold'a, diğerleri Regular'a. Dilde bu harfler yoksa (Japonca, Çince, Korece, Arapça) dokunulmaz.
+        /// Masadaki basılı kâğıtların yazıları (fatura, fiş, yaka kartı: "rk-yz") Inter kalır: baskı yazısı, yerleri ve enleri
+        /// Blender'dan milimetrik gelir. kokuAyarla: kökün kendi yazı tipi de ayarlanır (toon değilse temizlenir).
+        /// </summary>
+        void RkToonYaziUygula(VisualElement kok, bool kokuAyarla)
+        {
+            if (kok == null) return;
+            var normal = rkToonKurulu && panoPerde != null && panoPerde.ClassListContains("rk-toon") ? AnaMenuGorselleri.ToonYazi : null;
+            if (normal == null)
+            {
+                if (kokuAyarla) kok.style.unityFontDefinition = StyleKeyword.Null;
+                return;
+            }
+            var kalin = AnaMenuGorselleri.ToonYaziKalin;
+            var interKalin = UITheme.UIFontBold;
+            var inter = UITheme.UIFont;
+            if (kokuAyarla) kok.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(normal));
+            kok.Query<TextElement>().ForEach(t =>
+            {
+                var f = t.style.unityFontDefinition.value.font;
+                if (t.ClassListContains("rk-yz"))
+                {
+                    // basılı yazı: kökten el yazısını miras almasın
+                    if (f == null && inter != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(inter));
+                    return;
+                }
+                if (f == null || f == normal || f == kalin) return;   // miras alıyor ya da zaten el yazısı
+                t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(interKalin != null && f == interKalin ? kalin : normal));
+            });
+        }
+
+        static Texture2D RkBeyazDoku(string ad, int w, int h, Func<float, float, float> alfa)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = ad, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave
+            };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(alfa((x + 0.5f) / w, (y + 0.5f) / h)) * 255f));
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            return t;
+        }
+
+        /// <summary>Toon: sert kenarlı düz beyaz daire (koddan, bir kez; rengi tint ile): puanı yeten rozetin arkasındaki leke ve
+        /// kilit ekranının duvar kâğıdı (yumuşak ışımaların yerine).</summary>
+        static Texture2D RkToonDaire()
+        {
+            if (rkToonDaire != null) return rkToonDaire;
+            const int n = 128;
+            return rkToonDaire = RkBeyazDoku("RozetKutusuToonDaire", n, n, (u, v) =>
+            {
+                float dx = u * 2f - 1f, dy = v * 2f - 1f;
+                return (0.97f - Mathf.Sqrt(dx * dx + dy * dy)) * n * 0.25f;   // ~2 px kenar yumuşatma
+            });
+        }
+
+        /// <summary>Toon: odaktaki nesnenin arkasında dönen, sert kenarlı ışın demeti (koddan, bir kez): on iki dilim, biri dolu
+        /// biri yarı saydam; dışı daire. Rengi USS'ten (tint).</summary>
+        static Texture2D RkToonIsin()
+        {
+            if (rkToonIsin != null) return rkToonIsin;
+            const int n = 256;
+            return rkToonIsin = RkBeyazDoku("RozetKutusuToonIsin", n, n, (u, v) =>
+            {
+                float dx = u * 2f - 1f, dy = v * 2f - 1f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float dis = Mathf.Clamp01((0.97f - r) * n * 0.25f);
+                float aci = Mathf.Atan2(dy, dx) / (2f * Mathf.PI) * 12f;          // 12 çift dilim
+                float dilim = Mathf.Abs(Mathf.Repeat(aci, 1f) - 0.5f) * 2f;        // 0 dilimin ortası, 1 sınırı
+                float kenar = Mathf.Clamp01((0.5f - dilim) * r * n * 0.13f + 0.5f); // sınırda ~2 px yumuşatma (yarıçapla orantılı)
+                float ic = Mathf.Clamp01((0.30f - r) * n * 0.25f);                 // ortada dolu daire
+                return dis * Mathf.Max(ic, Mathf.Lerp(0.42f, 1f, kenar));
+            });
+        }
+
+        /// <summary>Toon: buhar kıvrımı (RkTutam ile aynı biçim) ama sert kenarlı, düz beyaz.</summary>
+        static Texture2D RkToonTutam()
+        {
+            if (rkToonTutam != null) return rkToonTutam;
+            const int w = 32, h = 96;
+            return rkToonTutam = RkBeyazDoku("RozetKutusuToonBuhar", w, h, (u, v) =>
+            {
+                float merkez = 0.5f + 0.16f * Mathf.Sin(v * 5.5f);
+                float en = Mathf.Lerp(0.20f, 0.07f, v) * 0.62f * Mathf.Sqrt(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)));   // iki uçta sivrilir
+                return (en - Mathf.Abs(u - merkez)) * w * 0.9f;
+            });
         }
 
         /// <summary>Kutunun içinde (cx, cy) merkezli, g x y boyunda mutlak yerleşim (tasarım px).</summary>
@@ -1279,6 +1485,12 @@ namespace KuryeTycoon
         static Texture2D RkDoku(string ad, bool sessiz = false)
         {
             if (string.IsNullOrEmpty(ad)) return null;
+            if (RkToon)
+            {
+                // toon denemesi: önce toon klasörü (aynı dosya adı); o resim henüz üretilmediyse orijinali
+                var toon = RkKlasorDoku(RkToonKlasor, ad);
+                if (toon != null) return toon;
+            }
             if (rkDokular.TryGetValue(ad, out var t)) return t;
             t = Resources.Load<Texture2D>("UI/RozetKutusu/" + ad);
             if (t == null && !sessiz && !rkEksikYazildi)
@@ -1352,7 +1564,7 @@ namespace KuryeTycoon
             yuva.AddToClassList(sahip ? "renkli" : "kilitli");
             if (k.alinir) yuva.AddToClassList("alinir");
             if (k.alindi) yuva.AddToClassList("alindi");
-            if (k.alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(RkParilti());
+            if (k.alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(rkToonKurulu ? RkToonDaire() : RkParilti());
             var pin = U.Gecirgen(yuva, "rk-pin");
             var tex = RkDoku(k.doku);
             if (tex != null) pin.style.backgroundImage = new StyleBackground(tex);
@@ -1408,7 +1620,7 @@ namespace KuryeTycoon
             U.Gecirgen(rkOdakPerde, "rk-odak-kenar").style.backgroundImage = new StyleBackground(RkKenar());
             rkOdakPerde.RegisterCallback<ClickEvent>(e => { if (e.button == 0) RkOdakKapat(); });
             rkOdakIsik = U.Gecirgen(rkOdak, "rk-odak-isik");
-            rkOdakIsik.style.backgroundImage = new StyleBackground(RkParilti());
+            rkOdakIsik.style.backgroundImage = new StyleBackground(rkToonKurulu ? RkToonIsin() : RkParilti());   // toon: düz ışın demeti
             rkOdakNesne = U.El(rkOdak, "rk-odak-nesne");   // tıklama perdeye geçmesin (nesneye tıklamak kapatmaz)
             rkOdakYuzer = U.Gecirgen(rkOdakNesne, "rk-odak-yuzer");
             rkOdakResim = U.Gecirgen(rkOdakYuzer, "rk-odak-resim");
@@ -1453,8 +1665,10 @@ namespace KuryeTycoon
             Vector2 a = panoPerde.WorldToLocal(wb.min), b = panoPerde.WorldToLocal(wb.max);
             if (yakin && rkSahneKok != null)
             {
-                a = rkZoomMerkez + (a - rkZoomMerkez) / RkOdakYakinlik;
-                b = rkZoomMerkez + (b - rkZoomMerkez) / RkOdakYakinlik;
+                // toon: odakta yakınlaşma yok (RozetToon.uss; fırça filtresinin altında yeniden örnekleme resmi titretir)
+                float yakinlik = rkToonKurulu && panoPerde.ClassListContains("rk-toon") ? 1f : RkOdakYakinlik;
+                a = rkZoomMerkez + (a - rkZoomMerkez) / yakinlik;
+                b = rkZoomMerkez + (b - rkZoomMerkez) / yakinlik;
             }
             return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
         }
@@ -1499,6 +1713,8 @@ namespace KuryeTycoon
             RkOdakYerlesim();
             var buyuk = RkDoku(k.doku + "_buyuk", true) ?? RkDoku(k.doku);
             var parlak = RkDoku(k.doku + "_parlak", true);
+            // toon büyük resmin üstüne orijinal (gerçekçi) parlama karesi binmesin: parlak kare de toon klasöründen, yoksa hiç
+            if (RkToon && RkKlasorDoku(RkToonKlasor, k.doku + "_buyuk") != null) parlak = RkKlasorDoku(RkToonKlasor, k.doku + "_parlak");   // dil:yok
             rkOdakResim.style.backgroundImage = buyuk != null ? new StyleBackground(buyuk) : new StyleBackground(StyleKeyword.None);
             rkOdakParlak.style.backgroundImage = parlak != null ? new StyleBackground(parlak) : new StyleBackground(StyleKeyword.None);
             U.Goster(rkOdakParlak, parlak != null);
@@ -1583,6 +1799,12 @@ namespace KuryeTycoon
             rkOdakYuzer.style.scale = new Scale(new Vector3(kabar, kabar, 1f));
             float dalga = 0.5f + 0.5f * Mathf.Sin(t * 0.95f - 1.2f);
             rkOdakParlak.style.opacity = dalga * dalga * (3f - 2f * dalga) * 0.95f;
+            if (rkToonKurulu)
+            {
+                // toon: parlama dört düz adımda gelip gider; arkadaki ışın demeti yavaşça döner
+                rkOdakParlak.style.opacity = Mathf.Round(dalga * dalga * (3f - 2f * dalga) * 3f) / 3f;
+                rkOdakIsik.style.rotate = new Rotate(new Angle(t * 9f, AngleUnit.Degree));
+            }
             float gor = rkOdakKapaniyor ? Mathf.Clamp01(1f - (Time.unscaledTime - rkOdakKapanis) / 0.3f) : Mathf.Clamp01(t / 0.4f);
             float isik = 0.55f + 0.12f * Mathf.Sin(t * 1.6f) + (p < 1f ? 0.45f * (1f - p) : 0f);
             rkOdakIsik.style.opacity = isik * gor;
@@ -1626,6 +1848,7 @@ namespace KuryeTycoon
                 al.SetEnabled(k.alinir);
             }
             MasaDugme(dugmeler, Dil.L("Kapat (Esc)"), null, RkOdakKapat, "rk-odak-kapat");
+            RkToonYaziUygula(rkOdakPanel, false);   // toon: kart her dolduğunda el yazısı
         }
 
         /// <summary>Odaktaki "Al" / "Yükselt": eski tıkla-al mantığı (Tecrube.RozetAl / PerkAl). İmza değişir, pano yeniden

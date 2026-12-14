@@ -1,0 +1,192 @@
+/* Toon rozet panosu (deneme): toon seçiliyken (AnaMenuGaraj.ToonEtkin) UiRozetPanosu.cs panoya "rk-toon" + "rk-duz" + "rk-ustun" sınıflarını
+   ve bu dosyayı ekler (RozetKutusu.uss'ten sonra). Görseller Resources/UI/RozetKutusuToon'dan (rozet_kutusu.py, KURYE_ROZET_STIL=toon).
+   Tarz ana menünün toon denemesiyle aynı (AnaMenuToon.uss): düz renkler, geçişsiz / gölgesiz yüzeyler, koyu lacivert paneller,
+   kalın lavanta kenar, beyaz el yazısı (Comic Relief; kodda), taksi sarısı vurgu, düğmelerde düz koyu alt kenar. Yarı saydam
+   koyu ceviz paneller, pirinç ince çizgiler, yumuşak parıltılar ve yazı gölgeleri kalkar. Yalnız RozetKutusu.uss / Kurye.uss'in
+   "rk-" ve "pano-" kurallarını ezer ("rk-duz" ve "rk-ustun" yalnız özgüllük için: sahne ve tema kurallarını geçer); orijinal görünümde bu sınıflar yoktur. */
+
+.pano-perde.rk-toon.rk-duz.rk-ustun {
+    background-color: rgb(30, 28, 66);
+    --yazi: rgb(244, 244, 255);
+    --soluk: rgb(184, 184, 232);
+    --etiket: rgb(200, 200, 246);
+}
+
+/* ---- üst şerit: başlık paneli, geri, puan hapı */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-kutu {
+    padding: 5px 16px 7px 14px;
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik { color: rgb(255, 255, 255); font-size: 24px; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-alt { color: rgb(214, 214, 248); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap {
+    width: 304px;
+    height: 48px;
+    justify-content: center;
+    border-radius: 12px;
+    border-width: 3px;
+    border-bottom-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-yazi { color: rgb(252, 206, 96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-alt { color: rgb(214, 214, 248); }
+
+/* ---- düğmeler: düz çivit, kalın koyu alt kenar (gölge değil, düz şerit); üstüne gelince açılır */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg {
+    border-radius: 12px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(18, 16, 44);
+    background-color: rgb(66, 62, 128);
+    background-image: none;
+    color: rgb(255, 255, 255);
+    opacity: 1;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:hover {
+    background-color: rgb(88, 84, 160);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(18, 16, 44);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg .masa-dg-yazi { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg .masa-dg-alt { color: rgb(200, 200, 246); }
+/* vurgu düğmesi: zemini koddan (şirket rengi, satır içi); alt kenarı aynı rengin koyusu (yarı saydam siyah şerit) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.vurgu { border-bottom-color: rgba(10, 8, 30, 0.42); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.vurgu:hover { border-bottom-color: rgba(10, 8, 30, 0.42); }
+/* devre dışı: düz, soluk; alt kenar zeminle aynı renk (yükseklik oynamaz) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled {
+    opacity: 1;
+    background-color: rgb(44, 42, 88);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(44, 42, 88);
+    border-bottom-width: 4px;
+    padding-bottom: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(150, 150, 204); opacity: 1; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled .masa-dg-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(132, 132, 190); opacity: 1; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike {
+    background-color: rgb(226, 86, 70);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(128, 34, 40);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike:hover { background-color: rgb(240, 108, 90); border-bottom-color: rgb(128, 34, 40); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike .masa-dg-yazi { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike .masa-dg-alt { color: rgb(255, 222, 214); }
+
+/* ---- "Nasıl çalışır?" kartı */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi {
+    align-self: flex-start;
+    border-radius: 12px;
+    border-width: 3px;
+    border-bottom-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+    background-image: none;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .yazi { color: rgb(226, 226, 250); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-bilgi-baslik { color: rgb(252, 206, 96); font-size: 19px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-ad { color: rgb(184, 184, 232); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-deger { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .masa-ayrac { height: 2px; background-color: rgba(150, 150, 222, 0.45); }
+
+/* ---- kutunun üstündeki parçalar: fiyat hapı, levhalar, seviye pip'leri (tema ne olursa olsun düz lacivert / sarı) */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket-ic {
+    border-radius: 6px;
+    border-width: 0;
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket-yazi { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket.tamam .rk-etiket-yazi { color: rgb(150, 236, 140); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(184, 184, 232); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-levha-kapak .rk-levha-yazi { color: rgb(36, 26, 58); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-levha-sayi { color: rgb(86, 56, 40); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-levha-cekmece .rk-levha-yazi {
+    color: rgb(255, 255, 255);
+    border-radius: 6px;
+    border-width: 0;
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-pip,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-pip {
+    border-width: 2px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-pip.dolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-pip.dolu { background-color: rgb(252, 206, 96); border-color: rgb(150, 92, 28); }
+
+/* alınmamış rozet / geliştirme: kahverengi siluet yerine düz lacivert-lavanta siluet (toon gölge tonu); puanı yetince açılır */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(92, 92, 160, 0.95); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(136, 136, 204); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(176, 172, 232); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(240, 236, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(120, 120, 190, 0.96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(164, 164, 226); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(196, 192, 240); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(244, 240, 255); }
+/* puanı yeten: arkasında nabız gibi büyüyüp küçülen DÜZ sarı daire (dokusu koddan: sert kenarlı) */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-parilti {
+    left: -12%;
+    top: -12%;
+    right: -12%;
+    bottom: -12%;
+    -unity-background-image-tint-color: rgb(252, 206, 96);
+    opacity: 0.55;
+    scale: 0.9 0.9;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu.nabiz .rk-parilti { opacity: 0.8; scale: 1.06 1.06; }
+
+/* ---- bilgi kutusu (üstüne gelince) */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu {
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-ad { color: rgb(255, 255, 255); font-size: 18px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(184, 184, 232); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki { color: rgb(226, 226, 250); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu-cizgi { height: 2px; background-color: rgba(150, 150, 222, 0.45); }
+
+/* ---- masadaki canlı katman: buhar düz lavanta-beyaz; kilit ekranında yazı gölgesi ve cam yansıması yok */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-buhar { -unity-background-image-tint-color: rgb(236, 236, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-canli .rk-kilit-saat,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-canli .rk-kilit-tarih { text-shadow: 0 0 0 rgba(0, 0, 0, 0); letter-spacing: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kilit-cam { display: none; }
+
+/* ---- odak görünümü: bulanık kopya, kenar gölgesi ve yakınlaşma yok; düz lacivert perde, arkada dönen sarı ışın demeti */
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-odak-acik .rk-sahne-kok { scale: 1 1; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-bulanik,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-odak-acik .rk-odak-bulanik { opacity: 0; display: none; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-kenar,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak.acik .rk-odak-kenar { opacity: 0; display: none; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-perde { background-color: rgba(18, 16, 44, 0); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak.acik .rk-odak-perde { background-color: rgba(18, 16, 44, 0.78); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-isik { -unity-background-image-tint-color: rgba(252, 206, 96, 0.5); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-nesne.kilitli .rk-odak-resim { -unity-background-image-tint-color: rgb(206, 206, 244); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-panel {
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(30, 28, 66);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-tur { color: rgb(252, 206, 96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-ad { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-alt { color: rgb(184, 184, 232); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-cizgi { height: 2px; background-color: rgba(150, 150, 222, 0.45); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-etki { color: rgb(236, 236, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-bedel-yazi { color: rgb(252, 206, 96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-odak-elinde { color: rgb(184, 184, 232); }
+
+/* ---- kutu.png yoksa düz şekiller (yedek): toon paleti */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-y-ahsap { background-color: rgb(122, 72, 52); border-color: rgb(36, 26, 58); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-y-kadife { background-color: rgb(206, 52, 70); border-color: rgb(110, 30, 70); }
