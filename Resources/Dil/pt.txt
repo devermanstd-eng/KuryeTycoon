@@ -4883,6 +4883,7 @@ Kırılgan pasta	Bolo frágil
 Ünlü müşteri	Cliente famoso
 Altın sipariş	Pedido de ouro
 Yeni sipariş türü: {0}	Novo tipo de pedido: {0}
+Yeni sipariş	Novo pedido
 Ek ücret	Taxa extra
 Güzel	Ótimo
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	O cliente está com pressa: prazo prometido 30% menor e, em troca, taxa de entrega 70% maior. Se atrasar, você reembolsa a taxa extra.
@@ -6800,6 +6801,7 @@ Montu salla	Balançar a jaqueta
 Lambayı aç / kapat	Ligar / desligar a luminária
 Dizüstünü aç / kapat	Ativar / suspender o notebook
 Saati kur	Dar corda no relógio
+Çantayı aç / kapat	Abrir / fechar a bolsa
 Tahmini varış	Chegada prevista
 Müşteri	Cliente
 {0} dk	{0} min
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	COR DO ÍCONE
 SİMGE	ÍCONE
 DESEN	PADRÃO
 Yeni şirket bu yuvaya kaydedilir.	A nova empresa é guardada neste espaço.
+Henüz kapanmış gün yok	Nenhum dia fechado ainda
+Son {0} gün · günlük net kâr	Últimos {0} dias · lucro líquido diário
 Işığı yak	Acender a luz
 Işığı kapat	Apagar a luz
 Faturayı cuma öde!	Pagar a conta na sexta!

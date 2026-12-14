@@ -101,7 +101,8 @@ namespace KuryeTycoon
         public string[] isikVaryantlar;
         /// <summary>Sahnenin kamerası (eski dosyada yok: varsayılan).</summary>
         public AmgKamera kamera;
-        /// <summary>Arayüzün canlı / çevirili yazdığı bölgeler (güç istasyonunun LCD'si, sayaç, tahta başlıkları; UiAnaMenuEsya.cs); eski dosyada yok (boş).</summary>
+        /// <summary>Arayüzün canlı / çevirili yazdığı bölgeler (güç istasyonunun LCD'si, sayaç, tahta başlıkları; UiAnaMenuEsya.cs) ve
+        /// kepenk aralığındaki cam ("cam") ile masadaki telefonun ekranı ("telefon"; UiAnaMenuDetay.cs); eski dosyada yok (boş).</summary>
         public AmgEkran[] ekranlar;
         /// <summary>Küçük ışıkların odadaki yeri (akü, şarj aleti, güç istasyonu, çoklu priz, sayaç; UiAnaMenuCanli.cs); eski dosyada yok (boş: eski yerler).</summary>
         public AmgIsikNokta[] isiklar;
@@ -416,6 +417,7 @@ namespace KuryeTycoon
             };
 
             AmcKur();   // odanın tamamındaki canlılık (UiAnaMenuCanli.cs); tozun üstünde
+            AmdKur();   // camda yağmur / kar, telefon bildirimi, geçen arabanın farları (UiAnaMenuDetay.cs)
             amgRastgele = new System.Random();
             float simdi = Time.unscaledTime;
             amgYanmaBas = simdi + 0.5f;   // menü açılınca floresan kırpışarak yanar
@@ -447,6 +449,7 @@ namespace KuryeTycoon
             AmgTakvimYerles(amgTakvim, dg, dy);
             AmeYerles(ameDurum, dg, dy);
             AmcYerles();
+            AmdYerles();
         }
 
         // ------------------------------------------------------------------ duvar saati (ibreleri arayüz çizer; durumsuz: yükleme perdesi de kullanır)
@@ -885,6 +888,7 @@ namespace KuryeTycoon
             amgSonCanlandir = 0f;
             OrtamSesleri.AnaMenuHava(0f, 0f);
             AmcSifirla();
+            AmdSifirla();
             AmeSifirla();
         }
 
@@ -1141,6 +1145,7 @@ namespace KuryeTycoon
             AmgDisYaz(simdi, n, esinti, simsek);
             AmgYagmurYaz(simdi, guclu);
             AmcCanlandir(simdi, dt, esinti, simsek);   // odanın tamamı: pus, içeri savrulanlar, damlalar, şimşek, iç hayat (UiAnaMenuCanli.cs)
+            AmdCanlandir(simdi, dt);   // cam, telefon, farlar (UiAnaMenuDetay.cs)
         }
 
         /// <summary>Kepenk aralığının içi: pus, şimşek, kar taneleri, rüzgârda savrulan yaprak ve kâğıtlar.</summary>

@@ -132,8 +132,20 @@ namespace KuryeTycoon
     {
         /// <summary>Kurulum ekranı 3D sahneyle kuruldu (form parçaları renkleri USS'ten alır, satır içi boyamaz).</summary>
         bool ksAktif;
-        VisualElement ksKok, ksTuval, ksTabela, ksTabelaLogo, ksTabelaArma;
-        Label ksTabelaAd;
+        VisualElement ksKok, ksTuval, ksTabela, ksTabelaLogo, ksTabelaArma, ksTabelaAdKap;
+        /// <summary>
+        /// Tabeladaki adın bir harfi (ayrı etiket). dogum: yerine oturmaya başladığı an (toplu yazımda harfler sırayla gecikir);
+        /// olum &gt;= 0: silindi, kalkarak soluyor; oturdu: doğuş canlandırması bitti (stili artık yazılmaz).
+        /// </summary>
+        class KsHarf { public Label el; public string c; public float dogum, olum = -1f; public bool oturdu; }
+        /// <summary>Tabeladaki adın yaşayan harfleri (soldan sağa) ve kalkmakta olanlar.</summary>
+        readonly List<KsHarf> ksHarfler = new List<KsHarf>();
+        readonly List<KsHarf> ksOlenHarfler = new List<KsHarf>();
+        float ksTabelaYaziBoy = 12f;
+        Color ksTabelaYaziRenk = Color.white;
+        /// <summary>Harfin yerine oturma ve kalkma süresi (sn); en çok bu kadar kalkan harf aynı anda çizilir (hızlı silmede birikmesin).</summary>
+        const float KsHarfDogumSn = 0.26f, KsHarfOlumSn = 0.2f;
+        const int KsHarfEnCokOlen = 14;
         readonly List<VisualElement> ksKatmanEl = new List<VisualElement>();
         readonly List<int> ksKatmanRenk = new List<int>();
         Texture2D ksDoku;
@@ -206,8 +218,10 @@ namespace KuryeTycoon
             ksTabelaLogo = U.Gecirgen(ksTabela, "ks-tabela-logo");
             ksTabelaArma = UiArma.Kur(ksTabelaLogo, "ks-tabela-arma");
             ksTabelaArma.pickingMode = PickingMode.Ignore;
-            ksTabelaAd = U.Kalin(ksTabela, "", "ks-tabela-ad");
-            ksTabelaAd.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; tabelada tek satır
+            // ad harf harf (KsTabelaAdYaz): yazarken her harf yerine oturur, silinen kalkar; arma (logo) canlandırılmaz
+            ksTabelaAdKap = U.Gecirgen(ksTabela, "ks-tabela-ad-kap");
+            ksHarfler.Clear();
+            ksOlenHarfler.Clear();
             // şirket adı kumaşa basılı (çanta, mont): armaların altında çizilsin diye önce
             ksYazilar.Clear();
             ksAltYazilar.Clear();
@@ -474,8 +488,131 @@ namespace KuryeTycoon
             ksTabelaLogo.style.borderBottomWidth = cerceve;
             ksTabelaArma.style.width = logo - 2f * cerceve;    // arma çerçevenin içini doldurur (boy satır içi: armanın kendi USS'ini ezer)
             ksTabelaArma.style.height = logo - 2f * cerceve;
-            ksTabelaAd.style.fontSize = yazi;
-            ksTabelaAd.style.marginLeft = ara;
+            ksTabelaYaziBoy = yazi;
+            ksTabelaAdKap.style.marginLeft = ara;
+            foreach (var h in ksHarfler) KsHarfBoy(h);
+            foreach (var h in ksOlenHarfler) KsHarfBoy(h);
+        }
+
+        /// <summary>Harfin yazı boyu (boşluk: bölünmez boşluk + en az en, etiket sıfır enli ölçülmesin).</summary>
+        void KsHarfBoy(KsHarf h)
+        {
+            h.el.style.fontSize = ksTabelaYaziBoy;
+            if (h.c == " ") h.el.style.minWidth = ksTabelaYaziBoy * 0.28f;
+        }
+
+        /// <summary>
+        /// Adı tabelada harf harf dizilecek parçalara böler: her parça bir "yazı öğesi" (vekil çiftler ve birleşen işaretler
+        /// bölünmez). Harfleri birbirine bağlanan ya da sağdan sola yazılan yazılarda (Arapça, İbranice, Hint yazıları, Tayca…)
+        /// ad tek parça kalır: harf harf bölmek biçimlendirmeyi bozar (o zaman ad bütün olarak yerine oturur).
+        /// </summary>
+        static List<string> KsHarflereBol(string ad)
+        {
+            var liste = new List<string>();
+            if (string.IsNullOrEmpty(ad)) return liste;
+            foreach (char c in ad)
+                if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0x0900 && c <= 0x0EFF) || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF))
+                {
+                    liste.Add(ad);
+                    return liste;
+                }
+            var e = System.Globalization.StringInfo.GetTextElementEnumerator(ad);
+            while (e.MoveNext()) liste.Add(e.GetTextElement());
+            return liste;
+        }
+
+        /// <summary>
+        /// Tabeladaki adı yeniler (ad değişince): eskiyle ortak baş ve son yerinde kalır; aradaki eski harfler kalkar (yerinde,
+        /// akıştan çıkarak: solar ve yükselir), yeni harfler yukarıdan düşüp yerine oturur. Her harfin kendi zamanı var: hızlı
+        /// yazarken önceki harf oturmasını beklemeden sıradaki başlar. Birden çok harf birden gelince (ekran açılışı, yapıştırma)
+        /// sırayla, kısa gecikmeyle düşerler.
+        /// </summary>
+        void KsTabelaAdYaz(string ad)
+        {
+            if (ksTabelaAdKap == null) return;
+            var yeni = KsHarflereBol(ad);
+            int eski = ksHarfler.Count, bas = 0, son = 0;
+            while (bas < eski && bas < yeni.Count && ksHarfler[bas].c == yeni[bas]) bas++;
+            while (son < eski - bas && son < yeni.Count - bas && ksHarfler[eski - 1 - son].c == yeni[yeni.Count - 1 - son]) son++;
+            float simdi = Time.unscaledTime;
+            for (int i = eski - son - 1; i >= bas; i--)
+            {
+                var h = ksHarfler[i];
+                ksHarfler.RemoveAt(i);
+                var r = h.el.layout;
+                // yeri henüz hesaplanmamış (aynı karede yazılıp silinmiş) ya da hiç görünmemiş harf doğrudan kalkar
+                if (float.IsNaN(r.x) || float.IsNaN(r.y) || r.width <= 0f || simdi < h.dogum) { h.el.RemoveFromHierarchy(); continue; }
+                h.el.style.position = Position.Absolute;
+                h.el.style.left = r.x;
+                h.el.style.top = r.y;
+                h.olum = simdi;
+                ksOlenHarfler.Add(h);
+            }
+            while (ksOlenHarfler.Count > KsHarfEnCokOlen)
+            {
+                ksOlenHarfler[0].el.RemoveFromHierarchy();
+                ksOlenHarfler.RemoveAt(0);
+            }
+            int adet = yeni.Count - son - bas;
+            float kademe = adet > 1 ? Mathf.Min(0.03f, 0.36f / adet) : 0f;
+            for (int k = 0; k < adet; k++)
+            {
+                string c = yeni[bas + k];
+                var h = new KsHarf { c = c, dogum = simdi + k * kademe };
+                h.el = U.Kalin(ksTabelaAdKap, c == " " ? "\u00A0" : c, "ks-tabela-ad", "ks-tabela-harf");
+                h.el.pickingMode = PickingMode.Ignore;
+                h.el.enableRichText = false;                   // "<" gibi harfler etiket sanılmasın
+                h.el.style.whiteSpace = WhiteSpace.NoWrap;     // ".yazi" (Kurye.uss) satır kırar
+                h.el.style.color = ksTabelaYaziRenk;
+                h.el.style.opacity = 0f;
+                KsHarfBoy(h);
+                if (bas + k < ksHarfler.Count) h.el.PlaceBehind(ksHarfler[bas + k].el);   // akışta sıradaki yaşayan harfin önüne
+                ksHarfler.Insert(bas + k, h);
+            }
+        }
+
+        /// <summary>
+        /// Her kare: oturmakta olan harfler (yukarıdan düşer, büyükten küçülür, hafifçe aşıp yerine oturur) ve kalkanlar (yükselir,
+        /// solar; bitince kaldırılır). Oturmuş harflere dokunulmaz.
+        /// </summary>
+        void KsHarfYaz()
+        {
+            float simdi = Time.unscaledTime, boy = ksTabelaYaziBoy;
+            foreach (var h in ksHarfler)
+            {
+                if (h.oturdu) continue;
+                float t = (simdi - h.dogum) / KsHarfDogumSn;
+                if (t < 0f) continue;                          // sırası gelmedi (görünmez bekler)
+                if (t >= 1f)
+                {
+                    h.oturdu = true;
+                    h.el.style.translate = new Translate(0f, 0f);
+                    h.el.style.scale = new Scale(Vector3.one);
+                    h.el.style.opacity = 1f;
+                    continue;
+                }
+                float g = t - 1f;
+                float y = 1f + 2.70158f * g * g * g + 1.70158f * g * g;      // geri tepmeli yavaşlama: hedefi biraz aşar, oturur
+                float s = 1f + 0.38f * (1f - Mathf.Clamp01(y));
+                h.el.style.translate = new Translate(0f, -(1f - y) * boy * 0.55f);
+                h.el.style.scale = new Scale(new Vector3(s, s, 1f));
+                h.el.style.opacity = Mathf.Clamp01(t * 3.5f);
+            }
+            for (int i = ksOlenHarfler.Count - 1; i >= 0; i--)
+            {
+                var h = ksOlenHarfler[i];
+                float t = (simdi - h.olum) / KsHarfOlumSn;
+                if (t >= 1f)
+                {
+                    h.el.RemoveFromHierarchy();
+                    ksOlenHarfler.RemoveAt(i);
+                    continue;
+                }
+                float s = 1f + 0.12f * t;
+                h.el.style.translate = new Translate(0f, -t * t * boy * 0.5f);
+                h.el.style.scale = new Scale(new Vector3(s, s, 1f));
+                h.el.style.opacity = (1f - t) * (1f - t);
+            }
         }
 
         /// <summary>Katmanı boyayan renk: şirket rengi, tam siyahta bile gölge / parlama biraz seçilsin diye tabanı hafif kaldırılmış.</summary>
@@ -495,7 +632,9 @@ namespace KuryeTycoon
                     ksKatmanEl[i].style.unityBackgroundImageTintColor = KsTon(ksKatmanRenk[i] == 1 ? secondary : primary);
                 // Tabela yazısı boyanmış (ışık almış) levhanın üstünde: düz arayüz rengi biraz kısılır, sahneye otursun
                 Color yazi = U.A(Color.Lerp(secondary, Color.black, 0.10f), 0.96f);
-                ksTabelaAd.style.color = yazi;
+                ksTabelaYaziRenk = yazi;
+                foreach (var h in ksHarfler) h.el.style.color = yazi;
+                foreach (var h in ksOlenHarfler) h.el.style.color = yazi;
                 ksTabelaLogo.style.borderLeftColor = yazi;
                 ksTabelaLogo.style.borderRightColor = yazi;
                 ksTabelaLogo.style.borderTopColor = yazi;
@@ -526,10 +665,11 @@ namespace KuryeTycoon
             if (ad != ksSonAd)
             {
                 ksSonAd = ad;
-                U.Metin(ksTabelaAd, ad);
+                KsTabelaAdYaz(ad);
                 KsTabelaBoy();
                 KsYaziMetin(ksYazilar, ad);
             }
+            KsHarfYaz();   // tabeladaki harfler: yerine oturanlar ve kalkanlar
             KeYaz();   // etkileşim kareleri (UiKurulumEtkilesim.cs)
         }
 
@@ -537,8 +677,9 @@ namespace KuryeTycoon
         void KsSifirla()
         {
             ksAktif = false;
-            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = null;
-            ksTabelaAd = null;
+            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = null;
+            ksHarfler.Clear();
+            ksOlenHarfler.Clear();
             ksKatmanEl.Clear();
             ksKatmanRenk.Clear();
             ksArmalar.Clear();

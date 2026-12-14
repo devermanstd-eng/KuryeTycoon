@@ -4883,6 +4883,7 @@ Kırılgan pasta	Torta fragile
 Ünlü müşteri	Cliente famoso
 Altın sipariş	Ordine d'oro
 Yeni sipariş türü: {0}	Nuovo tipo di ordine: {0}
+Yeni sipariş	Nuovo ordine
 Ek ücret	Supplemento
 Güzel	Ottimo
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Il cliente ha fretta: tempo promesso più corto del 30%, in cambio tariffa di consegna più alta del 70%. Se arrivi in ritardo rimborsi il supplemento.
@@ -6800,6 +6801,7 @@ Montu salla	Fai oscillare la giacca
 Lambayı aç / kapat	Accendi / spegni la lampada
 Dizüstünü aç / kapat	Riattiva / sospendi il portatile
 Saati kur	Carica l'orologio
+Çantayı aç / kapat	Apri / chiudi la borsa
 Tahmini varış	Arrivo stimato
 Müşteri	Cliente
 {0} dk	{0} min
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	COLORE DELL'ICONA
 SİMGE	ICONA
 DESEN	MOTIVO
 Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.
+Henüz kapanmış gün yok	Nessun giorno chiuso finora
+Son {0} gün · günlük net kâr	Ultimi {0} giorni · utile netto giornaliero
 Işığı yak	Accendi la luce
 Işığı kapat	Spegni la luce
 Faturayı cuma öde!	Pagare la bolletta venerdì!

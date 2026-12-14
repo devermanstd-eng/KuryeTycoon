@@ -4883,6 +4883,7 @@ Kırılgan pasta	Хрупкий торт
 Ünlü müşteri	Знаменитость
 Altın sipariş	Золотой заказ
 Yeni sipariş türü: {0}	Новый тип заказа: {0}
+Yeni sipariş	Новый заказ
 Ek ücret	Доплата
 Güzel	Отлично
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Клиент торопится: обещанное время на 30% меньше, зато плата за доставку на 70% выше. Опоздаете — вернёте доплату.
@@ -6800,6 +6801,7 @@ Montu salla	Качнуть куртку
 Lambayı aç / kapat	Включить / выключить лампу
 Dizüstünü aç / kapat	Разбудить / усыпить ноутбук
 Saati kur	Завести часы
+Çantayı aç / kapat	Открыть / закрыть сумку
 Tahmini varış	Ожидаемое прибытие
 Müşteri	Клиент
 {0} dk	{0} мин
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	ЦВЕТ ЗНАЧКА
 SİMGE	ЗНАЧОК
 DESEN	УЗОР
 Yeni şirket bu yuvaya kaydedilir.	Новая компания сохраняется в этот слот.
+Henüz kapanmış gün yok	Пока нет завершённых дней
+Son {0} gün · günlük net kâr	Последние {0} дн. · чистая прибыль за день
 Işığı yak	Включить свет
 Işığı kapat	Выключить свет
 Faturayı cuma öde!	Оплатить счёт в пятницу!

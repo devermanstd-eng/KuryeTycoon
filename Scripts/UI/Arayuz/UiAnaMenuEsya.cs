@@ -34,8 +34,8 @@ namespace KuryeTycoon
     /// <summary>
     /// Ana menü garajının sol-arka köşesindeki eşyaların canlı / çevirili yazıları (ayrıntı turu 2). Render'da bu yerler BOŞ
     /// çizilir (Tools/Blender/ana_menu_garaj.py); arayüz üstüne yazar:
-    ///  • Güç istasyonunun LCD'si: şarj yüzdesi (gerçek saatle ağır ağır dolar), beş hücreli doluluk çubuğu (sıradaki hücre
-    ///    yanıp söner: şarj oluyor) ve giriş gücü (W).
+    ///  • Güç istasyonunun LCD'si: şarj yüzdesi (oturum boyunca gerçek zamanla ağır ağır dolar: AnaMenuDetay, UiAnaMenuDetay.cs),
+    ///    beş hücreli doluluk çubuğu (sıradaki hücre yanıp söner: şarj oluyor; %100'de hepsi sabit) ve giriş gücü (W; dolunca 0).
     ///  • Sigorta panosundaki sayaç: kWh (gerçek saatle ilerler; ~40 sn'de bir son hane artar). Darbe ışığı UiAnaMenuCanli.cs'te.
     ///  • Beyaz tahtadaki iki başlık (oyunun diliyle; tahtanın geri kalanı dilsiz işaretler: saat, kutucuk, rota).
     /// Her bölge resimde bir paralelkenar: çizim sabit tasarım boyunda bir kutuya yapılır, kutu bölgeye oturtulur (KsEgikYerles;
@@ -182,21 +182,20 @@ namespace KuryeTycoon
             AmeDegerYaz(d, simdi);
         }
 
-        /// <summary>LCD ve sayacın değerleri gerçek saatten (durum tutulmaz: menü her açılışta kaldığı yerden sürer).</summary>
+        /// <summary>LCD'nin değerleri oturumun şarj durumundan (AnaMenuDetay), sayacınki gerçek saatten (menü her açılışta kaldığı yerden sürer).</summary>
         static void AmeDegerYaz(AmeDurum d, float simdi)
         {
             var an = DateTime.Now;
             if (d.lcd != null)
             {
-                // her saat başı %18'den başlar, ~55 dakikada dolar, saatin sonuna kadar %100'de bekler
-                float f = (an.Minute * 60 + an.Second) / 3600f;
-                int yuzde = Mathf.Clamp(18 + Mathf.FloorToInt(90f * f), 0, 100);
+                // şarj oturum boyunca gerçek zamanla ağır ağır dolar (AnaMenuDetay; UiAnaMenuDetay.cs): birkaç dakikada %1
+                int yuzde = Mathf.Clamp(Mathf.FloorToInt(AnaMenuDetay.SarjYuzde), 0, 100);
                 if (yuzde != d.yuzde)
                 {
                     d.yuzde = yuzde;
                     U.Metin(d.lcd.yazi, "%" + yuzde);
                 }
-                // hücreler: dolu olanlar yanık, sıradaki 0,6 sn aralıkla yanıp söner
+                // hücreler: dolu olanlar yanık, sıradaki 0,6 sn aralıkla yanıp söner; %100'de hepsi sabit yanar (şarj bitti)
                 int dolu = yuzde / 20, durum = dolu * 2 + (yuzde < 100 && Mathf.Repeat(simdi, 1.2f) < 0.6f ? 1 : 0);
                 if (durum != d.hucre)
                 {
@@ -204,7 +203,8 @@ namespace KuryeTycoon
                     for (int i = 0; i < d.lcd.hucre.Length; i++)
                         d.lcd.hucre[i].style.backgroundColor = i < dolu || (i == dolu && (durum & 1) == 1) ? AmeLcdRenk : AmeLcdSonuk;
                 }
-                int watt = yuzde >= 100 ? 0 : 92 + Mathf.RoundToInt(6f * Mathf.PerlinNoise(simdi * 0.15f, 3.1f));
+                // giriş gücü: dolmaya yakın düşer, dolunca birkaç saniyede 0 W
+                int watt = AnaMenuDetay.SarjWatt(simdi);
                 if (watt != d.watt)
                 {
                     d.watt = watt;

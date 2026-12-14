@@ -37,7 +37,8 @@ namespace KuryeTycoon
     /// Alt tuvalde durur (karartmanın altında): ışık kapalıyken sahneyle birlikte kararır. 40–100 sn'de bir geçer (ekran
     /// açıldıktan 25–55 sn sonra ilki). Örtme yaması (fare_on.png) henüz üretilmemişse eski kısa yolu koşar (açık zeminin iki
     /// ucu arasında; uçlarda saydamlaşarak). fare.png hiç yoksa eski basit gölge çizilir (UiAlbumCanli.cs > OdcFareYaz).
-    /// Düşük grafik kalitesinde fare yok.
+    /// Düşük grafik kalitesinde fare yok. Çok seyrek (geçişlerin ~1/12'si) fare gittikten sonra girdiği kenardan onu kovalayan
+    /// kedinin kuyruğu görünür (UiAlbumKedi.cs).
     /// </summary>
     public partial class GameUI
     {
@@ -142,6 +143,7 @@ namespace KuryeTycoon
                 odcFareDurX = Mathf.Lerp(a.x, b.x, 0.22f + 0.56f * (float)odRastgele.NextDouble());
                 odcFareBakisSure = 1.1f + 0.9f * (float)odRastgele.NextDouble();
                 odcFareAktif = true;
+                OdcKediZarAt();   // çok seyrek: bu geçişin ardından kedi de görünür (UiAlbumKedi.cs)
             }
             if (!odcFareAktif) return;
 
@@ -158,7 +160,12 @@ namespace KuryeTycoon
             float durak = odcFareBakar ? Don + odcFareBakisSure + Geri : 0f;
             float toplam = kosuSure + durak;
             float t = simdi - odcFareBas;
-            if (t < 0f || t >= toplam) { OdcFareBitir(); return; }
+            if (t < 0f || t >= toplam)
+            {
+                OdcFareBitir();
+                if (t >= toplam) OdcKediFareGecti(simdi, odcFareYon);   // fare gitti: zar tuttuysa peşindeki kedi kenarda belirir
+                return;
+            }
 
             float s;       // kat edilen yol (piksel)
             int kare;

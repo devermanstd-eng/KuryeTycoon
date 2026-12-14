@@ -4883,6 +4883,7 @@ Kırılgan pasta	Zerbrechliche Torte
 Ünlü müşteri	Promi-Kunde
 Altın sipariş	Goldene Bestellung
 Yeni sipariş türü: {0}	Neuer Bestelltyp: {0}
+Yeni sipariş	Neue Bestellung
 Ek ücret	Zuschlag
 Güzel	Schön
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Der Kunde hat es eilig: zugesagte Zeit 30 % kürzer, dafür Liefergebühr 70 % höher. Bist du zu spät, erstattest du den Zuschlag.
@@ -6800,6 +6801,7 @@ Montu salla	Jacke schwingen
 Lambayı aç / kapat	Lampe an / aus
 Dizüstünü aç / kapat	Laptop wecken / schlafen
 Saati kur	Uhr aufziehen
+Çantayı aç / kapat	Tasche öffnen / schließen
 Tahmini varış	Voraussichtliche Ankunft
 Müşteri	Kunde
 {0} dk	{0} Min.
@@ -6851,6 +6853,8 @@ SİMGE RENGİ	SYMBOLFARBE
 SİMGE	SYMBOL
 DESEN	MUSTER
 Yeni şirket bu yuvaya kaydedilir.	Die neue Firma wird in diesem Slot gespeichert.
+Henüz kapanmış gün yok	Noch kein abgeschlossener Tag
+Son {0} gün · günlük net kâr	Letzte {0} Tage · Nettogewinn pro Tag
 Işığı yak	Licht einschalten
 Işığı kapat	Licht ausschalten
 Faturayı cuma öde!	Rechnung am Freitag zahlen!

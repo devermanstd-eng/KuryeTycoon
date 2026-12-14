@@ -228,6 +228,17 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Kurulum sahnesinin yalnız çanta ve kupa yamaları (KURYE_KURULUM_ETKILESIM=canta,kupa): sahne.png ve katmanlar
+        /// YENİDEN ÇİZİLMEZ (diskten okunur); yalnız çantanın kapak kareleri (e_canta_*.png + _ana / _ikincil) ve zorluğa göre
+        /// değişen kupanın kareleri (e_kupa_*.png) çizilir, yerlesim.json'daki kayıtları yenilenir. Bütün sahneyi ve pedal
+        /// karelerini yeniden çizmemek için; diskteki sahne.png güncel betikle üretilmiş olmalı (kamera / nesne yerleri aynı).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi: yalnız çanta ve kupa yamaları")]
+        static void KurulumSahnesiCantaKupa()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_ETKILESIM", "canta,kupa" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
         /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
         /// vurgu_dil / _sehir / _ses / _ekran / _grafik / _klavye.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json

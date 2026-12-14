@@ -7,7 +7,8 @@ namespace KuryeTycoon.EditorTools
     /// Ana menünün (garaj) ışığını ve havasını denemek için: gün dönemini ve havayı zorlar (AnaMenuIsik.ZorlaDonem / ZorlaHava).
     /// Play'de ana menü açıkken seç; bir saniye içinde geçer. Dönemde "Saate göre" bilgisayar saatine, havada "Rastgele" oyunun
     /// hava tablosundan (gerçek ayın mevsimi) çekilişe döner; "Şimdi yeniden çek" beklemeden yeni hava çeker. Zorlama oturum
-    /// boyunca kalır (kayda yazılmaz).
+    /// boyunca kalır (kayda yazılmaz). "Ayrıntı" öğeleri canlı ayrıntıları (UiAnaMenuDetay.cs) beklemeden gösterir: telefona bildirim,
+    /// geçen arabanın farları (gündüz de), güç istasyonunun şarjını dolmaya yakın bir yüzdeye çekme.
     /// </summary>
     public static class AnaMenuIsikDeneme
     {
@@ -34,6 +35,19 @@ namespace KuryeTycoon.EditorTools
         [MenuItem(Kok + "Hava: soğuk (rüzgârlı)", false, 26)] static void HavaSoguk() => Hava((int)WeatherKind.Soguk);
         [MenuItem(Kok + "Hava: karlı", false, 27)] static void HavaKarli() => Hava((int)WeatherKind.Karli);
         [MenuItem(Kok + "Hava: fırtına", false, 28)] static void HavaFirtina() => Hava((int)WeatherKind.Firtina);
+
+        // Canlı ayrıntılar (UiAnaMenuDetay.cs): beklemeden denemek için
+        [MenuItem(Kok + "Ayrıntı: telefona şimdi bildirim", false, 40)] static void Bildirim() { AnaMenuDetay.BildirimIste = true; }
+        [MenuItem(Kok + "Ayrıntı: şimdi araba geçsin (farlar)", false, 41)] static void Far() { AnaMenuDetay.FarIste = true; }
+        [MenuItem(Kok + "Ayrıntı: şarj %79", false, 42)] static void Sarj79() => Sarj(79.9f);
+        [MenuItem(Kok + "Ayrıntı: şarj %99 (4 dk sonra dolar)", false, 43)] static void Sarj99() => Sarj(99f);
+        [MenuItem(Kok + "Ayrıntı: şarj %99,9 (25 sn sonra dolar)", false, 44)] static void Sarj999() => Sarj(99.9f);
+
+        static void Sarj(float y)
+        {
+            AnaMenuDetay.SarjAyarla(y);
+            Debug.Log("Kurye Tycoon · ana menü güç istasyonu: şarj %" + y.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture));
+        }
 
         static void Donem(int d)
         {

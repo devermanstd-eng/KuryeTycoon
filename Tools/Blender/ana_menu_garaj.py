@@ -52,6 +52,10 @@ Ayrinti turu 2 (sol-arka kose; "ae_" onekli fonksiyonlar ve AE_ sabitleri):
   - sarj kosesi: tasinabilir guc istasyonu (LCD'si bos: arayuz sarj yuzdesini yazar; ekranlar > lcd), sarjdaki e-bisiklet
     akusu (gosterge isiklari), sarj aleti, anahtarli coklu priz, duzenli kablolar. Kucuk isiklarin yeri: yerlesim > isiklar
     (UiAnaMenuCanli.cs parilti koyar). "Yalniz yerlesim" kipi ekranlar ve isiklar dizilerini de sabitlerden yeniden yazar.
+Canli ayrintilar (UiAnaMenuDetay.cs; render YOK): camda suzulen yagmur damlalari / kar taneleri (ekranlar > cam: kepenk
+  araligindaki cam yuzeyi), telefona dusen siparis bildirimi (ekranlar > telefon: masadaki telefonun ekrani), gercek zamanla
+  dolan sarj, gece gecen arabanin farlari (araligin olculeri arayuzde sabit: KAPI_X0 / KAPI_X1 / KEPENK_ALT degisirse
+  UiAnaMenuDetay.cs > AmdAralik* de guncellenmeli).
 Her duvarda ayni yesil yagli boya kusak, beton, supurgelik ve z 2.52'deki elektrik borusu. Isik ve pozlama kurulumla ayni dil.
 
 Malzemeler, oda (siva, yesil yagli boya kusak, beton, supurgelik, elektrik borusu), bisiklet, canta, kask, koli ve ampul
@@ -970,6 +974,17 @@ AE_GUC_DUGME = (0.022, 0.192)             # isikli acma dugmesi (yerel x, z)
 AE_EAKU_LED_X0, AE_EAKU_LED_ADIM, AE_EAKU_LED_Z = 0.020, 0.015, 0.055      # akunun bes gosterge isigi (yerel)
 AE_SARJ_LED = (0.068, -0.020, 0.0425)     # sarj aletinin isigi (yerel)
 AE_PRIZ_DUGME = (0.148, 0.0, 0.046)       # coklu prizin isikli anahtari (yerel)
+# Canli ayrintilar (UiAnaMenuDetay.cs; render'da karsiligi YOK, yalniz arayuzun cizdigi yerler):
+#  - cam: kepenk araligindaki cam yuzeyi (kepengin hemen arkasi, raylarin ici, esikten kepengin alt contasina). Arayuz yagmurda
+#    suzulen damlalari, karda cama yapisan taneleri bu dortgene cizer. Sahnede cam MODELI yok (aralik acik cizilir).
+#  - telefon: masadaki telefonun ekrani. Telefon kurulum_sahne.py > masa_ciz'de rozet betiginin ms_telefon'u (yeri, donusu ve
+#    olcegi asagidaki sayilar; ORADA DEGISIRSE BURASI DA guncellenmeli). Arayuz siparis bildiriminde ekrani yakar.
+AE_CAM_Y = 0.02                           # cam yuzeyi (duvar y = 0 .. 0.3; kepenk y = -0.045)
+AE_CAM_PAY = 0.06                         # raylarin araliktan kapladigi pay (x)
+AE_TEL_KUR = (-0.985, -0.535, 0.76)       # telefonun koku, KURULUM koordinati (masa_ciz: ms_telefon; zt = 0.76)
+AE_TEL_RZ = math.radians(8.0)             # kurulum koordinatindaki donusu
+AE_TEL_OLCEK = 0.065                      # rozet birimi -> metre (kurulum_sahne.py > RK_OLCEK)
+AE_TEL_EKRAN = (1.10 - 0.085, 2.30 - 0.085, 0.12 + 0.012 + 13 * 0.0008)     # ekranin eni, boyu, yuksekligi (rozet birimi; ms_telefon)
 
 
 def ae_kok_nokta(kok, p):
@@ -1292,7 +1307,9 @@ def ae_dortgen(kod, koseler, oran, sahne=None, renk=None):
 
 def ae_ekranlar(sahne=None):
     """garaj_yerlesim.json > ekranlar: arayuzun canli / cevirili yazdigi bolgeler. lcd: guc istasyonunun ekrani (sarj yuzdesi),
-    sayac: sigorta panosundaki sayacin ekrani (kWh), tahta_sol / tahta_sag: beyaz tahtadaki iki baslik (cevirili)."""
+    sayac: sigorta panosundaki sayacin ekrani (kWh), tahta_sol / tahta_sag: beyaz tahtadaki iki baslik (cevirili).
+    cam: kepenk araligindaki cam yuzeyi (yagmur damlalari / kar taneleri), telefon: masadaki telefonun ekrani (siparis
+    bildirimi); ikisi de UiAnaMenuDetay.cs, sabitlerden hesaplanir (render gerekmez: "yalniz yerlesim" kipi yazar)."""
     cik = []
     lx0, lx1, lz0, lz1 = AE_GUC_LCD
     y = AE_GUC_ON_Y - 0.0034
@@ -1307,6 +1324,17 @@ def ae_ekranlar(sahne=None):
         za, zb = T['z1'] - u0, T['z1'] - u1
         cik.append(ae_dortgen(kod, [(xa, AE_MUREKKEP_Y, za), (xb, AE_MUREKKEP_Y, za), (xb, AE_MUREKKEP_Y, zb), (xa, AE_MUREKKEP_Y, zb)],
                               (a1 - a0) / (u1 - u0), sahne, AE_TAHTA_BEYAZ))
+    # canli ayrintilar (UiAnaMenuDetay.cs): kepenk araligindaki cam ve masadaki telefonun ekrani
+    cx0, cx1, cz0, cz1 = KAPI_X0 + AE_CAM_PAY, KAPI_X1 - AE_CAM_PAY, 0.004, KEPENK_ALT - 0.015
+    cik.append(ae_dortgen("cam", [(cx0, AE_CAM_Y, cz1), (cx1, AE_CAM_Y, cz1), (cx1, AE_CAM_Y, cz0), (cx0, AE_CAM_Y, cz0)],
+                          (cx1 - cx0) / (cz1 - cz0)))
+    ew, eh, ez = AE_TEL_EKRAN
+
+    def tel(lx, ly):
+        c, s = math.cos(AE_TEL_RZ), math.sin(AE_TEL_RZ)
+        return kurulum_noktasi((AE_TEL_KUR[0] + AE_TEL_OLCEK * (c * lx - s * ly), AE_TEL_KUR[1] + AE_TEL_OLCEK * (s * lx + c * ly),
+                                AE_TEL_KUR[2] + AE_TEL_OLCEK * ez))
+    cik.append(ae_dortgen("telefon", [tel(-ew / 2, eh / 2), tel(ew / 2, eh / 2), tel(ew / 2, -eh / 2), tel(-ew / 2, -eh / 2)], ew / eh))
     return cik
 
 
@@ -1967,6 +1995,8 @@ YERLESIM_ACIKLAMA = (
     "ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), "
     "sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); "
     "resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). "
+    "ekranlar > cam (kepenk araligindaki cam yuzeyi: yagmur damlalari / kar taneleri) ve telefon (masadaki telefonun ekrani: "
+    "siparis bildirimi) UiAnaMenuDetay.cs'in cizdigi yerler; render'da karsiliklari yok. "
     "isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): "
     "aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin "
     "isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi).")
