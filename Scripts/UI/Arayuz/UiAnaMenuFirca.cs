@@ -16,7 +16,7 @@ namespace KuryeTycoon
         public const string SiddetAnahtar = "KuryeTycoon.FircaSiddet";
 
         /// <summary>Saniyedeki kaynama adımı (kenarların değişme sıklığı; elle çizilmiş animasyon gibi "ikişerli" his).</summary>
-        public const float KaynamaHizi = 6f;   // 8'de titreşim gibi duruyordu
+        public static float KaynamaHizi => AnaMenuGaraj.ToonEtkin ? 2f : 6f;   // 8'de titreşim gibi duruyordu; toon'da "titreşim çok" (14.12): saniyede 2
 
         public static bool Acik
         {
@@ -40,7 +40,7 @@ namespace KuryeTycoon
         // tonu daha düşük (üst üste binmesin); kenar kaydırma ve gren aynı
         static readonly float[] GeceToon = { 0.08f, 0.12f, 0.16f };
         // toon'da kenar dişleri daha ince ve gren daha az: düz render netliğini korusun ("titriyor, net değil")
-        static readonly float[] GucToon = { 1f, 1.5f, 2.2f };   // ayrıntı kaybolmasın (küçük yazılar, etiketler)
+        static readonly float[] GucToon = { 0.6f, 1f, 1.4f };   // ayrıntı kaybolmasın (küçük yazılar, etiketler)
         static readonly float[] GrenToon = { 0.015f, 0.025f, 0.035f };
 
         /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
