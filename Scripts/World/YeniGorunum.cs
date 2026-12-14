@@ -39,28 +39,30 @@ namespace KuryeTycoon
 
         [Header("Fırça (Kuwahara)")]
         [Range(0f, 1f)] public float boyaGucu = 1f;
+        [Tooltip("Uzakta (bütün şehir) fırçanın gücü: uzakta bina ayrıntısını silmesin")]
+        [Range(0f, 1f)] public float uzakBoyaGucu = 0.3f;
         [Tooltip("Fırça örnek aralığı, 1080p'de piksel (yakın ve uzak çarpanıyla)")]
         [Range(0.5f, 3f)] public float fircaBoyu = 1.25f;
-        [Range(0.3f, 2f)] public float uzakCarpani = 0.75f;
+        [Range(0.3f, 2f)] public float uzakCarpani = 0.5f;
         [Range(0.3f, 2.5f)] public float yakinCarpani = 1.35f;
         [Tooltip("Boş bırakılırsa kaliteye göre: yalnız Yüksek'te 7×7")]
         public bool hepYuksekKalite = false;
 
         [Header("Mürekkep kenarı")]
-        [Range(0f, 1f)] public float murekkep = 0.45f;
+        [Range(0f, 1f)] public float murekkep = 0.3f;
         public Color murekkepRengi = new Color(0.22f, 0.18f, 0.36f);
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
         [Header("Renk")]
-        [Range(0.5f, 1.8f)] public float doygunluk = 1.18f;
+        [Range(0.5f, 1.8f)] public float doygunluk = 1.25f;
         public Color golgeRengi = new Color(0.36f, 0.33f, 0.62f);
-        [Range(0f, 1f)] public float golgeGucu = 0.38f;
+        [Range(0f, 1f)] public float golgeGucu = 0.22f;
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);
         [Range(0f, 1f)] public float parlakGucu = 0.22f;
 
         [Header("Kâğıt ve çerçeve")]
-        [Range(0f, 0.25f)] public float kagitDokusu = 0.07f;
-        [Range(0f, 1f)] public float vinyet = 0.28f;
+        [Range(0f, 0.25f)] public float kagitDokusu = 0.045f;
+        [Range(0f, 1f)] public float vinyet = 0.2f;
 
         public static bool Etkin
         {
@@ -128,7 +130,8 @@ namespace KuryeTycoon
             if (cam == null || cam.cameraType != CameraType.Game || cam != Camera.main || !Etkin) return;
             var veri = cam.GetUniversalAdditionalCameraData();
             if (veri == null || veri.scriptableRenderer == null) return;
-            mat.SetFloat(GucId, boyaGucu);
+            float z = MapCamera.I != null ? Mathf.SmoothStep(0f, 1f, MapCamera.I.Zoom) : 1f;
+            mat.SetFloat(GucId, boyaGucu * Mathf.Lerp(uzakBoyaGucu, 1f, z));
             mat.SetVector(GolgeId, new Vector4(golgeRengi.r, golgeRengi.g, golgeRengi.b, golgeGucu));
             mat.SetVector(ParlakId, new Vector4(parlakRengi.r, parlakRengi.g, parlakRengi.b, parlakGucu));
             mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep));
