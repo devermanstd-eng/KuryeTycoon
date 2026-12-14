@@ -180,6 +180,18 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü görsellerini üret (logo ve arka plan)")]
         static void AnaMenu() => Calistir("ana_menu.py", null);
 
+        /// <summary>u247: temalı logo ("ORDER PLEASE!": O hamburger, P konum iğnesi, A pizza dilimi, S yol, ! ketçap şişesi): aynı betik,
+        /// KURYE_LOGO=tema ile yalnız logoyu çizer (arka plan sahnesi kurulmaz; birkaç dakika). Çıktı:
+        /// Resources/UI/AnaMenu/logo_tema.png (normal; varsa menü ve yükleme ekranı logo.png yerine bunu gösterir) ve
+        /// Resources/UI/AnaMenuToon/logo.png (aynı tasarımın toon hâli; toon garajda gösterilir). Eski logo.png'ye dokunmaz;
+        /// eskiye dönmek için: Kurye Tycoon > Deneme: Fırça efekti > Logo: eski. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Logoyu üret (temalı harfler)")]
+        static void LogoTema()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_LOGO", "tema" } };
+            Calistir("ana_menu.py", null);
+        }
+
         /// <summary>Ana menünün garaj arka planı (kurulum ekranı ve ödül duvarıyla aynı garaj: kepenkli duvar, akşam güneşi):
         /// Tools/Blender/ana_menu_garaj.py → Resources/UI/AnaMenu/garaj.png (1920×1080), garaj_bulanik.png (Kayıtlı oyunlar ve
         /// Ayarlar'ın arka planı), garaj_katman_ana.png / garaj_katman_ikincil.png (son oyunun şirket rengine boyanır),
