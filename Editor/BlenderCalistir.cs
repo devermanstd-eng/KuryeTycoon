@@ -188,6 +188,18 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajını üret (giriş ekranı arka planı)")]
         static void AnaMenuGaraji() => Calistir("ana_menu_garaj.py", null);
 
+        /// <summary>Ana menü garajının TOON denemesi (düz renkli, sert kademeli ışık; "Crossroad" tarzı): aynı betik, aynı sahne,
+        /// KURYE_GARAJ_STIL=toon ile. Çıktı AYRI klasöre yazılır: Resources/UI/AnaMenuToon/ (dosya adları aynı: garaj.png,
+        /// garaj_bulanik.png, garaj_katman_*.png, garaj_floresan.png, garaj_isik_*.png, garaj_yerlesim.json); orijinal render'a
+        /// (Resources/UI/AnaMenu/) dokunmaz. Oyunda hangisinin gösterileceği: Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon
+        /// render / orijinal render (AnaMenuGaraj.Stil). Ayar: ~/FoxCourier/hud_icons_final/ana_menu_garaj_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajını üret (toon deneme)")]
+        static void AnaMenuGarajiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_STIL", "toon" } };
+            Calistir("ana_menu_garaj.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;

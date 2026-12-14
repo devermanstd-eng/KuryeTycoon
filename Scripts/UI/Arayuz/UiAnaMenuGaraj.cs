@@ -110,7 +110,7 @@ namespace KuryeTycoon
         public static AnaMenuGarajYerlesim Yukle()
         {
             AnaMenuGarajYerlesim y = null;
-            var ta = Resources.Load<TextAsset>("UI/AnaMenu/garaj_yerlesim");
+            var ta = Resources.Load<TextAsset>(AnaMenuGaraj.Onek + "garaj_yerlesim");   // seçili stilin klasöründen (orijinal / toon)
             if (ta != null)
             {
                 try { y = JsonUtility.FromJson<AnaMenuGarajYerlesim>(ta.text); }
@@ -143,6 +143,8 @@ namespace KuryeTycoon
     /// <summary>
     /// Ana menünün garaj arka planı: kurulum ekranı ve ödül duvarıyla aynı garajın kepenkli duvarı, akşam (Blender'da önceden
     /// render edilmiş; Unity'de Kurye Tycoon > Blender > Ana menü garajını üret, Tools/Blender/ana_menu_garaj.py).
+    /// İki stil (u246 deneme): orijinal render Resources/UI/AnaMenu/, toon render Resources/UI/AnaMenuToon/ (aynı dosya adları);
+    /// hangisi: <see cref="Stil"/> (PlayerPrefs; toon seçili ama üretilmemişse orijinal). Yükleme perdesindeki garaj da bunu izler.
     /// Dosyalar Resources/UI/AnaMenu/: garaj.png (sahne), garaj_bulanik.png (alt ekranlar), garaj_katman_ana / _ikincil.png
     /// (çanta ve montun gövdesi: son oyunun şirket rengine boyanır; bisiklet sabit turuncu), garaj_floresan.png (floresan sönükken; kırpışma), garaj_yerlesim.json.
     /// ŞİMDİLİK ANAHTARI: <see cref="Kullan"/>. false ya da garaj.png yoksa ana menü eski sokak görünümüyle kurulur (statik
@@ -153,24 +155,80 @@ namespace KuryeTycoon
         /// <summary>true: ana menü garaj arka planıyla (varsayılan). false: eski sokak (statik görsel + hareketli 3D sahne).</summary>
         public static readonly bool Kullan = true;
 
+        /// <summary>Garaj render'ının stili (ayar, kayıt değil): 0 orijinal (Resources/UI/AnaMenu/), 1 toon (Resources/UI/AnaMenuToon/;
+        /// Kurye Tycoon > Blender > Ana menü garajını üret (toon deneme)). Editörde Kurye Tycoon > Deneme: Fırça efekti menüsünden.</summary>
+        public const string StilAnahtar = "KuryeTycoon.GarajStili";
+        const string OrijinalOnek = "UI/AnaMenu/";
+        const string ToonOnek = "UI/AnaMenuToon/";
+
+        static string onek = OrijinalOnek;
+        static bool toon;
+        static int surum;
+
+        /// <summary>Seçili stil (0 orijinal, 1 toon). Değişince önbellekteki garaj dokuları bırakılır ve <see cref="Surum"/> artar:
+        /// açık ana menü bir sonraki karede yeni stille baştan kurulur (GameUI.KurulumGuncelle).</summary>
+        public static int Stil
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(StilAnahtar, 0), 0, 1);
+            set
+            {
+                int v = Mathf.Clamp(value, 0, 1);
+                if (v == Stil) return;
+                PlayerPrefs.SetInt(StilAnahtar, v);
+                PlayerPrefs.Save();
+                Sifirla();
+                surum++;
+            }
+        }
+
+        /// <summary>Stil her değiştiğinde artar (garajı gösteren ekranlar kurulduklarındaki değerle karşılaştırır).</summary>
+        public static int Surum => surum;
+
+        /// <summary>Garaj dosyalarının (garaj, garaj_bulanik, garaj_floresan, garaj_isik_*, garaj_katman_*, garaj_yerlesim) Resources
+        /// ön eki: toon seçili VE Resources/UI/AnaMenuToon/garaj varsa o klasör, yoksa orijinal. Logo, arka plan gibi garajla ilgisiz
+        /// dosyalar hep orijinal klasördedir (AnaMenuGorselleri).</summary>
+        public static string Onek { get { Ara(); return onek; } }
+
+        /// <summary>Şu an toon render gösteriliyor (seçili ve dosyaları var). Fırça filtresi buna göre ayarlanır (UiAnaMenuFirca.cs).</summary>
+        public static bool ToonEtkin { get { Ara(); return toon; } }
+
+        /// <summary>Toon render üretilmiş mi (Resources/UI/AnaMenuToon/garaj var mı; editör menüsü bilgi için sorar).</summary>
+        public static bool ToonVar => Resources.Load<Texture2D>(ToonOnek + "garaj") != null;
+
         static bool arandi;
         static Texture2D sahne, bulanik, floresanSonuk;
         static AnaMenuGarajYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; bulanik = null; floresanSonuk = null; yerlesim = null; katmanlar.Clear(); isikYamalari.Clear(); }
+        static void OyunBasi() { Sifirla(); }
+
+        /// <summary>Önbelleği bırakır (oyun başı ve stil değişimi): dokular bir sonraki istekte seçili stilin klasöründen yüklenir.</summary>
+        static void Sifirla()
+        {
+            arandi = false; sahne = null; bulanik = null; floresanSonuk = null; yerlesim = null;
+            onek = OrijinalOnek; toon = false;
+            katmanlar.Clear(); isikYamalari.Clear();
+        }
 
         static void Ara()
         {
             if (arandi) return;
             arandi = true;
+            onek = OrijinalOnek;
+            toon = false;
             if (!Kullan) return;
-            sahne = Resources.Load<Texture2D>("UI/AnaMenu/garaj");
+            if (Stil == 1)
+            {
+                // toon seçili: sahnesi varsa bütün garaj dosyaları o klasörden; yoksa (henüz üretilmedi) sessizce orijinal
+                sahne = Resources.Load<Texture2D>(ToonOnek + "garaj");
+                if (sahne != null) { onek = ToonOnek; toon = true; }
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "garaj");
             if (sahne == null) return;   // henüz render edilmedi: sessizce eski görünüm
-            bulanik = Resources.Load<Texture2D>("UI/AnaMenu/garaj_bulanik");
-            floresanSonuk = Resources.Load<Texture2D>("UI/AnaMenu/garaj_floresan");
-            yerlesim = AnaMenuGarajYerlesim.Yukle();
+            bulanik = Resources.Load<Texture2D>(onek + "garaj_bulanik");
+            floresanSonuk = Resources.Load<Texture2D>(onek + "garaj_floresan");
+            yerlesim = AnaMenuGarajYerlesim.Yukle();   // onek belli (Yukle, Onek üzerinden okur; arandi = true: yeniden girmez)
         }
 
         /// <summary>Ana menü garajla kurulacak mı: anahtar açık, garaj.png ve ana menü stili (AnaMenu.uss) var.</summary>
@@ -189,7 +247,7 @@ namespace KuryeTycoon
         {
             if (string.IsNullOrEmpty(kod)) return null;
             if (isikYamalari.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_isik_" + kod);
+            t = Resources.Load<Texture2D>(Onek + "garaj_isik_" + kod);
             isikYamalari[kod] = t;
             return t;
         }
@@ -231,7 +289,7 @@ namespace KuryeTycoon
         {
             if (string.IsNullOrEmpty(kod)) return null;
             if (katmanlar.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_katman_" + kod);
+            t = Resources.Load<Texture2D>(Onek + "garaj_katman_" + kod);
             katmanlar[kod] = t;
             return t;
         }

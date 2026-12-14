@@ -76,6 +76,9 @@ Ciktilar (Resources/UI/AnaMenu/; .meta'lari Unity uretir, ice aktarma ayari Edit
                              resimdeki yeri (0-1; x saga, y asagi). UiAnaMenuGaraj.cs okur. Elle degistirme.
 Ayar: ~/FoxCourier/hud_icons_final/ana_menu_garaj/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.6, "gunes": 5.5, "ornek": 96}).
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek; ayni dosyalara yazar).
+TOON DENEMESI: KURYE_GARAJ_STIL=toon (Unity: Kurye Tycoon > Blender > Ana menü garajını üret (toon deneme)). Ayni sahne duz renkli,
+sert kademeli isikla cizilir ve AYRI klasore yazilir (Resources/UI/AnaMenuToon/; dosya adlari ayni); buradaki dosyalara dokunmaz.
+Ayari ~/FoxCourier/hud_icons_final/ana_menu_garaj_toon/cfg.json (AYAR + AYAR_TOON anahtarlari). Ayrinti: "toon stili" bolumu.
 Olcu metre; x saga, z yukari, kamera -Y'den +Y'ye dik bakar (arka duvar y = 0). Kepenk araligi x KAPI_X0..KAPI_X1, z 0..KEPENK_ALT.
 """
 import os
@@ -98,8 +101,12 @@ del _ks_kaynak
 import random
 from mathutils import Vector, Matrix
 
-OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "ana_menu_garaj")
-CIKTI = os.path.join(_kok, "Resources", "UI", "AnaMenu") if _kok else OUT_DIR
+# Stil (toon deneme): KURYE_GARAJ_STIL=toon -> ayni sahnenin duz renkli, sert kademeli ikinci hali AYRI klasore yazilir
+# (Resources/UI/AnaMenuToon/; dosya adlari ayni). Ayarli degilse hicbir sey degismez (ayni klasor, ayni malzemeler, ayni cizim).
+# Ayrinti: asagida "toon stili" bolumu.
+TOON = os.environ.get("KURYE_GARAJ_STIL", "").strip().lower() == "toon"
+OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "ana_menu_garaj_toon" if TOON else "ana_menu_garaj")
+CIKTI = os.path.join(_kok, "Resources", "UI", "AnaMenuToon" if TOON else "AnaMenu") if _kok else OUT_DIR
 ONEK = "garaj"
 
 # u219: pozlama, ampul, calisma lambasi, toz ve alan derinligi kurulum_sahne.py ile ayni dilde (tonlar tutsun); gunes, gok ve
@@ -1800,18 +1807,25 @@ def isik_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
     t0 = time.time()
     varyant_uygula("ic")
     y_taban = os.path.join(OUT_DIR, "isik_taban.png")
-    ciz(y_taban, px_x, px_y, ornek, alan)
-    k0 = _oku(y_taban)
+    k0 = None
+    if not TOON:      # toon: fark yontemi yok (yama dogrudan varyantin kendisi), taban kirpintisi cizilmez
+        ciz(y_taban, px_x, px_y, ornek, alan)
+        k0 = _oku(y_taban)
     taban = _kirp(sahne, alan, sahne.shape[0])
     for kod in (VARYANT_SIRA if kodlar is None else kodlar):
         try:
             varyant_uygula(kod)
             yk = os.path.join(OUT_DIR, "isik_%s.png" % kod)
-            ciz(yk, px_x, px_y, ornek, alan)
+            sahne_ciz(yk, px_x, px_y, ornek, alan)
             k1 = _oku(yk)
-            hh, ww = min(taban.shape[0], k0.shape[0], k1.shape[0]), min(taban.shape[1], k0.shape[1], k1.shape[1])
-            renk = np.clip(taban[:hh, :ww, :3] + (k1[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
-            renk = omuz_uygula(renk, np)     # beyaz patlama olmasin (taban zaten los: yalniz disaridan gelen isik sikisir)
+            if TOON:
+                # toon: cizim kademeli ve duz (ayni esiklerle), fark almak kademe sinirlarinda benek birakir: yama = varyant
+                hh, ww = min(taban.shape[0], k1.shape[0]), min(taban.shape[1], k1.shape[1])
+                renk = np.clip(k1[:hh, :ww, :3], 0.0, 1.0)
+            else:
+                hh, ww = min(taban.shape[0], k0.shape[0], k1.shape[0]), min(taban.shape[1], k0.shape[1], k1.shape[1])
+                renk = np.clip(taban[:hh, :ww, :3] + (k1[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
+                renk = omuz_uygula(renk, np)     # beyaz patlama olmasin (taban zaten los: yalniz disaridan gelen isik sikisir)
             n = yama_yaz(renk, os.path.join(CIKTI, "%s_isik_%s.png" % (ONEK, kod)), yumusak=max(12, int(60 * px_x / 1920)))
             yazilan.append(kod)
             log("isik yamasi", kod, "%.2f MB" % (n / 1048576.0))
@@ -2084,11 +2098,630 @@ def bulanik_yaz(sahne, hedef):
     log("yazildi", hedef, "%dx%d" % (b.shape[1], b.shape[0]))
 
 
+# ------------------------------------------------------------------ toon stili (KURYE_GARAJ_STIL=toon; deneme)
+# Ayni sahnenin "Crossroad" tarzi ikinci hali: tamamen duz renkli, dokusuz yuzeyler; isik uc SERT kademe (aydinlik / golge / koyu
+# golge), yumusak gecis ve yansima yok; golgeler siyah degil lacivert-mor; isik yayanlar (lamba, ekran, LED, vitrin) kendi
+# renginde durur ama cevresine tasmaz. Kenar disleri ve gren arayuz filtresinden gelir (FircaFiltre.shader); burada cizgi yok.
+# Cikti AYRI klasore (Resources/UI/AnaMenuToon/; dosya adlari ayni), orijinal render'a ve dosyalarina dokunulmaz.
+#
+# YONTEM (Cycles'ta kalir; EEVEE + "Shader to RGB" DEGIL): her sahne cizimi (taban, floresan sonuk, gun donemi / hava varyantlari)
+# iki ayri cizimden numpy ile birlestirilir (sahne_ciz -> toon_ciz):
+#   RENK  : butun malzemeler kendi DUZ temel renklerini isik olarak yayar (isik, golge, yansima, doku yok; sekme 0, az ornek):
+#           her pikselin dokusuz "boya rengi". Isik yayan malzemeler kendi isima renklerini, ekran kendi resmini verir.
+#   ISIK  : butun yuzeyler ayni mat beyaz (AYAR toon_beyaz); sahnenin isiklari aynen (sertlestirilmis): pikselin aldigi isik.
+#           Isik yayanlar kameraya tam beyaz gorunur (Light Path > Is Camera Ray): her zaman "aydinlik" kademede kalirlar.
+#   SONUC = RENK x kademe(ISIK'in parlakligi): koyu golge RENK x toon_golge, orta RENK x toon_orta, aydinlik RENK x toon_acik.
+#           Esikler ilk tam karenin (taban) isik dagilimindan yuzdelikle bulunur (toon_yuzde) ve butun yamalarda AYNI kalir
+#           (OUT_DIR/toon_esik.json; yalniz-yama kipi buradan okur); cfg.json'da "toon_esik": [a, b] ile elle verilebilir.
+# Neden bu yol: betigin geri kalani (floresan ve gun donemi yamalari, maskeler / sirket katmanlari, bulanik kopya, yerlesim)
+# Cycles'a, numpy'ye ve PNG'ye dayaniyor; bu yol onlarin hicbirini degistirmez (maske cizimi ve katman kesimi aynen calisir:
+# boyanabilir parcalar notr gri kalir, katman = kademeli gri, arayuz sirket rengiyle carpar). EEVEE'de arka planda (-b) cizim,
+# golge kalitesi, "Shader to RGB" ve motor adi Blender surumune gore degisiyor (4.2+ EEVEE Next, 5.x) ve burada denenemiyor;
+# ayrica kademe esikleri malzemeye gomulu olurdu (yeniden render). Burada palet ve esikler cizimden SONRA uygulanir.
+# Yamalar: toon'da fark yontemi (taban + (varyant - taban)) kullanilmaz, yama dogrudan varyantin kademeli cizimidir (fark, kademe
+# sinirlarinda benek birakir); yamanin kenarlari yine yumusak saydam (yama_yaz).
+# Isik: toz hacmi / huzme yok (toz = 0), alan derinligi kapali, dolgu isiklari kisik (toon_dolgu), nokta / spot isiklarin boyu
+# kucuk ve gunes dar (toon_isik_boy: sert golge). Sirket katmanlari, yerlesim, armalar, saat, takvim: orijinaldeki gibi.
+AYAR_TOON = dict(
+    toon_golge=(0.35, 0.38, 0.62),      # koyu golge kademesi: temel renk x bu (lacivert-mor)
+    toon_orta=(0.72, 0.74, 0.92),       # orta kademe
+    toon_acik=(1.0, 1.0, 1.0),          # aydinlik kademe (temel rengin kendisi)
+    toon_yuzde=(30.0, 62.0),            # esikler: taban karenin isik parlakliginin bu yuzdelikleri (alttaki %30 koyu golge, ustteki %38 aydinlik)
+    toon_esik=None,                     # elle esik (isik cizimindeki parlaklik, 0-1): [koyu/orta siniri, orta/aydinlik siniri]
+    toon_gecis=0.012,                   # kademe sinirinin yari genisligi (parlaklik birimi; yalniz kenar yumusatma, ~1 piksel)
+    toon_doygunluk=1.15,                # temel renklerin doygunlugu (1 = aynen)
+    toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
+    toon_isik_renk=0.2,                 # aydinlik kademede isigin renginin (sicak gunes, serin gok) payi (0 = tamamen duz)
+    toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (AYAR pozlama'ya eklenir; yalniz elle esik verildiyse onemli)
+    toon_isik_bulanik=1.0,              # isik cizimine esiklemeden once kutu bulanikligi (piksel, 1920 genislikte): benek / tirtik azalir
+    toon_beyaz=0.6,                     # isik cizimindeki mat beyazin yansitmasi (sekme isigi miktari)
+    toon_emisyon=1.0,                   # isik yayan malzemelerin cevreye verdigi isik carpani
+    toon_dolgu=0.35,                    # dolgu isiklarinin (Am_dolgu, Am_bis_dolgu, Am_mont_dolgu) guc carpani
+    toon_isik_boy=0.35,                 # nokta / spot isiklarin yumusaklik boyu carpani; gunes acisi en cok 0.6 derece
+    toon_ornek_renk=24,                 # renk ciziminin ornek sayisi (yalniz kenar yumusatma)
+    toon_alfa_esik=0.3,                 # alfa dokulu lekeler (yag, su): bu degerin ustu DUZ opak, alti yok
+)
+TOON_DURUM = {}      # 'cift': malzeme adi -> (renk malzemesi, isik malzemesi); 'isikli': guc eslemesi; 'esik': (t1, t2); ortak malzemeler
+TOON_PARLAKLIK = (0.2126, 0.7152, 0.0722)
+_TOON_EM_RENK = ("Emission Color", "Emission")
+
+
+def sahne_ciz(yol, px_x, px_y, ornek, sinir=None):
+    """Sahnenin (taban, floresan, varyant) cizimi: orijinal stilde kurulumun ciz'i (aynen), toon'da toon_ciz."""
+    if TOON:
+        return toon_ciz(yol, px_x, px_y, ornek, sinir)
+    return ciz(yol, px_x, px_y, ornek, sinir)
+
+
+def _toon_gir(dugum, adlar):
+    """Dugumun adlardan ilk bulunan girdisi (Blender surumune gore ad degisir); yoksa None."""
+    if dugum is None:
+        return None
+    for a in adlar:
+        if a in dugum.inputs:
+            return dugum.inputs[a]
+    return None
+
+
+def _toon_cikis_dugumu(nt):
+    cik = None
+    for n in nt.nodes:
+        if n.bl_idname == "ShaderNodeOutputMaterial":
+            if cik is None or getattr(n, 'is_active_output', False):
+                cik = n
+    return cik
+
+
+def _toon_bos_mat(ad):
+    """Dugumlu bos malzeme (Principled silinmis). -> (malzeme, dugum agaci, cikis dugumu)"""
+    m = bpy.data.materials.new(ad)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    _MADE['materials'].append(m)
+    nt = m.node_tree
+    cik = _toon_cikis_dugumu(nt)
+    if cik is None:
+        cik = nt.nodes.new("ShaderNodeOutputMaterial")
+    for n in list(nt.nodes):
+        if n.bl_idname == "ShaderNodeBsdfPrincipled":
+            nt.nodes.remove(n)
+    return m, nt, cik
+
+
+def _toon_dogrusal(c):
+    """sRGB (goruntu) degeri -> dogrusal."""
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _toon_resim_rengi(img):
+    """Goruntu dokusunun ortalama rengi (dogrusal r, g, b); okunamazsa None. Bir kez hesaplanir."""
+    onb = TOON_DURUM.setdefault('resim', {})
+    if img is None:
+        return None
+    if img.name in onb:
+        return onb[img.name]
+    renk = None
+    try:
+        import numpy as np
+        w, h = int(img.size[0]), int(img.size[1])
+        if w * h > 0:
+            a = np.empty(w * h * 4, dtype=np.float32)
+            img.pixels.foreach_get(a)
+            a = a.reshape(-1, 4)[::max(1, (w * h) // 65536)]
+            o = [float(x) for x in a[:, :3].mean(axis=0)]
+            srgb = True
+            try:
+                srgb = (not img.is_float) and img.colorspace_settings.name == 'sRGB'
+            except Exception:
+                pass
+            renk = tuple(_toon_dogrusal(x) for x in o) if srgb else tuple(o)
+    except Exception as e:
+        log("toon: doku ortalamasi alinamadi:", img.name, e)
+    onb[img.name] = renk
+    return renk
+
+
+def _toon_soket_rengi(sok, derinlik=0):
+    """Bir renk girdisine bagli dugum agacini makul TEK renge indirir (dogrusal r, g, b); indirilemezse None.
+    Goruntu dokusu: ortalama renk. Karisim: bagli (dokulu) oran seyrek maske sayilir (0.25), sabit oran aynen. Tugla: iki tugla
+    renginin ortasi. Renk rampasi: duraklarin ortalamasi. Renk girdili obur dugumler (ton / doygunluk, parlaklik...): girdisi."""
+    if sok is None or derinlik > 24:
+        return None
+    if not sok.is_linked:
+        try:
+            v = sok.default_value
+            return tuple(float(x) for x in v[:3])
+        except TypeError:
+            try:
+                return (float(sok.default_value),) * 3
+            except Exception:
+                return None
+        except Exception:
+            return None
+    try:
+        n = sok.links[0].from_node
+    except Exception:
+        return None
+    tip = n.bl_idname
+    if tip == "ShaderNodeTexImage":
+        return _toon_resim_rengi(n.image)
+    if tip == "ShaderNodeRGB":
+        return tuple(float(x) for x in n.outputs[0].default_value[:3])
+    if tip in ("ShaderNodeMixRGB", "ShaderNodeMix"):
+        if tip == "ShaderNodeMixRGB":
+            ifac, ia, ib = n.inputs["Fac"], n.inputs["Color1"], n.inputs["Color2"]
+        else:
+            if getattr(n, 'data_type', 'RGBA') != 'RGBA':
+                return None
+            ifac, ia, ib = n.inputs[0], n.inputs[6], n.inputs[7]
+        a, b = _toon_soket_rengi(ia, derinlik + 1), _toon_soket_rengi(ib, derinlik + 1)
+        if a is None or b is None:
+            return a if a is not None else b
+        try:
+            f = 0.25 if ifac.is_linked else max(0.0, min(1.0, float(ifac.default_value)))
+        except Exception:
+            f = 0.25
+        tur = getattr(n, 'blend_type', 'MIX')
+        if tur == 'MULTIPLY':
+            return tuple(x * (1.0 - f + f * y) for x, y in zip(a, b))
+        if tur == 'ADD':
+            return tuple(min(1.0, x + f * y) for x, y in zip(a, b))
+        return tuple(x * (1.0 - f) + y * f for x, y in zip(a, b))
+    if tip == "ShaderNodeTexBrick":
+        a, b = _toon_soket_rengi(n.inputs["Color1"], derinlik + 1), _toon_soket_rengi(n.inputs["Color2"], derinlik + 1)
+        if a is None or b is None:
+            return a if a is not None else b
+        return tuple((x + y) * 0.5 for x, y in zip(a, b))
+    if tip == "ShaderNodeValToRGB":
+        try:
+            el = [tuple(float(x) for x in e.color[:3]) for e in n.color_ramp.elements]
+            return tuple(sum(c[i] for c in el) / len(el) for i in range(3)) if el else None
+        except Exception:
+            return None
+    for ad in ("Color", "Color1", "Image"):
+        if ad in n.inputs:
+            return _toon_soket_rengi(n.inputs[ad], derinlik + 1)
+    return None
+
+
+def _toon_incele(mat):
+    """Malzemenin toon icin ozeti: tur ('duz' | 'isikli' | 'saydam' | 'aynen'), renk (duz temel renk, dogrusal), em_renk ve
+    em_bagli (isima rengi dokuya bagli mi: ekran), alfa_bagli (alfa dokulu: yag / su lekesi), guc okuma yeri (dugum adi, girdi adi)."""
+    oz = dict(tur='duz', renk=(0.5, 0.5, 0.5), em_renk=None, em_bagli=False, alfa_bagli=False, b=None, guc_yer=None)
+    nt = getattr(mat, 'node_tree', None)
+    try:
+        dc = tuple(float(x) for x in mat.diffuse_color[:3])
+    except Exception:
+        dc = (0.8, 0.8, 0.8)
+    isaretli = any(abs(x - 0.8) > 1e-4 for x in dc)      # betiklerin malzemeleri adli renklerini diffuse_color'a da yazar
+    if nt is None:
+        oz['renk'] = dc
+        return oz
+    cik = _toon_cikis_dugumu(nt)
+    yuzey = None
+    try:
+        if cik is not None and cik.inputs["Surface"].is_linked:
+            yuzey = cik.inputs["Surface"].links[0].from_node
+    except Exception:
+        yuzey = None
+    if yuzey is None:
+        oz['tur'] = 'aynen'          # yuzeyi olmayan malzeme (hacim): dokunulmaz (toon'da toz hacmi zaten kurulmaz)
+        return oz
+    b = yuzey if yuzey.bl_idname == "ShaderNodeBsdfPrincipled" else None
+    if b is None and yuzey.bl_idname == "ShaderNodeEmission":
+        r = _toon_soket_rengi(yuzey.inputs["Color"]) or dc
+        oz.update(tur='isikli', renk=r, em_renk=r, em_bagli=yuzey.inputs["Color"].is_linked, guc_yer=(yuzey.name, "Strength"))
+        return oz
+    if b is None:
+        for n in nt.nodes:
+            if n.bl_idname == "ShaderNodeBsdfPrincipled":
+                b = n
+                break
+    if b is None:
+        oz['renk'] = dc
+        return oz
+    oz['b'] = b.name
+    # temel renk: goruntu dokusu varsa ortalamasi; yoksa malzemenin adli rengi (diffuse_color); o da yoksa dugum agacindan
+    temel = b.inputs["Base Color"]
+    renk = None
+    if temel.is_linked:
+        try:
+            if temel.links[0].from_node.bl_idname == "ShaderNodeTexImage":
+                renk = _toon_resim_rengi(temel.links[0].from_node.image)
+        except Exception:
+            renk = None
+    if renk is None and isaretli:
+        renk = dc
+    if renk is None:
+        renk = _toon_soket_rengi(temel) or dc
+    oz['renk'] = tuple(max(0.0, min(1.0, float(x))) for x in renk)
+    # saydam: gecirgen cam ya da sabit dusuk alfa (saat cami, ampul cami, pano penceresi): toon'da gorunmez
+    gec, alfa = _toon_gir(b, ("Transmission Weight", "Transmission")), _toon_gir(b, ("Alpha",))
+    try:
+        if gec is not None and not gec.is_linked and float(gec.default_value) > 0.5:
+            oz['tur'] = 'saydam'
+            return oz
+        if alfa is not None and not alfa.is_linked and float(alfa.default_value) < 0.5:
+            oz['tur'] = 'saydam'
+            return oz
+    except Exception:
+        pass
+    oz['alfa_bagli'] = bool(alfa is not None and alfa.is_linked)
+    # isik yayan: guc > 0 ve renk siyah degil (ya da dokuya bagli: ekran)
+    er, eg = _toon_gir(b, _TOON_EM_RENK), _toon_gir(b, ("Emission Strength",))
+    # (vitrin ve neonun gucu varyanta gore 0 olabilir: onlar o an sonuk olsa da isik yayan sayilir, gucu toon_esitle izler)
+    try:
+        dinamik = any(m is not None and m.name == mat.name for m in [DIS.get('vitrin')] + list(DIS.get('neon', [])))
+        guc = float(eg.default_value) if eg is not None else (1.0 if er is not None else 0.0)
+        if er is not None and (guc > 1e-4 or dinamik):
+            if er.is_linked:
+                oz.update(tur='isikli', em_bagli=True, em_renk=_toon_soket_rengi(er) or oz['renk'])
+            else:
+                c = tuple(float(x) for x in er.default_value[:3])
+                if max(c) > 1e-4:
+                    oz.update(tur='isikli', em_renk=c)
+            if oz['tur'] == 'isikli' and eg is not None:
+                oz['guc_yer'] = (b.name, eg.name)
+    except Exception as e:
+        log("toon: isima okunamadi (duz sayildi):", mat.name, e)
+    return oz
+
+
+def _toon_ortak(ad):
+    """Ortak malzemeler: 'beyaz' (isik cizimindeki mat beyaz), 'saydam' (iki cizimde de gorunmez)."""
+    if ad in TOON_DURUM:
+        return TOON_DURUM[ad]
+    m, nt, cik = _toon_bos_mat("Toon_" + ad)
+    if ad == 'saydam':
+        d = nt.nodes.new("ShaderNodeBsdfTransparent")
+    else:
+        k = float(AYAR['toon_beyaz'])
+        d = nt.nodes.new("ShaderNodeBsdfDiffuse")
+        d.inputs["Color"].default_value = (k, k, k, 1.0)
+    nt.links.new(d.outputs[0], cik.inputs["Surface"])
+    TOON_DURUM[ad] = m
+    return m
+
+
+def _toon_renk_mat(mat, oz):
+    """RENK cizimindeki malzeme: duz rengini (isik yayan: isima rengini / ekran resmini) isik olarak yayar. Alfa ya da isima rengi
+    dokuya bagliysa malzemenin KOPYASI uzerinde (bagli dugumler kopyada durur); degilse tek dugumlu yeni malzeme.
+    -> (malzeme, isima dugumunun adi)"""
+    isikli = oz['tur'] == 'isikli'
+    if oz['b'] is not None and (oz['alfa_bagli'] or (isikli and oz['em_bagli'])):
+        m = mat.copy()
+        m.name = "Toon_renk_" + mat.name
+        _MADE['materials'].append(m)
+        nt = m.node_tree
+        b = nt.nodes.get(oz['b'])
+        cik = _toon_cikis_dugumu(nt)
+    else:
+        m, nt, cik = _toon_bos_mat("Toon_renk_" + mat.name)
+        b = None
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.0
+    c = oz['em_renk'] if isikli and oz['em_renk'] is not None else oz['renk']
+    em.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+    if b is not None and isikli and oz['em_bagli']:
+        nt.links.new(_toon_gir(b, _TOON_EM_RENK).links[0].from_socket, em.inputs["Color"])
+    son = em.outputs[0]
+    if b is not None and oz['alfa_bagli']:
+        es = nt.nodes.new("ShaderNodeMath")
+        es.operation = 'GREATER_THAN'
+        nt.links.new(_toon_gir(b, ("Alpha",)).links[0].from_socket, es.inputs[0])
+        es.inputs[1].default_value = float(AYAR['toon_alfa_esik'])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(es.outputs[0], mx.inputs[0])
+        nt.links.new(tr.outputs[0], mx.inputs[1])
+        nt.links.new(em.outputs[0], mx.inputs[2])
+        son = mx.outputs[0]
+    nt.links.new(son, cik.inputs["Surface"])
+    m.diffuse_color = (c[0], c[1], c[2], 1.0)
+    return m, em.name
+
+
+def _toon_isik_mat(mat, oz):
+    """ISIK cizimindeki isik yayan malzeme: sahneye kendi rengiyle isik verir (mat beyaz + isima), kameraya tam beyaz gorunur
+    (her zaman aydinlik kademe). Gucu 0 iken (gunduz neon) siradan mat beyaz gibi davranir (toon_esitle 'acik' degerini yazar).
+    -> (malzeme, isima dugumunun adi, kamera anahtari dugumunun adi)"""
+    m, nt, cik = _toon_bos_mat("Toon_isik_" + mat.name)
+    k = float(AYAR['toon_beyaz'])
+    df = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (k, k, k, 1.0)
+    em = nt.nodes.new("ShaderNodeEmission")
+    c = oz['em_renk'] if oz['em_renk'] is not None else oz['renk']
+    em.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+    em.inputs["Strength"].default_value = 0.0
+    top = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(df.outputs[0], top.inputs[0])
+    nt.links.new(em.outputs[0], top.inputs[1])
+    kam = nt.nodes.new("ShaderNodeEmission")
+    kam.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    kam.inputs["Strength"].default_value = 4.0
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    carp = nt.nodes.new("ShaderNodeMath")
+    carp.operation = 'MULTIPLY'
+    nt.links.new(lp.outputs["Is Camera Ray"], carp.inputs[0])
+    carp.inputs[1].default_value = 0.0
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(carp.outputs[0], mx.inputs[0])
+    nt.links.new(top.outputs[0], mx.inputs[1])
+    nt.links.new(kam.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], cik.inputs["Surface"])
+    return m, em.name, carp.name
+
+
+def toon_cift(mat):
+    """Malzemenin toon karsiliklari: (RENK cizimindeki, ISIK cizimindeki). Ilk istendiginde kurulur; kurulamazsa malzemenin
+    kendisi (o parca orijinal gorunumuyle kalir, log'a yazilir)."""
+    ciftler = TOON_DURUM.setdefault('cift', {})
+    if mat.name in ciftler:
+        return ciftler[mat.name]
+    cift = (mat, mat)
+    try:
+        oz = _toon_incele(mat)
+        if oz['tur'] == 'saydam':
+            cift = (_toon_ortak('saydam'), _toon_ortak('saydam'))
+        elif oz['tur'] == 'isikli':
+            rm, r_em = _toon_renk_mat(mat, oz)
+            im, i_em, i_kam = _toon_isik_mat(mat, oz)
+            TOON_DURUM.setdefault('isikli', []).append(dict(asil=mat, oz=oz, renk=rm, renk_em=r_em, isik=im, isik_em=i_em, isik_kam=i_kam))
+            cift = (rm, im)
+        elif oz['tur'] == 'duz':
+            cift = (_toon_renk_mat(mat, oz)[0], _toon_ortak('beyaz'))
+    except Exception:
+        log("HATA toon malzemesi (orijinal kaldi):", mat.name, "\n" + traceback.format_exc())
+        cift = (mat, mat)
+    ciftler[mat.name] = cift
+    return cift
+
+
+def toon_esitle():
+    """Isik yayan malzemelerin o anki gucunu (varyant_uygula vitrin ve neonu degistirir) toon karsiliklarina yazar: gucu 0 olan
+    (gunduz neon, sonuk vitrin) siradan duz renkli yuzeydir; yanan kendi renginde ve kameraya 'aydinlik' gorunur."""
+    for k in TOON_DURUM.get('isikli', []):
+        try:
+            oz = k['oz']
+            guc = 1.0
+            if oz['guc_yer'] is not None:
+                guc = float(k['asil'].node_tree.nodes[oz['guc_yer'][0]].inputs[oz['guc_yer'][1]].default_value)
+            acik = guc > 1e-4
+            em = k['renk'].node_tree.nodes[k['renk_em']]
+            if not oz['em_bagli']:
+                c = (oz['em_renk'] or oz['renk']) if acik else oz['renk']
+                em.inputs["Color"].default_value = (c[0], c[1], c[2], 1.0)
+                em.inputs["Strength"].default_value = min(1.0, guc) if acik else 1.0
+            else:
+                em.inputs["Strength"].default_value = min(1.0, guc) if acik else 0.0
+            nt = k['isik'].node_tree
+            nt.nodes[k['isik_em']].inputs["Strength"].default_value = guc * float(AYAR['toon_emisyon']) if acik else 0.0
+            nt.nodes[k['isik_kam']].inputs[1].default_value = 1.0 if acik else 0.0
+        except Exception as e:
+            log("toon: isima eslenemedi:", getattr(k.get('asil'), 'name', '?'), e)
+
+
+def _toon_slotlar():
+    """Sahnedeki butun ag / egri / yazi verilerinin malzeme yuvalari: [(veri, [malzemeler])] (o anki, yani ORIJINAL malzemeler)."""
+    liste, gorulen = [], set()
+    for o in SC.objects:
+        me = getattr(o, 'data', None)
+        if me is None or not hasattr(me, 'materials'):
+            continue
+        anahtar = (o.type, me.name)
+        if anahtar in gorulen:
+            continue
+        gorulen.add(anahtar)
+        liste.append((me, [me.materials[i] for i in range(len(me.materials))]))
+    return liste
+
+
+def _toon_uygula(slotlar, hangi):
+    """Yuvalara toon karsiliklarini koyar (hangi: 0 RENK, 1 ISIK). Once butun karsiliklar kurulur, sonra gucler eslenir."""
+    for me, mats in slotlar:
+        for i, m in enumerate(mats):
+            if m is not None:
+                me.materials[i] = toon_cift(m)[hangi]
+    toon_esitle()
+
+
+def _toon_geri(slotlar):
+    for me, mats in slotlar or ():
+        for i, m in enumerate(mats):
+            try:
+                me.materials[i] = m
+            except Exception:
+                pass
+
+
+def _toon_parlaklik(a, np):
+    return a[:, :, 0] * TOON_PARLAKLIK[0] + a[:, :, 1] * TOON_PARLAKLIK[1] + a[:, :, 2] * TOON_PARLAKLIK[2]
+
+
+def _toon_esik_yolu():
+    return os.path.join(OUT_DIR, "toon_esik.json")
+
+
+def _toon_esik_bul(isik, np):
+    """Kademe esikleri (isik cizimindeki parlaklik): cfg'deki toon_esik ya da bu karenin yuzdelikleri (toon_yuzde)."""
+    e = AYAR.get('toon_esik')
+    if e:
+        t1, t2 = float(e[0]), float(e[1])
+    else:
+        l = _toon_parlaklik(isik, np)
+        y = AYAR['toon_yuzde']
+        t1, t2 = float(np.percentile(l, float(y[0]))), float(np.percentile(l, float(y[1])))
+        # uclar: cok karanlik / cok patlamis karede de uc kademe kalsin (tam beyaz piksel her zaman aydinlik)
+        t2 = max(0.08, min(0.90, t2))
+        t1 = max(0.03, min(t2 - 0.05, t1))
+    return (t1, min(max(t2, t1 + 0.01), 0.999))
+
+
+def toon_birlestir(renk, isik, px_x, np):
+    """RENK x kademe(ISIK) -> (h, w, 4) opak dizi (goruntu degerleri). Esikler TOON_DURUM['esik']."""
+    hh, ww = min(renk.shape[0], isik.shape[0]), min(renk.shape[1], isik.shape[1])
+    a = renk[:hh, :ww, :3].astype(np.float32)
+    li = isik[:hh, :ww, :3].astype(np.float32)
+    r = int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0))
+    if r >= 1:
+        li = _kutu_bulanik(li, r, np)
+    l = _toon_parlaklik(li, np)
+    if r >= 1:
+        ham = _toon_parlaklik(isik[:hh, :ww, :3], np)
+        l = np.maximum(l, np.where(ham >= 0.98, ham, 0.0))     # kucuk isiklar (LED) bulaniklikta sonmesin
+    t1, t2 = TOON_DURUM['esik']
+    g = max(1e-4, float(AYAR['toon_gecis']))
+
+    def adim(t):
+        x = np.clip((l - (t - g)) / (2.0 * g), 0.0, 1.0)
+        return (x * x * (3.0 - 2.0 * x))[:, :, None]
+    w1, w2 = adim(t1), adim(t2)
+    golge, orta, acik = (np.array([float(x) for x in AYAR[k][:3]], dtype=np.float32) for k in ('toon_golge', 'toon_orta', 'toon_acik'))
+    carp = golge + (orta - golge) * w1 + (acik - orta) * w2
+    k = float(AYAR['toon_isik_renk'])
+    if k > 1e-4:
+        # isigin rengi (sicak gunes / lamba, serin gok): genis bulanik, yalniz aydinlik kademede ve kisik (yuzey duz kalsin)
+        lb = _kutu_bulanik(li, max(2, int(round(0.012 * px_x))), np)
+        kro = np.clip(lb / np.maximum(_toon_parlaklik(lb, np), 1e-3)[:, :, None], 0.75, 1.25)
+        carp = carp * (1.0 + k * (kro - 1.0) * w2)
+    gri = a.mean(axis=2, keepdims=True)
+    a = np.clip(gri + (a - gri) * float(AYAR['toon_doygunluk']), 0.0, 1.0)
+    s = np.clip(a * carp, 0.0, 1.0)
+    tb = np.array([float(x) for x in AYAR['toon_taban'][:3]], dtype=np.float32)
+    s = s + (1.0 - s) * tb
+    cik = np.ones((hh, ww, 4), dtype=np.float32)
+    cik[:, :, :3] = np.clip(s, 0.0, 1.0)
+    return cik
+
+
+def toon_ciz(yol, px_x, px_y, ornek, sinir=None):
+    """ciz'in toon hali (ayni cagri): RENK ve ISIK cizimleri (OUT_DIR/toon_renk.png, toon_isik.png), sonra kademeli birlesim
+    yol'a yazilir. Malzeme yuvalari cizimden sonra orijinallerine doner (floresan_ayarla / varyant_uygula orijinallerle calisir)."""
+    import numpy as np
+    y_renk, y_isik = os.path.join(OUT_DIR, "toon_renk.png"), os.path.join(OUT_DIR, "toon_isik.png")
+    vs, cy = SC.view_settings, SC.cycles
+    onceki = (vs.view_transform, vs.look, vs.exposure)
+    ayarlar = {}
+    for ad in ("use_denoising", "max_bounces", "use_adaptive_sampling"):
+        try:
+            ayarlar[ad] = getattr(cy, ad)
+        except Exception:
+            pass
+    bg = DIS.get('bg')
+    bg_guc = None
+    slotlar = _toon_slotlar()
+    try:
+        try:
+            vs.view_transform = 'Standard'       # renkler ve isik miktari bozulmadan (AgX egri uygular)
+            vs.look = 'None'
+        except Exception:
+            pass
+        # 1) RENK: duz renkler isik olarak; isik, golge, sekme yok; gok kendi renginde
+        vs.exposure = 0.0
+        _toon_uygula(slotlar, 0)
+        for ad, deger in (("use_denoising", False), ("max_bounces", 0), ("use_adaptive_sampling", False)):
+            try:
+                setattr(cy, ad, deger)
+            except Exception:
+                pass
+        if bg is not None:
+            bg_guc = bg.inputs[1].default_value
+            bg.inputs[1].default_value = 1.0
+        ciz(y_renk, px_x, px_y, max(8, min(int(ornek), int(AYAR['toon_ornek_renk']))), sinir)
+        if bg is not None:
+            bg.inputs[1].default_value = bg_guc
+            bg_guc = None
+        for ad, deger in ayarlar.items():
+            try:
+                setattr(cy, ad, deger)
+            except Exception:
+                pass
+        # 2) ISIK: mat beyaz yuzeyler, sahnenin isiklari
+        _toon_uygula(slotlar, 1)
+        vs.exposure = float(AYAR['pozlama']) + float(AYAR['toon_isik_poz'])
+        ciz(y_isik, px_x, px_y, ornek, sinir)
+    finally:
+        _toon_geri(slotlar)
+        if bg is not None and bg_guc is not None:
+            bg.inputs[1].default_value = bg_guc
+        for ad, deger in ayarlar.items():
+            try:
+                setattr(cy, ad, deger)
+            except Exception:
+                pass
+        try:
+            vs.view_transform = onceki[0]
+            vs.look = onceki[1]
+        except Exception:
+            pass
+        vs.exposure = onceki[2]
+    renk, isik = _oku(y_renk), _oku(y_isik)
+    if 'esik' not in TOON_DURUM:
+        TOON_DURUM['esik'] = _toon_esik_bul(isik, np)
+        if sinir is not None:
+            log("UYARI toon: esikler tam kareden degil bir kirpintidan bulundu (once tam uretim calismali):", TOON_DURUM['esik'])
+        else:
+            try:
+                with open(_toon_esik_yolu(), "w", encoding="utf-8", newline="\n") as fh:
+                    json.dump({"esik": [round(x, 5) for x in TOON_DURUM['esik']]}, fh)
+                    fh.write("\n")
+            except Exception as e:
+                log("toon: esikler yazilamadi:", e)
+        log("toon esikleri (koyu/orta, orta/aydinlik):", TOON_DURUM['esik'])
+    cik = toon_birlestir(renk, isik, px_x, np)
+    _yaz(cik, yol)
+    log("yazildi (toon)", yol, "%dx%d" % (cik.shape[1], cik.shape[0]))
+
+
+def toon_hazirla(yukle=False):
+    """Sahne ve isiklar kurulduktan sonra, cizimden once: isiklar sertlesir ve azalir. yukle: yalniz-yama kipi (KURYE_GARAJ_SADECE):
+    esikler tam uretimin yazdigi dosyadan okunur (yamalar tabanla ayni kademelere otursun)."""
+    kd, kb = float(AYAR['toon_dolgu']), float(AYAR['toon_isik_boy'])
+    for lo in ISIKLAR:
+        try:
+            ld = lo.data
+            if lo.name.startswith(("Am_dolgu", "Am_bis_dolgu", "Am_mont_dolgu")):
+                ld.energy = ld.energy * kd
+            if ld.type == 'SUN':
+                ld.angle = min(ld.angle, math.radians(0.6))
+            elif ld.type in ('POINT', 'SPOT'):
+                ld.shadow_soft_size = ld.shadow_soft_size * kb
+        except Exception as e:
+            log("toon: isik ayarlanamadi:", lo.name, e)
+    # karsiliklar simdi kurulur (varyant_uygula'dan ONCE: neon ve vitrin yanikken incelenir); sonradan takilan malzemeler
+    # (islak / karli zemin, sonuk floresan) ilk kullanildiklarinda (toon_cift)
+    n = 0
+    for me, mats in _toon_slotlar():
+        for m in mats:
+            if m is not None:
+                toon_cift(m)
+                n += 1
+    for m in [DIS.get('vitrin')] + list(DIS.get('neon', [])) + [FLORESAN.get('yanik'), FLORESAN.get('sonuk')]:
+        if m is not None:
+            toon_cift(m)
+    log("toon malzemeleri: %d yuva, %d malzeme, %d isik yayan" % (n, len(TOON_DURUM.get('cift', {})), len(TOON_DURUM.get('isikli', []))))
+    if yukle and not AYAR.get('toon_esik'):
+        try:
+            with open(_toon_esik_yolu(), "r", encoding="utf-8") as fh:
+                e = json.load(fh)["esik"]
+            TOON_DURUM['esik'] = (float(e[0]), float(e[1]))
+            log("toon esikleri (diskten):", TOON_DURUM['esik'])
+        except Exception as e:
+            log("UYARI toon: %s okunamadi; esikler ilk yamadan bulunacak (tabanla tutmayabilir)" % _toon_esik_yolu(), e)
+    log("toon stili: toz ve alan derinligi kapali, dolgu x%.2f, isik boyu x%.2f" % (kd, kb))
+
+
 # ------------------------------------------------------------------ ana
 def ana():
     global SC, ROOT, TH
     os.makedirs(OUT_DIR, exist_ok=True)
+    if TOON:
+        AYAR.update(AYAR_TOON)      # toon varsayilanlari (cfg.json bunlari da ezebilir; toon'un kendi cfg.json'u: OUT_DIR)
     ayar_oku()
+    if TOON:
+        AYAR['toz'] = 0.0           # toon: toz hacmi / isik huzmesi yok (duz renkli cizimde hacim kullanilmaz)
     os.makedirs(CIKTI, exist_ok=True)
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
@@ -2150,6 +2783,11 @@ def ana():
             cd.dof.aperture_fstop = float(AYAR['fstop'])
         except Exception as e:
             log("alan derinligi yok:", e)
+        if TOON:
+            try:
+                cd.dof.use_dof = False      # toon: her sey keskin ve duz (bulanik kenar ara ton uretir)
+            except Exception:
+                pass
         _MADE['cameras'].append(cd)
         cam = bpy.data.objects.new("AnaMenuGaraj_Cam", cd)
         SC.collection.objects.link(cam)
@@ -2248,6 +2886,8 @@ def ana():
             return
         saat_ibrelerini_gizle()   # ibreleri arayuz cizer (taban, yamalar ve katmanlar ibresiz)
         garaj_isiklari_kur()
+        if TOON:
+            toon_hazirla(yukle=bool(sadece))      # isiklar sertlesir; yalniz-yama kipinde esikler diskten
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 
         if sadece:
@@ -2257,7 +2897,7 @@ def ana():
         # 1) sahne (opak; toz hacmi acik): TABAN = yalniz ic lambalar (u227; gunun saati ve yagmur yamalarla, adim 2b)
         varyant_uygula("ic")
         sahne_yol = os.path.join(CIKTI, ONEK + ".png")
-        ciz(sahne_yol, px_x, px_y, ornek)
+        sahne_ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0
         log("%s.png %.1f MB, %.0f sn" % (ONEK, mb, time.time() - t1) + ("  UYARI: 10 MB'tan buyuk, cfg.json'da boyu kucult" if mb > 10 else ""))
 
@@ -2274,14 +2914,22 @@ def ana():
                 fl_yama = floresan_yama_alani(px_x, px_y)
                 ok = max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek'])))
                 y_yanik, y_sonuk = os.path.join(OUT_DIR, "floresan_yanik.png"), os.path.join(OUT_DIR, "floresan_sonuk.png")
-                floresan_ayarla(True)
-                ciz(y_yanik, px_x, px_y, ok, fl_yama)
-                floresan_ayarla(False)
-                ciz(y_sonuk, px_x, px_y, ok, fl_yama)
-                k0, k1 = _oku(y_yanik), _oku(y_sonuk)
                 taban = _kirp(sahne, fl_yama, sahne.shape[0])
-                hh, ww = min(taban.shape[0], k0.shape[0], k1.shape[0]), min(taban.shape[1], k0.shape[1], k1.shape[1])
-                renk = np.clip(taban[:hh, :ww, :3] + (k1[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
+                if TOON:
+                    # toon: fark yontemi yok (bkz. isik_yamalari_ciz); yama dogrudan floresan sonukken cizilen kirpinti
+                    floresan_ayarla(False)
+                    sahne_ciz(y_sonuk, px_x, px_y, ok, fl_yama)
+                    k1 = _oku(y_sonuk)
+                    hh, ww = min(taban.shape[0], k1.shape[0]), min(taban.shape[1], k1.shape[1])
+                    renk = np.clip(k1[:hh, :ww, :3], 0.0, 1.0)
+                else:
+                    floresan_ayarla(True)
+                    ciz(y_yanik, px_x, px_y, ok, fl_yama)
+                    floresan_ayarla(False)
+                    ciz(y_sonuk, px_x, px_y, ok, fl_yama)
+                    k0, k1 = _oku(y_yanik), _oku(y_sonuk)
+                    hh, ww = min(taban.shape[0], k0.shape[0], k1.shape[0]), min(taban.shape[1], k0.shape[1], k1.shape[1])
+                    renk = np.clip(taban[:hh, :ww, :3] + (k1[:hh, :ww, :3] - k0[:hh, :ww, :3]), 0.0, 1.0)
                 n = yama_yaz(renk, os.path.join(CIKTI, ONEK + "_floresan.png"), yumusak=max(8, int(28 * px_x / 1920)))
                 log("floresan yamasi %.2f MB, %.0f sn" % (n / 1048576.0, time.time() - t2), fl_yama)
             except Exception:
@@ -2337,6 +2985,7 @@ def ana():
         log("ok ana menu garaji %.1fs" % (time.time() - t1))
     finally:
         temizle()
+        TOON_DURUM.clear()
         FLORESAN.clear()
         DIS_NESNE.clear()
         DIS.clear()

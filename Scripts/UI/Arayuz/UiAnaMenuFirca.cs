@@ -36,6 +36,9 @@ namespace KuryeTycoon
         static readonly float[] Gren = { 0.03f, 0.05f, 0.07f };
         static readonly float[] Duz = { 1f, 1.5f, 2.2f };
         static readonly float[] Gece = { 0.2f, 0.3f, 0.4f };
+        // toon render (AnaMenuGaraj.ToonEtkin): render zaten düz renkli ve gölgeleri lacivert: düzleştirme (Kuwahara) yok, gece
+        // tonu daha düşük (üst üste binmesin); kenar kaydırma ve gren aynı
+        static readonly float[] GeceToon = { 0.08f, 0.12f, 0.16f };
 
         /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
         public static bool OturumdaKapali;
@@ -92,8 +95,9 @@ namespace KuryeTycoon
             f.AddParameter(new FilterParameter(Guc[s]));
             f.AddParameter(new FilterParameter(Gren[s]));
             f.AddParameter(new FilterParameter((float)(tohum % 997)));
-            f.AddParameter(new FilterParameter(Duz[s]));
-            malzeme.SetFloat("_GeceTon", Gece[s]);
+            bool toon = AnaMenuGaraj.ToonEtkin;
+            f.AddParameter(new FilterParameter(toon ? 0f : Duz[s]));
+            malzeme.SetFloat("_GeceTon", toon ? GeceToon[s] : Gece[s]);
             return new List<FilterFunction> { f };
         }
     }
