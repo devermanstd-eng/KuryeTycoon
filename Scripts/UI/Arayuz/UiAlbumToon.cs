@@ -189,7 +189,14 @@ namespace KuryeTycoon
         void OdToonFirca(bool acik)
         {
             if (odSahne == null) return;
-            if (acik && odToonKurulan && odSahneli) FircaFiltre.Uygula(odSahne, Time.unscaledTime);
+            if (acik && odToonKurulan && odSahneli)
+            {
+                // odSahne zaten ekran boyunda (perdeyi kaplar, resim background-position ile kayar): filtre doğru alana takılır.
+                // Sahneye oturtulan çocuk tuvaller (odc-tuval: OdcOlcekle) ekrandan taşabilir: kap kırpsın ki filtre alanı
+                // ekran boyunu aşmasın (ana menüde taşan tuvale takılan filtre altta filtresiz şerit bırakıyordu)
+                if (odSahne.style.overflow.value != Overflow.Hidden) odSahne.style.overflow = Overflow.Hidden;
+                FircaFiltre.Uygula(odSahne, Time.unscaledTime);
+            }
             else FircaFiltre.Kaldir(odSahne);
         }
     }

@@ -582,7 +582,7 @@ namespace KuryeTycoon
         {
             var a = AmdEkranBul(kod);
             if (a == null) return null;
-            var k = new AmeEkranEl { a = a, dis = U.Gecirgen(amgTuval, "am-garaj-arma") };
+            var k = new AmeEkranEl { a = a, dis = U.Gecirgen(amgYaziTuval ?? amgTuval, "am-garaj-arma") };   // toon: filtresiz kapta (yazı net)
             k.orta = U.Gecirgen(k.dis, "am-garaj-arma-orta");
             k.ic = U.Gecirgen(k.orta, "am-garaj-arma-ic");
             k.W = w;

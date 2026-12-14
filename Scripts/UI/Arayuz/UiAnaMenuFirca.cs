@@ -18,6 +18,13 @@ namespace KuryeTycoon
         /// <summary>Saniyedeki kaynama adımı (kenarların değişme sıklığı; elle çizilmiş animasyon gibi "ikişerli" his).</summary>
         public static float KaynamaHizi => AnaMenuGaraj.ToonEtkin ? 2f : 6f;   // 8'de titreşim gibi duruyordu; toon'da "titreşim çok" (14.12): saniyede 2
 
+        /// <summary>Filtre kaynar mı (her 1 / KaynamaHizi sn yeni tohum: kenar dişleri değişir). Toon'da HAYIR (15.12: takvimin
+        /// rakamları, notlar, küçük yazılar sürekli değişip titriyordu): tohum sabit, filtre bir kez takılır; yalnız şiddet
+        /// değişince yeniden kurulur. Klasikte eskisi gibi kaynar.</summary>
+        public static bool Kaynar => !AnaMenuGaraj.ToonEtkin;
+        /// <summary>Toon'da sabit tohum (kenar deseni hep aynı).</summary>
+        public const int SabitTohum = 7;
+
         public static bool Acik
         {
             get => PlayerPrefs.GetInt(AcikAnahtar, 1) == 1;
@@ -40,29 +47,40 @@ namespace KuryeTycoon
         // tonu daha düşük (üst üste binmesin); kenar kaydırma ve gren aynı
         static readonly float[] GeceToon = { 0.08f, 0.12f, 0.16f };
         // toon'da kenar dişleri daha ince ve gren daha az: düz render netliğini korusun ("titriyor, net değil")
-        static readonly float[] GucToon = { 0.6f, 1f, 1.4f };   // ayrıntı kaybolmasın (küçük yazılar, etiketler)
+        static readonly float[] GucToon = { 0.5f, 0.8f, 1.1f };   // ayrıntı kaybolmasın (küçük yazılar, etiketler); 15.12: {0.6,1,1.4} → {0.5,0.8,1.1}
         static readonly float[] GrenToon = { 0.015f, 0.025f, 0.035f };
 
         /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
         public static bool OturumdaKapali;
 
-        static FilterFunctionDefinition tanim;
-        static Material malzeme;
+        static FilterFunctionDefinition tanim, tanimGecesiz;
+        static Material malzeme, malzemeGecesiz;
         static bool uyarildi;
 
-        static FilterFunctionDefinition Tanim()
+        /// <summary>Filtre tanımı. gece: ana menü garajının malzemesi (gece tonu şiddete göre, Liste yazar); değilse gece tonu
+        /// HEP 0 olan ayrı malzeme (15.12: öteki ekranlarda koyu bölgeleri laciverte çekip "mor-mavi tül" yapıyordu; iki ekran
+        /// aynı malzemeyi paylaşınca da son yazanın değeri geçerli olurdu).</summary>
+        static FilterFunctionDefinition Tanim(bool gece = true)
         {
-            if (tanim != null) return tanim;
+            if (gece ? tanim != null : tanimGecesiz != null) return gece ? tanim : tanimGecesiz;
             var sh = Resources.Load<Shader>("Gorsel/FircaFiltre");
             if (sh == null || !sh.isSupported)
             {
                 if (!uyarildi) { uyarildi = true; Debug.LogWarning("Kurye Tycoon: fırça filtresi yüklenemedi (Resources/Gorsel/FircaFiltre.shader); garaj filtresiz."); }
                 return null;
             }
-            malzeme = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
-            tanim = ScriptableObject.CreateInstance<FilterFunctionDefinition>();
+            var mz = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+            if (!gece) mz.SetFloat("_GeceTon", 0f);
+            var td = ScriptableObject.CreateInstance<FilterFunctionDefinition>();
+            if (gece) { malzeme = mz; tanim = td; } else { malzemeGecesiz = mz; tanimGecesiz = td; }
+            KurTanim(td, mz, gece ? "firca" : "firca_gecesiz");
+            return td;
+        }
+
+        static void KurTanim(FilterFunctionDefinition tanim, Material malzeme, string ad)
+        {
             tanim.hideFlags = HideFlags.HideAndDontSave;
-            tanim.filterName = "firca";
+            tanim.filterName = ad;
             tanim.parameters = new[]
             {
                 new FilterParameterDeclaration { interpolationDefaultValue = new FilterParameter(0f) },
@@ -85,13 +103,12 @@ namespace KuryeTycoon
                     }
                 }
             };
-            return tanim;
         }
 
-        /// <summary>Verilen kaynama adımı için filtre listesi (null: filtre kurulamadı).</summary>
-        public static List<FilterFunction> Liste(int tohum)
+        /// <summary>Verilen kaynama adımı için filtre listesi (null: filtre kurulamadı). gece: gece tonu (yalnız ana menü garajı).</summary>
+        public static List<FilterFunction> Liste(int tohum, bool gece = true)
         {
-            var t = Tanim();
+            var t = Tanim(gece);
             if (t == null) return null;
             int s = Siddet;
             var f = new FilterFunction(t);
@@ -101,26 +118,31 @@ namespace KuryeTycoon
             f.AddParameter(new FilterParameter((float)(tohum % 997)));
             bool toon = AnaMenuGaraj.ToonEtkin;
             f.AddParameter(new FilterParameter(toon ? 0f : Duz[s]));
-            malzeme.SetFloat("_GeceTon", toon ? GeceToon[s] : Gece[s]);
+            if (gece) malzeme.SetFloat("_GeceTon", toon ? GeceToon[s] : Gece[s]);
             return new List<FilterFunction> { f };
         }
 
         // ---- diğer ekranlar için genel yardımcı (toon turu): her ekran kendi tuval öğesine çağırır
         static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, Durum> durumlar = new();
-        sealed class Durum { public int tohum; public float sonraki; public bool takili; }
+        sealed class Durum { public int tohum; public float sonraki; public bool takili; public int siddet = -1; }
 
         /// <summary>Ekranın arka plan/tuval öğesine fırça filtresini takar ve kaynatır; her karede (ya da sık) çağrılabilir.
-        /// Filtre kapalıysa ya da kurulamazsa söker. <paramref name="simdi"/>: Time.unscaledTime.</summary>
-        public static void Uygula(VisualElement el, float simdi)
+        /// Filtre kapalıysa ya da kurulamazsa söker. <paramref name="simdi"/>: Time.unscaledTime. Toon'da kaynamaz (Kaynar): bir
+        /// kez takılır, yalnız şiddet değişince yeniden. geceTonu: koyu bölgeleri laciverte çeken gece tonu (öteki ekranlarda
+        /// kapalı; yalnız ana menü garajı kendi yolundan kullanır).</summary>
+        public static void Uygula(VisualElement el, float simdi, bool geceTonu = false)
         {
             if (el == null) return;
             var d = durumlar.GetOrCreateValue(el);
             if (!Acik || OturumdaKapali) { Kaldir(el); return; }
-            if (d.takili && simdi < d.sonraki) return;
+            int sd = Siddet;
+            if (d.takili && !Kaynar && d.siddet == sd) return;   // toon: sabit desen, yeniden takılmaz
+            if (d.takili && Kaynar && simdi < d.sonraki && d.siddet == sd) return;
             d.sonraki = simdi + 1f / KaynamaHizi;
-            d.tohum++;
+            d.siddet = sd;
+            if (Kaynar) d.tohum++; else d.tohum = SabitTohum;
             List<FilterFunction> liste = null;
-            try { liste = Liste(d.tohum); }
+            try { liste = Liste(d.tohum, geceTonu); }
             catch (System.Exception ex)
             {
                 Debug.LogWarning("Kurye Tycoon: fırça filtresi kurulamadı, kapatıldı: " + ex.Message);
@@ -144,6 +166,7 @@ namespace KuryeTycoon
         int amfTohum;
         float amfSonraki;
         bool amfTakili;
+        int amfSiddet = -1;
 
         /// <summary>AmgCanlandir'dan (ana menü görünürken): fırça filtresini takar / söker ve kaynatır.</summary>
         void AmgFircaCanlandir(float simdi)
@@ -155,9 +178,12 @@ namespace KuryeTycoon
                 if (amfTakili) { hedef.style.filter = StyleKeyword.Null; if (amLogoKap != null) amLogoKap.style.filter = StyleKeyword.Null; amfTakili = false; }
                 return;
             }
-            if (amfTakili && simdi < amfSonraki) return;
+            int sd = FircaFiltre.Siddet;
+            if (amfTakili && !FircaFiltre.Kaynar && amfSiddet == sd) return;   // toon: sabit desen (15.12: yazılar titriyordu)
+            if (amfTakili && FircaFiltre.Kaynar && simdi < amfSonraki && amfSiddet == sd) return;
             amfSonraki = simdi + 1f / FircaFiltre.KaynamaHizi;
-            amfTohum++;
+            amfSiddet = sd;
+            if (FircaFiltre.Kaynar) amfTohum++; else amfTohum = FircaFiltre.SabitTohum;
             List<FilterFunction> liste = null;
             try { liste = FircaFiltre.Liste(amfTohum); }
             catch (System.Exception ex)

@@ -48,7 +48,7 @@ namespace KuryeTycoon
         {
             odcTakvim = null;
             if (y == null || y.takvim == null || !y.takvim.Gecerli || odcAlt == null) return;
-            var k = new OdcTakvimEl { dis = U.Gecirgen(odcAlt, "odc-takvim") };
+            var k = new OdcTakvimEl { dis = U.Gecirgen(odcYazi ?? odcAlt, "odc-takvim") };   // toon: filtresiz kapta (rakamlar net)
             k.orta = U.Gecirgen(k.dis, "odc-takvim-orta");
             k.ic = U.Gecirgen(k.orta, "odc-takvim-ic");
             k.dis.style.display = DisplayStyle.None;   // yeri belli olana kadar

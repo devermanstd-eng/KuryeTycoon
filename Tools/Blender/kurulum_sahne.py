@@ -4588,16 +4588,16 @@ def baski_guncelle(yol, katman_yolu, aciklama, surum):
 # kareleri (sonuk) ayni yolla lamba yamasinin ustune. Yama katmanlari (_ana / _ikincil) orijinaldeki gibi.
 KS_TOON = False          # yalniz bu dosyanin ana()'si acar (ks_toon_baslat): ice aktaran betiklerde hep False
 KS_TOON_AYAR = dict(
-    toon_golge=(0.33, 0.34, 0.58),      # koyu golge kademesi: temel renk x bu (lacivert-mor)
-    toon_ara=(0.53, 0.53, 0.75),        # ara kademe
-    toon_orta=(0.77, 0.76, 0.92),       # orta kademe
+    toon_golge=(0.36, 0.33, 0.44),        # 15.12: (0.33, 0.34, 0.58) lacivert-mor cok maviydi -> hafif mor, az doygun | koyu golge kademesi: temel renk x bu (lacivert-mor)
+    toon_ara=(0.56, 0.53, 0.62),          # 15.12: eski (0.53, 0.53, 0.75) | ara kademe
+    toon_orta=(0.80, 0.78, 0.82),         # 15.12: eski (0.77, 0.76, 0.92); neredeyse notr | orta kademe
     toon_acik=(1.08, 1.05, 1.02),       # aydinlik kademe (temel rengin kendisi; hafif parlak ve sicak)
     toon_gri=(0.0, 0.0, 0.0),           # aydinlik disindaki kademelerde (koyudan aciga) temel rengin griye cekilme payi
     toon_yuzde=(20.0, 42.0, 66.0),      # esikler: taban karenin isik parlakliginin yuzdelikleri (UC deger = dort kademe; IKI = uc)
     toon_esik=None,                     # elle esik (isik cizimindeki parlaklik, 0-1; kucukten buyuge, 2 ya da 3 deger)
     toon_gecis=0.004,                   # kademe sinirinin yari genisligi (parlaklik birimi; kucuk = keskin sinir)
     toon_doygunluk=1.42,                # temel renklerin doygunlugu (1 = aynen)
-    toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
+    toon_taban=(0.040, 0.034, 0.050),     # 15.12: eski (0.030, 0.032, 0.075) koyu lacivert -> notr koyu | en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
     toon_isik_renk=0.2,                 # aydinlik kademede isigin renginin (sicak gunes, serin gok) payi (0 = tamamen duz)
     toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (AYAR pozlama'ya eklenir; yalniz elle esik verildiyse onemli)
     toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte); 0 = yok
@@ -4619,8 +4619,8 @@ KS_TOON_AYAR = dict(
     toon_isik_boy=0.35,                 # nokta / spot isiklarin yumusaklik boyu carpani; gunes acisi en cok 0.6 derece
     toon_ornek_renk=48,                 # renk ciziminin ornek sayisi (kenar yumusatma; desenlerdeki AO kiri kumlanmasin)
     toon_alfa_esik=0.3,                 # alfa dokulu lekeler: bu degerin ustu DUZ opak, alti yok
-    toon_lavanta=0.40,                  # notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali); sicak renklerde dortte bir
-    toon_lavanta_renk=(0.80, 0.84, 1.18),   # ... carpilan renk (goruntu degeri)
+    toon_lavanta=0.15,                    # 15.12: eski 0.40 | notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali); sicak renklerde dortte bir
+    toon_lavanta_renk=(0.92, 0.92, 1.06),  # 15.12: eski (0.80, 0.84, 1.18) | ... carpilan renk (goruntu degeri)
     toon_desenli=None,                  # deseni korunan malzemeler (ad on ekleri); None = temel rengi dugume bagli HEPSI
     toon_duz=(),                        # deseni olsa da tek duz renk kalacak malzemeler (ad on ekleri; or. ["Ks_beton"])
     toon_desen_kademe=7,                # desenli malzemelerde parlaklik kademesi (kucuk = daha duz; renk tonu korunur)

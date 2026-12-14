@@ -4837,17 +4837,17 @@ def render_yakin(od):
 # Saydam (cam) nesneler toon'da cizilmez. Isiklar: kapi dolgusu daha kucuk (belirgin golge), kamera dolgusu kisik, spotlar sert.
 AYAR_TOON = dict(
     # kademeler (koyudan aciga): temel renk x bu. Alttaki dort sonuk odanin, ustteki iki lambanin yikadigi yerlerin kademesi
-    toon_kademe=((0.27, 0.28, 0.52), (0.41, 0.42, 0.66), (0.56, 0.57, 0.79), (0.71, 0.72, 0.89), (0.89, 0.89, 0.98), (1.08, 1.06, 1.02)),
+    toon_kademe=((0.31, 0.28, 0.38), (0.44, 0.41, 0.52), (0.59, 0.57, 0.66), (0.75, 0.72, 0.78), (0.90, 0.88, 0.92), (1.08, 1.06, 1.02)),   # 15.12: lacivert-mor -> az doygun (eski: (0.27, 0.28, 0.52), (0.41, 0.42, 0.66), (0.56, 0.57, 0.79), (0.71, 0.72, 0.89), (0.89, 0.89, 0.98), ...)
     toon_yuzde=(20.0, 42.0, 66.0),      # alt uc esik: sonuk sahnenin isik parlakliginin yuzdelikleri
     toon_yuzde_ust=(45.0, 80.0),        # ust iki esik: butun lambalar yanarken, ucuncu esigin ustunde kalan piksellerin yuzdelikleri
     toon_esik=None,                     # elle esik (bes deger, kucukten buyuge; isik cizimindeki parlaklik 0-1)
     toon_poz=None,                      # isik ciziminin pozlamasi (None: olcumle bulunur)
-    toon_yakin_kademe=((0.46, 0.47, 0.70), (0.68, 0.69, 0.87), (0.88, 0.88, 0.97), (1.08, 1.06, 1.02)),   # yakin cekimin dort kademesi
+    toon_yakin_kademe=((0.49, 0.46, 0.56), (0.72, 0.69, 0.75), (0.89, 0.87, 0.91), (1.08, 1.06, 1.02)),   # 15.12: eski ((0.46, 0.47, 0.70), (0.68, 0.69, 0.87), (0.88, 0.88, 0.97), ...)   # yakin cekimin dort kademesi
     toon_yakin_yuzde=(16.0, 40.0, 68.0),    # ... esikleri: o karenin (yalniz odulun) isik dagiliminin yuzdelikleri
     toon_yakin_poz=None,                # yakin cekimin isik pozlamasi (None: ilk yakin cekimde olcumle bulunur)
     toon_gecis=0.004,                   # kademe sinirinin yari genisligi (parlaklik birimi; kucuk = keskin sinir)
     toon_doygunluk=1.36,                # temel renklerin doygunlugu (1 = aynen)
-    toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
+    toon_taban=(0.040, 0.034, 0.050),     # 15.12: eski (0.030, 0.032, 0.075) koyu lacivert -> notr koyu | en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
     toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte)
     toon_yumusat=56.0,                  # LEKE: isigin kenar korumali dusuk frekans suzgecinin yaricapi (piksel, 1920 genislikte; 0 = kapali).
                                         # Esikten once, opak cizimlerde (sahne ve yamalari); genis duz yuzeyde kademe siniri temiz egri olur
@@ -4866,8 +4866,8 @@ AYAR_TOON = dict(
     toon_isik_boy=0.35,                 # nokta / spot isiklarin yumusaklik boyu carpani
     toon_ornek_renk=48,                 # renk ciziminin ornek sayisi
     toon_alfa_esik=0.3,                 # alfa dokulu malzemeler (afisin yirtigi): bu degerin ustu DUZ opak, alti yok
-    toon_lavanta=0.40,                  # notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (sicak renklerde dortte bir)
-    toon_lavanta_renk=(0.80, 0.84, 1.18),
+    toon_lavanta=0.15,                    # 15.12: eski 0.40 | notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (sicak renklerde dortte bir)
+    toon_lavanta_renk=(0.92, 0.92, 1.06),  # 15.12: eski (0.80, 0.84, 1.18)
     toon_desenli=None,                  # deseni korunan malzemeler (ad on ekleri); None = temel rengi dugume bagli HEPSI
     toon_duz=(),                        # deseni olsa da tek duz renk kalacak malzemeler (ad on ekleri; or. ["odul_beton"])
     toon_desen_kademe=7,                # desenli malzemelerde parlaklik kademesi (kucuk = daha duz; renk tonu korunur)

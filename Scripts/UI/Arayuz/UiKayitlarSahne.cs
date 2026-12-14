@@ -221,9 +221,13 @@ namespace KuryeTycoon
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
         /// <summary>Sahnenin RESİM katmanlarının kabı (render, şirket rengi katmanları, canlılık katmanları: kycAlt / kycUst).
-        /// Orijinalde tuvalin kendisi; toon'da tuvalin ilk çocuğu (kys-sahne-kap): fırça filtresi yalnız buna takılır, kartlar
-        /// (yazılar, düğmeler) tuvalin öteki çocuklarıdır ve net kalır.</summary>
+        /// Orijinalde tuvalin kendisi; toon'da ekran boyundaki filtre kabının (kysFiltreKap) içinde, tuvalle aynı yer ve boyda
+        /// (KysOlcekle ikisini birlikte yazar): kartlar (yazılar, düğmeler) tuvalin çocuklarıdır ve net kalır.</summary>
         VisualElement kysSahneKap;
+        /// <summary>Toon: fırça filtresinin takıldığı ekran boyundaki kırpan kap (left/top/right/bottom 0, overflow hidden).
+        /// Filtre doğrudan ekrandan büyük ve kaydırılmış sahne kabına takılınca UI Toolkit filtreyi ekran boyunda bir alana
+        /// uyguluyor, altta filtresiz bir şerit kalıyordu (ana menüdeki düzeltmenin aynısı: amgFiltreKap).</summary>
+        VisualElement kysFiltreKap;
         /// <summary>Üst satırın arkasındaki şerit (orijinalde yumuşak gölge dokusu; toon'da düz lacivert şerit, boyu KysOlcekle'den).</summary>
         VisualElement kysUstGolge;
         VisualElement kysKok, kysTuval, kysUst;
@@ -276,15 +280,24 @@ namespace KuryeTycoon
             kysKok = ekran;
 
             // Sahne ve yuva başına boyanan katmanlar (yer ve boy KysOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
-            kysTuval = U.Gecirgen(ekran, "kys-tuval");
             if (kysToon)
             {
-                // toon: render ve resim katmanları ayrı bir kapta (fırça filtresi yalnız ona: KycCanlandir); kartlar dışında kalır
-                kysSahneKap = U.Gecirgen(kysTuval, "kys-sahne-kap");
+                // toon: render ve resim katmanları ayrı bir kapta (fırça filtresi yalnız ona: KycCanlandir); kartlar dışında kalır.
+                // Filtre ekran boyundaki kırpan kaba takılır, sahne kabı onun içinde tuvalle aynı yerde (KysOlcekle); tuval
+                // (kartlar, tıklama alanları, karanlık örtü) bu kabın ÜSTÜNDE ayrı kardeştir: sıralama eskisiyle aynı.
+                kysFiltreKap = U.Gecirgen(ekran, "kys-filtre-kap");
+                kysFiltreKap.style.position = Position.Absolute;
+                kysFiltreKap.style.left = 0; kysFiltreKap.style.top = 0; kysFiltreKap.style.right = 0; kysFiltreKap.style.bottom = 0;
+                kysFiltreKap.style.overflow = Overflow.Hidden;
+                kysSahneKap = U.Gecirgen(kysFiltreKap, "kys-sahne-kap");
+                kysSahneKap.style.right = StyleKeyword.Auto;   // yer ve boy KysOlcekle'den (left/top/width/height)
+                kysSahneKap.style.bottom = StyleKeyword.Auto;
                 kysSahneKap.style.backgroundImage = new StyleBackground(kysDoku);
+                kysTuval = U.Gecirgen(ekran, "kys-tuval");
             }
             else
             {
+                kysTuval = U.Gecirgen(ekran, "kys-tuval");
                 kysSahneKap = kysTuval;
                 kysTuval.style.backgroundImage = new StyleBackground(kysDoku);
             }
@@ -357,6 +370,14 @@ namespace KuryeTycoon
             kysTuval.style.top = tepe;
             kysTuval.style.width = dg;
             kysTuval.style.height = dy;
+            if (kysSahneKap != null && kysSahneKap != kysTuval)
+            {
+                // toon: sahne kabı filtre kabının içinde, tuvalle aynı yer ve boy (kesitler, katmanlar tuval pikseliyle yazılır)
+                kysSahneKap.style.left = sol;
+                kysSahneKap.style.top = tepe;
+                kysSahneKap.style.width = dg;
+                kysSahneKap.style.height = dy;
+            }
             kysDg = dg;
             kysDy = dy;
             KysKartYerles();
@@ -631,8 +652,8 @@ namespace KuryeTycoon
         {
             kysAktif = false;
             kysToon = false;
-            FircaFiltre.Kaldir(kysSahneKap);   // toon: render tuvalindeki fırça filtresi (takılı değilse bir şey yapmaz)
-            kysKok = kysTuval = kysUst = kysSahneKap = kysUstGolge = null;
+            FircaFiltre.Kaldir(kysFiltreKap);   // toon: sahnenin fırça filtresi (takılı değilse bir şey yapmaz)
+            kysKok = kysTuval = kysUst = kysSahneKap = kysFiltreKap = kysUstGolge = null;
             kysDoku = null;
             kysYer = null;
             kysDg = kysDy = 0f;

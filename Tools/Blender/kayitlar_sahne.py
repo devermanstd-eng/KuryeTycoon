@@ -2092,7 +2092,7 @@ def ky_izdusum_kontrol():
 # doluysa buradan okur; yoksa orijinal render).
 KY_AYAR_TOON = dict(
     toon_yuzde=(18.0, 40.0, 62.0),      # kademe esikleri (taban karenin isik yuzdelikleri): kagitlar agirlikla aydinlik kademede kalsin
-    toon_lavanta=0.32,                  # notr yuzeylerin lavantaya kaymasi: garajdan biraz az (kagit, siva krem kalsin)
+    toon_lavanta=0.12,                  # notr yuzeylerin lavantaya kaymasi: garajdan biraz az (kagit, siva krem kalsin); 15.12: 0.32 -> 0.12
     toon_dolgu=0.45,                    # Ky_dolgu'nun guc carpani (kapali kose: dolgu cok kisilirsa alt bolum tek kademeye gomulur)
     toon_takvim_kademe=7,               # takvimin aylik resminde parlaklik kademesi (toon_desen_kademe gibi)
 )

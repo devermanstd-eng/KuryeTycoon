@@ -96,7 +96,7 @@ namespace KuryeTycoon
             if (asama != Asama.Yok)
             {
                 garaj?.Canlandir();   // duvar saati
-                if (toon && garaj != null) FircaFiltre.Uygula(garaj.Tuval, Time.unscaledTime);   // toon: sahne fırça kenarlı (kapalıysa kendi söker)
+                if (toon && garaj != null) FircaFiltre.Uygula(garaj.FiltreKap, Time.unscaledTime);   // toon: sahne fırça kenarlı (kapalıysa kendi söker)
             }
             if (asama == Asama.Bekle)
             {
@@ -170,7 +170,7 @@ namespace KuryeTycoon
             if (saatDurdu && GameClock.I != null) GameClock.I.Paused = eskiDurgun;
             saatDurdu = false;
             if (kok != null) kok.style.display = DisplayStyle.None;
-            if (garaj != null) FircaFiltre.Kaldir(garaj.Tuval);
+            if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
         }
 
         /// <summary>Garajı CompanyProfile'daki şirketle boyar (yalnız şirket değiştiyse: CompanyProfile.Surum).</summary>
@@ -192,7 +192,7 @@ namespace KuryeTycoon
             if (doc != null && kok != null && garajSurum != AnaMenuGaraj.Surum)
             {
                 // garaj stili (orijinal / toon) değişti: perdenin içeriği yeni stille baştan kurulur (belge ve panel kalır)
-                if (garaj != null) FircaFiltre.Kaldir(garaj.Tuval);
+                if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
                 kok.RemoveFromHierarchy();
                 kok = null; garaj = null; dolu = null; yazi = null;
             }

@@ -9,7 +9,8 @@
 
 .gs-zemin.gs.ays.toon { background-color: rgb(18, 16, 44); }
 
-/* render'ın kendi öğesi (sahne + ışık yamaları): tuvali kaplar; fırça filtresi yalnız buna takılır (koddan) */
+/* render'ın kendi öğesi (sahne + ışık yamaları): ekran boyundaki filtre kabının içinde, yer ve boyu koddan (tuvalle aynı:
+   AysOlcekle; buradaki %100 yalnız ilk kareye kadar). Fırça filtresi filtre kabına takılır (koddan). */
 .gs.ays.toon .ays-resim {
     position: absolute;
     left: 0;

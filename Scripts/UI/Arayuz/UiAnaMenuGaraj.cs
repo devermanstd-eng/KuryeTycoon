@@ -316,6 +316,10 @@ namespace KuryeTycoon
         /// <summary>Ana menü bu kurulumda garaj arka planıyla kuruldu (AnaMenuKur belirler).</summary>
         bool amGaraj;
         VisualElement amgFiltreKap, amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
+        /// <summary>Toon: okunması gereken yazıların (çanta / mont yazısı, tabela, saat, takvim, LCD, tahta başlıkları) FİLTRESİZ
+        /// tuvali: fırça filtresinin dışında, ekran boyundaki ayrı bir kırpan kapta (amgYaziKap), amgTuval'le aynı yer, boy ve ölçekte
+        /// (AmgOlcekle / AmgCanlandir ikisini birlikte yazar). Filtre küçük yazıları dişleyip okunmaz yapıyordu. Klasikte amgTuval'in kendisi.</summary>
+        VisualElement amgYaziKap, amgYaziTuval;
         readonly List<VisualElement> amgKatmanEl = new List<VisualElement>();
         readonly List<int> amgKatmanRenk = new List<int>();
         readonly List<VisualElement> amgToz = new List<VisualElement>();
@@ -404,6 +408,17 @@ namespace KuryeTycoon
             amgTuval = U.Gecirgen(amgFiltreKap, "am-garaj-tuval");
             amfTakili = false;   // u245: fırça filtresi yeni tuvale yeniden takılır
             amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
+            amgYaziKap = null;
+            amgYaziTuval = amgTuval;
+            if (AnaMenuGaraj.ToonEtkin)
+            {
+                // toon: yazılar filtre kabının hemen üstündeki ikinci (filtresiz) kapta; tuvalin yerini ve ölçeğini aynen alır
+                amgYaziKap = U.Gecirgen(kok, "am-garaj-yazikap");
+                amgYaziKap.style.position = Position.Absolute;
+                amgYaziKap.style.left = 0; amgYaziKap.style.top = 0; amgYaziKap.style.right = 0; amgYaziKap.style.bottom = 0;
+                amgYaziKap.style.overflow = Overflow.Hidden;
+                amgYaziTuval = U.Gecirgen(amgYaziKap, "am-garaj-tuval");   // aynı sınıf: konum ve dönüşüm noktası tuvalle aynı (zemin resmi yok)
+            }
             AmgIsikKur();   // gün dönemi / hava yamaları (tabanın hemen üstünde, katmanların altında)
             foreach (var k in amgYer.katmanlar)
             {
@@ -419,7 +434,7 @@ namespace KuryeTycoon
             // Şirketin adı çantaya ve monta basılı (yer, perspektif ve yazı boyu KsYaziYerles'te; ad ve renk AmgRenkYaz'da)
             foreach (var a in amgYer.yazilar)
             {
-                var k = KsYaziKur(amgTuval, a, "am-garaj-yazi");
+                var k = KsYaziKur(amgYaziTuval, a, "am-garaj-yazi");   // toon: filtresiz kapta (net)
                 if (k == null) continue;
                 if (AmgMontAltMi(a)) amgAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz)
                 else amgYazilar.Add(k);
@@ -448,7 +463,7 @@ namespace KuryeTycoon
                 amgTabLogo.arma = UiArma.Kur(amgTabLogo.ic, "am-garaj-tabela-arma");
                 amgTabLogo.arma.pickingMode = PickingMode.Ignore;
             }
-            amgSaat = AmgSaatKur(amgTuval, amgYer.saat);   // duvar saatinin ibreleri (gerçek saat; AmgCanlandir'da)
+            amgSaat = AmgSaatKur(amgYaziTuval, amgYer.saat);   // duvar saatinin ibreleri (gerçek saat; AmgCanlandir'da)
             // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
             amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
@@ -464,8 +479,8 @@ namespace KuryeTycoon
             }
             // Duvar takvimi (gerçek tarih; UiAnaMenuTakvim.cs). Floresanın sönük yamasından SONRA: yamanın yumuşak sol kenarı takvim
             // sayfasının sağ şeridine biner (render'daki boş kâğıt), altında kalırsa son sütunların rakamları solar.
-            amgTakvim = AmgTakvimKur(amgTuval, amgYer.takvim);
-            ameDurum = AmeKur(amgTuval, amgYer);   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (UiAnaMenuEsya.cs)
+            amgTakvim = AmgTakvimKur(amgYaziTuval, amgYer.takvim);   // toon: filtresiz kapta (rakamlar net)
+            ameDurum = AmeKur(amgYaziTuval, amgYer);   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (UiAnaMenuEsya.cs)
             amgFlParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "floresan");
             amgFlParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             AmgYuzdeGenis(amgFlParilti, amgYer.floresanTup, 1.35f, 9f);
@@ -511,6 +526,13 @@ namespace KuryeTycoon
             amgTuval.style.top = -(dy - y) * amgYer.hizaY;
             amgTuval.style.width = dg;
             amgTuval.style.height = dy;
+            if (amgYaziTuval != null && amgYaziTuval != amgTuval)
+            {
+                amgYaziTuval.style.left = amgTuval.style.left;
+                amgYaziTuval.style.top = amgTuval.style.top;
+                amgYaziTuval.style.width = dg;
+                amgYaziTuval.style.height = dy;
+            }
             amgDg = dg;
             amgDy = dy;
             AmgArmaYerles(dg, dy);
@@ -621,7 +643,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>Tuvalde perspektifle yerleştirilecek boş öğe (dış > orta > iç > harf); iç'e ek sınıf verilebilir.</summary>
-        AmgKutuEl AmgKutuKur(string icSinif = null) => AmgKutuKur(amgTuval, icSinif);
+        AmgKutuEl AmgKutuKur(string icSinif = null) => AmgKutuKur(amgYaziTuval ?? amgTuval, icSinif);   // tabela: toon'da filtresiz kapta
 
         /// <summary>AmgKutuKur'un tuvali dışarıdan alan hâli (yükleme perdesindeki garaj da kullanır: UiYuklemeGaraj.cs).</summary>
         static AmgKutuEl AmgKutuKur(VisualElement tuval, string icSinif)
@@ -902,6 +924,7 @@ namespace KuryeTycoon
             float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
             if (FircaFiltre.Acik && !FircaFiltre.OturumdaKapali) z = 1f;   // fırça filtresinde yavaş yakınlaşma yok: yeniden örnekleme resmi yumuşatıp titretiyordu
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
+            if (amgYaziTuval != null && amgYaziTuval != amgTuval) amgYaziTuval.style.scale = new Scale(new Vector3(z, z, 1f));
             AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
             AmgTakvimGunKontrol(amgTakvim);   // duvar takvimi: gün değiştiyse yeniden çizilir
             AmeCanlandir(ameDurum, Time.unscaledTime);   // LCD yüzdesi, sayaç, tahta başlıkları (dil)
@@ -934,6 +957,7 @@ namespace KuryeTycoon
         {
             amGaraj = false;
             amgFiltreKap = null;
+            amgYaziKap = amgYaziTuval = null;
             amgTuval = amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             amgKatmanEl.Clear();
             amgKatmanRenk.Clear();

@@ -31,6 +31,10 @@ namespace KuryeTycoon
         internal sealed class PerdeGaraj
         {
             VisualElement cerceve, tuval, sirketKap;
+            /// <summary>Toon: okunması gereken yazıların (saat, takvim, LCD, tahta başlıkları, çanta / mont yazısı, tabela) FİLTRESİZ
+            /// kopya kapları: çerçevenin hemen üstünde ekran boyunda kırpan kap, içinde tuvalle aynı yer ve boyda tuval ve şirket kabı
+            /// (Olcekle / Yaz birlikte yazar). Fırça filtresi çerçeveye takılır. Klasikte tuval ve sirketKap'ın kendileri.</summary>
+            VisualElement yaziCerceve, yaziTuval, yaziSirketKap;
             AnaMenuGarajYerlesim yer;
             Texture2D doku;
             readonly List<VisualElement> katmanEl = new List<VisualElement>();
@@ -68,6 +72,21 @@ namespace KuryeTycoon
                 g.sirketKap.style.width = Length.Percent(100f);
                 g.sirketKap.style.height = Length.Percent(100f);
                 g.sirketKap.style.display = DisplayStyle.None;
+                g.yaziTuval = g.tuval;
+                g.yaziSirketKap = g.sirketKap;
+                if (AnaMenuGaraj.ToonEtkin)
+                {
+                    g.yaziCerceve = U.Gecirgen(ust, "yukleme-arka");   // çerçevenin hemen ardından: sahnenin üstünde, karartmanın altında
+                    g.yaziCerceve.style.overflow = Overflow.Hidden;
+                    g.yaziTuval = U.Gecirgen(g.yaziCerceve, "am-garaj-tuval");
+                    g.yaziSirketKap = U.Gecirgen(g.yaziTuval);
+                    g.yaziSirketKap.style.position = Position.Absolute;
+                    g.yaziSirketKap.style.left = 0f;
+                    g.yaziSirketKap.style.top = 0f;
+                    g.yaziSirketKap.style.width = Length.Percent(100f);
+                    g.yaziSirketKap.style.height = Length.Percent(100f);
+                    g.yaziSirketKap.style.display = DisplayStyle.None;
+                }
                 foreach (var k in g.yer.katmanlar)
                 {
                     if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
@@ -81,7 +100,7 @@ namespace KuryeTycoon
                 }
                 foreach (var a in g.yer.yazilar)
                 {
-                    var k = KsYaziKur(g.sirketKap, a, "am-garaj-yazi");
+                    var k = KsYaziKur(g.yaziSirketKap, a, "am-garaj-yazi");   // toon: filtresiz kapta
                     if (k == null) continue;
                     if (AmgMontAltMi(a)) g.altYazilar.Add(k);
                     else g.yazilar.Add(k);
@@ -99,14 +118,14 @@ namespace KuryeTycoon
                 }
                 if (g.yer.tabela != null && g.yer.tabela.Gecerli)
                 {
-                    g.tabLogo = AmgKutuKur(g.sirketKap, "am-garaj-tabela-logo");
+                    g.tabLogo = AmgKutuKur(g.yaziSirketKap, "am-garaj-tabela-logo");
                     g.tabLogo.harf.RemoveFromHierarchy();
                     g.tabLogo.arma = UiArma.Kur(g.tabLogo.ic, "am-garaj-tabela-arma");
                     g.tabLogo.arma.pickingMode = PickingMode.Ignore;
                 }
-                g.saat = AmgSaatKur(g.tuval, g.yer.saat);   // şirketten bağımsız: hep görünür
-                g.takvim = AmgTakvimKur(g.tuval, g.yer.takvim);   // şirketten bağımsız: hep görünür (boş sayfa kalmasın)
-                g.esya = AmeKur(g.tuval, g.yer);   // şirketten bağımsız: ekranlar ve tahta başlıkları boş kalmasın
+                g.saat = AmgSaatKur(g.yaziTuval, g.yer.saat);   // şirketten bağımsız: hep görünür
+                g.takvim = AmgTakvimKur(g.yaziTuval, g.yer.takvim);   // şirketten bağımsız: hep görünür (boş sayfa kalmasın)
+                g.esya = AmeKur(g.yaziTuval, g.yer);   // şirketten bağımsız: ekranlar ve tahta başlıkları boş kalmasın
                 g.cerceve.RegisterCallback<GeometryChangedEvent>(_ => g.Olcekle());
                 return g;
             }
@@ -124,14 +143,24 @@ namespace KuryeTycoon
                 tuval.style.top = -(dy - y) * yer.hizaY;
                 tuval.style.width = dg;
                 tuval.style.height = dy;
+                if (yaziTuval != null && yaziTuval != tuval)
+                {
+                    yaziTuval.style.left = tuval.style.left;
+                    yaziTuval.style.top = tuval.style.top;
+                    yaziTuval.style.width = dg;
+                    yaziTuval.style.height = dy;
+                }
                 AmgSaatYerles(saat, dg, dy);
                 AmgTakvimYerles(takvim, dg, dy);
                 AmeYerles(esya, dg, dy);
                 Yerles();
             }
 
-            /// <summary>Sahnenin çizildiği tuval (toon turu: fırça filtresi buna takılır; yazı ve çubuk net kalır).</summary>
+            /// <summary>Sahnenin çizildiği tuval (ekrandan büyük ve kaydırılmış: "cover").</summary>
             public VisualElement Tuval => tuval;
+            /// <summary>Tuvalin ekran boyundaki kırpan çerçevesi: toon'da fırça filtresi buna takılır (yazı ve çubuk net kalır).
+            /// Filtre doğrudan taşan tuvale takılınca altta filtresiz bir şerit kalıyordu (ana menüdeki amgFiltreKap düzeltmesi).</summary>
+            public VisualElement FiltreKap => cerceve;
 
             /// <summary>Perde açıkken her kare: duvar saati gerçek saati gösterir (saniye değişince yazar).</summary>
             public void Canlandir()
@@ -167,6 +196,7 @@ namespace KuryeTycoon
                 if (sirket == null)
                 {
                     sirketKap.style.display = DisplayStyle.None;
+                    yaziSirketKap.style.display = DisplayStyle.None;
                     return;
                 }
                 var v = sirket.Value;
@@ -182,7 +212,7 @@ namespace KuryeTycoon
                     if (tabLogo != null)
                         foreach (char c in ad)
                         {
-                            var k = AmgKutuKur(sirketKap, null);
+                            var k = AmgKutuKur(yaziSirketKap, null);
                             U.Metin(k.harf, c.ToString());
                             tabHarfler.Add(k);
                         }
@@ -192,6 +222,7 @@ namespace KuryeTycoon
                 AmgSirketBoya(katmanEl, katmanRenk, armalar, yazilar, yer.tabela, tabLogo, tabHarfler, v.ana, v.ikincil, v);
                 AmgMontYaziBoya(yazilar, altYazilar, v.ana);
                 sirketKap.style.display = DisplayStyle.Flex;
+                yaziSirketKap.style.display = DisplayStyle.Flex;
             }
         }
     }

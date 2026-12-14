@@ -5,16 +5,15 @@
    koyu düz alt kenar. Kâğıdın üstündeki mürekkep yarı saydam kahve yerine opak lacivert. Yalnız görünüm: yerleşim (kâğıt
    dikdörtgenleri, kart iskeleti) KayitlarSahne.uss'ten ve koddan aynen. Seçiciler oradakilerden bir sınıf güçlü. */
 
-/* zemin (sahne sığmayınca kenarda kalan): koyu lacivert */
-.gs-zemin.gs.kys-kok.kys-toon { background-color: rgb(18, 16, 44); }
+/* zemin (sahne sığmayınca kenarda kalan): nötr koyu kahve-gri (15.12: lacivert ekranı "mor-mavi tül" altında gösteriyordu) */
+.gs-zemin.gs.kys-kok.kys-toon { background-color: rgb(22, 19, 18); }
 
-/* render ve resim katmanlarının kabı (yalnız toon'da var): tuvali kaplar; fırça filtresi buna takılır (kartlar dışında, net) */
+/* render ve resim katmanlarının kabı (yalnız toon'da var): ekran boyundaki filtre kabının (kys-filtre-kap) içinde, yer ve boyu
+   koddan (tuvalle aynı: KysOlcekle). Fırça filtresi filtre kabına takılır (kartlar dışında, net). */
 .kys-sahne-kap {
     position: absolute;
     left: 0;
     top: 0;
-    right: 0;
-    bottom: 0;
     -unity-background-scale-mode: stretch-to-fill;
 }
 
@@ -23,7 +22,7 @@
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge {
     height: 132px;
     background-image: none;
-    background-color: rgba(18, 16, 44, 0.84);
+    background-color: rgba(24, 20, 18, 0.62);   /* 15.12: lacivert %84 → nötr koyu %62 */
     border-bottom-width: 3px;
     border-bottom-color: rgb(150, 150, 222);
 }
@@ -212,8 +211,9 @@
 
 /* ---------------------------------------------------------------- canlı katmanlar (renk ve doku koddan: düz disk, kademeli örtü)
    öne gelen panonun altındaki gölge: lacivert (siyah-kahve yerine), toz zerreleri düz açık sarı ve biraz iri */
-.gs-zemin.gs.kys-kok.kys-toon .kyc-golge { background-color: rgb(30, 26, 72); }
-.gs-zemin.gs.kys-kok.kys-toon .kyc-golge.dis { background-color: rgb(18, 16, 44); }
+/* panoların gölgesi: düz, nötr koyu kahve (15.12: lacivert rgb(30, 26, 72) / rgb(18, 16, 44) çok maviydi) */
+.gs-zemin.gs.kys-kok.kys-toon .kyc-golge { background-color: rgb(42, 32, 28); }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-golge.dis { background-color: rgb(26, 21, 19); }
 .gs-zemin.gs.kys-kok.kys-toon .kyc-toz-tane { width: 3px; height: 3px; border-radius: 0; background-color: rgb(255, 236, 170); }
 /* gösterge LED'i: düz, koyu kenarlı */
 .gs-zemin.gs.kys-kok.kys-toon .kyc-led { border-width: 1.5px; }

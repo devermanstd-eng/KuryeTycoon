@@ -139,7 +139,7 @@ namespace KuryeTycoon
         static Texture2D kycOrtuDokuToon, kycToonDisk;
         /// <summary>Toon: sıcak ışık lekelerinin (lamba, ışık havuzu, klips ışığı, fare vurgusu) düz rengi; yağmur ışığı; karanlık örtü.</summary>
         static readonly Color KycToonSicak = new Color(1f, 0.84f, 0.46f), KycToonYagmur = new Color(0.62f, 0.70f, 1f);
-        static readonly Color32 KycToonGece = new Color32(18, 16, 44, 255);
+        static readonly Color32 KycToonGece = new Color32(20, 18, 20, 255);   // 15.12: lacivert (18, 16, 44) → nötr koyu (ekran fazla maviydi)
 
         /// <summary>
         /// Toon: yumuşak parıltı dokularının (Pus, Parilti) yerine DÜZ, sert kenarlı beyaz disk (kenarı yalnız 1–2 piksel yumuşak);
@@ -169,6 +169,20 @@ namespace KuryeTycoon
             kycToonDisk.Apply(false, true);
             return kycToonDisk;
         }
+        /// <summary>Toon: günün dönemi tonu (klasikteki ScDonemTonu'nun sabahı mavi, akşamı mor: toon render zaten serin gölgeli,
+        /// üstüne binince ekran "mor-mavi tül" altında gibiydi, 15.12). Sabah / ikindi hafif sıcak, akşam / gece az doygun koyu.</summary>
+        static Color KycToonDonemTonu(AnaMenuIsik.Donem d)
+        {
+            switch (d)
+            {
+                case AnaMenuIsik.Donem.Sabah: return new Color(1f, 0.93f, 0.80f, 0.03f);
+                case AnaMenuIsik.Donem.Ikindi: return new Color(1f, 0.76f, 0.46f, 0.04f);
+                case AnaMenuIsik.Donem.Aksam: return new Color(0.42f, 0.32f, 0.40f, 0.06f);
+                case AnaMenuIsik.Donem.Gece: return new Color(0.12f, 0.10f, 0.14f, 0.10f);
+                default: return new Color(1f, 1f, 1f, 0f);
+            }
+        }
+
         /// <summary>En üstteki kap (kartların da üstünde): karanlık örtü, anahtarın gösterge ışığı ve tıklama alanı.</summary>
         VisualElement kycTepe, kycIsikOrtu, kycIsikNeon, kycIsikSicak, kycIsikKolYama, kycIsikLambaYama;
         /// <summary>Anahtarın kapağındaki gösterge LED'i (ödül duvarındaki anahtarla aynı dil ve renkler: UiAlbumCanli.cs):
@@ -377,13 +391,14 @@ namespace KuryeTycoon
             if (y.gosterge != null && y.gosterge.Gecerli)
             {
                 // gösterge penceresi var (yeni üretim): LED hep yanar (yeşil / turuncu); örtünün ÜSTÜNDE: karanlıkta da parlak
-                var pus = kysToon ? KycToonDisk() : AnaMenuGaraj.Pus;
-                kycLedSizma = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
-                kycLedHale = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
+                // toon (15.12, "anahtarın çevresinde büyük turuncu / yeşil daire"): duvara sızan büyük ışık yok, yalnız LED'in
+                // hemen çevresinde küçük, ince, yumuşak bir ışıma (sert disk değil). Klasik aynı.
+                if (!kysToon) kycLedSizma = ScLeke(kycTepe, "kyc-leke", AnaMenuGaraj.Pus, KycLedYesil);
+                kycLedHale = ScLeke(kycTepe, "kyc-leke", AnaMenuGaraj.Pus, KycLedYesil);
                 kycLed = U.Gecirgen(kycTepe, "kyc-led");
                 U.Gecirgen(kycLed, "kyc-led-ic");
             }
-            else kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));   // eski üretim: kolun üstünde turuncu parıltı (sicak: toon'da düz disk)
+            else kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));   // eski üretim: kolun üstünde turuncu parıltı (toon'da küçük ve soluk: KycYerles / KycIsikYaz)
 
             // tıklama alanı: anahtar kutusu, çevresinde küçük payla (yüzdeyle: tuvalle birlikte ölçeklenir)
             var a = y.isikAnahtari;
@@ -421,10 +436,11 @@ namespace KuryeTycoon
             if (kycLed.childCount > 0)
                 kycLed[0].style.backgroundColor = Color.Lerp(KycLedYesilIc, KycLedTuruncuIc, k) * new Color(1f, 1f, 1f, 0.85f);
             kycLedHale.style.unityBackgroundImageTintColor = renk;
-            kycLedSizma.style.unityBackgroundImageTintColor = renk;
+            if (kycLedSizma != null) kycLedSizma.style.unityBackgroundImageTintColor = renk;
             ScOpak(kycLed, 1f);
-            ScOpak(kycLedHale, Mathf.Lerp(0.34f, 0.62f, k));
-            ScOpak(kycLedSizma, Mathf.Lerp(0.035f, 0.13f, k));
+            // toon: hale küçük (KycYerles) ve opaklığı yarı; sızma yok
+            ScOpak(kycLedHale, Mathf.Lerp(0.34f, 0.62f, k) * (kysToon ? 0.5f : 1f));
+            if (kycLedSizma != null) ScOpak(kycLedSizma, Mathf.Lerp(0.035f, 0.13f, k));
         }
 
         /// <summary>Işık kapalıyken görünen yama (Resources'taki resim; yoksa ya da yeri yazılmamışsa null: yama çizilmez).</summary>
@@ -462,7 +478,7 @@ namespace KuryeTycoon
             ScOpak(kycIsikOrtu, kar);
             ScOpak(kycIsikLambaYama, kar);
             // anahtarın gösterge ışığı: yalnız ışık kapalıyken, çok hafif nefes alır (karanlıkta anahtar bulunsun)
-            ScOpak(kycIsikNeon, kycIsikKapali ? kar * (0.5f + 0.08f * Mathf.Sin(simdi * 2.4f)) : 0f);
+            ScOpak(kycIsikNeon, kycIsikKapali ? kar * (0.5f + 0.08f * Mathf.Sin(simdi * 2.4f)) * (kysToon ? 0.5f : 1f) : 0f);   // toon: yarı opak
             KycLedYaz(kar);
             return kycIsikSev;
         }
@@ -630,7 +646,7 @@ namespace KuryeTycoon
                 // karanlık örtü kartların da üstünde olmalı (kartların kabı KycKur'dan sonra eklenir): en öne al
                 if (kysTuval.IndexOf(kycTepe) != kysTuval.childCount - 1) kycTepe.BringToFront();
                 var a = kycYer.isikAnahtari;
-                float boy = (a.x1 - a.x0) * dg * 0.9f;
+                float boy = (a.x1 - a.x0) * dg * (kysToon ? 0.25f : 0.9f);   // toon: anahtarın hemen çevresinde küçük ışıma
                 ScKoy(kycIsikNeon, a.px * dg, a.py * dy, boy, boy);
                 if (kycLed != null)
                 {
@@ -642,8 +658,16 @@ namespace KuryeTycoon
                     ScKoy(kycLed, gx, gy, gen, gboy);
                     kycLed.style.borderTopLeftRadius = kycLed.style.borderTopRightRadius =
                         kycLed.style.borderBottomLeftRadius = kycLed.style.borderBottomRightRadius = gboy * 0.5f;
-                    ScKoy(kycLedHale, gx, gy, Mathf.Max(16f, 0.060f * pm), Mathf.Max(12f, 0.044f * pm));
-                    ScKoy(kycLedSizma, gx, gy + 0.01f * pm, Mathf.Max(44f, 0.22f * pm), Mathf.Max(40f, 0.20f * pm));
+                    if (kysToon)
+                    {
+                        // toon: yalnız LED'in hemen çevresinde ince ışıma (eski sızmanın çapının ~%25'i; LED'den biraz büyük)
+                        ScKoy(kycLedHale, gx, gy, Mathf.Max(gen * 1.8f, Mathf.Max(11f, 0.055f * pm)), Mathf.Max(gboy * 2.2f, Mathf.Max(10f, 0.050f * pm)));
+                    }
+                    else
+                    {
+                        ScKoy(kycLedHale, gx, gy, Mathf.Max(16f, 0.060f * pm), Mathf.Max(12f, 0.044f * pm));
+                        ScKoy(kycLedSizma, gx, gy + 0.01f * pm, Mathf.Max(44f, 0.22f * pm), Mathf.Max(40f, 0.20f * pm));
+                    }
                 }
             }
             KyzYerles();   // KANCA: yazıların kabı tuvalin yeni enine ölçeklenir (UiKayitlarYazi.cs)
@@ -679,12 +703,12 @@ namespace KuryeTycoon
             if (anaEkran != AnaEkran.Kayitlar)
             {
                 kycAcik = false; kycFareVar = false;
-                if (kysToon) FircaFiltre.Kaldir(kysSahneKap);   // ekran görünmüyor: filtre boşa çalışmasın
+                if (kysToon) FircaFiltre.Kaldir(kysFiltreKap);   // ekran görünmüyor: filtre boşa çalışmasın
                 return;
             }
             float simdi = Time.unscaledTime;
             // toon: render tuvaline (kartlara / yazılara değil) fırça filtresi; kendi içinde 6/sn kaynatır, kapalıysa söker
-            if (kysToon) FircaFiltre.Uygula(kysSahneKap, simdi);
+            if (kysToon) FircaFiltre.Uygula(kysFiltreKap, simdi);   // ekran boyundaki kap (sahne kabı onun içinde)
             if (!kycAcik)
             {
                 // ekran yeni açıldı: hava / dönem hemen okunur (anahtarlar kendiliğinden sallanmaz: yalnız tıklanınca)
@@ -708,7 +732,7 @@ namespace KuryeTycoon
                 kycKaranlik = donem == AnaMenuIsik.Donem.Aksam || donem == AnaMenuIsik.Donem.Gece;
                 kycYagmurHedef = dusuk ? 0f : g.yagmur;
                 kycRuzgar = g.ruzgar;
-                kycTon.style.backgroundColor = ScDonemTonu(donem);
+                kycTon.style.backgroundColor = kysToon ? KycToonDonemTonu(donem) : ScDonemTonu(donem);
                 KyzGunKontrol();   // KANCA: gün değiştiyse takvim yeniden çizilir (UiKayitlarYazi.cs)
             }
 

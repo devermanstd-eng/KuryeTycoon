@@ -4988,9 +4988,9 @@ def tema_yaz(ad):
 # Yaka kartinin sirket rengi katmanlari toon sahne.png'den ayni yolla kesilir (boyanan parcalar notr gri kalir, lavantaya kaymaz).
 # yerlesim.json: orijinali okunur (tek kaynak), toon klasorune kopyasi yazilir (tema alani oraya islenir); orijinal dosya degismez.
 AYAR_TOON = dict(
-    toon_golge=(0.33, 0.34, 0.58),      # koyu golge kademesi: temel renk x bu (lacivert-mor)
-    toon_ara=(0.53, 0.53, 0.75),        # ara kademe
-    toon_orta=(0.77, 0.76, 0.92),       # orta kademe
+    toon_golge=(0.36, 0.33, 0.44),        # 15.12: (0.33, 0.34, 0.58) lacivert-mor cok maviydi -> hafif mor, az doygun | koyu golge kademesi: temel renk x bu (lacivert-mor)
+    toon_ara=(0.56, 0.53, 0.62),          # 15.12: eski (0.53, 0.53, 0.75) | ara kademe
+    toon_orta=(0.80, 0.78, 0.82),         # 15.12: eski (0.77, 0.76, 0.92); neredeyse notr | orta kademe
     toon_acik=(1.08, 1.05, 1.02),       # aydinlik kademe (temel rengin kendisi; hafif parlak ve sicak)
     toon_yuzde=(20.0, 42.0, 66.0),      # sahne.png / kutu.png esikleri: isik parlakliginin yuzdelikleri (uc deger = dort kademe; iki deger = uc)
     toon_simge_yuzde=(10.0, 26.0, 50.0),    # rozet / gelistirme resimlerinin yuzdelikleri (nesnenin yarisi aydinlik kademede)
@@ -4998,7 +4998,7 @@ AYAR_TOON = dict(
     toon_gecis=0.004,                   # kademe sinirinin yari genisligi (parlaklik birimi; kucuk = keskin sinir)
     toon_doygunluk=1.25,                # sahnede temel renklerin doygunlugu (1 = aynen)
     toon_simge_doygunluk=1.15,          # rozet / gelistirme resimlerinde (emaye zaten canli)
-    toon_taban=(0.030, 0.032, 0.075),   # en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
+    toon_taban=(0.040, 0.034, 0.050),     # 15.12: eski (0.030, 0.032, 0.075) koyu lacivert -> notr koyu | en koyu renk (siyah yerine koyu lacivert): sonuc = s + (1 - s) x bu
     toon_isik_renk=0.2,                 # aydinlik kademede isigin renginin (sicak lamba) payi (0 = tamamen duz)
     toon_isik_poz=0.0,                  # isik ciziminin pozlamasi (o resmin pozlamasina eklenir)
     toon_isik_bulanik=2.0,              # isik cizimine ESIKLEMEDEN ONCE kutu bulanikligi (piksel, 1920 genislikte; kucuk resimde orantili)
@@ -5020,8 +5020,8 @@ AYAR_TOON = dict(
     toon_isik_boy=0.35,                 # masa lambasinin yumusaklik boyu carpani (sert golge)
     toon_ornek_renk=48,                 # renk ciziminin ornek sayisi (kenar yumusatma)
     toon_alfa_esik=0.3,                 # alfa dokulu baskilar (asinmis muhur): bu degerin ustu DUZ opak, alti yok
-    toon_lavanta=0.40,                  # notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali)
-    toon_lavanta_renk=(0.80, 0.84, 1.18),
+    toon_lavanta=0.15,                    # 15.12: eski 0.40 | notr (doygunlugu dusuk) malzeme renklerinin lavantaya kayma payi (0 = kapali)
+    toon_lavanta_renk=(0.92, 0.92, 1.06),  # 15.12: eski (0.80, 0.84, 1.18)
     toon_desenli=None,                  # deseni korunan malzemeler (ad on ekleri); None = temel rengi dugume bagli HEPSI
     toon_duz=(),                        # deseni olsa da tek duz renk kalacak malzemeler (ad on ekleri; or. ["Rk_kadife"])
     toon_gizle=("Rk_temas", "Rk_cam_parlama"),   # toon'da hic cizilmeyen malzemeler (yumusak, yari saydam golge / yansima katmanlari)

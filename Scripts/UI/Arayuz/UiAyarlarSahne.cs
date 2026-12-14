@@ -204,6 +204,9 @@ namespace KuryeTycoon
         /// <summary>Toon denemesi: render'ın (sahne + ışık yamaları) kendi öğesi; fırça filtresi yalnız buna takılır (defter
         /// sayfasının yazıları, etiket düğmeleri ve canlı katmanlar tuvalin öbür çocukları: net kalır). Orijinal stilde null.</summary>
         VisualElement aysResim;
+        /// <summary>Toon: fırça filtresinin takıldığı ekran boyundaki kırpan kap (aysResim bunun içinde, tuvalle aynı yer ve boyda:
+        /// AysOlcekle). Filtre doğrudan ekrandan büyük / kaydırılmış resme takılınca altta filtresiz şerit kalıyordu.</summary>
+        VisualElement aysFiltreKap;
         bool aysToon;
         Label aysAciklama;
         AyarlarSahneYerlesim aysYer;
@@ -219,8 +222,8 @@ namespace KuryeTycoon
         /// </summary>
         bool AysKur(VisualElement root)
         {
-            if (aysResim != null) FircaFiltre.Kaldir(aysResim);
-            aysKok = aysTuval = aysResim = null;
+            if (aysFiltreKap != null) FircaFiltre.Kaldir(aysFiltreKap);
+            aysKok = aysTuval = aysResim = aysFiltreKap = null;
             aysToon = false;
             aysAciklama = null;
             aysYer = null;
@@ -245,10 +248,18 @@ namespace KuryeTycoon
             if (aysToon) { kok.styleSheets.Add(toonStil); kok.AddToClassList("toon"); }
 
             // Sahne ve ışık yamaları (yer ve boy AysOlcekle'den; yamalar, defter sayfası ve etiketler tuvalin içinde yüzdeyle)
+            // toon: render ayrı bir öğede, ekran boyundaki kırpan filtre kabının içinde (fırça filtresi yalnız o kaba; tuval ve
+            // içindekiler onun üstünde, net); orijinalde eskisi gibi tuvalin kendi zemini
+            if (aysToon)
+            {
+                aysFiltreKap = U.Gecirgen(kok, "ays-filtre-kap");
+                aysFiltreKap.style.position = Position.Absolute;
+                aysFiltreKap.style.left = 0; aysFiltreKap.style.top = 0; aysFiltreKap.style.right = 0; aysFiltreKap.style.bottom = 0;
+                aysFiltreKap.style.overflow = Overflow.Hidden;
+                aysResim = U.Gecirgen(aysFiltreKap, "ays-resim");   // yer ve boy AysOlcekle'den (tuvalle aynı)
+            }
             aysTuval = U.Gecirgen(kok, "ays-tuval");
-            // toon: render ayrı bir öğede (fırça filtresi yalnız ona); orijinalde eskisi gibi tuvalin kendi zemini
-            var resimKap = aysTuval;
-            if (aysToon) resimKap = aysResim = U.Gecirgen(aysTuval, "ays-resim");
+            var resimKap = aysToon ? aysResim : aysTuval;
             resimKap.style.backgroundImage = new StyleBackground(doku);
             for (int i = 0; i < AmAyarBolumSayisi; i++)
             {
@@ -325,8 +336,8 @@ namespace KuryeTycoon
         void AysToonCanlandir()
         {
             if (aysKok == null || !aysToon) return;
-            if (anaEkran != AnaEkran.Ayarlar) { FircaFiltre.Kaldir(aysResim); return; }
-            FircaFiltre.Uygula(aysResim, Time.unscaledTime);
+            if (anaEkran != AnaEkran.Ayarlar) { FircaFiltre.Kaldir(aysFiltreKap); return; }
+            FircaFiltre.Uygula(aysFiltreKap, Time.unscaledTime);   // ekran boyundaki kap (resim onun içinde)
             if (aysToonSayac++ % 8 == 0) AmToonYaziUygula(aysKok);
         }
 
@@ -390,6 +401,13 @@ namespace KuryeTycoon
             aysTuval.style.top = ust;
             aysTuval.style.width = dg;
             aysTuval.style.height = dy;
+            if (aysResim != null)
+            {
+                aysResim.style.left = sol;
+                aysResim.style.top = ust;
+                aysResim.style.width = dg;
+                aysResim.style.height = dy;
+            }
             foreach (var k in aysSekmeler)
             {
                 float levha = (k.s.etiket.y1 - k.s.etiket.y0) * dy;

@@ -181,6 +181,9 @@ namespace KuryeTycoon
         /// <summary>Toon: sıcak noktaların (parıltı çerçevesi, ipucu yazısı) kabı. Tuvalle aynı yerde ve boyda ama onun dışında:
         /// fırça filtresi yalnız render'a (tuval) uygulanır, ipucu yazıları net kalır. Orijinal görünümde null (sıcak noktalar tuvalde).</summary>
         VisualElement ksSicakKap;
+        /// <summary>Toon: fırça filtresinin takıldığı ekran boyundaki kırpan kap (ksTuval bunun içinde). Filtre doğrudan ekrandan
+        /// büyük / kaydırılmış tuvale takılınca altta filtresiz bir şerit kalıyordu (ana menüdeki amgFiltreKap düzeltmesi).</summary>
+        VisualElement ksFiltreKap;
         /// <summary>
         /// Tabeladaki adın bir harfi (ayrı etiket). dogum: yerine oturmaya başladığı an (toplu yazımda harfler sırayla gecikir);
         /// olum &gt;= 0: silindi, kalkarak soluyor; oturdu: doğuş canlandırması bitti (stili artık yazılmaz).
@@ -252,7 +255,15 @@ namespace KuryeTycoon
             ksKok = kok;
 
             // Sahne ve boyanan katmanlar (yer ve boy KsOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
-            ksTuval = U.Gecirgen(kok, "ks-tuval");
+            ksFiltreKap = null;
+            if (ksToon)
+            {
+                ksFiltreKap = U.Gecirgen(kok, "ks-filtre-kap");
+                ksFiltreKap.style.position = Position.Absolute;
+                ksFiltreKap.style.left = 0; ksFiltreKap.style.top = 0; ksFiltreKap.style.right = 0; ksFiltreKap.style.bottom = 0;
+                ksFiltreKap.style.overflow = Overflow.Hidden;
+            }
+            ksTuval = U.Gecirgen(ksFiltreKap ?? kok, "ks-tuval");
             ksTuval.style.backgroundImage = new StyleBackground(doku);
             ksSicakKap = ksToon ? U.Gecirgen(kok, "ks-sicak-kap") : null;   // toon: sıcak noktalar filtreli tuvalin dışında (KeKur)
             foreach (var k in ksYer.katmanlar)
@@ -266,7 +277,10 @@ namespace KuryeTycoon
                 ksKatmanEl.Add(e);
                 ksKatmanRenk.Add(k.renk == 1 ? 1 : 0);
             }
-            ksTabela = U.Gecirgen(ksTuval, "ks-tabela");
+            // toon: okunması gereken yazılar (tabela, çanta / mont yazısı) fırça filtresinin dışında, tuvalle aynı yer ve boydaki
+            // filtresiz kapta (ksSicakKap; sıcak noktalar KeKur'da sonra eklenir: yazıların üstünde kalır). Klasikte tuvalde.
+            var yaziKap = ksSicakKap ?? ksTuval;
+            ksTabela = U.Gecirgen(yaziKap, "ks-tabela");
             KsYuzdeYer(ksTabela, ksYer.tabela.x0, ksYer.tabela.y0, ksYer.tabela.x1, ksYer.tabela.y1);
             // tabela logosu: ince ikincil renk çerçeve (ks-tabela-logo) içinde tam arma (zemin + desen + simge / harf; UiArma)
             ksTabelaLogo = U.Gecirgen(ksTabela, "ks-tabela-logo");
@@ -281,7 +295,7 @@ namespace KuryeTycoon
             ksAltYazilar.Clear();
             foreach (var a in ksYer.yazilar)
             {
-                var k = KsYaziKur(ksTuval, a, "ks-yazi");
+                var k = KsYaziKur(yaziKap, a, "ks-yazi");
                 if (k == null) continue;
                 if (AmgMontAltMi(a)) ksAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz; ana menüdeki gibi)
                 else ksYazilar.Add(k);
@@ -753,8 +767,9 @@ namespace KuryeTycoon
             // yenilenir, filtre kapalıysa söker. Ekran görünmüyorken (ana menü, kayıtlar) boşuna takılmasın.
             if (ksToon)
             {
-                if (anaEkran == AnaEkran.Kurulum) FircaFiltre.Uygula(ksTuval, Time.unscaledTime);
-                else FircaFiltre.Kaldir(ksTuval);
+                var hedef = ksFiltreKap ?? ksTuval;   // ekran boyundaki kap
+                if (anaEkran == AnaEkran.Kurulum) FircaFiltre.Uygula(hedef, Time.unscaledTime);
+                else FircaFiltre.Kaldir(hedef);
             }
         }
 
@@ -762,8 +777,9 @@ namespace KuryeTycoon
         void KsSifirla()
         {
             ksAktif = false;
-            if (ksToon) FircaFiltre.Kaldir(ksTuval);
+            if (ksToon) FircaFiltre.Kaldir(ksFiltreKap ?? ksTuval);
             ksToon = false;
+            ksFiltreKap = null;
             ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = ksSicakKap = null;
             ksHarfler.Clear();
             ksOlenHarfler.Clear();
