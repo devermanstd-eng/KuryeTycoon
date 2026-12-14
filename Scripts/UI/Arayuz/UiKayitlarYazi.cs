@@ -605,7 +605,7 @@ namespace KuryeTycoon
             var gr = kycYer.takvimGorsel;
             if (gr != null && gr.x1 - gr.x0 > 0.01f && gr.y1 - gr.y0 > 0.01f)
             {
-                var resim = Resources.Load<Texture2D>("UI/Kayitlar/takvim_" + ay.ToString("00"));
+                var resim = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "takvim_" + ay.ToString("00"));   // seçili stilin klasöründen (orijinal / toon)
                 if (resim == null) resim = Resources.Load<Texture2D>("UI/Takvim/ay_" + ay.ToString("00"));   // ışıklı kopya yoksa asıl resim (tek set; ana menü takvimiyle ortak)
                 if (resim != null)
                 {

@@ -1,0 +1,234 @@
+/* Toon Kayıtlı oyunlar ekranı (deneme, toon turu): toon garaj seçiliyken (AnaMenuGaraj.ToonEtkin) UiKayitlarSahne.cs köke
+   "kys-toon" sınıfını ve bu dosyayı ekler (KayitlarSahne.uss'in ÜSTÜNE; orijinal stilde bu dosya hiç yüklenmez).
+   Tarz ana menünün toon hâliyle aynı (AnaMenuToon.uss): düz renkler, gölgesiz / geçişsiz yüzeyler, koyu lacivert zemin,
+   lavanta çizgiler, el yazısı (Comic Relief; yazı tipi koddan: AmToonYaziUygula), taksi sarısı vurgu, düğmelerde gölge yerine
+   koyu düz alt kenar. Kâğıdın üstündeki mürekkep yarı saydam kahve yerine opak lacivert. Yalnız görünüm: yerleşim (kâğıt
+   dikdörtgenleri, kart iskeleti) KayitlarSahne.uss'ten ve koddan aynen. Seçiciler oradakilerden bir sınıf güçlü. */
+
+/* zemin (sahne sığmayınca kenarda kalan): koyu lacivert */
+.gs-zemin.gs.kys-kok.kys-toon { background-color: rgb(18, 16, 44); }
+
+/* render ve resim katmanlarının kabı (yalnız toon'da var): tuvali kaplar; fırça filtresi buna takılır (kartlar dışında, net) */
+.kys-sahne-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* ---------------------------------------------------------------- üst satır
+   yumuşak gölge yerine düz lacivert şerit, altında lavanta çizgi (boyu koddan: üst satırın boyu) */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge {
+    height: 132px;
+    background-image: none;
+    background-color: rgba(18, 16, 44, 0.84);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(150, 150, 222);
+}
+.gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { color: rgb(252, 206, 96); letter-spacing: 2px; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama {
+    color: rgb(214, 214, 248);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    padding: 0;
+    margin-left: 0;
+}
+/* "← Ana menü": düz lavanta, koyu alt kenar; üstüne gelince sarı */
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri {
+    border-radius: 12px;
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(98, 96, 170);
+    background-image: none;
+    background-color: rgb(190, 190, 238);
+    color: rgb(36, 26, 58);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    background-color: rgb(252, 206, 96);
+    border-bottom-color: rgb(150, 92, 28);
+    color: rgb(36, 26, 58);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri > .gs-dg-isilti { display: none; }
+/* hata satırı: düz mercan kutu */
+.gs-zemin.gs.kys-kok.kys-toon .kys-hata {
+    border-radius: 10px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(150, 44, 36);
+    background-color: rgb(226, 78, 62);
+    color: rgb(255, 255, 255);
+}
+
+/* ---------------------------------------------------------------- kart = kâğıt: opak lacivert mürekkep */
+.gs-zemin.gs.kys-kok.kys-toon .kys-kart {
+    --yazi: rgb(36, 26, 58);
+    --soluk: rgb(98, 92, 146);
+    --etiket: rgb(98, 92, 146);
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-bant-yuva { font-size: 15px; letter-spacing: 1.5px; color: rgb(255, 255, 255); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bant-son {
+    letter-spacing: 1px;
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: rgb(255, 255, 255);
+    color: rgb(255, 255, 255);
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-kart.bos .kys-bant-yuva { color: rgb(74, 58, 96); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-arma { border-width: 2.5px; border-radius: 12px; border-color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ad { font-size: 22px; color: rgb(36, 26, 58); letter-spacing: 0; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-damga {
+    border-width: 2.5px;
+    border-radius: 6px;
+    border-color: rgb(214, 62, 50);
+    color: rgb(214, 62, 50);
+    letter-spacing: 1.5px;
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgiler { border-top-width: 2px; border-color: rgb(150, 150, 222); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgi-yazi { font-size: 14px; color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgi-yazi.soluk { color: rgb(98, 92, 146); font-size: 12px; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgi-yazi.para { color: rgb(20, 132, 74); font-size: 16px; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgi-yazi.eksi { color: rgb(214, 62, 50); font-size: 16px; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bilgi-yazi.tecrube { color: rgb(196, 122, 8); font-size: 14px; }
+/* eski sürüm uyarısı: düz açık mercan not, koyu kırmızı yazı */
+.gs-zemin.gs.kys-kok.kys-toon .kys-uyari {
+    border-width: 0;
+    border-left-width: 4px;
+    border-radius: 6px;
+    border-color: rgb(214, 62, 50);
+    background-color: rgb(255, 214, 204);
+    color: rgb(128, 28, 22);
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-bas.bos > .kys-ad { color: rgb(74, 58, 96); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-bos-not { color: rgb(98, 92, 146); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-soru { color: rgb(196, 44, 34); }
+
+/* ---------------------------------------------------------------- düğmeler: düz renk + koyu alt kenar (gölge / saydam zemin yok)
+   varsayılan (Rozetler, Vazgeç): lavanta */
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg {
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-radius: 10px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(98, 96, 170);
+    background-color: rgb(190, 190, 238);
+    color: rgb(36, 26, 58);
+    letter-spacing: 0;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg:hover {
+    background-color: rgb(214, 214, 250);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(98, 96, 170);
+    color: rgb(36, 26, 58);
+    scale: 1.03 1.03;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg:active,
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg:hover:active {
+    background-color: rgb(168, 168, 226);
+    border-bottom-width: 1px;
+    translate: 0 2px;
+    scale: 0.99 0.99;
+}
+/* "Yükle" / "Yine de aç": düz taksi sarısı (ana menüdeki "Devam et" gibi), eğik değil */
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yukle {
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-radius: 12px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(150, 92, 28);
+    background-color: rgb(244, 190, 72);
+    color: rgb(36, 26, 58);
+    font-size: 19px;
+    letter-spacing: 0.3px;
+    rotate: 0deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yukle:hover {
+    background-color: rgb(252, 206, 96);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(150, 92, 28);
+    color: rgb(36, 26, 58);
+    scale: 1.035 1.035;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yukle:active,
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yukle:hover:active {
+    background-color: rgb(232, 172, 52);
+    border-width: 0;
+    border-bottom-width: 2px;
+    translate: 0 3px;
+    scale: 0.99 0.99;
+}
+/* "+ Yeni şirket kur": düz lacivert, beyaz yazı; üstüne gelince taksi sarısı */
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yeni {
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-radius: 12px;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(18, 16, 44);
+    background-color: rgb(52, 46, 112);
+    color: rgb(255, 255, 255);
+    font-size: 17px;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yeni:hover {
+    background-color: rgb(244, 190, 72);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(150, 92, 28);
+    color: rgb(36, 26, 58);
+    scale: 1.035 1.035;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yeni:active,
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yeni:hover:active {
+    background-color: rgb(232, 172, 52);
+    border-bottom-width: 2px;
+    translate: 0 3px;
+    scale: 0.99 0.99;
+}
+/* küçük düğmeler ve tehlike (Sil, Sıfırla): düz açık mercan; "dolu" = onay: düz kırmızı, beyaz yazı */
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-kucuk { border-radius: 9px; border-bottom-width: 3px; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-rozetler { border-radius: 8px; border-bottom-width: 2px; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-tehlike {
+    background-color: rgb(255, 206, 196);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(206, 96, 80);
+    color: rgb(160, 34, 26);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-tehlike:hover {
+    background-color: rgb(244, 140, 120);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(170, 58, 46);
+    color: rgb(96, 16, 12);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-tehlike.dolu {
+    background-color: rgb(214, 62, 50);
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgb(128, 28, 22);
+    color: rgb(255, 255, 255);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-tehlike.dolu:hover { background-color: rgb(232, 84, 70); color: rgb(255, 255, 255); }
+
+/* ---------------------------------------------------------------- canlı katmanlar (renk ve doku koddan: düz disk, kademeli örtü)
+   öne gelen panonun altındaki gölge: lacivert (siyah-kahve yerine), toz zerreleri düz açık sarı ve biraz iri */
+.gs-zemin.gs.kys-kok.kys-toon .kyc-golge { background-color: rgb(30, 26, 72); }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-golge.dis { background-color: rgb(18, 16, 44); }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-toz-tane { width: 3px; height: 3px; border-radius: 0; background-color: rgb(255, 236, 170); }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.ust > .kyc-anahtar-vurgu { opacity: 0.22; }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar:active > .kyc-anahtar-vurgu { opacity: 0.36; }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.takim.ust > .kyc-anahtar-vurgu { opacity: 0.12; }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.takim:active > .kyc-anahtar-vurgu { opacity: 0.20; }
+/* gösterge LED'i: düz, koyu kenarlı */
+.gs-zemin.gs.kys-kok.kys-toon .kyc-led { border-width: 1.5px; }
+.gs-zemin.gs.kys-kok.kys-toon .kyc-led-ic { border-radius: 0; }
+
+/* ---------------------------------------------------------------- kart grafiği: lavanta çizgi, lacivert yazı (sütun renkleri koddan) */
+.gs-zemin.gs.kys-kok.kys-toon .kyg { border-top-width: 2px; border-color: rgb(150, 150, 222); }
+.gs-zemin.gs.kys-kok.kys-toon .kyg-baslik { color: rgb(98, 92, 146); letter-spacing: 0; }
+.gs-zemin.gs.kys-kok.kys-toon .kyg-toplam { color: rgb(20, 132, 74); }
+.gs-zemin.gs.kys-kok.kys-toon .kyg-toplam.eksi { color: rgb(214, 62, 50); }
+.gs-zemin.gs.kys-kok.kys-toon .kyg-eksen-yazi { color: rgb(98, 92, 146); }
+
+/* ---------------------------------------------------------------- boş yuvanın tozu: uçan zerreler düz lavanta-gri, köşesiz */
+.gs-zemin.gs.kys-kok.kys-toon .kyt-tane { border-radius: 0; background-color: rgb(176, 172, 214); }
