@@ -37,6 +37,9 @@ namespace KuryeTycoon
         static readonly float[] Duz = { 1f, 1.5f, 2.2f };
         static readonly float[] Gece = { 0.2f, 0.3f, 0.4f };
 
+        /// <summary>Filtre kurulurken hata çıktıysa oturumun sonuna dek kapalı (menü filtresiz çalışır).</summary>
+        public static bool OturumdaKapali;
+
         static FilterFunctionDefinition tanim;
         static Material malzeme;
         static bool uyarildi;
@@ -60,8 +63,7 @@ namespace KuryeTycoon
                 new FilterParameterDeclaration { interpolationDefaultValue = new FilterParameter(0f) },
                 new FilterParameterDeclaration { interpolationDefaultValue = new FilterParameter(0f) },
                 new FilterParameterDeclaration { interpolationDefaultValue = new FilterParameter(0f) },
-                new FilterParameterDeclaration { interpolationDefaultValue = new FilterParameter(0f) },
-            };
+            };   // UI Toolkit bir filtrede en çok 4 parametre kabul ediyor: gece tonu malzemenin kendi değeri
             tanim.passes = new[]
             {
                 new PostProcessingPass
@@ -74,7 +76,6 @@ namespace KuryeTycoon
                         new ParameterBinding { index = 1, name = "_Gren" },
                         new ParameterBinding { index = 2, name = "_Tohum" },
                         new ParameterBinding { index = 3, name = "_Duzlestir" },
-                        new ParameterBinding { index = 4, name = "_GeceTon" },
                     }
                 }
             };
@@ -92,7 +93,7 @@ namespace KuryeTycoon
             f.AddParameter(new FilterParameter(Gren[s]));
             f.AddParameter(new FilterParameter((float)(tohum % 997)));
             f.AddParameter(new FilterParameter(Duz[s]));
-            f.AddParameter(new FilterParameter(Gece[s]));
+            malzeme.SetFloat("_GeceTon", Gece[s]);
             return new List<FilterFunction> { f };
         }
     }
@@ -107,7 +108,7 @@ namespace KuryeTycoon
         void AmgFircaCanlandir(float simdi)
         {
             if (amgTuval == null) return;
-            if (!FircaFiltre.Acik)
+            if (!FircaFiltre.Acik || FircaFiltre.OturumdaKapali)
             {
                 if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; amfTakili = false; }
                 return;
@@ -115,7 +116,14 @@ namespace KuryeTycoon
             if (amfTakili && simdi < amfSonraki) return;
             amfSonraki = simdi + 1f / FircaFiltre.KaynamaHizi;
             amfTohum++;
-            var liste = FircaFiltre.Liste(amfTohum);
+            List<FilterFunction> liste = null;
+            try { liste = FircaFiltre.Liste(amfTohum); }
+            catch (System.Exception ex)
+            {
+                // deneme filtresi hiçbir zaman menüyü bozmasın: hata olursa bu oturumda kapanır
+                Debug.LogWarning("Kurye Tycoon: fırça filtresi kurulamadı, kapatıldı: " + ex.Message);
+                FircaFiltre.OturumdaKapali = true;
+            }
             if (liste == null) { if (amfTakili) { amgTuval.style.filter = StyleKeyword.Null; amfTakili = false; } return; }
             amgTuval.style.filter = new StyleList<FilterFunction>(liste);
             amfTakili = true;

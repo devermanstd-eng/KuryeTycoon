@@ -88,11 +88,11 @@ Shader "KuryeTycoon/UI/FircaFiltre"
 
                 // 1) fırça kenarı: yatay bantlı (x kaydırma) ve dikey bantlı (y kaydırma) iki katmanlı gürültü
                 float2 s = float2(_Tohum * 17.13, _Tohum * 7.77);
-                float nx = Gurultu(px * float2(1.0 / 26.0, 1.0 / 3.5) + s)
-                         + 0.5 * Gurultu(px * float2(1.0 / 9.0, 1.0 / 1.6) + s * 1.7 + 3.1);
-                float ny = Gurultu(px * float2(1.0 / 3.5, 1.0 / 26.0) + s + 31.7)
-                         + 0.5 * Gurultu(px * float2(1.0 / 1.6, 1.0 / 9.0) + s * 1.3 + 11.1);
-                float2 d = (float2(nx, ny) / 1.5 - 0.5) * 2.0 * _Guc * float2(1.0, 0.6);
+                float nx = Gurultu(px * float2(1.0 / 30.0, 1.0 / 2.2) + s)
+                         + 0.5 * Gurultu(px * float2(1.0 / 11.0, 1.0 / 1.1) + s * 1.7 + 3.1);
+                float ny = Gurultu(px * float2(1.0 / 2.2, 1.0 / 30.0) + s + 31.7)
+                         + 0.5 * Gurultu(px * float2(1.0 / 1.1, 1.0 / 11.0) + s * 1.3 + 11.1);
+                float2 d = (float2(nx, ny) / 1.5 - 0.5) * 2.0 * _Guc * float2(1.0, 0.45);   // ince yatay çizgili, fırça darbesi gibi dişler
                 float2 uv = clamp(i.uv + d * t, alt, ust);
 
                 half4 merkez = tex2D(_MainTex, uv);
