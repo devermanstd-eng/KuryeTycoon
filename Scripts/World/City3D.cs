@@ -722,6 +722,7 @@ namespace KuryeTycoon
                                 AddBoxR(tile, new Vector2(0.36f, 0.36f), 0.07f, new Color(0.45f, 0.72f, 0.90f), null, false, new Vector2(0f, 0.2f), false);
                                 AddBoxR(tile, new Vector2(0.08f, 0.08f), 0.32f, new Color(0.62f, 0.60f, 0.56f), null, false, new Vector2(0f, 0.2f), false);
                             }
+                            else if (YeniGorunum.Acik) MeydanDonat(tile, ownPark, packTreesOk);
                             break;
 
                         case Zone.Park:
@@ -3380,6 +3381,30 @@ namespace KuryeTycoon
         }
 
         /// <summary>Park / meydan parçası: atölye modeli arsa gibi yerleşir (14 m), eskisi kareyi kaplayan düz parça.</summary>
+        /// <summary>
+        /// u252 (deneme, yeni görünüm): meydanın çeşme dışındaki kareleri boş, düz taş kalıyordu (yakından bakınca büyük boşluk).
+        /// Her kareye ya çiçekli / düzenli bir bahçe parçası ya da köşelerine ağaç. Rastgelelik kareden (tohum): şehrin geri kalanının
+        /// rastgele sırası değişmez, aynı şehirde hep aynı süs çıkar.
+        /// </summary>
+        void MeydanDonat(Vector2Int tile, bool ownPark, bool packTreesOk)
+        {
+            var r = new System.Random(tile.x * 73856093 ^ tile.y * 19349663 ^ 0x5eed);
+            if (ownPark && r.NextDouble() < 0.4)
+            {
+                GameObject bahce = null;
+                for (int i = 0; i < 6 && bahce == null; i++)
+                {
+                    var p = parkTiles[r.Next(parkTiles.Length)];
+                    if (!p.name.Contains("atlikarinca") && !p.name.Contains("hobi") && !p.name.Contains("oyun")) bahce = p;
+                }
+                if (bahce != null) { ParkKoy(bahce, tile, 90f * r.Next(4)); return; }
+            }
+            // Çapraz iki köşeye ağaç (ortası yürüyüş alanı gibi açık kalır)
+            bool capraz = r.NextDouble() < 0.5;
+            AddTrees(tile, r, 1, packTreesOk, new Vector2(-0.33f, capraz ? -0.33f : 0.33f), 0.04f);
+            AddTrees(tile, r, 1, packTreesOk, new Vector2(0.33f, capraz ? 0.33f : -0.33f), 0.04f);
+        }
+
         void ParkKoy(GameObject p, Vector2Int tile, float aci)
         {
             if (p == null) return;
