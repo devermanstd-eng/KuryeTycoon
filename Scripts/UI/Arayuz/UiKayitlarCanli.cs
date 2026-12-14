@@ -57,7 +57,7 @@ namespace KuryeTycoon
         /// <summary>Okur; dosya ya da "canli" bölümü yoksa null (ekran çalışır, yalnız sahne hareketsiz kalır).</summary>
         public static KycYerler Yukle()
         {
-            var ta = Resources.Load<TextAsset>("UI/Kayitlar/yerlesim");
+            var ta = Resources.Load<TextAsset>(KayitlarSahneGorselleri.Onek + "yerlesim");   // seçili stilin klasöründen (orijinal / toon)
             if (ta == null) return null;
             try { return JsonUtility.FromJson<KycDosya>(ta.text)?.canli; }
             catch (Exception) { return null; }
@@ -135,6 +135,40 @@ namespace KuryeTycoon
         static bool kycIsikKapali;
         /// <summary>Karanlık örtünün dokusu (koddan, bir kez): kenarlarda koyu, kâğıtların olduğu ortada daha saydam.</summary>
         static Texture2D kycOrtuDoku;
+        /// <summary>Toon: karanlık örtünün kademeli hâli ve yumuşak lekelerin yerine geçen sert kenarlı düz disk (koddan, bir kez).</summary>
+        static Texture2D kycOrtuDokuToon, kycToonDisk;
+        /// <summary>Toon: sıcak ışık lekelerinin (lamba, ışık havuzu, klips ışığı, fare vurgusu) düz rengi; yağmur ışığı; karanlık örtü.</summary>
+        static readonly Color KycToonSicak = new Color(1f, 0.84f, 0.46f), KycToonYagmur = new Color(0.62f, 0.70f, 1f);
+        static readonly Color32 KycToonGece = new Color32(18, 16, 44, 255);
+
+        /// <summary>
+        /// Toon: yumuşak parıltı dokularının (Pus, Parilti) yerine DÜZ, sert kenarlı beyaz disk (kenarı yalnız 1–2 piksel yumuşak);
+        /// rengi koddan boyanır, saydamlığı orijinaldeki gibi yazılır: ışık lekeleri duvarda düz renkli, keskin sınırlı durur.
+        /// </summary>
+        static Texture2D KycToonDisk()
+        {
+            if (kycToonDisk != null) return kycToonDisk;
+            const int n = 128;
+            kycToonDisk = new Texture2D(n, n, TextureFormat.RGBA32, false)
+            {
+                name = "Kayitlar_toon_disk",   // dil:yok
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.DontSave,
+            };
+            var px = new Color32[n * n];
+            float yari = n * 0.5f, r = yari - 2f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x + 0.5f - yari, dy = y + 0.5f - yari;
+                    float a = Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            kycToonDisk.SetPixels32(px);
+            kycToonDisk.Apply(false, true);
+            return kycToonDisk;
+        }
         /// <summary>En üstteki kap (kartların da üstünde): karanlık örtü, anahtarın gösterge ışığı ve tıklama alanı.</summary>
         VisualElement kycTepe, kycIsikOrtu, kycIsikNeon, kycIsikSicak, kycIsikKolYama, kycIsikLambaYama;
         /// <summary>Anahtarın kapağındaki gösterge LED'i (ödül duvarındaki anahtarla aynı dil ve renkler: UiAlbumCanli.cs):
@@ -158,12 +192,15 @@ namespace KuryeTycoon
             if (!kysAktif || kysKok == null || kysTuval == null || kysDoku == null) return;
             kycYer = KycDosya.Yukle();
             kycRastgele = new System.Random();
-            var pus = AnaMenuGaraj.Pus;
-            var sicak = AnaMenuGorselleri.Parilti;
+            // toon: yumuşak parıltılar yerine düz, sert kenarlı diskler (renkleri düz: KycToonSicak / KycToonYagmur)
+            var pus = kysToon ? KycToonDisk() : AnaMenuGaraj.Pus;
+            var sicak = kysToon ? KycToonDisk() : AnaMenuGorselleri.Parilti;
+            Color sicakRenk = kysToon ? KycToonSicak : Color.white;
+            var kap = kysSahneKap ?? kysTuval;   // resim katmanlarının kabı (toon'da fırça filtreli kap; orijinalde tuvalin kendisi)
 
-            kycAlt = U.Gecirgen(kysTuval, "kyc-kap");
-            kycAlt.SendToBack();   // tuvalin ilk çocuğu: katmanların altında
-            kycUst = U.Gecirgen(kysTuval, "kyc-kap");
+            kycAlt = U.Gecirgen(kap, "kyc-kap");
+            kycAlt.SendToBack();   // kabın ilk çocuğu: katmanların altında
+            kycUst = U.Gecirgen(kap, "kyc-kap");
             kycTon = U.Gecirgen(kycUst, "kyc-ton");
             KyzKur();   // KANCA: dile / tarihe bağlı yazılar (UiKayitlarYazi.cs): alt kabın ilk çocuğu, kesitlerin ve gölgelerin altında
 
@@ -174,7 +211,7 @@ namespace KuryeTycoon
                     if (a == null || !a.Gecerli) continue;
                     // yeni üretim: anahtar takımı (gölgesiyle) ayrı saydam katman, sahnede anahtar yok. Katman dosyası yoksa
                     // (eski üretim: anahtarlar sahne.png'de) eski yöntem: sahneden kesit, yalnız oynarken görünür.
-                    var ad = Resources.Load<Texture2D>("UI/Kayitlar/anahtar_" + (kycAnahtarlar.Count + 1));
+                    var ad = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "anahtar_" + (kycAnahtarlar.Count + 1));
                     if (ad != null)
                     {
                         var ke = U.Gecirgen(kycAlt, "kyc-anahtar-katman");
@@ -194,18 +231,18 @@ namespace KuryeTycoon
                     el.golge = U.Gecirgen(kycAlt, "kyc-golge");
                     el.levha = ScKesitKur(kycAlt, "kyc-kesit", kysDoku);
                     if (p.tx1 > p.tx0 && p.ty1 > p.ty0) el.tirnak = ScKesitKur(kycAlt, "kyc-kesit", kysDoku);
-                    el.isik = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                    el.isik = ScLeke(kycUst, "kyc-leke", sicak, sicakRenk);
                     kycPanolar.Add(el);
                 }
 
             // yağmurda duvarda oynayan serin ışık (iki büyük leke), lambanın ışık havuzu, konideki toz, ağızdaki parıltı
-            for (int i = 0; i < 2; i++) kycYagmur.Add(ScLeke(kycUst, "kyc-leke", pus, new Color(0.70f, 0.82f, 1f)));
+            for (int i = 0; i < 2; i++) kycYagmur.Add(ScLeke(kycUst, "kyc-leke", pus, kysToon ? KycToonYagmur : new Color(0.70f, 0.82f, 1f)));
             if (y != null && y.lamba != null && y.lamba.Gecerli && y.lambaHedef != null && y.lambaHedef.Gecerli)
             {
-                kycHavuz = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                kycHavuz = ScLeke(kycUst, "kyc-leke", sicak, sicakRenk);
                 kycTozKap = U.Gecirgen(kycUst, "kyc-toz");
                 UiToz.Kur(kycTozKap, kycToz, KycTozAdet, "kyc-toz-tane");
-                kycLamba = ScLeke(kycUst, "kyc-leke", sicak, Color.white);
+                kycLamba = ScLeke(kycUst, "kyc-leke", sicak, sicakRenk);
                 // tanenin koni eksenine uzaklığı: ağızda dar, duvara doğru genişler ve söner
                 var a = y.lamba;
                 var b = y.lambaHedef;
@@ -251,6 +288,7 @@ namespace KuryeTycoon
                 alan.style.cursor = new StyleCursor(new UnityEngine.UIElements.Cursor { texture = KeImlecDoku(), hotspot = new Vector2(11f, 11f) });
                 var vurgu = U.Gecirgen(alan, "kyc-anahtar-vurgu");
                 vurgu.style.backgroundImage = new StyleBackground(sicak);
+                if (kysToon) vurgu.style.unityBackgroundImageTintColor = KycToonSicak;
                 int sira = i;
                 alan.RegisterCallback<PointerEnterEvent>(_ => alan.AddToClassList("ust"));
                 alan.RegisterCallback<PointerLeaveEvent>(_ => alan.RemoveFromClassList("ust"));
@@ -330,22 +368,22 @@ namespace KuryeTycoon
             kycIsikSev = kycIsikKapali ? 0f : 1f;
             kycIsikBas = -100f;
             if (y == null || y.isikAnahtari == null || !y.isikAnahtari.Gecerli) return;
-            kycIsikKolYama = KycYamaKur("UI/Kayitlar/yama_anahtar_kapali", y.anahtarYama);
-            kycIsikLambaYama = KycYamaKur("UI/Kayitlar/yama_lamba_sonuk", y.lambaYama);
+            kycIsikKolYama = KycYamaKur(KayitlarSahneGorselleri.Onek + "yama_anahtar_kapali", y.anahtarYama);
+            kycIsikLambaYama = KycYamaKur(KayitlarSahneGorselleri.Onek + "yama_lamba_sonuk", y.lambaYama);
 
             kycTepe = U.Gecirgen(kysTuval, "kyc-kap");
             kycIsikOrtu = U.Gecirgen(kycTepe, "kyc-ortu");
-            kycIsikOrtu.style.backgroundImage = new StyleBackground(KycOrtuDoku());
+            kycIsikOrtu.style.backgroundImage = new StyleBackground(kysToon ? KycOrtuDokuToon() : KycOrtuDoku());
             if (y.gosterge != null && y.gosterge.Gecerli)
             {
                 // gösterge penceresi var (yeni üretim): LED hep yanar (yeşil / turuncu); örtünün ÜSTÜNDE: karanlıkta da parlak
-                var pus = AnaMenuGaraj.Pus;
+                var pus = kysToon ? KycToonDisk() : AnaMenuGaraj.Pus;
                 kycLedSizma = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
                 kycLedHale = ScLeke(kycTepe, "kyc-leke", pus, KycLedYesil);
                 kycLed = U.Gecirgen(kycTepe, "kyc-led");
                 U.Gecirgen(kycLed, "kyc-led-ic");
             }
-            else kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));   // eski üretim: kolun üstünde turuncu parıltı
+            else kycIsikNeon = ScLeke(kycTepe, "kyc-leke", sicak, new Color(1f, 0.52f, 0.18f));   // eski üretim: kolun üstünde turuncu parıltı (sicak: toon'da düz disk)
 
             // tıklama alanı: anahtar kutusu, çevresinde küçük payla (yüzdeyle: tuvalle birlikte ölçeklenir)
             var a = y.isikAnahtari;
@@ -355,6 +393,7 @@ namespace KuryeTycoon
             kycIsikSicak.style.cursor = new StyleCursor(new UnityEngine.UIElements.Cursor { texture = KeImlecDoku(), hotspot = new Vector2(11f, 11f) });
             var vurgu = U.Gecirgen(kycIsikSicak, "kyc-anahtar-vurgu");
             vurgu.style.backgroundImage = new StyleBackground(sicak);
+            if (kysToon) vurgu.style.unityBackgroundImageTintColor = KycToonSicak;
             var alan = kycIsikSicak;
             alan.RegisterCallback<PointerEnterEvent>(_ => alan.AddToClassList("ust"));
             alan.RegisterCallback<PointerLeaveEvent>(_ => alan.RemoveFromClassList("ust"));
@@ -462,6 +501,43 @@ namespace KuryeTycoon
             kycOrtuDoku.SetPixels32(px);
             kycOrtuDoku.Apply(false, true);
             return kycOrtuDoku;
+        }
+
+        /// <summary>
+        /// Karanlık örtünün toon hâli: aynı dağılım (kenarlar koyu, kâğıtların olduğu orta daha saydam, sol üstten inen ışık şeridi)
+        /// ama alfa ÜÇ düz kademeye indirilmiş ve doku büyük (256×144; çift doğrusal süzme yalnız kademe sınırını yumuşatır):
+        /// karanlıkta oda sert sınırlı lacivert bölgelere ayrılır (toon gece), yumuşak geçiş yok. Renk toon gece laciverdi.
+        /// </summary>
+        static Texture2D KycOrtuDokuToon()
+        {
+            if (kycOrtuDokuToon != null) return kycOrtuDokuToon;
+            const int w = 256, h = 144;
+            kycOrtuDokuToon = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = "Kayitlar_karanlik_ortu_toon",   // dil:yok
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.DontSave,
+            };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = 1f - (y + 0.5f) / h;   // 0 üst, 1 alt (dokunun ilk satırı alttadır)
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x + 0.5f) / w;
+                    float dx = (u - 0.49f) / 0.50f, dy = (v - 0.50f) / 0.42f;
+                    float orta = Mathf.Exp(-0.5f * (dx * dx + dy * dy));
+                    float s = (v - (0.12f + 0.80f * u)) / 0.17f;
+                    float serit = Mathf.Exp(-s * s) * (1f - 0.6f * u);
+                    float a = Mathf.Clamp(0.95f - 0.40f * orta - 0.08f * serit, 0.52f, 0.97f);
+                    a = a < 0.66f ? 0.56f : a < 0.82f ? 0.74f : 0.90f;   // üç düz kademe
+                    px[y * w + x] = new Color32(KycToonGece.r, KycToonGece.g, KycToonGece.b, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            kycOrtuDokuToon.SetPixels32(px);
+            kycOrtuDokuToon.Apply(false, true);
+            return kycOrtuDokuToon;
         }
 
         /// <summary>Toz kabının resimdeki kutusu (0–1): lambanın ağzından ışığın baktığı noktaya, yanlarda payla.</summary>
@@ -600,8 +676,15 @@ namespace KuryeTycoon
         void KycCanlandir()
         {
             if (!kysAktif || kycUst == null || kysDg < 2f || kysDy < 2f) return;
-            if (anaEkran != AnaEkran.Kayitlar) { kycAcik = false; kycFareVar = false; return; }
+            if (anaEkran != AnaEkran.Kayitlar)
+            {
+                kycAcik = false; kycFareVar = false;
+                if (kysToon) FircaFiltre.Kaldir(kysSahneKap);   // ekran görünmüyor: filtre boşa çalışmasın
+                return;
+            }
             float simdi = Time.unscaledTime;
+            // toon: render tuvaline (kartlara / yazılara değil) fırça filtresi; kendi içinde 6/sn kaynatır, kapalıysa söker
+            if (kysToon) FircaFiltre.Uygula(kysSahneKap, simdi);
             if (!kycAcik)
             {
                 // ekran yeni açıldı: hava / dönem hemen okunur (anahtarlar kendiliğinden sallanmaz: yalnız tıklanınca)

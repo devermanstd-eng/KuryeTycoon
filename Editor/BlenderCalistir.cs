@@ -314,6 +314,19 @@ namespace KuryeTycoon.EditorTools
             Calistir("kayitlar_sahne.py", null);
         }
 
+        /// <summary>Kayıtlar sahnesinin TOON denemesi (ana menü garajındaki toon görünüm: düz renk, dört sert ışık kademesi, lacivert-mor
+        /// gölgeler, kademelenmiş desenler): aynı betik, aynı sahne, KURYE_KAYITLAR_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/KayitlarToon/ (dosya adları aynı: sahne.png, katman_yuva*_*.png, anahtar_*.png, yama_*.png, takvim_*.png,
+        /// yerlesim.json); orijinal render'a (Resources/UI/Kayitlar/) dokunmaz. Oyunda toon garaj seçiliyken (Kurye Tycoon >
+        /// Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) Kayıtlı oyunlar ekranı bu klasörden okur; klasör
+        /// boşsa orijinal render'la (ama toon arayüzle) açılır. Ayar: ~/FoxCourier/hud_icons_final/kayitlar_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesini üret (toon deneme)")]
+        static void KayitlarSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_STIL", "toon" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
         /// <summary>u202: ana menünün hareketli 3D sahnesi (AnaMenuKosu.cs) için yakın plan modeller: Tools/Blender/menu_kosu_modeller.py →
         /// Resources/MenuKosu/*.fbx (KuryeScooter, Bina_1..5, Bina_Park, Yol_A/B/Gecit, Araba_1..3, Donati_*) ve doku_*.png.
         /// FBX doğrudan Resources'tan yüklenir; prefab adımı yok. Modeller yoksa menü eski harita modelleriyle kurulur.</summary>

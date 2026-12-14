@@ -34,7 +34,7 @@ namespace KuryeTycoon
 
         public static KayitlarSahneYerlesim Yukle()
         {
-            var ta = Resources.Load<TextAsset>("UI/Kayitlar/yerlesim");
+            var ta = Resources.Load<TextAsset>(KayitlarSahneGorselleri.Onek + "yerlesim");   // seçili stilin klasöründen (orijinal / toon)
             if (ta == null) return null;
             KayitlarSahneYerlesim y;
             try { y = JsonUtility.FromJson<KayitlarSahneYerlesim>(ta.text); }
@@ -78,28 +78,75 @@ namespace KuryeTycoon
     /// Kurye Tycoon > Blender > Kayıtlar sahnesini üret (Tools/Blender/kayitlar_sahne.py). sahne.png, yerleşim ya da stil
     /// (Resources/UI/Arayuz/KayitlarSahne.uss) yoksa Aktif false: ekran bugünkü cam kartlarla kurulur.
     /// </summary>
+    /// <remarks>
+    /// TOON DENEMESİ (toon turu): toon garaj seçiliyken (AnaMenuGaraj.ToonEtkin; tek anahtar) bu ekran da toon kurulur: görseller
+    /// Resources/UI/KayitlarToon/'dan (Kurye Tycoon > Blender > Kayıtlar sahnesini üret (toon deneme); aynı dosya adları; klasör
+    /// boşsa ya da yerleşimi okunamıyorsa orijinal render), üstüne KayitlarToon.uss ("kys-toon": düz kart / düğme, el yazısı) ve
+    /// render tuvaline fırça filtresi. Toon kapalıyken hiçbir şey değişmez. Stil değişince (AnaMenuGaraj.Surum) önbellek bırakılır.
+    /// </remarks>
     public static class KayitlarSahneGorselleri
     {
-        static bool arandi;
+        const string OrijinalOnek = "UI/Kayitlar/", ToonOnek = "UI/KayitlarToon/";
+
+        static bool arandi, toonRender;
+        static int stilSurum = -1;
+        static string onek = OrijinalOnek;
         static Texture2D sahne, ustGolge;
-        static StyleSheet stil;
+        static StyleSheet stil, toonStil;
         static KayitlarSahneYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; ustGolge = null; stil = null; yerlesim = null; katmanlar.Clear(); }
+        static void OyunBasi() { Sifirla(); ustGolge = null; stilSurum = -1; }
+
+        static void Sifirla()
+        {
+            arandi = false; toonRender = false; onek = OrijinalOnek;
+            sahne = null; stil = null; toonStil = null; yerlesim = null; katmanlar.Clear();
+        }
 
         static void Ara()
         {
+            // garaj stili değişti (orijinal / toon): dokular ve yerleşim seçili stilin klasöründen yeniden yüklenir
+            if (arandi && stilSurum != AnaMenuGaraj.Surum) Sifirla();
             if (arandi) return;
             arandi = true;
-            sahne = Resources.Load<Texture2D>("UI/Kayitlar/sahne");
+            stilSurum = AnaMenuGaraj.Surum;
+            onek = OrijinalOnek;
+            toonRender = false;
+            bool toonIste = AnaMenuGaraj.ToonEtkin;
+            if (toonIste)
+            {
+                // toon seçili: bu ekranın toon render'ı varsa bütün dosyalar o klasörden; yoksa (henüz üretilmedi) sessizce orijinal
+                sahne = Resources.Load<Texture2D>(ToonOnek + "sahne");
+                if (sahne != null) { onek = ToonOnek; toonRender = true; }
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "sahne");
             if (sahne == null) return;   // henüz render edilmedi: sessizce eski görünüm
             stil = Resources.Load<StyleSheet>("UI/Arayuz/KayitlarSahne");
             if (stil == null) { Debug.LogWarning("Kurye Tycoon · kayıtlar sahnesi stili bulunamadı: Resources/UI/Arayuz/KayitlarSahne.uss"); sahne = null; return; }   // dil:yok
-            yerlesim = KayitlarSahneYerlesim.Yukle();
-            if (yerlesim == null) sahne = null;
+            yerlesim = KayitlarSahneYerlesim.Yukle();   // Onek belli (Yukle, Onek üzerinden okur; arandi = true: yeniden girmez)
+            if (yerlesim == null && toonRender)
+            {
+                // toon klasörünün yerleşimi yok / bozuk: orijinal render'a düş
+                onek = OrijinalOnek;
+                toonRender = false;
+                sahne = Resources.Load<Texture2D>(OrijinalOnek + "sahne");
+                if (sahne == null) return;
+                yerlesim = KayitlarSahneYerlesim.Yukle();
+            }
+            if (yerlesim == null) { sahne = null; return; }
+            if (toonIste) toonStil = Resources.Load<StyleSheet>("UI/Arayuz/KayitlarToon");
         }
+
+        /// <summary>Bu ekranın dosyalarının (sahne, katman_*, anahtar_*, yama_*, takvim_*, yerlesim) Resources ön eki: toon etkin VE
+        /// Resources/UI/KayitlarToon/sahne varsa o klasör, yoksa orijinal.</summary>
+        public static string Onek { get { Ara(); return onek; } }
+        /// <summary>Ekran toon arayüzle kurulur (toon garaj seçili ve KayitlarToon.uss var). Render toon olmayabilir (bkz. ToonRender).</summary>
+        public static bool Toon { get { Ara(); return toonStil != null && sahne != null; } }
+        /// <summary>Gösterilen render toon klasöründen (Resources/UI/KayitlarToon/).</summary>
+        public static bool ToonRender { get { Ara(); return toonRender; } }
+        public static StyleSheet ToonStil { get { Ara(); return toonStil; } }
 
         /// <summary>Kayıtlı oyunlar ekranı sahneyle kurulabilir mi: sahne.png, yerlesim.json ve stil var.</summary>
         public static bool Aktif { get { Ara(); return sahne != null && stil != null && yerlesim != null; } }
@@ -111,8 +158,9 @@ namespace KuryeTycoon
         public static Texture2D Katman(string kod)
         {
             if (string.IsNullOrEmpty(kod)) return null;
+            Ara();
             if (katmanlar.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Kayitlar/katman_" + kod);
+            t = Resources.Load<Texture2D>(onek + "katman_" + kod);
             katmanlar[kod] = t;
             return t;
         }
@@ -170,6 +218,14 @@ namespace KuryeTycoon
     {
         /// <summary>Kayıtlı oyunlar ekranı sahneyle kuruldu (kartlar KysKartlar'dan).</summary>
         bool kysAktif;
+        /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
+        bool kysToon;
+        /// <summary>Sahnenin RESİM katmanlarının kabı (render, şirket rengi katmanları, canlılık katmanları: kycAlt / kycUst).
+        /// Orijinalde tuvalin kendisi; toon'da tuvalin ilk çocuğu (kys-sahne-kap): fırça filtresi yalnız buna takılır, kartlar
+        /// (yazılar, düğmeler) tuvalin öteki çocuklarıdır ve net kalır.</summary>
+        VisualElement kysSahneKap;
+        /// <summary>Üst satırın arkasındaki şerit (orijinalde yumuşak gölge dokusu; toon'da düz lacivert şerit, boyu KysOlcekle'den).</summary>
+        VisualElement kysUstGolge;
         VisualElement kysKok, kysTuval, kysUst;
         Texture2D kysDoku;
         KayitlarSahneYerlesim kysYer;
@@ -183,6 +239,16 @@ namespace KuryeTycoon
         const float KysTasarimG = 384f, KysTasarimEnAz = 300f;
         /// <summary>Boş yuvanın dosyası / bandı (nötr karton) ve bant çizgisi (soluk kahve).</summary>
         static readonly Color KysBosAna = new Color(0.80f, 0.73f, 0.58f), KysBosIkincil = new Color(0.52f, 0.46f, 0.38f);
+        /// <summary>Toon: boş yuvanın dosyası / bandı biraz daha doygun karton, çizgisi lacivert-mor (toon gölge tonu).</summary>
+        static readonly Color KysBosAnaToon = new Color(0.90f, 0.76f, 0.50f), KysBosIkincilToon = new Color(0.42f, 0.38f, 0.62f);
+        Color KysBosRenk(bool ikincil) => kysToon ? (ikincil ? KysBosIkincilToon : KysBosAnaToon) : (ikincil ? KysBosIkincil : KysBosAna);
+        /// <summary>Toon: şirket rengi kısılmaz, biraz daha doygun (düz renkli sahnede soluk kalmasın); orijinalde KysSakin.</summary>
+        Color KysYuvaRengi(Color c)
+        {
+            if (!kysToon) return KysSakin(c);
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            return Color.HSVToRGB(h, Mathf.Clamp01(s * 1.08f), Mathf.Clamp01(v * 0.96f));
+        }
 
         /// <summary>
         /// AnaMenuKur'dan (cam temalı kayıtlar ekranının yerine): sahne görselleri varsa Kayıtlı oyunlar ekranını sahneyle kurar
@@ -204,20 +270,33 @@ namespace KuryeTycoon
             var amStil = AnaMenuGorselleri.Stil;   // üst satır ve "← Ana menü" düğmesi cam temanın kurallarıyla
             if (amStil != null) ekran.styleSheets.Add(amStil);
             ekran.styleSheets.Add(KayitlarSahneGorselleri.Stil);
+            kysToon = KayitlarSahneGorselleri.Toon;
+            if (kysToon) ekran.styleSheets.Add(KayitlarSahneGorselleri.ToonStil);   // KayitlarSahne.uss'in üstüne (aynı seçiciler + kys-toon)
+            ekran.EnableInClassList("kys-toon", kysToon);
             kysKok = ekran;
 
             // Sahne ve yuva başına boyanan katmanlar (yer ve boy KysOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
             kysTuval = U.Gecirgen(ekran, "kys-tuval");
-            kysTuval.style.backgroundImage = new StyleBackground(kysDoku);
+            if (kysToon)
+            {
+                // toon: render ve resim katmanları ayrı bir kapta (fırça filtresi yalnız ona: KycCanlandir); kartlar dışında kalır
+                kysSahneKap = U.Gecirgen(kysTuval, "kys-sahne-kap");
+                kysSahneKap.style.backgroundImage = new StyleBackground(kysDoku);
+            }
+            else
+            {
+                kysSahneKap = kysTuval;
+                kysTuval.style.backgroundImage = new StyleBackground(kysDoku);
+            }
             foreach (var k in kysYer.katmanlar)
             {
                 if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0 || k.yuva < 0 || k.yuva >= SaveSystem.SlotCount) continue;
                 var kd = KayitlarSahneGorselleri.Katman(k.kod);
                 if (kd == null) continue;
-                var e = U.Gecirgen(kysTuval, "kys-katman");
+                var e = U.Gecirgen(kysSahneKap, "kys-katman");
                 e.style.backgroundImage = new StyleBackground(kd);
                 KsYuzdeYer(e, k.x0, k.y0, k.x1, k.y1);
-                e.style.unityBackgroundImageTintColor = KsTon(k.renk == 1 ? KysBosIkincil : KysBosAna);
+                e.style.unityBackgroundImageTintColor = KsTon(KysBosRenk(k.renk == 1));
                 kysKatmanEl.Add(e);
                 kysKatmanBilgi.Add(k);
             }
@@ -227,8 +306,8 @@ namespace KuryeTycoon
             KytKur();   // KANCA: boş yuvanın tozu kalkarken uçan zerrelerin kabı (UiKayitlarTozlu.cs): kartların üstünde
 
             // Üst satır (arayüzde kalır): arkasında yumuşak gölge, "← Ana menü", küçük etiket, başlık, açıklama
-            var golge = U.Gecirgen(ekran, "kys-ust-golge");
-            golge.style.backgroundImage = new StyleBackground(KayitlarSahneGorselleri.UstGolge);
+            var golge = kysUstGolge = U.Gecirgen(ekran, "kys-ust-golge");
+            if (!kysToon) golge.style.backgroundImage = new StyleBackground(KayitlarSahneGorselleri.UstGolge);   // toon: yumuşak gölge yok, düz şerit (KayitlarToon.uss)
             kysUst = U.El(ekran, "gs-ust", "kys-ust");
             kysUst.pickingMode = PickingMode.Ignore;   // boş yerinden alttaki sahneye tıklanabilsin; düğme kendi tıklamasını tutar
             GsDugme(kysUst, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
@@ -237,6 +316,7 @@ namespace KuryeTycoon
             U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
             U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
+            if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
             ekran.RegisterCallback<GeometryChangedEvent>(_ => KysOlcekle());
             kysUst.RegisterCallback<GeometryChangedEvent>(_ => KysOlcekle());
@@ -257,6 +337,7 @@ namespace KuryeTycoon
             if (float.IsNaN(g) || float.IsNaN(y) || g < 1f || y < 1f) return;
             float ust = kysUst != null ? kysUst.layout.height : 0f;
             if (float.IsNaN(ust) || ust < 1f) ust = 118f;
+            if (kysToon && kysUstGolge != null) kysUstGolge.style.height = ust;   // toon: düz şerit tam üst satır kadar
             float dg0 = Mathf.Max(1, kysDoku.width), dy0 = Mathf.Max(1, kysDoku.height);
             var gv = kysYer.guvenli;
             float gg = (gv.x1 - gv.x0) * dg0, gy = (gv.y1 - gv.y0) * dy0;   // güvenli alan (resim px)
@@ -406,7 +487,7 @@ namespace KuryeTycoon
             {
                 var b = kysKatmanBilgi[n];
                 if (b.yuva != i) continue;
-                Color c = b.renk == 1 ? (dolu ? KysSakin(ikincil) : KysBosIkincil) : (dolu ? KysSakin(ana) : KysBosAna);
+                Color c = b.renk == 1 ? (dolu ? KysYuvaRengi(ikincil) : KysBosRenk(true)) : (dolu ? KysYuvaRengi(ana) : KysBosRenk(false));
                 kysKatmanEl[n].style.unityBackgroundImageTintColor = KsTon(c);
             }
         }
@@ -502,6 +583,7 @@ namespace KuryeTycoon
                     KysDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
                 }
             }
+            if (kysToon) AmToonYaziUygula(kurKayitKap);   // yeni kurulan kartların yazıları da el yazısı
             KysKartYerles();
             return true;
         }
@@ -548,7 +630,9 @@ namespace KuryeTycoon
         void KysSifirla()
         {
             kysAktif = false;
-            kysKok = kysTuval = kysUst = null;
+            kysToon = false;
+            FircaFiltre.Kaldir(kysSahneKap);   // toon: render tuvalindeki fırça filtresi (takılı değilse bir şey yapmaz)
+            kysKok = kysTuval = kysUst = kysSahneKap = kysUstGolge = null;
             kysDoku = null;
             kysYer = null;
             kysDg = kysDy = 0f;
