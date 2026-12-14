@@ -4891,6 +4891,17 @@ AYAR_TOON = dict(
     toon_iz_carpan=1.6,                 # ... saydamliklarinin carpani
     toon_parlama_alfa=0.5,              # cizilen parlama bandinin saydamligi
     toon_parlama_renk=(1.0, 0.98, 0.90),
+    # TUR 6 (14.12, "detaylar cok gitmis"): YENI YONTEM "pass" (varsayilan; ayrinti: Tools/Blender/toon_gecis.py). Malzemelere
+    # dokunulmaz: orijinal malzemelerle tek cizim, render pass'leri; RENK = DiffCol (afis, takvim, levha yazilari, ahsap, kir
+    # aynen) x isigin kucuk olcekli ayrintisi + kademeli parlama; ISIK = gercek isik x AO. Ayni gecis dosyalarina yazilir:
+    # alti kademe, esikler, pozlama olcumu, yamalar, saydam cizimler AYNEN. Saydam cizimlerde (golge yakalayicili) ISIK eski
+    # yolla cizilir (golgenin alfasi ondan), RENK pass'ten. Desen / gurultu / lavanta ayarlari yalniz "eski" yolda.
+    toon_yontem="pass",                 # "pass" (varsayilan) | "eski"
+    toon_pass_doygunluk=1.15,           # pass: DiffCol'un toplam doygunlugu
+    toon_ayrinti_isik=0.5,              # pass: isigin yuksek frekansli bileseninin geri eklenen payi
+    toon_parlak=0.6,                    # pass: kademeli parlama (Glossy) payi
+    toon_renk_sade=0.0,                 # pass: istege bagli hafif renk sadelestirme (0 = KAPALI)
+    toon_pass_isik_kaynak="karma",      # pass: "karma" | "goruntu" | "ham"
 )
 for _k, _v in AYAR_TOON.items():
     AYAR.setdefault(_k, _v)
@@ -5724,8 +5735,112 @@ def _toon_render(yol):
     bpy.ops.render.render(write_still=True)
 
 
+def _toon_tg():
+    """toon_gecis.py'nin ad alani (pass yontemi; ilk istendiginde ayri bir ad alaninda calistirilir, sonra bellekte)."""
+    g = globals()
+    if g.get('_TOON_TG') is None:
+        kok_ = os.environ.get("KURYE_TYCOON_KOK", "")
+        adaylar = [os.path.join(kok_, "Tools", "Blender", "toon_gecis.py")] if kok_ else []
+        try:
+            adaylar.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "toon_gecis.py"))
+        except Exception:
+            pass
+        adaylar.append("toon_gecis.py")
+        yol = next((a for a in adaylar if os.path.exists(a)), adaylar[0])
+        ns = {'__name__': 'toon_gecis', '__file__': yol}
+        with open(yol, encoding="utf-8") as fh:
+            exec(compile(fh.read(), yol, 'exec'), ns)
+        g['_TOON_TG'] = ns
+    return g['_TOON_TG']
+
+
+def _toon_pass_mi():
+    """cfg toon_yontem: "pass" (varsayilan) mi, "eski" mi."""
+    return str(AYAR.get('toon_yontem', 'pass')).strip().lower() != "eski"
+
+
 def _toon_gecisler(y_renk, y_isik, poz, renk_gizli=(), y_opak=None):
-    """O anki render ayarlariyla (kamera, cozunurluk, kirpma, saydam film, gorunen gruplar) toon gecislerini cizer:
+    """Toon gecisleri (imza ve dosyalar eskisiyle ayni): pass yonteminde (varsayilan) _toon_pass_gecisler, olmazsa / "eski"de
+    _toon_gecisler_eski. -> y_opak yazildi mi"""
+    if _toon_pass_mi():
+        try:
+            return _toon_pass_gecisler(y_renk, y_isik, poz, renk_gizli, y_opak)
+        except Exception:
+            import traceback as _tb
+            yaz("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + _tb.format_exc())
+            AYAR['toon_yontem'] = "eski"
+    return _toon_gecisler_eski(y_renk, y_isik, poz, renk_gizli, y_opak)
+
+
+def _toon_pass_gecisler(y_renk, y_isik, poz, renk_gizli=(), y_opak=None):
+    """YENI YONTEM (toon_gecis.py): orijinal malzemelerle tek cizim, render pass'leri -> y_renk / y_isik / y_opak (eski
+    gecislerle ayni anlam ve bicim). Saydam (cam) nesneler eskisi gibi cizilmez; soluk izler ('yari') gercek halleriyle cizilir
+    (y_opak icin bir kez de izsiz). renk_gizli verilirse (saydam cizim: duvar / oda golge yakalayici) RENK o nesneler kameraya
+    gorunmeden pass'ten, ISIK ESKI yolla (golge yakalayicinin alfasi ondan). -> y_opak yazildi mi"""
+    tg = _toon_tg()
+    ay = tg['tg_ayar'](AYAR)
+    px_x = float(r.resolution_x) * float(r.resolution_percentage) / 100.0
+    doy = float(ay('toon_pass_doygunluk')) / max(1e-3, float(AYAR.get('toon_doygunluk', 1.0)))
+    slotlar = _toon_slotlar()
+    saydamlar = _toon_turdekiler(slotlar, 'saydam')
+    yarilar = _toon_turdekiler(slotlar, 'yari')
+    onceki_yol = r.filepath
+    kamera_gizli, opak = [], False
+    t0 = time.time()
+
+    def bir(yr, yi):
+        g = tg['tg_ciz'](sc, _toon_render, _toon_tmp("toon_gecis.exr"), AYAR.get('toon_ao_mesafe'), ay, yaz)
+        renk, isik, bilgi = tg['tg_renk_isik'](g, ay, poz, px_x, doy, AYAR.get('toon_ao_tavan', 1.0), yaz)
+        if yr is not None:
+            _yaz_png(renk, yr)
+        if yi is not None:
+            _yaz_png(isik, yi)
+        return bilgi
+    try:
+        for o in saydamlar:
+            o.hide_render = True
+        bilgi = None
+        if renk_gizli:
+            if y_renk is not None:
+                for o in renk_gizli:
+                    try:
+                        if o.visible_camera:
+                            o.visible_camera = False
+                            kamera_gizli.append(o)
+                    except Exception:
+                        pass
+                bilgi = bir(y_renk, None)
+                if y_opak is not None and yarilar:
+                    for o in yarilar:
+                        o.hide_render = True
+                    bir(y_opak, None)
+                    opak = True
+                    for o in yarilar:
+                        o.hide_render = False
+        else:
+            bilgi = bir(y_renk, y_isik)
+            if y_opak is not None and yarilar:
+                for o in yarilar:
+                    o.hide_render = True
+                bir(y_opak, None)
+                opak = True
+    finally:
+        for o in kamera_gizli:
+            try:
+                o.visible_camera = True
+            except Exception:
+                pass
+        for o in saydamlar + yarilar:
+            o.hide_render = False
+        r.filepath = onceki_yol
+    if renk_gizli:
+        _toon_gecisler_eski(None, y_isik, poz)        # golge yakalayicili ISIK (alfa = nesne + golge)
+    yaz("toon pass: %.0f sn" % (time.time() - t0), bilgi if bilgi is not None else "")
+    return opak
+
+
+def _toon_gecisler_eski(y_renk, y_isik, poz, renk_gizli=(), y_opak=None):
+    """ESKI YONTEM. O anki render ayarlariyla (kamera, cozunurluk, kirpma, saydam film, gorunen gruplar) toon gecislerini cizer:
     y_renk (None: cizilmez) RENK, y_isik ISIK (pozlamasi poz). renk_gizli: RENK ciziminde kameraya gorunmeyecek nesneler (saydam
     cizimlerde duvar ve oda). y_opak verilirse ve sahnede soluk iz ('yari') varsa RENK bir kez de izsiz cizilir (opak nesnelerin
     rengi ve alfasi). Saydam (cam) nesneler hicbir geciste cizilmez; soluk izler ISIK'ta cizilmez (AO isinlarini kesmesinler).

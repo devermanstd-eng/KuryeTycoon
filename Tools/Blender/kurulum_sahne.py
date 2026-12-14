@@ -4635,6 +4635,17 @@ KS_TOON_AYAR = dict(
                  "fi\u015f", "postit"),   # ... ad kurali: adinin bir parcasi bunlardan olan malzeme desensiz DUZ renk
     toon_duz_ad_haric=("cizgili", "yazili", "basili", "baski", "form", "etiket", "harita", "foto", "takvim", "logo", "grafik",
                        "kartvizit", "afis", "tabela", "ekran", "banknot"),   # ... ama adinda bunlardan biri varsa ad kurali yok
+    # TUR 6 (14.12, "detaylar cok gitmis"): YENI YONTEM "pass" (varsayilan; ayrinti: Tools/Blender/toon_gecis.py ve
+    # ana_menu_garaj.py > AYAR_TOON). Malzemelere dokunulmaz: orijinal malzemelerle TEK cizim, render pass'leri; RENK = DiffCol
+    # (dokular aynen) x isigin kucuk olcekli ayrintisi + kademeli parlama, ISIK = gercek isik x AO. Ayni dosyalara (toon_renk.png
+    # / toon_isik.png) yazilir: kademe birlesimi, esikler, etkilesim yamalari (ks_toon_cevreli dahil) AYNEN. Desen / gurultu /
+    # lavanta / beyaz malzeme ayarlari yalniz "eski" yolda.
+    toon_yontem="pass",                 # "pass" (varsayilan) | "eski"
+    toon_pass_doygunluk=1.15,           # pass: DiffCol'un toplam doygunlugu
+    toon_ayrinti_isik=0.5,              # pass: isigin yuksek frekansli bileseninin geri eklenen payi
+    toon_parlak=0.6,                    # pass: kademeli parlama (Glossy) payi
+    toon_renk_sade=0.0,                 # pass: istege bagli hafif renk sadelestirme (0 = KAPALI)
+    toon_pass_isik_kaynak="karma",      # pass: "karma" | "goruntu" | "ham"
 )
 KS_TOON_DURUM = {}       # 'cift': malzeme adi -> (renk malzemesi, isik malzemesi); 'isikli'; 'esik'; 'bg'; 'gizli'; ortak malzemeler
 KS_TOON_PARLAKLIK = (0.2126, 0.7152, 0.0722)
@@ -5720,6 +5731,60 @@ def ks_toon_ciz(yol, px_x, px_y, ornek, sinir=None):
     if sinir is not None:
         p = ks_toon_pay(px_x)
         gen = (max(0, sinir[0] - p), max(0, sinir[1] - p), min(px_x, sinir[2] + p), min(px_y, sinir[3] + p))
+    ks_toon_gizle()
+    if not (ks_toon_pass_mi() and ks_toon_pass_ciz(y_renk, y_isik, px_x, px_y, ornek, gen)):
+        ks_toon_eski_ciz(y_renk, y_isik, px_x, px_y, ornek, gen)
+    ks_toon_ciz_birlestir(yol, y_renk, y_isik, px_x, px_y, sinir, gen)
+
+
+def ks_toon_tg():
+    """toon_gecis.py'nin ad alani (pass yontemi; ilk istendiginde ayri bir ad alaninda calistirilir, sonra bellekte)."""
+    g = globals()
+    if g.get('_KS_TOON_TG') is None:
+        kok = os.environ.get("KURYE_TYCOON_KOK", "")
+        adaylar = [os.path.join(kok, "Tools", "Blender", "toon_gecis.py")] if kok else []
+        try:
+            adaylar.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "toon_gecis.py"))
+        except Exception:
+            pass
+        adaylar.append("toon_gecis.py")
+        yol = next((a for a in adaylar if os.path.exists(a)), adaylar[0])
+        ns = {'__name__': 'toon_gecis', '__file__': yol}
+        with open(yol, encoding="utf-8") as fh:
+            exec(compile(fh.read(), yol, 'exec'), ns)
+        g['_KS_TOON_TG'] = ns
+    return g['_KS_TOON_TG']
+
+
+def ks_toon_pass_mi():
+    """cfg toon_yontem: "pass" (varsayilan) mi, "eski" mi."""
+    return str(AYAR.get('toon_yontem', 'pass')).strip().lower() != "eski"
+
+
+def ks_toon_pass_ciz(y_renk, y_isik, px_x, px_y, ornek, gen=None):
+    """YENI YONTEM (toon_gecis.py): orijinal malzemelerle tek cizim (gen: genisletilmis yama dikdortgeni ya da None), render
+    pass'leri -> eski yolun RENK / ISIK dosyalari (ayni anlam ve bicim). Hata: log + False (cagiran eski yolla cizer)."""
+    t0 = time.time()
+    try:
+        tg = ks_toon_tg()
+        ay = tg['tg_ayar'](AYAR)
+        y_exr = os.path.join(OUT_DIR, "toon_gecis.exr")
+        g = tg['tg_ciz'](SC, lambda y: ciz(y, px_x, px_y, ornek, gen), y_exr, AYAR.get('toon_ao_mesafe'), ay, log)
+        poz = float(AYAR['pozlama']) + float(AYAR.get('toon_isik_poz', 0.0))
+        doy = float(ay('toon_pass_doygunluk')) / max(1e-3, float(AYAR.get('toon_doygunluk', 1.0)))
+        renk, isik, bilgi = tg['tg_renk_isik'](g, ay, poz, px_x, doy, AYAR.get('toon_ao_tavan', 1.0), log)
+        _yaz(renk, y_renk)
+        _yaz(isik, y_isik)
+        log("toon pass: tek cizim + birlesim %.0f sn" % (time.time() - t0), bilgi)
+        return True
+    except Exception:
+        log("HATA toon pass: bu ve SONRAKI cizimler eski yontemle (RENK + ISIK; yontemler karismasin)\n" + traceback.format_exc())
+        AYAR['toon_yontem'] = "eski"
+        return False
+
+
+def ks_toon_eski_ciz(y_renk, y_isik, px_x, px_y, ornek, gen=None):
+    """ESKI YONTEM (toon_yontem "eski"; pass hata verirse de): RENK ve ISIK cizimleri. Malzeme yuvalari sonra geri doner."""
     vs, cy = SC.view_settings, SC.cycles
     onceki = (vs.view_transform, vs.look, vs.exposure)
     ayarlar = {}
@@ -5730,7 +5795,6 @@ def ks_toon_ciz(yol, px_x, px_y, ornek, sinir=None):
             pass
     bg = KS_TOON_DURUM.get('bg')
     bg_guc = None
-    ks_toon_gizle()
     slotlar = _ks_toon_slotlar()
     try:
         try:
@@ -5777,6 +5841,11 @@ def ks_toon_ciz(yol, px_x, px_y, ornek, sinir=None):
         except Exception:
             pass
         vs.exposure = onceki[2]
+
+
+def ks_toon_ciz_birlestir(yol, y_renk, y_isik, px_x, px_y, sinir=None, gen=None):
+    """ks_toon_ciz'in ikinci yarisi (iki yontemde ayni): esikler, tabanin isik cizimi, kademe birlesimi (yama: tabanin cevresinde)."""
+    import numpy as np
     renk, isik = _oku(y_renk), _oku(y_isik)
     if 'esik' not in KS_TOON_DURUM:
         KS_TOON_DURUM['esik'] = _ks_toon_esik_bul(isik, np)

@@ -2115,8 +2115,12 @@ def ky_sahne_ciz(yol, px_x, px_y, ornek, sinir=None):
 
 def ky_toon_resim_kademele(resim):
     """(h, w, 3; goruntu degeri 0-1) resmin parlakligini toon_takvim_kademe kademeye indirir; renk ayni oranla carpilir (ton
-    korunur). Desenli malzemelerdeki dugum hesabinin (ana_menu_garaj.py > _toon_renk_mat) numpy hali."""
+    korunur). Desenli malzemelerdeki dugum hesabinin (ana_menu_garaj.py > _toon_renk_mat) numpy hali. Yalniz eski yontemde
+    (toon_yontem "eski"); pass yonteminde resim aynen."""
     import numpy as np
+    if toon_pass_mi():
+        # pass yontemi (ana_menu_garaj.py > TUR 6): dokular nicemlenmez, resmin ayrintisi aynen kalir (sahnedeki kagit gibi)
+        return np.clip(resim[:, :, :3].astype(np.float32), 0.0, 1.0)
     n = max(2, int(AYAR.get('toon_takvim_kademe', 7)))
     adim = 1.0 / (n - 1)
     a = np.clip(resim[:, :, :3].astype(np.float32), 0.0, 1.0)
