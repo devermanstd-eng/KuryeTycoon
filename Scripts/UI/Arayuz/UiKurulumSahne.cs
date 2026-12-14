@@ -51,10 +51,11 @@ namespace KuryeTycoon
         /// <summary>Şirket adının basıldığı yerler (çanta, mont); eski yerlesim.json'da yok (boş: ad yazılmaz).</summary>
         public KsYazi[] yazilar;
 
-        public static KurulumSahneYerlesim Yukle()
+        /// <param name="onek">Görsellerin Resources ön eki: "UI/Kurulum/" (orijinal) ya da "UI/KurulumToon/" (toon render; KurulumSahneGorselleri.Onek).</param>
+        public static KurulumSahneYerlesim Yukle(string onek = "UI/Kurulum/")
         {
             KurulumSahneYerlesim y = null;
-            var ta = Resources.Load<TextAsset>("UI/Kurulum/yerlesim");
+            var ta = Resources.Load<TextAsset>(onek + "yerlesim");
             if (ta != null)
             {
                 try { y = JsonUtility.FromJson<KurulumSahneYerlesim>(ta.text); }
@@ -77,39 +78,81 @@ namespace KuryeTycoon
     /// "Kurye Şirketini Kur" ekranının 3D sahnesi: Resources/UI/Kurulum/sahne.png (garaj ofisi, 1920×1080), şirket rengine boyanan
     /// katman_*.png ve yerlesim.json. Unity'de Kurye Tycoon > Blender > Kurulum sahnesini üret (Tools/Blender/kurulum_sahne.py).
     /// sahne.png ya da stil (Resources/UI/Arayuz/Kurulum3D.uss) yoksa Sahne null döner ve ekran eski düz görünümle kurulur.
+    /// TOON DENEMESİ: toon açıkken (AnaMenuGaraj.ToonEtkin; tek anahtar, ana menüyle ortak) görseller Resources/UI/KurulumToon/'dan
+    /// (aynı dosya adları; Kurye Tycoon > Blender > Kurulum sahnesini üret (toon deneme)); o klasörde sahne.png yoksa orijinal
+    /// klasöre düşülür. Ekranın toon stili (KurulumToon.uss, el yazısı) render'dan bağımsız: <see cref="Toon"/>. Stil değişince
+    /// (AnaMenuGaraj.Surum) önbellek bırakılır; kurulum ekranı zaten baştan kurulur (UiKurulum.cs > KurulumGuncelle).
     /// </summary>
     public static class KurulumSahneGorselleri
     {
+        const string OrijinalOnek = "UI/Kurulum/";
+        const string ToonOnek = "UI/KurulumToon/";
+
         static bool arandi;
+        static int arananSurum;
+        static string onek = OrijinalOnek;
         static Texture2D sahne;
-        static StyleSheet stil;
+        static StyleSheet stil, toonStil;
         static KurulumSahneYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; stil = null; yerlesim = null; katmanlar.Clear(); }
+        static void OyunBasi() { arandi = false; sahne = null; stil = null; toonStil = null; yerlesim = null; onek = OrijinalOnek; katmanlar.Clear(); }
 
         static void Ara()
         {
-            if (arandi) return;
+            if (arandi && arananSurum == AnaMenuGaraj.Surum) return;
             arandi = true;
-            sahne = Resources.Load<Texture2D>("UI/Kurulum/sahne");
-            stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurulum3D");
+            arananSurum = AnaMenuGaraj.Surum;
+            sahne = null;
+            yerlesim = null;
+            onek = OrijinalOnek;
+            katmanlar.Clear();
+            if (AnaMenuGaraj.ToonEtkin)
+            {
+                // toon açık: toon render'ı üretilmişse bütün dosyalar o klasörden; üretilmemişse sessizce orijinal render
+                sahne = Resources.Load<Texture2D>(ToonOnek + "sahne");
+                if (sahne != null) onek = ToonOnek;
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "sahne");
+            if (stil == null) stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurulum3D");
             if (sahne == null) return;   // sessizce: eski görünüm
             if (stil == null) { Debug.LogWarning("Kurye Tycoon · kurulum sahnesi stili bulunamadı: Resources/UI/Arayuz/Kurulum3D.uss"); sahne = null; return; }   // dil:yok
-            yerlesim = KurulumSahneYerlesim.Yukle();
+            yerlesim = KurulumSahneYerlesim.Yukle(onek);
         }
 
         public static Texture2D Sahne { get { Ara(); return sahne; } }
         public static StyleSheet Stil { get { Ara(); return stil; } }
         public static KurulumSahneYerlesim Yerlesim { get { Ara(); return yerlesim; } }
 
-        /// <summary>Resources/UI/Kurulum/katman_&lt;kod&gt;.png (yoksa null: o katman çizilmez).</summary>
+        /// <summary>Kurulum görsellerinin (sahne, katman_*, e_*, yerlesim) Resources ön eki: toon açık VE toon render'ı varsa
+        /// "UI/KurulumToon/", yoksa "UI/Kurulum/".</summary>
+        public static string Onek { get { Ara(); return onek; } }
+
+        /// <summary>Şu an toon render gösteriliyor (toon açık ve Resources/UI/KurulumToon/sahne var).</summary>
+        public static bool ToonRender { get { Ara(); return onek == ToonOnek; } }
+
+        /// <summary>Kurulum ekranı toon görünümle kurulacak mı: toon açık (AnaMenuGaraj.ToonEtkin) ve KurulumToon.uss var. Render'dan
+        /// bağımsız: toon render'ı henüz üretilmediyse orijinal render'ın üstünde de toon arayüz ve fırça filtresi olur.</summary>
+        public static bool Toon => AnaMenuGaraj.ToonEtkin && ToonStil != null;
+
+        /// <summary>Toon ekran stili (Resources/UI/Arayuz/KurulumToon.uss; köke "toon" sınıfıyla eklenir). Yoksa null.</summary>
+        public static StyleSheet ToonStil
+        {
+            get
+            {
+                if (toonStil == null) toonStil = Resources.Load<StyleSheet>("UI/Arayuz/KurulumToon");
+                return toonStil;
+            }
+        }
+
+        /// <summary>katman_&lt;kod&gt;.png (seçili klasörden; yoksa null: o katman çizilmez).</summary>
         public static Texture2D Katman(string kod)
         {
             if (string.IsNullOrEmpty(kod)) return null;
+            Ara();
             if (katmanlar.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Kurulum/katman_" + kod);
+            t = Resources.Load<Texture2D>(onek + "katman_" + kod);
             katmanlar[kod] = t;
             return t;
         }
@@ -132,7 +175,12 @@ namespace KuryeTycoon
     {
         /// <summary>Kurulum ekranı 3D sahneyle kuruldu (form parçaları renkleri USS'ten alır, satır içi boyamaz).</summary>
         bool ksAktif;
+        /// <summary>Ekran toon görünümle kuruldu (KurulumSahneGorselleri.Toon: "toon" sınıfı + KurulumToon.uss, el yazısı, tuvalde fırça filtresi).</summary>
+        bool ksToon;
         VisualElement ksKok, ksTuval, ksTabela, ksTabelaLogo, ksTabelaArma, ksTabelaAdKap;
+        /// <summary>Toon: sıcak noktaların (parıltı çerçevesi, ipucu yazısı) kabı. Tuvalle aynı yerde ve boyda ama onun dışında:
+        /// fırça filtresi yalnız render'a (tuval) uygulanır, ipucu yazıları net kalır. Orijinal görünümde null (sıcak noktalar tuvalde).</summary>
+        VisualElement ksSicakKap;
         /// <summary>
         /// Tabeladaki adın bir harfi (ayrı etiket). dogum: yerine oturmaya başladığı an (toplu yazımda harfler sırayla gecikir);
         /// olum &gt;= 0: silindi, kalkarak soluyor; oturdu: doğuş canlandırması bitti (stili artık yazılmaz).
@@ -195,12 +243,18 @@ namespace KuryeTycoon
 
             var kok = U.El(root, "kurulum-zemin", "ks-kok");
             kok.styleSheets.Add(stil);
-            kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // açık temadaki mavi-gri zemini ezer (sahnenin altında)
+            // toon denemesi (AnaMenuGaraj.ToonEtkin): düz renkli / el yazılı arayüz (KurulumToon.uss; Kurulum3D.uss'ten sonra eklenir)
+            ksToon = KurulumSahneGorselleri.Toon;
+            if (ksToon) kok.styleSheets.Add(KurulumSahneGorselleri.ToonStil);
+            kok.EnableInClassList("toon", ksToon);
+            kok.style.backgroundColor = ksToon ? new Color(0.071f, 0.063f, 0.173f)
+                                               : new Color(0.047f, 0.035f, 0.027f);   // açık temadaki mavi-gri zemini ezer (sahnenin altında)
             ksKok = kok;
 
             // Sahne ve boyanan katmanlar (yer ve boy KsOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
             ksTuval = U.Gecirgen(kok, "ks-tuval");
             ksTuval.style.backgroundImage = new StyleBackground(doku);
+            ksSicakKap = ksToon ? U.Gecirgen(kok, "ks-sicak-kap") : null;   // toon: sıcak noktalar filtreli tuvalin dışında (KeKur)
             foreach (var k in ksYer.katmanlar)
             {
                 if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
@@ -285,8 +339,24 @@ namespace KuryeTycoon
             kurTestPerde = gelistirici ? TestPenceresiKur(kok) : null;
 
             kok.RegisterCallback<GeometryChangedEvent>(_ => KsOlcekle());
+            if (ksToon)
+            {
+                // bütün yazılar el yazısı (Comic Relief; dilin kendi yazı tipi varsa dokunulmaz: AmToonYaziUygula). Sonradan kurulan
+                // yazılar (tecrübe kutusu, pencere içerikleri) için saniyede bir yinelenir; tabela harfleri kurulurken (KsToonYazi).
+                AmToonYaziUygula(kok);
+                var tk = kok;
+                kok.schedule.Execute(() => AmToonYaziUygula(tk)).Every(1000);
+            }
             kurulumKok = kok;
             return true;
+        }
+
+        /// <summary>Toon: sonradan kurulan kalın yazıyı (tabela harfi) hemen el yazısına çevirir (saniyelik taramayı beklemesin).</summary>
+        void KsToonYazi(TextElement t)
+        {
+            if (!ksToon || t == null) return;
+            var f = AnaMenuGorselleri.ToonYaziKalin;
+            if (f != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(f));
         }
 
         static void KsYuzdeYer(VisualElement e, float x0, float y0, float x1, float y1)
@@ -314,6 +384,13 @@ namespace KuryeTycoon
             ksTuval.style.top = -(dy - r.height) * ksYer.hizaY;
             ksTuval.style.width = dg;
             ksTuval.style.height = dy;
+            if (ksSicakKap != null)
+            {
+                ksSicakKap.style.left = ksTuval.style.left;
+                ksSicakKap.style.top = ksTuval.style.top;
+                ksSicakKap.style.width = dg;
+                ksSicakKap.style.height = dy;
+            }
             ksTuvalG = dg;
             ksTuvalY = dy;
             ksTabelaG = (ksYer.tabela.x1 - ksYer.tabela.x0) * dg;
@@ -565,6 +642,7 @@ namespace KuryeTycoon
                 h.el.style.whiteSpace = WhiteSpace.NoWrap;     // ".yazi" (Kurye.uss) satır kırar
                 h.el.style.color = ksTabelaYaziRenk;
                 h.el.style.opacity = 0f;
+                KsToonYazi(h.el);
                 KsHarfBoy(h);
                 if (bas + k < ksHarfler.Count) h.el.PlaceBehind(ksHarfler[bas + k].el);   // akışta sıradaki yaşayan harfin önüne
                 ksHarfler.Insert(bas + k, h);
@@ -671,13 +749,22 @@ namespace KuryeTycoon
             }
             KsHarfYaz();   // tabeladaki harfler: yerine oturanlar ve kalkanlar
             KeYaz();   // etkileşim kareleri (UiKurulumEtkilesim.cs)
+            // toon: render tuvaline fırça filtresi (kaynayan kenar, gren; yazı ve düğmelere değil). Kendi içinde saniyede 6 kez
+            // yenilenir, filtre kapalıysa söker. Ekran görünmüyorken (ana menü, kayıtlar) boşuna takılmasın.
+            if (ksToon)
+            {
+                if (anaEkran == AnaEkran.Kurulum) FircaFiltre.Uygula(ksTuval, Time.unscaledTime);
+                else FircaFiltre.Kaldir(ksTuval);
+            }
         }
 
         /// <summary>KurulumKaldir'dan: sahne elemanları ekranla birlikte yok edildi.</summary>
         void KsSifirla()
         {
             ksAktif = false;
-            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = null;
+            if (ksToon) FircaFiltre.Kaldir(ksTuval);
+            ksToon = false;
+            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = ksSicakKap = null;
             ksHarfler.Clear();
             ksOlenHarfler.Clear();
             ksKatmanEl.Clear();
