@@ -118,11 +118,6 @@
 /* canlı katmanlar: karanlık örtü siyah değil koyu lacivert-mor; tuşun gölgesi lacivert; anahtarın vurgusu sarı, kalın */
 .od-perde.od-toon .odc-karanlik { background-color: rgb(16, 12, 46); }
 .od-perde.od-toon .odc-tus-golge { background-color: rgba(26, 22, 66, 0.55); border-radius: 0; }
-.od-perde.od-toon .odc-anahtar.ust .odc-anahtar-vurgu {
-    border-width: 2px;
-    border-color: rgb(252, 206, 96);
-    background-color: rgba(252, 206, 96, 0.14);
-}
 .od-perde.od-toon .odc-fare,
 .od-perde.od-toon .odc-fare-kuyruk { background-color: rgb(26, 22, 66); }
 

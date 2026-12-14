@@ -889,7 +889,7 @@ namespace KuryeTycoon
         static Texture2D OdParilti()
         {
             if (odParlakDoku == null) odParlakDoku = YtRadyal(new Color(1f, 0.86f, 0.45f), 0.85f, 0f);
-            return OdToon.Parilti(odParlakDoku);   // toon: sert halkalı (UiAlbumToon.cs)
+            return odParlakDoku;   // yumuşak parıltı (toon'da da; sert halka beğenilmedi, 14.12)
         }
 
         // ------------------------------------------------------------------ ilerleme ve bilgi kutusu

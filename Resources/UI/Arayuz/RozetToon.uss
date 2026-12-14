@@ -133,17 +133,6 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(164, 164, 226); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(196, 192, 240); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(244, 240, 255); }
-/* puanı yeten: arkasında nabız gibi büyüyüp küçülen DÜZ sarı daire (dokusu koddan: sert kenarlı) */
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-parilti {
-    left: -12%;
-    top: -12%;
-    right: -12%;
-    bottom: -12%;
-    -unity-background-image-tint-color: rgb(252, 206, 96);
-    opacity: 0.55;
-    scale: 0.9 0.9;
-}
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu.nabiz .rk-parilti { opacity: 0.8; scale: 1.06 1.06; }
 
 /* ---- bilgi kutusu (üstüne gelince) */
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu {

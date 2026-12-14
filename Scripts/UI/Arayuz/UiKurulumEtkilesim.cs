@@ -414,8 +414,8 @@ namespace KuryeTycoon
                 KsYuzdeYer(s, d.e.x0, d.e.y0, d.e.x1, d.e.y1);
                 s.style.cursor = new StyleCursor(imlec);
                 var par = U.Gecirgen(s, "ke-parilti");
-                // toon: yumuşak parıltı yerine düz sarı çerçeve (KurulumToon.uss .ke-parilti)
-                if (!ksToon) par.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
+                // üstüne gelince yumuşak parıltı (toon'da da: düz çerçeve beğenilmedi, 14.12)
+                par.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
                 U.Yazi(s, KeIpucu(d.e.kod), "ke-ipucu");
                 s.RegisterCallback<PointerEnterEvent>(_ => { dd.sicak.AddToClassList("ust"); KeYukle(dd); });
                 s.RegisterCallback<PointerLeaveEvent>(_ => dd.sicak.RemoveFromClassList("ust"));

@@ -1564,7 +1564,7 @@ namespace KuryeTycoon
             yuva.AddToClassList(sahip ? "renkli" : "kilitli");
             if (k.alinir) yuva.AddToClassList("alinir");
             if (k.alindi) yuva.AddToClassList("alindi");
-            if (k.alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(rkToonKurulu ? RkToonDaire() : RkParilti());
+            if (k.alinir) U.Gecirgen(yuva, "rk-parilti").style.backgroundImage = new StyleBackground(RkParilti());
             var pin = U.Gecirgen(yuva, "rk-pin");
             var tex = RkDoku(k.doku);
             if (tex != null) pin.style.backgroundImage = new StyleBackground(tex);

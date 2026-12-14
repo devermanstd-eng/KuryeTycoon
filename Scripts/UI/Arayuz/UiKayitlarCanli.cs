@@ -194,7 +194,7 @@ namespace KuryeTycoon
             kycRastgele = new System.Random();
             // toon: yumuşak parıltılar yerine düz, sert kenarlı diskler (renkleri düz: KycToonSicak / KycToonYagmur)
             var pus = kysToon ? KycToonDisk() : AnaMenuGaraj.Pus;
-            var sicak = kysToon ? KycToonDisk() : AnaMenuGorselleri.Parilti;
+            var sicak = AnaMenuGorselleri.Parilti;   // yumuşak parıltı (toon'da düz disk beğenilmedi, 14.12)
             Color sicakRenk = kysToon ? KycToonSicak : Color.white;
             var kap = kysSahneKap ?? kysTuval;   // resim katmanlarının kabı (toon'da fırça filtreli kap; orijinalde tuvalin kendisi)
 

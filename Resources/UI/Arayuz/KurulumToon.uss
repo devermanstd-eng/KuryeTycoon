@@ -179,19 +179,7 @@
 
 /* sıcak noktalar ayrı, filtresiz kapta (fırça filtresi yalnız render tuvalinde): tuvalle aynı yer ve boy (koddan) */
 .ks-sicak-kap { position: absolute; left: 0; top: 0; }
-/* üstüne gelince: yumuşak parıltı yerine düz sarı çerçeve ve hafif düz dolgu (resim koddan takılmaz) */
-.kurulum-zemin.ks-kok.toon .ke-parilti {
-    left: -6px;
-    right: -6px;
-    top: -6px;
-    bottom: -6px;
-    border-radius: 14px;
-    border-width: 3px;
-    border-color: rgb(252, 206, 96);
-    background-color: rgba(252, 206, 96, 0.14);
-}
-.kurulum-zemin.ks-kok.toon .ke-sicak.ust > .ke-parilti { opacity: 1; }
-.kurulum-zemin.ks-kok.toon .ke-sicak:active > .ke-parilti { opacity: 1; background-color: rgba(252, 206, 96, 0.30); }
+/* üstüne gelince: klasikteki yumuşak parıltı (düz çerçeve beğenilmedi, 14.12) */
 .kurulum-zemin.ks-kok.toon .ke-sicak > .ke-ipucu {
     margin-bottom: 10px;
     padding: 4px 11px 5px 11px;

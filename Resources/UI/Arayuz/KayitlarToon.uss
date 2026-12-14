@@ -215,10 +215,6 @@
 .gs-zemin.gs.kys-kok.kys-toon .kyc-golge { background-color: rgb(30, 26, 72); }
 .gs-zemin.gs.kys-kok.kys-toon .kyc-golge.dis { background-color: rgb(18, 16, 44); }
 .gs-zemin.gs.kys-kok.kys-toon .kyc-toz-tane { width: 3px; height: 3px; border-radius: 0; background-color: rgb(255, 236, 170); }
-.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.ust > .kyc-anahtar-vurgu { opacity: 0.22; }
-.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar:active > .kyc-anahtar-vurgu { opacity: 0.36; }
-.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.takim.ust > .kyc-anahtar-vurgu { opacity: 0.12; }
-.gs-zemin.gs.kys-kok.kys-toon .kyc-anahtar.takim:active > .kyc-anahtar-vurgu { opacity: 0.20; }
 /* gösterge LED'i: düz, koyu kenarlı */
 .gs-zemin.gs.kys-kok.kys-toon .kyc-led { border-width: 1.5px; }
 .gs-zemin.gs.kys-kok.kys-toon .kyc-led-ic { border-radius: 0; }
