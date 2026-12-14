@@ -243,12 +243,13 @@ namespace KuryeTycoon
         class KeYaziBag { public KsYaziEl el; public KsKareYazi veri; public bool alt; }
 
         /// <summary>
-        /// Çark fiziği (pedal): tıklama KeCarkItme kadar hız verir (rastgele: her seferinde başka açıda dursun), hız her saniye
-        /// KeCarkSurtunme oranında + sabit KeCarkFren kadar düşer (önce hızlı, sona doğru yavaşlayarak), KeCarkDurma'nın altında durur.
-        /// Ortalama itmede ~1,5 sn ve ~1,3 tur (pedal sesi 1,5 sn).
+        /// Çark fiziği (pedal): tıklama KeCarkItme kadar hız verir (rastgele: her seferinde başka açıda dursun). Yavaşlama çoğunlukla
+        /// SABİT (KeCarkFren: rulman / göbek sürtünmesi) + az bir oransal pay (KeCarkSurtunme): gerçek aynakol gibi akıcı döner ve
+        /// kısa sürede, sünmeden durur. (u241'de oransal pay büyüktü: son ~0,65 sn yavaş çekim gibi kare kare sürünüyordu.)
+        /// KeCarkDurma'nın altında en yakın duruşa oturur. Ortalama itmede ~0,8 sn ve ~1,4 tur.
         /// </summary>
-        const float KeCarkSurtunme = 2.0f, KeCarkFren = 120f, KeCarkDurma = 25f, KeCarkEnCokHiz = 1900f;
-        static readonly Vector2 KeCarkItme = new Vector2(900f, 1300f);
+        const float KeCarkSurtunme = 0.5f, KeCarkFren = 1100f, KeCarkDurma = 120f, KeCarkEnCokHiz = 1900f;
+        static readonly Vector2 KeCarkItme = new Vector2(1000f, 1500f);
         /// <summary>Çarkların son açısı (kod → derece): ekran yeniden kurulunca pedal bıraktığın yerde durur (oturum boyunca).</summary>
         static readonly Dictionary<string, float> keCarkAci = new Dictionary<string, float>();
 
