@@ -261,6 +261,28 @@ namespace KuryeTycoon
                     halka.style.rotate = new Rotate(new Angle(-9f, AngleUnit.Degree));
                 }
             }
+            AmgTakvimToonYazi(kap);   // toon menüdeyse yazılar hemen el yazısı (saniyelik çeviriyi beklerken boyları atlamasın)
+        }
+
+        /// <summary>
+        /// Takvim yazıları (AmgTakvimYazi; kalınlar Inter SemiBold) toon ekranında sonradan, ekranın saniyelik AmToonYaziUygula'sıyla
+        /// Comic Relief'e çevriliyordu: yeniden çizilen takvimde rakamlar bir an Inter, sonra el yazısı görünüp boyları atlıyordu.
+        /// Kabın atalarından biri el yazısına çevrilmişse (AmToonYaziUygula kökün yazı tipini Comic Relief yapar) çevirmeyi hemen
+        /// yapar; toon değilse (ya da dil kendi yazı tipini istiyorsa) hiçbir şeye dokunmaz.
+        /// </summary>
+        static void AmgTakvimToonYazi(VisualElement kap)
+        {
+            var normal = AnaMenuGorselleri.ToonYazi;
+            if (kap == null || normal == null) return;
+            for (var p = kap.parent; p != null; p = p.parent)
+            {
+                var f = p.style.unityFontDefinition;
+                if (f.keyword == StyleKeyword.Undefined && f.value.font == normal)
+                {
+                    AmToonYaziUygula(kap);
+                    return;
+                }
+            }
         }
 
         // ------------------------------------------------------------------ montun göğsündeki yazılar

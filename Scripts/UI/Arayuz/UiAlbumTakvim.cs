@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -23,8 +24,9 @@ namespace KuryeTycoon
     ///    kırmızı (tatiller ortak kuraldan: TakvimIsaretleri.cs; dile göre ulusal günler). Ödeme günlerinin küçük işaretleri de
     ///    aynı yerden (ayın 1'i kira, 15'i maaş, son günü vergi, cuma fatura noktası): öteki sahnelerdeki takvimlerle tutarlı.
     ///  • Yazı yaprağın resimdeki dörtgenine oturtulur (takvim çivide hafif yamuk: KsEgikYerles). Tasarım kutusu 220 × 196.
-    ///  • Mürekkep kâğıdın ışığıyla çarpılır: soldaki sayfanın lambası yanarken daha canlı, sönükken loş. Alt tuvalde durur
-    ///    (karartmanın altında): ışık anahtarı kapanınca kâğıtla birlikte kararır.
+    ///  • Mürekkep kâğıdın ışığıyla çarpılır: soldaki sayfanın lambası yanarken daha canlı, sönükken loş. Işık değişince yalnız
+    ///    renkler boyanır (OdcTakvimBoya), yaprak yeniden yazılmaz. Alt tuvalde (toon'da filtresiz odcYazi kabında) durur:
+    ///    ışık anahtarı kapanınca kâğıtla birlikte kararır.
     ///  • Gece yarısı gün değişince ve dil değişince yeniden yazılır (saniyede bir bakılır).
     /// canli.json'da "takvim" yoksa (eski render: üstünde gömülü "17" olan takvim) hiçbir şey yazılmaz.
     /// </summary>
@@ -38,7 +40,20 @@ namespace KuryeTycoon
             public VisualElement dis, orta, ic;
             public DateTime gun = DateTime.MinValue;
             public Dil.Tur dil;
-            public float isik = -1f, kontrol;
+            /// <summary>isik: son boyamadaki kâğıt ışığı (ham; eşik için); ik: boyamada kullanılan çarpan (toon'da kademeli).</summary>
+            public float isik = -1f, ik = -1f, kontrol;
+            /// <summary>Son yerleşimin tuval boyu (aynıysa yeniden yazılmaz).</summary>
+            public float yerDg = -1f, yerDy = -1f;
+            /// <summary>Çizimdeki renkli öğeler ve ışıksız (ik = 1) renkleri: ışık değişince yalnız bunlar boyanır, yazı yeniden kurulmaz.</summary>
+            public readonly List<OdcTakvimRenkKaydi> boyalar = new List<OdcTakvimRenkKaydi>();
+        }
+
+        /// <summary>Bir öğenin satır içi rengi: tur 0 yazı rengi, 1 zemin rengi, 2 resim tonu (simgeler).</summary>
+        struct OdcTakvimRenkKaydi
+        {
+            public VisualElement e;
+            public int tur;
+            public Color renk;
         }
 
         OdcTakvimEl odcTakvim;
@@ -55,17 +70,23 @@ namespace KuryeTycoon
             odcTakvim = k;
         }
 
-        /// <summary>OdcOlcekle'den: kutuyu yaprağın dörtgenine oturtur (paralelkenar: karşılıklı kenarların ortalaması).</summary>
+        /// <summary>OdcOlcekle'den: kutuyu yaprağın dörtgenine oturtur (paralelkenar: karşılıklı kenarların ortalaması). Tuval boyu
+        /// değişmediyse dönüşüme dokunmaz (aynı değerleri yeniden yazmak yazıyı boşuna yeniden ölçtürür).</summary>
         void OdcTakvimYerles(float dg, float dy)
         {
             var k = odcTakvim;
             if (k == null || odcYer == null || odcYer.takvim == null || dg < 2f || dy < 2f) return;
-            var a = odcYer.takvim;
-            float ax = a.ax * dg, ay = a.ay * dy, bx = a.bx * dg, by = a.by * dy, cx = a.cx * dg, cy = a.cy * dy, dx = a.dx * dg, dyy = a.dy * dy;
-            float ux = ((bx - ax) + (cx - dx)) * 0.5f, uy = ((by - ay) + (cy - dyy)) * 0.5f;
-            float vx = ((dx - ax) + (cx - bx)) * 0.5f, vy = ((dyy - ay) + (cy - by)) * 0.5f;
-            KsEgikYerles(k.dis, k.orta, k.ic, (ax + bx + cx + dx) * 0.25f, (ay + by + cy + dyy) * 0.25f, OdcTakvimW, OdcTakvimH, ux, uy, vx, vy);
-            k.dis.style.display = DisplayStyle.Flex;
+            if (dg != k.yerDg || dy != k.yerDy)
+            {
+                k.yerDg = dg;
+                k.yerDy = dy;
+                var a = odcYer.takvim;
+                float ax = a.ax * dg, ay = a.ay * dy, bx = a.bx * dg, by = a.by * dy, cx = a.cx * dg, cy = a.cy * dy, dx = a.dx * dg, dyy = a.dy * dy;
+                float ux = ((bx - ax) + (cx - dx)) * 0.5f, uy = ((by - ay) + (cy - dyy)) * 0.5f;
+                float vx = ((dx - ax) + (cx - bx)) * 0.5f, vy = ((dyy - ay) + (cy - by)) * 0.5f;
+                KsEgikYerles(k.dis, k.orta, k.ic, (ax + bx + cx + dx) * 0.25f, (ay + by + cy + dyy) * 0.25f, OdcTakvimW, OdcTakvimH, ux, uy, vx, vy);
+            }
+            if (k.dis.style.display != DisplayStyle.Flex) k.dis.style.display = DisplayStyle.Flex;
             if (k.ic.childCount == 0) OdcTakvimCiz(k, OdcTakvimIsik());
         }
 
@@ -79,22 +100,66 @@ namespace KuryeTycoon
             return Mathf.Lerp(0.62f, 1f, Mathf.Clamp01(sev));
         }
 
-        /// <summary>Seyrek adımda: gün ya da dil değiştiyse (saniyede bir bakılır) ya da kâğıdın ışığı belirgin değiştiyse yeniden yazar.</summary>
+        /// <summary>
+        /// Seyrek adımda (OdcCanlandir): gün ya da dil değiştiyse (saniyede bir bakılır) yaprağı baştan yazar; kâğıdın ışığı belirgin
+        /// değiştiyse (lambanın yanması, kırpışması, anahtar) yalnız renkleri boyar. Eskiden ışık değişince de baştan yazıyordu:
+        /// yeni yazılar önce Inter SemiBold kuruluyor, toon'da perdenin saniyelik AmToonYaziUygula'sı onları sonradan Comic Relief'e
+        /// çeviriyordu; her yeniden yazımda büyük gün sayısı bir yazı tipinden ötekine atlayıp "büyüyüp küçülüyordu".
+        /// </summary>
         void OdcTakvimYaz(float simdi)
         {
             var k = odcTakvim;
             if (k == null || k.dis.style.display == DisplayStyle.None) return;
-            float isik = OdcTakvimIsik();
-            bool yeniden = Mathf.Abs(isik - k.isik) > 0.05f || (isik != k.isik && (isik >= 1f || isik <= 0.62f));
-            if (!yeniden && simdi >= k.kontrol)
+            if (simdi >= k.kontrol)
             {
                 k.kontrol = simdi + 1f;
-                yeniden = DateTime.Now.Date != k.gun || Dil.Aktif != k.dil;
+                if (DateTime.Now.Date != k.gun || Dil.Aktif != k.dil)
+                {
+                    OdcTakvimCiz(k, OdcTakvimIsik());
+                    return;
+                }
             }
-            if (yeniden) OdcTakvimCiz(k, isik);
+            float isik = OdcTakvimIsik();
+            if (Mathf.Abs(isik - k.isik) > 0.05f || (isik != k.isik && (isik >= 1f || isik <= 0.62f))) OdcTakvimBoya(k, isik);
         }
 
-        /// <summary>Yaprağı bugünün tarihiyle baştan yazar (tasarım kutusu OdcTakvimW × OdcTakvimH).</summary>
+        /// <summary>Kâğıdın ışığını mürekkebe uygular (renk × ik; alfa aynı). Toon'da ik kademeli (OdToon.Basamak): kademe
+        /// değişmedikçe hiçbir öğeye yazılmaz.</summary>
+        static void OdcTakvimBoya(OdcTakvimEl k, float isik)
+        {
+            k.isik = isik;
+            float ik = OdToon.Basamak(isik);   // toon denemesinde ışık sert kademeli (UiAlbumToon.cs); kapalıyken aynen
+            if (ik == k.ik) return;
+            k.ik = ik;
+            foreach (var b in k.boyalar)
+            {
+                if (b.e == null) continue;
+                var c = new Color(b.renk.r * ik, b.renk.g * ik, b.renk.b * ik, b.renk.a);
+                if (b.tur == 0) b.e.style.color = c;
+                else if (b.tur == 1) b.e.style.backgroundColor = c;
+                else b.e.style.unityBackgroundImageTintColor = c;
+            }
+        }
+
+        /// <summary>Çizimden sonra: satır içi rengi olan öğeleri ışıksız renkleriyle not eder (OdcTakvimBoya bunları çarpar).</summary>
+        static void OdcTakvimBoyalariTopla(OdcTakvimEl k)
+        {
+            k.boyalar.Clear();
+            var kap = k.ic;
+            kap.Query<VisualElement>().ForEach(e =>
+            {
+                if (e == kap) return;
+                if (e.style.color.keyword == StyleKeyword.Undefined)
+                    k.boyalar.Add(new OdcTakvimRenkKaydi { e = e, tur = 0, renk = e.style.color.value });
+                if (e.style.backgroundColor.keyword == StyleKeyword.Undefined)
+                    k.boyalar.Add(new OdcTakvimRenkKaydi { e = e, tur = 1, renk = e.style.backgroundColor.value });
+                if (e.style.unityBackgroundImageTintColor.keyword == StyleKeyword.Undefined)
+                    k.boyalar.Add(new OdcTakvimRenkKaydi { e = e, tur = 2, renk = e.style.unityBackgroundImageTintColor.value });
+            });
+        }
+
+        /// <summary>Yaprağı bugünün tarihiyle baştan yazar (tasarım kutusu OdcTakvimW × OdcTakvimH): renkler ışıksız (ik = 1)
+        /// kurulur, ardından kâğıdın şu anki ışığıyla boyanır. Toon'da yazı tipi hemen el yazısına çevrilir (sonradan değil).</summary>
         static void OdcTakvimCiz(OdcTakvimEl k, float isik)
         {
             var kap = k.ic;
@@ -102,15 +167,12 @@ namespace KuryeTycoon
             var bugun = DateTime.Now;
             k.gun = bugun.Date;
             k.dil = Dil.Aktif;
-            k.isik = isik;
             k.kontrol = Time.unscaledTime + 1f;
             const float W = OdcTakvimW;
             int yil = bugun.Year, ay = bugun.Month, gun = bugun.Day;
             var isaret = TakvimIsaretleri.Gun(yil, ay, gun, Dil.Aktif);
             bool kirmiziGun = bugun.DayOfWeek == DayOfWeek.Sunday || TakvimIsaretleri.TatilMi(isaret);
-            float ik = OdToon.Basamak(isik);   // toon denemesinde ışık sert kademeli (UiAlbumToon.cs); kapalıyken aynen
-            Color Isik(float kr, float kg, float kb, float alfa) => new Color(kr * ik, kg * ik, kb * ik, alfa);
-            Color murekkep = Isik(0.15f, 0.15f, 0.17f, 0.94f), kirmizi = Isik(0.74f, 0.15f, 0.11f, 0.95f), gri = Isik(0.34f, 0.33f, 0.33f, 0.85f);
+            Color murekkep = new Color(0.15f, 0.15f, 0.17f, 0.94f), kirmizi = new Color(0.74f, 0.15f, 0.11f, 0.95f), gri = new Color(0.34f, 0.33f, 0.33f, 0.85f);
             Color ana = kirmiziGun ? kirmizi : murekkep;
 
             // üstte ay ve yıl (basılı, harf aralıklı), altında ince çizgi
@@ -133,9 +195,13 @@ namespace KuryeTycoon
             AmgTakvimYazi(kap, bugun.DayOfYear.ToString(), 4f, 168f, 30f, 18f, 11f, gri, false);   // dil:yok (rakam)
 
             // önemli günler (öteki takvimlerle aynı kurallar): tatil yıldızı sayının sağ üstünde, ödeme simgesi / fatura noktası sağ altında
-            var kagit = new Color(ik, ik, ik, 1f);
-            TakvimIsaretleri.HucreCiz(kap, isaret & TakvimIsaret.Tatil, gun, 178f, 40f, 34f, 34f, kagit, 1.5f);
-            TakvimIsaretleri.HucreCiz(kap, isaret & ~TakvimIsaret.Tatil, gun, 160f, 98f, 54f, 50f, kagit, 1.2f);
+            TakvimIsaretleri.HucreCiz(kap, isaret & TakvimIsaret.Tatil, gun, 178f, 40f, 34f, 34f, Color.white, 1.5f);
+            TakvimIsaretleri.HucreCiz(kap, isaret & ~TakvimIsaret.Tatil, gun, 160f, 98f, 54f, 50f, Color.white, 1.2f);
+
+            AmgTakvimToonYazi(kap);   // toon perdesindeyse yazılar şimdi el yazısı (saniyelik çeviriyi beklemez: atlama olmasın)
+            OdcTakvimBoyalariTopla(k);
+            k.ik = -1f;   // yeni öğeler: boyama kesin yazsın
+            OdcTakvimBoya(k, isik);
         }
     }
 }
