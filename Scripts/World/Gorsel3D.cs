@@ -387,7 +387,7 @@ namespace KuryeTycoon
                 float yg = boyali * 0.85f;
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.52f, 0.60f, 0.86f), yg);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, new Color(0.60f, 0.62f, 0.80f), yg);
-                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.40f, 0.40f, 0.52f), yg);
+                RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.48f, 0.44f, 0.50f), yg);
                 sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.95f, boyali);
                 sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.45f), boyali);
                 sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.35f);

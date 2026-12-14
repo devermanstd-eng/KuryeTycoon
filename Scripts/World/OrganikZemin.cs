@@ -273,8 +273,8 @@ namespace KuryeTycoon
                     }
                     return c;
                 }
-                case Desen.Kaldirim: return Color.Lerp(new Color(0.92f, 0.89f, 0.83f), new Color(0.87f, 0.84f, 0.78f), leke);
-                case Desen.Plaka: return Color.Lerp(new Color(0.94f, 0.93f, 0.90f), new Color(0.89f, 0.88f, 0.85f), leke);
+                case Desen.Kaldirim: return Color.Lerp(new Color(0.94f, 0.87f, 0.75f), new Color(0.90f, 0.83f, 0.71f), leke);
+                case Desen.Plaka: return Color.Lerp(new Color(0.95f, 0.90f, 0.82f), new Color(0.91f, 0.86f, 0.78f), leke);
                 case Desen.Beton: return Color.Lerp(new Color(0.86f, 0.87f, 0.88f), new Color(0.81f, 0.82f, 0.84f), leke);
                 default: return Color.Lerp(new Color(0.90f, 0.82f, 0.66f), new Color(0.84f, 0.75f, 0.59f), leke);
             }
