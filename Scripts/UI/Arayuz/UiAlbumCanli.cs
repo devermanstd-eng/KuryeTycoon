@@ -12,12 +12,14 @@ namespace KuryeTycoon
     /// (anahtar_kapali.png) dikdörtgeni, anahtarın kapağındaki gösterge penceresi, floresan tüpler (sayfa sırasıyla), raftaki
     /// kupanın dudağında ışığın vurduğu nokta, kupa yamalarının (kupa_isik.png, kupa_karanlik.png) dikdörtgeni ve ışık katmanı
     /// kupayı kapsayan sayfalar, yatay borunun altında örümceğin indiği nokta, süpürgeliğin dibinde farenin koştuğu çizginin iki
-    /// ucu. ScKesit burada yalnız dikdörtgen (px, py yok).
+    /// ucu (açık zeminin iki ucu: kovanın sağı, rafın solu), farenin önündeki eşyaların örtme yamasının (fare_on.png) şeridi,
+    /// duvar takviminde günün yaprağının yazı alanı (dört köşe). ScKesit burada yalnız dikdörtgen (px, py yok).
     /// </summary>
     [Serializable]
     public class OdcYerler
     {
-        public ScKesit anahtar, tus, yama, gosterge, kupaYama;
+        public ScKesit anahtar, tus, yama, gosterge, kupaYama, fareOn;
+        public OdcTakvimYer takvim;   // yırtmalı takvimde günün yaprağı (UiAlbumTakvim.cs)
         public ScKesit[] tupler;
         public int[] kupaLamba;
         public OdcAg[] aglar;   // örümcek ağlarının köşeleri (UiAlbumAg.cs)
@@ -56,15 +58,17 @@ namespace KuryeTycoon
     ///  • Panolara düşen ışık nefes alır, tüpler vızıldar (tüpün üstünde hafif oynayan parıltı).
     ///  • Asılı ödüllerde ara sıra kayan parıltı: ödülün yakın çekimi için üretilmiş parlama_&lt;id&gt;_&lt;k&gt;.png kareleri duvardaki
     ///    ödülün üstünde sırayla yanıp söner (metalde / camda ışık süzülür). Karanlıkta daha sık ve daha belirgin.
-    ///  • Madalyalar (ve çok az, çerçeveli belgeler) ara sıra ve fare üstüne gelince çivinin çevresinde sönerek sallanır (ödülün
-    ///    bütün katmanı gölgesiyle döner: kesim yok). Kilitli boş yuvaların izi yavaşça nefes alır.
+    ///  • Madalyalar (ve çok az, çerçeveli belgeler) dokunulunca gerçek bir sarkaç gibi sallanıp durulur (UiAlbumSarkac.cs: fare
+    ///    değince, ödül yerine asılınca, anahtarın tıkında, ara sıra hava akımında; ödülün bütün katmanı gölgesiyle çivinin
+    ///    çevresinde döner). Kilitli boş yuvaların izi yavaşça nefes alır.
     ///  • Raftaki kupa ışığa gerçek bir metal gibi uyar (yıldız parıltısı yok): floresanların kupadaki yansıması render'dan gelir
     ///    (en sağdaki sayfanın ışık katmanında; o lamba sönükken öteki lambalar için kupa_isik.png) ve lambayla aynı anda
     ///    kırpışarak yanar / söner; dudağında lambanın vızıltısını izleyen küçük, yumuşak bir ışık noktası. Işık kapanınca
     ///    kupa_karanlik.png (karartmanın altında): yansıma söner, kupa koyu-sıcak tona düşer, sol kenarında anahtarın
     ///    göstergesinden gelen çok zayıf turuncu ışık kalır.
-    ///  • Borudan ipiyle inip çıkan örümcek (UiAlbumOrumcek.cs) ve köşelere kurduğu ağlar (UiAlbumAg.cs); süpürgeliğin dibinden ara sıra koşan ev faresi (UiAlbumFare.cs; ikisi de
-    ///    seyrek); günün saatine göre ince renk tonu (AnaMenuIsik; öteki sahnelerle aynı).
+    ///  • Borudan ipiyle inip çıkan örümcek (UiAlbumOrumcek.cs) ve köşelere kurduğu ağlar (UiAlbumAg.cs); süpürgeliğin dibinden ara
+    ///    sıra koşan ev faresi (UiAlbumFare.cs; ikisi de seyrek); duvardaki yırtmalı takvimde bugünün tarihi (UiAlbumTakvim.cs);
+    ///    günün saatine göre ince renk tonu (AnaMenuIsik; öteki sahnelerle aynı).
     /// Ekran kapalıyken hiçbir şey çalışmaz (OdCanlandir çağrılmaz). Grafik kalitesi Düşük'ken adımların yarısı atlanır; örümcek,
     /// fare ve tüp vızıltısı yoktur, parıltılar seyrekleşir. canli.json yoksa yalnız sahneye bağlı olmayanlar (parıltı, sallanma,
     /// iz nefesi, ton) çalışır. Görünüm: Resources/UI/Arayuz/OdulDuvari.uss ("odc-").
@@ -93,7 +97,7 @@ namespace KuryeTycoon
         float odcDg, odcDy, odcSon, odcKontrol;
         float odcGecisBas = -99f;            // anahtara en son basıldığı an
         float odcKaranlikYazilan = -1f, odcKaranlikTazele;
-        float odcParlamaBas, odcParlamaSonraki, odcDurtSonraki;
+        float odcParlamaBas, odcParlamaSonraki;
         float odcFareBas = -99f, odcFareSonraki, odcFareYon = 1f;
         float odcGostergeYazilan = -1f;
         /// <summary>Göstergenin renkleri: ışık açıkken yeşil, kapalıyken turuncu (çekirdek, çekirdeğin ortası, hale).</summary>
@@ -110,9 +114,13 @@ namespace KuryeTycoon
             odcGostergeYazilan = -1f;
             odcAglar = null;
             odcKupaIsik = odcKupaYansima = odcKupaKaranlik = odcFare = null;
-            odcFareKare = odcFareResim = null;
+            odcFareKare = odcFareResim = odcFareOn = null;
+            odcFareOnIsiklar.Clear();
+            odcFareAktif = false;
             odcOrumcek = null;
+            odcOrumcekKirp = null;
             odcOrAdim = OdcOrumcekAdimSayisi;
+            odcTakvim = null;
             odcTupler.Clear();
             for (int i = 0; i < odcParlama.Length; i++) odcParlama[i] = null;
             odcParlamaKart = null;
@@ -172,13 +180,16 @@ namespace KuryeTycoon
                     OdResim(odcKupaKaranlik, koyu);
                 }
             }
+            OdcTakvimKur(y);   // duvar takviminde bugünün tarihi (karartmanın altında: ışık kapanınca kâğıtla birlikte kararır)
             OdcAgKur(y);   // örümcek ağları (ağlar örümcekten ve fareden önce: onların altında)
             if (!ScDusuk)
             {
                 if (y.orumcek != null && y.orumcek.Gecerli)
                 {
+                    // kırpan kutu: üst kenarı borunun altı; örümcek borunun arkasından çıkar, oraya girer (saydamlıkla belirmez)
+                    odcOrumcekKirp = U.Gecirgen(odcAlt, "odc-orumcek-kirp");
                     odcOrumcek = new OdcOrumcekCizim();
-                    odcAlt.Add(odcOrumcek);
+                    odcOrumcekKirp.Add(odcOrumcek);
                 }
                 if (y.fareSol != null && y.fareSol.Gecerli && y.fareSag != null && y.fareSag.Gecerli && !OdcFareKur(y))
                 {
@@ -280,6 +291,8 @@ namespace KuryeTycoon
             }
             OdcOrumcekYerles(dg, dy);
             OdcFareYerles(dg);
+            OdcKutuKoy(odcFareOn, y.fareOn);
+            OdcTakvimYerles(dg, dy);
             if (odcFare != null)
             {
                 float pm = y.fareSol.m * dg;
@@ -318,6 +331,7 @@ namespace KuryeTycoon
             float simdi = Time.unscaledTime;
             odcGecisBas = simdi;
             GameSounds.Play(Sfx.Tik);
+            OdcTikTitret();   // duvardaki "tık": asılı ödüller çok hafif titrer (UiAlbumSarkac.cs)
             if (!odcIsikKapali)
             {
                 int sira = 0;
@@ -367,17 +381,6 @@ namespace KuryeTycoon
             return ScDusuk ? n : n - 0.022f * Mathf.PerlinNoise(simdi * 9f, sayfa * 3.3f + 0.4f);
         }
 
-        /// <summary>Asılı ödülü dürter (fare üstüne geldi ya da kendiliğinden): çivinin çevresinde sönerek sallanır. Plaket vidalı: sallanmaz.</summary>
-        void OdcDurt(OdKart o, float guc)
-        {
-            if (o == null || o.asili == null || o.yuva == null || o.yuva.tur == "plaket" || o.anim != null || o == odOdak) return;
-            if (!UstalikAlbumu.AcikMi(o.k.id)) return;
-            float simdi = Time.unscaledTime;
-            if (simdi - o.salinimBas < 1.4f) return;   // zaten sallanıyor: baştan başlatma (sıçramasın)
-            o.salinimBas = simdi;
-            o.salinimGuc = guc * (odRastgele.Next(2) == 0 ? -1f : 1f);
-        }
-
         /// <summary>
         /// OdCanlandir'dan, her kare (ekran açıkken): oda = odanın aydınlığı (OdcIsikAdim). Karartma her kare (kırpışma keskin
         /// kalsın); gerisi ~33 ms'de bir (Düşük kalitede ~66 ms).
@@ -389,10 +392,11 @@ namespace KuryeTycoon
                 // ekran (ya da perde) yeni kuruldu: seyrek olayların ilk zamanları
                 odcBasladi = true;
                 odcParlamaSonraki = simdi + 2.5f + (float)odRastgele.NextDouble() * 3f;
-                odcDurtSonraki = simdi + 5f + (float)odRastgele.NextDouble() * 5f;
+                odcEsintiSonraki = simdi + 1.1f;   // ekran açıldı: kapıdan gelen hava (UiAlbumSarkac.cs)
                 odcOrumcekSonraki = simdi + 12f + (float)odRastgele.NextDouble() * 14f;
                 odcFareSonraki = simdi + 25f + (float)odRastgele.NextDouble() * 30f;
                 odcFareBas = -99f;
+                odcFareAktif = false;
                 odcOrAdim = OdcOrumcekAdimSayisi;
             }
             float karanlik = 1f - Mathf.Clamp01(oda);
@@ -400,6 +404,11 @@ namespace KuryeTycoon
             // kupa ve gösterge her kare: floresanın kırpışmasıyla aynı anda yanıp sönsünler
             OdcKupaYaz(karanlik);
             OdcGostergeYaz(karanlik);
+            // hareket edenler her kare (akıcı): sarkaçlar; fare ve örümcek yalnız sahnedeyken (beklerken aşağıdaki seyrek adımda)
+            OdcSarkacAdim(simdi);
+            bool fareKosuyor = odcFareAktif, orumcekIniyor = odcOrAdim < OdcOrumcekAdimSayisi;
+            if (fareKosuyor) OdcFareYaz(simdi);
+            if (orumcekIniyor) OdcOrumcekYaz(simdi, karanlik);
 
             if (simdi - odcSon < ScAdimMs * 0.001f) return;
             odcSon = simdi;
@@ -416,8 +425,9 @@ namespace KuryeTycoon
             OdcOdulYaz(simdi);
             OdcParlamaAdim(simdi, karanlik, dusuk);
             OdcAgYaz(simdi, karanlik, dusuk);
-            OdcOrumcekYaz(simdi, karanlik);
-            OdcFareYaz(simdi);
+            if (!orumcekIniyor) OdcOrumcekYaz(simdi, karanlik);
+            if (!fareKosuyor) OdcFareYaz(simdi);
+            OdcTakvimYaz(simdi);
         }
 
         /// <summary>
@@ -469,40 +479,16 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Asılı ödüllerin sallanması (çivinin çevresinde, sönerek), ara sıra kendiliğinden dürtme, boş izlerin nefesi.</summary>
+        /// <summary>Kilitli boş yuvaların izi yavaşça nefes alır. (Asılı ödüllerin sallanması: UiAlbumSarkac.cs > OdcSarkacAdim.)</summary>
         void OdcOdulYaz(float simdi)
         {
-            if (simdi >= odcDurtSonraki && odKartlar.Count > 0)
-            {
-                odcDurtSonraki = simdi + 6f + (float)odRastgele.NextDouble() * 8f;
-                OdcDurt(odKartlar[odRastgele.Next(odKartlar.Count)], 0.55f + 0.45f * (float)odRastgele.NextDouble());
-            }
             for (int n = 0; n < odKartlar.Count; n++)
             {
                 var o = odKartlar[n];
-                if (o.asili == null || o.iz == null) continue;
-                bool acik = UstalikAlbumu.AcikMi(o.k.id);
-                if (!acik)
-                {
-                    // kilitli yuva: izin gölgesi yavaşça nefes alır (USS'teki 0,8'in çevresinde)
-                    float iz = 0.80f + 0.075f * Mathf.Sin(simdi * 0.55f + n * 1.7f);
-                    if (Mathf.Abs(iz - o.izYazilan) > 0.012f) { o.izYazilan = iz; o.iz.style.opacity = iz; }
-                    continue;
-                }
-                if (o.anim != null) { o.aciYazilan = 0f; continue; }   // asılma animasyonu: dönmeyi o yazar, bitince kaldırır
-                if (o == odOdak)
-                {
-                    // odakta (duvardaki kopya gizli): yarım kalmış sallanma dönünce eğri durmasın
-                    if (o.aciYazilan != 0f) { o.aciYazilan = 0f; o.asili.style.rotate = StyleKeyword.Null; }
-                    continue;
-                }
-                bool madalya = o.yuva.tur == "madalya";
-                float aci = o.yuva.tur == "plaket" ? 0f
-                    : ScSalinim(simdi - o.salinimBas, o.salinimGuc * (madalya ? 2.4f : 0.7f), madalya ? 0.85f : 0.6f, madalya ? 1.5f : 1.1f, madalya ? 5.5f : 4f);
-                if (Mathf.Abs(aci - o.aciYazilan) < 0.02f && !(aci == 0f && o.aciYazilan != 0f)) continue;
-                o.aciYazilan = aci;
-                if (aci == 0f) o.asili.style.rotate = StyleKeyword.Null;
-                else o.asili.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree));
+                if (o.asili == null || o.iz == null || UstalikAlbumu.AcikMi(o.k.id)) continue;
+                // izin gölgesi USS'teki 0,8'in çevresinde
+                float iz = 0.80f + 0.075f * Mathf.Sin(simdi * 0.55f + n * 1.7f);
+                if (Mathf.Abs(iz - o.izYazilan) > 0.012f) { o.izYazilan = iz; o.iz.style.opacity = iz; }
             }
         }
 
@@ -619,10 +605,11 @@ namespace KuryeTycoon
                 odcFareSonraki = simdi + 60f + (float)odRastgele.NextDouble() * 90f;
                 odcFareBas = simdi;
                 odcFareYon = odRastgele.Next(2) == 0 ? 1f : -1f;
+                odcFareAktif = true;
             }
             const float Sure = 3.4f;
             float t = simdi - odcFareBas;
-            if (t < 0f || t >= Sure) { AmcGizle(odcFare); return; }
+            if (t < 0f || t >= Sure) { odcFareAktif = false; AmcGizle(odcFare); return; }
             // yol: hızlı koşu, ortada 0,5 sn duraklama, yine koşu
             float u = t < 1.3f ? 0.46f * Mathf.SmoothStep(0f, 1f, t / 1.3f)
                 : t < 1.8f ? 0.46f

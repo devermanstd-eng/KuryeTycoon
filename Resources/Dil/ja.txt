@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	サウンド
 Ekran	ディスプレイ
 Ekran modu	表示モード
+Klavye	キーボード
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	操作のキーをクリックしてから、新しいキーを押します。そのキーが別の操作で使われている場合は、2つが入れ替わります。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9、F10 は割り当てできません。キー設定はこのパソコンに保存され、すべてのセーブで有効です。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	「{0}」の新しいキーを押してください…（Esc：キャンセル）
+{0} tuşu atanamaz.	{0} キーは割り当てできません。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。このキーは「{2}」で使われていたため、そちらは {3} になりました。
+Bütün tuşlar varsayılana döndü.	すべてのキーを初期設定に戻しました。
+Değiştirmek için tuşa tıkla.	変更するにはキーをクリックします。
+Varsayılan tuşlara dön	キーを初期設定に戻す
+Sabit tuşlar ve fare	固定キーとマウス
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：メニュー／戻る · F10：フォトモード（UIを隠す） · F9：デバッグレポート · Tab：建物の中で視点を切り替え
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	マウス：左ドラッグ＝マップを移動 · 右ドラッグ＝回転 · ホイール＝拡大／縮小 · クリック＝選択
+Duraklat / devam et	一時停止／再開
+Kamerayı sola kaydır	カメラを左へ
+Kamerayı sağa kaydır	カメラを右へ
+Kamerayı yukarı kaydır	カメラを上へ
+Kamerayı aşağı kaydır	カメラを下へ
+Yakınlaş	拡大
+Uzaklaş	縮小
+Haritayı sola döndür	マップを左に回転
+Haritayı sağa döndür	マップを右に回転
+Kuzeye çevir	北向きに戻す
+Düz harita görünümü	平面マップ表示
+Bütün haritayı göster	マップ全体を表示
+Harita katmanını değiştir	マップレイヤーを切り替え
+Oyun hızı {0}×	ゲーム速度 {0}×
+Zaman	時間
+Kamera	カメラ
+Boşluk	スペース
 Çözünürlük (şu an {0} × {1})	解像度（現在 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Unityエディターでは表示モードと解像度は変わりません。ビルド版のゲームで適用されます。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	UIスタイル（v2 ハッピー：明るいパネル、3Dアイコン · クラシック：ダーク）
@@ -6839,6 +6868,14 @@ Vergi beyanı	確定申告
 Banka	銀行
 Faturalar {0}	請求書 {0}
 Kurye sözleşmeleri	配達員契約書
+Yakıt	燃料
+Pompa {0}	給油機 {0}
+Kurşunsuz 95	レギュラー95
+Teşekkürler!	ありがとうございました
+Teslimat fişi	配達伝票
+Sipariş no	注文番号
+Kira makbuzu	家賃領収書
+Garaj kirası	ガレージ賃料
 Yeni rozet açılabilir	新しいバッジを解放できます
 Fatura ödendi	請求書を支払いました
 Tecrübe puanı kazandın	経験ポイントを獲得しました

@@ -19,8 +19,9 @@ duz dikdortgen: arayuz yazisi perspektifsiz, tam kenarlara oturur) ve yakin plan
     boyunca sarkan kablo, ortada alttan giren ofis sandalyesinin arkaligi (ustunde is yelegi), en altta yesil yagli boya kusagi.
   - DAGINIKLIK: ahsap panonun kenarlarinda ignelenmis / bantlanmis post-it'ler, kartvizitler, fisler, fotograf, yirtik
     kagit koseleri, bant parcalari, bos raptiyeler, zimba telleri; tahtalarin uclari ayni hizada degil, bir vida eksik; duvarda
-    catlaklar ve boya yamasi. DILE BAGLI YAZI RENDER'DA YOK: post-it'ler, kartvizitler, "yapilacaklar" kagidi, klasor sirt
-    etiketleri ve takvimin gun izgarasi bos cizilir; arayuz (UiKayitlarYazi.cs) yerlesim.json > canli > notlar / klasorler /
+    catlaklar ve boya yamasi. DILE BAGLI YAZI RENDER'DA YOK, KARALAMA DA YOK: post-it'ler, kartvizitler, fisler (kasa, yakit,
+    teslimat, kira: KYS_FISLER), "yapilacaklar" kagidi, klasor sirt etiketleri ve takvimin gun izgarasi bos cizilir; oteki
+    kagitlar (takvimin arkasi, dolabin ustu, koli) bos basili formdur (ky_form_kagit); arayuz (UiKayitlarYazi.cs) yerlesim.json > canli > notlar / klasorler /
     takvim*'deki yerlere secili dilde yazar. Render'a yalniz ozel adlar gomulur (kasket yamasi ve takvimdeki "ORDER PLEASE",
     "BUDAPEST": ky_yazi_ag). Yerleri GEOMETRI'deki sabitlerde (KYS_NOTLAR ...); kys_daginik_kontrol hicbirinin klips panolara,
     klipslere, tirnaklara, anahtar / takvim kesitlerine, guvenli alana girmedigine sayisal olarak bakar (Blender'siz de).
@@ -45,6 +46,8 @@ Ciktilar (Resources/UI/Kayitlar/; PNG .meta'larini Unity uretir, ice aktarma aya
   sahne.png                       opak sahne (AYAR genislik x yukseklik; varsayilan 1920 x 1080)
   katman_yuva<N>_ana.png          saydam, kirpilmis: N. yuvanin dosyasi ve bandi (N = 1..3)
   katman_yuva<N>_ikincil.png      saydam, kirpilmis: N. yuvanin bant cizgisi
+  takvim_01.png .. takvim_12.png  takvimin aylik resmi: Resources/UI/Takvim/ay_NN.png (TEK SET; Tools/Takvim/takvim_aylari.py cizer)
+                                  x sahnedeki bos takvim kagidinin isigi (ky_takvim_resimleri_yaz)
   yama_anahtar_kapali.png         isik anahtarinin kolu "kapali" konumda (kucuk yama, kenarlari yumusak saydam)
   yama_lamba_sonuk.png            calisma lambasi sonuk (kucuk yama)
   yerlesim.json                   BU BETIK YAZAR: kagitlarin, bantlarin, katmanlarin resimdeki yeri (0-1; x saga, y asagi),
@@ -155,15 +158,20 @@ KYS_NOTLAR = (
     ('fis', -0.215, 1.095, 0.052, 0.120, -6.0, '#F2EDE0', 'green'),
     ('postit', 0.020, 1.142, 0.075, 0.075, -4.0, '#F5E27A', 'bant'),
     ('liste', -0.105, 1.098, 0.105, 0.148, -2.0, '#F4EFE3', 'gold'),     # cizgili "yapilacaklar" kagidi: tamami gorunen yerde (arayuz yazar)
-    ('fis', 0.360, 1.108, 0.052, 0.120, 2.0, '#F2EDE0', 'gold'),            # alti sandalyenin arkasinda kalir (yazisiz: basili fis)
+    ('fis', 0.360, 1.108, 0.052, 0.120, 2.0, '#F2EDE0', 'gold'),            # alti sandalyenin arkasinda kalir (yazi yalniz gorunen ust yarisina)
 )
+# Fislerin icerigi (KYS_NOTLAR sirasi -> kod, gorunen, sag). Fisler render'da BOS kagittir; arayuz (UiKayitlarYazi.cs > KyzFisKur)
+# secili dilde basili fis yazar: 'yakit' (yakit fisi), 'teslimat' (teslimat fisi), 'kasa' (ORDER PLEASE kasa fisi; "ODENDI" damgasi
+# bunda), 'dukkan' (Burger Queen siparis fisi), 'kira' (garaj kira makbuzu). gorunen: fisin ustten ne kadari gorunur (0-1; gerisi
+# onundeki esyanin arkasinda: yazi oraya TASMAZ); sag: eninin soldan ne kadari gorunur (sagindaki fis ustune biniyorsa < 1).
+KYS_FISLER = {7: ('yakit', 1.0, 1.0), 12: ('teslimat', 1.0, 1.0), 13: ('kasa', 1.0, 0.84), 14: ('dukkan', 1.0, 1.0), 17: ('kira', 0.46, 1.0)}
 # Tahtada bos duran raptiyeler (x, z, renk) ve eski zimba telleri (x, z, aci derece)
 KYS_IGNELER = ((-0.220, 1.300, 'green'), (0.221, 1.455, 'red'), (-0.545, 1.905, 'blue'), (0.455, 1.160, 'gold'), (-0.668, 1.215, 'red'))
 KYS_ZIMBALAR = ((-0.44, 1.905, 10.0), (-0.41, 1.898, -35.0), (0.03, 1.905, 80.0), (0.47, 1.900, 5.0), (-0.672, 1.74, 60.0),
                 (0.676, 1.50, -20.0), (-0.52, 1.160, 15.0), (0.19, 1.165, -50.0), (0.61, 1.158, 30.0))
 # Duvar: eski sigorta kutusu (anahtarlarin altinda; D: duvardan cikintisi), priz (kablo buna takili) ve altinda kablo kanali,
 # ahsap askidaki kasket (askinin yeri; kasket onu kameraya donuk durur: ky_kasket_ciz), panonun ustunde yatay kablo kanali (z)
-KYS_SIGORTA = dict(x0=-0.935, x1=-0.815, z0=1.455, z1=1.635)
+KYS_SIGORTA = dict(x0=-0.922, x1=-0.800, z0=1.455, z1=1.635)   # sol kenari (menteseler) kadrajin icinde kalir
 KYS_SIGORTA_D = 0.065
 KYS_PRIZ = dict(x=0.760, z=1.180, b=0.070)
 KYS_SAPKA = dict(x=0.816, z=1.392, r=0.088, egim=17.0, yatis=4.0, donus=-16.0)   # askinin yeri, kasketin yari eni; one egim / yana yatis / donus (derece)
@@ -247,15 +255,15 @@ def kys_guvenli(th):
 def kys_takvim_bolgeleri():
     """Takvim sayfasinin dunya dikdortgenleri (x0, x1, z0, z1): 'sayfa' (kagidin tamami), 'gorsel' (ustteki aylik resmin yeri:
     render'da BOS kagit; arayuz o ayin takvim_<ay>.png'sini koyar), 'baslik' (gorselin altinda
-    ay / yil yazisinin yeri), 'izgara' (gun adlari satiri + gun izgarasi; bos kagit) ve 'kose' (ara sira kipirdayan sag alt
-    kose: kenarlari bos kagitta). Arayuz basligi ve izgarayi gercek tarihe gore cizer."""
+    ay / yil yazisinin yeri), 'izgara' (gun adlari satiri + gun izgarasi; bos kagit) ve 'kose' (hava akimiyla ara sira kivrilip kalkan sag
+    alt kose: kagidin kosesinden iceri dogru kare; arayuz kagidi orada egerek cizer). Arayuz basligi ve izgarayi gercek tarihe gore cizer."""
     T = KYS_TAKVIM
     alt = T['z1'] - KYS_TAKVIM_GORSEL
     return dict(sayfa=(T['x0'], T['x1'], T['z0'], T['z1']),
-                gorsel=(T['x0'] + 0.008, T['x1'] - 0.008, alt, T['z1'] - 0.0125),
+                gorsel=(T['x0'] + 0.008, T['x1'] - 0.008, alt, T['z1'] - 0.0168),      # 0.164 x 0.0872 m: oran 1.88 (ay_NN.png ile ayni)
                 baslik=(T['x0'] + 0.010, T['x1'] - 0.010, alt - 0.0325, alt - 0.0065),
                 izgara=(T['x0'] + 0.010, T['x1'] - 0.010, T['z0'] + 0.010, alt - 0.0360),
-                kose=(T['x1'] - 0.058, T['x1'] + 0.012, T['z0'] - 0.012, T['z0'] + 0.062))
+                kose=(T['x1'] - 0.062, T['x1'], T['z0'], T['z0'] + 0.062))
 
 
 KYS_LISTE_SATIR = 0.0165     # "yapilacaklar" kagidinin cizgi araligi (m); arayuz el yazisini bu cizgilere oturtur
@@ -275,6 +283,9 @@ def kys_notlar(th):
         m = 1.0 / (KYS_TW * (y - KYS_KAM[1]))
         kayit = {"tur": n[0], "x": round(u, 5), "y": round(v, 5), "g": round(n[3] * m, 5), "b": round(n[4] * m, 5), "aci": round(float(n[5]), 2),
                  "satir": 0.0, "ilk": 0.0}
+        if n[0] == 'fis':
+            ek = KYS_FISLER.get(i, ('', 1.0, 1.0))
+            kayit["icerik"], kayit["gorunen"], kayit["sag"] = ek[0], round(float(ek[1]), 3), round(float(ek[2]), 3)
         if n[0] == 'liste':
             h = n[4]
             ust = math.floor((h / 2.0 - 0.018) / KYS_LISTE_SATIR) * KYS_LISTE_SATIR          # ignenin altindaki ilk cizgi (merkezden yukari)
@@ -337,7 +348,8 @@ def kys_canli(px_x, px_y):
     m: o derinlikte 1 metrenin resim genisligine orani (arayuz metreyi piksele bununla cevirir).
       lamba / lambaHedef: abajurun agzinin ortasi ve isigin duvarda baktigi nokta (toz zerreleri bu eksenin cevresinde).
       anahtarlar: her anahtarin (halka, anahtar, etiket, duvardaki golgesi) kesilecek dikdortgeni ve kancadaki donme noktasi.
-      takvim: sayfanin kipirdayan sag alt kosesi (kenarlari bos kagitta), donme noktasi sol ust kosesi.
+      takvim: sayfanin sag alt kosesi (hava akimiyla ara sira KIVRILIP kalkar: arayuz kagidi ag olarak egip golgeler,
+              UiKayitlarKivrim.cs). x1 / y1 sayfanin sag alt kosesi (kagit kenari), x0 / y0 kivrimin en cok uzandigi yer; px / py: kose.
       takvimSayfa / takvimKoseler: takvim kagidinin tamami (dikdortgen; koseler sol ust, sag ust, sag alt, sol alt: x, y ciftleri.
               Kamera duvara dik baktigi icin sayfa resimde duz dikdortgendir). takvimBaslik: ay / yil yazisinin yeri.
               takvimIzgara: gun adlari satiri + gun izgarasi (render'da BOS kagit; arayuz gercek tarihe gore cizer).
@@ -375,7 +387,7 @@ def kys_canli(px_x, px_y):
         p = kys_resimde(x, KYS_KANCA['y'], z0 + KYS_KANCA['dz'], th)
         anahtarlar.append({"x0": round(a[0] / float(px_x), 5), "y0": round(a[1] / float(px_y), 5), "x1": round(a[2] / float(px_x), 5),
                            "y1": round(a[3] / float(px_y), 5), "px": round(p[0], 5), "py": round(p[1], 5)})
-    # takvim: kipirdayan sag alt kose (kenarlari bos kagitta; disarida duvar payi: sayfanin golgesi de doner), sayfanin tamami,
+    # takvim: kivrilan sag alt kose (kagidin kosesinden iceri dogru kare; px / py kosenin kendisi), sayfanin tamami,
     # ay / yil basliginin ve gun izgarasinin yeri (arayuz gercek tarihe gore cizer)
     B = kys_takvim_bolgeleri()
 
@@ -383,7 +395,7 @@ def kys_canli(px_x, px_y):
         a = kys_alan(k, y, th)
         return {"x0": round(a[0], 5), "y0": round(a[1], 5), "x1": round(a[2], 5), "y1": round(a[3], 5)}
     ks = B['kose']
-    takvim = kesit(ks[0], ks[1], ks[2], ks[3], KYS_TAKVIM_Y, ks[0], ks[3])
+    takvim = kesit(ks[0], ks[1], ks[2], ks[3], KYS_TAKVIM_Y, ks[1], ks[2])
     sf = B['sayfa']
     koseler = []
     for (x, z) in ((sf[0], sf[3]), (sf[1], sf[3]), (sf[1], sf[2]), (sf[0], sf[2])):          # sol ust, sag ust, sag alt, sol alt
@@ -494,7 +506,7 @@ def kys_esya_kutulari():
     for i, (x, z, _a) in enumerate(KYS_ZIMBALAR):
         out.append(("zimba%d" % i, 'duvar', x - 0.007, x + 0.007, KYS_PANO_Y - 0.001, KYS_PANO_Y, z - 0.007, z + 0.007))
     G = KYS_SIGORTA
-    out.append(("sigorta", 'duvar', G['x0'], G['x1'] + 0.012, -KYS_SIGORTA_D - 0.012, 0.0, G['z0'], G['z1']))
+    out.append(("sigorta", 'duvar', G['x0'] - 0.003, G['x1'] + 0.024, -KYS_SIGORTA_D - 0.014, 0.0, G['z0'] - 0.010, G['z1'] + 0.003))
     P = KYS_PRIZ
     out.append(("priz", 'duvar', P['x'] - P['b'] / 2.0, P['x'] + P['b'] / 2.0, -0.05, 0.0, P['z'] - P['b'] / 2.0, P['z'] + P['b'] / 2.0))
     C = KYS_SAPKA
@@ -557,7 +569,7 @@ def kys_daginik_kontrol(px_x=1920, px_y=1080):
     return ihlal
 
 
-KYS_SURUM = 3
+KYS_SURUM = 4
 KYS_ACIKLAMA = (
     "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. "
     "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; "
@@ -573,7 +585,8 @@ KYS_ACIKLAMA = (
     "yama_lamba_sonuk.png'nin resimdeki yeri: kolun kapali hali, sonuk lamba), takvimSayfa / takvimKoseler / takvimBaslik / "
     "takvimIzgara (duvar takviminin kagidi, ay-yil basliginin ve gun izgarasinin yeri: render'da bos, arayuz gercek tarihi "
     "cizer), notlar (panodaki bos kagitlar: arayuz dile gore el yazisi yazar; x, y merkez, g / b en ve boy resim genisligine "
-    "oran, aci derece), klasorler (klasor sirt etiketleri; dik = 1: yazi asagidan yukari), takvimGorsel (takvimin ustundeki "
+    "oran, aci derece; tur 'fis' ise icerik: yakit / teslimat / kasa / dukkan / kira, gorunen ve sag: kagidin ustten / soldan "
+    "gorunen orani: arayuz basili fis metnini yalniz oraya yazar), klasorler (klasor sirt etiketleri; dik = 1: yazi asagidan yukari), takvimGorsel (takvimin ustundeki "
     "aylik resmin yeri: takvim_01..12.png), gosterge (isik anahtarinin LED penceresi). anahtarlar: tam uretimde sahne.png'de "
     "anahtar YOKTUR; her takim golgesiyle anahtar_<n>.png katmanidir (bu dikdortgenin boyunda, saydam).")
 
@@ -632,477 +645,36 @@ def kys_eski_yerlesim(yol):
 
 # KYS-TAKVIM-BASLA
 # ================================================================== TAKVIM RESIMLERI (saf Python + numpy; Blender gerekmez)
-# Duvar takviminin ust resmi AYA GORE degisir: on iki kucuk stilize (duz renkli) cizim, hepsi ayni dilde: gokyuzu, sehir silueti
-# ya da doga, yol, motorlu Order Please kuryesi (turuncu teslimat kutusu) ve sol ustte "ORDER PLEASE" rozeti; aya ozgu olan
-# hava, bitki ve esya. Cycles ile cizilmez (render maliyeti yok): kyt_resim numpy ile uretir (3x ust ornekleme, sonra kucultme).
-# Tam uretimde her resim sahnedeki BOS takvim kagidinin o bolgedeki isigi ile carpilip (ky_takvim_resimleri_yaz) takvim_01..12.png
-# olarak yazilir: resim sahnenin isigini, golgesini ve tonunu tasir. Arayuz (UiKayitlarYazi.cs) o anki ayin resmini
-# yerlesim.json > canli > takvimGorsel dikdortgenine koyar.
-# Depodaki takvim_*.png'ler (render alinmadan once) ayni cizimin duz, isiksiz hali: tam uretim ustlerine yazar.
-KYT_BOY = (360, 200)         # resim (piksel): takvimdeki yerinin (0.164 x 0.0915 m) yaklasik 2 kati
-KYT_UST = 3                  # ust ornekleme (kenar yumusatma)
-KYT_TURUNCU, KYT_KREM, KYT_KOYU = '#E8731C', '#FFF3DF', '#2B2A33'
-# 5 x 7 nokta harfler (rozet yazisi; yalniz gereken harfler)
-KYT_HARF = {
-    'O': ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
-    'R': ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
-    'D': ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
-    'E': ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
-    'P': ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
-    'L': ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
-    'A': ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
-    'S': ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
-    ' ': ("00000",) * 7,
-}
+# Duvar takviminin ust resmi AYA GORE degisir. On iki illustrasyon TEK SETTIR ve iki takvim de onu kullanir (ana menu garaji ve
+# burasi): Resources/UI/Takvim/ay_01..12.png; Tools/Takvim/takvim_aylari.py cizer (Pillow + numpy; Blender'siz; resimler depoda).
+# Bu betik onlari CIZMEZ: tam uretimde her resmi okur, sahnedeki BOS takvim kagidinin o bolgedeki isigi ile carpar
+# (ky_takvim_resimleri_yaz -> kyt_isikla) ve Resources/UI/Kayitlar/takvim_01..12.png olarak yazar: resim sahnenin isigini, spiralin
+# golgesini ve kagidin tonunu tasir. Arayuz (UiKayitlarYazi.cs) o anki ayin resmini yerlesim.json > canli > takvimGorsel
+# dikdortgenine koyar. Render almadan yenilemek icin: python3 Tools/Takvim/takvim_aylari.py --kayitlar (ayni hesap, diskteki sahne.png'den).
+KYT_BOY = (376, 200)         # yazilan resim (piksel): takvimdeki yerinin (0.164 x 0.0872 m; oran 1.88) 1080p'deki boyunun ~2,2 kati
 
 
-def kyt_rgb(h):
-    h = h.lstrip('#')
-    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+def kyt_boyutla(a, w, h):
+    """(kh, kw, k) dizisini cift dogrusal ornekleme ile (h, w, k) yapar (yalniz numpy: Blender'da PIL / scipy yok)."""
+    import numpy as np
+    kh, kw = a.shape[0], a.shape[1]
+    fy = np.clip((np.arange(h) + 0.5) / h * kh - 0.5, 0.0, kh - 1.001)
+    fx = np.clip((np.arange(w) + 0.5) / w * kw - 0.5, 0.0, kw - 1.001)
+    iy, ix = fy.astype(int), fx.astype(int)
+    ty, tx = (fy - iy)[:, None, None], (fx - ix)[None, :, None]
+    ust = a[iy][:, ix] * (1.0 - tx) + a[iy][:, ix + 1] * tx
+    alt = a[iy + 1][:, ix] * (1.0 - tx) + a[iy + 1][:, ix + 1] * tx
+    return (ust * (1.0 - ty) + alt * ty).astype(np.float32)
 
 
-class KytTuval:
-    """Kucuk yazilim tuvali: koordinatlar tasarim pikseli (x saga, y ASAGI; KYT_BOY), cizim KYT_UST kat buyuk dizide."""
-
-    def __init__(self, tohum=1):
-        import numpy as np
-        import random as _r
-        self.np = np
-        self.w, self.h = KYT_BOY
-        self.s = KYT_UST
-        self.a = np.zeros((self.h * self.s, self.w * self.s, 3), dtype=np.float32)
-        self.rnd = _r.Random(tohum)
-
-    def _kutu(self, x0, y0, x1, y1):
-        """Tasarim dikdortgeni -> dizi dilimi ve o dilimin ornek merkezleri (X, Y; tasarim pikseli). Bos ise None."""
-        np, s = self.np, self.s
-        ix0, ix1 = max(0, int(math.floor(x0 * s))), min(self.w * s, int(math.ceil(x1 * s)))
-        iy0, iy1 = max(0, int(math.floor(y0 * s))), min(self.h * s, int(math.ceil(y1 * s)))
-        if ix1 <= ix0 or iy1 <= iy0:
-            return None
-        X = (np.arange(ix0, ix1, dtype=np.float32) + 0.5)[None, :] / s
-        Y = (np.arange(iy0, iy1, dtype=np.float32) + 0.5)[:, None] / s
-        return (slice(iy0, iy1), slice(ix0, ix1)), X, Y
-
-    def _boya(self, dilim, maske, renk, alfa=1.0):
-        c = self.np.array(kyt_rgb(renk) if isinstance(renk, str) else renk, dtype=self.np.float32)
-        m = (maske.astype(self.np.float32) * alfa)[:, :, None]
-        self.a[dilim] = self.a[dilim] * (1.0 - m) + c * m
-
-    def dik(self, x0, y0, x1, y1, renk, alfa=1.0):
-        k = self._kutu(x0, y0, x1, y1)
-        if k:
-            self._boya(k[0], (k[1] >= x0) & (k[1] < x1) & (k[2] >= y0) & (k[2] < y1), renk, alfa)
-
-    def elips(self, cx, cy, rx, ry, renk, alfa=1.0):
-        k = self._kutu(cx - rx, cy - ry, cx + rx, cy + ry)
-        if k:
-            self._boya(k[0], ((k[1] - cx) / rx) ** 2 + ((k[2] - cy) / ry) ** 2 <= 1.0, renk, alfa)
-
-    def daire(self, cx, cy, r, renk, alfa=1.0):
-        self.elips(cx, cy, r, r, renk, alfa)
-
-    def cizgi(self, x0, y0, x1, y1, kal, renk, alfa=1.0):
-        np = self.np
-        k = self._kutu(min(x0, x1) - kal, min(y0, y1) - kal, max(x0, x1) + kal, max(y0, y1) + kal)
-        if not k:
-            return
-        dx, dy = x1 - x0, y1 - y0
-        l2 = max(1e-9, dx * dx + dy * dy)
-        t = np.clip(((k[1] - x0) * dx + (k[2] - y0) * dy) / l2, 0.0, 1.0)
-        self._boya(k[0], (k[1] - x0 - t * dx) ** 2 + (k[2] - y0 - t * dy) ** 2 <= (kal / 2.0) ** 2, renk, alfa)
-
-    def yol(self, pts, kal, renk, alfa=1.0):
-        for p, q in zip(pts, pts[1:]):
-            self.cizgi(p[0], p[1], q[0], q[1], kal, renk, alfa)
-
-    def cokgen(self, pts, renk, alfa=1.0):
-        np = self.np
-        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        k = self._kutu(min(xs), min(ys), max(xs), max(ys))
-        if not k:
-            return
-        X, Y = k[1], k[2]
-        ic = np.zeros((Y.shape[0], X.shape[1]), dtype=bool)
-        n = len(pts)
-        for i in range(n):
-            (xa, ya), (xb, yb) = pts[i], pts[(i + 1) % n]
-            if ya == yb:
-                continue
-            kes = ((ya > Y) != (yb > Y)) & (X < (xb - xa) * (Y - ya) / (yb - ya) + xa)
-            ic ^= kes
-        self._boya(k[0], ic, renk, alfa)
-
-    def degrade(self, y0, y1, ust, alt):
-        np = self.np
-        k = self._kutu(0, y0, self.w, y1)
-        if not k:
-            return
-        t = np.clip((k[2] - y0) / max(1e-6, y1 - y0), 0.0, 1.0)[:, :, None]
-        a, b = np.array(kyt_rgb(ust), dtype=np.float32), np.array(kyt_rgb(alt), dtype=np.float32)
-        self.a[k[0]] = np.broadcast_to(a * (1.0 - t) + b * t, self.a[k[0]].shape)
-
-    def sonuc(self):
-        """-> (h, w, 3) dizi, satirlar USTTEN asagi."""
-        s = self.s
-        return self.a.reshape(self.h, s, self.w, s, 3).mean(axis=(1, 3))
-
-
-# ------------------------------------------------------------------ ortak parcalar
-def kyt_siluet(t, taban, renk, en_az, en_cok, pencere=None, kar=None, x0=0.0, x1=None, tohum=3, oran=0.5):
-    """Sehir silueti: tabandan yukari farkli boyda binalar; pencere: isikli pencere rengi; kar: catilarda kar rengi."""
-    r = __import__('random').Random(tohum)
-    x = x0
-    x1 = t.w if x1 is None else x1
-    while x < x1:
-        w = 16 + 22 * r.random()
-        h = en_az + (en_cok - en_az) * r.random()
-        t.dik(x, taban - h, x + w, taban, renk)
-        if r.random() < 0.3:
-            t.dik(x + w * 0.3, taban - h - 7, x + w * 0.5, taban - h, renk)                    # baca / asansor kulesi
-        if kar:
-            t.dik(x - 1, taban - h - 2.5, x + w + 1, taban - h + 1.5, kar)
-        if pencere:
-            for wy in range(int(h // 11)):
-                for wx in range(int((w - 5) // 8)):
-                    if r.random() < oran:
-                        t.dik(x + 4 + wx * 8, taban - h + 5 + wy * 11, x + 8 + wx * 8, taban - h + 11 + wy * 11, pencere)
-        x += w + 2
-
-
-def kyt_tepe(t, taban, yuk, renk, faz=0.0, dalga=1.0):
-    pts = [(0, t.h), (0, taban)]
-    for i in range(0, 37):
-        x = i * t.w / 36.0
-        pts.append((x, taban - yuk * (0.5 + 0.5 * math.sin(x * 0.021 * dalga + faz)) - yuk * 0.25 * math.sin(x * 0.053 * dalga + faz * 2.0)))
-    pts += [(t.w, taban), (t.w, t.h)]
-    t.cokgen(pts, renk)
-
-
-def kyt_yol(t, y0=168.0, renk='#3B3A40', serit='#F2E7CF', kenar=None):
-    t.dik(0, y0, t.w, t.h, renk)
-    if kenar:
-        t.dik(0, y0, t.w, y0 + 3, kenar)
-    for i in range(8):
-        t.dik(10 + i * 48, y0 + 15, 34 + i * 48, y0 + 18, serit)
-
-
-def kyt_rozet(t):
-    """Sol ustte marka rozeti: turuncu yuvarlak koseli serit, krem cerceve, nokta harflerle ORDER PLEASE."""
-    x0, y0, w, h = 9.0, 8.0, 118.0, 23.0
-    for (dx, renk) in ((0.0, KYT_KREM), (1.8, KYT_TURUNCU)):
-        t.dik(x0 + dx + 5, y0 + dx, x0 + w - dx - 5, y0 + h - dx, renk)
-        t.dik(x0 + dx, y0 + dx + 5, x0 + w - dx, y0 + h - dx - 5, renk)
-        for (cx, cy) in ((x0 + 5 + dx, y0 + 5 + dx), (x0 + w - 5 - dx, y0 + 5 + dx), (x0 + 5 + dx, y0 + h - 5 - dx), (x0 + w - 5 - dx, y0 + h - 5 - dx)):
-            t.daire(cx, cy, 5.0, renk)
-    p = 1.45
-    x = x0 + (w - 12 * 6 * p + p) / 2.0
-    for ch in "ORDER PLEASE":
-        for j, satir in enumerate(KYT_HARF[ch]):
-            for i, b in enumerate(satir):
-                if b == '1':
-                    t.dik(x + i * p, y0 + 6.4 + j * p, x + (i + 1) * p + 0.25, y0 + 6.4 + (j + 1) * p + 0.25, KYT_KREM)
-        x += 6 * p
-
-
-def kyt_kurye(t, x, zemin, mont='#2F5E8C', kask='#F2F2F2', atki=None, semsiye=None, bot=None, kol_kisa=False, gozluk=False):
-    """Motorlu kurye (saga gider): iki teker, govde, arkada turuncu teslimat kutusu, surucu. x: arka tekerin merkezi; zemin: yolun
-    ustu (y). Aya gore: atki (renk), semsiye (renk), bot (kalin kar botu rengi), kol_kisa (yazlik), gozluk (gunes gozlugu)."""
-    koyu, ten = KYT_KOYU, '#E9B48A'
-    yt = zemin - 9.0                                                                           # teker merkezi
-    for cx in (x, x + 46):
-        t.daire(cx, yt, 9.0, koyu)
-        t.daire(cx, yt, 4.6, '#B9BCC0')
-        t.daire(cx, yt, 1.8, koyu)
-    t.cokgen([(x - 6, yt - 9), (x + 20, yt - 9), (x + 26, yt - 2), (x + 38, yt - 2), (x + 43, yt - 22), (x + 47, yt - 22), (x + 44, yt + 2), (x + 2, yt + 2)], '#C9483A')   # govde
-    t.dik(x - 4, yt - 13, x + 19, yt - 9, koyu)                                                # sele
-    t.cizgi(x + 44, yt - 22, x + 41, yt - 33, 2.6, koyu)                                       # gidon mili
-    t.cizgi(x + 37, yt - 34, x + 45, yt - 32, 2.6, koyu)
-    t.daire(x + 49, yt - 17, 2.6, '#FFE28A')                                                   # far
-    # teslimat kutusu (arkada): turuncu, krem serit, koyu kapak cizgisi
-    t.dik(x - 20, yt - 38, x + 4, yt - 13, KYT_TURUNCU)
-    t.dik(x - 20, yt - 38, x + 4, yt - 34, '#B4520F')
-    t.dik(x - 20, yt - 24, x + 4, yt - 20, KYT_KREM)
-    # surucu: bacak, govde, kol, bas
-    t.cizgi(x + 12, yt - 15, x + 27, yt - 9, 6.0, koyu)                                        # uyluk
-    t.cizgi(x + 27, yt - 9, x + 27, yt - 1, 5.0, koyu)                                         # baldir
-    if bot:
-        t.dik(x + 23, yt - 8, x + 33, yt + 1, bot)
-        t.dik(x + 23, yt - 9, x + 31, yt - 6.5, KYT_KREM)
-    else:
-        t.dik(x + 24, yt - 2.5, x + 33, yt + 1, '#1A1A1E')
-    t.cokgen([(x + 6, yt - 15), (x + 18, yt - 15), (x + 24, yt - 40), (x + 13, yt - 42)], mont)  # govde
-    t.cizgi(x + 21, yt - 37, x + 31, yt - 29, 5.0, ten if kol_kisa else mont)                  # kol
-    t.cizgi(x + 31, yt - 29, x + 39, yt - 33, 4.2, ten if kol_kisa else mont)
-    if kol_kisa:
-        t.cizgi(x + 20, yt - 38, x + 25, yt - 34, 5.4, mont)
-    t.daire(x + 39.5, yt - 33.5, 2.4, koyu if not kol_kisa else ten)                           # el / eldiven
-    t.daire(x + 22, yt - 47, 6.4, ten)                                                         # bas
-    t.cokgen([(x + 14.5, yt - 47), (x + 15.5, yt - 53), (x + 21, yt - 55.5), (x + 27, yt - 54), (x + 29.5, yt - 48.5), (x + 24, yt - 49.5)], kask)   # kask
-    if gozluk:
-        t.dik(x + 23.5, yt - 49, x + 29, yt - 46.4, koyu)
-    if atki:
-        t.dik(x + 15, yt - 43, x + 26, yt - 39.5, atki)
-        t.cokgen([(x + 15, yt - 42), (x + 5, yt - 40), (x + 3, yt - 36), (x + 14, yt - 39)], atki)   # ruzgarda ucusan uc
-    if semsiye:
-        t.cizgi(x + 30, yt - 30, x + 30, yt - 66, 1.6, koyu)
-        pts = [(x + 4, yt - 64)] + [(x + 30 + 26 * math.cos(a), yt - 64 - 15 * math.sin(a)) for a in [math.pi * i / 12.0 for i in range(12, -1, -1)]]
-        t.cokgen(pts, semsiye)
-        for i in range(1, 4):
-            t.cizgi(x + 4 + i * 13, yt - 64, x + 30, yt - 79, 0.8, KYT_KREM, 0.55)
-
-
-def kyt_agac(t, x, zemin, boy, yaprak, govde='#6B4A2E', yapraksiz=False, cicek=None, tohum=1):
-    r = __import__('random').Random(tohum)
-    t.dik(x - boy * 0.045, zemin - boy * 0.5, x + boy * 0.045, zemin, govde)
-    if yapraksiz:
-        for (dx, dy) in ((-0.22, 0.78), (0.2, 0.84), (-0.08, 0.98), (0.1, 0.66), (-0.3, 0.6)):
-            t.cizgi(x, zemin - boy * 0.45, x + boy * dx, zemin - boy * dy, max(1.0, boy * 0.03), govde)
-        return
-    for (dx, dy, rr) in ((0.0, 0.74, 0.30), (-0.2, 0.60, 0.22), (0.2, 0.62, 0.23), (0.0, 0.56, 0.24)):
-        t.daire(x + boy * dx, zemin - boy * dy, boy * rr, yaprak)
-    if cicek:
-        for _ in range(int(boy * 0.5)):
-            a, d = r.random() * 6.283, r.random() ** 0.5 * boy * 0.3
-            t.daire(x + d * math.cos(a), zemin - boy * 0.68 + d * math.sin(a) * 0.8, max(0.9, boy * 0.028), cicek)
-
-
-def kyt_cam(t, x, zemin, boy, renk='#1F5B45', kar=None):
-    for i, (y0, y1, g) in enumerate(((1.0, 0.62, 0.20), (0.74, 0.34, 0.27), (0.48, 0.08, 0.34))):
-        t.cokgen([(x, zemin - boy * y0), (x + boy * g, zemin - boy * y1), (x - boy * g, zemin - boy * y1)], renk)
-        if kar:
-            t.cokgen([(x, zemin - boy * y0), (x + boy * g * 0.42, zemin - boy * (y0 - (y0 - y1) * 0.42)), (x - boy * g * 0.42, zemin - boy * (y0 - (y0 - y1) * 0.42))], kar)
-    t.dik(x - boy * 0.04, zemin - boy * 0.08, x + boy * 0.04, zemin, '#6B4A2E')
-
-
-def kyt_serpistir(t, adet, fn, tohum, x0=0.0, x1=None, y0=0.0, y1=None):
-    r = __import__('random').Random(tohum)
-    x1 = t.w if x1 is None else x1
-    y1 = t.h if y1 is None else y1
-    for _ in range(adet):
-        fn(x0 + (x1 - x0) * r.random(), y0 + (y1 - y0) * r.random(), r)
-
-
-def kyt_kalp(t, x, y, b, renk, alfa=1.0):
-    t.daire(x - b * 0.25, y - b * 0.12, b * 0.29, renk, alfa)
-    t.daire(x + b * 0.25, y - b * 0.12, b * 0.29, renk, alfa)
-    t.cokgen([(x - b * 0.52, y - 0.02 * b), (x + b * 0.52, y - 0.02 * b), (x, y + b * 0.55)], renk, alfa)
-
-
-def kyt_cicek(t, x, zemin, boy, renk, orta='#FFD34D'):
-    t.cizgi(x, zemin, x, zemin - boy, 1.1, '#3F7D4E')
-    for i in range(5):
-        a = i * 1.2566
-        t.daire(x + boy * 0.22 * math.cos(a), zemin - boy + boy * 0.22 * math.sin(a), boy * 0.17, renk)
-    t.daire(x, zemin - boy, boy * 0.13, orta)
-
-
-def kyt_yaprak(t, x, y, b, renk, aci):
-    c, s_ = math.cos(aci), math.sin(aci)
-    t.cokgen([(x + b * c, y + b * s_), (x - b * 0.5 * s_, y + b * 0.5 * c), (x - b * c, y - b * s_), (x + b * 0.5 * s_, y - b * 0.5 * c)], renk)
-
-
-def kyt_bulut(t, x, y, b, renk='#FFFFFF', alfa=1.0):
-    for (dx, dy, r) in ((-0.9, 0.1, 0.55), (-0.3, -0.25, 0.75), (0.45, -0.1, 0.65), (1.0, 0.15, 0.45)):
-        t.daire(x + dx * b, y + dy * b, r * b, renk, alfa)
-    t.dik(x - 1.2 * b, y + 0.1 * b, x + 1.3 * b, y + 0.6 * b, renk, alfa)
-    t.daire(x - 1.2 * b, y + 0.35 * b, 0.25 * b, renk, alfa)
-    t.daire(x + 1.3 * b, y + 0.35 * b, 0.25 * b, renk, alfa)
-
-
-# ------------------------------------------------------------------ aylar
-def kyt_resim(ay):
-    """ay (1-12) -> (h, w, 3) dizi (0-1; satirlar USTTEN asagi). Her ay ayni duzende: gok, arka plan, yol, kurye, aya ozgu ogeler, rozet."""
-    t = KytTuval(ay * 17 + 3)
-    Z = 168.0                                                                                  # yolun ustu
-    if ay == 1:      # Ocak: karli sehir, kar yagiyor, kurye kar botlu ve atkili
-        t.degrade(0, Z, '#8FB4D9', '#DCE9F5')
-        kyt_siluet(t, Z, '#6E88A8', 40, 95, pencere='#FFE7A8', kar='#FFFFFF', tohum=11, oran=0.35)
-        t.dik(0, Z - 7, t.w, Z, '#FFFFFF')
-        for x in (0, 70, 150, 215, 300):
-            t.elips(x + 20, Z - 6, 34, 9, '#FFFFFF')
-        kyt_yol(t, Z, '#55606E', '#E8EEF5', kenar='#FFFFFF')
-        kyt_kurye(t, 150, Z + 14, mont='#B8232F', atki='#F2C744', bot='#7A4A22')
-        kyt_serpistir(t, 90, lambda x, y, r: t.daire(x, y, 1.0 + 1.3 * r.random(), '#FFFFFF', 0.95), 5, y1=Z + 20)
-    elif ay == 2:    # Subat: soguk, pembe gok, kalpler
-        t.degrade(0, Z, '#F3B6C6', '#FBE3E6')
-        kyt_siluet(t, Z, '#B5708A', 35, 90, pencere='#FFE7EC', kar='#FFF6F8', tohum=23, oran=0.4)
-        kyt_yol(t, Z, '#5B4A58', '#F7E3E8', kenar='#FFF6F8')
-        kyt_kurye(t, 60, Z + 14, mont='#7A3B69', atki='#FFFFFF')
-        kyt_serpistir(t, 16, lambda x, y, r: kyt_kalp(t, x, y, 9 + 13 * r.random(), ('#D7263D', '#FF6F91', '#FFFFFF')[r.randrange(3)], 0.92), 8, x0=130, y0=14, y1=Z - 52)
-        kyt_kalp(t, 44, 118, 11, '#D7263D')                                                    # kutudan ucan kalp
-        kyt_serpistir(t, 30, lambda x, y, r: t.daire(x, y, 1.0 + r.random(), '#FFFFFF', 0.9), 2, y1=Z)
-    elif ay == 3:    # Mart: bahar, cicek acmis agaclar, cicekler
-        t.degrade(0, Z, '#9AD4F0', '#E6F6FF')
-        kyt_bulut(t, 250, 34, 15)
-        kyt_bulut(t, 160, 52, 9)
-        kyt_tepe(t, Z - 18, 34, '#9CCB7A', 0.6)
-        kyt_tepe(t, Z, 16, '#7DB661', 2.0, 1.6)
-        for i, x in enumerate((36, 118, 300, 338)):
-            kyt_agac(t, x, Z - 4, 62 + 10 * (i % 2), '#F7B7CF', cicek='#FFFFFF', tohum=i)
-        kyt_yol(t, Z, '#4A4A52')
-        kyt_serpistir(t, 26, lambda x, y, r: kyt_cicek(t, x, Z + 1, 7 + 6 * r.random(), ('#FFFFFF', '#FF7FA8', '#FFD34D', '#B28DFF')[r.randrange(4)]), 4)
-        kyt_kurye(t, 180, Z + 14, mont='#3F7D4E')
-    elif ay == 4:    # Nisan: yagmur, semsiyeli kurye, su birikintileri
-        t.degrade(0, Z, '#7D93A8', '#C5D3DD')
-        kyt_bulut(t, 70, 58, 24, '#5E7186')
-        kyt_bulut(t, 215, 30, 28, '#5E7186')
-        kyt_bulut(t, 320, 62, 20, '#6B7F94')
-        kyt_siluet(t, Z, '#5D7389', 35, 80, pencere='#FFE7A8', tohum=41, oran=0.3)
-        kyt_yol(t, Z, '#3E4A57', '#C9D6E0')
-        for (x, w) in ((60, 30), (250, 38), (322, 22)):
-            t.elips(x, Z + 22, w, 4.5, '#8FB0CC', 0.8)
-        kyt_serpistir(t, 120, lambda x, y, r: t.cizgi(x, y, x - 4, y + 11, 1.0, '#E4F0FA', 0.75), 6, y0=40, y1=Z + 24)
-        kyt_kurye(t, 150, Z + 14, mont='#E2B21E', semsiye='#D7263D')
-    elif ay == 5:    # Mayis: cicekli park
-        t.degrade(0, Z, '#7CC7F2', '#DDF3FF')
-        t.daire(304, 40, 19, '#FFE066')
-        kyt_bulut(t, 150, 36, 12)
-        kyt_tepe(t, Z - 12, 44, '#7CC46B', 1.2)
-        kyt_tepe(t, Z, 22, '#5FAE55', 3.0, 1.4)
-        for i, (x, b) in enumerate(((30, 78), (96, 60), (268, 70), (335, 84))):
-            kyt_agac(t, x, Z - 3, b, '#3F9A4A', cicek=('#FFFFFF', '#FF9EC4')[i % 2], tohum=i + 5)
-        t.dik(200, Z - 20, 246, Z - 17, '#8A5A32')                                             # park banki
-        t.dik(200, Z - 30, 246, Z - 27, '#8A5A32')
-        for x in (204, 240):
-            t.dik(x, Z - 30, x + 3, Z - 6, '#5E3D22')
-        kyt_yol(t, Z, '#4A4A52')
-        kyt_serpistir(t, 46, lambda x, y, r: kyt_cicek(t, x, y, 6 + 6 * r.random(), ('#FFFFFF', '#FF5E8A', '#FFD34D', '#FF9B42', '#B28DFF')[r.randrange(5)]), 9, y0=Z - 8, y1=Z + 2)
-        kyt_kurye(t, 128, Z + 14, mont='#E8731C', kol_kisa=True)
-    elif ay == 6:    # Haziran: gunesli sahil yolu
-        t.degrade(0, 96, '#4FB3F0', '#BFE8FF')
-        t.daire(292, 44, 24, '#FFE066')
-        t.dik(0, 96, t.w, Z, '#1E88C8')
-        for i in range(5):
-            for j in range(9):
-                t.dik(j * 44 + (i % 2) * 20, 106 + i * 9, j * 44 + (i % 2) * 20 + 20, 107.6 + i * 9, '#CFF0FF', 0.8)
-        t.cokgen([(214, 96), (232, 70), (236, 96)], '#FFFFFF')                                 # yelkenli
-        t.cokgen([(238, 96), (238, 76), (252, 96)], '#FFE9C9')
-        t.dik(208, 96, 258, 100, '#B8232F')
-        t.dik(0, Z - 16, t.w, Z, '#F2DBA0')                                                    # kum
-        kyt_yol(t, Z, '#4A4A52')
-        for x in (24, 330):                                                                    # palmiyeler
-            t.yol([(x, Z - 4), (x + 4, Z - 40), (x + 2, Z - 76)], 4.0, '#8A5A32')
-            for a in (-2.6, -2.1, -1.5, -0.9, -0.4):
-                t.yol([(x + 2, Z - 76), (x + 2 + 20 * math.cos(a), Z - 76 + 14 * math.sin(a)), (x + 2 + 34 * math.cos(a), Z - 70 + 20 * math.sin(a) + 8)], 3.6, '#2E8B4E')
-        kyt_kurye(t, 120, Z + 14, mont='#FFFFFF', kol_kisa=True, gozluk=True)
-    elif ay == 7:    # Temmuz: sicak, dondurma
-        t.degrade(0, Z, '#FF9B42', '#FFE7A0')
-        t.daire(84, 62, 30, '#FFF2B0')
-        for i in range(14):
-            a = i * 6.283 / 14.0
-            t.cizgi(84 + 36 * math.cos(a), 62 + 36 * math.sin(a), 84 + 50 * math.cos(a), 62 + 50 * math.sin(a), 3.0, '#FFF2B0')
-        kyt_siluet(t, Z, '#D9702E', 30, 70, pencere='#FFE7A8', tohum=71, oran=0.3, x0=150)
-        # dondurma arabasi: tente, govde, kocaman kulah
-        t.dik(238, Z - 46, 318, Z - 6, '#FFFFFF')
-        for i in range(5):
-            t.dik(234 + i * 18, Z - 60, 243 + i * 18, Z - 46, '#FF6F91')
-            t.dik(243 + i * 18, Z - 60, 252 + i * 18, Z - 46, '#FFFFFF')
-        t.daire(254, Z - 2, 7, KYT_KOYU)
-        t.daire(304, Z - 2, 7, KYT_KOYU)
-        t.cokgen([(264, Z - 30), (292, Z - 30), (278, Z - 8)], '#D9A05B')
-        t.daire(270, Z - 33, 8.5, '#FF8FB1')
-        t.daire(286, Z - 33, 8.5, '#FFF3C4')
-        t.daire(278, Z - 42, 8.5, '#8B5A3C')
-        kyt_yol(t, Z, '#5A4A44')
-        kyt_kurye(t, 120, Z + 14, mont='#2FA4A0', kol_kisa=True, gozluk=True)
-    elif ay == 8:    # Agustos: tatil; plaj semsiyesi, bavul, ucak
-        t.degrade(0, 100, '#3FA9F5', '#C9EEFF')
-        kyt_bulut(t, 96, 60, 12)
-        t.cokgen([(236, 40), (286, 34), (292, 38), (240, 46)], '#FFFFFF')                     # ucak
-        t.cokgen([(256, 40), (270, 24), (276, 26), (268, 40)], '#D9E4EE')
-        t.cokgen([(238, 42), (232, 30), (238, 30), (246, 41)], '#D9E4EE')
-        t.cizgi(120, 49, 232, 43, 1.2, '#FFFFFF', 0.7)
-        t.dik(0, 100, t.w, Z, '#18A0C8')
-        for i in range(4):
-            for j in range(9):
-                t.dik(j * 44 + (i % 2) * 22, 110 + i * 9, j * 44 + (i % 2) * 22 + 18, 111.6 + i * 9, '#CFF4FF', 0.8)
-        t.dik(0, Z - 26, t.w, Z, '#F5DFA6')
-        t.cizgi(288, Z - 4, 284, Z - 58, 2.4, '#8A5A32')                                       # plaj semsiyesi
-        for i in range(6):
-            a0, a1 = math.pi * (1.0 - i / 6.0), math.pi * (1.0 - (i + 1) / 6.0)
-            t.cokgen([(284, Z - 58), (284 + 40 * math.cos(a0), Z - 58 - 22 * math.sin(a0)), (284 + 40 * math.cos(a1), Z - 58 - 22 * math.sin(a1))], ('#D7263D', '#FFFFFF')[i % 2])
-        t.dik(300, Z - 14, 340, Z - 10, '#2F8FD0')                                             # sezlong
-        t.cizgi(300, Z - 12, 290, Z - 26, 3.6, '#2F8FD0')
-        t.dik(214, Z - 26, 246, Z - 4, '#C9483A')                                              # bavul
-        t.dik(224, Z - 31, 236, Z - 26, KYT_KOYU)
-        t.dik(214, Z - 17, 246, Z - 14, '#FFD34D')
-        kyt_yol(t, Z, '#4A4A52')
-        kyt_kurye(t, 100, Z + 14, mont='#FFD34D', kol_kisa=True, gozluk=True)
-    elif ay == 9:    # Eylul: okul, yaprak dokumunun baslangici
-        t.degrade(0, Z, '#8CC6EA', '#F2EBD2')
-        kyt_bulut(t, 300, 36, 12)
-        kyt_tepe(t, Z, 14, '#9DB85C', 1.0, 1.5)
-        t.dik(196, Z - 62, 322, Z - 2, '#D98E5F')                                              # okul
-        t.cokgen([(190, Z - 62), (259, Z - 92), (328, Z - 62)], '#9C4A32')
-        t.daire(259, Z - 72, 7.5, '#FFFFFF')
-        t.cizgi(259, Z - 72, 259, Z - 77, 1.2, KYT_KOYU)
-        t.cizgi(259, Z - 72, 263, Z - 71, 1.2, KYT_KOYU)
-        t.dik(250, Z - 30, 268, Z - 2, '#6B3A22')
-        for i in range(2):
-            for x in (206, 226, 278, 298):
-                t.dik(x, Z - 54 + i * 24, x + 12, Z - 40 + i * 24, '#CFEAFF')
-        t.cizgi(259, Z - 92, 259, Z - 112, 1.6, KYT_KOYU)                                      # bayrak diregi
-        t.dik(259, Z - 112, 277, Z - 102, KYT_TURUNCU)
-        for i, (x, renk) in enumerate(((28, '#7FAE4A'), (88, '#C9B23C'), (346, '#D99A3A'))):
-            kyt_agac(t, x, Z - 3, 70 - 6 * i, renk, tohum=i)
-        kyt_yol(t, Z, '#4A4A52')
-        kyt_serpistir(t, 16, lambda x, y, r: kyt_yaprak(t, x, y, 3.5 + 2 * r.random(), ('#D99A3A', '#C9B23C', '#C96A2E')[r.randrange(3)], r.random() * 3.1), 12, y0=60, y1=Z + 6)
-        kyt_kurye(t, 112, Z + 14, mont='#2F5E8C')
-    elif ay == 10:   # Ekim: turuncu sonbahar yapraklari
-        t.degrade(0, Z, '#F2C078', '#FBEBCB')
-        kyt_tepe(t, Z - 14, 40, '#D98A3A', 0.4)
-        kyt_tepe(t, Z, 18, '#B9652A', 2.4, 1.5)
-        for i, (x, b, renk) in enumerate(((26, 84, '#E2572B'), (92, 64, '#F29F3A'), (236, 72, '#D9442A'), (296, 90, '#F2B43A'), (346, 66, '#C9541E'))):
-            kyt_agac(t, x, Z - 3, b, renk, tohum=i)
-        kyt_yol(t, Z, '#4F4640')
-        kyt_serpistir(t, 60, lambda x, y, r: kyt_yaprak(t, x, y, 3.5 + 3 * r.random(), ('#E2572B', '#F29F3A', '#D9442A', '#F2B43A', '#8A3A1E')[r.randrange(5)], r.random() * 3.1), 14, y0=46, y1=t.h - 4)
-        kyt_kurye(t, 140, Z + 14, mont='#6B3A22', atki='#F2C744')
-    elif ay == 11:   # Kasim: sisli, yagmurlu sehir; sokak lambasi
-        t.degrade(0, Z, '#6F7C8A', '#B9C2C9')
-        kyt_siluet(t, Z, '#8E99A4', 60, 110, tohum=111)
-        kyt_siluet(t, Z, '#5C6875', 30, 78, pencere='#FFD98A', tohum=112, oran=0.45)
-        for (y, a) in ((Z - 70, 0.35), (Z - 44, 0.45), (Z - 20, 0.5)):
-            for x in (40, 150, 260, 350):
-                t.elips(x + (y % 37), y, 78, 9, '#D5DBE0', a)
-        t.cizgi(300, Z, 300, Z - 86, 2.6, KYT_KOYU)                                            # sokak lambasi
-        t.cizgi(300, Z - 86, 282, Z - 90, 2.6, KYT_KOYU)
-        t.daire(280, Z - 86, 17, '#FFE7A8', 0.28)
-        t.daire(280, Z - 86, 9, '#FFE7A8', 0.5)
-        t.daire(280, Z - 87, 4.2, '#FFF6D8')
-        kyt_yol(t, Z, '#38424C', '#AEB9C2')
-        for (x, w) in ((84, 34), (286, 30)):
-            t.elips(x, Z + 22, w, 4.5, '#8A9CAC', 0.8)
-        t.elips(286, Z + 22, 12, 2.2, '#FFE7A8', 0.5)
-        kyt_serpistir(t, 100, lambda x, y, r: t.cizgi(x, y, x - 3, y + 10, 1.0, '#E4ECF2', 0.6), 16, y0=40, y1=Z + 24)
-        kyt_kurye(t, 150, Z + 14, mont='#E8731C', atki='#2B2A33')
-    else:            # Aralik: kar, yilbasi isiklari, suslu cam
-        t.degrade(0, Z, '#16264F', '#3A4F8C')
-        kyt_serpistir(t, 40, lambda x, y, r: t.daire(x, y, 0.8, '#FFFFFF', 0.8), 20, y1=70)
-        kyt_siluet(t, Z, '#243561', 40, 96, pencere='#FFD98A', kar='#F2F6FF', tohum=121, oran=0.6)
-        t.dik(0, Z - 6, t.w, Z, '#F2F6FF')
-        for x in (10, 120, 210, 330):
-            t.elips(x, Z - 5, 36, 8, '#F2F6FF')
-        kyt_cam(t, 292, Z - 2, 96, '#1F6B4A', kar='#F2F6FF')
-        for i, (dx, dy) in enumerate(((0, 84), (-9, 62), (10, 56), (-16, 36), (2, 40), (18, 30), (-24, 14), (-6, 18), (12, 12), (27, 10))):
-            t.daire(292 + dx, Z - 2 - dy, 2.8, ('#FFD34D', '#D7263D', '#4FC3F7', '#FFFFFF')[i % 4])
-        kyt_kalp(t, 292, Z - 103, 1.0, '#FFD34D')
-        t.cokgen([(292, Z - 110), (295, Z - 101), (304, Z - 101), (297, Z - 95), (300, Z - 86), (292, Z - 92), (284, Z - 86), (287, Z - 95), (280, Z - 101), (289, Z - 101)], '#FFD34D')   # yildiz
-        for (xa, xb, ya) in ((130, 262, 40), (0, 132, 46)):                                    # isik dizileri
-            for i in range(13):
-                f = i / 12.0
-                x, y = xa + (xb - xa) * f, ya + 34 * f * (1.0 - f) * 1.3
-                if i < 12:
-                    f2 = (i + 1) / 12.0
-                    t.cizgi(x, y, xa + (xb - xa) * f2, ya + 34 * f2 * (1.0 - f2) * 1.3, 0.9, '#0E1730')
-                t.daire(x, y + 2.5, 5.0, ('#FFD34D', '#D7263D', '#4FC3F7', '#7CE08A')[i % 4], 0.3)
-                t.daire(x, y + 2.5, 2.6, ('#FFD34D', '#D7263D', '#4FC3F7', '#7CE08A')[i % 4])
-        kyt_yol(t, Z, '#3C4764', '#DDE6F5', kenar='#F2F6FF')
-        kyt_kurye(t, 120, Z + 14, mont='#B8232F', atki='#FFFFFF', bot='#5E3D22', kask='#B8232F')
-        t.daire(142, Z - 60.5, 2.6, '#FFFFFF')                                                 # kaskin ponponu
-        kyt_serpistir(t, 80, lambda x, y, r: t.daire(x, y, 0.9 + 1.2 * r.random(), '#FFFFFF', 0.95), 22, y1=Z + 20)
-    kyt_rozet(t)
-    return t.sonuc()
+def kyt_isikla(resim, isik, beyaz=0.97):
+    """Takvim resmini (h, w, 3; 0-1) BOS kagidin ayni bolgedeki isigiyla (herhangi boyda; satir sirasi resimle ayni) carpar:
+    resimdeki beyaz = kagidin o noktadaki rengi. Tools/Takvim/takvim_aylari.py > isikla_carp ile AYNI hesap."""
+    import numpy as np
+    h, w = resim.shape[0], resim.shape[1]
+    if isik.shape[0] < 2 or isik.shape[1] < 2:
+        return resim
+    return (resim * np.clip(kyt_boyutla(isik[:, :, :3], w, h) / beyaz, 0.0, 1.0)).astype(np.float32)
 # KYS-TAKVIM-BITTI
 
 
@@ -1218,26 +790,112 @@ def ky_oda_ciz():
         kutu(x - 0.0012, x + 0.0012, -0.0146, 0.0, kz - 0.0095, kz + 0.0095, duz('#8C887C', 0.8), bevel=0.0)
 
 
+def ky_ucgen(boy, r, n=5):
+    """Koseleri yuvarlak eskenar ucgen (XZ duzlemi; agirlik merkezi 0, 0; boy: yukseklik; r: kose yaricapi)."""
+    R = boy * 2.0 / 3.0
+    pts = []
+    for k in range(3):
+        a = math.radians(90.0 + 120.0 * k)
+        cx, cz = (R - 2.0 * r) * math.cos(a), (R - 2.0 * r) * math.sin(a)
+        for i in range(n + 1):
+            b = a - math.radians(60.0) + math.radians(120.0) * i / n
+            pts.append((cx + r * math.cos(b), cz + r * math.sin(b)))
+    return pts
+
+
 def ky_sigorta_ciz():
-    """Eski sigorta kutusu (anahtarlarin altinda, duvarda): pasli boyali sac, mentese, kilit, yipranmis uyari etiketi, el
-    yazili bant; yandan cikan boru dik elektrik borusuna baglanir."""
+    """Sigorta kutusu (anahtarlarin altinda, duvarda): boyali sac govde (kenarlarinda pas), ustte damlalik; kapak kendi kokunde
+    (tam kapanmamis: hafif donuk): govdeyle arasinda kaucuk conta, pres cerceve, solda iki kovanli mentese (yapraklari vidali),
+    sagda kilit (rozet + kelebek kol) ve iki kapak vidasi, altta bes havalandirma panjuru, ustte uyari etiketi (koseleri yuvarlak
+    sari ucgen, siyah kenar, simsek), ortada percinli aluminyum tip plakasi ("230 V ~ 50 Hz", "16 A  IP 44": sayi ve birim, dil
+    gerektirmez; ky_yazi_ag), cizikler ve pas akintilari. Sag yandan giren galvaniz boru rakorlu (flans, alti kose somun, disli
+    manson) ve dik boruya T ek parcasiyla baglanir; alttan rakorlu bir kablo cikar (dolabin arkasina iner)."""
     G, d = KYS_SIGORTA, KYS_SIGORTA_D
     x0, x1, z0, z1 = G['x0'], G['x1'], G['z0'], G['z1']
     xm, zm = (x0 + x1) / 2.0, (z0 + z1) / 2.0
-    kutu(x0, x1, -d, 0.0, z0, z1, sac_boya('#8D948E', 0.5, 0.85), bevel=0.005)
-    box((x1 - x0 - 0.016, 0.004, z1 - z0 - 0.016), sac_boya('#9AA19A', 0.45, 0.7), (xm, -d - 0.002, zm), rot=(0, 0, 0.012), bevel=0.002)   # kapak (tam kapanmamis)
+    W, Hh = x1 - x0, z1 - z0
+    govde_m = sac_boya('#8A918B', 0.5, 0.95)
+    kapak_m = sac_boya('#99A099', 0.45, 0.75)
     gal = metal('#9A9DA1', 0.45)
-    for z in (z0 + 0.03, z1 - 0.03):
-        cyl(0.004, 0.022, gal, (x0 + 0.004, -d - 0.003, z), bevel=0.0008, segs=10)                                    # menteseler
-    cyl(0.0065, 0.006, metal('#6E7176', 0.42), (x1 - 0.02, -d - 0.006, zm - 0.01), axis='Y', bevel=0.001, segs=12)     # kilit
-    box((0.042, 0.0006, 0.036), duz('#D2A422', 0.65), (xm - 0.012, -d - 0.0046, z1 - 0.05), rot=(0, 0.07, 0), bevel=0.0)   # uyari etiketi
-    prism([(0.0, 0.012), (0.009, -0.008), (-0.009, -0.008)], 0.0005, duz('#1A1A1A', 0.6), loc=(xm - 0.012, -d - 0.0052, z1 - 0.05), rot=(0, 0.07, 0), bevel=0.0)
-    box((0.062, 0.0005, 0.017), _mat(('bant', '#D8C9A0'), "Ks_bant", '#D8C9A0', 0.28, None, kaplama=0.4), (xm + 0.004, -d - 0.0046, z0 + 0.04),
-        rot=(0, -0.05, 0), bevel=0.0)
-    yol_boru([(xm - 0.022 + 0.05 * t / 10.0, -d - 0.0056, z0 + 0.04 + 0.0025 * math.sin(t * 2.4) + 0.0025 * (t / 10.0 - 0.5)) for t in range(11)],
-             0.0008, duz('#1E2A55', 0.6), segs=4, ad="Karalama")
-    boru((x1, -0.03, 1.585), (KYS_BORU_X, -0.03, 1.585), 0.008, gal, segs=12)
-    cyl(0.0115, 0.012, gal, (x1 + 0.006, -0.03, 1.585), axis='X', bevel=0.001, segs=14)
+    koyu = metal('#5E6166', 0.42)
+    vida_m = metal('#8E9196', 0.4, 0.9)
+    siyah = duz('#17181B', 0.6)
+    kutu(x0, x1, -d, 0.0, z0, z1, govde_m, bevel=0.005)
+    kutu(x0 - 0.003, x1 + 0.003, -d - 0.008, 0.0, z1 - 0.001, z1 + 0.0025, govde_m, bevel=0.001)       # ust damlalik (sac kivrim)
+    box((W - 0.009, 0.003, Hh - 0.009), kaucuk(), (xm, -d - 0.0005, zm), bevel=0.001, seg=2)            # conta (kapagin cevresinde koyu serit)
+    # kapak: kendi kokunde, yerel koordinat (x saga, z yukari; kapagin ortasindan); on yuzu yerel y = yf
+    DW, DH, yf = W - 0.016, Hh - 0.016, -0.0025
+    kok_ac("Ky_sigorta_kapak", (xm, -d - 0.0038, zm), (0.0, 0.0, 0.010))
+    try:
+        box((DW, 0.005, DH), kapak_m, (0, 0, 0), bevel=0.0018, seg=2)
+        ring_prism(yuvarlak_dikdortgen(DW - 0.016, DH - 0.016, 0.006), yuvarlak_dikdortgen(DW - 0.023, DH - 0.023, 0.0035), 0.0012, kapak_m,
+                   loc=(0, yf - 0.0003, 0), bevel=0.0004, seg=2, name="Ky_sigorta_cerceve")              # pres cerceve
+        # havalandirma panjurlari: koyu yarik + ustunde one egik dudak
+        for k in range(5):
+            lz = -DH / 2.0 + 0.026 + k * 0.0085
+            box((0.056, 0.0012, 0.0034), siyah, (0.004, yf + 0.0003, lz), bevel=0.0)
+            box((0.060, 0.0030, 0.0022), kapak_m, (0.004, yf - 0.0012, lz + 0.0030), rot=(0.55, 0, 0), bevel=0.0005, seg=1)
+        # menteseler (sol kenar): dikey kovan, iki bogum, kapaga vidali yaprak
+        for sz in (-1, 1):
+            hz = sz * (DH / 2.0 - 0.024)
+            cyl(0.0036, 0.026, gal, (-DW / 2.0 - 0.0005, yf - 0.0022, hz), bevel=0.0006, segs=12)
+            for dz in (-0.0066, 0.0066):
+                cyl(0.0039, 0.0010, koyu, (-DW / 2.0 - 0.0005, yf - 0.0022, hz + dz), bevel=0.0, segs=12)
+            box((0.013, 0.0010, 0.022), gal, (-DW / 2.0 + 0.0075, yf - 0.0005, hz), bevel=0.0004, seg=1)
+            for dz in (-0.0065, 0.0065):
+                cyl(0.0015, 0.0008, vida_m, (-DW / 2.0 + 0.0095, yf - 0.0012, hz + dz), axis='Y', bevel=0.0, segs=8)
+        # kilit (sag kenar, ortanin biraz ustu): rozet, gobek, kelebek kol; ustunde ve altinda yarikli kapak vidalari
+        kx, kz = DW / 2.0 - 0.016, 0.004
+        cyl(0.0085, 0.0030, gal, (kx, yf - 0.0015, kz), axis='Y', bevel=0.0008, segs=20)
+        cyl(0.0058, 0.0030, koyu, (kx, yf - 0.0036, kz), axis='Y', bevel=0.0006, segs=16)
+        box((0.0050, 0.0050, 0.0200), plastik('#1C1D21', 0.45), (kx, yf - 0.0070, kz), rot=(0, 0.30, 0), bevel=0.0016, seg=2)
+        for i, vz in enumerate((DH / 2.0 - 0.028, -DH / 2.0 + 0.028)):
+            cyl(0.0030, 0.0014, vida_m, (kx, yf - 0.0007, vz), axis='Y', bevel=0.0004, segs=12)
+            box((0.0046, 0.0005, 0.0008), siyah, (kx, yf - 0.0014, vz), rot=(0, 0.5 + 1.1 * i, 0), bevel=0.0)
+        # uyari etiketi: siyah kenarli sari ucgen, icinde simsek (hafif egri yapistirilmis)
+        tx, tz, tb = -0.010, DH / 2.0 - 0.044, 0.034
+        prism(ky_ucgen(tb, 0.0030), 0.0004, siyah, loc=(tx, yf - 0.0003, tz), rot=(0, 0.04, 0), bevel=0.0, name="Ky_uyari")
+        prism(ky_ucgen(tb * 0.80, 0.0020), 0.0004, duz('#F2C21A', 0.5), loc=(tx, yf - 0.0005, tz), rot=(0, 0.04, 0), bevel=0.0, name="Ky_uyari_sari")
+        sb = tb * 0.40
+        simsek = [(0.10, 0.50), (-0.22, -0.06), (-0.02, -0.06), (-0.14, -0.52), (0.24, 0.08), (0.03, 0.08)]
+        prism([(px * sb, pz * sb - tb * 0.04) for px, pz in simsek], 0.0004, siyah, loc=(tx, yf - 0.0007, tz), rot=(0, 0.04, 0), bevel=0.0, name="Ky_simsek")
+        # tip plakasi: percinli aluminyum, sayi ve birimler (dil gerektirmez)
+        ex, ez, ew, eh = -0.010, 0.002, 0.058, 0.022
+        box((ew, 0.0006, eh), aluminyum('#C6C9CD', 0.38), (ex, yf - 0.0003, ez), bevel=0.0002, seg=1)
+        for sx in (-1, 1):
+            cyl(0.0011, 0.0006, vida_m, (ex + sx * (ew / 2.0 - 0.003), yf - 0.0008, ez), axis='Y', bevel=0.0, segs=8)
+        ky_yazi_ag("230 V ~ 50 Hz", 0.0050, ew - 0.016, lambda sx, sz: (ex + sx, yf - 0.0008, ez + 0.0046 + sz), siyah, ad="Ky_sigorta_yazi")
+        ky_yazi_ag("16 A   IP 44", 0.0040, ew - 0.016, lambda sx, sz: (ex + sx, yf - 0.0008, ez - 0.0050 + sz), siyah, ad="Ky_sigorta_yazi")
+        box((ew - 0.014, 0.0002, 0.0004), siyah, (ex, yf - 0.0007, ez - 0.0004), bevel=0.0)
+        # yasanmislik: boyada cizikler (alttan sac gorunur), mentesenin ve kilidin altinda pas akintisi
+        kutular([((0.020, yf - 0.0001, -DH / 2.0 + 0.018), (0.020, 0.0003, 0.0004), (0.0, 0.5, 0.0)),
+                 ((-0.036, yf - 0.0001, -0.030), (0.011, 0.0003, 0.0003), (0.0, 0.75, 0.0)),
+                 ((-0.032, yf - 0.0001, 0.028), (0.013, 0.0003, 0.0003), (0.0, -0.9, 0.0)),
+                 ((0.016, yf - 0.0001, DH / 2.0 - 0.020), (0.016, 0.0003, 0.0003), (0.0, 0.2, 0.0))], metal('#B4B7BA', 0.35, 0.4), ad="Ky_cizik")
+        pas = duz('#6B3A1E', 0.9)
+        for (px, pz, pb) in ((-DW / 2.0 + 0.004, -DH / 2.0 + 0.013, 0.010), (kx - 0.001, kz - 0.0095, 0.020)):
+            prism([(-0.0011, 0.0), (0.0011, 0.0), (0.0005, -pb * 0.6), (0.0, -pb), (-0.0006, -pb * 0.5)], 0.0002, pas, loc=(px, yf - 0.0001, pz),
+                  bevel=0.0, name="Ky_pas_izi")
+    finally:
+        kok_kapat()
+    # yandan giren boru: rakor (flans, alti kose somun, disli manson), dik boruya T ek parcasi
+    bz, by = z1 - 0.050, -0.030
+    alti = [(0.0125 * math.cos(math.radians(60 * k + 30)), 0.0125 * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+    cyl(0.0135, 0.0030, gal, (x1 + 0.0015, by, bz), axis='X', bevel=0.0006, segs=18)
+    prism(alti, 0.0065, koyu, loc=(x1 + 0.0062, by, bz), rot=(0, 0, math.pi / 2.0), bevel=0.0008, seg=1, name="Ky_rakor_somun")
+    cyl(0.0102, 0.0090, gal, (x1 + 0.0140, by, bz), axis='X', bevel=0.0006, segs=16)
+    for k in range(3):
+        cyl(0.0108, 0.0009, koyu, (x1 + 0.0115 + k * 0.0026, by, bz), axis='X', bevel=0.0, segs=16)
+    boru((x1 + 0.016, by, bz), (KYS_BORU_X, by, bz), 0.008, gal, segs=12)
+    cyl(0.0128, 0.034, gal, (KYS_BORU_X, by, bz), bevel=0.0012, segs=16)
+    cyl(0.0112, 0.010, gal, (KYS_BORU_X - 0.011, by, bz), axis='X', bevel=0.0008, segs=14)
+    # alttan cikan kablo: plastik rakor ve dolabin arkasina inen siyah kablo
+    gx = x0 + 0.034
+    rk = plastik('#2A2B2F', 0.5)
+    cyl(0.0085, 0.010, rk, (gx, -0.032, z0 - 0.004), bevel=0.001, segs=14)
+    cyl(0.0098, 0.004, rk, (gx, -0.032, z0 - 0.002), bevel=0.0008, segs=6)
+    yol_boru(egri([(gx, -0.032, z0 - 0.008), (gx + 0.002, -0.030, z0 - 0.10), (gx - 0.006, -0.012, z0 - 0.22), (gx - 0.004, -0.010, 0.95)], 8),
+             0.0036, plastik('#141416', 0.5), segs=7, ad="Kablo")
 
 
 def ky_duvar_izleri_ciz():
@@ -1317,19 +975,45 @@ def ky_cizgili_kagit(renk='#F4EFE3', cizgi='#8FA9C8', aralik=KYS_LISTE_SATIR):
     return _mat(('ky_cizgili', renk, cizgi, aralik), "Ky_cizgili_kagit", renk, 0.85, kur, yansima=0.3)
 
 
+def ky_form_kagit(renk='#F4EFE3', w=0.148, h=0.21, eksen='Z', cizgi='#6F7F9A', satir=0.0085):
+    """Basili BOS form / cizelge (yazi da karalama da YOK): ustte soluk bir baslik bandi, altinda esit aralikli satir cizgileri ve
+    iki sutun cizgisi (teslimat cizelgesi / fatura formu gibi). Yerel x saga, 'eksen' yukari (yatay yaprak 'Y', dik yaprak 'Z');
+    w, h: yapragin boyu (kenar bosluklari buna gore)."""
+    def kur(nt, b, col):
+        tc = _d(nt, "ShaderNodeTexCoord")
+        ay = _d(nt, "ShaderNodeSeparateXYZ")
+        _bag(nt, tc.outputs["Object"], ay.inputs[0])
+        a = ay.outputs['Z' if eksen == 'Z' else 'Y']
+        x = ay.outputs['X']
+        ic_x = _islem(nt, 'LESS_THAN', _islem(nt, 'ABSOLUTE', x), w / 2.0 - 0.011)
+        govde = _islem(nt, 'MULTIPLY', _islem(nt, 'LESS_THAN', a, h / 2.0 - 0.036), _islem(nt, 'GREATER_THAN', a, -h / 2.0 + 0.012))
+        sat = _islem(nt, 'FRACT', _islem(nt, 'MULTIPLY', _islem(nt, 'ADD', a, h), 1.0 / satir))
+        yatay = _islem(nt, 'LESS_THAN', sat, 0.07)
+        dikey = _islem(nt, 'MAXIMUM', _islem(nt, 'LESS_THAN', _islem(nt, 'ABSOLUTE', _islem(nt, 'ADD', x, w * 0.30)), 0.00035),
+                       _islem(nt, 'LESS_THAN', _islem(nt, 'ABSOLUTE', _islem(nt, 'SUBTRACT', x, w * 0.24)), 0.00035))
+        izgara = _islem(nt, 'MULTIPLY', _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', yatay, dikey), govde), ic_x)
+        bant = _islem(nt, 'MULTIPLY', _islem(nt, 'MULTIPLY', _islem(nt, 'LESS_THAN', a, h / 2.0 - 0.013), _islem(nt, 'GREATER_THAN', a, h / 2.0 - 0.030)), ic_x)
+        m = _islem(nt, 'MAXIMUM', _islem(nt, 'MULTIPLY', izgara, 0.55), _islem(nt, 'MULTIPLY', bant, 0.30))
+        v = _koord(nt, (1.0, 1.0, 1.0))
+        zemin = _karistir(nt, _aralik(nt, _gurultu(nt, v, 30.0, 3.0, 0.5), 0.3, 0.7, 0.0, 1.0), _ton(col, 0.90), col)
+        _bag(nt, _karistir(nt, m, zemin, hx(cizgi)), b.inputs["Base Color"])
+        _kabartma(nt, b, _gurultu(nt, v, 900.0, 2.0, 0.6), 0.04, 0.0005)
+    return _mat(('ky_form', renk, w, h, eksen, cizgi, satir), "Ky_form_kagit", renk, 0.85, kur, yansima=0.3)
+
+
 def ky_pano_notlari_ciz():
     """Ahsap panonun kenarlarina yillar icinde ignelenmis / bantlanmis ufak tefek (KYS_NOTLAR): post-it'ler (alt kenarlari
-    kalkik), kartvizitler (kosede kucuk renkli logo), kasa fisleri (basili; panonun kenarindan sarkar), cizgili bir "yapilacaklar"
+    kalkik), kartvizitler (kosede kucuk renkli logo), kasa / yakit / teslimat fisleri (BOS termal kagit; panonun kenarindan sarkar), cizgili bir "yapilacaklar"
     kagidi, bir fotograf, ignenin altinda kalmis yirtik kagit koseleri, bant parcalari; bos raptiyeler ve eski zimba telleri.
-    KAGITLAR BOS: post-it'lerdeki, kartvizitlerdeki ve listedeki yazi dile bagli oldugu icin arayuzde yazilir (UiKayitlarYazi.cs;
-    yerleri kys_canli > notlar). Klips panolarin levhalarina, klipslere ve tirnaklara degmez (kys_daginik_kontrol)."""
+    KAGITLAR BOS (karalama da yok): post-it'lerdeki, kartvizitlerdeki, listedeki ve fislerdeki yazi dile bagli oldugu icin
+    arayuzde yazilir (UiKayitlarYazi.cs; yerleri kys_canli > notlar; fislerin icerigi KYS_FISLER). Klips panolarin levhalarina, klipslere ve tirnaklara degmez (kys_daginik_kontrol)."""
     bant = _mat(('bant', '#D8C9A0'), "Ks_bant", '#D8C9A0', 0.28, None, kaplama=0.4)
     for i, n in enumerate(KYS_NOTLAR):
         tur, x, z, w, h, aci, renk, tut = n
         y = kys_not_y(i)
         a = math.radians(aci)
         if tur in ('postit', 'fis', 'liste'):
-            mat = kagit(renk) if tur == 'postit' else (ky_cizgili_kagit(renk) if tur == 'liste' else yazili_kagit(renk, '#3A3C46', 190.0, 'Z'))
+            mat = ky_cizgili_kagit(renk) if tur == 'liste' else kagit(renk)        # fis: bos termal kagit (yazisi arayuzde)
             kiv = {'postit': 0.006, 'fis': 0.010, 'liste': 0.007}[tur]
 
             def fn(u, v, w=w, h=h, kiv=kiv, i=i):
@@ -1647,16 +1331,16 @@ def ky_yazi_ag(metin, boy, en_cok, fn, mat, ad="Yazi", kabartma=0.0, aralik=1.0)
 
 def ky_takvim_ciz():
     """Civide asili duvar takvimi (Order Please'in kendi promosyon takvimi): spiralli sayfa; ustteki resmin yeri BOS kagit (aya
-    gore degisen on iki resim ayri dosyalarda: kyt_resim), altinda ince turuncu cizgi ve yine BOS kagit. Ay / yil basligi, gun
+    gore degisen on iki resim ayri dosyalarda: Resources/UI/Takvim/ay_NN.png), altinda ince turuncu cizgi ve yine BOS kagit. Ay / yil basligi, gun
     adlari, gun izgarasi, bugunun halkasi ve gecen gunlerin cizikleri render'da YOK: arayuz gercek
     tarihe gore cizer (UiKayitlarYazi.cs; yerleri kys_takvim_bolgeleri -> yerlesim.json > canli > takvimSayfa / takvimBaslik /
-    takvimIzgara). Arkasina sikistirilmis bir kagit kenarindan tasar. Panonun saginda, calisma lambasinin isiginda."""
+    takvimIzgara). Arkasina sikistirilmis bos bir cizelge kagidi kenarindan tasar. Panonun saginda, calisma lambasinin isiginda."""
     x0, x1, z0, z1 = KYS_TAKVIM['x0'], KYS_TAKVIM['x1'], KYS_TAKVIM['z0'], KYS_TAKVIM['z1']
     xm = (x0 + x1) / 2
     w = x1 - x0
     Y = KYS_TAKVIM_Y
     cyl(0.003, 0.04, metal('#8E9196', 0.35), (xm, -0.02, z1 + 0.018), axis='Y', bevel=0.0, segs=8)
-    yaprak(0.11, 0.15, yazili_kagit('#F2EDE0', '#3A3C46', 150.0, 'Z'), (x0 + 0.03, -0.012, z0 + 0.06), rz=0.10, kivrik=0.003, tohum=5, yatay=False)
+    yaprak(0.11, 0.15, ky_form_kagit('#F2EDE0', 0.11, 0.15, 'Z'), (x0 + 0.03, -0.012, z0 + 0.06), rz=0.10, kivrik=0.003, tohum=5, yatay=False)   # bos cizelge
     kutu(x0, x1, Y, Y + 0.002, z0, z1, kagit('#FBF8EF'), bevel=0.0)
     kutu(x0 + 0.0015, x1 + 0.0010, Y + 0.002, Y + 0.0032, z0 - 0.0012, z1 - 0.004, kagit('#EFEADC'), bevel=0.0)   # alttaki yapraklar (sonraki aylar)
     # spiral: tel halkalar ve sayfadaki delikler
@@ -1666,7 +1350,7 @@ def ky_takvim_ciz():
         sx = x0 + 0.012 + k * (w - 0.024) / (n_sp - 1.0)
         torus(0.0042, 0.0006, tel, (sx, Y - 0.0006, z1 - 0.0012), axis='X', seg=14, rseg=5)
         cyl(0.0016, 0.0003, duz('#2A2622', 0.9), (sx, Y - 0.0001, z1 - 0.0052), axis='Y', bevel=0.0, segs=8)
-    # ustteki resim RENDER'DA YOK (bos kagit): aya gore degisir, arayuz takvim_<ay>.png'yi koyar (kyt_resim; sahnenin bu
+    # ustteki resim RENDER'DA YOK (bos kagit): aya gore degisir, arayuz takvim_<ay>.png'yi koyar (ay_NN.png; sahnenin bu
     # bolgedeki isigiyla carpilarak yazilir: ky_takvim_resimleri_yaz). Altinda ince turuncu cizgi basili.
     gx0, gx1, gz0 = x0 + 0.008, x1 - 0.008, z1 - KYS_TAKVIM_GORSEL
     kutu(gx0, gx1, Y - 0.0003, Y, gz0 - 0.0030, gz0 - 0.0018, duz('#E8731C', 0.55), bevel=0.0)                                                  # ince cizgi
@@ -1768,8 +1452,8 @@ def ky_dolap_ciz():
     alt, ustk = KYS_YATIK[0], KYS_YATIK[-1]
     yaprak(0.148, 0.21, kagit('#EFE9DA'), (alt[0] + 0.085, alt[1] - 0.035, alt[2] + alt[4] + 0.0006), rz=math.radians(alt[5]) + 0.5, kivrik=0.002, tohum=11)
     zt = ustk[2] + ustk[4]
-    yaprak(0.148, 0.21, yazili_kagit('#F4EFE3', '#3A3C46', 120.0, 'Y'), (ustk[0] + 0.035, ustk[1] - 0.005, zt + 0.0008), rz=0.22, kivrik=0.004, tohum=3)
-    yaprak(0.148, 0.21, yazili_kagit('#F7F4EC', '#4A4C55', 150.0, 'Y'), (ustk[0] + 0.050, ustk[1] + 0.012, zt + 0.0018), rz=-0.12, kivrik=0.005, tohum=4)
+    yaprak(0.148, 0.21, ky_form_kagit('#F4EFE3', 0.148, 0.21, 'Y'), (ustk[0] + 0.035, ustk[1] - 0.005, zt + 0.0008), rz=0.22, kivrik=0.004, tohum=3)
+    yaprak(0.148, 0.21, ky_form_kagit('#F7F4EC', 0.148, 0.21, 'Y', '#7A8494'), (ustk[0] + 0.050, ustk[1] + 0.012, zt + 0.0018), rz=-0.12, kivrik=0.005, tohum=4)
     bant = _mat(('bant', '#C9B58C'), "Ks_bant", '#C9B58C', 0.28, None, kaplama=0.4)
     torus(0.040, 0.011, bant, (ustk[0] - 0.070, ustk[1] - 0.045, zt + 0.0145), seg=32, rseg=10, rz=0.012)
     torus(0.029, 0.004, karton('#8A6A3C'), (ustk[0] - 0.070, ustk[1] - 0.045, zt + 0.0145), seg=24, rseg=6, rz=0.012)
@@ -1831,7 +1515,7 @@ def ky_barkod(x0, x1, y, z0, z1, mat, tohum=3):
 def ky_paket_ciz(loc, rot, w=0.17, d=0.10, h=0.21):
     """Kapali kargo paketi (acik kolinin icinde dik durur, ust yarisi gorunur): karton govde (ust on kosesi EZIK), ustte kat
     yerinin ustunden gecen ve yanlara inen koli bandi (H bicimi: kenar bantlari da), on yuzde kat cizgisi, kargo etiketi
-    (barkod, uc satir baski, turuncu marka karesi), kirmizi "bu yuz yukari" etiketi (iki ok: dilden bagimsiz), surtunme izi.
+    (barkod, "ORDER PLEASE" / gonderi numarasi / agirlik yazisi, turuncu marka karesi), kirmizi "bu yuz yukari" etiketi (iki ok: dilden bagimsiz), surtunme izi.
     Gecerli kokun ALTINDA kendi kokunu acar."""
     kok_ac_alt("Ky_paket", loc, rot)
     try:
@@ -1858,8 +1542,9 @@ def ky_paket_ciz(loc, rot, w=0.17, d=0.10, h=0.21):
             box((ew, 0.0004, eh), kagit('#F6F3EC', 0.7), (0, 0, 0), bevel=0.0)
             murekkep = duz('#1E1F24', 0.6)
             box((0.012, 0.0002, 0.012), duz('#E8731C', 0.6), (-ew / 2.0 + 0.010, -0.0003, eh / 2.0 - 0.010), bevel=0.0)
-            for r_ in range(3):
-                box((ew * (0.52 - 0.10 * r_), 0.0002, 0.0018), murekkep, (0.006 - ew * 0.05 * r_, -0.0003, eh / 2.0 - 0.006 - 0.0050 * r_), bevel=0.0)
+            # basili yazi: marka (ozel ad), gonderi numarasi, agirlik (dil gerektirmez; karalama cubuklari yerine)
+            for r_, (yazi_, boy_y) in enumerate((("ORDER PLEASE", 0.0030), ("#48213", 0.0028), ("BUD-07  2.4 kg", 0.0024))):
+                ky_yazi_ag(yazi_, boy_y, ew * 0.56, lambda sx, sz, r_=r_: (0.009 + sx, -0.0004, eh / 2.0 - 0.0065 - 0.0052 * r_ + sz), murekkep, ad="Ky_etiket_yazi")
             box((ew - 0.008, 0.0002, 0.0007), murekkep, (0, -0.0003, 0.0035), bevel=0.0)
             ky_barkod(-ew / 2.0 + 0.006, ew / 2.0 - 0.006, -0.0003, -eh / 2.0 + 0.006, -0.002, murekkep, 7)
         finally:
@@ -1927,11 +1612,11 @@ def ky_acik_koli_ciz():
             box((bw, bd, 0.0006), oluk, (bx, by, h + 0.0002), bevel=0.0)
         # on yuzde (kapagin altinda kalir) eski bant ve kargo etiketi
         box((0.05, 0.0012, 0.09), bt, (0.02, -d / 2.0 - 0.0008, h * 0.45), rot=(0, 0.05, 0), bevel=0.0)
-        box((0.10, 0.0008, 0.07), yazili_kagit('#F6F3EC', '#2A2C33', 150.0, 'Z'), (-w / 2.0 + 0.085, -d / 2.0 - 0.0008, h * 0.36), rot=(0, 0.03, 0), bevel=0.0)
+        box((0.10, 0.0008, 0.07), ky_form_kagit('#F6F3EC', 0.10, 0.07, 'Z', '#4A4E5A', 0.0065), (-w / 2.0 + 0.085, -d / 2.0 - 0.0008, h * 0.36), rot=(0, 0.03, 0), bevel=0.0)
         # icindekiler (koli agzindan en cok 'tasma' kadar yukari)
-        for j, (lx, ly, rz_, ek, mat) in enumerate(((0.02, -0.030, 0.05, 1.0, yazili_kagit('#F4EFE3', '#3A3C46', 120.0, 'Z')),
+        for j, (lx, ly, rz_, ek, mat) in enumerate(((0.02, -0.030, 0.05, 1.0, ky_form_kagit('#F4EFE3', 0.21, 0.27, 'Z')),
                                                     (0.035, -0.018, -0.04, 0.8, kagit('#EFE9DA')),
-                                                    (0.01, -0.004, 0.09, 0.9, yazili_kagit('#F7F4EC', '#4A4C55', 150.0, 'Z')),
+                                                    (0.01, -0.004, 0.09, 0.9, ky_form_kagit('#F7F4EC', 0.21, 0.27, 'Z', '#7A8494')),
                                                     (0.05, 0.010, -0.07, 0.55, kagit('#F5E27A')))):
             yaprak(0.21, 0.27, mat, (lx, ly, h + ts * ek - 0.135), rz=rz_, kivrik=0.004, tohum=20 + j, yatay=False)
         box((0.24, 0.005, 0.30), kagit('#D6BF86', 0.8), (0.03, 0.040, h + ts * 0.7 - 0.15), rot=(0.07, 0.05, 0), bevel=0.001, seg=2)   # dosya gomlegi
@@ -2289,31 +1974,27 @@ def ky_anahtar_katmanlari_yaz(kare, maske, px_x, px_y):
 
 # ------------------------------------------------------------------ takvimin aylik resimleri
 def ky_takvim_resimleri_yaz(sahne, px_x, px_y):
-    """On iki aylik resmi (kyt_resim) sahnedeki BOS takvim kagidinin o bolgedeki isigi ile carpip takvim_01..12.png yazar
-    (resim sahnenin isigini, spiralin golgesini ve tonunu tasir; beyaz = kagidin rengi). sahne None ise duz, ilik bir isik."""
+    """On iki aylik illustrasyonu (Resources/UI/Takvim/ay_NN.png; Tools/Takvim/takvim_aylari.py cizer, depoda) sahnedeki BOS takvim
+    kagidinin o bolgedeki isigi ile carpip Resources/UI/Kayitlar/takvim_01..12.png yazar (resim sahnenin isigini, spiralin golgesini
+    ve kagidin tonunu tasir; beyaz = kagidin rengi). Kaynak resim yoksa o ay atlanir (depodaki eski takvim_NN.png kalir)."""
     import numpy as np
     w, h = KYT_BOY
-    isik = np.empty((h, w, 3), dtype=np.float32)
-    isik[:, :] = (0.86, 0.82, 0.74)
-    if sahne is not None:
-        a = kys_alan(kys_takvim_bolgeleri()['gorsel'], KYS_TAKVIM_Y - 0.0003, kys_th(px_x, px_y))
-        x0, y0, x1, y1 = int(round(a[0] * px_x)), int(round(a[1] * px_y)), int(round(a[2] * px_x)), int(round(a[3] * px_y))
-        k = _bulanik(_kirp(sahne, (x0, y0, x1, y1), sahne.shape[0])[:, :, :3].astype(np.float32), 1)[::-1]   # ustten asagi
-        kh, kw = k.shape[0], k.shape[1]
-        if kh >= 2 and kw >= 2:
-            # cift dogrusal buyutme (kirpilan bolge resmin yaklasik yarisi boyunda)
-            fy = np.clip((np.arange(h) + 0.5) / h * kh - 0.5, 0.0, kh - 1.001)
-            fx = np.clip((np.arange(w) + 0.5) / w * kw - 0.5, 0.0, kw - 1.001)
-            iy, ix = fy.astype(int), fx.astype(int)
-            ty, tx = (fy - iy)[:, None, None], (fx - ix)[None, :, None]
-            ust = k[iy][:, ix] * (1.0 - tx) + k[iy][:, ix + 1] * tx
-            alt = k[iy + 1][:, ix] * (1.0 - tx) + k[iy + 1][:, ix + 1] * tx
-            isik = np.clip((ust * (1.0 - ty) + alt * ty) / 0.97, 0.0, 1.0).astype(np.float32)
+    a = kys_alan(kys_takvim_bolgeleri()['gorsel'], KYS_TAKVIM_Y - 0.0003, kys_th(px_x, px_y))
+    x0, y0, x1, y1 = int(round(a[0] * px_x)), int(round(a[1] * px_y)), int(round(a[2] * px_x)), int(round(a[3] * px_y))
+    isik = _bulanik(_kirp(sahne, (x0, y0, x1, y1), sahne.shape[0])[:, :, :3].astype(np.float32), 1)      # satirlar alttan yukari (Blender sirasi)
+    kaynak_dizin = os.path.join(_kok, "Resources", "UI", "Takvim") if _kok else os.path.join(OUT_DIR, "Takvim")
     n = 0
     for ay in range(1, 13):
+        yol = os.path.join(kaynak_dizin, "ay_%02d.png" % ay)
+        if not os.path.isfile(yol):
+            log("UYARI takvim resmi yok (python3 Tools/Takvim/takvim_aylari.py):", yol)
+            continue
+        kaynak = _oku(yol)[:, :, :3]                                                                    # alttan yukari; isik da oyle
+        if kaynak.shape[0] > h * 1.3:
+            kaynak = _bulanik(kaynak, 1)                                                                  # kucultmeden once hafif yumusatma
         cik = np.ones((h, w, 4), dtype=np.float32)
-        cik[:, :, :3] = kyt_resim(ay) * isik
-        _yaz(cik[::-1], os.path.join(CIKTI, "takvim_%02d.png" % ay))
+        cik[:, :, :3] = kyt_isikla(kyt_boyutla(kaynak, w, h), isik)
+        _yaz(cik, os.path.join(CIKTI, "takvim_%02d.png" % ay))
         n += 1
     log("takvim resimleri yazildi:", n, "(%d x %d)" % (w, h))
     return n

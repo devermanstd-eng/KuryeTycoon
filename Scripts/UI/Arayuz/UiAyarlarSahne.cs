@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Ayarlar sahnesindeki bir sekme nesnesi (tezgâhtaki küre, tablet, hoparlör ve kulaklık, monitör, fotoğraf makinesi). kod: dil | sehir |
-    /// ses | ekran | grafik. nesne: nesnenin resimdeki kutusu (tıklanır), etiket: çekmecedeki etiket levhası (sekme düğmesi tam
+    /// Ayarlar sahnesindeki bir sekme nesnesi (tezgâhtaki küre, tablet, hoparlör ve kulaklık, monitör, fotoğraf makinesi, klavye). kod: dil |
+    /// sehir | ses | ekran | grafik | klavye. nesne: nesnenin resimdeki kutusu (tıklanır), etiket: çekmecedeki etiket levhası (sekme düğmesi tam
     /// üstüne konur), vurgu: vurgu_&lt;kod&gt;.png yamasının yeri (nesnenin spotu yanarken o bölge), ayrac: ayar defterinin sağ
     /// kenarında o bölümün renkli ayracı (isteğe bağlı: eski yerleşimde yok, o zaman ayraç vurgusu kurulmaz). Hepsi 0–1; x sağa,
     /// y aşağı.
@@ -34,7 +34,7 @@ namespace KuryeTycoon
 
         public static bool Gecerli(KsAlan a) => a != null && a.x1 > a.x0 && a.y1 > a.y0;
 
-        /// <summary>Bölümün (0 Dil … 4 Grafik) sahnedeki nesnesi; yoksa null.</summary>
+        /// <summary>Bölümün (0 Dil … 5 Klavye) sahnedeki nesnesi; yoksa null.</summary>
         public AysSekme Sekme(int bolum)
         {
             if (sekmeler == null || bolum < 0 || bolum >= AyarlarSahneGorselleri.Kodlar.Length) return null;
@@ -43,7 +43,8 @@ namespace KuryeTycoon
             return null;
         }
 
-        /// <summary>Okur ve doğrular; dosya yoksa, okunamazsa ya da tahta / beş sekmeden biri eksikse null.</summary>
+        /// <summary>Okur ve doğrular; dosya yoksa, okunamazsa ya da tahta / altı sekmeden biri eksikse null (eski, beş sekmeli
+        /// yerleşimde Ayarlar cam panelle kurulur: sahne yeniden üretilmeli).</summary>
         public static AyarlarSahneYerlesim Yukle()
         {
             var ta = Resources.Load<TextAsset>("UI/Ayarlar/yerlesim");
@@ -70,8 +71,9 @@ namespace KuryeTycoon
     /// </summary>
     public static class AyarlarSahneGorselleri
     {
-        /// <summary>Sekme nesnelerinin kodları, ayar bölümlerinin sırasıyla (GameUI.AyarBolumu: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik).</summary>
-        public static readonly string[] Kodlar = { "dil", "sehir", "ses", "ekran", "grafik" };   // dil:yok (dosya adları)
+        /// <summary>Sekme nesnelerinin kodları, ayar bölümlerinin sırasıyla (GameUI.AyarBolumu: 0 Dil, 1 Şehir, 2 Ses, 3 Ekran, 4 Grafik,
+        /// 5 Klavye).</summary>
+        public static readonly string[] Kodlar = { "dil", "sehir", "ses", "ekran", "grafik", "klavye" };   // dil:yok (dosya adları)
 
         static bool arandi;
         static Texture2D sahne;
@@ -121,7 +123,8 @@ namespace KuryeTycoon
     ///    fosforlu kalem; "Kayıtlı oyunlar" ekranındaki kâğıtla aynı dil). Defterin sağ kenarındaki renkli ayraçlar da sekmedir:
     ///    tıklanır, seçili bölümünki ince bir çerçeveyle öne çıkar (yerlesim.json > sekmeler[].ayrac).
     ///  • Sekmeler tezgâhtaki nesnelerdir: Dil = masa küresi ve dil kartları, Şehir = haritası açık tablet, Ses = bluetooth
-    ///    hoparlör ve kablosuz kulaklık, Ekran = ince monitör, Grafik = aynasız fotoğraf makinesi. Sekme düğmesi nesnenin altındaki
+    ///    hoparlör ve kablosuz kulaklık, Ekran = büyük, ince çerçeveli monitör, Grafik = aynasız fotoğraf makinesi, Klavye =
+    ///    standında mekanik klavye ve fare (kısayollar ve tuş atama: UiAyarlarKlavye.cs). Sekme düğmesi nesnenin altındaki
     ///    çekmecenin etiket levhasının tam üstünde durur; nesnenin
     ///    kendisi de tıklanır. Seçili sekmenin nesnesine (yarı güçte, göz almayan) ışık düşer: o nesnenin önceden render edilmiş yaması (vurgu_&lt;kod&gt;.png)
     ///    sahnenin üstünde yumuşakça belirir; fare üstündeyken yarı parlak.
@@ -190,7 +193,7 @@ namespace KuryeTycoon
 
             // Sekmeler: nesnenin tıklanır alanı ve çekmecedeki etiket levhasının üstünde düğme (sıra AyarBolumu'ndaki gibi)
             amAyarBolum = Mathf.Clamp(amAyarBolum, 0, AmAyarBolumSayisi - 1);
-            string[] bolumAdlari = { Dil.L("Dil"), Dil.L("Şehir"), Dil.L("Ses"), Dil.L("Ekran"), Dil.L("Grafik") };
+            string[] bolumAdlari = { Dil.L("Dil"), Dil.L("Şehir"), Dil.L("Ses"), Dil.L("Ekran"), Dil.L("Grafik"), Dil.L("Klavye") };
             foreach (var k in aysSekmeler)
             {
                 var sekme = k;

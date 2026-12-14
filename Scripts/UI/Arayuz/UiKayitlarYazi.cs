@@ -9,13 +9,15 @@ namespace KuryeTycoon
     /// Kayıtlı oyunlar sahnesinde panoya iğnelenmiş bir kâğıt (yerlesim.json > canli > notlar; Blender betiği yazar:
     /// kayitlar_sahne.py > kys_notlar). tur: "postit" | "kart" | "liste" | "fis". x, y: merkez (resimde 0–1); g, b: en ve boy
     /// (ikisi de resim GENİŞLİĞİNE oran); aci: eğim (derece, saat yönü +). Listede satir: çizgi aralığının kâğıt boyuna oranı,
-    /// ilk: ilk yazılabilir satırın üstü (kâğıdın üstünden, boya oran).
+    /// ilk: ilk yazılabilir satırın üstü (kâğıdın üstünden, boya oran). Fişte icerik: "yakit" | "teslimat" | "kasa" | "dukkan" |
+    /// "kira" (arayüz o fişin basılı metnini yazar); gorunen / sag: kâğıdın üstten / soldan görünen oranı (gerisi başka bir
+    /// eşyanın ya da fişin arkasında: yazı oraya taşmaz; 0 = dosyada yok: tamamı).
     /// </summary>
     [Serializable]
     public class KyzNot
     {
-        public string tur;
-        public float x, y, g, b, aci, satir, ilk;
+        public string tur, icerik;
+        public float x, y, g, b, aci, satir, ilk, gorunen, sag;
         public bool Gecerli => g > 0.002f && b > 0.002f && !string.IsNullOrEmpty(tur);
     }
 
@@ -36,14 +38,16 @@ namespace KuryeTycoon
     /// yerlesim.json > canli'dan (Tools/Blender/kayitlar_sahne.py yazar). Kamera duvara dik baktığı için kâğıtlar resimde düz
     /// dikdörtgendir: perspektif yok, yalnız kâğıdın eğimi kadar dönme.
     ///  • Pano notları: post-it'lerde tükenmez kalemle kısa notlar (bir kurye şirketi sahibinin yazacağı işler), kartvizitlerde
-    ///    basılı ad ve unvan, çizgili kâğıtta "Yapılacaklar" listesi (yazı çizgilere oturur, bir madde üstü çizili), bir fişte
-    ///    kırmızı "ÖDENDİ" damgası.
+    ///    basılı ad ve unvan, çizgili kâğıtta "Yapılacaklar" listesi (yazı çizgilere oturur, bir madde üstü çizili). Fişler
+    ///    (render'da boş termal kâğıt) basılı fiş olarak yazılır (KyzFisKur): yakıt fişi, teslimat fişi, ORDER PLEASE kasa fişi
+    ///    (kalemler, fiyatlar, toplam; üstünde kırmızı "ÖDENDİ" damgası), Burger Queen sipariş fişi, garaj kira makbuzu; altlarında
+    ///    barkod. Fiyatlar Dil.Para ile (dile göre biçim); sahnede karalama yazı kalmadı.
     ///  • Klasör sırt etiketleri: "Faturalar 2026" (yıl gerçek tarihten), "Vergi", "Kurye sözleşmeleri", "Sigorta"…
-    ///  • Duvar takvimi: üstte o AYIN resmi (on iki ayrı çizim: takvim_01..12.png), gerçek bugünün ayı ve yılı, haftanın ilk günü dile göre (Dil.Kultur), gün ızgarası (ayın 1'i doğru
+    ///  • Duvar takvimi: üstte o AYIN resmi (on iki illüstrasyon: Resources/UI/Takvim/ay_01..12.png tek set, ana menü takvimiyle ortak; burada sahnenin ışığıyla çarpılmış kopyası takvim_01..12.png), gerçek bugünün ayı ve yılı, haftanın ilk günü dile göre (Dil.Kultur), gün ızgarası (ayın 1'i doğru
     ///    sütunda; 4–6 satır), geçen günler kalemle çizili, bugün kırmızı halkalı; ödeme günleri (1: kira, 15: maaş, ay sonu: vergi,
     ///    cuma: fatura) ve tatiller keçeli kalemle işaretli, altta küçük açıklama satırı (TakvimIsaretleri.cs). Gün değişince (gece yarısı ekran açıkken de)
-    ///    yeniden kurulur. Sayfanın kıpırdayan sağ alt köşesinde (sahne kesiti) aynı çizimin bir kopyası durur: köşe oynarken
-    ///    rakamlar da kâğıtla birlikte döner.
+    ///    yeniden kurulur. Sayfanın kıvrılan sağ alt köşesinde (UiKayitlarKivrim.cs) aynı çizimin bir kopyası durur: köşe
+    ///    kalkarken rakamlar da kâğıtla birlikte kısalır.
     /// El yazısı: Resources/Fonts/ComicRelief-Regular (SIL OFL; Latin + Kiril). Bu harfleri içermeyen dillerde (Japonca, Çince,
     /// Korece, Arapça) arayüzün o dil için seçtiği sistem yazı tipi kullanılır.
     /// Hepsi alt kapta (kycAlt) durur: günün tonu, lambanın ışığı ve IŞIK ANAHTARININ karanlık örtüsü üstlerinden geçer
@@ -56,7 +60,7 @@ namespace KuryeTycoon
         /// <summary>Yazıların dizildiği tasarım eni (px): sahne.png'nin eni. Tuval bu enden farklıysa kap ölçeklenir.</summary>
         const float KyzTasarimG = 1920f;
 
-        /// <summary>Notların, etiketlerin ve takvimin kabı (kycAlt'ın ilk çocuğu) ve takvim köşesi kesitinin içindeki kopya kabı.</summary>
+        /// <summary>Notların, etiketlerin ve takvimin kabı (kycAlt'ın ilk çocuğu) ve takvim köşesi kıvrımının içindeki kopya kabı.</summary>
         VisualElement kyzKap, kyzKoseKap;
         /// <summary>Takvim çizimleri: asıl olan ve köşe kesitindeki kopya (gün değişince ikisi de yeniden kurulur).</summary>
         VisualElement kyzTakvim, kyzTakvimKopya;
@@ -107,30 +111,30 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// KycKur'dan, takvim köşesinin kesiti kurulunca: kesitin içine takvim çiziminin bir kopyası konur (kesit taşanı
-        /// kırpar). Köşe oynarken kesit görünür olur ve altındaki asıl çizimi örter; rakamlar kâğıtla birlikte döner.
+        /// KkvKur'dan (UiKayitlarKivrim.cs), takvim köşesinin kıvrımı kurulunca: kıvrımın en içteki kabına takvim çiziminin bir
+        /// kopyası konur (kıvrım kat çizgisinin ötesini kırpar ve çizgiye doğru kısaltır). Köşe kalkarken kıvrımın ağı altındaki
+        /// asıl çizimi örter; kopyadaki rakamlar kâğıtla birlikte kısalır.
         /// </summary>
-        void KyzTakvimKosesi(VisualElement kesit)
+        void KyzTakvimKosesi(VisualElement kap)
         {
-            if (kesit == null || kyzKap == null || !KyzTakvimVar()) return;
-            kesit.style.overflow = Overflow.Hidden;
-            kyzKoseKap = U.Gecirgen(kesit, "kyz-kap");
+            if (kap == null || kyzKap == null || !KyzTakvimVar()) return;
+            kyzKoseKap = U.Gecirgen(kap, "kyz-kap");
             kyzKoseKap.style.width = KyzTasarimG;
             kyzKoseKap.style.height = KyzTasarimY;
             kyzTakvimKopya = U.Gecirgen(kyzKoseKap, "kyz-katman");
             KyzTakvimCiz(kyzTakvimKopya);
         }
 
-        /// <summary>KycYerles'ten (ekran boyu değişti): kaplar tuvalin yeni enine ölçeklenir; köşe kopyası kesitin içinde tuvalin başına hizalanır.</summary>
+        /// <summary>KycYerles'ten (ekran boyu değişti): kaplar tuvalin yeni enine ölçeklenir; köşe kopyası kıvrımın kat çizgisinin ortasına göre hizalanır (kkvKat tuvalde → kabın (0, kkvYari) noktası).</summary>
         void KyzYerles()
         {
             if (kyzKap == null || kysDg < 2f) return;
             float s = kysDg / KyzTasarimG;
             kyzKap.style.scale = new Scale(new Vector3(s, s, 1f));
-            if (kyzKoseKap != null && kycTakvim != null)
+            if (kyzKoseKap != null && kkvKok != null)
             {
-                kyzKoseKap.style.left = -kycTakvim.k.x0 * kysDg;
-                kyzKoseKap.style.top = -kycTakvim.k.y0 * kysDy;
+                kyzKoseKap.style.left = -kkvKat.x;
+                kyzKoseKap.style.top = kkvYari - kkvKat.y;
                 kyzKoseKap.style.scale = new Scale(new Vector3(s, s, 1f));
             }
         }
@@ -338,7 +342,8 @@ namespace KuryeTycoon
                     case "fis":
                     {
                         int i = nFis++;
-                        if (i != 2) break;   // yalnız panonun altındaki uzun fişte damga
+                        KyzFisKur(kap, n, cx, cy, g, y);   // basılı fiş metni (yerleşimde içerik yoksa boş kalır)
+                        if (string.IsNullOrEmpty(n.icerik) ? i != 2 : n.icerik != "kasa") break;   // dil:yok  (damga yalnız kasa fişinde; eski yerleşimde üçüncü fiş)
                         var k = KyzKutu(kap, cx - g * 0.08f, cy + y * 0.10f, g, y * 0.3f, n.aci - 14f, "kyz-damga-kap");   // sağındaki fişe taşmasın: biraz solda
                         string s = Dil.L("ÖDENDİ");
                         var l = KyzYazi(k, s, KyzTekSatir(s, g * 0.74f, 12f, 5f), KyzKirmizi, false, "kyz-damga");
@@ -347,6 +352,196 @@ namespace KuryeTycoon
                         break;
                     }
                 }
+            }
+        }
+
+        // ------------------------------------------------------------------ fişler
+
+        /// <summary>Fişin üstünde iğnenin kapladığı pay (tasarım pikseli; ~2 cm) ve barkod dokusu (koddan, bir kez).</summary>
+        const float KyzFisUst = 20f;
+        const string KyzMarka = "ORDER PLEASE", KyzDukkan = "Burger Queen";   // dil:yok (özel adlar)
+        static Texture2D kyzBarkod;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void KyzBarkodOyunBasi() { kyzBarkod = null; }
+
+        /// <summary>Barkod: 96 × 1 piksellik çizgili doku (beyaz çubuklar, arası saydam; rengi öğenin tonundan). Nokta süzme: çubuklar keskin.</summary>
+        static Texture2D KyzBarkodDoku()
+        {
+            if (kyzBarkod != null) return kyzBarkod;
+            const int w = 96;
+            kyzBarkod = new Texture2D(w, 1, TextureFormat.RGBA32, false)
+            {
+                name = "Kayitlar_barkod",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Point,
+                hideFlags = HideFlags.DontSave,
+            };
+            var px = new Color32[w];
+            int x = 0, sira = 0;
+            while (x < w)
+            {
+                // çubuk ve boşluk enleri 1–3 piksel (sözde rastgele, hep aynı desen); iki uçta ve ortada koruma çubukları
+                int en = 1 + Mathf.FloorToInt(AmgKarma(sira + 5, 9.731f) * 2.99f);
+                bool dolu = sira % 2 == 0;
+                for (int k = 0; k < en && x < w; k++, x++) px[x] = dolu ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+                sira++;
+            }
+            kyzBarkod.SetPixels32(px);
+            kyzBarkod.Apply(false, true);
+            return kyzBarkod;
+        }
+
+        /// <summary>
+        /// Boş fiş kâğıdına basılı fiş metni (render'daki karalamanın yerine): başlık, kalemler ve fiyatlar (sol / sağ yaslı
+        /// iki sütun), kesik ayraçlar, toplam, barkod. İçerik n.icerik'e göre (betikteki KYS_FISLER); metinler seçili dilde,
+        /// fiyatlar Dil.Para ile. Yazı iğnenin altından başlar ve kâğıdın GÖRÜNEN kısmında kalır (n.gorunen / n.sag: gerisi
+        /// başka eşyanın arkasında); sığmayan satır yazılmaz, uzun çeviri küçülür. Fiş ekranda ~40–60 px genişliğinde:
+        /// yazı 1080p'de doku gibi okunur, 4K'da seçilir.
+        /// </summary>
+        void KyzFisKur(VisualElement kap, KyzNot n, float cx, float cy, float g, float y)
+        {
+            if (string.IsNullOrEmpty(n.icerik)) return;
+            float gor = n.gorunen > 0.01f ? Mathf.Min(1f, n.gorunen) : 1f, sagOran = n.sag > 0.01f ? Mathf.Min(1f, n.sag) : 1f;
+            var k = KyzKutu(kap, cx, cy, g, y, n.aci, "kyz-fis");
+            float ix = g * 0.09f, ig = g * sagOran - g * (sagOran < 0.999f ? 0.12f : 0.18f);
+            float alt = gor < 0.999f ? y * gor : y * 0.93f;   // tam görünen fişin alt kenarı kalkık: oraya yazılmaz
+            float boy = Mathf.Clamp(g * 0.098f, 3.4f, 6.5f), yy = KyzFisUst;
+            Color murekkep = new Color(0.16f, 0.16f, 0.20f, 0.82f), soluk = new Color(0.24f, 0.25f, 0.30f, 0.62f);
+
+            void Orta(string s, float b, bool kalin)
+            {
+                float h = b * 1.26f;
+                if (yy + h > alt) { yy = alt + 1f; return; }
+                var l = KyzYazi(k, s, KyzTekSatir(s, ig, b, 2.4f), murekkep, false, "kyz-fis-satir");
+                l.style.left = ix;
+                l.style.top = yy;
+                l.style.width = ig;
+                l.style.height = h;
+                l.style.unityTextAlign = TextAnchor.MiddleCenter;
+                if (kalin) U.Kalinlastir(l);
+                yy += h;
+            }
+            void Cift(string sol, string sag, bool kalin)
+            {
+                float h = boy * 1.26f;
+                if (yy + h > alt) { yy = alt + 1f; return; }
+                float sg = ig * 0.62f, rg = ig * 0.38f;
+                float fs = Mathf.Min(KyzTekSatir(sol, sg, boy, 2.4f), KyzTekSatir(sag, rg, boy, 2.4f));   // satırın iki yanı aynı boyda
+                var a = KyzYazi(k, sol, fs, murekkep, false, "kyz-fis-satir");
+                a.style.left = ix;
+                a.style.top = yy;
+                a.style.width = sg;
+                a.style.height = h;
+                a.style.unityTextAlign = TextAnchor.MiddleLeft;
+                var b2 = KyzYazi(k, sag, fs, murekkep, false, "kyz-fis-satir");
+                b2.style.left = ix + sg;
+                b2.style.top = yy;
+                b2.style.width = rg;
+                b2.style.height = h;
+                b2.style.unityTextAlign = TextAnchor.MiddleRight;
+                if (kalin) { U.Kalinlastir(a); U.Kalinlastir(b2); }
+                yy += h;
+            }
+            void Ayrac()
+            {
+                if (yy + 3f > alt) { yy = alt + 1f; return; }
+                // kesik çizgi: kısa parçalar (termal yazıcının "- - - -" satırı)
+                int adet = Mathf.Max(4, Mathf.RoundToInt(ig / 3.2f));
+                float parca = ig / adet;
+                for (int i = 0; i < adet; i++) KyzCizgi(k, ix + (i + 0.5f) * parca, yy + 1.5f, parca * 0.56f, 0.7f, 0f, soluk);
+                yy += 3f;
+            }
+            void Barkod(string numara)
+            {
+                float h = Mathf.Clamp(g * 0.20f, 6f, 12f);
+                if (yy + h + 2f > alt) { yy = alt + 1f; return; }
+                var e = U.Gecirgen(k, "kyz-barkod");
+                e.style.left = ix + ig * 0.08f;
+                e.style.top = yy + 1.5f;
+                e.style.width = ig * 0.84f;
+                e.style.height = h;
+                e.style.backgroundImage = new StyleBackground(KyzBarkodDoku());
+                e.style.unityBackgroundImageTintColor = murekkep;
+                yy += h + 2.5f;
+                if (!string.IsNullOrEmpty(numara)) Orta(numara, boy * 0.78f, false);
+            }
+            string X(int adet, string ad) => adet + " × " + ad;   // dil:yok (adet işareti)
+            string sipNo = Dil.L("Sipariş no"), tarih = Dil.L("Tarih"), mesafe = Dil.L("Mesafe");
+
+            switch (n.icerik)
+            {
+                case "yakit":
+                    Orta(BuyukHarf(Dil.L("Yakıt")), boy * 1.15f, true);
+                    Orta(Dil.F("Pompa {0}", 3), boy, false);
+                    Ayrac();
+                    Orta(Dil.L("Kurşunsuz 95"), boy, false);
+                    Orta((18.40).ToString("0.00", Dil.Kultur) + " L", boy, false);   // dil:yok (birim)
+                    Orta("× " + Dil.Para(1.62, false), boy, false);   // dil:yok
+                    Ayrac();
+                    Cift(Dil.L("Toplam"), Dil.Para(29.81, false), true);
+                    Cift(Dil.L("KDV"), Dil.Para(6.34, false), false);
+                    Orta(Dil.L("Nakit"), boy, false);
+                    Ayrac();
+                    Orta("12.03  08:14", boy * 0.9f, false);   // dil:yok
+                    Barkod("0142 7781 3");   // dil:yok
+                    Orta(Dil.L("Teşekkürler!"), boy, false);
+                    break;
+                case "teslimat":
+                    Orta(KyzMarka, boy * 1.05f, true);
+                    Orta(Dil.L("Teslimat fişi"), boy, false);
+                    Ayrac();
+                    Cift(sipNo, "48213", false);   // dil:yok
+                    Cift(mesafe, (3.2).ToString("0.0", Dil.Kultur) + " km", false);   // dil:yok (birim)
+                    Cift(Dil.L("Teslimat ücreti"), Dil.Para(2.90, false), false);
+                    Cift(Dil.L("Bahşiş"), Dil.Para(1.00, false), false);
+                    Ayrac();
+                    Orta(Dil.L("Teslim edildi"), boy, true);
+                    Orta("12.03  19:42", boy * 0.9f, false);   // dil:yok
+                    Barkod("48213 07");   // dil:yok
+                    break;
+                case "kasa":
+                    Orta(KyzMarka, boy * 1.15f, true);
+                    Orta(Dil.L("Kurye ve teslimat hizmetleri"), boy * 0.82f, false);
+                    Ayrac();
+                    Cift(sipNo, "48213", false);   // dil:yok
+                    Cift(tarih, "12.03", false);   // dil:yok
+                    Ayrac();
+                    Cift(X(2, Dil.L("Burger")), Dil.Para(17.80, false), false);
+                    Cift(X(1, Dil.L("Pizza dilimi")), Dil.Para(4.50, false), false);
+                    Cift(X(2, Dil.L("Patates")), Dil.Para(7.00, false), false);
+                    Cift(X(3, Dil.L("Ayran")), Dil.Para(5.40, false), false);
+                    Cift(Dil.L("Teslimat ücreti"), Dil.Para(2.90, false), false);
+                    Ayrac();
+                    Cift(Dil.L("Toplam"), Dil.Para(37.60, false), true);
+                    Cift(Dil.L("KDV"), Dil.Para(6.27, false), false);
+                    Ayrac();
+                    Barkod("8 690142 048213");   // dil:yok
+                    Orta(Dil.L("Teşekkürler!"), boy, false);
+                    break;
+                case "dukkan":
+                    Orta(KyzDukkan, boy * 1.15f, true);
+                    Cift(sipNo, "0142", false);   // dil:yok
+                    Ayrac();
+                    Cift(X(1, Dil.L("Menü")), Dil.Para(9.90, false), false);
+                    Cift(X(1, Dil.L("Burger")), Dil.Para(8.90, false), false);
+                    Cift(X(2, Dil.L("Ayran")), Dil.Para(3.60, false), false);
+                    Ayrac();
+                    Cift(Dil.L("Toplam"), Dil.Para(22.40, false), true);
+                    Cift(Dil.L("Nakit"), Dil.Para(25.00, false), false);
+                    Ayrac();
+                    Barkod("0142 2240");   // dil:yok
+                    Orta(Dil.L("Teşekkürler!"), boy, false);
+                    break;
+                case "kira":
+                    Orta(BuyukHarf(Dil.L("Kira makbuzu")), boy * 1.05f, true);
+                    Ayrac();
+                    Cift(Dil.L("Garaj kirası"), Dil.Para(850, true), false);
+                    Cift(tarih, "01.03", false);   // dil:yok
+                    Ayrac();
+                    Cift(Dil.L("Toplam"), Dil.Para(850, true), true);
+                    Barkod(null);
+                    break;
             }
         }
 
@@ -405,12 +600,13 @@ namespace KuryeTycoon
             int kayma = (((int)new DateTime(yil, ay, 1).DayOfWeek - haftaBasi) % 7 + 7) % 7;   // ayın 1'inin sütunu
             int hafta = (kayma + gunSayisi + 6) / 7;
 
-            // üstteki resim: o ayın çizimi (takvim_01..12.png; betik sahnedeki kâğıdın ışığıyla çarpıp yazar). Yeri ya da dosyası
+            // üstteki resim: o ayın illüstrasyonu (takvim_01..12.png: Resources/UI/Takvim/ay_NN.png × sahnedeki kâğıdın ışığı; betik yazar). Yeri ya da dosyası
             // yoksa kâğıt boş kalır. Alt kapta olduğu için ışık kapanınca sahneyle birlikte kararır.
             var gr = kycYer.takvimGorsel;
             if (gr != null && gr.x1 - gr.x0 > 0.01f && gr.y1 - gr.y0 > 0.01f)
             {
                 var resim = Resources.Load<Texture2D>("UI/Kayitlar/takvim_" + ay.ToString("00"));
+                if (resim == null) resim = Resources.Load<Texture2D>("UI/Takvim/ay_" + ay.ToString("00"));   // ışıklı kopya yoksa asıl resim (tek set; ana menü takvimiyle ortak)
                 if (resim != null)
                 {
                     var ge = U.Gecirgen(kap, "kyz-takvim-gorsel");

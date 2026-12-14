@@ -40,6 +40,7 @@ namespace KuryeTycoon
             readonly List<KsYaziEl> altYazilar = new List<KsYaziEl>();   // montta adın altındaki küçük sabit satır (yazilar > mont_alt)
             AmgTakvimEl takvim;   // duvar takvimi (render'da boş sayfa; gerçek tarih: UiAnaMenuTakvim.cs)
             AmgSaatEl saat;   // duvar saatinin ibreleri (render ibresiz; yerleşimde saat yoksa null)
+            AmeDurum esya;   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (render'da boş; UiAnaMenuEsya.cs; yoksa null)
             AmgKutuEl tabLogo;
             readonly List<AmgKutuEl> tabHarfler = new List<AmgKutuEl>();
             string ad = "";
@@ -105,6 +106,7 @@ namespace KuryeTycoon
                 }
                 g.saat = AmgSaatKur(g.tuval, g.yer.saat);   // şirketten bağımsız: hep görünür
                 g.takvim = AmgTakvimKur(g.tuval, g.yer.takvim);   // şirketten bağımsız: hep görünür (boş sayfa kalmasın)
+                g.esya = AmeKur(g.tuval, g.yer);   // şirketten bağımsız: ekranlar ve tahta başlıkları boş kalmasın
                 g.cerceve.RegisterCallback<GeometryChangedEvent>(_ => g.Olcekle());
                 return g;
             }
@@ -124,6 +126,7 @@ namespace KuryeTycoon
                 tuval.style.height = dy;
                 AmgSaatYerles(saat, dg, dy);
                 AmgTakvimYerles(takvim, dg, dy);
+                AmeYerles(esya, dg, dy);
                 Yerles();
             }
 
@@ -132,6 +135,7 @@ namespace KuryeTycoon
             {
                 AmgSaatYaz(saat);
                 AmgTakvimGunKontrol(takvim);
+                AmeCanlandir(esya, Time.unscaledTime);
             }
 
             void Yerles()

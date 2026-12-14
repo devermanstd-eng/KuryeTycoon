@@ -181,6 +181,7 @@ namespace KuryeTycoon
             {
                 // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
                 var ke = Event.current;
+                if (TusYakala(ke)) return;   // Ayarlar > Klavye: yeni tuş bekleniyor (UiAnaMenu.cs > KlavyeAyari)
                 if (odulDuvariAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { OdulDuvariKapat(); ke.Use(); }   // u189
                 else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { PanoEsc(); ke.Use(); }   // u214: önce rozet odağı
                 else if (ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape && AnaMenuEscGeri()) ke.Use();   // u97: UiAnaMenu.cs
@@ -287,35 +288,30 @@ namespace KuryeTycoon
             if (UiYaziOdakta) return;   // UI Toolkit yazı kutusuna yazılıyor
             // Kamera bakkalın içinde: tuşlar bakışı çevirir, oyun kısayolları çalışmaz (Esc: HandleMenuKey)
             if (IceriBakis.Acik) { IceriBakis.Girdi(e); if (e.type == EventType.KeyDown) e.Use(); return; }
+            // Tuşlar merkezi tablodan (Core/Tuslar.cs; oyuncu Ayarlar > Klavye'de değiştirebilir). Varsayılanlar: Boşluk duraklat,
+            // 1–8 hız, WASD / oklar kaydır, = / − yakınlaş / uzaklaş, Q / E döndür, N kuzey, M düz görünüm, H katman, 0 / Home bütün harita
             var clk = GameClock.I;
-            switch (e.keyCode)
-            {
-                case KeyCode.Space: clk.Paused = !clk.Paused; e.Use(); break;
-                case KeyCode.Alpha1: SetSpeed(1f); e.Use(); break;
-                case KeyCode.Alpha2: SetSpeed(2f); e.Use(); break;
-                case KeyCode.Alpha3: SetSpeed(4f); e.Use(); break;
-                case KeyCode.Alpha4: SetSpeed(8f); e.Use(); break;
-                case KeyCode.Alpha5: SetSpeed(16f); e.Use(); break;
-                case KeyCode.Alpha6: SetSpeed(32f); e.Use(); break;
-                case KeyCode.Alpha7: SetSpeed(64f); e.Use(); break;
-                case KeyCode.Alpha8: SetSpeed(128f); e.Use(); break;
-            }
+            var eylem = Tuslar.Bul(e.keyCode);
+            if (eylem == Tuslar.Eylem.Yok) return;
+            if (eylem == Tuslar.Eylem.Duraklat) { clk.Paused = !clk.Paused; e.Use(); return; }
+            float hiz = Tuslar.Hiz(eylem);
+            if (hiz > 0f) { SetSpeed(hiz); e.Use(); return; }
             var mc = MapCamera.I;
             if (mc == null) return;
-            switch (e.keyCode)
+            switch (eylem)
             {
-                case KeyCode.LeftArrow: case KeyCode.A: mc.Pan(Vector2.left); e.Use(); break;
-                case KeyCode.RightArrow: case KeyCode.D: mc.Pan(Vector2.right); e.Use(); break;
-                case KeyCode.UpArrow: case KeyCode.W: mc.Pan(Vector2.up); e.Use(); break;
-                case KeyCode.DownArrow: case KeyCode.S: mc.Pan(Vector2.down); e.Use(); break;
-                case KeyCode.Equals: case KeyCode.Plus: case KeyCode.KeypadPlus: mc.ZoomStep(1.5f); e.Use(); break;
-                case KeyCode.Minus: case KeyCode.KeypadMinus: mc.ZoomStep(-1.5f); e.Use(); break;
-                case KeyCode.Q: mc.Rotate(-45f); e.Use(); break;
-                case KeyCode.E: mc.Rotate(45f); e.Use(); break;
-                case KeyCode.N: mc.ResetRotation(); e.Use(); break;
-                case KeyCode.M: mc.ToggleFlatMode(); e.Use(); break;
-                case KeyCode.H: CycleHeat(); e.Use(); break;
-                case KeyCode.Alpha0: case KeyCode.Keypad0: case KeyCode.Home: mc.ResetView(); e.Use(); break;
+                case Tuslar.Eylem.KameraSol: mc.Pan(Vector2.left); e.Use(); break;
+                case Tuslar.Eylem.KameraSag: mc.Pan(Vector2.right); e.Use(); break;
+                case Tuslar.Eylem.KameraYukari: mc.Pan(Vector2.up); e.Use(); break;
+                case Tuslar.Eylem.KameraAsagi: mc.Pan(Vector2.down); e.Use(); break;
+                case Tuslar.Eylem.Yakinlas: mc.ZoomStep(1.5f); e.Use(); break;
+                case Tuslar.Eylem.Uzaklas: mc.ZoomStep(-1.5f); e.Use(); break;
+                case Tuslar.Eylem.DondurSol: mc.Rotate(-45f); e.Use(); break;
+                case Tuslar.Eylem.DondurSag: mc.Rotate(45f); e.Use(); break;
+                case Tuslar.Eylem.KuzeyeDon: mc.ResetRotation(); e.Use(); break;
+                case Tuslar.Eylem.DuzGorunum: mc.ToggleFlatMode(); e.Use(); break;
+                case Tuslar.Eylem.IsiHaritasi: CycleHeat(); e.Use(); break;
+                case Tuslar.Eylem.GorunumSifirla: mc.ResetView(); e.Use(); break;
             }
         }
 

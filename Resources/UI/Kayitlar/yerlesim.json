@@ -1,6 +1,6 @@
 {
-  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin). canli: hareketli katmanlarin (UiKayitlarCanli.cs) tutundugu yerler: lamba / lambaHedef (abajurun agzi, isigin baktigi nokta; m: o derinlikte 1 metrenin resim genisligine orani), anahtarlar ve takvim (kesilip dondurulen dikdortgen ve donme noktasi px, py), panolar (levha, civi px / py, klips kx / ky, tirnak tx0..ty1, kose yaricapi), isikAnahtari (duvardaki isik anahtarinin kutusu: tiklaninca oda kararir; px / py kolun ortasi), anahtarYama / lambaYama (yama_anahtar_kapali.png ve yama_lamba_sonuk.png'nin resimdeki yeri: kolun kapali hali, sonuk lamba), takvimSayfa / takvimKoseler / takvimBaslik / takvimIzgara (duvar takviminin kagidi, ay-yil basliginin ve gun izgarasinin yeri: render'da bos, arayuz gercek tarihi cizer), notlar (panodaki bos kagitlar: arayuz dile gore el yazisi yazar; x, y merkez, g / b en ve boy resim genisligine oran, aci derece), klasorler (klasor sirt etiketleri; dik = 1: yazi asagidan yukari), takvimGorsel (takvimin ustundeki aylik resmin yeri: takvim_01..12.png), gosterge (isik anahtarinin LED penceresi). anahtarlar: tam uretimde sahne.png'de anahtar YOKTUR; her takim golgesiyle anahtar_<n>.png katmanidir (bu dikdortgenin boyunda, saydam).",
-  "surum": 3,
+  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin). canli: hareketli katmanlarin (UiKayitlarCanli.cs) tutundugu yerler: lamba / lambaHedef (abajurun agzi, isigin baktigi nokta; m: o derinlikte 1 metrenin resim genisligine orani), anahtarlar ve takvim (kesilip dondurulen dikdortgen ve donme noktasi px, py), panolar (levha, civi px / py, klips kx / ky, tirnak tx0..ty1, kose yaricapi), isikAnahtari (duvardaki isik anahtarinin kutusu: tiklaninca oda kararir; px / py kolun ortasi), anahtarYama / lambaYama (yama_anahtar_kapali.png ve yama_lamba_sonuk.png'nin resimdeki yeri: kolun kapali hali, sonuk lamba), takvimSayfa / takvimKoseler / takvimBaslik / takvimIzgara (duvar takviminin kagidi, ay-yil basliginin ve gun izgarasinin yeri: render'da bos, arayuz gercek tarihi cizer), notlar (panodaki bos kagitlar: arayuz dile gore el yazisi yazar; x, y merkez, g / b en ve boy resim genisligine oran, aci derece; tur 'fis' ise icerik: yakit / teslimat / kasa / dukkan / kira, gorunen ve sag: kagidin ustten / soldan gorunen orani: arayuz basili fis metnini yalniz oraya yazar), klasorler (klasor sirt etiketleri; dik = 1: yazi asagidan yukari), takvimGorsel (takvimin ustundeki aylik resmin yeri: takvim_01..12.png), gosterge (isik anahtarinin LED penceresi). anahtarlar: tam uretimde sahne.png'de anahtar YOKTUR; her takim golgesiyle anahtar_<n>.png katmanidir (bu dikdortgenin boyunda, saydam).",
+  "surum": 4,
   "genislik": 1920,
   "yukseklik": 1080,
   "hizaX": 0.5,
@@ -154,12 +154,12 @@
       }
     ],
     "takvim": {
-      "x0": 0.96011,
+      "x0": 0.95799,
       "y0": 0.47719,
-      "x1": 0.99726,
-      "y1": 0.54701,
-      "px": 0.96011,
-      "py": 0.47719
+      "x1": 0.99089,
+      "y1": 0.53569,
+      "px": 0.99089,
+      "py": 0.53569
     },
     "panolar": [
       {
@@ -239,7 +239,7 @@
     },
     "takvimGorsel": {
       "x0": 0.89965,
-      "y0": 0.2833,
+      "y0": 0.28736,
       "x1": 0.98669,
       "y1": 0.36964
     },
@@ -322,7 +322,10 @@
         "b": 0.06927,
         "aci": 2.0,
         "satir": 0.0,
-        "ilk": 0.0
+        "ilk": 0.0,
+        "icerik": "yakit",
+        "gorunen": 1.0,
+        "sag": 1.0
       },
       {
         "tur": "postit",
@@ -352,7 +355,10 @@
         "b": 0.05864,
         "aci": -3.0,
         "satir": 0.0,
-        "ilk": 0.0
+        "ilk": 0.0,
+        "icerik": "teslimat",
+        "gorunen": 1.0,
+        "sag": 1.0
       },
       {
         "tur": "fis",
@@ -362,7 +368,10 @@
         "b": 0.07997,
         "aci": 3.0,
         "satir": 0.0,
-        "ilk": 0.0
+        "ilk": 0.0,
+        "icerik": "kasa",
+        "gorunen": 1.0,
+        "sag": 0.84
       },
       {
         "tur": "fis",
@@ -372,7 +381,10 @@
         "b": 0.06398,
         "aci": -6.0,
         "satir": 0.0,
-        "ilk": 0.0
+        "ilk": 0.0,
+        "icerik": "dukkan",
+        "gorunen": 1.0,
+        "sag": 1.0
       },
       {
         "tur": "postit",
@@ -402,7 +414,10 @@
         "b": 0.064,
         "aci": 2.0,
         "satir": 0.0,
-        "ilk": 0.0
+        "ilk": 0.0,
+        "icerik": "kira",
+        "gorunen": 0.46,
+        "sag": 1.0
       }
     ],
     "klasorler": [

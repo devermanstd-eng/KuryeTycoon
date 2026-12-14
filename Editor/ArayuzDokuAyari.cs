@@ -24,6 +24,13 @@ namespace KuryeTycoon.EditorTools
             ti.isReadable = false;
             // Ayarlar sahnesi 16:9'dan geniş çizilir (2400×1080): varsayılan 2048 sınırı resmi küçültüp bulandırmasın
             if (p.Contains("/Resources/UI/Ayarlar/")) ti.maxTextureSize = 4096;
+            // Takvimlerin aylık resimleri (tek set: UI/Takvim/ay_NN; Kayıtlar sahnesindeki ışıklı kopyası takvim_NN) ekranda
+            // kaynağının 1/2–1/6'sı boyunda görünür: mipmap'siz küçültme tırtıklı ve "piksel piksel" duruyordu
+            if (p.Contains("/Resources/UI/Takvim/") || p.Contains("/Resources/UI/Kayitlar/takvim_"))
+            {
+                ti.mipmapEnabled = true;
+                ti.filterMode = FilterMode.Trilinear;
+            }
         }
     }
 }

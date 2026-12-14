@@ -15,8 +15,9 @@ SIRKET RENGI CANLI: boyanabilir parcalar (notr acik gri malzeme) sahnede beyaz c
 sahne.png'nin o pikselleri ayri, saydam katmanlara kesilir. Unity katmani sahnenin ustune ayni yere koyup
 -unity-background-image-tint-color ile sirket rengine boyar (gri tonlu isik x renk = boyanmis gorunum, golge ve parlamalar kalir).
   ana     : montun gogus bandinin altindaki govdesi, canta govdesi, tabela zemini
-  ikincil : canta armalari (on ve yan; harfi arayuz yazar), tabela cizgisi
-Mont kapitone sisme mont (ustu ve kollari SABIT antrasit), bisiklet neon turuncu dag bisikleti (rengi SABIT: katmanlara girmez),
+  ikincil : montun gogus bandinin ustu (omuzlar), kollari ve yakasi (u237), canta armalari (on ve yan; harfi arayuz yazar),
+            tabela cizgisi
+Mont kapitone sisme mont (fermuar, orgu kol agizlari ve astar sabit koyu), bisiklet neon turuncu dag bisikleti (rengi SABIT: katmanlara girmez),
 koliler ayrintili: ucu de ana menu garajiyla ORTAK (ana_menu_garaj.py bu dosyanin fonksiyonlarini kullanir: iki ekranda ayni model).
 
 Ciktilar (Resources/UI/Kurulum/):
@@ -490,6 +491,27 @@ def kumas(renk, puruz=0.85, orgu=380.0, kirisik=0.0, parlak=0.0, kir=0.0):
         _kabartma(nt, b, yuk, 0.6, 0.0015)
     return _mat(('kumas', renk, puruz, orgu, kirisik, parlak, kir), "Ks_kumas", renk, puruz, kur, yansima=0.25 + 0.25 * parlak,
                 sheen=0.5 * (1.0 - parlak), kaplama=0.25 * parlak)
+
+
+def naylon(renk, puruz=0.42):
+    """Sisme montun dis yuzeyi: ince dokunmus, hafif parlak naylon (dokuma deseni gorunmeyecek kadar ince). Yumusak genis
+    parlama + egik bakista kadifemsi isilti (sheen), ince kaplama; kumasin hisirtili kirisikligi kabartmada ve puruzde (parlama
+    kirik kirik gezer); dikis cukurlarinda ve kivrim diplerinde hafif koyulasma (AO). Notr gri verilirse boyanabilir: doku
+    yalniz koyulastirir, renk katmaz."""
+    def kur(nt, b, col):
+        vr = _koord(nt, (1.0, 1.0, 1.0))
+        ton = _aralik(nt, _gurultu(nt, vr, 11.0, 3.0, 0.6), 0.3, 0.7, 0.0, 1.0)
+        kir = _gurultu(nt, vr, 46.0, 3.0, 0.6, 1.4)                                   # hisirtili ince kirisiklik
+        renk_s = _karistir(nt, ton, _ton(col, 0.90), col)
+        renk_s = _karistir(nt, _aralik(nt, kir, 0.25, 0.45, 0.14, 0.0), renk_s, _ton(col, 0.78))
+        renk_s = _ao_kir(nt, b, renk_s, col, guc=0.38, mesafe=0.03)
+        _bag(nt, renk_s, b.inputs["Base Color"])
+        _bag(nt, _aralik(nt, kir, 0.25, 0.75, puruz * 0.78, min(1.0, puruz * 1.22)), b.inputs["Roughness"])
+        yuk = _islem(nt, 'ADD', kir, _islem(nt, 'MULTIPLY', _gurultu(nt, vr, 240.0, 2.0, 0.5), 0.25))
+        _kabartma(nt, b, yuk, 0.22, 0.0016)
+        set_in(b, ("Sheen Roughness",), 0.32)
+        set_in(b, ("Coat Roughness", "Clearcoat Roughness"), 0.30)
+    return _mat(('naylon', renk, puruz), "Ks_naylon", renk, puruz, kur, yansima=0.5, sheen=0.45, kaplama=0.12)
 
 
 def kagit(renk='#F2EDE0', puruz=0.85):
@@ -1624,12 +1646,87 @@ DIZUSTU_KARE = 7          # kapanis karesi sayisi (ETKILESIM'deki 'dizustu' kare
 EKRAN_ISIK = 0.35         # ekranin oyuncuya vuran isigi (W)
 
 
+EKRAN_PARLAKLIK = 1.5     # ekran resminin isik gucu (AYAR['ekran'] ile degisir)
+EKRAN_BOY = (1280, 800)   # ekran resminin boyu (px; etkin alanin orani 1.6)
+_EKRAN = {}               # dizustu_ekran.py'nin ad alani ('ns') ve uretilen resim ('resim')
+
+
+def ekran_dokusu():
+    """Dizustu ekraninin resmi (bpy goruntusu; bir kez uretilir). Tools/Blender/dizustu_ekran.py > ekran_resmi (yalniz numpy)
+    cizer; OUT_DIR'e PNG yazilip oradan yuklenir (Cycles dosyali goruntuyu kesin okur), yazilamazsa bellekteki goruntu kullanilir.
+    Uretilemezse None (ekran duz renk kalir)."""
+    if 'resim' in _EKRAN:
+        return _EKRAN['resim']
+    _EKRAN['resim'] = None
+    try:
+        import numpy as np
+        yol = os.path.join(_kok, "Tools", "Blender", "dizustu_ekran.py") if _kok else "dizustu_ekran.py"
+        ns = {'__name__': 'dizustu_ekran_kutuphane'}
+        with open(yol, encoding="utf-8") as fh:
+            exec(compile(fh.read(), yol, 'exec'), ns)
+        a = ns['ekran_resmi'](EKRAN_BOY[0], EKRAN_BOY[1])
+        h, w = a.shape[0], a.shape[1]
+        rgba = np.ones((h, w, 4), dtype=np.float32)
+        rgba[:, :, :3] = a[::-1]                                          # Blender satirlari alttan yukari
+        img = None
+        try:
+            os.makedirs(OUT_DIR, exist_ok=True)
+            hedef = os.path.join(OUT_DIR, "dizustu_ekran.png")
+            _yaz(rgba, hedef)
+            img = bpy.data.images.load(hedef)
+        except Exception:
+            log("UYARI: ekran resmi dosyaya yazilamadi (bellekten kullanilir)\n" + traceback.format_exc())
+        if img is None:
+            img = bpy.data.images.new("Ks_ekran_resmi", w, h, alpha=False)
+            img.pixels.foreach_set(rgba.ravel())
+            try:
+                img.pack()
+            except Exception:
+                pass
+        try:
+            img.colorspace_settings.name = 'sRGB'
+        except Exception:
+            pass
+        _EKRAN['resim'] = img
+        log("ekran resmi hazir", w, h)
+    except Exception:
+        log("UYARI: dizustu ekran resmi uretilemedi (duz renk ekran)\n" + traceback.format_exc())
+    return _EKRAN['resim']
+
+
+def ekran_mat():
+    """Dizustu ekrani: resim isik yayar (arka aydinlatmali panel), ustunde parlak cam: oda (kapi, ampul) ekranda hafifce yansir.
+    Zemin siyah (isik yaymayan pikseller gercek ekran gibi koyu kalir). Resim yoksa None."""
+    if ('ekran_mat',) in _MATS:
+        return _MATS[('ekran_mat',)]
+    img = ekran_dokusu()
+    if img is None:
+        return None
+    m, nt, b, col = _yeni_mat("Ks_ekran", (0.004, 0.004, 0.006))
+    b.inputs["Roughness"].default_value = 0.07
+    set_in(b, ("Specular IOR Level", "Specular"), 0.5)
+    set_in(b, ("Coat Weight", "Clearcoat"), 0.6)
+    set_in(b, ("Coat Roughness", "Clearcoat Roughness"), 0.03)
+    uv = _d(nt, "ShaderNodeTexCoord")
+    tx = _d(nt, "ShaderNodeTexImage", interpolation='Cubic', extension='EXTEND')
+    tx.image = img
+    _bag(nt, uv.outputs["UV"], tx.inputs["Vector"])
+    if not _bsdf_bag(nt, b, tx.outputs["Color"], ("Emission Color", "Emission")):
+        return None
+    set_in(b, ("Emission Strength",), float(AYAR.get('ekran', EKRAN_PARLAKLIK)))
+    _MATS[('ekran_mat',)] = m
+    return m
+
+
 def dizustu_ciz(px, py, zd):
     """MacBook tarzi dizustu (ekran kameraya / oyuncuya bakar; elma logosu yok). Gumus eloksal aluminyum tek parca govde:
     yuvarlak koseler, yumusak pahlar; govdeye gomulu klavye kuyusu (siyah tuslar, MacBook dizilimi: ince islev sirasi, ters T
     ok tuslari), genis dokunmatik yuzey; arkada koyu mentese. Kapak: aluminyum kabuk, onu kenara kadar siyah cam cerceve,
-    centiksiz ince cerceve, ust ortada kamera; ekranda siparis uygulamasi penceresi (isikli). Kapak POZ['kapak'] kokunun
-    cocugu: mentese ekseni cevresinde doner ("dizustu" etkilesimi: kapanir, ekran ve isigi soner)."""
+    centiksiz ince cerceve, ust ortada kamera. Ekran (u237): macOS benzeri sade masaustu resmi (Tools/Blender/dizustu_ekran.py:
+    karanlik studyoda onden jenerik GT yaris arabasi duvar kagidi, ince menu cubugu, dock, kucuk siparis penceresi; gercek marka
+    / uygulama logosu yok) tek duzlemde isik yayar, ustunde cam yansimasi (ekran_mat). Kapak POZ['kapak'] kokunun cocugu:
+    mentese ekseni cevresinde doner ("dizustu" etkilesimi: kapanir; ekran butun kapanis karelerinde ayni resimle yanar, tam
+    kapaninca soner; isigi kapandikca azalir)."""
     W, D, HB = 0.312, 0.218, 0.0118            # govde eni, derinligi, kalinligi
     T, LH = 0.0050, 0.2125                     # kapak kalinligi ve boyu (kapaliyken on kenari govdeyle hizali)
     al = aluminyum('#C3C6CA', 0.32)
@@ -1685,37 +1782,20 @@ def dizustu_ciz(px, py, zd):
     ez = 0.0175 + AH / 2
     n_ekran = len(OBJS)
 
-    def e(x, z, w, h, renk, guc, kat=1):
-        return box((w, 0.0002, h), isikli(renk, guc), (x, -T / 2 - 0.00045 - 0.0003 * kat, ez + z), bevel=0.0)
-
-    def nokta(x, z, r, renk, guc, kat=3):
-        return cyl(r, 0.0002, isikli(renk, guc), (x, -T / 2 - 0.00045 - 0.0003 * kat, ez + z), axis='Y', bevel=0.0, segs=16)
-    e(0, 0, AW, AH, '#1E2E45', 0.55, 0)                                  # masaustu
-    e(0, -AH * 0.25, AW, AH * 0.5, '#2A3D5C', 0.5, 0.5)
-    e(0, AH / 2 - 0.0035, AW, 0.007, '#0B0E14', 0.8)                     # menu cubugu
-    for i, (x, w) in enumerate(((-0.13, 0.012), (-0.114, 0.01), (-0.1, 0.014), (0.118, 0.016), (0.136, 0.01))):
-        e(x, AH / 2 - 0.0035, w, 0.0022, '#C9CED8', 0.9, 2)
-    e(0, -0.0015, 0.256, 0.163, '#EEE9DF', 1.0)                         # uygulama penceresi
-    e(0, 0.074, 0.256, 0.012, '#D9D3C7', 0.9, 2)                         # pencere basligi
-    for x, renk in ((-0.121, '#FF5F57'), (-0.114, '#FEBC2E'), (-0.107, '#28C840')):
-        nokta(x, 0.074, 0.0022, renk, 1.6)
-    e(0, 0.060, 0.256, 0.016, '#E8731C', 1.6, 2)                         # uygulama ust cubugu
-    e(-0.098, 0.060, 0.045, 0.005, '#FFF1DC', 1.8, 3)
-    for i in range(3):                                                   # siparis kartlari
-        zc = 0.031 - i * 0.039
-        e(-0.074, zc, 0.098, 0.034, '#FFFFFF', 1.05, 2)
-        e(-0.112, zc, 0.016, 0.016, ('#E8731C', '#39B25A', '#3C8FD0')[i], 1.5, 3)
-        e(-0.068, zc + 0.007, 0.06, 0.0045, '#30343C', 0.5, 3)
-        e(-0.076, zc - 0.004, 0.044, 0.0035, '#8A8F99', 0.6, 3)
-    e(0.052, -0.010, 0.142, 0.112, '#28506B', 0.8, 2)                    # harita
-    for (hx0, hz0, hw, hh, a) in ((0.052, 0.004, 0.142, 0.005, 0.0), (0.040, -0.010, 0.005, 0.112, 0.0), (0.078, -0.028, 0.08, 0.004, 0.5)):
-        box((hw, 0.0002, hh), isikli('#5E88A6', 1.0), (hx0, -T / 2 - 0.00045 - 0.0009, ez + hz0), rot=(0, a, 0), bevel=0.0)
-    for (hx0, hz0, renk) in ((0.026, 0.022, '#FF7A2A'), (0.084, -0.040, '#54D86A'), (0.100, 0.028, '#FFD24A')):
-        nokta(hx0, hz0, 0.004, renk, 2.4, 4)
-    e(-0.099, -0.073, 0.05, 0.012, '#39B25A', 1.7, 2)                    # "teslim al" dugmesi
+    # ekran: TEK duzlem; resim dizustu_ekran.py'den (duvar kagidi + menu cubugu + dock + pencere), isik yayar ve ustunde cam
+    # gibi yansitir (ekran_mat). Resim uretilemezse duz lacivert isikli ekran.
+    ey = -T / 2 - 0.0005
+    em = ekran_mat()
+    bm = bmesh.new()
+    kose = [bm.verts.new(q) for q in ((-AW / 2, ey, ez - AH / 2), (AW / 2, ey, ez - AH / 2), (AW / 2, ey, ez + AH / 2), (-AW / 2, ey, ez + AH / 2))]
+    yuz = bm.faces.new(kose)                                             # normali -y (izleyiciye)
+    uvk = bm.loops.layers.uv.new("UVMap")
+    for lp, uv in zip(yuz.loops, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))):
+        lp[uvk].uv = uv
+    _finish_hud(bm, "Kapak_ekran", em if em is not None else isikli('#1E2E45', 0.6), (0, 0, 0), (0, 0, 0), 0.0, 2, 0, False)
     POZ['ekran'] = list(OBJS[n_ekran:])                                  # kapak kapaninca gizlenir (ekran uyur)
     # ekranin oyuncuya vuran isigi: kapakla birlikte doner (yerel -y'ye bakar), kapandikca soner
-    lo = isik('AREA', "Ks_ekran_isigi", (0.0, 0.0, 0.0), None, EKRAN_ISIK, (0.75, 0.82, 1.0), shape='RECTANGLE', size=0.28, size_y=0.17)
+    lo = isik('AREA', "Ks_ekran_isigi", (0.0, 0.0, 0.0), None, EKRAN_ISIK, (0.66, 0.68, 1.0), shape='RECTANGLE', size=0.28, size_y=0.17)
     lo.parent = POZ['kapak']
     lo.location = (0.0, -0.05, ez)
     lo.rotation_euler = (-math.pi / 2, 0.0, 0.0)
@@ -1838,9 +1918,12 @@ def _selips(a, b, th, us=2.6):
 class Mont:
     """Askida duran kurye montunun yuzeyi: govde ve kollar parametrik (th, z) / (th, s) fonksiyonlari; dikisler, seritler,
     cep kapaklari ve arma ayni fonksiyondan disari kaydirilarak (off) uretilir, kumasin kivrimlarini izler (yapistirma gibi durmaz).
-    Kivrimlar: kancadan asagi yayilan gerilme cizgileri, etege dogru derinlesen dikey dokum, lastikli etekte buzgu, ince gurultu."""
+    Kivrimlar: kancadan asagi yayilan gerilme cizgileri, askinin kol uclarindan yelpaze gibi acilan cekilme kirisiklari (montun
+    agirligi omuzlara biner; ucun ustunde kumas hafif sivrilir), etege dogru derinlesen dikey dokum, lastikli etekte buzgu, ince
+    gurultu. Siluet duz bir dikdortgen degil: gogus dolgun, bel hafif iceride, etek lastikle toplanmis, yanlar duzensiz dokumlu."""
     Z0, ZK, ZO, Z1 = 1.045, 1.56, 1.655, 1.745      # etek, koltuk alti, omuz, boyun
     HOOK_Z = 1.80
+    ASKI_X, ASKI_Z = 0.20, 1.672                    # elbise askisinin kol ucu (mont_ciz > Aski_kol ile ayni)
 
     def __init__(self, mx, my):
         self.mx, self.my = mx, my
@@ -1849,8 +1932,11 @@ class Mont:
         if z >= self.ZO:
             s = (z - self.ZO) / (self.Z1 - self.ZO)
             return 0.078 + 0.172 * max(0.0, math.cos(min(1.0, s) * math.pi / 2)) ** 0.85
-        k = (z - self.Z0) / (self.ZO - self.Z0)
-        return 0.243 + 0.010 * math.sin(k * math.pi) - 0.012 * yumusak(0.09, 0.0, k)     # etekte lastik: hafif dar
+        k = (z - self.Z0) / (self.ZO - self.Z0)                     # 0 etek, 1 omuz
+        en = 0.248 - 0.010 * (1.0 - k)                              # omuzdan etege hafif daralir
+        en += 0.006 * math.exp(-((k - 0.70) / 0.18) ** 2)           # gogus dolgun
+        en -= 0.004 * math.exp(-((k - 0.30) / 0.15) ** 2)           # bel hafif iceride
+        return en - 0.016 * yumusak(0.10, 0.0, k)                   # etek bandi: lastik toplar
 
     def yari_derinlik(self, z):
         k = (z - self.Z0) / (self.Z1 - self.Z0)
@@ -1868,12 +1954,26 @@ class Mont:
         dx, dz = x, self.Z1 - z
         r = math.sqrt(dx * dx + dz * dz)
         ger = math.sin(r * 62.0 + 3.0 * fbm(x * 5.0, z * 5.0, 1.0, 2, 5)) * 0.0045 * yumusak(0.36, 0.10, r) * yumusak(0.02, 0.10, r)
-        # etekte lastik buzgusu ve genel ince kirisiklik
-        buz = math.sin(34.0 * th + 4.0 * fbm(th * 2.0, z * 30.0, 0.0, 2, 3)) * 0.0035 * yumusak(0.14, 0.02, z - self.Z0)
+        # askinin kol uclari: agirlik buraya biner; kumas uctan asagi ve ice dogru yelpaze gibi cekilir, ucun ustunde hafif cikinti
+        yon = 1.0 if x >= 0 else -1.0
+        ex, ez = x - yon * self.ASKI_X, z - self.ASKI_Z
+        r2 = math.sqrt(ex * ex + ez * ez)
+        yel = 0.0
+        if r2 < 0.30 and ez < 0.02:
+            aci = math.atan2(-ez, ex * yon)                          # 0: disari yatay, 90 derece: asagi, 180: iceri
+            yel = (math.sin(aci * 7.0 + 2.2 * fbm(r2 * 9.0, aci, 1.5 + 1.5 * yon, 2, 61)) * 0.0055
+                   * yumusak(0.02, 0.07, r2) * yumusak(0.30, 0.12, r2) * yumusak(0.02, -0.03, ez))
+        uc = 0.0045 * math.exp(-(r2 / 0.04) ** 2)
+        # etekte lastik buzgusu (etek bandinda daha derin) ve genel ince kirisiklik
+        dz0 = z - self.Z0
+        buz = (math.sin(30.0 * th + 4.0 * fbm(c * 1.3, z * 30.0, s * 1.3, 2, 3)) * (0.0035 + 0.0020 * yumusak(0.06, 0.0, dz0))
+               * yumusak(0.14, 0.02, dz0))
         ince = fbm(x * 16.0, z * 13.0, s * 3.0, 3, 23) * 0.0042
         # dolgulu govde: bel seridinin ustunde ve altinda hafif siskinlik
         sis = 0.006 * math.sin(max(0.0, min(1.0, (z - 1.08) / 0.42)) * math.pi) * abs(s)
-        d = dok * (0.35 + 0.65 * abs(s)) + ger * abs(s) + buz + ince + sis + off
+        # yanlarda genis, yavas, duzensiz dokum (iki yan farkli: siluet cetvelle cizilmis gibi durmasin)
+        yan = 0.007 * fbm(z * 4.5, 3.0 + 2.0 * (1.0 if c >= 0 else -1.0), 0.0, 2, 67) * abs(c) ** 1.5
+        d = dok * (0.35 + 0.65 * abs(s)) + (ger + yel + uc) * abs(s) + buz + ince + sis + yan + off
         nx, ny = c * 0.55, -s
         ln = math.sqrt(nx * nx + ny * ny) or 1.0
         # asili durus: hafif saga yatik, etek bir yanda biraz dusuk
@@ -1898,7 +1998,9 @@ class Mont:
         yog = 0.35 + yumusak(0.30, 0.48, s) * yumusak(0.74, 0.56, s) * 1.0 + yumusak(0.78, 0.93, s) * 1.2
         kor = math.sin(s * 54.0 + 1.6 * math.sin(th + sx) + 2.5 * fbm(s * 7.0, th, sx, 2, 31)) * 0.0042 * yog
         ince = fbm(th * 2.5, s * 14.0, sx * 2.0, 3, 41) * 0.0035
-        d = kor + ince + off
+        # lastikli kol agzinin ustunde kumas toplanir (boyuna buzgu)
+        buz = math.sin(14.0 * th + 3.0 * fbm(c * 1.2, s * 20.0, sn * 1.2 + sx, 2, 45)) * 0.0028 * yumusak(0.84, 0.97, s)
+        d = kor + ince + buz + off
         kap = math.sqrt(max(0.0, 1.0 - (1.0 - min(1.0, s / 0.07)) ** 2))      # omuz basi: yuvarlak kapanir (govdenin omzuna gomulur)
         ra, rb, d = ra * kap, rb * kap, d * kap
         egim = 0.022 * (self.HOOK_Z - cz)
@@ -1906,24 +2008,37 @@ class Mont:
 
 
 # ------------------------------------------------------------------ kapitone sisme mont (kurulum ve ana menu garaji ORTAK)
-# Referans: kurye sisme montu. Yatay kapitone dilimler (dikiste cukur, arada siskin), dik yaka, ortada siyah fermuar ve cekecegi,
-# omuz / gogus bandi ve kollar SABIT koyu antrasit, gogus bandinin altindan etege kadar govde sirketin ANA rengi (katman),
-# egik fermuarli yan cepler, lastikli (orgu) kol agizlari, buzgulu etek. Gercek marka logosu YOK: sol goguste (izleyicinin
-# saginda) sirketin adi ve altinda kucuk ikinci satir arayuzde yazilir (yerlesim > yazilar: "mont" ve "mont_alt"; gogus armasi
-# yok: armalar yalniz cantada). Mont duvar kancasina bir elbise askisiyla asili: omuzlar askida durur, kollar yanlardan sarkar.
+# Referans: kurye sisme montu. Yatay kapitone dilimler (dikiste yumusak cukur, arada siskin; her dilim farkli dolgunlukta ve
+# dolgu agirlikla dilimin altina cokmus), dik yaka (ici astarli, ense etiketi ve aski ilmegi), ortada fermuar (bant, karsilikli
+# disler, surgu, cekecek, iki yaninda dikis), egik fermuarli yan cepler (dudakli), lastikli orgu kol agizlari, lastikli etek bandi.
+# RENK: gogus bandinin altindan etege kadar govde sirketin ANA rengi; omuz / gogus bandinin ustu, kollar ve yaka sirketin IKINCIL
+# rengi (u237: eskiden sabit antrasitti; ikisi de notr gri cizilir, arayuz katmanlari boyar). Fermuar, orgu ve astar sabit koyu.
+# Gercek marka logosu YOK: sol goguste (izleyicinin saginda) sirketin adi ve altinda kucuk ikinci satir arayuzde yazilir
+# (yerlesim > yazilar: "mont" ve "mont_alt"; gogus armasi yok: armalar yalniz cantada). Mont duvar kancasina bir elbise
+# askisiyla asili: omuzlar askida durur, kollar yanlardan sarkar.
 # Ana menu garaji (ana_menu_garaj.py) bu dosyayi kendi ad alaninda calistirdigi icin AYNI fonksiyonu kullanir.
-MONT_BANT_Z = 1.500                                                        # gogus bandinin alt kenari (ustu koyu)
+MONT_BANT_Z = 1.500                                                        # gogus bandinin alt kenari (ustu ikincil renk)
 MONT_DIKIS = (1.095, 1.176, 1.257, 1.338, 1.419, 1.500, 1.581, 1.662)      # govdedeki yatay kapitone dikisleri (z)
 MONT_AD = dict(sol=82.0, sag=50.0, alt=1.452, ust=1.492)                   # sirket adinin bolgesi (aci derece: buyuk aci izleyicinin solu)
 MONT_AD_ALT = dict(sol=76.0, sag=56.0, alt=1.428, ust=1.446)               # altindaki kucuk satir
 
 
 class SismeMont(Mont):
-    """Mont'un yuzeyine kapitone siskinligi ekler: govdede MONT_DIKIS arasindaki her dilim, kolda esit
-    aralikli dilimler disari kabarir; dikis hizasinda siskinlik sifirdir (cukur), dikise yakin ince burusukluk. Fermuarin iki
-    yaninda siskinlik soner (fermuar kanali). Dikis, cep, fermuar ve baski yerleri ayni fonksiyondan gectigi icin yuzeyi izler."""
-    PUF, PUF_KOL = 0.012, 0.0085
+    """Mont'un yuzeyine kapitone siskinligi ekler: govdede MONT_DIKIS arasindaki her dilim, kolda esit aralikli dilimler disari
+    kabarir; dikis hizasinda siskinlik sifirdir (cukur; kenari yumusak), dikise yakin ince burusukluk. Dilimler ayni kaliptan
+    cikmis gibi durmasin diye her birinin dolgunlugu farkli (DOLGU), cevre boyunca da degisir; dolgu agirlikla dilimin altina
+    coker (tepe noktasi ortanin altinda). En alttaki kisa dilim lastikli etek bandi (az dolgulu). Fermuarin iki yaninda siskinlik
+    soner (fermuar kanali). Dikis, cep, fermuar ve baski yerleri ayni fonksiyondan gectigi icin yuzeyi izler."""
+    PUF, PUF_KOL = 0.0145, 0.0095
     KOL_ILK, KOL_ADIM, KOL_SON = 0.09, 0.105, 0.93
+    DOLGU = (0.40, 1.00, 0.84, 1.12, 0.90, 1.00, 0.94, 1.08, 0.88)          # govde dilimleri (alttan uste; ilki etek bandi; 5: sirket adinin dilimi)
+    DOLGU_KOL = (0.92, 1.08, 0.86, 1.12, 0.95, 1.05, 0.88, 1.10)            # kol dilimleri (omuzdan bilege)
+
+    @staticmethod
+    def profil(t, cokme=1.0):
+        """Dilimin kesiti (0-1): dikiste 0, arada 1. cokme < 1: tepe t = 0'a, > 1: t = 1'e yaklasir (dolgunun agirligi)."""
+        s = max(0.0, math.sin(math.pi * max(0.0, min(1.0, t)) ** cokme))
+        return 0.55 * s ** 0.6 + 0.45 * (1.0 - (1.0 - s) ** 2)
 
     def sinirlar(self):
         return (self.Z0,) + MONT_DIKIS + (self.Z1,)
@@ -1939,10 +2054,11 @@ class SismeMont(Mont):
 
     def puf(self, th, z):
         i, t, h = self.dilim(z)
-        sis = max(0.0, math.sin(t * math.pi)) ** 0.55
-        guc = self.PUF * min(1.0, h / 0.081)
-        duzensiz = 1.0 + 0.16 * fbm(th * 3.0, i * 3.7, 0.0, 2, 71)
-        bur = 0.0012 * math.sin(th * 46.0 + i * 1.9 + 3.0 * fbm(th * 5.0, i * 2.3, 0.0, 2, 73)) * (1.0 - sis)
+        sis = self.profil(t, 1.0 if i == 0 else 0.82)                          # z yukari: dolgu asagi coker (tepe ortanin altinda)
+        guc = self.PUF * min(1.0, h / 0.081) * self.DOLGU[min(i, len(self.DOLGU) - 1)]
+        c, s = math.cos(th), math.sin(th)
+        duzensiz = 1.0 + 0.22 * fbm(c * 1.6, s * 1.6, i * 3.7, 2, 71)
+        bur = 0.0017 * math.sin(th * 38.0 + i * 1.9 + 3.0 * fbm(c * 2.4, s * 2.4, i * 2.3, 2, 73)) * max(0.0, 1.0 - sis) ** 1.5
         da = abs((th - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)          # fermuara aci uzakligi (radyan)
         return (guc * sis * duzensiz + bur) * yumusak(0.012, 0.10, da)
 
@@ -1950,16 +2066,17 @@ class SismeMont(Mont):
         return Mont.govde(self, th, z, off + self.puf(th, z))
 
     def kol_puf(self, sx, th, s):
+        if s > self.KOL_SON:
+            return self.PUF_KOL * 0.4 * self.profil((s - self.KOL_SON) / (1.0 - self.KOL_SON))
         if s < self.KOL_ILK:
             f, i = s / self.KOL_ILK, -1
-        elif s > self.KOL_SON:
-            f, i = (s - self.KOL_SON) / (1.0 - self.KOL_SON), 99
-            return self.PUF_KOL * 0.4 * max(0.0, math.sin(f * math.pi)) ** 0.55
         else:
             t = (s - self.KOL_ILK) / self.KOL_ADIM
             i = int(math.floor(t))
             f = t - i
-        return self.PUF_KOL * max(0.0, math.sin(f * math.pi)) ** 0.55 * (1.0 + 0.15 * fbm(th * 2.0, i * 3.1, sx * 1.0, 2, 77))
+        dol = self.DOLGU_KOL[i % len(self.DOLGU_KOL)]
+        # s asagi dogru artar: dolgu dilimin alt ucuna coker (cokme > 1)
+        return self.PUF_KOL * dol * self.profil(f, 1.2) * (1.0 + 0.18 * fbm(math.cos(th) * 1.2, math.sin(th) * 1.2 + i * 3.1, sx * 1.0, 2, 77))
 
     def kol(self, sx, th, s, off=0.0):
         return Mont.kol(self, sx, th, s, off + self.kol_puf(sx, th, s))
@@ -1977,60 +2094,91 @@ def _dilimli(sinirlar, satir):
 
 
 def mont_ciz(mx, my):
-    """Kapitone sisme mont (bkz. yukaridaki aciklama). Alt govde ANA renk (katman); ust bant, kollar, yaka, fermuar sabit."""
+    """Kapitone sisme mont (bkz. yukaridaki aciklama). Gogus bandinin alti ANA, ustu + kollar + yaka IKINCIL renk (ikisi de notr
+    gri naylon: katmanlar boyar); fermuarlar, orgu kol agizlari, astar ve etiket sabit."""
     M_ = SismeMont(mx, my)
-    gri = (0.62, 0.62, 0.62)
-    km = kumas(gri, 0.50, 640.0, 0.0, 0.6, 0.0)                    # boyanir: notr gri, ince parlak naylon
-    koyu = kumas('#1F2125', 0.52, 640.0, 0.0, 0.6, 0.0)            # antrasit naylon (sabit)
+    km = naylon((0.62, 0.62, 0.62))                               # boyanir: notr gri, ince parlak naylon (ANA ve IKINCIL parcalar)
     orgu = kumas('#17181B', 0.9, 520.0, 0.0)
+    bant_m = kumas('#141518', 0.85, 700.0, 0.0)                   # fermuar bandi (sabit koyu)
     siyah_p = plastik('#0E0E10', 0.38)
+    surgu = metal('#2A2C30', 0.32, 0.3)
     PI2 = 2 * math.pi
+    NU, NH = 168, 144                                             # govde aginin ve dikis halkalarinin cevre bolumu
     zb = MONT_BANT_Z
     s = M_.sinirlar()
     ib = s.index(zb)
     z_alt, n_alt = _dilimli(s[:ib + 1], 11)
     z_ust, n_ust = _dilimli(s[ib:], 12)
-    # govde: gogus bandinin alti (ANA) ve ustu (koyu); iki ag ayni dikis halkasinda bulusur
-    ana_boya(ag(lambda u, v: M_.govde(u * PI2, z_alt(v)), 120, n_alt, km, kapali_u=True, ad="Mont_govde", sub=1))
-    ag(lambda u, v: M_.govde(u * PI2, z_ust(v)), 120, n_ust, koyu, kapali_u=True, ad="Mont_ust", sub=1)
-    # kapitone dikisleri (cukurda ince iplik hatti) ve gogus bandinin birlesim biyesi
+
+    def ic_nokta(z):
+        return (mx + 0.022 * (Mont.HOOK_Z - z), my, z)
+
+    def normal(a, z):
+        """Govde yuzeyinin (kivrimlar yumusatilmis) disa bakan normali: fermuar bandi / disleri yuzeye yatsin."""
+        return tuple(yuzey_normal(lambda a_, z_: M_.govde(a_, z_), a, z, ic_nokta(z), 0.012))
+
+    # govde: gogus bandinin alti (ANA) ve ustu (IKINCIL); iki ag ayni dikis halkasinda bulusur
+    ana_boya(ag(lambda u, v: M_.govde(u * PI2, z_alt(v)), NU, n_alt, km, kapali_u=True, ad="Mont_govde", sub=1))
+    iki_boya(ag(lambda u, v: M_.govde(u * PI2, z_ust(v)), NU, n_ust, km, kapali_u=True, ad="Mont_ust", sub=1))
+    # kapitone dikisleri (cukurda ince iplik hatti) ve gogus bandinin birlesim biyesi (ikincil)
     for z in MONT_DIKIS:
-        halka = [M_.govde(PI2 * i / 96.0, z, 0.0005) for i in range(96)]
+        halka = [M_.govde(PI2 * i / float(NH), z, 0.0004) for i in range(NH)]
         if z < zb - 1e-6:
-            ana_boya(yol_boru(halka, 0.0012, km, segs=5, kapali=True, ad="Mont_dikis"))
+            ana_boya(yol_boru(halka, 0.0010, km, segs=5, kapali=True, ad="Mont_dikis"))
         else:
-            yol_boru(halka, 0.0020 if abs(z - zb) < 1e-6 else 0.0012, koyu, segs=5, kapali=True, ad="Mont_dikis")
-    # etek: kivrilmis kenar (buzgu Mont.govde'de)
-    ana_boya(yol_boru([M_.govde(PI2 * i / 96.0, M_.Z0 + 0.003, 0.0008) for i in range(96)], 0.0038, km, segs=6, kapali=True, ad="Mont_etek"))
+            iki_boya(yol_boru(halka, 0.0022 if abs(z - zb) < 1e-6 else 0.0010, km, segs=5, kapali=True, ad="Mont_dikis"))
+    # etek bandi (en alttaki kisa dilim: lastikli, buzgulu; Mont.govde / SismeMont.puf): ustunde cift dikis, altta kivrilmis kenar
+    ana_boya(yol_boru([M_.govde(PI2 * i / float(NH), MONT_DIKIS[0] - 0.008, 0.0003) for i in range(NH)], 0.0008, km, segs=5, kapali=True,
+                      ad="Mont_dikis"))
+    ana_boya(yol_boru([M_.govde(PI2 * i / float(NH), M_.Z0 + 0.003, 0.0008) for i in range(NH)], 0.0038, km, segs=6, kapali=True, ad="Mont_etek"))
     for sx in (-1, 1):
-        # kollar (koyu, kapitone) ve kol evi dikisi
-        ag(lambda u, v, sx=sx: M_.kol(sx, u * PI2, v), 44, 96, koyu, kapali_u=True, ad="Mont_kol", sub=1)
-        yol_boru([M_.kol(sx, PI2 * i / 40.0, M_.KOL_ILK, 0.0012) for i in range(40)], 0.0018, koyu, segs=6, kapali=True, ad="Mont_dikis")
-        # lastikli orgu kol agzi (koyu, firfirli)
+        # kollar (IKINCIL, kapitone), kol evi dikisi ve dilim dikisleri
+        iki_boya(ag(lambda u, v, sx=sx: M_.kol(sx, u * PI2, v), 72, 96, km, kapali_u=True, ad="Mont_kol", sub=1))
+        for n in range(9):
+            sk = M_.KOL_ILK + n * M_.KOL_ADIM
+            iki_boya(yol_boru([M_.kol(sx, PI2 * i / 48.0, sk, 0.0012 if n == 0 else 0.0004) for i in range(48)], 0.0018 if n == 0 else 0.0010,
+                              km, segs=5, kapali=True, ad="Mont_dikis"))
+        # lastikli orgu kol agzi (koyu; dikey fitilli, ortasi dar: lastik sikar)
         cz = M_.kol_ekseni(sx, 1.0)
 
         def manset(u, v, cz=cz):
             th = u * PI2
-            r = 0.047 - 0.005 * math.sin(v * math.pi) + 0.0014 * math.sin(th * 26.0)
+            r = 0.047 - 0.005 * math.sin(v * math.pi) + 0.0016 * math.cos(th * 36.0)
             return (mx + cz[0] + r * math.cos(th) + 0.022 * (Mont.HOOK_Z - cz[2]), my + cz[1] - r * 0.86 * math.sin(th), cz[2] + 0.012 - 0.062 * v)
-        ag(manset, 104, 8, orgu, kapali_u=True, ad="Mont_manset")
-        # egik fermuarli yan cep: siyah fermuar hatti, iki yaninda dikis, ustte cekecek
+        ag(manset, 144, 8, orgu, kapali_u=True, ad="Mont_manset")
+        # egik fermuarli yan cep: dolgulu iki dudak (ANA), arada siyah bant ve disler, ustte surgu ve cekecek
         th_c = math.radians(90.0 - sx * 40.0)
-        cep = [M_.govde(th_c + math.radians(sx * 6.0) * t, 1.305 - 0.16 * t, 0.0020) for t in [i / 16.0 for i in range(17)]]
-        yol_boru(cep, 0.0032, siyah_p, segs=6, ad="Mont_cep_fermuar", yassi=0.6)
-        for kay in (-0.008, 0.008):
-            ana_boya(yol_boru([(p[0] + kay, p[1] - 0.0004, p[2]) for p in cep], 0.0011, km, segs=5, ad="Mont_dikis"))
-        boru((cep[0][0], cep[0][1] - 0.004, cep[0][2]), (cep[0][0] + sx * 0.003, cep[0][1] - 0.006, cep[0][2] - 0.020), 0.0026,
-             metal('#2A2C30', 0.35), bevel=0.001, segs=8)
-    # fermuar: siyah bant (etekten yakaya), plastik disler (tek nesne), surgu ve sarkan cekecek
+        cep_az = [(th_c + math.radians(sx * 6.0) * i / 20.0, 1.305 - 0.16 * i / 20.0) for i in range(21)]
+        cep = [M_.govde(a, z, 0.0016) for a, z in cep_az]
+        cep_n = [normal(a, z) for a, z in cep_az]
+        yol_serit(cep, lambda t: cep_n[min(len(cep_n) - 1, int(round(t * (len(cep_n) - 1))))], 0.0075, 0.0010, bant_m, ad="Mont_cep_bant")
+        yol_tekrar(cep, lambda i: cep_n[i], 0.0030, (0.0014, 0.0042, 0.0012), siyah_p, "Mont_cep_dis", kayma=0.0005, alterne=0.0003)
+        for kay in (-1, 1):
+            dudak = []
+            for i, p in enumerate(cep):
+                tg = Vector(cep[min(len(cep) - 1, i + 1)]) - Vector(cep[max(0, i - 1)])
+                yn = tg.cross(Vector(cep_n[i]))
+                yn = yn.normalized() if yn.length > 1e-9 else Vector((1.0, 0.0, 0.0))
+                dudak.append(tuple(Vector(p) + yn * (kay * 0.0062) + Vector(cep_n[i]) * 0.0004))
+            ana_boya(yol_boru(dudak, 0.0026, km, segs=6, ad="Mont_cep_dudak", r_fn=lambda t: 0.35 + 0.65 * math.sin(max(0.0, min(1.0, t)) * math.pi) ** 0.35))
+        cs = Vector(cep[1]) + Vector(cep_n[1]) * 0.0022
+        box((0.0065, 0.0045, 0.0095), surgu, tuple(cs), bevel=0.001)
+        boru((cs[0], cs[1] - 0.003, cs[2] - 0.003), (cs[0] + sx * 0.003, cs[1] - 0.005, cs[2] - 0.024), 0.0024, surgu, bevel=0.001, segs=8)
+    # fermuar: siyah bant (etekten yakaya), karsilikli plastik disler (tek nesne), alt durdurucu, surgu ve sarkan cekecek;
+    # bandin iki yaninda govdeye dikis hatti (altta ANA, bandin ustunde IKINCIL)
     zf0, zf1 = M_.Z0 + 0.006, M_.Z1 - 0.018
-    ag(lambda u, v: M_.govde(math.radians(90.0 - 0.55 + 1.10 * u), zf0 + (zf1 - zf0) * v, 0.0012), 2, 96, koyu, ad="Mont_fermuar_bant")
+    ag(lambda u, v: M_.govde(math.radians(90.0 - 0.55 + 1.10 * u), zf0 + (zf1 - zf0) * v, 0.0012), 2, 96, bant_m, ad="Mont_fermuar_bant")
     hat = [M_.govde(math.pi / 2, zf0 + (zf1 - zf0) * i / 95.0, 0.0012) for i in range(96)]
-    yol_tekrar(hat, lambda i: (0.0, -1.0, 0.0), 0.0032, (0.0017, 0.0050, 0.0014), siyah_p, "Mont_fermuar_dis", kayma=0.0002)
+    yol_tekrar(hat, lambda i: (0.0, -1.0, 0.0), 0.0032, (0.0017, 0.0050, 0.0014), siyah_p, "Mont_fermuar_dis", kayma=0.0002, alterne=0.0005)
+    box((0.010, 0.004, 0.012), siyah_p, M_.govde(math.pi / 2, zf0 + 0.006, 0.0026), bevel=0.001)
+    for sx in (-1, 1):
+        a = math.radians(90.0 + sx * 3.4)
+        for za, zc, boya_fn in ((zf0, zb, ana_boya), (zb, zf1, iki_boya)):
+            boya_fn(yol_boru([M_.govde(a, za + (zc - za) * i / 47.0, 0.0004) for i in range(48)], 0.0009, km, segs=5, ad="Mont_dikis"))
     ck = M_.govde(math.pi / 2, zf1 - 0.012, 0.0036)
-    surgu = metal('#2A2C30', 0.32, 0.3)
     box((0.009, 0.005, 0.013), surgu, ck, bevel=0.001)
-    yol_serit([(ck[0], ck[1] - 0.003, ck[2] - 0.004), (ck[0] + 0.002, ck[1] - 0.008, ck[2] - 0.024), (ck[0] + 0.003, ck[1] - 0.007, ck[2] - 0.044)],
+    torus(0.0042, 0.0009, surgu, (ck[0], ck[1] - 0.0034, ck[2] - 0.0075), axis='Y', seg=16, rseg=6)
+    yol_serit([(ck[0], ck[1] - 0.004, ck[2] - 0.010), (ck[0] + 0.002, ck[1] - 0.008, ck[2] - 0.026), (ck[0] + 0.003, ck[1] - 0.007, ck[2] - 0.044)],
               (0, -1, 0), 0.007, 0.0016, orgu, ad="Mont_cekme")
     box((0.009, 0.004, 0.014), siyah_p, (ck[0] + 0.003, ck[1] - 0.008, ck[2] - 0.050), bevel=0.0015)
     # baski yerleri (arayuz yazar; geometri eklenmez): sol goguste sirket adi, altinda kucuk satir (ANA katmanin isigiyla)
@@ -2038,7 +2186,7 @@ def mont_ciz(mx, my):
     baski_yeri(YAZILAR, 'mont', lambda a, z: M_.govde(math.radians(a), z, 0.0010), A['sol'], A['sag'], A['alt'], A['ust'], 0)
     baski_yeri(YAZILAR, 'mont_alt', lambda a, z: M_.govde(math.radians(a), z, 0.0010), B['sol'], B['sag'], B['alt'], B['ust'], 0)
 
-    # dik yaka (koyu; ici gorunur, onu acik V, hafif cokuk) ve ici
+    # dik yaka (IKINCIL; ici gorunur, onu acik V, hafif cokuk) ve ici
     def yaka(u, v):
         th = math.radians(90.0 + 9.0 + (360.0 - 18.0) * u)
         uc = yumusak(0.10, 0.0, u) + yumusak(0.90, 1.0, u)                      # on uclar: disa ve asagi kivrik
@@ -2051,18 +2199,29 @@ def mont_ciz(mx, my):
         cok = 0.014 * v * v * max(0.0, math.sin(th)) + 0.004 * fbm(u * 6.0, v * 2.0, 0.0, 2, 51) * v
         z = M_.Z1 - 0.014 + (0.062 - 0.018 * uc + 0.005 * fbm(u * 5.0, 0.0, 0.0, 2, 53)) * v - 0.012 * v * max(0.0, math.sin(th))
         return (mx + x + 0.022 * (Mont.HOOK_Z - z), my + y - cok + 0.004, z)
-    ag(yaka, 72, 10, koyu, ad="Mont_yaka", sub=1, kalinlik=0.008)
+    iki_boya(ag(yaka, 72, 10, km, ad="Mont_yaka", sub=1, kalinlik=0.008))
 
+    # yaka ici: koyu polar astar (yakanin ic yuzunun 10.5 mm icinde: 8 mm'lik yaka kalinliginin onunde durur), ensede dokuma
+    # etiket (yazisiz, iki ince cizgi) ve aski ilmegi; yakanin acik V'sinden gorunur
     def astar(u, v):
-        p = yaka(0.30 + 0.40 * u, 0.2 + 0.55 * v)
-        return (p[0] * 0.92 + (mx + 0.022 * (Mont.HOOK_Z - p[2])) * 0.08, p[1] * 0.92 + (my + 0.004) * 0.08, p[2])
-    ag(astar, 24, 4, kumas('#2A2C31', 0.9, 520.0, 0.0), ad="Mont_astar")
+        p = yaka(0.10 + 0.80 * u, 0.05 + 0.88 * v)
+        ex_, ey_ = mx + 0.022 * (Mont.HOOK_Z - p[2]), my + 0.004
+        dx_, dy_ = p[0] - ex_, p[1] - ey_
+        ln = math.hypot(dx_, dy_) or 1.0
+        return (p[0] - dx_ / ln * 0.0105, p[1] - dy_ / ln * 0.0105, p[2])
+    ag(astar, 48, 6, kumas('#2A2C31', 0.9, 520.0, 0.0), ad="Mont_astar")
+    et = astar(0.5, 0.5)
+    box((0.032, 0.0012, 0.020), kumas('#E6E2D8', 0.85, 700.0, 0.0), (et[0], et[1] - 0.0016, et[2]), bevel=0.0)
+    for dz_ in (-0.004, 0.003):
+        box((0.020, 0.0004, 0.0016), duz('#3A3C44', 0.8), (et[0], et[1] - 0.0024, et[2] + dz_), bevel=0.0)
+    yol_serit(egri([(et[0] - 0.013, et[1] - 0.002, et[2] + 0.011), (et[0], et[1] - 0.007, et[2] + 0.021), (et[0] + 0.013, et[1] - 0.002, et[2] + 0.011)], 6),
+              (0, -1, 0), 0.005, 0.0012, bant_m, ad="Mont_ilmek")
     # elbise askisi: omuzlarin icinde plastik kol (yaka acikligindan gorunur), yakadan cikip duvar kancasina takilan tel kanca.
     # Duvar kancasinin cubugu (aski_ciz) x = mx, y -0.06 .. -0.09, ustu z ~1.845: telin halkasi cubugun ustune oturur.
     aski_m = plastik('#1A1B1E', 0.45)
     tel = metal('#B9BDC3', 0.3)
-    yol_boru(egri([(mx - 0.20, my, 1.672), (mx - 0.08, my, 1.722), (mx, my + 0.012, 1.742), (mx + 0.08, my, 1.722), (mx + 0.20, my, 1.672)], 6),
-             0.006, aski_m, segs=8, ad="Aski_kol")
+    yol_boru(egri([(mx - Mont.ASKI_X, my, Mont.ASKI_Z), (mx - 0.08, my, 1.722), (mx, my + 0.012, 1.742), (mx + 0.08, my, 1.722),
+                   (mx + Mont.ASKI_X, my, Mont.ASKI_Z)], 6), 0.006, aski_m, segs=8, ad="Aski_kol")
     Rk, yk = 0.017, -0.078
     zk = 1.848 - Rk
     kanca = [(mx, my + 0.012, 1.742), (mx, my + 0.020, 1.772), (mx + 0.004, yk, 1.800)]
@@ -2409,9 +2568,15 @@ def baski_yeri(liste, kod, yuzey, sol, sag, alt, ust, zemin):
     m = tuple((ps[i] + pg[i] + pa[i] + pu[i]) / 4.0 for i in range(3))
     en = math.sqrt(sum((pg[i] - ps[i]) ** 2 for i in range(3)))
     boy = math.sqrt(sum((pa[i] - pu[i]) ** 2 for i in range(3)))
+    # yerel: ayni uc nokta kokun (ROOT) yerel koordinatinda; kok oynatilinca (mont sallaninca) bolge yeniden hesaplanabilsin
+    # (baski_kare_dortgenleri). ana_menu_garaj.py > yerlestir yalniz 'merkez' / 'sag' / 'alt' dunya noktalarini tasir.
+    ls, lg, la, lu = yuzey(sol, dm), yuzey(sag, dm), yuzey(ym, alt), yuzey(ym, ust)
+    lm = tuple((ls[i] + lg[i] + la[i] + lu[i]) / 4.0 for i in range(3))
     liste.append(dict(kod=kod, zemin=int(zemin), oran=en / max(1e-6, boy), merkez=m,
                       sag=tuple(m[i] + (pg[i] - ps[i]) / 2.0 for i in range(3)),
-                      alt=tuple(m[i] + (pa[i] - pu[i]) / 2.0 for i in range(3))))
+                      alt=tuple(m[i] + (pa[i] - pu[i]) / 2.0 for i in range(3)),
+                      kok=ROOT, yerel=dict(merkez=lm, sag=tuple(lm[i] + (lg[i] - ls[i]) / 2.0 for i in range(3)),
+                                           alt=tuple(lm[i] + (la[i] - lu[i]) / 2.0 for i in range(3)))))
 
 
 def arma_ciz(yuzey, xc, zc, boy, kod):
@@ -3404,6 +3569,12 @@ def temizle():
     KAZANC.clear()
     ARMALAR.clear()
     YAZILAR.clear()
+    try:
+        if _EKRAN.get('resim') is not None:
+            bpy.data.images.remove(_EKRAN['resim'])
+    except Exception:
+        pass
+    _EKRAN.clear()
     if RK.get('ok'):
         try:
             RK['ns']['yazi_temizle']()
@@ -3548,7 +3719,8 @@ def katman_yaz(sahne, alfa, hedef, pay=3):
 # Her kare icin uc dosya: e_<kod>_<k>.png (opak yama, kenarlari yumusak saydam: tabana dikissiz oturur) ve yamada boyanabilir
 # piksel varsa e_<kod>_<k>_ana.png / _ikincil.png (gri tonlu katman; arayuz sirket rengiyle boyar). Arayuzde sira: sahne,
 # katmanlar, yama, yamanin katmanlari: hareket eden parca boyali parcanin onunden gecse de dogru gorunur.
-# tur: 'dizi' (kareler oynar, tabana doner) | 'anahtar' (tikla: yama kalir; tekrar tikla: kalkar. kare > 1 ise kareler
+# tur: 'dizi' (kareler oynar, tabana doner) | 'cark' (dongusel: kare + 1 esit durus tam tur eder, durdugu yerde kalir: pedal) |
+# 'anahtar' (tikla: yama kalir; tekrar tikla: kalkar. kare > 1 ise kareler
 # ileri oynar ve son karede kalir, tekrar tiklayinca geri oynar: dizustu kapagi) | 'saat' (ibresiz kadran yamasi hep durur,
 # ibreleri arayuz cizer).
 # dogrudan: kareler tabanla AYNI kosulda cizilir (toz hacmi acik, tam ornek) ve degisen piksellerde kare dogrudan kullanilir
@@ -3558,8 +3730,12 @@ def katman_yaz(sahne, alfa, hedef, pay=3):
 # 'pedallar' yere paralel kalir), 'zil' = gidondaki zil (POZ 'zil', 'zil_kol'). Bisiklet boyanmadigi icin bu yamalarin _ana /
 # _ikincil katmani yazilmaz (eski dosyalar ve .meta'lari silinir: yama_katman_yaz).
 MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u209: mont yalniz hafifce kipirdar)
+# Pedal 'cark' (u237): aynakolun tam turu PEDAL_DURUS esit durusa bolunur (durus 0 = sahne.png, 1..PEDAL_DURUS-1 = kareler).
+# Arayuz aciyi kendi tutar: tiklayinca hiz verir, surtunmeyle yavaslatir, durdugu durusun karesinde BIRAKIR (tabana donmez);
+# sonraki tiklama o acidan devam eder. Durus sayisi arttikca yavas donus daha akici olur (kare sayisi = PEDAL_DURUS - 1).
+PEDAL_DURUS = 20
 ETKILESIM = [
-    dict(kod='pedal', tur='dizi', kare=9, fps=26, tekrar=3, ses='pedal', pay=14, dogrudan=True),
+    dict(kod='pedal', tur='cark', kare=PEDAL_DURUS - 1, fps=26, tekrar=1, ses='pedal', pay=14, dogrudan=True),
     dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30, dogrudan=True),
     dict(kod='mont', tur='dizi', kare=5, fps=22, tekrar=1, ses='mont', pay=10, dogrudan=True),
     dict(kod='lamba', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=16,
@@ -3572,7 +3748,7 @@ ETKILESIM = [
 def poz(kod, i):
     """Etkilesimin i. karesinin durusu (0 = taban: sahne.png'deki hal)."""
     if kod == 'pedal':
-        a = 2 * math.pi * i / 10.0
+        a = 2 * math.pi * i / float(PEDAL_DURUS)
         POZ['aynakol'].rotation_euler = (0.0, a, 0.0)
         for o, taban in POZ['pedallar']:
             o.rotation_euler = (0.0, taban - a, 0.0)          # pedal yere paralel kalir
@@ -3887,6 +4063,51 @@ def katman_isigi(dizi, alan, cu, cv, ru, rv):
     return [round(float(min(1.0, np.median(parca[:, :, k][opak]))), 4) for k in range(3)]
 
 
+def baski_kare_dortgenleri(kod, kare, liste):
+    """'kod' etkilesiminin 1..kare. karelerinde, etkilesimin oynatilan kokune (POZ[kod]) bagli baski bolgelerinin (liste: YAZILAR)
+    resimdeki dortgenleri: [{kod, kare: [{cx, cy, ux, uy, vx, vy} x kare]}] (alanlar baski_kayitlari ile ayni anlamda). Mont
+    sallanirken gogsundeki sirket adi ve altindaki satir kareyle birlikte yer degistirsin diye (arayuz kare degistikce yazinin
+    dortgenini bundan alir). Kok oynatilamiyorsa ya da ona bagli bolge yoksa bos liste. Sonunda taban durusa doner."""
+    kok = POZ.get(kod)
+    out = []
+    if kok is None or not hasattr(kok, 'rotation_euler'):
+        return out
+
+    def bagli(o):
+        while o is not None:
+            if o == kok:
+                return True
+            o = o.parent
+        return False
+    try:
+        for a in liste:
+            y = a.get('yerel')
+            if not y or not bagli(a.get('kok')):
+                continue
+            kareler = []
+            for i in range(1, int(kare) + 1):
+                poz(kod, i)
+                R, t = _dunya(a['kok'])
+
+                def dn(p):
+                    return tuple(t[j] + R[j][0] * p[0] + R[j][1] * p[1] + R[j][2] * p[2] for j in range(3))
+                cu, cv = resimde(*dn(y['merkez']))
+                su, sv = resimde(*dn(y['sag']))
+                au, av = resimde(*dn(y['alt']))
+                kareler.append({"cx": round(cu, 5), "cy": round(cv, 5), "ux": round(su - cu, 5), "uy": round(sv - cv, 5),
+                                "vx": round(au - cu, 5), "vy": round(av - cv, 5)})
+            out.append({"kod": a['kod'], "kare": kareler})
+    except Exception:
+        log("HATA baski kare dortgenleri", kod, "\n" + traceback.format_exc())
+        out = []
+    finally:
+        try:
+            poz(kod, 0)
+        except Exception:
+            pass
+    return out
+
+
 def baski_kayitlari(liste, px_x, px_y, katman_yolu, alanlar, eski=None, yazi=False):
     """ARMALAR / YAZILAR (dunya noktalari) -> yerlesim kayitlari: cx, cy merkez; ux, uy merkezden sag kenar ortasina; vx, vy
     merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore); r, g, b baskinin altindaki kumasin isigi (zemin katmaninin
@@ -3936,14 +4157,17 @@ def baski_kayitlari(liste, px_x, px_y, katman_yolu, alanlar, eski=None, yazi=Fal
     return out
 
 
-YERLESIM_SURUM = 4
+YERLESIM_SURUM = 5
 YERLESIM_ACIKLAMA = (
     "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. "
     "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. "
     "katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). "
     "hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). "
     "etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) "
-    "yeri; tur dizi | anahtar | saat; saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). toz: gunes huzmesi alani. "
+    "yeri; tur dizi | cark (dongusel: kare + 1 esit durus tam tur, durdugu karede kalir: pedal) | anahtar | saat; saat icin cx, cy "
+    "merkez ve r yaricap (resim genisliginin orani). etkilesimler > yazilar: o etkilesimin kareleriyle birlikte yer degistiren "
+    "baskilar (mont: gogusteki ad ve alt satir): kod + kare dizisi (her kare icin cx, cy, ux, uy, vx, vy; yazilar ile ayni anlam). "
+    "toz: gunes huzmesi alani. "
     "armalar: basili armalar (canta on / yan); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy "
     "merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin "
     "isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler "
@@ -3975,7 +4199,8 @@ def yerlesim_yaz(px_x, px_y, katmanlar, alanlar=(), sahne=None):
         e = {"kod": d['kod'], "tur": d['tur'], "kare": int(d['kare']), "fps": float(d['fps']), "tekrar": int(d['tekrar']), "ses": d['ses'],
              "x0": round(d['sicak'][0], 5), "y0": round(d['sicak'][1], 5), "x1": round(d['sicak'][2], 5), "y1": round(d['sicak'][3], 5),
              "kx0": round(x0 / float(px_x), 5), "ky0": round(y0 / float(px_y), 5), "kx1": round(x1 / float(px_x), 5), "ky1": round(y1 / float(px_y), 5),
-             "ana": bool(d.get('ana')), "ikincil": bool(d.get('ikincil')), "cx": 0.0, "cy": 0.0, "r": 0.0}
+             "ana": bool(d.get('ana')), "ikincil": bool(d.get('ikincil')), "cx": 0.0, "cy": 0.0, "r": 0.0,
+             "yazilar": baski_kare_dortgenleri(d['kod'], d['kare'], YAZILAR) if d['tur'] == 'dizi' else []}
         if d['tur'] == 'saat':
             cu, cv = resimde(SAAT_X, SAAT_YUZ_Y, SAAT_Z)
             e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(SAAT_R / (TW * (SAAT_YUZ_Y - KAM_Y)), 5)

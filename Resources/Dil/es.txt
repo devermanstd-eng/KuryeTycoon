@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Sonido
 Ekran	Pantalla
 Ekran modu	Modo de pantalla
+Klavye	Teclado
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Haz clic en la tecla de una acción y luego pulsa la nueva tecla. Si la tecla ya se usa en otra acción, las dos se intercambian. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 y F10 no se pueden asignar. Las teclas se guardan en este ordenador y valen para todas las partidas.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Pulsa la nueva tecla para «{0}»… (Esc: cancelar)
+{0} tuşu atanamaz.	La tecla {0} no se puede asignar.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Esa tecla era de «{2}», que ahora es {3}.
+Bütün tuşlar varsayılana döndü.	Todas las teclas han vuelto a los valores predeterminados.
+Değiştirmek için tuşa tıkla.	Haz clic en una tecla para cambiarla.
+Varsayılan tuşlara dön	Restablecer teclas predeterminadas
+Sabit tuşlar ve fare	Teclas fijas y ratón
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menú / atrás · F10: modo foto (oculta la interfaz) · F9: informe de depuración · Tab: cambiar de vista dentro de un edificio
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Ratón: arrastrar con el izquierdo = mover el mapa · arrastrar con el derecho = girar · rueda = acercar / alejar · clic = seleccionar
+Duraklat / devam et	Pausar / reanudar
+Kamerayı sola kaydır	Mover cámara a la izquierda
+Kamerayı sağa kaydır	Mover cámara a la derecha
+Kamerayı yukarı kaydır	Mover cámara arriba
+Kamerayı aşağı kaydır	Mover cámara abajo
+Yakınlaş	Acercar
+Uzaklaş	Alejar
+Haritayı sola döndür	Girar mapa a la izquierda
+Haritayı sağa döndür	Girar mapa a la derecha
+Kuzeye çevir	Orientar al norte
+Düz harita görünümü	Vista de mapa plana
+Bütün haritayı göster	Mostrar todo el mapa
+Harita katmanını değiştir	Cambiar capa del mapa
+Oyun hızı {0}×	Velocidad del juego {0}×
+Zaman	Tiempo
+Kamera	Cámara
+Boşluk	Espacio
 Çözünürlük (şu an {0} × {1})	Resolución (actual: {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	En el editor de Unity el modo de pantalla y la resolución no cambian; se aplican en la versión compilada del juego.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Estilo de interfaz (v2 Alegre: paneles claros, iconos 3D · Clásico: oscuro)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Declaración de impuestos
 Banka	Banco
 Faturalar {0}	Facturas {0}
 Kurye sözleşmeleri	Contratos de repartidores
+Yakıt	Combustible
+Pompa {0}	Surtidor {0}
+Kurşunsuz 95	Sin plomo 95
+Teşekkürler!	¡Gracias!
+Teslimat fişi	Albarán de entrega
+Sipariş no	N.º de pedido
+Kira makbuzu	Recibo de alquiler
+Garaj kirası	Alquiler del garaje
 Yeni rozet açılabilir	Nueva insignia disponible
 Fatura ödendi	Factura pagada
 Tecrübe puanı kazandın	Has ganado puntos de experiencia

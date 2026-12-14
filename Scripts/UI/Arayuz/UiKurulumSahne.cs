@@ -118,7 +118,7 @@ namespace KuryeTycoon
     /// <summary>
     /// Yeni oyun ("Kurye Şirketini Kur") ekranının 3D sahneli görünümü. Blender'da önceden render edilmiş garaj ofisi
     /// (sahne.png) bütün ekranı kaplar ("cover"); form sağda koyu cam + pirinç kenarlı panellerde, sol yarı sahneye kalır.
-    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (montun gövdesi, çanta, tabela; bisiklet sabit turuncu) ayrı saydam katmanlarda (gri tonlu ışık);
+    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (montun gövdesi ana, omuzları / kolları / yakası ikincil; çanta, tabela; bisiklet sabit turuncu) ayrı saydam katmanlarda (gri tonlu ışık);
     /// katman sahnenin üstüne birebir oturur ve -unity-background-image-tint-color ile ana / ikincil renge boyanır. Tabelaya
     /// şirketin arması (UiArma: zemin + desen + simge / harf) ve adı yazılır (arka duvar kameraya dik: tabela resimde düz bir
     /// dikdörtgen). Teslimat çantasının basılı armalarına (ikincil renk) armanın simgesi (ya da harf) yazılır; arma
@@ -144,6 +144,7 @@ namespace KuryeTycoon
         /// <summary>Sahneye en son yazılan arma (simge, desen, renkler, ad): değişince tabela logosu ve basılı armalar yeniden boyanır.</summary>
         ArmaVeri ksSonArma;
         float ksTabelaG, ksTabelaY;   // tabelanın ekrandaki boyu (panel px)
+        float ksTuvalG, ksTuvalY;     // tuvalin (sahne resminin) ekrandaki boyu (panel px): baskılar kare değişince yeniden oturtulur
 
         /// <summary>Basılı armaya yazılan simge / harf: dış (döndür) > orta (ölçekle) > iç (döndür) > simge (UiArma.KurSimge).</summary>
         class KsArmaEl { public KsArma a; public VisualElement dis, orta, ic, simge; }
@@ -152,7 +153,12 @@ namespace KuryeTycoon
         /// Kumaşa basılı şirket adı: dış (döndür) > orta (ölçekle) > iç (döndür) > yazı. kutuG, kutuY: yerel kutunun boyu (px;
         /// bölgenin metre oranında), gorunur: bölge kameraya okunacak kadar dönük (KsYaziYerles). Ana menü garajı da kullanır.
         /// </summary>
-        class KsYaziEl { public KsYazi a; public VisualElement dis, orta, ic; public Label yazi; public float kutuG, kutuY; public bool gorunur; }
+        class KsYaziEl
+        {
+            public KsYazi a; public VisualElement dis, orta, ic; public Label yazi; public float kutuG, kutuY; public bool gorunur;
+            /// <summary>Etkileşim karesindeki dörtgen (mont sallanırken; UiKurulumEtkilesim.cs > KeYaziKare); null: taban yeri (a).</summary>
+            public KsDortgen kare;
+        }
         readonly List<KsYaziEl> ksYazilar = new List<KsYaziEl>();
         /// <summary>Montta şirket adının altındaki küçük sabit satır (yerlesim.json > yazilar > "mont_alt"; metni ve rengi ana menüdekiyle ortak).</summary>
         readonly List<KsYaziEl> ksAltYazilar = new List<KsYaziEl>();
@@ -294,6 +300,8 @@ namespace KuryeTycoon
             ksTuval.style.top = -(dy - r.height) * ksYer.hizaY;
             ksTuval.style.width = dg;
             ksTuval.style.height = dy;
+            ksTuvalG = dg;
+            ksTuvalY = dy;
             ksTabelaG = (ksYer.tabela.x1 - ksYer.tabela.x0) * dg;
             ksTabelaY = (ksYer.tabela.y1 - ksYer.tabela.y0) * dy;
             KsTabelaBoy();
@@ -374,20 +382,29 @@ namespace KuryeTycoon
         /// </summary>
         static void KsYaziYerles(List<KsYaziEl> yazilar, float dg, float dy, string ad)
         {
-            if (dg < 1f || dy < 1f) return;
-            foreach (var k in yazilar)
-            {
-                var a = k.a;
-                float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
-                float en = Mathf.Sqrt(ux * ux + uy * uy), boy = Mathf.Sqrt(vx * vx + vy * vy);
-                k.kutuY = boy;
-                k.kutuG = boy * a.oran;
-                k.gorunur = boy >= 4f && en >= k.kutuG * KsYaziEnAzDonukluk;
-                k.dis.style.display = k.gorunur ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!k.gorunur) continue;
-                KsEgikYerles(k.dis, k.orta, k.ic, a.cx * dg, a.cy * dy, k.kutuG, k.kutuY, ux, uy, vx, vy);
-                KsYaziBoy(k, ad);
-            }
+            foreach (var k in yazilar) KsYaziTekYerles(k, dg, dy, ad);
+        }
+
+        /// <summary>
+        /// Tek bir baskıyı dörtgenine oturtur (KsYaziYerles'in gövdesi). Dörtgen: etkileşim karesi veriliyse (k.kare; mont
+        /// sallanırken) o, yoksa yerleşimdeki taban yeri (k.a). Oran ve ışık hep tabandan.
+        /// </summary>
+        static void KsYaziTekYerles(KsYaziEl k, float dg, float dy, string ad)
+        {
+            if (k == null || dg < 1f || dy < 1f) return;
+            var a = k.a;
+            var q = k.kare;
+            float cx = q != null ? q.cx : a.cx, cy = q != null ? q.cy : a.cy;
+            float ux = 2f * (q != null ? q.ux : a.ux) * dg, uy = 2f * (q != null ? q.uy : a.uy) * dy;
+            float vx = 2f * (q != null ? q.vx : a.vx) * dg, vy = 2f * (q != null ? q.vy : a.vy) * dy;
+            float en = Mathf.Sqrt(ux * ux + uy * uy), boy = Mathf.Sqrt(vx * vx + vy * vy);
+            k.kutuY = boy;
+            k.kutuG = boy * a.oran;
+            k.gorunur = boy >= 4f && en >= k.kutuG * KsYaziEnAzDonukluk;
+            k.dis.style.display = k.gorunur ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!k.gorunur) return;
+            KsEgikYerles(k.dis, k.orta, k.ic, cx * dg, cy * dy, k.kutuG, k.kutuY, ux, uy, vx, vy);
+            KsYaziBoy(k, ad);
         }
 
         /// <summary>Adı kutuya tek satır sığdıran yazı boyu: en çok kutunun boyunun 0,72'si; uzun ad küçülür (harf enleri AmgHarfEni).</summary>
@@ -529,6 +546,7 @@ namespace KuryeTycoon
             ksAltYazilar.Clear();
             ksDoku = null;
             ksYer = null;
+            ksTuvalG = ksTuvalY = 0f;
             ksSonAd = null;
             ksBoyandi = false;
             KeSifirla();

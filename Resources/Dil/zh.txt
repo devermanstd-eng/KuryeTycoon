@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	声音
 Ekran	显示
 Ekran modu	显示模式
+Klavye	键盘
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	点击某个操作的按键，然后按下新的按键。如果该按键已被其他操作使用，两者会互换。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9 和 F10 无法分配。按键设置保存在这台电脑上，对所有存档生效。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	请按下“{0}”的新按键…（Esc：取消）
+{0} tuşu atanamaz.	{0} 键无法分配。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。该按键原属于“{2}”，它现在改为 {3}。
+Bütün tuşlar varsayılana döndü.	所有按键已恢复默认。
+Değiştirmek için tuşa tıkla.	点击按键即可更改。
+Varsayılan tuşlara dön	恢复默认按键
+Sabit tuşlar ve fare	固定按键与鼠标
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：菜单／返回 · F10：拍照模式（隐藏界面） · F9：调试报告 · Tab：在建筑内切换视角
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	鼠标：左键拖动＝移动地图 · 右键拖动＝旋转 · 滚轮＝放大／缩小 · 点击＝选择
+Duraklat / devam et	暂停／继续
+Kamerayı sola kaydır	镜头左移
+Kamerayı sağa kaydır	镜头右移
+Kamerayı yukarı kaydır	镜头上移
+Kamerayı aşağı kaydır	镜头下移
+Yakınlaş	放大
+Uzaklaş	缩小
+Haritayı sola döndür	地图左转
+Haritayı sağa döndür	地图右转
+Kuzeye çevir	朝向正北
+Düz harita görünümü	平面地图视图
+Bütün haritayı göster	显示整张地图
+Harita katmanını değiştir	切换地图图层
+Oyun hızı {0}×	游戏速度 {0}×
+Zaman	时间
+Kamera	镜头
+Boşluk	空格
 Çözünürlük (şu an {0} × {1})	分辨率（当前 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	在 Unity 编辑器中无法更改显示模式和分辨率；它们在构建后的游戏中生效。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	界面风格（v2 欢快：浅色面板、3D 图标 · 经典：深色）
@@ -6839,6 +6868,14 @@ Vergi beyanı	报税
 Banka	银行
 Faturalar {0}	账单 {0}
 Kurye sözleşmeleri	骑手合同
+Yakıt	燃油
+Pompa {0}	{0}号加油机
+Kurşunsuz 95	95号无铅汽油
+Teşekkürler!	谢谢惠顾！
+Teslimat fişi	配送单
+Sipariş no	订单号
+Kira makbuzu	租金收据
+Garaj kirası	车库租金
 Yeni rozet açılabilir	可解锁新徽章
 Fatura ödendi	账单已支付
 Tecrübe puanı kazandın	获得了经验点

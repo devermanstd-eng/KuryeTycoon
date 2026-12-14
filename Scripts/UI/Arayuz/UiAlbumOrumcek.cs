@@ -13,23 +13,46 @@ namespace KuryeTycoon
     ///    biraz farklı (simetrik değil). Diz, kalça ile uç arasına iki kemikli ters kinematikle oturtulur: uç oynayınca bacak
     ///    doğal bükülür.
     ///  • İp: ince, yarı saydam; üstünde yavaşça yanıp sönen birkaç kısa parlak parça (ışığı yakalayan ipek).
-    ///  • Hareket: baş aşağı, duraklaya duraklaya iner (arka bacaklarından biri ipi salar); dipte bacaklarını toplayıp asılı
-    ///    kalır, ara sıra bir bacağını oynatır; sonra olduğu yerde dönüp baş yukarı, ön bacaklarıyla ipi sırayla tutarak
-    ///    tırmanır (yolda bir iki kez durur). İpin ucunda sarkaç gibi hafifçe sallanır (ip uzadıkça yavaşlar); durup kalkınca
-    ///    salınım biraz artar, sonra söner.
+    ///  • Hareket: borunun ARKASINDAN çıkar (kırpan kutunun üst kenarı borunun altı: saydamlıkla belirmez), baş aşağı,
+    ///    duraklaya duraklaya iner (arka bacaklarından biri ipi salar); dipte bacaklarını toplayıp asılı kalır, ara sıra bir
+    ///    bacağını oynatır; sonra olduğu yerde dönüp baş yukarı, ön bacaklarıyla ipi sırayla tutarak tırmanır (yolda bir iki kez
+    ///    durur) ve yine borunun arkasına girer.
+    ///  • Sallanma gerçek bir sarkaç: açı ve açısal hız her karede hesaplanır (ipin boyuna göre periyot: 34 cm ipte ~1,2 sn,
+    ///    kısa ipte daha hızlı; ip uzarken salınım küçülür). Durup kalkması ve bacak oynatması ipi dürter (hız değişir, açı
+    ///    sürekli kalır: eskiden genlik bir anda büyüdüğü için gövde sıçrıyor / titriyordu), sonra söner; çok hafif hava akımı.
+    ///  • Duvara düşen soluk gölgesi (ışık sağdan: gölge solda ve biraz aşağıda), ışık kapalıyken yok.
+    /// İnerken / çıkarken her karede çizilir (akıcı). Boyu ~2 cm (boru 2,2 cm: eskisi boruya göre iriydi).
     /// Seyrek (35–80 sn'de bir; ekran açıldıktan 12–26 sn sonra ilki). Grafik kalitesi Düşük'ken kurulmaz.
     /// </summary>
     public partial class GameUI
     {
         /// <summary>Örümceğin indiği ip boyu (m), gövde uzunluğu (m), iniş ve tırmanış hızı (ip boyu / sn).</summary>
-        const float OdcOrumcekInis = 0.34f, OdcOrumcekBoy = 0.026f, OdcOrumcekInisHiz = 0.17f, OdcOrumcekCikisHiz = 0.115f;
+        const float OdcOrumcekInis = 0.34f, OdcOrumcekBoy = 0.021f, OdcOrumcekInisHiz = 0.17f, OdcOrumcekCikisHiz = 0.115f;
+        /// <summary>Borunun arkasında tamamen gizlenmesi için ipin bağlandığı noktanın borunun altından yukarıda kalacağı uzaklık (gövde boyu).</summary>
+        const float OdcOrumcekGizliBoy = 2.7f;
         const int OdcOrumcekAdimSayisi = 6;
 
         OdcOrumcekCizim odcOrumcek;
+        VisualElement odcOrumcekKirp;
         readonly float[] odcOrHedef = new float[OdcOrumcekAdimSayisi], odcOrBekle = new float[OdcOrumcekAdimSayisi];
         int odcOrAdim = OdcOrumcekAdimSayisi, odcOrSegBacak;
         float odcOrumcekSonraki, odcOrSon, odcOrDerinlik, odcOrHiz, odcOrBekleBitis, odcOrBekleSure;
-        float odcOrFaz, odcOrSalFaz, odcOrSalGenlik, odcOrDonus, odcOrKivrim, odcOrSegBas = -99f, odcOrSegSonraki;
+        float odcOrFaz, odcOrAci, odcOrAciHiz, odcOrDonus, odcOrKivrim, odcOrSegBas = -99f, odcOrSegSonraki;
+
+        /// <summary>Gizli (borunun arkasında) dururkenki derinlik: eksi (ip boyu cinsinden).</summary>
+        float OdcOrumcekGizli()
+        {
+            if (odcOrumcek == null || odcYer == null) return -0.2f;
+            float pm = odcYer.orumcek.m * odcDg;
+            return -Mathf.Min(0.6f, OdcOrumcekGizliBoy * odcOrumcek.boy / Mathf.Max(1f, OdcOrumcekInis * pm));
+        }
+
+        /// <summary>İpi dürter: salınımın tepe açısı yaklaşık 'tepe' radyan olacak kadar açısal hız ekler (rastgele yöne).</summary>
+        void OdcOrumcekDurt(float tepe)
+        {
+            float ip = Mathf.Max(0.035f, OdcOrumcekInis * Mathf.Max(0f, odcOrDerinlik));
+            odcOrAciHiz += (odRastgele.Next(2) == 0 ? -1f : 1f) * tepe * Mathf.Sqrt(9.81f / ip);
+        }
 
         /// <summary>Yeni bir iniş: duraklarıyla birlikte yolun programı (derinlik 0 = boru, 1 = ipin en uzun hali).</summary>
         void OdcOrumcekBaslat(float simdi)
@@ -40,26 +63,26 @@ namespace KuryeTycoon
             odcOrHedef[2] = 1f; odcOrBekle[2] = 2.8f + 1.6f * R();                     // dipte uzun uzun asılı kalır
             odcOrHedef[3] = 0.84f + 0.08f * R(); odcOrBekle[3] = 0.8f + 0.9f * R();    // biraz çıkar, yine durur
             odcOrHedef[4] = 0.42f + 0.16f * R(); odcOrBekle[4] = 0.5f + 0.7f * R();
-            odcOrHedef[5] = 0f; odcOrBekle[5] = 0f;                                    // boruya döner
+            odcOrHedef[5] = OdcOrumcekGizli(); odcOrBekle[5] = 0f;                     // borunun arkasına döner
             odcOrAdim = 0;
-            odcOrDerinlik = 0f;
+            odcOrDerinlik = odcOrHedef[5];                                             // borunun arkasından başlar
             odcOrHiz = 0f;
             odcOrBekleBitis = simdi;
             odcOrBekleSure = 0f;
             odcOrFaz = R() * 6.28f;
-            odcOrSalFaz = R() * 6.28f;
-            odcOrSalGenlik = 0.02f;
+            odcOrAci = 0f;
+            odcOrAciHiz = 0f;
             odcOrDonus = 0f;
-            odcOrKivrim = 0.2f;
+            odcOrKivrim = 0.8f;                                                        // toplanmış çıkar, inerken açılır
             odcOrSegBas = -99f;
             odcOrSegSonraki = simdi + 1f;
             odcOrSon = simdi;
         }
 
-        /// <summary>Her adımda (~33 ms): örümceğin programını ilerletir, duruşunu çizime yazar. Bitince gizler.</summary>
+        /// <summary>İnerken / çıkarken her kare, beklerken seyrek adımda: programı ilerletir, duruşunu çizime yazar. Bitince gizler.</summary>
         void OdcOrumcekYaz(float simdi, float karanlik)
         {
-            if (odcOrumcek == null || odcYer == null) return;
+            if (odcOrumcek == null || odcYer == null || odcDg < 2f) return;
             if (simdi >= odcOrumcekSonraki)
             {
                 odcOrumcekSonraki = simdi + 35f + (float)odRastgele.NextDouble() * 45f;
@@ -79,8 +102,9 @@ namespace KuryeTycoon
             bool yukari = hedef < odcOrDerinlik - 0.0005f;
             float azami = yukari ? OdcOrumcekCikisHiz : OdcOrumcekInisHiz;
             float uzaklik = Mathf.Abs(hedef - odcOrDerinlik);
-            float istenen = bekliyor ? 0f : azami * Mathf.Clamp(uzaklik / 0.07f, 0.22f, 1f);   // hedefe yaklaşırken yavaşlar
+            float istenen = bekliyor ? 0f : azami * Mathf.Clamp(uzaklik / 0.07f, 0.10f, 1f);   // hedefe yaklaşırken yavaşlar
             odcOrHiz = Mathf.MoveTowards(odcOrHiz, istenen, dt * (bekliyor ? 1.2f : 0.45f));
+            float oncekiDerinlik = odcOrDerinlik;
             if (!bekliyor)
             {
                 odcOrDerinlik = Mathf.MoveTowards(odcOrDerinlik, hedef, odcOrHiz * dt);
@@ -91,7 +115,7 @@ namespace KuryeTycoon
                     odcOrBekleBitis = simdi + odcOrBekleSure;
                     odcOrAdim++;
                     odcOrHiz = 0f;
-                    odcOrSalGenlik = Mathf.Min(0.075f, odcOrSalGenlik + 0.028f);   // durunca ip biraz sallanır
+                    OdcOrumcekDurt(0.022f);   // durunca ip biraz sallanır (hız dürtüsü: açı sıçramaz)
                     odcOrSegSonraki = simdi + 0.35f + 0.5f * (float)odRastgele.NextDouble();
                     if (odcOrAdim >= OdcOrumcekAdimSayisi)
                     {
@@ -119,17 +143,28 @@ namespace KuryeTycoon
                 odcOrSegBas = simdi;
                 odcOrSegBacak = odRastgele.Next(8);
                 odcOrSegSonraki = simdi + 0.45f + 1.3f * (float)odRastgele.NextDouble();
-                odcOrSalGenlik = Mathf.Min(0.075f, odcOrSalGenlik + 0.006f);
+                OdcOrumcekDurt(0.005f);
             }
             float seg = Mathf.Sin(Mathf.PI * Mathf.Clamp01((simdi - odcOrSegBas) / 0.34f));
 
-            // sarkaç: ip uzadıkça yavaş sallanır; genlik zamanla söner (hiç durmaz: hava akımı)
+            // sarkaç (açı radyan): θ'' = −(g / L)·θ − (2·L' / L + sönüm)·θ' + hava. L ipin boyu (m), L' uzama hızı: ip uzarken
+            // salınım küçülür (açısal momentum), kısalırken büyümesi sınırlı tutulur. Hava: dengeyi çok yavaş gezdiren zayıf kuvvet.
             var n = odcYer.orumcek;
             float pm = n.m * odcDg;
-            float ipMetre = Mathf.Max(0.05f, OdcOrumcekInis * odcOrDerinlik);
-            odcOrSalFaz += dt * Mathf.Min(11f, Mathf.Sqrt(9.81f / ipMetre));
-            odcOrSalGenlik = Mathf.Max(0.012f, odcOrSalGenlik - dt * 0.011f);
-            float aci = (odcOrSalGenlik * Mathf.Sin(odcOrSalFaz) + 0.006f * Mathf.Sin(simdi * 0.63f + 1.3f)) * Mathf.Clamp01(odcOrDerinlik * 6f);
+            float ipMetre = Mathf.Max(0.035f, OdcOrumcekInis * Mathf.Max(0f, odcOrDerinlik));
+            float ipHiz = dt > 1e-5f ? OdcOrumcekInis * (odcOrDerinlik - oncekiDerinlik) / dt : 0f;
+            float w2 = 9.81f / ipMetre;
+            float surtunme = Mathf.Max(-0.5f, 2f * ipHiz / ipMetre) + 0.55f;
+            float havaDenge = 0.011f * (Mathf.PerlinNoise(simdi * 0.45f, 3.7f) - 0.5f) * 2f;
+            int altAdim = Mathf.Clamp(Mathf.CeilToInt(dt / 0.008f), 1, 13);
+            float h = dt / altAdim;
+            for (int i = 0; i < altAdim; i++)
+            {
+                odcOrAciHiz += (-w2 * (odcOrAci - havaDenge) - surtunme * odcOrAciHiz) * h;
+                odcOrAci += odcOrAciHiz * h;
+            }
+            odcOrAci = Mathf.Clamp(odcOrAci, -0.10f, 0.10f);
+            float aci = odcOrAci * Mathf.Clamp01(odcOrDerinlik * 6f);   // borunun dibinde ip yok: sallanmaz
 
             var c = odcOrumcek;
             c.ip = OdcOrumcekInis * pm * odcOrDerinlik;
@@ -143,7 +178,7 @@ namespace KuryeTycoon
             c.isik = 1f - karanlik;
             c.zaman = simdi;
             c.MarkDirtyRepaint();
-            ScOpak(c, Mathf.Clamp01(odcOrDerinlik * 28f));   // borunun arkasından çıkar / oraya girer
+            ScOpak(c, 1f);   // borunun arkasından çıkar / oraya girer: kırpan kutu gizler (saydamlık yok)
         }
 
         /// <summary>Örümceğin tuvaldeki yeri ve boyu (OdcOlcekle'den): öğe tutunma noktasının altında, ipin en uzun haline göre.</summary>
@@ -151,13 +186,22 @@ namespace KuryeTycoon
         {
             if (odcOrumcek == null || odcYer == null) return;
             float pm = odcYer.orumcek.m * dg;
-            float govde = Mathf.Clamp(OdcOrumcekBoy * pm, 6.5f, 16f);
-            float en = govde * 9f + OdcOrumcekInis * pm * 0.2f, boy = OdcOrumcekInis * pm + govde * 4f;
+            float govde = Mathf.Clamp(OdcOrumcekBoy * pm, 6f, 15f);
+            float en = govde * 9f + OdcOrumcekInis * pm * 0.25f, boy = OdcOrumcekInis * pm + govde * 4f;
             odcOrumcek.boy = govde;
-            odcOrumcek.style.left = odcYer.orumcek.x * dg - en * 0.5f;
-            odcOrumcek.style.top = odcYer.orumcek.y * dy;
-            odcOrumcek.style.width = en;
-            odcOrumcek.style.height = boy;
+            // kırpan kutu: üst kenarı tutunma noktası (borunun altı); çizim onun içinde, aynı boyda
+            var kutu = odcOrumcekKirp ?? (VisualElement)odcOrumcek;
+            kutu.style.left = Mathf.Round(odcYer.orumcek.x * dg - en * 0.5f);
+            kutu.style.top = Mathf.Round(odcYer.orumcek.y * dy);
+            kutu.style.width = en;
+            kutu.style.height = boy;
+            if (odcOrumcekKirp != null)
+            {
+                odcOrumcek.style.left = 0f;
+                odcOrumcek.style.top = 0f;
+                odcOrumcek.style.width = en;
+                odcOrumcek.style.height = boy;
+            }
         }
 
         /// <summary>
@@ -276,6 +320,16 @@ namespace KuryeTycoon
                         float u0 = Mathf.Max(0f, yer * ip - yari), u1 = Mathf.Min(ip, yer * ip + yari);
                         Cizgi(p, o + yon * u0, o + yon * u1, 1f, new Color(IpParlak.r, IpParlak.g, IpParlak.b, a));
                     }
+                }
+
+                // duvardaki gölge (örümcek duvardan ~3 cm önde; ışık sağdan ve yukarıdan): gövdenin soluk, kaymış kopyası
+                if (isik > 0.05f)
+                {
+                    Vector2 kay = new Vector2(-0.62f * L, 0.34f * L);
+                    Color gr = new Color(0f, 0f, 0f, 0.11f * isik);
+                    Elips(p, Y(new Vector2(0f, -0.30f)) + kay, yan * (0.36f * L), ileri * (0.47f * L), gr);
+                    Elips(p, Y(new Vector2(0f, 0.27f)) + kay, yan * (0.26f * L), ileri * (0.31f * L), gr);
+                    Elips(p, Y(new Vector2(0f, 0f)) + kay, yan * (0.85f * L), ileri * (0.95f * L), new Color(0f, 0f, 0f, 0.035f * isik));
                 }
 
                 // bacaklar (gövdenin altında kalsın diye önce)

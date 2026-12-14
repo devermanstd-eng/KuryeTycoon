@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Audio
 Ekran	Schermo
 Ekran modu	Modalità schermo
+Klavye	Tastiera
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Clicca sul tasto di un'azione, poi premi il nuovo tasto. Se il tasto è già usato da un'altra azione, i due si scambiano. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Invio, Tab, F9 e F10 non si possono assegnare. I tasti restano salvati su questo computer e valgono per tutti i salvataggi.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Premi il nuovo tasto per «{0}»… (Esc: annulla)
+{0} tuşu atanamaz.	Il tasto {0} non si può assegnare.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Quel tasto era di «{2}», che ora è {3}.
+Bütün tuşlar varsayılana döndü.	Tutti i tasti sono tornati ai valori predefiniti.
+Değiştirmek için tuşa tıkla.	Clicca su un tasto per cambiarlo.
+Varsayılan tuşlara dön	Ripristina tasti predefiniti
+Sabit tuşlar ve fare	Tasti fissi e mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / indietro · F10: modalità foto (nasconde l'interfaccia) · F9: rapporto di debug · Tab: cambia vista dentro un edificio
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: trascina col sinistro = sposta la mappa · trascina col destro = ruota · rotellina = zoom · clic = seleziona
+Duraklat / devam et	Pausa / riprendi
+Kamerayı sola kaydır	Sposta visuale a sinistra
+Kamerayı sağa kaydır	Sposta visuale a destra
+Kamerayı yukarı kaydır	Sposta visuale in alto
+Kamerayı aşağı kaydır	Sposta visuale in basso
+Yakınlaş	Avvicina
+Uzaklaş	Allontana
+Haritayı sola döndür	Ruota mappa a sinistra
+Haritayı sağa döndür	Ruota mappa a destra
+Kuzeye çevir	Orienta a nord
+Düz harita görünümü	Vista mappa piatta
+Bütün haritayı göster	Mostra tutta la mappa
+Harita katmanını değiştir	Cambia livello mappa
+Oyun hızı {0}×	Velocità di gioco {0}×
+Zaman	Tempo
+Kamera	Visuale
+Boşluk	Spazio
 Çözünürlük (şu an {0} × {1})	Risoluzione (attuale {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Nell'Editor di Unity modalità schermo e risoluzione non cambiano; si applicano nel gioco compilato.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Stile interfaccia (v2 Allegro: pannelli chiari, icone 3D · Classico: scuro)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Dichiarazione dei redditi
 Banka	Banca
 Faturalar {0}	Fatture {0}
 Kurye sözleşmeleri	Contratti dei rider
+Yakıt	Carburante
+Pompa {0}	Pompa {0}
+Kurşunsuz 95	Senza piombo 95
+Teşekkürler!	Grazie!
+Teslimat fişi	Bolla di consegna
+Sipariş no	N. ordine
+Kira makbuzu	Ricevuta d'affitto
+Garaj kirası	Affitto del garage
 Yeni rozet açılabilir	Nuovo distintivo sbloccabile
 Fatura ödendi	Fattura pagata
 Tecrübe puanı kazandın	Hai guadagnato punti esperienza

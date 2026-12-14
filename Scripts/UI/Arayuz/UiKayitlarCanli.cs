@@ -23,7 +23,8 @@ namespace KuryeTycoon
     {
         /// <summary>Çalışma lambasının abajurunun ağzı ve ışığın duvarda baktığı nokta.</summary>
         public ScNokta lamba, lambaHedef;
-        /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının sağ alt köşesi.</summary>
+        /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının kıvrılan sağ alt köşesi
+        /// (x1 / y1 = px / py kâğıdın köşesi; x0 / y0 kıvrımın en çok uzandığı yer).</summary>
         public ScKesit[] anahtarlar;
         public ScKesit takvim;
         public KycPano[] panolar;
@@ -73,7 +74,8 @@ namespace KuryeTycoon
     ///    Sfx.Para: var olan ses). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
     ///    birlikte ayrı bir saydam katmandır (anahtar_&lt;n&gt;.png; sahne.png'de anahtar yok, yalnız çıta ve kancalar): kancanın
     ///    çevresinde döner, arkasında boşluk kalmaz, gölge de onunla salınır. (Eski üretimde katman yoksa sahneden kesit.)
-    ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra kıpırdar (aynı kesit yöntemi; rüzgârlı havada daha sık). Takvimin
+    ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra hava akımıyla KIVRILIP kalkar: kâğıt ağ olarak eğilir (eğri, gölgeli;
+    ///    UiKayitlarKivrim.cs), seyrek ve yavaş; rüzgârlı havada daha sık. Takvimin
     ///    gün ızgarası, panodaki notlar ve klasör etiketleri render'da boştur: UiKayitlarYazi.cs seçili dilde ve gerçek tarihle yazar.
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
     ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
@@ -113,14 +115,12 @@ namespace KuryeTycoon
         VisualElement kycAlt, kycUst, kycTon, kycLamba, kycHavuz, kycTozKap;
         readonly List<VisualElement> kycToz = new List<VisualElement>(), kycYagmur = new List<VisualElement>();
         readonly List<KycKesitEl> kycAnahtarlar = new List<KycKesitEl>();
-        KycKesitEl kycTakvim;
         readonly List<KycPanoEl> kycPanolar = new List<KycPanoEl>();
         UiToz.Isik kycTozIsik;
         System.Random kycRastgele;
         Vector2 kycFare;
         bool kycFareVar, kycAcik, kycAtla, kycKaranlik;
         float kycSon, kycKontrol, kycYagmurSev, kycYagmurHedef, kycRuzgar;
-        float kycTakvimBas = -100f, kycTakvimSonraki, kycTakvimGenlik;
         /// <summary>Anahtar takımlarının tıklama alanlarının kabı (kartların üstünde, karanlık örtünün altında).</summary>
         VisualElement kycTikKap;
         /// <summary>
@@ -183,11 +183,7 @@ namespace KuryeTycoon
                     }
                     else kycAnahtarlar.Add(new KycKesitEl { k = a, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) });
                 }
-            if (y != null && y.takvim != null && y.takvim.Gecerli)
-            {
-                kycTakvim = new KycKesitEl { k = y.takvim, e = ScKesitKur(kycAlt, "kyc-kesit", kysDoku) };
-                KyzTakvimKosesi(kycTakvim.e);   // KANCA: köşe oynarken takvimin rakamları da kâğıtla birlikte döner
-            }
+            if (y != null && y.takvim != null && y.takvim.Gecerli) KkvKur(y.takvim);   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
             if (y != null && y.panolar != null)
                 for (int i = 0; i < y.panolar.Length && i < SaveSystem.SlotCount; i++)
                 {
@@ -506,7 +502,7 @@ namespace KuryeTycoon
                 a.e.style.height = (a.k.y1 - a.k.y0) * dy;
                 a.e.style.transformOrigin = new TransformOrigin(a.k.px * dg - sol, a.k.py * dy - ust, 0f);
             }
-            if (kycTakvim != null) ScKesitYerles(kycTakvim.e, kycTakvim.k.x0, kycTakvim.k.y0, kycTakvim.k.x1, kycTakvim.k.y1, kycTakvim.k.px, kycTakvim.k.py, dg, dy);
+            KkvYerles(dg, dy);   // KANCA: takvim köşesinin kıvrımı
             foreach (var el in kycPanolar)
             {
                 if (el == null) continue;
@@ -592,13 +588,11 @@ namespace KuryeTycoon
             kycToz.Clear();
             kycYagmur.Clear();
             kycAnahtarlar.Clear();
-            kycTakvim = null;
+            KkvSifirla();   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
             kycPanolar.Clear();
             kycTozIsik = null;
             kycFareVar = kycAcik = kycAtla = kycKaranlik = false;
             kycSon = kycKontrol = kycYagmurSev = kycYagmurHedef = kycRuzgar = 0f;
-            kycTakvimBas = -100f;
-            kycTakvimSonraki = 0f;
             KyzSifirla();   // KANCA: yazılar (UiKayitlarYazi.cs)
         }
 
@@ -614,7 +608,7 @@ namespace KuryeTycoon
                 kycAcik = true;
                 kycSon = 0f;
                 kycKontrol = 0f;
-                kycTakvimSonraki = simdi + 4f + (float)kycRastgele.NextDouble() * 6f;
+                KkvBekle(simdi);
             }
             kycAtla = !kycAtla;
             bool dusuk = ScDusuk;
@@ -670,14 +664,8 @@ namespace KuryeTycoon
 
             // anahtarlar: yalnız tıklanınca sallanır (sönümlü sarkaç); tıklanmadıkça render'daki duruşlarında sabit
             KycAnahtarlariYaz(simdi, dt);
-            // takvim: sayfanın köşesi kısa bir an kıpırdar
-            if (simdi >= kycTakvimSonraki)
-            {
-                kycTakvimBas = simdi;
-                kycTakvimGenlik = 0.8f + 0.7f * (float)kycRastgele.NextDouble();
-                kycTakvimSonraki = simdi + (8f + (float)kycRastgele.NextDouble() * 12f) * (kycRuzgar >= 0.3f ? 0.5f : 1f);
-            }
-            if (kycTakvim != null) KycKesitYaz(kycTakvim, ScSalinim(simdi - kycTakvimBas, kycTakvimGenlik, 2.3f, 0.8f, 3.2f));
+            // takvim: sayfanın sağ alt köşesi ara sıra hava akımıyla kıvrılıp kalkar (seyrek, yavaş; UiKayitlarKivrim.cs)
+            KkvCanlandir(simdi, kycRuzgar);
         }
 
         /// <summary>Kesiti açısıyla döndürür (derece); açı sıfıra inince kesit gizlenir (altındaki resim aynısı: dikiş kalmaz).</summary>

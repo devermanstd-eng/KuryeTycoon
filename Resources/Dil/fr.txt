@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Son
 Ekran	Affichage
 Ekran modu	Mode d'affichage
+Klavye	Clavier
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Clique sur la touche d'une action, puis appuie sur la nouvelle touche. Si la touche sert déjà à une autre action, les deux s'échangent. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Échap, Entrée, Tab, F9 et F10 ne peuvent pas être attribuées. Les touches sont enregistrées sur cet ordinateur et valent pour toutes les sauvegardes.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Appuie sur la nouvelle touche pour « {0} »… (Échap : annuler)
+{0} tuşu atanamaz.	La touche {0} ne peut pas être attribuée.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Cette touche servait à « {2} », qui passe sur {3}.
+Bütün tuşlar varsayılana döndü.	Toutes les touches ont été réinitialisées.
+Değiştirmek için tuşa tıkla.	Clique sur une touche pour la changer.
+Varsayılan tuşlara dön	Rétablir les touches par défaut
+Sabit tuşlar ve fare	Touches fixes et souris
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Échap : menu / retour · F10 : mode photo (masque l'interface) · F9 : rapport de débogage · Tab : changer de vue dans un bâtiment
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Souris : glisser clic gauche = déplacer la carte · glisser clic droit = pivoter · molette = zoom · clic = sélectionner
+Duraklat / devam et	Pause / reprendre
+Kamerayı sola kaydır	Caméra vers la gauche
+Kamerayı sağa kaydır	Caméra vers la droite
+Kamerayı yukarı kaydır	Caméra vers le haut
+Kamerayı aşağı kaydır	Caméra vers le bas
+Yakınlaş	Zoom avant
+Uzaklaş	Zoom arrière
+Haritayı sola döndür	Pivoter la carte à gauche
+Haritayı sağa döndür	Pivoter la carte à droite
+Kuzeye çevir	Orienter au nord
+Düz harita görünümü	Vue de carte à plat
+Bütün haritayı göster	Afficher toute la carte
+Harita katmanını değiştir	Changer de calque de carte
+Oyun hızı {0}×	Vitesse du jeu {0}×
+Zaman	Temps
+Kamera	Caméra
+Boşluk	Espace
 Çözünürlük (şu an {0} × {1})	Résolution (actuellement {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Dans l'éditeur Unity, le mode d'affichage et la résolution ne changent pas ; ils s'appliquent dans la version compilée du jeu.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Style d'interface (v2 Joyeux : panneaux clairs, icônes 3D · Classique : sombre)
@@ -6839,6 +6868,14 @@ Vergi beyanı	Déclaration d'impôts
 Banka	Banque
 Faturalar {0}	Factures {0}
 Kurye sözleşmeleri	Contrats des livreurs
+Yakıt	Carburant
+Pompa {0}	Pompe {0}
+Kurşunsuz 95	Sans plomb 95
+Teşekkürler!	Merci !
+Teslimat fişi	Bon de livraison
+Sipariş no	N° de commande
+Kira makbuzu	Quittance de loyer
+Garaj kirası	Loyer du garage
 Yeni rozet açılabilir	Nouveau badge à débloquer
 Fatura ödendi	Facture payée
 Tecrübe puanı kazandın	Points d'expérience gagnés

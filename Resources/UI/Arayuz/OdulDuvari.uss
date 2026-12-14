@@ -502,6 +502,12 @@
     left: 0; top: 0;
     opacity: 0;
 }
+/* örümceği kırpan kutu: üst kenarı borunun altı (örümcek borunun arkasından çıkar / oraya girer); yeri ve boyu koddan */
+.od-perde .odc-orumcek-kirp {
+    position: absolute;
+    left: 0; top: 0;
+    overflow: hidden;
+}
 /* örümcek ağları (UiAlbumAg.cs): alt tuvali kaplayan tek öğe, iplikler koddan çizilir (Painter2D) */
 .od-perde .odc-ag {
     position: absolute;
@@ -557,6 +563,25 @@
     left: 0; top: 0;
     -unity-background-scale-mode: stretch-to-fill;
 }
+/* fareyi sahnenin içine kırpan kutu (alt tuvali kaplar: sahne ekrandan darsa fare kenardaki boşlukta görünmez) */
+.od-perde .odc-fare-kirp {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+/* farenin önündeki eşyaların yamasının (fare_on.png; .odc-yama) üstündeki ışık katmanları (fare_on_isik_<sayfa>.png):
+   saydamlıkları koddan, sayfa lambasının parlaklığıyla */
+.od-perde .odc-fare-on-isik {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-size: 100% 100%;
+    opacity: 0;
+}
+/* yırtmalı takvimde günün yaprağı (UiAlbumTakvim.cs): yaprağın resimdeki dörtgenine koddan oturtulan kutu (dış > orta > iç);
+   yazılar ve çizgiler koddan, satır içi stille */
+.od-perde .odc-takvim { position: absolute; }
+.od-perde .odc-takvim-orta,
+.od-perde .odc-takvim-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* fare gölgesi (fare.png üretilmemişse): süpürgeliğin dibinde koşan koyu, yuvarlak leke ve arkasında ince kuyruk */
 .od-perde .odc-fare {
     position: absolute;
