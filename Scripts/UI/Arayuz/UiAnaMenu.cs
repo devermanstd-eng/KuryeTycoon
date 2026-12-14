@@ -150,12 +150,15 @@ namespace KuryeTycoon
             }
             // Garajda yeni düzen (UiAnaMenuSutun.cs: kutusuz sütun, yapışkan not ipucu, son oyun kartı); yoksa eski sokak düzeni
             Label isitYazi;
-            if (amGaraj) isitYazi = AgMenuKur(logoDoku);
-            if (toonMenu)
+            if (amGaraj)
             {
-                AmToonYaziUygula(amMenu);
-                var tm = amMenu;
-                amMenu.schedule.Execute(() => AmToonYaziUygula(tm)).Every(1000);   // sonradan kurulan yazılar (ipucu, son oyun) da
+                isitYazi = AgMenuKur(logoDoku);
+                if (toonMenu)
+                {
+                    AmToonYaziUygula(amMenu);
+                    var tm = amMenu;
+                    amMenu.schedule.Execute(() => AmToonYaziUygula(tm)).Every(1000);   // sonradan kurulan yazılar (ipucu, son oyun) da
+                }
             }
             else
             {
