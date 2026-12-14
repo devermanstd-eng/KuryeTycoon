@@ -133,7 +133,7 @@ namespace KuryeTycoon
                     Color ton = o.ton == 1 ? U.Iyi : o.ton == 2 ? U.Kotu : o.ton == 3 ? U.Uyari : U.YaziRengi;
                     var kutu = U.Gecirgen(satir, "ozet-kutu");
                     if (i == 0) kutu.AddToClassList("ilk");
-                    if (HudV2)
+                    if (HudV2 && !U.Toon)   // toon: aşağıdaki saydam tonlu kutu (lacivert kartta)
                     {
                         // v2: beyaz kutu, tonlu olanlar beyazdan hafif renge (çamurlu ten yerine)
                         var vr = o.ton == 1 ? V2Yesil : o.ton == 2 ? V2Kirmizi : o.ton == 3 ? (Color)new Color32(240, 150, 20, 255) : Color.white;
