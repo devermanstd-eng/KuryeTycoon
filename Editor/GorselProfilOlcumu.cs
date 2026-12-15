@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEngine;
 
@@ -68,6 +69,20 @@ namespace KuryeTycoon.EditorTools
         static string klasor;
         static readonly StringBuilder rapor = new StringBuilder(), csv = new StringBuilder();
         static readonly FrameTiming[] zaman = new FrameTiming[1];
+        // Sayaçlar: ProfilerRecorder (UnityStats Unity 6.6'da batch vermiyor; PerformansOlcumu ile aynı adlar)
+        static ProfilerRecorder rCizim, rBatch, rSetPass, rUcgen, rAna;
+
+        static ProfilerRecorder Kaydedici(ProfilerCategory k, string ad)
+        {
+            try { return ProfilerRecorder.StartNew(k, ad); }
+            catch { return default; }
+        }
+
+        static void Birak(ref ProfilerRecorder r)
+        {
+            if (r.Valid) r.Dispose();
+            r = default;
+        }
 
         // eski hâl
         static float eskiDakika;
@@ -110,6 +125,11 @@ namespace KuryeTycoon.EditorTools
                 "deneme", "açı", "FPS", "ort ms", "en uzun", "GPU", "CPU", "çizim", "batch", "SetPass", "üçgen M"));
             csv.AppendLine("deneme,aci,fps,ort_ms,en_uzun_ms,gpu_ms,cpu_ms,cizim,batch,setpass,ucgen");
 
+            rCizim = Kaydedici(ProfilerCategory.Render, "Draw Calls Count");
+            rBatch = Kaydedici(ProfilerCategory.Render, "Batches Count");
+            rSetPass = Kaydedici(ProfilerCategory.Render, "SetPass Calls Count");
+            rUcgen = Kaydedici(ProfilerCategory.Render, "Triangles Count");
+            rAna = Kaydedici(ProfilerCategory.Internal, "Main Thread");
             WeatherFx.Enabled = false;          // bulut ışığı ve yağmur ölçümü bozmasın
             clk.Paused = true;
             calisiyor = true;
@@ -173,16 +193,18 @@ namespace KuryeTycoon.EditorTools
         {
             ornekSayi++;
             enUzun = System.Math.Max(enUzun, Time.unscaledDeltaTime * 1000.0);
-            cizimToplam += UnityStats.drawCalls;
-            batchToplam += UnityStats.batches;
-            setPassToplam += UnityStats.setPassCalls;
-            ucgenToplam += UnityStats.triangles;
+            if (rCizim.Valid) cizimToplam += rCizim.LastValue;
+            if (rBatch.Valid) batchToplam += rBatch.LastValue;
+            if (rSetPass.Valid) setPassToplam += rSetPass.LastValue;
+            if (rUcgen.Valid) ucgenToplam += rUcgen.LastValue;
             FrameTimingManager.CaptureFrameTimings();
+            bool cpuVar = false;
             if (FrameTimingManager.GetLatestTimings(1, zaman) > 0)
             {
                 if (zaman[0].gpuFrameTime > 0.0) { gpuToplam += zaman[0].gpuFrameTime; gpuSayi++; }
-                if (zaman[0].cpuMainThreadFrameTime > 0.0) { cpuToplam += zaman[0].cpuMainThreadFrameTime; cpuSayi++; }
+                if (zaman[0].cpuMainThreadFrameTime > 0.0) { cpuToplam += zaman[0].cpuMainThreadFrameTime; cpuSayi++; cpuVar = true; }
             }
+            if (!cpuVar && rAna.Valid && rAna.LastValue > 0) { cpuToplam += rAna.LastValue / 1e6; cpuSayi++; }   // ns → ms
         }
 
         static void Kaydet()
@@ -224,6 +246,7 @@ namespace KuryeTycoon.EditorTools
         {
             calisiyor = false;
             EditorApplication.update -= Adim;
+            Birak(ref rCizim); Birak(ref rBatch); Birak(ref rSetPass); Birak(ref rUcgen); Birak(ref rAna);
             if (EditorApplication.isPlaying)
             {
                 YeniGorunum.FircaKapali = false;
