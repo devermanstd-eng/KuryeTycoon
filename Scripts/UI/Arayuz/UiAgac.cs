@@ -22,14 +22,16 @@ namespace KuryeTycoon
         bool agacAcik;
         VisualElement agacPerde, agacTuval, agacCizgi, agacEfekt, agacBilgi, agacBar, agacBarDolgu;
         Label agacDeger, agacEngel, agacBekleyen;
-        Button agacSat, agacFaturaSekme;
+        Button agacSat;
         Label agacKasa, agacKar, agacCarpan, agacMarka, agacBilgiAd, agacBilgiDeger, agacBilgiAcik, agacBilgiSeviye, agacBarYazi, agacBilgiAlt;
         float agacZoom = 0.85f;
         Vector2 agacKay;
         // u284: açılış / kapanış geçişi ve yumuşak yakınlaştırma
         float agacGor;                         // 0 kapalı … 1 açık (geçişin ilerlemesi)
         const float AgacAcilisSn = 0.30f, AgacKapanisSn = 0.22f;
-        float agacZoomHedef = -1f;             // tekerlekle istenen yakınlık (-1: animasyon yok)
+        float agacZoomHedef = -1f;
+        Tab? agacDonus, agacSonPencereSekmesi;  // u285: ağaç kapanınca dönülecek pencere sekmesi (aynı menüden açıldıysa)
+        bool agacOncekiGoster;             // tekerlekle istenen yakınlık (-1: animasyon yok)
         Vector2 agacZoomCapa, agacZoomNokta;   // yakınlaşırken imlecin altındaki ekran noktası ve ağaçtaki karşılığı
         bool agacKayHazir, agacBasildi, agacSurukluyor, agacIlkYenileme = true;
         Vector2 agacBasPos, agacBasKay;
@@ -240,20 +242,10 @@ namespace KuryeTycoon
             agacBekleyen.style.marginRight = 12;
             Ipucu(agacBekleyen, Dil.L("Gün sonu raporu ve olay kartları ağaç açıkken bekler; ağaçtan çıkınca sırayla açılır."));
 
-            // u88: Faturalar (fatura kartı) sekmesi: faturalar ve ağaç aynı sekme sırasında
-            var faturaSekme = U.Dugme(ust, Dil.L("Faturalar"), () => { agacAcik = false; panelOpen = false; FaturaKagidiniAc(); }, "kucuk-dg");
-            faturaSekme.style.marginRight = 8;
-            agacFaturaSekme = faturaSekme;
-            // Aynı menünün diğer sekmeleri (Finans, Grafik): ağaç tam ekran olduğu için sekmeler burada
-            var grup = MenuGroups[GroupIndexOf(Tab.Gelistirmeler)];
-            for (int i = 0; i < grup.tabs.Length; i++)
-            {
-                var t = grup.tabs[i];
-                if (t == Tab.Gelistirmeler) continue;
-                var sd = U.Dugme(ust, grup.tabLabels[i], () => { agacAcik = false; SelectSubTab(t); }, "kucuk-dg");
-                sd.style.marginRight = 8;
-            }
-            var kapat = U.Dugme(ust, Dil.L("Kapat"), () => { agacAcik = false; panelOpen = false; }, "kucuk-dg");
+            // u285: sağ üstte yalnız "Kapat". Faturalar / Finans / Grafik / Analitik düğmeleri kaldırıldı: faturadan dönünce
+            // ağaç değil harita geliyordu, Şirket menüsü sonra yine ağaçla açılıyordu. Kapat (ve Esc) ağaç hangi pencere
+            // sekmesinden açıldıysa oraya döner (AgacKapat), haritadan açıldıysa kapatır.
+            var kapat = U.Dugme(ust, Dil.L("Kapat"), AgacKapat, "kucuk-dg");
             Ipucu(kapat, Dil.L("Gelişimi kapat"));
 
             // Sol alt: gösterim
@@ -320,6 +312,7 @@ namespace KuryeTycoon
             agacPerde.RegisterCallback<PointerMoveEvent>(e =>
             {
                 if (!agacBasildi) return;
+                if (e.pressedButtons == 0) { AgacSuruklemeBitir(); return; }   // u285: bırakma kaçtıysa ağaç fareyi izlemesin
                 Vector2 fark = (Vector2)e.localPosition - agacBasPos;
                 if (!agacSurukluyor && fark.magnitude > 6f) { agacSurukluyor = true; agacZoomHedef = -1f; agacPerde.CapturePointer(e.pointerId); }
                 if (agacSurukluyor) agacKay = agacBasKay + fark;
@@ -338,6 +331,24 @@ namespace KuryeTycoon
                 agacZoomNokta = (agacZoomCapa - agacKay) / agacZoom;
                 e.StopPropagation();
             });
+        }
+
+        /// <summary>u285: sürükleme durumunu sıfırlar (ağaç kapanırken ya da bırakma olayı kaçtığında).</summary>
+        void AgacSuruklemeBitir()
+        {
+            agacBasildi = false;
+            agacSurukluyor = false;
+            if (agacPerde == null) return;
+            for (int id = 0; id < 8; id++) if (agacPerde.HasPointerCapture(id)) agacPerde.ReleasePointer(id);
+        }
+
+        /// <summary>u285: Kapat / Esc: ağaç bir pencere sekmesinden (Finans, Grafik, Analitik) açıldıysa oraya döner, yoksa kapanır.</summary>
+        void AgacKapat()
+        {
+            AgacSuruklemeBitir();
+            if (agacDonus.HasValue && TabOpen(agacDonus.Value) && agacDonus.Value != Tab.Gelistirmeler) SelectSubTab(agacDonus.Value);
+            else panelOpen = false;
+            agacDonus = null;
         }
 
         void AgacSatisSor()
@@ -876,6 +887,17 @@ namespace KuryeTycoon
             // bir an parlıyordu); artık sekme seçilince hemen. Pencere bu sekmede hiç gösterilmez (UiPencereYenile).
             bool goster = panelOpen && tab == Tab.Gelistirmeler && basladi;
             agacAcik = goster;
+            // u285: ağaç açılmadan önce pencerede aynı menünün hangi sekmesi açıktı (Kapat oraya döner)
+            if (!panelOpen) agacSonPencereSekmesi = null;
+            else if (tab != Tab.Gelistirmeler) agacSonPencereSekmesi = tab;
+            if (goster && !agacOncekiGoster)
+            {
+                agacDonus = agacSonPencereSekmesi.HasValue && GroupIndexOf(agacSonPencereSekmesi.Value) == GroupIndexOf(Tab.Gelistirmeler)
+                            ? agacSonPencereSekmesi : null;
+                AgacSuruklemeBitir();
+            }
+            if (!goster && agacOncekiGoster) AgacSuruklemeBitir();
+            agacOncekiGoster = goster;
             if (agacPerde == null)
             {
                 if (!basladi || UpgradeManager.I == null) return;
@@ -910,7 +932,6 @@ namespace KuryeTycoon
                 return;   // kapanırken ağaç donuk: yalnız solar
             }
 
-            if (agacFaturaSekme != null) U.Goster(agacFaturaSekme, FaturaKagidiAcilabilir);
             // Ortada bir kutu (onay, olay kartı) açıkken ağaç tıklanmaz ama soluklaşmaz
             agacPerde.pickingMode = UiSerbest && agacGor > 0.5f ? PickingMode.Position : PickingMode.Ignore;
             float t = Time.unscaledTime;

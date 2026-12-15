@@ -224,6 +224,7 @@ namespace KuryeTycoon
             if (faturaKagidiAcik && !pauseMenuOpen) { faturaKagidiAcik = false; return; }   // u88: kâğıt fatura
             if (InfoOpen && !pauseMenuOpen) { CloseInfo(); return; }
             if (popupCourier != null && !pauseMenuOpen) { popupCourier = null; return; }
+            if (AgacGorunur && !pauseMenuOpen) { AgacKapat(); return; }   // u285: ağaç açıldığı pencere sekmesine döner
             if (panelOpen && !pauseMenuOpen) { panelOpen = false; return; }
             SetPauseMenu(!pauseMenuOpen);
         }

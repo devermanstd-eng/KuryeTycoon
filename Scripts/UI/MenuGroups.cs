@@ -71,7 +71,12 @@ namespace KuryeTycoon
             if (panelOpen && GroupIndexOf(tab) == g) { panelOpen = false; return; }
             Tab target = MenuGroups[g].tabs[0];
             bool found = false;
-            if (lastTabOfGroup.TryGetValue(g, out var last) && TabOpen(last)) { target = last; found = true; }
+            // u285: tam ekran gelişim ağacı "son bakılan sekme" olarak açılmaz (Şirket menüsü hep pencereyle açılır; ağaca
+            // pencerenin Gelişim sekmesinden girilir). Menüde açık başka sekme yoksa yine ağaç.
+            if (lastTabOfGroup.TryGetValue(g, out var last) && TabOpen(last) && last != Tab.Gelistirmeler) { target = last; found = true; }
+            if (!found)
+                foreach (var t in MenuGroups[g].tabs)
+                    if (TabOpen(t) && t != Tab.Gelistirmeler) { target = t; found = true; break; }
             if (!found)
                 foreach (var t in MenuGroups[g].tabs)
                     if (TabOpen(t)) { target = t; break; }
