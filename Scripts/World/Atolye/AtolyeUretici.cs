@@ -26,6 +26,13 @@ namespace KuryeTycoon
         // binaların çoğu LOD0'dı (28.11: 23 bin görünür LOD0 parçası, karede 950 bin çizim).
         const float LodGecis = 0.15f;
         const float UzakGecis = 0.025f;    // ağaç / çalı: bu ekran payının altında en uzak görünüm (LOD2)
+
+        /// <summary>
+        /// u258 (deneme, yeni görünüm): ağaç ve çalı daha erken en uzak görünüme (LOD2) geçer: 0,025 → 0,045. Darboğaz ölçümü
+        /// (15.12, M2, orta açı): ekrandaki 3 524 şehir ağacı karenin yarısıydı (20,8 → 10,0 ms gizliyken; 4,6 M üçgen, 4 600 çizim).
+        /// Orta açıda ekranın alt yarısındaki (yakın) ağaçlar yaprak kartlı kalır, üst yarısı LOD2'ye geçer.
+        /// </summary>
+        static float UzakGecisDeger => GrafikKalitesi.UstKalite ? 0.045f : UzakGecis;
         // u72: bina bu ekran payının altında basit modelle (AtolyeKurucu.UzakBinaVeri) çizilir. Tam şehirde ekran 75–90 milyon
         // üçgendi; uzaktaki binanın "hafif" modeli bile binlerce üçgen. Yükseltmek ayrıntıyı uzağa taşır, FPS düşer.
         public const float UzakBinaGecis = 0.05f;   // u74: 0,03 → 0,05 (Yüksek'te 5 bin bina hâlâ "hafif" modeldeydi, karede 450 bin çizim)
@@ -774,7 +781,7 @@ namespace KuryeTycoon
                 {
                     uzakMesh.name = ad + "_Uzak";
                     var l2 = Parca(kokGo.transform, "LOD2", uzakMesh, AtolyeKurucu.Malzemeler(uzakAdlar));
-                    grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(UzakGecis, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
+                    grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(UzakGecisDeger, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
                 }
                 else if (uzakBina != null)
                 {

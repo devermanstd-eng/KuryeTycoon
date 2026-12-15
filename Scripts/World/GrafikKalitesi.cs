@@ -125,7 +125,8 @@ namespace KuryeTycoon
         public static readonly UstProfil ProfilStp = new UstProfil
         {
             ad = "u255_stp", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
-            golgeUst = 140f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
+            // u258: gölge üst sınırı 140 → 110: uzak açıda gölge 9,3 ms'ydi (2 958 gölge düşüren); ekranın üstü zaten tilt-shift
+            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
         };
 
         /// <summary>Geçerli üst kalite profili (u257: STP).</summary>

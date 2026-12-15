@@ -28,6 +28,12 @@ namespace KuryeTycoon
         const float Bolge = 24f;
         const float UzakPay = 0.3f;     // LOD çarpanı 1,25 ile: bütün şehir görünümünde (yere ~205) gizli, ~185'ten yakında görünür
 
+        /// <summary>
+        /// u258 (deneme, yeni görünüm): 0,3 → 0,55: donatılar yere ~105'ten uzakta gizli. Darboğaz ölçümü (15.12, M2, uzak açı,
+        /// yere 125): ekrandaki donatılar 4,3 M üçgen ve 6 ms'ydi; o uzaklıkta bank ve çöp kutusu birer pikselden küçük.
+        /// </summary>
+        static float UzakPayDeger => GrafikKalitesi.UstKalite ? 0.55f : UzakPay;
+
         /// <summary>Gece yanan lamba başı malzemesi (GeceIsiklari tanır): uzaktan da çizilir.</summary>
         static bool IsikMalzemesi(Material m)
         {
@@ -565,7 +571,7 @@ namespace KuryeTycoon
             {
                 if (kv.Value.Count == 0) continue;
                 var lg = bolgeKok[kv.Key].gameObject.AddComponent<LODGroup>();
-                lg.SetLODs(new[] { new LOD(UzakPay, kv.Value.ToArray()) });
+                lg.SetLODs(new[] { new LOD(UzakPayDeger, kv.Value.ToArray()) });
                 lg.RecalculateBounds();
             }
             AtolyeBirlestirici.Bosalt();
