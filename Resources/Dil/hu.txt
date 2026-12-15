@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Mindig fizess: elégedett vevők
 {0} iade	{0} visszatérítés
 {0} şaka	{0} tréfa
 {0} engellendi	{0} tiltva
+HESAP	FIÓKOK
+ÇEVRİMİÇİ	ONLINE
+ORT. MORAL	ÁTL. MORÁL
+DİKKAT	FIGYELEM
+Hesap işlemleri	Fiókműveletek
+Kimlik doğrulama (selfie)	Személyazonosság-ellenőrzés (szelfi)

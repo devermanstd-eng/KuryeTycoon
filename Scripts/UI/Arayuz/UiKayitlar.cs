@@ -51,10 +51,12 @@ namespace KuryeTycoon
                 }
                 float now = clock.TotalMinutes;
 
-                y.Yazi(Dil.L("Kuryeler uygulamaya kendileri kaydolur; sen kimseyi tek tek seçmezsin, kuralları belirlersin."));
-                y.Yardim(Dil.L("Kayıt olanlar sırayla formu doldurur, belgelerini yükler, kontrol edilir ve ekipmanını alır; ") +
-                         Dil.L("sonra hesabı açılır. Her aşamada bir kısmı vazgeçer. Hesabı açılan kurye ilk haftasında yeterince iş bulamazsa bırakabilir. ") +
-                         Dil.L("Kuryeler paket ve km başı kazanır, maaş yoktur. Çok kurye = kişi başı az paket = düşük moral: gerekirse kaydı kapat."));
+                // u278: giriş paragrafı görünür metin değil: bölüm başlığının "?" rozetinde (oyuncu önce sayıları görür)
+                y.Bolum(Dil.L("Kurye hesapları"),
+                        Dil.L("Kuryeler uygulamaya kendileri kaydolur; sen kimseyi tek tek seçmezsin, kuralları belirlersin.") + " " +
+                        Dil.L("Kayıt olanlar sırayla formu doldurur, belgelerini yükler, kontrol edilir ve ekipmanını alır; ") +
+                        Dil.L("sonra hesabı açılır. Her aşamada bir kısmı vazgeçer. Hesabı açılan kurye ilk haftasında yeterince iş bulamazsa bırakabilir. ") +
+                        Dil.L("Kuryeler paket ve km başı kazanır, maaş yoktur. Çok kurye = kişi başı az paket = düşük moral: gerekirse kaydı kapat."));
 
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kurye hesapları"), $"{cm.Couriers.Count}/{up.CourierCap}", up.CourierCapFull ? Dil.F("{0} kişi bekliyor", ks.HesapBekleyen) : Dil.L("açık yer var"),
@@ -220,9 +222,10 @@ namespace KuryeTycoon
                 y.Secim(PuanAdlari, ks.puanKurali, v => ks.puanKurali = v);
                 y.Kucuk(Dil.L("Ayda teslim almayı iptal en fazla:"));
                 y.Secim(IptalAdlari, ks.iptalKurali, v => ks.iptalKurali = v);
-                y.Kucuk(Dil.L("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:"));
+                y.Kucuk(Dil.L("Kimlik doğrulama (selfie)"));   // u278: açıklaması "?" rozetinde
+                y.Yardim(Dil.L("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:") + " " + KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
                 y.Secim(KacakCalisma.KontrolAdlari, ks.kimlikKontrol, v => ks.kimlikKontrol = v);
-                y.Kucuk(KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
+
                 int supheli = 0;
                 foreach (var c in cm.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
                 if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli));

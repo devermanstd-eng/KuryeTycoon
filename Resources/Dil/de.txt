@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Immer zahlen: Kunden froh, mehr 
 {0} iade	{0} Erstattungen
 {0} şaka	{0} Scherze
 {0} engellendi	{0} gesperrt
+HESAP	KONTEN
+ÇEVRİMİÇİ	ONLINE
+ORT. MORAL	Ø MORAL
+DİKKAT	ACHTUNG
+Hesap işlemleri	Kontoaktionen
+Kimlik doğrulama (selfie)	Identitätsprüfung (Selfie)

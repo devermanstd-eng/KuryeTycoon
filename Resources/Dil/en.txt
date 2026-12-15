@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Always pay: happy customers, mor
 {0} iade	{0} refunds
 {0} şaka	{0} pranks
 {0} engellendi	{0} blocked
+HESAP	ACCOUNTS
+ÇEVRİMİÇİ	ONLINE
+ORT. MORAL	AVG. MORALE
+DİKKAT	ATTENTION
+Hesap işlemleri	Account actions
+Kimlik doğrulama (selfie)	ID check (selfie)

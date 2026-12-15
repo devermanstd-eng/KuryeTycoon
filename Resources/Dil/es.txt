@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Pagar siempre: clientes felices,
 {0} iade	{0} reembolsos
 {0} şaka	{0} bromas
 {0} engellendi	{0} bloqueados
+HESAP	CUENTAS
+ÇEVRİMİÇİ	EN LÍNEA
+ORT. MORAL	MORAL MEDIA
+DİKKAT	ATENCIÓN
+Hesap işlemleri	Acciones de cuenta
+Kimlik doğrulama (selfie)	Verificación de identidad (selfie)

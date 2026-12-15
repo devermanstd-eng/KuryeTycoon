@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Paga sempre: clienti felici, pi�
 {0} iade	{0} rimborsi
 {0} şaka	{0} scherzi
 {0} engellendi	{0} bloccati
+HESAP	ACCOUNT
+ÇEVRİMİÇİ	ONLINE
+ORT. MORAL	MORALE MEDIO
+DİKKAT	ATTENZIONE
+Hesap işlemleri	Azioni account
+Kimlik doğrulama (selfie)	Verifica identità (selfie)

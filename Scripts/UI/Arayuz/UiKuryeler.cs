@@ -20,6 +20,10 @@ namespace KuryeTycoon
         {
             VisualElement ozet, kartKap;
             Label bosNot;
+            // u278: özet şeridi (hesap, çevrimiçi, ort. moral, dikkat) ve katlanır saat / sıralama
+            U.OzetHap hapHesap, hapCevrimici, hapMoral, hapDikkat;
+            U.Katlanir filtreKat;
+            int dikkatYorgun, dikkatBirakacak;
             U.Secenekler filtre, siralama;
             U.Liste<Courier, Courier, Kart> kartlar;
             readonly HashSet<Courier> acik = new HashSet<Courier>();
@@ -27,7 +31,6 @@ namespace KuryeTycoon
             int sira;                // 0 durum, 1 moral, 2 yorgunluk, 3 bugün, 4 ad
             readonly bool[] saat = new bool[4];   // saat filtresi: Sabah, Öğlen, Akşam, Gece (hiçbiri = filtre yok)
             readonly List<Label> saatOgeler = new List<Label>();
-            string ozetImza = "";
 
             static string[] _SiraAdlari_d; static int _SiraAdlari_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
             static string[] SiraAdlari => Dil.Kur(ref _SiraAdlari_d, ref _SiraAdlari_s, () => new string[] { Dil.L("Durum"), Dil.L("Moral"), Dil.L("Yorgunluk"), Dil.L("Bugün"), Dil.L("Ad") });
@@ -52,19 +55,30 @@ namespace KuryeTycoon
             protected override void Kur()
             {
                 var ust = Ust();   // özet, filtre ve sıralama kaymaz
-                ozet = U.El(ust, "cipler");
+                // u278: üstte bir bakışta özet (büyük sayılar); ekibin nasıl çalıştığı ipucunda
+                ozet = U.OzetSeridi(ust);
+                hapHesap = U.OzetHapEkle(ozet, Dil.L("HESAP"));
+                hapCevrimici = U.OzetHapEkle(ozet, Dil.L("ÇEVRİMİÇİ"));
+                hapMoral = U.OzetHapEkle(ozet, Dil.L("ORT. MORAL"));
+                hapDikkat = U.OzetHapEkle(ozet, Dil.L("DİKKAT"));
+                hapDikkat.kok.AddToClassList("son");
                 ui.Ipucu(ozet, Dil.L("Kuryeler serbest çalışır, istedikleri saatte çevrimiçi olurlar. Saatte iyi kazanınca mutlu olurlar; uzun günler yorgunluk biriktirir. ") +
                                Dil.L("Asıl mesleklerine, yorgunluklarına ve günlük hayatlarına göre çevrimiçi/çevrimdışı olurlar; onları zorlayamazsın. ") +
                                Dil.L("Kendi araçlarını ve sigortalarını kendi kazançlarından öderler."));
+                ui.Ipucu(hapDikkat.kok, () => Dil.F("{0} kurye yorgun", dikkatYorgun) + "\n" + Dil.F("{0} kurye bırakabilir", dikkatBirakacak));
 
                 var filtreler = U.El(ust, "satir");
-                filtreler.style.marginTop = 6;
                 filtreler.style.marginBottom = 6;
                 filtre = U.SecenekEkle(filtreler, new[] { Dil.L("Hepsi"), Dil.L("Bisiklet"), Dil.L("Scooter"), Dil.L("Motor"), Dil.L("Araba") }, () => arac + 1, v => arac = v - 1);
                 filtre.kok.style.flexGrow = 1;
 
+                // u278: saat filtresi ve sıralama katlanır bölümde (başlığında seçili olanlar); araç filtresi hep açık
+                filtreKat = U.KatlanirEkle(ust, "kurye-filtre", "");
+                filtreKat.kok.style.marginTop = 0;
+                filtreKat.kok.style.marginBottom = 8;
+                var fg = filtreKat.govde;
                 // Saat filtresi: birden fazla seçilebilir
-                var ss = U.El(ust, "satir");
+                var ss = U.El(fg, "satir");
                 ss.style.marginBottom = 6;
                 U.Yazi(ss, Dil.L("Saat:"), "kucuk", "soluk").style.marginRight = 8;
                 var saatKok = U.El(ss, "secenekler");
@@ -79,13 +93,13 @@ namespace KuryeTycoon
                     saatOgeler.Add(l);
                 }
 
-                var sr = U.El(ust, "satir");
-                sr.style.marginBottom = 8;
+                var sr = U.El(fg, "satir");
+                sr.style.marginBottom = 2;
                 U.Yazi(sr, Dil.L("Sırala:"), "kucuk", "soluk").style.marginRight = 8;
                 siralama = U.SecenekEkle(sr, SiraAdlari, () => sira, v => sira = v);
                 siralama.kok.style.flexGrow = 1;
 
-                bosNot = U.Yazi(kok, "", "kucuk", "soluk");
+                bosNot = U.Yazi(kok, "", "bos-durum");
                 kartKap = U.El(kok, "kolon");
                 kartlar = new U.Liste<Courier, Courier, Kart>(kartKap, c => c, KartKur, k => k.kok, KartYenile);
             }
@@ -156,10 +170,13 @@ namespace KuryeTycoon
 
                 k.meslek = BilgiSatiri(k.ayrinti, Dil.L("Meslek"), out var meslekSatir);
                 ui.Ipucu(meslekSatir, () => k.meslekIpucu);
-                k.sigorta = BilgiSatiri(k.ayrinti, Dil.L("Sigorta"), out _);
+                k.sigorta = BilgiSatiri(k.ayrinti, Dil.L("Sigorta"), out var sigortaSatir);
+                ui.Ipucu(sigortaSatir, () => k.c != null && k.c.insured ? null : Dil.L("yok (kazada masrafını kendi öder, daha uzun süre çalışamaz)"));
                 k.ekipman = BilgiSatiri(k.ayrinti, Dil.L("Ekipman"), out _);
                 k.saatler = BilgiSatiri(k.ayrinti, Dil.L("Saatler"), out _);
-                k.menzil = BilgiSatiri(k.ayrinti, Dil.L("Menzil"), out _);
+                k.menzil = BilgiSatiri(k.ayrinti, Dil.L("Menzil"), out var menzilSatir);
+                ui.Ipucu(menzilSatir, () => k.c == null ? null : k.c.V.maxKm <= 0f ? Dil.F("{0}: sınırsız (her uzaklığa gider)", k.c.V.name)
+                                                                               : Dil.F("{0}: tek teslimatta en çok {1}", k.c.V.name, k.c.V.MenzilYazi));
                 k.hedef = BilgiSatiri(k.ayrinti, Dil.L("Hedefler"), out k.hedefSatir);
 
                 // Eğitimler: şirket öder, beceri artar ya da yeni sipariş türü açılır. Alınanlar yeşil çip, alınmayanlar düğme.
@@ -187,8 +204,12 @@ namespace KuryeTycoon
                 U.Dugme(dugmeler, Dil.L("Ekipman"), () => { ui.selectedCourier = k.c; ui.tab = Tab.Ekipman; ui.panelOpen = true; ui.scroll = Vector2.zero; }, "kucuk-dg");
                 k.cantaDugme = U.Dugme(dugmeler, Dil.L("Yeni çanta"), () => CourierManager.I.ReplaceBag(k.c), "kucuk-dg");
                 k.selfieDugme = U.Dugme(dugmeler, Dil.L("Selfie iste"), () => KacakCalisma.SelfieIste(k.c), "kucuk-dg");
-                U.Gecirgen(dugmeler, "bosluk");
-                k.askiDugme = U.Dugme(dugmeler, Dil.L("Askıya al"), () =>
+                // u278: seyrek ve geri alınmaz işlemler (askı, hesabı kapat) kapalı bir bölümde
+                var hesapKat = U.KatlanirEkle(k.ayrinti, "kurye-hesap", Dil.L("Hesap işlemleri"));
+                hesapKat.kok.style.marginTop = 8;
+                var tehlikeli = U.El(hesapKat.govde, "satir");
+                tehlikeli.style.flexWrap = Wrap.Wrap;
+                k.askiDugme = U.Dugme(tehlikeli, Dil.L("Askıya al"), () =>
                 {
                     var cr = k.c;
                     var ks = KayitSistemi.I;
@@ -197,8 +218,8 @@ namespace KuryeTycoon
                         Dil.F("{0} hesabı {1} gün askıya alınsın mı? Bu sürede sipariş alamaz, morali düşer. ", cr.courierName, KayitSistemi.AskiGun) +
                         Dil.L("60 gün içinde 3. askıda hesap kendiliğinden kapanır."),
                         Dil.L("Evet, askıya al"), () => ks.AskiyaAl(cr, Dil.L("operasyon kararı"), true));
-                }, "kucuk-dg");
-                k.cikarDugme = U.Dugme(dugmeler, Dil.L("Hesabı kapat"), () =>
+                }, "kucuk-dg", "ilk");
+                k.cikarDugme = U.Dugme(tehlikeli, Dil.L("Hesabı kapat"), () =>
                 {
                     var cr = k.c;
                     ui.AskConfirm(Dil.L("Kurye hesabını kapat"),
@@ -366,19 +387,19 @@ namespace KuryeTycoon
                                     (CrisisManager.TamZamanli(c) ? Dil.F(" · günde ~{0:0.#} sa (tam zamanlı)", c.ortSaat) : ""));
                 k.meslekIpucu = c.occupation == Occupation.Ogrenci ? Dil.F("Ders programı: {0}", Courier.ScheduleText(c.scheduleSeed, GameClock.I)) : null;
                 U.Metin(k.sigorta, c.insured ? Dil.F("var · {0} · {1}/hafta", (c.insuredViaCompany ? EconomyManager.I.Plan.name : Dil.L("dışarıdan")), Ft(c.CurrentPremium))
-                                             : Dil.L("yok (kazada masrafını kendi öder, daha uzun süre çalışamaz)"));
+                                             : Dil.L("yok"));   // u278: açıklaması ipucunda
                 U.Renk(k.sigorta, c.insured ? U.YaziRengi : U.Uyari);
                 U.Metin(k.ekipman, Dil.F("{0} · çanta {1}/{2}", EquipmentText(c), c.bagUses, Courier.BagWornUses) + (c.BagWorn ? Dil.L(" (yıprandı)") : ""));
                 if (GameClock.I != null)
                     U.Metin(k.saatler, string.Join("  ·  ", ui.WorkInfoFor(c.occupation, c.scheduleSeed, GameClock.I).lines));
-                U.Metin(k.menzil, c.V.maxKm <= 0f ? Dil.F("{0}: sınırsız (her uzaklığa gider)", c.V.name) : Dil.F("{0}: tek teslimatta en çok {1}", c.V.name, c.V.MenzilYazi));
+                U.Metin(k.menzil, c.V.maxKm <= 0f ? Dil.L("sınırsız") : c.V.MenzilYazi);   // u278: kısa; açıklaması ipucunda
                 var camp = CampaignManager.I;
                 var hedefler = new List<string>();
                 if (camp.weeklyChallenge) hedefler.Add(c.weeklyRewardClaimed ? Dil.L("haftalık tamam") : Dil.F("haftalık {0}/{1}", c.weekDeliveries, camp.weeklyTarget));
                 if (camp.monthlyChallenge) hedefler.Add(c.monthlyRewardClaimed ? Dil.L("aylık tamam") : Dil.F("aylık {0}/{1}", c.monthDeliveries, camp.monthlyTarget));
                 U.Goster(k.hedefSatir, hedefler.Count > 0);
                 U.Metin(k.hedef, string.Join(" · ", hedefler));
-                k.cantaDugme.SetEnabled(c.BagWorn);
+                U.Goster(k.cantaDugme, c.BagWorn);   // u278: yalnız gerekince (eskiden hep görünür, çoğu zaman sönük)
                 U.Goster(k.selfieDugme, KacakCalisma.Supheli(c));
                 k.selfieDugme.SetEnabled(KacakCalisma.SelfieIstenebilir(c));
                 U.Metin(k.cantaDugme, Dil.F("Yeni çanta (−{0})", Ft(GameData.Equip(EquipmentKind.TermalCanta).price)));
@@ -432,18 +453,22 @@ namespace KuryeTycoon
                     if (c.morale < Denge.BirakmaMoralSiniri) birakacak++;
                 }
                 if (cm.Couriers.Count > 0) om /= cm.Couriers.Count;
-                string imza = $"{cm.Couriers.Count}/{up.CourierCap}|{cm.OnlineCount}|{om:0.00}|{yorgun}|{birakacak}|{up.CourierCapFull}";
-                if (imza != ozetImza)
-                {
-                    ozetImza = imza;
-                    ozet.Clear();
-                    U.Cip(ozet, Dil.F("{0}/{1} hesap", cm.Couriers.Count, up.CourierCap), up.CourierCapFull ? U.Uyari : U.Notr);
-                    U.Cip(ozet, Dil.F("{0} çevrimiçi", cm.OnlineCount), cm.OnlineCount > 0 ? U.Iyi : U.Notr);
-                    if (cm.Couriers.Count > 0)
-                        U.Cip(ozet, Dil.F("ort. moral %{0:0}", om * 100f), om >= 0.6f ? U.Iyi : om >= 0.4f ? U.Uyari : U.Kotu);
-                    if (yorgun > 0) U.Cip(ozet, Dil.F("{0} kurye yorgun", yorgun), U.Uyari);
-                    if (birakacak > 0) U.Cip(ozet, Dil.F("{0} kurye bırakabilir", birakacak), U.Kotu);
-                }
+                // u278: özet şeridi
+                dikkatYorgun = yorgun;
+                dikkatBirakacak = birakacak;
+                U.Metin(hapHesap.sayi, $"{cm.Couriers.Count}/{up.CourierCap}");
+                hapHesap.Durum(up.CourierCapFull ? "uyari" : "");
+                U.Metin(hapCevrimici.sayi, cm.OnlineCount.ToString());
+                hapCevrimici.Durum(cm.OnlineCount > 0 ? "iyi" : "");
+                U.Metin(hapMoral.sayi, cm.Couriers.Count > 0 ? $"%{om * 100f:0}" : "—");
+                hapMoral.Durum(cm.Couriers.Count == 0 ? "" : om >= 0.6f ? "iyi" : om >= 0.4f ? "uyari" : "kotu");
+                U.Metin(hapDikkat.sayi, (yorgun + birakacak).ToString());
+                hapDikkat.Durum(birakacak > 0 ? "kotu" : yorgun > 0 ? "uyari" : "");
+                // katlanır filtrenin başlığı: seçili sıralama ve saatler
+                string saatYazi = "";
+                for (int i = 0; i < 4; i++) if (saat[i]) saatYazi += (saatYazi.Length > 0 ? ", " : "") + WorkPartNames[i];
+                string fb = Dil.L("Sırala:") + " " + SiraAdlari[sira] + (saatYazi.Length > 0 ? "  ·  " + Dil.L("Saat:") + " " + saatYazi : "");
+                U.Metin(filtreKat.yazi, fb);
 
                 // Filtre adlarında sayılar
                 string[] adlar = { Dil.L("Hepsi"), Dil.L("Bisiklet"), Dil.L("Scooter"), Dil.L("Motor"), Dil.L("Araba") };

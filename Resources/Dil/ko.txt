@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	항상 지급: 고객 만족, �
 {0} iade	환불 {0}
 {0} şaka	장난 {0}
 {0} engellendi	차단 {0}
+HESAP	계정
+ÇEVRİMİÇİ	온라인
+ORT. MORAL	평균 사기
+DİKKAT	주의
+Hesap işlemleri	계정 작업
+Kimlik doğrulama (selfie)	신원 확인(셀피)

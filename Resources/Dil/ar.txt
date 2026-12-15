@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	ادفع دائمًا: عملا�
 {0} iade	{0} استرداد
 {0} şaka	{0} مزاح
 {0} engellendi	{0} محظور
+HESAP	الحسابات
+ÇEVRİMİÇİ	متصل
+ORT. MORAL	متوسط المعنويات
+DİKKAT	انتباه
+Hesap işlemleri	إجراءات الحساب
+Kimlik doğrulama (selfie)	التحقق من الهوية (سيلفي)

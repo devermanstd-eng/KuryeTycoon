@@ -6910,3 +6910,9 @@ Hep öde: müşteri mutlu, dolandırıcı artar	Всегда платить: к�
 {0} iade	возвратов: {0}
 {0} şaka	шуток: {0}
 {0} engellendi	заблокировано: {0}
+HESAP	АККАУНТЫ
+ÇEVRİMİÇİ	В СЕТИ
+ORT. MORAL	СР. МОРАЛЬ
+DİKKAT	ВНИМАНИЕ
+Hesap işlemleri	Действия с аккаунтом
+Kimlik doğrulama (selfie)	Проверка личности (селфи)
