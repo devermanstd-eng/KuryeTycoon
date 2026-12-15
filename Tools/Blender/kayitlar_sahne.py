@@ -173,6 +173,11 @@ KYS_NOTLAR = (
 # bunda), 'dukkan' (Burger Queen siparis fisi), 'kira' (garaj kira makbuzu). gorunen: fisin ustten ne kadari gorunur (0-1; gerisi
 # onundeki esyanin arkasinda: yazi oraya TASMAZ); sag: eninin soldan ne kadari gorunur (sagindaki fis ustune biniyorsa < 1).
 KYS_FISLER = {7: ('yakit', 1.0, 1.0), 12: ('teslimat', 1.0, 1.0), 13: ('kasa', 1.0, 0.84), 14: ('dukkan', 1.0, 1.0), 17: ('kira', 0.46, 1.0)}
+# u247 toon: kamera alcakta (KYS_KAM): sandalyedeki yelek kira makbuzunun daha cogunu kapatir; kagidin ust ~%26'si gorunur
+# (sahne.png'de olculdu: 105 px boyun 27-28 px'i). Yazi yalniz oraya (baslik satiri) yazilir, yelegin ustune tasmaz.
+if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon":
+    KYS_FISLER = dict(KYS_FISLER)
+    KYS_FISLER[17] = ('kira', 0.26, 1.0)
 # Tahtada bos duran raptiyeler (x, z, renk) ve eski zimba telleri (x, z, aci derece)
 KYS_IGNELER = ((-0.220, 1.300, 'green'), (0.221, 1.455, 'red'), (-0.545, 1.905, 'blue'), (0.455, 1.160, 'gold'), (-0.668, 1.215, 'red'))
 KYS_ZIMBALAR = ((-0.44, 1.905, 10.0), (-0.41, 1.898, -35.0), (0.03, 1.905, 80.0), (0.47, 1.900, 5.0), (-0.672, 1.74, 60.0),
@@ -1637,7 +1642,13 @@ def ky_acik_koli_ciz():
         box((0.24, 0.005, 0.30), kagit('#D6BF86', 0.8), (0.03, 0.040, h + ts * 0.7 - 0.15), rot=(0.07, 0.05, 0), bevel=0.001, seg=2)   # dosya gomlegi
         cyl(0.021, 0.30, karton('#B9976A'), (-0.125, 0.02, h + ts - 0.155), rot=(0.16, -0.20, 0), bevel=0.001, segs=20)             # karton rulo
         # onde kapali kargo paketi (ust yarisi koli agzindan tasar)
-        ky_paket_ciz((-0.040, -0.092, h + ts * 0.95 - 0.21), (0.035, -0.05, 0.09))
+        if KY_TOON:
+            # u247 toon: alcak kamerada paketin sol on kosesi ve etiketi kolinin on duvarindan disari tasiyordu (y -0.092,
+            # donus 0.09: on yuz kosede yerel y ~ -0.154 < duvar -0.150). Paket biraz ince (d 0.10 -> 0.09), az donuk
+            # (0.09 -> 0.05) ve geride (-0.085): on yuz en onde ~ -0.139 (ic duvar -0.146), arka yuz ~ -0.036 (kagit destesi -0.030 onunde).
+            ky_paket_ciz((-0.040, -0.085, h + ts * 0.95 - 0.21), (0.035, -0.05, 0.05), d=0.09)
+        else:
+            ky_paket_ciz((-0.040, -0.092, h + ts * 0.95 - 0.21), (0.035, -0.05, 0.09))
     finally:
         kok_kapat()
 

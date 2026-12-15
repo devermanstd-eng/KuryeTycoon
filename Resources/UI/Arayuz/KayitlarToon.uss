@@ -227,3 +227,8 @@
 
 /* ---------------------------------------------------------------- boş yuvanın tozu: uçan zerreler düz lavanta-gri, köşesiz */
 .gs-zemin.gs.kys-kok.kys-toon .kyt-tane { border-radius: 0; background-color: rgb(176, 172, 214); }
+/* u247: kâğıdın üst ~%4,3'ü klipsin çenesinin altında (render'da klips kâğıdın önünde). Toz tabakası klipsin üstüne
+   yarı saydam şerit gibi biniyordu: tabaka ve ağ klipsin alt kenarından başlar. Ağ küçük ve köşede: sol ucu klipse uzanmaz
+   (en: kâğıt eninin %26'sı, klipsin sağ kenarı kâğıdın sağ kenarından ~%29 içeride). */
+.gs-zemin.gs.kys-kok.kys-toon .kyt-tabaka { top: 4.8%; }
+.gs-zemin.gs.kys-kok.kys-toon .kyt-ag { top: 4.8%; width: 26%; height: 18%; }
