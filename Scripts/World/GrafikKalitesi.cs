@@ -371,9 +371,10 @@ namespace KuryeTycoon
                     Sec("Samples", 0);       // AOSampleOption.High
                     Sec("BlurQuality", 0);   // AOBlurQualityOptions.High
                     var ds = tur.GetField("Downsample", bf); if (ds != null && ds.FieldType == typeof(bool)) ds.SetValue(ayar, false);
-                    // u265 (pişmiş gölge): yarıçap 0,09 m → 0,4 m (yalnız çatlak değil saçak altı, köşe, zemin dibi), güç 2,1 → 2,4,
-                    // doğrudan ışığa etkisi 0,22 → 0,35. Son renge katılması Pastel.shader _KuryeAoGuc ile (YeniGorunum).
-                    Say("Radius", 0.4f);
+                    // u265 (pişmiş gölge): yarıçap 0,09 → 0,4, güç 2,1 → 2,4, doğrudan ışığa etkisi 0,22 → 0,35. Son renge katılması
+                    // Pastel.shader _KuryeAoGuc ile (YeniGorunum). u266: yarıçap 0,4 → 0,15. Birim kare (14 m), metre değil: 0,4 = 5,6 m;
+                    // yakın çekimde bank, ağaç, çeşme çevresinde zemine kocaman kara hâleler düşüyordu. 0,15 ≈ 2 m.
+                    Say("Radius", 0.15f);
                     Say("Intensity", 2.4f);
                     Say("DirectLightingStrength", 0.35f);
                 }

@@ -83,7 +83,7 @@ namespace KuryeTycoon
 
         [Header("Pişmiş gölge ve yıpranma (u265)")]
         [Tooltip("Ekran ortam gölgesinin son renge katılma payı (saçak altı, köşe, zemin dibi koyulaşır)")]
-        [Range(0f, 1f)] public float pismisGolge = 0.7f;
+        [Range(0f, 1f)] public float pismisGolge = 0.5f;   // u266: 0,7 → 0,5
         [Tooltip("Duvar dibinde sıcak kir ve duvarda geniş leke")]
         [Range(0f, 1f)] public float yipranma = 0.6f;
 
