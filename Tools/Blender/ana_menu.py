@@ -30,7 +30,7 @@ u247: KURYE_LOGO=tema (Unity: Kurye Tycoon > Blender > Logoyu uret (temali harfl
   P = konum ignesi, A = pizza dilimi, S = yol, ! = ketcap sisesi; u249: D = doner, ORDER'in E'si = siparis fisi, L = patates
   kizartmasi; ORDER krem-beyaz, murekkep kenar ve golge yariya indi. Ayrinti "(a2) temali logo" bolumunde. logo.png'ye dokunmaz.
 u250: temali logoda mor murekkep kenar / golge katmani yok (harfin kendi koyusundan sig derinlik + ince notr kontur + yumusak
-  golge), A delikli, PLEASE'in E'leri sandvic ve sis, ORDER'in R'leri scooter ve kask; harfler cfg "tema_harf" ile secilir.
+  golge), A delikli, PLEASE'in E'leri sandvic ve sis, ORDER'in R'leri bisiklet ve koli; harfler cfg "tema_harf" ile secilir.
 Eksenler: x saga, z yukari, kamera -Y'den +Y'ye bakar (sokak +Y yonunde uzanir).
 """
 import os
@@ -2554,8 +2554,8 @@ LT_SECENEK = {
 # yuvalar: (harf, yuva adi); ORDER'da iki R (R1, R2), E1 ORDER'in E'si, E2 / E3 PLEASE'in E'leri
 LT_UST_YUVA = [('O', 'O'), ('R', 'R1'), ('D', 'D'), ('E', 'E1'), ('R', 'R2')]
 LT_ALT_YUVA = [('P', 'P'), ('L', 'L'), ('E', 'E2'), ('A', 'A'), ('S', 'S'), ('E', 'E3'), ('!', '!')]
-# u252: kullanicinin secimi varsayilan: S2 sosis, P5 kesici, L7 fis (once igne / patates / yol)
-LT_SECIM_VARSAYILAN = {'O': 'burger', 'R1': 'scooter', 'D': 'doner', 'E1': 'fis', 'R2': 'kask', 'P': 'kesici', 'L': 'fis',
+# u252: kullanicinin secimi varsayilan: S2 sosis, P5 kesici, L7 fis (once igne / patates / yol); R1 bisiklet (R9), R2 koli (R10) (once scooter / kask)
+LT_SECIM_VARSAYILAN = {'O': 'burger', 'R1': 'bisiklet', 'D': 'doner', 'E1': 'fis', 'R2': 'koli', 'P': 'kesici', 'L': 'fis',
                        'E2': 'sandvic', 'A': 'pizza', 'S': 'sosis', 'E3': 'sis', '!': 'sise'}
 
 
