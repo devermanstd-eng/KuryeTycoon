@@ -6916,3 +6916,53 @@ ORT. MORAL	متوسط المعنويات
 DİKKAT	انتباه
 Hesap işlemleri	إجراءات الحساب
 Kimlik doğrulama (selfie)	التحقق من الهوية (سيلفي)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	الحسابات ممتلئة: التسجيلات الجديدة في قائمة الانتظار ({0})
+{0} eksik ({1})	نقص في {0} ({1})
+Çalışma saati	ساعات العمل
+kampanya sürüyor	حملة جارية
+Sosyal medya reklamı	إعلان على وسائل التواصل
+7 gün, kayıt +%60	7 أيام، التسجيلات +60%
+7 gün, öğrenci ×2	7 أيام، الطلاب ×2
+Başlat −{0}	ابدأ −{0}
+Müşteri puanı en az	الحد الأدنى لتقييم العملاء
+Ayda iptal en fazla	الحد الأقصى للإلغاء شهريًا
+Kışın hızlı, sağlıklı ve moralli	سريع وبصحة جيدة ومعنويات عالية في الشتاء
+Yağmurda hızlı, paket ıslanmaz	سريع تحت المطر والطرود جافة
+Sıcakta hızlı, geç yorulur	سريع في الحر ويتعب لاحقًا
+Yemek sıcak kalır, daha az hasar	الطعام يبقى ساخنًا وأضرار أقل
+Kaza riski çok daha az	خطر حوادث أقل بكثير
+Telefon kapanmaz, geç yorulur	الهاتف لا ينطفئ ويتعب لاحقًا
+işine yarayacak	سيفيد
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	معدات ستفيد المندوبين الآن لكنها ليست لديهم (حسب الموسم والمركبة).
+Kirli çanta	حقائب متسخة
+{0} yıpranmış	{0} مهترئة
+Yıpranmış çanta	حقائب مهترئة
+kesilecek {0}	سيُخصم {0}
+Ekipmanlar	المعدات
+{0} kuryede	لدى {0} مندوبين
+eksik yok	لا نقص
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	المندوبون الذين سيفيدهم هذا الآن وليس لديهم.
+depoda {0}	{0} في المخزن
+{0}: eksik yok	{0}: لا نقص
+{0}: {1} uyarı	{0}: {1} تحذيرات
+{0}: hatırlatıldı	{0}: تم التذكير
+Hatırlat: {0}	تذكير: {0}
+{0} saat kaldı	متبقٍ {0} ساعة
+toplam maaş {0}	إجمالي الرواتب {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	رواتب نهاية الشهر تتجاوز النقد: خطر الإفلاس!
+{0} çözdü	حُلّت {0}
+Operasyon sorumlusu başvuruları ({0})	طلبات مدير العمليات ({0})
+Son sabah turu	آخر جولة صباحية
+Operasyon kuralları	قواعد العمليات
+bütçe {0} / {1}	الميزانية {0} / {1}
+Teklif edilecek ekipman	المعدات المعروضة
+Yıpranan çantayı yenile	استبدال الحقائب المهترئة
+{0}, şirket öder	{0}، تدفعها الشركة
+Kirli çantayı uyar	التنبيه على الحقائب المتسخة
+ücretsiz, moral biraz düşer	مجاني، تنخفض المعنويات قليلًا
+Yeni kuryeye ne zaman sorsun	متى يُسأل المندوب الجديد
+Kariyer ve efsaneler	المسيرة والأساطير
+Rütbe	الرتبة
+Seviye	المستوى
+Ayrıcalıkları görmek için satırın üstüne gel.	مرّر فوق الصف لرؤية المزايا.
+Efsane koleksiyonu ({0}/{1})	مجموعة الأساطير ({0}/{1})

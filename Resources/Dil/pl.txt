@@ -6916,3 +6916,53 @@ ORT. MORAL	ŚR. MORALE
 DİKKAT	UWAGA
 Hesap işlemleri	Działania na koncie
 Kimlik doğrulama (selfie)	Weryfikacja tożsamości (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Konta pełne: nowe zgłoszenia na liście oczekujących ({0})
+{0} eksik ({1})	Brak: {0} ({1})
+Çalışma saati	Godziny pracy
+kampanya sürüyor	kampania trwa
+Sosyal medya reklamı	Reklama w mediach społecznościowych
+7 gün, kayıt +%60	7 dni, zgłoszenia +60%
+7 gün, öğrenci ×2	7 dni, studenci ×2
+Başlat −{0}	Uruchom −{0}
+Müşteri puanı en az	Minimalna ocena klientów
+Ayda iptal en fazla	Maks. anulowań w miesiącu
+Kışın hızlı, sağlıklı ve moralli	Zimą szybki, zdrowy i w dobrym nastroju
+Yağmurda hızlı, paket ıslanmaz	Szybki w deszczu, paczki suche
+Sıcakta hızlı, geç yorulur	Szybki w upale, później się męczy
+Yemek sıcak kalır, daha az hasar	Jedzenie ciepłe, mniej uszkodzeń
+Kaza riski çok daha az	Znacznie mniejsze ryzyko wypadku
+Telefon kapanmaz, geç yorulur	Telefon się nie rozładuje, później się męczy
+işine yarayacak	przydałoby się
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Sprzęt, który teraz przydałby się kurierom, a którego nie mają (wg pory roku i pojazdu).
+Kirli çanta	Brudne torby
+{0} yıpranmış	{0} zużytych
+Yıpranmış çanta	Zużyte torby
+kesilecek {0}	do potrącenia {0}
+Ekipmanlar	Sprzęt
+{0} kuryede	{0} kurierów ma
+eksik yok	brak braków
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Kurierzy, którym teraz by się przydał, a go nie mają.
+depoda {0}	{0} w magazynie
+{0}: eksik yok	{0}: niczego nie brakuje
+{0}: {1} uyarı	{0}: {1} ostrzeżeń
+{0}: hatırlatıldı	{0}: przypomniano
+Hatırlat: {0}	Przypomnij: {0}
+{0} saat kaldı	zostało {0} h
+toplam maaş {0}	łączne pensje {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Pensje na koniec miesiąca przekraczają kasę: ryzyko bankructwa!
+{0} çözdü	{0} rozwiązanych
+Operasyon sorumlusu başvuruları ({0})	Zgłoszenia na kierownika operacyjnego ({0})
+Son sabah turu	Ostatni poranny obchód
+Operasyon kuralları	Zasady operacyjne
+bütçe {0} / {1}	budżet {0} / {1}
+Teklif edilecek ekipman	Sprzęt do zaoferowania
+Yıpranan çantayı yenile	Wymieniaj zużyte torby
+{0}, şirket öder	{0}, płaci firma
+Kirli çantayı uyar	Upominaj o brudnej torbie
+ücretsiz, moral biraz düşer	za darmo, morale trochę spada
+Yeni kuryeye ne zaman sorsun	Kiedy pytać nowych kurierów
+Kariyer ve efsaneler	Kariera i legendy
+Rütbe	Ranga
+Seviye	Poziom
+Ayrıcalıkları görmek için satırın üstüne gel.	Najedź na wiersz, aby zobaczyć przywileje.
+Efsane koleksiyonu ({0}/{1})	Kolekcja legend ({0}/{1})

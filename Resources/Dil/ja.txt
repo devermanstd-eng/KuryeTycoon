@@ -6916,3 +6916,53 @@ ORT. MORAL	平均士気
 DİKKAT	要注意
 Hesap işlemleri	アカウント操作
 Kimlik doğrulama (selfie)	本人確認（自撮り）
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	アカウント満杯：新規登録は待機リストへ（{0}）
+{0} eksik ({1})	{0}が不足（{1}）
+Çalışma saati	勤務時間
+kampanya sürüyor	キャンペーン中
+Sosyal medya reklamı	SNS広告
+7 gün, kayıt +%60	7日間、登録 +60%
+7 gün, öğrenci ×2	7日間、学生 ×2
+Başlat −{0}	開始 −{0}
+Müşteri puanı en az	最低評価
+Ayda iptal en fazla	月間キャンセル上限
+Kışın hızlı, sağlıklı ve moralli	冬でも速く、健康で元気
+Yağmurda hızlı, paket ıslanmaz	雨でも速く、荷物が濡れない
+Sıcakta hızlı, geç yorulur	暑さでも速く、疲れにくい
+Yemek sıcak kalır, daha az hasar	料理が冷めず、破損が減る
+Kaza riski çok daha az	事故リスクが大幅に低下
+Telefon kapanmaz, geç yorulur	電話が切れず、疲れにくい
+işine yarayacak	役立つ
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	今役立つのに配達員が持っていない装備の数（季節・車両別）。
+Kirli çanta	汚れたバッグ
+{0} yıpranmış	{0}個が劣化
+Yıpranmış çanta	劣化したバッグ
+kesilecek {0}	差引予定 {0}
+Ekipmanlar	装備一覧
+{0} kuryede	{0}人が所持
+eksik yok	不足なし
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	今これが役立つのに持っていない配達員の数。
+depoda {0}	在庫 {0}
+{0}: eksik yok	{0}：不足なし
+{0}: {1} uyarı	{0}：警告{1}件
+{0}: hatırlatıldı	{0}：通知済み
+Hatırlat: {0}	通知：{0}
+{0} saat kaldı	残り{0}時間
+toplam maaş {0}	給与合計 {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	月末の給与が手元資金を超過：倒産の危険！
+{0} çözdü	{0}件解決
+Operasyon sorumlusu başvuruları ({0})	運営担当の応募（{0}）
+Son sabah turu	前回の朝の巡回
+Operasyon kuralları	運営ルール
+bütçe {0} / {1}	予算 {0} / {1}
+Teklif edilecek ekipman	提案する装備
+Yıpranan çantayı yenile	劣化バッグを交換
+{0}, şirket öder	{0}、会社負担
+Kirli çantayı uyar	汚れたバッグを注意
+ücretsiz, moral biraz düşer	無料、士気が少し下がる
+Yeni kuryeye ne zaman sorsun	新人に聞くタイミング
+Kariyer ve efsaneler	キャリアと伝説
+Rütbe	ランク
+Seviye	レベル
+Ayrıcalıkları görmek için satırın üstüne gel.	行にカーソルを合わせると特典を表示。
+Efsane koleksiyonu ({0}/{1})	伝説コレクション（{0}/{1}）

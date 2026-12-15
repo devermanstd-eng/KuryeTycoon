@@ -6916,3 +6916,53 @@ ORT. MORAL	平均士气
 DİKKAT	注意
 Hesap işlemleri	账户操作
 Kimlik doğrulama (selfie)	身份验证（自拍）
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	账号已满：新注册进入候补名单（{0}）
+{0} eksik ({1})	{0}不足（{1}）
+Çalışma saati	工作时间
+kampanya sürüyor	活动进行中
+Sosyal medya reklamı	社交媒体广告
+7 gün, kayıt +%60	7天，注册 +60%
+7 gün, öğrenci ×2	7天，学生 ×2
+Başlat −{0}	开始 −{0}
+Müşteri puanı en az	最低顾客评分
+Ayda iptal en fazla	每月取消上限
+Kışın hızlı, sağlıklı ve moralli	冬天快、健康、士气好
+Yağmurda hızlı, paket ıslanmaz	雨天也快，包裹不湿
+Sıcakta hızlı, geç yorulur	高温下也快，不易疲劳
+Yemek sıcak kalır, daha az hasar	餐食保温，损坏更少
+Kaza riski çok daha az	事故风险大幅降低
+Telefon kapanmaz, geç yorulur	手机不断电，不易疲劳
+işine yarayacak	有用
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	当前对骑手有用但他们没有的装备数量（按季节和车辆）。
+Kirli çanta	脏保温箱
+{0} yıpranmış	{0}个已磨损
+Yıpranmış çanta	磨损保温箱
+kesilecek {0}	待扣 {0}
+Ekipmanlar	装备列表
+{0} kuryede	{0}人拥有
+eksik yok	无缺少
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	当前需要但没有此装备的骑手数量。
+depoda {0}	库存 {0}
+{0}: eksik yok	{0}：无缺少
+{0}: {1} uyarı	{0}：{1}条警告
+{0}: hatırlatıldı	{0}：已提醒
+Hatırlat: {0}	提醒：{0}
+{0} saat kaldı	剩余{0}小时
+toplam maaş {0}	工资总额 {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	月底工资超过现金：有破产风险！
+{0} çözdü	已解决{0}
+Operasyon sorumlusu başvuruları ({0})	运营主管申请（{0}）
+Son sabah turu	上次早间巡查
+Operasyon kuralları	运营规则
+bütçe {0} / {1}	预算 {0} / {1}
+Teklif edilecek ekipman	提供的装备
+Yıpranan çantayı yenile	更换磨损保温箱
+{0}, şirket öder	{0}，公司支付
+Kirli çantayı uyar	提醒脏保温箱
+ücretsiz, moral biraz düşer	免费，士气略降
+Yeni kuryeye ne zaman sorsun	何时询问新骑手
+Kariyer ve efsaneler	职业与传奇
+Rütbe	等级
+Seviye	级别
+Ayrıcalıkları görmek için satırın üstüne gel.	将鼠标悬停在行上查看特权。
+Efsane koleksiyonu ({0}/{1})	传奇收藏（{0}/{1}）

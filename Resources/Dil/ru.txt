@@ -6916,3 +6916,53 @@ ORT. MORAL	СР. МОРАЛЬ
 DİKKAT	ВНИМАНИЕ
 Hesap işlemleri	Действия с аккаунтом
 Kimlik doğrulama (selfie)	Проверка личности (селфи)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Мест нет: новые заявки в листе ожидания ({0})
+{0} eksik ({1})	Не хватает: {0} ({1})
+Çalışma saati	Часы работы
+kampanya sürüyor	кампания идёт
+Sosyal medya reklamı	Реклама в соцсетях
+7 gün, kayıt +%60	7 дней, заявки +60%
+7 gün, öğrenci ×2	7 дней, студенты ×2
+Başlat −{0}	Запустить −{0}
+Müşteri puanı en az	Минимальный рейтинг
+Ayda iptal en fazla	Макс. отмен в месяц
+Kışın hızlı, sağlıklı ve moralli	Зимой быстрый, здоровый и бодрый
+Yağmurda hızlı, paket ıslanmaz	Быстрый в дождь, посылки сухие
+Sıcakta hızlı, geç yorulur	Быстрый в жару, позже устаёт
+Yemek sıcak kalır, daha az hasar	Еда горячая, меньше повреждений
+Kaza riski çok daha az	Риск аварии намного ниже
+Telefon kapanmaz, geç yorulur	Телефон не садится, позже устаёт
+işine yarayacak	пригодилось бы
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Снаряжение, которое сейчас помогло бы курьерам, но которого у них нет (по сезону и транспорту).
+Kirli çanta	Грязные сумки
+{0} yıpranmış	{0} изношено
+Yıpranmış çanta	Изношенные сумки
+kesilecek {0}	к удержанию {0}
+Ekipmanlar	Снаряжение
+{0} kuryede	есть у {0}
+eksik yok	всё есть
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Курьеры, которым это сейчас пригодилось бы, но у них этого нет.
+depoda {0}	на складе {0}
+{0}: eksik yok	{0}: всё есть
+{0}: {1} uyarı	{0}: предупреждений {1}
+{0}: hatırlatıldı	{0}: напомнено
+Hatırlat: {0}	Напомнить: {0}
+{0} saat kaldı	осталось {0} ч
+toplam maaş {0}	всего зарплат {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Зарплаты в конце месяца больше кассы: риск банкротства!
+{0} çözdü	решено {0}
+Operasyon sorumlusu başvuruları ({0})	Заявки на менеджера по операциям ({0})
+Son sabah turu	Последний утренний обход
+Operasyon kuralları	Правила операций
+bütçe {0} / {1}	бюджет {0} / {1}
+Teklif edilecek ekipman	Что предлагать
+Yıpranan çantayı yenile	Менять изношенные сумки
+{0}, şirket öder	{0}, платит компания
+Kirli çantayı uyar	Предупреждать о грязной сумке
+ücretsiz, moral biraz düşer	бесплатно, мораль немного падает
+Yeni kuryeye ne zaman sorsun	Когда спрашивать новичков
+Kariyer ve efsaneler	Карьера и легенды
+Rütbe	Ранг
+Seviye	Уровень
+Ayrıcalıkları görmek için satırın üstüne gel.	Наведите на строку, чтобы увидеть привилегии.
+Efsane koleksiyonu ({0}/{1})	Коллекция легенд ({0}/{1})

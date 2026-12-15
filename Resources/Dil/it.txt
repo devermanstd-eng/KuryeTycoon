@@ -6916,3 +6916,53 @@ ORT. MORAL	MORALE MEDIO
 DİKKAT	ATTENZIONE
 Hesap işlemleri	Azioni account
 Kimlik doğrulama (selfie)	Verifica identità (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Account pieni: nuove iscrizioni in lista d'attesa ({0})
+{0} eksik ({1})	{0} scoperto ({1})
+Çalışma saati	Orario
+kampanya sürüyor	campagna attiva
+Sosyal medya reklamı	Pubblicità sui social
+7 gün, kayıt +%60	7 giorni, iscrizioni +60%
+7 gün, öğrenci ×2	7 giorni, studenti ×2
+Başlat −{0}	Avvia −{0}
+Müşteri puanı en az	Valutazione minima
+Ayda iptal en fazla	Annullamenti max al mese
+Kışın hızlı, sağlıklı ve moralli	Veloce, in salute e motivato d'inverno
+Yağmurda hızlı, paket ıslanmaz	Veloce sotto la pioggia, pacchi asciutti
+Sıcakta hızlı, geç yorulur	Veloce col caldo, si stanca dopo
+Yemek sıcak kalır, daha az hasar	Cibo caldo, meno danni
+Kaza riski çok daha az	Rischio di incidente molto più basso
+Telefon kapanmaz, geç yorulur	Telefono sempre acceso, si stanca dopo
+işine yarayacak	servirebbe
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Attrezzatura che ora servirebbe ai corrieri ma che non hanno (per stagione e veicolo).
+Kirli çanta	Borse sporche
+{0} yıpranmış	{0} consumate
+Yıpranmış çanta	Borse consumate
+kesilecek {0}	da trattenere {0}
+Ekipmanlar	Attrezzature
+{0} kuryede	{0} corrieri ce l'hanno
+eksik yok	nessuno manca
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Corrieri a cui ora servirebbe ma che non ce l'hanno.
+depoda {0}	{0} in magazzino
+{0}: eksik yok	{0}: non manca nulla
+{0}: {1} uyarı	{0}: {1} avvisi
+{0}: hatırlatıldı	{0}: ricordato
+Hatırlat: {0}	Ricorda: {0}
+{0} saat kaldı	{0} h rimaste
+toplam maaş {0}	stipendi totali {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Stipendi di fine mese oltre la cassa: rischio fallimento!
+{0} çözdü	{0} risolti
+Operasyon sorumlusu başvuruları ({0})	Candidature responsabile operativo ({0})
+Son sabah turu	Ultimo giro mattutino
+Operasyon kuralları	Regole operative
+bütçe {0} / {1}	budget {0} / {1}
+Teklif edilecek ekipman	Attrezzatura da offrire
+Yıpranan çantayı yenile	Sostituisci borse consumate
+{0}, şirket öder	{0}, paga l'azienda
+Kirli çantayı uyar	Avvisa per borse sporche
+ücretsiz, moral biraz düşer	gratis, il morale cala un po'
+Yeni kuryeye ne zaman sorsun	Quando chiedere ai nuovi
+Kariyer ve efsaneler	Carriera e leggende
+Rütbe	Grado
+Seviye	Livello
+Ayrıcalıkları görmek için satırın üstüne gel.	Passa sopra una riga per vedere i vantaggi.
+Efsane koleksiyonu ({0}/{1})	Collezione di leggende ({0}/{1})

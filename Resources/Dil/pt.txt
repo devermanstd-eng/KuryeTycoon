@@ -6916,3 +6916,53 @@ ORT. MORAL	MORAL MÉDIA
 DİKKAT	ATENÇÃO
 Hesap işlemleri	Ações da conta
 Kimlik doğrulama (selfie)	Verificação de identidade (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Contas cheias: novos cadastros na lista de espera ({0})
+{0} eksik ({1})	{0} em falta ({1})
+Çalışma saati	Horário
+kampanya sürüyor	campanha ativa
+Sosyal medya reklamı	Anúncio em redes sociais
+7 gün, kayıt +%60	7 dias, cadastros +60%
+7 gün, öğrenci ×2	7 dias, estudantes ×2
+Başlat −{0}	Iniciar −{0}
+Müşteri puanı en az	Avaliação mínima
+Ayda iptal en fazla	Cancelamentos máx. por mês
+Kışın hızlı, sağlıklı ve moralli	Rápido, saudável e animado no inverno
+Yağmurda hızlı, paket ıslanmaz	Rápido na chuva, pacotes secos
+Sıcakta hızlı, geç yorulur	Rápido no calor, cansa mais tarde
+Yemek sıcak kalır, daha az hasar	Comida quente, menos danos
+Kaza riski çok daha az	Risco de acidente muito menor
+Telefon kapanmaz, geç yorulur	Celular não desliga, cansa mais tarde
+işine yarayacak	ajudaria
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Equipamentos que ajudariam os entregadores agora, mas que eles não têm (por estação e veículo).
+Kirli çanta	Bolsas sujas
+{0} yıpranmış	{0} gastas
+Yıpranmış çanta	Bolsas gastas
+kesilecek {0}	a descontar {0}
+Ekipmanlar	Equipamentos
+{0} kuryede	{0} entregadores têm
+eksik yok	nada em falta
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Entregadores a quem isto ajudaria agora, mas que não têm.
+depoda {0}	{0} em estoque
+{0}: eksik yok	{0}: nada em falta
+{0}: {1} uyarı	{0}: {1} avisos
+{0}: hatırlatıldı	{0}: lembrado
+Hatırlat: {0}	Lembrar: {0}
+{0} saat kaldı	faltam {0} h
+toplam maaş {0}	folha total {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Folha do fim do mês excede o caixa: risco de falência!
+{0} çözdü	{0} resolvidas
+Operasyon sorumlusu başvuruları ({0})	Candidaturas a gerente de operações ({0})
+Son sabah turu	Última ronda matinal
+Operasyon kuralları	Regras de operações
+bütçe {0} / {1}	orçamento {0} / {1}
+Teklif edilecek ekipman	Equipamentos a oferecer
+Yıpranan çantayı yenile	Trocar bolsas gastas
+{0}, şirket öder	{0}, a empresa paga
+Kirli çantayı uyar	Avisar sobre bolsas sujas
+ücretsiz, moral biraz düşer	grátis, moral cai um pouco
+Yeni kuryeye ne zaman sorsun	Quando perguntar aos novos
+Kariyer ve efsaneler	Carreira e lendas
+Rütbe	Patente
+Seviye	Nível
+Ayrıcalıkları görmek için satırın üstüne gel.	Passe o mouse numa linha para ver as vantagens.
+Efsane koleksiyonu ({0}/{1})	Coleção de lendas ({0}/{1})

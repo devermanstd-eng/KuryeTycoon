@@ -66,8 +66,9 @@ namespace KuryeTycoon
                 y.Kutu(Dil.L("Kayıt hızı"), Dil.F("~{0:0.#}/gün", 24f * 60f / 210f * ks.KayitCarpani), Dil.L("itibar, bonus, kampanya"), null,
                        Dil.L("Tahmini günlük kayıt: itibar, bonus çarpanı ve kampanyalara göre."));
                 y.KutularBitir();
-                if (up.CourierCapFull)
-                    y.Uyari(Dil.F("Kurye hesapları dolu: süreci bitiren {0} kişi hesap bekliyor. {1}", ks.HesapBekleyen, up.CourierCapHint));
+                // u279: hesaplar dolu bilgisi kutuda (sarı, ipucunda ne yapılacağı); kurallarla ilgili uyarılar burada kısa
+                // (kurallar bölümü kapalı olsa da görünsün)
+                Uyarilar(ks, cm);
 
                 Kapsama();   // haftalık kurye kapsaması (KapsamaTablosu.cs)
                 Huni(ks);
@@ -123,7 +124,8 @@ namespace KuryeTycoon
                     if (gunler.Length == 0) continue;
                     hepsiTamam = false;
                     int bolum = p;
-                    y.Kucuk(Dil.F("{0} eksik ({1}). {2}", WorkPartNames[p], gunler, KapsamaIpucu(p)));
+                    y.Uyari(Dil.F("{0} eksik ({1})", WorkPartNames[p], gunler));   // u279: ne yapılacağı ? rozetinde
+                    y.Yardim(KapsamaIpucu(p));
                     y.Dugme(Dil.F("{0} çalışan adayları göster", WorkPartNames[p]), () =>
                     {
                         System.Array.Clear(ui.workParts, 0, 4);
@@ -136,7 +138,17 @@ namespace KuryeTycoon
 
             void Huni(KayitSistemi ks)
             {
-                y.Bolum(Dil.L("Kayıt süreci"), Dil.L("Her aşamada şu an kaç kişi var; parantez içinde bu hafta o aşamada vazgeçenler."));
+                // u279: bu ve geçen haftanın sayıları görünür cümle değil: başlığın ? rozetinde
+                string hafta = Dil.F("Bu hafta: {0} kayıt · {1} hesap açıldı · {2} kontrolde elendi · ", ks.haftaKayit, ks.haftaAktif, ks.haftaElenen) +
+                               Dil.F("{0} ilk haftada bıraktı · {1} askı", ks.haftaIlkHafta, ks.haftaAski);
+                if (ks.gecenHaftaKayit + ks.gecenHaftaAktif > 0)
+                {
+                    int gb = 0;
+                    foreach (var x in ks.gecenHaftaBirakan) gb += x;
+                    hafta += "\n" + Dil.F("Geçen hafta: {0} kayıt · {1} hesap açıldı · {2} vazgeçti · ", ks.gecenHaftaKayit, ks.gecenHaftaAktif, gb) +
+                             Dil.F("{0} elendi · {1} ilk haftada bıraktı", ks.gecenHaftaElenen, ks.gecenHaftaIlkHafta);
+                }
+                y.Bolum(Dil.L("Kayıt süreci"), Dil.L("Her aşamada şu an kaç kişi var; parantez içinde bu hafta o aşamada vazgeçenler.") + "\n\n" + hafta);
                 int toplam = ks.Adaylar.Count, sira = 0;
                 for (int i = 0; i < 5; i++)
                 {
@@ -148,15 +160,6 @@ namespace KuryeTycoon
                     string ek = s == KayitAsamasi.Ekipman && ks.HesapBekleyen > 0 ? Dil.F(" · {0} hesap bekliyor", ks.HesapBekleyen) : "";
                     y.Cubuk($"{sira}. {KayitSistemi.AsamaAdi(s)}", toplam > 0 ? n / (float)Mathf.Max(4, toplam) : 0f, AsamaRenk[i],
                             $"{n}" + (b > 0 ? $" (−{b})" : "") + ek, 112f);
-                }
-                y.Kucuk(Dil.F("Bu hafta: {0} kayıt · {1} hesap açıldı · {2} kontrolde elendi · ", ks.haftaKayit, ks.haftaAktif, ks.haftaElenen) +
-                        Dil.F("{0} ilk haftada bıraktı · {1} askı", ks.haftaIlkHafta, ks.haftaAski));
-                if (ks.gecenHaftaKayit + ks.gecenHaftaAktif > 0)
-                {
-                    int gb = 0;
-                    foreach (var x in ks.gecenHaftaBirakan) gb += x;
-                    y.Kucuk(Dil.F("Geçen hafta: {0} kayıt · {1} hesap açıldı · {2} vazgeçti · ", ks.gecenHaftaKayit, ks.gecenHaftaAktif, gb) +
-                            Dil.F("{0} elendi · {1} ilk haftada bıraktı", ks.gecenHaftaElenen, ks.gecenHaftaIlkHafta));
                 }
             }
 
@@ -171,70 +174,98 @@ namespace KuryeTycoon
                 }
                 y.CokluSecim(aracAdlari, v => ks.acik[v], v => ks.acik[v] = !ks.acik[v]);
                 if (ks.Dolu)
-                    y.Uyari(Dil.F("Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor ", ks.Adaylar.Count) +
-                            Dil.F("({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi));
+                {
+                    y.Uyari(Dil.F("Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})", ks.BeklemeListesi));   // u279: kısa; ayrıntı rozette
+                    y.Yardim(Dil.F("Kurye hesapları dolu ve süreçte {0} kişi var: yeni kayıtlar kendiliğinden bekleme listesine yazılıyor ", ks.Adaylar.Count) +
+                             Dil.F("({0} kişi). Gelişim'den kurye hesabı sınırını artırınca sürece girerler.", ks.BeklemeListesi));
+                }
             }
 
             void Kontrol(KayitSistemi ks)
             {
-                y.Bolum(Dil.L("Kontrol sıkılığı"), Dil.L("Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir."));
-                y.Secim(KayitSistemi.KontrolAdlari, ks.kontrol, v => ks.kontrol = v);
-                y.Kucuk(ks.kontrol == 0 ? Dil.L("Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).")
-                      : ks.kontrol == 1 ? Dil.L("Normal: 0,5–1,5 gün; çok özensiz adaylar elenir.")
-                      : Dil.L("Sıkı: 1,5–3 gün; özensiz ya da kaba adaylar elenir, uzun bekleyen bir kısmı vazgeçer."));
+                // u279: seyrek değişir: kapalı bölüm, başlığında seçili sıkılık; her seviyenin anlamı ipucunda
+                if (y.KatlanirBasla("kayit-kontrol", Dil.L("Kontrol sıkılığı"), KayitSistemi.KontrolAdlari[ks.kontrol],
+                                    Dil.L("Belgeler, ehliyet ve sigorta (motorlu araç), çalışma izni kontrol edilir.")))
+                {
+                    y.Secim(KayitSistemi.KontrolAdlari, ks.kontrol, v => ks.kontrol = v);
+                    y.Yardim(ks.kontrol == 0 ? Dil.L("Hızlı: kontrol birkaç saat sürer, herkes geçer (özensiz kuryeler de).")
+                           : ks.kontrol == 1 ? Dil.L("Normal: 0,5–1,5 gün; çok özensiz adaylar elenir.")
+                           : Dil.L("Sıkı: 1,5–3 gün; özensiz ya da kaba adaylar elenir, uzun bekleyen bir kısmı vazgeçer."));
+                }
+                y.KatlanirBitir();
             }
 
             void Kampanyalar(KayitSistemi ks)
             {
-                y.Bolum(Dil.L("Kayıt kampanyaları"));
                 for (int k = 0; k < 3; k++)
                 {
                     BonusAdlari[k] = k == 0 ? Dil.L("Yok") : $"+{Ft(KayitSistemi.BonusTutar[k])}";
                     PrimAdlari[k] = k == 0 ? Dil.L("Yok") : Ft(KayitSistemi.PrimTutar[k]);
                 }
-                y.Yazi(Dil.F("Yeni kurye bonusu (ilk {0} teslimata paket başı)", KayitSistemi.BonusAdet), "kucuk");
-                y.Yardim(Dil.L("Kayıtları artırır, süreçte ve ilk haftada vazgeçeni azaltır. Bedeli kampanya gideri olarak ödenir."));
-                y.Secim(BonusAdlari, ks.yeniBonus, v => ks.yeniBonus = v);
-                y.Yazi(Dil.F("Tavsiye primi (tavsiye edilen {0} teslimata ulaşınca, tavsiye edene)", KayitSistemi.BonusAdet), "kucuk");
-                y.Yardim(Dil.L("Morali iyi kuryeler arkadaşlarını getirir. Tavsiyeyle gelenler süreçte yarı yarıya daha az vazgeçer."));
-                y.Secim(PrimAdlari, ks.tavsiyePrim, v => ks.tavsiyePrim = v);
                 int gun = GameClock.I.Day;
-                y.SatirBasla();
-                y.Dugme(ks.ReklamAktif ? Dil.F("Sosyal medya reklamı sürüyor ({0} gün)", ks.reklamBitis - gun + 1)
-                                       : Dil.F("Sosyal medya reklamı (7 gün, kayıt +%60) −{0}", Ft(ks.ReklamBedeli)),
-                        () => ui.ConfirmIfExpensive(ks.ReklamBedeli, Dil.L("Kurye reklamı"),
-                            Dil.F("7 gün sosyal medya reklamı {0} karşılığında verilsin mi?", Ft(ks.ReklamBedeli)), ks.ReklamVer),
-                        !ks.ReklamAktif, "kucuk-dg");
-                y.Dugme(ks.IlanAktif ? $"Üniversite ilanı sürüyor ({ks.ilanBitis - gun + 1} gün)"
-                                     : Dil.F("Üniversite ilanı (7 gün, öğrenci ×2) −{0}", Ft(ks.IlanBedeli)),
-                        () => ui.ConfirmIfExpensive(ks.IlanBedeli, Dil.L("Üniversite ilanı"),
-                            Dil.F("7 gün üniversite ilanı {0} karşılığında asılsın mı?", Ft(ks.IlanBedeli)), ks.IlanVer),
-                        !ks.IlanAktif, "kucuk-dg");
-                y.SatirBitir();
+                // u279: kapalı bölüm; başlığında süren reklam / ilan
+                string sag = ks.ReklamAktif || ks.IlanAktif ? Dil.L("kampanya sürüyor") : null;
+                if (y.KatlanirBasla("kayit-kampanya", Dil.L("Kayıt kampanyaları"), sag))
+                {
+                    y.AyarBaslik(Dil.L("Yeni kurye bonusu"));
+                    y.Yardim(Dil.F("Yeni kurye bonusu (ilk {0} teslimata paket başı)", KayitSistemi.BonusAdet) + ". " +
+                             Dil.L("Kayıtları artırır, süreçte ve ilk haftada vazgeçeni azaltır. Bedeli kampanya gideri olarak ödenir."));
+                    y.Secim(BonusAdlari, ks.yeniBonus, v => ks.yeniBonus = v);
+                    y.AyarBaslik(Dil.L("Tavsiye primi"));
+                    y.Yardim(Dil.F("Tavsiye primi (tavsiye edilen {0} teslimata ulaşınca, tavsiye edene)", KayitSistemi.BonusAdet) + ". " +
+                             Dil.L("Morali iyi kuryeler arkadaşlarını getirir. Tavsiyeyle gelenler süreçte yarı yarıya daha az vazgeçer."));
+                    y.Secim(PrimAdlari, ks.tavsiyePrim, v => ks.tavsiyePrim = v);
+                    // u279: reklam ve ilan: ad + tek kısa satır, düğmede yalnız bedel ya da kalan gün
+                    y.AyarBaslik(Dil.L("Sosyal medya reklamı"), Dil.L("7 gün, kayıt +%60"));
+                    y.SatirBasla();
+                    y.Dugme(ks.ReklamAktif ? Dil.F("{0} gün kaldı", ks.reklamBitis - gun + 1) : Dil.F("Başlat −{0}", Ft(ks.ReklamBedeli)),
+                            () => ui.ConfirmIfExpensive(ks.ReklamBedeli, Dil.L("Kurye reklamı"),
+                                Dil.F("7 gün sosyal medya reklamı {0} karşılığında verilsin mi?", Ft(ks.ReklamBedeli)), ks.ReklamVer),
+                            !ks.ReklamAktif, "kucuk-dg");
+                    y.SatirBitir();
+                    y.AyarBaslik(Dil.L("Üniversite ilanı"), Dil.L("7 gün, öğrenci ×2"));
+                    y.SatirBasla();
+                    y.Dugme(ks.IlanAktif ? Dil.F("{0} gün kaldı", ks.ilanBitis - gun + 1) : Dil.F("Başlat −{0}", Ft(ks.IlanBedeli)),
+                            () => ui.ConfirmIfExpensive(ks.IlanBedeli, Dil.L("Üniversite ilanı"),
+                                Dil.F("7 gün üniversite ilanı {0} karşılığında asılsın mı?", Ft(ks.IlanBedeli)), ks.IlanVer),
+                            !ks.IlanAktif, "kucuk-dg");
+                    y.SatirBitir();
+                }
+                y.KatlanirBitir();
             }
 
             void Kurallar(KayitSistemi ks, CourierManager cm)
             {
-                y.Bolum(Dil.L("Hesap kuralları"), Dil.F("Kurala uymayan kuryenin hesabı otomatik olarak {0} gün askıya alınır; 60 gün içinde 3. askıda hesap kapanır.", KayitSistemi.AskiGun));
                 for (int k = 0; k < 4; k++) PuanAdlari[k] = k == 0 ? Dil.L("Kural yok") : $"{KayitSistemi.PuanSinir[k]:0.0}";
                 for (int k = 0; k < 3; k++) IptalAdlari[k] = k == 0 ? Dil.L("Kural yok") : $"{KayitSistemi.IptalSinir[k] - 1}";
-                y.Kucuk(Dil.L("Müşteri puanı en az (son ~30 teslimat):"));
-                y.Secim(PuanAdlari, ks.puanKurali, v => ks.puanKurali = v);
-                y.Kucuk(Dil.L("Ayda teslim almayı iptal en fazla:"));
-                y.Secim(IptalAdlari, ks.iptalKurali, v => ks.iptalKurali = v);
-                y.Kucuk(Dil.L("Kimlik doğrulama (selfie)"));   // u278: açıklaması "?" rozetinde
-                y.Yardim(Dil.L("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:") + " " + KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
-                y.Secim(KacakCalisma.KontrolAdlari, ks.kimlikKontrol, v => ks.kimlikKontrol = v);
+                // u279: kapalı bölüm; her kural tek satır başlık + seçenekler, açıklamaları ipucunda
+                if (y.KatlanirBasla("kayit-kural", Dil.L("Hesap kuralları"), null,
+                                    Dil.F("Kurala uymayan kuryenin hesabı otomatik olarak {0} gün askıya alınır; 60 gün içinde 3. askıda hesap kapanır.", KayitSistemi.AskiGun)))
+                {
+                    y.AyarBaslik(Dil.L("Müşteri puanı en az"));
+                    y.Yardim(Dil.L("Müşteri puanı en az (son ~30 teslimat):").TrimEnd(':'));
+                    y.Secim(PuanAdlari, ks.puanKurali, v => ks.puanKurali = v);
+                    y.AyarBaslik(Dil.L("Ayda iptal en fazla"));
+                    y.Yardim(Dil.L("Ayda teslim almayı iptal en fazla:").TrimEnd(':'));
+                    y.Secim(IptalAdlari, ks.iptalKurali, v => ks.iptalKurali = v);
+                    y.AyarBaslik(Dil.L("Kimlik doğrulama (selfie)"));
+                    y.Yardim(Dil.L("Kimlik doğrulama (selfie): hesabını başkasına kullandıranları yakalar:") + " " + KacakCalisma.KontrolAciklama(ks.kimlikKontrol));
+                    y.Secim(KacakCalisma.KontrolAdlari, ks.kimlikKontrol, v => ks.kimlikKontrol = v);
+                }
+                y.KatlanirBitir();
+            }
 
-                int supheli = 0;
-                foreach (var c in cm.Couriers) if (KacakCalisma.Supheli(c)) supheli++;
-                if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli));
-                int risk = 0, askida = 0;
+            /// <summary>u279: kurallarla ilgili uyarılar (şüpheli, puanı sınıra yakın, askıda): kısa, kutuların hemen altında.</summary>
+            void Uyarilar(KayitSistemi ks, CourierManager cm)
+            {
+                int supheli = 0, risk = 0, askida = 0;
                 foreach (var c in cm.Couriers)
                 {
+                    if (KacakCalisma.Supheli(c)) supheli++;
                     if (ks.Askida(c)) { askida++; continue; }
                     if (ks.MinPuan > 0f && c.puanAdet >= 20 && c.puanOrt < ks.MinPuan + 0.15f) risk++;
                 }
+                if (supheli > 0) y.Uyari(Dil.F("{0} kurye şüpheli: hesabını başkası kullanıyor olabilir (Kuryeler > kart > \"Selfie iste\").", supheli));
                 if (risk > 0) y.Uyari(Dil.F("{0} kuryenin puanı sınıra yakın.", risk));
                 if (askida > 0) y.Kucuk(Dil.F("Şu an hesabı askıda: {0} kurye (Kuryeler penceresinde kartında yazar).", askida));
             }
@@ -292,7 +323,8 @@ namespace KuryeTycoon
                     foreach (var a in ks.Adaylar) if (ui.WorkInfoFor(a.aday.occupation, a.aday.scheduleSeed, GameClock.I).parts[i]) n++;
                     saatAdlari.Add($"{WorkPartNames[i]} ({n})");
                 }
-                y.Kucuk(Dil.L("Çalışma saati (birden fazla seçebilirsin) · Sabah 06–12 · Öğlen 12–17 · Akşam 17–22 · Gece 22–06"));
+                y.Kucuk(Dil.L("Çalışma saati"));   // u279: saat aralıkları ? rozetinde
+                y.Yardim(Dil.L("Çalışma saati (birden fazla seçebilirsin) · Sabah 06–12 · Öğlen 12–17 · Akşam 17–22 · Gece 22–06"));
                 y.CokluSecim(saatAdlari, i => ui.workParts[i], i => ui.workParts[i] = !ui.workParts[i]);
                 if (!ui.AnyWorkPart) return;
 

@@ -41,6 +41,8 @@ namespace KuryeTycoon
                 public bool deger;
                 public Action<bool> onayYaz;
                 public readonly List<Label> hucreler = new List<Label>();
+                public string anahtar;          // u279: katlanır bölümün anahtarı
+                public VisualElement govde;     // u279: katlanır bölümün gövdesi
             }
 
             class Kap
@@ -224,6 +226,104 @@ namespace KuryeTycoon
                 }
                 U.Goster(o.yardim, vr);
                 if (vr) IpucuVer(o, o.yardim, metin);
+            }
+
+            // ------------------------------------------------------------------ u279: sade pencere parçaları (Pencereler.uss)
+
+            /// <summary>u279: katlanır başlığa tıklanınca true: seyrek yenilenen sekmeler (UiYaziciSekme) beklemeden yeniler.</summary>
+            internal static bool HemenYenile;
+
+            /// <summary>
+            /// Katlanır bölüm: başlığa tıklayınca açılır / kapanır (durum oturum boyunca anahtara göre: U.Katlanir.Durumlar).
+            /// Kapalıyken içi yazılmaz: <c>if (y.KatlanirBasla(...)) { ... } y.KatlanirBitir();</c>. sag: başlığın sağında
+            /// kısa durum (ör. seçili kontrol sıkılığı). yardim verilirse başlığın üstüne gelince açıklama.
+            /// </summary>
+            public bool KatlanirBasla(string anahtar, string baslik, string sag = null, string yardim = null, bool varsayilanAcik = false)
+            {
+                if (!U.Katlanir.Durumlar.ContainsKey(anahtar)) U.Katlanir.Durumlar[anahtar] = varsayilanAcik;
+                var o = Al("katlanir", () =>
+                {
+                    var x = new Oge { e = U.El(null, "katlanir") };
+                    var bas = U.El(x.e, "katlanir-bas");
+                    x.a = U.Kalin(bas, "", "katlanir-yazi", "esnek");
+                    x.b = U.Yazi(bas, "", "katlanir-sag");
+                    x.c = U.Kalin(bas, "▼", "katlanir-ok");
+                    x.govde = U.El(x.e, "katlanir-govde");
+                    x.ic = new Kap { e = x.govde };
+                    U.Tikla(bas, () =>
+                    {
+                        U.Katlanir.Durumlar[x.anahtar] = !(U.Katlanir.Durumlar.TryGetValue(x.anahtar, out var a0) && a0);
+                        HemenYenile = true;   // yarım saniyede bir yenilenen sekmeler de hemen açılsın
+                        ui.UiSekmeyiYenile();
+                        HemenYenile = false;
+                    });
+                    x.rozet = bas;
+                    return x;
+                });
+                o.anahtar = anahtar;
+                bool acik = U.Katlanir.Durumlar.TryGetValue(anahtar, out var a) && a;
+                U.Metin(o.a, baslik);
+                U.Goster(o.b, !string.IsNullOrEmpty(sag));
+                if (!string.IsNullOrEmpty(sag)) U.Metin(o.b, sag);
+                U.Metin(o.c, acik ? "▲" : "▼");
+                o.e.EnableInClassList("acik", acik);
+                U.Goster(o.govde, acik);
+                if (!string.IsNullOrEmpty(yardim) || o.ipucuKayitli) IpucuVer(o, o.rozet, yardim);
+                o.ic.i = 0;
+                yigin.Add(o.ic);
+                return acik;
+            }
+
+            public void KatlanirBitir() => KapKapat();
+
+            /// <summary>Ayar başlığı: kalın ad, altında en çok bir kısa satır (ardından gelen Secim / CokluSecim bu ayarındır).</summary>
+            public void AyarBaslik(string baslik, string alt = null)
+            {
+                var o = Al("ayarbaslik", () =>
+                {
+                    var x = new Oge { e = U.El(null, "ayar-satir", "ayar-ust") };
+                    var sol = U.Gecirgen(x.e, "ayar-sol");
+                    x.a = U.Kalin(sol, "", "ayar-baslik");
+                    x.b = U.Yazi(sol, "", "ayar-alt");
+                    return x;
+                });
+                U.Metin(o.a, baslik);
+                U.Goster(o.b, !string.IsNullOrEmpty(alt));
+                if (!string.IsNullOrEmpty(alt)) U.Metin(o.b, alt);
+            }
+
+            /// <summary>Ayar satırı onay kutusuyla: kalın ad, altında kısa satır, sağda kutu; satırın tamamı tıklanır.</summary>
+            public void AyarOnay(string baslik, string alt, bool deger, Action<bool> yaz)
+            {
+                var o = Al("ayaronay", () =>
+                {
+                    var x = new Oge();
+                    var a = U.AyarSatiriEkle(null, "", "", () => x.deger, v => { x.deger = v; x.onayYaz?.Invoke(v); });
+                    x.e = a.kok;
+                    x.a = a.baslik;
+                    x.b = a.alt;
+                    x.onay = a.onay;
+                    return x;
+                });
+                o.deger = deger;
+                o.onayYaz = yaz;
+                U.Metin(o.a, baslik);
+                U.Goster(o.b, !string.IsNullOrEmpty(alt));
+                if (!string.IsNullOrEmpty(alt)) U.Metin(o.b, alt);
+                o.onay.Yenile();
+            }
+
+            /// <summary>Küçük haplar satırı ("2 iade · 1 şaka" gibi kısa sayılar): HapSatirBasla, Hap..., HapSatirBitir.</summary>
+            public void HapSatirBasla() => KapAc("hapsatir", "hap-satir", null);
+            public void HapSatirBitir() => KapKapat();
+
+            public void Hap(string metin, string sinif = null, string ipucu = null)
+            {
+                var o = Al("hap", () => new Oge { e = U.El(null, "hap") });
+                if (o.a == null) o.a = U.Yazi(o.e, "", "hap-yazi");
+                SinifAyarla(o.e, o, sinif);
+                U.Metin(o.a, metin);
+                if (!string.IsNullOrEmpty(ipucu) || o.ipucuKayitli) IpucuVer(o, o.e, ipucu);
             }
 
             void IpucuVer(Oge o, VisualElement e, string metin)

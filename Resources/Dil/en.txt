@@ -6916,3 +6916,53 @@ ORT. MORAL	AVG. MORALE
 DİKKAT	ATTENTION
 Hesap işlemleri	Account actions
 Kimlik doğrulama (selfie)	ID check (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Accounts full: new sign-ups are on the waiting list ({0})
+{0} eksik ({1})	{0} short ({1})
+Çalışma saati	Working hours
+kampanya sürüyor	campaign running
+Sosyal medya reklamı	Social media ad
+7 gün, kayıt +%60	7 days, sign-ups +60%
+7 gün, öğrenci ×2	7 days, students ×2
+Başlat −{0}	Start −{0}
+Müşteri puanı en az	Minimum customer rating
+Ayda iptal en fazla	Max cancellations per month
+Kışın hızlı, sağlıklı ve moralli	Fast, healthy and cheerful in winter
+Yağmurda hızlı, paket ıslanmaz	Fast in rain, parcels stay dry
+Sıcakta hızlı, geç yorulur	Fast in heat, tires later
+Yemek sıcak kalır, daha az hasar	Food stays hot, less damage
+Kaza riski çok daha az	Much lower accident risk
+Telefon kapanmaz, geç yorulur	Phone stays on, tires later
+işine yarayacak	would help
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Gear couriers would benefit from right now but don't have (by season and vehicle).
+Kirli çanta	Dirty bags
+{0} yıpranmış	{0} worn out
+Yıpranmış çanta	Worn bags
+kesilecek {0}	to deduct {0}
+Ekipmanlar	Gear
+{0} kuryede	{0} couriers have it
+eksik yok	none missing
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Couriers who would benefit from this now but don't have it.
+depoda {0}	{0} in stock
+{0}: eksik yok	{0}: nothing missing
+{0}: {1} uyarı	{0}: {1} warnings
+{0}: hatırlatıldı	{0}: reminded
+Hatırlat: {0}	Remind: {0}
+{0} saat kaldı	{0} h left
+toplam maaş {0}	total payroll {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Month-end payroll exceeds cash: bankruptcy risk!
+{0} çözdü	{0} solved
+Operasyon sorumlusu başvuruları ({0})	Operations manager applications ({0})
+Son sabah turu	Last morning round
+Operasyon kuralları	Operations rules
+bütçe {0} / {1}	budget {0} / {1}
+Teklif edilecek ekipman	Gear to offer
+Yıpranan çantayı yenile	Replace worn bags
+{0}, şirket öder	{0}, company pays
+Kirli çantayı uyar	Warn about dirty bags
+ücretsiz, moral biraz düşer	free, morale drops a little
+Yeni kuryeye ne zaman sorsun	When to ask new couriers
+Kariyer ve efsaneler	Careers and legends
+Rütbe	Rank
+Seviye	Level
+Ayrıcalıkları görmek için satırın üstüne gel.	Hover a row to see its perks.
+Efsane koleksiyonu ({0}/{1})	Legend collection ({0}/{1})

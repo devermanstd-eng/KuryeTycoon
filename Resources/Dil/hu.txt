@@ -6916,3 +6916,53 @@ ORT. MORAL	ÁTL. MORÁL
 DİKKAT	FIGYELEM
 Hesap işlemleri	Fiókműveletek
 Kimlik doğrulama (selfie)	Személyazonosság-ellenőrzés (szelfi)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Fiókok betelve: új jelentkezők várólistán ({0})
+{0} eksik ({1})	{0} hiányos ({1})
+Çalışma saati	Munkaidő
+kampanya sürüyor	kampány fut
+Sosyal medya reklamı	Közösségimédia-hirdetés
+7 gün, kayıt +%60	7 nap, jelentkezés +60%
+7 gün, öğrenci ×2	7 nap, diákok ×2
+Başlat −{0}	Indítás −{0}
+Müşteri puanı en az	Minimum ügyfélértékelés
+Ayda iptal en fazla	Havi lemondás legfeljebb
+Kışın hızlı, sağlıklı ve moralli	Télen gyors, egészséges és jókedvű
+Yağmurda hızlı, paket ıslanmaz	Esőben gyors, a csomag nem ázik
+Sıcakta hızlı, geç yorulur	Melegben gyors, később fárad
+Yemek sıcak kalır, daha az hasar	Az étel meleg marad, kevesebb kár
+Kaza riski çok daha az	Sokkal kisebb balesetveszély
+Telefon kapanmaz, geç yorulur	Nem merül le a telefon, később fárad
+işine yarayacak	hasznos lenne
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Felszerelés, ami most hasznos lenne a futároknak, de nincs meg (évszak és jármű szerint).
+Kirli çanta	Koszos táska
+{0} yıpranmış	{0} elhasznált
+Yıpranmış çanta	Elhasznált táska
+kesilecek {0}	levonandó {0}
+Ekipmanlar	Felszerelések
+{0} kuryede	{0} futárnál
+eksik yok	nincs hiány
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Futárok, akiknek most hasznos lenne, de nincs nekik.
+depoda {0}	{0} raktáron
+{0}: eksik yok	{0}: nincs hiány
+{0}: {1} uyarı	{0}: {1} figyelmeztetés
+{0}: hatırlatıldı	{0}: emlékeztetve
+Hatırlat: {0}	Emlékeztetés: {0}
+{0} saat kaldı	{0} óra van hátra
+toplam maaş {0}	összes bér {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	A hó végi bér több, mint a kassza: csődveszély!
+{0} çözdü	{0} megoldva
+Operasyon sorumlusu başvuruları ({0})	Üzemvezetői jelentkezések ({0})
+Son sabah turu	Utolsó reggeli kör
+Operasyon kuralları	Üzemi szabályok
+bütçe {0} / {1}	keret {0} / {1}
+Teklif edilecek ekipman	Felajánlható felszerelés
+Yıpranan çantayı yenile	Elhasznált táska cseréje
+{0}, şirket öder	{0}, a cég fizeti
+Kirli çantayı uyar	Koszos táska miatt figyelmeztet
+ücretsiz, moral biraz düşer	ingyenes, a morál kicsit csökken
+Yeni kuryeye ne zaman sorsun	Mikor kérdezze az új futárt
+Kariyer ve efsaneler	Karrier és legendák
+Rütbe	Rang
+Seviye	Szint
+Ayrıcalıkları görmek için satırın üstüne gel.	A kiváltságokért vidd az egeret a sorra.
+Efsane koleksiyonu ({0}/{1})	Legendagyűjtemény ({0}/{1})

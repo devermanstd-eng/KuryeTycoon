@@ -6916,3 +6916,53 @@ ORT. MORAL	MORAL MEDIA
 DİKKAT	ATENCIÓN
 Hesap işlemleri	Acciones de cuenta
 Kimlik doğrulama (selfie)	Verificación de identidad (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Cuentas llenas: nuevos registros en lista de espera ({0})
+{0} eksik ({1})	Falta {0} ({1})
+Çalışma saati	Horario
+kampanya sürüyor	campaña activa
+Sosyal medya reklamı	Anuncio en redes sociales
+7 gün, kayıt +%60	7 días, registros +60%
+7 gün, öğrenci ×2	7 días, estudiantes ×2
+Başlat −{0}	Iniciar −{0}
+Müşteri puanı en az	Valoración mínima
+Ayda iptal en fazla	Cancelaciones máx. al mes
+Kışın hızlı, sağlıklı ve moralli	Rápido, sano y animado en invierno
+Yağmurda hızlı, paket ıslanmaz	Rápido con lluvia, paquetes secos
+Sıcakta hızlı, geç yorulur	Rápido con calor, se cansa menos
+Yemek sıcak kalır, daha az hasar	La comida sigue caliente, menos daños
+Kaza riski çok daha az	Mucho menos riesgo de accidente
+Telefon kapanmaz, geç yorulur	El móvil no se apaga, se cansa menos
+işine yarayacak	les serviría
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Equipo que ahora serviría a los repartidores y no tienen (según estación y vehículo).
+Kirli çanta	Mochilas sucias
+{0} yıpranmış	{0} desgastadas
+Yıpranmış çanta	Mochilas desgastadas
+kesilecek {0}	por descontar {0}
+Ekipmanlar	Equipo
+{0} kuryede	{0} repartidores lo tienen
+eksik yok	no falta
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Repartidores a los que ahora les serviría y no lo tienen.
+depoda {0}	{0} en almacén
+{0}: eksik yok	{0}: no le falta nada
+{0}: {1} uyarı	{0}: {1} avisos
+{0}: hatırlatıldı	{0}: recordado
+Hatırlat: {0}	Recordar: {0}
+{0} saat kaldı	quedan {0} h
+toplam maaş {0}	nómina total {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	La nómina de fin de mes supera la caja: ¡riesgo de quiebra!
+{0} çözdü	{0} resueltas
+Operasyon sorumlusu başvuruları ({0})	Solicitudes de jefe de operaciones ({0})
+Son sabah turu	Última ronda matutina
+Operasyon kuralları	Reglas de operaciones
+bütçe {0} / {1}	presupuesto {0} / {1}
+Teklif edilecek ekipman	Equipo a ofrecer
+Yıpranan çantayı yenile	Reponer mochilas desgastadas
+{0}, şirket öder	{0}, paga la empresa
+Kirli çantayı uyar	Avisar de mochilas sucias
+ücretsiz, moral biraz düşer	gratis, la moral baja un poco
+Yeni kuryeye ne zaman sorsun	Cuándo preguntar a los nuevos
+Kariyer ve efsaneler	Carrera y leyendas
+Rütbe	Rango
+Seviye	Nivel
+Ayrıcalıkları görmek için satırın üstüne gel.	Pasa el ratón por una fila para ver sus ventajas.
+Efsane koleksiyonu ({0}/{1})	Colección de leyendas ({0}/{1})

@@ -6916,3 +6916,53 @@ ORT. MORAL	Ø MORAL
 DİKKAT	ACHTUNG
 Hesap işlemleri	Kontoaktionen
 Kimlik doğrulama (selfie)	Identitätsprüfung (Selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Konten voll: neue Anmeldungen auf der Warteliste ({0})
+{0} eksik ({1})	{0} fehlt ({1})
+Çalışma saati	Arbeitszeit
+kampanya sürüyor	Kampagne läuft
+Sosyal medya reklamı	Social-Media-Werbung
+7 gün, kayıt +%60	7 Tage, Anmeldungen +60 %
+7 gün, öğrenci ×2	7 Tage, Studierende ×2
+Başlat −{0}	Starten −{0}
+Müşteri puanı en az	Mindestbewertung
+Ayda iptal en fazla	Max. Stornos pro Monat
+Kışın hızlı, sağlıklı ve moralli	Im Winter schnell, gesund und gut gelaunt
+Yağmurda hızlı, paket ıslanmaz	Schnell bei Regen, Pakete bleiben trocken
+Sıcakta hızlı, geç yorulur	Schnell bei Hitze, ermüdet später
+Yemek sıcak kalır, daha az hasar	Essen bleibt warm, weniger Schäden
+Kaza riski çok daha az	Viel geringeres Unfallrisiko
+Telefon kapanmaz, geç yorulur	Handy bleibt an, ermüdet später
+işine yarayacak	würde helfen
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Ausrüstung, die Kurieren jetzt helfen würde, die sie aber nicht haben (nach Jahreszeit und Fahrzeug).
+Kirli çanta	Schmutzige Taschen
+{0} yıpranmış	{0} abgenutzt
+Yıpranmış çanta	Abgenutzte Taschen
+kesilecek {0}	abzuziehen {0}
+Ekipmanlar	Ausrüstung
+{0} kuryede	{0} Kuriere haben es
+eksik yok	nichts fehlt
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Kuriere, denen das jetzt helfen würde, die es aber nicht haben.
+depoda {0}	{0} im Lager
+{0}: eksik yok	{0}: nichts fehlt
+{0}: {1} uyarı	{0}: {1} Warnungen
+{0}: hatırlatıldı	{0}: erinnert
+Hatırlat: {0}	Erinnern: {0}
+{0} saat kaldı	noch {0} Std.
+toplam maaş {0}	Gehälter gesamt {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Gehälter zum Monatsende übersteigen die Kasse: Insolvenzgefahr!
+{0} çözdü	{0} gelöst
+Operasyon sorumlusu başvuruları ({0})	Bewerbungen Betriebsleitung ({0})
+Son sabah turu	Letzte Morgenrunde
+Operasyon kuralları	Betriebsregeln
+bütçe {0} / {1}	Budget {0} / {1}
+Teklif edilecek ekipman	Anzubietende Ausrüstung
+Yıpranan çantayı yenile	Abgenutzte Taschen ersetzen
+{0}, şirket öder	{0}, Firma zahlt
+Kirli çantayı uyar	Bei schmutziger Tasche ermahnen
+ücretsiz, moral biraz düşer	kostenlos, Moral sinkt etwas
+Yeni kuryeye ne zaman sorsun	Wann neue Kuriere fragen
+Kariyer ve efsaneler	Karriere und Legenden
+Rütbe	Rang
+Seviye	Stufe
+Ayrıcalıkları görmek için satırın üstüne gel.	Für Vorteile mit der Maus über die Zeile fahren.
+Efsane koleksiyonu ({0}/{1})	Legendensammlung ({0}/{1})

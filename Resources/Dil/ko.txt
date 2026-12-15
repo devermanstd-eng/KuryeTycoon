@@ -6916,3 +6916,53 @@ ORT. MORAL	평균 사기
 DİKKAT	주의
 Hesap işlemleri	계정 작업
 Kimlik doğrulama (selfie)	신원 확인(셀피)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	계정 가득 참: 신규 가입은 대기 명단에 ({0})
+{0} eksik ({1})	{0} 부족 ({1})
+Çalışma saati	근무 시간
+kampanya sürüyor	캠페인 진행 중
+Sosyal medya reklamı	SNS 광고
+7 gün, kayıt +%60	7일, 가입 +60%
+7 gün, öğrenci ×2	7일, 학생 ×2
+Başlat −{0}	시작 −{0}
+Müşteri puanı en az	최소 고객 평점
+Ayda iptal en fazla	월 최대 취소
+Kışın hızlı, sağlıklı ve moralli	겨울에도 빠르고 건강하며 사기 유지
+Yağmurda hızlı, paket ıslanmaz	비에도 빠르고 짐이 젖지 않음
+Sıcakta hızlı, geç yorulur	더위에도 빠르고 덜 지침
+Yemek sıcak kalır, daha az hasar	음식이 따뜻하고 파손 감소
+Kaza riski çok daha az	사고 위험 크게 감소
+Telefon kapanmaz, geç yorulur	휴대폰이 꺼지지 않고 덜 지침
+işine yarayacak	도움이 됨
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	지금 도움이 되지만 배달원이 가지고 있지 않은 장비 수(계절·차량 기준).
+Kirli çanta	더러운 가방
+{0} yıpranmış	{0}개 낡음
+Yıpranmış çanta	낡은 가방
+kesilecek {0}	공제 예정 {0}
+Ekipmanlar	장비 목록
+{0} kuryede	{0}명 보유
+eksik yok	부족 없음
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	지금 도움이 되지만 이 장비가 없는 배달원 수.
+depoda {0}	재고 {0}
+{0}: eksik yok	{0}: 부족 없음
+{0}: {1} uyarı	{0}: 경고 {1}개
+{0}: hatırlatıldı	{0}: 알림 완료
+Hatırlat: {0}	알림: {0}
+{0} saat kaldı	{0}시간 남음
+toplam maaş {0}	총 급여 {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	월말 급여가 현금보다 많음: 파산 위험!
+{0} çözdü	{0}건 해결
+Operasyon sorumlusu başvuruları ({0})	운영 담당자 지원 ({0})
+Son sabah turu	지난 아침 점검
+Operasyon kuralları	운영 규칙
+bütçe {0} / {1}	예산 {0} / {1}
+Teklif edilecek ekipman	제안할 장비
+Yıpranan çantayı yenile	낡은 가방 교체
+{0}, şirket öder	{0}, 회사 부담
+Kirli çantayı uyar	더러운 가방 경고
+ücretsiz, moral biraz düşer	무료, 사기가 조금 떨어짐
+Yeni kuryeye ne zaman sorsun	신규 배달원에게 묻는 시점
+Kariyer ve efsaneler	경력과 전설
+Rütbe	등급
+Seviye	레벨
+Ayrıcalıkları görmek için satırın üstüne gel.	행에 마우스를 올리면 특전이 보입니다.
+Efsane koleksiyonu ({0}/{1})	전설 컬렉션 ({0}/{1})

@@ -18,7 +18,7 @@ namespace KuryeTycoon
             public override void Acildi() { son = -10f; }
             public override void Yenile()
             {
-                if (GameClock.I == null || Time.unscaledTime - son < 0.5f) return;
+                if (GameClock.I == null || (!Yazici.HemenYenile && Time.unscaledTime - son < 0.5f)) return;
                 son = Time.unscaledTime;
                 y.Basla();
                 Yaz();
@@ -126,13 +126,19 @@ namespace KuryeTycoon
 
         class UiEfsaneler : UiYaziciSekme
         {
+            static readonly string[] TabloBaslik = new string[4];
+            static readonly string[] RutbeHucre = new string[3];
+            static readonly string[] KuryeHucre = new string[4];
+
             protected override void Yaz()
             {
                 var cm = CourierManager.I;
                 if (cm == null) return;
-                y.Yazi(Dil.L("Kuryeler teslimat yaptıkça seviye atlar ve rütbe kazanır. Çok nadiren lakaplı bir efsane kurye başvurur."));
-                y.Yardim(Dil.L("Seviye hızı artırır (seviye başı +%4); rütbeler küçük ayrıcalıklar ekler. Efsaneler başvuruların yaklaşık %1'i (şirketin 5. gününden sonra), ") +
-                         Dil.L("kayıt sürecinde neredeyse hiç vazgeçmez. İşe aldığın efsaneler bu bilgisayardaki koleksiyona yazılır."));
+                // u279: giriş paragrafı başlığın ? rozetinde; rütbeler ve en tecrübeliler tablo; bilinmeyen efsaneler tek satır hap
+                y.Bolum(Dil.L("Kariyer ve efsaneler"),
+                        Dil.L("Kuryeler teslimat yaptıkça seviye atlar ve rütbe kazanır. Çok nadiren lakaplı bir efsane kurye başvurur.") + "\n\n" +
+                        Dil.L("Seviye hızı artırır (seviye başı +%4); rütbeler küçük ayrıcalıklar ekler. Efsaneler başvuruların yaklaşık %1'i (şirketin 5. gününden sonra), ") +
+                        Dil.L("kayıt sürecinde neredeyse hiç vazgeçmez. İşe aldığın efsaneler bu bilgisayardaki koleksiyona yazılır."));
 
                 var sayac = new int[KuryeKariyer.Rutbeler.Length];
                 int efsane = 0;
@@ -143,36 +149,64 @@ namespace KuryeTycoon
                 y.Kutu(Dil.L("Seri"), Kutlama.I != null ? $"×{Kutlama.I.seri}" : "—", Kutlama.I != null ? Dil.F("rekor {0}", Kutlama.I.enIyiSeri) : "");
                 y.KutularBitir();
 
-                y.Bolum(Dil.L("Rütbeler"));
-                for (int r = 0; r < KuryeKariyer.Rutbeler.Length; r++)
-                {
-                    int minLv = 0;
-                    for (int lv = 1; lv < 40; lv++) if (KuryeKariyer.Rutbe(lv) == r) { minLv = lv; break; }
-                    string ayr = KuryeKariyer.RutbeAyricaliklari[r];
-                    y.KV(Dil.F("{0} (seviye {1}+) · {2} kurye", KuryeKariyer.Rutbeler[r], minLv, sayac[r]), ayr == "—" ? Dil.L("seviye hız bonusu") : ayr);
-                }
-
+                // En tecrübeliler: tablo (sonraki rütbe satırın ipucunda)
                 y.Bolum(Dil.L("Ekipteki en tecrübeliler"));
                 var liste = new System.Collections.Generic.List<Courier>(cm.Couriers);
                 liste.Sort((a, b) => b.level != a.level ? b.level.CompareTo(a.level) : b.deliveries.CompareTo(a.deliveries));
-                for (int i = 0; i < liste.Count && i < 8; i++)
+                if (liste.Count == 0) y.Yazi(Dil.L("Henüz kurye yok."), "bos-durum");
+                else
                 {
-                    var c = liste[i];
-                    int sonraki = KuryeKariyer.SonrakiRutbeSeviyesi(c.level);
-                    y.Noktali(Dil.F("{0} · {1} (seviye {2}) · {3} teslimat", c.courierName, KuryeKariyer.RutbeAdi(c.level), c.level, c.deliveries) +
-                              (sonraki > 0 ? Dil.F(" · {0} için seviye {1}", KuryeKariyer.Rutbeler[KuryeKariyer.Rutbe(c.level) + 1], sonraki) : ""),
-                              KuryeKariyer.EfsaneMi(c) ? MapFx.Altin : U.Soluk);
+                    y.KartBasla("kapsama-tablo");
+                    TabloBaslik[0] = Dil.L("Kurye"); TabloBaslik[1] = Dil.L("Rütbe"); TabloBaslik[2] = Dil.L("Seviye"); TabloBaslik[3] = Dil.L("Teslimat");
+                    y.Tablo(TabloBaslik, true);
+                    for (int i = 0; i < liste.Count && i < 8; i++)
+                    {
+                        var c = liste[i];
+                        int sonraki = KuryeKariyer.SonrakiRutbeSeviyesi(c.level);
+                        KuryeHucre[0] = c.ShortName;
+                        KuryeHucre[1] = KuryeKariyer.RutbeAdi(c.level);
+                        KuryeHucre[2] = c.level.ToString();
+                        KuryeHucre[3] = c.deliveries.ToString();
+                        y.Tablo(KuryeHucre, false, KuryeKariyer.EfsaneMi(c) ? MapFx.Altin : (Color?)null, null,
+                                c.courierName + (sonraki > 0 ? Dil.F(" · {0} için seviye {1}", KuryeKariyer.Rutbeler[KuryeKariyer.Rutbe(c.level) + 1], sonraki) : ""));
+                    }
+                    y.KartBitir();
                 }
-                if (liste.Count == 0) y.Kucuk(Dil.L("Henüz kurye yok."));
 
-                y.Bolum(Dil.L("Efsane koleksiyonu"));
+                // Rütbeler: tablo, seyrek bakılır: kapalı bölüm (ayrıcalık satırın ipucunda)
+                if (y.KatlanirBasla("efsane-rutbe", Dil.L("Rütbeler")))
+                {
+                    RutbeHucre[0] = Dil.L("Rütbe"); RutbeHucre[1] = Dil.L("Seviye"); RutbeHucre[2] = Dil.L("Kurye");
+                    y.Tablo(RutbeHucre, true);
+                    for (int r = 0; r < KuryeKariyer.Rutbeler.Length; r++)
+                    {
+                        int minLv = 0;
+                        for (int lv = 1; lv < 40; lv++) if (KuryeKariyer.Rutbe(lv) == r) { minLv = lv; break; }
+                        string ayr = KuryeKariyer.RutbeAyricaliklari[r];
+                        var satir = new[] { KuryeKariyer.Rutbeler[r], $"{minLv}+", sayac[r].ToString() };
+                        y.Tablo(satir, false, null, null, ayr == "—" ? Dil.L("seviye hız bonusu") : ayr);
+                    }
+                    y.Kucuk(Dil.L("Ayrıcalıkları görmek için satırın üstüne gel."));
+                }
+                y.KatlanirBitir();
+
+                // Koleksiyon: tanıştıkların kart, tanışmadıkların tek satır hap
+                y.Bolum(Dil.F("Efsane koleksiyonu ({0}/{1})", KuryeKariyer.KoleksiyonSayisi, KuryeKariyer.EfsaneSayisi));
                 for (int e = 0; e < KuryeKariyer.EfsaneSayisi; e++)
                 {
-                    bool sahip = KuryeKariyer.Koleksiyonda(e);
+                    if (!KuryeKariyer.Koleksiyonda(e)) continue;
                     y.KartBasla();
-                    y.Baslik((sahip ? "★ " : "? ") + KuryeKariyer.EfsaneLakaplari[e]);
-                    y.Kucuk(sahip ? KuryeKariyer.EfsaneAciklamalari[e] : Dil.L("Henüz tanışmadın. Başvurular arasında bir gün çıkabilir."));
+                    y.Baslik("★ " + KuryeKariyer.EfsaneLakaplari[e]);
+                    y.Kucuk(KuryeKariyer.EfsaneAciklamalari[e]);
                     y.KartBitir();
+                }
+                if (KuryeKariyer.KoleksiyonSayisi < KuryeKariyer.EfsaneSayisi)
+                {
+                    y.HapSatirBasla();
+                    for (int e = 0; e < KuryeKariyer.EfsaneSayisi; e++)
+                        if (!KuryeKariyer.Koleksiyonda(e))
+                            y.Hap("? " + KuryeKariyer.EfsaneLakaplari[e], null, Dil.L("Henüz tanışmadın. Başvurular arasında bir gün çıkabilir."));
+                    y.HapSatirBitir();
                 }
             }
         }

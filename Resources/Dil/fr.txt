@@ -6916,3 +6916,53 @@ ORT. MORAL	MORAL MOY.
 DİKKAT	ATTENTION
 Hesap işlemleri	Actions du compte
 Kimlik doğrulama (selfie)	Vérification d'identité (selfie)
+Hesaplar dolu: yeni kayıtlar bekleme listesinde ({0})	Comptes pleins : nouvelles inscriptions en liste d'attente ({0})
+{0} eksik ({1})	{0} manquant ({1})
+Çalışma saati	Horaires
+kampanya sürüyor	campagne en cours
+Sosyal medya reklamı	Pub réseaux sociaux
+7 gün, kayıt +%60	7 jours, inscriptions +60 %
+7 gün, öğrenci ×2	7 jours, étudiants ×2
+Başlat −{0}	Lancer −{0}
+Müşteri puanı en az	Note client minimale
+Ayda iptal en fazla	Annulations max. par mois
+Kışın hızlı, sağlıklı ve moralli	Rapide, en forme et motivé en hiver
+Yağmurda hızlı, paket ıslanmaz	Rapide sous la pluie, colis au sec
+Sıcakta hızlı, geç yorulur	Rapide par forte chaleur, moins fatigué
+Yemek sıcak kalır, daha az hasar	Repas au chaud, moins de dégâts
+Kaza riski çok daha az	Risque d'accident bien plus faible
+Telefon kapanmaz, geç yorulur	Téléphone toujours allumé, moins fatigué
+işine yarayacak	utile
+Kuryelerin şu an işine yarayıp sahip olmadığı ekipman sayısı (mevsime ve araca göre).	Équipement utile aux coursiers en ce moment mais qu'ils n'ont pas (selon saison et véhicule).
+Kirli çanta	Sacs sales
+{0} yıpranmış	{0} usés
+Yıpranmış çanta	Sacs usés
+kesilecek {0}	à retenir {0}
+Ekipmanlar	Équipements
+{0} kuryede	{0} coursiers l'ont
+eksik yok	rien ne manque
+Şu an işine yarayıp bu ekipmanı olmayan kurye sayısı.	Coursiers à qui il serait utile maintenant mais qui ne l'ont pas.
+depoda {0}	{0} en stock
+{0}: eksik yok	{0} : rien ne manque
+{0}: {1} uyarı	{0} : {1} alertes
+{0}: hatırlatıldı	{0} : rappelé
+Hatırlat: {0}	Rappeler : {0}
+{0} saat kaldı	{0} h restantes
+toplam maaş {0}	masse salariale {0}
+Ay sonu maaşı kasadan fazla: iflas riski!	Salaires de fin de mois supérieurs à la trésorerie : risque de faillite !
+{0} çözdü	{0} résolues
+Operasyon sorumlusu başvuruları ({0})	Candidatures responsable des opérations ({0})
+Son sabah turu	Dernière tournée du matin
+Operasyon kuralları	Règles des opérations
+bütçe {0} / {1}	budget {0} / {1}
+Teklif edilecek ekipman	Équipement à proposer
+Yıpranan çantayı yenile	Remplacer les sacs usés
+{0}, şirket öder	{0}, payé par l'entreprise
+Kirli çantayı uyar	Avertir pour les sacs sales
+ücretsiz, moral biraz düşer	gratuit, le moral baisse un peu
+Yeni kuryeye ne zaman sorsun	Quand demander aux nouveaux
+Kariyer ve efsaneler	Carrières et légendes
+Rütbe	Rang
+Seviye	Niveau
+Ayrıcalıkları görmek için satırın üstüne gel.	Survolez une ligne pour voir ses avantages.
+Efsane koleksiyonu ({0}/{1})	Collection de légendes ({0}/{1})
