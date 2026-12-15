@@ -386,12 +386,12 @@ namespace KuryeTycoon
             if (YeniGorunum.Acik)
             {
                 float yg = boyali * 0.85f;
-                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.52f, 0.60f, 0.86f), yg);
-                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, new Color(0.60f, 0.62f, 0.80f), yg);
+                RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.56f, 0.60f, 0.78f), yg);
+                RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, new Color(0.66f, 0.64f, 0.70f), yg);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.48f, 0.44f, 0.50f), yg);
                 sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.95f, boyali);
                 sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.45f), boyali);
-                sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.35f);
+                sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.5f);   // u254: 0,35 → 0,5 (akşam kahve-turuncu)
             }
             // Anime stil (MurekkepCizgi): boyalı gökyüzü ve mavi uzak sis saate ve havaya uysun
             Shader.SetGlobalColor(AnimeGokId, p.gok);

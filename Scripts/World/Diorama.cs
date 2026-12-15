@@ -162,7 +162,7 @@ namespace KuryeTycoon
             {
                 float gun = 1f - gece;
                 t.kontrast += 6f * gun;
-                t.sicaklik = Mathf.Min(t.sicaklik, Mathf.Lerp(t.sicaklik, 12f, gun));
+                t.sicaklik = Mathf.Min(t.sicaklik, Mathf.Lerp(t.sicaklik, 7f, gun));   // u254: 12 → 7
             }
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);
