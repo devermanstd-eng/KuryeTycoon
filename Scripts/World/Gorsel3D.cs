@@ -315,8 +315,13 @@ namespace KuryeTycoon
                     data.renderShadows = true;
                     // Bir pikselde NaN / sonsuz çıkarsa (bozuk normal) bloom ve alan derinliği onu büyük siyah daireye çevirmesin
                     data.stopNaN = true;
-                    data.antialiasing = GrafikKalitesi.KenarYumusatma;
-                    if (GrafikKalitesi.UstKalite) data.antialiasingQuality = AntialiasingQuality.High;   // u253
+                    // u255: üst kalitede profile göre TAA (zamansal) / STP / SMAA
+                    data.antialiasing = GrafikKalitesi.KameraKenarYumusatma;
+                    if (GrafikKalitesi.UstKalite)
+                    {
+                        data.antialiasingQuality = AntialiasingQuality.High;
+                        if (data.antialiasing == AntialiasingMode.TemporalAntiAliasing) data.taaSettings.quality = TemporalAAQuality.High;
+                    }
                 }
             }
             // u149: yükleme ekranı açıkken kamera şehri çizmiyor: ışık, ortam ve maket güncellemesi atlanır (perde kapanınca ilk karede yapılır)

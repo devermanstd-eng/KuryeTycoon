@@ -40,6 +40,7 @@ namespace KuryeTycoon.EditorTools
         static int eskiBaslangic;
         static bool eskiYeni;
         static bool eskiDuraklama;
+        static bool eskiHava;
         static readonly List<System.Action> isler = new List<System.Action>();
 
         [MenuItem(MenuYolu, true)]
@@ -60,6 +61,8 @@ namespace KuryeTycoon.EditorTools
             eskiBaslangic = clk.StartDay;
             eskiYeni = YeniGorunum.Acik;
             eskiDuraklama = clk.Paused;
+            eskiHava = WeatherFx.Enabled;
+            WeatherFx.Enabled = false;         // u255: bulut ışığı her seferinde farklı olmasın, görüntüler karşılaştırılabilsin
 
             isler.Clear();
             int no = 1;
@@ -120,9 +123,11 @@ namespace KuryeTycoon.EditorTools
         {
             calisiyor = false;
             EditorApplication.update -= Adim;
+            WeatherFx.Enabled = eskiHava;
             if (EditorApplication.isPlaying)
             {
                 YeniGorunum.Acik = eskiYeni;
+                GrafikKalitesi.Uygula();
                 if (GameClock.I != null) { GameClock.I.RestoreTime(eskiDakika, eskiBaslangic); GameClock.I.Paused = eskiDuraklama; }
             }
             Debug.Log("Kurye Tycoon · görsel kontrol bitti → " + klasor);

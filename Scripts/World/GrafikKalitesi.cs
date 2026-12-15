@@ -77,11 +77,62 @@ namespace KuryeTycoon
         public static int Seviye => UstKalite ? Yuksek : Ayar == Otomatik ? OtoSonuc : Ayar;
 
         /// <summary>
-        /// u253 (deneme, yeni görünüm): en üst kalite, kare hızı gözetilmez. Yüksek'in üstüne: çözünürlük ölçeği 1,25 (Retina) /
-        /// 1,5 (süper örnekleme), MSAA 4x + yüksek kaliteli SMAA, 4 gölge kademesi, 4096 gölge haritası, uzun gölge mesafesi,
-        /// uzak binalar tam modelde (LOD çarpanı 3), yüksek örnekli SSAO, gece 128 lamba ışığı, zorunlu anizotropik süzme.
+        /// u253 (deneme, yeni görünüm): yeni görünüm açıkken üst kalite profili (<see cref="Ust"/>) uygulanır; seviye hep Yüksek.
         /// </summary>
         public static bool UstKalite => YeniGorunum.Acik;
+
+        /// <summary>u255: üst kalitede kenar yumuşatma yolu.</summary>
+        public enum KenarYolu { MsaaSmaa, Taa, Stp }
+
+        /// <summary>u255: üst kalite profili. Performans Ölçümü profilleri sırayla dener; oyunda <see cref="Ust"/> geçerli.</summary>
+        public sealed class UstProfil
+        {
+            public string ad;
+            public float olcekRetina = 1f, olcek = 1f;     // çözünürlük ölçeği (Retina ekranda / ötekinde)
+            public int msaa = 1;
+            public KenarYolu kenar = KenarYolu.Taa;
+            public int kademe = 2;                          // gölge kademesi
+            public float golgeUst = 140f, golgeCarpani = 2.2f, golgeEnAz = 15f;   // gölge mesafesi: kamera uzaklığı × çarpan
+            public float lodBias = 1.25f;
+            public bool ssaoYuksek = true;
+        }
+
+        /// <summary>
+        /// u253: süper örnekleme (Retina 1,25), MSAA 4x + SMAA, 4 kademe, uzun gölge, LOD 3. Güzel ama M2'de uzakta 10 FPS:
+        /// LOD 3'te şehir kümeleri (SehirKumeleri) hiç devreye girmiyor, her bina tek tek çiziliyordu.
+        /// </summary>
+        public static readonly UstProfil ProfilU254 = new UstProfil
+        {
+            ad = "u254", olcekRetina = 1.25f, olcek = 1.5f, msaa = 4, kenar = KenarYolu.MsaaSmaa, kademe = 4,
+            golgeUst = 200f, golgeCarpani = 3.5f, golgeEnAz = 40f, lodBias = 3f, ssaoYuksek = true,
+        };
+
+        /// <summary>
+        /// u255 (varsayılan): tam çözünürlük, zamansal kenar yumuşatma (TAA: kamera neredeyse hep durgun, birkaç karede süper
+        /// örnekleme kadar temiz kenar; MSAA 4x'ten çok ucuz), 2 kademe, LOD 1,25 (kümeler uzakta yine çalışır).
+        /// </summary>
+        public static readonly UstProfil ProfilTaa = new UstProfil
+        {
+            ad = "u255_taa", olcekRetina = 1f, olcek = 1f, msaa = 1, kenar = KenarYolu.Taa, kademe = 2,
+            golgeUst = 160f, golgeCarpani = 2.6f, golgeEnAz = 20f, lodBias = 1.25f, ssaoYuksek = true,
+        };
+
+        /// <summary>u255: STP (Unity 6 zamansal ölçekleyici): %77 çözünürlükte çizer, tam çözünürlüğe zamansal olarak tamamlar.</summary>
+        public static readonly UstProfil ProfilStp = new UstProfil
+        {
+            ad = "u255_stp", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
+            golgeUst = 160f, golgeCarpani = 2.6f, golgeEnAz = 20f, lodBias = 1.25f, ssaoYuksek = true,
+        };
+
+        /// <summary>Geçerli üst kalite profili.</summary>
+        public static UstProfil Ust = ProfilTaa;
+
+        /// <summary>u255: ana kameranın kenar yumuşatması (üst kalitede profile göre; ötekinde <see cref="KenarYumusatma"/>).</summary>
+        public static AntialiasingMode KameraKenarYumusatma =>
+            !UstKalite ? KenarYumusatma
+          : Ust.kenar == KenarYolu.Taa ? AntialiasingMode.TemporalAntiAliasing
+          : Ust.kenar == KenarYolu.Stp ? AntialiasingMode.None
+          : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
         // ---------------------------------------------------------------- diğer sistemlerin okuduğu değerler
 
@@ -108,7 +159,7 @@ namespace KuryeTycoon
         /// (u74) LOD uzaklık çarpanı (QualitySettings.lodBias), sabit: Yüksek 1,25 · Orta 1,1 · Düşük 0,8. Eskiden açılıştaki değerin
         /// LodCarpani katıydı; editörde o değer oturumdan oturuma kayıyordu (28.11: Düşük'te bir oturumda 1,1, ötekinde 2,0).
         /// </summary>
-        public static float LodBiasDegeri => UstKalite ? 3f : Seviye == Yuksek ? 1.25f : Seviye == Orta ? 1.1f : 0.8f;   // Yüksek 1,5 → 1,25 (yakın zoomda 3 700 bina hafif modelde, 78 M üçgen)
+        public static float LodBiasDegeri => UstKalite ? Ust.lodBias : Seviye == Yuksek ? 1.25f : Seviye == Orta ? 1.1f : 0.8f;   // Yüksek 1,5 → 1,25 (yakın zoomda 3 700 bina hafif modelde, 78 M üçgen)
         public static bool Isima => Seviye >= Orta;
 
         // ---------------------------------------------------------------- maket bulanıklığı ve ortam gölgesi (Ayarlar > Harita)
@@ -181,6 +232,7 @@ namespace KuryeTycoon
         static float oShadowDistance, oRenderScale;
         static int oCascades, oShadowRes, oMsaa;
         static bool oHdr, oSsao;
+        static UpscalingFilterSelection oUpscale;
 
         static UniversalRenderPipelineAsset Asset =>
             (QualitySettings.renderPipeline ?? GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
@@ -208,6 +260,7 @@ namespace KuryeTycoon
                     oCascades = a.shadowCascadeCount;
                     oMsaa = a.msaaSampleCount;
                     oHdr = a.supportsHDR;
+                    oUpscale = a.upscalingFilter;
                     oShadowRes = Oku(a, "mainLightShadowmapResolution", 4096);
                     var s0 = Ssao();
                     oSsao = s0 != null && s0.isActive;
@@ -246,20 +299,23 @@ namespace KuryeTycoon
                     a.renderScale = 0.7f;
                     a.supportsHDR = false;
                 }
+                a.upscalingFilter = oUpscale;
                 if (UstKalite)
                 {
-                    a.shadowDistance = golgeUst = Mathf.Max(oShadowDistance, 200f);
-                    a.shadowCascadeCount = 4;
+                    var u = Ust;
+                    a.shadowDistance = golgeUst = u.golgeUst;
+                    a.shadowCascadeCount = u.kademe;
                     Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", 4096);
-                    a.msaaSampleCount = 4;
-                    a.renderScale = retina ? 1.25f : 1.5f;
+                    a.msaaSampleCount = u.kenar == KenarYolu.MsaaSmaa ? u.msaa : 1;   // TAA / STP MSAA ile çalışmaz
+                    a.renderScale = retina ? u.olcekRetina : u.olcek;
+                    if (u.kenar == KenarYolu.Stp) a.upscalingFilter = UpscalingFilterSelection.STP;
                     a.supportsHDR = true;
                     QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                     QualitySettings.globalTextureMipmapLimit = 0;
                 }
                 var ssao = Ssao();
                 if (ssao != null) ssao.SetActive(OrtamGolgesi);
-                SsaoKalitesi(ssao, UstKalite);
+                SsaoKalitesi(ssao, UstKalite && Ust.ssaoYuksek);
                 uygulandi = true;
             }
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
@@ -322,7 +378,7 @@ namespace KuryeTycoon
             if (a == null) return;
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
-            float hedef = UstKalite ? Mathf.Clamp(d * 3.5f, 40f, golgeUst) : Mathf.Clamp(d * 2.2f, 15f, golgeUst);
+            float hedef = UstKalite ? Mathf.Clamp(d * Ust.golgeCarpani, Ust.golgeEnAz, golgeUst) : Mathf.Clamp(d * 2.2f, 15f, golgeUst);
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
         }
 
@@ -373,6 +429,7 @@ namespace KuryeTycoon
                 a.msaaSampleCount = oMsaa;
                 a.renderScale = oRenderScale;
                 a.supportsHDR = oHdr;
+                a.upscalingFilter = oUpscale;
             }
             var ssao = Ssao();
             if (ssao != null) { SsaoKalitesi(ssao, false); ssao.SetActive(oSsao); }

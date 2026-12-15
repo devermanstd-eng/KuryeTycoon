@@ -27,6 +27,7 @@ Shader "KuryeTycoon/YeniGorunum"
         float4 _YgMurekkep;     // rgb mürekkep rengi, a güç
         float4 _YgDiger;        // x doygunluk, y kâğıt dokusu, z vinyet, w mürekkep kalınlığı (piksel)
         float4 _YgPalet;        // x palet uyumu, y koyu griyi laciverte çekme (yollar), z palet doygunluk tabanı, w doygunluk tavanı
+        float4 _YgSis;          // rgb hava perspektifi rengi (gök), a gücü (uzakta güçlü)
 
         half3 Ornek(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
 
@@ -153,6 +154,11 @@ Shader "KuryeTycoon/YeniGorunum"
             float tavan = _YgPalet.w;
             hsv.y = hsv.y < tavan ? hsv.y : tavan + (1.0 - tavan) * (1.0 - exp(-(hsv.y - tavan) * 3.0)) * 0.35;
             c = HsvRgb(hsv);
+
+            // u255: hava perspektifi: ekranın üstü (kameradan uzak taraf) gök rengine doğru hafifçe solar. Uzaktan bakınca
+            // şehre derinlik verir; bütün harita aynı sertlikte olunca ayrıntı gürültü gibi okunuyordu.
+            float sis = smoothstep(0.30, 1.05, uv.y) * _YgSis.a;
+            c = lerp(c, _YgSis.rgb, sis);
 
             // Kâğıt / tuval dokusu: ince tane + geniş leke (ekran uzayında sabit, titreşmez)
             float2 px = uv * _YgTexel.zw;

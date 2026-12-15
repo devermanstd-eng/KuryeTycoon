@@ -39,8 +39,10 @@ namespace KuryeTycoon
 
         [Header("Fırça (Kuwahara)")]
         [Range(0f, 1f)] public float boyaGucu = 1f;
-        [Tooltip("Uzakta (bütün şehir) fırçanın gücü: uzakta bina ayrıntısını silmesin")]
-        [Range(0f, 1f)] public float uzakBoyaGucu = 0.3f;
+        [Tooltip("Uzakta (bütün şehir) fırçanın gücü. u255: 0,3 → 0: uzakta fırça ayrıntıyı bulamaç yapıyordu; 0'da fırça geçişi hiç çizilmez")]
+        [Range(0f, 1f)] public float uzakBoyaGucu = 0f;
+        [Tooltip("Fırçanın başladığı ve tam güce ulaştığı yakınlık (0 uzak, 1 yakın)")]
+        [Range(0f, 1f)] public float boyaBaslangic = 0.3f, boyaTam = 0.85f;
         [Tooltip("Fırça örnek aralığı, 1080p'de piksel (yakın ve uzak çarpanıyla)")]
         [Range(0.5f, 3f)] public float fircaBoyu = 1.25f;
         [Range(0.3f, 2f)] public float uzakCarpani = 0.5f;
@@ -50,6 +52,8 @@ namespace KuryeTycoon
 
         [Header("Mürekkep kenarı")]
         [Range(0f, 1f)] public float murekkep = 0.3f;
+        [Tooltip("Uzakta mürekkebin payı (küçük binaların kenarı uzakta gürültü olur)")]
+        [Range(0f, 1f)] public float uzakMurekkep = 0.3f;
         public Color murekkepRengi = new Color(0.22f, 0.18f, 0.36f);
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
@@ -70,8 +74,16 @@ namespace KuryeTycoon
         [Tooltip("Koyu griyi (asfalt) gece mavisine çekme")]
         [Range(0f, 1f)] public float yolLacivert = 0.6f;
 
+        [Header("Hava perspektifi (u255)")]
+        [Tooltip("Uzakta ekranın üst kısmının gök rengine solma gücü")]
+        [Range(0f, 1f)] public float uzakSis = 0.2f;
+        [Range(0f, 1f)] public float yakinSis = 0.06f;
+        [Tooltip("Gök rengi ortam ışığından alınır; bu çarpanla açılır")]
+        [Range(0.5f, 2f)] public float sisParlaklik = 1.3f;
+
         [Header("Kâğıt ve çerçeve")]
-        [Range(0f, 0.25f)] public float kagitDokusu = 0.045f;
+        [Tooltip("u255: 0,045 → 0,03; uzakta üçte birine iner (piksel tanesi uzakta gürültü gibi)")]
+        [Range(0f, 0.25f)] public float kagitDokusu = 0.03f;
         [Range(0f, 1f)] public float vinyet = 0.2f;
 
         public static bool Etkin
@@ -93,6 +105,13 @@ namespace KuryeTycoon
         static readonly int MurekkepId = Shader.PropertyToID("_YgMurekkep");
         static readonly int DigerId = Shader.PropertyToID("_YgDiger");
         static readonly int PaletId = Shader.PropertyToID("_YgPalet");
+        static readonly int SisId = Shader.PropertyToID("_YgSis");
+
+        /// <summary>u255: yakınlık (0 uzak, 1 yakın), fırça / mürekkep / kâğıt bunun üstünden. Karede bir kez hesaplanır.</summary>
+        float yakinlik = 1f, boyaSon = 1f;
+
+        /// <summary>u255: ölçüm için fırça geçişi tamamen kapatılabilir (Performans Ölçümü).</summary>
+        public static bool FircaKapali;
 
         Material mat;
         Gecis gecis;
@@ -145,12 +164,19 @@ namespace KuryeTycoon
             if (cam == null || cam.cameraType != CameraType.Game || cam != Camera.main || !Etkin) return;
             var veri = cam.GetUniversalAdditionalCameraData();
             if (veri == null || veri.scriptableRenderer == null) return;
-            float z = MapCamera.I != null ? Mathf.SmoothStep(0f, 1f, MapCamera.I.Zoom) : 1f;
-            mat.SetFloat(GucId, boyaGucu * Mathf.Lerp(uzakBoyaGucu, 1f, z));
+            float zoom = MapCamera.I != null ? MapCamera.I.Zoom : 1f;
+            float z = Mathf.SmoothStep(0f, 1f, zoom);
+            // u255: fırça yalnız yakında (uzakta bulamaç yapıyordu ve en pahalı geçiş); mürekkep, asfalt laciverti ve kâğıt tanesi
+            // uzakta azalır, yerine hava perspektifi
+            yakinlik = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(boyaBaslangic, boyaTam, zoom));
+            boyaSon = FircaKapali ? 0f : boyaGucu * Mathf.Lerp(uzakBoyaGucu, 1f, yakinlik);
+            mat.SetFloat(GucId, boyaSon);
             mat.SetVector(GolgeId, new Vector4(golgeRengi.r, golgeRengi.g, golgeRengi.b, golgeGucu));
             mat.SetVector(ParlakId, new Vector4(parlakRengi.r, parlakRengi.g, parlakRengi.b, parlakGucu));
-            mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep));
-            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert, paletDoygunluk, doygunlukTavani));
+            mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep * Mathf.Lerp(uzakMurekkep, 1f, z)));
+            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert * Mathf.Lerp(0.25f, 1f, z), paletDoygunluk, doygunlukTavani));
+            Color gok = (RenderSettings.ambientSkyColor + RenderSettings.ambientEquatorColor) * 0.5f * sisParlaklik;
+            mat.SetVector(SisId, new Vector4(Mathf.Clamp01(gok.r), Mathf.Clamp01(gok.g), Mathf.Clamp01(gok.b), Mathf.Lerp(uzakSis, yakinSis, z)));
             veri.scriptableRenderer.EnqueuePass(gecis);
         }
 
@@ -161,7 +187,8 @@ namespace KuryeTycoon
             return fircaBoyu * Mathf.Lerp(uzakCarpani, yakinCarpani, Mathf.SmoothStep(0f, 1f, z));
         }
 
-        bool YuksekKalite => hepYuksekKalite || GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek;
+        /// <summary>7×7 fırça yalnız yakında (u255); orta uzaklıkta 5×5 yeter, yarı maliyet.</summary>
+        bool YuksekKalite => hepYuksekKalite || (GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek && yakinlik > 0.6f);
 
         /// <summary>Ekran efektlerinden sonra: fırça (Kuwahara) → bitiriş (renk, mürekkep, kâğıt, vinyet).</summary>
         class Gecis : ScriptableRenderPass
@@ -180,22 +207,27 @@ namespace KuryeTycoon
                 if (kaynak.isActiveTargetBackBuffer) return;
                 TextureHandle src = kaynak.activeColorTexture;
                 if (!src.IsValid()) return;
+                var tanim = rg.GetTextureDesc(src);
+                // u255: piksel boyu kaynağın kendisinden (ölçekli çizim / üst örnekleme varken kamera tanımı farklı olabilir)
                 var hedef = frameData.Get<UniversalCameraData>().cameraTargetDescriptor;
-                int w = Mathf.Max(1, hedef.width), h = Mathf.Max(1, hedef.height);
+                int w = tanim.width > 0 ? tanim.width : Mathf.Max(1, hedef.width), h = tanim.height > 0 ? tanim.height : Mathf.Max(1, hedef.height);
                 float olcek = h / 1080f;
                 var m = yg.mat;
                 m.SetVector(TexelId, new Vector4(1f / w, 1f / h, w, h));
                 m.SetFloat(AdimId, Mathf.Max(0.5f, yg.FircaAdimi() * olcek));
-                m.SetVector(DigerId, new Vector4(yg.doygunluk, yg.kagitDokusu, yg.vinyet, Mathf.Max(0.5f, yg.murekkepKalinligi * olcek)));
+                m.SetVector(DigerId, new Vector4(yg.doygunluk, yg.kagitDokusu * Mathf.Lerp(0.33f, 1f, yg.yakinlik), yg.vinyet, Mathf.Max(0.5f, yg.murekkepKalinligi * olcek)));
 
-                var tanim = rg.GetTextureDesc(src);
-                tanim.name = "Yeni görünüm fırça";
                 tanim.clearBuffer = false;
-                TextureHandle boya = rg.CreateTexture(tanim);
                 tanim.name = "Yeni görünüm";
                 TextureHandle son = rg.CreateTexture(tanim);
-                rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, boya, m, yg.YuksekKalite ? 0 : 1), "Yeni görünüm: fırça");
-                rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(boya, son, m, 2), "Yeni görünüm: bitiriş");
+                if (yg.boyaSon > 0.02f)
+                {
+                    tanim.name = "Yeni görünüm fırça";
+                    TextureHandle boya = rg.CreateTexture(tanim);
+                    rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, boya, m, yg.YuksekKalite ? 0 : 1), "Yeni görünüm: fırça");
+                    rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(boya, son, m, 2), "Yeni görünüm: bitiriş");
+                }
+                else rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, son, m, 2), "Yeni görünüm: bitiriş");   // uzakta fırça yok
                 kaynak.cameraColor = son;
             }
         }
