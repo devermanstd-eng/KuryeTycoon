@@ -18,9 +18,11 @@ namespace KuryeTycoon
     public class AmgKatman { public string kod; public int renk; public float x0, y0, x1, y1; }
 
     /// <summary>Toon garaj: bir ışık varyantının şirket katmanları bölgesindeki renk oranı (varyant / taban). Katmanlar tabandan
-    /// kesildiği için gece yamasının üstünde gündüz parlaklığında kalırdı; boyama rengi bu oranla çarpılır (eski dosyada yok: 1).</summary>
+    /// kesildiği için gece yamasının üstünde gündüz parlaklığında kalırdı; boyama rengi bu oranla çarpılır (eski dosyada yok: 1).
+    /// doy: şirket renginin o varyanttaki doygunluğu (gece paleti renkleri griye çeker); -1 = 15.12 öncesi dosya: arayüz koda göre
+    /// yedek değer kullanır (AmgIsikTonDeger).</summary>
     [Serializable]
-    public class AmgIsikTon { public string kod; public float r = 1f, g = 1f, b = 1f; }
+    public class AmgIsikTon { public string kod; public float r = 1f, g = 1f, b = 1f; public float doy = -1f; }
 
     /// <summary>Güneş hüzmesi: alanı (x0..y1), ekseni (ax, ay → bx, by; kepenk aralığından zemine) ve yarı eni (resim genişliğinin oranı).</summary>
     [Serializable]
@@ -1095,8 +1097,38 @@ namespace KuryeTycoon
         }
 
         /// <summary>Varyantın yaması (yoksa null). Öğe ilk istendiğinde kurulur (doku yalnız gerekince yüklenir).</summary>
-        Vector3 amgKatTon = Vector3.one;
+        Vector4 amgKatTon = Vector4.one;   // x, y, z: renk oranı; w: doygunluk
         bool amgKatTonYazildi;
+
+        /// <summary>
+        /// Toon: yerleşimdeki isikTon kaydının (oran, doygunluk) değeri. 15.12 öncesi render'da (doy yok) oran yalnız çanta / mont
+        /// maskesinin altından alınmıştı: orası masa lambasına yakın, gece ortam ~%42'ye inerken katmanlar ~%73'te kalıyor ve şirket
+        /// rengi tam doygun (sarı) parlıyordu. O dosyalar için yedek: ortama yaklaştıran çarpan ve doygunluk (gece paletinin
+        /// griye çekmesine denk). Yeni render bu ikisini kendisi yazar (ana_menu_garaj.py > toon_yerlesim_ek); orada dokunulmaz.
+        /// </summary>
+        static Vector4 AmgIsikTonDeger(AmgIsikTon it)
+        {
+            if (it.doy >= 0f) return new Vector4(it.r, it.g, it.b, Mathf.Clamp01(it.doy));
+            float k = 1f, d = 1f;
+            switch (it.kod)
+            {
+                case "aksam": k = 0.83f; d = 0.72f; break;         // dil:yok
+                case "gece": k = 0.70f; d = 0.50f; break;          // dil:yok
+                case "yagmur_gece": k = 0.70f; d = 0.45f; break;   // dil:yok
+                case "kar_gece": k = 0.715f; d = 0.50f; break;     // dil:yok
+                case "yagmur": k = 0.94f; d = 0.70f; break;        // dil:yok
+                case "kar": k = 0.95f; d = 0.82f; break;           // dil:yok
+            }
+            return new Vector4(it.r * k, it.g * k, it.b * k, d);
+        }
+
+        /// <summary>Toon: rengi varyantın tonuna indirir: önce doygunluk (t.w; parlaklığı koruyarak griye), sonra oranla çarpım.</summary>
+        static Color AmgTonla(Color c, Vector4 t)
+        {
+            float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+            float w = Mathf.Clamp01(t.w);
+            return new Color((l + (c.r - l) * w) * t.x, (l + (c.g - l) * w) * t.y, (l + (c.b - l) * w) * t.z, c.a);
+        }
 
         /// <summary>
         /// Toon garaj: şirket rengine boyanan katmanlar tabandan kesildiği için ışık yamalarının üstünde çizilir; gece yamasının
@@ -1107,7 +1139,7 @@ namespace KuryeTycoon
         {
             var tonlar = amgYer?.isikTon;
             if (tonlar == null || tonlar.Length == 0 || amgIsikKap == null || !amgBoyandi) return;
-            Vector3 t = Vector3.one;
+            Vector4 t = Vector4.one;
             for (int i = 0; i < amgIsikKap.childCount; i++)
             {
                 var el = amgIsikKap[i];
@@ -1116,16 +1148,21 @@ namespace KuryeTycoon
                 foreach (var kv in amgIsikEl) if (kv.Value == el) { kod = kv.Key; break; }
                 if (kod == null) continue;
                 foreach (var it in tonlar)
-                    if (it != null && it.kod == kod) { t = Vector3.Lerp(t, new Vector3(it.r, it.g, it.b), Mathf.Clamp01(op)); break; }
+                    if (it != null && it.kod == kod) { t = Vector4.Lerp(t, AmgIsikTonDeger(it), Mathf.Clamp01(op)); break; }
             }
             if (amgKatTonYazildi && (t - amgKatTon).sqrMagnitude < 1e-6f) return;
             amgKatTon = t;
             amgKatTonYazildi = true;
+            // 15.12: çanta ve mont gece / akşamda sahnenin ışığıyla kararır ve solar (yalnız çarpım değil, doygunluk da: gece
+            // paleti sahnedeki renkleri griye çeker, şirket rengi tam doygun kalınca "parlıyordu")
+            Color anaT = AmgTonla(KsTon(amgSonAna), t), ikinciT = AmgTonla(KsTon(amgSonIkinci), t);
             for (int i = 0; i < amgKatmanEl.Count; i++)
-            {
-                var c = KsTon(amgKatmanRenk[i] == 1 ? amgSonIkinci : amgSonAna);
-                amgKatmanEl[i].style.unityBackgroundImageTintColor = new Color(c.r * t.x, c.g * t.y, c.b * t.z, c.a);
-            }
+                amgKatmanEl[i].style.unityBackgroundImageTintColor = amgKatmanRenk[i] == 1 ? ikinciT : anaT;
+            // çanta / mont üstündeki basılı armalar ve kumaştaki ad da aynı tonla (tabela duvarda: kendi ışığıyla kalır)
+            foreach (var k in amgArmalar)
+                UiArma.BoyaSimge(k.simge, amgSonArma, new Color(anaT.r * k.a.r, anaT.g * k.a.g, anaT.b * k.a.b, 0.96f));
+            KsYaziBoya(amgYazilar, ikinciT);
+            AmgMontYaziBoya(amgYazilar, amgAltYazilar, amgSonAna, new Color(t.x, t.y, t.z, 1f));
         }
 
         VisualElement AmgIsikEl(string kod)
@@ -1149,7 +1186,10 @@ namespace KuryeTycoon
         void AmgIsikGec(AnaMenuIsik.Gorunum g)
         {
             amgGorunum = g;
-            var el = AmgIsikEl(g.yama);
+            // toon: bulutlu gündüzün kendi yaması var (toon'da sabah yamasının alçak altın güneşi var); yoksa (orijinal render) eskisi gibi
+            bool karanlik = amgDonem == AnaMenuIsik.Donem.Aksam || amgDonem == AnaMenuIsik.Donem.Gece;
+            var el = amgHava == WeatherKind.Bulutlu && !karanlik ? AmgIsikEl("bulutlu") : null;   // dil:yok
+            if (el == null) el = AmgIsikEl(g.yama);
             if (el == null) el = AmgIsikEl(g.yedek);
             bool yamaVar = amgYer.isikVaryantlar != null && amgYer.isikVaryantlar.Length > 0;
             bool yagis = g.yagmur > 0f || g.kar > 0f;

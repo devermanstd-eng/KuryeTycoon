@@ -1636,6 +1636,10 @@ VARYANT = {
     "kar":         dict(gunes=0.0, yuk=30.0, yon=32.0, gr=(1.0, 1.0, 1.0), gok=(0.82, 0.88, 0.98), gg=0.52, kapi=17.0, kr=(0.84, 0.91, 1.0), lamba=0.0, vitrin=2.0, neon=0.0, islak=False, kar=True),
     "kar_gece":    dict(gunes=0.0, yuk=11.0, yon=32.0, gr=(1.0, 0.6, 0.3), gok=(0.05, 0.06, 0.10), gg=0.10, kapi=3.0, kr=(1.0, 0.82, 0.62), lamba=240.0, vitrin=5.0, neon=8.0, islak=False, kar=True),
 }
+# Toon'a ozel bulutlu gunduz (15.12): toon'da sabahin kendi alcak, serin-altin gunesi var (TOON_VARYANT sabah > dis); arayuz bulutlu
+# gunduzde bu yamayi kullanir (yoksa sabahi). Disarisi sabahin ESKI hali: gunessiz, acik gok. Orijinal stil bunu hic cizmez
+# (VARYANT_SIRA'da yok; yalniz TOON_SIRA'da).
+VARYANT["bulutlu"] = dict(VARYANT["sabah"])
 DIS = {}    # varyant_uygula'nin degistirdigi nesneler: gunes, kapi, bg (dunya), lambalar, vitrin / neon malzemesi, islak, su, kar
 
 
@@ -1742,10 +1746,14 @@ def disari_varyant_ciz():
         DIS['su'].append(ob)
 
 
-def varyant_uygula(kod):
-    """Gunes, gok, kapi dolgusu, sokak lambalari, vitrin ve neon, islak sokak ve su birikintileri: VARYANT[kod]."""
+def varyant_uygula(kod, ek=None):
+    """Gunes, gok, kapi dolgusu, sokak lambalari, vitrin ve neon, islak sokak ve su birikintileri: VARYANT[kod]. ek: yalniz toon'un
+    verdigi ustune yazma (TOON_VARYANT[kod]['dis']: gunes, yuk, yon, gr, gok, gg, kapi, kr, su_ic, kar_ic); orijinal stil hep None."""
     global GUNES_YUK, GUNES_YON
     v = VARYANT[kod]
+    if ek:
+        v = dict(v)
+        v.update(ek)
     GUNES_YUK, GUNES_YON = v['yuk'], v['yon']
     g = DIS.get('gunes')
     if g is not None:
@@ -1777,6 +1785,40 @@ def varyant_uygula(kod):
         o.hide_render = not v['islak']
     for o in DIS.get('kar', []):
         o.hide_render = not kar
+    # toon: iceride, kepenk araliginin dibinde su ve kar (toon_ic_hava_ciz; orijinal stilde bu listeler bos)
+    for o in DIS.get('su_ic', []):
+        o.hide_render = not bool(v.get('su_ic', False))
+    for o in DIS.get('kar_ic', []):
+        o.hide_render = not bool(v.get('kar_ic', False))
+
+
+def toon_ic_hava_ciz():
+    """YALNIZ TOON (orijinal stilde hicbir sey yapmaz): gunduz yagmurunda kepenk araligindan iceri sizan su birikintileri (koyu,
+    parlak: ISLAK ZEMIN PARILTISI toon'un kademeli parlamasinda okunur) ve karda kepengin altindan iceri savrulmus ince kar
+    birikintisi. Hepsi gizli; varyant_uygula yalniz TOON_VARYANT[kod]['dis'] su_ic / kar_ic verince acar. Yerler: zemindeki yag
+    lekelerinden (garaj_oda_ciz: 0.85, -1.05 R 0.32; 1.45, -1.45 R 0.20) uzak, kepenk araligi x 0.25..2.20 onunde."""
+    if not TOON:
+        return
+    DIS['su_ic'] = []
+    for (x, y, R, rz) in ((0.62, -0.26, 0.24, 0.3), (1.38, -0.50, 0.30, 1.1), (1.95, -0.20, 0.18, 2.2), (0.30, -0.70, 0.16, 0.7)):
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=True, cap_tris=False, segments=48, radius=1.08 * R)
+        ob = finish(bm, "Am_su_ic", leke_mat('#0E0F11', R, 0.95), (x, y, 0.0012), (0, 0, rz), 0.0)
+        try:
+            ob.visible_shadow = False
+        except Exception:
+            pass
+        ob.hide_render = True
+        DIS['su_ic'].append(ob)
+    km = kar_mat()
+    DIS['kar_ic'] = []
+    # kepengin alt kenari z = KEPENK_ALT (0.90): bu tumsekler (en cok 3 cm) ona degmez; duvar cizgisinin (y = 0) iki yanina tasar
+    for (x, y, rx, ry, rz) in ((KAPI_X0 + 0.55, -0.05, 0.42, 0.13, 0.028), (KAPI_X1 - 0.50, -0.04, 0.34, 0.11, 0.022),
+                               ((KAPI_X0 + KAPI_X1) / 2.0, -0.02, 0.60, 0.07, 0.015)):
+        o = sph(1.0, km, (x, y, 0.0), scale=(rx, ry, rz))
+        golgesiz(o)
+        o.hide_render = True
+        DIS['kar_ic'].append(o)
 
 
 def isik_yama_alani(px_x, px_y):
@@ -2121,12 +2163,13 @@ def bulanik_yaz(sahne, hedef):
 #   - Gun donemi / hava yamalari artik TAM KARE dosyalar (yerlesimde isik = butun resim). Gece ailesi (aksam, gece, yagmur_gece,
 #     kar_gece) ve yagmur / kar butun odayi yeniden cizer: kendi kademe renkleri (TOON_VARYANT), gece ve aksamda kendi esikleri
 #     (o karenin isik dagilimindan: yalniz lambanin gercekten aydinlattigi yerler aydinlik kademede) ve kisilmis dolgu isiklari.
-#     Sabah / ogle / ikindi yine yalniz kepenk cevresini cizer; dosyanin geri kalani saydamdir (taban gorunur).
+#     15.12: sabah / ogle / ikindi / bulutlu / yagmur / kar da TAM kare, her biri kendi paleti ve disari isigiyla (TOON_VARYANT).
 #   - Floresan yamasi toon'da YAZILMAZ (yerlesimde floresan bos): arayuz onu hep en az yari opak cizdigi icin gece yamasinin
 #     ustunde gunduz renkli bir dikdortgen kalirdi. Floresan tabana kisik (toon_floresan) ve yanik olarak gomulur.
 #   - Sirket katmanlari (canta, mont, tabela) tabandan kesilir ve yamalarin USTUNDE cizilir: gece yamasinda aydinlik kalirlar.
 #     Arayuzun karartabilmesi icin garaj_yerlesim.json'a isikTon yazilir (varyant basina katman bolgesindeki ortalama renk
-#     orani; arayuz katman rengini bununla carparsa gece tutar). Arayuz henuz okumuyor.
+#     orani, 15.12'den beri cevresindeki ortamla karisik, ve doygunluk "doy"); arayuz katman rengini bununla soldurup carpar
+#     (UiAnaMenuGaraj.cs > AmgKatmanTonGuncelle).
 #   - Desenli malzemeler (toon_desenli: harita, fotograf, yazili kagit, takvim resmi, bisiklet grafigi, delikli pano, kaldirim):
 #     tek renk yerine kendi desenleri, kanal basina birkac kademeye indirilmis (posterize) halde; desen dugum agaci (goruntu
 #     dokusu degil), bu yuzden indirgeme de dugumle yapilir (Gamma > Vector Math SNAP > Gamma). Tek goruntu dokusu dizustu
@@ -2235,11 +2278,47 @@ TOON_VARYANT = {
                         gri=(0.60, 0.35), taban=(0.018, 0.019, 0.052), doygunluk=1.15, isik_renk=0.0, dolgu=0.25),
     "kar_gece":    dict(tam=True, yumusat=0.0, ao_tavan=1.0, beyaz_notr=0.0, yuzde=(56.0, 85.0), golge=(0.10, 0.11, 0.24), orta=(0.27, 0.26, 0.52), acik=(0.82, 0.88, 1.0),
                         gri=(0.55, 0.30), taban=(0.020, 0.021, 0.060), doygunluk=1.20, isik_renk=0.0, dolgu=0.25),
-    "yagmur":      dict(tam=True, golge=(0.29, 0.33, 0.56), ara=(0.46, 0.50, 0.70), orta=(0.66, 0.70, 0.86), acik=(0.95, 0.98, 1.03),
-                        gri=(0.20, 0.15, 0.10), doygunluk=1.15, isik_renk=0.1),
-    "kar":         dict(tam=True, golge=(0.31, 0.35, 0.60), ara=(0.49, 0.53, 0.75), orta=(0.70, 0.74, 0.92), acik=(1.0, 1.03, 1.08),
-                        gri=(0.15, 0.12, 0.08), doygunluk=1.20, isik_renk=0.1),
+    # 15.12 (GUNDUZ FARKI): gunduz varyantlari da TAM kare (eskiden sabah / ogle / ikindi yalniz kepenk cevresini ciziyordu ve
+    # ucu ayni gunduz paletinde, ayni esiklerle neredeyse ayni gorunuyordu; yagmur / kar da gunesliden zor ayriliyordu). Her biri
+    # kendi paleti, kendi disari isigi (dis: varyant_uygula'ya YALNIZ toon'da giden ustune yazma; orijinal stilin VARYANT'i aynen) ve
+    # gunesli olanlarda zemindeki gunes lekesi icin ayri, en parlak kademe (parlak: renk carpani; parlak_esik: isik parlakligi,
+    # goruntu degeri; yalniz gunesin kepenk araligindan dusebilecegi zemin bolgesinde: toon_gunes_maske). sirket_doy: sirket rengi
+    # katmanlarinin (canta, mont) bu varyantta doygunlugu (yerlesim isikTon'a "doy" olarak yazilir; arayuz bununla soldurur).
+    #   sabah : serin-altin. Alcak (15 derece) altin gunes SAGA (yon -24) uzun leke atar; golgeler serin mavi, gok serin.
+    #   ogle  : notr-parlak. Yuksek (58 derece) beyaz gunes araligin hemen onune kisa leke; golgeler acik ve notr.
+    #   ikindi: sicak turuncu. Alcak (11 derece) turuncu gunes SOLA (yon 32) uzun leke; golgeler sicak mor, butun palet turuncu.
+    #   bulutlu: (arayuz bulutlu gunduzde) gunessiz, notr gri, az doygun.
+    #   yagmur: gunes yok; gri-mavi, az doygun, dusuk kontrast; iceride su birikintileri (su_ic: islak zemin parlamasi).
+    #   kar   : gunes yok; soguk beyaz-mavi, yumusak (golge kademesi acik: dusuk kontrast); kepengin altinda kar (kar_ic).
+    "sabah":       dict(tam=True, golge=(0.30, 0.34, 0.52), ara=(0.50, 0.55, 0.72), orta=(0.76, 0.80, 0.92), acik=(1.08, 1.02, 0.88),
+                        taban=(0.030, 0.038, 0.070), doygunluk=1.30, isik_renk=0.45, gri=(0.10, 0.05, 0.0),
+                        parlak=(1.30, 1.10, 0.74), parlak_esik=0.55, sirket_doy=1.0,
+                        dis=dict(gunes=2.2, yuk=15.0, yon=-24.0, gr=(1.0, 0.80, 0.52), gok=(0.66, 0.80, 1.0), gg=0.50,
+                                 kapi=15.0, kr=(0.78, 0.86, 1.0))),
+    "ogle":        dict(tam=True, golge=(0.44, 0.43, 0.50), ara=(0.64, 0.63, 0.68), orta=(0.88, 0.88, 0.88), acik=(1.14, 1.13, 1.10),
+                        taban=(0.050, 0.050, 0.056), doygunluk=1.38, isik_renk=0.12, gri=(0.0, 0.0, 0.0),
+                        parlak=(1.32, 1.30, 1.22), parlak_esik=0.62, sirket_doy=1.0,
+                        dis=dict(gunes=3.1, yuk=58.0, yon=8.0, gr=(1.0, 0.98, 0.94), gok=(0.74, 0.84, 1.0), gg=0.50,
+                                 kapi=14.0, kr=(1.0, 0.98, 0.94))),
+    "ikindi":      dict(tam=True, golge=(0.40, 0.26, 0.40), ara=(0.62, 0.42, 0.48), orta=(0.90, 0.70, 0.60), acik=(1.14, 0.94, 0.72),
+                        taban=(0.055, 0.032, 0.040), doygunluk=1.45, isik_renk=0.50, gri=(0.0, 0.0, 0.0),
+                        parlak=(1.36, 0.96, 0.56), parlak_esik=0.55, sirket_doy=1.0,
+                        dis=dict(gunes=2.6, yuk=11.0, yon=32.0, gr=(1.0, 0.50, 0.22), gok=(1.0, 0.62, 0.40), gg=0.32,
+                                 kapi=12.0, kr=(1.0, 0.62, 0.36))),
+    "bulutlu":     dict(tam=True, golge=(0.36, 0.37, 0.45), ara=(0.54, 0.55, 0.63), orta=(0.76, 0.77, 0.82), acik=(0.97, 0.98, 1.0),
+                        taban=(0.045, 0.047, 0.056), doygunluk=1.05, isik_renk=0.0, gri=(0.25, 0.18, 0.10), sirket_doy=0.85),
+    "yagmur":      dict(tam=True, golge=(0.25, 0.29, 0.43), ara=(0.39, 0.44, 0.58), orta=(0.57, 0.62, 0.75), acik=(0.80, 0.85, 0.95),
+                        taban=(0.040, 0.048, 0.070), gri=(0.45, 0.35, 0.25), doygunluk=0.85, isik_renk=0.0, sirket_doy=0.70,
+                        dis=dict(gok=(0.52, 0.57, 0.66), gg=0.34, kapi=10.0, kr=(0.70, 0.78, 0.90), su_ic=True)),
+    "kar":         dict(tam=True, golge=(0.48, 0.53, 0.72), ara=(0.64, 0.69, 0.86), orta=(0.82, 0.87, 1.0), acik=(1.02, 1.06, 1.14),
+                        taban=(0.060, 0.070, 0.100), gri=(0.30, 0.22, 0.12), doygunluk=0.95, isik_renk=0.0, sirket_doy=0.82,
+                        dis=dict(gok=(0.84, 0.90, 1.0), gg=0.55, kapi=18.0, kr=(0.82, 0.90, 1.0), kar_ic=True)),
 }
+# toon'un cizdigi varyantlar (orijinal VARYANT_SIRA + toon'a ozel bulutlu)
+TOON_SIRA = VARYANT_SIRA + ("bulutlu",)
+# gece ailesi ve aksam: sirket rengi katmanlarinin doygunlugu (sahnenin gece paletindeki griye cekilmeyle ayni yonde)
+for _k, _d in (("aksam", 0.72), ("gece", 0.50), ("yagmur_gece", 0.45), ("kar_gece", 0.50)):
+    TOON_VARYANT[_k]['sirket_doy'] = _d
 TOON_DURUM = {}      # 'cift': malzeme adi -> (renk malzemesi, isik malzemesi); 'isikli': guc eslemesi; 'esik': (t1, t2); ortak malzemeler
 TOON_PARLAKLIK = (0.2126, 0.7152, 0.0722)
 _TOON_EM_RENK = ("Emission Color", "Emission")
@@ -3183,6 +3262,17 @@ def toon_birlestir(renk, isik, px_x, np, tv=None, esik=None):
         s = s + (a + (gri - a) * kgi) * c * pay
         onceki = w
     s = np.clip(s, 0.0, 1.0)
+    # 15.12: gunes lekesi (yalniz tv 'parlak' ve gunes maskesi varsa: gunduz varyantlari; gece ailesinde yok, birlesim aynen).
+    # Zeminde gunesin dogrudan vurdugu yer en ust esigin de ustundeki isikla (parlak_esik) BESINCI, gunes renkli kademeye cikar.
+    pk = tv.get('parlak') if tv is not None else None
+    gm = tv.get('_gunes_maske') if tv is not None else None
+    if pk is not None and gm is not None and gm.shape[0] >= hh and gm.shape[1] >= ww:
+        pe = max(float(tv.get('parlak_esik') or 0.55), float(esikler[-1]) + 0.05)
+        x = np.clip((l - (pe - g)) / (2.0 * g), 0.0, 1.0)
+        wp = (x * x * (3.0 - 2.0 * x)) * gm[:hh, :ww] * (1.0 - m[:, :, 0])
+        sp = np.clip(a * vek(pk), 0.0, 1.0)
+        s = s * (1.0 - wp[:, :, None]) + sp * wp[:, :, None]
+        log("toon: gunes lekesi kademesi esik %.3f, %.2f%% piksel" % (pe, 100.0 * float((wp > 0.5).mean())))
     tb = vek(ayar('taban'))
     s = s + (1.0 - s) * tb
     s = s * (1.0 - m) + a * m          # isik yayanlar: kendi renkleri (parlak; gece tonu ve taban uygulanmaz)
@@ -3356,6 +3446,43 @@ def toon_ao_tavan(tv=None):
             log("toon: tavan AO yazilamadi:", e)
 
 
+def toon_gunes_maske(px_x, px_y):
+    """Gunesin kepenk araligindan (x KAPI_X0..KAPI_X1, z 0..KEPENK_ALT; duvar y = 0) iceri dusebilecegi ZEMIN dortgeni (o anki
+    GUNES_YUK / GUNES_YON), resimde: (px_y, px_x) 0-1 dizi, satirlar alttan yukari (_oku gibi), kenari yumusak ve biraz genis.
+    toon_birlestir 'parlak' kademeyi (gunes lekesi) yalniz burada uygular: ic lambalarin parlak yerleri (tavan ampulunun zemindeki
+    havuzu, masa lambasi) gunes rengine boyanmaz. Golgede kalan yerler isik esigini gecmedigi icin dortgenin icinde de boyanmaz."""
+    import numpy as np
+    g = gunes_yonu()
+    s_ = KEPENK_ALT / max(1e-3, -g.z)
+    dx, dy = g.x * s_, g.y * s_
+    pay = 0.12                                    # duvar kalinligi / ray payi (m)
+    kose = [(KAPI_X0 - pay, pay, 0.0), (KAPI_X1 + pay, pay, 0.0), (KAPI_X1 + pay + dx, dy - pay, 0.0), (KAPI_X0 - pay + dx, dy - pay, 0.0)]
+    # oda icinde kal (sag yan duvar x = ODA_X1; leke duvara tirmanirsa orasi aydinlik kademede kalir)
+    kose = [(min(max(x, ODA_X0), ODA_X1), max(y, ODA_Y_ON + 0.4), z) for (x, y, z) in kose]
+    pts = []
+    for p in kose:
+        u, v = resimde(*p)
+        pts.append((u * px_x, (1.0 - v) * px_y))  # alttan yukari satir
+    yy, xx = np.mgrid[0:px_y, 0:px_x].astype(np.float32)
+    xx += 0.5
+    yy += 0.5
+    # dortgen disbukey; isaret, koselerin sirasina gore (iki yonde de calissin)
+    ic_ = np.ones((px_y, px_x), dtype=bool)
+    alan = 0.0
+    for i in range(4):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % 4]
+        alan += x0 * y1 - x1 * y0
+    isaret = 1.0 if alan >= 0.0 else -1.0
+    for i in range(4):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % 4]
+        ic_ &= ((x1 - x0) * (yy - y0) - (y1 - y0) * (xx - x0)) * isaret >= 0.0
+    m = ic_.astype(np.float32)
+    r = max(2, int(round(18.0 * px_x / 1920.0)))
+    m = np.clip(_kutu_bulanik(m, r, np) * 2.0, 0.0, 1.0)      # biraz genislet, kenari yumusat
+    log("toon: gunes lekesi bolgesi %.1f%% (yuk %.0f, yon %.0f)" % (100.0 * float(m.mean()), GUNES_YUK, GUNES_YON))
+    return m
+
+
 def toon_varyant(kod):
     """Varyantin toon ayarlari: TOON_VARYANT + cfg'deki toon_varyant[kod] (liste / sayi). Bos sozluk: gunduz varsayilani."""
     tv = dict(TOON_VARYANT.get(kod, {}))
@@ -3379,20 +3506,26 @@ def toon_ic_isik(tv=None):
 
 def toon_isik_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
     """isik_yamalari_ciz'in toon hali. Her yama TAM KARE bir dosyadir (yerlesimde isik = butun resim):
-    tam varyantlar (TOON_VARYANT tam=True: gece ailesi, yagmur, kar) butun kareyi kendi kademe renkleri / esikleri / isiklariyla
-    yeniden cizer, opak yazilir; oburleri (sabah, ogle, ikindi) yalniz kepenk cevresini (isik_yama_alani) cizer, dosyanin geri
-    kalani saydamdir, kirpintinin kenarlari yumusak. Fark yontemi yok. -> (dikdortgen = butun kare, yazilan kodlar)"""
+    tam varyantlar (TOON_VARYANT tam=True: 15.12'den beri HEPSI, toon'a ozel bulutlu dahil: TOON_SIRA) butun kareyi kendi kademe
+    renkleri / esikleri / isiklariyla (dis: disari isiginin toon ustune yazmasi) yeniden cizer, opak yazilir; tam olmayan bir
+    varyant (cfg ile) yalniz kepenk cevresini (isik_yama_alani) cizer, dosyanin geri kalani saydamdir, kirpintinin kenarlari
+    yumusak. Gunesli varyantlarda zemindeki gunes lekesi ayri kademe (toon_gunes_maske). Fark yontemi yok.
+    -> (dikdortgen = butun kare, yazilan kodlar)"""
     import numpy as np
     alan = isik_yama_alani(px_x, px_y)
     yazilan = []
     t0 = time.time()
-    for kod in (VARYANT_SIRA if kodlar is None else kodlar):
+    for kod in (TOON_SIRA if kodlar is None else kodlar):
         try:
             tv = toon_varyant(kod)
-            varyant_uygula(kod)
+            varyant_uygula(kod, tv.get('dis'))
             toon_ic_isik(tv)
             yk = os.path.join(OUT_DIR, "isik_%s.png" % kod)
             cik = np.zeros((px_y, px_x, 4), dtype=np.float32)
+            if tv.get('tam') and tv.get('parlak') is not None:
+                g_ = DIS.get('gunes')
+                if g_ is not None and not g_.hide_render and float(g_.data.energy) > 0.0:
+                    tv['_gunes_maske'] = toon_gunes_maske(px_x, px_y)      # gunes lekesinin kademesi yalniz burada
             if tv.get('tam'):
                 toon_ciz(yk, px_x, px_y, ornek, None, tv)
                 k1 = _oku(yk)
@@ -3426,8 +3559,8 @@ def toon_isik_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
 
 
 def toon_yerlesim_ek(sahne):
-    """garaj_yerlesim.json'a toon'a ozel ek: isikTon = [{kod, r, g, b}]: sirket katmanlarinin (canta, mont, tabela) bulundugu
-    piksellerde varyant yamasinin ortalama renginin tabana orani. Katmanlar tabandan kesilir ve yamalarin ustunde cizilir; arayuz
+    """garaj_yerlesim.json'a toon'a ozel ek: isikTon = [{kod, r, g, b, doy}]: sirket katmanlarinin (canta, mont) bulundugu
+    piksellerde (ve cevresinde: ortam) varyant yamasinin ortalama renginin tabana orani; doy: katman renginin doygunlugu. Katmanlar tabandan kesilir ve yamalarin ustunde cizilir; arayuz
     katmanin boyama rengini bu oranla carparsa katman da gece yamasiyla birlikte kararir. Maske yoksa ya da okunamazsa yazilmaz."""
     import numpy as np
     maske = TOON_DURUM.get('maske')
@@ -3438,17 +3571,37 @@ def toon_yerlesim_ek(sahne):
         with open(yol, "r", encoding="utf-8") as fh:
             veri = json.load(fh)
         tonlar = []
+        # 15.12 (gece / aksamda parlayan canta ve mont): oran eskiden YALNIZ maskenin altindan (gri boyali canta / mont) alinirdi;
+        # orasi masa lambasina yakin, gece ortami ~%42'ye inerken katmanlar ~%73'te kaliyordu. Simdi parlaklik orani maskenin
+        # (pay 0.3) ve hemen cevresindeki halkanin (ortam; pay 0.7) geometrik karisimi: katmanlar ortamla birlikte kararir, lambaya
+        # yakin oldugu kadar biraz aydinlik kalir. Renk tonu (gecenin mavisi) maskenin kendi oranindan. "doy": katman renginin bu
+        # varyanttaki doygunlugu (TOON_VARYANT sirket_doy; arayuz rengi bu oranda griye ceker: gece paleti renkleri griye ceker).
+        def _lum(c):
+            return c[..., 0] * TOON_PARLAKLIK[0] + c[..., 1] * TOON_PARLAKLIK[1] + c[..., 2] * TOON_PARLAKLIK[2]
+        mk = (maske > 0.5).astype(np.float32)
+        px = float(sahne.shape[1])
+        r_ic, r_dis = max(2, int(round(6.0 * px / 1920.0))), max(4, int(round(32.0 * px / 1920.0)))
+        halka_t = (_kutu_bulanik(mk, r_dis, np) > 0.01) & ~(_kutu_bulanik(mk, r_ic, np) > 0.01)
         for kod in TOON_DURUM.get('yazilan', []):
             y = _oku(os.path.join(CIKTI, "%s_isik_%s.png" % (ONEK, kod)))
             if y.shape[0] != sahne.shape[0] or y.shape[1] != sahne.shape[1] or maske.shape != y.shape[:2]:
                 continue
             sec = (maske > 0.5) & (y[:, :, 3] > 0.5)
+            halka = halka_t & (y[:, :, 3] > 0.5)
             if int(sec.sum()) < 50:
-                oran = (1.0, 1.0, 1.0)      # yama katmanlarin bolgesini degistirmiyor (sabah, ogle, ikindi)
+                oran = (1.0, 1.0, 1.0)      # yama katmanlarin bolgesini degistirmiyor (kirpinti yama)
             else:
                 a, b = y[:, :, :3][sec].mean(axis=0), sahne[:, :, :3][sec].mean(axis=0)
-                oran = tuple(float(max(0.05, min(1.5, a[i] / max(1e-3, b[i])))) for i in range(3))
-            tonlar.append({"kod": kod, "r": round(oran[0], 4), "g": round(oran[1], 4), "b": round(oran[2], 4)})
+                oran = [float(max(0.05, min(1.5, a[i] / max(1e-3, b[i])))) for i in range(3)]
+                if int(halka.sum()) >= 200:
+                    lm = float(_lum(a)) / max(1e-3, float(_lum(b)))
+                    lh = float(_lum(y[:, :, :3][halka]).mean()) / max(1e-3, float(_lum(sahne[:, :, :3][halka]).mean()))
+                    hedef = (max(1e-3, lm) ** 0.3) * (max(1e-3, lh) ** 0.7)
+                    k = hedef / max(1e-3, lm)
+                    oran = [float(max(0.05, min(1.5, o * k))) for o in oran]
+                    log("toon isikTon", kod, "maske %.3f halka %.3f -> %.3f" % (lm, lh, hedef))
+            doy = float(toon_varyant(kod).get('sirket_doy', 1.0))
+            tonlar.append({"kod": kod, "r": round(oran[0], 4), "g": round(oran[1], 4), "b": round(oran[2], 4), "doy": round(doy, 3)})
         veri["isikTon"] = tonlar
         with open(yol, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(veri, fh, indent=2)
@@ -3658,6 +3811,7 @@ def ana():
             ("disari", disari_ciz, {}),
             ("disari (isik varyantlari)", disari_varyant_ciz, {}),
             ("disari (kar)", kar_ciz, {}),
+            ("toon: iceride su / kar", toon_ic_hava_ciz, {}),     # yalniz toon (orijinalde bos)
             ("floresan", floresan_ciz, {}),
             # arka duvarin sol kismi: beyaz tahta, takvim, fis panosu (u219'daki cizimler 1.19 m saga), sigorta, aku, lastikler
             ("beyaz tahta", lambda: yerlestir(tahta_ciz, d=(ARKA_SOL_KAYMA, 0.0, 0.0)), {}),
