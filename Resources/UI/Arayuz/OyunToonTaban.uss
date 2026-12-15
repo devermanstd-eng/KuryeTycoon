@@ -1,0 +1,584 @@
+/* Oyun içi toon arayüzü, TABAN (toon turu, deneme). BU DOSYA ÜRETİLİR: elle düzenleme, Tools/oyun_toon_uss.py'yi çalıştır.
+   Kurye.uss ve HudV2.uss'teki bütün renk bildirimlerinin ".toon" altındaki karşılığı: aynı kurallar, bir sınıf daha güçlü
+   seçiciyle, renkler toon paletine çevrilmiş (düz lacivert yüzey, lavanta kenar, beyaz yazı; yazı gölgesi yok).
+   Tasarım kararları ve istisnalar OyunToon.uss'te (bundan sonra yüklenir). "toon" sınıfı yokken hiçbir şeyi değiştirmez. */
+
+/* ================================================================ Kurye.uss (294 kural) */
+.toon .kok { color: var(--yazi); }
+.toon .yazi { color: var(--yazi); }
+.toon .soluk { color: var(--soluk); }
+.toon .iyi { color: var(--iyi); }
+.toon .kotu { color: var(--kotu); }
+.toon .uyari-renk { color: var(--uyari); }
+.toon .bolum-yazi { color: var(--etiket); }
+.toon .bolum-cizgi { background-color: var(--cizgi); }
+.toon .kart { background-color: var(--kart); border-color: var(--kenar); }
+.toon .satir-kart { background-color: var(--kart); border-color: var(--kenar); }
+.toon .satir-kart:hover { background-color: var(--kart-ust); }
+.toon .satir-kart.acik { background-color: var(--kart-ust); }
+.toon .ayrinti { background-color: var(--kagit-acik); border-color: var(--kenar); }
+.toon .bilgi-kutusu { background-color: var(--ton-045); border-color: var(--kenar); }
+.toon Button.dg { background-color: var(--dugme); border-color: var(--cerceve); color: var(--yazi); }
+.toon Button.dg:hover { background-color: var(--dugme-ust); }
+.toon Button.dg.tehlike { background-color: rgba(238, 110, 88, 0.16); color: var(--kotu); border-color: var(--kotu); }
+.toon Button.dg.tehlike:hover { background-color: rgba(238, 110, 88, 0.28); }
+.toon .simge-dugme:hover { background-color: var(--kart-ust); }
+.toon .secenekler { background-color: var(--cukur); border-color: var(--kenar); }
+.toon .secenek { color: var(--soluk); }
+.toon .secenek:hover { background-color: var(--ton-07); color: var(--yazi); }
+.toon .secenek.secili { color: var(--yazi); }
+.toon .onay-kutu { border-color: var(--ton-45); }
+.toon .onay:hover .onay-kutu { border-color: var(--cerceve); }
+.toon .cip { border-color: var(--ton-45); }
+.toon .cubuk { background-color: var(--cukur); border-color: var(--ton-25); }
+.toon .seviye { background-color: var(--ton-13); }
+.toon .rozet { border-color: var(--zemin); background-color: var(--kotu); color: rgb(244, 244, 255); }
+.toon .yeni-nokta { background-color: var(--sari); border-color: var(--cerceve); }
+.toon .ust { background-color: rgba(0, 0, 0, 0); }
+.toon .marka { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .logo { border-color: var(--cerceve); }
+.toon .ust-gostergeler { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .gosterge:hover { background-color: var(--ton-07); }
+.toon .gosterge-simge-kutu { border-color: var(--cerceve); }
+.toon .gosterge-alt { color: var(--soluk); }
+.toon .gosterge.zaman { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .hiz { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .hiz-oynat { background-color: var(--dugme); border-color: var(--cerceve); }
+.toon .hiz-oynat:hover { background-color: var(--dugme-ust); }
+.toon .hiz-dilim { color: var(--soluk); }
+.toon .hiz-dilim:hover { background-color: var(--ton-08); }
+.toon .dock { background-color: var(--zemin-koyu); border-color: var(--cerceve); }
+.toon .dock-oge { border-color: var(--cerceve); background-color: var(--zemin); }
+.toon .dock-oge:hover { background-color: var(--dugme-ust); }
+.toon .dock-yazi { color: var(--soluk); }
+.toon .dock-oge:hover .dock-yazi { color: var(--yazi); }
+.toon .pencere-ust { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .pencere-simge-kutu { border-color: var(--cerceve); }
+.toon .sekmeler { background-color: var(--cukur); border-color: var(--kenar); }
+.toon .sekme { color: var(--soluk); }
+.toon .sekme:hover { background-color: var(--ton-07); color: var(--yazi); }
+.toon .pencere-cizgi { background-color: var(--cizgi); }
+.toon .pencere-govde { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .pencere-govde.imgui { background-color: rgba(0, 0, 0, 0); }
+.toon .kaydir .unity-scroller--vertical { background-color: rgba(0, 0, 0, 0); }
+.toon .kaydir .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); }
+.toon .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: var(--ton-18); }
+.toon .kaydir .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--ton-32); }
+.toon .arac-grup { background-color: var(--yuzen); border-color: var(--cerceve); }
+.toon .arac:hover { background-color: var(--ton-1); }
+.toon .arac-yazi { color: var(--yazi); }
+.toon .katman-menu { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .katman-oge:hover { background-color: var(--ton-07); }
+.toon .katman-aciklama { color: var(--soluk); }
+.toon .katman-not { background-color: var(--yuzen); border-color: var(--cerceve); color: var(--yazi); }
+.toon .olaylar { background-color: var(--yuzen); border-color: var(--cerceve); }
+.toon .olaylar-baslik:hover { background-color: var(--ton-05); }
+.toon .olay-oge.tiklanir:hover { background-color: var(--ton-08); }
+.toon .olaylar-ayrac { background-color: var(--cizgi); }
+.toon .hedef-kutu { background-color: var(--yuzen); border-color: var(--cerceve); }
+.toon .hedef-kutu:hover { background-color: var(--dugme-ust); }
+.toon .hedef-daire { border-color: var(--ton-45); }
+.toon .hedef-sayi { color: var(--soluk); }
+.toon .ipucu { background-color: var(--cerceve); border-color: var(--cerceve); color: var(--yazi); }
+.toon .sure { border-color: var(--ton-45); }
+.toon .siparis-alt { color: var(--soluk); }
+.toon .tutar { color: var(--iyi); }
+.toon .portre { border-color: var(--cerceve); background-color: var(--ton-06); }
+.toon .yildiz { border-color: var(--cerceve); background-color: rgb(56, 53, 118); color: var(--sari); }
+.toon .olcu-ad { color: var(--etiket); }
+.toon .gelisim-simge { border-color: var(--cerceve); }
+.toon .kilit-yazi { color: var(--uyari); }
+.toon .perde { background-color: rgba(8, 7, 6, 0.6); }
+.toon .modal-kart { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .ozet-kutu { border-color: var(--kenar); }
+.toon .ozet-baslik { color: var(--etiket); }
+.toon .bildirim { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .bildirim-simge-kutu { border-color: var(--cerceve); }
+.toon .rehber-kart { background-color: var(--zemin); border-color: rgb(196, 146, 30); }
+.toon .rehber-tikla-yazi { color: rgb(244, 244, 255); }
+.toon .not-renk { color: rgb(214, 200, 176); }
+.toon .yz-kv { border-color: var(--ton-1); }
+.toon .yz-kv-ad { color: var(--soluk); }
+.toon .yardim-rozet { background-color: var(--ton-1); color: var(--soluk); border-color: var(--ton-45); }
+.toon .yardim-rozet:hover { background-color: var(--ton-2); color: var(--yazi); }
+.toon .yz-cip { border-color: var(--kenar); }
+.toon .yz-acilir:hover { background-color: var(--ton-05); }
+.toon .yz-olcu > .olcu-ad { color: var(--yazi); }
+.toon .durum-kart { background-color: var(--yuzen); border-color: var(--cerceve); }
+.toon .durum-kart:hover { background-color: var(--dugme-ust); }
+.toon .durum-simge-kutu { border-color: var(--cerceve); }
+.toon .durum-alt { color: var(--soluk); }
+.toon .yz-kutu { border-color: var(--kenar); background-color: var(--kagit-acik); }
+.toon .yz-kart .yz-kutu { background-color: var(--kagit-acik); }
+.toon .yz-kutu:hover { background-color: var(--dugme-ust); }
+.toon .yz-kutu-baslik { color: var(--etiket); }
+.toon .yz-kutu-alt { color: var(--soluk); }
+.toon .yz-tablo-satir { border-color: var(--ton-08); }
+.toon .yz-tablo-satir:hover { background-color: var(--ton-04); }
+.toon .yz-tablo-satir.baslik { border-color: var(--ton-22); }
+.toon .yz-tablo-satir.baslik:hover { background-color: rgba(0, 0, 0, 0); }
+.toon .yz-tablo-satir.baslik .yz-tablo-ilk,
+.toon .yz-tablo-satir.baslik .yz-tablo-hucre { color: var(--etiket); }
+.toon .yz-kaydir-ad { color: var(--soluk); }
+.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { background-color: var(--ton-14); }
+.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { background-color: var(--dugme); border-color: var(--cerceve); }
+.toon .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(72, 68, 146); }
+.toon .grafik { background-color: var(--cukur); }
+.toon .beceri-ad { color: var(--etiket); }
+.toon .kurye-bilgi-ad { color: var(--etiket); }
+.toon .tel-golge { background-color: rgba(0, 0, 0, 0.45); }
+.toon .tel-tus { background-color: var(--cerceve); }
+.toon .tel-govde { background-color: var(--cerceve); border-color: var(--cerceve); }
+.toon .tel-ekran { background-color: var(--zemin); }
+.toon .tel-sayfa-baslik { color: var(--yazi); }
+.toon .tel-yuvarlak { background-color: var(--dugme); border-color: var(--cerceve); }
+.toon .tel-yuvarlak:hover { background-color: var(--kart); }
+.toon .tel-zil-nokta { background-color: rgb(214, 90, 70); border-color: var(--cerceve); }
+.toon .tel-poi { color: rgb(240, 206, 130); text-shadow: 0px 1px 0 rgba(16, 14, 40, 0.9); }
+.toon .tel-semt { color: rgba(244, 244, 255, 0.42); }
+.toon .tel-sokak { color: rgba(190, 190, 236, 0.75); text-shadow: 0px 1px 0 rgb(16, 14, 40); }
+.toon .tel-balon { background-color: var(--dugme); border-color: var(--cerceve); }
+.toon .tel-balon-yazi { color: var(--yazi); }
+.toon .tel-kurye { background-color: rgb(42, 40, 92); border-color: rgb(150, 150, 222); }
+.toon .tel-kurye-harf { color: rgb(244, 244, 255); }
+.toon .tel-sheet { background-color: var(--kagit-acik); border-color: var(--cerceve); }
+.toon .tel-tutamak { background-color: var(--ton-22); }
+.toon .tel-saat { color: var(--yazi); }
+.toon .tel-ada { background-color: var(--cerceve); }
+.toon .tel-sinyal-cubuk { background-color: var(--cerceve); }
+.toon .tel-pil { background-color: var(--ton-3); }
+.toon .tel-pil-uc { background-color: var(--ton-45); }
+.toon .tel-ev-cizgi { background-color: var(--ton-45); }
+.toon .tel .yz-metin { color: var(--yazi); }
+.toon .tel .yz-metin.tel-dev { color: var(--yazi); }
+.toon .tel .yz-metin.tel-dev24 { color: var(--yazi); }
+.toon .tel .yz-metin.tel-baslik { color: var(--yazi); }
+.toon .tel .yz-metin.tel-soluk { color: var(--soluk); }
+.toon .tel .yz-metin.tel-kucuk { color: var(--soluk); }
+.toon .tel-soluk-yazi { color: var(--soluk); }
+.toon .tel-govde-yazi { color: var(--yazi); }
+.toon .tel-satir-yazi { color: var(--yazi); }
+.toon .tel .yz-kv { border-color: var(--ton-08); }
+.toon .tel .yz-kv-ad { color: var(--yazi); }
+.toon .tel .yz-kv-deger { color: var(--soluk); }
+.toon .tel .yz-kutu { background-color: var(--kagit-acik); }
+.toon .tel .yz-kutu-deger { color: var(--yazi); }
+.toon .tel .kart.tel-kart { background-color: rgba(0, 0, 0, 0); border-color: var(--kenar); }
+.toon .tel-cizgi { background-color: var(--ton-08); }
+.toon .tel-hap { border-color: var(--cerceve); }
+.toon .tel-hap-daire { background-color: var(--cerceve); }
+.toon .tel-hap-yazi { color: rgb(244, 244, 255); }
+.toon .tel-boost { background-color: var(--kart); border-color: var(--kenar); }
+.toon .tel-boost:hover { background-color: var(--kart-ust); }
+.toon .tel-boost-yuzde { color: rgb(244, 244, 255); }
+.toon .tel-boost-yazi { color: var(--yazi); }
+.toon .tel-boost-buyuk { border-color: var(--kenar); }
+.toon .tel-boost-buyuk-yuzde { color: rgb(244, 244, 255); }
+.toon .tel-boost-buyuk-deger { color: var(--yazi); }
+.toon .tel-segment { background-color: var(--cukur); border-color: var(--kenar); }
+.toon .tel-segment-oge { color: var(--yazi); }
+.toon .tel-segment-oge:hover { background-color: var(--ton-06); }
+.toon .tel-segment-oge.secili { background-color: var(--yazi); color: var(--zemin); }
+.toon .tel-gosterge-yuzde { color: var(--yazi); }
+.toon .tel-zaman-saat { color: var(--yazi); }
+.toon .tel-zaman-isaret { color: rgb(244, 244, 255); }
+.toon .tel-zaman-yazi { color: var(--yazi); }
+.toon .tel-uyari { background-color: rgb(64, 40, 20); border-color: var(--uyari); }
+.toon .tel-uyari-bas { color: var(--uyari); }
+.toon .tel-uyari-metin { color: var(--yazi); }
+.toon .tel-menu-satir { border-color: var(--ton-08); }
+.toon .tel-menu-satir:hover { background-color: var(--ton-03); }
+.toon .tel-menu-harf-kutu { border-color: var(--cerceve); }
+.toon .tel-menu-harf { color: var(--yazi); }
+.toon .tel-profil { border-color: var(--ton-08); }
+.toon .tel-profil:hover { background-color: var(--ton-03); }
+.toon .tel-konu { border-color: var(--ton-08); }
+.toon .tel-konu:hover { background-color: var(--ton-03); }
+.toon .tel-duyuru { background-color: rgb(30, 28, 66); }
+.toon .tel-duyuru-baslik { color: var(--yazi); }
+.toon .tel-duyuru-metin { color: var(--yazi); }
+.toon .tel-duyuru-zaman { color: var(--soluk); }
+.toon .tel-hedef-iz { background-color: var(--cukur); border-color: var(--ton-25); }
+.toon .tel-buyuk-sayi { border-color: var(--cerceve); }
+.toon .tel-buyuk-sayi-deger { color: rgb(244, 244, 255); }
+.toon .tel-buyuk-sayi-yazi { color: rgb(244, 244, 255); }
+.toon .tel-canta { background-color: rgba(200, 200, 255, 0.55); }
+.toon .tel-canta-sap { background-color: rgba(200, 200, 255, 0.35); }
+.toon .tel-sigorta { background-color: var(--kart); border-color: var(--kenar); }
+.toon .tel-pano { background-color: rgb(242, 128, 51); border-color: var(--cerceve); }
+.toon .tel-pano-kagit { background-color: rgb(42, 40, 92); }
+.toon .tel-pano-yuvarlak { background-color: rgb(77, 179, 242); }
+.toon .tel-pano-satir { background-color: rgb(16, 14, 40); }
+.toon .tel-kalkan { background-color: rgb(255, 209, 77); border-color: var(--cerceve); }
+.toon .tel-kalkan-daire { background-color: rgb(42, 40, 92); }
+.toon .tel-kalkan-isaret { color: rgb(77, 179, 242); }
+.toon .tel-topla-hap { color: rgb(244, 244, 255); border-color: var(--cerceve); }
+.toon .tel-topla-ok { background-color: rgb(56, 53, 118); }
+.toon .tel-topla-ok:hover { background-color: rgb(72, 68, 146); }
+.toon .bina-kart { background-color: var(--zemin); border-color: var(--cerceve); }
+.toon .bina-simge-kutu { border-color: var(--cerceve); }
+.toon .bk-arac { border-color: var(--kenar); background-color: var(--ton-07); }
+.toon .yz-metin.bk-baslik { color: var(--etiket); }
+.toon .harita-etiket { border-color: var(--cerceve); background-color: rgba(14, 12, 36, 0.84); }
+.toon .harita-etiket.onemli { border-color: rgba(242, 196, 84, 0.9); }
+.toon .harita-etiket-yazi { color: var(--yazi); }
+.toon .harita-etiket.yer-adi { background-color: rgba(0, 0, 0, 0); }
+.toon .yer-adi .harita-etiket-yazi { text-shadow: 1px 1px 0 rgba(16, 14, 40, 0.75); }
+.toon .sokak-adi { color: rgb(244, 244, 255); -unity-text-outline-color: rgba(16, 14, 40, 0.9); text-shadow: 0px 1px 0 rgba(16, 14, 40, 0.85); }
+.toon .sokak-adi.ana { color: rgb(255, 236, 190); }
+.toon .ucan-yazi { border-color: var(--cerceve); background-color: rgba(14, 12, 36, 0.9); }
+.toon .etkinlik-nokta { background-color: rgba(102, 178, 255, 0.92); border-color: var(--cerceve); }
+.toon .etkinlik-yazi { border-color: var(--cerceve); background-color: rgba(14, 12, 36, 0.88); color: var(--yazi); }
+.toon .lejant { border-color: var(--cerceve); background-color: var(--yuzen); }
+.toon .lejant-baslik { color: var(--etiket); }
+.toon .lejant-renk { border-color: rgba(150, 150, 222, 0.8); }
+.toon .lejant-yazi { color: var(--soluk); }
+.toon .foto-ipucu { border-color: var(--cerceve); background-color: rgba(14, 12, 36, 0.8); color: var(--yazi); }
+.toon .masa-perde { background-color: rgba(14, 12, 36, 0.86); }
+.toon .masa-perde.siyah { background-color: var(--zemin-koyu); }
+.toon .masa-bas-alt { color: var(--etiket); }
+.toon .masa-hap { background-color: var(--zemin-koyu); border-color: var(--cerceve); }
+.toon .masa-hap-alt { color: var(--soluk); }
+.toon .masa-etiket { color: var(--etiket); }
+.toon .masa-not { color: var(--soluk); }
+.toon .masa-ayrac { background-color: var(--cizgi); }
+.toon .masa-karo { border-color: var(--kenar); background-color: var(--kart); }
+.toon .masa-karo-alt { color: var(--soluk); }
+.toon .masa-kutu { border-color: var(--kenar); background-color: var(--kagit-acik); }
+.toon .masa-satir-ad { color: var(--yazi); }
+.toon .masa-cip { background-color: var(--ton-06); }
+.toon .masa-cip-ad { color: var(--soluk); }
+.toon .masa-rapor { border-color: var(--kenar); background-color: var(--cukur); }
+.toon .masa-rapor-yazi { color: var(--soluk); }
+.toon Button.dg.masa-dg.uyari { background-color: rgba(245, 165, 80, 0.14); }
+.toon Button.dg.masa-dg.uyari:hover { background-color: rgba(245, 165, 80, 0.24); }
+.toon .masa-dg-alt { color: var(--soluk); }
+.toon Button.dg.masa-dg.uyari .masa-dg-yazi { color: var(--uyari); }
+.toon Button.dg.masa-dg.tehlike .masa-dg-yazi { color: var(--kotu); }
+.toon Button.dg.masa-dg.tehlike .masa-dg-alt { color: rgb(240, 168, 150); }
+.toon .masa-link { color: var(--soluk); }
+.toon .masa-link:hover { color: var(--yazi); }
+.toon .yol-sayac { color: var(--soluk); }
+.toon .yol-durak { border-color: var(--ton-5); background-color: var(--zemin-koyu); }
+.toon .yol-durak.kilitli { border-color: var(--ton-14); }
+.toon .yol-durak.kilitli .yol-no { color: rgba(190, 190, 236, 0.6); }
+.toon .yol-durak.odendi { border-color: var(--iyi); background-color: rgba(132, 204, 118, 0.18); }
+.toon .yol-durak.odendi .yol-no { color: var(--iyi); }
+.toon .yol-durak.gecikti { border-color: var(--kotu); background-color: rgba(238, 110, 88, 0.18); }
+.toon .yol-durak.gecikti .yol-no { color: var(--kotu); }
+.toon .yol-isaret { background-color: var(--yazi); }
+.toon .yol-bag { background-color: var(--ton-12); }
+.toon .yol-bag.dolu { background-color: rgba(132, 204, 118, 0.6); }
+.toon .yol-alt { color: var(--soluk); }
+.toon .yol-alt.iyi { color: var(--iyi); }
+.toon .masa-secim-alt { color: var(--soluk); }
+.toon .masa-secenek:hover { background-color: rgb(30, 28, 66); }
+.toon .masa-secenek-simge { border-color: var(--kenar); }
+.toon .masa-sure.kalici { background-color: rgba(132, 204, 118, 0.18); color: var(--iyi); }
+.toon .masa-sure.gecici { background-color: rgba(245, 165, 80, 0.18); color: var(--uyari); }
+.toon .masa-sure.anlik { background-color: var(--ton-1); color: var(--yazi); }
+.toon .masa-secenek-aciklama { color: var(--etiket); }
+.toon .masa-degisim { background-color: var(--cukur); }
+.toon .masa-degisim-once { color: var(--soluk); }
+.toon .masa-degisim-ok { color: var(--soluk); }
+.toon .masa-degisim-sonra { color: var(--iyi); }
+.toon .masa-sekmeler { border-color: var(--cerceve); background-color: var(--zemin); }
+.toon .masa-sekme { color: var(--soluk); }
+.toon .masa-sekme:hover { color: var(--yazi); background-color: var(--ton-08); }
+.toon .fis { border-color: var(--kenar); background-color: var(--kart); }
+.toon .fis-simge { border-color: var(--kenar); }
+.toon .fis-kurum { color: var(--etiket); }
+.toon .fis-no { color: var(--soluk); }
+.toon .fis-vade { background-color: var(--cukur); }
+.toon .fis-cubuk-yazi { color: var(--soluk); }
+.toon .fis-aciklama { color: var(--yazi); }
+.toon .fis-not { color: var(--soluk); }
+.toon .masa-donusum-alt { color: var(--soluk); }
+.toon .dil-kart { border-color: var(--kenar); background-color: var(--ton-04); }
+.toon .dil-kart:hover { background-color: var(--ton-07); }
+.toon .dil-kart.dil-secili { background-color: var(--ton-1); }
+.toon .dil-ad { color: var(--yazi); }
+.toon .son-kart { border-color: var(--kenar); background-color: var(--kart); }
+
+/* ================================================================ HudV2.uss (244 kural) */
+.toon .v2z-golge { background-color: var(--v2-golge-renk, rgba(26, 20, 52, 0.30)); }
+.toon .v2z-beyaz { background-color: var(--v2-cizgi-renk, rgba(43, 29, 58, 0.75)); }
+.toon .v2z-kenar { background-color: rgb(47, 134, 235); }
+.toon .v2z-yuz { background-color: rgb(30, 28, 66); border-bottom-color: rgb(214, 214, 248); border-top-color: rgb(214, 214, 248); }
+.toon.hud-v2 .marka { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .logo { border-color: rgb(214, 214, 248); }
+.toon.hud-v2 .sirket-adi { color: rgb(244, 244, 255); text-shadow: 0px 2px 0 rgba(16, 14, 40, 0.75); }
+.toon .v2d-etiket { color: rgb(190, 190, 236); }
+.toon .v2d-kasa-deger { color: rgb(244, 244, 255); }
+.toon .v2d-altyazi { color: rgb(190, 190, 236); }
+.toon .v2d-ayrac { background-color: rgb(16, 14, 40); }
+.toon .v2d-kar:hover { background-color: rgb(72, 68, 146); }
+.toon .v2d-kar-deger { color: rgb(112, 226, 128); }
+.toon .v2d-cip { background-color: rgb(16, 14, 40); border-top-color: rgb(104, 102, 178); }
+.toon .v2d-cip.tiklanir:hover { background-color: rgb(72, 68, 146); }
+.toon .v2d-cip-deger { color: rgb(244, 244, 255); }
+.toon .v2d-itibar-deger { color: rgb(244, 244, 255); }
+.toon .v2d-alt { background-color: rgb(49, 72, 141); border-top-color: rgb(104, 102, 178); }
+.toon .v2d-saat { color: rgb(244, 244, 255); }
+.toon .v2d-ayrac-ince { background-color: rgb(49, 71, 141); }
+.toon .v2d-takvim-gun { color: rgb(244, 244, 255); }
+.toon .v2d-hava { color: rgb(244, 244, 255); }
+.toon .v2d-seri { background-color: rgb(255, 216, 74); border-color: rgb(214, 214, 248); color: rgb(36, 26, 58); }
+.toon.hud-v2 .hiz { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .hiz-oynat,
+.toon.hud-v2 .hiz-dilim { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); color: rgb(244, 244, 255); }
+.toon.hud-v2 .hiz-oynat:hover,
+.toon.hud-v2 .hiz-dilim:hover { background-color: rgb(72, 68, 146); border-color: rgb(255, 195, 31); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .hiz-dilim.acik,
+.toon.hud-v2 .hiz-dilim.acik:hover { background-color: rgb(255, 195, 31); border-color: rgb(201, 134, 0); }
+.toon .hiz-oynat-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .hiz-oynat.durdu .hiz-oynat-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .hiz-oynat.durdu,
+.toon.hud-v2 .hiz-oynat.durdu:hover { background-color: rgb(242, 73, 63); border-color: rgb(181, 36, 28); }
+.toon .v2-mesaj-golge { background-color: var(--v2-disk-golge-renk); }
+.toon .v2-mesaj-disk { background-color: rgb(42, 40, 92); border-color: rgb(47, 134, 235); }
+.toon .v2-rozet { border-color: rgb(214, 214, 248); background-color: rgb(229, 53, 43); color: rgb(244, 244, 255); }
+.toon.hud-v2 .olaylar { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); --cizgi: rgb(104, 102, 178); background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .olaylar-baslik:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .olaylar-baslik-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .olaylar .soluk { color: rgb(190, 190, 236); }
+.toon.hud-v2 .olay-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .olay-oge.tiklanir:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .olaylar-ayrac { background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .dock { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .dock-oge,
+.toon.hud-v2 .dock-oge:hover { background-color: rgba(0, 0, 0, 0); }
+.toon .dock-disk-golge { background-color: var(--v2-disk-golge-renk); }
+.toon .dock-disk { background-color: rgb(42, 40, 92); border-color: rgb(47, 134, 235); }
+.toon.hud-v2 .dock-oge:active .dock-disk { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .dock-oge.aktif .dock-disk { background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .dock-yazi,
+.toon.hud-v2 .dock-oge:hover .dock-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .dock-oge:hover .dock-yazi,
+.toon.hud-v2 .dock-oge.aktif .dock-yazi { background-color: rgb(255, 216, 74); }
+.toon.hud-v2 .dock .rozet { border-color: rgb(214, 214, 248); background-color: rgb(229, 53, 43); }
+.toon.hud-v2 .dock .yeni-nokta { border-color: rgb(214, 214, 248); }
+.toon.hud-v2 .arac-grup { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .arac { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .arac:hover { background-color: rgb(72, 68, 146); border-color: rgb(255, 195, 31); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .arac-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .katman-menu { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); background-color: rgb(30, 28, 66); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .katman-ad { color: rgb(244, 244, 255); }
+.toon.hud-v2 .katman-aciklama { color: rgb(190, 190, 236); }
+.toon.hud-v2 .katman-oge:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .katman-not { background-color: rgb(30, 28, 66); border-color: rgb(104, 102, 178); color: rgb(244, 244, 255); }
+.toon.hud-v2 .hedef-kutu,
+.toon.hud-v2 .hedef-kutu:hover { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .hedef-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .hedef-kalan { color: rgb(244, 244, 255); background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .hedef-ad { color: rgb(244, 244, 255); }
+.toon.hud-v2 .hedef-sayi { background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .hedef-cubuk { border-color: rgb(104, 102, 178); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .hedef-ek { color: rgb(190, 190, 236); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .durum-kart,
+.toon.hud-v2 .durum-kart:hover { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .durum-kart:hover > .v2z-yuz { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .durum-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .durum-alt { color: rgb(190, 190, 236); }
+.toon.hud-v2 .bildirim { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); background-color: rgba(0, 0, 0, 0); }
+.toon .bildirim-saat-hap { background-color: rgba(170, 170, 255, 0.112); }
+.toon .bildirim-saat { color: rgb(190, 190, 236); }
+.toon.hud-v2 .bildirim-metin { color: rgb(244, 244, 255); }
+.toon.hud-v2 .rehber-kart { --yazi: rgb(244, 244, 255); --soluk: rgb(190, 190, 236); background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .rehber-kart > .v2z-kenar { background-color: rgb(240, 122, 26); }
+.toon.hud-v2 .rehber-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .rehber-adim { color: rgb(255, 180, 88); background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .rehber-metin { color: rgb(244, 244, 255); }
+.toon.hud-v2 .rehber-kart Button.dg,
+.toon.hud-v2 .rehber-kart Button.dg:hover { background-color: rgb(255, 195, 31); border-color: rgb(217, 146, 0); border-bottom-color: rgb(168, 110, 0); color: rgb(36, 26, 58); }
+.toon.hud-v2 .rehber-kart Button.dg:hover { background-color: rgb(255, 210, 80); }
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg,
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(72, 68, 146); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .pencere-ust { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .pencere-baslik-satir { border-bottom-color: rgba(20, 14, 60, 0.22); }
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme,
+.toon.hud-v2 .bina-ust .simge-dugme { background-color: rgb(242, 73, 63); border-color: rgb(214, 214, 248); border-bottom-color: rgb(140, 30, 26); }
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme:hover,
+.toon.hud-v2 .bina-ust .simge-dugme:hover { background-color: rgb(255, 104, 92); }
+.toon.hud-v2 .sekmeler { border-color: rgb(104, 102, 178); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .sekme:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .pencere-govde { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .kart,
+.toon.hud-v2 .satir-kart { border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .ayrinti { border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .bilgi-kutusu { background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .bolum-cizgi { background-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); color: rgb(244, 244, 255); }
+.toon.hud-v2 Button.dg:hover { background-color: rgb(72, 68, 146); border-color: rgb(255, 195, 31); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg.tehlike { background-color: rgb(106, 56, 84); color: rgb(255, 120, 104); border-color: rgb(242, 73, 63); border-bottom-color: rgb(181, 36, 28); }
+.toon.hud-v2 Button.dg.tehlike:hover { background-color: rgb(106, 55, 84); }
+.toon.hud-v2 .simge-dugme:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .secenekler { border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .secenek:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .onay-kutu { border-color: rgb(104, 102, 178); background-color: rgb(42, 40, 92); }
+.toon.hud-v2 .onay:hover .onay-kutu { border-color: rgb(255, 195, 31); }
+.toon.hud-v2 .cubuk { border-color: rgb(104, 102, 178); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .rozet { border-color: rgb(214, 214, 248); background-color: rgb(229, 53, 43); }
+.toon.hud-v2 .not-renk { color: rgb(255, 180, 88); }
+.toon.hud-v2 .ipucu { background-color: rgb(72, 68, 146); border-color: rgb(214, 214, 248); color: rgb(244, 244, 255); }
+.toon.hud-v2 .perde { background-color: rgba(12, 10, 34, 0.66); }
+.toon.hud-v2 .modal-kart,
+.toon.hud-v2 .bina-kart,
+.toon.hud-v2 .lejant { border-color: rgb(47, 134, 235); background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .masa-secenek:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .lejant-renk { border-color: rgba(150, 150, 222, 0.35); }
+.toon.hud-v2 .harita-etiket { background-color: rgba(30, 28, 66, 0.96); border-color: rgba(150, 150, 222, 0.5); }
+.toon.hud-v2 .harita-etiket.onemli { border-color: rgb(240, 160, 0); }
+.toon.hud-v2 .harita-etiket.yer-adi { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .ucan-yazi,
+.toon.hud-v2 .etkinlik-yazi { background-color: rgba(30, 28, 66, 0.96); border-color: rgba(150, 150, 222, 0.5); }
+.toon.hud-v2 .portre { border-color: rgb(104, 102, 178); background-color: rgb(49, 72, 141); }
+.toon.hud-v2 .yz-kutu { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yz-kart .yz-kutu { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .masa-perde.siyah { --soluk: rgb(244, 244, 255); --etiket: rgb(244, 244, 255); background-color: rgb(142, 158, 196); }
+.toon.hud-v2 .v2z-yuz { background-color: rgb(30, 28, 66); border-bottom-color: rgb(104, 102, 178); }
+.toon.hud-v2 .modal-kart,
+.toon.hud-v2 .bina-kart,
+.toon.hud-v2 .lejant { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .lejant-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .durum-alt { color: rgb(190, 190, 236); }
+.toon.hud-v2 .v2d-altyazi,
+.toon.hud-v2 .v2d-etiket { color: rgb(190, 190, 236); }
+.toon.hud-v2 .bina-ad { color: rgb(244, 244, 255); }
+.toon.hud-v2 .bina-alt { color: rgb(190, 190, 236); }
+.toon.hud-v2 .bina-alt.bina-semt { color: rgb(244, 244, 255); background-color: rgb(49, 72, 141); }
+.toon.hud-v2 .bina-kart .yz-kutu { background-color: rgb(16, 14, 40); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .bina-kart .yz-kutu-deger { color: rgb(244, 244, 255); }
+.toon.hud-v2 .masa-bas-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .masa-bas-alt { color: rgb(190, 190, 236); }
+.toon.hud-v2 .masa-etiket { color: rgb(190, 190, 236); }
+.toon.hud-v2 .masa-kutu { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .fis { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(104, 102, 178); }
+.toon.hud-v2 .fis-vade { background-color: rgb(49, 70, 141); }
+.toon.hud-v2 .fis-vade.yakin { background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .fis-vade.gecikti { background-color: rgb(106, 55, 84); }
+.toon.hud-v2 .fis-vade.tamam { background-color: rgb(49, 104, 98); }
+.toon.hud-v2 .fis-tutar { color: rgb(244, 244, 255); }
+.toon.hud-v2 .fis-not,
+.toon.hud-v2 .fis-aciklama { color: rgb(190, 190, 236); }
+.toon.hud-v2 .yol-durak { border-color: rgb(104, 102, 178); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yol-durak .yol-no { color: rgb(190, 190, 236); }
+.toon.hud-v2 .yol-durak.kilitli { border-color: rgb(104, 102, 178); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yol-durak.kilitli .yol-no { color: rgb(190, 190, 236); }
+.toon.hud-v2 .yol-durak.acik { border-color: rgb(104, 102, 178); background-color: rgb(42, 40, 92); }
+.toon.hud-v2 .yol-durak.acik .yol-no { color: rgb(244, 244, 255); }
+.toon.hud-v2 .yol-durak.siradaki { border-color: rgb(214, 214, 248); }
+.toon.hud-v2 .yol-durak.odendi { border-color: rgb(31, 158, 69); background-color: rgb(60, 203, 90); }
+.toon.hud-v2 .yol-durak.odendi .yol-no { color: rgb(244, 244, 255); }
+.toon.hud-v2 .yol-durak.gecikti { border-color: rgb(181, 36, 28); background-color: rgb(242, 73, 63); }
+.toon.hud-v2 .yol-durak.gecikti .yol-no { color: rgb(244, 244, 255); }
+.toon.hud-v2 .yol-bag { background-color: rgb(116, 88, 40); }
+.toon.hud-v2 .yol-bag.dolu { background-color: rgb(60, 203, 90); }
+.toon.hud-v2 .yol-isaret { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 Button.dg.masa-dg.uyari { background-color: rgb(116, 88, 40); border-color: rgb(255, 195, 31); border-bottom-color: rgb(196, 140, 0); }
+.toon.hud-v2 Button.dg.masa-dg.tehlike { background-color: rgb(106, 56, 84); border-color: rgb(242, 73, 63); border-bottom-color: rgb(181, 36, 28); }
+.toon.hud-v2 .olay-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .modal-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .onay-baslik { color: rgb(244, 244, 255); }
+.toon.hud-v2 .onay-metin { color: rgb(244, 244, 255); }
+.toon.hud-v2 .olay-metin { color: rgb(244, 244, 255); }
+.toon.hud-v2 .ozet-kutu { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .masa-karo { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(104, 102, 178); }
+.toon.hud-v2 .masa-karo-deger { color: rgb(244, 244, 255); }
+.toon.hud-v2 .v2z-golge { background-color: var(--v2-golge-renk); }
+.toon.hud-v2 .v2z-beyaz { background-color: var(--v2-cizgi-renk); }
+.toon.hud-v2 .v2z-yuz { background-color: rgb(30, 28, 66); border-bottom-color: rgb(104, 102, 178); border-top-color: rgb(214, 214, 248); }
+.toon.hud-v2 .pencere-baslik-satir { border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme,
+.toon.hud-v2 .bina-ust .simge-dugme { background-color: rgb(255, 90, 78); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme:hover,
+.toon.hud-v2 .bina-ust .simge-dugme:hover { background-color: rgb(255, 120, 108); }
+.toon.hud-v2 .sekmeler { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .sekme { border-color: rgb(150, 150, 222); background-color: rgb(42, 40, 92); color: rgb(244, 244, 255); }
+.toon.hud-v2 .sekme:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .sekme .yeni-nokta { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 Button.dg { background-color: rgb(42, 40, 92); border-color: rgb(150, 150, 222); color: rgb(244, 244, 255); }
+.toon.hud-v2 Button.dg:hover { background-color: rgb(72, 68, 146); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg.tehlike { background-color: rgb(106, 56, 84); color: rgb(255, 120, 104); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg.tehlike:hover { background-color: rgb(106, 54, 84); }
+.toon.hud-v2 Button.dg.yz-dugme { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 Button.dg.masa-dg,
+.toon.hud-v2 Button.dg.olay-secim,
+.toon.hud-v2 Button.dg.modal-dg { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 Button.dg.masa-dg.uyari { background-color: rgb(255, 216, 90); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 Button.dg.masa-dg.tehlike { background-color: rgb(255, 120, 108); border-color: rgb(150, 150, 222); color: rgb(36, 26, 58); }
+.toon.hud-v2 .kart,
+.toon.hud-v2 .satir-kart,
+.toon.hud-v2 .yz-kutu,
+.toon.hud-v2 .ozet-kutu,
+.toon.hud-v2 .masa-karo,
+.toon.hud-v2 .masa-kutu,
+.toon.hud-v2 .fis { background-color: rgb(42, 40, 92); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .yz-kart .yz-kutu { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .satir-kart:hover,
+.toon.hud-v2 .yz-kutu:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .ayrinti { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .bilgi-kutusu { background-color: rgb(116, 88, 40); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .modal-kart,
+.toon.hud-v2 .bina-kart,
+.toon.hud-v2 .lejant { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .yz-kutu-baslik { color: rgb(190, 190, 236); }
+.toon.hud-v2 .yz-kutu-deger { color: rgb(244, 244, 255); }
+.toon.hud-v2 .yz-kutu-alt { color: rgb(190, 190, 236); }
+.toon.hud-v2 .bolum-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .bolum-cizgi { background-color: rgb(56, 53, 118); }
+.toon.hud-v2 .secenekler { background-color: rgb(116, 88, 40); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .secenek { color: rgb(244, 244, 255); }
+.toon.hud-v2 .secenek.secili { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .onay-kutu { border-color: rgb(150, 150, 222); background-color: rgb(42, 40, 92); }
+.toon.hud-v2 .onay-yazi { color: rgb(244, 244, 255); }
+.toon.hud-v2 .cip { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .yz-cip { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .cubuk { border-color: rgb(150, 150, 222); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .portre { border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .rozet { border-color: rgb(150, 150, 222); background-color: rgb(255, 90, 78); }
+.toon.hud-v2 .ipucu { background-color: rgb(56, 53, 118); border-color: rgb(255, 201, 60); }
+.toon.hud-v2 .yz-metin { color: rgb(244, 244, 255); }
+.toon.hud-v2 .yz-kv { border-color: rgba(150, 150, 222, 0.14); }
+.toon.hud-v2 .yz-kv-ad { color: rgb(190, 190, 236); }
+.toon.hud-v2 .yz-kv-deger { color: rgb(244, 244, 255); }
+.toon.hud-v2 .son-kart { background-color: rgb(42, 40, 92); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .yz-metin.uyari-renk { background-color: rgb(116, 88, 40); border-color: rgb(150, 150, 222); color: rgb(244, 244, 255); }
+.toon.hud-v2 .yildiz { background-color: rgb(56, 53, 118); color: rgb(255, 201, 60); border-color: rgb(214, 214, 248); }
+.toon.hud-v2 .kurye-ana .buyuk { color: rgb(244, 244, 255); }
+.toon.hud-v2 Button.dg:disabled { background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { border-color: rgb(150, 150, 222); background-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { border-color: rgb(150, 150, 222); background-color: rgb(255, 201, 60); }
+.toon.hud-v2 .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .dil-kart { border-color: rgb(150, 150, 222); background-color: rgb(42, 40, 92); }
+.toon.hud-v2 .dil-kart:hover { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .dil-kart.dil-secili { background-color: rgb(255, 201, 60); }
+.toon.hud-v2 .dil-ad { color: rgb(244, 244, 255); }
+.toon .ef-damga { -unity-text-outline-color: rgba(255, 255, 255, 0.6); }
+.toon .ef-damga-alt { -unity-text-outline-color: rgb(16, 14, 40); }
+.toon .ef-kutlama { background-color: rgb(30, 28, 66); border-color: rgb(150, 150, 222); }
+.toon .ef-kutlama-baslik { color: rgb(244, 244, 255); }
+.toon .ef-kutlama-alt { color: rgb(190, 190, 236); }
+.toon .ef-k0 { background-color: rgb(255, 201, 60); }
+.toon .ef-k1 { background-color: rgb(76, 194, 255); }
+.toon .ef-k2 { background-color: rgb(60, 207, 110); }
+.toon .ef-k3 { background-color: rgb(255, 90, 78); }
+.toon .ef-k4 { background-color: rgb(186, 120, 255); }
+.toon .ef-k5 { background-color: rgb(42, 40, 92); }
+.toon .v2d-fatura { border-color: rgb(150, 150, 222); background-color: rgb(42, 40, 92); }
+.toon .v2d-fatura:hover { background-color: rgb(72, 68, 146); }
+.toon .v2d-fatura.acil { background-color: rgb(116, 88, 40); }
+.toon .v2d-fatura.gecikti { background-color: rgb(106, 57, 84); }
+.toon .v2d-fatura-ust { color: rgb(244, 244, 255); }
+.toon .v2d-fatura-ray { border-color: rgb(150, 150, 222); background-color: rgb(16, 14, 40); }
+.toon .v2d-fatura-dolu { background-color: rgb(255, 176, 32); }
+.toon .v2d-fatura-dolu.hazir { background-color: rgb(60, 207, 110); }
+.toon .v2d-fatura-dolu.kotu { background-color: rgb(255, 90, 78); }
+.toon .v2d-fatura-tutar { color: rgb(244, 244, 255); }
+.toon.hud-v2 .ucan-yazi { border-color: rgb(150, 150, 222); background-color: rgb(42, 40, 92); }
+.toon.hud-v2 .ucan-yazi,
+.toon.hud-v2 .ucan-yazi.kar,
+.toon.hud-v2 .ucan-yazi.altin,
+.toon.hud-v2 .ucan-yazi.kotu { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .ucan-yazi-metin { -unity-text-outline-color: rgb(16, 14, 40); text-shadow: 0px 2px 0 rgba(16, 14, 40, 0.85); }

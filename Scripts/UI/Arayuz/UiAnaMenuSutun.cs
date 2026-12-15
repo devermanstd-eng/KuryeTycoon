@@ -185,7 +185,8 @@ namespace KuryeTycoon
             agDevamIsik = U.Gecirgen(agDevamKap, "ag-devam-isik");
             agDevamIsik.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             var b = AgDugme(agDevamKap, AnaMenuDevam, "ag-devam");
-            b.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.AltinGecis);
+            // u245 toon menüde düz sarı (altın geçiş dokusu yok; AnaMenuToon.uss rengi verir)
+            if (!(amGaraj && AnaMenuGaraj.ToonEtkin && AnaMenuGorselleri.ToonStil != null)) b.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.AltinGecis);
             agDevamCip = UiArma.Kur(b, "ag-cip");   // son oyunun arması (AgMenuYaz boyar)
             agDevamCip.pickingMode = PickingMode.Ignore;
             var yazilar = U.Gecirgen(b, "ag-devam-yazilar");

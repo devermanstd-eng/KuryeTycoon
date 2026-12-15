@@ -1,0 +1,472 @@
+{
+  "aciklama": "Kayitli oyunlar sahnesinin yerlesimi. Tools/Blender/kayitlar_sahne.py YAZAR (elle degistirme), UiKayitlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). yuvalar: her kayit yuvasinin kagidi (x0, y0, x1, y1; arayuz kart icerigini buraya yazar), kagida basili bant (bx0, by0, bx1, by1; yuva numarasi buraya) ve bandin isigi (r, g, b: ana katmanin o bolgedeki parlakligi; bant yazisi ikincil renk x bu isik). katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; yuva 0 tabanli, renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). guvenli: her oranda gorunmesi gereken alan (uc klips pano); arayuz sahneyi buna gore kaydirir / kucultur. kamera: sahnenin kamerasi (metre; kontrol icin). canli: hareketli katmanlarin (UiKayitlarCanli.cs) tutundugu yerler: lamba / lambaHedef (abajurun agzi, isigin baktigi nokta; m: o derinlikte 1 metrenin resim genisligine orani), anahtarlar ve takvim (kesilip dondurulen dikdortgen ve donme noktasi px, py), panolar (levha, civi px / py, klips kx / ky, tirnak tx0..ty1, kose yaricapi), isikAnahtari (duvardaki isik anahtarinin kutusu: tiklaninca oda kararir; px / py kolun ortasi), anahtarYama / lambaYama (yama_anahtar_kapali.png ve yama_lamba_sonuk.png'nin resimdeki yeri: kolun kapali hali, sonuk lamba), takvimSayfa / takvimKoseler / takvimBaslik / takvimIzgara (duvar takviminin kagidi, ay-yil basliginin ve gun izgarasinin yeri: render'da bos, arayuz gercek tarihi cizer), notlar (panodaki bos kagitlar: arayuz dile gore el yazisi yazar; x, y merkez, g / b en ve boy resim genisligine oran, aci derece; tur 'fis' ise icerik: yakit / teslimat / kasa / dukkan / kira, gorunen ve sag: kagidin ustten / soldan gorunen orani: arayuz basili fis metnini yalniz oraya yazar), klasorler (klasor sirt etiketleri; dik = 1: yazi asagidan yukari), takvimGorsel (takvimin ustundeki aylik resmin yeri: takvim_01..12.png), gosterge (isik anahtarinin LED penceresi). anahtarlar: tam uretimde sahne.png'de anahtar YOKTUR; her takim golgesiyle anahtar_<n>.png katmanidir (bu dikdortgenin boyunda, saydam).",
+  "surum": 4,
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "hizaX": 0.5,
+  "hizaY": 0.25,
+  "guvenli": {
+    "x0": 0.15264,
+    "y0": 0.14917,
+    "x1": 0.84736,
+    "y1": 0.79563
+  },
+  "yuvalar": [
+    {
+      "x0": 0.16884,
+      "y0": 0.24693,
+      "x1": 0.36113,
+      "y1": 0.75969,
+      "bx0": 0.16882,
+      "by0": 0.28965,
+      "bx1": 0.36112,
+      "by1": 0.33903,
+      "r": 0.9412,
+      "g": 0.9255,
+      "b": 0.9098
+    },
+    {
+      "x0": 0.40386,
+      "y0": 0.24693,
+      "x1": 0.59614,
+      "y1": 0.75969,
+      "bx0": 0.40385,
+      "by0": 0.28965,
+      "bx1": 0.59615,
+      "by1": 0.33903,
+      "r": 0.9412,
+      "g": 0.9255,
+      "b": 0.9098
+    },
+    {
+      "x0": 0.63887,
+      "y0": 0.24693,
+      "x1": 0.83116,
+      "y1": 0.75969,
+      "bx0": 0.63888,
+      "by0": 0.28965,
+      "bx1": 0.83118,
+      "by1": 0.33903,
+      "r": 0.9451,
+      "g": 0.9294,
+      "b": 0.9137
+    }
+  ],
+  "katmanlar": [
+    {
+      "kod": "yuva1_ana",
+      "yuva": 0,
+      "renk": 0,
+      "x0": 0.1599,
+      "y0": 0.23796,
+      "x1": 0.38073,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva1_ikincil",
+      "yuva": 0,
+      "renk": 1,
+      "x0": 0.16667,
+      "y0": 0.33796,
+      "x1": 0.36302,
+      "y1": 0.35093
+    },
+    {
+      "kod": "yuva2_ana",
+      "yuva": 1,
+      "renk": 0,
+      "x0": 0.39479,
+      "y0": 0.23796,
+      "x1": 0.61562,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva2_ikincil",
+      "yuva": 1,
+      "renk": 1,
+      "x0": 0.40156,
+      "y0": 0.33796,
+      "x1": 0.59844,
+      "y1": 0.35093
+    },
+    {
+      "kod": "yuva3_ana",
+      "yuva": 2,
+      "renk": 0,
+      "x0": 0.62969,
+      "y0": 0.23796,
+      "x1": 0.85052,
+      "y1": 0.775
+    },
+    {
+      "kod": "yuva3_ikincil",
+      "yuva": 2,
+      "renk": 1,
+      "x0": 0.63698,
+      "y0": 0.33796,
+      "x1": 0.83333,
+      "y1": 0.35093
+    }
+  ],
+  "kamera": {
+    "x": 0.0,
+    "y": -3.2,
+    "z": 1.6,
+    "yaw": 0.0,
+    "tw": 0.592,
+    "ust": 0.1344
+  },
+  "canli": {
+    "lamba": {
+      "x": 0.93579,
+      "y": 0.16951,
+      "m": 0.57475
+    },
+    "lambaHedef": {
+      "x": 0.7656,
+      "y": 0.63025,
+      "m": 0.53119
+    },
+    "anahtarlar": [
+      {
+        "x0": 0.0,
+        "y0": 0.22593,
+        "x1": 0.02396,
+        "y1": 0.33611,
+        "px": 0.01449,
+        "py": 0.22862
+      },
+      {
+        "x0": 0.02396,
+        "y0": 0.22593,
+        "x1": 0.04792,
+        "y1": 0.33611,
+        "px": 0.03837,
+        "py": 0.22862
+      },
+      {
+        "x0": 0.04792,
+        "y0": 0.22593,
+        "x1": 0.07187,
+        "y1": 0.33611,
+        "px": 0.06225,
+        "py": 0.22862
+      }
+    ],
+    "takvim": {
+      "x0": 0.95799,
+      "y0": 0.47719,
+      "x1": 0.99089,
+      "y1": 0.53569,
+      "px": 0.99089,
+      "py": 0.53569
+    },
+    "panolar": [
+      {
+        "x0": 0.15864,
+        "y0": 0.19974,
+        "x1": 0.37199,
+        "y1": 0.78763,
+        "px": 0.26532,
+        "py": 0.1656,
+        "kx": 0.26498,
+        "ky": 0.21844,
+        "tx0": 0.37193,
+        "ty0": 0.33625,
+        "tx1": 0.38127,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      },
+      {
+        "x0": 0.39333,
+        "y0": 0.19974,
+        "x1": 0.60667,
+        "y1": 0.78763,
+        "px": 0.5,
+        "py": 0.1656,
+        "kx": 0.5,
+        "ky": 0.21844,
+        "tx0": 0.60672,
+        "ty0": 0.33625,
+        "tx1": 0.61606,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      },
+      {
+        "x0": 0.62801,
+        "y0": 0.19974,
+        "x1": 0.84136,
+        "y1": 0.78763,
+        "px": 0.73468,
+        "py": 0.1656,
+        "kx": 0.73502,
+        "ky": 0.21844,
+        "tx0": 0.84152,
+        "ty0": 0.33625,
+        "tx1": 0.85086,
+        "ty1": 0.4425,
+        "kose": 0.00747,
+        "m": 0.53337
+      }
+    ],
+    "isikAnahtari": {
+      "x0": 0.07837,
+      "y0": 0.489,
+      "x1": 0.12107,
+      "y1": 0.59337,
+      "px": 0.09972,
+      "py": 0.54118
+    },
+    "anahtarYama": {
+      "x0": 0.06771,
+      "y0": 0.47407,
+      "x1": 0.13281,
+      "y1": 0.60833
+    },
+    "lambaYama": {
+      "x0": 0.87604,
+      "y0": 0.00648,
+      "x1": 1.0,
+      "y1": 0.24352
+    },
+    "takvimSayfa": {
+      "x0": 0.89536,
+      "y0": 0.27152,
+      "x1": 0.99089,
+      "y1": 0.53569
+    },
+    "takvimGorsel": {
+      "x0": 0.89965,
+      "y0": 0.28736,
+      "x1": 0.98669,
+      "y1": 0.36964
+    },
+    "gosterge": {
+      "x0": 0.09583,
+      "y0": 0.57797,
+      "x1": 0.1033,
+      "y1": 0.58328,
+      "px": 0.09957,
+      "py": 0.58062
+    },
+    "takvimKoseler": [
+      0.89536,
+      0.27152,
+      0.99089,
+      0.27152,
+      0.99089,
+      0.53569,
+      0.89536,
+      0.53569
+    ],
+    "takvimBaslik": {
+      "x0": 0.90067,
+      "y0": 0.37577,
+      "x1": 0.98558,
+      "y1": 0.4003
+    },
+    "takvimIzgara": {
+      "x0": 0.90067,
+      "y0": 0.4036,
+      "x1": 0.98558,
+      "y1": 0.52625
+    },
+    "notlar": [
+      {
+        "tur": "postit",
+        "x": 0.17253,
+        "y": 0.14139,
+        "g": 0.03993,
+        "b": 0.03993,
+        "aci": -5.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "kart",
+        "x": 0.35622,
+        "y": 0.14989,
+        "g": 0.04526,
+        "b": 0.02663,
+        "aci": 4.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "postit",
+        "x": 0.58788,
+        "y": 0.14511,
+        "g": 0.03995,
+        "b": 0.03995,
+        "aci": 8.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "kart",
+        "x": 0.6598,
+        "y": 0.12898,
+        "g": 0.04528,
+        "b": 0.02663,
+        "aci": -3.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "fis",
+        "x": 0.13982,
+        "y": 0.4036,
+        "g": 0.02131,
+        "b": 0.06927,
+        "aci": 2.0,
+        "satir": 0.0,
+        "ilk": 0.0,
+        "icerik": "yakit",
+        "gorunen": 1.0,
+        "sag": 1.0
+      },
+      {
+        "tur": "postit",
+        "x": 0.86775,
+        "y": 0.26622,
+        "g": 0.03731,
+        "b": 0.03731,
+        "aci": 6.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "kart",
+        "x": 0.86672,
+        "y": 0.62155,
+        "g": 0.02665,
+        "b": 0.04531,
+        "aci": -4.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "fis",
+        "x": 0.86195,
+        "y": 0.74477,
+        "g": 0.02239,
+        "b": 0.05864,
+        "aci": -3.0,
+        "satir": 0.0,
+        "ilk": 0.0,
+        "icerik": "teslimat",
+        "gorunen": 1.0,
+        "sag": 1.0
+      },
+      {
+        "tur": "fis",
+        "x": 0.36139,
+        "y": 0.87275,
+        "g": 0.03092,
+        "b": 0.07997,
+        "aci": 3.0,
+        "satir": 0.0,
+        "ilk": 0.0,
+        "icerik": "kasa",
+        "gorunen": 1.0,
+        "sag": 0.84
+      },
+      {
+        "tur": "fis",
+        "x": 0.38537,
+        "y": 0.88227,
+        "g": 0.02772,
+        "b": 0.06398,
+        "aci": -6.0,
+        "satir": 0.0,
+        "ilk": 0.0,
+        "icerik": "dukkan",
+        "gorunen": 1.0,
+        "sag": 1.0
+      },
+      {
+        "tur": "postit",
+        "x": 0.51066,
+        "y": 0.83776,
+        "g": 0.03999,
+        "b": 0.03999,
+        "aci": -4.0,
+        "satir": 0.0,
+        "ilk": 0.0
+      },
+      {
+        "tur": "liste",
+        "x": 0.44401,
+        "y": 0.87952,
+        "g": 0.05599,
+        "b": 0.07892,
+        "aci": -2.0,
+        "satir": 0.11149,
+        "ilk": 0.16554
+      },
+      {
+        "tur": "fis",
+        "x": 0.692,
+        "y": 0.87008,
+        "g": 0.02773,
+        "b": 0.064,
+        "aci": 2.0,
+        "satir": 0.0,
+        "ilk": 0.0,
+        "icerik": "kira",
+        "gorunen": 0.46,
+        "sag": 1.0
+      }
+    ],
+    "klasorler": [
+      {
+        "x": -0.00307,
+        "y": 0.81196,
+        "g": 0.02667,
+        "b": 0.08695,
+        "aci": -1.2,
+        "dik": 1
+      },
+      {
+        "x": 0.04038,
+        "y": 0.78859,
+        "g": 0.02441,
+        "b": 0.015,
+        "aci": -3.0,
+        "dik": 0
+      },
+      {
+        "x": 0.07904,
+        "y": 0.80829,
+        "g": 0.02441,
+        "b": 0.08716,
+        "aci": -9.0,
+        "dik": 1
+      },
+      {
+        "x": 0.17573,
+        "y": 0.97441,
+        "g": 0.06278,
+        "b": 0.01893,
+        "aci": 0.0,
+        "dik": 0
+      },
+      {
+        "x": 0.16904,
+        "y": 0.91841,
+        "g": 0.06227,
+        "b": 0.01461,
+        "aci": 0.0,
+        "dik": 0
+      }
+    ]
+  },
+  "stil": "toon",
+  "toonEsik": [
+    0.40466,
+    0.54857,
+    0.61605
+  ]
+}

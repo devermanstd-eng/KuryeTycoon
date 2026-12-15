@@ -153,7 +153,11 @@ namespace KuryeTycoon
                 return ag.p0[s] * (u * u) + ag.pc[s] * (2f * u * t) + ag.p1[s] * (t * t);
             }
 
-            static Color Renk(float alfa) => new Color(Iplik.r, Iplik.g, Iplik.b, Mathf.Clamp01(alfa));
+            /// <summary>Toon denemesinde (UiAlbumToon.cs) iplikler lavanta, biraz daha belirgin (ince çizgide kademe yok).</summary>
+            static readonly Color IplikToon = new Color(0.80f, 0.80f, 1f);
+            static Color Renk(float alfa) => OdToon.Acik
+                ? new Color(IplikToon.r, IplikToon.g, IplikToon.b, Mathf.Clamp01(alfa * 1.3f))
+                : new Color(Iplik.r, Iplik.g, Iplik.b, Mathf.Clamp01(alfa));
 
             void Ciz(MeshGenerationContext mgc)
             {

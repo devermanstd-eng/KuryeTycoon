@@ -19,6 +19,9 @@ namespace KuryeTycoon
 
         static readonly Color Arti = new Color(0.11f, 0.36f, 0.20f, 0.84f), Eksi = new Color(0.675f, 0.172f, 0.125f, 0.84f),
                               Murekkep = new Color(0.17f, 0.15f, 0.13f, 1f);
+        /// <summary>Toon (KayitlarSahneGorselleri.Toon): düz, doygun renkler (yarı saydam mürekkep yerine); mürekkep lacivert.</summary>
+        static readonly Color ArtiToon = new Color(0.10f, 0.58f, 0.32f, 1f), EksiToon = new Color(0.88f, 0.27f, 0.21f, 1f),
+                              MurekkepToon = new Color(0.14f, 0.10f, 0.23f, 1f);
 
         readonly List<float> degerler = new List<float>();
         int vurgu = -1;
@@ -76,6 +79,8 @@ namespace KuryeTycoon
             var r = contentRect;
             if (!(r.width > 8f) || !(r.height > 8f)) return;
             var p = mgc.painter2D;
+            bool toon = KayitlarSahneGorselleri.Toon;
+            Color arti = toon ? ArtiToon : Arti, eksi = toon ? EksiToon : Eksi, murekkep = toon ? MurekkepToon : Murekkep;
             int n = degerler.Count, yer = Yer;
             float bw = r.width / yer;
             float ust = r.yMin + 2f, alt = r.yMax - 2f;
@@ -88,7 +93,7 @@ namespace KuryeTycoon
             sifir = Mathf.Round(sifir);
 
             // gün çentikleri (taban çizgisinin altında, soluk): her sütun yerinin ortası
-            Color soluk = new Color(Murekkep.r, Murekkep.g, Murekkep.b, 0.16f);
+            Color soluk = new Color(murekkep.r, murekkep.g, murekkep.b, 0.16f);
             if (n == 0)
                 for (int i = 0; i < yer; i++)
                 {
@@ -104,19 +109,19 @@ namespace KuryeTycoon
                 {
                     float v = degerler[i];
                     float x0 = r.xMin + i * bw + bosluk * 0.5f, x1 = r.xMin + (i + 1) * bw - bosluk * 0.5f;
-                    if (i == vurgu) Kutu(p, r.xMin + i * bw, r.yMin, r.xMin + (i + 1) * bw, r.yMax, new Color(Murekkep.r, Murekkep.g, Murekkep.b, 0.07f));
+                    if (i == vurgu) Kutu(p, r.xMin + i * bw, r.yMin, r.xMin + (i + 1) * bw, r.yMax, new Color(murekkep.r, murekkep.g, murekkep.b, 0.07f));
                     float h = Mathf.Max(1.5f, Mathf.Abs(v) * olcek);
-                    var c = v >= 0f ? Arti : Eksi;
-                    if (v == 0f) c = new Color(Murekkep.r, Murekkep.g, Murekkep.b, 0.40f);
+                    var c = v >= 0f ? arti : eksi;
+                    if (v == 0f) c = new Color(murekkep.r, murekkep.g, murekkep.b, 0.40f);
                     if (vurgu >= 0 && vurgu != i) c.a *= 0.55f;
-                    else if (vurgu < 0 && i < n - 1) c.a *= 0.86f;   // son gün biraz daha koyu: göz oraya gider
+                    else if (vurgu < 0 && i < n - 1) c.a *= toon ? 0.80f : 0.86f;   // son gün biraz daha koyu: göz oraya gider
                     if (v >= 0f) Kutu(p, x0, sifir - h, x1, sifir, c);
                     else Kutu(p, x0, sifir, x1, sifir + h, c);
                 }
             }
 
             // sıfır / taban çizgisi
-            Kutu(p, r.xMin, sifir - 0.5f, r.xMax, sifir + 0.5f, new Color(Murekkep.r, Murekkep.g, Murekkep.b, n > 0 ? 0.42f : 0.26f));
+            Kutu(p, r.xMin, sifir - 0.5f, r.xMax, sifir + 0.5f, new Color(murekkep.r, murekkep.g, murekkep.b, n > 0 ? 0.42f : 0.26f));
         }
     }
 

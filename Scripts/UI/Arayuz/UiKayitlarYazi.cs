@@ -62,6 +62,10 @@ namespace KuryeTycoon
 
         /// <summary>Notların, etiketlerin ve takvimin kabı (kycAlt'ın ilk çocuğu) ve takvim köşesi kıvrımının içindeki kopya kabı.</summary>
         VisualElement kyzKap, kyzKoseKap;
+        /// <summary>Toon: pano notlarının ve klasör etiketlerinin FİLTRESİZ kabı (kyzKap'ın eşi; tuvalin ilk çocuğu, kyc-kap
+        /// sarmalayıcısında: sahnenin ve fırça filtresinin üstünde, kartların ve karanlık örtünün altında). Fırça filtresi küçük
+        /// yazıları dişleyip okunmaz yapıyordu. Takvim kıvrımla örtüştüğü için alt kapta kalır. Klasikte null (notlar kyzKap'ta).</summary>
+        VisualElement kyzNotKap;
         /// <summary>Takvim çizimleri: asıl olan ve köşe kesitindeki kopya (gün değişince ikisi de yeniden kurulur).</summary>
         VisualElement kyzTakvim, kyzTakvimKopya;
         /// <summary>Pano notlarının ve klasör etiketlerinin kabı (yıl değişince yeniden kurulur).</summary>
@@ -105,7 +109,16 @@ namespace KuryeTycoon
             kyzKap = U.Gecirgen(kycAlt, "kyz-kap");
             kyzKap.style.width = KyzTasarimG;
             kyzKap.style.height = KyzTasarimY;
-            kyzNotlar = U.Gecirgen(kyzKap, "kyz-katman");
+            kyzNotKap = null;
+            if (kysToon && kysTuval != null)
+            {
+                var sar = U.Gecirgen(kysTuval, "kyc-kap");
+                sar.SendToBack();   // tuvalin ilk çocuğu: kartların, anahtar tıklama alanlarının ve karanlık örtünün altında
+                kyzNotKap = U.Gecirgen(sar, "kyz-kap");
+                kyzNotKap.style.width = KyzTasarimG;
+                kyzNotKap.style.height = KyzTasarimY;
+            }
+            kyzNotlar = U.Gecirgen(kyzNotKap ?? kyzKap, "kyz-katman");
             kyzTakvim = U.Gecirgen(kyzKap, "kyz-katman");
             KyzIcerikKur();
         }
@@ -131,6 +144,7 @@ namespace KuryeTycoon
             if (kyzKap == null || kysDg < 2f) return;
             float s = kysDg / KyzTasarimG;
             kyzKap.style.scale = new Scale(new Vector3(s, s, 1f));
+            if (kyzNotKap != null) kyzNotKap.style.scale = new Scale(new Vector3(s, s, 1f));
             if (kyzKoseKap != null && kkvKok != null)
             {
                 kyzKoseKap.style.left = -kkvKat.x;
@@ -150,7 +164,7 @@ namespace KuryeTycoon
         /// <summary>KycSifirla'dan: öğeler ekranla birlikte gitti.</summary>
         void KyzSifirla()
         {
-            kyzKap = kyzKoseKap = kyzTakvim = kyzTakvimKopya = kyzNotlar = null;
+            kyzKap = kyzKoseKap = kyzTakvim = kyzTakvimKopya = kyzNotlar = kyzNotKap = null;
             kyzGun = default;
         }
 
@@ -605,7 +619,7 @@ namespace KuryeTycoon
             var gr = kycYer.takvimGorsel;
             if (gr != null && gr.x1 - gr.x0 > 0.01f && gr.y1 - gr.y0 > 0.01f)
             {
-                var resim = Resources.Load<Texture2D>("UI/Kayitlar/takvim_" + ay.ToString("00"));
+                var resim = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "takvim_" + ay.ToString("00"));   // seçili stilin klasöründen (orijinal / toon)
                 if (resim == null) resim = Resources.Load<Texture2D>("UI/Takvim/ay_" + ay.ToString("00"));   // ışıklı kopya yoksa asıl resim (tek set; ana menü takvimiyle ortak)
                 if (resim != null)
                 {

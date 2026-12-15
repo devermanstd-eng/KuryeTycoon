@@ -6788,6 +6788,16 @@ KDV	消費税
 Afiyet olsun!	ごゆっくりどうぞ！
 Ana menüde hareketli 3D sahne	メインメニューで動く3Dシーン
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	オフのとき、またはグラフィック品質が「低」のときは、メインメニューに静止画が表示されます。
+Görünüm	外観
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	カートゥーン: メニューの背景がフラットな色とくっきりした影で描かれ、文字は手書き風になります。試験的な機能です。 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	ブラシ効果は、背景に手描きのように揺れる輪郭と細かい粒子感を加えます。
+Çizim tarzı	描画スタイル
+Çizgi film (deneme)	カートゥーン（試験的）
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	このバージョンにはカートゥーン用の画像がありません。クラシック表示になります。
+Fırça efekti	ブラシ効果
+Fırça şiddeti	ブラシの強さ
+Hafif	弱
+Güçlü	強
 Hedef	目標
 Vergi No	登録番号
 Fatura No	請求書番号

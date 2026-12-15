@@ -65,6 +65,9 @@ resimler eskir: tam uretim gerekir. GEOMETRI bolumu saf Python oldugu icin ayni 
 kys_eski_yerlesim + kys_yerlesim_yaz cagirmak yeter).
 YALNIZ ISIK ANAHTARI YAMALARI (sahne kurulur, tam kare ve maske cizilmez; ~1 dk): KURYE_KAYITLAR_SADECE=anahtar. Diskteki
 sahne.png bu betigin AYNI haliyle uretilmis olmali (yama tabana oturmaz yoksa).
+TOON DENEME: KURYE_KAYITLAR_STIL=toon (Unity: Kurye Tycoon > Blender > Kayitlar sahnesini uret (toon deneme)): ayni sahnenin
+duz renkli, sert kademeli hali AYRI klasore (Resources/UI/KayitlarToon/; dosya adlari ayni) yazilir; orijinal render'a ve bu
+betigin orijinal kipteki ciktisina dokunmaz. Ayrinti: asagida "toon stili" bolumu. Ayar: ~/FoxCourier/hud_icons_final/kayitlar_sahne_toon/cfg.json.
 Olcu metre; x saga, z yukari, kamera -Y'den +Y'ye dik bakar (duvar y = 0).
 """
 import os
@@ -697,6 +700,13 @@ from mathutils import Vector, Matrix
 
 OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "kayitlar_sahne")
 CIKTI = os.path.join(_kok, "Resources", "UI", "Kayitlar") if _kok else OUT_DIR
+# Stil (toon deneme): KURYE_KAYITLAR_STIL=toon -> ayni sahnenin duz renkli, sert kademeli ikinci hali AYRI klasore yazilir
+# (Resources/UI/KayitlarToon/; dosya adlari ayni). Ayarli degilse hicbir sey degismez (ayni klasor, ayni malzemeler, ayni cizim).
+# Ayrinti: asagida "toon stili" bolumu.
+KY_TOON = os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon"
+if KY_TOON:
+    OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "kayitlar_sahne_toon")
+    CIKTI = os.path.join(_kok, "Resources", "UI", "KayitlarToon") if _kok else OUT_DIR
 
 # Pozlama, ampul rengi, calisma lambasi ve alan derinligi kurulum / ana menu garajiyla ayni dilde (tonlar tutsun). Gunes ve toz
 # hacmi yok (kapali kose; cizim hizli): tek tam kare + tek maske cizimi.
@@ -1844,7 +1854,7 @@ def ky_yamalari_ciz(px_x, px_y, ornek):
         try:
             ky_durum_ayarla(kod, True)
             gecici = os.path.join(OUT_DIR, "yama_%s.png" % kod)
-            ciz(gecici, px_x, px_y, ornek, alanlar[kod]["px"])
+            ky_sahne_ciz(gecici, px_x, px_y, ornek, alanlar[kod]["px"])
             n = yama_yaz(_oku(gecici), os.path.join(CIKTI, dosya), yumusak=max(3, int(6 * px_x / 1920)))
             yazilan.append(kod)
             log("yama", dosya, alanlar[kod]["px"], "%.0f KB" % (n / 1024.0))
@@ -1900,15 +1910,15 @@ def ky_anahtar_kareleri_ciz(px_x, px_y, ornek):
     kare = {}
     try:
         yol = os.path.join(OUT_DIR, "anahtar_yok.png")
-        ciz(yol, px_x, px_y, ornek, sinir)
+        ky_sahne_ciz(yol, px_x, px_y, ornek, sinir)
         kare['yok'] = _oku(yol)
         ky_anahtar_gizle(False)
         yol = os.path.join(OUT_DIR, "anahtar_var.png")
-        ciz(yol, px_x, px_y, ornek, sinir)
+        ky_sahne_ciz(yol, px_x, px_y, ornek, sinir)
         kare['var'] = _oku(yol)
         if ky_anahtar_kamera(False):
             yol = os.path.join(OUT_DIR, "anahtar_golge.png")
-            ciz(yol, px_x, px_y, ornek, sinir)
+            ky_sahne_ciz(yol, px_x, px_y, ornek, sinir)
             kare['golge'] = _oku(yol)
         else:
             kare['golge'] = kare['yok']                                                        # golgesiz katman (eski Blender)
@@ -1983,6 +1993,8 @@ def ky_takvim_resimleri_yaz(sahne, px_x, px_y):
     x0, y0, x1, y1 = int(round(a[0] * px_x)), int(round(a[1] * px_y)), int(round(a[2] * px_x)), int(round(a[3] * px_y))
     isik = _bulanik(_kirp(sahne, (x0, y0, x1, y1), sahne.shape[0])[:, :, :3].astype(np.float32), 1)      # satirlar alttan yukari (Blender sirasi)
     kaynak_dizin = os.path.join(_kok, "Resources", "UI", "Takvim") if _kok else os.path.join(OUT_DIR, "Takvim")
+    # toon: kagidin isigi BULANIKLASTIRILMAZ (kademe siniri keskin kalsin: resim de sahneyle ayni sert golgeyi tasir)
+    isik_toon = _kirp(sahne, (x0, y0, x1, y1), sahne.shape[0])[:, :, :3].astype(np.float32) if KY_TOON else None
     n = 0
     for ay in range(1, 13):
         yol = os.path.join(kaynak_dizin, "ay_%02d.png" % ay)
@@ -1993,6 +2005,11 @@ def ky_takvim_resimleri_yaz(sahne, px_x, px_y):
         if kaynak.shape[0] > h * 1.3:
             kaynak = _bulanik(kaynak, 1)                                                                  # kucultmeden once hafif yumusatma
         cik = np.ones((h, w, 4), dtype=np.float32)
+        if KY_TOON:
+            cik[:, :, :3] = kyt_isikla(ky_toon_resim_kademele(kyt_boyutla(kaynak, w, h)), isik_toon)
+            _yaz(cik, os.path.join(CIKTI, "takvim_%02d.png" % ay))
+            n += 1
+            continue
         cik[:, :, :3] = kyt_isikla(kyt_boyutla(kaynak, w, h), isik)
         _yaz(cik, os.path.join(CIKTI, "takvim_%02d.png" % ay))
         n += 1
@@ -2049,10 +2066,147 @@ def ky_izdusum_kontrol():
         log("izdusum kontrolu tamam (fark %.2e)" % en_buyuk)
 
 
+# ------------------------------------------------------------------ toon stili (KURYE_KAYITLAR_STIL=toon; deneme)
+# Ana menu garajindaki toon gorunumun (ana_menu_garaj.py > "toon stili", TUR 3) bu sahnedeki hali: duz renkler, isik DORT sert
+# kademe (koyu / ara / orta / aydinlik), golgeler lacivert-mor, desenli butun malzemeler (ahsap pano, siva, karton, sunta, kagit
+# formlari, kasket...) kendi desenleriyle ama parlakligi kademelenmis, kose ve nesne altlarinda AO temas golgesi, isik cizimine
+# esiklemeden once ~2 piksel bulaniklik (sinir keskin, benek yok), hafif lavanta kaymasi. Kenar disleri ve gren arayuzun firca
+# filtresinden gelir (FircaFiltre); burada cizgi yok.
+# YONTEM ana menu garajiyla AYNI ve AYNI fonksiyonlarla: bu betik ana_menu_garaj.py'nin "ana()"dan onceki kismini kendi ad alaninda
+# calistirdigi icin toon_ciz (RENK: duz emisyon + ISIK: mat beyaz / AO, sonra numpy ile kademe birlesimi), toon_cift,
+# toon_birlestir, _toon_* ve AYAR_TOON zaten burada tanimli; AYAR / OUT_DIR / SC / ISIKLAR / ANA bu betiginkiler. Orada yapilan
+# gorunum ayari (kademe renkleri, lavanta, desen kademesi) bir sonraki render'da buraya da yansir (tek gorunum); bu sahneye ozel
+# farklar KY_AYAR_TOON'da ve ~/FoxCourier/hud_icons_final/kayitlar_sahne_toon/cfg.json'da (toon_* anahtarlari).
+# Bu sahnede toon'un dokundugu yerler (orijinal kipte hicbiri calismaz: ky_sahne_ciz dogrudan ciz'i cagirir):
+#   - sahne.png, isik anahtari yamalari (yama_*.png) ve anahtar takimlarinin kareleri (yok / var / golge) ky_sahne_ciz ile cizilir;
+#     yamalar ve anahtar kareleri tabanin (sahne.png) kademe esiklerini kullanir (OUT_DIR/toon_esik.json; yalniz-yama kipi oradan
+#     okur). Anahtar katmani ayni formulle cikar: golge = duvarin bir kademe koyulasmasi -> sert kenarli, yari saydam duz golge.
+#   - Sirket rengi katmanlari (dosya, bant, cizgi): maske cizimi aynen; boyanan malzemeler notr gri KALIR (lavantaya kaymaz),
+#     katman = kademeli gri, arayuz sirket rengiyle carpar. Bandin isigi (yuvalar r / g / b) toon katmandan okunur.
+#   - Takvimin aylik resimleri (takvim_NN.png): resmin parlakligi kademelenir (ky_toon_resim_kademele; ton korunur) ve toon
+#     sahnedeki bos kagidin kademeli isigiyla carpilir.
+#   - Alan derinligi kapali, dolgu isigi kisik (toon_dolgu), spotlarin boyu kucuk (toon_isik_boy: sert golge); tamami saydam
+#     nesneler (varsa) cizilmez.
+# Cikti: Resources/UI/KayitlarToon/ (sahne.png, katman_yuva*_*.png, anahtar_*.png, yama_*.png, takvim_*.png, yerlesim.json;
+# yerlesim orijinaliyle ayni geometri + "stil": "toon"). Arayuz: UiKayitlarSahne.cs (AnaMenuGaraj.ToonEtkin aciksa ve bu klasor
+# doluysa buradan okur; yoksa orijinal render).
+KY_AYAR_TOON = dict(
+    toon_yuzde=(18.0, 40.0, 62.0),      # kademe esikleri (taban karenin isik yuzdelikleri): kagitlar agirlikla aydinlik kademede kalsin
+    toon_lavanta=0.12,                  # notr yuzeylerin lavantaya kaymasi: garajdan biraz az (kagit, siva krem kalsin); 15.12: 0.32 -> 0.12
+    toon_dolgu=0.45,                    # Ky_dolgu'nun guc carpani (kapali kose: dolgu cok kisilirsa alt bolum tek kademeye gomulur)
+    toon_takvim_kademe=7,               # takvimin aylik resminde parlaklik kademesi (toon_desen_kademe gibi)
+)
+
+
+def ky_sahne_ciz(yol, px_x, px_y, ornek, sinir=None):
+    """Sahnenin cizimi (tam kare, yama, anahtar karesi): orijinal stilde kurulumun ciz'i (aynen), toon'da toon_ciz."""
+    if KY_TOON:
+        toon_ciz(yol, px_x, px_y, ornek, sinir)
+        # LEKE (ana_menu_garaj.py TUR 4): toon_birlestir isigi genis bir suzgecten gecirir; yama kendi kucuk ciziminden suzulse
+        # kenarinda tabandan farkli kademe (dikis) olur. Tabanin ham isik cizimi saklanir, yamalar onun cevresinde yeniden
+        # birlestirilir (kurulum_sahne.py > ks_toon_cevreli). Suzgec kapaliysa (toon_yumusat 0) yama aynen kalir.
+        if sinir is None:
+            ks_toon_taban_isik_kaydet(os.path.join(OUT_DIR, "toon_isik.png"))
+        else:
+            ks_toon_yama_cevreli(yol, sinir, px_x, px_y, toon_birlestir)
+        return None
+    return ciz(yol, px_x, px_y, ornek, sinir)
+
+
+def ky_toon_resim_kademele(resim):
+    """(h, w, 3; goruntu degeri 0-1) resmin parlakligini toon_takvim_kademe kademeye indirir; renk ayni oranla carpilir (ton
+    korunur). Desenli malzemelerdeki dugum hesabinin (ana_menu_garaj.py > _toon_renk_mat) numpy hali. Yalniz eski yontemde
+    (toon_yontem "eski"); pass yonteminde resim aynen."""
+    import numpy as np
+    if toon_pass_mi():
+        # pass yontemi (ana_menu_garaj.py > TUR 6): dokular nicemlenmez, resmin ayrintisi aynen kalir (sahnedeki kagit gibi)
+        return np.clip(resim[:, :, :3].astype(np.float32), 0.0, 1.0)
+    n = max(2, int(AYAR.get('toon_takvim_kademe', 7)))
+    adim = 1.0 / (n - 1)
+    a = np.clip(resim[:, :, :3].astype(np.float32), 0.0, 1.0)
+    l = np.maximum(a[:, :, 0] * TOON_PARLAKLIK[0] + a[:, :, 1] * TOON_PARLAKLIK[1] + a[:, :, 2] * TOON_PARLAKLIK[2], 1e-4)
+    q = np.maximum(np.round(l / adim) * adim, adim * 0.5)
+    return np.clip(a * (q / l)[:, :, None], 0.0, 1.0).astype(np.float32)
+
+
+def ky_toon_hazirla(yukle=False):
+    """Sahne ve isiklar kurulduktan sonra, cizimden once (yalniz toon): isiklar sertlesir, dolgu kisilir, butun malzemelerin toon
+    karsiliklari kurulur. yukle: yalniz-yama kipi (KURYE_KAYITLAR_SADECE=anahtar): esikler tam uretimin yazdigi dosyadan okunur."""
+    TOON_DURUM.clear()
+    kd, kb = float(AYAR['toon_dolgu']), float(AYAR['toon_isik_boy'])
+    for lo in ISIKLAR:
+        try:
+            ld = lo.data
+            if lo.name.startswith("Ky_dolgu"):
+                ld.energy = ld.energy * kd
+            if ld.type in ('POINT', 'SPOT'):
+                ld.shadow_soft_size = ld.shadow_soft_size * kb
+        except Exception as e:
+            log("toon: isik ayarlanamadi:", lo.name, e)
+    # sirket rengine boyanan parcalarin (dosya, bant, cizgi) malzemeleri notr gri KALIR: arayuz sirket rengiyle carpar
+    boyanir_ = set()
+    for o in list(ANA) + list(IKINCIL):
+        try:
+            for m in o.data.materials:
+                if m is not None:
+                    boyanir_.add(m.name)
+        except Exception:
+            pass
+    TOON_DURUM['boyanir'] = boyanir_
+    n = 0
+    for me, mats in _toon_slotlar():
+        for m in mats:
+            if m is not None:
+                toon_cift(m)
+                n += 1
+    for m in (KY_DURUM.get('yanik'), KY_DURUM.get('sonuk')):      # calisma lambasinin ampulu: yama ciziminde degisir
+        if m is not None:
+            toon_cift(m)
+    # butun malzemesi saydam olan nesneler hic cizilmez (gorunmezlerdi ama AO isinlarini keserlerdi)
+    sy, gizlenen = TOON_DURUM.get('saydam'), 0
+    if sy is not None:
+        for o in SC.objects:
+            me = getattr(o, 'data', None)
+            if me is None or not hasattr(me, 'materials') or len(me.materials) == 0:
+                continue
+            if all(m is not None and toon_cift(m)[0] is sy for m in me.materials):
+                o.hide_render = True
+                gizlenen += 1
+    log("toon malzemeleri: %d yuva, %d malzeme, %d isik yayan, %d saydam nesne gizli, boyanan %d" % (
+        n, len(TOON_DURUM.get('cift', {})), len(TOON_DURUM.get('isikli', [])), gizlenen, len(boyanir_)))
+    if yukle and not AYAR.get('toon_esik'):
+        try:
+            with open(_toon_esik_yolu(), "r", encoding="utf-8") as fh:
+                e = json.load(fh)["esik"]
+            TOON_DURUM['esik'] = tuple(float(x) for x in e)
+            log("toon esikleri (diskten):", TOON_DURUM['esik'])
+        except Exception as e:
+            log("UYARI toon: %s okunamadi; esikler ilk yamadan bulunacak (tabanla tutmayabilir)" % _toon_esik_yolu(), e)
+    log("toon stili: alan derinligi kapali, dolgu x%.2f, isik boyu x%.2f" % (kd, kb))
+
+
+def ky_toon_yerlesim_ek(yol):
+    """Toon yerlesim.json'a "stil": "toon" ve kullanilan kademe esikleri eklenir (bilgi icin; arayuz okumaz, geometri ayni)."""
+    try:
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+        veri["stil"] = "toon"
+        if TOON_DURUM.get('esik'):
+            veri["toonEsik"] = [round(float(x), 5) for x in TOON_DURUM['esik']]
+        with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(veri, fh, indent=2)
+            fh.write("\n")
+    except Exception:
+        log("HATA toon yerlesim eki (atlandi)\n" + traceback.format_exc())
+
+
 # ------------------------------------------------------------------ ana
 def ana():
     global SC, ROOT, TH
     os.makedirs(OUT_DIR, exist_ok=True)
+    if KY_TOON:
+        AYAR.update(AYAR_TOON)       # ana menu garajinin toon varsayilanlari (ana_menu_garaj.py; tek gorunum)
+        AYAR.update(KY_AYAR_TOON)    # bu sahnenin farklari (cfg.json ikisini de ezebilir; toon'un kendi cfg.json'u: OUT_DIR)
     ayar_oku()
     os.makedirs(CIKTI, exist_ok=True)
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
@@ -2120,6 +2274,11 @@ def ana():
             cd.dof.aperture_fstop = float(AYAR['fstop'])
         except Exception as e:
             log("alan derinligi yok:", e)
+        if KY_TOON:
+            try:
+                cd.dof.use_dof = False      # toon: her sey keskin ve duz (bulanik kenar ara ton uretir)
+            except Exception:
+                pass
         _MADE['cameras'].append(cd)
         cam = bpy.data.objects.new("KayitlarSahne_Cam", cd)
         SC.collection.objects.link(cam)
@@ -2189,6 +2348,8 @@ def ana():
                 kok_kapat()
                 log("HATA", ad, "(atlandi)\n" + traceback.format_exc())
         ky_isiklari_kur()
+        if KY_TOON:
+            ky_toon_hazirla(yukle=yalniz_yama)      # isiklar sertlesir, toon malzemeleri kurulur; yalniz-yama kipinde esikler diskten
         ky_anahtar_gizle(True)        # anahtarlar sahne.png'de ve yamalarda YOK: ayri katmanlara cizilir (ky_anahtar_kareleri_ciz)
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 
@@ -2202,7 +2363,7 @@ def ana():
             return
 
         # 1) sahne (opak)
-        ciz(sahne_yol, px_x, px_y, ornek)
+        ky_sahne_ciz(sahne_yol, px_x, px_y, ornek)
         mb = os.path.getsize(sahne_yol) / 1048576.0
         log("sahne.png %.1f MB, %.0f sn" % (mb, time.time() - t1) + ("  UYARI: 10 MB'tan buyuk, cfg.json'da boyu kucult" if mb > 10 else ""))
 
@@ -2253,9 +2414,13 @@ def ana():
             log("UYARI: %d katman yazildi (beklenen %d): eksik yuva notr gri kalir" % (len(katmanlar), KYS_YUVA * 2))
         veri = kys_yerlesim_yaz(yer_yol, px_x, px_y, katmanlar, isiklar)
         log("yazildi", yer_yol, "kagitlar", [(y["x0"], y["y0"], y["x1"], y["y1"]) for y in veri["yuvalar"]], "guvenli", veri["guvenli"])
+        if KY_TOON:
+            ky_toon_yerlesim_ek(yer_yol)
         log("ok kayitlar sahnesi %.1fs" % (time.time() - t1))
     finally:
         temizle()
+        if KY_TOON:
+            TOON_DURUM.clear()
         try:
             if win:
                 win.scene = prev
