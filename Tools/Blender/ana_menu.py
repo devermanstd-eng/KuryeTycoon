@@ -708,6 +708,16 @@ def plaka(dis, mat, delik=(), on=LT_ON, bevel=LT_BEVEL, y=0.0, kenar=True, ad="L
     if kenar:
         LT['der'].append((d0, h0, ROOT, LT['s'], mat))
     ic = _kaydir(d0, -bevel)
+    # u253: bevel ince parcaya gore buyukse ic kontur cokup 2-4 noktaya iner; Blender bevel'i o noktalarda 170 derecelik donusle
+    # harfin disina uzun dikenler cikariyordu (bisiklet R'sinin catali ve selesi). Ic kontur dis alaninin %15'inden kucukse ya da
+    # 8 noktadan azsa bevel yarilanir (en cok 4 kez).
+    a0 = abs(_alan2(d0)) or 1e-9
+    for _ in range(4):
+        icp = _temizle(ic) if len(ic) >= 3 else []
+        if len(icp) >= 8 and abs(_alan2(icp)) >= 0.15 * a0:
+            break
+        bevel *= 0.5
+        ic = _kaydir(d0, -bevel)
     if len(ic) < 3:
         log("UYARI logo tema: plaka bevel'e sigmadi, atlandi:", ad)
         return None
@@ -2486,7 +2496,7 @@ def harf_r_bisiklet(x0, zb, H):
     w = 0.075
     kase = _yeniden([(0.12, 0.905)] + _yay(0.48, 0.715, 0.30 - w, 0.265 - w, 90.0, -90.0, 60) + [(0.12, 0.525)], 0.008)
     plaka(T(_kapsul(kase, w, 12)), kadro, y=0.012)
-    plaka(T(_kapsul([(0.42, 0.52), (0.70, 0.16)], 0.062)), kadro, y=0.020)
+    plaka(T(_kapsul([(0.42, 0.52), (0.70, 0.16)], 0.085)), kadro, bevel=0.020, y=0.020)
     for p in _parlak_seritler(kase, 0.040, 0.06, _yol_boyu(kase) - 0.06):
         ustluk(T(_kapsul(p, 0.011)), kadro_a, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
     plaka(T(_daire(0.72, 0.135, 0.140, 64)), lastik, on=0.150, bevel=0.025)
@@ -2494,7 +2504,7 @@ def harf_r_bisiklet(x0, zb, H):
     ustluk(T(_daire(0.72, 0.135, 0.026, 20)), lastik, taban=0.160, kal=0.006, bevel=0.002)
     plaka(T(_kapsul([(0.125, 0.10), (0.125, 0.90)], 0.105)), kadro)
     ustluk(T(_cizgi((0.075, 0.18), (0.075, 0.84), 0.014)), kadro_a, kal=0.006, bevel=0.002)
-    plaka(T(_kose([(-0.05, 0.93, 0.04), (0.30, 0.92, 0.04), (0.32, 0.985, 0.03), (0.0, 1.03, 0.05)])), sele, on=0.150, bevel=0.025)
+    plaka(T(_kose([(-0.05, 0.91, 0.04), (0.30, 0.90, 0.04), (0.32, 0.985, 0.03), (0.0, 1.04, 0.05)])), sele, on=0.150, bevel=0.012)
     disli = []
     for k in range(48):
         r = 0.105 if (k // 2) % 2 == 0 else 0.088
