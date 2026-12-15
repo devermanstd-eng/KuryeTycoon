@@ -689,11 +689,15 @@ namespace KuryeTycoon
                 float x0 = OdulDuvariYerlesim.SahneX0, x1 = OdulDuvariYerlesim.SahneX1;
                 float y0 = OdulDuvariYerlesim.SahneY0, y1 = OdulDuvariYerlesim.SahneY1;
                 float s = Mathf.Min(Mathf.Max(pw / sg, ph / sy), Mathf.Min(a.width / ((x1 - x0) * sg), a.height / ((y1 - y0) * sy)));
+                float yUst = 0f, yAlt = 0f;
+                bool fareSeridi = OdToon.Acik && OdFareSeridi(y0, y1, out yUst, out yAlt);
+                if (fareSeridi)   // toon: duvarın tamamı yerine "sayfa başlıkları → farenin yolu" şeridi sığar (aşağıda)
+                    s = Mathf.Min(Mathf.Max(pw / sg, ph / sy), Mathf.Min(a.width / ((x1 - x0) * sg), (ph - a.y) / ((yAlt - yUst) * sy)));
                 float dg = sg * s, dy = sy * s;
                 float ox = a.x + a.width * 0.5f - (x0 + x1) * 0.5f * dg;
                 float oy = a.y + a.height * 0.5f - (y0 + y1) * 0.5f * dy;
                 ox = OdKaydir(ox, dg, pw, a.x - x0 * dg, a.xMax - x1 * dg);
-                oy = OdKaydir(oy, dy, ph, a.y - y0 * dy, a.yMax - y1 * dy);
+                oy = fareSeridi ? OdKaydirSerit(dy, ph, a.y, yUst, yAlt) : OdKaydir(oy, dy, ph, a.y - y0 * dy, a.yMax - y1 * dy);
                 odSahne.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
                 odSahne.style.backgroundSize = new BackgroundSize(dg, dy);
                 odSahne.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, ox);
@@ -728,6 +732,45 @@ namespace KuryeTycoon
                 float boy = Mathf.Max(9f, Mathf.Round(y.Value * olc * 2f) / 2f);
                 if (!(Mathf.Abs(y.Key.resolvedStyle.fontSize - boy) <= 0.1f)) y.Key.style.fontSize = boy;
             }
+        }
+
+        /// <summary>
+        /// Toon (OdToon.Acik): ekran 16:9'dan genişse (ör. Unity Game penceresi "Free Aspect") sahne genişliğe göre "cover" serilince
+        /// boyu ekrandan taşar; eski hizalama duvarı alanın ortasına koyduğu için sahnenin alt şeridi (süpürgelik, zemin, farenin
+        /// koştuğu yol) kesiliyordu. Burada önemli şerit: üstte sayfa başlıklarının biraz üstü (yUst), altta farenin yolunun altı
+        /// (yAlt; canli.json > fareOn / fareSol / fareSag, yoksa sabit). İkisi de sahne yüksekliğinin kesri. Yoksa false.
+        /// </summary>
+        bool OdFareSeridi(float y0, float y1, out float yUst, out float yAlt)
+        {
+            float duvarY = y1 - y0;
+            float baslik = float.MaxValue;
+            foreach (var b in OdulDuvariYerlesim.Basliklar.Values) baslik = Mathf.Min(baslik, b.y);
+            if (baslik == float.MaxValue) baslik = 70f;
+            yUst = y0 + Mathf.Max(0f, baslik - 12f) / OdulDuvariYerlesim.H * duvarY;
+            float fare = 0.842f;   // canli.json yoksa: bugünkü render'da farenin yolunun alt kenarı (fare_on şeridi ~0.785–0.837)
+            if (odcYer != null)
+            {
+                if (odcYer.fareOn != null && odcYer.fareOn.Gecerli) fare = odcYer.fareOn.y1;
+                if (odcYer.fareSol != null && odcYer.fareSol.Gecerli) fare = Mathf.Max(fare, odcYer.fareSol.y + 0.012f);
+                if (odcYer.fareSag != null && odcYer.fareSag.Gecerli) fare = Mathf.Max(fare, odcYer.fareSag.y + 0.012f);
+            }
+            yAlt = Mathf.Clamp(Mathf.Max(y1, fare + 0.006f), y1, 1f);   // biraz zemin payı
+            return yAlt > yUst + 0.05f;
+        }
+
+        /// <summary>Toon şeridi için dikey kaydırma: şerit [alanın üstü, ekranın altı] içinde kalır (alttaki kenar boşluğu da
+        /// kullanılır: orası sahne); bunu bozmadan sahne ekranı kaplar (kenarda koyu boşluk yok). İkisi birden olmuyorsa şerit kazanır.</summary>
+        static float OdKaydirSerit(float dy, float ph, float alanUst, float yUst, float yAlt)
+        {
+            float enAz = alanUst - yUst * dy, enCok = ph - yAlt * dy;   // başlıklar alanın altında, fare ekranın içinde
+            if (enAz > enCok) enAz = enCok = (enAz + enCok) * 0.5f;
+            float o = (alanUst + ph) * 0.5f - (yUst + yAlt) * 0.5f * dy;   // şerit ortada
+            if (dy >= ph)
+            {
+                float lo = Mathf.Max(enAz, ph - dy), hi = Mathf.Min(enCok, 0f);
+                if (lo <= hi) return Mathf.Clamp(o, lo, hi);
+            }
+            return Mathf.Clamp(o, enAz, enCok);
         }
 
         /// <summary>Sahne ekrandan büyükse kenarda boşluk kalmasın diye kaydırır; ama duvar [enAz, enCok] içinde (alanda) kalır.</summary>

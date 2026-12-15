@@ -124,15 +124,17 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-pip.dolu,
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-pip.dolu { background-color: rgb(252, 206, 96); border-color: rgb(150, 92, 28); }
 
-/* alınmamış rozet / geliştirme: kahverengi siluet yerine düz lacivert-lavanta siluet (toon gölge tonu); puanı yetince açılır */
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(92, 92, 160, 0.95); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(136, 136, 204); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(176, 172, 232); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(240, 236, 255); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(120, 120, 190, 0.96); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(164, 164, 226); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(196, 192, 240); }
-.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(244, 240, 255); }
+/* alınmamış rozet / geliştirme: kahverengi siluet yerine düz lavanta siluet (toon gölge tonu); puanı yetince açılır.
+   15.12: kilitliler ~%30 daha açık (eski (92,92,160) tonu rozetleri lacivert-siyah gösteriyordu; kilitli olduğu yine belli:
+   renk yok, soluk lavanta). Kutunun kırmızı kadifesi render'dan, buna bağlı değil. */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(128, 122, 176, 0.96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(172, 168, 222); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(204, 198, 244); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(244, 240, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(158, 154, 206, 0.97); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(196, 192, 236); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(216, 212, 248); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(246, 244, 255); }
 
 /* ---- bilgi kutusu (üstüne gelince) */
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu {

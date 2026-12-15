@@ -3257,7 +3257,41 @@ def _deste_kur(nt, b, col):
 M_TAKVIM_YAPRAK = dokulu("takvim_yaprak", '#EEE8D8', 0.82, _yaprak_kur, 0.3)
 M_TAKVIM_DESTE = dokulu("takvim_deste", '#E2DAC6', 0.88, _deste_kur, 0.25)
 M_TAKVIM_BASKI = baski_mal("takvim_baski", baski_dokusu("takvim", (lambda: odul_resim.takvim(448))), '#E2D9C0')
-M_AFIS_BASKI = baski_mal("afis_baski", baski_dokusu("afis", (lambda: odul_resim.afis(640))), '#E6DCC2')
+def _afis_logo():
+    """Toon afisi icin temali logo (Resources/UI/AnaMenu/logo_tema.png) -> (h, w, 4) dizi, satirlar USTTEN asagi (odul_resim
+    sirasi), 0-1, duz alfa. Yoksa / okunamazsa None (afis_tema yedek harflere duser)."""
+    yol = os.path.join(kok, "Resources", "UI", "AnaMenu", "logo_tema.png")
+    if not os.path.isfile(yol):
+        yaz("UYARI: temali logo yok (afis yedek harflerle):", yol)
+        return None
+    try:
+        import numpy as np
+        img = bpy.data.images.load(yol, check_existing=False)
+        try:
+            try:
+                img.alpha_mode = 'STRAIGHT'
+            except Exception:
+                pass
+            w, h = img.size[0], img.size[1]
+            n = len(img.pixels) // max(1, w * h)
+            a = np.empty(w * h * n, dtype=np.float32)
+            img.pixels.foreach_get(a)
+            a = a.reshape(h, w, n)[::-1]                                     # Blender alttan yukari -> ustten asagi
+            if n == 3:
+                a = np.concatenate([a, np.ones((h, w, 1), dtype=np.float32)], axis=2)
+            return np.ascontiguousarray(a[:, :, :4])
+        finally:
+            bpy.data.images.remove(img)
+    except Exception as e:
+        yaz("UYARI: temali logo okunamadi (afis yedek harflerle):", e)
+        return None
+
+
+# Afis: klasik render eski afis (bayt bayt ayni); toon denemesinde temali afis (odul_resim.afis_tema: logo, gun batimi, scooter'li kurye)
+if TOON and odul_resim is not None and hasattr(odul_resim, "afis_tema"):
+    M_AFIS_BASKI = baski_mal("afis_baski", baski_dokusu("afis", (lambda: odul_resim.afis_tema(768, _afis_logo()))), '#E6DCC2')
+else:
+    M_AFIS_BASKI = baski_mal("afis_baski", baski_dokusu("afis", (lambda: odul_resim.afis(640))), '#E6DCC2')
 M_SELOBANT2 = malzeme("selobant_saydam", '#E6D9A6', 0.16, 0.0, 0.7, alfa=0.55)
 M_PERCIN = metal_mal("takvim_percin", '#B9BCC0', 0.3)
 

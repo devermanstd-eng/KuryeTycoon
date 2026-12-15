@@ -28,11 +28,24 @@ namespace KuryeTycoon
     ///    renkler boyanır (OdcTakvimBoya), yaprak yeniden yazılmaz. Alt tuvalde (toon'da filtresiz odcYazi kabında) durur:
     ///    ışık anahtarı kapanınca kâğıtla birlikte kararır.
     ///  • Gece yarısı gün değişince ve dil değişince yeniden yazılır (saniyede bir bakılır).
+    ///  • Toon (OdToon.Acik): kartonun üstündeki baskı (render'da göl-dağ manzarası) yerine o AYIN resmi (Resources/UI/Takvim/
+    ///    ay_NN.png: ana menü ve Kayıtlar takvimleriyle ortak tek set; aralıkta karlı gece şehri) arayüzde konur. Yeri render'da
+    ///    yok: baskının kartondaki dikdörtgeni (odul_resim.py > TAKVIM_RESIM) yaprağın dörtgeninden dışa uzatılarak bulunur
+    ///    (aynı düzlem; OdcTakvimResim*). Alt tuvalde: fırça filtresi ve karartma onu da sahne gibi etkiler; kâğıdın ışığıyla
+    ///    boyanır. Klasikte yok (render'daki baskı görünür).
     /// canli.json'da "takvim" yoksa (eski render: üstünde gömülü "17" olan takvim) hiçbir şey yazılmaz.
     /// </summary>
     public partial class GameUI
     {
         const float OdcTakvimW = 220f, OdcTakvimH = 196f;
+
+        // Toon: ayın resminin yaprağın dörtgenine göre yeri (u: yaprağın soluna göre, eni birim; v: üst kenarına göre, boyu birim,
+        // aşağı +). Tools/Blender/odul_duvari.py > duvar_takvimi (karton 0,30 × 0,46; deste 0,24 × 0,235; yazı alanı x ±0,11,
+        // z -0,006 … -0,202) ve odul_resim.py > TAKVIM_RESIM (0,05–0,95 × 0,06–0,56, kartonun eni birim) ile hesaplandı:
+        // resim x ±0,1343, z 0,2113 … 0,0618 (kartonun ortasına göre). Biri değişirse bunlar da.
+        // kenarlarda ~%1,5 taşar: render'daki göl manzarası ve ince çerçevesi kenardan sızmasın (küçük hizalama payı)
+        const float OdcTakvimResimU0 = -0.1290f, OdcTakvimResimU1 = 1.1290f, OdcTakvimResimV0 = -1.1200f, OdcTakvimResimV1 = -0.3343f;
+        const float OdcTakvimResimW = 180f, OdcTakvimResimH = 100.2f;   // tasarım kutusu: dörtgenin oranı (0,2768 / 0,1540)
 
         /// <summary>Yaprağın öğeleri: dış > orta > iç (KsEgikYerles üçlüsü); çizim için içte temizlenip yeniden doldurulan sayfa.</summary>
         class OdcTakvimEl
@@ -46,6 +59,9 @@ namespace KuryeTycoon
             public float yerDg = -1f, yerDy = -1f;
             /// <summary>Çizimdeki renkli öğeler ve ışıksız (ik = 1) renkleri: ışık değişince yalnız bunlar boyanır, yazı yeniden kurulmaz.</summary>
             public readonly List<OdcTakvimRenkKaydi> boyalar = new List<OdcTakvimRenkKaydi>();
+            /// <summary>Toon: kartonun üstündeki ayın resmi (dış > orta > iç; yoksa null) ve gösterdiği ay.</summary>
+            public VisualElement rDis, rOrta, rIc;
+            public int resimAy;
         }
 
         /// <summary>Bir öğenin satır içi rengi: tur 0 yazı rengi, 1 zemin rengi, 2 resim tonu (simgeler).</summary>
@@ -67,7 +83,30 @@ namespace KuryeTycoon
             k.orta = U.Gecirgen(k.dis, "odc-takvim-orta");
             k.ic = U.Gecirgen(k.orta, "odc-takvim-ic");
             k.dis.style.display = DisplayStyle.None;   // yeri belli olana kadar
+            if (OdToon.Acik)
+            {
+                // ayın resmi: alt tuvalde (sahneyle birlikte filtrelenir ve kararır), yaprağın yazısından önce
+                k.rDis = U.Gecirgen(odcAlt, "odc-takvim");
+                k.rOrta = U.Gecirgen(k.rDis, "odc-takvim-orta");
+                k.rIc = U.Gecirgen(k.rOrta, "odc-takvim-ic");
+                k.rIc.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+                k.rIc.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                k.rIc.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                k.rDis.style.display = DisplayStyle.None;
+                k.rDis.SendToBack();   // sahnenin hemen üstünde: ağlar, yazı ve öteki katmanlar önünde
+            }
             odcTakvim = k;
+        }
+
+        /// <summary>Toon: ayın resmini (bugünün ayı) koyar; dosya yoksa resim gizli kalır (render'daki baskı görünür).</summary>
+        static void OdcTakvimResimAyi(OdcTakvimEl k, int ay)
+        {
+            if (k.rIc == null || k.resimAy == ay) return;
+            k.resimAy = ay;
+            var t = AmgTakvimAyDokusu(ay);
+            if (t != null) k.rIc.style.backgroundImage = new StyleBackground(t);
+            else k.rIc.style.backgroundImage = StyleKeyword.None;
+            k.rIc.style.visibility = t != null ? Visibility.Visible : Visibility.Hidden;
         }
 
         /// <summary>OdcOlcekle'den: kutuyu yaprağın dörtgenine oturtur (paralelkenar: karşılıklı kenarların ortalaması). Tuval boyu
@@ -85,8 +124,18 @@ namespace KuryeTycoon
                 float ux = ((bx - ax) + (cx - dx)) * 0.5f, uy = ((by - ay) + (cy - dyy)) * 0.5f;
                 float vx = ((dx - ax) + (cx - bx)) * 0.5f, vy = ((dyy - ay) + (cy - by)) * 0.5f;
                 KsEgikYerles(k.dis, k.orta, k.ic, (ax + bx + cx + dx) * 0.25f, (ay + by + cy + dyy) * 0.25f, OdcTakvimW, OdcTakvimH, ux, uy, vx, vy);
+                if (k.rDis != null)
+                {
+                    // ayın resmi: aynı düzlemde, yaprağın kenar vektörleriyle dışa (yukarı) uzatılmış dörtgen
+                    float u0 = OdcTakvimResimU0, u1 = OdcTakvimResimU1, v0 = OdcTakvimResimV0, v1 = OdcTakvimResimV1;
+                    float rmx = ax + ux * (u0 + u1) * 0.5f + vx * (v0 + v1) * 0.5f;
+                    float rmy = ay + uy * (u0 + u1) * 0.5f + vy * (v0 + v1) * 0.5f;
+                    KsEgikYerles(k.rDis, k.rOrta, k.rIc, rmx, rmy, OdcTakvimResimW, OdcTakvimResimH,
+                                 ux * (u1 - u0), uy * (u1 - u0), vx * (v1 - v0), vy * (v1 - v0));
+                }
             }
             if (k.dis.style.display != DisplayStyle.Flex) k.dis.style.display = DisplayStyle.Flex;
+            if (k.rDis != null && k.rDis.style.display != DisplayStyle.Flex) k.rDis.style.display = DisplayStyle.Flex;
             if (k.ic.childCount == 0) OdcTakvimCiz(k, OdcTakvimIsik());
         }
 
@@ -131,6 +180,7 @@ namespace KuryeTycoon
             float ik = OdToon.Basamak(isik);   // toon denemesinde ışık sert kademeli (UiAlbumToon.cs); kapalıyken aynen
             if (ik == k.ik) return;
             k.ik = ik;
+            if (k.rIc != null) k.rIc.style.unityBackgroundImageTintColor = new Color(0.97f * ik, 0.95f * ik, 0.91f * ik, 1f);   // kâğıdın tonu × ışık
             foreach (var b in k.boyalar)
             {
                 if (b.e == null) continue;
@@ -170,6 +220,7 @@ namespace KuryeTycoon
             k.kontrol = Time.unscaledTime + 1f;
             const float W = OdcTakvimW;
             int yil = bugun.Year, ay = bugun.Month, gun = bugun.Day;
+            OdcTakvimResimAyi(k, ay);   // toon: kartonun üstündeki ayın resmi (ay değişince)
             var isaret = TakvimIsaretleri.Gun(yil, ay, gun, Dil.Aktif);
             bool kirmiziGun = bugun.DayOfWeek == DayOfWeek.Sunday || TakvimIsaretleri.TatilMi(isaret);
             Color murekkep = new Color(0.15f, 0.15f, 0.17f, 0.94f), kirmizi = new Color(0.74f, 0.15f, 0.11f, 0.95f), gri = new Color(0.34f, 0.33f, 0.33f, 0.85f);
