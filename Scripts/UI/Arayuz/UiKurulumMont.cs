@@ -439,6 +439,8 @@ namespace KuryeTycoon
             if (m == null || m.ag == null) return;
             float dt = Mathf.Clamp(simdi - m.sonZaman, 0f, 0.1f);
             m.sonZaman = simdi;
+            // sallanırken sıcak noktanın parıltısı söner (montun renklerini soldurmasın; Kurulum3D.uss .ke-mont.salliyor)
+            if (d.sicak != null) d.sicak.EnableInClassList("salliyor", m.oynuyor);
             if (!m.oynuyor)
             {
                 if (!m.katmanli) { U.Goster(m.ag, false); if (m.kask != null) U.Goster(m.kask, false); }

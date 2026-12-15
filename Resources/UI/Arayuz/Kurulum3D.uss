@@ -361,6 +361,10 @@
 }
 .ke-sicak.ust > .ke-parilti { opacity: 0.42; }
 .ke-sicak:active > .ke-parilti { opacity: 0.7; }
+/* mont (u251): sıcak parıltı montun tamamını örtüyordu (sallarken fare hep üstünde: şirket rengi soluk, fermuar / cep çizgileri
+   altın sarısı, göğüsteki yazı silik görünüyordu). Montta parıltı çok hafif, sallanırken hiç yok. */
+.ke-sicak.ke-mont.ust > .ke-parilti { opacity: 0.14; }
+.ke-sicak.ke-mont.salliyor > .ke-parilti { opacity: 0; }
 .kurulum-zemin.ks-kok .ke-sicak > .ke-ipucu {
     position: absolute;
     bottom: 100%;

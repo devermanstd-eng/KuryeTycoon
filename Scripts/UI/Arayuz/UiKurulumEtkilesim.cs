@@ -590,6 +590,7 @@ namespace KuryeTycoon
                 var dd = d;
                 // toon: sıcak noktalar tuvalin dışındaki kapta (aynı yer ve boy): fırça filtresi ipucu yazısını bozmasın
                 var s = U.El(ksSicakKap ?? ksTuval, "ke-sicak");
+                if (d.mont != null) s.AddToClassList("ke-mont");   // montta parıltı hafif, sallanırken yok (Kurulum3D.uss)
                 KsYuzdeYer(s, d.e.x0, d.e.y0, d.e.x1, d.e.y1);
                 s.style.cursor = new StyleCursor(imlec);
                 var par = U.Gecirgen(s, "ke-parilti");
