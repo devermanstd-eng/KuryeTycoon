@@ -1,0 +1,120 @@
+{
+ "ad": "supadrug",
+ "bolge": "karma",
+ "tohum": 77,
+ "dukkan": false,
+ "tur": "eczane_supadrug",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 1,
+   "tarz": 0,
+   "renk": 6,
+   "cati": 6,
+   "ct": 7
+  }
+ ],
+ "susler": []
+}

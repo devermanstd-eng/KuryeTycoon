@@ -1,0 +1,120 @@
+{
+ "ad": "floyds_pharmacy",
+ "bolge": "karma",
+ "tohum": 76,
+ "dukkan": false,
+ "tur": "eczane_floyds",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 1,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 2,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 1,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 2,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 1,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 2,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 1,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 2,
+   "tarz": 6,
+   "renk": 12,
+   "cati": 6,
+   "ct": 5
+  }
+ ],
+ "susler": []
+}

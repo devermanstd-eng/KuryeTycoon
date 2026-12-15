@@ -73,8 +73,9 @@ namespace KuryeTycoon
             { "BioSparx", "Dukkan_bioszpar" }, { "7-Twelve", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },   // dil:yok
             { "Sainsbeary's Local", "Dukkan_ejjel_nappali" }, { "Co-Hop", "Dukkan_mini_abc" }, { "Morrisun Daily", "Dukkan_kikoto_nonstop" },   // dil:yok
             { "Neesa Local", "Dukkan_falu_abc" },   // dil:yok
-            // Eczaneler: yalnız Bina Atölyesi'nde binası var (Dukkan_eczane_atolye_*); yoksa eskisi gibi paket binası
-            { "Hoots Pharmacy", "Dukkan_eczane" }, { "Supadrug", "Dukkan_eczane" }, { "Floyds Pharmacy", "Dukkan_eczane" },   // dil:yok
+            // Eczaneler: yalnız Bina Atölyesi'nde binası var; u268: her markanın kendi cephesi (Dukkan_eczane_hoots_atolye_* gibi).
+            // Atölye binası yoksa ShopModelYedek'teki ortak paket binası.
+            { "Hoots Pharmacy", "Dukkan_eczane_hoots" }, { "Supadrug", "Dukkan_eczane_supadrug" }, { "Floyds Pharmacy", "Dukkan_eczane_floyds" },   // dil:yok
         };
         /// <summary>
         /// Mahalle bakkalı (Blender: Tools/Blender/bakkal.py → Dukkan_bakkal_1): içi modelli, çatısı kalkan (CatiKaldir) yeni
@@ -85,6 +86,7 @@ namespace KuryeTycoon
         static readonly Dictionary<string, string> ShopModelYedek = new Dictionary<string, string>
         {
             { "Corner Shop", "Dukkan_sarok_kisbolt" },   // dil:yok
+            { "Hoots Pharmacy", "Dukkan_eczane" }, { "Supadrug", "Dukkan_eczane" }, { "Floyds Pharmacy", "Dukkan_eczane" },   // dil:yok
         };
         /// <summary>14 m arsaya göre çizilmiş, arsa levhasız modeller: sabit ölçek, kök karenin ortasına (bkz. AddPrefab).</summary>
         static bool ArsaOlculu(string ad) => ad.StartsWith("Bolge_") || ad.StartsWith(BakkalOnek) || AtolyeAyari.AtolyeMi(ad);   // atölye binaları da 14 m arsaya göre

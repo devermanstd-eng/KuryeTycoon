@@ -146,7 +146,9 @@ TN = ROL("Tente", "T", "#c8553f")
 YP = ROL("Yaprak", "Y", "#8fbf7a")
 YP2 = ROL("Yaprak", "y", "#7aa868")
 KABUK = ROL("Kabuk", "k", "#3e4a3a")        # taç öbeklerinin ters kabuğu (dış hat çizgisi)
-YAZI = PM("Yazi", "#fff6dc")
+YAZI = ROL("Yazi", "W", "#fff6dc")          # u268: tabela harfleri marka rengi alır (türün yaziRenk alanı; boşsa krem)
+SR = ROL("Serit", "S", "#d8342f")            # u268: marka şeritleri (türün serit alanı: fascianın altında iki şerit)
+SR2 = ROL("Serit", "s", "#2f6b57")
 SILME = PM("Silme", "#fbf7ee")
 SILME2 = PM("Silme", "#e9e2d2")
 CAM = PM("Cam", "#bcd6f0")
@@ -1114,11 +1116,45 @@ def _madalyon(g):
     return c
 
 
+class _KayikCephe(C):
+    """Yan döndürülmüş, dz kadar yükseltilmiş cephe (u268: bayrak tabela; madalyon simgesi aynı çizimle iki yüzüne)."""
+
+    def __init__(self, o, n, L, dz):
+        C.__init__(self, o, (-n[1], n[0]), n, L)
+        self.dz = dz
+
+    def p(self, u, o, z):
+        q = C.p(self, u, o, z)
+        return (q[0], q[1], q[2] + self.dz)
+
+
+LEVHA_X, LEVHA_O, LEVHA_Z, LEVHA_R = A - 0.16, 0.7, 3.3, 0.34      # bayrak tabela: hücre sağ kenarı, cepheden 0,7 m, 3,3 m
+
+
+def _bayrak_tabela(g, fn):
+    """Bayrak tabela (u268): cepheye dik, demir kollu yuvarlak levha; markanın madalyon simgesi iki yüzünde.
+    Gerçek İngiliz caddelerindeki gibi yoldan bakınca marka uzaktan seçilir. Kök: hücre ortası, ön yüz −Y."""
+    xs, ym = LEVHA_X, -A - LEVHA_O
+    kol_z = LEVHA_Z + LEVHA_R + 0.1
+    cubuk(g, (xs, -A, kol_z), (xs, ym - 0.32, kol_z), 0.025, DEMIR)                      # kol
+    cubuk(g, (xs, -A, kol_z - 0.42), (xs, -A - 0.42, kol_z), 0.018, DEMIR)               # payanda
+    kutu(g, xs - 0.07, xs + 0.07, -A - 0.02, -A, kol_z - 0.5, kol_z + 0.06, DEMIR, atla=())   # duvar plakası
+    for dy in (-0.22, 0.22):
+        cubuk(g, (xs, ym + dy, kol_z), (xs, ym + dy, LEVHA_Z + LEVHA_R - 0.04), 0.012, DEMIR)
+    silindir(g, (xs - 0.04, ym, LEVHA_Z), (xs + 0.04, ym, LEVHA_Z), LEVHA_R + 0.04, LEVHA_R + 0.04, 14, DEMIR)
+    silindir(g, (xs - 0.05, ym, LEVHA_Z), (xs + 0.05, ym, LEVHA_Z), LEVHA_R, LEVHA_R, 14, SILME)
+    # iki yüz: madalyon çizimi u = 1,4, o = 0,17 (disk yüzü), z = 2,54 etrafında; sağa (+X) ve sola (−X) bakan cepheler
+    dz = LEVHA_Z - 2.54
+    fn(g, _KayikCephe((xs + 0.05 - 0.17, ym - 1.4), (1, 0), HUCRE, dz))
+    fn(g, _KayikCephe((xs - 0.05 + 0.17, ym + 1.4), (-1, 0), HUCRE, dz))
+
+
 def _simge(ad, aciklama):
     def sar(fn):
         def uret(g):
             fn(g, _madalyon(g))
         ekle("simge_" + ad, "simge", aciklama, uret)
+        ekle("levha_" + ad, "simge", "Bayrak tabela: " + aciklama, lambda g: _bayrak_tabela(g, fn))
         return fn
     return sar
 
@@ -1217,6 +1253,156 @@ def _s_yildiz(g, c):
     obox(g, (p[0], p[1] - 0.005, p[2]), (dkare * 0.707, 0, dkare * 0.707), (0, 0.006, 0), (-dkare * 0.707, 0, dkare * 0.707), PM("Simge", "#f5c84a"))
 
 
+# ---------------------------------------------------------------- u268: marka logoları (özgün çizim; madalyonun içinde renkli disk)
+# Gerçek markaların logoları kopyalanmaz: markanın havası (renk, ürün) özgün bir simgeyle verilir.
+
+def _elmas(g, c, zc, dk, kal, mat):
+    """Madalyon üstünde 45° döndürülmüş kare (cephenin u / n eksenleriyle: yan levhada da doğru)."""
+    m = c.p(1.4, 0.205, zc)
+    k = dk * 0.707
+    obox(g, m, (c.u[0] * k, c.u[1] * k, k), (c.n[0] * kal, c.n[1] * kal, 0), (-c.u[0] * k, -c.u[1] * k, k), mat)
+
+
+def _disk(g, c, hexv, r=0.262):
+    silindir(g, c.p(1.4, 0.17, 2.54), c.p(1.4, 0.178, 2.54), r, r, 14, PM("Simge", hexv))
+
+
+@_simge("kahve", "Logo: buharlı fincan (Starbocks)")
+def _s_kahve(g, c):
+    _disk(g, c, "#1f5f46")
+    B = PM("Simge", "#fbf7ee")
+    c.kutu(g, 1.29, 1.49, 0.178, 0.2, 2.41, 2.58, B)
+    c.kutu(g, 1.49, 1.55, 0.178, 0.2, 2.47, 2.55, B)
+    c.kutu(g, 1.24, 1.56, 0.178, 0.2, 2.37, 2.405, B)
+    for uu, z0 in ((1.33, 2.62), (1.42, 2.64)):
+        c.kutu(g, uu, uu + 0.035, 0.178, 0.2, z0, z0 + 0.1, B)
+
+
+@_simge("tac", "Logo: taç (Burger Queen, Kebab King)")
+def _s_tac(g, c):
+    _disk(g, c, "#7a3a1c")
+    A2 = PM("Simge", "#f2b530")
+    c.kutu(g, 1.22, 1.58, 0.178, 0.2, 2.40, 2.50, A2)
+    for uu in (1.22, 1.36, 1.5):
+        c.kutu(g, uu, uu + 0.08, 0.178, 0.2, 2.50, 2.62, A2)
+        c.kutu(g, uu + 0.02, uu + 0.06, 0.178, 0.205, 2.62, 2.67, PM("Simge", "#e8435a"))
+
+
+@_simge("patates", "Logo: patates kızartması kutusu (McDanold's)")
+def _s_patates(g, c):
+    _disk(g, c, "#c8241f")
+    for uu in (1.29, 1.34, 1.39, 1.44, 1.49):
+        c.kutu(g, uu, uu + 0.035, 0.178, 0.2, 2.52, 2.72 - abs(uu - 1.4) * 0.6, PM("Simge", "#ffd75a"))
+    c.kutu(g, 1.26, 1.54, 0.178, 0.205, 2.36, 2.54, PM("Simge", "#ffc93c"))
+    c.kutu(g, 1.32, 1.48, 0.205, 0.21, 2.42, 2.47, PM("Simge", "#c8241f"))
+
+
+@_simge("kova", "Logo: çizgili kova (KFG)")
+def _s_kova(g, c):
+    _disk(g, c, "#b5202f")
+    c.kutu(g, 1.27, 1.53, 0.178, 0.2, 2.37, 2.6, PM("Simge", "#fbf7ee"))
+    for uu in (1.31, 1.41):
+        c.kutu(g, uu, uu + 0.05, 0.2, 0.205, 2.37, 2.6, PM("Simge", "#b5202f"))
+    for uu in (1.3, 1.4, 1.48):
+        c.kutu(g, uu, uu + 0.07, 0.178, 0.2, 2.6, 2.68, PM("Simge", "#c98a4a"))
+
+
+@_simge("sapka", "Logo: şapka (Pizza Hat)")
+def _s_sapka(g, c):
+    _disk(g, c, "#f6ecd6")
+    c.kutu(g, 1.18, 1.62, 0.178, 0.2, 2.40, 2.46, PM("Simge", "#b5202f"))
+    c.kutu(g, 1.28, 1.52, 0.178, 0.2, 2.46, 2.68, PM("Simge", "#b5202f"))
+    c.kutu(g, 1.28, 1.52, 0.2, 0.205, 2.47, 2.51, PM("Simge", "#3a2a2a"))
+
+
+@_simge("kase", "Logo: kâse ve çubuklar (Itsoo)")
+def _s_kase(g, c):
+    _disk(g, c, "#e8435a")
+    B = PM("Simge", "#fbf7ee")
+    c.kutu(g, 1.24, 1.56, 0.178, 0.2, 2.44, 2.52, B)
+    c.kutu(g, 1.3, 1.5, 0.178, 0.2, 2.38, 2.44, B)
+    cubuk(g, c.p(1.36, 0.2, 2.52), c.p(1.56, 0.2, 2.74), 0.012, PM("Simge", "#3a2a2a"))
+    cubuk(g, c.p(1.42, 0.2, 2.52), c.p(1.6, 0.2, 2.7), 0.012, PM("Simge", "#3a2a2a"))
+
+
+@_simge("corek", "Logo: sosisli milföy (Greggles)")
+def _s_corek(g, c):
+    _disk(g, c, "#12366b")
+    c.kutu(g, 1.22, 1.58, 0.178, 0.2, 2.44, 2.62, PM("Simge", "#e8b45a"))
+    for uu in (1.29, 1.39, 1.49):
+        c.kutu(g, uu, uu + 0.025, 0.2, 0.205, 2.46, 2.6, PM("Simge", "#b47a3a"))
+    c.kutu(g, 1.22, 1.58, 0.178, 0.2, 2.40, 2.44, PM("Simge", "#f5c400"))
+
+
+@_simge("yildiz_altin", "Logo: altın yıldız (Pret a Munch)")
+def _s_yildiz_altin(g, c):
+    _disk(g, c, "#6b1424")
+    G = PM("Simge", "#d9b45a")
+    _elmas(g, c, 2.54, 0.15, 0.006, G)
+    c.kutu(g, 1.31, 1.49, 0.178, 0.2, 2.45, 2.63, G)
+
+
+@_simge("kivilcim", "Logo: kıvılcım (Sparx)")
+def _s_kivilcim(g, c):
+    _disk(g, c, "#1f8a4a")
+    R = PM("Simge", "#e1251b")
+    c.kutu(g, 1.375, 1.425, 0.178, 0.2, 2.32, 2.76, R)
+    c.kutu(g, 1.18, 1.62, 0.178, 0.2, 2.515, 2.565, R)
+    c.kutu(g, 1.34, 1.46, 0.178, 0.205, 2.48, 2.6, PM("Simge", "#fbf7ee"))
+
+
+@_simge("serbetci", "Logo: şerbetçiotu kozalağı (Co-Hop)")
+def _s_serbetci(g, c):
+    _disk(g, c, "#0099d6")
+    B = PM("Simge", "#fbf7ee")
+    for zz, w in ((2.38, 0.06), (2.45, 0.1), (2.52, 0.12), (2.59, 0.1), (2.66, 0.06)):
+        c.kutu(g, 1.4 - w, 1.4 + w, 0.178, 0.2, zz, zz + 0.06, B)
+    c.kutu(g, 1.385, 1.415, 0.178, 0.2, 2.72, 2.78, PM("Simge", "#7fb86a"))
+
+
+@_simge("ayi", "Logo: ayı (Sainsbeary's Local)")
+def _s_ayi(g, c):
+    _disk(g, c, "#f06c00")
+    K2 = PM("Simge", "#7a4a2a")
+    c.kutu(g, 1.27, 1.53, 0.178, 0.2, 2.40, 2.64, K2)
+    for uu in (1.25, 1.47):
+        c.kutu(g, uu, uu + 0.08, 0.178, 0.2, 2.62, 2.71, K2)
+    c.kutu(g, 1.34, 1.46, 0.2, 0.205, 2.42, 2.5, PM("Simge", "#f3d9b0"))
+    c.kutu(g, 1.38, 1.42, 0.205, 0.21, 2.47, 2.5, PM("Simge", "#2a1a12"))
+    for uu in (1.31, 1.45):
+        c.kutu(g, uu, uu + 0.04, 0.2, 0.205, 2.55, 2.59, PM("Simge", "#2a1a12"))
+
+
+@_simge("gunes", "Logo: güneş (Morrisun Daily)")
+def _s_gunes(g, c):
+    _disk(g, c, "#0e5a37")
+    Y2 = PM("Simge", "#ffd200")
+    c.kutu(g, 1.31, 1.49, 0.178, 0.205, 2.45, 2.63, Y2)
+    for du, dz, w, h in ((0, 0.14, 0.03, 0.07), (0, -0.14, 0.03, 0.07), (0.14, 0, 0.07, 0.03), (-0.14, 0, 0.07, 0.03)):
+        c.kutu(g, 1.4 + du - w, 1.4 + du + w, 0.178, 0.2, 2.54 + dz - h, 2.54 + dz + h, Y2)
+
+
+@_simge("baykus", "Logo: baykuş (Hoots Pharmacy)")
+def _s_baykus(g, c):
+    _disk(g, c, "#1c3f7a")
+    c.kutu(g, 1.28, 1.52, 0.178, 0.2, 2.37, 2.66, PM("Simge", "#b98a5a"))
+    for uu in (1.27, 1.47):
+        c.kutu(g, uu, uu + 0.06, 0.178, 0.2, 2.66, 2.72, PM("Simge", "#b98a5a"))
+    for uu in (1.31, 1.42):
+        c.kutu(g, uu, uu + 0.07, 0.2, 0.205, 2.52, 2.6, PM("Simge", "#fbf7ee"))
+        c.kutu(g, uu + 0.02, uu + 0.05, 0.205, 0.21, 2.54, 2.58, PM("Simge", "#1a1a22"))
+    c.kutu(g, 1.38, 1.42, 0.2, 0.207, 2.46, 2.51, PM("Simge", "#f2b530"))
+
+
+@_simge("kalp", "Logo: kalp (Supadrug)")
+def _s_kalp(g, c):
+    _disk(g, c, "#fbf7ee")
+    P2 = PM("Simge", "#e5197a")
+    for uu in (1.28, 1.41):
+        c.kutu(g, uu, uu + 0.11, 0.178, 0.2, 2.52, 2.66, P2)
+    _elmas(g, c, 2.49, 0.09, 0.011, P2)
+
+
 # ---------------------------------------------------------------- piksel harfler (tabela yazısı; her harf bir parça)
 
 HARF = {
@@ -1305,7 +1491,7 @@ def menu_panosu(g):
         obox(g, (0, s * 0.14, 0.5), (0.3, 0, 0), (0, s * 0.012, 0.004), (0, -s * 0.14, 0.5), AHSAP2)
         obox(g, (0, s * 0.165, 0.52), (0.24, 0, 0), (0, s * 0.004, 0.001), (0, -s * 0.1, 0.38), PM("Tahta", "#4a5a52"))
         for i in range(3):
-            obox(g, (0, s * (0.2 - i * 0.035), 0.72 - i * 0.14), (0.16 - 0.03 * (i % 2), 0, 0), (0, s * 0.004, 0), (0, 0, 0.025), YAZI)
+            obox(g, (0, s * (0.2 - i * 0.035), 0.72 - i * 0.14), (0.16 - 0.03 * (i % 2), 0, 0), (0, s * 0.004, 0), (0, 0, 0.025), PM("Yazi", "#fff6dc"))      # tebeşir: sabit renk (u268: YAZI artık rol)
 
 
 @_cevre("Alışveriş arabası yeri")
@@ -4228,6 +4414,16 @@ def _tabela_bant_hafif(g):
 
 
 PARCA_HAFIF["tabela_bant"] = _tabela_bant_hafif
+
+
+@parca("zemin", "Tabela şeridi (marka: fascianın üstünde iki renk şerit; türün serit alanı)")
+def tabela_serit(g):
+    c = on()
+    c.kutu(g, 0.0, HUCRE, 0, 0.12, 2.86, 2.925, SR)
+    c.kutu(g, 0.0, HUCRE, 0, 0.12, 2.925, 2.975, SR2)
+
+
+PARCA_HAFIF["tabela_serit"] = tabela_serit
 
 
 @parca("zemin", "Tente (düz renk, katlanır kollu)")
@@ -9184,14 +9380,15 @@ def op_kose(g):
 #   tepe   : kapı sütununun çatısına konan parça                                 vurgu : vurgu rengi (boşsa tohumdan)
 
 def _tur(ad, etiket, grup, onek="Bolge", tabela="", simge="", on="", kapi="", duvar="", tente=0, aks=(), cephe="", tepe="", vurgu="", bolge="karma",
-         mimari=None):
+         mimari=None, tenteRenk="", yaziRenk="", serit=()):
     """mimari: (üslup adı, duvar rengi, çatı rengi) ya da None. Verilirse türün binası fırçadaki tarzdan bağımsız o üslupla
     kurulur (taş kaide ve merdiven blokları hariç), çatı tarzı üslubunkidir; renkler boşsa bloğun rengi kalır."""
-    kasa, ic, arka, zemin, calisan = IC_TUR.get(ad, IC_TUR["_"])
+    kasa, ic, arka, zemin, calisan = IC_TUR.get(ad, IC_TUR.get(ad.split("_")[0], IC_TUR["_"]))
     us, dr, cr = mimari or ("", "", "")
     return dict(ad=ad, etiket=etiket, grup=grup, onek=onek, tabela=tabela, simge=simge, on=on, kapi=kapi, duvar=duvar, tente=tente,
                 aks=list(aks), cephe=cephe, tepe=tepe, vurgu=vurgu, bolge=bolge, uslup=us, duvarRenk=dr, catiRenk=cr,
-                icKasa=kasa, ic=list(ic), icArka=arka, zemin=zemin, calisan=calisan, kepenk=1 if grup in ("Dükkân", "Market") else 0)
+                icKasa=kasa, ic=list(ic), icArka=arka, zemin=zemin, calisan=calisan, kepenk=1 if grup in ("Dükkân", "Market") else 0,
+                tenteRenk=tenteRenk, yaziRenk=yaziRenk, serit=list(serit))
 
 
 # İç mekân: tür → (kasa hücresinin parçası, öteki hücrelerin parçaları (sırayla), kapı koridorunun dibindeki parça, zemin, çalışan sayısı)
@@ -9253,33 +9450,37 @@ TURLER = [
     _tur("kir_evi", "Ücra kır evi", "Konut", aks=("saksi_fici",), bolge="ucra"),
     _tur("apartman", "Apartman bloğu (altı dükkânsız)", "Konut", bolge="karma"),
     _tur("dukkan", "Dükkân (genel)", "Dükkân", tabela="SHOP", simge="simge_yildiz", **_D),
-    _tur("burger", "Fast food: Burger Queen", "Dükkân", onek="FastFood_burger_queen", tabela="BURGER QUEEN", simge="simge_burger", vurgu="#d9522b", aks=("masa", "menu_panosu"), **_Y),
-    _tur("mcdanolds", "Fast food: McDanold's", "Dükkân", onek="FastFood_mcdanolds", tabela="MCDANOLD'S", simge="simge_burger", vurgu="#c8342f", aks=("masa", "cop_kutusu"), **_Y),
-    _tur("kfg", "Fast food: KFG", "Dükkân", onek="Dukkan_kfg", tabela="KFG", simge="simge_burger", vurgu="#b5303a", aks=("menu_panosu",), **_Y),
-    _tur("pizza", "Pizzacı: Pizza Hat", "Dükkân", onek="Dukkan_pizza_hat", tabela="PIZZA HAT", simge="simge_pizza", vurgu="#b5303a", aks=("masa",), **_D),
-    _tur("doner", "Dönerci: Kebab King", "Dükkân", onek="Dukkan_doner_kral", tabela="KEBAB KING", simge="simge_et", vurgu="#c46a2b", aks=("menu_panosu",), **_D),
-    _tur("gyros", "Gyros: Non-Stop Gyros", "Dükkân", onek="Dukkan_nonstop_gyros", tabela="NON-STOP GYROS", simge="simge_et", vurgu="#3f5f8a", aks=("masa",), **_D),
-    _tur("sushi", "Sushi: Itsoo", "Dükkân", onek="Dukkan_sushi_samurai", tabela="ITSOO", simge="simge_balik", vurgu="#3a3d42", aks=("saksi",), **_Y),
-    _tur("kafe", "Kafe: Starbocks", "Dükkân", onek="Dukkan_starbocks", tabela="STARBOCKS", simge="simge_fincan", vurgu="#2f6b57", aks=("masa", "masa", "menu_panosu"), **_Y),
-    _tur("balik", "Fish & chips: Fish & Ships", "Dükkân", onek="Dukkan_fish_ships", tabela="FISH & SHIPS", simge="simge_balik", vurgu="#3f6f9a", aks=("fici", "menu_panosu"), **_D),
-    _tur("bufe", "Büfe: Greggles", "Dükkân", onek="Dukkan_otogar_bufe", tabela="GREGGLES", simge="simge_fincan", vurgu="#d9a441", aks=("cop_kutusu",), **_D),
-    _tur("bistro", "Bistro: Pret a Munch", "Dükkân", onek="Dukkan_villa_gourmet", tabela="PRET A MUNCH", simge="simge_bardak", vurgu="#6b4a7a", aks=("masa", "saksi"), **_D),
+    _tur("burger", "Fast food: Burger Queen", "Dükkân", onek="FastFood_burger_queen", tabela="BURGER QUEEN", simge="simge_tac", vurgu="#5a2d1a", aks=("masa", "menu_panosu"), **_Y, yaziRenk="#f5a623", tenteRenk="#d9522b", serit=("#f5a623", "#d9522b")),
+    _tur("mcdanolds", "Fast food: McDanold's", "Dükkân", onek="FastFood_mcdanolds", tabela="MCDANOLD'S", simge="simge_patates", vurgu="#c8241f", aks=("masa", "cop_kutusu"), **_Y, yaziRenk="#ffc72c", tenteRenk="#ffc72c"),
+    _tur("kfg", "Fast food: KFG", "Dükkân", onek="Dukkan_kfg", tabela="KFG", simge="simge_kova", vurgu="#b5202f", aks=("menu_panosu",), **_Y, yaziRenk="#fbf7ee", tenteRenk="#b5202f", serit=("#fbf7ee", "#b5202f")),
+    _tur("pizza", "Pizzacı: Pizza Hat", "Dükkân", onek="Dukkan_pizza_hat", tabela="PIZZA HAT", simge="simge_sapka", vurgu="#2b2321", aks=("masa",), **_D, yaziRenk="#f6ecd6", tenteRenk="#b5202f"),
+    _tur("doner", "Dönerci: Kebab King", "Dükkân", onek="Dukkan_doner_kral", tabela="KEBAB KING", simge="simge_tac", vurgu="#7a1f1a", aks=("menu_panosu",), **_D, yaziRenk="#f2b530", tenteRenk="#c46a2b"),
+    _tur("gyros", "Gyros: Non-Stop Gyros", "Dükkân", onek="Dukkan_nonstop_gyros", tabela="NON-STOP GYROS", simge="simge_et", vurgu="#1f4e8c", aks=("masa",), **_D, yaziRenk="#fbf7ee", tenteRenk="#1f4e8c", serit=("#fbf7ee", "#1f4e8c")),
+    _tur("sushi", "Sushi: Itsoo", "Dükkân", onek="Dukkan_sushi_samurai", tabela="ITSOO", simge="simge_kase", vurgu="#d93a63", aks=("saksi",), **_Y, yaziRenk="#fbf7ee", tenteRenk="#2a2a2e"),
+    _tur("kafe", "Kafe: Starbocks", "Dükkân", onek="Dukkan_starbocks", tabela="STARBOCKS", simge="simge_kahve", vurgu="#1f5f46", aks=("masa", "masa", "menu_panosu"), **_Y, yaziRenk="#fbf7ee", tenteRenk="#1f5f46"),
+    _tur("balik", "Fish & chips: Fish & Ships", "Dükkân", onek="Dukkan_fish_ships", tabela="FISH & SHIPS", simge="simge_balik", vurgu="#1d4f7a", aks=("fici", "menu_panosu"), **_D, yaziRenk="#fbf7ee", tenteRenk="#3f8fc0", serit=("#fbf7ee", "#1d4f7a")),
+    _tur("bufe", "Büfe: Greggles", "Dükkân", onek="Dukkan_otogar_bufe", tabela="GREGGLES", simge="simge_corek", vurgu="#12366b", aks=("cop_kutusu",), **_D, yaziRenk="#f5c400", tenteRenk="#12366b"),
+    _tur("bistro", "Bistro: Pret a Munch", "Dükkân", onek="Dukkan_villa_gourmet", tabela="PRET A MUNCH", simge="simge_yildiz_altin", vurgu="#6b1424", aks=("masa", "saksi"), **_D, yaziRenk="#d9b45a", tenteRenk="#6b1424"),
     _tur("pub", "Pub", "Dükkân", tabela="THE OLD PUB", simge="simge_bardak", vurgu="#2f4f40", aks=("fici", "masa"), on="pub_cephe", kapi="pub_kapi"),
     _tur("firin", "Fırın / pastane", "Dükkân", tabela="BAKERY", simge="simge_ekmek", vurgu="#c98a4a", aks=("kasalar",), **_D),
     _tur("kasap", "Kasap / şarküteri", "Dükkân", tabela="BUTCHER", simge="simge_et", vurgu="#a8342f", **_D),
     _tur("cicekci", "Çiçekçi", "Dükkân", tabela="FLOWERS", simge="simge_cicek", vurgu="#8a5a78", aks=("cicek_kovalari", "saksi"), **_D),
     _tur("kitapci", "Kitapçı", "Dükkân", tabela="BOOKS", simge="simge_kitap", vurgu="#3f5f8a", aks=("bank",), **_D),
     _tur("eczane", "Eczane", "Dükkân", onek="Dukkan_eczane", tabela="PHARMACY", simge="simge_hac", vurgu="#3f8a5a", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin"),
-    _tur("bakkal24", "Köşe bakkal: 7-Twelve", "Dükkân", onek="Dukkan_abc_nonstop", tabela="7-TWELVE", simge="simge_sepet", vurgu="#3f7d74", aks=("kasalar",), **_D),
-    _tur("minimart", "Bakkal: Co-Hop", "Dükkân", onek="Dukkan_mini_abc", tabela="CO-HOP", simge="simge_sepet", vurgu="#d9822b", aks=("kasalar",), **_D),
+    # u268: oyundaki üç eczane markası (City3D ShopModel: Dukkan_eczane_hoots / _supadrug / _floyds)
+    _tur("eczane_hoots", "Eczane: Hoots Pharmacy", "Dükkân", onek="Dukkan_eczane_hoots", tabela="HOOTS PHARMACY", simge="simge_baykus", vurgu="#1c3f7a", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin", yaziRenk="#fbf7ee", serit=("#7fb2e0", "#1c3f7a")),
+    _tur("eczane_supadrug", "Eczane: Supadrug", "Dükkân", onek="Dukkan_eczane_supadrug", tabela="SUPADRUG", simge="simge_kalp", vurgu="#e5197a", on="vitrin_genis", kapi="kapi_vitrin", yaziRenk="#fbf7ee", serit=("#fbf7ee", "#e5197a")),
+    _tur("eczane_floyds", "Eczane: Floyds Pharmacy", "Dükkân", onek="Dukkan_eczane_floyds", tabela="FLOYDS PHARMACY", simge="simge_hac", vurgu="#00703c", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin", yaziRenk="#fbf7ee"),
+    _tur("bakkal24", "Köşe bakkal: 7-Twelve", "Dükkân", onek="Dukkan_abc_nonstop", tabela="7-TWELVE", simge="simge_sepet", vurgu="#f6f3ec", aks=("kasalar",), **_D, yaziRenk="#00845a", tenteRenk="#00845a", serit=("#f47b20", "#e2231a")),
+    _tur("minimart", "Bakkal: Co-Hop", "Dükkân", onek="Dukkan_mini_abc", tabela="CO-HOP", simge="simge_serbetci", vurgu="#0099d6", aks=("kasalar",), **_D, yaziRenk="#fbf7ee", tenteRenk="#0099d6"),
     _tur("bakkal", "Köşe bakkalı: Corner Shop", "Dükkân", onek="Dukkan_bakkal", tabela="CORNER SHOP", simge="simge_sepet", vurgu="#c8553f", aks=("kasalar", "cicek_kovalari"), **_D),
-    _tur("gece_market", "Bakkal: Sainsbeary's Local", "Dükkân", onek="Dukkan_ejjel_nappali", tabela="SAINSBEARY'S", simge="simge_sepet", vurgu="#2c3d70", aks=("kasalar",), **_D),
-    _tur("liman24", "Bakkal: Morrisun Daily", "Dükkân", onek="Dukkan_kikoto_nonstop", tabela="MORRISUN DAILY", simge="simge_balik", vurgu="#3f6f9a", aks=("kasalar", "fici"), **_D),
-    _tur("koy_bakkal", "Köy bakkalı: Neesa Local", "Dükkân", onek="Dukkan_falu_abc", tabela="NEESA LOCAL", simge="simge_sepet", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
-    _tur("market", "Market: Sparx Express", "Market", onek="Market_szpar_express", tabela="SPARX EXPRESS", simge="simge_sepet", vurgu="#2f8a4a", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "kasalar"), mimari=("modern", "#e8ebee", "")),
-    _tur("supermarket", "Süpermarket: InterSparx", "Market", onek="Market_interszpar", tabela="INTERSPARX", simge="simge_sepet", vurgu="#c8342f", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "", "araba_yeri"), mimari=("modern", "#dfe4e8", "")),
-    _tur("market24", "Market: Tescoff Express", "Market", onek="Market_market_24", tabela="TESCOFF EXPRESS", simge="simge_sepet", vurgu="#3f6fd0", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", "")),
-    _tur("bio", "Market: BioSparx", "Market", onek="Dukkan_bioszpar", tabela="BIOSPARX", simge="simge_cicek", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
+    _tur("gece_market", "Bakkal: Sainsbeary's Local", "Dükkân", onek="Dukkan_ejjel_nappali", tabela="SAINSBEARY'S", simge="simge_ayi", vurgu="#f06c00", aks=("kasalar",), **_D, yaziRenk="#fbf7ee", tenteRenk="#f06c00"),
+    _tur("liman24", "Bakkal: Morrisun Daily", "Dükkân", onek="Dukkan_kikoto_nonstop", tabela="MORRISUN DAILY", simge="simge_gunes", vurgu="#0e5a37", aks=("kasalar", "fici"), **_D, yaziRenk="#ffd200", tenteRenk="#0e5a37"),
+    _tur("koy_bakkal", "Köy bakkalı: Neesa Local", "Dükkân", onek="Dukkan_falu_abc", tabela="NEESA LOCAL", simge="simge_sepet", vurgu="#5b2a86", aks=("kasalar", "saksi"), **_D, yaziRenk="#fbf7ee", tenteRenk="#5b2a86", serit=("#e2231a", "#5b2a86")),
+    _tur("market", "Market: Sparx Express", "Market", onek="Market_szpar_express", tabela="SPARX EXPRESS", simge="simge_kivilcim", vurgu="#1f8a4a", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "kasalar"), mimari=("modern", "#e8ebee", ""), yaziRenk="#fbf7ee", serit=("#e1251b", "#1f8a4a")),
+    _tur("supermarket", "Süpermarket: InterSparx", "Market", onek="Market_interszpar", tabela="INTERSPARX", simge="simge_kivilcim", vurgu="#e1251b", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "", "araba_yeri"), mimari=("modern", "#dfe4e8", ""), yaziRenk="#fbf7ee", serit=("#1f8a4a", "#fbf7ee")),
+    _tur("market24", "Market: Tescoff Express", "Market", onek="Market_market_24", tabela="TESCOFF EXPRESS", simge="simge_sepet", vurgu="#f6f3ec", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", ""), yaziRenk="#00539f", serit=("#e2231a", "#00539f")),
+    _tur("bio", "Market: BioSparx", "Market", onek="Dukkan_bioszpar", tabela="BIOSPARX", simge="simge_cicek", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D, yaziRenk="#fbf7ee", tenteRenk="#5a8f4a", serit=("#c9d96a", "#5a8f4a")),
     _tur("belediye", "Belediye", "Kamu", onek="Kamu", tabela="TOWN HALL", on="sutunlu", kapi="kapi_sutunlu", cephe="saat_cephe", tepe="alinlik_tas", vurgu="#2c3d70", mimari=("portland", "#ece5d3", "#6f7781")),
     _tur("hastane", "Hastane", "Kamu", onek="Kamu", tabela="HOSPITAL", simge="simge_hac", kapi="kapi_otomatik", cephe="hac_cephe", vurgu="#c8342f", mimari=("modern", "#f0f1f3", "")),
     _tur("itfaiye", "İtfaiye", "Kamu", onek="Kamu", tabela="FIRE STATION", on="kapi_garaj", kapi="kapi_ahsap", vurgu="#c8342f", tepe="bayrak", mimari=("gotik", "#c25e4c", "#6f7781")),
@@ -9625,7 +9826,10 @@ def yerlesim(t):
         ct = T["catiRenk"] or CATI_RENK[b["cati"] % len(CATI_RENK)]
         vr = t.get("vurgu") or T["vurgu"] or VURGU_RENK[karma(tohum, b["renk"], b["cati"], 7) % len(VURGU_RENK)]
         yp = YAPRAK_RENK[yaprak % len(YAPRAK_RENK)]
-        r = dict(D=dv, d=koyu(dv, 0.9), C=ct, c=koyu(ct, 0.86), K=vr, T=TENTE_RENK[t.get("tente", 0) % len(TENTE_RENK)], k=cizgi_rengi(yp))
+        # u268 marka: türün tente / yazı / şerit renkleri (boşsa eskisi gibi)
+        sr = T.get("serit") or []
+        r = dict(D=dv, d=koyu(dv, 0.9), C=ct, c=koyu(ct, 0.86), K=vr, T=T.get("tenteRenk") or TENTE_RENK[t.get("tente", 0) % len(TENTE_RENK)],
+                 k=cizgi_rengi(yp), W=T.get("yaziRenk") or "#fff6dc", S=sr[0] if sr else vr, s=sr[1] if len(sr) > 1 else (sr[0] if sr else vr))
         r.update(yaprak_tonlari(yp))
         r["kis"] = yaprak % len(YAPRAK_RENK) == KIS_RENGI          # önizleme: kışın yaprak döken ağaç çıplak
         return r
@@ -9801,6 +10005,8 @@ def yerlesim(t):
         if metin:
             for x in sira:
                 koy("tabela_bant", x, ky, 0.0, 0, r, grup="Duvar_On")
+                if T.get("serit"):
+                    koy("tabela_serit", x, ky, 0.0, 0, r, grup="Duvar_On")
             W = len(sira) * HUCRE
             sol = 0.75 if T["simge"] else 0.2
             harfler = [harf_adi(ch) for ch in metin]
@@ -9811,6 +10017,9 @@ def yerlesim(t):
                     koy(ha, sira[0], ky, 2.54 - 3.5 * px, 0, r, kay=(x0 + j * 6 * px, -A - 0.13), olcek=px, grup="Duvar_On")
             if T["simge"]:
                 koy(T["simge"], sira[0], ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
+                levha = "levha_" + T["simge"][len("simge_"):]
+                if T["grup"] in ("Dükkân", "Market") and levha in PARCA:        # u268: bayrak tabela, sıranın sağ ucunda
+                    koy(levha, sira[-1], ky, 0.0, 0, r, grup="Duvar_On")
         if T["aks"]:
             j = 0
             for x in sira:
@@ -10296,7 +10505,9 @@ def ornekler():
     o.append(_o("butcher", "kasap", _blok(2, 3, 1, 2, 2, VICTORIAN, 12, 6, CT_BESIK), _th(2, 1, 34), 0))
     o.append(_o("flowers", "cicekci", _blok(1, 2, 1, 2, 2, APARTMAN, 1, 6, P), _th(2, 0, 35), 6))
     o.append(_o("books", "kitapci", _blok(1, 2, 1, 2, 3, VICTORIAN, 13, 6, CT_BASAMAK), _th(2, 1, 36), 8))
-    o.append(_o("pharmacy", "eczane", _blok(1, 3, 1, 2, 2, GEORGIAN, 11, 6, P), _th(3, 1, 37)))
+    o.append(_o("pharmacy", "eczane_hoots", _blok(1, 3, 1, 2, 2, GEORGIAN, 11, 6, P), _th(3, 1, 37)))
+    o.append(_o("supadrug", "eczane_supadrug", _blok(1, 3, 1, 2, 2, APARTMAN, 6, 6, P), _th(3, 1, 75)))
+    o.append(_o("floyds_pharmacy", "eczane_floyds", _blok(1, 2, 1, 2, 3, VICTORIAN, 12, 6, CT_BASAMAK), _th(2, 0, 76)))
     o.append(_o("corner_store_247", "bakkal24", _blok(1, 3, 1, 2, 2, VICTORIAN, 10, 6, CT_KIRMA), _th(3, 1, 38), 6))
     o.append(_o("mini_mart", "minimart", _blok(1, 2, 1, 2, 2, APARTMAN, 4, 6, P), _th(2, 0, 39), 3))
     # ---- marketler
@@ -10657,7 +10868,8 @@ def _ornekler_u106():
 
 # ================================== SAHNE (zemin + birden çok bina) ==================================
 
-SAHNE_RENK = dict(D="#f6f0e2", d="#e3dccb", C="#c8553f", c="#ad4835", K="#3f7d74", T="#c8553f", k=cizgi_rengi(YAPRAK_RENK[0]), kis=False)
+SAHNE_RENK = dict(D="#f6f0e2", d="#e3dccb", C="#c8553f", c="#ad4835", K="#3f7d74", T="#c8553f", k=cizgi_rengi(YAPRAK_RENK[0]), kis=False,
+                  W="#fff6dc", S="#d8342f", s="#2f6b57")
 SAHNE_RENK.update(yaprak_tonlari(YAPRAK_RENK[0]))
 
 

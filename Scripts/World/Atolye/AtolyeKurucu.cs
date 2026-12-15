@@ -63,6 +63,10 @@ namespace KuryeTycoon
             public string icKasa, icArka, zemin;
             public string[] ic;
             public int calisan, kepenk;      // kepenk = 1: dükkân (kepenk, sipariş poşeti, kurye)
+            // u268 marka kimliği (pastel_parcalar.py: _tur): boşsa eski renkler. tenteRenk: tente; yaziRenk: tabela harfleri (@W);
+            // serit: fascianın üstündeki iki şerit (@S, @s; boşsa şerit konmaz)
+            public string tenteRenk, yaziRenk;
+            public string[] serit;
         }
         [Serializable] public class ZeminTurVeri { public string ad, etiket; }
         /// <summary>
@@ -372,7 +376,7 @@ namespace KuryeTycoon
 
         // Y, y, a, m: yaprağın dört tonu (orta, koyu, açık sarımsı, gölge yanı); k: taç dış hattı
         // g (v9): taç içinin derin gölgesi (yaprak sürgünlerinin altındaki dolu kütle)
-        class Renkler { public string D, d, C, c, K, T, Y, y, a, m, k, g; }
+        class Renkler { public string D, d, C, c, K, T, Y, y, a, m, k, g, W, S, s; }      // W: tabela yazısı, S / s: marka şeritleri (u268)
 
         struct Yer
         {
@@ -532,10 +536,15 @@ namespace KuryeTycoon
                 string vr = !Bos(t.vurgu) ? t.vurgu : !Bos(T.vurgu) ? T.vurgu : kt.vurguRenk[Sec(Karma(t.tohum, renk, cati, 7), kt.vurguRenk.Length)];
                 string yp = kt.yaprakRenk[Mod(yaprak, kt.yaprakRenk.Length)];
                 YaprakTonlari(yp, out string acik, out string golge, out string derin);
+                // u268 marka: türün tente / yazı / şerit renkleri (pastel_parcalar.py: renk() ile aynı)
+                bool seritVar = T.serit != null && T.serit.Length > 0;
+                string s0 = seritVar ? T.serit[0] : vr, s1 = seritVar && T.serit.Length > 1 ? T.serit[1] : s0;
                 return new Renkler
                 {
-                    D = dv, d = Koyu(dv, 0.9f), C = ct, c = Koyu(ct, 0.86f), K = vr, T = kt.tenteRenk[Mod(t.tente, kt.tenteRenk.Length)],
+                    D = dv, d = Koyu(dv, 0.9f), C = ct, c = Koyu(ct, 0.86f), K = vr,
+                    T = !Bos(T.tenteRenk) ? T.tenteRenk : kt.tenteRenk[Mod(t.tente, kt.tenteRenk.Length)],
                     Y = yp, y = Koyu(yp, 0.88f), a = acik, m = golge, k = CizgiRengiHex(yp), g = derin,
+                    W = !Bos(T.yaziRenk) ? T.yaziRenk : YaziVarsayilan, S = s0, s = s1,
                 };
             }
 
@@ -836,7 +845,12 @@ namespace KuryeTycoon
                 for (int x = kapiX + 1; s.OnAcik(x, kapiY); x++) sira.Add(x);
                 if (metin.Length > 0)
                 {
-                    foreach (int x in sira) s.Koy("tabela_bant", x, kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                    bool serit = T.serit != null && T.serit.Length > 0;
+                    foreach (int x in sira)
+                    {
+                        s.Koy("tabela_bant", x, kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                        if (serit) s.Koy("tabela_serit", x, kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                    }
                     float W = sira.Count * HUCRE;
                     float sol = !Bos(T.simge) ? 0.75f : 0.2f;
                     int n = metin.Length;
@@ -847,7 +861,14 @@ namespace KuryeTycoon
                         string ha = HarfAdi(metin[j]);
                         if (ha != null) s.Koy(ha, sira[0], kapiY, 2.54f - 3.5f * px, 0, r, 1f, x0 + j * 6 * px, -A - 0.13f, px, "Duvar_On");
                     }
-                    if (!Bos(T.simge)) s.Koy(T.simge, sira[0], kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
+                    if (!Bos(T.simge))
+                    {
+                        s.Koy(T.simge, sira[0], kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
+                        // u268: bayrak tabela (cepheye dik, markanın simgesi iki yüzünde), kapı sırasının sağ ucunda
+                        string levha = T.simge.StartsWith("simge_", StringComparison.Ordinal) ? "levha_" + T.simge.Substring(6) : null;
+                        if (levha != null && (T.grup == "Dükkân" || T.grup == "Market") && parca.ContainsKey(levha))
+                            s.Koy(levha, sira[sira.Count - 1], kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                    }
                 }
                 if (T.aks != null && T.aks.Length > 0)
                 {
@@ -1203,6 +1224,7 @@ namespace KuryeTycoon
         static readonly Renkler SahneRenk = new Renkler
         {
             D = "#f6f0e2", d = "#e3dccb", C = "#c8553f", c = "#ad4835", K = "#3f7d74", T = "#c8553f", Y = "#8fbf7a", y = "#7da86b", a = "#afcd89", m = "#78a47b", k = "#42443d", g = "#5c8263",
+            W = YaziVarsayilan, S = "#d8342f", s = "#2f6b57",
         };
 
         public static float Kademe => Kut != null ? Kut.kademe : 1.2f;
@@ -1341,6 +1363,8 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- mesh
 
+        const string YaziVarsayilan = "#fff6dc";      // tabela harflerinin eski sabit rengi (pastel_parcalar.py: YAZI)
+
         static string Renkli(string ad, Renkler r)
         {
             int i = ad.IndexOf("_@", StringComparison.Ordinal);
@@ -1359,6 +1383,9 @@ namespace KuryeTycoon
                 case "m": hex = r.m ?? r.y; break;
                 case "k": hex = r.k; break;
                 case "g": hex = r.g ?? r.y; break;
+                case "W": hex = r.W ?? YaziVarsayilan; break;
+                case "S": hex = r.S ?? r.K; break;
+                case "s": hex = r.s ?? r.S ?? r.K; break;
                 default: hex = r.K; break;
             }
             return ad.Substring(0, i + 1) + hex.TrimStart('#');
