@@ -366,6 +366,27 @@ namespace KuryeTycoon.EditorTools
             Calistir("ayarlar_sahne.py", null);
         }
 
+        /// <summary>Ayarlar sahnesinin canlı aletleri (HIZLI, ~5–10 dk): sahne kurulur ama tam kare ve vurgu yamaları çizilmez; yalnız
+        /// delikli panodaki asılı aletlerin katmanları ve yamaları (alet_&lt;n&gt;.png, alet_&lt;n&gt;_yok.png), kırmızı alet çantasının
+        /// kapak kareleri (kutu_&lt;k&gt;.png) ve aletler.json yazılır (KURYE_AYARLAR_SADECE=aletler). sahne.png, vurgu yamaları ve
+        /// yerlesim.json değişmez; diskteki sahne.png aynı betikle üretilmiş olmalı. UiAyarlarAletler.cs gösterir (dosyalar yoksa
+        /// aletler sallanmaz, çanta açılmaz). Tam üretim (Ayarlar sahnesini üret) bunları da yazar.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu")]
+        static void AyarlarSahnesiAletler()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "aletler" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısının toon denemesi (Resources/UI/AyarlarToon/; önce "Ayarlar sahnesini üret (toon deneme)" bir kez çalışmış
+        /// olmalı: kademe eşikleri ve tabanın ışık çizimi onun yazdığı dosyalardan).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu (toon deneme)")]
+        static void AyarlarSahnesiAletlerToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "aletler" }, { "KURYE_AYARLAR_STIL", "toon" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
         /// <summary>"Kayıtlı oyunlar" ekranının sahnesi (ana menü ve kurulumla aynı garajın bir köşesi: ahşap panoda üç klips pano =
         /// üç kayıt yuvası): Tools/Blender/kayitlar_sahne.py → Resources/UI/Kayitlar/sahne.png (1920×1080), yuva başına
         /// katman_yuva&lt;N&gt;_ana.png / katman_yuva&lt;N&gt;_ikincil.png (o yuvadaki kaydın şirket rengine boyanır) ve yerlesim.json
