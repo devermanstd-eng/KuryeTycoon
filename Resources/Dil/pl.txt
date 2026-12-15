@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Dziękujemy!
 Pedalı çevir	Zakręć pedałami
 Zili çal	Zadzwoń dzwonkiem
 Montu salla	Rozkołysz kurtkę
+Tekeri çevir	Zakręć kołem
+Tabelayı salla	Rozkołysz szyld
+Çantayı salla	Rozkołysz torbę
+Kepengi yokla	Potrząśnij roletą
 Lambayı aç / kapat	Włącz / wyłącz lampę
 Dizüstünü aç / kapat	Wybudź / uśpij laptopa
 Saati kur	Nakręć zegar

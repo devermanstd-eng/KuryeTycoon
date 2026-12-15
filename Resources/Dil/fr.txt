@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Merci !
 Pedalı çevir	Faire tourner les pédales
 Zili çal	Sonner la sonnette
 Montu salla	Balancer la veste
+Tekeri çevir	Faire tourner la roue
+Tabelayı salla	Balancer l'enseigne
+Çantayı salla	Faire basculer le sac
+Kepengi yokla	Secouer le rideau
 Lambayı aç / kapat	Allumer / éteindre la lampe
 Dizüstünü aç / kapat	Réveiller / mettre en veille le portable
 Saati kur	Remonter l'horloge

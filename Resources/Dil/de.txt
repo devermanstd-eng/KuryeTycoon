@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Vielen Dank!
 Pedalı çevir	Pedale drehen
 Zili çal	Klingeln
 Montu salla	Jacke schwingen
+Tekeri çevir	Rad drehen
+Tabelayı salla	Schild schwingen
+Çantayı salla	Tasche schaukeln
+Kepengi yokla	Am Rolltor rütteln
 Lambayı aç / kapat	Lampe an / aus
 Dizüstünü aç / kapat	Laptop wecken / schlafen
 Saati kur	Uhr aufziehen

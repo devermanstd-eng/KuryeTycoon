@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Grazie!
 Pedalı çevir	Gira i pedali
 Zili çal	Suona il campanello
 Montu salla	Fai oscillare la giacca
+Tekeri çevir	Fai girare la ruota
+Tabelayı salla	Fai oscillare l'insegna
+Çantayı salla	Fai dondolare lo zaino
+Kepengi yokla	Scuoti la saracinesca
 Lambayı aç / kapat	Accendi / spegni la lampada
 Dizüstünü aç / kapat	Riattiva / sospendi il portatile
 Saati kur	Carica l'orologio

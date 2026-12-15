@@ -1352,3 +1352,84 @@
     border-bottom-right-radius: 1px;
     background-color: rgb(222, 216, 200);
 }
+
+/* ---- Garajın tıklanabilir eşyaları (UiAnaMenuEtkilesim.cs): arka teker, zil, mont, çanta, tabela, saat, kepenk.
+   Katmanlar tuvalin içinde (tuval boyunda iç içe kaplar: sallanma / dönme hareket düzleminde), sıcak noktalar tuvalin üstündeki
+   kendi kaplarında (menünün altında: düğmeler önde). Vurgu renkleri soldurmaz: hale nesnenin ARKASINDA, saat / zil ince halka,
+   kepenk alt kenarında ince çizgi. */
+.am-oy-tam {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+.am-oy-katman {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.am-oy-hale {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(255, 236, 206);
+    opacity: 0;
+}
+.am-oy-cizgi { -unity-background-image-tint-color: rgb(255, 244, 214); opacity: 0; }
+.am-oy-yedek {
+    position: absolute;
+    border-width: 1.5px;
+    border-color: rgba(255, 238, 210, 0.7);
+    border-radius: 10px;
+    opacity: 0;
+}
+.am-oy-halka {
+    position: absolute;
+    border-width: 1.5px;
+    border-color: rgba(255, 240, 214, 0.75);
+    border-radius: 50%;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.am-oy-halka.saat { left: -9%; top: -9%; right: -9%; bottom: -9%; border-width: 2px; }
+.am-oy-halka.acik { opacity: 1; }
+.am-oy-kepenk { position: absolute; overflow: hidden; }
+.am-oy-kepenk-ic { position: absolute; }
+.am-oy-kepcizgi {
+    position: absolute;
+    height: 2px;
+    background-color: rgba(255, 240, 214, 0.55);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.am-oy-kepcizgi.acik { opacity: 1; }
+.am-oy-sicakkap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+.am-oy-sicak {
+    position: absolute;
+    align-items: center;
+}
+.anamenu-zemin .am-oy-ipucu {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 4px;
+    padding: 3px 9px 4px 9px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    background-color: rgba(18, 12, 9, 0.88);
+    color: rgb(250, 238, 214);
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.anamenu-zemin .am-oy-sicak.ust > .am-oy-ipucu { opacity: 1; }
