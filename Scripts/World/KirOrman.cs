@@ -222,7 +222,7 @@ namespace KuryeTycoon
             yaprakKart = new Dictionary<long, Kartlar>(); igneKart = new Dictionary<long, Kartlar>();
 
             int seviye = GrafikKalitesi.Seviye;
-            float yogunluk = GrafikKalitesi.UstKalite ? 1.3f : seviye == GrafikKalitesi.Yuksek ? 1f : seviye == GrafikKalitesi.Orta ? 0.75f : 0.5f;
+            float yogunluk = seviye == GrafikKalitesi.Yuksek ? 1f : seviye == GrafikKalitesi.Orta ? 0.75f : 0.5f;
             int W = CityMap.Width, H = CityMap.Height;
             const float Pay = 43f;                          // kır zemini KirPay (44) içinde kal
             float B = CityMap.Banliyo + 1.5f;

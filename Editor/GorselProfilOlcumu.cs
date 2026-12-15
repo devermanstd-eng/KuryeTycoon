@@ -242,6 +242,106 @@ namespace KuryeTycoon.EditorTools
             tip.GetProperty("Zoom", BindingFlags.Instance | BindingFlags.Public)?.SetValue(mc, a.zoom);
         }
 
+        // ---------------------------------------------------------------- u257: darboğaz ölçümü (uzak + orta)
+        // Var olan Performans Ölçümü (Editor/PerformansOlcumu.cs: gölge, SSAO, efektler, çözünürlük, binalar, ağaçlar, orman,
+        // donatı, canlılar, en ağır gruplar tek tek kapatılır) yeni görünüm açıkken gündüz uzak ve orta açıda arka arkaya çalışır.
+        // Raporlar: <proje>/Logs/KuryePerformans_*.txt; yolları <proje>/GorselKontrol/darbogaz_<tarih>.txt'ye yazılır. ~5 dakika.
+
+        const string DarbogazMenu = "Kurye Tycoon/Darboğaz Ölçümü (uzak + orta, oyun açıkken)";
+        static readonly Aci[] DarbogazAcilari = { new Aci("gunduz_uzak", 12.5f, 0.12f), new Aci("gunduz_orta", 12.5f, 0.55f) };
+        static bool dbCalisiyor, dbBasladi;
+        static int dbAci, dbHedefKare;
+        static readonly StringBuilder dbRapor = new StringBuilder();
+
+        [MenuItem(DarbogazMenu, true)]
+        static bool DbGecerli() => EditorApplication.isPlaying && !calisiyor && !dbCalisiyor && !PerformansOlcumu.Calisiyor;
+
+        [MenuItem(DarbogazMenu)]
+        static void DbBaslat()
+        {
+            var clk = GameClock.I;
+            if (clk == null || MapCamera.I == null || CityMap.I == null)
+            {
+                EditorUtility.DisplayDialog("Darboğaz Ölçümü", "Önce oyunu başlat (şehir görünsün), sonra tekrar dene.", "Tamam");
+                return;
+            }
+            eskiDakika = clk.TotalMinutes;
+            eskiBaslangic = clk.StartDay;
+            eskiDuraklama = clk.Paused;
+            eskiYeni = YeniGorunum.Acik;
+            eskiHava = WeatherFx.Enabled;
+            eskiProfil = GrafikKalitesi.Ust;
+            if (!YeniGorunum.Acik) YeniGorunum.Acik = true;
+            GrafikKalitesi.Uygula();
+            WeatherFx.Enabled = false;
+            clk.Paused = true;
+            dbRapor.Clear();
+            dbRapor.AppendLine("Kurye Tycoon · darboğaz ölçümü · " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " · " + DebugReport.CodeVersion);
+            dbRapor.AppendLine($"Profil: {GrafikKalitesi.Ust.ad} · Game {Screen.width}×{Screen.height}");
+            dbAci = 0;
+            dbBasladi = false;
+            dbHedefKare = -1;
+            dbCalisiyor = true;
+            PerformansOlcumu.Sessiz = true;
+            EditorApplication.update += DbAdim;
+            Debug.Log("Kurye Tycoon · darboğaz ölçümü başladı (uzak + orta, ~5 dakika; kamerayı oynatma)");
+        }
+
+        static void DbAdim()
+        {
+            if (!dbCalisiyor) return;
+            if (!EditorApplication.isPlaying) { DbBitir(); return; }
+            try
+            {
+                if (dbHedefKare < 0)
+                {
+                    Ayarla(DarbogazAcilari[dbAci]);
+                    dbHedefKare = Time.frameCount + OturmaKaresi;
+                    dbBasladi = false;
+                    return;
+                }
+                if (!dbBasladi)
+                {
+                    if (Time.frameCount < dbHedefKare) return;
+                    PerformansOlcumu.SonRapor = null;
+                    EditorApplication.ExecuteMenuItem("Kurye Tycoon/Performans Ölçümü (oyun açıkken)");
+                    dbBasladi = true;
+                    return;
+                }
+                if (PerformansOlcumu.Calisiyor) return;
+                dbRapor.AppendLine($"{DarbogazAcilari[dbAci].ad}: {PerformansOlcumu.SonRapor ?? "(rapor yok: ölçüm başlamadı ya da yarıda kaldı, Console'a bak)"}");
+                dbAci++;
+                dbHedefKare = -1;
+                if (dbAci >= DarbogazAcilari.Length) DbBitir();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("Kurye Tycoon · darboğaz ölçümü: " + ex);
+                DbBitir();
+            }
+        }
+
+        static void DbBitir()
+        {
+            dbCalisiyor = false;
+            EditorApplication.update -= DbAdim;
+            PerformansOlcumu.Sessiz = false;
+            WeatherFx.Enabled = eskiHava;
+            if (EditorApplication.isPlaying)
+            {
+                GrafikKalitesi.Ust = eskiProfil;
+                YeniGorunum.Acik = eskiYeni;
+                GrafikKalitesi.Uygula();
+                if (GameClock.I != null) { GameClock.I.RestoreTime(eskiDakika, eskiBaslangic); GameClock.I.Paused = eskiDuraklama; }
+            }
+            string k = Path.Combine(Directory.GetCurrentDirectory(), "GorselKontrol");
+            Directory.CreateDirectory(k);
+            string yol = Path.Combine(k, "darbogaz_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
+            File.WriteAllText(yol, dbRapor.ToString());
+            Debug.Log("Kurye Tycoon · darboğaz ölçümü bitti → " + yol + "\n" + dbRapor);
+            EditorUtility.DisplayDialog("Darboğaz Ölçümü", "Bitti. Raporlar:\n" + dbRapor, "Tamam");
+        }
+
         static void Bitir()
         {
             calisiyor = false;

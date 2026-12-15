@@ -390,7 +390,7 @@ namespace KuryeTycoon
             // güneş ve daha net gölge; akşam güneşi biraz beyaza çekilir (her şey turuncuya boğulmasın). Kapatınca eskisi.
             if (YeniGorunum.Acik)
             {
-                float yg = boyali * 0.85f;
+                float yg = boyali * 0.4f;   // u257: 0,85 → 0,4 (serin ortam ışığı zemini ve duvarları soldurup kontrastı düşürüyordu)
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.56f, 0.60f, 0.78f), yg);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, new Color(0.66f, 0.64f, 0.70f), yg);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.48f, 0.44f, 0.50f), yg);

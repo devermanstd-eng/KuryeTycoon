@@ -114,18 +114,22 @@ namespace KuryeTycoon
         public static readonly UstProfil ProfilTaa = new UstProfil
         {
             ad = "u255_taa", olcekRetina = 1f, olcek = 1f, msaa = 1, kenar = KenarYolu.Taa, kademe = 2,
-            golgeUst = 160f, golgeCarpani = 2.6f, golgeEnAz = 20f, lodBias = 1.25f, ssaoYuksek = true,
+            golgeUst = 140f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
         };
 
-        /// <summary>u255: STP (Unity 6 zamansal ölçekleyici): %77 çözünürlükte çizer, tam çözünürlüğe zamansal olarak tamamlar.</summary>
+        /// <summary>
+        /// u255: STP (Unity 6 zamansal ölçekleyici): %77 çözünürlükte çizer, tam çözünürlüğe zamansal olarak tamamlar.
+        /// u257: varsayılan. Görsel Profil Ölçümü (15.12, M2, Game 2940×1734): TAA'dan hızlı (orta 43,6 / 41,1 FPS) ve daha
+        /// keskin (Laplace varyansı 3 807 / 3 086; eski SMAA 3 961). Ekran kartı darboğazı çözünürlükte değil, üçgende.
+        /// </summary>
         public static readonly UstProfil ProfilStp = new UstProfil
         {
             ad = "u255_stp", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
-            golgeUst = 160f, golgeCarpani = 2.6f, golgeEnAz = 20f, lodBias = 1.25f, ssaoYuksek = true,
+            golgeUst = 140f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
         };
 
-        /// <summary>Geçerli üst kalite profili.</summary>
-        public static UstProfil Ust = ProfilTaa;
+        /// <summary>Geçerli üst kalite profili (u257: STP).</summary>
+        public static UstProfil Ust = ProfilStp;
 
         /// <summary>u255: ana kameranın kenar yumuşatması (üst kalitede profile göre; ötekinde <see cref="KenarYumusatma"/>).</summary>
         public static AntialiasingMode KameraKenarYumusatma =>
@@ -137,7 +141,7 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- diğer sistemlerin okuduğu değerler
 
         /// <summary>Gece aynı anda gerçek ışık alan sokak lambası sayısı.</summary>
-        public static int LambaIsigi => UstKalite ? 128 : Seviye == Yuksek ? 72 : Seviye == Orta ? 32 : 12;
+        public static int LambaIsigi => Seviye == Yuksek ? 72 : Seviye == Orta ? 32 : 12;
 
         /// <summary>Yağmur, kar ve sıçrama yoğunluğu çarpanı.</summary>
         public static float HavaCarpani => Seviye == Yuksek ? 1f : Seviye == Orta ? 0.6f : 0.3f;

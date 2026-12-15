@@ -42,7 +42,7 @@ namespace KuryeTycoon
         [Tooltip("Uzakta (bütün şehir) fırçanın gücü. u255: 0,3 → 0: uzakta fırça ayrıntıyı bulamaç yapıyordu; 0'da fırça geçişi hiç çizilmez")]
         [Range(0f, 1f)] public float uzakBoyaGucu = 0f;
         [Tooltip("Fırçanın başladığı ve tam güce ulaştığı yakınlık (0 uzak, 1 yakın)")]
-        [Range(0f, 1f)] public float boyaBaslangic = 0.3f, boyaTam = 0.85f;
+        [Range(0f, 1f)] public float boyaBaslangic = 0.6f, boyaTam = 0.95f;   // u257: 0,3 / 0,85 → 0,6 / 0,95 (orta uzaklıkta fırça görüntüyü bulandırıyordu)
         [Tooltip("Fırça örnek aralığı, 1080p'de piksel (yakın ve uzak çarpanıyla)")]
         [Range(0.5f, 3f)] public float fircaBoyu = 1.25f;
         [Range(0.3f, 2f)] public float uzakCarpani = 0.5f;
@@ -58,11 +58,11 @@ namespace KuryeTycoon
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
         [Header("Renk")]
-        [Range(0.5f, 1.8f)] public float doygunluk = 1.1f;
+        [Range(0.5f, 1.8f)] public float doygunluk = 1.06f;
         public Color golgeRengi = new Color(0.36f, 0.33f, 0.62f);
-        [Range(0f, 1f)] public float golgeGucu = 0.22f;
+        [Range(0f, 1f)] public float golgeGucu = 0.06f;
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);
-        [Range(0f, 1f)] public float parlakGucu = 0.22f;
+        [Range(0f, 1f)] public float parlakGucu = 0.06f;
 
         [Header("Palet")]
         [Tooltip("Renk tonlarını on renklik uyumlu palete çekme gücü (0 kapalı)")]
@@ -70,21 +70,21 @@ namespace KuryeTycoon
         [Tooltip("Palete çekilen renklerin en düşük doygunluğu")]
         [Range(0f, 1f)] public float paletDoygunluk = 0.35f;
         [Tooltip("Bunun üstündeki doygunluk yumuşakça bastırılır (akşamın turuncusu)")]
-        [Range(0.3f, 1f)] public float doygunlukTavani = 0.68f;
+        [Range(0.3f, 1f)] public float doygunlukTavani = 1f;   // u257: 0,68 → 1 (kapalı): canlı renkleri de bastırıyordu
         [Tooltip("Koyu griyi (asfalt) gece mavisine çekme")]
-        [Range(0f, 1f)] public float yolLacivert = 0.6f;
+        [Range(0f, 1f)] public float yolLacivert = 0.25f;
 
         [Header("Hava perspektifi (u255)")]
         [Tooltip("Uzakta ekranın üst kısmının gök rengine solma gücü")]
-        [Range(0f, 1f)] public float uzakSis = 0.2f;
-        [Range(0f, 1f)] public float yakinSis = 0.06f;
+        [Range(0f, 1f)] public float uzakSis = 0.05f;
+        [Range(0f, 1f)] public float yakinSis = 0f;
         [Tooltip("Gök rengi ortam ışığından alınır; bu çarpanla açılır")]
         [Range(0.5f, 2f)] public float sisParlaklik = 1.3f;
 
         [Header("Kâğıt ve çerçeve")]
         [Tooltip("u255: 0,045 → 0,03; uzakta üçte birine iner (piksel tanesi uzakta gürültü gibi)")]
-        [Range(0f, 0.25f)] public float kagitDokusu = 0.03f;
-        [Range(0f, 1f)] public float vinyet = 0.2f;
+        [Range(0f, 0.25f)] public float kagitDokusu = 0.015f;
+        [Range(0f, 1f)] public float vinyet = 0.12f;
 
         public static bool Etkin
         {

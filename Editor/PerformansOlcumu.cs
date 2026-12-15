@@ -43,6 +43,15 @@ namespace KuryeTycoon.EditorTools
         }
 
         static bool calisiyor;
+
+        /// <summary>u257: başka bir araç (Darboğaz Ölçümü) arka arkaya çalıştırırken bitiş penceresi açılmasın.</summary>
+        public static bool Sessiz;
+
+        /// <summary>u257: ölçüm sürüyor mu (Darboğaz Ölçümü bekler).</summary>
+        public static bool Calisiyor => calisiyor;
+
+        /// <summary>u257: son yazılan raporun yolu.</summary>
+        public static string SonRapor;
         static List<Asama> asamalar;
         static int sira;
         static double asamaBas;
@@ -632,8 +641,9 @@ namespace KuryeTycoon.EditorTools
             Directory.CreateDirectory(klasor);
             string yol = Path.Combine(klasor, "KuryePerformans_" + System.DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt");
             File.WriteAllText(yol, r.ToString());
+            SonRapor = yol;
             Debug.Log("Kurye Tycoon · performans ölçümü bitti → " + yol + "\n" + r);
-            EditorUtility.DisplayDialog("Performans Ölçümü", "Ölçüm bitti. Rapor:\n" + yol, "Tamam");
+            if (!Sessiz) EditorUtility.DisplayDialog("Performans Ölçümü", "Ölçüm bitti. Rapor:\n" + yol, "Tamam");
         }
     }
 }
