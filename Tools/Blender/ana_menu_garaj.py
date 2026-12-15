@@ -2317,8 +2317,8 @@ TOON_VARYANT = {
 # toon'un cizdigi varyantlar (orijinal VARYANT_SIRA + toon'a ozel bulutlu)
 TOON_SIRA = VARYANT_SIRA + ("bulutlu",)
 # gece ailesi ve aksam: sirket rengi katmanlarinin doygunlugu (sahnenin gece paletindeki griye cekilmeyle ayni yonde)
-for _k, _d in (("aksam", 0.72), ("gece", 0.50), ("yagmur_gece", 0.45), ("kar_gece", 0.50)):
-    TOON_VARYANT[_k]['sirket_doy'] = _d
+for _k, _doy in (("aksam", 0.72), ("gece", 0.50), ("yagmur_gece", 0.45), ("kar_gece", 0.50)):
+    TOON_VARYANT[_k]['sirket_doy'] = _doy
 TOON_DURUM = {}      # 'cift': malzeme adi -> (renk malzemesi, isik malzemesi); 'isikli': guc eslemesi; 'esik': (t1, t2); ortak malzemeler
 TOON_PARLAKLIK = (0.2126, 0.7152, 0.0722)
 _TOON_EM_RENK = ("Emission Color", "Emission")
