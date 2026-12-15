@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Köszönjük!
 Pedalı çevir	Tekerd a pedált
 Zili çal	Csengess
 Montu salla	Lengesd meg a dzsekit
+Tekeri çevir	Pörgesd meg a kereket
+Tabelayı salla	Lendítsd meg a táblát
+Çantayı salla	Billentsd meg a táskát
+Kepengi yokla	Zörgesd meg a redőnyt
 Lambayı aç / kapat	Lámpa be / ki
 Dizüstünü aç / kapat	Laptop ébresztése / altatása
 Saati kur	Húzd fel az órát

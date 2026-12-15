@@ -66,3 +66,15 @@
 
 /* sürüm yazısı */
 .anamenu-zemin.am-garaj.am-toon .anamenu-surum { color: rgba(214, 214, 248, 0.70); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+/* garajın tıklanabilir eşyalarının ipucu (UiAnaMenuEtkilesim.cs): düz koyu lacivert kart, lavanta kenar, gölgesiz */
+.anamenu-zemin.am-garaj.am-toon .am-oy-ipucu {
+    border-radius: 6px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(12, 10, 30);
+    background-color: rgb(34, 30, 72);
+    color: rgb(244, 244, 255);
+}
+.anamenu-zemin.am-garaj.am-toon .am-oy-halka { border-color: rgb(255, 236, 160); }
+.anamenu-zemin.am-garaj.am-toon .am-oy-kepcizgi { background-color: rgb(255, 236, 160); }

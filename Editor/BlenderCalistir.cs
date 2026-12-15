@@ -270,6 +270,41 @@ namespace KuryeTycoon.EditorTools
             Calistir("ana_menu_garaj.py", null);
         }
 
+        // ---- Ana menü garajının canlı nesneleri (tıklanınca dönen arka teker, sallanan mont / tabela / çanta; UiAnaMenuEtkilesim.cs)
+        /// <summary>
+        /// Ana menü garajının yalnız canlı nesneleri (~8–15 dk): sahne kurulur ama garaj.png, şirket katmanları ve ışık yamaları
+        /// yeniden render edilmez (diskten okunur); yalnız nesnelerin çevresindeki küçük dikdörtgenler çizilir ve
+        /// Resources/UI/AnaMenu/Canli/ (toon: AnaMenuToon/Canli/) + garaj_yerlesim.json > canli yazılır. Işık varyantlarının
+        /// katmanları diskteki garaj_isik_*.png yamalarından kesilir (render yok). KURYE_GARAJ_SADECE=canli (tek nesne: canli_teker,
+        /// canli_canta, canli_mont, canli_tabela). Önce "Ana menü garajını üret" (ya da toon'u) en az bir kez çalışmış olmalı.
+        /// </summary>
+        static void AnaMenuGarajiCanli(string kodlar, bool toon)
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_SADECE", kodlar } };
+            if (toon) ekOrtam["KURYE_GARAJ_STIL"] = "toon";
+            Calistir("ana_menu_garaj.py", null);
+        }
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesneler (teker, çanta, mont, tabela)")]
+        static void AnaMenuGarajiCanliHepsi() => AnaMenuGarajiCanli("canli", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesneler (teker, çanta, mont, tabela)")]
+        static void AnaMenuGarajiCanliHepsiToon() => AnaMenuGarajiCanli("canli", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Bisikletin arka tekeri")]
+        static void AnaMenuGarajiCanliTeker() => AnaMenuGarajiCanli("canli_teker", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Çanta")]
+        static void AnaMenuGarajiCanliCanta() => AnaMenuGarajiCanli("canli_canta", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Mont")]
+        static void AnaMenuGarajiCanliMont() => AnaMenuGarajiCanli("canli_mont", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Tabela")]
+        static void AnaMenuGarajiCanliTabela() => AnaMenuGarajiCanli("canli_tabela", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Bisikletin arka tekeri")]
+        static void AnaMenuGarajiCanliTekerToon() => AnaMenuGarajiCanli("canli_teker", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Çanta")]
+        static void AnaMenuGarajiCanliCantaToon() => AnaMenuGarajiCanli("canli_canta", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Mont")]
+        static void AnaMenuGarajiCanliMontToon() => AnaMenuGarajiCanli("canli_mont", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Tabela")]
+        static void AnaMenuGarajiCanliTabelaToon() => AnaMenuGarajiCanli("canli_tabela", true);
+
         /// <summary>"Kurye Şirketini Kur" (yeni oyun) ekranının 3D sahnesi: Tools/Blender/kurulum_sahne.py → Resources/UI/Kurulum/sahne.png
         /// (garaj ofisi, 1920×1080), katman_ana.png / katman_ikincil.png (şirket rengine boyanan parçalar) ve yerlesim.json (betik yazar).
         /// UiKurulumSahne.cs bunları gösterir; yoksa eski düz görünüm. Prefab adımı yok.</summary>
