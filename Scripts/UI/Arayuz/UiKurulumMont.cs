@@ -528,10 +528,11 @@ namespace KuryeTycoon
                     continue;
                 }
                 var a = b.el.a;
-                // u256: baskı sallanmaz, yalnız göğüsteki noktasıyla birlikte kayar (dönmez, eğilmez; montun üstünden kaymaz)
-                var p = m.ag.Bukulmus(a.cx, a.cy, dg, dy, out _);
-                var u = new Vector2(a.ux * dg, a.uy * dy);
-                var v = new Vector2(a.vx * dg, a.vy * dy);
+                // u263: baskı kumaşa yapışık: göğsündeki noktayla birlikte kayar VE kumaşla aynı açıyla döner (u256'da yalnız
+                // kayıyordu: mont dönerken yazı kumaşın üstünde yerinden oynuyordu)
+                var p = m.ag.Bukulmus(a.cx, a.cy, dg, dy, out float donme);
+                var u = KeMontAg.Dondur(new Vector2(a.ux * dg, a.uy * dy), donme);
+                var v = KeMontAg.Dondur(new Vector2(a.vx * dg, a.vy * dy), donme);
                 var q = m.dortgen[i];
                 q.cx = p.x / dg; q.cy = p.y / dy;
                 q.ux = u.x / dg; q.uy = u.y / dy;

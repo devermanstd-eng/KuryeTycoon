@@ -52,6 +52,8 @@ namespace KuryeTycoon
         public KsYazi[] yazilar;
         /// <summary>Montun ayrı katmanı (u250; UiKurulumMont.cs > KeMontKatmanKur); eski yerlesim.json'da yok (null ya da boş: eski yol).</summary>
         public KsMontKatman montKatman;
+        /// <summary>Şirket tabelasının sallanan katmanları (u263; UiKurulumTabela.cs); yoksa tabela sabit.</summary>
+        public KsTabelaKatman tabelaKatman;
 
         /// <param name="onek">Görsellerin Resources ön eki: "UI/Kurulum/" (orijinal) ya da "UI/KurulumToon/" (toon render; KurulumSahneGorselleri.Onek).</param>
         public static KurulumSahneYerlesim Yukle(string onek = "UI/Kurulum/")
@@ -290,6 +292,7 @@ namespace KuryeTycoon
             ksTabelaArma.pickingMode = PickingMode.Ignore;
             // ad harf harf (KsTabelaAdYaz): yazarken her harf yerine oturur, silinen kalkar; arma (logo) canlandırılmaz
             ksTabelaAdKap = U.Gecirgen(ksTabela, "ks-tabela-ad-kap");
+            KtKur(yaziKap);   // u263: tabela ana menüdeki gibi sallanır (UiKurulumTabela.cs)
             ksHarfler.Clear();
             ksOlenHarfler.Clear();
             // şirket adı kumaşa basılı (çanta, mont): armaların altında çizilsin diye önce
@@ -716,6 +719,7 @@ namespace KuryeTycoon
         void KsYaz()
         {
             if (!ksAktif || ksTuval == null) return;
+            KtYaz();
             var arma = KsArmaVerisi();
             bool renk = !ksBoyandi || ksSonAna != primary || ksSonIkincil != secondary;
             if (renk)

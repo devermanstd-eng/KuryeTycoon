@@ -395,5 +395,15 @@
     "ikincil": true,
     "kask": true,
     "golge": true
+  },
+  "tabelaKatman": {
+    "x0": 0.26302,
+    "y0": 0.16481,
+    "x1": 0.58281,
+    "y1": 0.38241,
+    "px": 0.42291,
+    "py": 0.20257,
+    "ana": true,
+    "ikincil": true
   }
 }
