@@ -28,7 +28,7 @@ CERCEVE = (62, 67, 89)      # ince çerçeve
 CERCEVE_KOYU = (8, 9, 14)   # mürekkep dış çizgi
 YAZI = (236, 238, 246)
 SOLUK = (162, 168, 194)
-SARI_ZEMIN = (72, 60, 28)
+SARI_ZEMIN = (52, 61, 108)  # u272: açık sarı vurgu zemini → lacivert-çivit (koyu sarı kahverengi duruyordu: kullanıcı geri bildirimi)
 MAVI_ZEMIN = (36, 50, 78)
 PEMBE_ZEMIN = (78, 38, 42)
 YESIL_ZEMIN = (30, 62, 44)
@@ -97,6 +97,32 @@ ELLE = """/* panel yüzünün üst ışık çizgisi ve alt kalınlığı (açık
 .hud-v2.karanlik .logo { border-color: rgb(255, 255, 255); }
 /* haritadaki etiketler: koyu hap, açık yazı (gündüz haritada da okunur) */
 .hud-v2.karanlik .harita-etiket { background-color: rgba(28, 31, 43, 0.92); border-color: rgba(0, 0, 0, 0.55); }
+
+/* u272: seçenek şeridi (araç: bisiklet / scooter …, zorluk, hız) tepsisi çukur; seçili olan şirket renginde (U.Secenekler) */
+.hud-v2.karanlik .secenekler { background-color: rgb(24, 26, 36); border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik .secenek:hover { background-color: rgb(52, 57, 77); }
+/* ince ayraçlar ve yol bağları: çizgi rengi */
+.hud-v2.karanlik .olaylar-ayrac,
+.hud-v2.karanlik .yol-bag { background-color: rgb(62, 67, 89); }
+/* uyarı hapları ve kutuları: koyu kart, kehribar yazı ve kenar (koyu sarı zemin kahverengi duruyordu) */
+.hud-v2.karanlik .hedef-kalan,
+.hud-v2.karanlik .v2d-seri,
+.hud-v2.karanlik .rehber-adim { background-color: rgb(41, 45, 61); color: rgb(255, 200, 96); border-width: 1px; border-color: rgba(255, 196, 80, 0.55); }
+.hud-v2.karanlik .fis-vade.yakin,
+.hud-v2.karanlik .v2d-fatura.acil,
+.hud-v2.karanlik .yz-metin.uyari-renk { background-color: rgb(41, 45, 61); border-color: rgb(236, 168, 44); }
+.hud-v2.karanlik .yz-metin.uyari-renk { color: rgb(255, 200, 96); }
+.hud-v2.karanlik .bilgi-kutusu { background-color: rgb(36, 50, 78); border-color: rgb(8, 9, 14); }
+/* canlı sarı zeminlerin üstündeki yazı koyu kalır */
+.hud-v2.karanlik .dock-oge.aktif .dock-yazi,
+.hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(30, 28, 48); }
+.hud-v2.karanlik .dil-kart.dil-secili,
+.hud-v2.karanlik .dil-kart.dil-secili .dil-ad,
+.hud-v2.karanlik Button.dg.masa-dg.uyari { color: rgb(30, 28, 48); }
+.hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(255, 216, 90); }
+.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 222, 120); }
+/* menü tepsisindeki seçili disk: çivit (açık temada açık sarı) */
+.hud-v2.karanlik .dock-oge.aktif .dock-disk { background-color: rgb(52, 61, 108); }
 """
 
 
@@ -167,6 +193,8 @@ def zemin(rgb, a, ustune=False):
         if L >= 0.90:
             return CUKUR, a
         return CERCEVE, a
+    if L >= 0.62 and s > 0.55:
+        return rgb, a       # canlı vurgu (sarı seçili kart, dolum çubuğu, konfeti): aynen; üstündeki yazı ELLE'de koyu
     if L >= 0.62:
         if t in ("sari", "turuncu"):
             return SARI_ZEMIN, a

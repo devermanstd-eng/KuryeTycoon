@@ -51,7 +51,7 @@
     color: rgb(236, 238, 246);
 }
 
-/* ---------------------------------------------------------------- üretilen kurallar (206 kural; HudV2.uss'ten, karanlik_uret.py) */
+/* ---------------------------------------------------------------- üretilen kurallar (195 kural; HudV2.uss'ten, karanlik_uret.py) */
 
 .hud-v2.karanlik .v2z-golge { background-color: var(--v2-golge-renk, rgba(0, 0, 0, 0.405)); }
 .hud-v2.karanlik .v2z-beyaz { background-color: var(--v2-cizgi-renk, rgba(0, 0, 0, 1)); }
@@ -72,13 +72,11 @@
 .hud-v2.karanlik .v2d-ayrac-ince { background-color: rgb(36, 50, 78); }
 .hud-v2.karanlik .v2d-takvim-gun { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .v2d-hava { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .v2d-seri { background-color: rgb(72, 60, 28); border-color: rgb(62, 67, 89); color: rgb(236, 238, 246); }
+.hud-v2.karanlik .v2d-seri { border-color: rgb(62, 67, 89); color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hiz-oynat,
 .hud-v2.karanlik .hiz-dilim { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hiz-oynat:hover,
 .hud-v2.karanlik .hiz-dilim:hover { background-color: rgb(52, 57, 77); border-bottom-color: rgb(62, 67, 89); }
-.hud-v2.karanlik .hiz-dilim.acik,
-.hud-v2.karanlik .hiz-dilim.acik:hover { background-color: rgb(72, 60, 28); }
 .hud-v2.karanlik .hiz-oynat-yazi { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .v2-mesaj-disk { background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .v2-rozet { border-color: rgb(62, 67, 89); }
@@ -87,14 +85,12 @@
 .hud-v2.karanlik .olaylar .soluk { color: rgb(162, 168, 194); }
 .hud-v2.karanlik .olay-yazi { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .olay-oge.tiklanir:hover { background-color: rgb(52, 57, 77); }
-.hud-v2.karanlik .olaylar-ayrac { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .olaylar-ayrac { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .dock-disk { background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .dock-oge:active .dock-disk { background-color: rgb(24, 26, 36); }
-.hud-v2.karanlik .dock-oge.aktif .dock-disk { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .dock-oge.aktif .dock-disk { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .dock-yazi,
 .hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .dock-oge:hover .dock-yazi,
-.hud-v2.karanlik .dock-oge.aktif .dock-yazi { background-color: rgb(72, 60, 28); }
 .hud-v2.karanlik .dock .rozet { border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .dock .yeni-nokta { border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .arac { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
@@ -106,7 +102,7 @@
 .hud-v2.karanlik .katman-oge:hover { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .katman-not { background-color: rgb(32, 35, 48); border-color: rgb(62, 67, 89); color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hedef-baslik { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .hedef-kalan { color: rgb(236, 238, 246); background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .hedef-kalan { color: rgb(236, 238, 246); background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .hedef-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hedef-sayi { background-color: rgb(24, 26, 36); }
 .hud-v2.karanlik .hedef-cubuk { border-color: rgb(62, 67, 89); background-color: rgb(62, 67, 89); }
@@ -118,11 +114,10 @@
 .hud-v2.karanlik .bildirim-saat { color: rgb(162, 168, 194); }
 .hud-v2.karanlik .bildirim-metin { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .rehber-baslik { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .rehber-adim { color: rgb(255, 178, 92); background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .rehber-adim { color: rgb(255, 178, 92); background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .rehber-metin { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .rehber-kart Button.dg,
-.hud-v2.karanlik .rehber-kart Button.dg:hover { background-color: rgb(72, 60, 28); color: rgb(236, 238, 246); }
-.hud-v2.karanlik .rehber-kart Button.dg:hover { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .rehber-kart Button.dg:hover { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .rehber-kart Button.dg.kucuk-dg,
 .hud-v2.karanlik .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(52, 57, 77); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(52, 57, 77); }
@@ -183,7 +178,7 @@
 .hud-v2.karanlik .masa-kutu { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .fis { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .fis-vade { background-color: rgb(36, 50, 78); }
-.hud-v2.karanlik .fis-vade.yakin { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .fis-vade.yakin { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .fis-vade.gecikti { background-color: rgb(78, 38, 42); }
 .hud-v2.karanlik .fis-vade.tamam { background-color: rgb(30, 62, 44); }
 .hud-v2.karanlik .fis-tutar { color: rgb(236, 238, 246); }
@@ -194,10 +189,8 @@
 .hud-v2.karanlik .yol-durak.acik { border-color: rgb(62, 67, 89); background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .yol-durak.acik .yol-no { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .yol-durak.siradaki { border-color: rgb(62, 67, 89); }
-.hud-v2.karanlik .yol-durak.odendi { background-color: rgb(30, 62, 44); }
-.hud-v2.karanlik .yol-bag { background-color: rgb(72, 60, 28); }
-.hud-v2.karanlik .yol-bag.dolu { background-color: rgb(30, 62, 44); }
-.hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .yol-bag { background-color: rgb(52, 61, 108); }
+.hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik Button.dg.masa-dg.tehlike { background-color: rgb(78, 38, 42); }
 .hud-v2.karanlik .olay-baslik { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .modal-baslik { color: rgb(236, 238, 246); }
@@ -222,7 +215,7 @@
 .hud-v2.karanlik Button.dg.masa-dg,
 .hud-v2.karanlik Button.dg.olay-secim,
 .hud-v2.karanlik Button.dg.modal-dg { border-color: rgb(8, 9, 14); }
-.hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(72, 60, 28); border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik Button.dg.masa-dg.uyari { border-color: rgb(8, 9, 14); }
 .hud-v2.karanlik Button.dg.masa-dg.tehlike { border-color: rgb(8, 9, 14); color: rgb(236, 238, 246); }
 .hud-v2.karanlik .kart,
 .hud-v2.karanlik .satir-kart,
@@ -236,7 +229,7 @@
 .hud-v2.karanlik .satir-kart:hover,
 .hud-v2.karanlik .yz-kutu:hover { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .ayrinti { border-color: rgb(8, 9, 14); }
-.hud-v2.karanlik .bilgi-kutusu { background-color: rgb(72, 60, 28); border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik .bilgi-kutusu { background-color: rgb(52, 61, 108); border-color: rgb(8, 9, 14); }
 .hud-v2.karanlik .modal-kart,
 .hud-v2.karanlik .bina-kart,
 .hud-v2.karanlik .lejant { background-color: rgb(24, 26, 36); }
@@ -244,7 +237,7 @@
 .hud-v2.karanlik .yz-kutu-deger { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .yz-kutu-alt { color: rgb(162, 168, 194); }
 .hud-v2.karanlik .bolum-yazi { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .secenekler { background-color: rgb(72, 60, 28); border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik .secenekler { background-color: rgb(52, 61, 108); border-color: rgb(8, 9, 14); }
 .hud-v2.karanlik .secenek { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .secenek.secili { border-color: rgb(8, 9, 14); }
 .hud-v2.karanlik .onay-kutu { border-color: rgb(8, 9, 14); background-color: rgb(41, 45, 61); }
@@ -259,33 +252,27 @@
 .hud-v2.karanlik .yz-kv-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .yz-kv-deger { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .son-kart { background-color: rgb(41, 45, 61); border-color: rgb(8, 9, 14); }
-.hud-v2.karanlik .yz-metin.uyari-renk { background-color: rgb(72, 60, 28); border-color: rgb(8, 9, 14); color: rgb(236, 238, 246); }
+.hud-v2.karanlik .yz-metin.uyari-renk { background-color: rgb(52, 61, 108); border-color: rgb(8, 9, 14); color: rgb(236, 238, 246); }
 .hud-v2.karanlik .yildiz { border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .kurye-ana .buyuk { color: rgb(236, 238, 246); }
 .hud-v2.karanlik Button.dg:disabled { background-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { border-color: rgb(8, 9, 14); background-color: rgb(24, 26, 36); }
-.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { border-color: rgb(8, 9, 14); background-color: rgb(72, 60, 28); }
-.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .dil-kart { border-color: rgb(8, 9, 14); background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .dil-kart:hover { background-color: rgb(52, 57, 77); }
-.hud-v2.karanlik .dil-kart.dil-secili { background-color: rgb(72, 60, 28); }
 .hud-v2.karanlik .dil-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .ef-damga-alt { -unity-text-outline-color: rgb(236, 238, 246); }
 .hud-v2.karanlik .ef-kutlama { background-color: rgb(24, 26, 36); border-color: rgb(8, 9, 14); }
 .hud-v2.karanlik .ef-kutlama-baslik { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .ef-kutlama-alt { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .ef-k0 { background-color: rgb(72, 60, 28); }
-.hud-v2.karanlik .ef-k1 { background-color: rgb(36, 50, 78); }
-.hud-v2.karanlik .ef-k2 { background-color: rgb(30, 62, 44); }
 .hud-v2.karanlik .ef-k5 { background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .v2d-fatura { border-color: rgb(8, 9, 14); background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .v2d-fatura:hover { background-color: rgb(52, 57, 77); }
-.hud-v2.karanlik .v2d-fatura.acil { background-color: rgb(72, 60, 28); }
+.hud-v2.karanlik .v2d-fatura.acil { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .v2d-fatura.gecikti { background-color: rgb(78, 38, 42); }
 .hud-v2.karanlik .v2d-fatura-ust { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .v2d-fatura-ray { border-color: rgb(8, 9, 14); background-color: rgb(24, 26, 36); }
-.hud-v2.karanlik .v2d-fatura-dolu { background-color: rgb(72, 60, 28); }
-.hud-v2.karanlik .v2d-fatura-dolu.hazir { background-color: rgb(30, 62, 44); }
 .hud-v2.karanlik .v2d-fatura-tutar { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .ucan-yazi { border-color: rgb(8, 9, 14); background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .ucan-yazi-metin { -unity-text-outline-color: rgb(236, 238, 246); }
@@ -298,3 +285,29 @@
 .hud-v2.karanlik .logo { border-color: rgb(255, 255, 255); }
 /* haritadaki etiketler: koyu hap, açık yazı (gündüz haritada da okunur) */
 .hud-v2.karanlik .harita-etiket { background-color: rgba(28, 31, 43, 0.92); border-color: rgba(0, 0, 0, 0.55); }
+
+/* u272: seçenek şeridi (araç: bisiklet / scooter …, zorluk, hız) tepsisi çukur; seçili olan şirket renginde (U.Secenekler) */
+.hud-v2.karanlik .secenekler { background-color: rgb(24, 26, 36); border-color: rgb(8, 9, 14); }
+.hud-v2.karanlik .secenek:hover { background-color: rgb(52, 57, 77); }
+/* ince ayraçlar ve yol bağları: çizgi rengi */
+.hud-v2.karanlik .olaylar-ayrac,
+.hud-v2.karanlik .yol-bag { background-color: rgb(62, 67, 89); }
+/* uyarı hapları ve kutuları: koyu kart, kehribar yazı ve kenar (koyu sarı zemin kahverengi duruyordu) */
+.hud-v2.karanlik .hedef-kalan,
+.hud-v2.karanlik .v2d-seri,
+.hud-v2.karanlik .rehber-adim { background-color: rgb(41, 45, 61); color: rgb(255, 200, 96); border-width: 1px; border-color: rgba(255, 196, 80, 0.55); }
+.hud-v2.karanlik .fis-vade.yakin,
+.hud-v2.karanlik .v2d-fatura.acil,
+.hud-v2.karanlik .yz-metin.uyari-renk { background-color: rgb(41, 45, 61); border-color: rgb(236, 168, 44); }
+.hud-v2.karanlik .yz-metin.uyari-renk { color: rgb(255, 200, 96); }
+.hud-v2.karanlik .bilgi-kutusu { background-color: rgb(36, 50, 78); border-color: rgb(8, 9, 14); }
+/* canlı sarı zeminlerin üstündeki yazı koyu kalır */
+.hud-v2.karanlik .dock-oge.aktif .dock-yazi,
+.hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(30, 28, 48); }
+.hud-v2.karanlik .dil-kart.dil-secili,
+.hud-v2.karanlik .dil-kart.dil-secili .dil-ad,
+.hud-v2.karanlik Button.dg.masa-dg.uyari { color: rgb(30, 28, 48); }
+.hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(255, 216, 90); }
+.hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 222, 120); }
+/* menü tepsisindeki seçili disk: çivit (açık temada açık sarı) */
+.hud-v2.karanlik .dock-oge.aktif .dock-disk { background-color: rgb(52, 61, 108); }
