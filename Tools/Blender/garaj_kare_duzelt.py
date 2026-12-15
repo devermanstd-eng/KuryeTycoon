@@ -32,13 +32,18 @@ import numpy as np
 SURUM = 1
 # Alani farka gore belirlenen kareler: kod -> (esik, yumusatma, genisletme; piksel, 1920 genislikte). Dikdortgenleri genis;
 # toon cizgisinin iki cizim arasindaki oynamasi baska esyalarin (mont, bisiklet, cantanin onundeki arma) ustune binmesin.
-FARK_ALAN = {"lamba": (0.012, 5, 4), "canta": (0.06, 4, 3), "dizustu": (0.04, 4, 3)}
+FARK_ALAN = {"lamba": (0.012, 5, 4), "canta": (0.06, 4, 3), "dizustu": (0.04, 4, 9)}
 # Isik kareleri: sonuk halin karanligi bu kadar guclendirilir (sahnedeki lamba toon'da kisik; sonunce fark belirsizdi). Bir kez
 # uygulanir (yerlesimde kaydin "isikGuc" alani); Blender yeniden cizince kayit yenilenir.
 ISIK_GUC = {"lamba": 1.7}
 # Sirket rengi katmani siluetin kenarina kadar uzatilan canli nesneler: kod -> en cok kac piksel (1920 genislikte). Sahnedeki
 # sabit katman (garaj_katman_ana / _ikincil) da ayni siluetle uzatilir (u256: montun cevresindeki beyaz cizgi).
 RENK_KENAR = {"mont": 8}
+# Isigi kendinden gelen kareler (dizustu ekrani): sahnenin isik yamalari (aksam, gece...) bu isik ACIKKEN cizildi. Isik
+# toplamsaldir (ekranin parlakligi her saatte ayni), oransal degil: sonuk halde yamanin rengi = yama - (sahne - sonuk kare).
+# Oranla (yama / sahne) carpilinca koyu saatlerde ekranin isigi duvarda kaliyordu (u258: aksam / gecede kapali dizustunun
+# arkasinda isikli dikdortgen).
+ISIK_EK = {"dizustu"}   # lamba: havuzu genis, satirdan doldurma orada masayi lekeliyor; eski yol
 
 
 _OKU = None   # ana_menu_garaj.py kendi okuyucu / yazıcısını verir (Blender'da PIL yok)
@@ -222,6 +227,43 @@ def _renk_kenar(katmanlar, sil, S, r):
     return say
 
 
+def _satir_doldur(o, hedef, aday, n=6):
+    """hedef piksellerin oranı aynı satırdaki en yakın sol ve sağ n aday pikselin oranının ortancasından (uzaklığa göre
+    doğrusal). Duvar gibi yatay katmanlı arka planda (pano kenarı, duvarın boyalı alt yarısı) çizgiler kesintisiz sürer; ortanca
+    tek bir aykırı pikselin satır boyu çizgi bırakmasını önler. Satırda aday yoksa dokunmaz."""
+    out = o.copy()
+    h, w = hedef.shape
+    for y in range(h):
+        t = np.nonzero(hedef[y])[0]
+        a = np.nonzero(aday[y])[0]
+        if len(t) == 0 or len(a) == 0:
+            continue
+        i = np.searchsorted(a, t)
+        # her hedef pikselin solundaki ve sagindaki n aday (yoksa eksik)
+        sol_i = i[:, None] - 1 - np.arange(n)[None, :]
+        sag_i = i[:, None] + np.arange(n)[None, :]
+        sol_ok = sol_i >= 0
+        sag_ok = sag_i < len(a)
+        ov = o[y]
+        def ortanca(idx, ok):
+            v = ov[a[np.clip(idx, 0, len(a) - 1)]]           # (k, n, 3)
+            v = np.where(ok[:, :, None], v, np.nan)
+            return np.nanmedian(v, axis=1) if ok.any() else np.zeros((len(t), 3), np.float32)
+        with np.errstate(all="ignore"):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                vs, vr = ortanca(sol_i, sol_ok), ortanca(sag_i, sag_ok)
+        ds = np.where(sol_ok[:, 0], t - a[np.clip(i - 1, 0, len(a) - 1)], 10 ** 6).astype(np.float32)
+        dr = np.where(sag_ok[:, 0], a[np.clip(i, 0, len(a) - 1)] - t, 10 ** 6).astype(np.float32)
+        ws = np.where(sol_ok[:, 0], 1.0 / np.maximum(ds, 1.0), 0.0)[:, None]
+        wr = np.where(sag_ok[:, 0], 1.0 / np.maximum(dr, 1.0), 0.0)[:, None]
+        vs = np.nan_to_num(vs)
+        vr = np.nan_to_num(vr)
+        out[y, t] = (vs * ws + vr * wr) / np.maximum(ws + wr, 1e-6)
+    return out
+
+
 def _yakin(w, s):
     """Eşyanın yakını: ince farklar (çizgiler, gürültü) atılır, gövde ve hemen çevresi (gölgesi) kalır."""
     cekirdek = w > 0.5
@@ -261,16 +303,18 @@ class _Sahne:
     def yol(self, ad):
         return os.path.join(self.d, "Canli", ad + ".png")
 
-    def varyantlar(self, ad, F, x0, y0, degisen, alt=None):
+    def varyantlar(self, ad, F, x0, y0, degisen, alt=None, ek=False, yarat=False):
         """ad_v_<v>.png: renk = F x oran (değişen yerde komşudan), alfa = F alfası x yama alfası. alt (v -> (h, w, 3)): verilirse
         kenar tam örtücü (yukarıdaki açıklama). Döndürür: {v: varyantın rengi (alt verilmişse karışık hali)}."""
         h, w = F.shape[:2]
         Sr3 = self.S[y0:y0 + h, x0:x0 + w]
-        bolge = _genislet(degisen, max(1, int(round(2 * self.s))))
+        # isik kareleri: yamada ekranin kenari ve parlamasi tabandakinden birkac piksel genis / kayik; oran orada guvenilmez, bolge
+        # genis (dizustu karesinin alani da bu yuzden 9 piksel genisletilir, FARK_ALAN)
+        bolge = _genislet(degisen, max(1, int(round((8 if ek else 2) * self.s))))
         out = {}
         for v in self.O:
             yol = self.yol("%s_v_%s" % (ad, v))
-            if not os.path.exists(yol):
+            if not os.path.exists(yol) and not yarat:
                 continue
             o = self.O[v][y0:y0 + h, x0:x0 + w]
             a = self.A[v][y0:y0 + h, x0:x0 + w]
@@ -286,12 +330,23 @@ class _Sahne:
                 ayni_cisim = (np.abs(Fn - Sn).sum(2) < 0.06) & (oran_l > 0.25) & (oran_l < 4.0)
             else:
                 ayni_cisim = np.zeros(F.shape[:2], bool)
-            ic_b = bolge & gec & ~ayni_cisim
+            if ek:
+                # isik toplamsal: sonuk haldeki varyant = yama - (sahne - kare); oran bundan (degismeyen pikselde fark 0)
+                P = Sr3 * o
+                cikar = np.clip(Sr3 - F[:, :, :3], 0.0, None)
+                o_ek = np.clip(P - cikar, 0.0, 1.0) / np.maximum(F[:, :, :3], 1.0 / 255.0)
+                o = np.where((ayni_cisim | ~bolge)[:, :, None] & gec[:, :, None], np.minimum(o_ek, o), o)
+            # isik karelerinde bolgenin hepsi iki yandan (ekranin koyu cercevesi duvarla 'ayni cisim' sanilip tabanin
+            # parlakligini tasiyordu: kapali ekranin yerinde acik renkli bir cerceve kaliyordu)
+            ic_b = bolge & gec & (np.ones_like(ayni_cisim) if ek else ~ayni_cisim)
             o2 = o.copy()
-            if ic_b.any():
+            if ic_b.any() and ek:
+                # isik kendinden gelen kare: acilan yer (kapagin arkasindaki duvar) ayni satirin iki yanindan
+                o2 = _satir_doldur(o, ic_b, gec & ~bolge)
+            elif ic_b.any():
                 o2[ic_b] = _benzer_doldur(o, F[:, :, :3], Sr3, ic_b, gec & ~bolge, self.s)
-            lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
-            o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
+                lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
+                o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
             V = np.zeros((h, w, 4), np.float32)
             renk = np.clip(F[:, :, :3] * o2, 0.0, 1.0)
             if alt is not None and v in alt:
@@ -346,7 +401,7 @@ class _Sahne:
                         G[:, :, 3] = np.clip(maske, 0.0, 1.0) * yeni
                         _yaz(G, yol)
                 degisen = (np.abs(F[:, :, :3] - Sr).max(2) > 0.03) & (yeni > 0.02)
-                self.varyantlar(ad, F, x0, y0, degisen)
+                self.varyantlar(ad, F, x0, y0, degisen, ek=k.get("kod") in ISIK_EK)
                 say += 1
         if guclenen:
             for k in guclenen:
@@ -403,6 +458,31 @@ class _Sahne:
                     k["x0"], k["y0"] = round(nx0 / self.W, 5), round(ny0 / self.H, 5)
                     k["x1"], k["y1"] = round(nx1 / self.W, 5), round(ny1 / self.H, 5)
                     self.yerlesim_yaz()
+        return say
+
+    def kare_varyantlari(self, kodlar, yarat=False):
+        """Yalniz kare varyantlarini yeniden yazar (kare dosyalari zaten duzeltilmisse; alfaya dokunmaz). yarat: eksik varyant
+        dosyalarini da yazar ve yerlesimdeki 'varyantlar' listesini tamamlar (u258: klasikte canta / dizustu varyantsizdi,
+        aksam / gecede gunduz isikli kalıyordu)."""
+        say = 0
+        for k in ((self.j.get("canliKare") or {}).get("kareler") or []):
+            if k.get("kod") not in kodlar:
+                continue
+            x0, y0 = int(round(k["kx0"] * self.W)), int(round(k["ky0"] * self.H))
+            for i in range(1, int(k["kare"]) + 1):
+                ad = "k_%s_%d" % (k["kod"], i)
+                if not os.path.exists(self.yol(ad)):
+                    continue
+                F = _oku(self.yol(ad))
+                h, w = F.shape[:2]
+                Sr = self.S[y0:y0 + h, x0:x0 + w]
+                degisen = (np.abs(F[:, :, :3] - Sr).max(2) > 0.03) & (F[:, :, 3] > 0.02)
+                self.varyantlar(ad, F, x0, y0, degisen, ek=k.get("kod") in ISIK_EK, yarat=yarat)
+                say += 1
+            if yarat:
+                k["varyantlar"] = sorted(v for v in self.O if os.path.exists(self.yol("k_%s_1_v_%s" % (k["kod"], v))))
+        if yarat:
+            self.yerlesim_yaz()
         return say
 
     def yerlesim_yaz(self):

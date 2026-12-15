@@ -558,7 +558,17 @@
         "ky1": 0.66296,
         "ana": true,
         "ikincil": false,
-        "varyantlar": []
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
       },
       {
         "kod": "dizustu",
@@ -577,7 +587,17 @@
         "ky1": 0.51389,
         "ana": false,
         "ikincil": false,
-        "varyantlar": []
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
       }
     ]
   }
