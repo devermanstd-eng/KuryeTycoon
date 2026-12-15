@@ -48,11 +48,10 @@ namespace KuryeTycoon.EditorTools
 
         static Deneme[] Denemeler() => new[]
         {
+            // u259: u254 (10 FPS, bilinen) ve fırçasız (fırça ölçülemeyecek kadar ucuz) çıkarıldı: ölçüm ~3 dakika
             new Deneme { ad = "eski", yeni = false },
-            new Deneme { ad = "u254_ust", yeni = true, profil = GrafikKalitesi.ProfilU254 },
-            new Deneme { ad = "u255_taa", yeni = true, profil = GrafikKalitesi.ProfilTaa },
-            new Deneme { ad = "u255_stp", yeni = true, profil = GrafikKalitesi.ProfilStp },
-            new Deneme { ad = "u255_taa_fircasiz", yeni = true, profil = GrafikKalitesi.ProfilTaa, fircasiz = true },
+            new Deneme { ad = "taa", yeni = true, profil = GrafikKalitesi.ProfilTaa },
+            new Deneme { ad = "stp", yeni = true, profil = GrafikKalitesi.ProfilStp },
         };
 
         enum Evre { Uygula, Otur, Olc }
