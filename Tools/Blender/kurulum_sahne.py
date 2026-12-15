@@ -3918,6 +3918,9 @@ def katman_yaz(sahne, alfa, hedef, pay=3, yaz=True):
 # 'pedallar' yere paralel kalir), 'zil' = gidondaki zil (POZ 'zil', 'zil_kol'). Bisiklet boyanmadigi icin bu yamalarin _ana /
 # _ikincil katmani yazilmaz (eski dosyalar ve .meta'lari silinir: yama_katman_yaz).
 MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u209: mont yalniz hafifce kipirdar)
+# u248: arayuz montu artik kareyle degil, sahne resmini egerek sallar (sonumlu sarkac + etegin gecikmesi: UiKurulumMont.cs);
+# kareler (e_mont_*) yalniz eski surumler icin uretilir. Donme noktasi askinin kancasi: yerlesim.json > etkilesimler > mont > cx, cy.
+MONT_KANCA = (-2.62, -0.09, 1.846)                    # aski_ciz'deki kok_cift("Ks_mont", ...) ile ayni nokta
 # Pedal 'cark' (u237): aynakolun tam turu PEDAL_DURUS esit durusa bolunur (durus 0 = sahne.png, 1..PEDAL_DURUS-1 = kareler).
 # Arayuz aciyi kendi tutar: tiklayinca hiz verir, surtunmeyle yavaslatir, durdugu durusun karesinde BIRAKIR (tabana donmez);
 # sonraki tiklama o acidan devam eder. Durus sayisi arttikca yavas donus daha akici olur (kare sayisi = PEDAL_DURUS - 1).
@@ -4447,6 +4450,10 @@ def etkilesim_kaydi(d, px_x, px_y):
     if d['tur'] == 'saat':
         cu, cv = resimde(SAAT_X, SAAT_YUZ_Y, SAAT_Z)
         e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(SAAT_R / (TW * (SAAT_YUZ_Y - KAM_Y)), 5)
+    elif d['kod'] == 'mont':
+        # askinin kancasi: arayuz montu bu nokta cevresinde dondurur / eger (UiKurulumMont.cs)
+        cu, cv = resimde(*MONT_KANCA)
+        e["cx"], e["cy"] = round(cu, 5), round(cv, 5)
     elif d['kod'] == 'kupa' and 'kupa' in POZ:
         # dik duran fincanin agzi (buhar buradan yukselir): merkez ve yaricap
         ag_ = POZ['kupa']['agiz']

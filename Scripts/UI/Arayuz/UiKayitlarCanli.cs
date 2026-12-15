@@ -70,8 +70,8 @@ namespace KuryeTycoon
     ///  • Çalışma lambası (sağ üst): abajurun ağzındaki sıcak parıltı ve duvardaki ışık havuzu nefes alır, hafifçe titrer; ışık
     ///    konisinin içinde toz zerreleri süzülür (UiToz; kartların ALTINDA: yazının üstüne tane gelmez). Akşam / gece daha belirgin.
     ///  • Anahtarlar (sol): kendiliğinden KIPIRDAMAZ; oyuncu bir takıma tıklayınca o takım bir itişle sallanır (sönümlü sarkaç:
-    ///    ~3 sn'de durulur), yanındakiler de biraz gecikmeyle ve daha az sallanır; küçük metalik bir "tink" çalar (GameSounds
-    ///    Sfx.Para: var olan ses). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
+    ///    ~3 sn'de durulur), yanındakiler de biraz gecikmeyle ve daha az sallanır; anahtar şıkırtısı çalar (u248: KurulumSesleri
+    ///    "anahtar": koddan sentez, ilk itişte birkaç parlak metal vuruş, sonra salınım uçlarında seyrek; eskiden Sfx.Para). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
     ///    birlikte ayrı bir saydam katmandır (anahtar_&lt;n&gt;.png; sahne.png'de anahtar yok, yalnız çıta ve kancalar): kancanın
     ///    çevresinde döner, arkasında boşluk kalmaz, gölge de onunla salınır. (Eski üretimde katman yoksa sahneden kesit.)
     ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra hava akımıyla KIVRILIP kalkar: kâğıt ağ olarak eğilir (eğri, gölgeli;
@@ -336,7 +336,8 @@ namespace KuryeTycoon
                 a.itisHiz = yon * guc * KycAnahtarGenlik * w * Mathf.Pow(KycAnahtarKomsu, uzak);
                 a.itisZamani = simdi + KycAnahtarGecikme * uzak;
             }
-            GameSounds.Play(Sfx.Para);   // küçük metalik "tink" (var olan efekt; Ayarlar > Ses kapalıysa çalmaz)
+            // anahtar şıkırtısı (u248; eskiden Sfx.Para "tink"i alakasızdı). Hafif itişte biraz kısık. Ayarlar > Ses kapalıysa çalmaz.
+            KurulumSesleri.Cal("anahtar", 0.75f + 0.25f * Mathf.InverseLerp(0.85f, 1.15f, guc));
         }
 
         /// <summary>
