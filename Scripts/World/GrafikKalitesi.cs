@@ -364,10 +364,18 @@ namespace KuryeTycoon
                 foreach (var fi in tur.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) fi.SetValue(ayar, fi.GetValue(kaynak));
                 if (ust)
                 {
-                    void Sec(string ad, int deger) { var fi = tur.GetField(ad); if (fi != null && fi.FieldType.IsEnum) fi.SetValue(ayar, System.Enum.ToObject(fi.FieldType, deger)); }
+                    // u265: alanlar iç (internal) olabilir: NonPublic ile ara (eskiden yalnız public arıyordu, Samples hiç değişmemiş olabilir)
+                    const BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                    void Sec(string ad, int deger) { var fi = tur.GetField(ad, bf); if (fi != null && fi.FieldType.IsEnum) fi.SetValue(ayar, System.Enum.ToObject(fi.FieldType, deger)); }
+                    void Say(string ad, float deger) { var fi = tur.GetField(ad, bf); if (fi != null && fi.FieldType == typeof(float)) fi.SetValue(ayar, deger); }
                     Sec("Samples", 0);       // AOSampleOption.High
                     Sec("BlurQuality", 0);   // AOBlurQualityOptions.High
-                    var ds = tur.GetField("Downsample"); if (ds != null && ds.FieldType == typeof(bool)) ds.SetValue(ayar, false);
+                    var ds = tur.GetField("Downsample", bf); if (ds != null && ds.FieldType == typeof(bool)) ds.SetValue(ayar, false);
+                    // u265 (pişmiş gölge): yarıçap 0,09 m → 0,4 m (yalnız çatlak değil saçak altı, köşe, zemin dibi), güç 2,1 → 2,4,
+                    // doğrudan ışığa etkisi 0,22 → 0,35. Son renge katılması Pastel.shader _KuryeAoGuc ile (YeniGorunum).
+                    Say("Radius", 0.4f);
+                    Say("Intensity", 2.4f);
+                    Say("DirectLightingStrength", 0.35f);
                 }
                 alan.SetValue(f, ayar);   // yapı (struct) çıkarsa da yazılsın
                 f.Create();

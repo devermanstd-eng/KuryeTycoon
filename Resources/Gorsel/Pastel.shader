@@ -116,6 +116,12 @@ Shader "KuryeTycoon/Pastel"
     float _KuryeKarikaturDoygunluk;
     float4 _KuryeKarikaturGolge;
 
+    // u265 (deneme, yeni görünüm; global, YeniGorunum yazar, ayarlanmamışsa 0: eskisi gibi):
+    // _KuryeAoGuc: ekran ortam gölgesi (SSAO) yalnız ortam ışığını değil son rengi de koyulaştırır (pişmiş gölge hissi:
+    //   saçak altı, köşe, zemin dibi). _KuryeYipranma: duvar dibinde sıcak kir + duvarda hafif leke (boyalı ve karikatür tarzda).
+    float _KuryeAoGuc;
+    float _KuryeYipranma;
+
     #include "CevreAnimasyon.hlsl"
 
     // u138: birleşik bitki malzemesi (Pastel_Cim/Agac/Yaprak_Kose_): mevsim rengi burada, köşedeki asıl renkten (City3D yazar:
@@ -317,6 +323,16 @@ Shader "KuryeTycoon/Pastel"
                     taban = max(lerp(parlaklik.xxx, taban, (half)max(_KuryeKarikaturDoygunluk, 0.5)), 0.0h);
                 }
 
+                // ---- u265 yıpranma: duvarın dibi (model uzayında yerden ~1,4 m) sıcak kahveye koyulaşır, duvarda geniş leke
+                if (_KuryeYipranma > 0.001 && _Cam < 0.5)
+                {
+                    half dikey = 1.0h - saturate(abs((half)No.y) * 2.0h);
+                    half dip = (1.0h - smoothstep(0.0h, 1.4h, (half)po.y)) * dikey;
+                    half kir = dip * 0.20h + (leke - 0.5h) * 0.12h * dikey;
+                    taban *= 1.0h - kir * (half)_KuryeYipranma;
+                    taban = lerp(taban, taban * half3(0.93h, 0.86h, 0.77h), dip * 0.6h * (half)_KuryeYipranma);
+                }
+
                 // ---- ışık: yumuşak yarım Lambert. Gölge tarafı aydınlığın _GolgeRengi katı (koyulaşmaz, hafif mora kayar)
                 half3 ortam = max(SampleSH(N), 0.0h) * _Ortam;
                 float2 ekranUV = GetNormalizedScreenSpaceUV(i.positionCS);
@@ -355,6 +371,10 @@ Shader "KuryeTycoon/Pastel"
                     golge = max(lerp(gp.xxx, golge, 1.2h), 0.0h);
                 }
                 half3 renk = lerp(golge, aydinlik, isik);
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                    // u265: ortam gölgesi son renge de (yalnız ortam terimine girince güneşli yüzde hiç görünmüyordu)
+                    renk *= lerp(1.0h, (half)ao.indirectAmbientOcclusion, (half)_KuryeAoGuc);
+                #endif
                 if (karikatur && _Cam < 0.5)
                 {
                     // aydınlık yüzün kameraya dönük kenarında ince sıcak ışık bandı (rim): hacim hissi, plastik parlaması değil

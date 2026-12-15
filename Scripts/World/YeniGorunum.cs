@@ -81,6 +81,12 @@ namespace KuryeTycoon
         [Tooltip("Gök rengi ortam ışığından alınır; bu çarpanla açılır")]
         [Range(0.5f, 2f)] public float sisParlaklik = 1.3f;
 
+        [Header("Pişmiş gölge ve yıpranma (u265)")]
+        [Tooltip("Ekran ortam gölgesinin son renge katılma payı (saçak altı, köşe, zemin dibi koyulaşır)")]
+        [Range(0f, 1f)] public float pismisGolge = 0.7f;
+        [Tooltip("Duvar dibinde sıcak kir ve duvarda geniş leke")]
+        [Range(0f, 1f)] public float yipranma = 0.6f;
+
         [Header("Kâğıt ve çerçeve")]
         [Tooltip("u255: 0,045 → 0,03; uzakta üçte birine iner (piksel tanesi uzakta gürültü gibi)")]
         [Range(0f, 0.25f)] public float kagitDokusu = 0.015f;
@@ -106,6 +112,16 @@ namespace KuryeTycoon
         static readonly int DigerId = Shader.PropertyToID("_YgDiger");
         static readonly int PaletId = Shader.PropertyToID("_YgPalet");
         static readonly int SisId = Shader.PropertyToID("_YgSis");
+        static readonly int AoGucId = Shader.PropertyToID("_KuryeAoGuc");
+        static readonly int YipranmaId = Shader.PropertyToID("_KuryeYipranma");
+
+        /// <summary>u265: Pastel gölgelendiricisinin globalleri: açıkken yazılır, kapalıyken 0 (eski görünüm aynı kalsın).</summary>
+        void LateUpdate()
+        {
+            bool acik = Acik && Gorsel3D.Active;
+            Shader.SetGlobalFloat(AoGucId, acik ? pismisGolge : 0f);
+            Shader.SetGlobalFloat(YipranmaId, acik ? yipranma : 0f);
+        }
 
         /// <summary>u255: yakınlık (0 uzak, 1 yakın), fırça / mürekkep / kâğıt bunun üstünden. Karede bir kez hesaplanır.</summary>
         float yakinlik = 1f, boyaSon = 1f;
