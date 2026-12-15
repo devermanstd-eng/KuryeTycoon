@@ -1975,11 +1975,40 @@ def ky_anahtar_katmanlari_yaz(kare, maske, px_x, px_y):
         cik = np.empty((h, w, 4), dtype=np.float32)
         cik[:, :, :3] = r_
         cik[:, :, 3] = a_
+        if KY_TOON:
+            cik = ky_anahtar_toon_golge(cik)   # u246: kademeli golge lekeleri yerine kucuk yumusak golge
         hedef = os.path.join(CIKTI, "anahtar_%d.png" % (k + 1))
         _yaz(cik, hedef)
         log("yazildi", hedef, "%dx%d kaplama %.0f%%" % (w, h, 100.0 * float((a_ > 0.5).mean())))
         n += 1
     return n
+
+
+def ky_anahtar_toon_golge(cik, dx=-2, dy=-3, guc=0.38, r=1):
+    """Toon: anahtar katmanindaki duvar golgesi kademelenince anahtarin arkasinda koseli, sabit duran gri lekeler gibi gorunuyordu.
+    Golge atilir; anahtarin kendi biciminden kucuk, yumusak bir golge (isik sag ustten: sola-asagi kayik) yeniden cizilir.
+    cik: (h, w, 4) float, satirlar alttan yukari (Blender sirasi: asagi = -dy)."""
+    import numpy as np
+    def bul(a, rr):
+        for _ in range(3):
+            k = 2 * rr + 1
+            pp = np.pad(a, ((rr, rr), (rr, rr)), mode='edge')
+            c = np.pad(np.cumsum(np.cumsum(pp, 0), 1), ((1, 0), (1, 0)))
+            a = (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+        return a
+    renk, alfa = cik[:, :, :3], cik[:, :, 3]
+    anahtar = alfa * np.clip((renk.max(axis=2) - 0.012) / 0.03, 0.0, 1.0)   # golge siyah; rengi olan pikseller anahtar
+    g = np.roll(np.roll(anahtar, dy, 0), dx, 1)
+    if dy > 0: g[:dy, :] = 0
+    elif dy < 0: g[dy:, :] = 0
+    if dx > 0: g[:, :dx] = 0
+    elif dx < 0: g[:, dx:] = 0
+    g = bul(g, r) * guc
+    oa = anahtar + g * (1.0 - anahtar)
+    out = np.zeros_like(cik)
+    out[:, :, 3] = oa
+    out[:, :, :3] = renk * (anahtar / np.maximum(oa, 1e-4))[:, :, None]
+    return out
 
 
 # ------------------------------------------------------------------ takvimin aylik resimleri
