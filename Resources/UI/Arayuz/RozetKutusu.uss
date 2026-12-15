@@ -577,3 +577,31 @@
 .rk-odak-dugmeler { flex-direction: row; margin-top: 18px; }
 .rk-odak-dugmeler Button.dg.masa-dg { margin: 0 10px 0 0; }
 .rk-odak-dugmeler Button.dg.masa-dg.rk-odak-al { flex-grow: 1; }
+
+/* ---- Masa dokununca canlanır (UiRozetMasaCanli.cs): telefonun bildirimi ve titreşimi, yuvarlanan kalem, şıngırdayan
+   jetonlar, kahvenin dalgası. Hepsi canlı katmanda (.rk-canli), kutunun ve arayüzün altında. Yer ve boy koddan. */
+.rk-masa-kesit { position: absolute; overflow: hidden; }
+.rk-masa-kesit-ic,
+.rk-masa-kalem,
+.rk-masa-kalem-yama,
+.rk-masa-para-golge { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.rk-masa-para-golge { -unity-background-image-tint-color: rgb(8, 6, 4); opacity: 0; }
+.rk-masa-tik { position: absolute; background-color: rgba(0, 0, 0, 0); }
+.rk-masa-kahve { position: absolute; overflow: hidden; }
+.rk-masa-halka {
+    position: absolute;
+    border-width: 1.5px;
+    border-color: rgb(246, 236, 220);   /* buharın kremi, kahvenin köpüğüne yakın */
+    opacity: 0;
+}
+/* telefonun bildirim kartı: kilit ekranındaki kartların biçimi (render'daki kartlar buzlu cam; bu üstte, biraz daha dolu) */
+.rk-masa-bildirim {
+    background-color: rgba(52, 62, 124, 0.94);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.rk-masa-bildirim-simge {
+    background-color: rgb(250, 248, 244);
+    align-items: center;
+    justify-content: center;
+}

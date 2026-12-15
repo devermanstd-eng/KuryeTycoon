@@ -788,7 +788,9 @@ namespace KuryeTycoon
                 if (kare != null) kare.style.backgroundColor = UITheme.Accent;
             }
 
-            rkCanliIs = kat.schedule.Execute(() => RkCanliKare(buhar, nabiz, kr, kilit, toon)).Every(16);
+            // masanın dokununca canlanan eşyaları: telefon bildirimi, kalem, bozuk paralar, kahvenin dalgası (UiRozetMasaCanli.cs)
+            var masa = RkMasaKur(kat, tablo, gen, yuk, kahve, kilit, toon);
+            rkCanliIs = kat.schedule.Execute(() => { RkCanliKare(buhar, nabiz, kr, kilit, toon); RkMasaKare(masa); }).Every(16);
             rkCanliDurdu = false;
             return kat;
         }
@@ -828,7 +830,12 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ telefonun kilit ekranı ve sahnedeki dörtgenler
 
         /// <summary>Kilit ekranının canlı yazıları (RkKilitKur kurar, RkKilitYaz dakika değişince günceller).</summary>
-        sealed class RkKilitEl { public Label saat, tarih; public int sonDk = -1; }
+        sealed class RkKilitEl
+        {
+            public Label saat, tarih; public int sonDk = -1;
+            /// <summary>Ekranın iç öğesi ve yerel boyu (masa canlılığı: bildirim kartı buraya iner, telefon titrerken yazılar da sarsılır).</summary>
+            public VisualElement ic; public float G, Y;
+        }
 
         /// <summary>Kilit ekranının yerel genişliği (px). İçerik bu boyda dizilir; dörtgene oturtulurken ölçeklenir (yazılar ~0,5 kat).</summary>
         const float RkKilitGen = 300f;
@@ -919,7 +926,7 @@ namespace KuryeTycoon
                 isima.style.unityBackgroundImageTintColor = U.A(renk, a);
             }
 
-            var k = new RkKilitEl();
+            var k = new RkKilitEl { ic = ic, G = G, Y = Y };
             if (RkEkranIci(telefon, RkEkranBul(tablo, "tel_tarih"), gen, yuk, G, Y, out var rt))   // dil:yok
             {
                 k.tarih = U.Yazi(ic, "", "rk-kilit-tarih");
