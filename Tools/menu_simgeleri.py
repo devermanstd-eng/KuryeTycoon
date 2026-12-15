@@ -3,7 +3,7 @@
 Ana menünün (toon garaj) simgeleri (u260): sahnelerin toon çizimi gibi düz renk, tek sert gölge bandı (lavantaya kayık),
 sınırında yarı ton noktaları, ince koyu çizgi; parlama yok. Resources/UI/AnaMenuToon/Simgeler/<ad>.png (128 px; 512'de çizilip küçültülür).
 Yalnız numpy + PIL. Kullanım (repo kökünden):
-  for a in kayit yildiz bayrak ayar cikis takvim para; do python3 Tools/menu_simgeleri.py $a Resources/UI/AnaMenuToon/Simgeler/$a.png; done
+  for a in kayit yildiz kupa ayar kos takvim para; do python3 Tools/menu_simgeleri.py $a Resources/UI/AnaMenuToon/Simgeler/$a.png; done
 Arayüz: UiAnaMenuSutun.cs > AgToonSimge (Icons.Kind -> ad).
 """
 import numpy as np, sys, os
@@ -99,6 +99,31 @@ elif ad=='yildiz':
         pts.append((r*np.cos(a),r*np.sin(a)+0.02))
     parca(poly(pts,0.07),'#e9bf4f')
     parlak(-0.22,-0.30,0.10,0.07)
+elif ad=='kupa':
+    kulp=U(lambda x,y: np.abs(circle(-0.46,-0.30,0.20)(x,y))-0.055, lambda x,y: np.abs(circle(0.46,-0.30,0.20)(x,y))-0.055)
+    parca(kulp,'#e9bf4f',der=0.0,isik=False)
+    tas=U(rbox(0,0.52,0.38,0.10,0.04),rbox(0,0.38,0.22,0.07,0.03),rbox(0,0.20,0.07,0.14,0.02))
+    parca(tas,'#c48f2c')
+    kase=lambda x,y: np.maximum(ell(0,-0.40,0.46,0.48)(x,y), -(y+0.56))
+    parca(kase,'#e9bf4f')
+    pts=[]
+    for i in range(10):
+        a=-np.pi/2+i*np.pi/5; r=0.17 if i%2==0 else 0.075
+        pts.append((r*np.cos(a),r*np.sin(a)-0.24))
+    put(cov(poly(pts,0.01)(X,Y)),hx('#fff3c9'))
+elif ad=='kos':
+    parca(rbox(0,0,0.78,0.78,0.18),'#4f9a63')
+    BEYAZ=hx('#f4efe2')
+    kapi=lambda x,y: np.abs(rbox(0.40,0.02,0.20,0.56,0.03)(x,y))-0.045
+    put(cov(kapi(X,Y)),BEYAZ)
+    w=0.072
+    adam=U(circle(-0.10,-0.46,0.115),
+           seg(-0.16,-0.28,-0.30,0.06,w+0.01),
+           seg(-0.18,-0.22,-0.42,-0.10,w*0.85), seg(-0.42,-0.10,-0.52,-0.28,w*0.85),
+           seg(-0.17,-0.22,0.00,-0.06,w*0.85), seg(0.00,-0.06,0.12,-0.22,w*0.85),
+           seg(-0.30,0.06,-0.08,0.24,w), seg(-0.08,0.24,-0.04,0.54,w),
+           seg(-0.30,0.06,-0.46,0.30,w), seg(-0.46,0.30,-0.66,0.30,w))
+    put(cov(adam(X,Y)),BEYAZ)
 elif ad=='bayrak':
     parca(seg(-0.52,-0.62,-0.52,0.80,0.075),'#8a5a3a',der=0.0)
     w=[]

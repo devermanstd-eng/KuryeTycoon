@@ -207,12 +207,13 @@ namespace KuryeTycoon
         }
 
         /// <summary>u259: toon garajda menünün simgeleri logodaki gibi oyuncak görünümlü renkli resimler
-        /// (Resources/UI/AnaMenuToon/Simgeler/&lt;ad&gt;.png; Tools/menu_simgeleri.py çizer). Resmi yoksa eski simge kalır.</summary>
+        /// (Resources/UI/AnaMenuToon/Simgeler/&lt;ad&gt;.png; Tools/menu_simgeleri.py çizer). Resmi yoksa eski simge kalır.
+        /// u262: Ödül duvarı kupa, Çıkış acil çıkıştaki koşan adam.</summary>
         static bool agToonSimgeler;
         static readonly Dictionary<Icons.Kind, string> AgToonSimgeAd = new Dictionary<Icons.Kind, string>
         {
-            { Icons.Kind.Save, "kayit" }, { Icons.Kind.Star, "yildiz" }, { Icons.Kind.Flag, "bayrak" },   // dil:yok
-            { Icons.Kind.Settings, "ayar" }, { Icons.Kind.Close, "cikis" }, { Icons.Kind.Calendar, "takvim" },   // dil:yok
+            { Icons.Kind.Save, "kayit" }, { Icons.Kind.Star, "yildiz" }, { Icons.Kind.Flag, "kupa" },   // dil:yok
+            { Icons.Kind.Settings, "ayar" }, { Icons.Kind.Close, "kos" }, { Icons.Kind.Calendar, "takvim" },   // dil:yok
             { Icons.Kind.Coins, "para" },   // dil:yok
         };
 
