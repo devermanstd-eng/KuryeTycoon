@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -6,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u262 / u263: Mac / Windows derlemesinden önce proje ayarını oyunun 3D render ayarına (Resources/Gorsel/KuryeURP) bağlar.
+    /// u262–u264: Mac / Windows derlemesinden önce proje ayarını oyunun 3D render ayarına (Resources/Gorsel/KuryeURP) bağlar.
     ///
     /// Sorun (15.12, Mac derlemesi "Made with Unity"den sonra siyah ekranda kaldı): proje ayarları (ProjectSettings, depoda
     /// değil) kalite seviyelerinde hâlâ ilk kurulumun 2D ayarını (Assets/Settings/UniversalRP + Renderer2D) gösteriyordu. Oyun
@@ -22,34 +23,39 @@ namespace KuryeTycoon.EditorTools
     {
         const string PipelineYol = "Assets/KuryeTycoon/Resources/Gorsel/KuryeURP.asset";
 
-        /// <summary>Derlemeden önce çağrılır; dönen işlem derlemeden sonra (finally) çağrılmalı.</summary>
-        public static System.Action Hazirla()
+        const string Etiket = "KuryeDerleme";
+
+        /// <summary>
+        /// Derlemeden önce çağrılır. false: 3D render ayarı derlemeye girmeyecek (derleme yapılmamalı, siyah ekran olur).
+        /// geriAl derlemeden sonra (finally) çağrılmalı.
+        /// </summary>
+        public static bool Hazirla(BuildTarget hedef, out System.Action geriAl)
         {
+            geriAl = () => { };
             var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelineYol);
             if (asset == null)
             {
-                Debug.LogWarning("Kurye Tycoon · derleme: " + PipelineYol + " bulunamadı; proje ayarı değiştirilmedi.");
-                return () => { };
+                Debug.LogError("Kurye Tycoon · derleme: " + PipelineYol + " bulunamadı.");
+                return false;
             }
 
-            // u263: QualitySettings.renderPipeline ataması proje ayarına yazılmıyordu (u262'de iki derlemede de Editor.log:
-            // "1 URP assets included in build - UniversalRP ... Renderer2D"). Kalite seviyeleri artık doğrudan proje ayarı
-            // dosyasına (ProjectSettings/QualitySettings.asset, m_QualitySettings[i].customRenderPipeline) yazılır.
-            int degisen = 0;
+            // 1) Kalite seviyeleri ve varsayılan render ayarı (u262 / u263). u263'te bellekte doğru göründü ama derleme yine
+            //    diskteki 2D ayarı kullandı: proje ayarı nesneleri kirli işaretlenip kaydedilir.
             var qsDosya = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset");
             if (qsDosya != null && qsDosya.Length > 0 && qsDosya[0] != null)
             {
                 var so = new SerializedObject(qsDosya[0]);
                 var seviyeler = so.FindProperty("m_QualitySettings");
+                bool degisti = false;
                 if (seviyeler != null && seviyeler.isArray)
                     for (int i = 0; i < seviyeler.arraySize; i++)
                     {
                         var rp = seviyeler.GetArrayElementAtIndex(i).FindPropertyRelative("customRenderPipeline");
                         if (rp == null || rp.objectReferenceValue == asset) continue;
                         rp.objectReferenceValue = asset;
-                        degisen++;
+                        degisti = true;
                     }
-                if (degisen > 0) so.ApplyModifiedPropertiesWithoutUndo();
+                if (degisti) { so.ApplyModifiedProperties(); EditorUtility.SetDirty(qsDosya[0]); }
             }
             var gsDosya = GraphicsSettings.GetGraphicsSettings();
             if (gsDosya != null)
@@ -59,29 +65,47 @@ namespace KuryeTycoon.EditorTools
                 if (rp != null && rp.objectReferenceValue != asset)
                 {
                     rp.objectReferenceValue = asset;
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                    degisen++;
+                    so.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(gsDosya);
                 }
             }
-            if (degisen > 0) AssetDatabase.SaveAssets();
 
-            // Doğrula: derleme yalnız bunlara bakıyor (URP: kalite seviyeleri + varsayılan render ayarı)
-            int eksik = 0;
-            for (int i = 0; i < QualitySettings.names.Length; i++)
-                if (QualitySettings.GetRenderPipelineAssetAt(i) != asset) eksik++;
-            if (eksik > 0)
-                Debug.LogError($"Kurye Tycoon · derleme: {eksik} kalite seviyesi hâlâ 3D render ayarını göstermiyor; derlenen oyun siyah ekranda " +
-                               "kalabilir. Edit > Project Settings > Quality'de her seviyenin Render Pipeline Asset'ini " + PipelineYol + " yap.");
-            else if (degisen > 0)
-                Debug.Log("Kurye Tycoon · derleme: proje ayarı (bütün kalite seviyeleri ve varsayılan) 3D render ayarına bağlandı: " + PipelineYol +
-                          ". Eskiden 2D ayarı gösteriyordu; derlenen oyun siyah ekranda kalıyordu.");
+            // 2) u264, asıl güvence: URP'nin "etiketle ek render ayarı ekle" ayarı (IncludeAdditionalRPAssets). Derleme,
+            //    proje ayarında ne olursa olsun KuryeDerleme etiketli render ayarlarını da listeye alır. Etiket
+            //    KuryeURP.asset.meta'da (depoda), ayar URP global ayar dosyasında.
+            var etiketler = new System.Collections.Generic.List<string>(AssetDatabase.GetLabels(asset));
+            if (!etiketler.Contains(Etiket)) { etiketler.Add(Etiket); AssetDatabase.SetLabels(asset, etiketler.ToArray()); }
+            var ekle = GraphicsSettings.GetRenderPipelineSettings<IncludeAdditionalRPAssets>();
+            if (ekle != null && (!ekle.includeAssetsByLabel || ekle.labelToInclude != Etiket))
+            {
+                ekle.includeAssetsByLabel = true;
+                ekle.labelToInclude = Etiket;
+                var genel = GraphicsSettings.GetSettingsForRenderPipeline<UniversalRenderPipeline>();
+                if (genel != null) EditorUtility.SetDirty(genel);
+            }
+            AssetDatabase.SaveAssets();
+
+            // 3) Doğrula: URP'nin derlemede kullanacağı listeyi aynı fonksiyonla al (Editor.log'daki "URP assets included in build")
+            var liste = new System.Collections.Generic.List<UniversalRenderPipelineAsset>();
+            hedef.TryGetRenderPipelineAssets(liste);
+            var adlar = new System.Text.StringBuilder();
+            foreach (var a in liste) adlar.Append(a != null ? a.name : "null").Append(", ");
+            if (!liste.Contains(asset))
+            {
+                Debug.LogError("Kurye Tycoon · derleme: 3D render ayarı (KuryeURP) derleme listesine girmedi (liste: " + adlar +
+                               "). Derleme yapılmadı; yapılsaydı oyun siyah ekranda kalırdı. Edit > Project Settings > Quality'de " +
+                               "her seviyenin Render Pipeline Asset'ini " + PipelineYol + " yapıp File > Save Project, sonra tekrar dene.");
+                return false;
+            }
+            Debug.Log("Kurye Tycoon · derleme: derlemeye girecek render ayarları: " + adlar + "KuryeURP var.");
 
             var eskiFiltre = asset.upscalingFilter;
-            asset.upscalingFilter = UpscalingFilterSelection.STP;
-            return () =>
+            asset.upscalingFilter = UpscalingFilterSelection.STP;   // STP kaynakları derlemeye girsin (isStpUsed)
+            geriAl = () =>
             {
                 if (asset != null) asset.upscalingFilter = eskiFiltre;
             };
+            return true;
         }
     }
 }

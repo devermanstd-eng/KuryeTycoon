@@ -39,7 +39,11 @@ namespace KuryeTycoon.EditorTools
             string kok = Path.GetDirectoryName(Application.dataPath);
             string yol = Path.Combine(kok, "Derleme", "Mac", "KuryeTycoon.app");
             // u262: proje ayarı 3D render ayarına bağlı olsun (yoksa derlenen oyun siyah ekranda kalıyordu: DerlemeHazirlik)
-            var geriAl = DerlemeHazirlik.Hazirla();
+            if (!DerlemeHazirlik.Hazirla(BuildTarget.StandaloneOSX, out var geriAl))
+            {
+                EditorUtility.DisplayDialog("Derleme", "3D render ayarı derlemeye girmiyor; derleme yapılmadı (oyun siyah ekranda kalırdı). Ayrıntı Console'da.", "Tamam");
+                return;
+            }
             BuildReport rapor;
             try
             {

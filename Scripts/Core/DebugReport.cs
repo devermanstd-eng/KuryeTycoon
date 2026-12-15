@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-15 u263 (derleme: kalite seviyeleri proje ayarı dosyasına yazılır)";
+        public const string CodeVersion = "2026-12-15 u264 (derleme: KuryeURP etiketle derlemeye alınır, girmezse derleme durur)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
