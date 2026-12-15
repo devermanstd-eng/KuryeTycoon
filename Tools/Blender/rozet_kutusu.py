@@ -6506,6 +6506,19 @@ def _kalem_esle(diziler, sinir):
     return [d[:hh, :ww] for d in diziler], (x0, y1 - hh, x0 + ww, y1)
 
 
+
+def _kalem_iz_sert(iz, np):
+    """u254: kalem_yok'un izi sert: izin tamami (ve 3 piksel disi) tam ortulur, yalniz en dis 2 pikselde yumusar. Yumusak kenarda
+    sahne.png'deki kalemin dis cizgisi yamanin altindan sizip kalem yuvarlaninca hayalet gibi kaliyordu."""
+    m = iz > 0.02
+    for _ in range(3):
+        g = m.copy()
+        g[1:, :] |= m[:-1, :]; g[:-1, :] |= m[1:, :]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        m = g
+    m = m.astype(np.float32)
+    return np.maximum(m, _kutu_bulanik(m, 2, np)).astype(np.float32)
+
+
 def kalem_katmani(S, cam, oda, isiklar):
     """Yalniz kalem kipi (bolum basi): kalem.png, kalem_yok.png, kalem_yer.json. Sahne ve isiklar hazir (sahne.png'nin
     ciziminden hemen once cagrilir: kamera, pozlama, gorunum donusumu ayni)."""
@@ -6659,7 +6672,7 @@ def kalem_katmani(S, cam, oda, isiklar):
     _yaz(cik, os.path.join(CIKTI, "kalem.png"))
     iz = np.maximum(m, np.maximum(1.0 - d_iz, 1.0 - d)).astype(np.float32)   # kalemin ve (eski + yeni) golgesinin izi
     iz = np.clip(_kutu_bulanik(iz, 2, np) * 5.0, 0.0, 1.0)
-    iz = _kutu_bulanik(iz, 1, np)
+    iz = _kalem_iz_sert(iz, np)
     yama = np.empty((h, w, 4), dtype=np.float32)
     yama[:, :, :3] = B
     yama[:, :, 3] = iz

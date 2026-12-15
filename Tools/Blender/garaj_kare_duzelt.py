@@ -30,7 +30,12 @@ import sys
 import numpy as np
 
 SURUM = 1
-ISIK_KODLARI = ("lamba",)   # isik degisimi kareleri (alan farka gore)
+# Alani farka gore belirlenen kareler: kod -> (esik, yumusatma, genisletme; piksel, 1920 genislikte). Dikdortgenleri genis;
+# toon cizgisinin iki cizim arasindaki oynamasi baska esyalarin (mont, bisiklet, cantanin onundeki arma) ustune binmesin.
+FARK_ALAN = {"lamba": (0.012, 5, 4), "canta": (0.06, 4, 3), "dizustu": (0.04, 4, 3)}
+# Isik kareleri: sonuk halin karanligi bu kadar guclendirilir (sahnedeki lamba toon'da kisik; sonunce fark belirsizdi). Bir kez
+# uygulanir (yerlesimde kaydin "isikGuc" alani); Blender yeniden cizince kayit yenilenir.
+ISIK_GUC = {"lamba": 1.7}
 
 
 _OKU = None   # ana_menu_garaj.py kendi okuyucu / yazıcısını verir (Blender'da PIL yok)
@@ -143,6 +148,34 @@ def _doldur(o, bolge, gecerli):
     return out
 
 
+def _benzer_doldur(o, F, S, hedef, aday, s):
+    """Cismi degisen piksellerin orani: yakindaki degismeyen ve rengi (sahnede) bu pikselin yeni rengine benzeyen piksellerin
+    oraninin agirlikli ortalamasi (acilan duvar duvardan, kapagin ici cantanin govdesinden; renk ve uzaklik agirligi)."""
+    ys, xs = np.nonzero(hedef)
+    cand = _genislet(hedef, max(4, int(round(40 * s)))) & aday
+    cy, cx = np.nonzero(cand)
+    if len(cy) == 0:
+        return np.ones((len(ys), 3), np.float32)
+    if len(cy) > 6000:
+        sec = np.random.RandomState(7).choice(len(cy), 6000, replace=False)
+        cy, cx = cy[sec], cx[sec]
+    cS, cO = S[cy, cx], o[cy, cx]
+    sd = (30.0 * s) ** 2
+    sc = 0.10 ** 2
+    out = np.empty((len(ys), 3), np.float32)
+    med = np.median(cO, axis=0)
+    for i in range(0, len(ys), 1500):
+        py, px = ys[i:i + 1500], xs[i:i + 1500]
+        pf = F[py, px]
+        d2 = (py[:, None] - cy[None, :]) ** 2 + (px[:, None] - cx[None, :]) ** 2
+        c2 = ((pf[:, None, :] - cS[None, :, :]) ** 2).sum(2)
+        w = np.exp(-d2 / sd - c2 / sc).astype(np.float32)
+        ws = w.sum(1)
+        r = (w @ cO) / np.maximum(ws, 1e-6)[:, None]
+        out[i:i + 1500] = np.where((ws > 1e-3)[:, None], r, med)
+    return out
+
+
 def _yakin(w, s):
     """Eşyanın yakını: ince farklar (çizgiler, gürültü) atılır, gövde ve hemen çevresi (gölgesi) kalır."""
     cekirdek = w > 0.5
@@ -186,6 +219,7 @@ class _Sahne:
         """ad_v_<v>.png: renk = F x oran (değişen yerde komşudan), alfa = F alfası x yama alfası. alt (v -> (h, w, 3)): verilirse
         kenar tam örtücü (yukarıdaki açıklama). Döndürür: {v: varyantın rengi (alt verilmişse karışık hali)}."""
         h, w = F.shape[:2]
+        Sr3 = self.S[y0:y0 + h, x0:x0 + w]
         bolge = _genislet(degisen, max(1, int(round(2 * self.s))))
         out = {}
         for v in self.O:
@@ -195,11 +229,23 @@ class _Sahne:
             o = self.O[v][y0:y0 + h, x0:x0 + w]
             a = self.A[v][y0:y0 + h, x0:x0 + w]
             gec = a > 0.02
-            o2 = _doldur(o, bolge & gec, gec)
-            # yeri değişen parçada (açılan kapak) komşudan gelen oranın rengi yarıya iner: arkadaki duvarın / masanın renkli
-            # ışığı parçaya olduğundan doygun (mavi) vurmasın; parlaklığı kalır
+            # yeri degisen parca (acilan kapak, kapanan dizustu, sonen lambanin havuzu): orani cevresindeki degismeyen
+            # seridin ortancasi (tek deger; komsu tek bir duvarin / cekmecenin renkli isigi parcaya vurmasin)
+            # yalniz isigi degisen (cismi ayni kalan) pikselde sahnenin kendi orani dogrudur: rengin tonu ayni, yalniz parlakligi
+            # degismis (dizustu ekraninin panoya vuran isigi, lambanin havuzu). Cismi degisenler (kapak, ekran) cevreden.
+            if alt is None:
+                Fn = F[:, :, :3] / np.maximum(F[:, :, :3].sum(2, keepdims=True), 1e-3)
+                Sn = Sr3 / np.maximum(Sr3.sum(2, keepdims=True), 1e-3)
+                oran_l = (F[:, :, :3].sum(2) + 0.02) / (Sr3.sum(2) + 0.02)
+                ayni_cisim = (np.abs(Fn - Sn).sum(2) < 0.06) & (oran_l > 0.25) & (oran_l < 4.0)
+            else:
+                ayni_cisim = np.zeros(F.shape[:2], bool)
+            ic_b = bolge & gec & ~ayni_cisim
+            o2 = o.copy()
+            if ic_b.any():
+                o2[ic_b] = _benzer_doldur(o, F[:, :, :3], Sr3, ic_b, gec & ~bolge, self.s)
             lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
-            o2 = np.where((bolge & gec)[:, :, None], lum + 0.5 * (o2 - lum), o2)
+            o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
             V = np.zeros((h, w, 4), np.float32)
             renk = np.clip(F[:, :, :3] * o2, 0.0, 1.0)
             if alt is not None and v in alt:
@@ -215,6 +261,7 @@ class _Sahne:
 
     def kareler(self, kodlar=None):
         say = 0
+        guclenen = []
         for k in ((self.j.get("canliKare") or {}).get("kareler") or []):
             if kodlar is not None and k.get("kod") not in kodlar:
                 continue
@@ -227,12 +274,15 @@ class _Sahne:
                 h, w = F.shape[:2]
                 Sr = self.S[y0:y0 + h, x0:x0 + w]
                 w_eski = F[:, :, 3].copy()
-                if k.get("kod") in ISIK_KODLARI:
-                    # isik degisimi (lamba): yalniz farkin yumusatilmisi belirgin olan yer (abajur ve isik havuzu); dikdortgen
-                    # genis oldugu icin toon cizgisinin gurultusu baska esyalarin (mont, bisiklet) ustune binmesin
+                if k.get("kod") in FARK_ALAN:
+                    esik, yr, gr = FARK_ALAN[k["kod"]]
                     fark = np.abs(F[:, :, :3] - Sr).max(2) * (w_eski > 0.004)
-                    m = _gauss(fark, max(2, int(round(5 * self.s)))) > 0.012
-                    m = _genislet(m, max(2, int(round(4 * self.s))))
+                    m = _gauss(fark, max(2, int(round(yr * self.s)))) > esik
+                    m = _genislet(m, max(2, int(round(gr * self.s))))
+                    g = ISIK_GUC.get(k["kod"], 1.0)
+                    if g != 1.0 and not k.get("isikGuc"):
+                        F[:, :, :3] = np.where(m[:, :, None], np.clip(Sr - g * (Sr - F[:, :, :3]), 0.0, 1.0), F[:, :, :3])
+                        guclenen.append(k)
                 else:
                     yakin = _yakin(w_eski, self.s)
                     m = (w_eski > 0.12) & yakin
@@ -252,7 +302,16 @@ class _Sahne:
                 degisen = (np.abs(F[:, :, :3] - Sr).max(2) > 0.03) & (yeni > 0.02)
                 self.varyantlar(ad, F, x0, y0, degisen)
                 say += 1
+        if guclenen:
+            for k in guclenen:
+                k["isikGuc"] = ISIK_GUC.get(k["kod"], 1.0)
+            self.yerlesim_yaz()
         return say
+
+    def yerlesim_yaz(self):
+        with open(os.path.join(self.d, "garaj_yerlesim.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(self.j, fh, indent=2)
+            fh.write("\n")
 
     def canli(self, kodlar=None):
         c = self.j.get("canli") or {}
@@ -307,10 +366,7 @@ class _Sahne:
             say += 1
         if degisti:
             c["duzeltSurum"] = SURUM
-            yol = os.path.join(self.d, "garaj_yerlesim.json")
-            with open(yol, "w", encoding="utf-8", newline="\n") as fh:
-                json.dump(self.j, fh, indent=2)
-                fh.write("\n")
+            self.yerlesim_yaz()
         return say
 
 

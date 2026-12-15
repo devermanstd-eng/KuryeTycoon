@@ -233,6 +233,16 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>u254: anahtar türü eşyanın (lamba, dizüstü, çanta) ne kadar "çevrildiği": 0 ilk hali (lamba yanık, dizüstü açık),
+        /// 1 öbür hali (lamba sönük, dizüstü kapalı). Eşya yoksa 0. Parıltılar ve telefon bildirimi buna bakar.</summary>
+        float AmkKonum(string kod)
+        {
+            foreach (var d in amkListe)
+                if (d.k.kod == kod && d.k.tur == "anahtar" && d.kareler.Count > 0)   // dil:yok
+                    return Mathf.Clamp01(d.konum / d.kareler.Count);
+            return 0f;
+        }
+
         static void AmkGoster(AmkDurum d, int i)
         {
             if (d.gosterilen == i) return;

@@ -734,7 +734,11 @@ namespace KuryeTycoon
         void AmdTelefonYaz(float simdi)
         {
             if (amdTelEl == null) return;
-            if (AnaMenuDetay.BildirimIste || (simdi >= amdTelSonraki && simdi - amdTelBas > AmdTelSure))
+            // u254: dizüstü kapalıyken (iş kapandı) yeni sipariş bildirimi gelmez; kapanırken gelmekte olan hemen söner
+            bool dizustuKapali = AmkKonum("dizustu") > 0.01f;   // dil:yok
+            if (dizustuKapali && simdi - amdTelBas < AmdTelSure) amdTelBas = simdi - AmdTelSure;
+            if (dizustuKapali) amdTelSonraki = Mathf.Max(amdTelSonraki, simdi + 3f);
+            if (!dizustuKapali && (AnaMenuDetay.BildirimIste || (simdi >= amdTelSonraki && simdi - amdTelBas > AmdTelSure)))
             {
                 AnaMenuDetay.BildirimIste = false;
                 amdTelBas = simdi;

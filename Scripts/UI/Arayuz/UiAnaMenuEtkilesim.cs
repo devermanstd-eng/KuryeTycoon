@@ -314,6 +314,8 @@ namespace KuryeTycoon
         float amoKepBas = -10f, amoKepGuc, amoKepSonraki, amoKepU0, amoKepV0, amoKepU1, amoKepV1;
         bool amoKepUst;
 
+        static readonly bool AmoCizgiAcik = false;   // u254: toon vurgu çizgisi kapalı
+
         static string AmoIpucu(string kod) => kod switch
         {
             "pedal" => Dil.L("Pedalı çevir"),
@@ -457,8 +459,9 @@ namespace KuryeTycoon
                     }
                 }
                 p.zNesne = AmoZincirKur(p.kok);
-                // vurgu (toon): nesnenin arkasında, biraz büyütülmüş açık renkli silueti (sert kenarlı çizgi)
-                if (amoToon)
+                // vurgu (toon): nesnenin arkasında, biraz büyütülmüş açık renkli silueti (sert kenarlı çizgi). u254: kapalı
+                // (Erman: montun çevresindeki açık çizgi istenmedi); üstüne gelince yalnız imleç ve ipucu
+                if (amoToon && AmoCizgiAcik)
                 {
                     p.cizgi = U.Gecirgen(p.zNesne.Ic, "am-oy-katman", "am-oy-cizgi");
                     p.cizgi.style.backgroundImage = new StyleBackground(nesneDoku);
