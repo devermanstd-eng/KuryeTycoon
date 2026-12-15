@@ -38,7 +38,7 @@ namespace KuryeTycoon
         }
 
         [Header("Fırça (Kuwahara)")]
-        [Range(0f, 1f)] public float boyaGucu = 1f;
+        [Range(0f, 1f)] public float boyaGucu = 0.65f;   // u259: 1 → 0,65 (yakın çekim yumuşak ve soluk kalıyordu)
         [Tooltip("Uzakta (bütün şehir) fırçanın gücü. u255: 0,3 → 0: uzakta fırça ayrıntıyı bulamaç yapıyordu; 0'da fırça geçişi hiç çizilmez")]
         [Range(0f, 1f)] public float uzakBoyaGucu = 0f;
         [Tooltip("Fırçanın başladığı ve tam güce ulaştığı yakınlık (0 uzak, 1 yakın)")]

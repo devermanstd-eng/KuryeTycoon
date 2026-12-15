@@ -31,8 +31,10 @@ namespace KuryeTycoon
         /// u258 (deneme, yeni görünüm): ağaç ve çalı daha erken en uzak görünüme (LOD2) geçer: 0,025 → 0,045. Darboğaz ölçümü
         /// (15.12, M2, orta açı): ekrandaki 3 524 şehir ağacı karenin yarısıydı (20,8 → 10,0 ms gizliyken; 4,6 M üçgen, 4 600 çizim).
         /// Orta açıda ekranın alt yarısındaki (yakın) ağaçlar yaprak kartlı kalır, üst yarısı LOD2'ye geçer.
+        /// u259: 0,045 → 0,08: u258'de orta açı yalnız 43,6 → 47,1 FPS'e çıktı. Orta açıdaki ağaçların çoğu avlularda, binaların
+        /// arkasında (gizleme / occlusion yok, yine çiziliyor); görünenler meydanda, kameraya yakın.
         /// </summary>
-        static float UzakGecisDeger => GrafikKalitesi.UstKalite ? 0.045f : UzakGecis;
+        static float UzakGecisDeger => GrafikKalitesi.UstKalite ? 0.08f : UzakGecis;
         // u72: bina bu ekran payının altında basit modelle (AtolyeKurucu.UzakBinaVeri) çizilir. Tam şehirde ekran 75–90 milyon
         // üçgendi; uzaktaki binanın "hafif" modeli bile binlerce üçgen. Yükseltmek ayrıntıyı uzağa taşır, FPS düşer.
         public const float UzakBinaGecis = 0.05f;   // u74: 0,03 → 0,05 (Yüksek'te 5 bin bina hâlâ "hafif" modeldeydi, karede 450 bin çizim)
@@ -781,7 +783,16 @@ namespace KuryeTycoon
                 {
                     uzakMesh.name = ad + "_Uzak";
                     var l2 = Parca(kokGo.transform, "LOD2", uzakMesh, AtolyeKurucu.Malzemeler(uzakAdlar));
-                    grup.SetLODs(new[] { new LOD(LodGecis, new Renderer[] { l0 }), new LOD(UzakGecisDeger, new Renderer[] { l1 }), new LOD(0.0005f, new Renderer[] { l2 }) });
+                    // u259 (deneme, yeni görünüm): ağacın gölgesini en uzak modelden yapılmış gölge modeli düşürür (binalardaki gibi,
+                    // City3D.GolgeAyarla öteki parçaların gölgesini kapatır). Yaprak kartları gölge kademelerinde alfa testiyle
+                    // yeniden çiziliyordu; Apple ekran kartında alfa testi gizli yüzey elemeyi de bozuyor.
+                    MeshRenderer agacGolge = null;
+                    if (GrafikKalitesi.UstKalite && uzakAdlar != null)
+                    {
+                        var opak = uzakAdlar.FindAll(a => !a.Contains("Kart"));
+                        if (opak.Count > 0) agacGolge = GolgeEkle(kokGo.transform, uzakMesh, opak);
+                    }
+                    grup.SetLODs(new[] { new LOD(LodGecis, Ile(agacGolge, l0)), new LOD(UzakGecisDeger, Ile(agacGolge, l1)), new LOD(0.0005f, new Renderer[] { l2 }) });
                 }
                 else if (uzakBina != null)
                 {
