@@ -36,6 +36,9 @@ FARK_ALAN = {"lamba": (0.012, 5, 4), "canta": (0.06, 4, 3), "dizustu": (0.04, 4,
 # Isik kareleri: sonuk halin karanligi bu kadar guclendirilir (sahnedeki lamba toon'da kisik; sonunce fark belirsizdi). Bir kez
 # uygulanir (yerlesimde kaydin "isikGuc" alani); Blender yeniden cizince kayit yenilenir.
 ISIK_GUC = {"lamba": 1.7}
+# Sirket rengi katmani siluetin kenarina kadar uzatilan canli nesneler: kod -> en cok kac piksel (1920 genislikte). Sahnedeki
+# sabit katman (garaj_katman_ana / _ikincil) da ayni siluetle uzatilir (u256: montun cevresindeki beyaz cizgi).
+RENK_KENAR = {"mont": 8}
 
 
 _OKU = None   # ana_menu_garaj.py kendi okuyucu / yazıcısını verir (Blender'da PIL yok)
@@ -176,6 +179,49 @@ def _benzer_doldur(o, F, S, hedef, aday, s):
     return out
 
 
+def _renk_kenar(katmanlar, sil, S, r):
+    """u256: şirket rengi katmanları (ana / ikincil, aynı boyda (h, w, 4)) montun siluetinin kenarına kadar uzatılır. Önceden
+    siluetin dış 1-5 pikseli boyanmıyordu: sahnedeki beyaz mont orada kalıyor, montun çevresinde beyaz bir çizgi oluyordu.
+    Boyanmayan siluet pikseli en yakın boyalı komşunun katmanını alır (r adım, 8 komşu); gölgesi (toon'un koyu kenar çizgisi)
+    kalsın diye renk, sahnede bu pikselin parlaklığının komşununkine oranıyla çarpılır (0,6–1; klasikte kenarın yarı saydam duvar karışımı fazla karartmasın). Döndürür: boyanan piksel sayısı."""
+    h, w = sil.shape
+    lum = (S[:, :, :3] * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2)
+    boyali = np.zeros((h, w), bool)
+    for G in katmanlar:
+        boyali |= G[:, :, 3] > 0.04
+    hedef = sil & ~boyali
+    if not hedef.any() or not boyali.any():
+        return 0
+    kaynak_l = np.where(boyali, lum, 0.0).astype(np.float32)
+    say = 0
+    komsu = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+    for _ in range(r):
+        if not hedef.any():
+            break
+        yeni = np.zeros((h, w), bool)
+        for dy, dx in komsu:
+            ys0, ys1 = max(0, dy), min(h, h + dy)
+            xs0, xs1 = max(0, dx), min(w, w + dx)
+            al = hedef[ys0:ys1, xs0:xs1] & ~yeni[ys0:ys1, xs0:xs1] & boyali[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
+            if not al.any():
+                continue
+            yy, xx = np.nonzero(al)
+            ty, tx = yy + ys0, xx + xs0
+            sy, sx = ty - dy, tx - dx
+            oran = np.clip(lum[ty, tx] / np.maximum(kaynak_l[sy, sx], 1e-3), 0.6, 1.0)
+            for G in katmanlar:
+                G[ty, tx, :3] = G[sy, sx, :3] * oran[:, None]
+                G[ty, tx, 3] = G[sy, sx, 3]
+            kaynak_l[ty, tx] = kaynak_l[sy, sx]
+            yeni[ty, tx] = True
+        if not yeni.any():
+            break
+        boyali |= yeni
+        hedef &= ~yeni
+        say += int(yeni.sum())
+    return say
+
+
 def _yakin(w, s):
     """Eşyanın yakını: ince farklar (çizgiler, gürültü) atılır, gövde ve hemen çevresi (gölgesi) kalır."""
     cekirdek = w > 0.5
@@ -308,6 +354,57 @@ class _Sahne:
             self.yerlesim_yaz()
         return say
 
+    def statik_kenar(self):
+        """u256: sahnedeki sabit şirket rengi katmanları (garaj_katman_*.png) RENK_KENAR nesnelerinin siluetinin kenarına kadar
+        uzatılır; gerekirse katmanın kırpma dikdörtgeni büyütülür (yerleşimde x0..y1). Tekrar çalışınca bir şey değişmez."""
+        kats = [k for k in (self.j.get("katmanlar") or []) if os.path.exists(os.path.join(self.d, "garaj_katman_%s.png" % k["kod"]))]
+        if not kats:
+            return 0
+        say = 0
+        for n in (self.j.get("canli") or {}).get("nesneler") or []:
+            kod = n.get("kod")
+            if kod not in RENK_KENAR or not os.path.exists(self.yol(kod)):
+                continue
+            N = _oku(self.yol(kod))
+            h, w = N.shape[:2]
+            x0, y0 = int(round(n["x0"] * self.W)), int(round(n["y0"] * self.H))
+            sil = N[:, :, 3] > 0.004
+            if os.path.exists(self.yol(kod + "_on")):
+                sil |= _oku(self.yol(kod + "_on"))[:, :, 3] > 0.004
+            ys, xs = np.nonzero(sil)
+            if len(ys) == 0:
+                continue
+            bx0, by0, bx1, by1 = x0 + xs.min(), y0 + ys.min(), x0 + xs.max() + 1, y0 + ys.max() + 1
+            tam = []
+            for k in kats:
+                yol = os.path.join(self.d, "garaj_katman_%s.png" % k["kod"])
+                G = _oku(yol)
+                kx0, ky0 = int(round(k["x0"] * self.W)), int(round(k["y0"] * self.H))
+                gh, gw = G.shape[:2]
+                T = np.zeros((self.H, self.W, 4), np.float32)
+                T[ky0:ky0 + gh, kx0:kx0 + gw] = G[:min(gh, self.H - ky0), :min(gw, self.W - kx0)]
+                tam.append((k, yol, T, (kx0, ky0, kx0 + gw, ky0 + gh)))
+            Sb = self.S[y0:y0 + h, x0:x0 + w]
+            parca = [T[y0:y0 + h, x0:x0 + w].copy() for _, _, T, _ in tam]
+            ek = _renk_kenar(parca, sil, Sb, max(2, int(round(RENK_KENAR[kod] * self.s))))
+            if not ek:
+                continue
+            say += ek
+            for (k, yol, T, (kx0, ky0, kx1, ky1)), P in zip(tam, parca):
+                T[y0:y0 + h, x0:x0 + w] = P
+                dolu = T[:, :, 3] > 0.0
+                yy, xx = np.nonzero(dolu)
+                if len(yy) == 0:
+                    continue
+                nx0, ny0 = min(kx0, int(xx.min())), min(ky0, int(yy.min()))
+                nx1, ny1 = max(kx1, int(xx.max()) + 1), max(ky1, int(yy.max()) + 1)
+                _yaz(T[ny0:ny1, nx0:nx1].copy(), yol)
+                if (nx0, ny0, nx1, ny1) != (kx0, ky0, kx1, ky1):
+                    k["x0"], k["y0"] = round(nx0 / self.W, 5), round(ny0 / self.H, 5)
+                    k["x1"], k["y1"] = round(nx1 / self.W, 5), round(ny1 / self.H, 5)
+                    self.yerlesim_yaz()
+        return say
+
     def yerlesim_yaz(self):
         with open(os.path.join(self.d, "garaj_yerlesim.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(self.j, fh, indent=2)
@@ -353,12 +450,18 @@ class _Sahne:
                 F[:, :, :3] = np.where(kenar[:, :, None], Sr, F[:, :, :3])
                 F[:, :, 3] = sert.astype(np.float32)
                 _yaz(F, yol)
+                renkler = []
                 for ek in ("_ana", "_ikincil"):
                     y2 = self.yol(kod + son + ek)
                     if os.path.exists(y2):   # şirket rengi katmanı: kenar şeridinde boya yok (şerit sahnenin rengi)
                         G = _oku(y2)
                         G[:, :, 3] *= (~kenar).astype(np.float32)
-                        _yaz(G, y2)
+                        renkler.append((G, y2))
+                if kod in RENK_KENAR and renkler:
+                    # u256: montun kenarı da boyanır (beyaz çizgi kalmasın)
+                    _renk_kenar([G for G, _ in renkler], sert, Sr, max(2, int(round(RENK_KENAR[kod] * self.s))))
+                for G, y2 in renkler:
+                    _yaz(G, y2)
                 self.varyantlar(kod + son, F, x0, y0, np.zeros(F.shape[:2], bool))
             if n.get("golge"):
                 n["golge"] = False   # sahnenin gölgesi arka katmanda kaldı
@@ -382,7 +485,8 @@ def duzelt(d, log=print, oku=None, yaz=None, kodlar=None):
         return
     k = sh.kareler(kodlar)
     c = sh.canli(kodlar)
-    log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi" % (d, k, c))
+    e = sh.statik_kenar() if kodlar is None or any(x in kodlar for x in RENK_KENAR) else 0
+    log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi; sabit renk katmanı kenarı: %d piksel" % (d, k, c, e))
 
 
 if __name__ == "__main__":
