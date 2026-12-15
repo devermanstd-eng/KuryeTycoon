@@ -6976,3 +6976,77 @@ teslimat {0}	配送费 {0}
 reddetti	已拒绝
 beğenmeyebilir	可能拒绝
 Kaydırma hızı	滚动速度
+%{0:0} soğuk	{0:0}%变凉
+Adaylar ({0})	候选人（{0}）
+Akşam primi	晚间奖金
+Anlaş	达成协议
+Anlaşma işlemleri	合约操作
+Bölge müdürleri	区域经理
+Filo merkezi {0}. seviye	车队中心 {0}级
+Fiyat savaşı: {0}, {1} gün	价格战：{0}，{1}天
+Geri kazan — {0}	夺回 — {0}
+Müdür ayarları	经理设置
+Münhasırlık	独家合作
+Pazarlık et	谈判
+Primle {0} · şans %{1:0}	附奖金 {0} · 概率{1:0}%
+Rakipler ({0})	竞争对手（{0}）
+Reklam geliri	广告收入
+Restoran reklamları	餐厅广告
+akşam {0}	晚间 {0}
+açık · komisyon −{0:0} puan	开启 · 佣金 −{0:0} 点
+bugün {0} · {1}	今天 {0} · {1}
+cazibe %{0:0}	吸引力 {0:0}%
+değişiklik ertesi gün geçerli	次日生效
+dün	昨天
+dün {0}{1}	昨天 {0}{1}
+günde {0} · en çok {1}	每天{0}次 · 最高{1}
+günlük ~{0}	每天 ~{0}
+hazırlık ~{0:0} dk	备餐 ~{0:0} 分钟
+hedef kârı ≈ {0}	目标利润 ≈ {0}
+her Pazartesi sıfırlanır	每周一重置
+her ayın başında sıfırlanır	每月初重置
+her sabah %{0:0}'e tamamla, serbest kasadan	每天早上补到{0:0}%，用可用现金
+her sabah, serbest kasadan	每天早上，用可用现金
+işe alım {0}	招聘 {0}
+kasada bedelin 3 katı varsa	现金达成本3倍时
+komisyon +2 puan · şans %{0:0}	佣金 +2点 · 概率{0:0}%
+kurulmadı	未建立
+kurye bonusu {0}	骑手奖金 {0}
+memnuniyet +{0:0.#}/gün	满意度 +{0:0.#}/天
+menü {0}/3	菜单 {0}/3
+müşteri ücreti {0}	顾客费用 {0}
+paket başı ~{0} kâr	每单利润 ~{0}
+puan +{0:0.0}	评分 +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	竞争对手退出，订单 +15%，佣金 −3点
+sabah {0}	早上 {0}
+satış {0}	销售 {0}
+sipariş +%{0:0.#}	订单 +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	{0:0}%的订单来自会员
+talep +%{0}	需求 +{0}%
+tecrübeli	有经验
+toplam {0} sipariş	共{0}单
+yatırım %{0}	投资 {0}%
+yeni teklif {0}	新报价 {0}
+yetenek %{0:0}	能力 {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	高峰 ~{0:0} → ~{1:0} 分钟 · 佣金 −{2:0}点
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · 今天取消{2}单
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · 订单少
+{0} ata — {1}	任命{0} — {1}
+{0} açık dükkandan	共{0}家开放店铺
+{0} iş	{0}项
+{0} paket → {1}	{0}单 → {1}
+{0} sözleşmeli · {1} boş	签约{0} · 空闲{1}
+{0} sürüyor	{0}项进行中
+{0} ve üstü sepette teslimat bedava	{0}以上免配送费
+{0} üye	{0}名会员
+{0} üye · hedef {1:0}	{0}名会员 · 目标{1:0}
+{0}. seviye	{0}级
+{0}: {1} gün	{0}：{1}天
+{0}: ödül kârdan fazla	{0}：奖励高于利润
+Öncelikli hazırlık	优先备餐
+Öner · şans %{0:0}	提议 · 概率{0:0}%
+Öğle primi	午间奖金
+öncelikli hazırlık	优先备餐
+öğle {0}	午间 {0}
+şu an {0}	当前 {0}
+şu an {0} · sipariş ×{1:0.00}	当前 {0} · 订单 ×{1:0.00}

@@ -21,8 +21,9 @@ namespace KuryeTycoon
                 var ds = DarkStore.I;
                 if (ds == null || GameClock.I == null) return;
                 y.Basla();
-                y.Yazi(Dil.F("Kendi deponu aç, market siparişlerini komisyonsuz sat. Ürünleri sen alırsın; brüt marj ~%{0:0}.", DarkStore.Margin * 100f));
-                y.Yardim(Dil.L("Stok alış fiyatıyla tutulur. Stokta olmayan ürünler siparişten çıkar; sepetin çoğu yoksa sipariş kaçar. ") +
+                // u281: giriş başlığın ? rozetinde; bilgi satırları hap; otomatik stok ayar satırı
+                y.Bolum(DarkStore.StoreName, Dil.F("Kendi deponu aç, market siparişlerini komisyonsuz sat. Ürünleri sen alırsın; brüt marj ~%{0:0}.", DarkStore.Margin * 100f) + "\n\n" +
+                         Dil.L("Stok alış fiyatıyla tutulur. Stokta olmayan ürünler siparişten çıkar; sepetin çoğu yoksa sipariş kaçar. ") +
                          Dil.L("Boş raflı markete müşteri az gelir. Taze ürün her gün ~%12 bozulur. Çeşit arttıkça daha çok sipariş gelir ama raf ve soğutma gideri artar. ") +
                          Dil.L("Depo büyüdükçe kira ve toplayıcı sayısı artar, stok kapasitesi ve talep de artar."));
 
@@ -38,9 +39,13 @@ namespace KuryeTycoon
                 y.Kutu(Dil.L("Stok"), $"%{ds.TotalStock * 100f / Mathf.Max(1L, ds.Capacity):0}", $"{Ft(ds.TotalStock)} / {Ft(ds.Capacity)}", null,
                        Dil.L("Stok alış fiyatıyla tutulur. Taze ürün her gece ~%12 bozulur: fazla stok tutma."));
                 y.KutularBitir();
-                y.Kucuk($"{DarkStore.StoreName} · {DarkStore.SizeNames[ds.size]} · {CityMap.DistrictNames[CityMap.RegionOf(ds.shop.tile)]} · " +
-                        Dil.F("{0}. gün · {1} toplayıcı", GameClock.I.Day - ds.openedDay + 1, DarkStore.SizePickers[ds.size]));
-                y.Kucuk(Dil.F("Toplam {0} sipariş · satış {1} · brüt kâr {2} · bozulan {3}", ds.ordersTotal, Ft(ds.salesTotal), Ft(ds.profitTotal), Ft(ds.spoiledTotal)));
+                y.HapSatirBasla();
+                y.Hap(DarkStore.SizeNames[ds.size]);
+                y.Hap(CityMap.DistrictNames[CityMap.RegionOf(ds.shop.tile)]);
+                y.Hap(Dil.F("{0}. gün · {1} toplayıcı", GameClock.I.Day - ds.openedDay + 1, DarkStore.SizePickers[ds.size]));
+                y.Hap(Dil.F("toplam {0} sipariş", ds.ordersTotal), null,
+                      Dil.F("Toplam {0} sipariş · satış {1} · brüt kâr {2} · bozulan {3}", ds.ordersTotal, Ft(ds.salesTotal), Ft(ds.profitTotal), Ft(ds.spoiledTotal)));
+                y.HapSatirBitir();
                 y.SatirBasla();
                 var tile = ds.shop.tile;
                 y.Dugme(Dil.L("Haritada göster"), () => { if (MapCamera.I != null) MapCamera.I.FocusOn(tile, 0.75f); }, true, "kucuk-dg");
@@ -69,13 +74,15 @@ namespace KuryeTycoon
                     y.Cubuk(DarkStore.AisleNames[a], dolu, dolu < 0.25f ? U.Kotu : dolu < 0.5f ? U.Uyari : U.Iyi,
                             $"{Ft(ds.stock[a])} / {Ft(ds.AisleCapacity(a))}");
                     y.Secim(cesitAdlari, ds.assortment[a] - 1, v => ds.SetAssortment(reyon, v + 1));
+                    y.SatirBasla();
                     y.Dugme(Dil.F("Doldur ({0})", Ft(eksik / 100 * 100)), () => ds.Restock(reyon, 1f, true), eksik > 1000, "kucuk-dg");
+                    y.SatirBitir();
                     y.KartBitir();
                 }
                 y.Dugme(Dil.F("Bütün reyonları doldur ({0})", Ft(hepsi / 100 * 100)), () => ds.RestockAll(1f, true), hepsi > 1000, "vurgu");
 
                 y.Bolum(Dil.L("Otomatik stok"));
-                y.Onay(Dil.F("Her sabah reyonları %{0:0}'e tamamla (serbest kasadan)", ds.restockTarget * 100f), ds.autoRestock, v => ds.autoRestock = v);
+                y.AyarOnay(Dil.L("Otomatik stok"), Dil.F("her sabah %{0:0}'e tamamla, serbest kasadan", ds.restockTarget * 100f), ds.autoRestock, v => ds.autoRestock = v);
                 if (ds.autoRestock)
                     y.Kaydirici(Dil.L("Hedef doluluk"), ds.restockTarget, 0.4f, 1f, $"%{ds.restockTarget * 100f:0}", v => ds.restockTarget = Mathf.Round(v * 20f) / 20f);
                 y.Bitir();

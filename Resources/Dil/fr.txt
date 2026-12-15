@@ -6976,3 +6976,77 @@ teslimat {0}	livraison {0}
 reddetti	a refusé
 beğenmeyebilir	peut refuser
 Kaydırma hızı	Vitesse de défilement
+%{0:0} soğuk	{0:0} % froid
+Adaylar ({0})	Candidats ({0})
+Akşam primi	Prime du soir
+Anlaş	Accepter
+Anlaşma işlemleri	Actions du contrat
+Bölge müdürleri	Responsables de quartier
+Filo merkezi {0}. seviye	Centre de flotte niv. {0}
+Fiyat savaşı: {0}, {1} gün	Guerre des prix : {0}, {1} j
+Geri kazan — {0}	Reconquérir — {0}
+Müdür ayarları	Réglages du responsable
+Münhasırlık	Exclusivité
+Pazarlık et	Négocier
+Primle {0} · şans %{1:0}	Avec prime {0} · {1:0} % de chance
+Rakipler ({0})	Concurrents ({0})
+Reklam geliri	Revenus pub
+Restoran reklamları	Pubs de restaurants
+akşam {0}	soir {0}
+açık · komisyon −{0:0} puan	actif · commission −{0:0} pts
+bugün {0} · {1}	aujourd'hui {0} · {1}
+cazibe %{0:0}	attrait {0:0} %
+değişiklik ertesi gün geçerli	effet le lendemain
+dün	hier
+dün {0}{1}	hier {0}{1}
+günde {0} · en çok {1}	{0} par jour · jusqu'à {1}
+günlük ~{0}	~{0}/jour
+hazırlık ~{0:0} dk	préparation ~{0:0} min
+hedef kârı ≈ {0}	profit de l'objectif ≈ {0}
+her Pazartesi sıfırlanır	remis à zéro chaque lundi
+her ayın başında sıfırlanır	remis à zéro chaque mois
+her sabah %{0:0}'e tamamla, serbest kasadan	compléter à {0:0} % chaque matin, depuis la trésorerie libre
+her sabah, serbest kasadan	chaque matin, depuis la trésorerie libre
+işe alım {0}	embauche {0}
+kasada bedelin 3 katı varsa	si la trésorerie couvre 3× le coût
+komisyon +2 puan · şans %{0:0}	commission +2 pts · {0:0} % de chance
+kurulmadı	non installé
+kurye bonusu {0}	bonus coursier {0}
+memnuniyet +{0:0.#}/gün	satisfaction +{0:0.#}/jour
+menü {0}/3	menu {0}/3
+müşteri ücreti {0}	frais client {0}
+paket başı ~{0} kâr	~{0} de profit par commande
+puan +{0:0.0}	note +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	concurrents exclus, commandes +15 %, commission −3 pts
+sabah {0}	matin {0}
+satış {0}	ventes {0}
+sipariş +%{0:0.#}	commandes +{0:0.#} %
+siparişlerin %{0:0}'i üyelerden	{0:0} % des commandes viennent des membres
+talep +%{0}	demande +{0} %
+tecrübeli	expérimenté
+toplam {0} sipariş	{0} commandes au total
+yatırım %{0}	investissement {0} %
+yeni teklif {0}	nouvelle offre {0}
+yetenek %{0:0}	compétence {0:0} %
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	heure de pointe ~{0:0} → ~{1:0} min · commission −{2:0} pts
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · {2} annulées aujourd'hui
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · peu de commandes
+{0} ata — {1}	Nommer {0} — {1}
+{0} açık dükkandan	sur {0} magasins ouverts
+{0} iş	{0} actions
+{0} paket → {1}	{0} commandes → {1}
+{0} sözleşmeli · {1} boş	{0} sous contrat · {1} libres
+{0} sürüyor	{0} en cours
+{0} ve üstü sepette teslimat bedava	livraison gratuite dès {0}
+{0} üye	{0} membres
+{0} üye · hedef {1:0}	{0} membres · cible {1:0}
+{0}. seviye	niveau {0}
+{0}: {1} gün	{0} : {1} j
+{0}: ödül kârdan fazla	{0} : prime supérieure au profit
+Öncelikli hazırlık	Préparation prioritaire
+Öner · şans %{0:0}	Proposer · {0:0} % de chance
+Öğle primi	Prime du midi
+öncelikli hazırlık	préparation prioritaire
+öğle {0}	midi {0}
+şu an {0}	maintenant {0}
+şu an {0} · sipariş ×{1:0.00}	maintenant {0} · commandes ×{1:0.00}

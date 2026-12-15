@@ -6976,3 +6976,77 @@ teslimat {0}	delivery {0}
 reddetti	declined
 beğenmeyebilir	may decline
 Kaydırma hızı	Scroll speed
+%{0:0} soğuk	{0:0}% cold
+Adaylar ({0})	Candidates ({0})
+Akşam primi	Evening bonus
+Anlaş	Agree
+Anlaşma işlemleri	Deal actions
+Bölge müdürleri	District managers
+Filo merkezi {0}. seviye	Fleet hub level {0}
+Fiyat savaşı: {0}, {1} gün	Price war: {0}, {1} days
+Geri kazan — {0}	Win back — {0}
+Müdür ayarları	Manager settings
+Münhasırlık	Exclusivity
+Pazarlık et	Negotiate
+Primle {0} · şans %{1:0}	With bonus {0} · {1:0}% chance
+Rakipler ({0})	Rivals ({0})
+Reklam geliri	Ad revenue
+Restoran reklamları	Restaurant ads
+akşam {0}	evening {0}
+açık · komisyon −{0:0} puan	on · commission −{0:0} pts
+bugün {0} · {1}	today {0} · {1}
+cazibe %{0:0}	appeal {0:0}%
+değişiklik ertesi gün geçerli	changes apply next day
+dün	yesterday
+dün {0}{1}	yesterday {0}{1}
+günde {0} · en çok {1}	{0} a day · up to {1}
+günlük ~{0}	~{0}/day
+hazırlık ~{0:0} dk	prep ~{0:0} min
+hedef kârı ≈ {0}	target profit ≈ {0}
+her Pazartesi sıfırlanır	resets every Monday
+her ayın başında sıfırlanır	resets at the start of each month
+her sabah %{0:0}'e tamamla, serbest kasadan	top up to {0:0}% every morning, from free cash
+her sabah, serbest kasadan	every morning, from free cash
+işe alım {0}	hiring {0}
+kasada bedelin 3 katı varsa	if cash covers 3× the cost
+komisyon +2 puan · şans %{0:0}	commission +2 pts · {0:0}% chance
+kurulmadı	not set up
+kurye bonusu {0}	courier bonus {0}
+memnuniyet +{0:0.#}/gün	satisfaction +{0:0.#}/day
+menü {0}/3	menu {0}/3
+müşteri ücreti {0}	customer fee {0}
+paket başı ~{0} kâr	~{0} profit per order
+puan +{0:0.0}	rating +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	rivals out, orders +15%, commission −3 pts
+sabah {0}	morning {0}
+satış {0}	sales {0}
+sipariş +%{0:0.#}	orders +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	{0:0}% of orders from members
+talep +%{0}	demand +{0}%
+tecrübeli	experienced
+toplam {0} sipariş	{0} orders total
+yatırım %{0}	investing {0}%
+yeni teklif {0}	new offer {0}
+yetenek %{0:0}	skill {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	peak ~{0:0} → ~{1:0} min · commission −{2:0} pts
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · {2} cancelled today
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · few orders
+{0} ata — {1}	Appoint {0} — {1}
+{0} açık dükkandan	of {0} open shops
+{0} iş	{0} jobs
+{0} paket → {1}	{0} orders → {1}
+{0} sözleşmeli · {1} boş	{0} contracted · {1} free
+{0} sürüyor	{0} ongoing
+{0} ve üstü sepette teslimat bedava	free delivery on baskets of {0}+
+{0} üye	{0} members
+{0} üye · hedef {1:0}	{0} members · target {1:0}
+{0}. seviye	level {0}
+{0}: {1} gün	{0}: {1} days
+{0}: ödül kârdan fazla	{0}: reward exceeds profit
+Öncelikli hazırlık	Priority prep
+Öner · şans %{0:0}	Offer · {0:0}% chance
+Öğle primi	Lunch bonus
+öncelikli hazırlık	priority prep
+öğle {0}	lunch {0}
+şu an {0}	now {0}
+şu an {0} · sipariş ×{1:0.00}	now {0} · orders ×{1:0.00}

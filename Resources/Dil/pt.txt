@@ -6976,3 +6976,77 @@ teslimat {0}	entrega {0}
 reddetti	recusou
 beğenmeyebilir	pode recusar
 Kaydırma hızı	Velocidade de rolagem
+%{0:0} soğuk	{0:0}% frio
+Adaylar ({0})	Candidatos ({0})
+Akşam primi	Bônus noturno
+Anlaş	Acordar
+Anlaşma işlemleri	Ações do acordo
+Bölge müdürleri	Gerentes de região
+Filo merkezi {0}. seviye	Centro de frota nível {0}
+Fiyat savaşı: {0}, {1} gün	Guerra de preços: {0}, {1} dias
+Geri kazan — {0}	Reconquistar — {0}
+Müdür ayarları	Configurações do gerente
+Münhasırlık	Exclusividade
+Pazarlık et	Negociar
+Primle {0} · şans %{1:0}	Com bônus {0} · {1:0}% de chance
+Rakipler ({0})	Rivais ({0})
+Reklam geliri	Receita de anúncios
+Restoran reklamları	Anúncios de restaurantes
+akşam {0}	noite {0}
+açık · komisyon −{0:0} puan	ativo · comissão −{0:0} pts
+bugün {0} · {1}	hoje {0} · {1}
+cazibe %{0:0}	atratividade {0:0}%
+değişiklik ertesi gün geçerli	mudanças valem no dia seguinte
+dün	ontem
+dün {0}{1}	ontem {0}{1}
+günde {0} · en çok {1}	{0} por dia · até {1}
+günlük ~{0}	~{0}/dia
+hazırlık ~{0:0} dk	preparo ~{0:0} min
+hedef kârı ≈ {0}	lucro da meta ≈ {0}
+her Pazartesi sıfırlanır	reinicia toda segunda
+her ayın başında sıfırlanır	reinicia todo mês
+her sabah %{0:0}'e tamamla, serbest kasadan	completar até {0:0}% toda manhã, com caixa livre
+her sabah, serbest kasadan	toda manhã, com caixa livre
+işe alım {0}	contratação {0}
+kasada bedelin 3 katı varsa	se o caixa cobre 3× o custo
+komisyon +2 puan · şans %{0:0}	comissão +2 pts · {0:0}% de chance
+kurulmadı	não configurado
+kurye bonusu {0}	bônus do entregador {0}
+memnuniyet +{0:0.#}/gün	satisfação +{0:0.#}/dia
+menü {0}/3	cardápio {0}/3
+müşteri ücreti {0}	taxa do cliente {0}
+paket başı ~{0} kâr	~{0} de lucro por pedido
+puan +{0:0.0}	avaliação +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	rivais fora, pedidos +15%, comissão −3 pts
+sabah {0}	manhã {0}
+satış {0}	vendas {0}
+sipariş +%{0:0.#}	pedidos +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	{0:0}% dos pedidos de membros
+talep +%{0}	demanda +{0}%
+tecrübeli	experiente
+toplam {0} sipariş	{0} pedidos no total
+yatırım %{0}	investimento {0}%
+yeni teklif {0}	nova oferta {0}
+yetenek %{0:0}	habilidade {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	pico ~{0:0} → ~{1:0} min · comissão −{2:0} pts
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · {2} cancelados hoje
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · poucos pedidos
+{0} ata — {1}	Nomear {0} — {1}
+{0} açık dükkandan	de {0} lojas abertas
+{0} iş	{0} tarefas
+{0} paket → {1}	{0} pedidos → {1}
+{0} sözleşmeli · {1} boş	{0} contratadas · {1} livres
+{0} sürüyor	{0} em andamento
+{0} ve üstü sepette teslimat bedava	entrega grátis a partir de {0}
+{0} üye	{0} membros
+{0} üye · hedef {1:0}	{0} membros · meta {1:0}
+{0}. seviye	nível {0}
+{0}: {1} gün	{0}: {1} dias
+{0}: ödül kârdan fazla	{0}: prêmio maior que o lucro
+Öncelikli hazırlık	Preparo prioritário
+Öner · şans %{0:0}	Oferecer · {0:0}% de chance
+Öğle primi	Bônus de almoço
+öncelikli hazırlık	preparo prioritário
+öğle {0}	almoço {0}
+şu an {0}	agora {0}
+şu an {0} · sipariş ×{1:0.00}	agora {0} · pedidos ×{1:0.00}

@@ -19,8 +19,9 @@ namespace KuryeTycoon
                 var sm = SanalMutfak.I;
                 if (sm == null || GameClock.I == null) return;
                 y.Basla();
-                y.Yazi(Dil.L("Sadece uygulamada satılan kendi yemek markaların, tek bir mutfakta. Komisyon yok, sepetin tamamı senin."));
-                y.Yardim(Dil.F("Malzeme sepetin %{0:0}'si, her teslimatta gider yazılır. Mutfağın kira ve enerjisi günde {1}, ", SanalMutfak.GidaOrani * 100f, Ft(SanalMutfak.GunlukKira)) +
+                // u281: giriş başlığın ? rozetinde; formüller ve ayrıntılar ipucunda, marka kartında haplar
+                y.Bolum(Dil.L("Sanal mutfak"), Dil.L("Sadece uygulamada satılan kendi yemek markaların, tek bir mutfakta. Komisyon yok, sepetin tamamı senin.") + "\n\n" +
+                         Dil.F("Malzeme sepetin %{0:0}'si, her teslimatta gider yazılır. Mutfağın kira ve enerjisi günde {1}, ", SanalMutfak.GidaOrani * 100f, Ft(SanalMutfak.GunlukKira)) +
                          Dil.F("her marka için bir aşçı günde {0}. Yeni marka 0,6 popülerlikle başlar; her gün biraz artar, iyi puan yükseltir, ", Ft(SanalMutfak.AsciGunluk)) +
                          Dil.L("kötü puan düşürür. Menü geliştirme talebi ve müşteri puanını artırır. Siparişler normal yemek siparişi gibi kuryelere gider."));
 
@@ -46,22 +47,35 @@ namespace KuryeTycoon
                 long dunNet = sm.dunSatis - sm.dunMalzeme - sm.dunGider;
                 y.KutularBasla();
                 y.Kutu(Dil.L("Bugün"), Dil.F("{0} sipariş", sm.bugunSiparis), Ft(sm.bugunSatis));
-                y.Kutu(Dil.L("Dün net"), Ft(dunNet), Dil.F("satış {0} − malzeme {1} − gider {2}", Ft(sm.dunSatis), Ft(sm.dunMalzeme), Ft(sm.dunGider)), MoneyColor(dunNet));
+                y.Kutu(Dil.L("Dün net"), Ft(dunNet), Dil.F("satış {0}", Ft(sm.dunSatis)), MoneyColor(dunNet),
+                       Dil.F("satış {0} − malzeme {1} − gider {2}", Ft(sm.dunSatis), Ft(sm.dunMalzeme), Ft(sm.dunGider)));
                 y.Kutu(Dil.L("Günlük gider"), Ft(sm.GunlukGider), Dil.F("{0} aşçı", sm.Acik.Count));
                 y.Kutu(Dil.L("Toplam"), Dil.F("{0} sipariş", sm.toplamSiparis), Ft(sm.toplamSatis - sm.toplamMalzeme - sm.toplamGider) + " net");
                 y.KutularBitir();
-                y.Kucuk(Dil.F("Mutfak: {0} · {1}. gün · açık 10:00–23:00 (hafta sonu 24:00)", CityMap.DistrictOf(sm.Acik[0].shop.tile), GameClock.I.Day - sm.acilisGunu + 1));
+                y.HapSatirBasla();
+                y.Hap(CityMap.DistrictOf(sm.Acik[0].shop.tile));
+                y.Hap(Dil.F("{0}. gün", GameClock.I.Day - sm.acilisGunu + 1));
+                y.Hap("10:00–23:00", null, Dil.F("Mutfak: {0} · {1}. gün · açık 10:00–23:00 (hafta sonu 24:00)", CityMap.DistrictOf(sm.Acik[0].shop.tile), GameClock.I.Day - sm.acilisGunu + 1));
+                y.HapSatirBitir();
 
                 foreach (var m in sm.Acik)
                 {
                     y.KartBasla();
                     y.Baslik($"{m.T.ad} · {m.T.tur}");
                     y.Cubuk(Dil.L("Popülerlik"), Mathf.Clamp01(m.populerlik / SanalMutfak.EnFazlaPopulerlik), m.populerlik >= 1f ? U.Iyi : m.populerlik >= 0.6f ? UITheme.Accent : U.Uyari, $"{m.populerlik:0.00}");
-                    y.Kucuk(Dil.F("Menü {0}/3 · bugün {1} sipariş ({2}) · toplam {3} · puan +{4:0.0}", m.menu, m.bugunSiparis, Ft(m.bugunSatis), m.siparis, 0.1f * (m.menu - 1)));
+                    y.HapSatirBasla();
+                    y.Hap(Dil.F("menü {0}/3", m.menu), null, Dil.F("puan +{0:0.0}", 0.1f * (m.menu - 1)));
+                    y.Hap(Dil.F("bugün {0} · {1}", m.bugunSiparis, Ft(m.bugunSatis)));
+                    y.Hap(Dil.F("toplam {0} sipariş", m.siparis));
+                    y.HapSatirBitir();
                     var mm = m;
                     if (m.menu < 3)
+                    {
+                        y.SatirBasla();
                         y.Dugme(Dil.F("Menüyü geliştir: {0}. seviye ({1})", m.menu + 1, Ft(sm.MenuBedel(m))), () => sm.MenuGelistir(mm),
                                 EconomyManager.I.FreeCash >= sm.MenuBedel(m), "kucuk-dg");
+                        y.SatirBitir();
+                    }
                     y.KartBitir();
                 }
                 int sira = sm.SiradakiMarka;

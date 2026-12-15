@@ -6976,3 +6976,77 @@ teslimat {0}	kiszállítás {0}
 reddetti	elutasította
 beğenmeyebilir	elutasíthatja
 Kaydırma hızı	Görgetési sebesség
+%{0:0} soğuk	{0:0}% hideg
+Adaylar ({0})	Jelöltek ({0})
+Akşam primi	Esti pótlék
+Anlaş	Megegyezés
+Anlaşma işlemleri	Szerződéses lépések
+Bölge müdürleri	Körzeti vezetők
+Filo merkezi {0}. seviye	Flottaközpont {0}. szint
+Fiyat savaşı: {0}, {1} gün	Árháború: {0}, {1} nap
+Geri kazan — {0}	Visszaszerzés — {0}
+Müdür ayarları	Vezető beállításai
+Münhasırlık	Kizárólagosság
+Pazarlık et	Alkudj
+Primle {0} · şans %{1:0}	Prémiummal {0} · {1:0}% esély
+Rakipler ({0})	Riválisok ({0})
+Reklam geliri	Hirdetési bevétel
+Restoran reklamları	Éttermi hirdetések
+akşam {0}	este {0}
+açık · komisyon −{0:0} puan	be · jutalék −{0:0} pont
+bugün {0} · {1}	ma {0} · {1}
+cazibe %{0:0}	vonzerő {0:0}%
+değişiklik ertesi gün geçerli	a változás másnaptól él
+dün	tegnap
+dün {0}{1}	tegnap {0}{1}
+günde {0} · en çok {1}	napi {0} · legfeljebb {1}
+günlük ~{0}	~{0}/nap
+hazırlık ~{0:0} dk	elkészítés ~{0:0} perc
+hedef kârı ≈ {0}	cél nyeresége ≈ {0}
+her Pazartesi sıfırlanır	minden hétfőn nullázódik
+her ayın başında sıfırlanır	minden hónap elején nullázódik
+her sabah %{0:0}'e tamamla, serbest kasadan	minden reggel {0:0}%-ra tölt, szabad kasszából
+her sabah, serbest kasadan	minden reggel, szabad kasszából
+işe alım {0}	felvétel {0}
+kasada bedelin 3 katı varsa	ha a kassza 3× fedezi
+komisyon +2 puan · şans %{0:0}	jutalék +2 pont · {0:0}% esély
+kurulmadı	nincs beállítva
+kurye bonusu {0}	futárbónusz {0}
+memnuniyet +{0:0.#}/gün	elégedettség +{0:0.#}/nap
+menü {0}/3	menü {0}/3
+müşteri ücreti {0}	ügyféldíj {0}
+paket başı ~{0} kâr	~{0} nyereség/rendelés
+puan +{0:0.0}	értékelés +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	riválisok ki, rendelés +15%, jutalék −3 pont
+sabah {0}	reggel {0}
+satış {0}	eladás {0}
+sipariş +%{0:0.#}	rendelés +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	a rendelések {0:0}%-a tagoktól
+talep +%{0}	kereslet +{0}%
+tecrübeli	tapasztalt
+toplam {0} sipariş	összesen {0} rendelés
+yatırım %{0}	befektetés {0}%
+yeni teklif {0}	új ajánlat {0}
+yetenek %{0:0}	képesség {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	csúcsidő ~{0:0} → ~{1:0} perc · jutalék −{2:0} pont
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · ma {2} lemondás
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · kevés rendelés
+{0} ata — {1}	{0} kinevezése — {1}
+{0} açık dükkandan	{0} nyitott boltból
+{0} iş	{0} ügy
+{0} paket → {1}	{0} rendelés → {1}
+{0} sözleşmeli · {1} boş	{0} szerződött · {1} szabad
+{0} sürüyor	{0} folyamatban
+{0} ve üstü sepette teslimat bedava	{0} felett ingyen kiszállítás
+{0} üye	{0} tag
+{0} üye · hedef {1:0}	{0} tag · cél {1:0}
+{0}. seviye	{0}. szint
+{0}: {1} gün	{0}: {1} nap
+{0}: ödül kârdan fazla	{0}: a jutalom több a nyereségnél
+Öncelikli hazırlık	Elsőbbségi elkészítés
+Öner · şans %{0:0}	Ajánlat · {0:0}% esély
+Öğle primi	Déli pótlék
+öncelikli hazırlık	elsőbbségi elkészítés
+öğle {0}	dél {0}
+şu an {0}	most {0}
+şu an {0} · sipariş ×{1:0.00}	most {0} · rendelés ×{1:0.00}

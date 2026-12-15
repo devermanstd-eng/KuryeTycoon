@@ -6976,3 +6976,77 @@ teslimat {0}	배달비 {0}
 reddetti	거절함
 beğenmeyebilir	거절할 수도
 Kaydırma hızı	스크롤 속도
+%{0:0} soğuk	{0:0}% 식음
+Adaylar ({0})	후보 ({0})
+Akşam primi	저녁 수당
+Anlaş	합의
+Anlaşma işlemleri	계약 작업
+Bölge müdürleri	지역 관리자
+Filo merkezi {0}. seviye	차량 거점 {0}레벨
+Fiyat savaşı: {0}, {1} gün	가격 전쟁: {0}, {1}일
+Geri kazan — {0}	되찾기 — {0}
+Müdür ayarları	관리자 설정
+Münhasırlık	독점 계약
+Pazarlık et	협상하기
+Primle {0} · şans %{1:0}	보너스 {0} · 확률 {1:0}%
+Rakipler ({0})	경쟁사 ({0})
+Reklam geliri	광고 수입
+Restoran reklamları	레스토랑 광고
+akşam {0}	저녁 {0}
+açık · komisyon −{0:0} puan	켜짐 · 수수료 −{0:0}p
+bugün {0} · {1}	오늘 {0} · {1}
+cazibe %{0:0}	매력 {0:0}%
+değişiklik ertesi gün geçerli	변경은 다음 날 적용
+dün	어제
+dün {0}{1}	어제 {0}{1}
+günde {0} · en çok {1}	하루 {0}회 · 최대 {1}
+günlük ~{0}	하루 ~{0}
+hazırlık ~{0:0} dk	조리 ~{0:0}분
+hedef kârı ≈ {0}	목표 이익 ≈ {0}
+her Pazartesi sıfırlanır	매주 월요일 초기화
+her ayın başında sıfırlanır	매월 초 초기화
+her sabah %{0:0}'e tamamla, serbest kasadan	매일 아침 {0:0}%까지 채움, 여유 현금으로
+her sabah, serbest kasadan	매일 아침, 여유 현금으로
+işe alım {0}	채용 {0}
+kasada bedelin 3 katı varsa	현금이 비용의 3배일 때
+komisyon +2 puan · şans %{0:0}	수수료 +2p · 확률 {0:0}%
+kurulmadı	미설치
+kurye bonusu {0}	배달원 보너스 {0}
+memnuniyet +{0:0.#}/gün	만족도 +{0:0.#}/일
+menü {0}/3	메뉴 {0}/3
+müşteri ücreti {0}	고객 요금 {0}
+paket başı ~{0} kâr	주문당 이익 ~{0}
+puan +{0:0.0}	평점 +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	경쟁사 제외, 주문 +15%, 수수료 −3p
+sabah {0}	아침 {0}
+satış {0}	매출 {0}
+sipariş +%{0:0.#}	주문 +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	주문의 {0:0}%가 회원
+talep +%{0}	수요 +{0}%
+tecrübeli	경력자
+toplam {0} sipariş	총 {0}건
+yatırım %{0}	투자 {0}%
+yeni teklif {0}	새 제안 {0}
+yetenek %{0:0}	능력 {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	피크 ~{0:0} → ~{1:0}분 · 수수료 −{2:0}p
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · 오늘 취소 {2}
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · 주문 적음
+{0} ata — {1}	{0} 임명 — {1}
+{0} açık dükkandan	열린 가게 {0}곳 중
+{0} iş	{0}건
+{0} paket → {1}	{0}건 → {1}
+{0} sözleşmeli · {1} boş	계약 {0} · 미계약 {1}
+{0} sürüyor	{0}건 진행 중
+{0} ve üstü sepette teslimat bedava	{0} 이상 무료 배달
+{0} üye	회원 {0}명
+{0} üye · hedef {1:0}	회원 {0}명 · 목표 {1:0}
+{0}. seviye	{0}레벨
+{0}: {1} gün	{0}: {1}일
+{0}: ödül kârdan fazla	{0}: 보상이 이익보다 큼
+Öncelikli hazırlık	우선 조리
+Öner · şans %{0:0}	제안 · 확률 {0:0}%
+Öğle primi	점심 수당
+öncelikli hazırlık	우선 조리
+öğle {0}	점심 {0}
+şu an {0}	현재 {0}
+şu an {0} · sipariş ×{1:0.00}	현재 {0} · 주문 ×{1:0.00}

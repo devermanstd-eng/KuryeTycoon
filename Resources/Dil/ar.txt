@@ -6976,3 +6976,77 @@ teslimat {0}	التوصيل {0}
 reddetti	رفض
 beğenmeyebilir	قد يرفض
 Kaydırma hızı	سرعة التمرير
+%{0:0} soğuk	{0:0}% بارد
+Adaylar ({0})	المرشحون ({0})
+Akşam primi	مكافأة المساء
+Anlaş	اتفق
+Anlaşma işlemleri	إجراءات الاتفاق
+Bölge müdürleri	مديرو المناطق
+Filo merkezi {0}. seviye	مركز الأسطول المستوى {0}
+Fiyat savaşı: {0}, {1} gün	حرب أسعار: {0}، {1} يوم
+Geri kazan — {0}	استعادة — {0}
+Müdür ayarları	إعدادات المدير
+Münhasırlık	الحصرية
+Pazarlık et	تفاوض
+Primle {0} · şans %{1:0}	مع مكافأة {0} · فرصة {1:0}%
+Rakipler ({0})	المنافسون ({0})
+Reklam geliri	إيرادات الإعلانات
+Restoran reklamları	إعلانات المطاعم
+akşam {0}	المساء {0}
+açık · komisyon −{0:0} puan	مفعّل · العمولة −{0:0} نقطة
+bugün {0} · {1}	اليوم {0} · {1}
+cazibe %{0:0}	الجاذبية {0:0}%
+değişiklik ertesi gün geçerli	التغييرات تسري من الغد
+dün	أمس
+dün {0}{1}	أمس {0}{1}
+günde {0} · en çok {1}	{0} يوميًا · حتى {1}
+günlük ~{0}	~{0} يوميًا
+hazırlık ~{0:0} dk	التحضير ~{0:0} د
+hedef kârı ≈ {0}	ربح الهدف ≈ {0}
+her Pazartesi sıfırlanır	يُعاد كل يوم اثنين
+her ayın başında sıfırlanır	يُعاد في بداية كل شهر
+her sabah %{0:0}'e tamamla, serbest kasadan	املأ حتى {0:0}% كل صباح من النقد المتاح
+her sabah, serbest kasadan	كل صباح، من النقد المتاح
+işe alım {0}	التوظيف {0}
+kasada bedelin 3 katı varsa	إذا غطّى النقد 3 أضعاف التكلفة
+komisyon +2 puan · şans %{0:0}	العمولة +2 نقطة · فرصة {0:0}%
+kurulmadı	غير مُعد
+kurye bonusu {0}	مكافأة المندوب {0}
+memnuniyet +{0:0.#}/gün	الرضا +{0:0.#}/يوم
+menü {0}/3	القائمة {0}/3
+müşteri ücreti {0}	رسوم العميل {0}
+paket başı ~{0} kâr	~{0} ربح لكل طلب
+puan +{0:0.0}	التقييم +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	خروج المنافسين، الطلبات +15%، العمولة −3 نقاط
+sabah {0}	الصباح {0}
+satış {0}	المبيعات {0}
+sipariş +%{0:0.#}	الطلبات +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	{0:0}% من الطلبات من الأعضاء
+talep +%{0}	الطلب +{0}%
+tecrübeli	ذو خبرة
+toplam {0} sipariş	{0} طلبًا إجمالًا
+yatırım %{0}	استثمار {0}%
+yeni teklif {0}	عرض جديد {0}
+yetenek %{0:0}	المهارة {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	الذروة ~{0:0} ← ~{1:0} د · العمولة −{2:0} نقطة
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00 · {2} إلغاء اليوم
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00 · طلبات قليلة
+{0} ata — {1}	عيّن {0} — {1}
+{0} açık dükkandan	من {0} متاجر مفتوحة
+{0} iş	{0} مهام
+{0} paket → {1}	{0} طلبًا ← {1}
+{0} sözleşmeli · {1} boş	{0} متعاقد · {1} متاح
+{0} sürüyor	{0} جارية
+{0} ve üstü sepette teslimat bedava	توصيل مجاني للسلال من {0}
+{0} üye	{0} عضوًا
+{0} üye · hedef {1:0}	{0} عضوًا · الهدف {1:0}
+{0}. seviye	المستوى {0}
+{0}: {1} gün	{0}: {1} يوم
+{0}: ödül kârdan fazla	{0}: المكافأة تتجاوز الربح
+Öncelikli hazırlık	تحضير بأولوية
+Öner · şans %{0:0}	اعرض · فرصة {0:0}%
+Öğle primi	مكافأة الظهر
+öncelikli hazırlık	تحضير بأولوية
+öğle {0}	الظهر {0}
+şu an {0}	الآن {0}
+şu an {0} · sipariş ×{1:0.00}	الآن {0} · الطلبات ×{1:0.00}

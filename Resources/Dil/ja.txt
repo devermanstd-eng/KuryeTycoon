@@ -6976,3 +6976,77 @@ teslimat {0}	配達料 {0}
 reddetti	辞退
 beğenmeyebilir	断るかも
 Kaydırma hızı	スクロール速度
+%{0:0} soğuk	{0:0}%冷めた
+Adaylar ({0})	候補（{0}）
+Akşam primi	夜の手当
+Anlaş	合意
+Anlaşma işlemleri	契約の操作
+Bölge müdürleri	地区マネージャー
+Filo merkezi {0}. seviye	車両拠点 Lv{0}
+Fiyat savaşı: {0}, {1} gün	価格戦争：{0}、{1}日
+Geri kazan — {0}	取り戻す — {0}
+Müdür ayarları	マネージャー設定
+Münhasırlık	独占契約
+Pazarlık et	交渉する
+Primle {0} · şans %{1:0}	ボーナス付き {0}・確率{1:0}%
+Rakipler ({0})	ライバル（{0}）
+Reklam geliri	広告収入
+Restoran reklamları	レストラン広告
+akşam {0}	夜 {0}
+açık · komisyon −{0:0} puan	オン・手数料 −{0:0}pt
+bugün {0} · {1}	今日 {0}・{1}
+cazibe %{0:0}	魅力 {0:0}%
+değişiklik ertesi gün geçerli	変更は翌日から
+dün	昨日
+dün {0}{1}	昨日 {0}{1}
+günde {0} · en çok {1}	1日{0}回・最大{1}
+günlük ~{0}	1日 ~{0}
+hazırlık ~{0:0} dk	調理 ~{0:0}分
+hedef kârı ≈ {0}	目標利益 ≈ {0}
+her Pazartesi sıfırlanır	毎週月曜にリセット
+her ayın başında sıfırlanır	毎月初めにリセット
+her sabah %{0:0}'e tamamla, serbest kasadan	毎朝{0:0}%まで補充（余剰資金から）
+her sabah, serbest kasadan	毎朝、余剰資金から
+işe alım {0}	採用費 {0}
+kasada bedelin 3 katı varsa	資金が費用の3倍あれば
+komisyon +2 puan · şans %{0:0}	手数料 +2pt・確率{0:0}%
+kurulmadı	未設定
+kurye bonusu {0}	配達員ボーナス {0}
+memnuniyet +{0:0.#}/gün	満足度 +{0:0.#}/日
+menü {0}/3	メニュー {0}/3
+müşteri ücreti {0}	顧客料金 {0}
+paket başı ~{0} kâr	1件あたり利益 ~{0}
+puan +{0:0.0}	評価 +{0:0.0}
+rakipler çıkar, sipariş +%15, komisyon −3 puan	ライバル排除、注文+15%、手数料−3pt
+sabah {0}	朝 {0}
+satış {0}	売上 {0}
+sipariş +%{0:0.#}	注文 +{0:0.#}%
+siparişlerin %{0:0}'i üyelerden	注文の{0:0}%が会員から
+talep +%{0}	需要 +{0}%
+tecrübeli	経験者
+toplam {0} sipariş	累計{0}件
+yatırım %{0}	投資 {0}%
+yeni teklif {0}	次の提案 {0}
+yetenek %{0:0}	能力 {0:0}%
+yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	ピーク ~{0:0} → ~{1:0}分・手数料 −{2:0}pt
+{0:00}:00–{1:00}:00 · bugün {2} iptal	{0:00}:00–{1:00}:00・本日キャンセル{2}
+{0:00}:00–{1:00}:00 · sipariş az	{0:00}:00–{1:00}:00・注文少なめ
+{0} ata — {1}	{0}を任命 — {1}
+{0} açık dükkandan	開放{0}店中
+{0} iş	{0}件
+{0} paket → {1}	{0}件 → {1}
+{0} sözleşmeli · {1} boş	契約{0}・空き{1}
+{0} sürüyor	{0}件進行中
+{0} ve üstü sepette teslimat bedava	{0}以上で配達無料
+{0} üye	会員{0}人
+{0} üye · hedef {1:0}	会員{0}人・目標{1:0}
+{0}. seviye	Lv{0}
+{0}: {1} gün	{0}：{1}日
+{0}: ödül kârdan fazla	{0}：報酬が利益を超過
+Öncelikli hazırlık	優先調理
+Öner · şans %{0:0}	提案・確率{0:0}%
+Öğle primi	昼の手当
+öncelikli hazırlık	優先調理
+öğle {0}	昼 {0}
+şu an {0}	現在 {0}
+şu an {0} · sipariş ×{1:0.00}	現在 {0}・注文 ×{1:0.00}
