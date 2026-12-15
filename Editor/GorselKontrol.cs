@@ -34,7 +34,7 @@ namespace KuryeTycoon.EditorTools
         };
 
         static bool calisiyor;
-        static int adim, kareBekle;
+        static int adim, kareBekle, ekBekle;
         static string klasor;
         static float eskiDakika;
         static int eskiBaslangic;
@@ -70,7 +70,9 @@ namespace KuryeTycoon.EditorTools
             {
                 var aci = a;
                 int n = no++;
-                isler.Add(() => { Ayarla(aci); YeniGorunum.Acik = true; });
+                // u273: açı / saat değişince binalar, lambalar ve bildirimler bir iki saniye takılıyor; ilk çekim (yeni) bunu yiyip
+                // FPS'i yarıya düşük gösteriyordu. Ayarladıktan sonra ~3 sn beklenir: eski ve yeni aynı koşulda ölçülür.
+                isler.Add(() => { Ayarla(aci); YeniGorunum.Acik = true; ekBekle = 150; });
                 isler.Add(() => Cek($"{n:00}_{aci.ad}_yeni.png"));
                 isler.Add(() => YeniGorunum.Acik = false);
                 isler.Add(() => Cek($"{n:00}_{aci.ad}_eski.png"));
@@ -116,7 +118,8 @@ namespace KuryeTycoon.EditorTools
             try { isler[adim](); }
             catch (System.Exception ex) { Debug.LogWarning("Kurye Tycoon · görsel kontrol: " + ex.Message); }
             adim++;
-            kareBekle = 45;                    // ışık, kamera ve ekran efektleri otursun; ekran görüntüsü yazılsın
+            kareBekle = 45 + ekBekle;          // ışık, kamera ve ekran efektleri otursun; ekran görüntüsü yazılsın
+            ekBekle = 0;
         }
 
         static void Bitir()
