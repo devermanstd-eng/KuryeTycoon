@@ -34,7 +34,9 @@ namespace KuryeTycoon
         const float ZKaldirim = -0.003f, ZAsfalt = -0.006f, ZCizgi = -0.0075f, ZSu = -0.0015f, ZPark = -0.001f;
 
         static readonly Color KaldirimRenk = new Color(0.74f, 0.71f, 0.65f);
-        static readonly Color AsfaltRenk = new Color(0.27f, 0.28f, 0.31f);
+        // u270 (yeni görünüm): asfalt biraz açık ve sıcak gri. Koyu mavi-gri asfalt karikatür doygunluğunda laciverte dönüyor,
+        // yol ağı haritayı koyu çizgilerle bölüyordu. Yeni palet yüklemede (BeforeSceneLoad) ayarlanır; yol mesh'i ondan sonra kurulur.
+        static Color AsfaltRenk => AtolyeKurucu.YeniPalet ? new Color(0.36f, 0.355f, 0.36f) : new Color(0.27f, 0.28f, 0.31f);
         static readonly Color CizgiRenk = new Color(0.92f, 0.90f, 0.82f);
         static readonly Color SariRenk = new Color(0.93f, 0.76f, 0.25f);
         static readonly Color BordurRenk = new Color(0.62f, 0.60f, 0.57f);
@@ -47,7 +49,7 @@ namespace KuryeTycoon
         static readonly Color DerzRenk = new Color(0.63f, 0.60f, 0.55f);
         static readonly Color IzgaraRenk = new Color(0.17f, 0.18f, 0.20f);
         static readonly Color RogarRenk = new Color(0.37f, 0.37f, 0.39f);
-        static readonly Color YamaRenk = new Color(0.23f, 0.24f, 0.27f);
+        static Color YamaRenk => AtolyeKurucu.YeniPalet ? new Color(0.31f, 0.305f, 0.31f) : new Color(0.23f, 0.24f, 0.27f);
         // −Z yukarı: yama asfaltın hemen üstünde, ızgara / rögar onun üstünde, çizgiler en üstte; derz kaldırımın üstünde, asfaltın altında
         const float ZYama = -0.0063f, ZAyrinti = -0.0067f, ZDerz = -0.0033f;
 

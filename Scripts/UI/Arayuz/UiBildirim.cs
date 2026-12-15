@@ -153,7 +153,7 @@ namespace KuryeTycoon
                 U.Metin(k.bas, bas3d);
                 U.Renk(k.bas, V2Koyu(renk3d));
                 U.Zemin(k.kenar, V2Kenar(renk3d));
-                var yuz = Color.Lerp(new Color32(255, 250, 240, 255), renk3d, 0.07f);
+                var yuz = Color.Lerp(V2Karanlik ? new Color32(32, 35, 48, 255) : new Color32(255, 250, 240, 255), renk3d, V2Karanlik ? 0.1f : 0.07f);   // u270
                 yuz.a = 1f;
                 U.Zemin(k.yuz, yuz);
             }

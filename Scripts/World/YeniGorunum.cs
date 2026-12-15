@@ -83,15 +83,15 @@ namespace KuryeTycoon
 
         [Header("Derinliğe göre hava perspektifi (u269)")]
         [Tooltip("Kameradan uzaklaştıkça renk soğuk, açık bir pusa döner ve doygunluğu azalır (en çok bu kadar)")]
-        [Range(0f, 1f)] public float derinlikSis = 0.42f;
+        [Range(0f, 1f)] public float derinlikSis = 0.28f;   // u270: 0,42 → 0,28 (harita soluk ve puslu kalıyordu)
         [Tooltip("Yakın çekimde derinlik sisinin payı (uzakta tam)")]
-        [Range(0f, 1f)] public float yakinDerinlikPayi = 0.35f;
+        [Range(0f, 1f)] public float yakinDerinlikPayi = 0.15f;   // u270: 0,35 → 0,15 (yakında zemin pembe-gri puslanıyordu)
         [Tooltip("Sisin başladığı uzaklık: kameranın baktığı noktaya uzaklığın katı")]
-        [Range(0f, 2f)] public float sisBaslangic = 0.8f;
+        [Range(0f, 2f)] public float sisBaslangic = 1f;     // u270: 0,8 → 1 (odak noktasının önü net)
         [Tooltip("Sisin %63'e ulaştığı ek uzaklık (odak uzaklığının katı)")]
         [Range(0.2f, 4f)] public float sisUzunluk = 1.4f;
         [Tooltip("Tam siste renk ne kadar grileşir")]
-        [Range(0f, 1f)] public float sisSoluklastirma = 0.45f;
+        [Range(0f, 1f)] public float sisSoluklastirma = 0.3f;   // u270: 0,45 → 0,3
         [Tooltip("Pusun rengi (gök rengiyle yarı yarıya karışır)")]
         public Color pusRengi = new Color(0.72f, 0.80f, 0.93f);
 

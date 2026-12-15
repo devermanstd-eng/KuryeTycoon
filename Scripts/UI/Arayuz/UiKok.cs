@@ -68,8 +68,9 @@ namespace KuryeTycoon
         void UiGuncelle()
         {
             bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
-            // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104)
-            U.Acik = HudV2;
+            // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104).
+            // u270: karanlık modda oyun içi palet klasik koyu (ana menü ve kurulum açık kalır: UiKurulum)
+            U.Acik = HudV2 && !KaranlikMod;
             if (!uiHazir)
             {
                 if (!basladi || uiKurulamadi) return;

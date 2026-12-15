@@ -127,11 +127,14 @@ namespace KuryeTycoon
                 {
                     bool acik = ShopHours.IsOpen(s.def);
                     U.Metin(binaHapAcik, acik ? Dil.L("● Açık") : Dil.L("● Kapalı"));
-                    U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
+                    bool kr = V2Karanlik;   // u270: karanlık modda hapların zemini koyu tonları
+                    U.Zemin(binaHapAcik, acik ? (kr ? new Color32(30, 62, 44, 255) : new Color32(224, 245, 229, 255)) : (kr ? new Color32(41, 45, 61, 255) : new Color32(236, 232, 224, 255)));
                     U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
                     U.Metin(binaHapSoz, status);
                     bool soz = s.contracted || s.exclusive;
-                    U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
+                    U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? (kr ? new Color32(41, 45, 61, 255) : new Color32(236, 232, 224, 255))
+                                        : soz ? (kr ? new Color32(36, 50, 78, 255) : new Color32(220, 235, 255, 255))
+                                        : (kr ? new Color32(72, 60, 28, 255) : new Color32(255, 243, 210, 255)));
                     U.Renk(binaHapSoz, V2Murekkep);
                 }
                 U.Metin(binaAd, s.mutfak ? Dil.L("Sanal mutfak") : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
