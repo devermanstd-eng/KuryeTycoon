@@ -497,7 +497,15 @@ namespace KuryeTycoon.EditorTools
             {
                 if (!lg.gameObject.name.Contains("_atolye_")) continue;
                 var lods = lg.GetLODs();
-                bool cevre = lg.lodCount >= 3;
+                // u259: binalar da üç düzeyli (u74'ten beri LOD2 "_UzakBina"): ağaç / çalıyı LOD2 mesh adından ("_Uzak") ayır.
+                // Eskiden "şehir ağaçları" aşaması binaların çoğunu da gizliyordu (15.12 orta açı: 3 524 parça, −10,8 ms).
+                bool cevre = false;
+                if (lods.Length >= 3)
+                    foreach (var r2 in lods[2].renderers)
+                    {
+                        var m2 = r2 != null ? MeshAl(r2) : null;
+                        if (m2 != null && m2.name.EndsWith("_Uzak")) { cevre = true; break; }
+                    }
                 if (cevre) cevreKopya++; else binaKopya++;
                 for (int i = 0; i < lods.Length; i++)
                     foreach (var rr in lods[i].renderers)

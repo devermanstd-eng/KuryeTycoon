@@ -129,6 +129,18 @@ namespace KuryeTycoon
             golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
         };
 
+        /// <summary>u259 (ölçüm): STP + LOD çarpanı 1,25 → 1 / 0,8 (binalar hafif modele erken geçer). Orta açının yükü binalarda.</summary>
+        public static readonly UstProfil ProfilStpLod1 = new UstProfil
+        {
+            ad = "stp_lod1", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
+            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1f, ssaoYuksek = true,
+        };
+        public static readonly UstProfil ProfilStpLod08 = new UstProfil
+        {
+            ad = "stp_lod08", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
+            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 0.8f, ssaoYuksek = true,
+        };
+
         /// <summary>Geçerli üst kalite profili (u257: STP).</summary>
         public static UstProfil Ust = ProfilStp;
 

@@ -49,9 +49,11 @@ namespace KuryeTycoon.EditorTools
         static Deneme[] Denemeler() => new[]
         {
             // u259: u254 (10 FPS, bilinen) ve fırçasız (fırça ölçülemeyecek kadar ucuz) çıkarıldı: ölçüm ~3 dakika
+            // u259: TAA çıktı (STP her açıda eşit ya da hızlı); LOD çarpanı denemeleri eklendi
             new Deneme { ad = "eski", yeni = false },
-            new Deneme { ad = "taa", yeni = true, profil = GrafikKalitesi.ProfilTaa },
             new Deneme { ad = "stp", yeni = true, profil = GrafikKalitesi.ProfilStp },
+            new Deneme { ad = "stp_lod1", yeni = true, profil = GrafikKalitesi.ProfilStpLod1 },
+            new Deneme { ad = "stp_lod08", yeni = true, profil = GrafikKalitesi.ProfilStpLod08 },
         };
 
         enum Evre { Uygula, Otur, Olc }
