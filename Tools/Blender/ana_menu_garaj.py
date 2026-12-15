@@ -4275,8 +4275,15 @@ GK_PEDAL_DURUS = 24
 GK_LISTE = (
     dict(kod='pedal', tur='cark', kare=GK_PEDAL_DURUS - 1, fps=26, tekrar=1, ses='pedal', pay=14, en_az=26),
     dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30),
+    # u254: masa lambasi (kare 1: sonuk; yama isik havuzunu da kapsar: ek = kurulum koordinatinda masa ve arkasindaki pano,
+    # kurulum_sahne.py > ETKILESIM > lamba ile ayni). Canta ve dizustunun ONUNDE (altta) durur: yamasi genis, onlarin kareleri
+    # ustune biner (sirasi arayuzde katman sirasi). Dizustu kapagi kurulumdaki gibi 7 karede kapanir, ekran son karede soner.
+    dict(kod='lamba', tur='anahtar', kare=1, fps=1, tekrar=1, ses='tik', pay=16, en_az=30,
+         ek=((-2.02, -0.02, 1.52), (-0.98, -0.02, 1.52), (-2.02, -0.72, 0.70), (-0.98, -0.72, 0.70))),
     dict(kod='canta', tur='anahtar', kare=None, fps=26, tekrar=1, ses='fermuar', pay=30, en_az=0),
+    dict(kod='dizustu', tur='anahtar', kare=None, fps=40, tekrar=1, ses='kapak', pay=14, en_az=30),
 )
+_GK_LAMBA = {}   # masa lambasinin sahnedeki (toon'da ayarlanmis) gucu: kare 0 bununla, kare 1 sonuk
 GK_SURUM = 1
 
 
@@ -4287,12 +4294,37 @@ def gk_poz(kod, i):
         POZ['aynakol'].rotation_euler = (0.0, a, 0.0)
         for o, taban in POZ['pedallar']:
             o.rotation_euler = (0.0, taban - a, 0.0)
+    elif kod == 'lamba':
+        # kurulumdaki poz('lamba') gucu AYAR'dan yazar; toon_hazirla isiklari kistigi icin sahnedeki gucu sakla, onunla don
+        li = POZ['lamba_isik']
+        if 'guc' not in _GK_LAMBA:
+            _GK_LAMBA['guc'] = float(li.data.energy)
+        li.data.energy = _GK_LAMBA['guc'] if i == 0 else 0.0
+        POZ['lamba_ampul'].hide_render = (i != 0)
+    elif kod == 'dizustu':
+        # ekranin isigi da ayni nedenle: sahnedeki guc saklanir, kapandikca azalir
+        ei = POZ['ekran_isik']
+        if 'ekran' not in _GK_LAMBA:
+            _GK_LAMBA['ekran'] = float(ei.data.energy)
+        t_ = max(0.0, min(1.0, i / float(DIZUSTU_KARE)))
+        s_ = t_ * t_ * (3 - 2 * t_)
+        # kapagin koku ustsuz: yerlestir() kurulum->garaj donusunu matrisine yazdi (rotation_euler'i dogrudan yazmak onu siler);
+        # acik durustaki matrisin uzerine kendi X ekseni cevresinde ek donus
+        kp = POZ['kapak']
+        if 'kapak_M' not in _GK_LAMBA:
+            _GK_LAMBA['kapak_M'] = kp.matrix_basis.copy()
+        kp.matrix_basis = _GK_LAMBA['kapak_M'] @ Matrix.Rotation(math.radians((KAPAK_KAPALI - KAPAK_ACIK) * s_), 4, 'X')
+        for o in POZ['ekran']:
+            o.hide_render = i >= DIZUSTU_KARE
+        ei.data.energy = _GK_LAMBA['ekran'] * (1.0 - s_) if i < DIZUSTU_KARE else 0.0
     else:
         poz(kod, i)
 
 
 def gk_kare_sayisi(e):
-    return int(e['kare']) if e['kare'] is not None else int(CANTA_KARE)
+    if e['kare'] is not None:
+        return int(e['kare'])
+    return int(DIZUSTU_KARE) if e['kod'] == 'dizustu' else int(CANTA_KARE)
 
 
 def gk_alan(e, px_x, px_y):
@@ -4306,10 +4338,11 @@ def gk_alan(e, px_x, px_y):
     gk_poz(kod, 0)
     sicak_obs = _canli_tekil(CANLI_GRUP.get('canta') or []) if kod == 'canta' else obs
     sicak = resim_kutusu(sicak_obs or obs)
-    b = list(resim_kutusu(obs))
+    ek = tuple(kurulum_noktasi(p) for p in e.get('ek', ()))   # isik havuzu gibi nesnenin disindaki alan (kurulum koordinati)
+    b = list(resim_kutusu(obs, ek))
     for i in range(1, n + 1):
         gk_poz(kod, i)
-        k = resim_kutusu(obs)
+        k = resim_kutusu(obs, ek)
         if k:
             b = [min(b[0], k[0]), min(b[1], k[1]), max(b[2], k[2]), max(b[3], k[3])]
     gk_poz(kod, 0)
@@ -4478,14 +4511,17 @@ GK_ACIKLAMA = (" canliKare: tiklaninca Blender'da oynatilmis kareleri gosterilen
                "isik varyantlarinin kareleri (ana_menu_garaj.py > garaj kareleri).")
 
 
-def gk_hepsi(px_x, px_y, ornek, sahne):
-    """Pedal, zil ve canta kapaginin kareleri; garaj_yerlesim.json > canliKare. Taban isik (varyant 'ic') ile cizilir."""
+def gk_hepsi(px_x, px_y, ornek, sahne, kodlar=None):
+    """Pedal, zil, canta kapagi, masa lambasi ve dizustu kapaginin kareleri; garaj_yerlesim.json > canliKare. Taban isik
+    (varyant 'ic') ile cizilir. kodlar: yalniz bunlar (None: hepsi; digerlerinin kaydi yerinde kalir)."""
     varyant_uygula("ic")
     if TOON:
         toon_ic_isik(None)
     t0 = time.time()
     kayitlar = []
     for e in GK_LISTE:
+        if kodlar is not None and e['kod'] not in kodlar:
+            continue
         try:
             k = gk_uret(e, px_x, px_y, ornek, sahne)
             if k:
@@ -4509,6 +4545,31 @@ def gk_hepsi(px_x, px_y, ornek, sahne):
     except Exception:
         log("HATA: canliKare yerlesime yazilamadi\n" + traceback.format_exc())
     log("ok garaj kareleri %.0f sn" % (time.time() - t0))
+
+
+def gk_duzelt(kodlar=None):
+    """u254: canli katmanlarin ve karelerin isik varyantlarini sahneyle birebir uydurur (garaj_kare_duzelt.py; yumusak kenarda
+    taban isiginin sizmasi, arka katmanin sildigi golge). Kareler ve canli nesneler yazildiktan sonra; hata olursa atlanir.
+    kodlar: yalniz bu calismada cizilenler (None: hepsi)."""
+    try:
+        kok = os.environ.get("KURYE_TYCOON_KOK", "")
+        adaylar = [os.path.join(kok, "Tools", "Blender", "garaj_kare_duzelt.py")] if kok else []
+        try:
+            adaylar.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "garaj_kare_duzelt.py"))
+        except Exception:
+            pass
+        yol = next((a for a in adaylar if os.path.exists(a)), None)
+        if yol is None:
+            log("UYARI: garaj_kare_duzelt.py bulunamadi (katmanlar duzeltilmedi)")
+            return
+        ns = {'__name__': 'garaj_kare_duzelt', '__file__': yol}
+        with open(yol, encoding="utf-8") as fh:
+            exec(compile(fh.read(), yol, 'exec'), ns)
+        # _oku / _yaz satirlari alttan yukari verir; duzeltici yukaridan asagi calisir
+        ns['duzelt'](CIKTI, log=lambda *a: log(*a), oku=lambda p: _oku(p)[::-1].copy(),
+                     yaz=lambda a, p: _yaz(a[::-1].copy(), p), kodlar=kodlar)
+    except Exception:
+        log("HATA garaj_kare_duzelt (atlandi)\n" + traceback.format_exc())
 
 
 def canli_hepsi(kodlar, px_x, px_y, ornek, sahne):
@@ -4568,7 +4629,14 @@ def ana():
     canli_istek = [x for x in istenen if x == "canli" or x.startswith("canli_")]
     # u253: KURYE_GARAJ_SADECE=kare: yalniz garaj kareleri (pedal, zil, canta kapagi); "canli" bunlari da yapar
     kare_istek = "kare" in istenen or "canli" in istenen
-    istenen = [x for x in istenen if x not in canli_istek and x != "kare"]
+    # u254: KURYE_GARAJ_SADECE=kare_lamba,kare_dizustu: yalniz bu kareler (digerlerinin kaydi ve dosyalari yerinde kalir)
+    kare_kodlar = [x[len("kare_"):] for x in istenen if x.startswith("kare_")]
+    kare_kodlar = [k for k in kare_kodlar if any(e['kod'] == k for e in GK_LISTE)]
+    if kare_kodlar and not kare_istek:
+        kare_istek = True
+    else:
+        kare_kodlar = None   # hepsi
+    istenen = [x for x in istenen if x not in canli_istek and x != "kare" and not x.startswith("kare_")]
     canli_kodlar = []
     for x in canli_istek:
         for k in (CANLI_KODLAR if x == "canli" else (x[len("canli_"):],)):
@@ -4749,7 +4817,11 @@ def ana():
             if canli_kodlar:
                 canli_sadece(canli_kodlar, px_x, px_y, ornek)
             if kare_istek:
-                gk_hepsi(px_x, px_y, ornek, _oku(os.path.join(CIKTI, ONEK + ".png")))
+                gk_hepsi(px_x, px_y, ornek, _oku(os.path.join(CIKTI, ONEK + ".png")), kare_kodlar)
+            cizilen = list(canli_kodlar or [])
+            if kare_istek:
+                cizilen += list(kare_kodlar) if kare_kodlar else [e['kod'] for e in GK_LISTE]
+            gk_duzelt(cizilen)   # u254: yalniz bu calismada cizilenler
             return
         if sadece:
             sadece_yamalar_ciz(sadece, px_x, px_y, ornek)
@@ -4843,6 +4915,7 @@ def ana():
         try:
             canli_hepsi(CANLI_KODLAR, px_x, px_y, ornek, sahne)
             gk_hepsi(px_x, px_y, ornek, sahne)   # u253: pedal, zil, canta kapagi
+            gk_duzelt()   # u254: varyantlar sahneyle birebir (kenarda hale yok)
         except Exception:
             log("HATA canli nesneler (atlandi)\n" + traceback.format_exc())
         log("ok ana menu garaji %.1fs" % (time.time() - t1))

@@ -452,7 +452,7 @@
           "y1": 0.42022
         },
         "dosya": true,
-        "golge": true,
+        "golge": false,
         "ana": true,
         "ikincil": true,
         "on": true,
@@ -489,7 +489,7 @@
           "y1": 0.29507
         },
         "dosya": true,
-        "golge": true,
+        "golge": false,
         "ana": true,
         "ikincil": true,
         "on": false,
@@ -532,7 +532,8 @@
         "on": false,
         "varyantlar": []
       }
-    ]
+    ],
+    "duzeltSurum": 1
   },
   "canliKare": {
     "surum": 1,
@@ -598,6 +599,36 @@
         ]
       },
       {
+        "kod": "lamba",
+        "tur": "anahtar",
+        "kare": 1,
+        "fps": 1.0,
+        "tekrar": 1,
+        "ses": "tik",
+        "x0": 0.71958,
+        "y0": 0.36807,
+        "x1": 0.75739,
+        "y1": 0.48655,
+        "kx0": 0.64062,
+        "ky0": 0.27037,
+        "kx1": 0.85,
+        "ky1": 0.56111,
+        "ana": true,
+        "ikincil": true,
+        "varyantlar": [
+          "aksam",
+          "bulutlu",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
         "kod": "canta",
         "tur": "anahtar",
         "kare": 5,
@@ -614,6 +645,36 @@
         "ky1": 0.68519,
         "ana": true,
         "ikincil": true,
+        "varyantlar": [
+          "aksam",
+          "bulutlu",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "dizustu",
+        "tur": "anahtar",
+        "kare": 7,
+        "fps": 40.0,
+        "tekrar": 1,
+        "ses": "kapak",
+        "x0": 0.74067,
+        "y0": 0.43228,
+        "x1": 0.80507,
+        "y1": 0.50437,
+        "kx0": 0.72292,
+        "ky0": 0.39907,
+        "kx1": 0.82292,
+        "ky1": 0.53611,
+        "ana": false,
+        "ikincil": false,
         "varyantlar": [
           "aksam",
           "bulutlu",

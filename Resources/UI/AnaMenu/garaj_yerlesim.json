@@ -379,7 +379,7 @@
           "y1": 0.42022
         },
         "dosya": true,
-        "golge": true,
+        "golge": false,
         "ana": true,
         "ikincil": true,
         "on": true,
@@ -415,7 +415,7 @@
           "y1": 0.29507
         },
         "dosya": true,
-        "golge": true,
+        "golge": false,
         "ana": true,
         "ikincil": true,
         "on": false,
@@ -447,7 +447,8 @@
         "on": false,
         "varyantlar": []
       }
-    ]
+    ],
+    "duzeltSurum": 1
   },
   "canliKare": {
     "surum": 1,
@@ -511,6 +512,35 @@
         ]
       },
       {
+        "kod": "lamba",
+        "tur": "anahtar",
+        "kare": 1,
+        "fps": 1.0,
+        "tekrar": 1,
+        "ses": "tik",
+        "x0": 0.71958,
+        "y0": 0.36807,
+        "x1": 0.75739,
+        "y1": 0.48655,
+        "kx0": 0.65312,
+        "ky0": 0.29259,
+        "kx1": 0.8375,
+        "ky1": 0.53889,
+        "ana": false,
+        "ikincil": true,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
         "kod": "canta",
         "tur": "anahtar",
         "kare": 5,
@@ -526,6 +556,25 @@
         "kx1": 0.81771,
         "ky1": 0.66296,
         "ana": true,
+        "ikincil": false,
+        "varyantlar": []
+      },
+      {
+        "kod": "dizustu",
+        "tur": "anahtar",
+        "kare": 7,
+        "fps": 40.0,
+        "tekrar": 1,
+        "ses": "kapak",
+        "x0": 0.74067,
+        "y0": 0.43228,
+        "x1": 0.80507,
+        "y1": 0.50437,
+        "kx0": 0.73542,
+        "ky0": 0.4213,
+        "kx1": 0.81042,
+        "ky1": 0.51389,
+        "ana": false,
         "ikincil": false,
         "varyantlar": []
       }

@@ -309,14 +309,18 @@ namespace KuryeTycoon.EditorTools
         static void AnaMenuGarajiCanliHepsi() => AnaMenuGarajiCanli("canli", false);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesneler (mont, tabela, pedal, zil, çanta)")]
         static void AnaMenuGarajiCanliHepsiToon() => AnaMenuGarajiCanli("canli", true);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Pedal, zil ve çanta kareleri")]
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Bütün kareler (pedal, zil, çanta, lamba, dizüstü)")]
         static void AnaMenuGarajiKare() => AnaMenuGarajiCanli("kare", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Lamba ve dizüstü kareleri")]
+        static void AnaMenuGarajiKareLamba() => AnaMenuGarajiCanli("kare_lamba,kare_dizustu", false);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Mont")]
         static void AnaMenuGarajiCanliMont() => AnaMenuGarajiCanli("canli_mont", false);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Tabela")]
         static void AnaMenuGarajiCanliTabela() => AnaMenuGarajiCanli("canli_tabela", false);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Pedal, zil ve çanta kareleri")]
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Bütün kareler (pedal, zil, çanta, lamba, dizüstü)")]
         static void AnaMenuGarajiKareToon() => AnaMenuGarajiCanli("kare", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Lamba ve dizüstü kareleri")]
+        static void AnaMenuGarajiKareLambaToon() => AnaMenuGarajiCanli("kare_lamba,kare_dizustu", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Mont")]
         static void AnaMenuGarajiCanliMontToon() => AnaMenuGarajiCanli("canli_mont", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Tabela")]

@@ -321,6 +321,8 @@ namespace KuryeTycoon
             "mont" => Dil.L("Montu salla"),
             "tabela" => Dil.L("Tabelayı salla"),
             "canta" => Dil.L("Çantayı aç / kapat"),
+            "lamba" => Dil.L("Lambayı aç / kapat"),
+            "dizustu" => Dil.L("Dizüstünü aç / kapat"),
             "saat" => Dil.L("Saati kur"),
             "kepenk" => Dil.L("Kepengi yokla"),
             _ => "",
@@ -369,7 +371,8 @@ namespace KuryeTycoon
             AmoKepenkKur();
             if (amoVeri != null)
             {
-                // u253: arka teker ve sallanan çanta kalktı; pedal, zil ve çanta kapağı Blender'da oynatılmış kareler (UiAnaMenuKareler.cs)
+                // u253: arka teker ve sallanan çanta kalktı; pedal, zil ve çanta kapağı Blender'da oynatılmış kareler (UiAnaMenuKareler.cs);
+                // u254: masa lambası (aç / kapat) ve dizüstü kapağı da
                 string[] sira = { "mont", "tabela" };   // dil:yok
                 foreach (var kod in sira)
                     foreach (var v in amoVeri.nesneler)
