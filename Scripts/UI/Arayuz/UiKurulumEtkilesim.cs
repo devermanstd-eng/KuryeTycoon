@@ -47,7 +47,7 @@ namespace KuryeTycoon
     /// anahtar: anahtar şıkırtısı (Kayıtlı oyunlar ekranındaki askılık, u248; ilk itişte birkaç parlak metal vuruş + halka,
     /// sonra salınımın uçlarında seyrek; üç çeşit, rastgele). Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
     /// </summary>
-    public static class KurulumSesleri
+    public static partial class KurulumSesleri
     {
         const int Hiz = 44100;
         static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
@@ -62,6 +62,7 @@ namespace KuryeTycoon
         public static void Cal(string ad, float carpan = 1f)
         {
             if (string.IsNullOrEmpty(ad) || !GameSounds.Enabled || Application.isBatchMode) return;
+            if (CanliCal(ad, carpan)) return;   // u252: gerçekçi zil / pedal ve canlı sahne sesleri (UiKurulumSesleriCanli.cs)
             string anahtar = ad == "anahtar" ? "anahtar#" + UnityEngine.Random.Range(0, AnahtarCesit) : ad;
             if (!klipler.TryGetValue(anahtar, out var k) || k == null)
             {
@@ -701,7 +702,11 @@ namespace KuryeTycoon
             // dönen çarka yine tıklanınca tıkırtı üst üste binmesin: ses en çok 0,6 sn'de bir
             if (!KeCarkMi(d.e) || simdi - d.bas > 0.6f)
             {
-                KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
+                // pedal (u252): serbest makara tıkırtısı dönüş hızına göre (itişin ortalamasıyla tahmin; fizik KeCarkYaz'daki gibi)
+                if (KeCarkMi(d.e) && d.e.ses == "pedal")
+                    KurulumSesleri.CalPedal(Mathf.Min(KeCarkEnCokHiz, d.hiz + (KeCarkItme.x + KeCarkItme.y) * 0.5f), KeCarkSurtunme, KeCarkFren, KeCarkDurma);
+                else
+                    KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
                 if (KeCarkMi(d.e)) d.bas = simdi;
             }
             if (KeCarkMi(d.e))

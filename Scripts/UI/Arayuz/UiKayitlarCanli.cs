@@ -46,6 +46,9 @@ namespace KuryeTycoon
         /// <summary>Panodaki boş kâğıtlar (arayüz dile göre yazar) ve klasör sırt etiketleri. Dosyada yoksa yazı çizilmez.</summary>
         public KyzNot[] notlar;
         public KyzEtiket[] klasorler;
+        /// <summary>Duvardaki kasketin katmanı (sallanır) ve sigorta kutusu (kıvılcım): UiKayitlarDokunus.cs. Dosyada yoksa kurulmaz.</summary>
+        public KycSapka sapka;
+        public ScKesit sigorta;
     }
 
     /// <summary>yerlesim.json'un yalnız "canli" bölümü (dosyanın gerisini UiKayitlarSahne.cs > KayitlarSahneYerlesim okur).</summary>
@@ -75,7 +78,9 @@ namespace KuryeTycoon
     ///    birlikte ayrı bir saydam katmandır (anahtar_&lt;n&gt;.png; sahne.png'de anahtar yok, yalnız çıta ve kancalar): kancanın
     ///    çevresinde döner, arkasında boşluk kalmaz, gölge de onunla salınır. (Eski üretimde katman yoksa sahneden kesit.)
     ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra hava akımıyla KIVRILIP kalkar: kâğıt ağ olarak eğilir (eğri, gölgeli;
-    ///    UiKayitlarKivrim.cs), seyrek ve yavaş; rüzgârlı havada daha sık. Takvimin
+    ///    UiKayitlarKivrim.cs), ~10–21 sn'de bir; rüzgârlı havada daha sık.
+    ///  • Kasket (askıda; tıklanınca sallanır), pano kâğıtları (dokununca alt kenarı kalkar), sigorta kutusu (ara sıra kıvılcım):
+    ///    UiKayitlarDokunus.cs. Takvimin
     ///    gün ızgarası, panodaki notlar ve klasör etiketleri render'da boştur: UiKayitlarYazi.cs seçili dilde ve gerçek tarihle yazar.
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
     ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
@@ -277,6 +282,7 @@ namespace KuryeTycoon
 
             KycIsikKur(y, sicak);
             KycAnahtarTikKur(sicak);
+            KdkKur(y, sicak);   // KANCA: kasket, pano kâğıtları, sigorta kutusu (UiKayitlarDokunus.cs)
 
             kysKok.RegisterCallback<PointerMoveEvent>(KycFareOynadi, TrickleDown.TrickleDown);
             kysKok.RegisterCallback<PointerLeaveEvent>(_ => kycFareVar = false);
@@ -672,6 +678,7 @@ namespace KuryeTycoon
                 }
             }
             KyzYerles();   // KANCA: yazıların kabı tuvalin yeni enine ölçeklenir (UiKayitlarYazi.cs)
+            KdkYerles(dg, dy);   // KANCA: kasket, pano kâğıtları, kıvılcım (UiKayitlarDokunus.cs)
             KycPanolariYaz(true);
         }
 
@@ -690,6 +697,7 @@ namespace KuryeTycoon
             kycYagmur.Clear();
             kycAnahtarlar.Clear();
             KkvSifirla();   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
+            KdkSifirla();   // KANCA: kasket, pano kâğıtları, sigorta kutusu (UiKayitlarDokunus.cs)
             kycPanolar.Clear();
             kycTozIsik = null;
             kycFareVar = kycAcik = kycAtla = kycKaranlik = false;
@@ -717,6 +725,7 @@ namespace KuryeTycoon
                 kycSon = 0f;
                 kycKontrol = 0f;
                 KkvBekle(simdi);
+                KdkBekle(simdi);
             }
             kycAtla = !kycAtla;
             bool dusuk = ScDusuk;
@@ -774,6 +783,8 @@ namespace KuryeTycoon
             KycAnahtarlariYaz(simdi, dt);
             // takvim: sayfanın sağ alt köşesi ara sıra hava akımıyla kıvrılıp kalkar (seyrek, yavaş; UiKayitlarKivrim.cs)
             KkvCanlandir(simdi, kycRuzgar);
+            // kasket sarkacı, dokunulan kâğıtlar, sigorta kutusunun kıvılcımı (UiKayitlarDokunus.cs)
+            KdkCanlandir(simdi, dt, oda);
         }
 
         /// <summary>Kesiti açısıyla döndürür (derece); açı sıfıra inince kesit gizlenir (altındaki resim aynısı: dikiş kalmaz).</summary>

@@ -296,10 +296,12 @@ namespace KuryeTycoon
                 Dil.L("Yapılacaklar"), Dil.L("Kurye maaşları 15'inde"), Dil.L("Kira: ayın 1'i"), Dil.L("Kask siparişi ver"), Dil.L("Vergi beyanı"),
             };
             int nPostit = 0, nKart = 0, nFis = 0, nListe = 0;
+            KdkNotOgeleriKaydet(null, kap, -1);   // KANCA: kâğıtların yazıları baştan (UiKayitlarDokunus.cs: kâğıtla birlikte kısalır)
             foreach (var n in notlar)
             {
                 if (n == null || !n.Gecerli) continue;
                 float g = n.g * W, y = n.b * W, cx = n.x * W, cy = n.y * H;
+                int kdkOnce = kap.childCount;
                 switch (n.tur)
                 {
                     case "postit":
@@ -382,6 +384,7 @@ namespace KuryeTycoon
                         break;
                     }
                 }
+                KdkNotOgeleriKaydet(n, kap, kdkOnce);   // KANCA: bu kâğıdın yazı öğeleri (UiKayitlarDokunus.cs)
             }
         }
 

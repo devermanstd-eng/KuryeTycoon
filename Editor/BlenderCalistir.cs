@@ -398,6 +398,27 @@ namespace KuryeTycoon.EditorTools
             Calistir("kayitlar_sahne.py", null);
         }
 
+        /// <summary>Kayıtlar sahnesinin yalnız kasket katmanı (KURYE_KAYITLAR_SADECE=sapka; birkaç dakika): sahne kurulur ama sahne.png,
+        /// katmanlar ve anahtarlar YENİDEN ÇİZİLMEZ; yalnız kasketin çevresindeki dikdörtgen birkaç kez çizilir: sapka_arka.png
+        /// (kasketsiz duvar) ve sapka_katman.png (kasket + gölgesi). yerlesim.json yeniden yazılır (canli &gt; sapka ve sigorta eklenir;
+        /// katmanlar ve bant ışıkları diskten). Arayüz bunlarla kasketi askısında sallar (UiKayitlarDokunus.cs); yoksa kasket durur.
+        /// Diskteki sahne.png bu betiğin tam üretimiyle aynı olmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesi: yalnız kasket katmanı")]
+        static void KayitlarSahnesiSapka()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_SADECE", "sapka" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısı toon denemesi için (Resources/UI/KayitlarToon/; eşikler toon tam üretiminden: önce "Kayıtlar sahnesini üret
+        /// (toon deneme)" en az bir kez çalışmış olmalı). Gölge kademeli değil, kasketin biçiminden küçük yumuşak lacivert gölge.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesi (toon deneme): yalnız kasket katmanı")]
+        static void KayitlarSahnesiToonSapka()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_STIL", "toon" }, { "KURYE_KAYITLAR_SADECE", "sapka" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
         /// <summary>u202: ana menünün hareketli 3D sahnesi (AnaMenuKosu.cs) için yakın plan modeller: Tools/Blender/menu_kosu_modeller.py →
         /// Resources/MenuKosu/*.fbx (KuryeScooter, Bina_1..5, Bina_Park, Yol_A/B/Gecit, Araba_1..3, Donati_*) ve doku_*.png.
         /// FBX doğrudan Resources'tan yüklenir; prefab adımı yok. Modeller yoksa menü eski harita modelleriyle kurulur.</summary>

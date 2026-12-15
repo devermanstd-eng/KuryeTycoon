@@ -44,13 +44,16 @@ namespace KuryeTycoon
             generateVisualContent += Ciz;
         }
 
-        /// <summary>Kalkma (0 düz – 1 tam). Değişince yeniden çizilir.</summary>
+        /// <summary>Kalkmanın üst sınırı: 1 eski tam kalkma; u252'den beri tepe 1,3'e kadar çıkar (köşe daha belirgin kalkar).</summary>
+        public const float KalkmaEnCok = 1.35f;
+
+        /// <summary>Kalkma (0 düz – 1 eski tam; en çok KalkmaEnCok). Değişince yeniden çizilir.</summary>
         public float Kalkma
         {
             get => kalkma;
             set
             {
-                value = Mathf.Clamp01(value);
+                value = Mathf.Clamp(value, 0f, KalkmaEnCok);
                 if (Mathf.Abs(value - kalkma) < 0.0004f) return;
                 kalkma = value;
                 MarkDirtyRepaint();
@@ -67,7 +70,7 @@ namespace KuryeTycoon
         /// </summary>
         public static float Profil(float k, float D, float[] p, float[] h)
         {
-            float aci = Mathf.Clamp01(k) * AciEnCok, adim = D / N;
+            float aci = Mathf.Clamp(k, 0f, KalkmaEnCok) * AciEnCok, adim = D / N;
             p[0] = 0f;
             h[0] = 0f;
             for (int i = 1; i <= N; i++)
@@ -219,8 +222,9 @@ namespace KuryeTycoon
     ///    çizimin bir kopyası (UiKayitlarYazi.cs > KyzTakvimKosesi) kat çizgisinin ötesini gösteren bir kırpma kabında durur:
     ///    kap kat çizgisine dik döndürülür, içi çizgiye doğru ölçeklenir (kısalma oranı ağınkiyle aynı), en içte ters
     ///    döndürülür (dış döndür · ölçekle · iç döndür). Kalkma 0 iken hepsi gizli.
-    ///  • Seyrek ve yavaş: 14–32 sn'de bir (rüzgârlı havada yarısı); köşe ~1,3 sn'de yumuşakça kalkar, tepede hafifçe
-    ///    titrer, ~2 sn'de yavaşlayarak iner. Her seferinde yüksekliği biraz farklı.
+    ///  • u252: daha sık ve belirgin (~1,5 kat): 9,5–21,5 sn'de bir (eski 14–32; rüzgârlı havada yarısı); kalkma tepesi 0,72–1,3
+    ///    (eski 0,55–1) ve kıvrılan üçgen ~%15 büyük. Köşe ~1,3 sn'de yumuşakça kalkar, tepede hafifçe titrer, ~2 sn'de
+    ///    yavaşlayarak iner. Her seferinde yüksekliği biraz farklı.
     /// </summary>
     public partial class GameUI
     {
@@ -269,7 +273,8 @@ namespace KuryeTycoon
             kkvKok.style.top = ust;
             kkvKok.style.width = g + 2f * pay;
             kkvKok.style.height = y + 2f * pay;
-            float D = Mathf.Min(g, y) * 0.66f;   // kat çizgisi kenarları köşeden 0,93 × kenar uzaklıkta keser
+            // kat çizgisi kenarları köşeden ~1,07 × kenar uzaklıkta keser (u252: 0,66 → 0,76; kıvrılan üçgen ~%15 büyük)
+            float D = Mathf.Min(g, y) * 0.76f;
             var kose = new Vector2(k.x1 * dg - sol, k.y1 * dy - ust);
             kkvAg.style.left = 0f;
             kkvAg.style.top = 0f;
@@ -337,8 +342,8 @@ namespace KuryeTycoon
                 var r = kycRastgele ?? new System.Random();
                 kkvBas = simdi;
                 kkvSure = 3.4f + (float)r.NextDouble() * 1.6f;
-                kkvTepe = 0.55f + 0.45f * (float)r.NextDouble();
-                kkvSonraki = simdi + kkvSure + (14f + (float)r.NextDouble() * 18f) * (ruzgar >= 0.3f ? 0.5f : 1f);
+                kkvTepe = 0.72f + 0.58f * (float)r.NextDouble();   // u252: 0,55–1 → 0,72–1,3
+                kkvSonraki = simdi + kkvSure + (9.5f + (float)r.NextDouble() * 12f) * (ruzgar >= 0.3f ? 0.5f : 1f);   // u252: 14–32 sn → 9,5–21,5 sn
             }
             KkvYaz(kkvTepe * KkvEgri((simdi - kkvBas) / Mathf.Max(0.1f, kkvSure)));
         }
@@ -348,7 +353,7 @@ namespace KuryeTycoon
         {
             var r = kycRastgele ?? new System.Random();
             kkvBas = -100f;
-            kkvSonraki = simdi + 5f + (float)r.NextDouble() * 6f;
+            kkvSonraki = simdi + 3.5f + (float)r.NextDouble() * 4.5f;
             KkvYaz(0f);
         }
 
