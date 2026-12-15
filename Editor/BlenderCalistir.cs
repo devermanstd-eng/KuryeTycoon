@@ -194,6 +194,26 @@ namespace KuryeTycoon.EditorTools
             Calistir("rozet_kutusu.py", null, sadece);
         }
 
+        /// <summary>Rozet masasında tıklanınca yuvarlanan kalemin katmanı (KURYE_ROZET_SADECE=kalem; birkaç dakika): sahne kurulur
+        /// ama sahne.png çizilmez, yalnız kalemin çevresindeki küçük dikdörtgen çizilir → Resources/UI/RozetKutusu/kalem.png
+        /// (kalem + gölgesi, saydam), kalem_yok.png (kalemsiz masa yaması), kalem_yer.json. Diğer dosyalar değişmez. Dosyalar
+        /// yoksa kalem oynamaz (UiRozetMasaCanli.cs). sahne.png yeniden üretilirse bu da yeniden çalıştırılmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yalnız kalem katmanı")]
+        static void RozetKutusuKalem()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_SADECE", "kalem" } };
+            Calistir("rozet_kutusu.py", null);
+        }
+
+        /// <summary>Kalem katmanının toon hali (Resources/UI/RozetKutusuToon/). Diskteki toon sahne.png'ye uydurulur: önce toon sahne
+        /// üretilmiş olmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız kalem katmanı")]
+        static void RozetKutusuToonKalem()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_STIL", "toon" }, { "KURYE_ROZET_SADECE", "kalem" } };
+            Calistir("rozet_kutusu.py", null);
+        }
+
         /// <summary>Bir sonraki Calistir çağrısında Blender'a verilecek ek ortam değişkenleri (çağrı bunları alır ve sıfırlar).</summary>
         static System.Collections.Generic.Dictionary<string, string> ekOrtam;
 

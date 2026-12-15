@@ -181,3 +181,13 @@
 /* ---- kutu.png yoksa düz şekiller (yedek): toon paleti */
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-y-ahsap { background-color: rgb(122, 72, 52); border-color: rgb(36, 26, 58); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-y-kadife { background-color: rgb(206, 52, 70); border-color: rgb(110, 30, 70); }
+
+/* ---- masanın canlı eşyaları (UiRozetMasaCanli.cs): düz, koyu alt kenarlı bildirim kartı; dalga ve gölge düz renk */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-bildirim {
+    background-color: rgb(46, 50, 120);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(24, 22, 60);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-halka { border-color: rgb(255, 244, 226); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-para-golge { -unity-background-image-tint-color: rgb(30, 24, 66); }
