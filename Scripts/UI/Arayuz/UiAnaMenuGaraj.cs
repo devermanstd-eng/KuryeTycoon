@@ -1142,10 +1142,50 @@ namespace KuryeTycoon
             // ses: yağmur, rüzgâr (kar da hafif rüzgârla); OrtamSesleri kısar / açar
             OrtamSesleri.AnaMenuHava(amgYagmurSev, Mathf.Max(Mathf.Clamp01((amgRuzgarSev - 0.25f) / 0.75f), 0.45f * amgKarSev));
 
+            AmgSutunOlc();   // u276: hava taneleri menü sütununun arkasında söner
             AmgDisYaz(simdi, n, esinti, simsek);
             AmgYagmurYaz(simdi, guclu);
             AmcCanlandir(simdi, dt, esinti, simsek);   // odanın tamamı: pus, içeri savrulanlar, damlalar, şimşek, iç hayat (UiAnaMenuCanli.cs)
             AmdCanlandir(simdi, dt);   // cam, telefon, farlar (UiAnaMenuDetay.cs)
+        }
+
+        // ------------------------------------------------------------------ u276: menü sütununun arkasında hava taneleri söner
+        // Kepenk aralığı menü sütununun (logo, slogan, düğmeler) tam arkasında: karda taneler yazıların ve yarı saydam
+        // düğmelerin içinden geçiyor, kar gibi değil ekranda toz / ölü piksel gibi okunuyordu (kullanıcı: "menüde böyle şeyler
+        // çıkıyor"). Taneler sütunun dikdörtgenine yaklaştıkça (40 px) söner, içinde görünmez; sütunun iki yanında yağmaya devam eder.
+
+        Rect amgSutunRect;
+        bool amgSutunVar;
+
+        /// <summary>Karede bir kez: sütunun ekrandaki dikdörtgeni (kenarlara biraz pay).</summary>
+        void AmgSutunOlc()
+        {
+            var g = agGovde;
+            amgSutunVar = g != null && g.panel != null && g.worldBound.width > 1f && g.worldBound.height > 1f;
+            if (!amgSutunVar) return;
+            var r = g.worldBound;
+            amgSutunRect = new Rect(r.x - 16f, r.y - 8f, r.width + 32f, r.height + 16f);
+        }
+
+        /// <summary>Tanenin kabının yerel koordinatlarında sütun dikdörtgeni ve sönme payı (kap ölçekliyse pay da ölçeklenir).</summary>
+        bool AmgSutunYerel(VisualElement kap, out Rect yerel, out float pay)
+        {
+            yerel = default;
+            pay = 40f;
+            if (!amgSutunVar || kap == null || kap.panel == null) return false;
+            yerel = kap.WorldToLocal(amgSutunRect);
+            pay = 40f * Mathf.Max(0.05f, yerel.width / Mathf.Max(1f, amgSutunRect.width));
+            return true;
+        }
+
+        /// <summary>Nokta sütunun içindeyse 0, kenarından pay kadar uzakta 1.</summary>
+        static float AmgSutunMaske(bool etkin, Rect yerel, float pay, float x, float y)
+        {
+            if (!etkin) return 1f;
+            float dx = Mathf.Max(yerel.xMin - x, 0f, x - yerel.xMax);
+            float dy = Mathf.Max(yerel.yMin - y, 0f, y - yerel.yMax);
+            if (dx <= 0f && dy <= 0f) return 0f;
+            return Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / pay);
         }
 
         /// <summary>Kepenk aralığının içi: pus, şimşek, kar taneleri, rüzgârda savrulan yaprak ve kâğıtlar.</summary>
@@ -1162,6 +1202,7 @@ namespace KuryeTycoon
             if (float.IsNaN(w) || float.IsNaN(h0) || w < 2f || h0 < 2f) return;
             // kar: yavaş düşer, salınır, rüzgârla sola kayar; kenardan çıkan öbür kenardan girer
             bool kar = amgKarSev > 0.001f;
+            bool sutun = AmgSutunYerel(amgDisKap, out var sYerel, out float sPay);   // u276
             for (int i = 0; i < amgKarTane.Count; i++)
             {
                 var t = amgKarTane[i];
@@ -1171,7 +1212,7 @@ namespace KuryeTycoon
                 float y = Mathf.Repeat(fy + simdi * hiz, 1f) * (h0 + 12f) - 6f;
                 float x = Mathf.Repeat(fx + 0.025f * Mathf.Sin(simdi * (0.7f + fx) + i) - amgKarKayma * (0.6f + 0.8f * fy), 1f) * (w + 12f) - 6f;
                 t.style.translate = new Translate(x, y);
-                t.style.opacity = amgKarSev * (0.45f + 0.5f * fx);
+                t.style.opacity = amgKarSev * (0.45f + 0.5f * fx) * AmgSutunMaske(sutun, sYerel, sPay, x, y);
             }
             // savrulanlar: sağdan sola uçar, hafifçe yükselip alçalır, takla atar; rüzgâr arttıkça sayıları artar
             int gorunen = amgRuzgarSev < 0.25f ? 0 : Mathf.CeilToInt(amgSavrulan.Count * Mathf.InverseLerp(0.2f, 0.8f, amgRuzgarSev));
@@ -1187,7 +1228,7 @@ namespace KuryeTycoon
                 float y = h0 * (0.40f + 0.50f * fy) + Mathf.Sin(u * 7f + i) * h0 * 0.07f - u * (1f - u) * h0 * 0.25f;
                 s.style.translate = new Translate(x, y);
                 s.style.rotate = new Rotate(new Angle(simdi * (220f + 260f * fx) + i * 40f, AngleUnit.Degree));
-                s.style.opacity = Mathf.Sin(Mathf.PI * u) * esinti * 0.9f;
+                s.style.opacity = Mathf.Sin(Mathf.PI * u) * esinti * 0.9f * AmgSutunMaske(sutun, sYerel, sPay, x, y);
             }
         }
 
@@ -1207,6 +1248,7 @@ namespace KuryeTycoon
                 var don = new Rotate(new Angle(Mathf.Atan(egim) * Mathf.Rad2Deg, AngleUnit.Degree));
                 foreach (var c in amgYagmurCizgi) c.style.rotate = don;
             }
+            bool sutun = AmgSutunYerel(amgYagmurKap, out var sYerel, out float sPay);   // u276
             // yağmurda çizgilerin yarısı, fırtınada hepsi
             int cizgi = Mathf.RoundToInt(amgYagmurCizgi.Count * Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(0.6f, 1f, amgYagmurSev)));
             for (int i = 0; i < amgYagmurCizgi.Count; i++)
@@ -1219,7 +1261,7 @@ namespace KuryeTycoon
                 float y = Mathf.Repeat(fy + simdi * hiz, 1f) * (h0 + 40f) - 40f;
                 float x = fx * (w * (1f + egim) + 20f) - 10f - (y + 40f) * egim;
                 c.style.translate = new Translate(x, y);
-                c.style.opacity = 0.25f + 0.35f * Mathf.Repeat(fx * 7.3f, 1f);
+                c.style.opacity = (0.25f + 0.35f * Mathf.Repeat(fx * 7.3f, 1f)) * AmgSutunMaske(sutun, sYerel, sPay, x, y + 20f);
             }
             // kepengin alt kenarından düşen damlalar: kenarda biraz durur, sonra ivmeyle düşer
             for (int i = 0; i < amgDamla.Count; i++)

@@ -25,6 +25,8 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         VisualElement agOrta, agDevamKap, agDevamIsik, agDevamCip;
+        /// <summary>u276: logo, slogan ve düğmelerin gövdesi (kar / yağmur / savrulanlar bunun arkasında söner: AmgSutunOlc).</summary>
+        VisualElement agGovde;
         Label agTecrubeDetay, agOdulRozet, agSonGun, agSonKasa;
         Button agKayitlar;
         readonly List<Button> agSira = new List<Button>();
@@ -52,6 +54,7 @@ namespace KuryeTycoon
             agOrta = U.Gecirgen(amMenu, "anamenu-orta", "ag-orta");
             // Gövde: en altta yumuşak koyu gölge (kutu yok; logonun da altında kalsın diye ilk eleman), logo, slogan, hata, sütun
             var govde = U.Gecirgen(agOrta, "ag-govde");
+            agGovde = govde;
             var golge = U.Gecirgen(govde, "ag-golge");
             golge.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             golge.AddToClassList("ag-gir");
@@ -328,7 +331,7 @@ namespace KuryeTycoon
         /// <summary>AnaMenuKaldir'dan.</summary>
         void AgSifirla()
         {
-            agOrta = agDevamKap = agDevamIsik = agDevamCip = null;
+            agOrta = agDevamKap = agDevamIsik = agDevamCip = agGovde = null;
             agTecrubeDetay = agOdulRozet = agSonGun = agSonKasa = null;
             agKayitlar = null;
             agSira.Clear();

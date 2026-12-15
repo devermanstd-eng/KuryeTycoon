@@ -239,6 +239,7 @@ namespace KuryeTycoon
         /// </summary>
         void AmcSavur(List<VisualElement> liste, int gorunen, float simdi, float guc, int tohum, bool takla, float boyM)
         {
+            bool sutun = AmgSutunYerel(amcKap, out var sYerel, out float sPay);   // u276: menü sütununun arkasında söner
             for (int i = 0; i < liste.Count; i++)
             {
                 var e = liste[i];
@@ -258,7 +259,8 @@ namespace KuryeTycoon
                 e.style.translate = new Translate(iu * amgDg, iv * amgDy);
                 e.style.scale = new Scale(new Vector3(olcek, olcek, 1f));
                 if (takla) e.style.rotate = new Rotate(new Angle(simdi * (150f + 220f * fx) * (1f - 0.7f * u) + i * 55f, AngleUnit.Degree));
-                e.style.opacity = guc * Mathf.Clamp01(u * 6f) * (1f - Mathf.SmoothStep(0.7f, 1f, u)) * (takla ? 1f : 0.55f + 0.45f * fx);
+                e.style.opacity = guc * Mathf.Clamp01(u * 6f) * (1f - Mathf.SmoothStep(0.7f, 1f, u)) * (takla ? 1f : 0.55f + 0.45f * fx)
+                                  * AmgSutunMaske(sutun, sYerel, sPay, iu * amgDg, iv * amgDy);
             }
         }
 
