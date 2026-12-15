@@ -31,6 +31,7 @@ Shader "KuryeTycoon/Su"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -94,6 +95,9 @@ Shader "KuryeTycoon/Su"
                 float yatak = lerp(1.0, yatakDoku, icerde);
 
                 Light L = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                #if defined(_LIGHT_COOKIES)
+                    L.color *= SampleMainLightCookie(i.positionWS);      // u269: bulut gölgesi (BulutGolgesi.cs güneşe ışık maskesi koyar)
+                #endif
                 float3 Vd = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float ndl = saturate(dot(N, L.direction));
                 float atten = L.shadowAttenuation * L.distanceAttenuation;

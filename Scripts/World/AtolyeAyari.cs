@@ -157,6 +157,21 @@ namespace KuryeTycoon
         };
 
         /// <summary>
+        /// u269 (yeni görünüm): asfalt sıcak, açık gri. Lavanta gri asfalt karikatür doygunluğunda laciverte dönüyor, uzaktan
+        /// bakınca yol ağı haritayı koyu lacivert çizgilerle bölüyordu; yollar artık geri planda kalır, binalar öne çıkar.
+        /// </summary>
+        static string YeniPaletKarsiligi(string ad)
+        {
+            if (!AtolyeKurucu.YeniPalet) return ad;
+            switch (ad)
+            {
+                case "Pastel_Asfalt_958f9c": return "Pastel_Asfalt_a49e97";
+                case "Pastel_Asfalt_878190": return "Pastel_Asfalt_968f88";
+                default: return ad;
+            }
+        }
+
+        /// <summary>
         /// "Oyunda pastel zemin" açıkken zemin malzemelerini pastel karşılıklarıyla değiştirir (yeni dizi; eşleşme yoksa aynı dizi).
         /// City3D parçanın özgün malzemelerini ilk okurken çağırır: kilit solgunluğu ve gece ışıkları bunun üstüne çalışır.
         /// </summary>
@@ -177,7 +192,7 @@ namespace KuryeTycoon
                     // önekten sonra harf geliyorsa başka malzemedir (ör. "Cimento"): yalnız ad bitişi, '_' ya da boşluk
                     if (n.Length > onek.Length && char.IsLetterOrDigit(n[onek.Length])) continue;
                     if (yeni == null) yeni = (Material[])mats.Clone();
-                    yeni[i] = AtolyeKurucu.Malzeme(PastelEsleme[k, 1]);
+                    yeni[i] = AtolyeKurucu.Malzeme(YeniPaletKarsiligi(PastelEsleme[k, 1]));
                     break;
                 }
             }

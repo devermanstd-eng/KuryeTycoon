@@ -162,12 +162,17 @@ namespace KuryeTycoon
         // ---------------------------------------------------------------- u249 / u253 (deneme): yeni görünümün bina paleti
         // Açık duvar + koyu çatı (şehir uzaktan okunur). u253: u249'un şeker renkleri (nane, pembe, lila) oyuncak gibi duruyordu;
         // ana menüdeki boyalı sahne gibi toprak tonları: krem, kum, aşı boyası, kiremit, adaçayı, toz mavisi. Çatılar kiremit ve arduvaz.
+        // u269: sıralar pastel_parcalar.py'deki DUVAR_RENK / CATI_RENK anlamlarıyla aynı (10–16 Londra tuğlası ve taşı; çatı 6–9
+        // arduvaz, kiremit, kurşun): tasarımların "Victorian = kırmızı tuğla, Georgian = sarı tuğla, arduvaz çatı" seçimi geri geldi.
+        // u253 paleti sırayı bozuyordu (Londra arduvazı kahve-kırmızı oluyordu) ve karikatür doygunluğunda turuncu-kırmızıya
+        // patlıyordu; uzaktan harita yoğun kırmızı gürültü gibi okunuyordu. Doygunluk düşük (karikatür gölgelendiricisi artırıyor).
         static readonly string[] YeniDuvarRenk =
         {
-            "#f1e4c8", "#e9d2a4", "#e6b980", "#dc9670", "#c97a5c", "#efe9dc", "#bccbb1", "#aec2d1",
-            "#dcbcaa", "#e8c672", "#cdb89c", "#f5efe3",
+            "#c4cfd2", "#e4cbbf", "#d7cdbf", "#ede2c6", "#c9d5c0", "#e7d0b2", "#f0ece3", "#dbb29d", "#d2d0ca", "#e5d19c",
+            "#d6c39c", "#c2ab86", "#c38b74", "#ab7562", "#f1ebdf", "#e3ddd1", "#ab9580",
         };
-        static readonly string[] YeniCatiRenk = { "#b4523d", "#9f4430", "#c46a45", "#5a6478", "#46546c", "#7a4a3a", "#8f3f36", "#a85a3e" };
+        // 0 kiremit · 1 turuncu kiremit · 2 mavi arduvaz · 3 bakır pası · 4 mürdüm · 5 gri · 6 arduvaz · 7 açık arduvaz · 8 kırmızı kiremit · 9 kurşun
+        static readonly string[] YeniCatiRenk = { "#a9553f", "#b8744c", "#5f7084", "#6c7e6b", "#7b5d63", "#787a84", "#656e7e", "#878f9c", "#9c5845", "#6c7479" };
 
         /// <summary>Yeni görünümün bina paleti açık mı (YeniGorunum açılışta ana iş parçacığında ayarlar).</summary>
         public static bool YeniPalet { get; private set; }

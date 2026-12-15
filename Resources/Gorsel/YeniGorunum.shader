@@ -28,6 +28,9 @@ Shader "KuryeTycoon/YeniGorunum"
         float4 _YgDiger;        // x doygunluk, y kâğıt dokusu, z vinyet, w mürekkep kalınlığı (piksel)
         float4 _YgPalet;        // x palet uyumu, y koyu griyi laciverte çekme (yollar), z palet doygunluk tabanı, w doygunluk tavanı
         float4 _YgSis;          // rgb hava perspektifi rengi (gök), a gücü (uzakta güçlü)
+        float4 _YgDerinSis;     // u269: x başlangıç (göz uzaklığı), y 1 / uzunluk, z en çok güç, w grileşme
+        float4 _YgDerinRenk;    // u269: rgb pus rengi
+        TEXTURE2D_X_FLOAT(_YgDerinlik);   // u269: kamera derinlik dokusu (YeniGorunum.cs bağlar)
 
         half3 Ornek(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
 
@@ -154,6 +157,18 @@ Shader "KuryeTycoon/YeniGorunum"
             float tavan = _YgPalet.w;
             hsv.y = hsv.y < tavan ? hsv.y : tavan + (1.0 - tavan) * (1.0 - exp(-(hsv.y - tavan) * 3.0)) * 0.35;
             c = HsvRgb(hsv);
+
+            // u269: derinliğe göre hava perspektifi. Kameradan uzaklaştıkça renk grileşir ve soğuk, açık bir pusa döner:
+            // uzak mahalleler geri çekilir, yakındaki ve ortadaki ayrıntı öne çıkar (uzaktan bakınca derinlik ve ölçek duygusu).
+            if (_YgDerinSis.z > 0.001)
+            {
+                float ham = SAMPLE_TEXTURE2D_X_LOD(_YgDerinlik, sampler_PointClamp, uv, 0).r;
+                float goz = LinearEyeDepth(ham, _ZBufferParams);
+                float ds = (1.0 - exp(-max(goz - _YgDerinSis.x, 0.0) * _YgDerinSis.y)) * _YgDerinSis.z;
+                float lg = Parlaklik(c);
+                c = lerp(c, lerp(c, lg.xxx, _YgDerinSis.w), saturate(ds * 1.6));
+                c = lerp(c, _YgDerinRenk.rgb, ds);
+            }
 
             // u255: hava perspektifi: ekranın üstü (kameradan uzak taraf) gök rengine doğru hafifçe solar. Uzaktan bakınca
             // şehre derinlik verir; bütün harita aynı sertlikte olunca ayrıntı gürültü gibi okunuyordu.

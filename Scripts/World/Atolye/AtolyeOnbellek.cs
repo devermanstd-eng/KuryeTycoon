@@ -44,7 +44,7 @@ namespace KuryeTycoon
             {
                 klasor = Path.Combine(Application.persistentDataPath, "atolye_onbellek");
                 Directory.CreateDirectory(klasor);
-                ortakImza = Ozet(AtolyeKurucu.KutImza + "|" + UreticiSurum + "|" + AtolyeKurucu.RenkBirlestirAcik + "|" + Surum + (AtolyeKurucu.YeniPalet ? "|yp2" : "")).Substring(0, 8);
+                ortakImza = Ozet(AtolyeKurucu.KutImza + "|" + UreticiSurum + "|" + AtolyeKurucu.RenkBirlestirAcik + "|" + Surum + (AtolyeKurucu.YeniPalet ? "|yp3" : "")).Substring(0, 8);
                 // başka imzalı (eski sürüm, eski kütüphane) dosyalar silinir: önbellek büyümesin
                 foreach (var f in Directory.GetFiles(klasor, "*.bin"))
                     if (!Path.GetFileName(f).StartsWith(ortakImza)) { try { File.Delete(f); } catch { } }

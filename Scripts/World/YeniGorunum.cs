@@ -71,15 +71,29 @@ namespace KuryeTycoon
         [Range(0f, 1f)] public float paletDoygunluk = 0.35f;
         [Tooltip("Bunun üstündeki doygunluk yumuşakça bastırılır (akşamın turuncusu)")]
         [Range(0.3f, 1f)] public float doygunlukTavani = 1f;   // u257: 0,68 → 1 (kapalı): canlı renkleri de bastırıyordu
-        [Tooltip("Koyu griyi (asfalt) gece mavisine çekme")]
+        [Tooltip("Koyu griyi (asfalt) gece mavisine çekme. u269: yalnız yakında (uzakta yollar haritayı lacivert ağ gibi bölüyordu)")]
         [Range(0f, 1f)] public float yolLacivert = 0.25f;
 
         [Header("Hava perspektifi (u255)")]
-        [Tooltip("Uzakta ekranın üst kısmının gök rengine solma gücü")]
-        [Range(0f, 1f)] public float uzakSis = 0.05f;
+        [Tooltip("Uzakta ekranın üst kısmının gök rengine solma gücü. u269: 0,05 → 0 (yerine derinliğe göre sis)")]
+        [Range(0f, 1f)] public float uzakSis = 0f;
         [Range(0f, 1f)] public float yakinSis = 0f;
         [Tooltip("Gök rengi ortam ışığından alınır; bu çarpanla açılır")]
         [Range(0.5f, 2f)] public float sisParlaklik = 1.3f;
+
+        [Header("Derinliğe göre hava perspektifi (u269)")]
+        [Tooltip("Kameradan uzaklaştıkça renk soğuk, açık bir pusa döner ve doygunluğu azalır (en çok bu kadar)")]
+        [Range(0f, 1f)] public float derinlikSis = 0.42f;
+        [Tooltip("Yakın çekimde derinlik sisinin payı (uzakta tam)")]
+        [Range(0f, 1f)] public float yakinDerinlikPayi = 0.35f;
+        [Tooltip("Sisin başladığı uzaklık: kameranın baktığı noktaya uzaklığın katı")]
+        [Range(0f, 2f)] public float sisBaslangic = 0.8f;
+        [Tooltip("Sisin %63'e ulaştığı ek uzaklık (odak uzaklığının katı)")]
+        [Range(0.2f, 4f)] public float sisUzunluk = 1.4f;
+        [Tooltip("Tam siste renk ne kadar grileşir")]
+        [Range(0f, 1f)] public float sisSoluklastirma = 0.45f;
+        [Tooltip("Pusun rengi (gök rengiyle yarı yarıya karışır)")]
+        public Color pusRengi = new Color(0.72f, 0.80f, 0.93f);
 
         [Header("Pişmiş gölge ve yıpranma (u265)")]
         [Tooltip("Ekran ortam gölgesinin son renge katılma payı (saçak altı, köşe, zemin dibi koyulaşır)")]
@@ -112,6 +126,9 @@ namespace KuryeTycoon
         static readonly int DigerId = Shader.PropertyToID("_YgDiger");
         static readonly int PaletId = Shader.PropertyToID("_YgPalet");
         static readonly int SisId = Shader.PropertyToID("_YgSis");
+        static readonly int DerinSisId = Shader.PropertyToID("_YgDerinSis");
+        static readonly int DerinRenkId = Shader.PropertyToID("_YgDerinRenk");
+        static readonly int DerinlikId = Shader.PropertyToID("_YgDerinlik");
         static readonly int AoGucId = Shader.PropertyToID("_KuryeAoGuc");
         static readonly int YipranmaId = Shader.PropertyToID("_KuryeYipranma");
 
@@ -150,6 +167,7 @@ namespace KuryeTycoon
             var go = new GameObject("Yeni görünüm");
             DontDestroyOnLoad(go);
             go.AddComponent<YeniGorunum>();
+            go.AddComponent<BulutGolgesi>();      // u269
         }
 
         void Awake()
@@ -190,9 +208,18 @@ namespace KuryeTycoon
             mat.SetVector(GolgeId, new Vector4(golgeRengi.r, golgeRengi.g, golgeRengi.b, golgeGucu));
             mat.SetVector(ParlakId, new Vector4(parlakRengi.r, parlakRengi.g, parlakRengi.b, parlakGucu));
             mat.SetVector(MurekkepId, new Vector4(murekkepRengi.r, murekkepRengi.g, murekkepRengi.b, murekkep * Mathf.Lerp(uzakMurekkep, 1f, z)));
-            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert * Mathf.Lerp(0.25f, 1f, z), paletDoygunluk, doygunlukTavani));
+            mat.SetVector(PaletId, new Vector4(paletUyumu, yolLacivert * Mathf.Lerp(0f, 1f, z), paletDoygunluk, doygunlukTavani));   // u269: uzakta 0 (0,25'ti)
             Color gok = (RenderSettings.ambientSkyColor + RenderSettings.ambientEquatorColor) * 0.5f * sisParlaklik;
             mat.SetVector(SisId, new Vector4(Mathf.Clamp01(gok.r), Mathf.Clamp01(gok.g), Mathf.Clamp01(gok.b), Mathf.Lerp(uzakSis, yakinSis, z)));
+            // u269: derinliğe göre hava perspektifi. Odak: kameranın baktığı yer düzlemi noktası (yakınlaşınca sis de yaklaşır)
+            var tr = cam.transform;
+            float odak = tr.forward.y < -0.05f ? Mathf.Clamp(-tr.position.y / tr.forward.y, 5f, 2000f) : 80f;
+            Color pus = Color.Lerp(new Color(Mathf.Clamp01(gok.r), Mathf.Clamp01(gok.g), Mathf.Clamp01(gok.b)), pusRengi, 0.5f);
+            float gece = 1f - Mathf.Clamp01(RenderSettings.sun != null ? RenderSettings.sun.intensity : 1f);
+            pus = Color.Lerp(pus, pus * 0.45f, gece);   // gece pus koyulaşır (geceyi beyaza boyamasın)
+            float sisGucu = derinlikSis * Mathf.Lerp(1f, yakinDerinlikPayi, z);
+            mat.SetVector(DerinSisId, new Vector4(odak * sisBaslangic, 1f / Mathf.Max(1f, odak * sisUzunluk), sisGucu, sisSoluklastirma));
+            mat.SetVector(DerinRenkId, new Vector4(pus.r, pus.g, pus.b, 1f));
             veri.scriptableRenderer.EnqueuePass(gecis);
         }
 
@@ -215,6 +242,37 @@ namespace KuryeTycoon
             {
                 yg = y;
                 renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
+                ConfigureInput(ScriptableRenderPassInput.Depth);      // u269: derinlik sisi kamera derinlik dokusunu okur
+            }
+
+            class BitirVeri
+            {
+                public TextureHandle kaynak, derinlik;
+                public Material mat;
+            }
+
+            /// <summary>u269: bitiriş kendi geçişinde: kamera derinlik dokusunu okuyabilsin (AddBlitPass ek doku bildiremiyor).</summary>
+            static void Bitir(RenderGraph rg, TextureHandle girdi, TextureHandle cikti, TextureHandle derinlik, Material m)
+            {
+                using (var b = rg.AddRasterRenderPass<BitirVeri>("Yeni görünüm: bitiriş", out var v))
+                {
+                    v.kaynak = girdi;
+                    v.derinlik = derinlik;
+                    v.mat = m;
+                    b.UseTexture(girdi, AccessFlags.Read);
+                    if (derinlik.IsValid()) b.UseTexture(derinlik, AccessFlags.Read);
+                    b.SetRenderAttachment(cikti, 0, AccessFlags.Write);
+                    b.SetRenderFunc((BitirVeri d, RasterGraphContext ctx) =>
+                    {
+                        if (d.derinlik.IsValid())
+                        {
+                            RTHandle dr = d.derinlik;
+                            Texture dt = dr.rt != null ? (Texture)dr.rt : dr.externalTexture;
+                            if (dt != null) d.mat.SetTexture(DerinlikId, dt);
+                        }
+                        Blitter.BlitTexture(ctx.cmd, d.kaynak, new Vector4(1f, 1f, 0f, 0f), d.mat, 2);
+                    });
+                }
             }
 
             public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
@@ -233,6 +291,10 @@ namespace KuryeTycoon
                 m.SetFloat(AdimId, Mathf.Max(0.5f, yg.FircaAdimi() * olcek));
                 m.SetVector(DigerId, new Vector4(yg.doygunluk, yg.kagitDokusu * Mathf.Lerp(0.33f, 1f, yg.yakinlik), yg.vinyet, Mathf.Max(0.5f, yg.murekkepKalinligi * olcek)));
 
+                // u269: derinlik dokusu yoksa derinlik sisi kapalı (siyah doku okunup her şey sise gömülmesin)
+                TextureHandle derinlik = kaynak.cameraDepthTexture;
+                if (!derinlik.IsValid()) m.SetVector(DerinSisId, new Vector4(0f, 1f, 0f, 0f));
+
                 tanim.clearBuffer = false;
                 tanim.name = "Yeni görünüm";
                 TextureHandle son = rg.CreateTexture(tanim);
@@ -241,9 +303,9 @@ namespace KuryeTycoon
                     tanim.name = "Yeni görünüm fırça";
                     TextureHandle boya = rg.CreateTexture(tanim);
                     rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, boya, m, yg.YuksekKalite ? 0 : 1), "Yeni görünüm: fırça");
-                    rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(boya, son, m, 2), "Yeni görünüm: bitiriş");
+                    Bitir(rg, boya, son, derinlik, m);
                 }
-                else rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src, son, m, 2), "Yeni görünüm: bitiriş");   // uzakta fırça yok
+                else Bitir(rg, src, son, derinlik, m);   // uzakta fırça yok
                 kaynak.cameraColor = son;
             }
         }
