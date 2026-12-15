@@ -13,10 +13,12 @@ namespace KuryeTycoon
     {
         class UiSiparisler : UiSekme
         {
-            U.Onay otoAta, karOncele, karaListe;
+            U.Onay otoAta;
+            U.AyarSatiri karOncele, karaListe, basitAtama, iadeSatir;   // u277: ayar satırları
             U.Secenekler iadePolitikasi;
-            Label iadeOzet;
-            Label elleNot, basitNot, bekleyenBaslik, bekleyenBos, yoldaBaslik, yoldaBos, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
+            VisualElement iadeHaplar;
+            Label hapIade, hapSaka, hapEngel, hapIadeKayip;
+            Label elleNot, bekleyenBaslik, bekleyenBos, yoldaBaslik, yoldaBos, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
             VisualElement kurumsalKap, yogunlukSerit;
             // u275: üstte özet şeridi, altta katlanır ayarlar
             U.OzetHap hapBekleyen, hapYolda, hapTeslim, hapKayip;
@@ -173,19 +175,37 @@ namespace KuryeTycoon
                     U.Renk(s.yazi, o.keptByCourier || o.deliveredCold ? U.Uyari : U.Soluk);
                 });
 
-                // u275: seyrek değişen ayarlar en altta, kapalı
+                // u275: seyrek değişen ayarlar en altta, kapalı. u277: her ayar tek satır başlık + en çok bir kısa satır;
+                // uzun açıklamalar ipucunda (kullanıcı: "böyle yazılar görsem okumaya üşenirdim").
                 ayarlar = U.KatlanirEkle(kok, "siparis-ayarlar", Dil.L("Atama ve iade ayarları"));
                 var g = ayarlar.govde;
-                karOncele = U.OnayEkle(g, Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"), () => OrderManager.I.prioritizeProfit,
-                                       v => OrderManager.I.prioritizeProfit = v);
-                basitNot = U.Yazi(g, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."), "kucuk", "soluk");
-                var iadeBaslik = U.Yazi(g, Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):"), "kucuk", "soluk");
-                iadeBaslik.style.marginTop = 8;
+                karOncele = U.AyarSatiriEkle(g, Dil.L("Kâra göre ata"), Dil.L("Kapalıysa en hızlı kurye gider"),
+                                             () => OrderManager.I.prioritizeProfit, v => OrderManager.I.prioritizeProfit = v);
+                basitAtama = U.AyarSatiriEkle(g, Dil.L("Basit atama"), Dil.L("En yakın kuryeye gider · akıllısı Gelişim'de"));
+                ui.Ipucu(basitAtama.kok, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."));
+                iadeSatir = U.AyarSatiriEkle(g, Dil.L("İade isteği"), "");
+                iadeSatir.kok.style.borderBottomWidth = 0;
+                ui.Ipucu(iadeSatir.kok, () => Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):") + "\n" +
+                                              Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
                 iadePolitikasi = U.SecenekEkle(g, Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => Dolandiricilik.Politika = v);
+                iadePolitikasi.kok.AddToClassList("ayar-secenek");
                 ui.Ipucu(iadePolitikasi.kok, () => Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
-                karaListe = U.OnayEkle(g, Dil.L("Kara liste: şaka sipariş veren adreslerden sipariş alma"), () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
-                iadeOzet = U.Yazi(g, "", "kucuk", "soluk");
+                karaListe = U.AyarSatiriEkle(g, Dil.L("Kara liste"), Dil.L("Şaka sipariş veren adresler engellenir"),
+                                             () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
+                karaListe.kok.AddToClassList("son");
+                // bugünkü iade / şaka özeti: cümle yerine küçük sayı hapları (hiçbir şey yoksa gizli)
+                iadeHaplar = U.HapSatiri(g);
+                hapIade = U.Yazi(iadeHaplar, "", "hap");
+                hapSaka = U.Yazi(iadeHaplar, "", "hap");
+                hapEngel = U.Yazi(iadeHaplar, "", "hap");
+                hapIadeKayip = U.Yazi(iadeHaplar, "", "hap", "kotu");
+                ui.Ipucu(iadeHaplar, () => Dolandiricilik.BugunOzet());
             }
+
+            /// <summary>u277: seçili iade politikasının tek satırlık etkisi (ayrıntısı ipucunda).</summary>
+            static string IadeKisa(int p) => p == 1 ? Dil.L("Fotoğraf iste: yalanların çoğu reddedilir")
+                                           : p == 2 ? Dil.L("Hiç ödeme: para kalır, itibar düşer")
+                                           : Dil.L("Hep öde: müşteri mutlu, dolandırıcı artar");
 
             Satir SatirKur(Order o)
             {
@@ -344,12 +364,24 @@ namespace KuryeTycoon
                 U.Metin(hapKayip.sayi, lostTotal.ToString());
                 hapKayip.Durum(lostTotal > 0 ? "kotu" : "");
                 iadePolitikasi.Yenile();
+                U.Metin(iadeSatir.alt, IadeKisa(Dolandiricilik.Politika));
+                U.Goster(iadeSatir.alt, true);
                 karaListe.Yenile();
-                U.Metin(iadeOzet, Dolandiricilik.BugunOzet());
                 bool akilli = UpgradeManager.I.SmartDispatch;
                 U.Goster(karOncele.kok, akilli);
                 if (akilli) karOncele.Yenile();
-                U.Goster(basitNot, !akilli);
+                U.Goster(basitAtama.kok, !akilli);
+                // bugünkü iade / şaka hapları
+                bool talep = Dolandiricilik.TalepBugun > 0, saka = Dolandiricilik.SahteBugun > 0, engel = Dolandiricilik.EngellenenBugun > 0, kayip = Dolandiricilik.KayipBugun > 0;
+                U.Goster(iadeHaplar, talep || saka || engel);
+                U.Goster(hapIade, talep);
+                if (talep) U.Metin(hapIade, Dil.F("{0} iade", Dolandiricilik.TalepBugun));
+                U.Goster(hapSaka, saka);
+                if (saka) U.Metin(hapSaka, Dil.F("{0} şaka", Dolandiricilik.SahteBugun));
+                U.Goster(hapEngel, engel);
+                if (engel) U.Metin(hapEngel, Dil.F("{0} engellendi", Dolandiricilik.EngellenenBugun));
+                U.Goster(hapIadeKayip, kayip);
+                if (kayip) U.Metin(hapIadeKayip, "−" + Ft(Dolandiricilik.KayipBugun));
                 U.Goster(yogunlukSerit, om.IsBusy);
 
                 var ks = KurumsalSiparisler.I;

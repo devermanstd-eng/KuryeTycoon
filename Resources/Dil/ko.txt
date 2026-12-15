@@ -6898,3 +6898,15 @@ KAYIP	놓친 주문
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	혼잡: 대기 주문이 빈 배달원보다 많습니다. 해결: 배달원 추가 또는 부스트.
 Yolda kurye yok.	배달 중인 배달원이 없습니다.
 Atama ve iade ayarları	배정 및 환불 설정
+Kâra göre ata	수익 기준 배정
+Kapalıysa en hızlı kurye gider	끄면 가장 빠른 배달원
+En yakın kuryeye gider · akıllısı Gelişim'de	가장 가까운 배달원에게 · 스마트는 업그레이드에서
+İade isteği	환불 요청
+Kara liste	블랙리스트
+Şaka sipariş veren adresler engellenir	장난 주문 주소 차단
+Fotoğraf iste: yalanların çoğu reddedilir	사진 요구: 대부분의 거짓말 거절
+Hiç ödeme: para kalır, itibar düşer	지급 안 함: 돈은 남고 평판 하락
+Hep öde: müşteri mutlu, dolandırıcı artar	항상 지급: 고객 만족, 사기꾼 증가
+{0} iade	환불 {0}
+{0} şaka	장난 {0}
+{0} engellendi	차단 {0}

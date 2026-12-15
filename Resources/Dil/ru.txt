@@ -6898,3 +6898,15 @@ KAYIP	ПОТЕРЯНО
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Наплыв: ожидающих заказов больше, чем свободных курьеров. Решение: больше курьеров или буст.
 Yolda kurye yok.	Нет курьеров в пути.
 Atama ve iade ayarları	Настройки назначения и возвратов
+Kâra göre ata	Назначать по прибыли
+Kapalıysa en hızlı kurye gider	Если выключено — едет самый быстрый
+En yakın kuryeye gider · akıllısı Gelişim'de	Идёт ближайшему курьеру · умное — в Улучшениях
+İade isteği	Запросы на возврат
+Kara liste	Чёрный список
+Şaka sipariş veren adresler engellenir	Адреса шуточных заказов блокируются
+Fotoğraf iste: yalanların çoğu reddedilir	Требовать фото: почти вся ложь отклоняется
+Hiç ödeme: para kalır, itibar düşer	Не платить: деньги целы, рейтинг падает
+Hep öde: müşteri mutlu, dolandırıcı artar	Всегда платить: клиенты довольны, мошенников больше
+{0} iade	возвратов: {0}
+{0} şaka	шуток: {0}
+{0} engellendi	заблокировано: {0}

@@ -6898,3 +6898,15 @@ KAYIP	逃した注文
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	混雑：空いている配達員より待ちの注文が多い。対策：配達員を増やすかブースト。
 Yolda kurye yok.	配達中の配達員はいません。
 Atama ve iade ayarları	割り当てと返金の設定
+Kâra göre ata	利益で割り当て
+Kapalıysa en hızlı kurye gider	オフなら最速の配達員
+En yakın kuryeye gider · akıllısı Gelişim'de	最寄りの配達員へ · スマートは強化で
+İade isteği	返金リクエスト
+Kara liste	ブラックリスト
+Şaka sipariş veren adresler engellenir	いたずら注文の住所をブロック
+Fotoğraf iste: yalanların çoğu reddedilir	写真を要求：ほとんどの嘘を却下
+Hiç ödeme: para kalır, itibar düşer	払わない：お金は残り評判が下がる
+Hep öde: müşteri mutlu, dolandırıcı artar	常に払う：客は満足、詐欺が増える
+{0} iade	返金 {0}
+{0} şaka	いたずら {0}
+{0} engellendi	ブロック {0}

@@ -262,6 +262,46 @@ namespace KuryeTycoon
             return k;
         }
 
+        /// <summary>
+        /// u277: ayar satırı (telefon ayarları gibi): solda kalın başlık ve altında en çok bir kısa satır, sağda denetim
+        /// (onay kutusu ya da hiçbir şey). Uzun açıklama yazılmaz: ipucuna konur. Onay verilirse satırın tamamı tıklanır.
+        /// </summary>
+        public class AyarSatiri
+        {
+            public VisualElement kok, sag;
+            public Label baslik, alt;
+            public Onay onay;
+            public void Yenile() { onay?.Yenile(); }
+        }
+
+        public static AyarSatiri AyarSatiriEkle(VisualElement ust, string baslik, string alt, Func<bool> oku = null, Action<bool> yaz = null)
+        {
+            var a = new AyarSatiri();
+            a.kok = El(ust, "ayar-satir");
+            var sol = Gecirgen(a.kok, "ayar-sol");
+            a.baslik = Kalin(sol, baslik, "ayar-baslik");
+            a.alt = Yazi(sol, alt, "ayar-alt");
+            Goster(a.alt, !string.IsNullOrEmpty(alt));
+            a.sag = Gecirgen(a.kok, "ayar-sag");
+            if (oku != null && yaz != null)
+            {
+                a.onay = OnayEkle(a.sag, "", oku, yaz);
+                Goster(a.onay.yazi, false);
+                a.kok.AddToClassList("tiklanir");
+                var o = a.onay;
+                a.kok.RegisterCallback<ClickEvent>(e =>
+                {
+                    if (e.target is VisualElement t && (t == o.kok || o.kok.Contains(t))) return;   // kutunun kendisi zaten değiştirir
+                    o.yaz(!o.oku());
+                    o.Yenile();
+                });
+            }
+            return a;
+        }
+
+        /// <summary>Küçük sayı hapları satırı (ör. "2 iade · 1 şaka"): boşsa gizli.</summary>
+        public static VisualElement HapSatiri(VisualElement ust) => El(ust, "hap-satir");
+
         /// <summary>Uyarı şeridi: solda renkli kenar, kısa tek cümle (ayrıntı ipucunda).</summary>
         public static Label UyariSeridi(VisualElement ust, string metin, out VisualElement serit)
         {

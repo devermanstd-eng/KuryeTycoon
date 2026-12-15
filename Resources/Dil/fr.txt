@@ -6898,3 +6898,15 @@ KAYIP	PERDUES
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Saturation : plus de commandes en attente que de livreurs libres. Solution : plus de livreurs ou un boost.
 Yolda kurye yok.	Aucun livreur en route.
 Atama ve iade ayarları	Réglages d'attribution et de remboursement
+Kâra göre ata	Attribuer selon le profit
+Kapalıysa en hızlı kurye gider	Désactivé : le plus rapide y va
+En yakın kuryeye gider · akıllısı Gelişim'de	Va au livreur le plus proche · l'intelligente dans Améliorations
+İade isteği	Demandes de remboursement
+Kara liste	Liste noire
+Şaka sipariş veren adresler engellenir	Les adresses de fausses commandes sont bloquées
+Fotoğraf iste: yalanların çoğu reddedilir	Demander une photo : la plupart des mensonges refusés
+Hiç ödeme: para kalır, itibar düşer	Ne jamais payer : l'argent reste, la réputation baisse
+Hep öde: müşteri mutlu, dolandırıcı artar	Toujours payer : clients ravis, plus d'escrocs
+{0} iade	{0} remboursements
+{0} şaka	{0} canulars
+{0} engellendi	{0} bloqués

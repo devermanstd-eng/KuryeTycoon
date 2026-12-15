@@ -6898,3 +6898,15 @@ KAYIP	PERDIDOS
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Sobrecarga: há mais pedidos à espera do que estafetas livres. Solução: mais estafetas ou um boost.
 Yolda kurye yok.	Nenhum estafeta a caminho.
 Atama ve iade ayarları	Definições de atribuição e reembolso
+Kâra göre ata	Atribuir por lucro
+Kapalıysa en hızlı kurye gider	Desligado: vai o estafeta mais rápido
+En yakın kuryeye gider · akıllısı Gelişim'de	Vai para o estafeta mais próximo · a inteligente em Melhorias
+İade isteği	Pedidos de reembolso
+Kara liste	Lista negra
+Şaka sipariş veren adresler engellenir	Moradas de pedidos falsos são bloqueadas
+Fotoğraf iste: yalanların çoğu reddedilir	Pedir foto: a maioria das mentiras é recusada
+Hiç ödeme: para kalır, itibar düşer	Nunca pagar: o dinheiro fica, a reputação cai
+Hep öde: müşteri mutlu, dolandırıcı artar	Pagar sempre: clientes felizes, mais burlões
+{0} iade	{0} reembolsos
+{0} şaka	{0} brincadeiras
+{0} engellendi	{0} bloqueados

@@ -6898,3 +6898,15 @@ KAYIP	UTRACONE
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Duży ruch: więcej oczekujących zamówień niż wolnych kurierów. Rozwiązanie: więcej kurierów albo boost.
 Yolda kurye yok.	Brak kurierów w drodze.
 Atama ve iade ayarları	Ustawienia przydziału i zwrotów
+Kâra göre ata	Przydzielaj według zysku
+Kapalıysa en hızlı kurye gider	Wyłączone: jedzie najszybszy kurier
+En yakın kuryeye gider · akıllısı Gelişim'de	Trafia do najbliższego kuriera · inteligentny w Ulepszeniach
+İade isteği	Prośby o zwrot
+Kara liste	Czarna lista
+Şaka sipariş veren adresler engellenir	Adresy żartobliwych zamówień są blokowane
+Fotoğraf iste: yalanların çoğu reddedilir	Proś o zdjęcie: większość kłamstw odrzucona
+Hiç ödeme: para kalır, itibar düşer	Nigdy nie płać: pieniądze zostają, reputacja spada
+Hep öde: müşteri mutlu, dolandırıcı artar	Zawsze płać: klienci zadowoleni, więcej oszustów
+{0} iade	{0} zwrotów
+{0} şaka	{0} żartów
+{0} engellendi	{0} zablokowanych

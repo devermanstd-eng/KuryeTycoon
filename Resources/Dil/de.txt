@@ -6898,3 +6898,15 @@ KAYIP	VERLOREN
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Hochbetrieb: mehr wartende Bestellungen als freie Kuriere. Lösung: mehr Kuriere oder ein Boost.
 Yolda kurye yok.	Keine Kuriere unterwegs.
 Atama ve iade ayarları	Zuweisungs- und Erstattungseinstellungen
+Kâra göre ata	Nach Gewinn zuweisen
+Kapalıysa en hızlı kurye gider	Aus: der schnellste Kurier fährt
+En yakın kuryeye gider · akıllısı Gelişim'de	Geht an den nächsten Kurier · die smarte in Upgrades
+İade isteği	Erstattungswünsche
+Kara liste	Sperrliste
+Şaka sipariş veren adresler engellenir	Adressen mit Scherzbestellungen werden gesperrt
+Fotoğraf iste: yalanların çoğu reddedilir	Foto verlangen: die meisten Lügen werden abgelehnt
+Hiç ödeme: para kalır, itibar düşer	Nie zahlen: Geld bleibt, Ruf sinkt
+Hep öde: müşteri mutlu, dolandırıcı artar	Immer zahlen: Kunden froh, mehr Betrüger
+{0} iade	{0} Erstattungen
+{0} şaka	{0} Scherze
+{0} engellendi	{0} gesperrt

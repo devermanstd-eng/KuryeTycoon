@@ -6898,3 +6898,15 @@ KAYIP	PERSI
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Affollamento: più ordini in attesa che rider liberi. Soluzione: più rider o un boost.
 Yolda kurye yok.	Nessun rider in viaggio.
 Atama ve iade ayarları	Impostazioni di assegnazione e rimborso
+Kâra göre ata	Assegna in base al profitto
+Kapalıysa en hızlı kurye gider	Se spento, va il rider più veloce
+En yakın kuryeye gider · akıllısı Gelişim'de	Va al rider più vicino · quella smart in Potenziamenti
+İade isteği	Richieste di rimborso
+Kara liste	Lista nera
+Şaka sipariş veren adresler engellenir	Gli indirizzi degli ordini scherzo vengono bloccati
+Fotoğraf iste: yalanların çoğu reddedilir	Chiedi una foto: quasi tutte le bugie respinte
+Hiç ödeme: para kalır, itibar düşer	Mai pagare: i soldi restano, la reputazione cala
+Hep öde: müşteri mutlu, dolandırıcı artar	Paga sempre: clienti felici, più truffatori
+{0} iade	{0} rimborsi
+{0} şaka	{0} scherzi
+{0} engellendi	{0} bloccati

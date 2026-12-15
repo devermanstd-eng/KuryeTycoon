@@ -6898,3 +6898,15 @@ KAYIP	المفقودة
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	ازدحام: الطلبات المنتظرة أكثر من المندوبين المتاحين. الحل: مندوبون أكثر أو تعزيز.
 Yolda kurye yok.	لا يوجد مندوبون في الطريق.
 Atama ve iade ayarları	إعدادات الإسناد والاسترداد
+Kâra göre ata	الإسناد حسب الربح
+Kapalıysa en hızlı kurye gider	عند الإيقاف يذهب الأسرع
+En yakın kuryeye gider · akıllısı Gelişim'de	يذهب لأقرب مندوب · الذكي في التطويرات
+İade isteği	طلبات الاسترداد
+Kara liste	القائمة السوداء
+Şaka sipariş veren adresler engellenir	تُحظر عناوين الطلبات المزيفة
+Fotoğraf iste: yalanların çoğu reddedilir	اطلب صورة: تُرفض معظم الأكاذيب
+Hiç ödeme: para kalır, itibar düşer	لا تدفع أبدًا: يبقى المال وتنخفض السمعة
+Hep öde: müşteri mutlu, dolandırıcı artar	ادفع دائمًا: عملاء سعداء ومحتالون أكثر
+{0} iade	{0} استرداد
+{0} şaka	{0} مزاح
+{0} engellendi	{0} محظور

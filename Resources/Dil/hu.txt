@@ -6898,3 +6898,15 @@ KAYIP	ELVESZETT
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Csúcsidő: több rendelés vár, mint ahány szabad futár van. Megoldás: több futár vagy boost.
 Yolda kurye yok.	Nincs úton lévő futár.
 Atama ve iade ayarları	Kiosztási és visszatérítési beállítások
+Kâra göre ata	Kiosztás haszon szerint
+Kapalıysa en hızlı kurye gider	Kikapcsolva a leggyorsabb futár megy
+En yakın kuryeye gider · akıllısı Gelişim'de	A legközelebbi futárhoz megy · az okos a Fejlesztésekben
+İade isteği	Visszatérítési kérés
+Kara liste	Feketelista
+Şaka sipariş veren adresler engellenir	A tréfás rendelők címei tiltva
+Fotoğraf iste: yalanların çoğu reddedilir	Fotó kérése: a legtöbb hazugság elutasítva
+Hiç ödeme: para kalır, itibar düşer	Soha ne fizess: a pénz marad, a hírnév csökken
+Hep öde: müşteri mutlu, dolandırıcı artar	Mindig fizess: elégedett vevők, több csaló
+{0} iade	{0} visszatérítés
+{0} şaka	{0} tréfa
+{0} engellendi	{0} tiltva

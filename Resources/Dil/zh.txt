@@ -6898,3 +6898,15 @@ KAYIP	流失
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	繁忙：等待的订单多于空闲骑手。对策：增加骑手或使用加成。
 Yolda kurye yok.	没有在途骑手。
 Atama ve iade ayarları	分配与退款设置
+Kâra göre ata	按利润分配
+Kapalıysa en hızlı kurye gider	关闭时派最快的骑手
+En yakın kuryeye gider · akıllısı Gelişim'de	派给最近的骑手 · 智能分配在升级中
+İade isteği	退款请求
+Kara liste	黑名单
+Şaka sipariş veren adresler engellenir	屏蔽恶作剧订单地址
+Fotoğraf iste: yalanların çoğu reddedilir	要求照片：多数谎报被拒
+Hiç ödeme: para kalır, itibar düşer	从不退款：钱保住，口碑下降
+Hep öde: müşteri mutlu, dolandırıcı artar	总是退款：顾客满意，骗子增多
+{0} iade	退款 {0}
+{0} şaka	恶作剧 {0}
+{0} engellendi	已屏蔽 {0}

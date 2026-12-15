@@ -6898,3 +6898,15 @@ KAYIP	LOST
 Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Busy: more orders are waiting than there are free couriers. Fix: more couriers or a boost.
 Yolda kurye yok.	No couriers on the road.
 Atama ve iade ayarları	Dispatch and refund settings
+Kâra göre ata	Assign by profit
+Kapalıysa en hızlı kurye gider	When off, the fastest courier goes
+En yakın kuryeye gider · akıllısı Gelişim'de	Goes to the nearest courier · smart one in Upgrades
+İade isteği	Refund requests
+Kara liste	Blacklist
+Şaka sipariş veren adresler engellenir	Prank-order addresses are blocked
+Fotoğraf iste: yalanların çoğu reddedilir	Ask for a photo: most lies are rejected
+Hiç ödeme: para kalır, itibar düşer	Never pay: you keep the money, rating drops
+Hep öde: müşteri mutlu, dolandırıcı artar	Always pay: happy customers, more fraudsters
+{0} iade	{0} refunds
+{0} şaka	{0} pranks
+{0} engellendi	{0} blocked
