@@ -54,7 +54,7 @@ namespace KuryeTycoon
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
         [Header("Renk")]
-        [Range(0.5f, 1.8f)] public float doygunluk = 1.25f;
+        [Range(0.5f, 1.8f)] public float doygunluk = 1.1f;
         public Color golgeRengi = new Color(0.36f, 0.33f, 0.62f);
         [Range(0f, 1f)] public float golgeGucu = 0.22f;
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);
@@ -62,7 +62,7 @@ namespace KuryeTycoon
 
         [Header("Palet")]
         [Tooltip("Renk tonlarını on renklik uyumlu palete çekme gücü (0 kapalı)")]
-        [Range(0f, 1f)] public float paletUyumu = 0.3f;
+        [Range(0f, 1f)] public float paletUyumu = 0f;
         [Tooltip("Palete çekilen renklerin en düşük doygunluğu")]
         [Range(0f, 1f)] public float paletDoygunluk = 0.35f;
         [Tooltip("Bunun üstündeki doygunluk yumuşakça bastırılır (akşamın turuncusu)")]

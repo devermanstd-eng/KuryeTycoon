@@ -73,13 +73,20 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Şu an geçerli seviye.</summary>
-        public static int Seviye => Ayar == Otomatik ? OtoSonuc : Ayar;
+        /// <summary>Şu an geçerli seviye. u253 (deneme): yeni görünüm açıkken her zaman Yüksek (otomatik mod indiremez).</summary>
+        public static int Seviye => UstKalite ? Yuksek : Ayar == Otomatik ? OtoSonuc : Ayar;
+
+        /// <summary>
+        /// u253 (deneme, yeni görünüm): en üst kalite, kare hızı gözetilmez. Yüksek'in üstüne: çözünürlük ölçeği 1,25 (Retina) /
+        /// 1,5 (süper örnekleme), MSAA 4x + yüksek kaliteli SMAA, 4 gölge kademesi, 4096 gölge haritası, uzun gölge mesafesi,
+        /// uzak binalar tam modelde (LOD çarpanı 3), yüksek örnekli SSAO, gece 128 lamba ışığı, zorunlu anizotropik süzme.
+        /// </summary>
+        public static bool UstKalite => YeniGorunum.Acik;
 
         // ---------------------------------------------------------------- diğer sistemlerin okuduğu değerler
 
         /// <summary>Gece aynı anda gerçek ışık alan sokak lambası sayısı.</summary>
-        public static int LambaIsigi => Seviye == Yuksek ? 72 : Seviye == Orta ? 32 : 12;
+        public static int LambaIsigi => UstKalite ? 128 : Seviye == Yuksek ? 72 : Seviye == Orta ? 32 : 12;
 
         /// <summary>Yağmur, kar ve sıçrama yoğunluğu çarpanı.</summary>
         public static float HavaCarpani => Seviye == Yuksek ? 1f : Seviye == Orta ? 0.6f : 0.3f;
@@ -101,7 +108,7 @@ namespace KuryeTycoon
         /// (u74) LOD uzaklık çarpanı (QualitySettings.lodBias), sabit: Yüksek 1,25 · Orta 1,1 · Düşük 0,8. Eskiden açılıştaki değerin
         /// LodCarpani katıydı; editörde o değer oturumdan oturuma kayıyordu (28.11: Düşük'te bir oturumda 1,1, ötekinde 2,0).
         /// </summary>
-        public static float LodBiasDegeri => Seviye == Yuksek ? 1.25f : Seviye == Orta ? 1.1f : 0.8f;   // Yüksek 1,5 → 1,25 (yakın zoomda 3 700 bina hafif modelde, 78 M üçgen)
+        public static float LodBiasDegeri => UstKalite ? 3f : Seviye == Yuksek ? 1.25f : Seviye == Orta ? 1.1f : 0.8f;   // Yüksek 1,5 → 1,25 (yakın zoomda 3 700 bina hafif modelde, 78 M üçgen)
         public static bool Isima => Seviye >= Orta;
 
         // ---------------------------------------------------------------- maket bulanıklığı ve ortam gölgesi (Ayarlar > Harita)
@@ -239,8 +246,20 @@ namespace KuryeTycoon
                     a.renderScale = 0.7f;
                     a.supportsHDR = false;
                 }
+                if (UstKalite)
+                {
+                    a.shadowDistance = golgeUst = Mathf.Max(oShadowDistance, 200f);
+                    a.shadowCascadeCount = 4;
+                    Yaz(a, "mainLightShadowmapResolution", "m_MainLightShadowmapResolution", 4096);
+                    a.msaaSampleCount = 4;
+                    a.renderScale = retina ? 1.25f : 1.5f;
+                    a.supportsHDR = true;
+                    QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+                    QualitySettings.globalTextureMipmapLimit = 0;
+                }
                 var ssao = Ssao();
                 if (ssao != null) ssao.SetActive(OrtamGolgesi);
+                SsaoKalitesi(ssao, UstKalite);
                 uygulandi = true;
             }
             if (Gorsel3D.I != null) Gorsel3D.I.KaliteyeUy();
@@ -251,6 +270,40 @@ namespace KuryeTycoon
 
         static bool lodAlindi;
         static float oLodBias = 1f;
+
+        // u253: SSAO örnek sayısı ve bulanıklık kalitesi (renderer dosyasında Orta / düşük). Ayar sınıfı URP'nin iç türü: alan adları
+        // yansımayla, bulunamazsa sessizce geçer. Eski değerler saklanır, oyundan çıkınca geri yazılır (dosya değişmiş görünmesin).
+        static object ssaoAyarEski;
+
+        static void SsaoKalitesi(ScriptableRendererFeature f, bool ust)
+        {
+            if (f == null) return;
+            try
+            {
+                var alan = f.GetType().GetField("m_Settings", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                var ayar = alan?.GetValue(f);
+                if (ayar == null) return;
+                var tur = ayar.GetType();
+                if (ssaoAyarEski == null)
+                {
+                    var kopya = System.Activator.CreateInstance(tur);
+                    foreach (var fi in tur.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) fi.SetValue(kopya, fi.GetValue(ayar));
+                    ssaoAyarEski = kopya;
+                }
+                var kaynak = ssaoAyarEski;
+                foreach (var fi in tur.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) fi.SetValue(ayar, fi.GetValue(kaynak));
+                if (ust)
+                {
+                    void Sec(string ad, int deger) { var fi = tur.GetField(ad); if (fi != null && fi.FieldType.IsEnum) fi.SetValue(ayar, System.Enum.ToObject(fi.FieldType, deger)); }
+                    Sec("Samples", 0);       // AOSampleOption.High
+                    Sec("BlurQuality", 0);   // AOBlurQualityOptions.High
+                    var ds = tur.GetField("Downsample"); if (ds != null && ds.FieldType == typeof(bool)) ds.SetValue(ayar, false);
+                }
+                alan.SetValue(f, ayar);   // yapı (struct) çıkarsa da yazılsın
+                f.Create();
+            }
+            catch (System.Exception e) { Debug.LogWarning("[GrafikKalitesi] SSAO kalitesi ayarlanamadı: " + e.Message); }
+        }
 
         /// <summary>Seçili seviyenin LOD uzaklık çarpanı (Uygula hiç çalışmadıysa NaN).</summary>
         public static float HedefLodBias => lodAlindi ? LodBiasDegeri : float.NaN;
@@ -269,7 +322,7 @@ namespace KuryeTycoon
             if (a == null) return;
             if (!MapCamera.I.GroundPoint(cam, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out var p)) return;
             float d = Vector3.Distance(cam.transform.position, new Vector3(p.x, p.y, 0f));
-            float hedef = Mathf.Clamp(d * 2.2f, 15f, golgeUst);
+            float hedef = UstKalite ? Mathf.Clamp(d * 3.5f, 40f, golgeUst) : Mathf.Clamp(d * 2.2f, 15f, golgeUst);
             if (Mathf.Abs(a.shadowDistance - hedef) > hedef * 0.1f) a.shadowDistance = hedef;
         }
 
@@ -322,7 +375,7 @@ namespace KuryeTycoon
                 a.supportsHDR = oHdr;
             }
             var ssao = Ssao();
-            if (ssao != null) ssao.SetActive(oSsao);
+            if (ssao != null) { SsaoKalitesi(ssao, false); ssao.SetActive(oSsao); }
             uygulandi = false;
         }
 

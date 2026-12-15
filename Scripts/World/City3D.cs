@@ -2126,7 +2126,7 @@ namespace KuryeTycoon
         {
             kirParseller.Clear();
             if (kirAlanlari == null || kirAlanlari.Length == 0) return;
-            float menzil = GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 26f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 18f : 11f;
+            float menzil = GrafikKalitesi.UstKalite ? 40f : GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 26f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 18f : 11f;
             var parent = new GameObject("Kır parselleri (3D)").transform;
             parent.SetParent(root, false);
             int fi = 0;
@@ -2299,7 +2299,7 @@ namespace KuryeTycoon
             // u102: çayır çimi (Cim) açıkken eski Blender çayır parçaları kurulmaz: her biri yuvarlak bir çim diski üstünde
             // (kayalık parçada kaya), kırın üstünde yeşil yassı pul gibi duruyordu; çimi Cim zaten örtüyor.
             if (Cim.Acik) return;
-            float menzil = GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 24f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 16f : 9f;
+            float menzil = GrafikKalitesi.UstKalite ? 36f : GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? 24f : GrafikKalitesi.Seviye == GrafikKalitesi.Orta ? 16f : 9f;
             var parent = new GameObject("Çayır (3D)");
             parent.transform.SetParent(root, false);
             var rnd = new System.Random(5150);

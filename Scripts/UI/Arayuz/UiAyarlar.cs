@@ -208,8 +208,8 @@ namespace KuryeTycoon
                             (ts == 2 ? Dil.L("açık (iki kenar)") : ts == 1 ? Dil.L("açık") : Dil.L("kapalı")));
                     y.Secim(EfektSecimleri, EfektIndeksi(GrafikKalitesi.TiltShiftSecimi), v => GrafikKalitesi.TiltShiftSecimi = EfektSecimi(v));
                     // u245 deneme: yeni görünüm (boyalı resim)
-                    y.Onay(Dil.L("Yeni görünüm (deneme): şehir boyalı resim gibi; fırça, mürekkep kenarı, kâğıt dokusu, serin ışık. Bina ve zemin renkleri oyun yeniden açılınca değişir"),
-                           YeniGorunum.Acik, v => YeniGorunum.Acik = v);
+                    y.Onay(Dil.L("Yeni görünüm (deneme): şehir boyalı resim gibi; fırça, mürekkep kenarı, kâğıt dokusu, serin ışık, en üst grafik kalitesi (kare hızı düşer). Bina ve zemin renkleri oyun yeniden açılınca değişir"),
+                           YeniGorunum.Acik, v => { YeniGorunum.Acik = v; GrafikKalitesi.Uygula(); });
                     y.Kucuk(Dil.L("Ortam gölgesi (SSAO): binaların, ağaçların ve araçların yere bastığı yerde yumuşak temas gölgesi. Şu an: ") +
                             (GrafikKalitesi.OrtamGolgesi ? Dil.L("açık") : Dil.L("kapalı")));
                     y.Secim(EfektSecimleri, EfektIndeksi(GrafikKalitesi.OrtamGolgesiSecimi), v => GrafikKalitesi.OrtamGolgesiSecimi = EfektSecimi(v));

@@ -155,15 +155,15 @@ namespace KuryeTycoon
         public static float KatBoyu => Kut != null ? Kut.kat : 3f;
         public static int Izgara => Kut != null ? Kut.izgara : 5;
 
-        // ---------------------------------------------------------------- u249 (deneme): yeni görünümün bina paleti
-        // Christmas XP ve yeni ana menüdeki gibi: açık, sıcak duvarlar + koyu, doygun çatılar (gri-mor düz çatılar yerine).
-        // Duvar ile çatı arasındaki parlaklık farkı şehri uzaktan okunur yapar; palet dar, renkler birbiriyle uyumlu.
+        // ---------------------------------------------------------------- u249 / u253 (deneme): yeni görünümün bina paleti
+        // Açık duvar + koyu çatı (şehir uzaktan okunur). u253: u249'un şeker renkleri (nane, pembe, lila) oyuncak gibi duruyordu;
+        // ana menüdeki boyalı sahne gibi toprak tonları: krem, kum, aşı boyası, kiremit, adaçayı, toz mavisi. Çatılar kiremit ve arduvaz.
         static readonly string[] YeniDuvarRenk =
         {
-            "#f6ecd6", "#f3d27a", "#f0957a", "#f4b4a8", "#de7b58", "#93c6e4", "#6fbcb0", "#b0dfc2",
-            "#c3b2e2", "#cf5d48", "#f8f4ec", "#ebcd9f",
+            "#f1e4c8", "#e9d2a4", "#e6b980", "#dc9670", "#c97a5c", "#efe9dc", "#bccbb1", "#aec2d1",
+            "#dcbcaa", "#e8c672", "#cdb89c", "#f5efe3",
         };
-        static readonly string[] YeniCatiRenk = { "#c4473a", "#d6673f", "#2f4a7a", "#3f7f78", "#56689e", "#8a3a4a", "#465673", "#b5503f" };
+        static readonly string[] YeniCatiRenk = { "#b4523d", "#9f4430", "#c46a45", "#5a6478", "#46546c", "#7a4a3a", "#8f3f36", "#a85a3e" };
 
         /// <summary>Yeni görünümün bina paleti açık mı (YeniGorunum açılışta ana iş parçacığında ayarlar).</summary>
         public static bool YeniPalet { get; private set; }

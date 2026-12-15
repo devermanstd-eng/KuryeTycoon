@@ -316,6 +316,7 @@ namespace KuryeTycoon
                     // Bir pikselde NaN / sonsuz çıkarsa (bozuk normal) bloom ve alan derinliği onu büyük siyah daireye çevirmesin
                     data.stopNaN = true;
                     data.antialiasing = GrafikKalitesi.KenarYumusatma;
+                    if (GrafikKalitesi.UstKalite) data.antialiasingQuality = AntialiasingQuality.High;   // u253
                 }
             }
             // u149: yükleme ekranı açıkken kamera şehri çizmiyor: ışık, ortam ve maket güncellemesi atlanır (perde kapanınca ilk karede yapılır)
