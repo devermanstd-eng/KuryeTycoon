@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	مدفوعات المندوبين المعلقة
 ortaklık kilitli	الشراكة مقفلة
 {0} gün geç	متأخر {0} يوم
 İşletme faturası	فاتورة التشغيل
+"?" balonu yerine (Kayıtlar)	بدلًا من فقاعة "?" (التسجيلات)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 بسرعة ×{0:0} (حتى 64×)
+Arayüz görünümü	نمط الواجهة
+Açıklamalar hep açık	الأوصاف ظاهرة دائمًا
+Açılan	مفتوحة
+Bina cephesi düzeltme	تصحيح واجهة المبنى
+Bütün menüleri baştan aç	فتح كل القوائم من البداية
+Efekt sesleri	المؤثرات الصوتية
+Ekspres teslimat	توصيل سريع
+Ekspresler geç kalıyor	الطلبات السريعة تتأخر
+FPS göstergesi	عداد الإطارات
+Gece hızlı geçsin	ليالٍ سريعة
+Gece ve gündüz	الليل والنهار
+Gerçek ışık ve gölge (3D)	إضاءة وظلال حقيقية (ثلاثية الأبعاد)
+Gerçekçi çim (deneme)	عشب واقعي (تجريبي)
+Haftalık rapor	التقرير الأسبوعي
+Haritayı sağa kaydır	إزاحة الخريطة لليمين
+Hava efektleri	تأثيرات الطقس
+Havayı dene	جرّب الطقس
+Her gün sonunda CSV'ye yaz	اكتب CSV في نهاية كل يوم
+Karakter ışığı	إضاءة الشخصيات
+Karanlık mod	الوضع الداكن
+Kare sınırı	حد الإطارات
+Kategoriler	الفئات
+Maket bulanıklığı	تمويه المجسم
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	مرح: لوحات فاتحة والقائمة بالأسفل · كلاسيكي: داكن والقائمة يسارًا
+Ortam gölgesi (SSAO)	الإطباق المحيطي (SSAO)
+Paketin binaları	مباني الحزمة
+Paketin yolları	طرق الحزمة
+Perspektif kamera	كاميرا منظورية
+Planlı teslimat	توصيل مجدول
+Polo 6N2'nin {0} fabrika renginden	من {0} ألوان مصنع بولو 6N2
+Rehber ve menüler	الدليل والقوائم
+Renk	اللون
+Stilize kurye	مندوب مُنمّق
+Tamamlanan kategori	الفئات المكتملة
+Teslimat kârı yazıları	نصوص ربح التوصيل
+Trafik araç yönü	اتجاه مركبات المرور
+Yeni görünüm (deneme)	مظهر جديد (تجريبي)
+Yeni oyun kurarken seçilir.	يُختار عند بدء لعبة جديدة.
+Yer adları	أسماء الأماكن
+Zorluk: {0}	الصعوبة: {0}
+akşam ışığı, gece lambaları	ضوء المساء ومصابيح الليل
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	سيارات وحافلات ومشاة؛ الإيقاف أسرع
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	الخلف نحو الطريق 180°، الجانب 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	مدينة كاللوحة؛ يخفض معدل الإطارات
+bugün {0} · {1} geç	اليوم {0} · {1} متأخر
+bugün {0} · {1} kurtarıldı	اليوم {0} · {1} أُنقذت
+burnu ters gidiyorsa	إن سارت بالعكس
+bütün menüler açık	كل القوائم مفتوحة
+daire	دوائر
+deneyimli oyuncular için	للاعبين المتمرسين
+derinlik hissi; kapalıysa düz	إحساس بالعمق؛ عند الإيقاف مسطحة
+dokulu çim kartları	بطاقات عشب منسوجة
+dün gelir {0}	أمس {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	الشاشة {0} هرتز · بلا حد يسخّن الحاسوب المحمول
+göstergeler üstte, menü altta ortada	المؤشرات أعلى والقائمة أسفل الوسط
+haritada uçan "+0,88 €"	"+0.88 €" عائمة على الخريطة
+her Pazar gecesi	كل ليلة أحد
+her gece, oyun duraklar	كل ليلة، تتوقف اللعبة
+kapatınca düz görünüm; yeniden başlatınca	الإيقاف: مظهر مسطح؛ بعد إعادة التشغيل
+koyu paneller, açık yazı	لوحات داكنة ونص فاتح
+kurulu değil	غير مثبت
+model yok	لا نموذج
+müşteri sonraki bir saati seçer, indirim alır	العميل يختار ساعة لاحقة ويحصل على خصم
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	ظل ناعم عند ملامسة الأرض · الآن 
+oyunun kendi modeli; bisikletliler bisiklette	نموذج اللعبة؛ راكبو الدراجات على دراجات
+park, nehir, AVM, bölgeler	حدائق ونهر ومراكز تسوق ومناطق
+pencere açılınca harita kapanmaz	النوافذ لا تغطي الخريطة
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	عشب يتمايل مع الريح؛ الإيقاف أسرع
+sepet {0} · komisyon %22 · {1}	السلة {0} · العمولة 22% · {1}
+siyah görünürse "Düz renk"	إن بدت سوداء اختر "لون مسطح"
+stilize	مُنمّق
+test ve denge için	للاختبار والتوازن
+trafik, yağmur, rüzgâr, kuşlar	مرور ومطر ورياح وطيور
+tıklama, satın alma, teslimat, bildirim	نقرات ومشتريات وتوصيلات وإشعارات
+uzak kenar hafif bulanık · şu an 	الحافة البعيدة ضبابية قليلًا · الآن 
+yağmur, kar, rüzgâr, şimşek	مطر وثلج ورياح وبرق
+yollar ve kaldırımlar	الطرق والأرصفة
+{0:0} dk garanti, müşteri ek ücret öder	ضمان {0:0} دقيقة، والعميل يدفع إضافيًا
+{0} bina	{0} مبنى
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} مبنى و{1} شجرة · الإيقاف: صناديق
+{0} model	{0} نماذج
+Çayır çimi	عشب المروج
+Örnek sipariş	طلب مثال
+Üst çubuk düzeni	الشريط العلوي
+üst ortada kare hızı ve en uzun kare	معدل الإطارات وأطول إطار أعلى الوسط
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	حزمة المدينة غير مثبتة: عند التكبير تظهر مبانٍ صندوقية.
+Şehir ve hava sesleri	أصوات المدينة والطقس

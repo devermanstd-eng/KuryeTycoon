@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Ожидающие выплаты курьерам
 ortaklık kilitli	партнёрство закрыто
 {0} gün geç	просрочено {0} дн.
 İşletme faturası	Счёт за операционные расходы
+"?" balonu yerine (Kayıtlar)	вместо значка «?» (Заявки)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 ×{0:0} (макс. 64×)
+Arayüz görünümü	Стиль интерфейса
+Açıklamalar hep açık	Описания всегда видны
+Açılan	Открыто
+Bina cephesi düzeltme	Поворот фасада
+Bütün menüleri baştan aç	Все меню сразу
+Efekt sesleri	Звуковые эффекты
+Ekspres teslimat	Экспресс-доставка
+Ekspresler geç kalıyor	Экспресс-заказы опаздывают
+FPS göstergesi	Счётчик FPS
+Gece hızlı geçsin	Быстрые ночи
+Gece ve gündüz	День и ночь
+Gerçek ışık ve gölge (3D)	Реальный свет и тени (3D)
+Gerçekçi çim (deneme)	Реалистичная трава (тест)
+Haftalık rapor	Недельный отчёт
+Haritayı sağa kaydır	Сдвигать карту вправо
+Hava efektleri	Погодные эффекты
+Havayı dene	Попробовать погоду
+Her gün sonunda CSV'ye yaz	Писать CSV в конце дня
+Karakter ışığı	Освещение персонажей
+Karanlık mod	Тёмный режим
+Kare sınırı	Лимит кадров
+Kategoriler	Категории
+Maket bulanıklığı	Размытие «макет»
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Весёлый: светлые панели, меню внизу · Классика: тёмный, меню слева
+Ortam gölgesi (SSAO)	Фоновое затенение (SSAO)
+Paketin binaları	Здания из пакета
+Paketin yolları	Дороги из пакета
+Perspektif kamera	Перспективная камера
+Planlı teslimat	Доставка ко времени
+Polo 6N2'nin {0} fabrika renginden	из {0} заводских цветов Polo 6N2
+Rehber ve menüler	Обучение и меню
+Renk	Цвет
+Stilize kurye	Стилизованный курьер
+Tamamlanan kategori	Завершённые категории
+Teslimat kârı yazıları	Надписи прибыли с доставки
+Trafik araç yönü	Направление машин трафика
+Yeni görünüm (deneme)	Новый вид (тест)
+Yeni oyun kurarken seçilir.	Выбирается при создании новой игры.
+Yer adları	Названия мест
+Zorluk: {0}	Сложность: {0}
+akşam ışığı, gece lambaları	вечерний свет, ночные фонари
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	машины, автобусы, пешеходы; без них быстрее
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	задом к дороге — 180°, боком — 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	город как картина; снижает FPS
+bugün {0} · {1} geç	сегодня {0} · опоздали {1}
+bugün {0} · {1} kurtarıldı	сегодня {0} · спасено {1}
+burnu ters gidiyorsa	если едут задом
+bütün menüler açık	все меню открыты
+daire	круги
+deneyimli oyuncular için	для опытных игроков
+derinlik hissi; kapalıysa düz	глубина; без неё плоско
+dokulu çim kartları	текстурные карточки травы
+dün gelir {0}	вчера {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	экран {0} Гц · без лимита греет ноутбук
+göstergeler üstte, menü altta ortada	показатели сверху, меню внизу по центру
+haritada uçan "+0,88 €"	всплывающие «+0,88 €» на карте
+her Pazar gecesi	каждую ночь воскресенья
+her gece, oyun duraklar	каждую ночь, игра на паузе
+kapatınca düz görünüm; yeniden başlatınca	без него плоско; после перезапуска
+koyu paneller, açık yazı	тёмные панели, светлый текст
+kurulu değil	не установлен
+model yok	нет модели
+müşteri sonraki bir saati seçer, indirim alır	клиент выбирает позднее время и получает скидку
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	мягкая тень у земли · сейчас 
+oyunun kendi modeli; bisikletliler bisiklette	собственная модель; велосипедисты на велосипедах
+park, nehir, AVM, bölgeler	парки, река, ТЦ, районы
+pencere açılınca harita kapanmaz	окна не закрывают карту
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	трава колышется на ветру; без неё быстрее
+sepet {0} · komisyon %22 · {1}	корзина {0} · комиссия 22% · {1}
+siyah görünürse "Düz renk"	если чёрные — «Плоский цвет»
+stilize	стилизованные
+test ve denge için	для тестов и баланса
+trafik, yağmur, rüzgâr, kuşlar	трафик, дождь, ветер, птицы
+tıklama, satın alma, teslimat, bildirim	клики, покупки, доставки, уведомления
+uzak kenar hafif bulanık · şu an 	дальний край слегка размыт · сейчас 
+yağmur, kar, rüzgâr, şimşek	дождь, снег, ветер, молнии
+yollar ve kaldırımlar	дороги и тротуары
+{0:0} dk garanti, müşteri ek ücret öder	гарантия {0:0} мин, клиент доплачивает
+{0} bina	{0} зданий
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} зданий, {1} деревьев · без: коробки
+{0} model	{0} моделей
+Çayır çimi	Луговая трава
+Örnek sipariş	Пример заказа
+Üst çubuk düzeni	Верхняя панель
+üst ortada kare hızı ve en uzun kare	FPS и самый долгий кадр сверху
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Пакет города не установлен: вблизи видны коробки.
+Şehir ve hava sesleri	Звуки города и погоды

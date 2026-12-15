@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Pagamentos de entregadores pendentes
 ortaklık kilitli	parceria bloqueada
 {0} gün geç	{0} dias de atraso
 İşletme faturası	Conta operacional
+"?" balonu yerine (Kayıtlar)	em vez do balão "?" (Cadastros)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 a ×{0:0} (máx. 64×)
+Arayüz görünümü	Estilo da interface
+Açıklamalar hep açık	Descrições sempre visíveis
+Açılan	Desbloqueadas
+Bina cephesi düzeltme	Correção de fachada
+Bütün menüleri baştan aç	Todos os menus desde o início
+Efekt sesleri	Efeitos sonoros
+Ekspres teslimat	Entrega expressa
+Ekspresler geç kalıyor	Os expressos estão atrasando
+FPS göstergesi	Contador de FPS
+Gece hızlı geçsin	Noites rápidas
+Gece ve gündüz	Dia e noite
+Gerçek ışık ve gölge (3D)	Luz e sombras reais (3D)
+Gerçekçi çim (deneme)	Grama realista (teste)
+Haftalık rapor	Relatório semanal
+Haritayı sağa kaydır	Deslocar mapa à direita
+Hava efektleri	Efeitos do clima
+Havayı dene	Testar o clima
+Her gün sonunda CSV'ye yaz	Gravar CSV ao fim do dia
+Karakter ışığı	Iluminação dos personagens
+Karanlık mod	Modo escuro
+Kare sınırı	Limite de quadros
+Kategoriler	Categorias
+Maket bulanıklığı	Desfoque de maquete
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Alegre: painéis claros, menu embaixo · Clássico: escuro, menu à esquerda
+Ortam gölgesi (SSAO)	Oclusão ambiente (SSAO)
+Paketin binaları	Prédios do pacote
+Paketin yolları	Ruas do pacote
+Perspektif kamera	Câmera em perspectiva
+Planlı teslimat	Entrega agendada
+Polo 6N2'nin {0} fabrika renginden	entre as {0} cores de fábrica do Polo 6N2
+Rehber ve menüler	Tutorial e menus
+Renk	Cor
+Stilize kurye	Entregador estilizado
+Tamamlanan kategori	Categorias concluídas
+Teslimat kârı yazıları	Textos de lucro da entrega
+Trafik araç yönü	Direção dos veículos
+Yeni görünüm (deneme)	Novo visual (teste)
+Yeni oyun kurarken seçilir.	Escolhido ao criar um novo jogo.
+Yer adları	Nomes de lugares
+Zorluk: {0}	Dificuldade: {0}
+akşam ışığı, gece lambaları	luz do entardecer, postes à noite
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	carros, ônibus, pedestres; desligar acelera
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	fundos para a rua: 180°, lado: 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	cidade como pintura; reduz FPS
+bugün {0} · {1} geç	hoje {0} · {1} atrasados
+bugün {0} · {1} kurtarıldı	hoje {0} · {1} salvos
+burnu ters gidiyorsa	se andam de ré
+bütün menüler açık	todos os menus abertos
+daire	círculos
+deneyimli oyuncular için	para jogadores experientes
+derinlik hissi; kapalıysa düz	sensação de profundidade; desligada é plana
+dokulu çim kartları	cartões de grama texturizados
+dün gelir {0}	ontem {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	tela de {0} Hz · sem limite esquenta notebooks
+göstergeler üstte, menü altta ortada	indicadores no topo, menu embaixo no centro
+haritada uçan "+0,88 €"	"+0,88 €" flutuando no mapa
+her Pazar gecesi	todo domingo à noite
+her gece, oyun duraklar	toda noite, o jogo pausa
+kapatınca düz görünüm; yeniden başlatınca	desligado: visual plano; após reiniciar
+koyu paneller, açık yazı	painéis escuros, texto claro
+kurulu değil	não instalado
+model yok	sem modelo
+müşteri sonraki bir saati seçer, indirim alır	cliente escolhe um horário depois, com desconto
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	sombra suave onde toca o chão · agora 
+oyunun kendi modeli; bisikletliler bisiklette	modelo próprio; ciclistas de bicicleta
+park, nehir, AVM, bölgeler	parques, rio, shoppings, bairros
+pencere açılınca harita kapanmaz	janelas não cobrem o mapa
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	grama ao vento; desligar acelera
+sepet {0} · komisyon %22 · {1}	cesta {0} · comissão 22% · {1}
+siyah görünürse "Düz renk"	se pretos: "Cor chapada"
+stilize	estilizado
+test ve denge için	para testes e balanceamento
+trafik, yağmur, rüzgâr, kuşlar	trânsito, chuva, vento, pássaros
+tıklama, satın alma, teslimat, bildirim	cliques, compras, entregas, avisos
+uzak kenar hafif bulanık · şu an 	borda distante levemente desfocada · agora 
+yağmur, kar, rüzgâr, şimşek	chuva, neve, vento, raios
+yollar ve kaldırımlar	ruas e calçadas
+{0:0} dk garanti, müşteri ek ücret öder	garantia de {0:0} min, cliente paga extra
+{0} bina	{0} prédios
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} prédios, {1} árvores · desligado: caixas
+{0} model	{0} modelos
+Çayır çimi	Grama do campo
+Örnek sipariş	Pedido de exemplo
+Üst çubuk düzeni	Barra superior
+üst ortada kare hızı ve en uzun kare	FPS e quadro mais longo no topo
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Pacote de cidade não instalado: ao aproximar, prédios em caixa.
+Şehir ve hava sesleri	Sons da cidade e do clima

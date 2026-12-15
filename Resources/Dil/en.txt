@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Courier payouts pending
 ortaklık kilitli	partnership locked
 {0} gün geç	{0} days late
 İşletme faturası	Operations bill
+"?" balonu yerine (Kayıtlar)	instead of the "?" bubble (Hiring)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 at ×{0:0} (max 64×)
+Arayüz görünümü	Interface style
+Açıklamalar hep açık	Always show descriptions
+Açılan	Unlocked
+Bina cephesi düzeltme	Building facing fix
+Bütün menüleri baştan aç	Unlock all menus from the start
+Efekt sesleri	Sound effects
+Ekspres teslimat	Express delivery
+Ekspresler geç kalıyor	Express orders are running late
+FPS göstergesi	FPS counter
+Gece hızlı geçsin	Fast nights
+Gece ve gündüz	Day and night
+Gerçek ışık ve gölge (3D)	Real light and shadows (3D)
+Gerçekçi çim (deneme)	Realistic grass (beta)
+Haftalık rapor	Weekly report
+Haritayı sağa kaydır	Shift map right
+Hava efektleri	Weather effects
+Havayı dene	Try the weather
+Her gün sonunda CSV'ye yaz	Write CSV at the end of each day
+Karakter ışığı	Character lighting
+Karanlık mod	Dark mode
+Kare sınırı	Frame limit
+Kategoriler	Categories
+Maket bulanıklığı	Miniature blur
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Cheerful: light panels, menu at bottom · Classic: dark, menu on left
+Ortam gölgesi (SSAO)	Ambient occlusion (SSAO)
+Paketin binaları	Pack buildings
+Paketin yolları	Pack roads
+Perspektif kamera	Perspective camera
+Planlı teslimat	Scheduled delivery
+Polo 6N2'nin {0} fabrika renginden	from the Polo 6N2's {0} factory colours
+Rehber ve menüler	Tutorial and menus
+Renk	Colour
+Stilize kurye	Stylised courier
+Tamamlanan kategori	Categories completed
+Teslimat kârı yazıları	Delivery profit popups
+Trafik araç yönü	Traffic vehicle facing
+Yeni görünüm (deneme)	New look (beta)
+Yeni oyun kurarken seçilir.	Chosen when starting a new game.
+Yer adları	Place names
+Zorluk: {0}	Difficulty: {0}
+akşam ışığı, gece lambaları	evening light, night lamps
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	cars, buses, pedestrians; off is faster
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	back faces the road: 180°, side faces it: 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	city like a painting; lowers frame rate
+bugün {0} · {1} geç	today {0} · {1} late
+bugün {0} · {1} kurtarıldı	today {0} · {1} saved
+burnu ters gidiyorsa	if they drive backwards
+bütün menüler açık	all menus unlocked
+daire	circles
+deneyimli oyuncular için	for experienced players
+derinlik hissi; kapalıysa düz	sense of depth; off is flat
+dokulu çim kartları	textured grass cards
+dün gelir {0}	yesterday {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	your screen is {0} Hz · unlimited heats laptops
+göstergeler üstte, menü altta ortada	gauges on top, menu bottom centre
+haritada uçan "+0,88 €"	floating "+0.88 €" on the map
+her Pazar gecesi	every Sunday night
+her gece, oyun duraklar	every night, game pauses
+kapatınca düz görünüm; yeniden başlatınca	off: flat look; applies after restart
+koyu paneller, açık yazı	dark panels, light text
+kurulu değil	not installed
+model yok	no model
+müşteri sonraki bir saati seçer, indirim alır	customer picks a later hour, gets a discount
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	soft shadow where things touch the ground · now 
+oyunun kendi modeli; bisikletliler bisiklette	the game's own model; cyclists on bikes
+park, nehir, AVM, bölgeler	parks, river, malls, districts
+pencere açılınca harita kapanmaz	windows don't cover the map
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	grass waving in the wind; off is faster
+sepet {0} · komisyon %22 · {1}	basket {0} · commission 22% · {1}
+siyah görünürse "Düz renk"	if they look black, pick "Flat colour"
+stilize	stylised
+test ve denge için	for testing and balance
+trafik, yağmur, rüzgâr, kuşlar	traffic, rain, wind, birds
+tıklama, satın alma, teslimat, bildirim	clicks, purchases, deliveries, notifications
+uzak kenar hafif bulanık · şu an 	far edge slightly blurred · now 
+yağmur, kar, rüzgâr, şimşek	rain, snow, wind, lightning
+yollar ve kaldırımlar	roads and sidewalks
+{0:0} dk garanti, müşteri ek ücret öder	{0:0} min guarantee, customer pays extra
+{0} bina	{0} buildings
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} buildings, {1} trees · off: box buildings
+{0} model	{0} models
+Çayır çimi	Meadow grass
+Örnek sipariş	Example order
+Üst çubuk düzeni	Top bar layout
+üst ortada kare hızı ve en uzun kare	frame rate and longest frame, top centre
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	City pack not installed: zooming in shows simple box buildings.
+Şehir ve hava sesleri	City and weather sounds

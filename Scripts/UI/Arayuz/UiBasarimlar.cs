@@ -4,8 +4,9 @@ using UnityEngine;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Başarımlar sekmesi (Hedefler > Başarımlar; UI Toolkit). Üstte kaç başarımın açıldığı ve bitmeye en yakın üç uzun vadeli hedef;
-    /// altında kategori kategori bütün başarımlar: açılanlar tarihiyle, açılmayanlar ilerleme çubuğuyla. Başarımlar oyunlar arası
+    /// Başarımlar sekmesi (Hedefler > Başarımlar; UI Toolkit). Üstte sayı kutuları ve bitmeye en yakın üç hedef (kart);
+    /// altında kategoriler katlanır bölümde (u286): her başarım tek satır çubuk (açılanlar tarihiyle, açılmayanlar ilerlemesiyle),
+    /// açıklaması ? rozetinde. Başarımlar oyunlar arası
     /// kalıcıdır (Basarimlar.cs). Saniyede bir yenilenir.
     /// </summary>
     public partial class GameUI
@@ -23,14 +24,32 @@ namespace KuryeTycoon
 
             public override void Yenile()
             {
-                if (Time.unscaledTime - sonYenileme < 1f) return;
+                if (Time.unscaledTime - sonYenileme < 1f && !Yazici.HemenYenile) return;
                 sonYenileme = Time.unscaledTime;
                 var liste = Basarimlar.Tanimlar;
                 y.Basla();
                 int acik = Basarimlar.AcikSayisi;
-                y.Yazi(Dil.F("{0} / {1} başarım açıldı.", acik, liste.Count));
-                y.Yardim(Dil.L("Başarımlar bütün oyunlarında geçerlidir: şirketi satıp yeni şehirde başlasan da kaybolmaz. ") +
-                         (TestModu.Aktif ? Dil.L("Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez.") : Dil.L("Steam sürümünde aynı başarımlar Steam'de de açılır.")));
+
+                // u286: önce sayılar; sıradaki üç hedef kart; kategoriler kapalı bölüm (başlıkta açılan / toplam), her başarım tek
+                // satır (çubuk), açıklaması ? rozetinde. Eskiden her başarım çubuk + açıklama satırıyla alt alta uzun bir listeydi.
+                y.Bolum(Dil.L("Başarımlar"),
+                        Dil.L("Başarımlar bütün oyunlarında geçerlidir: şirketi satıp yeni şehirde başlasan da kaybolmaz. ") +
+                        (TestModu.Aktif ? Dil.L("Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez.") : Dil.L("Steam sürümünde aynı başarımlar Steam'de de açılır.")));
+                int kategori = 0, tamamKategori = 0;
+                string kat0 = null;
+                foreach (var t in liste)
+                {
+                    if (t.kategori == kat0) continue;
+                    kat0 = t.kategori;
+                    kategori++;
+                    bool hepsi = true;
+                    foreach (var x in liste) if (x.kategori == kat0 && !Basarimlar.AcikMi(x.id)) { hepsi = false; break; }
+                    if (hepsi) tamamKategori++;
+                }
+                y.KutularBasla();
+                y.Kutu(Dil.L("Açılan"), $"{acik} / {liste.Count}", $"%{(liste.Count > 0 ? acik * 100f / liste.Count : 0f):0}", Altin);
+                y.Kutu(Dil.L("Tamamlanan kategori"), $"{tamamKategori} / {kategori}");
+                y.KutularBitir();
                 y.Cubuk(Dil.L("Toplam"), liste.Count > 0 ? acik / (float)liste.Count : 0f, Altin, $"%{(liste.Count > 0 ? acik * 100f / liste.Count : 0f):0}");
 
                 // Uzun vadeli hedefler: açılmamışlar içinde bitmeye en yakın üç
@@ -48,33 +67,41 @@ namespace KuryeTycoon
                     for (int i = 0; i < Mathf.Min(3, yakin.Count); i++)
                     {
                         var t = yakin[i].t;
+                        y.KartBasla();
                         y.Cubuk(t.ad, yakin[i].v, UITheme.Accent, Metin(t));
                         y.Kucuk(t.aciklama);
+                        y.KartBitir();
                     }
                 }
 
+                y.Bolum(Dil.L("Kategoriler"));
                 string kat = null;
+                bool katAcik = false;
                 foreach (var t in liste)
                 {
                     if (t.kategori != kat)
                     {
+                        if (kat != null) y.KatlanirBitir();
                         kat = t.kategori;
                         int n = 0, a = 0;
                         foreach (var x in liste) if (x.kategori == kat) { n++; if (Basarimlar.AcikMi(x.id)) a++; }
-                        y.Bolum($"{Dil.L(kat)} · {a}/{n}");   // u174: kategori adı da çevrilir
+                        katAcik = y.KatlanirBasla("basarim-" + kat, Dil.L(kat), $"{a} / {n}" + (a == n ? " ✓" : ""));   // u174: kategori adı da çevrilir
                     }
+                    if (!katAcik) continue;
                     if (Basarimlar.AcikMi(t.id))
                     {
                         string tarih = TarihCevir(Basarimlar.Tarih(t.id));
-                        y.Cubuk("✓ " + t.ad, 1f, Altin, tarih.Length > 0 ? tarih : Dil.L("açıldı"));
+                        int p = tarih.IndexOf(" (", System.StringComparison.Ordinal);
+                        y.Cubuk("✓ " + t.ad, 1f, Altin, p > 0 ? tarih.Substring(0, p) : tarih.Length > 0 ? tarih : Dil.L("açıldı"));
                     }
                     else
                     {
                         float v = t.ilerleme != null ? Deger(t) : 0f;
                         y.Cubuk(t.ad, v, new Color(0.45f, 0.5f, 0.6f), t.ilerleme != null ? Metin(t) : Dil.L("henüz değil"));
                     }
-                    y.Kucuk(t.aciklama);
+                    y.Yardim(t.aciklama + (Basarimlar.AcikMi(t.id) ? "\n" + TarihCevir(Basarimlar.Tarih(t.id)) : ""));
                 }
+                if (kat != null) y.KatlanirBitir();
                 y.Bitir();
             }
 

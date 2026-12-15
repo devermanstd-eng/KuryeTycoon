@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Függő futárkifizetések
 ortaklık kilitli	partnerség zárolva
 {0} gün geç	{0} nap késés
 İşletme faturası	Üzemeltetési számla
+"?" balonu yerine (Kayıtlar)	a „?” buborék helyett (Jelentkezések)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 között ×{0:0} (max 64×)
+Arayüz görünümü	Felület stílusa
+Açıklamalar hep açık	Leírások mindig látszanak
+Açılan	Feloldva
+Bina cephesi düzeltme	Homlokzat javítása
+Bütün menüleri baştan aç	Minden menü az elejétől
+Efekt sesleri	Hangeffektek
+Ekspres teslimat	Expressz kiszállítás
+Ekspresler geç kalıyor	Az expresszek késnek
+FPS göstergesi	FPS-mérő
+Gece hızlı geçsin	Gyors éjszakák
+Gece ve gündüz	Nappal és éjszaka
+Gerçek ışık ve gölge (3D)	Valódi fény és árnyék (3D)
+Gerçekçi çim (deneme)	Valósághű fű (teszt)
+Haftalık rapor	Heti jelentés
+Haritayı sağa kaydır	Térkép jobbra tolása
+Hava efektleri	Időjárás-effektek
+Havayı dene	Időjárás kipróbálása
+Her gün sonunda CSV'ye yaz	Napi CSV írása
+Karakter ışığı	Karaktervilágítás
+Karanlık mod	Sötét mód
+Kare sınırı	Képkocka-korlát
+Kategoriler	Kategóriák
+Maket bulanıklığı	Makett-elmosás
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Vidám: világos panelek, menü alul · Klasszikus: sötét, menü balra
+Ortam gölgesi (SSAO)	Környezeti takarás (SSAO)
+Paketin binaları	A csomag épületei
+Paketin yolları	A csomag útjai
+Perspektif kamera	Perspektivikus kamera
+Planlı teslimat	Ütemezett kiszállítás
+Polo 6N2'nin {0} fabrika renginden	a Polo 6N2 {0} gyári színéből
+Rehber ve menüler	Oktatás és menük
+Renk	Szín
+Stilize kurye	Stilizált futár
+Tamamlanan kategori	Kész kategóriák
+Teslimat kârı yazıları	Szállítási nyereség feliratok
+Trafik araç yönü	Forgalmi járművek iránya
+Yeni görünüm (deneme)	Új megjelenés (teszt)
+Yeni oyun kurarken seçilir.	Új játék indításakor választható.
+Yer adları	Helynevek
+Zorluk: {0}	Nehézség: {0}
+akşam ışığı, gece lambaları	esti fény, éjszakai lámpák
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	autók, buszok, gyalogosok; kikapcsolva gyorsabb
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	ha a hátulja néz az útra 180°, ha az oldala 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	festményszerű város; csökkenti az FPS-t
+bugün {0} · {1} geç	ma {0} · {1} késett
+bugün {0} · {1} kurtarıldı	ma {0} · {1} megmentve
+burnu ters gidiyorsa	ha fordítva mennek
+bütün menüler açık	minden menü nyitva
+daire	körök
+deneyimli oyuncular için	tapasztalt játékosoknak
+derinlik hissi; kapalıysa düz	mélységérzet; kikapcsolva lapos
+dokulu çim kartları	textúrázott fűlapok
+dün gelir {0}	tegnap {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	a képernyő {0} Hz · korlát nélkül melegszik a laptop
+göstergeler üstte, menü altta ortada	kijelzők felül, menü alul középen
+haritada uçan "+0,88 €"	lebegő „+0,88 €” a térképen
+her Pazar gecesi	minden vasárnap éjjel
+her gece, oyun duraklar	minden éjjel, a játék megáll
+kapatınca düz görünüm; yeniden başlatınca	kikapcsolva lapos; újraindítás után
+koyu paneller, açık yazı	sötét panelek, világos szöveg
+kurulu değil	nincs telepítve
+model yok	nincs modell
+müşteri sonraki bir saati seçer, indirim alır	az ügyfél későbbi órát választ, kedvezményt kap
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	lágy árnyék a talajnál · most 
+oyunun kendi modeli; bisikletliler bisiklette	a játék saját modellje; biciklisek biciklin
+park, nehir, AVM, bölgeler	parkok, folyó, plázák, körzetek
+pencere açılınca harita kapanmaz	az ablakok nem takarják a térképet
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	szélben hullámzó fű; kikapcsolva gyorsabb
+sepet {0} · komisyon %22 · {1}	kosár {0} · jutalék 22% · {1}
+siyah görünürse "Düz renk"	ha feketék: „Egyszínű”
+stilize	stilizált
+test ve denge için	teszthez és egyensúlyhoz
+trafik, yağmur, rüzgâr, kuşlar	forgalom, eső, szél, madarak
+tıklama, satın alma, teslimat, bildirim	kattintás, vásárlás, kiszállítás, értesítés
+uzak kenar hafif bulanık · şu an 	a távoli szél kissé elmosódott · most 
+yağmur, kar, rüzgâr, şimşek	eső, hó, szél, villám
+yollar ve kaldırımlar	utak és járdák
+{0:0} dk garanti, müşteri ek ücret öder	{0:0} perc garancia, az ügyfél felárat fizet
+{0} bina	{0} épület
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} épület, {1} fa · kikapcsolva dobozok
+{0} model	{0} modell
+Çayır çimi	Mezei fű
+Örnek sipariş	Példarendelés
+Üst çubuk düzeni	Felső sáv
+üst ortada kare hızı ve en uzun kare	FPS és leghosszabb képkocka felül középen
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	A városcsomag nincs telepítve: közelről egyszerű dobozépületek.
+Şehir ve hava sesleri	Város- és időjáráshangok

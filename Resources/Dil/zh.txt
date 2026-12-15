@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	待发骑手报酬
 ortaklık kilitli	合作未解锁
 {0} gün geç	逾期{0}天
 İşletme faturası	运营账单
+"?" balonu yerine (Kayıtlar)	代替"?"气泡（注册）
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 ×{0:0}（最多64×）
+Arayüz görünümü	界面风格
+Açıklamalar hep açık	始终显示说明
+Açılan	已解锁
+Bina cephesi düzeltme	建筑朝向修正
+Bütün menüleri baştan aç	从一开始解锁所有菜单
+Efekt sesleri	音效
+Ekspres teslimat	加急配送
+Ekspresler geç kalıyor	加急订单经常迟到
+FPS göstergesi	FPS显示
+Gece hızlı geçsin	夜间加速
+Gece ve gündüz	昼夜
+Gerçek ışık ve gölge (3D)	真实光影（3D）
+Gerçekçi çim (deneme)	真实草地（测试）
+Haftalık rapor	周报
+Haritayı sağa kaydır	地图右移
+Hava efektleri	天气效果
+Havayı dene	试试天气
+Her gün sonunda CSV'ye yaz	每天结束写入CSV
+Karakter ışığı	角色光照
+Karanlık mod	深色模式
+Kare sınırı	帧率上限
+Kategoriler	分类
+Maket bulanıklığı	微缩模糊
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	明快：浅色面板，菜单在下 · 经典：深色，菜单在左
+Ortam gölgesi (SSAO)	环境光遮蔽（SSAO）
+Paketin binaları	资源包建筑
+Paketin yolları	资源包道路
+Perspektif kamera	透视相机
+Planlı teslimat	预约配送
+Polo 6N2'nin {0} fabrika renginden	来自Polo 6N2的{0}种原厂颜色
+Rehber ve menüler	教程与菜单
+Renk	颜色
+Stilize kurye	风格化骑手
+Tamamlanan kategori	已完成分类
+Teslimat kârı yazıları	配送利润飘字
+Trafik araç yönü	交通车辆朝向
+Yeni görünüm (deneme)	新外观（测试）
+Yeni oyun kurarken seçilir.	创建新游戏时选择。
+Yer adları	地名
+Zorluk: {0}	难度：{0}
+akşam ışığı, gece lambaları	傍晚光线、夜间路灯
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	汽车、公交、行人；关闭更流畅
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	背面朝路180°，侧面朝路90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	画作般的城市；帧率下降
+bugün {0} · {1} geç	今天 {0} · 迟到 {1}
+bugün {0} · {1} kurtarıldı	今天 {0} · 挽回 {1}
+burnu ters gidiyorsa	如果倒着开
+bütün menüler açık	所有菜单已开
+daire	圆圈
+deneyimli oyuncular için	适合老玩家
+derinlik hissi; kapalıysa düz	有纵深感；关闭则平面
+dokulu çim kartları	带纹理的草片
+dün gelir {0}	昨天 {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	屏幕{0}Hz · 不限会让笔记本发热
+göstergeler üstte, menü altta ortada	指标在上，菜单在下居中
+haritada uçan "+0,88 €"	地图上飘出的"+0.88 €"
+her Pazar gecesi	每周日晚
+her gece, oyun duraklar	每晚，游戏暂停
+kapatınca düz görünüm; yeniden başlatınca	关闭则平面；重启后生效
+koyu paneller, açık yazı	深色面板，浅色文字
+kurulu değil	未安装
+model yok	无模型
+müşteri sonraki bir saati seçer, indirim alır	顾客选更晚时间并获折扣
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	物体接地处的柔和阴影 · 当前 
+oyunun kendi modeli; bisikletliler bisiklette	游戏自制模型；骑车者骑车
+park, nehir, AVM, bölgeler	公园、河流、商场、区域
+pencere açılınca harita kapanmaz	窗口不遮挡地图
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	随风摆动的草；关闭更流畅
+sepet {0} · komisyon %22 · {1}	购物车 {0} · 佣金22% · {1}
+siyah görünürse "Düz renk"	若显示为黑色选"纯色"
+stilize	风格化
+test ve denge için	用于测试与平衡
+trafik, yağmur, rüzgâr, kuşlar	交通、雨、风、鸟
+tıklama, satın alma, teslimat, bildirim	点击、购买、配送、通知
+uzak kenar hafif bulanık · şu an 	远端轻微模糊 · 当前 
+yağmur, kar, rüzgâr, şimşek	雨、雪、风、闪电
+yollar ve kaldırımlar	道路与人行道
+{0:0} dk garanti, müşteri ek ücret öder	{0:0}分钟保证，顾客加价
+{0} bina	{0}栋建筑
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0}栋建筑、{1}棵树 · 关闭为方块
+{0} model	{0}个模型
+Çayır çimi	草地
+Örnek sipariş	示例订单
+Üst çubuk düzeni	顶栏布局
+üst ortada kare hızı ve en uzun kare	顶部居中显示帧率和最长帧
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	城市资源包未安装：放大后显示简单方块建筑。
+Şehir ve hava sesleri	城市与天气音效

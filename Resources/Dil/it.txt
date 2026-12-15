@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Pagamenti corrieri in attesa
 ortaklık kilitli	partnership bloccata
 {0} gün geç	{0} giorni di ritardo
 İşletme faturası	Bolletta di gestione
+"?" balonu yerine (Kayıtlar)	invece del fumetto "?" (Iscrizioni)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 a ×{0:0} (max 64×)
+Arayüz görünümü	Stile interfaccia
+Açıklamalar hep açık	Descrizioni sempre visibili
+Açılan	Sbloccati
+Bina cephesi düzeltme	Correzione facciata
+Bütün menüleri baştan aç	Tutti i menu dall'inizio
+Efekt sesleri	Effetti sonori
+Ekspres teslimat	Consegna espressa
+Ekspresler geç kalıyor	Gli espressi arrivano tardi
+FPS göstergesi	Contatore FPS
+Gece hızlı geçsin	Notti veloci
+Gece ve gündüz	Giorno e notte
+Gerçek ışık ve gölge (3D)	Luci e ombre reali (3D)
+Gerçekçi çim (deneme)	Erba realistica (prova)
+Haftalık rapor	Rapporto settimanale
+Haritayı sağa kaydır	Sposta la mappa a destra
+Hava efektleri	Effetti meteo
+Havayı dene	Prova il meteo
+Her gün sonunda CSV'ye yaz	Scrivi CSV a fine giornata
+Karakter ışığı	Illuminazione personaggi
+Karanlık mod	Modalità scura
+Kare sınırı	Limite fotogrammi
+Kategoriler	Categorie
+Maket bulanıklığı	Sfocatura miniatura
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Allegro: pannelli chiari, menu in basso · Classico: scuro, menu a sinistra
+Ortam gölgesi (SSAO)	Occlusione ambientale (SSAO)
+Paketin binaları	Edifici del pacchetto
+Paketin yolları	Strade del pacchetto
+Perspektif kamera	Camera prospettica
+Planlı teslimat	Consegna programmata
+Polo 6N2'nin {0} fabrika renginden	tra i {0} colori di fabbrica della Polo 6N2
+Rehber ve menüler	Tutorial e menu
+Renk	Colore
+Stilize kurye	Corriere stilizzato
+Tamamlanan kategori	Categorie completate
+Teslimat kârı yazıları	Scritte del profitto
+Trafik araç yönü	Orientamento veicoli
+Yeni görünüm (deneme)	Nuovo aspetto (prova)
+Yeni oyun kurarken seçilir.	Si sceglie creando una nuova partita.
+Yer adları	Nomi dei luoghi
+Zorluk: {0}	Difficoltà: {0}
+akşam ışığı, gece lambaları	luce serale, lampioni
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	auto, bus, pedoni; spegnere velocizza
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	retro verso la strada 180°, lato 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	città come un dipinto; riduce gli FPS
+bugün {0} · {1} geç	oggi {0} · {1} in ritardo
+bugün {0} · {1} kurtarıldı	oggi {0} · {1} salvati
+burnu ters gidiyorsa	se vanno al contrario
+bütün menüler açık	tutti i menu aperti
+daire	cerchi
+deneyimli oyuncular için	per giocatori esperti
+derinlik hissi; kapalıysa düz	senso di profondità; spenta è piatta
+dokulu çim kartları	schede d'erba con texture
+dün gelir {0}	ieri {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	schermo {0} Hz · senza limite scalda i portatili
+göstergeler üstte, menü altta ortada	indicatori in alto, menu in basso al centro
+haritada uçan "+0,88 €"	"+0,88 €" fluttuanti sulla mappa
+her Pazar gecesi	ogni domenica sera
+her gece, oyun duraklar	ogni notte, il gioco si ferma
+kapatınca düz görünüm; yeniden başlatınca	spento: aspetto piatto; dopo il riavvio
+koyu paneller, açık yazı	pannelli scuri, testo chiaro
+kurulu değil	non installato
+model yok	nessun modello
+müşteri sonraki bir saati seçer, indirim alır	il cliente sceglie un'ora dopo, con sconto
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	ombra morbida al contatto col suolo · ora 
+oyunun kendi modeli; bisikletliler bisiklette	modello del gioco; ciclisti in bici
+park, nehir, AVM, bölgeler	parchi, fiume, centri commerciali, zone
+pencere açılınca harita kapanmaz	le finestre non coprono la mappa
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	erba mossa dal vento; spegnere velocizza
+sepet {0} · komisyon %22 · {1}	carrello {0} · commissione 22% · {1}
+siyah görünürse "Düz renk"	se nere: "Colore piatto"
+stilize	stilizzato
+test ve denge için	per test e bilanciamento
+trafik, yağmur, rüzgâr, kuşlar	traffico, pioggia, vento, uccelli
+tıklama, satın alma, teslimat, bildirim	clic, acquisti, consegne, notifiche
+uzak kenar hafif bulanık · şu an 	bordo lontano un po' sfocato · ora 
+yağmur, kar, rüzgâr, şimşek	pioggia, neve, vento, fulmini
+yollar ve kaldırımlar	strade e marciapiedi
+{0:0} dk garanti, müşteri ek ücret öder	garanzia {0:0} min, il cliente paga un extra
+{0} bina	{0} edifici
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} edifici, {1} alberi · spento: scatole
+{0} model	{0} modelli
+Çayır çimi	Erba del prato
+Örnek sipariş	Ordine di esempio
+Üst çubuk düzeni	Barra superiore
+üst ortada kare hızı ve en uzun kare	FPS e fotogramma più lungo in alto al centro
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Pacchetto città non installato: zoomando si vedono edifici a scatola.
+Şehir ve hava sesleri	Suoni di città e meteo

@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	Ausstehende Kurierauszahlungen
 ortaklık kilitli	Partnerschaft gesperrt
 {0} gün geç	{0} Tage zu spät
 İşletme faturası	Betriebsrechnung
+"?" balonu yerine (Kayıtlar)	statt der „?“-Blase (Anmeldungen)
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00 mit ×{0:0} (max. 64×)
+Arayüz görünümü	Oberflächenstil
+Açıklamalar hep açık	Beschreibungen immer zeigen
+Açılan	Freigeschaltet
+Bina cephesi düzeltme	Gebäudeausrichtung
+Bütün menüleri baştan aç	Alle Menüs von Anfang an
+Efekt sesleri	Soundeffekte
+Ekspres teslimat	Expresslieferung
+Ekspresler geç kalıyor	Expressaufträge kommen zu spät
+FPS göstergesi	FPS-Anzeige
+Gece hızlı geçsin	Schnelle Nächte
+Gece ve gündüz	Tag und Nacht
+Gerçek ışık ve gölge (3D)	Echtes Licht und Schatten (3D)
+Gerçekçi çim (deneme)	Realistisches Gras (Test)
+Haftalık rapor	Wochenbericht
+Haritayı sağa kaydır	Karte nach rechts schieben
+Hava efektleri	Wettereffekte
+Havayı dene	Wetter ausprobieren
+Her gün sonunda CSV'ye yaz	Jeden Tag CSV schreiben
+Karakter ışığı	Figurenbeleuchtung
+Karanlık mod	Dunkelmodus
+Kare sınırı	Bildratenlimit
+Kategoriler	Kategorien
+Maket bulanıklığı	Miniatur-Unschärfe
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	Fröhlich: helle Panels, Menü unten · Klassisch: dunkel, Menü links
+Ortam gölgesi (SSAO)	Umgebungsverdeckung (SSAO)
+Paketin binaları	Paket-Gebäude
+Paketin yolları	Paket-Straßen
+Perspektif kamera	Perspektivkamera
+Planlı teslimat	Geplante Lieferung
+Polo 6N2'nin {0} fabrika renginden	aus den {0} Werksfarben des Polo 6N2
+Rehber ve menüler	Tutorial und Menüs
+Renk	Farbe
+Stilize kurye	Stilisierter Kurier
+Tamamlanan kategori	Abgeschlossene Kategorien
+Teslimat kârı yazıları	Lieferprofit-Einblendungen
+Trafik araç yönü	Ausrichtung Verkehrsfahrzeuge
+Yeni görünüm (deneme)	Neuer Look (Test)
+Yeni oyun kurarken seçilir.	Wird beim Start eines neuen Spiels gewählt.
+Yer adları	Ortsnamen
+Zorluk: {0}	Schwierigkeit: {0}
+akşam ışığı, gece lambaları	Abendlicht, Nachtlampen
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	Autos, Busse, Fußgänger; aus ist schneller
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	Rückseite zur Straße: 180°, Seite: 90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	Stadt wie ein Gemälde; senkt die Bildrate
+bugün {0} · {1} geç	heute {0} · {1} zu spät
+bugün {0} · {1} kurtarıldı	heute {0} · {1} gerettet
+burnu ters gidiyorsa	wenn sie rückwärts fahren
+bütün menüler açık	alle Menüs offen
+daire	Kreise
+deneyimli oyuncular için	für erfahrene Spieler
+derinlik hissi; kapalıysa düz	Tiefenwirkung; aus ist flach
+dokulu çim kartları	texturierte Graskarten
+dün gelir {0}	gestern {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	Bildschirm {0} Hz · unbegrenzt heizt Laptops auf
+göstergeler üstte, menü altta ortada	Anzeigen oben, Menü unten mittig
+haritada uçan "+0,88 €"	schwebende „+0,88 €“ auf der Karte
+her Pazar gecesi	jeden Sonntagabend
+her gece, oyun duraklar	jede Nacht, Spiel pausiert
+kapatınca düz görünüm; yeniden başlatınca	aus: flache Ansicht; nach Neustart
+koyu paneller, açık yazı	dunkle Panels, helle Schrift
+kurulu değil	nicht installiert
+model yok	kein Modell
+müşteri sonraki bir saati seçer, indirim alır	Kunde wählt eine spätere Stunde, erhält Rabatt
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	weicher Schatten am Boden · jetzt 
+oyunun kendi modeli; bisikletliler bisiklette	eigenes Modell; Radfahrer auf Rädern
+park, nehir, AVM, bölgeler	Parks, Fluss, Einkaufszentren, Bezirke
+pencere açılınca harita kapanmaz	Fenster verdecken die Karte nicht
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	Gras im Wind; aus ist schneller
+sepet {0} · komisyon %22 · {1}	Warenkorb {0} · Provision 22 % · {1}
+siyah görünürse "Düz renk"	wenn schwarz: „Flache Farbe“
+stilize	stilisiert
+test ve denge için	für Tests und Balance
+trafik, yağmur, rüzgâr, kuşlar	Verkehr, Regen, Wind, Vögel
+tıklama, satın alma, teslimat, bildirim	Klicks, Käufe, Lieferungen, Hinweise
+uzak kenar hafif bulanık · şu an 	ferner Rand leicht unscharf · jetzt 
+yağmur, kar, rüzgâr, şimşek	Regen, Schnee, Wind, Blitze
+yollar ve kaldırımlar	Straßen und Gehwege
+{0:0} dk garanti, müşteri ek ücret öder	{0:0} Min. Garantie, Kunde zahlt Aufpreis
+{0} bina	{0} Gebäude
+{0} bina, {1} ağaç · kapalıysa kutu binalar	{0} Gebäude, {1} Bäume · aus: Kastenbauten
+{0} model	{0} Modelle
+Çayır çimi	Wiesengras
+Örnek sipariş	Beispielauftrag
+Üst çubuk düzeni	Obere Leiste
+üst ortada kare hızı ve en uzun kare	Bildrate und längster Frame oben mittig
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Stadtpaket nicht installiert: beim Zoomen einfache Kastenbauten.
+Şehir ve hava sesleri	Stadt- und Wettergeräusche

@@ -7074,3 +7074,92 @@ Yatacak kurye ödemeleri	未払いの配達員報酬
 ortaklık kilitli	提携ロック中
 {0} gün geç	{0}日遅れ
 İşletme faturası	運営費の請求書
+"?" balonu yerine (Kayıtlar)	「?」吹き出しの代わりに（登録）
+00:00–05:00 arası ×{0:0} (en fazla 64×)	00:00–05:00は×{0:0}（最大64×）
+Arayüz görünümü	UIスタイル
+Açıklamalar hep açık	説明を常に表示
+Açılan	解除済み
+Bina cephesi düzeltme	建物の向き補正
+Bütün menüleri baştan aç	最初から全メニューを開く
+Efekt sesleri	効果音
+Ekspres teslimat	速達配達
+Ekspresler geç kalıyor	速達が遅れている
+FPS göstergesi	FPS表示
+Gece hızlı geçsin	夜を早送り
+Gece ve gündüz	昼と夜
+Gerçek ışık ve gölge (3D)	リアルな光と影（3D）
+Gerçekçi çim (deneme)	リアルな草（試験）
+Haftalık rapor	週間レポート
+Haritayı sağa kaydır	地図を右にずらす
+Hava efektleri	天候エフェクト
+Havayı dene	天候を試す
+Her gün sonunda CSV'ye yaz	毎日CSVに書き出す
+Karakter ışığı	キャラクターの光
+Karanlık mod	ダークモード
+Kare sınırı	フレーム上限
+Kategoriler	カテゴリー
+Maket bulanıklığı	ミニチュアぼかし
+Neşeli: açık paneller, menü altta · Klasik: koyu, menü solda	明るい：明るいパネル、メニュー下・クラシック：暗い、メニュー左
+Ortam gölgesi (SSAO)	アンビエントオクルージョン（SSAO）
+Paketin binaları	パックの建物
+Paketin yolları	パックの道路
+Perspektif kamera	透視カメラ
+Planlı teslimat	時間指定配達
+Polo 6N2'nin {0} fabrika renginden	ポロ6N2の工場出荷色{0}色から
+Rehber ve menüler	チュートリアルとメニュー
+Renk	色
+Stilize kurye	デフォルメ配達員
+Tamamlanan kategori	完了カテゴリー
+Teslimat kârı yazıları	配達利益の表示
+Trafik araç yönü	交通車両の向き
+Yeni görünüm (deneme)	新しい見た目（試験）
+Yeni oyun kurarken seçilir.	新しいゲームの開始時に選びます。
+Yer adları	地名
+Zorluk: {0}	難易度：{0}
+akşam ışığı, gece lambaları	夕方の光、夜の街灯
+arabalar, otobüsler, yayalar; kapatmak hızlandırır	車、バス、歩行者。オフで軽くなる
+arkası yola bakıyorsa 180°, yanı bakıyorsa 90° / 270°	裏が道向きなら180°、横なら90° / 270°
+boyalı resim gibi şehir; kare hızı düşer	絵画のような街。フレームレート低下
+bugün {0} · {1} geç	今日 {0}・遅延 {1}
+bugün {0} · {1} kurtarıldı	今日 {0}・救済 {1}
+burnu ters gidiyorsa	前後が逆なら
+bütün menüler açık	全メニュー解放
+daire	円
+deneyimli oyuncular için	経験者向け
+derinlik hissi; kapalıysa düz	奥行き感。オフで平面
+dokulu çim kartları	テクスチャ付き草カード
+dün gelir {0}	昨日 {0}
+ekranın {0} Hz · sınırsız dizüstünü ısıtır	画面は{0}Hz・無制限はノートPCが熱くなる
+göstergeler üstte, menü altta ortada	ゲージは上、メニューは下中央
+haritada uçan "+0,88 €"	地図に浮かぶ「+0.88 €」
+her Pazar gecesi	毎週日曜の夜
+her gece, oyun duraklar	毎晩、ゲーム一時停止
+kapatınca düz görünüm; yeniden başlatınca	オフで平面表示。再起動後に反映
+koyu paneller, açık yazı	暗いパネル、明るい文字
+kurulu değil	未導入
+model yok	モデルなし
+müşteri sonraki bir saati seçer, indirim alır	客が後の時間を選び割引を受ける
+nesnelerin yere bastığı yerde yumuşak gölge · şu an 	接地部分の柔らかな影・現在 
+oyunun kendi modeli; bisikletliler bisiklette	ゲーム独自モデル。自転車の人は自転車に
+park, nehir, AVM, bölgeler	公園、川、モール、地区
+pencere açılınca harita kapanmaz	ウィンドウが地図を隠さない
+rüzgârla dalgalanan çimen; kapatmak hızlandırır	風に揺れる草。オフで軽くなる
+sepet {0} · komisyon %22 · {1}	カゴ {0}・手数料22%・{1}
+siyah görünürse "Düz renk"	黒く見えたら「単色」
+stilize	デフォルメ
+test ve denge için	テストとバランス用
+trafik, yağmur, rüzgâr, kuşlar	交通、雨、風、鳥
+tıklama, satın alma, teslimat, bildirim	クリック、購入、配達、通知
+uzak kenar hafif bulanık · şu an 	遠い端を少しぼかす・現在 
+yağmur, kar, rüzgâr, şimşek	雨、雪、風、雷
+yollar ve kaldırımlar	道路と歩道
+{0:0} dk garanti, müşteri ek ücret öder	{0:0}分保証、客が追加料金
+{0} bina	建物{0}棟
+{0} bina, {1} ağaç · kapalıysa kutu binalar	建物{0}・木{1}・オフで箱
+{0} model	{0}モデル
+Çayır çimi	草原の草
+Örnek sipariş	注文の例
+Üst çubuk düzeni	上部バー配置
+üst ortada kare hızı ve en uzun kare	上部中央にFPSと最長フレーム
+Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	都市パック未導入：拡大すると箱の建物が表示されます。
+Şehir ve hava sesleri	街と天気の音
