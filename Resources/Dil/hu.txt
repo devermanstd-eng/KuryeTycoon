@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
 ödeme	befizetés
 fatura	számla
 tatil	ünnep
+Karanlık mod (koyu paneller, açık yazı)	Sötét mód (sötét panelek, világos szöveg)

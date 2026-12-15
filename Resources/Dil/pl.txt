@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	DYPLOM UZNANIA
 ödeme	płatność
 fatura	rachunek
 tatil	święto
+Karanlık mod (koyu paneller, açık yazı)	Tryb ciemny (ciemne panele, jasny tekst)

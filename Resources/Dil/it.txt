@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	ATTESTATO DI MERITO
 ödeme	pagamento
 fatura	bolletta
 tatil	festa
+Karanlık mod (koyu paneller, açık yazı)	Modalità scura (pannelli scuri, testo chiaro)

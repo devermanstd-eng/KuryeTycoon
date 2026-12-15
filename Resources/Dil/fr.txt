@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	CERTIFICAT DE MÉRITE
 ödeme	paiement
 fatura	facture
 tatil	férié
+Karanlık mod (koyu paneller, açık yazı)	Mode sombre (panneaux sombres, texte clair)

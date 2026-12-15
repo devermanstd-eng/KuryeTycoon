@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	表彰状
 ödeme	支払い
 fatura	請求
 tatil	祝日
+Karanlık mod (koyu paneller, açık yazı)	ダークモード（暗いパネル、明るい文字）

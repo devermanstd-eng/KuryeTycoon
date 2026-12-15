@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	표창장
 ödeme	지불
 fatura	청구서
 tatil	휴일
+Karanlık mod (koyu paneller, açık yazı)	다크 모드(어두운 패널, 밝은 글자)

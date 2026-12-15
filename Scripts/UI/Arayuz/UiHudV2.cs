@@ -46,7 +46,35 @@ namespace KuryeTycoon
         /// <summary>u142: U.SimgeAyarla bunu okur (v2'de pencerelerde de 3D simgeler).</summary>
         internal static bool HudV2Acik => HudV2;
 
-        bool hudV2Uygulanan;
+        // ------------------------------------------------------------------ u270: karanlık mod (deneme dalı)
+
+        const string KaranlikKey = "KuryeTycoon.KaranlikMod";
+        static int karanlikCache = -1;
+
+        /// <summary>
+        /// u270: HUD v2'nin karanlık modu: paneller lacivert-kömür, yazı açık (Resources/UI/Arayuz/Karanlik.uss, üretici
+        /// Tools/Arayuz/karanlik_uret.py). Ayarlar > Oyun > "Karanlık mod". Bu bilgisayarda kalıcı; deneme dalında varsayılan açık.
+        /// Klasik görünüm zaten koyu; bu ayar yalnız v2'yi değiştirir.
+        /// </summary>
+        internal static bool KaranlikMod
+        {
+            get
+            {
+                if (karanlikCache < 0) karanlikCache = PlayerPrefs.GetInt(KaranlikKey, 1) != 0 ? 1 : 0;
+                return karanlikCache == 1;
+            }
+            set
+            {
+                karanlikCache = value ? 1 : 0;
+                PlayerPrefs.SetInt(KaranlikKey, karanlikCache);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>v2 açık ve karanlık: satır içi renkler koyu panele göre (U.Acik kapalı: klasik koyu palet).</summary>
+        internal static bool V2Karanlik => HudV2 && KaranlikMod;
+
+        bool hudV2Uygulanan, karanlikUygulanan;
         float v2PencereAlt = 206f;
         /// <summary>v2: harita araçları satırının üst kenarı (ekran y); lejant bunun üstünde açılır.</summary>
         float v2AracUst = 600f;
@@ -63,11 +91,14 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ renkler (HudV2.uss ile aynı)
 
-        static readonly Color V2Murekkep = new Color32(42, 36, 69, 255);
-        static readonly Color V2Soluk = new Color32(92, 86, 119, 255);
-        static readonly Color V2Yesil = new Color32(19, 107, 49, 255);
+        // u270: yazı renkleri karanlık modda açık karşılıklarıyla (Karanlik.uss ile aynı)
+        static readonly Color V2MurekkepKoyu = new Color32(42, 36, 69, 255);
+        static readonly Color V2MurekkepAcik = new Color32(236, 238, 246, 255);
+        static Color V2Murekkep => V2Karanlik ? V2MurekkepAcik : V2MurekkepKoyu;
+        static Color V2Soluk => V2Karanlik ? (Color)new Color32(162, 168, 194, 255) : new Color32(92, 86, 119, 255);
+        static Color V2Yesil => V2Karanlik ? (Color)new Color32(104, 220, 136, 255) : new Color32(19, 107, 49, 255);
         static readonly Color V2Kirmizi = new Color32(242, 73, 63, 255);
-        static readonly Color V2KirmiziYazi = new Color32(181, 36, 28, 255);
+        static Color V2KirmiziYazi => V2Karanlik ? (Color)new Color32(255, 128, 114, 255) : new Color32(181, 36, 28, 255);
         static readonly Color V2CubukYesil = new Color32(60, 203, 90, 255);
 
         /// <summary>HUD kutularındaki yazı rengi: v2'de koyu mürekkep (açık panel), klasikte açık krem.</summary>
@@ -347,15 +378,18 @@ namespace KuryeTycoon
         void HudV2Uygula()
         {
             bool v2 = HudV2;
-            bool degisti = uiHazir && hudV2Uygulanan != v2;
+            bool kr = v2 && KaranlikMod;   // u270
+            bool degisti = uiHazir && (hudV2Uygulanan != v2 || karanlikUygulanan != kr);
             hudV2Uygulanan = v2;
-            U.Acik = v2;
+            karanlikUygulanan = kr;
+            U.Acik = v2 && !kr;            // karanlıkta satır içi renkler klasik koyu paletten
             // .hud-v2 sınıfı kök yerine katmanlara verilir: telefon katmanı (katTel) dışarıda kalır, telefon hep klasik koyu
             uiKok.EnableInClassList("hud-v2", false);
             katHud.EnableInClassList("hud-v2", v2);
             katPencere.EnableInClassList("hud-v2", v2);
             katUst.EnableInClassList("hud-v2", v2);
             katIpucu.EnableInClassList("hud-v2", v2);
+            foreach (var k in new[] { katHud, katPencere, katUst, katIpucu }) k.EnableInClassList("karanlik", kr);   // u270
             // Kapat düğmeleri: v2'de kırmızı yuvarlak düğmede beyaz çarpı
             U.SimgeAyarla(pencereKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
             U.SimgeAyarla(binaKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
@@ -609,7 +643,7 @@ namespace KuryeTycoon
                 v2Kenarlilar.Clear();
                 foreach (var s in V2KenarliSiniflar) uiKok.Query<VisualElement>(className: s).ToList(v2Kenarlilar);
             }
-            var alt = Color.Lerp(prim, V2Murekkep, 0.5f);
+            var alt = Color.Lerp(prim, V2MurekkepKoyu, 0.5f);   // alt kenar hep koyusu (karanlık modda da)
             foreach (var e in v2Kenarlilar)
             {
                 if (e.style.borderTopColor == prim && e.style.borderBottomColor == alt) continue;

@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
 ödeme	pagamento
 fatura	fatura
 tatil	feriado
+Karanlık mod (koyu paneller, açık yazı)	Modo escuro (painéis escuros, texto claro)

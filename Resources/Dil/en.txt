@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	CERTIFICATE OF MERIT
 ödeme	payment
 fatura	bills
 tatil	holiday
+Karanlık mod (koyu paneller, açık yazı)	Dark mode (dark panels, light text)

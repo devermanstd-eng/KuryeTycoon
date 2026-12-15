@@ -80,6 +80,7 @@ namespace KuryeTycoon
                         Dil.F("Market {0}. günde (ya da şartı gelince), Yorumlar ilk müşteri yorumuyla açılır. \"Bütün menüleri baştan aç\" hepsini hemen açar.", Guide.MarketDay));
                 y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)"));
                 y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
+                if (HudV2) y.Onay(Dil.L("Karanlık mod (koyu paneller, açık yazı)"), KaranlikMod, v => KaranlikMod = v);   // u270
                 y.Kucuk(Dil.L("Arayüz boyutu"));
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
                 y.Onay(Dil.L("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)"), PushMapSetting, v => PushMapSetting = v);

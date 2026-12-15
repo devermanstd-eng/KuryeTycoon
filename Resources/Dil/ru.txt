@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	ПОЧЁТНАЯ ГРАМОТА
 ödeme	оплата
 fatura	счёт
 tatil	праздник
+Karanlık mod (koyu paneller, açık yazı)	Тёмная тема (тёмные панели, светлый текст)

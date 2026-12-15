@@ -6891,3 +6891,4 @@ BAŞARI BELGESİ	شهادة تقدير
 ödeme	دفع
 fatura	فاتورة
 tatil	عطلة
+Karanlık mod (koyu paneller, açık yazı)	الوضع الداكن (لوحات داكنة، نص فاتح)
