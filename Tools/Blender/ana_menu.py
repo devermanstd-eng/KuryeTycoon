@@ -417,6 +417,10 @@ def logo_kamera(cam, cd, pay=0.18, adim=500):
 #   S secenekleri: S1 yol (sicak, sade; varsayilan), S2 sosis, S3 kivrik (curly fry), S4 sos (ketcap), S5 pretzel, S6 kablo
 #   (sarj kablosu), S7 yol_eski (eski gri yol), S8 duz. Yeni: P5 kesici, P6 canta, P7 tava; L5 scooter, L6 baget, L7 fis;
 #   E5 koli, E6 pizza, E7 sushi (E secenekleri E1 / E2 / E3 yuvalarinin hepsinde secilebilir). Varsayilan secim degismedi.
+# u252 (kullanici secti: S2 sosis, P5 kesici, L7 fis; E ve R icin yeni secenek istedi):
+#   - varsayilan secim: S sosis, P kesici, L fis (once yol / igne / patates). ORDER ve A, ! degismedi; E2 / E3 sandvic + sis.
+#   - E8 telefon, E9 tabela, E10 cikolata, E11 dondurma, E12 para, E13 catal (pecete), E14 burger (yandan), E15 waffle.
+#   - R4 canta, R5 igne, R6 rulo (fis rulosu), R7 sos (hardal + ketcap), R8 kurabiye, R9 bisiklet, R10 koli.
 # Eski logo (logo.png) bu kipte yazilmaz; KURYE_LOGO verilmezse bu bolumun hicbir satiri calismaz.
 LOGO_TEMA = os.environ.get("KURYE_LOGO", "").strip().lower() == "tema"
 AYAR_TEMA = dict(
@@ -2028,14 +2032,514 @@ def harf_e_sushi(x0, zb, H):
                kal=0.004, bevel=0.0015)
 
 
+# ---- u252: E icin yeni secenekler (kullanici PLEASE'in iki E'si icin kararsiz: "yeni, oyunla alakali, okunakli ve hos E'ler").
+# Olculer mevcut E'lerle ayni: sirt ~0..0.26, kollar 0..0.225 / 0.395..0.605 (kisa) / 0.775..1.0. Kollar sirtin arkasindan
+# cikar (y +0.012); kolun ustundeki kabartmalar taban LT_ON - 0.012.
+def harf_e_telefon(x0, zb, H):
+    """E (secenek): siparis telefonu. Genislik 0.78. Dik duran turkuaz kilifli telefon E'nin sirti (krem ekran, turuncu ust
+    serit ve "siparis" dugmesi, uygulama satirlari, hoparlor yarigi); kollar ekrandan cikan uc bildirim balonu: ustte krem
+    (turuncu simge), ortada yesil (onay isareti; kisa kol), altta sari (turuncu simge)."""
+    T = _donustur(x0, zb, H)
+    govde = M('#2FB3A3', 0.35, 0.45)
+    govde_k = M('#1F7F74', 0.45, 0.30)
+    ekran = M('#FFF3DD', 0.35, 0.40)
+    turuncu = M('#FF6A2B', 0.30, 0.45)
+    koyu = M('#4A4452', 0.45, 0.30)
+    yazi = M('#B9B0A6', 0.55, 0.15)
+    balonlar = ((0.785, 0.995, 0.77, M(KREM, 0.30, 0.50), turuncu, M('#B9B0A6', 0.55, 0.15), 'nokta'),
+                (0.405, 0.595, 0.66, M('#58C25A', 0.40, 0.30), M(KREM, 0.30, 0.50), M('#2F8F45', 0.45, 0.2), 'onay'),
+                (0.015, 0.215, 0.78, M('#FFD65A', 0.35, 0.40), turuncu, M('#C9902A', 0.50, 0.2), 'nokta'))
+    for z0, z1, x1, renk, simge, cizgi, tur in balonlar:
+        zc = (z0 + z1) / 2.0
+        plaka(T(_dikdortgen(0.18, z0, x1, z1, 0.075)), renk, y=0.012)
+        ustluk(T(_daire(0.36, zc, 0.058, 36)), simge, taban=LT_ON - 0.012, kal=0.010, bevel=0.004)
+        if tur == 'onay':
+            ustluk(T(_kapsul([(0.333, zc + 0.002), (0.352, zc - 0.020), (0.390, zc + 0.026)], 0.011)), M('#58C25A', 0.40, 0.30),
+                   taban=LT_ON - 0.002, kal=0.006, bevel=0.002)
+        else:
+            ustluk(T(_daire(0.36, zc, 0.022, 20)), M(KREM, 0.30, 0.50), taban=LT_ON - 0.002, kal=0.006, bevel=0.002)
+        ustluk(T(_cizgi((0.45, zc + 0.032), (x1 - 0.085, zc + 0.032), 0.013)), cizgi, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+        ustluk(T(_cizgi((0.45, zc - 0.032), (0.45 + (x1 - 0.085 - 0.45) * 0.6, zc - 0.032), 0.013)), cizgi, taban=LT_ON - 0.012,
+               kal=0.006, bevel=0.002)
+    # telefon
+    plaka(T(_dikdortgen(0.0, 0.0, 0.27, 1.0, 0.075)), govde)
+    ustluk(T(_dikdortgen(0.032, 0.085, 0.238, 0.915, 0.035)), ekran, kal=0.010, bevel=0.004)
+    ustluk(T(_dikdortgen(0.050, 0.800, 0.220, 0.890, 0.025)), turuncu, taban=LT_ON + 0.010, kal=0.006, bevel=0.002)
+    for z, b in ((0.715, 0.15), (0.640, 0.11), (0.565, 0.14), (0.490, 0.09), (0.415, 0.13), (0.340, 0.10)):
+        ustluk(T(_cizgi((0.065, z), (0.065 + b, z), 0.012)), yazi, taban=LT_ON + 0.010, kal=0.005, bevel=0.002)
+    ustluk(T(_dikdortgen(0.055, 0.150, 0.215, 0.240, 0.040)), turuncu, taban=LT_ON + 0.010, kal=0.008, bevel=0.003)
+    ustluk(T(_cizgi((0.105, 0.957), (0.165, 0.957), 0.010)), koyu, kal=0.005, bevel=0.002)
+    ustluk(T(_daire(0.135, 0.042, 0.020, 18)), govde_k, kal=0.005, bevel=0.002)
+
+
+def harf_e_tabela(x0, zb, H):
+    """E (secenek): yon tabelasi (teslimat yonu). Genislik 0.80. Celik direk E'nin sirti (ustte top, altta koyu taban, parlak
+    serit), kollar diregin arkasindan saga bakan uc ok tabela: ustte yesil (ev simgesi), ortada sari (konum noktasi; kisa
+    kol), altta mercan (canta simgesi); her tabelada ince krem cerceve ve direge bagli koyu kelepce."""
+    T = _donustur(x0, zb, H)
+    direk = M('#7A7F93', 0.30, 0.55)
+    direk_a = M('#C9CCD8', 0.25, 0.60)
+    koyu = M('#4A4452', 0.45, 0.30)
+    krem = M(KREM, 0.30, 0.50)
+    tabelalar = ((0.785, 0.985, 0.80, M('#33A35C', 0.35, 0.40), 'ev'),
+                 (0.410, 0.590, 0.68, M('#FFC531', 0.30, 0.45), 'konum'),
+                 (0.075, 0.255, 0.80, M('#E5574B', 0.35, 0.40), 'canta'))
+    for z0, z1, x1, renk, simge in tabelalar:
+        zc = (z0 + z1) / 2.0
+        d = _kose([(0.10, z0, 0.03), (x1 - 0.085, z0, 0.012), (x1, zc, 0.018), (x1 - 0.085, z1, 0.012), (0.10, z1, 0.03)], 7)
+        plaka(T(d), renk, y=0.012)
+        dis, ic = _kaydir(d, -0.020), _kaydir(d, -0.034)
+        if len(dis) >= 3 and len(ic) >= 3:
+            ustluk(T(dis), krem, taban=LT_ON - 0.012, kal=0.006, bevel=0.002, delik=[T(ic)])
+        u = 0.37 if x1 > 0.7 else 0.36
+        if simge == 'ev':
+            ustluk(T([(u - 0.055, zc - 0.045, 0.006), (u + 0.055, zc - 0.045, 0.006), (u + 0.055, zc + 0.010, 0.0),
+                      (u + 0.072, zc + 0.010, 0.006), (u, zc + 0.062, 0.008), (u - 0.072, zc + 0.010, 0.006), (u - 0.055, zc + 0.010, 0.0)]),
+                   krem, taban=LT_ON - 0.012, kal=0.008, bevel=0.003)
+            ustluk(T(_dikdortgen(u - 0.016, zc - 0.045, u + 0.016, zc - 0.005, 0.006)), renk, taban=LT_ON - 0.004, kal=0.004, bevel=0.0015)
+        elif simge == 'konum':
+            ustluk(T(_damla(u, zc + 0.012, 0.042, 0.075, -90.0, 36)), koyu, taban=LT_ON - 0.012, kal=0.008, bevel=0.003)
+            ustluk(T(_daire(u, zc + 0.012, 0.016, 16)), renk, taban=LT_ON - 0.004, kal=0.004, bevel=0.0015)
+        else:
+            ustluk(T(_kapsul(_yay(u, zc + 0.025, 0.028, 0.030, 0.0, 180.0, 12), 0.009)), krem, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+            ustluk(T(_dikdortgen(u - 0.055, zc - 0.050, u + 0.055, zc + 0.028, 0.012)), krem, taban=LT_ON - 0.012, kal=0.008, bevel=0.003)
+        # ok yonunde iki kisa cizgi (yol cizgisi gibi)
+        for k in range(2):
+            a = u + 0.10 + k * 0.10
+            if a + 0.06 < x1 - 0.10:
+                ustluk(T(_cizgi((a, zc), (a + 0.06, zc), 0.014)), krem, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+    plaka(T(_dikdortgen(0.065, 0.02, 0.205, 0.975, 0.02)), direk, on=0.140, bevel=0.030)
+    ustluk(T(_cizgi((0.100, 0.08), (0.100, 0.92), 0.012)), direk_a, taban=0.140, kal=0.006, bevel=0.002)
+    for z0, z1, _, _, _ in tabelalar:
+        zc = (z0 + z1) / 2.0
+        ustluk(T(_dikdortgen(0.055, zc - 0.032, 0.215, zc + 0.032, 0.012)), koyu, taban=0.140, kal=0.008, bevel=0.003)
+    plaka(T(_daire(0.135, 0.985, 0.068, 40)), direk_a, on=0.150, bevel=0.025)
+    plaka(T(_dikdortgen(0.0, 0.0, 0.27, 0.060, 0.025)), koyu, on=0.150, bevel=0.016)
+
+
+def _e_dis(x_ust=0.76, x_orta=0.66, x_alt=0.78, sirt=0.26, r=0.04):
+    """Dolu E'nin dis konturu (kose yaricapli; uc kol)."""
+    return [(0.0, 0.0, r + 0.01), (x_alt, 0.0, r), (x_alt, 0.225, r), (sirt, 0.225, 0.02), (sirt, 0.395, 0.02), (x_orta, 0.395, r),
+            (x_orta, 0.605, r), (sirt, 0.605, 0.02), (sirt, 0.775, 0.02), (x_ust, 0.775, r), (x_ust, 1.0, r), (0.0, 1.0, r + 0.01)]
+
+
+def harf_e_cikolata(x0, zb, H):
+    """E (secenek): cikolata bar. Genislik 0.80. Tek parca sutlu cikolata E (sirt bir sira, kollar iki sira kabarik kare; ust
+    kolun ucu isirilmis), sirtin alti kirmizi ambalajda (krem serit, ustunde yirtik gumus folyo)."""
+    T = _donustur(x0, zb, H)
+    cik = M('#6B3820', 0.40, 0.40)
+    kare = M('#8F4E2C', 0.35, 0.45)
+    parlak = M('#B8724A', 0.30, 0.50)
+    ambalaj = M('#E5322D', 0.30, 0.55)
+    krem = M(KREM, 0.30, 0.50)
+    folyo = M('#D9DCE8', 0.22, 0.70)
+    d = _e_dis()[:9] + [(0.745, 0.775, 0.0)]
+    d += _yay(0.805, 0.838, 0.064, 0.064, 247.0, 118.0, 16)[1:] + _yay(0.805, 0.950, 0.064, 0.064, 242.0, 128.0, 14)[1:]
+    d += [(0.0, 1.0, 0.05)]
+    plaka(T(d), cik)
+    kareler = []
+    for z0, z1 in ((0.800, 0.975), (0.618, 0.762), (0.420, 0.580)):
+        kareler.append((0.042, z0, 0.218, z1))
+    for z0, z1, xs in ((0.800, 0.975, (0.295, 0.495)), (0.420, 0.580, (0.295, 0.475)), (0.025, 0.200, (0.295, 0.495))):
+        for xa in xs:
+            kareler.append((xa, z0, xa + 0.175 if xa < 0.47 else min(xa + 0.175, 0.625 if z0 > 0.4 and z0 < 0.5 else 0.70), z1))
+    for xa, za, xb, zb_ in kareler:
+        ustluk(T(_dikdortgen(xa, za, xb, zb_, 0.018)), kare, kal=0.014, bevel=0.006)
+        ustluk(T(_cizgi((xa + 0.03, zb_ - 0.028), (xb - 0.05, zb_ - 0.028), 0.008)), parlak, taban=LT_ON + 0.014, kal=0.004,
+               bevel=0.0015)
+    # ambalaj (sirtin alti) ve folyo
+    folyo_d = [(-0.012, 0.33)] + [(-0.012 + 0.295 * k / 9.0, 0.395 if k % 2 else 0.365) for k in range(1, 9)] + [(0.283, 0.33)]
+    plaka(T(folyo_d), folyo, on=0.138, bevel=0.010)
+    plaka(T(_dikdortgen(-0.022, -0.02, 0.288, 0.345, 0.03)), ambalaj, on=0.150, bevel=0.022)
+    ustluk(T(_dikdortgen(-0.022, 0.135, 0.288, 0.195, 0.0)), krem, taban=0.150, kal=0.006, bevel=0.002)
+    ustluk(T(_cizgi((0.02, 0.29), (0.24, 0.29), 0.008)), M('#FF8A80', 0.3, 0.5), taban=0.150, kal=0.004, bevel=0.0015)
+
+
+def harf_e_dondurma(x0, zb, H):
+    """E (secenek): dondurma sandvici. Genislik 0.78. Dik gofret E'nin sirti (kare kafes), kollar gofretin arkasindan cikan uc
+    top dondurma: ustte cilekli (renkli serpme), ortada vanilyali (kisa kol, vanilya tanecikleri), altta cikolatali (parca
+    cikolata); kenarlari hafif dalgali, alt kenarlarinda sarkan damlalar."""
+    T = _donustur(x0, zb, H)
+    gofret = M('#D9A35A', 0.50, 0.20)
+    gofret_a = M('#EBC17E', 0.50, 0.20)
+    toplar = ((0.890, 0.104, 0.76, M('#FF8FB1', 0.35, 0.40), M('#FFC2D4', 0.3, 0.5), 'serpme', (0.44, 0.62)),
+              (0.500, 0.100, 0.66, M('#FFF1C9', 0.40, 0.30), M('#FFFFFF', 0.3, 0.5), 'vanilya', (0.52,)),
+              (0.110, 0.106, 0.78, M('#8A4A2A', 0.40, 0.35), M('#B06A45', 0.3, 0.5), 'parca', (0.40, 0.66)))
+    for zc, h, x1, renk, acik, tur, damlalar in toplar:
+        yol = _yeniden([(0.15, zc), (x1 - h, zc)], 0.006)
+        boy = _yol_boyu(yol)
+        plaka(T(_boru(yol, lambda t, h=h, boy=boy: h * (1.0 + 0.045 * math.sin(t * boy / 0.055 * 2.0 * math.pi)))), renk, y=0.012)
+        for u in damlalar:
+            plaka(T(_kapsul([(u, zc - h + 0.02), (u, zc - h - 0.035)], 0.024)), renk, on=LT_ON - 0.004, bevel=0.012, y=0.012)
+        ustluk(T(_kapsul([(0.32, zc + h * 0.55), (x1 - h - 0.02, zc + h * 0.55)], 0.012)), acik, taban=LT_ON - 0.012, kal=0.006,
+               bevel=0.002)
+        if tur == 'serpme':
+            renkler = (M(KREM, 0.3, 0.5), M('#5BC0EB', 0.3, 0.5), M('#FFD65A', 0.3, 0.5), M('#7ED957', 0.3, 0.5))
+            for i, (u, v, a) in enumerate(((0.34, -0.02, 30.0), (0.43, 0.035, -25.0), (0.52, -0.04, 70.0), (0.60, 0.02, -50.0),
+                                           (0.68, -0.025, 15.0), (0.38, -0.055, -70.0))):
+                c, s_ = math.cos(math.radians(a)) * 0.020, math.sin(math.radians(a)) * 0.020
+                ustluk(T(_cizgi((u - c, zc + v - s_), (u + c, zc + v + s_), 0.009)), renkler[i % 4], taban=LT_ON - 0.012, kal=0.006,
+                       bevel=0.002)
+        elif tur == 'vanilya':
+            for u, v in ((0.33, -0.02), (0.40, 0.03), (0.46, -0.035), (0.53, 0.01), (0.58, -0.04)):
+                ustluk(T(_elips(u, zc + v, 0.008, 0.005, 20.0, 10)), M('#4A3428', 0.5, 0.2), taban=LT_ON - 0.012, kal=0.004, bevel=0.0015)
+        else:
+            for u, v in ((0.35, -0.02), (0.45, 0.03), (0.55, -0.035), (0.64, 0.015)):
+                ustluk(T(_kose([(u - 0.022, zc + v - 0.016, 0.006), (u + 0.022, zc + v - 0.016, 0.006), (u + 0.004, zc + v + 0.022, 0.006)])),
+                       M('#4E2814', 0.5, 0.2), taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+    plaka(T(_dikdortgen(0.0, 0.0, 0.255, 1.0, 0.04)), gofret)
+    for i in range(3):
+        for j in range(13):
+            xa, za = 0.030 + i * 0.072, 0.030 + j * 0.0728
+            ustluk(T(_dikdortgen(xa, za, xa + 0.052, za + 0.052, 0.008)), gofret_a, kal=0.008, bevel=0.003)
+
+
+def harf_e_para(x0, zb, H):
+    """E (secenek): cuzdan ve banknotlar (kazanc). Genislik 0.78. Dik duran kahve deri cuzdan E'nin sirti (kenarlarda acik
+    dikis, ortada kayis ve celik citcit), kollar cuzdandan tasan yesil banknot desteleri (arkada ikinci banknot; ince cerceve,
+    ortada madalyon, koselerde nokta); orta kol kisa."""
+    T = _donustur(x0, zb, H)
+    deri = M('#8A5A33', 0.45, 0.30)
+    deri_k = M('#6E4426', 0.50, 0.25)
+    dikis = M('#E8C99A', 0.45, 0.25)
+    metal = M('#C9CCD8', 0.25, 0.60)
+    para = M('#7CC47F', 0.40, 0.30)
+    para_k = M('#5FAE66', 0.45, 0.25)
+    cerceve = M('#4E9A57', 0.45, 0.25)
+    acik = M('#B5E3B2', 0.40, 0.30)
+    for z0, z1, x1 in ((0.790, 0.990, 0.77), (0.410, 0.590, 0.66), (0.020, 0.215, 0.78)):
+        plaka(T(_dikdortgen(0.16, z0 + 0.025, x1 - 0.035, z1 + 0.012, 0.014)), para_k, on=0.100, bevel=0.012, y=0.028)
+        plaka(T(_dikdortgen(0.18, z0, x1, z1, 0.014)), para, y=0.012)
+        dis = _dikdortgen(0.30, z0 + 0.022, x1 - 0.022, z1 - 0.022, 0.010)
+        ic = _dikdortgen(0.312, z0 + 0.034, x1 - 0.034, z1 - 0.034, 0.006)
+        ustluk(T(dis), cerceve, taban=LT_ON - 0.012, kal=0.005, bevel=0.0015, delik=[T(ic)])
+        zc, xm = (z0 + z1) / 2.0, (0.30 + x1) / 2.0
+        ustluk(T(_elips(xm, zc, 0.062, 0.058, 0.0, 32)), acik, taban=LT_ON - 0.012, kal=0.008, bevel=0.003)
+        ustluk(T(_elips(xm, zc, 0.030, 0.030, 0.0, 24)), cerceve, taban=LT_ON - 0.004, kal=0.004, bevel=0.0015)
+        for u, v in ((0.34, z1 - 0.055), (x1 - 0.06, z0 + 0.055)):
+            ustluk(T(_daire(u, v, 0.016, 14)), cerceve, taban=LT_ON - 0.012, kal=0.005, bevel=0.0015)
+    plaka(T(_dikdortgen(0.0, 0.0, 0.27, 1.0, 0.06)), deri)
+    z = 0.06
+    while z < 0.95:
+        for u in (0.038, 0.232):
+            ustluk(T(_cizgi((u, z), (u, z + 0.03), 0.006)), dikis, kal=0.004, bevel=0.0015)
+        z += 0.058
+    plaka(T(_dikdortgen(0.10, 0.44, 0.30, 0.56, 0.05)), deri_k, on=0.145, bevel=0.022)
+    ustluk(T(_daire(0.24, 0.50, 0.030, 24)), metal, taban=0.145, kal=0.008, bevel=0.003)
+
+
+def harf_e_catal(x0, zb, H):
+    """E (secenek): peceteye sarili catal, kasik, bicak. Genislik 0.80. Kirmizi-krem kareli pecete E'nin sirti; kollar
+    pecetenin arkasindan cikan gumus catal (ustte, dort dis), kasik (ortada, kisa kol) ve bicak (altta, ucu yukari kivrik)."""
+    T = _donustur(x0, zb, H)
+    pecete = M('#E5322D', 0.40, 0.35)
+    kare = M('#FFF3DD', 0.45, 0.25)
+    gumus = M('#D9DCE8', 0.22, 0.70)
+    golge = M('#AEB3C4', 0.30, 0.50)
+    parlak = M('#F7F8FC', 0.20, 0.70)
+    # catal: sap, bas (yuvarlak omuzlu) ve dort dis (ince parcalar: kucuk bevel, yoksa bevel'e sigmaz)
+    plaka(T(_kapsul([(0.16, 0.8875), (0.47, 0.8875)], 0.040)), gumus, on=0.120, bevel=0.016, y=0.012)
+    plaka(T(_kose([(0.43, 0.862, 0.02), (0.53, 0.795, 0.05), (0.62, 0.795, 0.0), (0.62, 0.980, 0.0), (0.53, 0.980, 0.05),
+                   (0.43, 0.913, 0.02)], 9)), gumus, on=0.120, bevel=0.016, y=0.012)
+    for k in range(4):
+        zc = 0.815 + k * 0.0503
+        plaka(T(_kapsul([(0.60, zc), (0.79 - (0.015 if k in (0, 3) else 0.0), zc)], 0.017)), gumus, on=0.120, bevel=0.010, y=0.012)
+    ustluk(T(_cizgi((0.20, 0.905), (0.45, 0.905), 0.009)), parlak, taban=0.120 - 0.012, kal=0.004, bevel=0.0015)
+    # kasik
+    plaka(T(_kapsul([(0.16, 0.50), (0.44, 0.50)], 0.038)), gumus, on=0.120, bevel=0.016, y=0.012)
+    plaka(T(_elips(0.545, 0.50, 0.120, 0.100, 0.0, 48)), gumus, y=0.012)
+    ustluk(T(_elips(0.555, 0.495, 0.088, 0.070, 0.0, 40)), golge, taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    ustluk(T(_kapsul(_yay(0.555, 0.495, 0.060, 0.045, 110.0, 160.0, 10), 0.010)), parlak, taban=LT_ON - 0.007, kal=0.004, bevel=0.0015)
+    # bicak
+    plaka(T(_kapsul([(0.16, 0.110), (0.42, 0.110)], 0.050)), gumus, y=0.012)
+    plaka(T(_kose([(0.38, 0.035, 0.01), (0.66, 0.035, 0.06), (0.79, 0.12, 0.03), (0.80, 0.205, 0.01), (0.38, 0.195, 0.01)], 9)),
+          gumus, y=0.012)
+    ustluk(T(_cizgi((0.44, 0.165), (0.74, 0.165), 0.010)), parlak, taban=LT_ON - 0.012, kal=0.004, bevel=0.0015)
+    for u in (0.24, 0.33):
+        ustluk(T(_daire(u, 0.110, 0.016, 14)), golge, taban=LT_ON - 0.012, kal=0.004, bevel=0.0015)
+    # pecete
+    plaka(T(_dikdortgen(0.0, 0.0, 0.27, 1.0, 0.045)), pecete)
+    for i in range(3):
+        for j in range(11):
+            if (i + j) % 2:
+                xa, za = 0.012 + i * 0.082, 0.012 + j * 0.0887
+                ustluk(T(_dikdortgen(xa, za, xa + 0.082, za + 0.0887, 0.006)), kare, kal=0.006, bevel=0.002)
+
+
+def harf_e_burger(x0, zb, H):
+    """E (secenek): yan yatmis hamburger. Genislik 0.78. Susamli ust ekmek (kubbesi solda) E'nin sirti; kollar ekmegin
+    arkasindan cikan katlar: ustte izgara izli kofte, ortada sarkan uclu peynir (kisa kol), altta dalgali marul ve domates."""
+    T = _donustur(x0, zb, H)
+    ekmek = M('bun', 0.38, 0.35)
+    ekmek_a = M('#F7C07A', 0.40, 0.30)
+    susam = M('#FFE8BD', 0.45, 0.20)
+    kofte = M('#8A4A24', 0.55, 0.15)
+    izgara = M('#5E2E14', 0.60, 0.10)
+    peynir = M('#FFC531', 0.30, 0.45)
+    marul = M('#4CC257', 0.40, 0.30)
+    marul_k = M('#3FA34D', 0.45, 0.20)
+    domates = M('#E5322D', 0.30, 0.45)
+    # kofte
+    plaka(T(_dikdortgen(0.16, 0.785, 0.76, 0.990, 0.09)), kofte, on=0.135, bevel=0.035, y=0.012)
+    for u in (0.36, 0.48, 0.60):
+        ustluk(T(_cizgi((u - 0.03, 0.83), (u + 0.03, 0.945), 0.012)), izgara, taban=0.135 - 0.012, kal=0.005, bevel=0.002)
+    # peynir: kisa kol, alt kenardan iki sivri uc sarkar
+    plaka(T(_kose([(0.16, 0.410, 0.0), (0.34, 0.410, 0.01), (0.39, 0.345, 0.012), (0.44, 0.410, 0.01), (0.54, 0.410, 0.01),
+                   (0.58, 0.360, 0.012), (0.62, 0.410, 0.01), (0.66, 0.410, 0.02), (0.66, 0.595, 0.02), (0.16, 0.595, 0.0)], 7)),
+          peynir, y=0.012)
+    ustluk(T(_daire(0.47, 0.52, 0.022, 16)), M('#E9A91F', 0.40, 0.30), taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    ustluk(T(_daire(0.58, 0.49, 0.015, 14)), M('#E9A91F', 0.40, 0.30), taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    # marul (dalgali) + domates dilimi
+    n = 36
+    ust = [(0.16 + 0.58 * i / n, 0.215 + 0.014 * math.sin(i / n * math.pi * 8.0)) for i in range(n + 1)]
+    alt = [(0.74 - 0.58 * i / n, 0.012 + 0.014 * math.sin(i / n * math.pi * 9.0 + 0.6)) for i in range(n + 1)]
+    sag = [(0.74 + 0.04 * math.sin(math.pi * k / 8.0), 0.215 - 0.203 * k / 8.0) for k in range(1, 8)]
+    plaka(T(ust + sag + alt), marul, y=0.012)
+    ustluk(T(_kapsul([(0.30, 0.11), (0.48, 0.12), (0.66, 0.105)], 0.010)), marul_k, taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    plaka(T(_kapsul([(0.20, 0.205), (0.62, 0.205)], 0.040)), domates, on=0.130, bevel=0.02, y=0.020)
+    # ekmek (kubbe solda)
+    plaka(T([(0.27, 0.0, 0.05), (0.27, 1.0, 0.05)] + _yay(0.15, 0.5, 0.15, 0.5, 90.0, 270.0, 60)[1:-1]), ekmek, bevel=0.05)
+    ustluk(T(_kapsul(_yay(0.15, 0.5, 0.105, 0.43, 125.0, 165.0, 14), 0.014)), ekmek_a, kal=0.006, bevel=0.002)
+    for u, v, a in ((0.08, 0.30, 70.0), (0.17, 0.42, 100.0), (0.07, 0.56, 85.0), (0.18, 0.66, 75.0), (0.10, 0.80, 60.0),
+                    (0.19, 0.18, 95.0), (0.11, 0.12, 110.0), (0.20, 0.88, 80.0)):
+        ustluk(T(_elips(u, v, 0.018, 0.009, a, 14)), susam, kal=0.006, bevel=0.002)
+
+
+def harf_e_waffle(x0, zb, H):
+    """E (secenek): waffle. Genislik 0.78. Tek parca altin waffle E (kare cukurlu kafes), ust kolda eriyen tereyagi, sirttan
+    asagi akan akcaagac surubu."""
+    T = _donustur(x0, zb, H)
+    hamur = M('#EDB25A', 0.45, 0.25)
+    cukur = M('#C9822F', 0.50, 0.20)
+    yag = M('#FFE9A8', 0.35, 0.40)
+    surup = M('#9A4A1C', 0.25, 0.60)
+    surup_a = M('#C9773E', 0.25, 0.60)
+    plaka(T(_e_dis(r=0.05)), hamur)
+    # cukurlar: duzgun kafes (adim 0.095, cukur 0.066), kenardan e iceride kalan E'ye kirpilir (kenarlarda yarim cukur)
+    e = 0.042
+    parcalar = [(e, e, 0.26 - e, 1.0 - e)] + [(e, za + e, x1 - e, zb_ - e) for za, zb_, x1 in
+                                              ((0.0, 0.225, 0.78), (0.395, 0.605, 0.66), (0.775, 1.0, 0.76))]
+    adim, cg = 0.095, 0.066
+    for i in range(9):
+        for j in range(11):
+            xa, za = 0.020 + i * adim, 0.020 + j * adim
+            for px0, pz0, px1, pz1 in parcalar:
+                a0, b0, a1, b1 = max(xa, px0), max(za, pz0), min(xa + cg, px1), min(za + cg, pz1)
+                if a1 - a0 >= 0.022 and b1 - b0 >= 0.022:
+                    ustluk(T(_dikdortgen(a0, b0, a1, b1, 0.008)), cukur, kal=0.004, bevel=0.0015)
+    # tereyagi: ust kolda hafif egik kare, alt kenari eriyik
+    ustluk(T(_kose([(0.43, 0.835, 0.02), (0.56, 0.825, 0.02), (0.565, 0.945, 0.02), (0.435, 0.955, 0.02)])), yag, kal=0.022, bevel=0.008)
+    ustluk(T(_kapsul([(0.40, 0.815), (0.50, 0.808), (0.60, 0.818)], 0.016)), yag, kal=0.010, bevel=0.004)
+    # surup: sirtin ustunden asagi dalgali akar, ucunda damla
+    yol = [(0.13 + 0.035 * math.sin(i / 40.0 * math.pi * 3.0), 0.97 - 0.78 * i / 40.0) for i in range(41)]
+    ustluk(T(_boru(yol, lambda t: 0.034 + 0.010 * math.sin(t * math.pi * 5.0))), surup, kal=0.012, bevel=0.005)
+    ustluk(T(_daire(0.13, 0.165, 0.040, 24)), surup, kal=0.012, bevel=0.005)        # akintinin ucunda damla
+    ustluk(T(_kapsul([(0.115 + 0.035 * math.sin(i / 12.0 * math.pi), 0.90 - 0.20 * i / 12.0) for i in range(13)], 0.007)), surup_a,
+           taban=LT_ON + 0.012, kal=0.004, bevel=0.0015)
+
+
+# ---- u252: R icin yeni secenekler (kullanici: "R harfleri icin de yeni tasarimlar"). Olculer _r_dis / _r_delik ile ayni:
+# sirt 0..0.25, kase (merkez 0.50, 0.715; 0.32 x 0.285; alti z 0.43), bacak (0.36, 0.40)-(0.58, 0) / (0.62, 0.45)-(0.86, 0).
+def _r_govde():
+    """R'nin sirt + kase konturu (bacaksiz)."""
+    return [(0.0, 0.0, 0.03), (0.25, 0.0, 0.02), (0.25, 0.43, 0.0)] + _yay(0.50, 0.715, 0.32, 0.285, -90.0, 90.0, 60) + [(0.0, 1.0, 0.03)]
+
+
+def _r_bacak():
+    """R'nin bacagi (kasenin altindan saga asagi)."""
+    return [(0.36, 0.45, 0.02), (0.58, 0.0, 0.02), (0.86, 0.0, 0.02), (0.64, 0.47, 0.02)]
+
+
+def harf_r_canta(x0, zb, H):
+    """R (secenek): teslimat cantasi. Genislik 0.86. Turuncu canta sirt + kase (yuvarlak; delik krem cerceveli pencere,
+    ustte tutma kulpu, kasede fermuar dikisi, altta sari reflektor serit), koyu turuncu askisi bacak (celik toka)."""
+    T = _donustur(x0, zb, H)
+    canta = M('#FF6A2B', 0.35, 0.40)
+    koyu = M('#C2481A', 0.45, 0.25)
+    krem = M(KREM, 0.30, 0.50)
+    metal = M('#C9CCD8', 0.25, 0.60)
+    refl = M('#FFE08A', 0.25, 0.60)
+    plaka(T(_kose(_r_bacak())), koyu, y=0.012)
+    plaka(T(_dikdortgen(0.50, 0.17, 0.76, 0.26, 0.025)), metal, on=0.140, bevel=0.014)
+    ustluk(T(_dikdortgen(0.56, 0.195, 0.70, 0.235, 0.012)), koyu, taban=0.140, kal=0.005, bevel=0.002)
+    plaka(T(_kapsul(_yay(0.42, 0.98, 0.14, 0.085, 180.0, 0.0, 30), 0.028)), koyu, on=0.110, bevel=0.014, y=0.02)
+    dk = _kose(_r_delik())
+    plaka(T(_r_govde()), canta, delik=[T(_r_delik())])
+    ustluk(T(_kaydir(dk, 0.040)), krem, kal=0.014, bevel=0.005, delik=[T(dk)])
+    for a in range(70, -80, -14):
+        p = (0.50 + 0.255 * math.cos(math.radians(a)), 0.715 + 0.225 * math.sin(math.radians(a)))
+        q = (0.50 + 0.255 * math.cos(math.radians(a - 7)), 0.715 + 0.225 * math.sin(math.radians(a - 7)))
+        ustluk(T(_cizgi(p, q, 0.007)), koyu, kal=0.005, bevel=0.002)
+    ustluk(T(_dikdortgen(0.045, 0.255, 0.205, 0.315, 0.02)), refl, kal=0.010, bevel=0.004)
+    ustluk(T(_dikdortgen(0.045, 0.085, 0.205, 0.145, 0.02)), refl, kal=0.010, bevel=0.004)
+
+
+def harf_r_igne(x0, zb, H):
+    """R (secenek): konum ignesi. Genislik 0.80. Kirmizi R: kase ignenin basi (delik krem halkali), bacak sivri igne ucu;
+    sirtta krem kesikli yol cizgisi, kasenin sol ustunde parlama."""
+    T = _donustur(x0, zb, H)
+    kirmizi = M('#F2493F', 0.28, 0.60)
+    parlak = M('#FF8F7E', 0.30, 0.50)
+    krem = M(KREM, 0.40, 0.30)
+    dis = ([(0.0, 0.0, 0.03), (0.25, 0.0, 0.02), (0.25, 0.40, 0.0), (0.36, 0.40, 0.02), (0.74, 0.0, 0.012), (0.64, 0.46, 0.04)] +
+           _yay(0.50, 0.715, 0.32, 0.285, -58.0, 90.0, 60)[1:] + [(0.0, 1.0, 0.03)])
+    plaka(T(dis), kirmizi, delik=[T(_r_delik())])
+    dk = _kose(_r_delik())
+    ustluk(T(_kaydir(dk, 0.036)), krem, kal=0.014, bevel=0.005, delik=[T(dk)])
+    ustluk(T(_kapsul(_yay(0.50, 0.715, 0.27, 0.235, 100.0, 140.0, 16), 0.016)), parlak, kal=0.008, bevel=0.003)
+    for z in (0.08, 0.26, 0.44, 0.62, 0.80):
+        ustluk(T(_cizgi((0.125, z), (0.125, z + 0.09), 0.020)), krem, kal=0.008, bevel=0.003)
+
+
+def harf_r_rulo(x0, zb, H):
+    """R (secenek): siparis fisi rulosu. Genislik 0.86. Kase yandan gorunen kagit rulo (gri karton gobek = delik, sarmal
+    cizgiler), sirt rulodan sola sarkan fis seridi (yazi satirlari, kirmizi toplam, alti yirtik), bacak rulodan saga asagi
+    akan serit (ucu yirtik)."""
+    T = _donustur(x0, zb, H)
+    kagit = M(KREM, 0.30, 0.50)
+    rulo = M('#F1E6D3', 0.35, 0.40)
+    sarmal = M('#D8CDBD', 0.45, 0.25)
+    gobek = M('#B9B0A6', 0.55, 0.15)
+    yazi = M('#B9B0A6', 0.55, 0.15)
+    kirmizi = M('#E5322D', 0.35, 0.40)
+    # sirt seridi (rulonun arkasinda), alti yirtik
+    d = [(0.25, 0.04)] + [(0.25 - 0.25 * k / 6.0, 0.0 if k % 2 else 0.04) for k in range(1, 7)] + [(0.0, 0.90, 0.0), (0.25, 0.90, 0.0)]
+    plaka(T(d), kagit, y=0.012)
+    for z, b in ((0.42, 0.16), (0.35, 0.12), (0.28, 0.17), (0.21, 0.10)):
+        ustluk(T(_cizgi((0.04, z), (0.04 + b, z), 0.011)), yazi, taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    ustluk(T(_cizgi((0.04, 0.12), (0.21, 0.12), 0.016)), kirmizi, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+    # bacak seridi, ucu yirtik
+    b = [(0.40, 0.46), (0.70, 0.50)]
+    uc = [(0.86 - 0.28 * k / 6.0 + (0.012 if k % 2 else 0.0), 0.0 if k % 2 == 0 else 0.035) for k in range(7)]
+    plaka(T([b[0]] + uc[::-1] + [b[1]]), kagit, y=0.012)
+    for k, (s0, s1) in enumerate(((0.25, 0.72), (0.30, 0.62), (0.35, 0.70))):
+        a0 = (0.47 + 0.06 * k + (0.64 - 0.47) * 0.0, 0.40)
+        p0 = (0.44 + 0.075 * k, 0.40)
+        p1 = (p0[0] + 0.16, p0[1] - 0.30)
+        ustluk(T(_cizgi(p0, p1, 0.010)), yazi, taban=LT_ON - 0.012, kal=0.005, bevel=0.002)
+    # rulo (kase): elips, ortada karton gobek deligi
+    delik = _daire(0.50, 0.715, 0.085, 48)
+    plaka(T(_elips(0.50, 0.715, 0.32, 0.285, 0.0, 120)), rulo, delik=[T(delik)])
+    ustluk(T(_daire(0.50, 0.715, 0.125, 48)), gobek, kal=0.010, bevel=0.004, delik=[T(delik)])
+    for r in (0.17, 0.215, 0.26):
+        ustluk(T(_kapsul(_yay(0.50, 0.715, r * 1.12, r, 200.0, 470.0 - r * 200.0, 50), 0.006)), sarmal, kal=0.004, bevel=0.0015)
+
+
+def harf_r_sos(x0, zb, H):
+    """R (secenek): hardal sisesi ve ketcap. Genislik 0.84. Sari hardal sisesi R'nin sirti (kirmizi kapak ve uc, krem etiket),
+    siseden cikan kalin ketcap cizgisi kaseyi cizer, ikinci ketcap cizgisi bacak olur (ucu damla)."""
+    T = _donustur(x0, zb, H)
+    hardal = M('#FFC531', 0.30, 0.50)
+    hardal_k = M('#E9A91F', 0.40, 0.30)
+    kapak = M('#E5322D', 0.30, 0.50)
+    ketcap = M('#D8382E', 0.22, 0.65)
+    parlak = M('#FF8A80', 0.25, 0.60)
+    krem = M(KREM, 0.30, 0.50)
+    w = 0.085
+    kase = _yeniden([(0.18, 0.912)] + _yay(0.50, 0.715, 0.32 - w, 0.285 - w, 90.0, -90.0, 60) + [(0.18, 0.515)], 0.008)
+    plaka(T(_kapsul(kase, w, 12)), ketcap, y=0.012)
+    bacak = _yeniden(_bez_zincir([(0.42, 0.52, -40.0, 0.0, 0.18), (0.76, 0.08, -70.0, 0.18, 0.0)], 30), 0.008)
+    plaka(T(_boru(bacak, lambda t: 0.075 + 0.012 * t)), ketcap, y=0.020)
+    for yol, d in ((kase, 0.045), (bacak, 0.040)):
+        for p in _parlak_seritler(yol, d, 0.06, _yol_boyu(yol) - 0.06):
+            ustluk(T(_kapsul(p, 0.012)), parlak, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+    # sise
+    plaka(T(_dikdortgen(0.0, 0.0, 0.25, 0.80, 0.07)), hardal)
+    ustluk(T(_dikdortgen(0.03, 0.22, 0.22, 0.55, 0.04)), krem, kal=0.010, bevel=0.004)
+    ustluk(T(_cizgi((0.06, 0.385), (0.19, 0.385), 0.022)), kapak, taban=LT_ON + 0.010, kal=0.006, bevel=0.002)
+    ustluk(T(_cizgi((0.05, 0.08), (0.05, 0.70), 0.012)), M('#FFE08A', 0.3, 0.5), kal=0.005, bevel=0.002)
+    plaka(T(_kose([(0.02, 0.77, 0.02), (0.23, 0.77, 0.02), (0.20, 0.88, 0.02), (0.05, 0.88, 0.02)])), kapak, on=0.140, bevel=0.02)
+    plaka(T(_kose([(0.095, 0.87, 0.0), (0.155, 0.87, 0.0), (0.137, 1.0, 0.012), (0.113, 1.0, 0.012)])), kapak, on=0.130, bevel=0.012)
+    ustluk(T(_cizgi((0.06, 0.80), (0.19, 0.80), 0.008)), M('#A8231F', 0.45, 0.3), taban=0.140, kal=0.004, bevel=0.0015)
+    _ = hardal_k
+
+
+def harf_r_kurabiye(x0, zb, H):
+    """R (secenek): cikolata parcacikli kurabiye. Genislik 0.86. Altin kurabiye R (delikli), uzerinde duzensiz koyu cikolata
+    parcalari, acik firin izleri ve kenara yakin ince parlama."""
+    T = _donustur(x0, zb, H)
+    hamur = M('#D9A35A', 0.50, 0.20)
+    acik = M('#EFC27E', 0.50, 0.20)
+    cikolata = M('#5A2E18', 0.40, 0.35)
+    plaka(T(_r_dis()), hamur, delik=[T(_r_delik())])
+    rnd = random.Random(252)
+    for u, v in ((0.10, 0.88), (0.15, 0.64), (0.08, 0.40), (0.17, 0.18), (0.09, 0.06), (0.36, 0.92), (0.62, 0.90), (0.72, 0.66),
+                 (0.40, 0.50), (0.53, 0.30), (0.70, 0.12), (0.62, 0.48)):
+        n = 7
+        r0 = 0.030 + 0.012 * rnd.random()
+        pts = [(u + r0 * (0.75 + 0.4 * rnd.random()) * math.cos(2 * math.pi * k / n), v + r0 * (0.75 + 0.4 * rnd.random()) * math.sin(2 * math.pi * k / n))
+               for k in range(n)]
+        ustluk(T(_kose([(x, z, 0.012) for x, z in pts], 5)), cikolata, kal=0.014, bevel=0.005)
+    for u, v, a in ((0.20, 0.76, 30.0), (0.11, 0.52, -20.0), (0.46, 0.96, 10.0), (0.75, 0.80, 70.0), (0.64, 0.24, -30.0), (0.13, 0.28, 50.0)):
+        ustluk(T(_elips(u, v, 0.022, 0.010, a, 14)), acik, kal=0.005, bevel=0.002)
+
+
+def harf_r_bisiklet(x0, zb, H):
+    """R (secenek): kurye bisikleti. Genislik 0.86. Turkuaz sele borusu R'nin sirti (ustte koyu sele, altta celik disli),
+    turkuaz kadro borusu kaseyi cizer, on catal bacak olur; bacagin ucunda kucuk on teker."""
+    T = _donustur(x0, zb, H)
+    kadro = M('#2FB3A3', 0.35, 0.45)
+    kadro_a = M('#7FDCCF', 0.30, 0.50)
+    sele = M('#5A3A2E', 0.50, 0.25)
+    lastik = M('#3A3440', 0.60, 0.15)
+    celik = M('#C9CCD8', 0.25, 0.60)
+    w = 0.075
+    kase = _yeniden([(0.12, 0.905)] + _yay(0.48, 0.715, 0.30 - w, 0.265 - w, 90.0, -90.0, 60) + [(0.12, 0.525)], 0.008)
+    plaka(T(_kapsul(kase, w, 12)), kadro, y=0.012)
+    plaka(T(_kapsul([(0.42, 0.52), (0.70, 0.16)], 0.062)), kadro, y=0.020)
+    for p in _parlak_seritler(kase, 0.040, 0.06, _yol_boyu(kase) - 0.06):
+        ustluk(T(_kapsul(p, 0.011)), kadro_a, taban=LT_ON - 0.012, kal=0.006, bevel=0.002)
+    plaka(T(_daire(0.72, 0.135, 0.140, 64)), lastik, on=0.150, bevel=0.025)
+    ustluk(T(_daire(0.72, 0.135, 0.075, 48)), celik, taban=0.150, kal=0.010, bevel=0.004)
+    ustluk(T(_daire(0.72, 0.135, 0.026, 20)), lastik, taban=0.160, kal=0.006, bevel=0.002)
+    plaka(T(_kapsul([(0.125, 0.10), (0.125, 0.90)], 0.105)), kadro)
+    ustluk(T(_cizgi((0.075, 0.18), (0.075, 0.84), 0.014)), kadro_a, kal=0.006, bevel=0.002)
+    plaka(T(_kose([(-0.05, 0.93, 0.04), (0.30, 0.92, 0.04), (0.32, 0.985, 0.03), (0.0, 1.03, 0.05)])), sele, on=0.150, bevel=0.025)
+    disli = []
+    for k in range(48):
+        r = 0.105 if (k // 2) % 2 == 0 else 0.088
+        disli.append((0.125 + r * math.cos(2 * math.pi * k / 48), 0.11 + r * math.sin(2 * math.pi * k / 48)))
+    plaka(T(disli), celik, on=0.145, bevel=0.010)
+    ustluk(T(_daire(0.125, 0.11, 0.045, 28)), M('#8E93A6', 0.35, 0.5), taban=0.145, kal=0.006, bevel=0.002)
+
+
+def harf_r_koli(x0, zb, H):
+    """R (secenek): karton koli. Genislik 0.86. Karton R (delikli), sirt boyunca koli bandi, kasede krem etiket (kirmizi
+    yukari oklar), bacakta katlama cizgisi."""
+    T = _donustur(x0, zb, H)
+    karton = M('#D9A066', 0.50, 0.20)
+    karton_k = M('#B97E45', 0.55, 0.15)
+    bant = M('#F0CF8E', 0.40, 0.30)
+    krem = M(KREM, 0.30, 0.50)
+    kirmizi = M('#E5322D', 0.30, 0.55)
+    plaka(T(_r_dis()), karton, delik=[T(_r_delik())])
+    ustluk(T(_dikdortgen(0.075, 0.0, 0.175, 1.0, 0.0)), bant, kal=0.008, bevel=0.003)
+    for z in (0.12, 0.88):
+        ustluk(T(_cizgi((0.085, z), (0.165, z), 0.005)), M('#D9B46E', 0.45, 0.2), taban=LT_ON + 0.008, kal=0.003, bevel=0.001)
+    ustluk(T(_dikdortgen(0.62, 0.62, 0.76, 0.86, 0.02)), krem, kal=0.010, bevel=0.004)
+    for u in (0.655, 0.725):
+        ustluk(T([(u - 0.022, 0.73), (u - 0.008, 0.73), (u - 0.008, 0.66), (u + 0.008, 0.66), (u + 0.008, 0.73), (u + 0.022, 0.73),
+                  (u, 0.79)]), kirmizi, taban=LT_ON + 0.010, kal=0.004, bevel=0.0015)
+    ustluk(T(_cizgi((0.645, 0.82), (0.735, 0.82), 0.008)), kirmizi, taban=LT_ON + 0.010, kal=0.004, bevel=0.0015)
+    ustluk(T(_cizgi((0.47, 0.30), (0.78, 0.12), 0.008)), karton_k, kal=0.004, bevel=0.0015)
+    ustluk(T(_cizgi((0.30, 0.52), (0.30, 0.43), 0.006)), karton_k, kal=0.004, bevel=0.0015)
+
+
 # u250: harf secenekleri. Her harfin listesi: (ad, cizen, genislik); cizen None = yazi tipinin duz harfi. Kod: harf + sira (R1 = scooter).
 LT_SECENEK = {
     'O': [('burger', harf_burger, 1.10), ('duz', None, 0.0)],
-    'R': [('scooter', harf_r_scooter, 0.86), ('kask', harf_r_kask, 0.86), ('duz', None, 0.0)],
+    # u252: R4-R10 yeni (duz harf 3. sirada kalir)
+    'R': [('scooter', harf_r_scooter, 0.86), ('kask', harf_r_kask, 0.86), ('duz', None, 0.0),
+          ('canta', harf_r_canta, 0.86), ('igne', harf_r_igne, 0.80), ('rulo', harf_r_rulo, 0.86), ('sos', harf_r_sos, 0.84),
+          ('kurabiye', harf_r_kurabiye, 0.86), ('bisiklet', harf_r_bisiklet, 0.86), ('koli', harf_r_koli, 0.86)],
     'D': [('doner', harf_doner, 0.92), ('duz', None, 0.0)],
     # u251: E5-E7, P5-P7, L5-L7 yeni (duz harf 4. sirada kalir: eski kodlar degismez)
     'E': [('fis', harf_fis, 0.76), ('sandvic', harf_sandvic, 0.76), ('sis', harf_sis, 0.80), ('duz', None, 0.0),
-          ('koli', harf_e_koli, 0.78), ('pizza', harf_e_pizza, 0.78), ('sushi', harf_e_sushi, 0.78)],
+          ('koli', harf_e_koli, 0.78), ('pizza', harf_e_pizza, 0.78), ('sushi', harf_e_sushi, 0.78),
+          # u252: E8-E15 yeni
+          ('telefon', harf_e_telefon, 0.78), ('tabela', harf_e_tabela, 0.80), ('cikolata', harf_e_cikolata, 0.80),
+          ('dondurma', harf_e_dondurma, 0.78), ('para', harf_e_para, 0.78), ('catal', harf_e_catal, 0.80),
+          ('burger', harf_e_burger, 0.78), ('waffle', harf_e_waffle, 0.78)],
     'P': [('igne', harf_igne, 0.88), ('lolipop', harf_lolipop, 0.86), ('dondurma', harf_dondurma, 0.86), ('duz', None, 0.0),
           ('kesici', harf_p_kesici, 0.88), ('canta', harf_p_canta, 0.88), ('tava', harf_p_tava, 0.88)],
     'L': [('patates', harf_patates, 0.74), ('kombo', harf_kombo, 0.80), ('catal', harf_catal, 0.80), ('duz', None, 0.0),
@@ -2050,8 +2554,9 @@ LT_SECENEK = {
 # yuvalar: (harf, yuva adi); ORDER'da iki R (R1, R2), E1 ORDER'in E'si, E2 / E3 PLEASE'in E'leri
 LT_UST_YUVA = [('O', 'O'), ('R', 'R1'), ('D', 'D'), ('E', 'E1'), ('R', 'R2')]
 LT_ALT_YUVA = [('P', 'P'), ('L', 'L'), ('E', 'E2'), ('A', 'A'), ('S', 'S'), ('E', 'E3'), ('!', '!')]
-LT_SECIM_VARSAYILAN = {'O': 'burger', 'R1': 'scooter', 'D': 'doner', 'E1': 'fis', 'R2': 'kask', 'P': 'igne', 'L': 'patates',
-                       'E2': 'sandvic', 'A': 'pizza', 'S': 'yol', 'E3': 'sis', '!': 'sise'}
+# u252: kullanicinin secimi varsayilan: S2 sosis, P5 kesici, L7 fis (once igne / patates / yol)
+LT_SECIM_VARSAYILAN = {'O': 'burger', 'R1': 'scooter', 'D': 'doner', 'E1': 'fis', 'R2': 'kask', 'P': 'kesici', 'L': 'fis',
+                       'E2': 'sandvic', 'A': 'pizza', 'S': 'sosis', 'E3': 'sis', '!': 'sise'}
 
 
 def _secenek(harf, deger):
