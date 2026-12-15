@@ -111,7 +111,7 @@ elif ad=='ayar':
     teeth=[rbox(0.62*np.cos(a),0.62*np.sin(a),0.17,0.15,0.05,a) for a in np.arange(8)*np.pi/4]
     g=U(circle(0,0,0.60),*teeth)
     g=SUB(g,circle(0,0,0.25))
-    parca(g,'#4ea89c')
+    parca(g,'#a3a6b4')
     parca(circle(0,0,0.13),'#f1e6cc',der=0.0,cizgi=0.045,isik=False)
     parlak(-0.30,-0.40,0.10,0.06)
 elif ad=='cikis':
