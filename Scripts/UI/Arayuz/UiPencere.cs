@@ -183,7 +183,9 @@ namespace KuryeTycoon
 
         void UiPencereYenile(bool agir)
         {
-            bool acik = panelOpen;
+            // u284: Gelişim sekmesi tam ekran ağaç (UiAgac.cs): altındaki pencere hiç gösterilmez (ağaç belirirken arkada
+            // parlamasın; ağaçtan Finans'a geçince pencere ağaç solarken altında hazır olur)
+            bool acik = panelOpen && tab != Tab.Gelistirmeler;
             U.Goster(pencereKok, acik);
             if (!acik)
             {

@@ -26,6 +26,11 @@ namespace KuryeTycoon
         Label agacKasa, agacKar, agacCarpan, agacMarka, agacBilgiAd, agacBilgiDeger, agacBilgiAcik, agacBilgiSeviye, agacBarYazi, agacBilgiAlt;
         float agacZoom = 0.85f;
         Vector2 agacKay;
+        // u284: açılış / kapanış geçişi ve yumuşak yakınlaştırma
+        float agacGor;                         // 0 kapalı … 1 açık (geçişin ilerlemesi)
+        const float AgacAcilisSn = 0.30f, AgacKapanisSn = 0.22f;
+        float agacZoomHedef = -1f;             // tekerlekle istenen yakınlık (-1: animasyon yok)
+        Vector2 agacZoomCapa, agacZoomNokta;   // yakınlaşırken imlecin altındaki ekran noktası ve ağaçtaki karşılığı
         bool agacKayHazir, agacBasildi, agacSurukluyor, agacIlkYenileme = true;
         Vector2 agacBasPos, agacBasKay;
         float agacAgirZaman, agacBilgiAcilis, agacBarFlas = -10f;
@@ -48,7 +53,7 @@ namespace KuryeTycoon
         static Color AgSolukCizgi => U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
         static Color AgPerde => U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
 
-        /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar).</summary>
+        /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar). u284: kapanış geçişinde (solarken) artık görünür sayılmaz.</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);
 
         enum AgDurum { Merkez, Gizli, Max, Kilit, Alinir, Pahali, Surer }   // Surer: Ar-Ge projesi araştırılıyor ya da sırada
@@ -316,7 +321,7 @@ namespace KuryeTycoon
             {
                 if (!agacBasildi) return;
                 Vector2 fark = (Vector2)e.localPosition - agacBasPos;
-                if (!agacSurukluyor && fark.magnitude > 6f) { agacSurukluyor = true; agacPerde.CapturePointer(e.pointerId); }
+                if (!agacSurukluyor && fark.magnitude > 6f) { agacSurukluyor = true; agacZoomHedef = -1f; agacPerde.CapturePointer(e.pointerId); }
                 if (agacSurukluyor) agacKay = agacBasKay + fark;
             });
             agacPerde.RegisterCallback<PointerUpEvent>(e =>
@@ -326,17 +331,18 @@ namespace KuryeTycoon
             });
             agacPerde.RegisterCallback<WheelEvent>(e =>
             {
-                float yeni = Mathf.Clamp(agacZoom * (e.delta.y > 0 ? 0.9f : 1.1f), 0.45f, 1.6f);
-                Vector2 m = e.localMousePosition;
-                Vector2 q = (m - agacKay) / agacZoom;
-                agacZoom = yeni;
-                agacKay = m - q * agacZoom;
+                // u284: anında sıçramak yerine hedefe yumuşakça yaklaşır (UiAgacYenile); imlecin altındaki nokta yerinde kalır
+                float baz = agacZoomHedef > 0f ? agacZoomHedef : agacZoom;
+                agacZoomHedef = Mathf.Clamp(baz * (e.delta.y > 0 ? 0.9f : 1.1f), 0.45f, 1.6f);
+                agacZoomCapa = e.localMousePosition;
+                agacZoomNokta = (agacZoomCapa - agacKay) / agacZoom;
                 e.StopPropagation();
             });
         }
 
         void AgacSatisSor()
         {
+            if (!agacAcik) return;   // u284: kapanış geçişinde
             long deger = Marka.SirketDegeri;
             long p = Marka.SatisTecrubesi;
             string sonraki = Marka.Sehirler[Mathf.Min(Marka.Veri.satilan + 1, Marka.Sehirler.Length - 1)];
@@ -441,7 +447,7 @@ namespace KuryeTycoon
             g.kok.RegisterCallback<PointerLeaveEvent>(_ => { if (agacUstunde == g) agacUstunde = null; });
             g.kok.RegisterCallback<ClickEvent>(e =>
             {
-                if (e.button != 0 || agacSurukluyor) return;
+                if (e.button != 0 || agacSurukluyor || !agacAcik) return;   // u284: kapanış geçişinde tıklanmaz
                 AgacTikla(g);
                 e.StopPropagation();
             });
@@ -848,20 +854,65 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ her kare
 
+        /// <summary>
+        /// u284: tuvalin yeri ve ölçeği. gecis (açılış / kapanış geçişinin ek ölçeği) ekranın ortası çevresinde uygulanır:
+        /// ağaç köşeden değil ortadan büyür.
+        /// </summary>
+        void AgacTuvalYerlestir(float gecis)
+        {
+            float pw = agacPerde.resolvedStyle.width, ph = agacPerde.resolvedStyle.height;
+            Vector2 c = new Vector2(pw * 0.5f, ph * 0.5f);
+            Vector2 p = c + (agacKay - c) * gecis;
+            float z = agacZoom * gecis;
+            agacTuval.style.left = p.x;
+            agacTuval.style.top = p.y;
+            agacTuval.style.scale = new Scale(new Vector3(z, z, 1f));
+        }
+
         void UiAgacYenile()
         {
-            bool goster = agacAcik && panelOpen && tab == Tab.Gelistirmeler && GameBootstrap.I != null && GameBootstrap.I.Started;
+            bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
+            // u284: Gelişim sekmesi = ağaç. Eskiden sekme penceresi bir kare görünüp UiGelisim.Acildi'de açılıyordu (pencere
+            // bir an parlıyordu); artık sekme seçilince hemen. Pencere bu sekmede hiç gösterilmez (UiPencereYenile).
+            bool goster = panelOpen && tab == Tab.Gelistirmeler && basladi;
+            agacAcik = goster;
+            if (agacPerde == null)
+            {
+                if (!basladi || UpgradeManager.I == null) return;
+                // u284: ağaç ilk açılışta değil oyun başında kurulur (yükleme perdesinin altında): ilk açılıştaki takılma yok
+                UiAgacKur();
+                U.Goster(agacPerde, false);
+                if (!goster) return;
+            }
+
+            // u284: geçiş. Açılış: harita üstünde saydamdan belirir, ağaç %92'den büyüyerek yerine oturur. Kapanış: hafifçe
+            // büyüyerek söner, altındaki harita / pencere görünür. İlk açılışta yerleşim hesaplanmadan (genişlik 0) başlamaz:
+            // ağaç önce köşede çizilip sonra ortaya zıplıyordu.
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (goster)
+            {
+                if (!U.Gorunur(agacPerde)) { agacGor = 0f; agacPerde.style.opacity = 0f; U.Goster(agacPerde, true); }
+                if (agacKayHazir) agacGor = Mathf.Min(1f, agacGor + dt / AgacAcilisSn);
+            }
+            else
+            {
+                if (!U.Gorunur(agacPerde)) { agacGor = 0f; return; }
+                agacGor = Mathf.Max(0f, agacGor - dt / AgacKapanisSn);
+                if (agacGor <= 0f) { U.Goster(agacPerde, false); agacZoomHedef = -1f; return; }
+            }
+            float yumusak = agacGor * agacGor * (3f - 2f * agacGor);
+            agacPerde.style.opacity = yumusak;
+            float gecisOlcek = goster ? Mathf.Lerp(0.92f, 1f, yumusak) : Mathf.Lerp(1.04f, 1f, yumusak);
             if (!goster)
             {
-                if (agacPerde != null) U.Goster(agacPerde, false);
-                if (!(panelOpen && tab == Tab.Gelistirmeler)) agacAcik = false;
-                return;
+                agacPerde.pickingMode = PickingMode.Ignore;
+                AgacTuvalYerlestir(gecisOlcek);
+                return;   // kapanırken ağaç donuk: yalnız solar
             }
-            if (agacPerde == null) UiAgacKur();
-            U.Goster(agacPerde, true);
+
             if (agacFaturaSekme != null) U.Goster(agacFaturaSekme, FaturaKagidiAcilabilir);
             // Ortada bir kutu (onay, olay kartı) açıkken ağaç tıklanmaz ama soluklaşmaz
-            agacPerde.pickingMode = UiSerbest ? PickingMode.Position : PickingMode.Ignore;
+            agacPerde.pickingMode = UiSerbest && agacGor > 0.5f ? PickingMode.Position : PickingMode.Ignore;
             float t = Time.unscaledTime;
 
             // İlk açılışta ağacı ortala
@@ -872,9 +923,14 @@ namespace KuryeTycoon
                 agacZoom = Mathf.Clamp(Mathf.Min(pw / 1300f, ph / 1050f), 0.5f, 1.2f);
                 agacKay = new Vector2(pw / 2f - AgacOrtaX * agacZoom, ph / 2f - (AgacOrtaY + 110f) * agacZoom);   // Ar-Ge dalı da görünsün
             }
-            agacTuval.style.left = agacKay.x;
-            agacTuval.style.top = agacKay.y;
-            agacTuval.style.scale = new Scale(new Vector3(agacZoom, agacZoom, 1f));
+            // u284: tekerlekle yakınlaştırma hedefe yumuşakça (imlecin altındaki nokta sabit)
+            if (agacZoomHedef > 0f)
+            {
+                agacZoom = Mathf.Lerp(agacZoom, agacZoomHedef, 1f - Mathf.Exp(-dt * 14f));
+                if (Mathf.Abs(agacZoom - agacZoomHedef) < 0.002f) { agacZoom = agacZoomHedef; agacZoomHedef = -1f; }
+                agacKay = agacZoomCapa - agacZoomNokta * agacZoom;
+            }
+            AgacTuvalYerlestir(gecisOlcek);
 
             if (t >= agacAgirZaman)
             {

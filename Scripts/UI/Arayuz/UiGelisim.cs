@@ -27,10 +27,7 @@ namespace KuryeTycoon
             }
 
             /// <summary>Gelişim sekmesi = gelişim ağacı (tam ekran). Bu kart listesi ağacın altında kalır.</summary>
-            public override void Acildi()
-            {
-                ui.agacAcik = true;
-            }
+            public override void Acildi() { }   // u284: ağaç sekme seçilince UiAgacYenile'de açılır (pencere bu sekmede gösterilmez)
 
             protected override void Kur()
             {
