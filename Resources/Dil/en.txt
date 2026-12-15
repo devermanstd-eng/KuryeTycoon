@@ -7050,3 +7050,9 @@ yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	peak ~{0:0} → ~{1
 öğle {0}	lunch {0}
 şu an {0}	now {0}
 şu an {0} · sipariş ×{1:0.00}	now {0} · orders ×{1:0.00}
+anlaşma üzerinden {0}	{0} via the partnership
+bu gece {0}	tonight {0}
+haftalık ~{0}	~{0}/week
+prim {0}/hafta · pay %{1:0}	premium {0}/week · share {1:0}%
+sigortalı {0}/{1}	insured {0}/{1}
+{0} hedefi · {1} gün	{0} target · {1} days

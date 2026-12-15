@@ -7050,3 +7050,9 @@ yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	csúcsidő ~{0:0} �
 öğle {0}	dél {0}
 şu an {0}	most {0}
 şu an {0} · sipariş ×{1:0.00}	most {0} · rendelés ×{1:0.00}
+anlaşma üzerinden {0}	{0} a szerződésen keresztül
+bu gece {0}	ma éjjel {0}
+haftalık ~{0}	~{0}/hét
+prim {0}/hafta · pay %{1:0}	díj {0}/hét · részesedés {1:0}%
+sigortalı {0}/{1}	biztosított {0}/{1}
+{0} hedefi · {1} gün	{0} cél · {1} nap

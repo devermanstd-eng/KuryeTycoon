@@ -223,10 +223,13 @@ namespace KuryeTycoon
                 sezonCubuk.kok.style.marginTop = 6;
                 sezonAlt = U.Yazi(sezonKart, "", "minik", "soluk");
                 sezonAlt.style.marginTop = 5;
+                U.Goster(sezonAlt, false);   // u282: uzun açıklama kartın ipucunda
+                ui.Ipucu(sezonKart, () => sezonAlt.text);
                 baslik = U.Bolum(kok, "");
-                var aciklama = U.Yazi(kok, Dil.L("Her pazartesi 6 yeni hedef gelir. Tamamladığın hedefin ödülü hemen kasaya girer. ") +
-                                           Dil.L("Hedefler şirketinin büyüklüğüne göre seçilir; yarım kalan hedef için ceza yok."), "kucuk", "soluk");
-                aciklama.style.marginBottom = 8;
+                // u282: açıklama görünür paragraf değil: başlığın "?" rozetinde
+                var rozet = U.Kalin(baslik.parent, "?", "yardim-rozet");
+                ui.Ipucu(rozet, Dil.L("Her pazartesi 6 yeni hedef gelir. Tamamladığın hedefin ödülü hemen kasaya girer. ") +
+                                Dil.L("Hedefler şirketinin büyüklüğüne göre seçilir; yarım kalan hedef için ceza yok."));
                 kap = U.El(kok, "kolon");
                 toplam = U.Yazi(kok, "", "kucuk", "soluk");
                 toplam.style.marginTop = 6;

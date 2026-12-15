@@ -102,10 +102,19 @@ namespace KuryeTycoon
             {
                 var yt = Yatirim.I;
                 if (yt == null) return;
-                y.Bolum(Dil.L("Yatırım turları"),
+                // u282: kapalı bölüm (başlıkta payın ya da aktif hedefin kalan günü); yönetim kurulu baskısı kapalıyken de görünür
+                string sag = yt.hedefAktif && yt.AktifTur != null ? Dil.F("{0} hedefi · {1} gün", yt.AktifTur.ad, yt.KalanGun) : Dil.F("payın %{0:0}", yt.pay * 100f);
+                bool ac = y.KatlanirBasla("finans-yatirim", Dil.L("Yatırım turları"), sag,
                         Dil.L("Şirket büyüyünce yatırımcılar teklif getirir: para karşılığında şirketin bir payı ve süreli büyüme hedefleri. ") +
                         Dil.L("Hedefi tutturursan sonraki tur daha iyi gelir; tutturamazsan yönetim kurulu baskısı başlar ve sonraki tur ucuzlar. ") +
                         Dil.L("Şirketi satınca marka puanı, şirket değerinin sana düşen payından hesaplanır."));
+                if (ac) YatirimIci(yt);
+                y.KatlanirBitir();
+                if (yt.baski > 0) y.Uyari(Dil.F("Yönetim kurulu baskısı: {0} kez hedef tutmadı.", yt.baski));
+            }
+
+            void YatirimIci(Yatirim yt)
+            {
                 y.KV(Dil.L("Kurucu payın"), $"%{yt.pay * 100f:0}" + (yt.toplamYatirim > 0 ? Dil.F(" · alınan yatırım {0}", Ft(yt.toplamYatirim)) : ""));
                 if (yt.tamamlanan > 0)
                     y.KV(Dil.L("Yatırımcı temettüsü"), Dil.F("bugün {0} · toplam {1}", Ft(yt.BugunTemettu), Ft(yt.ToplamTemettu)));   // dünkü faaliyet kârından, Yatirim.Temettu
@@ -124,24 +133,30 @@ namespace KuryeTycoon
                     if (yt.HedefAbone > 0) y.Cubuk(Dil.L("Abone"), Mathf.Clamp01(abone / (float)yt.HedefAbone), yt.AboneTamam(t) ? U.Iyi : U.Uyari, $"{abone}/{yt.HedefAbone}");
                 }
                 else y.Kucuk(yt.Durum + ".");
-                if (yt.baski > 0) y.Uyari(Dil.F("Yönetim kurulu baskısı: {0} kez hedef tutmadı.", yt.baski));
             }
 
             void Kredi(EconomyManager e)
             {
                 var loan = FamilyLoan.I;
                 if (loan == null) return;
-                y.KartBasla();
-                y.Baslik(Dil.F("Kurulum kredisi ({0})", FamilyLoan.Banka));
-                y.Yardim(Dil.L("Kredi taksiti gider değildir, vergiden düşülmez (faiz taksitlerin içinde). Erken ödemek taksiti kapatır; ama kasada kötü günler için yedek bırak."));
+                var sonraki = loan.NextDue;
+                // u282: kapalı bölüm; başlıkta sıradaki taksit ve kalan gün (taksite 7 gün ve az kaldıysa ilk görüşte açık)
+                string sag = loan.Finished ? Dil.L("ödendi") : sonraki != null ? Dil.F("{0} · {1} gün", Ft(sonraki.Remaining), loan.DaysUntil(sonraki)) : null;
+                bool yakin = sonraki != null && !loan.Finished && loan.DaysUntil(sonraki) <= 7;
+                bool ac = y.KatlanirBasla("finans-kredi", Dil.F("Kurulum kredisi ({0})", FamilyLoan.Banka), sag,
+                        Dil.L("Kredi taksiti gider değildir, vergiden düşülmez (faiz taksitlerin içinde). Erken ödemek taksiti kapatır; ama kasada kötü günler için yedek bırak."), yakin);
+                if (ac) KrediIci(e, loan, sonraki);
+                y.KatlanirBitir();
+            }
+
+            void KrediIci(EconomyManager e, FamilyLoan loan, Installment sonraki)
+            {
                 if (loan.Finished)
                 {
-                    y.Yazi(Dil.F("Kredi faiziyle tamamen ödendi ({0}). Şirket artık kimseye borçlu değil.", Ft(loan.Toplam)));
-                    y.KartBitir();
+                    y.Yazi(Dil.F("Kredi faiziyle tamamen ödendi ({0}). Şirket artık kimseye borçlu değil.", Ft(loan.Toplam)), "kucuk");
                     return;
                 }
                 if (loan.Failed) y.Uyari(Dil.L("Kredi ödenemedi, banka geri çağırdı ve şirket kapandı (test modunda devam ediyorsun)."));
-                var sonraki = loan.NextDue;
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kalan"), Ft(loan.Remaining), Dil.F("toplam {0}", Ft(loan.Toplam)), null,
                        Dil.F("Çekilen {0} + faiz {1}. Bugüne kadar ödenen {2}.", Ft(loan.principal), Ft(loan.Faiz), Ft(loan.TotalPaid)));
@@ -175,7 +190,6 @@ namespace KuryeTycoon
                     y.Dugme(Dil.F("Tamamını öde ({0})", Ft(kalan)), () => loan.Pay(kalan), e.money >= kalan, "kucuk-dg");
                     y.SatirBitir();
                 }
-                y.KartBitir();
             }
 
             /// <summary>Şirket büyüdükçe artan günlük giderler (IsletmeGiderleri.cs): kalem kalem, tavanla birlikte.</summary>
@@ -184,12 +198,20 @@ namespace KuryeTycoon
                 var dun = e.Yesterday ?? e.Today;
                 var kalemler = IsletmeGiderleri.Hesapla(dun.courierPay, dun.DeliveryProfit, out long tam, out long kesilen, out long tavan,
                                                         out float oran, out string neden);
-                y.Bolum(Dil.L("İşletme giderleri (günlük)"),
+                // u282: kapalı bölüm; başlıkta bu gece kesilecek toplam
+                bool ac = y.KatlanirBasla("finans-isletme", Dil.L("İşletme giderleri (günlük)"),
+                        kalemler.Count > 0 ? Dil.F("bu gece {0}", Ft(kesilen)) : Dil.L("yok"),
                         Dil.L("Şirket büyüdükçe artan sabit giderler; her gece kesilir. 10 kurye ve tek bölgeye kadar yok. ") +
                         Dil.L("Bölge operasyonu (her yeni bölgede saha ekibi ve depo), filo sorumluluk sigortası (11. kuryeden sonra), ") +
                         Dil.L("yönetim ve İK (15. kuryeden sonra, ekip büyüdükçe pahalanır), kurye sosyal katkısı (21+ kuryede kurye ödemelerinin %3'ü, 36+ kuryede %6'sı).\n\n") +
                         Dil.F("Tavan: toplam, son 7 günün ortalama teslimat kârının %{0:0}'ini geçmez; fiyat savaşı sürerken ", IsletmeGiderleri.NormalTavan * 100f) +
                         Dil.F("%{0:0}'sini, son 7 gün zarardaysa %{1:0}'ini. Şirket tek seferde batmasın diye.", IsletmeGiderleri.SavasTavani * 100f, IsletmeGiderleri.ZararTavani * 100f));
+                if (ac) IsletmeGiderleriIci(kalemler, tam, kesilen, tavan, oran, neden);
+                y.KatlanirBitir();
+            }
+
+            void IsletmeGiderleriIci(System.Collections.Generic.List<IsletmeGiderleri.Kalem> kalemler, long tam, long kesilen, long tavan, float oran, string neden)
+            {
                 if (kalemler.Count == 0)
                 {
                     y.Kucuk(Dil.L("Şirket henüz küçük: işletme gideri yok (11. kurye ya da 2. bölgeyle başlar)."));
@@ -207,9 +229,8 @@ namespace KuryeTycoon
 
             void Odemeler(EconomyManager e)
             {
-                y.Bolum(Dil.L("Kurye ödemeleri"));
-                y.Yazi(Dil.L("Kurye kazançları hesaplarında birikir; ayın 15'i ve son günü kasandan ödenir."));
-                y.Yardim(Dil.L("Bahşişler dahildir. Hesap gece kesilir, 1–2 iş günü içinde kasadan ödenir. Kuryeler istedikleri gün hesaplarının %80'ini ") +
+                y.Bolum(Dil.L("Kurye ödemeleri"), Dil.L("Kurye kazançları hesaplarında birikir; ayın 15'i ve son günü kasandan ödenir.") + "\n\n" +
+                         Dil.L("Bahşişler dahildir. Hesap gece kesilir, 1–2 iş günü içinde kasadan ödenir. Kuryeler istedikleri gün hesaplarının %80'ini ") +
                          Dil.L("erken çekebilir (2–3 iş günü). ") + (Sade.NakitBorcu
                              ? Dil.F("Nakit siparişlerde kurye parayı şirkete borçlanır: üzerindeki nakit {0}'ı geçemez, ", Ft(Courier.CashLimit)) +
                                Dil.L("ay sonuna kadar keep cash (hesabın en fazla %80'iyle mahsup) ya da offload (kartla ödeme) ile kapatılır.")
@@ -304,17 +325,23 @@ namespace KuryeTycoon
                     sigortali++;
                     if (c.insuredViaCompany) { anlasmali++; haftalik += GameData.Round10(c.CurrentPremium * p.commission); }
                 }
-                y.Yazi(Dil.F("Şu an: {0} · sigortalı kurye {1}/{2} (anlaşma üzerinden {3}) · ", p.name, sigortali, CourierManager.I.Couriers.Count, anlasmali) +
-                       Dil.F("haftalık komisyon ~{0} · bugüne kadar {1}", Ft(haftalik), Ft(e.insuranceIncomeTotal)));
+                // u282: durum hap satırında (ayrıntısı ipucunda), her plan tek satır: düğme + kısa bilgi, açıklaması ? rozetinde
+                y.HapSatirBasla();
+                y.Hap(p.name, "iyi");
+                y.Hap(Dil.F("sigortalı {0}/{1}", sigortali, CourierManager.I.Couriers.Count), null, Dil.F("anlaşma üzerinden {0}", anlasmali));
+                y.Hap(Dil.F("haftalık ~{0}", Ft(haftalik)), null, Dil.F("haftalık komisyon ~{0} · bugüne kadar {1}", Ft(haftalik), Ft(e.insuranceIncomeTotal)));
+                y.HapSatirBitir();
                 for (int i = 0; i < EconomyManager.InsurancePlans.Length; i++)
                 {
                     var pl = EconomyManager.InsurancePlans[i];
                     int idx = i;
-                    string yazi = i == 0 ? pl.name : Dil.F("{0} · prim {1}/hafta · şirket payı %{2:0}", pl.name, Ft(pl.premium), pl.commission * 100f);
                     bool secili = e.insurancePlan == i;
-                    y.Dugme((secili ? "✓ " : "") + yazi, () => { if (!secili) e.SetInsurancePlan(idx); },
+                    y.SatirBasla();
+                    y.Dugme((secili ? "✓ " : "") + pl.name, () => { if (!secili) e.SetInsurancePlan(idx); },
                             secili || e.CanChangeInsurancePlan, secili ? "kucuk-dg vurgu" : "kucuk-dg");   // dil:yok (USS sınıfı)
-                    y.Kucuk(pl.desc);
+                    y.Kucuk(i == 0 ? "" : Dil.F("prim {0}/hafta · pay %{1:0}", Ft(pl.premium), pl.commission * 100f));
+                    y.Yardim(pl.desc);
+                    y.SatirBitir();
                 }
                 if (!e.CanChangeInsurancePlan)
                     y.Kucuk(Dil.F("Anlaşma {0} günde bir değiştirilebilir ({1}).", EconomyManager.InsurancePlanCooldownDays, GameClock.I.DateOf(e.insurancePlanChangeDay + EconomyManager.InsurancePlanCooldownDays)));

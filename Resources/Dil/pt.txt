@@ -7050,3 +7050,9 @@ yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	pico ~{0:0} → ~{1
 öğle {0}	almoço {0}
 şu an {0}	agora {0}
 şu an {0} · sipariş ×{1:0.00}	agora {0} · pedidos ×{1:0.00}
+anlaşma üzerinden {0}	{0} pelo convênio
+bu gece {0}	esta noite {0}
+haftalık ~{0}	~{0}/semana
+prim {0}/hafta · pay %{1:0}	prêmio {0}/semana · parte {1:0}%
+sigortalı {0}/{1}	segurados {0}/{1}
+{0} hedefi · {1} gün	meta {0} · {1} dias

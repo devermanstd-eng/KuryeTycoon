@@ -7050,3 +7050,9 @@ yoğun saatte ~{0:0} → ~{1:0} dk · komisyon −{2:0} puan	피크 ~{0:0} → ~
 öğle {0}	점심 {0}
 şu an {0}	현재 {0}
 şu an {0} · sipariş ×{1:0.00}	현재 {0} · 주문 ×{1:0.00}
+anlaşma üzerinden {0}	제휴를 통해 {0}
+bu gece {0}	오늘 밤 {0}
+haftalık ~{0}	주 ~{0}
+prim {0}/hafta · pay %{1:0}	보험료 {0}/주 · 몫 {1:0}%
+sigortalı {0}/{1}	가입 {0}/{1}
+{0} hedefi · {1} gün	{0} 목표 · {1}일

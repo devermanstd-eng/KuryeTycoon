@@ -36,14 +36,15 @@ namespace KuryeTycoon
                 sonSaat = anahtar;
                 var o = SaatAnalizi.Topla();
                 y.Basla();
-                y.Yazi(Dil.L("Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi."));
-                y.Yardim(Dil.L("Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, ") +
+                // u282: giriş başlığın ? rozetinde
+                y.Bolum(Dil.L("Analitik"), Dil.L("Ne zaman ve nerede sipariş kaçırıyorsun, hangi saatte kurye eksik: son 7 günün verisi.") + "\n\n" +
+                         Dil.L("Her sipariş geldiği saat ve müşterinin bölgesiyle kaydedilir. Kaçan sipariş: kurye bulunamadığı, ücret pahalı geldiği, ") +
                          Dil.L("yoğunluk ya da ağırlık yüzünden gelmeyen ya da iptal olan sipariş. Kurye açığı 10 dakikada bir ölçülür: kurye bekleyen ") +
                          Dil.L("sipariş sayısından boşta bekleyen kurye sayısı çıkarılır (artı: kurye eksik, eksi: kurye boşta). Haritada yerini görmek için ") +
                          Dil.L("Harita katmanı > Kaçan siparişler."));
                 if (o.gunSayisi == 0 || o.toplamSiparis + o.toplamKacan == 0)
                 {
-                    y.Kucuk(Dil.L("Veri birkaç saatlik oyundan sonra görünür."));
+                    y.Yazi(Dil.L("Veri birkaç saatlik oyundan sonra görünür."), "bos-durum");
                     y.Bitir();
                     return;
                 }
