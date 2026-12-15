@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0} أسبوعيًا
 prim {0}/hafta · pay %{1:0}	القسط {0}/أسبوع · الحصة {1:0}%
 sigortalı {0}/{1}	مؤمَّن {0}/{1}
 {0} hedefi · {1} gün	هدف {0} · {1} يوم
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · العمولة {0:0.#}% · الرضا {1:0}
+ · payın %{0:0}	 · حصتك {0:0}%
+Ayrıntılar	التفاصيل
+Büyük hedefler	الأهداف الكبرى
+Faturayı öde ({0})	ادفع الفاتورة ({0})
+Gece giderleri	تكاليف الليل
+Geçici vergi	الضريبة المؤقتة
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	أموال ستخرج من النقد، الأقرب في الأعلى. مرّر فوق الصف للتفاصيل.
+Kredi taksiti	قسط القرض
+Kurye hesap kesimi	تسوية حسابات المندوبين
+Ne zaman	متى
+Tefeci borcu: {0}	دين المرابي: {0}
+Yaklaşan ödemeler	المدفوعات القادمة
+Yakında ödeme yok.	لا مدفوعات قريبة.
+Yatacak kurye ödemeleri	مدفوعات المندوبين المعلقة
+ortaklık kilitli	الشراكة مقفلة
+{0} gün geç	متأخر {0} يوم
+İşletme faturası	فاتورة التشغيل

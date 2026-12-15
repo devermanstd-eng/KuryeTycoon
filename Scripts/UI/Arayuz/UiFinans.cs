@@ -51,16 +51,20 @@ namespace KuryeTycoon
                     default:
                         Sigorta(e);
                         KilometreTaslari();
+                        ui.FaturaDigerleri(y);   // u283: büyük hedefler, kartlar, tefeci, çift ya da hiç, iflas (Özet'ten taşındı)
                         break;
                 }
                 y.Bitir();
             }
 
+            /// <summary>
+            /// u283: Özet üç soruya sırayla cevap verir: "ne kadar param var" (kutular), "kasadan ne zaman ne çıkacak" (yaklaşan
+            /// ödemeler tablosu + sıradaki faturanın düğmeleri), "bugün dünden iyi mi" (bugün | dün tablosu). Fatura listesi, kredi,
+            /// yatırım ve işletme giderleri en altta kapalı bölümlerde; büyük hedefler, tefeci, çift ya da hiç ve iflas Diğer'de.
+            /// </summary>
             void Ozet(EconomyManager e)
             {
                 var dun = e.Yesterday;
-                IsletmeGiderleri.Hesapla((dun ?? e.Today).courierPay, (dun ?? e.Today).DeliveryProfit, out _, out long isletme, out _, out _, out _);
-                long sabit = isletme + (UpgradeManager.I != null ? UpgradeManager.I.TotalDailyCost : 0);
                 long bugunNet = e.Today.Profit - e.Today.penalties;
                 y.KutularBasla();
                 y.Kutu(Dil.L("Harcanabilir"), Ft(e.FreeCash), Dil.F("kasa {0}", Ft(e.money)), e.FreeCash < 0 ? U.Kotu : (Color?)null,
@@ -72,29 +76,104 @@ namespace KuryeTycoon
                     long dunNet = dun.Profit - dun.penalties;
                     y.Kutu(Dil.L("Dün net"), Ft(dunNet), dun.deliveries > 0 ? Dil.F("paket başı {0}", Ft(dun.DeliveryProfit / dun.deliveries)) : "", MoneyColor(dunNet));
                 }
-                // "/gün" değerin yanında 18 px kalın yazıda kutuya sığmıyordu (kesiliyordu): alt satıra indi
-                y.Kutu(Dil.L("Sabit gider"), Ft(sabit), Dil.L("her gece kesilir"), null,
-                       Dil.L("Günlük sabit gider: her gece kesilen işletme giderleri (aşağıda kalem kalem) ve geliştirmelerin günlük işletme bedeli."));
                 y.KutularBitir();
                 if (e.bankLoanRemaining > 0)
                     y.Uyari(Dil.F("Acil banka kredisi: kalan {0} · her gün {1} kesilir", Ft(e.bankLoanRemaining), Ft(e.bankLoanDaily)));
                 if (e.taxDebt > 0)
                 {
                     y.Uyari(Dil.F("Vergi borcu: {0} — her gün %2 büyür!", Ft(e.taxDebt)));
+                    y.SatirBasla();
                     y.Dugme(Dil.F("Vergi borcunu öde ({0})", Ft(e.taxDebt)), () => e.PayDebt(), true, "vurgu");
+                    y.SatirBitir();
                 }
+
+                YaklasanOdemeler(e, dun);
+                ui.FaturaIslemleri(y);
+
+                y.Bolum(Dil.L("Bugün ve dün"), Dil.L("Teslimat kârı = komisyon + teslimat ücreti − kurye ödemeleri − boost. Net kâr = teslimat kârı − diğer giderler + diğer gelirler."));
+                DonemTablosu(e.Today, Dil.L("Bugün"), dun, Dil.L("Dün"));
                 y.SatirBasla();
                 if (!string.IsNullOrEmpty(e.LastDailyReport))
                     y.Dugme(Dil.L("Dünün raporu"), () => EventManager.I.Push(new GameEvent(e.LastDailyReportTitle, e.LastDailyReport)), true, "kucuk-dg");
                 if (!string.IsNullOrEmpty(e.LastWeeklyReport))
                     y.Dugme(Dil.L("Geçen haftanın raporu"), () => EventManager.I.Push(new GameEvent(e.LastWeeklyReportTitle, e.LastWeeklyReport)), true, "kucuk-dg");
                 y.SatirBitir();
-                ui.FaturalarKarti(y);   // u80: fatura döngüsü
-                y.Bolum(Dil.L("Bugün ve dün"), Dil.L("Teslimat kârı = komisyon + teslimat ücreti − kurye ödemeleri − boost. Net kâr = teslimat kârı − diğer giderler + diğer gelirler."));
-                DonemTablosu(e.Today, Dil.L("Bugün"), dun, Dil.L("Dün"));
+
+                y.Bolum(Dil.L("Ayrıntılar"));
+                ui.FaturaAyrintisi(y);
                 Kredi(e);
                 YatirimBolumu();
                 IsletmeGiderleriBolumu(e);
+            }
+
+            readonly System.Collections.Generic.List<(string ad, string ne, int gun, long tutar, Color? renk, string ipucu)> odemeler =
+                new System.Collections.Generic.List<(string, string, int, long, Color?, string)>();
+
+            static string GunYazi(int g) => g < 0 ? Dil.F("{0} gün geç", -g) : g == 0 ? Dil.L("bugün") : g == 1 ? Dil.L("yarın") : Dil.F("{0} gün", g);
+
+            /// <summary>u283: kasadan çıkacak paralar tek tabloda, en yakını üstte: fatura, gece giderleri, kurye ödemeleri, kredi taksiti, vergi.</summary>
+            void YaklasanOdemeler(EconomyManager e, PeriodStats dun)
+            {
+                var clock = GameClock.I;
+                odemeler.Clear();
+                var f = Faturalar.Etkin ? Faturalar.I : null;
+                if (f != null)
+                {
+                    var s = f.Siradaki;
+                    if (s != null)
+                    {
+                        int g = f.KalanGun(s);
+                        odemeler.Add((s.ad, GunYazi(g), g, s.Kalan, g <= 0 ? U.Kotu : g <= 2 ? U.Uyari : (Color?)null, s.aciklama));
+                    }
+                    if (f.Ozgur && f.BirikenIsletme > 0)
+                    {
+                        int g = Mathf.Max(0, f.SonrakiIsletmeGunu - clock.CompanyDay);
+                        odemeler.Add((Dil.L("İşletme faturası"), GunYazi(g), g, f.BirikenIsletme, null,
+                                      Dil.L("Kira, abonelikler, sigorta ve işletme kalemleri her gece gidere yazılır (kâr ve vergi aynı) ama kasadan haftalık faturayla çıkar.")));
+                    }
+                }
+                if (f == null || !f.Ozgur)
+                {
+                    IsletmeGiderleri.Hesapla((dun ?? e.Today).courierPay, (dun ?? e.Today).DeliveryProfit, out _, out long isletme, out _, out _, out _);
+                    long sabit = isletme + (UpgradeManager.I != null ? UpgradeManager.I.TotalDailyCost : 0);
+                    if (sabit > 0)
+                        odemeler.Add((Dil.L("Gece giderleri"), Dil.L("bu gece"), 0, sabit, null,
+                                      Dil.L("Günlük sabit gider: her gece kesilen işletme giderleri (aşağıda kalem kalem) ve geliştirmelerin günlük işletme bedeli.")));
+                }
+                long bakiye = e.TotalCourierBalances;
+                if (bakiye > 0)
+                {
+                    int d = clock.Day;
+                    while (clock.DayOfMonthOf(d) != 15 && !clock.IsLastDayOfMonth(d)) d++;
+                    odemeler.Add((Dil.L("Kurye hesap kesimi"), GunYazi(d - clock.Day), d - clock.Day, bakiye, null,
+                                  Dil.L("Kurye kazançları hesaplarında birikir; ayın 15'i ve son günü kasandan ödenir.")));
+                }
+                if (e.Payouts.Count > 0)
+                {
+                    int en = int.MaxValue;
+                    foreach (var p in e.Payouts) en = Mathf.Min(en, p.payDay);
+                    odemeler.Add((Dil.L("Yatacak kurye ödemeleri"), GunYazi(en - clock.Day), en - clock.Day, e.TotalPendingPayouts, null,
+                                  Dil.F("{0} ödeme", e.Payouts.Count)));
+                }
+                var loan = FamilyLoan.I;
+                if (loan != null && !loan.Finished && !loan.Failed && loan.NextDue != null)
+                {
+                    int g = loan.DaysUntil(loan.NextDue);
+                    odemeler.Add((Dil.L("Kredi taksiti"), GunYazi(g), g, loan.NextDue.Remaining, g <= 7 ? U.Uyari : (Color?)null, loan.NextDue.DueText));
+                }
+                if (f == null && e.TahminiGeciciVergi > 0)
+                {
+                    string tarih = EconomyManager.SiradakiVergiTarihi(clock.Month);
+                    int kes = tarih.IndexOf(" (");
+                    odemeler.Add((Dil.L("Geçici vergi"), kes > 0 ? tarih.Substring(0, kes) : tarih, 999, e.TahminiGeciciVergi, null, tarih));
+                }
+                odemeler.Sort((a, b) => a.gun.CompareTo(b.gun));
+
+                y.Bolum(Dil.L("Yaklaşan ödemeler"), Dil.L("Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince."));
+                if (odemeler.Count == 0) { y.Yazi(Dil.L("Yakında ödeme yok."), "bos-durum"); return; }
+                y.Tablo(new[] { Dil.L("Ödeme"), Dil.L("Ne zaman"), Dil.L("Tutar") }, true);
+                foreach (var o in odemeler)
+                    y.Tablo(new[] { o.ad, o.ne, Ft(o.tutar) }, false, null, new Color?[] { null, o.renk, o.renk }, o.ipucu);
             }
 
             /// <summary>Yatırım turları (Yatirim.cs): pay, aktif hedef ve ilerleme.</summary>
@@ -284,8 +363,10 @@ namespace KuryeTycoon
                 y.Tablo(Satir(Dil.L("Teslimat"), s => s.deliveries.ToString()));
                 y.Tablo(Satir(Dil.L("Gelir (komisyon + ücret)"), s => Ft(s.commission + s.fees)));
                 y.Tablo(Satir(Dil.L("Kurye ödemesi ve boost"), s => "−" + Ft(s.courierPay + s.boosts)));
-                y.Tablo(Satir(Dil.L("Teslimat kârı"), s => Ft(s.DeliveryProfit)), false, null, Renkler(iki, s => s.DeliveryProfit, a, b));
-                y.Tablo(Satir(Dil.L("Paket başı kâr"), s => s.deliveries > 0 ? Ft(s.DeliveryProfit / s.deliveries) : "–"));
+                // u283: paket başı kâr ayrı satır değil: teslimat kârı satırının ipucunda
+                y.Tablo(Satir(Dil.L("Teslimat kârı"), s => Ft(s.DeliveryProfit)), false, null, Renkler(iki, s => s.DeliveryProfit, a, b),
+                        Dil.L("Paket başı kâr") + ": " + aAd + " " + (a.deliveries > 0 ? Ft(a.DeliveryProfit / a.deliveries) : "–") +
+                        (iki ? " · " + bAd + " " + (b.deliveries > 0 ? Ft(b.DeliveryProfit / b.deliveries) : "–") : ""));
                 y.Tablo(Satir(Dil.L("Diğer giderler"), s => s.OtherExpenses + s.rewards > 0 ? "−" + Ft(s.OtherExpenses + s.rewards) : "–"), false, null, null,
                         Dil.L("Geliştirme, işletme, ekipman, maaş, bölge, sözleşme, iade… · ") + aAd + ": " + Kalemler(a) + (iki ? " · " + bAd + ": " + Kalemler(b) : ""));
                 if (a.otherIncome > 0 || (iki && b.otherIncome > 0))

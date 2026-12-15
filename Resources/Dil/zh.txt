@@ -7056,3 +7056,21 @@ haftalık ~{0}	每周 ~{0}
 prim {0}/hafta · pay %{1:0}	保费 {0}/周 · 分成{1:0}%
 sigortalı {0}/{1}	已投保 {0}/{1}
 {0} hedefi · {1} gün	{0}目标 · {1}天
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · 佣金 {0:0.#}% · 满意度 {1:0}
+ · payın %{0:0}	 · 你的份额 {0:0}%
+Ayrıntılar	详情
+Büyük hedefler	重大目标
+Faturayı öde ({0})	支付账单（{0}）
+Gece giderleri	夜间支出
+Geçici vergi	预缴税
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	即将从现金中支出的款项，最近的在上。悬停在行上查看详情。
+Kredi taksiti	贷款分期
+Kurye hesap kesimi	骑手账户结算
+Ne zaman	何时
+Tefeci borcu: {0}	高利贷欠款：{0}
+Yaklaşan ödemeler	即将付款
+Yakında ödeme yok.	近期无付款。
+Yatacak kurye ödemeleri	待发骑手报酬
+ortaklık kilitli	合作未解锁
+{0} gün geç	逾期{0}天
+İşletme faturası	运营账单

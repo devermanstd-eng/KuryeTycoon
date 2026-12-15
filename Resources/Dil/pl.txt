@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0}/tydzień
 prim {0}/hafta · pay %{1:0}	składka {0}/tydzień · udział {1:0}%
 sigortalı {0}/{1}	ubezpieczeni {0}/{1}
 {0} hedefi · {1} gün	cel {0} · {1} dni
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · prowizja {0:0.#}% · zadowolenie {1:0}
+ · payın %{0:0}	 · twój udział {0:0}%
+Ayrıntılar	Szczegóły
+Büyük hedefler	Wielkie cele
+Faturayı öde ({0})	Zapłać rachunek ({0})
+Gece giderleri	Koszty nocne
+Geçici vergi	Zaliczka na podatek
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	Pieniądze, które wyjdą z kasy, najbliższe na górze. Najedź na wiersz po szczegóły.
+Kredi taksiti	Rata kredytu
+Kurye hesap kesimi	Rozliczenie kont kurierów
+Ne zaman	Kiedy
+Tefeci borcu: {0}	Dług u lichwiarza: {0}
+Yaklaşan ödemeler	Nadchodzące płatności
+Yakında ödeme yok.	Brak bliskich płatności.
+Yatacak kurye ödemeleri	Oczekujące wypłaty kurierów
+ortaklık kilitli	partnerstwo zablokowane
+{0} gün geç	{0} dni spóźnienia
+İşletme faturası	Rachunek operacyjny

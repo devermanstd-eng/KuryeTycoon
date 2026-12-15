@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0}/нед.
 prim {0}/hafta · pay %{1:0}	взнос {0}/нед. · доля {1:0}%
 sigortalı {0}/{1}	застраховано {0}/{1}
 {0} hedefi · {1} gün	цель {0} · {1} дн.
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · комиссия {0:0.#}% · довольство {1:0}
+ · payın %{0:0}	 · твоя доля {0:0}%
+Ayrıntılar	Подробности
+Büyük hedefler	Большие цели
+Faturayı öde ({0})	Оплатить счёт ({0})
+Gece giderleri	Ночные расходы
+Geçici vergi	Авансовый налог
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	Деньги, которые уйдут из кассы, ближайшие сверху. Наведите на строку для подробностей.
+Kredi taksiti	Платёж по кредиту
+Kurye hesap kesimi	Расчёт счетов курьеров
+Ne zaman	Когда
+Tefeci borcu: {0}	Долг ростовщику: {0}
+Yaklaşan ödemeler	Предстоящие платежи
+Yakında ödeme yok.	Ближайших платежей нет.
+Yatacak kurye ödemeleri	Ожидающие выплаты курьерам
+ortaklık kilitli	партнёрство закрыто
+{0} gün geç	просрочено {0} дн.
+İşletme faturası	Счёт за операционные расходы

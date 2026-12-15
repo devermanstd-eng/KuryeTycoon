@@ -7056,3 +7056,21 @@ haftalık ~{0}	週 ~{0}
 prim {0}/hafta · pay %{1:0}	保険料 {0}/週・取り分{1:0}%
 sigortalı {0}/{1}	加入者 {0}/{1}
 {0} hedefi · {1} gün	{0}目標・{1}日
+ · komisyon %{0:0.#} · memnuniyet {1:0}	・手数料 {0:0.#}%・満足度 {1:0}
+ · payın %{0:0}	・シェア {0:0}%
+Ayrıntılar	詳細
+Büyük hedefler	大目標
+Faturayı öde ({0})	請求書を支払う（{0}）
+Gece giderleri	夜間経費
+Geçici vergi	予定納税
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	手元資金から出ていくお金（近い順）。行にカーソルで詳細。
+Kredi taksiti	ローン返済
+Kurye hesap kesimi	配達員口座の締め
+Ne zaman	いつ
+Tefeci borcu: {0}	闇金の借金：{0}
+Yaklaşan ödemeler	今後の支払い
+Yakında ödeme yok.	近い支払いはありません。
+Yatacak kurye ödemeleri	未払いの配達員報酬
+ortaklık kilitli	提携ロック中
+{0} gün geç	{0}日遅れ
+İşletme faturası	運営費の請求書

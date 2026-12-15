@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0}/hét
 prim {0}/hafta · pay %{1:0}	díj {0}/hét · részesedés {1:0}%
 sigortalı {0}/{1}	biztosított {0}/{1}
 {0} hedefi · {1} gün	{0} cél · {1} nap
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · jutalék {0:0.#}% · elégedettség {1:0}
+ · payın %{0:0}	 · részed {0:0}%
+Ayrıntılar	Részletek
+Büyük hedefler	Nagy célok
+Faturayı öde ({0})	Számla befizetése ({0})
+Gece giderleri	Éjszakai költségek
+Geçici vergi	Adóelőleg
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	A kasszából kifizetendő pénzek, a legközelebbi felül. A részletekért vidd az egeret a sorra.
+Kredi taksiti	Hitelrészlet
+Kurye hesap kesimi	Futárszámlák zárása
+Ne zaman	Mikor
+Tefeci borcu: {0}	Uzsoraadósság: {0}
+Yaklaşan ödemeler	Közelgő kifizetések
+Yakında ödeme yok.	Nincs közelgő kifizetés.
+Yatacak kurye ödemeleri	Függő futárkifizetések
+ortaklık kilitli	partnerség zárolva
+{0} gün geç	{0} nap késés
+İşletme faturası	Üzemeltetési számla

@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0}/semaine
 prim {0}/hafta · pay %{1:0}	prime {0}/semaine · part {1:0} %
 sigortalı {0}/{1}	assurés {0}/{1}
 {0} hedefi · {1} gün	objectif {0} · {1} j
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · commission {0:0.#} % · satisfaction {1:0}
+ · payın %{0:0}	 · ta part {0:0} %
+Ayrıntılar	Détails
+Büyük hedefler	Grands objectifs
+Faturayı öde ({0})	Payer la facture ({0})
+Gece giderleri	Frais de la nuit
+Geçici vergi	Acompte d'impôt
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	Argent qui va sortir de la caisse, le plus proche en haut. Survolez une ligne pour le détail.
+Kredi taksiti	Échéance du prêt
+Kurye hesap kesimi	Clôture des comptes coursiers
+Ne zaman	Quand
+Tefeci borcu: {0}	Dette d'usurier : {0}
+Yaklaşan ödemeler	Paiements à venir
+Yakında ödeme yok.	Aucun paiement à venir.
+Yatacak kurye ödemeleri	Versements coursiers en attente
+ortaklık kilitli	partenariat verrouillé
+{0} gün geç	{0} j de retard
+İşletme faturası	Facture d'exploitation

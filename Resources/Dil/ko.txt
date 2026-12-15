@@ -7056,3 +7056,21 @@ haftalık ~{0}	주 ~{0}
 prim {0}/hafta · pay %{1:0}	보험료 {0}/주 · 몫 {1:0}%
 sigortalı {0}/{1}	가입 {0}/{1}
 {0} hedefi · {1} gün	{0} 목표 · {1}일
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · 수수료 {0:0.#}% · 만족도 {1:0}
+ · payın %{0:0}	 · 내 몫 {0:0}%
+Ayrıntılar	세부 정보
+Büyük hedefler	큰 목표
+Faturayı öde ({0})	청구서 결제 ({0})
+Gece giderleri	야간 비용
+Geçici vergi	예정 세금
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	현금에서 나갈 돈, 가까운 순. 행에 마우스를 올리면 상세 정보.
+Kredi taksiti	대출 상환금
+Kurye hesap kesimi	배달원 계정 정산
+Ne zaman	언제
+Tefeci borcu: {0}	사채 빚: {0}
+Yaklaşan ödemeler	다가오는 지출
+Yakında ödeme yok.	곧 낼 돈이 없습니다.
+Yatacak kurye ödemeleri	대기 중인 배달원 지급
+ortaklık kilitli	제휴 잠김
+{0} gün geç	{0}일 연체
+İşletme faturası	운영비 청구서

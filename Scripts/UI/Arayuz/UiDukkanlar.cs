@@ -152,13 +152,20 @@ namespace KuryeTycoon
                 string durum;
                 Color? renk;
                 bool kilitli = !map.IsUnlocked(s.tile);
+                // u283: sağda tek kelimelik durum (memnuniyet ve sadakat açılınca çubuklarda); altındaki özet satırı yalnız kapalıyken
                 if (kilitli) { durum = Dil.L("Kilitli"); renk = U.Soluk; }
-                else if (s.exclusive) { durum = Dil.F("Münhasır · {0} · {1:0}/100", DukkanSadakati.Ad(s), s.satisfaction); renk = U.Iyi; }
-                else if (s.contracted) { durum = Dil.F("Sözleşmeli · {0} · {1:0}/100", DukkanSadakati.Ad(s), s.satisfaction) + (DukkanSagligi.Zayif(s) ? $" · {DukkanSagligi.Durum(s)}" : ""); renk = s.satisfaction < 40f || DukkanSagligi.Zayif(s) ? U.Uyari : U.Iyi; }
+                else if (s.exclusive) { durum = Dil.L("Münhasır"); renk = U.Iyi; }
+                else if (s.contracted)
+                {
+                    bool zayif = DukkanSagligi.Zayif(s);
+                    durum = zayif ? DukkanSagligi.Durum(s) : Dil.L("Sözleşmeli");
+                    renk = s.satisfaction < 40f || zayif ? U.Uyari : U.Iyi;
+                }
                 else if (DukkanSagligi.Kapali(s)) { durum = Dil.L("Kapandı"); renk = U.Kotu; }
                 else if (GameClock.I.Day < s.resignBlockedUntil) { durum = Dil.L("Ayrıldı"); renk = U.Kotu; }
                 else { durum = Dil.F("Sözleşme yok · {0}", Ft(s.def.contractCost)); renk = null; }
                 y.AcilirBaslik(s.Name, durum, renk, ac, tik);
+                if (ac) return;
                 if (kilitli)
                     y.Kucuk(Dil.F("{0} bölgesinde · komisyon %{1:0.#}", CityMap.DistrictNames[s.def.unlockLevel], s.def.commission * 100f));
                 else if (!s.contracted)
@@ -166,9 +173,9 @@ namespace KuryeTycoon
                 else
                 {
                     int fark = s.monthOrders - s.lastMonthOrders;
-                    string pay = s.exclusive ? Dil.L("münhasır") : s.rivalContracted && rv != null ? Dil.F("payın %{0:0}", rv.MyFraction(s) * 100f) : Dil.L("rakip yok");
+                    string pay = s.rivalContracted && !s.exclusive && rv != null ? Dil.F(" · payın %{0:0}", rv.MyFraction(s) * 100f) : "";
                     y.Kucuk(Dil.F("Bu ay {0} sipariş", s.monthOrders) + (s.lastMonthOrders > 0 ? Dil.F(" ({0}{1} geçen aya göre)", (fark >= 0 ? "+" : "−"), Mathf.Abs(fark)) : "") +
-                            Dil.F(" · komisyon %{0:0.#} · {1}", s.Commission * 100f, pay));
+                            Dil.F(" · komisyon %{0:0.#} · memnuniyet {1:0}", s.Commission * 100f, s.satisfaction) + pay);
                 }
             }
 
@@ -245,11 +252,7 @@ namespace KuryeTycoon
         /// <summary>Ortaklık seviyesi: seviye, sipariş çarpanı, sonraki dönüm noktası ve seviye atlama düğmeleri (u68).</summary>
         void UiDukkanSeviyesi(Yazici y, Shop s)
         {
-            if (!DukkanSeviyesi.Acik)
-            {
-                y.Kucuk(Dil.F("Ortaklık seviyeleri \"{0}\" bölgesi açılınca başlar: dükkana yatırım yap, siparişleri katlansın.", CityMap.DistrictNames[DukkanSeviyesi.GerekenBolge]));
-                return;
-            }
+            if (!DukkanSeviyesi.Acik) return;   // u283: kilitliyken dükkan ayrıntısının hap satırında ("ortaklık kilitli", açıklama ipucunda)
             var shop = s;
             int lv = s.seviye;
             int donum = DukkanSeviyesi.SonrakiDonum(lv);
@@ -278,7 +281,8 @@ namespace KuryeTycoon
             var map = CityMap.I;
             var clock = GameClock.I;
             bool acikMi = ShopHours.IsOpen(s.def);
-            y.Yazi($"{ShopHours.StatusText(s.def)} · {ShopHours.HoursText(s.def)}", acikMi ? "kucuk not-renk" : "kucuk uyari-renk");
+            // u283: çalışma saati ayrı satır değil: hap satırının ilk hapı (24 saat açıksa tek "24 saat açık")
+            string saatHap = ShopHours.Of(s.def).Always ? Dil.L("24 saat açık") : ShopHours.StatusText(s.def);
 
             if (!map.IsUnlocked(s.tile))
             {
@@ -303,7 +307,10 @@ namespace KuryeTycoon
                 y.Kutu(Dil.L("Hazırlık"), Dil.F("~{0:0} dk", s.def.prepMinutes), null);
                 y.Kutu(Dil.L("Sözleşme"), Ft(s.def.contractCost), Dil.L("bir kez"));
                 y.KutularBitir();
-                if (agir != null) y.Uyari(agir);
+                y.HapSatirBasla();
+                y.Hap(saatHap, acikMi ? null : "uyari", ShopHours.HoursText(s.def));
+                if (agir != null) y.Hap(Dil.L("ağır: araba"), "uyari", agir);
+                y.HapSatirBitir();
                 var dukkan = s;
                 if (DukkanSagligi.Kapali(s))
                     y.Uyari(Dil.F("Battı ve kapandı; {0} civarında yerine yeni bir işletme açılır.", clock.DateOf(s.resignBlockedUntil)));
@@ -327,10 +334,12 @@ namespace KuryeTycoon
                    null, null, s.lastMonthOrders > 0 ? (fark >= 0 ? U.Iyi : U.Kotu) : (Color?)null);
             y.Kutu(Dil.L("Komisyon"), $"%{s.Commission * 100f:0.#}", Mathf.Abs(bonus) > 0.01f ? Dil.F("temel %{0:0.#} ({1}{2:0.#})", s.def.commission * 100f, (bonus > 0 ? "+" : "−"), Mathf.Abs(bonus)) : Dil.L("temel oran"),
                    null, Dil.L("Pazarlıkla +2 puan, münhasırlıkla −3 puan değişir."), bonus > 0.01f ? U.Iyi : bonus < -0.01f ? U.Uyari : (Color?)null);
-            y.Kutu(Dil.L("Senin payın"), s.exclusive || !s.rivalContracted ? "%100" : $"%{rv.MyFraction(s) * 100f:0}",
-                   s.exclusive ? Dil.L("münhasır · +%15 sipariş") : s.rivalContracted ? rv.DukkanRakipleri(s) : Dil.L("rakip yok"), null,
-                   s.rivalContracted && !s.exclusive ? Dil.L("Dükkanın müşterilerinin ne kadarı seni seçiyor: itibar, kurye sayısı ve hıza göre paylaşılır. Münhasırlık bütün rakipleri çıkarır.") : null);
-            y.Kutu(Dil.L("Sözleşme"), Dil.F("{0} gün", Mathf.Max(0, kalan)), clock.DateOf(s.contractEndDay), null, null, kalan <= 14 ? U.Uyari : (Color?)null);
+            // u283: "senin payın" kutusu yalnız rakip varken (yoksa %100 / "rakip yok" boşuna yer kaplıyordu); sözleşme bitişi kısa tarih
+            if (s.rivalContracted && !s.exclusive)
+                y.Kutu(Dil.L("Senin payın"), $"%{rv.MyFraction(s) * 100f:0}", rv.DukkanRakipleri(s), null,
+                       Dil.L("Dükkanın müşterilerinin ne kadarı seni seçiyor: itibar, kurye sayısı ve hıza göre paylaşılır. Münhasırlık bütün rakipleri çıkarır."));
+            y.Kutu(Dil.L("Sözleşme"), Dil.F("{0} gün", Mathf.Max(0, kalan)), clock.DateOf(s.contractEndDay).Split(',')[0], null, clock.DateOf(s.contractEndDay),
+                   kalan <= 14 ? U.Uyari : (Color?)null);
             y.KutularBitir();
 
             if (DukkanSeviyesi.Uygun(s)) UiDukkanSeviyesi(y, s);
@@ -348,12 +357,18 @@ namespace KuryeTycoon
                       Dil.L("Şu an artmıyor: memnuniyeti yükselt ya da münhasırlık öner.")));
 
             y.HapSatirBasla();
+            y.Hap(saatHap, acikMi ? null : "uyari", ShopHours.HoursText(s.def));
+            if (s.exclusive) y.Hap(Dil.L("münhasır · +%15 sipariş"), "iyi");
+            else if (!s.rivalContracted) y.Hap(Dil.L("rakip yok"));
             y.Hap(Dil.F("hazırlık ~{0:0} dk", Mutfak.TahminiDk(s)), s.oncelikli ? "iyi" : null, Mutfak.Ozet(s));
             y.Hap($"{Ft(s.def.basketMin)}–{Ft(s.def.basketMax)}", null, $"{GameData.KgText(s.def.kgMin)}–{GameData.KgText(s.def.kgMax)}");
             y.Hap(Dil.F("toplam {0} sipariş", s.ordersTotal));
             string soguk = SicakYemek.DukkanSatiri(s);
             if (soguk != null) y.Hap(Dil.F("%{0:0} soğuk", SicakYemek.DukkanOrani(s) * 100f), SicakYemek.DukkanOrani(s) >= SicakYemek.DukkanEsik ? "uyari" : null, soguk);
             if (agir != null) y.Hap(Dil.L("ağır: araba"), "uyari", agir);
+            if (DukkanSeviyesi.Uygun(s) && !DukkanSeviyesi.Acik)
+                y.Hap(Dil.L("ortaklık kilitli"), null,
+                      Dil.F("Ortaklık seviyeleri \"{0}\" bölgesi açılınca başlar: dükkana yatırım yap, siparişleri katlansın.", CityMap.DistrictNames[DukkanSeviyesi.GerekenBolge]));
             if (s.oncelikli) y.Hap(Dil.L("öncelikli hazırlık"), "iyi",
                                    Dil.L("Öncelikli hazırlık anlaşması var: siparişlerin sıraya girmeden hazırlanıyor, dükkan komisyondan ") +
                                    Dil.F("{0:0} puan fazla alıyor.", Mutfak.OncelikKomisyon * 100f));

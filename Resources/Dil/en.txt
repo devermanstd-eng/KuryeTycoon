@@ -7056,3 +7056,21 @@ haftalık ~{0}	~{0}/week
 prim {0}/hafta · pay %{1:0}	premium {0}/week · share {1:0}%
 sigortalı {0}/{1}	insured {0}/{1}
 {0} hedefi · {1} gün	{0} target · {1} days
+ · komisyon %{0:0.#} · memnuniyet {1:0}	 · commission {0:0.#}% · satisfaction {1:0}
+ · payın %{0:0}	 · your share {0:0}%
+Ayrıntılar	Details
+Büyük hedefler	Big goals
+Faturayı öde ({0})	Pay bill ({0})
+Gece giderleri	Nightly costs
+Geçici vergi	Provisional tax
+Kasadan çıkacak paralar, en yakını üstte. Ayrıntısı satırın üstüne gelince.	Money leaving your cash, soonest first. Hover a row for details.
+Kredi taksiti	Loan installment
+Kurye hesap kesimi	Courier account cut-off
+Ne zaman	When
+Tefeci borcu: {0}	Loan shark debt: {0}
+Yaklaşan ödemeler	Upcoming payments
+Yakında ödeme yok.	No payments due soon.
+Yatacak kurye ödemeleri	Courier payouts pending
+ortaklık kilitli	partnership locked
+{0} gün geç	{0} days late
+İşletme faturası	Operations bill
