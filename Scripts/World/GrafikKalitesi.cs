@@ -126,19 +126,16 @@ namespace KuryeTycoon
         {
             ad = "u255_stp", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
             // u258: gölge üst sınırı 140 → 110: uzak açıda gölge 9,3 ms'ydi (2 958 gölge düşüren); ekranın üstü zaten tilt-shift
-            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
+            // u261: LOD çarpanı 1,25 → 0,8. Ölçüm (15.12): orta 47,7 → 61,6 FPS, gece 48,3 → 62,6; ekran görüntüsünde fark
+            // seçilmiyor (yakındaki binalar yine tam model; Laplace 5 036 → 4 763, eski görünüm 3 787)
+            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 0.8f, ssaoYuksek = true,
         };
 
-        /// <summary>u259 (ölçüm): STP + LOD çarpanı 1,25 → 1 / 0,8 (binalar hafif modele erken geçer). Orta açının yükü binalarda.</summary>
-        public static readonly UstProfil ProfilStpLod1 = new UstProfil
+        /// <summary>u261 (ölçüm): STP + LOD çarpanı 1,25 (u260'a kadarki varsayılan, karşılaştırma için).</summary>
+        public static readonly UstProfil ProfilStpLod125 = new UstProfil
         {
-            ad = "stp_lod1", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
-            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1f, ssaoYuksek = true,
-        };
-        public static readonly UstProfil ProfilStpLod08 = new UstProfil
-        {
-            ad = "stp_lod08", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
-            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 0.8f, ssaoYuksek = true,
+            ad = "stp_lod125", olcekRetina = 0.77f, olcek = 0.87f, msaa = 1, kenar = KenarYolu.Stp, kademe = 2,
+            golgeUst = 110f, golgeCarpani = 2.2f, golgeEnAz = 15f, lodBias = 1.25f, ssaoYuksek = true,
         };
 
         /// <summary>Geçerli üst kalite profili (u257: STP).</summary>
