@@ -153,6 +153,8 @@
     color: var(--soluk);
 }
 .hap.kotu { color: var(--kotu); }
+.hap.uyari { color: var(--uyari); }
+.hap.iyi { color: var(--iyi); }
 
 /* ---------------------------------------------------------------- u279: Yazıcı parçaları */
 

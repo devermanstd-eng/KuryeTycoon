@@ -6966,3 +6966,13 @@ Rütbe	ランク
 Seviye	レベル
 Ayrıcalıkları görmek için satırın üstüne gel.	行にカーソルを合わせると特典を表示。
 Efsane koleksiyonu ({0}/{1})	伝説コレクション（{0}/{1}）
+{0} ürün	{0}品
+nakit · para üstü {0}	現金・お釣り {0}
+dükkanda sıra	店で行列
+kazancı beğenmediler	報酬を断られた
+sepet {0}	カゴ {0}
+komisyon {0}	手数料 {0}
+teslimat {0}	配達料 {0}
+reddetti	辞退
+beğenmeyebilir	断るかも
+Kaydırma hızı	スクロール速度

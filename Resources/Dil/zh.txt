@@ -6966,3 +6966,13 @@ Rütbe	等级
 Seviye	级别
 Ayrıcalıkları görmek için satırın üstüne gel.	将鼠标悬停在行上查看特权。
 Efsane koleksiyonu ({0}/{1})	传奇收藏（{0}/{1}）
+{0} ürün	{0}件商品
+nakit · para üstü {0}	现金 · 找零 {0}
+dükkanda sıra	店内排队
+kazancı beğenmediler	嫌报酬低
+sepet {0}	购物车 {0}
+komisyon {0}	佣金 {0}
+teslimat {0}	配送费 {0}
+reddetti	已拒绝
+beğenmeyebilir	可能拒绝
+Kaydırma hızı	滚动速度

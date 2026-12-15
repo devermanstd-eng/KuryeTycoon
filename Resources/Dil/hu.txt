@@ -6966,3 +6966,13 @@ Rütbe	Rang
 Seviye	Szint
 Ayrıcalıkları görmek için satırın üstüne gel.	A kiváltságokért vidd az egeret a sorra.
 Efsane koleksiyonu ({0}/{1})	Legendagyűjtemény ({0}/{1})
+{0} ürün	{0} tétel
+nakit · para üstü {0}	készpénz · visszajáró {0}
+dükkanda sıra	sor a boltban
+kazancı beğenmediler	nem tetszett a díj
+sepet {0}	kosár {0}
+komisyon {0}	jutalék {0}
+teslimat {0}	kiszállítás {0}
+reddetti	elutasította
+beğenmeyebilir	elutasíthatja
+Kaydırma hızı	Görgetési sebesség

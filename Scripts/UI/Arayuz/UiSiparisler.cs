@@ -42,7 +42,8 @@ namespace KuryeTycoon
             class Satir
             {
                 public VisualElement kok, satir, ayrinti, kuryeKap;
-                public Label sure, ad, alt, tutar, ataYok, adres, bina, urunler, notu, ucret, nakit, reddedenler;
+                public Label sure, ad, alt, tutar, ataYok, musteri, adres, bina, urunler, notu, nakit, reddedenler, sepet, komisyon, teslimUcret;
+                public VisualElement haplar, paraHaplar;
                 public Button ata;
                 public Order o;
                 public Courier enIyi;
@@ -51,8 +52,8 @@ namespace KuryeTycoon
 
             class KuryeSecim
             {
-                public VisualElement kok, simge;
-                public Label yazi;
+                public VisualElement kok;
+                public Label yazi, arac, uyari, kar;
                 public Button ata;
                 public Courier c;
             }
@@ -225,16 +226,28 @@ namespace KuryeTycoon
                 s.ataYok.style.marginLeft = 8;
                 s.ataYok.style.maxWidth = 120;
 
+                // u280: açık sipariş: müşteri adı + adres, kısa haplar (bina, ürün, nakit), not, para hapları; formüller ipucunda
                 s.ayrinti = U.El(s.kok, "ayrinti");
-                s.adres = U.Yazi(s.ayrinti, "", "kucuk");
-                s.bina = U.Yazi(s.ayrinti, "", "kucuk", "soluk");
-                s.urunler = U.Yazi(s.ayrinti, "", "kucuk", "soluk");
-                s.notu = U.Yazi(s.ayrinti, "", "kucuk");
+                s.musteri = U.Kalin(s.ayrinti, "", "kucuk");
+                s.adres = U.Yazi(s.ayrinti, "", "minik", "soluk");
+                s.notu = U.Yazi(s.ayrinti, "", "kucuk", "soluk");
                 s.notu.style.unityFontStyleAndWeight = FontStyle.Italic;
-                s.nakit = U.Yazi(s.ayrinti, "", "kucuk", "uyari-renk");
-                s.reddedenler = U.Yazi(s.ayrinti, "", "kucuk", "uyari-renk");
-                s.ucret = U.Yazi(s.ayrinti, "", "minik", "soluk");
-                s.ucret.style.marginTop = 4;
+                s.notu.style.marginTop = 4;
+                s.haplar = U.HapSatiri(s.ayrinti);
+                s.bina = U.Yazi(s.haplar, "", "hap");
+                s.urunler = U.Yazi(s.haplar, "", "hap");
+                ui.Ipucu(s.urunler, () => s.o != null ? s.o.ItemsText : "");
+                s.nakit = U.Yazi(s.haplar, "", "hap", "uyari");
+                ui.Ipucu(s.nakit, () => s.o != null && s.o.cashPay
+                    ? Dil.F("Nakit: müşteri {0} verecek, tutar {1}, para üstü {2}.", Ft(s.o.cashGiven), Ft(s.o.CashAmount), Ft(s.o.CashChange)) : "");
+                s.reddedenler = U.Yazi(s.haplar, "", "hap", "uyari");
+                ui.Ipucu(s.reddedenler, () => s.o != null && s.o.shopQueue ? Dil.L("Önceki kurye dükkandaki sıra yüzünden bıraktı.")
+                                                                         : Dil.L("Kuryeler kazancı beğenmedi: bonus çarpanı ya da boost kabul edilmesini kolaylaştırır."));
+                s.paraHaplar = U.HapSatiri(s.ayrinti);
+                s.sepet = U.Yazi(s.paraHaplar, "", "hap");
+                s.komisyon = U.Yazi(s.paraHaplar, "", "hap");
+                s.teslimUcret = U.Yazi(s.paraHaplar, "", "hap");
+                ui.Ipucu(s.paraHaplar, () => UcretDokumu(s.o));
                 U.Bolum(s.ayrinti, Dil.L("UYGUN KURYELER"));
                 s.kuryeKap = U.El(s.ayrinti, "kolon");
                 s.kuryeler = new U.Liste<Courier, Courier, KuryeSecim>(s.kuryeKap, c => c, c => KuryeSecimKur(s, c), k => k.kok,
@@ -242,15 +255,43 @@ namespace KuryeTycoon
                 return s;
             }
 
+            /// <summary>u280: gelirin dökümü (para haplarının ipucu): eskiden satırda görünen iki formül.</summary>
+            static string UcretDokumu(Order o)
+            {
+                var eco = EconomyManager.I;
+                if (o == null || eco == null) return "";
+                return Dil.F("Sepet {0} · komisyon {1} + teslimat ücreti {2} = gelir {3}\n", Ft(o.basket), Ft(o.commissionIncome), Ft(o.deliveryFee), Ft(o.CompanyIncome)) +
+                       Dil.F("Teslimat ücreti: taban {0} + {1} × {2} = {3}", Ft(o.feeBase), GameData.KmText(o.distance), Ft(eco.feePerKm), Ft(o.feeKm)) +
+                       (o.feeWeather > 0 ? Dil.F(" + kötü hava {0}", Ft(o.feeWeather)) : "") +
+                       (o.feeExtra > 0 ? Dil.F(" + ek {0} (kurye ücretini karşılamak için)", Ft(o.feeExtra)) : "");
+            }
+
+            /// <summary>u280: uygun kurye satırı: ad + araç (soluk), gerekirse küçük uyarı, sağda kâr ve Ata; kuryenin alacağı ipucunda.</summary>
             KuryeSecim KuryeSecimKur(Satir s, Courier c)
             {
                 var k = new KuryeSecim { c = c };
                 k.kok = U.Gecirgen(null, "satir");
-                k.kok.style.minHeight = 28;
-                k.simge = U.Simge(k.kok, Icons.Of(c.vehicle), U.YaziRengi, 14f, "mini-simge");
-                k.yazi = U.Yazi(k.kok, "", "kucuk", "tek-satir", "esnek");
+                k.kok.style.minHeight = 30;
+                k.yazi = U.Kalin(k.kok, "", "kucuk", "tek-satir");
+                k.arac = U.Yazi(k.kok, "", "minik", "soluk", "esnek");
+                k.arac.style.marginLeft = 6;
+                k.uyari = U.Yazi(k.kok, "", "hap", "uyari");
+                k.uyari.style.marginBottom = 0;
+                k.kar = U.Kalin(k.kok, "", "kucuk");
+                k.kar.style.marginRight = 8;
                 k.ata = U.Dugme(k.kok, Dil.L("Ata"), () => { OrderManager.I.Assign(s.o, k.c, true); ui.UiSekmeyiYenile(); }, "kucuk-dg");
+                ui.Ipucu(k.kok, () => KuryeIpucu(s.o, k.c));
                 return k;
+            }
+
+            static string KuryeIpucu(Order o, Courier c)
+            {
+                var eco = EconomyManager.I;
+                if (o == null || c == null || eco == null) return "";
+                int pay = eco.CourierPay(c, o.distance);
+                int courierGets = pay + CampaignManager.I.BoostAmount(pay);
+                return Dil.F("{0} · kurye {1} · kâr +{2}{3}", c.ShortName, Ft(courierGets), Ft(eco.ProfitIf(o, c)),
+                             c.LikesOffer(o, courierGets) ? "" : Dil.L(" · beğenmeyebilir"));
             }
 
             void KuryeSecimYenile(Satir s, KuryeSecim k)
@@ -263,14 +304,17 @@ namespace KuryeTycoon
                 int p = eco.ProfitIf(o, c);
                 int pay = eco.CourierPay(c, o.distance);
                 int courierGets = pay + CampaignManager.I.BoostAmount(pay);
-                string mood = c.LikesOffer(o, courierGets) ? "" : Dil.L(" · beğenmeyebilir");
-                string txt = rejected ? Dil.F("{0} · reddetti", c.ShortName)
-                           : p >= need ? Dil.F("{0} · kurye {1} · kâr +{2}{3}", c.ShortName, Ft(courierGets), Ft(p), mood)
-                           : p >= 0 ? Dil.F("{0} · kâr az ({1})", c.ShortName, Ft(p))
-                           : Dil.F("{0} · zarar {1}", c.ShortName, Ft(p));
-                U.Metin(k.yazi, txt);
-                U.Renk(k.yazi, p >= need && !rejected ? U.YaziRengi : U.Soluk);
-                k.ata.SetEnabled(p >= need && !rejected);
+                bool begenmez = !c.LikesOffer(o, courierGets);
+                bool olur = p >= need && !rejected;
+                U.Metin(k.yazi, c.ShortName);
+                U.Metin(k.arac, GameData.Vehicle(c.vehicle).name);
+                U.Goster(k.uyari, rejected || (olur && begenmez));
+                if (rejected) U.Metin(k.uyari, Dil.L("reddetti"));
+                else if (olur && begenmez) U.Metin(k.uyari, Dil.L("beğenmeyebilir"));
+                U.Metin(k.kar, p >= 0 ? $"+{Ft(p)}" : $"−{Ft(-p)}");
+                U.Renk(k.kar, olur ? U.Iyi : p >= 0 ? U.Soluk : U.Kotu);
+                U.Renk(k.yazi, olur ? U.YaziRengi : U.Soluk);
+                k.ata.SetEnabled(olur);
             }
 
             static bool Uygun(Order o, Courier c) =>
@@ -322,21 +366,20 @@ namespace KuryeTycoon
                 U.Sinif(s.satir, "acik", ac);
                 U.Goster(s.ayrinti, ac);
                 if (!ac) return;
-                U.Metin(s.adres, $"{o.customerName} — {o.AddressText}");
-                U.Metin(s.bina, o.BuildingText);
-                U.Metin(s.urunler, Dil.F("Sipariş ({0} ürün): {1}", o.ItemCount, o.ItemsText));
+                U.Metin(s.musteri, o.customerName);
+                U.Metin(s.adres, o.AddressText);
                 U.Goster(s.notu, !string.IsNullOrEmpty(o.customerNote));
-                U.Metin(s.notu, Dil.F("Not: \"{0}\"", o.customerNote));
+                U.Metin(s.notu, $"“{o.customerNote}”");
+                U.Metin(s.bina, o.BuildingText);
+                U.Metin(s.urunler, Dil.F("{0} ürün", o.ItemCount));
                 U.Goster(s.nakit, o.cashPay);
-                if (o.cashPay) U.Metin(s.nakit, Dil.F("Nakit: müşteri {0} verecek, tutar {1}, para üstü {2}.", Ft(o.cashGiven), Ft(o.CashAmount), Ft(o.CashChange)));
+                if (o.cashPay) U.Metin(s.nakit, Dil.F("nakit · para üstü {0}", Ft(o.CashChange)));
                 bool red = o.priceDeclines > 0 || o.shopQueue;
                 U.Goster(s.reddedenler, red);
-                if (red) U.Metin(s.reddedenler, o.shopQueue ? Dil.L("Önceki kurye dükkandaki sıra yüzünden bıraktı.")
-                                                           : Dil.L("Kuryeler kazancı beğenmedi: bonus çarpanı ya da boost kabul edilmesini kolaylaştırır."));
-                U.Metin(s.ucret, Dil.F("Sepet {0} · komisyon {1} + teslimat ücreti {2} = gelir {3}\n", Ft(o.basket), Ft(o.commissionIncome), Ft(o.deliveryFee), Ft(o.CompanyIncome)) +
-                                 Dil.F("Teslimat ücreti: taban {0} + {1} × {2} = {3}", Ft(o.feeBase), GameData.KmText(o.distance), Ft(eco.feePerKm), Ft(o.feeKm)) +
-                                 (o.feeWeather > 0 ? Dil.F(" + kötü hava {0}", Ft(o.feeWeather)) : "") +
-                                 (o.feeExtra > 0 ? Dil.F(" + ek {0} (kurye ücretini karşılamak için)", Ft(o.feeExtra)) : ""));
+                if (red) U.Metin(s.reddedenler, o.shopQueue ? Dil.L("dükkanda sıra") : Dil.L("kazancı beğenmediler"));
+                U.Metin(s.sepet, Dil.F("sepet {0}", Ft(o.basket)));
+                U.Metin(s.komisyon, Dil.F("komisyon {0}", Ft(o.commissionIncome)));
+                U.Metin(s.teslimUcret, Dil.F("teslimat {0}", Ft(o.deliveryFee)));
                 var uygunlar = new List<Courier>();
                 foreach (var c in CourierManager.I.Couriers) if (Uygun(o, c)) uygunlar.Add(c);
                 uygunlar.Sort((a, b) => eco.ProfitIf(o, b).CompareTo(eco.ProfitIf(o, a)));

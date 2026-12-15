@@ -6966,3 +6966,13 @@ Rütbe	Ранг
 Seviye	Уровень
 Ayrıcalıkları görmek için satırın üstüne gel.	Наведите на строку, чтобы увидеть привилегии.
 Efsane koleksiyonu ({0}/{1})	Коллекция легенд ({0}/{1})
+{0} ürün	{0} поз.
+nakit · para üstü {0}	наличные · сдача {0}
+dükkanda sıra	очередь в магазине
+kazancı beğenmediler	отказались от оплаты
+sepet {0}	корзина {0}
+komisyon {0}	комиссия {0}
+teslimat {0}	доставка {0}
+reddetti	отказался
+beğenmeyebilir	может отказаться
+Kaydırma hızı	Скорость прокрутки

@@ -84,6 +84,8 @@ namespace KuryeTycoon
                 if (HudV2) y.Onay(Dil.L("Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)"), UstCubukDuzen, v => UstCubukDuzen = v);   // u273
                 y.Kucuk(Dil.L("Arayüz boyutu"));
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
+                y.Kaydirici(Dil.L("Kaydırma hızı"), YumusakKaydirma.HizCarpani, 0.5f, 2f, $"×{YumusakKaydirma.HizCarpani:0.0}",
+                            v => YumusakKaydirma.HizCarpani = Mathf.Round(v * 10f) / 10f);   // u280
                 y.Onay(Dil.L("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)"), PushMapSetting, v => PushMapSetting = v);
                 y.Onay(Dil.L("Haritada teslimat kârını göster (uçan \"+0,88 €\" yazıları)"), ShowPopsSetting, v => ShowPopsSetting = v);
                 SesAyarlari(y, true);

@@ -6966,3 +6966,13 @@ Rütbe	Ranga
 Seviye	Poziom
 Ayrıcalıkları görmek için satırın üstüne gel.	Najedź na wiersz, aby zobaczyć przywileje.
 Efsane koleksiyonu ({0}/{1})	Kolekcja legend ({0}/{1})
+{0} ürün	{0} produkty
+nakit · para üstü {0}	gotówka · reszta {0}
+dükkanda sıra	kolejka w sklepie
+kazancı beğenmediler	odrzucili stawkę
+sepet {0}	koszyk {0}
+komisyon {0}	prowizja {0}
+teslimat {0}	dostawa {0}
+reddetti	odmówił
+beğenmeyebilir	może odmówić
+Kaydırma hızı	Szybkość przewijania

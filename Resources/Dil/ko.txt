@@ -6966,3 +6966,13 @@ Rütbe	등급
 Seviye	레벨
 Ayrıcalıkları görmek için satırın üstüne gel.	행에 마우스를 올리면 특전이 보입니다.
 Efsane koleksiyonu ({0}/{1})	전설 컬렉션 ({0}/{1})
+{0} ürün	{0}개 품목
+nakit · para üstü {0}	현금 · 거스름돈 {0}
+dükkanda sıra	가게 대기줄
+kazancı beğenmediler	보수를 거절함
+sepet {0}	장바구니 {0}
+komisyon {0}	수수료 {0}
+teslimat {0}	배달비 {0}
+reddetti	거절함
+beğenmeyebilir	거절할 수도
+Kaydırma hızı	스크롤 속도

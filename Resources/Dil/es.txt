@@ -6966,3 +6966,13 @@ Rütbe	Rango
 Seviye	Nivel
 Ayrıcalıkları görmek için satırın üstüne gel.	Pasa el ratón por una fila para ver sus ventajas.
 Efsane koleksiyonu ({0}/{1})	Colección de leyendas ({0}/{1})
+{0} ürün	{0} productos
+nakit · para üstü {0}	efectivo · cambio {0}
+dükkanda sıra	cola en la tienda
+kazancı beğenmediler	rechazaron el pago
+sepet {0}	cesta {0}
+komisyon {0}	comisión {0}
+teslimat {0}	entrega {0}
+reddetti	rechazó
+beğenmeyebilir	puede rechazar
+Kaydırma hızı	Velocidad de desplazamiento

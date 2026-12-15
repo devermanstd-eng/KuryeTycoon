@@ -6966,3 +6966,13 @@ Rütbe	Rang
 Seviye	Stufe
 Ayrıcalıkları görmek için satırın üstüne gel.	Für Vorteile mit der Maus über die Zeile fahren.
 Efsane koleksiyonu ({0}/{1})	Legendensammlung ({0}/{1})
+{0} ürün	{0} Artikel
+nakit · para üstü {0}	bar · Wechselgeld {0}
+dükkanda sıra	Schlange im Laden
+kazancı beğenmediler	Verdienst abgelehnt
+sepet {0}	Warenkorb {0}
+komisyon {0}	Provision {0}
+teslimat {0}	Lieferung {0}
+reddetti	abgelehnt
+beğenmeyebilir	lehnt evtl. ab
+Kaydırma hızı	Scrollgeschwindigkeit

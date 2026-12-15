@@ -6966,3 +6966,13 @@ Rütbe	Patente
 Seviye	Nível
 Ayrıcalıkları görmek için satırın üstüne gel.	Passe o mouse numa linha para ver as vantagens.
 Efsane koleksiyonu ({0}/{1})	Coleção de lendas ({0}/{1})
+{0} ürün	{0} itens
+nakit · para üstü {0}	dinheiro · troco {0}
+dükkanda sıra	fila na loja
+kazancı beğenmediler	recusaram o valor
+sepet {0}	cesta {0}
+komisyon {0}	comissão {0}
+teslimat {0}	entrega {0}
+reddetti	recusou
+beğenmeyebilir	pode recusar
+Kaydırma hızı	Velocidade de rolagem
