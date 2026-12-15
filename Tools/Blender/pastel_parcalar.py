@@ -9259,26 +9259,26 @@ TURLER = [
     _tur("pizza", "Pizzacı: Pizza Hat", "Dükkân", onek="Dukkan_pizza_hat", tabela="PIZZA HAT", simge="simge_pizza", vurgu="#b5303a", aks=("masa",), **_D),
     _tur("doner", "Dönerci: Kebab King", "Dükkân", onek="Dukkan_doner_kral", tabela="KEBAB KING", simge="simge_et", vurgu="#c46a2b", aks=("menu_panosu",), **_D),
     _tur("gyros", "Gyros: Non-Stop Gyros", "Dükkân", onek="Dukkan_nonstop_gyros", tabela="NON-STOP GYROS", simge="simge_et", vurgu="#3f5f8a", aks=("masa",), **_D),
-    _tur("sushi", "Sushi: Sushi Samurai", "Dükkân", onek="Dukkan_sushi_samurai", tabela="SUSHI SAMURAI", simge="simge_balik", vurgu="#3a3d42", aks=("saksi",), **_Y),
+    _tur("sushi", "Sushi: Itsoo", "Dükkân", onek="Dukkan_sushi_samurai", tabela="ITSOO", simge="simge_balik", vurgu="#3a3d42", aks=("saksi",), **_Y),
     _tur("kafe", "Kafe: Starbocks", "Dükkân", onek="Dukkan_starbocks", tabela="STARBOCKS", simge="simge_fincan", vurgu="#2f6b57", aks=("masa", "masa", "menu_panosu"), **_Y),
     _tur("balik", "Fish & chips: Fish & Ships", "Dükkân", onek="Dukkan_fish_ships", tabela="FISH & SHIPS", simge="simge_balik", vurgu="#3f6f9a", aks=("fici", "menu_panosu"), **_D),
-    _tur("bufe", "Büfe: Station Snack Bar", "Dükkân", onek="Dukkan_otogar_bufe", tabela="SNACK BAR", simge="simge_fincan", vurgu="#d9a441", aks=("cop_kutusu",), **_D),
-    _tur("bistro", "Bistro: Villa Gourmet", "Dükkân", onek="Dukkan_villa_gourmet", tabela="VILLA GOURMET", simge="simge_bardak", vurgu="#6b4a7a", aks=("masa", "saksi"), **_D),
+    _tur("bufe", "Büfe: Greggles", "Dükkân", onek="Dukkan_otogar_bufe", tabela="GREGGLES", simge="simge_fincan", vurgu="#d9a441", aks=("cop_kutusu",), **_D),
+    _tur("bistro", "Bistro: Pret a Munch", "Dükkân", onek="Dukkan_villa_gourmet", tabela="PRET A MUNCH", simge="simge_bardak", vurgu="#6b4a7a", aks=("masa", "saksi"), **_D),
     _tur("pub", "Pub", "Dükkân", tabela="THE OLD PUB", simge="simge_bardak", vurgu="#2f4f40", aks=("fici", "masa"), on="pub_cephe", kapi="pub_kapi"),
     _tur("firin", "Fırın / pastane", "Dükkân", tabela="BAKERY", simge="simge_ekmek", vurgu="#c98a4a", aks=("kasalar",), **_D),
     _tur("kasap", "Kasap / şarküteri", "Dükkân", tabela="BUTCHER", simge="simge_et", vurgu="#a8342f", **_D),
     _tur("cicekci", "Çiçekçi", "Dükkân", tabela="FLOWERS", simge="simge_cicek", vurgu="#8a5a78", aks=("cicek_kovalari", "saksi"), **_D),
     _tur("kitapci", "Kitapçı", "Dükkân", tabela="BOOKS", simge="simge_kitap", vurgu="#3f5f8a", aks=("bank",), **_D),
     _tur("eczane", "Eczane", "Dükkân", onek="Dukkan_eczane", tabela="PHARMACY", simge="simge_hac", vurgu="#3f8a5a", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin"),
-    _tur("bakkal24", "Köşe bakkal: 24/7 Corner Store", "Dükkân", onek="Dukkan_abc_nonstop", tabela="24/7 CORNER STORE", simge="simge_sepet", vurgu="#3f7d74", aks=("kasalar",), **_D),
-    _tur("minimart", "Bakkal: Mini Mart", "Dükkân", onek="Dukkan_mini_abc", tabela="MINI MART", simge="simge_sepet", vurgu="#d9822b", aks=("kasalar",), **_D),
+    _tur("bakkal24", "Köşe bakkal: 7-Twelve", "Dükkân", onek="Dukkan_abc_nonstop", tabela="7-TWELVE", simge="simge_sepet", vurgu="#3f7d74", aks=("kasalar",), **_D),
+    _tur("minimart", "Bakkal: Co-Hop", "Dükkân", onek="Dukkan_mini_abc", tabela="CO-HOP", simge="simge_sepet", vurgu="#d9822b", aks=("kasalar",), **_D),
     _tur("bakkal", "Köşe bakkalı: Corner Shop", "Dükkân", onek="Dukkan_bakkal", tabela="CORNER SHOP", simge="simge_sepet", vurgu="#c8553f", aks=("kasalar", "cicek_kovalari"), **_D),
-    _tur("gece_market", "Bakkal: Day & Night Market", "Dükkân", onek="Dukkan_ejjel_nappali", tabela="DAY & NIGHT", simge="simge_sepet", vurgu="#2c3d70", aks=("kasalar",), **_D),
-    _tur("liman24", "Bakkal: Harbour 24", "Dükkân", onek="Dukkan_kikoto_nonstop", tabela="HARBOUR 24", simge="simge_balik", vurgu="#3f6f9a", aks=("kasalar", "fici"), **_D),
-    _tur("koy_bakkal", "Köy bakkalı: Village Store", "Dükkân", onek="Dukkan_falu_abc", tabela="VILLAGE STORE", simge="simge_sepet", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
+    _tur("gece_market", "Bakkal: Sainsbeary's Local", "Dükkân", onek="Dukkan_ejjel_nappali", tabela="SAINSBEARY'S", simge="simge_sepet", vurgu="#2c3d70", aks=("kasalar",), **_D),
+    _tur("liman24", "Bakkal: Morrisun Daily", "Dükkân", onek="Dukkan_kikoto_nonstop", tabela="MORRISUN DAILY", simge="simge_balik", vurgu="#3f6f9a", aks=("kasalar", "fici"), **_D),
+    _tur("koy_bakkal", "Köy bakkalı: Neesa Local", "Dükkân", onek="Dukkan_falu_abc", tabela="NEESA LOCAL", simge="simge_sepet", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
     _tur("market", "Market: Sparx Express", "Market", onek="Market_szpar_express", tabela="SPARX EXPRESS", simge="simge_sepet", vurgu="#2f8a4a", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "kasalar"), mimari=("modern", "#e8ebee", "")),
     _tur("supermarket", "Süpermarket: InterSparx", "Market", onek="Market_interszpar", tabela="INTERSPARX", simge="simge_sepet", vurgu="#c8342f", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "", "araba_yeri"), mimari=("modern", "#dfe4e8", "")),
-    _tur("market24", "Market: Market 24", "Market", onek="Market_market_24", tabela="MARKET 24", simge="simge_sepet", vurgu="#3f6fd0", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", "")),
+    _tur("market24", "Market: Tescoff Express", "Market", onek="Market_market_24", tabela="TESCOFF EXPRESS", simge="simge_sepet", vurgu="#3f6fd0", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", "")),
     _tur("bio", "Market: BioSparx", "Market", onek="Dukkan_bioszpar", tabela="BIOSPARX", simge="simge_cicek", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
     _tur("belediye", "Belediye", "Kamu", onek="Kamu", tabela="TOWN HALL", on="sutunlu", kapi="kapi_sutunlu", cephe="saat_cephe", tepe="alinlik_tas", vurgu="#2c3d70", mimari=("portland", "#ece5d3", "#6f7781")),
     _tur("hastane", "Hastane", "Kamu", onek="Kamu", tabela="HOSPITAL", simge="simge_hac", kapi="kapi_otomatik", cephe="hac_cephe", vurgu="#c8342f", mimari=("modern", "#f0f1f3", "")),
@@ -10352,11 +10352,11 @@ def ornekler():
     o.append(_o("corner_shop", "bakkal", _blok(1, 3, 0, 2, 2, VICTORIAN, 12, 6, CT_KIRMA), _th(3, 1, 70), 0, "CORNER SHOP", bolge="karma",
                 susler=[_sus("kasalar", -3.6, -5.4), _sus("cicek_kovalari", 3.8, -5.5), _sus("posta_kutusu", 5.8, -6.0)]))
     o.append(_o("corner_shop_2", "bakkal", _blok(0, 2, 0, 2, 3, GEORGIAN, 10, 6, P) + _blok(3, 3, 0, 1, 2, GEORGIAN, 10, 6, P), _th(3, 2, 71), 6, "CORNER SHOP", bolge="eski"))
-    o.append(_o("day_night", "gece_market", _blok(1, 3, 0, 2, 3, APARTMAN, 8, 7, CT_PARAPET), _th(3, 1, 72), 8, "DAY & NIGHT", bolge="karma"))
-    o.append(_o("harbour_24", "liman24", _blok(1, 3, 0, 2, 2, MEWS, 4, 6, P), _th(3, 0, 73), 2, "HARBOUR 24", bolge="karma",
+    o.append(_o("day_night", "gece_market", _blok(1, 3, 0, 2, 3, APARTMAN, 8, 7, CT_PARAPET), _th(3, 1, 72), 8, "SAINSBEARY'S", bolge="karma"))
+    o.append(_o("harbour_24", "liman24", _blok(1, 3, 0, 2, 2, MEWS, 4, 6, P), _th(3, 0, 73), 2, "MORRISUN DAILY", bolge="karma",
                 susler=[_sus("fici", -3.4, -5.6), _sus("kasalar", 3.6, -5.6)]))
     o.append(_o("village_store", "koy_bakkal", _blok(1, 3, 1, 2, 1, FACHWERK, 3, 0, CT_BESIK) + _blok(1, 3, 1, 2, 1, FACHWERK, 3, 0, CT_BESIK, k0=1), _th(3, 1, 74), 5,
-                "VILLAGE STORE", bolge="ev", susler=[_sus("arsa_cim", hx, hy) for hx in (-5.6, -2.8, 0, 2.8, 5.6) for hy in (-5.6, 2.8, 5.6)]
+                "NEESA LOCAL", bolge="ev", susler=[_sus("arsa_cim", hx, hy) for hx in (-5.6, -2.8, 0, 2.8, 5.6) for hy in (-5.6, 2.8, 5.6)]
                 + [_sus("kasalar", -3.0, -5.0), _sus("saman_balyasi", 5.4, 4.6), _sus("agac_meyve_1", -5.2, 4.4)]))
     o += _ornekler_u100()
     o += _ornekler_u106()

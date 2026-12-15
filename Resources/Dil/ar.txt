@@ -4546,23 +4546,23 @@ saç	saç
 çanta	çanta
 poşet	poşet
 McDanold's	McDanold's
-Market 24	Market 24
+Tescoff Express	Tescoff Express
 Kebab King	Kebab King
 Starbocks	Starbocks
-Sushi Samurai	Sushi Samurai
+Itsoo	Itsoo
 Fish & Ships	Fish & Ships
-Station Snack Bar	Station Snack Bar
-Villa Gourmet	Villa Gourmet
+Greggles	Greggles
+Pret a Munch	Pret a Munch
 Non-Stop Gyros	Non-Stop Gyros
-24/7 Corner Store	24/7 Corner Store
+7-Twelve	7-Twelve
 Corner Shop	Corner Shop
-Day & Night Market	Day & Night Market
-Mini Mart	Mini Mart
-Harbour 24	Harbour 24
-Village Store	Village Store
-Central Pharmacy	Central Pharmacy
-High Street Pharmacy	High Street Pharmacy
-Harbour Night Pharmacy	Harbour Night Pharmacy
+Sainsbeary's Local	Sainsbeary's Local
+Co-Hop	Co-Hop
+Morrisun Daily	Morrisun Daily
+Neesa Local	Neesa Local
+Hoots Pharmacy	Hoots Pharmacy
+Supadrug	Supadrug
+Floyds Pharmacy	Floyds Pharmacy
 paket ayarı	paket ayarı
 paket binaları	paket binaları
 paket ağaçları	paket ağaçları

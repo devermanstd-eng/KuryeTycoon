@@ -7,7 +7,7 @@ namespace KuryeTycoon
     /// Dükkanların açılış ve kapanış saatleri (gerçek hayattaki gibi). Kapalı dükkana sipariş gelmez;
     /// kapanıştan 15 dakika önce yeni sipariş alınmaz (mutfak / kasa kapanıyor). Verilmiş siparişler yine teslim edilir.
     /// Saatler: hafta içi (Pzt–Cum) ve hafta sonu (Cmt–Paz). Gece yarısını geçen kapanış 24'ten büyük yazılır (02:00 = 26).
-    /// 24 saat açık: Burger Queen, McDanold's, Non-Stop Gyros ve bakkallar (Market 24, bakkallar).
+    /// 24 saat açık: Burger Queen, McDanold's, Non-Stop Gyros ve bakkallar (Tescoff Express, bakkallar).
     /// </summary>
     public static class ShopHours
     {
@@ -30,10 +30,10 @@ namespace KuryeTycoon
             { "Starbocks",      H(7, 21, 8, 20) },   // dil:yok
             { "Pizza Hat",      H(11, 23, 11, 24) },   // dil:yok
             { "KFG",            H(10, 23, 10, 25) },     // hafta sonu 01:00'e kadar   // dil:yok
-            { "Sushi Samurai",  H(11, 22, 12, 22) },   // dil:yok
+            { "Itsoo",  H(11, 22, 12, 22) },   // dil:yok
             { "Fish & Ships",   H(11, 22, 11, 22) },   // dil:yok
-            { "Station Snack Bar",    H(5, 23, 6, 23) },   // dil:yok
-            { "Villa Gourmet",  H(12, 23, 12, 24) },   // dil:yok
+            { "Greggles",    H(5, 23, 6, 23) },   // dil:yok
+            { "Pret a Munch",  H(12, 23, 12, 24) },   // dil:yok
             // Market
             { "Sparx Express",  H(6, 21, 7, 19) },   // dil:yok
             { "InterSparx",     H(7, 21, 7, 20) },   // dil:yok
@@ -41,17 +41,17 @@ namespace KuryeTycoon
             { DarkStore.StoreName, H(7, 24, 8, 24) },     // kendi marketin (dark store)
             { KargoAnlasmasi.DepoAdi, H(8, 19, 8, 14) },  // kargo deposu (pazar kapalı ama tablo hafta sonunu tek tutuyor)
             // Bakkal: 24 saat
-            { "Market 24",      Nonstop },   // dil:yok
-            { "24/7 Corner Store",   Nonstop },   // dil:yok
+            { "Tescoff Express",      Nonstop },   // dil:yok
+            { "7-Twelve",   Nonstop },   // dil:yok
             { "Corner Shop",  Nonstop },   // dil:yok
-            { "Day & Night Market",  Nonstop },   // dil:yok
-            { "Mini Mart",       Nonstop },   // dil:yok
-            { "Harbour 24", Nonstop },   // dil:yok
-            { "Village Store",       Nonstop },   // dil:yok
+            { "Sainsbeary's Local",  Nonstop },   // dil:yok
+            { "Co-Hop",       Nonstop },   // dil:yok
+            { "Morrisun Daily", Nonstop },   // dil:yok
+            { "Neesa Local",       Nonstop },   // dil:yok
             // Eczane (patika): hafta içi 8–20, cumartesi 8–14; nöbetçi eczane 24 saat
-            { "Central Pharmacy", H(8, 20, 8, 14) },   // dil:yok
-            { "High Street Pharmacy",    H(8, 20, 8, 14) },   // dil:yok
-            { "Harbour Night Pharmacy", Nonstop },   // dil:yok
+            { "Hoots Pharmacy", H(8, 20, 8, 14) },   // dil:yok
+            { "Supadrug",    H(8, 20, 8, 14) },   // dil:yok
+            { "Floyds Pharmacy", Nonstop },   // dil:yok
         };
 
         /// <summary>Yeni bir dükkanın saatleri (ör. sanal mutfak markaları).</summary>

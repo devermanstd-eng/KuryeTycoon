@@ -504,24 +504,24 @@ namespace KuryeTycoon
                 { "Kebab King", Parse(DonerKral) },
                 { "Starbocks", Parse(Starbocks) },
                 { "Sparx Express", Parse(SparxExpress) },
-                { "Market 24", Parse(Concat(SparxExpress, Market24Extras), 1.12f) },     // gece açık market: biraz pahalı
+                { "Tescoff Express", Parse(Concat(SparxExpress, Market24Extras), 1.12f) },     // gece açık market: biraz pahalı
                 { "McDanold's", Parse(McDanolds) },
                 { "Pizza Hat", Parse(PizzaRows()) },
                 { "InterSparx", Parse(Concat(SparxExpress, InterSparxExtras), 0.93f) },  // hipermarket: biraz ucuz, toplu ürün
                 { "KFG", Parse(KFG) },
-                { "Sushi Samurai", Parse(SushiSamurai) },
+                { "Itsoo", Parse(SushiSamurai) },
                 { "Fish & Ships", Parse(FishAndShips) },
-                { "Station Snack Bar", Parse(OtogarBufe) },
-                { "Villa Gourmet", Parse(VillaGourmet) },
+                { "Greggles", Parse(OtogarBufe) },
+                { "Pret a Munch", Parse(VillaGourmet) },
                 { "BioSparx", Parse(BioSparx) },
             };
             // 24 saat açık yerler: gece fiyatı biraz yüksek
             Register("Non-Stop Gyros", "Kebab King", 1.08f);
-            menus["Central Pharmacy"] = Parse(Patika);
-            Register("High Street Pharmacy", "Central Pharmacy", 1.03f);
-            Register("Harbour Night Pharmacy", "Central Pharmacy", 1.08f);   // nöbetçi eczane: gece de açık
-            foreach (var b in new[] { "24/7 Corner Store", "Corner Shop", "Day & Night Market", "Mini Mart", "Harbour 24", "Village Store" })
-                Register(b, "Market 24", 1.02f);
+            menus["Hoots Pharmacy"] = Parse(Patika);
+            Register("Supadrug", "Hoots Pharmacy", 1.03f);
+            Register("Floyds Pharmacy", "Hoots Pharmacy", 1.08f);   // nöbetçi eczane: gece de açık
+            foreach (var b in new[] { "7-Twelve", "Corner Shop", "Sainsbeary's Local", "Co-Hop", "Morrisun Daily", "Neesa Local" })
+                Register(b, "Tescoff Express", 1.02f);
         }
 
         /// <summary>Yeni bir dükkana (ör. kendi marketin) başka bir dükkanın ürün listesini fiyat çarpanıyla verir.</summary>

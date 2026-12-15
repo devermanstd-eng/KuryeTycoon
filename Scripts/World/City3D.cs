@@ -65,16 +65,16 @@ namespace KuryeTycoon
         static readonly Dictionary<string, string> ShopModel = new Dictionary<string, string>
         {
             { "Burger Queen", "FastFood_burger_queen" }, { "McDanold's", "FastFood_mcdanolds" },   // dil:yok
-            { "Sparx Express", "Market_szpar_express" }, { "Market 24", "Market_market_24" }, { "InterSparx", "Market_interszpar" },   // dil:yok
+            { "Sparx Express", "Market_szpar_express" }, { "Tescoff Express", "Market_market_24" }, { "InterSparx", "Market_interszpar" },   // dil:yok
             // Altı dükkanlı binalar (Blender: MODEL = "dukkan")
             { "Kebab King", "Dukkan_doner_kral" }, { "Starbocks", "Dukkan_starbocks" }, { "Pizza Hat", "Dukkan_pizza_hat" },   // dil:yok
-            { "KFG", "Dukkan_kfg" }, { "Sushi Samurai", "Dukkan_sushi_samurai" }, { "Fish & Ships", "Dukkan_fish_ships" },   // dil:yok
-            { "Station Snack Bar", "Dukkan_otogar_bufe" }, { "Villa Gourmet", "Dukkan_villa_gourmet" }, { "Non-Stop Gyros", "Dukkan_nonstop_gyros" },   // dil:yok
-            { "BioSparx", "Dukkan_bioszpar" }, { "24/7 Corner Store", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },   // dil:yok
-            { "Day & Night Market", "Dukkan_ejjel_nappali" }, { "Mini Mart", "Dukkan_mini_abc" }, { "Harbour 24", "Dukkan_kikoto_nonstop" },   // dil:yok
-            { "Village Store", "Dukkan_falu_abc" },   // dil:yok
+            { "KFG", "Dukkan_kfg" }, { "Itsoo", "Dukkan_sushi_samurai" }, { "Fish & Ships", "Dukkan_fish_ships" },   // dil:yok
+            { "Greggles", "Dukkan_otogar_bufe" }, { "Pret a Munch", "Dukkan_villa_gourmet" }, { "Non-Stop Gyros", "Dukkan_nonstop_gyros" },   // dil:yok
+            { "BioSparx", "Dukkan_bioszpar" }, { "7-Twelve", "Dukkan_abc_nonstop" }, { "Corner Shop", BakkalOnek },   // dil:yok
+            { "Sainsbeary's Local", "Dukkan_ejjel_nappali" }, { "Co-Hop", "Dukkan_mini_abc" }, { "Morrisun Daily", "Dukkan_kikoto_nonstop" },   // dil:yok
+            { "Neesa Local", "Dukkan_falu_abc" },   // dil:yok
             // Eczaneler: yalnız Bina Atölyesi'nde binası var (Dukkan_eczane_atolye_*); yoksa eskisi gibi paket binası
-            { "Central Pharmacy", "Dukkan_eczane" }, { "High Street Pharmacy", "Dukkan_eczane" }, { "Harbour Night Pharmacy", "Dukkan_eczane" },   // dil:yok
+            { "Hoots Pharmacy", "Dukkan_eczane" }, { "Supadrug", "Dukkan_eczane" }, { "Floyds Pharmacy", "Dukkan_eczane" },   // dil:yok
         };
         /// <summary>
         /// Mahalle bakkalı (Blender: Tools/Blender/bakkal.py → Dukkan_bakkal_1): içi modelli, çatısı kalkan (CatiKaldir) yeni
