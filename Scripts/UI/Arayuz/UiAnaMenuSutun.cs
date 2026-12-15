@@ -42,6 +42,7 @@ namespace KuryeTycoon
         /// </summary>
         Label AgMenuKur(Texture2D logoDoku)
         {
+            agToonSimgeler = amMenu != null && amMenu.ClassListContains("am-toon");   // dil:yok
             agSira.Clear();
             agIsler.Clear();
             agGirisler.Clear();
@@ -169,7 +170,7 @@ namespace KuryeTycoon
             var b = AgDugme(ust, tik, ek);
             b.AddToClassList("ag-satir");
             U.Gecirgen(b, "ag-satir-cizgi");
-            U.Simge(b, simge, Color.white, 0f, "ag-satir-simge");
+            AgToonSimge(U.Simge(b, simge, Color.white, 0f, "ag-satir-simge"), simge);
             U.Kalin(b, ad, "ag-satir-ad");
             U.Gecirgen(b, "ag-esnek");
             detay = U.Yazi(b, "", "ag-satir-detay");
@@ -201,8 +202,28 @@ namespace KuryeTycoon
         static Label AgSonBilgi(VisualElement ust, Icons.Kind simge)
         {
             var s = U.Gecirgen(ust, "ag-son-bilgi");
-            U.Simge(s, simge, Color.white, 0f, "ag-son-simge");
+            AgToonSimge(U.Simge(s, simge, Color.white, 0f, "ag-son-simge"), simge);
             return U.Yazi(s, "", "ag-son-yazi");
+        }
+
+        /// <summary>u259: toon garajda menünün simgeleri logodaki gibi oyuncak görünümlü renkli resimler
+        /// (Resources/UI/AnaMenuToon/Simgeler/&lt;ad&gt;.png; Tools/menu_simgeleri.py çizer). Resmi yoksa eski simge kalır.</summary>
+        static bool agToonSimgeler;
+        static readonly Dictionary<Icons.Kind, string> AgToonSimgeAd = new Dictionary<Icons.Kind, string>
+        {
+            { Icons.Kind.Save, "kayit" }, { Icons.Kind.Star, "yildiz" }, { Icons.Kind.Flag, "bayrak" },   // dil:yok
+            { Icons.Kind.Settings, "ayar" }, { Icons.Kind.Close, "cikis" }, { Icons.Kind.Calendar, "takvim" },   // dil:yok
+            { Icons.Kind.Coins, "para" },   // dil:yok
+        };
+
+        static void AgToonSimge(VisualElement e, Icons.Kind k)
+        {
+            if (!agToonSimgeler || e == null || !AgToonSimgeAd.TryGetValue(k, out var ad)) return;
+            var t = Resources.Load<Texture2D>("UI/AnaMenuToon/Simgeler/" + ad);   // dil:yok
+            if (t == null) return;
+            e.style.backgroundImage = new StyleBackground(t);
+            e.style.unityBackgroundImageTintColor = Color.white;
+            e.AddToClassList("ag-toon-simge");
         }
 
         void AgSiraEkle(Button b, System.Action tik)

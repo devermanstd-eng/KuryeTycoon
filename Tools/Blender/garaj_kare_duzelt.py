@@ -43,7 +43,11 @@ RENK_KENAR = {"mont": 8}
 # toplamsaldir (ekranin parlakligi her saatte ayni), oransal degil: sonuk halde yamanin rengi = yama - (sahne - sonuk kare).
 # Oranla (yama / sahne) carpilinca koyu saatlerde ekranin isigi duvarda kaliyordu (u258: aksam / gecede kapali dizustunun
 # arkasinda isikli dikdortgen).
-ISIK_EK = {"dizustu"}   # lamba: havuzu genis, satirdan doldurma orada masayi lekeliyor; eski yol
+ISIK_EK = {"dizustu"}
+EKRAN_PAY = 40   # piksel (1920 genislikte): kapali dizustunun cevresinde oranin parlakligi uzaktaki sahneyle sinirlanir
+LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
+# Karede isigi degisen pikselin rengi sahne x yumusak oran (u259: toon yari ton noktalari lekesi): _oran_yumusat
+ORAN_YUMUSAT = set()   # u259 denendi: lamba sonukken masa yeniden aydinlaniyordu, dizustu kapaginda klavye cizgileri; kapali
 
 
 _OKU = None   # ana_menu_garaj.py kendi okuyucu / yazıcısını verir (Blender'da PIL yok)
@@ -227,6 +231,28 @@ def _renk_kenar(katmanlar, sil, S, r):
     return say
 
 
+def _oran_yumusat(F, Sr, m, r):
+    """u259: Karede yalniz isigi degisen (cismi ayni) piksellerde kare = sahne x yumusak oran. Toon cizimi her render'da
+    golgeyi ve isik havuzunu kendi yari ton noktalariyla basiyordu: sonuk lamba / kapali dizustu masada noktali, cevresinden
+    kopuk bir leke birakiyordu. Cismi degisen pikseller (acilan duvar, kapak) oldugu gibi kalir. F (h, w, 4) yerinde degisir."""
+    rgb = F[:, :, :3]
+    Fn = rgb / np.maximum(rgb.sum(2, keepdims=True), 1e-3)
+    Sn = Sr / np.maximum(Sr.sum(2, keepdims=True), 1e-3)
+    q = (rgb + 0.02) / (Sr + 0.02)
+    ql = q.mean(2)
+    ayni = m & (np.abs(Fn - Sn).sum(2) < 0.10) & (ql > 0.2) & (ql < 5.0)
+    # cismi degisenin hemen cevresi de haric (ekranin ince koyu cercevesi duvarla 'ayni' sanilir; acik ekran geri gelmesin)
+    ayni &= ~_genislet(m & ~ayni & (np.abs(rgb - Sr).max(2) > 0.03), max(2, r))
+    if not ayni.any():
+        return F
+    w = ayni.astype(np.float32)
+    wb = _gauss(w, r)
+    qb = _gauss(q * w[:, :, None], r) / np.maximum(wb, 1e-4)[:, :, None]
+    yeni = np.clip(Sr * qb + 0.02 * (qb - 1.0), 0.0, 1.0)
+    F[:, :, :3] = np.where(ayni[:, :, None], yeni, rgb)
+    return F
+
+
 def _satir_doldur(o, hedef, aday, n=6):
     """hedef piksellerin oranı aynı satırdaki en yakın sol ve sağ n aday pikselin oranının ortancasından (uzaklığa göre
     doğrusal). Duvar gibi yatay katmanlı arka planda (pano kenarı, duvarın boyalı alt yarısı) çizgiler kesintisiz sürer; ortanca
@@ -331,19 +357,40 @@ class _Sahne:
             else:
                 ayni_cisim = np.zeros(F.shape[:2], bool)
             if ek:
-                # isik toplamsal: sonuk haldeki varyant = yama - (sahne - kare); oran bundan (degismeyen pikselde fark 0)
+                # isik toplamsal: sonuk haldeki varyant = yama - (sahne - kare) (cismi ayni, yalniz isigi degisen piksel)
                 P = Sr3 * o
                 cikar = np.clip(Sr3 - F[:, :, :3], 0.0, None)
                 o_ek = np.clip(P - cikar, 0.0, 1.0) / np.maximum(F[:, :, :3], 1.0 / 255.0)
-                o = np.where((ayni_cisim | ~bolge)[:, :, None] & gec[:, :, None], np.minimum(o_ek, o), o)
+                o = np.where(gec[:, :, None], np.minimum(o_ek, o), o)
+                # yamada ekranin isigi tabanda gorunmeyen yerlere de vuruyor (tabanda zaten beyaz kagit, kapak): ekranin cevresinde
+                # oranin parlakligi, ekran isiginin ulasmadigi uzak sahne pikselinin oranindan (yumusak) en cok %10 fazla olur
+                pay = max(4, int(round(EKRAN_PAY * self.s)))
+                wx0, wy0 = max(0, x0 - 2 * pay), max(0, y0 - 2 * pay)
+                wx1, wy1 = min(self.W, x0 + w + 2 * pay), min(self.H, y0 + h + 2 * pay)
+                ow = self.O[v][wy0:wy1, wx0:wx1]
+                lw = (ow * LUM).sum(2)
+                yak = np.zeros((wy1 - wy0, wx1 - wx0), bool)
+                yak[y0 - wy0:y0 - wy0 + h, x0 - wx0:x0 - wx0 + w] = degisen
+                yak = _genislet(yak, pay)
+                gw = self.A[v][wy0:wy1, wx0:wx1] > 0.02
+                lf = _doldur(lw[:, :, None].repeat(3, 2), yak, gw)[:, :, 0]
+                tavan = 1.10 * lf[y0 - wy0:y0 - wy0 + h, x0 - wx0:x0 - wx0 + w]
+                # yumusak gecis: kapali dizustunun hemen cevresinde tam, payin sonunda hic (sinir cizgisi kalmasin)
+                agw = np.clip(_gauss(yak.astype(np.float32), max(2, pay // 3)) * 2.0 - 1.0, 0.0, 1.0)
+                agk = agw[y0 - wy0:y0 - wy0 + h, x0 - wx0:x0 - wx0 + w]
+                lo = (o * LUM).sum(2)
+                olc = np.where(lo > tavan, tavan / np.maximum(lo, 1e-4), 1.0)
+                olc = 1.0 - agk * (1.0 - olc)
+                o = o * olc[:, :, None]
+                # cismi degisen (kapak, ekran, acilan duvar) ve hemen cevresi (ekranin ince koyu cercevesi duvarla 'ayni cisim'
+                # sanilir): oran cevredeki duzeltilmis orandan yumusak, soldurulmus (u259)
+                geo = _genislet(degisen & ~ayni_cisim, max(2, int(round(3 * self.s))))
+                bolge = geo
             # isik karelerinde bolgenin hepsi iki yandan (ekranin koyu cercevesi duvarla 'ayni cisim' sanilip tabanin
             # parlakligini tasiyordu: kapali ekranin yerinde acik renkli bir cerceve kaliyordu)
             ic_b = bolge & gec & (np.ones_like(ayni_cisim) if ek else ~ayni_cisim)
             o2 = o.copy()
-            if ic_b.any() and ek:
-                # isik kendinden gelen kare: acilan yer (kapagin arkasindaki duvar) ayni satirin iki yanindan
-                o2 = _satir_doldur(o, ic_b, gec & ~bolge)
-            elif ic_b.any():
+            if ic_b.any():
                 o2[ic_b] = _benzer_doldur(o, F[:, :, :3], Sr3, ic_b, gec & ~bolge, self.s)
                 lum = (o2 * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
                 o2 = np.where(ic_b[:, :, None], lum + 0.5 * (o2 - lum), o2)
@@ -392,6 +439,8 @@ class _Sahne:
                 # alfa sıfırlanan yerde renk sahneye döner (sert kenarda dikiş olmasın)
                 F[:, :, :3] = np.where((w_eski > 0.004)[:, :, None], F[:, :, :3], Sr)
                 F[:, :, 3] = yeni
+                if k.get("kod") in ORAN_YUMUSAT:
+                    _oran_yumusat(F, Sr, yeni > 0.5, max(1, int(round(3 * self.s))))
                 _yaz(F, self.yol(ad))
                 for son in ("_ana", "_ikincil"):
                     yol = self.yol(ad + son)
@@ -485,6 +534,81 @@ class _Sahne:
             self.yerlesim_yaz()
         return say
 
+    def sonuk_kareler(self, kod="dizustu", lamba="lamba", hangi=None):
+        """u259: <kod> karelerinin lamba SONUKKEN hali (k_<kod>_<i>_s.png + _s_v_<v>.png). Kareler lamba yanikken cizildi; lamba
+        sonunce lambanin karesi dizustunun altinda kaldigi icin kapali dizustunun karesi masayi yeniden lambayla aydinlatiyordu.
+        Lamba toplamsal cikarilir: gorunen = (lamba yanik gorunen) - (lamba yanik - lamba sonuk gorunen), ayni isik varyantinda.
+        hangi: kare numaralari (None: son kare; anahtar esyada durulan kare odur). Arayuz lamba sonukse bunlari gosterir."""
+        kk = {k["kod"]: k for k in ((self.j.get("canliKare") or {}).get("kareler") or [])}
+        if kod not in kk or lamba not in kk:
+            return 0
+        k, kl = kk[kod], kk[lamba]
+        x0, y0 = int(round(k["kx0"] * self.W)), int(round(k["ky0"] * self.H))
+        lx0, ly0 = int(round(kl["kx0"] * self.W)), int(round(kl["ky0"] * self.H))
+        yl = self.yol("k_%s_%d" % (lamba, int(kl["kare"])))
+        if not os.path.exists(yl):
+            return 0
+        FL = _oku(yl)
+        lh, lw = FL.shape[:2]
+        say = 0
+        for i in (hangi or [int(k["kare"])]):
+            ad = "k_%s_%d" % (kod, i)
+            if not os.path.exists(self.yol(ad)):
+                continue
+            F = _oku(self.yol(ad))
+            h, w = F.shape[:2]
+            Sr = self.S[y0:y0 + h, x0:x0 + w]
+
+            def lamba_kes(A):
+                # tam sahne boyunda bir katmandan dizustunun dikdortgenine (lambanin karesi disinda saydam)
+                T = np.zeros((self.H, self.W, A.shape[2]), np.float32)
+                T[ly0:ly0 + lh, lx0:lx0 + lw] = A[:min(lh, self.H - ly0), :min(lw, self.W - lx0)]
+                return T[y0:y0 + h, x0:x0 + w]
+            L = lamba_kes(FL)
+            aL = L[:, :, 3:4]
+            on_taban = Sr
+            off_taban = Sr * (1 - aL) + L[:, :, :3] * aL
+            a7 = F[:, :, 3:4]
+            # cismi degisen yer (kapak, acilan duvar): lambanin farki acik dizustunun klavyesinde / ekraninda olculdu; oraya
+            # cevredeki (cismi ayni) farktan yumusak doldurulur (yoksa kapakta klavyenin cizgileri cikar)
+            Fn = F[:, :, :3] / np.maximum(F[:, :, :3].sum(2, keepdims=True), 1e-3)
+            Sn = Sr / np.maximum(Sr.sum(2, keepdims=True), 1e-3)
+            fark7 = np.abs(F[:, :, :3] - Sr).max(2) > 0.03
+            geo = _genislet(fark7 & (a7[:, :, 0] > 0.5), max(2, int(round(3 * self.s))))
+            bilinen = ~geo
+
+            def farki(on_, off_):
+                R = on_ - off_
+                return _doldur(R, geo, bilinen) if geo.any() and bilinen.any() else R
+            G = F.copy()
+            G[:, :, :3] = np.clip(F[:, :, :3] - farki(on_taban, off_taban), 0.0, 1.0)
+            _yaz(G, self.yol(ad + "_s"))
+            for v in self.O:
+                yv = self.yol("%s_v_%s" % (ad, v))
+                ylv = self.yol("k_%s_%d_v_%s" % (lamba, int(kl["kare"]), v))
+                if not os.path.exists(yv):
+                    continue
+                V = _oku(yv)
+                pa = self.A[v][y0:y0 + h, x0:x0 + w][:, :, None]
+                Pv = Sr * self.O[v][y0:y0 + h, x0:x0 + w]
+                on = Sr * (1 - pa) + Pv * pa                       # lamba yanik, dizustu acik gorunen
+                off = on * (1 - aL) + L[:, :, :3] * aL           # lamba sonuk (taban kare)
+                if os.path.exists(ylv):
+                    VL = lamba_kes(_oku(ylv))
+                    b = VL[:, :, 3:4]
+                    off = off * (1 - b) + VL[:, :, :3] * b
+                va = V[:, :, 3:4]
+                dz = (on * (1 - a7) + F[:, :, :3] * a7)
+                dz = dz * (1 - va) + V[:, :, :3] * va              # kapali dizustu gorunen (lamba yanik)
+                hedef = np.clip(dz - farki(on, off), 0.0, 1.0)
+                # V' renk: hedef = G(1 - va') + V' va'  (va' = V alfasi, karenin icinde)
+                vv = np.where(va > 0.02, (hedef - G[:, :, :3] * (1 - va)) / np.maximum(va, 0.02), V[:, :, :3])
+                V2 = V.copy()
+                V2[:, :, :3] = np.clip(vv, 0.0, 1.0)
+                _yaz(V2, self.yol("%s_s_v_%s" % (ad, v)))
+            say += 1
+        return say
+
     def yerlesim_yaz(self):
         with open(os.path.join(self.d, "garaj_yerlesim.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(self.j, fh, indent=2)
@@ -566,7 +690,8 @@ def duzelt(d, log=print, oku=None, yaz=None, kodlar=None):
     k = sh.kareler(kodlar)
     c = sh.canli(kodlar)
     e = sh.statik_kenar() if kodlar is None or any(x in kodlar for x in RENK_KENAR) else 0
-    log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi; sabit renk katmanı kenarı: %d piksel" % (d, k, c, e))
+    sn = sh.sonuk_kareler() if kodlar is None or "dizustu" in kodlar or "lamba" in kodlar else 0
+    log("garaj_kare_duzelt: %s: %d kare, %d canlı nesne düzeltildi; sabit renk katmanı kenarı: %d piksel; lamba sönükken dizüstü: %d" % (d, k, c, e, sn))
 
 
 if __name__ == "__main__":

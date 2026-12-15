@@ -42,6 +42,10 @@ namespace KuryeTycoon
             public AmkKayit k;
             public VisualElement kok, sicak, vurgu;
             public readonly List<AmoSet> kareler = new List<AmoSet>();
+            /// <summary>u259: dizüstünün lamba SÖNÜKKEN kareleri (k_dizustu_&lt;i&gt;_s; yalnız son kare çizilir, diğerleri null).
+            /// Kareler lamba yanıkken çizildi: lamba sönükken kapalı dizüstü masayı yeniden lambayla aydınlatıyordu.</summary>
+            public readonly List<AmoSet> sonuk = new List<AmoSet>();
+            public AmoSet gosterilenSet;
             public readonly List<VisualElement> ana = new List<VisualElement>(), iki = new List<VisualElement>();
             public int gosterilen = -1;
             // durum: anahtar (acik, konum), dizi (oynuyor, bas), çark (aci, hiz)
@@ -96,13 +100,9 @@ namespace KuryeTycoon
                     string ad = "k_" + k.kod + "_" + i;
                     var t = AmoDoku(ad);
                     if (t == null) { hepsi = false; break; }
-                    var s = new AmoSet { ad = ad, kap = AmoTam(d.kok) };
-                    s.taban = U.Gecirgen(s.kap, "am-oy-katman");
-                    s.taban.style.backgroundImage = new StyleBackground(t);
-                    AmgYuzde(s.taban, k.kx0, k.ky0, k.kx1, k.ky1);
-                    s.vKap = AmoTam(s.kap);
-                    U.Goster(s.kap, false);
-                    d.kareler.Add(s);
+                    d.kareler.Add(AmkSetKur(d, k, ad, t));
+                    var ts = AmoDoku(ad + "_s");
+                    d.sonuk.Add(ts != null ? AmkSetKur(d, k, ad + "_s", ts) : null);
                     d.ana.Add(k.ana ? AmkKatman(d.kok, k, AmoDoku(ad + "_ana")) : null);
                     d.iki.Add(k.ikincil ? AmkKatman(d.kok, k, AmoDoku(ad + "_ikincil")) : null);
                 }
@@ -110,7 +110,7 @@ namespace KuryeTycoon
                 {
                     // kareler eksik: yalnız zil sesini çalsın (pedal / çanta tıklanmaz)
                     d.kok.RemoveFromHierarchy();
-                    d.kareler.Clear(); d.ana.Clear(); d.iki.Clear();
+                    d.kareler.Clear(); d.sonuk.Clear(); d.ana.Clear(); d.iki.Clear();
                     if (k.kod != "zil") continue;   // dil:yok
                 }
                 if (k.kod == "pedal") d.aci = amkPedalAci;   // dil:yok
@@ -124,6 +124,17 @@ namespace KuryeTycoon
                 amkListe.Add(d);
             }
             return yer;
+        }
+
+        static AmoSet AmkSetKur(AmkDurum d, AmkKayit k, string ad, Texture2D t)
+        {
+            var s = new AmoSet { ad = ad, kap = AmoTam(d.kok) };
+            s.taban = U.Gecirgen(s.kap, "am-oy-katman");
+            s.taban.style.backgroundImage = new StyleBackground(t);
+            AmgYuzde(s.taban, k.kx0, k.ky0, k.kx1, k.ky1);
+            s.vKap = AmoTam(s.kap);
+            U.Goster(s.kap, false);
+            return s;
         }
 
         static VisualElement AmkKatman(VisualElement ust, AmkKayit k, Texture2D t)
@@ -223,10 +234,12 @@ namespace KuryeTycoon
                     if (idx >= donem * tur) d.oynuyor = false;
                     else { int i = idx % donem; goster = i < n ? i : -1; }
                 }
-                AmkGoster(d, goster);
+                // lamba sönükse (dizüstünün altındaki lamba karesi) dizüstünün sönük-lambalı karesi (varsa)
+                bool lambaSonuk = d.sonuk.Count > 0 && AmkKonum("lamba") >= 0.5f;   // dil:yok
+                AmkGoster(d, goster, lambaSonuk);
                 if (goster >= 0)
                 {
-                    AmkSetVaryant(d.kareler[goster], k);
+                    AmkSetVaryant(d.gosterilenSet, k);
                     if (d.ana[goster] != null) d.ana[goster].style.unityBackgroundImageTintColor = anaT;
                     if (d.iki[goster] != null) d.iki[goster].style.unityBackgroundImageTintColor = ikiT;
                 }
@@ -243,18 +256,20 @@ namespace KuryeTycoon
             return 0f;
         }
 
-        static void AmkGoster(AmkDurum d, int i)
+        static void AmkGoster(AmkDurum d, int i, bool lambaSonuk = false)
         {
-            if (d.gosterilen == i) return;
+            var set = i >= 0 ? (lambaSonuk && i < d.sonuk.Count && d.sonuk[i] != null ? d.sonuk[i] : d.kareler[i]) : null;
+            if (d.gosterilen == i && d.gosterilenSet == set) return;
+            if (d.gosterilenSet != null) U.Goster(d.gosterilenSet.kap, false);
             if (d.gosterilen >= 0)
             {
-                U.Goster(d.kareler[d.gosterilen].kap, false);
                 if (d.ana[d.gosterilen] != null) U.Goster(d.ana[d.gosterilen], false);
                 if (d.iki[d.gosterilen] != null) U.Goster(d.iki[d.gosterilen], false);
             }
             d.gosterilen = i;
+            d.gosterilenSet = set;
             if (i < 0) return;
-            U.Goster(d.kareler[i].kap, true);
+            U.Goster(set.kap, true);
             if (d.ana[i] != null) U.Goster(d.ana[i], true);
             if (d.iki[i] != null) U.Goster(d.iki[i], true);
         }

@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""
+Ana menünün (toon garaj) simgeleri (u259): logodaki gibi oyuncak görünümlü, kalın koyu çizgili, altında kalınlığı, üstünde
+açık kenarı ve parlak noktası olan simgeler. Resources/UI/AnaMenuToon/Simgeler/<ad>.png (128 px; 512'de çizilip küçültülür).
+Yalnız numpy + PIL. Kullanım (repo kökünden):
+  for a in kayit yildiz bayrak ayar cikis takvim para; do python3 Tools/menu_simgeleri.py $a Resources/UI/AnaMenuToon/Simgeler/$a.png; done
+Arayüz: UiAnaMenuSutun.cs > AgToonSimge (Icons.Kind -> ad).
+"""
+import numpy as np, sys, os
+from PIL import Image
+N=512
+yy,xx=np.mgrid[0:N,0:N].astype(np.float32)+0.5
+X=(xx/N*2-1)*1.1; Y=(yy/N*2-1)*1.1   # -1..1 (biraz bosluk), y asagi
+PX=N/2.0/1.1  # birim -> piksel
+def circle(cx,cy,r): return lambda x,y: np.hypot(x-cx,y-cy)-r
+def rbox(cx,cy,hw,hh,r=0.0,rot=0.0):
+    c,s=np.cos(rot),np.sin(rot)
+    def f(x,y):
+        px=(x-cx)*c+(y-cy)*s; py=-(x-cx)*s+(y-cy)*c
+        qx=np.abs(px)-hw+r; qy=np.abs(py)-hh+r
+        return np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
+    return f
+def seg(ax,ay,bx,by,r):
+    def f(x,y):
+        pax,pay=x-ax,y-ay; bax,bay=bx-ax,by-ay
+        h=np.clip((pax*bax+pay*bay)/(bax*bax+bay*bay),0,1)
+        return np.hypot(pax-bax*h,pay-bay*h)-r
+    return f
+def poly(pts,r=0.0):
+    pts=np.array(pts,np.float32)
+    def f(x,y):
+        d=np.full(x.shape,1e9,np.float32); s=np.ones(x.shape,np.float32)
+        n=len(pts)
+        for i in range(n):
+            ax,ay=pts[i-1]; bx,by=pts[i]
+            ex,ey=bx-ax,by-ay; wx,wy=x-ax,y-ay
+            h=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1)
+            d=np.minimum(d,(wx-ex*h)**2+(wy-ey*h)**2)
+            c1=y>=ay; c2=y<by; c3=ex*wy>ey*wx
+            m=(c1&c2&c3)|(~c1&~c2&~c3)
+            s=np.where(m,-s,s)
+        return s*np.sqrt(d)-r
+    return f
+def ell(cx,cy,rx,ry):
+    return lambda x,y: (np.hypot((x-cx)/rx,(y-cy)/ry)-1)*min(rx,ry)
+U=lambda *fs: (lambda x,y: np.min([f(x,y) for f in fs],axis=0))
+SUB=lambda a,b: (lambda x,y: np.maximum(a(x,y),-b(x,y)))
+OUT=np.array([0x22,0x1c,0x38])/255.0
+def hx(h): h=h.lstrip('#'); return np.array([int(h[i:i+2],16) for i in (0,2,4)])/255.0
+img=np.zeros((N,N,4),np.float32)
+def put(cov,col):
+    a=np.clip(cov,0,1)[...,None]
+    img[...,:3]=img[...,:3]*(1-a)+np.array(col)[None,None,:]*a
+    img[...,3:]=img[...,3:]*(1-a)+a
+cov=lambda d: np.clip(0.5-d*PX,0,1)
+def parca(f,renk,der=0.07,cizgi=0.055,isik=True,parla=True):
+    """3B oyuncak: kalin koyu cizgi, alta kalinlik (der), ustte acik kenar, sag altta golge, parlak nokta."""
+    base=hx(renk) if isinstance(renk,str) else np.array(renk)
+    d0=f(X,Y); dd=f(X,Y-der) if der>0 else d0
+    body=np.minimum(d0,dd)
+    put(cov(body-cizgi),OUT)                       # dis cizgi
+    if der>0: put(cov(dd),base*0.62)              # kalinlik (yan)
+    put(cov(d0),base)                              # yuz
+    if isik:
+        g=f(X-0.05,Y-0.07)                          # sag altta golge bandi
+        put(cov(np.maximum(d0,-g))*0.55,base*0.72)
+        h=f(X+0.045,Y+0.06)                        # sol ustte acik kenar
+        put(cov(np.maximum(d0,-h))*0.7,np.minimum(base*0.55+0.5,1))
+    if der>0: put(cov(np.maximum(d0, -d0-0.012))*0.0,OUT)
+    return d0
+def parlak(cx,cy,rx,ry,a=0.9):
+    put(cov(ell(cx,cy,rx,ry)(X,Y))*a,(1,1,1))
+def cizgi(f,w=0.03,renk=None):
+    put(cov(f(X,Y)-w), OUT if renk is None else hx(renk))
+
+ad=sys.argv[1]
+if ad=='kayit':
+    parca(rbox(0,0,0.72,0.72,0.16),'#3d8bf2')
+    parca(rbox(0.02,-0.45,0.40,0.22,0.06),'#dfe6f5',der=0.0,cizgi=0.04)
+    put(cov(rbox(0.16,-0.45,0.08,0.13,0.03)(X,Y)),OUT)
+    parca(rbox(0,0.30,0.50,0.30,0.08),'#fff2d2',der=0.0,cizgi=0.04,isik=False)
+    for yy_ in (0.20,0.36): put(cov(rbox(0,yy_,0.34,0.025,0.02)(X,Y)),hx('#e0b98c'))
+    parlak(-0.48,-0.50,0.09,0.06)
+elif ad=='yildiz':
+    pts=[]
+    for i in range(10):
+        a=-np.pi/2+i*np.pi/5; r=0.86 if i%2==0 else 0.40
+        pts.append((r*np.cos(a),r*np.sin(a)+0.02))
+    parca(poly(pts,0.07),'#ffc53d')
+    parlak(-0.22,-0.30,0.10,0.07)
+elif ad=='bayrak':
+    parca(seg(-0.52,-0.62,-0.52,0.80,0.075),'#9a5a32',der=0.0)
+    w=[]
+    for t in np.linspace(0,1,24): w.append((-0.44+t*1.16, -0.66+0.07*np.sin(t*2*np.pi)))
+    for t in np.linspace(1,0,24): w.append((-0.44+t*1.16, 0.06+0.07*np.sin(t*2*np.pi+0.6) - (0.10 if t>0.98 else 0)))
+    parca(poly(w,0.03),'#ff5a4a',der=0.05)
+    parca(circle(-0.52,-0.70,0.12),'#ffc53d',der=0.0,cizgi=0.045)
+    parlak(-0.10,-0.48,0.10,0.05)
+elif ad=='ayar':
+    teeth=[rbox(0.62*np.cos(a),0.62*np.sin(a),0.17,0.15,0.05,a) for a in np.arange(8)*np.pi/4]
+    g=U(circle(0,0,0.60),*teeth)
+    g=SUB(g,circle(0,0,0.25))
+    parca(g,'#2fb3a6')
+    parca(circle(0,0,0.13),'#fff2d2',der=0.0,cizgi=0.045,isik=False)
+    parlak(-0.30,-0.40,0.10,0.06)
+elif ad=='cikis':
+    parca(circle(0,0,0.80),'#ff5a4a')
+    x1=U(seg(-0.32,-0.34,0.32,0.30,0.10),seg(0.32,-0.34,-0.32,0.30,0.10))
+    put(cov(x1(X,Y)-0.045),OUT); put(cov(x1(X,Y)),(1,0.97,0.92))
+    parlak(-0.40,-0.46,0.11,0.07)
+elif ad=='takvim':
+    parca(rbox(0,0.08,0.74,0.70,0.14),'#fff2d2')
+    parca(rbox(0,-0.38,0.74,0.24,0.10),'#ff5a4a',der=0.0,cizgi=0.0)
+    put(cov(rbox(0,-0.38,0.74,0.24,0.10)(X,Y)) * (Y > -0.38).astype(np.float32),hx('#ff5a4a'))
+    for cx in (-0.36,0.36): parca(rbox(cx,-0.66,0.07,0.16,0.06),'#dfe6f5',der=0.0,cizgi=0.04,isik=False)
+    for r_,yy_ in enumerate((0.04,0.34)):
+        for c_,xx_ in enumerate((-0.40,0,0.40)):
+            put(cov(rbox(xx_,yy_,0.11,0.09,0.03)(X,Y)), hx('#e8a65a') if (r_,c_)!=(1,2) else hx('#ff5a4a'))
+    parlak(-0.50,-0.44,0.08,0.05,0.8)
+elif ad=='para':
+    for i,yy_ in enumerate((0.52,0.28,0.04)):
+        parca(U(ell(-0.18,yy_,0.50,0.18),rbox(-0.18,yy_+0.06,0.50,0.06)),'#ffc53d',der=0.08,isik=False)
+    parca(circle(0.40,-0.38,0.40),'#ffd24a',der=0.0)
+    put(cov(np.abs(circle(0.40,-0.38,0.25)(X,Y))-0.03),hx('#e09a1d'))
+    parlak(0.22,-0.56,0.08,0.05)
+im=Image.fromarray((np.clip(img,0,1)*255).astype(np.uint8),'RGBA').resize((128,128),Image.LANCZOS)
+im.save(sys.argv[2])
