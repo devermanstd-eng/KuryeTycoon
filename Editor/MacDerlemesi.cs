@@ -38,13 +38,20 @@ namespace KuryeTycoon.EditorTools
             }
             string kok = Path.GetDirectoryName(Application.dataPath);
             string yol = Path.Combine(kok, "Derleme", "Mac", "KuryeTycoon.app");
-            var rapor = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            // u262: proje ayarı 3D render ayarına bağlı olsun (yoksa derlenen oyun siyah ekranda kalıyordu: DerlemeHazirlik)
+            var geriAl = DerlemeHazirlik.Hazirla();
+            BuildReport rapor;
+            try
             {
-                scenes = sahneler,
-                locationPathName = yol,
-                target = BuildTarget.StandaloneOSX,
-                options = profil ? BuildOptions.Development | BuildOptions.ConnectWithProfiler : BuildOptions.None
-            });
+                rapor = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = sahneler,
+                    locationPathName = yol,
+                    target = BuildTarget.StandaloneOSX,
+                    options = profil ? BuildOptions.Development | BuildOptions.ConnectWithProfiler : BuildOptions.None
+                });
+            }
+            finally { geriAl(); }
             var o = rapor.summary;
             Debug.Log($"Kurye Tycoon · Mac derlemesi: {o.result}, {o.totalTime.TotalSeconds:0} sn, {o.totalSize / (1024 * 1024)} MB, " +
                       $"{o.totalErrors} hata → {yol}");
