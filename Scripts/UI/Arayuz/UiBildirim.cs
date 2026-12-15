@@ -216,7 +216,7 @@ namespace KuryeTycoon
             if (HudV2)
             {
                 // v2: üstte çubuk yok. Rehber kartı üst ortada duruyorsa bildirimler onun altına iner.
-                ust = 14f;
+                ust = Ucd ? UcdAlt + 10f : 14f;   // u273: üst çubuk düzeninde çubuğun altında
                 if (panelOpen) sol = Mathf.Max(sol, WindowRect(UiEkranYuksekligi).xMax + BildirimAra);   // v2'de harita itilmez
                 if (rehberKart != null && U.Gorunur(rehberKart) && rehberKart.worldBound.height > 1f) ust = rehberKart.worldBound.yMax + BildirimAra;
             }

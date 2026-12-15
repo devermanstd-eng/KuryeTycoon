@@ -250,6 +250,9 @@ namespace KuryeTycoon
         {
             hedefKok = U.Tikla(U.El(katHud, "hedef-kutu"), () => OpenTab(Tab.Hedefler));
             hedefKok.style.left = DockW + 10f;
+            // u273: üst çubuk düzeninde kart küçük (tek hedef); üstüne gelince bütün hedefler açılır
+            hedefKok.RegisterCallback<PointerEnterEvent>(_ => { hedefUzerinde = true; if (Ucd) UiHedefYenile(true); });
+            hedefKok.RegisterCallback<PointerLeaveEvent>(_ => { hedefUzerinde = false; if (Ucd) UiHedefYenile(true); });
             V2SirketKenari(V2Zemin(hedefKok, V2YayKart).kenar);   // HUD v2: krem zemin, şirket rengi kenar
             hedefSenaryo = U.Kalin(hedefKok, "", "kucuk");   // senaryo ilerlemesi (Senaryo.cs)
             hedefSenaryo.style.marginBottom = 6;
@@ -276,6 +279,8 @@ namespace KuryeTycoon
             hedefEk = U.Yazi(hedefKok, "", "minik", "soluk", "hedef-ek");
         }
 
+        bool hedefUzerinde;
+
         void UiHedefYenile(bool agir)
         {
             bool gor = TrackerVisible;
@@ -292,10 +297,11 @@ namespace KuryeTycoon
             }
             U.Metin(hedefKalan, Dil.F("{0} gün kaldı", gm.DaysLeft));
             var hedefler = TrackerGoals();
+            int gosterilen = Ucd && !hedefUzerinde ? 1 : hedefSatirlari.Count;   // u273: küçük kartta tek hedef
             for (int i = 0; i < hedefSatirlari.Count; i++)
             {
                 var (kok, daire, ad, sayi, cb) = hedefSatirlari[i];
-                bool vr = i < hedefler.Count;
+                bool vr = i < hedefler.Count && i < gosterilen;
                 U.Goster(kok, vr);
                 if (!vr) continue;
                 var g = hedefler[i];
@@ -308,7 +314,7 @@ namespace KuryeTycoon
                 U.Renk(sayi, g.done ? (HudV2 ? V2Yesil : U.Iyi) : HudV2 ? V2Murekkep : U.Soluk);
                 cb.Ayarla(g.Progress01, HudV2 ? V2CubukYesil : g.done ? U.Iyi : UITheme.Accent);
             }
-            int ek = TrackerExtra;
+            int ek = TrackerExtra + Mathf.Max(0, Mathf.Min(hedefler.Count, hedefSatirlari.Count) - gosterilen);
             U.Goster(hedefEk, ek > 0);
             if (ek > 0)
             {

@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	CERTIFICAT DE MÉRITE
 fatura	facture
 tatil	férié
 Karanlık mod (koyu paneller, açık yazı)	Mode sombre (panneaux sombres, texte clair)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Barre supérieure (indicateurs en haut sur une ligne, menu en bas au centre)

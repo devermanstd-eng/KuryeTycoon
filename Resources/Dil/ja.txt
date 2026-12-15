@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	表彰状
 fatura	請求
 tatil	祝日
 Karanlık mod (koyu paneller, açık yazı)	ダークモード（暗いパネル、明るい文字）
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	上部バー配置（指標は上に一列、メニューは下中央）

@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	CERTIFICATE OF MERIT
 fatura	bills
 tatil	holiday
 Karanlık mod (koyu paneller, açık yazı)	Dark mode (dark panels, light text)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Top bar layout (stats in one row at the top, menu at the bottom centre)

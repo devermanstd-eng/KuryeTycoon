@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
 fatura	factura
 tatil	festivo
 Karanlık mod (koyu paneller, açık yazı)	Modo oscuro (paneles oscuros, texto claro)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Barra superior (indicadores arriba en una fila, menú abajo en el centro)

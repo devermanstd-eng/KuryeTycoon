@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	荣誉证书
 fatura	账单
 tatil	假日
 Karanlık mod (koyu paneller, açık yazı)	深色模式（深色面板，浅色文字）
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	顶部栏布局（指标在顶部一行，菜单在底部中间）

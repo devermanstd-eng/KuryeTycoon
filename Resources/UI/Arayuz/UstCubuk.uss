@@ -1,0 +1,99 @@
+/* Kurye Tycoon: HUD v2 "ince üst çubuk" düzeni (u273, deneme dalı).
+   Cities: Skylines II / Two Point gibi: bütün göstergeler (kasa, kâr, itibar, kurye, pazar payı, fatura, saat, hava, hız)
+   ekranın üstünde tek satırda; menü tepsisi altta ortada, harita araçları yanında; Dikkat kartı sağ altta; hedefler kartı
+   küçük (tek hedef, üstüne gelince hepsi). Eski düzen durum panelini sağ alta, hedefleri sol üste büyük koyuyordu:
+   paneller haritanın ~%40'ını kapatıyordu.
+   Ayarlar > Oyun > "Üst çubuk düzeni" (UiHudV2.cs > UstCubukDuzen): .ucd sınıfı .hud-v2 ile aynı katmanlara eklenir.
+   Yerler (sol / sağ / alt) koddan: UiHudV2.cs > UcdYerlesim. Bu dosyada yalnız ölçüler ve satır düzeni; renkler HudV2.uss /
+   Karanlik.uss'ten (bu dosya HudV2'den sonra, Karanlik'tan önce yüklenir).
+   Çubuğun yüksekliği sabit 58 px (üstten 8): altındaki her şey 76 px'ten başlar (UcdAlt ile aynı tut). */
+
+/* ---------------------------------------------------------------- çubuk */
+
+.hud-v2.ucd .v2-durum {
+    top: 8px;
+    bottom: auto;
+    width: auto;
+    height: 58px;
+    flex-direction: row;
+    align-items: center;
+    padding-top: var(--v2-ic);
+    padding-bottom: var(--v2-ic-alt);
+    padding-left: 10px;
+    padding-right: 8px;
+}
+.hud-v2.ucd .v2d-kasa-3d { display: none; }
+
+/* kasa ve kâr */
+.hud-v2.ucd .v2d-ust { padding: 0 2px 0 4px; flex-shrink: 0; }
+.hud-v2.ucd .v2d-kasa { flex-direction: row; align-items: center; overflow: visible; }
+.hud-v2.ucd .v2d-etiket { display: none; }
+.hud-v2.ucd .v2d-kasa-deger { font-size: 25px; margin: 0; }
+.hud-v2.ucd .v2d-kasa > .v2d-altyazi { display: none; }
+.hud-v2.ucd .v2d-ust > .bosluk { display: none; }
+.hud-v2.ucd .v2d-ayrac { height: 30px; margin: 0 8px 0 10px; }
+.hud-v2.ucd .v2d-kar { padding: 2px 6px 2px 2px; }
+.hud-v2.ucd .v2d-kar > .kolon { min-width: 0; }
+.hud-v2.ucd .v2d-kar-3d { width: 30px; height: 30px; margin-right: 5px; }
+.hud-v2.ucd .v2d-kar-deger { font-size: 17px; }
+.hud-v2.ucd .v2d-altyazi { font-size: 10px; }
+
+/* göstergeler (itibar, kurye, pazar payı): alt yazısız küçük haplar (ayrıntı ipucunda) */
+.hud-v2.ucd .v2d-orta { padding: 0; flex-grow: 1; flex-shrink: 1; min-width: 0; align-items: center; }
+.hud-v2.ucd .v2d-cip {
+    flex-grow: 0;
+    min-height: 40px;
+    padding: 2px 10px 2px 6px;
+    margin-right: 6px;
+}
+.hud-v2.ucd .v2d-cip-3d { width: 28px; height: 28px; margin-right: 5px; }
+.hud-v2.ucd .v2d-cip-deger { font-size: 16px; }
+.hud-v2.ucd .v2d-cip .v2d-altyazi { display: none; }
+.hud-v2.ucd .v2d-itibar-cip .kolon { flex-direction: row-reverse; align-items: center; }
+.hud-v2.ucd .v2d-itibar-satir { margin: 0 6px 0 0; }
+.hud-v2.ucd .v2d-itibar-deger { font-size: 15px; min-width: 24px; }
+.hud-v2.ucd .v2d-itibar-etiket { display: none; }
+/* yıldızlar 13 px (UiHudV2.cs > V2Yildiz kırpma genişliği de 13) */
+.hud-v2.ucd .v2d-yildiz,
+.hud-v2.ucd .v2d-yildiz-dolu { width: 13px; height: 13px; }
+.hud-v2.ucd .v2d-yildiz-kirp { height: 13px; }
+
+/* sıradaki fatura: tek satırlık hap */
+.hud-v2.ucd .v2d-fatura { margin: 0 6px 0 2px; padding: 3px 9px 4px 5px; flex-shrink: 1; min-width: 120px; max-width: 220px; }
+.hud-v2.ucd .v2d-fatura-3d { width: 24px; height: 24px; margin-right: 6px; }
+.hud-v2.ucd .v2d-fatura-ust { font-size: 11px; }
+.hud-v2.ucd .v2d-fatura-ray { height: 6px; margin-top: 3px; }
+.hud-v2.ucd .v2d-fatura-tutar { font-size: 14px; margin-left: 8px; }
+
+/* saat, hava ve hız: çubuğun sağ ucu, panel şeridi değil (seçici güçlü: Karanlik.uss'teki şerit rengini de ezer) */
+.hud-v2.ucd .v2-durum .v2d-alt {
+    flex-shrink: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 0;
+    border-radius: 0;
+    padding: 0 0 0 4px;
+}
+.hud-v2.ucd .v2d-zaman-3d { width: 30px; height: 30px; margin-right: 4px; }
+.hud-v2.ucd .v2d-takvim-gun { font-size: 12px; }
+.hud-v2.ucd .v2d-zaman-yazi { min-width: 66px; }
+.hud-v2.ucd .v2d-saat { font-size: 17px; }
+.hud-v2.ucd .v2d-ayrac-ince { height: 24px; margin: 0 6px 0 6px; }
+.hud-v2.ucd .v2d-hava-3d { width: 26px; height: 26px; margin-right: 3px; }
+.hud-v2.ucd .v2d-hava { font-size: 12px; }
+.hud-v2.ucd .v2d-alt > .bosluk { width: 8px; flex-grow: 0; }
+.hud-v2.ucd .hiz-oynat,
+.hud-v2.ucd .hiz-dilim { width: 33px; height: 32px; margin-left: 3px; font-size: 12.5px; }
+.hud-v2.ucd .hiz-dilim.acik,
+.hud-v2.ucd .hiz-dilim.acik:hover,
+.hud-v2.ucd .hiz-oynat.durdu,
+.hud-v2.ucd .hiz-oynat.durdu:hover { height: 30.5px; }   /* = 32 − bas-ince */
+.hud-v2.ucd .hiz-oynat-yazi { font-size: 12.5px; }
+
+/* "Seri" rozeti çubuğun altına sarkar (üstte yer yok) */
+.hud-v2.ucd .v2d-seri { top: auto; bottom: -14px; right: 18px; }
+
+/* ---------------------------------------------------------------- çubuğun altındakiler (76 px'ten başlar) */
+
+.hud-v2.ucd .durum { top: 76px; }
+.hud-v2.ucd .hedef-kutu { top: 76px; width: 290px; }
+.hud-v2.ucd .pencere { top: 76px; }

@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	شهادة تقدير
 fatura	فاتورة
 tatil	عطلة
 Karanlık mod (koyu paneller, açık yazı)	الوضع الداكن (لوحات داكنة، نص فاتح)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	تخطيط الشريط العلوي (المؤشرات في صف واحد بالأعلى، والقائمة في الأسفل بالمنتصف)

@@ -74,7 +74,38 @@ namespace KuryeTycoon
         /// <summary>v2 açık ve karanlık: satır içi renkler koyu panele göre (U.Acik kapalı: klasik koyu palet).</summary>
         internal static bool V2Karanlik => HudV2 && KaranlikMod;
 
-        bool hudV2Uygulanan, karanlikUygulanan;
+        // ------------------------------------------------------------------ u273: ince üst çubuk düzeni (deneme dalı)
+
+        const string UstCubukKey = "KuryeTycoon.UstCubukDuzen";
+        static int ustCubukCache = -1;
+
+        /// <summary>
+        /// u273: HUD v2'nin "ince üst çubuk" düzeni: göstergeler ekranın üstünde tek satırda, menü tepsisi altta ortada, Dikkat
+        /// kartı sağ altta, hedefler kartı küçük (Resources/UI/Arayuz/UstCubuk.uss). Ayarlar > Oyun; bu bilgisayarda kalıcı,
+        /// deneme dalında varsayılan açık.
+        /// </summary>
+        internal static bool UstCubukDuzen
+        {
+            get
+            {
+                if (ustCubukCache < 0) ustCubukCache = PlayerPrefs.GetInt(UstCubukKey, 1) != 0 ? 1 : 0;
+                return ustCubukCache == 1;
+            }
+            set
+            {
+                ustCubukCache = value ? 1 : 0;
+                PlayerPrefs.SetInt(UstCubukKey, ustCubukCache);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>v2 ve üst çubuk düzeni açık.</summary>
+        internal static bool Ucd => HudV2 && UstCubukDuzen;
+
+        /// <summary>Üst çubuğun alt kenarı (ekran y): altındaki kutular buradan sonra başlar (UstCubuk.uss: 8 + 58 = 66; kutular 76'da).</summary>
+        const float UcdAlt = 66f;
+
+        bool hudV2Uygulanan, karanlikUygulanan, ucdUygulanan;
         float v2PencereAlt = 206f;
         /// <summary>v2: harita araçları satırının üst kenarı (ekran y); lejant bunun üstünde açılır.</summary>
         float v2AracUst = 600f;
@@ -269,7 +300,7 @@ namespace KuryeTycoon
         public static int DenemeItibarOk;
         Label v2Kasa, v2KasaAlt, v2Kar, v2KarAlt, v2Itibar, v2Kurye, v2KuryeAlt, v2Pazar, v2PazarAlt, v2Saat, v2Tarih, v2Hava, v2Seri, v2MesajRozet;
         readonly VisualElement[] v2Yildizlar = new VisualElement[5];
-        const float V2Yildiz = 18f;
+        static float V2Yildiz => Ucd ? 13f : 18f;   // u273: üst çubukta yıldızlar küçük (UstCubuk.uss)
 
         void UiHudV2Kur()
         {
@@ -379,9 +410,11 @@ namespace KuryeTycoon
         {
             bool v2 = HudV2;
             bool kr = v2 && KaranlikMod;   // u270
-            bool degisti = uiHazir && (hudV2Uygulanan != v2 || karanlikUygulanan != kr);
+            bool ucd = v2 && UstCubukDuzen;   // u273
+            bool degisti = uiHazir && (hudV2Uygulanan != v2 || karanlikUygulanan != kr || ucdUygulanan != ucd);
             hudV2Uygulanan = v2;
             karanlikUygulanan = kr;
+            ucdUygulanan = ucd;
             U.Acik = v2 && !kr;            // karanlıkta satır içi renkler klasik koyu paletten
             // .hud-v2 sınıfı kök yerine katmanlara verilir: telefon katmanı (katTel) dışarıda kalır, telefon hep klasik koyu
             uiKok.EnableInClassList("hud-v2", false);
@@ -389,7 +422,17 @@ namespace KuryeTycoon
             katPencere.EnableInClassList("hud-v2", v2);
             katUst.EnableInClassList("hud-v2", v2);
             katIpucu.EnableInClassList("hud-v2", v2);
-            foreach (var k in new[] { katHud, katPencere, katUst, katIpucu }) k.EnableInClassList("karanlik", kr);   // u270
+            foreach (var k in new[] { katHud, katPencere, katUst, katIpucu })
+            {
+                k.EnableInClassList("karanlik", kr);   // u270
+                k.EnableInClassList("ucd", ucd);       // u273
+            }
+            if (!ucd)
+            {
+                // üst çubuk düzeninden dönülünce koddan verilen yerler bırakılır (USS'teki eski yerler geri gelir)
+                v2Durum.style.left = StyleKeyword.Null;
+                dockKok.style.left = StyleKeyword.Null;
+            }
             // Kapat düğmeleri: v2'de kırmızı yuvarlak düğmede beyaz çarpı
             U.SimgeAyarla(pencereKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
             U.SimgeAyarla(binaKapatSimge, Icons.Kind.Close, v2 ? Color.white : U.Soluk);
@@ -437,6 +480,7 @@ namespace KuryeTycoon
         float V2SagAltUst(float sh)
         {
             if (olayKok != null && U.Gorunur(olayKok) && olayKok.worldBound.height > 1f) return olayKok.worldBound.y;
+            if (Ucd) return sh - 12f;   // u273: durum paneli üstte (çubuk); sağ alt boş
             if (v2Durum != null && v2Durum.worldBound.height > 1f) return v2Durum.worldBound.y;
             return sh - 220f;
         }
@@ -452,6 +496,9 @@ namespace KuryeTycoon
             v2PencereAlt = 12f + dockH + 8f;
             pencereKok.style.bottom = v2PencereAlt;
 
+            if (Ucd) UcdYerlesim(sw, sh, dockH, dockW);   // u273: ince üst çubuk düzeni
+            else
+            {
             // Sağda kurye telefonu / bina kartı açıksa panel soluna kayar (sığıyorsa)
             float panelW = V2Olcu(v2Durum.layout.width, 596f), panelH = V2Olcu(v2Durum.layout.height, 190f);
             float sagKart = SagKartGenisligi;
@@ -509,13 +556,15 @@ namespace KuryeTycoon
                 v2Mesaj.style.right = Mathf.Max(14f, sag + (olayGor ? V2Olcu(olayKok.layout.width, 400f) + 10f : 0f));
                 v2Mesaj.style.bottom = ustAlt;
             }
+            }
 
+            bool mesajAcik = TabOpen(Tab.Mesajlar);
             if (!agir) return;
             var prim = CompanyProfile.Primary;
             foreach (var k in v2SirketKenarlari) U.Zemin(k, prim);
             V2KenarliKutular(prim);
             V2Cerceve(v2MesajDisk, prim);
-            int okunmamis = mesajGor ? BadgeOf(Tab.Mesajlar) : 0;
+            int okunmamis = mesajAcik ? BadgeOf(Tab.Mesajlar) : 0;
             U.Goster(v2MesajRozet, okunmamis > 0);
             if (okunmamis > 0) U.Metin(v2MesajRozet, okunmamis > 99 ? "99+" : okunmamis.ToString());
 
@@ -664,6 +713,72 @@ namespace KuryeTycoon
         const float V2RehberW = 580f;
 
         /// <summary>v2: rehber kartı üst ortada (haftalık hedeflerle olay kartlarının arasında); sığmazsa sola yaslanır.</summary>
+        /// <summary>
+        /// u273: ince üst çubuk düzeninde yerler. Çubuk plaketin sağından ekranın sağına; menü tepsisi altta ortada, harita
+        /// araçları tepsinin sağında (sığmazsa üstünde); Dikkat kartı sağ altta, mesaj diski onun üstünde. Sağdaki kartlar
+        /// (kurye telefonu, bina kartı) çubuğun altından ekranın altına dek uzanabilir.
+        /// </summary>
+        void UcdYerlesim(float sw, float sh, float dockH, float dockW)
+        {
+            float plaketSag = ustMarka != null && ustMarka.worldBound.width > 1f ? ustMarka.worldBound.xMax : 250f;
+            float barSol = Mathf.Round(plaketSag + 10f);
+            if (!(Mathf.Abs(v2Durum.resolvedStyle.left - barSol) <= 0.5f)) v2Durum.style.left = barSol;
+            if (v2Durum.style.right != 14f) v2Durum.style.right = 14f;
+            v2DurumSag = 14f;
+            v2SagKartAlt = sh - 12f;
+            v2TelSigmaz = false;
+
+            // menü tepsisi altta ortada
+            float dockSol = Mathf.Round(Mathf.Max(14f, (sw - dockW) / 2f));
+            if (!(Mathf.Abs(dockKok.resolvedStyle.left - dockSol) <= 0.5f)) dockKok.style.left = dockSol;
+
+            // Dikkat kartı sağ altta; sağda kart (telefon, bina kartı) açıkken onunla çakışır: kart kapanana dek gizli
+            float sagKart = SagKartGenisligi;
+            bool olayGizli = sagKart > 0f;
+            var gv = olayGizli ? Visibility.Hidden : Visibility.Visible;
+            if (olayKok.style.visibility != gv) olayKok.style.visibility = gv;
+            if (olayKok.style.right != 14f) olayKok.style.right = 14f;
+            if (olayKok.style.bottom != 12f) olayKok.style.bottom = 12f;
+            bool olayGor = U.Gorunur(olayKok) && !olayGizli;
+            float olayW = olayGor ? V2Olcu(olayKok.layout.width, 400f) : 0f;
+            float olayH = olayGor ? V2Olcu(olayKok.layout.height, 50f) : 0f;
+
+            // harita araçları: tepsinin sağında, tepsiyle dikeyde ortalı; Dikkat kartına (ya da sağdaki karta) değecekse tepsinin üstünde
+            float sagSinir = sw - 14f - Mathf.Max(olayW > 0f ? olayW + 12f : 0f, sagKart > 0f ? sagKart + 12f : 0f);
+            if (!(aracKok.resolvedStyle.maxWidth.value >= 9000f)) aracKok.style.maxWidth = 10000f;   // eski düzenin daraltması kalkar
+            float aw = Mathf.Ceil(V2Olcu(aracKok.layout.width, 520f));
+            float ah = Mathf.Ceil(V2Olcu(aracKok.layout.height, 46f));
+            float aracSol = dockSol + dockW + 12f, aracAlt;
+            if (aracSol + aw <= sagSinir) aracAlt = Mathf.Round(12f + V2GolgePx + Mathf.Max(0f, (dockH - V2GolgePx - ah) / 2f));
+            else
+            {
+                aracSol = Mathf.Round(Mathf.Max(14f, (sw - aw) / 2f));
+                aracAlt = Mathf.Round(12f + dockH + 8f);
+            }
+            aracSol = Mathf.Round(aracSol);
+            if (!(Mathf.Abs(aracKok.resolvedStyle.left - aracSol) <= 1.5f)) aracKok.style.left = aracSol;
+            if (!(Mathf.Abs(aracKok.resolvedStyle.bottom - aracAlt) <= 1.5f)) aracKok.style.bottom = aracAlt;
+            v2AracUst = sh - (aracAlt + ah);
+            if (heatMenuOpen && katmanMenu != null && katmanMenu.parent != null && aracKok.worldBound.height > 1f)
+            {
+                var g3 = katmanMenu.parent.worldBound;
+                float alt = g3.yMax - aracKok.worldBound.y + 8f;
+                if (Mathf.Abs(katmanMenu.resolvedStyle.bottom - alt) > 0.5f) katmanMenu.style.bottom = alt;
+                float mw = V2Olcu(katmanMenu.layout.width, 236f);
+                float sol = Mathf.Min(0f, sagSinir - (g3.x + mw));
+                if (Mathf.Abs(katmanMenu.resolvedStyle.left - sol) > 0.5f) katmanMenu.style.left = sol;
+            }
+
+            // mesaj diski: Dikkat kartının üstünde
+            bool mesajGor = TabOpen(Tab.Mesajlar);
+            U.Goster(v2Mesaj, mesajGor);
+            if (mesajGor)
+            {
+                v2Mesaj.style.right = 14f;
+                v2Mesaj.style.bottom = 12f + (olayGor ? olayH + 10f : 0f);
+            }
+        }
+
         void V2RehberKonumu(float sw, float sh)
         {
             float sol = Mathf.Max(MapLeftGui, panelOpen ? WindowRect(sh).xMax : 0f) + 12f;
@@ -673,7 +788,7 @@ namespace KuryeTycoon
             float sag = (durumVar ? durumKok.worldBound.x : sw - SagKartGenisligi) - 12f;
             float x = sag - sol >= V2RehberW ? sol + (sag - sol - V2RehberW) / 2f : Mathf.Max(sol, sag - V2RehberW);
             rehberKart.style.left = x;
-            rehberKart.style.top = 18f;
+            rehberKart.style.top = Ucd ? UcdAlt + 12f : 18f;   // u273: üst çubuğun altında
             rehberKart.style.bottom = StyleKeyword.Auto;
         }
     }

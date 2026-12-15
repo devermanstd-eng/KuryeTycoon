@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	DYPLOM UZNANIA
 fatura	rachunek
 tatil	święto
 Karanlık mod (koyu paneller, açık yazı)	Tryb ciemny (ciemne panele, jasny tekst)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Górny pasek (wskaźniki u góry w jednym rzędzie, menu na dole pośrodku)

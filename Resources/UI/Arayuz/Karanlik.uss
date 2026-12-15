@@ -51,7 +51,7 @@
     color: rgb(236, 238, 246);
 }
 
-/* ---------------------------------------------------------------- üretilen kurallar (195 kural; HudV2.uss'ten, karanlik_uret.py) */
+/* ---------------------------------------------------------------- üretilen kurallar (202 kural; HudV2.uss'ten, karanlik_uret.py) */
 
 .hud-v2.karanlik .v2z-golge { background-color: var(--v2-golge-renk, rgba(0, 0, 0, 0.405)); }
 .hud-v2.karanlik .v2z-beyaz { background-color: var(--v2-cizgi-renk, rgba(0, 0, 0, 1)); }
@@ -80,6 +80,7 @@
 .hud-v2.karanlik .hiz-oynat-yazi { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .v2-mesaj-disk { background-color: rgb(41, 45, 61); }
 .hud-v2.karanlik .v2-rozet { border-color: rgb(62, 67, 89); }
+.hud-v2.karanlik .olaylar { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); --cizgi: rgb(62, 67, 89); }
 .hud-v2.karanlik .olaylar-baslik:hover { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .olaylar-baslik-yazi { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .olaylar .soluk { color: rgb(162, 168, 194); }
@@ -96,23 +97,29 @@
 .hud-v2.karanlik .arac { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .arac:hover { background-color: rgb(52, 57, 77); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .arac-yazi { color: rgb(236, 238, 246); }
-.hud-v2.karanlik .katman-menu { background-color: rgb(32, 35, 48); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
+.hud-v2.karanlik .katman-menu { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); background-color: rgb(32, 35, 48); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .katman-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .katman-aciklama { color: rgb(162, 168, 194); }
 .hud-v2.karanlik .katman-oge:hover { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .katman-not { background-color: rgb(32, 35, 48); border-color: rgb(62, 67, 89); color: rgb(236, 238, 246); }
+.hud-v2.karanlik .hedef-kutu,
+.hud-v2.karanlik .hedef-kutu:hover { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); }
 .hud-v2.karanlik .hedef-baslik { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hedef-kalan { color: rgb(236, 238, 246); background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .hedef-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .hedef-sayi { background-color: rgb(24, 26, 36); }
 .hud-v2.karanlik .hedef-cubuk { border-color: rgb(62, 67, 89); background-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .hedef-ek { color: rgb(162, 168, 194); border-color: rgb(62, 67, 89); }
+.hud-v2.karanlik .durum-kart,
+.hud-v2.karanlik .durum-kart:hover { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); }
 .hud-v2.karanlik .durum-kart:hover > .v2z-yuz { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .durum-baslik { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .durum-alt { color: rgb(162, 168, 194); }
+.hud-v2.karanlik .bildirim { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); }
 .hud-v2.karanlik .bildirim-saat-hap { background-color: rgba(236, 238, 246, 0.07); }
 .hud-v2.karanlik .bildirim-saat { color: rgb(162, 168, 194); }
 .hud-v2.karanlik .bildirim-metin { color: rgb(236, 238, 246); }
+.hud-v2.karanlik .rehber-kart { --yazi: rgb(236, 238, 246); --soluk: rgb(162, 168, 194); }
 .hud-v2.karanlik .rehber-baslik { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .rehber-adim { color: rgb(255, 178, 92); background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .rehber-metin { color: rgb(236, 238, 246); }
@@ -156,6 +163,13 @@
 .hud-v2.karanlik .portre { border-color: rgb(62, 67, 89); background-color: rgb(36, 50, 78); }
 .hud-v2.karanlik .yz-kutu { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .yz-kart .yz-kutu { background-color: rgb(24, 26, 36); }
+.hud-v2.karanlik .kurulum-zemin,
+.hud-v2.karanlik .masa-perde.siyah,
+.hud-v2.karanlik .pano-perde { --soluk: rgb(236, 238, 246); --etiket: rgb(236, 238, 246); }
+.hud-v2.karanlik .kurulum-zemin .kart,
+.hud-v2.karanlik .kurulum-zemin .kurulum-kayit,
+.hud-v2.karanlik .kurulum-zemin .modal-kart,
+.hud-v2.karanlik .kurulum-alt { --soluk: rgb(162, 168, 194); --etiket: rgb(162, 168, 194); }
 .hud-v2.karanlik .anamenu-logo-ust { color: rgb(236, 238, 246); }
 .hud-v2.karanlik .v2z-yuz { background-color: rgb(24, 26, 36); border-bottom-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .modal-kart,

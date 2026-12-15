@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	ПОЧЁТНАЯ ГРАМОТА
 fatura	счёт
 tatil	праздник
 Karanlık mod (koyu paneller, açık yazı)	Тёмная тема (тёмные панели, светлый текст)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Верхняя панель (показатели вверху в одну строку, меню внизу по центру)

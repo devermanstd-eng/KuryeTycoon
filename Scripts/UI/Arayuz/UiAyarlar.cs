@@ -81,6 +81,7 @@ namespace KuryeTycoon
                 y.Kucuk(Dil.L("Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler, menü altta · Klasik: koyu, menü solda)"));
                 y.Secim(HudV2Adlar, HudV2 ? 0 : 1, v => HudV2 = v == 0);
                 if (HudV2) y.Onay(Dil.L("Karanlık mod (koyu paneller, açık yazı)"), KaranlikMod, v => KaranlikMod = v);   // u270
+                if (HudV2) y.Onay(Dil.L("Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)"), UstCubukDuzen, v => UstCubukDuzen = v);   // u273
                 y.Kucuk(Dil.L("Arayüz boyutu"));
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);
                 y.Onay(Dil.L("Pencere açılınca haritayı sağa kaydır (pencere haritayı kapatmaz)"), PushMapSetting, v => PushMapSetting = v);

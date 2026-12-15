@@ -438,7 +438,7 @@ namespace KuryeTycoon
                 {
                     durumKok.style.right = sag;
                     float taban = sagKart > 0f ? sh - 12f : V2SagAltUst(sh);
-                    durumKok.style.maxHeight = Mathf.Max(80f, taban - 14f - 10f);
+                    durumKok.style.maxHeight = Mathf.Max(80f, taban - (Ucd ? UcdAlt + 10f : 14f) - 10f);   // u273: üst çubuğun altından
                 }
                 durumlar.Esitle(durumGoster);
                 return;

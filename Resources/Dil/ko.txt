@@ -6892,3 +6892,4 @@ BAŞARI BELGESİ	표창장
 fatura	청구서
 tatil	휴일
 Karanlık mod (koyu paneller, açık yazı)	다크 모드(어두운 패널, 밝은 글자)
+Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	상단 바 배치(지표는 위쪽 한 줄, 메뉴는 아래 가운데)

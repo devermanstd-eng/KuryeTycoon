@@ -283,9 +283,15 @@ def main():
                 continue
             oz, de = b.split(":", 1)
             oz, de = oz.strip(), de.strip()
-            if "rgb" not in de or oz.startswith("--"):
+            if "rgb" not in de or oz.startswith("--v2-"):
                 continue
-            yeni = cevir(oz, de, ":hover" in sec)
+            if oz.startswith("--"):
+                # kuralın içinde yeniden tanımlanan renk değişkeni (Dikkat kartı, hedefler, durum kartları: --yazi / --soluk)
+                tur = "color" if oz in ("--yazi", "--soluk", "--etiket", "--iyi", "--kotu", "--uyari", "--sari") else \
+                      "border-color" if oz in ("--cizgi", "--kenar", "--kenar-ust", "--cerceve", "--taban") else "background-color"
+                yeni = cevir(tur, de, ":hover" in sec)
+            else:
+                yeni = cevir(oz, de, ":hover" in sec)
             if yeni != de:
                 bildirimler.append("%s: %s;" % (oz, yeni))
         if bildirimler:

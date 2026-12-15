@@ -105,7 +105,7 @@ namespace KuryeTycoon
             if (agir) uiTikZamani = t + 0.125f;
             try
             {
-                if (hudV2Uygulanan != HudV2 || karanlikUygulanan != V2Karanlik) HudV2Uygula();   // Ayarlar > Arayüz görünümü / karanlık mod değişti (UiHudV2.cs)
+                if (hudV2Uygulanan != HudV2 || karanlikUygulanan != V2Karanlik || ucdUygulanan != Ucd) HudV2Uygula();   // Ayarlar > Arayüz görünümü / karanlık mod değişti (UiHudV2.cs)
                 UiUstYenile(agir);
                 UiDockYenile(agir);
                 UiHudV2Yenile(agir);
@@ -173,6 +173,9 @@ namespace KuryeTycoon
             var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
             if (stilV2 != null) root.styleSheets.Add(stilV2);
             else Debug.LogWarning("HUD v2 stili bulunamadı: Resources/UI/Arayuz/HudV2.uss");
+            // u273: ince üst çubuk düzeni (.hud-v2.ucd; ölçüler ve satır düzeni, renkler HudV2 / Karanlik'tan)
+            var stilUcd = Resources.Load<StyleSheet>("UI/Arayuz/UstCubuk");
+            if (stilUcd != null) root.styleSheets.Add(stilUcd);
             // u270: karanlık mod (.hud-v2.karanlik; HudV2.uss'ten sonra: aynı güçteki kuralları ezer)
             var stilKaranlik = Resources.Load<StyleSheet>("UI/Arayuz/Karanlik");
             if (stilKaranlik != null) root.styleSheets.Add(stilKaranlik);
