@@ -6893,3 +6893,8 @@ fatura	فاتورة
 tatil	عطلة
 Karanlık mod (koyu paneller, açık yazı)	الوضع الداكن (لوحات داكنة، نص فاتح)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	تخطيط الشريط العلوي (المؤشرات في صف واحد بالأعلى، والقائمة في الأسفل بالمنتصف)
+BUGÜN TESLİM	تم التوصيل اليوم
+KAYIP	المفقودة
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	ازدحام: الطلبات المنتظرة أكثر من المندوبين المتاحين. الحل: مندوبون أكثر أو تعزيز.
+Yolda kurye yok.	لا يوجد مندوبون في الطريق.
+Atama ve iade ayarları	إعدادات الإسناد والاسترداد

@@ -6893,3 +6893,8 @@ fatura	账单
 tatil	假日
 Karanlık mod (koyu paneller, açık yazı)	深色模式（深色面板，浅色文字）
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	顶部栏布局（指标在顶部一行，菜单在底部中间）
+BUGÜN TESLİM	今日送达
+KAYIP	流失
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	繁忙：等待的订单多于空闲骑手。对策：增加骑手或使用加成。
+Yolda kurye yok.	没有在途骑手。
+Atama ve iade ayarları	分配与退款设置

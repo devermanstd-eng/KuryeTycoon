@@ -6893,3 +6893,8 @@ fatura	fatura
 tatil	feriado
 Karanlık mod (koyu paneller, açık yazı)	Modo escuro (painéis escuros, texto claro)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Barra superior (indicadores em cima numa linha, menu em baixo ao centro)
+BUGÜN TESLİM	ENTREGUES HOJE
+KAYIP	PERDIDOS
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Sobrecarga: há mais pedidos à espera do que estafetas livres. Solução: mais estafetas ou um boost.
+Yolda kurye yok.	Nenhum estafeta a caminho.
+Atama ve iade ayarları	Definições de atribuição e reembolso

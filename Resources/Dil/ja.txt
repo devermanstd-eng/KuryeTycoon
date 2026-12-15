@@ -6893,3 +6893,8 @@ fatura	請求
 tatil	祝日
 Karanlık mod (koyu paneller, açık yazı)	ダークモード（暗いパネル、明るい文字）
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	上部バー配置（指標は上に一列、メニューは下中央）
+BUGÜN TESLİM	今日の配達
+KAYIP	逃した注文
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	混雑：空いている配達員より待ちの注文が多い。対策：配達員を増やすかブースト。
+Yolda kurye yok.	配達中の配達員はいません。
+Atama ve iade ayarları	割り当てと返金の設定

@@ -6893,3 +6893,8 @@ fatura	rachunek
 tatil	święto
 Karanlık mod (koyu paneller, açık yazı)	Tryb ciemny (ciemne panele, jasny tekst)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Górny pasek (wskaźniki u góry w jednym rzędzie, menu na dole pośrodku)
+BUGÜN TESLİM	DOSTARCZONE DZIŚ
+KAYIP	UTRACONE
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Duży ruch: więcej oczekujących zamówień niż wolnych kurierów. Rozwiązanie: więcej kurierów albo boost.
+Yolda kurye yok.	Brak kurierów w drodze.
+Atama ve iade ayarları	Ustawienia przydziału i zwrotów

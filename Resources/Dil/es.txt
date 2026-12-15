@@ -6893,3 +6893,8 @@ fatura	factura
 tatil	festivo
 Karanlık mod (koyu paneller, açık yazı)	Modo oscuro (paneles oscuros, texto claro)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Barra superior (indicadores arriba en una fila, menú abajo en el centro)
+BUGÜN TESLİM	ENTREGADOS HOY
+KAYIP	PERDIDOS
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Saturación: hay más pedidos esperando que repartidores libres. Solución: más repartidores o un impulso.
+Yolda kurye yok.	No hay repartidores en ruta.
+Atama ve iade ayarları	Ajustes de asignación y reembolso

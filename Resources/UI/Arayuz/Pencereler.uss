@@ -1,0 +1,121 @@
+/* Kurye Tycoon: pencere içlerinin ortak parçaları (u275, deneme dalı).
+   Yön: önce asıl içerik (liste), en üstte bir bakışta okunan özet şeridi; uzun açıklamalar ipucunda; seyrek değişen ayarlar
+   en altta katlanır bölümde (kapalı). Renkler yalnız değişkenlerden (--kart, --yazi, --soluk, --kenar, --cukur, --uyari ...):
+   klasik koyu, v2 açık ve karanlık modda kendiliğinden doğru renk. Kod: U.cs > OzetSeridi / OzetHapEkle / KatlanirEkle /
+   UyariSeridi. Yükleme sırası: Kurye, HudV2, UstCubuk, Pencereler, Karanlik (UiKok). */
+
+/* ---------------------------------------------------------------- özet şeridi */
+
+.ozet-serit {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin: 2px 0 10px 0;
+}
+.ozet-hap {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 8px;
+    padding: 7px 10px 6px 12px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: var(--kenar);
+    background-color: var(--kart);
+}
+.ozet-hap.son { margin-right: 0; }
+.ozet-sayi {
+    font-size: 22px;
+    color: var(--yazi);
+    -unity-font-style: bold;
+}
+.ozet-ad {
+    margin-top: -1px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    color: var(--soluk);
+}
+.ozet-hap.uyari { border-color: var(--uyari); }
+.ozet-hap.uyari .ozet-sayi { color: var(--uyari); }
+.ozet-hap.kotu { border-color: var(--kotu); }
+.ozet-hap.kotu .ozet-sayi { color: var(--kotu); }
+.ozet-hap.iyi .ozet-sayi { color: var(--iyi); }
+
+/* ---------------------------------------------------------------- uyarı şeridi */
+
+.uyari-serit {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0 0 10px 0;
+    padding: 8px 12px 8px 10px;
+    border-radius: 10px;
+    border-left-width: 4px;
+    border-color: var(--uyari);
+    background-color: var(--cukur);
+}
+.uyari-serit-yazi {
+    flex-shrink: 1;
+    font-size: 12.5px;
+    white-space: normal;
+    color: var(--yazi);
+}
+
+/* ---------------------------------------------------------------- satır içi durum hapı (ör. "Otomatik atama açılır: 3 / 20") */
+
+.atama-satir {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+}
+.durum-hap {
+    margin-left: 10px;
+    padding: 3px 10px 4px 10px;
+    border-radius: 10px;
+    background-color: var(--cukur);
+    font-size: 11.5px;
+    color: var(--soluk);
+}
+
+/* ---------------------------------------------------------------- boş liste */
+
+.bos-durum {
+    margin: 2px 0 6px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--cukur);
+    font-size: 12px;
+    color: var(--soluk);
+    -unity-text-align: middle-center;
+}
+
+/* ---------------------------------------------------------------- katlanır bölüm */
+
+.katlanir {
+    flex-shrink: 0;
+    margin-top: 14px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--kenar);
+    background-color: var(--kagit-acik);
+}
+.katlanir-bas {
+    flex-direction: row;
+    align-items: center;
+    padding: 9px 12px 9px 14px;
+    border-radius: 11px;
+}
+.katlanir-bas:hover { background-color: var(--kart-ust); }
+.katlanir-yazi {
+    font-size: 13px;
+    color: var(--yazi);
+}
+.katlanir-ok {
+    margin-left: 8px;
+    font-size: 11px;
+    color: var(--soluk);
+}
+.katlanir-govde { padding: 0 12px 10px 14px; }
+.katlanir.acik .katlanir-bas { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }

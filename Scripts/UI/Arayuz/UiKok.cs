@@ -176,6 +176,9 @@ namespace KuryeTycoon
             // u273: ince üst çubuk düzeni (.hud-v2.ucd; ölçüler ve satır düzeni, renkler HudV2 / Karanlik'tan)
             var stilUcd = Resources.Load<StyleSheet>("UI/Arayuz/UstCubuk");
             if (stilUcd != null) root.styleSheets.Add(stilUcd);
+            // u275: pencere içlerinin ortak parçaları (özet şeridi, katlanır bölüm, uyarı şeridi; renkler değişkenlerden)
+            var stilPencere = Resources.Load<StyleSheet>("UI/Arayuz/Pencereler");
+            if (stilPencere != null) root.styleSheets.Add(stilPencere);
             // u270: karanlık mod (.hud-v2.karanlik; HudV2.uss'ten sonra: aynı güçteki kuralları ezer)
             var stilKaranlik = Resources.Load<StyleSheet>("UI/Arayuz/Karanlik");
             if (stilKaranlik != null) root.styleSheets.Add(stilKaranlik);

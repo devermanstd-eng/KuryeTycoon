@@ -6893,3 +6893,8 @@ fatura	facture
 tatil	férié
 Karanlık mod (koyu paneller, açık yazı)	Mode sombre (panneaux sombres, texte clair)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Barre supérieure (indicateurs en haut sur une ligne, menu en bas au centre)
+BUGÜN TESLİM	LIVRÉS AUJOURD'HUI
+KAYIP	PERDUES
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Saturation : plus de commandes en attente que de livreurs libres. Solution : plus de livreurs ou un boost.
+Yolda kurye yok.	Aucun livreur en route.
+Atama ve iade ayarları	Réglages d'attribution et de remboursement

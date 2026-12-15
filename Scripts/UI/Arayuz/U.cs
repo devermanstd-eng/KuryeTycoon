@@ -204,6 +204,71 @@ namespace KuryeTycoon
             Renk(l, Acik ? Okunur(renk) : Okunur(Color.Lerp(renk, Color.white, 0.35f)));
         }
 
+        // ------------------------------------------------------------------ u275: pencere içleri (Pencereler.uss)
+
+        /// <summary>Özet şeridindeki tek gösterge: büyük sayı, altında küçük büyük harfli ad (Siparişler: bekleyen, yolda, …).</summary>
+        public class OzetHap
+        {
+            public VisualElement kok;
+            public Label sayi, ad;
+            /// <summary>Durum rengi: "uyari" / "kotu" / "iyi" sınıfı (yalnız biri), boşsa düz.</summary>
+            public void Durum(string sinif)
+            {
+                foreach (var s in new[] { "uyari", "kotu", "iyi" }) kok.EnableInClassList(s, s == sinif);
+            }
+        }
+
+        /// <summary>Özet şeridi: yan yana eşit genişlikte göstergeler (OzetHapEkle ile doldurulur).</summary>
+        public static VisualElement OzetSeridi(VisualElement ust) => El(ust, "ozet-serit");
+
+        public static OzetHap OzetHapEkle(VisualElement serit, string ad)
+        {
+            var h = new OzetHap();
+            h.kok = El(serit, "ozet-hap");
+            h.sayi = Kalin(h.kok, "0", "ozet-sayi");
+            h.ad = Yazi(h.kok, ad, "ozet-ad", "tek-satir");
+            return h;
+        }
+
+        /// <summary>
+        /// Katlanır bölüm: başlığa tıklayınca gövde açılır / kapanır (seyrek değişen ayarlar listenin altında kapalı durur).
+        /// Açık / kapalı durumu oturum boyunca anahtara göre hatırlanır (pencere yeniden kurulsa da).
+        /// </summary>
+        public class Katlanir
+        {
+            public VisualElement kok, bas, govde;
+            public Label yazi, ok;
+            internal string anahtar;
+            internal static readonly Dictionary<string, bool> Durumlar = new Dictionary<string, bool>();
+            public bool Acik => Durumlar.TryGetValue(anahtar, out var a) && a;
+            public void Uygula()
+            {
+                bool a = Acik;
+                Goster(govde, a);
+                if (ok.text != (a ? "▲" : "▼")) ok.text = a ? "▲" : "▼";
+                kok.EnableInClassList("acik", a);
+            }
+        }
+
+        public static Katlanir KatlanirEkle(VisualElement ust, string anahtar, string baslik)
+        {
+            var k = new Katlanir { anahtar = anahtar };
+            k.kok = El(ust, "katlanir");
+            k.bas = Tikla(El(k.kok, "katlanir-bas"), () => { Katlanir.Durumlar[anahtar] = !k.Acik; k.Uygula(); });
+            k.yazi = Kalin(k.bas, baslik, "katlanir-yazi", "esnek");
+            k.ok = Kalin(k.bas, "▼", "katlanir-ok");
+            k.govde = El(k.kok, "katlanir-govde");
+            k.Uygula();
+            return k;
+        }
+
+        /// <summary>Uyarı şeridi: solda renkli kenar, kısa tek cümle (ayrıntı ipucunda).</summary>
+        public static Label UyariSeridi(VisualElement ust, string metin, out VisualElement serit)
+        {
+            serit = El(ust, "uyari-serit");
+            return Yazi(serit, metin, "uyari-serit-yazi");
+        }
+
         public static Label Bolum(VisualElement ust, string metin)
         {
             var s = El(ust, "bolum");

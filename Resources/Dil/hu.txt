@@ -6893,3 +6893,8 @@ fatura	számla
 tatil	ünnep
 Karanlık mod (koyu paneller, açık yazı)	Sötét mód (sötét panelek, világos szöveg)
 Üst çubuk düzeni (göstergeler üstte tek satırda, menü altta ortada)	Felső sáv (mutatók fent egy sorban, menü lent középen)
+BUGÜN TESLİM	MA KISZÁLLÍTVA
+KAYIP	ELVESZETT
+Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost.	Csúcsidő: több rendelés vár, mint ahány szabad futár van. Megoldás: több futár vagy boost.
+Yolda kurye yok.	Nincs úton lévő futár.
+Atama ve iade ayarları	Kiosztási és visszatérítési beállítások

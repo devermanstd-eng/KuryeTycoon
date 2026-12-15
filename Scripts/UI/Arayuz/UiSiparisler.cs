@@ -16,8 +16,11 @@ namespace KuryeTycoon
             U.Onay otoAta, karOncele, karaListe;
             U.Secenekler iadePolitikasi;
             Label iadeOzet;
-            Label elleNot, basitNot, yogunluk, kayipOzet, bekleyenBaslik, bekleyenBos, yoldaBaslik, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
-            VisualElement kurumsalKap;
+            Label elleNot, basitNot, bekleyenBaslik, bekleyenBos, yoldaBaslik, yoldaBos, robotNot, sonBaslik, kurumsalBaslik, kurumsalNot;
+            VisualElement kurumsalKap, yogunlukSerit;
+            // u275: üstte özet şeridi, altta katlanır ayarlar
+            U.OzetHap hapBekleyen, hapYolda, hapTeslim, hapKayip;
+            U.Katlanir ayarlar;
             U.Liste<int, KurumsalSiparisler.Teklif, KurumsalSatir> kurumsal;
 
             class KurumsalSatir
@@ -57,27 +60,15 @@ namespace KuryeTycoon
 
             protected override void Kur()
             {
-                var om = OrderManager.I;
-                otoAta = U.OnayEkle(kok, Dil.L("Otomatik atama (dispatcher)"), () => OrderManager.I.autoAssign,
-                                    v => { if (!OrderManager.I.otoAtamaKilitli) OrderManager.I.autoAssign = v; });
-                elleNot = U.Yazi(kok, "", "kucuk", "uyari-renk");   // u128: otomatik atama kilitliyken
-                karOncele = U.OnayEkle(kok, Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"), () => OrderManager.I.prioritizeProfit,
-                                       v => OrderManager.I.prioritizeProfit = v);
-                basitNot = U.Yazi(kok, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."), "kucuk", "soluk");
-                yogunluk = U.Yazi(kok, Dil.L("YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma."),
-                                  "kucuk", "uyari-renk");
-                yogunluk.style.marginTop = 4;
-                kayipOzet = U.Yazi(kok, "", "kucuk", "soluk");
-
-                // Dolandırıcılık ve iade (Dolandiricilik.cs)
-                var iadeBaslik = U.Yazi(kok, Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):"), "kucuk", "soluk");
-                iadeBaslik.style.marginTop = 8;
-                iadePolitikasi = U.SecenekEkle(kok, Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => Dolandiricilik.Politika = v);
-                ui.Ipucu(iadePolitikasi.kok, () => Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
-                karaListe = U.OnayEkle(kok, Dil.L("Kara liste: şaka sipariş veren adreslerden sipariş alma"), () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
-                iadeOzet = U.Yazi(kok, "", "kucuk", "soluk");
-                kayipOzet.style.marginTop = 4;
-                ui.Ipucu(kayipOzet, () =>
+                // u275: önce bir bakışta özet (bekleyen, yolda, bugün teslim, kayıp), sonra atama satırı ve listeler; uzun açıklamalar
+                // ipucunda; seyrek değişen ayarlar (kâr önceliği, iade politikası, kara liste) en altta katlanır bölümde.
+                var ozet = U.OzetSeridi(kok);
+                hapBekleyen = U.OzetHapEkle(ozet, Dil.L("BEKLEYEN"));
+                hapYolda = U.OzetHapEkle(ozet, Dil.L("YOLDA"));
+                hapTeslim = U.OzetHapEkle(ozet, Dil.L("BUGÜN TESLİM"));
+                hapKayip = U.OzetHapEkle(ozet, Dil.L("KAYIP"));
+                hapKayip.kok.AddToClassList("son");
+                ui.Ipucu(hapKayip.kok, () =>
                 {
                     var o = OrderManager.I;
                     return Dil.F("Yoğunluk yüzünden sipariş vermeyen {0} · vazgeçen müşteri (ücret pahalı) {1} · ", o.busyLostToday, o.lostToday) +
@@ -89,6 +80,16 @@ namespace KuryeTycoon
                            Dil.F("Ağırlık: 20 kg'a kadar bisiklet, scooter, motor ve araba; {0:0} kg ve üstü sadece araba.\n", GameData.HeavyKg) +
                            Dil.F("Menzil (tek teslimatta en uzun yol): {0}. Bu mesafeye giden kurye yoksa sipariş kaçar ve itibar biraz düşer.", GameData.MenzilOzeti());
                 });
+
+                U.UyariSeridi(kok, Dil.L("Yoğunluk: bekleyen sipariş boştaki kuryeden fazla. Çözüm: daha çok kurye ya da boost."), out yogunlukSerit);
+                ui.Ipucu(yogunlukSerit, () => Dil.L("YOĞUNLUK: bekleyen sipariş boştaki kuryeden fazla. Bazı müşteriler sipariş vermiyor (bir kısmı düşük puan bırakıyor), teslimat alanı daraldı. Çözüm: daha çok kurye ya da boost; kurye hesapların doluysa yeni dükkan alma."));
+
+                var atama = U.El(kok, "atama-satir");
+                otoAta = U.OnayEkle(atama, Dil.L("Otomatik atama (dispatcher)"), () => OrderManager.I.autoAssign,
+                                    v => { if (!OrderManager.I.otoAtamaKilitli) OrderManager.I.autoAssign = v; });
+                elleNot = U.Yazi(atama, "", "durum-hap");   // u128: otomatik atama kilitliyken ne zaman açılacağı
+                ui.Ipucu(elleNot, () => Dil.L("Elle atama: her siparişi bir kuryeye sen ver (satırdaki \"Ata\" en uygun kuryeye, açınca kurye seçip \"Ata\"). ") +
+                                        Dil.F("Otomatik atama açılır: {0}.", OrderManager.I.OtoAtamaIlerleme));
 
                 // Kurumsal (catering) teklifler: kabul edilirse teslim saatinden ~50 dk önce sipariş açılır
                 kurumsalBaslik = U.Bolum(kok, Dil.L("KURUMSAL SİPARİŞLER"));
@@ -123,12 +124,13 @@ namespace KuryeTycoon
                 });
 
                 bekleyenBaslik = U.Bolum(kok, Dil.L("BEKLEYEN"));
-                bekleyenBos = U.Yazi(kok, Dil.L("Bekleyen sipariş yok."), "kucuk", "soluk");
+                bekleyenBos = U.Yazi(kok, Dil.L("Bekleyen sipariş yok."), "bos-durum");
                 bekleyenKap = U.El(kok, "kolon");
                 bekleyen = new U.Liste<int, Order, Satir>(bekleyenKap, o => o.id, SatirKur, s => s.kok, SatirYenile);
 
                 yoldaBaslik = U.Bolum(kok, Dil.L("YOLDA"));
                 robotNot = U.Yazi(kok, "", "kucuk", "soluk");
+                yoldaBos = U.Yazi(kok, Dil.L("Yolda kurye yok."), "bos-durum");
                 yoldaKap = U.El(kok, "kolon");
                 yolda = new U.Liste<Courier, Courier, YoldaSatir>(yoldaKap, c => c, c =>
                 {
@@ -170,6 +172,19 @@ namespace KuryeTycoon
                     U.Renk(s.baslik, o.keptByCourier ? U.Uyari : o.ozelTur >= 0 ? OzelSiparisler.Renk : U.YaziRengi);
                     U.Renk(s.yazi, o.keptByCourier || o.deliveredCold ? U.Uyari : U.Soluk);
                 });
+
+                // u275: seyrek değişen ayarlar en altta, kapalı
+                ayarlar = U.KatlanirEkle(kok, "siparis-ayarlar", Dil.L("Atama ve iade ayarları"));
+                var g = ayarlar.govde;
+                karOncele = U.OnayEkle(g, Dil.L("Atamada kârı öncele (kapalıysa en hızlı kurye)"), () => OrderManager.I.prioritizeProfit,
+                                       v => OrderManager.I.prioritizeProfit = v);
+                basitNot = U.Yazi(g, Dil.L("Basit atama: en yakın kuryeye teklif eder. Akıllı atama Gelişim menüsünde."), "kucuk", "soluk");
+                var iadeBaslik = U.Yazi(g, Dil.L("İade politikası (müşteri \"gelmedi / eksik geldi\" deyip iade isterse):"), "kucuk", "soluk");
+                iadeBaslik.style.marginTop = 8;
+                iadePolitikasi = U.SecenekEkle(g, Dolandiricilik.PolitikaAdlari, () => Dolandiricilik.Politika, v => Dolandiricilik.Politika = v);
+                ui.Ipucu(iadePolitikasi.kok, () => Dolandiricilik.PolitikaAciklama(Dolandiricilik.Politika));
+                karaListe = U.OnayEkle(g, Dil.L("Kara liste: şaka sipariş veren adreslerden sipariş alma"), () => Dolandiricilik.KaraListe, v => Dolandiricilik.KaraListe = v);
+                iadeOzet = U.Yazi(g, "", "kucuk", "soluk");
             }
 
             Satir SatirKur(Order o)
@@ -315,9 +330,19 @@ namespace KuryeTycoon
                 otoAta.Yenile();
                 otoAta.kok.SetEnabled(!om.otoAtamaKilitli);
                 U.Goster(elleNot, om.otoAtamaKilitli);
-                if (om.otoAtamaKilitli)
-                    U.Metin(elleNot, Dil.L("Elle atama: her siparişi bir kuryeye sen ver (satırdaki \"Ata\" en uygun kuryeye, açınca kurye seçip \"Ata\"). ") +
-                                     Dil.F("Otomatik atama açılır: {0}.", om.OtoAtamaIlerleme));
+                if (om.otoAtamaKilitli) U.Metin(elleNot, Dil.F("Otomatik atama açılır: {0}.", om.OtoAtamaIlerleme));
+
+                // özet şeridi
+                int lostTotal = om.busyLostToday + om.lostToday + om.cancelledToday + om.heavyLostToday + om.menzilLostToday;
+                int teslim = 0;
+                foreach (var c in CourierManager.I.Couriers) teslim += c.deliveriesToday;
+                U.Metin(hapBekleyen.sayi, om.Pending.Count.ToString());
+                hapBekleyen.Durum(om.Pending.Count == 0 ? "" : om.IsBusy ? "kotu" : "uyari");
+                U.Metin(hapYolda.sayi, om.Active.Count.ToString());
+                U.Metin(hapTeslim.sayi, teslim.ToString());
+                hapTeslim.Durum(teslim > 0 ? "iyi" : "");
+                U.Metin(hapKayip.sayi, lostTotal.ToString());
+                hapKayip.Durum(lostTotal > 0 ? "kotu" : "");
                 iadePolitikasi.Yenile();
                 karaListe.Yenile();
                 U.Metin(iadeOzet, Dolandiricilik.BugunOzet());
@@ -325,9 +350,7 @@ namespace KuryeTycoon
                 U.Goster(karOncele.kok, akilli);
                 if (akilli) karOncele.Yenile();
                 U.Goster(basitNot, !akilli);
-                U.Goster(yogunluk, om.IsBusy);
-                int lostTotal = om.busyLostToday + om.lostToday + om.cancelledToday + om.heavyLostToday + om.menzilLostToday;
-                U.Metin(kayipOzet, Dil.F("Bugün kaybedilen sipariş: {0} · toplu teslimat: {1}  (ayrıntı için üstüne gel)", lostTotal, om.batchedToday));
+                U.Goster(yogunlukSerit, om.IsBusy);
 
                 var ks = KurumsalSiparisler.I;
                 bool kurumsalVar = ks != null && ks.Teklifler.Count > 0;
@@ -356,6 +379,7 @@ namespace KuryeTycoon
                 var yoldakiler = new List<Courier>();
                 foreach (var c in CourierManager.I.Couriers) if (c.OrderCount > 0) yoldakiler.Add(c);
                 yolda.Esitle(yoldakiler);
+                U.Goster(yoldaBos, yoldakiler.Count == 0 && !robot);
 
                 var sonlar = om.History.Count > 8 ? om.History.GetRange(0, 8) : om.History;
                 U.Goster(sonBaslik.parent, sonlar.Count > 0);
