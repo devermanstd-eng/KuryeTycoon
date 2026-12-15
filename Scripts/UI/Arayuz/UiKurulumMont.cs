@@ -266,12 +266,12 @@ namespace KuryeTycoon
             // kask (u249): bükülmez; sabit yaması ağın hemen üstünde (sonra kurulan lamba yamasının altında)
             string onek = KurulumSahneGorselleri.Onek;
             var onu = KsMontOnu.Yukle(onek);
-            var kd = onu != null ? Resources.Load<Texture2D>(onek + "kask_yama") : null;
-            if (onu != null && kd != null)
+            var kaskDoku = onu != null ? Resources.Load<Texture2D>(onek + "kask_yama") : null;
+            if (onu != null && kaskDoku != null)
             {
                 ag.tutma = onu;
                 m.kask = U.Gecirgen(ksTuval, "ks-katman");   // ks-katman: stretch-to-fill; boyanmaz (tint beyaz)
-                m.kask.style.backgroundImage = new StyleBackground(kd);
+                m.kask.style.backgroundImage = new StyleBackground(kaskDoku);
                 KsYuzdeYer(m.kask, onu.x0, onu.y0, onu.x1, onu.y1);
                 U.Goster(m.kask, false);
             }
