@@ -50,6 +50,8 @@ namespace KuryeTycoon
         public KsArma[] armalar;
         /// <summary>Şirket adının basıldığı yerler (çanta, mont); eski yerlesim.json'da yok (boş: ad yazılmaz).</summary>
         public KsYazi[] yazilar;
+        /// <summary>Montun ayrı katmanı (u250; UiKurulumMont.cs > KeMontKatmanKur); eski yerlesim.json'da yok (null ya da boş: eski yol).</summary>
+        public KsMontKatman montKatman;
 
         /// <param name="onek">Görsellerin Resources ön eki: "UI/Kurulum/" (orijinal) ya da "UI/KurulumToon/" (toon render; KurulumSahneGorselleri.Onek).</param>
         public static KurulumSahneYerlesim Yukle(string onek = "UI/Kurulum/")

@@ -25,11 +25,28 @@ namespace KuryeTycoon
     /// ~0,06 sn süren hızlı bir itiş (ilk uç ~0,25 sn'de, ~2,5–3°); etek ikinci, daha hızlı ve sönümlü bir yay: gövdenin ivmesiyle ters
     /// yönde sürüklenir. Tıklanan yanın tersine sallanır; fare üstüne gelince çok hafif kıpırdar (sessiz).
     /// Toon ve klasik görünümde aynı (ağ tuvalin içinde: toon fırça filtresi ağa da uygulanır).
+    /// KATMANLI KİP (u250; tercih edilen): yukarıdaki sahne-eğme duvarı, süpürgeliği ve zemini de büküyordu ("duvara basılmış
+    /// resim"). Render'da montun ayrı katmanı varsa (Kurye Tycoon > Blender > Kurulum sahnesi: yalnız mont katmanı; yerlesim.json
+    /// > montKatman) montsuz arka plan sabit durur, yalnız mont (ve şirket rengi parçaları, göğüs baskıları) kanca çevresinde
+    /// döner ve eteği bükülür; duvardaki gölgesi gecikmeli döner; kask en üstte sabit (KeMontKatmanKur). Yoksa sahne-eğme.
     /// </summary>
     public class KeMontAg : VisualElement
     {
         /// <summary>Bükülen bir resim: dokusu, sahnedeki yeri (0–1) ve boyası (şirket rengi; sahne için beyaz).</summary>
-        public class Katman { public Texture2D doku; public float x0, y0, x1, y1; public Color renk = Color.white; }
+        public class Katman
+        {
+            public Texture2D doku; public float x0, y0, x1, y1; public Color renk = Color.white;
+            /// <summary>Şirket rengi: -1 boyanmaz, 0 ana, 1 ikincil (GameUI.KeMontBoya).</summary>
+            public int boya = -1;
+            /// <summary>Gecikmeli açıyla döner (montun duvardaki gölgesi; yalnız katmanlı kipte).</summary>
+            public bool gecikmeli;
+        }
+
+        /// <summary>
+        /// Katmanlı kip (u250): katmanlar montun kendi saydam resimleri (mont_golge / mont_katman / _ana / _ikincil); bölgenin her
+        /// noktası tam döner (kuşak ve tutma yok), arkadaki duvar hiç bükülmez (mont_arka sabit, ayrı öğe).
+        /// </summary>
+        public bool tam;
 
         /// <summary>[0] sahne (tam resim), sonra boyanan katmanlar (yerlesim.json > katmanlar).</summary>
         public readonly List<Katman> katmanlar = new List<Katman>();
@@ -85,13 +102,18 @@ namespace KuryeTycoon
         /// Sahnedeki (u, v) noktasının (0–1) büküldükten sonraki yeri (tuvalde px; dg, dy tuvalin boyu) ve o noktadaki dönme açısı
         /// (radyan; baskıların yön vektörleri de bununla döner).
         /// </summary>
-        public Vector2 Bukulmus(float u, float v, float dg, float dy, out float donme)
+        public Vector2 Bukulmus(float u, float v, float dg, float dy, out float donme, bool gecikmeli = false)
         {
-            float w = Gecis(solDis, solIc, u) * Gecis(sagDis, sagIc, u) * Gecis(ustDis, ustIc, v) * Gecis(altDis, altIc, v);
-            if (w > 0f && tutma != null) w *= 1f - Tut(u, v);   // kask kımıldamaz
             float s = Mathf.Clamp01((v - kanca.y) / Mathf.Max(1e-4f, altIc - kanca.y));
             float simdi = aci + bukum * s * s, gec = gecAci + gecBukum * s * s;
-            donme = w * (w * simdi + (1f - w) * gec);
+            if (tam)
+                donme = gecikmeli ? gec : simdi;                // katmanlı: her nokta tam döner (gölge gecikmeli)
+            else
+            {
+                float w = Gecis(solDis, solIc, u) * Gecis(sagDis, sagIc, u) * Gecis(ustDis, ustIc, v) * Gecis(altDis, altIc, v);
+                if (w > 0f && tutma != null) w *= 1f - Tut(u, v);   // kask kımıldamaz
+                donme = w * (w * simdi + (1f - w) * gec);
+            }
             float px = kanca.x * dg, py = kanca.y * dy;
             float x = u * dg - px, y = v * dy - py;
             float c = Mathf.Cos(donme), sn = Mathf.Sin(donme);
@@ -128,7 +150,7 @@ namespace KuryeTycoon
                     for (int i = 0; i <= NX; i++)
                     {
                         float u = Mathf.Lerp(ax0, ax1, i / (float)NX);
-                        var p = Bukulmus(u, v, dg, dy, out _);
+                        var p = Bukulmus(u, v, dg, dy, out _, k.gecikmeli);
                         kv.Add(new Vertex
                         {
                             position = new Vector3(p.x - ox, p.y - oy, Vertex.nearZ),
@@ -192,14 +214,29 @@ namespace KuryeTycoon
         }
     }
 
+    /// <summary>
+    /// Montun ayrı katmanının yeri (u250; yerlesim.json > montKatman; Tools/Blender/kurulum_sahne.py > mk_uret yazar): bütün
+    /// mont_* dosyalarının sahnedeki ortak dikdörtgeni (0–1), askı kancası (kx, ky) ve hangi dosyaların yazıldığı.
+    /// </summary>
+    [System.Serializable]
+    public class KsMontKatman
+    {
+        public float x0, y0, x1, y1, kx, ky;
+        public bool ana, ikincil, kask, golge;
+        public bool Gecerli => x1 > x0 && y1 > y0;
+    }
+
     public partial class GameUI
     {
         /// <summary>Askıdaki montun durumu (KeDurum.mont): ağ, gövde açısı / hızı, etek payı / hızı, gecikmeli kopyalar, itiş.</summary>
         class KeMont
         {
             public KeMontAg ag;
-            /// <summary>Kaskın sabit yaması (mont sallanırken ağın üstünde; kask_yama.png). Yoksa null.</summary>
+            /// <summary>Kaskın sabit yaması (ağın üstünde; eski yol: kask_yama.png, yalnız sallanırken; katmanlı: mont_kask.png, hep). Yoksa null.</summary>
             public VisualElement kask;
+            /// <summary>Katmanlı kip (u250): montsuz arka plan öğesi; ağ, arka ve kask hep görünür.</summary>
+            public VisualElement arka;
+            public bool katmanli;
             public float aci, hiz, bukum, bukumHiz, gecAci, gecBukum;
             /// <summary>Süren itişin kalan süresi (sn) ve ivmesi (rad/sn²).</summary>
             public float itisKalan, itisIvme;
@@ -227,6 +264,9 @@ namespace KuryeTycoon
         KeMont KeMontKur(KsEtkilesim e)
         {
             if (ksTuval == null || ksDoku == null || e.x1 <= e.x0 || e.y1 <= e.y0) return null;
+            // u250: render'da montun ayrı katmanı varsa (yerlesim.json > montKatman) duvar hiç bükülmez; yoksa sahneyi eğen eski yol
+            var katmanli = KeMontKatmanKur(e);
+            if (katmanli != null) return katmanli;
             float hm = e.y1 - e.y0;                                         // montun boyu (resmin yüksekliğine oranla)
             float hx = hm * ksDoku.height / Mathf.Max(1f, ksDoku.width);    // aynı uzunluk yatayda (resmin genişliğine oranla)
             var ag = new KeMontAg();
@@ -257,7 +297,8 @@ namespace KuryeTycoon
                     var kd = KurulumSahneGorselleri.Katman(k.kod);
                     if (kd == null) continue;
                     // renk: 0 ana / 1 ikincil (şirket rengi değişince KeMontBoya yeniler)
-                    ag.katmanlar.Add(new KeMontAg.Katman { doku = kd, x0 = k.x0, y0 = k.y0, x1 = k.x1, y1 = k.y1, renk = KsTon(k.renk == 1 ? secondary : primary) });
+                    ag.katmanlar.Add(new KeMontAg.Katman { doku = kd, x0 = k.x0, y0 = k.y0, x1 = k.x1, y1 = k.y1, boya = k.renk == 1 ? 1 : 0,
+                                                           renk = KsTon(k.renk == 1 ? secondary : primary) });
                 }
             ksTuval.Add(ag);
             KsYuzdeYer(ag, ag.rx0, ag.ry0, ag.rx1, ag.ry1);
@@ -278,18 +319,68 @@ namespace KuryeTycoon
             return m;
         }
 
+        /// <summary>
+        /// Katmanlı kip (u250; Tools/Blender/kurulum_sahne.py > "mont katmani"): montSUZ arka plan (mont_arka.png) sabit bir öğe;
+        /// ağın katmanları montun duvardaki gölgesi (mont_golge, gecikmeli), montun kendisi (mont_katman) ve boyanan parçaları
+        /// (_ana / _ikincil); en üstte kask (mont_kask.png; montun önünde kaldığı yer saydam). Hepsi aynı dikdörtgende. Ağ ve arka
+        /// hep görünür (dururken de: açı 0'da resim render'ın aynısı; başlarken / dururken geçiş sıçraması olmaz). Dosyalar ya da
+        /// yerleşim kaydı yoksa null (eski yol).
+        /// </summary>
+        KeMont KeMontKatmanKur(KsEtkilesim e)
+        {
+            var mk = ksYer != null ? ksYer.montKatman : null;
+            if (mk == null || !mk.Gecerli) return null;
+            string onek = KurulumSahneGorselleri.Onek;
+            var montDoku = Resources.Load<Texture2D>(onek + "mont_katman");
+            var arkaDoku = Resources.Load<Texture2D>(onek + "mont_arka");
+            if (montDoku == null || arkaDoku == null) return null;
+            var golgeDoku = mk.golge ? Resources.Load<Texture2D>(onek + "mont_golge") : null;
+            var anaDoku = mk.ana ? Resources.Load<Texture2D>(onek + "mont_katman_ana") : null;
+            var ikiDoku = mk.ikincil ? Resources.Load<Texture2D>(onek + "mont_katman_ikincil") : null;
+            var kaskDoku = mk.kask ? Resources.Load<Texture2D>(onek + "mont_kask") : null;
+
+            var arka = U.Gecirgen(ksTuval, "ks-katman");   // ks-katman: stretch-to-fill; boyanmaz (tint beyaz)
+            arka.style.backgroundImage = new StyleBackground(arkaDoku);
+            KsYuzdeYer(arka, mk.x0, mk.y0, mk.x1, mk.y1);
+
+            var ag = new KeMontAg { tam = true };
+            float hm = e.y1 - e.y0;
+            ag.kanca = mk.kx > 0f && mk.ky > 0f ? new Vector2(mk.kx, mk.ky)
+                     : e.cx > 0f && e.cy > 0f ? new Vector2(e.cx, e.cy) : new Vector2(e.x0 + 0.4902f * (e.x1 - e.x0), e.y0 + 0.0242f * hm);
+            ag.altIc = e.y1 - 0.05f * hm;                  // etek payının ölçüsü (aşağı doğru artan bükülme: s = 1 burada)
+            ag.rx0 = mk.x0; ag.ry0 = mk.y0; ag.rx1 = mk.x1; ag.ry1 = mk.y1;
+            void KatmanEkle(Texture2D t, int boya, bool gec)
+            {
+                if (t == null) return;
+                ag.katmanlar.Add(new KeMontAg.Katman
+                {
+                    doku = t, x0 = mk.x0, y0 = mk.y0, x1 = mk.x1, y1 = mk.y1, boya = boya, gecikmeli = gec,
+                    renk = boya == 1 ? KsTon(secondary) : boya == 0 ? KsTon(primary) : Color.white,
+                });
+            }
+            KatmanEkle(golgeDoku, -1, true);
+            KatmanEkle(montDoku, -1, false);
+            KatmanEkle(anaDoku, 0, false);
+            KatmanEkle(ikiDoku, 1, false);
+            ksTuval.Add(ag);
+            KsYuzdeYer(ag, ag.rx0, ag.ry0, ag.rx1, ag.ry1);
+            var m = new KeMont { ag = ag, arka = arka, katmanli = true, sonZaman = Time.unscaledTime };
+            if (kaskDoku != null)
+            {
+                m.kask = U.Gecirgen(ksTuval, "ks-katman");
+                m.kask.style.backgroundImage = new StyleBackground(kaskDoku);
+                KsYuzdeYer(m.kask, mk.x0, mk.y0, mk.x1, mk.y1);
+            }
+            ag.Yenile();
+            return m;
+        }
+
         /// <summary>Ağdaki boyanan katmanların rengi (KeYaz'dan, renk değişince): katman öğeleriyle aynı ton (KsTon).</summary>
         void KeMontBoya(KeMont m)
         {
-            if (m == null || m.ag == null || ksYer == null || ksYer.katmanlar == null) return;
-            int i = 1;
-            foreach (var k in ksYer.katmanlar)
-            {
-                if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0 || KurulumSahneGorselleri.Katman(k.kod) == null) continue;
-                if (i >= m.ag.katmanlar.Count) break;
-                m.ag.katmanlar[i].renk = KsTon(k.renk == 1 ? secondary : primary);
-                i++;
-            }
+            if (m == null || m.ag == null) return;
+            foreach (var k in m.ag.katmanlar)
+                if (k != null && k.boya >= 0) k.renk = KsTon(k.boya == 1 ? secondary : primary);
             m.ag.Yenile();
         }
 
@@ -348,7 +439,11 @@ namespace KuryeTycoon
             if (m == null || m.ag == null) return;
             float dt = Mathf.Clamp(simdi - m.sonZaman, 0f, 0.1f);
             m.sonZaman = simdi;
-            if (!m.oynuyor) { U.Goster(m.ag, false); if (m.kask != null) U.Goster(m.kask, false); return; }
+            if (!m.oynuyor)
+            {
+                if (!m.katmanli) { U.Goster(m.ag, false); if (m.kask != null) U.Goster(m.kask, false); }
+                return;
+            }
             float w1 = 2f * Mathf.PI * KeMontFrekans, w2 = 2f * Mathf.PI * KeMontEtekFrekans;
             float gHiz = 2f * KeMontEnCok * w1;                // açısal hızın sınırı (art arda tıklamada sınırsız büyümesin)
             int adim = Mathf.Max(1, Mathf.CeilToInt(dt * 240f));
@@ -385,8 +480,17 @@ namespace KuryeTycoon
             {
                 m.aci = m.hiz = m.bukum = m.bukumHiz = m.gecAci = m.gecBukum = 0f;
                 m.oynuyor = false;
-                U.Goster(m.ag, false);
-                if (m.kask != null) U.Goster(m.kask, false);
+                if (m.katmanli)
+                {
+                    // katmanlı: ağ yerinde kalır (açı 0: render'daki duruş)
+                    m.ag.aci = m.ag.bukum = m.ag.gecAci = m.ag.gecBukum = 0f;
+                    m.ag.Yenile();
+                }
+                else
+                {
+                    U.Goster(m.ag, false);
+                    if (m.kask != null) U.Goster(m.kask, false);
+                }
                 KeMontYazilar(d, false);
                 return;
             }

@@ -313,6 +313,28 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Kurulum sahnesinin yalnız mont katmanı (u250; KURYE_KURULUM_SADECE=mont; birkaç dakika): sahne kurulur ama
+        /// sahne.png, katman_*.png ve etkileşim kareleri YENİDEN ÇİZİLMEZ; yalnız montun çevresindeki küçük dikdörtgen birkaç kez
+        /// çizilir: mont_arka.png (montsuz duvar), mont_golge.png, mont_katman(_ana / _ikincil).png, mont_kask.png ve yerlesim.json'a
+        /// "montKatman" eklenir. Arayüz bunlarla montu duvardan ayrı sallar (UiKurulumMont.cs); yoksa sahneyi eğen eski yol.
+        /// Diskteki sahne.png bu betiğin tam üretimiyle aynı olmalı (kamera / nesne yerleri değişmediyse öyledir).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi: yalnız mont katmanı")]
+        static void KurulumSahnesiMont()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_SADECE", "mont" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
+        /// <summary>Aynısı toon denemesi için (Resources/UI/KurulumToon/; eşikler ve tabanın ışık çizimi toon tam üretiminden:
+        /// önce "Kurulum sahnesini üret (toon deneme)" en az bir kez çalışmış olmalı). Gölge kademeli değil, montun biçiminden
+        /// küçük yumuşak lacivert-mor gölge.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi (toon deneme): yalnız mont katmanı")]
+        static void KurulumSahnesiToonMont()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_STIL", "toon" }, { "KURYE_KURULUM_SADECE", "mont" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
         /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
         /// vurgu_dil / _sehir / _ses / _ekran / _grafik / _klavye.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
