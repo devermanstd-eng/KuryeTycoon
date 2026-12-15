@@ -3921,6 +3921,8 @@ MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u
 # u248: arayuz montu artik kareyle degil, sahne resmini egerek sallar (sonumlu sarkac + etegin gecikmesi: UiKurulumMont.cs);
 # kareler (e_mont_*) yalniz eski surumler icin uretilir. Donme noktasi askinin kancasi: yerlesim.json > etkilesimler > mont > cx, cy.
 MONT_KANCA = (-2.62, -0.09, 1.846)                    # aski_ciz'deki kok_cift("Ks_mont", ...) ile ayni nokta
+# u249: kask (kask_ciz) mont sallanirken kimildamamali: arayuz kask_yama.png / kask_yama.json'u kullanir. Sahne yeniden
+# render edilince (klasik ve toon) repo kokunden calistir: python3 Tools/Blender/kurulum_kask_yama.py (kask yeri degisirse oradaki KASK_*).
 # Pedal 'cark' (u237): aynakolun tam turu PEDAL_DURUS esit durusa bolunur (durus 0 = sahne.png, 1..PEDAL_DURUS-1 = kareler).
 # Arayuz aciyi kendi tutar: tiklayinca hiz verir, surtunmeyle yavaslatir, durdugu durusun karesinde BIRAKIR (tabana donmez);
 # sonraki tiklama o acidan devam eder. Durus sayisi arttikca yavas donus daha akici olur (kare sayisi = PEDAL_DURUS - 1).

@@ -14,6 +14,11 @@ namespace KuryeTycoon
     ///  • Dışarıdaki ince kuşakta (solda duvara düşen gölge, sağda kask kayışının ucu, altta süpürgelik) etki yumuşakça
     ///    sıfıra iner; kuşağın dış kenarı hiç kımıldamaz: ağ sahneye dikişsiz oturur. Render'daki gölge montun hemen yanında
     ///    durduğu için montla birlikte, kuşakta da biraz GECİKEREK (yavaşlatılmış açıyla) kayar: duvara düşen gölge gibi.
+    ///  • Montun yanındaki KASK (kendi kancasında) kımıldamaz (u249; önceden montla birlikte sallanıyordu): kask_yama.json'daki
+    ///    "tutma" ızgarası kaskın bölgesinde bükülmeyi bastırır (montun pikselleri hariç; kenarı yumuşak) ve mont sallanırken
+    ///    kask_yama.png (kask + kayışları + duvardaki gölgesi, sahne.png'den; montun pikselleri saydam) ağın üstüne sabit çizilir.
+    ///    İkisini Tools/Blender/kurulum_kask_yama.py üretir (render gerekmez; sahne yeniden render edilince yeniden çalıştırılır).
+    ///    Dosyalar yoksa kask eskisi gibi ağla bükülür.
     ///  • Aynı bükülme şirket rengi katmanlarına (katman_ana / katman_ikincil, aynı renk tonuyla) ve göğüsteki baskılara
     ///    (şirket adı, altındaki satır) uygulanır. Mont durunca ağ gizlenir: sahne render'daki hâliyle (bayt bayt) görünür.
     /// Fizik (GameUI.KeMontYaz): sönümlü sarkaç (θ'' = −ω²·sin θ − (2/τ)·θ' + itiş), ~1 Hz, genlik ~0,8 sn'de 1/e; tıklama
@@ -36,6 +41,23 @@ namespace KuryeTycoon
         public float solDis, solIc, sagIc, sagDis, ustDis, ustIc, altIc, altDis;
         /// <summary>Gövdenin açısı, eteğin ek açısı ve kuşaktaki (gölge) gecikmeli kopyaları (radyan; artı: etek sağa).</summary>
         public float aci, bukum, gecAci, gecBukum;
+
+        /// <summary>Bükülmeyi bastıran bölge (kask; KsMontOnu): 0–1 ızgara, null: yok.</summary>
+        public KsMontOnu tutma;
+
+        /// <summary>Tutma ızgarasının (u, v) noktasındaki değeri (hücre ortalarından doğrusal; bölge dışında 0).</summary>
+        float Tut(float u, float v)
+        {
+            var t = tutma;
+            if (t == null || u < t.x0 || u > t.x1 || v < t.y0 || v > t.y1) return 0f;
+            float fx = (u - t.x0) / (t.x1 - t.x0) * t.nx - 0.5f, fy = (v - t.y0) / (t.y1 - t.y0) * t.ny - 0.5f;
+            int ix = Mathf.Clamp(Mathf.FloorToInt(fx), 0, t.nx - 1), iy = Mathf.Clamp(Mathf.FloorToInt(fy), 0, t.ny - 1);
+            int ix1 = Mathf.Min(ix + 1, t.nx - 1), iy1 = Mathf.Min(iy + 1, t.ny - 1);
+            float tx = Mathf.Clamp01(fx - ix), ty = Mathf.Clamp01(fy - iy);
+            float a = Mathf.Lerp(t.tutma[iy * t.nx + ix], t.tutma[iy * t.nx + ix1], tx);
+            float b = Mathf.Lerp(t.tutma[iy1 * t.nx + ix], t.tutma[iy1 * t.nx + ix1], tx);
+            return Mathf.Clamp01(Mathf.Lerp(a, b, ty));
+        }
 
         /// <summary>Ağın bölmeleri (yatay, dikey).</summary>
         const int NX = 26, NY = 28;
@@ -66,6 +88,7 @@ namespace KuryeTycoon
         public Vector2 Bukulmus(float u, float v, float dg, float dy, out float donme)
         {
             float w = Gecis(solDis, solIc, u) * Gecis(sagDis, sagIc, u) * Gecis(ustDis, ustIc, v) * Gecis(altDis, altIc, v);
+            if (w > 0f && tutma != null) w *= 1f - Tut(u, v);   // kask kımıldamaz
             float s = Mathf.Clamp01((v - kanca.y) / Mathf.Max(1e-4f, altIc - kanca.y));
             float simdi = aci + bukum * s * s, gec = gecAci + gecBukum * s * s;
             donme = w * (w * simdi + (1f - w) * gec);
@@ -137,12 +160,46 @@ namespace KuryeTycoon
         }
     }
 
+    /// <summary>
+    /// Montun önünde / yanında sabit kalan nesne (kask): Resources/UI/Kurulum(Toon)/kask_yama.json (Tools/Blender/kurulum_kask_yama.py).
+    /// x0..y1: kask_yama.png'nin sahnedeki yeri (0–1); tutma: nx × ny ızgara (üstten aşağı, soldan sağa; 0–1), ağın bükülmesi bu
+    /// oranda bastırılır.
+    /// </summary>
+    [System.Serializable]
+    public class KsMontOnu
+    {
+        public float x0, y0, x1, y1;
+        public int nx, ny;
+        public float[] tutma;
+
+        public bool Gecerli => x1 > x0 && y1 > y0 && nx > 0 && ny > 0 && tutma != null && tutma.Length >= nx * ny;
+
+        /// <summary>&lt;onek&gt;kask_yama.json'ı okur; yoksa ya da bozuksa null.</summary>
+        public static KsMontOnu Yukle(string onek)
+        {
+            var ta = Resources.Load<TextAsset>(onek + "kask_yama");
+            if (ta == null) return null;
+            try
+            {
+                var k = JsonUtility.FromJson<KsMontOnu>(ta.text);
+                return k != null && k.Gecerli ? k : null;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("Kurulum sahnesi: kask_yama.json okunamadı: " + ex.Message);   // dil:yok
+                return null;
+            }
+        }
+    }
+
     public partial class GameUI
     {
         /// <summary>Askıdaki montun durumu (KeDurum.mont): ağ, gövde açısı / hızı, etek payı / hızı, gecikmeli kopyalar, itiş.</summary>
         class KeMont
         {
             public KeMontAg ag;
+            /// <summary>Kaskın sabit yaması (mont sallanırken ağın üstünde; kask_yama.png). Yoksa null.</summary>
+            public VisualElement kask;
             public float aci, hiz, bukum, bukumHiz, gecAci, gecBukum;
             /// <summary>Süren itişin kalan süresi (sn) ve ivmesi (rad/sn²).</summary>
             public float itisKalan, itisIvme;
@@ -205,7 +262,20 @@ namespace KuryeTycoon
             ksTuval.Add(ag);
             KsYuzdeYer(ag, ag.rx0, ag.ry0, ag.rx1, ag.ry1);
             U.Goster(ag, false);
-            return new KeMont { ag = ag, sonZaman = Time.unscaledTime };
+            var m = new KeMont { ag = ag, sonZaman = Time.unscaledTime };
+            // kask (u249): bükülmez; sabit yaması ağın hemen üstünde (sonra kurulan lamba yamasının altında)
+            string onek = KurulumSahneGorselleri.Onek;
+            var onu = KsMontOnu.Yukle(onek);
+            var kd = onu != null ? Resources.Load<Texture2D>(onek + "kask_yama") : null;
+            if (onu != null && kd != null)
+            {
+                ag.tutma = onu;
+                m.kask = U.Gecirgen(ksTuval, "ks-katman");   // ks-katman: stretch-to-fill; boyanmaz (tint beyaz)
+                m.kask.style.backgroundImage = new StyleBackground(kd);
+                KsYuzdeYer(m.kask, onu.x0, onu.y0, onu.x1, onu.y1);
+                U.Goster(m.kask, false);
+            }
+            return m;
         }
 
         /// <summary>Ağdaki boyanan katmanların rengi (KeYaz'dan, renk değişince): katman öğeleriyle aynı ton (KsTon).</summary>
@@ -278,7 +348,7 @@ namespace KuryeTycoon
             if (m == null || m.ag == null) return;
             float dt = Mathf.Clamp(simdi - m.sonZaman, 0f, 0.1f);
             m.sonZaman = simdi;
-            if (!m.oynuyor) { U.Goster(m.ag, false); return; }
+            if (!m.oynuyor) { U.Goster(m.ag, false); if (m.kask != null) U.Goster(m.kask, false); return; }
             float w1 = 2f * Mathf.PI * KeMontFrekans, w2 = 2f * Mathf.PI * KeMontEtekFrekans;
             float gHiz = 2f * KeMontEnCok * w1;                // açısal hızın sınırı (art arda tıklamada sınırsız büyümesin)
             int adim = Mathf.Max(1, Mathf.CeilToInt(dt * 240f));
@@ -316,6 +386,7 @@ namespace KuryeTycoon
                 m.aci = m.hiz = m.bukum = m.bukumHiz = m.gecAci = m.gecBukum = 0f;
                 m.oynuyor = false;
                 U.Goster(m.ag, false);
+                if (m.kask != null) U.Goster(m.kask, false);
                 KeMontYazilar(d, false);
                 return;
             }
@@ -324,6 +395,7 @@ namespace KuryeTycoon
             m.ag.gecAci = m.gecAci;
             m.ag.gecBukum = m.gecBukum;
             U.Goster(m.ag, true);
+            if (m.kask != null) U.Goster(m.kask, true);
             m.ag.Yenile();
             KeMontYazilar(d, true);
         }
