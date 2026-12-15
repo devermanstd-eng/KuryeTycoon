@@ -591,7 +591,7 @@
 .rk-masa-halka {
     position: absolute;
     border-width: 1.5px;
-    border-color: rgb(246, 236, 220);   /* buharın kremi, kahvenin köpüğüne yakın */
+    border-color: rgb(206, 152, 98);   /* u253: kahvenin köpüğünün (fincan kenarındaki krema) rengi */
     opacity: 0;
 }
 /* telefonun bildirim kartı: kilit ekranındaki kartların biçimi (render'daki kartlar buzlu cam; bu üstte, biraz daha dolu) */

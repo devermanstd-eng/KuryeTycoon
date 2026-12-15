@@ -235,6 +235,8 @@ namespace KuryeTycoon
         Vector2 kkvKat;
         float kkvYari;
         float kkvBas = -100f, kkvSure = 4f, kkvTepe = 1f, kkvSonraki, kkvYazilan = -1f;
+        /// <summary>Takvim köşesi kendiliğinden kalksın mı (u253: kapalı).</summary>
+        static readonly bool KkvAcik = false;
         readonly float[] kkvP = new float[KycKivrimEl.N + 1], kkvH = new float[KycKivrimEl.N + 1];
 
         static VisualElement KkvKap(VisualElement ust)
@@ -337,6 +339,8 @@ namespace KuryeTycoon
         void KkvCanlandir(float simdi, float ruzgar)
         {
             if (kkvKok == null) return;
+            // u253: takvim sayfasının kalkması kapalı (oyuncu istemedi); açmak için KkvAcik = true
+            if (!KkvAcik) { KkvYaz(0f); return; }
             if (simdi >= kkvSonraki)
             {
                 var r = kycRastgele ?? new System.Random();

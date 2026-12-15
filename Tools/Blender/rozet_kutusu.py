@@ -6623,6 +6623,29 @@ def kalem_katmani(S, cam, oda, isiklar):
     d = np.where(bant & (m < 0.5), d, 1.0)
     koyu = np.clip((1.0 - d - 0.04) / 0.96, 0.0, 1.0)              # kucuk farklar (gurultu) golge sayilmaz
     d = 1.0 - koyu
+    d_iz = d                                                        # kalem_yok'un izi: sahne.png'deki ESKI golgeyi ortsun
+    # u253: kalem.png'nin golgesi oran golgesinden degil, kalemin kendi seklinden. Oran golgesi kalemin ucunda ve kagidin kenarinda
+    # lekeli, hayalet izler birakiyordu (yuvarlaninca kalemle birlikte gidiyordu). Yeni golge: govde maskesi, golgenin dustugu
+    # yone (oran golgesinin agirlik merkezinden, kalemin eksenine dik) birkac piksel suruklenir, yumusatilir; toon'da esiklenir.
+    govde = (m > 0.5).astype(np.float32)
+    if govde.sum() > 20:
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        gs = float(govde.sum())
+        c0 = ((yy * govde).sum() / gs, (xx * govde).sum() / gs)
+        sec = govde > 0.5
+        P = np.stack([yy[sec] - c0[0], xx[sec] - c0[1]], 1)
+        _, _, vt = np.linalg.svd(P, full_matrices=False)
+        nr = np.array([-vt[0][1], vt[0][0]], dtype=np.float32)
+        pn = (yy - c0[0]) * nr[0] + (xx - c0[1]) * nr[1]
+        isaret = 1.0 if float((pn * koyu * (m < 0.3)).sum()) >= 0.0 else -1.0
+        kay = nr * isaret * (5.0 if TOON else 4.0)
+        sh = np.zeros_like(govde)
+        for f in np.linspace(0.0, 1.0, 6):
+            sh = np.maximum(sh, np.roll(np.roll(govde, int(round(kay[0] * f)), 0), int(round(kay[1] * f)), 1))
+        sh = _kutu_bulanik(sh, 1 if TOON else 2, np)
+        if TOON:
+            sh = np.clip((sh - 0.4) * 5.0, 0.0, 1.0)
+        d = (1.0 - sh * (0.5 if TOON else 0.45)).astype(np.float32)
     alfa = 1.0 - (1.0 - m) * d
     kalem_mi = np.clip(m * 40.0, 0.0, 1.0)
     on = np.clip(W - ((1.0 - m) * d)[:, :, None] * B, 0.0, 1.0) * kalem_mi[:, :, None]
@@ -6634,7 +6657,7 @@ def kalem_katmani(S, cam, oda, isiklar):
     cik[:, :, :3] = renk
     cik[:, :, 3] = alfa
     _yaz(cik, os.path.join(CIKTI, "kalem.png"))
-    iz = np.maximum(m, 1.0 - d).astype(np.float32)                 # kalemin ve golgesinin izi
+    iz = np.maximum(m, np.maximum(1.0 - d_iz, 1.0 - d)).astype(np.float32)   # kalemin ve (eski + yeni) golgesinin izi
     iz = np.clip(_kutu_bulanik(iz, 2, np) * 5.0, 0.0, 1.0)
     iz = _kutu_bulanik(iz, 1, np)
     yama = np.empty((h, w, 4), dtype=np.float32)

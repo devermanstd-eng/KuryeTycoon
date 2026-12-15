@@ -11,9 +11,9 @@ namespace KuryeTycoon
     ///    hafif "tok", sonra salınımın uçlarında gittikçe kısık birer tık (üç çeşit, rastgele). ~1,2 sn.
     ///  • alet_plastik: şerit metrenin plastik gövdesi panoya vurur (daha parlak, kuru "tok"), şeridin çelik ucu ince tıklar.
     ///  • alet_yumusak: kablo kangalı / eldiven: panoya yumuşak, alçak vuruş ve kısa hışırtı, geri salınımda daha hafif.
-    ///  • kutu_ac: alet çantasının kapağı açılırken menteşe gıcırtısı (sürtünmeli kayma), kapak dayanağa varınca (~0,43 sn) metal tık
+    ///  • kutu_ac: alet çantasının kapağı açılırken menteşe gıcırtısı (sürtünmeli kayma), kapak dayanağa varınca (~0,27 sn) metal tık
     ///    ve küçük geri sekme.
-    ///  • kutu_kapa: kapak inerken hafif hava, oturunca (~0,30 sn) tok "klak" (gövdenin alçak sesi, sacın kısa çınlaması, mandal
+    ///  • kutu_kapa: kapak inerken hafif hava, oturunca (~0,22 sn) tok "klak" (gövdenin alçak sesi, sacın kısa çınlaması, mandal
     ///    tıkı) ve küçük bir sekme.
     /// Zamanlar UiAyarlarAletler.cs'deki kapak eğrisiyle (AyhKutuP) ve sarkaç frekansıyla (~1,6 Hz) uyumlu.
     /// </summary>
@@ -211,14 +211,14 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Alet çantası açılırken: menteşe gıcırtısı (sürtünmeli kayma: 95 → 170 Hz düzensiz darbe dizisi, ~1,3 ve ~3 kHz
-        /// rezonanstan; 0,04–0,40 sn, hafif), kapak dayanağa varınca (0,43 sn) metal tık + küçük alçak tok, geri sekmede ince tık.
+        /// rezonanstan; 0,03–0,25 sn, hafif), kapak dayanağa varınca (0,27 sn) metal tık + küçük alçak tok, geri sekmede ince tık.
         /// </summary>
         static float[] KutuAc()
         {
             int n = (int)(0.75f * Hiz);
             var d = new float[n];
             var r = new System.Random(71);
-            const float b0 = 0.04f, b1 = 0.40f;
+            const float b0 = 0.03f, b1 = 0.25f;   // u253: kapak daha hızlı açılır
             int j0 = (int)(b0 * Hiz), j1 = Mathf.Min(n, (int)(b1 * Hiz));
             var tr = new float[n];
             float faz = 0f;
@@ -241,15 +241,15 @@ namespace KuryeTycoon
             }
             Olcekle(gic, 0.28f);
             for (int j = 0; j < n; j++) d[j] += gic[j];
-            Tink(d, r, 0.43, 1900f, 0.55f, 60f);
-            Tok(d, r, 0.432, 180f, 0.5f, 0.4f);
-            Tink(d, r, 0.52, 2100f, 0.12f, 70f);
+            Tink(d, r, 0.27, 1900f, 0.55f, 60f);
+            Tok(d, r, 0.272, 180f, 0.5f, 0.4f);
+            Tink(d, r, 0.34, 2100f, 0.12f, 70f);
             SesSentez.Normallestir(d, 0.6f);
             return d;
         }
 
         /// <summary>
-        /// Alet çantası kapanırken: kapak inerken hafif hava (kabaran alçak geçirgenli gürültü), oturunca (0,30 sn) tok "klak":
+        /// Alet çantası kapanırken: kapak inerken hafif hava (kabaran alçak geçirgenli gürültü), oturunca (0,22 sn) tok "klak":
         /// gövdenin alçak sesi (~105 Hz), sacın kısa uyumsuz çınlaması (~780 Hz), mandalın tıkı; 0,12 sn sonra küçük sekme.
         /// </summary>
         static float[] KutuKapa()
@@ -257,7 +257,7 @@ namespace KuryeTycoon
             int n = (int)(0.7f * Hiz);
             var d = new float[n];
             var r = new System.Random(73);
-            const float vurus = 0.30f;
+            const float vurus = 0.22f;   // u253: 0,30 → 0,22 (kapanış hızlandı)
             var h = SesSentez.Beyaz(n, r);
             SesSentez.AlcakGecir(h, Hiz, 900f);
             for (int j = 0; j < n; j++)
@@ -278,8 +278,8 @@ namespace KuryeTycoon
             }
             Tink(d, r, vurus + 0.002, 780f, 0.55f, 22f);
             Tink(d, r, vurus + 0.008, 2400f, 0.3f, 90f);
-            Tok(d, r, vurus + 0.12, 140f, 0.25f, 0.3f);
-            Tink(d, r, vurus + 0.12, 820f, 0.12f, 30f);
+            Tok(d, r, vurus + 0.10, 140f, 0.25f, 0.3f);
+            Tink(d, r, vurus + 0.10, 820f, 0.12f, 30f);
             SesSentez.Normallestir(d, 0.75f);
             return d;
         }

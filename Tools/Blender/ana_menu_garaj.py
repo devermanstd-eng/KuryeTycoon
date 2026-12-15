@@ -3700,7 +3700,7 @@ def toon_hazirla(yukle=False):
 # HIZLI KIP: KURYE_GARAJ_SADECE=canli (hepsi) ya da canli_mont / canli_canta / canli_tabela / canli_teker (virgulle): sahne kurulur;
 # garaj.png, katmanlar ve yamalar CIZILMEZ (diskten okunur), yalniz nesnenin cevresindeki kucuk dikdortgen birkac kez cizilir.
 # Tam uretim de sonunda bunlari yazar. Dosyalar ya da canli kaydi yoksa arayuz o esyayi oynatmaz (saat, kepenk ve zil yine calisir).
-CANLI_KODLAR = ("teker", "canta", "mont", "tabela")
+CANLI_KODLAR = ("mont", "tabela")   # u253: teker ve canta artik kare (garaj kareleri: pedal, zil, canta kapagi)
 CANLI_KLASOR = "Canli"
 # katman dikdortgenine pay (px, 1920 genislikte; golge ve sallanma payi dahil): sol, sag, ust, alt
 CANLI_PAY = {"mont": (46, 46, 8, 26), "canta": (34, 34, 26, 16), "tabela": (30, 30, 14, 34), "teker": (20, 20, 20, 20)}
@@ -4243,7 +4243,9 @@ def canli_yerlesime_yaz(kayitlar):
         return False
     yeni = [k for k in kayitlar if k]
     kodlar = set(k["kod"] for k in yeni)
-    eski = [e for e in ((veri.get("canli") or {}).get("nesneler") or []) if e.get("kod") not in kodlar]
+    # u253: artik uretilmeyen nesnelerin (teker, canta: kareye dondu) kayitlari da silinir
+    eski = [e for e in ((veri.get("canli") or {}).get("nesneler") or [])
+            if e.get("kod") not in kodlar and e.get("kod") in CANLI_KODLAR + ("zil",)]
     sira = {k: i for i, k in enumerate(CANLI_KODLAR + ("zil",))}
     liste = sorted(eski + yeni, key=lambda e: sira.get(e.get("kod"), 99))
     veri["canli"] = {"surum": CANLI_SURUM, "nesneler": liste}
@@ -4255,6 +4257,258 @@ def canli_yerlesime_yaz(kayitlar):
         fh.write("\n")
     log("yerlesim guncellendi: canli", [e.get("kod") for e in liste])
     return True
+
+
+# ------------------------------------------------------------------ garaj kareleri (pedal, zil, canta kapagi; u253)
+# Kurulum ekranindaki etkilesimlerin (kurulum_sahne.py > ETKILESIM) garajdaki hali: nesne Blender'da GERCEKTEN oynatilir ve her
+# durusu ayri cizilir (resmi dondurmek / egmek yok). Arayuz (UiAnaMenuEtkilesim.cs > Amk*) kareleri sirayla gosterir:
+#   pedal  'cark'    aynakolun tam turu GK_PEDAL_DURUS esit durusa bolunur; durdugu durusta kalir (kurulumdaki gibi)
+#   zil    'dizi'    kolun ve canin kucuk kimildamasi, iki tur (cin cin)
+#   canta  'anahtar' kapak mentesesinde acilir (kurulumdaki CANTA_KAPAK_ACI), yine tiklaninca kapanir; ses fermuar
+# Dosyalar Canli/ altinda: k_<kod>_<i>.png (i = 1..kare): YAMA = garaj.png + (kare i - kare 0) (fark yontemi: degismeyen pikseller
+# tabanla birebir ayni), alfa YALNIZ degisen yerde (cantanin onundeki baskilar ve armalar, arayuzun yazdigi, ortulmez);
+# k_<kod>_<i>_ana / _ikincil.png sirket rengine boyanan parcalar (gri isik x kazanc, alfa = maske x degisen); k_<kod>_<i>_v_<v>.png
+# isik varyantlari: yamanin pikseli x (varyant yamasi / taban) orani (piksel piksel; garaj_isik_<v>.png diskten, render yok).
+# garaj_yerlesim.json > canliKare > kareler: kod, tur, kare, fps, tekrar, ses, x0..y1 (sicak nokta), kx0..ky1 (karelerin yeri),
+# ana / ikincil, varyantlar. HIZLI KIP: KURYE_GARAJ_SADECE=kare (yalniz bunlar) ya da canli (canli nesneler + bunlar).
+GK_PEDAL_DURUS = 24
+GK_LISTE = (
+    dict(kod='pedal', tur='cark', kare=GK_PEDAL_DURUS - 1, fps=26, tekrar=1, ses='pedal', pay=14, en_az=26),
+    dict(kod='zil', tur='dizi', kare=3, fps=28, tekrar=2, ses='zil', pay=12, en_az=30),
+    dict(kod='canta', tur='anahtar', kare=None, fps=26, tekrar=1, ses='fermuar', pay=30, en_az=0),
+)
+GK_SURUM = 1
+
+
+def gk_poz(kod, i):
+    """Karenin durusu (0 = taban: garaj.png'deki hal). Pedal garajda GK_PEDAL_DURUS durusa bolunur."""
+    if kod == 'pedal':
+        a = 2 * math.pi * i / float(GK_PEDAL_DURUS)
+        POZ['aynakol'].rotation_euler = (0.0, a, 0.0)
+        for o, taban in POZ['pedallar']:
+            o.rotation_euler = (0.0, taban - a, 0.0)
+    else:
+        poz(kod, i)
+
+
+def gk_kare_sayisi(e):
+    return int(e['kare']) if e['kare'] is not None else int(CANTA_KARE)
+
+
+def gk_alan(e, px_x, px_y):
+    """(sicak nokta 0-1, yama dikdortgeni piksel) ya da None."""
+    kod = e['kod']
+    obs = [o for o in (GRUP.get(kod) or []) if not o.hide_render]
+    if not obs:
+        log("UYARI kare: grup bos", kod)
+        return None
+    n = gk_kare_sayisi(e)
+    gk_poz(kod, 0)
+    sicak_obs = _canli_tekil(CANLI_GRUP.get('canta') or []) if kod == 'canta' else obs
+    sicak = resim_kutusu(sicak_obs or obs)
+    b = list(resim_kutusu(obs))
+    for i in range(1, n + 1):
+        gk_poz(kod, i)
+        k = resim_kutusu(obs)
+        if k:
+            b = [min(b[0], k[0]), min(b[1], k[1]), max(b[2], k[2]), max(b[3], k[3])]
+    gk_poz(kod, 0)
+    if sicak is None or b is None:
+        return None
+    s = px_x / 1920.0
+    pay = (e['pay'] + (CANLI_TOON_PAY if TOON else 0)) * s
+    R = (max(0, int(math.floor(b[0] * px_x - pay))), max(0, int(math.floor(b[1] * px_y - pay))),
+         min(px_x, int(math.ceil(b[2] * px_x + pay))), min(px_y, int(math.ceil(b[3] * px_y + pay))))
+    if R[2] - R[0] < 8 or R[3] - R[1] < 8:
+        return None
+    return _canli_sicak(sicak, px_x, px_y, float(e.get('en_az', 0))), R
+
+
+def gk_oran(kod, R, S, px_x, px_y):
+    """Isik varyantlarinin piksel orani (varyant yamasi / taban; dikdortgende) ve alfasi: {v: (oran (h, w, 3), alfa (h, w))}."""
+    import numpy as np
+    out = {}
+    try:
+        with open(os.path.join(CIKTI, ONEK + "_yerlesim.json"), "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+    except Exception:
+        return out
+    isik = veri.get("isik") or {}
+    kodlar = list(veri.get("isikVaryantlar") or [])
+    try:
+        ox, oy = int(round(float(isik.get("x0", 0.0)) * px_x)), int(round(float(isik.get("y0", 0.0)) * px_y))
+    except Exception:
+        ox, oy = 0, 0
+    hh, ww = S.shape[0], S.shape[1]
+    for v in kodlar:
+        yol = os.path.join(CIKTI, "%s_isik_%s.png" % (ONEK, v))
+        if not os.path.exists(yol):
+            continue
+        try:
+            P = _oku(yol)
+            hP, wP = P.shape[0], P.shape[1]
+            td = P[::-1]
+            cik = np.zeros((hh, ww, 4), dtype=np.float32)
+            ax0, ay0 = max(R[0], ox), max(R[1], oy)
+            ax1, ay1 = min(R[0] + ww, ox + wP), min(R[1] + hh, oy + hP)
+            if ax1 <= ax0 or ay1 <= ay0:
+                continue
+            cik[ay0 - R[1]:ay1 - R[1], ax0 - R[0]:ax1 - R[0]] = td[ay0 - oy:ay1 - oy, ax0 - ox:ax1 - ox]
+            Pk = cik[::-1]
+            a = np.clip(Pk[:, :, 3], 0.0, 1.0)
+            if float(a.max()) < 0.02:
+                continue
+            o = np.clip(Pk[:, :, :3] / np.maximum(S, 1.0 / 255.0), 0.05, 4.0)
+            o = np.where((a > 0.02)[:, :, None], o, 1.0)
+            # komsuluktan yumusak (tek piksellik gurultu karelerde parlamasin); alfa agirlikli
+            w_ = _bulanik(a.astype(np.float32), 1)
+            o = _bulanik((o * a[:, :, None]).astype(np.float32), 1) / np.maximum(w_, 1e-3)[:, :, None]
+            o = np.where((w_ > 0.02)[:, :, None], o, 1.0)
+            out[v] = (o.astype(np.float32), a.astype(np.float32))
+        except Exception:
+            log("HATA kare varyant orani %s %s\n" % (kod, v) + traceback.format_exc())
+    return out
+
+
+def gk_uret(e, px_x, px_y, ornek, sahne):
+    """Bir etkilesimin karelerini yazar -> yerlesim kaydi ya da None."""
+    import numpy as np
+    kod = e['kod']
+    al = gk_alan(e, px_x, px_y)
+    if al is None:
+        log("UYARI kare: %s yerlesmedi" % kod)
+        return None
+    sicak, R = al
+    n = gk_kare_sayisi(e)
+    t0 = time.time()
+    log("kare:", kod, n, "kare, dikdortgen", R)
+    klasor = canli_klasor()
+    kareler, maskeler = {}, {}
+    mk_opak_ayar()
+    try:
+        for i in range(0, n + 1):
+            gk_poz(kod, i)
+            kareler[i] = _canli_ciz("k_%s_%d.png" % (kod, i), px_x, px_y, ornek, R)
+        mk_maske_ayar()
+        for i in range(1, n + 1):
+            gk_poz(kod, i)
+            maskeler[i] = mk_maske_ciz(os.path.join(OUT_DIR, "k_%s_%d_maske.png" % (kod, i)), px_x, px_y, R,
+                                       [(list(ANA), 'k'), (list(IKINCIL), 'y')])
+    except Exception:
+        log("HATA kare %s (cizim)\n" % kod + traceback.format_exc())
+        return None
+    finally:
+        gk_poz(kod, 0)
+        mk_opak_ayar()
+    try:
+        h_tam = sahne.shape[0]
+        S = _kirp(sahne, R, h_tam)[:, :, :3]
+        hh = min([S.shape[0]] + [k.shape[0] for k in kareler.values()] + [m.shape[0] for m in maskeler.values()])
+        ww = min([S.shape[1]] + [k.shape[1] for k in kareler.values()] + [m.shape[1] for m in maskeler.values()])
+        S = S[:hh, :ww]
+        k0 = kareler[0][:hh, :ww, :3]
+        s = px_x / 1920.0
+        ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+        xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+        kenar = np.clip((np.minimum(ys, xs) + 0.5) / max(1.0, 4.0 * s), 0.0, 1.0)
+        oranlar = gk_oran(kod, R, S, px_x, px_y)
+        kz = {kk: canli_kazanc(kk, sahne, px_x, px_y) for kk in ("ana", "ikincil")}
+        var_ana = var_iki = False
+        var_v = set()
+        yazilan = set()
+
+        def yaz4(rgb_, a_, ad):
+            cik = np.zeros((hh, ww, 4), dtype=np.float32)
+            cik[:, :, :3] = rgb_
+            cik[:, :, 3] = np.clip(a_, 0.0, 1.0)
+            _yaz(cik, os.path.join(klasor, ad))
+            yazilan.add(ad)
+
+        for i in range(1, n + 1):
+            ki = kareler[i][:hh, :ww, :3]
+            w = degisen_agirlik(ki, k0, esik=0.035 if not TOON else 0.02)
+            w = np.clip(_bulanik(w.astype(np.float32), max(1, int(round(1.5 * s)))) * 1.15, 0.0, 1.0) * kenar
+            renk = np.clip(S + (ki - k0), 0.0, 1.0)
+            renk = renk * (1.0 - w[:, :, None]) + np.clip(ki, 0.0, 1.0) * w[:, :, None]
+            yaz4(renk, w, "k_%s_%d.png" % (kod, i))
+            top = maskeler[i][:hh, :ww]
+            rgb = top[:, :, 0] + top[:, :, 1] + top[:, :, 2]
+            m = np.clip(top[:, :, 3], 0.0, 1.0)
+            for kk, kanal in (("ana", 0), ("ikincil", 1)):
+                ma = np.where(rgb > 1e-4, m * top[:, :, kanal] / np.maximum(rgb, 1e-4), 0.0) * w
+                if float(ma.max()) >= 0.02:
+                    yaz4(np.clip(renk * kz[kk], 0.0, 1.0), ma, "k_%s_%d_%s.png" % (kod, i, kk))
+                    if kk == "ana":
+                        var_ana = True
+                    else:
+                        var_iki = True
+            for v, (o, a) in oranlar.items():
+                av = w * a
+                if float(av.max()) < 0.02:
+                    continue
+                yaz4(np.clip(renk * o, 0.0, 1.0), av, "k_%s_%d_v_%s.png" % (kod, i, v))
+                var_v.add(v)
+        # bu etkilesimin eski (artik yazilmayan) dosyalari
+        for ad in os.listdir(klasor):
+            temel = ad[:-5] if ad.endswith(".meta") else ad
+            if temel.startswith("k_%s_" % kod) and temel.endswith(".png") and temel not in yazilan:
+                try:
+                    os.remove(os.path.join(klasor, ad))
+                except Exception:
+                    pass
+        # varyant dosyasi her karede olmayabilir: kayit yalniz butun karelerinde olanlari sayar (eksik karede taban gorunur)
+        tam_v = [v for v in (oranlar.keys()) if v in var_v and all(("k_%s_%d_v_%s.png" % (kod, i, v)) in yazilan for i in range(1, n + 1))]
+        kayit = {"kod": kod, "tur": e['tur'], "kare": n, "fps": float(e['fps']), "tekrar": int(e['tekrar']), "ses": e['ses'],
+                 "x0": sicak["x0"], "y0": sicak["y0"], "x1": sicak["x1"], "y1": sicak["y1"],
+                 "kx0": round(R[0] / float(px_x), 5), "ky0": round(R[1] / float(px_y), 5),
+                 "kx1": round((R[0] + ww) / float(px_x), 5), "ky1": round((R[1] + hh) / float(px_y), 5),
+                 "ana": bool(var_ana), "ikincil": bool(var_iki), "varyantlar": sorted(var_v)}
+        if len(tam_v) != len(var_v):
+            log("kare: %s varyantlari bazi karelerde yok (arayuz eksik karede tabani gosterir)" % kod, sorted(var_v), tam_v)
+        log("ok kare %s %.0f sn (%d dosya, varyant %s)" % (kod, time.time() - t0, len(yazilan), sorted(var_v)))
+        return kayit
+    except Exception:
+        log("HATA kare %s (birlestirme)\n" % kod + traceback.format_exc())
+        return None
+
+
+GK_ACIKLAMA = (" canliKare: tiklaninca Blender'da oynatilmis kareleri gosterilen esyalar (UiAnaMenuEtkilesim.cs > Amk): kod pedal "
+               "(tur cark: kare + 1 durus tam tur, durdugu durusta kalir), zil (dizi), canta (anahtar: kapak acilir / kapanir); "
+               "x0..y1 sicak nokta, kx0..ky1 Canli/k_<kod>_<i>.png karelerinin yeri, ana / ikincil boyanan katmanlar, varyantlar "
+               "isik varyantlarinin kareleri (ana_menu_garaj.py > garaj kareleri).")
+
+
+def gk_hepsi(px_x, px_y, ornek, sahne):
+    """Pedal, zil ve canta kapaginin kareleri; garaj_yerlesim.json > canliKare. Taban isik (varyant 'ic') ile cizilir."""
+    varyant_uygula("ic")
+    if TOON:
+        toon_ic_isik(None)
+    t0 = time.time()
+    kayitlar = []
+    for e in GK_LISTE:
+        try:
+            k = gk_uret(e, px_x, px_y, ornek, sahne)
+            if k:
+                kayitlar.append(k)
+        except Exception:
+            log("HATA kare", e['kod'], "\n" + traceback.format_exc())
+    yol = os.path.join(CIKTI, ONEK + "_yerlesim.json")
+    try:
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+        eski = [x for x in ((veri.get("canliKare") or {}).get("kareler") or []) if x.get("kod") not in set(k["kod"] for k in kayitlar)]
+        sira = {e['kod']: i for i, e in enumerate(GK_LISTE)}
+        veri["canliKare"] = {"surum": GK_SURUM, "kareler": sorted(eski + kayitlar, key=lambda x: sira.get(x.get("kod"), 99))}
+        ac = veri.get("aciklama") or ""
+        if "canliKare:" not in ac:
+            veri["aciklama"] = ac + GK_ACIKLAMA
+        with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(veri, fh, indent=2)
+            fh.write("\n")
+        log("yerlesim guncellendi: canliKare", [k["kod"] for k in kayitlar])
+    except Exception:
+        log("HATA: canliKare yerlesime yazilamadi\n" + traceback.format_exc())
+    log("ok garaj kareleri %.0f sn" % (time.time() - t0))
 
 
 def canli_hepsi(kodlar, px_x, px_y, ornek, sahne):
@@ -4312,16 +4566,18 @@ def ana():
     # KURYE_GARAJ_SADECE=canli (ya da canli_mont, canli_canta, canli_tabela, canli_teker): yalniz canli nesnelerin katmanlari
     # (bkz. "canli nesneler" bolumu); taban, katmanlar ve yamalar diskten okunur
     canli_istek = [x for x in istenen if x == "canli" or x.startswith("canli_")]
-    istenen = [x for x in istenen if x not in canli_istek]
+    # u253: KURYE_GARAJ_SADECE=kare: yalniz garaj kareleri (pedal, zil, canta kapagi); "canli" bunlari da yapar
+    kare_istek = "kare" in istenen or "canli" in istenen
+    istenen = [x for x in istenen if x not in canli_istek and x != "kare"]
     canli_kodlar = []
     for x in canli_istek:
         for k in (CANLI_KODLAR if x == "canli" else (x[len("canli_"):],)):
             if k in CANLI_KODLAR and k not in canli_kodlar:
                 canli_kodlar.append(k)
-    if canli_istek and not canli_kodlar:
+    if canli_istek and not canli_kodlar and not kare_istek:
         log("HATA: KURYE_GARAJ_SADECE'de gecerli canli nesne yok:", canli_istek, "gecerliler:", CANLI_KODLAR)
         return
-    yalniz_canli = bool(canli_kodlar) and not yalniz_yerlesim
+    yalniz_canli = (bool(canli_kodlar) or kare_istek) and not yalniz_yerlesim
     if yalniz_canli:
         istenen = []
         boy = resim_boyu(os.path.join(CIKTI, ONEK + ".png"))
@@ -4490,7 +4746,10 @@ def ana():
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
 
         if yalniz_canli:
-            canli_sadece(canli_kodlar, px_x, px_y, ornek)
+            if canli_kodlar:
+                canli_sadece(canli_kodlar, px_x, px_y, ornek)
+            if kare_istek:
+                gk_hepsi(px_x, px_y, ornek, _oku(os.path.join(CIKTI, ONEK + ".png")))
             return
         if sadece:
             sadece_yamalar_ciz(sadece, px_x, px_y, ornek)
@@ -4583,6 +4842,7 @@ def ana():
         # canli nesneler (ana menunun tiklanabilir esyalari): tabanla ayni kosulda kucuk dikdortgenler (bkz. "canli nesneler")
         try:
             canli_hepsi(CANLI_KODLAR, px_x, px_y, ornek, sahne)
+            gk_hepsi(px_x, px_y, ornek, sahne)   # u253: pedal, zil, canta kapagi
         except Exception:
             log("HATA canli nesneler (atlandi)\n" + traceback.format_exc())
         log("ok ana menu garaji %.1fs" % (time.time() - t1))

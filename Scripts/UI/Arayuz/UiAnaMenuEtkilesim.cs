@@ -148,46 +148,36 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Tabela askısında sallandı: askının iki kısa gıcırtısı (sürtünmeli kayma: 170 → 230 Hz darbe dizisi, ~1,0 ve ~2,4 kHz
-        /// rezonans; ikinci geri salınımda daha hafif), sac levhanın kısık tınısı (alçak ~130 Hz dalgalanma) ve küçük bir "tink". ~1,1 sn.
+        /// Tabela iki L demirinin üstünde sallandı (u253; eski: askı gıcırtısı, beğenilmedi): levhanın duvara / demire hafifçe
+        /// vurduğu iki üç boğuk "tok" (kontrplak levha: alçak gövde ~150 Hz + tahta tınısı ~430 / 760 Hz, hızlı sönüm; her
+        /// geri dönüşte daha hafif) ve demirin altında çok kısık, kısa bir metal "tık". Gıcırtı yok. ~0,9 sn.
         /// </summary>
         static float[] Tabela()
         {
             var r = new System.Random(57);
-            int n = (int)(1.1f * Hiz);
+            int n = (int)(0.9f * Hiz);
             var d = new float[n];
-            float[][] gic = { new[] { 0.02f, 1f }, new[] { 0.42f, 0.45f } };
-            foreach (var gg in gic)
+            float[][] vurus = { new[] { 0.01f, 1f }, new[] { 0.36f, 0.5f }, new[] { 0.66f, 0.22f } };
+            foreach (var v in vurus)
             {
-                var tr = new float[n];
-                int b = (int)(gg[0] * Hiz), L = (int)(0.16f * Hiz);
-                float faz = 0f;
+                int b = (int)(v[0] * Hiz), L = (int)(0.22f * Hiz);
+                float f0 = 148f * (1f + 0.03f * ((float)r.NextDouble() * 2f - 1f));
+                var tik = SesSentez.Beyaz(L, r);
+                Bant(tik, 1300f, 1.4f);
                 for (int j = 0; j < L && b + j < n; j++)
                 {
-                    faz += (170f + 60f * j / (float)L) / Hiz;
-                    if (faz >= 1f) { faz -= 1f; tr[b + j] += 1f; }
-                }
-                var r1 = (float[])tr.Clone();
-                Bant(r1, 1000f, 12f);
-                var r2 = tr;
-                Bant(r2, 2400f, 14f);
-                for (int j = 0; j < L && b + j < n; j++)
-                {
-                    float zarf = Mathf.Pow(Mathf.Sin(Mathf.PI * j / (float)L), 0.8f);
-                    d[b + j] += (r1[b + j] + 0.55f * r2[b + j]) * zarf * gg[1] * 30f;
+                    float t = j / (float)Hiz;
+                    float govde = Mathf.Sin(SesSentez.Pi2 * f0 * t) * Mathf.Exp(-t * 30f);
+                    float tahta = 0.45f * Mathf.Sin(SesSentez.Pi2 * 430f * t) * Mathf.Exp(-t * 55f)
+                                + 0.22f * Mathf.Sin(SesSentez.Pi2 * 762f * t) * Mathf.Exp(-t * 80f);
+                    float temas = tik[j] * Mathf.Exp(-t * 260f) * 0.9f;
+                    d[b + j] += (govde + tahta + temas) * Mathf.Min(1f, t / 0.0015f) * v[1];
                 }
             }
-            // sacın alçak dalgalanması (gök gürültüsü sacı gibi, çok kısık)
-            var g = SesSentez.Beyaz(n, r);
-            Bant(g, 130f, 1.2f);
-            for (int j = 0; j < n; j++)
-            {
-                float t = j / (float)Hiz;
-                d[j] += g[j] * 0.9f * Mathf.Exp(-t * 4f) * Mathf.Min(1f, t / 0.02f);
-            }
-            Sac(d, r, 0.035, 1650f, 0.22f, 26f);
-            Sac(d, r, 0.45, 1900f, 0.10f, 34f);
-            SesSentez.Normallestir(d, 0.6f);
+            // L demirinde kısık metal tık (yalnız ilk vuruşta)
+            Sac(d, r, 0.018, 2900f, 0.05f, 120f);
+            SesSentez.AlcakGecir(d, Hiz, 5200f);
+            SesSentez.Normallestir(d, 0.55f);
             return d;
         }
 
@@ -326,11 +316,11 @@ namespace KuryeTycoon
 
         static string AmoIpucu(string kod) => kod switch
         {
-            "teker" => Dil.L("Tekeri çevir"),
+            "pedal" => Dil.L("Pedalı çevir"),
             "zil" => Dil.L("Zili çal"),
             "mont" => Dil.L("Montu salla"),
             "tabela" => Dil.L("Tabelayı salla"),
-            "canta" => Dil.L("Çantayı salla"),
+            "canta" => Dil.L("Çantayı aç / kapat"),
             "saat" => Dil.L("Saati kur"),
             "kepenk" => Dil.L("Kepengi yokla"),
             _ => "",
@@ -379,13 +369,15 @@ namespace KuryeTycoon
             AmoKepenkKur();
             if (amoVeri != null)
             {
-                string[] sira = { "teker", "canta", "mont", "tabela" };   // dil:yok
+                // u253: arka teker ve sallanan çanta kalktı; pedal, zil ve çanta kapağı Blender'da oynatılmış kareler (UiAnaMenuKareler.cs)
+                string[] sira = { "mont", "tabela" };   // dil:yok
                 foreach (var kod in sira)
                     foreach (var v in amoVeri.nesneler)
                         if (v != null && v.kod == kod) { var p = AmoParcaKur(v, yer); if (p != null) { amoParcalar.Add(p); yer = amgTuval.IndexOf(p.kok) + 1; } break; }
             }
+            yer = AmkKur(yer);
             AmoSaatKur();
-            if (amoVeri != null)
+            if (amoVeri != null && !AmkZilVar())
                 foreach (var v in amoVeri.nesneler)
                     if (v != null && v.kod == "zil") { AmoZilKur(v); break; }   // dil:yok
         }
@@ -650,15 +642,7 @@ namespace KuryeTycoon
                 AmgYuzde(amoKepFl, amgYer.floresan.x0, amgYer.floresan.y0, amgYer.floresan.x1, amgYer.floresan.y1);
             }
             U.Goster(amoKepKap, false);
-            // üstüne gelince: alt kenarda ince ışık çizgisi (yeri AmoYerles'te)
-            amoKepCizgi = U.Gecirgen(null, "am-oy-kepcizgi");
-            amgTuval.Insert(amgTuval.IndexOf(amoKepKap) + 1, amoKepCizgi);
-            // sıcak nokta: perdenin alt üçte biri (alt kenar dahil)
-            AmcIzdusum(AmoKapiX0 + 0.06f, y, AmoKepenkAlt + 0.45f, out _, out float vs, out _);
-            AmcIzdusum(AmoKapiX1 - 0.06f, y, AmoKepenkAlt + 0.45f, out _, out float vs2, out _);
-            amoKepSicak = AmoSicakKur("kepenk", amoKepU0, Mathf.Min(vs, vs2), amoKepU1, amoKepV1,   // dil:yok
-                u => { amoKepUst = u; amoKepCizgi?.EnableInClassList("acik", u); },
-                (x, yy) => AmoKepenkTikirdat(1f, true));
+            // u253: kepenge tıklanmaz (vurgu çizgisi ve sıcak nokta yok); rüzgârlı havada kendiliğinden tıkırdar
             amoKepSonraki = Time.unscaledTime + 6f;
         }
 
@@ -830,6 +814,7 @@ namespace KuryeTycoon
             AmoYamaListesi();
             foreach (var p in amoParcalar) AmoParcaYaz(p, simdi, dt);
             AmoSaatYaz(simdi);
+            AmkYaz(simdi);
             AmoKepenkYaz(simdi, dt);
         }
 
@@ -1099,6 +1084,7 @@ namespace KuryeTycoon
         void AmoSifirla()
         {
             amoParcalar.Clear();
+            AmkSifirla();
             amoSicakKap = amoSicakTuval = null;
             amoVeri = null;
             amoSon = 0f;

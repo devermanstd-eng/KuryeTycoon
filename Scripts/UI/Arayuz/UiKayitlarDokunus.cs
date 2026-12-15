@@ -241,6 +241,9 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
+        /// <summary>Sigorta kutusundaki kıvılcım (u253: kapalı).</summary>
+        static readonly bool KdkSigortaAcik = false;
+
         // ---- kasket
         /// <summary>Kasketin sarkacı: frekans (Hz), sönüm süresi (sn), ilk genlik ve en büyük açı (derece).</summary>
         const float KdkSapkaFrekans = 1.15f, KdkSapkaSonum = 0.85f, KdkSapkaGenlik = 3.4f, KdkSapkaEnCok = 7.5f;
@@ -321,7 +324,8 @@ namespace KuryeTycoon
             }
 
             // sigorta kutusu: kıvılcım öğeleri en üstte (karanlıkta da parlak), tıklama alanı kapağın üstü
-            if (y.sigorta != null && y.sigorta.Gecerli)
+            // u253: sigorta kutusunun kıvılcımı kapalı (hep aynı şey oluyordu); açmak için KdkSigortaAcik = true
+            if (KdkSigortaAcik && y.sigorta != null && y.sigorta.Gecerli)
             {
                 kdkSigorta = y.sigorta;
                 kdkIsilti = ScLeke(kdkTepe, "kyc-leke", AnaMenuGaraj.Pus, KdkKivRenk);
@@ -526,23 +530,24 @@ namespace KuryeTycoon
             var r = kycRastgele ?? new System.Random();
             kn.bas = simdi;
             kn.son = simdi;
-            kn.sure = 1.1f + 0.3f * (float)r.NextDouble();
+            kn.sure = 2.6f + 0.5f * (float)r.NextDouble();   // u253: 1,1–1,4 → 2,6–3,1 sn (sallanma çok kısaydı)
             kn.tepe = Mathf.Clamp01(guc * (0.7f + 0.3f * (float)r.NextDouble()));
             if (ses) KurulumSesleri.Cal("kagit", 0.55f + 0.45f * kn.tepe);
         }
 
-        /// <summary>Kalkmanın zamana göre biçimi (t: sn, T: süre): hızlı kalkış (~0,14 sn), küçük çırpınmayla sönerek iniş.</summary>
+        /// <summary>Kalkmanın zamana göre biçimi (t: sn, T: süre): yumuşak kalkış (~0,22 sn), sonra kâğıt iğnesinde birkaç kez
+        /// sallanarak (~2,2 Hz, yavaş sönüm) iner (u253: eskisi ~0,5 sn'de bitiyordu).</summary>
         static float KdkNotEgri(float t, float T)
         {
             if (t <= 0f || t >= T) return 0f;
             float k;
-            if (t < 0.14f) k = Mathf.SmoothStep(0f, 1f, t / 0.14f);
+            if (t < 0.22f) k = Mathf.SmoothStep(0f, 1f, t / 0.22f);
             else
             {
-                float u = t - 0.14f;
-                k = Mathf.Exp(-u / 0.30f) * (0.7f + 0.3f * Mathf.Cos(2f * Mathf.PI * 4.2f * u));
+                float u = t - 0.22f;
+                k = Mathf.Exp(-u / 0.85f) * (0.62f + 0.38f * Mathf.Cos(2f * Mathf.PI * 2.2f * u));
             }
-            return k * Mathf.SmoothStep(0f, 1f, (T - t) / 0.18f);
+            return k * Mathf.SmoothStep(0f, 1f, (T - t) / 0.35f);
         }
 
         void KdkNotlariYaz(float simdi)

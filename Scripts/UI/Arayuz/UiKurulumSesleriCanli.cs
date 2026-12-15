@@ -206,40 +206,37 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Kasket askısında sallanırken (çeşit c): pamuklu kumaş sürtünmesi (~1,5 ve ~3,6 kHz'de süzülmüş gürültü, seyrek kırışma
-        /// tanecikleriyle; itişte, ~0,43 sn sonra geri salınımda hafif) ve ahşap askıda yumuşak "tok" (~420 / 1130 Hz, kısa). ~0,9 sn.
+        /// Kasket askısında sallanırken (çeşit c; u253, eski: parlak kumaş hışırtısı beğenilmedi): kalın pamuklu kasketin
+        /// ahşap askıya yaslanırken çıkardığı boğuk, kısa "tup" (gövde ~210 Hz + ahşap ~560 Hz, hızlı sönüm) ve kumaşın çok
+        /// kısık, koyu sürtünmesi (~650 Hz'in altı; tıs yok); ~0,45 sn sonra geri salınımda daha hafif ikinci "tup". ~0,8 sn.
         /// </summary>
         static float[] CsKasket(int c)
         {
             var r = new System.Random(61 + c);
-            int n = (int)(0.9f * Hiz);
-            var g = SesSentez.Beyaz(n, r);
-            var ust = Kopya(g);
-            Bant(ust, 1500f, 0.8f);
-            var tiz = g;
-            Bant(tiz, 3600f, 1.0f);
-            var tane = CsTanecik(n, r, 0.003f, 0.009f, 0.008f, 0.03f);
+            int n = (int)(0.8f * Hiz);
             var d = new float[n];
-            float geri = 0.42f + 0.03f * c;
+            var g = SesSentez.Kahverengi(n, r);
+            Bant(g, 520f, 0.7f);
+            float geri = 0.43f + 0.03f * c;
             for (int j = 0; j < n; j++)
             {
                 float t = j / (float)Hiz;
-                float zarf = Kabarma(t, 0f, 0.035f, 0.16f) + 0.4f * Kabarma(t, geri, 0.08f, 0.14f);
-                d[j] = (ust[j] * 0.8f + tiz[j] * 0.35f) * (0.5f + 0.5f * tane[j]) * zarf;
+                d[j] = g[j] * 0.22f * (Kabarma(t, 0f, 0.05f, 0.14f) + 0.35f * Kabarma(t, geri, 0.07f, 0.12f));
             }
-            // ahşap askı: kasket itilince askıya yaslanır ("tok"), geri salınımda daha hafif
-            foreach (var (bas, ses) in new[] { (0.012f, 1f), (geri + 0.02f, 0.4f) })
+            foreach (var (bas, ses) in new[] { (0.008f, 1f), (geri + 0.015f, 0.38f) })
             {
                 int b = (int)(bas * Hiz);
-                for (int j = 0; j < (int)(0.09f * Hiz) && b + j < n; j++)
+                float f0 = 205f * (1f + 0.04f * c);
+                for (int j = 0; j < (int)(0.12f * Hiz) && b + j < n; j++)
                 {
                     float u = j / (float)Hiz;
-                    d[b + j] += (Mathf.Sin(SesSentez.Pi2 * 420f * u) * Mathf.Exp(-u * 55f) * 0.35f
-                               + Mathf.Sin(SesSentez.Pi2 * 1130f * u) * Mathf.Exp(-u * 90f) * 0.15f) * ses;
+                    float k = Mathf.Min(1f, u / 0.002f);
+                    d[b + j] += (Mathf.Sin(SesSentez.Pi2 * f0 * u) * Mathf.Exp(-u * 38f) * 0.7f
+                               + Mathf.Sin(SesSentez.Pi2 * 560f * u) * Mathf.Exp(-u * 75f) * 0.22f) * k * ses;
                 }
-                Tikirti(d, r, bas, 2600f, 0.10f * ses, 900f);
             }
-            SesSentez.Normallestir(d, 0.6f);
+            SesSentez.AlcakGecir(d, Hiz, 2400f);
+            SesSentez.Normallestir(d, 0.5f);
             return d;
         }
 

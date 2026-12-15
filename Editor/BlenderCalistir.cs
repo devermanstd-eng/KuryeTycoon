@@ -290,13 +290,14 @@ namespace KuryeTycoon.EditorTools
             Calistir("ana_menu_garaj.py", null);
         }
 
-        // ---- Ana menü garajının canlı nesneleri (tıklanınca dönen arka teker, sallanan mont / tabela / çanta; UiAnaMenuEtkilesim.cs)
+        // ---- Ana menü garajının canlı nesneleri (sallanan mont / tabela; UiAnaMenuEtkilesim.cs) ve kareleri (pedal, zil, çanta kapağı)
         /// <summary>
-        /// Ana menü garajının yalnız canlı nesneleri (~8–15 dk): sahne kurulur ama garaj.png, şirket katmanları ve ışık yamaları
+        /// Ana menü garajının yalnız canlı nesneleri (~10–20 dk): sahne kurulur ama garaj.png, şirket katmanları ve ışık yamaları
         /// yeniden render edilmez (diskten okunur); yalnız nesnelerin çevresindeki küçük dikdörtgenler çizilir ve
-        /// Resources/UI/AnaMenu/Canli/ (toon: AnaMenuToon/Canli/) + garaj_yerlesim.json > canli yazılır. Işık varyantlarının
-        /// katmanları diskteki garaj_isik_*.png yamalarından kesilir (render yok). KURYE_GARAJ_SADECE=canli (tek nesne: canli_teker,
-        /// canli_canta, canli_mont, canli_tabela). Önce "Ana menü garajını üret" (ya da toon'u) en az bir kez çalışmış olmalı.
+        /// Resources/UI/AnaMenu/Canli/ (toon: AnaMenuToon/Canli/) + garaj_yerlesim.json > canli / canliKare yazılır. Işık
+        /// varyantlarının katmanları diskteki garaj_isik_*.png yamalarından kesilir (render yok). KURYE_GARAJ_SADECE=canli (mont,
+        /// tabela ve kareler), kare (yalnız pedal, zil ve çanta kapağının kareleri: Blender'da oynatılıp çizilir; u253), canli_mont,
+        /// canli_tabela. Önce "Ana menü garajını üret" (ya da toon'u) en az bir kez çalışmış olmalı.
         /// </summary>
         static void AnaMenuGarajiCanli(string kodlar, bool toon)
         {
@@ -304,22 +305,18 @@ namespace KuryeTycoon.EditorTools
             if (toon) ekOrtam["KURYE_GARAJ_STIL"] = "toon";
             Calistir("ana_menu_garaj.py", null);
         }
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesneler (teker, çanta, mont, tabela)")]
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesneler (mont, tabela, pedal, zil, çanta)")]
         static void AnaMenuGarajiCanliHepsi() => AnaMenuGarajiCanli("canli", false);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesneler (teker, çanta, mont, tabela)")]
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesneler (mont, tabela, pedal, zil, çanta)")]
         static void AnaMenuGarajiCanliHepsiToon() => AnaMenuGarajiCanli("canli", true);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Bisikletin arka tekeri")]
-        static void AnaMenuGarajiCanliTeker() => AnaMenuGarajiCanli("canli_teker", false);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Çanta")]
-        static void AnaMenuGarajiCanliCanta() => AnaMenuGarajiCanli("canli_canta", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Pedal, zil ve çanta kareleri")]
+        static void AnaMenuGarajiKare() => AnaMenuGarajiCanli("kare", false);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Mont")]
         static void AnaMenuGarajiCanliMont() => AnaMenuGarajiCanli("canli_mont", false);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Tabela")]
         static void AnaMenuGarajiCanliTabela() => AnaMenuGarajiCanli("canli_tabela", false);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Bisikletin arka tekeri")]
-        static void AnaMenuGarajiCanliTekerToon() => AnaMenuGarajiCanli("canli_teker", true);
-        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Çanta")]
-        static void AnaMenuGarajiCanliCantaToon() => AnaMenuGarajiCanli("canli_canta", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Pedal, zil ve çanta kareleri")]
+        static void AnaMenuGarajiKareToon() => AnaMenuGarajiCanli("kare", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Mont")]
         static void AnaMenuGarajiCanliMontToon() => AnaMenuGarajiCanli("canli_mont", true);
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Tabela")]

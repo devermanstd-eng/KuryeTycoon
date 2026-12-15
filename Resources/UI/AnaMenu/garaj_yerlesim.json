@@ -1,5 +1,5 @@
 {
-  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar. ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). ekranlar > cam (kepenk araligindaki cam yuzeyi: yagmur damlalari / kar taneleri) ve telefon (masadaki telefonun ekrani: siparis bildirimi) UiAnaMenuDetay.cs'in cizdigi yerler; render'da karsiliklari yok. isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi). canli: ana menunun tiklanabilir esyalari (UiAnaMenuEtkilesim.cs): nesneler > kod (teker, canta, mont, tabela, zil), x0..y1 Canli/<kod>*.png katmanlarinin yeri, px, py donme noktasi, ux, uy / vx, vy hareket duzleminde 1 m'nin resimdeki karsiligi, sicak tiklanan dikdortgen, dosya / golge / ana / ikincil / on hangi katmanlar var, varyantlar hangi isik varyantlarinin katmanlari var (ana_menu_garaj.py > canli nesneler).",
+  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar. ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). ekranlar > cam (kepenk araligindaki cam yuzeyi: yagmur damlalari / kar taneleri) ve telefon (masadaki telefonun ekrani: siparis bildirimi) UiAnaMenuDetay.cs'in cizdigi yerler; render'da karsiliklari yok. isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi). canli: ana menunun tiklanabilir esyalari (UiAnaMenuEtkilesim.cs): nesneler > kod (teker, canta, mont, tabela, zil), x0..y1 Canli/<kod>*.png katmanlarinin yeri, px, py donme noktasi, ux, uy / vx, vy hareket duzleminde 1 m'nin resimdeki karsiligi, sicak tiklanan dikdortgen, dosya / golge / ana / ikincil / on hangi katmanlar var, varyantlar hangi isik varyantlarinin katmanlari var (ana_menu_garaj.py > canli nesneler). canliKare: tiklaninca Blender'da oynatilmis kareleri gosterilen esyalar (UiAnaMenuEtkilesim.cs > Amk): kod pedal (tur cark: kare + 1 durus tam tur, durdugu durusta kalir), zil (dizi), canta (anahtar: kapak acilir / kapanir); x0..y1 sicak nokta, kx0..ky1 Canli/k_<kod>_<i>.png karelerinin yeri, ana / ikincil boyanan katmanlar, varyantlar isik varyantlarinin kareleri (ana_menu_garaj.py > garaj kareleri).",
   "surum": 7,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -360,68 +360,6 @@
     "surum": 1,
     "nesneler": [
       {
-        "kod": "teker",
-        "tur": "teker",
-        "x0": 0.60156,
-        "y0": 0.43889,
-        "x1": 0.67031,
-        "y1": 0.62315,
-        "px": 0.63504,
-        "py": 0.52811,
-        "ux": 0.04083,
-        "uy": 0.02685,
-        "vx": 0.02014,
-        "vy": -0.18249,
-        "sicak": {
-          "x0": 0.61021,
-          "y0": 0.4545,
-          "x1": 0.6618,
-          "y1": 0.60833
-        },
-        "dosya": true,
-        "golge": false,
-        "ana": false,
-        "ikincil": false,
-        "on": true,
-        "varyantlar": [
-          "sabah",
-          "ogle",
-          "ikindi",
-          "aksam",
-          "gece",
-          "yagmur",
-          "yagmur_gece",
-          "kar",
-          "kar_gece"
-        ]
-      },
-      {
-        "kod": "canta",
-        "tur": "sallanan",
-        "x0": 0.69115,
-        "y0": 0.55833,
-        "x1": 0.80365,
-        "y1": 0.79537,
-        "px": 0.75036,
-        "py": 0.74934,
-        "ux": 0.02822,
-        "uy": 0.0893,
-        "vx": 0.0,
-        "vy": -0.29087,
-        "sicak": {
-          "x0": 0.7072,
-          "y0": 0.57899,
-          "x1": 0.7879,
-          "y1": 0.78379
-        },
-        "dosya": true,
-        "golge": true,
-        "ana": true,
-        "ikincil": true,
-        "on": false,
-        "varyantlar": []
-      },
-      {
         "kod": "mont",
         "tur": "sallanan",
         "x0": 0.62813,
@@ -507,6 +445,88 @@
         "ana": false,
         "ikincil": false,
         "on": false,
+        "varyantlar": []
+      }
+    ]
+  },
+  "canliKare": {
+    "surum": 1,
+    "kareler": [
+      {
+        "kod": "pedal",
+        "tur": "cark",
+        "kare": 23,
+        "fps": 26.0,
+        "tekrar": 1,
+        "ses": "pedal",
+        "x0": 0.63173,
+        "y0": 0.51566,
+        "x1": 0.67172,
+        "y1": 0.57984,
+        "kx0": 0.61615,
+        "ky0": 0.49259,
+        "kx1": 0.68906,
+        "ky1": 0.60556,
+        "ana": false,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "zil",
+        "tur": "dizi",
+        "kare": 3,
+        "fps": 28.0,
+        "tekrar": 2,
+        "ses": "zil",
+        "x0": 0.66104,
+        "y0": 0.41277,
+        "x1": 0.67667,
+        "y1": 0.44055,
+        "kx0": 0.65885,
+        "ky0": 0.40926,
+        "kx1": 0.67917,
+        "ky1": 0.44352,
+        "ana": false,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "canta",
+        "tur": "anahtar",
+        "kare": 5,
+        "fps": 26.0,
+        "tekrar": 1,
+        "ses": "fermuar",
+        "x0": 0.7072,
+        "y0": 0.57899,
+        "x1": 0.7879,
+        "y1": 0.78379,
+        "kx0": 0.69635,
+        "ky0": 0.48889,
+        "kx1": 0.81771,
+        "ky1": 0.66296,
+        "ana": true,
+        "ikincil": false,
         "varyantlar": []
       }
     ]

@@ -32,10 +32,10 @@ namespace KuryeTycoon
     ///    Kalem render'da ayrı katmandır (kalem.png: kalem + gölgesi; kalem_yok.png: kalemsiz masa yaması; Kurye Tycoon > Blender >
     ///    Rozet panosu: yalnız kalem katmanı). Dosyalar yoksa kalem tıklanmaz (eski hâl). Kalem yerine dönünce katmanlar gizlenir
     ///    (sahne.png bire bir).
-    ///  • Bozuk paralar (kalemin yanındaki jetonlar ve telefonun altındaki tek jeton): tıklanan jeton hafifçe zıplar (kesiti büyür,
-    ///    altında gölge açılır), yanındakiler biraz gecikip daha az; metal şıngırtısı.
+    ///  • Bozuk paralar: u253'te kapatıldı (RkParaAcik). Açılırsa tıklanan jeton hafifçe zıplar, yanındakiler gecikip daha az;
+    ///    metal şıngırtısı.
     ///  • Kahve: tıklayınca ya da üstüne gelince dokunulan yerden halka halka dalgalar yayılır (fincanın içinde kalır, buharın
-    ///    rengiyle), hafif "şıp".
+    ///    köpüğünün renginde, sürekli sönerek; u253), hafif "şıp".
     /// Sesler koddan sentezlenir (RozetMasaSesleri, UiRozetMasaSesleri.cs). Grafik kalitesi Düşük'ken tek dalga, jeton gölgesi yok.
     /// Toon görünümde (rkToonKurulu) dalgalar ve gölgeler düz, kademeli.
     /// </summary>
@@ -52,6 +52,10 @@ namespace KuryeTycoon
             public Label bildirimUyg, bildirimZaman, bildirimMetin;
             public float bildirimBas = -100f, bildirimGizli;
             public int bildirimSira;
+            public VisualElement bildirimKutu;
+            /// <summary>u253: kilit ekranı (inen kart geri çekilirken bildirim onun listesine girer) ve henüz girmemiş bildirim.</summary>
+            public RkKilitEl kilit;
+            public string bekUyg, bekMetin; public Icons.Kind bekTur; public bool bekVar;
             // kalem
             public VisualElement kalemYama, kalemKatman, kalemTik;
             public float kalemCx, kalemCy, kalemNx, kalemNy, kalemR;
@@ -83,6 +87,8 @@ namespace KuryeTycoon
         /// <summary>Titreşim: iki atım (sn) ve sarsıntının genliği (px) ve frekansı (Hz).</summary>
         const float RkTitresimSure = 0.75f, RkTitresimGenlik = 1.4f, RkTitresimHz = 27f;
         /// <summary>Jetonun zıplaması: ilk sıçrama ve küçük geri sekme (sn), en çok büyüme.</summary>
+        /// <summary>u253: bozuk paraların zıplayıp şıngırdaması kapalı.</summary>
+        static readonly bool RkParaAcik = false;
         const float RkParaSicrama = 0.22f, RkParaSekme = 0.12f, RkParaBuyume = 0.10f;
         /// <summary>Kahvedeki bir halkanın ömrü (sn) ve aynı dokunuştaki halkaların aralığı (sn).</summary>
         const float RkHalkaOmur = 1.35f, RkHalkaAra = 0.11f;
@@ -206,7 +212,8 @@ namespace KuryeTycoon
             }
             m.sonrakiBildirim = simdi + UnityEngine.Random.Range(RkBildirimEnAz, RkBildirimEnCok);
 
-            // ---- bozuk paralar
+            // ---- bozuk paralar (u253: kapalı; oyuncu zıplamayı ve şıngırtıyı istemedi. RkParaAcik ile geri açılır)
+            if (RkParaAcik) {
             m.paralar = new RkPara[RkParaYerleri.Length];
             for (int i = 0; i < RkParaYerleri.Length; i++)
             {
@@ -232,6 +239,7 @@ namespace KuryeTycoon
                     ev.StopPropagation();
                     RkParaSingirdat(m, sec);
                 });
+            }
             }
 
             // ---- kahve: halka dalgalar (fincanın içinde kırpılır)
@@ -359,7 +367,15 @@ namespace KuryeTycoon
             kutu.style.width = sb;
             kutu.style.height = sb;
             RkYuvarlak(kutu, sb * 0.26f);
-            m.bildirimSimge = U.Simge(kutu, Icons.Kind.Orders, Color.white, sb * 0.78f, "rk-masa-bildirim-ikon");
+            // u253: simge kilit ekranındaki kartlarla aynı dilde (renkli kare + beyaz işaret)
+            m.bildirimSimge = U.Gecirgen(kutu, "rk-masa-bildirim-ikon");
+            m.bildirimSimge.style.width = sb * 0.66f;
+            m.bildirimSimge.style.height = sb * 0.66f;
+#if UNITY_2022_2_OR_NEWER
+            m.bildirimSimge.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+#endif
+            m.bildirimKutu = kutu;
+            m.kilit = kilit;
             var satir = U.Gecirgen(b, "rk-kilit-ust");
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
             m.bildirimZaman = U.Yazi(satir, "", "rk-kilit-zaman");
@@ -378,13 +394,23 @@ namespace KuryeTycoon
             m.sonrakiBildirim = simdi + UnityEngine.Random.Range(RkBildirimEnAz, RkBildirimEnCok);
             RozetMasaSesleri.Cal("titresim");   // dil:yok
             if (m.bildirim == null) return;
+            RkBildirimListeye(m);   // önceki kart hâlâ ekrandaysa onun bildirimi şimdi listeye girer
             var (uyg, metin, simge) = RkBildirimMetni(m.bildirimSira++);
             U.Metin(m.bildirimUyg, uyg);
             U.Metin(m.bildirimZaman, Dil.L("şimdi"));
             U.Metin(m.bildirimMetin, metin);
-            if (m.bildirimSimge != null) U.SimgeAyarla(m.bildirimSimge, simge, Color.white);
+            RkSimgeBoya(m.bildirimKutu, m.bildirimSimge, simge);
+            m.bekUyg = uyg; m.bekMetin = metin; m.bekTur = simge; m.bekVar = true;
             m.bildirim.style.display = DisplayStyle.Flex;
             m.bildirimBas = simdi;
+        }
+
+        /// <summary>u253: inen kartın bildirimi kilit ekranının listesine girer (bir kez).</summary>
+        static void RkBildirimListeye(RkMasa m)
+        {
+            if (!m.bekVar) return;
+            m.bekVar = false;
+            RkKilitEkle(m.kilit, m.bekUyg, m.bekMetin, m.bekTur);
         }
 
         /// <summary>Sıradaki bildirimin uygulaması, metni ve simgesi (oyunun kısa metinleri; hepsi dil dosyalarında var).</summary>
@@ -396,11 +422,11 @@ namespace KuryeTycoon
             {
                 case 0: return (marka, Dil.L("Yeni sipariş"), Icons.Kind.Orders);
                 case 1: return (Dil.L("Kuryeler"), Dil.L("Teslim edildi"), Icons.Kind.Couriers);
-                case 2: return (Dil.L("Müşteri"), Dil.L("Beş yıldız"), Icons.Kind.Star);
+                case 2: return (Dil.L("Müşteri"), Dil.L("Beş yıldız"), Icons.Kind.Heart);
                 case 3: return (Dil.L("Bahşiş"), "+" + Dil.Para(UnityEngine.Random.Range(2, 9) * 0.5, false), Icons.Kind.Coins);
                 case 4: return (Dil.L("Faturalar"), Dil.L("Fatura ödendi"), Icons.Kind.Finance);
                 default:
-                    return (Dil.L("Tecrübe"), puan > 0 ? Dil.F("{0} harcanabilir puanın var", puan) : Dil.L("Tecrübe puanı kazandın"), Icons.Kind.Chart);
+                    return (Dil.L("Tecrübe"), puan > 0 ? Dil.F("{0} harcanabilir puanın var", puan) : Dil.L("Tecrübe puanı kazandın"), Icons.Kind.Star);
             }
         }
 
@@ -520,6 +546,7 @@ namespace KuryeTycoon
             if (m.bildirim != null && m.bildirimBas > 0f)
             {
                 float bt = simdi - m.bildirimBas;
+                if (bt > RkBildirimSure - 0.3f) RkBildirimListeye(m);   // kart yukarı çekilirken listeye girer
                 if (bt > RkBildirimSure)
                 {
                     m.bildirim.style.display = DisplayStyle.None;
@@ -530,7 +557,7 @@ namespace KuryeTycoon
                     // 0,28 sn'de iner (yumuşak duruş), sonda 0,3 sn'de yukarı çekilir
                     float u = bt < 0.28f ? 1f - Mathf.Pow(1f - bt / 0.28f, 3f) : bt > RkBildirimSure - 0.3f ? 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 0.3f)) / 0.3f) : 1f;
                     m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - u));
-                    m.bildirim.style.opacity = m.toon ? (u > 0.5f ? 1f : 0.6f) : Mathf.Lerp(0.2f, 1f, u);
+                    m.bildirim.style.opacity = Mathf.Lerp(0.2f, 1f, u);   // u253: toon'da da yumuşak (kademe atlıyordu)
                 }
             }
 
@@ -609,10 +636,10 @@ namespace KuryeTycoon
                     hl.style.width = R * 2f;
                     hl.style.height = R * 2f;
                     RkYuvarlak(hl, R);
-                    float a = Mathf.Pow(1f - u, 1.5f) * 0.55f;
-                    if (m.toon) a = a > 0.3f ? 0.6f : a > 0.1f ? 0.35f : 0f;   // toon: yumuşak sönüm yerine düz kademeler
+                    // u253: iki sahnede de sürekli sönüm (toon'daki kademeler halkayı birden yok ediyordu); renk kahvenin köpüğünden
+                    float a = Mathf.Pow(1f - u, 1.4f) * (m.toon ? 0.62f : 0.5f);
                     hl.style.opacity = a;
-                    float kal = m.toon ? 2f : Mathf.Lerp(1.6f, 0.8f, u);
+                    float kal = m.toon ? Mathf.Lerp(1.8f, 1.1f, u) : Mathf.Lerp(1.5f, 0.7f, u);
                     hl.style.borderTopWidth = kal;
                     hl.style.borderBottomWidth = kal;
                     hl.style.borderLeftWidth = kal;

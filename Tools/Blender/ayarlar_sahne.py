@@ -177,7 +177,7 @@ SIGORTA = (1.44, 1.78, 2.06, 2.46)          # sigorta kutusu: x0, x1, z0, z1
 # kare 0 kapali = sahnedeki hali). Arayuz (UiAyarlarAletler.cs) kareleri kutu_<k>.png'den oynatir.
 AYH_KUTU_YER = (-1.66, -0.38, 0.08)
 AYH_MENTESE = (0.0875, 0.1305)
-AYH_KUTU_ACI = (0.0, 14.0, 32.0, 55.0, 80.0, 100.0)
+AYH_KUTU_ACI = (0.0, 6.0, 13.0, 21.0, 30.0, 40.0, 51.0, 62.0, 73.0, 84.0, 93.0, 100.0)   # u253: 6 -> 12 kare (akici)
 AYH_KUTU = {}                                # tezgah_ustu_ciz doldurur: 'dolu', 'acik' (nesne listeleri), 'mente' (kapagin koku)
 # Hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler, nesnenin YEREL koordinatinda (cizimler ayni sabitleri
 # kullanir: kure_ciz, tablet_ciz, ses_ciz, monitor_ciz, kamera_ciz).
@@ -2554,7 +2554,11 @@ def ayh_aletleri_ciz(px_x, px_y, ornek):
 
 
 def ayh_kutu_kareleri(px_x, px_y, ornek):
-    """Alet cantasinin kareleri (kutu_<k>.png: kapak AYH_KUTU_ACI[k] derece acik). -> aletler.json'un "kutu"su ya da None."""
+    """Alet cantasinin kareleri (kutu_<k>.png: kapak AYH_KUTU_ACI[k] derece acik). -> aletler.json'un "kutu"su ya da None.
+    u253: FARK YONTEMI (kurulum_sahne.py > etkilesim_yamalari_yaz): kare = sahne.png + (kare k - kare 0), alfa YALNIZ kapagin ve
+    golgesinin degistirdigi yerde (eskiden butun dikdortgen opak ve ayri cizildigi icin cevresi sahneden ayrisiyordu: isik
+    havuzu, gurultu). Kare 0 (kapali) bos (saydam): sahnenin kendisi gorunur."""
+    import numpy as np
     K = AYH_KUTU
     if K.get('mente') is None or not K.get('dolu'):
         log("UYARI: alet cantasi kaydedilmedi: canta kareleri yok")
@@ -2563,13 +2567,55 @@ def ayh_kutu_kareleri(px_x, px_y, ornek):
     t1 = time.time()
     yazilan = 0
     try:
+        sahne = _oku(os.path.join(CIKTI, "sahne.png"))
+    except Exception:
+        log("HATA: alet cantasi icin sahne.png okunamadi\n" + traceback.format_exc())
+        return None
+    try:
+        hamlar = []
         for k, aci in enumerate(AYH_KUTU_ACI):
             ayh_kutu_ayarla(aci)
-            renk = _ayh_ciz("kutu_%d_ham" % k, px_x, px_y, ornek, kare)
-            yama_yaz(renk, os.path.join(CIKTI, "kutu_%d.png" % k), yumusak=6)
-            yazilan += 1
+            hamlar.append(_ayh_ciz("kutu_%d_ham" % k, px_x, px_y, ornek, kare))
     finally:
         ayh_kutu_ayarla(0.0)
+    try:
+        S = _kirp(sahne, kare, sahne.shape[0])[:, :, :3]
+        hh = min([S.shape[0]] + [h.shape[0] for h in hamlar])
+        ww = min([S.shape[1]] + [h.shape[1] for h in hamlar])
+        S = S[:hh, :ww]
+        k0 = hamlar[0][:hh, :ww, :3]
+        s = px_x / 1920.0
+        ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+        xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+        kenar = np.clip((np.minimum(ys, xs) + 0.5) / max(1.0, 4.0 * s), 0.0, 1.0)
+        for k in range(len(AYH_KUTU_ACI)):
+            cik = np.zeros((hh, ww, 4), dtype=np.float32)
+            if k > 0:
+                ki = hamlar[k][:hh, :ww, :3]
+                w = degisen_agirlik(ki, k0, esik=0.02 if AYS_TOON else 0.035)
+                w = np.clip(_bulanik(w.astype(np.float32), max(1, int(round(1.5 * s)))) * 1.15, 0.0, 1.0) * kenar
+                renk = np.clip(S + (ki - k0), 0.0, 1.0)
+                renk = renk * (1.0 - w[:, :, None]) + np.clip(ki, 0.0, 1.0) * w[:, :, None]
+                cik[:, :, :3] = renk
+                cik[:, :, 3] = w
+            _yaz(cik, os.path.join(CIKTI, "kutu_%d.png" % k))
+            yazilan += 1
+    except Exception:
+        log("HATA alet cantasi (birlestirme)\n" + traceback.format_exc())
+        return None
+    # eski (artik yazilmayan) kareler
+    for ad in os.listdir(CIKTI):
+        temel = ad[:-5] if ad.endswith(".meta") else ad
+        if temel.startswith("kutu_") and temel.endswith(".png"):
+            try:
+                n = int(temel[5:-4])
+            except ValueError:
+                continue
+            if n >= len(AYH_KUTU_ACI):
+                try:
+                    os.remove(os.path.join(CIKTI, ad))
+                except Exception:
+                    pass
     log("alet cantasi: %d kare %dx%d, %.0f sn" % (yazilan, kare[2] - kare[0], kare[3] - kare[1], time.time() - t1))
     if yazilan != len(AYH_KUTU_ACI):
         return None

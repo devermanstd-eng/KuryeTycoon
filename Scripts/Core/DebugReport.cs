@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-15 u252 (menü ekranlarında yeni canlılıklar: garaj, kayıtlar, ayarlar, rozet masası)";
+        public const string CodeVersion = "2026-12-15 u253 (canlılık düzeltmeleri: garajda pedal / zil / çanta kareleri, alet kutusu, rozet masası buhar ve bildirimler)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 

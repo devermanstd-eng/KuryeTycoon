@@ -315,9 +315,9 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Çantanın o anki açıklığı (0 kapalı – 1 açık; son tıklamadan beri geçen süreden). Açılış: 0,05 + 0,38 sn yavaşlayarak
-        /// (kapalıdan 0,43 sn: kutu_ac sesinin tıkı), dayanağa vurup 0,16 sn'de biraz geri seker. Kapanış: hızlanarak düşer (açıktan
-        /// 0,30 sn: kutu_kapa sesinin "klak"ı), 0,12 sn'lik küçük sekme. bitti: hareket bitti (kapalıysa kare gösterilmez).
+        /// Çantanın o anki açıklığı (0 kapalı – 1 açık; son tıklamadan beri geçen süreden). Açılış (u253): 0,03 + 0,24 sn yavaşlayarak
+        /// (kapalıdan 0,27 sn), dayanağa vurup 0,13 sn'de biraz geri seker. Kapanış: hızlanarak düşer (açıktan 0,22 sn), 0,10 sn'lik
+        /// küçük sekme. bitti: hareket bitti (kapalıysa kare gösterilmez).
         /// </summary>
         float AyhKutuP(float simdi, out bool bitti)
         {
@@ -325,17 +325,17 @@ namespace KuryeTycoon
             bitti = false;
             if (ayhKutuAcik)
             {
-                float ta = 0.05f + 0.38f * (1f - p0);
+                float ta = 0.03f + 0.24f * (1f - p0);   // u253: 0,43 → 0,27 sn (yavaştı)
                 if (t < ta) { float u = t / ta; return p0 + (1f - p0) * (1f - (1f - u) * (1f - u)); }
                 t -= ta;
-                if (t < 0.16f) return 1f - 0.14f * Mathf.Sin(Mathf.PI * t / 0.16f);
+                if (t < 0.13f) return 1f - 0.10f * Mathf.Sin(Mathf.PI * t / 0.13f);
                 bitti = true;
                 return 1f;
             }
-            float tk = Mathf.Max(0.05f, 0.30f * Mathf.Sqrt(p0));
+            float tk = Mathf.Max(0.05f, 0.22f * Mathf.Sqrt(p0));   // u253: 0,30 → 0,22 sn
             if (t < tk) { float u = t / tk; return p0 * (1f - u * u); }
             t -= tk;
-            if (t < 0.12f && p0 > 0.3f) return 0.09f * Mathf.Sin(Mathf.PI * t / 0.12f);
+            if (t < 0.10f && p0 > 0.3f) return 0.07f * Mathf.Sin(Mathf.PI * t / 0.10f);
             bitti = true;
             return 0f;
         }
