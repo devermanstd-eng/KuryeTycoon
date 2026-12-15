@@ -102,6 +102,11 @@ KYS_BANT = dict(ust=0.045, alt=0.097)
 KYS_CIZGI = dict(ust=0.1000, alt=0.1055)
 KYS_KLIPS_UST = 1.862        # klipsin kolunun ust ucu (guvenli alanin ust siniri)
 KYS_HIZA = (0.5, 0.25)       # pencere resimden genis / darken tasan kismin ne kadari soldan / ustten kirpilir
+# u247 toon: kamera biraz geride ve alcakta (asagidaki esyalar da gorunsun: klasorler, notlar, sapka, priz); genis ekranda
+# kirpilan kisim artik alttan daha az. Klasik render'in yerlesimi degismez (KURYE_KAYITLAR_STIL bos).
+if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon":
+    KYS_KAM = (0.0, -3.75, 1.52)
+    KYS_HIZA = (0.5, 0.42)
 # Cevredeki esyalar (cizimleri asagida: ky_anahtarlik_ciz, ky_takvim_ciz, ky_lamba_ciz AYNI sabitleri kullanir). Arayuzun
 # hareketli katmanlari (UiKayitlarCanli.cs) yerlerini bunlardan alir: kys_canli -> yerlesim.json > canli.
 KYS_LEVHA_KOSE = 0.014       # sunta levhanin kose yaricapi
