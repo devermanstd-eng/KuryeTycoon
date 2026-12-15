@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Ana menünün (toon garaj) simgeleri (u259): logodaki gibi oyuncak görünümlü, kalın koyu çizgili, altında kalınlığı, üstünde
-açık kenarı ve parlak noktası olan simgeler. Resources/UI/AnaMenuToon/Simgeler/<ad>.png (128 px; 512'de çizilip küçültülür).
+Ana menünün (toon garaj) simgeleri (u260): sahnelerin toon çizimi gibi düz renk, tek sert gölge bandı (lavantaya kayık),
+sınırında yarı ton noktaları, ince koyu çizgi; parlama yok. Resources/UI/AnaMenuToon/Simgeler/<ad>.png (128 px; 512'de çizilip küçültülür).
 Yalnız numpy + PIL. Kullanım (repo kökünden):
   for a in kayit yildiz bayrak ayar cikis takvim para; do python3 Tools/menu_simgeleri.py $a Resources/UI/AnaMenuToon/Simgeler/$a.png; done
 Arayüz: UiAnaMenuSutun.cs > AgToonSimge (Icons.Kind -> ad).
@@ -45,83 +45,94 @@ def ell(cx,cy,rx,ry):
     return lambda x,y: (np.hypot((x-cx)/rx,(y-cy)/ry)-1)*min(rx,ry)
 U=lambda *fs: (lambda x,y: np.min([f(x,y) for f in fs],axis=0))
 SUB=lambda a,b: (lambda x,y: np.maximum(a(x,y),-b(x,y)))
-OUT=np.array([0x22,0x1c,0x38])/255.0
+OUT=np.array([0x2a,0x26,0x36])/255.0
+LAV=np.array([0.42,0.40,0.62])   # sahnelerin golgesi gibi soguk lavanta
 def hx(h): h=h.lstrip('#'); return np.array([int(h[i:i+2],16) for i in (0,2,4)])/255.0
 img=np.zeros((N,N,4),np.float32)
 def put(cov,col):
     a=np.clip(cov,0,1)[...,None]
-    img[...,:3]=img[...,:3]*(1-a)+np.array(col)[None,None,:]*a
+    col=np.broadcast_to(np.array(col,np.float32),img[...,:3].shape) if np.ndim(col)==1 else col
+    img[...,:3]=img[...,:3]*(1-a)+col*a
     img[...,3:]=img[...,3:]*(1-a)+a
 cov=lambda d: np.clip(0.5-d*PX,0,1)
-def parca(f,renk,der=0.07,cizgi=0.055,isik=True,parla=True):
-    """3B oyuncak: kalin koyu cizgi, alta kalinlik (der), ustte acik kenar, sag altta golge, parlak nokta."""
+def golge_rengi(base): return base*0.62*0.7+LAV*base.mean()*0.62*0.3*1.6
+# yari ton noktalari (toon sahnelerdeki gibi): golge bandinin sinirinda kucuk noktalar
+_ds=0.055
+_gx=(np.mod(X+_ds/2,_ds)-_ds/2); _gy=(np.mod(Y+_ds/2,_ds)-_ds/2)
+_nokta=np.hypot(_gx,_gy)
+def parca(f,renk,der=0.045,cizgi=0.04,isik=True,parla=True):
+    """Toon: duz renk, tek sert golge bandi (sag alt, lavantaya kayik), sinirinda yari ton noktalari, ince koyu cizgi,
+    altta duz renkli ince kalinlik. Parlama yok."""
     base=hx(renk) if isinstance(renk,str) else np.array(renk)
+    gol=golge_rengi(base)
     d0=f(X,Y); dd=f(X,Y-der) if der>0 else d0
-    body=np.minimum(d0,dd)
-    put(cov(body-cizgi),OUT)                       # dis cizgi
-    if der>0: put(cov(dd),base*0.62)              # kalinlik (yan)
-    put(cov(d0),base)                              # yuz
+    put(cov(np.minimum(d0,dd)-cizgi),OUT)
+    if der>0: put(cov(dd),gol)
+    put(cov(d0),base)
     if isik:
-        g=f(X-0.05,Y-0.07)                          # sag altta golge bandi
-        put(cov(np.maximum(d0,-g))*0.55,base*0.72)
-        h=f(X+0.045,Y+0.06)                        # sol ustte acik kenar
-        put(cov(np.maximum(d0,-h))*0.7,np.minimum(base*0.55+0.5,1))
-    if der>0: put(cov(np.maximum(d0, -d0-0.012))*0.0,OUT)
+        g=f(X-0.15,Y-0.18)
+        band=np.maximum(d0,-g)                    # yuzun sag alt seridi
+        put(cov(band),gol)
+        # sinirdan iceri dogru kuculen noktalar (yalniz yuzde, bandin disinda 0.10 birim)
+        uz=np.clip(-g,0,None)
+        r=np.clip(0.020-uz*0.16,0,None)
+        nk=(uz>0)&(uz<0.12)&(d0<0)&(g<0)
+        put(np.where(nk,cov(_nokta-r),0)*(r>0.003),gol)
     return d0
 def parlak(cx,cy,rx,ry,a=0.9):
-    put(cov(ell(cx,cy,rx,ry)(X,Y))*a,(1,1,1))
+    pass   # toon: parlama yok
 def cizgi(f,w=0.03,renk=None):
     put(cov(f(X,Y)-w), OUT if renk is None else hx(renk))
 
 ad=sys.argv[1]
 if ad=='kayit':
-    parca(rbox(0,0,0.72,0.72,0.16),'#3d8bf2')
-    parca(rbox(0.02,-0.45,0.40,0.22,0.06),'#dfe6f5',der=0.0,cizgi=0.04)
+    parca(rbox(0,0,0.72,0.72,0.16),'#5f8fd6')
+    parca(rbox(0.02,-0.45,0.40,0.22,0.06),'#d9dbe6',der=0.0,cizgi=0.04)
     put(cov(rbox(0.16,-0.45,0.08,0.13,0.03)(X,Y)),OUT)
-    parca(rbox(0,0.30,0.50,0.30,0.08),'#fff2d2',der=0.0,cizgi=0.04,isik=False)
-    for yy_ in (0.20,0.36): put(cov(rbox(0,yy_,0.34,0.025,0.02)(X,Y)),hx('#e0b98c'))
+    parca(rbox(0,0.30,0.50,0.30,0.08),'#f1e6cc',der=0.0,cizgi=0.04,isik=False)
+    for yy_ in (0.20,0.36): put(cov(rbox(0,yy_,0.34,0.025,0.02)(X,Y)),hx('#cfae86'))
     parlak(-0.48,-0.50,0.09,0.06)
 elif ad=='yildiz':
     pts=[]
     for i in range(10):
         a=-np.pi/2+i*np.pi/5; r=0.86 if i%2==0 else 0.40
         pts.append((r*np.cos(a),r*np.sin(a)+0.02))
-    parca(poly(pts,0.07),'#ffc53d')
+    parca(poly(pts,0.07),'#e9bf4f')
     parlak(-0.22,-0.30,0.10,0.07)
 elif ad=='bayrak':
-    parca(seg(-0.52,-0.62,-0.52,0.80,0.075),'#9a5a32',der=0.0)
+    parca(seg(-0.52,-0.62,-0.52,0.80,0.075),'#8a5a3a',der=0.0)
     w=[]
     for t in np.linspace(0,1,24): w.append((-0.44+t*1.16, -0.66+0.07*np.sin(t*2*np.pi)))
     for t in np.linspace(1,0,24): w.append((-0.44+t*1.16, 0.06+0.07*np.sin(t*2*np.pi+0.6) - (0.10 if t>0.98 else 0)))
-    parca(poly(w,0.03),'#ff5a4a',der=0.05)
-    parca(circle(-0.52,-0.70,0.12),'#ffc53d',der=0.0,cizgi=0.045)
+    parca(poly(w,0.03),'#d9614f',der=0.05)
+    parca(circle(-0.52,-0.70,0.12),'#e9bf4f',der=0.0,cizgi=0.045)
     parlak(-0.10,-0.48,0.10,0.05)
 elif ad=='ayar':
     teeth=[rbox(0.62*np.cos(a),0.62*np.sin(a),0.17,0.15,0.05,a) for a in np.arange(8)*np.pi/4]
     g=U(circle(0,0,0.60),*teeth)
     g=SUB(g,circle(0,0,0.25))
-    parca(g,'#2fb3a6')
-    parca(circle(0,0,0.13),'#fff2d2',der=0.0,cizgi=0.045,isik=False)
+    parca(g,'#4ea89c')
+    parca(circle(0,0,0.13),'#f1e6cc',der=0.0,cizgi=0.045,isik=False)
     parlak(-0.30,-0.40,0.10,0.06)
 elif ad=='cikis':
-    parca(circle(0,0,0.80),'#ff5a4a')
+    parca(circle(0,0,0.80),'#d9614f')
     x1=U(seg(-0.32,-0.34,0.32,0.30,0.10),seg(0.32,-0.34,-0.32,0.30,0.10))
-    put(cov(x1(X,Y)-0.045),OUT); put(cov(x1(X,Y)),(1,0.97,0.92))
+    put(cov(x1(X,Y)-0.045),OUT); put(cov(x1(X,Y)),(0.95,0.92,0.86))
     parlak(-0.40,-0.46,0.11,0.07)
 elif ad=='takvim':
-    parca(rbox(0,0.08,0.74,0.70,0.14),'#fff2d2')
-    parca(rbox(0,-0.38,0.74,0.24,0.10),'#ff5a4a',der=0.0,cizgi=0.0)
-    put(cov(rbox(0,-0.38,0.74,0.24,0.10)(X,Y)) * (Y > -0.38).astype(np.float32),hx('#ff5a4a'))
-    for cx in (-0.36,0.36): parca(rbox(cx,-0.66,0.07,0.16,0.06),'#dfe6f5',der=0.0,cizgi=0.04,isik=False)
+    parca(rbox(0,0.08,0.74,0.70,0.14),'#f1e6cc')
+    parca(rbox(0,-0.38,0.74,0.24,0.10),'#d9614f',der=0.0,cizgi=0.0)
+    put(cov(rbox(0,-0.38,0.74,0.24,0.10)(X,Y)) * (Y > -0.38).astype(np.float32),hx('#d9614f'))
+    for cx in (-0.36,0.36): parca(rbox(cx,-0.66,0.07,0.16,0.06),'#d9dbe6',der=0.0,cizgi=0.04,isik=False)
     for r_,yy_ in enumerate((0.04,0.34)):
         for c_,xx_ in enumerate((-0.40,0,0.40)):
-            put(cov(rbox(xx_,yy_,0.11,0.09,0.03)(X,Y)), hx('#e8a65a') if (r_,c_)!=(1,2) else hx('#ff5a4a'))
+            put(cov(rbox(xx_,yy_,0.11,0.09,0.03)(X,Y)), hx('#d6a062') if (r_,c_)!=(1,2) else hx('#d9614f'))
     parlak(-0.50,-0.44,0.08,0.05,0.8)
 elif ad=='para':
     for i,yy_ in enumerate((0.52,0.28,0.04)):
-        parca(U(ell(-0.18,yy_,0.50,0.18),rbox(-0.18,yy_+0.06,0.50,0.06)),'#ffc53d',der=0.08,isik=False)
-    parca(circle(0.40,-0.38,0.40),'#ffd24a',der=0.0)
-    put(cov(np.abs(circle(0.40,-0.38,0.25)(X,Y))-0.03),hx('#e09a1d'))
+        parca(U(ell(-0.18,yy_,0.50,0.18),rbox(-0.18,yy_+0.06,0.50,0.06)),'#e9bf4f',der=0.08,isik=False)
+    parca(circle(0.40,-0.38,0.40),'#efc955',der=0.0)
+    put(cov(np.abs(circle(0.40,-0.38,0.25)(X,Y))-0.03),hx('#c48f2c'))
     parlak(0.22,-0.56,0.08,0.05)
 im=Image.fromarray((np.clip(img,0,1)*255).astype(np.uint8),'RGBA').resize((128,128),Image.LANCZOS)
 im.save(sys.argv[2])
