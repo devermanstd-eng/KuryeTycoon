@@ -292,6 +292,12 @@ Shader "KuryeTycoon/GarajToon"
                 // ayar aracı (Editor/YeniSehirA0.cs): kademe ölçüsünü gri olarak yaz; eşikler Blender gibi yüzdeliklerden bulunur
                 if (_IsikGoster > 0.5h || _GT_IsikGoster > 0.5) return half4(l, l, l, 1.0h);
                 half3 esik = _GT_Esik.w > 0.5 ? (half3)_GT_Esik.xyz : half3(_Esik1, _Esik2, _Esik3);
+                // u332: gölgedeki geniş düz yüzeyler (zemin, cephe) aynı ışığı alır; yüzdelikler bu yığına çakışınca hepsi en koyu
+                // kademeye düşüyordu (Blender'da sekme ışığı onları dağıtıyor). Yığın "ara" kademede kalsın: koyu sınırı ara sınırının
+                // en çok %70'i, sınırlar arası en az 0.015. Koyu kademe yalnız köşe, alt ve içeride kalan yerlerde.
+                esik.x = min(esik.x, esik.y * 0.7h);
+                esik.y = max(esik.y, esik.x + 0.015h);
+                esik.z = max(esik.z, esik.y + 0.015h);
 
                 // dört kademe
                 half w1 = GT_Adim(l, esik.x);
