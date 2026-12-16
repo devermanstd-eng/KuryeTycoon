@@ -1687,6 +1687,120 @@ def esya_zarf(K, L, acik):
         boru_yol(yol, 1.0 * K.m, damga, "Fp_posta_dalga", L, segs=5)
 
 
+# ---------------------------------------------------------------- u307: rozet kartlari (rozetlere yakisan, degerli)
+def _altin_cerceve(K, L, x0, y0, x1, y1, r, z, kalin, mat, ad):
+    """Yuvarlak koseli dikdortgen cizgi (yaldiz baski): dis ve ic konturun arasi serit, z'de ince."""
+    dis = yuvarlak_kose(x0, y0, x1, y1, r, 8)
+    ic = yuvarlak_kose(x0 + kalin, y0 + kalin, x1 - kalin, y1 - kalin, max(0.5, r - kalin), 8)
+    bm = bmesh.new()
+    vd = [bm.verts.new(K.p(x, y) + (z,)) for x, y in dis]
+    vi = [bm.verts.new(K.p(x, y) + (z,)) for x, y in ic]
+    n = len(vd)
+    for k in range(n):
+        bm.faces.new((vd[k], vd[(k + 1) % n], vi[(k + 1) % n], vi[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = _nesne(bm, ad, mat, L, duz=True)
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+    return ob
+
+
+def _rozet_kart_govde(K, L, x0, y0, x1, y1, r):
+    """Rozet arka karti (yaka ignesi kartlari gibi): kalin lacivert karton, yaldiz cift cerceve, kose susleri."""
+    kart = kagit_mat("Fp_rkart", '#1F2652')
+    kenar = kagit_mat("Fp_rkart_kenar", '#161B3C')
+    # yaldiz: toon gecisinde metal yansima kararinca kahverengi kaliyordu; metalsiz, parlak sari-altin + hafif kaplama
+    altin = duz_mat("Fp_rkart_altin", '#F0C860', 0.3, kaplama=0.5)
+    prizma(_ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, r, 10)]), 0.0, mm(0.9), "Fp_rkart_kenar", kenar, L,
+           pah=mm(0.3), pah_seg=2)
+    prizma(_ccw([K.p(x, y) for x, y in yuvarlak_kose(x0 + 1.5, y0 + 1.5, x1 - 1.5, y1 - 1.5, r - 1.5, 10)]), mm(0.85), mm(1.4),
+           "Fp_rkart", kart, L, pah=mm(0.5), pah_seg=3)
+    z = mm(1.41)
+    _altin_cerceve(K, L, x0 + 14, y0 + 14, x1 - 14, y1 - 14, r - 10, z, 4.2, altin, "Fp_rkart_cerceve")
+    _altin_cerceve(K, L, x0 + 24, y0 + 24, x1 - 24, y1 - 24, max(2.0, r - 20), z, 1.8, altin, "Fp_rkart_cerceve2")
+    for (cx, cy) in ((x0 + 24, y0 + 24), (x1 - 24, y0 + 24), (x0 + 24, y1 - 24), (x1 - 24, y1 - 24)):
+        pts = _ccw([K.p(cx + dx, cy + dy) for dx, dy in ((0, -8), (8, 0), (0, 8), (-8, 0))])
+        prizma(pts, z, z + mm(0.15), "Fp_rkart_kose", altin, L, pah=mm(0.05), pah_seg=1)
+    return altin, z
+
+
+def _aski_deligi(K, L, cx, cy, z, altin):
+    """Askilik deligi: koyu delik + yaldiz kusgoz (perdahli)."""
+    delik = duz_mat("Fp_rkart_delik", '#0C0E1E', 0.9)
+    wx, wy = K.p(cx, cy)
+    silindir_z(wx, wy, z, z + mm(0.9), 16.0 * K.m, altin, "Fp_rkart_kusgoz", L, segs=40, pah=mm(0.45))
+    silindir_z(wx, wy, z + mm(0.9), z + mm(0.95), 9.0 * K.m, delik, "Fp_rkart_delik", L, segs=32, pah=0.0)
+
+
+def esya_rozet_kart(K, L):
+    """u307: rozet / gelistirme odagindaki kart: emaye yaka ignelerinin satildigi arka kart gibi (Erman: "rozetle alakali
+    olsun, not kagidi ya da fatura degil; rozetler onemli"). Kalin lacivert karton, yaldiz cift cerceve ve kose susleri, ustte
+    yaldiz kusgozlu askilik deligi ve iki yaninda defne dallari. 9 dilim: ust 130, alt / yanlar 50."""
+    x0, y0, x1, y1 = 16.0, 14.0, K.W - 16.0, K.H - 18.0
+    altin, z = _rozet_kart_govde(K, L, x0, y0, x1, y1, 22.0)
+    cx = K.W / 2.0
+    _aski_deligi(K, L, cx, 62.0, z, altin)
+    # defne dallari: kusgozun iki yaninda, disa dogru hafif yukari kivrilan sap; her iki yanda sirali yapraklar (sapin
+    # tegetine gore +-38 derece, ucu disa bakar), ucta tek yaprak. Yaldiz kabartma.
+    for yon in (-1.0, 1.0):
+        def P(t):
+            return (cx + yon * (24.0 + 78.0 * t), 66.0 + 8.0 * t - 26.0 * t * t)
+        sap = [K.p(*P(i / 15.0)) + (z + mm(0.12),) for i in range(16)]
+        boru_yol(sap, 1.6 * K.m, altin, "Fp_rkart_defne", L, segs=6)
+        for i in range(1, 8):
+            t = i / 8.0
+            px, py = P(t)
+            qx, qy = P(min(1.0, t + 0.02))
+            tx, ty = qx - px, qy - py
+            tl = math.hypot(tx, ty) or 1.0
+            tx, ty = tx / tl, ty / tl
+            boy = 12.0 - 4.0 * t
+            for s_ in (-1.0, 1.0):
+                aci = math.radians(38.0) * s_
+                dx = tx * math.cos(aci) - ty * math.sin(aci)
+                dy = tx * math.sin(aci) + ty * math.cos(aci)
+                ex, ey = px + dx * boy, py + dy * boy
+                nx, ny = -dy, dx
+                mx, my = (px + ex) / 2.0, (py + ey) / 2.0
+                yp = [(px, py), (mx + nx * boy * 0.28, my + ny * boy * 0.28), (ex, ey), (mx - nx * boy * 0.28, my - ny * boy * 0.28)]
+                prizma(_ccw([K.p(x, y) for x, y in yp]), z, z + mm(0.22), "Fp_rkart_yaprak", altin, L)
+        ux_, uy_ = P(1.0)
+        prizma(_ccw([K.p(x, y) for x, y in ((ux_, uy_ - 4.0), (ux_ + yon * 9.0, uy_ - 6.0), (ux_, uy_ + 2.0))]), z, z + mm(0.22),
+               "Fp_rkart_yaprak", altin, L)
+    # kartin ustunde ince yaldiz cizgi (baslik bolgesini ayirir)
+    prizma(_ccw([K.p(x, y) for x, y in ((x0 + 60, 112.0), (x1 - 60, 112.0), (x1 - 60, 113.6), (x0 + 60, 113.6))]), z, z + mm(0.1),
+           "Fp_rkart_cizgi", altin, L)
+
+
+def esya_rozet_etiket(K, L):
+    """u307: rozetin ustune gelince cikan bilgi kutusu: ayni lacivert-yaldiz karttan kucuk bir aski etiketi; sol ustte
+    yaldiz kusgozlu delik. 9 dilim: sol 80, ust 70, sag / alt 40."""
+    x0, y0, x1, y1 = 14.0, 12.0, K.W - 14.0, K.H - 16.0
+    altin, z = _rozet_kart_govde(K, L, x0, y0, x1, y1, 16.0)
+    _aski_deligi(K, L, 48.0, 46.0, z, altin)
+
+
+def esya_pirinc_plaka(K, L):
+    """u307: rozet kartindaki "Al" dugmesi: kutudaki fiyat plakalari gibi firca izli pirinc levha, pahli kenar, iki ucta vida.
+    9 dilim: yanlar 60, ust / alt 30."""
+    col = hx('#E2B65C')
+    m, nt, b = _mat("Fp_rplaka", col, 0.35, kaplama=0.45)
+    try:
+        firca = _gurultu(nt, _koord(nt, (1.0, 160.0, 1.0)), 30.0, 2.0, 0.5)
+        _bag(nt, _karistir(nt, _aralik(nt, firca, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.88 for c in col), col), b.inputs["Base Color"])
+    except Exception as e:
+        log("pirinc dokusu kurulamadi:", e)
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(14.0, 14.0, K.W - 14.0, K.H - 16.0, 8.0, 4)])
+    prizma(pts, 0.0, mm(1.6), "Fp_rplaka", m, L, pah=mm(0.8), pah_seg=4)
+    vida = duz_mat("Fp_rplaka_vida", '#BE9548', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fp_rplaka_yiv", '#4A3618', 0.6)
+    for px in (36.0, K.W - 36.0):
+        vx, vy = K.p(px, K.H / 2.0 - 1.0)
+        kubbe(vx, vy, mm(1.6), 8.0 * K.m, 8.0 * K.m, mm(1.0), vida, "Fp_rplaka_vida", L)
+        prizma(dondur_dikdortgen(K, px, K.H / 2.0 - 1.0, 12.0, 2.2, 30.0), mm(2.45), mm(2.6), "Fp_rplaka_yiv", yiv, L)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -1713,6 +1827,10 @@ ESYA_TANIM = (
     ("bardak_alti", 220, 220, lambda K, L: esya_bardak_alti(K, L), (4, 6, 1)),
     ("zarf", 640, 250, lambda K, L: esya_zarf(K, L, 0.0), (5, 7, 2)),
     ("zarf_acik", 640, 250, lambda K, L: esya_zarf(K, L, 28.0), (5, 7, 2)),
+    # u307: rozet kartlari
+    ("rozet_kart", 520, 760, lambda K, L: esya_rozet_kart(K, L), (6, 9, 2)),
+    ("rozet_etiket", 460, 300, lambda K, L: esya_rozet_etiket(K, L), (5, 7, 2)),
+    ("pirinc_plaka", 360, 110, lambda K, L: esya_pirinc_plaka(K, L), (3, 5, 1)),
 )
 
 

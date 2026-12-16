@@ -1762,12 +1762,12 @@ namespace KuryeTycoon
                 U.Metin(panoIpucuAd, k.ad);
                 U.Metin(panoIpucuTur, k.tur);
                 U.Metin(panoIpucuEtki, Buyut(k.etki));
-                // u300: toon'da bilgi kutusu sarı not kâğıdı: açık renkler kâğıtta okunmuyordu, koyu tonlar
-                if (k.alindi) { U.Metin(panoIpucuBedel, k.rozet ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye")); U.Renk(panoIpucuBedel, rkToonKurulu ? new Color(0.12f, 0.42f, 0.16f) : KIyiAcik); }
+                // u300 / u307: toon'da bilgi kutusu lacivert-yaldız rozet kartı: açık yeşil / altın / mercan
+                if (k.alindi) { U.Metin(panoIpucuBedel, k.rozet ? Dil.L("✓ Alındı") : Dil.L("✓ En üst seviye")); U.Renk(panoIpucuBedel, rkToonKurulu ? new Color(0.56f, 0.88f, 0.56f) : KIyiAcik); }
                 else
                 {
                     U.Metin(panoIpucuBedel, k.alinir ? Dil.F("{0} puan · tıkla, al", k.bedel) : Dil.F("{0} puan · puanın yetmiyor", k.bedel));
-                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.12f, 0.42f, 0.16f) : new Color(0.66f, 0.16f, 0.12f)) : (k.alinir ? KHardalAcik : KKotuAcik));
+                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.98f, 0.82f, 0.42f) : new Color(0.97f, 0.56f, 0.46f)) : (k.alinir ? KHardalAcik : KKotuAcik));
                 }
                 var r = yuva.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));
