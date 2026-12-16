@@ -272,9 +272,8 @@ namespace KuryeTycoon
             var tabaka = U.Gecirgen(kart, "kyt-tabaka");
             tabaka.style.backgroundImage = new StyleBackground(KytDoku(kysToon));
             kytTabaka[slot] = tabaka;
-            var ag = new KytAgCizim(slot);
-            kart.Add(ag);
-            kytAg[slot] = ag;
+            // u274: köşedeki örümcek ağı kaldırıldı (Erman beğenmedi); KytAgCizim sınıfı yerinde, istenirse geri açılır
+            kytAg[slot] = null;
         }
 
         /// <summary>
