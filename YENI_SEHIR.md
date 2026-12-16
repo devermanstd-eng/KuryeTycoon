@@ -1,5 +1,18 @@
 # Yeni şehir: altyapı planı
 
+> **16.12 22:37 — PLAN YİNE DEĞİŞTİ (Erman, en güncel):** Şehir, Bina / Sahne Atölyesi aracıyla EN BAŞTAN kurulacak. Önce araç ve
+> parçaları menü sahnelerinin kalitesine çıkarılacak; zemin (toprak, çim, tarla, kaldırım, yol, su), binalar ve bütün yapılar araçta en
+> üst düzeyde üretilecek. Eski çim / tarla / bina / yapılardaki görsel kusurlar ve mantık hataları eksiksiz düzeltilecek.
+> Şimdilik oyundaki şehir "Tamamen boş" deneme ayarıyla gizli (Kurye Tycoon > Yeni şehir menüsü; PlayerPrefs KuryeTycoon.TamBos,
+> BosSehir, YesilSiz). Sıra:
+> - **C1 Denetim:** mevcut parça kütüphanesinin (Tools/Blender/pastel_parcalar.py → Resources/Atolye/*.json) ve AtolyeKurucu'nun
+>   bütün parça / zemin / birleştirme kurallarının önizlemesi; görsel kusurlar ve mantık hataları listesi (bu dosyaya).
+> - **C2 Zemin:** Sahne Atölyesi zemin türleri (çim, toprak / tarla, patika, kaldırım + bordür, yol + şerit + yaya geçidi, meydan,
+>   su + rıhtım, kademe / istinat) Blender kalitesinde. Önce Blender hedef render'ı (doğa örneği gibi), sonra araçta aynısı, A0 gibi
+>   yan yana karşılaştırma.
+> - **C3 Binalar:** parçalar (cephe, pencere, kapı, vitrin, çatı, baca, süs) aynı kalitede; birleştirme kurallarındaki hatalar.
+> - **C4 Şehir:** araçla semtler, oyuna bağlantı (yollar, adresler, dükkânlar), toplu testle denge.
+
 > **16.12 21:48 — PLAN DEĞİŞTİ (Erman):** Şehir sıfırdan KURULMAYACAK. Mevcut altyapı (yol ağı, semtler, dükkânlar, adresler,
 > yol bulma) ve Bina / Sahne Atölyesi'nin binaları ve donatıları kalır. Değişenler:
 > 1. Görünüm, menü sahnelerininkiyle BİREBİR aynı olacak:
