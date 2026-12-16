@@ -355,12 +355,13 @@ namespace KuryeTycoon
             // u313 (Erman): toon'da kart ekranın tepesine (tarih / saatin üstüne) değil, bildirim listesinin ilk kartının yerine
             // iner (diğer bildirimlerin üstüne gelir): buzlu camla belirir, sonra yerinde söner ve listedeki kart olarak kalır.
             float ust = m.toon ? kart.yMin : Y * 0.035f;
-            // u319: toon'da inen kartın kendi zemini yok (RozetToon.uss): kartı render'daki ilk buzlu cam kart olur, üstüne yalnız
-            // yazı iner. Kendi camı olunca altındaki render kartı (eski bildirim gibi) kenarından seçiliyordu (Erman).
-            RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
+            // u320: toon'da inen kart yine buzlu cam (Erman: "buzlu görünümü geri al"), ama neredeyse opak ve render'daki ilk kartı
+            // her yanda biraz taşarak örter: altındaki eski bildirim (render kartı, listenin ilk satırı ve simgesi) hiç görünmez.
+            if (m.toon) RkKutuyaKoy(b, new Rect(kart.xMin - kart.width * 0.015f, ust - kart.height * 0.05f, kart.width * 1.03f, kart.height * 1.10f));
+            else RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
             float kose = kart.height * 0.24f;
             RkYuvarlak(b, kose);
-            b.style.paddingLeft = kart.width * 0.215f;
+            b.style.paddingLeft = kart.width * (m.toon ? 0.230f : 0.215f);   // u320: toon kart solda %1,5 büyük
             b.style.paddingRight = kart.width * 0.045f;
             // simge: kartın solunda yuvarlak köşeli beyaz kare (kilit ekranındaki kartların simgesi gibi)
             var kutu = U.Gecirgen(b, "rk-masa-bildirim-simge");
@@ -368,8 +369,8 @@ namespace KuryeTycoon
             // oturur, alttaki kartın simgesi kenarından görünmez (Erman: "alttaki hâlâ orada, simgesi duruyor")
             float sb = kart.width * 0.13f * (m.toon ? 1.10f : 1f);
             kutu.style.position = Position.Absolute;
-            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f : 0f);
-            kutu.style.top = (kart.height - sb) * 0.5f;
+            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f - kart.width * 0.015f : 0f);
+            kutu.style.top = (kart.height - sb) * 0.5f + (m.toon ? kart.height * 0.05f : 0f);
             kutu.style.width = sb;
             kutu.style.height = sb;
             RkYuvarlak(kutu, sb * 0.26f);
@@ -381,13 +382,12 @@ namespace KuryeTycoon
             m.bildirimSimge.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
             m.bildirimKutu = kutu;
-            if (m.toon) kutu.style.display = DisplayStyle.None;   // u318: simgeyi listenin ilk kartı gösterir (RkTelefonBildir)
             m.kilit = kilit;
             var satir = U.Gecirgen(b, "rk-kilit-ust");
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
             m.bildirimZaman = U.Yazi(satir, "", "rk-kilit-zaman");
             m.bildirimMetin = U.Yazi(b, "", "rk-kilit-govde");
-            m.bildirimGizli = m.toon ? -kart.height * 0.22f : -(ust + kart.height + 12f);   // u319: toon'da yazı kısa iner
+            m.bildirimGizli = m.toon ? -kart.height * 0.45f : -(ust + kart.height + 12f);
             b.style.translate = new Translate(0f, m.bildirimGizli);
             b.style.display = DisplayStyle.None;
             m.bildirim = b;
@@ -415,12 +415,7 @@ namespace KuryeTycoon
             if (m.toon && m.kilit != null && m.kilit.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 && m.kilit.kSimgeKutu[0] != null)
                 RkSimgeBoya(m.kilit.kSimgeKutu[0], m.kilit.kSimge[0], simge);
             m.bildirim.style.display = DisplayStyle.Flex;
-            // u318 (toon): kart listenin ilk kartının hemen ARKASINA girer: o kartın yazısı gizli (ilkGizle), simgesi (hemen yeni
-            // bildirimle boyanmış) inen kartın üstünde kalır. İnen kartın kendi simgesi yok: iki simge hiç üst üste binmez (u314–u317'de
-            // birkaç piksel kayık ikinci kare kenardan seçiliyordu). Klasikte kart en üstte, kendi simgesiyle.
-            var ilkKart = m.toon && m.kilit?.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 ? m.kilit.kSimgeKutu[0]?.parent : null;
-            if (ilkKart != null && ilkKart.parent == m.bildirim.parent) m.bildirim.PlaceBehind(ilkKart);
-            else m.bildirim.BringToFront();
+            m.bildirim.BringToFront();   // u320: en yeni bildirim hep en üstte (altındaki ilk satır ilkGizle ile tamamen gizli)
             m.bildirimBas = simdi;
         }
 
