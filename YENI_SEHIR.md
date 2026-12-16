@@ -14,6 +14,10 @@
 >   uyumlu olacak (kat yüksekliği, pencere / kapı ölçüleri, çatıların ve bacaların duvarlara oturması, merdiven ve giriş kotları,
 >   saçak, yağmur oluğu, iniş borusu gibi gerçek ayrıntılar). Mantık hatası ve kusur kalmayacak; her parça ve birleştirme kuralı
 >   bu ölçütle denetlenir (C1).
+>   Renkler gerçekçi (22:47): karman çorman, ütopik / pastel şeker renkleri yok. Gerçek Londra malzemelerinin renkleri: sarı-kahve
+>   ve kırmızı tuğla, Portland taşı, krem ve beyaz sıva, koyu arduvaz, kiremit; kapı ve dükkân cephesinde ölçülü koyu tonlar
+>   (lacivert, koyu yeşil, bordo, siyah). Bir sokakta renk çeşitliliği gerçek bir sokaktaki kadar.
+>   Şu an YALNIZ BİNA üretiliyor (22:47): tasarımlardaki ağaç, çit, çalı, bahçe duvarı, bank, saksı vb. çevre öğeleri kaldırılır.
 > - **C1 Denetim:** mevcut parça kütüphanesinin (Tools/Blender/pastel_parcalar.py → Resources/Atolye/*.json) ve AtolyeKurucu'nun
 >   bütün parça / zemin / birleştirme kurallarının önizlemesi; görsel kusurlar ve mantık hataları listesi (bu dosyaya).
 > - **C2 Zemin:** Sahne Atölyesi zemin türleri (çim, toprak / tarla, patika, kaldırım + bordür, yol + şerit + yaya geçidi, meydan,

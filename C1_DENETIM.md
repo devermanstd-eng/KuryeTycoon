@@ -33,6 +33,13 @@ Bu dosya iki bölümden oluşuyor:
       havada ağaçlar (kucuk_ev, koy_tudor yanındaki ağaç), çit kesitleri birbirine bağlanmıyor.
       A5 / A6 ile birlikte çözülecek: bunlar sahne öğesi olacak.
 
+- [ ] A9 Renkler karman çorman ve ütopik (Erman, 22:47). Pembe, mint, lila, açık mavi cepheler: biosparx, flowers, harbour_24,
+      kafe_onu, ince_kule, pastel_kuleler, tea room, mini_mart, non-stop_gyros. Bloğun renk seçimi gerçek malzeme paletine
+      bağlanacak (YENI_SEHIR.md'deki renk kuralı). Rastgele renk varyasyonu da (City3D: "aynı model her karede biraz farklı
+      renkte") bu palete sınırlanacak.
+- [ ] A10 Bina tasarımlarındaki bütün çevre öğeleri kaldırılacak (Erman, 22:47: "şu an yalnız bina"). Bunlar ağaç, çit, çalı,
+      bahçe duvarı, bank, saksı, çiçek kutusu dışındaki süsler, fıçı, kasa ve bahçe eşyası. A5, A6 ve A8'in genişletilmişi.
+
 ## B. Çatılar ve bacalar (mantık)
 - [ ] B1 Parapetin üstünde, binanın köşelerinde bağımsız yükselen "duvar bacalar" (biosparx, bakery, flowers, harbour_24,
       pharmacy, pizza_hat, post_office, sushi_samurai, georgian binalar). Gerçekte baca yığını yan duvarın (ortak duvar) içinden
