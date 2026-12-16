@@ -19,6 +19,7 @@ namespace KuryeTycoon
             kok.Query(className: "ks-cam").ForEach(e => KsKagitTak(e, i++));
             kok.Query(className: "kurulum-kutu").ForEach(e => KsKagitTak(e, i++));
             KsKagitKaydir(kok);
+            KsDamgaKur(kok);      // u269: başlat düğmesi yerine 3B lastik damga (UiKurulumDamga.cs)
         }
 
         /// <summary>u267: dış form (iki pano) kaydırılınca panoların üstü kesiliyordu. Toon'da dış kaydırma kapanır, her sütun
@@ -52,7 +53,7 @@ namespace KuryeTycoon
                 ic.AddToClassList("kaydir");
                 ic.AddToClassList("ks-kart-kaydir");
                 ic.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-                ic.verticalScrollerVisibility = ScrollerVisibility.Auto;
+                ic.verticalScrollerVisibility = ScrollerVisibility.Hidden;   // u269: çubuk yok (tekerlekle kayar)
                 var cocuklar = new System.Collections.Generic.List<VisualElement>();
                 foreach (var c in kart.Children())
                     if (!c.ClassListContains("ks-klips")) cocuklar.Add(c);

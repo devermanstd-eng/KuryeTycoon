@@ -12,6 +12,9 @@ Ciktilar (Resources/UI/KurulumToon/):
                    kagidin ustune yatar, altindan pano gorunur, kendi golgesini duser). Duz golge (numpy) sag alta.
   form_klips.png   320 x 200, saydam. Panonun metal kiskaci: kavisli dudakli plaka, mentese borusu, tel kol, percinler,
                    ortada kabartma. UiKurulumKagit.cs panelin ust ortasina takar.
+  form_damga.png   360 x 360, saydam (u269). "Sirketi Kur ve Basla" dugmesinin yerine gecen 3B lastik damga: kirmizi lake
+                   topuzlu ahsap sap, pirinc etiketli ahsap govde, kirmizi lastik taban; kirmizi murekkep istampasinin
+                   (teneke kutu, keceli murekkep yastigi; kapaksiz) ustunde durur. 3/4 ustten (35 derece). UiKurulumDamga.cs gosterir.
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
 kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
 Ayar: ~/FoxCourier/hud_icons_final/kurulum_form/cfg.json (AYAR anahtarlari). Ara dosyalar ayni klasorde.
@@ -51,11 +54,13 @@ KAGIT = (60.0, 120.0, 964.0, 950.0)
 KOSE = 66.0
 DAMGA = (884.0, 192.0)
 KLIPS_W, KLIPS_H = 320.0, 200.0
+DAMGA_X = 4.0                       # lastik damga dunyada (ayri kamera)
+DAMGA_PX = 360.0
 KLIPS_X = 2.0                       # kiskac dunyada panodan uzakta cizilir (ayri kamera)
 
 _MADE = dict(materials=[], images=[], lights=[], cameras=[], meshes=[])
 SC = None
-PANO_NESNE, KLIPS_NESNE = [], []
+PANO_NESNE, KLIPS_NESNE, DAMGA_NESNE = [], [], []
 
 
 def log(*a):
@@ -510,9 +515,7 @@ def murekkep_dizisi(W, H, np):
         cizgi_y(cy1 - a, cx0 + a, cx1 - a - (KOSE + 10 if a == 0 else KOSE + 4), kal, mavi)
         cizgi_x(cx0 + a, cy0 + a, cy1 - a, kal, mavi)
         cizgi_x(cx1 - a, cy0 + a, cy1 - a - (KOSE + 10 if a == 0 else KOSE + 4), kal, mavi)
-    # ust bant (basligin oldugu yer): hafif mavi zemin ve alt cizgisi (ust dilimde: < 250)
-    kutu(cx0 + 8, cy0 + 8, cx1 - 8, cy0 + 22, acik_mavi, 0.22)
-    cizgi_y(cy0 + 22, cx0 + 8, cx1 - 8, 1.2, mavi, 0.85)
+    # (u269: ust bant ve alt imza satirlari kaldirildi: arayuzun yazilariyla cakisiyordu)
     # sol kenarda kirmizi kenar cizgisi (sol dilimde: < 90)
     cizgi_x(x0 + 18, cy0 + 30, cy1 - 14, 1.6, kirmizi, 0.75)
     # sol ust: form numarasi (sahte yazi: kisa bloklar)
@@ -524,11 +527,6 @@ def murekkep_dizisi(W, H, np):
             kutu(xc, y, min(x + en, xc + w), y + boy, renk, alfa)
             xc += w + boy * 0.35 + (boy * 0.6 if r.random() < 0.18 else 0.0)
     sahte_yazi(cx0 + 16, cy0 - 13, 70, 6, gri, 0.8, 1)
-    # alt dilim (> 900): imza ve tarih satirlari, etiketleri
-    cizgi_y(y1 - 46, cx0 + 24, cx0 + 230, 1.2, mavi, 0.8)
-    sahte_yazi(cx0 + 24, y1 - 40, 34, 5, mavi, 0.75, 2)
-    cizgi_y(y1 - 46, cx1 - 330, cx1 - 150, 1.2, mavi, 0.8)
-    sahte_yazi(cx1 - 330, y1 - 40, 30, 5, mavi, 0.75, 3)
     # resmi damga (sag ust kose): halkalar, ortada yildiz, halkada sahte yazi; murekkep yer yer kopuk, hafif egik
     dx, dy = DAMGA
     ac = math.radians(-14.0)
@@ -674,6 +672,117 @@ def kur_klips():
         kalk = max(0.0, (96.0 - y) / 74.0)
         yol3.append((wx, wy, mm(4.2) + mm(4.0) * kalk))
     boru_yol(yol3, z(5.0), m, "Fp_klips_kol", KLIPS_NESNE)
+
+
+def lake_mat():
+    """Kirmizi lake (damganin topuzu): parlak kaplama, cok hafif ton dalgasi."""
+    col = hx('#B8322C')
+    m, nt, b = _mat("Fp_lake", col, 0.22, kaplama=0.6)
+    try:
+        g = _gurultu(nt, _koord(nt), 30.0, 2.0, 0.5)
+        _bag(nt, _karistir(nt, _aralik(nt, g, 0.3, 0.7, 0.0, 1.0), tuple(c * 0.9 for c in col), col), b.inputs["Base Color"])
+    except Exception as e:
+        log("lake dokusu kurulamadi:", e)
+    return m
+
+
+def kayin_mat():
+    """Acik kayin ahsap (damganin sapi ve govdesi): ince damar, hafif cila."""
+    col = hx('#C9955C')
+    m, nt, b = _mat("Fp_kayin", col, 0.45, kaplama=0.2)
+    try:
+        v = _koord(nt, (1.0, 1.0, 14.0))
+        wv = _d(nt, "ShaderNodeTexWave", {"Scale": 40.0, "Distortion": 6.0, "Detail": 3.0}, wave_type='BANDS')
+        _bag(nt, v, wv.inputs["Vector"])
+        r = _karistir(nt, _aralik(nt, wv.outputs["Fac"], 0.2, 0.9, 0.0, 0.6), col, tuple(c * 0.72 for c in col))
+        ince = _gurultu(nt, _koord(nt), 900.0, 2.0, 0.6)
+        r = _karistir(nt, _aralik(nt, ince, 0.4, 0.7, 0.0, 0.3), r, tuple(c * 0.8 for c in col))
+        _bag(nt, r, b.inputs["Base Color"])
+        _kabartma(nt, b, ince, 0.08, mm(0.05))
+    except Exception as e:
+        log("kayin dokusu kurulamadi:", e)
+    return m
+
+
+def duz_mat(ad, renk, puruz, metalik=0.0, kaplama=0.0, gurultu=0.0):
+    col = hx(renk)
+    m, nt, b = _mat(ad, col, puruz, metalik=metalik, kaplama=kaplama)
+    if gurultu > 0:
+        try:
+            g = _gurultu(nt, _koord(nt), 400.0, 3.0, 0.6)
+            _bag(nt, _karistir(nt, _aralik(nt, g, 0.3, 0.7, 0.0, 1.0), tuple(c * (1 - gurultu) for c in col), col), b.inputs["Base Color"])
+            _kabartma(nt, b, g, 0.15, mm(0.1))
+        except Exception as e:
+            log("doku kurulamadi:", ad, e)
+    return m
+
+
+def silindir_z(x, y, z0, z1, r, mat, ad, liste, segs=40, r_ust=None, pah=mm(0.8)):
+    bm = bmesh.new()
+    r2 = r if r_ust is None else r_ust
+    a = [bm.verts.new((x + r * math.cos(2 * math.pi * k / segs), y + r * math.sin(2 * math.pi * k / segs), z0)) for k in range(segs)]
+    b = [bm.verts.new((x + r2 * math.cos(2 * math.pi * k / segs), y + r2 * math.sin(2 * math.pi * k / segs), z1)) for k in range(segs)]
+    for k in range(segs):
+        k2 = (k + 1) % segs
+        bm.faces.new((a[k], a[k2], b[k2], b[k]))
+    bm.faces.new(list(reversed(a)))
+    bm.faces.new(b)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _nesne(bm, ad, mat, liste, pah=pah, pah_seg=3)
+
+
+def kutu_rr(cx, cy, w, h, z0, z1, r, mat, ad, liste, pah=mm(0.8)):
+    """Yuvarlak koseli kutu (dunya olcusu, metre)."""
+    pts = []
+    for qx, qy, a0 in ((w / 2 - r, h / 2 - r, 0.0), (-w / 2 + r, h / 2 - r, 90.0), (-w / 2 + r, -h / 2 + r, 180.0), (w / 2 - r, -h / 2 + r, 270.0)):
+        for i in range(9):
+            a = math.radians(a0 + 90.0 * i / 8)
+            pts.append((cx + qx + r * math.cos(a), cy + qy + r * math.sin(a)))
+    return prizma(pts, z0, z1, ad, mat, liste, pah=pah, pah_seg=3)
+
+
+def kur_damga():
+    """Kirmizi murekkep istampasi (teneke) ve ustunde duran lastik damga. Olculer gercek (cm)."""
+    L = DAMGA_NESNE
+    x, y = DAMGA_X, 0.0
+    teneke = duz_mat("Fp_teneke", '#8E949E', 0.32, metalik=0.7)
+    kece = duz_mat("Fp_kece", '#A3221F', 0.85, gurultu=0.25)
+    kaucuk = duz_mat("Fp_kaucuk", '#7A2421', 0.7)
+    piri = duz_mat("Fp_pirinc", '#C9A24A', 0.3, metalik=0.85)
+    # istampa: teneke kutu (alt), ustte murekkepli kece, arkada acik kapak
+    kutu_rr(x, y, mm(96), mm(66), 0.0, mm(11), mm(6), teneke, "Fp_istampa", L, pah=mm(1.2))
+    kutu_rr(x, y, mm(86), mm(56), mm(11), mm(12.4), mm(4), kece, "Fp_istampa_kece", L, pah=mm(0.6))
+    # (u269: acik kapak kaldirildi: kameraya bakan ici koyu bir dikdortgen gibi duruyordu)
+    # damga: kece uzerinde, hafif sola kayik ve donuk
+    dx, dy, z = x - mm(6), y - mm(2), mm(12.4)
+    don = math.radians(-14.0)
+    parcalar = []
+    parcalar.append(kutu_rr(0, 0, mm(62), mm(40), 0.0, mm(4), mm(3), kaucuk, "Fp_damga_lastik", L, pah=mm(0.5)))
+    parcalar.append(kutu_rr(0, 0, mm(64), mm(42), mm(4), mm(21), mm(4), kayin_mat(), "Fp_damga_govde", L, pah=mm(2.0)))
+    plaka = kutu_rr(0, -mm(21.2), mm(40), mm(1.2), mm(8), mm(17), mm(0.5), piri, "Fp_damga_plaka", L, pah=mm(0.3))
+    parcalar.append(plaka)
+    parcalar.append(silindir_z(0, 0, mm(21), mm(46), mm(9.5), kayin_mat(), "Fp_damga_boyun", L, r_ust=mm(8.0), pah=mm(1.2)))
+    parcalar.append(silindir_z(0, 0, mm(44), mm(47), mm(10.5), lake_mat(), "Fp_damga_bilezik", L, pah=mm(1.0)))
+    topuz = kubbe(0, 0, mm(58), mm(19), mm(19), mm(14), lake_mat(), "Fp_damga_topuz", L)
+    parcalar.append(topuz)
+    for o in parcalar:
+        o.rotation_euler = (0.0, 0.0, don)
+        o.location = (dx, dy, z)
+
+
+def kur_damga_isik():
+    """Damga icin hafif on dolgu (kameraya bakan yuzler simsiyah kalmasin)."""
+    ld = bpy.data.lights.new("Fp_on_dolgu", 'AREA')
+    ld.energy = 0.6
+    ld.size = 0.3
+    ld.color = (0.9, 0.92, 1.0)
+    _MADE['lights'].append(ld)
+    lo = bpy.data.objects.new("Fp_on_dolgu", ld)
+    SC.collection.objects.link(lo)
+    lo.location = (DAMGA_X + 0.05, -0.35, 0.25)
+    d = (Vector((DAMGA_X, 0.0, 0.03)) - lo.location).normalized()
+    lo.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    DAMGA_NESNE.append(lo)
 
 
 def gorunur(liste, acik):
@@ -879,6 +988,9 @@ def ana():
         mur = murekkep_resmi(P, P, np)
         kur_pano(mur)
         kur_klips()
+        kur_damga()
+        kur_damga_isik()
+        gorunur(DAMGA_NESNE, False)
         tg = _tg()
         # 1) pano
         gorunur(KLIPS_NESNE, False)
@@ -900,6 +1012,17 @@ def ana():
         cam.data.ortho_scale = float(AYAR['olcek']) * KLIPS_W / TABAN
         renk, isik = toon_cizim(tg, "klips", int(KLIPS_W) * ust, int(KLIPS_H) * ust, np)
         birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_klips.png"), (6, 8, 2), np)
+        # 3) lastik damga (u269): 3/4 ustten
+        gorunur(KLIPS_NESNE, False)
+        gorunur(DAMGA_NESNE, True)
+        aci = math.radians(55.0)
+        hedef = Vector((DAMGA_X, 0.0, mm(34)))
+        bak = Vector((0.0, math.sin(aci), -math.cos(aci)))
+        cam.location = hedef - bak * 1.0
+        cam.rotation_euler = (aci, 0.0, 0.0)
+        cam.data.ortho_scale = 0.112
+        renk, isik = toon_cizim(tg, "damga", int(DAMGA_PX) * ust, int(DAMGA_PX) * ust, np)
+        birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_damga.png"), (5, 7, 2), np)
         log("ok %.0f sn" % (time.time() - t0))
     finally:
         try:
