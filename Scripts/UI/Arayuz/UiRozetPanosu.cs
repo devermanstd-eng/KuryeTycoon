@@ -838,6 +838,10 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ telefonun kilit ekranı ve sahnedeki dörtgenler
 
         /// <summary>Kilit ekranının canlı yazıları (RkKilitKur kurar, RkKilitYaz dakika değişince günceller).</summary>
+        /// <summary>u321: kilit ekranındaki kartların simge kutusu: kartın eninde boy ve merkez (render'daki simgeyi örter;
+        /// UiRozetMasaCanli.cs'deki inen bildirim de aynısını kullanır).</summary>
+        const float RkSimgeKutuEn = 0.17f, RkSimgeMerkezX = 0.108f, RkSimgeMerkezY = 0.48f;
+
         sealed class RkKilitEl
         {
             public Label saat, tarih; public int sonDk = -1;
@@ -946,7 +950,6 @@ namespace KuryeTycoon
                     var c = k.kIcerik[i];
                     if (c == null) continue;
                     c.style.opacity = i == 0 ? op * (1f - k.ilkGizle) : op;
-                    if (i == 0 && k.kSimgeKutu[0] != null) k.kSimgeKutu[0].style.opacity = 1f - k.ilkGizle;   // u320: simgesi de
                     c.style.translate = new Translate(0f, dy);
                 }
                 return;
@@ -959,8 +962,6 @@ namespace KuryeTycoon
                 for (int i = 0; i < k.kZaman.Length && i < k.liste.Count; i++)
                     if (k.kZaman[i] != null) U.Metin(k.kZaman[i], RkZamanMetni(k.liste[i].vakit));
             }
-            if (k.kSimgeKutu != null && k.kSimgeKutu.Length > 0 && k.kSimgeKutu[0] != null)
-                k.kSimgeKutu[0].style.opacity = 1f - k.ilkGizle;   // u320: ilk satırın simgesi de bildirim sönene kadar gizli
             for (int i = 0; i < k.kIcerik.Length; i++)
             {
                 float hedef = i == 0 ? 1f - k.ilkGizle : 1f;
@@ -1101,11 +1102,14 @@ namespace KuryeTycoon
                 kart.style.paddingLeft = rk.width * 0.215f;   // simgenin sağı (rozet_kutusu.py: 0.035 + 0.13 + 0.03 / kart eni 0.915)
                 kart.style.paddingRight = rk.width * 0.045f;
                 // simge: render'dakinin yerinde, biraz büyük (altındakini tam örtsün)
-                float sb = rk.width * 0.13f * 1.10f;
+                // u321: render'daki simge kartın tam ortasında değil (ölçüldü: merkez enin 0,108'i, boyun 0,48'i; ~0,147 en): kutu onun
+                // merkezine ve %15 büyük oturur, render'daki simge kenarından hiç seçilmez (eskiden 0,143 en, boyun ortası: üst sol
+                // köşesi taşıyordu)
+                float sb = rk.width * RkSimgeKutuEn;
                 var kutu = U.Gecirgen(kart, "rk-kilit-simge-kutu");
                 kutu.style.position = Position.Absolute;
-                kutu.style.left = rk.width * 0.035f - rk.width * 0.13f * 0.05f;
-                kutu.style.top = (rk.height - sb) * 0.5f;
+                kutu.style.left = rk.width * RkSimgeMerkezX - sb * 0.5f;
+                kutu.style.top = rk.height * RkSimgeMerkezY - sb * 0.5f;
                 kutu.style.width = sb;
                 kutu.style.height = sb;
                 kutu.style.borderTopLeftRadius = sb * 0.26f; kutu.style.borderTopRightRadius = sb * 0.26f;

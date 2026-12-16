@@ -365,12 +365,21 @@ namespace KuryeTycoon
             b.style.paddingRight = kart.width * 0.045f;
             // simge: kartın solunda yuvarlak köşeli beyaz kare (kilit ekranındaki kartların simgesi gibi)
             var kutu = U.Gecirgen(b, "rk-masa-bildirim-simge");
-            // u314: toon'da listenin ilk kartındaki simge kutusuyla aynı yer ve boy (UiRozetPanosu.cs: %10 büyük): üstüne tam
-            // oturur, alttaki kartın simgesi kenarından görünmez (Erman: "alttaki hâlâ orada, simgesi duruyor")
-            float sb = kart.width * 0.13f * (m.toon ? 1.10f : 1f);
+            // u321: toon'da listenin ilk kartındaki simge kutusuyla aynı yer ve boy (UiRozetPanosu.cs > RkSimgeKutuEn: render'daki
+            // simgenin ölçülmüş merkezi, %15 büyük); kart her yanda taştığı için (sol %1,5, üst %5) o kadar kaydırılır, kenarlığın
+            // 1 px'i de düşülür (mutlak konum kenarlığın içinden ölçülür)
+            float sb = kart.width * (m.toon ? RkSimgeKutuEn : 0.13f);
             kutu.style.position = Position.Absolute;
-            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f - kart.width * 0.015f : 0f);
-            kutu.style.top = (kart.height - sb) * 0.5f + (m.toon ? kart.height * 0.05f : 0f);
+            if (m.toon)
+            {
+                kutu.style.left = kart.width * (RkSimgeMerkezX + 0.015f) - sb * 0.5f - 1f;
+                kutu.style.top = kart.height * (RkSimgeMerkezY + 0.05f) - sb * 0.5f - 1f;
+            }
+            else
+            {
+                kutu.style.left = kart.width * 0.035f;
+                kutu.style.top = (kart.height - sb) * 0.5f;
+            }
             kutu.style.width = sb;
             kutu.style.height = sb;
             RkYuvarlak(kutu, sb * 0.26f);
@@ -387,7 +396,7 @@ namespace KuryeTycoon
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
             m.bildirimZaman = U.Yazi(satir, "", "rk-kilit-zaman");
             m.bildirimMetin = U.Yazi(b, "", "rk-kilit-govde");
-            m.bildirimGizli = m.toon ? -kart.height * 0.45f : -(ust + kart.height + 12f);
+            m.bildirimGizli = m.toon ? -kart.height * 0.20f : -(ust + kart.height + 12f);   // u321: kısa iniş
             b.style.translate = new Translate(0f, m.bildirimGizli);
             b.style.display = DisplayStyle.None;
             m.bildirim = b;
