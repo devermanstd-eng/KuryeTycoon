@@ -232,3 +232,46 @@
    (en: kâğıt eninin %26'sı, klipsin sağ kenarı kâğıdın sağ kenarından ~%29 içeride). */
 .gs-zemin.gs.kys-kok.kys-toon .kyt-tabaka { top: 4.8%; }
 .gs-zemin.gs.kys-kok.kys-toon .kyt-ag { top: 4.8%; width: 26%; height: 18%; }
+
+/* ==== u282: üst kısım rozet panosu ve ödül duvarı gibi 3B arayüz eşyası (Resources/UI/ArayuzToon/; kurulum_form.py, 3B + toon):
+   koyu şerit yok; başlık ve açıklama masaya / panoya bantlı not kâğıdı, "← Ana menü" kraft kargo etiketi. Kâğıdın fazladan iç
+   boşluğu negatif alt boşlukla geri alınır: üst satırın yüksekliği (KysOlcekle klipsleri onun altına yerleştirir) eskisiyle aynı.
+   Bu bölüm dosyanın sonunda kalmalı. */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge { display: none; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar {
+    flex-grow: 0;
+    background-image: resource("UI/ArayuzToon/not_kagidi");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 120;
+    -unity-slice-top: 90;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 50;
+    -unity-slice-scale: 0.42px;
+    padding: 22px 42px 14px 34px;
+    margin: -14px 0 -22px 0;
+    rotate: -0.6deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { color: rgb(176, 44, 36); }
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik { color: rgb(40, 34, 52); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama { color: rgb(70, 64, 86); }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/etiket_kraft");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 130;
+    -unity-slice-top: 40;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.40px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    height: 52px;
+    padding: 2px 20px 4px 56px;
+    margin-top: 0;
+    color: rgb(40, 34, 52);
+    transition-property: translate, rotate;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -2px; rotate: -1.5deg; }
