@@ -1767,7 +1767,7 @@ namespace KuryeTycoon
                 else
                 {
                     U.Metin(panoIpucuBedel, k.alinir ? Dil.F("{0} puan · tıkla, al", k.bedel) : Dil.F("{0} puan · puanın yetmiyor", k.bedel));
-                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.98f, 0.82f, 0.42f) : new Color(0.97f, 0.56f, 0.46f)) : (k.alinir ? KHardalAcik : KKotuAcik));
+                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.98f, 0.82f, 0.42f) : new Color(1.00f, 0.66f, 0.42f)) : (k.alinir ? KHardalAcik : KKotuAcik));
                 }
                 var r = yuva.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));
