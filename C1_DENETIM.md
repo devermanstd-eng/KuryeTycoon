@@ -64,10 +64,10 @@ Bu dosya iki bölümden oluşuyor:
 - [x] C1e (u347'de denetlendi: u342 taş baca düzeniyle bacalar mahyada, binaya bağlı; yari_ahsap_kir_evi ve koy_tas_ev doğru) Kır evlerinin yan duvarlarında taş baca kütlesi binadan kopuk ve çatıdan çok yüksek (yari_ahsap_kir_evi, koy_*).
 
 ## D. Cephe ve dükkân
-- [ ] D1 Dükkân cepheleri (shopfront): pilaster, konsol (corbel), fascia kornişi, alt pano (stallriser) yok ya da tek renk.
+- [x] D1 (u353'te denetlendi: vitrinlerde pilastr (_dukkan_pilastr), alt pano (_kaide_panel), u341 gömme cam ve kayıtlar, u344 korniş + uçlarda konsollu fascia var) Dükkân cepheleri (shopfront): pilaster, konsol (corbel), fascia kornişi, alt pano (stallriser) yok ya da tek renk.
       Victoria dükkân cephesinin gerçek bölümleri eklenecek.
 - [ ] D2 Tenteler hep aynı açıda ve boyda; tente kasası ve kolu yok.
-- [ ] D3 Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
+- [x] D3 (u338 GercekciMalzeme: cam koyu (#2B3440), gece ışığı ayrı; vitrinlerin arkasında iç düzen (_vitrin_ici) ve u341 14 cm derinlik) Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
       Menüdeki cam: koyu iç, açık yansıma bandı, kayıt (muntin).
 - [ ] D4 Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
 - [ ] D5 Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
