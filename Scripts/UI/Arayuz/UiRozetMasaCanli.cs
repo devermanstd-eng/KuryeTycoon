@@ -382,6 +382,7 @@ namespace KuryeTycoon
             m.bildirimSimge.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
             m.bildirimKutu = kutu;
+            if (m.toon) kutu.style.display = DisplayStyle.None;   // u318: simgeyi listenin ilk kartı gösterir (RkTelefonBildir)
             m.kilit = kilit;
             var satir = U.Gecirgen(b, "rk-kilit-ust");
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
@@ -415,7 +416,12 @@ namespace KuryeTycoon
             if (m.toon && m.kilit != null && m.kilit.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 && m.kilit.kSimgeKutu[0] != null)
                 RkSimgeBoya(m.kilit.kSimgeKutu[0], m.kilit.kSimge[0], simge);
             m.bildirim.style.display = DisplayStyle.Flex;
-            m.bildirim.BringToFront();   // u314: listedeki kartlardan sonra kurulmuş olsalar da en yeni bildirim hep en üstte
+            // u318 (toon): kart listenin ilk kartının hemen ARKASINA girer: o kartın yazısı gizli (ilkGizle), simgesi (hemen yeni
+            // bildirimle boyanmış) inen kartın üstünde kalır. İnen kartın kendi simgesi yok: iki simge hiç üst üste binmez (u314–u317'de
+            // birkaç piksel kayık ikinci kare kenardan seçiliyordu). Klasikte kart en üstte, kendi simgesiyle.
+            var ilkKart = m.toon && m.kilit?.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 ? m.kilit.kSimgeKutu[0]?.parent : null;
+            if (ilkKart != null && ilkKart.parent == m.bildirim.parent) m.bildirim.PlaceBehind(ilkKart);
+            else m.bildirim.BringToFront();
             m.bildirimBas = simdi;
         }
 
