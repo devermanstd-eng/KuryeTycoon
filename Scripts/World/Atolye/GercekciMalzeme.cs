@@ -22,6 +22,9 @@ namespace KuryeTycoon
         public static void Yenile() { acik = GarajStil.Etkin; okundu = true; }
         public static bool Acik => okundu && acik;
 
+        /// <summary>u342: binanın kendi parçası sayılan süsler (garaj stilinde yalnız bunlar kalır).</summary>
+        public static bool BinaSusu(string ad) => ad == "tas_baca";
+
         public static string Etiket(string ad)
         {
             if (!ad.StartsWith("Pastel_")) return "";

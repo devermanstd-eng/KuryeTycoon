@@ -19,16 +19,16 @@ Bu dosya iki bölümden oluşuyor:
 - [ ] A4 Tabela yazıları piksel blok harflerden oluşuyor (her harf ayrı parça, HARF tablosu).
       Yazılar tabelanın kenarına taşıyor: "FISH & SHIPS", "SNACK BAR", "NON-STOP GYROS", "MCDANOLD'S".
       Bazı harfler okunmuyor: "Ω" gibi duran simgeler, Biosparx'taki "x".
-- [ ] A5 Binaya gömülü süsler: binanın parçası olarak tasarımda duruyorlar ama sahneye ait olmalılar.
+- [x] A5 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Binaya gömülü süsler: binanın parçası olarak tasarımda duruyorlar ama sahneye ait olmalılar.
       Örnekler: bank, saksı, fıçı, meyve kasası, çöp kutusu, sokak lambası, posta kutusu, şemsiyeli masa, bisiklet, menü panosu.
       Kural: bina yalnız binadır; donatı Sahne Atölyesi'nde konur.
-- [ ] A6 Binanın altında zemin (Erman'ın kuralı). Yeşil arsa levhası ya da avlu döşemesi olanlar: bahceli_ev, cam_villa (havuzlu
+- [x] A6 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Binanın altında zemin (Erman'ın kuralı). Yeşil arsa levhası ya da avlu döşemesi olanlar: bahceli_ev, cam_villa (havuzlu
       bahçe), edwardian_malikane, georgian_kosk, hampstead_evi, kafe_onu, koy_kulubesi, odunluklu_ev, park_kosesi, avlulu_blok
       (avlu döşemesi), village_store, yari_ahsap_kir_evi, villa, konut_blogu (çimli taban).
       Oyun tarafı da kaldırılacak: City3D.OwnLotDepth ve OwnSidewalkTop yükseltmesi.
-- [ ] A7 Canlı modeller (Erman: modellenmeyecek, asset gelecek). ahir_uzun önündeki koyunlar; çevre kütüphanesinde ~20 hayvan
+- [x] A7 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Canlı modeller (Erman: modellenmeyecek, asset gelecek). ahir_uzun önündeki koyunlar; çevre kütüphanesinde ~20 hayvan
       tanımı (kuğu, ördek, yavru, koyun, inek...). Hepsi kaldırılacak; yerleri asset bağlantısı için işaretlenecek.
-- [ ] A8 Bina parçası sayılmış bahçe öğeleri yerinden kopuk duruyor.
+- [x] A8 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Bina parçası sayılmış bahçe öğeleri yerinden kopuk duruyor.
       Örnekler: bahçe duvarı / çit parçaları binadan ayrık ve aralıklı (koy_beyaz, koy_ikiz, kucuk_ev, koy_tas_ev, kaideli_ev),
       havada ağaçlar (kucuk_ev, koy_tudor yanındaki ağaç), çit kesitleri birbirine bağlanmıyor.
       A5 / A6 ile birlikte çözülecek: bunlar sahne öğesi olacak.
@@ -37,7 +37,7 @@ Bu dosya iki bölümden oluşuyor:
       kafe_onu, ince_kule, pastel_kuleler, tea room, mini_mart, non-stop_gyros. Bloğun renk seçimi gerçek malzeme paletine
       bağlanacak (YENI_SEHIR.md'deki renk kuralı). Rastgele renk varyasyonu da (City3D: "aynı model her karede biraz farklı
       renkte") bu palete sınırlanacak.
-- [ ] A10 Bina tasarımlarındaki bütün çevre öğeleri kaldırılacak (Erman, 22:47: "şu an yalnız bina"). Bunlar ağaç, çit, çalı,
+- [x] A10 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Bina tasarımlarındaki bütün çevre öğeleri kaldırılacak (Erman, 22:47: "şu an yalnız bina"). Bunlar ağaç, çit, çalı,
       bahçe duvarı, bank, saksı, çiçek kutusu dışındaki süsler, fıçı, kasa ve bahçe eşyası. A5, A6 ve A8'in genişletilmişi.
 
 ## B. Çatılar ve bacalar (mantık)

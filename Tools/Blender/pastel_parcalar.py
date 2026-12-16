@@ -235,6 +235,10 @@ def ekle(ad, grup, aciklama, fn, hedef="", hafif=None):
 # çizilen) eski biçimde, yüzeyde kalır.
 _BOSLUK = None
 PENCERE_DERIN = 0.11
+# u342 (Erman): şimdilik YALNIZ BİNA: tasarımların süsleri (arsa, çit, ağaç, bank, kasa, hayvan ...) önizlemede ve oyunda kurulmaz;
+# binanın parçası olan süsler (taş baca) kalır. C# karşılığı: GercekciMalzeme.BinaSusu
+YALNIZ_BINA = True
+BINA_SUSLERI = {"tas_baca"}
 
 
 def panel(g, c, mat=None, z0=0.0, z1=KAT):
@@ -9890,7 +9894,7 @@ def yerlesim(t):
             elif tarz == FACHWERK and k > 0:
                 koy("silme_ahsap", x, y, z, i, r)
             # tohumlu küçük aksesuarlar (yan ve arka yüzlerde; ön sıra türün dekorlarına kalır)
-            if k == 0 and i != 0 and tarz in (APARTMAN, FACHWERK) and not T["duvar"]:
+            if k == 0 and i != 0 and tarz in (APARTMAN, FACHWERK) and not T["duvar"] and not YALNIZ_BINA:
                 a = karma(x, y, i, tohum + 5) % 14
                 if a == 0:
                     koy("fici", x, y, z, i, r, kay=(0.7, -A - 0.45))
@@ -9898,7 +9902,7 @@ def yerlesim(t):
                     koy("saksi", x, y, z, i, r, kay=(-0.8, -A - 0.38))
                 elif a == 2 and ad == "duvar_duz":
                     koy("sarmasik", x, y, z, i, r, grup=dg)
-            if kapi_yuzu and not U:
+            if kapi_yuzu and not U and not YALNIZ_BINA:
                 koy("paspas", x, y, z, i, r, kay=(0.0, -A - 0.75))
             if k == 0 and tarz == APARTMAN and ad == "zemin_pencere" and karma(x, y, i, tohum + 9) % 5 == 0:
                 koy("fener", x, y, z, i, r, kay=(1.15, 0.0), grup=dg)
@@ -9955,7 +9959,7 @@ def yerlesim(t):
                     koy(ha, sira[0], ky, 2.54 - 3.5 * px, 0, r, kay=(x0 + j * 6 * px, -A - 0.13), olcek=px, grup="Duvar_On")
             if T["simge"]:
                 koy(T["simge"], sira[0], ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
-        if T["aks"]:
+        if T["aks"] and not YALNIZ_BINA:
             j = 0
             for x in sira:
                 if x == kx:
@@ -10013,6 +10017,8 @@ def yerlesim(t):
     for s in t.get("susler") or []:
         if s["ad"] not in PARCA:
             continue
+        if YALNIZ_BINA and s["ad"] not in BINA_SUSLERI:
+            continue                    # u342: yalnız bina (çevre öğeleri sonra Sahne Atölyesi'nde)
         b0 = dict(renk=0, cati=s.get("renk", 0), tarz=0)
         r = renk(b0, s.get("renk", 0))
         r["K"] = VURGU_RENK[s.get("renk", 0) % len(VURGU_RENK)] if not T["vurgu"] else r["K"]
@@ -11275,6 +11281,9 @@ def onizleme(klasor, sec=None):
         res, adlar = [], []
         for t in orn:
             g = bina(t)
+            if not g.v:
+                print("%-18s bos (yalniz cevre ogesi vardi; YALNIZ_BINA)" % t["ad"])
+                continue
             h = bina(t, hafif=True)
             print("%-18s %6d ucgen + %5d cizgi (hafif %5d + %4d)" % (t["ad"], g.ucgen(), len(g.cizgiler), h.ucgen(), len(h.cizgiler)))
             im = _ciz(g, 620)

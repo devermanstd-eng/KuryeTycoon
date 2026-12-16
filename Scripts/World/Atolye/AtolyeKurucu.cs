@@ -758,14 +758,14 @@ namespace KuryeTycoon
                     }
                     else if (tarz == Apartman && Bos(T.duvar)) s.Koy("silme", x, y, z + KAT, i, r);
                     else if (tarz == Fachwerk && k > 0) s.Koy("silme_ahsap", x, y, z, i, r);
-                    if (k == 0 && i != 0 && (tarz == Apartman || tarz == Fachwerk) && Bos(T.duvar))
+                    if (k == 0 && i != 0 && (tarz == Apartman || tarz == Fachwerk) && Bos(T.duvar) && !GercekciMalzeme.Acik)   // u342: yalnız bina
                     {
                         uint a = Karma(x, y, i, tohum + 5) % 14;
                         if (a == 0) s.Koy("fici", x, y, z, i, r, 1f, 0.7f, -A - 0.45f);
                         else if (a == 1) s.Koy("saksi", x, y, z, i, r, 1f, -0.8f, -A - 0.38f);
                         else if (a == 2 && ad == "duvar_duz") s.Koy("sarmasik", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
                     }
-                    if (kapiYuzu && U == null) s.Koy("paspas", x, y, z, i, r, 1f, 0f, -A - 0.75f);
+                    if (kapiYuzu && U == null && !GercekciMalzeme.Acik) s.Koy("paspas", x, y, z, i, r, 1f, 0f, -A - 0.75f);
                     if (k == 0 && tarz == Apartman && ad == "zemin_pencere" && Karma(x, y, i, tohum + 9) % 5 == 0)
                         s.Koy("fener", x, y, z, i, r, 1f, 1.15f, 0f, 1f, dg);
                 }
@@ -827,7 +827,7 @@ namespace KuryeTycoon
                     }
                     if (!Bos(T.simge)) s.Koy(T.simge, sira[0], kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
                 }
-                if (T.aks != null && T.aks.Length > 0)
+                if (T.aks != null && T.aks.Length > 0 && !GercekciMalzeme.Acik)   // u342: dükkân önü eşyaları (kasa, fıçı, masa ...) yok
                 {
                     int j = 0;
                     foreach (int x in sira)
@@ -897,6 +897,10 @@ namespace KuryeTycoon
 
             // arsa süsleri (serbest yerleşim) + u124 parsel düzeni (arsanın zemini, yolu, çiti, arabası)
             s.susler = ParselDuzeni.Susler(t, kapiVar, kapiX, kapiY);
+            // u342 (Erman: "binaların etrafında hiçbir dekor olmasın, sonra ekleyeceğiz"): garaj stilinde yalnız bina. Tasarımın
+            // süsleri ve parsel düzeni (arsa zemini, çit, ağaç, bank, kasa, hayvan, araba ...) kurulmaz; binanın parçası olan
+            // taş baca kalır. Tasarım dosyalarındaki kayıtlar silinmez (Sahne Atölyesi'nde yeniden konacak).
+            if (GercekciMalzeme.Acik && s.susler != null) s.susler = s.susler.FindAll(su => GercekciMalzeme.BinaSusu(su.ad));
             if (s.susler != null)
                 foreach (var su in s.susler)
                 {
