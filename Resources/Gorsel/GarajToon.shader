@@ -49,6 +49,13 @@ Shader "KuryeTycoon/GarajToon"
         _BenekOlcek("Benek ölçeği (1/m)", Float) = 8
         _BenekEsik("Benek eşiği", Range(0, 1)) = 0.7
 
+        [Header(Pastel uyumu Atolye binalari)]
+        [Toggle] _KoseRenk("Renk köşede (sRGB)", Float) = 0
+        _KoseGuc("Köşe renginin gücü", Range(0, 1)) = 1
+        [Toggle] _Kilitli("Kilitli semt", Float) = 0
+        _KarRenk("Kar rengi", Color) = (0.93, 0.95, 1, 1)
+        _KarKarisim("Kar karışımı", Range(0, 1)) = 0
+
         [HideInInspector] _IsikGoster("Kademe ölçüsünü göster (ayar aracı)", Float) = 0
 
         [Header(Ruzgar)]
@@ -87,6 +94,8 @@ Shader "KuryeTycoon/GarajToon"
         half _BenekEsik;
         half _Salinim;
         half _IsikGoster;
+        half _KoseRenk, _KoseGuc, _Kilitli, _KarKarisim;
+        half4 _KarRenk;
         half _Smoothness;
         half _Metallic;
         half _Surface;
@@ -198,6 +207,7 @@ Shader "KuryeTycoon/GarajToon"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -208,6 +218,7 @@ Shader "KuryeTycoon/GarajToon"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 float fogCoord : TEXCOORD3;
+                half4 color : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -224,6 +235,7 @@ Shader "KuryeTycoon/GarajToon"
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.fogCoord = ComputeFogFactor(o.positionCS.z);
+                o.color = v.color;
                 return o;
             }
 
@@ -240,8 +252,18 @@ Shader "KuryeTycoon/GarajToon"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                half3 a = tex.rgb * _BaseColor.rgb;
+                half3 a = tex.rgb * _BaseColor.rgb * i.color.rgb;
                 half alfa = tex.a * _BaseColor.a;
+                // Pastel.shader ile aynı: birleşik bina malzemesinde renk köşede (sRGB), kilitli semt soluk, kar karışımı
+                #if !defined(UNITY_COLORSPACE_GAMMA)
+                if (_KoseRenk > 0.5h) a = tex.rgb * _BaseColor.rgb * lerp(half3(1.0h, 1.0h, 1.0h), SRGBToLinear(i.color.rgb), _KoseGuc);
+                #endif
+                if (_Kilitli > 0.5h)
+                {
+                    half kg = dot(a, half3(0.3h, 0.59h, 0.11h));
+                    a = lerp(a, kg.xxx, 0.5h) * 0.84h;
+                }
+                a = lerp(a, _KarRenk.rgb, _KarKarisim);
                 a = GT_Desen(a, i.positionWS);
 
                 // doygunluk (toon_doygunluk)
