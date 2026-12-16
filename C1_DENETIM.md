@@ -70,7 +70,7 @@ Bu dosya iki bölümden oluşuyor:
 - [x] D3 (u338 GercekciMalzeme: cam koyu (#2B3440), gece ışığı ayrı; vitrinlerin arkasında iç düzen (_vitrin_ici) ve u341 14 cm derinlik) Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
       Menüdeki cam: koyu iç, açık yansıma bandı, kayıt (muntin).
 - [ ] D4 Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
-- [ ] D5 Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
+- [x] D5 (u353'te denetlendi: hampstead_evi ve kaideli_ev yan cephelerinde pencere aksları var; bahçe duvarı, çit, ağaç gibi arsa süsleri u342'den beri kurulmuyor) Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
       Gerçek binalarda ortak duvar (sağır, bacalı) ya da pencereli yan cephe olur. Kural netleşecek.
 
 - [~] D6 (u350: müstakil yapılar eklendi: go_fuel (kanopi, 2 pompa adası, market kulübesi; yeni tür benzinlik), mcdanolds_drive ve burger_queen_drive (tek kat, yan duvarda drive-thru penceresi), starbocks_tek; zaten vardı: sparx_express tek katlı market kutusu. Kalan: AVM perakende parkı birimi, büfe / kiosk, kendi otoparkı Sahne Atölyesi zemininde (C2)) Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
