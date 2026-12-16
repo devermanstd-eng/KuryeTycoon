@@ -238,3 +238,5 @@
 .od-perde.od-toon .od-odak .od-odak-sayfa-bonus { color: rgb(80, 72, 96); }
 .od-perde.od-toon .od-odak .od-odak-sayfa-bonus.kazanildi { color: rgb(150, 92, 28); }
 .od-perde.od-toon .od-odak .od-odak-ipucu { color: rgb(110, 104, 128); }
+/* u278: odakta ödülün arkasındaki düz lacivert-mor yuvarlak gölge (OdToon.OdakGolge) yok */
+.od-perde.od-toon .od-odak-golge { display: none; }
