@@ -32,7 +32,7 @@ Shader "KuryeTycoon/GarajToon"
         _Esik3("Eşik: orta | aydınlık", Range(0, 1)) = 0.56
         _Gecis("Kademe sınırı yumuşaklığı", Range(0.001, 0.1)) = 0.008
         _GunesPay("Güneşin payı", Range(0, 1)) = 0.78
-        _OrtamPay("Ortamın payı", Range(0, 2)) = 0.55
+        _OrtamPay("Ortamın payı", Range(0, 2)) = 0.6
         _IsikRenk("Aydınlıkta güneş rengi payı", Range(0, 1)) = 0.2
         _Doygunluk("Boya doygunluğu", Range(0, 2.5)) = 1.42
         _BeyazNotr("Açık nötr yüzeyde gölgeyi nötre çek", Range(0, 1)) = 0.6
@@ -259,7 +259,9 @@ Shader "KuryeTycoon/GarajToon"
                 Light gunes = GetMainLight(golgeKoord);
                 half gunesL = saturate(dot(N, gunes.direction)) * gunes.shadowAttenuation * gunes.distanceAttenuation;
                 half ortamL = saturate(GT_Parlaklik(max(SampleSH(N), 0.0h))) * aoI;
-                half l = (gunesL * _GunesPay) * aoD + ortamL * _OrtamPay * (1.0h - _GunesPay);
+                // u329: ortam ayrı payla (Blender'da gölgedeki yüzeyler gökten ve sekmeden ışık alır: yukarı bakan açık, aşağı / içeri
+                // bakan koyu); ortam üç renkli (gök / ufuk / yer) olunca gölgede de kademe çeşitliliği oluşur
+                half l = gunesL * _GunesPay * aoD + ortamL * _OrtamPay;
 
                 // ayar aracı (Editor/YeniSehirA0.cs): kademe ölçüsünü gri olarak yaz; eşikler Blender gibi yüzdeliklerden bulunur
                 if (_IsikGoster > 0.5h) return half4(l, l, l, 1.0h);

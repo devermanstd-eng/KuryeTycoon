@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u328d. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
+    /// u329. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
     /// Önce Blender: YeniSehirOnizleme/doga_istek.txt içine "a0" yazılıp "Arayüz eşyalarını üret" (kurulum_form.py >
     /// a0_disa_aktar). Bu, YeniSehirOnizleme/doga_a0_blender.png'yi ve YeniSehirTest/a0_kiyi.fbx + a0_sahne.json'u yazar
     /// (YeniSehirTest depoya girmez: .gitignore).
@@ -136,8 +136,12 @@ namespace KuryeTycoon.EditorTools
             isik.shadows = LightShadows.Soft;
             isik.shadowStrength = 1f;
             RenderSettings.sun = isik;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Lineer(s.gok_renk) * Mathf.Max(0.05f, s.gok_guc * 2.5f);
+            // üç renkli ortam (oyundaki gibi, Gorsel3D.cs): gök açık mavi, ufuk ılık, yer koyu yeşil-kahve (çimden seken ışık)
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Lineer(s.gok_renk) * 0.55f;
+            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.36f, 0.32f);
+            RenderSettings.ambientGroundColor = new Color(0.10f, 0.12f, 0.07f);
+            RenderSettings.ambientIntensity = 1f;
             RenderSettings.fog = false;
 
             // çizim ve gök (saydam yerlere Blender'daki gibi dikey geçiş)
