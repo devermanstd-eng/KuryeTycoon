@@ -16,7 +16,7 @@ Bu dosya iki bölümden oluşuyor:
       Kapılarda kasa ve eşik yok. Saçak altı (kornişin konsolları), yağmur oluğu ve iniş borusu çoğu binada eksik.
 - [ ] A3 Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
       çok köşeli görünüyor.
-- [ ] A4 Tabela yazıları piksel blok harflerden oluşuyor (her harf ayrı parça, HARF tablosu).
+- [x] A4 (u344: gerçek yazı tipi Gelasio Bold, orantılı dizgi) Tabela yazıları piksel blok harflerden oluşuyor (her harf ayrı parça, HARF tablosu).
       Yazılar tabelanın kenarına taşıyor: "FISH & SHIPS", "SNACK BAR", "NON-STOP GYROS", "MCDANOLD'S".
       Bazı harfler okunmuyor: "Ω" gibi duran simgeler, Biosparx'taki "x".
 - [x] A5 (u342: garaj stilinde süsler, parsel düzeni, dükkân önü eşyaları ve yan duvar aksesuarları kurulmuyor; tasarım kayıtları duruyor) Binaya gömülü süsler: binanın parçası olarak tasarımda duruyorlar ama sahneye ait olmalılar.
@@ -84,10 +84,12 @@ Bu dosya iki bölümden oluşuyor:
       Otopark ve araç yolu Sahne Atölyesi'nde zemin türü olacak (C2).
 
 ## E. Tabelalar ve yazı (A4'ün ayrıntısı)
-- [ ] E1 Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
+- [~] E1 (u344: hepsi Victoria serif; türe göre sans / el yazısı için ikinci harf takımı sonraya) Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
       tea room), modern sans (market, express, hospital).
 - [ ] E2 Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
-- [ ] E3 Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
+- [x] E3 (u344: ortalı, harf bandın ~%55'i, uzun ad iki satır, aradaki konsollar kalktı) Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
+
+- [ ] E4 (u344'te görüldü) central_station: kapının kemerli alınlığı tabela bandına giriyor, ortadaki harfleri örtüyor. Kapı yüksekse bant kapı hücresini atlamalı ya da yazı iki yana bölünmeli.
 
 ## F. Sonraki tur (kod kısmı)
 - AtolyeKurucu.cs birleştiricisi ile pastel_parcalar.py bina() aynı mı? Her kural tek tek karşılaştırılacak.

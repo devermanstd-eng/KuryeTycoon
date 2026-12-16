@@ -1353,8 +1353,249 @@ def _harf_uret(sekil):
     return uret
 
 
+# ---- u344 (T4, Erman: "dükkân adlarının tabela tasarımları kötü"): harfler gerçek yazı tipinden (Gelasio Bold, OFL; Georgia
+# metrikli klasik tabela serifi). Parça adları ve kutusu aynı (x 0…5, z 0…7, y 0…−1; birleştirici piksel boyuna ölçekler), bu yüzden
+# tabela yerleşimi (Python ve C#) değişmedi. Glif ana hatları fontTools ile okunur, eğriler düzleştirilir, delikli çokgen kulak kesme
+# ile üçgenlenir, yüz + yan duvarlar olarak 1 birim kabartılır. Yazı tipi yoksa eski piksel harfler.
+HARF_FONT = os.environ.get("KURYE_HARF_FONT", "/usr/share/fonts/truetype/google-fonts/ofl/gelasio/Gelasio[wght].ttf")
+
+
+def _font_glifleri():
+    try:
+        from fontTools.ttLib import TTFont
+        from fontTools.pens.recordingPen import RecordingPen
+        try:
+            from fontTools.varLib import instancer
+        except Exception:
+            instancer = None
+    except Exception:
+        return None
+    if not os.path.isfile(HARF_FONT):
+        return None
+    f = TTFont(HARF_FONT)
+    if instancer is not None and "fvar" in f:
+        f = instancer.instantiateVariableFont(f, {"wght": 700})
+    gs = f.getGlyphSet()
+    cmap = f.getBestCmap()
+    cap = getattr(f["OS/2"], "sCapHeight", 0) or 700
+    sonuc = {}
+    for ch in list(HARF.keys()):
+        gad = cmap.get(ord(ch))
+        if gad is None:
+            continue
+        pen = RecordingPen()
+        gs[gad].draw(pen)
+        konturlar, cur = [], []
+        for op, args in pen.value:
+            if op == "moveTo":
+                cur = [args[0]]
+            elif op == "lineTo":
+                cur.append(args[0])
+            elif op == "qCurveTo":
+                pts = list(args)
+                p0 = cur[-1]
+                # TrueType ikinci derece: ardışık kontrol noktaları arasında örtük noktalar
+                ctrl = pts[:-1]
+                son = pts[-1]
+                segs = []
+                for i in range(len(ctrl)):
+                    c = ctrl[i]
+                    e = son if i == len(ctrl) - 1 else ((ctrl[i][0] + ctrl[i + 1][0]) / 2, (ctrl[i][1] + ctrl[i + 1][1]) / 2)
+                    segs.append((c, e))
+                for (c, e) in segs:
+                    for k in range(1, 5):
+                        t = k / 4.0
+                        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * e[0]
+                        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * e[1]
+                        cur.append((x, y))
+                    p0 = e
+            elif op == "curveTo":
+                p0 = cur[-1]
+                c1, c2, e = args
+                for k in range(1, 6):
+                    t = k / 5.0
+                    mt = 1 - t
+                    cur.append((mt ** 3 * p0[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t ** 3 * e[0],
+                                mt ** 3 * p0[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t ** 3 * e[1]))
+            elif op in ("closePath", "endPath"):
+                if len(cur) >= 3:
+                    if cur[0] == cur[-1]:
+                        cur = cur[:-1]
+                    konturlar.append(cur)
+                cur = []
+        if konturlar:
+            sonuc[ch] = (konturlar, cap)
+    return sonuc
+
+
+def _alan(k):
+    return sum(k[i][0] * k[(i + 1) % len(k)][1] - k[(i + 1) % len(k)][0] * k[i][1] for i in range(len(k))) / 2.0
+
+
+def _icinde(p, k):
+    x, y = p
+    ic = False
+    for i in range(len(k)):
+        x0, y0 = k[i]
+        x1, y1 = k[(i + 1) % len(k)]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            ic = not ic
+    return ic
+
+
+def _kopru(dis, delik):
+    """Deliği dış konturla kesişmeyen bir köprüyle birleştirir (earcut yaklaşımı: deliğin en sağ noktası ile ondan sağdaki en yakın
+    görünür dış köşe)."""
+    hi = max(range(len(delik)), key=lambda i: delik[i][0])
+    h = delik[hi]
+    def kesisir(a, b, c, d):
+        def yon(p, q, r):
+            return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        d1, d2, d3, d4 = yon(c, d, a), yon(c, d, b), yon(a, b, c), yon(a, b, d)
+        return ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0))
+    aday = sorted(range(len(dis)), key=lambda i: (dis[i][0] - h[0]) ** 2 + (dis[i][1] - h[1]) ** 2)
+    sec = aday[0]
+    for i in aday:
+        p = dis[i]
+        ok = True
+        for j in range(len(dis)):
+            a, b = dis[j], dis[(j + 1) % len(dis)]
+            if j == i or (j + 1) % len(dis) == i:
+                continue
+            if kesisir(h, p, a, b):
+                ok = False
+                break
+        if ok:
+            for j in range(len(delik)):
+                a, b = delik[j], delik[(j + 1) % len(delik)]
+                if j == hi or (j + 1) % len(delik) == hi:
+                    continue
+                if kesisir(h, p, a, b):
+                    ok = False
+                    break
+        if ok:
+            sec = i
+            break
+    dl = delik[hi:] + delik[:hi] + [delik[hi]]
+    return dis[:sec + 1] + dl + [dis[sec]] + dis[sec + 1:]
+
+
+def _kulak_kes(pol):
+    """Basit çokgeni (saat yönünün tersi) üçgenler: kulak kesme."""
+    n = len(pol)
+    idx = list(range(n))
+    tri = []
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    say = 0
+    while len(idx) > 3 and say < 20000:
+        say += 1
+        bulundu = False
+        for k in range(len(idx)):
+            i0, i1, i2 = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            a, b, c = pol[i0], pol[i1], pol[i2]
+            if cross(a, b, c) <= 1e-9:
+                continue
+            ic = False
+            for j in idx:
+                if j in (i0, i1, i2):
+                    continue
+                p = pol[j]
+                if p == a or p == b or p == c:
+                    continue
+                if cross(a, b, p) >= 0 and cross(b, c, p) >= 0 and cross(c, a, p) >= 0:
+                    ic = True
+                    break
+            if ic:
+                continue
+            tri.append((i0, i1, i2))
+            del idx[k]
+            bulundu = True
+            break
+        if not bulundu:
+            break
+    if len(idx) == 3:
+        tri.append(tuple(idx))
+    return tri
+
+
+_GLIFLER = None
+
+# Harflerin yazı tipindeki genişliği (büyük harf yüksekliği 7 birim; Gelasio Bold'dan ölçüldü). Tabela dizgisi orantılı: her harf
+# kendi genişliği + HARF_ARA kadar ilerler, boşluk HARF_BOSLUK. AtolyeKurucu.cs'teki HarfAdim ile aynı.
+HARF_ADIM = {'&': 7.73, "'": 1.37, '-': 2.88, '.': 1.91, '/': 3.62, '0': 6.07, '1': 3.82, '2': 5.26, '3': 5.58, '4': 5.89,
+             '5': 5.37, '6': 5.61, '7': 5.01, '8': 5.74, '9': 5.61, 'A': 7.77, 'B': 6.78, 'C': 6.32, 'D': 7.6, 'E': 6.45,
+             'F': 5.94, 'G': 7.48, 'H': 8.27, 'I': 3.51, 'J': 5.63, 'K': 7.6, 'L': 6.26, 'M': 9.7, 'N': 8.23, 'O': 7.35,
+             'P': 6.31, 'Q': 7.35, 'R': 7.21, 'S': 5.45, 'T': 6.64, 'U': 7.79, 'V': 8.12, 'W': 10.0, 'X': 8.03, 'Y': 7.73,
+             'Z': 6.25}
+HARF_ARA = 0.9
+HARF_BOSLUK = 2.6
+
+
+def harf_adim(ch):
+    return HARF_ADIM.get(ch.upper(), HARF_BOSLUK)
+
+
+def satir_genislik(m):
+    return sum(harf_adim(ch) + HARF_ARA for ch in m) - HARF_ARA
+
+
+def tabela_dizgi(metin, gen):
+    """Bant tabela yazısının satırları: [(satır, piksel boyu, satır ortası z)]. AtolyeKurucu.cs: TabelaDizgi."""
+    px = min(0.038, gen / max(satir_genislik(metin), 1.0))
+    if px >= 0.024 or " " not in metin:
+        return [(metin, px, 2.54)]
+    orta = len(metin) / 2.0
+    bol = min((i for i, ch in enumerate(metin) if ch == " "), key=lambda i: (abs(i - orta), i))
+    a, b = metin[:bol], metin[bol + 1:]
+    px = min(0.024, gen / max(satir_genislik(a), satir_genislik(b), 1.0))
+    return [(a, px, 2.655), (b, px, 2.425)]
+
+
+def _font_harf_uret(ch, yedek):
+    def uret(g):
+        global _GLIFLER
+        if _GLIFLER is None:
+            try:
+                _GLIFLER = _font_glifleri() or {}
+            except Exception as e:
+                print("UYARI harf yazi tipi okunamadi:", e)
+                _GLIFLER = {}
+        veri = _GLIFLER.get(ch)
+        if not veri:
+            return yedek(g)
+        konturlar, cap = veri
+        s = 7.0 / cap
+        xs = [p[0] for k in konturlar for p in k]
+        x0, x1 = min(xs), max(xs)
+        gen = (x1 - x0) * s
+        sx = min(1.0, 10.0 / max(gen, 1e-6))
+        ox = 0.0                                          # sol kenar 0'da; genişlik HARF_ADIM'da (orantılı aralık)
+        def d(p):
+            return ((p[0] - x0) * s * sx + ox, p[1] * s)
+        kk = [[d(p) for p in k] for k in konturlar]
+        dislar = [k for k in kk if _alan(k) < 0]       # TrueType: dış konturlar saat yönünde
+        delikler = [k for k in kk if _alan(k) >= 0]
+        if not dislar:
+            dislar, delikler = delikler, []
+        for dis in dislar:
+            dis = dis[::-1]                              # saat yönünün tersine
+            icdekiler = [h for h in delikler if _icinde(h[0], dis)]
+            pol = dis
+            for h in sorted(icdekiler, key=lambda h: -max(p[0] for p in h)):
+                pol = _kopru(pol, h[::-1])               # delik saat yönünde
+            for (i0, i1, i2) in _kulak_kes(pol):
+                a, b, c = pol[i0], pol[i1], pol[i2]
+                g.yuz([(a[0], -1.0, a[1]), (c[0], -1.0, c[1]), (b[0], -1.0, b[1])], YAZI)       # ön yüz (−y'ye bakar)
+        for k in kk:                                      # yan duvarlar
+            for i in range(len(k)):
+                a, b = k[i], k[(i + 1) % len(k)]
+                g.yuz([(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], -1.0, b[1]), (a[0], -1.0, a[1])], YAZI)
+    return uret
+
+
 for _ch, _sekil in HARF.items():
-    ekle(harf_adi(_ch), "harf", "Harf: " + _ch, _harf_uret(_sekil))
+    ekle(harf_adi(_ch), "harf", "Harf: " + _ch, _font_harf_uret(_ch, _harf_uret(_sekil)))
 
 
 # ---------------------------------------------------------------- çevre: dükkân önü ve sokak dekorları (kök: tabanın ortası)
@@ -4357,15 +4598,33 @@ def kapi_vitrin(g):
     _vitrin_ici(g, c, 1.96, HUCRE - 0.18, 0.62, 24, 2)
 
 
-@parca("zemin", "Tabela panosu (fascia: korniş, iki uçta konsol)")
-def tabela_bant(g):
+def _tabela_bant(g, sol=True, sag=True):
     c = on()
     c.kutu(g, 0.0, HUCRE, 0, 0.13, 2.3, 2.78, VR)
     c.kutu(g, 0.0, HUCRE, 0, 0.2, 2.78, 2.86, SILME)                              # korniş
     c.kutu(g, 0.0, HUCRE, 0, 0.16, 2.26, 2.3, SILME2)
-    for a, b in ((0.0, 0.11), (HUCRE - 0.11, HUCRE)):                              # konsollar
+    uclar = ([(0.0, 0.11)] if sol else []) + ([(HUCRE - 0.11, HUCRE)] if sag else [])
+    for a, b in uclar:                                                             # konsollar: yalnız vitrin cephesinin iki ucunda
         c.kutu(g, a, b, 0, 0.19, 2.3, 2.9, VR)
         c.kutu(g, a, b, 0, 0.24, 2.62, 2.92, SILME)
+
+
+@parca("zemin", "Tabela panosu (fascia: korniş, iki uçta konsol), tek hücrelik vitrin")
+def tabela_bant(g):
+    _tabela_bant(g)
+
+
+# u344: çok hücreli vitrinde her hücrede konsol vardı, aradaki konsollar harfleri örtüyordu (DEP_RTMENT S_ORE). Artık konsol yalnız
+# bandın iki ucunda: sol ucu, sağ ucu ve ara hücre ayrı parça. Birleştirici: tabela_bant_parca (Python) / TabelaBantParca (C#).
+ekle("tabela_bant_sol", "zemin", "Tabela panosu: çok hücreli bandın sol ucu (yalnız solda konsol)", lambda g: _tabela_bant(g, sag=False))
+ekle("tabela_bant_sag", "zemin", "Tabela panosu: çok hücreli bandın sağ ucu (yalnız sağda konsol)", lambda g: _tabela_bant(g, sol=False))
+ekle("tabela_bant_orta", "zemin", "Tabela panosu: çok hücreli bandın ara hücresi (konsolsuz)", lambda g: _tabela_bant(g, False, False))
+
+
+def tabela_bant_parca(j, n):
+    if n == 1:
+        return "tabela_bant"
+    return "tabela_bant_sol" if j == 0 else ("tabela_bant_sag" if j == n - 1 else "tabela_bant_orta")
 
 
 def _tabela_bant_hafif(g):
@@ -4373,7 +4632,8 @@ def _tabela_bant_hafif(g):
     c.kutu(g, 0.0, HUCRE, 0, 0.14, 2.28, 2.86, VR)
 
 
-PARCA_HAFIF["tabela_bant"] = _tabela_bant_hafif
+for _ad in ("tabela_bant", "tabela_bant_sol", "tabela_bant_sag", "tabela_bant_orta"):
+    PARCA_HAFIF[_ad] = _tabela_bant_hafif
 
 
 @parca("zemin", "Tente (düz renk, katlanır kollu)")
@@ -9957,16 +10217,19 @@ def yerlesim(t):
             sira.append(x)
             x += 1
         if metin:
-            for x in sira:
-                koy("tabela_bant", x, ky, 0.0, 0, r, grup="Duvar_On")
+            for j, x in enumerate(sira):
+                koy(tabela_bant_parca(j, len(sira)), x, ky, 0.0, 0, r, grup="Duvar_On")
             W = len(sira) * HUCRE
             sol = 0.75 if T["simge"] else 0.2
-            harfler = [harf_adi(ch) for ch in metin]
-            px = min(0.075, (W - sol - 0.2) / (len(harfler) * 6 - 1))
-            x0 = -A + sol + (W - sol - 0.2 - (len(harfler) * 6 - 1) * px) / 2
-            for j, ha in enumerate(harfler):
-                if ha:
-                    koy(ha, sira[0], ky, 2.54 - 3.5 * px, 0, r, kay=(x0 + j * 6 * px, -A - 0.13), olcek=px, grup="Duvar_On")
+            # u344: orantılı dizgi (gerçek yazı tipi), bantta ortalı (eskiden 0.525 m harf 0.48 m banttan taşıyordu). Harf boyu en çok
+            # 0.27 m (bandın ~%55'i); tek satırda 0.17 m'ye inmeden sığmazsa boşluktan iki satıra bölünür, yine de sığmazsa küçülür.
+            for satir, px, zm in tabela_dizgi(metin, W - sol - 0.3):
+                x = -A + sol + (W - sol - 0.2 - satir_genislik(satir) * px) / 2
+                for ch in satir:
+                    ha = harf_adi(ch)
+                    if ha:
+                        koy(ha, sira[0], ky, zm - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup="Duvar_On")
+                    x += (harf_adim(ch) + HARF_ARA) * px
             if T["simge"]:
                 koy(T["simge"], sira[0], ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
         if T["aks"] and not YALNIZ_BINA:
