@@ -4,6 +4,7 @@ Kurulum ekranındaki şirket tabelasının sallanan katmanları (u263; ana menü
   tabela_kat.png          levha (sahnenin pikselleri; alfa = levhanın dikdörtgeni, köşeler yuvarlak, kenarı 1 px yumuşak)
   tabela_kat_ana.png      levhanın şirket rengine boyanan kısmı (katman_ana.png'den aynı yer)
   tabela_kat_ikincil.png  (katman_ikincil.png'den)
+  tabela_kanca.png        (u271) levhayı tutan askı kancaları: sabit, sallanan levhanın üstünde
   tabela_arka.png         levhasız duvar (levhanın yeri çevredeki duvardan yumuşak doldurulur; opak): sallanırken kenarda görünen
 yerlesim.json > tabelaKatman: x0..y1 (katmanların yeri, 0-1), px, py (asıldığı nokta: levhanın üst kenarının ortası), ana, ikincil.
 Arayüz (UiKurulumTabela.cs) levhayı, boyanan kısımlarını ve üstündeki logo / adı bu noktanın çevresinde sarkaç gibi döndürür.
@@ -18,7 +19,7 @@ import numpy as np
 from PIL import Image
 
 # levhanın tabela dikdörtgeninden taşan kenarı (piksel, 1920 genişlikte): sol, üst, sağ, alt (sağ ve alt: levhanın kalınlığı)
-PAY = (7, 5, 13, 13)
+PAY = (7, 1, 13, 13)   # u271: üst 5 -> 1 (levhanın üstündeki duvar şeridi levhayla dönüyordu)
 KOSE = 8
 CERCEVE = 40    # katman dikdörtgeni levhadan bu kadar geniş (dönünce taşan köşeler ve arka dolgusu için)
 
@@ -88,9 +89,29 @@ def calis(d):
     dist = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - k
     alfa = np.clip(0.5 - dist, 0, 1)
     Sr = S[y0:y1, x0:x1]
+    # u271: levhayı tutan askı kancaları (üst kenarın üstünde ve üstüne binen koyu parçalar) levhayla birlikte dönmesin:
+    # tabela_kat'tan çıkarılır (yeri levhanın kendi renginden doldurulur), tabela_kanca.png'ye ayrı, sabit katman olarak yazılır
+    # (arayüz sallanan levhanın ÜSTÜNE koyar: kancalar levhayı tutar gibi durur)
+    lum = Sr[:, :, 0] * 0.2126 + Sr[:, :, 1] * 0.7152 + Sr[:, :, 2] * 0.0722
+    bant = (yy_ > by0 - 30.0 * s) & (yy_ < by0 + 14.0 * s) & (xx_ > bx0 + 20.0 * s) & (xx_ < bx1 - 70.0 * s)
+    kanca = bant & (lum < 0.30)
+    # küçük gürültüyü at, 2 px genişlet (kenar yumuşak)
+    km = kutu(kanca.astype(np.float32), int(max(1, round(1.0 * s))))
+    kanca = km > 0.35
+    km = np.clip(kutu(kanca.astype(np.float32), int(max(1, round(1.5 * s)))) * 2.2, 0, 1)
+    Lrgb = Sr[:, :, :3].copy()
+    icerde = (dist < -1.0) & (km > 0.01)
+    if icerde.any():
+        Lrgb = doldur(Sr[:, :, :3], icerde | (dist >= -1.0))
+        Lrgb = np.where(((dist < -1.0) & ~icerde)[:, :, None], Sr[:, :, :3], Lrgb)
+        Lrgb = np.where((dist >= -1.0)[:, :, None], Sr[:, :, :3], Lrgb)
     L = Sr.copy()
+    L[:, :, :3] = Lrgb
     L[:, :, 3] = alfa
     yaz(L, os.path.join(d, "tabela_kat.png"))
+    K = Sr.copy()
+    K[:, :, 3] = km
+    yaz(K, os.path.join(d, "tabela_kanca.png"))
     ana = ikincil = False
     for kk in j.get("katmanlar") or []:
         yol = os.path.join(d, "katman_%s.png" % kk["kod"])

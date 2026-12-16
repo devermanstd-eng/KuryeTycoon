@@ -45,6 +45,10 @@ namespace KuryeTycoon
                 };
                 gorunur.RegisterCallback<GeometryChangedEvent>(_ => boyla());
                 boyla();
+                // u271: dış form hiç kaymaz (tekerlek, odak, sürükleme ne olursa olsun)
+                dis.contentContainer.style.overflow = Overflow.Hidden;
+                dis.verticalScroller.valueChanged += _ => { if (dis.scrollOffset.y != 0f) dis.scrollOffset = Vector2.zero; };
+                dis.RegisterCallback<WheelEvent>(e => { e.StopPropagation(); dis.schedule.Execute(() => dis.scrollOffset = Vector2.zero); }, TrickleDown.NoTrickleDown);
             }
             kok.Query(className: "kurulum-sutun").ForEach(kart =>
             {
@@ -54,11 +58,19 @@ namespace KuryeTycoon
                 ic.AddToClassList("ks-kart-kaydir");
                 ic.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
                 ic.verticalScrollerVisibility = ScrollerVisibility.Hidden;   // u269: çubuk yok (tekerlekle kayar)
+                // u271: panonun başlığı ("Şirketin", "Oyun") yerinde kalır; yalnız altındakiler kayar
                 var cocuklar = new System.Collections.Generic.List<VisualElement>();
+                VisualElement baslik = null;
                 foreach (var c in kart.Children())
-                    if (!c.ClassListContains("ks-klips")) cocuklar.Add(c);
+                {
+                    if (c.ClassListContains("ks-klips")) continue;
+                    if (baslik == null && cocuklar.Count == 0 && c.ClassListContains("kurulum-kutu-baslik")) { baslik = c; continue; }
+                    cocuklar.Add(c);
+                }
                 foreach (var c in cocuklar) ic.Add(c);      // Add eski ebeveynden çıkarır
-                kart.Insert(0, ic);
+                kart.Insert(baslik != null ? 1 : 0, ic);
+                // tekerlek içte kalır: içerik sonuna gelince dıştaki form (iki pano) kaymasın
+                ic.RegisterCallback<WheelEvent>(e => e.StopPropagation());
                 ic.mouseWheelScrollSize = 40f;
                 KsKaydirIsaret(kart, ic);
             });

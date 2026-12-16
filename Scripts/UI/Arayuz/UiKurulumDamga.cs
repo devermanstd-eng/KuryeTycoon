@@ -13,7 +13,7 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         // basma animasyonunun evreleri (saniye, başlangıçtan): kalk, git, bas, bekle, dön
-        const float DmKalk = 0.20f, DmGit = 0.46f, DmBas = 0.56f, DmBekle = 0.70f, DmDon = 0.98f, DmBasla = 1.05f;
+        const float DmKalk = 0.20f, DmGit = 0.46f, DmBas = 0.56f, DmBekle = 0.70f, DmDon = 0.98f, DmBasla = 1.9f;   // u271: iz okunsun diye başlama 1.05 → 1.9 sn
         const float DmKalkY = -38f, DmUzerindeY = -24f, DmEgim = -9f;
 
         void KsDamgaKur(VisualElement kok)
@@ -64,7 +64,7 @@ namespace KuryeTycoon
                 kart.Add(iz);
             }
 
-            bool ustunde = false, basildi = false;
+            bool ustunde = false, basildi = false, deneme = false;
             float basT = -1f, kipir = 0f, sonraki = 3f;
             Vector2 hedef = Vector2.zero;
             float hx = 0f, hy = 0f, hr = 0f;          // üstüne gelme (yumuşak)
@@ -76,6 +76,8 @@ namespace KuryeTycoon
                 e.StopPropagation();
                 if (basildi) return;
                 basildi = true;
+                // Editor'de Shift + tıklama: yalnız animasyon (oyun başlamaz, kayıt açılmaz; iz sonra silinir)
+                deneme = Application.isEditor && e.shiftKey;
                 basT = 0f;
                 // hedef: izin merkezi, damganın yuvasının yerel koordinatında (lastik tabanı resmin alt üçte birinde)
                 if (iz != null && iz.panel != null)
@@ -133,7 +135,15 @@ namespace KuryeTycoon
                         x = hedef.x * (1f - k); y = Mathf.Lerp(hedef.y, 0f, k) - Mathf.Sin(k * Mathf.PI) * 30f;
                         r = Mathf.Sin(k * Mathf.PI) * -6f; s = Mathf.Lerp(0.97f, 1f, k);
                     }
-                    else if (basT - dt < DmBasla && basT >= DmBasla) KurulumBasla();
+                    else if (basT - dt < DmBasla && basT >= DmBasla)
+                    {
+                        if (!deneme) KurulumBasla();
+                        else
+                        {
+                            basT = -1f; basildi = false;
+                            if (iz != null) iz.RemoveFromClassList("gorunur");
+                        }
+                    }
                 }
                 else
                 {

@@ -431,10 +431,10 @@
     position: absolute;
     right: 190px;
     top: 22px;
-    width: 96px;
-    height: 96px;
-    border-radius: 48px;
-    border-width: 4px;
+    width: 112px;
+    height: 112px;
+    border-radius: 56px;
+    border-width: 5px;
     border-color: rgba(176, 40, 34, 0.85);
     align-items: center;
     justify-content: center;
@@ -444,8 +444,9 @@
     transition-property: opacity, scale;
     transition-duration: 0.14s;
 }
-.ks-damga-iz.gorunur { opacity: 0.9; scale: 1 1; }
-.kurulum-zemin.ks-kok.toon .ks-damga-iz-yazi { font-size: 14px; color: rgb(176, 40, 34); }
+.ks-damga-iz.gorunur { opacity: 0.92; scale: 1 1; }
+.ks-damga-iz > * { -unity-text-align: middle-center; }
+.kurulum-zemin.ks-kok.toon .ks-damga-iz-yazi { font-size: 16px; -unity-font-style: bold; color: rgb(176, 40, 34); }
 .kurulum-zemin.ks-kok.toon .ks-damga-iz-ad { font-size: 9px; color: rgb(176, 40, 34); max-width: 80px; -unity-text-align: middle-center; overflow: hidden; }
 
 /* u270: kayan içeriğin kenarı: kâğıt rengine solan şerit ve basılı ok (UiKurulumKagit.cs > KsKaydirIsaret). Konumlar
@@ -474,3 +475,8 @@
 .ks-damga-resim { transition-duration: 0s; }
 .ks-damga:hover .ks-damga-resim { translate: 0 0; scale: 1 1; }
 .ks-damga-sarsil { translate: 0 2px; }
+
+/* u271: panonun başlığı kaymaz; kayan alanın üst solması / oku başlığın altından başlar */
+.kurulum-zemin.ks-kok.toon .kurulum-sutun > .kurulum-kutu-baslik { flex-shrink: 0; margin-bottom: 6px; }
+.ks-kaydir-solma.ust { top: 88px; }
+.kurulum-zemin.ks-kok.toon .ks-kaydir-ok.ust { top: 82px; }
