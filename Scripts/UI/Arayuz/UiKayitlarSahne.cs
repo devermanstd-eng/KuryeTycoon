@@ -339,12 +339,12 @@ namespace KuryeTycoon
         }
 
         // u286: toon'da üstteki üç eşya (anahtar etiketi, tahta levha, dosya etiketliği) üst satırda değil, sahnedeki yerlerinde
-        // (tuvalin içinde, sahne.png'ye göre 0-1): "← Ana menü" duvardaki anahtar askısının üstünde, başlık panodaki "Faturayı cuma
-        // öde" post-it'inin üstünde, açıklama onun sağ üstünde. Tuvalle birlikte ölçeklenip kayar (KysOlcekle). Üst satırın boyu
+        // (tuvalin içinde, sahne.png'ye göre 0-1): "← Ana menü" duvardaki anahtar askısının üstünde; u287: başlık sol üstte pencere
+        // pervazının önünde, açıklama sağ üstte (Erman'ın ekran görüntüsünde işaretlediği yerler). Tuvalle birlikte ölçeklenip kayar (KysOlcekle). Üst satırın boyu
         // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
         static readonly Vector2 KysAnaMenuYer = new Vector2(0.104f, 0.132f);   // merkez
-        static readonly Vector2 KysBaslikYer = new Vector2(0.221f, 0.116f);    // merkez (post-it)
-        static readonly Vector2 KysAciklamaYer = new Vector2(0.236f, 0.064f);  // sol kenarın ortası
+        static readonly Vector2 KysBaslikYer = new Vector2(0.205f, 0.036f);    // merkez (u287: Erman'ın çizdiği yer, pencere pervazı)
+        static readonly Vector2 KysAciklamaYer = new Vector2(0.653f, 0.054f);  // merkez (u287: sağ üst)
 
         void KysToonUstEsyalar(VisualElement geri, VisualElement baslik, VisualElement aciklama)
         {
@@ -361,7 +361,7 @@ namespace KuryeTycoon
             }
             Yerlestir(geri, KysAnaMenuYer, true);
             Yerlestir(baslik, KysBaslikYer, true);
-            Yerlestir(aciklama, KysAciklamaYer, false);
+            Yerlestir(aciklama, KysAciklamaYer, true);
         }
 
         /// <summary>
