@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u330. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
+    /// u334. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
     /// Önce Blender: YeniSehirOnizleme/doga_istek.txt içine "a0" yazılıp "Arayüz eşyalarını üret" (kurulum_form.py >
     /// a0_disa_aktar). Bu, YeniSehirOnizleme/doga_a0_blender.png'yi ve YeniSehirTest/a0_kiyi.fbx + a0_sahne.json'u yazar
     /// (YeniSehirTest depoya girmez: .gitignore).
@@ -25,6 +25,16 @@ namespace KuryeTycoon.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
+                // u334: boş şehir ayarı (YeniSehirTest/bos_sehir.txt: "ac" ya da "kapat")
+                string bos = Path.Combine(Kok, "YeniSehirTest", "bos_sehir.txt");
+                if (File.Exists(bos))
+                {
+                    bool ac = File.ReadAllText(bos).Contains("ac");
+                    File.Delete(bos);
+                    PlayerPrefs.SetInt("KuryeTycoon.BosSehir", ac ? 1 : 0);
+                    PlayerPrefs.Save();
+                    Debug.Log("Boş şehir (yalnız zemin ve yollar): " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
+                }
                 string istek = Path.Combine(Kok, "YeniSehirTest", "a0_calistir.txt");
                 if (!File.Exists(istek) || EditorApplication.isPlayingOrWillChangePlaymode) return;
                 string ic = File.ReadAllText(istek);
@@ -64,6 +74,15 @@ namespace KuryeTycoon.EditorTools
 
         static string Kok => Path.GetFullPath(Path.Combine(Application.dataPath, "KuryeTycoon"));
         static string Onizleme => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "YeniSehirOnizleme"));
+
+        [MenuItem("Kurye Tycoon/Yeni şehir/Boş şehir: yalnız zemin ve yollar (aç - kapat)")]
+        static void BosSehirDegistir()
+        {
+            bool ac = PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 0;
+            PlayerPrefs.SetInt("KuryeTycoon.BosSehir", ac ? 1 : 0);
+            PlayerPrefs.Save();
+            Debug.Log("Boş şehir (yalnız zemin ve yollar): " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
+        }
 
         [MenuItem("Kurye Tycoon/Yeni şehir/A0: GarajToon karşılaştırması (Unity çizimi)")]
         static void Calistir()

@@ -25,6 +25,11 @@ namespace KuryeTycoon
             set { PlayerPrefs.SetInt(FrontKey, ((value % 360) + 360) % 360); PlayerPrefs.Save(); }
         }
 
+        /// <summary>u334 deneme (Erman): "boş şehir": binalar, yapılar, ağaçlar, sokak donatıları ve kır ormanı kurulmaz; yalnız zemin
+        /// ve yollar. PlayerPrefs "KuryeTycoon.BosSehir" (ayar, kayıt değil); editörde Kurye Tycoon > Yeni şehir menüsü ya da
+        /// YeniSehirTest/bos_sehir.txt (ac / kapat). Şehir açılışta kurulduğu için oyuna yeniden girince geçerli.</summary>
+        public static bool BosSehir => PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 1;
+
         public static bool UsePack
         {
             get { return PlayerPrefs.GetInt(UsePackKey, 1) == 1; }
@@ -963,7 +968,7 @@ namespace KuryeTycoon
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
-            if (UsePack) SokakDonatilari.Kur(root, 777);
+            if (UsePack && !BosSehir) SokakDonatilari.Kur(root, 777);
         }
 
         /// <summary>
@@ -1555,7 +1560,7 @@ namespace KuryeTycoon
                 if (CityMap.KirPlanli && cyap != null)
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
-                KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
+                if (!BosSehir) KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 Bolum(Dil.L("kır ormanı"));
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
@@ -2832,6 +2837,7 @@ namespace KuryeTycoon
                        Vector2 offset = default, float targetHeight = 0f, bool registerHeight = true, bool ownModel = false)
         {
             if (prefab == null) return;
+            if (BosSehir && !prefab.name.StartsWith("Yol_")) return;     // u334: boş şehir: yalnız yol parçaları
             bool yerMi = AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab);
             // u142: şehir kurulurken şablonu hazır modeller de (ağaçlar, park ve kır süsleri, hazır binalar; ~2600 kopya, ~1,7 sn)
             // hemen kurulmaz: arka plan kuyruğuna girer, açılıştan sonra kameraya yakından başlayarak karede birkaç ms kurulur.
