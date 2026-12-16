@@ -18,6 +18,47 @@ namespace KuryeTycoon
             int i = 0;
             kok.Query(className: "ks-cam").ForEach(e => KsKagitTak(e, i++));
             kok.Query(className: "kurulum-kutu").ForEach(e => KsKagitTak(e, i++));
+            KsKagitKaydir(kok);
+        }
+
+        /// <summary>u267: dış form (iki pano) kaydırılınca panoların üstü kesiliyordu. Toon'da dış kaydırma kapanır, her sütun
+        /// panosunun içeriği kendi kâğıdının içindeki bir kaydırma alanına taşınır (pano, kıskaç ve kâğıt yerinde kalır).
+        /// Bir kez: taşınmış pano yeniden taşınmaz.</summary>
+        static void KsKagitKaydir(VisualElement kok)
+        {
+            var dis = kok.Q<ScrollView>(className: "ks-form");
+            if (dis != null)
+            {
+                dis.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+                dis.scrollOffset = Vector2.zero;
+                // içerik tam görünür alan boyunda (USS yüzdesi içerik kabında tutmuyor): panolar alanı doldurur, dış kaydırma olmaz
+                var gorunur = dis.contentViewport;
+                System.Action boyla = () =>
+                {
+                    float h = gorunur.layout.height;
+                    if (float.IsNaN(h) || h < 10f) return;
+                    dis.contentContainer.style.height = h;
+                    dis.contentContainer.style.minHeight = h;
+                    dis.contentContainer.style.maxHeight = h;
+                    dis.scrollOffset = Vector2.zero;
+                };
+                gorunur.RegisterCallback<GeometryChangedEvent>(_ => boyla());
+                boyla();
+            }
+            kok.Query(className: "kurulum-sutun").ForEach(kart =>
+            {
+                if (kart.Q(className: "ks-kart-kaydir") != null) return;
+                var ic = new ScrollView(ScrollViewMode.Vertical);
+                ic.AddToClassList("kaydir");
+                ic.AddToClassList("ks-kart-kaydir");
+                ic.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                ic.verticalScrollerVisibility = ScrollerVisibility.Auto;
+                var cocuklar = new System.Collections.Generic.List<VisualElement>();
+                foreach (var c in kart.Children())
+                    if (!c.ClassListContains("ks-klips")) cocuklar.Add(c);
+                foreach (var c in cocuklar) ic.Add(c);      // Add eski ebeveynden çıkarır
+                kart.Insert(0, ic);
+            });
         }
 
         static void KsKagitTak(VisualElement e, int i)

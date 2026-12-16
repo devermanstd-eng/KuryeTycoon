@@ -34,11 +34,11 @@ AYAR = dict(
     gok=0.20,                # dunya isigi
     olcek=0.36,              # 1024 piksel kac metre (pano ~35 cm)
     # toon (kurulum_sahne.py > KS_TOON_AYAR ile ayni renkler)
-    toon_golge=(0.36, 0.33, 0.44), toon_ara=(0.56, 0.53, 0.62), toon_orta=(0.80, 0.78, 0.82), toon_acik=(1.06, 1.04, 1.01),
+    toon_golge=(0.36, 0.33, 0.44), toon_ara=(0.56, 0.53, 0.62), toon_orta=(0.80, 0.78, 0.82), toon_acik=(0.93, 0.90, 0.88),
     toon_taban=(0.040, 0.034, 0.050),
     toon_oran=(0.46, 0.66, 0.86),   # kademe esikleri: duz, tam aydinlik yuzeyin isiginin orani
     toon_gecis=0.012,               # kademe sinirinin yari genisligi (esigin orani)
-    toon_doygunluk=1.20,
+    toon_doygunluk=1.05,
     toon_ao=0.65, toon_beyaz=0.6, toon_ao_mesafe=0.006,
     golge_renk=(0.20, 0.17, 0.30), golge_alfa=0.36,
     png_sikistirma=90,
@@ -210,7 +210,7 @@ def _kabartma(nt, b, yuk, guc, mesafe):
 
 def mazonit_mat():
     """Sert mazonit (kahverengi, ince lif benegi, genis lekeler, cok hafif cila; kenarlarda asinma acik)."""
-    col = hx('#86593A')
+    col = hx('#6E472C')
     m, nt, b = _mat("Fp_mazonit", col, 0.48, kaplama=0.25)
     try:
         v = _koord(nt)
@@ -626,8 +626,8 @@ def kur_pano(murekkep):
     kal = mm(3.6)
     pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(*PANO, PANO_R)])
     prizma(pts, 0.0, kal, "Fp_pano", mazonit_mat(), PANO_NESNE, pah=mm(1.1), pah_seg=3)
-    alt_k = kagit_mat("Fp_kagit_alt", '#ECE6D6')
-    ust_k = kagit_mat("Fp_kagit", '#F5F0E3', murekkep)
+    alt_k = kagit_mat("Fp_kagit_alt", '#D6CDB8')
+    ust_k = kagit_mat("Fp_kagit", '#E4DAC2', murekkep)
     x0, y0, x1, y1 = KAGIT
     kagit_yaprak(x0 + 2, y0 + 4, x1 - 2, y1 + 3, kal + mm(0.5), alt_k, "Fp_kagit_alt", don=-0.55, kayma=(-3.0, 3.0))
     kagit_yaprak(x0, y0, x1, y1, kal + mm(1.1), ust_k, "Fp_kagit", kose=KOSE, aci=168.0)
@@ -801,11 +801,53 @@ def yaz_png(dizi, yol, np):
     log("yazildi", yol, "%dx%d" % (w, h))
 
 
+def yaslanma(W, H, np):
+    """Kagidin eskimesi (kagitla carpilir; (H, W, 3), satirlar USTTEN): kenarlara dogru sararma, genis soluk lekeler, kenarlarda
+    birkac kucuk pas lekesi, cok hafif el kiri. Dilimlerle uzayinca bozulmayacak sekilde: kenar sararmasi kenar boyunca, lekeler
+    genis ve yumusak."""
+    k = W / TABAN
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    yy = (yy + 0.5) / k
+    xx = (xx + 0.5) / k
+    x0, y0, x1, y1 = KAGIT
+    d = np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy))
+    rng = np.random.default_rng(11)
+    sari = np.array([0.90, 0.84, 0.72], dtype=np.float32)
+    m = np.ones((H, W, 3), dtype=np.float32)
+    kenar = np.exp(-np.clip(d, 0, None) / 22.0) * 0.55 + np.exp(-np.clip(d, 0, None) / 6.0) * 0.35
+    m = m * (1.0 - kenar[..., None] * (1.0 - sari))
+    # genis lekeler (dusuk frekans)
+    g = rng.normal(0, 1, (12, 12)).astype(np.float32)
+    try:
+        from numpy import kron
+        g = kron(g, np.ones((H // 12 + 1, W // 12 + 1), dtype=np.float32))[:H, :W]
+    except Exception:
+        g = np.zeros((H, W), dtype=np.float32)
+    g = kutu_bulanik(kutu_bulanik(g, max(2, H // 20), np), max(2, H // 20), np)
+    g = g / max(1e-4, float(np.abs(g).max()))
+    m = m * (1.0 - 0.06 * np.clip(g, 0, 1)[..., None] * (1.0 - sari) / 0.3)
+    # pas lekeleri (foxing): kenar yakininda birkac kucuk yumusak nokta
+    for _ in range(14):
+        kenarda = rng.integers(0, 4)
+        if kenarda == 0:
+            cx, cy = rng.uniform(x0 + 10, 85), rng.uniform(y0 + 40, y1 - 40)
+        elif kenarda == 1:
+            cx, cy = rng.uniform(x1 - 150, x1 - 12), rng.uniform(y0 + 40, y1 - 140)
+        elif kenarda == 2:
+            cx, cy = rng.uniform(x0 + 40, x1 - 160), rng.uniform(y1 - 40, y1 - 8)
+        else:
+            cx, cy = rng.uniform(x0 + 40, x1 - 40), rng.uniform(y0 + 6, y0 + 26)
+        r = rng.uniform(1.5, 4.0)
+        f = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * r * r)) * rng.uniform(0.15, 0.35)
+        m = m * (1.0 - f[..., None] * (1.0 - np.array([0.75, 0.58, 0.42], dtype=np.float32)))
+    return np.clip(m, 0, 1)
+
+
 def murekkep_resmi(W, H, np):
     a = murekkep_dizisi(W, H, np)
     # beyaz zeminli RGB (kagitla carpilir); goruntu degeri -> resim sRGB oldugu icin oldugu gibi
     b = np.ones_like(a)
-    b[..., :3] = 1.0 - a[..., 3:4] + a[..., :3] * a[..., 3:4]
+    b[..., :3] = yaslanma(W, H, np) * (1.0 - a[..., 3:4] + a[..., :3] * a[..., 3:4])
     yol = os.path.join(OUT_DIR, "murekkep.png")
     img = bpy.data.images.new("Fp_murekkep", W, H, alpha=False)
     img.pixels.foreach_set(np.flipud(b).astype(np.float32).ravel())

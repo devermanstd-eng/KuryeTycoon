@@ -80,7 +80,7 @@ namespace KuryeTycoon
     {
         public static DebugReport I { get; private set; }
         /// <summary>Raporda hangi kodla oynandığını görmek için; her önemli güncellemede değişir.</summary>
-        public const string CodeVersion = "2026-12-16 u267 (toon kurulum form panoları Blender 3B model + toon render)";
+        public const string CodeVersion = "2026-12-16 u268 (toon kurulum panoları daha koyu ve eskimiş kâğıt; içerik pano içinde kayar)";
         public static string Folder => Path.Combine(Application.persistentDataPath, "hata_ayiklama");
         public string lastPath = "";
 
