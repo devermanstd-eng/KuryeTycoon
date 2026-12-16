@@ -233,58 +233,71 @@
 .gs-zemin.gs.kys-kok.kys-toon .kyt-tabaka { top: 4.8%; }
 .gs-zemin.gs.kys-kok.kys-toon .kyt-ag { top: 4.8%; width: 26%; height: 18%; }
 
-/* ==== u283: üst kısım ETİKET MAKİNESİ BANTLARI (Dymo gibi; Resources/UI/ArayuzToon/dymo_kirmizi / dymo_siyah.png, kurulum_form.py
-   3B + toon): öbür menülerdeki not kâğıdından farklı, kayıt / arşiv işine uygun. Panonun üstüne yapıştırılmış: başlık kırmızı
-   bantta, açıklama ve "← Ana menü" siyah bantta; yazılar beyaz, büyük harf, aralıklı, hafif kabartma (koyu alt gölge çizgisi).
-   Koyu şerit yok. Bantların iç boşluğu negatif boşlukla geri alınır: üst satırın yüksekliği (KysOlcekle) eskisiyle aynı.
-   Bu bölüm dosyanın sonunda kalmalı. */
+/* ==== u284: üst kısım sahnenin kendi eşyalarıyla (Resources/UI/ArayuzToon/, kurulum_form.py 3B + toon; u283'teki etiket
+   makinesi bantları ortama uymuyordu): başlık panoya vidalanmış açık çam TAHTA LEVHA (soldaki anahtar askısının tahtası gibi),
+   açıklama pirinç DOSYA DOLABI ETİKETLİĞİ içindeki krem kart (klasörlerin sırt etiketleri gibi), "← Ana menü" askıdaki
+   anahtarlar gibi mavi plastik ANAHTAR ETİKETİ ve çelik halka. Koyu şerit yok; üst satırın yüksekliği eskisiyle aynı (negatif
+   boşluk). Bu bölüm dosyanın sonunda kalmalı. */
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge { display: none; }
-.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar { flex-grow: 0; align-items: flex-start; margin: -6px 0 -14px 0; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar { flex-grow: 0; align-items: flex-start; margin: -8px 0 -16px 0; }
 .gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { display: none; }
 .gs-zemin.gs.kys-kok.kys-toon .gs-baslik,
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama,
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
-    background-image: resource("UI/ArayuzToon/dymo_siyah");
     background-color: rgba(0, 0, 0, 0);
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 40;
-    -unity-slice-top: 30;
-    -unity-slice-right: 40;
-    -unity-slice-bottom: 30;
-    color: rgb(246, 244, 240);
-    text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.55);
     border-width: 0;
     border-bottom-width: 0;
     border-radius: 0;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
+/* başlık: tahtaya yakılmış / boyanmış koyu kahve yazı */
 .gs-zemin.gs.kys-kok.kys-toon .gs-baslik {
-    background-image: resource("UI/ArayuzToon/dymo_kirmizi");
-    -unity-slice-scale: 0.62px;
+    background-image: resource("UI/ArayuzToon/tahta_levha");
+    -unity-slice-left: 70;
+    -unity-slice-top: 40;
+    -unity-slice-right: 70;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    color: rgb(58, 34, 18);
     font-size: 30px;
-    letter-spacing: 3px;
-    padding: 14px 30px 18px 30px;
-    rotate: -1.2deg;
+    padding: 12px 46px 16px 46px;
+    rotate: -0.8deg;
 }
+/* açıklama: etiketlikteki karta yazılmış */
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama {
+    background-image: resource("UI/ArayuzToon/etiketlik");
+    -unity-slice-left: 60;
+    -unity-slice-top: 36;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 36;
     -unity-slice-scale: 0.42px;
+    color: rgb(52, 46, 64);
     font-size: 12.5px;
-    letter-spacing: 0.6px;
     max-width: 900px;
-    margin: -4px 0 0 26px;
-    padding: 9px 22px 12px 22px;
-    rotate: 0.5deg;
+    margin: 2px 0 0 18px;
+    padding: 11px 32px 12px 32px;
+    rotate: 0.3deg;
 }
+/* "← Ana menü": anahtar etiketi (halka solda), beyaz yazı */
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
-    -unity-slice-scale: 0.46px;
-    height: 46px;
-    margin-top: 6px;
-    padding: 2px 20px 6px 20px;
+    background-image: resource("UI/ArayuzToon/anahtarlik");
+    -unity-slice-left: 100;
+    -unity-slice-top: 36;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.44px;
+    color: rgb(250, 248, 244);
+    height: 50px;
+    margin-top: 4px;
+    padding: 2px 30px 6px 50px;
+    min-width: 168px;
     font-size: 14px;
-    letter-spacing: 1.5px;
     transition-property: translate, rotate;
     transition-duration: 0.12s;
-    rotate: -2deg;
+    transform-origin: 8% 50%;
+    rotate: 4deg;
 }
-.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -2px; rotate: -3.5deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -1px; rotate: -3deg; }

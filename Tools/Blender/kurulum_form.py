@@ -24,7 +24,11 @@ u276 arayuz esyalari (Resources/UI/ArayuzToon/; rozet panosu ve odul duvarinin t
   etiket_kirmizi.png (tehlike / emin misin).
   yildiz_jeton.png  128 x 128: kabartma yildizli altin tecrube jetonu (puan).
   dymo_kirmizi.png  520 x 110, 9 dilimli (sol 40, ust 30, sag 40, alt 30) (u283): etiket makinesi bandi (kayitli oyunlarin
-  dymo_siyah.png    basligi kirmizi, aciklama ve geri siyah); yazi arayuzde beyaz kabartma.
+  dymo_siyah.png    basligi kirmizi, aciklama ve geri siyah); yazi arayuzde beyaz kabartma. (u284'te kayitlarda kullanilmiyor)
+  tahta_levha.png   560 x 150, 9 dilimli (70/40/70/40) (u284): duvara vidalanmis acik cam levha (kayitlarin basligi).
+  etiketlik.png     560 x 120, 9 dilimli (60/36/60/36) (u284): pirinc dosya dolabi etiketligi, icinde krem kart (aciklama).
+  anahtarlik.png    300 x 120, 9 dilimli (sol 100, ust 36, sag 30, alt 36) (u284): mavi plastik anahtar etiketi ve celik
+                    halka (kayitlarin "Ana menu" dugmesi; sahnedeki anahtar askisiyla ayni).
   Yalniz bunlar: KURYE_FORM_SADECE=esya (menu: "Arayuz esyalarini uret (toon)").
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
 kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
@@ -228,14 +232,14 @@ def _kabartma(nt, b, yuk, guc, mesafe):
     _bag(nt, bp.outputs["Normal"], b.inputs["Normal"])
 
 
-def mazonit_mat():
+def mazonit_mat(renk='#73492C', ad="Fp_mazonit"):
     """u270: ahsap pano (detayli): uzun ceviz-mese damari (dalga + lif), koyu damar cizgileri, ince cizikler (acik), kucuk
     ezikler ve lekeler (koyu), egik pah yuzlerinde asinmis acik ahsap (yuzeyin normali yukari bakmadiginda), kenara dogru
     hafif kir, cok hafif cila. Toon'da ayrinti (kabartma ve renk) korunur."""
-    col = hx('#73492C')
+    col = hx(renk)
     acik = tuple(min(1.0, c * 1.45) for c in col)
     koyu = tuple(c * 0.55 for c in col)
-    m, nt, b = _mat("Fp_mazonit", col, 0.5, kaplama=0.22)
+    m, nt, b = _mat(ad, col, 0.5, kaplama=0.22)
     try:
         # damar: x boyunca uzanir (resimde yatay)
         v = _koord(nt, (2.0, 22.0, 2.0))
@@ -947,6 +951,55 @@ def esya_dymo(K, L, renk, ad):
     prizma(pts, 0.0, mm(0.55), "Fp_dymo", m, L, pah=mm(0.25), pah_seg=3)
 
 
+def esya_levha(K, L):
+    """u284: duvara vidalanmis tahta levha (anahtar askisinin tahtasi gibi acik cam): pahli kenarlar, damar, iki uçta vida."""
+    agac = mazonit_mat('#B58250', "Fp_levha")
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(16.0, 18.0, 544.0, 128.0, 10.0, 6)])
+    prizma(pts, 0.0, mm(5.0), "Fp_levha", agac, L, pah=mm(1.6), pah_seg=4)
+    vida = duz_mat("Fp_levha_vida", '#8E949E', 0.35, metalik=0.8)
+    yiv = duz_mat("Fp_levha_yiv", '#3A3640', 0.6)
+    for px in (44.0, 516.0):
+        vx, vy = K.p(px, 73.0)
+        kubbe(vx, vy, mm(5.0), 8.0 * K.m, 8.0 * K.m, mm(1.0), vida, "Fp_levha_vida", L)
+        prizma(dondur_dikdortgen(K, px, 73.0, 12.0, 2.4, 30.0 if px < 100 else -20.0), mm(5.9), mm(6.05), "Fp_levha_yiv", yiv, L)
+
+
+def esya_etiketlik(K, L):
+    """u284: dosya dolabi / klasor etiketligi: pirinc cerceve (ince oluklu kenarlar), icinde krem etiket karti, iki uçta perçin."""
+    piri = duz_mat("Fp_etiketlik", '#D6B266', 0.3, metalik=0.4)
+    kart = kagit_mat("Fp_etiketlik_kart", '#EFE6D0')
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(14.0, 16.0, 546.0, 104.0, 6.0, 4)])
+    prizma(pts, 0.0, mm(0.8), "Fp_etiketlik_taban", piri, L, pah=mm(0.3), pah_seg=2)
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(44.0, 26.0, 516.0, 94.0, 2.0, 2)])
+    prizma(pts, mm(0.8), mm(1.0), "Fp_etiketlik_kart", kart, L)
+    for (x0, y0, x1, y1) in ((14.0, 16.0, 546.0, 27.0), (14.0, 93.0, 546.0, 104.0), (14.0, 27.5, 45.0, 92.5), (515.0, 27.5, 546.0, 92.5)):
+        pts = _ccw([K.p(x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+        prizma(pts, mm(0.8), mm(1.9), "Fp_etiketlik_cerceve", piri, L, pah=mm(0.45), pah_seg=3)
+    for px in (29.0, 531.0):
+        vx, vy = K.p(px, 60.0)
+        kubbe(vx, vy, mm(1.9), 6.0 * K.m, 6.0 * K.m, mm(0.9), piri, "Fp_etiketlik_percin", L)
+
+
+def esya_anahtarlik(K, L):
+    """u284: anahtar etiketi (anahtar askisindaki gibi plastik, mavi): bir ucu sivri yuvarlak, halka deligi, celik halka."""
+    plas = duz_mat("Fp_anahtarlik", '#3F6FB8', 0.32, kaplama=0.35, gurultu=0.05)
+    # govde: sag ucu pahli dikdortgen + sol ucta yuvarlak (silindir; ust yuzu bir tik asagida: ust uste binen yuzler titremesin)
+    pts = _ccw([K.p(x, y) for x, y in ((72.0, 14.0), (276.0, 14.0), (288.0, 26.0), (288.0, 94.0), (276.0, 106.0), (72.0, 106.0))])
+    prizma(pts, 0.0, mm(1.6), "Fp_anahtarlik", plas, L, pah=mm(0.5), pah_seg=3)
+    cx, cy = K.p(72.0, 60.0)
+    silindir_z(cx, cy, 0.0, mm(1.58), 46.0 * K.m, plas, "Fp_anahtarlik_uc", L, segs=48, pah=mm(0.5))
+    delik = duz_mat("Fp_anahtarlik_delik", '#1E1A24', 0.9)
+    wx, wy = K.p(58.0, 60.0)
+    silindir_z(wx, wy, mm(1.6), mm(1.65), 11.0 * K.m, delik, "Fp_anahtarlik_delik", L, pah=0.0)
+    celik = duz_mat("Fp_anahtarlik_halka", '#AEB3BC', 0.25, metalik=0.9)
+    yol = []
+    for i in range(41):
+        a = 2 * math.pi * i / 40.0
+        x, y = K.p(36.0 + 26.0 * math.cos(a), 60.0 + 26.0 * math.sin(a))
+        yol.append((x, y, mm(2.2) + mm(0.4) * math.sin(a)))
+    boru_yol(yol, 2.6 * K.m, celik, "Fp_anahtarlik_halka", L, segs=10)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -956,6 +1009,9 @@ ESYA_TANIM = (
     ("yildiz_jeton", 128, 128, lambda K, L: esya_jeton(K, L), (3, 4, 1)),
     ("dymo_kirmizi", 520, 110, lambda K, L: esya_dymo(K, L, '#C42A2E', "kirmizi"), (3, 5, 1)),
     ("dymo_siyah", 520, 110, lambda K, L: esya_dymo(K, L, '#26232E', "siyah"), (3, 5, 1)),
+    ("tahta_levha", 560, 150, lambda K, L: esya_levha(K, L), (5, 7, 2)),
+    ("etiketlik", 560, 120, lambda K, L: esya_etiketlik(K, L), (3, 5, 1)),
+    ("anahtarlik", 300, 120, lambda K, L: esya_anahtarlik(K, L), (3, 5, 1)),
 )
 
 
