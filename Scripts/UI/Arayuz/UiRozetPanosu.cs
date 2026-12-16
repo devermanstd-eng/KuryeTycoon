@@ -409,6 +409,7 @@ namespace KuryeTycoon
             if (toonStil != null && !panoPerde.styleSheets.Contains(toonStil)) panoPerde.styleSheets.Add(toonStil);
             rkToonKurulu = toon;
             panoPerde.EnableInClassList("rk-toon", toon && toonStil != null);
+            panoPerde.RemoveFromClassList("rp-kapak-baslikli");   // u323: aşağıda yeniden karar verilir
             panoPerde.EnableInClassList("rk-duz", toon && toonStil != null);
             panoPerde.EnableInClassList("rk-ustun", toon && toonStil != null);   // rk-duz / rk-ustun: yalnız USS özgüllüğü için
             var v = Tecrube.Veri;
@@ -513,8 +514,23 @@ namespace KuryeTycoon
             var lk = yer.levhaKapak;
             var levha = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-kapak");
             RkYerlestir(levha, lk.x * kg, lk.y * ky2, lk.w * kg, lk.h * ky2);
-            U.Kalin(levha, Dil.L("Rozetler"), "rk-levha-yazi");
-            U.Kalin(levha, $"{rozetAlinan} / {rozetSayi}", "rk-levha-sayi");
+            if (toon && sahneli && RpKapakBaslik)
+            {
+                // u323 (Erman: başlıktaki not bloğu "alakasız"): başlık ayrı bir eşya değil, kutunun kapağındaki pirinç levhaya
+                // kazınmış; sayı ve açıklama levhanın altında kadifeye yaldız baskı (RozetToon.uss > u323). Üstteki başlık kutusu gizli.
+                levha.AddToClassList("rp-kapak-baslik");
+                U.Kalin(levha, Dil.F("Rozet panosu · {0}. yuva", Tecrube.Yuva + 1), "rk-levha-yazi");
+                var baski = U.Gecirgen(kutuEl, "rp-kapak-baski");
+                RkYerlestir(baski, lk.x * kg, (lk.y + lk.h * 0.5f) * ky2 + 20f, kg * 0.86f, 34f);
+                U.Kalin(baski, Dil.L("Rozetler") + $"  {rozetAlinan} / {rozetSayi}", "rp-kapak-baski-sayi");
+                U.Yazi(baski, Dil.L("Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır."), "rp-kapak-baski-yazi");
+                if (IflasAkisi.Son == null) panoPerde.AddToClassList("rp-kapak-baslikli");   // iflas satırı varsa başlık kutusu kalır
+            }
+            else
+            {
+                U.Kalin(levha, Dil.L("Rozetler"), "rk-levha-yazi");
+                U.Kalin(levha, $"{rozetAlinan} / {rozetSayi}", "rk-levha-sayi");
+            }
             var lc = yer.levhaCekmece;
             var levha2 = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-cekmece");
             RkYerlestir(levha2, lc.x * kg, lc.y * ky2, lc.w * kg, lc.h * ky2);
@@ -605,7 +621,17 @@ namespace KuryeTycoon
                 }, "vurgu");
             }
             else
-                MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
+            {
+                // u98: yeni şirket bu tecrübenin yuvasına. u323: toon'da düğme lastik damga + ıstampa (UiRozetToonArayuz.cs >
+                // RpDamgaKur): tıklanınca damga forma basar, iz düşer, sonra kuruluma geçilir.
+                Button gec = null;
+                Action gecis = () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; };
+                gec = MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () =>
+                {
+                    if (gec != null && gec.ClassListContains("rp-damga")) RpDamgaBas(gec, gecis);
+                    else gecis();
+                }, "vurgu");
+            }
 
             if (toon && toonStil != null) RkToonArayuz(hap, alt);   // u276: jeton, sarı etiket (UiRozetToonArayuz.cs)
 
@@ -838,6 +864,9 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ telefonun kilit ekranı ve sahnedeki dörtgenler
 
         /// <summary>Kilit ekranının canlı yazıları (RkKilitKur kurar, RkKilitYaz dakika değişince günceller).</summary>
+        /// <summary>u323: toon rozet panosunda başlık kutunun kapağındaki pirinç levhada (not bloğu yerine).</summary>
+        static readonly bool RpKapakBaslik = true;
+
         /// <summary>u321: kilit ekranındaki kartların simge kutusu: kartın eninde boy ve merkez (render'daki simgeyi örter;
         /// UiRozetMasaCanli.cs'deki inen bildirim de aynısını kullanır).</summary>
         const float RkSimgeKutuEn = 0.17f, RkSimgeMerkezX = 0.108f, RkSimgeMerkezY = 0.48f;

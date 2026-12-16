@@ -2075,6 +2075,80 @@ def esya_pense(K, L):
     prizma(_ccw(yildiz), z + 4.2 * u, z + 4.9 * u, "Fs_rozet_yildiz", altin, L)
 
 
+
+def esya_kutu_anahtar(K, L):
+    """u323: "Puanlari geri al": rozet kutusunun kucuk pirinc anahtari (kutu kilidi gibi eski tip, sakali asagi), halkasindan
+    gecen pamuk ip ile fildisi karton etikete bagli. Anahtar: kalin halka kafa (ici bos, ic kenari pahli, uzerinde yonca oyma),
+    iki bilezikli silindir govde, dislerinde iki kertik olan sakal; firca izli pirinc, golgeli. Etiket: yuvarlak koseli fildisi
+    karton, ince bordo baski cizgisi, sol ucta pirinc kusgoz halka; yazi arayuzde etiketin ortasinda. Dilimsiz."""
+    u = K.m
+    pirinc = _fr_pirinc("Fk_pirinc", '#E2B25A')
+    pirinc_k = duz_mat("Fk_pirinc_koyu", '#A8782C', 0.4, kaplama=0.35)
+    pirinc_p = duz_mat("Fk_pirinc_parlak", '#FFE3A0', 0.25, kaplama=0.6)
+    karton = kagit_mat("Fk_etiket", '#EFE4C8')
+    karton_k = kagit_mat("Fk_etiket_kenar", '#D9CBA6')
+    bordo = duz_mat("Fk_baski", '#7A2230', 0.7)
+    ip = duz_mat("Fk_ip", '#E8DCC0', 0.85, gurultu=0.25)
+    # ---- etiket (sagda)
+    ex0, ey0, ex1, ey1 = 300.0, 30.0, K.W - 18.0, K.H - 30.0
+    _fr_levha(K, L, ex0, ey0, ex1, ey1, 14.0, 0.0, 2.2 * u, karton_k, "Fk_etiket_kenar", pah=0.6 * u)
+    _fr_levha(K, L, ex0 + 1.5, ey0 + 1.5, ex1 - 1.5, ey1 - 1.5, 12.5, 0.0, 2.8 * u, karton, "Fk_etiket", pah=0.9 * u)
+    _fr_cerceve(K, L, (ex0 + 46, ey0 + 9, ex1 - 9, ey1 - 9), (ex0 + 47.6, ey0 + 10.6, ex1 - 10.6, ey1 - 10.6), 8.0, 6.5,
+                2.8 * u, 2.95 * u, bordo, "Fk_baski")
+    hx_, hy_ = ex0 + 24.0, (ey0 + ey1) / 2.0
+    _halka_mesh(K, hx_, hy_, 7.0, 13.0, 2.9 * u, pirinc, "Fk_kusgoz", L)
+    wx, wy = K.p(hx_, hy_)
+    silindir_z(wx, wy, 2.0 * u, 3.6 * u, 13.0 * u, pirinc_k, "Fk_kusgoz_alt", L, segs=32)
+    # ---- anahtar (solda, yatay; sakal asagi)
+    kx, ky, R, r = 66.0, K.H / 2.0 - 6.0, 40.0, 22.0
+    zk = 6.0 * u
+    _halka_mesh(K, kx, ky, r, R, 0.0, pirinc, "Fk_kafa_taban", L)
+    # kafa: kalin halka (prizma halka) + ic kenar pahi
+    dis = [K.p(kx + R * math.cos(2 * math.pi * k / 64), ky + R * math.sin(2 * math.pi * k / 64)) for k in range(64)]
+    prizma(_ccw(dis), 0.0, zk, "Fk_kafa", pirinc, L, pah=2.0 * u, pah_seg=3)
+    ic = [K.p(kx + r * math.cos(2 * math.pi * k / 48), ky + r * math.sin(2 * math.pi * k / 48)) for k in range(48)]
+    oyuk = duz_mat("Fk_oyuk", '#3A2414', 0.8)
+    prizma(_ccw(ic), zk - 0.4 * u, zk + 0.05 * u, "Fk_oyuk", oyuk, L)
+    _halka_mesh(K, kx, ky, r, r + 3.0, zk + 0.06 * u, pirinc_k, "Fk_kafa_ic_pah", L)
+    _halka_mesh(K, kx, ky, R - 5.0, R - 3.5, zk + 0.06 * u, pirinc_k, "Fk_kafa_oyma", L)
+    # yonca oyma (kafada uc kucuk yaprak)
+    for a in (90.0, 210.0, 330.0):
+        ax = kx + (R + r) * 0.5 * math.cos(math.radians(a))
+        ay = ky + (R + r) * 0.5 * math.sin(math.radians(a))
+        wx, wy = K.p(ax, ay)
+        kubbe(wx, wy, zk, 3.6 * u, 3.6 * u, 1.2 * u, pirinc_p, "Fk_yonca", L)
+    # govde: silindir (x boyunca), iki bilezik
+    gx0, gx1 = kx + R - 4.0, 262.0
+    wx0, wy = K.p(gx0, ky)
+    wx1, _ = K.p(gx1, ky)
+    silindir_x(wx0, wx1, wy, zk * 0.55, 7.5 * u, pirinc, "Fk_govde", L)
+    for bx in (gx0 + 14.0, gx0 + 26.0):
+        b0, _ = K.p(bx, ky)
+        b1, _ = K.p(bx + 6.0, ky)
+        silindir_x(b0, b1, wy, zk * 0.55, 10.5 * u, pirinc_k, "Fk_bilezik", L)
+    # uc topuzu
+    wx, wy2 = K.p(gx1, ky)
+    kubbe(wx, wy2, zk * 0.55, 8.0 * u, 7.5 * u, 7.5 * u, pirinc, "Fk_uc", L)
+    # sakal: govdenin ucunda asagi inen levha, iki kertik
+    sx0, sx1, sy0, sy1 = 214.0, 250.0, ky + 4.0, ky + 46.0
+    sak = [(sx0, sy0), (sx1, sy0), (sx1, sy1), (sx1 - 9.0, sy1), (sx1 - 9.0, sy1 - 12.0), (sx1 - 18.0, sy1 - 12.0),
+           (sx1 - 18.0, sy1), (sx0 + 8.0, sy1), (sx0 + 8.0, sy1 - 18.0), (sx0, sy1 - 18.0)]
+    prizma(_ccw([K.p(a, b) for a, b in sak]), 0.0, zk * 0.8, "Fk_sakal", pirinc, L, pah=1.2 * u, pah_seg=2)
+    # ---- ip: kafanin halkasindan etiketin kusgozune (sarkik iki kol)
+    for dyy, sark in ((-3.0, 10.0), (3.0, 16.0)):
+        yol = []
+        ax, ay = kx - r * 0.2, ky - r + 3.0 + dyy
+        bx, by = hx_, hy_ + dyy
+        for i in range(21):
+            t = i / 20.0
+            px = ax + (bx - ax) * t
+            py = ay + (by - ay) * t + sark * math.sin(math.pi * t) + 18.0 * math.sin(math.pi * t)
+            zz = (zk + 1.0 * u) * (1.0 - t) + 3.2 * u * t + 2.0 * u * math.sin(math.pi * t)
+            wx, wy3 = K.p(px, py)
+            yol.append((wx, wy3, zz))
+        boru_yol(yol, 1.5 * u, ip, "Fk_ip", L, segs=8)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -2111,6 +2185,8 @@ ESYA_TANIM = (
     ("kurye_canta", 560, 300, lambda K, L: esya_kurye_canta(K, L, 0.0), (6, 9, 2)),
     ("kurye_canta_acik", 560, 300, lambda K, L: esya_kurye_canta(K, L, 10.0), (6, 9, 2)),
     ("pense", 600, 210, lambda K, L: esya_pense(K, L), (5, 8, 2)),
+    # u323: "Puanlari geri al" rozet kutusunun anahtari
+    ("kutu_anahtar", 640, 190, lambda K, L: esya_kutu_anahtar(K, L), (5, 8, 2)),
 )
 
 
