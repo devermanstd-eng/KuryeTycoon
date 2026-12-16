@@ -300,7 +300,11 @@ namespace KuryeTycoon
             ksAltYazilar.Clear();
             foreach (var a in ksYer.yazilar)
             {
-                var k = KsYaziKur(yaziKap, a, "ks-yazi");
+                // u265: montun göğsündeki baskı render tuvalinde (toon'da fırça filtresinin içinde): sallanırken bükülen montla
+                // aynı çizimden geçer. Filtrenin dışındayken montun filtrelenmiş görüntüsüyle aynı karede oturmuyor, yazı
+                // kumaşın üstünde sallanıyordu (Erman). Çanta yazıları okunurluk için filtrenin dışında kalır.
+                bool montYazisi = a != null && a.kod != null && a.kod.StartsWith("mont");   // dil:yok
+                var k = KsYaziKur(montYazisi ? ksTuval : yaziKap, a, "ks-yazi");
                 if (k == null) continue;
                 if (AmgMontAltMi(a)) ksAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz; ana menüdeki gibi)
                 else ksYazilar.Add(k);
@@ -317,6 +321,7 @@ namespace KuryeTycoon
                 k.simge.pickingMode = PickingMode.Ignore;
                 ksArmalar.Add(k);
             }
+            if (ksToon) kok.schedule.Execute(() => KsKagitKur(kok));   // u265: panellere bant ve eğiklik (UiKurulumKagit.cs)
             KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
