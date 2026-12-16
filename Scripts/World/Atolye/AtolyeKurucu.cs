@@ -1171,6 +1171,26 @@ namespace KuryeTycoon
                         float zs = h0 < 4 ? H[h0 + 1] - H[h0] : 1f;
                         s.Koy(karo.ad, p.x, p.y, z + H[h0], karo.don, r, zs, -A + i * A, -A + j * A);
                     }
+            // u348 (B4): mahya kapağı: kafes kenarının iki ucu aynı yükseklikte, iki yanındaki noktalar daha alçaksa. pastel_parcalar.py ile aynı.
+            if (parca.ContainsKey("cati_mahya_x"))
+                foreach (var pk in anahtarlar)
+                {
+                    int hp = d[pk];
+                    if (hp <= 0) continue;
+                    for (int yon = 0; yon < 2; yon++)
+                    {
+                        var ek = yon == 0 ? new Vector2Int(1, 0) : new Vector2Int(0, 1);
+                        var nk = yon == 0 ? new Vector2Int(0, 1) : new Vector2Int(1, 0);
+                        var q = pk + ek;
+                        if (!d.TryGetValue(q, out int hq) || hq != hp) continue;
+                        bool mahya = true;
+                        foreach (var v in new[] { pk + nk, pk - nk, q + nk, q - nk })
+                            if (!d.TryGetValue(v, out int hv) || hv >= hp) { mahya = false; break; }
+                        if (mahya)
+                            s.Koy(yon == 0 ? "cati_mahya_x" : "cati_mahya_y", Mathf.FloorToInt(pk.x / 2f), Mathf.FloorToInt(pk.y / 2f), z + H[hp], 0, r, 1f,
+                                  -A + Mod(pk.x, 2) * A, -A + Mod(pk.y, 2) * A);
+                    }
+                }
             if (ct == CtParapet)
             {
                 // Londra: saçak yerine parapet; ortak duvar hizalarında sıra baca; ön kenarda mansart pencereleri

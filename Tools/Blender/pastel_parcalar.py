@@ -4402,14 +4402,24 @@ def _sira_izi(g, yuzler, n=2):
 @parca("cati", "Çatı karosu: eğim (düz renk arduvaz, ince sıra izleri)")
 def cati_egim(g):
     _cati_yuzu(g, 0, 0, 1, 1, 0)
-    _sira_izi(g, [(lambda u, v, z: (u, v, z), lambda v: 0.0, False)])
+    _sira_izi(g, [(lambda u, v, z: (u, v, z), lambda v: 0.0, False)], 4)          # u348 (B4): sıra izi 2 → 4 (seyrekti)
 
 
 @parca("cati", "Çatı karosu: dış köşe (kırma, mahya şeritli)")
 def cati_kose(g):
     _cati_yuzu(g, 0, 0, 1, 0, 0)
     cubuk(g, (0, 0, 0.03), (A, A, 1.03), 0.16, CT2, 0.1)
-    _sira_izi(g, [(lambda u, v, z: (u, v, z), lambda v: v + 0.1, False), (lambda u, v, z: (v, u, z), lambda v: v + 0.1, True)], 1)
+    _sira_izi(g, [(lambda u, v, z: (u, v, z), lambda v: v + 0.1, False), (lambda u, v, z: (v, u, z), lambda v: v + 0.1, True)], 2)
+
+
+@parca("cati", "Mahya kapağı (x yönünde yarım hücre; birleştirici beşik / kırma çatının tepe çizgisine koyar)")
+def cati_mahya_x(g):
+    cubuk(g, (-0.01, 0, 0.03), (A + 0.01, 0, 0.03), 0.16, CT2, 0.1)
+
+
+@parca("cati", "Mahya kapağı (y yönünde yarım hücre)")
+def cati_mahya_y(g):
+    cubuk(g, (0, -0.01, 0.03), (0, A + 0.01, 0.03), 0.16, CT2, 0.1)
 
 
 @parca("cati", "Çatı karosu: semer (mahya şeritli)")
@@ -10483,6 +10493,19 @@ def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade):
                 ad, don = CATI_DESEN[desen]
                 zs = (Hh[h0 + 1] - Hh[h0]) if h0 < 4 else 1.0
                 koy(ad, x, y, z + Hh[h0], don, r, zs=zs, kay=(-A + i * A, -A + j * A))
+    # u348 (B4): mahya kapağı. Kafes kenarının iki ucu aynı yükseklikte ve kenarın iki yanındaki noktalar daha alçaksa o kenar mahyadır
+    # (beşik ve kırma çatının tepe çizgisi); eskiden iki eğim karosu kapaksız birleşiyordu. AtolyeKurucu.cs: aynı kural.
+    for (px, py) in sorted(d):
+        hp = d[(px, py)]
+        if hp <= 0:
+            continue
+        for ad, (ex, ey), (nx, ny) in (("cati_mahya_x", (1, 0), (0, 1)), ("cati_mahya_y", (0, 1), (1, 0))):
+            q = (px + ex, py + ey)
+            if d.get(q) != hp:
+                continue
+            yan = [(px + nx, py + ny), (px - nx, py - ny), (q[0] + nx, q[1] + ny), (q[0] - nx, q[1] - ny)]
+            if all(v in d and d[v] < hp for v in yan):
+                koy(ad, px // 2, py // 2, z + Hh[hp], 0, r, kay=(-A + (px % 2) * A, -A + (py % 2) * A))
     if ct == CT_PARAPET:
         # Londra: saçak yerine parapet; ortak duvar hizalarında sıra baca; ön kenarda mansart pencereleri
         kenar_parcasi("parapet", "parapet_kose")

@@ -48,7 +48,7 @@ Bu dosya iki bölümden oluşuyor:
       Parapet oluğu (gutter) ve çatı eteği eksik.
 - [x] B3 (u343: books ve ince_kule Hollanda basamaklı alınlık yerine gerçek beşik çatı + tuğla kalkan; ince_kule 5 → 3 kat) "books" ve "ince_kule": çatı sırtının iki ucunda çatıdan bağımsız, boşlukta yükselen kalkan duvarlar
       (Erman'ın gördüğü hata). Kalkan duvarı çatı eğimine uymalı.
-- [ ] B4 Kırma çatıların mahyası ve dönüşleri (hip / ridge) kapak taşı olmadan, sıra izleri çok seyrek. Kiremit / arduvaz sırası (A1).
+- [x] B4 (u348: tepe çizgisine mahya kapağı (cati_mahya_x / _y, kafes yüksekliğinden bulunur); sıra izleri eğimde 2 → 4, köşede 1 → 2; kırma dönüşlerinde kapak zaten vardı) Kırma çatıların mahyası ve dönüşleri (hip / ridge) kapak taşı olmadan, sıra izleri çok seyrek. Kiremit / arduvaz sırası (A1).
 - [ ] B5 Çatı pencereleri (dormer) çatıya oturmuyor, kutu gibi duruyor. Örnekler: kebab_king, opera, georgian binalar.
 - [ ] B6 Düz çatılı binalarda (market_24, sparx_express, hospital, swan_centre, galleria) yalnız birkaç klima kutusu var.
       Gerçek ayrıntı yok: parapet kapak taşı, çatı çıkışı, menfez, su yalıtımı tonları.
