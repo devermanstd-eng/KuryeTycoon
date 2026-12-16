@@ -4457,8 +4457,12 @@ PARCA_HAFIF["baca_sira"] = _baca_sira_hafif
 
 @parca("ayrinti", "Çatı penceresi (kurşun kaplı, giyotin)")
 def cati_penceresi(g):
-    kutu(g, -0.55, 0.55, 0.2, 1.6, 0.0, 1.22, KURSUN, atla=("zn", "yp"))
-    kutu(g, -0.63, 0.63, 0.12, 1.6, 1.22, 1.3, KURSUN, atla=())
+    # u352 (B5): gövde ve düz kurşun tepe çatının içine 2,3 m'ye kadar uzanır. Eskiden 1,6 m'de bitiyordu: kırma çatıda (eğim
+    # 0,61) arka yüz çatıdan 0,33 m taşıyor, pencere çatıya oturmamış bir kutu gibi duruyordu. Beşik / mansartta da gömülü kalır.
+    kutu(g, -0.55, 0.55, 0.2, 2.3, 0.0, 1.22, KURSUN, atla=("zn", "yp"))
+    kutu(g, -0.63, 0.63, 0.12, 2.3, 1.22, 1.3, KURSUN, atla=())
+    for x in (-0.6, 0.6):                                                          # kurşun yanak dikiş izi
+        kutu(g, x - 0.012, x + 0.012, 0.12, 0.2, 1.22, 1.3, IZ_GOLGE, atla=())
     c = C((-0.55, 0.2), (1, 0), (0, -1), 1.1)
     sash(g, c, 0.2, 0.9, 0.28, 1.08, (2, 1), perde=1, t=0.05, d=0.04, denizlik=False)
     kutu(g, -0.6, 0.6, 0.1, 0.2, 0.12, 0.2, SILME, atla=())
@@ -4467,8 +4471,9 @@ def cati_penceresi(g):
 @parca("ayrinti", "Mansart penceresi (parapetin arkasında, kurşun kaplı)")
 def mansart_penceresi(g):
     # kök: hücrenin ön kenarının ortası, çatı tabanı; parapetin arkasında mansart eğimine oturur
-    kutu(g, -0.5, 0.5, 0.42, 1.7, 0.3, 1.5, KURSUN, atla=("zn", "yp"))
-    kutu(g, -0.57, 0.57, 0.35, 1.7, 1.5, 1.57, KURSUN, atla=())
+    # u352 (B5): arka 1,7 → 2,75 m (Londra mansartının üst eğimi 0,21: eskiden arka yüz çatıdan 0,2 m taşıyordu)
+    kutu(g, -0.5, 0.5, 0.42, 2.75, 0.3, 1.5, KURSUN, atla=("zn", "yp"))
+    kutu(g, -0.57, 0.57, 0.35, 2.75, 1.5, 1.57, KURSUN, atla=())
     c = C((-0.5, 0.42), (1, 0), (0, -1), 1.0)
     sash(g, c, 0.18, 0.82, 0.62, 1.36, (2, 1), perde=1, t=0.05, d=0.04, denizlik=False)
 
