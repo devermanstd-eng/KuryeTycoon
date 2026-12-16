@@ -49,6 +49,8 @@ Shader "KuryeTycoon/GarajToon"
         _BenekOlcek("Benek ölçeği (1/m)", Float) = 8
         _BenekEsik("Benek eşiği", Range(0, 1)) = 0.7
 
+        [HideInInspector] _IsikGoster("Kademe ölçüsünü göster (ayar aracı)", Float) = 0
+
         [Header(Ruzgar)]
         _Salinim("Rüzgârda salınım (ağaç)", Range(0, 1)) = 0
 
@@ -84,6 +86,7 @@ Shader "KuryeTycoon/GarajToon"
         float _BenekOlcek;
         half _BenekEsik;
         half _Salinim;
+        half _IsikGoster;
         half _Smoothness;
         half _Metallic;
         half _Surface;
@@ -257,6 +260,9 @@ Shader "KuryeTycoon/GarajToon"
                 half gunesL = saturate(dot(N, gunes.direction)) * gunes.shadowAttenuation * gunes.distanceAttenuation;
                 half ortamL = saturate(GT_Parlaklik(max(SampleSH(N), 0.0h))) * aoI;
                 half l = (gunesL * _GunesPay) * aoD + ortamL * _OrtamPay * (1.0h - _GunesPay);
+
+                // ayar aracı (Editor/YeniSehirA0.cs): kademe ölçüsünü gri olarak yaz; eşikler Blender gibi yüzdeliklerden bulunur
+                if (_IsikGoster > 0.5h) return half4(l, l, l, 1.0h);
 
                 // dört kademe
                 half w1 = GT_Adim(l, _Esik1);

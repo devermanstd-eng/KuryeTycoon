@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u328b. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
+    /// u328d. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
     /// Önce Blender: YeniSehirOnizleme/doga_istek.txt içine "a0" yazılıp "Arayüz eşyalarını üret" (kurulum_form.py >
     /// a0_disa_aktar). Bu, YeniSehirOnizleme/doga_a0_blender.png'yi ve YeniSehirTest/a0_kiyi.fbx + a0_sahne.json'u yazar
     /// (YeniSehirTest depoya girmez: .gitignore).
@@ -160,6 +160,21 @@ namespace KuryeTycoon.EditorTools
                 Object.DestroyImmediate(t);
                 return p;
             }
+            // eşikler Blender'daki gibi: kademe ölçüsünün yüzdelikleri (garaj toon_yuzde 20 / 42 / 66)
+            foreach (var m in yapilan.Values) m.SetFloat("_IsikGoster", 1f);
+            var olc = Ciz(Color.black);
+            var ls = new List<float>(W * H / 4);
+            for (int k = 0; k < olc.Length; k += 4)
+                if (olc[k].r > 0.002f) ls.Add(Mathf.GammaToLinearSpace(olc[k].r));
+            ls.Sort();
+            float Yuzde(float y) => ls.Count == 0 ? 0f : ls[Mathf.Clamp((int)(ls.Count * y / 100f), 0, ls.Count - 1)];
+            float e1 = Yuzde(20f), e2 = Yuzde(42f), e3 = Yuzde(66f);
+            foreach (var m in yapilan.Values)
+            {
+                m.SetFloat("_IsikGoster", 0f);
+                m.SetFloat("_Esik1", e1); m.SetFloat("_Esik2", e2); m.SetFloat("_Esik3", e3);
+            }
+            Debug.Log($"A0: kademe eşikleri (yüzdelik 20/42/66): {e1:F3} {e2:F3} {e3:F3} ({ls.Count} örnek)");
             var siyah = Ciz(Color.black);
             var px = Ciz(Color.white);
             var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
