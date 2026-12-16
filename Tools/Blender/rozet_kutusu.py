@@ -4288,7 +4288,16 @@ def ms_kimlik():
     # --- aski takimi: tel halka (yariktan gecer), karabina, firdondu, halka, kiskac
     krom = metal('#C9CED6', 0.20, None, 0.5)
     zt = 0.037
-    boru_yol([(0.058 * math.cos(2 * math.pi * k / 28), yy + 0.105 + 0.110 * math.sin(2 * math.pi * k / 28), zt) for k in range(28)],
+    # u296: tel halka yariktan GECER: alt yayi yarigin alt kenarinin altina iner ve kilifin on yuzunun ALTINDAN dolasir
+    # (z 0.008; seffaf PVC'nin ardindan hafif gorunur), yarigin icinde yukari kivrilir, ust yayi kilifin ustunde (zt).
+    # Eskiden halkanin tamami kilifin ustunde duruyordu (alt ucu yarigin ortasinda bitiyordu): yariktan gecmiyordu.
+    def _halka_z(y):
+        a = max(0.0, min(1.0, (y - (yy - 0.018)) / 0.05))
+        a = a * a * (3.0 - 2.0 * a)
+        return 0.008 + (zt - 0.008) * a
+    _hn = 40
+    _hy = [yy + 0.075 + 0.130 * math.sin(2 * math.pi * k / _hn) for k in range(_hn)]
+    boru_yol([(0.058 * math.cos(2 * math.pi * k / _hn), _hy[k], _halka_z(_hy[k])) for k in range(_hn)],
              0.011, krom, kapali=True, segs=10)
     rb((0.075, 0.15, 0.042), krom, (0.0, yy + 0.265, zt), r=0.018)                               # karabina govdesi
     box((0.012, 0.085, 0.012), metal('#8E949C', 0.3, None, 0.2), (0.046, yy + 0.25, zt), bevel=0.004)   # yayli dil

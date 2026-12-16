@@ -1210,6 +1210,198 @@ def esya_bez_afis(K, L):
         kubbe(dx_, dy_, zt, 5.0 * K.m, 5.0 * K.m, px_m * 2.5, ip, "Fp_afis_ip", L)
 
 
+# ---------------------------------------------------------------- u297: rozet panosunun masasina ait esyalar
+def esya_fis(K, L):
+    """u297: uzun termal fis (rozet panosunda "Nasil calisir?" ve sayilar): soguk beyaz termal kagit, ustte ve altta yirtma
+    disleri, uzun kenarlari hafif yukari kivrik (rulodan cikmis kagit). 9 dilim: ust / alt 60, yanlar 40 (orta duz kalir)."""
+    kag = kagit_mat("Fp_fis", '#F3F0E8')
+    x0, y0, x1, y1 = 30.0, 26.0, K.W - 30.0, K.H - 36.0
+    nu, nv = 72, 60
+    dis = 7.0
+
+    def kivrik(px):
+        q = (px - (x0 + x1) / 2.0) / ((x1 - x0) / 2.0)
+        return mm(0.3) + mm(2.2) * (abs(q) ** 3)
+
+    bm = bmesh.new()
+    vs = []
+    for j in range(nv + 1):
+        sat = []
+        for i in range(nu + 1):
+            px = x0 + (x1 - x0) * i / nu
+            py = y0 + (y1 - y0) * j / nv
+            if j == 0:
+                py -= dis * (i % 2)          # yirtma disleri (her iki sutunda bir uc)
+            elif j == nv:
+                py += dis * (i % 2)
+            x, y = K.p(px, py)
+            sat.append(bm.verts.new((x, y, kivrik(px))))
+        vs.append(sat)
+    for j in range(nv):
+        for i in range(nu):
+            bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = _nesne(bm, "Fp_fis", kag, L, duz=False)
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new()
+        bm2.from_mesh(me)
+        bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:])
+        bm2.to_mesh(me)
+        bm2.free()
+    try:
+        md = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
+        md.thickness = mm(0.15)
+        md.offset = -1.0
+    except Exception as e:
+        log("fis kalinligi kurulamadi:", e)
+
+
+def esya_para_tabagi(K, L):
+    """u297: deri para tabagi (rozet panosunda harcanabilir puan): koyu taba deri, kenari yuvarlak sarili (dikisli), taban
+    hafif cukur. Puanin jetonu (yildiz_jeton) arayuzde sol ucta tabagin icinde durur. 9 dilim: yanlar 70, ust / alt 50."""
+    deri = duz_mat("Fp_deri", '#6E4026', 0.55, kaplama=0.15, gurultu=0.35)
+    deri_k = duz_mat("Fp_deri_kenar", '#55301B', 0.5, kaplama=0.2, gurultu=0.3)
+    dikis = duz_mat("Fp_deri_dikis", '#E6D3A6', 0.8)
+    x0, y0, x1, y1, r = 18.0, 16.0, K.W - 18.0, K.H - 16.0, 30.0
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, r, 10)])
+    prizma(pts, 0.0, mm(1.2), "Fp_deri_taban", deri, L, pah=mm(0.4), pah_seg=2)
+    yol = [K.p(x, y) for x, y in yuvarlak_kose(x0 + 7, y0 + 7, x1 - 7, y1 - 7, r - 7, 10)]
+    yol = yol + [yol[0], yol[1]]
+    boru_yol([(x, y, mm(2.4)) for x, y in yol], 8.0 * K.m, deri_k, "Fp_deri_kenar", L, segs=14)
+    # ic kenarda kesik dikis
+    ic = yuvarlak_kose(x0 + 19, y0 + 19, x1 - 19, y1 - 19, r - 19, 10)
+    ic = ic + [ic[0]]
+    uz = 0.0
+    for (ax, ay), (bx, by) in zip(ic, ic[1:]):
+        d = math.hypot(bx - ax, by - ay)
+        t = 0.0
+        while t + 6.0 <= d:
+            if int((uz + t) / 11.0) % 1 == 0 and ((uz + t) % 11.0) < 6.0:
+                p0 = K.p(ax + (bx - ax) * t / d, ay + (by - ay) * t / d)
+                p1 = K.p(ax + (bx - ax) * (t + 5.0) / d, ay + (by - ay) * (t + 5.0) / d)
+                boru_yol([(p0[0], p0[1], mm(1.25)), (p1[0], p1[1], mm(1.25))], 1.3 * K.m, dikis, "Fp_deri_dikis", L, segs=5)
+            t += 11.0
+        uz += d
+
+
+def esya_silgi(K, L, kilif, ad):
+    """u297: silgi (rozet panosunda "Puanlari geri al"): beyaz kaucuk govde, yuvarlatilmis kenarlar; ortasinda renkli karton
+    kilif (yazi burada, beyaz), kilifin iki ucunda ince beyaz serit; sol ucu kullanilmis (egik asinmis), yaninda iki kirinti.
+    9 dilim: yanlar 110 (lastik uclar), ust / alt 40."""
+    lastik = duz_mat("Fp_silgi_" + ad, '#EEEBE4', 0.75, kaplama=0.05, gurultu=0.08)
+    kart = kagit_mat("Fp_silgi_kilif_" + ad, kilif)
+    serit = kagit_mat("Fp_silgi_serit_" + ad, '#F4F1EA')
+    zh = mm(5.0)
+    # govde: sol ucu asinmis (egik)
+    pts = _ccw([K.p(x, y) for x, y in ((44.0, 36.0), (K.W - 30.0, 36.0), (K.W - 30.0, 114.0), (30.0, 114.0), (30.0, 60.0))])
+    prizma(pts, 0.0, zh, "Fp_silgi", lastik, L, pah=mm(1.6), pah_seg=4)
+    kx0, kx1 = 112.0, K.W - 112.0
+    pts = _ccw([K.p(x, y) for x, y in ((kx0, 31.0), (kx1, 31.0), (kx1, 119.0), (kx0, 119.0))])
+    prizma(pts, 0.0, zh + mm(0.35), "Fp_silgi_kilif", kart, L, pah=mm(0.5), pah_seg=3)
+    for xx in (kx0 + 6.0, kx1 - 12.0):
+        pts = _ccw([K.p(x, y) for x, y in ((xx, 33.0), (xx + 6.0, 33.0), (xx + 6.0, 117.0), (xx, 117.0))])
+        prizma(pts, zh + mm(0.35), zh + mm(0.45), "Fp_silgi_serit", serit, L)
+    for (cx, cy, rr) in ((16.0, 126.0, 4.0), (24.0, 134.0, 2.6)):
+        wx, wy = K.p(cx, cy)
+        kubbe(wx, wy, 0.0, rr * K.m, rr * K.m * 0.8, mm(0.9), lastik, "Fp_silgi_kirinti", L)
+
+
+def esya_anahtar_etiket(K, L):
+    """u297: araba anahtari + sari kargo etiketi (rozet panosunda "Sirketi kurmaya gec"): solda siyah plastik basli kumanda
+    anahtar (iki dugme, celik ag), celik halka; etiketin deliginden gecen ip halkaya bagli. 9 dilim: sol 270, digerleri 40."""
+    kart = kagit_mat("Fp_ae_kart", '#E9A93A')
+    x0, y0, x1, y1, kes = 250.0, 18.0, K.W - 18.0, K.H - 18.0, 28.0
+    pts = _ccw([K.p(x, y) for x, y in ((x0 + kes, y0), (x1 - 6, y0), (x1, y0 + 6), (x1, y1 - 6), (x1 - 6, y1), (x0 + kes, y1),
+                                         (x0, y1 - kes), (x0, y0 + kes))])
+    prizma(pts, 0.0, mm(0.45), "Fp_ae_kart", kart, L, pah=mm(0.2), pah_seg=2)
+    ex, ey = x0 + 40.0, K.H / 2.0
+    pul = kagit_mat("Fp_ae_pul", '#D8C29A')
+    wx, wy = K.p(ex, ey)
+    silindir_z(wx, wy, mm(0.45), mm(0.6), 21.0 * K.m, pul, "Fp_ae_pul", L, pah=mm(0.1))
+    metal = duz_mat("Fp_ae_halka_pirinc", '#C9A24A', 0.3, metalik=0.85)
+    silindir_z(wx, wy, mm(0.6), mm(1.2), 11.0 * K.m, metal, "Fp_ae_halka_pirinc", L, pah=mm(0.3))
+    delik = duz_mat("Fp_ae_delik", '#1E1A24', 0.9)
+    silindir_z(wx, wy, mm(1.2), mm(1.25), 6.5 * K.m, delik, "Fp_ae_delik", L, pah=0.0)
+    celik = duz_mat("Fp_ae_celik", '#B7BCC4', 0.25, metalik=0.9)
+    hx_, hy_, hr = 186.0, K.H / 2.0, 20.0
+    yol = []
+    for k in range(37):
+        a = 2 * math.pi * k / 36.0
+        x, y = K.p(hx_ + hr * math.cos(a), hy_ + hr * math.sin(a))
+        yol.append((x, y, mm(1.8) + mm(0.5) * math.sin(a)))
+    boru_yol(yol, 2.8 * K.m, celik, "Fp_ae_celik_halka", L, segs=10)
+    ip = duz_mat("Fp_ae_ip", '#EFE8D8', 0.9, gurultu=0.15)
+    yol = []
+    for i in range(14):
+        t = i / 13.0
+        x, y = K.p(ex + (hx_ + hr - ex) * t, ey + 10.0 * math.sin(t * math.pi))
+        yol.append((x, y, mm(1.6) + mm(1.4) * math.sin(t * math.pi)))
+    boru_yol(yol, 2.6 * K.m, ip, "Fp_ae_ip", L, segs=10)
+    # kumanda basi: siyah parlak plastik, halkanin solunda; ucunda halka kulagi
+    plas = duz_mat("Fp_ae_plastik", '#24222A', 0.22, kaplama=0.5)
+    gri = duz_mat("Fp_ae_dugme", '#4A4754', 0.35, kaplama=0.3)
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(62.0, 50.0, 166.0, K.H - 50.0, 26.0, 8)])
+    prizma(pts, 0.0, mm(5.5), "Fp_ae_kumanda", plas, L, pah=mm(2.0), pah_seg=4)
+    for bx in (96.0, 132.0):
+        vx, vy = K.p(bx, K.H / 2.0)
+        kubbe(vx, vy, mm(5.3), 13.0 * K.m, 13.0 * K.m, mm(1.0), gri, "Fp_ae_dugme", L)
+    # celik anahtar agzi: kumandanin solundan cikar, dişli kenar
+    dis = []
+    for k in range(9):
+        xx = 62.0 - 6.0 * k
+        dis.append((xx, K.H / 2.0 - 8.0 + (4.0 if k % 2 else 0.0)))
+    ust = [(62.0, K.H / 2.0 - 10.0)] + dis[1:] + [(10.0, K.H / 2.0 - 4.0), (6.0, K.H / 2.0 + 2.0), (10.0, K.H / 2.0 + 9.0),
+                                                  (62.0, K.H / 2.0 + 9.0)]
+    prizma(_ccw([K.p(x, y) for x, y in ust]), 0.0, mm(2.0), "Fp_ae_agiz", celik, L, pah=mm(0.4), pah_seg=2)
+
+
+def esya_atasli_kart(K, L):
+    """u297: atasli fis karti (rozet panosunda "Geri"): krem kart, ustte kirmizi, altta soluk mavi cizgiler; sol kenara gumus
+    atas takili. 9 dilim: sol 90, digerleri 30."""
+    kart = kagit_mat("Fp_kart", '#F4F0E4')
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(26.0, 20.0, K.W - 18.0, K.H - 18.0, 4.0, 3)])
+    prizma(pts, 0.0, mm(0.4), "Fp_kart", kart, L, pah=mm(0.15), pah_seg=2)
+    kirmizi = duz_mat("Fp_kart_kirmizi", '#D0574F', 0.8)
+    mavi = duz_mat("Fp_kart_mavi", '#9FB6D6', 0.8)
+    for yy, m in ((36.0, kirmizi), (62.0, mavi), (86.0, mavi)):
+        pts = _ccw([K.p(x, y) for x, y in ((30.0, yy), (K.W - 22.0, yy), (K.W - 22.0, yy + 1.6), (30.0, yy + 1.6))])
+        prizma(pts, mm(0.4), mm(0.42), "Fp_kart_cizgi", m, L)
+    celik = duz_mat("Fp_atas", '#C4C9D1', 0.22, metalik=0.9)
+
+    def yay(cx, cy, r, a0, a1, n=10):
+        return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n)))
+                for k in range(n + 1)]
+    # atas: ic bacak asagidan yukari, ust kivrim, dis bacak asagi, alt kivrim, uzun bacak yukari (kartin ust kenarindan tasar)
+    yol = [(56.0, 70.0), (56.0, 24.0)] + yay(63.0, 24.0, 7.0, 180.0, 360.0)[1:] + [(70.0, 96.0)] + yay(58.0, 96.0, 12.0, 0.0, 180.0)[1:] \
+        + [(46.0, 14.0)] + yay(57.0, 14.0, 11.0, 180.0, 360.0)[1:] + [(68.0, 30.0)]
+    boru_yol([K.p(x, y) + (mm(1.0),) for x, y in yol], 2.2 * K.m, celik, "Fp_atas", L, segs=10)
+
+
+def esya_not_blogu(K, L):
+    """u297: sari yapiskan not blogu (rozet panosunda baslik): alti ve sagi kademeli gorunen birkac yaprak, ustte yapiskan
+    serit (bir ton koyu), soluk mavi cizgiler. 9 dilim: sol 60, ust 50, sag 60, alt 40."""
+    x0, y0, x1, y1 = 20.0, 16.0, K.W - 26.0, K.H - 26.0
+    for k in range(6, 0, -1):
+        m = kagit_mat("Fp_blok_%d" % k, '#E9C94E' if k % 2 else '#F0D35A')
+        pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0 + k * 1.2, y0 + k * 1.6, x1 + k * 1.2, y1 + k * 1.6, 3.0, 2)])
+        prizma(pts, mm(0.25) * (6 - k), mm(0.25) * (7 - k), "Fp_blok", m, L, pah=mm(0.08), pah_seg=1)
+    ust = kagit_mat("Fp_blok_ust", '#F5DC66')
+    z = mm(0.25) * 7
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, 3.0, 2)])
+    prizma(pts, z, z + mm(0.25), "Fp_blok_ust", ust, L, pah=mm(0.08), pah_seg=1)
+    z += mm(0.25)
+    yap = duz_mat("Fp_blok_yapiskan", '#E4C64F', 0.85)
+    pts = _ccw([K.p(x, y) for x, y in ((x0 + 2, y0 + 2), (x1 - 2, y0 + 2), (x1 - 2, y0 + 30), (x0 + 2, y0 + 30))])
+    prizma(pts, z, z + mm(0.02), "Fp_blok_yapiskan", yap, L)
+    mavi = duz_mat("Fp_blok_cizgi", '#B9C47E', 0.85)
+    yy = y0 + 62.0
+    while yy < y1 - 14.0:
+        pts = _ccw([K.p(x, y) for x, y in ((x0 + 14, yy), (x1 - 14, yy), (x1 - 14, yy + 1.4), (x0 + 14, yy + 1.4))])
+        prizma(pts, z, z + mm(0.02), "Fp_blok_cizgi", mavi, L)
+        yy += 30.0
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -1224,6 +1416,14 @@ ESYA_TANIM = (
     ("anahtarlik", 300, 120, lambda K, L: esya_anahtarlik(K, L), (3, 5, 1)),
     ("plastik_levha", 560, 150, lambda K, L: esya_plastik(K, L), (4, 6, 1)),
     ("bez_afis", 1280, 230, lambda K, L: esya_bez_afis(K, L), (5, 8, 2)),
+    # u297: rozet panosunun masasi
+    ("termal_fis", 460, 1000, lambda K, L: esya_fis(K, L), (6, 9, 2)),
+    ("para_tabagi", 520, 150, lambda K, L: esya_para_tabagi(K, L), (4, 6, 1)),
+    ("silgi_mavi", 600, 150, lambda K, L: esya_silgi(K, L, '#2F5DA8', "mavi"), (4, 6, 1)),
+    ("silgi_kirmizi", 600, 150, lambda K, L: esya_silgi(K, L, '#B8352E', "kirmizi"), (4, 6, 1)),
+    ("anahtar_etiket", 660, 170, lambda K, L: esya_anahtar_etiket(K, L), (4, 6, 1)),
+    ("atasli_kart", 320, 130, lambda K, L: esya_atasli_kart(K, L), (3, 5, 1)),
+    ("not_blogu", 680, 210, lambda K, L: esya_not_blogu(K, L), (5, 7, 2)),
 )
 
 

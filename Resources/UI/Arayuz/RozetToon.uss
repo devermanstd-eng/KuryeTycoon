@@ -270,3 +270,91 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .pano-alt { bottom: 30px; height: 64px; }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled { opacity: 0.75; }
+
+/* ==== u297: masadaki eşyalar (Erman: "sahneyle birebir uyumlu"; kurulum_form.py > esya_fis, esya_para_tabagi, esya_silgi,
+   esya_anahtar_etiket, esya_atasli_kart, esya_not_blogu → ArayuzToon/). Başlık: sarı yapışkan not bloğu; puan: deri para
+   tabağı (jeton içinde); "Nasıl çalışır?" ve sayılar: uzun termal fiş; Geri: ataşlı fiş kartı; "Puanları geri al": silgi
+   (mavi karton kılıf, onayda kırmızı); "Şirketi kurmaya geç": araba anahtarlı sarı etiket. Yukarıdaki u276'yı ezer. */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-kutu {
+    background-image: resource("UI/ArayuzToon/not_blogu");
+    -unity-slice-left: 60;
+    -unity-slice-top: 50;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.42px;
+    padding: 22px 44px 20px 30px;
+    rotate: -1deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik { color: rgb(52, 40, 22); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-alt { color: rgb(96, 78, 40); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap {
+    background-image: resource("UI/ArayuzToon/para_tabagi");
+    -unity-slice-left: 70;
+    -unity-slice-top: 50;
+    -unity-slice-right: 70;
+    -unity-slice-bottom: 50;
+    -unity-slice-scale: 0.42px;
+    height: 63px;
+    padding: 8px 30px 8px 22px;
+    rotate: 0deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-yazi { color: rgb(252, 238, 204); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-alt { color: rgb(226, 204, 164); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi {
+    background-image: resource("UI/ArayuzToon/termal_fis");
+    -unity-slice-left: 40;
+    -unity-slice-top: 60;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.45px;
+    padding: 34px 34px 34px 30px;
+    rotate: 0.6deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .yazi { color: rgb(58, 56, 60); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-bilgi-baslik { color: rgb(30, 28, 32); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-ad { color: rgb(84, 82, 88); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-deger { color: rgb(30, 28, 32); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .masa-ayrac { height: 1px; background-color: rgba(60, 58, 64, 0.45); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri {
+    background-image: resource("UI/ArayuzToon/atasli_kart");
+    -unity-slice-left: 90;
+    -unity-slice-top: 30;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 30;
+    -unity-slice-scale: 0.42px;
+    padding: 2px 18px 4px 42px;
+    min-height: 50px;
+    color: rgb(40, 34, 52);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi:hover {
+    background-image: resource("UI/ArayuzToon/silgi_mavi");
+    -unity-slice-left: 110;
+    -unity-slice-top: 40;
+    -unity-slice-right: 110;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.56px;
+    padding: 14px 70px 16px 70px;
+    height: 90px;
+    min-height: 90px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi.tehlike:hover { background-image: resource("UI/ArayuzToon/silgi_kirmizi"); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi .masa-dg-yazi { color: rgb(255, 255, 255); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi .masa-dg-alt { color: rgb(222, 230, 248); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-silgi:hover { translate: -3px 0; rotate: -2deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar:hover {
+    background-image: resource("UI/ArayuzToon/anahtar_etiket");
+    -unity-slice-left: 270;
+    -unity-slice-top: 40;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.42px;
+    padding: 4px 24px 6px 124px;
+    height: 71px;
+    min-height: 71px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar .masa-dg-yazi { color: rgb(40, 34, 52); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar .masa-dg-alt { color: rgb(90, 64, 30); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-alt { height: 92px; bottom: 22px; }
