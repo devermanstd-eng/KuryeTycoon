@@ -54,6 +54,7 @@ PANO_R = 26.0
 KAGIT = (60.0, 120.0, 964.0, 950.0)
 KOSE = 66.0
 DAMGA = (884.0, 192.0)
+DAMGA_BASILI = False             # u273: kagittaki kirmizi resmi damga cizilmez
 KLIPS_W, KLIPS_H = 320.0, 200.0
 DAMGA_X = 4.0                       # lastik damga dunyada (ayri kamera)
 DAMGA_PX = 360.0
@@ -591,8 +592,10 @@ def murekkep_dizisi(W, H, np):
     g2 = rng.normal(0, 1, (H, W)).astype(np.float32)
     kopuk = np.clip((0.6 * g + 0.4 * g2 + 0.9) * 1.5, 0, 1)
     agirlik = np.clip(0.75 + 0.25 * np.cos(ang - 0.8), 0, 1)       # damga bir yana daha bastirilmis
-    koy(dm * kopuk, kirmizi, 0.82 * 1.0)
-    out[..., 3] *= np.where(dm > 0, agirlik, 1.0)
+    # u273: basili damga kaldirildi (Erman begenmedi; arayuzun "ONAYLANDI" izi var). Isterse: DAMGA_BASILI = True
+    if DAMGA_BASILI:
+        koy(dm * kopuk, kirmizi, 0.82 * 1.0)
+        out[..., 3] *= np.where(dm > 0, agirlik, 1.0)
     return out
 
 
