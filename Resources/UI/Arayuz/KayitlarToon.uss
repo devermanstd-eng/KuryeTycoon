@@ -324,3 +324,43 @@
 }
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya { margin: 0; rotate: 0deg; }
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya:hover { rotate: -4deg; }
+/* u289: "← Ana menü" anahtar etiketi duvardaki anahtar askısının orta kancasına asılı: halka kancada (dönme noktası halkanın
+   merkezi), gövde aşağı sarkar; üstüne gelince halkasından hafifçe sallanır. Yer ve kaydırma UiKayitlarSahne.cs'te. */
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili {
+    transform-origin: 11px 24px;
+    rotate: 90deg;
+    min-width: 150px;
+    font-size: 13px;
+    padding: 2px 22px 6px 46px;
+    transition-property: rotate;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out-back;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili:hover { rotate: 82deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili:active { rotate: 96deg; }
+/* u288: başlık parlak lacivert PLASTİK levha (beyaz oyma yazı), açıklama dalgalı kanvas BEZ AFİŞ (kuşgözleri, ip);
+   ArayuzToon/plastik_levha.png, bez_afis.png (kurulum_form.py, 3B + toon). */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-baslik {
+    background-image: resource("UI/ArayuzToon/plastik_levha");
+    -unity-slice-left: 70;
+    -unity-slice-top: 40;
+    -unity-slice-right: 70;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    color: rgb(248, 246, 240);
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+    letter-spacing: 1px;
+    padding: 12px 50px 16px 50px;
+    rotate: 0deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-aciklama {
+    background-image: resource("UI/ArayuzToon/bez_afis");
+    -unity-slice-left: 90;
+    -unity-slice-top: 50;
+    -unity-slice-right: 90;
+    -unity-slice-bottom: 50;
+    -unity-slice-scale: 0.5px;
+    color: rgb(60, 46, 34);
+    font-size: 14px;
+    padding: 30px 60px 26px 60px;
+}

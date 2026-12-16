@@ -29,6 +29,9 @@ u276 arayuz esyalari (Resources/UI/ArayuzToon/; rozet panosu ve odul duvarinin t
   etiketlik.png     560 x 120, 9 dilimli (60/36/60/36) (u284): pirinc dosya dolabi etiketligi, icinde krem kart (aciklama).
   anahtarlik.png    300 x 120, 9 dilimli (sol 100, ust 36, sag 30, alt 36) (u284): mavi plastik anahtar etiketi ve celik
                     halka (kayitlarin "Ana menu" dugmesi; sahnedeki anahtar askisiyla ayni).
+  plastik_levha.png 560 x 150, 9 dilimli (70/40/70/40) (u288): parlak lacivert plastik ofis levhasi (kayitlarin basligi).
+  bez_afis.png      640 x 170, 9 dilimli (90/50/90/50) (u288): dalgali kanvas bez afis, dikisli kenar, kusgozleri ve ip
+                    (kayitlarin aciklamasi).
   Yalniz bunlar: KURYE_FORM_SADECE=esya (menu: "Arayuz esyalarini uret (toon)").
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
 kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
@@ -1000,6 +1003,113 @@ def esya_anahtarlik(K, L):
     boru_yol(yol, 2.6 * K.m, celik, "Fp_anahtarlik_halka", L, segs=10)
 
 
+def esya_plastik(K, L):
+    """u288: plastik tabela (ofis kapisi levhasi gibi): parlak koyu lacivert plastik, yuvarlak koseler, kenarda kabarik dudak,
+    iki ucta beyaz vida kapagi. Yazi arayuzde beyaz (oyma gibi)."""
+    col = hx('#23366E')
+    m, nt, b = _mat("Fp_plastik", col, 0.16, kaplama=0.7)
+    try:
+        g = _gurultu(nt, _koord(nt), 80.0, 2.0, 0.5)
+        _bag(nt, _karistir(nt, _aralik(nt, g, 0.4, 0.6, 0.0, 1.0), tuple(c * 0.92 for c in col), col), b.inputs["Base Color"])
+    except Exception as e:
+        log("plastik dokusu kurulamadi:", e)
+    dudak = _mat("Fp_plastik_dudak", hx('#2E4686'), 0.14, kaplama=0.7)[0]
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(16.0, 18.0, 544.0, 128.0, 18.0, 8)])
+    prizma(pts, 0.0, mm(3.0), "Fp_plastik", m, L, pah=mm(1.2), pah_seg=4)
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(26.0, 28.0, 534.0, 118.0, 12.0, 8)])
+    ic = _ccw([K.p(x, y) for x, y in yuvarlak_kose(32.0, 34.0, 528.0, 112.0, 9.0, 8)])
+    # kabarik dudak: dis ve ic cizgi arasi ince serit (dort kenar ayri)
+    for (x0, y0, x1, y1) in ((26.0, 28.0, 534.0, 34.0), (26.0, 112.0, 534.0, 118.0), (26.0, 34.0, 32.0, 112.0), (528.0, 34.0, 534.0, 112.0)):
+        q = _ccw([K.p(x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+        prizma(q, mm(3.0), mm(3.5), "Fp_plastik_dudak", dudak, L, pah=mm(0.2), pah_seg=2)
+    _ = (pts, ic)
+    kapak = duz_mat("Fp_plastik_kapak", '#ECE8E0', 0.3, kaplama=0.4)
+    for px in (50.0, 510.0):
+        vx, vy = K.p(px, 73.0)
+        kubbe(vx, vy, mm(3.0), 9.0 * K.m, 9.0 * K.m, mm(1.4), kapak, "Fp_plastik_kapak", L)
+
+
+def kumas_mat(ad, renk):
+    """Kanvas bez: iki yonlu dokuma (uzatilmis gurultuler), hafif leke, mat."""
+    col = hx(renk)
+    m, nt, b = _mat(ad, col, 0.92)
+    _set(b, ("Sheen Weight", "Sheen"), 0.3)
+    try:
+        a1 = _gurultu(nt, _koord(nt, (1.0, 40.0, 1.0)), 120.0, 1.0, 0.5)
+        a2 = _gurultu(nt, _koord(nt, (40.0, 1.0, 1.0)), 120.0, 1.0, 0.5)
+        dok = _islem(nt, 'MULTIPLY', _islem(nt, 'ADD', a1, a2), 0.5)
+        leke = _gurultu(nt, _koord(nt), 8.0, 3.0, 0.6)
+        r = _karistir(nt, _aralik(nt, dok, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.9 for c in col), col)
+        r = _karistir(nt, _aralik(nt, leke, 0.55, 0.75, 0.0, 0.3), r, tuple(c * 0.8 for c in col))
+        _bag(nt, r, b.inputs["Base Color"])
+        _kabartma(nt, b, dok, 0.25, mm(0.08))
+    except Exception as e:
+        log("kumas dokusu kurulamadi:", e)
+    return m
+
+
+def esya_bez_afis(K, L):
+    """u288: bez afis: kanvas, hafif dalgali (dikey kivrimlar), kenarlari dikisli kalin bant (koyu), dort kosede pirinc kuşgözu,
+    ust koselerden yukari giden ip."""
+    kanvas = kumas_mat("Fp_kanvas", '#E6DAB8')
+    kenar = kumas_mat("Fp_kanvas_kenar", '#B9A47A')
+    x0, y0, x1, y1 = 30.0, 34.0, 610.0, 142.0
+    nu, nv = 96, 14
+    bm = bmesh.new()
+    vs = []
+    for j in range(nv + 1):
+        sat = []
+        for i in range(nu + 1):
+            u, v = i / float(nu), j / float(nv)
+            px, py = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v
+            # dikey kivrimlar (ortada derin, uclarda az) + asagi dogru hafif sarkma
+            kiv = 0.5 + 0.5 * math.sin(px * 2.0 * math.pi / 120.0 + 0.6)
+            orta = math.sin(u * math.pi) ** 0.6
+            # kenar bantlarinin altinda kivrim sonsun (yoksa kumas bandin icinden tasar, bant kesik kesik gorunur)
+            kenar_payi = max(0.0, min(1.0, (py - y0) / 20.0, (y1 - py) / 20.0))
+            z = mm(0.3) + mm(2.2) * kiv * orta * (0.55 + 0.45 * v) * kenar_payi
+            x, y = K.p(px, py + 3.0 * math.sin(u * math.pi) * v)
+            sat.append(bm.verts.new((x, y, z)))
+        vs.append(sat)
+    for j in range(nv):
+        for i in range(nu):
+            bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        f.smooth = True
+    ob = _nesne(bm, "Fp_kanvas", kanvas, L)
+    # yukari baksin
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new()
+        bm2.from_mesh(me)
+        bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:])
+        bm2.to_mesh(me)
+        bm2.free()
+    try:
+        me.shade_smooth()
+    except Exception:
+        pass
+    # dikisli kenar bantlari (ust ve alt; yanlar ince)
+    for (a0, b0, a1, b1) in ((x0, y0 - 1, x1, y0 + 9), (x0, y1 - 9, x1, y1 + 4), (x0 - 1, y0, x0 + 7, y1), (x1 - 7, y0, x1 + 1, y1)):
+        q = _ccw([K.p(x, y) for x, y in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))])
+        prizma(q, mm(0.2), mm(1.45), "Fp_kanvas_kenar", kenar, L, pah=mm(0.3), pah_seg=2)
+    piri = duz_mat("Fp_kusgozu", '#C9A24A', 0.3, metalik=0.7)
+    delik = duz_mat("Fp_kusgozu_delik", '#2A2430', 0.9)
+    for (px, py) in ((x0 + 14, y0 + 12), (x1 - 14, y0 + 12), (x0 + 14, y1 - 12), (x1 - 14, y1 - 12)):
+        wx, wy = K.p(px, py)
+        silindir_z(wx, wy, mm(1.45), mm(2.1), 9.0 * K.m, piri, "Fp_kusgozu", L, pah=mm(0.3))
+        silindir_z(wx, wy, mm(2.1), mm(2.15), 5.0 * K.m, delik, "Fp_kusgozu_delik", L, pah=0.0)
+    ip = duz_mat("Fp_afis_ip", '#D8CCAE', 0.9, gurultu=0.2)
+    for (px, py, yon) in ((x0 + 14, y0 + 12, -1.0), (x1 - 14, y0 + 12, 1.0)):
+        yol = []
+        for i in range(12):
+            t = i / 11.0
+            x, y = K.p(px + yon * t * 26.0, py - t * 30.0 + 6.0 * math.sin(t * math.pi))
+            yol.append((x, y, mm(2.0) + mm(1.5) * math.sin(t * math.pi)))
+        boru_yol(yol, 2.4 * K.m, ip, "Fp_afis_ip", L, segs=8)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -1012,6 +1122,8 @@ ESYA_TANIM = (
     ("tahta_levha", 560, 150, lambda K, L: esya_levha(K, L), (5, 7, 2)),
     ("etiketlik", 560, 120, lambda K, L: esya_etiketlik(K, L), (3, 5, 1)),
     ("anahtarlik", 300, 120, lambda K, L: esya_anahtarlik(K, L), (3, 5, 1)),
+    ("plastik_levha", 560, 150, lambda K, L: esya_plastik(K, L), (4, 6, 1)),
+    ("bez_afis", 640, 170, lambda K, L: esya_bez_afis(K, L), (5, 8, 2)),
 )
 
 

@@ -342,7 +342,9 @@ namespace KuryeTycoon
         // (tuvalin içinde, sahne.png'ye göre 0-1): "← Ana menü" duvardaki anahtar askısının üstünde; u287: başlık sol üstte pencere
         // pervazının önünde, açıklama sağ üstte (Erman'ın ekran görüntüsünde işaretlediği yerler). Tuvalle birlikte ölçeklenip kayar (KysOlcekle). Üst satırın boyu
         // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
-        static readonly Vector2 KysAnaMenuYer = new Vector2(0.104f, 0.132f);   // merkez
+        // u289: "← Ana menü" anahtar etiketi askının ORTA kancasına asılı (yerlesim.json > canli > anahtarlar[1] px, py: kanca);
+        // halkası kancada, gövdesi aşağı sarkar (KayitlarToon.uss > .kys-asili: 90° döner, üstüne gelince halkasından sallanır).
+        static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın merkezi buraya)
         static readonly Vector2 KysBaslikYer = new Vector2(0.205f, 0.036f);    // merkez (u287: Erman'ın çizdiği yer, pencere pervazı)
         static readonly Vector2 KysAciklamaYer = new Vector2(0.653f, 0.054f);  // merkez (u287: sağ üst)
 
@@ -360,6 +362,12 @@ namespace KuryeTycoon
                 e.style.translate = new Translate(Length.Percent(ortala ? -50f : 0f), Length.Percent(-50f));
             }
             Yerlestir(geri, KysAnaMenuYer, true);
+            if (geri != null)
+            {
+                // halkanın merkezi (anahtarlik.png 300x120'de 25, 57; 9-slice 0.44 ve 50 px boyla elemanda 11 px, 24 px) kancaya gelsin
+                geri.AddToClassList("kys-asili");
+                geri.style.translate = new Translate(-11f, -24f);
+            }
             Yerlestir(baslik, KysBaslikYer, true);
             Yerlestir(aciklama, KysAciklamaYer, true);
         }
