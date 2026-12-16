@@ -34,19 +34,23 @@ namespace KuryeTycoon
                 float h = rr.height, w = rr.width;
                 if (h < 2f || w < 2f) return;
                 var p = mgc.painter2D;
-                // sinyal çubukları: solda, tabanları hizalı
-                float bw = h * 0.20f, ara = h * 0.11f;
+                // pilin yeri (sağda) önce: sinyal çubukları onun hemen solunda (eski render'daki gibi: çubuklar + küçük boşluk + pil)
+                float pw0 = h * 1.75f;
+                float pilX = w - pw0 - h * 0.16f;
+                // sinyal çubukları: tabanları hizalı, pilin solunda (u299: eskiden satırın en solundaydı, pilden uzak)
+                float bw = h * 0.36f, ara = h * 0.17f;
+                float x0 = pilX - h * 0.85f - (3f * bw + 2f * ara);
                 for (int i = 0; i < 3; i++)
                 {
-                    float bh = h * (0.42f + 0.29f * i);
-                    float x = i * (bw + ara);
+                    float bh = h * (0.45f + 0.275f * i);
+                    float x = x0 + i * (bw + ara);
                     p.fillColor = i < cubuk ? RkdBeyaz : RkdSoluk;
                     YuvarlakKutu(p, x, h - bh, bw, bh, bw * 0.35f);
                     p.Fill();
                 }
                 // pil: sağda; gövde çerçevesi, yeşil dolgu, yıldırım, uç çıkıntısı
-                float pw = h * 1.75f, ph = h * 0.86f, cizgi = Mathf.Max(1f, h * 0.075f);
-                float px = w - pw - h * 0.16f, py = (h - ph) * 0.5f;
+                float pw = pw0, ph = h * 0.86f, cizgi = Mathf.Max(1f, h * 0.075f);
+                float px = pilX, py = (h - ph) * 0.5f;
                 p.strokeColor = new Color(1f, 1f, 1f, 0.55f);
                 p.lineWidth = cizgi;
                 YuvarlakKutu(p, px, py, pw, ph, ph * 0.28f);

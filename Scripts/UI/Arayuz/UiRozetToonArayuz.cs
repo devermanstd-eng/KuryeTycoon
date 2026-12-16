@@ -12,6 +12,30 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
+        /// <summary>u299: rozet / geliştirme odağındaki açıklama kartı termal fiş (RozetToon.uss u299). Kodun yazdığı satır içi
+        /// renkler (vurgu düğmesinin oyun mavisi, açık yeşil "✓ Alındı", açık kırmızı "… puan daha gerekli") kâğıtta okunmuyordu:
+        /// düğmede temizlenir (USS'teki sarı etiket görünür), yazılarda kâğıda uygun koyu tonlar.</summary>
+        void RkToonOdakArayuz(VisualElement panel)
+        {
+            if (panel == null || Resources.Load<Texture2D>("UI/ArayuzToon/termal_fis") == null) return;
+            panel.AddToClassList("rp-fis");
+            panel.Query<Button>(className: "vurgu").ForEach(b =>
+            {
+                void Temizle()
+                {
+                    b.style.backgroundColor = StyleKeyword.Null;
+                    b.style.color = StyleKeyword.Null;
+                    foreach (var c in b.Children()) if (c is Label l) l.style.color = StyleKeyword.Null;
+                }
+                Temizle();
+                b.RegisterCallback<PointerEnterEvent>(_ => Temizle());
+                b.RegisterCallback<PointerLeaveEvent>(_ => Temizle());
+            });
+            panel.Query<Label>(className: "rk-odak-eksik").ForEach(l => l.style.color = new Color(0.70f, 0.16f, 0.12f));
+            panel.Query<Label>(className: "rk-odak-durum").ForEach(l => l.style.color = new Color(0.14f, 0.46f, 0.18f));
+            panel.Query(className: "rk-odak-yildiz").ForEach(e => e.style.unityBackgroundImageTintColor = new Color(0.86f, 0.62f, 0.12f));
+        }
+
         void RkToonArayuz(VisualElement hap, VisualElement alt)
         {
             if (Resources.Load<Texture2D>("UI/ArayuzToon/etiket_kraft") == null) return;

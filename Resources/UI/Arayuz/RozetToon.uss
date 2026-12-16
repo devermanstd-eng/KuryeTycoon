@@ -371,3 +371,54 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg,
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled { border-width: 0; border-bottom-width: 0; }
+
+/* ==== u299: kutunun fiyat ve çekmece levhaları, seviye noktaları ve odak kartı da masanın eşyalarıyla aynı dilde.
+   Fiyat: render'daki pirinç levhanın üstüne lacivert hap yerine levhaya kazınmış koyu yazı (yıldız altın). Seviye noktaları
+   pirinç çivi (dolu: parlak altın). Odak (rozete / geliştirmeye tıklayınca): lacivert kutu yerine uzun termal fiş
+   (termal_fis.png; "Nasıl çalışır?" fişiyle aynı), "Al" sarı kargo etiketi, "Kapat" kraft etiket (UiRozetToonArayuz.cs >
+   RkToonOdakArayuz satır içi renkleri temizler). */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-levha-cekmece .rk-levha-yazi {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-levha-cekmece .rk-levha-yazi {
+    color: rgb(38, 22, 6);
+    -unity-font-style: bold;
+    text-shadow: 0 1px 0 rgba(255, 238, 180, 0.6);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket.tamam .rk-etiket-yazi { color: rgb(18, 76, 22); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(60, 38, 16); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-pip,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-pip {
+    border-width: 1.5px;
+    border-color: rgb(150, 104, 40);
+    background-color: rgb(96, 62, 26);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-kutu .rk-pip.dolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rk-pip.dolu { background-color: rgb(246, 204, 92); border-color: rgb(150, 96, 26); }
+
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-panel.rp-fis {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/termal_fis");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 60;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.45px;
+    border-width: 0;
+    border-radius: 0;
+    padding: 36px 34px 34px 32px;
+    rotate: 0.8deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-tur { color: rgb(150, 92, 26); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-ad { color: rgb(30, 28, 32); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-alt { color: rgb(90, 86, 92); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-cizgi { height: 1px; background-color: rgba(60, 58, 64, 0.45); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-etki { color: rgb(44, 42, 48); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-bedel-yazi { color: rgb(150, 92, 26); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-elinde { color: rgb(90, 86, 92); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg { min-height: 54px; height: 54px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg .masa-dg-yazi { color: rgb(40, 34, 52); }

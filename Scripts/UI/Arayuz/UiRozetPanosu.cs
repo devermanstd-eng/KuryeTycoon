@@ -2030,6 +2030,7 @@ namespace KuryeTycoon
             }
             MasaDugme(dugmeler, Dil.L("Kapat (Esc)"), null, RkOdakKapat, "rk-odak-kapat");
             RkToonYaziUygula(rkOdakPanel, false);   // toon: kart her dolduğunda el yazısı
+            if (rkToonKurulu) RkToonOdakArayuz(rkOdakPanel);   // u299: termal fiş kart, etiket düğmeler (UiRozetToonArayuz.cs)
         }
 
         /// <summary>Odaktaki "Al" / "Yükselt": eski tıkla-al mantığı (Tecrube.RozetAl / PerkAl). İmza değişir, pano yeniden
