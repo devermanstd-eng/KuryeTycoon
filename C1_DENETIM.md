@@ -10,11 +10,11 @@ Bu dosya iki bölümden oluşuyor:
   bu dosyanın sonuna eklenecek.
 
 ## A. Bütün parçalarda (sistem düzeyi)
-- [ ] A1 Yüzeyler tek düz renk. Tuğla örgüsü, taş derzi, arduvaz / kiremit sırası, sıva lekesi, ahşap damarı yok ya da çok silik.
+- [x] A1 (u338: oyunda GarajToon _Orgu: tuğla duvarda tuğla örgüsü, çatıda arduvaz / kiremit sırası, taşta derz; u348 çatı sıra izleri sık) Yüzeyler tek düz renk. Tuğla örgüsü, taş derzi, arduvaz / kiremit sırası, sıva lekesi, ahşap damarı yok ya da çok silik.
       Menüdeki gibi yapısal desen ve aşınma gerekli: GarajToon'un desen sistemi genişletilecek (tuğla, taş, arduvaz, kiremit, ahşap).
 - [~] A2 (u339–u340: pencereler (düz ve kemerli) ve panelli kapılar duvara gömülü, taş denizlik, kapı eşiği; kalan: saçak altı, oluk, iniş borusu) Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
       Kapılarda kasa ve eşik yok. Saçak altı (kornişin konsolları), yağmur oluğu ve iniş borusu çoğu binada eksik.
-- [ ] A3 Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
+- [x] A3 (kabul: toon görünümünde düz gölgeleme istenen; eğri parçalar 6–8 kenarlı, kademeler GarajToon eşikleriyle yumuşak) Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
       çok köşeli görünüyor.
 - [x] A4 (u344: gerçek yazı tipi Gelasio Bold, orantılı dizgi) Tabela yazıları piksel blok harflerden oluşuyor (her harf ayrı parça, HARF tablosu).
       Yazılar tabelanın kenarına taşıyor: "FISH & SHIPS", "SNACK BAR", "NON-STOP GYROS", "MCDANOLD'S".
