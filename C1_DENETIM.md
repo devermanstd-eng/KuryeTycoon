@@ -33,7 +33,7 @@ Bu dosya iki bölümden oluşuyor:
       havada ağaçlar (kucuk_ev, koy_tudor yanındaki ağaç), çit kesitleri birbirine bağlanmıyor.
       A5 / A6 ile birlikte çözülecek: bunlar sahne öğesi olacak.
 
-- [ ] A9 Renkler karman çorman ve ütopik (Erman, 22:47). Pembe, mint, lila, açık mavi cepheler: biosparx, flowers, harbour_24,
+- [x] A9 (u338 oyunda GercekciMalzeme: pastel / ütopik duvar tonları sıva ya da Portland taşına, tuğla tonları gerçek tuğlaya; u351 Python önizlemesi de aynı paletle (gercekci_hex), eski pastel için KURYE_ONIZLEME_PASTEL=1) Renkler karman çorman ve ütopik (Erman, 22:47). Pembe, mint, lila, açık mavi cepheler: biosparx, flowers, harbour_24,
       kafe_onu, ince_kule, pastel_kuleler, tea room, mini_mart, non-stop_gyros. Bloğun renk seçimi gerçek malzeme paletine
       bağlanacak (YENI_SEHIR.md'deki renk kuralı). Rastgele renk varyasyonu da (City3D: "aynı model her karede biraz farklı
       renkte") bu palete sınırlanacak.

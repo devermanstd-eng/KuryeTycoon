@@ -11700,9 +11700,58 @@ def _kirp(im, boy, arka=ARKA):
     return kare.resize((boy, boy), Image.LANCZOS)
 
 
+# u351: önizleme oyundaki gerçekçi paletle (GercekciMalzeme.cs: Renk). Pembe / mint / lila cepheler önizlemede de sıva ya da taş
+# görünür; eski pastel önizleme için KURYE_ONIZLEME_PASTEL=1.
+ONIZLEME_GERCEKCI = os.environ.get("KURYE_ONIZLEME_PASTEL", "") != "1"
+_GM = {"TuglaSari": ("#B8986A", "#AE8E62", "#C2A476"), "TuglaKirmizi": ("#9A5440", "#8E4C3A", "#A65E48"),
+       "Siva": ("#E9E4D8", "#E6DCC6", "#DDD6C8", "#EFEBE2"), "Tas": ("#D6CFC0", "#CFC6B4", "#DCD5C6"),
+       "Arduvaz": ("#4A4F58", "#535860", "#454A52"), "Kiremit": ("#8E4A35", "#9A5540", "#7F4330"),
+       "Vurgu": ("#1F2A44", "#1F3A2E", "#1B1C1E", "#4A1C22", "#2E3B33")}
+
+
+def gercekci_hex(ad, hexv):
+    """GercekciMalzeme.Renk'in Python karşılığı (yalnız önizleme; seçim karması C#'takiyle aynı)."""
+    if not ad.startswith("Pastel_"):
+        return hexv
+    e = ad[7:].split("_")[0]
+    if e.startswith("Cam"):
+        e = "Cam"
+    h6 = hexv.lstrip("#")
+    r, g_, b = (int(h6[i:i + 2], 16) for i in (0, 2, 4))
+    import colorsys
+    hh, ss, vv = colorsys.rgb_to_hsv(r / 255.0, g_ / 255.0, b / 255.0)
+    hd = hh * 360.0
+    k = ((r * 73856093) ^ (g_ * 19349663) ^ (b * 83492791)) & 0x7fffffff
+
+    def sec(p):
+        return _GM[p][k % len(_GM[p])]
+    if e in ("Duvar", "Tugla"):
+        if ss > 0.22 and vv < 0.85 and (hd < 22 or hd > 340):
+            return sec("TuglaKirmizi")
+        if ss > 0.22 and vv < 0.85 and 22 <= hd < 55:
+            return sec("TuglaSari")
+        if vv > 0.8 and ss < 0.25:
+            return sec("Siva")
+        return sec("Siva") if k % 2 == 0 else sec("Tas")
+    if e == "Siva":
+        return sec("Siva")
+    if e in ("Tas", "Silme"):
+        return sec("Tas")
+    if e == "Cati":
+        return sec("Kiremit") if (hd < 40 or hd > 340) and ss > 0.3 else sec("Arduvaz")
+    if e == "Kursun":
+        return "#7C8286"
+    if e in ("Vurgu", "Kepenk", "Panel"):
+        return sec("Vurgu")
+    if e in ("Cam", "Vitrin"):
+        return "#2B3440"
+    return hexv
+
+
 def _ciz(g, boy, az=32, el=27, cizgiler=None):
     from bolge_onizleme import render
-    im = render(g, HEX, size=int(boy * 1.5), az=az, el=el, arka=ARKA, kenar=0.12, pastel=True,
+    renkler = {ad: gercekci_hex(ad, hx) for ad, hx in HEX.items()} if ONIZLEME_GERCEKCI else HEX
+    im = render(g, renkler, size=int(boy * 1.5), az=az, el=el, arka=ARKA, kenar=0.12, pastel=True,
                 cizgiler=cizgiler if cizgiler is not None else getattr(g, "cizgiler", None) or kenarlar(g))
     return _kirp(im, boy)
 
