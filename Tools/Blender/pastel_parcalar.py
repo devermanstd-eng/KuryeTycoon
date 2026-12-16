@@ -4072,6 +4072,13 @@ def kose_dis(g):
         i += 1
 
 
+@parca("kose", "İniş borusu (u343: Londra üsluplarında dış köşede, köşe parçasına ek; kat kat üst üste biner)")
+def inis_borusu(g):
+    x, y = -A + 0.42, -A - 0.07
+    kutu(g, x - 0.05, x + 0.05, y - 0.05, y + 0.05, 0.0, KAT, DEMIR_S)
+    kutu(g, x - 0.08, x + 0.08, y - 0.07, -A, 2.4, 2.46, DEMIR_S, atla=())        # duvar kelepçesi
+
+
 @parca("kose", "Dış köşe: köşe taşları + dökme demir iniş borusu")
 def kose_boru(g):
     PARCA["kose_dis"](g)
@@ -9915,6 +9922,9 @@ def yerlesim(t):
                     continue
                 if U:
                     kose = U["koseZemin"] if k == 0 else U["kose"]
+                    # u343: Londra üsluplarında da yağmur iniş borusu (dış köşelerin bir kısmında; sütun boyunca aynı)
+                    if not U["ad"].startswith("modern") and karma(x, y, i, tohum + 73) % 3 == 0:
+                        koy("inis_borusu", x, y, z, i, r)
                 else:
                     kose = "kose_tas" if tarz in (TAS, KAIDE) else "kose_ahsap" if (tarz == FACHWERK and k > 0) else "kose_dis"
                     if kose == "kose_dis" and karma(x, y, i, tohum + 71) % 4 == 0:
@@ -10426,7 +10436,7 @@ def ornekler():
     o.append(_o("tas_kule", "konut", _yigin(1, 2, 5, GOTIK, 12, 6) + _blok(2, 3, 2, 3, 2, GOTIK, 12, 6, CT_BESIK), _th(1, 0, 13)))
     o.append(_o("kose_apartmani", "dukkan", _blok(0, 3, 1, 2, 3, GEORGIAN, 10, 6, P) + _blok(0, 1, 3, 4, 3, GEORGIAN, 10, 6, P), _th(4, 1, 17), 6, "CORNER CAFE", bolge="karma"))
     # dar, yüksek kırmızı tuğla "mansion block", iki yanında tek katlı büfe kanatları
-    o.append(_o("ince_kule", "dukkan", _blok(2, 2, 1, 2, 5, VICTORIAN, 12, 6, CT_BASAMAK) + _yigin(3, 1, 1, VICTORIAN, 12, 6, 0, CT_TERAS) + _yigin(1, 1, 1, VICTORIAN, 12, 6, 0, CT_TERAS),
+    o.append(_o("ince_kule", "dukkan", _blok(2, 2, 1, 2, 3, VICTORIAN, 12, 6, CT_BESIK) + _yigin(3, 1, 1, VICTORIAN, 12, 6, 0, CT_TERAS) + _yigin(1, 1, 1, VICTORIAN, 12, 6, 0, CT_TERAS),
                 _th(3, 1, 19), 8, "KIOSK", bolge="kule"))
     # ---- dükkân ve restoranlar (altta Victoria tarzı dükkân cephesi, üstte Londra evi)
     o.append(_o("burger_queen", "burger", _blok(1, 3, 1, 2, 3, GEORGIAN, 10, 6, P), _th(3, 1, 21), 0))
@@ -10445,7 +10455,7 @@ def ornekler():
     o.append(_o("bakery", "firin", _blok(1, 2, 1, 2, 2, APARTMAN, 5, 6, P), _th(2, 0, 33), 9))
     o.append(_o("butcher", "kasap", _blok(2, 3, 1, 2, 2, VICTORIAN, 12, 6, CT_BESIK), _th(2, 1, 34), 0))
     o.append(_o("flowers", "cicekci", _blok(1, 2, 1, 2, 2, APARTMAN, 1, 6, P), _th(2, 0, 35), 6))
-    o.append(_o("books", "kitapci", _blok(1, 2, 1, 2, 3, VICTORIAN, 13, 6, CT_BASAMAK), _th(2, 1, 36), 8))
+    o.append(_o("books", "kitapci", _blok(1, 2, 1, 2, 3, VICTORIAN, 13, 6, CT_BESIK), _th(2, 1, 36), 8))
     o.append(_o("pharmacy", "eczane", _blok(1, 3, 1, 2, 2, GEORGIAN, 11, 6, P), _th(3, 1, 37)))
     o.append(_o("corner_store_247", "bakkal24", _blok(1, 3, 1, 2, 2, VICTORIAN, 10, 6, CT_KIRMA), _th(3, 1, 38), 6))
     o.append(_o("mini_mart", "minimart", _blok(1, 2, 1, 2, 2, APARTMAN, 4, 6, P), _th(2, 0, 39), 3))

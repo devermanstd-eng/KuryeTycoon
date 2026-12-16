@@ -779,7 +779,13 @@ namespace KuryeTycoon
                     {
                         if (sade) continue;
                         string kose;
-                        if (U != null) kose = k == 0 ? U.koseZemin : U.kose;
+                        if (U != null)
+                        {
+                            kose = k == 0 ? U.koseZemin : U.kose;
+                            // u343: Londra üsluplarında da yağmur iniş borusu (pastel_parcalar.py ile aynı kural)
+                            if ((U.ad == null || !U.ad.StartsWith("modern")) && Karma(x, y, i, tohum + 73) % 3 == 0 && parca.ContainsKey("inis_borusu"))
+                                s.Koy("inis_borusu", x, y, z, i, r);
+                        }
                         else
                         {
                             kose = tarz == Tas || tarz == Kaide ? "kose_tas" : (tarz == Fachwerk && k > 0) ? "kose_ahsap" : "kose_dis";

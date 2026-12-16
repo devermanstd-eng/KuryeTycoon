@@ -41,12 +41,12 @@ Bu dosya iki bölümden oluşuyor:
       bahçe duvarı, bank, saksı, çiçek kutusu dışındaki süsler, fıçı, kasa ve bahçe eşyası. A5, A6 ve A8'in genişletilmişi.
 
 ## B. Çatılar ve bacalar (mantık)
-- [ ] B1 Parapetin üstünde, binanın köşelerinde bağımsız yükselen "duvar bacalar" (biosparx, bakery, flowers, harbour_24,
+- [x] B1 (u343 incelendi: bacalar ortak duvar hizasında ve mahya çizgisinde; Londra sıra evlerinde gerçek düzen. Önizlemedeki 'havada' görünüm parapetin önünden bakmaktan) Parapetin üstünde, binanın köşelerinde bağımsız yükselen "duvar bacalar" (biosparx, bakery, flowers, harbour_24,
       pharmacy, pizza_hat, post_office, sushi_samurai, georgian binalar). Gerçekte baca yığını yan duvarın (ortak duvar) içinden
       çıkar ve çatıyla birleşir. Kuralı gerçekçi yerleşime çekmek gerek.
-- [ ] B2 Parapet arkasındaki kırma çatı parapetten içeride kalıyor; aradaki düz gri alan "çatı yok" gibi görünüyor.
+- [x] B2 (u343 incelendi: mansardın üstü kurşun kaplı düz teras; Londra mansartlarında gerçek. Renk kurşun grisi (GercekciMalzeme)) Parapet arkasındaki kırma çatı parapetten içeride kalıyor; aradaki düz gri alan "çatı yok" gibi görünüyor.
       Parapet oluğu (gutter) ve çatı eteği eksik.
-- [ ] B3 "books" ve "ince_kule": çatı sırtının iki ucunda çatıdan bağımsız, boşlukta yükselen kalkan duvarlar
+- [x] B3 (u343: books ve ince_kule Hollanda basamaklı alınlık yerine gerçek beşik çatı + tuğla kalkan; ince_kule 5 → 3 kat) "books" ve "ince_kule": çatı sırtının iki ucunda çatıdan bağımsız, boşlukta yükselen kalkan duvarlar
       (Erman'ın gördüğü hata). Kalkan duvarı çatı eğimine uymalı.
 - [ ] B4 Kırma çatıların mahyası ve dönüşleri (hip / ridge) kapak taşı olmadan, sıra izleri çok seyrek. Kiremit / arduvaz sırası (A1).
 - [ ] B5 Çatı pencereleri (dormer) çatıya oturmuyor, kutu gibi duruyor. Örnekler: kebab_king, opera, georgian binalar.
