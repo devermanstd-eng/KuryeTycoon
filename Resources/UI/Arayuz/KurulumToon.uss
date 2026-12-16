@@ -514,3 +514,60 @@
 .kurulum-zemin.ks-kok.toon .ks-kaydir-ok.ust { top: 74px; }
 .ks-kaydir-solma.alt { bottom: 40px; }
 .kurulum-zemin.ks-kok.toon .ks-kaydir-ok.alt { bottom: 30px; }
+
+/* u275: Kurulum'un pencereleri (Geliştirici: otomatik test, Nasıl oynanır?) aynı form panosu: başlık kâğıdın üstüne basılı,
+   içerik kâğıttaki çerçevenin içinde; seçimler fosforlu kalem, onay kutusu basılı kare + kalem tiki, başlat düğmesi kırmızı
+   lastik damga. Seçim / onay / vurgu renkleri USS'ten (Yazici.SinifliSecim / SinifliVurgu). */
+.kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart.kurulum-pencere { padding: 60px 40px 46px 42px; width: 700px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere > .masa-bas {
+    background-color: rgba(0, 0, 0, 0);
+    min-height: 0;
+    padding: 0 0 8px 0;
+    margin-bottom: 4px;
+    border-bottom-width: 1.5px;
+    border-color: rgb(110, 124, 170);
+}
+.kurulum-zemin.ks-kok.toon .kurulum-pencere > .masa-bas > .olay-serit { display: none; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .masa-bas-yazilar { margin-left: 0; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .masa-bas-baslik { font-size: 20px; color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .masa-bas-alt { font-size: 11px; color: rgb(170, 44, 36); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere Button.dg.kurulum-kapat { height: 26px; padding: 0 12px 0 12px; font-size: 12px; border-width: 2px; border-bottom-width: 3.5px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde { margin: 6px 0 0 0; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde .unity-scroll-view__content-container { padding-right: 10px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde .unity-scroller--vertical { width: 6px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde .unity-scroller--vertical .unity-repeat-button { display: none; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(110, 124, 170, 0.15); border-width: 0; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere-govde .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgb(110, 124, 170); border-width: 0; border-radius: 3px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .yz-metin,
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .kucuk { font-size: 12px; color: rgb(70, 64, 86); white-space: normal; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .bolum { margin-top: 10px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .bolum-yazi { font-size: 10.5px; color: rgb(52, 74, 138); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .bolum-cizgi { background-color: rgba(110, 124, 170, 0.45); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .secenekler { margin-top: 2px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .secenek { height: 26px; font-size: 12px; -unity-text-align: middle-center; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .yz-cip { color: rgb(70, 64, 86); border-width: 1.5px; border-color: rgba(110, 124, 170, 0.6); border-radius: 12px; background-color: rgba(0, 0, 0, 0); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .yz-cip.secili { background-color: rgba(240, 204, 70, 0.70); border-color: rgb(34, 58, 150); color: rgb(40, 34, 52); }
+/* onay kutusu: basılı kare, işaretliyken tükenmez kalem mavisi */
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay { margin-top: 6px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay > .onay-kutu { width: 18px; height: 18px; border-radius: 3px; border-width: 1.5px; border-color: rgb(110, 124, 170); background-color: rgba(255, 248, 230, 0.25); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay:hover > .onay-kutu { border-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay > .onay-kutu.secili { background-color: rgba(240, 204, 70, 0.70); border-color: rgb(34, 58, 150); border-width: 2px; }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay > .onay-kutu > .onay-isaret { -unity-background-image-tint-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere .onay > .onay-yazi { font-size: 12.5px; color: rgb(40, 34, 52); }
+/* başlat düğmesi: kırmızı lastik damga */
+.kurulum-zemin.ks-kok.toon .kurulum-pencere Button.dg.yz-dugme.vurgu {
+    margin-top: 10px;
+    height: 34px;
+    background-color: rgb(176, 44, 36);
+    color: rgb(255, 244, 228);
+    border-width: 2.5px;
+    border-bottom-width: 5px;
+    border-color: rgb(40, 34, 52);
+    border-bottom-color: rgb(40, 34, 52);
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    rotate: -0.6deg;
+}
+.kurulum-zemin.ks-kok.toon .kurulum-pencere Button.dg.yz-dugme.vurgu:hover { background-color: rgb(196, 56, 44); border-color: rgb(40, 34, 52); border-bottom-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-pencere Button.dg.yz-dugme.vurgu:active { border-bottom-width: 2.5px; translate: 0 2px; }
