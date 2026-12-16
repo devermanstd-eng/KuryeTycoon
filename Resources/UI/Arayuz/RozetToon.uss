@@ -358,3 +358,16 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar .masa-dg-yazi { color: rgb(40, 34, 52); }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar .masa-dg-alt { color: rgb(90, 64, 30); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .pano-alt { height: 92px; bottom: 22px; }
+/* u298: masa düğmelerinin altındaki mor / ince çizgi: RozetKutusu.uss'teki koyu sahne kuralı (.rk-sahneli.rk-koyu
+   Button.dg.masa-dg:disabled → border-bottom 1px) toon'da da geçiyordu; eşya düğmelerinde hiçbir hâlde çerçeve yok. */
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.unity-disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover { border-width: 0; border-bottom-width: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled { border-width: 0; border-bottom-width: 0; }

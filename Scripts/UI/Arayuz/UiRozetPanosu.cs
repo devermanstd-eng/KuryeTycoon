@@ -1064,6 +1064,9 @@ namespace KuryeTycoon
                 RkKutuyaKoy(k.saat, rs);
                 k.saat.style.fontSize = rs.height * 0.90f;
             }
+            // u298: durum satırı (wifi çubukları ara sıra değişir, pil şarjda: yeşil ve yıldırımlı; UiRozetKilitDurum.cs)
+            if (RkEkranIci(telefon, RkEkranBul(tablo, "tel_durum"), gen, yuk, G, Y, out var rdu))   // dil:yok
+                RkKilitDurumKur(ic, rdu);
 
             // bildirimler: uygulama adı · ne zaman, altında metin. u253: liste canlı (yeni bildirim gelince en üste girer, ötekiler
             // bir aşağı kayar; RkKilitEkle). Kartın solundaki simge de koddan (renkli kare + beyaz işaret): render'daki simgeyi örter,

@@ -3290,11 +3290,9 @@ def ms_telefon(ekran_turu=None):
                 taban = ara(ALT, UST, (cy_ + eh / 2) / eh)
                 harita([(cx_ + rr * kk * math.cos(2 * math.pi * q / 40), cy_ + rr * kk * math.sin(2 * math.pi * q / 40)) for q in range(40)],
                        ara(taban, c0, 0.30 + 0.30 * j), 2 + j)
-        # durum satiri: sinyal cubuklari ve pil (saat arayuzde buyuk yazildigi icin burada yok)
-        for i, hh in enumerate((0.018, 0.028, 0.038)):
-            ek(0.016, hh, 0.004, ACIK, sag - 0.20 + i * 0.026, ust - 0.104 + hh / 2, 9)
-        ek(0.078, 0.036, 0.009, ACIK, sag - 0.045, ust - 0.085, 9)
-        ek(0.010, 0.016, 0.004, ACIK, sag + 0.002, ust - 0.085, 9)
+        # durum satiri (sinyal cubuklari ve pil): u298'den beri arayuz cizer (UiRozetKilitDurum.cs: wifi cubuklari ara sira
+        # degisir, pil sarjda yesil ve yildirimli); burada yalniz yeri. Eskiden render'a basiliydi (sabit, beyaz).
+        ekran_yaz("tel_durum", sag - 0.215, ust - 0.106, sag + 0.012, ust - 0.064, zy)
         # kilit simgesi (adanin altinda): govde + halka
         ky_ = ust - 0.205
         nokta_ek(0.026, ACIK, 0.0, ky_ + 0.024, 9)
