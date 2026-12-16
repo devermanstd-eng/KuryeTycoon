@@ -42,7 +42,7 @@ import os, math, json, time, traceback
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 _kok = os.environ.get("KURYE_TYCOON_KOK", "")
 OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "kurulum_form")
@@ -2162,19 +2162,25 @@ DG_NEHIRLER = []                           # her biri: dict(p=[(x, y)], n=[(nx, 
 def _dg_nehir_kur():
     """Iki nehir: ana nehir (bati -> dogu, genis yumusak kivrimlar) ve kuzeybatidan inip ana nehre karisan dere."""
     DG_NEHIRLER.clear()
-    ana = [(x, -24.0 + 8.0 * math.sin(x / 38.0) + 2.5 * math.sin(x / 14.0 + 0.7)) for x in [-130.0 + 2.0 * i for i in range(131)]]
+    # u325i: nehirler haritanin kenarina kadar (tepelerin arasindaki vadiden) devam eder, parcanin kenarinda kesilmez
+    ana = [(x, -24.0 + 8.0 * math.sin(x / 38.0) + 2.5 * math.sin(x / 14.0 + 0.7)) for x in [-300.0 + 3.0 * i for i in range(201)]]
     DG_NEHIRLER.append(dict(p=ana, w=[24.0 + 3.0 * math.sin(x / 23.0) for x, _ in ana], yatak=-1.6))
     # dere: (-110, 66) -> ana nehre (30, y_ana(30)); dalgasi karisma yerinde soner
     x_k = 30.0
     y_k = -24.0 + 8.0 * math.sin(x_k / 38.0) + 2.5 * math.sin(x_k / 14.0 + 0.7) + 6.0
     dere = []
+    # kaynak tarafi: kuzeybatidaki tepelerin arasindan (-250, 190) -> (-110, 66), sonra eski yol
+    for i in range(50):
+        t = i / 50.0
+        dere.append((-250.0 + 140.0 * t + 8.0 * math.sin(t * 7.0), 190.0 - 124.0 * t + 5.0 * math.sin(t * 11.0)))
     for i in range(141):
         t = i / 140.0
         bx = -110.0 + (x_k + 110.0) * t
         by = 66.0 + (y_k - 66.0) * (t ** 1.15)
         dal = (1.0 - t) ** 0.7
         dere.append((bx + 4.0 * math.sin(t * 9.0) * dal, by + 6.0 * math.sin(t * 13.0 + 0.5) * dal))
-    DG_NEHIRLER.append(dict(p=dere, w=[4.8 + 1.4 * math.sin(i / 9.0) + 1.5 * (i / 140.0) for i in range(141)], yatak=-0.9))
+    DG_NEHIRLER.append(dict(p=dere, w=[3.6 + 1.2 * (i / 50.0) if i < 50 else 4.8 + 1.4 * math.sin((i - 50) / 9.0) + 1.5 * ((i - 50) / 140.0)
+                                       for i in range(len(dere))], yatak=-0.9))
     for r in DG_NEHIRLER:
         P = r['p']
         n = []
@@ -2223,6 +2229,14 @@ def _dg_yuk(x, y):
     """Arazi yuksekligi (m): yumusak tepeler; nehirlere dogru vadi, yatak cukur."""
     h = 2.2 * math.sin(x / 31.0 + 0.4) * math.cos(y / 26.0) + 1.0 * math.sin(x / 12.0 + y / 17.0) + 0.35 * math.sin(x / 4.1 - y / 5.3)
     h = 1.4 + 0.6 * h + 0.04 * max(0.0, y + 20.0)
+    # u325h: parcanin disinda tepeler: kenardan uzaklastikca yukselen sirtlar (haritanin siniri; nehir vadisi acik kalir)
+    dis = max(abs(x) - DOGA_GEN * 0.5, (abs(y) - DOGA_DER * 0.5) * 1.3, 0.0)
+    if dis > 0.0:
+        u = min(1.0, dis / 90.0)
+        u = u * u * (3 - 2 * u)
+        sirt = 40.0 + 16.0 * math.sin(x / 41.0 + 1.1) + 11.0 * math.sin(y / 29.0 - 0.6) + 6.0 * math.sin((x + y) / 15.0) \
+            + 4.0 * abs(math.sin(x / 9.0 - y / 13.0))
+        h += u * sirt
     d, k = _dg_kenar(x, y)
     yatak = DG_NEHIRLER[k]['yatak'] if k >= 0 else -1.0
     gen = 14.0 if k == 0 else 8.0
@@ -2360,8 +2374,160 @@ DG_AGAC_BOY = {'yaprak': (3.9, 11.0), 'mese': (3.5, 12.0), 'kozalak': (6.3, 16.0
                'fistik': (4.0, 11.0), 'sogut': (3.4, 9.0), 'meyve': (2.5, 4.5), 'cicekli': (2.5, 5.0)}
 
 
+# ---- u325l: GERCEKCI agaclar (Erman: "agaclar cok yapay", "tam ana menudeki gibi degil"). Ana menunun esyalari gercek oranli
+# modeller, toon yalniz cizim dili; agaclar da oyle: dallanan govde (ozyinelemeli, tek ag), dal uclarinda yaprak kartlari
+# (birkac yapragi temsil eden kucuk egik dortgenler; oyunlardaki "yaprak karti" yontemi), tac hacmi icin yaprak normalleri tacin
+# merkezinden disari (toon kademeleri yapraklarda kumlanmaz, tac tek hacim gibi isik alir). Kozalakli: duz govde, kat kat sarkik
+# dallar, dallar boyunca igne kartlari. Sogut: kemerlenen dallardan sarkan uzun yaprak zincirleri.
+
+def _dg_boru_bm(bm, P, r0, r1, n=6):
+    """bm'ye P yolu boyunca konik boru (r0 -> r1)."""
+    onceki = None
+    for i, p in enumerate(P):
+        t = i / max(1, len(P) - 1)
+        r = r0 + (r1 - r0) * t
+        d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        halka = [bm.verts.new(p + (a * math.cos(6.283 * k / n) + b * math.sin(6.283 * k / n)) * r) for k in range(n)]
+        if onceki:
+            for k in range(n):
+                bm.faces.new((onceki[k], onceki[(k + 1) % n], halka[(k + 1) % n], halka[k]))
+        onceki = halka
+
+
+def _dg_kart(bm, p, n, boy, gen, rs, sark=0.0):
+    """Tek yaprak karti: p merkezli, yuzu yaklasik n yonune bakan egik dortgen (uzun ekseni rastgele, sark: asagi egilim)."""
+    u = n.orthogonal().normalized()
+    u.rotate(Matrix.Rotation(rs.uniform(0, 6.283), 3, n))
+    u = (u + Vector((0, 0, -sark))).normalized()
+    v = n.cross(u).normalized()
+    ks = [bm.verts.new(p + u * (sx * boy * 0.5) + v * (sy * gen * 0.5)) for sx, sy in ((-1, -0.6), (1, -1), (1, 1), (-1, 0.6))]
+    bm.faces.new(ks)
+
+
+def _dg_normal_tac(ob, merkez, olc=(1.0, 1.0, 1.0), pay=0.85):
+    """Yaprak aginin normalleri: tacin merkezinden disari (elips: olc), kendi normaliyle pay oraninda karisik."""
+    me = ob.data
+    try:
+        me.use_auto_smooth = True
+    except Exception:
+        pass
+    try:
+        ns = []
+        for v in me.vertices:
+            d = v.co - merkez
+            d = Vector((d.x / olc[0], d.y / olc[1], d.z / olc[2]))
+            if d.length < 1e-4:
+                d = Vector((0, 0, 1))
+            ns.append((d.normalized() * pay + v.normal * (1.0 - pay)).normalized())
+        me.normals_split_custom_set_from_vertices(ns)
+    except Exception as e:
+        log("tac normali kurulamadi:", e)
+
+
+def _dg_gercek_agac(x, y, boy, tur, M, L, rs, hafif=False):
+    z = _dg_yuk(x, y)
+    kb = 2.0 if hafif else 1.0     # hafif (uzak tepeler): az ve buyuk kart, sig dallanma
+    odun, yp1, yp2 = bmesh.new(), bmesh.new(), bmesh.new()
+    ucl = []          # (uc noktasi, yon) yaprak kumeleri icin
+    if tur == 'kozalak':
+        P = [Vector((x + rs.uniform(-0.05, 0.05) * t, y, z - 0.3 + (boy + 0.3) * t)) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+        _dg_boru_bm(odun, P, boy * 0.022, boy * 0.004, 7)
+        kat = int(boy / (0.55 * kb))
+        for k in range(kat):
+            t = k / max(1, kat - 1)
+            zz = z + boy * (0.18 + 0.80 * t)
+            uz = boy * 0.30 * (1.0 - t) ** 0.9 + 0.35
+            for j in range(rs.randint(5, 7)):
+                a = rs.uniform(0, 6.283)
+                yon = Vector((math.cos(a), math.sin(a), 0.0))
+                Q = [Vector((x, y, zz)) + yon * uz * u + Vector((0, 0, -0.35 * uz * u * u + 0.12 * uz * u)) for u in (0, 0.33, 0.66, 1.0)]
+                _dg_boru_bm(odun, Q, boy * 0.006, boy * 0.002, 4)
+                for i in range(int(uz / (0.16 * kb * kb)) + 2):
+                    u = rs.uniform(0.15, 1.0)
+                    q = Vector((x, y, zz)) + yon * uz * u + Vector((0, 0, -0.35 * uz * u * u + 0.12 * uz * u))
+                    q = q + Vector((rs.uniform(-0.12, 0.12), rs.uniform(-0.12, 0.12), rs.uniform(-0.1, 0.05)))
+                    _dg_kart(yp1 if rs.random() < 0.6 else yp2, q, Vector((rs.uniform(-0.3, 0.3), rs.uniform(-0.3, 0.3), 1.0)).normalized(),
+                             rs.uniform(0.45, 0.7) * kb, rs.uniform(0.18, 0.28) * kb, rs, sark=0.5)
+        m1, m2 = M['kozalak'], M['kozalak_acik']
+        merkez, olc = Vector((x, y, z + boy * 0.5)), (0.6, 0.6, 1.6)
+    else:
+        # yaprakli: ozyinelemeli dallanma
+        govde_boy = boy * (0.42 if tur != 'kavak' else 0.3)
+        egim = Vector((rs.uniform(-0.12, 0.12), rs.uniform(-0.12, 0.12), 1.0)).normalized()
+
+        def dal(p0, yon, uz, r, derin):
+            P = [p0]
+            d = yon.copy()
+            for i in range(3):
+                d = (d + Vector((rs.uniform(-0.2, 0.2), rs.uniform(-0.2, 0.2), rs.uniform(-0.05, 0.12)))).normalized()
+                P.append(P[-1] + d * uz / 3.0)
+            _dg_boru_bm(odun, P, r, r * 0.6, 6 if derin < 2 else 4)
+            if derin >= (2 if hafif else 3):
+                ucl.append((P[-1], d))
+                ucl.append((P[-2], d))
+                return
+            n = rs.randint(2, 3) if derin else rs.randint(3, 5)
+            for k in range(n):
+                t = rs.uniform(0.5, 1.0) if derin else rs.uniform(0.75, 1.0)
+                i = min(3, int(t * 3.0 + 0.5))
+                q = P[max(1, i)]
+                a = d.orthogonal().normalized()
+                a.rotate(Matrix.Rotation(rs.uniform(0, 6.283), 3, d))
+                aci = rs.uniform(0.45, 0.95) if tur != 'kavak' else rs.uniform(0.15, 0.35)
+                yeni = (d * math.cos(aci) + a * math.sin(aci))
+                if tur == 'sogut':
+                    yeni = (yeni + Vector((0, 0, -0.2 * derin))).normalized()
+                dal(q, yeni, uz * rs.uniform(0.55, 0.75), r * 0.62, derin + 1)
+        dal(Vector((x, y, z - 0.3)), egim, govde_boy + 0.3, boy * (0.032 if tur != 'hus' else 0.024), 0)
+        # yaprak kumeleri: her ucta yaprak kartlari, kumenin cevresinde
+        kume_r = boy * (0.10 if tur != 'kavak' else 0.07)
+        for (q, d) in ucl:
+            for i in range((26 if tur != 'sogut' else 10) // (3 if hafif else 1)):
+                o = Vector((rs.gauss(0, 1), rs.gauss(0, 1), rs.gauss(0, 0.8))).normalized() * kume_r * rs.uniform(0.3, 1.0)
+                c = q + o + d * kume_r * 0.3
+                _dg_kart(yp1 if rs.random() < 0.55 else yp2, c, (o + Vector((0, 0, 0.6 * kume_r))).normalized(),
+                         rs.uniform(0.28, 0.42) * kb * 1.3, rs.uniform(0.2, 0.3) * kb * 1.3, rs, sark=0.3)
+            if tur == 'sogut':
+                # sarkan yaprak zincirleri
+                for j in range(3):
+                    s0 = q + Vector((rs.uniform(-0.3, 0.3), rs.uniform(-0.3, 0.3), 0))
+                    uzz = rs.uniform(1.5, 3.2)
+                    for i in range(int(uzz / 0.22)):
+                        c = s0 + Vector((rs.uniform(-0.06, 0.06), rs.uniform(-0.06, 0.06), -0.22 * i))
+                        if c.z < _dg_yuk(c.x, c.y) + 0.4:
+                            break
+                        _dg_kart(yp1 if (i + j) % 2 else yp2, c, Vector((rs.uniform(-1, 1), rs.uniform(-1, 1), 0.2)).normalized(),
+                                 0.32, 0.12, rs, sark=3.0)
+        tm = {'yaprak': ('yaprak', 'yaprak2'), 'mese': ('mese', 'yaprak_koyu'), 'hus': ('yaprak_acik', 'yaprak2'),
+              'kavak': ('kavak', 'yaprak_acik'), 'fistik': ('kozalak', 'yaprak_koyu'), 'sogut': ('sogut', 'sogut_koyu')}.get(tur, ('yaprak', 'yaprak2'))
+        m1, m2 = M[tm[0]], M[tm[1]]
+        if ucl:
+            cx = sum(q.x for q, d in ucl) / len(ucl)
+            cy = sum(q.y for q, d in ucl) / len(ucl)
+            cz = sum(q.z for q, d in ucl) / len(ucl)
+            merkez = Vector((cx, cy, cz - kume_r * 0.5))
+        else:
+            merkez = Vector((x, y, z + boy * 0.7))
+        olc = (1.0, 1.0, 0.8) if tur not in ('kavak', 'sogut') else ((0.5, 0.5, 1.5) if tur == 'kavak' else (1.0, 1.0, 1.1))
+    _nesne(odun, "Dg_odun", M['hus'] if tur == 'hus' else M['govde'], L)
+    for bm_, mat in ((yp1, m1), (yp2, m2)):
+        if len(bm_.faces):
+            ob = _nesne(bm_, "Dg_yaprak_kart", mat, L, duz=False)
+            _dg_normal_tac(ob, merkez, olc)
+        else:
+            bm_.free()
+
+
+DG_GERCEK = False   # u325l: kucuk ornekte agaclar gercekci (DOGA_KUCUK ile acilir)
+
+
 def _dg_agac_kur(x, y, tur, M, L, rs, olcek=1.0):
     kat, boy = DG_AGAC_BOY.get(tur, (3.9, 11.0))
+    if DG_GERCEK and tur not in ('meyve', 'cicekli'):
+        _dg_gercek_agac(x, y, boy * olcek * rs.uniform(0.85, 1.15), tur, M, L, rs)
+        return
     _dg_agac(x, y, boy / kat * olcek * rs.uniform(0.85, 1.15), M, L, tur, rs)
 
 
@@ -2597,6 +2763,177 @@ def _dg_saz(x, y, z, r, M, L, rs):
         silindir_z(bx, by, z + boy - 0.32 * r, z + boy - 0.06 * r, 0.05 * r, M['kofa'], "Dg_kofa", L, segs=8, pah=0.0)
 
 
+DOGA_KUCUK = False   # u325j: doga_istek.txt icinde "kucuk" yaziyorsa: tek yakin cekim, menu kalitesinde
+
+
+def _dg_garaj_ns():
+    """u325k: ana menu garajinin (ana_menu_garaj.py) kutuphane kismi ayri bir ad alaninda (son "ana()" cagrisi haric): toon
+    birlesimi (toon_birlestir: dort kademe, kenar korumali yumusatma, lavanta, isik rengi, doygunluk) ve AYAR_TOON oradan gelir;
+    sehir de ana menuyle AYNI yontemle cizilir."""
+    yol = os.path.join(_kok, "Tools", "Blender", "ana_menu_garaj.py") if _kok else "ana_menu_garaj.py"
+    with open(yol, encoding="utf-8") as fh:
+        kay = fh.read()
+    kay = kay[:kay.rfind("\ntry:\n    ana()")]
+    os.environ["KURYE_GARAJ_STIL"] = "toon"
+    ns = {'__name__': 'ana_menu_garaj_kutuphane', '__file__': yol}
+    exec(compile(kay, yol, 'exec'), ns)
+    ns['AYAR'].update(ns['AYAR_TOON'])
+    return ns
+
+
+def _dg_desen(m, renkler, olcek, esik=0.5, kes=0.03, benek=None):
+    """Garajdaki gibi YAPISAL desen (toon'da korunur): genis lekeler (keskin sinirli iki ton) + istege bagli benekler."""
+    try:
+        nt = m.node_tree
+        b = nt.nodes.get("Principled BSDF")
+        k = _koord(nt)
+        g1 = _gurultu(nt, k, olcek, 3.0, 0.55)
+        r = _karistir(nt, _aralik(nt, g1, esik - kes, esik + kes, 0.0, 1.0), hx(renkler[0]), hx(renkler[1]))
+        if len(renkler) > 2:
+            g2 = _gurultu(nt, k, olcek * 2.7, 2.0, 0.5)
+            r = _karistir(nt, _aralik(nt, g2, 0.60, 0.62, 0.0, 1.0), r, hx(renkler[2]))
+        if benek:
+            g3 = _gurultu(nt, k, benek[0], 1.0, 0.4)
+            r = _karistir(nt, _aralik(nt, g3, benek[1], benek[1] + 0.02, 0.0, 1.0), r, hx(benek[2]))
+        _bag(nt, r, b.inputs["Base Color"])
+    except Exception as e:
+        log("desen kurulamadi:", m.name, e)
+
+
+def _dg_desenle(M):
+    # u325l: renkler garajin sakin tonlarina cekildi (toon birlesimi doygunlugu zaten ~1.6 kat artiriyor)
+    _dg_desen(M['cayir'], ('#7F9459', '#8A9C62', '#71874F'), 0.09, benek=(1.6, 0.68, '#9AA86E'))
+    _dg_desen(M['cayir2'], ('#869A5E', '#788D53', '#94A56B'), 0.11)
+    _dg_desen(M['cayir_koyu'], ('#667C4A', '#5A6F42', '#728752'), 0.12)
+    _dg_desen(M['patika'], ('#B49A76', '#A38968', '#C2A984'), 0.5, benek=(9.0, 0.70, '#857260'))
+    _dg_desen(M['kum'], ('#CDBB92', '#BFAD84', '#D9C9A3'), 0.4, benek=(7.0, 0.72, '#A39276'))
+    _dg_desen(M['islak_kum'], ('#9E8B6C', '#8F7D60', '#AC9A7A'), 0.5)
+    _dg_desen(M['su'], ('#4F84A6', '#5990B0', '#47799B'), 0.05, esik=0.52, kes=0.01)
+    _dg_desen(M['su_derin'], ('#436F92', '#3E6788', '#4B799C'), 0.05, esik=0.5, kes=0.01)
+    _dg_desen(M['siglik'], ('#6B9EB4', '#76A8BC', '#6293A9'), 0.08)
+    for a, c in (('yaprak', ('#5B7444', '#68824C', '#4C6339')), ('mese', ('#55703F', '#617C46', '#475F35')),
+                 ('yaprak2', ('#6F8A4E', '#7B9656', '#627C45')), ('yaprak_koyu', ('#465D37', '#506840', '#3D5230')),
+                 ('yaprak_acik', ('#849D5C', '#91A865', '#778F52')), ('kavak', ('#7F9752', '#8BA25B', '#728949')),
+                 ('sogut', ('#8A9E5E', '#96A967', '#7D9154')), ('sogut_koyu', ('#6C8249', '#778C51', '#617541')),
+                 ('kozalak', ('#3E5A47', '#47634F', '#35503E')), ('kozalak_acik', ('#4D6A52', '#57745B', '#445F49')),
+                 ('kaya', ('#97968F', '#888780', '#A6A49C')), ('govde', ('#5C4C3E', '#4F4135', '#6A5949')),
+                 ('hus', ('#E0DCD2', '#D2CEC4', '#3E3A36'))):
+        _dg_desen(M[a], c, 1.3)
+
+
+def _dg_ot_obekleri(noktalar, mat, ad, L, rs):
+    """Tek nesnede yuzlerce ot obegi: her obek 5-8 ince, egik bicak (ucgen); boy 0.25-0.6 m."""
+    bm = bmesh.new()
+    for (x, y, z) in noktalar:
+        for k in range(rs.randint(5, 8)):
+            a = rs.uniform(0, 2 * math.pi)
+            boy = rs.uniform(0.25, 0.6)
+            gen = rs.uniform(0.035, 0.06)
+            eg = rs.uniform(0.08, 0.35)
+            ox, oy = x + rs.uniform(-0.08, 0.08), y + rs.uniform(-0.08, 0.08)
+            px, py = -math.sin(a) * gen, math.cos(a) * gen
+            v0 = bm.verts.new((ox - px, oy - py, z - 0.02))
+            v1 = bm.verts.new((ox + px, oy + py, z - 0.02))
+            v2 = bm.verts.new((ox + math.cos(a) * eg * boy, oy + math.sin(a) * eg * boy, z + boy))
+            bm.faces.new((v0, v1, v2))
+    return _nesne(bm, ad, mat, L, pah=0.0, pah_seg=1)
+
+
+def doga_kucuk_cek(cam, np, M, L, rs):
+    """u325k: ana menu garajinin yontemiyle kucuk ornek: patikada goz hizasina yakin perspektif kamera, alcak ikindi gunesi,
+    yapisal desenli malzemeler, kameranin onunde ot obekleri ve cakil; toon birlesimi garajin toon_birlestir'i (AYAR_TOON)."""
+    def y_ana(x):
+        return -24.0 + 8.0 * math.sin(x / 38.0) + 2.5 * math.sin(x / 14.0 + 0.7)
+
+    def w_ana(x):
+        return 24.0 + 3.0 * math.sin(x / 23.0)
+    cx = -50.0
+    cy = y_ana(cx) + w_ana(cx) * 0.5 + 15.0
+    cz = _dg_yuk(cx, cy) + 2.4
+    hx_, hy_ = -26.0, y_ana(-26.0) + 1.0
+    hedef = Vector((hx_, hy_, _dg_yuk(hx_, hy_) + 1.5))
+    # yakin ayrinti: kameranin onundeki ~40 m'lik kamada ot obekleri, patikada cakil
+    kenar = lambda x, y: _dg_kenar(x, y)[0]
+    yon = (hedef - Vector((cx, cy, cz)))
+    yon.z = 0.0
+    yon.normalize()
+    pat_y = lambda x: y_ana(x) + w_ana(x) * 0.5 + 12.0
+    ot = []
+    for k in range(9000):
+        d = rs.uniform(1.0, 38.0)
+        yan = rs.uniform(-0.75, 0.75) * d
+        x = cx + yon.x * d - yon.y * yan
+        y = cy + yon.y * d + yon.x * yan
+        if kenar(x, y) < 1.2 or abs(y - pat_y(x)) < 1.3:
+            continue
+        if rs.random() > 0.9 - d / 60.0:
+            continue
+        ot.append((x, y, _dg_yuk(x, y)))
+    yarim = len(ot) // 2
+    _dg_ot_obekleri(ot[:yarim], M['cayir2'], "Dg_ot_obek", L, rs)
+    _dg_ot_obekleri(ot[yarim:], M['cayir_koyu'], "Dg_ot_obek2", L, rs)
+    for k in range(260):
+        x = cx + rs.uniform(-2.0, 30.0) * yon.x - rs.uniform(-1, 1) * yon.y
+        y = pat_y(x) + rs.uniform(-0.85, 0.85)
+        _dg_top(x, y, _dg_yuk(x, y) + 0.04, rs.uniform(0.03, 0.09), 0.55, M[rs.choice(('kaya', 'kaya_acik', 'kaya_koyu'))],
+                "Dg_cakil", L, rs, seg=8)
+    # kamera: perspektif (ana menu gibi), goz hizasina yakin
+    cam.data.type = 'PERSP'
+    cam.data.sensor_width = 36.0
+    cam.data.lens = 26.0
+    cam.data.clip_start = 0.1
+    cam.data.clip_end = 900.0
+    cam.location = (cx, cy, cz)
+    cam.rotation_euler = (hedef - Vector((cx, cy, cz))).to_track_quat('-Z', 'Y').to_euler()
+    # isik (u325m, garajin oranlari): guclu, alcak, sicak ikindi gunesi guneybatidan, ormanin ARKASINDAN (agaclarin bize bakan
+    # yuzu golgede, tepeleri gunesli; uzun golgeler kameraya dogru); gok dolgusu kisik (garajda gok / gunes ~0.1)
+    for o in SC.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN':
+            e = math.radians(19.0)
+            o.data.energy = 5.2
+            o.data.color = (1.0, 0.80, 0.58)
+            o.data.angle = math.radians(0.6)
+            o.rotation_euler = Vector((math.cos(e) * 0.45, math.cos(e) * 0.89, -math.sin(e))).normalized().to_track_quat('-Z', 'Y').to_euler()
+    try:
+        bg = SC.world.node_tree.nodes.get("Background")
+        bg.inputs[0].default_value = (0.58, 0.66, 0.90, 1.0)
+        bg.inputs[1].default_value = 0.14
+    except Exception:
+        pass
+    try:
+        gns = _dg_garaj_ns()
+    except Exception:
+        log("UYARI garaj kutuphanesi yuklenemedi:\n" + traceback.format_exc())
+        gns = None
+    GA = gns['AYAR'] if gns else dict(AYAR, pozlama=0.0, toon_pass_doygunluk=1.0)
+    tg = _tg()
+    W, H = 1920, 1080
+    ay = tg['tg_ayar'](GA)
+    g = tg['tg_ciz'](SC, lambda yy: _ciz(yy, W, H, 128), os.path.join(OUT_DIR, "gecis_doga_kucuk.exr"), 0.6, ay, log)
+    poz = float(GA['pozlama']) + float(GA.get('toon_isik_poz', 0.0))
+    doy = float(ay('toon_pass_doygunluk')) / max(1e-3, float(GA.get('toon_doygunluk', 1.0)))
+    renk, isik, bilgi = tg['tg_renk_isik'](g, ay, poz, W, doy, float(GA.get('toon_ao_tavan', 0.0)), log)
+    log("doga kucuk pass", bilgi)
+    renk, isik = np.flipud(renk).copy(), np.flipud(isik).copy()
+    if gns:
+        esik = gns['_toon_esik_bul'](isik, np)
+        cik = gns['toon_birlestir'](renk, isik, W, np, None, esik)
+    else:
+        h, w = isik.shape[0], isik.shape[1]
+        ref = float(np.median(lum(isik[h // 3:2 * h // 3, w // 3:2 * w // 3, :3])))
+        cik = np.concatenate([kademe(renk, isik, ref, np, 1), np.ones_like(renk[..., :1])], axis=2)
+    # gok (saydam yerler): ustte serin mavi, ufukta acik
+    al = np.clip(renk[..., 3:4], 0, 1)
+    hh = cik.shape[0]
+    t = np.linspace(0.0, 1.0, hh, dtype=np.float32)[:, None, None]
+    gok = np.array((0.55, 0.70, 0.90), np.float32) * (1 - t) + np.array((0.86, 0.89, 0.92), np.float32) * t
+    rgb = cik[..., :3] * al + gok * (1 - al)
+    out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
+    os.makedirs(DOGA_CIKTI, exist_ok=True)
+    yaz_png(out, os.path.join(DOGA_CIKTI, "doga_kucuk.png"), np)
+    log("doga kucuk:", os.path.join(DOGA_CIKTI, "doga_kucuk.png"))
+
+
 def doga_ornegi(cam, np):
     import random
     rs = random.Random(11)
@@ -2650,6 +2987,11 @@ def doga_ornegi(cam, np):
         'cit': duz_mat("Dg_cit", '#B08C62', 0.8),
         'saman': duz_mat("Dg_saman", '#E8C766', 0.9),
     }
+    if DOGA_KUCUK:
+        global DG_GERCEK
+        DG_GERCEK = True
+        _dg_desenle(M)
+
     X0, X1, Y0, Y1 = -DOGA_GEN / 2, DOGA_GEN / 2, -DOGA_DER / 2, DOGA_DER / 2
 
     def kenar(x, y):
@@ -2831,6 +3173,41 @@ def doga_ornegi(cam, np):
             _dg_kaya(x, y, _dg_yuk(x, y), rs.uniform(0.3, 0.7), M, L, rs)
         else:
             _dg_cali(x, y, _dg_yuk(x, y), rs.uniform(0.45, 0.8), M, L, rs)
+    # ---- u325h: haritanin kenari: dis arazi (parcanin cevresinde 3 m'lik izgara, cekirdegin disi) ve tepeleri kaplayan
+    # uzak orman (az ayrintili agaclar: koni / topak; yakinda gorunmez), tepelerde acik cayir yamalari ve kaya cikintilari
+    DX, DY = 260.0, 210.0
+    _dg_izgara(-DX, -DY, DX, DY, 3.0, "Dg_dis_zemin", M['cayir'], L,
+               maske=lambda x, y: abs(x) > DOGA_GEN * 0.5 + 12.0 or abs(y) > DOGA_DER * 0.5 + 12.0)
+    for k in range(6500):
+        x, y = rs.uniform(-DX, DX), rs.uniform(-DY, DY)
+        dis = max(abs(x) - DOGA_GEN * 0.5 - 8.0, abs(y) - DOGA_DER * 0.5 - 8.0)
+        if dis < 0.0 or kenar(x, y) < 8.0:
+            continue
+        # tepeye cikildikca daha sik orman; arada bosluklar (acik yamaclar)
+        if rs.random() > 0.30 + 0.65 * min(1.0, dis / 50.0) or math.sin(x / 23.0) * math.sin(y / 19.0) > 0.6:
+            continue
+        z = _dg_yuk(x, y)
+        boy = rs.uniform(8.0, 13.0)
+        if DG_GERCEK:
+            # u325m: kucuk ornekte uzak tepeler de gercekci agaclarla (hafif); kameranin arkasi (kuzey) atlanir
+            if y > 10.0:
+                continue
+            _dg_gercek_agac(x, y, boy, 'kozalak' if rs.random() < 0.5 else rs.choice(('yaprak', 'mese', 'hus')), M, L, rs, hafif=True)
+            continue
+        if rs.random() < 0.5:
+            silindir_z(x, y, z - 0.5, z + boy, boy * 0.24, M['kozalak' if rs.random() < 0.7 else 'kozalak_acik'], "Dg_uzak_cam", L,
+                       segs=8, r_ust=0.3, pah=0.0)
+        else:
+            rr = boy * 0.32
+            kubbe(x, y, z + boy * 0.62, rr, rr, rr * 1.1, M[rs.choice(('yaprak', 'mese', 'yaprak2', 'yaprak_koyu'))], "Dg_uzak_agac", L)
+    for k in range(40):
+        x, y = rs.uniform(-DX, DX), rs.uniform(-DY, DY)
+        if max(abs(x) - DOGA_GEN * 0.5, abs(y) - DOGA_DER * 0.5) < 30.0:
+            continue
+        _dg_kaya(x, y, _dg_yuk(x, y), rs.uniform(1.5, 3.5), M, L, rs)
+    if DOGA_KUCUK:
+        doga_kucuk_cek(cam, np, M, L, rs)
+        return
     # kamera: kuzeybatidan egik (oyunun kamerasi gibi), ortografik
     cam.data.clip_end = 500.0
     cam.data.ortho_scale = 150.0
@@ -2863,6 +3240,24 @@ def doga_ornegi(cam, np):
     rgb = kademe(renk, isik, ref, np, 1)
     out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
     yaz_png(out, os.path.join(DOGA_CIKTI, "doga_kiyi.png"), np)
+    # genis gorunum: butun parca ve cevresindeki tepeler; kenarlar sise (acik lavanta-mavi) yumusakca karisir. Oyunda bu,
+    # kameranin uzakligina gore sis olacak; burada resmin merkezinden uzakliga gore (elips) ve ustte (uzak kuzey) daha guclu.
+    cam.data.ortho_scale = 380.0
+    cam.data.clip_end = 1200.0
+    cam.location = (0.0, -60.0 - 150.0, 58.0 + 145.0)
+    renk, isik = toon_cizim(tg, "doga_genis", W, H, np)
+    rgb = kademe(renk, isik, ref, np, 1)
+    hh, ww = rgb.shape[0], rgb.shape[1]
+    yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
+    ex, ey = (xx / ww - 0.5) / 0.5, (yy / hh - 0.55) / 0.5
+    r_ = np.sqrt(ex * ex * 0.85 + ey * ey)
+    sis = np.clip((r_ - 0.62) / 0.5, 0, 1)
+    sis = np.maximum(sis, np.clip((0.28 - yy / hh) / 0.28, 0, 1) * 0.9)
+    sis = (sis * sis * (3 - 2 * sis))[..., None] * 0.85
+    sis_renk = np.array((0.80, 0.84, 0.90), dtype=np.float32)
+    rgb = rgb * (1 - sis) + sis_renk * sis
+    out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
+    yaz_png(out, os.path.join(DOGA_CIKTI, "doga_genis.png"), np)
     AYAR.update(eski)
     log("doga ornegi:", os.path.join(DOGA_CIKTI, "doga.png"))
 
@@ -3144,6 +3539,11 @@ def ana():
         istek = os.path.join(DOGA_CIKTI, "doga_istek.txt")
         if kip == "esya" and os.path.exists(istek):
             # u325: menü öğesi görünmeyen editörlerde "Arayüz eşyalarını üret" + bu dosya da doğa örneğini çizer (dosya silinir)
+            global DOGA_KUCUK
+            try:
+                DOGA_KUCUK = "kucuk" in open(istek, encoding="utf-8", errors="ignore").read()
+            except Exception:
+                pass
             try:
                 os.remove(istek)
             except Exception:
