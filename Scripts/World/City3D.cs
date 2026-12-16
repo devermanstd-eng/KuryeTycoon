@@ -30,6 +30,16 @@ namespace KuryeTycoon
         /// YeniSehirTest/bos_sehir.txt (ac / kapat). Şehir açılışta kurulduğu için oyuna yeniden girince geçerli.</summary>
         public static bool BosSehir => PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 1;
 
+        /// <summary>u335 deneme (Erman): "yeşilsiz": çevredeki bütün yeşil kalkar (parklar ve çim lekeleri, kır zemini ve tarlalar, çimen
+        /// kartları, kır ormanı); yeşil yerler düz, nötr toprak rengi (yeni çevre bunun üstüne kurulacak). PlayerPrefs
+        /// "KuryeTycoon.YesilSiz"; YeniSehirTest/bos_sehir.txt içinde "yesil ac" / "yesil kapat".</summary>
+        public static bool YesilSiz => yesilsizOn;
+        static bool yesilsizOn;
+        /// <summary>Ayarı ana iş parçacığında okur (kır ve zemin dokuları arka planda hesaplanır: orada PlayerPrefs okunamaz).</summary>
+        public static void YesilsizYenile() => yesilsizOn = PlayerPrefs.GetInt("KuryeTycoon.YesilSiz", 0) == 1;
+        /// <summary>Yeşilsiz zeminin rengi (düz, nötr toprak).</summary>
+        public static readonly Color YesilsizToprak = new Color(0.74f, 0.71f, 0.65f);
+
         public static bool UsePack
         {
             get { return PlayerPrefs.GetInt(UsePackKey, 1) == 1; }
@@ -125,6 +135,7 @@ namespace KuryeTycoon
 
         static void LoadPack()
         {
+            YesilsizYenile();
             if (packBuildings != null) return;
             AtolyeAyari.Yenile();
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
@@ -1560,13 +1571,13 @@ namespace KuryeTycoon
                 if (CityMap.KirPlanli && cyap != null)
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
-                if (!BosSehir) KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
+                if (!BosSehir && !YesilSiz) KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 Bolum(Dil.L("kır ormanı"));
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
                 else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
-                Cim.Kur(root, map, cimEvler);
+                if (!YesilSiz) Cim.Kur(root, map, cimEvler);
                 Bolum(Dil.L("çim"));
             }
             int sira = 0;
@@ -1879,6 +1890,7 @@ namespace KuryeTycoon
                 CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
                 CityMap.KirNehirUzak(Vector2.zero); Arazi.Z(0f, 0f); Arazi.Tepe(-30f, -30f);
                 _ = AtolyeAyari.SehirYukseltisi; _ = AtolyeAyari.PastelZemin;
+                YesilsizYenile();
                 OrganikZemin.OnHesapBaslat();
                 OrganikSehir3D.OnHesapBaslat();
                 int durum = KirDurum.EnYakin();
@@ -2041,6 +2053,13 @@ namespace KuryeTycoon
                 }
             });
 
+            // u335: yeşilsiz: kır zemini düz nötr toprak, tarla yok
+            if (YesilSiz)
+            {
+                Color32 tp = YesilsizToprak;
+                for (int k = 0; k < px.Length; k++) px[k] = tp;
+                return px;
+            }
             // Tarlalar: ekin sıraları (yatay ya da dikey), kenarda koyu çit izi, hafif renk dalgası; mevsim tonuna doğru kayar
             int fi = 0;
             foreach (var f in map.Fields)

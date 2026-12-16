@@ -20,7 +20,7 @@ namespace KuryeTycoon
                                         // doku 2304 × 2144 (≈ 4,9 milyon piksel; sınır 4096)
         const int MeshAdim = 4;          // mesh: kare başına 4×4 hücre (nehir kıyısı eğimi için)
 
-        enum Desen { Cim, Bahce, Kaldirim, Plaka, Beton, Kum }
+        enum Desen { Cim, Bahce, Kaldirim, Plaka, Beton, Kum, Toprak }
 
         static Texture2D doku;
         static Material malzeme;
@@ -47,6 +47,7 @@ namespace KuryeTycoon
         /// <summary>u157: ön hesabı başlatır (ana iş parçacığında; ortak önbellekler burada ısınır).</summary>
         public static void OnHesapBaslat()
         {
+            YesilsizOku();
             onGorev = null;
             if (!SehirPlani.Aktif) return;
             Isit();
@@ -97,6 +98,7 @@ namespace KuryeTycoon
         /// <summary>Zemin mesh'ini ve dokusunu kurar. parent: City3D kökü; ornek: binaların gölgelendiricisi.</summary>
         public static GameObject Kur(Transform parent, Material ornek)
         {
+            YesilsizOku();
             if (!SehirPlani.Aktif) return null;
             int W = CityMap.Width, H = CityMap.Height;
             // u157: ön hesap (arka planda başladıysa sonucu; yoksa burada)
@@ -168,6 +170,18 @@ namespace KuryeTycoon
 
         static Desen KareDeseni(int x, int y)
         {
+            var d = KareDeseniIc(x, y);
+            // u335: yeşilsiz (City3D.YesilSiz): çim ve bahçe kareleri düz toprak (Toprak deseni)
+            if (yesilsizOn && (d == Desen.Cim || d == Desen.Bahce)) return Desen.Toprak;
+            return d;
+        }
+
+        // ana iş parçacığında okunur (PlayerPrefs iş parçacığından okunamaz): Kur / ön hesap başlarken
+        static bool yesilsizOn;
+        public static void YesilsizOku() => yesilsizOn = City3D.YesilSiz;
+
+        static Desen KareDeseniIc(int x, int y)
+        {
             if (CityMap.WaterAt(x, y)) return Desen.Kum;
             if (SehirPlani.RayKaresi(x, y)) return Desen.Kum;        // demiryolu şeridi, peron çevresi: cüruf / çakıl (çim bitmez)
             var z = DuzBolge(x, y);
@@ -228,6 +242,7 @@ namespace KuryeTycoon
         /// <summary>"Oyunda pastel zemin" (AtolyeAyari): Bina Atölyesi'nin zemin paleti; iri, yumuşak lekeler, derz yok.</summary>
         static Color PastelRenk(Desen d, float wx, float wy)
         {
+            if (d == Desen.Toprak) return City3D.YesilsizToprak;
             float n1 = Mathf.PerlinNoise(wx * 0.8f + 3.1f, wy * 0.8f + 9.7f);
             float n2 = Mathf.PerlinNoise(wx * 3.1f + 1.7f, wy * 3.1f + 4.4f);
             float leke = n1 > 0.58f ? 1f : n2 > 0.7f ? 0.5f : 0f;        // basamaklı: suluboya lekesi gibi
@@ -254,6 +269,7 @@ namespace KuryeTycoon
 
         static Color Renk(Desen d, float wx, float wy)
         {
+            if (d == Desen.Toprak) return City3D.YesilsizToprak;
             if (AtolyeAyari.PastelZemin) return PastelRenk(d, wx, wy);
             switch (d)
             {
