@@ -689,3 +689,79 @@
     border-bottom-width: 1px;
     border-color: rgba(255, 255, 255, 0.45);
 }
+
+/* ==== u322 (Erman: not bloğu, zarf ve silgi "alakasız / dandik"; seçimleri): başlık cilalı ceviz kaideli PİRİNÇ MASA
+   İSİMLİĞİ (isimlik.png; yazı pirince kazınmış koyu kahve), "Şirketi kurmaya geç" küçük KURYE ÇANTASI (kurye_canta.png; yazı
+   önündeki krem etiket cebinde; üstüne gelince fermuarı aralanır: kurye_canta_acik.png), "Puanları geri al" ROZET SÖKME
+   PENSESİ (pense.png; çelik alet tepsisi, pensenin ucunda sökülmüş emaye rozet; yazı tepsinin alt yarısında). Hepsi
+   kurulum_form.py > esya_isimlik / esya_kurye_canta / esya_pense (3B + toon). Resimler yoksa sınıflar eklenmez (UiRozetToonArayuz.cs). */
+.pano-perde.rk-toon.rk-duz.rk-ustun.rp-isimlikli .pano-baslik-kutu {
+    background-image: resource("UI/ArayuzToon/isimlik");
+    -unity-slice-left: 80;
+    -unity-slice-top: 40;
+    -unity-slice-right: 80;
+    -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.42px;
+    padding: 18px 50px 32px 50px;
+    rotate: 0deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun.rp-isimlikli .pano-baslik { color: rgb(62, 40, 14); }
+.pano-perde.rk-toon.rk-duz.rk-ustun.rp-isimlikli .pano-baslik-alt { color: rgb(96, 66, 26); }
+
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-canta,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-canta {
+    background-image: resource("UI/ArayuzToon/kurye_canta");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    border-width: 0;
+    width: 280px;
+    min-width: 280px;
+    height: 150px;
+    min-height: 150px;
+    padding: 60px 58px 36px 58px;
+    justify-content: center;
+    rotate: -2deg;
+    transition-property: translate, rotate;
+    transition-duration: 0.14s;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-canta:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-canta:hover {
+    background-image: resource("UI/ArayuzToon/kurye_canta_acik");
+    background-color: rgba(0, 0, 0, 0);
+    rotate: 0deg;
+    translate: 0 -3px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-canta .masa-dg-yazi { color: rgb(48, 34, 20); font-size: 16px; -unity-text-align: middle-center; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-canta .masa-dg-alt { color: rgb(110, 80, 40); -unity-text-align: middle-center; }
+
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense:hover {
+    background-image: resource("UI/ArayuzToon/pense");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    border-width: 0;
+    width: 300px;
+    min-width: 300px;
+    height: 105px;
+    min-height: 105px;
+    padding: 46px 22px 12px 22px;
+    justify-content: center;
+    rotate: 1.5deg;
+    transition-property: translate, rotate;
+    transition-duration: 0.14s;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense:hover { rotate: 0deg; translate: 0 -2px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense.tehlike:hover { -unity-background-image-tint-color: rgb(255, 176, 160); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense .masa-dg-yazi { color: rgb(244, 236, 218); -unity-text-align: middle-center; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-pense .masa-dg-alt { color: rgb(204, 198, 186); -unity-text-align: middle-center; }
+/* u322: çanta (150 px) ve pense tepsisi (105 px) eski alt şeritten (120 px) uzun: ekranın altından taşmasınlar */
+.pano-perde.rk-toon.rk-duz.rk-ustun.rp-isimlikli .pano-alt { height: 160px; bottom: 36px; align-items: center; }

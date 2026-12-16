@@ -1933,6 +1933,148 @@ def esya_rozet_kapat(K, L):
                 zf, zf + 0.15 * u, M['altin_koyu'], "Fr_kapat_cizgi")
 
 
+
+# ------------------------------------------------------------------ u322: rozet panosu masasi, yeni uc esya (Erman: not blogu,
+# zarf ve silgi "alakasiz / dandik"; secimleri: pirinc masa isimligi, kurye cantasi, rozet sokme pensesi)
+def esya_isimlik(K, L):
+    """u322: rozet panosunun basligi: cilali ceviz kaideli pirinc masa isimligi (odul plaketi gibi). Kaidenin on yuzu bir ton
+    koyu serit (egik yuz), ust kenarda ince isik cizgisi; ustunde genis pahli firca izli pirinc levha, kenara paralel cift oyma
+    cizgi, iki ucta yarikli vida. Ortasi bos (baslik ve aciklama arayuzde, koyu kahve kazima). 9 dilim: yanlar 80, ust 40, alt 60."""
+    u = K.m
+    ceviz = duz_mat("Fi_ceviz", '#5C3520', 0.42, kaplama=0.25, gurultu=0.3)
+    ceviz_on = duz_mat("Fi_ceviz_on", '#3E2214', 0.5, kaplama=0.15, gurultu=0.25)
+    isik = duz_mat("Fi_ceviz_isik", '#8A5A36', 0.35, kaplama=0.35)
+    taban = duz_mat("Fi_plaka_taban", '#9C6F22', 0.4, kaplama=0.3)
+    yuz = _fr_pirinc("Fi_plaka", '#E6BA5C')
+    oyma = duz_mat("Fi_plaka_oyma", '#8A5E1C', 0.5)
+    vida = duz_mat("Fi_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fi_yiv", '#4A3618', 0.6)
+    x0, y0, x1, y1 = 14.0, 14.0, K.W - 14.0, K.H - 16.0
+    # kaide: govde, on (egik) yuz serit, ust kenarda isik cizgisi
+    _fr_levha(K, L, x0, y0, x1, y1, 12.0, 0.0, 9.0 * u, ceviz, "Fi_kaide", pah=2.5 * u)
+    _fr_levha(K, L, x0 + 4, y1 - 34.0, x1 - 4, y1 - 3, 8.0, 0.0, 9.4 * u, ceviz_on, "Fi_kaide_on", pah=1.5 * u)
+    _fr_levha(K, L, x0 + 10, y0 + 5, x1 - 10, y0 + 8, 1.5, 0.0, 9.3 * u, isik, "Fi_kaide_isik")
+    # pirinc levha
+    px0, py0, px1, py1 = x0 + 26.0, y0 + 16.0, x1 - 26.0, y1 - 44.0
+    zp = 14.0 * u
+    _fr_levha(K, L, px0, py0, px1, py1, 7.0, 0.0, 11.0 * u, taban, "Fi_plaka_taban", pah=1.0 * u)
+    _fr_levha(K, L, px0 + 3, py0 + 3, px1 - 3, py1 - 3, 5.0, 0.0, zp, yuz, "Fi_plaka", pah=2.6 * u)
+    for d in (9.0, 13.0):
+        _fr_cerceve(K, L, (px0 + d, py0 + d, px1 - d, py1 - d), (px0 + d + 1.4, py0 + d + 1.4, px1 - d - 1.4, py1 - d - 1.4),
+                    4.0, 2.6, zp, zp + 0.15 * u, oyma, "Fi_plaka_oyma")
+    cy = (py0 + py1) / 2.0
+    for px, aci in ((px0 + 28.0, 25.0), (px1 - 28.0, -35.0)):
+        vx, vy = K.p(px, cy)
+        kubbe(vx, vy, zp, 7.5 * u, 7.5 * u, 3.0 * u, vida, "Fi_vida", L)
+        prizma(dondur_dikdortgen(K, px, cy, 11.5, 1.9, aci), zp + 2.0 * u, zp + 3.06 * u, "Fi_yiv", yiv, L)
+
+
+def esya_kurye_canta(K, L, acik):
+    """u322: "Sirketi kurmaya gec": kucuk termal kurye cantasi (onden). Sari su gecirmez kumas govde (yuvarlak koseli,
+    hafif kabarik), ustte bir ton koyu kapak ve etrafinda gri fermuar (disler), ustte siyah kayis sap, altta reflektor serit,
+    onde dikisli krem etiket cebi (yazi arayuzde burada). acik > 0: kapak o kadar piksel kalkik, fermuar araligindan koyu ic
+    gorunur (ustune gelince). Dilimsiz."""
+    u = K.m
+    kumas = duz_mat("Fc_kumas", '#E8AE34', 0.7, kaplama=0.05, gurultu=0.22)
+    kapak = duz_mat("Fc_kapak", '#D29A26', 0.68, kaplama=0.05, gurultu=0.2)
+    ic = duz_mat("Fc_ic", '#2A2420', 0.9)
+    fermuar = duz_mat("Fc_fermuar", '#6E6E74', 0.5, kaplama=0.2)
+    dis = duz_mat("Fc_fermuar_dis", '#9A9AA2', 0.4, kaplama=0.3)
+    kayis = duz_mat("Fc_kayis", '#24232A', 0.7, gurultu=0.2)
+    refl = duz_mat("Fc_reflektor", '#C9CDD6', 0.3, kaplama=0.6)
+    etk = kagit_mat("Fc_etiket", '#F3EBD8')
+    dikis = duz_mat("Fc_dikis", '#7A5418', 0.8)
+    x0, x1 = 40.0, K.W - 40.0
+    yk, yb = 86.0, K.H - 18.0             # kapagin alti / govdenin alti
+    # govde (kabarik: iki kat, ortasi yuksek)
+    _fr_levha(K, L, x0, yk, x1, yb, 26.0, 0.0, 16.0 * u, kumas, "Fc_govde", pah=6.0 * u, n=10)
+    _fr_levha(K, L, x0 + 16, yk + 14, x1 - 16, yb - 14, 18.0, 0.0, 19.0 * u, kumas, "Fc_govde_kabarik", pah=5.0 * u, n=10)
+    # reflektor serit
+    _fr_levha(K, L, x0 + 6, yb - 46.0, x1 - 6, yb - 34.0, 2.0, 0.0, 19.4 * u, refl, "Fc_reflektor")
+    # on etiket cebi (dikisli)
+    ex0, ey0, ex1, ey1 = x0 + 70.0, yk + 30.0, x1 - 70.0, yb - 58.0
+    _fr_levha(K, L, ex0, ey0, ex1, ey1, 8.0, 0.0, 20.0 * u, etk, "Fc_etiket", pah=1.2 * u)
+    _fr_cerceve(K, L, (ex0 + 6, ey0 + 6, ex1 - 6, ey1 - 6), (ex0 + 7.2, ey0 + 7.2, ex1 - 7.2, ey1 - 7.2), 5.0, 4.0,
+                20.0 * u, 20.15 * u, dikis, "Fc_dikis")
+    # fermuar araligi (acikken koyu ic gorunur)
+    ya = yk - 6.0 - acik
+    if acik > 0:
+        _fr_levha(K, L, x0 + 10, ya, x1 - 10, yk + 8.0, 6.0, 0.0, 15.0 * u, ic, "Fc_ic")
+    # kapak
+    _fr_levha(K, L, x0 - 2, 38.0 - acik, x1 + 2, ya + 8.0, 22.0, 0.0, 17.5 * u, kapak, "Fc_kapak", pah=5.0 * u, n=10)
+    # fermuar: kapagin alt kenari boyunca serit + disler
+    fy = ya + 6.0
+    _fr_levha(K, L, x0 + 8, fy - 3.0, x1 - 8, fy + 3.0, 2.0, 0.0, 18.2 * u, fermuar, "Fc_fermuar")
+    x = x0 + 12.0
+    while x < x1 - 12.0:
+        prizma(dondur_dikdortgen(K, x, fy, 2.2, 5.0, 0.0), 18.2 * u, 18.9 * u, "Fc_fermuar_dis", dis, L)
+        x += 5.0
+    # cekecek (sag ucta)
+    prizma(dondur_dikdortgen(K, x1 - 30.0, fy + 9.0, 7.0, 16.0, 8.0), 18.9 * u, 19.8 * u, "Fc_cekecek", dis, L)
+    # sap: kapagin ustunde kemer kayis
+    yol = []
+    for i in range(17):
+        t = i / 16.0
+        px = K.W * 0.36 + (K.W * 0.28) * t
+        py = 40.0 - acik - 26.0 * math.sin(math.pi * t)
+        wx, wy = K.p(px, py)
+        yol.append((wx, wy, (19.0 + 5.0 * math.sin(math.pi * t)) * u))
+    boru_yol(yol, 4.6 * u, kayis, "Fc_sap", L, segs=12)
+    for px in (K.W * 0.36, K.W * 0.64):
+        prizma(dondur_dikdortgen(K, px, 44.0 - acik, 22.0, 12.0, 0.0), 17.5 * u, 19.5 * u, "Fc_sap_ayak", kayis, L)
+
+
+def esya_pense(K, L):
+    """u322: "Puanlari geri al": rozet sokme pensesi. Koyu celik alet tepsisi (kalkik kenarli, ici bir ton koyu); tepsinin ust
+    yarisinda yatay duran pense: kirmizi kaucuk sapli iki kol, celik govde ve perno, uclarinda sokulmus kucuk emaye rozet
+    (bordo, altin kenarli, yildizli). Alt yarisi bos (yazi arayuzde, acik krem). Dilimsiz."""
+    u = K.m
+    tepsi = duz_mat("Fs_tepsi", '#3F444C', 0.45, kaplama=0.25, gurultu=0.15)
+    taban = duz_mat("Fs_tepsi_ic", '#2E3238', 0.6, gurultu=0.2)
+    celik = duz_mat("Fs_celik", '#B8BEC8', 0.3, kaplama=0.5)
+    celik_k = duz_mat("Fs_celik_koyu", '#7C838E', 0.35, kaplama=0.4)
+    sap = duz_mat("Fs_sap", '#C8352C', 0.55, kaplama=0.15)
+    emaye = duz_mat("Fs_emaye", '#7A1F2C', 0.3, kaplama=0.5)
+    altin = duz_mat("Fs_altin", '#F0C860', 0.3, kaplama=0.5)
+    x0, y0, x1, y1 = 12.0, 12.0, K.W - 12.0, K.H - 14.0
+    _fr_levha(K, L, x0, y0, x1, y1, 16.0, 0.0, 8.0 * u, tepsi, "Fs_tepsi", pah=2.5 * u)
+    _fr_levha(K, L, x0 + 10, y0 + 10, x1 - 10, y1 - 10, 10.0, 0.0, 8.3 * u, taban, "Fs_tepsi_ic", pah=1.0 * u)
+    z = 9.0 * u
+    py = y0 + 46.0                         # pensenin ekseni (ust yari)
+    pvx = K.W * 0.36                       # perno
+    # kollar: pernodan saga, hafif acilan iki kirmizi sap
+    for yon in (-1.0, 1.0):
+        yol = []
+        for i in range(13):
+            t = i / 12.0
+            px = pvx + 18.0 + t * (K.W * 0.50)
+            pyy = py + yon * (4.0 + 13.0 * t * t)
+            wx, wy = K.p(px, pyy)
+            yol.append((wx, wy, z + 5.0 * u))
+        boru_yol(yol, 6.5 * u, sap, "Fs_sap", L, segs=12)
+        # celik kol (sapin girdigi yer)
+        prizma(dondur_dikdortgen(K, pvx + 14.0, py + yon * 3.5, 28.0, 7.0, yon * 3.0), z, z + 4.0 * u, "Fs_kol", celik_k, L)
+    # govde ve agizlar (perno solunda, uca dogru incelen iki cene)
+    govde = [(pvx - 16.0, py - 13.0), (pvx + 14.0, py - 11.0), (pvx + 14.0, py + 11.0), (pvx - 16.0, py + 13.0)]
+    prizma(_ccw([K.p(a, b) for a, b in govde]), z, z + 5.0 * u, "Fs_govde", celik, L, pah=1.2 * u, pah_seg=2)
+    for yon in (-1.0, 1.0):
+        cene = [(pvx - 16.0, py + yon * 1.0), (pvx - 16.0, py + yon * 12.0), (pvx - 60.0, py + yon * 5.0), (pvx - 66.0, py + yon * 1.0)]
+        prizma(_ccw([K.p(a, b) for a, b in cene]), z, z + 4.6 * u, "Fs_cene", celik, L, pah=1.0 * u, pah_seg=2)
+    wx, wy = K.p(pvx, py)
+    silindir_z(wx, wy, z + 5.0 * u, z + 6.5 * u, 6.0 * u, celik_k, "Fs_perno", L, segs=24)
+    # uclarinda emaye rozet
+    rx, ry = pvx - 84.0, py
+    wx, wy = K.p(rx, ry)
+    silindir_z(wx, wy, z, z + 3.5 * u, 17.0 * u, altin, "Fs_rozet_kenar", L, segs=40)
+    silindir_z(wx, wy, z + 3.5 * u, z + 4.2 * u, 14.0 * u, emaye, "Fs_rozet", L, segs=40, pah=0.0)
+    yildiz = []
+    for k in range(10):
+        a = math.radians(-90.0 + 36.0 * k)
+        rr = 9.0 if k % 2 == 0 else 3.8
+        yildiz.append(K.p(rx + rr * math.cos(a), ry + rr * math.sin(a)))
+    prizma(_ccw(yildiz), z + 4.2 * u, z + 4.9 * u, "Fs_rozet_yildiz", altin, L)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -1964,6 +2106,11 @@ ESYA_TANIM = (
     ("rozet_etiket", 460, 300, lambda K, L: esya_rozet_etiket(K, L), (5, 7, 2)),
     ("pirinc_plaka", 360, 110, lambda K, L: esya_pirinc_plaka(K, L), (3, 5, 1)),
     ("rozet_kapat", 300, 110, lambda K, L: esya_rozet_kapat(K, L), (3, 5, 1)),
+    # u322: rozet panosunun basligi, ana eylem ve sifirlama
+    ("isimlik", 760, 200, lambda K, L: esya_isimlik(K, L), (5, 8, 2)),
+    ("kurye_canta", 560, 300, lambda K, L: esya_kurye_canta(K, L, 0.0), (6, 9, 2)),
+    ("kurye_canta_acik", 560, 300, lambda K, L: esya_kurye_canta(K, L, 10.0), (6, 9, 2)),
+    ("pense", 600, 210, lambda K, L: esya_pense(K, L), (5, 8, 2)),
 )
 
 

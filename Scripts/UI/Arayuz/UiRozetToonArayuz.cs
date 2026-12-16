@@ -54,6 +54,11 @@ namespace KuryeTycoon
             // Resimler yoksa düğmeler eski kargo etiketi kalır.
             bool masaEsya = Resources.Load<Texture2D>("UI/ArayuzToon/silgi_mavi") != null;
             bool zarfVar = Resources.Load<Texture2D>("UI/ArayuzToon/zarf") != null;
+            // u322 (Erman: not bloğu, zarf ve silgi "alakasız / dandik"): başlık pirinç masa isimliği, ana eylem kurye çantası,
+            // sıfırlama rozet sökme pensesi (RozetToon.uss > u322). Resimler yoksa önceki eşyalar kalır.
+            bool cantaVar = Resources.Load<Texture2D>("UI/ArayuzToon/kurye_canta") != null;
+            bool penseVar = Resources.Load<Texture2D>("UI/ArayuzToon/pense") != null;
+            panoPerde?.EnableInClassList("rp-isimlikli", Resources.Load<Texture2D>("UI/ArayuzToon/isimlik") != null);
             // u306: "Geri" bardak altında: ok yok (Erman), yazı tam ortada
             if (Resources.Load<Texture2D>("UI/ArayuzToon/bardak_alti") != null)
                 panoPerde?.Query<Button>(className: "pano-geri").ForEach(g => g.text = g.text.TrimStart('\u2190', ' ').Trim());
@@ -61,8 +66,8 @@ namespace KuryeTycoon
             {
                 if (masaEsya)
                 {
-                    if (b.ClassListContains("ilk")) b.AddToClassList("rp-silgi");
-                    else if (b.ClassListContains("vurgu")) b.AddToClassList(zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
+                    if (b.ClassListContains("ilk")) b.AddToClassList(penseVar ? "rp-pense" : "rp-silgi");
+                    else if (b.ClassListContains("vurgu")) b.AddToClassList(cantaVar ? "rp-canta" : zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
                 }
                 if (!b.ClassListContains("vurgu")) return;
                 void Temizle()
