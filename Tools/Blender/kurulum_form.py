@@ -835,6 +835,51 @@ def kur_damga():
     for o in parcalar:
         o.rotation_euler = (0.0, 0.0, don)
         o.location = (dx, dy, z)
+    # u306: damganin onundeki pirinc plakada kabartma "Order Please" (Erman'in isaretledigi yer). Plakanin on yuzu -Y'ye bakar;
+    # yazi egrisi XY'de cizilir, X'te 90 derece dikilir, damgayla birlikte don kadar doner.
+    yazi_plaka(L, dx, dy, z, don)
+
+
+def _damga_fontu():
+    adaylar = [r"C:\Windows\Fonts\ariblk.ttf", r"C:\Windows\Fonts\arialbd.ttf", r"C:\Windows\Fonts\segoeuib.ttf",
+               "/System/Library/Fonts/Supplemental/Arial Black.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"]
+    for yol in adaylar:
+        if os.path.isfile(yol):
+            try:
+                return bpy.data.fonts.load(yol, check_existing=True)
+            except Exception as e:
+                log("yazi tipi acilamadi:", yol, e)
+    return None
+
+
+def yazi_plaka(L, dx, dy, z, don):
+    try:
+        cv = bpy.data.curves.new("Fp_damga_yazi", 'FONT')
+        cv.body = "Order Please"
+        f = _damga_fontu()
+        if f is not None:
+            cv.font = f
+        cv.size = mm(5.6)
+        cv.align_x = 'CENTER'
+        cv.align_y = 'CENTER'
+        cv.extrude = mm(0.25)
+        cv.bevel_depth = mm(0.08)
+        ob = bpy.data.objects.new("Fp_damga_yazi", cv)
+        SC.collection.objects.link(ob)
+        ob.data.materials.append(duz_mat("Fp_damga_yazi", '#F3D683', 0.3, metalik=0.6))
+        lx, ly, lz = 0.0, -mm(21.2) - mm(0.9), mm(12.5)
+        ca, sa = math.cos(don), math.sin(don)
+        ob.rotation_euler = (math.pi / 2.0, 0.0, don)
+        ob.location = (dx + lx * ca - ly * sa, dy + lx * sa + ly * ca, z + lz)
+        # plakaya sigsin: genisligi 36 mm'yi asarsa kucult
+        bpy.context.view_layer.update()
+        gen = ob.dimensions.x
+        if gen > mm(36.0):
+            k = mm(36.0) / gen
+            ob.scale = (k, k, 1.0)
+        L.append(ob)
+    except Exception as e:
+        log("damga yazisi kurulamadi:", e)
 
 
 def kur_damga_isik():
@@ -1403,108 +1448,243 @@ def esya_not_blogu(K, L):
 
 
 # ---------------------------------------------------------------- u305: rozet panosunda Geri ve "Sirketi kurmaya gec"
-def esya_bardak_alti(K, L):
-    """u305: karton bardak alti (rozet panosunda "Geri"): krem-kraft yuvarlak karton, kenari tirtikli (dalgali), iki ince
-    basili halka (lacivert), ustunde hafif kahve halkasi lekesi. Dilimsiz: arayuzde kare oldugu gibi."""
-    kart = kagit_mat("Fp_bardakalti", '#E3CFA4')
-    cx, cy, r = K.W / 2.0, K.H / 2.0, K.W / 2.0 - 14.0
-    pts = []
-    for k in range(96):
-        a = 2 * math.pi * k / 96
-        rr = r - 2.2 * (0.5 + 0.5 * math.cos(a * 32))
-        pts.append(K.p(cx + rr * math.cos(a), cy + rr * math.sin(a)))
-    prizma(_ccw(pts), 0.0, mm(1.4), "Fp_bardakalti", kart, L, pah=mm(0.3), pah_seg=2)
-    lac = duz_mat("Fp_bardakalti_baski", '#2E3F74', 0.8)
-    for (r0, r1) in ((r - 16.0, r - 12.5), (r - 22.0, r - 20.5)):
-        dis = [K.p(cx + r1 * math.cos(2 * math.pi * k / 72), cy + r1 * math.sin(2 * math.pi * k / 72)) for k in range(72)]
-        ic = [K.p(cx + r0 * math.cos(2 * math.pi * k / 72), cy + r0 * math.sin(2 * math.pi * k / 72)) for k in range(72)]
-        bm = bmesh.new()
-        vd = [bm.verts.new((x, y, mm(1.42))) for x, y in dis]
-        vi = [bm.verts.new((x, y, mm(1.42))) for x, y in ic]
-        for k in range(72):
-            bm.faces.new((vd[k], vd[(k + 1) % 72], vi[(k + 1) % 72], vi[k]))
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        ob = _nesne(bm, "Fp_bardakalti_halka", lac, L, duz=True)
-        me = ob.data
-        if len(me.polygons) and me.polygons[0].normal.z < 0:
-            bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
-    # kahve halkasi lekesi (yarim, sag altta)
-    leke = duz_mat("Fp_bardakalti_leke", '#B58E5A', 0.9)
-    lx, ly, lr = cx + 10.0, cy + 8.0, r * 0.62
+def _halka_mesh(K, cx, cy, r0, r1, z, mat, ad, L, n=96, a0=0.0, a1=360.0, dalga=None):
+    """Duz halka (ya da yay) seridi: r0 ic, r1 dis yaricap (piksel), z yukseklik; dalga(a) -> (dr0, dr1) duzensizlik."""
     bm = bmesh.new()
-    n = 48
     vd, vi = [], []
-    for k in range(n + 1):
-        a = math.radians(-20 + 230 * k / n)
-        w = 2.2 + 1.4 * math.sin(a * 3.0)
-        vd.append(bm.verts.new(K.p(lx + (lr + w) * math.cos(a), ly + (lr + w) * math.sin(a)) + (mm(1.415),)))
-        vi.append(bm.verts.new(K.p(lx + lr * math.cos(a), ly + lr * math.sin(a)) + (mm(1.415),)))
+    kapali = abs(a1 - a0) >= 359.9
+    m = n if kapali else n + 1
+    for k in range(m):
+        a = math.radians(a0 + (a1 - a0) * k / n)
+        d0, d1 = dalga(a) if dalga else (0.0, 0.0)
+        vd.append(bm.verts.new(K.p(cx + (r1 + d1) * math.cos(a), cy + (r1 + d1) * math.sin(a)) + (z,)))
+        vi.append(bm.verts.new(K.p(cx + (r0 + d0) * math.cos(a), cy + (r0 + d0) * math.sin(a)) + (z,)))
     for k in range(n):
-        bm.faces.new((vd[k], vd[k + 1], vi[k + 1], vi[k]))
+        k2 = (k + 1) % m
+        bm.faces.new((vd[k], vd[k2], vi[k2], vi[k]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    ob = _nesne(bm, "Fp_bardakalti_leke", leke, L, duz=True)
+    ob = _nesne(bm, ad, mat, L, duz=True)
     me = ob.data
     if len(me.polygons) and me.polygons[0].normal.z < 0:
         bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+    return ob
+
+
+def esya_bardak_alti(K, L):
+    """u305 / u306: karton bardak alti (rozet panosunda "Geri"). u306 (Erman: "kalitesiz"): kalin presli karton (yuvarlatilmis
+    kenar, yan yuzu bir ton koyu), tirtikli kenar, lacivert genis baski bandi + ince altin cizgi + noktali halka, ortasi bos
+    (yazi arayuzde tam ortada), duzensiz iki yarim kahve halkasi lekesi, yuzeyde hafif lif dokusu. Dilimsiz."""
+    kart = kagit_mat("Fp_bardakalti", '#E6D3AA')
+    kenar = kagit_mat("Fp_bardakalti_kenar", '#C9B386')
+    cx, cy, r = K.W / 2.0, K.H / 2.0, K.W / 2.0 - 16.0
+    zh = mm(2.2)
+
+    def kontur(rr0, n=120, dis=2.6):
+        return [K.p(cx + (rr0 - dis * (0.5 + 0.5 * math.cos(2 * math.pi * k / n * 40))) * math.cos(2 * math.pi * k / n),
+                    cy + (rr0 - dis * (0.5 + 0.5 * math.cos(2 * math.pi * k / n * 40))) * math.sin(2 * math.pi * k / n))
+                for k in range(n)]
+    prizma(_ccw(kontur(r)), 0.0, zh * 0.55, "Fp_bardakalti_kenar", kenar, L, pah=mm(0.3), pah_seg=2)
+    prizma(_ccw(kontur(r - 1.2)), zh * 0.5, zh, "Fp_bardakalti", kart, L, pah=mm(0.9), pah_seg=4)
+    lac = duz_mat("Fp_bardakalti_baski", '#2B3C72', 0.75)
+    altin = duz_mat("Fp_bardakalti_altin", '#C49A3A', 0.45, metalik=0.3)
+    z = zh + mm(0.01)
+    _halka_mesh(K, cx, cy, r - 30.0, r - 14.0, z, lac, "Fp_bardakalti_bant", L)
+    _halka_mesh(K, cx, cy, r - 35.0, r - 33.0, z, altin, "Fp_bardakalti_altin", L)
+    _halka_mesh(K, cx, cy, r - 12.0, r - 10.8, z, lac, "Fp_bardakalti_ince", L)
+    # bandin ustunde krem noktalar (baski)
+    krem = duz_mat("Fp_bardakalti_nokta", '#EFE3C4', 0.8)
+    for k in range(36):
+        a = 2 * math.pi * k / 36
+        wx, wy = K.p(cx + (r - 22.0) * math.cos(a), cy + (r - 22.0) * math.sin(a))
+        silindir_z(wx, wy, z, z + mm(0.02), 2.2 * K.m, krem, "Fp_bardakalti_nokta", L, segs=10, pah=0.0)
+    # kahve halkasi lekeleri: duzensiz kalinlikta iki yarim halka (ic kenar koyu, disi acik)
+    leke = duz_mat("Fp_bardakalti_leke", '#A47C4A', 0.9)
+    leke2 = duz_mat("Fp_bardakalti_leke2", '#C09B68', 0.9)
+    lx, ly = cx + 14.0, cy + 10.0
+    _halka_mesh(K, lx, ly, r * 0.60, r * 0.60 + 3.0, z + mm(0.01), leke, "Fp_bardakalti_leke", L, n=64, a0=-30.0, a1=200.0,
+                dalga=lambda a: (0.0, 1.6 * math.sin(a * 3.0) + 1.0 * math.sin(a * 7.0 + 1.0)))
+    _halka_mesh(K, lx, ly, r * 0.60 + 3.0, r * 0.60 + 7.0, z + mm(0.008), leke2, "Fp_bardakalti_leke2", L, n=64, a0=-25.0,
+                a1=150.0, dalga=lambda a: (1.6 * math.sin(a * 3.0) + 1.0 * math.sin(a * 7.0 + 1.0), 2.0 * math.sin(a * 5.0)))
+    _halka_mesh(K, cx - 18.0, cy - 6.0, r * 0.52, r * 0.52 + 2.2, z + mm(0.009), leke2, "Fp_bardakalti_leke3", L, n=48,
+                a0=150.0, a1=250.0, dalga=lambda a: (0.0, 1.2 * math.sin(a * 4.0)))
 
 
 def esya_zarf(K, L, acik):
-    """u305: muhurlu kurulus zarfi (rozet panosunda "Sirketi kurmaya gec"): kraft zarf, ustte kapanan ucgen kapak (kat
-    cizgileri hafif kabarik), kapagin ucunda kirmizi mum muhur (duzensiz kenarli, ortasi kabartmali halka ve yildiz).
-    acik > 0: kapak ust kenarindan o kadar derece kalkik (fare ustundeyken). Yazi arayuzde zarfin alt yarisinda. Dilimsiz."""
-    kraft = kagit_mat("Fp_zarf", '#CDA772')
-    kraft_k = kagit_mat("Fp_zarf_kat", '#BF9862')
+    """u305 / u306: muhurlu kurulus zarfi (rozet panosunda "Sirketi kurmaya gec"). u306 (Erman: "kalitesiz"): zarfin govdesi
+    icindeki evrakla hafif kabarik (izgara ag; toon'da yumusak isik gecisi), alt ve yan kat paylari kabarikligi izleyen ayri
+    yapraklar (kenarlari pahli), ust kapak kalinligi olan yaprak; mum muhur duzensiz, damlali ve parlak; sag ust kosede
+    tirtikli kenarli pul ve ustune damga (posta muhru halkalari ve dalgali cizgiler). acik > 0: kapak o kadar derece kalkik.
+    Yazi arayuzde muhrun altinda. Dilimsiz."""
+    kraft = kagit_mat("Fp_zarf", '#CFA874')
+    kraft_k = kagit_mat("Fp_zarf_kat", '#C29B66')
+    kraft_a = kagit_mat("Fp_zarf_kapak", '#D6B07C')
     x0, y0, x1, y1 = 26.0, 20.0, K.W - 26.0, K.H - 22.0
-    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, 5.0, 3)])
-    prizma(pts, 0.0, mm(0.8), "Fp_zarf", kraft, L, pah=mm(0.25), pah_seg=2)
-    # yan ve alt kat paylari (alttan iki ucgen: hafif koyu, kenari kabarik)
-    my = (y0 + y1) / 2.0 + 18.0
-    for tri in (((x0 + 3, y1 - 3), (x0 + 3, y0 + 30), ((x0 + x1) / 2.0 - 60.0, my)),
-                ((x1 - 3, y1 - 3), (x1 - 3, y0 + 30), ((x0 + x1) / 2.0 + 60.0, my))):
-        prizma(_ccw([K.p(x, y) for x, y in tri]), mm(0.8), mm(1.0), "Fp_zarf_kat", kraft_k, L, pah=mm(0.1), pah_seg=1)
-    # ust kapak: ust kenar menteseli ucgen; acik derece kalkik
-    t = math.radians(acik)
+    gx, gy = x1 - x0, y1 - y0
     ux = (x0 + x1) / 2.0
-    uy = y0 + (y1 - y0) * 0.40
+    zt = mm(0.8)
+
+    def kab(px, py):
+        u = max(0.0, min(1.0, (px - x0) / gx)) * 2.0 - 1.0
+        v = max(0.0, min(1.0, (py - y0) / gy)) * 2.0 - 1.0
+        return zt + mm(3.2) * (1.0 - u * u) ** 1.5 * (1.0 - v * v) ** 1.5
+
+    def kabarik_ag(pts_px, ad, mat, dz, nu=40, nv=16, kalin=mm(0.3)):
+        """Ucgen / dortgen bolgeyi (piksel kose listesi, 3 ya da 4 kose) kabarikligi izleyen ag yaprak olarak kurar."""
+        bm = bmesh.new()
+        if len(pts_px) == 3:
+            A, B, C = pts_px
+            sat = []
+            for j in range(nv + 1):
+                t = j / float(nv)
+                ps = (A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t)
+                pe = (B[0] + (C[0] - B[0]) * t, B[1] + (C[1] - B[1]) * t)
+                m = max(1, int(round(nu * (1.0 - t))))
+                sat.append([bm.verts.new(K.p(ps[0] + (pe[0] - ps[0]) * i / m, ps[1] + (pe[1] - ps[1]) * i / m)
+                                         + (kab(ps[0] + (pe[0] - ps[0]) * i / m, ps[1] + (pe[1] - ps[1]) * i / m) + dz,))
+                            for i in range(m + 1)])
+            for j in range(nv):
+                a_, b_ = sat[j], sat[j + 1]
+                for i in range(len(a_) - 1):
+                    ib = min(int(round(i * (len(b_) - 1) / max(1, len(a_) - 1))), len(b_) - 1)
+                    ib2 = min(int(round((i + 1) * (len(b_) - 1) / max(1, len(a_) - 1))), len(b_) - 1)
+                    if ib == ib2:
+                        bm.faces.new((a_[i], a_[i + 1], b_[ib]))
+                    else:
+                        bm.faces.new((a_[i], a_[i + 1], b_[ib2], b_[ib]))
+        else:
+            vs = []
+            for j in range(nv + 1):
+                vs.append([bm.verts.new(K.p(x0 + gx * i / nu, y0 + gy * j / nv) + (kab(x0 + gx * i / nu, y0 + gy * j / nv) + dz,))
+                           for i in range(nu + 1)])
+            for j in range(nv):
+                for i in range(nu):
+                    bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        for f in bm.faces:
+            f.smooth = True
+        ob = _nesne(bm, ad, mat, L)
+        me = ob.data
+        if len(me.polygons) and me.polygons[0].normal.z < 0:
+            bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+        try:
+            me.shade_smooth()
+        except Exception:
+            pass
+        try:
+            md = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
+            md.thickness = kalin
+            md.offset = -1.0
+        except Exception as e:
+            log("zarf yapragi kalinligi kurulamadi:", e)
+        return ob
+
+    # govde (kabarik) ve kat paylari (alt, iki yan)
+    kabarik_ag(None or [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "Fp_zarf", kraft, 0.0, kalin=mm(0.8))
+    my = y0 + gy * 0.58
+    kabarik_ag([(x0 + 2, y0 + 28), (x0 + 2, y1 - 2), (ux - 58.0, my)], "Fp_zarf_yan", kraft_k, mm(0.35))
+    kabarik_ag([(x1 - 2, y1 - 2), (x1 - 2, y0 + 28), (ux + 58.0, my)], "Fp_zarf_yan", kraft_k, mm(0.35))
+    kabarik_ag([(x0 + 2, y1 - 2), (x1 - 2, y1 - 2), (ux, my - 10.0)], "Fp_zarf_alt", kraft, mm(0.7))
+    # ust kapak: menteseden kalkik (acik derece)
+    t = math.radians(acik)
+    uy = y0 + gy * 0.42
     boy = uy - (y0 + 2.0)
     uc_y = (y0 + 2.0) + boy * math.cos(t)
-    uc_z = mm(1.3) + boy * K.m * math.sin(t)
-    a = K.p(x0 + 2.0, y0 + 2.0) + (mm(1.3),)
-    b = K.p(x1 - 2.0, y0 + 2.0) + (mm(1.3),)
-    c = K.p(ux, uc_y) + (uc_z,)
+    uc_z = kab(ux, y0 + 2.0) + mm(1.2) + boy * K.m * math.sin(t)
     bm = bmesh.new()
-    va, vb, vc = bm.verts.new(a), bm.verts.new(b), bm.verts.new(c)
-    bm.faces.new((va, vb, vc))
+    n = 24
+    sol, sag = [], []
+    for k in range(n + 1):
+        f = k / float(n)
+        for (lst, xb) in ((sol, x0 + 2.0), (sag, x1 - 2.0)):
+            px = xb + (ux - xb) * f
+            py0 = y0 + 2.0
+            z0 = kab(px, py0) + mm(1.2)
+            pyf = py0 + (uc_y - py0) * f
+            zf = z0 + (uc_z - kab(ux, py0) - mm(1.2)) * f if acik > 0 else kab(px, py0 + boy * f) + mm(1.2)
+            lst.append(bm.verts.new(K.p(px, pyf) + (zf,)))
+    for k in range(n):
+        if k < n - 1:
+            bm.faces.new((sol[k], sag[k], sag[k + 1], sol[k + 1]))
+        else:
+            bm.faces.new((sol[k], sag[k], sol[k + 1]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    ob = _nesne(bm, "Fp_zarf_kapak", kraft, L, duz=True)
+    ob = _nesne(bm, "Fp_zarf_kapak", kraft_a, L)
     me = ob.data
     if len(me.polygons) and me.polygons[0].normal.z < 0:
         bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
     try:
         md = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
-        md.thickness = mm(0.4)
+        md.thickness = mm(0.45)
         md.offset = -1.0
+        md2 = ob.modifiers.new("Pah", 'BEVEL')
+        md2.width = mm(0.2)
+        md2.segments = 2
     except Exception as e:
         log("zarf kapagi kalinligi kurulamadi:", e)
-    # mum muhur: kapagin ucunda (kapak kalkinca onunla birlikte kalkar)
-    mum = duz_mat("Fp_muhur", '#A3201E', 0.35, kaplama=0.3)
-    mum_k = duz_mat("Fp_muhur_koyu", '#7E1414', 0.4, kaplama=0.25)
+    # mum muhur: duzensiz, damlali, parlak
+    mum = duz_mat("Fp_muhur", '#A61F1C', 0.22, kaplama=0.55)
+    mum_k = duz_mat("Fp_muhur_koyu", '#7A1212', 0.3, kaplama=0.4)
     sx, sy = K.p(ux, uc_y - 4.0)
-    sz = uc_z
+    # muhur kapagin ucunun USTUNDE: kapali zarfta kapak kabarikligi izler (ucu govdenin ortasinda, yuksek)
+    sz = uc_z if acik > 0 else kab(ux, uc_y) + mm(1.25)
     blob = []
-    for k in range(40):
-        aa = 2 * math.pi * k / 40
-        rr = 34.0 + 3.5 * math.sin(aa * 5.0 + 0.7) + 2.0 * math.sin(aa * 11.0)
+    for k in range(56):
+        aa = 2 * math.pi * k / 56
+        rr = 36.0 + 4.5 * math.sin(aa * 5.0 + 0.7) + 2.5 * math.sin(aa * 11.0) + 1.5 * math.sin(aa * 17.0 + 2.0)
         blob.append((sx + rr * K.m * math.cos(aa), sy + rr * K.m * math.sin(aa)))
-    prizma(_ccw(blob), sz, sz + mm(2.2), "Fp_muhur", mum, L, pah=mm(1.0), pah_seg=4)
-    silindir_z(sx, sy, sz + mm(2.2), sz + mm(2.5), 24.0 * K.m, mum_k, "Fp_muhur_halka", L, segs=40, pah=mm(0.3))
-    silindir_z(sx, sy, sz + mm(2.5), sz + mm(2.7), 20.0 * K.m, mum, "Fp_muhur_ic", L, segs=40, pah=mm(0.2))
+    prizma(_ccw(blob), sz - mm(0.3), sz + mm(2.0), "Fp_muhur", mum, L, pah=mm(1.2), pah_seg=5)
+    for (aa, rr, buy) in ((0.6, 40.0, 7.0), (2.3, 41.0, 5.0), (3.9, 39.0, 6.0), (5.2, 42.0, 4.5)):
+        kubbe(sx + rr * K.m * math.cos(aa), sy + rr * K.m * math.sin(aa), sz - mm(0.3), buy * K.m, buy * K.m * 0.8, mm(1.3),
+              mum, "Fp_muhur_damla", L)
+    silindir_z(sx, sy, sz + mm(1.6), sz + mm(2.1), 25.0 * K.m, mum_k, "Fp_muhur_halka", L, segs=48, pah=mm(0.35))
+    silindir_z(sx, sy, sz + mm(2.0), sz + mm(2.35), 21.0 * K.m, mum, "Fp_muhur_ic", L, segs=48, pah=mm(0.25))
     yld = []
     for i in range(10):
         rr = 13.0 if i % 2 == 0 else 5.5
         aa = math.radians(-90.0 + 36.0 * i)
         yld.append((sx + rr * K.m * math.cos(aa), sy - rr * K.m * math.sin(aa)))
-    prizma(_ccw(yld), sz + mm(2.7), sz + mm(3.4), "Fp_muhur_yildiz", mum_k, L, pah=mm(0.3), pah_seg=2)
+    prizma(_ccw(yld), sz + mm(2.3), sz + mm(3.0), "Fp_muhur_yildiz", mum_k, L, pah=mm(0.3), pah_seg=2)
+    # pul: sag ust kosede, tirtikli kenar; ustunde posta damgasi
+    pul_k = kagit_mat("Fp_pul_kagit", '#F2EBDC')
+    pul_r = duz_mat("Fp_pul_renk", '#E0762F', 0.7)
+    pul_c = duz_mat("Fp_pul_cizim", '#2F3B66', 0.8)
+    px0, py0, px1, py1 = x1 - 92.0, y0 + 14.0, x1 - 22.0, y0 + 98.0
+    kont = []
+    for (ax, ay, bx, by) in ((px0, py0, px1, py0), (px1, py0, px1, py1), (px1, py1, px0, py1), (px0, py1, px0, py0)):
+        L_ = math.hypot(bx - ax, by - ay)
+        nn = int(L_ / 7.0)
+        nx_, ny_ = -(by - ay) / L_, (bx - ax) / L_
+        for k in range(nn):
+            f = k / float(nn)
+            dd = -2.2 if k % 2 else 0.0
+            kont.append((ax + (bx - ax) * f + nx_ * dd, ay + (by - ay) * f + ny_ * dd))
+    zp = kab((px0 + px1) / 2.0, (py0 + py1) / 2.0) + mm(0.5)
+    prizma(_ccw([K.p(x, y) for x, y in kont]), zp, zp + mm(0.3), "Fp_pul", pul_k, L)
+    prizma(_ccw([K.p(x, y) for x, y in ((px0 + 8, py0 + 8), (px1 - 8, py0 + 8), (px1 - 8, py1 - 8), (px0 + 8, py1 - 8))]),
+           zp + mm(0.3), zp + mm(0.32), "Fp_pul_renk", pul_r, L)
+    bx_, by_ = K.p((px0 + px1) / 2.0, py0 + 36.0)
+    silindir_z(bx_, by_, zp + mm(0.32), zp + mm(0.34), 15.0 * K.m, pul_k, "Fp_pul_daire", L, segs=32, pah=0.0)
+    silindir_z(bx_, by_, zp + mm(0.34), zp + mm(0.36), 8.0 * K.m, pul_c, "Fp_pul_ic", L, segs=24, pah=0.0)
+    for k in range(3):
+        yy = py1 - 22.0 + k * 5.0
+        prizma(_ccw([K.p(x, y) for x, y in ((px0 + 16, yy), (px1 - 16, yy), (px1 - 16, yy + 2.0), (px0 + 16, yy + 2.0))]),
+               zp + mm(0.32), zp + mm(0.34), "Fp_pul_cizgi", pul_c, L)
+    damga = duz_mat("Fp_posta_damgasi", '#3A3640', 0.9)
+    dcx, dcy = px0 - 6.0, py0 + 50.0
+    zd = zp + mm(0.4)
+    _halka_mesh(K, dcx, dcy, 26.0, 28.0, zd, damga, "Fp_posta_damgasi", L, n=64)
+    _halka_mesh(K, dcx, dcy, 17.0, 18.5, zd, damga, "Fp_posta_damgasi", L, n=48)
+    for k in range(4):
+        yy = dcy - 12.0 + k * 8.0
+        yol = []
+        for i in range(20):
+            xx = dcx + 6.0 + i * 3.4
+            if xx > x1 - 10.0:
+                break
+            yol.append(K.p(xx, yy + 2.2 * math.sin(i * 0.9)) + (kab(min(xx, x1 - 4), yy) + mm(0.9),))
+        boru_yol(yol, 1.0 * K.m, damga, "Fp_posta_dalga", L, segs=5)
 
 
 ESYA_TANIM = (

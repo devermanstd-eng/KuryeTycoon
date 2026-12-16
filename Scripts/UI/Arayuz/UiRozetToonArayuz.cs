@@ -52,6 +52,9 @@ namespace KuryeTycoon
             // Resimler yoksa düğmeler eski kargo etiketi kalır.
             bool masaEsya = Resources.Load<Texture2D>("UI/ArayuzToon/silgi_mavi") != null;
             bool zarfVar = Resources.Load<Texture2D>("UI/ArayuzToon/zarf") != null;
+            // u306: "Geri" bardak altında: ok yok (Erman), yazı tam ortada
+            if (Resources.Load<Texture2D>("UI/ArayuzToon/bardak_alti") != null)
+                panoPerde?.Query<Button>(className: "pano-geri").ForEach(g => g.text = g.text.TrimStart('\u2190', ' ').Trim());
             alt?.Query<Button>(className: "masa-dg").ForEach(b =>
             {
                 if (masaEsya)
