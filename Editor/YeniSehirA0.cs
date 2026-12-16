@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u335. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
+    /// u336. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
     /// Önce Blender: YeniSehirOnizleme/doga_istek.txt içine "a0" yazılıp "Arayüz eşyalarını üret" (kurulum_form.py >
     /// a0_disa_aktar). Bu, YeniSehirOnizleme/doga_a0_blender.png'yi ve YeniSehirTest/a0_kiyi.fbx + a0_sahne.json'u yazar
     /// (YeniSehirTest depoya girmez: .gitignore).
@@ -32,7 +32,7 @@ namespace KuryeTycoon.EditorTools
                     string bi = File.ReadAllText(bos);
                     bool ac = bi.Contains("ac");
                     File.Delete(bos);
-                    string anahtar = bi.Contains("yesil") ? "KuryeTycoon.YesilSiz" : "KuryeTycoon.BosSehir";
+                    string anahtar = bi.Contains("tam") ? "KuryeTycoon.TamBos" : bi.Contains("yesil") ? "KuryeTycoon.YesilSiz" : "KuryeTycoon.BosSehir";
                     PlayerPrefs.SetInt(anahtar, ac ? 1 : 0);
                     PlayerPrefs.Save();
                     Debug.Log(anahtar + ": " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
@@ -93,6 +93,15 @@ namespace KuryeTycoon.EditorTools
             PlayerPrefs.SetInt("KuryeTycoon.YesilSiz", ac ? 1 : 0);
             PlayerPrefs.Save();
             Debug.Log("Yeşilsiz: " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
+        }
+
+        [MenuItem("Kurye Tycoon/Yeni şehir/Tamamen boş: her şey gizli, yalnız düz zemin (aç - kapat)")]
+        static void TamBosDegistir()
+        {
+            bool ac = PlayerPrefs.GetInt("KuryeTycoon.TamBos", 0) == 0;
+            PlayerPrefs.SetInt("KuryeTycoon.TamBos", ac ? 1 : 0);
+            PlayerPrefs.Save();
+            Debug.Log("Tamamen boş: " + (ac ? "AÇIK" : "kapalı") + ".");
         }
 
         [MenuItem("Kurye Tycoon/Yeni şehir/A0: GarajToon karşılaştırması (Unity çizimi)")]

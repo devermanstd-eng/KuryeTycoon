@@ -143,15 +143,42 @@ namespace KuryeTycoon
         void Update()
         {
             taramaSayac -= Time.unscaledDeltaTime;
-            if (taramaSayac <= 0f) { taramaSayac = 1.5f; Tara(); }
+            if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : 1.5f; Tara(); }
             olcumSayac -= Time.unscaledDeltaTime;
             if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = 3f; Olc(); }
+        }
+
+        // ---- u336 deneme (Erman): "tamamen boş": şehirdeki her şey (yollar, nehir, kır, kuryeler, araçlar) gizlenir; yalnız düz,
+        // nötr toprak bir zemin kalır. Oyunun mantığı çalışmaya devam eder (yalnız görüntü). PlayerPrefs "KuryeTycoon.TamBos".
+        public static bool TamBos => PlayerPrefs.GetInt("KuryeTycoon.TamBos", 0) == 1;
+        GameObject bosZemin;
+
+        void BosZeminKur()
+        {
+            if (bosZemin != null || CityMap.I == null) return;
+            bosZemin = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            bosZemin.name = "GarajStil_BosZemin";
+            Destroy(bosZemin.GetComponent<Collider>());
+            float w = CityMap.Width, h = CityMap.Height;
+            // harita XY düzleminde, yukarı −Z; quad'ın ön yüzü −Z'ye bakar (kamera yukarıda)
+            bosZemin.transform.position = new Vector3(w * 0.5f, h * 0.5f, 0.01f);
+            bosZemin.transform.localScale = new Vector3(w + 600f, h + 600f, 1f);
+            var m = new Material(garaj) { name = "GarajStil_BosZemin" };
+            m.SetColor("_BaseColor", City3D.YesilsizToprak);
+            bosZemin.GetComponent<Renderer>().sharedMaterial = m;
         }
 
         // ---- dönüştürme
         void Tara()
         {
             var rs = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            if (TamBos && CityMap.I != null)
+            {
+                BosZeminKur();
+                foreach (var r in rs)
+                    if (r.enabled && r.gameObject != bosZemin) r.enabled = false;
+                return;
+            }
             List<Material> yeni = null;
             foreach (var r in rs)
             {
