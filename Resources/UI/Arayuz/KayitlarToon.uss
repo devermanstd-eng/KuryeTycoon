@@ -373,3 +373,50 @@
     padding: 52px 72px 30px 72px;
     -unity-text-align: middle-center;
 }
+
+/* ---------------------------------------------------------------- u314: yuva düğmeleri kargo etiketi ("kys-etiketli"; UiKayitlarSahne.cs >
+   KysEtiketDugmeler). Kâğıda iliştirilmiş, deliği solda ipli etiket: "Yükle" sarı (etiket_sari), "+ Yeni şirket kur" kraft
+   (etiket_kraft); rozet panosundaki etiketlerle aynı 3B model + toon. Üstüne gelince hafif kalkar ve düzelir, basınca iner.
+   Önceki düz düğmeler bu sınıf yokken (KysEtiketDugmeler = false) aynen geri gelir. */
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yukle,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yukle:hover,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/etiket_sari");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 130;
+    -unity-slice-top: 40;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.40px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    height: 56px;
+    padding: 2px 18px 6px 54px;
+    color: rgb(40, 32, 30);
+    font-size: 19px;
+    rotate: -1.2deg;
+    scale: 1 1;
+    transition-property: translate, rotate, scale;
+    transition-duration: 0.14s;
+}
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni:hover {
+    background-image: resource("UI/ArayuzToon/etiket_kraft");
+    color: rgb(46, 36, 30);
+    font-size: 17px;
+    rotate: 1deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yukle:hover,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni:hover { rotate: 0deg; translate: 0 -2px; scale: 1.03 1.03; }
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yukle:active,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yukle:hover:active,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni:active,
+.gs-zemin.gs.kys-kok.kys-toon.kys-etiketli Button.kys-dg.kys-yeni:hover:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    translate: 0 2px;
+    scale: 0.98 0.98;
+}

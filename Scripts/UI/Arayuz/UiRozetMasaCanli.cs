@@ -403,8 +403,10 @@ namespace KuryeTycoon
             U.Metin(m.bildirimMetin, metin);
             RkSimgeBoya(m.bildirimKutu, m.bildirimSimge, simge);
             m.bekUyg = uyg; m.bekMetin = metin; m.bekTur = simge; m.bekVar = true;
+            if (m.toon && m.kilit != null) m.kilit.ilkGizle = 1f;   // u314: ilk kart bildirim sönene kadar görünmez (altta eskisi kalmasın)
             if (m.toon) RkBildirimListeye(m);   // u313: liste hemen kayar, yeni bildirim ilk kartta (inen kartın altında) belirir
             m.bildirim.style.display = DisplayStyle.Flex;
+            m.bildirim.BringToFront();   // u314: listedeki kartlardan sonra kurulmuş olsalar da en yeni bildirim hep en üstte
             m.bildirimBas = simdi;
         }
 
@@ -554,6 +556,7 @@ namespace KuryeTycoon
                 {
                     m.bildirim.style.display = DisplayStyle.None;
                     m.bildirimBas = -100f;
+                    if (m.kilit != null) m.kilit.ilkGizle = 0f;
                 }
                 else
                 {
@@ -566,6 +569,7 @@ namespace KuryeTycoon
                         float son = 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 1.2f)) / 1.2f);
                         m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - gir));
                         m.bildirim.style.opacity = Mathf.Min(Mathf.Lerp(0.2f, 1f, gir), son);
+                        if (m.kilit != null) m.kilit.ilkGizle = son;   // u314: bildirim sönerken alttaki ilk kart onunla çapraz belirir
                     }
                     else
                     {

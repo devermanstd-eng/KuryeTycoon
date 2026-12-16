@@ -850,6 +850,10 @@ namespace KuryeTycoon
             public VisualElement[] kIcerik, kSimgeKutu, kSimge;
             public Label[] kUyg, kZaman, kGovde;
             public float gecisBas = -100f; public bool gecisYazildi = true; public int sonZamanDk = -1;
+            /// <summary>u314: listenin ilk kartının içeriği ne kadar gizli (0 görünür, 1 gizli). Toon masada yeni bildirim ilk
+            /// kartın üstüne iner (UiRozetMasaCanli.cs): o ekranda kaldıkça alttaki ilk kart (önce eski, sonra aynı yeni yazı)
+            /// buzlu camın altından görünmesin; bildirim sönerken ilk kart onunla çapraz belirir.</summary>
+            public float ilkGizle;
         }
 
         /// <summary>u253: kilit ekranındaki bir bildirim (uygulama, metin, simge, geldiği an: Time.unscaledTime).</summary>
@@ -941,7 +945,7 @@ namespace KuryeTycoon
                 {
                     var c = k.kIcerik[i];
                     if (c == null) continue;
-                    c.style.opacity = op;
+                    c.style.opacity = i == 0 ? op * (1f - k.ilkGizle) : op;
                     c.style.translate = new Translate(0f, dy);
                 }
                 return;
@@ -955,11 +959,14 @@ namespace KuryeTycoon
                     if (k.kZaman[i] != null) U.Metin(k.kZaman[i], RkZamanMetni(k.liste[i].vakit));
             }
             for (int i = 0; i < k.kIcerik.Length; i++)
-                if (k.kIcerik[i] != null && k.kIcerik[i].style.opacity.value < 1f)
+            {
+                float hedef = i == 0 ? 1f - k.ilkGizle : 1f;
+                if (k.kIcerik[i] != null && Mathf.Abs(k.kIcerik[i].style.opacity.value - hedef) > 0.001f)
                 {
-                    k.kIcerik[i].style.opacity = 1f;
+                    k.kIcerik[i].style.opacity = hedef;
                     k.kIcerik[i].style.translate = new Translate(0f, 0f);
                 }
+            }
         }
 
         /// <summary>Kilit ekranının yerel genişliği (px). İçerik bu boyda dizilir; dörtgene oturtulurken ölçeklenir (yazılar ~0,5 kat).</summary>

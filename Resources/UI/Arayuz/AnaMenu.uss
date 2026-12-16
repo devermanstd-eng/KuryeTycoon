@@ -1433,3 +1433,9 @@
     transition-duration: 0.16s;
 }
 .anamenu-zemin .am-oy-sicak.ust > .am-oy-ipucu { opacity: 1; }
+
+/* u314: etkileşimli eşyaların (çanta, pedal, mont, zil, dizüstü, lamba, saat) üstüne gelince çıkan halka ve çerçeve kaldırıldı
+   (Erman: "belirten daire ve benzeri şeyler çıkmasın"). Üstüne gelince yalnız imleç ve kısa ipucu kalır. */
+.anamenu-zemin .am-oy-halka,
+.anamenu-zemin .am-oy-yedek,
+.anamenu-zemin .am-oy-cizgi { display: none; }

@@ -406,6 +406,9 @@
 .kyc-anahtar.takim > .kyc-anahtar-vurgu { left: -18%; right: -18%; top: -8%; bottom: -8%; }
 .kyc-anahtar.takim.ust > .kyc-anahtar-vurgu { opacity: 0.16; }
 .kyc-anahtar.takim:active > .kyc-anahtar-vurgu { opacity: 0.26; }
+/* u314: kasket: üstüne gelince çıkan ışık olabildiğince az (Erman: "çok fazla") */
+.kyc-anahtar.takim.sapka.ust > .kyc-anahtar-vurgu { opacity: 0.04; }
+.kyc-anahtar.takim.sapka:active > .kyc-anahtar-vurgu { opacity: 0.07; }
 
 /* ---------------------------------------------------------------- dile / tarihe bağlı yazılar (UiKayitlarYazi.cs; "kyz-")
    Render'da BOŞ çizilen kâğıtların üstüne arayüzün yazdıkları: pano notları (post-it, kartvizit, liste, damga), klasör sırt
