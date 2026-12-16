@@ -349,11 +349,13 @@
     -unity-slice-top: 40;
     -unity-slice-right: 70;
     -unity-slice-bottom: 40;
-    -unity-slice-scale: 0.5px;
+    -unity-slice-scale: 0.4px;
     color: rgb(248, 246, 240);
     text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
     letter-spacing: 1px;
-    padding: 12px 50px 16px 50px;
+    /* u303: küçüldü (sol duvardaki boşluğu tamamen kapatıyordu): yazı 30 → 22 px, iç boşluk 12/50/16 → 9/38/12 */
+    font-size: 22px;
+    padding: 9px 38px 12px 38px;
     rotate: 0deg;
 }
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-aciklama {
