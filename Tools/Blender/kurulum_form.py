@@ -2269,6 +2269,18 @@ def _dg_dal(x0, y0, z0, x1, y1, z1, r0, r1, mat, L):
     boru_yol(yol, (r0 + r1) * 0.5, mat, "Dg_dal", L, segs=8)
 
 
+# u325e (Erman: "boyutlandirmalara dikkat et, bir cicek agactan buyuk olamaz"): agaclar gercek boylarinda. Her turun toplam
+# boyu r'nin kac kati (modelden olculdu) ve hedef boyu (m); r = hedef / kat x (0,85-1,15). Saz ~1,4 m, cali ~1 m, kir cicegi
+# 0,2 m, saman balyasi 0,9 m, cit 0,9 m: agaclar (9-20 m) bunlarin ~10 kati.
+DG_AGAC_BOY = {'yaprak': (3.9, 11.0), 'mese': (3.5, 12.0), 'kozalak': (6.3, 16.0), 'hus': (4.2, 12.0), 'kavak': (5.6, 20.0),
+               'fistik': (4.0, 11.0), 'sogut': (3.4, 9.0), 'meyve': (2.5, 4.5), 'cicekli': (2.5, 5.0)}
+
+
+def _dg_agac_kur(x, y, tur, M, L, rs, olcek=1.0):
+    kat, boy = DG_AGAC_BOY.get(tur, (3.9, 11.0))
+    _dg_agac(x, y, boy / kat * olcek * rs.uniform(0.85, 1.15), M, L, tur, rs)
+
+
 def _dg_agac(x, y, r, M, L, tur, rs):
     """u325b (Erman: "agaclar cok detaysiz"): agac turleri ayrintili.
     yaprak: hafif egik govde + 3-4 dal, her dalin ucunda ve tepede 9-14 duzensiz topak (uc ton yesil: golge tarafi koyu, tepe
@@ -2591,7 +2603,7 @@ def doga_ornegi(cam, np):
         x, y = X0 + rs.random() * DOGA_GEN, Y0 + rs.random() * DOGA_DER
         if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 3.0 or y > 10.5:
             continue
-        kubbe(x, y, _dg_yuk(x, y) + 0.08, 0.12, 0.12, 0.06, M[rs.choice(('cicek_s', 'cicek_b', 'cicek_m'))], "Dg_cicek", L)
+        kubbe(x, y, _dg_yuk(x, y) + 0.12, 0.06, 0.06, 0.04, M[rs.choice(('cicek_s', 'cicek_b', 'cicek_m'))], "Dg_cicek", L)   # u325e: kir cicegi ~12 cm
     # tarlalar (nehrin kuzeyi: y buyuk): parsel parsel, aralarinda cayir seritleri ve ahsap cit
     parseller = []
     x = X0 + 2.0
@@ -2632,28 +2644,28 @@ def doga_ornegi(cam, np):
     # patika: nehrin guneyinde kiyiya paralel
     _dg_serit(xs, lambda x: _dg_nehir_y(x) - _dg_nehir_gen(x) * 0.5 - 6.0, lambda x: 1.6, _dg_yuk, "Dg_patika", M['patika'], L, ust=0.06)
     # orman kenari (guney) ve daginik agaclar
-    for k in range(170):
+    for k in range(120):
         x = X0 - 4 + rs.random() * (DOGA_GEN + 8)
         y = Y0 - 8 + rs.random() * 22.0 * rs.random() ** 0.5
         if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 9.0:
             continue
         tur = rs.choices(('kozalak', 'mese', 'yaprak', 'hus', 'kavak', 'fistik'), (30, 20, 20, 10, 10, 10))[0]
-        _dg_agac(x, y, 1.5 + rs.random() * 0.9, M, L, tur, rs)
+        _dg_agac_kur(x, y, tur, M, L, rs)
     for k in range(22):
         x = X0 + rs.random() * DOGA_GEN
-        y = _dg_nehir_y(x) + rs.choice((-1, 1)) * (_dg_nehir_gen(x) * 0.5 + 4.5 + rs.random() * 4.0)
+        y = _dg_nehir_y(x) + rs.choice((-1, 1)) * (_dg_nehir_gen(x) * 0.5 + 6.0 + rs.random() * 5.0)
         if y > 10.0:
             continue
-        _dg_agac(x, y, 1.3 + rs.random() * 0.8, M, L, rs.choices(('sogut', 'kavak', 'yaprak', 'hus'), (40, 20, 25, 15))[0], rs)
+        _dg_agac_kur(x, y, rs.choices(('sogut', 'kavak', 'yaprak', 'hus'), (40, 20, 25, 15))[0], M, L, rs)
     # tarlalarin kenarinda kavak sirasi ve kucuk meyve / cicekli bahce agaclari
     for i in range(9):
-        xx = X0 + 8.0 + i * 3.2
+        xx = X0 + 8.0 + i * 4.6
         if abs(_dg_nehir_y(xx) - 10.0) > _dg_nehir_gen(xx) * 0.5 + 4.0:
-            _dg_agac(xx, 10.0, 1.1, M, L, 'kavak', rs)
+            _dg_agac_kur(xx, 9.6, 'kavak', M, L, rs)
     for i in range(7):
-        xx, yy = X1 - 26.0 + (i % 4) * 3.6, 6.0 - (i // 4) * 3.4
+        xx, yy = X1 - 30.0 + (i % 4) * 5.5, 5.0 - (i // 4) * 5.0
         if abs(_dg_nehir_y(xx) - yy) > _dg_nehir_gen(xx) * 0.5 + 4.0:
-            _dg_agac(xx, yy, 1.0, M, L, 'cicekli' if i % 3 == 0 else 'meyve', rs)
+            _dg_agac_kur(xx, yy, 'cicekli' if i % 3 == 0 else 'meyve', M, L, rs)
     # tarla sinirlarinda cali citi (hedgerow): tarlalarin arasindaki seritlerde kucuk calilar
     for (a, b, c, d) in parseller:
         if rs.random() < 0.5:
