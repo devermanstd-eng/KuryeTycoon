@@ -301,3 +301,10 @@
     rotate: 4deg;
 }
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -1px; rotate: -3deg; }
+/* u285: yerleşim düzgün: levha ve etiketlik panonun ortasında, üst üste ve ortalı (etiketlik levhanın hemen altında, ona
+   binmeden); anahtar etiketi solda, levhanın yüksekliğinde, düz asılı (eğiklik yalnız üstüne gelince). */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar { flex-grow: 1; align-items: center; margin: -8px 196px -16px 0; }
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik { rotate: 0deg; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama { margin: 3px 0 0 0; rotate: 0deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri { rotate: 0deg; margin-top: 2px; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { rotate: -4deg; translate: 0 -1px; }
