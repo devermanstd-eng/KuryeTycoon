@@ -2242,6 +2242,10 @@ def doga_ornegi(cam, np):
     M = {
         'cayir': duz_mat("Dg_cayir", '#78A94A', 0.85, gurultu=0.25),
         'cayir2': duz_mat("Dg_cayir2", '#8DB956', 0.85, gurultu=0.2),
+        'cayir_koyu': duz_mat("Dg_cayir_koyu", '#5E9140', 0.85, gurultu=0.2),
+        'cicek_s': duz_mat("Dg_cicek_s", '#F4D24A', 0.6),
+        'cicek_b': duz_mat("Dg_cicek_b", '#F7F2E6', 0.6),
+        'cicek_m': duz_mat("Dg_cicek_m", '#B98AD6', 0.6),
         'su': duz_mat("Dg_su", '#3F86B8', 0.12, kaplama=0.3),
         'su_kenar': duz_mat("Dg_su_kenar", '#6FB3D2', 0.2),
         'kum': duz_mat("Dg_kum", '#D9C48E', 0.9, gurultu=0.25),
@@ -2265,9 +2269,32 @@ def doga_ornegi(cam, np):
     _dg_izgara(X0 - 10, Y0 - 10, X1 + 10, Y1 + 10, 1.0, "Dg_zemin", M['cayir'], L)
     # kumsal ve su (nehir boyunca)
     xs = [X0 - 10 + 0.8 * i for i in range(int((DOGA_GEN + 20) / 0.8) + 1)]
-    _dg_serit(xs, _dg_nehir_y, lambda x: _dg_nehir_gen(x) + 2.6, _dg_yuk, "Dg_kumsal", M['kum'], L, ust=0.04)
-    _dg_serit(xs, _dg_nehir_y, lambda x: _dg_nehir_gen(x) + 0.5, lambda x, y: -0.35, "Dg_su_kenar", M['su_kenar'], L)
-    _dg_serit(xs, _dg_nehir_y, _dg_nehir_gen, lambda x, y: -0.30, "Dg_su", M['su'], L)
+    # kumsal: iki kiyida ayri serit (ortada degil: suyu ortmesin), arazinin ustunde
+    for yan in (-1.0, 1.0):
+        _dg_serit(xs, lambda x, yan=yan: _dg_nehir_y(x) + yan * (_dg_nehir_gen(x) * 0.5 + 0.9), lambda x: 2.4, _dg_yuk,
+                  "Dg_kumsal", M['kum'], L, ust=0.05)
+    _dg_serit(xs, _dg_nehir_y, lambda x: _dg_nehir_gen(x) + 1.0, lambda x, y: -0.22, "Dg_su_kenar", M['su_kenar'], L)
+    _dg_serit(xs, _dg_nehir_y, lambda x: _dg_nehir_gen(x) - 0.6, lambda x, y: -0.18, "Dg_su", M['su'], L)
+    # suda akintiyla uzanan acik pariltilar
+    for k in range(26):
+        x = X0 + rs.random() * DOGA_GEN
+        y = _dg_nehir_y(x) + (rs.random() - 0.5) * _dg_nehir_gen(x) * 0.5
+        _dg_serit([x + 0.4 * i for i in range(6 + rs.randint(0, 6))], lambda xx, y=y, x=x: y + (_dg_nehir_y(xx) - _dg_nehir_y(x)),
+                  lambda xx: 0.16, lambda a, b: -0.16, "Dg_parilti", M['su_kenar'], L)
+    # cayirda koyu / acik cim lekeleri (duzensiz yuvarlak yamalar)
+    for k in range(60):
+        cx_, cy_ = X0 + rs.random() * DOGA_GEN, Y0 + rs.random() * DOGA_DER
+        if abs(cy_ - _dg_nehir_y(cx_)) < _dg_nehir_gen(cx_) * 0.5 + 4.0 or cy_ > 10.5:
+            continue
+        r = 2.0 + rs.random() * 4.0
+        _dg_izgara(cx_ - r, cy_ - r * 0.7, cx_ + r, cy_ + r * 0.7, 0.7, "Dg_leke", M['cayir2' if rs.random() < 0.6 else 'cayir_koyu'], L,
+                   ust=0.03, maske=lambda x, y, cx_=cx_, cy_=cy_, r=r: ((x - cx_) / r) ** 2 + ((y - cy_) / (r * 0.7)) ** 2 < 1.0)
+    # kir cicekleri: kucuk renkli noktalar
+    for k in range(260):
+        x, y = X0 + rs.random() * DOGA_GEN, Y0 + rs.random() * DOGA_DER
+        if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 3.0 or y > 10.5:
+            continue
+        kubbe(x, y, _dg_yuk(x, y) + 0.08, 0.12, 0.12, 0.06, M[rs.choice(('cicek_s', 'cicek_b', 'cicek_m'))], "Dg_cicek", L)
     # tarlalar (nehrin kuzeyi: y buyuk): parsel parsel, aralarinda cayir seritleri ve ahsap cit
     parseller = []
     x = X0 + 2.0
@@ -2308,16 +2335,29 @@ def doga_ornegi(cam, np):
     # patika: nehrin guneyinde kiyiya paralel
     _dg_serit(xs, lambda x: _dg_nehir_y(x) - _dg_nehir_gen(x) * 0.5 - 6.0, lambda x: 1.6, _dg_yuk, "Dg_patika", M['patika'], L, ust=0.06)
     # orman kenari (guney) ve daginik agaclar
-    for k in range(70):
+    for k in range(170):
         x = X0 - 4 + rs.random() * (DOGA_GEN + 8)
-        y = Y0 - 6 + rs.random() * 16.0
-        if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 8.0:
+        y = Y0 - 8 + rs.random() * 22.0 * rs.random() ** 0.5
+        if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 9.0:
             continue
-        _dg_agac(x, y, 0.9 + rs.random() * 0.6, M, L, 'kozalak' if rs.random() < 0.45 else 'yaprak', rs)
-    for k in range(14):
+        _dg_agac(x, y, 1.5 + rs.random() * 0.9, M, L, 'kozalak' if rs.random() < 0.45 else 'yaprak', rs)
+    for k in range(22):
         x = X0 + rs.random() * DOGA_GEN
-        y = _dg_nehir_y(x) + rs.choice((-1, 1)) * (_dg_nehir_gen(x) * 0.5 + 3.5 + rs.random() * 3.0)
-        _dg_agac(x, y, 0.8 + rs.random() * 0.5, M, L, 'yaprak', rs)
+        y = _dg_nehir_y(x) + rs.choice((-1, 1)) * (_dg_nehir_gen(x) * 0.5 + 4.5 + rs.random() * 4.0)
+        if y > 10.0:
+            continue
+        _dg_agac(x, y, 1.3 + rs.random() * 0.8, M, L, 'yaprak', rs)
+    # tarla sinirlarinda cali citi (hedgerow): tarlalarin arasindaki seritlerde kucuk calilar
+    for (a, b, c, d) in parseller:
+        if rs.random() < 0.5:
+            continue
+        yy = b - 0.7
+        xx = a
+        while xx < c:
+            if abs(_dg_nehir_y(xx) - yy) > _dg_nehir_gen(xx) * 0.5 + 5.0:
+                r = 0.45 + rs.random() * 0.3
+                kubbe(xx, yy, _dg_yuk(xx, yy) + r * 0.5, r * 1.2, r, r, M['cali'], "Dg_cali_cit", L)
+            xx += 0.8 + rs.random() * 0.5
     # kiyida kayalar, calilar, sazlar
     for k in range(40):
         x = X0 + rs.random() * DOGA_GEN
@@ -2629,7 +2669,16 @@ def ana():
     try:
         ust = max(1, int(AYAR['ust_ornek']))
         P = int(TABAN) * ust
-        if os.environ.get("KURYE_FORM_SADECE", "").strip().lower() == "doga":
+        kip = os.environ.get("KURYE_FORM_SADECE", "").strip().lower()
+        istek = os.path.join(DOGA_CIKTI, "doga_istek.txt")
+        if kip == "esya" and os.path.exists(istek):
+            # u325: menü öğesi görünmeyen editörlerde "Arayüz eşyalarını üret" + bu dosya da doğa örneğini çizer (dosya silinir)
+            try:
+                os.remove(istek)
+            except Exception:
+                pass
+            kip = "doga"
+        if kip == "doga":
             doga_ornegi(cam, np)
             log("ok yalniz doga %.0f sn" % (time.time() - t0))
             return
