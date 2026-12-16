@@ -33,7 +33,7 @@ namespace KuryeTycoon
                 b.RegisterCallback<PointerEnterEvent>(_ => Temizle());
                 b.RegisterCallback<PointerLeaveEvent>(_ => Temizle());
             });
-            panel.Query<Label>(className: "rk-odak-eksik").ForEach(l => l.style.color = kart ? new Color(0.97f, 0.56f, 0.46f) : new Color(0.70f, 0.16f, 0.12f));
+            panel.Query<Label>(className: "rk-odak-eksik").ForEach(l => l.style.color = kart ? new Color(1.00f, 0.66f, 0.42f) : new Color(0.70f, 0.16f, 0.12f));
             panel.Query<Label>(className: "rk-odak-durum").ForEach(l => l.style.color = kart ? new Color(0.56f, 0.88f, 0.56f) : new Color(0.14f, 0.46f, 0.18f));
             panel.Query(className: "rk-odak-yildiz").ForEach(e => e.style.unityBackgroundImageTintColor = kart ? new Color(0.96f, 0.78f, 0.36f) : new Color(0.86f, 0.62f, 0.12f));
         }

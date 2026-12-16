@@ -1798,7 +1798,9 @@ def _fr_malzeme():
     return {
         'kenar': duz_mat("Fr_yaldiz_kenar", '#C28A2A', 0.35, kaplama=0.4),     # kartin yaldizli kesit kenari
         'fildisi': kagit_mat("Fr_fildisi", '#EFE3C4'),
-        'kadife': kagit_mat("Fr_kadife", '#1B2250'),
+        # u311 (Erman: "bu mavi berbat, uyumlu bir renk"): lacivert yerine kutunun kirmizi kadifesiyle ayni aileden koyu
+        # bordo kadife (sahnenin sicak ceviz / pirinc / kirmizi kadife renkleriyle uyumlu)
+        'kadife': kagit_mat("Fr_kadife", '#5A1A26'),
         'altin': duz_mat("Fr_altin", '#F0C860', 0.3, kaplama=0.5),
         'altin_koyu': duz_mat("Fr_altin_koyu", '#C28A2A', 0.35, kaplama=0.4),
         'altin_parlak': duz_mat("Fr_altin_parlak", '#FFE9A0', 0.25, kaplama=0.6),

@@ -671,3 +671,19 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur,
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki,
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-bedel { white-space: normal; }
+
+/* ==== u311: (1) rozet kartlarının panosu koyu bordo kadife (lacivert sahneyle uyuşmuyordu): soluk yazılar sıcak bej,
+   "yetmiyor" açık turuncu. (2) Telefonun üstünden inen bildirim: düz lacivert yerine kilit ekranındaki kartlar gibi buzlu
+   cam (yarı saydam), ama onlardan biraz daha dolu (okunsun). */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-elinde { color: rgb(222, 196, 168); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-tur { color: rgb(240, 200, 110); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(240, 200, 110); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-bildirim {
+    /* u313: kart artık tarih / saatin değil, listenin ilk kartının üstüne iner (altında aynı bildirim): u311'deki açık buzlu
+       cam geri geldi, sonra kart yerinde söner (UiRozetMasaCanli.cs) */
+    background-color: rgba(236, 228, 246, 0.30);
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(255, 255, 255, 0.42);
+}
