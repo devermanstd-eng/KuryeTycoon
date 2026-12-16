@@ -323,11 +323,12 @@ namespace KuryeTycoon
             if (!kysToon) golge.style.backgroundImage = new StyleBackground(KayitlarSahneGorselleri.UstGolge);   // toon: yumuşak gölge yok, düz şerit (KayitlarToon.uss)
             kysUst = U.El(ekran, "gs-ust", "kys-ust");
             kysUst.pickingMode = PickingMode.Ignore;   // boş yerinden alttaki sahneye tıklanabilsin; düğme kendi tıklamasını tutar
-            GsDugme(kysUst, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
+            var geriDg = GsDugme(kysUst, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
             var yazilar = U.Gecirgen(kysUst, "gs-ust-yazilar");
             U.Kalin(yazilar, Dil.L("ORDER PLEASE · KAYITLAR"), "gs-ust-etiket");
-            U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
-            U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
+            var baslikYazi = U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
+            var aciklamaYazi = U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
+            if (kysToon) KysToonUstEsyalar(geriDg, baslikYazi, aciklamaYazi);   // u286: sahnedeki yerlerine (anahtarlar, post-it)
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
@@ -335,6 +336,32 @@ namespace KuryeTycoon
             kysUst.RegisterCallback<GeometryChangedEvent>(_ => KysOlcekle());
             amKayit = ekran;
             return true;
+        }
+
+        // u286: toon'da üstteki üç eşya (anahtar etiketi, tahta levha, dosya etiketliği) üst satırda değil, sahnedeki yerlerinde
+        // (tuvalin içinde, sahne.png'ye göre 0-1): "← Ana menü" duvardaki anahtar askısının üstünde, başlık panodaki "Faturayı cuma
+        // öde" post-it'inin üstünde, açıklama onun sağ üstünde. Tuvalle birlikte ölçeklenip kayar (KysOlcekle). Üst satırın boyu
+        // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
+        static readonly Vector2 KysAnaMenuYer = new Vector2(0.104f, 0.132f);   // merkez
+        static readonly Vector2 KysBaslikYer = new Vector2(0.221f, 0.116f);    // merkez (post-it)
+        static readonly Vector2 KysAciklamaYer = new Vector2(0.236f, 0.064f);  // sol kenarın ortası
+
+        void KysToonUstEsyalar(VisualElement geri, VisualElement baslik, VisualElement aciklama)
+        {
+            if (kysTuval == null) return;
+            void Yerlestir(VisualElement e, Vector2 yer, bool ortala)
+            {
+                if (e == null) return;
+                kysTuval.Add(e);
+                e.AddToClassList("kys-ust-esya");
+                e.style.position = Position.Absolute;
+                e.style.left = Length.Percent(yer.x * 100f);
+                e.style.top = Length.Percent(yer.y * 100f);
+                e.style.translate = new Translate(Length.Percent(ortala ? -50f : 0f), Length.Percent(-50f));
+            }
+            Yerlestir(geri, KysAnaMenuYer, true);
+            Yerlestir(baslik, KysBaslikYer, true);
+            Yerlestir(aciklama, KysAciklamaYer, false);
         }
 
         /// <summary>
