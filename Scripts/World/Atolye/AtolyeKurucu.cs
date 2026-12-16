@@ -1342,7 +1342,17 @@ namespace KuryeTycoon
             return ad.Substring(0, i + 1) + hex.TrimStart('#');
         }
 
+        /// <summary>u338: garaj stilinde ad rengi gerçek malzeme paletine çekilir (GercekciMalzeme; köşe renkleri de).</summary>
         static Color32 AddanRenk(string ad)
+        {
+            var ham = AddanRenkHam(ad);
+            if (!GercekciMalzeme.Acik || ad.Contains("_Kose_")) return ham;
+            Color32 g = GercekciMalzeme.Renk(ad, ham);
+            g.a = ham.a;
+            return g;
+        }
+
+        static Color32 AddanRenkHam(string ad)
         {
             int i = ad.LastIndexOf('_');
             if (i >= 0 && ad.Length - i - 1 >= 6 &&
@@ -2672,6 +2682,23 @@ namespace KuryeTycoon
                 }
             }
             bool cizgi = ad.StartsWith("Pastel_Cizgi");
+            // u338 (C3, Erman: gerçekçi): garaj stilinde malzemeler GarajToon, renkler gerçek malzeme paletine çekilir, tuğla /
+            // arduvaz / taş örgüsü; kontur kabuğu çizilmez (_PastelCizgiGizle)
+            if (AnaIsParcacigi) GercekciMalzeme.Yenile();
+            if (!cizgi && GercekciMalzeme.Acik)
+            {
+                var gsh = Shader.Find("KuryeTycoon/GarajToon");
+                if (gsh != null)
+                {
+                    m = new Material(gsh) { name = ad };
+                    if (!Application.isPlaying) m.hideFlags = HideFlags.HideAndDontSave;
+                    m.enableInstancing = true;
+                    GercekciMalzeme.Uygula(m, ad, AddanRenkHam(ad));
+                    malzemeOnbellek[ad] = m;
+                    return m;
+                }
+            }
+            if (cizgi && GercekciMalzeme.Acik) Shader.SetGlobalFloat("_PastelCizgiGizle", 1f);
             var shader = Shader.Find(cizgi ? "KuryeTycoon/PastelCizgi" : "KuryeTycoon/Pastel");
             if (shader == null) shader = Shader.Find(cizgi ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");

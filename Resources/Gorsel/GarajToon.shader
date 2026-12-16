@@ -49,6 +49,13 @@ Shader "KuryeTycoon/GarajToon"
         _BenekOlcek("Benek ölçeği (1/m)", Float) = 8
         _BenekEsik("Benek eşiği", Range(0, 1)) = 0.7
 
+        [Header(Orgu tugla arduvaz tas)]
+        _Orgu("Örgü (0 yok, 1 tuğla, 2 arduvaz / kiremit sırası, 3 taş blok)", Float) = 0
+        _OrguBoyut("Örgü birimi (m: en, boy)", Vector) = (0.215, 0.075, 0, 0)
+        _OrguHarc("Harç / derz rengi", Color) = (0.85, 0.81, 0.75, 1)
+        _OrguRenk2("İkinci tuğla / taş tonu", Color) = (1, 1, 1, 1)
+        _OrguOlcek("Mesh biriminin metresi", Float) = 1
+
         [Header(Pastel uyumu Atolye binalari)]
         [Toggle] _KoseRenk("Renk köşede (sRGB)", Float) = 0
         _KoseGuc("Köşe renginin gücü", Range(0, 1)) = 1
@@ -95,6 +102,10 @@ Shader "KuryeTycoon/GarajToon"
         half _Salinim;
         half _IsikGoster;
         half _KoseRenk, _KoseGuc, _Kilitli, _KarKarisim;
+        half _Orgu;
+        float4 _OrguBoyut;
+        half4 _OrguHarc, _OrguRenk2;
+        float _OrguOlcek;
         half4 _KarRenk;
         half _Smoothness;
         half _Metallic;
@@ -171,6 +182,48 @@ Shader "KuryeTycoon/GarajToon"
         }
         return lerp(a, r, _Desen);
     }
+
+    float GT_Karma2(float2 p)
+    {
+        p = frac(p * float2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return frac(p.x * p.y);
+    }
+
+    // Örgü (B: nesne uzayı metre; yukarı nesnenin +Y'si): yatay koordinat u = x + z (her duvar yüzünde yatay), v = y.
+    // 1 tuğla: yarım kaydırmalı sıra, iki ton + harç; 2 arduvaz / kiremit: daha büyük birim, alt kenarda koyu gölge çizgisi;
+    // 3 taş blok: büyük, kaydırmalı, ince derz. Yatay yüzeyde (çatı değilse) örgü yok. Ekranda birim birkaç pikselden küçülünce
+    // (uzak kamera) örgü ortalama renge söner: titreşmez.
+    half3 GT_Orgu(half3 a, float3 po, float3 no)
+    {
+        if (_Orgu < 0.5) return a;
+        float3 p = po * _OrguOlcek;
+        float u = p.x + p.z, v = p.y;
+        if (_Orgu > 1.5 && _Orgu < 2.5)
+        {
+            // çatı: eğimli yüzeyde sıra yönü yüzeyin eğim doğrultusu (yaklaşık: yükseklik + yatay mesafe)
+            float3 n = normalize(no);
+            float2 yat = normalize(n.xz + 1e-4);
+            v = p.y / max(0.2, length(n.xz));
+            u = dot(p.xz, float2(-yat.y, yat.x));
+        }
+        else if (abs(normalize(no).y) > 0.7) return a;
+        float2 b = max(_OrguBoyut.xy, 0.01);
+        float sira = floor(v / b.y);
+        float uu = u / b.x + (fmod(abs(sira), 2.0) > 0.5 ? 0.5 : 0.0);
+        float2 h = float2(frac(uu), frac(v / b.y));
+        float tas = floor(uu);
+        half3 tasRenk = lerp(a, _OrguRenk2.rgb, step(0.55, GT_Karma2(float2(tas, sira))) * 0.85);
+        float harcK = _Orgu > 2.5 ? 0.035 : (_Orgu > 1.5 ? 0.06 : 0.09);   // derz payı (birimin oranı)
+        float harc = max(step(1.0 - harcK * b.y / b.x * 2.2, h.x), step(1.0 - harcK * 1.6, h.y));
+        half3 r = lerp(tasRenk, _OrguHarc.rgb, harc);
+        if (_Orgu > 1.5 && _Orgu < 2.5) r = lerp(r, r * 0.72h, step(h.y, 0.12));   // arduvaz alt kenar gölgesi
+        // ekranda birim boyu (piksel): küçükse ortalama renge sön
+        float pik = b.y / max(fwidth(v), 1e-5);
+        half orta = 1.0h - saturate((pik - 2.5) / 3.0);
+        half3 ort = lerp(lerp(a, _OrguRenk2.rgb, 0.45h), _OrguHarc.rgb, harcK * 2.0h);
+        return lerp(r, ort, orta);
+    }
     ENDHLSL
 
     SubShader
@@ -219,6 +272,8 @@ Shader "KuryeTycoon/GarajToon"
                 float2 uv : TEXCOORD2;
                 float fogCoord : TEXCOORD3;
                 half4 color : TEXCOORD4;
+                float3 positionOS : TEXCOORD5;
+                float3 normalOS : TEXCOORD6;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -236,6 +291,8 @@ Shader "KuryeTycoon/GarajToon"
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.fogCoord = ComputeFogFactor(o.positionCS.z);
                 o.color = v.color;
+                o.positionOS = v.positionOS.xyz;
+                o.normalOS = v.normalOS;
                 return o;
             }
 
@@ -265,6 +322,7 @@ Shader "KuryeTycoon/GarajToon"
                 }
                 a = lerp(a, _KarRenk.rgb, _KarKarisim);
                 a = GT_Desen(a, i.positionWS);
+                a = GT_Orgu(a, i.positionOS, i.normalOS);
 
                 // doygunluk (toon_doygunluk)
                 half gri = (a.r + a.g + a.b) / 3.0h;

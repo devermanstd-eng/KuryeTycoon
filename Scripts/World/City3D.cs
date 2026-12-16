@@ -139,7 +139,8 @@ namespace KuryeTycoon
             if (packBuildings != null) return;
             AtolyeAyari.Yenile();
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
-            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi ? 0f : 1f);
+            GercekciMalzeme.Yenile();
+            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi && !GarajStil.Etkin ? 0f : 1f);
             AtolyeAyari.KarikaturUygula();     // u98: karikatür tarzı (Pastel cel gölgelendirme + koyu kontur)
             Bolum(Dil.L("paket ayarı"));   // u142 ölçüm
             var loaded = Resources.LoadAll<GameObject>(PackFolder + "/Binalar");
