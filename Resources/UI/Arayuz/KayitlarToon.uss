@@ -233,45 +233,58 @@
 .gs-zemin.gs.kys-kok.kys-toon .kyt-tabaka { top: 4.8%; }
 .gs-zemin.gs.kys-kok.kys-toon .kyt-ag { top: 4.8%; width: 26%; height: 18%; }
 
-/* ==== u282: üst kısım rozet panosu ve ödül duvarı gibi 3B arayüz eşyası (Resources/UI/ArayuzToon/; kurulum_form.py, 3B + toon):
-   koyu şerit yok; başlık ve açıklama masaya / panoya bantlı not kâğıdı, "← Ana menü" kraft kargo etiketi. Kâğıdın fazladan iç
-   boşluğu negatif alt boşlukla geri alınır: üst satırın yüksekliği (KysOlcekle klipsleri onun altına yerleştirir) eskisiyle aynı.
+/* ==== u283: üst kısım ETİKET MAKİNESİ BANTLARI (Dymo gibi; Resources/UI/ArayuzToon/dymo_kirmizi / dymo_siyah.png, kurulum_form.py
+   3B + toon): öbür menülerdeki not kâğıdından farklı, kayıt / arşiv işine uygun. Panonun üstüne yapıştırılmış: başlık kırmızı
+   bantta, açıklama ve "← Ana menü" siyah bantta; yazılar beyaz, büyük harf, aralıklı, hafif kabartma (koyu alt gölge çizgisi).
+   Koyu şerit yok. Bantların iç boşluğu negatif boşlukla geri alınır: üst satırın yüksekliği (KysOlcekle) eskisiyle aynı.
    Bu bölüm dosyanın sonunda kalmalı. */
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge { display: none; }
-.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar {
-    flex-grow: 0;
-    background-image: resource("UI/ArayuzToon/not_kagidi");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 120;
-    -unity-slice-top: 90;
-    -unity-slice-right: 120;
-    -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.42px;
-    padding: 22px 42px 14px 34px;
-    margin: -14px 0 -22px 0;
-    rotate: -0.6deg;
-}
-.gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { color: rgb(176, 44, 36); }
-.gs-zemin.gs.kys-kok.kys-toon .gs-baslik { color: rgb(40, 34, 52); }
-.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama { color: rgb(70, 64, 86); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar { flex-grow: 0; align-items: flex-start; margin: -6px 0 -14px 0; }
+.gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { display: none; }
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik,
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama,
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    background-image: resource("UI/ArayuzToon/dymo_siyah");
     background-color: rgba(0, 0, 0, 0);
-    background-image: resource("UI/ArayuzToon/etiket_kraft");
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 130;
-    -unity-slice-top: 40;
-    -unity-slice-right: 30;
-    -unity-slice-bottom: 40;
-    -unity-slice-scale: 0.40px;
+    -unity-slice-left: 40;
+    -unity-slice-top: 30;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 30;
+    color: rgb(246, 244, 240);
+    text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.55);
     border-width: 0;
     border-bottom-width: 0;
     border-radius: 0;
-    height: 52px;
-    padding: 2px 20px 4px 56px;
-    margin-top: 0;
-    color: rgb(40, 34, 52);
+}
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik {
+    background-image: resource("UI/ArayuzToon/dymo_kirmizi");
+    -unity-slice-scale: 0.62px;
+    font-size: 30px;
+    letter-spacing: 3px;
+    padding: 14px 30px 18px 30px;
+    rotate: -1.2deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama {
+    -unity-slice-scale: 0.42px;
+    font-size: 12.5px;
+    letter-spacing: 0.6px;
+    max-width: 900px;
+    margin: -4px 0 0 26px;
+    padding: 9px 22px 12px 22px;
+    rotate: 0.5deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    -unity-slice-scale: 0.46px;
+    height: 46px;
+    margin-top: 6px;
+    padding: 2px 20px 6px 20px;
+    font-size: 14px;
+    letter-spacing: 1.5px;
     transition-property: translate, rotate;
     transition-duration: 0.12s;
+    rotate: -2deg;
 }
-.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -2px; rotate: -1.5deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -2px; rotate: -3.5deg; }

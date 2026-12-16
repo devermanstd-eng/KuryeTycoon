@@ -23,6 +23,8 @@ u276 arayuz esyalari (Resources/UI/ArayuzToon/; rozet panosu ve odul duvarinin t
   etiket_sari.png   halkali delik, takviye pulu, pamuk ip). Dugmeler: kraft (Geri, normal), sari (ana eylem), kirmizi
   etiket_kirmizi.png (tehlike / emin misin).
   yildiz_jeton.png  128 x 128: kabartma yildizli altin tecrube jetonu (puan).
+  dymo_kirmizi.png  520 x 110, 9 dilimli (sol 40, ust 30, sag 40, alt 30) (u283): etiket makinesi bandi (kayitli oyunlarin
+  dymo_siyah.png    basligi kirmizi, aciklama ve geri siyah); yazi arayuzde beyaz kabartma.
   Yalniz bunlar: KURYE_FORM_SADECE=esya (menu: "Arayuz esyalarini uret (toon)").
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
 kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
@@ -927,6 +929,24 @@ def esya_jeton(K, L):
     prizma(yildiz_pts(K, 60.0, 60.0, 33.0, 14.0), mm(3.15), mm(4.4), "Fp_jeton_yildiz", altin, L, pah=mm(0.7), pah_seg=3)
 
 
+def esya_dymo(K, L, renk, ad):
+    """u283: etiket makinesi bandi (Dymo gibi): parlak, hafif kabarik plastik serit; uclari egik kesik, yuzeyde ince boyuna
+    cizgiler (bandin dokusu). Yazi arayuzde (beyaz, kabartma gibi)."""
+    col = hx(renk)
+    m, nt, b = _mat("Fp_dymo_" + ad, col, 0.28, kaplama=0.45)
+    try:
+        cizgi = _gurultu(nt, _koord(nt, (1.0, 220.0, 1.0)), 2.0, 1.0, 0.5)
+        leke = _gurultu(nt, _koord(nt), 60.0, 3.0, 0.6)
+        r = _karistir(nt, _aralik(nt, leke, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.86 for c in col), col)
+        _bag(nt, r, b.inputs["Base Color"])
+        _kabartma(nt, b, cizgi, 0.08, mm(0.03))
+    except Exception as e:
+        log("dymo dokusu kurulamadi:", e)
+    x0, y0, x1, y1 = 18.0, 22.0, 502.0, 86.0
+    pts = _ccw([K.p(x, y) for x, y in ((x0 + 10, y0), (x1, y0 + 2), (x1 - 8, y1), (x0, y1 - 1))])
+    prizma(pts, 0.0, mm(0.55), "Fp_dymo", m, L, pah=mm(0.25), pah_seg=3)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -934,6 +954,8 @@ ESYA_TANIM = (
     ("etiket_sari", 480, 150, lambda K, L: esya_etiket(K, L, '#E9A93A', "sari"), (4, 6, 1)),
     ("etiket_kirmizi", 480, 150, lambda K, L: esya_etiket(K, L, '#C0463B', "kirmizi"), (4, 6, 1)),
     ("yildiz_jeton", 128, 128, lambda K, L: esya_jeton(K, L), (3, 4, 1)),
+    ("dymo_kirmizi", 520, 110, lambda K, L: esya_dymo(K, L, '#C42A2E', "kirmizi"), (3, 5, 1)),
+    ("dymo_siyah", 520, 110, lambda K, L: esya_dymo(K, L, '#26232E', "siyah"), (3, 5, 1)),
 )
 
 
