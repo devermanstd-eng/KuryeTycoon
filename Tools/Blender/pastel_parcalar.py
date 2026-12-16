@@ -9906,7 +9906,7 @@ TURLER = [
     # galeri: kendi mimarisi yok (bloklar modern_avm / modern_otopark tarzında çizilir: otopark katı karışabilsin); giriş kanopili
     _tur("galeri", "Modern AVM / galeri (kanopili cam giriş)", "Simge", tabela="GALLERIA", kapi="avm_giris", tepe="avm_fener", vurgu="#7a2f38", bolge="avm"),
     _tur("ofis", "Ofis / iş kulesi (cam giydirme)", "Simge", kapi="ck_giris", tepe="kule_tepe", vurgu="#2c3d70", bolge="kule", mimari=("modern_cam", "", "")),
-    _tur("pazar", "Kapalı pazar", "Simge", tabela="MARKET HALL", on="kemer_cam", kapi="kapi_kemerli", vurgu="#c46a2b", aks=("kasalar", "cicek_kovalari"), mimari=("depo", "#d4b483", "#6f7781")),
+    _tur("pazar", "Kapalı pazar", "Simge", tabela="MARKET HALL", on="kemer_cam", kapi="kapi_garaj", vurgu="#c46a2b", aks=("kasalar", "cicek_kovalari"), mimari=("depo", "#d4b483", "#6f7781")),
     _tur("merkez", "Merkez ofis (oyuncunun şirketi)", "Simge", onek="Merkez", tabela="HQ", kapi="kapi_otomatik", tepe="bayrak", vurgu="#3f6fd0",
          mimari=("modern", "#eef0f2", "")),
     _tur("opera", "Opera / tiyatro", "Simge", tabela="OPERA", on="sutunlu", kapi="kapi_sutunlu", vurgu="#8a2f4a", tepe="alinlik_tas", mimari=("portland", "#efe8d8", "#6f7781")),
