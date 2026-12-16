@@ -50,7 +50,7 @@ Bu dosya iki bölümden oluşuyor:
       (Erman'ın gördüğü hata). Kalkan duvarı çatı eğimine uymalı.
 - [x] B4 (u348: tepe çizgisine mahya kapağı (cati_mahya_x / _y, kafes yüksekliğinden bulunur); sıra izleri eğimde 2 → 4, köşede 1 → 2; kırma dönüşlerinde kapak zaten vardı) Kırma çatıların mahyası ve dönüşleri (hip / ridge) kapak taşı olmadan, sıra izleri çok seyrek. Kiremit / arduvaz sırası (A1).
 - [ ] B5 Çatı pencereleri (dormer) çatıya oturmuyor, kutu gibi duruyor. Örnekler: kebab_king, opera, georgian binalar.
-- [ ] B6 Düz çatılı binalarda (market_24, sparx_express, hospital, swan_centre, galleria) yalnız birkaç klima kutusu var.
+- [x] B6 (u349: her düz çatıda bir çıkış: 3 kat ve üstünde merdiven / asansör kulesi, altında çatı kapağı; dörtte bir hücrede ışıklık; klima / baca çıkış hücresine konmaz) Düz çatılı binalarda (market_24, sparx_express, hospital, swan_centre, galleria) yalnız birkaç klima kutusu var.
       Gerçek ayrıntı yok: parapet kapak taşı, çatı çıkışı, menfez, su yalıtımı tonları.
 
 ## C. Oranlar ve ölçek

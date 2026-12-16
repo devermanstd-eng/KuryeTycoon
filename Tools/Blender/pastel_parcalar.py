@@ -5464,6 +5464,35 @@ def cati_klima(g):
     kutu(g, 0.55, 0.75, -0.08, 0.08, -0.85, -0.55, PM("Metal", "#7b838a"))
 
 
+# u348 (B6): düz çatı ayrıntıları. Kök çatı döşemesinin altında (duz_cati 0…0.08); birleştirici hücreye kaydırarak koyar.
+@parca("cati", "Düz çatıda ışıklık: metal bordür üstünde eğik cam (market, ofis, depo)")
+def cati_isiklik(g):
+    kutu(g, -0.45, 0.45, -0.45, 0.45, 0.0, 0.3, PM("Metal", "#9aa3aa"))
+    kati(g, [(-0.42, -0.42, 0.3), (0.42, -0.42, 0.3), (0.42, 0.42, 0.42), (-0.42, 0.42, 0.42),
+             (-0.42, -0.42, 0.28), (0.42, -0.42, 0.28), (0.42, 0.42, 0.4), (-0.42, 0.42, 0.4)],
+         [[0, 1, 2, 3], [4, 7, 6, 5]], [CAM, None])
+    for x in (-0.14, 0.14):
+        kutu(g, x - 0.015, x + 0.015, -0.43, 0.43, 0.3, 0.43, PM("Metal", "#7b838a"), atla=())
+
+
+@parca("cati", "Düz çatıda çatı kapağı (bakım çıkışı: bordür ve metal kapak)")
+def cati_kapak(g):
+    kutu(g, -0.4, 0.4, -0.4, 0.4, 0.0, 0.32, PM("Metal", "#8d969e"))
+    kutu(g, -0.44, 0.44, -0.44, 0.44, 0.32, 0.38, PM("Metal", "#a7afb6"), atla=())
+    kutu(g, -0.05, 0.05, -0.46, -0.44, 0.24, 0.34, PM("Metal", "#5f666d"), atla=())
+
+
+@parca("cati", "Düz çatıda merdiven / asansör kulesi (sıva kutu, çelik kapı, düz kapak; 3 katlı ve üstü binalarda)")
+def cati_merdiven_kulesi(g):
+    sv = PM("Siva", "#cbc5ba")
+    kutu(g, -0.6, 0.6, -0.55, 0.55, 0.0, 2.4, sv)
+    kutu(g, -0.66, 0.66, -0.61, 0.61, 2.4, 2.5, PM("Teras", "#a9afb4"), atla=())
+    kutu(g, -0.3, 0.3, -0.565, -0.55, 0.08, 2.05, PM("Metal", "#6f777e"), atla=())           # çelik kapı
+    kutu(g, 0.18, 0.24, -0.585, -0.565, 1.0, 1.08, PM("Metal", "#3f454a"), atla=())         # kol
+    kutu(g, -0.4, 0.4, -0.75, -0.55, 0.0, 0.08, PM("Beton", "#bdb8ae"), atla=())            # eşik platformu
+    kutu(g, 0.66, 0.72, -0.2, 0.2, 2.0, 2.15, PM("Metal", "#5f666d"), atla=())              # havalandırma ızgarası
+
+
 @parca("kose", "Modern köşe: metal köşe profili")
 def mo_kose(g):
     kutu(g, -A - 0.05, -A + 0.12, -A - 0.05, -A + 0.12, 0.0, KAT, MO_METAL)
@@ -10425,9 +10454,14 @@ def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade):
         kenar_parcasi("korkuluk")
         Ut = uslup(tarz)
         modern = Ut is not None and Ut["ad"].startswith("modern")    # modern binada (modern, modern_cam, modern_villa … u100) baca yok, klima ünitesi var
+        # u348 (B6): her düz çatıda bir çıkış: 3 kat ve üstünde merdiven / asansör kulesi, altında çatı kapağı; ışıklıklar
+        cikis = min(bolge, key=lambda p: (karma(p[0], p[1], k, tohum + 29), p[0], p[1]))
+        koy("cati_merdiven_kulesi" if z >= 3 * KAT - 0.01 else "cati_kapak", cikis[0], cikis[1], z, 0, r, kay=(-0.7, 0.55))
         for (x, y) in bolge:
-            if karma(x, y, k, tohum + 21) % (3 if modern else 6) == 0:
+            if karma(x, y, k, tohum + 21) % (3 if modern else 6) == 0 and (x, y) != cikis:
                 koy("cati_klima" if modern else "baca_ince", x, y, z + 0.9, 0, r, kay=(0.5, 0.4))
+            if karma(x, y, k, tohum + 23) % 4 == 1 and (x, y) != cikis:
+                koy("cati_isiklik", x, y, z, 0, r, kay=(-0.6, -0.6))
         return
     if ct == CT_TESTERE:
         for (x, y) in bolge:

@@ -1088,8 +1088,22 @@ namespace KuryeTycoon
                 KenarParcasi("korkuluk", null);
                 var Ut = Uslup(tarz);
                 bool modern = Ut != null && Ut.ad != null && Ut.ad.StartsWith("modern", StringComparison.Ordinal);      // modern binada (modern, modern_cam, modern_villa … u100) baca yok, klima ünitesi var
+                // u348 (B6): her düz çatıda bir çıkış (3 kat ve üstü merdiven / asansör kulesi, altı çatı kapağı) ve ışıklıklar. pastel_parcalar.py ile aynı.
+                Vector2Int cikis = bolge[0];
+                uint ck = uint.MaxValue;
                 foreach (var p in bolge)
-                    if (Karma(p.x, p.y, k, tohum + 21) % (modern ? 3 : 6) == 0) s.Koy(modern ? "cati_klima" : "baca_ince", p.x, p.y, z + 0.9f, 0, r, 1f, 0.5f, 0.4f);
+                {
+                    uint kv = Karma(p.x, p.y, k, tohum + 29);
+                    if (kv < ck || (kv == ck && (p.x < cikis.x || (p.x == cikis.x && p.y < cikis.y)))) { ck = kv; cikis = p; }
+                }
+                bool cikisVar = parca.ContainsKey("cati_kapak");
+                if (cikisVar) s.Koy(z >= 3 * KAT - 0.01f ? "cati_merdiven_kulesi" : "cati_kapak", cikis.x, cikis.y, z, 0, r, 1f, -0.7f, 0.55f);
+                foreach (var p in bolge)
+                {
+                    bool bu = cikisVar && p == cikis;
+                    if (Karma(p.x, p.y, k, tohum + 21) % (modern ? 3 : 6) == 0 && !bu) s.Koy(modern ? "cati_klima" : "baca_ince", p.x, p.y, z + 0.9f, 0, r, 1f, 0.5f, 0.4f);
+                    if (cikisVar && Karma(p.x, p.y, k, tohum + 23) % 4 == 1 && !bu) s.Koy("cati_isiklik", p.x, p.y, z, 0, r, 1f, -0.6f, -0.6f);
+                }
                 return;
             }
             if (ct == CtTestere)
