@@ -410,6 +410,10 @@ namespace KuryeTycoon
             m.bekUyg = uyg; m.bekMetin = metin; m.bekTur = simge; m.bekVar = true;
             if (m.toon && m.kilit != null) m.kilit.ilkGizle = 1f;   // u314: ilk kart bildirim sönene kadar görünmez (altta eskisi kalmasın)
             if (m.toon) RkBildirimListeye(m);   // u313: liste hemen kayar, yeni bildirim ilk kartta (inen kartın altında) belirir
+            // u316: listenin ilk kartının simge kutusu hemen yeni bildirimin rengine / simgesine boyanır (liste 0,16 sn sonra yazılıyordu:
+            // o arada eski bildirimin simgesi inen kartın yarı saydam simgesinin altından görünüyordu)
+            if (m.toon && m.kilit != null && m.kilit.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 && m.kilit.kSimgeKutu[0] != null)
+                RkSimgeBoya(m.kilit.kSimgeKutu[0], m.kilit.kSimge[0], simge);
             m.bildirim.style.display = DisplayStyle.Flex;
             m.bildirim.BringToFront();   // u314: listedeki kartlardan sonra kurulmuş olsalar da en yeni bildirim hep en üstte
             m.bildirimBas = simdi;

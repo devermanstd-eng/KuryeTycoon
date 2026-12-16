@@ -41,22 +41,23 @@ namespace KuryeTycoon
         {
             public Vector2 c, ux = Vector2.right, uy = Vector2.up;
             public float g, b, sag = 1f, kalk;
-            /// <summary>u314: sağı altında kaldığı öndeki kâğıt (KdkGorunenKenar bulur; null: sabit sag oranı). Görünen sağ kenar her
-            /// yükseklikte onun sol kenarından ölçülür: iki fiş farklı eğik (ör. kasa 3°, dükkân −6°) ve boyları farklı; sabit oranla
-            /// eğilen şerit öndeki fişin parçasını da kaldırıp üst üste bindiriyordu.</summary>
-            public Not on;
-            /// <summary>Kâğıdın yerel ly yüksekliğinde görünen sağ kenarı (yerel x). Öndeki kâğıdın boyunun dışında: tam en.</summary>
-            public float Xb(float ly)
+            /// <summary>u316: solu altında kaldığı öndeki kâğıt (yerleşimde arkada = 1; KdkGorunenKenar bulur; null: tam en). Render'da
+            /// kasa fişi dükkân fişinin ÜSTÜNDE: dükkân fişi kalkınca kasanın parçasını da kaldırıp üst üste bindiriyordu.</summary>
+            public Not onde;
+            /// <summary>Kâğıdın yerel ly yüksekliğinde görünen sağ kenarı (yerel x; sabit sag oranı).</summary>
+            public float Xb(float ly) => -g * 0.5f + g * Mathf.Clamp(sag, 0.2f, 1f);
+            /// <summary>Kâğıdın yerel ly yüksekliğinde görünen sol kenarı (yerel x): öndeki kâğıdın eğik sağ kenarı, 1,5 px pay;
+            /// öndekinin boyunun dışında kâğıdın kendi sol kenarı.</summary>
+            public float Xa(float ly)
             {
-                float tam = g * 0.5f;
-                if (on == null) return -tam + g * Mathf.Clamp(sag, 0.2f, 1f);
-                float dLy = Vector2.Dot(on.uy, uy);
-                if (Mathf.Abs(dLy) < 0.2f) return -tam + g * Mathf.Clamp(sag, 0.2f, 1f);
-                Vector2 p0 = on.c - on.ux * (on.g * 0.5f);
+                float sol = -g * 0.5f;
+                if (onde == null) return sol;
+                float dLy = Vector2.Dot(onde.uy, uy);
+                if (Mathf.Abs(dLy) < 0.2f) return sol;
+                Vector2 p0 = onde.c + onde.ux * (onde.g * 0.5f);
                 float t = (ly - Vector2.Dot(p0 - c, uy)) / dLy;
-                if (t < -on.b * 0.5f - 2f || t > on.b * 0.5f + 2f) return tam;
-                float x = Vector2.Dot(p0 + on.uy * t - c, ux) - 1.5f;
-                return Mathf.Clamp(x, -tam + g * 0.2f, tam);
+                if (t < -onde.b * 0.5f - 2f || t > onde.b * 0.5f + 2f) return sol;
+                return Mathf.Clamp(Vector2.Dot(p0 + onde.uy * t - c, ux) + 1.5f, sol, sol + g * 0.8f);
             }
             public readonly float[] p = new float[N + 1], h = new float[N + 1];
             public float yh, L;
@@ -170,7 +171,7 @@ namespace KuryeTycoon
         {
             float k = Mathf.Clamp01(n.kalk);
             Profil(n);
-            float xa = -n.g * 0.5f, xb = n.Xb(n.b * 0.5f), alt = n.b * 0.5f;   // xb: alt kenarda (gölge); satırlar Xb(ly)
+            float xa = n.Xa(n.b * 0.5f), xb = n.Xb(n.b * 0.5f), alt = n.b * 0.5f;   // alt kenarda (gölge); satırlar Xa / Xb(ly)
             bool tam = n.sag >= 0.999f;
             kv.Clear();
             ki.Clear();
@@ -180,8 +181,8 @@ namespace KuryeTycoon
             // u314: satır satır (görünen sağ kenar yüksekliğe göre değişebilir: Xb)
             for (int i = 0; i <= N; i++)
             {
-                float f = (float)i / N, ly = n.yh + n.L * f, xr = n.Xb(ly);
-                Ekle(Yer(n, xa, ly), Yer(n, xa, ly), Gri(1f - koyu * f));
+                float f = (float)i / N, ly = n.yh + n.L * f, xr = n.Xb(ly), xl = n.Xa(ly);
+                Ekle(Yer(n, xl, ly), Yer(n, xl, ly), Gri(1f - koyu * f));
                 Ekle(Yer(n, xr, ly), Yer(n, xr, ly), Gri(1f - koyu * f));
             }
             Izgara(N + 1, 2);
@@ -213,14 +214,14 @@ namespace KuryeTycoon
                 float f = (float)ii / N, s = n.L * f;
                 float yCiz = n.yh + n.p[ii] + (sacak ? 0.8f : 0f), yAsil = n.yh + s;
                 float ton = 1f - 0.07f * k * Mathf.Sin(Mathf.PI * Mathf.Min(1f, f * 1.6f));
-                float xbS = n.Xb(yAsil);   // u314: bu satırda görünen sağ kenar (öndeki fişin altına girmez)
+                float xbS = n.Xb(yAsil), xaS = n.Xa(yAsil);   // u316: bu satırda görünen kenarlar (öndeki fişin altına girmez)
                 for (int j = 0; j < S; j++)
                 {
                     float u, alfa = sacak ? 0f : 1f;
-                    if (j == 0) { u = xa - 0.8f; alfa = 0f; }
+                    if (j == 0) { u = xaS - (n.onde == null ? 0.8f : 0f); if (n.onde == null) alfa = 0f; }
                     else if (j == S - 1) { u = xbS + (tam ? 0.8f : 0f); if (tam) alfa = 0f; }
-                    else u = Mathf.Lerp(xa, xbS, (j - 1f) / M);
-                    float uAsil = Mathf.Clamp(u, xa, xbS);
+                    else u = Mathf.Lerp(xaS, xbS, (j - 1f) / M);
+                    float uAsil = Mathf.Clamp(u, xaS, xbS);
                     Ekle(Yer(n, u, yCiz), Yer(n, uAsil, yAsil), Gri(ton, alfa));
                 }
             }
@@ -232,10 +233,10 @@ namespace KuryeTycoon
             float pa = (toon ? 0.10f : 0.15f) * k;
             for (int i = 0; i <= N; i++)
             {
-                float f = (float)i / N, y = n.yh + n.p[i], xbP = n.Xb(n.yh + n.L * f);
+                float f = (float)i / N, y = n.yh + n.p[i], xbP = n.Xb(n.yh + n.L * f), xaP = n.Xa(n.yh + n.L * f);
                 for (int j = 0; j < S2; j++)
                 {
-                    Vector2 yer = Yer(n, Mathf.Lerp(xa, xbP, (float)j / M), y);
+                    Vector2 yer = Yer(n, Mathf.Lerp(xaP, xbP, (float)j / M), y);
                     Ekle(yer, yer, Gri(1f, pa * Mathf.Pow(f, 1.5f)));
                 }
             }
@@ -404,22 +405,22 @@ namespace KuryeTycoon
 
         /// <summary>KycYerles'in sonunda (ekran boyu değişti): yerler, kaplar öne.</summary>
         /// <summary>
-        /// u314: sağı yandaki fişin altında kalan kâğıdın (sag &lt; 1) görünen sağ kenarı, öndeki (listede sonra gelen, üst üste binen)
-        /// kâğıdın sol kenarından her yükseklikte ölçülür (KdkNotlarEl.Not.Xb): iki fiş farklı eğik (ör. kasa 3°, dükkân −6°), sabit oranla alt uçta
-        /// öndeki fişin köşesi de kalkan şeride giriyordu (Erman: "iki fatura arasında üst üste gelen bir kısım"). 1,5 px pay.
+        /// u316: yerleşimde arkada = 1 olan kâğıdın (render'da solundaki kâğıdın altında: dükkân fişi kasa fişinin altında) önündeki
+        /// kâğıdı bulur (listede kendinden önce gelen, üst üste binen son kâğıt): kalkan şerit her yükseklikte onun eğik sağ
+        /// kenarından başlar (KdkNotlarEl.Not.Xa). u314–u315'te tersi sanılıyordu.
         /// </summary>
         void KdkGorunenKenar()
         {
             for (int i = 0; i < kdkNotlar.Count; i++)
             {
                 var a = kdkNotlar[i].el;
-                a.on = null;
-                if (a.sag >= 0.999f || a.g < 2f) continue;
-                for (int j = i + 1; j < kdkNotlar.Count; j++)
+                a.onde = null;
+                if (kdkNotlar[i].n.arkada == 0 || a.g < 2f) continue;
+                for (int j = i - 1; j >= 0; j--)
                 {
                     var o = kdkNotlar[j].el;
                     if (o.g < 2f || (o.c - a.c).magnitude > (a.g + o.g + a.b + o.b) * 0.5f) continue;
-                    a.on = o;
+                    a.onde = o;
                     break;
                 }
             }
@@ -555,7 +556,7 @@ namespace KuryeTycoon
                 if (e.g < 1f) continue;
                 Vector2 d = yer - e.c;
                 float lx = Vector2.Dot(d, e.ux), ly = Vector2.Dot(d, e.uy);
-                if (lx >= -e.g * 0.5f && lx <= e.Xb(ly) && Mathf.Abs(ly) <= e.b * 0.5f) return i;   // u314: eğik görünen kenar
+                if (lx >= e.Xa(ly) && lx <= e.Xb(ly) && Mathf.Abs(ly) <= e.b * 0.5f) return i;   // u316: eğik görünen kenarlar
             }
             return -1;
         }

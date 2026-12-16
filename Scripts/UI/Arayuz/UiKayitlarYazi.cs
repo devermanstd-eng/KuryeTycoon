@@ -18,6 +18,9 @@ namespace KuryeTycoon
     {
         public string tur, icerik;
         public float x, y, g, b, aci, satir, ilk, gorunen, sag;
+        /// <summary>u316: 1 ise fiş listede kendinden önceki, üst üste binen kâğıdın ALTINDA (solu onun altında kalır; render'da
+        /// kasa fişi dükkân fişinin üstünde). Yazı ve kalkan şerit o kâğıdın sağ kenarından başlar.</summary>
+        public int arkada;
         public bool Gecerli => g > 0.002f && b > 0.002f && !string.IsNullOrEmpty(tur);
     }
 
@@ -234,36 +237,21 @@ namespace KuryeTycoon
             return Mathf.Clamp(g / (s.Length * KyzHarfEni(s)), enAz, enCok);
         }
 
-        /// <summary>Kâğıdın / etiketin kutusu: merkezi (cx, cy), boyu (g × y), eğimi (derece); tasarım pikseli.</summary>
         /// <summary>
-        /// u314: sağı yandaki fişin altında kalan fişin (sag &lt; 1) görünen sağ kenarı, kutunun yerel x'i (0..g) olarak, yerel
-        /// yüksekliğe (0..y, üstten) göre. Öndeki kâğıt listede bu kâğıttan sonra gelen ve üst üste binen ilk kâğıttır; iki fiş farklı
-        /// eğik olduğu için sabit oran (sag) üstte öndeki fişin üstüne yazdırıyordu (Erman: "yazılar üst üste geçmiş"). Öndeki
-        /// kâğıdın boyunun dışında tam en. Öndeki yoksa null (çağıran sabit sag oranını kullanır). W, H: tasarım tuvali.
+        /// u316: arkada işaretli kâğıdın (KyzNot.arkada) görünen SOL kenarı, kutunun yerel x'i (0..g) olarak, yerel yüksekliğe
+        /// (0..y, üstten) göre: önündeki kâğıdın (listede kendinden önce gelen, üst üste binen son kâğıt) sağ kenarı. İki fiş farklı
+        /// eğik (kasa 3°, dükkân −6°): her satırda ayrı hesaplanır. Öndeki kâğıdın boyunun dışında 0. arkada değilse null.
+        /// (u314–u315'te kasa fişi arkada sanılıyordu, tersi: dükkân fişinin yazıları kasanın üstüne çıkıyordu.)
         /// </summary>
-        /// <summary>u315: sira'daki kâğıdın önündeki (listede sonra gelen, üst üste binen ilk) kâğıdın sırası; yoksa −1.</summary>
-        static int KyzOndekiSira(IList<KyzNot> notlar, int sira, float W, float H)
+        static Func<float, float> KyzGorunenSol(IList<KyzNot> notlar, int sira, float W, float H)
         {
+            if (sira < 0) return null;
             var a = notlar[sira];
-            if (a == null) return -1;
-            Vector2 ac = new Vector2(a.x * W, a.y * H);
-            for (int j = sira + 1; j < notlar.Count; j++)
-            {
-                var o = notlar[j];
-                if (o == null || !o.Gecerli) continue;
-                if ((new Vector2(o.x * W, o.y * H) - ac).magnitude <= (a.g + o.g + a.b + o.b) * W * 0.5f) return j;
-            }
-            return -1;
-        }
-
-        static Func<float, float> KyzGorunenKenar(IList<KyzNot> notlar, int sira, float W, float H)
-        {
-            var a = notlar[sira];
-            if (a == null || a.sag <= 0.01f || a.sag >= 0.999f) return null;
+            if (a == null || a.arkada == 0) return null;
             Vector2 ac = new Vector2(a.x * W, a.y * H);
             float ag = a.g * W, ab = a.b * W, ar = a.aci * Mathf.Deg2Rad;
             Vector2 aux = new Vector2(Mathf.Cos(ar), Mathf.Sin(ar)), auy = new Vector2(-Mathf.Sin(ar), Mathf.Cos(ar));
-            for (int j = sira + 1; j < notlar.Count; j++)
+            for (int j = sira - 1; j >= 0; j--)
             {
                 var o = notlar[j];
                 if (o == null || !o.Gecerli) continue;
@@ -273,18 +261,19 @@ namespace KuryeTycoon
                 Vector2 oux = new Vector2(Mathf.Cos(orr), Mathf.Sin(orr)), ouy = new Vector2(-Mathf.Sin(orr), Mathf.Cos(orr));
                 float dLy = Vector2.Dot(ouy, auy);
                 if (Mathf.Abs(dLy) < 0.2f) return null;
-                Vector2 p0 = oc - oux * (og * 0.5f);
+                Vector2 p0 = oc + oux * (og * 0.5f);   // öndekinin sağ kenarı
                 return yUst =>
                 {
                     float ly = yUst - ab * 0.5f;
                     float t = (ly - Vector2.Dot(p0 - ac, auy)) / dLy;
-                    if (t < -ob * 0.5f - 2f || t > ob * 0.5f + 2f) return ag;
-                    return Mathf.Clamp(Vector2.Dot(p0 + ouy * t - ac, aux) + ag * 0.5f, ag * 0.2f, ag);
+                    if (t < -ob * 0.5f - 2f || t > ob * 0.5f + 2f) return 0f;
+                    return Mathf.Clamp(Vector2.Dot(p0 + ouy * t - ac, aux) + ag * 0.5f, 0f, ag * 0.8f);
                 };
             }
             return null;
         }
 
+        /// <summary>Kâğıdın / etiketin kutusu: merkezi (cx, cy), boyu (g × y), eğimi (derece); tasarım pikseli.</summary>
         static VisualElement KyzKutu(VisualElement kap, float cx, float cy, float g, float y, float aci, params string[] siniflar)
         {
             var e = U.Gecirgen(kap, siniflar);
@@ -408,15 +397,8 @@ namespace KuryeTycoon
                     case "fis":
                     {
                         int i = nFis++;
-                        int sira = Array.IndexOf(notlar, n);
-                        var kenar = KyzGorunenKenar(notlar, sira, W, H);   // u314: öndeki fişin eğik kenarı
-                        // u315: bu fiş başka bir fişin ÖNÜNDEyse (arkadaki sağı onun altında) yazıları solda biraz içeriden başlar:
-                        // render'daki kâğıt kutudan dar, soldaki sütun arkadaki fişin üstüne taşıyordu (Erman)
-                        bool ondeki = false;
-                        for (int j = 0; j < sira && !ondeki; j++)
-                            if (notlar[j] != null && notlar[j].tur == "fis" && KyzGorunenKenar(notlar, j, W, H) != null &&   // dil:yok
-                                KyzOndekiSira(notlar, j, W, H) == sira) ondeki = true;
-                        KyzFisKur(kap, n, cx, cy, g, y, kenar, ondeki ? g * 0.08f : 0f);   // basılı fiş metni (yerleşimde içerik yoksa boş kalır)
+                        var solKenar = KyzGorunenSol(notlar, Array.IndexOf(notlar, n), W, H);   // u316: öndeki fişin sağ kenarı
+                        KyzFisKur(kap, n, cx, cy, g, y, solKenar);   // basılı fiş metni (yerleşimde içerik yoksa boş kalır)
                         if (string.IsNullOrEmpty(n.icerik) ? i != 2 : n.icerik != "kasa") break;   // dil:yok  (damga yalnız kasa fişinde; eski yerleşimde üçüncü fiş)
                         string s = Dil.L("ÖDENDİ");
                         if (kysToon)
@@ -424,7 +406,6 @@ namespace KuryeTycoon
                             // u247 toon: damga fişin GÖRÜNEN kısmına sığar (sağı yandaki fişin altında: n.sag); eğim azaltıldı,
                             // çerçeve payı inceltildi. Dönmüş çerçevenin yatay eni görünen enin ~%80'ini geçmez.
                             float gorG = g * (n.sag > 0.01f ? Mathf.Min(1f, n.sag) : 1f);
-                            if (kenar != null) gorG = Mathf.Min(kenar(y * 0.45f), kenar(y * 0.75f)) - 1.5f;   // u314: damganın satırlarında görünen en
                             float metinG = Mathf.Max(8f, gorG * 0.58f - 0.4f * s.Length);   // harf aralığı (USS 0.6px → 0.4px) payı
                             var kt = KyzKutu(kap, cx - (g - gorG) * 0.5f, cy + y * 0.10f, gorG, y * 0.3f, n.aci - 9f, "kyz-damga-kap");
                             var lt = KyzYazi(kt, s, KyzTekSatir(s, metinG, 9f, 3.5f), KyzKirmizi, false, "kyz-damga");
@@ -491,25 +472,26 @@ namespace KuryeTycoon
         /// başka eşyanın arkasında); sığmayan satır yazılmaz, uzun çeviri küçülür. Fiş ekranda ~40–60 px genişliğinde:
         /// yazı 1080p'de doku gibi okunur, 4K'da seçilir.
         /// </summary>
-        void KyzFisKur(VisualElement kap, KyzNot n, float cx, float cy, float g, float y, Func<float, float> kenar = null, float solPay = 0f)
+        void KyzFisKur(VisualElement kap, KyzNot n, float cx, float cy, float g, float y, Func<float, float> solKenar = null)
         {
             if (string.IsNullOrEmpty(n.icerik)) return;
             float gor = n.gorunen > 0.01f ? Mathf.Min(1f, n.gorunen) : 1f, sagOran = n.sag > 0.01f ? Mathf.Min(1f, n.sag) : 1f;
             var k = KyzKutu(kap, cx, cy, g, y, n.aci, "kyz-fis");
-            float ix = g * 0.09f + solPay, ig = g * sagOran - g * (sagOran < 0.999f ? 0.12f : 0.18f) - solPay;
+            float ix = g * 0.09f, ig = g * sagOran - g * (sagOran < 0.999f ? 0.12f : 0.18f);
             float alt = gor < 0.999f ? y * gor : y * 0.93f;   // tam görünen fişin alt kenarı kalkık: oraya yazılmaz
             float boy = Mathf.Clamp(g * 0.098f, 3.4f, 6.5f), yy = KyzFisUst;
             Color murekkep = new Color(0.16f, 0.16f, 0.20f, 0.82f), soluk = new Color(0.24f, 0.25f, 0.30f, 0.62f);
 
-            // u314: satırın görünen eni (öndeki fişin eğik kenarına kadar; kenar yoksa sabit ig)
-            float Ig(float ust, float h) => kenar == null ? ig : Mathf.Max(4f, Mathf.Min(ig, Mathf.Min(kenar(ust), kenar(ust + h)) - ix - g * 0.06f));
+            // u316: satırın solu (öndeki fişin eğik sağ kenarından sonra; kenar yoksa ix) ve eni (sağ sınır ix + ig sabit)
+            float Sol(float ust, float h) => solKenar == null ? ix : Mathf.Max(ix, Mathf.Max(solKenar(ust), solKenar(ust + h)) + g * 0.05f);
+            float Ig(float ust, float h) => Mathf.Max(4f, ix + ig - Sol(ust, h));
             void Orta(string s, float b, bool kalin)
             {
                 float h = b * 1.26f;
                 if (yy + h > alt) { yy = alt + 1f; return; }
-                float igS = Ig(yy, h);
+                float igS = Ig(yy, h), sol = Sol(yy, h);
                 var l = KyzYazi(k, s, KyzTekSatir(s, igS, b, 2.4f), murekkep, false, "kyz-fis-satir");
-                l.style.left = ix;
+                l.style.left = sol;
                 l.style.top = yy;
                 l.style.width = igS;
                 l.style.height = h;
@@ -521,16 +503,16 @@ namespace KuryeTycoon
             {
                 float h = boy * 1.26f;
                 if (yy + h > alt) { yy = alt + 1f; return; }
-                float igS = Ig(yy, h), sg = igS * 0.62f, rg = igS * 0.38f;
+                float igS = Ig(yy, h), x0 = Sol(yy, h), sg = igS * 0.62f, rg = igS * 0.38f;
                 float fs = Mathf.Min(KyzTekSatir(sol, sg, boy, 2.4f), KyzTekSatir(sag, rg, boy, 2.4f));   // satırın iki yanı aynı boyda
                 var a = KyzYazi(k, sol, fs, murekkep, false, "kyz-fis-satir");
-                a.style.left = ix;
+                a.style.left = x0;
                 a.style.top = yy;
                 a.style.width = sg;
                 a.style.height = h;
                 a.style.unityTextAlign = TextAnchor.MiddleLeft;
                 var b2 = KyzYazi(k, sag, fs, murekkep, false, "kyz-fis-satir");
-                b2.style.left = ix + sg;
+                b2.style.left = x0 + sg;
                 b2.style.top = yy;
                 b2.style.width = rg;
                 b2.style.height = h;
@@ -542,10 +524,10 @@ namespace KuryeTycoon
             {
                 if (yy + 3f > alt) { yy = alt + 1f; return; }
                 // kesik çizgi: kısa parçalar (termal yazıcının "- - - -" satırı)
-                float igS = Ig(yy, 3f);
+                float igS = Ig(yy, 3f), sol = Sol(yy, 3f);
                 int adet = Mathf.Max(4, Mathf.RoundToInt(igS / 3.2f));
                 float parca = igS / adet;
-                for (int i = 0; i < adet; i++) KyzCizgi(k, ix + (i + 0.5f) * parca, yy + 1.5f, parca * 0.56f, 0.7f, 0f, soluk);
+                for (int i = 0; i < adet; i++) KyzCizgi(k, sol + (i + 0.5f) * parca, yy + 1.5f, parca * 0.56f, 0.7f, 0f, soluk);
                 yy += 3f;
             }
             void Barkod(string numara)
@@ -553,8 +535,8 @@ namespace KuryeTycoon
                 float h = Mathf.Clamp(g * 0.20f, 6f, 12f);
                 if (yy + h + 2f > alt) { yy = alt + 1f; return; }
                 var e = U.Gecirgen(k, "kyz-barkod");
-                float igS = Ig(yy, h + 2f);
-                e.style.left = ix + igS * 0.08f;
+                float igS = Ig(yy, h + 2f), sol = Sol(yy, h + 2f);
+                e.style.left = sol + igS * 0.08f;
                 e.style.top = yy + 1.5f;
                 e.style.width = igS * 0.84f;
                 e.style.height = h;

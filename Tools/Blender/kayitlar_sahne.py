@@ -177,7 +177,9 @@ KYS_NOTLAR = (
 # secili dilde basili fis yazar: 'yakit' (yakit fisi), 'teslimat' (teslimat fisi), 'kasa' (ORDER PLEASE kasa fisi; "ODENDI" damgasi
 # bunda), 'dukkan' (Burger Queen siparis fisi), 'kira' (garaj kira makbuzu). gorunen: fisin ustten ne kadari gorunur (0-1; gerisi
 # onundeki esyanin arkasinda: yazi oraya TASMAZ); sag: eninin soldan ne kadari gorunur (sagindaki fis ustune biniyorsa < 1).
-KYS_FISLER = {7: ('yakit', 1.0, 1.0), 12: ('teslimat', 1.0, 1.0), 13: ('kasa', 1.0, 0.84), 14: ('dukkan', 1.0, 1.0), 17: ('kira', 0.46, 1.0)}
+KYS_FISLER = {7: ('yakit', 1.0, 1.0), 12: ('teslimat', 1.0, 1.0), 13: ('kasa', 1.0, 1.0), 14: ('dukkan', 1.0, 1.0, 1), 17: ('kira', 0.46, 1.0)}
+# u316: 4. alan arkada = 1: fis listede ondeki (solundaki, ust uste binen) fisin ALTINDA kalir (render'da kasa fisi dukkan fisinin
+# ustunde; eskiden kasa icin sag 0.84 yaziliyordu, tersiydi). Arayuz yaziyi ve kalkan seridi o fisin sag kenarindan baslatir.
 # u247 toon: kamera alcakta (KYS_KAM): sandalyedeki yelek kira makbuzunun daha cogunu kapatir; kagidin ust ~%26'si gorunur
 # (sahne.png'de olculdu: 105 px boyun 27-28 px'i). Yazi yalniz oraya (baslik satiri) yazilir, yelegin ustune tasmaz.
 if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon":
@@ -311,6 +313,8 @@ def kys_notlar(th):
         if n[0] == 'fis':
             ek = KYS_FISLER.get(i, ('', 1.0, 1.0))
             kayit["icerik"], kayit["gorunen"], kayit["sag"] = ek[0], round(float(ek[1]), 3), round(float(ek[2]), 3)
+            if len(ek) > 3 and ek[3]:
+                kayit["arkada"] = 1
         if n[0] == 'liste':
             h = n[4]
             ust = math.floor((h / 2.0 - 0.018) / KYS_LISTE_SATIR) * KYS_LISTE_SATIR          # ignenin altindaki ilk cizgi (merkezden yukari)
