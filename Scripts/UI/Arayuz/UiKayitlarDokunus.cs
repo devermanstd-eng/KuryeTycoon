@@ -232,7 +232,7 @@ namespace KuryeTycoon
     ///    (KurulumSesleri "kasket"). Dosyalar ya da yerleşimde "sapka" yoksa kasket render'daki hâliyle durur, tıklanmaz.
     ///  • Panodaki notlar ve fişler: fare üstüne gelince ya da tıklanınca kâğıdın alt kenarı hafifçe kalkıp iner (KdkNotlarEl;
     ///    ~1,2 sn, küçük bir çırpınmayla), çok hafif kâğıt hışırtısı ("kagit"). Ara sıra (rüzgârlı havada daha sık) bir kâğıt
-    ///    kendiliğinden kıpırdar (Düşük kalitede yok). Kâğıdın üstündeki arayüz yazısı kâğıtla birlikte kısalır.
+    ///    kendiliğinden kıpırdar (Düşük kalitede yok; u302: sessiz, hışırtı yalnız fareyle). Kâğıdın üstündeki arayüz yazısı kâğıtla birlikte kısalır.
     ///  • Sigorta kutusu (solda): 30–90 sn'de bir kapağın aralığından küçük bir kıvılcım: kısa mavimsi-beyaz parlama, 2–3 kıvılcım
     ///    tanesi (yerçekimiyle düşen kısa çizgiler), çok kısık "çıt" ("kivilcim"). Tıklanınca da bir kez. Öğeler karanlık örtünün
     ///    ÜSTÜNDE: ışık kapalıyken daha belirgin (parlama daha güçlü, duvara soluk ışık vurur).
@@ -565,7 +565,8 @@ namespace KuryeTycoon
             {
                 var r = kycRastgele ?? new System.Random();
                 kdkNotSonraki = simdi + (25f + (float)r.NextDouble() * 35f) * (kycRuzgar >= 0.3f ? 0.45f : 1f);
-                if (!ScDusuk) KdkNotKaldir(r.Next(kdkNotlar.Count), simdi, 0.45f + 0.2f * (float)r.NextDouble(), true);
+                // u302: kendiliğinden kıpırdama SESSİZ (fare kâğıtta değilken hışırtı duyuluyordu; ses yalnız dokununca)
+                if (!ScDusuk) KdkNotKaldir(r.Next(kdkNotlar.Count), simdi, 0.45f + 0.2f * (float)r.NextDouble(), false);
             }
             bool degisti = false;
             foreach (var kn in kdkNotlar)
