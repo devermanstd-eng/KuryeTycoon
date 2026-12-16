@@ -680,8 +680,9 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-tur { color: rgb(240, 200, 110); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(240, 200, 110); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-bildirim {
-    background-color: rgba(236, 228, 246, 0.30);
+    /* u312: %30 açık lila altındaki tarih / saatle karışıyordu: koyu, sıcak gri buzlu cam %86 (altı seçilmez, cam hissi kalır) */
+    background-color: rgba(46, 42, 54, 0.86);
     border-width: 1px;
     border-bottom-width: 1px;
-    border-color: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.30);
 }
