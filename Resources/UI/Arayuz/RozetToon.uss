@@ -476,3 +476,56 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(110, 88, 44); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki { color: rgb(60, 48, 30); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu-cizgi { height: 1px; background-color: rgba(110, 88, 44, 0.45); }
+
+/* ==== u305: "Geri" karton bardak altı (bardak_alti.png), "Şirketi kurmaya geç" mühürlü kuruluş zarfı (zarf.png; üstüne
+   gelince kapağı aralanır: zarf_acik.png). İkisi de dilimsiz, olduğu gibi gerilir; yazı zarfın mührün altındaki yarısında. */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover {
+    background-image: resource("UI/ArayuzToon/bardak_alti");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    width: 96px;
+    height: 96px;
+    min-height: 96px;
+    padding: 0 0 4px 0;
+    -unity-text-align: middle-center;
+    font-size: 17px;
+    color: rgb(46, 63, 116);
+    rotate: -6deg;
+    margin-top: 2px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover { rotate: -12deg; translate: 0 -3px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-zarf,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-zarf {
+    background-image: resource("UI/ArayuzToon/zarf");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    width: 300px;
+    min-width: 300px;
+    height: 117px;
+    min-height: 117px;
+    padding: 64px 20px 10px 20px;
+    justify-content: flex-start;
+    rotate: 2deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-zarf:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.masa-dg.rp-zarf:hover {
+    background-image: resource("UI/ArayuzToon/zarf_acik");
+    background-color: rgba(0, 0, 0, 0);
+    rotate: 0deg;
+    translate: 0 -3px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-zarf .masa-dg-yazi { color: rgb(60, 36, 14); font-size: 17px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-zarf .masa-dg-alt { color: rgb(110, 70, 34); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-alt { height: 120px; bottom: 14px; }

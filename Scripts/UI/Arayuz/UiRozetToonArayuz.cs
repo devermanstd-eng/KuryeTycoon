@@ -51,12 +51,13 @@ namespace KuryeTycoon
             // u297: masadaki eşyalar (RozetToon.uss > u297): "Puanları geri al" silgi, ana eylem araba anahtarlı sarı etiket.
             // Resimler yoksa düğmeler eski kargo etiketi kalır.
             bool masaEsya = Resources.Load<Texture2D>("UI/ArayuzToon/silgi_mavi") != null;
+            bool zarfVar = Resources.Load<Texture2D>("UI/ArayuzToon/zarf") != null;
             alt?.Query<Button>(className: "masa-dg").ForEach(b =>
             {
                 if (masaEsya)
                 {
                     if (b.ClassListContains("ilk")) b.AddToClassList("rp-silgi");
-                    else if (b.ClassListContains("vurgu")) b.AddToClassList("rp-anahtar");
+                    else if (b.ClassListContains("vurgu")) b.AddToClassList(zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
                 }
                 if (!b.ClassListContains("vurgu")) return;
                 void Temizle()

@@ -1402,6 +1402,111 @@ def esya_not_blogu(K, L):
         yy += 30.0
 
 
+# ---------------------------------------------------------------- u305: rozet panosunda Geri ve "Sirketi kurmaya gec"
+def esya_bardak_alti(K, L):
+    """u305: karton bardak alti (rozet panosunda "Geri"): krem-kraft yuvarlak karton, kenari tirtikli (dalgali), iki ince
+    basili halka (lacivert), ustunde hafif kahve halkasi lekesi. Dilimsiz: arayuzde kare oldugu gibi."""
+    kart = kagit_mat("Fp_bardakalti", '#E3CFA4')
+    cx, cy, r = K.W / 2.0, K.H / 2.0, K.W / 2.0 - 14.0
+    pts = []
+    for k in range(96):
+        a = 2 * math.pi * k / 96
+        rr = r - 2.2 * (0.5 + 0.5 * math.cos(a * 32))
+        pts.append(K.p(cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    prizma(_ccw(pts), 0.0, mm(1.4), "Fp_bardakalti", kart, L, pah=mm(0.3), pah_seg=2)
+    lac = duz_mat("Fp_bardakalti_baski", '#2E3F74', 0.8)
+    for (r0, r1) in ((r - 16.0, r - 12.5), (r - 22.0, r - 20.5)):
+        dis = [K.p(cx + r1 * math.cos(2 * math.pi * k / 72), cy + r1 * math.sin(2 * math.pi * k / 72)) for k in range(72)]
+        ic = [K.p(cx + r0 * math.cos(2 * math.pi * k / 72), cy + r0 * math.sin(2 * math.pi * k / 72)) for k in range(72)]
+        bm = bmesh.new()
+        vd = [bm.verts.new((x, y, mm(1.42))) for x, y in dis]
+        vi = [bm.verts.new((x, y, mm(1.42))) for x, y in ic]
+        for k in range(72):
+            bm.faces.new((vd[k], vd[(k + 1) % 72], vi[(k + 1) % 72], vi[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        ob = _nesne(bm, "Fp_bardakalti_halka", lac, L, duz=True)
+        me = ob.data
+        if len(me.polygons) and me.polygons[0].normal.z < 0:
+            bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+    # kahve halkasi lekesi (yarim, sag altta)
+    leke = duz_mat("Fp_bardakalti_leke", '#B58E5A', 0.9)
+    lx, ly, lr = cx + 10.0, cy + 8.0, r * 0.62
+    bm = bmesh.new()
+    n = 48
+    vd, vi = [], []
+    for k in range(n + 1):
+        a = math.radians(-20 + 230 * k / n)
+        w = 2.2 + 1.4 * math.sin(a * 3.0)
+        vd.append(bm.verts.new(K.p(lx + (lr + w) * math.cos(a), ly + (lr + w) * math.sin(a)) + (mm(1.415),)))
+        vi.append(bm.verts.new(K.p(lx + lr * math.cos(a), ly + lr * math.sin(a)) + (mm(1.415),)))
+    for k in range(n):
+        bm.faces.new((vd[k], vd[k + 1], vi[k + 1], vi[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = _nesne(bm, "Fp_bardakalti_leke", leke, L, duz=True)
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+
+
+def esya_zarf(K, L, acik):
+    """u305: muhurlu kurulus zarfi (rozet panosunda "Sirketi kurmaya gec"): kraft zarf, ustte kapanan ucgen kapak (kat
+    cizgileri hafif kabarik), kapagin ucunda kirmizi mum muhur (duzensiz kenarli, ortasi kabartmali halka ve yildiz).
+    acik > 0: kapak ust kenarindan o kadar derece kalkik (fare ustundeyken). Yazi arayuzde zarfin alt yarisinda. Dilimsiz."""
+    kraft = kagit_mat("Fp_zarf", '#CDA772')
+    kraft_k = kagit_mat("Fp_zarf_kat", '#BF9862')
+    x0, y0, x1, y1 = 26.0, 20.0, K.W - 26.0, K.H - 22.0
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, 5.0, 3)])
+    prizma(pts, 0.0, mm(0.8), "Fp_zarf", kraft, L, pah=mm(0.25), pah_seg=2)
+    # yan ve alt kat paylari (alttan iki ucgen: hafif koyu, kenari kabarik)
+    my = (y0 + y1) / 2.0 + 18.0
+    for tri in (((x0 + 3, y1 - 3), (x0 + 3, y0 + 30), ((x0 + x1) / 2.0 - 60.0, my)),
+                ((x1 - 3, y1 - 3), (x1 - 3, y0 + 30), ((x0 + x1) / 2.0 + 60.0, my))):
+        prizma(_ccw([K.p(x, y) for x, y in tri]), mm(0.8), mm(1.0), "Fp_zarf_kat", kraft_k, L, pah=mm(0.1), pah_seg=1)
+    # ust kapak: ust kenar menteseli ucgen; acik derece kalkik
+    t = math.radians(acik)
+    ux = (x0 + x1) / 2.0
+    uy = y0 + (y1 - y0) * 0.40
+    boy = uy - (y0 + 2.0)
+    uc_y = (y0 + 2.0) + boy * math.cos(t)
+    uc_z = mm(1.3) + boy * K.m * math.sin(t)
+    a = K.p(x0 + 2.0, y0 + 2.0) + (mm(1.3),)
+    b = K.p(x1 - 2.0, y0 + 2.0) + (mm(1.3),)
+    c = K.p(ux, uc_y) + (uc_z,)
+    bm = bmesh.new()
+    va, vb, vc = bm.verts.new(a), bm.verts.new(b), bm.verts.new(c)
+    bm.faces.new((va, vb, vc))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = _nesne(bm, "Fp_zarf_kapak", kraft, L, duz=True)
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new(); bm2.from_mesh(me); bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:]); bm2.to_mesh(me); bm2.free()
+    try:
+        md = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
+        md.thickness = mm(0.4)
+        md.offset = -1.0
+    except Exception as e:
+        log("zarf kapagi kalinligi kurulamadi:", e)
+    # mum muhur: kapagin ucunda (kapak kalkinca onunla birlikte kalkar)
+    mum = duz_mat("Fp_muhur", '#A3201E', 0.35, kaplama=0.3)
+    mum_k = duz_mat("Fp_muhur_koyu", '#7E1414', 0.4, kaplama=0.25)
+    sx, sy = K.p(ux, uc_y - 4.0)
+    sz = uc_z
+    blob = []
+    for k in range(40):
+        aa = 2 * math.pi * k / 40
+        rr = 34.0 + 3.5 * math.sin(aa * 5.0 + 0.7) + 2.0 * math.sin(aa * 11.0)
+        blob.append((sx + rr * K.m * math.cos(aa), sy + rr * K.m * math.sin(aa)))
+    prizma(_ccw(blob), sz, sz + mm(2.2), "Fp_muhur", mum, L, pah=mm(1.0), pah_seg=4)
+    silindir_z(sx, sy, sz + mm(2.2), sz + mm(2.5), 24.0 * K.m, mum_k, "Fp_muhur_halka", L, segs=40, pah=mm(0.3))
+    silindir_z(sx, sy, sz + mm(2.5), sz + mm(2.7), 20.0 * K.m, mum, "Fp_muhur_ic", L, segs=40, pah=mm(0.2))
+    yld = []
+    for i in range(10):
+        rr = 13.0 if i % 2 == 0 else 5.5
+        aa = math.radians(-90.0 + 36.0 * i)
+        yld.append((sx + rr * K.m * math.cos(aa), sy - rr * K.m * math.sin(aa)))
+    prizma(_ccw(yld), sz + mm(2.7), sz + mm(3.4), "Fp_muhur_yildiz", mum_k, L, pah=mm(0.3), pah_seg=2)
+
+
 ESYA_TANIM = (
     # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
     ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
@@ -1424,6 +1529,10 @@ ESYA_TANIM = (
     ("anahtar_etiket", 660, 170, lambda K, L: esya_anahtar_etiket(K, L), (4, 6, 1)),
     ("atasli_kart", 320, 130, lambda K, L: esya_atasli_kart(K, L), (3, 5, 1)),
     ("not_blogu", 680, 210, lambda K, L: esya_not_blogu(K, L), (5, 7, 2)),
+    # u305: rozet panosunda Geri ve ana eylem
+    ("bardak_alti", 220, 220, lambda K, L: esya_bardak_alti(K, L), (4, 6, 1)),
+    ("zarf", 640, 250, lambda K, L: esya_zarf(K, L, 0.0), (5, 7, 2)),
+    ("zarf_acik", 640, 250, lambda K, L: esya_zarf(K, L, 28.0), (5, 7, 2)),
 )
 
 
