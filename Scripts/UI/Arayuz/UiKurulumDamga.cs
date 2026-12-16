@@ -100,6 +100,13 @@ namespace KuryeTycoon
                 {
                     basT += dt;
                     float t = basT;
+                    // u272: iz, damga kâğıda değdiği an (bu karede ya da önceki karelerden birinde geçildiyse hemen) düşer. Önceden
+                    // yalnız basma evresinin son %15'inde (15 ms) bakılıyordu: 16 ms'lik adımda çoğu zaman o an hiç yakalanmıyordu
+                    if (t >= DmBas - 0.015f && iz != null && !iz.ClassListContains("gorunur"))
+                    {
+                        iz.AddToClassList("gorunur");
+                        if (kart != null) kart.AddToClassList("ks-damga-sarsil");
+                    }
                     if (t < DmKalk)
                     {
                         float k = Yumusak(t / DmKalk);
@@ -117,11 +124,6 @@ namespace KuryeTycoon
                         k = k * k;                                   // hızlanarak iner
                         x = hedef.x; y = Mathf.Lerp(hedef.y + DmUzerindeY, hedef.y, k); r = Mathf.Lerp(4f, 0f, k);
                         s = Mathf.Lerp(1f, 0.93f, k);
-                        if (k > 0.85f && iz != null && !iz.ClassListContains("gorunur"))
-                        {
-                            iz.AddToClassList("gorunur");
-                            if (kart != null) kart.AddToClassList("ks-damga-sarsil");
-                        }
                     }
                     else if (t < DmBekle)
                     {

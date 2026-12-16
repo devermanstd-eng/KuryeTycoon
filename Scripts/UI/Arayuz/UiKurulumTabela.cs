@@ -64,14 +64,7 @@ namespace KuryeTycoon
             }
             if (tk.ana) Boyali("ana", 0);   // dil:yok
             if (tk.ikincil) Boyali("ikincil", 1);   // dil:yok
-            // u271: askı kancaları sabit ve sallanan levhanın üstünde (levhayla dönünce levhanın üstü bozuk görünüyordu)
-            var kanca = Resources.Load<Texture2D>(onek + "tabela_kanca");
-            if (kanca != null)
-            {
-                var kc = U.Gecirgen(ksTuval, "ks-katman");
-                kc.style.backgroundImage = new StyleBackground(kanca);
-                KsYuzdeYer(kc, tk.x0, tk.y0, tk.x1, tk.y1);
-            }
+            // (u272: askı kancaları levhayla aynı katmanda: Tools/kurulum_tabela_katman.py; ayrı kanca katmanı kaldırıldı)
             // ışığın kırpışması: levhanın biçiminde karartma (logo ve adın da üstünde: yazı kabında)
             ktYaziKap = yaziKap == ksTuval ? ktKap : KtTamKap(yaziKap);
             ktYaziKap.Add(ksTabela);   // yüzdeli yeri aynı kalır (kap tuvalin boyunda)

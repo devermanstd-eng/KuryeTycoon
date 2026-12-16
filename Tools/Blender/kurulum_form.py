@@ -267,21 +267,8 @@ def mazonit_mat():
     return m
 
 
-def etiket_kur():
-    """Panonun sol ust kosesinde (dilimin icinde: uzamaz) eski bir envanter etiketi ve sag ustte iki vida; sol altta kalem izi
-    yerine kucuk bir yanik / murekkep lekesi yok (sade)."""
-    kag = kagit_mat("Fp_etiket", '#DCCFAE')
-    x0, y0 = 30.0, 34.0
-    pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0, y0, x0 + 46.0, y0 + 60.0, 5.0, 4)])
-    prizma(pts, mm(3.6), mm(3.75), "Fp_etiket", kag, PANO_NESNE)
-    kir = duz_mat("Fp_etiket_serit", '#A8322B', 0.7)
-    pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0 + 3.0, y0 + 6.0, x0 + 43.0, y0 + 14.0, 1.5, 2)])
-    prizma(pts, mm(3.75), mm(3.80), "Fp_etiket_serit", kir, PANO_NESNE)
-    gri = duz_mat("Fp_etiket_yazi", '#4A4656', 0.8)
-    for i, (a, b_) in enumerate(((8, 36), (8, 30), (8, 38), (8, 22))):
-        yy = y0 + 22.0 + i * 8.5
-        pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0 + a, yy, x0 + b_, yy + 2.6, 1.0, 1)])
-        prizma(pts, mm(3.75), mm(3.78), "Fp_etiket_yazi", gri, PANO_NESNE)
+def vidalar_kur():
+    """Panonun sag ust kosesinde (dilimin icinde: uzamaz) iki vida."""
     vida = duz_mat("Fp_vida", '#9AA0A8', 0.35, metalik=0.8)
     for px in (968.0, 942.0):
         vx, vy = pw(px, 46.0)
@@ -679,7 +666,7 @@ def kur_pano(murekkep):
     kal = mm(3.6)
     pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(*PANO, PANO_R)])
     prizma(pts, 0.0, kal, "Fp_pano", mazonit_mat(), PANO_NESNE, pah=mm(1.4), pah_seg=4)
-    etiket_kur()
+    vidalar_kur()      # u272: sol ustteki etiket kaldirildi (Erman begenmedi); yalniz vidalar
     alt_k = kagit_mat("Fp_kagit_alt", '#D6CDB8')
     ust_k = kagit_mat("Fp_kagit", '#E4DAC2', murekkep)
     x0, y0, x1, y1 = KAGIT
