@@ -482,6 +482,13 @@ namespace KuryeTycoon
 
         static readonly HashSet<string> YuksekKapi = new HashSet<string> { "gt_kapi", "s_kapi" };   // u345: pastel_parcalar.py: YUKSEK_KAPI
 
+        // u354 (D2): bina başına üç tente boyundan biri. pastel_parcalar.py: tente_parca.
+        static string TenteParca(int tohum)
+        {
+            string ad = (Karma(tohum, 7, 7, 7) % 3) switch { 0u => "tente", 1u => "tente_kisa", _ => "tente_uzun" };
+            return parca != null && parca.ContainsKey(ad) ? ad : "tente";
+        }
+
         static float SatirGenislik(string m)
         {
             float t = -HarfAra;
@@ -783,7 +790,7 @@ namespace KuryeTycoon
                     else if (ekKapi) s.ekKapilar.Add(new Vector2Int(x, y));
                     if (cepheYuzu && tarz != Kaide) s.Koy(T.cephe, x, y, z, i, r);
                     if (SaksiAlir.Contains(ad) && hk % 5 == 0) s.Koy("cicek_kutusu_p", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
-                    if (onZemin && T.tente != 0 && (kapiYuzu || !Bos(T.on))) s.Koy("tente", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
+                    if (onZemin && T.tente != 0 && (kapiYuzu || !Bos(T.on))) s.Koy(TenteParca(tohum), x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
                     if (T.kepenk != 0 && onZemin && (kapiYuzu || !Bos(T.on))) s.Koy("kepenk", x, y, z, i, r, 1f, 0f, 0f, 1f, "Kepenk");
                     // Kaide: kapı, dükkân cephesi ve ek kapı yüzlerinde yok (o parçaların kendi eteği var)
                     if (k == 0 && tarz != Kaide && !sade && !kapiYuzu && !(onZemin && !Bos(T.on)) && !ekKapi)

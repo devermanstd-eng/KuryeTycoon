@@ -238,7 +238,7 @@ PENCERE_DERIN = 0.11
 # u342 (Erman): şimdilik YALNIZ BİNA: tasarımların süsleri (arsa, çit, ağaç, bank, kasa, hayvan ...) önizlemede ve oyunda kurulmaz;
 # binanın parçası olan süsler (taş baca) kalır. C# karşılığı: GercekciMalzeme.BinaSusu
 YALNIZ_BINA = True
-BINA_SUSLERI = {"tas_baca", "akaryakit_kanopi", "akaryakit_pompa", "drive_thru_penceresi"}   # u350: müstakil ticari yapıların parçaları
+BINA_SUSLERI = {"tas_baca", "akaryakit_kanopi", "akaryakit_pompa", "drive_thru_penceresi", "cikma_tabela"}   # u350: müstakil ticari yapıların parçaları
 
 
 def panel(g, c, mat=None, z0=0.0, z1=KAT):
@@ -5514,6 +5514,22 @@ def drive_thru_penceresi(g):
     c.kutu(g, u0 - 0.3, u1 + 0.3, 0.88, 0.9, 2.2, 2.45, VR)
 
 
+@parca("ayrinti", "Çıkma tabela (pub): duvardan dik çıkan dövme demir kol, iki yüzlü boyalı levha, yaldız çerçeve (kök duvar yüzünde, ön −y)")
+def cikma_tabela(g):
+    dm = PM("Metal", "#2a2d30")
+    yal = PM("Vurgu", "#b8923a")
+    kutu(g, -0.08, 0.08, -0.04, 0.0, 3.0, 4.35, dm)                                    # duvar plakası
+    kutu(g, -0.03, 0.03, -1.05, -0.02, 4.22, 4.28, dm)                                 # kol
+    cubuk(g, (0.0, -0.02, 3.55), (0.0, -0.75, 4.22), 0.03, dm)                         # payanda
+    for y in (-0.32, -0.92):                                                           # zincir halkaları
+        kutu(g, -0.012, 0.012, y - 0.012, y + 0.012, 4.02, 4.22, dm)
+    kutu(g, -0.04, 0.04, -0.98, -0.26, 3.12, 4.02, yal)                                # çerçeve
+    kutu(g, -0.05, 0.05, -0.92, -0.32, 3.18, 3.96, VR)                                 # boyalı levha (marka rengi)
+    for sx in (-1, 1):                                                                 # iki yüzde resim: kabaran bira bardağı
+        kutu(g, sx * 0.05, sx * 0.055, -0.72, -0.52, 3.35, 3.72, PM("Vurgu", "#d9a441"))
+        kutu(g, sx * 0.05, sx * 0.056, -0.73, -0.51, 3.72, 3.8, PM("Siva", "#f4efe2"))
+
+
 # u348 (B6): düz çatı ayrıntıları. Kök çatı döşemesinin altında (duz_cati 0…0.08); birleştirici hücreye kaydırarak koyar.
 @parca("cati", "Düz çatıda ışıklık: metal bordür üstünde eğik cam (market, ofis, depo)")
 def cati_isiklik(g):
@@ -8160,10 +8176,9 @@ PARCA_HAFIF["bayrak"] = _bayrak_hafif
 TN_SARK = ROL("Tente_Sark", "T", "#c8553f")
 
 
-@parca("ayrinti", "Tente (düz renk kanvas, katlanır kollu; eteği rüzgârda oynar)")
-def tente(g):
+def _tente(g, cik=1.05, alt=1.92):
     c = on()
-    pts = [c.p(0.06, 0.12, 2.26), c.p(HUCRE - 0.06, 0.12, 2.26), c.p(HUCRE - 0.06, 1.05, 1.92), c.p(0.06, 1.05, 1.92)]
+    pts = [c.p(0.06, 0.12, 2.26), c.p(HUCRE - 0.06, 0.12, 2.26), c.p(HUCRE - 0.06, cik, alt), c.p(0.06, cik, alt)]
     q = [(p[0], p[1], p[2] - 0.035) for p in pts]
     kati(g, pts + q, [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], TN)
     # dilimli etek: altı dilim, her biri iki yüzlü (rüzgârda oynar: Tente_Sark)
@@ -8171,14 +8186,36 @@ def tente(g):
     for i in range(n):
         a, b = 0.06 + (HUCRE - 0.12) * i / n, 0.06 + (HUCRE - 0.12) * (i + 1) / n
         um = (a + b) / 2
-        et = [c.p(a, 1.045, 1.9), c.p(b, 1.045, 1.9), c.p(b, 1.045, 1.76), c.p(um, 1.045, 1.7), c.p(a, 1.045, 1.76)]
+        et = [c.p(a, cik - 0.005, alt - 0.02), c.p(b, cik - 0.005, alt - 0.02), c.p(b, cik - 0.005, alt - 0.16), c.p(um, cik - 0.005, alt - 0.22), c.p(a, cik - 0.005, alt - 0.16)]
         g.sid += 1
         g.yuz(et, TN_SARK)
         g.yuz(et[::-1], TN_SARK)
         g.sid += 1
     for uu in (0.1, HUCRE - 0.1):                                                  # katlanır kollar
-        cubuk(g, c.p(uu, 0.1, 1.62), c.p(uu, 1.0, 1.9), 0.028, DEMIR_S)
+        cubuk(g, c.p(uu, 0.1, alt - 0.3), c.p(uu, cik - 0.05, alt - 0.02), 0.028, DEMIR_S)
     c.kutu(g, 0.04, HUCRE - 0.04, 0.02, 0.13, 2.17, 2.27, AHSAP2)                  # tente kutusu (tabelanın altında)
+
+
+
+
+# u354 (D2): tenteler hep aynı açıda ve boydaydı. Bina başına üç boydan biri (tohumla; Python ve C# aynı: tente_parca / TenteParca).
+@parca("ayrinti", "Tente (düz renk kanvas, katlanır kollu; eteği rüzgârda oynar)")
+def tente(g):
+    _tente(g)
+
+
+@parca("ayrinti", "Kısa tente (0,7 m çıkma, dik)")
+def tente_kisa(g):
+    _tente(g, 0.72, 1.86)
+
+
+@parca("ayrinti", "Uzun tente (1,5 m çıkma, yatık; kafe ve pub önü)")
+def tente_uzun(g):
+    _tente(g, 1.5, 2.0)
+
+
+def tente_parca(tohum):
+    return ("tente", "tente_kisa", "tente_uzun")[karma(tohum, 7, 7, 7) % 3]
 
 
 def flama_ipi(g, p0, p1, n=9, sark=0.35, renkler=None):
@@ -10292,7 +10329,7 @@ def yerlesim(t):
             if ad in SAKSI_ALIR and hk % 5 == 0:
                 koy("cicek_kutusu_p", x, y, z, i, r, grup=dg)
             if on_zemin and T["tente"] and (kapi_yuzu or T["on"]):
-                koy("tente", x, y, z, i, r, grup=dg)
+                koy(tente_parca(tohum), x, y, z, i, r, grup=dg)
             if T["kepenk"] and on_zemin and (kapi_yuzu or T["on"]):
                 koy("kepenk", x, y, z, i, r, grup="Kepenk")
             # bantlar. Kaide: kapı, dükkân cephesi ve ek kapı yüzlerinde yok (o parçaların kendi eteği var)
@@ -10887,7 +10924,8 @@ def ornekler():
     o.append(_o("fish_ships", "balik", _blok(1, 3, 1, 2, 2, VICTORIAN, 12, 6, CT_BESIK), _th(3, 1, 29), 8))
     o.append(_o("snack_bar", "bufe", _blok(2, 3, 1, 1, 1, VICTORIAN, 10, 6, CT_TERAS), _th(2, 0, 30), 3))
     o.append(_o("villa_gourmet", "bistro", _blok(1, 3, 1, 2, 3, SIVA_TERAS, 14, 6, P), _th(3, 1, 31), 7))
-    o.append(_o("old_pub", "pub", _blok(1, 3, 1, 2, 2, VICTORIAN, 13, 6, CT_KIRMA), _th(3, 1, 32)))
+    o.append(_o("old_pub", "pub", _blok(1, 3, 1, 2, 2, VICTORIAN, 13, 6, CT_KIRMA), _th(3, 1, 32),
+                susler=[_sus("cikma_tabela", -3.75, -4.2)]))   # u354 (E2): köşede çıkma tabela
     o.append(_o("bakery", "firin", _blok(1, 2, 1, 2, 2, APARTMAN, 5, 6, P), _th(2, 0, 33), 9))
     o.append(_o("butcher", "kasap", _blok(2, 3, 1, 2, 2, VICTORIAN, 12, 6, CT_BESIK), _th(2, 1, 34), 0))
     o.append(_o("flowers", "cicekci", _blok(1, 2, 1, 2, 2, APARTMAN, 1, 6, P), _th(2, 0, 35), 6))

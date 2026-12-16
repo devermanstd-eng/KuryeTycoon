@@ -66,7 +66,7 @@ Bu dosya iki bölümden oluşuyor:
 ## D. Cephe ve dükkân
 - [x] D1 (u353'te denetlendi: vitrinlerde pilastr (_dukkan_pilastr), alt pano (_kaide_panel), u341 gömme cam ve kayıtlar, u344 korniş + uçlarda konsollu fascia var) Dükkân cepheleri (shopfront): pilaster, konsol (corbel), fascia kornişi, alt pano (stallriser) yok ya da tek renk.
       Victoria dükkân cephesinin gerçek bölümleri eklenecek.
-- [ ] D2 Tenteler hep aynı açıda ve boyda; tente kasası ve kolu yok.
+- [x] D2 (u354: tente kasası ve katlanır kolları vardı; boy ve açı artık bina başına üç türden biri: tente_kisa 0,72 m dik, tente 1,05 m, tente_uzun 1,5 m yatık) Tenteler hep aynı açıda ve boyda; tente kasası ve kolu yok.
 - [x] D3 (u338 GercekciMalzeme: cam koyu (#2B3440), gece ışığı ayrı; vitrinlerin arkasında iç düzen (_vitrin_ici) ve u341 14 cm derinlik) Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
       Menüdeki cam: koyu iç, açık yansıma bandı, kayıt (muntin).
 - [ ] D4 Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
@@ -86,7 +86,7 @@ Bu dosya iki bölümden oluşuyor:
 ## E. Tabelalar ve yazı (A4'ün ayrıntısı)
 - [~] E1 (u344: hepsi Victoria serif; türe göre sans / el yazısı için ikinci harf takımı sonraya) Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
       tea room), modern sans (market, express, hospital).
-- [ ] E2 Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
+- [~] E2 (u354: pub köşesinde dövme demir kollu, iki yüzlü çıkma tabela (cikma_tabela, old_pub); bant tabela var. Kalan: camda yaldız yazı, cam binalarda saçak altı harf) Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
 - [x] E3 (u344: ortalı, harf bandın ~%55'i, uzun ad iki satır, aradaki konsollar kalktı) Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
 
 - [x] E4 (u345: gotik portal küçüldü, dış halka 3.33 → 2.82 m; gt_kapi / s_kapi olan binada bant kapı hücresini atlar, yazı uzun yanda) (u344'te görüldü) central_station: kapının kemerli alınlığı tabela bandına giriyor, ortadaki harfleri örtüyor. Kapı yüksekse bant kapı hücresini atlamalı ya da yazı iki yana bölünmeli.
