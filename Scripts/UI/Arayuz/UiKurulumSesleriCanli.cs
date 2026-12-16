@@ -29,7 +29,7 @@ namespace KuryeTycoon
                 case "zil": cesit = 2; duzey = 0.5f; break;
                 case "pedal": cesit = 1; duzey = 0.45f; break;   // hızı bilinmeyen çağrı: ortalama itiş
                 case "kasket": cesit = 2; duzey = 0.36f; break;
-                case "kagit": cesit = 3; duzey = 0.26f; break;
+                case "kagit": cesit = 3; duzey = 0.22f; break;   // u314: yumuşak
                 case "kivilcim": cesit = 3; duzey = 0.22f; break;
                 default: return false;
             }
@@ -241,28 +241,32 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Kâğıt hışırtısı (çeşit c): ince kâğıdın kırışması (1–4 ms tanecikler, 3–15 ms arayla) ~3 ve ~6,5 kHz bantlarında;
-        /// kalkışta hızlı, ~0,17–0,23 sn sonra kâğıt panoya inerken çok hafif ikinci hışırtı. ~0,42 sn.
+        /// Kâğıt hışırtısı (çeşit c). u314: kısa ve yumuşak (Erman: "istediğim efekt olmuyor"; eskisi 0,42 sn, ~3 / 6,5 kHz'de
+        /// cızırtılı ve iki kabarmalıydı). Parmak ucu kâğıdın yüzeyine sürtünüyor gibi: ~1,6–3,2 kHz arasında aşağı kayan geniş bant
+        /// (sürtünme), az ve hafif kırışma tanecikleri, altında çok hafif ~700 Hz kâğıt gövdesi; tek yumuşak kabarma (atak ~30 ms,
+        /// sönüm ~70 ms), ~0,2 sn. Yüksekler alçak geçirgenle törpülenir (tıslama yok).
         /// </summary>
         static float[] CsKagit(int c)
         {
-            var r = new System.Random(71 + c);
-            int n = (int)(0.42f * Hiz);
+            var r = new System.Random(171 + c);
+            float uz = 0.19f + 0.02f * c;
+            int n = (int)(uz * Hiz);
             var g = SesSentez.Beyaz(n, r);
-            var a = Kopya(g);
-            Bant(a, 3000f + 300f * c, 0.9f);
-            var b = g;
-            Bant(b, 6500f, 1.1f);
-            var tane = CsTanecik(n, r, 0.001f, 0.004f, 0.003f, 0.015f);
+            var surtunme = Kopya(g);
+            Bant(surtunme, 3200f - 250f * c, 0.7f, 1700f - 150f * c);
+            var govde = Kopya(g);
+            Bant(govde, 700f + 60f * c, 1.2f);
+            var tane = CsTanecik(n, r, 0.0015f, 0.004f, 0.012f, 0.03f);
             var d = new float[n];
-            float inis = 0.17f + 0.03f * c;
             for (int j = 0; j < n; j++)
             {
                 float t = j / (float)Hiz;
-                float zarf = Kabarma(t, 0f, 0.018f, 0.09f) + 0.35f * Kabarma(t, inis, 0.03f, 0.07f);
-                d[j] = (a[j] * 0.7f + b[j] * 0.45f) * (0.35f + 0.65f * tane[j]) * zarf;
+                float zarf = Kabarma(t, 0.004f, 0.03f, 0.07f);
+                float kuyruk = Mathf.Clamp01((uz - t) / 0.03f);   // sonda tıksız biter
+                d[j] = (surtunme[j] * (0.75f + 0.25f * tane[j]) + govde[j] * 0.35f) * zarf * kuyruk;
             }
-            SesSentez.Normallestir(d, 0.55f);
+            SesSentez.AlcakGecir(d, Hiz, 4200f);
+            SesSentez.Normallestir(d, 0.42f);
             return d;
         }
 

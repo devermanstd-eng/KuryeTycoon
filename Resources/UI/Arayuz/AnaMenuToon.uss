@@ -55,18 +55,37 @@
 .anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-etiket { color: rgb(196, 84, 52); }
 .anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-yazi { font-size: 14.5px; color: rgb(40, 32, 66); }
 
-/* son oyun kartı: düz koyu lacivert, kalın lavanta kenar */
+/* son oyun kartı. u314: teslimat fişi (Erman: "sahneye uygun"). Rozet panosundaki "Nasıl çalışır?" fişiyle aynı termal kâğıt
+   (UI/ArayuzToon/termal_fis.png, 3B model + toon); koyu mürekkep, üstte şirket renginde ince şerit, hafif eğik */
 .anamenu-zemin.am-garaj.am-toon .am-son.ag-son {
-    border-radius: 12px;
-    border-width: 3px;
-    border-color: rgb(150, 150, 222);
-    background-color: rgb(30, 28, 66);
+    width: 270px;
+    border-radius: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/termal_fis");
+    -unity-slice-left: 40;
+    -unity-slice-top: 60;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.42px;
+    padding: 26px 30px 28px 28px;
+    overflow: visible;
+    rotate: -1.6deg;
 }
-.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-etiket { color: rgb(184, 184, 232); }
-.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-ad { color: rgb(255, 255, 255); font-size: 20px; }
-.anamenu-zemin.am-garaj.am-toon .ag-son-yazi { color: rgb(214, 214, 248); }
-.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.altin { color: rgb(252, 206, 96); }
-.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.eksi { color: rgb(244, 140, 120); }
+.anamenu-zemin.am-garaj.am-toon .ag-son > .am-son-serit {
+    left: 26px;
+    right: 28px;
+    top: 18px;
+    height: 3px;
+    border-radius: 1px;
+    opacity: 0.85;
+}
+.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-etiket { color: rgb(112, 108, 116); letter-spacing: 3px; margin-top: 4px; }
+.anamenu-zemin.am-garaj.am-toon .ag-son .am-son-ad { color: rgb(30, 28, 34); font-size: 20px; margin: 1px 0 5px 0; }
+.anamenu-zemin.am-garaj.am-toon .ag-son-bilgi { border-top-width: 1px; border-top-color: rgba(60, 58, 64, 0.22); padding-top: 3px; }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi { color: rgb(58, 56, 62); }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.altin { color: rgb(34, 110, 52); }
+.anamenu-zemin.am-garaj.am-toon .ag-son-yazi.eksi { color: rgb(178, 46, 38); }
 
 /* sürüm yazısı */
 .anamenu-zemin.am-garaj.am-toon .anamenu-surum { color: rgba(214, 214, 248, 0.70); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
