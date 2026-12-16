@@ -1733,72 +1733,202 @@ def _aski_deligi(K, L, cx, cy, z, altin):
     silindir_z(wx, wy, z + mm(0.9), z + mm(0.95), 9.0 * K.m, delik, "Fp_rkart_delik", L, segs=32, pah=0.0)
 
 
+# u308: rozet kartlari Fable tasarimi (Claude Fable; /tmp/fable_rozet.py), eski u307 govdesi asagida kullanilmiyor
+# ============================================================================================================
+# ROZET KARTLARI (u308 onerisi): "madalya sunum karti"
+# Fikir: kalin FILDISI karton (yaldiz kenarli, pahli) + icine GOMULU lacivert kadife pano (yazi burada, duz ve
+# sakin) + panonun cevresinde yuvarlak kesitli yaldiz pervaz + koselerde percinli pirinc koselikler. Detay
+# kartinin basliginda boydan boya bordo madalya kurdelesi ve ortasinda kabartma yildizli, tirtikli altin muhur.
+# Bilgi kutusu ayni dilin kucugu (sol ustte mini muhur). Dugmeler: oyma cizgili vidali pirinc plaka + fildisi fis.
+# Butun yukseklikler K.m (piksel) cinsinden: olcek degisse de pah / golge oranlari bozulmaz. Kenar boyunca
+# tekrarlayan sus YOK (9 dilimde uzayinca bozulmasin); sus yalnizca koselerde ve kartin baslik seridinde.
+#
+# 9 DILIM (kaynak piksel; sol, ust, sag, alt) ve -unity-slice-scale (baslangic onerisi, ekranda ayarla):
+#   rozet_kart   520 x 760 : 60, 150, 60, 62   scale 0.8  -> GENISLIK = 520 * scale SABIT tutulmali (muhur ust-orta
+#                                                            dilimde; kart yalnizca DIKEY uzasin)
+#   rozet_etiket 460 x 300 : 80,  74, 42, 42   scale 0.5
+#   pirinc_plaka 360 x 110 : 60,  30, 60, 30   scale 0.5
+#   rozet_kapat  300 x 110 : 40,  30, 40, 30   scale 0.5   (YENI, istege bagli: ESYALAR'a ("rozet_kapat", 300, 110))
+# IC BOSLUK (kaynak piksel, scale ile carp): kart  sol/sag 66, ust 158, alt 72;  etiket sol 86, ust 36, sag 46, alt 46
+#   (etikette baslik muhrun saginda baslar); plaka yatay 62, dikey 0 (yazi ortali, 1 px yukari); kapat yatay 42.
+# YAZI RENKLERI: zemin KOYU lacivert kadife (#1B2250) -> ACIK yazi.
+#   kart / etiket: baslik #F6E9C8 (krem), govde #E4DCC8, soluk (tur, alt satir) #9FA6C8, altin vurgu (yildiz, puan)
+#   #F0C860, ayirici cizgi #F0C860 %35 opak, "yetmiyor" #FF8A7A, "sende var" #8FD6A0.
+#   pirinc_plaka yazisi #3A2710 (kalin), pasifken #3A2710 %45 + resme tint #B9B2A0;  rozet_kapat yazisi #3B3324.
+# ============================================================================================================
+
+
+def _fr_levha(K, L, x0, y0, x1, y1, r, z0, z1, mat, ad, pah=0.0, n=8):
+    """Yuvarlak koseli dolu levha (piksel dikdortgeni)."""
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(x0, y0, x1, y1, r, n)])
+    return prizma(pts, z0, z1, ad, mat, L, pah=pah, pah_seg=3)
+
+
+def _fr_cerceve(K, L, dis, ic, rd, ri, z0, z1, mat, ad, pah=0.0, n=8):
+    """Kalinligi olan yuvarlak koseli cerceve (ortasi bos): dis / ic = (x0, y0, x1, y1) piksel. Pervaz, karton
+    cerceve ve yaldiz cizgi icin; kapali halka kesit (dis duvar, ust, ic duvar, alt)."""
+    D = yuvarlak_kose(dis[0], dis[1], dis[2], dis[3], rd, n)
+    I = yuvarlak_kose(ic[0], ic[1], ic[2], ic[3], max(0.5, ri), n)
+    bm = bmesh.new()
+    sira = [[bm.verts.new(K.p(x, y) + (z,)) for x, y in pts] for pts, z in ((D, z0), (D, z1), (I, z1), (I, z0))]
+    m = len(D)
+    for a in range(4):
+        b = (a + 1) % 4
+        for k in range(m):
+            k2 = (k + 1) % m
+            bm.faces.new((sira[a][k], sira[a][k2], sira[b][k2], sira[b][k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _nesne(bm, ad, mat, L, duz=True, pah=pah, pah_seg=3)
+
+
+def _fr_pirinc(ad, renk):
+    """Firca izli pirinc: metalsiz parlak sari + kaplama (toon'da metal kahverengiye donuyor)."""
+    col = hx(renk)
+    m, nt, b = _mat(ad, col, 0.35, kaplama=0.45)
+    try:
+        firca = _gurultu(nt, _koord(nt, (1.0, 160.0, 1.0)), 30.0, 2.0, 0.5)
+        _bag(nt, _karistir(nt, _aralik(nt, firca, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.88 for c in col), col),
+             b.inputs["Base Color"])
+    except Exception as e:
+        log("pirinc dokusu kurulamadi:", e)
+    return m
+
+
+def _fr_malzeme():
+    return {
+        'kenar': duz_mat("Fr_yaldiz_kenar", '#C28A2A', 0.35, kaplama=0.4),     # kartin yaldizli kesit kenari
+        'fildisi': kagit_mat("Fr_fildisi", '#EFE3C4'),
+        'kadife': kagit_mat("Fr_kadife", '#1B2250'),
+        'altin': duz_mat("Fr_altin", '#F0C860', 0.3, kaplama=0.5),
+        'altin_koyu': duz_mat("Fr_altin_koyu", '#C28A2A', 0.35, kaplama=0.4),
+        'altin_parlak': duz_mat("Fr_altin_parlak", '#FFE9A0', 0.25, kaplama=0.6),
+        'pirinc': _fr_pirinc("Fr_koselik", '#E2B65C'),
+    }
+
+
+def _fr_kose(K, L, cx, cy, sx, sy, S, r, z0, z1, M, u):
+    """Pirinc koselik (album kosesi): disi kartin yuvarlak kosesini izler, ici iceri bukuk yay; ortasinda percin.
+    (cx, cy) kartin kose noktasi, (sx, sy) iceri yon."""
+    yerel = [(0.0, S)]
+    for i in range(9):
+        t = math.radians(90.0 * i / 8.0)
+        yerel.append((r - r * math.cos(t), r - r * math.sin(t)))
+    yerel.append((S, 0.0))
+    c = 0.42 * S
+    for i in range(1, 10):
+        t = i / 10.0
+        q = 2.0 * (1.0 - t) * t * c
+        yerel.append(((1.0 - t) * (1.0 - t) * S + q, q + t * t * S))
+    pts = _ccw([K.p(cx + sx * dx, cy + sy * dy) for dx, dy in yerel])
+    prizma(pts, z0, z1, "Fr_koselik", M['pirinc'], L, pah=0.8 * u, pah_seg=2)
+    wx, wy = K.p(cx + sx * 0.36 * S, cy + sy * 0.36 * S)
+    kubbe(wx, wy, z1, 0.10 * S * u, 0.10 * S * u, 0.9 * u, M['altin_parlak'], "Fr_percin", L)
+
+
+def _fr_muhur(K, L, cx, cy, R, z, M, u):
+    """Altin muhur / madalya: tirtikli koyu taban, pahli acik disk, oyma halka, boyali isik-golge yaylari,
+    kabartma bes koseli yildiz. R en dis yaricap (piksel)."""
+    tirtik = []
+    for k in range(96):
+        a = 2.0 * math.pi * k / 96.0
+        rr = R * (0.94 + 0.06 * math.cos(16.0 * a))
+        tirtik.append(K.p(cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    prizma(_ccw(tirtik), z, z + 1.6 * u, "Fr_muhur_taban", M['altin_koyu'], L, pah=0.5 * u, pah_seg=2)
+    wx, wy = K.p(cx, cy)
+    zt = z + 3.2 * u
+    silindir_z(wx, wy, z + 1.6 * u, zt, 0.80 * R * u, M['altin'], "Fr_muhur_disk", L, segs=48, pah=0.9 * u)
+    _halka_mesh(K, cx, cy, 0.60 * R, 0.65 * R, zt + 0.05 * u, M['altin_koyu'], "Fr_muhur_oyma", L, n=64)
+    _halka_mesh(K, cx, cy, 0.69 * R, 0.74 * R, zt + 0.06 * u, M['altin_parlak'], "Fr_muhur_isik", L, n=24, a0=195.0, a1=258.0)
+    _halka_mesh(K, cx, cy, 0.69 * R, 0.74 * R, zt + 0.06 * u, M['altin_koyu'], "Fr_muhur_golge", L, n=24, a0=15.0, a1=78.0)
+    yildiz = []
+    for k in range(10):
+        a = math.radians(-90.0 + 36.0 * k)
+        rr = (0.50 if k % 2 == 0 else 0.21) * R
+        yildiz.append(K.p(cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    prizma(_ccw(yildiz), zt, zt + 1.3 * u, "Fr_muhur_yildiz", M['altin_parlak'], L, pah=0.4 * u, pah_seg=2)
+
+
+def _fr_govde(K, L, x0, y0, x1, y1, r, pano, rp, pervaz, M, u):
+    """Ortak govde. (x0..y1) kartin dis siniri, pano = gomulu kadife alanin (x0, y0, x1, y1) ic siniri, rp kose
+    yaricapi, pervaz = yaldiz pervazin genisligi (piksel). Donus: fildisi yuzeyin z'si."""
+    zk, zf = 5.0 * u, 7.0 * u
+    px0, py0, px1, py1 = pano
+    _fr_levha(K, L, x0, y0, x1, y1, r, 0.0, zk, M['kenar'], "Fr_kenar", pah=1.2 * u, n=10)
+    # u309: kadife pano yaldiz kenar levhasinin USTUNDE olmali (eskiden 4u < 5u: alttaki altin levha gorunuyordu, pano sari)
+    _fr_levha(K, L, px0 - 6, py0 - 6, px1 + 6, py1 + 6, rp + 3, 0.0, zk + 0.6 * u, M['kadife'], "Fr_kadife")
+    _fr_cerceve(K, L, (x0 + 2.5, y0 + 2.5, x1 - 2.5, y1 - 2.5), (px0 - 4, py0 - 4, px1 + 4, py1 + 4), r - 2.5, rp + 2,
+                0.0, zf, M['fildisi'], "Fr_fildisi", pah=1.2 * u, n=10)
+    # yaldiz pervaz: yuvarlak kesit (genis pah), ic kenari kadifenin ustune 0 px'e kadar tasar ve dikisi ortter
+    _fr_cerceve(K, L, (px0 - pervaz, py0 - pervaz, px1 + pervaz, py1 + pervaz), (px0, py0, px1, py1), rp + pervaz * 0.8, rp,
+                zf - 0.5 * u, zf + 0.25 * pervaz * u, M['altin'], "Fr_pervaz", pah=min(0.3 * pervaz, 2.6) * u)
+    # pervazin dibinde koyu ince cizgi (boyali golge) + fildisinin dis kenarina yakin ince yaldiz baski cizgisi
+    g = pervaz + 1.6
+    _fr_cerceve(K, L, (px0 - g, py0 - g, px1 + g, py1 + g), (px0 - pervaz, py0 - pervaz, px1 + pervaz, py1 + pervaz),
+                rp + g * 0.8, rp + pervaz * 0.8, zf, zf + 0.15 * u, M['altin_koyu'], "Fr_pervaz_golge")
+    d = max(6.0, (px0 - x0) * 0.36)
+    _fr_cerceve(K, L, (x0 + d, y0 + d, x1 - d, y1 - d), (x0 + d + 1.6, y0 + d + 1.6, x1 - d - 1.6, y1 - d - 1.6),
+                max(2.0, r - d), max(1.0, r - d - 1.6), zf, zf + 0.2 * u, M['altin_koyu'], "Fr_baski_cizgi")
+    return zf
+
+
 def esya_rozet_kart(K, L):
-    """u307: rozet / gelistirme odagindaki kart: emaye yaka ignelerinin satildigi arka kart gibi (Erman: "rozetle alakali
-    olsun, not kagidi ya da fatura degil; rozetler onemli"). Kalin lacivert karton, yaldiz cift cerceve ve kose susleri, ustte
-    yaldiz kusgozlu askilik deligi ve iki yaninda defne dallari. 9 dilim: ust 130, alt / yanlar 50."""
-    x0, y0, x1, y1 = 16.0, 14.0, K.W - 16.0, K.H - 18.0
-    altin, z = _rozet_kart_govde(K, L, x0, y0, x1, y1, 22.0)
-    cx = K.W / 2.0
-    _aski_deligi(K, L, cx, 62.0, z, altin)
-    # defne dallari: kusgozun iki yaninda, disa dogru hafif yukari kivrilan sap; her iki yanda sirali yapraklar (sapin
-    # tegetine gore +-38 derece, ucu disa bakar), ucta tek yaprak. Yaldiz kabartma.
-    for yon in (-1.0, 1.0):
-        def P(t):
-            return (cx + yon * (24.0 + 78.0 * t), 66.0 + 8.0 * t - 26.0 * t * t)
-        sap = [K.p(*P(i / 15.0)) + (z + mm(0.12),) for i in range(16)]
-        boru_yol(sap, 1.6 * K.m, altin, "Fp_rkart_defne", L, segs=6)
-        for i in range(1, 8):
-            t = i / 8.0
-            px, py = P(t)
-            qx, qy = P(min(1.0, t + 0.02))
-            tx, ty = qx - px, qy - py
-            tl = math.hypot(tx, ty) or 1.0
-            tx, ty = tx / tl, ty / tl
-            boy = 12.0 - 4.0 * t
-            for s_ in (-1.0, 1.0):
-                aci = math.radians(38.0) * s_
-                dx = tx * math.cos(aci) - ty * math.sin(aci)
-                dy = tx * math.sin(aci) + ty * math.cos(aci)
-                ex, ey = px + dx * boy, py + dy * boy
-                nx, ny = -dy, dx
-                mx, my = (px + ex) / 2.0, (py + ey) / 2.0
-                yp = [(px, py), (mx + nx * boy * 0.28, my + ny * boy * 0.28), (ex, ey), (mx - nx * boy * 0.28, my - ny * boy * 0.28)]
-                prizma(_ccw([K.p(x, y) for x, y in yp]), z, z + mm(0.22), "Fp_rkart_yaprak", altin, L)
-        ux_, uy_ = P(1.0)
-        prizma(_ccw([K.p(x, y) for x, y in ((ux_, uy_ - 4.0), (ux_ + yon * 9.0, uy_ - 6.0), (ux_, uy_ + 2.0))]), z, z + mm(0.22),
-               "Fp_rkart_yaprak", altin, L)
-    # kartin ustunde ince yaldiz cizgi (baslik bolgesini ayirir)
-    prizma(_ccw([K.p(x, y) for x, y in ((x0 + 60, 112.0), (x1 - 60, 112.0), (x1 - 60, 113.6), (x0 + 60, 113.6))]), z, z + mm(0.1),
-           "Fp_rkart_cizgi", altin, L)
+    """u308: rozet / gelistirme detay karti: "madalya sunum karti". Yaldiz kenarli kalin fildisi karton, gomulu
+    lacivert kadife pano (yazi), yaldiz pervaz, dort kosede percinli pirinc koselik; baslikta boydan boya bordo
+    madalya kurdelesi ve ortasinda yildizli altin muhur. 9 dilim: sol / sag 60, ust 150, alt 62."""
+    u = K.m
+    M = _fr_malzeme()
+    x0, y0, x1, y1, r = 14.0, 12.0, K.W - 14.0, K.H - 16.0, 28.0
+    # u309 (Erman): bordo kurdele ve ortadaki muhur kaldirildi; pano ustte de yanlardaki kadar paylı (9 dilim 60/66/60/62)
+    zf = _fr_govde(K, L, x0, y0, x1, y1, r, (46.0, 50.0, K.W - 46.0, K.H - 48.0), 10.0, 9.0, M, u)
+    for kx, ky, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        _fr_kose(K, L, kx, ky, sx, sy, 40.0, r, zf, zf + 2.4 * u, M, u)
 
 
 def esya_rozet_etiket(K, L):
-    """u307: rozetin ustune gelince cikan bilgi kutusu: ayni lacivert-yaldiz karttan kucuk bir aski etiketi; sol ustte
-    yaldiz kusgozlu delik. 9 dilim: sol 80, ust 70, sag / alt 40."""
-    x0, y0, x1, y1 = 14.0, 12.0, K.W - 14.0, K.H - 16.0
-    altin, z = _rozet_kart_govde(K, L, x0, y0, x1, y1, 16.0)
-    _aski_deligi(K, L, 48.0, 46.0, z, altin)
+    """u308: rozetin ustune gelince cikan bilgi kutusu: detay kartinin kucugu (fildisi cerceve, kadife pano, yaldiz
+    pervaz); sol ustte mini altin muhur, diger uc kosede pirinc koselik. 9 dilim: sol 80, ust 74, sag / alt 42."""
+    u = K.m
+    M = _fr_malzeme()
+    x0, y0, x1, y1, r = 12.0, 10.0, K.W - 12.0, K.H - 14.0, 18.0
+    zf = _fr_govde(K, L, x0, y0, x1, y1, r, (30.0, 28.0, K.W - 30.0, K.H - 32.0), 7.0, 6.0, M, u)
+    # u309 (Erman): sol ustteki mini muhur kaldirildi; dort kosede pirinc koselik (9 dilim 42/42/42/42)
+    for kx, ky, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        _fr_kose(K, L, kx, ky, sx, sy, 24.0, r, zf, zf + 1.8 * u, M, u)
 
 
 def esya_pirinc_plaka(K, L):
-    """u307: rozet kartindaki "Al" dugmesi: kutudaki fiyat plakalari gibi firca izli pirinc levha, pahli kenar, iki ucta vida.
-    9 dilim: yanlar 60, ust / alt 30."""
-    col = hx('#E2B65C')
-    m, nt, b = _mat("Fp_rplaka", col, 0.35, kaplama=0.45)
-    try:
-        firca = _gurultu(nt, _koord(nt, (1.0, 160.0, 1.0)), 30.0, 2.0, 0.5)
-        _bag(nt, _karistir(nt, _aralik(nt, firca, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.88 for c in col), col), b.inputs["Base Color"])
-    except Exception as e:
-        log("pirinc dokusu kurulamadi:", e)
-    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(14.0, 14.0, K.W - 14.0, K.H - 16.0, 8.0, 4)])
-    prizma(pts, 0.0, mm(1.6), "Fp_rplaka", m, L, pah=mm(0.8), pah_seg=4)
-    vida = duz_mat("Fp_rplaka_vida", '#BE9548', 0.3, kaplama=0.5)
-    yiv = duz_mat("Fp_rplaka_yiv", '#4A3618', 0.6)
-    for px in (36.0, K.W - 36.0):
-        vx, vy = K.p(px, K.H / 2.0 - 1.0)
-        kubbe(vx, vy, mm(1.6), 8.0 * K.m, 8.0 * K.m, mm(1.0), vida, "Fp_rplaka_vida", L)
-        prizma(dondur_dikdortgen(K, px, K.H / 2.0 - 1.0, 12.0, 2.2, 30.0), mm(2.45), mm(2.6), "Fp_rplaka_yiv", yiv, L)
+    """u308: "Al" dugmesi: kutudaki fiyat plakalarinin buyugu. Koyu yaldiz taban, genis pahli firca izli pirinc yuz,
+    kenara paralel oyma cizgi, iki ucta yarikli vida. Ortasi bos (yazi koyu kahve). 9 dilim: yanlar 60, ust / alt 30."""
+    u = K.m
+    taban = duz_mat("Fr_plaka_taban", '#9C6F22', 0.4, kaplama=0.3)
+    yuz = _fr_pirinc("Fr_plaka", '#E8BC5E')
+    oyma = duz_mat("Fr_plaka_oyma", '#8A5E1C', 0.5)
+    vida = duz_mat("Fr_plaka_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fr_plaka_yiv", '#4A3618', 0.6)
+    x0, y0, x1, y1 = 12.0, 12.0, K.W - 12.0, K.H - 14.0
+    zy = 6.0 * u
+    _fr_levha(K, L, x0, y0, x1, y1, 10.0, 0.0, 3.0 * u, taban, "Fr_plaka_taban", pah=1.0 * u)
+    _fr_levha(K, L, x0 + 3, y0 + 3, x1 - 3, y1 - 3, 8.0, 0.0, zy, yuz, "Fr_plaka", pah=2.4 * u)
+    _fr_cerceve(K, L, (x0 + 10, y0 + 10, x1 - 10, y1 - 10), (x0 + 11.5, y0 + 11.5, x1 - 11.5, y1 - 11.5), 4.5, 3.0,
+                zy, zy + 0.15 * u, oyma, "Fr_plaka_oyma")
+    cy = (y0 + y1) / 2.0
+    for px, aci in ((38.0, 28.0), (K.W - 38.0, -40.0)):
+        vx, vy = K.p(px, cy)
+        kubbe(vx, vy, zy, 7.0 * u, 7.0 * u, 3.0 * u, vida, "Fr_plaka_vida", L)
+        prizma(dondur_dikdortgen(K, px, cy, 11.0, 1.8, aci), zy + 2.0 * u, zy + 3.06 * u, "Fr_plaka_yiv", yiv, L)
+
+
+def esya_rozet_kapat(K, L):
+    """u308 (istege bagli, 300 x 110): "Kapat" dugmesi: kartla ayni fildisi kartondan yaldiz kenarli kucuk fis, ince
+    yaldiz baski cizgisi. Pirinc "Al" plakasinin yaninda ikincil kalir. 9 dilim: yanlar 40, ust / alt 30."""
+    u = K.m
+    M = _fr_malzeme()
+    x0, y0, x1, y1 = 12.0, 12.0, K.W - 12.0, K.H - 14.0
+    zf = 5.0 * u
+    _fr_levha(K, L, x0, y0, x1, y1, 10.0, 0.0, 3.5 * u, M['kenar'], "Fr_kapat_kenar", pah=1.0 * u)
+    _fr_levha(K, L, x0 + 2.5, y0 + 2.5, x1 - 2.5, y1 - 2.5, 8.0, 0.0, zf, M['fildisi'], "Fr_kapat", pah=1.5 * u)
+    _fr_cerceve(K, L, (x0 + 9, y0 + 9, x1 - 9, y1 - 9), (x0 + 10.5, y0 + 10.5, x1 - 10.5, y1 - 10.5), 4.5, 3.0,
+                zf, zf + 0.15 * u, M['altin_koyu'], "Fr_kapat_cizgi")
 
 
 ESYA_TANIM = (
@@ -1831,6 +1961,7 @@ ESYA_TANIM = (
     ("rozet_kart", 520, 760, lambda K, L: esya_rozet_kart(K, L), (6, 9, 2)),
     ("rozet_etiket", 460, 300, lambda K, L: esya_rozet_etiket(K, L), (5, 7, 2)),
     ("pirinc_plaka", 360, 110, lambda K, L: esya_pirinc_plaka(K, L), (3, 5, 1)),
+    ("rozet_kapat", 300, 110, lambda K, L: esya_rozet_kapat(K, L), (3, 5, 1)),
 )
 
 

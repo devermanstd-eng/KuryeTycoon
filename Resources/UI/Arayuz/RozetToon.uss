@@ -616,3 +616,58 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(222, 184, 96); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki { color: rgb(226, 224, 238); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu-cizgi { height: 1px; background-color: rgba(216, 174, 82, 0.6); }
+
+/* ==== u308–u309: rozet kartları Fable tasarımı ("madalya sunum kartı": yaldız kenarlı fildişi karton, gömülü lacivert
+   kadife pano, yaldız pervaz, pirinç köşelikler; Erman'ın isteğiyle kurdele ve mühürler yok). Yazılar kadife panonun
+   içinde (taşmasın diye iç boşluklar panonun kenarına göre), "Kapat" fildişi fiş (rozet_kapat.png). */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak-panel.rp-kart {
+    -unity-slice-left: 60;
+    -unity-slice-top: 66;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 62;
+    -unity-slice-scale: 0.5px;
+    padding: 40px 38px 40px 38px;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-etki,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-ad,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-eksik { white-space: normal; flex-shrink: 1; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-bedel { flex-wrap: wrap; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart .rk-odak-dugmeler { flex-direction: row; align-items: center; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg { flex-shrink: 1; min-width: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-al { flex-grow: 1; margin: 0 10px 0 0; padding: 0 30px 2px 30px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-kapat,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-kapat:hover {
+    background-image: resource("UI/ArayuzToon/rozet_kapat");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 30;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 30;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    border-bottom-width: 0;
+    height: 52px;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 20px 2px 20px;
+    flex-shrink: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-kapat:hover { translate: 0 -2px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-kapat .masa-dg-yazi { color: rgb(59, 51, 36); font-size: 15px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-kart Button.dg.masa-dg.rk-odak-al .masa-dg-yazi { color: rgb(58, 39, 16); font-size: 16px; }
+
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu {
+    -unity-slice-left: 42;
+    -unity-slice-top: 42;
+    -unity-slice-right: 42;
+    -unity-slice-bottom: 42;
+    -unity-slice-scale: 0.5px;
+    padding: 24px 28px 26px 28px;
+    rotate: 0deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-ad,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-bedel { white-space: normal; }
