@@ -17,6 +17,11 @@
 >   Renkler gerçekçi (22:47): karman çorman, ütopik / pastel şeker renkleri yok. Gerçek Londra malzemelerinin renkleri: sarı-kahve
 >   ve kırmızı tuğla, Portland taşı, krem ve beyaz sıva, koyu arduvaz, kiremit; kapı ve dükkân cephesinde ölçülü koyu tonlar
 >   (lacivert, koyu yeşil, bordo, siyah). Bir sokakta renk çeşitliliği gerçek bir sokaktaki kadar.
+>   Ticari yapı çeşitliliği (22:49): dükkânların hepsi konut binasının alt katı değil. Gerçek hayattaki gibi: kendi binası ve
+>   otoparkı olan süpermarket (tek katlı büyük kutu, giriş saçağı, sepet / araba alanı), drive-thru'lu zincir fast food binası,
+>   akaryakıt istasyonu, perakende parkı (retail park), müstakil tek katlı dükkân ve kafe, köşe dükkânı, kiosk; ayrıca konut
+>   altı dükkânlar (high street). Otopark bir zemin türü olarak Sahne Atölyesi'nde (çizgili park yerleri, araç yolu, bordür);
+>   binanın parçası değil (binanın altında zemin olmaz kuralı).
 >   Şu an YALNIZ BİNA üretiliyor (22:47): tasarımlardaki ağaç, çit, çalı, bahçe duvarı, bank, saksı vb. çevre öğeleri kaldırılır.
 > - **C1 Denetim:** mevcut parça kütüphanesinin (Tools/Blender/pastel_parcalar.py → Resources/Atolye/*.json) ve AtolyeKurucu'nun
 >   bütün parça / zemin / birleştirme kurallarının önizlemesi; görsel kusurlar ve mantık hataları listesi (bu dosyaya).

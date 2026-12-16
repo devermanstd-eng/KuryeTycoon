@@ -73,6 +73,16 @@ Bu dosya iki bölümden oluşuyor:
 - [ ] D5 Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
       Gerçek binalarda ortak duvar (sağır, bacalı) ya da pencereli yan cephe olur. Kural netleşecek.
 
+- [ ] D6 Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
+      (burger_queen, mcdanolds, kfg, pizza_hat, market_24, mini_mart, starbocks...). Eksik tipolojiler (Erman, 22:49):
+      - otoparklı süpermarket kutusu,
+      - drive-thru fast food binası,
+      - akaryakıt istasyonu,
+      - perakende parkı,
+      - müstakil tek katlı dükkân ve kafe,
+      - kiosk.
+      Otopark ve araç yolu Sahne Atölyesi'nde zemin türü olacak (C2).
+
 ## E. Tabelalar ve yazı (A4'ün ayrıntısı)
 - [ ] E1 Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
       tea room), modern sans (market, express, hospital).
