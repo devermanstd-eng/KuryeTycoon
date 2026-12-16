@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace KuryeTycoon.EditorTools
 {
     /// <summary>
-    /// u329. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
+    /// u330. Yeni şehir A0 (YENI_SEHIR.md): GarajToon.shader'ın Blender'daki hedef görüntüyle karşılaştırılması.
     /// Önce Blender: YeniSehirOnizleme/doga_istek.txt içine "a0" yazılıp "Arayüz eşyalarını üret" (kurulum_form.py >
     /// a0_disa_aktar). Bu, YeniSehirOnizleme/doga_a0_blender.png'yi ve YeniSehirTest/a0_kiyi.fbx + a0_sahne.json'u yazar
     /// (YeniSehirTest depoya girmez: .gitignore).
@@ -27,7 +27,16 @@ namespace KuryeTycoon.EditorTools
             {
                 string istek = Path.Combine(Kok, "YeniSehirTest", "a0_calistir.txt");
                 if (!File.Exists(istek) || EditorApplication.isPlayingOrWillChangePlaymode) return;
-                if (!File.ReadAllText(istek).Contains("calistir")) return;   // "iptal" yazan istek dosyası: hiçbir şey yapma
+                string ic = File.ReadAllText(istek);
+                if (ic.Contains("temizle"))
+                {
+                    // A0 deneme sahnesini kapat: boş, kaydedilmemiş yeni sahne (oyun sahne dosyası kullanmaz; Play'de şehir kendini kurar)
+                    File.Delete(istek);
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    Debug.Log("A0: deneme sahnesi kapatıldı (boş sahne).");
+                    return;
+                }
+                if (!ic.Contains("calistir")) return;   // "iptal" yazan istek dosyası: hiçbir şey yapma
                 File.Delete(istek);
                 Calistir();
             };
