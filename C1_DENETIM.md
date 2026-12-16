@@ -84,7 +84,7 @@ Bu dosya iki bölümden oluşuyor:
       Otopark ve araç yolu Sahne Atölyesi'nde zemin türü olacak (C2).
 
 ## E. Tabelalar ve yazı (A4'ün ayrıntısı)
-- [~] E1 (u344: hepsi Victoria serif; türe göre sans / el yazısı için ikinci harf takımı sonraya) Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
+- [x] E1 (u344 Victoria serif (Gelasio); u355 market / süpermarket / benzinlik / modern fast food / hastane düz harf (Montserrat Bold, harfs_*, tür alanı yazi=sans); el yazısı tipi kurulu değil, kafe / çiçekçi serif kaldı) Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
       tea room), modern sans (market, express, hospital).
 - [~] E2 (u354: pub köşesinde dövme demir kollu, iki yüzlü çıkma tabela (cikma_tabela, old_pub); bant tabela var. Kalan: camda yaldız yazı, cam binalarda saçak altı harf) Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
 - [x] E3 (u344: ortalı, harf bandın ~%55'i, uzun ad iki satır, aradaki konsollar kalktı) Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.

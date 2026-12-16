@@ -55,6 +55,7 @@ namespace KuryeTycoon
         public class TurVeri
         {
             public string ad, etiket, grup, onek, tabela, simge, on, kapi, duvar, cephe, tepe, vurgu, bolge;
+            public string yazi;              // u355: "sans" = düz harf takımı (harfs_*), boş = serif
             // türe özgü mimari (v9): boş değilse bina fırçadaki tarzdan bağımsız bu üslupla ve bu renklerle kurulur (TurMimarisi)
             public string uslup, duvarRenk, catiRenk;
             public int tente;
@@ -475,9 +476,20 @@ namespace KuryeTycoon
             {'Z', 6.25f},
         };
 
-        static float HarfAdim(char ch)
+        // u355: düz harf takımı (Montserrat Bold). pastel_parcalar.py: HARF_ADIM_SANS.
+        static readonly Dictionary<char, float> HarfAdimSans = new Dictionary<char, float>
         {
-            return HarfAdimTablo.TryGetValue(char.ToUpperInvariant(ch), out float a) ? a : HarfBosluk;
+            {'&', 6.7f}, {'\'', 1.33f}, {'-', 2.83f}, {'.', 1.95f}, {'/', 4.69f}, {'0', 6.0f}, {'1', 3.02f}, {'2', 5.61f},
+            {'3', 5.57f}, {'4', 6.49f}, {'5', 5.57f}, {'6', 5.78f}, {'7', 5.61f}, {'8', 5.89f}, {'9', 5.78f}, {'A', 7.85f},
+            {'B', 6.42f}, {'C', 6.68f}, {'D', 7.04f}, {'E', 5.42f}, {'F', 5.29f}, {'G', 6.77f}, {'H', 6.42f}, {'I', 1.62f},
+            {'J', 4.81f}, {'K', 6.68f}, {'L', 5.13f}, {'M', 7.89f}, {'N', 6.42f}, {'O', 7.65f}, {'P', 6.07f}, {'Q', 8.01f},
+            {'R', 6.2f}, {'S', 5.82f}, {'T', 6.1f}, {'U', 6.34f}, {'V', 7.65f}, {'W', 10f}, {'X', 7.07f}, {'Y', 7.05f},
+            {'Z', 6.12f},
+        };
+
+        static float HarfAdim(char ch, bool sans = false)
+        {
+            return (sans ? HarfAdimSans : HarfAdimTablo).TryGetValue(char.ToUpperInvariant(ch), out float a) ? a : HarfBosluk;
         }
 
         static readonly HashSet<string> YuksekKapi = new HashSet<string> { "gt_kapi", "s_kapi" };   // u345: pastel_parcalar.py: YUKSEK_KAPI
@@ -489,40 +501,41 @@ namespace KuryeTycoon
             return parca != null && parca.ContainsKey(ad) ? ad : "tente";
         }
 
-        static float SatirGenislik(string m)
+        static float SatirGenislik(string m, bool sans = false)
         {
             float t = -HarfAra;
-            foreach (char ch in m) t += HarfAdim(ch) + HarfAra;
+            foreach (char ch in m) t += HarfAdim(ch, sans) + HarfAra;
             return t;
         }
 
         /// <summary>Bant tabela yazısının satırları (satır, piksel boyu, satır ortası z). pastel_parcalar.py: tabela_dizgi.</summary>
-        static List<(string, float, float)> TabelaDizgi(string metin, float gen)
+        static List<(string, float, float)> TabelaDizgi(string metin, float gen, bool sans = false)
         {
-            float px = Mathf.Min(0.038f, gen / Mathf.Max(SatirGenislik(metin), 1f));
+            float px = Mathf.Min(0.038f, gen / Mathf.Max(SatirGenislik(metin, sans), 1f));
             if (px >= 0.024f || metin.IndexOf(' ') < 0) return new List<(string, float, float)> { (metin, px, 2.54f) };
             float orta = metin.Length / 2f;
             int bol = -1;
             for (int i = 0; i < metin.Length; i++)
                 if (metin[i] == ' ' && (bol < 0 || Mathf.Abs(i - orta) < Mathf.Abs(bol - orta))) bol = i;
             string a = metin.Substring(0, bol), b = metin.Substring(bol + 1);
-            px = Mathf.Min(0.024f, gen / Mathf.Max(Mathf.Max(SatirGenislik(a), SatirGenislik(b)), 1f));
+            px = Mathf.Min(0.024f, gen / Mathf.Max(Mathf.Max(SatirGenislik(a, sans), SatirGenislik(b, sans)), 1f));
             return new List<(string, float, float)> { (a, px, 2.655f), (b, px, 2.425f) };
         }
 
         /// <summary>Karakterin harf parçası (boşluk ve bilinmeyenler için null). pastel_parcalar.py: harf_adi.</summary>
-        static string HarfAdi(char ch)
+        static string HarfAdi(char ch, bool sans = false)
         {
+            string on = sans ? "harfs_" : "harf_";     // u355: düz harf takımı
             ch = char.ToUpperInvariant(ch);
             switch (ch)
             {
-                case '&': return "harf_ve";
-                case '\'': return "harf_kesme";
-                case '-': return "harf_tire";
-                case '/': return "harf_bolu";
-                case '.': return "harf_nokta";
+                case '&': return on + "ve";
+                case '\'': return on + "kesme";
+                case '-': return on + "tire";
+                case '/': return on + "bolu";
+                case '.': return on + "nokta";
             }
-            if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) return "harf_" + char.ToLowerInvariant(ch);
+            if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) return on + char.ToLowerInvariant(ch);
             return null;
         }
 
@@ -891,14 +904,15 @@ namespace KuryeTycoon
                     float W = yaz.Count * HUCRE;
                     float sol = !Bos(T.simge) ? 0.75f : 0.2f;
                     // u344: orantılı dizgi (gerçek yazı tipi), bantta ortalı; sığmazsa iki satır, sonra küçülür. pastel_parcalar.py ile aynı.
-                    foreach (var (satir, px, zm) in TabelaDizgi(metin, W - sol - 0.3f))
+                    bool sans = T.yazi == "sans" && parca.ContainsKey("harfs_a");
+                    foreach (var (satir, px, zm) in TabelaDizgi(metin, W - sol - 0.3f, sans))
                     {
-                        float hx = -A + sol + (W - sol - 0.2f - SatirGenislik(satir) * px) / 2f;
+                        float hx = -A + sol + (W - sol - 0.2f - SatirGenislik(satir, sans) * px) / 2f;
                         foreach (char ch in satir)
                         {
-                            string ha = HarfAdi(ch);
+                            string ha = HarfAdi(ch, sans);
                             if (ha != null) s.Koy(ha, sira0, kapiY, zm - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, "Duvar_On");
-                            hx += (HarfAdim(ch) + HarfAra) * px;
+                            hx += (HarfAdim(ch, sans) + HarfAra) * px;
                         }
                     }
                     if (!Bos(T.simge)) s.Koy(T.simge, sira0, kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");

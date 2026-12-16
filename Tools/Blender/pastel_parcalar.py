@@ -1326,13 +1326,15 @@ HARF = {
 HARF_OZEL = {"&": "ve", "'": "kesme", "-": "tire", "/": "bolu", ".": "nokta"}
 
 
-def harf_adi(ch):
-    """Karakterin parça adı (boşluk ve bilinmeyenler için None). Scripts/World/Atolye/AtolyeKurucu.cs'teki HarfAdi ile aynı."""
+def harf_adi(ch, sans=False):
+    """Karakterin parça adı (boşluk ve bilinmeyenler için None). Scripts/World/Atolye/AtolyeKurucu.cs'teki HarfAdi ile aynı.
+    sans: düz harf takımı ("harfs_", u355)."""
+    on = "harfs_" if sans else "harf_"
     ch = ch.upper()
     if ch in HARF_OZEL:
-        return "harf_" + HARF_OZEL[ch]
+        return on + HARF_OZEL[ch]
     if ch in HARF:
-        return "harf_" + ch.lower()
+        return on + ch.lower()
     return None
 
 
@@ -1360,7 +1362,11 @@ def _harf_uret(sekil):
 HARF_FONT = os.environ.get("KURYE_HARF_FONT", "/usr/share/fonts/truetype/google-fonts/ofl/gelasio/Gelasio[wght].ttf")
 
 
-def _font_glifleri():
+HARF_FONT_SANS = os.environ.get("KURYE_HARF_FONT_SANS", "/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf")
+
+
+def _font_glifleri(yol=None):
+    yol = yol or HARF_FONT
     try:
         from fontTools.ttLib import TTFont
         from fontTools.pens.recordingPen import RecordingPen
@@ -1370,9 +1376,9 @@ def _font_glifleri():
             instancer = None
     except Exception:
         return None
-    if not os.path.isfile(HARF_FONT):
+    if not os.path.isfile(yol):
         return None
-    f = TTFont(HARF_FONT)
+    f = TTFont(yol)
     if instancer is not None and "fvar" in f:
         f = instancer.instantiateVariableFont(f, {"wght": 700})
     gs = f.getGlyphSet()
@@ -1519,7 +1525,7 @@ def _kulak_kes(pol):
     return tri
 
 
-_GLIFLER = None
+_GLIFLER = {}            # yazı tipi yolu → glifler
 
 # Harflerin yazı tipindeki genişliği (büyük harf yüksekliği 7 birim; Gelasio Bold'dan ölçüldü). Tabela dizgisi orantılı: her harf
 # kendi genişliği + HARF_ARA kadar ilerler, boşluk HARF_BOSLUK. AtolyeKurucu.cs'teki HarfAdim ile aynı.
@@ -1532,36 +1538,45 @@ HARF_ARA = 0.9
 HARF_BOSLUK = 2.6
 
 
-def harf_adim(ch):
-    return HARF_ADIM.get(ch.upper(), HARF_BOSLUK)
+# u355 (E1): market, süpermarket, fast food, benzinlik: düz harf (Montserrat Bold, OFL); parçalar "harfs_*". C#: HarfAdimSans.
+HARF_ADIM_SANS = {'&': 6.7, "'": 1.33, '-': 2.83, '.': 1.95, '/': 4.69, '0': 6.0, '1': 3.02, '2': 5.61, '3': 5.57, '4': 6.49,
+                  '5': 5.57, '6': 5.78, '7': 5.61, '8': 5.89, '9': 5.78, 'A': 7.85, 'B': 6.42, 'C': 6.68, 'D': 7.04, 'E': 5.42,
+                  'F': 5.29, 'G': 6.77, 'H': 6.42, 'I': 1.62, 'J': 4.81, 'K': 6.68, 'L': 5.13, 'M': 7.89, 'N': 6.42, 'O': 7.65,
+                  'P': 6.07, 'Q': 8.01, 'R': 6.2, 'S': 5.82, 'T': 6.1, 'U': 6.34, 'V': 7.65, 'W': 10.0, 'X': 7.07, 'Y': 7.05,
+                  'Z': 6.12}
 
 
-def satir_genislik(m):
-    return sum(harf_adim(ch) + HARF_ARA for ch in m) - HARF_ARA
+def harf_adim(ch, sans=False):
+    return (HARF_ADIM_SANS if sans else HARF_ADIM).get(ch.upper(), HARF_BOSLUK)
 
 
-def tabela_dizgi(metin, gen):
+def satir_genislik(m, sans=False):
+    return sum(harf_adim(ch, sans) + HARF_ARA for ch in m) - HARF_ARA
+
+
+def tabela_dizgi(metin, gen, sans=False):
     """Bant tabela yazısının satırları: [(satır, piksel boyu, satır ortası z)]. AtolyeKurucu.cs: TabelaDizgi."""
-    px = min(0.038, gen / max(satir_genislik(metin), 1.0))
+    px = min(0.038, gen / max(satir_genislik(metin, sans), 1.0))
     if px >= 0.024 or " " not in metin:
         return [(metin, px, 2.54)]
     orta = len(metin) / 2.0
     bol = min((i for i, ch in enumerate(metin) if ch == " "), key=lambda i: (abs(i - orta), i))
     a, b = metin[:bol], metin[bol + 1:]
-    px = min(0.024, gen / max(satir_genislik(a), satir_genislik(b), 1.0))
+    px = min(0.024, gen / max(satir_genislik(a, sans), satir_genislik(b, sans), 1.0))
     return [(a, px, 2.655), (b, px, 2.425)]
 
 
-def _font_harf_uret(ch, yedek):
+def _font_harf_uret(ch, yedek, yol=None):
+    yol = yol or HARF_FONT
+
     def uret(g):
-        global _GLIFLER
-        if _GLIFLER is None:
+        if yol not in _GLIFLER:
             try:
-                _GLIFLER = _font_glifleri() or {}
+                _GLIFLER[yol] = _font_glifleri(yol) or {}
             except Exception as e:
                 print("UYARI harf yazi tipi okunamadi:", e)
-                _GLIFLER = {}
-        veri = _GLIFLER.get(ch)
+                _GLIFLER[yol] = {}
+        veri = _GLIFLER[yol].get(ch)
         if not veri:
             return yedek(g)
         konturlar, cap = veri
@@ -1596,6 +1611,7 @@ def _font_harf_uret(ch, yedek):
 
 for _ch, _sekil in HARF.items():
     ekle(harf_adi(_ch), "harf", "Harf: " + _ch, _font_harf_uret(_ch, _harf_uret(_sekil)))
+    ekle(harf_adi(_ch, True), "harf", "Harf (düz): " + _ch, _font_harf_uret(_ch, _harf_uret(_sekil), HARF_FONT_SANS))
 
 
 # ---------------------------------------------------------------- çevre: dükkân önü ve sokak dekorları (kök: tabanın ortası)
@@ -9766,13 +9782,17 @@ def op_kose(g):
 #   aks    : ön sıradaki hücrelerin önüne sırayla konan dekorlar                 cephe : kapı sütununun en üst katındaki cephe süsü
 #   tepe   : kapı sütununun çatısına konan parça                                 vurgu : vurgu rengi (boşsa tohumdan)
 
+YAZI_SANS = {"burger", "mcdanolds", "kfg", "pizza", "gyros", "hastane"}   # u355: modern zincirler ve hastane düz harf; gerisi serif
+
+
 def _tur(ad, etiket, grup, onek="Bolge", tabela="", simge="", on="", kapi="", duvar="", tente=0, aks=(), cephe="", tepe="", vurgu="", bolge="karma",
          mimari=None):
     """mimari: (üslup adı, duvar rengi, çatı rengi) ya da None. Verilirse türün binası fırçadaki tarzdan bağımsız o üslupla
     kurulur (taş kaide ve merdiven blokları hariç), çatı tarzı üslubunkidir; renkler boşsa bloğun rengi kalır."""
     kasa, ic, arka, zemin, calisan = IC_TUR.get(ad, IC_TUR["_"])
     us, dr, cr = mimari or ("", "", "")
-    return dict(ad=ad, etiket=etiket, grup=grup, onek=onek, tabela=tabela, simge=simge, on=on, kapi=kapi, duvar=duvar, tente=tente,
+    yazi = "sans" if grup == "Market" or ad in YAZI_SANS else ""      # u355 (E1): tabela yazı takımı
+    return dict(ad=ad, etiket=etiket, grup=grup, onek=onek, tabela=tabela, simge=simge, on=on, kapi=kapi, duvar=duvar, tente=tente, yazi=yazi,
                 aks=list(aks), cephe=cephe, tepe=tepe, vurgu=vurgu, bolge=bolge, uslup=us, duvarRenk=dr, catiRenk=cr,
                 icKasa=kasa, ic=list(ic), icArka=arka, zemin=zemin, calisan=calisan, kepenk=1 if grup in ("Dükkân", "Market") else 0)
 
@@ -10415,13 +10435,14 @@ def yerlesim(t):
             sol = 0.75 if T["simge"] else 0.2
             # u344: orantılı dizgi (gerçek yazı tipi), bantta ortalı (eskiden 0.525 m harf 0.48 m banttan taşıyordu). Harf boyu en çok
             # 0.27 m (bandın ~%55'i); tek satırda 0.17 m'ye inmeden sığmazsa boşluktan iki satıra bölünür, yine de sığmazsa küçülür.
-            for satir, px, zm in tabela_dizgi(metin, W - sol - 0.3):
-                x = -A + sol + (W - sol - 0.2 - satir_genislik(satir) * px) / 2
+            sans = T.get("yazi") == "sans"
+            for satir, px, zm in tabela_dizgi(metin, W - sol - 0.3, sans):
+                x = -A + sol + (W - sol - 0.2 - satir_genislik(satir, sans) * px) / 2
                 for ch in satir:
-                    ha = harf_adi(ch)
+                    ha = harf_adi(ch, sans)
                     if ha:
                         koy(ha, sira0, ky, zm - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup="Duvar_On")
-                    x += (harf_adim(ch) + HARF_ARA) * px
+                    x += (harf_adim(ch, sans) + HARF_ARA) * px
             if T["simge"]:
                 koy(T["simge"], sira0, ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
         if T["aks"] and not YALNIZ_BINA:
