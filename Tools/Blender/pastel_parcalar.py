@@ -10928,7 +10928,7 @@ def ornekler():
     o.append(_o("central_station", "gar", _blok(0, 4, 1, 2, 2, GOTIK, 12, 6, CT_BESIK) + _yigin(2, 1, 2, GOTIK, 12, 6, k0=2), _th(5, 2, 55)))
     o.append(_o("grand_hotel", "otel", _blok(1, 3, 1, 2, 5, SIVA_TERAS, 14, 6, P), _th(3, 1, 56), 7, bolge="kule"))
     o.append(_o("department_store", "avm", _blok(0, 4, 1, 3, 3, PORTLAND_T, 15, 6, P), _th(5, 2, 57), 6))
-    o.append(_o("market_hall", "pazar", _blok(0, 4, 1, 3, 1, VICTORIAN, 12, 7, CT_BESIK), _th(5, 2, 58)))
+    o.append(_o("market_hall", "pazar", _blok(0, 4, 1, 3, 2, VICTORIAN, 12, 7, CT_BESIK), _th(5, 2, 58)))   # u353 (C1b): 1 → 2 kat (3 m gövde dev çatının altında, kapı cüce kalıyordu)
     o.append(_o("opera", "opera", _blok(0, 4, 1, 3, 2, PORTLAND_T, 15, 6, P) + _blok(1, 3, 2, 3, 1, PORTLAND_T, 15, 9, P, k0=2), _th(5, 2, 59)))
     # ---- konut çeşitleri
     # Georgian sıra evler: stock tuğla, sıva zemin, parapet arkasında mansart, üç renkli kapı

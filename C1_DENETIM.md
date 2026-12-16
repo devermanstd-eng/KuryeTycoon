@@ -56,7 +56,7 @@ Bu dosya iki bölümden oluşuyor:
 ## C. Oranlar ve ölçek
 - [ ] C1a Kat yüksekliği bütün binalarda 3 m. Georgian ve Victorian zemin ile 1. kat gerçekte daha yüksek (3,4–4 m); dükkân katı
       ~4 m. Tek tip yükseklik binaları "kutu yığını" gibi gösteriyor.
-- [ ] C1b Kapı ölçüsü tutarsız. market_hall'da kapı çatıya göre çok küçük; ahır kapıları kat yüksekliğinde.
+- [~] C1b (u353: market_hall 1 → 2 kat, gövde çatıyla orantılı; ahır kapıları 2,5 m (ahır için olağan). Kalan: pazar girişi tek kanatlı kemerli kapı, geniş çift kanat olmalı) Kapı ölçüsü tutarsız. market_hall'da kapı çatıya göre çok küçük; ahır kapıları kat yüksekliğinde.
 - [x] C1c (u343 ince_kule 3 kat; u346 ikiz_kule: 2×2 hücrelik (31 m²) 8 katlı kuleler 2×3 hücre oldu, sağdaki 6 kat, ortada 2 katlı ortak taban; basamaklı kule gerçek bir set-back ofis tipi, kaldı) Basamaklı cam kule (basamakli_kule), ikiz kule, ince tuğla kule (ince_kule: 8 kat × 1 aks) gerçekçi değil.
       Kule tipolojileri yeniden tasarlanacak.
 - [x] C1d (u347: ahır, ambar, samanlık, sundurma artık "ahir" türünde. Ön cephede tek büyük kapı, samanlık kapağı ve vinç kirişi yalnız kapının üstünde; üst kat taş eteksiz düz kaplama; içleri oturma odası / kitaplık yerine ahır bölmesi ve saman istifi) Ahır ve ambarlar (ahir_ahsap, ahir_tas, ambar_tugla): pencereler ahşap kaplamanın üst sırasında rastgele.
