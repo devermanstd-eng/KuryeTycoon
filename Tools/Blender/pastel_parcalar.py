@@ -238,7 +238,7 @@ PENCERE_DERIN = 0.11
 # u342 (Erman): şimdilik YALNIZ BİNA: tasarımların süsleri (arsa, çit, ağaç, bank, kasa, hayvan ...) önizlemede ve oyunda kurulmaz;
 # binanın parçası olan süsler (taş baca) kalır. C# karşılığı: GercekciMalzeme.BinaSusu
 YALNIZ_BINA = True
-BINA_SUSLERI = {"tas_baca"}
+BINA_SUSLERI = {"tas_baca", "akaryakit_kanopi", "akaryakit_pompa", "drive_thru_penceresi"}   # u350: müstakil ticari yapıların parçaları
 
 
 def panel(g, c, mat=None, z0=0.0, z1=KAT):
@@ -5464,6 +5464,51 @@ def cati_klima(g):
     kutu(g, 0.55, 0.75, -0.08, 0.08, -0.85, -0.55, PM("Metal", "#7b838a"))
 
 
+# u350 (T6 / D6, Erman: "zincirlerin kendine ait binaları ve otoparkları olabiliyor"): müstakil ticari yapıların yapıya ait parçaları.
+# Arsa süsü olarak konur (serbest yerleşim) ama binanın parçasıdır: BINA_SUSLERI / GercekciMalzeme.BinaSusu. Otopark zemini değil
+# (o Sahne Atölyesi zemin türü).
+@parca("market", "Akaryakıt kanopisi: 4 çelik sütun, marka renginde alın bandı, altta aydınlatma panelleri (8,4 × 5 m, 4,6 m net)")
+def akaryakit_kanopi(g):
+    gri = PM("Metal", "#c9ced3")
+    for x in (-2.9, 2.9):
+        for y in (-1.5, 1.5):
+            kutu(g, x - 0.16, x + 0.16, y - 0.16, y + 0.16, 0.0, 4.6, gri)
+            kutu(g, x - 0.24, x + 0.24, y - 0.24, y + 0.24, 0.0, 0.5, PM("Beton", "#bdb8ae"))     # çarpma koruması
+    kutu(g, -4.2, 4.2, -2.5, 2.5, 4.6, 5.25, PM("Metal", "#eef0f2"))                              # tavan kutusu
+    for (x0, x1, y0, y1) in ((-4.22, 4.22, -2.52, -2.5), (-4.22, 4.22, 2.5, 2.52), (-4.22, -4.2, -2.52, 2.52), (4.2, 4.22, -2.52, 2.52)):
+        kutu(g, x0, x1, y0, y1, 4.75, 5.15, VR, atla=())                                           # alın bandı (marka rengi)
+        kutu(g, x0, x1, y0, y1, 4.66, 4.72, PM("Metal", "#ffffff"), atla=())
+    for x in (-3.0, -1.0, 1.0, 3.0):
+        for y in (-1.4, 1.4):
+            kutu(g, x - 0.5, x + 0.5, y - 0.35, y + 0.35, 4.585, 4.6, ISIK, atla=())
+
+
+@parca("market", "Akaryakıt pompa adası: beton ada, iki yüzlü pompa, tabanca ve hortum")
+def akaryakit_pompa(g):
+    kutu(g, -0.42, 0.42, -1.4, 1.4, 0.0, 0.16, PM("Beton", "#cfcac0"))
+    kutu(g, -0.45, 0.45, -1.43, -1.33, 0.0, 0.17, PM("Metal", "#e0b040"), atla=())               # uç tamponları
+    kutu(g, -0.45, 0.45, 1.33, 1.43, 0.0, 0.17, PM("Metal", "#e0b040"), atla=())
+    kutu(g, -0.28, 0.28, -0.5, 0.5, 0.16, 1.85, PM("Metal", "#eef0f2"))                           # gövde
+    kutu(g, -0.3, 0.3, -0.52, 0.52, 1.85, 2.05, VR, atla=())                                     # marka başlığı
+    for sx in (-1, 1):
+        kutu(g, sx * 0.28, sx * 0.295, -0.22, 0.22, 1.25, 1.6, PM("Cam", "#2b3a44"), atla=())   # ekran
+        kutu(g, sx * 0.28, sx * 0.31, -0.4, -0.3, 0.9, 1.2, PM("Metal", "#30363b"), atla=())   # tabanca
+        cubuk(g, (sx * 0.3, -0.35, 0.9), (sx * 0.38, -0.2, 0.35), 0.025, PM("Metal", "#30363b"))
+        cubuk(g, (sx * 0.38, -0.2, 0.35), (sx * 0.29, 0.1, 1.0), 0.025, PM("Metal", "#30363b"))
+
+
+@parca("market", "Drive-thru penceresi: duvardan taşan çerçeve, sürgülü cam, servis rafı, marka renginde saçak (kök duvar yüzünde, ön −y)")
+def drive_thru_penceresi(g):
+    c = on()
+    u0, u1 = HUCRE / 2 - 0.65, HUCRE / 2 + 0.65
+    c.kutu(g, u0 - 0.12, u1 + 0.12, 0, 0.22, 0.85, 2.15, PM("Metal", "#5b6268"))                 # taşan çerçeve
+    c.kutu(g, u0, u1, 0.2, 0.23, 1.0, 2.0, PM("Cam", "#a9c4d8"))
+    c.kutu(g, HUCRE / 2 - 0.015, HUCRE / 2 + 0.015, 0.22, 0.24, 1.0, 2.0, PM("Metal", "#5b6268"))
+    c.kutu(g, u0 - 0.05, u1 + 0.05, 0.22, 0.48, 0.97, 1.02, PM("Metal", "#c9ced3"))     # servis rafı
+    c.kutu(g, u0 - 0.3, u1 + 0.3, 0, 0.9, 2.35, 2.45, VR)                                         # saçak
+    c.kutu(g, u0 - 0.3, u1 + 0.3, 0.88, 0.9, 2.2, 2.45, VR)
+
+
 # u348 (B6): düz çatı ayrıntıları. Kök çatı döşemesinin altında (duz_cati 0…0.08); birleştirici hücreye kaydırarak koyar.
 @parca("cati", "Düz çatıda ışıklık: metal bordür üstünde eğik cam (market, ofis, depo)")
 def cati_isiklik(g):
@@ -9709,7 +9754,7 @@ IC_TUR = {
     "cicekci": ("ic_kasa", ("ic_cicek", "ic_cicek"), "ic_cicek", "ic_zemin_ahsap", 1),
     "kitapci": ("ic_kasa", ("ic_kitaplik", "ic_kitaplik", "ic_okuma"), "ic_kitaplik", "ic_zemin_ahsap", 1),
     "eczane": ("ic_eczane", ("ic_raf", "ic_bekleme"), "ic_raf", "ic_zemin_karo", 1),
-    "bakkal24": _MK, "minimart": _MK, "bakkal": _MK, "gece_market": _MK, "liman24": _MK, "koy_bakkal": _MK, "market": _MK, "supermarket": _MK, "market24": _MK, "bio": _MK,
+    "bakkal24": _MK, "minimart": _MK, "bakkal": _MK, "gece_market": _MK, "liman24": _MK, "koy_bakkal": _MK, "market": _MK, "supermarket": _MK, "benzinlik": _MK, "market24": _MK, "bio": _MK,
     "belediye": ("ic_gise", ("ic_bekleme", "ic_ofis", "ic_bekleme"), "ic_ofis", "ic_zemin_ahsap", 1),
     "postane": ("ic_gise", ("ic_bekleme", "ic_palet"), "ic_ofis", "ic_zemin_karo", 1),
     "hastane": ("ic_resepsiyon", ("ic_bekleme", "ic_muayene", "ic_pano", "ic_sedye", "ic_muayene", "ic_tekerlekli"), "ic_bekleme", "ic_zemin_karo", 1),
@@ -9778,6 +9823,7 @@ TURLER = [
     _tur("koy_bakkal", "Köy bakkalı: Village Store", "Dükkân", onek="Dukkan_falu_abc", tabela="VILLAGE STORE", simge="simge_sepet", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
     _tur("market", "Market: Sparx Express", "Market", onek="Market_szpar_express", tabela="SPARX EXPRESS", simge="simge_sepet", vurgu="#2f8a4a", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "kasalar"), mimari=("modern", "#e8ebee", "")),
     _tur("supermarket", "Süpermarket: InterSparx", "Market", onek="Market_interszpar", tabela="INTERSPARX", simge="simge_sepet", vurgu="#c8342f", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "", "araba_yeri"), mimari=("modern", "#dfe4e8", "")),
+    _tur("benzinlik", "Akaryakıt istasyonu: Go Fuel (kanopi, pompalar, market)", "Market", onek="Market_benzinlik", tabela="GO FUEL", simge="simge_sepet", vurgu="#1f7a4a", on="vitrin_genis", kapi="kapi_otomatik", mimari=("modern", "#eef0f2", "")),
     _tur("market24", "Market: Market 24", "Market", onek="Market_market_24", tabela="MARKET 24", simge="simge_sepet", vurgu="#3f6fd0", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", "")),
     _tur("bio", "Market: BioSparx", "Market", onek="Dukkan_bioszpar", tabela="BIOSPARX", simge="simge_cicek", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
     _tur("belediye", "Belediye", "Kamu", onek="Kamu", tabela="TOWN HALL", on="sutunlu", kapi="kapi_sutunlu", cephe="saat_cephe", tepe="alinlik_tas", vurgu="#2c3d70", mimari=("portland", "#ece5d3", "#6f7781")),
@@ -10846,6 +10892,15 @@ def ornekler():
     o.append(_o("mini_mart", "minimart", _blok(1, 2, 1, 2, 2, APARTMAN, 4, 6, P), _th(2, 0, 39), 3))
     # ---- marketler
     o.append(_o("sparx_express", "market", _blok(0, 3, 1, 3, 1, VICTORIAN, 10, 6, CT_TERAS), _th(4, 1, 40)))
+    # u350 (T6): müstakil ticari yapılar (arsada tek başına, otopark / yol Sahne Atölyesi'nde)
+    MOD = USLUP_TABAN + [u["ad"] for u in USLUPLAR].index("modern")
+    o.append(_o("go_fuel", "benzinlik", _blok(1, 3, 3, 4, 1, MOD, 10, 6, CT_TERAS), _th(3, 1, 60),
+                susler=[_sus("akaryakit_kanopi", 0.0, -2.6), _sus("akaryakit_pompa", -1.9, -2.6), _sus("akaryakit_pompa", 1.9, -2.6)]))
+    o.append(_o("mcdanolds_drive", "mcdanolds", _blok(0, 3, 1, 3, 1, MOD, 10, 6, CT_TERAS), _th(4, 1, 70), 3,
+                susler=[_sus("drive_thru_penceresi", 2.8, 2.8, 90.0)]))       # doğu duvarı, arka hücre
+    o.append(_o("burger_queen_drive", "burger", _blok(1, 4, 1, 3, 1, MOD, 10, 6, CT_TERAS), _th(4, 2, 80), 0,
+                susler=[_sus("drive_thru_penceresi", -2.8, 2.8, -90.0)]))     # batı duvarı, arka hücre
+    o.append(_o("starbocks_tek", "kafe", _blok(1, 3, 1, 2, 1, MOD, 10, 6, CT_TERAS), _th(3, 1, 90), 1))
     o.append(_o("intersparx", "supermarket", _blok(0, 4, 1, 3, 1, VICTORIAN, 12, 6, CT_TERAS) + _blok(1, 3, 2, 3, 1, VICTORIAN, 12, 6, CT_TERAS, k0=1), _th(5, 2, 41)))
     o.append(_o("market_24", "market24", _blok(1, 3, 1, 2, 2, GEORGIAN, 10, 6, P), _th(3, 1, 42)))
     o.append(_o("biosparx", "bio", _blok(1, 3, 1, 2, 2, APARTMAN, 4, 6, P), _th(3, 1, 43), 5))
@@ -11056,8 +11111,8 @@ def _ornekler_u100():
     b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 6, 9) + _blok(1, 4, 1, 3, 2, MODERN_CAM, 6, 9, k0=2) + _blok(2, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=4)
          + _blok(3, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=6))
     ekle("basamakli_kule", "ofis", b, th(5, 3, klimasiz(3, 1, 7)), "kule", [_sus("bank_tas", -4.2, -5.4), _sus("agac_genc_1", -5.6, 5.4)])
-    # ikiz kule: iki katlı ortak kaide, solda önde sekiz, sağda arkada altı katlı kule
-    b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 15, 9) + _blok(0, 1, 1, 2, 6, MODERN_CAM, 15, 9, k0=2) + _blok(3, 4, 2, 3, 4, MODERN_CAM, 15, 9, k0=2))
+    # ikiz kule: iki katlı ortak kaide, solda sekiz, sağda altı katlı kule (u346: kuleler 2 × 3 hücre; 2 × 2 hücre 8 kat için çok dardı)
+    b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 15, 9) + _blok(0, 1, 1, 3, 6, MODERN_CAM, 15, 9, k0=2) + _blok(3, 4, 1, 3, 4, MODERN_CAM, 15, 9, k0=2))
     ekle("ikiz_kule", "ofis", b, th(5, 1, klimasiz(1, 1, 7)), "kule", [_sus("lamba_modern", 6.3, -6.0, 180), _sus("saksi_tas", 2.8, -5.2)])
 
     # ================= apartman blokları (çarşı ve eski şehir; altı dükkânsız) =================

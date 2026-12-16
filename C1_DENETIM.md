@@ -73,7 +73,7 @@ Bu dosya iki bölümden oluşuyor:
 - [ ] D5 Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
       Gerçek binalarda ortak duvar (sağır, bacalı) ya da pencereli yan cephe olur. Kural netleşecek.
 
-- [ ] D6 Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
+- [~] D6 (u350: müstakil yapılar eklendi: go_fuel (kanopi, 2 pompa adası, market kulübesi; yeni tür benzinlik), mcdanolds_drive ve burger_queen_drive (tek kat, yan duvarda drive-thru penceresi), starbocks_tek; zaten vardı: sparx_express tek katlı market kutusu. Kalan: AVM perakende parkı birimi, büfe / kiosk, kendi otoparkı Sahne Atölyesi zemininde (C2)) Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
       (burger_queen, mcdanolds, kfg, pizza_hat, market_24, mini_mart, starbocks...). Eksik tipolojiler (Erman, 22:49):
       - otoparklı süpermarket kutusu,
       - drive-thru fast food binası,

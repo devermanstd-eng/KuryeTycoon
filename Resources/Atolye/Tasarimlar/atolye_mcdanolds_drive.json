@@ -1,0 +1,129 @@
+{
+ "ad": "mcdanolds_drive",
+ "bolge": "karma",
+ "tohum": 78,
+ "dukkan": false,
+ "tur": "mcdanolds",
+ "tabela": "",
+ "tente": 3,
+ "bloklar": [
+  {
+   "x": 0,
+   "y": 1,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  }
+ ],
+ "susler": [
+  {
+   "ad": "drive_thru_penceresi",
+   "x": 2.8,
+   "y": 2.8,
+   "aci": 90.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

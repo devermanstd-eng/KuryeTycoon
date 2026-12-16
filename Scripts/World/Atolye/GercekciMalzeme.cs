@@ -23,7 +23,9 @@ namespace KuryeTycoon
         public static bool Acik => okundu && acik;
 
         /// <summary>u342: binanın kendi parçası sayılan süsler (garaj stilinde yalnız bunlar kalır).</summary>
-        public static bool BinaSusu(string ad) => ad == "tas_baca";
+        // u350: müstakil ticari yapıların parçaları da binanın parçası (akaryakıt kanopisi ve pompaları, drive-thru penceresi).
+        // pastel_parcalar.py: BINA_SUSLERI ile aynı.
+        public static bool BinaSusu(string ad) => ad == "tas_baca" || ad == "akaryakit_kanopi" || ad == "akaryakit_pompa" || ad == "drive_thru_penceresi";
 
         public static string Etiket(string ad)
         {
