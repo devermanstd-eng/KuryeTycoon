@@ -229,13 +229,90 @@ def ekle(ad, grup, aciklama, fn, hedef="", hafif=None):
         PARCA_HAFIF[ad] = hafif
 
 
+# ---- u339 (C3 / T2, gerçek pencere derinliği): parça çizilirken duvar panelleri ve pencereler toplanır (_BOSLUK), parça bitince
+# (parca_g) panel pencerelerin yerinde gerçekten açılır (boşluğun yan yüzleri = söve derinliği) ve pencere duvarın içine oturur:
+# cam ve doğrama yüzeyin 11 cm gerisinde, taş denizlik dışarı taşar, üstte taş lento. Paneli olmayan pencere (başka bir gövdeye
+# çizilen) eski biçimde, yüzeyde kalır.
+_BOSLUK = None
+PENCERE_DERIN = 0.11
+
+
 def panel(g, c, mat=None, z0=0.0, z1=KAT):
     """Duvar panelinin gövdesi (hücrenin içine DK kadar)."""
+    if _BOSLUK is not None:
+        _BOSLUK.append(("panel", g, c, mat or D, z0, z1))
+        return
     c.kutu(g, 0, HUCRE, -DK, 0, z0, z1, mat or D, arka=True)
 
 
+def _panel_bosluklu(g, c, mat, z0, z1, acik):
+    """Paneli açıklıklarla (u0, u1, za, zb) böler: açıklık sütunlarında yalnız altı ve üstü, aralarda tam yükseklik."""
+    us = sorted(set([0.0, HUCRE] + [max(0.0, min(HUCRE, x)) for a in acik for x in (a[0], a[1])]))
+    for i in range(len(us) - 1):
+        ua, ub = us[i], us[i + 1]
+        if ub - ua < 1e-4:
+            continue
+        delik = sorted((max(z0, a[2]), min(z1, a[3])) for a in acik if a[0] <= ua + 1e-4 and a[1] >= ub - 1e-4 and a[3] > z0 and a[2] < z1)
+        z = z0
+        for (da, db) in delik:
+            if da > z + 1e-4:
+                c.kutu(g, ua, ub, -DK, 0, z, da, mat, arka=True)
+            z = max(z, db)
+        if z1 > z + 1e-4:
+            c.kutu(g, ua, ub, -DK, 0, z, z1, mat, arka=True)
+
+
+def _pencere_gomulu(g, c, u0, u1, z0, z1, bolme=1, yatay=True, cam=None, t=0.12):
+    """Duvarın içine oturan pencere: söve boşluğu panelde; cam ve doğrama PENCERE_DERIN gerisinde; taş denizlik ve lento."""
+    cam = cam or CAM
+    d = -PENCERE_DERIN
+    tc = 0.06                                       # kasa kalınlığı
+    c.kutu(g, u0, u1, d - 0.03, d - 0.015, z0, z1, cam)
+    for (a0, a1, b0, b1) in ((u0, u0 + tc, z0, z1), (u1 - tc, u1, z0, z1), (u0, u1, z0, z0 + tc), (u0, u1, z1 - tc, z1)):
+        c.kutu(g, a0, a1, d - 0.015, d + 0.04, b0, b1, SILME)
+    for i in range(1, bolme + 1):
+        uu = u0 + (u1 - u0) * i / (bolme + 1)
+        c.kutu(g, uu - 0.025, uu + 0.025, d - 0.015, d + 0.02, z0, z1, SILME)
+    if yatay:
+        zz = (z0 + z1) / 2 if bolme == 1 else z0 + (z1 - z0) * 0.62
+        c.kutu(g, u0, u1, d - 0.015, d + 0.045, zz - 0.035, zz + 0.035, SILME)   # giyotin buluşma rayı (üst kanat önde)
+    # taş denizlik: duvardan 6 cm taşar, iki yandan 7 cm uzar; altında damlalık gölgesi kendiliğinden (toon)
+    c.kutu(g, u0 - 0.07, u1 + 0.07, d, 0.06, z0 - 0.07, z0, SILME2)
+    # taş lento (düz kemer): açıklığın üstünde, yüzeyde hafif çıkıntı
+    c.kutu(g, u0 - 0.06, u1 + 0.06, -0.01, 0.025, z1, z1 + 0.2, SILME2)
+
+
+def _bosluk_bitir():
+    """Toplanan panelleri ve pencereleri çizer (parca_g)."""
+    global _BOSLUK
+    kayit, _BOSLUK = _BOSLUK, None
+    if not kayit:
+        return
+    paneller = [k for k in kayit if k[0] == "panel"]
+    pencereler = [k for k in kayit if k[0] == "pencere"]
+    panelli = set(id(k[2]) for k in paneller)
+    aciklar = [k for k in kayit if k[0] == "acik"]
+    for (_, g, c, mat, z0, z1) in paneller:
+        acik = [(k[3], k[4], k[5], k[6]) for k in pencereler if k[2] is c and not k[7]['kemer']]
+        acik += [(k[3], k[4], k[5], k[6]) for k in aciklar if k[2] is c]
+        _panel_bosluklu(g, c, mat, z0, z1, acik)
+    for (_, g, c, u0, u1, z0, z1, oz) in pencereler:
+        if id(c) in panelli and not oz['kemer']:
+            _pencere_gomulu(g, c, u0, u1, z0, z1, oz['bolme'], oz['yatay'], oz['cam'], oz['t'])
+        else:
+            _pencere_yuzey(g, c, u0, u1, z0, z1, **oz)
+
+
 def pencere(g, c, u0, u1, z0, z1, kemer=False, bolme=1, yatay=True, cam=CAM, t=0.12):
-    """Pencere: gök mavisi cam (çerçevenin 8 cm gerisinde: pervaz derinliği), kalın beyaz çerçeve, artı biçimli kayıt, denizlik."""
+    """Pencere: u339'dan beri paneli olan cephede duvarın içine gömülü (_pencere_gomulu); yoksa yüzeyde (_pencere_yuzey)."""
+    if _BOSLUK is not None:
+        _BOSLUK.append(("pencere", g, c, u0, u1, z0, z1, dict(kemer=kemer, bolme=bolme, yatay=yatay, cam=cam, t=t)))
+        return
+    _pencere_yuzey(g, c, u0, u1, z0, z1, kemer, bolme, yatay, cam, t)
+
+
+def _pencere_yuzey(g, c, u0, u1, z0, z1, kemer=False, bolme=1, yatay=True, cam=CAM, t=0.12):
+    """Eski pencere (yüzeyde): gök mavisi cam, kalın beyaz çerçeve, artı biçimli kayıt, denizlik."""
     dc = 0.1                                       # çerçevenin duvardan çıkması
     c.kutu(g, u0, u1, 0, 0.015, z0, z1, cam)
     c.kutu(g, u0 - t, u0, 0, dc, z0 - t, z1 + (0 if kemer else t), SILME)
@@ -3562,7 +3639,16 @@ def kemer_halka(g, c, um, zs, r, t, mat, tip="yarim", n=6, o=0.05):
 def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06, d=0.05, denizlik=True, cerceve=SILME):
     """Giyotin (sash) pencere: ince beyaz kasa, ortada buluşma kaydı, cam kayıtları iz olarak (6/6 → bolme=(3, 2),
     2/2 → (2, 1), 1/1 → (1, 1)), taş denizlik. bas: duz · yarim · basik · sivri (kemerli baş; z1 üzengi kotu).
-    perde: 0 yok · 1 stor (üstte) · 2 iki yanda perde."""
+    perde: 0 yok · 1 stor (üstte) · 2 iki yanda perde.
+    u339: paneli olan cephede (panel bu parçada önce çizildiyse) pencere duvarın içine gömülür: panelde kasa ölçüsünde boşluk
+    (_BOSLUK 'acik'), pencerenin tamamı (açılan kanatlar dahil) PENCERE_DERIN gerideki düzlemde, taş denizlik dışarı taşar.
+    Kemerli başlı pencereler şimdilik yüzeyde (kemerin köşe boşlukları kapanmadan açılamaz)."""
+    if (_BOSLUK is not None and bas == "duz" and any(k[0] == "panel" and k[2] is c for k in _BOSLUK)):
+        _BOSLUK.append(("acik", g, c, u0 - t, u1 + t, z0 - t, z1 + t))
+        if denizlik:
+            c.kutu(g, u0 - t - 0.06, u1 + t + 0.06, -PENCERE_DERIN, 0.07, z0 - t - 0.07, z0 - t, PORTLAND)
+        c2 = C((c.o[0] - c.n[0] * PENCERE_DERIN, c.o[1] - c.n[1] * PENCERE_DERIN), c.u, c.n, c.L)
+        return sash(g, c2, u0, u1, z0, z1, bolme, bas, perde, cam, t, d, False, cerceve)
     w = u1 - u0
     um = (u0 + u1) / 2
     zm = (z0 + z1) / 2 if bas == "duz" else z0 + (z1 - z0) * 0.56
@@ -9320,7 +9406,12 @@ def parca_g(ad):
     g = _PARCA_G.get(ad)
     if g is None:
         g = G(ad)
-        PARCA[ad](g)
+        global _BOSLUK
+        _BOSLUK = []                    # u339: panel ve pencereler toplanır, parça bitince gerçek boşluklarla çizilir
+        try:
+            PARCA[ad](g)
+        finally:
+            _bosluk_bitir()
         if getattr(g, "vn", None) is not None:
             _vn(g)                      # köşe normalleri listesi köşe sayısına tamamlanır (kısmen yumuşak parçalar)
         _PARCA_G[ad] = g
@@ -9329,7 +9420,7 @@ def parca_g(ad):
 
 def hafif_parca(ad):
     """Parçanın uzak görünüm hâli: özel üreticisi varsa o; yoksa küçük katılar ve kabuklar atılır (boş kalırsa asıl parça)."""
-    global KANAT
+    global KANAT, _BOSLUK
     g = _HAFIF_G.get(ad)
     if g is None:
         tam = parca_g(ad)
@@ -9342,7 +9433,11 @@ def hafif_parca(ad):
                     _vn(g)
             elif getattr(tam, "kanatli", False):
                 tam = G(ad)
-                PARCA[ad](tam)
+                _BOSLUK = []
+                try:
+                    PARCA[ad](tam)
+                finally:
+                    _bosluk_bitir()
         finally:
             KANAT = True
         if ad not in PARCA_HAFIF:
