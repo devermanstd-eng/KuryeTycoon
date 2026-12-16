@@ -362,9 +362,11 @@ namespace KuryeTycoon
             b.style.paddingRight = kart.width * 0.045f;
             // simge: kartın solunda yuvarlak köşeli beyaz kare (kilit ekranındaki kartların simgesi gibi)
             var kutu = U.Gecirgen(b, "rk-masa-bildirim-simge");
-            float sb = kart.width * 0.13f;
+            // u314: toon'da listenin ilk kartındaki simge kutusuyla aynı yer ve boy (UiRozetPanosu.cs: %10 büyük): üstüne tam
+            // oturur, alttaki kartın simgesi kenarından görünmez (Erman: "alttaki hâlâ orada, simgesi duruyor")
+            float sb = kart.width * 0.13f * (m.toon ? 1.10f : 1f);
             kutu.style.position = Position.Absolute;
-            kutu.style.left = kart.width * 0.035f;
+            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f : 0f);
             kutu.style.top = (kart.height - sb) * 0.5f;
             kutu.style.width = sb;
             kutu.style.height = sb;

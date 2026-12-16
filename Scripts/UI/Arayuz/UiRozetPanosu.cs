@@ -946,6 +946,7 @@ namespace KuryeTycoon
                     var c = k.kIcerik[i];
                     if (c == null) continue;
                     c.style.opacity = i == 0 ? op * (1f - k.ilkGizle) : op;
+                    if (i == 0 && k.kSimge[0] != null) k.kSimge[0].style.opacity = 1f - k.ilkGizle;   // u314: ilk kartın simgesi de
                     c.style.translate = new Translate(0f, dy);
                 }
                 return;
@@ -958,6 +959,7 @@ namespace KuryeTycoon
                 for (int i = 0; i < k.kZaman.Length && i < k.liste.Count; i++)
                     if (k.kZaman[i] != null) U.Metin(k.kZaman[i], RkZamanMetni(k.liste[i].vakit));
             }
+            if (k.kSimge != null && k.kSimge.Length > 0 && k.kSimge[0] != null) k.kSimge[0].style.opacity = 1f - k.ilkGizle;   // u314
             for (int i = 0; i < k.kIcerik.Length; i++)
             {
                 float hedef = i == 0 ? 1f - k.ilkGizle : 1f;
