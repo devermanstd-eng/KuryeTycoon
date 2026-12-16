@@ -263,3 +263,10 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(60, 54, 76); }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled .masa-dg-alt,
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(90, 80, 70); }
+/* u276: not kâğıdı ve etiketler yazıdan büyük: üst ve alt şerit yüksekliği */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-ust { top: 12px; height: 96px; align-items: flex-start; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-kutu { flex-shrink: 0; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri { margin-top: 12px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-alt { bottom: 30px; height: 64px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled { opacity: 0.75; }
