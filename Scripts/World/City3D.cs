@@ -304,6 +304,17 @@ namespace KuryeTycoon
             if (!AtolyeAyari.Cevre) ownTrees.RemoveAll(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name));
             else if (ownTrees.Exists(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name))) ownTrees.RemoveAll(atolyeAgac => !AtolyeAyari.AtolyeMi(atolyeAgac.name));
             if (ownTrees.Count > 0) packTrees = ownTrees.ToArray();
+            // u333: garaj stilinde (menü sahnelerinin dili) yalnız gerçekçi ağaç kiti (Agac_gercek_*, Blender kurulum_form.py > agac_kiti)
+            if (GarajStil.Etkin)
+            {
+                var gercek = System.Array.FindAll(packTrees, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                if (gercek.Length == 0)
+                {
+                    var hepsi = Resources.LoadAll<GameObject>(PackFolder + "/Agaclar");
+                    gercek = System.Array.FindAll(hepsi, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                }
+                if (gercek.Length > 0) packTrees = gercek;
+            }
 
             var parks = Resources.LoadAll<GameObject>(PackFolder + "/Parklar");
             var tiles = new List<GameObject>();

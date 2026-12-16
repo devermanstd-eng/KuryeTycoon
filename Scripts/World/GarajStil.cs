@@ -196,6 +196,37 @@ namespace KuryeTycoon
             if (doku != null) m.SetTexture("_BaseMap", doku);
             m.SetColor("_EmissionColor", isimaAcik ? isima : Color.black);
             m.renderQueue = kuyruk <= 2500 ? -1 : kuyruk;
+            DogaMalzemesi(m);
+        }
+
+        // u333: gerçekçi ağaç kitinin (Agac_gercek_*, Blender kurulum_form.py > agac_kiti) malzemeleri Dg_*: yaprak ve iğne kartları
+        // iki yüzlü, renkler Blender'daki yapısal desenle (_dg_desenle ile aynı üç ton; ölçek şehirde 1 birim = 10 m)
+        static readonly Dictionary<string, string[]> DogaDesen = new Dictionary<string, string[]>
+        {
+            { "Dg_yaprak", new[] { "#5B7444", "#68824C", "#4C6339" } }, { "Dg_mese", new[] { "#55703F", "#617C46", "#475F35" } },
+            { "Dg_yaprak2", new[] { "#6F8A4E", "#7B9656", "#627C45" } }, { "Dg_yaprak_koyu", new[] { "#465D37", "#506840", "#3D5230" } },
+            { "Dg_yaprak_acik", new[] { "#849D5C", "#91A865", "#778F52" } }, { "Dg_kavak", new[] { "#7F9752", "#8BA25B", "#728949" } },
+            { "Dg_sogut", new[] { "#8A9E5E", "#96A967", "#7D9154" } }, { "Dg_sogut_koyu", new[] { "#6C8249", "#778C51", "#617541" } },
+            { "Dg_kozalak", new[] { "#3E5A47", "#47634F", "#35503E" } }, { "Dg_kozalak_acik", new[] { "#4D6A52", "#57745B", "#445F49" } },
+            { "Dg_govde", new[] { "#5C4C3E", "#4F4135", "#6A5949" } }, { "Dg_hus", new[] { "#E0DCD2", "#D2CEC4", "#3E3A36" } },
+        };
+
+        static void DogaMalzemesi(Material m)
+        {
+            string ad = m.name;
+            int bosluk = ad.IndexOf(' ');
+            if (bosluk > 0) ad = ad.Substring(0, bosluk);                       // "(Instance)" eki
+            if (!ad.StartsWith("Dg_")) return;
+            if (ad != "Dg_govde" && ad != "Dg_hus") m.SetFloat("_Cull", 0f);
+            if (!DogaDesen.TryGetValue(ad, out var r)) return;
+            Color Hex(string h) => ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta;
+            m.SetColor("_BaseColor", Hex(r[0]));
+            m.SetFloat("_Desen", 1f);
+            m.SetColor("_DesenB", Hex(r[1]));
+            m.SetColor("_DesenC", Hex(r[2]));
+            m.SetFloat("_DesenOlcek", 13f);
+            m.SetFloat("_DesenEsik", 0.5f);
+            m.SetFloat("_DesenKes", 0.03f);
         }
 
         // ---- kademe sınırları: ölçüm çizimi ve yüzdelikler

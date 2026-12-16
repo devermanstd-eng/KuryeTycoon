@@ -2426,8 +2426,8 @@ def _dg_normal_tac(ob, merkez, olc=(1.0, 1.0, 1.0), pay=0.85):
         log("tac normali kurulamadi:", e)
 
 
-def _dg_gercek_agac(x, y, boy, tur, M, L, rs, hafif=False):
-    z = _dg_yuk(x, y)
+def _dg_gercek_agac(x, y, boy, tur, M, L, rs, hafif=False, z0=None):
+    z = _dg_yuk(x, y) if z0 is None else z0
     kb = 2.0 if hafif else 1.0     # hafif (uzak tepeler): az ve buyuk kart, sig dallanma
     odun, yp1, yp2 = bmesh.new(), bmesh.new(), bmesh.new()
     ucl = []          # (uc noktasi, yon) yaprak kumeleri icin
@@ -2772,9 +2772,56 @@ def _dg_saz(x, y, z, r, M, L, rs):
         silindir_z(bx, by, z + boy - 0.32 * r, z + boy - 0.06 * r, 0.05 * r, M['kofa'], "Dg_kofa", L, segs=8, pah=0.0)
 
 
+DOGA_AGAC_KITI = False   # u333: doga_istek.txt = "agaclar": sehrin agac kiti (Resources/SehirPaketi/Agaclar/Agac_gercek_*.fbx)
 DOGA_A0 = False      # u328 (yeni sehir A0): kucuk ornegin hafif hali; ayni sahne Unity'ye FBX olarak da gider (GarajToon karsilastirmasi)
 DG_DESEN_KAYIT = {}  # malzeme adi -> desen (Unity'de GarajToon ayarlari icin)
 A0_KAMERA = (-50.0, None)   # kameranin x'i; y'si nehirden hesaplanir (doga_kucuk_cek ile ayni)
+AGAC_KITI = (('yaprak', 3), ('mese', 2), ('kozalak', 3), ('hus', 2), ('kavak', 2), ('sogut', 1))
+
+
+def agac_kiti():
+    """u333 (B1/B2): sehrin agaclari, doga orneginin gercekci agac ureticisiyle (hafif surum: sehirde binlerce kopya).
+    Her agac ayri FBX: <Assets/KuryeTycoon>/Resources/SehirPaketi/Agaclar/Agac_gercek_<tur>_<n>.fbx. City3D agaci hedef boya
+    olcekler (olcu onemsiz, metre); garaj stilinde yalniz bunlar kullanilir (City3D.LoadPack). Malzeme adlari Dg_*: GarajStil
+    yapraklari iki yuzlu ve desenli yapar. Eksenler kurye_modeller.py ile ayni (ileri -Z, yukari Y, donusum govdeye islenir)."""
+    import random
+    global DG_GERCEK
+    DG_GERCEK = True
+    rs = random.Random(333)
+    M = {}
+    for ad, renk in (('govde', '#5C4C3E'), ('hus', '#E0DCD2'), ('yaprak', '#5B7444'), ('yaprak2', '#6F8A4E'), ('mese', '#55703F'),
+                     ('yaprak_koyu', '#465D37'), ('yaprak_acik', '#849D5C'), ('kavak', '#7F9752'), ('sogut', '#8A9E5E'),
+                     ('sogut_koyu', '#6C8249'), ('kozalak', '#3E5A47'), ('kozalak_acik', '#4D6A52')):
+        M[ad] = duz_mat("Dg_" + ad, renk, 0.8)
+    kla = os.path.join(_kok, "Resources", "SehirPaketi", "Agaclar") if _kok else os.path.join(DOGA_CIKTI, "Agaclar")
+    os.makedirs(kla, exist_ok=True)
+    n = 0
+    for tur, adet in AGAC_KITI:
+        kat, boy = DG_AGAC_BOY.get(tur, (3.9, 11.0))
+        for i in range(adet):
+            L = []
+            _dg_gercek_agac(0.0, 0.0, boy * rs.uniform(0.9, 1.1), tur, M, L, rs, hafif=True, z0=0.0)
+            for o in SC.objects:
+                try:
+                    o.select_set(o in L)
+                except Exception:
+                    pass
+            yol = os.path.join(kla, "Agac_gercek_%s_%d.fbx" % (tur, i + 1))
+            bpy.ops.export_scene.fbx(filepath=yol, use_selection=True, object_types={'MESH'},
+                                     apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y',
+                                     bake_space_transform=True, mesh_smooth_type='OFF',
+                                     use_mesh_modifiers=True, add_leaf_bones=False)
+            for o in L:
+                try:
+                    bpy.data.objects.remove(o, do_unlink=True)
+                except Exception:
+                    pass
+            n += 1
+            log("agac:", yol)
+    log("agac kiti: %d agac" % n)
+
+
+
 DOGA_KUCUK = False   # u325j: doga_istek.txt icinde "kucuk" yaziyorsa: tek yakin cekim, menu kalitesinde
 
 
@@ -3615,6 +3662,8 @@ def ana():
                 DOGA_KUCUK = "kucuk" in _ik or "a0" in _ik
                 global DOGA_A0
                 DOGA_A0 = "a0" in _ik
+                global DOGA_AGAC_KITI
+                DOGA_AGAC_KITI = "agaclar" in _ik
             except Exception:
                 pass
             try:
@@ -3622,6 +3671,12 @@ def ana():
             except Exception:
                 pass
             kip = "doga"
+        if kip == "doga" and DOGA_AGAC_KITI:
+            agac_kiti()
+            log("ok agac kiti %.0f sn" % (time.time() - t0))
+            sys_ = __import__("sys")
+            sys_.stdout.flush()
+            os._exit(0)
         if kip == "doga":
             doga_ornegi(cam, np)
             log("ok yalniz doga %.0f sn" % (time.time() - t0))
