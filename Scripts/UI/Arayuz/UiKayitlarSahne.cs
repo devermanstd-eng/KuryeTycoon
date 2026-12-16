@@ -376,26 +376,7 @@ namespace KuryeTycoon
             }
             Yerlestir(baslik, KysBaslikYer, true);
             Yerlestir(aciklama, KysAciklamaYer, true);
-            if (aciklama != null) KysAfisSallantiKur(aciklama);
-        }
-
-        /// <summary>
-        /// u292: bez afiş hep hafifçe sallanır (gerçek kumaş gibi; esinti): ip uçları (üst orta) dönme noktası, iki dalganın
-        /// toplamıyla ±~1° döner, alt kenarı kumaş gibi hafifçe toplanıp açılır (boy %0–3 kısalır; altındaki kâğıtlar arada görünür).
-        /// Satır içi stil: USS'teki rotate / scale'i ezer. Eleman panelden çıkınca zamanlayıcı kendiliğinden durur.
-        /// </summary>
-        static void KysAfisSallantiKur(VisualElement afis)
-        {
-            afis.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(0f));
-            float faz = UnityEngine.Random.Range(0f, 10f);
-            afis.schedule.Execute(() =>
-            {
-                float t = Time.realtimeSinceStartup + faz;
-                float aci = 0.75f * Mathf.Sin(t * 1.25f) + 0.35f * Mathf.Sin(t * 2.7f + 1.1f);
-                float topla = 0.5f + 0.5f * Mathf.Sin(t * 0.9f + 0.4f);
-                afis.style.rotate = new Rotate(new Angle(aci, AngleUnit.Degree));
-                afis.style.scale = new Scale(new Vector3(1f + 0.004f * Mathf.Sin(t * 1.7f), 1f - 0.03f * topla, 1f));
-            }).Every(16);
+            if (aciklama != null) KysAfisKumasKur(aciklama);   // u293: bez afiş gerçek kumaş gibi dalgalanır (UiKayitlarAfis.cs)
         }
 
         /// <summary>
