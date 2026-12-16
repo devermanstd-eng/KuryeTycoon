@@ -2772,10 +2772,337 @@ def _dg_saz(x, y, z, r, M, L, rs):
         silindir_z(bx, by, z + boy - 0.32 * r, z + boy - 0.06 * r, 0.05 * r, M['kofa'], "Dg_kofa", L, segs=8, pah=0.0)
 
 
+BINA_ORNEK = False   # u337: doga_istek.txt = "bina": C3 gercekci bina ornegi (YeniSehirOnizleme/bina_sira_ev.png)
 DOGA_AGAC_KITI = False   # u333: doga_istek.txt = "agaclar": sehrin agac kiti (Resources/SehirPaketi/Agaclar/Agac_gercek_*.fbx)
 DOGA_A0 = False      # u328 (yeni sehir A0): kucuk ornegin hafif hali; ayni sahne Unity'ye FBX olarak da gider (GarajToon karsilastirmasi)
 DG_DESEN_KAYIT = {}  # malzeme adi -> desen (Unity'de GarajToon ayarlari icin)
 A0_KAMERA = (-50.0, None)   # kameranin x'i; y'si nehirden hesaplanir (doga_kucuk_cek ile ayni)
+# ==================================================================== C3: GERCEKCI BINA (ilk ornek, u337)
+# Erman'in kurallari (YENI_SEHIR.md): gercek olculer ve yapi mantigi, gercekci renkler, yalniz bina (cevre ogesi yok), binanin
+# altinda zemin yok, canli yok. Ilk ornek: Victoria donemi Londra sira evi (3 ev). Olcu metre; on cephe y = 0 duzleminde, -y'ye bakar.
+
+def _gb_kutu(x0, x1, y0, y1, z0, z1, mat, ad, L, pah=0.0):
+    return prizma([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, ad, mat, L, pah=pah, pah_seg=2)
+
+
+def _gb_tugla_mat(ad, renkler, harc, en=0.215, boy=0.075, olcek=1.0):
+    """Tugla orgusu (Blender Brick Texture, nesne koordinati = metre): toon'da korunan yapisal desen."""
+    m, nt, b = _mat(ad, hx(renkler[0]), 0.9)
+    try:
+        k = _koord(nt)
+        # u = x + y (on cephede x, yan cephede y degisir; ikisinde de yatay), v = z: tugla sirasi her duvarda yatay
+        ay = _d(nt, "ShaderNodeSeparateXYZ")
+        _bag(nt, k, ay.inputs[0])
+        top = _d(nt, "ShaderNodeMath")
+        top.operation = 'ADD'
+        _bag(nt, ay.outputs[0], top.inputs[0])
+        _bag(nt, ay.outputs[1], top.inputs[1])
+        bir = _d(nt, "ShaderNodeCombineXYZ")
+        _bag(nt, top.outputs[0], bir.inputs[0])
+        _bag(nt, ay.outputs[2], bir.inputs[1])
+        br = _d(nt, "ShaderNodeTexBrick")
+        _bag(nt, bir.outputs[0], br.inputs["Vector"])
+        br.inputs["Color1"].default_value = (*hx(renkler[0]), 1.0)
+        br.inputs["Color2"].default_value = (*hx(renkler[1]), 1.0)
+        br.inputs["Mortar"].default_value = (*hx(harc), 1.0)
+        br.inputs["Scale"].default_value = olcek
+        br.inputs["Mortar Size"].default_value = 0.010
+        br.inputs["Brick Width"].default_value = en
+        br.inputs["Row Height"].default_value = boy
+        br.inputs["Bias"].default_value = -0.2
+        try:
+            br.offset = 0.5
+            br.squash_frequency = 1
+        except Exception:
+            pass
+        renk = br.outputs["Color"]
+        _bag(nt, renk, b.inputs["Base Color"])
+        DG_DESEN_KAYIT[m.name] = dict(renk=list(renkler), olcek=0.0, esik=0.5, kes=0.03, benek=None, tugla=[en, boy, harc])
+    except Exception as e:
+        log("tugla deseni kurulamadi:", ad, e)
+    return m
+
+
+def _gb_pencere(x, z0, gen, boy, L, M, y_duvar=0.0, derinlik=0.13, ust_bolme=2, alt_bolme=2, kemer=False, tas=True):
+    """Giyotin pencere: duvardaki bosluk (kesici), ic kasa, iki kanat (ust kanat onde), kayitlar, cam (koyu), tas denizlik ve lento.
+    Kesici nesneyi dondurur (duvardan bool ile cikarilir)."""
+    x0, x1, z1 = x - gen / 2, x + gen / 2, z0 + boy
+    kes = _gb_kutu(x0, x1, y_duvar - 0.05, y_duvar + derinlik + 0.05, z0, z1, M['kesici'], "Gb_kesici", [])
+    yi = y_duvar + derinlik        # kasanin dis yuzu (duvardan iceride)
+    # cam (iki kanat) ve kasa
+    _gb_kutu(x0, x1, yi + 0.04, yi + 0.06, z0, z1, M['cam'], "Gb_cam", L)
+    t = 0.055                       # kasa / kayit kalinligi
+    for (a0, a1, b0, b1) in ((x0, x0 + t, z0, z1), (x1 - t, x1, z0, z1), (x0, x1, z0, z0 + t), (x0, x1, z1 - t, z1)):
+        _gb_kutu(a0, a1, yi - 0.02, yi + 0.04, b0, b1, M['dograma'], "Gb_kasa", L)
+    zm = z0 + boy * 0.5
+    # ust kanat onde (dis ray), alt kanat icte: bulusma rayi
+    _gb_kutu(x0, x1, yi - 0.035, yi + 0.0, zm - 0.03, zm + 0.03, M['dograma'], "Gb_ray", L)
+    for (zz0, zz1, n, yk) in ((z0, zm, alt_bolme, 0.0), (zm, z1, ust_bolme, -0.03)):
+        for i in range(1, n):
+            xx = x0 + gen * i / n
+            _gb_kutu(xx - 0.012, xx + 0.012, yi + yk - 0.005, yi + yk + 0.035, zz0, zz1, M['dograma'], "Gb_kayit", L)
+    if tas:
+        # tas denizlik (duvardan disari tasar, egimli ust yuzey yerine basamakli) ve lento
+        _gb_kutu(x0 - 0.08, x1 + 0.08, y_duvar - 0.07, yi, z0 - 0.09, z0, M['tas'], "Gb_denizlik", L)
+        _gb_kutu(x0 - 0.06, x1 + 0.06, y_duvar - 0.025, y_duvar + 0.02, z1, z1 + 0.22, M['tas'], "Gb_lento", L)
+    return kes
+
+
+def _gb_bool(hedef, kesiciler):
+    """hedef nesneden kesicileri cikarir (her kesiciye bir Boolean; sahnenin kendi depsgraph'i ile degerlendirilip mesh'e yazilir:
+    arka planda (-b) bpy.ops baglamina guvenilmez); kesiciler silinir."""
+    if not kesiciler:
+        return
+    for k in kesiciler:
+        md = hedef.modifiers.new("Bosluk", 'BOOLEAN')
+        md.operation = 'DIFFERENCE'
+        md.object = k
+        try:
+            md.solver = 'EXACT'
+        except Exception:
+            pass
+        k.hide_render = True
+    try:
+        dg = SC.view_layers[0].depsgraph
+        dg.update()
+        ev = hedef.evaluated_get(dg)
+        yeni = bpy.data.meshes.new_from_object(ev)
+        eski = hedef.data
+        hedef.modifiers.clear()
+        hedef.data = yeni
+        _MADE['meshes'].append(yeni)
+        try:
+            if eski.users == 0:
+                bpy.data.meshes.remove(eski)
+        except Exception:
+            pass
+    except Exception as e:
+        log("bool uygulanamadi:", e)
+        for md in list(hedef.modifiers):
+            if md.type == 'BOOLEAN':
+                hedef.modifiers.remove(md)
+    for k in kesiciler:
+        try:
+            bpy.data.objects.remove(k, do_unlink=True)
+        except Exception:
+            pass
+
+
+def gb_sira_ev(L, M, x_bas, ev_say=3, rs=None):
+    """Victoria sira evi (1870'ler, Londra): ev basina 5,4 m cephe, 10 m derinlik, uc kat (zemin 3,3 / birinci 3,1 / ikinci 2,8 m),
+    sari stok tugla, zemin ve birinci katta sivali kesik koseli cumba (bay), basamakli giris (0,45 m kot farki: 3 basamak), sivali
+    kapi soveleri ve yarim daire olmayan duz fanlight, tas denizlik ve lentolar, ikinci katta iki pencere; arduvaz kirma yerine sirt
+    caddeye paralel besik cati, ortak duvarlarda tugla baca yigini ve toprak baca kulahlari, sacak oluğu ve evler arasinda inis borusu."""
+    import random
+    rs = rs or random.Random(5)
+    W, D = 5.4, 10.0
+    kot = 0.45
+    katlar = (3.3, 3.1, 2.8)
+    H = kot + sum(katlar)
+    for e in range(ev_say):
+        x0 = x_bas + e * W
+        x1 = x0 + W
+        # govde (temel kotundan cati sacagina): on duvar ayri nesne (pencere bosluklari bool ile)
+        on = _gb_kutu(x0, x1, 0.0, 0.34, 0.0, H, M['tugla'], "Gb_on_duvar", L)
+        _gb_kutu(x0, x1, 0.34, D, 0.0, H, M['tugla'], "Gb_govde", L)
+        # su basman (plinth): sivali, kot hizasina kadar
+        _gb_kutu(x0, x1, -0.03, 0.34, 0.0, kot + 0.15, M['siva'], "Gb_basman", L)
+        kesiciler = []
+        # kapi: solda (komsu evle aynalanir: cift evler kapilari yan yana)
+        sol = (e % 2 == 0)
+        kx = x0 + 0.95 if sol else x1 - 0.95
+        kg, kh = 1.0, 2.35
+        kesiciler.append(_gb_kutu(kx - kg / 2, kx + kg / 2, -0.05, 0.4, kot, kot + kh + 0.55, M['kesici'], "Gb_kesici", []))
+        # kapi kanadi (koyu, panelli), fanlight (cam), sivali soveler ve konsollu sacak
+        kr = rs.choice(('kapi_lacivert', 'kapi_yesil', 'kapi_siyah', 'kapi_bordo'))
+        _gb_kutu(kx - kg / 2, kx + kg / 2, 0.24, 0.30, kot, kot + kh, M[kr], "Gb_kapi", L)
+        for (pz0, pz1) in ((kot + 0.25, kot + 1.05), (kot + 1.25, kot + 2.15)):
+            for px in (kx - kg / 4, kx + kg / 4):
+                _gb_kutu(px - 0.17, px + 0.17, 0.225, 0.24, pz0, pz1, M[kr], "Gb_kapi_pano", L)
+        _gb_kutu(kx - kg / 2, kx + kg / 2, 0.26, 0.28, kot + kh + 0.06, kot + kh + 0.5, M['cam'], "Gb_fanlight", L)
+        _gb_kutu(kx - kg / 2, kx + kg / 2, 0.22, 0.26, kot + kh, kot + kh + 0.06, M['dograma'], "Gb_fan_kasa", L)
+        for sx in (kx - kg / 2 - 0.22, kx + kg / 2):
+            _gb_kutu(sx, sx + 0.22, -0.08, 0.02, kot, kot + kh + 0.55, M['siva'], "Gb_pilaster", L)
+        _gb_kutu(kx - kg / 2 - 0.32, kx + kg / 2 + 0.32, -0.22, 0.02, kot + kh + 0.55, kot + kh + 0.75, M['siva'], "Gb_kapi_sacak", L)
+        # basamaklar (3 x 15 cm): yalniz binanin giris elemani; kaldirima tasmaz
+        for i in range(3):
+            d0 = -0.30 * (3 - i)
+            _gb_kutu(kx - kg / 2 - 0.05, kx + kg / 2 + 0.05, d0, 0.24, 0.0, kot * (i + 1) / 3, M['tas'], "Gb_basamak", L)
+        # cumba (zemin + birinci kat): kesik koseli, sivali, uc pencereli; kapinin karsi tarafinda
+        bx = x1 - 1.85 if sol else x0 + 1.85
+        bw, bd = 2.5, 0.75
+        cz0, cz1 = kot, kot + katlar[0] + katlar[1]
+        cb = [(bx - bw / 2, 0.0), (bx + bw / 2, 0.0), (bx + bw / 2 - 0.45, -bd), (bx - bw / 2 + 0.45, -bd)]
+        cumba = prizma(cb, 0.0, cz1, "Gb_cumba", M['siva'], L)
+        ck = []
+        for kat, (zz, hh) in enumerate(((cz0 + 0.55, 1.95), (cz0 + katlar[0] + 0.5, 1.8))):
+            # on yuz pencere
+            ck.append(_gb_pencere(bx, zz, 1.05, hh, L, M, y_duvar=-bd, derinlik=0.1, tas=False))
+            # yan (kesik) yuzler: dar pencereler (yaklasik: yan yuzun ortasinda, yuze dik kesici)
+            for sgn in (-1, 1):
+                ox = bx + sgn * (bw / 2 - 0.225)
+                kes = _gb_kutu(ox - 0.12, ox + 0.12, -bd * 0.5 - 0.3, -bd * 0.5 + 0.3, zz, zz + hh, M['kesici'], "Gb_kesici", [])
+                ck.append(kes)
+                _gb_kutu(ox - 0.12, ox + 0.12, -bd * 0.5 - 0.02, -bd * 0.5 + 0.02, zz, zz + hh, M['cam'], "Gb_cam", L)
+            # kat arasi kornis
+            prizma([(p[0] + (0.06 if p[0] > bx else -0.06), p[1] - (0.06 if p[1] < 0 else 0)) for p in cb], zz + hh + 0.12, zz + hh + 0.3,
+                   "Gb_cumba_kornis", M['siva'], L)
+        _gb_bool(cumba, ck)
+        # cumbanin catisi (kursun kaplama, alcak egim)
+        prizma([(p[0] + (0.08 if p[0] > bx else -0.08), p[1] - (0.08 if p[1] < 0 else 0)) for p in cb], cz1, cz1 + 0.12, "Gb_cumba_cati", M['kursun'], L)
+        # birinci kat: kapinin ustunde tek pencere
+        z1k = kot + katlar[0]
+        kesiciler.append(_gb_pencere(kx, z1k + 0.5, 1.0, 1.85, L, M))
+        # ikinci kat: iki pencere (cumbanin ve kapinin aksinda)
+        z2k = kot + katlar[0] + katlar[1]
+        for ax in (kx, bx):
+            kesiciler.append(_gb_pencere(ax, z2k + 0.55, 0.95, 1.45, L, M))
+        # kat silmesi (birinci kat taban hizasi) ve sacak kornisi
+        _gb_kutu(x0, x1, -0.06, 0.02, z1k - 0.05, z1k + 0.12, M['siva'], "Gb_silme", L)
+        _gb_kutu(x0 - 0.0, x1 + 0.0, -0.28, 0.02, H - 0.2, H, M['siva'], "Gb_kornis", L)
+        for i in range(9):
+            cxk = x0 + 0.3 + i * (W - 0.6) / 8
+            _gb_kutu(cxk - 0.05, cxk + 0.05, -0.22, 0.0, H - 0.36, H - 0.2, M['siva'], "Gb_konsol", L)
+        _gb_bool(on, kesiciler)
+    # cati: sirt caddeye paralel, 38 derece, sacak tasmasi kornisin ustunde
+    xa, xb = x_bas, x_bas + ev_say * W
+    egim = math.radians(38.0)
+    yk = D * 0.5
+    zs = H + yk * math.tan(egim)
+    bm = bmesh.new()
+    v = [bm.verts.new(p) for p in ((xa, -0.32, H), (xb, -0.32, H), (xb, yk, zs), (xa, yk, zs), (xa, D + 0.3, H), (xb, D + 0.3, H))]
+    bm.faces.new((v[0], v[1], v[2], v[3]))
+    bm.faces.new((v[3], v[2], v[5], v[4]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    cati = _nesne(bm, "Gb_cati", M['arduvaz'], L, duz=True)
+    # yan (kalkan) duvarlar: cati ucgeni tugla; cati yuzeyi ucgenin onunde biter (bargeboard yerine tas kapak)
+    for xg, sg in ((xa, 1.0), (xb, -1.0)):
+        bmg = bmesh.new()
+        t0 = 0.0 if sg > 0 else -0.34
+        t1 = 0.34 if sg > 0 else 0.0
+        for dx in (t0, t1):
+            pass
+        g = [bmg.verts.new(p) for p in ((xg + t0, 0.0, H), (xg + t0, D, H), (xg + t0, yk, zs - 0.02),
+                                         (xg + t1, 0.0, H), (xg + t1, D, H), (xg + t1, yk, zs - 0.02))]
+        bmg.faces.new((g[0], g[1], g[2]))
+        bmg.faces.new((g[3], g[5], g[4]))
+        bmg.faces.new((g[0], g[3], g[4], g[1]))
+        bmg.faces.new((g[1], g[4], g[5], g[2]))
+        bmg.faces.new((g[2], g[5], g[3], g[0]))
+        bmesh.ops.recalc_face_normals(bmg, faces=bmg.faces[:])
+        _nesne(bmg, "Gb_kalkan", M['tugla'], L, duz=True)
+    try:
+        md = cati.modifiers.new("Kalinlik", 'SOLIDIFY')
+        md.thickness = 0.06
+    except Exception:
+        pass
+    # mahya kapak sirasi
+    _gb_kutu(xa, xb, yk - 0.09, yk + 0.09, zs - 0.03, zs + 0.07, M['mahya'], "Gb_mahya", L)
+    # sacak olugu (yarim daire yerine dikdortgen kesit, koyu) ve inis borulari (evler arasinda)
+    _gb_kutu(xa, xb, -0.42, -0.3, H - 0.02, H + 0.1, M['oluk'], "Gb_oluk", L)
+    for e in range(ev_say + 1):
+        px = xa + e * W
+        if e in (0, ev_say):
+            px += 0.12 if e == 0 else -0.12
+        silindir_z(px, -0.36, 0.0, H, 0.045, M['oluk'], "Gb_inis", L, segs=10, pah=0.0)
+    # baca yiginlari: ortak duvarlarda ve uclarda, sirtin biraz onunde; toprak kulahlar
+    for e in range(ev_say + 1):
+        px = xa + e * W
+        bw2 = 1.3 if 0 < e < ev_say else 0.8
+        ox = px if 0 < e < ev_say else (px + 0.4 if e == 0 else px - 0.4)
+        _gb_kutu(ox - bw2 / 2, ox + bw2 / 2, yk - 0.9, yk + 0.25, H, zs + 1.1, M['tugla'], "Gb_baca", L)
+        _gb_kutu(ox - bw2 / 2 - 0.05, ox + bw2 / 2 + 0.05, yk - 0.95, yk + 0.3, zs + 1.1, zs + 1.25, M['siva'], "Gb_baca_kapak", L)
+        n = 4 if 0 < e < ev_say else 2
+        for i in range(n):
+            kx = ox - bw2 / 2 + (i + 0.5) * bw2 / n
+            silindir_z(kx, yk - 0.35, zs + 1.25, zs + 1.6, 0.11, M['kulah'], "Gb_kulah", L, segs=12, r_ust=0.09, pah=0.0)
+    return H
+
+
+def bina_ornegi(cam, np):
+    """C3 ilk ornek: Victoria sira evi, menu sahnelerinin yontemiyle (garaj toon_birlestir) -> YeniSehirOnizleme/bina_sira_ev.png."""
+    import random
+    rs = random.Random(7)
+    L = []
+    M = {
+        'tugla': _gb_tugla_mat("Gb_tugla", ('#B8986A', '#A88A5E', '#C4A77A'), '#D8CFBF'),   # sari Londra stok tuglasi
+        'siva': duz_mat("Gb_siva", '#E9E4D8', 0.8),          # krem-beyaz sivali tas taklidi
+        'tas': duz_mat("Gb_tas", '#D6CFC0', 0.85, gurultu=0.2),  # Portland / Bath tasi
+        'dograma': duz_mat("Gb_dograma", '#F2F0EA', 0.5),     # beyaz boyali ahsap dograma
+        'cam': duz_mat("Gb_cam", '#2B3440', 0.15),            # koyu cam (ic karanlik)
+        'arduvaz': _gb_tugla_mat("Gb_arduvaz", ('#4A4F58', '#555A63', '#3F444C'), '#2E3238', en=0.3, boy=0.12),
+        'mahya': duz_mat("Gb_mahya", '#6B4A3A', 0.8),
+        'kursun': duz_mat("Gb_kursun", '#7C8286', 0.6),
+        'oluk': duz_mat("Gb_oluk", '#24272B', 0.5),
+        'kulah': duz_mat("Gb_kulah", '#A86A48', 0.8),
+        'kapi_lacivert': duz_mat("Gb_kapi_lacivert", '#1F2A44', 0.4),
+        'kapi_yesil': duz_mat("Gb_kapi_yesil", '#1F3A2E', 0.4),
+        'kapi_siyah': duz_mat("Gb_kapi_siyah", '#1B1C1E', 0.4),
+        'kapi_bordo': duz_mat("Gb_kapi_bordo", '#4A1C22', 0.4),
+        'kesici': duz_mat("Gb_kesici", '#FF00FF', 0.5),
+        'zemin': duz_mat("Gb_zemin", '#BDB6A8', 0.9),
+    }
+    gb_sira_ev(L, M, 0.0, 3, rs)
+    # notr zemin (yalniz render icin; binanin parcasi degil)
+    _gb_kutu(-20, 40, -25, 25, -0.05, 0.0, M['zemin'], "Gb_render_zemin", L)
+    # kamera: kaldirimin karsisindan, goz hizasinin biraz ustunden, 3/4 aci
+    tx, ty, tz = 8.1, 2.0, 5.2
+    hedef = Vector((tx, ty, tz))
+    cam.data.type = 'PERSP'
+    cam.data.sensor_width = 36.0
+    cam.data.lens = 30.0
+    cam.data.clip_start = 0.1
+    cam.data.clip_end = 300.0
+    cam.location = (-6.5, -19.0, 4.2)
+    cam.rotation_euler = (hedef - Vector(cam.location)).to_track_quat('-Z', 'Y').to_euler()
+    for o in SC.objects:
+        if o.type == 'LIGHT' and o.data.type == 'SUN':
+            e = math.radians(34.0)
+            o.data.energy = 4.6
+            o.data.color = (1.0, 0.90, 0.78)
+            o.data.angle = math.radians(0.6)
+            o.rotation_euler = Vector((math.cos(e) * 0.75, math.cos(e) * 0.66, -math.sin(e))).normalized().to_track_quat('-Z', 'Y').to_euler()
+    try:
+        bg = SC.world.node_tree.nodes.get("Background")
+        bg.inputs[0].default_value = (0.62, 0.70, 0.92, 1.0)
+        bg.inputs[1].default_value = 0.16
+    except Exception:
+        pass
+    _garaj_toon_ciz(np, "bina_sira_ev", 1920, 1080)
+
+
+def _garaj_toon_ciz(np, ad, W, H):
+    """Menu sahnelerinin yontemi: tek Cycles cizimi (toon_gecis pass), garajin toon_birlestir'i (AYAR_TOON), gok gecisi."""
+    gns = None
+    try:
+        gns = _dg_garaj_ns()
+    except Exception:
+        log("UYARI garaj kutuphanesi:\n" + traceback.format_exc())
+    GA = gns['AYAR'] if gns else dict(AYAR, pozlama=0.0, toon_pass_doygunluk=1.0)
+    tg = _tg()
+    ay = tg['tg_ayar'](GA)
+    g = tg['tg_ciz'](SC, lambda yy: _ciz(yy, W, H, 128), os.path.join(OUT_DIR, "gecis_%s.exr" % ad), 0.35, ay, log)
+    poz = float(GA['pozlama']) + float(GA.get('toon_isik_poz', 0.0))
+    doy = float(ay('toon_pass_doygunluk')) / max(1e-3, float(GA.get('toon_doygunluk', 1.0)))
+    renk, isik, bilgi = tg['tg_renk_isik'](g, ay, poz, W, doy, float(GA.get('toon_ao_tavan', 0.0)), log)
+    renk, isik = np.flipud(renk).copy(), np.flipud(isik).copy()
+    if gns:
+        cik = gns['toon_birlestir'](renk, isik, W, np, None, gns['_toon_esik_bul'](isik, np))
+    else:
+        h, w = isik.shape[0], isik.shape[1]
+        ref = float(np.median(lum(isik[h // 3:2 * h // 3, w // 3:2 * w // 3, :3])))
+        cik = np.concatenate([kademe(renk, isik, ref, np, 1), np.ones_like(renk[..., :1])], axis=2)
+    al = np.clip(renk[..., 3:4], 0, 1)
+    t = np.linspace(0.0, 1.0, cik.shape[0], dtype=np.float32)[:, None, None]
+    gok = np.array((0.55, 0.70, 0.90), np.float32) * (1 - t) + np.array((0.86, 0.89, 0.92), np.float32) * t
+    rgb = cik[..., :3] * al + gok * (1 - al)
+    out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
+    os.makedirs(DOGA_CIKTI, exist_ok=True)
+    yaz_png(out, os.path.join(DOGA_CIKTI, ad + ".png"), np)
+    log("yazildi:", os.path.join(DOGA_CIKTI, ad + ".png"))
+
+
+
 AGAC_KITI = (('yaprak', 3), ('mese', 2), ('kozalak', 3), ('hus', 2), ('kavak', 2), ('sogut', 1))
 
 
@@ -3664,6 +3991,8 @@ def ana():
                 DOGA_A0 = "a0" in _ik
                 global DOGA_AGAC_KITI
                 DOGA_AGAC_KITI = "agaclar" in _ik
+                global BINA_ORNEK
+                BINA_ORNEK = "bina" in _ik
             except Exception:
                 pass
             try:
@@ -3671,6 +4000,11 @@ def ana():
             except Exception:
                 pass
             kip = "doga"
+        if kip == "doga" and BINA_ORNEK:
+            bina_ornegi(cam, np)
+            log("ok bina ornegi %.0f sn" % (time.time() - t0))
+            __import__("sys").stdout.flush()
+            os._exit(0)
         if kip == "doga" and DOGA_AGAC_KITI:
             agac_kiti()
             log("ok agac kiti %.0f sn" % (time.time() - t0))
