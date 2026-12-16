@@ -355,10 +355,13 @@ namespace KuryeTycoon
             // u313 (Erman): toon'da kart ekranın tepesine (tarih / saatin üstüne) değil, bildirim listesinin ilk kartının yerine
             // iner (diğer bildirimlerin üstüne gelir): buzlu camla belirir, sonra yerinde söner ve listedeki kart olarak kalır.
             float ust = m.toon ? kart.yMin : Y * 0.035f;
-            RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
+            // u315: toon'da alttaki kartın (render'daki buzlu cam) kenarı inen kartın kenarından az taşıp görünüyordu: kart her
+            // yanda biraz büyük (enin %1,5'i, boyun %5'i) ve camı biraz daha dolu (RozetToon.uss)
+            if (m.toon) RkKutuyaKoy(b, new Rect(kart.xMin - kart.width * 0.015f, ust - kart.height * 0.05f, kart.width * 1.03f, kart.height * 1.10f));
+            else RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
             float kose = kart.height * 0.24f;
             RkYuvarlak(b, kose);
-            b.style.paddingLeft = kart.width * 0.215f;
+            b.style.paddingLeft = kart.width * (m.toon ? 0.230f : 0.215f);   // u315: toon kart solda %1,5 büyük
             b.style.paddingRight = kart.width * 0.045f;
             // simge: kartın solunda yuvarlak köşeli beyaz kare (kilit ekranındaki kartların simgesi gibi)
             var kutu = U.Gecirgen(b, "rk-masa-bildirim-simge");
@@ -366,8 +369,8 @@ namespace KuryeTycoon
             // oturur, alttaki kartın simgesi kenarından görünmez (Erman: "alttaki hâlâ orada, simgesi duruyor")
             float sb = kart.width * 0.13f * (m.toon ? 1.10f : 1f);
             kutu.style.position = Position.Absolute;
-            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f : 0f);
-            kutu.style.top = (kart.height - sb) * 0.5f;
+            kutu.style.left = kart.width * 0.035f - (m.toon ? kart.width * 0.13f * 0.05f - kart.width * 0.015f : 0f);
+            kutu.style.top = (kart.height - sb) * 0.5f + (m.toon ? kart.height * 0.05f : 0f);
             kutu.style.width = sb;
             kutu.style.height = sb;
             RkYuvarlak(kutu, sb * 0.26f);
