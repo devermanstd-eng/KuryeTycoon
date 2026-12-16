@@ -10,6 +10,10 @@
 >   Sahne Atölyesi'nin zemininden gelir.
 >   Market / dükkân adlarının tabela tasarımları kötü (22:43): tabelalar, yazı biçimi ve yerleşimiyle menü sahnelerindeki tabela
 >   kalitesinde yeniden yapılacak (C3).
+>   Gerçeklik en üst düzeyde (22:43): hiçbir bina gerçek dışı görünmeyecek; ölçüler, oranlar ve yapı mantığı gerçek binalarla
+>   uyumlu olacak (kat yüksekliği, pencere / kapı ölçüleri, çatıların ve bacaların duvarlara oturması, merdiven ve giriş kotları,
+>   saçak, yağmur oluğu, iniş borusu gibi gerçek ayrıntılar). Mantık hatası ve kusur kalmayacak; her parça ve birleştirme kuralı
+>   bu ölçütle denetlenir (C1).
 > - **C1 Denetim:** mevcut parça kütüphanesinin (Tools/Blender/pastel_parcalar.py → Resources/Atolye/*.json) ve AtolyeKurucu'nun
 >   bütün parça / zemin / birleştirme kurallarının önizlemesi; görsel kusurlar ve mantık hataları listesi (bu dosyaya).
 > - **C2 Zemin:** Sahne Atölyesi zemin türleri (çim, toprak / tarla, patika, kaldırım + bordür, yol + şerit + yaya geçidi, meydan,
