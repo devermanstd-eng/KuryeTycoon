@@ -352,7 +352,9 @@ namespace KuryeTycoon
             if (!RkEkranIci(telefon, RkEkranBul(tablo, "tel_kart0"), gen, yuk, G, Y, out kart))   // dil:yok
                 kart = new Rect(G * 0.04f, Y * 0.42f, G * 0.92f, Y * 0.115f);
             var b = U.Gecirgen(kilit.ic, "rk-kilit-kart", "rk-masa-bildirim");
-            float ust = Y * 0.035f;
+            // u313 (Erman): toon'da kart ekranın tepesine (tarih / saatin üstüne) değil, bildirim listesinin ilk kartının yerine
+            // iner (diğer bildirimlerin üstüne gelir): buzlu camla belirir, sonra yerinde söner ve listedeki kart olarak kalır.
+            float ust = m.toon ? kart.yMin : Y * 0.035f;
             RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
             float kose = kart.height * 0.24f;
             RkYuvarlak(b, kose);
@@ -380,7 +382,7 @@ namespace KuryeTycoon
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
             m.bildirimZaman = U.Yazi(satir, "", "rk-kilit-zaman");
             m.bildirimMetin = U.Yazi(b, "", "rk-kilit-govde");
-            m.bildirimGizli = -(ust + kart.height + 12f);
+            m.bildirimGizli = m.toon ? -kart.height * 0.45f : -(ust + kart.height + 12f);
             b.style.translate = new Translate(0f, m.bildirimGizli);
             b.style.display = DisplayStyle.None;
             m.bildirim = b;
@@ -401,6 +403,7 @@ namespace KuryeTycoon
             U.Metin(m.bildirimMetin, metin);
             RkSimgeBoya(m.bildirimKutu, m.bildirimSimge, simge);
             m.bekUyg = uyg; m.bekMetin = metin; m.bekTur = simge; m.bekVar = true;
+            if (m.toon) RkBildirimListeye(m);   // u313: liste hemen kayar, yeni bildirim ilk kartta (inen kartın altında) belirir
             m.bildirim.style.display = DisplayStyle.Flex;
             m.bildirimBas = simdi;
         }
@@ -556,8 +559,19 @@ namespace KuryeTycoon
                 {
                     // 0,28 sn'de iner (yumuşak duruş), sonda 0,3 sn'de yukarı çekilir
                     float u = bt < 0.28f ? 1f - Mathf.Pow(1f - bt / 0.28f, 3f) : bt > RkBildirimSure - 0.3f ? 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 0.3f)) / 0.3f) : 1f;
-                    m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - u));
-                    m.bildirim.style.opacity = Mathf.Lerp(0.2f, 1f, u);   // u253: toon'da da yumuşak (kademe atlıyordu)
+                    if (m.toon)
+                    {
+                        // u313: iner (0,28 sn), bekler, sonra yerinde yavaşça söner (1,2 sn): altındaki liste kartı "normale döner"
+                        float gir = bt < 0.28f ? 1f - Mathf.Pow(1f - bt / 0.28f, 3f) : 1f;
+                        float son = 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 1.2f)) / 1.2f);
+                        m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - gir));
+                        m.bildirim.style.opacity = Mathf.Min(Mathf.Lerp(0.2f, 1f, gir), son);
+                    }
+                    else
+                    {
+                        m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - u));
+                        m.bildirim.style.opacity = Mathf.Lerp(0.2f, 1f, u);   // u253: toon'da da yumuşak (kademe atlıyordu)
+                    }
                 }
             }
 
