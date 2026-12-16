@@ -370,6 +370,8 @@ namespace KuryeTycoon
                 // u290: halkanın iç tepesi (anahtarlik.png 300x120'de 22, 60; 9-slice 0.34 ve 40 px boyla elemanda 7.5 px, 20 px)
                 // kancaya gelsin (KayitlarToon.uss > .kys-asili transform-origin ile aynı nokta)
                 geri.AddToClassList("kys-asili");
+                // u304: askıdaki etikette ok yok (Erman: "ana menüdeki oka gerek yok"); çeviriden gelen metnin başındaki ok atılır
+                if (geri is Button gb) gb.text = gb.text.TrimStart('←', ' ', '\u2190').Trim();
                 geri.style.translate = new Translate(-7.5f, -20f);
                 // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
                 geri.BringToFront();
