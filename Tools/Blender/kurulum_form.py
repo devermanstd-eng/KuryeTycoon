@@ -1,0 +1,891 @@
+# -*- coding: utf-8 -*-
+"""Kurye Tycoon - Toon Kurulum ekraninin form panolari (u267): masada duran bir basvuru formu panosu, sahneler gibi GERCEK 3B
+model + toon (kurulum_sahne.py ile ayni yol: Cycles, orijinal malzemeler, toon_gecis.py'nin render pass'leri, sert isik
+kademeleri, lavanta-lacivert golgeler).
+
+Unity: Kurye Tycoon > Blender > "Kurulum form panolarini uret (toon)" (Editor/BlenderCalistir.cs). Blender arka planda (-b).
+Ciktilar (Resources/UI/KurulumToon/):
+  form_pano.png    1024 x 1024, saydam zeminli, 9 dilimli (KurulumToon.uss: -unity-slice-left 90, top 250, right 164,
+                   bottom 124). Sert mazonit pano (pahli kenar, ince lif benegi, hafif cila), ustunde iki kagit (alttaki hafif
+                   kaymis), ustteki kagitta basili form (mavi cerceve ve cizgiler, kirmizi kenar cizgisi, imza / tarih satirlari,
+                   sag ustte murekkebi yer yer kopmus resmi damga), sag alt kosesi kivrilmis (gercek geometri: kose katlanip
+                   kagidin ustune yatar, altindan pano gorunur, kendi golgesini duser). Duz golge (numpy) sag alta.
+  form_klips.png   320 x 200, saydam. Panonun metal kiskaci: kavisli dudakli plaka, mentese borusu, tel kol, percinler,
+                   ortada kabartma. UiKurulumKagit.cs panelin ust ortasina takar.
+Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
+kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
+Ayar: ~/FoxCourier/hud_icons_final/kurulum_form/cfg.json (AYAR anahtarlari). Ara dosyalar ayni klasorde.
+"""
+import os, math, json, time, traceback
+
+import bpy
+import bmesh
+from mathutils import Vector
+
+_kok = os.environ.get("KURYE_TYCOON_KOK", "")
+OUT_DIR = os.path.join(os.path.expanduser("~"), "FoxCourier", "hud_icons_final", "kurulum_form")
+CIKTI = os.path.join(_kok, "Resources", "UI", "KurulumToon") if _kok else OUT_DIR
+
+AYAR = dict(
+    ust_ornek=2,             # cizim cozunurlugu carpani (kenarlar yumusak olsun; sonra kucultulur)
+    ornek=96,                # Cycles ornek sayisi
+    gunes=4.0,               # gunes (W/m2), sol ustten
+    gunes_yukseklik=48.0,    # derece
+    gok=0.20,                # dunya isigi
+    olcek=0.36,              # 1024 piksel kac metre (pano ~35 cm)
+    # toon (kurulum_sahne.py > KS_TOON_AYAR ile ayni renkler)
+    toon_golge=(0.36, 0.33, 0.44), toon_ara=(0.56, 0.53, 0.62), toon_orta=(0.80, 0.78, 0.82), toon_acik=(1.06, 1.04, 1.01),
+    toon_taban=(0.040, 0.034, 0.050),
+    toon_oran=(0.46, 0.66, 0.86),   # kademe esikleri: duz, tam aydinlik yuzeyin isiginin orani
+    toon_gecis=0.012,               # kademe sinirinin yari genisligi (esigin orani)
+    toon_doygunluk=1.20,
+    toon_ao=0.65, toon_beyaz=0.6, toon_ao_mesafe=0.006,
+    golge_renk=(0.20, 0.17, 0.30), golge_alfa=0.36,
+    png_sikistirma=90,
+)
+
+TABAN = 1024.0
+PANO = (18.0, 18.0, 996.0, 990.0)
+PANO_R = 26.0
+KAGIT = (60.0, 120.0, 964.0, 950.0)
+KOSE = 66.0
+DAMGA = (884.0, 192.0)
+KLIPS_W, KLIPS_H = 320.0, 200.0
+KLIPS_X = 2.0                       # kiskac dunyada panodan uzakta cizilir (ayri kamera)
+
+_MADE = dict(materials=[], images=[], lights=[], cameras=[], meshes=[])
+SC = None
+PANO_NESNE, KLIPS_NESNE = [], []
+
+
+def log(*a):
+    print("[kurulum_form]", *a, flush=True)
+
+
+def hx(h):
+    h = h.lstrip('#')
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16) / 255.0
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return tuple(out)
+
+
+def ayar_oku():
+    yol = os.path.join(OUT_DIR, "cfg.json")
+    if os.path.exists(yol):
+        try:
+            with open(yol, "r", encoding="utf-8") as fh:
+                AYAR.update(json.load(fh))
+            log("cfg:", yol)
+        except Exception as e:
+            log("cfg okunamadi:", e)
+
+
+# ------------------------------------------------------------------ koordinat
+def pw(px, py):
+    """Pano resminin 1024 tabanli pikseli -> dunya (x, y)."""
+    s = float(AYAR['olcek'])
+    return ((px / TABAN - 0.5) * s, (0.5 - py / TABAN) * s)
+
+
+def kw(px, py):
+    """Kiskac resminin 320 x 200 tabanli pikseli -> dunya (x, y)."""
+    s = float(AYAR['olcek']) / TABAN
+    return (KLIPS_X + (px - KLIPS_W / 2.0) * s, (KLIPS_H / 2.0 - py) * s)
+
+
+def mm(v):
+    return v / 1000.0
+
+
+# ------------------------------------------------------------------ malzeme dugumleri
+def _d(nt, tip, girdi=None, **oz):
+    n = nt.nodes.new(tip)
+    for k, v in oz.items():
+        try:
+            setattr(n, k, v)
+        except Exception:
+            pass
+    for k, v in (girdi or {}).items():
+        try:
+            n.inputs[k].default_value = v
+        except Exception:
+            pass
+    return n
+
+
+def _bag(nt, a, b):
+    try:
+        nt.links.new(a, b)
+    except Exception as e:
+        log("baglanamadi:", e)
+
+
+def _set(b, adlar, v):
+    for a in adlar:
+        if a in b.inputs:
+            try:
+                b.inputs[a].default_value = v
+                return
+            except Exception:
+                pass
+
+
+def _karistir(nt, fac, a, b, tur='MIX'):
+    try:
+        n = nt.nodes.new("ShaderNodeMixRGB")
+        n.blend_type = tur
+        ia, ib, out, ifac = n.inputs["Color1"], n.inputs["Color2"], n.outputs["Color"], n.inputs["Fac"]
+    except Exception:
+        n = nt.nodes.new("ShaderNodeMix")
+        n.data_type = 'RGBA'
+        n.blend_type = tur
+        ia, ib, out, ifac = n.inputs[6], n.inputs[7], n.outputs[2], n.inputs[0]
+    for g, v in ((ia, a), (ib, b)):
+        if isinstance(v, tuple):
+            g.default_value = (v[0], v[1], v[2], 1.0)
+        else:
+            _bag(nt, v, g)
+    if isinstance(fac, (int, float)):
+        ifac.default_value = fac
+    else:
+        _bag(nt, fac, ifac)
+    return out
+
+
+def _islem(nt, op, a, b=0.0):
+    n = _d(nt, "ShaderNodeMath", operation=op)
+    for i, v in enumerate((a, b)):
+        if isinstance(v, (int, float)):
+            n.inputs[i].default_value = v
+        else:
+            _bag(nt, v, n.inputs[i])
+    return n.outputs[0]
+
+
+def _aralik(nt, v, a0, a1, b0, b1):
+    r = _d(nt, "ShaderNodeMapRange", {"From Min": a0, "From Max": a1, "To Min": b0, "To Max": b1})
+    _bag(nt, v, r.inputs["Value"])
+    return r.outputs["Result"]
+
+
+def _gurultu(nt, v, olcek, detay=2.0, puruz=0.5):
+    n = _d(nt, "ShaderNodeTexNoise", {"Scale": olcek, "Detail": detay, "Roughness": puruz})
+    _bag(nt, v, n.inputs["Vector"])
+    return n.outputs["Fac"]
+
+
+def _koord(nt, olcek=(1.0, 1.0, 1.0)):
+    tc = _d(nt, "ShaderNodeTexCoord")
+    m = _d(nt, "ShaderNodeMapping")
+    m.inputs["Scale"].default_value = olcek
+    _bag(nt, tc.outputs["Object"], m.inputs["Vector"])
+    return m.outputs["Vector"]
+
+
+def _mat(ad, renk, puruz, metalik=0.0, kaplama=0.0):
+    m = bpy.data.materials.new(ad)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    _MADE['materials'].append(m)
+    nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = (renk[0], renk[1], renk[2], 1.0)
+    b.inputs["Roughness"].default_value = puruz
+    _set(b, ("Metallic",), metalik)
+    _set(b, ("Coat Weight", "Clearcoat"), kaplama)
+    _set(b, ("Coat Roughness", "Clearcoat Roughness"), 0.25)
+    m.diffuse_color = (renk[0], renk[1], renk[2], 1.0)
+    return m, nt, b
+
+
+def _kabartma(nt, b, yuk, guc, mesafe):
+    bp = _d(nt, "ShaderNodeBump", {"Strength": guc, "Distance": mesafe})
+    _bag(nt, yuk, bp.inputs["Height"])
+    _bag(nt, bp.outputs["Normal"], b.inputs["Normal"])
+
+
+def mazonit_mat():
+    """Sert mazonit (kahverengi, ince lif benegi, genis lekeler, cok hafif cila; kenarlarda asinma acik)."""
+    col = hx('#86593A')
+    m, nt, b = _mat("Fp_mazonit", col, 0.48, kaplama=0.25)
+    try:
+        v = _koord(nt)
+        ince = _gurultu(nt, v, 900.0, 3.0, 0.6)
+        genis = _gurultu(nt, v, 26.0, 3.0, 0.55)
+        lif = _gurultu(nt, _koord(nt, (1.0, 6.0, 1.0)), 260.0, 2.0, 0.5)
+        r = _karistir(nt, _aralik(nt, genis, 0.3, 0.7, 0.0, 1.0), tuple(c * 0.86 for c in col), tuple(min(1, c * 1.10) for c in col))
+        r = _karistir(nt, _aralik(nt, ince, 0.35, 0.65, 0.0, 0.55), r, tuple(c * 0.72 for c in col))
+        r = _karistir(nt, _aralik(nt, lif, 0.55, 0.70, 0.0, 0.25), r, tuple(min(1, c * 1.22) for c in col))
+        _bag(nt, r, b.inputs["Base Color"])
+        _bag(nt, _aralik(nt, ince, 0.3, 0.7, 0.40, 0.62), b.inputs["Roughness"])
+        _kabartma(nt, b, _islem(nt, 'ADD', ince, _islem(nt, 'MULTIPLY', lif, 0.5)), 0.12, mm(0.15))
+    except Exception as e:
+        log("mazonit dokusu kurulamadi (duz):", e)
+    return m
+
+
+def kagit_mat(ad, renk, murekkep=None):
+    """Kagit: lifli ton, ince kabartma; murekkep: pencere koordinatli (kameranin resmiyle birebir) basili form resmi. Arka yuz
+    (katlanan kose) basisiz, bir ton koyu."""
+    col = hx(renk)
+    m, nt, b = _mat(ad, col, 0.88)
+    _set(b, ("Specular IOR Level", "Specular"), 0.25)
+    try:
+        v = _koord(nt)
+        lif = _gurultu(nt, v, 1400.0, 2.0, 0.6)
+        leke = _gurultu(nt, v, 40.0, 3.0, 0.5)
+        r = _karistir(nt, _aralik(nt, leke, 0.3, 0.7, 0.0, 1.0), tuple(c * 0.965 for c in col), col)
+        r = _karistir(nt, _aralik(nt, lif, 0.3, 0.7, 0.0, 1.0), tuple(c * 0.94 for c in col), r)
+        geo = _d(nt, "ShaderNodeNewGeometry")
+        arka = geo.outputs["Backfacing"]
+        if murekkep is not None:
+            tc = _d(nt, "ShaderNodeTexCoord")
+            im = _d(nt, "ShaderNodeTexImage")
+            im.image = murekkep
+            im.extension = 'CLIP'
+            im.interpolation = 'Cubic'
+            _bag(nt, tc.outputs["Window"], im.inputs["Vector"])
+            # resim beyaz zemin ustune basili murekkep (alfa kullanilmaz: paketlenen resimde alfa kayboluyordu): kagitla CARPILIR.
+            # Arka yuzde (katlanan kose) yok; lif koyu yerde murekkep biraz daha siner
+            fac = _islem(nt, 'MULTIPLY', _islem(nt, 'SUBTRACT', 1.0, arka), _aralik(nt, lif, 0.3, 0.7, 0.85, 1.0))
+            r = _karistir(nt, fac, r, im.outputs["Color"], 'MULTIPLY')
+        r = _karistir(nt, _islem(nt, 'MULTIPLY', arka, 1.0), r, tuple(c * 0.90 for c in col))
+        _bag(nt, r, b.inputs["Base Color"])
+        _kabartma(nt, b, _islem(nt, 'ADD', lif, _islem(nt, 'MULTIPLY', leke, 0.3)), 0.10, mm(0.08))
+    except Exception as e:
+        log("kagit dokusu kurulamadi (duz):", ad, e)
+    return m
+
+
+def celik_mat():
+    """Kiskacin nikel kaplama celigi: acik gri, yari metal (toon'da duz kademeli boya gibi okunur, parlama kademeli), ince firca
+    izi ve lekeler."""
+    col = hx('#B4BAC6')
+    m, nt, b = _mat("Fp_celik", col, 0.30, metalik=0.55)
+    try:
+        v = _koord(nt)
+        firca = _gurultu(nt, _koord(nt, (1.0, 40.0, 1.0)), 120.0, 2.0, 0.5)
+        leke = _gurultu(nt, v, 60.0, 3.0, 0.6)
+        r = _karistir(nt, _aralik(nt, leke, 0.35, 0.7, 0.0, 0.5), col, tuple(c * 0.80 for c in col))
+        _bag(nt, r, b.inputs["Base Color"])
+        _bag(nt, _aralik(nt, firca, 0.3, 0.7, 0.22, 0.40), b.inputs["Roughness"])
+        _kabartma(nt, b, firca, 0.06, mm(0.05))
+    except Exception as e:
+        log("celik dokusu kurulamadi (duz):", e)
+    return m
+
+
+# ------------------------------------------------------------------ geometri
+def _nesne(bm, ad, mat, liste, duz=False, pah=0.0, pah_seg=3, aci=40.0):
+    me = bpy.data.meshes.new(ad)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    _MADE['meshes'].append(me)
+    try:
+        if duz:
+            me.shade_flat()
+        else:
+            me.shade_smooth()
+    except Exception:
+        for p in me.polygons:
+            p.use_smooth = not duz
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(ad, me)
+    SC.collection.objects.link(ob)
+    if pah > 0:
+        md = ob.modifiers.new("Pah", 'BEVEL')
+        md.width = pah
+        md.segments = pah_seg
+        md.limit_method = 'ANGLE'
+        md.angle_limit = math.radians(aci)
+        try:
+            ob.modifiers.new("WN", 'WEIGHTED_NORMAL').keep_sharp = True
+        except Exception:
+            pass
+    liste.append(ob)
+    return ob
+
+
+def yuvarlak_kose(x0, y0, x1, y1, r, n=10):
+    """Resim pikselinde (y asagi) yuvarlak koseli dikdortgen -> saat yonunun tersine (dunyada) nokta listesi (piksel)."""
+    pts = []
+    for cx, cy, a0 in ((x1 - r, y0 + r, -90.0), (x1 - r, y1 - r, 0.0), (x0 + r, y1 - r, 90.0), (x0 + r, y0 + r, 180.0)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90.0 * i / n)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def prizma(pts_dunya, z0, z1, ad, mat, liste, pah=0.0, pah_seg=3):
+    """Duzlem cokgeni (dunya x, y; saat yonunun tersi) z0-z1 arasi dik prizma."""
+    bm = bmesh.new()
+    alt = [bm.verts.new((x, y, z0)) for x, y in pts_dunya]
+    ust = [bm.verts.new((x, y, z1)) for x, y in pts_dunya]
+    n = len(pts_dunya)
+    bm.faces.new(ust)
+    bm.faces.new(list(reversed(alt)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((alt[i], alt[j], ust[j], ust[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _nesne(bm, ad, mat, liste, duz=True, pah=pah, pah_seg=pah_seg)
+
+
+def _ccw(pts):
+    a = 0.0
+    for i in range(len(pts)):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % len(pts)]
+        a += x0 * y1 - x1 * y0
+    return pts if a > 0 else list(reversed(pts))
+
+
+def kagit_yaprak(x0, y0, x1, y1, z, mat, ad, kose=0.0, aci=170.0, don=0.0, kayma=(0.0, 0.0)):
+    """Tek yuzlu kagit (piksel dikdortgeni). kose > 0: sag alt kose katlanir (kat cizgisi u + v = kose; u sag kenardan, v alt
+    kenardan uzaklik), katlanan ucgen kat cizgisi etrafinda 'aci' derece doner (180 = kagidin ustune tam yatar)."""
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    ca, sa = math.cos(math.radians(don)), math.sin(math.radians(don))
+
+    def p(px, py):
+        dx, dy = px - cx, py - cy
+        rx, ry = cx + dx * ca - dy * sa + kayma[0], cy + dx * sa + dy * ca + kayma[1]
+        return pw(rx, ry)
+    bm = bmesh.new()
+    if kose > 0:
+        ana = [(x0, y0), (x1, y0), (x1, y1 - kose), (x1 - kose, y1), (x0, y1)]
+    else:
+        ana = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    ana_d = _ccw([p(a, b) for a, b in ana])
+    # duz parca: ince izgaraya bolunur (golge ve kabartma duzgun; cok kenarli tek yuz yerine)
+    f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in ana_d])
+    bmesh.ops.triangulate(bm, faces=[f])
+    if kose > 0:
+        a = Vector(p(x1, y1 - kose) + (z,))
+        b = Vector(p(x1 - kose, y1) + (z,))
+        c = Vector(p(x1, y1) + (z,))
+        orta = (a + b) * 0.5
+        n = (c - orta)
+        n.z = 0.0
+        d = n.length
+        n.normalize()
+        t = math.radians(aci)
+        # kivrim: kat cizgisinden uca dogru birkac sira (hafif kavis: ucta biraz daha kalkik)
+        sira = 6
+        satirlar = []
+        for i in range(sira + 1):
+            s = i / float(sira)
+            tt = t - math.radians(8.0) * s * s
+            yer = []
+            for u in (0.0, 1.0):
+                # ucgenin bu siradaki kenar noktalari: kat cizgisinden c'ye dogru daralir
+                taban = a.lerp(c, s) if u == 0.0 else b.lerp(c, s)
+                dd = (taban - orta).dot(n)
+                kat = taban - n * dd
+                yer.append(kat + n * (dd * math.cos(tt)) + Vector((0.0, 0.0, dd * math.sin(tt))))
+            satirlar.append(yer)
+        vs = [[bm.verts.new(tuple(q)) for q in sat] for sat in satirlar]
+        for i in range(sira):
+            a0, b0 = vs[i]
+            a1, b1 = vs[i + 1]
+            if i == sira - 1:
+                bm.faces.new((a0, b0, a1))
+            else:
+                bm.faces.new((a0, b0, b1, a1))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    # butun yuzler yukari baksin (arka yuz = katlanan kosenin altta kalan yuzu)
+    for fc in bm.faces:
+        fc.normal_update()
+    bm.normal_update()
+    ob = _nesne(bm, ad, mat, PANO_NESNE, duz=True)
+    # duz parcanin normali +z olmali; tersse cevir
+    me = ob.data
+    if len(me.polygons) and me.polygons[0].normal.z < 0:
+        bm2 = bmesh.new()
+        bm2.from_mesh(me)
+        bmesh.ops.reverse_faces(bm2, faces=bm2.faces[:])
+        bm2.to_mesh(me)
+        bm2.free()
+    return ob
+
+
+def boru_yol(pts, r, mat, ad, liste, segs=14):
+    """Yol boyunca boru (paralel tasinan kesit)."""
+    P = [Vector(q) for q in pts]
+    n = len(P)
+    T = []
+    for i in range(n):
+        a = P[i - 1] if i > 0 else P[i]
+        b = P[i + 1] if i < n - 1 else P[i]
+        T.append((b - a).normalized())
+    ref = Vector((0, 0, 1)) if abs(T[0].z) < 0.9 else Vector((1, 0, 0))
+    nr = T[0].cross(ref).normalized()
+    bm = bmesh.new()
+    hal = []
+    for i in range(n):
+        t = T[i]
+        nr = (nr - t * nr.dot(t)).normalized()
+        bn = t.cross(nr).normalized()
+        hal.append([bm.verts.new(tuple(P[i] + nr * (r * math.cos(2 * math.pi * k / segs)) + bn * (r * math.sin(2 * math.pi * k / segs))))
+                    for k in range(segs)])
+    for i in range(n - 1):
+        for k in range(segs):
+            k2 = (k + 1) % segs
+            bm.faces.new((hal[i][k], hal[i][k2], hal[i + 1][k2], hal[i + 1][k]))
+    bm.faces.new(list(reversed(hal[0])))
+    bm.faces.new(hal[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _nesne(bm, ad, mat, liste)
+
+
+def kubbe(x, y, z, rx, ry, rz, mat, ad, liste):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
+    for v in bm.verts:
+        v.co = Vector((x + v.co.x * rx, y + v.co.y * ry, z + v.co.z * rz))
+    return _nesne(bm, ad, mat, liste)
+
+
+def silindir_x(x0, x1, y, z, r, mat, ad, liste, segs=28):
+    bm = bmesh.new()
+    a = [bm.verts.new((x0, y + r * math.cos(2 * math.pi * k / segs), z + r * math.sin(2 * math.pi * k / segs))) for k in range(segs)]
+    b = [bm.verts.new((x1, y + r * math.cos(2 * math.pi * k / segs), z + r * math.sin(2 * math.pi * k / segs))) for k in range(segs)]
+    for k in range(segs):
+        k2 = (k + 1) % segs
+        bm.faces.new((a[k], a[k2], b[k2], b[k]))
+    bm.faces.new(list(reversed(a)))
+    bm.faces.new(b)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return _nesne(bm, ad, mat, liste, pah=mm(0.5), pah_seg=2)
+
+
+# ------------------------------------------------------------------ basili form (murekkep resmi; numpy)
+def murekkep_dizisi(W, H, np):
+    """(H, W, 4) duz alfa, satirlar USTTEN asagi; 1024 tabanli yerlesim W'ye olceklenir."""
+    k = W / TABAN
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    yy = (yy + 0.5) / k
+    xx = (xx + 0.5) / k
+    rng = np.random.default_rng(7)
+    out = np.zeros((H, W, 4), dtype=np.float32)
+    mavi = np.array(hx('#4A5FA6'), dtype=np.float32)
+    acik_mavi = np.array(hx('#8C9BCB'), dtype=np.float32)
+    kirmizi = np.array(hx('#C2453B'), dtype=np.float32)
+    gri = np.array(hx('#5B5A66'), dtype=np.float32)
+    # Blender resmi dogrusal renk ister (resim sRGB isaretli, renk degerleri goruntu degeri): hx dogrusal verdi -> sRGB'ye
+    def srgb(c):
+        c = np.clip(c, 0, 1)
+        return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+    mavi, acik_mavi, kirmizi, gri = srgb(mavi), srgb(acik_mavi), srgb(kirmizi), srgb(gri)
+
+    def koy(maske, renk, alfa=1.0):
+        a = np.clip(maske, 0, 1) * alfa
+        eski = out[..., 3]
+        yeni = a + eski * (1 - a)
+        out[..., :3] = (out[..., :3] * (eski * (1 - a))[..., None] + renk * a[..., None]) / np.maximum(yeni, 1e-6)[..., None]
+        out[..., 3] = yeni
+
+    def cizgi_y(y, x0, x1, kal, renk, alfa=1.0):
+        m = np.clip(kal / 2.0 + 0.5 / k - np.abs(yy - y), 0, 1) * k
+        m = np.clip(m, 0, 1) * (xx >= x0) * (xx <= x1)
+        koy(m, renk, alfa)
+
+    def cizgi_x(x, y0, y1, kal, renk, alfa=1.0):
+        m = np.clip((kal / 2.0 + 0.5 / k - np.abs(xx - x)) * k, 0, 1) * (yy >= y0) * (yy <= y1)
+        koy(m, renk, alfa)
+
+    def kutu(x0, y0, x1, y1, renk, alfa=1.0):
+        koy(((xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)).astype(np.float32), renk, alfa)
+
+    x0, y0, x1, y1 = KAGIT
+    # cerceve (ikili cizgi)
+    cx0, cy0, cx1, cy1 = x0 + 22, y0 + 18, x1 - 22, y1 - 20
+    for (a, kal) in ((0.0, 2.4), (6.0, 1.0)):
+        cizgi_y(cy0 + a, cx0 + a, cx1 - a, kal, mavi)
+        cizgi_y(cy1 - a, cx0 + a, cx1 - a - (KOSE + 10 if a == 0 else KOSE + 4), kal, mavi)
+        cizgi_x(cx0 + a, cy0 + a, cy1 - a, kal, mavi)
+        cizgi_x(cx1 - a, cy0 + a, cy1 - a - (KOSE + 10 if a == 0 else KOSE + 4), kal, mavi)
+    # ust bant (basligin oldugu yer): hafif mavi zemin ve alt cizgisi (ust dilimde: < 250)
+    kutu(cx0 + 8, cy0 + 8, cx1 - 8, cy0 + 22, acik_mavi, 0.22)
+    cizgi_y(cy0 + 22, cx0 + 8, cx1 - 8, 1.2, mavi, 0.85)
+    # sol kenarda kirmizi kenar cizgisi (sol dilimde: < 90)
+    cizgi_x(x0 + 18, cy0 + 30, cy1 - 14, 1.6, kirmizi, 0.75)
+    # sol ust: form numarasi (sahte yazi: kisa bloklar)
+    def sahte_yazi(x, y, en, boy, renk, alfa=0.9, tohum=0):
+        r = np.random.default_rng(tohum)
+        xc = x
+        while xc < x + en:
+            w = float(r.uniform(3.0, 9.0)) * boy / 8.0
+            kutu(xc, y, min(x + en, xc + w), y + boy, renk, alfa)
+            xc += w + boy * 0.35 + (boy * 0.6 if r.random() < 0.18 else 0.0)
+    sahte_yazi(cx0 + 16, cy0 - 13, 70, 6, gri, 0.8, 1)
+    # alt dilim (> 900): imza ve tarih satirlari, etiketleri
+    cizgi_y(y1 - 46, cx0 + 24, cx0 + 230, 1.2, mavi, 0.8)
+    sahte_yazi(cx0 + 24, y1 - 40, 34, 5, mavi, 0.75, 2)
+    cizgi_y(y1 - 46, cx1 - 330, cx1 - 150, 1.2, mavi, 0.8)
+    sahte_yazi(cx1 - 330, y1 - 40, 30, 5, mavi, 0.75, 3)
+    # resmi damga (sag ust kose): halkalar, ortada yildiz, halkada sahte yazi; murekkep yer yer kopuk, hafif egik
+    dx, dy = DAMGA
+    ac = math.radians(-14.0)
+    rx = (xx - dx) * math.cos(ac) - (yy - dy) * math.sin(ac)
+    ry = (xx - dx) * math.sin(ac) + (yy - dy) * math.cos(ac)
+    rr = np.hypot(rx, ry)
+    ang = np.arctan2(ry, rx)
+
+    def halka(r0, kal):
+        return np.clip((kal / 2.0 - np.abs(rr - r0)) * k + 0.5, 0, 1)
+    dm = np.maximum(halka(48.0, 4.2), halka(38.5, 1.8))
+    # halkadaki yazi: kisa yaylar
+    seg = (np.mod(ang * 9.0 / math.pi + 0.3 * np.sin(ang * 23.0), 1.0) < 0.62)
+    dm = np.maximum(dm, np.clip((3.0 - np.abs(rr - 43.2)) * k, 0, 1) * seg * ((ang < 2.6) | (ang > 2.95)))
+    kol = 0.5 + 0.5 * np.cos(5.0 * (ang + math.pi / 2))
+    dm = np.maximum(dm, np.clip((9.0 + 13.0 * kol - rr) * k, 0, 1))
+    # murekkep kopuklugu: kucuk olcekli gurultu (cizim cozunurlugunde)
+    g = rng.normal(0, 1, (H // 4 + 2, W // 4 + 2)).astype(np.float32)
+    g = np.repeat(np.repeat(g, 4, 0), 4, 1)[:H, :W]
+    g2 = rng.normal(0, 1, (H, W)).astype(np.float32)
+    kopuk = np.clip((0.6 * g + 0.4 * g2 + 0.9) * 1.5, 0, 1)
+    agirlik = np.clip(0.75 + 0.25 * np.cos(ang - 0.8), 0, 1)       # damga bir yana daha bastirilmis
+    koy(dm * kopuk, kirmizi, 0.82 * 1.0)
+    out[..., 3] *= np.where(dm > 0, agirlik, 1.0)
+    return out
+
+
+# ------------------------------------------------------------------ sahne
+def kur_sahne():
+    global SC
+    SC = bpy.data.scenes.new("KurulumForm_tmp")
+    win = bpy.context.window
+    if win:
+        win.scene = SC
+    w = bpy.data.worlds.new("KurulumForm_World")
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    SC.world = w
+    bg = w.node_tree.nodes.get("Background")
+    if bg:
+        bg.inputs[0].default_value = (0.80, 0.84, 1.0, 1.0)
+        bg.inputs[1].default_value = float(AYAR['gok'])
+    r = SC.render
+    r.engine = 'CYCLES'
+    r.film_transparent = True
+    r.resolution_percentage = 100
+    r.image_settings.file_format = 'PNG'
+    r.image_settings.color_mode = 'RGBA'
+    try:
+        SC.view_settings.view_transform = 'Standard'
+        SC.view_settings.look = 'None'
+    except Exception:
+        pass
+    SC.view_settings.exposure = 0.0
+    for ad, deger in (("use_denoising", True), ("use_adaptive_sampling", True), ("adaptive_threshold", 0.02),
+                      ("max_bounces", 6), ("diffuse_bounces", 3), ("glossy_bounces", 3), ("caustics_reflective", False),
+                      ("caustics_refractive", False), ("sample_clamp_indirect", 6.0)):
+        try:
+            setattr(SC.cycles, ad, deger)
+        except Exception:
+            pass
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        if prefs.compute_device_type and prefs.compute_device_type != 'NONE':
+            SC.cycles.device = 'GPU'
+    except Exception as e:
+        log("gpu:", e)
+    cd = bpy.data.cameras.new("KurulumForm_Cam")
+    cd.type = 'ORTHO'
+    cd.clip_start = 0.01
+    cd.clip_end = 5.0
+    _MADE['cameras'].append(cd)
+    cam = bpy.data.objects.new("KurulumForm_Cam", cd)
+    SC.collection.objects.link(cam)
+    SC.camera = cam
+    cam.rotation_euler = (0.0, 0.0, 0.0)
+    # gunes: sol ustten (kurulum garajinda isik soldaki kapidan)
+    ld = bpy.data.lights.new("Fp_gunes", 'SUN')
+    ld.energy = float(AYAR['gunes'])
+    ld.color = (1.0, 0.95, 0.88)
+    ld.angle = math.radians(0.8)
+    _MADE['lights'].append(ld)
+    lo = bpy.data.objects.new("Fp_gunes", ld)
+    SC.collection.objects.link(lo)
+    yuk = math.radians(float(AYAR['gunes_yukseklik']))
+    yon = Vector((math.cos(yuk) * 0.62, -math.cos(yuk) * 0.78, -math.sin(yuk))).normalized()
+    lo.rotation_euler = yon.to_track_quat('-Z', 'Y').to_euler()
+    return cam
+
+
+def kur_pano(murekkep):
+    s = float(AYAR['olcek']) / TABAN           # metre / piksel
+    kal = mm(3.6)
+    pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(*PANO, PANO_R)])
+    prizma(pts, 0.0, kal, "Fp_pano", mazonit_mat(), PANO_NESNE, pah=mm(1.1), pah_seg=3)
+    alt_k = kagit_mat("Fp_kagit_alt", '#ECE6D6')
+    ust_k = kagit_mat("Fp_kagit", '#F5F0E3', murekkep)
+    x0, y0, x1, y1 = KAGIT
+    kagit_yaprak(x0 + 2, y0 + 4, x1 - 2, y1 + 3, kal + mm(0.5), alt_k, "Fp_kagit_alt", don=-0.55, kayma=(-3.0, 3.0))
+    kagit_yaprak(x0, y0, x1, y1, kal + mm(1.1), ust_k, "Fp_kagit", kose=KOSE, aci=168.0)
+    _ = s
+
+
+def kur_klips():
+    m = celik_mat()
+    s = float(AYAR['olcek']) / TABAN
+
+    def z(px):
+        return px * s
+    # plaka: alt kenari (kagida bastiran dudak) hafif asagi kivrik; ust kenar menteseye sarili
+    pts = _ccw([kw(x, y) for x, y in yuvarlak_kose(42.0, 92.0, 278.0, 172.0, 16.0)])
+    prizma(pts, mm(0.6), mm(2.4), "Fp_klips_plaka", m, KLIPS_NESNE, pah=mm(0.9), pah_seg=3)
+    # plakanin ortasinda kabartma (pres izi) ve iki yanda boyuna oluk kabartisi
+    cx, cy = kw(160.0, 136.0)
+    kubbe(cx, cy, mm(2.4), z(46.0), z(15.0), mm(1.1), m, "Fp_klips_kabartma", KLIPS_NESNE)
+    for px in (86.0, 234.0):
+        rx, ry = kw(px, 134.0)
+        kubbe(rx, ry, mm(2.4), z(8.0), z(8.0), mm(1.4), m, "Fp_klips_percin", KLIPS_NESNE)
+    # mentese borusu (plakanin ust kenarinda, x boyunca) ve yan kulaklar
+    _, hy = kw(0.0, 92.0)
+    hx0, _ = kw(62.0, 0.0)
+    hx1, _ = kw(258.0, 0.0)
+    silindir_x(hx0, hx1, hy, mm(4.2), z(11.0), m, "Fp_klips_mentese", KLIPS_NESNE)
+    for px in (56.0, 264.0):
+        a, _ = kw(px - 6.0, 0.0)
+        b, _ = kw(px + 6.0, 0.0)
+        silindir_x(a, b, hy, mm(4.2), z(14.0), m, "Fp_klips_kulak", KLIPS_NESNE)
+    # tel kol: menteseden yukari kalkan yuvarlak koseli U
+    yol = [(222.0, 96.0), (222.0, 50.0)]
+    for i in range(1, 9):
+        a = math.radians(-90.0 * i / 8.0)
+        yol.append((196.0 + 26.0 * math.cos(a), 50.0 + 26.0 * math.sin(a)))
+    yol.append((124.0, 24.0))
+    for i in range(1, 9):
+        a = math.radians(-90.0 - 90.0 * i / 8.0)
+        yol.append((124.0 + 26.0 * math.cos(a), 50.0 + 26.0 * math.sin(a)))
+    yol.append((98.0, 96.0))
+    yol3 = []
+    for x, y in yol:
+        wx, wy = kw(x, y)
+        kalk = max(0.0, (96.0 - y) / 74.0)
+        yol3.append((wx, wy, mm(4.2) + mm(4.0) * kalk))
+    boru_yol(yol3, z(5.0), m, "Fp_klips_kol", KLIPS_NESNE)
+
+
+def gorunur(liste, acik):
+    for o in liste:
+        o.hide_render = not acik
+
+
+# ------------------------------------------------------------------ toon
+def _tg():
+    yol = os.path.join(_kok, "Tools", "Blender", "toon_gecis.py") if _kok else "toon_gecis.py"
+    ns = {'__name__': 'toon_gecis', '__file__': yol}
+    with open(yol, encoding="utf-8") as fh:
+        exec(compile(fh.read(), yol, 'exec'), ns)
+    return ns
+
+
+def _ciz(yol, px_x, px_y, ornek):
+    r = SC.render
+    r.resolution_x, r.resolution_y = px_x, px_y
+    SC.cycles.samples = ornek
+    r.filepath = yol
+    bpy.ops.render.render(write_still=True, scene=SC.name)
+
+
+def toon_cizim(tg, ad, px_x, px_y, np):
+    """-> (renk, isik) (h, w, 4), satirlar USTTEN asagi."""
+    ay = tg['tg_ayar'](AYAR)
+    g = tg['tg_ciz'](SC, lambda y: _ciz(y, px_x, px_y, int(AYAR['ornek'])), os.path.join(OUT_DIR, "gecis_%s.exr" % ad),
+                     float(AYAR['toon_ao_mesafe']), ay, log)
+    renk, isik, bilgi = tg['tg_renk_isik'](g, ay, 0.0, px_x, 1.0, 1.0, log)
+    log("toon pass", ad, bilgi)
+    return np.flipud(renk).copy(), np.flipud(isik).copy()
+
+
+def lum(a):
+    return a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722
+
+
+def kutu_bulanik(a, r, np):
+    if r < 1:
+        return a
+    a = a.astype(np.float64)
+    for ax in (0, 1):
+        pad = [(0, 0)] * a.ndim
+        pad[ax] = (r + 1, r)
+        c = np.cumsum(np.pad(a, pad, mode='edge'), axis=ax)
+        n = a.shape[ax]
+        a = (np.take(c, np.arange(2 * r + 1, 2 * r + 1 + n), axis=ax) - np.take(c, np.arange(n), axis=ax)) / (2 * r + 1)
+    return a.astype(np.float32)
+
+
+def kademe(renk, isik, ref, np, ust):
+    """RENK x kademe(ISIK): dort sert kademe (golge / ara / orta / acik), esikler ref x toon_oran."""
+    a = renk[..., :3].astype(np.float32)
+    l = kutu_bulanik(lum(isik[..., :3]), max(1, int(ust)), np)
+    t = [ref * float(x) for x in AYAR['toon_oran']]
+    g = ref * float(AYAR['toon_gecis'])
+    renkler = [np.array(AYAR[k], dtype=np.float32) for k in ('toon_golge', 'toon_ara', 'toon_orta', 'toon_acik')]
+    gri = a.mean(axis=2, keepdims=True)
+    a = np.clip(gri + (a - gri) * float(AYAR['toon_doygunluk']), 0, 1)
+    s = np.zeros_like(a)
+    onceki = None
+    for i, c in enumerate(renkler):
+        if i < len(t):
+            x = np.clip((l - (t[i] - g)) / (2 * g), 0, 1)
+            w = (x * x * (3 - 2 * x))[..., None]
+            if onceki is not None:
+                w = np.minimum(onceki, w)
+        else:
+            w = 0.0
+        pay = (1.0 if onceki is None else onceki) - w
+        s = s + a * c * pay
+        onceki = w
+    s = np.clip(s, 0, 1)
+    s = s + (1 - s) * np.array(AYAR['toon_taban'], dtype=np.float32)
+    return s
+
+
+def kucult(a, k, np):
+    if k <= 1:
+        return a
+    h, w = a.shape[0] // k * k, a.shape[1] // k * k
+    a = a[:h, :w]
+    return a.reshape(h // k, k, w // k, k, a.shape[2]).mean(axis=(1, 3))
+
+
+def birlestir_yaz(renk, isik, ref, yol, golge_px, np):
+    ust = max(1, int(AYAR['ust_ornek']))
+    al = np.clip(renk[..., 3], 0, 1)
+    rgb = kademe(renk, isik, ref, np, ust)
+    # on carpimli kucultme (kenarlar dogru)
+    pm = np.concatenate([rgb * al[..., None], al[..., None]], axis=2)
+    pm = kucult(pm, ust, np)
+    a = pm[..., 3:4]
+    rgb = np.where(a > 1e-4, pm[..., :3] / np.maximum(a, 1e-4), 0.0)
+    a = a[..., 0]
+    # duz golge (sag alta, kenari sert: toon)
+    dx, dy, bl = golge_px
+    gm = np.zeros_like(a)
+    h, w = a.shape
+    gm[dy:, dx:] = a[:h - dy, :w - dx]
+    gm = np.clip((kutu_bulanik(gm, bl, np) - 0.35) / 0.3, 0, 1) * float(AYAR['golge_alfa'])
+    gr = np.array(AYAR['golge_renk'], dtype=np.float32)
+    ca = a + gm * (1 - a)
+    crgb = (rgb * a[..., None] + gr * (gm * (1 - a))[..., None]) / np.maximum(ca, 1e-4)[..., None]
+    out = np.concatenate([np.clip(crgb, 0, 1), ca[..., None]], axis=2)
+    yaz_png(out, yol, np)
+
+
+def yaz_png(dizi, yol, np):
+    """dizi: (h, w, 4) goruntu degeri, duz alfa, satirlar USTTEN asagi."""
+    h, w = dizi.shape[0], dizi.shape[1]
+    img = bpy.data.images.new("Fp_cikti", w, h, alpha=True)
+    try:
+        try:
+            img.alpha_mode = 'STRAIGHT'
+        except Exception:
+            pass
+        img.pixels.foreach_set(np.clip(np.flipud(dizi), 0, 1).astype(np.float32).ravel())
+        img.filepath_raw = yol
+        img.file_format = 'PNG'
+        img.save()
+    finally:
+        bpy.data.images.remove(img)
+    log("yazildi", yol, "%dx%d" % (w, h))
+
+
+def murekkep_resmi(W, H, np):
+    a = murekkep_dizisi(W, H, np)
+    # beyaz zeminli RGB (kagitla carpilir); goruntu degeri -> resim sRGB oldugu icin oldugu gibi
+    b = np.ones_like(a)
+    b[..., :3] = 1.0 - a[..., 3:4] + a[..., :3] * a[..., 3:4]
+    yol = os.path.join(OUT_DIR, "murekkep.png")
+    img = bpy.data.images.new("Fp_murekkep", W, H, alpha=False)
+    img.pixels.foreach_set(np.flipud(b).astype(np.float32).ravel())
+    img.filepath_raw = yol
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.images.remove(img)
+    img = bpy.data.images.load(yol)
+    try:
+        img.colorspace_settings.name = 'sRGB'
+    except Exception:
+        pass
+    _MADE['images'].append(img)
+    return img
+
+
+# ------------------------------------------------------------------ ana
+def ana():
+    import numpy as np
+    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(CIKTI, exist_ok=True)
+    ayar_oku()
+    t0 = time.time()
+    prev = bpy.context.window.scene if bpy.context.window else None
+    cam = kur_sahne()
+    try:
+        ust = max(1, int(AYAR['ust_ornek']))
+        P = int(TABAN) * ust
+        mur = murekkep_resmi(P, P, np)
+        kur_pano(mur)
+        kur_klips()
+        tg = _tg()
+        # 1) pano
+        gorunur(KLIPS_NESNE, False)
+        gorunur(PANO_NESNE, True)
+        cam.location = (0.0, 0.0, 1.0)
+        cam.data.ortho_scale = float(AYAR['olcek'])
+        renk, isik = toon_cizim(tg, "pano", P, P, np)
+        # referans isik: kagidin ortasi (duz, tam aydinlik)
+        k = ust
+        x0, y0, x1, y1 = [int(v * k) for v in KAGIT]
+        orta = isik[y0 + 140 * k:y1 - 140 * k, x0 + 100 * k:x1 - 100 * k]
+        ref = float(np.median(lum(orta[..., :3])))
+        log("referans isik (kagit ortasi):", round(ref, 4))
+        birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_pano.png"), (9, 13, 3), np)
+        # 2) kiskac
+        gorunur(PANO_NESNE, False)
+        gorunur(KLIPS_NESNE, True)
+        cam.location = (KLIPS_X, 0.0, 1.0)
+        cam.data.ortho_scale = float(AYAR['olcek']) * KLIPS_W / TABAN
+        renk, isik = toon_cizim(tg, "klips", int(KLIPS_W) * ust, int(KLIPS_H) * ust, np)
+        birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_klips.png"), (6, 8, 2), np)
+        log("ok %.0f sn" % (time.time() - t0))
+    finally:
+        try:
+            if bpy.context.window and prev is not None:
+                bpy.context.window.scene = prev
+        except Exception:
+            pass
+        try:
+            for o in list(SC.objects):
+                bpy.data.objects.remove(o, do_unlink=True)
+            w = SC.world
+            bpy.data.scenes.remove(SC)
+            if w is not None:
+                bpy.data.worlds.remove(w)
+            for k_, tip in (('meshes', bpy.data.meshes), ('materials', bpy.data.materials), ('images', bpy.data.images),
+                            ('lights', bpy.data.lights), ('cameras', bpy.data.cameras)):
+                for x in _MADE[k_]:
+                    try:
+                        tip.remove(x)
+                    except Exception:
+                        pass
+        except Exception as e:
+            log("temizlik:", e)
+        log("KURULUM FORMU BITTI ->", CIKTI)
+
+
+try:
+    ana()
+except Exception:
+    log("FATAL\n" + traceback.format_exc())
+    raise
