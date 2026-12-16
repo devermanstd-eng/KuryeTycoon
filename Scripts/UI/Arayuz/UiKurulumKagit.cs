@@ -4,12 +4,13 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// Toon kurulum ekranının panelleri garajın masasındaki kartonlar gibi (u265; görünümü KurulumToon.uss sonundaki "KRAFT
-    /// KARTON" bölümü): her panelin üstüne iki yapışkan bant ve hafif, birbirinden farklı bir eğiklik. Yalnız toon'da.
+    /// Toon kurulum ekranının panelleri masadaki başvuru formu panoları (u266; görünümü KurulumToon.uss sonundaki "BAŞVURU FORMU"
+    /// bölümü, resimleri Tools/kurulum_form.py): her panelin üst ortasına panonun metal kıskacı ve birbirinden biraz farklı,
+    /// çok hafif bir eğiklik (elle bırakılmış gibi). Yalnız toon'da.
     /// </summary>
     public partial class GameUI
     {
-        static readonly float[] KagitEgik = { -0.5f, 0.45f, -0.35f, 0.3f, -0.25f };
+        static readonly float[] KagitEgik = { -0.35f, 0.3f, -0.25f, 0.2f, -0.15f };
 
         void KsKagitKur(VisualElement kok)
         {
@@ -21,15 +22,10 @@ namespace KuryeTycoon
 
         static void KsKagitTak(VisualElement e, int i)
         {
-            if (e == null || e.ClassListContains("modal-kart") || e.Q(className: "ks-bant") != null) return;
+            if (e == null || e.ClassListContains("modal-kart") || e.Q(className: "ks-klips") != null) return;
             e.style.rotate = new Rotate(new Angle(KagitEgik[i % KagitEgik.Length], AngleUnit.Degree));
             e.style.overflow = Overflow.Visible;
-            for (int k = 0; k < 2; k++)
-            {
-                var b = U.Gecirgen(e, "ks-bant");
-                b.style.left = Length.Percent(k == 0 ? 30f + 4f * (i % 3) : 70f - 3f * (i % 2));
-                b.style.rotate = new Rotate(new Angle(k == 0 ? -4f - i % 3 : 3f + i % 2, AngleUnit.Degree));
-            }
+            U.Gecirgen(e, "ks-klips");
         }
     }
 }

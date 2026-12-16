@@ -205,178 +205,188 @@
 /* toz taneleri: düz, biraz iri, sıcak sarı */
 .kurulum-zemin.ks-kok.toon .ke-toz-tane { width: 3px; height: 3px; border-radius: 0; background-color: rgb(255, 236, 170); }
 
-/* ==== u265: KRAFT KARTON / KÂĞIT PANELLER (Erman: u264'ün kremi fazla parlak ve düzdü; oyuncuyu içine çeken, farklı bir tasarım)
-   Paneller garajın masasındaki eşyalar gibi: kraft kartonu (lifli doku: Resources/UI/KurulumToon/kraft.png, döşenir), kalın
-   koyu mürekkep çizgisi ve kalın alt kenar, üstünde yapışkan bant (koddan: UiKurulumKagit.cs), hafif eğik duruş. İçinde fiş
-   kartları (oyun türü: üstünde kırmızı çizgili beyaz fiş), sarı yapışkan not (seçili), kartona basılmış kırmızı damga
-   (etiketler). Yukarıdaki lacivert kart kuralları aynı seçicilerle burada ezilir. */
+/* ==== u266: BAŞVURU FORMU PANOLARI (Erman: kraft karton olmadı; önce 3B model, sonra sahneler gibi toon, başvuru formu gibi)
+   Her panel masadaki bir form panosu: Tools/kurulum_form.py'nin 3B yüzeyden toon gölgelendirmeyle çizdiği resim
+   (Resources/UI/KurulumToon/form_pano.png: sert pano, form kâğıdı, kıvrık köşe, basılı çizgiler, resmi damga; 9 dilimli) ve
+   üst ortada metal kıskaç (form_klips.png; UiKurulumKagit.cs takar). İçerik basılı form gibi: alanlar kâğıda basılı mavi
+   çerçeveli kutular, seçilen şey fosforlu kalemle boyanmış ve tükenmez kalemle yuvarlak içine alınmış, etiketler resmi form
+   mavisi. Yukarıdaki lacivert kart kuralları aynı seçicilerle burada ezilir. */
 .kurulum-zemin.ks-kok.toon .ks-cam,
 .kurulum-zemin.ks-kok.toon .kurulum-kutu,
 .kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart {
-    --yazi: rgb(46, 32, 30);
-    --soluk: rgb(84, 60, 44);
-    --etiket: rgb(150, 40, 28);
-    --kart: rgb(246, 238, 218);
-    --kart-ust: rgb(250, 244, 228);
-    --kagit-acik: rgb(206, 170, 122);
-    --zemin-koyu: rgb(150, 114, 74);
-    --cukur: rgb(150, 114, 74);
-    --kenar: rgb(46, 32, 30);
-    --cerceve: rgb(46, 32, 30);
-    --cizgi: rgba(46, 32, 30, 0.3);
-    --dugme: rgb(246, 238, 218);
-    --dugme-ust: rgb(250, 244, 228);
-    --kotu: rgb(170, 40, 28);
-    --uyari: rgb(170, 90, 20);
-    --sari: rgb(255, 214, 90);
-    --ton-07: rgba(46, 32, 30, 0.06);
-    --ton-18: rgba(46, 32, 30, 0.14);
-    --ton-32: rgba(46, 32, 30, 0.24);
-    --ton-35: rgba(46, 32, 30, 0.28);
-    --ton-45: rgba(46, 32, 30, 0.36);
-    background-color: rgb(190, 152, 104);
-    background-image: resource("UI/KurulumToon/kraft");
-    background-repeat: repeat repeat;
-    background-size: 256px 256px;
-    border-width: 3px;
-    border-bottom-width: 7px;
-    border-color: rgb(46, 32, 30);
-    border-radius: 12px;
-    color: rgb(46, 32, 30);
+    --yazi: rgb(40, 34, 52);
+    --soluk: rgb(92, 88, 112);
+    --etiket: rgb(52, 74, 138);
+    --kart: rgb(255, 253, 246);
+    --kart-ust: rgb(255, 253, 246);
+    --kagit-acik: rgb(236, 230, 212);
+    --zemin-koyu: rgb(232, 226, 208);
+    --cukur: rgb(232, 226, 208);
+    --kenar: rgb(110, 124, 170);
+    --cerceve: rgb(110, 124, 170);
+    --cizgi: rgba(92, 112, 168, 0.35);
+    --dugme: rgb(255, 253, 246);
+    --dugme-ust: rgb(255, 253, 246);
+    --kotu: rgb(196, 60, 48);
+    --uyari: rgb(190, 100, 30);
+    --sari: rgb(255, 226, 92);
+    --ton-07: rgba(52, 74, 138, 0.05);
+    --ton-18: rgba(52, 74, 138, 0.12);
+    --ton-32: rgba(52, 74, 138, 0.22);
+    --ton-35: rgba(52, 74, 138, 0.26);
+    --ton-45: rgba(52, 74, 138, 0.34);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/KurulumToon/form_pano");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 90;
+    -unity-slice-top: 250;
+    -unity-slice-right: 164;
+    -unity-slice-bottom: 124;
+    -unity-slice-scale: 0.36px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    color: rgb(40, 34, 52);
 }
-.kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart { background-color: rgb(190, 152, 104); border-radius: 14px; }
-.kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart .yazi { color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-perde .masa-bas-baslik { color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .masa-etiket { color: rgb(150, 40, 28); }
+.kurulum-zemin.ks-kok.toon .ks-baslik { padding: 58px 64px 34px 38px; }
+.kurulum-zemin.ks-kok.toon .kurulum-sutun { padding: 60px 34px 40px 38px; }
+.kurulum-zemin.ks-kok.toon .ks-alt { padding: 52px 34px 34px 36px; }
+.kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart { padding-top: 40px; }
+.kurulum-zemin.ks-kok.toon .kurulum-perde .modal-kart .yazi { color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-perde .masa-bas-baslik { color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .masa-etiket { color: rgb(52, 74, 138); }
 .kurulum-zemin.ks-kok.toon .ks-sol .kurulum-hata {
-    background-color: rgb(246, 214, 196);
-    color: rgb(140, 30, 20);
-    border-color: rgb(46, 32, 30);
-    border-bottom-width: 5px;
+    background-color: rgb(255, 236, 226);
+    color: rgb(150, 36, 26);
+    border-width: 2px;
+    border-color: rgb(196, 60, 48);
 }
-/* yapışkan bant (UiKurulumKagit.cs takar) */
-.ks-bant {
+/* metal kıskaç (UiKurulumKagit.cs takar) */
+.ks-klips {
     position: absolute;
-    top: -6px;
-    width: 74px;
-    height: 20px;
-    background-color: rgba(246, 232, 168, 0.82);
-    border-left-width: 1px;
-    border-right-width: 1px;
-    border-color: rgba(150, 128, 70, 0.45);
+    top: -22px;
+    left: 50%;
+    width: 104px;
+    height: 65px;
+    translate: -50% 0;
+    background-image: resource("UI/KurulumToon/form_klips");
+    -unity-background-scale-mode: scale-to-fit;
 }
-.kurulum-zemin.ks-kok.toon .kurulum-baslik { color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-hikaye { color: rgb(70, 50, 38); }
-.kurulum-zemin.ks-kok.toon .kurulum-kutu-baslik { color: rgb(46, 32, 30); }
+.kurulum-zemin.ks-kok.toon .kurulum-baslik { color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-ust-etiket { color: rgb(196, 60, 48); }
+.kurulum-zemin.ks-kok.toon .kurulum-hikaye { color: rgb(70, 64, 86); }
+.kurulum-zemin.ks-kok.toon .kurulum-kutu-baslik { color: rgb(40, 34, 52); }
 .kurulum-zemin.ks-kok.toon .kurulum-aciklama,
 .kurulum-zemin.ks-kok.toon .kurulum-not,
-.kurulum-zemin.ks-kok.toon .kurulum-kanal-ad { color: rgb(78, 56, 42); }
-.kurulum-zemin.ks-kok.toon .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgb(46, 32, 30); }
+.kurulum-zemin.ks-kok.toon .kurulum-kanal-ad { color: rgb(92, 88, 112); }
+.kurulum-zemin.ks-kok.toon .kaydir .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgb(110, 124, 170); }
 
-/* şirket önizlemesi: zımbalı fiş kartı */
+/* şirket önizlemesi: forma iliştirilmiş kart (ince basılı çerçeve) */
 .kurulum-zemin.ks-kok.toon .kurulum-onizleme {
-    background-color: rgb(246, 238, 218);
-    border-width: 2px;
-    border-top-width: 5px;
-    border-bottom-width: 4px;
-    border-color: rgb(46, 32, 30);
-    border-top-color: rgb(196, 70, 58);
-    border-bottom-color: rgb(46, 32, 30);
+    background-color: rgb(255, 253, 246);
+    border-width: 1.5px;
+    border-bottom-width: 1.5px;
+    border-color: rgb(110, 124, 170);
+    border-bottom-color: rgb(110, 124, 170);
+    border-radius: 6px;
 }
-.kurulum-zemin.ks-kok.toon .kurulum-logo { border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-oniz-ad { color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-oniz-alt { color: rgb(96, 74, 58); }
+.kurulum-zemin.ks-kok.toon .kurulum-logo { border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-oniz-ad { color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon .kurulum-oniz-alt { color: rgb(92, 88, 112); }
 
-/* şirket adı: kâğıt şerit, mürekkep çizgisi */
+/* şirket adı: formun yazı alanı (basılı kutu, altı kalın çizgi), tükenmez kalem mavisi yazı */
 .kurulum-zemin.ks-kok.toon .kurulum-ad > .unity-text-field__input {
-    background-color: rgb(250, 244, 228);
-    border-color: rgb(46, 32, 30);
-    border-bottom-width: 4px;
-    color: rgb(46, 32, 30);
-    --unity-cursor-color: rgb(196, 70, 58);
-    --unity-selection-color: rgba(255, 214, 90, 0.7);
+    background-color: rgb(255, 255, 252);
+    border-width: 1.5px;
+    border-bottom-width: 3px;
+    border-radius: 4px;
+    border-color: rgb(110, 124, 170);
+    color: rgb(34, 58, 150);
+    --unity-cursor-color: rgb(34, 58, 150);
+    --unity-selection-color: rgba(255, 226, 92, 0.7);
 }
-.kurulum-zemin.ks-kok.toon .kurulum-ad:focus > .unity-text-field__input { border-color: rgb(196, 70, 58); }
+.kurulum-zemin.ks-kok.toon .kurulum-ad:focus > .unity-text-field__input { border-color: rgb(34, 58, 150); }
 
-/* renkler: koyu çizgi; seçili kalın mürekkep halka */
-.kurulum-zemin.ks-kok.toon .kurulum-renk { border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-renk.secili { border-color: rgb(46, 32, 30); border-width: 3px; }
-.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel { background-color: rgb(246, 238, 218); border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel.acik { border-color: rgb(196, 70, 58); }
-.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel.secili { border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-renk-arti { color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu { border-color: rgba(46, 32, 30, 0.3); }
-.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu:hover { border-color: rgba(46, 32, 30, 0.65); }
+/* renkler: ince çizgi; seçili kalem halkası */
+.kurulum-zemin.ks-kok.toon .kurulum-renk { border-color: rgb(40, 34, 52); border-width: 1.5px; }
+.kurulum-zemin.ks-kok.toon .kurulum-renk.secili { border-color: rgb(34, 58, 150); border-width: 3px; }
+.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel { background-color: rgb(255, 253, 246); border-color: rgb(110, 124, 170); }
+.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel.acik { border-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.toon .kurulum-renk.ozel.secili { border-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.toon .kurulum-renk-arti { color: rgb(52, 74, 138); }
+.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu { border-color: rgba(110, 124, 170, 0.4); }
+.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu:hover { border-color: rgb(110, 124, 170); }
 .kurulum-zemin.ks-kok.toon .kurulum-arma-kutu.secili,
-.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu.secili:hover { border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .kurulum-ozel { background-color: rgb(246, 238, 218); border-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { background-color: rgba(46, 32, 30, 0.3); }
-.kurulum-zemin.ks-kok.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { background-color: rgb(255, 214, 90); border-color: rgb(46, 32, 30); }
+.kurulum-zemin.ks-kok.toon .kurulum-arma-kutu.secili:hover { border-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.toon .kurulum-ozel { background-color: rgb(255, 253, 246); border-color: rgb(110, 124, 170); }
+.kurulum-zemin.ks-kok.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { background-color: rgba(110, 124, 170, 0.35); }
+.kurulum-zemin.ks-kok.toon .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { background-color: rgb(255, 226, 92); border-color: rgb(40, 34, 52); }
 
-/* seçenek şeridi: kartona oyulmuş koyu oluk; seçili sarı yapışkan not */
+/* seçenekler (zorluk, anlatıcı, yuva, sekmeler): basılı kutucuk sırası; seçili fosforlu kalem + tükenmez kalem halkası */
 .kurulum-zemin.ks-kok.toon .secenekler {
-    background-color: rgb(140, 104, 66);
-    border-width: 2px;
-    border-color: rgb(46, 32, 30);
-    border-radius: 10px;
-    padding: 3px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1.5px;
+    border-color: rgb(110, 124, 170);
+    border-radius: 6px;
+    padding: 2px;
 }
-.kurulum-zemin.ks-kok.toon .secenek { color: rgb(250, 238, 214); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
-.kurulum-zemin.ks-kok.toon .secenek:hover { background-color: rgb(164, 126, 84); color: rgb(255, 250, 236); }
+.kurulum-zemin.ks-kok.toon .secenek { color: rgb(70, 64, 86); border-width: 2px; border-color: rgba(0, 0, 0, 0); border-radius: 14px; }
+.kurulum-zemin.ks-kok.toon .secenek:hover { background-color: rgba(255, 226, 92, 0.3); color: rgb(40, 34, 52); }
 .kurulum-zemin.ks-kok.toon .secenek.secili,
 .kurulum-zemin.ks-kok.toon .secenek.secili:hover {
-    background-color: rgb(255, 214, 90);
-    border-color: rgb(46, 32, 30);
-    color: rgb(46, 32, 30);
+    background-color: rgba(255, 226, 92, 0.75);
+    border-color: rgb(34, 58, 150);
+    color: rgb(40, 34, 52);
+    rotate: -1.2deg;
+}
+
+/* oyun türü: formun işaret kutuları (basılı ince çerçeve); seçili fosforlu kalem + kalem halkası */
+.kurulum-zemin.ks-kok.toon .kurulum-karo {
+    background-color: rgb(255, 255, 252);
+    border-width: 1.5px;
+    border-bottom-width: 1.5px;
+    border-radius: 5px;
+    border-color: rgb(110, 124, 170);
+    color: rgb(40, 34, 52);
+}
+.kurulum-zemin.ks-kok.toon .kurulum-karo:hover { background-color: rgba(255, 226, 92, 0.3); border-color: rgb(110, 124, 170); }
+.kurulum-zemin.ks-kok.toon .kurulum-karo.secili,
+.kurulum-zemin.ks-kok.toon .kurulum-karo.secili:hover {
+    background-color: rgba(255, 226, 92, 0.75);
+    border-width: 2.5px;
+    border-radius: 18px;
+    border-color: rgb(34, 58, 150);
+    color: rgb(40, 34, 52);
     rotate: -1.5deg;
 }
 
-/* oyun türü: fiş kartları (üstünde kırmızı çizgi); seçili sarı yapışkan not, biraz eğik */
-.kurulum-zemin.ks-kok.toon .kurulum-karo {
-    background-color: rgb(246, 238, 218);
-    border-width: 2px;
-    border-top-width: 5px;
-    border-bottom-width: 4px;
-    border-color: rgb(46, 32, 30);
-    border-top-color: rgb(196, 70, 58);
-    color: rgb(46, 32, 30);
-}
-.kurulum-zemin.ks-kok.toon .kurulum-karo:hover { background-color: rgb(252, 246, 232); border-color: rgb(46, 32, 30); border-top-color: rgb(196, 70, 58); rotate: 1deg; }
-.kurulum-zemin.ks-kok.toon .kurulum-karo.secili,
-.kurulum-zemin.ks-kok.toon .kurulum-karo.secili:hover {
-    background-color: rgb(255, 214, 90);
-    border-color: rgb(46, 32, 30);
-    border-top-color: rgb(46, 32, 30);
-    color: rgb(46, 32, 30);
-    rotate: -2deg;
-}
-
-/* düğmeler: kâğıt etiket, mürekkep çizgisi, kalın alt kenar (basınca incelir) */
+/* düğmeler: kauçuk damga gibi (kâğıt üstünde koyu çerçeve, kalın alt kenar) */
 .kurulum-zemin.ks-kok.toon Button.dg {
-    background-color: rgb(246, 238, 218);
-    border-width: 3px;
-    border-bottom-width: 6px;
-    border-color: rgb(46, 32, 30);
-    border-bottom-color: rgb(46, 32, 30);
-    color: rgb(46, 32, 30);
+    background-color: rgb(255, 253, 246);
+    border-width: 2.5px;
+    border-bottom-width: 5px;
+    border-color: rgb(40, 34, 52);
+    border-bottom-color: rgb(40, 34, 52);
+    color: rgb(40, 34, 52);
 }
-.kurulum-zemin.ks-kok.toon Button.dg:hover { background-color: rgb(255, 228, 150); border-color: rgb(46, 32, 30); border-bottom-color: rgb(46, 32, 30); }
-.kurulum-zemin.ks-kok.toon Button.dg:active { border-bottom-width: 3px; translate: 0 3px; scale: 1 1; }
+.kurulum-zemin.ks-kok.toon Button.dg:hover { background-color: rgb(255, 238, 170); border-color: rgb(40, 34, 52); border-bottom-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.toon Button.dg:active { border-bottom-width: 2.5px; translate: 0 2px; scale: 1 1; }
 .kurulum-zemin.ks-kok.toon Button.dg.kucuk-dg { border-width: 2px; border-bottom-width: 4px; }
 .kurulum-zemin.ks-kok.toon Button.dg.kucuk-dg:active { border-bottom-width: 2px; translate: 0 2px; }
 .kurulum-zemin.ks-kok.toon Button.dg.anamenu-geri,
-.kurulum-zemin.ks-kok.toon Button.dg.ks-nasil { background-color: rgb(246, 238, 218); }
+.kurulum-zemin.ks-kok.toon Button.dg.ks-nasil { background-color: rgb(255, 253, 246); }
 .kurulum-zemin.ks-kok.toon Button.dg.anamenu-geri:hover,
-.kurulum-zemin.ks-kok.toon Button.dg.ks-nasil:hover { background-color: rgb(255, 228, 150); }
-.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg { border-color: rgb(46, 32, 30); border-bottom-color: rgb(46, 32, 30); }
+.kurulum-zemin.ks-kok.toon Button.dg.ks-nasil:hover { background-color: rgb(255, 238, 170); }
+.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg { border-color: rgb(40, 34, 52); border-bottom-color: rgb(40, 34, 52); }
 .kurulum-zemin.ks-kok.toon Button.dg.kurulum-gelistirici {
-    border-width: 2px;
-    border-bottom-width: 3px;
-    border-color: rgba(46, 32, 30, 0.55);
-    border-bottom-color: rgba(46, 32, 30, 0.55);
-    background-color: rgb(206, 170, 122);
-    color: rgb(70, 50, 38);
+    border-width: 1.5px;
+    border-bottom-width: 1.5px;
+    border-color: rgb(196, 60, 48);
+    border-bottom-color: rgb(196, 60, 48);
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(196, 60, 48);
+    rotate: -4deg;
 }
-.kurulum-zemin.ks-kok.toon .kurulum-yuva-uyari { color: rgb(150, 40, 28); }
-.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg.kurulum-basla { border-width: 3px; border-bottom-width: 7px; }
-.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg.kurulum-basla:active { border-bottom-width: 4px; translate: 0 3px; scale: 1 1; }
+.kurulum-zemin.ks-kok.toon .kurulum-yuva-uyari { color: rgb(196, 60, 48); }
+.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg.kurulum-basla { border-width: 2.5px; border-bottom-width: 6px; }
+.kurulum-zemin.ks-kok.toon Button.dg.kurulum-dg.kurulum-basla:active { border-bottom-width: 3px; translate: 0 3px; scale: 1 1; }
