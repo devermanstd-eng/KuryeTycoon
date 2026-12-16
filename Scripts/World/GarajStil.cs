@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.RenderGraphModule.Util;
+using UnityEngine.Rendering.Universal;
 
 namespace KuryeTycoon
 {
@@ -17,6 +20,9 @@ namespace KuryeTycoon
     ///  • Kademe sınırları Blender'daki gibi her karenin ışık dağılımından bulunur (garaj toon_yuzde 20 / 42 / 66): birkaç saniyede bir
     ///    küçük (320 × 180) bir ölçüm çizimi (bütün GarajToon'lar ışık ölçüsünü gri yazar), yüzdelikler, yumuşak geçişle global
     ///    _GT_Esik. Gece / gündüz ve yakın / uzak kamera kendiliğinden ayarlanır.
+    ///  • Fırça filtresi (ana menüdeki FircaFiltre'nin tam ekran kopyası, Resources/Gorsel/FircaEkran.shader) şehir kamerasının
+    ///    görüntüsüne, ana menünün toon değerleriyle (şiddet ve açık / kapalı: FircaFiltre ayarı) uygulanır. Maket bulanıklığı
+    ///    (tilt-shift) bu stilde kapalı (Diorama.TiltShift): menü sahnelerinde yok.
     ///  • Yeni doğan nesneler (kuryeler, araçlar, dükkânlar) için tarama 1,5 sn'de bir; işlenmiş malzemeler atlanır.
     ///  • Açık / kapalı: PlayerPrefs "KuryeTycoon.GarajStil" (ayar, kayıt değil; varsayılan açık). Kapanınca bir sonraki açılışta eski
     ///    görünüm (dönüşen malzemeler oturum boyunca GarajToon kalır).
@@ -62,10 +68,66 @@ namespace KuryeTycoon
             ben = go.AddComponent<GarajStil>();
         }
 
+        // ---- fırça filtresi (tam ekran)
+        // UiAnaMenuFirca.cs > FircaFiltre: toon değerleri (şiddet 0 hafif, 1 orta, 2 güçlü)
+        static readonly float[] FircaGuc = { 0.5f, 0.8f, 1.1f };
+        static readonly float[] FircaGren = { 0.015f, 0.025f, 0.035f };
+        static readonly float[] FircaGece = { 0.08f, 0.12f, 0.16f };
+        Material fircaMat;
+        FircaGecisi firca;
+
+        sealed class FircaGecisi : ScriptableRenderPass
+        {
+            readonly Material mat;
+            public FircaGecisi(Material m)
+            {
+                mat = m;
+                renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
+                requiresIntermediateTexture = true;
+            }
+
+            public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
+            {
+                var res = frameData.Get<UniversalResourceData>();
+                if (res.isActiveTargetBackBuffer) return;
+                var kaynak = res.activeColorTexture;
+                var tanim = rg.GetTextureDesc(kaynak);
+                tanim.name = "GarajStil_Firca";
+                tanim.clearBuffer = false;
+                var hedef = rg.CreateTexture(tanim);
+                rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(kaynak, hedef, mat, 0), "GarajStil fırça");
+                res.cameraColor = hedef;
+            }
+        }
+
+        void KameraBasliyor(ScriptableRenderContext ctx, Camera cam)
+        {
+            if (firca == null || cam == null || cam.cameraType != CameraType.Game || cam == olcumKam) return;
+            if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
+            if (!FircaFiltre.Acik) return;
+            int s = FircaFiltre.Siddet;
+            fircaMat.SetFloat("_Guc", FircaGuc[s]);
+            fircaMat.SetFloat("_Gren", FircaGren[s]);
+            fircaMat.SetFloat("_GeceTon", FircaGece[s]);
+            fircaMat.SetFloat("_Tohum", FircaFiltre.SabitTohum);
+            var veri = cam.GetUniversalAdditionalCameraData();
+            veri?.scriptableRenderer?.EnqueuePass(firca);
+        }
+
+        void OnEnable() => RenderPipelineManager.beginCameraRendering += KameraBasliyor;
+        void OnDisable() => RenderPipelineManager.beginCameraRendering -= KameraBasliyor;
+
         void Awake()
         {
             garaj = Shader.Find("KuryeTycoon/GarajToon");
             if (garaj == null) { Debug.LogWarning("GarajStil: KuryeTycoon/GarajToon bulunamadı; stil kapalı."); enabled = false; return; }
+            var fsh = Shader.Find("KuryeTycoon/FircaEkran");
+            if (fsh != null && fsh.isSupported)
+            {
+                fircaMat = new Material(fsh) { hideFlags = HideFlags.HideAndDontSave };
+                firca = new FircaGecisi(fircaMat);
+            }
+            else Debug.LogWarning("GarajStil: KuryeTycoon/FircaEkran bulunamadı; fırça filtresi yok.");
             Shader.SetGlobalVector(GtEsik, new Vector4(esik.x, esik.y, esik.z, 1f));
             Shader.SetGlobalFloat(GtIsikGoster, 0f);
         }
