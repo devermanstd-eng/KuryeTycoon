@@ -682,8 +682,9 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-bildirim {
     /* u313: kart artık tarih / saatin değil, listenin ilk kartının üstüne iner (altında aynı bildirim): u311'deki açık buzlu
        cam geri geldi, sonra kart yerinde söner (UiRozetMasaCanli.cs) */
-    background-color: rgba(236, 228, 246, 0.46);   /* u315: 0.30 → 0.46 (alttaki kartın kenarı seçilmesin) */
-    border-width: 1px;
-    border-bottom-width: 1px;
-    border-color: rgba(255, 255, 255, 0.42);
+    /* u319: zemin ve kenar yok: kart render'daki ilk buzlu cam kart, üstüne yalnız yazı iner (kendi camı varken altındaki
+       render kartı eski bildirim gibi kenarından seçiliyordu) */
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 0;
 }
