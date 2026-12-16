@@ -2523,8 +2523,17 @@ def _dg_gercek_agac(x, y, boy, tur, M, L, rs, hafif=False):
 DG_GERCEK = False   # u325l: kucuk ornekte agaclar gercekci (DOGA_KUCUK ile acilir)
 
 
+def _a0_uzak(x, y, r=75.0):
+    """A0: kameradan r metreden uzak mi (uzaktaki agaclar FBX'i sisirmesin; Blender ve Unity ayni sahneyi cizer)."""
+    cx = A0_KAMERA[0]
+    cy = -24.0 + 8.0 * math.sin(cx / 38.0) + 2.5 * math.sin(cx / 14.0 + 0.7) + (24.0 + 3.0 * math.sin(cx / 23.0)) * 0.5 + 15.0
+    return (x - cx) ** 2 + (y - cy) ** 2 > r * r
+
+
 def _dg_agac_kur(x, y, tur, M, L, rs, olcek=1.0):
     kat, boy = DG_AGAC_BOY.get(tur, (3.9, 11.0))
+    if DOGA_A0 and _a0_uzak(x, y):
+        return
     if DG_GERCEK and tur not in ('meyve', 'cicekli'):
         _dg_gercek_agac(x, y, boy * olcek * rs.uniform(0.85, 1.15), tur, M, L, rs)
         return
@@ -2763,6 +2772,9 @@ def _dg_saz(x, y, z, r, M, L, rs):
         silindir_z(bx, by, z + boy - 0.32 * r, z + boy - 0.06 * r, 0.05 * r, M['kofa'], "Dg_kofa", L, segs=8, pah=0.0)
 
 
+DOGA_A0 = False      # u328 (yeni sehir A0): kucuk ornegin hafif hali; ayni sahne Unity'ye FBX olarak da gider (GarajToon karsilastirmasi)
+DG_DESEN_KAYIT = {}  # malzeme adi -> desen (Unity'de GarajToon ayarlari icin)
+A0_KAMERA = (-50.0, None)   # kameranin x'i; y'si nehirden hesaplanir (doga_kucuk_cek ile ayni)
 DOGA_KUCUK = False   # u325j: doga_istek.txt icinde "kucuk" yaziyorsa: tek yakin cekim, menu kalitesinde
 
 
@@ -2796,6 +2808,8 @@ def _dg_desen(m, renkler, olcek, esik=0.5, kes=0.03, benek=None):
             g3 = _gurultu(nt, k, benek[0], 1.0, 0.4)
             r = _karistir(nt, _aralik(nt, g3, benek[1], benek[1] + 0.02, 0.0, 1.0), r, hx(benek[2]))
         _bag(nt, r, b.inputs["Base Color"])
+        DG_DESEN_KAYIT[m.name] = dict(renk=list(renkler), olcek=olcek, esik=esik, kes=kes,
+                                      benek=None if not benek else dict(olcek=benek[0], esik=benek[1], renk=benek[2]))
     except Exception as e:
         log("desen kurulamadi:", m.name, e)
 
@@ -2930,8 +2944,62 @@ def doga_kucuk_cek(cam, np, M, L, rs):
     rgb = cik[..., :3] * al + gok * (1 - al)
     out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
     os.makedirs(DOGA_CIKTI, exist_ok=True)
-    yaz_png(out, os.path.join(DOGA_CIKTI, "doga_kucuk.png"), np)
+    yaz_png(out, os.path.join(DOGA_CIKTI, "doga_a0_blender.png" if DOGA_A0 else "doga_kucuk.png"), np)
     log("doga kucuk:", os.path.join(DOGA_CIKTI, "doga_kucuk.png"))
+    if DOGA_A0:
+        a0_disa_aktar(cam, hedef)
+
+
+def a0_disa_aktar(cam, hedef):
+    """u328: A0 sahnesini Unity'ye: <Assets/KuryeTycoon>/YeniSehirTest/a0_kiyi.fbx (depoya girmez) + a0_sahne.json (kamera,
+    gunes, gok, malzemeler). Kamera / hedef / gunes yonu bos nesne (empty) olarak FBX'te: eksen donusumu Unity'de kendiliginden."""
+    try:
+        kla = os.path.join(_kok, "YeniSehirTest") if _kok else os.path.join(DOGA_CIKTI, "YeniSehirTest")
+        os.makedirs(kla, exist_ok=True)
+        gunes = None
+        for o in SC.objects:
+            if o.type == 'LIGHT' and o.data.type == 'SUN':
+                gunes = o
+        yon = (gunes.matrix_world.to_3x3() @ Vector((0.0, 0.0, -1.0))).normalized()
+        for ad, p in (("A0_kamera", cam.location), ("A0_hedef", hedef), ("A0_gunes_yon", cam.location + yon * 10.0)):
+            e = bpy.data.objects.new(ad, None)
+            e.location = p
+            SC.collection.objects.link(e)
+        for o in SC.objects:
+            try:
+                o.select_set(o.type in ('MESH', 'EMPTY'))
+            except Exception:
+                pass
+        bpy.ops.export_scene.fbx(filepath=os.path.join(kla, "a0_kiyi.fbx"), use_selection=True, object_types={'MESH', 'EMPTY'},
+                                 apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y',
+                                 use_mesh_modifiers=True, mesh_smooth_type='OFF', add_leaf_bones=False, bake_anim=False)
+        malz = {}
+        for m in bpy.data.materials:
+            if not m.name.startswith("Dg_"):
+                continue
+            k = DG_DESEN_KAYIT.get(m.name)
+            g = dict(ad=m.name, renk=[], olcek=0.0, esik=0.5, kes=0.03, benek_olcek=0.0, benek_esik=0.7, benek_renk="", lineer=[])
+            if k is None:
+                try:
+                    c = m.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value
+                    g['lineer'] = [float(c[0]), float(c[1]), float(c[2])]
+                except Exception:
+                    continue
+            else:
+                g.update(renk=k['renk'], olcek=k['olcek'], esik=k['esik'], kes=k['kes'])
+                if k['benek']:
+                    g.update(benek_olcek=k['benek']['olcek'], benek_esik=k['benek']['esik'], benek_renk=k['benek']['renk'])
+            malz[m.name] = g
+        cd = cam.data
+        veri = dict(lens=cd.lens, sensor=cd.sensor_width, gen=1920, yuk=1080, gunes_renk=list(gunes.data.color), gunes_guc=gunes.data.energy,
+                    gok_renk=list(SC.world.node_tree.nodes.get("Background").inputs[0].default_value)[:3],
+                    gok_guc=float(SC.world.node_tree.nodes.get("Background").inputs[1].default_value),
+                    gok_ust=[0.55, 0.70, 0.90], gok_ufuk=[0.86, 0.89, 0.92], malzemeler=list(malz.values()))
+        with open(os.path.join(kla, "a0_sahne.json"), "w", encoding="utf-8") as fh:
+            json.dump(veri, fh, ensure_ascii=False, indent=1)
+        log("A0 disa aktarildi:", kla)
+    except Exception:
+        log("UYARI A0 disa aktarim:\n" + traceback.format_exc())
 
 
 def doga_ornegi(cam, np):
@@ -3188,6 +3256,8 @@ def doga_ornegi(cam, np):
             continue
         z = _dg_yuk(x, y)
         boy = rs.uniform(8.0, 13.0)
+        if DOGA_A0:
+            continue
         if DG_GERCEK:
             # u325m: kucuk ornekte uzak tepeler de gercekci agaclarla (hafif); kameranin arkasi (kuzey) atlanir
             if y > 10.0:
@@ -3541,7 +3611,10 @@ def ana():
             # u325: menü öğesi görünmeyen editörlerde "Arayüz eşyalarını üret" + bu dosya da doğa örneğini çizer (dosya silinir)
             global DOGA_KUCUK
             try:
-                DOGA_KUCUK = "kucuk" in open(istek, encoding="utf-8", errors="ignore").read()
+                _ik = open(istek, encoding="utf-8", errors="ignore").read()
+                DOGA_KUCUK = "kucuk" in _ik or "a0" in _ik
+                global DOGA_A0
+                DOGA_A0 = "a0" in _ik
             except Exception:
                 pass
             try:

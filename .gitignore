@@ -25,3 +25,7 @@ Resources/SehirPaketi/Donatilar/*_atolye_*.prefab.meta
 # Rozet kutusu tema önizlemeleri (Kurye Tycoon > Blender > Rozet kutusu tema önizlemeleri): karşılaştırma için, depoya girmez
 Tools/Blender/_onizleme/
 Tools/Blender/_onizleme.meta
+
+# Yeni şehir A0: Blender'dan gelen deneme sahnesi (büyük FBX; Tools/Blender/kurulum_form.py > a0_disa_aktar)
+YeniSehirTest/
+YeniSehirTest.meta

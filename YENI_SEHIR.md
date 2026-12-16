@@ -1,5 +1,22 @@
 # Yeni şehir: altyapı planı
 
+> **16.12 21:48 — PLAN DEĞİŞTİ (Erman):** Şehir sıfırdan KURULMAYACAK. Mevcut altyapı (yol ağı, semtler, dükkânlar, adresler,
+> yol bulma) ve Bina / Sahne Atölyesi'nin binaları ve donatıları kalır. Değişenler:
+> 1. Görünüm, menü sahnelerininkiyle BİREBİR aynı olacak:
+>    - GarajToon.shader ve garajın ışık dili.
+>    - Menüdeki fırça filtresi (`FircaFiltre.shader`, `UiAnaMenuFirca.cs` ayarlarıyla), şehirde tam ekran.
+>    - Şehre özel bütün filtre ve shader'lar kalkar: Pastel, PastelCizgi / CizgiSalinim konturları, BoyaliYaprak, Cim / CimKart,
+>      Su, şehir atmosferi ve renk düzeltmesi. YerIsigi (far ışığı) oyun efekti olarak kalır.
+> 2. Çevre (arazi, tepeler, nehir ve kıyılar, ağaçlar, çimen, kırsal alan) doğa örneği kalitesinde yeniden yapılır.
+>
+> Yeni sıra:
+> - **A0:** GarajToon ile Blender karşılaştırması.
+> - **B1:** Binalar, yollar ve dükkânlar GarajToon + fırça filtresine geçer, önce/sonra görüntüleriyle.
+> - **B2:** Çevre yeniden yapılır.
+> - **B3:** Eski shader ve kodlar silinir; toplu testle denge kontrolü.
+>
+> Aşağıdaki "sıfırdan şehir" planı (A1–A7) geçersiz. Yalnız kayıt yapısı değişmediği için "Açık karar" da kalktı.
+
 16.12.2026, Erman'ın kararları:
 - Şehir sıfırdan, altyapısıyla birlikte yeniden kurulacak. Eski şehir (ızgara şehir ve organik şehir) artık kullanılmayacak.
 - Eski şehir, yeni şehir oynanabilir olana kadar yerinde kalacak; oyun bu sürede eskisi gibi çalışır. Yeni şehir çalışınca
