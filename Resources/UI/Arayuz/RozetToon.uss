@@ -422,3 +422,57 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-elinde { color: rgb(90, 86, 92); }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg { min-height: 54px; height: 54px; }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg .masa-dg-yazi { color: rgb(40, 34, 52); }
+
+/* ==== u300: (1) odak fişindeki düğmeler kargo etiketi değil, fişin üstüne basılmış mürekkep damgası: "Al" kırmızı çerçeveli
+   damga (hafif eğik), "Kapat" gri ince çerçeve; üstüne gelince mürekkep koyulaşır. (2) Rozetin / geliştirmenin üstüne gelince
+   çıkan bilgi kutusu lacivert kutu yerine sarı yapışkan not (not_blogu.png); bedel satırının rengi koddan (UiRozetPanosu.cs). */
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis .rk-odak-dugmeler { margin-top: 14px; align-items: center; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.unity-disabled {
+    background-image: none;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 2.5px;
+    border-bottom-width: 2.5px;
+    border-radius: 5px;
+    border-color: rgb(96, 92, 98);
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px 0 16px;
+    margin: 0 12px 0 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg .masa-dg-yazi { color: rgb(96, 92, 98); letter-spacing: 1px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al.unity-disabled {
+    border-color: rgb(176, 42, 32);
+    border-width: 3px;
+    border-bottom-width: 3px;
+    rotate: -2deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al .masa-dg-yazi { color: rgb(176, 42, 32); font-size: 17px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al:hover { background-color: rgba(176, 42, 32, 0.10); rotate: -3.5deg; translate: 0 -1px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-al.unity-disabled { opacity: 0.4; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-kapat { rotate: 1deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-odak .rp-fis Button.dg.masa-dg.rk-odak-kapat:hover { background-color: rgba(96, 92, 98, 0.10); rotate: 2deg; translate: 0 -1px; }
+
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/not_blogu");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 60;
+    -unity-slice-top: 50;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.4px;
+    border-width: 0;
+    border-radius: 0;
+    padding: 20px 24px 18px 18px;
+    rotate: -1deg;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-ad { color: rgb(52, 40, 22); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-tur { color: rgb(110, 88, 44); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu .rk-ipucu-etki { color: rgb(60, 48, 30); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .rk-ipucu-cizgi { height: 1px; background-color: rgba(110, 88, 44, 0.45); }
