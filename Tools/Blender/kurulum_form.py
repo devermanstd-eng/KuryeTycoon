@@ -16,6 +16,14 @@ Ciktilar (Resources/UI/KurulumToon/):
   form_damga.png   360 x 360, saydam (u269). "Sirketi Kur ve Basla" dugmesinin yerine gecen 3B lastik damga: kirmizi lake
                    topuzlu ahsap sap, pirinc etiketli ahsap govde, kirmizi lastik taban; kirmizi murekkep istampasinin
                    (teneke kutu, keceli murekkep yastigi; kapaksiz) ustunde durur. 3/4 ustten (35 derece). UiKurulumDamga.cs gosterir.
+u276 arayuz esyalari (Resources/UI/ArayuzToon/; rozet panosu ve odul duvarinin toon arayuzu, ayni yol):
+  not_kagidi.png    560 x 360, 9 dilimli (sol 120, ust 90, sag 120, alt 50): masaya maskeleme bandiyla yapistirilmis not
+                    kagidi (iki ust kosede bant). Baslik, puan ve "Nasil calisir?" kartlari.
+  etiket_kraft.png  480 x 150, 9 dilimli (sol 130, ust 40, sag 30, alt 40): kargo etiketi (kesik sol koseler, pirinc
+  etiket_sari.png   halkali delik, takviye pulu, pamuk ip). Dugmeler: kraft (Geri, normal), sari (ana eylem), kirmizi
+  etiket_kirmizi.png (tehlike / emin misin).
+  yildiz_jeton.png  128 x 128: kabartma yildizli altin tecrube jetonu (puan).
+  Yalniz bunlar: KURYE_FORM_SADECE=esya (menu: "Arayuz esyalarini uret (toon)").
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
 kose 66 px, damga merkezi (884, 192). Dilimleri degistirirsen USS'teki -unity-slice-* degerlerini de degistir.
 Ayar: ~/FoxCourier/hud_icons_final/kurulum_form/cfg.json (AYAR anahtarlari). Ara dosyalar ayni klasorde.
@@ -61,6 +69,9 @@ DAMGA_PX = 360.0
 KLIPS_X = 2.0                       # kiskac dunyada panodan uzakta cizilir (ayri kamera)
 
 _MADE = dict(materials=[], images=[], lights=[], cameras=[], meshes=[])
+ESYA_CIKTI = os.path.join(_kok, "Resources", "UI", "ArayuzToon") if _kok else OUT_DIR
+ESYA_X = 10.0                      # arayuz esyalari dunyada panodan uzakta (her biri ayri kadrajda, x ESYA_X + 1.5 i)
+ESYA = {}                           # ad -> nesne listesi
 SC = None
 PANO_NESNE, KLIPS_NESNE, DAMGA_NESNE, ISTAMPA_NESNE, DAMGA_ISIK = [], [], [], [], []
 
@@ -831,6 +842,134 @@ def kur_damga_isik():
     DAMGA_ISIK.append(lo)
 
 
+# ------------------------------------------------------------------ u276 arayuz esyalari
+class Kadraj:
+    """Bir esyanin resmi: W x H taban piksel, metre / piksel pano ile ayni; dunyada (cx, 0) merkezli."""
+    def __init__(self, cx, W, H):
+        self.cx, self.W, self.H = cx, float(W), float(H)
+        self.m = float(AYAR['olcek']) / TABAN
+
+    def p(self, px, py):
+        return (self.cx + (px - self.W / 2.0) * self.m, (self.H / 2.0 - py) * self.m)
+
+
+def bant_mat():
+    """Maskeleme bandi: krem, mat, ince kirisik dokusu."""
+    col = hx('#DCCB9E')
+    m, nt, b = _mat("Fp_bant", col, 0.7)
+    try:
+        g = _gurultu(nt, _koord(nt, (1.0, 8.0, 1.0)), 300.0, 2.0, 0.5)
+        _bag(nt, _karistir(nt, _aralik(nt, g, 0.35, 0.65, 0.0, 1.0), tuple(c * 0.9 for c in col), col), b.inputs["Base Color"])
+        _kabartma(nt, b, g, 0.12, mm(0.05))
+    except Exception as e:
+        log("bant dokusu kurulamadi:", e)
+    return m
+
+
+def dondur_dikdortgen(K, cx, cy, w, h, aci):
+    a = math.radians(aci)
+    ca, sa = math.cos(a), math.sin(a)
+    pts = []
+    for dx, dy in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)):
+        pts.append(K.p(cx + dx * ca - dy * sa, cy + dx * sa + dy * ca))
+    return _ccw(pts)
+
+
+def esya_not(K, L):
+    kag = kagit_mat("Fp_not", '#EADFC6')
+    pts = _ccw([K.p(x, y) for x, y in yuvarlak_kose(26.0, 22.0, 534.0, 336.0, 5.0, 4)])
+    prizma(pts, 0.0, mm(0.3), "Fp_not", kag, L, pah=mm(0.15), pah_seg=2)
+    bm = bant_mat()
+    for cx, cy, aci in ((58.0, 40.0, -36.0), (502.0, 40.0, 36.0)):
+        prizma(dondur_dikdortgen(K, cx, cy, 112.0, 34.0, aci), mm(0.3), mm(0.42), "Fp_bant", bm, L)
+
+
+def esya_etiket(K, L, renk, ad):
+    kart = kagit_mat("Fp_etiket_" + ad, renk)
+    x0, y0, x1, y1, kes = 60.0, 16.0, 462.0, 126.0, 26.0
+    pts = _ccw([K.p(x, y) for x, y in ((x0 + kes, y0), (x1 - 6, y0), (x1, y0 + 6), (x1, y1 - 6), (x1 - 6, y1), (x0 + kes, y1),
+                                         (x0, y1 - kes), (x0, y0 + kes))])
+    prizma(pts, 0.0, mm(0.45), "Fp_etiket", kart, L, pah=mm(0.2), pah_seg=2)
+    ex, ey = 100.0, 71.0
+    pul = kagit_mat("Fp_pul", '#D8C29A')
+    wx, wy = K.p(ex, ey)
+    silindir_z(wx, wy, mm(0.45), mm(0.6), 21.0 * K.m, pul, "Fp_pul", L, pah=mm(0.1))
+    metal = duz_mat("Fp_halka", '#C9A24A', 0.3, metalik=0.85)
+    silindir_z(wx, wy, mm(0.6), mm(1.2), 11.0 * K.m, metal, "Fp_halka", L, pah=mm(0.3))
+    delik = duz_mat("Fp_delik", '#1E1A24', 0.9)
+    silindir_z(wx, wy, mm(1.2), mm(1.25), 6.5 * K.m, delik, "Fp_delik", L, pah=0.0)
+    ip = duz_mat("Fp_ip", '#EFE8D8', 0.9, gurultu=0.15)
+    yol = []
+    for i in range(14):
+        t = i / 13.0
+        px = ex - t * 92.0
+        py = ey - 18.0 * math.sin(t * math.pi) + t * 14.0
+        x, y = K.p(px, py)
+        yol.append((x, y, mm(1.6) + mm(1.2) * math.sin(t * math.pi)))
+    boru_yol(yol, 2.6 * K.m, ip, "Fp_ip", L, segs=10)
+
+
+def yildiz_pts(K, cx, cy, ro, ri, n=5, don=-90.0):
+    pts = []
+    for i in range(2 * n):
+        r = ro if i % 2 == 0 else ri
+        a = math.radians(don + 180.0 * i / n)
+        pts.append(K.p(cx + r * math.cos(a), cy + r * math.sin(a)))
+    return _ccw(pts)
+
+
+def esya_jeton(K, L):
+    altin = duz_mat("Fp_altin", '#E2B03A', 0.28, metalik=0.6)
+    koyu = duz_mat("Fp_altin_koyu", '#B98222', 0.35, metalik=0.6)
+    wx, wy = K.p(60.0, 60.0)
+    silindir_z(wx, wy, 0.0, mm(3.0), 50.0 * K.m, altin, "Fp_jeton", L, segs=56, pah=mm(1.0))
+    silindir_z(wx, wy, mm(3.0), mm(3.15), 41.0 * K.m, koyu, "Fp_jeton_cukur", L, segs=56, pah=0.0)
+    prizma(yildiz_pts(K, 60.0, 60.0, 33.0, 14.0), mm(3.15), mm(4.4), "Fp_jeton_yildiz", altin, L, pah=mm(0.7), pah_seg=3)
+
+
+ESYA_TANIM = (
+    # ad, W, H, kurucu, golge (dx, dy, bulaniklik)
+    ("not_kagidi", 560, 360, lambda K, L: esya_not(K, L), (6, 9, 2)),
+    ("etiket_kraft", 480, 150, lambda K, L: esya_etiket(K, L, '#C9A26B', "kraft"), (4, 6, 1)),
+    ("etiket_sari", 480, 150, lambda K, L: esya_etiket(K, L, '#E9A93A', "sari"), (4, 6, 1)),
+    ("etiket_kirmizi", 480, 150, lambda K, L: esya_etiket(K, L, '#C0463B', "kirmizi"), (4, 6, 1)),
+    ("yildiz_jeton", 128, 128, lambda K, L: esya_jeton(K, L), (3, 4, 1)),
+)
+
+
+def esyalari_ciz(tg, cam, np):
+    """u276: arayuz esyalari, her biri kendi kadrajinda toon. Esik: not kagidinin ortasindaki isik (ilk cizilen)."""
+    os.makedirs(ESYA_CIKTI, exist_ok=True)
+    ust = max(1, int(AYAR['ust_ornek']))
+    kadrajlar = []
+    for i, (ad, W, H, kur, golge) in enumerate(ESYA_TANIM):
+        L = []
+        K = Kadraj(ESYA_X + 1.5 * i, W, H)
+        try:
+            kur(K, L)
+        except Exception:
+            log("HATA esya", ad, "\n" + traceback.format_exc().replace("Traceback", "Iz"))
+        ESYA[ad] = L
+        gorunur(L, False)
+        kadrajlar.append((ad, K, golge))
+    ref = None
+    for ad, K, golge in kadrajlar:
+        for a2, L in ESYA.items():
+            gorunur(L, a2 == ad)
+        cam.location = (K.cx, 0.0, 1.0)
+        cam.rotation_euler = (0.0, 0.0, 0.0)
+        cam.data.ortho_scale = max(K.W, K.H) * K.m
+        renk, isik = toon_cizim(tg, ad, int(K.W) * ust, int(K.H) * ust, np)
+        if ref is None:
+            h, w = isik.shape[0], isik.shape[1]
+            orta = isik[h // 3:2 * h // 3, w // 3:2 * w // 3]
+            ref = float(np.median(lum(orta[..., :3])))
+            log("esya referans isik:", round(ref, 4))
+        birlestir_yaz(renk, isik, ref, os.path.join(ESYA_CIKTI, ad + ".png"), golge, np)
+    for L in ESYA.values():
+        gorunur(L, False)
+
+
 def gorunur(liste, acik):
     for o in liste:
         o.hide_render = not acik
@@ -1031,6 +1170,10 @@ def ana():
     try:
         ust = max(1, int(AYAR['ust_ornek']))
         P = int(TABAN) * ust
+        if os.environ.get("KURYE_FORM_SADECE", "").strip().lower() == "esya":
+            esyalari_ciz(_tg(), cam, np)
+            log("ok yalniz esyalar %.0f sn" % (time.time() - t0))
+            return
         mur = murekkep_resmi(P, P, np)
         kur_pano(mur)
         kur_klips()

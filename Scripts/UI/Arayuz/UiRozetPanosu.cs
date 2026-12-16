@@ -607,6 +607,8 @@ namespace KuryeTycoon
             else
                 MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
 
+            if (toon && toonStil != null) RkToonArayuz(hap, alt);   // u276: jeton, sarı etiket (UiRozetToonArayuz.cs)
+
             // Bilgi kutusu (üstüne gelince; BMBP tarzı koyu, ince çerçeveli)
             panoIpucu = U.Gecirgen(panoPerde, "rk-ipucu");
             panoIpucuAd = U.Kalin(panoIpucu, "", "rk-ipucu-ad");

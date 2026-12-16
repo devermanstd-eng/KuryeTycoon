@@ -191,3 +191,75 @@
 }
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-halka { border-color: rgb(222, 162, 96); }   /* u253: toon sahnedeki köpük rengi */
 .pano-perde.rk-toon.rk-duz.rk-ustun .rk-masa-para-golge { -unity-background-image-tint-color: rgb(30, 24, 66); }
+
+/* ==== u276: arayüz eşyaları (Tools/Blender/kurulum_form.py, KURYE_FORM_SADECE=esya → Resources/UI/ArayuzToon/; 3B + toon).
+   Başlık, puan ve "Nasıl çalışır?" kartları masaya bantla yapıştırılmış not kâğıdı; düğmeler kargo etiketi (kraft: geri ve
+   normal, sarı: ana eylem, kırmızı: tehlike); puanın yıldızı altın jeton (UiRozetToonArayuz.cs). Yukarıdaki lacivert kartları
+   aynı seçicilerle ezer (bu bölüm dosyanın sonunda kalmalı). */
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-kutu,
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap,
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/not_kagidi");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 120;
+    -unity-slice-top: 90;
+    -unity-slice-right: 120;
+    -unity-slice-bottom: 50;
+    -unity-slice-scale: 0.42px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-kutu { padding: 20px 40px 16px 34px; rotate: -0.6deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik { color: rgb(40, 34, 52); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-baslik-alt { color: rgb(80, 72, 96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap { height: 60px; padding: 14px 30px 6px 26px; rotate: 0.8deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-yazi { color: rgb(40, 34, 52); font-size: 20px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-hap .masa-hap-alt { color: rgb(80, 72, 96); }
+.rp-jeton { width: 34px; height: 34px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi { padding: 30px 38px 22px 34px; rotate: -0.4deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .yazi { color: rgb(60, 54, 76); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-bilgi-baslik { color: rgb(40, 34, 52); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-ad { color: rgb(80, 72, 96); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .pano-satir-deger { color: rgb(40, 34, 52); }
+.pano-perde.rk-toon.rk-duz.rk-ustun .pano-bilgi .masa-ayrac { height: 1.5px; background-color: rgba(110, 124, 170, 0.55); }
+
+/* düğmeler: kargo etiketi (sol: delik ve ip, 9 dilim) */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/etiket_kraft");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 130;
+    -unity-slice-top: 40;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.42px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    padding: 4px 22px 6px 60px;
+    color: rgb(40, 34, 52);
+    transition-property: translate, rotate;
+    transition-duration: 0.12s;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri { min-height: 52px; font-size: 16px; padding-left: 58px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg { min-height: 60px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:hover { background-color: rgba(0, 0, 0, 0); translate: 0 -2px; rotate: -1.5deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:active { translate: 0 1px; rotate: 0deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg .masa-dg-yazi { color: rgb(40, 34, 52); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg .masa-dg-alt { color: rgb(90, 70, 50); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.vurgu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.vurgu:hover { background-image: resource("UI/ArayuzToon/etiket_sari"); background-color: rgba(0, 0, 0, 0); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike:hover { background-image: resource("UI/ArayuzToon/etiket_kirmizi"); background-color: rgba(0, 0, 0, 0); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike .masa-dg-yazi { color: rgb(255, 244, 228); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.tehlike .masa-dg-alt { color: rgb(255, 220, 206); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled { background-color: rgba(0, 0, 0, 0); opacity: 0.55; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(60, 54, 76); }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg:disabled .masa-dg-alt,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(90, 80, 70); }

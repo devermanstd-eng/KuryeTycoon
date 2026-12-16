@@ -375,6 +375,15 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Kurulum form panolarını üret (toon)")]
         static void KurulumFormPanolari() => Calistir("kurulum_form.py", null);
 
+        /// <summary>u276: toon arayüz eşyaları (rozet panosu ve ödül duvarı): kurulum_form.py, KURYE_FORM_SADECE=esya →
+        /// Resources/UI/ArayuzToon/ (not_kagidi, etiket_kraft / _sari / _kirmizi, yildiz_jeton). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Arayüz eşyalarını üret (toon: not kâğıdı, etiketler, jeton)")]
+        static void ArayuzEsyalari()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_FORM_SADECE", "esya" } };
+            Calistir("kurulum_form.py", null);
+        }
+
         /// <summary>Kurulum sahnesinin yalnız mont katmanı (u250; KURYE_KURULUM_SADECE=mont; birkaç dakika): sahne kurulur ama
         /// sahne.png, katman_*.png ve etkileşim kareleri YENİDEN ÇİZİLMEZ; yalnız montun çevresindeki küçük dikdörtgen birkaç kez
         /// çizilir: mont_arka.png (montsuz duvar), mont_golge.png, mont_katman(_ana / _ikincil).png, mont_kask.png ve yerlesim.json'a
