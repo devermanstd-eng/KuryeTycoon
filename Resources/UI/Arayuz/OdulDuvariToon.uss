@@ -242,5 +242,16 @@
 .od-perde.od-toon .od-odak-golge { display: none; }
 /* u279: not kâğıtları eski lacivert şeritlerden ~45 px yüksek; altındaki alan (odAlan) daralınca sahne ekranı kaplamıyordu
    (OdOlcekle duvarı alana sığdırır: ölçek küçülüp kenarlarda boşluk kalıyordu). Kâğıtlar alanın üstüne biner, alan eski boyunda. */
-.od-perde.od-toon.od-sahneli .od-ust { margin-bottom: -24px; }
-.od-perde.od-toon.od-sahneli .od-yardim { margin-top: 0; margin-bottom: -22px; }
+.od-perde.od-toon.od-sahneli .od-ust { margin-bottom: 6px; }
+/* u280: açıklama notu başlığın altında değil SAĞINDA (başlığın alt yazısıyla çakışıyordu); akışta yer kaplamaz */
+.od-perde.od-toon.od-sahneli .od-yardim {
+    position: absolute;
+    top: 22px;
+    left: 690px;
+    right: 26px;
+    margin: 0;
+    padding: 16px 36px 10px 30px;
+    white-space: normal;
+    font-size: 12px;
+    rotate: 0.6deg;
+}
