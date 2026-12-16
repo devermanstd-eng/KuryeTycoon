@@ -12,7 +12,7 @@ Bu dosya iki bölümden oluşuyor:
 ## A. Bütün parçalarda (sistem düzeyi)
 - [ ] A1 Yüzeyler tek düz renk. Tuğla örgüsü, taş derzi, arduvaz / kiremit sırası, sıva lekesi, ahşap damarı yok ya da çok silik.
       Menüdeki gibi yapısal desen ve aşınma gerekli: GarajToon'un desen sistemi genişletilecek (tuğla, taş, arduvaz, kiremit, ahşap).
-- [ ] A2 Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
+- [~] A2 (u339–u340: pencereler (düz ve kemerli) ve panelli kapılar duvara gömülü, taş denizlik, kapı eşiği; kalan: saçak altı, oluk, iniş borusu) Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
       Kapılarda kasa ve eşik yok. Saçak altı (kornişin konsolları), yağmur oluğu ve iniş borusu çoğu binada eksik.
 - [ ] A3 Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
       çok köşeli görünüyor.

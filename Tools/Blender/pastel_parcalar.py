@@ -3636,6 +3636,23 @@ def kemer_halka(g, c, um, zs, r, t, mat, tip="yarim", n=6, o=0.05):
     g.sid += 1
 
 
+def _kemerli_acik(g, c, u0, u1, za, zs, r, tip, n=14):
+    """Kemerli boşluğu dikey şeritlere böler (_BOSLUK 'acik'): şerit tepesi kemer eğrisinin şerit ortasındaki yüksekliği."""
+    um = (u0 + u1) / 2
+    egri = _yay(um, zs, r, tip, 24)
+    def yuk(u):
+        en = zs
+        for (a, b) in zip(egri, egri[1:]):
+            lo, hi = min(a[0], b[0]), max(a[0], b[0])
+            if lo - 1e-6 <= u <= hi + 1e-6 and hi - lo > 1e-6:
+                t = (u - a[0]) / (b[0] - a[0])
+                en = max(en, a[1] + (b[1] - a[1]) * t)
+        return en
+    for i in range(n):
+        ua, ub = u0 + (u1 - u0) * i / n, u0 + (u1 - u0) * (i + 1) / n
+        _BOSLUK.append(("acik", g, c, ua, ub, za, yuk((ua + ub) / 2)))
+
+
 def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06, d=0.05, denizlik=True, cerceve=SILME):
     """Giyotin (sash) pencere: ince beyaz kasa, ortada buluşma kaydı, cam kayıtları iz olarak (6/6 → bolme=(3, 2),
     2/2 → (2, 1), 1/1 → (1, 1)), taş denizlik. bas: duz · yarim · basik · sivri (kemerli baş; z1 üzengi kotu).
@@ -3643,8 +3660,16 @@ def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06
     u339: paneli olan cephede (panel bu parçada önce çizildiyse) pencere duvarın içine gömülür: panelde kasa ölçüsünde boşluk
     (_BOSLUK 'acik'), pencerenin tamamı (açılan kanatlar dahil) PENCERE_DERIN gerideki düzlemde, taş denizlik dışarı taşar.
     Kemerli başlı pencereler şimdilik yüzeyde (kemerin köşe boşlukları kapanmadan açılamaz)."""
-    if (_BOSLUK is not None and bas == "duz" and any(k[0] == "panel" and k[2] is c for k in _BOSLUK)):
-        _BOSLUK.append(("acik", g, c, u0 - t, u1 + t, z0 - t, z1 + t))
+    if (_BOSLUK is not None and any(k[0] == "panel" and k[2] is c for k in _BOSLUK)):
+        if bas == "duz":
+            _BOSLUK.append(("acik", g, c, u0 - t, u1 + t, z0 - t, z1 + t))
+        else:
+            # kemerli baş (u340): boşluk 14 dikey şeritle kemer eğrisini izler (şerit tepesi eğrinin o noktadaki yüksekliği);
+            # basamaklar yüzeydeki kemer sövesinin (aşağıda) arkasında kalır
+            _kemerli_acik(g, c, u0 - t, u1 + t, z0 - t, z1, (u1 - u0) / 2 + t, bas)
+            kemer_halka(g, c, (u0 + u1) / 2, z1, (u1 - u0) / 2 + t * 0.5, t * 1.6, cerceve, bas, 10, 0.03)
+        if denizlik:
+            c.kutu(g, u0 - t - 0.06, u1 + t + 0.06, -PENCERE_DERIN, 0.07, z0 - t - 0.07, z0 - t, PORTLAND)
         if denizlik:
             c.kutu(g, u0 - t - 0.06, u1 + t + 0.06, -PENCERE_DERIN, 0.07, z0 - t - 0.07, z0 - t, PORTLAND)
         c2 = C((c.o[0] - c.n[0] * PENCERE_DERIN, c.o[1] - c.n[1] * PENCERE_DERIN), c.u, c.n, c.L)
@@ -3772,6 +3797,12 @@ def avlu(g, c, u0, u1, pencere_u=None, korkuluk=True):
 
 def panelli_kapi(g, c, u0, u1, z0, z1, mat=None, cift=False, cam_ust=False):
     """Panelli ahşap kapı kanadı (parlak renkli): kabartma paneller, pirinç tokmak ve mektup ağzı."""
+    if _BOSLUK is not None and any(kk[0] == "panel" and kk[2] is c for kk in _BOSLUK):
+        # u340: kapı duvarın içinde (kapı nişi): panelde kapı ölçüsünde boşluk, kanat 12 cm geride; eşik taşı nişin tabanında
+        _BOSLUK.append(("acik", g, c, u0, u1, z0, z1))
+        c.kutu(g, u0, u1, -0.14, 0.02, z0 - 0.03, z0, PORTLAND)
+        c2 = C((c.o[0] - c.n[0] * 0.12, c.o[1] - c.n[1] * 0.12), c.u, c.n, c.L)
+        return panelli_kapi(g, c2, u0, u1, z0, z1, mat, cift, cam_ust)
     m = mat or VR
     w, h = u1 - u0, z1 - z0
     um = (u0 + u1) / 2
