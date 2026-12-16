@@ -21,6 +21,7 @@ namespace KuryeTycoon
         const int MeshAdim = 4;          // mesh: kare başına 4×4 hücre (nehir kıyısı eğimi için)
 
         enum Desen { Cim, Bahce, Kaldirim, Plaka, Beton, Kum, Toprak }
+        const int DesenSayi = 7;         // u335: Toprak (yeşilsiz) eklendi; ağırlık dizileri bu boyda
 
         static Texture2D doku;
         static Material malzeme;
@@ -368,7 +369,7 @@ namespace KuryeTycoon
             var tb0 = taban;
             System.Threading.Tasks.Parallel.For(0, th, j =>
             {
-                var agirlik = new float[6];
+                var agirlik = new float[DesenSayi];
                 float wy = -0.5f + (j + 0.5f) / PK;
                 for (int i = 0; i < TW; i++)
                 {
@@ -378,14 +379,14 @@ namespace KuryeTycoon
                     int ix = Mathf.FloorToInt(gx), iy = Mathf.FloorToInt(gy);
                     if (saf[ix, iy] && saf[ix + 1, iy] && saf[ix, iy + 1] && saf[ix + 1, iy + 1]) { tb0[j * TW + i] = bosRenk; continue; }
                     float fx = Yumusat(gx - ix), fy = Yumusat(gy - iy);
-                    for (int q = 0; q < 6; q++) agirlik[q] = 0f;
+                    for (int q = 0; q < DesenSayi; q++) agirlik[q] = 0f;
                     agirlik[(int)desen[ix, iy]] += (1 - fx) * (1 - fy);
                     agirlik[(int)desen[ix + 1, iy]] += fx * (1 - fy);
                     agirlik[(int)desen[ix, iy + 1]] += (1 - fx) * fy;
                     agirlik[(int)desen[ix + 1, iy + 1]] += fx * fy;
                     Color c = Color.black;
                     float top = 0f;
-                    for (int q = 0; q < 6; q++)
+                    for (int q = 0; q < DesenSayi; q++)
                     {
                         if (agirlik[q] < 0.02f) continue;
                         c += Renk((Desen)q, wx, wy) * agirlik[q];
