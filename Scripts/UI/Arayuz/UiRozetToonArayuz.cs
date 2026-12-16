@@ -38,6 +38,9 @@ namespace KuryeTycoon
             panel.Query(className: "rk-odak-yildiz").ForEach(e => e.style.unityBackgroundImageTintColor = kart ? new Color(0.96f, 0.78f, 0.36f) : new Color(0.86f, 0.62f, 0.12f));
         }
 
+        /// <summary>u322'nin pirinç isimlik / kurye çantası / pense eşyaları (u323: Erman beğenmedi, kapalı).</summary>
+        static readonly bool RpU322Esyalar = false;
+
         void RkToonArayuz(VisualElement hap, VisualElement alt)
         {
             if (Resources.Load<Texture2D>("UI/ArayuzToon/etiket_kraft") == null) return;
@@ -56,9 +59,10 @@ namespace KuryeTycoon
             bool zarfVar = Resources.Load<Texture2D>("UI/ArayuzToon/zarf") != null;
             // u322 (Erman: not bloğu, zarf ve silgi "alakasız / dandik"): başlık pirinç masa isimliği, ana eylem kurye çantası,
             // sıfırlama rozet sökme pensesi (RozetToon.uss > u322). Resimler yoksa önceki eşyalar kalır.
-            bool cantaVar = Resources.Load<Texture2D>("UI/ArayuzToon/kurye_canta") != null;
-            bool penseVar = Resources.Load<Texture2D>("UI/ArayuzToon/pense") != null;
-            panoPerde?.EnableInClassList("rp-isimlikli", Resources.Load<Texture2D>("UI/ArayuzToon/isimlik") != null);
+            // u323: Erman üçünü de beğenmedi; yenileri hazır olana kadar kapalı (önceki not bloğu, zarf, silgi görünür)
+            bool cantaVar = RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/kurye_canta") != null;
+            bool penseVar = RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/pense") != null;
+            panoPerde?.EnableInClassList("rp-isimlikli", RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/isimlik") != null);
             // u306: "Geri" bardak altında: ok yok (Erman), yazı tam ortada
             if (Resources.Load<Texture2D>("UI/ArayuzToon/bardak_alti") != null)
                 panoPerde?.Query<Button>(className: "pano-geri").ForEach(g => g.text = g.text.TrimStart('\u2190', ' ').Trim());
