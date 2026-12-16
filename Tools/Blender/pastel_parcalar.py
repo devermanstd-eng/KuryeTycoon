@@ -3653,6 +3653,15 @@ def _kemerli_acik(g, c, u0, u1, za, zs, r, tip, n=14):
         _BOSLUK.append(("acik", g, c, ua, ub, za, yuk((ua + ub) / 2)))
 
 
+def _acik_kaydir(g, c, u0, u1, z0, z1, d):
+    """u341: paneli olan cephede (u0–u1, z0–z1) boşluğu açar ve d kadar gerideki cephe düzlemini döndürür (vitrin camı ve
+    kayıtları oraya çizilir); panel yoksa aynı cephe."""
+    if _BOSLUK is not None and any(k[0] == "panel" and k[2] is c for k in _BOSLUK):
+        _BOSLUK.append(("acik", g, c, u0, u1, z0, z1))
+        return C((c.o[0] - c.n[0] * d, c.o[1] - c.n[1] * d), c.u, c.n, c.L)
+    return c
+
+
 def sash(g, c, u0, u1, z0, z1, bolme=(3, 2), bas="duz", perde=1, cam=CAM, t=0.06, d=0.05, denizlik=True, cerceve=SILME):
     """Giyotin (sash) pencere: ince beyaz kasa, ortada buluşma kaydı, cam kayıtları iz olarak (6/6 → bolme=(3, 2),
     2/2 → (2, 1), 1/1 → (1, 1)), taş denizlik. bas: duz · yarim · basik · sivri (kemerli baş; z1 üzengi kotu).
@@ -4088,6 +4097,13 @@ def sacak(g):
     c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.26, -0.08, 0.02, SILME)
     c.kutu(g, -0.02, HUCRE + 0.02, 0.2, 0.34, -0.02, 0.09, CT2)                # kalın saçak ucu (arduvazın bittiği yer)
     c.kutu(g, -0.02, HUCRE + 0.02, 0.26, 0.4, -0.1, -0.02, DEMIR_S)            # oluk
+    # u341: korniş altında konsol (modillion) sırası ve diş (dentil) bandı: gerçek Viktorya / Georgian saçağı
+    for i in range(8):
+        uu = 0.175 + i * 0.35
+        c.kutu(g, uu - 0.045, uu + 0.045, 0, 0.22, -0.2, -0.08, SILME)
+    for i in range(28):
+        uu = 0.05 + i * 0.1
+        c.kutu(g, uu - 0.025, uu + 0.025, 0, 0.06, -0.3, -0.22, SILME2)
 
 
 @parca("cati", "Saçak köşesi")
@@ -4270,14 +4286,15 @@ def vitrin(g):
     panel(g, c)
     _dukkan_pilastr(g, c)
     _kaide_panel(g, c, 0.12, HUCRE - 0.12, 0.55)
-    cokgen(g, c, [(0.12, 0.6), (HUCRE - 0.12, 0.6), (HUCRE - 0.12, 2.2), (0.12, 2.2)], VIT, 0.02)
+    ci = _acik_kaydir(g, c, 0.12, HUCRE - 0.12, 0.6, 2.2, 0.14)                   # u341: cam ve kayıtlar 14 cm geride
+    cokgen(g, ci, [(0.12, 0.6), (HUCRE - 0.12, 0.6), (HUCRE - 0.12, 2.2), (0.12, 2.2)], VIT, 0.02)
     c.kutu(g, 0.12, HUCRE - 0.12, 0, 0.1, 2.2, 2.3, VR)
-    c.kutu(g, 0.12, HUCRE - 0.12, 0.02, 0.07, 1.76, 1.81, VR)                     # üst ışıklık kaydı (transom)
+    ci.kutu(g, 0.12, HUCRE - 0.12, 0.02, 0.07, 1.76, 1.81, VR)                    # üst ışıklık kaydı (transom)
     for uu in (0.97, 1.83):
-        c.kutu(g, uu - 0.025, uu + 0.025, 0.02, 0.07, 0.6, 2.2, VR)
+        ci.kutu(g, uu - 0.025, uu + 0.025, 0.02, 0.07, 0.6, 2.2, VR)
     for uu in (0.4, 0.69, 1.26, 1.54, 2.11, 2.4):                                  # üst ışıklıkların küçük camları
-        iz(g, c, uu - 0.012, uu + 0.012, 1.81, 2.2, IZ_BEYAZ, 0.03)
-    _vitrin_ici(g, c, 0.2, HUCRE - 0.2, 0.62, 21, 6)
+        iz(g, ci, uu - 0.012, uu + 0.012, 1.81, 2.2, IZ_BEYAZ, 0.03)
+    _vitrin_ici(g, ci, 0.2, HUCRE - 0.2, 0.62, 21, 6)
 
 
 @parca("zemin", "Geniş vitrin (tek cam, alçak kaide)")
@@ -4286,12 +4303,13 @@ def vitrin_genis(g):
     panel(g, c)
     _dukkan_pilastr(g, c)
     _kaide_panel(g, c, 0.12, HUCRE - 0.12, 0.38, 3)
-    cokgen(g, c, [(0.12, 0.43), (HUCRE - 0.12, 0.43), (HUCRE - 0.12, 2.2), (0.12, 2.2)], VIT, 0.02)
+    ci = _acik_kaydir(g, c, 0.12, HUCRE - 0.12, 0.43, 2.2, 0.14)                  # u341: cam ve kayıtlar 14 cm geride
+    cokgen(g, ci, [(0.12, 0.43), (HUCRE - 0.12, 0.43), (HUCRE - 0.12, 2.2), (0.12, 2.2)], VIT, 0.02)
     c.kutu(g, 0.12, HUCRE - 0.12, 0, 0.1, 2.2, 2.3, VR)
-    c.kutu(g, 0.12, HUCRE - 0.12, 0.02, 0.07, 1.86, 1.91, VR)
-    c.kutu(g, 1.375, 1.425, 0.02, 0.07, 0.43, 2.2, VR)
-    iz(g, c, 0.45, 1.05, 1.1, 1.62, PM("Iz", "#f5c84a"), 0.024)                    # kampanya kâğıdı
-    _vitrin_ici(g, c, 0.2, HUCRE - 0.2, 0.45, 22, 6)
+    ci.kutu(g, 0.12, HUCRE - 0.12, 0.02, 0.07, 1.86, 1.91, VR)
+    ci.kutu(g, 1.375, 1.425, 0.02, 0.07, 0.43, 2.2, VR)
+    iz(g, ci, 0.45, 1.05, 1.1, 1.62, PM("Iz", "#f5c84a"), 0.024)                   # kampanya kâğıdı
+    _vitrin_ici(g, ci, 0.2, HUCRE - 0.2, 0.45, 22, 6)
 
 
 @parca("zemin", "Dükkân kapısı (girintili, camlı, üst ışıklıklı, karo eşikli)")
