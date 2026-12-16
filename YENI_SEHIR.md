@@ -8,6 +8,8 @@
 > - **Kurallar (Erman, 22:42):** canlı şeyler (insan, hayvan: kuğu, ördek, koyun vb.) MODELLENMEZ; asset olarak alınacak.
 >   Hiçbir binanın altında zemin olmaz (arsa levhası, bahçe tabanı, kaldırım parçası yok): bina yalnız kendisi; zemin her zaman
 >   Sahne Atölyesi'nin zemininden gelir.
+>   Market / dükkân adlarının tabela tasarımları kötü (22:43): tabelalar, yazı biçimi ve yerleşimiyle menü sahnelerindeki tabela
+>   kalitesinde yeniden yapılacak (C3).
 > - **C1 Denetim:** mevcut parça kütüphanesinin (Tools/Blender/pastel_parcalar.py → Resources/Atolye/*.json) ve AtolyeKurucu'nun
 >   bütün parça / zemin / birleştirme kurallarının önizlemesi; görsel kusurlar ve mantık hataları listesi (bu dosyaya).
 > - **C2 Zemin:** Sahne Atölyesi zemin türleri (çim, toprak / tarla, patika, kaldırım + bordür, yol + şerit + yaya geçidi, meydan,
