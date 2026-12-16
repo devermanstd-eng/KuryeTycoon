@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// u293: toon Kayıtlı oyunlar ekranındaki açıklama BEZ AFİŞİ gerçek kumaş gibi dalgalanır (u292'deki bütün afişi döndüren
+    /// u293 (u294: yavaşladı, ipler düz): toon Kayıtlı oyunlar ekranındaki açıklama BEZ AFİŞİ gerçek kumaş gibi dalgalanır (u292'deki bütün afişi döndüren
     /// sallantı "yapay" bulundu). Afiş resmi (Resources/UI/ArayuzToon/bez_afis.png, 1280x230) arayüzde düz arka plan olarak
     /// değil, ızgara bir ağ (mesh) olarak çizilir ve her karede noktaları kaydırılır:
     ///  • İplerin üst ucu (resmin üst kenarı, duvardaki kablo kanalı) SABİT; ipler kuşgözüyle birlikte hafifçe salınır.
@@ -21,6 +21,7 @@ namespace KuryeTycoon
         const int KafNx = 40, KafNy = 10;
         // resimde (0–1): kumaşın üst kenarı, kuşgözlerinin yeri, kumaşın alt kenarı (kurulum_form.py > esya_bez_afis)
         const float KafKumasUst = 70f / 230f, KafKusgozY = 86f / 230f, KafKumasAlt = 196f / 230f;
+        const float KafIpU = 58f / 1280f;   // iplerin (kuşgözlerinin) yatay yeri, soldan; sağdaki 1 - bu
 
         void KysAfisKumasKur(VisualElement yazi)
         {
@@ -66,32 +67,42 @@ namespace KuryeTycoon
             vSat[0] = 0f; vSat[1] = KafKumasUst * 0.5f; vSat[2] = KafKumasUst; vSat[3] = KafKusgozY;
             for (int j = 4; j <= KafNy; j++) vSat[j] = Mathf.Lerp(KafKusgozY, 1f, (j - 3f) / (KafNy - 3f));
 
+            // u294: dalgalar ~2.5 kat yavaş (eskisi "çok hızlı" bulundu): dalga hızları 2.1 / 1.37 / 0.83 → 0.75 / 0.48 / 0.31
             float faz = Random.Range(0f, 50f);
             float t = 0f;
             Vector2 yaziKay = Vector2.zero;
 
-            // u,v (0–1, resimde) → kayma (piksel; afişin o anki boyuna göre)
+            // u,v (0–1, resimde) → kayma (piksel; afişin o anki boyuna göre).
+            // u294: ip bölgesi (kumaşın üstü) kumaş gibi bükülmez: her ip, üst ucu sabit DÜZ bir ip gibi kuşgözüyle birlikte
+            // döner (kayma = kuşgözünün kayması × yükseklik oranı). Eskiden ip bölgesi de dalgaya göre eğilip bükülüyordu.
             Vector2 Kayma(float u, float v, float g, float h)
             {
+                if (v < KafKumasUst)
+                {
+                    float ipU = u < 0.5f ? KafIpU : 1f - KafIpU;
+                    return KumasKayma(ipU, KafKusgozY, g, h) * (v / KafKusgozY);
+                }
+                return KumasKayma(u, v, g, h);
+            }
+
+            Vector2 KumasKayma(float u, float v, float g, float h)
+            {
                 // esinti şiddeti: yavaş değişir, arada sert esinti
-                float es = 0.55f + 0.30f * Mathf.Sin(t * 0.31f) * Mathf.Sin(t * 0.17f + 1.3f) + 0.25f * Mathf.Max(0f, Mathf.Sin(t * 0.23f + 0.7f)) * Mathf.Max(0f, Mathf.Sin(t * 1.1f));
-                // kumaşta aşağı inildikçe serbestlik (üst kenar 0.15, alt kenar 1); ip bölgesinde kuşgözüne doğru artar
-                float s;
-                if (v >= KafKumasUst) s = Mathf.Lerp(0.15f, 1f, Mathf.Clamp01((v - KafKumasUst) / (KafKumasAlt - KafKumasUst)));
-                else { float r = v / KafKumasUst; s = 0.15f * r * r; }
+                float es = 0.55f + 0.30f * Mathf.Sin(t * 0.13f) * Mathf.Sin(t * 0.07f + 1.3f) + 0.25f * Mathf.Max(0f, Mathf.Sin(t * 0.09f + 0.7f)) * Mathf.Max(0f, Mathf.Sin(t * 0.42f));
+                // kumaşta aşağı inildikçe serbestlik (üst kenar 0.15, alt kenar 1)
+                float s = Mathf.Lerp(0.15f, 1f, Mathf.Clamp01((v - KafKumasUst) / (KafKumasAlt - KafKumasUst)));
                 // köşelerde bağlı: üst kenarda iki uç neredeyse sabit, aşağıda uçlar da serbest
                 float uc = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI);
                 float bag = Mathf.Lerp(Mathf.Pow(uc, 0.6f), 0.55f + 0.45f * uc, Mathf.Clamp01((v - KafKusgozY) / (KafKumasAlt - KafKusgozY)));
-                if (v < KafKumasUst) bag = 1f;
                 float x = u * g;
                 // iki yöne giden dalgalar (piksel cinsinden dalga boyu; afiş ne kadar genişse o kadar dalga)
-                float d1 = Mathf.Sin(x * 0.0165f - t * 2.1f + faz);
-                float d2 = Mathf.Sin(x * 0.0290f + t * 1.37f + 0.8f * faz);
-                float d3 = Mathf.Sin(x * 0.0071f - t * 0.83f + 2.1f);
+                float d1 = Mathf.Sin(x * 0.0165f - t * 0.75f + faz);
+                float d2 = Mathf.Sin(x * 0.0290f + t * 0.48f + 0.8f * faz);
+                float d3 = Mathf.Sin(x * 0.0071f - t * 0.31f + 2.1f);
                 float dy = es * s * bag * (3.2f * d1 + 1.6f * d2 + 2.2f * d3);
                 // sert esintide alt kenar kalkar (yukarı = eksi), altındakiler görünür
-                dy -= es * es * s * s * bag * 3.5f * (0.5f + 0.5f * Mathf.Sin(t * 0.9f + x * 0.004f));
-                float dx = es * s * 1.4f * Mathf.Sin(x * 0.011f - t * 1.6f + 1.7f + v * 2f);
+                dy -= es * es * s * s * bag * 3.5f * (0.5f + 0.5f * Mathf.Sin(t * 0.35f + x * 0.004f));
+                float dx = es * s * 1.4f * Mathf.Sin(x * 0.011f - t * 0.6f + 1.7f + v * 2f);
                 return new Vector2(dx, dy);
             }
 
