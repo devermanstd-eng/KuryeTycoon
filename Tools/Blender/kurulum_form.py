@@ -2216,23 +2216,107 @@ def _dg_serit(xs, merkez, gen, z, ad, mat, L, ust=0.0):
     return _nesne(bm, ad, mat, L)
 
 
+def _dg_top(x, y, z, r, yass, mat, ad, L, rs, puruz=0.22, seg=20):
+    """Topak yaprak kumesi: kure, yuzeyi duzensiz (kucuk tumsekler: yapraklarin olusturdugu kabarik kumeler), alti hafif duz."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(8, seg // 2), radius=1.0)
+    f = [rs.uniform(2.0, 4.0) for _ in range(3)]
+    p = [rs.uniform(0, 6.283) for _ in range(3)]
+    for v in bm.verts:
+        q = v.co
+        tum = (math.sin(q.x * f[0] + p[0]) * math.sin(q.y * f[1] + p[1]) * math.sin(q.z * f[2] + p[2]))
+        k = 1.0 + puruz * tum + 0.08 * math.sin(q.x * 9.0 + q.y * 7.0 + p[0])
+        zz = q.z if q.z > -0.35 else -0.35 + (q.z + 0.35) * 0.35        # alti basik
+        v.co = Vector((x + q.x * r * k, y + q.y * r * k, z + zz * r * yass * k))
+    return _nesne(bm, ad, mat, L)
+
+
+def _dg_dal(x0, y0, z0, x1, y1, z1, r0, r1, mat, L):
+    """Govdeden cikan hafif egik dal (incelen boru)."""
+    yol = []
+    for i in range(7):
+        t = i / 6.0
+        bx = x0 + (x1 - x0) * t
+        by = y0 + (y1 - y0) * t
+        bz = z0 + (z1 - z0) * (t ** 0.8)
+        yol.append((bx, by, bz))
+    boru_yol(yol, (r0 + r1) * 0.5, mat, "Dg_dal", L, segs=8)
+
+
 def _dg_agac(x, y, r, M, L, tur, rs):
+    """u325b (Erman: "agaclar cok detaysiz"): agac turleri ayrintili.
+    yaprak: hafif egik govde + 3-4 dal, her dalin ucunda ve tepede 9-14 duzensiz topak (uc ton yesil: golge tarafi koyu, tepe
+    acik), aralarda koyu ic kumeler (derinlik), govdenin dibinde kok kabartisi ve cimen; kozalak: govde + 6 kademeli sarkik
+    dalli katman (her katman 9 sivri ucta asagi kivrik, ust katmanlar acik), tepede ince sivri uc; hus (kayin): beyaz govde,
+    koyu benekler, seyrek acik yesil topaklar."""
     z = _dg_yuk(x, y)
     if tur == 'kozalak':
-        silindir_z(x, y, z - 0.2, z + 1.0 * r, 0.16 * r, M['govde'], "Dg_govde", L, segs=10, pah=0.0)
-        for k in range(3):
-            zz = z + (0.8 + 1.05 * k) * r
-            silindir_z(x, y, zz, zz + 1.7 * r, (1.25 - 0.32 * k) * r, M['kozalak'], "Dg_kozalak", L, segs=14,
-                       r_ust=0.08 * r, pah=0.0)
+        h = 6.2 * r
+        silindir_z(x, y, z - 0.2, z + h * 0.35, 0.17 * r, M['govde'], "Dg_govde", L, segs=10, pah=0.0)
+        n = 6
+        for k in range(n):
+            t = k / (n - 1)
+            zz = z + h * (0.16 + 0.70 * t)
+            rr = (1.55 - 1.15 * t) * r
+            bm = bmesh.new()
+            uc = 9 + (k % 2)
+            don = rs.uniform(0, 6.283)
+            merkez_ust = bm.verts.new((x, y, zz + rr * 1.05))
+            halka = []
+            for i in range(uc * 2):
+                a = don + math.pi * i / uc
+                d = rr * (1.0 if i % 2 == 0 else 0.62)
+                sark = -0.22 * rr if i % 2 == 0 else 0.0
+                halka.append(bm.verts.new((x + d * math.cos(a), y + d * math.sin(a), zz + sark)))
+            alt = bm.verts.new((x, y, zz + 0.1 * rr))
+            for i in range(len(halka)):
+                j = (i + 1) % len(halka)
+                bm.faces.new((merkez_ust, halka[i], halka[j]))
+                bm.faces.new((alt, halka[j], halka[i]))
+            _nesne(bm, "Dg_kozalak", M['kozalak_acik'] if k >= n - 2 else M['kozalak'], L, duz=True)
+        silindir_z(x, y, z + h * 0.86, z + h * 1.02, 0.12 * r, M['kozalak_acik'], "Dg_kozalak_uc", L, segs=8, r_ust=0.01, pah=0.0)
         return
-    silindir_z(x, y, z - 0.2, z + 1.5 * r, 0.20 * r, M['govde'], "Dg_govde", L, segs=10, pah=0.0)
-    yap = M['yaprak'] if rs.random() < 0.6 else M['yaprak2']
-    for k in range(4):
-        a = rs.random() * 6.283
-        d = 0.0 if k == 0 else 0.55 * r
-        rr = (1.15 if k == 0 else 0.8 + 0.25 * rs.random()) * r
-        kubbe(x + d * math.cos(a), y + d * math.sin(a), z + (2.3 if k == 0 else 1.9 + 0.6 * rs.random()) * r,
-              rr, rr, rr * 0.9, yap, "Dg_yaprak", L)
+    if tur == 'hus':
+        h = 3.6 * r
+        egim = rs.uniform(-0.25, 0.25)
+        silindir_z(x, y, z - 0.2, z + h, 0.12 * r, M['hus'], "Dg_hus", L, segs=10, r_ust=0.07 * r, pah=0.0)
+        for k in range(6):
+            zz = z + rs.uniform(0.3, 0.9) * h
+            a = rs.uniform(0, 6.283)
+            kubbe(x + 0.12 * r * math.cos(a), y + 0.12 * r * math.sin(a), zz, 0.05 * r, 0.05 * r, 0.10 * r, M['govde_koyu'], "Dg_hus_benek", L)
+        for k in range(7):
+            a = rs.uniform(0, 6.283)
+            d = rs.uniform(0.2, 0.75) * r
+            _dg_top(x + d * math.cos(a) + egim * r, y + d * math.sin(a), z + h * rs.uniform(0.7, 1.05), rs.uniform(0.45, 0.65) * r,
+                    1.1, M['yaprak_acik'] if k % 3 else M['yaprak2'], "Dg_hus_yaprak", L, rs, seg=14)
+        return
+    # yapraklı: govde (dipte genis), dallar, topaklar
+    h = 1.9 * r
+    ex, ey = rs.uniform(-0.18, 0.18) * r, rs.uniform(-0.18, 0.18) * r
+    yol = [(x + ex * t * t, y + ey * t * t, z - 0.2 + (h + 0.2) * t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    boru_yol(yol, 0.19 * r, M['govde'], "Dg_govde", L, segs=10)
+    for k in range(3):
+        a = rs.uniform(0, 6.283)
+        kubbe(x + 0.2 * r * math.cos(a), y + 0.2 * r * math.sin(a), z, 0.16 * r, 0.10 * r, 0.12 * r, M['govde'], "Dg_kok", L)
+    tx, ty, tz = x + ex, y + ey, z + h
+    uclar = [(tx, ty, tz + 0.9 * r)]
+    for k in range(rs.randint(3, 4)):
+        a = rs.uniform(0, 6.283) + k * 1.9
+        d = rs.uniform(0.75, 1.05) * r
+        ux, uy, uz = tx + d * math.cos(a), ty + d * math.sin(a), tz + rs.uniform(0.2, 0.7) * r
+        _dg_dal(tx, ty, tz - 0.3 * r, ux, uy, uz, 0.11 * r, 0.05 * r, M['govde'], L)
+        uclar.append((ux, uy, uz))
+    # ic koyu kumeler (derinlik), sonra dis topaklar: alt / golge tarafi koyu, ust acik
+    for (ux, uy, uz) in uclar:
+        _dg_top(ux, uy, uz, 0.62 * r, 0.9, M['yaprak_koyu'], "Dg_yaprak_ic", L, rs, seg=12)
+    n = rs.randint(9, 14)
+    for k in range(n):
+        ux, uy, uz = uclar[k % len(uclar)]
+        a = rs.uniform(0, 6.283)
+        d = rs.uniform(0.25, 0.6) * r
+        zz = uz + rs.uniform(-0.25, 0.55) * r
+        ton = M['yaprak_acik'] if zz > tz + 0.75 * r else (M['yaprak'] if rs.random() < 0.6 else M['yaprak2'])
+        _dg_top(ux + d * math.cos(a), uy + d * math.sin(a), zz, rs.uniform(0.42, 0.62) * r, 0.85, ton, "Dg_yaprak", L, rs)
 
 
 def doga_ornegi(cam, np):
@@ -2258,6 +2342,11 @@ def doga_ornegi(cam, np):
         'yaprak': duz_mat("Dg_yaprak", '#4F8E3A', 0.75, gurultu=0.15),
         'yaprak2': duz_mat("Dg_yaprak2", '#6AA444', 0.75, gurultu=0.15),
         'kozalak': duz_mat("Dg_kozalak", '#2F6B48', 0.8, gurultu=0.1),
+        'kozalak_acik': duz_mat("Dg_kozalak_acik", '#3F8256', 0.8, gurultu=0.1),
+        'yaprak_koyu': duz_mat("Dg_yaprak_koyu", '#356B2C', 0.8, gurultu=0.1),
+        'yaprak_acik': duz_mat("Dg_yaprak_acik", '#86BA4E', 0.75, gurultu=0.15),
+        'hus': duz_mat("Dg_hus", '#E8E4DA', 0.7),
+        'govde_koyu': duz_mat("Dg_govde_koyu", '#3A3430', 0.8),
         'cali': duz_mat("Dg_cali", '#5B9840', 0.8),
         'kaya': duz_mat("Dg_kaya", '#9A9AA0', 0.8, gurultu=0.3),
         'saz': duz_mat("Dg_saz", '#9DB054', 0.8),
@@ -2340,13 +2429,14 @@ def doga_ornegi(cam, np):
         y = Y0 - 8 + rs.random() * 22.0 * rs.random() ** 0.5
         if abs(y - _dg_nehir_y(x)) < _dg_nehir_gen(x) * 0.5 + 9.0:
             continue
-        _dg_agac(x, y, 1.5 + rs.random() * 0.9, M, L, 'kozalak' if rs.random() < 0.45 else 'yaprak', rs)
+        u_ = rs.random()
+        _dg_agac(x, y, 1.5 + rs.random() * 0.9, M, L, 'kozalak' if u_ < 0.42 else ('hus' if u_ < 0.52 else 'yaprak'), rs)
     for k in range(22):
         x = X0 + rs.random() * DOGA_GEN
         y = _dg_nehir_y(x) + rs.choice((-1, 1)) * (_dg_nehir_gen(x) * 0.5 + 4.5 + rs.random() * 4.0)
         if y > 10.0:
             continue
-        _dg_agac(x, y, 1.3 + rs.random() * 0.8, M, L, 'yaprak', rs)
+        _dg_agac(x, y, 1.3 + rs.random() * 0.8, M, L, 'hus' if rs.random() < 0.25 else 'yaprak', rs)
     # tarla sinirlarinda cali citi (hedgerow): tarlalarin arasindaki seritlerde kucuk calilar
     for (a, b, c, d) in parseller:
         if rs.random() < 0.5:
@@ -2392,6 +2482,13 @@ def doga_ornegi(cam, np):
     rgb = kademe(renk, isik, ref, np, 1)
     out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
     yaz_png(out, os.path.join(DOGA_CIKTI, "doga.png"), np)
+    # yakin cekim: orman kenari ve nehir kiyisi (agaclarin ayrintisi)
+    cam.data.ortho_scale = 26.0
+    cam.location = (-14.0, -82.0, 58.0)
+    renk, isik = toon_cizim(tg, "doga_yakin", W, H, np)
+    rgb = kademe(renk, isik, ref, np, 1)
+    out = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(rgb[..., :1])], axis=2)
+    yaz_png(out, os.path.join(DOGA_CIKTI, "doga_yakin.png"), np)
     AYAR.update(eski)
     log("doga ornegi:", os.path.join(DOGA_CIKTI, "doga.png"))
 
