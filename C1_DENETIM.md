@@ -1,0 +1,79 @@
+# C1 denetimi: Bina Atölyesi (görsel kısım)
+
+16.12.2026. Kaynak: `python3 Tools/Blender/pastel_parcalar.py --onizleme` (parça kataloğu: ~400 parça; 92 örnek tasarım). Ölçüt
+(YENI_SEHIR.md, Erman): menü sahneleri kalitesi, gerçeklik en üst düzeyde, mantık hatası ve kusur yok, canlı model yok, binanın
+altında zemin yok, tabela adları düzgün. Durum işaretleri: [ ] açık, [x] düzeldi.
+
+Bu dosya iki bölümden oluşuyor:
+- **Görsel kısım:** önizlemelerden, aşağıda.
+- **Kod kısmı:** AtolyeKurucu.cs ↔ pastel_parcalar.py birleştirme kurallarının eşliği, zemin yerleşimi, ölçek. Ayrı bir turda
+  bu dosyanın sonuna eklenecek.
+
+## A. Bütün parçalarda (sistem düzeyi)
+- [ ] A1 Yüzeyler tek düz renk. Tuğla örgüsü, taş derzi, arduvaz / kiremit sırası, sıva lekesi, ahşap damarı yok ya da çok silik.
+      Menüdeki gibi yapısal desen ve aşınma gerekli: GarajToon'un desen sistemi genişletilecek (tuğla, taş, arduvaz, kiremit, ahşap).
+- [ ] A2 Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
+      Kapılarda kasa ve eşik yok. Saçak altı (kornişin konsolları), yağmur oluğu ve iniş borusu çoğu binada eksik.
+- [ ] A3 Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
+      çok köşeli görünüyor.
+- [ ] A4 Tabela yazıları piksel blok harflerden oluşuyor (her harf ayrı parça, HARF tablosu).
+      Yazılar tabelanın kenarına taşıyor: "FISH & SHIPS", "SNACK BAR", "NON-STOP GYROS", "MCDANOLD'S".
+      Bazı harfler okunmuyor: "Ω" gibi duran simgeler, Biosparx'taki "x".
+- [ ] A5 Binaya gömülü süsler: binanın parçası olarak tasarımda duruyorlar ama sahneye ait olmalılar.
+      Örnekler: bank, saksı, fıçı, meyve kasası, çöp kutusu, sokak lambası, posta kutusu, şemsiyeli masa, bisiklet, menü panosu.
+      Kural: bina yalnız binadır; donatı Sahne Atölyesi'nde konur.
+- [ ] A6 Binanın altında zemin (Erman'ın kuralı). Yeşil arsa levhası ya da avlu döşemesi olanlar: bahceli_ev, cam_villa (havuzlu
+      bahçe), edwardian_malikane, georgian_kosk, hampstead_evi, kafe_onu, koy_kulubesi, odunluklu_ev, park_kosesi, avlulu_blok
+      (avlu döşemesi), village_store, yari_ahsap_kir_evi, villa, konut_blogu (çimli taban).
+      Oyun tarafı da kaldırılacak: City3D.OwnLotDepth ve OwnSidewalkTop yükseltmesi.
+- [ ] A7 Canlı modeller (Erman: modellenmeyecek, asset gelecek). ahir_uzun önündeki koyunlar; çevre kütüphanesinde ~20 hayvan
+      tanımı (kuğu, ördek, yavru, koyun, inek...). Hepsi kaldırılacak; yerleri asset bağlantısı için işaretlenecek.
+- [ ] A8 Bina parçası sayılmış bahçe öğeleri yerinden kopuk duruyor.
+      Örnekler: bahçe duvarı / çit parçaları binadan ayrık ve aralıklı (koy_beyaz, koy_ikiz, kucuk_ev, koy_tas_ev, kaideli_ev),
+      havada ağaçlar (kucuk_ev, koy_tudor yanındaki ağaç), çit kesitleri birbirine bağlanmıyor.
+      A5 / A6 ile birlikte çözülecek: bunlar sahne öğesi olacak.
+
+## B. Çatılar ve bacalar (mantık)
+- [ ] B1 Parapetin üstünde, binanın köşelerinde bağımsız yükselen "duvar bacalar" (biosparx, bakery, flowers, harbour_24,
+      pharmacy, pizza_hat, post_office, sushi_samurai, georgian binalar). Gerçekte baca yığını yan duvarın (ortak duvar) içinden
+      çıkar ve çatıyla birleşir. Kuralı gerçekçi yerleşime çekmek gerek.
+- [ ] B2 Parapet arkasındaki kırma çatı parapetten içeride kalıyor; aradaki düz gri alan "çatı yok" gibi görünüyor.
+      Parapet oluğu (gutter) ve çatı eteği eksik.
+- [ ] B3 "books" ve "ince_kule": çatı sırtının iki ucunda çatıdan bağımsız, boşlukta yükselen kalkan duvarlar
+      (Erman'ın gördüğü hata). Kalkan duvarı çatı eğimine uymalı.
+- [ ] B4 Kırma çatıların mahyası ve dönüşleri (hip / ridge) kapak taşı olmadan, sıra izleri çok seyrek. Kiremit / arduvaz sırası (A1).
+- [ ] B5 Çatı pencereleri (dormer) çatıya oturmuyor, kutu gibi duruyor. Örnekler: kebab_king, opera, georgian binalar.
+- [ ] B6 Düz çatılı binalarda (market_24, sparx_express, hospital, swan_centre, galleria) yalnız birkaç klima kutusu var.
+      Gerçek ayrıntı yok: parapet kapak taşı, çatı çıkışı, menfez, su yalıtımı tonları.
+
+## C. Oranlar ve ölçek
+- [ ] C1a Kat yüksekliği bütün binalarda 3 m. Georgian ve Victorian zemin ile 1. kat gerçekte daha yüksek (3,4–4 m); dükkân katı
+      ~4 m. Tek tip yükseklik binaları "kutu yığını" gibi gösteriyor.
+- [ ] C1b Kapı ölçüsü tutarsız. market_hall'da kapı çatıya göre çok küçük; ahır kapıları kat yüksekliğinde.
+- [ ] C1c Basamaklı cam kule (basamakli_kule), ikiz kule, ince tuğla kule (ince_kule: 8 kat × 1 aks) gerçekçi değil.
+      Kule tipolojileri yeniden tasarlanacak.
+- [ ] C1d Ahır ve ambarlar (ahir_ahsap, ahir_tas, ambar_tugla): pencereler ahşap kaplamanın üst sırasında rastgele.
+      Gerçek ahır açıklıkları (büyük kapı, havalandırma pencereleri, saman kapağı) yok.
+- [ ] C1e Kır evlerinin yan duvarlarında taş baca kütlesi binadan kopuk ve çatıdan çok yüksek (yari_ahsap_kir_evi, koy_*).
+
+## D. Cephe ve dükkân
+- [ ] D1 Dükkân cepheleri (shopfront): pilaster, konsol (corbel), fascia kornişi, alt pano (stallriser) yok ya da tek renk.
+      Victoria dükkân cephesinin gerçek bölümleri eklenecek.
+- [ ] D2 Tenteler hep aynı açıda ve boyda; tente kasası ve kolu yok.
+- [ ] D3 Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
+      Menüdeki cam: koyu iç, açık yansıma bandı, kayıt (muntin).
+- [ ] D4 Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
+- [ ] D5 Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
+      Gerçek binalarda ortak duvar (sağır, bacalı) ya da pencereli yan cephe olur. Kural netleşecek.
+
+## E. Tabelalar ve yazı (A4'ün ayrıntısı)
+- [ ] E1 Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
+      tea room), modern sans (market, express, hospital).
+- [ ] E2 Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
+- [ ] E3 Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
+
+## F. Sonraki tur (kod kısmı)
+- AtolyeKurucu.cs birleştiricisi ile pastel_parcalar.py bina() aynı mı? Her kural tek tek karşılaştırılacak.
+- ZeminYerlesim zemin kuralları: yol / kaldırım / bordür / yaya geçidi / rıhtım / yamaç komşuluk mantığı (C2'nin girişi).
+- City3D'deki ölçek ve oturtma: OwnLotDepth, AtolyeBoyCarpani, ArsaOlculu, 12,5 / 14 m arsa.
+- Gece ve mevsim kopyaları (PastelKoseMevsim, gece ışığı kopyası): GarajToon'da karşılıkları.
