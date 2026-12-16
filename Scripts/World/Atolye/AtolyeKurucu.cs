@@ -480,6 +480,8 @@ namespace KuryeTycoon
             return HarfAdimTablo.TryGetValue(char.ToUpperInvariant(ch), out float a) ? a : HarfBosluk;
         }
 
+        static readonly HashSet<string> YuksekKapi = new HashSet<string> { "gt_kapi", "s_kapi" };   // u345: pastel_parcalar.py: YUKSEK_KAPI
+
         static float SatirGenislik(string m)
         {
             float t = -HarfAra;
@@ -856,16 +858,30 @@ namespace KuryeTycoon
                 var sira = new List<int> { kapiX };
                 for (int x = kapiX - 1; s.OnAcik(x, kapiY); x--) sira.Insert(0, x);
                 for (int x = kapiX + 1; s.OnAcik(x, kapiY); x++) sira.Add(x);
-                if (metin.Length > 0)
+                // u345: yüksek portal (gotik kapı, sıva portiko) bant yüksekliğine çıkar: bant kapı hücresini atlar, bant, yazı ve simge
+                // iki yandaki parçalardan uzun olana (eşitse sola); tek hücrede bant yok. pastel_parcalar.py: YUKSEK_KAPI.
+                var parcalar = new List<List<int>>();
+                if (s.kapiParca != null && YuksekKapi.Contains(s.kapiParca))
+                {
+                    var solP = sira.FindAll(x => x < kapiX);
+                    var sagP = sira.FindAll(x => x > kapiX);
+                    if (solP.Count > 0) parcalar.Add(solP);
+                    if (sagP.Count > 0) parcalar.Add(sagP);
+                }
+                else parcalar.Add(sira);
+                List<int> yaz = null;
+                foreach (var p in parcalar) if (yaz == null || p.Count > yaz.Count) yaz = p;
+                if (metin.Length > 0 && yaz != null)
                 {
                     // u344: konsol yalnız bandın iki ucunda (aradakiler harfleri örtüyordu). pastel_parcalar.py: tabela_bant_parca.
-                    for (int j = 0; j < sira.Count; j++)
+                    for (int j = 0; j < yaz.Count; j++)   // yazısız boş bant konmaz
                     {
-                        string bant = sira.Count == 1 ? "tabela_bant" : j == 0 ? "tabela_bant_sol" : j == sira.Count - 1 ? "tabela_bant_sag" : "tabela_bant_orta";
+                        string bant = yaz.Count == 1 ? "tabela_bant" : j == 0 ? "tabela_bant_sol" : j == yaz.Count - 1 ? "tabela_bant_sag" : "tabela_bant_orta";
                         if (!parca.ContainsKey(bant)) bant = "tabela_bant";
-                        s.Koy(bant, sira[j], kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                        s.Koy(bant, yaz[j], kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
                     }
-                    float W = sira.Count * HUCRE;
+                    int sira0 = yaz[0];
+                    float W = yaz.Count * HUCRE;
                     float sol = !Bos(T.simge) ? 0.75f : 0.2f;
                     // u344: orantılı dizgi (gerçek yazı tipi), bantta ortalı; sığmazsa iki satır, sonra küçülür. pastel_parcalar.py ile aynı.
                     foreach (var (satir, px, zm) in TabelaDizgi(metin, W - sol - 0.3f))
@@ -874,11 +890,11 @@ namespace KuryeTycoon
                         foreach (char ch in satir)
                         {
                             string ha = HarfAdi(ch);
-                            if (ha != null) s.Koy(ha, sira[0], kapiY, zm - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, "Duvar_On");
+                            if (ha != null) s.Koy(ha, sira0, kapiY, zm - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, "Duvar_On");
                             hx += (HarfAdim(ch) + HarfAra) * px;
                         }
                     }
-                    if (!Bos(T.simge)) s.Koy(T.simge, sira[0], kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
+                    if (!Bos(T.simge)) s.Koy(T.simge, sira0, kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
                 }
                 if (T.aks != null && T.aks.Length > 0 && !GercekciMalzeme.Acik)   // u342: dükkân önü eşyaları (kasa, fıçı, masa ...) yok
                 {

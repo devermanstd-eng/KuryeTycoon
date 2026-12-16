@@ -4621,6 +4621,9 @@ ekle("tabela_bant_sag", "zemin", "Tabela panosu: çok hücreli bandın sağ ucu 
 ekle("tabela_bant_orta", "zemin", "Tabela panosu: çok hücreli bandın ara hücresi (konsolsuz)", lambda g: _tabela_bant(g, False, False))
 
 
+YUKSEK_KAPI = {"gt_kapi", "s_kapi"}     # u345: tabela bandının yüksekliğine çıkan portallar (AtolyeKurucu.cs: YuksekKapi)
+
+
 def tabela_bant_parca(j, n):
     if n == 1:
         return "tabela_bant"
@@ -5272,15 +5275,17 @@ def gt_zemin(g):
 def gt_kapi(g):
     c = on()
     _gt_duvar(g, c, 54)
-    um, zs, r = 1.4, 1.75, 0.62
+    # u345: eski portal (r 0.62, üzengi 1.75) dış halkasıyla 3.33 m'ye çıkıyor, üst katın döşemesine (3.0) ve tabela bandına
+    # giriyordu. Şimdi kapı tepesi 2.44 m, dış halka 2.82 m (kat silmesinin altında); tabelalı binada bant bu hücreyi atlar.
+    um, zs, r = 1.4, 1.5, 0.55
     cokgen(g, c, [(um - r, 0.16), (um + r, 0.16)] + _yay(um, zs, r, "sivri", 6), AHSAP2, 0.03)
     iz(g, c, um - 0.013, um + 0.013, 0.16, zs + r * 1.7, IZ_DEMIR, 0.036)
-    for zz in (0.6, 1.5):
+    for zz in (0.6, 1.4):
         iz(g, c, um - r + 0.06, um + r - 0.06, zz, zz + 0.05, IZ_DEMIR, 0.036)
-    for a, b in ((um - r - 0.2, um - r), (um + r, um + r + 0.2)):
+    for a, b in ((um - r - 0.16, um - r), (um + r, um + r + 0.16)):
         c.kutu(g, a, b, 0, 0.14, 0.0, zs, PORTLAND)
-    kemer_halka(g, c, um, zs, r, 0.2, PORTLAND, "sivri", 6, 0.14)
-    kemer_halka(g, c, um, zs, r + 0.2, 0.09, PORTLAND2, "sivri", 6, 0.08)
+    kemer_halka(g, c, um, zs, r, 0.16, PORTLAND, "sivri", 6, 0.14)
+    kemer_halka(g, c, um, zs, r + 0.16, 0.07, PORTLAND2, "sivri", 6, 0.08)
     c.kutu(g, 0.4, 2.4, 0, 0.6, 0.0, 0.16, PORTLAND)
     c.kutu(g, 0.3, 2.5, 0.6, 0.9, 0.0, 0.08, PORTLAND2)
 
@@ -10046,6 +10051,7 @@ def yerlesim(t):
         return r
 
     zorla = [None]
+    kapi_parca = [None]
 
     def koy(ad, x, y, z, don, r, zs=1.0, kay=(0.0, 0.0), olcek=1.0, grup=None):
         """grup: prefabdaki ayrı çocuk (Govde, Cati, Duvar_On/Sag/Arka/Sol, Ic, Ampul, Poset, Kepenk). Verilmezse
@@ -10139,6 +10145,8 @@ def yerlesim(t):
             if ad == "duvar_duz" and tarz == APARTMAN and not T["duvar"] and not cephe_yuzu:
                 cizilen = duz_varyant(x, y, i, k, tohum)
             koy(cizilen, x, y, z, i, r, grup=dg)
+            if kapi_yuzu:
+                kapi_parca[0] = cizilen                         # u345: tabela bandı yüksek portalı atlar
             if cephe_yuzu and tarz != KAIDE:
                 koy(T["cephe"], x, y, z, i, r)
             if ad in SAKSI_ALIR and hk % 5 == 0:
@@ -10216,10 +10224,17 @@ def yerlesim(t):
         while on_acik(x, ky):
             sira.append(x)
             x += 1
-        if metin:
-            for j, x in enumerate(sira):
-                koy(tabela_bant_parca(j, len(sira)), x, ky, 0.0, 0, r, grup="Duvar_On")
-            W = len(sira) * HUCRE
+        # u345: yüksek portal (gotik kapı, sıva portiko) bant yüksekliğine çıkar: bant kapı hücresini atlar, bant, yazı ve simge
+        # iki yandaki parçalardan uzun olana (eşitse sola); tek hücrede bant yok (Viktorya garı / okulu gibi).
+        parcalar = [sira]
+        if kapi_parca[0] in YUKSEK_KAPI:
+            parcalar = [p for p in ([x for x in sira if x < kx], [x for x in sira if x > kx]) if p]
+        yaz = max(parcalar, key=len) if parcalar else []
+        if metin and yaz:
+            for j, x in enumerate(yaz):                    # yazısız boş bant konmaz
+                koy(tabela_bant_parca(j, len(yaz)), x, ky, 0.0, 0, r, grup="Duvar_On")
+            sira0 = yaz[0]
+            W = len(yaz) * HUCRE
             sol = 0.75 if T["simge"] else 0.2
             # u344: orantılı dizgi (gerçek yazı tipi), bantta ortalı (eskiden 0.525 m harf 0.48 m banttan taşıyordu). Harf boyu en çok
             # 0.27 m (bandın ~%55'i); tek satırda 0.17 m'ye inmeden sığmazsa boşluktan iki satıra bölünür, yine de sığmazsa küçülür.
@@ -10228,10 +10243,10 @@ def yerlesim(t):
                 for ch in satir:
                     ha = harf_adi(ch)
                     if ha:
-                        koy(ha, sira[0], ky, zm - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup="Duvar_On")
+                        koy(ha, sira0, ky, zm - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup="Duvar_On")
                     x += (harf_adim(ch) + HARF_ARA) * px
             if T["simge"]:
-                koy(T["simge"], sira[0], ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
+                koy(T["simge"], sira0, ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
         if T["aks"] and not YALNIZ_BINA:
             j = 0
             for x in sira:

@@ -89,7 +89,7 @@ Bu dosya iki bölümden oluşuyor:
 - [ ] E2 Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
 - [x] E3 (u344: ortalı, harf bandın ~%55'i, uzun ad iki satır, aradaki konsollar kalktı) Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
 
-- [ ] E4 (u344'te görüldü) central_station: kapının kemerli alınlığı tabela bandına giriyor, ortadaki harfleri örtüyor. Kapı yüksekse bant kapı hücresini atlamalı ya da yazı iki yana bölünmeli.
+- [x] E4 (u345: gotik portal küçüldü, dış halka 3.33 → 2.82 m; gt_kapi / s_kapi olan binada bant kapı hücresini atlar, yazı uzun yanda) (u344'te görüldü) central_station: kapının kemerli alınlığı tabela bandına giriyor, ortadaki harfleri örtüyor. Kapı yüksekse bant kapı hücresini atlamalı ya da yazı iki yana bölünmeli.
 
 ## F. Sonraki tur (kod kısmı)
 - AtolyeKurucu.cs birleştiricisi ile pastel_parcalar.py bina() aynı mı? Her kural tek tek karşılaştırılacak.
