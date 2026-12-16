@@ -274,6 +274,7 @@ namespace KuryeTycoon
                 aysSekmeler.Add(k);
             }
 
+            AyhKur(resimKap);   // KANCA: tıklanınca sallanan aletler ve açılan alet çantası (UiAyarlarAletler.cs): yamaların üstünde, canlılığın altında
             AycKur();   // KANCA: sahnenin canlılığı (UiAyarlarCanli.cs): yamaların üstünde, defterin ve düğmelerin altında
             // Defter sayfası: kaydırılan ayar içeriği kâğıdın yazı alanında (kontroller kâğıt dilinde: AyarlarSahne.uss)
             var tahta = U.El(aysTuval, "ays-tahta");

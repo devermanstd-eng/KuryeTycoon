@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	شكرًا لكم!
 Pedalı çevir	أدر الدواسات
 Zili çal	اقرع الجرس
 Montu salla	هزّ السترة
+Tekeri çevir	أدِر العجلة
+Tabelayı salla	هزّ اللافتة
+Çantayı salla	هزّ الحقيبة
+Kepengi yokla	هزّ الباب المعدني
 Lambayı aç / kapat	تشغيل / إطفاء المصباح
 Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
 Saati kur	املأ الساعة

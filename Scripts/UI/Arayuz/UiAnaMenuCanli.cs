@@ -304,7 +304,9 @@ namespace KuryeTycoon
         void AmcIcYaz(float simdi, float dt, float kesinti)
         {
             // masa lambası: yavaş nefes ve çok hafif titreme; şimşekten sonra bir an kırpışır
-            amcLamba.style.opacity = (0.15f + 0.035f * Mathf.Sin(simdi * 0.8f) + 0.03f * (Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f)) * kesinti;
+            // u254: lamba tıklanıp söndürülünce parıltısı da söner; yanıkken biraz daha belirgin (ışığı daha etkili)
+            float lambaYanik = 1f - AmkKonum("lamba");   // dil:yok
+            amcLamba.style.opacity = (0.22f + 0.04f * Mathf.Sin(simdi * 0.8f) + 0.03f * (Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f)) * kesinti * lambaYanik;
             // tavandaki ampul: rüzgârda salınır; duvardaki / masadaki ışık havuzu ters yöne kayar
             float genlik = amcAmpulPm * (0.006f + 0.05f * amgRuzgarSev);
             float salinim = Mathf.Sin(simdi * 1.25f) * genlik + Mathf.Sin(simdi * 2.9f + 1f) * genlik * 0.25f;
@@ -319,7 +321,8 @@ namespace KuryeTycoon
                 amcEkranHedef = 0.55f + (float)amgRastgele.NextDouble() * 0.7f;
             }
             amcEkranSev = Mathf.MoveTowards(amcEkranSev, amcEkranHedef, dt * 2.5f);
-            amcEkran.style.opacity = 0.11f * amcEkranSev + 0.015f * Mathf.Sin(simdi * 7f);
+            // u254: dizüstü kapanınca ekranın ışığı da söner
+            amcEkran.style.opacity = Mathf.Max(0f, 0.11f * amcEkranSev + 0.015f * Mathf.Sin(simdi * 7f)) * (1f - AmkKonum("dizustu"));   // dil:yok
             // akü şarjda: ışıkları yanıp söner (1,6 sn); şarj aleti yavaşça nefes alır. Yeni render'da akünün yalnız dördüncü
             // gösterge ışığı yanıp söner (LCD'deki sıradaki hücreyle aynı tempo: 1,2 sn; UiAnaMenuEsya.cs)
             // Şarj dolunca (AnaMenuDetay.SarjDolu; UiAnaMenuDetay.cs) yanıp sönme ve nefes durur: yeşil ışıklar sabit yanar.

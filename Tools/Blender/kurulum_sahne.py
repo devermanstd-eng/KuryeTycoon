@@ -41,6 +41,10 @@ yamalari). Sahne tam kurulur ama sahne.png ve katman_*.png yeniden CIZILMEZ (dis
 kareleri cizilir, e_<kod>_*.png yamalari yazilir ve yerlesim.json'daki kayitlari yenilenir / eklenir. Yeni bir etkilesim
 eklendiginde butun sahneyi (ve 35 pedal karesini) yeniden cizmemek icin. Diskteki sahne.png bu betigin taban durusuyla ayni
 olmali (kamera, isik, nesne yerleri degismediyse oyledir); kupa icin diskte e_lamba_1.png de olmali.
+YALNIZ MONT KATMANI (u250; ~3-6 dk): KURYE_KURULUM_SADECE=mont (Unity: Kurye Tycoon > Blender > Kurulum sahnesi: yalniz mont
+katmani; toon icin "(toon deneme): yalniz mont katmani"). Sahne tam kurulur; sahne.png, katmanlar ve etkilesim kareleri CIZILMEZ:
+yalniz montun cevresindeki kucuk dikdortgen birkac kez cizilir ve mont_arka / mont_golge / mont_katman(_ana / _ikincil) / mont_kask
+.png yazilir, yerlesim.json'a "montKatman" eklenir (gerisi aynen kalir). Ayrinti: "mont katmani" bolumu. Tam uretim de bunlari yazar.
 Arma ve marka adi (arayuz yazar; bkz. baski_yeri, baski_kayitlari): armalar = cantanin on / yan armasi (IKINCIL baski; arayuz
 simgeyi / harfi yazar; montta arma yok), yazilar = sirket adinin basildigi duz kumas bolgeleri (cantanin on cebi ve sag yani,
 montun gogsu: "mont" = sirket adi, "mont_alt" = altindaki kucuk sabit satir; ANA renk kumas, geometri eklenmez).
@@ -114,6 +118,7 @@ POZ = {}                  # etkilesim karelerinde oynatilan parcalar (kok / nesn
 GRUP = {}                 # etkilesimli nesne gruplari: kod -> [nesne] (sicak nokta ve yama alani bunlardan hesaplanir)
 GRUP_SICAK = {}           # sicak noktasi grubun yalniz bir parcasi olan etkilesimler: kod -> [nesne] (canta: yalniz kapak)
 ISIKLAR = []
+MK_KASK = []              # askidaki kaskin nesneleri (aski_ciz doldurur; mont katmaninda kask ayri: mk_uret)
 
 
 def ayar_oku():
@@ -2415,7 +2420,9 @@ def aski_ciz():
     mont_ciz(-2.62, -0.115)
     kok_kapat()
     GRUP['mont'] = list(OBJS[n_mont:])
+    n_kask = len(OBJS)
     kask_ciz(-2.215, -0.125, 1.77)
+    MK_KASK[:] = list(OBJS[n_kask:])
     # anahtarlik: halka, uc anahtar, kucuk deri etiket
     torus(0.016, 0.0014, kanca, (-2.87, -0.09, 1.822), axis='Y', seg=28, rseg=8)
     pir = metal('#B9A56A', 0.35)
@@ -3918,6 +3925,11 @@ def katman_yaz(sahne, alfa, hedef, pay=3, yaz=True):
 # 'pedallar' yere paralel kalir), 'zil' = gidondaki zil (POZ 'zil', 'zil_kol'). Bisiklet boyanmadigi icin bu yamalarin _ana /
 # _ikincil katmani yazilmaz (eski dosyalar ve .meta'lari silinir: yama_katman_yaz).
 MONT_ACI = (0.0, 1.4, 1.8, 0.7, -0.8, -0.5)          # derece; kare 0 = taban (u209: mont yalniz hafifce kipirdar)
+# u248: arayuz montu artik kareyle degil, sahne resmini egerek sallar (sonumlu sarkac + etegin gecikmesi: UiKurulumMont.cs);
+# kareler (e_mont_*) yalniz eski surumler icin uretilir. Donme noktasi askinin kancasi: yerlesim.json > etkilesimler > mont > cx, cy.
+MONT_KANCA = (-2.62, -0.09, 1.846)                    # aski_ciz'deki kok_cift("Ks_mont", ...) ile ayni nokta
+# u249: kask (kask_ciz) mont sallanirken kimildamamali: arayuz kask_yama.png / kask_yama.json'u kullanir. Sahne yeniden
+# render edilince (klasik ve toon) repo kokunden calistir: python3 Tools/Blender/kurulum_kask_yama.py (kask yeri degisirse oradaki KASK_*).
 # Pedal 'cark' (u237): aynakolun tam turu PEDAL_DURUS esit durusa bolunur (durus 0 = sahne.png, 1..PEDAL_DURUS-1 = kareler).
 # Arayuz aciyi kendi tutar: tiklayinca hiz verir, surtunmeyle yavaslatir, durdugu durusun karesinde BIRAKIR (tabana donmez);
 # sonraki tiklama o acidan devam eder. Durus sayisi arttikca yavas donus daha akici olur (kare sayisi = PEDAL_DURUS - 1).
@@ -4447,6 +4459,10 @@ def etkilesim_kaydi(d, px_x, px_y):
     if d['tur'] == 'saat':
         cu, cv = resimde(SAAT_X, SAAT_YUZ_Y, SAAT_Z)
         e["cx"], e["cy"], e["r"] = round(cu, 5), round(cv, 5), round(SAAT_R / (TW * (SAAT_YUZ_Y - KAM_Y)), 5)
+    elif d['kod'] == 'mont':
+        # askinin kancasi: arayuz montu bu nokta cevresinde dondurur / eger (UiKurulumMont.cs)
+        cu, cv = resimde(*MONT_KANCA)
+        e["cx"], e["cy"] = round(cu, 5), round(cv, 5)
     elif d['kod'] == 'kupa' and 'kupa' in POZ:
         # dik duran fincanin agzi (buhar buradan yukselir): merkez ve yaricap
         ag_ = POZ['kupa']['agiz']
@@ -6016,6 +6032,336 @@ def ks_toon_yamalari_yaz(alanlar, sahne, ana, iki, px_x, px_y):
                 pass
     return toplam
 
+# ------------------------------------------------------------------ mont katmani (u250)
+# Arayuz montu sallarken (UiKurulumMont.cs) eskiden sahne resmini egiyordu: arkasindaki duvar, supurgelik ve zemin de montla
+# bukuluyordu. Simdi Kayitlar anahtarlarindaki gibi (kayitlar_sahne.py > ky_anahtar_katmanlari_yaz) mont AYRI katmandir; hepsi
+# montun cevresindeki ayni dikdortgende (mk_alan; yerlesim.json > montKatman > x0..y1):
+#   mont_arka.png         montSUZ sahne (mont gizli: ne kendisi ne golgesi; kask ve gerisi var). Alfa yalniz montun ve golgesinin
+#                         degistirdigi yerde (sahne.png'den farki; montun cevresiyle sinirli): bisiklet, zil yamasi vb. ortulmez.
+#   mont_golge.png        montun duvara dusen golgesi (siyah, alfa = karartma; klasik: 'golge' cizimi / montsuz cizim, kask gizli).
+#                         Toon: kademeli golge lekeleri yerine montun maskesinden kucuk yumusak golge (ky_anahtar_toon_golge gibi).
+#   mont_katman.png       montun kendisi (askisi dahil; kask gizliyken: kaskin arkasinda kalan parcasi da tam), alfa = kaplama.
+#   mont_katman_ana.png / mont_katman_ikincil.png   boyanan parcalarin gri isigi (katman_*.png ile ayni kazanc), alfa = maske.
+#   mont_kask.png         kask (sahne.png'den; alfa = kaskin kaplamasi, montun onunde oldugu yerde 0): montun USTUNE cizilir.
+# Arayuz: arka sabit; golge (biraz gecikerek), mont ve boyanan katmanlari kanca (kx, ky) cevresinde doner / egilir; kask en ustte.
+# Dosyalar ya da montKatman yoksa arayuz eski yontemle (sahneyi egerek) sallar.
+MK_PAY = dict(sol=46, sag=46, ust=6, alt=26)              # px (1920 genislikte): montun dikdortgenine pay (golgesi dahil)
+MK_TOON_GOLGE = dict(dx=5, dy=4, r=3, guc=0.34, renk=(0.13, 0.11, 0.27))   # toon golgesi: saga-asagi kayik, yumusak, lacivert-mor
+
+
+def mk_alan(px_x, px_y):
+    """Montun (askisi dahil, taban durus) resimdeki dikdortgeni + MK_PAY: piksel (x0, y0, x1, y1; sol ustten) ya da None."""
+    obs = GRUP.get('mont') or []
+    if not obs:
+        return None
+    poz('mont', 0)
+    b = resim_kutusu(obs)
+    if b is None:
+        return None
+    s = px_x / 1920.0
+    x0, y0 = int(math.floor(b[0] * px_x - MK_PAY['sol'] * s)), int(math.floor(b[1] * px_y - MK_PAY['ust'] * s))
+    x1, y1 = int(math.ceil(b[2] * px_x + MK_PAY['sag'] * s)), int(math.ceil(b[3] * px_y + MK_PAY['alt'] * s))
+    return (max(0, x0), max(0, y0), min(px_x, x1), min(px_y, y1))
+
+
+def mk_gizle(obs, gizli):
+    for o in obs:
+        try:
+            o.hide_render = bool(gizli)
+        except Exception:
+            pass
+
+
+def mk_kamera(obs, gorunur):
+    """Nesneler kameraya gorunmez (golge dusurmeye devam eder). Blender'da yoksa False."""
+    try:
+        for o in obs:
+            o.visible_camera = bool(gorunur)
+        return True
+    except Exception as e:
+        log("visible_camera yok:", e)
+        return False
+
+
+def mk_opak_ayar():
+    """Opak cizim ayarlari (ana()'nin bastaki ayarlari): maske asamasindan sonra geri donmek icin."""
+    r = SC.render
+    r.film_transparent = False
+    r.image_settings.color_mode = 'RGB'
+    for ad, deger in (("use_denoising", True), ("max_bounces", 6), ("use_adaptive_sampling", True)):
+        try:
+            setattr(SC.cycles, ad, deger)
+        except Exception:
+            pass
+
+
+def mk_maske_ayar():
+    """Maske cizim ayarlari (ana()'nin 2. asamasiyla ayni): saydam zemin, isik sekmesi yok, gurultu giderme kapali."""
+    r = SC.render
+    r.film_transparent = True
+    r.image_settings.color_mode = 'RGBA'
+    for ad, deger in (("use_denoising", False), ("max_bounces", 0), ("use_adaptive_sampling", False)):
+        try:
+            setattr(SC.cycles, ad, deger)
+        except Exception:
+            pass
+
+
+def mk_maske_ciz(yol, px_x, px_y, sinir, gruplar):
+    """maske_ciz'in genel hali: gruplar = [(nesneler, 'k' | 'y' | 'm')] saf kirmizi / yesil / mavi isik yayar, gerisi holdout
+    (onlerini kapatan nesneler maskeyi keser; gizli nesneler gizli kalir). -> (h, w, 4) dizi (satirlar alttan yukari)."""
+    if 'k' not in MASKE_MAT:
+        MASKE_MAT['k'] = _emisyon_mat("Ks_maske_ana", (1.0, 0.0, 0.0))
+        MASKE_MAT['y'] = _emisyon_mat("Ks_maske_ikincil", (0.0, 1.0, 0.0))
+    if 'm' not in MASKE_MAT:
+        MASKE_MAT['m'] = _emisyon_mat("Ks_maske_mavi", (0.0, 0.0, 1.0))
+    eski = []
+    adlar = set()
+    for grup, renk in gruplar:
+        mat = MASKE_MAT[renk]
+        for o in grup:
+            me = getattr(o, 'data', None)
+            if me is None or not hasattr(me, 'materials') or o.name in adlar:
+                continue
+            adlar.add(o.name)
+            onceki = [me.materials[i] for i in range(len(me.materials))]
+            eklendi = len(onceki) == 0
+            if eklendi:
+                me.materials.append(mat)
+            eski.append((me, onceki, eklendi))
+            for i in range(len(me.materials)):
+                me.materials[i] = mat
+    for h in HACIM:
+        h.hide_render = True
+    for o in SC.objects:
+        if o.type in ('MESH', 'FONT', 'CURVE'):
+            o.is_holdout = o.name not in adlar
+    vs = SC.view_settings
+    onceki_g = (vs.view_transform, vs.look, vs.exposure)
+    try:
+        try:
+            vs.view_transform = 'Standard'
+            vs.look = 'None'
+        except Exception:
+            pass
+        vs.exposure = 0.0
+        ciz(yol, px_x, px_y, int(AYAR['ornek_maske']), sinir)
+        return _oku(yol)
+    finally:
+        try:
+            vs.view_transform = onceki_g[0]
+            vs.look = onceki_g[1]
+        except Exception:
+            pass
+        vs.exposure = onceki_g[2]
+        for h in HACIM:
+            h.hide_render = False
+        for o in SC.objects:
+            if o.type in ('MESH', 'FONT', 'CURVE'):
+                o.is_holdout = False
+        for me, mats, eklendi in reversed(eski):
+            if eklendi:
+                try:
+                    me.materials.pop()
+                except Exception:
+                    pass
+                continue
+            for i, mt in enumerate(mats):
+                me.materials[i] = mt
+
+
+def mk_ciz(ad, px_x, px_y, ornek, sinir):
+    """Dikdortgenin opak cizimi (klasik: toz acik, tam ornek: sahne.png ile ayni kosul; toon: tabanin cevresinde kademeli). -> dizi"""
+    yol = os.path.join(OUT_DIR, ad)
+    if KS_TOON:
+        ks_toon_ciz(yol, px_x, px_y, ornek, sinir)
+    else:
+        for h in HACIM:
+            h.hide_render = False
+        ciz(yol, px_x, px_y, ornek, sinir)
+    return _oku(yol)
+
+
+def mk_kazanc(kod, sahne, px_x, px_y):
+    """Boyanan katmanin parlaklik carpani: bu calismada katman_yaz hesapladiysa o; yoksa diskteki katman_<kod>.png'nin sahne.png'ye
+    oranindan (yalniz-mont kipi: katmanlar cizilmez). Bulunamazsa 1."""
+    import numpy as np
+    k = KAZANC.get("katman_%s.png" % kod)
+    if k is not None:
+        return float(k)
+    try:
+        with open(os.path.join(CIKTI, "yerlesim.json"), "r", encoding="utf-8") as fh:
+            yer = json.load(fh)
+        kayit = next(x for x in (yer.get("katmanlar") or []) if x.get("kod") == kod)
+        kat = _oku(os.path.join(CIKTI, "katman_%s.png" % kod))
+        x0, y0 = int(round(float(kayit["x0"]) * px_x)), int(round(float(kayit["y0"]) * px_y))
+        h, w = kat.shape[0], kat.shape[1]
+        sk = _kirp(sahne, (x0, y0, x0 + w, y0 + h), sahne.shape[0])
+        hh, ww = min(h, sk.shape[0]), min(w, sk.shape[1])
+        kat, sk = kat[:hh, :ww], sk[:hh, :ww]
+        ic = (kat[:, :, 3] > 0.95) & (sk[:, :, :3].max(axis=2) > 0.05)
+        if not ic.any():
+            return 1.0
+        oran = float(np.median(kat[:, :, :3].max(axis=2)[ic] / sk[:, :, :3].max(axis=2)[ic]))
+        oran = max(1.0, min(float(AYAR['katman_kazanc']), oran))
+        KAZANC["katman_%s.png" % kod] = oran
+        log("kazanc (diskten)", kod, "%.3f" % oran)
+        return oran
+    except Exception as e:
+        log("UYARI: katman_%s kazanci bulunamadi (1 alindi):" % kod, e)
+        return 1.0
+
+
+def mk_uret(px_x, px_y, ornek, sahne):
+    """Mont katmani dosyalarini yazar (bkz. bolum basi). sahne: tam sahne dizisi (satirlar alttan yukari; sahne.png). Opak cizim
+    ayarlarindan baslar, maske ayarlariyla biter. -> yerlesim kaydi (dict) ya da None (hata: eski dosyalar dokunulmadan kalir)."""
+    import numpy as np
+    R = mk_alan(px_x, px_y)
+    mont = list(GRUP.get('mont') or [])
+    if R is None or not mont or R[2] - R[0] < 16 or R[3] - R[1] < 16:
+        log("UYARI mont katmani: montun yeri bulunamadi (yazilmadi)")
+        return None
+    kask = list(MK_KASK)
+    t0 = time.time()
+    log("mont katmani: dikdortgen", R, "kask nesnesi", len(kask))
+    kamera_var = True
+    mk_opak_ayar()
+    try:
+        mk_gizle(mont, True)
+        yok = mk_ciz("mont_yok.png", px_x, px_y, ornek, R)              # montsuz (kask var): arka
+        mk_gizle(kask, True)
+        yok_h = None if KS_TOON else mk_ciz("mont_yok_h.png", px_x, px_y, ornek, R)
+        mk_gizle(mont, False)
+        var_h = mk_ciz("mont_var_h.png", px_x, px_y, ornek, R)          # mont var, kask yok: montun renkleri
+        golge_h = None
+        if not KS_TOON:
+            kamera_var = mk_kamera(mont, False)
+            golge_h = mk_ciz("mont_golge_h.png", px_x, px_y, ornek, R) if kamera_var else yok_h
+        mk_kamera(mont, True)
+        # maskeler (kask gizli: montun tam kaplamasi; sonra kask gorunur: kaskin kaplamasi, mont onunde oldugu yerde keser)
+        mk_maske_ayar()
+        if KS_TOON:
+            ks_toon_gizle()
+        ana_ad = set(o.name for o in ANA)
+        iki_ad = set(o.name for o in IKINCIL)
+        mm = mk_maske_ciz(os.path.join(OUT_DIR, "mont_maske.png"), px_x, px_y, R,
+                          [([o for o in mont if o.name in ana_ad], 'k'), ([o for o in mont if o.name in iki_ad], 'y'),
+                           ([o for o in mont if o.name not in ana_ad and o.name not in iki_ad], 'm')])
+        mk_gizle(kask, False)
+        km = mk_maske_ciz(os.path.join(OUT_DIR, "mont_kask_maske.png"), px_x, px_y, R, [(kask, 'm')]) if kask else None
+    except Exception:
+        log("HATA mont katmani (cizim)\n" + traceback.format_exc())
+        return None
+    finally:
+        mk_gizle(mont, False)
+        mk_gizle(kask, False)
+        mk_kamera(mont, True)
+
+    try:
+        h_tam = sahne.shape[0]
+        S = _kirp(sahne, R, h_tam)[:, :, :3]
+        hh = min(S.shape[0], yok.shape[0], var_h.shape[0], mm.shape[0])
+        ww = min(S.shape[1], yok.shape[1], var_h.shape[1], mm.shape[1])
+        S, B, W = S[:hh, :ww], yok[:hh, :ww, :3], var_h[:hh, :ww, :3]
+        top = mm[:hh, :ww]
+        rgb = top[:, :, 0] + top[:, :, 1] + top[:, :, 2]
+        m = np.clip(top[:, :, 3], 0.0, 1.0)
+        m_ana = np.where(rgb > 1e-4, m * top[:, :, 0] / np.maximum(rgb, 1e-4), 0.0)
+        m_iki = np.where(rgb > 1e-4, m * top[:, :, 1] / np.maximum(rgb, 1e-4), 0.0)
+        s = px_x / 1920.0
+        # montun cevresi (golge burada): kaplamanin ~30 px genisletilmisi, yumusak
+        yakin = np.clip(_bulanik((m > 0.3).astype(np.float32), max(2, int(round(30 * s)))) * 10.0, 0.0, 1.0)
+        # kenarda 4 px yumusak gecis (dikdortgenin kenari dikis birakmasin)
+        ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+        xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+        kenar = np.clip((np.minimum(ys, xs) + 0.5) / max(1.0, 4.0 * s), 0.0, 1.0)
+
+        # golge: karartma orani (klasik) ya da maskeden yumusak golge (toon)
+        if KS_TOON:
+            g = MK_TOON_GOLGE
+            dx, dy, r = int(round(g['dx'] * s)), int(round(g['dy'] * s)), max(1, int(round(g['r'] * s)))
+            k = np.roll(np.roll(m, -dy, axis=0), dx, axis=1)           # satirlar alttan yukari: asagi = -dy
+            if dy > 0:
+                k[-dy:, :] = 0.0
+            if dx > 0:
+                k[:, :dx] = 0.0
+            golge_a = np.clip(_bulanik(k, r) * float(g['guc']), 0.0, 1.0)
+            golge_rgb = np.array(g['renk'], dtype=np.float32)
+            arka_zemin = B                                             # montun kenarindaki karisim icin zemin
+        else:
+            Bh, Sh = yok_h[:hh, :ww, :3], golge_h[:hh, :ww, :3]
+            d = np.clip(Sh.max(axis=2) / np.maximum(Bh.max(axis=2), 1e-3), 0.0, 1.0)
+            d = _bulanik(d.astype(np.float32), 1)
+            golge_a = np.clip((1.0 - d - 0.03) / 0.97, 0.0, 1.0) * yakin
+            golge_rgb = np.zeros(3, dtype=np.float32)
+            arka_zemin = Sh
+        golge_a = golge_a * kenar
+
+        # arka: montun ve golgesinin degistirdigi yer (sahne.png'den farki), montun cevresiyle sinirli
+        fark = degisen_agirlik(S, B, esik=0.05)
+        arka_a = np.clip(np.maximum(fark * yakin, np.clip(m * 4.0, 0.0, 1.0)), 0.0, 1.0)
+        arka_a = _bulanik(arka_a.astype(np.float32), max(1, int(round(2 * s)))) * kenar
+
+        # montun rengi: kenardaki karisimdan zemin cikarilir (W = m * mont + (1 - m) * zemin)
+        renk = np.clip((W - (1.0 - m)[:, :, None] * arka_zemin) / np.maximum(m, 1e-3)[:, :, None], 0.0, 1.0)
+        renk = np.where((m > 0.004)[:, :, None], renk, 0.0)
+
+        def yaz4(rgb_, a_, ad):
+            cik = np.zeros((hh, ww, 4), dtype=np.float32)
+            cik[:, :, :3] = rgb_
+            cik[:, :, 3] = np.clip(a_, 0.0, 1.0)
+            hedef = os.path.join(CIKTI, ad)
+            _yaz(cik, hedef)
+            log("yazildi", hedef, "%dx%d kaplama %.0f%%" % (ww, hh, 100.0 * float((a_ > 0.5).mean())))
+            return True
+
+        yaz4(B, arka_a, "mont_arka.png")
+        yaz4(np.broadcast_to(golge_rgb, (hh, ww, 3)), golge_a, "mont_golge.png")
+        yaz4(renk, m, "mont_katman.png")
+        kayit = {"x0": round(R[0] / float(px_x), 5), "y0": round(R[1] / float(px_y), 5),
+                 "x1": round((R[0] + ww) / float(px_x), 5), "y1": round((R[1] + hh) / float(px_y), 5)}
+        ku, kv = resimde(*MONT_KANCA)
+        kayit["kx"], kayit["ky"] = round(ku, 5), round(kv, 5)
+        for kod, a_ in (("ana", m_ana), ("ikincil", m_iki)):
+            hedef_ad = "mont_katman_%s.png" % kod
+            if float(a_.max()) < 0.02:
+                for eski in (os.path.join(CIKTI, hedef_ad), os.path.join(CIKTI, hedef_ad) + ".meta"):
+                    if os.path.exists(eski):
+                        os.remove(eski)
+                kayit[kod] = False
+                continue
+            kayit[kod] = yaz4(renk * mk_kazanc(kod, sahne, px_x, px_y), a_, hedef_ad)
+        kayit["kask"] = False
+        if km is not None:
+            ka = np.clip(km[:hh, :ww, 3], 0.0, 1.0)
+            if float(ka.max()) > 0.02:
+                kayit["kask"] = yaz4(S, ka, "mont_kask.png")
+        kayit["golge"] = True
+        log("ok mont katmani %.0f sn" % (time.time() - t0))
+        return kayit
+    except Exception:
+        log("HATA mont katmani (birlestirme)\n" + traceback.format_exc())
+        return None
+
+
+def mk_yerlesime_yaz(kayit):
+    """Diskteki yerlesim.json'a "montKatman" kaydini yazar (gerisine dokunmaz). -> yazildi mi"""
+    yol = os.path.join(CIKTI, "yerlesim.json")
+    try:
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+    except Exception:
+        log("HATA: %s okunamadi; montKatman yazilmadi" % yol)
+        return False
+    if kayit is None:
+        return False
+    veri["montKatman"] = kayit
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(veri, fh, indent=2)
+        fh.write("\n")
+    log("yerlesim guncellendi: montKatman", kayit)
+    return True
+
 
 # ------------------------------------------------------------------ ana
 def ana():
@@ -6028,7 +6374,10 @@ def ana():
     os.makedirs(CIKTI, exist_ok=True)
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
     # KURYE_KURULUM_SADECE=yerlesim: render yok; yalniz aski ve canta kurulur, yerlesim.json'un armalar / yazilar dizileri yazilir
-    yalniz_yerlesim = "yerlesim" in set(s.strip() for s in os.environ.get("KURYE_KURULUM_SADECE", "").split(",") if s.strip())
+    sadece_k = set(s.strip() for s in os.environ.get("KURYE_KURULUM_SADECE", "").split(",") if s.strip())
+    yalniz_yerlesim = "yerlesim" in sadece_k
+    # KURYE_KURULUM_SADECE=mont (u250): sahne kurulur, yalniz montun katman dosyalari cizilir (bkz. "mont katmani" bolumu)
+    yalniz_mont = "mont" in sadece_k and not yalniz_yerlesim
     # KURYE_KURULUM_ETKILESIM=canta,kupa: sahne.png ve katmanlar YENIDEN CIZILMEZ (diskten okunur); yalniz sayilan etkilesimlerin
     # kareleri cizilir, yamalari yazilir ve yerlesim.json'daki kayitlari yenilenir (bkz. dosya basi "YALNIZ ETKILESIM")
     yalniz_etk = [k.strip() for k in os.environ.get("KURYE_KURULUM_ETKILESIM", "").split(",") if k.strip()]
@@ -6148,8 +6497,23 @@ def ana():
             return
         isiklar_kur()
         if KS_TOON:
-            ks_toon_hazirla(yukle=bool(yalniz_etk))      # isiklar sertlesir, toon malzemeleri; yalniz-etkilesimde esikler diskten
+            ks_toon_hazirla(yukle=bool(yalniz_etk) or yalniz_mont)      # isiklar sertlesir, toon malzemeleri; yalniz kiplerde esikler diskten
         log("kuruldu: %d nesne (ana %d, ikincil %d) %.1fs" % (len(OBJS), len(ANA), len(IKINCIL), time.time() - t1))
+        if yalniz_mont:
+            # diskteki sahne.png ve yerlesim.json bu boyda olmali (tam uretim en az bir kez calismis)
+            sahne_yol = os.path.join(CIKTI, "sahne.png")
+            try:
+                with open(os.path.join(CIKTI, "yerlesim.json"), "r", encoding="utf-8") as fh:
+                    eski_yer = json.load(fh)
+            except Exception:
+                eski_yer = None
+            if eski_yer is None or not os.path.exists(sahne_yol) or int(eski_yer.get("genislik") or 0) != px_x or int(eski_yer.get("yukseklik") or 0) != px_y:
+                log("HATA: yalniz-mont icin diskte %d x %d sahne.png ve yerlesim.json olmali; once tam uretim calismali" % (px_x, px_y))
+                return
+            log("YALNIZ MONT KATMANI (sahne.png, katmanlar ve etkilesim kareleri diskten / dokunulmaz)")
+            mk_yerlesime_yaz(mk_uret(px_x, px_y, ornek, _oku(sahne_yol)))
+            log("ok yalniz mont %.1fs" % (time.time() - t1))
+            return
 
         # 1) sahne (opak; toz hacmi yalniz burada) ve etkilesim karelerinin opak yamalari (tozsuz, daha az ornek, yalniz degisen bolge)
         sahne_yol = os.path.join(CIKTI, "sahne.png")
@@ -6225,6 +6589,14 @@ def ana():
             etkilesim_guncelle(yerlesim_yol, alanlar, px_x, px_y)
         else:
             yerlesim_yaz(px_x, px_y, katmanlar, alanlar, sahne)
+        if not yalniz_etk:
+            # u250: montun ayri katmani (arayuz montu duvardan ayri sallar); hata olursa sahnenin geri kalani etkilenmez
+            t2 = time.time()
+            try:
+                mk_yerlesime_yaz(mk_uret(px_x, px_y, ornek, sahne))
+            except Exception:
+                log("HATA mont katmani\n" + traceback.format_exc())
+            log("mont katmani %.0f sn" % (time.time() - t2))
         log("ok kurulum sahnesi %.1fs" % (time.time() - t1))
     finally:
         temizle()

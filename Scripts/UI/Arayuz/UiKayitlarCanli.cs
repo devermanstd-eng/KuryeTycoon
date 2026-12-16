@@ -46,6 +46,9 @@ namespace KuryeTycoon
         /// <summary>Panodaki boş kâğıtlar (arayüz dile göre yazar) ve klasör sırt etiketleri. Dosyada yoksa yazı çizilmez.</summary>
         public KyzNot[] notlar;
         public KyzEtiket[] klasorler;
+        /// <summary>Duvardaki kasketin katmanı (sallanır) ve sigorta kutusu (kıvılcım): UiKayitlarDokunus.cs. Dosyada yoksa kurulmaz.</summary>
+        public KycSapka sapka;
+        public ScKesit sigorta;
     }
 
     /// <summary>yerlesim.json'un yalnız "canli" bölümü (dosyanın gerisini UiKayitlarSahne.cs > KayitlarSahneYerlesim okur).</summary>
@@ -70,12 +73,14 @@ namespace KuryeTycoon
     ///  • Çalışma lambası (sağ üst): abajurun ağzındaki sıcak parıltı ve duvardaki ışık havuzu nefes alır, hafifçe titrer; ışık
     ///    konisinin içinde toz zerreleri süzülür (UiToz; kartların ALTINDA: yazının üstüne tane gelmez). Akşam / gece daha belirgin.
     ///  • Anahtarlar (sol): kendiliğinden KIPIRDAMAZ; oyuncu bir takıma tıklayınca o takım bir itişle sallanır (sönümlü sarkaç:
-    ///    ~3 sn'de durulur), yanındakiler de biraz gecikmeyle ve daha az sallanır; küçük metalik bir "tink" çalar (GameSounds
-    ///    Sfx.Para: var olan ses). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
+    ///    ~3 sn'de durulur), yanındakiler de biraz gecikmeyle ve daha az sallanır; anahtar şıkırtısı çalar (u248: KurulumSesleri
+    ///    "anahtar": koddan sentez, ilk itişte birkaç parlak metal vuruş, sonra salınım uçlarında seyrek; eskiden Sfx.Para). Fare üstündeyken sıcak nokta imleci ve hafif parıltı. Her takım gölgesiyle
     ///    birlikte ayrı bir saydam katmandır (anahtar_&lt;n&gt;.png; sahne.png'de anahtar yok, yalnız çıta ve kancalar): kancanın
     ///    çevresinde döner, arkasında boşluk kalmaz, gölge de onunla salınır. (Eski üretimde katman yoksa sahneden kesit.)
     ///  • Takvim (sağ): sayfanın sağ alt köşesi ara sıra hava akımıyla KIVRILIP kalkar: kâğıt ağ olarak eğilir (eğri, gölgeli;
-    ///    UiKayitlarKivrim.cs), seyrek ve yavaş; rüzgârlı havada daha sık. Takvimin
+    ///    UiKayitlarKivrim.cs), ~10–21 sn'de bir; rüzgârlı havada daha sık.
+    ///  • Kasket (askıda; tıklanınca sallanır), pano kâğıtları (dokununca alt kenarı kalkar), sigorta kutusu (ara sıra kıvılcım):
+    ///    UiKayitlarDokunus.cs. Takvimin
     ///    gün ızgarası, panodaki notlar ve klasör etiketleri render'da boştur: UiKayitlarYazi.cs seçili dilde ve gerçek tarihle yazar.
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
     ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
@@ -220,12 +225,16 @@ namespace KuryeTycoon
 
             var y = kycYer;
             if (y != null && y.anahtarlar != null)
-                foreach (var a in y.anahtarlar)
+                for (int ai = 0; ai < y.anahtarlar.Length; ai++)
                 {
+                    var a = y.anahtarlar[ai];
                     if (a == null || !a.Gecerli) continue;
+                    // u291: toon'da orta kancada "← Ana menü" etiketi asılı (UiKayitlarSahne.cs > KysAnaMenuYer); oradaki anahtar
+                    // takımı kurulmaz (etiketin arkasında görünüyor, tıklaması etiketinkini engelliyordu). Kanca boş kalır, etiket ona asılır.
+                    if (kysToon && ai == KysAsiliKanca) continue;
                     // yeni üretim: anahtar takımı (gölgesiyle) ayrı saydam katman, sahnede anahtar yok. Katman dosyası yoksa
                     // (eski üretim: anahtarlar sahne.png'de) eski yöntem: sahneden kesit, yalnız oynarken görünür.
-                    var ad = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "anahtar_" + (kycAnahtarlar.Count + 1));
+                    var ad = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "anahtar_" + (ai + 1));
                     if (ad != null)
                     {
                         var ke = U.Gecirgen(kycAlt, "kyc-anahtar-katman");
@@ -277,6 +286,7 @@ namespace KuryeTycoon
 
             KycIsikKur(y, sicak);
             KycAnahtarTikKur(sicak);
+            KdkKur(y, sicak);   // KANCA: kasket, pano kâğıtları, sigorta kutusu (UiKayitlarDokunus.cs)
 
             kysKok.RegisterCallback<PointerMoveEvent>(KycFareOynadi, TrickleDown.TrickleDown);
             kysKok.RegisterCallback<PointerLeaveEvent>(_ => kycFareVar = false);
@@ -292,6 +302,10 @@ namespace KuryeTycoon
         {
             if (kycAnahtarlar.Count == 0) return;
             kycTikKap = U.Gecirgen(kysTuval, "kyc-kap");
+            // u290: askıdaki "← Ana menü" etiketi (UiKayitlarSahne.cs > KysToonUstEsyalar, .kys-asili) anahtarların tıklama alanının
+            // ÜSTÜNDE kalsın; yoksa etiketin üst yarısına tıklayınca anahtar sallanıyor, düğme yalnız alt ucundan basılıyordu.
+            var asili = kysTuval.Q(className: "kys-asili");
+            if (asili != null && asili.parent == kysTuval) kycTikKap.PlaceBehind(asili);
             for (int i = 0; i < kycAnahtarlar.Count; i++)
             {
                 var a = kycAnahtarlar[i];
@@ -336,7 +350,8 @@ namespace KuryeTycoon
                 a.itisHiz = yon * guc * KycAnahtarGenlik * w * Mathf.Pow(KycAnahtarKomsu, uzak);
                 a.itisZamani = simdi + KycAnahtarGecikme * uzak;
             }
-            GameSounds.Play(Sfx.Para);   // küçük metalik "tink" (var olan efekt; Ayarlar > Ses kapalıysa çalmaz)
+            // anahtar şıkırtısı (u248; eskiden Sfx.Para "tink"i alakasızdı). Hafif itişte biraz kısık. Ayarlar > Ses kapalıysa çalmaz.
+            KurulumSesleri.Cal("anahtar", 0.75f + 0.25f * Mathf.InverseLerp(0.85f, 1.15f, guc));
         }
 
         /// <summary>
@@ -671,6 +686,7 @@ namespace KuryeTycoon
                 }
             }
             KyzYerles();   // KANCA: yazıların kabı tuvalin yeni enine ölçeklenir (UiKayitlarYazi.cs)
+            KdkYerles(dg, dy);   // KANCA: kasket, pano kâğıtları, kıvılcım (UiKayitlarDokunus.cs)
             KycPanolariYaz(true);
         }
 
@@ -689,6 +705,7 @@ namespace KuryeTycoon
             kycYagmur.Clear();
             kycAnahtarlar.Clear();
             KkvSifirla();   // KANCA: takvim köşesinin kıvrımı (UiKayitlarKivrim.cs)
+            KdkSifirla();   // KANCA: kasket, pano kâğıtları, sigorta kutusu (UiKayitlarDokunus.cs)
             kycPanolar.Clear();
             kycTozIsik = null;
             kycFareVar = kycAcik = kycAtla = kycKaranlik = false;
@@ -716,6 +733,7 @@ namespace KuryeTycoon
                 kycSon = 0f;
                 kycKontrol = 0f;
                 KkvBekle(simdi);
+                KdkBekle(simdi);
             }
             kycAtla = !kycAtla;
             bool dusuk = ScDusuk;
@@ -773,6 +791,8 @@ namespace KuryeTycoon
             KycAnahtarlariYaz(simdi, dt);
             // takvim: sayfanın sağ alt köşesi ara sıra hava akımıyla kıvrılıp kalkar (seyrek, yavaş; UiKayitlarKivrim.cs)
             KkvCanlandir(simdi, kycRuzgar);
+            // kasket sarkacı, dokunulan kâğıtlar, sigorta kutusunun kıvılcımı (UiKayitlarDokunus.cs)
+            KdkCanlandir(simdi, dt, oda);
         }
 
         /// <summary>Kesiti açısıyla döndürür (derece); açı sıfıra inince kesit gizlenir (altındaki resim aynısı: dikiş kalmaz).</summary>

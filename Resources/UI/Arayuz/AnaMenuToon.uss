@@ -43,6 +43,10 @@
 .anamenu-zemin.am-garaj.am-toon.ag-klavye Button.ag-satir.ag-sessiz.odak > .ag-satir-ad { color: rgb(244, 140, 120); }
 .anamenu-zemin.am-garaj.am-toon .ag-satir-detay { color: rgb(184, 184, 232); }
 .anamenu-zemin.am-garaj.am-toon .ag-satir-simge { -unity-background-image-tint-color: rgb(200, 200, 246); }
+/* u259: oyuncak görünümlü renkli simgeler (Simgeler/*.png): soluk değil, biraz büyük */
+.anamenu-zemin.am-garaj.am-toon .ag-satir-simge.ag-toon-simge { width: 28px; height: 28px; margin-right: 12px; margin-left: -3px; opacity: 1; }
+.anamenu-zemin.am-garaj.am-toon Button.ag-satir.ag-sessiz > .ag-satir-simge.ag-toon-simge { width: 22px; height: 22px; margin-left: 0; margin-right: 15px; opacity: 0.9; }
+.anamenu-zemin.am-garaj.am-toon .ag-son-simge.ag-toon-simge { width: 20px; height: 20px; margin-right: 7px; }
 
 /* ipucu notu: düz krem kâğıt, gölgesiz; bant düz */
 .anamenu-zemin.am-garaj.am-toon .ag-not-golge { display: none; }
@@ -66,3 +70,15 @@
 
 /* sürüm yazısı */
 .anamenu-zemin.am-garaj.am-toon .anamenu-surum { color: rgba(214, 214, 248, 0.70); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+/* garajın tıklanabilir eşyalarının ipucu (UiAnaMenuEtkilesim.cs): düz koyu lacivert kart, lavanta kenar, gölgesiz */
+.anamenu-zemin.am-garaj.am-toon .am-oy-ipucu {
+    border-radius: 6px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(12, 10, 30);
+    background-color: rgb(34, 30, 72);
+    color: rgb(244, 244, 255);
+}
+.anamenu-zemin.am-garaj.am-toon .am-oy-halka { border-color: rgb(255, 236, 160); }
+.anamenu-zemin.am-garaj.am-toon .am-oy-kepcizgi { background-color: rgb(255, 236, 160); }

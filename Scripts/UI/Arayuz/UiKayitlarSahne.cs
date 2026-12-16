@@ -323,11 +323,12 @@ namespace KuryeTycoon
             if (!kysToon) golge.style.backgroundImage = new StyleBackground(KayitlarSahneGorselleri.UstGolge);   // toon: yumuşak gölge yok, düz şerit (KayitlarToon.uss)
             kysUst = U.El(ekran, "gs-ust", "kys-ust");
             kysUst.pickingMode = PickingMode.Ignore;   // boş yerinden alttaki sahneye tıklanabilsin; düğme kendi tıklamasını tutar
-            GsDugme(kysUst, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
+            var geriDg = GsDugme(kysUst, Dil.L("← Ana menü"), () => AnaEkranaGec(AnaEkran.Menu), "gs-geri");
             var yazilar = U.Gecirgen(kysUst, "gs-ust-yazilar");
             U.Kalin(yazilar, Dil.L("ORDER PLEASE · KAYITLAR"), "gs-ust-etiket");
-            U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
-            U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
+            var baslikYazi = U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
+            var aciklamaYazi = U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
+            if (kysToon) KysToonUstEsyalar(geriDg, baslikYazi, aciklamaYazi);   // u286: sahnedeki yerlerine (anahtarlar, post-it)
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
@@ -335,6 +336,49 @@ namespace KuryeTycoon
             kysUst.RegisterCallback<GeometryChangedEvent>(_ => KysOlcekle());
             amKayit = ekran;
             return true;
+        }
+
+        // u286: toon'da üstteki üç eşya (anahtar etiketi, tahta levha, dosya etiketliği) üst satırda değil, sahnedeki yerlerinde
+        // (tuvalin içinde, sahne.png'ye göre 0-1): "← Ana menü" duvardaki anahtar askısının üstünde; u287: başlık sol üstte pencere
+        // pervazının önünde, açıklama sağ üstte (Erman'ın ekran görüntüsünde işaretlediği yerler). Tuvalle birlikte ölçeklenip kayar (KysOlcekle). Üst satırın boyu
+        // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
+        // u289: "← Ana menü" anahtar etiketi askının ORTA kancasına asılı (yerlesim.json > canli > anahtarlar[1] px, py: kanca);
+        // halkası kancada, gövdesi aşağı sarkar (KayitlarToon.uss > .kys-asili: 90° döner, üstüne gelince halkasından sallanır).
+        static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın iç tepesi buraya)
+        /// <summary>u291: etiketin asılı olduğu kancanın sırası (yerlesim.json > canli > anahtarlar; 0 sol). O kancadaki anahtar
+        /// takımı toon'da kurulmaz (UiKayitlarCanli.cs).</summary>
+        const int KysAsiliKanca = 1;
+        static readonly Vector2 KysBaslikYer = new Vector2(0.078f, 0.10f);    // merkez (u301: soldaki boş duvar, anahtar askısının üstü; eskiden 0.205, 0.05)
+        static readonly Vector2 KysAciklamaYer = new Vector2(0.40f, 0.081f);   // u301: x 0.485 → 0.40 (başlık sola gidince afiş de sola). u291: afişin üst kenarı (ip uçları) duvardaki beyaz kablo kanalının üstüne gelir (kanal y ≈ 0.028–0.044); merkez: 30 px + 115 / 2
+
+        void KysToonUstEsyalar(VisualElement geri, VisualElement baslik, VisualElement aciklama)
+        {
+            if (kysTuval == null) return;
+            void Yerlestir(VisualElement e, Vector2 yer, bool ortala)
+            {
+                if (e == null) return;
+                kysTuval.Add(e);
+                e.AddToClassList("kys-ust-esya");
+                e.style.position = Position.Absolute;
+                e.style.left = Length.Percent(yer.x * 100f);
+                e.style.top = Length.Percent(yer.y * 100f);
+                e.style.translate = new Translate(Length.Percent(ortala ? -50f : 0f), Length.Percent(-50f));
+            }
+            Yerlestir(geri, KysAnaMenuYer, true);
+            if (geri != null)
+            {
+                // u290: halkanın iç tepesi (anahtarlik.png 300x120'de 22, 60; 9-slice 0.34 ve 40 px boyla elemanda 7.5 px, 20 px)
+                // kancaya gelsin (KayitlarToon.uss > .kys-asili transform-origin ile aynı nokta)
+                geri.AddToClassList("kys-asili");
+                // u304: askıdaki etikette ok yok (Erman: "ana menüdeki oka gerek yok"); çeviriden gelen metnin başındaki ok atılır
+                if (geri is Button gb) gb.text = gb.text.TrimStart('←', ' ', '\u2190').Trim();
+                geri.style.translate = new Translate(-7.5f, -20f);
+                // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
+                geri.BringToFront();
+            }
+            Yerlestir(baslik, KysBaslikYer, true);
+            Yerlestir(aciklama, KysAciklamaYer, true);
+            if (aciklama != null) KysAfisKumasKur(aciklama);   // u293: bez afiş gerçek kumaş gibi dalgalanır (UiKayitlarAfis.cs)
         }
 
         /// <summary>

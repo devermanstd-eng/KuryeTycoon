@@ -507,6 +507,7 @@ namespace KuryeTycoon
 
             AmcKur();   // odanın tamamındaki canlılık (UiAnaMenuCanli.cs); tozun üstünde
             AmdKur();   // camda yağmur / kar, telefon bildirimi, geçen arabanın farları (UiAnaMenuDetay.cs)
+            AmoKur(kok);   // tıklanabilir eşyalar: teker, zil, mont, çanta, tabela, saat, kepenk (UiAnaMenuEtkilesim.cs)
             amgRastgele = new System.Random();
             float simdi = Time.unscaledTime;
             amgYanmaBas = simdi + 0.5f;   // menü açılınca floresan kırpışarak yanar
@@ -546,6 +547,7 @@ namespace KuryeTycoon
             AmeYerles(ameDurum, dg, dy);
             AmcYerles();
             AmdYerles();
+            AmoYerles();
         }
 
         // ------------------------------------------------------------------ duvar saati (ibreleri arayüz çizer; durumsuz: yükleme perdesi de kullanır)
@@ -952,6 +954,7 @@ namespace KuryeTycoon
             AmgIsikCanlandir(simdi, n);   // dönem / hava: yama, kapı parıltısının rengi ve gücü, yağmur, kar, rüzgâr, pus
             UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc * AmgTozKis, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
             AmgFircaCanlandir(simdi);   // u245 deneme: fırça filtresi (açık / kapalı: Kurye Tycoon > Deneme: Fırça efekti)
+            AmoCanlandir(simdi);   // tıklanabilir eşyalar (UiAnaMenuEtkilesim.cs)
         }
 
         /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
@@ -992,6 +995,7 @@ namespace KuryeTycoon
             AmcSifirla();
             AmdSifirla();
             AmeSifirla();
+            AmoSifirla();
         }
 
         // ------------------------------------------------------------------ gün dönemi (gerçek saat) ve hava (rastgele, oyunun hava türleri)

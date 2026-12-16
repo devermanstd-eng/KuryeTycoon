@@ -40,11 +40,14 @@ namespace KuryeTycoon
     /// <summary>
     /// Kurulum sahnesinin etkileşim sesleri: dosya yok, koddan sentezlenir (SesSentez) ve GameSounds üzerinden efekt ses
     /// düzeyiyle çalınır (Ayarlar > Ses kapalıysa çalmaz). zil: iki vuruşlu çan ("çın çın"); pedal: zincir / serbest dişli
-    /// tıkırtısı; tik: anahtar tıkı; mont: kumaş hışırtısı; saat: hızlanan tik taklar; kapak: dizüstü kapağının kapanışı
-    /// (hava + yumuşak "tok"); fermuar / fermuar_ac: teslimat çantasının kapağı açılırken (tizleşen) / kapanırken (pesleşen)
-    /// fermuar cızırtısı. Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
+    /// tıkırtısı; tik: anahtar tıkı; mont: naylon mont hışırtısı (itişte, geri salınımda daha hafif) + askının kancada hafif
+    /// gıcırtısı (u248); saat: hızlanan tik taklar; kapak: dizüstü kapağının kapanışı (hava + yumuşak "tok"); fermuar /
+    /// fermuar_ac: teslimat çantasının kapağı açılırken / kapanırken gerçek fermuar ("zzzrrt": hızlanıp yavaşlayan düzensiz diş
+    /// tıkırtıları, kumaş sürtünmesi, sonunda sürgünün duruş tıkı; açılırken tizleşir, kapanırken pesleşir; u248);
+    /// anahtar: anahtar şıkırtısı (Kayıtlı oyunlar ekranındaki askılık, u248; ilk itişte birkaç parlak metal vuruş + halka,
+    /// sonra salınımın uçlarında seyrek; üç çeşit, rastgele). Bilinmeyen ad (ör. "kapak_ac": kapak açılırken) tık sesi çalar.
     /// </summary>
-    public static class KurulumSesleri
+    public static partial class KurulumSesleri
     {
         const int Hiz = 44100;
         static readonly Dictionary<string, AudioClip> klipler = new Dictionary<string, AudioClip>();
@@ -52,10 +55,16 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi() { klipler.Clear(); }
 
-        public static void Cal(string ad)
+        /// <summary>Anahtar şıkırtısının çeşit sayısı (her çalışta biri rastgele: aynı ses art arda tekrarlanmasın).</summary>
+        const int AnahtarCesit = 3;
+
+        /// <param name="carpan">Ses düzeyinin çarpanı (0–1; ör. anahtarlara hafif dokunuş daha kısık).</param>
+        public static void Cal(string ad, float carpan = 1f)
         {
             if (string.IsNullOrEmpty(ad) || !GameSounds.Enabled || Application.isBatchMode) return;
-            if (!klipler.TryGetValue(ad, out var k) || k == null)
+            if (CanliCal(ad, carpan)) return;   // u252: gerçekçi zil / pedal ve canlı sahne sesleri (UiKurulumSesleriCanli.cs)
+            string anahtar = ad == "anahtar" ? "anahtar#" + UnityEngine.Random.Range(0, AnahtarCesit) : ad;
+            if (!klipler.TryGetValue(anahtar, out var k) || k == null)
             {
                 float[] d = ad switch
                 {
@@ -66,13 +75,105 @@ namespace KuryeTycoon
                     "kapak" => Kapak(),
                     "fermuar" => Fermuar(true),
                     "fermuar_ac" => Fermuar(false),
+                    "anahtar" => Anahtar(anahtar[anahtar.Length - 1] - '0'),
                     _ => Tik(),
                 };
-                k = SesSentez.Klip("Kurulum_" + ad, d, Hiz);
-                klipler[ad] = k;
+                k = SesSentez.Klip("Kurulum_" + anahtar, d, Hiz);
+                klipler[anahtar] = k;
             }
-            float ses = ad == "zil" ? 0.55f : ad == "mont" ? 0.5f : ad == "tik" ? 0.6f : ad == "kapak" ? 0.55f : 0.45f;
-            GameSounds.PlayKlip(k, ses);
+            float ses = ad == "zil" ? 0.55f : ad == "mont" ? 0.42f : ad == "tik" ? 0.6f : ad == "kapak" ? 0.55f
+                      : ad == "anahtar" ? 0.5f : 0.45f;
+            GameSounds.PlayKlip(k, ses * Mathf.Clamp01(carpan));
+        }
+
+        /// <summary>
+        /// Bant geçiren süzgeç (ikinci derece, tepe kazancı 1), yerinde. f0 → f1: merkez frekansı dizi boyunca kayar (f1 &lt;= 0: sabit).
+        /// SesSentez.AlcakGecir döngü için başı sondan ısıtır; tek seferlik seslerde başa kuyruk taşımasın diye ayrı.
+        /// </summary>
+        static void Bant(float[] d, float f0, float q, float f1 = 0f)
+        {
+            float b0 = 0f, b2 = 0f, a1 = 0f, a2 = 0f, x1 = 0f, x2 = 0f, y1 = 0f, y2 = 0f;
+            int n = d.Length;
+            for (int i = 0; i < n; i++)
+            {
+                if ((i & 31) == 0)
+                {
+                    float f = f1 > 0f ? Mathf.Lerp(f0, f1, i / (float)Mathf.Max(1, n - 1)) : f0;
+                    float w = SesSentez.Pi2 * Mathf.Min(f, Hiz * 0.45f) / Hiz, al = Mathf.Sin(w) / (2f * q), a0 = 1f + al;
+                    b0 = al / a0; b2 = -al / a0; a1 = -2f * Mathf.Cos(w) / a0; a2 = (1f - al) / a0;
+                }
+                float x = d[i], y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
+                x2 = x1; x1 = x; y2 = y1; y1 = y;
+                d[i] = y;
+            }
+        }
+
+        static float[] Kopya(float[] d) => (float[])d.Clone();
+
+        /// <summary>
+        /// Küçük metal vuruşu ("tink"): ince metal plakanın uyumsuz üst tonları (her biri kendi hızıyla söner, frekanslar her
+        /// vuruşta biraz kayar) + çarpmanın çok kısa tıkı. f: temel (Hz), sonum: sönme hızı (1/sn; küçük = uzun çınlama, halka).
+        /// </summary>
+        static void Tink(float[] d, System.Random r, double basSn, float f, float ses, float sonum)
+        {
+            float[] oran = { 1f, 1.52f, 2.11f, 2.79f, 3.93f }, us = { 1f, 0.55f, 0.42f, 0.28f, 0.16f };
+            var fk = new float[oran.Length];
+            var faz = new float[oran.Length];
+            for (int k = 0; k < oran.Length; k++)
+            {
+                fk[k] = f * oran[k] * (1f + 0.03f * ((float)r.NextDouble() * 2f - 1f));
+                faz[k] = (float)r.NextDouble() * SesSentez.Pi2;
+            }
+            int b = (int)(basSn * Hiz), uz = (int)(Mathf.Min(0.5f, 5f / sonum) * Hiz), tik = (int)(0.0015f * Hiz);
+            float onceki = 0f;
+            for (int j = 0; j < uz && b + j < d.Length; j++)
+            {
+                if (b + j < 0) continue;
+                float t = j / (float)Hiz, w = 0f;
+                for (int k = 0; k < oran.Length; k++)
+                    if (fk[k] < Hiz * 0.43f) w += us[k] * Mathf.Sin(SesSentez.Pi2 * fk[k] * t + faz[k]) * Mathf.Exp(-t * sonum * (1f + 0.7f * k));
+                w *= Mathf.Min(1f, t / 0.0006f);
+                if (j < tik)
+                {
+                    float g = (float)r.NextDouble() * 2f - 1f;
+                    w += (g - onceki) * 0.5f * Mathf.Exp(-t * 2500f);   // kaba yüksek geçiren: çarpmanın tıkı
+                    onceki = g;
+                }
+                d[b + j] += w * ses;
+            }
+        }
+
+        /// <summary>
+        /// Anahtar şıkırtısı (çeşit c): ilk itişte 4–6 parlak vuruş art arda (anahtarlar birbirine; her üçüncüsü halka: daha pes,
+        /// uzun çınlar), sonra takım salınırken dönüş uçlarında (ilk uç ~0,18 sn, sonra her ~0,37 sn: UiKayitlarCanli.cs > KycAnahtarFrekans
+        /// 1,35 Hz; genlik ~0,7 sn'de 1/e) gittikçe kısık birer ikişer şıkırtı. ~1,5 sn.
+        /// </summary>
+        static float[] Anahtar(int c)
+        {
+            var d = new float[(int)(1.6f * Hiz)];
+            var r = new System.Random(31 + c);
+            double t = 0.004;
+            int n = 4 + r.Next(3);
+            for (int i = 0; i < n; i++)
+            {
+                bool halka = i % 3 == 2;
+                float f = halka ? 1700f + 600f * (float)r.NextDouble() : 2700f + 2600f * (float)r.NextDouble();
+                float ses = 0.6f + 0.4f * (float)r.NextDouble() * (1f - i / (float)(n + 1));
+                Tink(d, r, t, f, ses, halka ? 16f : 30f + 20f * (float)r.NextDouble());
+                t += 0.016 + 0.045 * r.NextDouble();
+            }
+            float[] uc = { 0.42f, 0.22f, 0.11f };
+            for (int k = 0; k < uc.Length; k++)
+            {
+                int m = k == uc.Length - 1 ? 1 : 1 + r.Next(2);
+                for (int j = 0; j < m; j++)
+                {
+                    double tt = 0.18 + 0.37 * (k + 1) + 0.05 * (r.NextDouble() * 2.0 - 1.0) + j * 0.03;
+                    Tink(d, r, tt, 2600f + 2700f * (float)r.NextDouble(), uc[k] * (0.7f + 0.3f * (float)r.NextDouble()), 30f + 20f * (float)r.NextDouble());
+                }
+            }
+            SesSentez.Normallestir(d, 0.7f);
+            return d;
         }
 
         /// <summary>Bisiklet zili: iki vuruş, her biri kısa metalik çarpma + uyumsuz üst tonlu çan.</summary>
@@ -147,20 +248,72 @@ namespace KuryeTycoon
             return d;
         }
 
-        /// <summary>Mont hışırtısı: alçak geçirgenden geçmiş gürültü, iki üç yumuşak dalga hâlinde.</summary>
+        /// <summary>Yumuşak kabarma zarfı: t &lt; bas'ta 0; atak sn'de 1'e çıkar, sonra son sn ile söner.</summary>
+        static float Kabarma(float t, float bas, float atak, float son)
+        {
+            float u = t - bas;
+            if (u < 0f) return 0f;
+            return Mathf.Min(1f, u / atak) * Mathf.Exp(-Mathf.Max(0f, u - atak) / son);
+        }
+
+        /// <summary>
+        /// Mont (u248, eski: alçak geçirgenden geçmiş düz gürültü, üç eşit dalga: "garip"). Şişme montun naylon kumaşı: iki bantta
+        /// (~2,4 ve ~5,2 kHz) süzülmüş gürültü, düzensiz kısa çıtırtı tanecikleriyle (naylon kırışması) dokulanır; altında
+        /// alçak (~420 Hz) yumuşak kumaş / hava kütlesi. Zarf sallanmaya uyar: itişte hızlı kabarır (~0,03 sn), geri salınımda
+        /// (~0,4 sn) daha hafif, üçüncüsü çok hafif. Askının tel kancası iki kez hafifçe gıcırdar (sürtünmeli kayma: 150 → 200 Hz
+        /// darbe dizisi, ~1,15 ve ~2,65 kHz rezonans). ~0,95 sn.
+        /// </summary>
         static float[] Mont()
         {
             var r = new System.Random(9);
-            int n = (int)(0.75f * Hiz);
-            var d = SesSentez.Beyaz(n, r);
-            SesSentez.AlcakGecir(d, Hiz, 3200f);
+            int n = (int)(0.95f * Hiz);
+            var g = SesSentez.Beyaz(n, r);
+            var ust = Kopya(g);
+            Bant(ust, 2400f, 0.7f);
+            var tiz = Kopya(g);
+            Bant(tiz, 5200f, 0.9f);
+            var alt = SesSentez.Beyaz(n, r);
+            Bant(alt, 420f, 0.6f);
+            // naylon çıtırtısı: 2–8 ms'lik yarım sinüs tanecikleri, 4–24 ms aralıkla
+            var cit = new float[n];
+            int i = 0;
+            while (i < n)
+            {
+                int L = (int)((0.002f + 0.006f * (float)r.NextDouble()) * Hiz);
+                float a = 0.3f + 0.7f * (float)r.NextDouble();
+                for (int j = 0; j < L && i + j < n; j++) cit[i + j] += a * Mathf.Sin(Mathf.PI * j / Mathf.Max(1, L - 1));
+                i += (int)((0.004f + 0.02f * (float)r.NextDouble()) * Hiz);
+            }
+            var d = new float[n];
             for (int j = 0; j < n; j++)
             {
-                float p = j / (float)n;
-                float dalga = Mathf.Pow(Mathf.Abs(Mathf.Sin(p * Mathf.PI * 3f)), 1.5f);
-                d[j] *= dalga * (1f - p) * Mathf.Min(1f, p / 0.03f);
+                float t = j / (float)Hiz;
+                float zarf = Kabarma(t, 0f, 0.03f, 0.13f) + 0.38f * Kabarma(t, 0.40f, 0.07f, 0.13f) + 0.13f * Kabarma(t, 0.78f, 0.07f, 0.10f);
+                d[j] = (ust[j] * 0.8f + tiz[j] * 0.5f) * (0.45f + 0.55f * cit[j]) * zarf + alt[j] * zarf * 0.55f;
             }
-            SesSentez.Normallestir(d, 0.7f);
+            // askının gıcırtısı: kancada sürtünmeli kayma (darbe dizisi) iki rezonanstan geçer
+            float[][] gic = { new[] { 0.15f, 0.16f }, new[] { 0.55f, 0.07f } };
+            foreach (var gg in gic)
+            {
+                var tr = new float[n];
+                int b = (int)(gg[0] * Hiz), L = (int)(0.12f * Hiz);
+                float faz = 0f;
+                for (int j = 0; j < L && b + j < n; j++)
+                {
+                    faz += (150f + 50f * j / (float)L) / Hiz;
+                    if (faz >= 1f) { faz -= 1f; tr[b + j] += 1f; }
+                }
+                var r1 = Kopya(tr);
+                Bant(r1, 1150f, 14f);
+                var r2 = tr;
+                Bant(r2, 2650f, 16f);
+                for (int j = 0; j < L && b + j < n; j++)
+                {
+                    float zarf = Mathf.Pow(Mathf.Sin(Mathf.PI * j / (float)L), 0.7f);
+                    d[b + j] += (r1[b + j] + 0.6f * r2[b + j]) * zarf * gg[1] * 40f;
+                }
+            }
+            SesSentez.Normallestir(d, 0.65f);
             return d;
         }
 
@@ -194,27 +347,50 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// Fermuar: çok sık, kısa diş tıkırtıları (saniyede ~70) ve altında ince hışırtı; açılırken tizleşir, kapanırken pesleşir.
-        /// Çantanın kapak kareleriyle aynı sürede (~0,25 sn).
+        /// Fermuar (u248; eski: eşit aralıklı tıkırtı dizisi, "çıt çıt"). Gerçek fermuarda sürgü dişleri çok hızlı ve düzensiz
+        /// geçer ("zzzrrt"): diş tıkları çok kısa gürültü vuruşlarıdır; hızı çekiş boyunca artıp azalır (saniyede ~110 → ~410 → ~110),
+        /// aralıkları ve güçleri ±%25 düzensiz. Diş dizisi bir rezonanstan geçer (çantanın kumaşı ve sürgü): açılırken 1,5 → 2,7 kHz
+        /// tizleşir, kapanırken 2,6 → 1,5 kHz pesleşir; ayrıca ~4,2 kHz parlaklık ve hafif kumaş sürtünmesi (~3 kHz hışırtı). Sonda
+        /// sürgünün duruşa çarpma tıkı ve küçük "tok" (kapanışta daha hafif). Diş dizisi ~0,25 sn: kapak kareleri 5 kare / 24 fps
+        /// (0,21 sn; yerlesim.json > canta) ile birlikte başlar, biraz sonra biter. ~0,36 sn.
         /// </summary>
         static float[] Fermuar(bool acilis)
         {
-            var d = new float[(int)(0.30f * Hiz)];
+            const float T = 0.25f;
+            int n = (int)(0.36f * Hiz);
             var r = new System.Random(acilis ? 21 : 22);
-            double t = 0.004;
-            while (t < 0.25)
+            var dis = new float[n];
+            double t = 0.003;
+            while (t < T)
             {
-                float p = (float)(t / 0.25);
-                float f = acilis ? Mathf.Lerp(1900f, 3900f, p) : Mathf.Lerp(3600f, 1700f, p);
-                Tikirti(d, r, t, f + 200f * (float)r.NextDouble(), 0.5f + 0.3f * Mathf.Sin(p * Mathf.PI), 900f);
-                t += 0.012 + 0.004 * r.NextDouble();
+                float p = (float)(t / T);
+                float hiz = 110f + 300f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Min(1f, p)), 0.8f);   // diş / sn
+                int b = (int)(t * Hiz), L = (int)(0.0012f * Hiz);
+                float a = (0.5f + 0.5f * (float)r.NextDouble()) * (0.6f + 0.4f * Mathf.Sin(Mathf.PI * p));
+                for (int j = 0; j < L && b + j < n; j++)
+                    dis[b + j] += ((float)r.NextDouble() * 2f - 1f) * a * Mathf.Exp(-j / (0.00035f * Hiz));
+                t += (1.0 / hiz) * (0.75 + 0.5 * r.NextDouble());
             }
-            var h = SesSentez.Beyaz(d.Length, r);
-            SesSentez.AlcakGecir(h, Hiz, 5200f);
-            for (int j = 0; j < d.Length; j++)
+            var ton = Kopya(dis);
+            Bant(ton, acilis ? 1500f : 2600f, 3f, acilis ? 2700f : 1500f);
+            var parlak = Kopya(dis);
+            Bant(parlak, 4200f, 1.2f);
+            var sur = SesSentez.Beyaz(n, r);
+            Bant(sur, 3000f, 0.8f);
+            var d = new float[n];
+            for (int j = 0; j < n; j++)
             {
-                float p = j / (float)d.Length;
-                d[j] += h[j] * 0.10f * Mathf.Sin(Mathf.Clamp01(p / 0.85f) * Mathf.PI);
+                float u = j / (float)Hiz;
+                d[j] = ton[j] * 1.6f + parlak[j] * 0.6f + dis[j] * 0.15f + sur[j] * 0.10f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / T));
+            }
+            // sürgü duruşa çarpar: kısa metal tık + küçük alçak "tok"
+            int vb = (int)((T + 0.008f) * Hiz);
+            float fTik = acilis ? 1700f : 1400f, gTik = acilis ? 0.55f : 0.35f, gTok = acilis ? 0.3f : 0.18f;
+            for (int j = 0; j < (int)(0.04f * Hiz) && vb + j < n; j++)
+            {
+                float u = j / (float)Hiz;
+                d[vb + j] += (Mathf.Sin(SesSentez.Pi2 * fTik * u) * 0.5f + ((float)r.NextDouble() * 2f - 1f) * 0.4f) * Mathf.Exp(-u * 700f) * gTik
+                           + Mathf.Sin(SesSentez.Pi2 * 260f * u) * Mathf.Exp(-u * 90f) * gTok;
             }
             SesSentez.Normallestir(d, 0.7f);
             return d;
@@ -244,7 +420,7 @@ namespace KuryeTycoon
     /// nesnenin resimdeki dikdörtgenini ve hareketli kısımların küçük kare dizilerini üretir. Burada: görünmez sıcak noktalar
     /// (fare üstüne gelince yumuşak parıltı, imleç ve kısa ipucu), tıklayınca ses ve kareler:
     ///   pedal (aynakol döner, yavaşlayarak durur ve durduğu açıda kalır; sonraki çevirme oradan sürer) · zil (çın çın) ·
-    ///   mont (askıda sallanır; göğsündeki şirket adı ve altındaki satır karelerle birlikte oynar) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
+    ///   mont (askıda sallanır: sahne resmi ağ olarak bükülür, gölgesi ve göğsündeki baskılarla birlikte; UiKurulumMont.cs) · lamba (aç / kapat) · dizüstü (kapak kapanır, ekran
     ///   söner; yine tıklayınca açılır) · saat (ibreler ve saniye gerçek saati gösterir; tıklayınca hızlı tur) · güneş hüzmesinde
     ///   süzülen toz parıltıları (tıklanmaz) · teslimat çantası (kapağı açılır, içindeki koli görünür; yine tıklayınca kapanır) ·
     ///   kupa (tıklanmaz: formdaki zorluğa göre değişir; Kolay'da dolu ve buharı tüter, Normal'de ince buhar, Zor'da boş + faturalar).
@@ -279,6 +455,8 @@ namespace KuryeTycoon
             public float altOpak, gecis, buharGuc;
             public bool sonuk, secimBasladi;
             public List<VisualElement> buhar;
+            /// <summary>Askıdaki mont: kare yerine sahneyi büken ağ ve sarkaç (UiKurulumMont.cs); başka etkileşimde null.</summary>
+            public KeMont mont;
         }
 
         /// <summary>Seçim yamasının (kupa) geçiş süresi (sn) ve buhar lekesi sayısı.</summary>
@@ -346,7 +524,9 @@ namespace KuryeTycoon
             {
                 if (e == null || string.IsNullOrEmpty(e.kod) || e.x1 <= e.x0 || e.y1 <= e.y0) continue;
                 var d = new KeDurum { e = e };
-                if (e.kare > 0 && e.kx1 > e.kx0 && e.ky1 > e.ky0)
+                // mont (u248): kareler yerine sahne resmi ağ olarak bükülür (gölgesiyle birlikte); ağ kurulamazsa eski kareler
+                if (KeMontMi(e)) d.mont = KeMontKur(e);
+                if (d.mont == null && e.kare > 0 && e.kx1 > e.kx0 && e.ky1 > e.ky0)
                 {
                     d.yama = KeYamaEl(e, "ke-yama");
                     if (e.ana) d.yamaAna = KeYamaEl(e, "ke-yama", "ks-katman");
@@ -411,17 +591,36 @@ namespace KuryeTycoon
                 var dd = d;
                 // toon: sıcak noktalar tuvalin dışındaki kapta (aynı yer ve boy): fırça filtresi ipucu yazısını bozmasın
                 var s = U.El(ksSicakKap ?? ksTuval, "ke-sicak");
+                if (d.mont != null) s.AddToClassList("ke-mont");   // montta parıltı hafif, sallanırken yok (Kurulum3D.uss)
                 KsYuzdeYer(s, d.e.x0, d.e.y0, d.e.x1, d.e.y1);
                 s.style.cursor = new StyleCursor(imlec);
                 var par = U.Gecirgen(s, "ke-parilti");
                 // üstüne gelince yumuşak parıltı (toon'da da: düz çerçeve beğenilmedi, 14.12)
                 par.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
                 U.Yazi(s, KeIpucu(d.e.kod), "ke-ipucu");
-                s.RegisterCallback<PointerEnterEvent>(_ => { dd.sicak.AddToClassList("ust"); KeYukle(dd); });
+                s.RegisterCallback<PointerEnterEvent>(ev =>
+                {
+                    dd.sicak.AddToClassList("ust");
+                    KeYukle(dd);
+                    if (dd.mont != null) KeMontDokun(dd, KeYatayYer(dd.sicak, ev.localPosition.x));   // mont: değince hafifçe kıpırdar
+                });
                 s.RegisterCallback<PointerLeaveEvent>(_ => dd.sicak.RemoveFromClassList("ust"));
-                s.RegisterCallback<ClickEvent>(ev => { if (ev.button == 0) { KeTikla(dd); ev.StopPropagation(); } });
+                s.RegisterCallback<ClickEvent>(ev =>
+                {
+                    if (ev.button != 0) return;
+                    if (dd.mont != null) KeMontTikla(dd, KeYatayYer(dd.sicak, ev.localPosition.x));
+                    else KeTikla(dd);
+                    ev.StopPropagation();
+                });
                 d.sicak = s;
             }
+        }
+
+        /// <summary>Sıcak noktada yatay yer (0 sol – 1 sağ; boyu henüz yoksa orta).</summary>
+        static float KeYatayYer(VisualElement s, float x)
+        {
+            float en = s != null ? s.layout.width : 0f;
+            return en > 1f && !float.IsNaN(en) ? Mathf.Clamp01(x / en) : 0.5f;
         }
 
         /// <summary>
@@ -430,7 +629,7 @@ namespace KuryeTycoon
         /// </summary>
         void KeYaziBagla(KeDurum d, List<KsYaziEl> liste, bool alt)
         {
-            if (d.yama == null || liste == null) return;
+            if ((d.yama == null && d.mont == null) || liste == null) return;   // mont: ağla birlikte bükülür (KeMontYazilar)
             var e = d.e;
             foreach (var k in liste)
             {
@@ -480,6 +679,7 @@ namespace KuryeTycoon
         {
             if (d.yuklendi) return;
             d.yuklendi = true;
+            if (d.mont != null) return;   // ağla sallanan mont kare yüklemez
             int n = Mathf.Max(0, d.e.kare);
             d.kare = new Texture2D[n];
             d.kareAna = new Texture2D[n];
@@ -502,7 +702,11 @@ namespace KuryeTycoon
             // dönen çarka yine tıklanınca tıkırtı üst üste binmesin: ses en çok 0,6 sn'de bir
             if (!KeCarkMi(d.e) || simdi - d.bas > 0.6f)
             {
-                KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
+                // pedal (u252): serbest makara tıkırtısı dönüş hızına göre (itişin ortalamasıyla tahmin; fizik KeCarkYaz'daki gibi)
+                if (KeCarkMi(d.e) && d.e.ses == "pedal")
+                    KurulumSesleri.CalPedal(Mathf.Min(KeCarkEnCokHiz, d.hiz + (KeCarkItme.x + KeCarkItme.y) * 0.5f), KeCarkSurtunme, KeCarkFren, KeCarkDurma);
+                else
+                    KurulumSesleri.Cal(geri ? d.e.ses + "_ac" : d.e.ses);
                 if (KeCarkMi(d.e)) d.bas = simdi;
             }
             if (KeCarkMi(d.e))
@@ -559,11 +763,13 @@ namespace KuryeTycoon
                 {
                     if (d.yamaAna != null) d.yamaAna.style.unityBackgroundImageTintColor = KsTon(primary);
                     if (d.yamaIki != null) d.yamaIki.style.unityBackgroundImageTintColor = KsTon(secondary);
+                    if (d.mont != null) KeMontBoya(d.mont);
                 }
             }
             foreach (var d in keListe)
             {
                 var e = d.e;
+                if (d.mont != null) { KeMontYaz(d, simdi); continue; }
                 if (e.tur == "saat") { KeSaatYaz(d, simdi); continue; }
                 if (e.tur == "secim") { KeSecimYaz(d, simdi); continue; }
                 if (e.tur == "anahtar") { KeAnahtarYaz(d, simdi); continue; }

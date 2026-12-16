@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Obrigado!
 Pedalı çevir	Girar os pedais
 Zili çal	Tocar a campainha
 Montu salla	Balançar a jaqueta
+Tekeri çevir	Girar a roda
+Tabelayı salla	Balançar a placa
+Çantayı salla	Balançar a bolsa
+Kepengi yokla	Sacudir a porta de enrolar
 Lambayı aç / kapat	Ligar / desligar a luminária
 Dizüstünü aç / kapat	Ativar / suspender o notebook
 Saati kur	Dar corda no relógio

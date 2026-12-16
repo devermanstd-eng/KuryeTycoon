@@ -6808,6 +6808,10 @@ Teşekkür ederiz!	Thank you!
 Pedalı çevir	Spin the pedals
 Zili çal	Ring the bell
 Montu salla	Swing the jacket
+Tekeri çevir	Spin the wheel
+Tabelayı salla	Swing the sign
+Çantayı salla	Rock the bag
+Kepengi yokla	Rattle the shutter
 Lambayı aç / kapat	Turn the lamp on / off
 Dizüstünü aç / kapat	Wake / sleep the laptop
 Saati kur	Wind the clock

@@ -23,8 +23,7 @@
     height: 132px;
     background-image: none;
     background-color: rgba(24, 20, 18, 0.62);   /* 15.12: lacivert %84 → nötr koyu %62 */
-    border-bottom-width: 3px;
-    border-bottom-color: rgb(150, 150, 222);
+    border-bottom-width: 0;   /* u246: lavanta çizgi ekranı boydan boya kesiyordu (şerit görünmezken tek başına kalıyordu) */
 }
 .gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { color: rgb(252, 206, 96); letter-spacing: 2px; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .gs-zemin.gs.kys-kok.kys-toon .gs-baslik { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
@@ -228,3 +227,149 @@
 
 /* ---------------------------------------------------------------- boş yuvanın tozu: uçan zerreler düz lavanta-gri, köşesiz */
 .gs-zemin.gs.kys-kok.kys-toon .kyt-tane { border-radius: 0; background-color: rgb(176, 172, 214); }
+/* u247: kâğıdın üst ~%4,3'ü klipsin çenesinin altında (render'da klips kâğıdın önünde). Toz tabakası klipsin üstüne
+   yarı saydam şerit gibi biniyordu: tabaka ve ağ klipsin alt kenarından başlar. Ağ küçük ve köşede: sol ucu klipse uzanmaz
+   (en: kâğıt eninin %26'sı, klipsin sağ kenarı kâğıdın sağ kenarından ~%29 içeride). */
+.gs-zemin.gs.kys-kok.kys-toon .kyt-tabaka { top: 4.8%; }
+.gs-zemin.gs.kys-kok.kys-toon .kyt-ag { top: 4.8%; width: 26%; height: 18%; }
+
+/* ==== u284: üst kısım sahnenin kendi eşyalarıyla (Resources/UI/ArayuzToon/, kurulum_form.py 3B + toon; u283'teki etiket
+   makinesi bantları ortama uymuyordu): başlık panoya vidalanmış açık çam TAHTA LEVHA (soldaki anahtar askısının tahtası gibi),
+   açıklama pirinç DOSYA DOLABI ETİKETLİĞİ içindeki krem kart (klasörlerin sırt etiketleri gibi), "← Ana menü" askıdaki
+   anahtarlar gibi mavi plastik ANAHTAR ETİKETİ ve çelik halka. Koyu şerit yok; üst satırın yüksekliği eskisiyle aynı (negatif
+   boşluk). Bu bölüm dosyanın sonunda kalmalı. */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-golge { display: none; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-ust-yazilar { flex-grow: 0; align-items: flex-start; margin: -8px 0 -16px 0; }
+.gs-zemin.gs.kys-kok.kys-toon .gs-ust-etiket { display: none; }
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik,
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama,
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+/* başlık: tahtaya yakılmış / boyanmış koyu kahve yazı */
+.gs-zemin.gs.kys-kok.kys-toon .gs-baslik {
+    background-image: resource("UI/ArayuzToon/tahta_levha");
+    -unity-slice-left: 70;
+    -unity-slice-top: 40;
+    -unity-slice-right: 70;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    color: rgb(58, 34, 18);
+    font-size: 30px;
+    padding: 12px 46px 16px 46px;
+    rotate: -0.8deg;
+}
+/* açıklama: etiketlikteki karta yazılmış */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust .gs-aciklama {
+    background-image: resource("UI/ArayuzToon/etiketlik");
+    -unity-slice-left: 60;
+    -unity-slice-top: 36;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    color: rgb(52, 46, 64);
+    font-size: 12.5px;
+    max-width: 900px;
+    margin: 2px 0 0 18px;
+    padding: 11px 32px 12px 32px;
+    rotate: 0.3deg;
+}
+/* "← Ana menü": anahtar etiketi (halka solda), beyaz yazı */
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri,
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover {
+    background-image: resource("UI/ArayuzToon/anahtarlik");
+    -unity-slice-left: 100;
+    -unity-slice-top: 36;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.44px;
+    color: rgb(250, 248, 244);
+    height: 50px;
+    margin-top: 4px;
+    padding: 2px 30px 6px 50px;
+    min-width: 168px;
+    font-size: 14px;
+    transition-property: translate, rotate;
+    transition-duration: 0.12s;
+    transform-origin: 8% 50%;
+    rotate: 4deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri:hover { translate: 0 -1px; rotate: -3deg; }
+/* u286: üç eşya sahnedeki yerlerinde (UiKayitlarSahne.cs > KysToonUstEsyalar: tuvalin içinde, yüzdeli; "kys-ust-esya").
+   Üst satır boş kalır ama boyu eskisi gibi (sahne aynı yere oturur). Eğiklik yok; anahtar etiketi üstüne gelince sallanır. */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust { min-height: 118px; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-baslik { rotate: -1deg; white-space: nowrap; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-aciklama {
+    background-image: resource("UI/ArayuzToon/etiketlik");
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 60;
+    -unity-slice-top: 36;
+    -unity-slice-right: 60;
+    -unity-slice-bottom: 36;
+    -unity-slice-scale: 0.42px;
+    color: rgb(52, 46, 64);
+    font-size: 12.5px;
+    white-space: nowrap;
+    max-width: none;
+    margin: 0;
+    padding: 11px 32px 12px 32px;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya { margin: 0; rotate: 0deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya:hover { rotate: -4deg; }
+/* u289: "← Ana menü" anahtar etiketi duvardaki anahtar askısının orta kancasına asılı: halka kancada (dönme noktası halkanın
+   merkezi), gövde aşağı sarkar; üstüne gelince halkasından hafifçe sallanır. Yer ve kaydırma UiKayitlarSahne.cs'te. */
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili {
+    transform-origin: 7.5px 20px;
+    rotate: 90deg;
+    -unity-slice-scale: 0.34px;
+    height: 40px;
+    min-height: 40px;
+    min-width: 118px;
+    font-size: 12px;
+    padding: 0 12px 2px 38px;
+    transition-property: rotate;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out-back;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili:hover { rotate: 82deg; }
+.gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili:active { rotate: 96deg; }
+/* u288: başlık parlak lacivert PLASTİK levha (beyaz oyma yazı), açıklama dalgalı kanvas BEZ AFİŞ (kuşgözleri, ip);
+   ArayuzToon/plastik_levha.png, bez_afis.png (kurulum_form.py, 3B + toon). */
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-baslik {
+    background-image: resource("UI/ArayuzToon/plastik_levha");
+    -unity-slice-left: 70;
+    -unity-slice-top: 40;
+    -unity-slice-right: 70;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.4px;
+    color: rgb(248, 246, 240);
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+    letter-spacing: 1px;
+    /* u303: küçüldü (sol duvardaki boşluğu tamamen kapatıyordu): yazı 30 → 22 px, iç boşluk 12/50/16 → 9/38/12 */
+    font-size: 22px;
+    padding: 9px 38px 12px 38px;
+    rotate: 0deg;
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-aciklama {
+    background-image: resource("UI/ArayuzToon/bez_afis");
+    /* u290: dilimsiz, oldugu gibi gerilir (9-slice ortadaki kumas kivrimlarini uzatip duz gosteriyordu) */
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
+    color: rgb(60, 46, 34);
+    font-size: 14px;
+    /* u291: resim 1280x230 (ustte ip payi) ~yarim boy: 115 px; bez 35–98 px arasi, yazi onun ortasinda */
+    height: 115px;
+    padding: 52px 72px 30px 72px;
+    -unity-text-align: middle-center;
+}

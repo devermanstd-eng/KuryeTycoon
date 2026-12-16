@@ -50,6 +50,10 @@ namespace KuryeTycoon
         public KsArma[] armalar;
         /// <summary>Şirket adının basıldığı yerler (çanta, mont); eski yerlesim.json'da yok (boş: ad yazılmaz).</summary>
         public KsYazi[] yazilar;
+        /// <summary>Montun ayrı katmanı (u250; UiKurulumMont.cs > KeMontKatmanKur); eski yerlesim.json'da yok (null ya da boş: eski yol).</summary>
+        public KsMontKatman montKatman;
+        /// <summary>Şirket tabelasının sallanan katmanları (u263; UiKurulumTabela.cs); yoksa tabela sabit.</summary>
+        public KsTabelaKatman tabelaKatman;
 
         /// <param name="onek">Görsellerin Resources ön eki: "UI/Kurulum/" (orijinal) ya da "UI/KurulumToon/" (toon render; KurulumSahneGorselleri.Onek).</param>
         public static KurulumSahneYerlesim Yukle(string onek = "UI/Kurulum/")
@@ -288,6 +292,7 @@ namespace KuryeTycoon
             ksTabelaArma.pickingMode = PickingMode.Ignore;
             // ad harf harf (KsTabelaAdYaz): yazarken her harf yerine oturur, silinen kalkar; arma (logo) canlandırılmaz
             ksTabelaAdKap = U.Gecirgen(ksTabela, "ks-tabela-ad-kap");
+            KtKur(yaziKap);   // u263: tabela ana menüdeki gibi sallanır (UiKurulumTabela.cs)
             ksHarfler.Clear();
             ksOlenHarfler.Clear();
             // şirket adı kumaşa basılı (çanta, mont): armaların altında çizilsin diye önce
@@ -295,7 +300,11 @@ namespace KuryeTycoon
             ksAltYazilar.Clear();
             foreach (var a in ksYer.yazilar)
             {
-                var k = KsYaziKur(yaziKap, a, "ks-yazi");
+                // u265: montun göğsündeki baskı render tuvalinde (toon'da fırça filtresinin içinde): sallanırken bükülen montla
+                // aynı çizimden geçer. Filtrenin dışındayken montun filtrelenmiş görüntüsüyle aynı karede oturmuyor, yazı
+                // kumaşın üstünde sallanıyordu (Erman). Çanta yazıları okunurluk için filtrenin dışında kalır.
+                bool montYazisi = a != null && a.kod != null && a.kod.StartsWith("mont");   // dil:yok
+                var k = KsYaziKur(montYazisi ? ksTuval : yaziKap, a, "ks-yazi");
                 if (k == null) continue;
                 if (AmgMontAltMi(a)) ksAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz; ana menüdeki gibi)
                 else ksYazilar.Add(k);
@@ -312,6 +321,7 @@ namespace KuryeTycoon
                 k.simge.pickingMode = PickingMode.Ignore;
                 ksArmalar.Add(k);
             }
+            if (ksToon) kok.schedule.Execute(() => KsKagitKur(kok));   // u265: panellere bant ve eğiklik (UiKurulumKagit.cs)
             KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
@@ -714,6 +724,7 @@ namespace KuryeTycoon
         void KsYaz()
         {
             if (!ksAktif || ksTuval == null) return;
+            KtYaz();
             var arma = KsArmaVerisi();
             bool renk = !ksBoyandi || ksSonAna != primary || ksSonIkincil != secondary;
             if (renk)

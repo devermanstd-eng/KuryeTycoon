@@ -296,10 +296,12 @@ namespace KuryeTycoon
                 Dil.L("Yapılacaklar"), Dil.L("Kurye maaşları 15'inde"), Dil.L("Kira: ayın 1'i"), Dil.L("Kask siparişi ver"), Dil.L("Vergi beyanı"),
             };
             int nPostit = 0, nKart = 0, nFis = 0, nListe = 0;
+            KdkNotOgeleriKaydet(null, kap, -1);   // KANCA: kâğıtların yazıları baştan (UiKayitlarDokunus.cs: kâğıtla birlikte kısalır)
             foreach (var n in notlar)
             {
                 if (n == null || !n.Gecerli) continue;
                 float g = n.g * W, y = n.b * W, cx = n.x * W, cy = n.y * H;
+                int kdkOnce = kap.childCount;
                 switch (n.tur)
                 {
                     case "postit":
@@ -358,14 +360,31 @@ namespace KuryeTycoon
                         int i = nFis++;
                         KyzFisKur(kap, n, cx, cy, g, y);   // basılı fiş metni (yerleşimde içerik yoksa boş kalır)
                         if (string.IsNullOrEmpty(n.icerik) ? i != 2 : n.icerik != "kasa") break;   // dil:yok  (damga yalnız kasa fişinde; eski yerleşimde üçüncü fiş)
-                        var k = KyzKutu(kap, cx - g * 0.08f, cy + y * 0.10f, g, y * 0.3f, n.aci - 14f, "kyz-damga-kap");   // sağındaki fişe taşmasın: biraz solda
                         string s = Dil.L("ÖDENDİ");
+                        if (kysToon)
+                        {
+                            // u247 toon: damga fişin GÖRÜNEN kısmına sığar (sağı yandaki fişin altında: n.sag); eğim azaltıldı,
+                            // çerçeve payı inceltildi. Dönmüş çerçevenin yatay eni görünen enin ~%80'ini geçmez.
+                            float gorG = g * (n.sag > 0.01f ? Mathf.Min(1f, n.sag) : 1f);
+                            float metinG = Mathf.Max(8f, gorG * 0.58f - 0.4f * s.Length);   // harf aralığı (USS 0.6px → 0.4px) payı
+                            var kt = KyzKutu(kap, cx - (g - gorG) * 0.5f, cy + y * 0.10f, gorG, y * 0.3f, n.aci - 9f, "kyz-damga-kap");
+                            var lt = KyzYazi(kt, s, KyzTekSatir(s, metinG, 9f, 3.5f), KyzKirmizi, false, "kyz-damga");
+                            U.Kalinlastir(lt);
+                            lt.style.paddingLeft = lt.style.paddingRight = 2f;
+                            lt.style.paddingTop = lt.style.paddingBottom = 0.5f;
+                            lt.style.borderLeftWidth = lt.style.borderRightWidth = lt.style.borderTopWidth = lt.style.borderBottomWidth = 1.2f;
+                            lt.style.letterSpacing = 0.4f;
+                            lt.style.borderLeftColor = lt.style.borderRightColor = lt.style.borderTopColor = lt.style.borderBottomColor = KyzKirmizi;
+                            break;
+                        }
+                        var k = KyzKutu(kap, cx - g * 0.08f, cy + y * 0.10f, g, y * 0.3f, n.aci - 14f, "kyz-damga-kap");   // sağındaki fişe taşmasın: biraz solda
                         var l = KyzYazi(k, s, KyzTekSatir(s, g * 0.74f, 12f, 5f), KyzKirmizi, false, "kyz-damga");
                         U.Kalinlastir(l);
                         l.style.borderLeftColor = l.style.borderRightColor = l.style.borderTopColor = l.style.borderBottomColor = KyzKirmizi;
                         break;
                     }
                 }
+                KdkNotOgeleriKaydet(n, kap, kdkOnce);   // KANCA: bu kâğıdın yazı öğeleri (UiKayitlarDokunus.cs)
             }
         }
 

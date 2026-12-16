@@ -37,6 +37,8 @@ KURYE_KUTU_TEMA. Onizleme: KURYE_KUTU_ONIZLEME=1 (ya da cfg "onizleme": true) bu
 (Resources/UI/RozetKutusu) degismez.
 Ayar: ~/FoxCourier/hud_icons_final/rozet_kutusu/cfg.json (AYAR anahtarlari; ornek: {"kutu_isik": 1.2, "ornek_kutu": 64}).
 Yalniz bir kismi: KURYE_HUD_SADECE=kutu (kutu+sahne) | sahne | rozetler | nesneler | <kod>,<kod> (virgulle).
+Yalniz kalem katmani (rozet masasinda tiklaninca yuvarlanan kalem; sahne.png cizilmez): KURYE_ROZET_SADECE=kalem
+(asagida "yalniz kalem katmani"; kalem.png, kalem_yok.png, kalem_yer.json).
 Eksenler: x saga, z yukari, on -Y (kamera -Y'den +Y'ye bakar).
 
 u192 (gercekci gorunum): butun malzemeler procedural (Cycles dugumleri, harici doku yok): cevizde damar / lif / gozenek ve
@@ -3288,11 +3290,9 @@ def ms_telefon(ekran_turu=None):
                 taban = ara(ALT, UST, (cy_ + eh / 2) / eh)
                 harita([(cx_ + rr * kk * math.cos(2 * math.pi * q / 40), cy_ + rr * kk * math.sin(2 * math.pi * q / 40)) for q in range(40)],
                        ara(taban, c0, 0.30 + 0.30 * j), 2 + j)
-        # durum satiri: sinyal cubuklari ve pil (saat arayuzde buyuk yazildigi icin burada yok)
-        for i, hh in enumerate((0.018, 0.028, 0.038)):
-            ek(0.016, hh, 0.004, ACIK, sag - 0.20 + i * 0.026, ust - 0.104 + hh / 2, 9)
-        ek(0.078, 0.036, 0.009, ACIK, sag - 0.045, ust - 0.085, 9)
-        ek(0.010, 0.016, 0.004, ACIK, sag + 0.002, ust - 0.085, 9)
+        # durum satiri (sinyal cubuklari ve pil): u298'den beri arayuz cizer (UiRozetKilitDurum.cs: wifi cubuklari ara sira
+        # degisir, pil sarjda yesil ve yildirimli); burada yalniz yeri. Eskiden render'a basiliydi (sabit, beyaz).
+        ekran_yaz("tel_durum", sag - 0.215, ust - 0.106, sag + 0.012, ust - 0.064, zy)
         # kilit simgesi (adanin altinda): govde + halka
         ky_ = ust - 0.205
         nokta_ek(0.026, ACIK, 0.0, ky_ + 0.024, 9)
@@ -4286,7 +4286,16 @@ def ms_kimlik():
     # --- aski takimi: tel halka (yariktan gecer), karabina, firdondu, halka, kiskac
     krom = metal('#C9CED6', 0.20, None, 0.5)
     zt = 0.037
-    boru_yol([(0.058 * math.cos(2 * math.pi * k / 28), yy + 0.105 + 0.110 * math.sin(2 * math.pi * k / 28), zt) for k in range(28)],
+    # u296: tel halka yariktan GECER: alt yayi yarigin alt kenarinin altina iner ve kilifin on yuzunun ALTINDAN dolasir
+    # (z 0.008; seffaf PVC'nin ardindan hafif gorunur), yarigin icinde yukari kivrilir, ust yayi kilifin ustunde (zt).
+    # Eskiden halkanin tamami kilifin ustunde duruyordu (alt ucu yarigin ortasinda bitiyordu): yariktan gecmiyordu.
+    def _halka_z(y):
+        a = max(0.0, min(1.0, (y - (yy - 0.018)) / 0.05))
+        a = a * a * (3.0 - 2.0 * a)
+        return 0.008 + (zt - 0.008) * a
+    _hn = 40
+    _hy = [yy + 0.075 + 0.130 * math.sin(2 * math.pi * k / _hn) for k in range(_hn)]
+    boru_yol([(0.058 * math.cos(2 * math.pi * k / _hn), _hy[k], _halka_z(_hy[k])) for k in range(_hn)],
              0.011, krom, kapali=True, segs=10)
     rb((0.075, 0.15, 0.042), krom, (0.0, yy + 0.265, zt), r=0.018)                               # karabina govdesi
     box((0.012, 0.085, 0.012), metal('#8E949C', 0.3, None, 0.2), (0.046, yy + 0.25, zt), bevel=0.004)   # yayli dil
@@ -4418,6 +4427,7 @@ def masa_ciz(S):
     arasindaki aralikta boyun askili kurye kimligi, altinda lastik bant ve masanin cilasinda eski fincan izi, faturanin ust
     kenarinda atac; fatura, banknotlar, jeton, kalem ve paralar 0.008 saga (kutunun cercevesi faturanin kenarini kesiyordu)."""
     n0, e0 = len(OBJS), len(EKSTRA)
+    MASA_ESYA.clear()
     del YAZILAR[:]
     del CANLI[:]
     del EKRANLAR[:]
@@ -4501,10 +4511,12 @@ def masa_ciz(S):
                                         ("jeton", 0.720, 0.7200, 0.4, ms_para_iki, 0.013, 2),
                                         ("kalem", 0.7447, 0.7677, -0.488, ms_kalem, 0.013, 3),
                                         ("paralar", 0.8235, 0.7400, 0.0, ms_paralar, 0.0, 0)):
+        n1, e1 = len(OBJS), len(EKSTRA)
         try:
             masaya(S, u, v, aci, fn, yuk, kat)
         except Exception:
             log("HATA masa esyasi", ad, "\n" + traceback.format_exc())
+        MASA_ESYA[ad] = dict(nesne=list(OBJS[n1:]) + list(EKSTRA[e1:]), u=u, v=v, aci=aci)   # yalniz-kalem kipi (kalem_katmani)
     NOT_BASKI[0] = None
     return list(OBJS[n0:]) + list(EKSTRA[e0:])
 
@@ -6330,6 +6342,364 @@ def toon_yerlesim_kopyala():
         log("UYARI: toon yerlesim.json yazilamadi (arayuz orijinal yerlesimi kullanir):", e)
 
 
+# ------------------------------------------------------------------ yalniz kalem katmani (rozet masasinda yuvarlanan kalem)
+# KURYE_ROZET_SADECE=kalem (Unity: Kurye Tycoon > Blender > Rozet panosu: yalniz kalem katmani; toon icin "Rozet panosu (toon
+# deneme): yalniz kalem katmani"). Sahne (kutu, masa, isiklar) tam kurulur ama sahne.png CIZILMEZ; yalniz kalemin cevresindeki
+# kucuk dikdortgen cizilir: 'yok' (kalem gizli), 'var' (kalem gorunur) ve maske (yalniz kalem, saydam film, az ornek). Ciktilar
+# (CIKTI klasorune; sahne.png, yazilar.json, yerlesim.json ve obur resimler degismez):
+#   kalem.png       kalem + masaya dusen golgesi, saydam (arayuz tiklaninca bunu yuvarlar: UiRozetMasaCanli.cs)
+#   kalem_yok.png   ayni dikdortgende kalemsiz masa; alfa kalemin ve golgesinin izi (yumusak kenarli). Kalem yerinden oynayinca
+#                   sahne.png'deki eski kalemi ortsun.
+#   kalem_yer.json  dikdortgenin yeri (0-1), kalemin ekseni (ucuna dogru), yuvarlanma yonu (resimde yukari), yaricapi, boyu
+# Golge (ky_anahtar_katmanlari_yaz'daki gibi): kalemin cevresindeki kalem_bant piksellik seritte 'var' / 'yok' parlaklik orani d;
+# katman alfa = 1 - (1 - m) d (m: maske), kalem pikseli opak kalem rengi, golge pikseli yari saydam koyu.
+# Toon: kademe esikleri tam karenin yuzdeliklerinden bulunur; kucuk bir dikdortgenin yuzdelikleri onlarla ayni olmaz. Bu yuzden
+# 'var' toon gecisleri diskteki toon sahne.png'nin ayni dikdortgenine uydurulur (kalem_toon_esik): her pikselin kademesi
+# sahne.png'den okunur, esikler bu kademeleri en iyi ayiran isik degerleridir; 'yok' bu esiklerle birlesir. Rehberli suzgec
+# (toon_yumusat) dikdortgenin kenarinda farkli davranmasin diye toon cizimi kalem_toon_pay piksel genis cizilip kirpilir.
+# Toon katmanin kalem pikselleri diskteki sahne.png'den: duran kalem bire bir ayni. Tahmini sure: sahnenin kurulmasi 1-2 dk +
+# uc kucuk cizim (klasik ~1 dk, toon ~2 dk).
+KALEM_KIPI = os.environ.get("KURYE_ROZET_SADECE", "").strip().lower() == "kalem"
+MASA_ESYA = {}            # masa_ciz yazar: esya adi -> dict(nesne=[...], u, v, aci)
+# kalem_pay: kalemin cevresinde cizilen pay (piksel; golge sigsin); kalem_bant: golgenin arandigi serit (piksel);
+# kalem_ornek_maske: maske ciziminin ornek sayisi; kalem_toon_pay: toon ciziminin ek payi (rehberli suzgecin yaricapi kadar)
+AYAR_KALEM = dict(kalem_pay=26, kalem_bant=12, kalem_ornek_maske=24, kalem_toon_pay=80)
+KALEM_YARICAP = 0.056     # ms_kalem > R (alti koseli govdenin kose yaricapi; bir yuz = bir yaricap yuvarlanma)
+
+
+def _kalem_ayar(ad):
+    return AYAR.get(ad, AYAR_KALEM[ad])
+
+
+def _kalem_noktalari(nesneler):
+    """Nesnelerin dunya koordinatinda noktalari (mesh kose orneklemi; yazi egrilerinin kutu koseleri)."""
+    pts = []
+    for ob in nesneler:
+        try:
+            if ob.type == 'MESH':
+                mw, vs = ob.matrix_world, ob.data.vertices
+                adim = max(1, len(vs) // 800)
+                for i in range(0, len(vs), adim):
+                    pts.append(mw @ vs[i].co)
+            elif ob.type in ('FONT', 'CURVE'):
+                for c in ob.bound_box:
+                    pts.append(ob.matrix_world @ Vector(c))
+        except Exception as e:
+            log("kalem noktalari:", getattr(ob, 'name', '?'), e)
+    return pts
+
+
+def _kalem_sinir(sinir, Sw, Sh):
+    x0, y0, x1, y1 = sinir
+    return (max(0, int(x0)), max(0, int(y0)), min(int(Sw), int(x1)), min(int(Sh), int(y1)))
+
+
+def _kalem_ciz(yol, Sw, Sh, ornek, sinir, toon=False):
+    """Yalniz sinir (x0, y0, x1, y1; piksel, sol ustten) dikdortgeni cizilir, cikti ona kirpilir. -> dizi (h, w, 4; satirlar alttan
+    yukari) ya da toon'da toon_gecisler'in (renk, isik) ikilisi. Cikista kenar ayari kapanir."""
+    r = SC.render
+    x0, y0, x1, y1 = sinir
+    r.resolution_x, r.resolution_y = int(Sw), int(Sh)
+    r.use_border = True
+    r.use_crop_to_border = True
+    r.border_min_x = (x0 + 0.01) / Sw
+    r.border_max_x = (x1 + 0.01) / Sw
+    r.border_min_y = (Sh - y1 + 0.01) / Sh
+    r.border_max_y = (Sh - y0 + 0.01) / Sh
+    try:
+        if toon:
+            return toon_gecisler(int(Sw), int(Sh), ornek, AYAR['toon_ao_mesafe'], saydam=False)
+        ciz(yol, int(Sw), int(Sh), ornek)
+        return _oku(yol)
+    finally:
+        r.use_border = False
+        r.use_crop_to_border = False
+
+
+def _kalem_maske(Sw, Sh, sinir, kalem):
+    """Yalniz kalem gorunur, saydam film, gurultu giderme kapali: alfa = kalemin kaplamasi (h, w). Ayarlar cikista geri doner."""
+    r, cy = SC.render, SC.cycles
+    adlar = set(o.name for o in kalem)
+    gizli = []
+    onceki = (r.film_transparent, r.image_settings.color_mode)
+    cy_eski = {}
+    for ad in ("use_denoising", "use_adaptive_sampling"):
+        try:
+            cy_eski[ad] = getattr(cy, ad)
+        except Exception:
+            pass
+    try:
+        for o in SC.objects:
+            if o.type in ('MESH', 'FONT', 'CURVE', 'SURFACE', 'META') and o.name not in adlar and not o.hide_render:
+                o.hide_render = True
+                gizli.append(o)
+        r.film_transparent = True
+        r.image_settings.color_mode = 'RGBA'
+        for ad in cy_eski:
+            try:
+                setattr(cy, ad, False)
+            except Exception:
+                pass
+        a = _kalem_ciz(os.path.join(OUT_DIR, "kalem_maske.png"), Sw, Sh, int(_kalem_ayar('kalem_ornek_maske')), sinir)
+        return a[:, :, 3].copy()
+    finally:
+        for o in gizli:
+            o.hide_render = False
+        r.film_transparent = onceki[0]
+        r.image_settings.color_mode = onceki[1]
+        for ad, deger in cy_eski.items():
+            try:
+                setattr(cy, ad, deger)
+            except Exception:
+                pass
+
+
+def kalem_toon_esik(renk, isik, hedef, Sw, np):
+    """Toon kademe esiklerini diskteki toon sahne.png'nin bir parcasina (hedef: ayni dikdortgen, (h, w, 3+); satirlar alttan
+    yukari) uydurur. renk / isik: ayni dikdortgenin toon gecisleri (kalem gorunur). Her kademe zorlanarak birlestirilir
+    (butun pikseller o kademede), her piksel sahne.png'ye en yakin oldugu kademeye atanir; her esik, alttaki ve ustteki
+    kademeleri isik parlakliginda (toon_birlestir'in suzulmus l'si) en az hatayla ayiran deger olur. Iki tur (en ust esik
+    suzgecin olcusu). -> esikler (kucukten buyuge)"""
+    bul = int(round(float(AYAR['toon_isik_bulanik']) * Sw / 1920.0))
+    b0 = toon_birlestir(renk, isik, np, bul, yumusat_px=Sw)
+    esik = [float(x) for x in b0['esik']]
+    n = len(esik)
+    hh, ww = b0['rgb'].shape[0], b0['rgb'].shape[1]
+    T = hedef[:hh, :ww, :3].astype(np.float32)
+    if T.shape[0] != hh or T.shape[1] != ww:
+        log("UYARI kalem toon: sahne.png parcasi kisa (%s / %dx%d); esikler bu dikdortgenin yuzdeliklerinden" % (T.shape, ww, hh))
+        return tuple(esik)
+    farklar = []
+    for k in range(n + 1):
+        zorla = tuple(-5.0 if i < k else 5.0 for i in range(n))      # k'dan kucuk esikler hep asilir: herkes k. kademede
+        c = toon_birlestir(renk, isik, np, bul, esik=zorla, yumusat_px=Sw)['rgb']
+        farklar.append(((c - T) ** 2).sum(axis=2))
+    sinif = np.stack(farklar, axis=0).argmin(axis=0)
+    sec = b0['m'][:, :, 0] < 0.5
+    for tur in range(2):
+        l = b0['l'] if tur == 0 else toon_birlestir(renk, isik, np, bul, esik=tuple(esik), yumusat_px=Sw)['l']
+        lv, sv = l[sec].astype(np.float64), sinif[sec]
+        if lv.size < 64:
+            break
+        aday = np.unique(np.percentile(lv, np.linspace(0.25, 99.75, 320)))
+        for i in range(n):
+            alt = np.sort(lv[sv <= i])
+            ust = np.sort(lv[sv > i])
+            if alt.size < 24 or ust.size < 24:
+                continue          # bu dikdortgende sinirin iki yani yok: eski esik kalir
+            hata = (alt.size - np.searchsorted(alt, aday, side='right')) + np.searchsorted(ust, aday, side='left')
+            esik[i] = float(aday[int(np.argmin(hata))])
+        for i in range(1, n):
+            esik[i] = max(esik[i], esik[i - 1] + 0.01)
+    son = toon_birlestir(renk, isik, np, bul, esik=tuple(esik), yumusat_px=Sw)['rgb']
+    fark = np.abs(son - T).max(axis=2)
+    log("kalem toon esikleri:", tuple(round(float(x), 4) for x in b0['esik']), "->", tuple(round(x, 4) for x in esik),
+        "sahne.png'den ortalama fark %.4f, %.1f%% piksel > 0.06" % (float(fark.mean()), 100.0 * float((fark > 0.06).mean())))
+    return tuple(esik)
+
+
+def _kalem_esle(diziler, sinir):
+    """Cizimlerin boyu dikdortgenle bir iki piksel tutmazsa (kenar yuvarlamasi) hepsi ortak boya kirpilir (sol alt kosede
+    sabit: satirlar alttan yukari). -> (diziler, sinir) ya da (None, None): fark buyuk."""
+    x0, y0, x1, y1 = sinir
+    h, w = y1 - y0, x1 - x0
+    hh = min([h] + [d.shape[0] for d in diziler])
+    ww = min([w] + [d.shape[1] for d in diziler])
+    if h - hh > 2 or w - ww > 2:
+        log("HATA kalem: cizim boyu tutmadi (%dx%d bekleniyordu):" % (w, h), [d.shape[:2] for d in diziler])
+        return None, None
+    if hh != h or ww != w or any(d.shape[0] != hh or d.shape[1] != ww for d in diziler):
+        log("UYARI kalem: cizim boylari ortak boya kirpildi:", [d.shape[:2] for d in diziler], "->", (hh, ww))
+    return [d[:hh, :ww] for d in diziler], (x0, y1 - hh, x0 + ww, y1)
+
+
+
+def _kalem_iz_sert(iz, np):
+    """u254: kalem_yok'un izi sert: izin tamami (ve 3 piksel disi) tam ortulur, yalniz en dis 2 pikselde yumusar. Yumusak kenarda
+    sahne.png'deki kalemin dis cizgisi yamanin altindan sizip kalem yuvarlaninca hayalet gibi kaliyordu."""
+    m = iz > 0.02
+    for _ in range(3):
+        g = m.copy()
+        g[1:, :] |= m[:-1, :]; g[:-1, :] |= m[1:, :]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        m = g
+    m = m.astype(np.float32)
+    return np.maximum(m, _kutu_bulanik(m, 2, np)).astype(np.float32)
+
+
+def kalem_katmani(S, cam, oda, isiklar):
+    """Yalniz kalem kipi (bolum basi): kalem.png, kalem_yok.png, kalem_yer.json. Sahne ve isiklar hazir (sahne.png'nin
+    ciziminden hemen once cagrilir: kamera, pozlama, gorunum donusumu ayni)."""
+    import numpy as np
+    from bpy_extras.object_utils import world_to_camera_view
+    t0 = time.time()
+    esya = MASA_ESYA.get("kalem")
+    kalem = [o for o in (esya or {}).get('nesne', []) if o.type in ('MESH', 'FONT', 'CURVE')]
+    if not kalem:
+        log("HATA kalem: masada kalem yok (masa_ciz > 'kalem'); hicbir sey yazilmadi")
+        return
+    Sw, Sh = int(S['Sw']), int(S['Sh'])
+    r = SC.render
+    r.resolution_x, r.resolution_y, r.resolution_percentage = Sw, Sh, 100
+    bpy.context.view_layer.update()
+    pts = _kalem_noktalari(kalem)
+    if len(pts) < 8:
+        log("HATA kalem: kalemin noktalari bulunamadi")
+        return
+
+    def piks(p):
+        q = world_to_camera_view(SC, cam, p)
+        return (float(q.x) * Sw, (1.0 - float(q.y)) * Sh)
+
+    pp = np.array([piks(p) for p in pts], dtype=np.float64)
+    aci = float(esya['aci'])
+    ex, ey = math.cos(aci), math.sin(aci)            # kalemin ekseni (ucuna dogru; masaya: aci resimde, y asagi)
+    nx, ny = -ey, ex
+    if ny > 0.0:
+        nx, ny = -nx, -ny                            # yuvarlanma yonu: resimde yukari (banknotlarin ustune)
+    c0 = pp.mean(axis=0)
+    s = (pp - c0) @ np.array([ex, ey])
+    t = (pp - c0) @ np.array([nx, ny])
+    merkez = c0 + np.array([ex, ey]) * (s.min() + s.max()) * 0.5 + np.array([nx, ny]) * (t.min() + t.max()) * 0.5
+    boy = float(s.max() - s.min())
+    m3 = Vector((0.0, 0.0, 0.0))
+    for p in pts:
+        m3 += p
+    m3 /= len(pts)
+    a_, b_ = piks(m3), piks(m3 + Vector((1.0, 0.0, 0.0)))
+    yaricap = KALEM_YARICAP * math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+    pay = int(_kalem_ayar('kalem_pay'))
+    sinir = _kalem_sinir((math.floor(pp[:, 0].min()) - pay, math.floor(pp[:, 1].min()) - pay,
+                          math.ceil(pp[:, 0].max()) + pay, math.ceil(pp[:, 1].max()) + pay), Sw, Sh)
+    log("kalem: dikdortgen", sinir, "merkez (%.1f, %.1f) boy %.1f px yaricap %.2f px" % (merkez[0], merkez[1], boy, yaricap))
+    ornek = int(AYAR['ornek_sahne'])
+
+    def gizle(g):
+        for o in kalem:
+            o.hide_render = bool(g)
+
+    if TOON:
+        sahne_yol = os.path.join(CIKTI, "sahne.png")
+        if not os.path.exists(sahne_yol):
+            log("HATA kalem (toon): %s yok; once toon sahne uretilmeli (Rozet panosu (toon deneme): yalniz masa ve kutu)" % sahne_yol)
+            return
+        tam = _oku(sahne_yol)
+        if tam.shape[0] != Sh or tam.shape[1] != Sw:
+            log("HATA kalem (toon): sahne.png %dx%d, beklenen %dx%d" % (tam.shape[1], tam.shape[0], Sw, Sh))
+            return
+        toon_isiklari_sertlestir(oda, isiklar[1:3])
+        tp = int(_kalem_ayar('kalem_toon_pay'))
+        dis = _kalem_sinir((sinir[0] - tp, sinir[1] - tp, sinir[2] + tp, sinir[3] + tp), Sw, Sh)
+        gizle(True)
+        try:
+            renk_y, isik_y = _kalem_ciz(None, Sw, Sh, ornek, dis, True)
+        finally:
+            gizle(False)
+        renk_v, isik_v = _kalem_ciz(None, Sw, Sh, ornek, dis, True)
+        dx0, dy0, dx1, dy1 = dis
+        hedef = tam[Sh - dy1:Sh - dy0, dx0:dx1, :]            # satirlar alttan yukari
+        esik = kalem_toon_esik(renk_v, isik_v, hedef, Sw, np)
+        bul = int(round(float(AYAR['toon_isik_bulanik']) * Sw / 1920.0))
+        B_dis = toon_birlestir(renk_y, isik_y, np, bul, esik=esik, yumusat_px=Sw)['rgb']
+        x0, y0, x1, y1 = sinir
+        iy, ix = dy1 - y1, x0 - dx0
+        B = B_dis[iy:iy + (y1 - y0), ix:ix + (x1 - x0), :3]
+        W = tam[Sh - y1:Sh - y0, x0:x1, :3]
+        m = _kalem_maske(Sw, Sh, sinir, kalem)
+    else:
+        gizle(True)
+        try:
+            B = _kalem_ciz(os.path.join(OUT_DIR, "kalem_yok_ham.png"), Sw, Sh, ornek, sinir)[:, :, :3]
+        finally:
+            gizle(False)
+        W = _kalem_ciz(os.path.join(OUT_DIR, "kalem_var_ham.png"), Sw, Sh, ornek, sinir)[:, :, :3]
+        m = _kalem_maske(Sw, Sh, sinir, kalem)
+    esli, sinir = _kalem_esle([B, W, m], sinir)
+    if esli is None:
+        return
+    B, W, m = [np.asarray(d, dtype=np.float32) for d in esli]
+    x0, y0, x1, y1 = sinir
+    h, w = y1 - y0, x1 - x0
+    if not TOON:
+        # denetim: diskteki sahne.png bu betikle (ayni masa, ayni isik) uretilmis mi
+        sahne_yol = os.path.join(CIKTI, "sahne.png")
+        try:
+            if os.path.exists(sahne_yol):
+                tam = _oku(sahne_yol)
+                if tam.shape[0] == Sh and tam.shape[1] == Sw:
+                    fark = float(np.abs(tam[Sh - y1:Sh - y0, x0:x1, :3] - W).mean())
+                    log("kalem: sahne.png ile ortalama fark %.4f%s" % (fark, "  UYARI: buyuk; sahne.png bu betikle uretilmemis olabilir"
+                                                                     if fark > 0.04 else ""))
+        except Exception as e:
+            log("kalem: sahne.png karsilastirilamadi:", e)
+    m = np.clip(m, 0.0, 1.0)
+
+    def parlaklik(a):
+        return a[:, :, 0] * 0.2126 + a[:, :, 1] * 0.7152 + a[:, :, 2] * 0.0722
+
+    d = np.clip(parlaklik(W) / np.maximum(parlaklik(B), 1e-3), 0.0, 1.0).astype(np.float32)
+    if not TOON:
+        d = _kutu_bulanik(d, 1, np)                                   # iki cizimin gurultu farki
+    bant = _kutu_bulanik(m.astype(np.float32), int(_kalem_ayar('kalem_bant')), np) > 0.004
+    d = np.where(bant & (m < 0.5), d, 1.0)
+    koyu = np.clip((1.0 - d - 0.04) / 0.96, 0.0, 1.0)              # kucuk farklar (gurultu) golge sayilmaz
+    d = 1.0 - koyu
+    d_iz = d                                                        # kalem_yok'un izi: sahne.png'deki ESKI golgeyi ortsun
+    # u253: kalem.png'nin golgesi oran golgesinden degil, kalemin kendi seklinden. Oran golgesi kalemin ucunda ve kagidin kenarinda
+    # lekeli, hayalet izler birakiyordu (yuvarlaninca kalemle birlikte gidiyordu). Yeni golge: govde maskesi, golgenin dustugu
+    # yone (oran golgesinin agirlik merkezinden, kalemin eksenine dik) birkac piksel suruklenir, yumusatilir; toon'da esiklenir.
+    govde = (m > 0.5).astype(np.float32)
+    if govde.sum() > 20:
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        gs = float(govde.sum())
+        c0 = ((yy * govde).sum() / gs, (xx * govde).sum() / gs)
+        sec = govde > 0.5
+        P = np.stack([yy[sec] - c0[0], xx[sec] - c0[1]], 1)
+        _, _, vt = np.linalg.svd(P, full_matrices=False)
+        nr = np.array([-vt[0][1], vt[0][0]], dtype=np.float32)
+        pn = (yy - c0[0]) * nr[0] + (xx - c0[1]) * nr[1]
+        isaret = 1.0 if float((pn * koyu * (m < 0.3)).sum()) >= 0.0 else -1.0
+        kay = nr * isaret * (5.0 if TOON else 4.0)
+        sh = np.zeros_like(govde)
+        for f in np.linspace(0.0, 1.0, 6):
+            sh = np.maximum(sh, np.roll(np.roll(govde, int(round(kay[0] * f)), 0), int(round(kay[1] * f)), 1))
+        sh = _kutu_bulanik(sh, 1 if TOON else 2, np)
+        if TOON:
+            sh = np.clip((sh - 0.4) * 5.0, 0.0, 1.0)
+        d = (1.0 - sh * (0.5 if TOON else 0.45)).astype(np.float32)
+    alfa = 1.0 - (1.0 - m) * d
+    kalem_mi = np.clip(m * 40.0, 0.0, 1.0)
+    on = np.clip(W - ((1.0 - m) * d)[:, :, None] * B, 0.0, 1.0) * kalem_mi[:, :, None]
+    renk = np.clip(on / np.maximum(alfa, 1e-3)[:, :, None], 0.0, 1.0)
+    if TOON:   # toon golgesi siyah degil, sahnenin golge rengi
+        gr = np.array([float(x) for x in AYAR.get('toon_golge_renk', (0.07, 0.06, 0.17))[:3]], dtype=np.float32)
+        renk = renk * kalem_mi[:, :, None] + gr[None, None, :] * (1.0 - kalem_mi)[:, :, None]
+    cik = np.empty((h, w, 4), dtype=np.float32)
+    cik[:, :, :3] = renk
+    cik[:, :, 3] = alfa
+    _yaz(cik, os.path.join(CIKTI, "kalem.png"))
+    iz = np.maximum(m, np.maximum(1.0 - d_iz, 1.0 - d)).astype(np.float32)   # kalemin ve (eski + yeni) golgesinin izi
+    iz = np.clip(_kutu_bulanik(iz, 2, np) * 5.0, 0.0, 1.0)
+    iz = _kalem_iz_sert(iz, np)
+    yama = np.empty((h, w, 4), dtype=np.float32)
+    yama[:, :, :3] = B
+    yama[:, :, 3] = iz
+    _yaz(yama, os.path.join(CIKTI, "kalem_yok.png"))
+    cx, cy_ = float(merkez[0]), float(merkez[1])
+    yer = dict(aciklama="Rozet masasindaki kalemin katmani (rozet_kutusu.py > kalem_katmani; UiRozetMasaCanli.cs okur). "
+                        "x0-y1: kalem.png ve kalem_yok.png'nin sahne.png'deki yeri (0-1); cx, cy: kalemin ortasi; ex, ey: ekseni "
+                        "(ucuna dogru, resimde, y asagi); nx, ny: yuvarlanma yonu; r: alti koseli govdenin yaricapi, boy: kalemin "
+                        "boyu (genisligin orani).",
+               surum=1, genislik=Sw, yukseklik=Sh, toon=bool(TOON),
+               x0=round(x0 / Sw, 6), y0=round(y0 / Sh, 6), x1=round(x1 / Sw, 6), y1=round(y1 / Sh, 6),
+               cx=round(cx / Sw, 6), cy=round(cy_ / Sh, 6), ex=round(ex, 5), ey=round(ey, 5), nx=round(nx, 5), ny=round(ny, 5),
+               r=round(yaricap / Sw, 6), boy=round(boy / Sw, 6))
+    yol = os.path.join(CIKTI, "kalem_yer.json")
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(yer, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    log("yazildi", yol, "kalem katmani %dx%d, %.0f sn" % (w, h, time.time() - t0))
+
+
 def ana():
     global SC, ROOT, K, D, ORAN
     ayar_oku()
@@ -6340,9 +6710,13 @@ def ana():
     if TOON:
         toon_yerlesim_kopyala()
     secim = set(s.strip() for s in os.environ.get("KURYE_HUD_SADECE", "").split(",") if s.strip())
+    if KALEM_KIPI:
+        secim = {"kalem"}   # rozet / gelistirme resimleri cizilmez
     # u206: kutu temasi ve tema onizlemeleri
     tema_adi = (os.environ.get("KURYE_KUTU_TEMA", "").strip() or str(AYAR.get('kutu_tema') or "klasik")).lower()
     onizleme = bool(AYAR.get('onizleme')) or os.environ.get("KURYE_KUTU_ONIZLEME", "").strip().lower() not in ("", "0", "false", "hayir")
+    if KALEM_KIPI:
+        onizleme = False
     oniz_klasor = os.path.join(OUT_DIR, "onizleme")
     oniz_kopya = os.path.join(_kok, "Tools", "Blender", "_onizleme") if _kok else None
     if onizleme:   # butun temalar, kucuk ve dusuk ornekli; oyunun dosyalari degismez
@@ -6415,6 +6789,8 @@ def ana():
         #    yedek), sahne.png masa, altlik ve esyalarla, kutu masaya oturmus (u190b).
         kutu_iste, sahne_iste = istendi("kutu", "kutu"), istendi("sahne", "kutu")
         if onizleme:
+            kutu_iste, sahne_iste = False, True
+        elif KALEM_KIPI:   # yalniz kalem katmani: sahne kurulur, sahne.png cizilmez (kalem_katmani)
             kutu_iste, sahne_iste = False, True
         for is_tema, oniz_yol in (isler if (kutu_iste or sahne_iste) else []):
             etkin_tema = tema_sec(is_tema)
@@ -6507,6 +6883,11 @@ def ana():
                                 shutil.copyfile(oniz_yol, os.path.join(oniz_kopya, etkin_tema + ".png"))
                             except Exception as e:
                                 log("onizleme kopyalanamadi:", e)
+                    elif KALEM_KIPI:   # yalniz kalem katmani (kalem.png, kalem_yok.png, kalem_yer.json); sahne.png'ye dokunulmaz
+                        try:
+                            kalem_katmani(S, cam, oda, isiklar)
+                        except Exception:
+                            log("HATA kalem katmani\n" + traceback.format_exc())
                     else:
                         yol = os.path.join(CIKTI, "sahne.png")
                         if TOON:   # toon: sert lamba, kisik dolgu; RENK + ISIK cizimi, kademeli birlesim (opak)

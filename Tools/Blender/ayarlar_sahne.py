@@ -51,6 +51,10 @@ Ciktilar (Resources/UI/Ayarlar/; PNG .meta'larini Unity uretir, ice aktarma ayar
                      "canli": hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler: floresan, kupa, priz
                      dugmesi, sigorta kutusu, kure, tabletin ekrani ve rotasi, hoparlor, monitorun ekrani ve isigi,
                      fotograf makinesinin objektifi ve isigi, klavyenin tus alani (ays_canli).
+  alet_<n>.png, alet_<n>_yok.png, kutu_<k>.png, aletler.json
+                     CANLI ALETLER (UiAyarlarAletler.cs): delikli panoda tiklayinca kancasinda sallanan aletlerin saydam
+                     katmanlari (alet + golgesi) ve aletsiz pano yamalari; kirmizi alet cantasinin kapak kareleri (kare 0
+                     kapali). Ayrinti: asagida "asili aletler ve alet kutusu". aletler.json ayri dosya (yerlesim.json degismez).
 Ayar: ~/FoxCourier/hud_icons_final/ayarlar_sahne/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.5, "vurgu": 18, "ornek": 128}).
 Sure: varsayilan ayarla (GPU) ~15-25 dk hedef; uzarsa cfg.json'da "ornek" dusur (96) ya da "genislik" 1920 yap.
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek; ayni dosyalara yazar).
@@ -59,6 +63,9 @@ yerleşim). Hicbir sey kurulmaz ve cizilmez: yerlesim.json yalniz asagidaki sabi
 yerleri) hesaplanir; boy diskteki sahne.png'den (yoksa AYAR). Bu kip Blender'siz da calisir:
     KURYE_AYARLAR_SADECE=yerlesim KURYE_TYCOON_KOK=<Assets/KuryeTycoon> python3 Tools/Blender/ayarlar_sahne.py
 Sahnede nesne / defter / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir).
+YALNIZ ASILI ALETLER VE ALET CANTASI (sahne kurulur, tam kare ve vurgu yamalari cizilmez; ~5-10 dk): KURYE_AYARLAR_SADECE=aletler
+(Unity: Kurye Tycoon > Blender > Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu; toon icin "(toon deneme)" ekli olani).
+Diskteki sahne.png, vurgu yamalari ve yerlesim.json korunur; diskteki sahne.png bu betigin ayni haliyle uretilmis olmali.
 TOON DENEMESI: KURYE_AYARLAR_STIL=toon (Unity: Kurye Tycoon > Blender > Ayarlar sahnesini üret (toon deneme)). Ayni sahne duz
 renkli, dort sert isik kademeli cizilir ve AYRI klasore yazilir: Resources/UI/AyarlarToon/ (sahne.png, vurgu_<kod>.png,
 yerlesim.json; adlar ayni). Orijinal cizime ve Resources/UI/Ayarlar/'a dokunmaz. Ayari ~/FoxCourier/hud_icons_final/
@@ -78,6 +85,10 @@ AYS_YALNIZ_YERLESIM = "yerlesim" in set(s.strip() for s in os.environ.get("KURYE
 # Stil (toon deneme): KURYE_AYARLAR_STIL=toon -> ayni sahnenin duz renkli, sert kademeli ikinci hali AYRI klasore yazilir
 # (Resources/UI/AyarlarToon/; dosya adlari ayni). Orijinal cizime ve dosyalarina dokunulmaz. Ayrinti: asagida "toon stili".
 AYS_TOON = os.environ.get("KURYE_AYARLAR_STIL", "").strip().lower() == "toon"
+# Hizli kip (canli aletler): KURYE_AYARLAR_SADECE=aletler -> sahne kurulur, yalniz asili aletlerin katmanlari / yamalari ve alet
+# cantasinin kareleri cizilir (bkz. "asili aletler ve alet kutusu"); sahne.png, vurgu yamalari ve yerlesim.json korunur.
+AYS_YALNIZ_ALETLER = (not AYS_YALNIZ_YERLESIM) and "aletler" in set(
+    s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
 
 if not AYS_YALNIZ_YERLESIM:
     # ------------------------------------------------------------------ ana_menu_garaj.py'nin yardimcilari (ayni ad alaninda)
@@ -161,6 +172,13 @@ PRIZ = (0.97, -0.11, 0.05)                  # coklu priz: x, y, yerel z donusu (
 DUVAR_PRIZI_X = 0.97                        # duvardaki prizin x merkezi (coklu prizin ustu; monitorun arkasinda kalmasin)
 PRIZ_DUGME = (0.112, 0.0, 0.044)            # isikli dugmesi (prizin yerel koordinati)
 SIGORTA = (1.44, 1.78, 2.06, 2.46)          # sigorta kutusu: x0, x1, z0, z1
+# Kirmizi alet cantasi (tezgahin sol ucu; tezgah_ustu_ciz): x, y, yerel z donusu. Kapagi arka ust kenarindaki menteseden acilir:
+# AYH_MENTESE mentese ekseninin yerel (y, z)'si (kapagin arka alt kenari), AYH_KUTU_ACI kapagin karelerdeki acilari (derece;
+# kare 0 kapali = sahnedeki hali). Arayuz (UiAyarlarAletler.cs) kareleri kutu_<k>.png'den oynatir.
+AYH_KUTU_YER = (-1.66, -0.38, 0.08)
+AYH_MENTESE = (0.0875, 0.1305)
+AYH_KUTU_ACI = (0.0, 6.0, 13.0, 21.0, 30.0, 40.0, 51.0, 62.0, 73.0, 84.0, 93.0, 100.0)   # u253: 6 -> 12 kare (akici)
+AYH_KUTU = {}                                # tezgah_ustu_ciz doldurur: 'dolu', 'acik' (nesne listeleri), 'mente' (kapagin koku)
 # Hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler, nesnenin YEREL koordinatinda (cizimler ayni sabitleri
 # kullanir: kure_ciz, tablet_ciz, ses_ciz, monitor_ciz, kamera_ciz).
 AYS_KURE = (0.0, 0.0, 0.145)                # kurenin merkezi (yaricap 0.085)
@@ -320,6 +338,37 @@ def vurgu_alani_px(cx, px_x, px_y):
     k = ays_kutu(vurgu_noktalari(cx), px_x, px_y)
     return (max(0, int(math.floor(k[0] * px_x))), max(0, int(math.floor(k[1] * px_y))),
             min(px_x, int(math.ceil(k[2] * px_x))), min(px_y, int(math.ceil(k[3] * px_y))))
+
+
+def ayh_kutu_noktalari(aci):
+    """Alet cantasinin dunya noktalari: govde ve aci derece acik kapak (sapiyla; mentese AYH_MENTESE, yerel x ekseni)."""
+    x0, y0, rz = AYH_KUTU_YER
+    c, s = math.cos(rz), math.sin(rz)
+    my, mz = AYH_MENTESE
+    ca, sa = math.cos(-math.radians(aci)), math.sin(-math.radians(aci))
+
+    def dunya(p):
+        return (x0 + p[0] * c - p[1] * s, y0 + p[0] * s + p[1] * c, TEZGAH_Z + p[2])
+    out = [dunya((sx * 0.1725, sy * 0.0875, z)) for sx in (-1, 1) for sy in (-1, 1) for z in (0.0, 0.135)]
+    for sx in (-1, 1):
+        for (py, pz) in ((-0.175, 0.0), (0.0, 0.0), (-0.175, 0.072), (0.0, 0.072)):
+            out.append(dunya((sx * 0.1725, my + py * ca - pz * sa, mz + py * sa + pz * ca)))
+    return out
+
+
+def ayh_kutu_alanlari(px_x, px_y, pay=8):
+    """Alet cantasinin piksel dikdortgenleri (x0, y0, x1, y1; sol ustten): (kare, kapali, acik). kare: butun acilarda govde,
+    kapak ve dusen golgeleri (sola 9 cm: floresanin golgesi; saga 3,5 cm: sagdaki Dil nesnesinin spot havuzuna az girsin, kareler
+    vurgu yamasinin ustunde durur; yukari 6 cm, arkada duvara kadar; kenarinda yama_yaz'in yumusak payi bos kalir);
+    kapali: kapali cantanin kendisi (tiklama alani); acik: butun acilarin birlesimi (acikken tiklama alani)."""
+    def px(k, p):
+        return (max(0, int(math.floor(k[0] * px_x)) - p), max(0, int(math.floor(k[1] * px_y)) - p),
+                min(px_x, int(math.ceil(k[2] * px_x)) + p), min(px_y, int(math.ceil(k[3] * px_y)) + p))
+    hepsi = [q for aci in AYH_KUTU_ACI for q in ayh_kutu_noktalari(aci)]
+    xs, ys, zs = [q[0] for q in hepsi], [q[1] for q in hepsi], [q[2] for q in hepsi]
+    kose = [(x, y, z) for x in (min(xs) - 0.09, max(xs) + 0.035) for y in (min(ys) - 0.03, 0.0) for z in (TEZGAH_Z - 0.01, max(zs) + 0.06)]
+    return (px(ays_kutu(kose, px_x, px_y), pay), px(ays_kutu(ayh_kutu_noktalari(0.0), px_x, px_y), 0),
+            px(ays_kutu(hepsi, px_x, px_y), 0))
 
 
 def ays_dunya(kod, yerel):
@@ -1080,6 +1129,11 @@ DELIK_R = 0.0034       # delik yaricapi
 TEL_R = 0.0022         # kanca telinin yaricapi
 ALET_Y = PY - 0.006    # aletlerin arka yuzu
 PANOLAR = []           # alet_panosu'nun cizdigi panolar: dict(x0, x1, z0, z1, ox, oz, nx, nz); ox, oz ilk deligin merkezi
+# Canli aletler (UiAyarlarAletler.cs; ayrinti: asagida "asili aletler ve alet kutusu"): panolar_ciz, oyuncunun tiklayinca
+# sallanacak aletleri _ayh_asili ile cizer ve buraya yazar: dict(kod, tur, grup, pano, nesneler, kx, kz). Kancalar aletle
+# birlikte gizlenmez (AYH_KANCA: kanca() nesnelerinin adlari): 'yok' yamasinda kalirlar, alet onlarin ustunde sallanir.
+AYH_ALETLER = []
+AYH_KANCA = set()
 
 
 def _rs(i, j=0, k=0):
@@ -1287,12 +1341,14 @@ def kanca(x, z, boy=0.035, uc=0.010, r=TEL_R):
     """Delikli pano kancasi (galvaniz tel), (x, z)'ye en yakin delikte: ustteki delikten girip panonun arkasinda yukari
     kivrilir, on yuzde bir delik asagi iner (orada sabitleme pimi alt delige girer) ve boy kadar one uzanan kol olur; ucu
     yukari kivrik. Doner: (kx, kz) kolun ciktigi deligin merkezi. Kolun ust yuzu kz + r: alet oraya oturur."""
+    n0 = len(OBJS)
     kx, kz = pano_delik(x, z)
     m = metal('#A9ADB2', 0.30, 0.7)
     ya, yv = PY + PANO_KAL + 0.003, PY - r - 0.0006
     yol_boru(tel_yolu([(kx, ya, kz + PANO_ADIM + 0.007), (kx, ya, kz + PANO_ADIM), (kx, yv, kz + PANO_ADIM), (kx, yv, kz),
                        (kx, PY - boy, kz), (kx, PY - boy - 0.0035, kz + uc)]), r, m, segs=8, ad="Kanca")
     boru((kx, yv, kz), (kx, PY + PANO_KAL + 0.002, kz), r * 0.9, m, segs=8)
+    AYH_KANCA.update(o.name for o in OBJS[n0:])      # canli aletler: kanca aletle birlikte gizlenmez
     return kx, kz
 
 
@@ -1378,10 +1434,15 @@ def kombine_anahtar(x, z, af, egim=0.0):
     return kx, kz
 
 
-def anahtar_takimi(x, z, boylar, adim=0.05):
-    """Kombine anahtar takimi: soldan saga buyuyen, her biri kendi kancasinda (boylar: agiz acikliklari, mm)."""
+def anahtar_takimi(x, z, boylar, adim=0.05, kod=None, pano=None):
+    """Kombine anahtar takimi: soldan saga buyuyen, her biri kendi kancasinda (boylar: agiz acikliklari, mm). kod verilirse her
+    anahtar canli alet olarak kaydedilir (kod1, kod2, ...; ayni grup: tiklanan anahtar komsularini da hafifce iter)."""
     for i, af in enumerate(boylar):
-        kombine_anahtar(x + i * adim, z, af * 0.001, egim=0.012 * math.sin(i * 2.3 + x * 7.0))
+        if kod:
+            _ayh_asili("%s%d" % (kod, i + 1), "metal", pano, kombine_anahtar, x + i * adim, z, af * 0.001,
+                       egim=0.012 * math.sin(i * 2.3 + x * 7.0), grup=kod)
+        else:
+            kombine_anahtar(x + i * adim, z, af * 0.001, egim=0.012 * math.sin(i * 2.3 + x * 7.0))
 
 
 # ---- cekic
@@ -1887,18 +1948,20 @@ def panolar_ciz():
     aletin yeri delikten hesaplanir). Ortadaki 16:9'da panolarin IC bolgesi gorunur (sol: x > -1.96, sag: x < 1.96): asil
     aletler orada; daha genis ekranda dis bolgedeki testere, ic lastikler, zincir, parca kutulari ve dis lastik de acilir."""
     PANOLAR.clear()
-    # ---- sol pano
+    AYH_ALETLER.clear()
+    AYH_KANCA.clear()
+    # ---- sol pano (_ayh_asili: oyuncu tiklayinca kancasinda sallanan aletler; cizim ayni, yalniz nesneleri kaydedilir)
     alet_panosu(-2.62, -1.26, 1.20, 2.40)
-    anahtar_takimi(-1.9275, 2.3375, (8, 10, 12, 14, 17, 19))
+    anahtar_takimi(-1.9275, 2.3375, (8, 10, 12, 14, 17, 19), kod="anahtar_sol", pano="sol")
     cekic(-1.5525, 2.3125)
-    pense(-1.4525, 2.2875, '#2F5E8C', uzun=True, acik=6.0)
-    pense(-1.3275, 2.2875, '#B3261E')
+    _ayh_asili("pense_mavi", "metal", "sol", pense, -1.4525, 2.2875, '#2F5E8C', uzun=True, acik=6.0)
+    _ayh_asili("pense_kirmizi", "metal", "sol", pense, -1.3275, 2.2875, '#B3261E')
     tornavida_askisi(-1.9025, 1.8125, (('#D9A21E', 'saydam', 'duz', 0.125), ('#B3261E', 'saydam', 'yildiz', 0.105), ('#D9A91E', 'ikili', 'duz', 0.095),
                                        ('#3E8A5A', 'saydam', 'yildiz', 0.115), ('#2F5E8C', 'ikili', 'duz', 0.080)))
-    kablo_kangali(-1.4775, 1.9125)
+    _ayh_asili("kablo", "yumusak", "sol", kablo_kangali, -1.4775, 1.9125)
     kavanoz_rafi(-1.945, 1.47, 4)
     su_terazisi(-1.8275, 1.2875, 0.5)
-    serit_metre(-1.4025, 1.4875)
+    _ayh_asili("metre", "plastik", "sol", serit_metre, -1.4025, 1.4875)
     testere(-2.4525, 2.2625, 0.40)
     ic_lastikler(-2.2775, 1.9875)
     zincir(-2.0525, 2.0375)
@@ -1907,9 +1970,9 @@ def panolar_ciz():
         pano_lekesi(lx, lz, lr, lg)
     # ---- sag pano
     alet_panosu(1.26, 2.62, 1.20, 1.98)
-    pense(1.3525, 1.89, '#D9A91E')
-    anahtar_takimi(1.4775, 1.94, (10, 13, 15, 17))
-    eldiven(1.8275, 1.915)
+    _ayh_asili("pense_sari", "metal", "sag", pense, 1.3525, 1.89, '#D9A91E')
+    anahtar_takimi(1.4775, 1.94, (10, 13, 15, 17), kod="anahtar_sag", pano="sag")
+    _ayh_asili("eldiven", "yumusak", "sag", eldiven, 1.8275, 1.915)
     testere(1.5025, 1.665, 0.40)
     tornavida_askisi(1.3275, 1.39, (('#2F5E8C', 'saydam', 'duz', 0.110), ('#B3261E', 'ikili', 'yildiz', 0.090), ('#D9A21E', 'saydam', 'duz', 0.125),
                                     ('#1C1D21', 'ikili', 'yildiz', 0.075)))
@@ -1940,15 +2003,40 @@ def tezgah_ustu_ciz():
     cyl(0.008, 0.10, cel, (0, -0.125, 0.07), axis='Y', bevel=0.001, segs=12)
     cyl(0.005, 0.14, cel, (0, -0.165, 0.07), rot=(0, 0.6, 0), bevel=0.001, segs=10)
     kok_kapat()
-    # alet cantasi (sol uc)
-    kok_ac("Ays_alet_cantasi", (-1.66, -0.38, TEZGAH_Z), (0, 0, 0.08))
+    # alet cantasi (sol uc): kapagi arka ust kenarindaki menteseden acilir (arayuz tiklayinca acar / kapatir: ayh_kutu_kareleri).
+    # Kapali hali (sahne.png ve kare 0) eskisiyle birebir ayni: dolu govde + kapak + sap + mandallar. Acik karelerde dolu govde
+    # yerine oyuk govde (duvarlar, taban), icindeki tepsi ve aletler, kapagin ic yuzu gorunur (AYH_KUTU['acik']; sahnede gizli).
+    AYH_KUTU.clear()
+    kok_ac("Ays_alet_cantasi", (AYH_KUTU_YER[0], AYH_KUTU_YER[1], TEZGAH_Z), (0, 0, AYH_KUTU_YER[2]))
     kirmizi = sac_boya('#A32A1E', 0.4, 0.4)
+    n0 = len(OBJS)
     box((0.34, 0.17, 0.13), kirmizi, (0, 0, 0.065), bevel=0.008, seg=2)
-    box((0.345, 0.175, 0.035), sac_boya('#8E2419', 0.4, 0.5), (0, 0, 0.148), bevel=0.008, seg=2)
-    yol_boru(egri([(-0.07, 0.0, 0.165), (-0.06, 0.0, 0.195), (0.06, 0.0, 0.195), (0.07, 0.0, 0.165)], 8), 0.006, cel, segs=10, ad="Canta_sap")
+    AYH_KUTU['dolu'] = list(OBJS[n0:])
+    n0 = len(OBJS)
+    try:
+        ayh_kutu_ici_ciz(kirmizi, cel)
+    except Exception:
+        log("HATA alet cantasinin ici (kapak acilinca ici bos gorunur)\n" + traceback.format_exc())
+    AYH_KUTU['acik'] = list(OBJS[n0:])
+    # kapak: menteseye bagli alt kok (yerel y = arka kenar, z = govdenin ustu); kapali (0 derece) dunya yeri eskisiyle ayni
+    my, mz = AYH_MENTESE
+    AYH_KUTU['mente'] = kok_ac_alt("Ays_canta_kapak", (0.0, my, mz), (0.0, 0.0, 0.0))
+    try:
+        box((0.345, 0.175, 0.035), sac_boya('#8E2419', 0.4, 0.5), (0, -my, 0.148 - mz), bevel=0.008, seg=2)
+        yol_boru(egri([(-0.07, -my, 0.165 - mz), (-0.06, -my, 0.195 - mz), (0.06, -my, 0.195 - mz), (0.07, -my, 0.165 - mz)], 8), 0.006, cel,
+                 segs=10, ad="Canta_sap")
+        n0 = len(OBJS)
+        # kapagin ic yuzu (yalniz acikken gorunur): koyu boyali sac ve kenarinda lastik conta
+        box((0.325, 0.155, 0.0016), sac_boya('#6A1A12', 0.55, 0.6), (0, -my, -0.0009), bevel=0.0006, seg=2)
+        box((0.335, 0.165, 0.0012), plastik('#1C1D21', 0.7), (0, -my, -0.0003), bevel=0.0004, seg=2)
+        AYH_KUTU['acik'] += list(OBJS[n0:])
+    finally:
+        kok_kapat_ust()
     for s in (-1, 1):
         box((0.03, 0.006, 0.04), cel, (s * 0.10, -0.089, 0.125), bevel=0.002, seg=2)
     kok_kapat()
+    for o in AYH_KUTU['acik']:
+        o.hide_render = True
     # coklu priz (fotograf makinesi ile klavyenin arasinda, duvara yakin) ve kablolar
     kok_ac("Ays_coklu_priz", (PRIZ[0], PRIZ[1], TEZGAH_Z), (0, 0, PRIZ[2]))
     box((0.26, 0.06, 0.04), plastik('#ECE8DE', 0.4), (0, 0, 0.02), bevel=0.01)
@@ -2131,6 +2219,447 @@ def vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
             h.hide_render = False
 
 
+# ------------------------------------------------------------------ asili aletler ve alet kutusu (canli; UiAyarlarAletler.cs)
+# Oyuncu delikli panodaki aletlere (pense, anahtarlar, kablo kangali, serit metre, eldiven) tiklayinca alet kancasinda sallanir;
+# tezgahtaki kirmizi alet cantasina tiklayinca kapagi acilir / kapanir. Sahne cizimi DEGISMEZ (sahne.png'de aletler ve kapali
+# canta yerinde); bu bolum yalniz ek resimler yazar (CIKTI klasorune):
+#   alet_<n>_yok.png  opak yama (kenari AYH_YUMUSAK piksel yumusak): aletin dikdortgeninde, secili aletlerin HEPSI gizliyken pano
+#                     (kancalar yerinde). Arayuz sahnenin ustune koyar: sahnedeki sabit alet ve golgesi silinir.
+#   alet_<n>.png      saydam katman: alet ve panoya dusen golgesi (kayitlar_sahne.py > anahtar katmanlarinin yontemi: 'yok',
+#                     'var', 'golge' (alet kameraya gorunmez ama golge dusurur) kareleri + maske; alfa = 1 - (1 - m) d, renk =
+#                     aletin katkisi). Arayuz yamalarin ustunde, kancanin cevresinde dondurur (arkasinda bosluk kalmaz).
+#   kutu_<k>.png      alet cantasinin k. karesi (kapak AYH_KUTU_ACI[k] derece acik; kare 0 kapali), opak yama, kenari yumusak.
+#   aletler.json      dikdortgenler (0-1), kancalar (donme noktasi), aletlerin boyu ve turu (ses), cantanin kareleri ve tiklama
+#                     alanlari. AYRI dosya: yerlesim.json'a (ve "yalniz yerlesim" kipine) dokunulmaz.
+# Yan yana aletlerin dikdortgenleri ust uste binebilir: aletler kumelere ayrilir (bir kumedeki dikdortgenler kesismez); 'var' ve
+# 'golge' kume basina, yalniz o kumenin aletleri gorunurken cizilir (komsunun govdesi / golgesi katmana girmez). 'yok' pano basina
+# bir kez (butun secili aletler gizli). Maske alet basina (ucuz: isik yok, az ornek).
+# Toon: kareler toon_ciz ile (esikler tam uretimin toon_esik.json'undan; yamalar tabanin isiginin cevresinde birlesir), golge
+# karesi cizilmez (kademeli golge katmanda koseli leke gibi durur: kayitlar u246); yerine aletin biciminden kucuk yumusak golge.
+# Hizli kip: KURYE_AYARLAR_SADECE=aletler (sahne kurulur, yalniz bu bolum cizilir; diskteki sahne.png, vurgu yamalari ve
+# yerlesim.json korunur). Diskteki sahne.png bu betigin ayni haliyle uretilmis olmali (yamalar tabana oturmaz yoksa).
+AYH_SURUM = 1
+AYH_PAY = dict(sol=0.025, sag=0.025, alt=0.04, ust=0.015)  # aletin kutusunun cevresi (m): panoya dusen golgesi icin (aletler
+                                                           # panodan 6-40 mm onde; anahtarlar 5 cm arayla: iki kumeye sigar)
+AYH_YUMUSAK = 4         # alet yamasinin kenarindaki yumusak gecis (piksel); dikdortgenin payi bundan genis
+AYH_GOLGE_US = 1.0      # katmandaki golgenin koyulugu (ussu; > 1 daha acik)
+AYH_ACIKLAMA = (
+    "Ayarlar sahnesindeki canli aletler (UiAyarlarAletler.cs okur). Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme). "
+    "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi). genislik / yukseklik: resmin cizildigi boy (sahneninkiyle ayni "
+    "degilse arayuz bu dosyayi kullanmaz). aletler: delikli panoda tiklayinca sallanan aletler; dosya: katman (dosya.png: alet "
+    "ve golgesi, saydam) ve yama (dosya_yok.png: aletsiz pano, opak); x0..y1 ikisinin de dikdortgeni, tx0..ty1 tiklama alani, "
+    "px / py kanca (donme noktasi), boy: aletin kancanin altindaki boyu (m; sarkacin frekansi), tur: ses (metal / plastik / "
+    "yumusak), grup: ayni gruptakiler (anahtar takimi) birbirini iter. kutu: kirmizi alet cantasi; x0..y1 karelerin (kutu_<k>.png) "
+    "dikdortgeni, tx0..ty1 kapaliyken, ax0..ay1 acikken tiklama alani, kare: kare sayisi, acilar: kapagin karelerdeki acisi.")
+
+
+def _ayh_asili(kod, tur, pano, fn, *args, grup="", **kw):
+    """Bir aleti cizer (fn: pense, kablo_kangali...; kancasi dahil; (kx, kz) dondurur) ve canli alet olarak kaydeder: fn'in
+    cizdigi nesnelerden kancanin disindakiler (kanca() adlarini AYH_KANCA'ya yazar)."""
+    n0 = len(OBJS)
+    kx, kz = fn(*args, **kw)
+    yeni = [o for o in OBJS[n0:] if o.name not in AYH_KANCA]
+    if yeni:
+        AYH_ALETLER.append(dict(kod=kod, tur=tur, grup=grup or "", pano=pano or "", nesneler=yeni, kx=kx, kz=kz))
+    return kx, kz
+
+
+def ayh_kutu_ici_ciz(kirmizi, cel):
+    """Alet cantasinin acikken gorunen ici (cantanin yerel koordinatinda; kok acik): oyuk govde (dort duvar ve taban; on yuzu
+    dolu govdeninkiyle ayni boyda), arkada gri tepsi, ustunde sari tornavida, siyah bant rulosu ve mavi bits kutusu. Hepsi
+    govdenin ust kenarinin (z 0.13) altinda: kapak kapanirken hicbir seye degmez. Kamera cantaya ~8 derece yukaridan bakar:
+    acikken arka duvarin ici, tepsinin ustu ve kapagin ic yuzu gorunur."""
+    t = 0.012
+    box((0.34, t, 0.13), kirmizi, (0, -0.085 + t / 2.0, 0.065), bevel=0.005, seg=2, name="Canta_on")
+    box((0.34, t, 0.13), kirmizi, (0, 0.085 - t / 2.0, 0.065), bevel=0.005, seg=2, name="Canta_arka")
+    for s in (-1, 1):
+        box((t, 0.17 - 2 * t, 0.13), kirmizi, (s * (0.17 - t / 2.0), 0, 0.065), bevel=0.004, seg=2, name="Canta_yan")
+    box((0.34 - 2 * t, 0.17 - 2 * t, 0.008), kirmizi, (0, 0, 0.004), bevel=0.002, seg=2, name="Canta_taban")
+    gri = plastik('#7E848A', 0.55)
+    box((0.30, 0.066, 0.026), gri, (0, 0.032, 0.090), bevel=0.003, seg=2, name="Canta_tepsi")
+    box((0.004, 0.066, 0.006), gri, (0.045, 0.032, 0.106), bevel=0.001, seg=2, name="Canta_bolme")
+    cyl(0.0095, 0.075, plastik('#E2B21E', 0.35, 0.2), (-0.085, 0.030, 0.1125), axis='X', bevel=0.002, segs=16, seg=2, name="Canta_tornavida")
+    cyl(0.0025, 0.080, metal('#C2C6CB', 0.22, 0.5), (-0.0075, 0.030, 0.1125), axis='X', bevel=0.0, segs=10, name="Canta_mil")
+    torus(0.020, 0.007, plastik('#1C1D21', 0.5), (0.095, 0.034, 0.110), seg=28, rseg=8, name="Canta_bant")
+    box((0.035, 0.022, 0.012), plastik('#2F5E8C', 0.4), (0.0, 0.050, 0.109), bevel=0.002, seg=2, name="Canta_bits")
+
+
+def ayh_kutu_ayarla(aci):
+    """Cantanin kapagi aci derece acik; acikken dolu govde gizli, oyuk govde ve ici gorunur (0: sahnedeki kapali hal)."""
+    K = AYH_KUTU
+    if K.get('mente') is not None:
+        K['mente'].rotation_euler = (-math.radians(aci), 0.0, 0.0)
+    acik = aci > 0.01
+    for o in K.get('dolu', []):
+        o.hide_render = acik
+    for o in K.get('acik', []):
+        o.hide_render = not acik
+
+
+def _ayh_px(noktalar, px_x, px_y, pay=0):
+    """Dunya noktalarinin piksel dikdortgeni (x0, y0, x1, y1; sol ustten), pay piksel genisletilmis, resme kirpilmis."""
+    k = ays_kutu(noktalar, px_x, px_y)
+    return (max(0, int(math.floor(k[0] * px_x)) - pay), max(0, int(math.floor(k[1] * px_y)) - pay),
+            min(px_x, int(math.ceil(k[2] * px_x)) + pay), min(px_y, int(math.ceil(k[3] * px_y)) + pay))
+
+
+def _ayh_oran(r, px_x, px_y, onek=""):
+    """Piksel dikdortgeni -> 0-1 sozluk (anahtarlar onek + x0, y0, x1, y1)."""
+    return {onek + "x0": round(r[0] / float(px_x), 5), onek + "y0": round(r[1] / float(px_y), 5),
+            onek + "x1": round(r[2] / float(px_x), 5), onek + "y1": round(r[3] / float(px_y), 5)}
+
+
+def _ayh_kesisir(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _ayh_birlesim(liste):
+    return (min(r[0] for r in liste), min(r[1] for r in liste), max(r[2] for r in liste), max(r[3] for r in liste))
+
+
+def _ayh_kes(dizi, cerceve, r):
+    """cerceve dikdortgeninde cizilmis diziden (satirlar alttan yukari) r dikdortgenini (ikisi de piksel, sol ustten) keser."""
+    return _kirp(dizi, (r[0] - cerceve[0], r[1] - cerceve[1], r[2] - cerceve[0], r[3] - cerceve[1]), dizi.shape[0])
+
+
+def _ayh_dunya_matrisi(o):
+    """Nesnenin dunya matrisi, ebeveyn zincirinden (matrix_world bagimlilik grafigi guncellenmeden eski kalabilir)."""
+    m = o.matrix_parent_inverse @ o.matrix_basis
+    return _ayh_dunya_matrisi(o.parent) @ m if o.parent is not None else o.matrix_basis.copy()
+
+
+def _ayh_sinir(nesneler):
+    """Nesnelerin dunya sinir kutusu (x0, x1, y0, y1, z0, z1): ag koselerinden (pah ve yuzey bolme kutunun icinde kalir)."""
+    xs, ys, zs = [], [], []
+    for o in nesneler:
+        me = getattr(o, 'data', None)
+        if o.type != 'MESH' or me is None:
+            continue
+        mw = _ayh_dunya_matrisi(o)
+        for v in me.vertices:
+            p = mw @ v.co
+            xs.append(p.x)
+            ys.append(p.y)
+            zs.append(p.z)
+    if not xs:
+        return None
+    return (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
+
+
+def _ayh_ciz(ad, px_x, px_y, ornek, sinir):
+    """Bir dikdortgenin cizimi (toon'da toon_ciz, tabanin isiginin cevresinde birlesir) -> dizi (satirlar alttan yukari)."""
+    yol = os.path.join(OUT_DIR, ad + ".png")
+    if AYS_TOON:
+        toon_ciz(yol, px_x, px_y, ornek, sinir)
+        ks_toon_yama_cevreli(yol, sinir, px_x, px_y, toon_birlestir)
+    else:
+        ciz(yol, px_x, px_y, ornek, sinir)
+    return _oku(yol)
+
+
+def _ayh_maske(nesneler, sinir, px_x, px_y):
+    """Aletin kaplamasi (maske_ciz: alet kirmizi isik yayar, gerisi holdout: onundeki kanca maskeyi keser; saydam film, gurultu
+    giderme ve sekme yok). Cizim ayarlari sonra geri alinir. -> (h, w) dizi, satirlar alttan yukari."""
+    r = SC.render
+    eski_r = (r.film_transparent, r.image_settings.color_mode)
+    eski_c = {}
+    for ad in ("use_denoising", "max_bounces", "use_adaptive_sampling"):
+        try:
+            eski_c[ad] = getattr(SC.cycles, ad)
+        except Exception:
+            pass
+    ana_eski, iki_eski = list(ANA), list(IKINCIL)
+    try:
+        r.film_transparent = True
+        r.image_settings.color_mode = 'RGBA'
+        for ad, v in (("use_denoising", False), ("max_bounces", 0), ("use_adaptive_sampling", False)):
+            try:
+                setattr(SC.cycles, ad, v)
+            except Exception:
+                pass
+        AYAR.setdefault('ornek_maske', 40)
+        ANA[:] = list(nesneler)
+        IKINCIL[:] = []
+        yol = os.path.join(OUT_DIR, "alet_maske.png")
+        maske_ciz(yol, px_x, px_y, sinir)
+        return maske_oku(yol)[0]
+    finally:
+        ANA[:] = ana_eski
+        IKINCIL[:] = iki_eski
+        r.film_transparent = eski_r[0]
+        r.image_settings.color_mode = eski_r[1]
+        for ad, v in eski_c.items():
+            try:
+                setattr(SC.cycles, ad, v)
+            except Exception:
+                pass
+
+
+def _ayh_goster(gorunur, eski):
+    """Yalniz gorunur kumesindeki (AYH_ALETLER indeksi) aletler cizilir. eski: nesnenin ilk hide_render'i (gizli olan gizli kalir)."""
+    for i, a in enumerate(AYH_ALETLER):
+        for o in a['nesneler']:
+            o.hide_render = bool(eski.get(o.name, False)) or (i not in gorunur)
+
+
+def _ayh_kamera(idx, gorunur):
+    """Aletler kameraya gorunur / gorunmez (gorunmezken golge dusurur). Eski Blender'da ozellik yoksa False."""
+    for i in idx:
+        for o in AYH_ALETLER[i]['nesneler']:
+            try:
+                o.visible_camera = bool(gorunur)
+            except Exception as e:
+                log("visible_camera yok:", e)
+                return False
+    return True
+
+
+def _ayh_katman(B, W, S, m):
+    """'yok' (B), 'var' (W), 'golge' (S) kareleri ve maskeden (m) saydam katman (h, w, 4): alet opak, golgesi yari saydam siyah
+    (kayitlar_sahne.py > ky_anahtar_katmanlari_yaz ile ayni hesap). Kenarda 2 piksel yumusak gecis (donerken cizgi olmasin)."""
+    import numpy as np
+    hh = min(B.shape[0], W.shape[0], S.shape[0], m.shape[0])
+    ww = min(B.shape[1], W.shape[1], S.shape[1], m.shape[1])
+    B, W, S = B[:hh, :ww, :3], W[:hh, :ww, :3], S[:hh, :ww, :3]
+    m = np.clip(m[:hh, :ww], 0.0, 1.0)
+    d = np.clip(S.max(axis=2) / np.maximum(B.max(axis=2), 1e-3), 0.0, 1.0)
+    d = _bulanik(d.astype(np.float32), 1)
+    koyu = np.clip((1.0 - d - 0.03) / 0.97, 0.0, 1.0) ** float(AYH_GOLGE_US)
+    d = 1.0 - koyu
+    alfa = 1.0 - (1.0 - m) * d
+    on = np.clip(W - ((1.0 - m) * d)[:, :, None] * B, 0.0, 1.0) * np.clip(m * 40.0, 0.0, 1.0)[:, :, None]
+    renk = np.clip(on / np.maximum(alfa, 1e-3)[:, :, None], 0.0, 1.0)
+    ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+    xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+    alfa = alfa * np.clip((np.minimum(ys, xs) + 0.5) / 2.0, 0.0, 1.0)
+    cik = np.empty((hh, ww, 4), dtype=np.float32)
+    cik[:, :, :3] = renk
+    cik[:, :, 3] = alfa
+    return cik
+
+
+def ayh_toon_golge(cik, dx=-2, dy=-3, guc=0.38, r=1):
+    """Toon: katmana aletin kendi biciminden kucuk, yumusak golge (kayitlar_sahne.py > ky_anahtar_toon_golge'nin kopyasi; o
+    dosyaya bagimli olmasin diye burada). cik: (h, w, 4), satirlar alttan yukari (dy < 0: golge asagi)."""
+    import numpy as np
+
+    def bul(a, rr):
+        for _ in range(3):
+            k = 2 * rr + 1
+            pp = np.pad(a, ((rr, rr), (rr, rr)), mode='edge')
+            c = np.pad(np.cumsum(np.cumsum(pp, 0), 1), ((1, 0), (1, 0)))
+            a = (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+        return a
+    renk, alfa = cik[:, :, :3], cik[:, :, 3]
+    alet = alfa * np.clip((renk.max(axis=2) - 0.012) / 0.03, 0.0, 1.0)
+    g = np.roll(np.roll(alet, dy, 0), dx, 1)
+    if dy > 0:
+        g[:dy, :] = 0
+    elif dy < 0:
+        g[dy:, :] = 0
+    if dx > 0:
+        g[:, :dx] = 0
+    elif dx < 0:
+        g[:, dx:] = 0
+    g = bul(g, r) * guc
+    oa = alet + g * (1.0 - alet)
+    out = np.zeros_like(cik)
+    out[:, :, 3] = oa
+    out[:, :, :3] = renk * (alet / np.maximum(oa, 1e-4))[:, :, None]
+    return out
+
+
+def ayh_aletleri_ciz(px_x, px_y, ornek):
+    """Asili aletlerin yamalari ve katmanlari (bkz. bolumun basi). -> aletler.json'un "aletler" listesi (yazilanlar)."""
+    if not AYH_ALETLER:
+        log("UYARI: canli alet kaydedilmedi (panolar cizilemedi mi?): alet katmani yok")
+        return []
+    P = AYH_PAY
+    for a in AYH_ALETLER:
+        a['T'] = None
+        s = _ayh_sinir(a['nesneler'])
+        if s is None:
+            continue
+        x0, x1, y0, y1, z0, z1 = s
+        kose = [(x, y, z) for x in (x0 - P['sol'], x1 + P['sag']) for y in (y0, PY) for z in (z0 - P['alt'], z1 + P['ust'])]
+        T = _ayh_px(kose, px_x, px_y, 1)
+        if T[2] - T[0] < 6 or T[3] - T[1] < 6:
+            log("UYARI alet resmin disinda:", a['kod'])
+            continue
+        a['T'] = T
+        a['tik'] = _ayh_px([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], px_x, px_y, 2)
+        a['pivot'] = ays_resimde((a['kx'], ALET_Y - 0.012, a['kz'] + TEL_R), px_x, px_y)
+        a['boy'] = max(0.03, a['kz'] + TEL_R - z0)
+    eski = {o.name: o.hide_render for a in AYH_ALETLER for o in a['nesneler']}
+    cikti = {}
+    paneller = {}
+    for i, a in enumerate(AYH_ALETLER):
+        if a['T'] is not None:
+            paneller.setdefault(a['pano'], []).append(i)
+    try:
+        for pano, idx in sorted(paneller.items()):
+            t1 = time.time()
+            kumeler = []
+            for i in sorted(idx, key=lambda j: AYH_ALETLER[j]['T'][0]):
+                for k in kumeler:
+                    if not any(_ayh_kesisir(AYH_ALETLER[i]['T'], AYH_ALETLER[j]['T']) for j in k):
+                        k.append(i)
+                        break
+                else:
+                    kumeler.append([i])
+            U = _ayh_birlesim([AYH_ALETLER[i]['T'] for i in idx])
+            _ayh_goster(set(), eski)
+            B = _ayh_ciz("alet_%s_yok" % pano, px_x, px_y, ornek, U)
+            for kn, k in enumerate(kumeler):
+                Uk = _ayh_birlesim([AYH_ALETLER[i]['T'] for i in k])
+                _ayh_goster(set(k), eski)
+                W = _ayh_ciz("alet_%s_%d_var" % (pano, kn), px_x, px_y, ornek, Uk)
+                S = None
+                if not AYS_TOON:
+                    try:
+                        if _ayh_kamera(k, False):
+                            S = _ayh_ciz("alet_%s_%d_golge" % (pano, kn), px_x, px_y, ornek, Uk)
+                    finally:
+                        _ayh_kamera(k, True)
+                for i in k:
+                    a = AYH_ALETLER[i]
+                    T = a['T']
+                    dosya = "alet_%d" % (i + 1)
+                    try:
+                        _ayh_goster({i}, eski)
+                        m = _ayh_maske(a['nesneler'], T, px_x, px_y)
+                        Bt = _ayh_kes(B, U, T)
+                        Wt = _ayh_kes(W, Uk, T)
+                        St = _ayh_kes(S, Uk, T) if S is not None else Bt
+                        cik = _ayh_katman(Bt, Wt, St, m)
+                        if AYS_TOON:
+                            cik = ayh_toon_golge(cik, dx=2 if pano == "sag" else -2)
+                        _yaz(cik, os.path.join(CIKTI, dosya + ".png"))
+                        yama_yaz(Bt, os.path.join(CIKTI, dosya + "_yok.png"), yumusak=AYH_YUMUSAK)
+                        e = dict(kod=a['kod'], tur=a['tur'], grup=a['grup'], dosya=dosya)
+                        e.update(_ayh_oran(T, px_x, px_y))
+                        e.update(_ayh_oran(a['tik'], px_x, px_y, "t"))
+                        e.update(px=round(a['pivot'][0], 5), py=round(a['pivot'][1], 5), boy=round(a['boy'], 4))
+                        cikti[i] = e
+                        log("alet katmani", a['kod'], dosya, "%dx%d" % (T[2] - T[0], T[3] - T[1]), "kume", kn)
+                    except Exception:
+                        log("HATA alet katmani", a['kod'], "(atlandi: o alet sallanmaz)\n" + traceback.format_exc())
+            log("alet panosu %s: %d alet, %d kume, %.0f sn" % (pano, len(idx), len(kumeler), time.time() - t1))
+    finally:
+        for a in AYH_ALETLER:
+            for o in a['nesneler']:
+                o.hide_render = bool(eski.get(o.name, False))
+        _ayh_kamera(range(len(AYH_ALETLER)), True)
+    return [cikti[i] for i in sorted(cikti)]
+
+
+def ayh_kutu_kareleri(px_x, px_y, ornek):
+    """Alet cantasinin kareleri (kutu_<k>.png: kapak AYH_KUTU_ACI[k] derece acik). -> aletler.json'un "kutu"su ya da None.
+    u253: FARK YONTEMI (kurulum_sahne.py > etkilesim_yamalari_yaz): kare = sahne.png + (kare k - kare 0), alfa YALNIZ kapagin ve
+    golgesinin degistirdigi yerde (eskiden butun dikdortgen opak ve ayri cizildigi icin cevresi sahneden ayrisiyordu: isik
+    havuzu, gurultu). Kare 0 (kapali) bos (saydam): sahnenin kendisi gorunur."""
+    import numpy as np
+    K = AYH_KUTU
+    if K.get('mente') is None or not K.get('dolu'):
+        log("UYARI: alet cantasi kaydedilmedi: canta kareleri yok")
+        return None
+    kare, kapali, acik = ayh_kutu_alanlari(px_x, px_y)
+    t1 = time.time()
+    yazilan = 0
+    try:
+        sahne = _oku(os.path.join(CIKTI, "sahne.png"))
+    except Exception:
+        log("HATA: alet cantasi icin sahne.png okunamadi\n" + traceback.format_exc())
+        return None
+    try:
+        hamlar = []
+        for k, aci in enumerate(AYH_KUTU_ACI):
+            ayh_kutu_ayarla(aci)
+            hamlar.append(_ayh_ciz("kutu_%d_ham" % k, px_x, px_y, ornek, kare))
+    finally:
+        ayh_kutu_ayarla(0.0)
+    try:
+        S = _kirp(sahne, kare, sahne.shape[0])[:, :, :3]
+        hh = min([S.shape[0]] + [h.shape[0] for h in hamlar])
+        ww = min([S.shape[1]] + [h.shape[1] for h in hamlar])
+        S = S[:hh, :ww]
+        k0 = hamlar[0][:hh, :ww, :3]
+        s = px_x / 1920.0
+        ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+        xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+        kenar = np.clip((np.minimum(ys, xs) + 0.5) / max(1.0, 4.0 * s), 0.0, 1.0)
+        for k in range(len(AYH_KUTU_ACI)):
+            cik = np.zeros((hh, ww, 4), dtype=np.float32)
+            if k > 0:
+                ki = hamlar[k][:hh, :ww, :3]
+                w = degisen_agirlik(ki, k0, esik=0.02 if AYS_TOON else 0.035)
+                w = np.clip(_bulanik(w.astype(np.float32), max(1, int(round(1.5 * s)))) * 1.15, 0.0, 1.0) * kenar
+                renk = np.clip(S + (ki - k0), 0.0, 1.0)
+                renk = renk * (1.0 - w[:, :, None]) + np.clip(ki, 0.0, 1.0) * w[:, :, None]
+                cik[:, :, :3] = renk
+                cik[:, :, 3] = w
+            _yaz(cik, os.path.join(CIKTI, "kutu_%d.png" % k))
+            yazilan += 1
+    except Exception:
+        log("HATA alet cantasi (birlestirme)\n" + traceback.format_exc())
+        return None
+    # eski (artik yazilmayan) kareler
+    for ad in os.listdir(CIKTI):
+        temel = ad[:-5] if ad.endswith(".meta") else ad
+        if temel.startswith("kutu_") and temel.endswith(".png"):
+            try:
+                n = int(temel[5:-4])
+            except ValueError:
+                continue
+            if n >= len(AYH_KUTU_ACI):
+                try:
+                    os.remove(os.path.join(CIKTI, ad))
+                except Exception:
+                    pass
+    log("alet cantasi: %d kare %dx%d, %.0f sn" % (yazilan, kare[2] - kare[0], kare[3] - kare[1], time.time() - t1))
+    if yazilan != len(AYH_KUTU_ACI):
+        return None
+    v = _ayh_oran(kare, px_x, px_y)
+    v.update(_ayh_oran(kapali, px_x, px_y, "t"))
+    v.update(_ayh_oran(acik, px_x, px_y, "a"))
+    v.update(kare=len(AYH_KUTU_ACI), acilar=[float(a) for a in AYH_KUTU_ACI])
+    return v
+
+
+def ayh_toon_esik_yukle():
+    """Toon hizli kip: kademe esikleri tam uretimin yazdigi toon_esik.json'dan (yoksa ilk yamadan bulunur: tabanla tutmayabilir)."""
+    if AYAR.get('toon_esik'):
+        return
+    try:
+        with open(_toon_esik_yolu(), "r", encoding="utf-8") as fh:
+            TOON_DURUM['esik'] = tuple(float(x) for x in json.load(fh)["esik"])
+        log("toon esikleri (diskten):", TOON_DURUM['esik'])
+    except Exception as e:
+        log("UYARI toon: %s okunamadi (once tam toon uretimi calismali); esikler ilk yamadan bulunacak" % _toon_esik_yolu(), e)
+
+
+def ays_aletler_yaz(px_x, px_y, ornek):
+    """Canli aletlerin ve alet cantasinin resimleri ve aletler.json (bkz. bolumun basi). Hata bir parcayi atlar, gerisi yazilir."""
+    t0 = time.time()
+    veri = {"aciklama": AYH_ACIKLAMA, "surum": AYH_SURUM, "genislik": int(px_x), "yukseklik": int(px_y), "aletler": []}
+    try:
+        k = ayh_kutu_kareleri(px_x, px_y, ornek)
+        if k:
+            veri["kutu"] = k
+    except Exception:
+        log("HATA alet cantasi kareleri (canta tiklanmaz)\n" + traceback.format_exc())
+    try:
+        veri["aletler"] = ayh_aletleri_ciz(px_x, px_y, ornek)
+    except Exception:
+        log("HATA asili aletler (aletler sallanmaz)\n" + traceback.format_exc())
+    yol = os.path.join(CIKTI, "aletler.json")
+    with open(yol, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(veri, fh, indent=2)
+        fh.write("\n")
+    log("yazildi", yol, "aletler", [a["kod"] for a in veri["aletler"]], "canta", "var" if "kutu" in veri else "YOK",
+        "%.0f sn" % (time.time() - t0))
+
+
 # ------------------------------------------------------------------ toon stili (KURYE_AYARLAR_STIL=toon; deneme)
 # Ana menu garajinin toon yontemi (ana_menu_garaj.py > "toon stili", TUR 3) bu sahneye: her cizim iki gecisten birlestirilir
 # (RENK: butun malzemeler kendi boya rengini / kademelenmis desenini isik olarak yayar; ISIK: mat beyaz + AO temas golgesi,
@@ -2306,6 +2835,15 @@ def ana():
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
+    yalniz_aletler = AYS_YALNIZ_ALETLER
+    if yalniz_aletler:
+        # canli aletlerin hizli kipi: boy diskteki sahne.png'den (yamalar ona oturur); sahne yoksa tam uretim
+        boy = png_boyu(os.path.join(CIKTI, "sahne.png"))
+        if boy is None:
+            log("UYARI: sahne.png yok; KURYE_AYARLAR_SADECE=aletler icin once tam uretim gerekir (tam uretime geciliyor)")
+            yalniz_aletler = False
+        else:
+            px_x, px_y = boy
     tw = ays_tw(px_x, px_y)
     log("blender", bpy.app.version_string, "ayar", AYAR, "secim", sorted(secim), "boy", px_x, px_y, "ornek", ornek)
     win = bpy.context.window
@@ -2420,7 +2958,15 @@ def ana():
         vurgu_ayarla(None)
         if AYS_TOON:
             ays_toon_hazirla()          # isiklar sertlesir, toon malzeme ciftleri kurulur
+            if yalniz_aletler:
+                ayh_toon_esik_yukle()   # hizli kip: tam karenin esikleri diskten (yamalar tabanla ayni kademede)
         log("kuruldu: %d nesne %.1fs" % (len(OBJS), time.time() - t1))
+
+        if yalniz_aletler:
+            # KURYE_AYARLAR_SADECE=aletler: yalniz canli aletler ve alet cantasi (diskteki sahne.png bu betikle uretilmis olmali)
+            ays_aletler_yaz(px_x, px_y, ornek)
+            log("YALNIZ ASILI ALETLER VE ALET CANTASI bitti %.1fs" % (time.time() - t1))
+            return
 
         # 1) sahne (opak; spotlar sonuk)
         sahne_yol = os.path.join(CIKTI, "sahne.png")
@@ -2444,6 +2990,12 @@ def ana():
         except Exception:
             log("HATA vurgu yamalari (atlandi)\n" + traceback.format_exc())
         log("vurgu yamalari %.0f sn" % (time.time() - t2))
+
+        # 2b) canli aletler (asili aletlerin katmanlari ve yamalari, alet cantasinin kareleri; aletler.json)
+        try:
+            ays_aletler_yaz(px_x, px_y, ornek)
+        except Exception:
+            log("HATA canli aletler (atlandi)\n" + traceback.format_exc())
 
         # 3) yerlesim
         ays_yerlesim_yaz(px_x, px_y)
