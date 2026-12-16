@@ -327,11 +327,14 @@
 /* u289: "← Ana menü" anahtar etiketi duvardaki anahtar askısının orta kancasına asılı: halka kancada (dönme noktası halkanın
    merkezi), gövde aşağı sarkar; üstüne gelince halkasından hafifçe sallanır. Yer ve kaydırma UiKayitlarSahne.cs'te. */
 .gs-zemin.gs.kys-kok.kys-toon Button.gs-dg.gs-geri.kys-ust-esya.kys-asili {
-    transform-origin: 11px 24px;
+    transform-origin: 7.5px 20px;
     rotate: 90deg;
-    min-width: 150px;
-    font-size: 13px;
-    padding: 2px 22px 6px 46px;
+    -unity-slice-scale: 0.34px;
+    height: 40px;
+    min-height: 40px;
+    min-width: 118px;
+    font-size: 12px;
+    padding: 0 12px 2px 38px;
     transition-property: rotate;
     transition-duration: 0.25s;
     transition-timing-function: ease-out-back;
@@ -355,12 +358,16 @@
 }
 .gs-zemin.gs.kys-kok.kys-toon .kys-ust-esya.gs-aciklama {
     background-image: resource("UI/ArayuzToon/bez_afis");
-    -unity-slice-left: 90;
-    -unity-slice-top: 50;
-    -unity-slice-right: 90;
-    -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.5px;
+    /* u290: dilimsiz, oldugu gibi gerilir (9-slice ortadaki kumas kivrimlarini uzatip duz gosteriyordu) */
+    -unity-slice-left: 0;
+    -unity-slice-top: 0;
+    -unity-slice-right: 0;
+    -unity-slice-bottom: 0;
+    background-size: 100% 100%;
     color: rgb(60, 46, 34);
     font-size: 14px;
-    padding: 30px 60px 26px 60px;
+    /* u291: resim 1280x230 (ustte ip payi) ~yarim boy: 115 px; bez 35–98 px arasi, yazi onun ortasinda */
+    height: 115px;
+    padding: 52px 72px 30px 72px;
+    -unity-text-align: middle-center;
 }

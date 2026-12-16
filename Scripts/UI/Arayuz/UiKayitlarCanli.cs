@@ -225,12 +225,16 @@ namespace KuryeTycoon
 
             var y = kycYer;
             if (y != null && y.anahtarlar != null)
-                foreach (var a in y.anahtarlar)
+                for (int ai = 0; ai < y.anahtarlar.Length; ai++)
                 {
+                    var a = y.anahtarlar[ai];
                     if (a == null || !a.Gecerli) continue;
+                    // u291: toon'da orta kancada "← Ana menü" etiketi asılı (UiKayitlarSahne.cs > KysAnaMenuYer); oradaki anahtar
+                    // takımı kurulmaz (etiketin arkasında görünüyor, tıklaması etiketinkini engelliyordu). Kanca boş kalır, etiket ona asılır.
+                    if (kysToon && ai == KysAsiliKanca) continue;
                     // yeni üretim: anahtar takımı (gölgesiyle) ayrı saydam katman, sahnede anahtar yok. Katman dosyası yoksa
                     // (eski üretim: anahtarlar sahne.png'de) eski yöntem: sahneden kesit, yalnız oynarken görünür.
-                    var ad = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "anahtar_" + (kycAnahtarlar.Count + 1));
+                    var ad = Resources.Load<Texture2D>(KayitlarSahneGorselleri.Onek + "anahtar_" + (ai + 1));
                     if (ad != null)
                     {
                         var ke = U.Gecirgen(kycAlt, "kyc-anahtar-katman");
@@ -298,6 +302,10 @@ namespace KuryeTycoon
         {
             if (kycAnahtarlar.Count == 0) return;
             kycTikKap = U.Gecirgen(kysTuval, "kyc-kap");
+            // u290: askıdaki "← Ana menü" etiketi (UiKayitlarSahne.cs > KysToonUstEsyalar, .kys-asili) anahtarların tıklama alanının
+            // ÜSTÜNDE kalsın; yoksa etiketin üst yarısına tıklayınca anahtar sallanıyor, düğme yalnız alt ucundan basılıyordu.
+            var asili = kysTuval.Q(className: "kys-asili");
+            if (asili != null && asili.parent == kysTuval) kycTikKap.PlaceBehind(asili);
             for (int i = 0; i < kycAnahtarlar.Count; i++)
             {
                 var a = kycAnahtarlar[i];

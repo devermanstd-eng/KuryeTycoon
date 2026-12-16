@@ -344,9 +344,12 @@ namespace KuryeTycoon
         // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
         // u289: "← Ana menü" anahtar etiketi askının ORTA kancasına asılı (yerlesim.json > canli > anahtarlar[1] px, py: kanca);
         // halkası kancada, gövdesi aşağı sarkar (KayitlarToon.uss > .kys-asili: 90° döner, üstüne gelince halkasından sallanır).
-        static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın merkezi buraya)
+        static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın iç tepesi buraya)
+        /// <summary>u291: etiketin asılı olduğu kancanın sırası (yerlesim.json > canli > anahtarlar; 0 sol). O kancadaki anahtar
+        /// takımı toon'da kurulmaz (UiKayitlarCanli.cs).</summary>
+        const int KysAsiliKanca = 1;
         static readonly Vector2 KysBaslikYer = new Vector2(0.205f, 0.036f);    // merkez (u287: Erman'ın çizdiği yer, pencere pervazı)
-        static readonly Vector2 KysAciklamaYer = new Vector2(0.653f, 0.054f);  // merkez (u287: sağ üst)
+        static readonly Vector2 KysAciklamaYer = new Vector2(0.47f, 0.081f);   // u291: afişin üst kenarı (ip uçları) duvardaki beyaz kablo kanalının üstüne gelir (kanal y ≈ 0.028–0.044); merkez: 30 px + 115 / 2
 
         void KysToonUstEsyalar(VisualElement geri, VisualElement baslik, VisualElement aciklama)
         {
@@ -364,9 +367,12 @@ namespace KuryeTycoon
             Yerlestir(geri, KysAnaMenuYer, true);
             if (geri != null)
             {
-                // halkanın merkezi (anahtarlik.png 300x120'de 25, 57; 9-slice 0.44 ve 50 px boyla elemanda 11 px, 24 px) kancaya gelsin
+                // u290: halkanın iç tepesi (anahtarlik.png 300x120'de 22, 60; 9-slice 0.34 ve 40 px boyla elemanda 7.5 px, 20 px)
+                // kancaya gelsin (KayitlarToon.uss > .kys-asili transform-origin ile aynı nokta)
                 geri.AddToClassList("kys-asili");
-                geri.style.translate = new Translate(-11f, -24f);
+                geri.style.translate = new Translate(-7.5f, -20f);
+                // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
+                geri.BringToFront();
             }
             Yerlestir(baslik, KysBaslikYer, true);
             Yerlestir(aciklama, KysAciklamaYer, true);

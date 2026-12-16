@@ -30,7 +30,8 @@ u276 arayuz esyalari (Resources/UI/ArayuzToon/; rozet panosu ve odul duvarinin t
   anahtarlik.png    300 x 120, 9 dilimli (sol 100, ust 36, sag 30, alt 36) (u284): mavi plastik anahtar etiketi ve celik
                     halka (kayitlarin "Ana menu" dugmesi; sahnedeki anahtar askisiyla ayni).
   plastik_levha.png 560 x 150, 9 dilimli (70/40/70/40) (u288): parlak lacivert plastik ofis levhasi (kayitlarin basligi).
-  bez_afis.png      640 x 170, 9 dilimli (90/50/90/50) (u288): dalgali kanvas bez afis, dikisli kenar, kusgozleri ve ip
+  bez_afis.png      1280 x 230 (ustte 70 px ip payi), dilimsiz, arayuzde gerilir (u290): kanvas bez afis, gerilme kirisiklari, sarkan kenarlar,
+                    dikisli kenar bandi, kusgozleri ve ip
                     (kayitlarin aciklamasi).
   Yalniz bunlar: KURYE_FORM_SADECE=esya (menu: "Arayuz esyalarini uret (toon)").
 Yerlesim (1024 tabanli piksel; dilimlerin icinde kalacak sekilde): pano 18-996 x 18-990, kagit 60-964 x 120-950, katlanan
@@ -992,14 +993,21 @@ def esya_anahtarlik(K, L):
     cx, cy = K.p(72.0, 60.0)
     silindir_z(cx, cy, 0.0, mm(1.58), 46.0 * K.m, plas, "Fp_anahtarlik_uc", L, segs=48, pah=mm(0.5))
     delik = duz_mat("Fp_anahtarlik_delik", '#1E1A24', 0.9)
-    wx, wy = K.p(58.0, 60.0)
-    silindir_z(wx, wy, mm(1.6), mm(1.65), 11.0 * K.m, delik, "Fp_anahtarlik_delik", L, pah=0.0)
+    wx, wy = K.p(59.0, 60.0)
+    silindir_z(wx, wy, mm(1.6), mm(1.65), 10.0 * K.m, delik, "Fp_anahtarlik_delik", L, pah=0.0)
     celik = duz_mat("Fp_anahtarlik_halka", '#AEB3BC', 0.25, metalik=0.9)
+    # u290: halka DELIKTEN gecer: sag ucu (a = 0) deligin ortasinda; ust yarisi etiketin ustunde kavislenir, alt yarisi
+    # delikten asagi inip etiketin ALTINDAN dolasir (gorunmez), etiketin sol ucunda tekrar gorunur. (u289'da halka
+    # etiketin ustunde duruyordu, delik bos kaliyordu.)
     yol = []
-    for i in range(41):
-        a = 2 * math.pi * i / 40.0
-        x, y = K.p(36.0 + 26.0 * math.cos(a), 60.0 + 26.0 * math.sin(a))
-        yol.append((x, y, mm(2.2) + mm(0.4) * math.sin(a)))
+    for i in range(65):
+        a = -math.pi + 2 * math.pi * i / 64.0
+        x, y = K.p(38.0 + 21.0 * math.cos(a), 60.0 + 21.0 * math.sin(a))
+        if a >= 0.0:
+            z = mm(1.7) - mm(2.8) * math.sin(a)      # delikten asagi, etiketin altina
+        else:
+            z = mm(1.7) + mm(1.0) * math.sin(-a)     # etiketin ustunde
+        yol.append((x, y, z))
     boru_yol(yol, 2.6 * K.m, celik, "Fp_anahtarlik_halka", L, segs=10)
 
 
@@ -1049,37 +1057,98 @@ def kumas_mat(ad, renk):
 
 
 def esya_bez_afis(K, L):
-    """u288: bez afis: kanvas, hafif dalgali (dikey kivrimlar), kenarlari dikisli kalin bant (koyu), dort kosede pirinc kuşgözu,
-    ust koselerden yukari giden ip."""
-    kanvas = kumas_mat("Fp_kanvas", '#E6DAB8')
-    kenar = kumas_mat("Fp_kanvas_kenar", '#B9A47A')
-    x0, y0, x1, y1 = 30.0, 34.0, 610.0, 142.0
-    nu, nv = 96, 14
+    """u288 / u290: bez afis (kanvas pankart). u290: 9-slice YOK, arayuzde oldugu gibi gerilir (kivrimlar bozulmasin);
+    resim 1280 x 180 (arayuzde ~0.5). Kumas: ust kenar iki kusgozu arasinda iple gerili, ortasi biraz sarkar; alt kenar
+    agirliktan asagi kavislenir; kusgozlerinden capraz gerilme kirisiklari, ortada yumusak dikey kivrimlar. Kenar bandi
+    kumasin kendisi (ayni yuzey, koyu malzeme; kivrimi izler) + kesik kesik dikis cizgisi. Dort kosede pirinc kusgozu,
+    ust kosedeki kusgozlerinden yukari ip."""
+    kanvas = kumas_mat("Fp_kanvas", '#F0E5C6')
+    kenar = kumas_mat("Fp_kanvas_kenar", '#C0A878')
+    dikis = duz_mat("Fp_kanvas_dikis", '#7A6440', 0.9)
+    # u291: ustte 70 px ip payi: ipler kusgozlerinden dik yukari resmin ust kenarina kadar gider (arayuzde orada duvardaki
+    # beyaz kablo kanali var; ip kanalin onunden gecip altinda dugumlenir: dugum y ~ 36)
+    x0, y0, x1, y1 = 40.0, 70.0, K.W - 40.0, K.H - 34.0
+    gx, gy = x1 - x0, y1 - y0
+    BANT_Y, BANT_X = 13.0, 10.0
+    kg = ((x0 + 18.0, y0 + 16.0), (x1 - 18.0, y0 + 16.0), (x0 + 18.0, y1 - 16.0), (x1 - 18.0, y1 - 16.0))
+    px_m = K.m
+
+    def kivrim(px, py):
+        """Yuzey yuksekligi (piksel cinsinden; dunyaya px_m ile)."""
+        u, v = (px - x0) / gx, (py - y0) / gy
+        orta = math.sin(max(0.0, min(1.0, u)) * math.pi)
+        # yumusak dikey kivrimlar (duzensiz: iki dalga), asagi dogru derinlesir
+        dik = 0.55 * math.sin(px * 2 * math.pi / 170.0 + 0.4) + 0.45 * math.sin(px * 2 * math.pi / 97.0 + 1.9)
+        z = 7.0 * (0.5 + 0.5 * dik) * (orta ** 0.7) * (0.45 + 0.55 * v)
+        # kusgozlerinden capraz gerilme kirisiklari (ust koselerden iceri ve asagi)
+        for (kx, ky, yon) in ((kg[0][0], kg[0][1], 1.0), (kg[1][0], kg[1][1], -1.0)):
+            dx, dy = (px - kx) * yon, py - ky
+            d = math.hypot(dx, dy)
+            if dx > -10.0 and dy > -10.0:
+                z += 4.0 * math.exp(-d / 170.0) * (0.5 + 0.5 * math.sin((dx * 0.55 - dy * 0.85) * 2 * math.pi / 40.0))
+        # alt koselerde hafif kabarma
+        for kx in (kg[2][0], kg[3][0]):
+            d = math.hypot(px - kx, py - kg[2][1])
+            z += 2.5 * math.exp(-d / 60.0)
+        return z
+
+    def sarkma(px, py):
+        """Kenar kavisleri: ust kenar kusgozleri arasinda 5 px, alt kenar ortada 9 px asagi."""
+        u = max(0.0, min(1.0, (px - x0) / gx))
+        v = (py - y0) / gy
+        s = math.sin(u * math.pi)
+        return 5.0 * s * (1.0 - v) + 9.0 * s * v
+
+    def nokta(px, py, dz=0.0):
+        x, y = K.p(px, py + sarkma(px, py))
+        return (x, y, px_m * (1.5 + kivrim(px, py)) + dz)
+
+    nu, nv = 240, 30
     bm = bmesh.new()
     vs = []
     for j in range(nv + 1):
-        sat = []
-        for i in range(nu + 1):
-            u, v = i / float(nu), j / float(nv)
-            px, py = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v
-            # dikey kivrimlar (ortada derin, uclarda az) + asagi dogru hafif sarkma
-            kiv = 0.5 + 0.5 * math.sin(px * 2.0 * math.pi / 120.0 + 0.6)
-            orta = math.sin(u * math.pi) ** 0.6
-            # kenar bantlarinin altinda kivrim sonsun (yoksa kumas bandin icinden tasar, bant kesik kesik gorunur)
-            kenar_payi = max(0.0, min(1.0, (py - y0) / 20.0, (y1 - py) / 20.0))
-            z = mm(0.3) + mm(2.2) * kiv * orta * (0.55 + 0.45 * v) * kenar_payi
-            x, y = K.p(px, py + 3.0 * math.sin(u * math.pi) * v)
-            sat.append(bm.verts.new((x, y, z)))
-        vs.append(sat)
+        vs.append([bm.verts.new(nokta(x0 + gx * i / nu, y0 + gy * j / nv)) for i in range(nu + 1)])
     for j in range(nv):
         for i in range(nu):
-            bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+            f = bm.faces.new((vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]))
+            cx, cy = x0 + gx * (i + 0.5) / nu, y0 + gy * (j + 0.5) / nv
+            if cy < y0 + BANT_Y or cy > y1 - BANT_Y or cx < x0 + BANT_X or cx > x1 - BANT_X:
+                f.material_index = 1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     for f in bm.faces:
         f.smooth = True
     ob = _nesne(bm, "Fp_kanvas", kanvas, L)
-    # yukari baksin
     me = ob.data
+    me.materials.append(kenar)
+    # u290: kivrimlarin toon golgesi kumasin RENGINE islenir ("kat" nokta rengi, kademeli): toon gecisi sig kivrimlari tek
+    # kademede eritip bezi duz kagit gibi gosteriyordu. Isik sol ustten: egim (dz/dx + dz/dy) isiga bakiyorsa acik.
+    try:
+        kat = me.color_attributes.new("kat", 'FLOAT_COLOR', 'POINT')
+        e = 1.5
+        for j in range(nv + 1):
+            for i in range(nu + 1):
+                px, py = x0 + gx * i / nu, y0 + gy * j / nv
+                hx = (kivrim(px + e, py) - kivrim(px - e, py)) / (2 * e)
+                hy = (kivrim(px, py + e) - kivrim(px, py - e)) / (2 * e)
+                d = hx + hy
+                t = 0.80 if d < -0.11 else (0.89 if d < -0.035 else (1.0 if d > 0.06 else 0.95))
+                kat.data[j * (nu + 1) + i].color = (t, t, t, 1.0)
+        for mt in (kanvas, kenar):
+            nt = mt.node_tree
+            b = nt.nodes.get("Principled BSDF")
+            at = nt.nodes.new("ShaderNodeAttribute")
+            at.attribute_name = "kat"
+            giris = b.inputs["Base Color"]
+            if giris.is_linked:
+                kaynak = giris.links[0].from_socket
+            else:
+                c = giris.default_value
+                rgb = nt.nodes.new("ShaderNodeRGB")
+                rgb.outputs[0].default_value = (c[0], c[1], c[2], 1.0)
+                kaynak = rgb.outputs[0]
+            _bag(nt, _karistir(nt, 1.0, kaynak, at.outputs["Color"], 'MULTIPLY'), giris)
+    except Exception as e:
+        log("kanvas kivrim rengi kurulamadi:", e)
     if len(me.polygons) and me.polygons[0].normal.z < 0:
         bm2 = bmesh.new()
         bm2.from_mesh(me)
@@ -1090,24 +1159,55 @@ def esya_bez_afis(K, L):
         me.shade_smooth()
     except Exception:
         pass
-    # dikisli kenar bantlari (ust ve alt; yanlar ince)
-    for (a0, b0, a1, b1) in ((x0, y0 - 1, x1, y0 + 9), (x0, y1 - 9, x1, y1 + 4), (x0 - 1, y0, x0 + 7, y1), (x1 - 7, y0, x1 + 1, y1)):
-        q = _ccw([K.p(x, y) for x, y in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))])
-        prizma(q, mm(0.2), mm(1.45), "Fp_kanvas_kenar", kenar, L, pah=mm(0.3), pah_seg=2)
+    # kumasin kalinligi: alttan ayni yuzeyin bir kopyasi (kenarda ince koyu cizgi gibi gorunur)
+    try:
+        md = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
+        md.thickness = px_m * 1.2
+        md.offset = -1.0
+    except Exception as e:
+        log("kanvas kalinligi kurulamadi:", e)
+    # dikis: bandin ic kenarinda kesik kesik cizgi (her parca yuzeyi izleyen kisa boru)
+    def dikis_cizgisi(a, b2, sabit, yatay):
+        t = a
+        while t + 7.0 <= b2:
+            yol = []
+            for k in range(3):
+                q = t + 7.0 * k / 2.0
+                yol.append(nokta(q, sabit, px_m * 0.6) if yatay else nokta(sabit, q, px_m * 0.6))
+            boru_yol(yol, px_m * 0.9, dikis, "Fp_kanvas_dikis", L, segs=5)
+            t += 13.0
+    dikis_cizgisi(x0 + 26.0, x1 - 26.0, y0 + BANT_Y - 3.0, True)
+    dikis_cizgisi(x0 + 26.0, x1 - 26.0, y1 - BANT_Y + 3.0, True)
+    dikis_cizgisi(y0 + 22.0, y1 - 22.0, x0 + BANT_X - 3.0, False)
+    dikis_cizgisi(y0 + 22.0, y1 - 22.0, x1 - BANT_X + 3.0, False)
     piri = duz_mat("Fp_kusgozu", '#C9A24A', 0.3, metalik=0.7)
     delik = duz_mat("Fp_kusgozu_delik", '#2A2430', 0.9)
-    for (px, py) in ((x0 + 14, y0 + 12), (x1 - 14, y0 + 12), (x0 + 14, y1 - 12), (x1 - 14, y1 - 12)):
-        wx, wy = K.p(px, py)
-        silindir_z(wx, wy, mm(1.45), mm(2.1), 9.0 * K.m, piri, "Fp_kusgozu", L, pah=mm(0.3))
-        silindir_z(wx, wy, mm(2.1), mm(2.15), 5.0 * K.m, delik, "Fp_kusgozu_delik", L, pah=0.0)
+    for (px, py) in kg:
+        wx, wy, wz = nokta(px, py)
+        silindir_z(wx, wy, wz, wz + px_m * 2.2, 10.0 * K.m, piri, "Fp_kusgozu", L, pah=px_m * 0.8)
+        silindir_z(wx, wy, wz + px_m * 2.2, wz + px_m * 2.3, 5.5 * K.m, delik, "Fp_kusgozu_delik", L, pah=0.0)
     ip = duz_mat("Fp_afis_ip", '#D8CCAE', 0.9, gurultu=0.2)
-    for (px, py, yon) in ((x0 + 14, y0 + 12, -1.0), (x1 - 14, y0 + 12, 1.0)):
+    for (px, py) in (kg[0], kg[1]):
+        wx, wy, wz = nokta(px, py)
+        ust = py + sarkma(px, py)
         yol = []
-        for i in range(12):
-            t = i / 11.0
-            x, y = K.p(px + yon * t * 26.0, py - t * 30.0 + 6.0 * math.sin(t * math.pi))
-            yol.append((x, y, mm(2.0) + mm(1.5) * math.sin(t * math.pi)))
-        boru_yol(yol, 2.4 * K.m, ip, "Fp_afis_ip", L, segs=8)
+        for i in range(16):
+            t = i / 15.0
+            # kusgozunden dik yukari (hafif bel verir), resmin ust kenarina 3 px kala biter
+            x, y = K.p(px + 1.5 * math.sin(t * math.pi), ust - t * (ust - 3.0))
+            yol.append((x, y, wz + px_m * (1.2 + 1.5 * math.sin(t * math.pi * 0.5))))
+        boru_yol(yol, 2.6 * K.m, ip, "Fp_afis_ip", L, segs=8)
+        # dugum: kablo kanalinin alt kenarinda (resimde y ~ 36) ipe iki tur sarilmis kisa bant + topak
+        zt = wz + px_m * 2.7
+        for dy in (-3.0, 3.0):
+            sarim = []
+            for k in range(9):
+                aci = math.pi * k / 8.0
+                x, y = K.p(px + 1.5 + 6.0 * math.cos(aci), 36.0 + dy + 1.5 * math.sin(aci))
+                sarim.append((x, y, zt + px_m * 1.6 * math.sin(aci)))
+            boru_yol(sarim, 2.4 * K.m, ip, "Fp_afis_ip", L, segs=8)
+        dx_, dy_ = K.p(px + 1.5, 36.0)
+        kubbe(dx_, dy_, zt, 5.0 * K.m, 5.0 * K.m, px_m * 2.5, ip, "Fp_afis_ip", L)
 
 
 ESYA_TANIM = (
@@ -1123,7 +1223,7 @@ ESYA_TANIM = (
     ("etiketlik", 560, 120, lambda K, L: esya_etiketlik(K, L), (3, 5, 1)),
     ("anahtarlik", 300, 120, lambda K, L: esya_anahtarlik(K, L), (3, 5, 1)),
     ("plastik_levha", 560, 150, lambda K, L: esya_plastik(K, L), (4, 6, 1)),
-    ("bez_afis", 640, 170, lambda K, L: esya_bez_afis(K, L), (5, 8, 2)),
+    ("bez_afis", 1280, 230, lambda K, L: esya_bez_afis(K, L), (5, 8, 2)),
 )
 
 
