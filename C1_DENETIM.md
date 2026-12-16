@@ -59,9 +59,9 @@ Bu dosya iki bölümden oluşuyor:
 - [ ] C1b Kapı ölçüsü tutarsız. market_hall'da kapı çatıya göre çok küçük; ahır kapıları kat yüksekliğinde.
 - [x] C1c (u343 ince_kule 3 kat; u346 ikiz_kule: 2×2 hücrelik (31 m²) 8 katlı kuleler 2×3 hücre oldu, sağdaki 6 kat, ortada 2 katlı ortak taban; basamaklı kule gerçek bir set-back ofis tipi, kaldı) Basamaklı cam kule (basamakli_kule), ikiz kule, ince tuğla kule (ince_kule: 8 kat × 1 aks) gerçekçi değil.
       Kule tipolojileri yeniden tasarlanacak.
-- [ ] C1d Ahır ve ambarlar (ahir_ahsap, ahir_tas, ambar_tugla): pencereler ahşap kaplamanın üst sırasında rastgele.
+- [x] C1d (u347: ahır, ambar, samanlık, sundurma artık "ahir" türünde. Ön cephede tek büyük kapı, samanlık kapağı ve vinç kirişi yalnız kapının üstünde; üst kat taş eteksiz düz kaplama; içleri oturma odası / kitaplık yerine ahır bölmesi ve saman istifi) Ahır ve ambarlar (ahir_ahsap, ahir_tas, ambar_tugla): pencereler ahşap kaplamanın üst sırasında rastgele.
       Gerçek ahır açıklıkları (büyük kapı, havalandırma pencereleri, saman kapağı) yok.
-- [ ] C1e Kır evlerinin yan duvarlarında taş baca kütlesi binadan kopuk ve çatıdan çok yüksek (yari_ahsap_kir_evi, koy_*).
+- [x] C1e (u347'de denetlendi: u342 taş baca düzeniyle bacalar mahyada, binaya bağlı; yari_ahsap_kir_evi ve koy_tas_ev doğru) Kır evlerinin yan duvarlarında taş baca kütlesi binadan kopuk ve çatıdan çok yüksek (yari_ahsap_kir_evi, koy_*).
 
 ## D. Cephe ve dükkân
 - [ ] D1 Dükkân cepheleri (shopfront): pilaster, konsol (corbel), fascia kornişi, alt pano (stallriser) yok ya da tek renk.

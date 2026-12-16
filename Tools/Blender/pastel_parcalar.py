@@ -2907,6 +2907,31 @@ def ic_zemin_beton(g):
     kutu(g, -0.06, 0.06, -A, A, 0.03, 0.034, PM("Beton", "#e8d27a"), atla=("zn",))
 
 
+# u347 (C1d): ahır içi. Eskiden ahırlar "konut" türündeydi, içine oturma odası, çalışma masası ve kitaplık kuruluyordu.
+@_ic("Ahır bölmesi: tahta ara duvarlar, alçak kapı, samanlı taban, yemlik")
+def ic_ahir_bolme(g):
+    ah = PM("Ahsap", "#8a6a48")
+    sm = PM("Saman", "#d6b85e")
+    kutu(g, -1.3, 1.3, 0.05, A - 0.05, 0.03, 0.06, sm, atla=("zn",))                      # saman serili taban
+    for x in (-1.36, 1.3):                                                                # ara duvarlar (1.3 m)
+        kutu(g, x, x + 0.06, 0.0, A - 0.02, 0.0, 1.3, ah)
+        kutu(g, x - 0.02, x + 0.08, -0.04, 0.04, 0.0, 1.45, ah)                           # dikme
+    for z in (0.35, 0.8):                                                                  # önde alçak kapı (iki tahta)
+        kutu(g, -1.3, 1.3, -0.02, 0.02, z, z + 0.16, ah)
+    kutu(g, -0.7, 0.7, A - 0.42, A - 0.05, 0.75, 0.95, ah)                                # yemlik
+    kutu(g, -0.66, 0.66, A - 0.38, A - 0.09, 0.95, 1.05, sm)
+
+
+@_ic("Saman istifi (ahır içi, köşeli balyalar)")
+def ic_saman_istif(g):
+    sm = PM("Saman", "#d6b85e")
+    sm2 = PM("Saman", "#c4a450")
+    for j, (x, y, z) in enumerate(((-0.9, 0.55, 0.0), (0.1, 0.55, 0.0), (-0.9, 1.0, 0.0), (0.1, 1.0, 0.0), (-0.4, 0.75, 0.42))):
+        kutu(g, x, x + 0.9, y, y + 0.42, z, z + 0.42, sm if j % 2 == 0 else sm2)
+        kutu(g, x + 0.2, x + 0.23, y - 0.005, y + 0.425, z + 0.02, z + 0.4, sm2)            # bağ ipleri
+        kutu(g, x + 0.67, x + 0.7, y - 0.005, y + 0.425, z + 0.02, z + 0.4, sm2)
+
+
 @_ic("Tavan lambası (sarkıt)")
 def ic_lamba(g):
     cubuk(g, (0, 0, KAT - 0.05), (0, 0, KAT - 0.6), 0.025, DEMIR)
@@ -9269,13 +9294,34 @@ def ah_kapi(g):
     c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.5, 0.0, 0.04, TAS3)                                     # taş eşik
 
 
-@parca("sanayi", "Ahır üst kat: samanlık kapağı, vinç kirişi ve makara")
-def ah_ust(g):
-    c = on()
+def _ah_ust_duvar(g, c):
     panel(g, c)
     for i in range(1, 10):
         uu = i * HUCRE / 10.0
         iz(g, c, uu - 0.014, uu + 0.014, 0.0, KAT, IZ_D, 0.012)
+
+
+@parca("sanayi", "Ahır üst kat: düz tahta kaplama (taş eteksiz), havalandırma yarıkları")
+def ah_ust_duz(g):
+    c = on()
+    _ah_ust_duvar(g, c)
+    for uu in (0.9, 1.4, 1.9):
+        iz(g, c, uu - 0.05, uu + 0.05, 1.7, 2.4, IZ_GOLGE, 0.014)
+
+
+@parca("sanayi", "Ahır üst kat: samanlık kapağı, vinç kirişi ve makara")
+def ah_ust(g):
+    c = on()
+    _ah_ust_duvar(g, c)
+    _ah_kapak(g, c)
+
+
+@parca("sanayi", "Samanlık kapağı, vinç kirişi ve makara (yalnız süs; ahır türünde kapının üstüne, cephe)")
+def ah_kapak(g):
+    _ah_kapak(g, on())
+
+
+def _ah_kapak(g, c):
     c.kutu(g, 0.85, 1.95, 0, 0.05, 0.3, 1.9, VR)
     for a, b, z0, z1 in ((0.85, 1.95, 0.3, 0.39), (0.85, 1.95, 1.81, 1.9), (0.85, 0.94, 0.3, 1.9), (1.86, 1.95, 0.3, 1.9)):
         c.kutu(g, a, b, 0.05, 0.075, z0, z1, SILME)
@@ -9633,6 +9679,7 @@ IC_TUR = {
     "okul": ("ic_tahta", ("ic_sira", "ic_sira", "ic_kitaplik"), "ic_sira", "ic_zemin_ahsap", 1),
     "kutuphane": ("ic_gise", ("ic_kitaplik", "ic_okuma", "ic_kitaplik", "ic_koltuk"), "ic_okuma", "ic_zemin_ahsap", 1),
     "depo": ("ic_ofis", ("ic_palet", "ic_forklift", "ic_palet"), "ic_palet", "ic_zemin_beton", 1),
+    "ahir": ("", ("ic_ahir_bolme", "ic_ahir_bolme", "ic_saman_istif"), "ic_saman_istif", "ic_zemin_beton", 0),
     "garaj": ("ic_ofis", ("ic_lift", "ic_palet"), "ic_lift", "ic_zemin_beton", 1),
     "fabrika": ("ic_ofis", ("ic_makine", "ic_makine", "ic_palet"), "ic_makine", "ic_zemin_beton", 1),
     "sera": ("", ("ic_cicek", "ic_manav"), "ic_cicek", "ic_zemin_beton", 0),
@@ -9647,7 +9694,7 @@ IC_TUR = {
 # Bir iç mekânda aynı mobilyadan en fazla kaç tane olabilir (yazılmayanlar IC_SINIR_VARSAYILAN). Sınır dolunca türün
 # listesindeki sıradaki mobilyaya, o da dolunca IC_YEDEK'e geçilir; hepsi dolduysa hücre boş (açık alan) kalır.
 IC_SINIR_VARSAYILAN = 6
-IC_SINIR = {"ic_itfaiye": 2, "ic_hortum": 2, "ic_dolap": 3, "ic_ekipman": 3, "ic_sedye": 2, "ic_muayene": 4, "ic_tekerlekli": 2, "ic_pano": 2,
+IC_SINIR = {"ic_ahir_bolme": 25, "ic_saman_istif": 25, "ic_itfaiye": 2, "ic_hortum": 2, "ic_dolap": 3, "ic_ekipman": 3, "ic_sedye": 2, "ic_muayene": 4, "ic_tekerlekli": 2, "ic_pano": 2,
             "ic_bekleme": 3, "ic_tas_firin": 1, "ic_mutfak": 2, "ic_sahne": 1, "ic_yuruyen": 1, "ic_forklift": 2, "ic_lift": 2, "ic_makine": 4,
             "ic_koltuklar": 4, "ic_tahta": 1, "ic_kahve": 1, "ic_sogutucu": 4, "ic_manav": 3, "ic_kitaplik": 5, "ic_okuma": 4, "ic_ofis": 3,
             "ic_oturma": 2, "ic_koltuk": 4, "ic_bitki": 4, "ic_palet": 5, "ic_pazar": 5, "ic_cicek": 4, "ic_ekmek": 3, "ic_et": 2, "ic_askilik": 5}
@@ -9656,6 +9703,9 @@ _D = dict(on="vitrin", kapi="kapi_vitrin", tente=1)
 _Y = dict(on="vitrin_genis", kapi="kapi_vitrin", tente=1)
 TURLER = [
     _tur("konut", "Konut (genel)", "Konut", bolge="eski"),
+    # u347 (C1d): ahır, ambar, samanlık (eskiden "konut": içleri ev gibi döşeniyordu). Ön cephe ve üst kat düz kaplama; tek büyük kapı
+    # (kapı hücresinde), samanlık kapağı ve vinç kirişi kapının üstünde (cephe).
+    _tur("ahir", "Ahır / ambar", "Konut", bolge="ucra", cephe="ah_kapak"),
     _tur("sira_evi", "Sıra evi (üsluba göre: Georgian, Victorian, sıva, mews)", "Konut", onek="Konut", bolge="eski"),
     _tur("villa", "Villa", "Konut", onek="Konut_villa", kapi="kapi_sutunlu", bolge="ev"),
     # u100: bölge havuzlarına giren konutlar (önek "Bolge"): zengin villa muhiti, ücra kır evi, merkezdeki apartman bloğu
@@ -9879,8 +9929,8 @@ USLUPLAR = [
            kose="kose_dis", kose_zemin="kose_dis", cati=CT_KIRMA),
     _uslup("kir", "Kır evi (moloz taş, küçük pencere, tahta kapı)", "kr_kapi", ["kr_pencere", "kr_duz", "kr_pencere"], ["kr_ust", "kr_ust", "kr_duz"],
            "kr_duz", kose="kr_kose", kose_zemin="kr_kose", cati=CT_BESIK),
-    _uslup("ahir", "Ahır kanadı (tahta kaplama, büyük çift kapı, samanlık)", "ah_kapi", ["ah_duz"], ["ah_duz", "ah_ust"], "ah_duz",
-           on_zemin=["ah_kapi"], on_kat1=["ah_ust"], cati=CT_BESIK),
+    _uslup("ahir", "Ahır kanadı (tahta kaplama, büyük çift kapı, samanlık)", "ah_kapi", ["ah_duz"], ["ah_ust_duz"], "ah_duz",
+           cati=CT_BESIK),                       # u347: ön cephede tek kapı (kapı hücresi), samanlık kapağı yalnız ahır türünde kapı üstünde
     _uslup("mansion", "Mansion block (kırmızı tuğla + taş bant, demir balkonlar)", "mb_kapi", ["mb_zemin"], ["v_ust", "mb_balkon", "v_ust_cift"], "v_duz",
            kat1=["mb_balkon", "v_ust", "mb_balkon"], kose="p_kose", kose_zemin="p_kose", silme="v_silme", silme_zemin="v_silme", cati=CT_PARAPET),
     _uslup("modern_cam", "Cam giydirme iş kulesi (boydan cam, alüminyum kayıt)", "ck_giris", ["ck_lobi"], ["ck_ust", "ck_ust2"], "ck_duz",
@@ -11009,7 +11059,7 @@ def _ornekler_u106():
 
     def yapi(ad, b, n, hedef, bolge, susler=()):
         """Ahır / ambar / sundurma: bacasız çatı, saksısız tür (konut: aks yok), kapı üslubun (ahır: büyük çift kapı)."""
-        ekle(ad, b, th(n, hedef, bacasiz(b)), bolge, susler, tur="konut")
+        ekle(ad, b, th(n, hedef, bacasiz(b)), bolge, susler, tur="ahir")   # u347: ahır, ambar, samanlık, sundurma: konut değil
 
     def cit(ad, kenar, d=6.75, atla=()):
         s_ = []
