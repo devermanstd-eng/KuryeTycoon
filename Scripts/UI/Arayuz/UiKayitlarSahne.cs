@@ -348,8 +348,8 @@ namespace KuryeTycoon
         /// <summary>u291: etiketin asılı olduğu kancanın sırası (yerlesim.json > canli > anahtarlar; 0 sol). O kancadaki anahtar
         /// takımı toon'da kurulmaz (UiKayitlarCanli.cs).</summary>
         const int KysAsiliKanca = 1;
-        static readonly Vector2 KysBaslikYer = new Vector2(0.205f, 0.05f);     // merkez (u287: Erman'ın çizdiği yer, pencere pervazı; u292: 0.036 → 0.05, biraz aşağı)
-        static readonly Vector2 KysAciklamaYer = new Vector2(0.485f, 0.081f);   // u295: x 0.47 → 0.485 (biraz sağa). u291: afişin üst kenarı (ip uçları) duvardaki beyaz kablo kanalının üstüne gelir (kanal y ≈ 0.028–0.044); merkez: 30 px + 115 / 2
+        static readonly Vector2 KysBaslikYer = new Vector2(0.078f, 0.10f);    // merkez (u301: soldaki boş duvar, anahtar askısının üstü; eskiden 0.205, 0.05)
+        static readonly Vector2 KysAciklamaYer = new Vector2(0.40f, 0.081f);   // u301: x 0.485 → 0.40 (başlık sola gidince afiş de sola). u291: afişin üst kenarı (ip uçları) duvardaki beyaz kablo kanalının üstüne gelir (kanal y ≈ 0.028–0.044); merkez: 30 px + 115 / 2
 
         void KysToonUstEsyalar(VisualElement geri, VisualElement baslik, VisualElement aciklama)
         {
