@@ -27,9 +27,9 @@ Shader "KuryeTycoon/GarajToon"
         _Orta("Orta", Color) = (0.80, 0.78, 0.82, 1)
         _Acik("Aydınlık", Color) = (1.08, 1.05, 1.02, 1)
         _Taban("En koyu (taban)", Color) = (0.040, 0.034, 0.050, 1)
-        _Esik1("Eşik: koyu | ara", Range(0, 1)) = 0.16
-        _Esik2("Eşik: ara | orta", Range(0, 1)) = 0.34
-        _Esik3("Eşik: orta | aydınlık", Range(0, 1)) = 0.56
+        _Esik1("Eşik: koyu | ara", Range(0, 1)) = 0.04
+        _Esik2("Eşik: ara | orta", Range(0, 1)) = 0.056
+        _Esik3("Eşik: orta | aydınlık", Range(0, 1)) = 0.084
         _Gecis("Kademe sınırı yumuşaklığı", Range(0.001, 0.1)) = 0.008
         _GunesPay("Güneşin payı", Range(0, 1)) = 0.78
         _OrtamPay("Ortamın payı", Range(0, 2)) = 0.6
@@ -94,6 +94,10 @@ Shader "KuryeTycoon/GarajToon"
 
     float _KuryeSalinim;
     float4 _KuryeRuzgarYon;
+    // B1 (GarajStil.cs): oyunda kademe sınırları ekranın ışık dağılımından (Blender gibi yüzdelik) bulunur ve global verilir.
+    // w > 0.5 ise malzemedeki _Esik1-3 yerine bunlar kullanılır. _GT_IsikGoster: ölçüm çizimi (bütün GarajToon'lar gri ölçü yazar).
+    float4 _GT_Esik;
+    float _GT_IsikGoster;
 
     // AnimeToon.shader > AT_Salinim ile aynı (yukarı dünya −Z; eski şehrin düzeni). Yeni şehir Y-yukarı olursa iki yerde birlikte değişmeli.
     float3 GT_Salinim(float3 pw)
@@ -264,12 +268,13 @@ Shader "KuryeTycoon/GarajToon"
                 half l = gunesL * _GunesPay * aoD + ortamL * _OrtamPay;
 
                 // ayar aracı (Editor/YeniSehirA0.cs): kademe ölçüsünü gri olarak yaz; eşikler Blender gibi yüzdeliklerden bulunur
-                if (_IsikGoster > 0.5h) return half4(l, l, l, 1.0h);
+                if (_IsikGoster > 0.5h || _GT_IsikGoster > 0.5) return half4(l, l, l, 1.0h);
+                half3 esik = _GT_Esik.w > 0.5 ? (half3)_GT_Esik.xyz : half3(_Esik1, _Esik2, _Esik3);
 
                 // dört kademe
-                half w1 = GT_Adim(l, _Esik1);
-                half w2 = min(w1, GT_Adim(l, _Esik2));
-                half w3 = min(w2, GT_Adim(l, _Esik3));
+                half w1 = GT_Adim(l, esik.x);
+                half w2 = min(w1, GT_Adim(l, esik.y));
+                half w3 = min(w2, GT_Adim(l, esik.z));
                 half3 acik = _Acik.rgb;
                 if (_IsikRenk > 0.001h)
                 {
