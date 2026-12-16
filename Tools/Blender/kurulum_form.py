@@ -12,6 +12,7 @@ Ciktilar (Resources/UI/KurulumToon/):
                    kagidin ustune yatar, altindan pano gorunur, kendi golgesini duser). Duz golge (numpy) sag alta.
   form_klips.png   320 x 200, saydam. Panonun metal kiskaci: kavisli dudakli plaka, mentese borusu, tel kol, percinler,
                    ortada kabartma. UiKurulumKagit.cs panelin ust ortasina takar.
+  form_istampa.png 360 x 360, saydam (u270): yalniz istampa; form_damga.png ayni kadrajda yalniz damga (ust uste oturur).
   form_damga.png   360 x 360, saydam (u269). "Sirketi Kur ve Basla" dugmesinin yerine gecen 3B lastik damga: kirmizi lake
                    topuzlu ahsap sap, pirinc etiketli ahsap govde, kirmizi lastik taban; kirmizi murekkep istampasinin
                    (teneke kutu, keceli murekkep yastigi; kapaksiz) ustunde durur. 3/4 ustten (35 derece). UiKurulumDamga.cs gosterir.
@@ -60,7 +61,7 @@ KLIPS_X = 2.0                       # kiskac dunyada panodan uzakta cizilir (ayr
 
 _MADE = dict(materials=[], images=[], lights=[], cameras=[], meshes=[])
 SC = None
-PANO_NESNE, KLIPS_NESNE, DAMGA_NESNE = [], [], []
+PANO_NESNE, KLIPS_NESNE, DAMGA_NESNE, ISTAMPA_NESNE, DAMGA_ISIK = [], [], [], [], []
 
 
 def log(*a):
@@ -214,23 +215,77 @@ def _kabartma(nt, b, yuk, guc, mesafe):
 
 
 def mazonit_mat():
-    """Sert mazonit (kahverengi, ince lif benegi, genis lekeler, cok hafif cila; kenarlarda asinma acik)."""
-    col = hx('#6E472C')
-    m, nt, b = _mat("Fp_mazonit", col, 0.48, kaplama=0.25)
+    """u270: ahsap pano (detayli): uzun ceviz-mese damari (dalga + lif), koyu damar cizgileri, ince cizikler (acik), kucuk
+    ezikler ve lekeler (koyu), egik pah yuzlerinde asinmis acik ahsap (yuzeyin normali yukari bakmadiginda), kenara dogru
+    hafif kir, cok hafif cila. Toon'da ayrinti (kabartma ve renk) korunur."""
+    col = hx('#73492C')
+    acik = tuple(min(1.0, c * 1.45) for c in col)
+    koyu = tuple(c * 0.55 for c in col)
+    m, nt, b = _mat("Fp_mazonit", col, 0.5, kaplama=0.22)
     try:
-        v = _koord(nt)
-        ince = _gurultu(nt, v, 900.0, 3.0, 0.6)
-        genis = _gurultu(nt, v, 26.0, 3.0, 0.55)
-        lif = _gurultu(nt, _koord(nt, (1.0, 6.0, 1.0)), 260.0, 2.0, 0.5)
-        r = _karistir(nt, _aralik(nt, genis, 0.3, 0.7, 0.0, 1.0), tuple(c * 0.86 for c in col), tuple(min(1, c * 1.10) for c in col))
-        r = _karistir(nt, _aralik(nt, ince, 0.35, 0.65, 0.0, 0.55), r, tuple(c * 0.72 for c in col))
-        r = _karistir(nt, _aralik(nt, lif, 0.55, 0.70, 0.0, 0.25), r, tuple(min(1, c * 1.22) for c in col))
+        # damar: x boyunca uzanir (resimde yatay)
+        v = _koord(nt, (2.0, 22.0, 2.0))
+        wv = _d(nt, "ShaderNodeTexWave", {"Scale": 3.2, "Distortion": 7.0, "Detail": 4.0, "Detail Scale": 1.6,
+                                          "Detail Roughness": 0.6}, wave_type='BANDS', bands_direction='Y', wave_profile='SIN')
+        _bag(nt, v, wv.inputs["Vector"])
+        damar = wv.outputs["Fac"]
+        lif = _gurultu(nt, _koord(nt, (6.0, 260.0, 6.0)), 3.0, 4.0, 0.65)
+        r = _karistir(nt, _aralik(nt, damar, 0.15, 0.95, 0.0, 1.0), tuple(c * 1.12 for c in col), tuple(c * 0.80 for c in col))
+        r = _karistir(nt, _aralik(nt, lif, 0.45, 0.70, 0.0, 0.45), r, koyu)
+        # koyu damar cizgileri (ince, keskin)
+        cizgi = _aralik(nt, damar, 0.86, 0.93, 0.0, 1.0)
+        r = _karistir(nt, _islem(nt, 'MULTIPLY', cizgi, 0.55), r, koyu)
+        # genis lekeler ve kir
+        leke = _gurultu(nt, _koord(nt), 9.0, 4.0, 0.6)
+        r = _karistir(nt, _aralik(nt, leke, 0.55, 0.78, 0.0, 0.35), r, koyu)
+        # ince cizikler: cok uzatilmis gurultunun dar bandi (farkli yonlerde iki takim)
+        c1 = _aralik(nt, _gurultu(nt, _koord(nt, (90.0, 2.5, 90.0)), 1.0, 2.0, 0.5), 0.495, 0.505, 0.0, 1.0)
+        c1 = _islem(nt, 'SUBTRACT', 1.0, _islem(nt, 'ABSOLUTE', _islem(nt, 'SUBTRACT', _islem(nt, 'MULTIPLY', c1, 2.0), 1.0)))
+        c2 = _aralik(nt, _gurultu(nt, _koord(nt, (3.0, 70.0, 70.0)), 1.0, 2.0, 0.5), 0.497, 0.503, 0.0, 1.0)
+        c2 = _islem(nt, 'SUBTRACT', 1.0, _islem(nt, 'ABSOLUTE', _islem(nt, 'SUBTRACT', _islem(nt, 'MULTIPLY', c2, 2.0), 1.0)))
+        cizik = _islem(nt, 'MULTIPLY', _islem(nt, 'MAXIMUM', c1, c2), _aralik(nt, _gurultu(nt, _koord(nt), 14.0, 2.0, 0.5), 0.5, 0.62, 0.0, 0.75))
+        r = _karistir(nt, cizik, r, acik)
+        # ezikler: kucuk koyu noktalar
+        ez = _d(nt, "ShaderNodeTexVoronoi", {"Scale": 90.0, "Randomness": 1.0}, feature='F1')
+        _bag(nt, _koord(nt), ez.inputs["Vector"])
+        ezik = _islem(nt, 'MULTIPLY', _aralik(nt, ez.outputs["Distance"], 0.0, 0.08, 1.0, 0.0),
+                      _aralik(nt, _gurultu(nt, _koord(nt), 30.0, 2.0, 0.5), 0.62, 0.70, 0.0, 1.0))
+        r = _karistir(nt, _islem(nt, 'MULTIPLY', ezik, 0.7), r, koyu)
+        # pah: normali yukari bakmayan yuzler asinmis acik ahsap
+        geo = _d(nt, "ShaderNodeNewGeometry")
+        ay = _d(nt, "ShaderNodeSeparateXYZ")
+        _bag(nt, geo.outputs["Normal"], ay.inputs[0])
+        pah = _aralik(nt, ay.outputs["Z"], 0.97, 0.80, 0.0, 1.0)
+        r = _karistir(nt, _islem(nt, 'MULTIPLY', pah, 0.75), r, acik)
         _bag(nt, r, b.inputs["Base Color"])
-        _bag(nt, _aralik(nt, ince, 0.3, 0.7, 0.40, 0.62), b.inputs["Roughness"])
-        _kabartma(nt, b, _islem(nt, 'ADD', ince, _islem(nt, 'MULTIPLY', lif, 0.5)), 0.12, mm(0.15))
+        _bag(nt, _islem(nt, 'ADD', _aralik(nt, lif, 0.3, 0.7, 0.42, 0.60), _islem(nt, 'MULTIPLY', cizik, 0.25)), b.inputs["Roughness"])
+        yuk = _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', damar, 0.6), _islem(nt, 'MULTIPLY', lif, 0.4))
+        yuk = _islem(nt, 'SUBTRACT', yuk, _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', cizik, 0.8), ezik))
+        _kabartma(nt, b, yuk, 0.22, mm(0.25))
     except Exception as e:
-        log("mazonit dokusu kurulamadi (duz):", e)
+        log("pano dokusu kurulamadi (duz):", e)
     return m
+
+
+def etiket_kur():
+    """Panonun sol ust kosesinde (dilimin icinde: uzamaz) eski bir envanter etiketi ve sag ustte iki vida; sol altta kalem izi
+    yerine kucuk bir yanik / murekkep lekesi yok (sade)."""
+    kag = kagit_mat("Fp_etiket", '#DCCFAE')
+    x0, y0 = 30.0, 34.0
+    pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0, y0, x0 + 46.0, y0 + 60.0, 5.0, 4)])
+    prizma(pts, mm(3.6), mm(3.75), "Fp_etiket", kag, PANO_NESNE)
+    kir = duz_mat("Fp_etiket_serit", '#A8322B', 0.7)
+    pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0 + 3.0, y0 + 6.0, x0 + 43.0, y0 + 14.0, 1.5, 2)])
+    prizma(pts, mm(3.75), mm(3.80), "Fp_etiket_serit", kir, PANO_NESNE)
+    gri = duz_mat("Fp_etiket_yazi", '#4A4656', 0.8)
+    for i, (a, b_) in enumerate(((8, 36), (8, 30), (8, 38), (8, 22))):
+        yy = y0 + 22.0 + i * 8.5
+        pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(x0 + a, yy, x0 + b_, yy + 2.6, 1.0, 1)])
+        prizma(pts, mm(3.75), mm(3.78), "Fp_etiket_yazi", gri, PANO_NESNE)
+    vida = duz_mat("Fp_vida", '#9AA0A8', 0.35, metalik=0.8)
+    for px in (968.0, 942.0):
+        vx, vy = pw(px, 46.0)
+        kubbe(vx, vy, mm(3.6), mm(2.2), mm(2.2), mm(0.9), vida, "Fp_vida", PANO_NESNE)
 
 
 def kagit_mat(ad, renk, murekkep=None):
@@ -623,7 +678,8 @@ def kur_pano(murekkep):
     s = float(AYAR['olcek']) / TABAN           # metre / piksel
     kal = mm(3.6)
     pts = _ccw([pw(x, y) for x, y in yuvarlak_kose(*PANO, PANO_R)])
-    prizma(pts, 0.0, kal, "Fp_pano", mazonit_mat(), PANO_NESNE, pah=mm(1.1), pah_seg=3)
+    prizma(pts, 0.0, kal, "Fp_pano", mazonit_mat(), PANO_NESNE, pah=mm(1.4), pah_seg=4)
+    etiket_kur()
     alt_k = kagit_mat("Fp_kagit_alt", '#D6CDB8')
     ust_k = kagit_mat("Fp_kagit", '#E4DAC2', murekkep)
     x0, y0, x1, y1 = KAGIT
@@ -750,8 +806,8 @@ def kur_damga():
     kaucuk = duz_mat("Fp_kaucuk", '#7A2421', 0.7)
     piri = duz_mat("Fp_pirinc", '#C9A24A', 0.3, metalik=0.85)
     # istampa: teneke kutu (alt), ustte murekkepli kece, arkada acik kapak
-    kutu_rr(x, y, mm(96), mm(66), 0.0, mm(11), mm(6), teneke, "Fp_istampa", L, pah=mm(1.2))
-    kutu_rr(x, y, mm(86), mm(56), mm(11), mm(12.4), mm(4), kece, "Fp_istampa_kece", L, pah=mm(0.6))
+    kutu_rr(x, y, mm(96), mm(66), 0.0, mm(11), mm(6), teneke, "Fp_istampa", ISTAMPA_NESNE, pah=mm(1.2))
+    kutu_rr(x, y, mm(86), mm(56), mm(11), mm(12.4), mm(4), kece, "Fp_istampa_kece", ISTAMPA_NESNE, pah=mm(0.6))
     # (u269: acik kapak kaldirildi: kameraya bakan ici koyu bir dikdortgen gibi duruyordu)
     # damga: kece uzerinde, hafif sola kayik ve donuk
     dx, dy, z = x - mm(6), y - mm(2), mm(12.4)
@@ -782,7 +838,7 @@ def kur_damga_isik():
     lo.location = (DAMGA_X + 0.05, -0.35, 0.25)
     d = (Vector((DAMGA_X, 0.0, 0.03)) - lo.location).normalized()
     lo.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    DAMGA_NESNE.append(lo)
+    DAMGA_ISIK.append(lo)
 
 
 def gorunur(liste, acik):
@@ -991,6 +1047,8 @@ def ana():
         kur_damga()
         kur_damga_isik()
         gorunur(DAMGA_NESNE, False)
+        gorunur(ISTAMPA_NESNE, False)
+        gorunur(DAMGA_ISIK, False)
         tg = _tg()
         # 1) pano
         gorunur(KLIPS_NESNE, False)
@@ -1021,8 +1079,15 @@ def ana():
         cam.location = hedef - bak * 1.0
         cam.rotation_euler = (aci, 0.0, 0.0)
         cam.data.ortho_scale = 0.112
+        # u270: damga ve istampa AYRI katman (arayuz damgayi istampadan kaldirip kagida basar); ayni kamera, ust uste oturur
+        gorunur(DAMGA_ISIK, True)
+        gorunur(ISTAMPA_NESNE, False)
         renk, isik = toon_cizim(tg, "damga", int(DAMGA_PX) * ust, int(DAMGA_PX) * ust, np)
         birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_damga.png"), (5, 7, 2), np)
+        gorunur(DAMGA_NESNE, False)
+        gorunur(ISTAMPA_NESNE, True)
+        renk, isik = toon_cizim(tg, "istampa", int(DAMGA_PX) * ust, int(DAMGA_PX) * ust, np)
+        birlestir_yaz(renk, isik, ref, os.path.join(CIKTI, "form_istampa.png"), (5, 7, 2), np)
         log("ok %.0f sn" % (time.time() - t0))
     finally:
         try:

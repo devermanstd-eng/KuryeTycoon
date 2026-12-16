@@ -447,3 +447,30 @@
 .ks-damga-iz.gorunur { opacity: 0.9; scale: 1 1; }
 .kurulum-zemin.ks-kok.toon .ks-damga-iz-yazi { font-size: 14px; color: rgb(176, 40, 34); }
 .kurulum-zemin.ks-kok.toon .ks-damga-iz-ad { font-size: 9px; color: rgb(176, 40, 34); max-width: 80px; -unity-text-align: middle-center; overflow: hidden; }
+
+/* u270: kayan içeriğin kenarı: kâğıt rengine solan şerit ve basılı ok (UiKurulumKagit.cs > KsKaydirIsaret). Konumlar
+   .kurulum-sutun'un iç boşluğuyla aynı (60 / 40 / 46 / 40). */
+.ks-kaydir-solma { position: absolute; left: 40px; right: 40px; height: 34px; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.15s; }
+.ks-kaydir-solma.alt { bottom: 46px; }
+.ks-kaydir-solma.ust { top: 60px; height: 22px; }
+.kurulum-zemin.ks-kok.toon .ks-kaydir-ok {
+    position: absolute;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(52, 74, 138);
+    background-color: rgb(222, 208, 182);
+    border-width: 1.5px;
+    border-color: rgb(110, 124, 170);
+    border-radius: 9px;
+    padding: 1px 9px 2px 9px;
+    rotate: -1.5deg;
+}
+.kurulum-zemin.ks-kok.toon .ks-kaydir-ok:hover { background-color: rgba(240, 204, 70, 0.8); }
+.kurulum-zemin.ks-kok.toon .ks-kaydir-ok.alt { bottom: 36px; left: 50%; translate: -50% 0; }
+.kurulum-zemin.ks-kok.toon .ks-kaydir-ok.ust { top: 50px; left: 50%; translate: -50% 0; padding: 0 8px 1px 8px; }
+
+/* u270: damga iki katman (istampa sabit, damga C#'ta canlı); basınca kâğıt hafifçe sarsılır */
+.ks-damga-katman { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }
+.ks-damga-resim { transition-duration: 0s; }
+.ks-damga:hover .ks-damga-resim { translate: 0 0; scale: 1 1; }
+.ks-damga-sarsil { translate: 0 2px; }
