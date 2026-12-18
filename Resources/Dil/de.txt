@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Ton
 Ekran	Anzeige
 Ekran modu	Anzeigemodus
+Klavye	Tastatur
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Klicke auf die Taste einer Aktion und drücke dann die neue Taste. Ist die Taste schon einer anderen Aktion zugewiesen, tauschen die beiden. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 und F10 können nicht zugewiesen werden. Die Tastenbelegung wird auf diesem Computer gespeichert und gilt für alle Spielstände.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Neue Taste für „{0}“ drücken … (Esc: abbrechen)
+{0} tuşu atanamaz.	Die Taste {0} kann nicht zugewiesen werden.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Die Taste gehörte zu „{2}“; das liegt jetzt auf {3}.
+Bütün tuşlar varsayılana döndü.	Alle Tasten wurden auf Standard zurückgesetzt.
+Değiştirmek için tuşa tıkla.	Klicke auf eine Taste, um sie zu ändern.
+Varsayılan tuşlara dön	Tasten auf Standard zurücksetzen
+Sabit tuşlar ve fare	Feste Tasten und Maus
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: Menü / zurück · F10: Fotomodus (blendet die Oberfläche aus) · F9: Fehlerbericht · Tab: Ansicht im Gebäude wechseln
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Maus: mit links ziehen = Karte verschieben · mit rechts ziehen = drehen · Mausrad = zoomen · Klick = auswählen
+Duraklat / devam et	Pause / fortsetzen
+Kamerayı sola kaydır	Kamera nach links
+Kamerayı sağa kaydır	Kamera nach rechts
+Kamerayı yukarı kaydır	Kamera nach oben
+Kamerayı aşağı kaydır	Kamera nach unten
+Yakınlaş	Heranzoomen
+Uzaklaş	Herauszoomen
+Haritayı sola döndür	Karte nach links drehen
+Haritayı sağa döndür	Karte nach rechts drehen
+Kuzeye çevir	Nach Norden ausrichten
+Düz harita görünümü	Flache Kartenansicht
+Bütün haritayı göster	Ganze Karte zeigen
+Harita katmanını değiştir	Kartenebene wechseln
+Oyun hızı {0}×	Spieltempo {0}×
+Zaman	Zeit
+Kamera	Kamera
+Boşluk	Leertaste
 Çözünürlük (şu an {0} × {1})	Auflösung (aktuell {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Im Unity Editor ändern sich Anzeigemodus und Auflösung nicht; sie gelten im fertigen Build.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Oberflächenstil (v2 Fröhlich: helle Panels, 3D-Symbole · Klassisch: dunkel)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	Zerbrechliche Torte
 Ünlü müşteri	Promi-Kunde
 Altın sipariş	Goldene Bestellung
 Yeni sipariş türü: {0}	Neuer Bestelltyp: {0}
+Yeni sipariş	Neue Bestellung
 Ek ücret	Zuschlag
 Güzel	Schön
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Der Kunde hat es eilig: zugesagte Zeit 30 % kürzer, dafür Liefergebühr 70 % höher. Bist du zu spät, erstattest du den Zuschlag.
@@ -6758,6 +6788,16 @@ KDV	MwSt.
 Afiyet olsun!	Guten Appetit!
 Ana menüde hareketli 3D sahne	Animierte 3D-Szene im Hauptmenü
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Wenn aus oder bei niedriger Grafikqualität zeigt das Hauptmenü ein Standbild.
+Görünüm	Darstellung
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartoon: Menüszenen werden in flächigen Farben mit harten Schatten gezeichnet, Texte erscheinen in Handschrift. Experimentell. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Der Pinseleffekt gibt den Szenen wackelnde, wie handgemalte Kanten und eine feine Körnung.
+Çizim tarzı	Zeichenstil
+Çizgi film (deneme)	Cartoon (experimentell)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Cartoon-Grafiken sind in dieser Version nicht verfügbar: Es wird die klassische Ansicht gezeigt.
+Fırça efekti	Pinseleffekt
+Fırça şiddeti	Pinselstärke
+Hafif	Leicht
+Güçlü	Stark
 Hedef	Ziel
 Vergi No	Steuernr.
 Fatura No	Rechnungsnr.
@@ -6768,9 +6808,14 @@ Teşekkür ederiz!	Vielen Dank!
 Pedalı çevir	Pedale drehen
 Zili çal	Klingeln
 Montu salla	Jacke schwingen
+Tekeri çevir	Rad drehen
+Tabelayı salla	Schild schwingen
+Çantayı salla	Tasche schaukeln
+Kepengi yokla	Am Rolltor rütteln
 Lambayı aç / kapat	Lampe an / aus
 Dizüstünü aç / kapat	Laptop wecken / schlafen
 Saati kur	Uhr aufziehen
+Çantayı aç / kapat	Tasche öffnen / schließen
 Tahmini varış	Voraussichtliche Ankunft
 Müşteri	Kunde
 {0} dk	{0} Min.
@@ -6821,3 +6866,42 @@ SİMGE RENGİ	SYMBOLFARBE
 ÖZEL RENK · SİMGE RENGİ	EIGENE FARBE · SYMBOLFARBE
 SİMGE	SYMBOL
 DESEN	MUSTER
+Yeni şirket bu yuvaya kaydedilir.	Die neue Firma wird in diesem Slot gespeichert.
+Henüz kapanmış gün yok	Noch kein abgeschlossener Tag
+Son {0} gün · günlük net kâr	Letzte {0} Tage · Nettogewinn pro Tag
+Işığı yak	Licht einschalten
+Işığı kapat	Licht ausschalten
+Faturayı cuma öde!	Rechnung am Freitag zahlen!
+Burger Queen ile görüş	Treffen mit Burger Queen
+Yağmurda bonus ver	Bei Regen Bonus zahlen
+Yeni bisiklet: 2 adet	Neue Fahrräder: 2 Stück
+Kurye hizmetleri	Kurierdienste
+Şube müdürü	Filialleiter
+Bisiklet tamiri	Fahrradreparatur
+Yapılacaklar	Zu erledigen
+Kurye maaşları 15'inde	Kurierlöhne am 15.
+Kira: ayın 1'i	Miete: am 1. des Monats
+Kask siparişi ver	Helme bestellen
+Vergi beyanı	Steuererklärung
+Banka	Bank
+Faturalar {0}	Rechnungen {0}
+Kurye sözleşmeleri	Kurierverträge
+Yakıt	Kraftstoff
+Pompa {0}	Zapfsäule {0}
+Kurşunsuz 95	Super 95
+Teşekkürler!	Vielen Dank!
+Teslimat fişi	Lieferschein
+Sipariş no	Bestell-Nr.
+Kira makbuzu	Mietquittung
+Garaj kirası	Garagenmiete
+Yeni rozet açılabilir	Neues Abzeichen freischaltbar
+Fatura ödendi	Rechnung bezahlt
+Tecrübe puanı kazandın	Erfahrungspunkte erhalten
+{0} harcanabilir puanın var	Du hast {0} verfügbare Punkte
+şimdi	jetzt
+Geçerlilik	Gültig bis
+BAŞARI BELGESİ	VERDIENSTURKUNDE
+{0} şirketine verilmiştir	Verliehen an {0}
+ödeme	Zahlung
+fatura	Rechnung
+tatil	Feiertag

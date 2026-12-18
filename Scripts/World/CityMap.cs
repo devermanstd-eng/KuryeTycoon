@@ -43,7 +43,9 @@ namespace KuryeTycoon
         // East Side 150 → 600 bin, Industry & Campus 400 bin → 1 M, West Harbour 600 bin → 1,8 M, Green Hill 720 bin → 3,2 M.
         // 25.11 ikinci tur: 32 hesap paketi Industry & Campus'u beklerken 17–25 gün duvar oluyordu; Green Hill 39–49. günde
         // açılıyor (hedef 45–55), 60 hesap paketiyle birlikte hafifledi. Industry & Campus 1 → 0,8 M, Green Hill 3,2 → 2,8 M.
-        public static readonly long[] UnlockCost = { 0, 0, 600000, 800000, 1800000, 2800000 };
+        // 12.12 (u236): Green Hill 2,8 → 2 M (7 000 → 5 000 €). 80 paketi West Harbour'a geçince (u220) Green Hill'i yalnız 100
+        // paketi ya da dükkan doygunluğu açtırıyor; u233 testinde 60 / 56 / 51 / 74 / 61. günde açıldı (hedef 45–55).
+        public static readonly long[] UnlockCost = { 0, 0, 600000, 800000, 1800000, 2000000 };
         static string[] _DistrictNames_d; static int _DistrictNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         public static string[] DistrictNames => Dil.Kur(ref _DistrictNames_d, ref _DistrictNames_s, () => new string[] { "", Dil.L("Downtown"), Dil.L("East Side"), Dil.L("Industry & Campus"), Dil.L("West Harbour"), Dil.L("Green Hill") });
 

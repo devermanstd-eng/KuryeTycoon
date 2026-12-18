@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	サウンド
 Ekran	ディスプレイ
 Ekran modu	表示モード
+Klavye	キーボード
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	操作のキーをクリックしてから、新しいキーを押します。そのキーが別の操作で使われている場合は、2つが入れ替わります。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9、F10 は割り当てできません。キー設定はこのパソコンに保存され、すべてのセーブで有効です。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	「{0}」の新しいキーを押してください…（Esc：キャンセル）
+{0} tuşu atanamaz.	{0} キーは割り当てできません。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。このキーは「{2}」で使われていたため、そちらは {3} になりました。
+Bütün tuşlar varsayılana döndü.	すべてのキーを初期設定に戻しました。
+Değiştirmek için tuşa tıkla.	変更するにはキーをクリックします。
+Varsayılan tuşlara dön	キーを初期設定に戻す
+Sabit tuşlar ve fare	固定キーとマウス
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：メニュー／戻る · F10：フォトモード（UIを隠す） · F9：デバッグレポート · Tab：建物の中で視点を切り替え
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	マウス：左ドラッグ＝マップを移動 · 右ドラッグ＝回転 · ホイール＝拡大／縮小 · クリック＝選択
+Duraklat / devam et	一時停止／再開
+Kamerayı sola kaydır	カメラを左へ
+Kamerayı sağa kaydır	カメラを右へ
+Kamerayı yukarı kaydır	カメラを上へ
+Kamerayı aşağı kaydır	カメラを下へ
+Yakınlaş	拡大
+Uzaklaş	縮小
+Haritayı sola döndür	マップを左に回転
+Haritayı sağa döndür	マップを右に回転
+Kuzeye çevir	北向きに戻す
+Düz harita görünümü	平面マップ表示
+Bütün haritayı göster	マップ全体を表示
+Harita katmanını değiştir	マップレイヤーを切り替え
+Oyun hızı {0}×	ゲーム速度 {0}×
+Zaman	時間
+Kamera	カメラ
+Boşluk	スペース
 Çözünürlük (şu an {0} × {1})	解像度（現在 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Unityエディターでは表示モードと解像度は変わりません。ビルド版のゲームで適用されます。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	UIスタイル（v2 ハッピー：明るいパネル、3Dアイコン · クラシック：ダーク）
@@ -4854,6 +4883,7 @@ Kırılgan pasta	崩れやすいケーキ
 Ünlü müşteri	有名人の顧客
 Altın sipariş	ゴールデン注文
 Yeni sipariş türü: {0}	新しい注文タイプ：{0}
+Yeni sipariş	新しい注文
 Ek ücret	追加料金
 Güzel	ナイス
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	お急ぎの顧客：約束時間が30%短い代わりに配達料が70%増し。遅れたら追加料金を返金します。
@@ -6758,6 +6788,16 @@ KDV	消費税
 Afiyet olsun!	ごゆっくりどうぞ！
 Ana menüde hareketli 3D sahne	メインメニューで動く3Dシーン
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	オフのとき、またはグラフィック品質が「低」のときは、メインメニューに静止画が表示されます。
+Görünüm	外観
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	カートゥーン: メニューの背景がフラットな色とくっきりした影で描かれ、文字は手書き風になります。試験的な機能です。 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	ブラシ効果は、背景に手描きのように揺れる輪郭と細かい粒子感を加えます。
+Çizim tarzı	描画スタイル
+Çizgi film (deneme)	カートゥーン（試験的）
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	このバージョンにはカートゥーン用の画像がありません。クラシック表示になります。
+Fırça efekti	ブラシ効果
+Fırça şiddeti	ブラシの強さ
+Hafif	弱
+Güçlü	強
 Hedef	目標
 Vergi No	登録番号
 Fatura No	請求書番号
@@ -6768,9 +6808,14 @@ Teşekkür ederiz!	ありがとうございました！
 Pedalı çevir	ペダルを回す
 Zili çal	ベルを鳴らす
 Montu salla	ジャケットを揺らす
+Tekeri çevir	車輪を回す
+Tabelayı salla	看板を揺らす
+Çantayı salla	バッグを揺らす
+Kepengi yokla	シャッターを鳴らす
 Lambayı aç / kapat	ランプをオン / オフ
 Dizüstünü aç / kapat	ノートPCを起動 / スリープ
 Saati kur	時計を巻く
+Çantayı aç / kapat	バッグを開ける / 閉じる
 Tahmini varış	到着予定
 Müşteri	お客様
 {0} dk	{0}分
@@ -6821,3 +6866,42 @@ SİMGE RENGİ	アイコンカラー
 ÖZEL RENK · SİMGE RENGİ	カスタムカラー · アイコンカラー
 SİMGE	アイコン
 DESEN	模様
+Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。
+Henüz kapanmış gün yok	まだ締めた日がありません
+Son {0} gün · günlük net kâr	直近{0}日 · 1日あたりの純利益
+Işığı yak	明かりをつける
+Işığı kapat	明かりを消す
+Faturayı cuma öde!	金曜に請求書を払う！
+Burger Queen ile görüş	Burger Queenと打ち合わせ
+Yağmurda bonus ver	雨の日はボーナス
+Yeni bisiklet: 2 adet	新しい自転車：2台
+Kurye hizmetleri	配達サービス
+Şube müdürü	店長
+Bisiklet tamiri	自転車修理
+Yapılacaklar	やること
+Kurye maaşları 15'inde	配達員の給料は15日
+Kira: ayın 1'i	家賃：毎月1日
+Kask siparişi ver	ヘルメットを注文
+Vergi beyanı	確定申告
+Banka	銀行
+Faturalar {0}	請求書 {0}
+Kurye sözleşmeleri	配達員契約書
+Yakıt	燃料
+Pompa {0}	給油機 {0}
+Kurşunsuz 95	レギュラー95
+Teşekkürler!	ありがとうございました
+Teslimat fişi	配達伝票
+Sipariş no	注文番号
+Kira makbuzu	家賃領収書
+Garaj kirası	ガレージ賃料
+Yeni rozet açılabilir	新しいバッジを解放できます
+Fatura ödendi	請求書を支払いました
+Tecrübe puanı kazandın	経験ポイントを獲得しました
+{0} harcanabilir puanın var	使えるポイント：{0}
+şimdi	今
+Geçerlilik	有効期限
+BAŞARI BELGESİ	表彰状
+{0} şirketine verilmiştir	{0} 殿
+ödeme	支払い
+fatura	請求
+tatil	祝日

@@ -1,6 +1,6 @@
 {
-  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar.",
-  "surum": 4,
+  "aciklama": "Ana menu garaj sahnesinin yerlesimi. Tools/Blender/ana_menu_garaj.py YAZAR (elle degistirme), UiAnaMenuGaraj.cs okur. Koordinatlar garaj.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). katmanlar: sirket rengine boyanan saydam PNG'ler (garaj_katman_<kod>.png; renk 0 = ana, 1 = ikincil). floresan: garaj_floresan.png'nin (floresan sonukken) yeri; floresanTup: tupun yeri (parilti). kapi: kepenk araligi. huzme: gunes huzmesinin alani; ax, ay -> bx, by huzmenin ekseni, genislik yari eni (resim genisliginin orani). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). armalar: basili armalar (canta on / yan, mont gogsu); arayuz son oyunun sirket simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina, r, g, b armanin isigi (simge rengi ana renk x bu isik). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi; arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar). takvim: duvar takviminin sayfasi (render'da BOS; arayuz gercek tarihi cizer: UiAnaMenuTakvim.cs): resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; gorsel / baslik / izgara: sayfanin icindeki bolgeler (sayfaya gore 0-1, y ustten: ayin resmi, ay ve yil satiri, gun adlari + gun izgarasi); r, g, b kagidin isigi. tabela: kurulum ekranindaki sirket tabelasinin (sag yan duvarda) resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b levhanin isigi. Arayuz son oyunun logosunu ve adini bu dortgene perspektifle yazar. saat: duvar saatinin kadrani (ibresiz cizilir; arayuz ibreleri gercek saate gore cizer): cx, cy merkez, ux, uy merkezden saat 3 kenarina, vx, vy saat 6 kenarina, r, g, b kadranin isigi. isik: gunun saati / yagmur yamalarinin (garaj_isik_<kod>.png) yeri; isikVaryantlar: yazilan kodlar (sabah, ogle, ikindi, aksam, gece, yagmur, yagmur_gece, kar, kar_gece). garaj.png yalniz ic lambalarla (taban); arayuz o anki varyantin yamasini ustune koyar. ekranlar: arayuzun canli / cevirili yazdigi duz bolgeler (UiAnaMenuEsya.cs): kod lcd (guc istasyonunun ekrani: sarj yuzdesi), sayac (sigorta panosundaki sayacin ekrani: kWh), tahta_sol / tahta_sag (beyaz tahtadaki iki baslik; render'da BOS); resim koseleri a sol ust, b sag ust, c sag alt, d sol alt; oran eni / boyu; r, g, b yuzeyin isigi (isikli ekranlarda 1). ekranlar > cam (kepenk araligindaki cam yuzeyi: yagmur damlalari / kar taneleri) ve telefon (masadaki telefonun ekrani: siparis bildirimi) UiAnaMenuDetay.cs'in cizdigi yerler; render'da karsiliklari yok. isiklar: kucuk isiklarin odadaki yeri (x, y, z metre; arayuz kamerayla resme dusurur) ve pariltinin eni / boyu (metre): aku (e-bisiklet akusunun yanip sonen gosterge isigi), sarj (sarj aleti), istasyon (guc istasyonunun dugmesi), lcd (ekranin isimasi), priz (coklu prizin isikli anahtari), sayac (sayacin darbe isigi). canli: ana menunun tiklanabilir esyalari (UiAnaMenuEtkilesim.cs): nesneler > kod (teker, canta, mont, tabela, zil), x0..y1 Canli/<kod>*.png katmanlarinin yeri, px, py donme noktasi, ux, uy / vx, vy hareket duzleminde 1 m'nin resimdeki karsiligi, sicak tiklanan dikdortgen, dosya / golge / ana / ikincil / on hangi katmanlar var, varyantlar hangi isik varyantlarinin katmanlari var (ana_menu_garaj.py > canli nesneler). canliKare: tiklaninca Blender'da oynatilmis kareleri gosterilen esyalar (UiAnaMenuEtkilesim.cs > Amk): kod pedal (tur cark: kare + 1 durus tam tur, durdugu durusta kalir), zil (dizi), canta (anahtar: kapak acilir / kapanir); x0..y1 sicak nokta, kx0..ky1 Canli/k_<kod>_<i>.png karelerinin yeri, ana / ikincil boyanan katmanlar, varyantlar isik varyantlarinin kareleri (ana_menu_garaj.py > garaj kareleri).",
+  "surum": 7,
   "genislik": 1920,
   "yukseklik": 1080,
   "hizaX": 0.5,
@@ -9,16 +9,16 @@
     {
       "kod": "ana",
       "renk": 0,
-      "x0": 0.62344,
-      "y0": 0.1537,
+      "x0": 0.20417,
+      "y0": 0.11019,
       "x1": 0.91146,
       "y1": 0.76481
     },
     {
       "kod": "ikincil",
       "renk": 1,
-      "x0": 0.61302,
-      "y0": 0.16667,
+      "x0": 0.20417,
+      "y0": 0.11019,
       "x1": 0.90417,
       "y1": 0.72593
     }
@@ -61,9 +61,9 @@
       "uy": 0.00536,
       "vx": 0.0001,
       "vy": 0.02147,
-      "r": 0.3098,
-      "g": 0.2588,
-      "b": 0.2039
+      "r": 0.5,
+      "g": 0.4608,
+      "b": 0.4098
     },
     {
       "kod": "yan",
@@ -73,21 +73,63 @@
       "uy": 0.00056,
       "vx": -1e-05,
       "vy": 0.01951,
-      "r": 0.298,
-      "g": 0.2667,
-      "b": 0.2275
-    },
+      "r": 0.2706,
+      "g": 0.2431,
+      "b": 0.2039
+    }
+  ],
+  "yazilar": [
     {
       "kod": "mont",
-      "cx": 0.68621,
-      "cy": 0.32525,
-      "ux": 0.00324,
-      "uy": 0.0002,
-      "vx": -0.00019,
-      "vy": 0.00774,
-      "r": 0.7176,
-      "g": 0.651,
-      "b": 0.5608
+      "cx": 0.6832,
+      "cy": 0.31904,
+      "ux": 0.00524,
+      "uy": 0.00029,
+      "vx": -0.00041,
+      "vy": 0.0041,
+      "r": 0.8863,
+      "g": 0.8588,
+      "b": 0.8275,
+      "oran": 3.0725
+    },
+    {
+      "kod": "mont_alt",
+      "cx": 0.68289,
+      "cy": 0.32623,
+      "ux": 0.00337,
+      "uy": 0.00023,
+      "vx": 9e-05,
+      "vy": 0.00184,
+      "r": 0.8745,
+      "g": 0.851,
+      "b": 0.8196,
+      "oran": 4.346
+    },
+    {
+      "kod": "canta",
+      "cx": 0.71323,
+      "cy": 0.71577,
+      "ux": 0.00234,
+      "uy": 0.00986,
+      "vx": 0.00032,
+      "vy": 0.01032,
+      "r": 0.4157,
+      "g": 0.3804,
+      "b": 0.3333,
+      "oran": 3.3286
+    },
+    {
+      "kod": "canta_yan",
+      "cx": 0.74972,
+      "cy": 0.73524,
+      "ux": 0.01749,
+      "uy": 0.00117,
+      "vx": -8e-05,
+      "vy": 0.00997,
+      "r": 0.2157,
+      "g": 0.1922,
+      "b": 0.1647,
+      "oran": 2.9325
     }
   ],
   "tabela": {
@@ -100,10 +142,195 @@
     "dx": 0.73298,
     "dy": 0.29134,
     "oran": 3.7778,
-    "r": 0.96,
-    "g": 0.9064,
-    "b": 0.8366
+    "r": 0.955,
+    "g": 0.9148,
+    "b": 0.8695
   },
+  "saat": {
+    "cx": 0.9098,
+    "cy": 0.10091,
+    "ux": 0.01841,
+    "uy": -0.00533,
+    "vx": 0.0,
+    "vy": 0.03759,
+    "r": 0.3678,
+    "g": 0.3557,
+    "b": 0.3376
+  },
+  "takvim": {
+    "ax": 0.28111,
+    "ay": 0.21642,
+    "bx": 0.32864,
+    "by": 0.21851,
+    "cx": 0.32864,
+    "cy": 0.33341,
+    "dx": 0.28111,
+    "dy": 0.33386,
+    "oran": 0.7143,
+    "gorsel": {
+      "x0": 0.03,
+      "y0": 0.02143,
+      "x1": 0.97,
+      "y1": 0.37857
+    },
+    "baslik": {
+      "x0": 0.03,
+      "y0": 0.38929,
+      "x1": 0.97,
+      "y1": 0.47857
+    },
+    "izgara": {
+      "x0": 0.042,
+      "y0": 0.48929,
+      "x1": 0.958,
+      "y1": 0.97143
+    },
+    "r": 0.2989,
+    "g": 0.266,
+    "b": 0.2302
+  },
+  "ekranlar": [
+    {
+      "kod": "lcd",
+      "ax": 0.18532,
+      "ay": 0.67196,
+      "bx": 0.20244,
+      "by": 0.67134,
+      "cx": 0.20244,
+      "cy": 0.68417,
+      "dx": 0.18532,
+      "dy": 0.68482,
+      "oran": 2.3043,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
+    },
+    {
+      "kod": "sayac",
+      "ax": 0.20594,
+      "ay": 0.15477,
+      "bx": 0.22676,
+      "by": 0.15622,
+      "cx": 0.22676,
+      "cy": 0.16911,
+      "dx": 0.20594,
+      "dy": 0.16778,
+      "oran": 2.6949,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
+    },
+    {
+      "kod": "tahta_sol",
+      "ax": 0.18541,
+      "ay": 0.21351,
+      "bx": 0.22443,
+      "by": 0.2152,
+      "cx": 0.22443,
+      "cy": 0.2294,
+      "dx": 0.18541,
+      "dy": 0.22796,
+      "oran": 4.5455,
+      "r": 0.2988,
+      "g": 0.2727,
+      "b": 0.2438
+    },
+    {
+      "kod": "tahta_sag",
+      "ax": 0.23334,
+      "ay": 0.21559,
+      "bx": 0.27075,
+      "by": 0.21721,
+      "cx": 0.27075,
+      "cy": 0.23112,
+      "dx": 0.23334,
+      "dy": 0.22973,
+      "oran": 4.5455,
+      "r": 0.2739,
+      "g": 0.2521,
+      "b": 0.2186
+    },
+    {
+      "kod": "cam",
+      "ax": 0.39408,
+      "ay": 0.43459,
+      "bx": 0.57573,
+      "by": 0.42399,
+      "cx": 0.57573,
+      "cy": 0.58316,
+      "dx": 0.39408,
+      "dy": 0.60893,
+      "oran": 2.0772,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
+    },
+    {
+      "kod": "telefon",
+      "ax": 0.77348,
+      "ay": 0.50046,
+      "bx": 0.78114,
+      "by": 0.50242,
+      "cx": 0.76645,
+      "cy": 0.50494,
+      "dx": 0.75884,
+      "dy": 0.50293,
+      "oran": 0.4582,
+      "r": 1.0,
+      "g": 1.0,
+      "b": 1.0
+    }
+  ],
+  "isiklar": [
+    {
+      "kod": "aku",
+      "x": -0.6509,
+      "y": -1.6499,
+      "z": 0.055,
+      "en": 0.045,
+      "boy": 0.035
+    },
+    {
+      "kod": "sarj",
+      "x": -0.566,
+      "y": -1.2822,
+      "z": 0.0445,
+      "en": 0.09,
+      "boy": 0.07
+    },
+    {
+      "kod": "istasyon",
+      "x": -1.3154,
+      "y": -1.5742,
+      "z": 0.192,
+      "en": 0.06,
+      "boy": 0.06
+    },
+    {
+      "kod": "lcd",
+      "x": -1.3992,
+      "y": -1.5472,
+      "z": 0.192,
+      "en": 0.24,
+      "boy": 0.14
+    },
+    {
+      "kod": "priz",
+      "x": -0.6927,
+      "y": -0.8052,
+      "z": 0.05,
+      "en": 0.09,
+      "boy": 0.07
+    },
+    {
+      "kod": "sayac",
+      "x": -1.27,
+      "y": -0.1325,
+      "z": 2.125,
+      "en": 0.07,
+      "boy": 0.07
+    }
+  ],
   "isik": {
     "x0": 0.02344,
     "y0": 0.27222,
@@ -121,45 +348,257 @@
     "kar",
     "kar_gece"
   ],
-  "yazilar": [
-    {
-      "kod": "canta",
-      "cx": 0.71323,
-      "cy": 0.71577,
-      "ux": 0.00234,
-      "uy": 0.00986,
-      "vx": 0.00032,
-      "vy": 0.01032,
-      "r": 0.302,
-      "g": 0.2588,
-      "b": 0.2,
-      "oran": 3.3286
-    },
-    {
-      "kod": "canta_yan",
-      "cx": 0.74972,
-      "cy": 0.73524,
-      "ux": 0.01749,
-      "uy": 0.00117,
-      "vx": -8e-05,
-      "vy": 0.00998,
-      "r": 0.2353,
-      "g": 0.2078,
-      "b": 0.1765,
-      "oran": 2.9325
-    },
-    {
-      "kod": "mont",
-      "cx": 0.68384,
-      "cy": 0.33954,
-      "ux": 0.00557,
-      "uy": 0.00058,
-      "vx": -4e-05,
-      "vy": 0.00513,
-      "r": 0.6157,
-      "g": 0.5569,
-      "b": 0.4706,
-      "oran": 2.7046
-    }
-  ]
+  "kamera": {
+    "x": -1.5,
+    "y": -7.0,
+    "z": 1.5,
+    "yaw": 22.0,
+    "tw": 1.25,
+    "ust": 0.22
+  },
+  "canli": {
+    "surum": 1,
+    "nesneler": [
+      {
+        "kod": "mont",
+        "tur": "sallanan",
+        "x0": 0.62813,
+        "y0": 0.23519,
+        "x1": 0.73906,
+        "y1": 0.44074,
+        "px": 0.6842,
+        "py": 0.24415,
+        "ux": 0.06615,
+        "uy": -0.00896,
+        "vx": 0.0,
+        "vy": -0.19867,
+        "sicak": {
+          "x0": 0.6502,
+          "y0": 0.2394,
+          "x1": 0.71716,
+          "y1": 0.42022
+        },
+        "dosya": true,
+        "golge": false,
+        "ana": true,
+        "ikincil": true,
+        "on": true,
+        "varyantlar": [
+          "sabah",
+          "ogle",
+          "ikindi",
+          "aksam",
+          "gece",
+          "yagmur",
+          "yagmur_gece",
+          "kar",
+          "kar_gece"
+        ]
+      },
+      {
+        "kod": "tabela",
+        "tur": "sallanan",
+        "x0": 0.71667,
+        "y0": 0.14352,
+        "x1": 0.925,
+        "y1": 0.32315,
+        "px": 0.80839,
+        "py": 0.17832,
+        "ux": 0.10156,
+        "uy": -0.02164,
+        "vx": 0.0,
+        "vy": -0.24468,
+        "sicak": {
+          "x0": 0.73038,
+          "y0": 0.15345,
+          "x1": 0.91142,
+          "y1": 0.29507
+        },
+        "dosya": true,
+        "golge": false,
+        "ana": true,
+        "ikincil": true,
+        "on": false,
+        "varyantlar": []
+      },
+      {
+        "kod": "zil",
+        "tur": "zil",
+        "x0": 0.0,
+        "y0": 0.0,
+        "x1": 0.0,
+        "y1": 0.0,
+        "px": 0.0,
+        "py": 0.0,
+        "ux": 0.0,
+        "uy": 0.0,
+        "vx": 0.0,
+        "vy": 0.0,
+        "sicak": {
+          "x0": 0.66104,
+          "y0": 0.41277,
+          "x1": 0.67667,
+          "y1": 0.44055
+        },
+        "dosya": false,
+        "golge": false,
+        "ana": false,
+        "ikincil": false,
+        "on": false,
+        "varyantlar": []
+      }
+    ],
+    "duzeltSurum": 1
+  },
+  "canliKare": {
+    "surum": 1,
+    "kareler": [
+      {
+        "kod": "pedal",
+        "tur": "cark",
+        "kare": 23,
+        "fps": 26.0,
+        "tekrar": 1,
+        "ses": "pedal",
+        "x0": 0.63173,
+        "y0": 0.51566,
+        "x1": 0.67172,
+        "y1": 0.57984,
+        "kx0": 0.61615,
+        "ky0": 0.49259,
+        "kx1": 0.68906,
+        "ky1": 0.60556,
+        "ana": false,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "zil",
+        "tur": "dizi",
+        "kare": 3,
+        "fps": 28.0,
+        "tekrar": 2,
+        "ses": "zil",
+        "x0": 0.66104,
+        "y0": 0.41277,
+        "x1": 0.67667,
+        "y1": 0.44055,
+        "kx0": 0.65885,
+        "ky0": 0.40926,
+        "kx1": 0.67917,
+        "ky1": 0.44352,
+        "ana": false,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "lamba",
+        "tur": "anahtar",
+        "kare": 1,
+        "fps": 1.0,
+        "tekrar": 1,
+        "ses": "tik",
+        "x0": 0.71958,
+        "y0": 0.36807,
+        "x1": 0.75739,
+        "y1": 0.48655,
+        "kx0": 0.65312,
+        "ky0": 0.29259,
+        "kx1": 0.8375,
+        "ky1": 0.53889,
+        "ana": false,
+        "ikincil": true,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ],
+        "isikGuc": 1.7
+      },
+      {
+        "kod": "canta",
+        "tur": "anahtar",
+        "kare": 5,
+        "fps": 26.0,
+        "tekrar": 1,
+        "ses": "fermuar",
+        "x0": 0.7072,
+        "y0": 0.57899,
+        "x1": 0.7879,
+        "y1": 0.78379,
+        "kx0": 0.69635,
+        "ky0": 0.48889,
+        "kx1": 0.81771,
+        "ky1": 0.66296,
+        "ana": true,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      },
+      {
+        "kod": "dizustu",
+        "tur": "anahtar",
+        "kare": 7,
+        "fps": 40.0,
+        "tekrar": 1,
+        "ses": "kapak",
+        "x0": 0.74067,
+        "y0": 0.43228,
+        "x1": 0.80507,
+        "y1": 0.50437,
+        "kx0": 0.73542,
+        "ky0": 0.4213,
+        "kx1": 0.81042,
+        "ky1": 0.51389,
+        "ana": false,
+        "ikincil": false,
+        "varyantlar": [
+          "aksam",
+          "gece",
+          "ikindi",
+          "kar",
+          "kar_gece",
+          "ogle",
+          "sabah",
+          "yagmur",
+          "yagmur_gece"
+        ]
+      }
+    ]
+  }
 }

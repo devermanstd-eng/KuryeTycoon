@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Som
 Ekran	Tela
 Ekran modu	Modo de tela
+Klavye	Teclado
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Clique na tecla de uma ação e depois pressione a nova tecla. Se a tecla já estiver em uso por outra ação, as duas trocam de lugar. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Enter, Tab, F9 e F10 não podem ser atribuídas. As teclas ficam salvas neste computador e valem para todos os saves.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Pressione a nova tecla para "{0}"… (Esc: cancelar)
+{0} tuşu atanamaz.	A tecla {0} não pode ser atribuída.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Essa tecla era de "{2}", que agora é {3}.
+Bütün tuşlar varsayılana döndü.	Todas as teclas voltaram ao padrão.
+Değiştirmek için tuşa tıkla.	Clique em uma tecla para alterá-la.
+Varsayılan tuşlara dön	Restaurar teclas padrão
+Sabit tuşlar ve fare	Teclas fixas e mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / voltar · F10: modo foto (oculta a interface) · F9: relatório de depuração · Tab: trocar a vista dentro de um prédio
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: arrastar com o esquerdo = mover o mapa · arrastar com o direito = girar · roda = aproximar / afastar · clique = selecionar
+Duraklat / devam et	Pausar / continuar
+Kamerayı sola kaydır	Mover câmera para a esquerda
+Kamerayı sağa kaydır	Mover câmera para a direita
+Kamerayı yukarı kaydır	Mover câmera para cima
+Kamerayı aşağı kaydır	Mover câmera para baixo
+Yakınlaş	Aproximar
+Uzaklaş	Afastar
+Haritayı sola döndür	Girar mapa para a esquerda
+Haritayı sağa döndür	Girar mapa para a direita
+Kuzeye çevir	Voltar para o norte
+Düz harita görünümü	Vista de mapa plana
+Bütün haritayı göster	Mostrar o mapa inteiro
+Harita katmanını değiştir	Trocar camada do mapa
+Oyun hızı {0}×	Velocidade do jogo {0}×
+Zaman	Tempo
+Kamera	Câmera
+Boşluk	Espaço
 Çözünürlük (şu an {0} × {1})	Resolução (atual: {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	No Unity Editor, o modo de tela e a resolução não mudam; eles valem na versão compilada do jogo.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Estilo da interface (v2 Alegre: painéis claros, ícones 3D · Clássico: escuro)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	Bolo frágil
 Ünlü müşteri	Cliente famoso
 Altın sipariş	Pedido de ouro
 Yeni sipariş türü: {0}	Novo tipo de pedido: {0}
+Yeni sipariş	Novo pedido
 Ek ücret	Taxa extra
 Güzel	Ótimo
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	O cliente está com pressa: prazo prometido 30% menor e, em troca, taxa de entrega 70% maior. Se atrasar, você reembolsa a taxa extra.
@@ -6758,6 +6788,16 @@ KDV	Imposto
 Afiyet olsun!	Bom apetite!
 Ana menüde hareketli 3D sahne	Cena 3D animada no menu principal
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Quando desativada ou com qualidade gráfica Baixa, o menu principal mostra uma imagem estática.
+Görünüm	Aparência
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Desenho animado: as cenas dos menus são desenhadas com cores chapadas e sombras duras, e os textos ficam manuscritos. Experimental. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	O efeito pincel dá às cenas bordas trêmulas, como se pintadas à mão, e um grão fino.
+Çizim tarzı	Estilo de desenho
+Çizgi film (deneme)	Desenho animado (experimental)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	As imagens em desenho animado não estão disponíveis nesta versão: o visual clássico é exibido.
+Fırça efekti	Efeito pincel
+Fırça şiddeti	Intensidade do pincel
+Hafif	Leve
+Güçlü	Forte
 Hedef	Meta
 Vergi No	CNPJ
 Fatura No	N.º da fatura
@@ -6768,9 +6808,14 @@ Teşekkür ederiz!	Obrigado!
 Pedalı çevir	Girar os pedais
 Zili çal	Tocar a campainha
 Montu salla	Balançar a jaqueta
+Tekeri çevir	Girar a roda
+Tabelayı salla	Balançar a placa
+Çantayı salla	Balançar a bolsa
+Kepengi yokla	Sacudir a porta de enrolar
 Lambayı aç / kapat	Ligar / desligar a luminária
 Dizüstünü aç / kapat	Ativar / suspender o notebook
 Saati kur	Dar corda no relógio
+Çantayı aç / kapat	Abrir / fechar a bolsa
 Tahmini varış	Chegada prevista
 Müşteri	Cliente
 {0} dk	{0} min
@@ -6821,3 +6866,42 @@ SİMGE RENGİ	COR DO ÍCONE
 ÖZEL RENK · SİMGE RENGİ	COR PERSONALIZADA · COR DO ÍCONE
 SİMGE	ÍCONE
 DESEN	PADRÃO
+Yeni şirket bu yuvaya kaydedilir.	A nova empresa é guardada neste espaço.
+Henüz kapanmış gün yok	Nenhum dia fechado ainda
+Son {0} gün · günlük net kâr	Últimos {0} dias · lucro líquido diário
+Işığı yak	Acender a luz
+Işığı kapat	Apagar a luz
+Faturayı cuma öde!	Pagar a conta na sexta!
+Burger Queen ile görüş	Reunião com o Burger Queen
+Yağmurda bonus ver	Dar bônus na chuva
+Yeni bisiklet: 2 adet	Bicicletas novas: 2
+Kurye hizmetleri	Serviços de entrega
+Şube müdürü	Gerente da filial
+Bisiklet tamiri	Conserto de bicicletas
+Yapılacaklar	A fazer
+Kurye maaşları 15'inde	Salários dos entregadores dia 15
+Kira: ayın 1'i	Aluguel: dia 1º do mês
+Kask siparişi ver	Pedir capacetes
+Vergi beyanı	Declaração de imposto
+Banka	Banco
+Faturalar {0}	Faturas {0}
+Kurye sözleşmeleri	Contratos dos entregadores
+Yakıt	Combustível
+Pompa {0}	Bomba {0}
+Kurşunsuz 95	Gasolina comum
+Teşekkürler!	Obrigado!
+Teslimat fişi	Comprovante de entrega
+Sipariş no	Nº do pedido
+Kira makbuzu	Recibo de aluguel
+Garaj kirası	Aluguel da garagem
+Yeni rozet açılabilir	Novo emblema disponível
+Fatura ödendi	Fatura paga
+Tecrübe puanı kazandın	Você ganhou pontos de experiência
+{0} harcanabilir puanın var	Você tem {0} pontos para gastar
+şimdi	agora
+Geçerlilik	Válido até
+BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
+{0} şirketine verilmiştir	Concedido a {0}
+ödeme	pagamento
+fatura	fatura
+tatil	feriado

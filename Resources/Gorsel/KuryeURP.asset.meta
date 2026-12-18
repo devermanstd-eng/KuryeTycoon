@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: eb8c3ff5e7d61dc45944149fe83f991d
+labels:
+- KuryeDerleme
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000

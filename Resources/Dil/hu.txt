@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Hang
 Ekran	Kijelző
 Ekran modu	Megjelenítési mód
+Klavye	Billentyűzet
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Kattints egy művelet billentyűjére, majd nyomd meg az új billentyűt. Ha a billentyű már egy másik művelethez tartozik, a kettő helyet cserél. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Az Esc, Enter, Tab, F9 és F10 nem rendelhető hozzá. A billentyűk ezen a számítógépen maradnak meg, és minden mentésre érvényesek.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Nyomd meg az új billentyűt ehhez: „{0}”… (Esc: mégse)
+{0} tuşu atanamaz.	A(z) {0} billentyű nem rendelhető hozzá.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Ez a billentyű a(z) „{2}” műveleté volt: az mostantól {3}.
+Bütün tuşlar varsayılana döndü.	Minden billentyű visszaállt az alapértelmezettre.
+Değiştirmek için tuşa tıkla.	Kattints egy billentyűre a módosításhoz.
+Varsayılan tuşlara dön	Alapértelmezett billentyűk visszaállítása
+Sabit tuşlar ve fare	Rögzített billentyűk és egér
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menü / vissza · F10: fotó mód (elrejti a kezelőfelületet) · F9: hibakeresési jelentés · Tab: nézetváltás az épületen belül
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Egér: húzás bal gombbal = térkép mozgatása · húzás jobb gombbal = forgatás · görgő = közelítés / távolítás · kattintás = kijelölés
+Duraklat / devam et	Szünet / folytatás
+Kamerayı sola kaydır	Kamera balra
+Kamerayı sağa kaydır	Kamera jobbra
+Kamerayı yukarı kaydır	Kamera fel
+Kamerayı aşağı kaydır	Kamera le
+Yakınlaş	Közelítés
+Uzaklaş	Távolítás
+Haritayı sola döndür	Térkép forgatása balra
+Haritayı sağa döndür	Térkép forgatása jobbra
+Kuzeye çevir	Észak felé fordítás
+Düz harita görünümü	Sík térképnézet
+Bütün haritayı göster	Teljes térkép mutatása
+Harita katmanını değiştir	Térképréteg váltása
+Oyun hızı {0}×	Játéksebesség {0}×
+Zaman	Idő
+Kamera	Kamera
+Boşluk	Szóköz
 Çözünürlük (şu an {0} × {1})	Felbontás (jelenleg {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	A Unity Editorban a megjelenítési mód és a felbontás nem változik; a lefordított játékban érvényesülnek.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Felület stílusa (v2 Vidám: világos panelek, 3D ikonok · Klasszikus: sötét)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	Törékeny torta
 Ünlü müşteri	Híres vásárló
 Altın sipariş	Arany rendelés
 Yeni sipariş türü: {0}	Új rendeléstípus: {0}
+Yeni sipariş	Új rendelés
 Ek ücret	Felár
 Güzel	Szép
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	A vásárló siet: az ígért idő 30%-kal rövidebb, cserébe a szállítási díj 70%-kal magasabb. Ha késel, visszatéríted a felárat.
@@ -6758,6 +6788,16 @@ KDV	ÁFA
 Afiyet olsun!	Jó étvágyat!
 Ana menüde hareketli 3D sahne	Animált 3D jelenet a főmenüben
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Kikapcsolva vagy Alacsony grafikai minőségnél a főmenü állóképet mutat.
+Görünüm	Megjelenés
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Rajzfilm: a menük jelenetei sík színekkel és éles árnyékokkal jelennek meg, a szövegek kézírásosak lesznek. Kísérleti. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Az ecsethatás remegő, kézzel festett hatású éleket és finom szemcsézettséget ad a jeleneteknek.
+Çizim tarzı	Rajzstílus
+Çizgi film (deneme)	Rajzfilm (kísérleti)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	A rajzfilmes képek ebben a verzióban nem érhetők el: a klasszikus megjelenés látható.
+Fırça efekti	Ecsethatás
+Fırça şiddeti	Ecsethatás erőssége
+Hafif	Enyhe
+Güçlü	Erős
 Hedef	Cél
 Vergi No	Adószám
 Fatura No	Számlaszám
@@ -6768,9 +6808,14 @@ Teşekkür ederiz!	Köszönjük!
 Pedalı çevir	Tekerd a pedált
 Zili çal	Csengess
 Montu salla	Lengesd meg a dzsekit
+Tekeri çevir	Pörgesd meg a kereket
+Tabelayı salla	Lendítsd meg a táblát
+Çantayı salla	Billentsd meg a táskát
+Kepengi yokla	Zörgesd meg a redőnyt
 Lambayı aç / kapat	Lámpa be / ki
 Dizüstünü aç / kapat	Laptop ébresztése / altatása
 Saati kur	Húzd fel az órát
+Çantayı aç / kapat	Táska nyitása / zárása
 Tahmini varış	Várható érkezés
 Müşteri	Ügyfél
 {0} dk	{0} perc
@@ -6821,3 +6866,42 @@ SİMGE RENGİ	IKON SZÍNE
 ÖZEL RENK · SİMGE RENGİ	EGYÉNI SZÍN · IKON SZÍNE
 SİMGE	IKON
 DESEN	MINTA
+Yeni şirket bu yuvaya kaydedilir.	Az új cég erre a helyre mentődik.
+Henüz kapanmış gün yok	Még nincs lezárt nap
+Son {0} gün · günlük net kâr	Utolsó {0} nap · napi nettó nyereség
+Işığı yak	Villany felkapcsolása
+Işığı kapat	Villany lekapcsolása
+Faturayı cuma öde!	Számlát pénteken befizetni!
+Burger Queen ile görüş	Találkozó a Burger Queennel
+Yağmurda bonus ver	Esőben bónuszt adni
+Yeni bisiklet: 2 adet	Új biciklik: 2 db
+Kurye hizmetleri	Futárszolgálat
+Şube müdürü	Üzletvezető
+Bisiklet tamiri	Kerékpárszerviz
+Yapılacaklar	Teendők
+Kurye maaşları 15'inde	Futárbérek 15-én
+Kira: ayın 1'i	Lakbér: elsején
+Kask siparişi ver	Sisakot rendelni
+Vergi beyanı	Adóbevallás
+Banka	Bank
+Faturalar {0}	Számlák {0}
+Kurye sözleşmeleri	Futárszerződések
+Yakıt	Üzemanyag
+Pompa {0}	{0}. kútoszlop
+Kurşunsuz 95	95-ös benzin
+Teşekkürler!	Köszönjük!
+Teslimat fişi	Szállítási bizonylat
+Sipariş no	Rendelésszám
+Kira makbuzu	Bérleti nyugta
+Garaj kirası	Garázsbérlet
+Yeni rozet açılabilir	Új jelvény oldható fel
+Fatura ödendi	Számla kifizetve
+Tecrübe puanı kazandın	Tapasztalati pontot szereztél
+{0} harcanabilir puanın var	{0} elkölthető pontod van
+şimdi	most
+Geçerlilik	Érvényes
+BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
+{0} şirketine verilmiştir	Adományozva: {0}
+ödeme	befizetés
+fatura	számla
+tatil	ünnep

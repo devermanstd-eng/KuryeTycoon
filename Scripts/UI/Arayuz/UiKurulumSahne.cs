@@ -50,11 +50,16 @@ namespace KuryeTycoon
         public KsArma[] armalar;
         /// <summary>Şirket adının basıldığı yerler (çanta, mont); eski yerlesim.json'da yok (boş: ad yazılmaz).</summary>
         public KsYazi[] yazilar;
+        /// <summary>Montun ayrı katmanı (u250; UiKurulumMont.cs > KeMontKatmanKur); eski yerlesim.json'da yok (null ya da boş: eski yol).</summary>
+        public KsMontKatman montKatman;
+        /// <summary>Şirket tabelasının sallanan katmanları (u263; UiKurulumTabela.cs); yoksa tabela sabit.</summary>
+        public KsTabelaKatman tabelaKatman;
 
-        public static KurulumSahneYerlesim Yukle()
+        /// <param name="onek">Görsellerin Resources ön eki: "UI/Kurulum/" (orijinal) ya da "UI/KurulumToon/" (toon render; KurulumSahneGorselleri.Onek).</param>
+        public static KurulumSahneYerlesim Yukle(string onek = "UI/Kurulum/")
         {
             KurulumSahneYerlesim y = null;
-            var ta = Resources.Load<TextAsset>("UI/Kurulum/yerlesim");
+            var ta = Resources.Load<TextAsset>(onek + "yerlesim");
             if (ta != null)
             {
                 try { y = JsonUtility.FromJson<KurulumSahneYerlesim>(ta.text); }
@@ -77,39 +82,81 @@ namespace KuryeTycoon
     /// "Kurye Şirketini Kur" ekranının 3D sahnesi: Resources/UI/Kurulum/sahne.png (garaj ofisi, 1920×1080), şirket rengine boyanan
     /// katman_*.png ve yerlesim.json. Unity'de Kurye Tycoon > Blender > Kurulum sahnesini üret (Tools/Blender/kurulum_sahne.py).
     /// sahne.png ya da stil (Resources/UI/Arayuz/Kurulum3D.uss) yoksa Sahne null döner ve ekran eski düz görünümle kurulur.
+    /// TOON DENEMESİ: toon açıkken (AnaMenuGaraj.ToonEtkin; tek anahtar, ana menüyle ortak) görseller Resources/UI/KurulumToon/'dan
+    /// (aynı dosya adları; Kurye Tycoon > Blender > Kurulum sahnesini üret (toon deneme)); o klasörde sahne.png yoksa orijinal
+    /// klasöre düşülür. Ekranın toon stili (KurulumToon.uss, el yazısı) render'dan bağımsız: <see cref="Toon"/>. Stil değişince
+    /// (AnaMenuGaraj.Surum) önbellek bırakılır; kurulum ekranı zaten baştan kurulur (UiKurulum.cs > KurulumGuncelle).
     /// </summary>
     public static class KurulumSahneGorselleri
     {
+        const string OrijinalOnek = "UI/Kurulum/";
+        const string ToonOnek = "UI/KurulumToon/";
+
         static bool arandi;
+        static int arananSurum;
+        static string onek = OrijinalOnek;
         static Texture2D sahne;
-        static StyleSheet stil;
+        static StyleSheet stil, toonStil;
         static KurulumSahneYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; stil = null; yerlesim = null; katmanlar.Clear(); }
+        static void OyunBasi() { arandi = false; sahne = null; stil = null; toonStil = null; yerlesim = null; onek = OrijinalOnek; katmanlar.Clear(); }
 
         static void Ara()
         {
-            if (arandi) return;
+            if (arandi && arananSurum == AnaMenuGaraj.Surum) return;
             arandi = true;
-            sahne = Resources.Load<Texture2D>("UI/Kurulum/sahne");
-            stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurulum3D");
+            arananSurum = AnaMenuGaraj.Surum;
+            sahne = null;
+            yerlesim = null;
+            onek = OrijinalOnek;
+            katmanlar.Clear();
+            if (AnaMenuGaraj.ToonEtkin)
+            {
+                // toon açık: toon render'ı üretilmişse bütün dosyalar o klasörden; üretilmemişse sessizce orijinal render
+                sahne = Resources.Load<Texture2D>(ToonOnek + "sahne");
+                if (sahne != null) onek = ToonOnek;
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "sahne");
+            if (stil == null) stil = Resources.Load<StyleSheet>("UI/Arayuz/Kurulum3D");
             if (sahne == null) return;   // sessizce: eski görünüm
             if (stil == null) { Debug.LogWarning("Kurye Tycoon · kurulum sahnesi stili bulunamadı: Resources/UI/Arayuz/Kurulum3D.uss"); sahne = null; return; }   // dil:yok
-            yerlesim = KurulumSahneYerlesim.Yukle();
+            yerlesim = KurulumSahneYerlesim.Yukle(onek);
         }
 
         public static Texture2D Sahne { get { Ara(); return sahne; } }
         public static StyleSheet Stil { get { Ara(); return stil; } }
         public static KurulumSahneYerlesim Yerlesim { get { Ara(); return yerlesim; } }
 
-        /// <summary>Resources/UI/Kurulum/katman_&lt;kod&gt;.png (yoksa null: o katman çizilmez).</summary>
+        /// <summary>Kurulum görsellerinin (sahne, katman_*, e_*, yerlesim) Resources ön eki: toon açık VE toon render'ı varsa
+        /// "UI/KurulumToon/", yoksa "UI/Kurulum/".</summary>
+        public static string Onek { get { Ara(); return onek; } }
+
+        /// <summary>Şu an toon render gösteriliyor (toon açık ve Resources/UI/KurulumToon/sahne var).</summary>
+        public static bool ToonRender { get { Ara(); return onek == ToonOnek; } }
+
+        /// <summary>Kurulum ekranı toon görünümle kurulacak mı: toon açık (AnaMenuGaraj.ToonEtkin) ve KurulumToon.uss var. Render'dan
+        /// bağımsız: toon render'ı henüz üretilmediyse orijinal render'ın üstünde de toon arayüz ve fırça filtresi olur.</summary>
+        public static bool Toon => AnaMenuGaraj.ToonEtkin && ToonStil != null;
+
+        /// <summary>Toon ekran stili (Resources/UI/Arayuz/KurulumToon.uss; köke "toon" sınıfıyla eklenir). Yoksa null.</summary>
+        public static StyleSheet ToonStil
+        {
+            get
+            {
+                if (toonStil == null) toonStil = Resources.Load<StyleSheet>("UI/Arayuz/KurulumToon");
+                return toonStil;
+            }
+        }
+
+        /// <summary>katman_&lt;kod&gt;.png (seçili klasörden; yoksa null: o katman çizilmez).</summary>
         public static Texture2D Katman(string kod)
         {
             if (string.IsNullOrEmpty(kod)) return null;
+            Ara();
             if (katmanlar.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Kurulum/katman_" + kod);
+            t = Resources.Load<Texture2D>(onek + "katman_" + kod);
             katmanlar[kod] = t;
             return t;
         }
@@ -118,12 +165,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Yeni oyun ("Kurye Şirketini Kur") ekranının 3D sahneli görünümü. Blender'da önceden render edilmiş garaj ofisi
     /// (sahne.png) bütün ekranı kaplar ("cover"); form sağda koyu cam + pirinç kenarlı panellerde, sol yarı sahneye kalır.
-    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (mont, çanta, bisiklet, tabela) ayrı saydam katmanlarda (gri tonlu ışık);
+    /// ŞİRKET RENGİ CANLI: boyanabilir parçalar (montun gövdesi ana, omuzları / kolları / yakası ikincil; çanta, tabela; bisiklet sabit turuncu) ayrı saydam katmanlarda (gri tonlu ışık);
     /// katman sahnenin üstüne birebir oturur ve -unity-background-image-tint-color ile ana / ikincil renge boyanır. Tabelaya
     /// şirketin arması (UiArma: zemin + desen + simge / harf) ve adı yazılır (arka duvar kameraya dik: tabela resimde düz bir
-    /// dikdörtgen). Teslimat çantasının ve montun basılı armalarına (ikincil renk) armanın simgesi (ya da harf) yazılır; arma
+    /// dikdörtgen). Teslimat çantasının basılı armalarına (ikincil renk) armanın simgesi (ya da harf) yazılır; arma
     /// eğik durduğu için simge armanın dörtgenine oturtulur. Şirketin adı da çantaya ve monta basılı gibi yazılır (yerlesim.json
-    /// > yazilar; aynı dörtgen yöntemi, ikincil renk × kumaşın ışığı).
+    /// > yazilar; aynı dörtgen yöntemi, ikincil renk × kumaşın ışığı; montta beyaz baskı ve altında küçük sabit satır: mont_alt).
     /// Form parçaları UiKurulum.cs'tekilerle aynı (SirketKutusuKur, OyunKutusuKur, RenkSatiriKur, KurSecimKur...): işlev birebir,
     /// yalnız yerleşim ve görünüm (Resources/UI/Arayuz/Kurulum3D.uss) farklı. Görseller yoksa KsKokKur false döner ve
     /// KurulumKokKur eski görünümü kurar.
@@ -132,8 +179,28 @@ namespace KuryeTycoon
     {
         /// <summary>Kurulum ekranı 3D sahneyle kuruldu (form parçaları renkleri USS'ten alır, satır içi boyamaz).</summary>
         bool ksAktif;
-        VisualElement ksKok, ksTuval, ksTabela, ksTabelaLogo, ksTabelaArma;
-        Label ksTabelaAd;
+        /// <summary>Ekran toon görünümle kuruldu (KurulumSahneGorselleri.Toon: "toon" sınıfı + KurulumToon.uss, el yazısı, tuvalde fırça filtresi).</summary>
+        bool ksToon;
+        VisualElement ksKok, ksTuval, ksTabela, ksTabelaLogo, ksTabelaArma, ksTabelaAdKap;
+        /// <summary>Toon: sıcak noktaların (parıltı çerçevesi, ipucu yazısı) kabı. Tuvalle aynı yerde ve boyda ama onun dışında:
+        /// fırça filtresi yalnız render'a (tuval) uygulanır, ipucu yazıları net kalır. Orijinal görünümde null (sıcak noktalar tuvalde).</summary>
+        VisualElement ksSicakKap;
+        /// <summary>Toon: fırça filtresinin takıldığı ekran boyundaki kırpan kap (ksTuval bunun içinde). Filtre doğrudan ekrandan
+        /// büyük / kaydırılmış tuvale takılınca altta filtresiz bir şerit kalıyordu (ana menüdeki amgFiltreKap düzeltmesi).</summary>
+        VisualElement ksFiltreKap;
+        /// <summary>
+        /// Tabeladaki adın bir harfi (ayrı etiket). dogum: yerine oturmaya başladığı an (toplu yazımda harfler sırayla gecikir);
+        /// olum &gt;= 0: silindi, kalkarak soluyor; oturdu: doğuş canlandırması bitti (stili artık yazılmaz).
+        /// </summary>
+        class KsHarf { public Label el; public string c; public float dogum, olum = -1f; public bool oturdu; }
+        /// <summary>Tabeladaki adın yaşayan harfleri (soldan sağa) ve kalkmakta olanlar.</summary>
+        readonly List<KsHarf> ksHarfler = new List<KsHarf>();
+        readonly List<KsHarf> ksOlenHarfler = new List<KsHarf>();
+        float ksTabelaYaziBoy = 12f;
+        Color ksTabelaYaziRenk = Color.white;
+        /// <summary>Harfin yerine oturma ve kalkma süresi (sn); en çok bu kadar kalkan harf aynı anda çizilir (hızlı silmede birikmesin).</summary>
+        const float KsHarfDogumSn = 0.26f, KsHarfOlumSn = 0.2f;
+        const int KsHarfEnCokOlen = 14;
         readonly List<VisualElement> ksKatmanEl = new List<VisualElement>();
         readonly List<int> ksKatmanRenk = new List<int>();
         Texture2D ksDoku;
@@ -144,6 +211,7 @@ namespace KuryeTycoon
         /// <summary>Sahneye en son yazılan arma (simge, desen, renkler, ad): değişince tabela logosu ve basılı armalar yeniden boyanır.</summary>
         ArmaVeri ksSonArma;
         float ksTabelaG, ksTabelaY;   // tabelanın ekrandaki boyu (panel px)
+        float ksTuvalG, ksTuvalY;     // tuvalin (sahne resminin) ekrandaki boyu (panel px): baskılar kare değişince yeniden oturtulur
 
         /// <summary>Basılı armaya yazılan simge / harf: dış (döndür) > orta (ölçekle) > iç (döndür) > simge (UiArma.KurSimge).</summary>
         class KsArmaEl { public KsArma a; public VisualElement dis, orta, ic, simge; }
@@ -152,8 +220,15 @@ namespace KuryeTycoon
         /// Kumaşa basılı şirket adı: dış (döndür) > orta (ölçekle) > iç (döndür) > yazı. kutuG, kutuY: yerel kutunun boyu (px;
         /// bölgenin metre oranında), gorunur: bölge kameraya okunacak kadar dönük (KsYaziYerles). Ana menü garajı da kullanır.
         /// </summary>
-        class KsYaziEl { public KsYazi a; public VisualElement dis, orta, ic; public Label yazi; public float kutuG, kutuY; public bool gorunur; }
+        class KsYaziEl
+        {
+            public KsYazi a; public VisualElement dis, orta, ic; public Label yazi; public float kutuG, kutuY; public bool gorunur;
+            /// <summary>Etkileşim karesindeki dörtgen (mont sallanırken; UiKurulumEtkilesim.cs > KeYaziKare); null: taban yeri (a).</summary>
+            public KsDortgen kare;
+        }
         readonly List<KsYaziEl> ksYazilar = new List<KsYaziEl>();
+        /// <summary>Montta şirket adının altındaki küçük sabit satır (yerlesim.json > yazilar > "mont_alt"; metni ve rengi ana menüdekiyle ortak).</summary>
+        readonly List<KsYaziEl> ksAltYazilar = new List<KsYaziEl>();
 
         /// <summary>
         /// KurulumKokKur'dan: sahne görselleri varsa yeni oyun ekranını 3D sahneyle kurar (kurulumKok ve bütün "kur*" alanları
@@ -175,12 +250,26 @@ namespace KuryeTycoon
 
             var kok = U.El(root, "kurulum-zemin", "ks-kok");
             kok.styleSheets.Add(stil);
-            kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // açık temadaki mavi-gri zemini ezer (sahnenin altında)
+            // toon denemesi (AnaMenuGaraj.ToonEtkin): düz renkli / el yazılı arayüz (KurulumToon.uss; Kurulum3D.uss'ten sonra eklenir)
+            ksToon = KurulumSahneGorselleri.Toon;
+            if (ksToon) kok.styleSheets.Add(KurulumSahneGorselleri.ToonStil);
+            kok.EnableInClassList("toon", ksToon);
+            kok.style.backgroundColor = ksToon ? new Color(0.071f, 0.063f, 0.173f)
+                                               : new Color(0.047f, 0.035f, 0.027f);   // açık temadaki mavi-gri zemini ezer (sahnenin altında)
             ksKok = kok;
 
             // Sahne ve boyanan katmanlar (yer ve boy KsOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
-            ksTuval = U.Gecirgen(kok, "ks-tuval");
+            ksFiltreKap = null;
+            if (ksToon)
+            {
+                ksFiltreKap = U.Gecirgen(kok, "ks-filtre-kap");
+                ksFiltreKap.style.position = Position.Absolute;
+                ksFiltreKap.style.left = 0; ksFiltreKap.style.top = 0; ksFiltreKap.style.right = 0; ksFiltreKap.style.bottom = 0;
+                ksFiltreKap.style.overflow = Overflow.Hidden;
+            }
+            ksTuval = U.Gecirgen(ksFiltreKap ?? kok, "ks-tuval");
             ksTuval.style.backgroundImage = new StyleBackground(doku);
+            ksSicakKap = ksToon ? U.Gecirgen(kok, "ks-sicak-kap") : null;   // toon: sıcak noktalar filtreli tuvalin dışında (KeKur)
             foreach (var k in ksYer.katmanlar)
             {
                 if (k == null || k.x1 <= k.x0 || k.y1 <= k.y0) continue;
@@ -192,21 +281,35 @@ namespace KuryeTycoon
                 ksKatmanEl.Add(e);
                 ksKatmanRenk.Add(k.renk == 1 ? 1 : 0);
             }
-            ksTabela = U.Gecirgen(ksTuval, "ks-tabela");
+            // toon: okunması gereken yazılar (tabela, çanta / mont yazısı) fırça filtresinin dışında, tuvalle aynı yer ve boydaki
+            // filtresiz kapta (ksSicakKap; sıcak noktalar KeKur'da sonra eklenir: yazıların üstünde kalır). Klasikte tuvalde.
+            var yaziKap = ksSicakKap ?? ksTuval;
+            ksTabela = U.Gecirgen(yaziKap, "ks-tabela");
             KsYuzdeYer(ksTabela, ksYer.tabela.x0, ksYer.tabela.y0, ksYer.tabela.x1, ksYer.tabela.y1);
             // tabela logosu: ince ikincil renk çerçeve (ks-tabela-logo) içinde tam arma (zemin + desen + simge / harf; UiArma)
             ksTabelaLogo = U.Gecirgen(ksTabela, "ks-tabela-logo");
             ksTabelaArma = UiArma.Kur(ksTabelaLogo, "ks-tabela-arma");
             ksTabelaArma.pickingMode = PickingMode.Ignore;
-            ksTabelaAd = U.Kalin(ksTabela, "", "ks-tabela-ad");
-            ksTabelaAd.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; tabelada tek satır
+            // ad harf harf (KsTabelaAdYaz): yazarken her harf yerine oturur, silinen kalkar; arma (logo) canlandırılmaz
+            ksTabelaAdKap = U.Gecirgen(ksTabela, "ks-tabela-ad-kap");
+            KtKur(yaziKap);   // u263: tabela ana menüdeki gibi sallanır (UiKurulumTabela.cs)
+            ksHarfler.Clear();
+            ksOlenHarfler.Clear();
             // şirket adı kumaşa basılı (çanta, mont): armaların altında çizilsin diye önce
             ksYazilar.Clear();
+            ksAltYazilar.Clear();
             foreach (var a in ksYer.yazilar)
             {
-                var k = KsYaziKur(ksTuval, a, "ks-yazi");
-                if (k != null) ksYazilar.Add(k);
+                // u265: montun göğsündeki baskı render tuvalinde (toon'da fırça filtresinin içinde): sallanırken bükülen montla
+                // aynı çizimden geçer. Filtrenin dışındayken montun filtrelenmiş görüntüsüyle aynı karede oturmuyor, yazı
+                // kumaşın üstünde sallanıyordu (Erman). Çanta yazıları okunurluk için filtrenin dışında kalır.
+                bool montYazisi = a != null && a.kod != null && a.kod.StartsWith("mont");   // dil:yok
+                var k = KsYaziKur(montYazisi ? ksTuval : yaziKap, a, "ks-yazi");
+                if (k == null) continue;
+                if (AmgMontAltMi(a)) ksAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz; ana menüdeki gibi)
+                else ksYazilar.Add(k);
             }
+            KsYaziMetin(ksAltYazilar, AmgMontAltMetin);
             ksArmalar.Clear();
             foreach (var a in ksYer.armalar)
             {
@@ -218,6 +321,7 @@ namespace KuryeTycoon
                 k.simge.pickingMode = PickingMode.Ignore;
                 ksArmalar.Add(k);
             }
+            if (ksToon) kok.schedule.Execute(() => KsKagitKur(kok));   // u265: panellere bant ve eğiklik (UiKurulumKagit.cs)
             KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
@@ -259,8 +363,24 @@ namespace KuryeTycoon
             kurTestPerde = gelistirici ? TestPenceresiKur(kok) : null;
 
             kok.RegisterCallback<GeometryChangedEvent>(_ => KsOlcekle());
+            if (ksToon)
+            {
+                // bütün yazılar el yazısı (Comic Relief; dilin kendi yazı tipi varsa dokunulmaz: AmToonYaziUygula). Sonradan kurulan
+                // yazılar (tecrübe kutusu, pencere içerikleri) için saniyede bir yinelenir; tabela harfleri kurulurken (KsToonYazi).
+                AmToonYaziUygula(kok);
+                var tk = kok;
+                kok.schedule.Execute(() => AmToonYaziUygula(tk)).Every(1000);
+            }
             kurulumKok = kok;
             return true;
+        }
+
+        /// <summary>Toon: sonradan kurulan kalın yazıyı (tabela harfi) hemen el yazısına çevirir (saniyelik taramayı beklemesin).</summary>
+        void KsToonYazi(TextElement t)
+        {
+            if (!ksToon || t == null) return;
+            var f = AnaMenuGorselleri.ToonYaziKalin;
+            if (f != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(f));
         }
 
         static void KsYuzdeYer(VisualElement e, float x0, float y0, float x1, float y1)
@@ -288,11 +408,21 @@ namespace KuryeTycoon
             ksTuval.style.top = -(dy - r.height) * ksYer.hizaY;
             ksTuval.style.width = dg;
             ksTuval.style.height = dy;
+            if (ksSicakKap != null)
+            {
+                ksSicakKap.style.left = ksTuval.style.left;
+                ksSicakKap.style.top = ksTuval.style.top;
+                ksSicakKap.style.width = dg;
+                ksSicakKap.style.height = dy;
+            }
+            ksTuvalG = dg;
+            ksTuvalY = dy;
             ksTabelaG = (ksYer.tabela.x1 - ksYer.tabela.x0) * dg;
             ksTabelaY = (ksYer.tabela.y1 - ksYer.tabela.y0) * dy;
             KsTabelaBoy();
             KsArmaYerles(dg, dy);
             KsYaziYerles(ksYazilar, dg, dy, ksSonAd);
+            KsYaziYerles(ksAltYazilar, dg, dy, AmgMontAltMetin);
         }
 
         /// <summary>
@@ -367,20 +497,29 @@ namespace KuryeTycoon
         /// </summary>
         static void KsYaziYerles(List<KsYaziEl> yazilar, float dg, float dy, string ad)
         {
-            if (dg < 1f || dy < 1f) return;
-            foreach (var k in yazilar)
-            {
-                var a = k.a;
-                float ux = 2f * a.ux * dg, uy = 2f * a.uy * dy, vx = 2f * a.vx * dg, vy = 2f * a.vy * dy;
-                float en = Mathf.Sqrt(ux * ux + uy * uy), boy = Mathf.Sqrt(vx * vx + vy * vy);
-                k.kutuY = boy;
-                k.kutuG = boy * a.oran;
-                k.gorunur = boy >= 4f && en >= k.kutuG * KsYaziEnAzDonukluk;
-                k.dis.style.display = k.gorunur ? DisplayStyle.Flex : DisplayStyle.None;
-                if (!k.gorunur) continue;
-                KsEgikYerles(k.dis, k.orta, k.ic, a.cx * dg, a.cy * dy, k.kutuG, k.kutuY, ux, uy, vx, vy);
-                KsYaziBoy(k, ad);
-            }
+            foreach (var k in yazilar) KsYaziTekYerles(k, dg, dy, ad);
+        }
+
+        /// <summary>
+        /// Tek bir baskıyı dörtgenine oturtur (KsYaziYerles'in gövdesi). Dörtgen: etkileşim karesi veriliyse (k.kare; mont
+        /// sallanırken) o, yoksa yerleşimdeki taban yeri (k.a). Oran ve ışık hep tabandan.
+        /// </summary>
+        static void KsYaziTekYerles(KsYaziEl k, float dg, float dy, string ad)
+        {
+            if (k == null || dg < 1f || dy < 1f) return;
+            var a = k.a;
+            var q = k.kare;
+            float cx = q != null ? q.cx : a.cx, cy = q != null ? q.cy : a.cy;
+            float ux = 2f * (q != null ? q.ux : a.ux) * dg, uy = 2f * (q != null ? q.uy : a.uy) * dy;
+            float vx = 2f * (q != null ? q.vx : a.vx) * dg, vy = 2f * (q != null ? q.vy : a.vy) * dy;
+            float en = Mathf.Sqrt(ux * ux + uy * uy), boy = Mathf.Sqrt(vx * vx + vy * vy);
+            k.kutuY = boy;
+            k.kutuG = boy * a.oran;
+            k.gorunur = boy >= 4f && en >= k.kutuG * KsYaziEnAzDonukluk;
+            k.dis.style.display = k.gorunur ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!k.gorunur) return;
+            KsEgikYerles(k.dis, k.orta, k.ic, cx * dg, cy * dy, k.kutuG, k.kutuY, ux, uy, vx, vy);
+            KsYaziBoy(k, ad);
         }
 
         /// <summary>Adı kutuya tek satır sığdıran yazı boyu: en çok kutunun boyunun 0,72'si; uzun ad küçülür (harf enleri AmgHarfEni).</summary>
@@ -450,8 +589,132 @@ namespace KuryeTycoon
             ksTabelaLogo.style.borderBottomWidth = cerceve;
             ksTabelaArma.style.width = logo - 2f * cerceve;    // arma çerçevenin içini doldurur (boy satır içi: armanın kendi USS'ini ezer)
             ksTabelaArma.style.height = logo - 2f * cerceve;
-            ksTabelaAd.style.fontSize = yazi;
-            ksTabelaAd.style.marginLeft = ara;
+            ksTabelaYaziBoy = yazi;
+            ksTabelaAdKap.style.marginLeft = ara;
+            foreach (var h in ksHarfler) KsHarfBoy(h);
+            foreach (var h in ksOlenHarfler) KsHarfBoy(h);
+        }
+
+        /// <summary>Harfin yazı boyu (boşluk: bölünmez boşluk + en az en, etiket sıfır enli ölçülmesin).</summary>
+        void KsHarfBoy(KsHarf h)
+        {
+            h.el.style.fontSize = ksTabelaYaziBoy;
+            if (h.c == " ") h.el.style.minWidth = ksTabelaYaziBoy * 0.28f;
+        }
+
+        /// <summary>
+        /// Adı tabelada harf harf dizilecek parçalara böler: her parça bir "yazı öğesi" (vekil çiftler ve birleşen işaretler
+        /// bölünmez). Harfleri birbirine bağlanan ya da sağdan sola yazılan yazılarda (Arapça, İbranice, Hint yazıları, Tayca…)
+        /// ad tek parça kalır: harf harf bölmek biçimlendirmeyi bozar (o zaman ad bütün olarak yerine oturur).
+        /// </summary>
+        static List<string> KsHarflereBol(string ad)
+        {
+            var liste = new List<string>();
+            if (string.IsNullOrEmpty(ad)) return liste;
+            foreach (char c in ad)
+                if ((c >= 0x0590 && c <= 0x08FF) || (c >= 0x0900 && c <= 0x0EFF) || (c >= 0xFB1D && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF))
+                {
+                    liste.Add(ad);
+                    return liste;
+                }
+            var e = System.Globalization.StringInfo.GetTextElementEnumerator(ad);
+            while (e.MoveNext()) liste.Add(e.GetTextElement());
+            return liste;
+        }
+
+        /// <summary>
+        /// Tabeladaki adı yeniler (ad değişince): eskiyle ortak baş ve son yerinde kalır; aradaki eski harfler kalkar (yerinde,
+        /// akıştan çıkarak: solar ve yükselir), yeni harfler yukarıdan düşüp yerine oturur. Her harfin kendi zamanı var: hızlı
+        /// yazarken önceki harf oturmasını beklemeden sıradaki başlar. Birden çok harf birden gelince (ekran açılışı, yapıştırma)
+        /// sırayla, kısa gecikmeyle düşerler.
+        /// </summary>
+        void KsTabelaAdYaz(string ad)
+        {
+            if (ksTabelaAdKap == null) return;
+            var yeni = KsHarflereBol(ad);
+            int eski = ksHarfler.Count, bas = 0, son = 0;
+            while (bas < eski && bas < yeni.Count && ksHarfler[bas].c == yeni[bas]) bas++;
+            while (son < eski - bas && son < yeni.Count - bas && ksHarfler[eski - 1 - son].c == yeni[yeni.Count - 1 - son]) son++;
+            float simdi = Time.unscaledTime;
+            for (int i = eski - son - 1; i >= bas; i--)
+            {
+                var h = ksHarfler[i];
+                ksHarfler.RemoveAt(i);
+                var r = h.el.layout;
+                // yeri henüz hesaplanmamış (aynı karede yazılıp silinmiş) ya da hiç görünmemiş harf doğrudan kalkar
+                if (float.IsNaN(r.x) || float.IsNaN(r.y) || r.width <= 0f || simdi < h.dogum) { h.el.RemoveFromHierarchy(); continue; }
+                h.el.style.position = Position.Absolute;
+                h.el.style.left = r.x;
+                h.el.style.top = r.y;
+                h.olum = simdi;
+                ksOlenHarfler.Add(h);
+            }
+            while (ksOlenHarfler.Count > KsHarfEnCokOlen)
+            {
+                ksOlenHarfler[0].el.RemoveFromHierarchy();
+                ksOlenHarfler.RemoveAt(0);
+            }
+            int adet = yeni.Count - son - bas;
+            float kademe = adet > 1 ? Mathf.Min(0.03f, 0.36f / adet) : 0f;
+            for (int k = 0; k < adet; k++)
+            {
+                string c = yeni[bas + k];
+                var h = new KsHarf { c = c, dogum = simdi + k * kademe };
+                h.el = U.Kalin(ksTabelaAdKap, c == " " ? "\u00A0" : c, "ks-tabela-ad", "ks-tabela-harf");
+                h.el.pickingMode = PickingMode.Ignore;
+                h.el.enableRichText = false;                   // "<" gibi harfler etiket sanılmasın
+                h.el.style.whiteSpace = WhiteSpace.NoWrap;     // ".yazi" (Kurye.uss) satır kırar
+                h.el.style.color = ksTabelaYaziRenk;
+                h.el.style.opacity = 0f;
+                KsToonYazi(h.el);
+                KsHarfBoy(h);
+                if (bas + k < ksHarfler.Count) h.el.PlaceBehind(ksHarfler[bas + k].el);   // akışta sıradaki yaşayan harfin önüne
+                ksHarfler.Insert(bas + k, h);
+            }
+        }
+
+        /// <summary>
+        /// Her kare: oturmakta olan harfler (yukarıdan düşer, büyükten küçülür, hafifçe aşıp yerine oturur) ve kalkanlar (yükselir,
+        /// solar; bitince kaldırılır). Oturmuş harflere dokunulmaz.
+        /// </summary>
+        void KsHarfYaz()
+        {
+            float simdi = Time.unscaledTime, boy = ksTabelaYaziBoy;
+            foreach (var h in ksHarfler)
+            {
+                if (h.oturdu) continue;
+                float t = (simdi - h.dogum) / KsHarfDogumSn;
+                if (t < 0f) continue;                          // sırası gelmedi (görünmez bekler)
+                if (t >= 1f)
+                {
+                    h.oturdu = true;
+                    h.el.style.translate = new Translate(0f, 0f);
+                    h.el.style.scale = new Scale(Vector3.one);
+                    h.el.style.opacity = 1f;
+                    continue;
+                }
+                float g = t - 1f;
+                float y = 1f + 2.70158f * g * g * g + 1.70158f * g * g;      // geri tepmeli yavaşlama: hedefi biraz aşar, oturur
+                float s = 1f + 0.38f * (1f - Mathf.Clamp01(y));
+                h.el.style.translate = new Translate(0f, -(1f - y) * boy * 0.55f);
+                h.el.style.scale = new Scale(new Vector3(s, s, 1f));
+                h.el.style.opacity = Mathf.Clamp01(t * 3.5f);
+            }
+            for (int i = ksOlenHarfler.Count - 1; i >= 0; i--)
+            {
+                var h = ksOlenHarfler[i];
+                float t = (simdi - h.olum) / KsHarfOlumSn;
+                if (t >= 1f)
+                {
+                    h.el.RemoveFromHierarchy();
+                    ksOlenHarfler.RemoveAt(i);
+                    continue;
+                }
+                float s = 1f + 0.12f * t;
+                h.el.style.translate = new Translate(0f, -t * t * boy * 0.5f);
+                h.el.style.scale = new Scale(new Vector3(s, s, 1f));
+                h.el.style.opacity = (1f - t) * (1f - t);
+            }
         }
 
         /// <summary>Katmanı boyayan renk: şirket rengi, tam siyahta bile gölge / parlama biraz seçilsin diye tabanı hafif kaldırılmış.</summary>
@@ -461,6 +724,7 @@ namespace KuryeTycoon
         void KsYaz()
         {
             if (!ksAktif || ksTuval == null) return;
+            KtYaz();
             var arma = KsArmaVerisi();
             bool renk = !ksBoyandi || ksSonAna != primary || ksSonIkincil != secondary;
             if (renk)
@@ -471,7 +735,9 @@ namespace KuryeTycoon
                     ksKatmanEl[i].style.unityBackgroundImageTintColor = KsTon(ksKatmanRenk[i] == 1 ? secondary : primary);
                 // Tabela yazısı boyanmış (ışık almış) levhanın üstünde: düz arayüz rengi biraz kısılır, sahneye otursun
                 Color yazi = U.A(Color.Lerp(secondary, Color.black, 0.10f), 0.96f);
-                ksTabelaAd.style.color = yazi;
+                ksTabelaYaziRenk = yazi;
+                foreach (var h in ksHarfler) h.el.style.color = yazi;
+                foreach (var h in ksOlenHarfler) h.el.style.color = yazi;
                 ksTabelaLogo.style.borderLeftColor = yazi;
                 ksTabelaLogo.style.borderRightColor = yazi;
                 ksTabelaLogo.style.borderTopColor = yazi;
@@ -480,6 +746,8 @@ namespace KuryeTycoon
                 ksTabelaLogo.style.backgroundColor = U.A(Color.Lerp(primary, Color.black, 0.12f), 1f);
                 // kumaşa basılı ad: ikincil renk, kumaşın ışığıyla (ana katman da aynı ışıkla boyanır)
                 KsYaziBoya(ksYazilar, KsTon(secondary));
+                // montun göğsündeki ad ve altındaki satır beyaz baskı (gövde çok açıksa koyu; ana menüdekiyle aynı: UiAnaMenuTakvim.cs)
+                AmgMontYaziBoya(ksYazilar, ksAltYazilar, primary);
             }
             if (renk || !KsArmaAyni(arma, ksSonArma))
             {
@@ -500,25 +768,40 @@ namespace KuryeTycoon
             if (ad != ksSonAd)
             {
                 ksSonAd = ad;
-                U.Metin(ksTabelaAd, ad);
+                KsTabelaAdYaz(ad);
                 KsTabelaBoy();
                 KsYaziMetin(ksYazilar, ad);
             }
+            KsHarfYaz();   // tabeladaki harfler: yerine oturanlar ve kalkanlar
             KeYaz();   // etkileşim kareleri (UiKurulumEtkilesim.cs)
+            // toon: render tuvaline fırça filtresi (kaynayan kenar, gren; yazı ve düğmelere değil). Kendi içinde saniyede 6 kez
+            // yenilenir, filtre kapalıysa söker. Ekran görünmüyorken (ana menü, kayıtlar) boşuna takılmasın.
+            if (ksToon)
+            {
+                var hedef = ksFiltreKap ?? ksTuval;   // ekran boyundaki kap
+                if (anaEkran == AnaEkran.Kurulum) FircaFiltre.Uygula(hedef, Time.unscaledTime);
+                else FircaFiltre.Kaldir(hedef);
+            }
         }
 
         /// <summary>KurulumKaldir'dan: sahne elemanları ekranla birlikte yok edildi.</summary>
         void KsSifirla()
         {
             ksAktif = false;
-            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = null;
-            ksTabelaAd = null;
+            if (ksToon) FircaFiltre.Kaldir(ksFiltreKap ?? ksTuval);
+            ksToon = false;
+            ksFiltreKap = null;
+            ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = ksSicakKap = null;
+            ksHarfler.Clear();
+            ksOlenHarfler.Clear();
             ksKatmanEl.Clear();
             ksKatmanRenk.Clear();
             ksArmalar.Clear();
             ksYazilar.Clear();
+            ksAltYazilar.Clear();
             ksDoku = null;
             ksYer = null;
+            ksTuvalG = ksTuvalY = 0f;
             ksSonAd = null;
             ksBoyandi = false;
             KeSifirla();
