@@ -10,14 +10,17 @@ namespace KuryeTycoon
     /// arayüz öğesi (havuzlu; her kare yalnız kaydırma / ölçek / saydamlık yazılır, yerleşim değişmez, bellek ayrılmaz).
     /// Odadaki yerler METRE (ana_menu_garaj.py'nin dünya koordinatı: x sağa, y kepenkli duvardan kameraya doğru eksi, z yukarı)
     /// verilir ve sahnenin kamerasıyla (garaj_yerlesim.json > kamera; yoksa varsayılan) resme düşürülür: zemindeki taneler
-    /// perspektifle küçülür. Eşyaların yerleri betikteki çizimlerden (kurulum_sahne.py > masa_ciz, ampul_ciz; ana_menu_garaj.py >
-    /// arka_sol_ciz): eşya betikte yer değiştirirse buradaki sabitler de güncellenmeli.
+    /// perspektifle küçülür. Eşyaların yerleri betikteki çizimlerden (kurulum_sahne.py > masa_ciz, ampul_ciz): eşya betikte yer
+    /// değiştirirse buradaki sabitler de güncellenmeli. Sol-arka köşedeki küçük ışıkların (e-bisiklet aküsü, şarj aleti, güç
+    /// istasyonu, çoklu priz, sayaç) yeri ise yerleşimden okunur (garaj_yerlesim.json > isiklar; ana_menu_garaj.py > ae_isiklar);
+    /// eski render'da (isiklar yok) akü ve şarj aleti buradaki eski sabit yerlerinde, yenileri gizli.
     ///  • Hava (odanın tamamı): yavaşça sürüklenen pus (bulut, soğuk, kar, fırtına, sıcak); karda kepenkten içeri savrulup zemine
     ///    konan taneler; rüzgârda zeminde sürüklenip takla atan yaprak ve kâğıtlar; yağmurda tavandan damlayan su (damla, zeminde
     ///    halka, ıslak leke); fırtınada şimşek bütün odayı aydınlatır, ardından floresan ve lambalar bir an kırpışır.
     ///  • İç hayat (her havada): masa lambasının ve tavandaki ampulün parıltısı nefes alır (ampulün ışık havuzu rüzgârda
-    ///    salınır), dizüstü ekranının ışığı değişir, akü ve şarj aletinin ışıkları yanıp söner, fincandan buhar tüter (soğukta
-    ///    daha çok), gece açık havada lambanın çevresinde bir pervane döner.
+    ///    salınır), dizüstü ekranının ışığı değişir, akünün gösterge ışığı yanıp söner (şarj oluyor), şarj aletinin ışığı nefes
+    ///    alır, güç istasyonunun düğmesi ve ekranı ışır, çoklu prizin anahtarı yanar, sayacın darbe ışığı çakar, fincandan buhar
+    ///    tüter (soğukta daha çok), gece açık havada lambanın çevresinde bir pervane döner.
     /// Işığın kendisi (dışarıdan gelen ışığın kısılıp açılması) UiAnaMenuGaraj.cs > AmgIsikNefes'te.
     /// </summary>
     public partial class GameUI
@@ -33,6 +36,10 @@ namespace KuryeTycoon
 
         float amcKx, amcKy, amcKz, amcSin, amcCos, amcTw, amcTh, amcUst;
         VisualElement amcKap, amcFlas, amcLamba, amcAmpul, amcHavuz, amcEkran, amcAku, amcSarj, amcPervane;
+        /// <summary>Ayrıntı turu 2: güç istasyonunun düğmesi ve LCD'si, çoklu prizin anahtarı, sayacın darbe ışığı (yerleri yerleşimden).</summary>
+        VisualElement amcIstasyon, amcLcd, amcPriz, amcSayac;
+        /// <summary>Yerleşimde isiklar var mı (yeni render): akü tek gösterge ışığı olarak yanıp söner, yeni parıltılar görünür.</summary>
+        bool amcYeniIsiklar;
         readonly List<VisualElement> amcPus = new List<VisualElement>(), amcKar = new List<VisualElement>(), amcYaprak = new List<VisualElement>();
         readonly List<VisualElement> amcDamla = new List<VisualElement>(), amcHalka = new List<VisualElement>(), amcLeke = new List<VisualElement>();
         readonly List<VisualElement> amcBuhar = new List<VisualElement>();
@@ -93,6 +100,11 @@ namespace KuryeTycoon
             amcEkran = AmcLekeKur(pus, new Color(0.50f, 0.68f, 1f));
             amcAku = AmcLekeKur(pus, new Color(0.30f, 1f, 0.45f));
             amcSarj = AmcLekeKur(pus, new Color(0.30f, 1f, 0.45f));
+            amcIstasyon = AmcLekeKur(pus, new Color(0.30f, 1f, 0.45f));
+            amcLcd = AmcLekeKur(pus, new Color(0.45f, 0.85f, 1f));
+            amcPriz = AmcLekeKur(pus, new Color(1f, 0.25f, 0.12f));
+            amcSayac = AmcLekeKur(pus, new Color(1f, 0.22f, 0.10f));
+            amcYeniIsiklar = AmcIsikBul("lcd") != null;   // dil:yok
             for (int i = 0; i < AmcBuharAdet; i++)
             {
                 var b = AmcLekeKur(pus, new Color(0.95f, 0.95f, 0.95f));
@@ -113,6 +125,7 @@ namespace KuryeTycoon
         void AmcSifirla()
         {
             amcKap = amcFlas = amcLamba = amcAmpul = amcHavuz = amcEkran = amcAku = amcSarj = amcPervane = null;
+            amcIstasyon = amcLcd = amcPriz = amcSayac = null;
             AmcListeleriBosalt();
         }
 
@@ -129,6 +142,25 @@ namespace KuryeTycoon
             return pm;
         }
 
+        /// <summary>Yerleşimdeki küçük ışık (garaj_yerlesim.json > isiklar); yoksa null.</summary>
+        AmgIsikNokta AmcIsikBul(string kod)
+        {
+            if (amgYer == null || amgYer.isiklar == null) return null;
+            foreach (var n in amgYer.isiklar)
+                if (n != null && n.kod == kod && n.en > 0.001f && n.boy > 0.001f) return n;
+            return null;
+        }
+
+        /// <summary>Parıltıyı yerleşimdeki ışığın yerine koyar; yerleşimde yoksa verilen eski yere (o da yoksa gizler).</summary>
+        void AmcKoyIsik(VisualElement e, string kod, Vector3? eskiYer, float eskiEn, float eskiBoy)
+        {
+            if (e == null) return;
+            var n = AmcIsikBul(kod);
+            if (n != null) { U.Goster(e, true); AmcKoy(e, new Vector3(n.x, n.y, n.z), n.en, n.boy); }
+            else if (eskiYer.HasValue) { U.Goster(e, true); AmcKoy(e, eskiYer.Value, eskiEn, eskiBoy); }
+            else U.Goster(e, false);
+        }
+
         /// <summary>AmgOlcekle'den (ekran boyu değişince): yeri sabit öğeler (parıltılar, ıslak lekeler, pus lekelerinin boyu).</summary>
         void AmcYerles()
         {
@@ -137,8 +169,12 @@ namespace KuryeTycoon
             amcAmpulPm = AmcKoy(amcAmpul, AmcTavanAmpulu, 0.6f, 0.6f);
             AmcKoy(amcHavuz, new Vector3(AmcTavanAmpulu.x, AmcTavanAmpulu.y, 1.25f), 2.6f, 1.9f);
             AmcKoy(amcEkran, AmcDizustu, 0.62f, 0.5f);
-            AmcKoy(amcAku, AmcAkuIsik, 0.16f, 0.12f);
-            AmcKoy(amcSarj, AmcSarjIsik, 0.10f, 0.08f);
+            AmcKoyIsik(amcAku, "aku", AmcAkuIsik, 0.16f, 0.12f);          // dil:yok
+            AmcKoyIsik(amcSarj, "sarj", AmcSarjIsik, 0.10f, 0.08f);       // dil:yok
+            AmcKoyIsik(amcIstasyon, "istasyon", null, 0f, 0f);            // dil:yok
+            AmcKoyIsik(amcLcd, "lcd", null, 0f, 0f);                      // dil:yok
+            AmcKoyIsik(amcPriz, "priz", null, 0f, 0f);                    // dil:yok
+            AmcKoyIsik(amcSayac, "sayac", null, 0f, 0f);                  // dil:yok
             for (int i = 0; i < amcLeke.Count; i++)
             {
                 var y = AmcDamlaYer[i];
@@ -268,7 +304,9 @@ namespace KuryeTycoon
         void AmcIcYaz(float simdi, float dt, float kesinti)
         {
             // masa lambası: yavaş nefes ve çok hafif titreme; şimşekten sonra bir an kırpışır
-            amcLamba.style.opacity = (0.15f + 0.035f * Mathf.Sin(simdi * 0.8f) + 0.03f * (Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f)) * kesinti;
+            // u254: lamba tıklanıp söndürülünce parıltısı da söner; yanıkken biraz daha belirgin (ışığı daha etkili)
+            float lambaYanik = 1f - AmkKonum("lamba");   // dil:yok
+            amcLamba.style.opacity = (0.22f + 0.04f * Mathf.Sin(simdi * 0.8f) + 0.03f * (Mathf.PerlinNoise(simdi * 6f, 1.3f) - 0.5f)) * kesinti * lambaYanik;
             // tavandaki ampul: rüzgârda salınır; duvardaki / masadaki ışık havuzu ters yöne kayar
             float genlik = amcAmpulPm * (0.006f + 0.05f * amgRuzgarSev);
             float salinim = Mathf.Sin(simdi * 1.25f) * genlik + Mathf.Sin(simdi * 2.9f + 1f) * genlik * 0.25f;
@@ -283,10 +321,23 @@ namespace KuryeTycoon
                 amcEkranHedef = 0.55f + (float)amgRastgele.NextDouble() * 0.7f;
             }
             amcEkranSev = Mathf.MoveTowards(amcEkranSev, amcEkranHedef, dt * 2.5f);
-            amcEkran.style.opacity = 0.11f * amcEkranSev + 0.015f * Mathf.Sin(simdi * 7f);
-            // akü şarjda: ışıkları yanıp söner (1,6 sn); şarj aleti yavaşça nefes alır
-            amcAku.style.opacity = Mathf.Repeat(simdi, 1.6f) < 0.8f ? 0.42f : 0.08f;
-            amcSarj.style.opacity = 0.14f + 0.22f * (0.5f + 0.5f * Mathf.Sin(simdi * 2.1f));
+            // u254: dizüstü kapanınca ekranın ışığı da söner
+            amcEkran.style.opacity = Mathf.Max(0f, 0.11f * amcEkranSev + 0.015f * Mathf.Sin(simdi * 7f)) * (1f - AmkKonum("dizustu"));   // dil:yok
+            // akü şarjda: ışıkları yanıp söner (1,6 sn); şarj aleti yavaşça nefes alır. Yeni render'da akünün yalnız dördüncü
+            // gösterge ışığı yanıp söner (LCD'deki sıradaki hücreyle aynı tempo: 1,2 sn; UiAnaMenuEsya.cs)
+            // Şarj dolunca (AnaMenuDetay.SarjDolu; UiAnaMenuDetay.cs) yanıp sönme ve nefes durur: yeşil ışıklar sabit yanar.
+            bool dolu = AnaMenuDetay.SarjDolu;
+            amcAku.style.opacity = amcYeniIsiklar ? (dolu || Mathf.Repeat(simdi, 1.2f) < 0.6f ? 0.85f : 0f) : (dolu || Mathf.Repeat(simdi, 1.6f) < 0.8f ? 0.42f : 0.08f);
+            amcSarj.style.opacity = dolu ? 0.30f : 0.14f + 0.22f * (0.5f + 0.5f * Mathf.Sin(simdi * 2.1f));
+            if (amcYeniIsiklar)
+            {
+                // güç istasyonu: düğmenin yeşil ışığı (şarj olurken ağır ağır nefes alır, dolunca sabit) ve ekranın serin ışıması;
+                // çoklu prizin anahtarı (şimşekten sonra kırpışır); sayacın darbe ışığı 1,5 sn'de bir kısa çakar
+                amcIstasyon.style.opacity = dolu ? 0.36f : 0.27f + 0.11f * Mathf.Sin(simdi * 2.6f);
+                amcLcd.style.opacity = 0.10f + 0.02f * Mathf.Sin(simdi * 0.9f + 1f);
+                amcPriz.style.opacity = 0.30f * kesinti;
+                amcSayac.style.opacity = Mathf.Repeat(simdi, 1.5f) < 0.12f ? 0.9f : 0f;
+            }
             // fincandan buhar: küçük lekeler yükselir, büyür, söner (soğukta ve karda daha belirgin)
             float buhar = amgHava == WeatherKind.Soguk || amgHava == WeatherKind.Karli ? 0.22f : 0.13f;
             for (int i = 0; i < amcBuhar.Count; i++)

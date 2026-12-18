@@ -232,6 +232,7 @@ namespace KuryeTycoon
             if (k == null) return;
             _ = Gorulen;   // u189: görülme listesi kartı eklemeden önce kurulsun (eski kayıtta yeni kart da sallanarak asılsın)
             Acik.Add(id);
+            TarihYaz(id);
             Tecrube.Kaydet();
             OyunHissi.Kutla(Dil.F("Albüm kartı: {0}", k.ad), Dil.F("Kalıcı bonus: {0}.", k.bonusYazi), "bil_kupa");
             string ek = "";
@@ -368,17 +369,39 @@ namespace KuryeTycoon
         /// <summary>İflasta tecrübe çarpanı (Dipten zirveye: +%10).</summary>
         public static float IflasTecrubeCarpani => Var("dipten") ? 1.10f : 1f;
 
+        /// <summary>Kartın kazanıldığı günü (gerçek tarih) tecrübe dosyasına yazar: ödül duvarındaki belgede görünür.</summary>
+        static void TarihYaz(string id)
+        {
+            var v = Tecrube.Veri;
+            if (v.albumTarih == null) v.albumTarih = new List<string>();
+            string on = id + "=";
+            v.albumTarih.RemoveAll(s => s != null && s.StartsWith(on, StringComparison.Ordinal));
+            v.albumTarih.Add(on + DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>Kartın kazanıldığı gün ("yyyy-AA-gg"); kayıtta yoksa (bu alan eklenmeden önce kazanılmış) null.</summary>
+        public static string AcilmaTarihi(string id)
+        {
+            var l = Tecrube.Veri.albumTarih;
+            if (l == null || id == null) return null;
+            string on = id + "=";
+            foreach (var s in l)
+                if (s != null && s.StartsWith(on, StringComparison.Ordinal)) return s.Substring(on.Length);
+            return null;
+        }
+
         /// <summary>Geliştirici denemesi: sıradaki kapalı kartı açar (yoksa hepsini kapatır).</summary>
         public static string DenemeSiradaki()
         {
             foreach (var k in Kartlar)
                 if (!AcikMi(k.id))
                 {
-                    if (!Etkin) { Acik.Add(k.id); Tecrube.Kaydet(); return k.ad + " (sessiz: Klasik oyun değil)"; }   // dil:yok (geliştirici)
+                    if (!Etkin) { Acik.Add(k.id); TarihYaz(k.id); Tecrube.Kaydet(); return k.ad + " (sessiz: Klasik oyun değil)"; }   // dil:yok (geliştirici)
                     Ac(k.id);
                     return k.ad;
                 }
             Acik.Clear();
+            Tecrube.Veri.albumTarih?.Clear();
             Tecrube.Kaydet();
             return "(hepsi kapatıldı)";   // dil:yok (geliştirici)
         }

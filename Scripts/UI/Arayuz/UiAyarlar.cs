@@ -227,7 +227,7 @@ namespace KuryeTycoon
                 }
                 if (Debug.isDebugBuild && GameClock.I != null)
                 {
-                    y.Kucuk(Dil.L("Özel gün görünümünü dene (her günün kendi renkli ledleri · Noel: kar · Yılbaşı gecesi: havai fişek · Cadılar: ton). Gece olunca görünür:"));
+                    y.Kucuk(Dil.L("Özel gün görünümünü dene (her günün kendi renkli ledleri · Noel: kar · Yılbaşı gecesi: havai fişek, ses ve gece yarısı geri sayımı (22:00'ye atla) · Cadılar: ton). Gece olunca görünür:"));
                     y.Secim(OzelGunGorunumu.DeneAdlari, OzelGunGorunumu.Zorla + 1, v => OzelGunGorunumu.Dene(v - 1), true);
                     y.Kucuk(Dil.L("Saati atla (yalnız deneme; gün sonu olayları işlemez):"));
                     y.Secim(OzelGunGorunumu.SaatAdlari, -1, v => OzelGunGorunumu.SaatAtla(v), true);

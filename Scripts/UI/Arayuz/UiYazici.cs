@@ -68,6 +68,8 @@ namespace KuryeTycoon
             /// verir. Giriş ekranındaki cam temalı Ayarlar için (AnaMenu.uss, ".gs .gs-ayar"); varsayılan kapalı: diğer her yerde eskisi gibi.
             /// </summary>
             public bool SinifliSecim;
+            /// <summary>u275: "vurgu" düğmesinin rengi satır içi değil (USS'ten; toon Kurulum'un test penceresi).</summary>
+            public bool SinifliVurgu;
 
             public Yazici(GameUI ui, VisualElement ust)
             {
@@ -254,7 +256,7 @@ namespace KuryeTycoon
                 {
                     bool vurgu = sinif != null && sinif.Contains("vurgu");
                     SinifAyarla(o.d, o, sinif);
-                    if (vurgu) { U.Zemin(o.d, UITheme.Accent); U.Renk(o.d, UITheme.AccentText); }
+                    if (vurgu && !SinifliVurgu) { U.Zemin(o.d, UITheme.Accent); U.Renk(o.d, UITheme.AccentText); }
                     else { ZeminSil(o.d); RenkSil(o.d); }
                 }
             }

@@ -127,11 +127,13 @@ namespace KuryeTycoon
                 {
                     bool acik = ShopHours.IsOpen(s.def);
                     U.Metin(binaHapAcik, acik ? Dil.L("● Açık") : Dil.L("● Kapalı"));
-                    U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
+                    if (U.Toon) U.Zemin(binaHapAcik, acik ? U.A(U.Iyi, 0.2f) : U.Ton(0.1f));   // toon: lacivert kartta saydam tonlu hap
+                    else U.Zemin(binaHapAcik, acik ? new Color32(224, 245, 229, 255) : new Color32(236, 232, 224, 255));
                     U.Renk(binaHapAcik, acik ? V2Yesil : V2Soluk);
                     U.Metin(binaHapSoz, status);
                     bool soz = s.contracted || s.exclusive;
-                    U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
+                    if (U.Toon) U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? U.Ton(0.1f) : soz ? new Color(0.35f, 0.6f, 1f, 0.28f) : U.A(U.Uyari, 0.22f));
+                    else U.Zemin(binaHapSoz, !map.IsUnlocked(s.tile) ? new Color32(236, 232, 224, 255) : soz ? new Color32(220, 235, 255, 255) : new Color32(255, 243, 210, 255));
                     U.Renk(binaHapSoz, V2Murekkep);
                 }
                 U.Metin(binaAd, s.mutfak ? Dil.L("Sanal mutfak") : s.isletme ? s.Name : s.kargo ? KargoAnlasmasi.DepoAdi : s.own && DarkStore.I != null ? DarkStore.StoreName : s.Name);
@@ -292,7 +294,7 @@ namespace KuryeTycoon
                 y.KutularBasla();
                 y.Kutu(Dil.L("Kat"), floors.ToString(), Addresses.Blocks(t) > 1 ? Dil.F("{0} blok", Addresses.Blocks(t)) : Dil.L("tek blok"));
                 y.Kutu(Dil.L("Asansör"), Addresses.HasElevator(t) ? Dil.L("Var") : Dil.L("Yok"), Addresses.HasElevator(t) ? Dil.L("hızlı teslim") : Dil.L("merdivenle"),
-                       null, null, Addresses.HasElevator(t) ? (Color?)null : new Color32(181, 36, 28, 255));
+                       null, null, Addresses.HasElevator(t) ? (Color?)null : V2KirmiziYazi);
                 y.Kutu(Dil.L("Katta daire"), Addresses.FlatsPerFloor(t).ToString(), Dil.F("toplam {0}", floors * Addresses.FlatsPerFloor(t) * Mathf.Max(1, Addresses.Blocks(t))));
                 y.KutularBitir();
             }

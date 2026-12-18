@@ -2546,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Audio
 Ekran	Schermo
 Ekran modu	Modalità schermo
+Klavye	Tastiera
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Clicca sul tasto di un'azione, poi premi il nuovo tasto. Se il tasto è già usato da un'altra azione, i due si scambiano. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Invio, Tab, F9 e F10 non si possono assegnare. I tasti restano salvati su questo computer e valgono per tutti i salvataggi.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Premi il nuovo tasto per «{0}»… (Esc: annulla)
+{0} tuşu atanamaz.	Il tasto {0} non si può assegnare.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Quel tasto era di «{2}», che ora è {3}.
+Bütün tuşlar varsayılana döndü.	Tutti i tasti sono tornati ai valori predefiniti.
+Değiştirmek için tuşa tıkla.	Clicca su un tasto per cambiarlo.
+Varsayılan tuşlara dön	Ripristina tasti predefiniti
+Sabit tuşlar ve fare	Tasti fissi e mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / indietro · F10: modalità foto (nasconde l'interfaccia) · F9: rapporto di debug · Tab: cambia vista dentro un edificio
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: trascina col sinistro = sposta la mappa · trascina col destro = ruota · rotellina = zoom · clic = seleziona
+Duraklat / devam et	Pausa / riprendi
+Kamerayı sola kaydır	Sposta visuale a sinistra
+Kamerayı sağa kaydır	Sposta visuale a destra
+Kamerayı yukarı kaydır	Sposta visuale in alto
+Kamerayı aşağı kaydır	Sposta visuale in basso
+Yakınlaş	Avvicina
+Uzaklaş	Allontana
+Haritayı sola döndür	Ruota mappa a sinistra
+Haritayı sağa döndür	Ruota mappa a destra
+Kuzeye çevir	Orienta a nord
+Düz harita görünümü	Vista mappa piatta
+Bütün haritayı göster	Mostra tutta la mappa
+Harita katmanını değiştir	Cambia livello mappa
+Oyun hızı {0}×	Velocità di gioco {0}×
+Zaman	Tempo
+Kamera	Visuale
+Boşluk	Spazio
 Çözünürlük (şu an {0} × {1})	Risoluzione (attuale {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Nell'Editor di Unity modalità schermo e risoluzione non cambiano; si applicano nel gioco compilato.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Stile interfaccia (v2 Allegro: pannelli chiari, icone 3D · Classico: scuro)
@@ -4854,6 +4883,7 @@ Kırılgan pasta	Torta fragile
 Ünlü müşteri	Cliente famoso
 Altın sipariş	Ordine d'oro
 Yeni sipariş türü: {0}	Nuovo tipo di ordine: {0}
+Yeni sipariş	Nuovo ordine
 Ek ücret	Supplemento
 Güzel	Ottimo
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Il cliente ha fretta: tempo promesso più corto del 30%, in cambio tariffa di consegna più alta del 70%. Se arrivi in ritardo rimborsi il supplemento.
@@ -6758,6 +6788,16 @@ KDV	IVA
 Afiyet olsun!	Buon appetito!
 Ana menüde hareketli 3D sahne	Scena 3D animata nel menu principale
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Se disattivata o con qualità grafica Bassa, il menu principale mostra un'immagine fissa.
+Görünüm	Aspetto
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartone animato: le scene dei menu sono disegnate a colori piatti con ombre nette e i testi diventano scritti a mano. Sperimentale. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	L'effetto pennello dà alle scene bordi tremolanti, come dipinti a mano, e una grana sottile.
+Çizim tarzı	Stile di disegno
+Çizgi film (deneme)	Cartone animato (sperimentale)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Le immagini in stile cartone animato non sono disponibili in questa versione: viene mostrato l'aspetto classico.
+Fırça efekti	Effetto pennello
+Fırça şiddeti	Intensità del pennello
+Hafif	Leggero
+Güçlü	Forte
 Hedef	Obiettivo
 Vergi No	P. IVA
 Fatura No	N. fattura
@@ -6768,9 +6808,14 @@ Teşekkür ederiz!	Grazie!
 Pedalı çevir	Gira i pedali
 Zili çal	Suona il campanello
 Montu salla	Fai oscillare la giacca
+Tekeri çevir	Fai girare la ruota
+Tabelayı salla	Fai oscillare l'insegna
+Çantayı salla	Fai dondolare lo zaino
+Kepengi yokla	Scuoti la saracinesca
 Lambayı aç / kapat	Accendi / spegni la lampada
 Dizüstünü aç / kapat	Riattiva / sospendi il portatile
 Saati kur	Carica l'orologio
+Çantayı aç / kapat	Apri / chiudi la borsa
 Tahmini varış	Arrivo stimato
 Müşteri	Cliente
 {0} dk	{0} min
@@ -6821,3 +6866,42 @@ SİMGE RENGİ	COLORE DELL'ICONA
 ÖZEL RENK · SİMGE RENGİ	COLORE PERSONALIZZATO · COLORE DELL'ICONA
 SİMGE	ICONA
 DESEN	MOTIVO
+Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.
+Henüz kapanmış gün yok	Nessun giorno chiuso finora
+Son {0} gün · günlük net kâr	Ultimi {0} giorni · utile netto giornaliero
+Işığı yak	Accendi la luce
+Işığı kapat	Spegni la luce
+Faturayı cuma öde!	Pagare la bolletta venerdì!
+Burger Queen ile görüş	Incontro con Burger Queen
+Yağmurda bonus ver	Bonus con la pioggia
+Yeni bisiklet: 2 adet	Bici nuove: 2
+Kurye hizmetleri	Servizi di consegna
+Şube müdürü	Direttore di filiale
+Bisiklet tamiri	Riparazione bici
+Yapılacaklar	Da fare
+Kurye maaşları 15'inde	Stipendi dei rider il 15
+Kira: ayın 1'i	Affitto: il 1° del mese
+Kask siparişi ver	Ordinare i caschi
+Vergi beyanı	Dichiarazione dei redditi
+Banka	Banca
+Faturalar {0}	Fatture {0}
+Kurye sözleşmeleri	Contratti dei rider
+Yakıt	Carburante
+Pompa {0}	Pompa {0}
+Kurşunsuz 95	Senza piombo 95
+Teşekkürler!	Grazie!
+Teslimat fişi	Bolla di consegna
+Sipariş no	N. ordine
+Kira makbuzu	Ricevuta d'affitto
+Garaj kirası	Affitto del garage
+Yeni rozet açılabilir	Nuovo distintivo sbloccabile
+Fatura ödendi	Fattura pagata
+Tecrübe puanı kazandın	Hai guadagnato punti esperienza
+{0} harcanabilir puanın var	Hai {0} punti da spendere
+şimdi	ora
+Geçerlilik	Valida fino al
+BAŞARI BELGESİ	ATTESTATO DI MERITO
+{0} şirketine verilmiştir	Conferito a {0}
+ödeme	pagamento
+fatura	bolletta
+tatil	festa
