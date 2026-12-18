@@ -32,7 +32,7 @@ namespace KuryeTycoon
         const int EnFazlaAmpul = 2600;            // bir karede en çok çizilen ampul (ağır görünümde kare süresi için)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { Zorla = -1; glow = null; sonDakika = -1f; sonSayi = -1; kutlamaBas = -99f; islikKlip = null; patlamaKlip = null; }
+        static void Sifirla() { Zorla = -1; glow = null; sonDakika = -1f; sonSayi = -1; kutlamaBas = -99f; islikKlip = null; patlamaKlip = null; sayiDoku = null; sayiDokuDenendi = false; }
 
         // ---------------------------------------------------------------- takvim
 
@@ -399,6 +399,23 @@ namespace KuryeTycoon
             sonDakika = dk;
         }
 
+        // Geri sayım rakamları: Resources/GeriSayim/sayi_01..sayi_10.png (altın pırıltı, yıldız ve konfeti; tek rakam 280x350, "10" 500x350).
+        // Resim bulunamazsa aşağıdaki 7 parçalı çizime düşer.
+        static Texture2D[] sayiDoku;
+        static bool sayiDokuDenendi;
+
+        static Texture2D SayiDoku(int n)
+        {
+            if (!sayiDokuDenendi)
+            {
+                sayiDokuDenendi = true;
+                var d = new Texture2D[11];
+                for (int i = 1; i <= 10; i++) d[i] = Resources.Load<Texture2D>("GeriSayim/sayi_" + i.ToString("00"));
+                sayiDoku = d;
+            }
+            return sayiDoku != null && n >= 1 && n <= 10 ? sayiDoku[n] : null;
+        }
+
         // Yedi parçalı rakam: bit 0..6 = a (üst), b (sağ üst), c (sağ alt), d (alt), e (sol alt), f (sol üst), g (orta)
         static readonly int[] YediParca = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
 
@@ -453,6 +470,15 @@ namespace KuryeTycoon
             float x = sw * 0.5f - (basamak * w + (basamak - 1) * bosluk) * 0.5f, y = sh * 0.12f;
             var altin = new Color(1f, 0.82f, 0.30f);
             Nokta(ciz, Glow(), sw * 0.5f, y + h * 0.5f, h * 2.2f, altin, 0.20f * a);
+            var doku = SayiDoku(n);
+            if (doku != null)
+            {
+                // Rakamın kendisi resmin yaklaşık %57'si; resmin merkezi eski rakamın merkezinde dursun, puls resmi büyütüp küçültsün.
+                float rh = sh * 0.30f * (1f + 0.10f * puls), rw = rh * doku.width / doku.height;
+                ciz.Renk = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+                ciz.Doku(new Rect(sw * 0.5f - rw * 0.5f, y + sh * 0.17f * 0.5f - rh * 0.5f, rw, rh), doku);
+                return;
+            }
             if (n >= 10) { Rakam(ciz, x, y, w, h, 1, altin, a); Rakam(ciz, x + w + bosluk, y, w, h, 0, altin, a); }
             else Rakam(ciz, x, y, w, h, n, altin, a);
         }
