@@ -91,7 +91,8 @@ namespace KuryeTycoon
             // u251 (deneme, yeni görünüm): bulanıklık daha uzakta başlar ve daha hafif: ekranın üst yarısındaki binalar
             // fırça filtresiyle birleşince hâlelenip silikleşiyordu
             bool yeni = YeniGorunum.Acik;
-            float yeniBas = yeni ? 1.35f : 1f, yeniGuc = yeni ? 0.55f : 1f;
+            // u315: güç 0,55 → 0,35 (ekranın üst yarısı buğulu duruyordu)
+            float yeniBas = yeni ? 1.35f : 1f, yeniGuc = yeni ? 0.35f : 1f;
             if (mod == 0 || a.tiltShiftPiksel <= 0.01f || cam == null || cam.orthographic || mc == null || mc.FlatMode ||
                 yakin < 0.03f || !OdakUzakligi(cam, out float P))
             {
@@ -161,8 +162,18 @@ namespace KuryeTycoon
             if (YeniGorunum.Acik)
             {
                 float gun = 1f - gece;
-                t.kontrast += 6f * gun;
+                t.kontrast += 12f * gun;                                            // u315: 6 → 12
                 t.sicaklik = Mathf.Min(t.sicaklik, Mathf.Lerp(t.sicaklik, 7f, gun));   // u254: 12 → 7
+                // u315: "buğulu, soluk" harita. Gündüz: doygunluk biraz artar; gölgelerin mor bölünmüş tonu yarıdan fazla
+                // nötre (gölgeler lavanta tül gibi açılıyordu), denge ortaya; ışıma yalnız gerçekten parlak yerde ve yarı güçte
+                // (güneşli açık zemin parlayıp bütün ekrana süt gibi bir perde indiriyordu). Gece olduğu gibi.
+                var gri = new Color(0.5f, 0.5f, 0.5f);
+                t.doygunluk += 6f * gun;
+                t.golgeTonu = Color.Lerp(t.golgeTonu, gri, 0.6f * gun);
+                t.parlakTonu = Color.Lerp(t.parlakTonu, gri, 0.3f * gun);
+                t.tonDengesi = Mathf.Lerp(t.tonDengesi, 0f, 0.6f * gun);
+                t.isimaGucu *= Mathf.Lerp(1f, 0.5f, gun);
+                t.isimaEsigi += 0.2f * gun;
             }
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);

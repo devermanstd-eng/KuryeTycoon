@@ -58,9 +58,9 @@ namespace KuryeTycoon
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
         [Header("Renk")]
-        [Range(0.5f, 1.8f)] public float doygunluk = 1.06f;
+        [Range(0.5f, 1.8f)] public float doygunluk = 1.12f;   // u315: 1,06 → 1,12 (harita soluk)
         public Color golgeRengi = new Color(0.36f, 0.33f, 0.62f);
-        [Range(0f, 1f)] public float golgeGucu = 0.06f;
+        [Range(0f, 1f)] public float golgeGucu = 0.03f;       // u315: 0,06 → 0,03 (gölgelerdeki mor tül)
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);
         [Range(0f, 1f)] public float parlakGucu = 0.06f;
 
@@ -83,15 +83,15 @@ namespace KuryeTycoon
 
         [Header("Derinliğe göre hava perspektifi (u269)")]
         [Tooltip("Kameradan uzaklaştıkça renk soğuk, açık bir pusa döner ve doygunluğu azalır (en çok bu kadar)")]
-        [Range(0f, 1f)] public float derinlikSis = 0.28f;   // u270: 0,42 → 0,28 (harita soluk ve puslu kalıyordu)
+        [Range(0f, 1f)] public float derinlikSis = 0.14f;   // u270: 0,42 → 0,28; u315: → 0,14 (uzak görünüm hâlâ buğulu ve soluktu)
         [Tooltip("Yakın çekimde derinlik sisinin payı (uzakta tam)")]
-        [Range(0f, 1f)] public float yakinDerinlikPayi = 0.15f;   // u270: 0,35 → 0,15 (yakında zemin pembe-gri puslanıyordu)
+        [Range(0f, 1f)] public float yakinDerinlikPayi = 0.06f;   // u270: 0,35 → 0,15; u315: → 0,06 (yakında pus yok denecek kadar)
         [Tooltip("Sisin başladığı uzaklık: kameranın baktığı noktaya uzaklığın katı")]
         [Range(0f, 2f)] public float sisBaslangic = 1f;     // u270: 0,8 → 1 (odak noktasının önü net)
         [Tooltip("Sisin %63'e ulaştığı ek uzaklık (odak uzaklığının katı)")]
         [Range(0.2f, 4f)] public float sisUzunluk = 1.4f;
         [Tooltip("Tam siste renk ne kadar grileşir")]
-        [Range(0f, 1f)] public float sisSoluklastirma = 0.3f;   // u270: 0,45 → 0,3
+        [Range(0f, 1f)] public float sisSoluklastirma = 0.12f;   // u270: 0,45 → 0,3; u315: → 0,12 (uzakta renk griye dönüyordu)
         [Tooltip("Pusun rengi (gök rengiyle yarı yarıya karışır)")]
         public Color pusRengi = new Color(0.72f, 0.80f, 0.93f);
 
