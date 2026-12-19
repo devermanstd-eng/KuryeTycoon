@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	roads and sidewalks
 üst ortada kare hızı ve en uzun kare	frame rate and longest frame, top centre
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	City pack not installed: zooming in shows simple box buildings.
 Şehir ve hava sesleri	City and weather sounds
+ · itibar	 · reputation
+ödül alındı	reward claimed
+3B	3D
+Çizim	Drawn
+Çizim: kalın konturlu · 3B: gölgeli	Drawn: bold outlines · 3D: shaded
+İkon stili	Icon style
+BU HAFTANIN HEDEFLERİ	THIS WEEK'S GOALS
+TAMAMLANAN	COMPLETED
+KALAN GÜN	DAYS LEFT
+KAZANILAN ÖDÜL	REWARDS EARNED
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	{0} / {1} rewards claimed this week · {2} goals completed so far.
+Gece siparişleri kaçıyor	Night orders are being lost
+Gelir, gider ve kasa	Revenue, expenses and cash
+Henüz hareket yok.	No transactions yet.
+Kilometre taşları	Milestones
+Ortalama teslim {0:0} dk. 	Average delivery {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	On average {0:0.#} couriers sit idle. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	On average {0:0.#} orders wait for a courier. 
+Son 40 hareket, en yenisi üstte.	Last 40 transactions, newest first.
+Yatacak ödeme yok.	No pending payouts.
+Yatacak ödemeler	Pending payouts
+ay	months
+hafta	weeks
+En iyi gün	Best day
+En iyi hafta	Best week
+En iyi ay	Best month
+bekleyen sipariş − boşta kurye	waiting orders − idle couriers
+itibar {0:0.00} · {1} kurye	reputation {0:0.00} · {1} couriers
+{0:00}:00 civarı	around {0:00}:00
+{0:00}:00 civarı kurye boşta	Idle couriers around {0:00}:00
+{0:00}:00 civarı kurye eksik	Short of couriers around {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% lost
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Get more couriers working (hire, shifts, rush bonus) or offer scheduled delivery: scheduled orders move demand to quiet hours.
+İtibar ve kurye sayısı	Reputation and courier count

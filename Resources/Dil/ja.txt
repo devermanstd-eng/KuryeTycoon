@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	道路と歩道
 üst ortada kare hızı ve en uzun kare	上部中央にFPSと最長フレーム
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	都市パック未導入：拡大すると箱の建物が表示されます。
 Şehir ve hava sesleri	街と天気の音
+ · itibar	 · 評判
+ödül alındı	報酬受取済み
+3B	3D
+Çizim	イラスト
+Çizim: kalın konturlu · 3B: gölgeli	イラスト：太い輪郭線 · 3D：陰影つき
+İkon stili	アイコンのスタイル
+BU HAFTANIN HEDEFLERİ	今週の目標
+TAMAMLANAN	達成
+KALAN GÜN	残り日数
+KAZANILAN ÖDÜL	獲得報酬
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	今週の報酬 {0} / {1} 件受取済み · これまでに目標 {2} 件達成。
+Gece siparişleri kaçıyor	夜間の注文を逃している
+Gelir, gider ve kasa	収入・経費・資金
+Henüz hareket yok.	まだ取引はありません。
+Kilometre taşları	マイルストーン
+Ortalama teslim {0:0} dk. 	平均配達 {0:0} 分。
+Ortalama {0:0.#} kurye boşta bekliyor. 	平均 {0:0.#} 人の配達員が待機中。
+Ortalama {0:0.#} sipariş kurye bekliyor. 	平均 {0:0.#} 件の注文が配達員待ち。
+Son 40 hareket, en yenisi üstte.	直近40件の取引、新しい順。
+Yatacak ödeme yok.	支払い予定はありません。
+Yatacak ödemeler	支払い予定
+ay	か月
+hafta	週
+En iyi gün	最高の日
+En iyi hafta	最高の週
+En iyi ay	最高の月
+bekleyen sipariş − boşta kurye	待ち注文 − 待機中の配達員
+itibar {0:0.00} · {1} kurye	評判 {0:0.00} · 配達員 {1} 人
+{0:00}:00 civarı	{0:00}:00 ごろ
+{0:00}:00 civarı kurye boşta	{0:00}:00 ごろ配達員が余っている
+{0:00}:00 civarı kurye eksik	{0:00}:00 ごろ配達員が足りない
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}：{2:0}% を逃している
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	稼働する配達員を増やす（新規雇用、シフト、ピーク手当）か、予約配達を提供しよう。予約注文は需要を空いている時間へ移す。
+İtibar ve kurye sayısı	評判と配達員数

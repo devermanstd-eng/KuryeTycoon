@@ -130,15 +130,65 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Hud3DSifirla() => hud3D.Clear();
 
-        /// <summary>Resources/UI/Ikonlar/Hud3D/ic_&lt;ad&gt;.png (Blender, 256 px). Yoksa null (bir kez uyarır).</summary>
-        public static Texture2D Hud3DDoku(string ad)
+        /// <summary>Arayüz ikonu (Hud3DDoku ile aynı; ad tarihî). Seçili ikon stilinin klasöründen: IkonStili.</summary>
+        public static Texture2D Hud3DDoku(string ad) => ArayuzIkonu(ad);
+
+        // u312: ikon stili. 0 = çizim: kalın konturlu düz renkli (Resources/UI/Ikonlar/Kontur; Tools/Arayuz/ikon_cizim.py, mipmap'li:
+        // küçük boyda tırtıksız). 1 = 3B: Blender'da çizilenler (Resources/UI/Ikonlar/Hud3D). Adlar iki klasörde aynı.
+        const string IkonStiliKey = "KuryeTycoon.IkonStili";
+        static int ikonStiliCache = -1;
+
+        /// <summary>u312: 0 çizim (varsayılan), 1 3B. Bu bilgisayarda kalıcı. Değişince açık arayüzdeki ikonlar GameUI.IkonlariYenile ile değişir.</summary>
+        public static int IkonStili
+        {
+            get
+            {
+                if (ikonStiliCache < 0) ikonStiliCache = Mathf.Clamp(PlayerPrefs.GetInt(IkonStiliKey, 0), 0, 1);
+                return ikonStiliCache;
+            }
+            set
+            {
+                ikonStiliCache = Mathf.Clamp(value, 0, 1);
+                PlayerPrefs.SetInt(IkonStiliKey, ikonStiliCache);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Resources/UI/Ikonlar/&lt;Kontur|Hud3D&gt;/ic_&lt;ad&gt;.png: önce seçili stil, yoksa öbürü. İkisi de yoksa null (bir kez uyarır).</summary>
+        public static Texture2D ArayuzIkonu(string ad)
         {
             if (string.IsNullOrEmpty(ad)) return null;
             if (hud3D.TryGetValue(ad, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
-            if (t == null) Debug.LogWarning("3D simge bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
+            string ilk = IkonStili == 0 ? "Kontur" : "Hud3D", ikinci = IkonStili == 0 ? "Hud3D" : "Kontur";
+            t = Resources.Load<Texture2D>("UI/Ikonlar/" + ilk + "/ic_" + ad);
+            if (t == null) t = Resources.Load<Texture2D>("UI/Ikonlar/" + ikinci + "/ic_" + ad);
+            if (t == null) Debug.LogWarning("Arayüz ikonu bulunamadı: Resources/UI/Ikonlar/" + ilk + "/ic_" + ad + ".png");
             hud3D[ad] = t;
             return t;
+        }
+
+        /// <summary>
+        /// u312: ikon stili değişince: yüklü ikonları bırakır; verilen köklerin altında satır içi arka planı eski bir ikon olan
+        /// her öğeye aynı adlı yeni ikonu koyar (bir kez kurulan HUD, pencere ve ağaç simgeleri de değişsin).
+        /// </summary>
+        public static void IkonlariDegistir(params VisualElement[] kokler)
+        {
+            var eski = new Dictionary<Texture2D, string>();
+            foreach (var kv in hud3D)
+                if (kv.Value != null) eski[kv.Value] = kv.Key;
+            hud3D.Clear();
+            foreach (var kok in kokler)
+            {
+                if (kok == null) continue;
+                kok.Query<VisualElement>().ForEach(e =>
+                {
+                    if (e.style.backgroundImage.keyword != StyleKeyword.Undefined) return;
+                    var tex = e.style.backgroundImage.value.texture;
+                    if (tex == null || !eski.TryGetValue(tex, out var ad)) return;
+                    var yeni = ArayuzIkonu(ad);
+                    if (yeni != null && yeni != tex) e.style.backgroundImage = new StyleBackground(yeni);
+                });
+            }
         }
 
         /// <summary>
@@ -378,9 +428,11 @@ namespace KuryeTycoon
                     }
                     return;
                 }
+                // u312: kutunun kenarı panelle ayrışan şirket rengi (beyaz / krem şirket renginde de görünsün), işaret renkli zeminde okunur renk
                 Zemin(kutu, v ? UITheme.Accent : new Color(0, 0, 0, 0));
                 kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor =
-                    v ? UITheme.Accent : Ton(0.4f);
+                    v ? UITheme.AccentCizgi : Ton(0.4f);
+                if (v) isaret.style.unityBackgroundImageTintColor = UITheme.AccentText;   // doku OnayIsareti'nin tik çizimi; yalnız tonu
             }
         }
 

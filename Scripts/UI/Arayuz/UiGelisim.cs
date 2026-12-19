@@ -85,7 +85,7 @@ namespace KuryeTycoon
                     k.ad = U.Kalin(ust, d.name, "buyuk", "esnek", "tek-satir");
                     ui.Ipucu(k.ad, () => d.summary);
                     k.ad.pickingMode = PickingMode.Position;
-                    k.seviyeler = U.Seviyeler(ust, 0, d.MaxLevel, UITheme.Accent);
+                    k.seviyeler = U.Seviyeler(ust, 0, d.MaxLevel, UITheme.AccentCizgi);
                     k.seviyeAd = U.Yazi(k.kok, "", "kucuk", "soluk");
                     k.seviyeAd.style.marginTop = 2;
                     k.simdi = U.Yazi(k.kok, "", "kucuk");
@@ -160,7 +160,7 @@ namespace KuryeTycoon
                     bool gizli = !Sade.Hijyen && kind == UpgradeKind.Hijyen && lv == 0;
                     U.Goster(k.kok, !gizli);
                     if (gizli) continue;
-                    U.SeviyeAyarla(k.seviyeler, lv, d.MaxLevel, UITheme.Accent);
+                    U.SeviyeAyarla(k.seviyeler, lv, d.MaxLevel, UITheme.AccentCizgi);
                     U.Metin(k.seviyeAd, $"{d.levelNames[lv]} ({lv}/{d.MaxLevel})");
                     int dailyNow = up.DailyCost(kind);
                     U.Metin(k.simdi, d.effect(lv) + (dailyNow > 0 ? Dil.F(" · günlük {0}", Ft(dailyNow)) : ""));
@@ -205,18 +205,36 @@ namespace KuryeTycoon
             VisualElement sezonKart;
             Label sezonAd, sezonSayi, sezonAlt;
             U.Cubuk sezonCubuk;
+            U.OzetHap hapTamam, hapGun, hapOdul;
+            // u312: kart = başlık satırı (ad + ödül hapı), çubuk ve altında ilerleme yazısı; tamamlananlar sona ve soluk
             readonly List<(VisualElement kok, Label ad, Label odul, U.Cubuk cubuk, Label sayi)> satirlar =
                 new List<(VisualElement, Label, Label, U.Cubuk, Label)>();
+            readonly List<int> sira = new List<int>();
 
             protected override void Kur()
             {
+                // u312: önce bir bakışta özet (tamamlanan, kalan gün, ödül)
+                var ozet = U.OzetSeridi(kok);
+                hapTamam = U.OzetHapEkle(ozet, Dil.L("TAMAMLANAN"));
+                hapGun = U.OzetHapEkle(ozet, Dil.L("KALAN GÜN"));
+                hapOdul = U.OzetHapEkle(ozet, Dil.L("KAZANILAN ÖDÜL"));
+                hapOdul.kok.AddToClassList("son");
+                ui.Ipucu(hapOdul.kok, () =>
+                {
+                    var gm = GoalManager.I;
+                    if (gm == null) return "";
+                    long kazanilan = 0, toplamOdul = 0;
+                    foreach (var g in gm.Goals) { toplamOdul += g.reward; if (g.done) kazanilan += g.reward; }
+                    return Dil.F("Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.", Ft(kazanilan), Ft(toplamOdul), gm.completedTotal);
+                });
+
                 // Sezonluk etkinlik: aktifse ilerlemesi, 7 gün içinde başlayacaksa duyurusu (SezonEtkinlikleri)
                 sezonKart = U.El(kok, "kart");
                 sezonKart.style.marginBottom = 10;
                 var su = U.El(sezonKart, "satir");
                 sezonAd = U.Kalin(su, "", "esnek");
                 sezonSayi = U.Yazi(su, "", "kucuk", "soluk");
-                sezonCubuk = U.CubukEkle(sezonKart, 0f, UITheme.Accent);
+                sezonCubuk = U.CubukEkle(sezonKart, 0f, UITheme.AccentCizgi);
                 sezonCubuk.kok.style.marginTop = 6;
                 sezonAlt = U.Yazi(sezonKart, "", "minik", "soluk");
                 sezonAlt.style.marginTop = 5;
@@ -237,31 +255,48 @@ namespace KuryeTycoon
                 var gm = GoalManager.I;
                 if (gm == null) return;
                 SezonYenile();
-                U.Metin(baslik, Dil.F("BU HAFTANIN HEDEFLERİ · {0} GÜN KALDI", gm.DaysLeft));
+                int tamam = 0;
+                long kazanilan = 0;
+                foreach (var g in gm.Goals) if (g.done) { tamam++; kazanilan += g.reward; }
+                U.Metin(hapTamam.sayi, $"{tamam} / {gm.Goals.Count}");
+                hapTamam.Durum(gm.Goals.Count > 0 && tamam == gm.Goals.Count ? "iyi" : null);
+                U.Metin(hapGun.sayi, gm.DaysLeft.ToString());
+                hapGun.Durum(gm.DaysLeft <= 1 && tamam < gm.Goals.Count ? "uyari" : null);
+                U.Metin(hapOdul.sayi, Ft(kazanilan));
+                hapOdul.Durum(kazanilan > 0 ? "iyi" : null);
+
+                U.Metin(baslik, Dil.L("BU HAFTANIN HEDEFLERİ"));
                 while (satirlar.Count < gm.Goals.Count)
                 {
                     var kok = U.El(kap, "kart");
                     var ust = U.El(kok, "satir");
                     var ad = U.Kalin(ust, "", "esnek");
-                    var sayi = U.Yazi(ust, "", "kucuk", "soluk");
-                    var cb = U.CubukEkle(kok, 0f, UITheme.Accent);
-                    cb.kok.style.marginTop = 6;
-                    var odul = U.Yazi(kok, "", "minik", "soluk");
-                    odul.style.marginTop = 5;
+                    var odul = U.Yazi(ust, "", "hap");
+                    odul.style.marginBottom = 0;
+                    var cb = U.CubukEkle(kok, 0f, UITheme.AccentCizgi);
+                    cb.kok.style.marginTop = 8;
+                    var sayi = U.Yazi(kok, "", "minik", "soluk");
+                    sayi.style.marginTop = 4;
                     satirlar.Add((kok, ad, odul, cb, sayi));
                 }
+                // tamamlananlar sona (kartlar yerinde kalır, sıra değişince görünür sıra değişir)
+                sira.Clear();
+                for (int i = 0; i < gm.Goals.Count; i++) if (!gm.Goals[i].done) sira.Add(i);
+                for (int i = 0; i < gm.Goals.Count; i++) if (gm.Goals[i].done) sira.Add(i);
                 for (int i = 0; i < satirlar.Count; i++)
                 {
                     var (kok, ad, odul, cb, sayi) = satirlar[i];
-                    bool vr = i < gm.Goals.Count;
+                    bool vr = i < sira.Count;
                     U.Goster(kok, vr);
                     if (!vr) continue;
-                    var g = gm.Goals[i];
+                    var g = gm.Goals[sira[i]];
                     U.Metin(ad, (g.done ? "✓ " : "") + g.Title);
                     U.Renk(ad, g.done ? U.Iyi : U.YaziRengi);
-                    U.Metin(sayi, g.ProgressText);
-                    cb.Ayarla(g.Progress01, g.done ? U.Iyi : UITheme.Accent);
-                    U.Metin(odul, Dil.F("Ödül: {0}", Ft(g.reward)) + (g.reputation > 0f ? Dil.L(" + itibar") : "") + (g.done ? Dil.L(" · alındı") : ""));
+                    kok.style.opacity = g.done ? 0.7f : 1f;
+                    U.Metin(sayi, g.done ? Dil.L("tamamlandı") : g.ProgressText);
+                    cb.Ayarla(g.Progress01, g.done ? U.Iyi : UITheme.AccentCizgi);
+                    U.Metin(odul, g.done ? Dil.L("ödül alındı") : "+" + Ft(g.reward) + (g.reputation > 0f ? Dil.L(" · itibar") : ""));
+                    odul.EnableInClassList("iyi", g.done);
                 }
                 U.Metin(toplam, Dil.F("Bugüne kadar tamamlanan hedef: {0}", gm.completedTotal));
             }
@@ -281,7 +316,7 @@ namespace KuryeTycoon
                     {
                         float v = se.hedefTeslimat > 0 ? Mathf.Clamp01(se.BugunkuTeslimat / (float)se.hedefTeslimat) : 0f;
                         U.Metin(sezonSayi, Dil.F("{0} / {1} teslimat · {2} gün", se.BugunkuTeslimat, se.hedefTeslimat, se.KalanGun));
-                        sezonCubuk.Ayarla(v, v >= 1f ? U.Iyi : UITheme.Accent);
+                        sezonCubuk.Ayarla(v, v >= 1f ? U.Iyi : UITheme.AccentCizgi);
                         U.Goster(sezonCubuk.kok, true);
                         U.Metin(sezonAlt, Dil.F("İptal + kaçan en fazla %{0:0}. Ödül: para, itibar, kalıcı +%1 komisyon", se.kayipSiniri * 100f) +
                                           (gercek ? " (×1,5)" : "") + (se.kampanya ? Dil.L(" · kampanya yayında") : "") + (se.prim ? Dil.L(" · kurye primi") : "") + ".");

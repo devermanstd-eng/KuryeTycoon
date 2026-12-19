@@ -68,7 +68,7 @@ namespace KuryeTycoon
                     {
                         var t = yakin[i].t;
                         y.KartBasla();
-                        y.Cubuk(t.ad, yakin[i].v, UITheme.Accent, Metin(t));
+                        y.Cubuk(t.ad, yakin[i].v, UITheme.AccentCizgi, Metin(t));
                         y.Kucuk(t.aciklama);
                         y.KartBitir();
                     }

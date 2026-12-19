@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	дороги и тротуары
 üst ortada kare hızı ve en uzun kare	FPS и самый долгий кадр сверху
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Пакет города не установлен: вблизи видны коробки.
 Şehir ve hava sesleri	Звуки города и погоды
+ · itibar	 · репутация
+ödül alındı	награда получена
+3B	3D
+Çizim	Рисунок
+Çizim: kalın konturlu · 3B: gölgeli	Рисунок: толстый контур · 3D: объёмные
+İkon stili	Стиль значков
+BU HAFTANIN HEDEFLERİ	ЦЕЛИ ЭТОЙ НЕДЕЛИ
+TAMAMLANAN	ВЫПОЛНЕНО
+KALAN GÜN	ОСТАЛОСЬ ДНЕЙ
+KAZANILAN ÖDÜL	ПОЛУЧЕНО НАГРАД
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	На этой неделе получено наград: {0} / {1} · всего выполнено целей: {2}.
+Gece siparişleri kaçıyor	Ночные заказы теряются
+Gelir, gider ve kasa	Доход, расход и касса
+Henüz hareket yok.	Операций пока нет.
+Kilometre taşları	Рубежи
+Ortalama teslim {0:0} dk. 	Средняя доставка {0:0} мин. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	В среднем {0:0.#} курьеров простаивают. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	В среднем {0:0.#} заказов ждут курьера. 
+Son 40 hareket, en yenisi üstte.	Последние 40 операций, новые сверху.
+Yatacak ödeme yok.	Нет ожидающих выплат.
+Yatacak ödemeler	Ожидающие выплаты
+ay	мес.
+hafta	нед.
+En iyi gün	Лучший день
+En iyi hafta	Лучшая неделя
+En iyi ay	Лучший месяц
+bekleyen sipariş − boşta kurye	ожидающие заказы − свободные курьеры
+itibar {0:0.00} · {1} kurye	репутация {0:0.00} · курьеров: {1}
+{0:00}:00 civarı	около {0:00}:00
+{0:00}:00 civarı kurye boşta	Около {0:00}:00 курьеры простаивают
+{0:00}:00 civarı kurye eksik	Около {0:00}:00 не хватает курьеров
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: теряется {2:0}%
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Выведи больше курьеров (найм, смены, надбавка за час пик) или предложи доставку ко времени: такие заказы переносят спрос на спокойные часы.
+İtibar ve kurye sayısı	Репутация и число курьеров

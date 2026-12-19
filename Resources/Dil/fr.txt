@@ -3544,7 +3544,7 @@ Veriler her gece gün sonunda kaydedilir. Haftalık ve aylık görünümde değe
 Grafiğin üstüne gelince o dönemin değeri başlıkta yazar.	Survole un graphique pour voir la valeur de cette période dans le titre.
 Grafikler ilk gün sonundan sonra görünür.	Les graphiques apparaissent après la fin du premier jour.
 gün	jours
-Net kâr · son {0} {1}	Bénéfice net · {0} derniers {1}
+Net kâr · son {0} {1}	Bénéfice net · sur {0} {1}
 günde {0}	{0} par jour
 Gelir {0} · gider {1} ({2} gün)	Revenus {0} · dépenses {1} ({2} jours)
 günde ~{0:0.#}	~{0:0.#} par jour
@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	routes et trottoirs
 üst ortada kare hızı ve en uzun kare	FPS et image la plus longue en haut au centre
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Pack de ville non installé : en zoomant, bâtiments en boîtes.
 Şehir ve hava sesleri	Sons de ville et météo
+ · itibar	 · réputation
+ödül alındı	récompense obtenue
+3B	3D
+Çizim	Dessin
+Çizim: kalın konturlu · 3B: gölgeli	Dessin : contours épais · 3D : ombré
+İkon stili	Style des icônes
+BU HAFTANIN HEDEFLERİ	OBJECTIFS DE LA SEMAINE
+TAMAMLANAN	TERMINÉS
+KALAN GÜN	JOURS RESTANTS
+KAZANILAN ÖDÜL	RÉCOMPENSES GAGNÉES
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	Cette semaine : {0} / {1} récompenses obtenues · {2} objectifs atteints jusqu'ici.
+Gece siparişleri kaçıyor	Des commandes de nuit sont perdues
+Gelir, gider ve kasa	Revenus, dépenses et trésorerie
+Henüz hareket yok.	Aucun mouvement pour l'instant.
+Kilometre taşları	Étapes
+Ortalama teslim {0:0} dk. 	Livraison moyenne {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	En moyenne, {0:0.#} livreurs attendent sans course. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	En moyenne, {0:0.#} commandes attendent un livreur. 
+Son 40 hareket, en yenisi üstte.	40 derniers mouvements, le plus récent en haut.
+Yatacak ödeme yok.	Aucun paiement en attente.
+Yatacak ödemeler	Paiements à venir
+ay	mois
+hafta	semaines
+En iyi gün	Meilleur jour
+En iyi hafta	Meilleure semaine
+En iyi ay	Meilleur mois
+bekleyen sipariş − boşta kurye	commandes en attente − livreurs libres
+itibar {0:0.00} · {1} kurye	réputation {0:0.00} · {1} livreurs
+{0:00}:00 civarı	vers {0:00}:00
+{0:00}:00 civarı kurye boşta	Livreurs inoccupés vers {0:00}:00
+{0:00}:00 civarı kurye eksik	Manque de livreurs vers {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1} : {2:0} % perdues
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Mets plus de livreurs au travail (embauche, équipes, prime d'affluence) ou propose la livraison planifiée : les commandes planifiées déplacent la demande vers les heures creuses.
+İtibar ve kurye sayısı	Réputation et nombre de livreurs

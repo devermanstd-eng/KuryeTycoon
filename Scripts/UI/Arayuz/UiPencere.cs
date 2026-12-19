@@ -67,12 +67,28 @@ namespace KuryeTycoon
                     // v2: alttaki tepside yan yana yuvarlak düğmeler; boyut ve renkler HudV2.uss'te
                     if (o.kok.style.height.keyword != StyleKeyword.Null) o.kok.style.height = StyleKeyword.Null;
                     ZeminSil(o.kok);
-                    RenkSil(o.yazi);
-                    // Kenar şirket rengi; seçili düğmede sarı (dolgu sarısı HudV2.uss'te)
-                    V2Cerceve(o.disk, aktif ? V2AktifKenar : UITheme.Accent);
+                    if (U.Toon || !aktif)
+                    {
+                        // Kenar şirket rengi; toon'da seçili düğme sarı (dolgu OyunToon.uss'te)
+                        RenkSil(o.yazi); ZeminSil(o.yazi); ZeminSil(o.disk);
+                        // u312: kenar panelle ayrışan şirket rengi (beyaz / krem şirket renginde disk kenarı kaybolmasın)
+                        V2Cerceve(o.disk, aktif ? V2AktifKenar : U.Toon ? (Color)UITheme.Accent : UITheme.AccentCizgi);
+                    }
+                    else
+                    {
+                        // u312: seçili düğme şirket renginde (eskiden sabit sarı / çivit): disk şirket renginin açık (karanlıkta koyu)
+                        // tonu, kenarı şirket renginin koyusu, ad etiketi şirket rengi zeminde okunur yazı
+                        Color acc = UITheme.Accent; acc.a = 1f;
+                        Color disk = V2Karanlik ? (Color)new Color32(41, 45, 61, 255) : Color.white;
+                        U.Zemin(o.disk, Color.Lerp(disk, acc, V2Karanlik ? 0.42f : 0.28f));
+                        V2Cerceve(o.disk, Color.Lerp(acc, V2Karanlik ? Color.black : (Color)new Color32(43, 29, 58, 255), 0.3f));
+                        U.Zemin(o.yazi, acc);
+                        U.Renk(o.yazi, UITheme.AccentText);
+                    }
                 }
                 else
                 {
+                ZeminSil(o.yazi);   // u312: v2'de seçili etiketin şirket rengi zemini klasiğe geçince kalmasın
                 if (o.kok.style.height != h) o.kok.style.height = h;
                 if (aktif) U.Zemin(o.kok, UITheme.Accent); else ZeminSil(o.kok);
                 float isz = Mathf.Clamp(h - 30f, 18f, 30f);

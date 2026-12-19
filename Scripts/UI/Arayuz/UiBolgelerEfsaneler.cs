@@ -47,7 +47,7 @@ namespace KuryeTycoon
                 if (!BolgeMudurleri.Acik) { y.Uyari(Dil.L("İkinci bölge açılınca müdür atayabilirsin (Gelişim > yeni bölge).")); return; }
 
                 y.KutularBasla();
-                y.Kutu(Dil.L("Müdürler"), $"{bm.Mudurler.Count} / {map.UnlockLevel}", Dil.L("açık bölge başına bir"), UITheme.Accent);
+                y.Kutu(Dil.L("Müdürler"), $"{bm.Mudurler.Count} / {map.UnlockLevel}", Dil.L("açık bölge başına bir"), UITheme.AccentCizgi);
                 y.Kutu(Dil.L("Günlük maaş"), Ft(bm.GunlukToplamMaas), Dil.F("toplam ödenen {0}", Ft(bm.odenen)));
                 int yen = 0, imz = 0;
                 foreach (var m in bm.Mudurler) { yen += m.yenilenen; imz += m.imzalanan; }

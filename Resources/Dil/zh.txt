@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	道路与人行道
 üst ortada kare hızı ve en uzun kare	顶部居中显示帧率和最长帧
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	城市资源包未安装：放大后显示简单方块建筑。
 Şehir ve hava sesleri	城市与天气音效
+ · itibar	 · 口碑
+ödül alındı	奖励已领取
+3B	3D
+Çizim	手绘
+Çizim: kalın konturlu · 3B: gölgeli	手绘：粗轮廓 · 3D：立体阴影
+İkon stili	图标风格
+BU HAFTANIN HEDEFLERİ	本周目标
+TAMAMLANAN	已完成
+KALAN GÜN	剩余天数
+KAZANILAN ÖDÜL	已获奖励
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	本周已领取 {0} / {1} 个奖励 · 累计完成 {2} 个目标。
+Gece siparişleri kaçıyor	夜间订单在流失
+Gelir, gider ve kasa	收入、支出与现金
+Henüz hareket yok.	暂无流水。
+Kilometre taşları	里程碑
+Ortalama teslim {0:0} dk. 	平均配送 {0:0} 分钟。
+Ortalama {0:0.#} kurye boşta bekliyor. 	平均有 {0:0.#} 名骑手空闲。
+Ortalama {0:0.#} sipariş kurye bekliyor. 	平均有 {0:0.#} 个订单等待骑手。
+Son 40 hareket, en yenisi üstte.	最近 40 条流水，最新的在最上面。
+Yatacak ödeme yok.	暂无待付款项。
+Yatacak ödemeler	待付款项
+ay	个月
+hafta	周
+En iyi gün	最佳日
+En iyi hafta	最佳周
+En iyi ay	最佳月
+bekleyen sipariş − boşta kurye	待处理订单 − 空闲骑手
+itibar {0:0.00} · {1} kurye	口碑 {0:0.00} · {1} 名骑手
+{0:00}:00 civarı	{0:00}:00 左右
+{0:00}:00 civarı kurye boşta	{0:00}:00 左右骑手空闲
+{0:00}:00 civarı kurye eksik	{0:00}:00 左右骑手不足
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}：流失 {2:0}%
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	增加在岗骑手（招人、排班、高峰补贴），或提供预约配送：预约订单会把需求移到清闲时段。
+İtibar ve kurye sayısı	口碑与骑手数量

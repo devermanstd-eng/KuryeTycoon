@@ -56,7 +56,7 @@ namespace KuryeTycoon
                     bool su = aktif != null && w.startHour == aktif.startHour && w.percent == aktif.percent;
                     bool bitti = clock.Hour >= w.endHour;
                     y.Tablo(new[] { $"{w.TimeText} · {w.label}", Yuzde(w.percent), su ? Dil.L("şu an") : bitti ? Dil.L("bitti") : "" }, false,
-                            su ? U.Iyi : bitti ? U.Soluk : UITheme.Accent,
+                            su ? U.Iyi : bitti ? U.Soluk : UITheme.AccentCizgi,
                             new Color?[] { bitti ? U.Soluk : (Color?)null, null, su ? U.Iyi : U.Soluk });
                 }
 

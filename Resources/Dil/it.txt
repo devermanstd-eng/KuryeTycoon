@@ -3544,7 +3544,7 @@ Veriler her gece gün sonunda kaydedilir. Haftalık ve aylık görünümde değe
 Grafiğin üstüne gelince o dönemin değeri başlıkta yazar.	Passa il mouse su un grafico per vedere nel titolo il valore di quel periodo.
 Grafikler ilk gün sonundan sonra görünür.	I grafici compaiono dopo la fine del primo giorno.
 gün	giorni
-Net kâr · son {0} {1}	Profitto netto · ultimi {0} {1}
+Net kâr · son {0} {1}	Profitto netto · su {0} {1}
 günde {0}	{0} al giorno
 Gelir {0} · gider {1} ({2} gün)	Entrate {0} · spese {1} ({2} giorni)
 günde ~{0:0.#}	~{0:0.#} al giorno
@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	strade e marciapiedi
 üst ortada kare hızı ve en uzun kare	FPS e fotogramma più lungo in alto al centro
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Pacchetto città non installato: zoomando si vedono edifici a scatola.
 Şehir ve hava sesleri	Suoni di città e meteo
+ · itibar	 · reputazione
+ödül alındı	premio ricevuto
+3B	3D
+Çizim	Disegno
+Çizim: kalın konturlu · 3B: gölgeli	Disegno: contorni spessi · 3D: ombreggiato
+İkon stili	Stile icone
+BU HAFTANIN HEDEFLERİ	OBIETTIVI DELLA SETTIMANA
+TAMAMLANAN	COMPLETATI
+KALAN GÜN	GIORNI RIMASTI
+KAZANILAN ÖDÜL	PREMI OTTENUTI
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	Questa settimana {0} / {1} premi ricevuti · finora {2} obiettivi completati.
+Gece siparişleri kaçıyor	Si perdono ordini notturni
+Gelir, gider ve kasa	Entrate, spese e cassa
+Henüz hareket yok.	Ancora nessun movimento.
+Kilometre taşları	Tappe
+Ortalama teslim {0:0} dk. 	Consegna media {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	In media {0:0.#} rider restano inattivi. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	In media {0:0.#} ordini attendono un rider. 
+Son 40 hareket, en yenisi üstte.	Ultimi 40 movimenti, il più recente in alto.
+Yatacak ödeme yok.	Nessun pagamento in sospeso.
+Yatacak ödemeler	Pagamenti in sospeso
+ay	mesi
+hafta	settimane
+En iyi gün	Giorno migliore
+En iyi hafta	Settimana migliore
+En iyi ay	Mese migliore
+bekleyen sipariş − boşta kurye	ordini in attesa − rider liberi
+itibar {0:0.00} · {1} kurye	reputazione {0:0.00} · {1} rider
+{0:00}:00 civarı	verso le {0:00}:00
+{0:00}:00 civarı kurye boşta	Rider inattivi verso le {0:00}:00
+{0:00}:00 civarı kurye eksik	Mancano rider verso le {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: perso il {2:0}%
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Metti al lavoro più rider (assunzioni, turni, bonus di punta) o offri la consegna programmata: gli ordini programmati spostano la domanda nelle ore tranquille.
+İtibar ve kurye sayısı	Reputazione e numero di rider

@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	drogi i chodniki
 üst ortada kare hızı ve en uzun kare	FPS i najdłuższa klatka u góry
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Paczka miasta nie zainstalowana: po przybliżeniu proste bryły.
 Şehir ve hava sesleri	Dźwięki miasta i pogody
+ · itibar	 · reputacja
+ödül alındı	nagroda odebrana
+3B	3D
+Çizim	Rysunek
+Çizim: kalın konturlu · 3B: gölgeli	Rysunek: grube kontury · 3D: cieniowane
+İkon stili	Styl ikon
+BU HAFTANIN HEDEFLERİ	CELE NA TEN TYDZIEŃ
+TAMAMLANAN	UKOŃCZONE
+KALAN GÜN	POZOSTAŁE DNI
+KAZANILAN ÖDÜL	ZDOBYTE NAGRODY
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	W tym tygodniu odebrano {0} / {1} nagród · dotąd ukończono {2} celów.
+Gece siparişleri kaçıyor	Nocne zamówienia przepadają
+Gelir, gider ve kasa	Przychody, koszty i kasa
+Henüz hareket yok.	Brak operacji.
+Kilometre taşları	Kamienie milowe
+Ortalama teslim {0:0} dk. 	Średnia dostawa {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	Średnio {0:0.#} kurierów czeka bez pracy. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	Średnio {0:0.#} zamówień czeka na kuriera. 
+Son 40 hareket, en yenisi üstte.	Ostatnie 40 operacji, najnowsze na górze.
+Yatacak ödeme yok.	Brak oczekujących wypłat.
+Yatacak ödemeler	Oczekujące wypłaty
+ay	mies.
+hafta	tyg.
+En iyi gün	Najlepszy dzień
+En iyi hafta	Najlepszy tydzień
+En iyi ay	Najlepszy miesiąc
+bekleyen sipariş − boşta kurye	czekające zamówienia − wolni kurierzy
+itibar {0:0.00} · {1} kurye	reputacja {0:0.00} · kurierzy: {1}
+{0:00}:00 civarı	około {0:00}:00
+{0:00}:00 civarı kurye boşta	Wolni kurierzy około {0:00}:00
+{0:00}:00 civarı kurye eksik	Brak kurierów około {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: przepada {2:0}%
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Zwiększ liczbę pracujących kurierów (nowi kurierzy, zmiany, premia za szczyt) albo zaoferuj dostawę planowaną: zamówienia planowane przesuwają popyt na spokojne godziny.
+İtibar ve kurye sayısı	Reputacja i liczba kurierów

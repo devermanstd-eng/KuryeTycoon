@@ -85,8 +85,62 @@ namespace KuryeTycoon
                 if (st.background == null || !st.background.name.StartsWith("renkli")) st.textColor = Yazi(st.textColor);
         }
 
+        /// <summary>Şirketin ana rengi (kurulumda seçilen). Zemin olarak kullanılır (başlık şeridi, seçili seçenek, ana düğme).</summary>
         public static Color Accent => CompanyProfile.Primary;
-        public static Color AccentText => CompanyProfile.Secondary;
+
+        /// <summary>
+        /// u312: şirket rengi zeminin üstündeki yazı / simge. İkincil renk ana renkle yeterince ayrışıyorsa (WCAG kontrastı 3:1)
+        /// o; değilse beyaz ya da koyu mürekkepten hangisi daha okunursa (ör. sarı ana renk + beyaz ikincil: yazı koyu olur).
+        /// </summary>
+        public static Color AccentText
+        {
+            get
+            {
+                Color p = CompanyProfile.Primary, s = CompanyProfile.Secondary;
+                if (Kontrast(p, s) >= 3f) return s;
+                return Kontrast(p, Color.white) >= Kontrast(p, Murekkep) ? Color.white : Murekkep;
+            }
+        }
+
+        /// <summary>
+        /// u312: şirket rengi panelin üstünde çizgi, çubuk, nokta ya da kenar olarak (zemin değil). Panelle en az 2,4:1 ayrışır:
+        /// ana renk panele çok yakınsa (krem panelde beyaz / açık sarı, koyu panelde siyah / lacivert) tonu korunarak koyulaştırılır
+        /// ya da açılır. Panel rengi o anki temadan (açık, karanlık, toon: U.PanelRengi).
+        /// </summary>
+        public static Color AccentCizgi
+        {
+            get
+            {
+                Color p = CompanyProfile.Primary;
+                p.a = 1f;
+                Color zemin = U.PanelRengi;
+                if (Kontrast(p, zemin) >= 2.4f) return p;
+                Color hedef = GoreliParlaklik(zemin) < 0.25f ? Color.white : Murekkep;
+                for (int i = 1; i <= 10; i++)
+                {
+                    var c = Color.Lerp(p, hedef, i * 0.1f);
+                    if (Kontrast(c, zemin) >= 2.4f) return c;
+                }
+                return hedef;
+            }
+        }
+
+        static readonly Color Murekkep = new Color32(43, 29, 58, 255);
+
+        /// <summary>WCAG göreli parlaklık (sRGB → doğrusal).</summary>
+        public static float GoreliParlaklik(Color c)
+        {
+            float D(float v) => v <= 0.03928f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+            return 0.2126f * D(c.r) + 0.7152f * D(c.g) + 0.0722f * D(c.b);
+        }
+
+        /// <summary>WCAG kontrast oranı (1 … 21).</summary>
+        public static float Kontrast(Color a, Color b)
+        {
+            float la = GoreliParlaklik(a), lb = GoreliParlaklik(b);
+            if (la < lb) { var t = la; la = lb; lb = t; }
+            return (la + 0.05f) / (lb + 0.05f);
+        }
 
         // ---------- Dokular (GUIStyle arka planları için 9-dilimli) ----------
 

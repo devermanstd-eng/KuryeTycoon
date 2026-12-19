@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	도로와 인도
 üst ortada kare hızı ve en uzun kare	상단 가운데 FPS와 최장 프레임
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	도시 팩 미설치: 확대하면 단순한 상자 건물이 보입니다.
 Şehir ve hava sesleri	도시·날씨 소리
+ · itibar	 · 평판
+ödül alındı	보상 받음
+3B	3D
+Çizim	일러스트
+Çizim: kalın konturlu · 3B: gölgeli	일러스트: 굵은 외곽선 · 3D: 입체 음영
+İkon stili	아이콘 스타일
+BU HAFTANIN HEDEFLERİ	이번 주 목표
+TAMAMLANAN	완료
+KALAN GÜN	남은 날
+KAZANILAN ÖDÜL	받은 보상
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	이번 주 보상 {0} / {1}개 받음 · 지금까지 목표 {2}개 달성.
+Gece siparişleri kaçıyor	야간 주문을 놓치고 있음
+Gelir, gider ve kasa	수입, 비용, 보유 자금
+Henüz hareket yok.	아직 거래가 없습니다.
+Kilometre taşları	마일스톤
+Ortalama teslim {0:0} dk. 	평균 배달 {0:0}분. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	평균 {0:0.#}명의 라이더가 대기 중입니다. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	평균 {0:0.#}건의 주문이 라이더를 기다립니다. 
+Son 40 hareket, en yenisi üstte.	최근 거래 40건, 최신순.
+Yatacak ödeme yok.	예정된 지급이 없습니다.
+Yatacak ödemeler	지급 예정
+ay	개월
+hafta	주
+En iyi gün	최고의 날
+En iyi hafta	최고의 주
+En iyi ay	최고의 달
+bekleyen sipariş − boşta kurye	대기 주문 − 대기 라이더
+itibar {0:0.00} · {1} kurye	평판 {0:0.00} · 라이더 {1}명
+{0:00}:00 civarı	{0:00}:00 무렵
+{0:00}:00 civarı kurye boşta	{0:00}:00 무렵 라이더가 남음
+{0:00}:00 civarı kurye eksik	{0:00}:00 무렵 라이더 부족
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% 놓침
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	일하는 라이더를 늘리거나(신규 채용, 근무조, 혼잡 수당) 예약 배달을 제공하세요. 예약 주문은 수요를 한가한 시간으로 옮깁니다.
+İtibar ve kurye sayısı	평판과 라이더 수

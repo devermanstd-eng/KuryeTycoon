@@ -3544,7 +3544,7 @@ Veriler her gece gün sonunda kaydedilir. Haftalık ve aylık görünümde değe
 Grafiğin üstüne gelince o dönemin değeri başlıkta yazar.	Passe o mouse sobre um gráfico para ver o valor daquele período no título.
 Grafikler ilk gün sonundan sonra görünür.	Os gráficos aparecem depois que o primeiro dia termina.
 gün	dias
-Net kâr · son {0} {1}	Lucro líquido · últimos {0} {1}
+Net kâr · son {0} {1}	Lucro líquido · em {0} {1}
 günde {0}	{0} por dia
 Gelir {0} · gider {1} ({2} gün)	Receita {0} · despesas {1} ({2} dias)
 günde ~{0:0.#}	~{0:0.#} por dia
@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	ruas e calçadas
 üst ortada kare hızı ve en uzun kare	FPS e quadro mais longo no topo
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Pacote de cidade não instalado: ao aproximar, prédios em caixa.
 Şehir ve hava sesleri	Sons da cidade e do clima
+ · itibar	 · reputação
+ödül alındı	recompensa recebida
+3B	3D
+Çizim	Desenho
+Çizim: kalın konturlu · 3B: gölgeli	Desenho: contorno grosso · 3D: sombreado
+İkon stili	Estilo dos ícones
+BU HAFTANIN HEDEFLERİ	METAS DESTA SEMANA
+TAMAMLANAN	CONCLUÍDAS
+KALAN GÜN	DIAS RESTANTES
+KAZANILAN ÖDÜL	RECOMPENSAS GANHAS
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	Esta semana: {0} / {1} recompensas recebidas · {2} metas concluídas até agora.
+Gece siparişleri kaçıyor	Pedidos noturnos estão sendo perdidos
+Gelir, gider ve kasa	Receita, despesas e caixa
+Henüz hareket yok.	Ainda não há movimentações.
+Kilometre taşları	Marcos
+Ortalama teslim {0:0} dk. 	Entrega média {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	Em média, {0:0.#} entregadores ficam ociosos. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	Em média, {0:0.#} pedidos esperam um entregador. 
+Son 40 hareket, en yenisi üstte.	Últimas 40 movimentações, a mais recente no topo.
+Yatacak ödeme yok.	Nenhum pagamento pendente.
+Yatacak ödemeler	Pagamentos pendentes
+ay	meses
+hafta	semanas
+En iyi gün	Melhor dia
+En iyi hafta	Melhor semana
+En iyi ay	Melhor mês
+bekleyen sipariş − boşta kurye	pedidos em espera − entregadores livres
+itibar {0:0.00} · {1} kurye	reputação {0:0.00} · {1} entregadores
+{0:00}:00 civarı	por volta das {0:00}:00
+{0:00}:00 civarı kurye boşta	Entregadores ociosos por volta das {0:00}:00
+{0:00}:00 civarı kurye eksik	Faltam entregadores por volta das {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% perdidos
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Coloque mais entregadores trabalhando (contratar, turnos, bônus de pico) ou ofereça entrega agendada: pedidos agendados levam a demanda para horas tranquilas.
+İtibar ve kurye sayısı	Reputação e número de entregadores

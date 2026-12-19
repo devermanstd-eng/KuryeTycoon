@@ -62,7 +62,7 @@ namespace KuryeTycoon
                 {
                     y.KartBasla();
                     y.Baslik($"{m.T.ad} · {m.T.tur}");
-                    y.Cubuk(Dil.L("Popülerlik"), Mathf.Clamp01(m.populerlik / SanalMutfak.EnFazlaPopulerlik), m.populerlik >= 1f ? U.Iyi : m.populerlik >= 0.6f ? UITheme.Accent : U.Uyari, $"{m.populerlik:0.00}");
+                    y.Cubuk(Dil.L("Popülerlik"), Mathf.Clamp01(m.populerlik / SanalMutfak.EnFazlaPopulerlik), m.populerlik >= 1f ? U.Iyi : m.populerlik >= 0.6f ? UITheme.AccentCizgi : U.Uyari, $"{m.populerlik:0.00}");
                     y.HapSatirBasla();
                     y.Hap(Dil.F("menü {0}/3", m.menu), null, Dil.F("puan +{0:0.0}", 0.1f * (m.menu - 1)));
                     y.Hap(Dil.F("bugün {0} · {1}", m.bugunSiparis, Ft(m.bugunSatis)));

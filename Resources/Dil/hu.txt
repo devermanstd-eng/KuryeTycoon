@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	utak és járdák
 üst ortada kare hızı ve en uzun kare	FPS és leghosszabb képkocka felül középen
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	A városcsomag nincs telepítve: közelről egyszerű dobozépületek.
 Şehir ve hava sesleri	Város- és időjáráshangok
+ · itibar	 · hírnév
+ödül alındı	jutalom megkapva
+3B	3D
+Çizim	Rajzolt
+Çizim: kalın konturlu · 3B: gölgeli	Rajzolt: vastag körvonal · 3D: árnyalt
+İkon stili	Ikonstílus
+BU HAFTANIN HEDEFLERİ	A HÉT CÉLJAI
+TAMAMLANAN	KÉSZ
+KALAN GÜN	HÁTRALÉVŐ NAP
+KAZANILAN ÖDÜL	MEGSZERZETT JUTALOM
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	Ezen a héten {0} / {1} jutalom megkapva · eddig {2} cél teljesítve.
+Gece siparişleri kaçıyor	Elvesznek az éjszakai rendelések
+Gelir, gider ve kasa	Bevétel, kiadás és kassza
+Henüz hareket yok.	Még nincs tranzakció.
+Kilometre taşları	Mérföldkövek
+Ortalama teslim {0:0} dk. 	Átlagos kiszállítás {0:0} perc. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	Átlagosan {0:0.#} futár áll üresjáratban. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	Átlagosan {0:0.#} rendelés vár futárra. 
+Son 40 hareket, en yenisi üstte.	Az utolsó 40 tranzakció, a legújabb felül.
+Yatacak ödeme yok.	Nincs függő kifizetés.
+Yatacak ödemeler	Függő kifizetések
+ay	hónap
+hafta	hét
+En iyi gün	Legjobb nap
+En iyi hafta	Legjobb hét
+En iyi ay	Legjobb hónap
+bekleyen sipariş − boşta kurye	várakozó rendelés − szabad futár
+itibar {0:0.00} · {1} kurye	hírnév {0:0.00} · {1} futár
+{0:00}:00 civarı	{0:00}:00 körül
+{0:00}:00 civarı kurye boşta	Szabad futárok {0:00}:00 körül
+{0:00}:00 civarı kurye eksik	Futárhiány {0:00}:00 körül
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% elvész
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Állíts munkába több futárt (új futár, műszak, csúcsidős prémium), vagy kínálj ütemezett kiszállítást: az ütemezett rendelések a csendes órákra terelik a forgalmat.
+İtibar ve kurye sayısı	Hírnév és futárok száma

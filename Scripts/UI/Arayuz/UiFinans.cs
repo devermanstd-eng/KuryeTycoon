@@ -44,10 +44,7 @@ namespace KuryeTycoon
                     case 0: Ozet(e); break;
                     case 1: Odemeler(e); break;
                     case 2: Vergi(e, clock); break;
-                    case 3:
-                        y.Bolum(Dil.L("Hesap hareketleri"), Dil.L("Son 25 hareket, en yenisi üstte."));
-                        for (int i = 0; i < Mathf.Min(25, e.Ledger.Count); i++) y.Kucuk(e.Ledger[i]);
-                        break;
+                    case 3: Hareketler(e); break;
                     default:
                         Sigorta(e);
                         KilometreTaslari();
@@ -320,12 +317,46 @@ namespace KuryeTycoon
                 if (Sade.NakitBorcu || e.TotalCashHeld > 0) y.Kutu(Dil.L("Kuryelerdeki nakit"), Ft(e.TotalCashHeld), Dil.L("şirkete borçları"));
                 if (e.depositsHeld > 0) y.Kutu(Dil.L("Depozitolar"), Ft(e.depositsHeld), Dil.L("iade borcu"), null, Dil.L("Gelir değil: ekipmanı iade eden kuryeye geri ödenir."));
                 y.KutularBitir();
-                if (e.Payouts.Count > 0)
+                y.Bolum(Dil.L("Yatacak ödemeler"));
+                if (e.Payouts.Count == 0) y.Yazi(Dil.L("Yatacak ödeme yok."), "bos-durum");
+                else
                 {
+                    y.KartBasla();   // u312: tablo kartta
                     y.Tablo(new[] { Dil.L("Kurye"), Dil.L("Tutar"), Dil.L("Yatacağı gün") }, true);
                     foreach (var p in e.Payouts)
                         y.Tablo(new[] { p.courierName + (p.early ? Dil.L(" (erken)") : ""), Ft(p.amount), GameClock.I.DateOf(p.payDay).Split(',')[0] });
+                    y.KartBitir();
                 }
+            }
+
+            /// <summary>
+            /// u312: hesap hareketleri güne göre gruplu tablo: gün başlığı, her satırda açıklama ve saat; girişler yeşil, çıkışlar
+            /// kırmızı nokta (eskiden 25 satırlık düz yazı listesi). Kayıt satırı "12 Mart 14:30  metin" biçiminde (EconomyManager.Log).
+            /// </summary>
+            void Hareketler(EconomyManager e)
+            {
+                y.Bolum(Dil.L("Hesap hareketleri"), Dil.L("Son 40 hareket, en yenisi üstte."));
+                if (e.Ledger.Count == 0) { y.Yazi(Dil.L("Henüz hareket yok."), "bos-durum"); return; }
+                string sonGun = null;
+                y.KartBasla();
+                for (int i = 0; i < Mathf.Min(40, e.Ledger.Count); i++)
+                {
+                    string satir = e.Ledger[i];
+                    int ayrac = satir.IndexOf("  ", System.StringComparison.Ordinal);
+                    string zaman = ayrac > 0 ? satir.Substring(0, ayrac) : "";
+                    string metin = ayrac > 0 ? satir.Substring(ayrac + 2) : satir;
+                    int bosluk = zaman.LastIndexOf(' ');
+                    string gun = bosluk > 0 ? zaman.Substring(0, bosluk) : zaman;
+                    string saat = bosluk > 0 ? zaman.Substring(bosluk + 1) : "";
+                    if (gun != sonGun)
+                    {
+                        y.Tablo(new[] { gun, "" }, true);
+                        sonGun = gun;
+                    }
+                    Color nokta = metin.StartsWith("+") ? U.Iyi : metin.StartsWith("−") || metin.StartsWith("-") ? U.Kotu : U.Soluk;
+                    y.Tablo(new[] { metin, saat }, false, nokta, new Color?[] { null, U.Soluk });
+                }
+                y.KartBitir();
             }
 
             void Vergi(EconomyManager e, GameClock clock)
@@ -346,8 +377,9 @@ namespace KuryeTycoon
                 DonemTablosu(e.Year, Dil.L("Bu yıl"), null, null);
                 if (!string.IsNullOrEmpty(e.LastTaxSummary))
                 {
-                    y.Bolum(Dil.L("Son vergi dönemi"));
-                    y.Kucuk(e.LastTaxSummary);
+                    // u312: geçmiş dönemin uzun özeti kapalı bölümde
+                    if (y.KatlanirBasla("finans-vergi-son", Dil.L("Son vergi dönemi"))) y.Kucuk(e.LastTaxSummary);
+                    y.KatlanirBitir();
                 }
             }
 
@@ -433,11 +465,9 @@ namespace KuryeTycoon
             {
                 var ms = Milestones.I;
                 if (ms == null) return;
-                y.Bolum(Dil.F("Kilometre taşları: {0}/{1}", ms.ReachedCount, ms.Defs.Count));
-                y.SatirBasla();
-                y.Dugme(ui.showMilestones ? Dil.L("Gizle") : Dil.L("Göster"), () => ui.showMilestones = !ui.showMilestones, true, "kucuk-dg");
-                y.SatirBitir();
-                if (!ui.showMilestones) return;
+                // u312: "Göster / Gizle" düğmesi yerine katlanır bölüm (başlıkta ulaşılan / toplam)
+                bool ac = y.KatlanirBasla("finans-kilometre", Dil.L("Kilometre taşları"), $"{ms.ReachedCount} / {ms.Defs.Count}");
+                if (ac)
                 foreach (var m in ms.Defs)
                 {
                     string odul = m.RewardText;
@@ -449,6 +479,7 @@ namespace KuryeTycoon
                         y.Kucuk($"{m.title}" + (string.IsNullOrEmpty(ilerleme) ? "" : $" ({ilerleme})") + (odul.Length > 0 ? Dil.F(" · ödül: {0}", odul) : ""));
                     }
                 }
+                y.KatlanirBitir();
             }
         }
     }

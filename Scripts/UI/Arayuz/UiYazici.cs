@@ -439,7 +439,7 @@ namespace KuryeTycoon
                     bool sec = i == secili;
                     kart.EnableInClassList("dil-secili", sec);
                     if (SinifliSecim) continue;   // u196: çerçeve rengi USS'ten
-                    if (sec) { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = UITheme.Accent; }
+                    if (sec) { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = UITheme.AccentCizgi; }
                     else { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = StyleKeyword.Null; }
                 }
             }

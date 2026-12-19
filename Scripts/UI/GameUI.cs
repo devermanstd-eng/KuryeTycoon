@@ -565,7 +565,7 @@ namespace KuryeTycoon
 
         // ---------------------------------------------------------------- grafikler (son 30 gün)
 
-        bool showMilestones;
+
 
         int financePage;   // 0 özet, 1 ödemeler, 2 vergi, 3 hareketler, 4 diğer
         int settingsPage;   // 0 oyun, 1 ekonomi, 2 harita, 3 gelişmiş (Ayarlar penceresi: Arayuz/UiAyarlar.cs)

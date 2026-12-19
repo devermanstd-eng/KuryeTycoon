@@ -3544,7 +3544,7 @@ Veriler her gece gün sonunda kaydedilir. Haftalık ve aylık görünümde değe
 Grafiğin üstüne gelince o dönemin değeri başlıkta yazar.	Pasa el cursor sobre un gráfico para ver el valor de ese periodo en el título.
 Grafikler ilk gün sonundan sonra görünür.	Los gráficos aparecen después de terminar el primer día.
 gün	días
-Net kâr · son {0} {1}	Beneficio neto · últimos {0} {1}
+Net kâr · son {0} {1}	Beneficio neto · en {0} {1}
 günde {0}	{0} al día
 Gelir {0} · gider {1} ({2} gün)	Ingresos {0} · gastos {1} ({2} días)
 günde ~{0:0.#}	~{0:0.#} al día
@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	calles y aceras
 üst ortada kare hızı ve en uzun kare	FPS y fotograma más largo arriba al centro
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	Paquete de ciudad no instalado: al acercar se ven edificios en caja.
 Şehir ve hava sesleri	Sonidos de ciudad y clima
+ · itibar	 · reputación
+ödül alındı	recompensa cobrada
+3B	3D
+Çizim	Dibujo
+Çizim: kalın konturlu · 3B: gölgeli	Dibujo: contorno grueso · 3D: sombreado
+İkon stili	Estilo de iconos
+BU HAFTANIN HEDEFLERİ	OBJETIVOS DE ESTA SEMANA
+TAMAMLANAN	COMPLETADOS
+KALAN GÜN	DÍAS RESTANTES
+KAZANILAN ÖDÜL	RECOMPENSAS GANADAS
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	Esta semana: {0} / {1} recompensas cobradas · {2} objetivos completados hasta ahora.
+Gece siparişleri kaçıyor	Se pierden pedidos nocturnos
+Gelir, gider ve kasa	Ingresos, gastos y caja
+Henüz hareket yok.	Aún no hay movimientos.
+Kilometre taşları	Hitos
+Ortalama teslim {0:0} dk. 	Entrega media {0:0} min. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	De media, {0:0.#} repartidores esperan sin trabajo. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	De media, {0:0.#} pedidos esperan repartidor. 
+Son 40 hareket, en yenisi üstte.	Últimos 40 movimientos, el más reciente arriba.
+Yatacak ödeme yok.	No hay pagos pendientes.
+Yatacak ödemeler	Pagos pendientes
+ay	meses
+hafta	semanas
+En iyi gün	Mejor día
+En iyi hafta	Mejor semana
+En iyi ay	Mejor mes
+bekleyen sipariş − boşta kurye	pedidos en espera − repartidores libres
+itibar {0:0.00} · {1} kurye	reputación {0:0.00} · {1} repartidores
+{0:00}:00 civarı	hacia las {0:00}:00
+{0:00}:00 civarı kurye boşta	Repartidores libres hacia las {0:00}:00
+{0:00}:00 civarı kurye eksik	Faltan repartidores hacia las {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: se pierde el {2:0} %
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Pon más repartidores a trabajar (contratar, turnos, prima de hora punta) u ofrece entrega programada: los pedidos programados llevan la demanda a horas tranquilas.
+İtibar ve kurye sayısı	Reputación y número de repartidores

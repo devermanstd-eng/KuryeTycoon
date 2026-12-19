@@ -213,7 +213,7 @@ namespace KuryeTycoon
                         gecmis = hs.ToString();
                     }
                     y.Tablo(new[] { Dil.L("Sen"), $"%{rv.MarketShare * 100f:0}", $"{CompanyProfile.Reputation:0.0}",
-                                    CourierManager.I.Couriers.Count.ToString(), benimDukkan.ToString() }, false, UITheme.Accent, null, gecmis);
+                                    CourierManager.I.Couriers.Count.ToString(), benimDukkan.ToString() }, false, UITheme.AccentCizgi, null, gecmis);
                     for (int ri = 0; ri < rv.Rakipler.Count; ri++)
                     {
                         var r = rv.Rakipler[ri];

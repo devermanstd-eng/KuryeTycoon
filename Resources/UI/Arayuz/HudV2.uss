@@ -376,7 +376,7 @@
 .hud-v2 .dock-oge:hover .dock-3d { translate: 0 -2px; scale: 1.08 1.08; }
 .hud-v2 .dock-oge:active .dock-disk { translate: 0 2px; background-color: rgb(236, 242, 250); }
 .hud-v2 .dock-oge:active .dock-3d { translate: 0 2px; scale: 0.95 0.95; }
-/* Seçili: yumuşak sarı dolgu (kenar sarısı UiPencere.cs'te, şirket rengi kenarın yerine) */
+/* Seçili: yumuşak sarı dolgu (toon'da; u312'den beri v2'de dolgu, kenar ve ad etiketi şirket renginde: UiPencere.cs satır içi) */
 .hud-v2 .dock-oge.aktif .dock-disk { translate: 0 1px; background-color: rgb(255, 238, 168); border-width: var(--v2-vurgu); }
 .hud-v2 .dock-oge.aktif .dock-3d { translate: 0 1px; scale: 1 1; }
 .hud-v2 .dock-simge { display: none; }
@@ -390,8 +390,9 @@
     padding: 2px 8px 2px 8px;
     border-radius: var(--v2-yay-kucuk);
 }
-.hud-v2 .dock-oge:hover .dock-yazi,
 .hud-v2 .dock-oge.aktif .dock-yazi { background-color: rgb(255, 216, 74); }
+/* u312: üstüne gelince ad etiketi nötr beyaz (seçili etiket şirket renginde, sarı üstüne gelme onunla çakışıyordu) */
+.hud-v2 .dock-oge:hover .dock-yazi { background-color: rgb(255, 255, 255); }
 .hud-v2 .dock .rozet {
     top: -6px;
     right: 0;

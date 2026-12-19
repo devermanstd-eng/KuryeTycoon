@@ -25,6 +25,8 @@ namespace KuryeTycoon
         const string HudV2Key = "KuryeTycoon.HudV2";
         static string[] _HudV2Adlar_d; static int _HudV2Adlar_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] HudV2Adlar => Dil.Kur(ref _HudV2Adlar_d, ref _HudV2Adlar_s, () => new string[] { Dil.L("v2 Neşeli"), Dil.L("Klasik") });
+        static string[] _IkonStiliAdlar_d; static int _IkonStiliAdlar_s;   // u312
+        static string[] IkonStiliAdlar => Dil.Kur(ref _IkonStiliAdlar_d, ref _IkonStiliAdlar_s, () => new string[] { Dil.L("Çizim"), Dil.L("3B") });
         static int hudV2Cache = -1;
 
         /// <summary>Arayüz görünümü: v2 "Neşeli tycoon" (varsayılan) ya da klasik koyu görünüm. Bu bilgisayarda kalıcı.</summary>
@@ -154,18 +156,12 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ 3B simgeler
 
-        static readonly Dictionary<string, Texture2D> v2Dokular = new Dictionary<string, Texture2D>();
+        /// <summary>Arayüz ikonu (256 px, saydam zemin): u312'den beri seçili ikon stilinden (U.ArayuzIkonu: Kontur ya da Hud3D). Yoksa null.</summary>
+        static Texture2D V2Doku(string ad) => U.ArayuzIkonu(ad);
 
-        /// <summary>Resources/UI/Ikonlar/Hud3D/ic_&lt;ad&gt;.png (256 px, saydam zemin). Yoksa null.</summary>
-        static Texture2D V2Doku(string ad)
-        {
-            if (string.IsNullOrEmpty(ad)) return null;
-            if (v2Dokular.TryGetValue(ad, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/Ikonlar/Hud3D/ic_" + ad);
-            if (t == null) Debug.LogWarning("HUD v2 simgesi bulunamadı: Resources/UI/Ikonlar/Hud3D/ic_" + ad + ".png");
-            v2Dokular[ad] = t;
-            return t;
-        }
+        /// <summary>u312: Ayarlar > Oyun > İkon stili değişince açık arayüzdeki ikonları yenisiyle değiştirir.</summary>
+        void IkonlariYenile() => U.IkonlariDegistir(uiDoc != null ? uiDoc.rootVisualElement : null,
+                                                     kurulumDoc != null ? kurulumDoc.rootVisualElement : null);
 
         static void V2Resim(VisualElement e, string ad)
         {

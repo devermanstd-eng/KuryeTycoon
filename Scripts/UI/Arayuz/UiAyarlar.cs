@@ -87,6 +87,9 @@ namespace KuryeTycoon
                 {
                     y.AyarOnay(Dil.L("Karanlık mod"), Dil.L("koyu paneller, açık yazı"), KaranlikMod, v => KaranlikMod = v);   // u270
                     y.AyarOnay(Dil.L("Üst çubuk düzeni"), Dil.L("göstergeler üstte, menü altta ortada"), UstCubukDuzen, v => UstCubukDuzen = v);   // u273
+                    // u312: ikon stili (çizim: kalın konturlu, 3B: Blender); açık arayüzdeki ikonlar hemen değişir
+                    y.AyarBaslik(Dil.L("İkon stili"), Dil.L("Çizim: kalın konturlu · 3B: gölgeli"));
+                    y.Secim(IkonStiliAdlar, U.IkonStili, v => { if (v == U.IkonStili) return; U.IkonStili = v; ui.IkonlariYenile(); });
                 }
                 y.AyarBaslik(Dil.L("Arayüz boyutu"));
                 y.Secim(UiSizeNames, UiSizeSetting, v => UiSizeSetting = v);

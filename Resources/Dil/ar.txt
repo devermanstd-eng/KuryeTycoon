@@ -7177,3 +7177,37 @@ yollar ve kaldırımlar	الطرق والأرصفة
 üst ortada kare hızı ve en uzun kare	معدل الإطارات وأطول إطار أعلى الوسط
 Şehir paketi kurulu değil: yakınlaştırınca basit kutu binalar görünür.	حزمة المدينة غير مثبتة: عند التكبير تظهر مبانٍ صندوقية.
 Şehir ve hava sesleri	أصوات المدينة والطقس
+ · itibar	 · سمعة
+ödül alındı	تم استلام المكافأة
+3B	ثلاثي الأبعاد
+Çizim	رسم
+Çizim: kalın konturlu · 3B: gölgeli	رسم: حدود سميكة · ثلاثي الأبعاد: مظلل
+İkon stili	نمط الأيقونات
+BU HAFTANIN HEDEFLERİ	أهداف هذا الأسبوع
+TAMAMLANAN	المكتملة
+KALAN GÜN	الأيام المتبقية
+KAZANILAN ÖDÜL	المكافآت المكتسبة
+Bu hafta {0} / {1} ödül alındı · bugüne kadar {2} hedef tamamlandı.	هذا الأسبوع: تم استلام {0} / {1} من المكافآت · أُنجز {2} هدفًا حتى الآن.
+Gece siparişleri kaçıyor	طلبات الليل تضيع
+Gelir, gider ve kasa	الدخل والمصروفات والخزينة
+Henüz hareket yok.	لا توجد حركات بعد.
+Kilometre taşları	المحطات البارزة
+Ortalama teslim {0:0} dk. 	متوسط التوصيل {0:0} دقيقة. 
+Ortalama {0:0.#} kurye boşta bekliyor. 	في المتوسط ينتظر {0:0.#} ساعٍ دون عمل. 
+Ortalama {0:0.#} sipariş kurye bekliyor. 	في المتوسط ينتظر {0:0.#} طلبًا ساعيًا. 
+Son 40 hareket, en yenisi üstte.	آخر 40 حركة، والأحدث في الأعلى.
+Yatacak ödeme yok.	لا توجد مدفوعات معلقة.
+Yatacak ödemeler	المدفوعات المعلقة
+ay	أشهر
+hafta	أسابيع
+En iyi gün	أفضل يوم
+En iyi hafta	أفضل أسبوع
+En iyi ay	أفضل شهر
+bekleyen sipariş − boşta kurye	الطلبات المنتظرة − السعاة المتاحون
+itibar {0:0.00} · {1} kurye	السمعة {0:0.00} · {1} سعاة
+{0:00}:00 civarı	حوالي {0:00}:00
+{0:00}:00 civarı kurye boşta	سعاة بلا عمل حوالي {0:00}:00
+{0:00}:00 civarı kurye eksik	نقص في السعاة حوالي {0:00}:00
+{0} · {1}: %{2:0} kaçıyor	{0} · {1}: يضيع {2:0}%
+Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	زد عدد السعاة العاملين (توظيف، مناوبات، علاوة الذروة) أو قدّم التوصيل المجدول: الطلبات المجدولة تنقل الطلب إلى الساعات الهادئة.
+İtibar ve kurye sayısı	السمعة وعدد السعاة

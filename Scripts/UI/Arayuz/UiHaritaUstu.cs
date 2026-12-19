@@ -208,7 +208,7 @@ namespace KuryeTycoon
             int nUyari = uyarilar.Count;
             U.Metin(olayOk, kucuk ? "▲" : "▼");
             U.SimgeAyarla(olayBaslikSimge, nUyari > 0 ? Icons.Kind.Warning : Icons.Kind.Clock, nUyari > 0 ? U.Uyari : U.Soluk);
-            if (HudV2) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.Accent);
+            if (HudV2) U.Zemin(olayKenar, nUyari > 0 ? V2Kirmizi : UITheme.AccentCizgi);
             U.Metin(olayBaslik, nUyari > 0 ? Dil.F("Dikkat ({0})", nUyari) : Dil.L("Son olaylar"));
 
             U.Goster(olayDikkat, !kucuk && nUyari > 0);
@@ -232,7 +232,7 @@ namespace KuryeTycoon
                 bool vr = i < feed.Count;
                 U.Goster(kok, vr);
                 if (!vr) continue;
-                U.Zemin(nokta, i == 0 ? UITheme.Accent : U.A(U.Soluk, 0.5f));
+                U.Zemin(nokta, i == 0 ? UITheme.AccentCizgi : U.A(U.Soluk, 0.5f));
                 U.Renk(yazi, i == 0 ? HudYazi : HudSoluk);
                 U.Metin(yazi, feed[i]);
                 kok.EnableInClassList("tiklanir", RaporSatiri(feed[i]));
@@ -258,7 +258,7 @@ namespace KuryeTycoon
             hedefSenaryo.style.marginBottom = 6;
             hedefSenaryo.style.whiteSpace = WhiteSpace.Normal;
             var bas = U.Gecirgen(hedefKok, "satir", "hedef-bas");
-            U.Simge(bas, Icons.Kind.Flag, UITheme.Accent, 14f, "hedef-bayrak");   // klasik; v2'de gizli
+            U.Simge(bas, Icons.Kind.Flag, UITheme.AccentCizgi, 14f, "hedef-bayrak");   // klasik; v2'de gizli
             V2Resim(U.Gecirgen(bas, "hedef-3d", "v2-yalniz"), "hedefler");       // v2: başlığın solunda 3B hedef tahtası
             var t = U.Kalin(bas, Dil.L("Haftalık hedefler"), "kucuk", "hedef-baslik");
             t.style.marginLeft = 8;
@@ -272,7 +272,7 @@ namespace KuryeTycoon
                 var daire = U.Gecirgen(sat, "hedef-daire");
                 var ad = U.Yazi(sat, "", "hedef-ad", "tek-satir");
                 var sayi = U.Yazi(sat, "", "hedef-sayi");
-                var cb = U.CubukEkle(kok, 0f, UITheme.Accent);
+                var cb = U.CubukEkle(kok, 0f, UITheme.AccentCizgi);
                 cb.kok.AddToClassList("hedef-cubuk");   // ölçüler Kurye.uss'te (v2'de HudV2.uss kalınlaştırır)
                 hedefSatirlari.Add((kok, daire, ad, sayi, cb));
             }
@@ -312,7 +312,7 @@ namespace KuryeTycoon
                 U.Renk(ad, g.done ? HudSoluk : HudYazi);
                 U.Metin(sayi, g.done ? "✓" : g.ProgressText);
                 U.Renk(sayi, g.done ? (HudV2 ? V2Yesil : U.Iyi) : HudV2 ? V2Murekkep : U.Soluk);
-                cb.Ayarla(g.Progress01, HudV2 ? V2CubukYesil : g.done ? U.Iyi : UITheme.Accent);
+                cb.Ayarla(g.Progress01, HudV2 ? V2CubukYesil : g.done ? U.Iyi : UITheme.AccentCizgi);
             }
             int ek = TrackerExtra + Mathf.Max(0, Mathf.Min(hedefler.Count, hedefSatirlari.Count) - gosterilen);
             U.Goster(hedefEk, ek > 0);
