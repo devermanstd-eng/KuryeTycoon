@@ -6,8 +6,8 @@ Kurye Tycoon · arayüz ikonları, kalın konturlu çizim stili (u312).
 Her ikon 256×256 bir SVG olarak koddan çizilir, rsvg-convert ile PNG'ye çevrilir:
   Resources/UI/Ikonlar/Kontur/ic_<ad>.png   (adlar Hud3D'deki 3B ikonlarla aynı; oyun ikisinden birini kullanır)
   Resources/UI/Ikonlar/Kontur/<32|64|128>/ic_<ad>.png   (u313: aynı çizim doğrudan o boyda)
-UI Toolkit arka plan resmini küçültürken mipmap kullanmıyor: 256'lık doku 30–50 piksele inince konturlar kırılıyor
-("piksel piksel"). Oyun ikonun ekrandaki boyuna en yakın (≥) sürümü seçer (U.ArayuzIkonu / U.IkonSec).
+Resources/UI altındaki dokular mipmap'siz içe aktarılır (Editor/ArayuzDokuAyari.cs): 256'lık doku 30–50 piksele inince
+konturlar kırılıyor ("piksel piksel"). Oyun ikonun ekrandaki boyuna en yakın (≥) sürümü seçer (U.ArayuzIkonu / U.IkonSec).
 
 Stil kuralları (bütün ikonlar aynı kurallarla, elle tek tek boyanmaz):
   * Kontur: koyu mürekkep (#2B1D3A, arayüzün yazı rengi), 13 px, yuvarlak köşe / uç.

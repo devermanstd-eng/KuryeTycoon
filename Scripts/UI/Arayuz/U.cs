@@ -155,9 +155,10 @@ namespace KuryeTycoon
             }
         }
 
-        // u313: UI Toolkit arka plan resmini küçültürken mipmap kullanmıyor (doğrudan bilinear): 256'lık doku 30–50 piksele inince
-        // konturlar kırılıyordu ("piksel piksel"). Çizim ikonların 32 / 64 / 128'lik sürümleri de var (Kontur/<boy>/, vektörden
-        // doğrudan o boyda çizilmiş); ikonun ekranda kapladığı piksele en yakın (≥) sürüm seçilir. 3B'lerin küçük sürümü yok: 256.
+        // u313: Resources/UI altındaki dokular mipmap'siz içe aktarılır (Editor/ArayuzDokuAyari.cs; .meta'daki ayarı ezer):
+        // 256'lık doku 30–50 piksele bilinear inince kalın konturlar kırılıyordu ("piksel piksel"). Çizim ikonların 32 / 64 / 128'lik
+        // sürümleri de var (Kontur/<boy>/, vektörden doğrudan o boyda çizilmiş: mipmap'ten de keskin); ikonun ekranda kapladığı
+        // piksele en yakın (≥) sürüm seçilir. 3B'lerin küçük sürümü yok: 256.
         static readonly int[] IkonBoylari = { 32, 64, 128 };
         /// <summary>Yüklü ikon dokusu → adı (boy sürümleri dahil): öğedeki doku hangi ikon, yeniden seçerken bakılır.</summary>
         static readonly Dictionary<Texture2D, string> ikonAdi = new Dictionary<Texture2D, string>();
