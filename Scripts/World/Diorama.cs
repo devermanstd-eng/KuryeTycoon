@@ -174,6 +174,12 @@ namespace KuryeTycoon
                 t.tonDengesi = Mathf.Lerp(t.tonDengesi, 0f, 0.6f * gun);
                 t.isimaGucu *= Mathf.Lerp(1f, 0.5f, gun);
                 t.isimaEsigi += 0.2f * gun;
+                // u316: uzak görünüm (bütün şehir) hâlâ gri kalıyordu: binalar küçülünce renkleri birbirine karışıp ortalamaya
+                // (bej-gri) döner. Uzaklaştıkça doygunluk ve kontrast biraz daha artar (yakında 0, en uzakta +10 / +5).
+                var mc = MapCamera.I;
+                float uzak = mc != null ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.5f, mc.Zoom)) : 0f;
+                t.doygunluk += 10f * uzak * gun;
+                t.kontrast += 5f * uzak * gun;
             }
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
             t.doygunluk = Mathf.Max(0f, t.doygunluk);

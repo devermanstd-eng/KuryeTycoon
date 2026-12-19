@@ -271,13 +271,37 @@ namespace KuryeTycoon
                         float h = Hash(cx, cy, 5);
                         if (h > 0.985f) c = Hash(cx, cy, 6) < 0.5f ? new Color(0.93f, 0.40f, 0.47f) : new Color(0.98f, 0.82f, 0.30f);
                     }
+                    // u316: şehrin kenarındaki çimen kırın çimenine geçer. Şehir zemini kentsel karelerin bir kare ötesine kadar
+                    // uzanır; açık limon yeşili çimen koyu kır çimeninin üstünde kare kare basamaklı bir şerit çiziyordu.
+                    float k = KirGecisi(wx, wy);
+                    if (k > 0f)
+                    {
+                        float n = Mathf.PerlinNoise(wx * 0.9f + 3.1f, wy * 0.9f + 9.7f);
+                        c = Color.Lerp(c, Color.Lerp(new Color(0.40f, 0.53f, 0.27f), new Color(0.51f, 0.62f, 0.33f), n), k);
+                    }
                     return c;
                 }
-                case Desen.Kaldirim: return Color.Lerp(new Color(0.88f, 0.80f, 0.68f), new Color(0.83f, 0.75f, 0.63f), leke);
-                case Desen.Plaka: return Color.Lerp(new Color(0.90f, 0.85f, 0.77f), new Color(0.86f, 0.81f, 0.73f), leke);
-                case Desen.Beton: return Color.Lerp(new Color(0.85f, 0.81f, 0.75f), new Color(0.80f, 0.76f, 0.70f), leke);   // u254: soğuk gri → sıcak taş
-                default: return Color.Lerp(new Color(0.90f, 0.82f, 0.66f), new Color(0.84f, 0.75f, 0.59f), leke);
+                // u316: döşemeler ~%10 koyu ve biraz daha sıcak: 0,85–0,90'lık zemin güneşte 1'i aşıp parlıyor, yakın planda
+                // ekranın yarısını kaplayan meydan "soluk / buğulu" görünüyordu (binalar ve gölgeler zeminden ayrılmıyordu)
+                case Desen.Kaldirim: return Color.Lerp(new Color(0.80f, 0.71f, 0.58f), new Color(0.75f, 0.66f, 0.54f), leke);
+                case Desen.Plaka: return Color.Lerp(new Color(0.82f, 0.76f, 0.66f), new Color(0.77f, 0.71f, 0.62f), leke);
+                case Desen.Beton: return Color.Lerp(new Color(0.77f, 0.73f, 0.67f), new Color(0.72f, 0.68f, 0.62f), leke);   // u254: soğuk gri → sıcak taş
+                default: return Color.Lerp(new Color(0.84f, 0.75f, 0.58f), new Color(0.78f, 0.69f, 0.52f), leke);
             }
+        }
+
+        /// <summary>
+        /// u316: kentsel karelere uzaklığa göre kır geçişi (0 şehirde, 1 kır kenarında). Uzaklık dört komşu karenin arasında
+        /// yumuşak (iki doğrusal): geçiş kare kare basamak yapmasın. İş parçacığında çalışır (yalnız plan verisini okur).
+        /// </summary>
+        static float KirGecisi(float wx, float wy)
+        {
+            int x0 = Mathf.FloorToInt(wx), y0 = Mathf.FloorToInt(wy);
+            float fx = wx - x0, fy = wy - y0;
+            float a = SehirPlani.KentUzakligi(x0, y0), b = SehirPlani.KentUzakligi(x0 + 1, y0);
+            float c = SehirPlani.KentUzakligi(x0, y0 + 1), d = SehirPlani.KentUzakligi(x0 + 1, y0 + 1);
+            float u = Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.1f, u));
         }
 
         static Color Renk(Desen d, float wx, float wy)
