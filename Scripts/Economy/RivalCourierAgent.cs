@@ -39,8 +39,10 @@ namespace KuryeTycoon
             var v = GameData.Vehicles[Random.Range(0, 3)]; // çoğu bisiklet/scooter/motor
             speed = v.tilesPerMinute * Random.Range(0.85f, 1.1f);
             transform.position = CityMap.ToWorld(Position);
-            ring = SpriteFactory.Create("Halka", transform, true, renk, new Vector3(0f, 0f, -0.04f), 0.6f, 9);
-            body = SpriteFactory.Create("Gövde", transform, true, Color.Lerp(renk, Color.white, 0.35f), new Vector3(0f, 0f, -0.05f), 0.4f, 10);
+            // u317: rakiplerin halkası sakin (renginin %45'i gri-lavanta): arka plandadırlar, oyuncunun kuryeleri öne çıksın
+            var sakin = Color.Lerp(renk, new Color(0.56f, 0.56f, 0.64f), 0.45f);
+            ring = SpriteFactory.Create("Halka", transform, true, sakin, new Vector3(0f, 0f, -0.04f), 0.6f, 9);
+            body = SpriteFactory.Create("Gövde", transform, true, Color.Lerp(sakin, Color.white, 0.35f), new Vector3(0f, 0f, -0.05f), 0.4f, 10);
             model = CharacterVisuals.Spawn(transform, label + index);
             NextShop();
         }
@@ -128,7 +130,7 @@ namespace KuryeTycoon
                 bool show = MapCamera.I != null && MapCamera.I.ShowModels && !inside;
                 CharacterVisuals.UpdateModel(model, Position - lastPos, walking, show, ref facing);
                 body.enabled = !show && !inside;
-                ring.transform.localScale = Vector3.one * (show ? 0.3f : 0.6f);
+                ring.transform.localScale = Vector3.one * (show ? 0.24f : 0.5f);   // u317: 0,3 / 0,6 → 0,24 / 0,5
             }
             else body.enabled = !inside;
             ring.enabled = !inside;

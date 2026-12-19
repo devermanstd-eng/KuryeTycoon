@@ -144,19 +144,21 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ etiketler
 
-        struct LabelReq { public Vector2 p; public string text; public Color color; public bool landmark; public Rect r; public bool skip; public bool hasIcon; public Icons.Kind icon; public bool onemli; }
+        struct LabelReq { public Vector2 p; public string text; public Color color; public bool landmark; public Rect r; public bool skip; public bool hasIcon; public Icons.Kind icon; public bool onemli; public bool sirket; }
         readonly List<LabelReq> labelReqs = new List<LabelReq>();
         readonly List<Rect> labelPlaced = new List<Rect>();
 
         /// <summary>Etiketi sıraya koyar; icon verilirse yazının soluna simge çizilir (ör. kuryenin aracı).</summary>
-        void QueueLabel(Camera cam, Vector3 world, string text, Color color, bool landmark = false, Icons.Kind? icon = null, bool onemli = false)
+        /// <param name="sirket">u317: oyuncunun kendi kuryesi: rozet şirket renginde (rakiplerin ve dükkanların arasında hemen seçilsin).</param>
+        void QueueLabel(Camera cam, Vector3 world, string text, Color color, bool landmark = false, Icons.Kind? icon = null, bool onemli = false,
+                        bool sirket = false)
         {
             Vector3 sp = cam.WorldToScreenPoint(world);
             if (sp.z < 0f) return;
             labelReqs.Add(new LabelReq
             {
                 p = new Vector2(sp.x / uiScale, (Screen.height - sp.y) / uiScale), text = text, color = color, landmark = landmark,
-                hasIcon = icon.HasValue, icon = icon ?? Icons.Kind.Close, onemli = onemli
+                hasIcon = icon.HasValue, icon = icon ?? Icons.Kind.Close, onemli = onemli, sirket = sirket
             });
         }
 
@@ -182,7 +184,7 @@ namespace KuryeTycoon
                 bool hi = c == popupCourier || c == hoverCourier;
                 if (kalabalik && !hi) continue;
                 QueueLabel(cam, CityMap.ToWorld(c.Position) + CourierLabelOffset(n),
-                    c.ShortName, hi ? new Color(1f, 0.85f, 0.2f) : Color.white, false, Icons.Of(c.vehicle), hi);
+                    c.ShortName, hi ? new Color(1f, 0.85f, 0.2f) : Color.white, false, Icons.Of(c.vehicle), hi, !hi);
             }
 
             // 2) Merkez ofis
@@ -203,13 +205,15 @@ namespace KuryeTycoon
                 }
                 bool batti = DukkanSagligi.Kapali(s);
                 bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
+                // u317: anlaşmalı dükkânın adı şirket renginde (senin dükkânın; anlaşmasız yeşil "+ anlaş", kapalı gri)
                 QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
                     batti ? s.Name + Dil.L(" · Kapandı") : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : Dil.L(" · Kapalı")),
-                    !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? Color.white : AnlasRengi);
+                    !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? (Color)UITheme.Accent : AnlasRengi);
             }
 
-            // 4) Rakip kuryeler: sadece yakındayken
-            if (RivalFleet.I != null && MapCamera.I != null && MapCamera.I.ShowModels)
+            // 4) Rakip kuryeler: sadece çok yakındayken (u317: orta uzaklıkta onlarca "Turbo · …" yazısı kendi kuryelerini ve
+            //    dükkanları bastırıyordu; renkli halkaları yazısız da görünür)
+            if (RivalFleet.I != null && MapCamera.I != null && MapCamera.I.ShowModels && zoom >= 0.7f)
                 foreach (var a in RivalFleet.I.Agents)
                     if (a != null && a.Visible)
                         QueueLabel(cam, CityMap.ToWorld(a.Position) + MapCamera.LabelOffset(0.5f, 0.55f), a.label,
@@ -310,7 +314,17 @@ namespace KuryeTycoon
                 U.Goster(e.simge, q.hasIcon);
             }
             if (q.hasIcon) U.SimgeAyarla(e.simge, q.icon, q.color);
-            U.Renk(e.yazi, q.landmark ? q.color : U.Okunur(q.color));
+            // u317: kendi kuryen şirket rengi rozette (yazı okunur renkte); öbürleri temanın rozetinde
+            if (q.sirket)
+            {
+                U.Zemin(e.kok, UITheme.Accent);
+                U.Renk(e.yazi, UITheme.AccentText);
+            }
+            else
+            {
+                if (e.kok.style.backgroundColor.keyword != StyleKeyword.Null) e.kok.style.backgroundColor = StyleKeyword.Null;
+                U.Renk(e.yazi, q.landmark ? q.color : U.Okunur(q.color));
+            }
             U.Sinif(e.kok, "onemli", q.onemli && !q.landmark);
             Konum(e, new Vector2(q.r.x - etiketAlani.x, q.r.y - etiketAlani.y + (q.landmark ? -2f : 0f)));
             U.Goster(e.kok, true);

@@ -1193,7 +1193,9 @@ namespace KuryeTycoon
                                && GameClock.I != null && GameClock.I.DeltaMinutes > 0f;
                 CharacterVisuals.UpdateModel(model, Position - lastModelPos, walking, show, ref modelFacing);
                 body.enabled = !show;
-                ring.transform.localScale = Vector3.one * (show ? 0.3f : 0.75f); // yakında karakterin ayağında küçük halka
+                // yakında karakterin ayağında küçük halka; u317: şirketin ana renginde ve rakiplerinkinden büyük (kendi filon seçilsin)
+                ring.transform.localScale = Vector3.one * (show ? 0.4f : 0.75f);
+                if (show && IsOnline) ring.color = CompanyProfile.Primary;
             }
             lastModelPos = Position;
         }
