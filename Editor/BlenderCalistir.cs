@@ -171,6 +171,49 @@ namespace KuryeTycoon.EditorTools
             Calistir("rozet_kutusu.py", null);
         }
 
+        /// <summary>Rozet panosunun TOON denemesi (düz renkli, dört sert ışık kademesi, lacivert-mor gölgeler; ana menü garajının
+        /// toon denemesiyle aynı yöntem): aynı betik, aynı kutu / masa / rozetler / geliştirmeler, KURYE_ROZET_STIL=toon ile. Çıktı
+        /// AYRI klasöre yazılır: Resources/UI/RozetKutusuToon/ (dosya adları aynı: sahne.png, kutu.png, rozet_*.png, nesne_*.png,
+        /// kimlik_*.png, yazilar.json, yerlesim.json); orijinal render'a (Resources/UI/RozetKutusu/) dokunmaz. Oyunda toon seçiliyken
+        /// (Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) UiRozetPanosu.cs bu klasörü gösterir,
+        /// dosya yoksa orijinale düşer. Ayar: ~/FoxCourier/hud_icons_final/rozet_kutusu_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (toon deneme)")]
+        static void RozetKutusuToon() => RozetKutusuToonCalistir(null);
+
+        /// <summary>Toon rozet panosunun yalnız masa sahnesi ve kutusu (KURYE_HUD_SADECE=kutu): palet / eşik ayarı denerken.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız masa ve kutu")]
+        static void RozetKutusuToonSahne() => RozetKutusuToonCalistir("kutu");
+
+        /// <summary>Toon rozet panosunun yalnız rozet ve marka geliştirmesi resimleri (KURYE_HUD_SADECE=rozetler,nesneler).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız rozetler ve geliştirmeler")]
+        static void RozetKutusuToonSimgeler() => RozetKutusuToonCalistir("rozetler,nesneler");
+
+        static void RozetKutusuToonCalistir(string sadece)
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_STIL", "toon" } };
+            Calistir("rozet_kutusu.py", null, sadece);
+        }
+
+        /// <summary>Rozet masasında tıklanınca yuvarlanan kalemin katmanı (KURYE_ROZET_SADECE=kalem; birkaç dakika): sahne kurulur
+        /// ama sahne.png çizilmez, yalnız kalemin çevresindeki küçük dikdörtgen çizilir → Resources/UI/RozetKutusu/kalem.png
+        /// (kalem + gölgesi, saydam), kalem_yok.png (kalemsiz masa yaması), kalem_yer.json. Diğer dosyalar değişmez. Dosyalar
+        /// yoksa kalem oynamaz (UiRozetMasaCanli.cs). sahne.png yeniden üretilirse bu da yeniden çalıştırılmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yalnız kalem katmanı")]
+        static void RozetKutusuKalem()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_SADECE", "kalem" } };
+            Calistir("rozet_kutusu.py", null);
+        }
+
+        /// <summary>Kalem katmanının toon hali (Resources/UI/RozetKutusuToon/). Diskteki toon sahne.png'ye uydurulur: önce toon sahne
+        /// üretilmiş olmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu (toon deneme): yalnız kalem katmanı")]
+        static void RozetKutusuToonKalem()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ROZET_STIL", "toon" }, { "KURYE_ROZET_SADECE", "kalem" } };
+            Calistir("rozet_kutusu.py", null);
+        }
+
         /// <summary>Bir sonraki Calistir çağrısında Blender'a verilecek ek ortam değişkenleri (çağrı bunları alır ve sıfırlar).</summary>
         static System.Collections.Generic.Dictionary<string, string> ekOrtam;
 
@@ -180,6 +223,18 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Ana menü görsellerini üret (logo ve arka plan)")]
         static void AnaMenu() => Calistir("ana_menu.py", null);
 
+        /// <summary>u247: temalı logo ("ORDER PLEASE!": O hamburger, P konum iğnesi, A pizza dilimi, S yol, ! ketçap şişesi): aynı betik,
+        /// KURYE_LOGO=tema ile yalnız logoyu çizer (arka plan sahnesi kurulmaz; birkaç dakika). Çıktı:
+        /// Resources/UI/AnaMenu/logo_tema.png (normal; varsa menü ve yükleme ekranı logo.png yerine bunu gösterir) ve
+        /// Resources/UI/AnaMenuToon/logo.png (aynı tasarımın toon hâli; toon garajda gösterilir). Eski logo.png'ye dokunmaz;
+        /// eskiye dönmek için: Kurye Tycoon > Deneme: Fırça efekti > Logo: eski. Prefab adımı yok.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Logoyu üret (temalı harfler)")]
+        static void LogoTema()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_LOGO", "tema" } };
+            Calistir("ana_menu.py", null);
+        }
+
         /// <summary>Ana menünün garaj arka planı (kurulum ekranı ve ödül duvarıyla aynı garaj: kepenkli duvar, akşam güneşi):
         /// Tools/Blender/ana_menu_garaj.py → Resources/UI/AnaMenu/garaj.png (1920×1080), garaj_bulanik.png (Kayıtlı oyunlar ve
         /// Ayarlar'ın arka planı), garaj_katman_ana.png / garaj_katman_ikincil.png (son oyunun şirket rengine boyanır),
@@ -187,6 +242,31 @@ namespace KuryeTycoon.EditorTools
         /// garaj.png yoksa eski sokak görünümü. Malzemeler ve modeller kurulum_sahne.py'den. Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Ana menü garajını üret (giriş ekranı arka planı)")]
         static void AnaMenuGaraji() => Calistir("ana_menu_garaj.py", null);
+
+        /// <summary>Ana menü garajının TOON denemesi (düz renkli, sert kademeli ışık; "Crossroad" tarzı): aynı betik, aynı sahne,
+        /// KURYE_GARAJ_STIL=toon ile. Çıktı AYRI klasöre yazılır: Resources/UI/AnaMenuToon/ (dosya adları aynı: garaj.png,
+        /// garaj_bulanik.png, garaj_katman_*.png, garaj_floresan.png, garaj_isik_*.png, garaj_yerlesim.json); orijinal render'a
+        /// (Resources/UI/AnaMenu/) dokunmaz. Oyunda hangisinin gösterileceği: Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon
+        /// render / orijinal render (AnaMenuGaraj.Stil). Ayar: ~/FoxCourier/hud_icons_final/ana_menu_garaj_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajını üret (toon deneme)")]
+        static void AnaMenuGarajiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_STIL", "toon" } };
+            Calistir("ana_menu_garaj.py", null);
+        }
+
+        /// <summary>Ödül duvarının TOON denemesi (ana menü garajının toon haliyle aynı tarz: düz renk, sert ışık kademeleri,
+        /// lacivert gölgeler): aynı betik, aynı sahne, KURYE_ODUL_STIL=toon ile. Bütün çıktılar AYNI adlarla AYRI klasöre yazılır:
+        /// Resources/UI/OdulDuvariToon/ (sahne.png, isik_*.png, odul_* / bos_* / yakin_* / parlama_*, levha*, fare*, anahtar ve
+        /// kupa yamaları, canli.json, belgeler.json); orijinal render'a (Resources/UI/OdulDuvari/) dokunmaz, yerlesim.txt oradan
+        /// okunur. Oyunda toon açıkken (Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) ödül
+        /// duvarı bu klasörü kullanır; dosya yoksa orijinaline düşer. Ayar: ~/FoxCourier/hud_icons_final/odul_duvari_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarını üret (toon deneme)")]
+        static void OdulDuvariToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" } };
+            Calistir("odul_duvari.py", null);
+        }
 
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
@@ -209,6 +289,42 @@ namespace KuryeTycoon.EditorTools
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_SADECE", "yerlesim" } };
             Calistir("ana_menu_garaj.py", null);
         }
+
+        // ---- Ana menü garajının canlı nesneleri (sallanan mont / tabela; UiAnaMenuEtkilesim.cs) ve kareleri (pedal, zil, çanta kapağı)
+        /// <summary>
+        /// Ana menü garajının yalnız canlı nesneleri (~10–20 dk): sahne kurulur ama garaj.png, şirket katmanları ve ışık yamaları
+        /// yeniden render edilmez (diskten okunur); yalnız nesnelerin çevresindeki küçük dikdörtgenler çizilir ve
+        /// Resources/UI/AnaMenu/Canli/ (toon: AnaMenuToon/Canli/) + garaj_yerlesim.json > canli / canliKare yazılır. Işık
+        /// varyantlarının katmanları diskteki garaj_isik_*.png yamalarından kesilir (render yok). KURYE_GARAJ_SADECE=canli (mont,
+        /// tabela ve kareler), kare (yalnız pedal, zil ve çanta kapağının kareleri: Blender'da oynatılıp çizilir; u253), canli_mont,
+        /// canli_tabela. Önce "Ana menü garajını üret" (ya da toon'u) en az bir kez çalışmış olmalı.
+        /// </summary>
+        static void AnaMenuGarajiCanli(string kodlar, bool toon)
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_GARAJ_SADECE", kodlar } };
+            if (toon) ekOrtam["KURYE_GARAJ_STIL"] = "toon";
+            Calistir("ana_menu_garaj.py", null);
+        }
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesneler (mont, tabela, pedal, zil, çanta)")]
+        static void AnaMenuGarajiCanliHepsi() => AnaMenuGarajiCanli("canli", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesneler (mont, tabela, pedal, zil, çanta)")]
+        static void AnaMenuGarajiCanliHepsiToon() => AnaMenuGarajiCanli("canli", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Bütün kareler (pedal, zil, çanta, lamba, dizüstü)")]
+        static void AnaMenuGarajiKare() => AnaMenuGarajiCanli("kare", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Lamba ve dizüstü kareleri")]
+        static void AnaMenuGarajiKareLamba() => AnaMenuGarajiCanli("kare_lamba,kare_dizustu", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Mont")]
+        static void AnaMenuGarajiCanliMont() => AnaMenuGarajiCanli("canli_mont", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı: yalnız canlı nesne/Tabela")]
+        static void AnaMenuGarajiCanliTabela() => AnaMenuGarajiCanli("canli_tabela", false);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Bütün kareler (pedal, zil, çanta, lamba, dizüstü)")]
+        static void AnaMenuGarajiKareToon() => AnaMenuGarajiCanli("kare", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Lamba ve dizüstü kareleri")]
+        static void AnaMenuGarajiKareLambaToon() => AnaMenuGarajiCanli("kare_lamba,kare_dizustu", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Mont")]
+        static void AnaMenuGarajiCanliMontToon() => AnaMenuGarajiCanli("canli_mont", true);
+        [MenuItem("Kurye Tycoon/Blender/Ana menü garajı (toon deneme): yalnız canlı nesne/Tabela")]
+        static void AnaMenuGarajiCanliTabelaToon() => AnaMenuGarajiCanli("canli_tabela", true);
 
         /// <summary>"Kurye Şirketini Kur" (yeni oyun) ekranının 3D sahnesi: Tools/Blender/kurulum_sahne.py → Resources/UI/Kurulum/sahne.png
         /// (garaj ofisi, 1920×1080), katman_ana.png / katman_ikincil.png (şirket rengine boyanan parçalar) ve yerlesim.json (betik yazar).
@@ -239,6 +355,57 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_sahne.py", null);
         }
 
+        /// <summary>Kurulum sahnesinin TOON denemesi (düz renkli, dört sert ışık kademesi, lacivert-mor gölgeler; ana menü garajının
+        /// toon'uyla aynı yöntem): aynı betik, aynı sahne, KURYE_KURULUM_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/KurulumToon/ (dosya adları aynı: sahne.png, katman_ana / katman_ikincil.png, e_&lt;kod&gt;_&lt;k&gt;*.png yamaları,
+        /// yerlesim.json); orijinal render'a (Resources/UI/Kurulum/) dokunmaz. Oyunda toon açıkken (Kurye Tycoon > Deneme: Fırça
+        /// efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) kurulum ekranı bu klasörü gösterir, klasör boşsa orijinali
+        /// (KurulumSahneGorselleri). Toz hacmi olmadığı için orijinalden kısa sürer ama her kare iki çizimdir (renk + ışık).
+        /// Ayar: ~/FoxCourier/hud_icons_final/kurulum_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesini üret (toon deneme)")]
+        static void KurulumSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_STIL", "toon" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
+        /// <summary>u267: toon Kurulum ekranının form panoları (sahneler gibi 3B model + toon): Tools/Blender/kurulum_form.py →
+        /// Resources/UI/KurulumToon/form_pano.png (9 dilimli; KurulumToon.uss) ve form_klips.png. Mazonit pano, iki kâğıt (üstteki
+        /// basılı form, köşesi katlanmış), metal kıskaç; Cycles + toon_gecis.py kademeleri. Birkaç dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum form panolarını üret (toon)")]
+        static void KurulumFormPanolari() => Calistir("kurulum_form.py", null);
+
+        /// <summary>u276: toon arayüz eşyaları (rozet panosu ve ödül duvarı): kurulum_form.py, KURYE_FORM_SADECE=esya →
+        /// Resources/UI/ArayuzToon/ (not_kagidi, etiket_kraft / _sari / _kirmizi, yildiz_jeton). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Arayüz eşyalarını üret (toon: not kâğıdı, etiketler, jeton)")]
+        static void ArayuzEsyalari()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_FORM_SADECE", "esya" } };
+            Calistir("kurulum_form.py", null);
+        }
+
+        /// <summary>Kurulum sahnesinin yalnız mont katmanı (u250; KURYE_KURULUM_SADECE=mont; birkaç dakika): sahne kurulur ama
+        /// sahne.png, katman_*.png ve etkileşim kareleri YENİDEN ÇİZİLMEZ; yalnız montun çevresindeki küçük dikdörtgen birkaç kez
+        /// çizilir: mont_arka.png (montsuz duvar), mont_golge.png, mont_katman(_ana / _ikincil).png, mont_kask.png ve yerlesim.json'a
+        /// "montKatman" eklenir. Arayüz bunlarla montu duvardan ayrı sallar (UiKurulumMont.cs); yoksa sahneyi eğen eski yol.
+        /// Diskteki sahne.png bu betiğin tam üretimiyle aynı olmalı (kamera / nesne yerleri değişmediyse öyledir).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi: yalnız mont katmanı")]
+        static void KurulumSahnesiMont()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_SADECE", "mont" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
+        /// <summary>Aynısı toon denemesi için (Resources/UI/KurulumToon/; eşikler ve tabanın ışık çizimi toon tam üretiminden:
+        /// önce "Kurulum sahnesini üret (toon deneme)" en az bir kez çalışmış olmalı). Gölge kademeli değil, montun biçiminden
+        /// küçük yumuşak lacivert-mor gölge.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum sahnesi (toon deneme): yalnız mont katmanı")]
+        static void KurulumSahnesiToonMont()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KURULUM_STIL", "toon" }, { "KURYE_KURULUM_SADECE", "mont" } };
+            Calistir("kurulum_sahne.py", null);
+        }
+
         /// <summary>Ana menüdeki Ayarlar ekranının sahnesi (garajın atölye köşesi: ayar defteri, tezgâh, alet panoları):
         /// Tools/Blender/ayarlar_sahne.py → Resources/UI/Ayarlar/sahne.png (2400×1080; ortadaki 16:9'da her şey görünür),
         /// vurgu_dil / _sehir / _ses / _ekran / _grafik / _klavye.png (seçili sekmenin nesnesine düşen ışığın yamaları) ve yerlesim.json
@@ -254,6 +421,40 @@ namespace KuryeTycoon.EditorTools
         static void AyarlarSahnesiYerlesim()
         {
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "yerlesim" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Ayarlar sahnesinin TOON denemesi (ana menü garajındaki toon tarzı: düz renk, dört sert ışık kademesi, lacivert-mor
+        /// gölgeler, kademelenmiş desenler): aynı betik, aynı sahne, KURYE_AYARLAR_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/AyarlarToon/ (dosya adları aynı: sahne.png, vurgu_&lt;kod&gt;.png, yerlesim.json); orijinal render'a
+        /// (Resources/UI/Ayarlar/) dokunmaz. Oyunda toon stili açıkken (AnaMenuGaraj.ToonEtkin: Ayarlar > Grafik > Görünüm > Çizim
+        /// tarzı ya da Kurye Tycoon > Deneme: Fırça efekti > Garaj: toon render) UiAyarlarSahne.cs bunları gösterir; klasörde
+        /// sahne.png yoksa orijinal render. Ayar: ~/FoxCourier/hud_icons_final/ayarlar_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesini üret (toon deneme)")]
+        static void AyarlarSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_STIL", "toon" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Ayarlar sahnesinin canlı aletleri (HIZLI, ~5–10 dk): sahne kurulur ama tam kare ve vurgu yamaları çizilmez; yalnız
+        /// delikli panodaki asılı aletlerin katmanları ve yamaları (alet_&lt;n&gt;.png, alet_&lt;n&gt;_yok.png), kırmızı alet çantasının
+        /// kapak kareleri (kutu_&lt;k&gt;.png) ve aletler.json yazılır (KURYE_AYARLAR_SADECE=aletler). sahne.png, vurgu yamaları ve
+        /// yerlesim.json değişmez; diskteki sahne.png aynı betikle üretilmiş olmalı. UiAyarlarAletler.cs gösterir (dosyalar yoksa
+        /// aletler sallanmaz, çanta açılmaz). Tam üretim (Ayarlar sahnesini üret) bunları da yazar.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu")]
+        static void AyarlarSahnesiAletler()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "aletler" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısının toon denemesi (Resources/UI/AyarlarToon/; önce "Ayarlar sahnesini üret (toon deneme)" bir kez çalışmış
+        /// olmalı: kademe eşikleri ve tabanın ışık çizimi onun yazdığı dosyalardan).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu (toon deneme)")]
+        static void AyarlarSahnesiAletlerToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "aletler" }, { "KURYE_AYARLAR_STIL", "toon" } };
             Calistir("ayarlar_sahne.py", null);
         }
 
@@ -273,6 +474,40 @@ namespace KuryeTycoon.EditorTools
         static void KayitlarSahnesiYerlesim()
         {
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_SADECE", "yerlesim" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
+        /// <summary>Kayıtlar sahnesinin TOON denemesi (ana menü garajındaki toon görünüm: düz renk, dört sert ışık kademesi, lacivert-mor
+        /// gölgeler, kademelenmiş desenler): aynı betik, aynı sahne, KURYE_KAYITLAR_STIL=toon ile. Çıktı AYRI klasöre yazılır:
+        /// Resources/UI/KayitlarToon/ (dosya adları aynı: sahne.png, katman_yuva*_*.png, anahtar_*.png, yama_*.png, takvim_*.png,
+        /// yerlesim.json); orijinal render'a (Resources/UI/Kayitlar/) dokunmaz. Oyunda toon garaj seçiliyken (Kurye Tycoon >
+        /// Deneme: Fırça efekti > Garaj: toon render; AnaMenuGaraj.ToonEtkin) Kayıtlı oyunlar ekranı bu klasörden okur; klasör
+        /// boşsa orijinal render'la (ama toon arayüzle) açılır. Ayar: ~/FoxCourier/hud_icons_final/kayitlar_sahne_toon/cfg.json.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesini üret (toon deneme)")]
+        static void KayitlarSahnesiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_STIL", "toon" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
+        /// <summary>Kayıtlar sahnesinin yalnız kasket katmanı (KURYE_KAYITLAR_SADECE=sapka; birkaç dakika): sahne kurulur ama sahne.png,
+        /// katmanlar ve anahtarlar YENİDEN ÇİZİLMEZ; yalnız kasketin çevresindeki dikdörtgen birkaç kez çizilir: sapka_arka.png
+        /// (kasketsiz duvar) ve sapka_katman.png (kasket + gölgesi). yerlesim.json yeniden yazılır (canli &gt; sapka ve sigorta eklenir;
+        /// katmanlar ve bant ışıkları diskten). Arayüz bunlarla kasketi askısında sallar (UiKayitlarDokunus.cs); yoksa kasket durur.
+        /// Diskteki sahne.png bu betiğin tam üretimiyle aynı olmalı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesi: yalnız kasket katmanı")]
+        static void KayitlarSahnesiSapka()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_SADECE", "sapka" } };
+            Calistir("kayitlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısı toon denemesi için (Resources/UI/KayitlarToon/; eşikler toon tam üretiminden: önce "Kayıtlar sahnesini üret
+        /// (toon deneme)" en az bir kez çalışmış olmalı). Gölge kademeli değil, kasketin biçiminden küçük yumuşak lacivert gölge.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kayıtlar sahnesi (toon deneme): yalnız kasket katmanı")]
+        static void KayitlarSahnesiToonSapka()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_KAYITLAR_STIL", "toon" }, { "KURYE_KAYITLAR_SADECE", "sapka" } };
             Calistir("kayitlar_sahne.py", null);
         }
 

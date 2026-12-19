@@ -49,11 +49,12 @@ namespace KuryeTycoon
         static Color AgYesil => U.Acik ? (Color)new Color32(26, 140, 62, 255) : new Color32(155, 227, 107, 255);
         static Color AgBeyaz => U.Acik ? (Color)new Color32(30, 28, 48, 255) : new Color32(242, 245, 247, 255);
         static Color AgKirmizi => U.Acik ? (Color)new Color32(208, 48, 40, 255) : new Color32(239, 90, 95, 255);
-        static Color AgGri => U.Acik ? (Color)new Color32(72, 78, 108, 255) : new Color32(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
-        static Color AgZemin => U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 57, 68, 255);
-        static Color AgGizliZemin => U.Acik ? (Color)new Color32(198, 204, 220, 255) : new Color32(42, 47, 55, 255);
-        static Color AgSolukCizgi => U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
-        static Color AgPerde => U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
+        static Color AgGri => U.Toon ? (Color)new Color32(104, 102, 178, 255) : U.Acik ? (Color)new Color32(72, 78, 108, 255) : new Color32(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
+        // Toon turu (deneme): toon açıkken (U.Toon; U.Acik kapalıdır) ağaç düz lacivert: koyu zemin, lacivert düğüm, lavanta çerçeve ve çizgi
+        static Color AgZemin => U.Toon ? (Color)new Color32(42, 40, 92, 255) : U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 57, 68, 255);
+        static Color AgGizliZemin => U.Toon ? (Color)new Color32(26, 24, 58, 255) : U.Acik ? (Color)new Color32(198, 204, 220, 255) : new Color32(42, 47, 55, 255);
+        static Color AgSolukCizgi => U.Toon ? (Color)new Color32(104, 102, 178, 255) : U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
+        static Color AgPerde => U.Toon ? (Color)new Color32(16, 14, 40, 255) : U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
 
         /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar). u284: kapanış geçişinde (solarken) artık görünür sayılmaz.</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);

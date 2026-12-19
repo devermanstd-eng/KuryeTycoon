@@ -97,6 +97,25 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ kurulum (KurulumKokKur'dan bir kez)
 
+        /// <summary>
+        /// u245 deneme: toon menüde bütün yazılar el yazısı (Comic Relief): kalın yazılar (Inter SemiBold satır içi) Comic Relief
+        /// Bold'a, diğerleri Regular'a. Dilde bu harfler yoksa (Japonca, Çince, Korece, Arapça) dokunulmaz.
+        /// </summary>
+        static void AmToonYaziUygula(VisualElement kok)
+        {
+            var normal = AnaMenuGorselleri.ToonYazi;
+            var kalin = AnaMenuGorselleri.ToonYaziKalin;
+            if (normal == null) return;
+            var interKalin = UITheme.UIFontBold;
+            kok.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(normal));
+            kok.Query<TextElement>().ForEach(t =>
+            {
+                var f = t.style.unityFontDefinition.value.font;
+                if (f == null || f == normal || f == kalin) return;   // miras alıyor ya da zaten el yazısı
+                t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(interKalin != null && f == interKalin ? kalin : normal));
+            });
+        }
+
         void AnaMenuKur(VisualElement root)
         {
             // 1) Ana menü
@@ -113,6 +132,10 @@ namespace KuryeTycoon
             amMenu.EnableInClassList("am-duz", !gorsel);
             amMenu.EnableInClassList("gs", amCam);
             amMenu.EnableInClassList("am-garaj", amGaraj);
+            // u245 deneme: toon garajda menü de düz renkli / el yazılı (AnaMenuToon.uss)
+            bool toonMenu = amGaraj && AnaMenuGaraj.ToonEtkin && AnaMenuGorselleri.ToonStil != null;
+            if (toonMenu) amMenu.styleSheets.Add(AnaMenuGorselleri.ToonStil);
+            amMenu.EnableInClassList("am-toon", toonMenu);
             amArka = null;
             if (amGaraj)
             {
@@ -127,7 +150,16 @@ namespace KuryeTycoon
             }
             // Garajda yeni düzen (UiAnaMenuSutun.cs: kutusuz sütun, yapışkan not ipucu, son oyun kartı); yoksa eski sokak düzeni
             Label isitYazi;
-            if (amGaraj) isitYazi = AgMenuKur(logoDoku);
+            if (amGaraj)
+            {
+                isitYazi = AgMenuKur(logoDoku);
+                if (toonMenu)
+                {
+                    AmToonYaziUygula(amMenu);
+                    var tm = amMenu;
+                    amMenu.schedule.Execute(() => AmToonYaziUygula(tm)).Every(1000);   // sonradan kurulan yazılar (ipucu, son oyun) da
+                }
+            }
             else
             {
                 kurSeritler.Add(U.Gecirgen(amMenu, "kurulum-serit"));
@@ -872,6 +904,7 @@ namespace KuryeTycoon
                         y.Onay(Dil.L("Ana menüde hareketli 3D sahne"), AnaMenuKosu.Etkin, v => AnaMenuKosu.Etkin = v);
                         y.Kucuk(Dil.L("Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir."));
                     }
+                    GorunumAyari(y);   // çizim tarzı (klasik / çizgi film) ve fırça efekti (UiAyarlarGorunum.cs)
                     break;
                 case AmKlavyeBolumu:
                     KlavyeAyari(y);   // kısayollar ve tuş atama (UiAyarlarKlavye.cs; tablo Core/Tuslar.cs)
@@ -930,11 +963,14 @@ namespace KuryeTycoon
     public static class AnaMenuGorselleri
     {
         static bool arandi;
-        static Texture2D arka, arkaBulanik, logo, parilti, altinGecis;
-        static StyleSheet stil;
+        static Texture2D arka, arkaBulanik, logo, logoTema, parilti, altinGecis, toonLogo;
+        static int logoSurum;
+        static StyleSheet stil, toonStil;
+        static bool toonArandi;
+        static Font toonYazi, toonYaziKalin;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; arka = null; arkaBulanik = null; logo = null; parilti = null; altinGecis = null; stil = null; }
+        static void OyunBasi() { arandi = false; arka = null; arkaBulanik = null; logo = null; logoTema = null; parilti = null; altinGecis = null; stil = null; toonArandi = false; toonLogo = null; toonStil = null; toonYazi = toonYaziKalin = null; }
 
         static void Ara()
         {
@@ -943,6 +979,7 @@ namespace KuryeTycoon
             arka = Resources.Load<Texture2D>("UI/AnaMenu/arka");
             arkaBulanik = Resources.Load<Texture2D>("UI/AnaMenu/arka_bulanik");
             logo = Resources.Load<Texture2D>("UI/AnaMenu/logo");
+            logoTema = Resources.Load<Texture2D>("UI/AnaMenu/logo_tema");
             stil = Resources.Load<StyleSheet>("UI/Arayuz/AnaMenu");
             if (stil == null) Debug.LogWarning("Kurye Tycoon · ana menü stili bulunamadı: Resources/UI/Arayuz/AnaMenu.uss");
         }
@@ -952,7 +989,51 @@ namespace KuryeTycoon
         public static Texture2D PerdeArka => AnaMenuGaraj.Aktif ? AnaMenuGaraj.Sahne : Arka;
         /// <summary>u196: sahnenin bulanık, karartılmış hâli (alt ekranların arka planı). Yoksa null.</summary>
         public static Texture2D ArkaBulanik { get { Ara(); return arkaBulanik; } }
-        public static Texture2D Logo { get { Ara(); return logo; } }
+        /// <summary>u247: "eski logo" ayarı (PlayerPrefs; kayıt değil). 1: temalı logo üretilmiş olsa da eski logo.png gösterilir (toon
+        /// garajda da: toon logosu temalı tasarımın toon hâlidir). Editörde Kurye Tycoon > Deneme: Fırça efekti > Logo: yeni / eski.</summary>
+        public const string LogoEskiAnahtar = "KuryeTycoon.LogoEski";
+        public static bool LogoEski
+        {
+            get => PlayerPrefs.GetInt(LogoEskiAnahtar, 0) == 1;
+            set
+            {
+                if (value == LogoEski) return;
+                PlayerPrefs.SetInt(LogoEskiAnahtar, value ? 1 : 0);
+                PlayerPrefs.Save();
+                logoSurum++;
+            }
+        }
+        /// <summary>Logo seçimi her değiştiğinde artar (açık ana menü bir sonraki karede baştan kurulur: GameUI.KurulumGuncelle).</summary>
+        public static int LogoSurum => logoSurum;
+        /// <summary>Temalı logo üretilmiş (Resources/UI/AnaMenu/logo_tema.png; Kurye Tycoon > Blender > Logoyu üret (temalı harfler)).</summary>
+        public static bool LogoTemaVar { get { Ara(); return logoTema != null; } }
+        /// <summary>Logo. Eski logo seçiliyse (LogoEski) hep logo.png. Değilse: toon garajda düz renkli toon logosu
+        /// (Resources/UI/AnaMenuToon/logo.png; temalı tasarımın toon hâli), yoksa / orijinal stilde temalı logo (logo_tema.png),
+        /// o da yoksa logo.png.</summary>
+        public static Texture2D Logo
+        {
+            get
+            {
+                Ara();
+                if (LogoEski) return logo;
+                if (AnaMenuGaraj.ToonEtkin) { ToonAra(); if (toonLogo != null) return toonLogo; }
+                return logoTema != null ? logoTema : logo;
+            }
+        }
+        /// <summary>Toon ana menü stili (AnaMenuToon.uss; "am-toon" sınıfıyla) ve el yazısı (Comic Relief; yalnız Latin / Kiril dillerde).</summary>
+        public static StyleSheet ToonStil { get { ToonAra(); return toonStil; } }
+        public static Font ToonYazi { get { ToonAra(); return UITheme.DilYaziTipi(Dil.Aktif) != null ? null : toonYazi; } }
+        public static Font ToonYaziKalin { get { ToonAra(); return UITheme.DilYaziTipi(Dil.Aktif) != null ? null : (toonYaziKalin != null ? toonYaziKalin : toonYazi); } }
+
+        static void ToonAra()
+        {
+            if (toonArandi) return;
+            toonArandi = true;
+            toonLogo = Resources.Load<Texture2D>("UI/AnaMenuToon/logo");
+            toonStil = Resources.Load<StyleSheet>("UI/Arayuz/AnaMenuToon");
+            toonYazi = Resources.Load<Font>("Fonts/ComicRelief-Regular");
+            toonYaziKalin = Resources.Load<Font>("Fonts/ComicRelief-Bold");
+        }
         public static StyleSheet Stil { get { Ara(); return stil; } }
 
         /// <summary>Logonun arkasındaki yumuşak sıcak parıltı (kodda üretilen yuvarlak geçiş; dosya gerekmez).</summary>

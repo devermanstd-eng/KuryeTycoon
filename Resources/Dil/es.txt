@@ -6788,6 +6788,16 @@ KDV	IVA
 Afiyet olsun!	¡Buen provecho!
 Ana menüde hareketli 3D sahne	Escena 3D animada en el menú principal
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Si está desactivada o la calidad gráfica es Baja, el menú principal muestra una imagen fija.
+Görünüm	Apariencia
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Dibujos animados: las escenas de los menús se dibujan con colores planos y sombras duras, y los textos pasan a letra manuscrita. Experimental. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	El efecto pincel da a las escenas bordes temblorosos, como pintados a mano, y un grano fino.
+Çizim tarzı	Estilo de dibujo
+Çizgi film (deneme)	Dibujos animados (experimental)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Los gráficos de dibujos animados no están disponibles en esta versión: se muestra el aspecto clásico.
+Fırça efekti	Efecto pincel
+Fırça şiddeti	Intensidad del pincel
+Hafif	Suave
+Güçlü	Fuerte
 Hedef	Objetivo
 Vergi No	NIF
 Fatura No	N.º de factura
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	¡Gracias!
 Pedalı çevir	Girar los pedales
 Zili çal	Tocar el timbre
 Montu salla	Balancear la chaqueta
+Tekeri çevir	Girar la rueda
+Tabelayı salla	Balancear el letrero
+Çantayı salla	Mecer la mochila
+Kepengi yokla	Sacudir la persiana
 Lambayı aç / kapat	Encender / apagar la lámpara
 Dizüstünü aç / kapat	Activar / suspender el portátil
 Saati kur	Dar cuerda al reloj

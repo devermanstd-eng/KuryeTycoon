@@ -186,6 +186,40 @@ class Tuval:
             x += (w + aralik) * boy
         return toplam
 
+    def resim(self, dizi, x0, y0, x1, alfa=1.0):
+        """Hazir bir resmi (dizi: (h, w, 3|4), satirlar USTTEN asagi, 0-1, duz alfa) [x0, x1] enine, ustu y0'da, oranini koruyarak
+        koyar (cift dogrusal ornekleme; kucultmede once kutu suzgeci). Donus: resmin alt kenari (y)."""
+        a = np.asarray(dizi, dtype=np.float32)
+        h, w = a.shape[0], a.shape[1]
+        if a.shape[2] == 3:
+            a = np.concatenate([a, np.ones((h, w, 1), dtype=np.float32)], axis=2)
+        y1 = y0 + (x1 - x0) * h / float(w)
+        k = self._kutu(x0, y0, x1, y1)
+        if k is None:
+            return y1
+        d, X, Y = k
+        # hedefte bir pikselin kaynakta kac piksel oldugu: 1.5'ten buyukse once kutu suzgeciyle kucult (titreme olmasin)
+        oran_ = w / max(1.0, (x1 - x0) * self.W)
+        n = int(oran_)
+        if n >= 2:
+            hh, ww = h // n, w // n
+            on = a[:, :, 3:4]
+            rgb_on = a[:hh * n, :ww * n, :3] * on[:hh * n, :ww * n]                 # renkler alfayla agirlikli (kenarda koyu hale yok)
+            rgb_on = rgb_on.reshape(hh, n, ww, n, 3).mean(axis=(1, 3))
+            al = on[:hh * n, :ww * n].reshape(hh, n, ww, n, 1).mean(axis=(1, 3))
+            a = np.concatenate([np.where(al > 1e-4, rgb_on / np.maximum(al, 1e-4), 0.0), al], axis=2).astype(np.float32)
+            h, w = hh, ww
+        u = (X - x0) / max(1e-6, x1 - x0) * w - 0.5
+        v = (Y - y0) / max(1e-6, y1 - y0) * h - 0.5
+        icinde = (u >= -0.5) & (u <= w - 0.5) & (v >= -0.5) & (v <= h - 0.5)
+        u = np.clip(u, 0.0, w - 1.001)
+        v = np.clip(v, 0.0, h - 1.001)
+        iu, iv = u.astype(int), v.astype(int)
+        fu, fv = (u - iu)[:, :, None], (v - iv)[:, :, None]
+        p = (a[iv, iu] * (1 - fu) + a[iv, iu + 1] * fu) * (1 - fv) + (a[iv + 1, iu] * (1 - fu) + a[iv + 1, iu + 1] * fu) * fv
+        self._boya(d, p[:, :, 3] * icinde, p[:, :, :3], alfa)
+        return y1
+
     # ---------------------------------------------------------------- bitis
     def bitir(self):
         """Yariya (1 / kat) indirir: (boy, en, 4) float32, satirlar ustten asagi."""
@@ -334,9 +368,14 @@ def _bulut(t, cx, cy, olcek, renk, alfa=1.0):
     t.yuvarlak_dik(cx - 0.115 * olcek, cy - 0.022 * olcek, cx + 0.098 * olcek, cy + 0.004 * olcek, 0.012 * olcek, renk, alfa)
 
 
-def _kurye(t, ox, oy, b):
+def _kurye(t, ox, oy, b, renk=None):
     """Teslimat kutulu motosikletli kurye (yandan, saga gider). (ox, oy): arka tekerlegin yere degdigi nokta; b: tekerlek yaricapi.
-    Yerel eksen: x saga, y YUKARI (tekerlek yaricapi birimi)."""
+    Yerel eksen: x saga, y YUKARI (tekerlek yaricapi birimi). renk: paleti degistirir (anahtarlar asagidaki 'pal'; verilmezse eski
+    afisin renkleri aynen)."""
+    pal = dict(govde=TURUNCU, koyu=KOYU, acik=KREM, kiremit=KIREMIT, hardal=HARDAL, pantolon=LACIVERT, mont=PETROL,
+               mont_acik=(0.20, 0.42, 0.46), golge=KOYU, golge_alfa=0.35)
+    if renk:
+        pal.update(renk)
     def P(x, y):
         return (ox + x * b, oy - y * b)
 
@@ -346,9 +385,9 @@ def _kurye(t, ox, oy, b):
     def kapsul(pts, kal, renk):
         t.cizgi([P(x, y) for x, y in pts], kal * b, renk)
 
-    govde, koyu, acik = TURUNCU, KOYU, KREM
+    govde, koyu, acik = pal['govde'], pal['koyu'], pal['acik']
     # yerdeki golge
-    t.elips(ox + 2.6 * b, oy + 0.10 * b, 4.3 * b, 0.20 * b, KOYU, 0.35)
+    t.elips(ox + 2.6 * b, oy + 0.10 * b, 4.3 * b, 0.20 * b, pal['golge'], pal['golge_alfa'])
     # arka camurluk / motor kaputu (tekerlegin ARKASINDA kalan kisim once)
     poli([(-1.25, 1.05), (-1.0, 1.75), (-0.2, 2.02), (1.9, 2.02), (2.25, 1.2), (2.05, 0.55), (1.2, 0.42), (0.9, 1.0), (0.45, 1.32),
           (-0.3, 1.36), (-0.9, 1.12)], govde)
@@ -364,14 +403,14 @@ def _kurye(t, ox, oy, b):
     kapsul([(1.5, 0.40), (3.7, 0.40)], 0.16, koyu)
     # on siperlik (bacak kalkani) ve direksiyon kolonu
     poli([(3.75, 0.55), (4.15, 0.62), (4.72, 2.95), (4.52, 3.38), (4.22, 3.30), (4.30, 2.85), (3.80, 1.0)], govde)
-    poli([(4.15, 0.62), (4.34, 0.70), (4.86, 2.9), (4.72, 2.95)], KIREMIT)
+    poli([(4.15, 0.62), (4.34, 0.70), (4.86, 2.9), (4.72, 2.95)], pal['kiremit'])
     # on catal ve camurluk
     kapsul([(4.62, 2.5), (5.3, 1.0)], 0.20, koyu)
     t.poligon([P(5.3 + 1.22 * math.cos(math.radians(a)), 1.0 + 1.22 * math.sin(math.radians(a))) for a in range(20, 171, 10)] +
               [P(5.3 + 1.02 * math.cos(math.radians(a)), 1.0 + 1.02 * math.sin(math.radians(a))) for a in range(170, 19, -10)], govde)
     # far ve gidon, ayna
     c = P(4.78, 3.20)
-    t.daire(c[0], c[1], 0.27 * b, HARDAL)
+    t.daire(c[0], c[1], 0.27 * b, pal['hardal'])
     t.daire(c[0], c[1], 0.15 * b, BEYAZ)
     kapsul([(4.36, 3.38), (4.06, 3.74)], 0.15, koyu)
     kapsul([(4.02, 3.74), (3.72, 3.66)], 0.20, koyu)
@@ -385,22 +424,22 @@ def _kurye(t, ox, oy, b):
     kapsul([(-1.2, 2.1), (-0.9, 1.72)], 0.10, koyu)
     x0, y1 = P(-2.05, 4.30)
     x1, y0 = P(-0.20, 2.20)
-    t.yuvarlak_dik(x0, y1, x1, y0, 0.10 * b, KIREMIT)
+    t.yuvarlak_dik(x0, y1, x1, y0, 0.10 * b, pal['kiremit'])
     t.yuvarlak_dik(x0, y1, x1, y1 + 0.42 * b, 0.10 * b, koyu)                 # kapak
     t.dik(x0, y1 + 0.34 * b, x1, y1 + 0.42 * b, koyu)
     t.dik(x0, P(0, 3.25)[1], x1, P(0, 3.05)[1], acik)                          # serit
     c = P(-1.125, 2.66)
     t.daire(c[0], c[1], 0.26 * b, acik)                                         # kutudaki yuvarlak marka izi (yazisiz)
-    t.daire(c[0], c[1], 0.13 * b, KIREMIT)
+    t.daire(c[0], c[1], 0.13 * b, pal['kiremit'])
     # surucu: bacak (uyluk, baldir, ayakkabi), govde, kol, kask
-    kapsul([(0.95, 2.52), (2.65, 2.42)], 0.56, LACIVERT)
-    kapsul([(2.65, 2.42), (3.10, 1.12)], 0.46, LACIVERT)
+    kapsul([(0.95, 2.52), (2.65, 2.42)], 0.56, pal['pantolon'])
+    kapsul([(2.65, 2.42), (3.10, 1.12)], 0.46, pal['pantolon'])
     kapsul([(3.02, 0.82), (3.55, 0.80)], 0.34, koyu)
-    poli([(0.42, 2.38), (1.55, 2.38), (2.10, 4.45), (1.72, 4.86), (1.05, 4.72)], PETROL)           # mont
-    kapsul([(1.20, 2.52), (1.82, 4.52)], 0.20, (0.20, 0.42, 0.46))
+    poli([(0.42, 2.38), (1.55, 2.38), (2.10, 4.45), (1.72, 4.86), (1.05, 4.72)], pal['mont'])           # mont
+    kapsul([(1.20, 2.52), (1.82, 4.52)], 0.20, pal['mont_acik'])
     poli([(0.42, 2.38), (1.55, 2.38), (1.60, 2.62), (0.47, 2.62)], koyu)                           # kemer / bel
-    kapsul([(1.78, 4.42), (2.95, 3.58)], 0.44, PETROL)                                             # ust kol
-    kapsul([(2.95, 3.58), (3.86, 3.72)], 0.38, PETROL)                                             # on kol
+    kapsul([(1.78, 4.42), (2.95, 3.58)], 0.44, pal['mont'])                                             # ust kol
+    kapsul([(2.95, 3.58), (3.86, 3.72)], 0.38, pal['mont'])                                             # on kol
     c = P(3.95, 3.74)
     t.daire(c[0], c[1], 0.24 * b, koyu)                                                            # eldiven
     c = P(1.98, 5.38)
@@ -492,6 +531,163 @@ def afis(en=640):
     for x0_, x1_ in ((0.24, 0.47), (0.50, 0.76)):
         t.cizgi([(x0_, yy + 0.016), (x1_, yy + 0.016)], 0.0036, LACIVERT, 0.40)
     _yiprat(t, 1907)
+    return t.bitir()
+
+
+# ----------------------------------------------------------------------------------------------------- AFIS (TEMALI)
+# Toon denemesindeki afis (odul_duvari.py, TOON iken; klasik render eski afis() ile ayni kalir). Yeni temali logonun havasi:
+# sicak gun batimi (murdum -> pembe -> turuncu -> seftali), ustte logo (Resources/UI/AnaMenu/logo_tema.png: hamburger O, doner D,
+# patates L, pizza A, yol S ...; resim verilmezse ayni renklerde kontur harfli yedek), arkasinda gunes isinlari; ortada buyuk retro
+# gunes, iki katman sehir silueti (isikli pencereler), yolda scooter'li kurye (hiz cizgileri, egzoz pufu); altta murdum bantta
+# sari "24/7" ve kucuk simgeler (hamburger, saat, kutu, konum). Yipranma: kat izleri, solma, sararmis kenarlar, nem lekesi, alt
+# kenarda yirtik ve kenarlarda kucuk kopuklar. Bant Blender'da (selobant). Dilden bagimsiz: marka adi ve rakam.
+T_MURDUM = (0.235, 0.105, 0.215)
+T_MURDUM_KOYU = (0.150, 0.065, 0.140)
+T_PEMBE = (0.800, 0.280, 0.360)
+T_TURUNCU = (0.965, 0.470, 0.215)
+T_SEFTALI = (0.995, 0.780, 0.470)
+T_SARI = (0.995, 0.800, 0.250)
+T_KETCAP = (0.900, 0.230, 0.180)
+T_KREM = (0.985, 0.945, 0.860)
+T_MARUL = (0.420, 0.760, 0.230)
+
+
+def _yedek_logo(t, y0):
+    """logo_tema.png yoksa: iki satir kontur harfli marka adi (koyu murdum kontur, krem ve turuncu dolgu). Donus: alt kenar."""
+    for metin, yy, renk in (("ORDER", y0, T_KREM), ("PLEASE", y0 + 0.150, T_TURUNCU)):
+        t.yazi(metin, 0.5 + 0.006, yy + 0.008, 0.118, T_MURDUM_KOYU, 0.050, 0.20)       # golge
+        t.yazi(metin, 0.5, yy, 0.118, T_MURDUM_KOYU, 0.046, 0.20)                       # kontur
+        t.yazi(metin, 0.5, yy, 0.118, renk, 0.026, 0.20)
+    return y0 + 0.290
+
+
+def _simge_burger(t, cx, cy, r):
+    t.elips(cx, cy - 0.30 * r, r, 0.62 * r, T_TURUNCU, kes=lambda X, Y: Y <= cy - 0.12 * r)          # ust ekmek
+    t.dik(cx - 1.02 * r, cy - 0.14 * r, cx + 1.02 * r, cy + 0.06 * r, T_MARUL)                         # marul
+    t.yuvarlak_dik(cx - 0.98 * r, cy + 0.04 * r, cx + 0.98 * r, cy + 0.36 * r, 0.12 * r, (0.420, 0.210, 0.120))   # kofte
+    t.yuvarlak_dik(cx - 0.96 * r, cy + 0.38 * r, cx + 0.96 * r, cy + 0.66 * r, 0.14 * r, T_TURUNCU)    # alt ekmek
+    for dx, dy in ((-0.45, -0.55), (0.0, -0.70), (0.42, -0.52)):
+        t.elips(cx + dx * r, cy + dy * r, 0.09 * r, 0.05 * r, T_KREM)                                 # susam
+
+
+def _simge_saat(t, cx, cy, r):
+    t.daire(cx, cy, r, T_SARI)
+    t.daire(cx, cy, 0.76 * r, T_MURDUM_KOYU)
+    t.cizgi([(cx, cy), (cx, cy - 0.52 * r)], 0.17 * r, T_SARI)
+    t.cizgi([(cx, cy), (cx + 0.40 * r, cy + 0.20 * r)], 0.17 * r, T_SARI)
+
+
+def _simge_kutu(t, cx, cy, r):
+    t.yuvarlak_dik(cx - r, cy - 0.85 * r, cx + r, cy + 0.85 * r, 0.16 * r, T_TURUNCU)
+    t.dik(cx - 0.20 * r, cy - 0.85 * r, cx + 0.20 * r, cy + 0.85 * r, T_SEFTALI)
+    t.dik(cx - r, cy - 0.32 * r, cx + r, cy - 0.20 * r, (0.700, 0.300, 0.150))
+
+
+def _simge_konum(t, cx, cy, r):
+    t.daire(cx, cy - 0.25 * r, 0.75 * r, T_KETCAP)
+    t.poligon([(cx - 0.65 * r, cy + 0.12 * r), (cx + 0.65 * r, cy + 0.12 * r), (cx, cy + r)], T_KETCAP)
+    t.daire(cx, cy - 0.25 * r, 0.30 * r, T_KREM)
+
+
+def _kenar_kopuk(t, tohum):
+    """Kagidin dort kenarinda kucuk, duzensiz kopuklar ve tirtiklar (alfa); kenara yakin hafif kir."""
+    H, W = t.H, t.W
+    ys = (np.arange(H, dtype=np.float32) + 0.5)
+    xs = (np.arange(W, dtype=np.float32) + 0.5)
+    kenar = np.minimum(np.minimum(xs, W - xs)[None, :], np.minimum(ys, H - ys)[:, None]) / float(W)
+    g = _gurultu(H, W, W / 40.0, tohum, 3)
+    g2 = _gurultu(H, W, W / 7.0, tohum + 1, 2)
+    derin = 0.0015 + 0.010 * np.clip((g - 0.55) / 0.30, 0.0, 1.0) * np.clip((g2 - 0.35) / 0.4, 0.0, 1.0)
+    t.alfa[kenar < derin] = 0.0
+    kir = np.clip(1.0 - kenar / 0.020, 0.0, 1.0) ** 2 * 0.18
+    t.rgb *= 1.0 - kir[:, :, None] * np.asarray((0.35, 0.45, 0.60), dtype=np.float32)[None, None, :]
+
+
+def afis_tema(en=640, logo=None):
+    """Temali "ORDER PLEASE" afisi (toon denemesi; oran 1.414: A2 dik). logo: logo_tema.png dizisi ((h, w, 4), satirlar ustten,
+    0-1, duz alfa) ya da None (yedek harfler). Donus: (boy, en, 4) dizi (ustten asagi)."""
+    oran = 1.414
+    t = Tuval(en, oran, 2, T_KREM)
+    k = 0.040
+    px0, py0, px1, py1 = k, k, 1.0 - k, 1.175          # resim paneli
+    ufuk = 0.960
+    ic = lambda X, Y: (X >= px0) & (X < px1) & (Y >= py0) & (Y < py1)
+    # gokyuzu: murdum -> pembe -> turuncu -> seftali (ufukta)
+    t.degrade(px0, py0, px1, ufuk, [(0.0, T_MURDUM), (0.30, (0.520, 0.170, 0.300)), (0.55, T_PEMBE), (0.78, T_TURUNCU), (1.0, T_SEFTALI)])
+    # logonun arkasinda gunes isinlari (merkez logonun ortasinin biraz alti; donusumlu acik dilimler)
+    ix, iy = 0.5, 0.330
+    for i in range(18):
+        a0 = math.radians(i * 20.0)
+        a1 = math.radians(i * 20.0 + 10.0)
+        R = 1.2
+        t.poligon([(ix, iy), (ix + R * math.cos(a0), iy + R * math.sin(a0)), (ix + R * math.cos(a1), iy + R * math.sin(a1))],
+                  (1.0, 0.82, 0.55), 0.10)
+    # buyuk retro gunes: ufka oturan, alt yarisi seritli
+    sx, sy, sr = 0.50, 0.800, 0.255
+    ust = lambda X, Y: (Y < ufuk) & ic(X, Y)
+    for r_, a_ in ((sr * 1.36, 0.12), (sr * 1.16, 0.18)):
+        t.daire(sx, sy, r_, T_SARI, a_, kes=ust)
+    t.degrade(sx - sr, sy - sr, sx + sr, sy + sr, [(0.0, (1.0, 0.900, 0.480)), (0.55, T_SARI), (1.0, (0.985, 0.560, 0.230))],
+              maske=lambda X, Y: ((X - sx) ** 2 + (Y - sy) ** 2 <= sr * sr) & (Y < ufuk))
+    for i in range(5):                               # gunesin alt yarisinda gokyuzu renginde yatay seritler (retro baski)
+        yy = sy + sr * (-0.30 + 0.13 * i)
+        kal = 0.0045 + 0.0028 * i
+        t.elips(sx, sy, sr, sr, (0.985, 0.560, 0.260), 1.0, kes=lambda X, Y, yy=yy, kal=kal: (Y >= yy) & (Y < yy + kal) & (Y < ufuk))
+    t.dik(px0, ufuk - 0.0, px1, ufuk + 0.002, T_TURUNCU)
+    # bulut seritleri (duz, uzun; gunesin onunden gecen)
+    for cx_, cy_, w_ in ((0.20, 0.640, 0.20), (0.80, 0.700, 0.17), (0.66, 0.590, 0.10)):
+        t.yuvarlak_dik(cx_ - w_, cy_ - 0.011, cx_ + w_, cy_ + 0.011, 0.011, (1.0, 0.86, 0.66), 0.85)
+    _bulut(t, 0.175, 0.700, 0.70, (1.0, 0.880, 0.700), 0.90)
+    _bulut(t, 0.860, 0.560, 0.55, (1.0, 0.880, 0.700), 0.80)
+    # sehir: uzak (pembe-murdum), yakin (koyu murdum, sari pencereler)
+    _sehir(t, ufuk, (0.640, 0.250, 0.330), 41, 0.07, 0.24, px0, px1, None, 1.25)
+    _sehir(t, ufuk, (0.420, 0.150, 0.250), 23, 0.05, 0.17, px0, px1, (1.0, 0.780, 0.380))
+    _sehir(t, ufuk, T_MURDUM, 77, 0.025, 0.090, px0, px1, (1.0, 0.840, 0.420), 0.9)
+    # yol: koyu murdum asfalt, kaldirim, sari kesik serit
+    t.degrade(px0, ufuk, px1, py1, [(0.0, (0.300, 0.150, 0.240)), (1.0, T_MURDUM_KOYU)])
+    t.dik(px0, ufuk, px1, ufuk + 0.010, (0.800, 0.420, 0.380))
+    for i in range(8):
+        x = px0 + 0.020 + i * 0.130
+        t.poligon([(x, 1.135), (x + 0.075, 1.135), (x + 0.067, 1.147), (x - 0.010, 1.147)], T_SARI, 0.95)
+    # kurye: scooter'li (eski cizim, sicak palet), buyuk ve ortada; arkasinda hiz cizgileri ve egzoz pufu
+    b = 0.066
+    ox, oy = 0.5 - 2.235 * b, 1.118
+    for yy, x0_, x1_, a_ in ((oy - 1.9 * b, 0.07, 0.25, 0.9), (oy - 2.7 * b, 0.10, 0.22, 0.7), (oy - 3.5 * b, 0.06, 0.19, 0.55),
+                             (oy - 1.1 * b, 0.09, 0.20, 0.5)):
+        t.cizgi([(x0_, yy), (x1_, yy)], 0.0065, T_KREM, a_)
+    for dx, dy, r_ in ((-0.040, -0.012, 0.018), (-0.068, -0.020, 0.013), (-0.090, -0.026, 0.009)):
+        t.daire(ox - 1.0 * b + dx, oy - 0.9 * b + dy, r_, (0.900, 0.820, 0.820), 0.8)
+    _kurye(t, ox, oy, b, dict(govde=T_KETCAP, koyu=T_MURDUM_KOYU, acik=T_KREM, kiremit=T_TURUNCU, hardal=T_SARI,
+                               pantolon=(0.230, 0.200, 0.380), mont=(0.980, 0.640, 0.180), mont_acik=(1.0, 0.780, 0.360),
+                               golge=T_MURDUM_KOYU, golge_alfa=0.45))
+    # panelin disina tasanlari kes
+    t.dik(0.0, 0.0, 1.0, py0, T_KREM)
+    t.dik(0.0, py1, 1.0, oran, T_KREM)
+    t.dik(0.0, 0.0, px0, oran, T_KREM)
+    t.dik(px1, 0.0, 1.0, oran, T_KREM)
+    # logo (ustte): koyu yumusak gölge + resim; yoksa yedek harfler
+    if logo is not None:
+        lx0, lx1, ly0 = 0.075, 0.925, 0.085
+        t.resim(np.concatenate([np.zeros_like(np.asarray(logo, dtype=np.float32)[:, :, :3]) + np.asarray(T_MURDUM_KOYU, dtype=np.float32),
+                                np.asarray(logo, dtype=np.float32)[:, :, 3:4]], axis=2), lx0 + 0.010, ly0 + 0.014, lx1 + 0.010, 0.55)
+        t.resim(logo, lx0, ly0, lx1)
+    else:
+        _yedek_logo(t, 0.110)
+    # alt bant: murdum, ustunde ince turuncu ve sari cizgi; ortada sari "24/7", iki yanda simgeler
+    by0, by1 = py1 + 0.022, oran - k - 0.006
+    t.yuvarlak_dik(px0, by0, px1, by1, 0.018, T_MURDUM)
+    t.dik(px0 + 0.012, by0 + 0.010, px1 - 0.012, by0 + 0.016, T_TURUNCU)
+    cy = (by0 + by1) / 2.0 + 0.006
+    h247 = 0.092
+    t.yazi("24/7", 0.5 + 0.005, cy - h247 / 2.0 + 0.006, h247, T_MURDUM_KOYU, 0.026, 0.18)
+    t.yazi("24/7", 0.5, cy - h247 / 2.0, h247, T_SARI, 0.021, 0.18)
+    r = 0.034
+    _simge_burger(t, 0.125, cy, r)
+    _simge_saat(t, 0.245, cy, r)
+    _simge_kutu(t, 0.755, cy, r)
+    _simge_konum(t, 0.875, cy, r)
+    _yiprat(t, 2031, solma=0.10)
+    _kenar_kopuk(t, 2047)
     return t.bitir()
 
 
@@ -596,7 +792,9 @@ if __name__ == "__main__":
     import sys
     from PIL import Image
     klasor = sys.argv[1] if len(sys.argv) > 1 else "."
-    for ad, f in (("afis", afis), ("takvim", takvim)):
+    logo_yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Resources", "UI", "AnaMenu", "logo_tema.png")
+    logo = np.asarray(Image.open(logo_yol).convert("RGBA"), dtype=np.float32) / 255.0 if os.path.isfile(logo_yol) else None
+    for ad, f in (("afis", afis), ("takvim", takvim), ("afis_tema", lambda: afis_tema(640, logo))):
         a = f()
         Image.fromarray((a * 255.0 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(klasor, "onizleme_%s.png" % ad))
         print(ad, a.shape)

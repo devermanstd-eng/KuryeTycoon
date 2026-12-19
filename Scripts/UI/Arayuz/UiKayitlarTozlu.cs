@@ -15,6 +15,8 @@ namespace KuryeTycoon
     {
         const int Tasiyici = 6, Halka = 5;
         static readonly Color Iplik = new Color(0.86f, 0.84f, 0.80f, 1f), Iz = new Color(0.20f, 0.16f, 0.12f, 1f);
+        /// <summary>Toon: iplik düz beyaz-lavanta, iz lacivert; çizgiler biraz daha belirgin (soluk yarı saydam yerine düz çizgi).</summary>
+        static readonly Color IplikToon = new Color(0.96f, 0.96f, 1f, 1f), IzToon = new Color(0.16f, 0.14f, 0.36f, 1f);
 
         readonly float[] aci = new float[Tasiyici], boy = new float[Tasiyici];
         readonly float[,] halkaYer = new float[Halka, Tasiyici];
@@ -64,8 +66,10 @@ namespace KuryeTycoon
             for (int gecis = 0; gecis < 2; gecis++)
             {
                 var kay = gecis == 0 ? new Vector2(0.4f, 0.8f) : Vector2.zero;
-                Color c = gecis == 0 ? Iz : Iplik;
+                bool toon = KayitlarSahneGorselleri.Toon;
+                Color c = gecis == 0 ? (toon ? IzToon : Iz) : (toon ? IplikToon : Iplik);
                 float guc = gecis == 0 ? 0.12f : 0.32f;   // ağ ince ve soluk: parlak beyaz çizgiler yapay duruyordu
+                if (toon) guc = gecis == 0 ? 0.34f : 0.80f;   // toon: düz, okunur çizgi (iz lacivert gölge gibi)
 
                 p.lineWidth = 0.6f;
                 p.strokeColor = new Color(c.r, c.g, c.b, 0.62f * guc);
@@ -130,7 +134,7 @@ namespace KuryeTycoon
         static Texture2D kytDoku;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void KytOyunBasi() { Array.Clear(kytTemiz, 0, kytTemiz.Length); kytDoku = null; }
+        static void KytOyunBasi() { Array.Clear(kytTemiz, 0, kytTemiz.Length); kytDoku = null; kytDokuToon = null; }
 
         /// <summary>Uçan bir zerrenin / bulutun başlangıç yeri (tuval px), hızı (px / sn), ömrü (sn), gecikmesi, boyu ve saydamlığı.</summary>
         struct KytTane { public Vector2 yer, hiz; public float omur, gecikme, boy, alfa, faz; }
@@ -146,13 +150,28 @@ namespace KuryeTycoon
         /// Toz tabakasının dokusu (bir kez, koddan): gri-kahve ince örtü; kenarlara ve köşelere doğru yoğunlaşır, bulut bulut
         /// lekelidir, üstünde seyrek koyu zerreler ve birkaç kısa tüy vardır. Kâğıda gerilir (stretch-to-fill).
         /// </summary>
-        static Texture2D KytDoku()
+        static Texture2D KytDoku(bool toon = false)
         {
-            if (kytDoku != null) return kytDoku;
-            const int w = 128, h = 192;
-            kytDoku = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            if (toon)
             {
-                name = "Kayitlar_toz",   // dil:yok
+                // toon: aynı toz deseni, alfası düz kademelere indirilmiş (sert sınırlı lekeler), rengi lavanta-gri
+                if (kytDokuToon != null) return kytDokuToon;
+                kytDokuToon = KytDokuUret(true);
+                return kytDokuToon;
+            }
+            if (kytDoku != null) return kytDoku;
+            kytDoku = KytDokuUret(false);
+            return kytDoku;
+        }
+
+        static Texture2D kytDokuToon;
+
+        static Texture2D KytDokuUret(bool toon)
+        {
+            const int w = 128, h = 192;
+            var doku = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                name = toon ? "Kayitlar_toz_toon" : "Kayitlar_toz",   // dil:yok
                 wrapMode = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Bilinear,
                 hideFlags = HideFlags.DontSave,
@@ -199,11 +218,18 @@ namespace KuryeTycoon
                 // örtü: gri-kahve; zerre / tüy: daha koyu ve daha opak
                 float r = Mathf.Lerp(166f, 96f, k), g = Mathf.Lerp(156f, 86f, k), b = Mathf.Lerp(140f, 72f, k);
                 float a = Mathf.Clamp01(alfa[i] + k * 0.42f);
+                if (toon)
+                {
+                    // düz kademeler: örtü üç kademe (0,10 / 0,22 / 0,34), zerre ve tüy tek koyu kademe; renk lavanta-gri / lacivert
+                    bool zerre = k > 0.2f;
+                    a = zerre ? 0.62f : alfa[i] < 0.16f ? 0.10f : alfa[i] < 0.30f ? 0.22f : 0.34f;
+                    r = zerre ? 70f : 150f; g = zerre ? 64f : 146f; b = zerre ? 118f : 196f;
+                }
                 px[i] = new Color32((byte)r, (byte)g, (byte)b, (byte)Mathf.RoundToInt(a * 255f));
             }
-            kytDoku.SetPixels32(px);
-            kytDoku.Apply(false, true);
-            return kytDoku;
+            doku.SetPixels32(px);
+            doku.Apply(false, true);
+            return doku;
         }
 
         /// <summary>KysEkranKur'dan (kartların kabından sonra): uçan zerrelerin kabı ve adım. Kap kartların üstünde, karanlık
@@ -218,8 +244,8 @@ namespace KuryeTycoon
             kytUcan = -1;
             if (!kysAktif || kysTuval == null || kysKok == null) return;
             kytKap = U.Gecirgen(kysTuval, "kyt-kap");
-            var pus = AnaMenuGaraj.Pus;
-            for (int i = 0; i < KytBulutAdet; i++) kytBulutEl.Add(ScLeke(kytKap, "kyt-bulut", pus, new Color(0.80f, 0.75f, 0.66f)));
+            var pus = kysToon ? KycToonDisk() : AnaMenuGaraj.Pus;   // toon: toz bulutu düz, sert kenarlı disk
+            for (int i = 0; i < KytBulutAdet; i++) kytBulutEl.Add(ScLeke(kytKap, "kyt-bulut", pus, kysToon ? new Color(0.78f, 0.76f, 0.94f) : new Color(0.80f, 0.75f, 0.66f)));
             for (int i = 0; i < KytTaneAdet; i++) kytTaneEl.Add(U.Gecirgen(kytKap, "kyt-tane"));
             kysKok.schedule.Execute(KytCanlandir).Every(16);
         }
@@ -244,11 +270,10 @@ namespace KuryeTycoon
             var kart = kysKartlar[slot];
             if (kart == null) return;
             var tabaka = U.Gecirgen(kart, "kyt-tabaka");
-            tabaka.style.backgroundImage = new StyleBackground(KytDoku());
+            tabaka.style.backgroundImage = new StyleBackground(KytDoku(kysToon));
             kytTabaka[slot] = tabaka;
-            var ag = new KytAgCizim(slot);
-            kart.Add(ag);
-            kytAg[slot] = ag;
+            // u274: köşedeki örümcek ağı kaldırıldı (Erman beğenmedi); KytAgCizim sınıfı yerinde, istenirse geri açılır
+            kytAg[slot] = null;
         }
 
         /// <summary>

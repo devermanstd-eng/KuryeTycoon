@@ -34,7 +34,7 @@ namespace KuryeTycoon
         /// <summary>Okur; dosya ya da "canli" bölümü yoksa null (ekran çalışır, yalnız sahne hareketsiz kalır).</summary>
         public static AycYerler Yukle()
         {
-            var ta = Resources.Load<TextAsset>("UI/Ayarlar/yerlesim");
+            var ta = Resources.Load<TextAsset>(AyarlarSahneGorselleri.Onek + "yerlesim");   // gösterilen render'ın klasörü (orijinal / toon)
             if (ta == null) return null;
             try { return JsonUtility.FromJson<AycDosya>(ta.text)?.canli; }
             catch (Exception) { return null; }
@@ -113,7 +113,8 @@ namespace KuryeTycoon
             if (aysKok == null || aysTuval == null || aysYer == null) return;
             aycYer = AycDosya.Yukle();
             aycRastgele = new System.Random();
-            var pus = AnaMenuGaraj.Pus;
+            // toon denemesi: yumuşak pus yerine iki kademeli, sert kenarlı düz leke (AyarlarSahneGorselleri.ToonLeke)
+            var pus = aysToon ? AyarlarSahneGorselleri.ToonLeke : AnaMenuGaraj.Pus;
             var sicak = AnaMenuGorselleri.Parilti;
             var y = aycYer;
 
@@ -121,6 +122,7 @@ namespace KuryeTycoon
             aycKis = U.Gecirgen(aycKap, "ayc-kis");
             aycTon = U.Gecirgen(aycKap, "ayc-ton");
             aycTahtaIsik = ScLeke(aycKap, "ayc-leke", pus, new Color(0.86f, 0.93f, 1f));
+            if (aysToon) aycTahtaIsik.style.display = DisplayStyle.None;   // toon: sayfada nefes alan yumuşak ışık yok (düz kâğıt)
             aycTozKap = U.Gecirgen(aycKap, "ayc-toz");
             UiToz.Kur(aycTozKap, aycToz, AycTozAdet, "ayc-toz-tane");
             if (y == null) { AycBasla(); return; }   // yerler yok: yalnız tahtanın ışığı, tozu, ton ve yamaların nefesi
@@ -400,7 +402,8 @@ namespace KuryeTycoon
             foreach (var k in aysSekmeler)
             {
                 if (k == null || k.vurgu == null || k.bolum < 0 || k.bolum >= aycVurguYazildi.Length) continue;
-                bool nefes = k.bolum == aycSecili && simdi - aycSecimBas > 0.5f;
+                // toon: yama tam opak, nefessiz (yarı saydam yama iki kademenin arasında ara ton üretirdi; AyarlarToon.uss)
+                bool nefes = !aysToon && k.bolum == aycSecili && simdi - aycSecimBas > 0.5f;
                 if (nefes)
                 {
                     aycVurguYazildi[k.bolum] = true;

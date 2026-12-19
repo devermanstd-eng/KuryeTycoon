@@ -69,8 +69,10 @@ namespace KuryeTycoon
         {
             bool basladi = GameBootstrap.I != null && GameBootstrap.I.Started;
             // Palet (U.*) HUD v2 açıkken açık temaya bakar: oyun içinde de, ana menü / kurulum ekranında da (u104).
-            // u270: karanlık modda oyun içi palet klasik koyu (ana menü ve kurulum açık kalır: UiKurulum)
-            U.Acik = HudV2 && !KaranlikMod;
+            // Toon turu (deneme, main): oyun içi arayüz toon paletle (UiOyunToon.cs). u270 (deneme dalı): toon kapalıyken
+            // karanlık modda oyun içi palet klasik koyu (ana menü ve kurulum açık kalır: UiKurulum). Toon açıksa karanlık mod uygulanmaz.
+            U.Toon = basladi && OyunToon;
+            U.Acik = HudV2 && !U.Toon && !(basladi && KaranlikMod);
             if (!uiHazir)
             {
                 if (!basladi || uiKurulamadi) return;
@@ -106,6 +108,7 @@ namespace KuryeTycoon
             try
             {
                 if (hudV2Uygulanan != HudV2 || karanlikUygulanan != V2Karanlik || ucdUygulanan != Ucd) HudV2Uygula();   // Ayarlar > Arayüz görünümü / karanlık mod değişti (UiHudV2.cs)
+                OyunToonYenile();   // toon stili açıldı / kapandı (UiOyunToon.cs)
                 UiUstYenile(agir);
                 UiDockYenile(agir);
                 UiHudV2Yenile(agir);
@@ -229,6 +232,7 @@ namespace KuryeTycoon
             HudV2Uygula();
             UiYaziTuraKur(root); // u172: çift ya da hiç yazı turası, her şeyin üstünde (UiYaziTura.cs)
             UiEfektKur();        // u175: kasa sayacı, uçan paralar, fatura damgası ve şeridi, kutlamalar (UiEfektler.cs)
+            OyunToonUygula(false);   // toon turu (deneme): "toon" sınıfı, OyunToon.uss, Comic Relief (UiOyunToon.cs)
             uiHazir = true;
         }
 

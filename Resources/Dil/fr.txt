@@ -6788,6 +6788,16 @@ KDV	TVA
 Afiyet olsun!	Bon appétit !
 Ana menüde hareketli 3D sahne	Scène 3D animée dans le menu principal
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Si désactivée ou si la qualité graphique est Basse, le menu principal affiche une image fixe.
+Görünüm	Apparence
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Dessin animé : les scènes des menus sont dessinées en aplats de couleur avec des ombres nettes, et les textes passent en écriture manuscrite. Expérimental. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	L'effet pinceau donne aux scènes des contours tremblants, comme peints à la main, et un grain fin.
+Çizim tarzı	Style de dessin
+Çizgi film (deneme)	Dessin animé (expérimental)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Les visuels dessin animé ne sont pas disponibles dans cette version : l'apparence classique est affichée.
+Fırça efekti	Effet pinceau
+Fırça şiddeti	Intensité du pinceau
+Hafif	Légère
+Güçlü	Forte
 Hedef	Objectif
 Vergi No	N° fiscal
 Fatura No	N° de facture
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	Merci !
 Pedalı çevir	Faire tourner les pédales
 Zili çal	Sonner la sonnette
 Montu salla	Balancer la veste
+Tekeri çevir	Faire tourner la roue
+Tabelayı salla	Balancer l'enseigne
+Çantayı salla	Faire basculer le sac
+Kepengi yokla	Secouer le rideau
 Lambayı aç / kapat	Allumer / éteindre la lampe
 Dizüstünü aç / kapat	Réveiller / mettre en veille le portable
 Saati kur	Remonter l'horloge

@@ -46,6 +46,10 @@ namespace KuryeTycoon
         VisualElement kok, dolu;
         Label yazi;
         GameUI.PerdeGaraj garaj;     // garaj arka planı ve şirketin görünümü (garaj görselleri yoksa null)
+        // Toon turu (deneme): perde kurulduğundaki garaj stili (AnaMenuGaraj.Surum) ve toon görünümü. Stil değişince perde bir
+        // sonraki açılışta baştan kurulur (toon render + OyunToon.uss "yukleme-perde.toon" + Comic Relief + fırça filtresi).
+        int garajSurum = -1;
+        bool toon;
         int sirketSurum = -1;        // garaja en son yazılan CompanyProfile.Surum (-1: CompanyProfile'dan yazılmadı)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -89,7 +93,11 @@ namespace KuryeTycoon
 
         void Update()
         {
-            if (asama != Asama.Yok) garaj?.Canlandir();   // duvar saati
+            if (asama != Asama.Yok)
+            {
+                garaj?.Canlandir();   // duvar saati
+                if (toon && garaj != null) FircaFiltre.Uygula(garaj.FiltreKap, Time.unscaledTime);   // toon: sahne fırça kenarlı (kapalıysa kendi söker)
+            }
             if (asama == Asama.Bekle)
             {
                 if (--bekleKare > 0) return;
@@ -162,6 +170,7 @@ namespace KuryeTycoon
             if (saatDurdu && GameClock.I != null) GameClock.I.Paused = eskiDurgun;
             saatDurdu = false;
             if (kok != null) kok.style.display = DisplayStyle.None;
+            if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
         }
 
         /// <summary>Garajı CompanyProfile'daki şirketle boyar (yalnız şirket değiştiyse: CompanyProfile.Surum).</summary>
@@ -180,7 +189,21 @@ namespace KuryeTycoon
 
         void Kur()
         {
+            if (doc != null && kok != null && garajSurum != AnaMenuGaraj.Surum)
+            {
+                // garaj stili (orijinal / toon) değişti: perdenin içeriği yeni stille baştan kurulur (belge ve panel kalır)
+                if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
+                kok.RemoveFromHierarchy();
+                kok = null; garaj = null; dolu = null; yazi = null;
+            }
             if (doc != null && kok != null) return;
+            garajSurum = AnaMenuGaraj.Surum;
+            if (doc == null) BelgeKur();
+            IcerikKur();
+        }
+
+        void BelgeKur()
+        {
             panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.name = "Kurye Yükleme";
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -197,17 +220,24 @@ namespace KuryeTycoon
             doc = go.AddComponent<UIDocument>();
             doc.panelSettings = panel;
             go.SetActive(true);
+        }
 
+        void IcerikKur()
+        {
             var kokEl = doc.rootVisualElement;
             var uss = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
-            if (uss != null) kokEl.styleSheets.Add(uss);
+            if (uss != null && !kokEl.styleSheets.Contains(uss)) kokEl.styleSheets.Add(uss);
             kok = new VisualElement();
             kok.AddToClassList("yukleme-perde");
+            // toon turu (deneme): toon garaj seçiliyse perde de toon (düz lacivert çubuk, sarı dolgu, el yazısı)
+            toon = GameUI.OyunToon;
+            kok.EnableInClassList("toon", toon);
             kok.pickingMode = PickingMode.Position;   // perde açıkken tıklamalar alttaki ekrana gitmesin
             kokEl.Add(kok);
             // u192: "Order Please" görselleri (ana menüdekiyle aynı; yoksa eski düz perde ve yazı logo)
             var amStil = AnaMenuGorselleri.Stil;
-            if (amStil != null) kokEl.styleSheets.Add(amStil);
+            if (amStil != null && !kokEl.styleSheets.Contains(amStil)) kokEl.styleSheets.Add(amStil);
+            GameUI.OyunToonStilleri(kokEl, toon);   // AnaMenu.uss'ten sonra (yukleme-karart'ı ezer); toon değilse çıkarır
             if (AnaMenuGorselleri.PerdeArka != null)   // garaj arka planı varsa o (UiAnaMenuGaraj.cs), yoksa sokak
             {
                 // garaj: sahne + şirket rengi katmanları, armalar, ad, tabela (yalnız garaj.png değil: o resimde şirket yok)
@@ -251,6 +281,8 @@ namespace KuryeTycoon
             yazi = new Label("");
             yazi.AddToClassList("yukleme-yazi");
             orta.Add(yazi);
+            var toonYazi = toon ? AnaMenuGorselleri.ToonYazi : null;   // dil özel yazı tipi istiyorsa null: dokunulmaz
+            if (toonYazi != null) kok.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(toonYazi));
         }
     }
 }

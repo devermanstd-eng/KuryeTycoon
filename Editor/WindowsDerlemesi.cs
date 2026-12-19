@@ -35,12 +35,9 @@ namespace KuryeTycoon.EditorTools
             }
             string kok = Path.GetDirectoryName(Application.dataPath);
             string yol = Path.Combine(kok, "Derleme", "KuryeTycoon.exe");
-            // u262: proje ayarı 3D render ayarına bağlı olsun (yoksa derlenen oyun siyah ekranda kalıyordu: DerlemeHazirlik)
+            // u246: proje ayarı 3D render ayarına bağlı olsun (yoksa derlenen oyun siyah ekranda kalıyordu: DerlemeHazirlik)
             if (!DerlemeHazirlik.Hazirla(BuildTarget.StandaloneWindows64, out var geriAl))
-            {
-                EditorUtility.DisplayDialog("Derleme", "3D render ayarı derlemeye girmiyor; derleme yapılmadı (oyun siyah ekranda kalırdı). Ayrıntı Console'da.", "Tamam");
-                return;
-            }
+                return;   // sebebi DerlemeHazirlik pencerede ve Console'da söyler
             BuildReport rapor;
             try
             {

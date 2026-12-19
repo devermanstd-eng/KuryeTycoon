@@ -72,7 +72,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>v2 açık ve karanlık: satır içi renkler koyu panele göre (U.Acik kapalı: klasik koyu palet).</summary>
-        internal static bool V2Karanlik => HudV2 && KaranlikMod;
+        internal static bool V2Karanlik => HudV2 && KaranlikMod && !U.Toon;   // toon (main) açıkken toon'un kendi koyu paleti geçerli
 
         // ------------------------------------------------------------------ u273: ince üst çubuk düzeni (deneme dalı)
 
@@ -122,14 +122,18 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ renkler (HudV2.uss ile aynı)
 
-        // u270: yazı renkleri karanlık modda açık karşılıklarıyla (Karanlik.uss ile aynı)
-        static readonly Color V2MurekkepKoyu = new Color32(42, 36, 69, 255);
+        // Yazı renkleri: toon açıkken lacivert panel üstünde okunur açık tonlar (U paleti; UiOyunToon.cs, main); toon kapalı ve
+        // karanlık modda (u270, deneme dalı) açık karşılıklar (Karanlik.uss ile aynı); ikisi de kapalıyken "Asil" sabitleri.
+        static readonly Color V2MurekkepAsil = new Color32(42, 36, 69, 255);
+        static readonly Color V2SolukAsil = new Color32(92, 86, 119, 255);
+        static readonly Color V2YesilAsil = new Color32(19, 107, 49, 255);
+        static readonly Color V2KirmiziYaziAsil = new Color32(181, 36, 28, 255);
         static readonly Color V2MurekkepAcik = new Color32(236, 238, 246, 255);
-        static Color V2Murekkep => V2Karanlik ? V2MurekkepAcik : V2MurekkepKoyu;
-        static Color V2Soluk => V2Karanlik ? (Color)new Color32(162, 168, 194, 255) : new Color32(92, 86, 119, 255);
-        static Color V2Yesil => V2Karanlik ? (Color)new Color32(104, 220, 136, 255) : new Color32(19, 107, 49, 255);
+        static Color V2Murekkep => U.Toon ? U.YaziRengi : V2Karanlik ? V2MurekkepAcik : V2MurekkepAsil;
+        static Color V2Soluk => U.Toon ? U.Soluk : V2Karanlik ? (Color)new Color32(162, 168, 194, 255) : V2SolukAsil;
+        static Color V2Yesil => U.Toon ? U.Iyi : V2Karanlik ? (Color)new Color32(104, 220, 136, 255) : V2YesilAsil;
         static readonly Color V2Kirmizi = new Color32(242, 73, 63, 255);
-        static Color V2KirmiziYazi => V2Karanlik ? (Color)new Color32(255, 128, 114, 255) : new Color32(181, 36, 28, 255);
+        static Color V2KirmiziYazi => U.Toon ? U.Kotu : V2Karanlik ? (Color)new Color32(255, 128, 114, 255) : V2KirmiziYaziAsil;
         static readonly Color V2CubukYesil = new Color32(60, 203, 90, 255);
 
         /// <summary>HUD kutularındaki yazı rengi: v2'de koyu mürekkep (açık panel), klasikte açık krem.</summary>
@@ -142,7 +146,8 @@ namespace KuryeTycoon
         /// <summary>Açık panel üstünde okunur koyu ton (bildirim başlığı).</summary>
         static Color V2Koyu(Color c)
         {
-            var r = Color.Lerp(c, V2Murekkep, 0.55f);
+            if (U.Toon) { var t = U.Okunur(Color.Lerp(c, Color.white, 0.25f)); t.a = 1f; return t; }   // toon: lacivert panelde açık ton
+            var r = Color.Lerp(c, V2MurekkepAsil, 0.55f);
             r.a = 1f;
             return r;
         }
@@ -406,16 +411,17 @@ namespace KuryeTycoon
         }
 
         /// <summary>Görünüm değişince (ve kurulumda): kök sınıfı, taşınan elemanlar ve koddan verilen yerler.</summary>
-        void HudV2Uygula()
+        /// <param name="zorla">Görünüm değişmese de satır içi renkli parçaları baştan kur (toon stili açıldı / kapandı: UiOyunToon.cs).</param>
+        void HudV2Uygula(bool zorla = false)
         {
             bool v2 = HudV2;
-            bool kr = v2 && KaranlikMod;   // u270
+            bool kr = V2Karanlik;            // u270 (toon açıkken uygulanmaz: V2Karanlik)
             bool ucd = v2 && UstCubukDuzen;   // u273
-            bool degisti = uiHazir && (hudV2Uygulanan != v2 || karanlikUygulanan != kr || ucdUygulanan != ucd);
+            bool degisti = uiHazir && (zorla || hudV2Uygulanan != v2 || karanlikUygulanan != kr || ucdUygulanan != ucd);
             hudV2Uygulanan = v2;
             karanlikUygulanan = kr;
             ucdUygulanan = ucd;
-            U.Acik = v2 && !kr;            // karanlıkta satır içi renkler klasik koyu paletten
+            U.Acik = v2 && !U.Toon && !kr;   // toon: lacivert zemin, palet U.Toon'dan; karanlıkta satır içi renkler klasik koyu paletten
             // .hud-v2 sınıfı kök yerine katmanlara verilir: telefon katmanı (katTel) dışarıda kalır, telefon hep klasik koyu
             uiKok.EnableInClassList("hud-v2", false);
             katHud.EnableInClassList("hud-v2", v2);
@@ -692,7 +698,7 @@ namespace KuryeTycoon
                 v2Kenarlilar.Clear();
                 foreach (var s in V2KenarliSiniflar) uiKok.Query<VisualElement>(className: s).ToList(v2Kenarlilar);
             }
-            var alt = Color.Lerp(prim, V2MurekkepKoyu, 0.5f);   // alt kenar hep koyusu (karanlık modda da)
+            var alt = Color.Lerp(prim, V2MurekkepAsil, 0.5f);   // alt kenar: şirket renginin koyusu (toon'da ve karanlık modda da koyu)
             foreach (var e in v2Kenarlilar)
             {
                 if (e.style.borderTopColor == prim && e.style.borderBottomColor == alt) continue;

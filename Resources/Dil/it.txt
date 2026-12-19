@@ -6788,6 +6788,16 @@ KDV	IVA
 Afiyet olsun!	Buon appetito!
 Ana menüde hareketli 3D sahne	Scena 3D animata nel menu principale
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Se disattivata o con qualità grafica Bassa, il menu principale mostra un'immagine fissa.
+Görünüm	Aspetto
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartone animato: le scene dei menu sono disegnate a colori piatti con ombre nette e i testi diventano scritti a mano. Sperimentale. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	L'effetto pennello dà alle scene bordi tremolanti, come dipinti a mano, e una grana sottile.
+Çizim tarzı	Stile di disegno
+Çizgi film (deneme)	Cartone animato (sperimentale)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Le immagini in stile cartone animato non sono disponibili in questa versione: viene mostrato l'aspetto classico.
+Fırça efekti	Effetto pennello
+Fırça şiddeti	Intensità del pennello
+Hafif	Leggero
+Güçlü	Forte
 Hedef	Obiettivo
 Vergi No	P. IVA
 Fatura No	N. fattura
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	Grazie!
 Pedalı çevir	Gira i pedali
 Zili çal	Suona il campanello
 Montu salla	Fai oscillare la giacca
+Tekeri çevir	Fai girare la ruota
+Tabelayı salla	Fai oscillare l'insegna
+Çantayı salla	Fai dondolare lo zaino
+Kepengi yokla	Scuoti la saracinesca
 Lambayı aç / kapat	Accendi / spegni la lampada
 Dizüstünü aç / kapat	Riattiva / sospendi il portatile
 Saati kur	Carica l'orologio

@@ -6788,6 +6788,16 @@ KDV	부가세
 Afiyet olsun!	맛있게 드세요!
 Ana menüde hareketli 3D sahne	메인 메뉴의 움직이는 3D 장면
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	끄거나 그래픽 품질이 낮음일 때는 메인 메뉴에 정지 이미지가 표시됩니다.
+Görünüm	외형
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	카툰: 메뉴 장면이 단색 면과 또렷한 그림자로 그려지고 글씨는 손글씨가 됩니다. 실험 기능입니다. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	붓 효과는 장면에 손으로 그린 듯 흔들리는 윤곽과 고운 입자를 더합니다.
+Çizim tarzı	그림 스타일
+Çizgi film (deneme)	카툰 (실험)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	이 버전에는 카툰 그림이 준비되지 않았습니다. 클래식 외형으로 표시됩니다.
+Fırça efekti	붓 효과
+Fırça şiddeti	붓 효과 세기
+Hafif	약하게
+Güçlü	강하게
 Hedef	목표
 Vergi No	사업자번호
 Fatura No	청구서 번호
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	감사합니다!
 Pedalı çevir	페달 돌리기
 Zili çal	벨 울리기
 Montu salla	재킷 흔들기
+Tekeri çevir	바퀴 돌리기
+Tabelayı salla	간판 흔들기
+Çantayı salla	가방 흔들기
+Kepengi yokla	셔터 흔들기
 Lambayı aç / kapat	램프 켜기 / 끄기
 Dizüstünü aç / kapat	노트북 깨우기 / 잠자기
 Saati kur	시계 태엽 감기

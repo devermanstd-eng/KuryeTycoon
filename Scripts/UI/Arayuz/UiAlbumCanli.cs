@@ -89,6 +89,10 @@ namespace KuryeTycoon
 
         OdcYerler odcYer;
         VisualElement odcAlt, odcUst, odcKaranlik, odcTon, odcYama, odcTusGolge, odcAnahtar;
+        /// <summary>Toon: okunması gereken yazıların (duvar takvimi) FİLTRESİZ tuvali: odSahne'nin (fırça filtreli) hemen üstünde
+        /// kardeş, odcAlt / odcUst ile aynı yer ve boyda (OdcOlcekle). Karartmanın altında kalamadığı için ışık kapanınca
+        /// saydamlığı karartmayla birlikte düşer (koyu mürekkep kararmış kâğıtta kaybolur). Klasikte null (takvim odcAlt'ta).</summary>
+        VisualElement odcYazi;
         VisualElement odcGostergeSizma, odcGostergeHale, odcGosterge, odcAnahtarVurgu;
         VisualElement odcKupaIsik, odcKupaYansima, odcKupaKaranlik, odcFare;
         readonly List<VisualElement> odcTupler = new List<VisualElement>();
@@ -111,7 +115,7 @@ namespace KuryeTycoon
         void OdcSifirla()
         {
             odcYer = null;
-            odcAlt = odcUst = odcKaranlik = odcTon = odcYama = odcTusGolge = odcAnahtar = null;
+            odcAlt = odcUst = odcKaranlik = odcTon = odcYama = odcTusGolge = odcAnahtar = odcYazi = null;
             odcGostergeSizma = odcGostergeHale = odcGosterge = odcAnahtarVurgu = null;
             odcGostergeYazilan = -1f;
             odcAglar = null;
@@ -145,15 +149,22 @@ namespace KuryeTycoon
             odcUst?.RemoveFromHierarchy();
             odcKaranlik?.RemoveFromHierarchy();
             odcTon?.RemoveFromHierarchy();
+            odcYazi?.RemoveFromHierarchy();
             OdcSifirla();
             if (!odSahneli || odSahne == null) return;
             var y = odcYer = OdcDosya.Yukle();
-            var pus = AnaMenuGaraj.Pus;
+            var pus = OdToon.Leke(AnaMenuGaraj.Pus);   // toon denemesinde yumuşak leke yerine sert halkalı disk (UiAlbumToon.cs)
 
             odcAlt = U.Gecirgen(odSahne, "odc-tuval");
             odcKaranlik = U.Gecirgen(odSahne, "odc-karanlik");
             odcTon = U.Gecirgen(odSahne, "odc-ton");
             odcUst = U.Gecirgen(odSahne, "odc-tuval");
+            if (odToonKurulan && odSahne.parent != null)
+            {
+                // toon: fırça filtresi odSahne'ye takılı; takvimin rakamları dişlenmesin diye filtresiz kardeş tuvalde
+                odcYazi = U.Gecirgen(odSahne.parent, "odc-tuval");
+                odcYazi.PlaceInFront(odSahne);
+            }
             if (y == null) return;
 
             bool anahtarVar = y.anahtar != null && y.anahtar.Gecerli;
@@ -251,8 +262,9 @@ namespace KuryeTycoon
             odcDy = dy;
             odcOx = ox;
             odcOy = oy;
-            foreach (var t in new[] { odcAlt, odcUst })
+            foreach (var t in new[] { odcAlt, odcUst, odcYazi })
             {
+                if (t == null) continue;
                 t.style.left = ox;
                 t.style.top = oy;
                 t.style.width = dg;
@@ -453,6 +465,7 @@ namespace KuryeTycoon
             odcKaranlikYazilan = k;
             odcKaranlikTazele = simdi + 1f;
             ScOpak(odcKaranlik, k * OdcKaranlikGuc);
+            ScOpak(odcYazi, 1f - k * OdcKaranlikGuc);   // toon: filtresiz takvim karartmayla birlikte söner
             if (odPerde != null) U.Sinif(odPerde, "od-karanlik", k > 0.5f);
             foreach (var o in odKartlar)
             {

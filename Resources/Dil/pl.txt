@@ -6788,6 +6788,16 @@ KDV	VAT
 Afiyet olsun!	Smacznego!
 Ana menüde hareketli 3D sahne	Animowana scena 3D w menu głównym
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Gdy wyłączona lub przy niskiej jakości grafiki, menu główne pokazuje nieruchomy obraz.
+Görünüm	Wygląd
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Kreskówka: sceny w menu są rysowane płaskimi kolorami z ostrymi cieniami, a napisy stają się odręczne. Wersja próbna. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Efekt pędzla dodaje scenom drgające, jakby ręcznie malowane krawędzie i drobne ziarno.
+Çizim tarzı	Styl rysunku
+Çizgi film (deneme)	Kreskówka (wersja próbna)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Grafiki w stylu kreskówki nie są dostępne w tej wersji: wyświetlany jest wygląd klasyczny.
+Fırça efekti	Efekt pędzla
+Fırça şiddeti	Siła pędzla
+Hafif	Lekko
+Güçlü	Mocno
 Hedef	Cel
 Vergi No	NIP
 Fatura No	Nr faktury
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	Dziękujemy!
 Pedalı çevir	Zakręć pedałami
 Zili çal	Zadzwoń dzwonkiem
 Montu salla	Rozkołysz kurtkę
+Tekeri çevir	Zakręć kołem
+Tabelayı salla	Rozkołysz szyld
+Çantayı salla	Rozkołysz torbę
+Kepengi yokla	Potrząśnij roletą
 Lambayı aç / kapat	Włącz / wyłącz lampę
 Dizüstünü aç / kapat	Wybudź / uśpij laptopa
 Saati kur	Nakręć zegar

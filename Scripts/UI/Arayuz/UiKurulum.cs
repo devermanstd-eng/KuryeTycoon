@@ -47,6 +47,7 @@ namespace KuryeTycoon
         PanelSettings kurulumPanel;
         VisualElement kurulumKok;
         bool kurulumV2;   // kurulum ekranı hangi görünümle kuruldu
+        int kurulumGarajSurum;   // ... ve garaj render'ının hangi stil sürümüyle (AnaMenuGaraj.Surum; değişince baştan kurulur)
         Yazici ky;                   // yalnız geliştirici testi penceresinin içeriği
         int setupSenaryo;            // oyun türü (Senaryo.Tur)
         bool iflasAyarYuklendi, iflasEkranAyarlandi;   // u133
@@ -97,7 +98,8 @@ namespace KuryeTycoon
             // u133: KurulumKaldir ana menüye ve kapalı panoya sıfırlar; burada yalnız görünüm yenilenir, ekran ve pano korunur.
             // Eskiden ayar ilk karelerde yüklenince ekran yeniden kuruluyor, iflastan sonraki "kurulum + pano" isteği kayboluyor ve
             // oyuncu ana menüye düşüyordu.
-            if (kurulumKok != null && kurulumV2 != HudV2)
+            // Garaj render'ının stili değişti (orijinal / toon; AnaMenuGaraj.Stil): aynı yolla baştan kurulur (dokular yeni klasörden)
+            if (kurulumKok != null && (kurulumV2 != HudV2 || kurulumGarajSurum != AnaMenuGaraj.Surum + AnaMenuGorselleri.LogoSurum))
             {
                 var ekran = anaEkran;
                 bool pano = panoAcik;
@@ -182,6 +184,7 @@ namespace KuryeTycoon
             var stilV2 = Resources.Load<StyleSheet>("UI/Arayuz/HudV2");
             if (stilV2 != null) root.styleSheets.Add(stilV2);
             kurulumV2 = HudV2;
+            kurulumGarajSurum = AnaMenuGaraj.Surum + AnaMenuGorselleri.LogoSurum;   // u247: logo seçimi (yeni / eski) değişince de
             root.EnableInClassList("hud-v2", kurulumV2);
             var font = UITheme.UIFont;
             if (font != null) root.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(font));
@@ -993,7 +996,8 @@ namespace KuryeTycoon
         VisualElement TestPenceresiKur(VisualElement ust)
         {
             var perde = KurPencere(ust, Dil.L("Geliştirici: otomatik test"), Dil.L("Bot oynar, rapor yazar"), () => testBolumuAcik = false, out var govde);
-            ky = new Yazici(this, govde.contentContainer);
+            // u275: toon'da seçimler, onay kutuları ve başlat düğmesi USS'ten (form kâğıdı görünümü; KurulumToon.uss)
+            ky = new Yazici(this, govde.contentContainer) { SinifliSecim = ksToon, SinifliVurgu = ksToon };
             return perde;
         }
 

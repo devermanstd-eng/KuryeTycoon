@@ -25,11 +25,17 @@ namespace KuryeTycoon
 
         // ---------- Renkler (koyu mürekkep tema, 16.11 akşam: kömür ekran, açık yazı, şirket rengi vurgulu) ----------
         // Eskiden koyu lacivert uygulama temasıydı; arayüzün geri kalanıyla aynı sıcak kömür tonlarına geçti.
-        static readonly Color PBg = new Color32(30, 27, 25, 255);
-        static readonly Color PSheet = new Color32(37, 33, 31, 255);
-        static readonly Color PCard = new Color32(50, 45, 41, 255);
-        static readonly Color PLine = new Color(1f, 0.94f, 0.87f, 0.08f);
-        static readonly Color PDim = new Color32(178, 166, 152, 255);
+        // Toon turu (deneme): toon açıkken (U.Toon) aynı kademeler düz lacivert / lavanta; kapalıyken "Asil" sabitleri aynen.
+        static readonly Color PBgAsil = new Color32(30, 27, 25, 255), PBgToon = new Color32(30, 28, 66, 255);
+        static readonly Color PSheetAsil = new Color32(37, 33, 31, 255), PSheetToon = new Color32(36, 34, 80, 255);
+        static readonly Color PCardAsil = new Color32(50, 45, 41, 255), PCardToon = new Color32(56, 53, 118, 255);
+        static readonly Color PLineAsil = new Color(1f, 0.94f, 0.87f, 0.08f), PLineToon = new Color(0.59f, 0.59f, 0.87f, 0.28f);
+        static readonly Color PDimAsil = new Color32(178, 166, 152, 255), PDimToon = new Color32(190, 190, 236, 255);
+        static Color PBg => U.Toon ? PBgToon : PBgAsil;
+        static Color PSheet => U.Toon ? PSheetToon : PSheetAsil;
+        static Color PCard => U.Toon ? PCardToon : PCardAsil;
+        static Color PLine => U.Toon ? PLineToon : PLineAsil;
+        static Color PDim => U.Toon ? PDimToon : PDimAsil;
         static Color PAccent => Color.Lerp(CompanyProfile.Primary, Color.white, 0.32f);
         static readonly Color PGreen = new Color(0.45f, 0.85f, 0.45f);
         static readonly Color PRed = new Color(0.98f, 0.45f, 0.40f);

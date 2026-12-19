@@ -17,6 +17,13 @@ namespace KuryeTycoon
     [Serializable]
     public class AmgKatman { public string kod; public int renk; public float x0, y0, x1, y1; }
 
+    /// <summary>Toon garaj: bir ışık varyantının şirket katmanları bölgesindeki renk oranı (varyant / taban). Katmanlar tabandan
+    /// kesildiği için gece yamasının üstünde gündüz parlaklığında kalırdı; boyama rengi bu oranla çarpılır (eski dosyada yok: 1).
+    /// doy: şirket renginin o varyanttaki doygunluğu (gece paleti renkleri griye çeker); -1 = 15.12 öncesi dosya: arayüz koda göre
+    /// yedek değer kullanır (AmgIsikTonDeger).</summary>
+    [Serializable]
+    public class AmgIsikTon { public string kod; public float r = 1f, g = 1f, b = 1f; public float doy = -1f; }
+
     /// <summary>Güneş hüzmesi: alanı (x0..y1), ekseni (ax, ay → bx, by; kepenk aralığından zemine) ve yarı eni (resim genişliğinin oranı).</summary>
     [Serializable]
     public class AmgHuzme { public float x0, y0, x1, y1, ax, ay, bx, by, genislik; }
@@ -106,11 +113,13 @@ namespace KuryeTycoon
         public AmgEkran[] ekranlar;
         /// <summary>Küçük ışıkların odadaki yeri (akü, şarj aleti, güç istasyonu, çoklu priz, sayaç; UiAnaMenuCanli.cs); eski dosyada yok (boş: eski yerler).</summary>
         public AmgIsikNokta[] isiklar;
+        /// <summary>Toon: ışık varyantı başına katman renk oranı (AmgIsikTon); orijinal render'da yok.</summary>
+        public AmgIsikTon[] isikTon;
 
         public static AnaMenuGarajYerlesim Yukle()
         {
             AnaMenuGarajYerlesim y = null;
-            var ta = Resources.Load<TextAsset>("UI/AnaMenu/garaj_yerlesim");
+            var ta = Resources.Load<TextAsset>(AnaMenuGaraj.Onek + "garaj_yerlesim");   // seçili stilin klasöründen (orijinal / toon)
             if (ta != null)
             {
                 try { y = JsonUtility.FromJson<AnaMenuGarajYerlesim>(ta.text); }
@@ -143,6 +152,8 @@ namespace KuryeTycoon
     /// <summary>
     /// Ana menünün garaj arka planı: kurulum ekranı ve ödül duvarıyla aynı garajın kepenkli duvarı, akşam (Blender'da önceden
     /// render edilmiş; Unity'de Kurye Tycoon > Blender > Ana menü garajını üret, Tools/Blender/ana_menu_garaj.py).
+    /// İki stil (u246 deneme): orijinal render Resources/UI/AnaMenu/, toon render Resources/UI/AnaMenuToon/ (aynı dosya adları);
+    /// hangisi: <see cref="Stil"/> (PlayerPrefs; toon seçili ama üretilmemişse orijinal). Yükleme perdesindeki garaj da bunu izler.
     /// Dosyalar Resources/UI/AnaMenu/: garaj.png (sahne), garaj_bulanik.png (alt ekranlar), garaj_katman_ana / _ikincil.png
     /// (çanta ve montun gövdesi: son oyunun şirket rengine boyanır; bisiklet sabit turuncu), garaj_floresan.png (floresan sönükken; kırpışma), garaj_yerlesim.json.
     /// ŞİMDİLİK ANAHTARI: <see cref="Kullan"/>. false ya da garaj.png yoksa ana menü eski sokak görünümüyle kurulur (statik
@@ -153,24 +164,80 @@ namespace KuryeTycoon
         /// <summary>true: ana menü garaj arka planıyla (varsayılan). false: eski sokak (statik görsel + hareketli 3D sahne).</summary>
         public static readonly bool Kullan = true;
 
+        /// <summary>Garaj render'ının stili (ayar, kayıt değil): 0 orijinal (Resources/UI/AnaMenu/), 1 toon (Resources/UI/AnaMenuToon/;
+        /// Kurye Tycoon > Blender > Ana menü garajını üret (toon deneme)). Editörde Kurye Tycoon > Deneme: Fırça efekti menüsünden.</summary>
+        public const string StilAnahtar = "KuryeTycoon.GarajStili";
+        const string OrijinalOnek = "UI/AnaMenu/";
+        const string ToonOnek = "UI/AnaMenuToon/";
+
+        static string onek = OrijinalOnek;
+        static bool toon;
+        static int surum;
+
+        /// <summary>Seçili stil (0 orijinal, 1 toon). Değişince önbellekteki garaj dokuları bırakılır ve <see cref="Surum"/> artar:
+        /// açık ana menü bir sonraki karede yeni stille baştan kurulur (GameUI.KurulumGuncelle).</summary>
+        public static int Stil
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(StilAnahtar, 0), 0, 1);
+            set
+            {
+                int v = Mathf.Clamp(value, 0, 1);
+                if (v == Stil) return;
+                PlayerPrefs.SetInt(StilAnahtar, v);
+                PlayerPrefs.Save();
+                Sifirla();
+                surum++;
+            }
+        }
+
+        /// <summary>Stil her değiştiğinde artar (garajı gösteren ekranlar kurulduklarındaki değerle karşılaştırır).</summary>
+        public static int Surum => surum;
+
+        /// <summary>Garaj dosyalarının (garaj, garaj_bulanik, garaj_floresan, garaj_isik_*, garaj_katman_*, garaj_yerlesim) Resources
+        /// ön eki: toon seçili VE Resources/UI/AnaMenuToon/garaj varsa o klasör, yoksa orijinal. Logo, arka plan gibi garajla ilgisiz
+        /// dosyalar hep orijinal klasördedir (AnaMenuGorselleri).</summary>
+        public static string Onek { get { Ara(); return onek; } }
+
+        /// <summary>Şu an toon render gösteriliyor (seçili ve dosyaları var). Fırça filtresi buna göre ayarlanır (UiAnaMenuFirca.cs).</summary>
+        public static bool ToonEtkin { get { Ara(); return toon; } }
+
+        /// <summary>Toon render üretilmiş mi (Resources/UI/AnaMenuToon/garaj var mı; editör menüsü bilgi için sorar).</summary>
+        public static bool ToonVar => Resources.Load<Texture2D>(ToonOnek + "garaj") != null;
+
         static bool arandi;
         static Texture2D sahne, bulanik, floresanSonuk;
         static AnaMenuGarajYerlesim yerlesim;
         static readonly Dictionary<string, Texture2D> katmanlar = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { arandi = false; sahne = null; bulanik = null; floresanSonuk = null; yerlesim = null; katmanlar.Clear(); isikYamalari.Clear(); }
+        static void OyunBasi() { Sifirla(); }
+
+        /// <summary>Önbelleği bırakır (oyun başı ve stil değişimi): dokular bir sonraki istekte seçili stilin klasöründen yüklenir.</summary>
+        static void Sifirla()
+        {
+            arandi = false; sahne = null; bulanik = null; floresanSonuk = null; yerlesim = null;
+            onek = OrijinalOnek; toon = false;
+            katmanlar.Clear(); isikYamalari.Clear();
+        }
 
         static void Ara()
         {
             if (arandi) return;
             arandi = true;
+            onek = OrijinalOnek;
+            toon = false;
             if (!Kullan) return;
-            sahne = Resources.Load<Texture2D>("UI/AnaMenu/garaj");
+            if (Stil == 1)
+            {
+                // toon seçili: sahnesi varsa bütün garaj dosyaları o klasörden; yoksa (henüz üretilmedi) sessizce orijinal
+                sahne = Resources.Load<Texture2D>(ToonOnek + "garaj");
+                if (sahne != null) { onek = ToonOnek; toon = true; }
+            }
+            if (sahne == null) sahne = Resources.Load<Texture2D>(OrijinalOnek + "garaj");
             if (sahne == null) return;   // henüz render edilmedi: sessizce eski görünüm
-            bulanik = Resources.Load<Texture2D>("UI/AnaMenu/garaj_bulanik");
-            floresanSonuk = Resources.Load<Texture2D>("UI/AnaMenu/garaj_floresan");
-            yerlesim = AnaMenuGarajYerlesim.Yukle();
+            bulanik = Resources.Load<Texture2D>(onek + "garaj_bulanik");
+            floresanSonuk = Resources.Load<Texture2D>(onek + "garaj_floresan");
+            yerlesim = AnaMenuGarajYerlesim.Yukle();   // onek belli (Yukle, Onek üzerinden okur; arandi = true: yeniden girmez)
         }
 
         /// <summary>Ana menü garajla kurulacak mı: anahtar açık, garaj.png ve ana menü stili (AnaMenu.uss) var.</summary>
@@ -189,7 +256,7 @@ namespace KuryeTycoon
         {
             if (string.IsNullOrEmpty(kod)) return null;
             if (isikYamalari.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_isik_" + kod);
+            t = Resources.Load<Texture2D>(Onek + "garaj_isik_" + kod);
             isikYamalari[kod] = t;
             return t;
         }
@@ -231,7 +298,7 @@ namespace KuryeTycoon
         {
             if (string.IsNullOrEmpty(kod)) return null;
             if (katmanlar.TryGetValue(kod, out var t)) return t;
-            t = Resources.Load<Texture2D>("UI/AnaMenu/garaj_katman_" + kod);
+            t = Resources.Load<Texture2D>(Onek + "garaj_katman_" + kod);
             katmanlar[kod] = t;
             return t;
         }
@@ -250,7 +317,11 @@ namespace KuryeTycoon
     {
         /// <summary>Ana menü bu kurulumda garaj arka planıyla kuruldu (AnaMenuKur belirler).</summary>
         bool amGaraj;
-        VisualElement amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
+        VisualElement amgFiltreKap, amgTuval, amgFlYama, amgFlParilti, amgKapiParilti, amgTozKap;
+        /// <summary>Toon: okunması gereken yazıların (çanta / mont yazısı, tabela, saat, takvim, LCD, tahta başlıkları) FİLTRESİZ
+        /// tuvali: fırça filtresinin dışında, ekran boyundaki ayrı bir kırpan kapta (amgYaziKap), amgTuval'le aynı yer, boy ve ölçekte
+        /// (AmgOlcekle / AmgCanlandir ikisini birlikte yazar). Filtre küçük yazıları dişleyip okunmaz yapıyordu. Klasikte amgTuval'in kendisi.</summary>
+        VisualElement amgYaziKap, amgYaziTuval;
         readonly List<VisualElement> amgKatmanEl = new List<VisualElement>();
         readonly List<int> amgKatmanRenk = new List<int>();
         readonly List<VisualElement> amgToz = new List<VisualElement>();
@@ -330,8 +401,26 @@ namespace KuryeTycoon
             amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             kok.style.backgroundColor = new Color(0.047f, 0.035f, 0.027f);   // sahne yerleşene kadar garajın loş tonu
 
-            amgTuval = U.Gecirgen(kok, "am-garaj-tuval");
+            // fırça filtresi ekran boyundaki bu kaba takılır (tuval ekrandan büyük ve kaydırılmış: filtre doğrudan tuvale takılınca
+            // altta filtresiz, gece yamasız bir şerit kalıyordu)
+            amgFiltreKap = U.Gecirgen(kok, "am-garaj-filtrekap");
+            amgFiltreKap.style.position = Position.Absolute;
+            amgFiltreKap.style.left = 0; amgFiltreKap.style.top = 0; amgFiltreKap.style.right = 0; amgFiltreKap.style.bottom = 0;
+            amgFiltreKap.style.overflow = Overflow.Hidden;
+            amgTuval = U.Gecirgen(amgFiltreKap, "am-garaj-tuval");
+            amfTakili = false;   // u245: fırça filtresi yeni tuvale yeniden takılır
             amgTuval.style.backgroundImage = new StyleBackground(amgDoku);
+            amgYaziKap = null;
+            amgYaziTuval = amgTuval;
+            if (AnaMenuGaraj.ToonEtkin)
+            {
+                // toon: yazılar filtre kabının hemen üstündeki ikinci (filtresiz) kapta; tuvalin yerini ve ölçeğini aynen alır
+                amgYaziKap = U.Gecirgen(kok, "am-garaj-yazikap");
+                amgYaziKap.style.position = Position.Absolute;
+                amgYaziKap.style.left = 0; amgYaziKap.style.top = 0; amgYaziKap.style.right = 0; amgYaziKap.style.bottom = 0;
+                amgYaziKap.style.overflow = Overflow.Hidden;
+                amgYaziTuval = U.Gecirgen(amgYaziKap, "am-garaj-tuval");   // aynı sınıf: konum ve dönüşüm noktası tuvalle aynı (zemin resmi yok)
+            }
             AmgIsikKur();   // gün dönemi / hava yamaları (tabanın hemen üstünde, katmanların altında)
             foreach (var k in amgYer.katmanlar)
             {
@@ -347,7 +436,7 @@ namespace KuryeTycoon
             // Şirketin adı çantaya ve monta basılı (yer, perspektif ve yazı boyu KsYaziYerles'te; ad ve renk AmgRenkYaz'da)
             foreach (var a in amgYer.yazilar)
             {
-                var k = KsYaziKur(amgTuval, a, "am-garaj-yazi");
+                var k = KsYaziKur(amgYaziTuval, a, "am-garaj-yazi");   // toon: filtresiz kapta (net)
                 if (k == null) continue;
                 if (AmgMontAltMi(a)) amgAltYazilar.Add(k);   // montta adın altındaki küçük sabit satır (şirket adı yazılmaz)
                 else amgYazilar.Add(k);
@@ -376,7 +465,7 @@ namespace KuryeTycoon
                 amgTabLogo.arma = UiArma.Kur(amgTabLogo.ic, "am-garaj-tabela-arma");
                 amgTabLogo.arma.pickingMode = PickingMode.Ignore;
             }
-            amgSaat = AmgSaatKur(amgTuval, amgYer.saat);   // duvar saatinin ibreleri (gerçek saat; AmgCanlandir'da)
+            amgSaat = AmgSaatKur(amgYaziTuval, amgYer.saat);   // duvar saatinin ibreleri (gerçek saat; AmgCanlandir'da)
             // Kepenk aralığından giren akşam güneşi: sıcak, yumuşak parıltı (saydamlığı yavaşça değişir)
             amgKapiParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "kapi");
             amgKapiParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
@@ -392,8 +481,8 @@ namespace KuryeTycoon
             }
             // Duvar takvimi (gerçek tarih; UiAnaMenuTakvim.cs). Floresanın sönük yamasından SONRA: yamanın yumuşak sol kenarı takvim
             // sayfasının sağ şeridine biner (render'daki boş kâğıt), altında kalırsa son sütunların rakamları solar.
-            amgTakvim = AmgTakvimKur(amgTuval, amgYer.takvim);
-            ameDurum = AmeKur(amgTuval, amgYer);   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (UiAnaMenuEsya.cs)
+            amgTakvim = AmgTakvimKur(amgYaziTuval, amgYer.takvim);   // toon: filtresiz kapta (rakamlar net)
+            ameDurum = AmeKur(amgYaziTuval, amgYer);   // güç istasyonunun LCD'si, sayaç, tahta başlıkları (UiAnaMenuEsya.cs)
             amgFlParilti = U.Gecirgen(amgTuval, "am-garaj-parilti", "floresan");
             amgFlParilti.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Parilti);
             AmgYuzdeGenis(amgFlParilti, amgYer.floresanTup, 1.35f, 9f);
@@ -418,6 +507,7 @@ namespace KuryeTycoon
 
             AmcKur();   // odanın tamamındaki canlılık (UiAnaMenuCanli.cs); tozun üstünde
             AmdKur();   // camda yağmur / kar, telefon bildirimi, geçen arabanın farları (UiAnaMenuDetay.cs)
+            AmoKur(kok);   // tıklanabilir eşyalar: teker, zil, mont, çanta, tabela, saat, kepenk (UiAnaMenuEtkilesim.cs)
             amgRastgele = new System.Random();
             float simdi = Time.unscaledTime;
             amgYanmaBas = simdi + 0.5f;   // menü açılınca floresan kırpışarak yanar
@@ -439,6 +529,13 @@ namespace KuryeTycoon
             amgTuval.style.top = -(dy - y) * amgYer.hizaY;
             amgTuval.style.width = dg;
             amgTuval.style.height = dy;
+            if (amgYaziTuval != null && amgYaziTuval != amgTuval)
+            {
+                amgYaziTuval.style.left = amgTuval.style.left;
+                amgYaziTuval.style.top = amgTuval.style.top;
+                amgYaziTuval.style.width = dg;
+                amgYaziTuval.style.height = dy;
+            }
             amgDg = dg;
             amgDy = dy;
             AmgArmaYerles(dg, dy);
@@ -450,6 +547,7 @@ namespace KuryeTycoon
             AmeYerles(ameDurum, dg, dy);
             AmcYerles();
             AmdYerles();
+            AmoYerles();
         }
 
         // ------------------------------------------------------------------ duvar saati (ibreleri arayüz çizer; durumsuz: yükleme perdesi de kullanır)
@@ -549,7 +647,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>Tuvalde perspektifle yerleştirilecek boş öğe (dış > orta > iç > harf); iç'e ek sınıf verilebilir.</summary>
-        AmgKutuEl AmgKutuKur(string icSinif = null) => AmgKutuKur(amgTuval, icSinif);
+        AmgKutuEl AmgKutuKur(string icSinif = null) => AmgKutuKur(amgYaziTuval ?? amgTuval, icSinif);   // tabela: toon'da filtresiz kapta
 
         /// <summary>AmgKutuKur'un tuvali dışarıdan alan hâli (yükleme perdesindeki garaj da kullanır: UiYuklemeGaraj.cs).</summary>
         static AmgKutuEl AmgKutuKur(VisualElement tuval, string icSinif)
@@ -754,7 +852,8 @@ namespace KuryeTycoon
             amgSonIkinci = ikinci;
             amgSonArma = arma;
             AmgSirketBoya(amgKatmanEl, amgKatmanRenk, amgArmalar, amgYazilar, amgYer?.tabela, amgTabLogo, amgTabHarfler, ana, ikinci, arma);
-            AmgMontYaziBoya(amgYazilar, amgAltYazilar, ana);   // montun göğsündeki yazılar beyaz baskı (UiAnaMenuTakvim.cs)
+            AmgMontYaziBoya(amgYazilar, amgAltYazilar, ana);
+            amgKatTonYazildi = false;   // toon: varyant tonu yeni renge yeniden uygulanır (AmgKatmanTonGuncelle)   // montun göğsündeki yazılar beyaz baskı (UiAnaMenuTakvim.cs)
         }
 
         /// <summary>
@@ -827,7 +926,9 @@ namespace KuryeTycoon
         {
             if (amgTuval == null) return;
             float z = 1.006f + 0.026f * (0.5f - 0.5f * Mathf.Cos(t * (2f * Mathf.PI / 60f)));
+            if (FircaFiltre.Acik && !FircaFiltre.OturumdaKapali) z = 1f;   // fırça filtresinde yavaş yakınlaşma yok: yeniden örnekleme resmi yumuşatıp titretiyordu
             amgTuval.style.scale = new Scale(new Vector3(z, z, 1f));
+            if (amgYaziTuval != null && amgYaziTuval != amgTuval) amgYaziTuval.style.scale = new Scale(new Vector3(z, z, 1f));
             AmgSaatYaz(amgSaat);   // duvar saati: gerçek saat (saniye değişince)
             AmgTakvimGunKontrol(amgTakvim);   // duvar takvimi: gün değiştiyse yeniden çizilir
             AmeCanlandir(ameDurum, Time.unscaledTime);   // LCD yüzdesi, sayaç, tahta başlıkları (dil)
@@ -852,12 +953,16 @@ namespace KuryeTycoon
             float n = 0.5f + 0.5f * (0.6f * Mathf.Sin(t * (2f * Mathf.PI / 23f)) + 0.4f * Mathf.Sin(t * (2f * Mathf.PI / 9.7f) + 1.3f));
             AmgIsikCanlandir(simdi, n);   // dönem / hava: yama, kapı parıltısının rengi ve gücü, yağmur, kar, rüzgâr, pus
             UiToz.Yaz(amgTozKap, amgToz, simdi, amgTozIsik, (0.55f + 0.45f * n) * amgTozGuc * AmgTozKis, 211, -1, -amgTozKayma);   // rüzgârda sola sürüklenir
+            AmgFircaCanlandir(simdi);   // u245 deneme: fırça filtresi (açık / kapalı: Kurye Tycoon > Deneme: Fırça efekti)
+            AmoCanlandir(simdi);   // tıklanabilir eşyalar (UiAnaMenuEtkilesim.cs)
         }
 
         /// <summary>AnaMenuKaldir'dan: elemanlar ekranla birlikte gitti.</summary>
         void AmgSifirla()
         {
             amGaraj = false;
+            amgFiltreKap = null;
+            amgYaziKap = amgYaziTuval = null;
             amgTuval = amgFlYama = amgFlParilti = amgKapiParilti = amgTozKap = null;
             amgKatmanEl.Clear();
             amgKatmanRenk.Clear();
@@ -890,6 +995,7 @@ namespace KuryeTycoon
             AmcSifirla();
             AmdSifirla();
             AmeSifirla();
+            AmoSifirla();
         }
 
         // ------------------------------------------------------------------ gün dönemi (gerçek saat) ve hava (rastgele, oyunun hava türleri)
@@ -995,6 +1101,74 @@ namespace KuryeTycoon
         }
 
         /// <summary>Varyantın yaması (yoksa null). Öğe ilk istendiğinde kurulur (doku yalnız gerekince yüklenir).</summary>
+        Vector4 amgKatTon = Vector4.one;   // x, y, z: renk oranı; w: doygunluk
+        bool amgKatTonYazildi;
+
+        /// <summary>
+        /// Toon: yerleşimdeki isikTon kaydının (oran, doygunluk) değeri. 15.12 öncesi render'da (doy yok) oran yalnız çanta / mont
+        /// maskesinin altından alınmıştı: orası masa lambasına yakın, gece ortam ~%42'ye inerken katmanlar ~%73'te kalıyor ve şirket
+        /// rengi tam doygun (sarı) parlıyordu. O dosyalar için yedek: ortama yaklaştıran çarpan ve doygunluk (gece paletinin
+        /// griye çekmesine denk). Yeni render bu ikisini kendisi yazar (ana_menu_garaj.py > toon_yerlesim_ek); orada dokunulmaz.
+        /// </summary>
+        static Vector4 AmgIsikTonDeger(AmgIsikTon it)
+        {
+            if (it.doy >= 0f) return new Vector4(it.r, it.g, it.b, Mathf.Clamp01(it.doy));
+            float k = 1f, d = 1f;
+            switch (it.kod)
+            {
+                case "aksam": k = 0.83f; d = 0.72f; break;         // dil:yok
+                case "gece": k = 0.70f; d = 0.50f; break;          // dil:yok
+                case "yagmur_gece": k = 0.70f; d = 0.45f; break;   // dil:yok
+                case "kar_gece": k = 0.715f; d = 0.50f; break;     // dil:yok
+                case "yagmur": k = 0.94f; d = 0.70f; break;        // dil:yok
+                case "kar": k = 0.95f; d = 0.82f; break;           // dil:yok
+            }
+            return new Vector4(it.r * k, it.g * k, it.b * k, d);
+        }
+
+        /// <summary>Toon: rengi varyantın tonuna indirir: önce doygunluk (t.w; parlaklığı koruyarak griye), sonra oranla çarpım.</summary>
+        static Color AmgTonla(Color c, Vector4 t)
+        {
+            float l = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+            float w = Mathf.Clamp01(t.w);
+            return new Color((l + (c.r - l) * w) * t.x, (l + (c.g - l) * w) * t.y, (l + (c.b - l) * w) * t.z, c.a);
+        }
+
+        /// <summary>
+        /// Toon garaj: şirket rengine boyanan katmanlar tabandan kesildiği için ışık yamalarının üstünde çizilir; gece yamasının
+        /// üstünde gündüz parlaklığında kalmasınlar diye boyama rengi, görünen yamaların (yerleşimdeki isikTon) oranıyla çarpılır.
+        /// Yamalar alttan üste, saydamlıklarına göre karışır. Orijinal render'da isikTon yok: hiçbir şey yapmaz.
+        /// </summary>
+        void AmgKatmanTonGuncelle()
+        {
+            var tonlar = amgYer?.isikTon;
+            if (tonlar == null || tonlar.Length == 0 || amgIsikKap == null || !amgBoyandi) return;
+            Vector4 t = Vector4.one;
+            for (int i = 0; i < amgIsikKap.childCount; i++)
+            {
+                var el = amgIsikKap[i];
+                if (!amgIsikSev.TryGetValue(el, out var op) || op <= 0f) continue;
+                string kod = null;
+                foreach (var kv in amgIsikEl) if (kv.Value == el) { kod = kv.Key; break; }
+                if (kod == null) continue;
+                foreach (var it in tonlar)
+                    if (it != null && it.kod == kod) { t = Vector4.Lerp(t, AmgIsikTonDeger(it), Mathf.Clamp01(op)); break; }
+            }
+            if (amgKatTonYazildi && (t - amgKatTon).sqrMagnitude < 1e-6f) return;
+            amgKatTon = t;
+            amgKatTonYazildi = true;
+            // 15.12: çanta ve mont gece / akşamda sahnenin ışığıyla kararır ve solar (yalnız çarpım değil, doygunluk da: gece
+            // paleti sahnedeki renkleri griye çeker, şirket rengi tam doygun kalınca "parlıyordu")
+            Color anaT = AmgTonla(KsTon(amgSonAna), t), ikinciT = AmgTonla(KsTon(amgSonIkinci), t);
+            for (int i = 0; i < amgKatmanEl.Count; i++)
+                amgKatmanEl[i].style.unityBackgroundImageTintColor = amgKatmanRenk[i] == 1 ? ikinciT : anaT;
+            // çanta / mont üstündeki basılı armalar ve kumaştaki ad da aynı tonla (tabela duvarda: kendi ışığıyla kalır)
+            foreach (var k in amgArmalar)
+                UiArma.BoyaSimge(k.simge, amgSonArma, new Color(anaT.r * k.a.r, anaT.g * k.a.g, anaT.b * k.a.b, 0.96f));
+            KsYaziBoya(amgYazilar, ikinciT);
+            AmgMontYaziBoya(amgYazilar, amgAltYazilar, amgSonAna, new Color(t.x, t.y, t.z, 1f));
+        }
+
         VisualElement AmgIsikEl(string kod)
         {
             if (string.IsNullOrEmpty(kod) || amgIsikKap == null || amgYer == null || amgYer.isik == null || !amgYer.isik.Gecerli) return null;
@@ -1016,7 +1190,10 @@ namespace KuryeTycoon
         void AmgIsikGec(AnaMenuIsik.Gorunum g)
         {
             amgGorunum = g;
-            var el = AmgIsikEl(g.yama);
+            // toon: bulutlu gündüzün kendi yaması var (toon'da sabah yamasının alçak altın güneşi var); yoksa (orijinal render) eskisi gibi
+            bool karanlik = amgDonem == AnaMenuIsik.Donem.Aksam || amgDonem == AnaMenuIsik.Donem.Gece;
+            var el = amgHava == WeatherKind.Bulutlu && !karanlik ? AmgIsikEl("bulutlu") : null;   // dil:yok
+            if (el == null) el = AmgIsikEl(g.yama);
             if (el == null) el = AmgIsikEl(g.yedek);
             bool yamaVar = amgYer.isikVaryantlar != null && amgYer.isikVaryantlar.Length > 0;
             bool yagis = g.yagmur > 0f || g.kar > 0f;
@@ -1105,6 +1282,7 @@ namespace KuryeTycoon
             // dışarıdan gelen ışık sabit durmaz: üstteki yamanın saydamlığı oynar (altında yalnız iç lambalı taban var), böylece
             // zemindeki ışık izi, kapı çevresi ve duvarlara vuran ışık birlikte kısılıp açılır (geçen bulut, neon, fırtına)
             if (amgIsikOn != null && amgIsikSev.TryGetValue(amgIsikOn, out var ons)) amgIsikOn.style.opacity = ons * AmgIsikNefes(simdi);
+            AmgKatmanTonGuncelle();   // toon: şirket katmanları da gece / akşam tonuna iner
             // kapı parıltısı ve toz varyanta ve havaya göre (yumuşak geçiş)
             var g = amgGorunum;
             amgKapiRenk = Color.Lerp(amgKapiRenk, amgKapiRenkHedef, Mathf.Clamp01(dt * 1.2f));

@@ -43,6 +43,11 @@
 /* nesnenin tıklanır alanı (görünmez) */
 .ays-sicak { position: absolute; }
 
+/* Tıklanan aletler (UiAyarlarAletler.cs): asılı aletlerin katmanları ve aletsiz pano yamaları, alet çantasının kareleri (yer,
+   dönme noktası ve açı koddan, yüzdeyle); tıklama alanları görünmez (imleç koddan). */
+.ayh-katman { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.ayh-tik { position: absolute; }
+
 /* defter sayfası: yazı alanı (kâğıt sahnede; burada zemin yok) ve kaydırılan içerik */
 .ays-tahta {
     position: absolute;

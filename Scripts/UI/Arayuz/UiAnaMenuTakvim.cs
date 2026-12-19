@@ -261,6 +261,28 @@ namespace KuryeTycoon
                     halka.style.rotate = new Rotate(new Angle(-9f, AngleUnit.Degree));
                 }
             }
+            AmgTakvimToonYazi(kap);   // toon menüdeyse yazılar hemen el yazısı (saniyelik çeviriyi beklerken boyları atlamasın)
+        }
+
+        /// <summary>
+        /// Takvim yazıları (AmgTakvimYazi; kalınlar Inter SemiBold) toon ekranında sonradan, ekranın saniyelik AmToonYaziUygula'sıyla
+        /// Comic Relief'e çevriliyordu: yeniden çizilen takvimde rakamlar bir an Inter, sonra el yazısı görünüp boyları atlıyordu.
+        /// Kabın atalarından biri el yazısına çevrilmişse (AmToonYaziUygula kökün yazı tipini Comic Relief yapar) çevirmeyi hemen
+        /// yapar; toon değilse (ya da dil kendi yazı tipini istiyorsa) hiçbir şeye dokunmaz.
+        /// </summary>
+        static void AmgTakvimToonYazi(VisualElement kap)
+        {
+            var normal = AnaMenuGorselleri.ToonYazi;
+            if (kap == null || normal == null) return;
+            for (var p = kap.parent; p != null; p = p.parent)
+            {
+                var f = p.style.unityFontDefinition;
+                if (f.keyword == StyleKeyword.Undefined && f.value.font == normal)
+                {
+                    AmToonYaziUygula(kap);
+                    return;
+                }
+            }
         }
 
         // ------------------------------------------------------------------ montun göğsündeki yazılar
@@ -277,10 +299,15 @@ namespace KuryeTycoon
         /// kumaşın ışığıyla çarpılmış beyaza boyanır. Gövde (ana renk) çok açıksa beyaz okunmaz: o zaman koyu antrasit.
         /// AmgSirketBoya'dan SONRA çağrılır (o, bütün adları ikincil renge boyar).
         /// </summary>
-        static void AmgMontYaziBoya(List<KsYaziEl> yazilar, List<KsYaziEl> altYazilar, Color ana)
+        static void AmgMontYaziBoya(List<KsYaziEl> yazilar, List<KsYaziEl> altYazilar, Color ana) =>
+            AmgMontYaziBoya(yazilar, altYazilar, ana, Color.white);
+
+        /// <summary>Aynısı, baskı rengi carpan ile çarpılarak (toon: varyantın ışık tonu; baskının açık / koyu seçimi yine ana renkten).</summary>
+        static void AmgMontYaziBoya(List<KsYaziEl> yazilar, List<KsYaziEl> altYazilar, Color ana, Color carpan)
         {
             float parlaklik = 0.299f * ana.r + 0.587f * ana.g + 0.114f * ana.b;
             Color baski = parlaklik > 0.78f ? new Color(0.12f, 0.13f, 0.15f) : new Color(0.97f, 0.97f, 0.95f);
+            baski = new Color(baski.r * carpan.r, baski.g * carpan.g, baski.b * carpan.b, 1f);
             if (yazilar != null)
                 foreach (var k in yazilar)
                     if (k != null && k.a != null && k.a.kod == AmgMontKod)

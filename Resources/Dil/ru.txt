@@ -6788,6 +6788,16 @@ KDV	НДС
 Afiyet olsun!	Приятного аппетита!
 Ana menüde hareketli 3D sahne	Анимированная 3D-сцена в главном меню
 Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Если выключено или качество графики низкое, в главном меню показывается статичное изображение.
+Görünüm	Внешний вид
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Мультфильм: сцены меню рисуются плоскими цветами с резкими тенями, а текст становится рукописным. Экспериментально. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Эффект кисти придаёт сценам дрожащие, словно нарисованные от руки края и мелкое зерно.
+Çizim tarzı	Стиль рисовки
+Çizgi film (deneme)	Мультфильм (эксперимент)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Мультяшная графика в этой версии недоступна: показан классический вид.
+Fırça efekti	Эффект кисти
+Fırça şiddeti	Сила кисти
+Hafif	Слабая
+Güçlü	Сильная
 Hedef	Цель
 Vergi No	ИНН
 Fatura No	Счёт №
@@ -6798,6 +6808,10 @@ Teşekkür ederiz!	Спасибо!
 Pedalı çevir	Крутить педали
 Zili çal	Позвонить в звонок
 Montu salla	Качнуть куртку
+Tekeri çevir	Крутануть колесо
+Tabelayı salla	Качнуть вывеску
+Çantayı salla	Качнуть сумку
+Kepengi yokla	Потрясти рольставню
 Lambayı aç / kapat	Включить / выключить лампу
 Dizüstünü aç / kapat	Разбудить / усыпить ноутбук
 Saati kur	Завести часы

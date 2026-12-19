@@ -153,7 +153,10 @@ namespace KuryeTycoon
                 U.Metin(k.bas, bas3d);
                 U.Renk(k.bas, V2Koyu(renk3d));
                 U.Zemin(k.kenar, V2Kenar(renk3d));
-                var yuz = Color.Lerp(V2Karanlik ? new Color32(32, 35, 48, 255) : new Color32(255, 250, 240, 255), renk3d, V2Karanlik ? 0.1f : 0.07f);   // u270
+                // toon (main): düz lacivert yüz, türün renginden hafif ton; karanlık mod (u270): koyu yüz; yoksa krem
+                var yuz = U.Toon ? Color.Lerp(U.PanelRengi, renk3d, 0.10f)
+                        : V2Karanlik ? Color.Lerp(new Color32(32, 35, 48, 255), renk3d, 0.1f)
+                        : Color.Lerp(new Color32(255, 250, 240, 255), renk3d, 0.07f);
                 yuz.a = 1f;
                 U.Zemin(k.yuz, yuz);
             }
