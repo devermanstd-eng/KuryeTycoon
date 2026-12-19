@@ -93,6 +93,12 @@ namespace KuryeTycoon
             float s = UiOlcek();
             uiScale = s;
             if (Mathf.Abs(uiPanel.scale - s) > 0.0005f) uiPanel.scale = s;
+            // u313: ölçek değişince (pencere boyu, arayüz boyutu ayarı) ikonların ekrandaki boyuna uygun sürümü yeniden seçilir
+            if (Mathf.Abs(U.IkonPikselOlcegi - s) > 0.0005f)
+            {
+                U.IkonPikselOlcegi = s;
+                U.IkonlariYenidenSec(uiDoc.rootVisualElement);
+            }
 
             bool goster = basladi && !fotoModu;
             U.Goster(uiKok, goster);

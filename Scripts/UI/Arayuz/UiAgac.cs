@@ -28,6 +28,7 @@ namespace KuryeTycoon
         Vector2 agacKay;
         // u284: açılış / kapanış geçişi ve yumuşak yakınlaştırma
         float agacGor;                         // 0 kapalı … 1 açık (geçişin ilerlemesi)
+        float agacIkonZoom = -1f;              // u313: ikon boyları en son hangi yakınlaştırmada seçildi
         const float AgacAcilisSn = 0.30f, AgacKapanisSn = 0.22f;
         float agacZoomHedef = -1f;
         Tab? agacDonus, agacSonPencereSekmesi;  // u285: ağaç kapanınca dönülecek pencere sekmesi (aynı menüden açıldıysa)
@@ -385,6 +386,7 @@ namespace KuryeTycoon
 #if UNITY_2022_2_OR_NEWER
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
+            U.IkonBoyunuIzle(e);   // u313: yerleşince ekrandaki boyuna uygun sürüm (yakınlaştırmada UiAgacYenile yeniden seçer)
             return e;
         }
 
@@ -957,6 +959,13 @@ namespace KuryeTycoon
             if (t >= agacAgirZaman)
             {
                 agacAgirZaman = t + 0.125f;
+                // u313: yakınlaştırma yerleşimi değiştirmez (ölçek): ağaç tam açık ve durgunken %15'ten çok değiştiyse ikonların
+                // ekrandaki boyuna uygun sürümü yeniden seçilir
+                if (agacGor >= 0.999f && agacZoomHedef < 0f && (agacIkonZoom < 0f || Mathf.Abs(agacZoom - agacIkonZoom) > agacIkonZoom * 0.15f))
+                {
+                    agacIkonZoom = agacZoom;
+                    U.IkonlariYenidenSec(agacTuval);
+                }
                 AgacDurumYenile();
                 AgacBilgiYaz();
                 var e = EconomyManager.I;

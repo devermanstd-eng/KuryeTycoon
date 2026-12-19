@@ -166,6 +166,12 @@ namespace KuryeTycoon
             }
             float s = UiOlcek();
             if (Mathf.Abs(kurulumPanel.scale - s) > 0.0005f) kurulumPanel.scale = s;
+            // u313: ana menü / kurulum ekranındaki ikonlar da ekrandaki boylarına göre (oyun içi panel aynı ölçekte: UiOlcek)
+            if (Mathf.Abs(U.IkonPikselOlcegi - s) > 0.0005f)
+            {
+                U.IkonPikselOlcegi = s;
+                U.IkonlariYenidenSec(kurulumDoc.rootVisualElement);
+            }
             KurulumYaz();
             PanoYenile();   // u88: rozet panosu (açıksa kurulum ekranının üstünde)
             OdulDuvariYenile(kurulumDoc.rootVisualElement);   // u189: ödül duvarı (ana menüden; Arayuz/UiAlbum.cs)

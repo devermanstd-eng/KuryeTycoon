@@ -103,7 +103,7 @@ namespace KuryeTycoon
         public static void SimgeAyarla(VisualElement e, Icons.Kind k, Color renk)
         {
             string ad3 = GameUI.HudV2Acik ? Simge3DAdi(k, renk) : null;
-            Texture2D tex = ad3 != null ? Hud3DDoku(ad3) : null;
+            Texture2D tex = ad3 != null ? IkonSec(e, ad3) : null;   // u313: ekrandaki boyuna uygun sürüm
             Color ton;
             if (tex != null)
                 ton = new Color(1f, 1f, 1f, ad3 == "itibar_bos" ? 1f : renk.a);
@@ -118,6 +118,7 @@ namespace KuryeTycoon
             e.userData = k;
             e.style.backgroundImage = new StyleBackground(tex);
             e.style.unityBackgroundImageTintColor = ton;
+            if (ad3 != null) IkonBoyunuIzle(e);
 #if UNITY_2022_2_OR_NEWER
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
@@ -128,13 +129,13 @@ namespace KuryeTycoon
         static readonly Dictionary<string, Texture2D> hud3D = new Dictionary<string, Texture2D>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Hud3DSifirla() => hud3D.Clear();
+        static void Hud3DSifirla() { hud3D.Clear(); ikonAdi.Clear(); }
 
         /// <summary>Arayüz ikonu (Hud3DDoku ile aynı; ad tarihî). Seçili ikon stilinin klasöründen: IkonStili.</summary>
         public static Texture2D Hud3DDoku(string ad) => ArayuzIkonu(ad);
 
-        // u312: ikon stili. 0 = çizim: kalın konturlu düz renkli (Resources/UI/Ikonlar/Kontur; Tools/Arayuz/ikon_cizim.py, mipmap'li:
-        // küçük boyda tırtıksız). 1 = 3B: Blender'da çizilenler (Resources/UI/Ikonlar/Hud3D). Adlar iki klasörde aynı.
+        // u312: ikon stili. 0 = çizim: kalın konturlu düz renkli (Resources/UI/Ikonlar/Kontur; Tools/Arayuz/ikon_cizim.py; küçük
+        // boylar ayrı dosya, u313). 1 = 3B: Blender'da çizilenler (Resources/UI/Ikonlar/Hud3D). Adlar iki klasörde aynı.
         const string IkonStiliKey = "KuryeTycoon.IkonStili";
         static int ikonStiliCache = -1;
 
@@ -154,29 +155,110 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>Resources/UI/Ikonlar/&lt;Kontur|Hud3D&gt;/ic_&lt;ad&gt;.png: önce seçili stil, yoksa öbürü. İkisi de yoksa null (bir kez uyarır).</summary>
-        public static Texture2D ArayuzIkonu(string ad)
+        // u313: UI Toolkit arka plan resmini küçültürken mipmap kullanmıyor (doğrudan bilinear): 256'lık doku 30–50 piksele inince
+        // konturlar kırılıyordu ("piksel piksel"). Çizim ikonların 32 / 64 / 128'lik sürümleri de var (Kontur/<boy>/, vektörden
+        // doğrudan o boyda çizilmiş); ikonun ekranda kapladığı piksele en yakın (≥) sürüm seçilir. 3B'lerin küçük sürümü yok: 256.
+        static readonly int[] IkonBoylari = { 32, 64, 128 };
+        /// <summary>Yüklü ikon dokusu → adı (boy sürümleri dahil): öğedeki doku hangi ikon, yeniden seçerken bakılır.</summary>
+        static readonly Dictionary<Texture2D, string> ikonAdi = new Dictionary<Texture2D, string>();
+
+        /// <summary>u313: oyun içi arayüz panelinin ölçeği (ekran pikseli / arayüz birimi; UiKok her karede yazar).</summary>
+        public static float IkonPikselOlcegi = 1f;
+
+        /// <summary>Resources/UI/Ikonlar/&lt;Kontur|Hud3D&gt;/ic_&lt;ad&gt;.png (256): önce seçili stil, yoksa öbürü. İkisi de yoksa null (bir kez uyarır).</summary>
+        public static Texture2D ArayuzIkonu(string ad) => ArayuzIkonu(ad, 0);
+
+        /// <summary>u313: px: ikonun ekranda kaplayacağı en büyük kenar (piksel); 0 = bilinmiyor (256). Seçili stilin o boydaki
+        /// sürümü yoksa 256'lık.</summary>
+        public static Texture2D ArayuzIkonu(string ad, int px)
         {
             if (string.IsNullOrEmpty(ad)) return null;
-            if (hud3D.TryGetValue(ad, out var t)) return t;
+            int boy = 256;
+            if (px > 0)
+                foreach (int b in IkonBoylari)
+                    if (b >= px) { boy = b; break; }
+            string anahtar = boy == 256 ? ad : ad + "@" + boy;
+            if (hud3D.TryGetValue(anahtar, out var t)) return t;
+            if (boy < 256)
+            {
+                t = Resources.Load<Texture2D>("UI/Ikonlar/" + (IkonStili == 0 ? "Kontur/" : "Hud3D/") + boy + "/ic_" + ad);
+                if (t == null) t = ArayuzIkonu(ad, 0);
+                else ikonAdi[t] = ad;
+                hud3D[anahtar] = t;
+                return t;
+            }
             string ilk = IkonStili == 0 ? "Kontur" : "Hud3D", ikinci = IkonStili == 0 ? "Hud3D" : "Kontur";
             t = Resources.Load<Texture2D>("UI/Ikonlar/" + ilk + "/ic_" + ad);
             if (t == null) t = Resources.Load<Texture2D>("UI/Ikonlar/" + ikinci + "/ic_" + ad);
             if (t == null) Debug.LogWarning("Arayüz ikonu bulunamadı: Resources/UI/Ikonlar/" + ilk + "/ic_" + ad + ".png");
+            else ikonAdi[t] = ad;
             hud3D[ad] = t;
             return t;
         }
 
+        /// <summary>u313: öğenin ekranda kapladığı en büyük kenar (piksel; ata ölçekleri ve dönme dahil) + %15 pay (üstüne gelince
+        /// büyüme). Henüz yerleşmemişse 0.</summary>
+        public static int IkonPx(VisualElement e)
+        {
+            if (e == null || e.panel == null) return 0;
+            var r = e.worldBound;
+            float k = Mathf.Max(r.width, r.height);
+            if (float.IsNaN(k) || float.IsInfinity(k) || k < 1f) return 0;
+            return Mathf.CeilToInt(k * IkonPikselOlcegi * 1.15f);
+        }
+
+        /// <summary>
+        /// u313: öğe için ikonun uygun boydaki dokusu. Öğede aynı ikonun yeterli bir sürümü zaten varsa (boyu ≥ gereken ve en çok
+        /// 2,2 katı; boy bilinmiyorsa her sürümü) o kalır: üstüne gelme / yakınlaştırma sınırda gidip gelince doku her karede değişmesin.
+        /// </summary>
+        public static Texture2D IkonSec(VisualElement e, string ad)
+        {
+            int px = IkonPx(e);
+            if (e.style.backgroundImage.keyword == StyleKeyword.Undefined)
+            {
+                // boyu bilinmiyorsa (gizli, yerleşmemiş) aynı ikonun mevcut sürümü kalır
+                var mevcut = e.style.backgroundImage.value.texture;
+                if (mevcut != null && (px == 0 || (mevcut.width >= px && mevcut.width <= px * 2.2f))
+                    && ikonAdi.TryGetValue(mevcut, out var mAd) && mAd == ad) return mevcut;
+            }
+            return ArayuzIkonu(ad, px);
+        }
+
+        /// <summary>u313: öğenin boyu (yerleşim) değişince ikonu yeniden seçer. Bir öğeye bir kez bağlanır ("ikon-boy" sınıfı işaret).</summary>
+        public static void IkonBoyunuIzle(VisualElement e)
+        {
+            if (e == null || e.ClassListContains("ikon-boy")) return;
+            e.AddToClassList("ikon-boy");
+            e.RegisterCallback<GeometryChangedEvent>(_ => IkonuYenidenSec(e));
+        }
+
+        static void IkonuYenidenSec(VisualElement e)
+        {
+            if (e.style.backgroundImage.keyword != StyleKeyword.Undefined) return;
+            var tex = e.style.backgroundImage.value.texture;
+            if (tex == null || !ikonAdi.TryGetValue(tex, out var ad)) return;
+            var yeni = IkonSec(e, ad);
+            if (yeni != null && yeni != tex) e.style.backgroundImage = new StyleBackground(yeni);
+        }
+
+        /// <summary>u313: köklerin altındaki bütün ikonları ekrandaki boylarına göre yeniden seçer (arayüz ölçeği ya da ağaç
+        /// yakınlaştırması değişince: ikisi de yerleşimi değiştirmez, GeometryChangedEvent gelmez).</summary>
+        public static void IkonlariYenidenSec(params VisualElement[] kokler)
+        {
+            foreach (var kok in kokler)
+                if (kok != null) kok.Query<VisualElement>().ForEach(e => { IkonuYenidenSec(e); });
+        }
+
         /// <summary>
         /// u312: ikon stili değişince: yüklü ikonları bırakır; verilen köklerin altında satır içi arka planı eski bir ikon olan
-        /// her öğeye aynı adlı yeni ikonu koyar (bir kez kurulan HUD, pencere ve ağaç simgeleri de değişsin).
+        /// her öğeye aynı adlı yeni ikonu (u313: ekrandaki boyuna uygun sürümüyle) koyar (bir kez kurulan HUD, pencere ve ağaç
+        /// simgeleri de değişsin).
         /// </summary>
         public static void IkonlariDegistir(params VisualElement[] kokler)
         {
-            var eski = new Dictionary<Texture2D, string>();
-            foreach (var kv in hud3D)
-                if (kv.Value != null) eski[kv.Value] = kv.Key;
+            var eski = new Dictionary<Texture2D, string>(ikonAdi);
             hud3D.Clear();
+            ikonAdi.Clear();
             foreach (var kok in kokler)
             {
                 if (kok == null) continue;
@@ -185,7 +267,7 @@ namespace KuryeTycoon
                     if (e.style.backgroundImage.keyword != StyleKeyword.Undefined) return;
                     var tex = e.style.backgroundImage.value.texture;
                     if (tex == null || !eski.TryGetValue(tex, out var ad)) return;
-                    var yeni = ArayuzIkonu(ad);
+                    var yeni = ArayuzIkonu(ad, IkonPx(e));
                     if (yeni != null && yeni != tex) e.style.backgroundImage = new StyleBackground(yeni);
                 });
             }

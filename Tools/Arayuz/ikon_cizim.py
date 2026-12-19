@@ -5,6 +5,9 @@ Kurye Tycoon · arayüz ikonları, kalın konturlu çizim stili (u312).
 
 Her ikon 256×256 bir SVG olarak koddan çizilir, rsvg-convert ile PNG'ye çevrilir:
   Resources/UI/Ikonlar/Kontur/ic_<ad>.png   (adlar Hud3D'deki 3B ikonlarla aynı; oyun ikisinden birini kullanır)
+  Resources/UI/Ikonlar/Kontur/<32|64|128>/ic_<ad>.png   (u313: aynı çizim doğrudan o boyda)
+UI Toolkit arka plan resmini küçültürken mipmap kullanmıyor: 256'lık doku 30–50 piksele inince konturlar kırılıyor
+("piksel piksel"). Oyun ikonun ekrandaki boyuna en yakın (≥) sürümü seçer (U.ArayuzIkonu / U.IkonSec).
 
 Stil kuralları (bütün ikonlar aynı kurallarla, elle tek tek boyanmaz):
   * Kontur: koyu mürekkep (#2B1D3A, arayüzün yazı rengi), 13 px, yuvarlak köşe / uç.
@@ -860,19 +863,25 @@ def _kar_eksi():
     return o
 
 
-def cikis_yolu(ad):
-    return os.path.join(CIKTI, f"ic_{ad}.png")
+BOYLAR = (32, 64, 128)   # 256 klasörün kökünde
+
+
+def cikis_yolu(ad, boy=256):
+    return os.path.join(CIKTI, f"ic_{ad}.png") if boy == 256 else os.path.join(CIKTI, str(boy), f"ic_{ad}.png")
 
 
 def uret(adlar, onizleme):
     os.makedirs(CIKTI, exist_ok=True)
+    for b in BOYLAR:
+        os.makedirs(os.path.join(CIKTI, str(b)), exist_ok=True)
     gecici = tempfile.mkdtemp()
     for ad in adlar:
         s = svg(IKONLAR[ad]())
         sv = os.path.join(gecici, ad + ".svg")
         with open(sv, "w", encoding="utf-8") as f:
             f.write(s)
-        subprocess.run(["rsvg-convert", "-w", "256", "-h", "256", sv, "-o", cikis_yolu(ad)], check=True)
+        for b in (256,) + BOYLAR:
+            subprocess.run(["rsvg-convert", "-w", str(b), "-h", str(b), sv, "-o", cikis_yolu(ad, b)], check=True)
     if onizleme:
         onizleme_sayfasi(adlar)
 

@@ -165,13 +165,15 @@ namespace KuryeTycoon
 
         static void V2Resim(VisualElement e, string ad)
         {
-            if (e.userData is string eski && eski == ad) return;
+            // u313: ekrandaki boyuna uygun sürüm (U.IkonSec); yerleşim değişince yeniden seçilir (U.IkonBoyunuIzle)
+            var t = string.IsNullOrEmpty(ad) ? null : U.IkonSec(e, ad);
+            if (e.userData is string eski && eski == ad && e.style.backgroundImage.value.texture == t) return;
             e.userData = ad;
-            var t = V2Doku(ad);
             e.style.backgroundImage = t != null ? new StyleBackground(t) : new StyleBackground(StyleKeyword.None);
 #if UNITY_2022_2_OR_NEWER
             e.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
 #endif
+            if (t != null) U.IkonBoyunuIzle(e);
         }
 
         static VisualElement V2Simge(VisualElement ust, string ad, params string[] siniflar)
