@@ -93,8 +93,9 @@ namespace KuryeTycoon
 
             float fps = kare / sure;
             yazi.text = Dil.F("{0:0} FPS · en uzun kare {1:0} ms", fps, enUzun * 1000f);
-            // u323: üst çubuk düzeninde gösterge sol alt köşede (üst ortada çubuğun üstüne biniyordu; derlenmiş oyunda varsayılan açık)
-            bool kose = GameUI.Ucd;
+            // u323: üst çubuk düzeninde gösterge sol alt köşede (üst ortada çubuğun üstüne biniyordu; derlenmiş oyunda varsayılan açık).
+            // u326: yalnız oyun içinde: ana menüde sol altta sürüm yazısı var (üstüne biniyordu), orada üst ortada kalır
+            bool kose = GameUI.Ucd && GameBootstrap.I != null && GameBootstrap.I.Started;
             if (kose != kosede) { kosede = kose; yazi.EnableInClassList("fps-kose", kose); }
             string yeni = fps >= 50f ? "fps-iyi" : fps >= 30f ? "fps-orta" : "fps-kotu";
             if (yeni != sinif)
