@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -21,6 +22,10 @@ namespace KuryeTycoon
         public bool[] rozet = new bool[9];
         public bool markaAktarildi;      // eski marka puanları tecrübeye çevrildi mi
         public bool elleIflas;           // u82: elle iflas ilk zorunlu iflastan sonra açılır (Bills Must Be Paid gibi)
+        public List<string> album = new List<string>();   // u184: Ustalık albümünde açılan kartlar (iflasta silinmez)
+        public List<string> albumGorulen = new List<string>();   // u189: ödül duvarında asılırken gösterilmiş kartlar (yeni kazanılan sallanarak asılır)
+        public bool albumGorulenKuruldu;  // u189: eski kayıtta önceden açılmış kartlar görülmüş sayılır (hepsi birden sallanmasın)
+        public List<string> albumTarih = new List<string>();   // kartın kazanıldığı gün ("id=yyyy-AA-gg"; ödül duvarındaki belgede yazar; eski kayıtta yok)
     }
 
     /// <summary>
@@ -242,6 +247,7 @@ namespace KuryeTycoon
         {
             var v = Veri;
             long p = PuanFor(odenen) + Math.Max(0L, ekPuan);
+            if (iflas) p = (long)Math.Round(p * UstalikAlbumu.IflasTecrubeCarpani);   // u184: Dipten zirveye kartı +%10
             if (TestModu.Aktif) return p;   // u83: testte kalıcı bir şey değişmez
             v.puan += p;
             v.toplamPuan += p;

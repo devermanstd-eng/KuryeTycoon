@@ -150,6 +150,11 @@ namespace KuryeTycoon
         // Şirket
         public string companyName;
         public Color primary, secondary;
+        // Arma (simge -1 = baş harf, desen 0 = düz). armaVar eski kayıtlarda false: alanlar okunmaz, harf / düz / ikincil renk
+        // sayılır (JsonUtility eksik alanı 0 bırakır: 0 "ilk simge" ve saydam siyah demek olurdu). Okurken ArmaVeri.Kayittan kullan.
+        public bool armaVar;
+        public int armaSimge = -1, armaDesen;
+        public Color armaRenk;
         public float reputation;
 
         // Zaman ve harita
@@ -418,6 +423,10 @@ namespace KuryeTycoon
                 companyName = CompanyProfile.Name,
                 primary = CompanyProfile.Primary,
                 secondary = CompanyProfile.Secondary,
+                armaVar = true,
+                armaSimge = CompanyProfile.ArmaSimge,
+                armaDesen = CompanyProfile.ArmaDesen,
+                armaRenk = CompanyProfile.ArmaRenk,
                 reputation = CompanyProfile.Reputation,
                 itibarToplam = Itibar.KayitToplam(), itibarAdet = Itibar.KayitAdet(), itibarGun = Itibar.KayitGun, itibarOlay = Itibar.OlayEtkisi,
                 senaryo = (int)Senaryo.Secili, senaryoDurum = Senaryo.Durum, gunlukTohum = Senaryo.GunlukTohum, anlatici = (int)Anlatici.Secili,

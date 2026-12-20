@@ -149,6 +149,7 @@ namespace KuryeTycoon
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            MenuSahnesi = false;
             if (I != null || !Enabled) return;
             var go = new GameObject("Görsel (güneş, gölge, renk)");
             DontDestroyOnLoad(go);
@@ -291,9 +292,18 @@ namespace KuryeTycoon
             SimOlcum.Bitir(SimOlcum.Bolum.Gorsel, t0);
         }
 
+        /// <summary>
+        /// u199: ana menünün 3D sahnesi (AnaMenuKosu) çizilirken true: o sahnenin kendi akşam güneşi ve ortam ışığı var.
+        /// Bu sırada oyunun güneşi kapalıdır ve saate göre ışık güncellemesi yapılmaz (iki güneş, iki gölge olmasın);
+        /// false olunca güneş yeniden açılır ve güncelleme kaldığı yerden sürer.
+        /// </summary>
+        public static bool MenuSahnesi;
+
         void LateUpdateOlculen()
         {
             if (!pipelineOk) return;
+            if (sun != null && sun.enabled == MenuSahnesi) sun.enabled = !MenuSahnesi;
+            if (MenuSahnesi) return;
             var cam = Camera.main;
             if (cam != null && cam != lastCam)
             {

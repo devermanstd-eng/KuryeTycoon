@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Alapíts
 Kayıtlar / Yeni oyun	Mentések / Új játék
 Çıkış	Kilépés
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Első indítás: városmodellek előkészítése… {0:0}% (várakozás nélkül is kezdhetsz)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · MENTÉSEK
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · MENTÉSEK
 Kayıtlı oyunlar	Mentett játékok
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Tölts be egy mentést, vagy alapíts új céget egy üres helyen. A játék minden éjjel automatikusan abba a helybe ment.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · BEÁLLÍTÁSOK
+ORDER PLEASE · AYARLAR	ORDER PLEASE · BEÁLLÍTÁSOK
+SON OYUN	UTOLSÓ JÁTÉK
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Az ebédidős (12:00–14:00) és az esti (18:00–21:00) csúcs előtt legyen elég futár online: a várakozó rendelések törlődnek.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	A rossz idő rendelést hoz: esőben több a rendelés, de a futárok lassabbak.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	A törölt rendelés 1 csillagnak számít: a hírnév az elmúlt két hét vásárlói értékelése.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Túl sok futárnál csökken a munkánkénti kereset; a keveset kereső, fáradt futárok kiléphetnek.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	A rivális árháborút indíthat; ha nem foglalkozol vele, abban a kerületben tartósan csökken a hűség.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Tarts tartalékot a kasszában: jönnek a számlák és az adó; ha a kassza mínuszba megy és nem áll helyre, csődbe mész.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	A csőd nem a vég: tapasztalati pontot kapsz, és a Tapasztalat menüben tartós jelvényeket veszel.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Minden hétfőn 6 cél érkezik; a teljesített cél jutalma azonnal a kasszádba kerül.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Ezen a számítógépen tárolva. Játék közben az Esc > Beállítások menüben több beállítás is van.
 Otomatik	Automatikus
 Ekran ({0})	Képernyő ({0})
@@ -2537,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Hang
 Ekran	Kijelző
 Ekran modu	Megjelenítési mód
+Klavye	Billentyűzet
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Kattints egy művelet billentyűjére, majd nyomd meg az új billentyűt. Ha a billentyű már egy másik művelethez tartozik, a kettő helyet cserél. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Az Esc, Enter, Tab, F9 és F10 nem rendelhető hozzá. A billentyűk ezen a számítógépen maradnak meg, és minden mentésre érvényesek.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Nyomd meg az új billentyűt ehhez: „{0}”… (Esc: mégse)
+{0} tuşu atanamaz.	A(z) {0} billentyű nem rendelhető hozzá.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Ez a billentyű a(z) „{2}” műveleté volt: az mostantól {3}.
+Bütün tuşlar varsayılana döndü.	Minden billentyű visszaállt az alapértelmezettre.
+Değiştirmek için tuşa tıkla.	Kattints egy billentyűre a módosításhoz.
+Varsayılan tuşlara dön	Alapértelmezett billentyűk visszaállítása
+Sabit tuşlar ve fare	Rögzített billentyűk és egér
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menü / vissza · F10: fotó mód (elrejti a kezelőfelületet) · F9: hibakeresési jelentés · Tab: nézetváltás az épületen belül
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Egér: húzás bal gombbal = térkép mozgatása · húzás jobb gombbal = forgatás · görgő = közelítés / távolítás · kattintás = kijelölés
+Duraklat / devam et	Szünet / folytatás
+Kamerayı sola kaydır	Kamera balra
+Kamerayı sağa kaydır	Kamera jobbra
+Kamerayı yukarı kaydır	Kamera fel
+Kamerayı aşağı kaydır	Kamera le
+Yakınlaş	Közelítés
+Uzaklaş	Távolítás
+Haritayı sola döndür	Térkép forgatása balra
+Haritayı sağa döndür	Térkép forgatása jobbra
+Kuzeye çevir	Észak felé fordítás
+Düz harita görünümü	Sík térképnézet
+Bütün haritayı göster	Teljes térkép mutatása
+Harita katmanını değiştir	Térképréteg váltása
+Oyun hızı {0}×	Játéksebesség {0}×
+Zaman	Idő
+Kamera	Kamera
+Boşluk	Szóköz
 Çözünürlük (şu an {0} × {1})	Felbontás (jelenleg {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	A Unity Editorban a megjelenítési mód és a felbontás nem változik; a lefordított játékban érvényesülnek.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Felület stílusa (v2 Vidám: világos panelek, 3D ikonok · Klasszikus: sötét)
@@ -3679,7 +3717,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	A város él: a napszak, az időjárás, a forgalom és a városi események hatnak a rendelésekre és a futárokra.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Első cél: időben visszafizetni a banki hitelt. Utána: a város legnagyobb futárcégévé válni.
 ← Kayıtlar	← Mentések
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · ÚJ JÁTÉK
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · ÚJ JÁTÉK
 Kurye Şirketini Kur	Alapítsd meg a futárcégedet
 Geliştirici testi	Fejlesztői teszt
 YENİ OYUNUN KAYIT YUVASI	AZ ÚJ JÁTÉK MENTÉSI HELYE
@@ -4845,6 +4883,7 @@ Kırılgan pasta	Törékeny torta
 Ünlü müşteri	Híres vásárló
 Altın sipariş	Arany rendelés
 Yeni sipariş türü: {0}	Új rendeléstípus: {0}
+Yeni sipariş	Új rendelés
 Ek ücret	Felár
 Güzel	Szép
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	A vásárló siet: az ígért idő 30%-kal rövidebb, cserébe a szállítási díj 70%-kal magasabb. Ha késel, visszatéríted a felárat.
@@ -6614,3 +6653,255 @@ Yemeği soğuk götürüyor (~%{0:0})	Hidegen viszi ki az ételt (~{0:0}%)
 : termal çantası yok	: nincs thermotáskája
 . En çok: {0} %{1:0} ({2})	. A legrosszabb: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} futár gyakran hidegen viszi ki az ételt, és nincs thermotáskája (Felszerelés)
+{0} ortada	Tét: {0}
+YAZI!	FEJ!
++{0} · tıkla: devam	+{0} · kattints: tovább
+TURA…	ÍRÁS...
+−{0} · tıkla: devam	−{0} · kattints: tovább
+Para ve büyüme	Pénz és növekedés
+Kalite	Minőség
+Şirket ve şehirler	Cég és városok
+yok	nincs
+robot	robot
+komisyon	jutalék
+{0}/ay	{0}/hó
+ÖDENDİ	FIZETVE
+GEÇ ÖDENDİ	KÉSVE FIZETVE
+GECİKTİ	LEJÁRT
+{0} gün gecikti!	{0} nap késés!
+bugün son gün!	ma a határidő!
+ · ödemeye hazır	 · kifizethető
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Következő számla: a sáv mutatja, mennyit fedez a költhető pénzed. Kattints: számla megnyitása.
+{0} artık {1}!	{0} mostantól {1}!
+{0} açıldı!	{0} megnyílt!
+Yeni dükkanlarla sözleşme yapabilirsin.	Új üzletekkel köthetsz szerződést.
+Başarım: {0}	Eredmény: {0}
+Sıradaki fatura yarın geliyor	A következő számla holnap jön
+Sıradaki fatura {0} gün sonra geliyor	A következő számla {0} nap múlva jön
+Büyük Denetim	Nagy adóellenőrzés
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Fizesd ki a Nagy adóellenőrzést, amely {0} nappal az indulási adósság után jön.
+kuruluş borcundan sonra	az indulási adósság után
+{0} gün sonra gelir	{0} nap múlva jön
+açık: {0} · son gün {1} gün sonra	nyitott: {0} · határidő {1} nap múlva
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Még ne lazíts: {0} nap múlva adóellenőrök jönnek Nagy adóellenőrzésre. A múlt heti bevétel alapján nagy eltérést fognak találni, 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	és egy heted lesz kifizetni. Kezdj el már most pénzt félretenni.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Az adóellenőrök az alapítás óta minden könyvet átnéztek, és nagy eltérést találtak.
+Büyük Denetim!	Nagy adóellenőrzés!
+Kapıda üç müfettiş var. {0} 	Három ellenőr áll az ajtóban. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	Fizetendő: {0}, {1} napon belül (naponta kb. {2}).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Ha késel, mint minden számlánál, jön a behajtó és a végrehajtás. Fizess a határidő előtt: kártyát nyersz a mesteralbumba.
+Denetim bitti!	Vége az ellenőrzésnek!
+Müfettişler defterleri kapattı: temiz çıktın.	Az ellenőrök lezárták a könyveket: tisztán jöttél ki.
+Geç de olsa ödendi. Müfettişler gitti.	Kifizetve, ha későn is. Az ellenőrök elmentek.
+Cesaret	Bátorság
+komisyon +%3	jutalék +3%
+sipariş +%3	rendelés +3%
+Tahsilatçısız	Behajtó nélkül
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Fizesd ki az indulási adósságot behajtói levonás és végrehajtás nélkül.
+haciz cezası −%25	végrehajtási bírság −25%
+Tefecisiz özgürlük	Uzsorás nélkül
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Fizesd ki az indulási adósságot úgy, hogy egyszer sem veszel fel uzsorakölcsönt.
+tefeci faizi −%20	uzsorakamat −20%
+Erkenci	Korán kelő
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Fizesd ki mind a hat indulási számlát legalább 2 nappal a határidő előtt.
+kuruluş faturalarına +1 gün süre	+1 nap határidő az indulási számlákra
+Temiz denetim	Tiszta ellenőrzés
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Fizesd ki a Nagy adóellenőrzést a határidő előtt, behajtó nélkül.
+komisyon +%2	jutalék +2%
+Fırtınada kusursuz	Hibátlanul a viharban
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Zárj egy viharos napot legalább 80 kiszállítással és egyetlen lemondás nélkül.
+Az kişiyle çok iş	Kevés kéz, sok munka
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Teljesíts 150 kiszállítást egy nap alatt legfeljebb 8 futárral (robotokkal együtt).
+moral +3	morál +3
+Sıcak sıcak	Forrón
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	Egy legalább 100 kiszállításos napon (ebből legalább 20 meleg étel) egyetlen étel se érkezzen hidegen.
+sipariş +%2	rendelés +2%
+Akşam yoğunluğu	Esti csúcs
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Teljesíts egy este 18:00 és 21:00 között 60 kiszállítást úgy, hogy ezekben az órákban egy rendelés se vesszen el.
+Dipten zirveye	A mélyről a csúcsra
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Hagyd mínuszba menni a kasszát, majd ugyanabban a körben érd el az 50 000 €-t.
+iflasta tecrübe +%10	tapasztalat csődkor +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Teljesíts egy éjjel 22:00 és 03:00 között 40 kiszállítást, egyiket se késve.
+sen yokken +1 saat	+1 óra távolléti bevétel
+Rakibi ez	Zúzd szét a riválist
+Bir haftayı %80 pazar payıyla kapat.	Zárj egy hetet 80%-os piaci részesedéssel.
+kurye başvurusu +%10	futárjelentkezés +10%
+Albüm kartı: {0}	Albumkártya: {0}
+Kalıcı bonus: {0}.	Tartós bónusz: {0}.
+{0} sayfası tamam: {1}.	{0} oldal kész: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Mesteralbum jutalom: {0} kártya (tartós: {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} kártya feloldva.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Az albumkártyák nem jönnek maguktól a játékkal: mindegyik valami nehezet kér egyetlen körön belül. A feloldott kártya csődben és eladáskor is megmarad, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	kis tartós bónuszt ad, és egy teljes oldal oldalbónuszt is hoz.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	Ebben a játékban az album nem működik: kártyák csak klasszikus játékban nyílnak (automatikus teszten kívül).
+Sayfa tamam: {0}.	Oldal kész: {0}.
+Sayfa bonusu: {0}.	Oldalbónusz: {0}.
+(şimdi %{0:0})	(most {0:0}%)
+Bonus: {0}	Bónusz: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Mérföldkő: a város már ismer. A rendelések teljes gőzzel jönnek.
+Bu döngüde bozuldu: tahsilatçı geldi.	Ebben a ciklusban elveszett: jött a behajtó.
+Bu döngüde bozuldu: tefeciden borç alındı.	Ebben a ciklusban elveszett: kölcsön az uzsorástól.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Ebben a ciklusban elveszett: egy számlát nem fizettél előre.
+Bugün {0}/80 teslimat	Ma {0}/80 kézbesítés
+iptal oldu	törölve
+fırtına yok	nincs vihar
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Ma {0}/150 kézbesítés · {1} futár (max. 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Ma {0}/100 kézbesítés · {1}/20 meleg
+soğuk gitti	kihűlt
+Akşam teslimatı {0}/60	Esti kézbesítés {0}/60
+sipariş kaçtı	rendelés elmaradt
+Kasa bu döngüde henüz eksiye düşmedi	A kassza ebben a ciklusban még nem ment mínuszba
+Kasa {0} / {1}	Kassza {0} / {1}
+Gece teslimatı {0}/40	Éjszakai kézbesítés {0}/40
+geç kalan var	valaki késett
+Geçen hafta pazar payı %{0:0} / %80	Múlt heti piaci részesedés {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Alapítási számla {0}/{1}
+Bu döngüde denetim geç ödendi.	Az ellenőrzést ebben a ciklusban későn fizetted.
+Büyük Denetim bekleniyor	A Nagy Ellenőrzésre vár
+Önce kuruluş borcu bitmeli	Előbb az alapítási tartozást kell rendezni
+Kazanıldı: duvarda asılı.	Megszerezve: a falon lóg.
+Henüz kazanılmadı.	Még nincs megszerezve.
+Seviye {0} / {1}	Szint {0} / {1}
+Ödül duvarı ({0} yeni)	Díjfal ({0} új)
+Ödül duvarı	Díjfal
+Ödül duvarı · {0}. yuva	Díjfal · {0}. hely
+Nasıl kazanıldı	Így szerezted meg
+Nasıl kazanılır	Így szerezheted meg
+{0} sayfası · {1}/{2}	{0} oldal · {1}/{2}
+Bu döngüdeki ilerleme	Haladás ebben a ciklusban
+Tıkla: yakından bak.	Kattints: nézd meg közelebbről.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	A bezáráshoz kattints mellé, vagy nyomd meg az Esc-et.
+ödül duvarı	díjfal
+Dil	Nyelv
+Boş yuva	Üres hely
++ Yeni şirket kur	+ Új cég alapítása
+Hazır	Kész
+Teslim et	Kézbesítés
+Kurye ve teslimat hizmetleri	Futár- és kézbesítési szolgáltatás
+FATURA	SZÁMLA
+Alıcı	Vevő
+Açıklama	Megnevezés
+Adet	Menny.
+Ara toplam	Részösszeg
+KDV	ÁFA
+Afiyet olsun!	Jó étvágyat!
+Ana menüde hareketli 3D sahne	Animált 3D jelenet a főmenüben
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Kikapcsolva vagy Alacsony grafikai minőségnél a főmenü állóképet mutat.
+Görünüm	Megjelenés
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Rajzfilm: a menük jelenetei sík színekkel és éles árnyékokkal jelennek meg, a szövegek kézírásosak lesznek. Kísérleti. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	Az ecsethatás remegő, kézzel festett hatású éleket és finom szemcsézettséget ad a jeleneteknek.
+Çizim tarzı	Rajzstílus
+Çizgi film (deneme)	Rajzfilm (kísérleti)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	A rajzfilmes képek ebben a verzióban nem érhetők el: a klasszikus megjelenés látható.
+Fırça efekti	Ecsethatás
+Fırça şiddeti	Ecsethatás erőssége
+Hafif	Enyhe
+Güçlü	Erős
+Hedef	Cél
+Vergi No	Adószám
+Fatura No	Számlaszám
+Tarih	Dátum
+Son ödeme	Fizetési határidő
+Birim fiyat	Egységár
+Teşekkür ederiz!	Köszönjük!
+Pedalı çevir	Tekerd a pedált
+Zili çal	Csengess
+Montu salla	Lengesd meg a dzsekit
+Tekeri çevir	Pörgesd meg a kereket
+Tabelayı salla	Lendítsd meg a táblát
+Çantayı salla	Billentsd meg a táskát
+Kepengi yokla	Zörgesd meg a redőnyt
+Lambayı aç / kapat	Lámpa be / ki
+Dizüstünü aç / kapat	Laptop ébresztése / altatása
+Saati kur	Húzd fel az órát
+Çantayı aç / kapat	Táska nyitása / zárása
+Tahmini varış	Várható érkezés
+Müşteri	Ügyfél
+{0} dk	{0} perc
+Rozet	Jelvény
+Marka geliştirmesi	Márkafejlesztés
+KURYE	FUTÁR
+Al · {0} puan	Vásárlás · {0} pont
+Yükselt · {0} puan	Fejlesztés · {0} pont
+Elinde: {0} puan	Van: {0} pontod
+{0} puan daha gerekli	Még {0} pont kell
+Roket	Rakéta
+Yıldız	Csillag
+Taç	Korona
+Burger	Hamburger
+Pizza dilimi	Pizzaszelet
+Kalp	Szív
+Yeşil yaprak	Levél
+Pati	Mancs
+Hız okları	Sebességnyilak
+Konum pini	Helyjelölő
+Kanat	Szárny
+Alev	Láng
+Kronometre	Stopper
+Kahve fincanı	Kávéscsésze
+Dünya	Földgömb
+Kalkan	Pajzs
+Kurye çantası	Futártáska
+Zil	Csengő
+Elmas	Gyémánt
+Parlak güneş	Nap
+Kâğıt uçak	Papírrepülő
+Çatal bıçak	Evőeszköz
+Düz	Sima
+Dikey ikiye bölünmüş	Függőlegesen osztott
+Yatay ikiye bölünmüş	Vízszintesen osztott
+Çapraz bölünmüş	Átlósan osztott
+Çapraz bant	Átlós sáv
+Dikey şeritler	Függőleges csíkok
+Yatay şeritler	Vízszintes csíkok
+Dama	Kockás
+Dolu daire	Korong
+Ok bandı	Szarufa
+Çerçeve	Keret
+Baş harf	Kezdőbetű
+Renkler	Színek
+Arma	Embléma
+SİMGE RENGİ	IKON SZÍNE
+ÖZEL RENK · SİMGE RENGİ	EGYÉNI SZÍN · IKON SZÍNE
+SİMGE	IKON
+DESEN	MINTA
+Yeni şirket bu yuvaya kaydedilir.	Az új cég erre a helyre mentődik.
+Henüz kapanmış gün yok	Még nincs lezárt nap
+Son {0} gün · günlük net kâr	Utolsó {0} nap · napi nettó nyereség
+Işığı yak	Villany felkapcsolása
+Işığı kapat	Villany lekapcsolása
+Faturayı cuma öde!	Számlát pénteken befizetni!
+Burger Queen ile görüş	Találkozó a Burger Queennel
+Yağmurda bonus ver	Esőben bónuszt adni
+Yeni bisiklet: 2 adet	Új biciklik: 2 db
+Kurye hizmetleri	Futárszolgálat
+Şube müdürü	Üzletvezető
+Bisiklet tamiri	Kerékpárszerviz
+Yapılacaklar	Teendők
+Kurye maaşları 15'inde	Futárbérek 15-én
+Kira: ayın 1'i	Lakbér: elsején
+Kask siparişi ver	Sisakot rendelni
+Vergi beyanı	Adóbevallás
+Banka	Bank
+Faturalar {0}	Számlák {0}
+Kurye sözleşmeleri	Futárszerződések
+Yakıt	Üzemanyag
+Pompa {0}	{0}. kútoszlop
+Kurşunsuz 95	95-ös benzin
+Teşekkürler!	Köszönjük!
+Teslimat fişi	Szállítási bizonylat
+Sipariş no	Rendelésszám
+Kira makbuzu	Bérleti nyugta
+Garaj kirası	Garázsbérlet
+Yeni rozet açılabilir	Új jelvény oldható fel
+Fatura ödendi	Számla kifizetve
+Tecrübe puanı kazandın	Tapasztalati pontot szereztél
+{0} harcanabilir puanın var	{0} elkölthető pontod van
+şimdi	most
+Geçerlilik	Érvényes
+BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
+{0} şirketine verilmiştir	Adományozva: {0}
+ödeme	befizetés
+fatura	számla
+tatil	ünnep

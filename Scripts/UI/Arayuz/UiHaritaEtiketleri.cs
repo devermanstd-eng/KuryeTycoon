@@ -46,6 +46,7 @@ namespace KuryeTycoon
             katEtkinlik = U.Gecirgen(katEtiket, "katman");
             katEtiketYazi = U.Gecirgen(katEtiket, "katman");
             katUcan = U.Gecirgen(katEtiket, "katman");   // uçan yazılar etiketlerin üstünde
+            SokakKatmaniKur();                          // u188: sokak adları en altta
 
             etkinlikHalka = U.Gecirgen(katEtkinlik, "etkinlik-halka");
             etkinlikNokta = U.Gecirgen(katEtkinlik, "etkinlik-nokta");
@@ -256,6 +257,8 @@ namespace KuryeTycoon
                 labelReqs[i] = q;
             }
 
+            SokakAdlariYerlestir(cam);   // u188: öteki etiketlerin yerini dolu sayar
+
             // Önemsizden önemliye: sonraki eleman üstte çizilir, kuryeler en üstte kalsın
             int kullanilan = 0;
             for (int i = labelReqs.Count - 1; i >= 0; i--)
@@ -338,6 +341,7 @@ namespace KuryeTycoon
             pops.RemoveAll(q => now - q.born > MapFx.Life);
             int kullanilan = 0;
             var cam = Camera.main;
+            ucanYerler.Clear();
             if (ShowPopsSetting && cam != null)
                 foreach (var p in pops)
                 {
@@ -347,17 +351,44 @@ namespace KuryeTycoon
                     if (sp.z < 0f) continue;
                     float x = sp.x / uiScale - etiketAlani.x;
                     float y = (Screen.height - sp.y) / uiScale - age * 26f - etiketAlani.y;
+                    // u182: ekranın dışında (ör. haritanın altında, görünmeyen bölgede) teslim edilen siparişlerin yazıları
+                    // çizilmez. Eskiden çiziliyordu ve çakışma itmesi onları üst üste yığıp ekranın altından yukarı taşıyordu.
+                    if (x < -80f || x > etiketAlani.width + 80f || y < -40f || y > etiketAlani.height + 10f) continue;
                     float a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MapFx.Life * 0.45f, MapFx.Life, age));
                     var e = kullanilan < ucanlar.Count ? ucanlar[kullanilan] : YeniUcan();
                     kullanilan++;
                     U.Metin(e.yazi, p.text);
                     var renk = p.color;
                     renk.a = 1f;
-                    U.Renk(e.yazi, U.Acik ? U.Okunur(renk) : renk);   // v2: beyaz hap üstünde koyu ton
+                    // u178: v2'de oyunsu rozet: para simgesi + kalın yazı; türü (kâr / büyük kâr / zarar, iptal) zemin rengini seçer
+                    bool para = p.text.IndexOf('€') >= 0;
+                    bool kotu = p.color == MapFx.Bad, altin = p.color == MapFx.Altin;
+                    U.Sinif(e.kok, "kar", !kotu && !altin);
+                    U.Sinif(e.kok, "altin", altin);
+                    U.Sinif(e.kok, "kotu", kotu);
+                    U.Sinif(e.kok, "parasiz", !para);
+                    if (HudV2) U.Renk(e.yazi, kotu ? UcanKotu : altin ? UcanAltin : UcanKar);
+                    else U.Renk(e.yazi, U.Acik ? U.Okunur(renk) : renk);
                     float w = e.kok.resolvedStyle.width, h = e.kok.resolvedStyle.height;
                     if (!(w > 1f)) w = p.text.Length * 7.6f + 16f;
                     if (!(h > 1f)) h = 22f;
-                    Konum(e, new Vector2(x - w / 2f, y - h / 2f));
+                    // u180: ekranda başka rozetin üstüne düşerse onun üstüne it (eskiler yerinde kalır, yeni olan yukarı kayar)
+                    var r = new Rect(x - w / 2f, y - h / 2f, w, h);
+                    for (int deneme = 0; deneme < 8; deneme++)
+                    {
+                        bool cakisti = false;
+                        foreach (var o in ucanYerler)
+                            if (r.xMin < o.xMax + 2f && r.xMax > o.xMin - 2f && r.yMin < o.yMax + 2f && r.yMax > o.yMin - 2f)
+                            {
+                                r.y = o.yMin - h - 3f;
+                                cakisti = true;
+                            }
+                        if (!cakisti) break;
+                    }
+                    // u183: güvenlik: fazla yukarı itilen yazı gösterilmez, sütun gibi uzamasın (bölge sınırı MapFx.Secerek'te)
+                    if (r.center.y < y - (h + 3f) * (MapFx.BolgedeEnFazla + 0.5f) || r.yMax < 0f) { U.Goster(e.kok, false); continue; }
+                    ucanYerler.Add(r);
+                    Konum(e, r.position);
                     float s = Mathf.Lerp(0.82f, 1f, Mathf.SmoothStep(0f, 1f, age / 0.16f));   // belirirken hafifçe büyür
                     e.kok.style.scale = new Scale(new Vector3(s, s, 1f));
                     e.kok.style.opacity = a;
@@ -366,10 +397,19 @@ namespace KuryeTycoon
             for (int i = kullanilan; i < ucanlar.Count; i++) U.Goster(ucanlar[i].kok, false);
         }
 
+        readonly List<Rect> ucanYerler = new List<Rect>();
+        static readonly Color UcanKar = new Color32(120, 236, 112, 255);
+        static readonly Color UcanAltin = new Color32(255, 214, 64, 255);
+        static readonly Color UcanKotu = new Color32(255, 104, 88, 255);
+
         Etiket YeniUcan()
         {
             var e = new Etiket { anahtar = "U" };
             e.kok = U.Gecirgen(katUcan, "ucan-yazi");
+            // u178: rozetin solunda küçük altın para (yalnız v2; yazı tura parasının ön yüzü)
+            e.simge = U.Gecirgen(e.kok, "ucan-para");
+            var doku = Resources.Load<Texture2D>("UI/YaziTura/para_00");
+            if (doku != null) e.simge.style.backgroundImage = new StyleBackground(doku);
             e.yazi = U.Kalin(e.kok, "", "ucan-yazi-metin");
             ucanlar.Add(e);
             return e;

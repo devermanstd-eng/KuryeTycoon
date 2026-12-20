@@ -1,0 +1,91 @@
+{
+ "ad": "go_fuel",
+ "bolge": "karma",
+ "tohum": 63,
+ "dukkan": false,
+ "tur": "benzinlik",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 1,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 1,
+   "y": 4,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 2,
+   "y": 4,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  },
+  {
+   "x": 3,
+   "y": 4,
+   "k": 0,
+   "tarz": 13,
+   "renk": 10,
+   "cati": 6,
+   "ct": 4
+  }
+ ],
+ "susler": [
+  {
+   "ad": "akaryakit_kanopi",
+   "x": 0.0,
+   "y": -2.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "akaryakit_pompa",
+   "x": -1.9,
+   "y": -2.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  },
+  {
+   "ad": "akaryakit_pompa",
+   "x": 1.9,
+   "y": -2.6,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
+}

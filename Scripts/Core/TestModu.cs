@@ -876,7 +876,7 @@ namespace KuryeTycoon
             var gunler = StatsHistory.I != null ? StatsHistory.I.Days : new List<DayRecord>();
             float gercekDk = (Time.realtimeSinceStartup - baslangicGercek) / 60f;
 
-            sb.AppendLine("KURYE TYCOON — OTOMATİK TEST ÖZETİ");
+            sb.AppendLine("ORDER PLEASE — OTOMATİK TEST ÖZETİ");
             sb.AppendLine($"Kod sürümü: {DebugReport.CodeVersion}");
             sb.AppendLine($"Tarih (gerçek): {System.DateTime.Now:yyyy-MM-dd HH:mm} · Unity {Application.unityVersion} · {SystemInfo.operatingSystem}");
             sb.AppendLine($"Cihaz: {SystemInfo.deviceModel} · {SystemInfo.processorType} · {SystemInfo.graphicsDeviceName} · ekran {Screen.width}x{Screen.height}");

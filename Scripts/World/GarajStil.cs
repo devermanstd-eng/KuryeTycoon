@@ -1,0 +1,310 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
+using UnityEngine.Rendering.RenderGraphModule.Util;
+using UnityEngine.Rendering.Universal;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Yeni şehir B1 (YENI_SEHIR.md): şehir ve üstündeki her şey menü sahnelerinin toon diliyle (Resources/Gorsel/GarajToon.shader)
+    /// çizilir.
+    ///  • Dönüştürme YERİNDE yapılır: malzemenin shader'ı GarajToon olur, malzeme nesnesi aynı kalır. Gece ışıkları, ıslaklık, kar,
+    ///    kilitli semt tonu gibi malzemeye renk / ışıma yazan kodlar değişmeden çalışır (GarajToon URP/Lit ile aynı özellik adlarını
+    ///    kullanır: _BaseColor, _BaseMap, _EmissionColor, _Cull, _Salinim).
+    ///  • Dönüşen shader'lar: KuryeTycoon/Pastel, KuryeTycoon/AnimeToon, URP Lit / Simple Lit (opak ve kırpmasız olanlar).
+    ///    Konturlar (PastelCizgi, CizgiSalinim, MurekkepCizgi) kaldırılır: menü sahnelerinde kontur yok.
+    ///    Ağaç yaprakları, çimen ve su (BoyaliYaprak, Cim, CimKart, Su) şimdilik DOKUNULMAZ: biçimleri shader'da (kırpma, rüzgâr,
+    ///    dalga) üretiliyor; B2'de doğa örneğinin modelleriyle yeniden yapılacaklar.
+    ///  • Kademe sınırları Blender'daki gibi her karenin ışık dağılımından bulunur (garaj toon_yuzde 20 / 42 / 66): birkaç saniyede bir
+    ///    küçük (320 × 180) bir ölçüm çizimi (bütün GarajToon'lar ışık ölçüsünü gri yazar), yüzdelikler, yumuşak geçişle global
+    ///    _GT_Esik. Gece / gündüz ve yakın / uzak kamera kendiliğinden ayarlanır.
+    ///  • Fırça filtresi (ana menüdeki FircaFiltre'nin tam ekran kopyası, Resources/Gorsel/FircaEkran.shader) şehir kamerasının
+    ///    görüntüsüne, ana menünün toon değerleriyle (şiddet ve açık / kapalı: FircaFiltre ayarı) uygulanır. Maket bulanıklığı
+    ///    (tilt-shift) bu stilde kapalı (Diorama.TiltShift): menü sahnelerinde yok.
+    ///  • Yeni doğan nesneler (kuryeler, araçlar, dükkânlar) için tarama 1,5 sn'de bir; işlenmiş malzemeler atlanır.
+    ///  • Açık / kapalı: PlayerPrefs "KuryeTycoon.GarajStil" (ayar, kayıt değil; varsayılan açık). Kapanınca bir sonraki açılışta eski
+    ///    görünüm (dönüşen malzemeler oturum boyunca GarajToon kalır).
+    /// Unity'de derlenmeden yazıldı (u330).
+    /// </summary>
+    public class GarajStil : MonoBehaviour
+    {
+        public const string Anahtar = "KuryeTycoon.GarajStil";
+        public static bool Etkin
+        {
+            get => PlayerPrefs.GetInt(Anahtar, 1) == 1;
+            set { PlayerPrefs.SetInt(Anahtar, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        static readonly HashSet<string> Donusen = new HashSet<string>
+        {
+            "KuryeTycoon/Pastel", "KuryeTycoon/AnimeToon", "Universal Render Pipeline/Lit", "Universal Render Pipeline/Simple Lit"
+        };
+        static readonly HashSet<string> Kontur = new HashSet<string>
+        {
+            "KuryeTycoon/PastelCizgi", "KuryeTycoon/CizgiSalinim", "KuryeTycoon/MurekkepCizgi"
+        };
+
+        static readonly int GtEsik = Shader.PropertyToID("_GT_Esik");
+        static readonly int GtIsikGoster = Shader.PropertyToID("_GT_IsikGoster");
+
+        static GarajStil ben;
+        Shader garaj;
+        readonly HashSet<Material> islenmis = new HashSet<Material>();   // dönüşen ya da dokunulmayan malzemeler
+        float taramaSayac, olcumSayac;
+        Camera olcumKam;
+        RenderTexture olcumRt;
+        bool olcumBekliyor;
+        Vector3 esik = new Vector3(0.04f, 0.056f, 0.084f);
+        bool esikVar;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Kur()
+        {
+            if (!Etkin || ben != null) return;
+            var go = new GameObject("GarajStil");
+            DontDestroyOnLoad(go);
+            ben = go.AddComponent<GarajStil>();
+        }
+
+        // ---- fırça filtresi (tam ekran)
+        // UiAnaMenuFirca.cs > FircaFiltre: toon değerleri (şiddet 0 hafif, 1 orta, 2 güçlü)
+        static readonly float[] FircaGuc = { 0.5f, 0.8f, 1.1f };
+        static readonly float[] FircaGren = { 0.015f, 0.025f, 0.035f };
+        static readonly float[] FircaGece = { 0.08f, 0.12f, 0.16f };
+        Material fircaMat;
+        FircaGecisi firca;
+
+        sealed class FircaGecisi : ScriptableRenderPass
+        {
+            readonly Material mat;
+            public FircaGecisi(Material m)
+            {
+                mat = m;
+                renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
+                requiresIntermediateTexture = true;
+            }
+
+            public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
+            {
+                var res = frameData.Get<UniversalResourceData>();
+                if (res.isActiveTargetBackBuffer) return;
+                var kaynak = res.activeColorTexture;
+                var tanim = rg.GetTextureDesc(kaynak);
+                tanim.name = "GarajStil_Firca";
+                tanim.clearBuffer = false;
+                var hedef = rg.CreateTexture(tanim);
+                rg.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(kaynak, hedef, mat, 0), "GarajStil fırça");
+                res.cameraColor = hedef;
+            }
+        }
+
+        void KameraBasliyor(ScriptableRenderContext ctx, Camera cam)
+        {
+            if (firca == null || cam == null || cam.cameraType != CameraType.Game || cam == olcumKam) return;
+            if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
+            if (!FircaFiltre.Acik) return;
+            int s = FircaFiltre.Siddet;
+            fircaMat.SetFloat("_Guc", FircaGuc[s]);
+            fircaMat.SetFloat("_Gren", FircaGren[s]);
+            fircaMat.SetFloat("_GeceTon", FircaGece[s]);
+            fircaMat.SetFloat("_Tohum", FircaFiltre.SabitTohum);
+            var veri = cam.GetUniversalAdditionalCameraData();
+            veri?.scriptableRenderer?.EnqueuePass(firca);
+        }
+
+        void OnEnable() => RenderPipelineManager.beginCameraRendering += KameraBasliyor;
+        void OnDisable() => RenderPipelineManager.beginCameraRendering -= KameraBasliyor;
+
+        void Awake()
+        {
+            garaj = Shader.Find("KuryeTycoon/GarajToon");
+            if (garaj == null) { Debug.LogWarning("GarajStil: KuryeTycoon/GarajToon bulunamadı; stil kapalı."); enabled = false; return; }
+            var fsh = Shader.Find("KuryeTycoon/FircaEkran");
+            if (fsh != null && fsh.isSupported)
+            {
+                fircaMat = new Material(fsh) { hideFlags = HideFlags.HideAndDontSave };
+                firca = new FircaGecisi(fircaMat);
+            }
+            else Debug.LogWarning("GarajStil: KuryeTycoon/FircaEkran bulunamadı; fırça filtresi yok.");
+            Shader.SetGlobalVector(GtEsik, new Vector4(esik.x, esik.y, esik.z, 1f));
+            Shader.SetGlobalFloat(GtIsikGoster, 0f);
+        }
+
+        void OnDestroy()
+        {
+            Shader.SetGlobalVector(GtEsik, Vector4.zero);
+            Shader.SetGlobalFloat(GtIsikGoster, 0f);
+            if (olcumRt != null) olcumRt.Release();
+            if (olcumKam != null) Destroy(olcumKam.gameObject);
+        }
+
+        void Update()
+        {
+            taramaSayac -= Time.unscaledDeltaTime;
+            if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : 1.5f; Tara(); }
+            olcumSayac -= Time.unscaledDeltaTime;
+            if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = 3f; Olc(); }
+        }
+
+        // ---- u336 deneme (Erman): "tamamen boş": şehirdeki her şey (yollar, nehir, kır, kuryeler, araçlar) gizlenir; yalnız düz,
+        // nötr toprak bir zemin kalır. Oyunun mantığı çalışmaya devam eder (yalnız görüntü). PlayerPrefs "KuryeTycoon.TamBos".
+        public static bool TamBos => PlayerPrefs.GetInt("KuryeTycoon.TamBos", 0) == 1;
+        GameObject bosZemin;
+
+        void BosZeminKur()
+        {
+            if (bosZemin != null || CityMap.I == null) return;
+            bosZemin = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            bosZemin.name = "GarajStil_BosZemin";
+            Destroy(bosZemin.GetComponent<Collider>());
+            float w = CityMap.Width, h = CityMap.Height;
+            // harita XY düzleminde, yukarı −Z; quad'ın ön yüzü −Z'ye bakar (kamera yukarıda)
+            bosZemin.transform.position = new Vector3(w * 0.5f, h * 0.5f, 0.01f);
+            bosZemin.transform.localScale = new Vector3(w + 600f, h + 600f, 1f);
+            var m = new Material(garaj) { name = "GarajStil_BosZemin" };
+            m.SetColor("_BaseColor", City3D.YesilsizToprak);
+            bosZemin.GetComponent<Renderer>().sharedMaterial = m;
+        }
+
+        // ---- dönüştürme
+        void Tara()
+        {
+            var rs = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            if (TamBos && CityMap.I != null)
+            {
+                BosZeminKur();
+                foreach (var r in rs)
+                    if (r.enabled && r.gameObject != bosZemin) r.enabled = false;
+                return;
+            }
+            List<Material> yeni = null;
+            foreach (var r in rs)
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                var ms = r.sharedMaterials;
+                bool konturVar = false;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    var m = ms[i];
+                    if (m == null) continue;
+                    if (m.shader != null && Kontur.Contains(m.shader.name)) { konturVar = true; continue; }
+                    if (!islenmis.Add(m)) continue;
+                    Donustur(m);
+                }
+                if (!konturVar) continue;
+                // kontur yuvalarını çıkar; yalnız konturdan oluşan renderer kapanır
+                yeni ??= new List<Material>(ms.Length);
+                yeni.Clear();
+                foreach (var m in ms) if (m == null || m.shader == null || !Kontur.Contains(m.shader.name)) yeni.Add(m);
+                if (yeni.Count == 0) r.enabled = false;
+                else r.sharedMaterials = yeni.ToArray();
+            }
+        }
+
+        void Donustur(Material m)
+        {
+            if (m.shader == null || !Donusen.Contains(m.shader.name)) return;
+            if (m.shader.name.StartsWith("Universal Render Pipeline/"))
+            {
+                // saydam ya da kırpmalı (yaprak kartı, cam, tabela) URP malzemeleri: GarajToon'da kırpma / saydamlık yok
+                if (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) return;
+                if (m.HasProperty("_AlphaClip") && m.GetFloat("_AlphaClip") > 0.5f) return;
+            }
+            var renk = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : (m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white);
+            var doku = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : (m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null);
+            var isima = m.HasProperty("_EmissionColor") ? m.GetColor("_EmissionColor") : Color.black;
+            bool isimaAcik = m.IsKeywordEnabled("_EMISSION") || m.globalIlluminationFlags == MaterialGlobalIlluminationFlags.RealtimeEmissive
+                             || isima.maxColorComponent > 0.001f;
+            int kuyruk = m.renderQueue;
+            m.shader = garaj;
+            m.SetColor("_BaseColor", renk);
+            if (doku != null) m.SetTexture("_BaseMap", doku);
+            m.SetColor("_EmissionColor", isimaAcik ? isima : Color.black);
+            m.renderQueue = kuyruk <= 2500 ? -1 : kuyruk;
+            DogaMalzemesi(m);
+        }
+
+        // u333: gerçekçi ağaç kitinin (Agac_gercek_*, Blender kurulum_form.py > agac_kiti) malzemeleri Dg_*: yaprak ve iğne kartları
+        // iki yüzlü, renkler Blender'daki yapısal desenle (_dg_desenle ile aynı üç ton; ölçek şehirde 1 birim = 10 m)
+        static readonly Dictionary<string, string[]> DogaDesen = new Dictionary<string, string[]>
+        {
+            { "Dg_yaprak", new[] { "#5B7444", "#68824C", "#4C6339" } }, { "Dg_mese", new[] { "#55703F", "#617C46", "#475F35" } },
+            { "Dg_yaprak2", new[] { "#6F8A4E", "#7B9656", "#627C45" } }, { "Dg_yaprak_koyu", new[] { "#465D37", "#506840", "#3D5230" } },
+            { "Dg_yaprak_acik", new[] { "#849D5C", "#91A865", "#778F52" } }, { "Dg_kavak", new[] { "#7F9752", "#8BA25B", "#728949" } },
+            { "Dg_sogut", new[] { "#8A9E5E", "#96A967", "#7D9154" } }, { "Dg_sogut_koyu", new[] { "#6C8249", "#778C51", "#617541" } },
+            { "Dg_kozalak", new[] { "#3E5A47", "#47634F", "#35503E" } }, { "Dg_kozalak_acik", new[] { "#4D6A52", "#57745B", "#445F49" } },
+            { "Dg_govde", new[] { "#5C4C3E", "#4F4135", "#6A5949" } }, { "Dg_hus", new[] { "#E0DCD2", "#D2CEC4", "#3E3A36" } },
+        };
+
+        static void DogaMalzemesi(Material m)
+        {
+            string ad = m.name;
+            int bosluk = ad.IndexOf(' ');
+            if (bosluk > 0) ad = ad.Substring(0, bosluk);                       // "(Instance)" eki
+            if (!ad.StartsWith("Dg_")) return;
+            if (ad != "Dg_govde" && ad != "Dg_hus") m.SetFloat("_Cull", 0f);
+            if (!DogaDesen.TryGetValue(ad, out var r)) return;
+            Color Hex(string h) => ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta;
+            m.SetColor("_BaseColor", Hex(r[0]));
+            m.SetFloat("_Desen", 1f);
+            m.SetColor("_DesenB", Hex(r[1]));
+            m.SetColor("_DesenC", Hex(r[2]));
+            m.SetFloat("_DesenOlcek", 13f);
+            m.SetFloat("_DesenEsik", 0.5f);
+            m.SetFloat("_DesenKes", 0.03f);
+        }
+
+        // ---- kademe sınırları: ölçüm çizimi ve yüzdelikler
+        void Olc()
+        {
+            var ana = Camera.main;
+            if (ana == null || !ana.isActiveAndEnabled) return;
+            if (olcumKam == null)
+            {
+                var go = new GameObject("GarajStil_Olcum") { hideFlags = HideFlags.HideAndDontSave };
+                olcumKam = go.AddComponent<Camera>();
+                olcumKam.enabled = false;
+                olcumRt = new RenderTexture(320, 180, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            }
+            olcumKam.CopyFrom(ana);
+            olcumKam.enabled = false;
+            olcumKam.targetTexture = olcumRt;
+            olcumKam.clearFlags = CameraClearFlags.SolidColor;
+            olcumKam.backgroundColor = Color.black;
+            olcumKam.allowMSAA = false;
+            Shader.SetGlobalFloat(GtIsikGoster, 1f);
+            try { olcumKam.Render(); }
+            catch (System.Exception e) { Debug.LogWarning("GarajStil ölçüm: " + e.Message); }
+            Shader.SetGlobalFloat(GtIsikGoster, 0f);
+            olcumBekliyor = true;
+            AsyncGPUReadback.Request(olcumRt, 0, TextureFormat.RGBA32, Okundu);
+        }
+
+        void Okundu(AsyncGPUReadbackRequest istek)
+        {
+            olcumBekliyor = false;
+            if (this == null || istek.hasError) return;
+            var veri = istek.GetData<Color32>();
+            var ls = new List<float>(veri.Length);
+            for (int i = 0; i < veri.Length; i++)
+            {
+                var c = veri[i];
+                if (c.r == 0) continue;                                    // arka plan
+                if (Mathf.Abs(c.r - c.g) > 2 || Mathf.Abs(c.g - c.b) > 2) continue;   // GarajToon dışı (renkli) pikseller
+                ls.Add(c.r / 255f);
+            }
+            if (ls.Count < 500) return;                                    // şehir görünmüyor (menü vb.): eşikler aynı kalır
+            ls.Sort();
+            float Y(float y) => ls[Mathf.Clamp((int)(ls.Count * y / 100f), 0, ls.Count - 1)];
+            var yeni = new Vector3(Y(20f), Y(42f), Y(66f));
+            // sınırlar birbirine çakışmasın (tek düz ışıkta bile dört kademe ayrı kalsın)
+            yeni.y = Mathf.Max(yeni.y, yeni.x + 0.004f);
+            yeni.z = Mathf.Max(yeni.z, yeni.y + 0.004f);
+            esik = esikVar ? Vector3.Lerp(esik, yeni, 0.5f) : yeni;
+            esikVar = true;
+            Shader.SetGlobalVector(GtEsik, new Vector4(esik.x, esik.y, esik.z, 1f));
+        }
+    }
+}

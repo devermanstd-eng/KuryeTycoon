@@ -23,7 +23,7 @@ namespace KuryeTycoon
     {
         public static bool Acik = true;
         /// <summary>Bina üretim kodunun sürümü: AtolyeKurucu'nun ürettiği mesh değişince artır (önbellek geçersiz olur).</summary>
-        public const int UreticiSurum = 1;
+        public const int UreticiSurum = 2;   // u358: zemin kat yüksekliği (C1a), oluk, plan.zeminKat önbellekte
         const int Surum = 2;          // dosya biçimi (u146: 2 = köşe ve indeks baytları karıştırılmış, indeksler fark olarak)
         const uint Imza = 0x4B54414F; // "OATK"
 
@@ -274,6 +274,7 @@ namespace KuryeTycoon
             n = r.ReadInt32();
             for (int i = 0; i < n; i++) p.ekKapilar.Add(V2(r));
             p.esikZ = r.ReadSingle();
+            p.zeminKat = r.ReadSingle();       // u358 (C1a)
             return p;
         }
 
@@ -368,6 +369,7 @@ namespace KuryeTycoon
             w.Write(p.kasaVar); V2(w, p.kasa); V2(w, p.kapi);
             w.Write(p.ekKapilar.Count); foreach (var k in p.ekKapilar) V2(w, k);
             w.Write(p.esikZ);
+            w.Write(p.zeminKat);               // u358 (C1a)
         }
 
         static void V2(BinaryWriter w, Vector2Int v) { w.Write(v.x); w.Write(v.y); }

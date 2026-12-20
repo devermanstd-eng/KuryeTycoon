@@ -42,11 +42,12 @@ namespace KuryeTycoon
         static Color AgYesil => U.Acik ? (Color)new Color32(26, 140, 62, 255) : new Color32(155, 227, 107, 255);
         static Color AgBeyaz => U.Acik ? (Color)new Color32(30, 28, 48, 255) : new Color32(242, 245, 247, 255);
         static Color AgKirmizi => U.Acik ? (Color)new Color32(208, 48, 40, 255) : new Color32(239, 90, 95, 255);
-        static Color AgGri => U.Acik ? (Color)new Color32(72, 78, 108, 255) : new Color32(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
-        static Color AgZemin => U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 57, 68, 255);
-        static Color AgGizliZemin => U.Acik ? (Color)new Color32(198, 204, 220, 255) : new Color32(42, 47, 55, 255);
-        static Color AgSolukCizgi => U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
-        static Color AgPerde => U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
+        static Color AgGri => U.Toon ? (Color)new Color32(104, 102, 178, 255) : U.Acik ? (Color)new Color32(72, 78, 108, 255) : new Color32(61, 69, 80, 255);   // u89: ağacın kendi soğuk gri tonları geri geldi (u88'de kahveye dönmüştü)
+        // Toon turu (deneme): toon açıkken (U.Toon; U.Acik kapalıdır) ağaç düz lacivert: koyu zemin, lacivert düğüm, lavanta çerçeve ve çizgi
+        static Color AgZemin => U.Toon ? (Color)new Color32(42, 40, 92, 255) : U.Acik ? (Color)new Color32(255, 255, 255, 255) : new Color32(50, 57, 68, 255);
+        static Color AgGizliZemin => U.Toon ? (Color)new Color32(26, 24, 58, 255) : U.Acik ? (Color)new Color32(198, 204, 220, 255) : new Color32(42, 47, 55, 255);
+        static Color AgSolukCizgi => U.Toon ? (Color)new Color32(104, 102, 178, 255) : U.Acik ? (Color)new Color32(52, 60, 96, 255) : new Color32(75, 102, 112, 255);
+        static Color AgPerde => U.Toon ? (Color)new Color32(16, 14, 40, 255) : U.Acik ? (Color)new Color32(142, 158, 196, 255) : new Color32(24, 28, 35, 255);
 
         /// <summary>Ağaç ekranda (OnGUI haritayı ve IMGUI çizimlerini atlar).</summary>
         bool AgacGorunur => agacAcik && agacPerde != null && U.Gorunur(agacPerde);
@@ -117,10 +118,14 @@ namespace KuryeTycoon
 
         static Vector2 AgacYer(Vector2 konum) => new Vector2(konum.x + AgacOrtaX, konum.y + AgacOrtaY);
 
+        /// <summary>u192: açık temada (HUD v2) çerçeve kalınlıkları; klasik koyu görünüm çağrıdaki değerleri kullanır.</summary>
+        const float AgAcikInceCerceve = 1.5f;   // ince kutu çerçevesi (eski 2,5)
+        const float AgAcikDugumCerceve = 2.5f;  // düğüm kenarı (eski 4; klasikte 3)
+
         static void Cerceve(VisualElement e, float w, Color c, float r)
         {
-            // Açık temada ince kutu çerçeveleri krem kartta kayboluyordu: kalın ve koyu
-            if (U.Acik && w > 0f && w < 2f) { w = 2.5f; c = new Color32(72, 78, 108, 255); }
+            // Açık temada ince kutu çerçeveleri krem kartta kayboluyordu: koyu (u192: 2,5 → 1,5 px, renk koyu kaldı)
+            if (U.Acik && w > 0f && w < 2f) { w = AgAcikInceCerceve; c = new Color32(72, 78, 108, 255); }
             e.style.borderTopWidth = w; e.style.borderBottomWidth = w; e.style.borderLeftWidth = w; e.style.borderRightWidth = w;
             e.style.borderTopColor = c; e.style.borderBottomColor = c; e.style.borderLeftColor = c; e.style.borderRightColor = c;
             e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r; e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
@@ -416,7 +421,7 @@ namespace KuryeTycoon
             g.kok.style.alignItems = Align.Center;
             g.kok.style.justifyContent = Justify.Center;
             g.kok.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
-            Cerceve(g.kok, U.Acik ? 4f : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
+            Cerceve(g.kok, U.Acik ? AgAcikDugumCerceve : 3f, AgGri, d.buyuk || d.ArGeDugumu ? 14f : 23f);
             g.kok.style.backgroundColor = AgZemin;
             g.kok.pickingMode = PickingMode.Position;
             g.ikon = AgacSimgesi(g.kok, d.simge, g.boy * (U.Acik ? 0.68f : 0.55f), g.boy * 0.86f);

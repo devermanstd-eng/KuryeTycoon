@@ -61,11 +61,11 @@ namespace KuryeTycoon
                         kat = t.kategori;
                         int n = 0, a = 0;
                         foreach (var x in liste) if (x.kategori == kat) { n++; if (Basarimlar.AcikMi(x.id)) a++; }
-                        y.Bolum($"{kat} · {a}/{n}");
+                        y.Bolum($"{Dil.L(kat)} · {a}/{n}");   // u174: kategori adı da çevrilir
                     }
                     if (Basarimlar.AcikMi(t.id))
                     {
-                        string tarih = Basarimlar.Tarih(t.id);
+                        string tarih = TarihCevir(Basarimlar.Tarih(t.id));
                         y.Cubuk("✓ " + t.ad, 1f, Altin, tarih.Length > 0 ? tarih : Dil.L("açıldı"));
                     }
                     else
@@ -89,6 +89,18 @@ namespace KuryeTycoon
                 try { return t.ilerlemeMetni != null ? t.ilerlemeMetni() : ""; }
                 catch { return ""; }
             }
+        }
+
+        /// <summary>u174: açılış tarihi açıldığı dilde saklanır ("1 Mart, Yıl 1 (Şirket)"): tarih kısmı etkin dile çevrilir.</summary>
+        static string TarihCevir(string t)
+        {
+            if (string.IsNullOrEmpty(t) || Dil.Turkce) return t;
+            int p = t.IndexOf(" (", System.StringComparison.Ordinal);
+            string tarih = p >= 0 ? t.Substring(0, p) : t, ek = p >= 0 ? t.Substring(p) : "";
+            tarih = DilCeviri.Tarih(tarih);
+            var m = System.Text.RegularExpressions.Regex.Match(tarih, @"^(\d+) (\S+), \S+ (\d+)$");
+            if (m.Success) tarih = Dil.F("{0} {1}, Yıl {2}", m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+            return tarih + ek;
         }
     }
 }

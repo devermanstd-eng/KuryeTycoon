@@ -128,14 +128,24 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Denetim cezası: tam zamanlı çalıştığı hâlde serbest tutulan her kurye için geriye dönük prim ve ceza (kişi başı 450 €),
-        /// en az 5 000 € ya da 1,5 günlük ortalama gelir. (24.11 testi: eski ceza ~7 290 € ve %12 ihtimalle serbest model ayda
+        /// en az 5 000 € ya da 1,5 günlük ortalama gelir, en fazla 3 günlük gelir (u220, <see cref="DenetimTavani"/>).
+        /// (24.11 testi: eski ceza ~7 290 € ve %12 ihtimalle serbest model ayda
         /// ~7 900 €'ya geliyordu, karma ~19 600 €; seçim anlamsızdı.)
         /// </summary>
         public static long DenetimCezasi(int serbestTamZamanli = -1)
         {
             if (serbestTamZamanli < 0) serbestTamZamanli = TamZamanliSayisi();
-            return Round1000(Mathf.Max(Mathf.Max(2000000f, AvgDailyIncome() * 1.5f), serbestTamZamanli * (float)KuryeBasiCeza));
+            float ceza = Mathf.Max(Mathf.Max(2000000f, AvgDailyIncome() * 1.5f), serbestTamZamanli * (float)KuryeBasiCeza);
+            return Round1000(Mathf.Min(ceza, DenetimTavani()));
         }
+
+        /// <summary>
+        /// u220: denetim cezasının tavanı: 3 günlük ortalama gelir (en az 5 000 €). Kişi başı 450 € büyük filoda sınırsız büyüyordu:
+        /// 10.12 testinde (u207, 5 şehir × 120 gün) ceza 5 koşunun 3'ünde geldi; 60 kuryede ~27 000 € (günlük gelir ~6 000 €,
+        /// serbest kasa −15 000 €'ya düştü, 80 paketi ~20 gün gecikti, 30 günlük ölü dönem), 131 kuryede ~57 000 € (kasa eksiye
+        /// düştü). Ceza yine acıtır (3 günlük gelir ≈ 10–15 günlük kâr) ama tek başına koşuyu bitirmez.
+        /// </summary>
+        public static long DenetimTavani() => System.Math.Max(2000000L, AvgDailyIncome() * 3L);
 
         /// <summary>
         /// Çalışan statüsünün işveren maliyeti: kuryelere ödenen hakedişin %28'i (Avrupa'da işveren sosyal katkısı %13
@@ -366,7 +376,7 @@ namespace KuryeTycoon
                 if (uyum > 0) EconomyManager.I.Spend(uyum, Dil.L("Platform yasası: serbest kuryeler için hukuki uyum (karma model)"), ExpenseCategory.Vergi);
                 if (n > 0 && aciktaKalan > 0 && Random.value < 0.12f * aciktaKalan / n * 3f)
                 {
-                    long fine = Round1000(Mathf.Max(500000f, aciktaKalan * (float)KuryeBasiCeza));
+                    long fine = Round1000(Mathf.Min(Mathf.Max(500000f, aciktaKalan * (float)KuryeBasiCeza), DenetimTavani()));
                     EconomyManager.I.Spend(fine, Dil.L("Çalışma denetimi cezası (tam zamanlı serbest kurye)"), ExpenseCategory.Vergi);
                     EventManager.I.Push(new GameEvent(Dil.L("Çalışma denetimi: ceza"),
                         Dil.F("Müfettişler {0} kuryenin bu ay tam zamanlı çalıştığı hâlde serbest kaldığını tespit etti. Ceza: {1}. ", aciktaKalan, Ft(fine)) +

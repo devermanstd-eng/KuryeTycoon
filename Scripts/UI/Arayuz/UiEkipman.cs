@@ -92,7 +92,7 @@ namespace KuryeTycoon
                 {
                     var cezalar = sc.ActivePenalties();
                     if (cezalar.Count == 0) y.Yazi(Dil.F("{0}: eksik yok.", sc.ShortName));
-                    foreach (var p in cezalar) y.Uyari("• " + p);
+                    foreach (var p in cezalar) y.Uyari(p);   // u174: oyunsu görünümde her uyarı kendi kutusunda (madde işareti yok)
                 }
 
                 // Ekipmanlar

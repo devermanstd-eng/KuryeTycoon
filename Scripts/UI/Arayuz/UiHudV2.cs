@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
-    /// HUD v2 "Neşeli tycoon" (u102, ilk görsel geçiş): açık krem paneller, şirket renginde kalın kenar, beyaz dış çizgi,
-    /// sert "oyuncak" gölge, büyük yuvarlak beyaz düğmeler ve Blender'da çizilmiş 3B simgeler (Resources/UI/Ikonlar/Hud3D).
+    /// HUD v2 "Neşeli tycoon" (u102, ilk görsel geçiş): açık krem paneller, şirket renginde kenar, ince koyu dış çizgi,
+    /// yumuşak gölge (u192: hepsi inceldi, ölçüler HudV2.uss başındaki --v2-* değişkenlerinde), büyük yuvarlak beyaz düğmeler ve Blender'da çizilmiş 3B simgeler (Resources/UI/Ikonlar/Hud3D).
     ///  • Sağ altta durum paneli: kasa, günlük kâr, itibar yıldızları, çevrimiçi kurye, pazar payı; altında saat / hava / hız.
     ///    Değerler ve açıklamalar üst çubuğun göstergelerinden okunur (UiUstCubuk.cs hesaplamaya devam eder); hız düğmeleri
     ///    aynı elemanlardır, panelin alt şeridine taşınır.
@@ -63,11 +63,17 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ renkler (HudV2.uss ile aynı)
 
-        static readonly Color V2Murekkep = new Color32(42, 36, 69, 255);
-        static readonly Color V2Soluk = new Color32(92, 86, 119, 255);
-        static readonly Color V2Yesil = new Color32(19, 107, 49, 255);
+        // Toon turu (deneme): yazı renkleri toon açıkken lacivert panel üstünde okunur açık tonlara döner (U paleti; UiOyunToon.cs).
+        // Toon kapalıyken aşağıdaki "Asil" sabitleri aynen döner.
+        static readonly Color V2MurekkepAsil = new Color32(42, 36, 69, 255);
+        static readonly Color V2SolukAsil = new Color32(92, 86, 119, 255);
+        static readonly Color V2YesilAsil = new Color32(19, 107, 49, 255);
+        static readonly Color V2KirmiziYaziAsil = new Color32(181, 36, 28, 255);
+        static Color V2Murekkep => U.Toon ? U.YaziRengi : V2MurekkepAsil;
+        static Color V2Soluk => U.Toon ? U.Soluk : V2SolukAsil;
+        static Color V2Yesil => U.Toon ? U.Iyi : V2YesilAsil;
         static readonly Color V2Kirmizi = new Color32(242, 73, 63, 255);
-        static readonly Color V2KirmiziYazi = new Color32(181, 36, 28, 255);
+        static Color V2KirmiziYazi => U.Toon ? U.Kotu : V2KirmiziYaziAsil;
         static readonly Color V2CubukYesil = new Color32(60, 203, 90, 255);
 
         /// <summary>HUD kutularındaki yazı rengi: v2'de koyu mürekkep (açık panel), klasikte açık krem.</summary>
@@ -80,7 +86,8 @@ namespace KuryeTycoon
         /// <summary>Açık panel üstünde okunur koyu ton (bildirim başlığı).</summary>
         static Color V2Koyu(Color c)
         {
-            var r = Color.Lerp(c, V2Murekkep, 0.55f);
+            if (U.Toon) { var t = U.Okunur(Color.Lerp(c, Color.white, 0.25f)); t.a = 1f; return t; }   // toon: lacivert panelde açık ton
+            var r = Color.Lerp(c, V2MurekkepAsil, 0.55f);
             r.a = 1f;
             return r;
         }
@@ -151,13 +158,29 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ zemin katmanları
 
+        // u192 (ince kenar): katman kalınlıkları. HudV2.uss başındaki --v2-cizgi / --v2-kenar / --v2-golge ile AYNI olmalı
+        // (USS katmanların yerini, kod köşe yarıçaplarını ve harita araçlarının ortalamasını bunlardan hesaplar).
+        /// <summary>Dış çizgi (eski 3 px).</summary>
+        const float V2CizgiPx = 1f;
+        /// <summary>Renkli kenar (eski 4 px).</summary>
+        const float V2KenarPx = 2f;
+        /// <summary>Gölgenin panelin altından taşması (eski 6 px; görünen gölge eski 9 px).</summary>
+        const float V2GolgePx = 3f;
+        /// <summary>Köşe yarıçapları (dış çizginin köşesi; içteki katmanlar kalınlık kadar küçük). Büyük paneller: pencere,
+        /// menü tepsisi, durum paneli, rehber kartı (eski 24–38).</summary>
+        internal const float V2YayPanel = 16f;
+        /// <summary>Kartlar: haftalık hedefler, Dikkat kartı, olay kartları, bildirimler (eski 20–24).</summary>
+        internal const float V2YayKart = 12f;
+        /// <summary>Şirket plaketi: hap biçiminde kalır (yükseklik 50 → yarısı; eski 30).</summary>
+        const float V2YayPlaket = 24f;
+
         struct V2Katman
         {
             public VisualElement golge, beyaz, kenar, yuz;
         }
 
         /// <summary>
-        /// Var olan bir kutuya v2 zeminini ekler: en alta dört katman (sert gölge, beyaz dış çizgi, renkli kenar, krem yüz).
+        /// Var olan bir kutuya v2 zeminini ekler: en alta dört katman (yumuşak gölge, ince dış çizgi, renkli kenar, krem yüz).
         /// Katmanlar klasik görünümde gizlidir; v2'de kutunun kendi zemini ve çerçevesi HudV2.uss'te sıfırlanır.
         /// Kenarın rengi: <see cref="V2SirketKenari"/> ile şirket rengi, ya da çağıran satır içi verir (olay kartları).
         /// </summary>
@@ -166,8 +189,8 @@ namespace KuryeTycoon
             var k = new V2Katman();
             k.golge = V2Kat(e, 0, "v2z-golge", r);
             k.beyaz = V2Kat(e, 1, "v2z-beyaz", r);
-            k.kenar = V2Kat(e, 2, "v2z-kenar", r - 3f);
-            k.yuz = V2Kat(e, 3, "v2z-yuz", r - 7f);
+            k.kenar = V2Kat(e, 2, "v2z-kenar", r - V2CizgiPx);
+            k.yuz = V2Kat(e, 3, "v2z-yuz", r - V2CizgiPx - V2KenarPx);
             return k;
         }
 
@@ -227,7 +250,7 @@ namespace KuryeTycoon
         void UiHudV2Kur()
         {
             // Şirket plaketi: üst çubuğun logo + ad kapsülü, şirket rengi zeminle
-            V2SirketKenari(V2Zemin(ustMarka, 30f).kenar);
+            V2SirketKenari(V2Zemin(ustMarka, V2YayPlaket).kenar);
             // u113: plaketteki pati kalktı; beyaz diskte şirketin baş harfi (şirket renginde, UiUstCubuk)
 
             // Dikkat kartının başlığında 3B zil
@@ -237,14 +260,14 @@ namespace KuryeTycoon
             olayBaslikSimge.AddToClassList("v2-gizli");
 
             // Pencere kabuğu: krem zemin, şirket rengi kenar (başlık şeridi ve 3B simge UiPencere.cs'te)
-            V2SirketKenari(V2Zemin(pencereKok, 24f).kenar);
+            V2SirketKenari(V2Zemin(pencereKok, V2YayPanel).kenar);
 
             // Menü tepsisi
-            V2SirketKenari(V2Zemin(dockKok, 38f).kenar);
+            V2SirketKenari(V2Zemin(dockKok, V2YayPanel).kenar);
 
             // ---- durum paneli
             v2Durum = U.El(katHud, "v2-durum");
-            V2SirketKenari(V2Zemin(v2Durum, 30f).kenar);
+            V2SirketKenari(V2Zemin(v2Durum, V2YayPanel).kenar);
 
             var ust = U.Gecirgen(v2Durum, "v2d-ust");
             var kasa = U.El(ust, "v2d-kasa");
@@ -328,12 +351,13 @@ namespace KuryeTycoon
         }
 
         /// <summary>Görünüm değişince (ve kurulumda): kök sınıfı, taşınan elemanlar ve koddan verilen yerler.</summary>
-        void HudV2Uygula()
+        /// <param name="zorla">Görünüm değişmese de satır içi renkli parçaları baştan kur (toon stili açıldı / kapandı: UiOyunToon.cs).</param>
+        void HudV2Uygula(bool zorla = false)
         {
             bool v2 = HudV2;
-            bool degisti = uiHazir && hudV2Uygulanan != v2;
+            bool degisti = uiHazir && (zorla || hudV2Uygulanan != v2);
             hudV2Uygulanan = v2;
-            U.Acik = v2;
+            U.Acik = v2 && !U.Toon;   // toon: lacivert (koyu) zemin, palet U.Toon'dan
             // .hud-v2 sınıfı kök yerine katmanlara verilir: telefon katmanı (katTel) dışarıda kalır, telefon hep klasik koyu
             uiKok.EnableInClassList("hud-v2", false);
             katHud.EnableInClassList("hud-v2", v2);
@@ -397,13 +421,13 @@ namespace KuryeTycoon
             float sw = UiEkranGenisligi, sh = UiEkranYuksekligi;
 
             // ---- yerler (her karede: kurye telefonu kayarak açılır)
-            float dockH = V2Olcu(dockKok.layout.height, 146f), dockW = V2Olcu(dockKok.layout.width, 560f);
+            float dockH = V2Olcu(dockKok.layout.height, 126f), dockW = V2Olcu(dockKok.layout.width, 560f);
             // Pencereler menü tepsisinin üstünde biter (harita araçları u115'ten beri altta, ortada)
             v2PencereAlt = 12f + dockH + 8f;
             pencereKok.style.bottom = v2PencereAlt;
 
             // Sağda kurye telefonu / bina kartı açıksa panel soluna kayar (sığıyorsa)
-            float panelW = V2Olcu(v2Durum.layout.width, 596f), panelH = V2Olcu(v2Durum.layout.height, 200f);
+            float panelW = V2Olcu(v2Durum.layout.width, 596f), panelH = V2Olcu(v2Durum.layout.height, 190f);
             float sagKart = SagKartGenisligi;
             // u116: bina kartı ve telefon panelin üstünde biter (yükseklikleri v2SagKartAlt ile sınırlı); panel yerinde kalır.
             // Yalnız telefon panelin üstüne sığmıyorsa (çok alçak ekran) panel yumuşakça sola kayar.
@@ -416,6 +440,7 @@ namespace KuryeTycoon
 
             // Harita araçları (u115): ekranın altında, menü tepsisi ile durum paneli arasındaki boşluğun tam ortasında,
             // tepsiyle dikeyde ortalı. Boşluk darsa iki satıra sarar (asla tepsiye ya da panele binmez).
+            // Ortalama tepsinin görünen gövdesine göre: altından taşan gölge (V2GolgePx) sayılmaz.
             {
                 float bosSol = 14f + dockW + 12f, bosSag = sw - sag - panelW - 12f;
                 // u140: tam piksele yuvarlanır ve yarım pikselden küçük değişim uygulanmaz: yazıların ölçüsü konuma göre kesirli
@@ -425,11 +450,11 @@ namespace KuryeTycoon
                 float aw = Mathf.Ceil(Mathf.Min(V2Olcu(aracKok.layout.width, 520f), bosW));
                 float ah = Mathf.Ceil(V2Olcu(aracKok.layout.height, 46f));
                 float aracSol = Mathf.Round(bosSol + Mathf.Max(0f, (bosW - aw) / 2f));
-                float aracAlt = Mathf.Round(12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f));
+                float aracAlt = Mathf.Round(12f + V2GolgePx + Mathf.Max(0f, (dockH - V2GolgePx - ah) / 2f));
                 // NaN (henüz yerleşmemiş) de yazılır
                 if (!(Mathf.Abs(aracKok.resolvedStyle.left - aracSol) <= 1.5f)) aracKok.style.left = aracSol;
                 if (!(Mathf.Abs(aracKok.resolvedStyle.bottom - aracAlt) <= 1.5f)) aracKok.style.bottom = aracAlt;
-                v2AracUst = sh - (12f + Mathf.Max(0f, (dockH - 6f - ah) / 2f) + ah);
+                v2AracUst = sh - (12f + V2GolgePx + Mathf.Max(0f, (dockH - V2GolgePx - ah) / 2f) + ah);
             }
             // Harita katmanı menüsü satırın tamamının üstünde açılır (satır sarınca ilk satırın üstüne binmesin) ve
             // durum paneline taşmaz
@@ -471,10 +496,8 @@ namespace KuryeTycoon
             // ---- değerler: üst çubuğun göstergelerinden (UiUstYenile az önce yazdı)
             var eco = EconomyManager.I;
             if (eco == null) return;
-            U.Metin(v2Kasa, gKasa.deger.text);
-            V2YaziBoyu(v2Kasa, gKasa.deger.text, 44f, 9);      // uzun tutar (1.234.567 €) kâr ayracına taşmasın
+            // u175: kasa tutarı, boyu ve rengi her karede UiEfektler.ParaGuncelle'de (sayaç gibi akar, harcamada kırmızı yanar)
             U.Metin(v2KasaAlt, gKasa.alt.text);
-            U.Renk(v2Kasa, eco.money < 0 ? V2KirmiziYazi : V2Murekkep);
             U.Renk(v2KasaAlt, eco.FreeCash < 0 ? V2KirmiziYazi : V2Soluk);
             U.Metin(v2Kar, gKar.deger.text);
             V2YaziBoyu(v2Kar, gKar.deger.text, 26f, 9);
@@ -582,7 +605,8 @@ namespace KuryeTycoon
         float v2KenarZamani;
 
         /// <summary>
-        /// Katmanlı zemini olmayan yüzen kutular: kenarları şirket renginde, alt kenar koyusu (sert gölge yerine). Kutular
+        /// Katmanlı zemini olmayan yüzen kutular: kenarları şirket renginde, alt kenar koyusu (gölge yerine; kalınlıklar
+        /// HudV2.uss'te --v2-kenar / --v2-cerceve-alt). Kutular
         /// sonradan da kurulabildiği için saniyede bir aranır (sınıf adından); renk satır içi verilir.
         /// </summary>
         void V2KenarliKutular(Color prim)
@@ -593,7 +617,7 @@ namespace KuryeTycoon
                 v2Kenarlilar.Clear();
                 foreach (var s in V2KenarliSiniflar) uiKok.Query<VisualElement>(className: s).ToList(v2Kenarlilar);
             }
-            var alt = Color.Lerp(prim, V2Murekkep, 0.5f);
+            var alt = Color.Lerp(prim, V2MurekkepAsil, 0.5f);   // alt kenar: şirket renginin koyusu (toon'da da koyu)
             foreach (var e in v2Kenarlilar)
             {
                 if (e.style.borderTopColor == prim && e.style.borderBottomColor == alt) continue;

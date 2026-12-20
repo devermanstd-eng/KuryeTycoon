@@ -1,0 +1,236 @@
+/* Oyun içi toon arayüzü (toon turu, deneme): ana menünün toon haliyle (AnaMenuToon.uss) aynı dil.
+   Düz lacivert yüzeyler, lavanta kenar, koyu alt kenar (gölge yerine düz şerit), beyaz el yazısı (Comic Relief, kodda),
+   taksi sarısı vurgu; gradyan, yumuşak gölge, parıltı ve cam yok.
+   Yalnız AnaMenuGaraj.ToonEtkin açıkken yüklenir (UiOyunToon.cs: "toon" sınıfı hud / pencere / telefon / üst / ipucu / efekt
+   katmanlarına, yükleme perdesinde köke); bütün kurallar ".toon" altında: sınıf yokken hiçbir şeyi değiştirmez. Kurye.uss ve
+   HudV2.uss'e dokunulmaz.
+   İki dosya: OyunToonTaban.uss (ÜRETİLİR, Tools/oyun_toon_uss.py: ana dosyalardaki bütün renk kurallarının toon karşılığı, bir
+   sınıf daha güçlü seçiciyle) önce, bu dosya sonra yüklenir. Burada: (1) değişkenler, (2) tabanın otomatik çeviremediği
+   istisnalar ve tasarım kararları. Buradaki seçiciler tabandakilerle en az aynı güçte yazılmalı (".toon.hud-v2 .x"); sonra
+   geldiği için eşitlikte bu dosya kazanır.
+   Palet: derin rgb(16,14,40) · panel rgb(30,28,66) · kart rgb(42,40,92) · kabarık rgb(56,53,118) · üstünde rgb(72,68,146)
+          lavanta rgb(150,150,222) · soluk lavanta rgb(104,102,178) · yazı rgb(244,244,255) · soluk yazı rgb(190,190,236)
+          sarı rgb(244,190,72) / üstünde rgb(252,206,96) / alt kenar rgb(150,92,28) · sarı üstü yazı rgb(36,26,58)
+          iyi rgb(112,226,128) · kötü rgb(255,120,104) · uyarı rgb(255,180,88)   (koddaki aynası: U.cs T* sabitleri) */
+
+/* ---------------------------------------------------------------- 1) değişkenler
+   Kurye.uss renklerini :root değişkenlerinden okur; HudV2.uss aynılarını .hud-v2 altında açık temaya çevirir. Toon ikisini de
+   ezer (".toon" katmanlarda .hud-v2 ile aynı elemanda; ".toon.hud-v2" daha güçlü). Klasik HUD'da da (hud-v2 yok) geçerli. */
+.toon,
+.toon.hud-v2 {
+    --zemin: rgb(30, 28, 66);
+    --zemin-koyu: rgb(16, 14, 40);
+    --zemin-ust: rgba(0, 0, 0, 0);
+    --yuzen: rgb(30, 28, 66);
+    --kart: rgb(42, 40, 92);
+    --kart-ust: rgb(56, 53, 118);
+    --kagit-acik: rgb(36, 34, 80);
+    --dugme: rgb(56, 53, 118);
+    --dugme-ust: rgb(72, 68, 146);
+    --cerceve: rgb(150, 150, 222);
+    --cizgi: rgba(150, 150, 222, 0.3);
+    --kenar: rgb(104, 102, 178);
+    --kenar-ust: rgb(150, 150, 222);
+    --taban: rgb(16, 14, 40);
+    --cukur: rgb(16, 14, 40);
+    --yazi: rgb(244, 244, 255);
+    --soluk: rgb(190, 190, 236);
+    --etiket: rgb(206, 198, 255);
+    --iyi: rgb(112, 226, 128);
+    --kotu: rgb(255, 120, 104);
+    --uyari: rgb(255, 180, 88);
+    --sari: rgb(252, 206, 96);
+    --ton-03: rgba(200, 200, 255, 0.03);
+    --ton-04: rgba(200, 200, 255, 0.04);
+    --ton-045: rgba(200, 200, 255, 0.045);
+    --ton-05: rgba(200, 200, 255, 0.05);
+    --ton-06: rgba(200, 200, 255, 0.06);
+    --ton-07: rgba(200, 200, 255, 0.07);
+    --ton-08: rgba(200, 200, 255, 0.08);
+    --ton-1: rgba(200, 200, 255, 0.1);
+    --ton-12: rgba(200, 200, 255, 0.12);
+    --ton-13: rgba(200, 200, 255, 0.13);
+    --ton-14: rgba(200, 200, 255, 0.14);
+    --ton-18: rgba(200, 200, 255, 0.18);
+    --ton-2: rgba(200, 200, 255, 0.2);
+    --ton-22: rgba(200, 200, 255, 0.22);
+    --ton-25: rgba(200, 200, 255, 0.25);
+    --ton-3: rgba(200, 200, 255, 0.3);
+    --ton-32: rgba(200, 200, 255, 0.32);
+    --ton-35: rgba(200, 200, 255, 0.35);
+    --ton-45: rgba(200, 200, 255, 0.45);
+    --ton-5: rgba(200, 200, 255, 0.5);
+    /* HUD v2 panel katmanları: yumuşak yarı saydam gölge ve çizgi yerine düz, opak koyu şerit (sert kenar) */
+    --v2-golge-renk: rgb(12, 10, 32);
+    --v2-cizgi-renk: rgb(12, 10, 32);
+    --v2-disk-golge-renk: rgb(12, 10, 32);
+    color: rgb(244, 244, 255);
+}
+
+/* ---------------------------------------------------------------- 2) HUD v2 panel zemini (V2Zemin: gölge / çizgi / kenar / yüz)
+   Yüzün üstündeki açık ve altındaki koyu ince çizgi (kabartma hissi) yüzle aynı renk: düz yüzey. Kenar şirket renginde
+   kalır (koddan satır içi). */
+.toon .v2z-yuz,
+.toon.hud-v2 .v2z-yuz {
+    background-color: rgb(30, 28, 66);
+    border-top-color: rgb(30, 28, 66);
+    border-bottom-color: rgb(30, 28, 66);
+}
+.toon.hud-v2 .durum-kart:hover > .v2z-yuz { background-color: rgb(42, 40, 92); border-top-color: rgb(42, 40, 92); border-bottom-color: rgb(42, 40, 92); }
+
+/* ---------------------------------------------------------------- 3) düğmeler: düz kabarık lacivert, lavanta kenar, koyu alt kenar
+   Kartlar rgb(42,40,92): düğme bir kademe açık ki kartın üstünde ayrışsın. Üstüne gelince sarı kenar. Şirket rengindeki
+   birincil düğme (UiModal.VurguDugme, satır içi) zaten düz renk. */
+.toon.hud-v2 Button.dg {
+    background-color: rgb(56, 53, 118);
+    border-color: rgb(150, 150, 222);
+    border-bottom-color: rgb(16, 14, 40);
+    color: rgb(244, 244, 255);
+}
+.toon.hud-v2 Button.dg:hover { background-color: rgb(72, 68, 146); border-color: rgb(252, 206, 96); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg:disabled { background-color: rgb(30, 28, 66); }
+.toon Button.dg.tehlike,
+.toon.hud-v2 Button.dg.tehlike { background-color: rgb(120, 44, 62); color: rgb(255, 214, 206); border-color: rgb(255, 120, 104); border-bottom-color: rgb(16, 14, 40); }
+.toon Button.dg.tehlike:hover,
+.toon.hud-v2 Button.dg.tehlike:hover { background-color: rgb(150, 54, 70); }
+/* masa düğmeleri (fatura, vardiya raporu): içlerindeki yazılar açık renk; parlak sarı / mercan zemin yerine koyu tonlu, renkli kenar */
+.toon.hud-v2 Button.dg.masa-dg.uyari { background-color: rgb(116, 88, 40); border-color: rgb(252, 206, 96); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 Button.dg.masa-dg.tehlike { background-color: rgb(120, 44, 62); border-color: rgb(255, 120, 104); border-bottom-color: rgb(16, 14, 40); color: rgb(255, 214, 206); }
+/* rehber kartının birincil düğmesi: ana menünün "Devam et"i gibi düz taksi sarısı, kalın koyu alt kenar */
+.toon.hud-v2 .rehber-kart Button.dg,
+.toon.hud-v2 .rehber-kart Button.dg:hover { background-color: rgb(244, 190, 72); border-color: rgb(244, 190, 72); border-bottom-color: rgb(150, 92, 28); color: rgb(36, 26, 58); }
+.toon.hud-v2 .rehber-kart Button.dg:hover { background-color: rgb(252, 206, 96); border-color: rgb(252, 206, 96); }
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg,
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(56, 53, 118); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); color: rgb(244, 244, 255); }
+.toon.hud-v2 .rehber-kart Button.dg.kucuk-dg:hover { background-color: rgb(72, 68, 146); border-color: rgb(252, 206, 96); }
+/* pencere / bina kartı kapat düğmesi: düz mercan, koyu alt kenar */
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme,
+.toon.hud-v2 .bina-ust .simge-dugme { background-color: rgb(244, 96, 84); border-color: rgb(16, 14, 40); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .pencere-baslik-satir .simge-dugme:hover,
+.toon.hud-v2 .bina-ust .simge-dugme:hover { background-color: rgb(255, 128, 112); }
+
+/* ---------------------------------------------------------------- 4) sekmeler, seçenek şeritleri, onay kutusu, kaydırıcı */
+.toon.hud-v2 .sekme { background-color: rgb(56, 53, 118); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); color: rgb(244, 244, 255); }
+.toon.hud-v2 .sekme:hover { background-color: rgb(72, 68, 146); border-color: rgb(252, 206, 96); border-bottom-color: rgb(16, 14, 40); }
+/* seçenek şeridi (radyo): derin lacivert tepsi (taban soluk sarıdan kehribara çeviriyordu); seçili olan şirket renginde (koddan) */
+.toon.hud-v2 .secenekler { background-color: rgb(16, 14, 40); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .secenek { color: rgb(190, 190, 236); }
+.toon.hud-v2 .secenek:hover { background-color: rgb(56, 53, 118); color: rgb(244, 244, 255); }
+.toon.hud-v2 .secenek.secili { border-color: rgb(16, 14, 40); }
+.toon.hud-v2 .onay-kutu { background-color: rgb(16, 14, 40); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .onay:hover .onay-kutu { border-color: rgb(252, 206, 96); }
+.toon.hud-v2 .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { background-color: rgb(244, 190, 72); border-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(252, 206, 96); }
+/* dil kartı: seçili olan sarı ve basılı; adı sarının üstünde koyu */
+.toon.hud-v2 .dil-kart { background-color: rgb(56, 53, 118); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .dil-kart.dil-secili { background-color: rgb(244, 190, 72); border-color: rgb(150, 92, 28); }
+.toon.hud-v2 .dil-kart.dil-secili .dil-ad { color: rgb(36, 26, 58); }
+
+/* ---------------------------------------------------------------- 5) kartlar ve kutular: düz lacivert, lavanta kenar, koyu alt kenar */
+.toon.hud-v2 .kart,
+.toon.hud-v2 .satir-kart,
+.toon.hud-v2 .yz-kutu,
+.toon.hud-v2 .ozet-kutu,
+.toon.hud-v2 .masa-karo,
+.toon.hud-v2 .masa-kutu,
+.toon.hud-v2 .fis,
+.toon.hud-v2 .son-kart { background-color: rgb(42, 40, 92); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .satir-kart:hover,
+.toon.hud-v2 .yz-kutu:hover { background-color: rgb(56, 53, 118); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .satir-kart.acik { background-color: rgb(56, 53, 118); }
+.toon.hud-v2 .yz-kart .yz-kutu { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .bina-kart .yz-kutu { background-color: rgb(16, 14, 40); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .ayrinti { background-color: rgb(36, 34, 80); border-color: rgb(104, 102, 178); border-bottom-color: rgb(16, 14, 40); }
+/* bilgi kutusu: panel renginde, sarı kenar; uyarı satırı: koyu kehribar zemin, turuncu kenar (açık sarı kutuların toon karşılığı) */
+.toon.hud-v2 .bilgi-kutusu { background-color: rgb(30, 28, 66); border-color: rgb(252, 206, 96); }
+.toon.hud-v2 .yz-metin.uyari-renk { background-color: rgb(116, 88, 40); border-color: rgb(255, 180, 88); color: rgb(255, 236, 200); }
+.toon.hud-v2 .bolum-yazi { color: rgb(206, 198, 255); }
+.toon.hud-v2 .bolum-cizgi { background-color: rgb(150, 150, 222); }
+/* yüzen kutular (olay kartı, Esc menüsü, onay, bina kartı, lejant): kenar şirket renginde (koddan), yüz düz lacivert */
+.toon.hud-v2 .modal-kart,
+.toon.hud-v2 .bina-kart,
+.toon.hud-v2 .lejant { background-color: rgb(30, 28, 66); }
+.toon.hud-v2 .pencere-baslik-satir { border-bottom-color: rgb(12, 10, 32); }
+/* masa ekranlarının (fatura, vardiya raporu) tam ekran perdesi: düz derin lacivert */
+.toon .masa-perde.siyah,
+.toon.hud-v2 .masa-perde.siyah { --soluk: rgb(190, 190, 236); --etiket: rgb(206, 198, 255); background-color: rgb(16, 14, 40); }
+.toon .perde,
+.toon.hud-v2 .perde { background-color: rgba(12, 10, 34, 0.72); }
+
+/* ---------------------------------------------------------------- 6) durum paneli, hız düğmeleri, menü tepsisi, harita araçları */
+/* hız düğmeleri: seçili dilim düz sarı, yazısı koyu (taban beyaza çeviriyordu) */
+.toon.hud-v2 .hiz-oynat,
+.toon.hud-v2 .hiz-dilim { background-color: rgb(56, 53, 118); border-color: rgb(150, 150, 222); border-bottom-color: rgb(16, 14, 40); color: rgb(244, 244, 255); }
+.toon.hud-v2 .hiz-oynat:hover,
+.toon.hud-v2 .hiz-dilim:hover { background-color: rgb(72, 68, 146); border-color: rgb(252, 206, 96); border-bottom-color: rgb(16, 14, 40); }
+.toon.hud-v2 .hiz-dilim.acik,
+.toon.hud-v2 .hiz-dilim.acik:hover { background-color: rgb(244, 190, 72); border-color: rgb(150, 92, 28); border-bottom-color: rgb(150, 92, 28); color: rgb(36, 26, 58); }
+.toon.hud-v2 .hiz-oynat.durdu,
+.toon.hud-v2 .hiz-oynat.durdu:hover { background-color: rgb(244, 96, 84); border-color: rgb(140, 36, 40); border-bottom-color: rgb(140, 36, 40); }
+/* seri rozeti ve haftalık hedeflerin "kalan gün" hapı: düz sarı, koyu yazı */
+.toon .v2d-seri { background-color: rgb(244, 190, 72); border-color: rgb(16, 14, 40); color: rgb(36, 26, 58); }
+.toon.hud-v2 .hedef-kalan { background-color: rgb(244, 190, 72); color: rgb(36, 26, 58); }
+/* takvim simgesinin beyaz sayfasındaki gün sayısı: sayfa (PNG) beyaz kalır, yazı koyu kalmalı (taban beyaza çeviriyordu) */
+.toon .v2d-takvim-gun { color: rgb(36, 26, 58); }
+/* menü tepsisi: diskler lacivert; seçili disk sarı; etiket üstüne gelince / seçiliyken sarı hap, koyu yazı */
+.toon .dock-disk { background-color: rgb(56, 53, 118); }
+.toon .v2-mesaj-disk { background-color: rgb(56, 53, 118); }
+.toon.hud-v2 .dock-oge:active .dock-disk { background-color: rgb(72, 68, 146); }
+.toon.hud-v2 .dock-oge.aktif .dock-disk { background-color: rgb(244, 190, 72); }
+.toon.hud-v2 .dock-oge:hover .dock-yazi,
+.toon.hud-v2 .dock-oge.aktif .dock-yazi { background-color: rgb(244, 190, 72); color: rgb(36, 26, 58); }
+/* harita araçları (haplar) */
+.toon.hud-v2 .arac { background-color: rgb(30, 28, 66); border-color: rgb(150, 150, 222); border-bottom-color: rgb(12, 10, 32); }
+.toon.hud-v2 .arac:hover { background-color: rgb(56, 53, 118); border-color: rgb(252, 206, 96); border-bottom-color: rgb(12, 10, 32); }
+.toon.hud-v2 .katman-menu { border-color: rgb(150, 150, 222); border-bottom-color: rgb(12, 10, 32); }
+.toon.hud-v2 .katman-not { border-color: rgb(150, 150, 222); }
+/* rozetler (sayı baloncukları): düz mercan, koyu kenar */
+.toon .v2-rozet,
+.toon.hud-v2 .rozet,
+.toon.hud-v2 .dock .rozet { background-color: rgb(244, 96, 84); border-color: rgb(16, 14, 40); color: rgb(255, 255, 255); }
+.toon.hud-v2 .dock .yeni-nokta,
+.toon.hud-v2 .sekme .yeni-nokta { border-color: rgb(16, 14, 40); }
+.toon.hud-v2 .yildiz { background-color: rgb(16, 14, 40); border-color: rgb(150, 150, 222); }
+.toon.hud-v2 .logo { border-color: rgb(244, 244, 255); }
+
+/* ---------------------------------------------------------------- 7) ipucu: derin lacivert, sarı kenar (klasikte --cerceve zemindi: artık lavanta) */
+.toon .ipucu { background-color: rgb(16, 14, 40); border-color: rgb(150, 150, 222); color: rgb(244, 244, 255); }
+.toon.hud-v2 .ipucu { background-color: rgb(16, 14, 40); border-color: rgb(252, 206, 96); color: rgb(244, 244, 255); }
+
+/* ---------------------------------------------------------------- 8) harita etiketleri ve uçan yazılar: düz lacivert hap, lavanta kenar */
+.toon .harita-etiket,
+.toon .ucan-yazi { background-color: rgba(22, 20, 52, 0.94); border-color: rgb(104, 102, 178); }
+.toon.hud-v2 .harita-etiket { background-color: rgba(22, 20, 52, 0.94); border-color: rgb(104, 102, 178); border-bottom-color: rgb(12, 10, 32); }
+.toon.hud-v2 .harita-etiket.onemli { border-color: rgb(252, 206, 96); }
+.toon .harita-etiket.yer-adi,
+.toon.hud-v2 .harita-etiket.yer-adi { background-color: rgba(0, 0, 0, 0); }
+.toon.hud-v2 .etkinlik-yazi { background-color: rgba(22, 20, 52, 0.94); border-color: rgb(104, 102, 178); border-bottom-color: rgb(12, 10, 32); }
+
+/* ---------------------------------------------------------------- 9) kurye telefonu (kendi katmanı, hud-v2 dışında): gövde ve tuşlar derin lacivert
+   Klasikte --cerceve (siyah) zemin olarak da kullanılıyordu; toon'da --cerceve lavanta olduğu için bunlar elle. */
+.toon .tel-govde { background-color: rgb(12, 10, 32); border-color: rgb(150, 150, 222); }
+.toon .tel-tus,
+.toon .tel-ada,
+.toon .tel-hap-daire { background-color: rgb(12, 10, 32); }
+.toon .tel-golge { background-color: rgba(0, 0, 0, 0); }   /* telefonun arkasındaki yumuşak gölge yok */
+
+/* ---------------------------------------------------------------- 10) efektler (kutlama kartı, konfeti) */
+.toon .ef-kutlama { background-color: rgb(30, 28, 66); border-color: rgb(252, 206, 96); border-bottom-color: rgb(150, 92, 28); }
+.toon .ef-k5 { background-color: rgb(255, 255, 255); }
+.toon .ef-damga { -unity-text-outline-color: rgba(16, 14, 40, 0.85); }
+
+/* ---------------------------------------------------------------- 11) yükleme perdesi (YuklemePerdesi.cs; "toon" sınıfı perdenin kökünde)
+   Toon garajın üstünde düz lacivert karartma (geçişsiz), kalın koyu çerçeveli düz çubuk, sarı dolgu, beyaz el yazısı. */
+.yukleme-perde.toon { background-color: rgb(16, 14, 40); }
+.yukleme-perde.toon .yukleme-karart { background-color: rgba(16, 14, 40, 0.58); }
+.yukleme-perde.toon .yukleme-logo-ust { color: rgb(190, 190, 236); }
+.yukleme-perde.toon .yukleme-logo { color: rgb(244, 244, 255); }
+.yukleme-perde.toon .yukleme-cubuk {
+    height: 22px;
+    border-radius: 11px;
+    border-width: 3px;
+    border-color: rgb(150, 150, 222);
+    background-color: rgb(16, 14, 40);
+}
+.yukleme-perde.toon .yukleme-dolu { border-radius: 8px; background-color: rgb(244, 190, 72); }
+.yukleme-perde.toon .yukleme-yazi { color: rgb(244, 244, 255); font-size: 21px; }

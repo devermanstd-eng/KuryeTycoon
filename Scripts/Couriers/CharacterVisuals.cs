@@ -140,19 +140,22 @@ namespace KuryeTycoon
         /// <summary>
         /// Blender scriptiyle üretilen kuryelerde "SirketRengi" ve "SirketRengi2" adlı malzemeler (mont, çanta, kask)
         /// oyuncunun seçtiği şirket renklerine boyanır. Başka paketlerin modellerinde bu adlar yok, onlara dokunulmaz.
+        /// "SirketLogo" ve "SirketAd" malzemeleri (çantadaki, monttaki, kasadaki levhalar) markanın dokusunu alır (MarkaDokusu):
+        /// doku hep aynı nesne olduğu için şirket sonradan değişirse var olan kuryelerde kendiliğinden yenilenir.
         /// </summary>
         public static void TintCompanyColors(Renderer r)
         {
             var shared = r.sharedMaterials;
             bool any = false;
             foreach (var m in shared)
-                if (m != null && m.name.StartsWith("SirketRengi")) { any = true; break; }
+                if (m != null && (m.name.StartsWith("SirketRengi") || MarkaDokusu.MarkaMi(m))) { any = true; break; }
             if (!any) return;
             var mats = r.materials;   // kopya: her kurye kendi malzemesini alır
             for (int i = 0; i < mats.Length; i++)
             {
                 var m = mats[i];
-                if (m == null || !m.name.StartsWith("SirketRengi")) continue;
+                if (m == null || MarkaDokusu.Bagla(m)) continue;   // marka levhası: doku + beyaz
+                if (!m.name.StartsWith("SirketRengi")) continue;
                 m.color = m.name.StartsWith("SirketRengi2") ? CompanyProfile.Secondary : CompanyProfile.Primary;
             }
             r.materials = mats;

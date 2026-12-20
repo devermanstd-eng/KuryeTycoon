@@ -40,13 +40,18 @@ namespace KuryeTycoon
             U.Tikla(k.kok, () =>
             {
                 bool mesaj = tost.type == ToastType.Message;
+                bool album = tost.album || UstalikAlbumu.BildirimMi(tost.text);   // u189: albüm ödülü bildirimi ödül duvarını açar
                 toasts.Remove(tost);
-                if (mesaj && !(panelOpen && tab == Tab.Mesajlar)) OpenTab(Tab.Mesajlar);
+                if (album) OdulDuvariAc();
+                else if (mesaj && !(panelOpen && tab == Tab.Mesajlar)) OpenTab(Tab.Mesajlar);
             });
+            // u191: fare üstündeyken bildirim kaybolmaz (okurken / tıklamaya giderken)
+            k.kok.RegisterCallback<PointerEnterEvent>(_ => tost.uzerinde = true);
+            k.kok.RegisterCallback<PointerLeaveEvent>(_ => { tost.uzerinde = false; tost.born = Mathf.Max(tost.born, Time.unscaledTime - tost.Life + 1.5f); });
             k.serit = U.Gecirgen(k.kok, "bildirim-serit");
             k.simgeKutu = U.Gecirgen(k.kok, "bildirim-simge-kutu");
             k.simge = U.Simge(k.simgeKutu, Icons.Kind.Star, Color.white, 20f);   // elle çizilmiş renkli simge
-            var zemin = V2Zemin(k.kok, 20f);   // HUD v2: krem zemin, kenar bildirimin renginde
+            var zemin = V2Zemin(k.kok, V2YayKart);   // HUD v2: krem zemin, kenar bildirimin renginde
             k.kenar = zemin.kenar;
             k.yuz = zemin.yuz;
             // HUD v2 (u112): düz simge yerine 3B simge, kartın sol kenarından biraz taşar
@@ -148,7 +153,8 @@ namespace KuryeTycoon
                 U.Metin(k.bas, bas3d);
                 U.Renk(k.bas, V2Koyu(renk3d));
                 U.Zemin(k.kenar, V2Kenar(renk3d));
-                var yuz = Color.Lerp(new Color32(255, 250, 240, 255), renk3d, 0.07f);
+                // toon: düz lacivert yüz, türün renginden hafif ton
+                var yuz = U.Toon ? Color.Lerp(U.PanelRengi, renk3d, 0.10f) : Color.Lerp(new Color32(255, 250, 240, 255), renk3d, 0.07f);
                 yuz.a = 1f;
                 U.Zemin(k.yuz, yuz);
             }
@@ -168,6 +174,7 @@ namespace KuryeTycoon
             U.Metin(k.metin, HudV2 ? V2VurguluMetin(t.text) + ek : t.text + ek);
             if (HudV2) U.Metin(k.saat, t.saat ?? "");
             // Belirme ve kaybolma: 0,25 sn'de gelir, son yarım saniyede söner
+            if (t.uzerinde) t.born = Mathf.Max(t.born, Time.unscaledTime - 0.3f);   // u191: fare üstünde: tam görünür kalır
             float yas = Time.unscaledTime - t.born;
             float a = Mathf.Min(Mathf.Clamp01(yas / 0.25f), Mathf.Clamp01((t.Life - yas) / 0.5f));
             float kay = (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(yas / 0.25f))) * -16f;
@@ -178,7 +185,7 @@ namespace KuryeTycoon
         void UiBildirimYenile()
         {
             float now = Time.unscaledTime;
-            toasts.RemoveAll(t => now - t.born > t.Life);
+            toasts.RemoveAll(t => !t.uzerinde && now - t.born > t.Life);
             // Gelişim ağacı açıkken anlık bildirimler gösterilmez (ağacın üstüne biniyordu); bildirim geçmişinde kalırlar
             bool goster = toasts.Count > 0 && !AgacGorunur;
             U.Goster(bildirimKok, goster);
@@ -225,6 +232,14 @@ namespace KuryeTycoon
 
             // 1. Üstte, hedeflerin sağında
             float sol1 = hedefVar ? Mathf.Max(sol, hedef.xMax + BildirimAra) : sol;
+            // u182: durum sütunu (sağdaki kartlar) açılıp kapandıkça ya da bina kartı açılınca bildirimler sağa sola kayıyordu.
+            // Artık ekranın ortasına sabit: genişlik iki yandaki kutulara değmeyecek kadar daralır, orta nokta yerinde kalır.
+            if (HudV2)
+            {
+                float orta = sw / 2f;
+                float yari = Mathf.Min(BildirimEnFazla / 2f, orta - sol1, durumSol - orta);
+                if (yari * 2f >= BildirimEnAz) { x = orta - yari; y = ust; w = yari * 2f; return; }
+            }
             if (durumSol - sol1 >= BildirimEnAz) { Ortala(sol1, durumSol, ust, out x, out y, out w); return; }
             // 2. Hedeflerin altında (durum sütununun solunda)
             if (hedefVar && durumSol - sol >= BildirimEnAz) { Ortala(sol, durumSol, hedef.yMax + BildirimAra, out x, out y, out w); return; }
@@ -256,7 +271,7 @@ namespace KuryeTycoon
             rehberTiklaYazi = U.Kalin(rehberTikla, Dil.L("← Tıkla"), "rehber-tikla-yazi");
 
             rehberKart = U.El(katUst, "rehber-kart");
-            V2Zemin(rehberKart, 26f);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
+            V2Zemin(rehberKart, V2YayPanel);   // HUD v2: krem zemin, turuncu kenar (HudV2.uss)
             rehberResim = U.Gecirgen(rehberKart, "rehber-resim");     // u101: maskot tilki (adımın görseli yoksa gizli)
             var ust = U.Gecirgen(rehberKart, "satir");
             ust.style.alignItems = Align.FlexStart;

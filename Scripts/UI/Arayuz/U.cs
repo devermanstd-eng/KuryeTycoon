@@ -51,6 +51,7 @@ namespace KuryeTycoon
         public static void Kalinlastir(TextElement t)
         {
             var f = UITheme.UIFontBold;
+            if (Toon) { var tf = AnaMenuGorselleri.ToonYaziKalin; if (tf != null) f = tf; }   // toon: Comic Relief Bold (dil izin veriyorsa)
             if (f != null) t.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(f));
             else t.style.unityFontStyleAndWeight = FontStyle.Bold;
         }
@@ -256,10 +257,22 @@ namespace KuryeTycoon
             public Label yazi;
             public Func<bool> oku;
             public Action<bool> yaz;
+            /// <summary>u196: renk satır içi değil; işaretliyken kutu yalnız "secili" sınıfını alır (Yazici.SinifliSecim, giriş ekranı Ayarlar).</summary>
+            public bool sinifli;
             public void Yenile()
             {
                 bool v = oku();
                 Goster(isaret, v);
+                if (sinifli)
+                {
+                    kutu.EnableInClassList("secili", v);
+                    if (kutu.style.backgroundColor.keyword != StyleKeyword.Null)
+                    {
+                        kutu.style.backgroundColor = StyleKeyword.Null;
+                        kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor = StyleKeyword.Null;
+                    }
+                    return;
+                }
                 Zemin(kutu, v ? UITheme.Accent : new Color(0, 0, 0, 0));
                 kutu.style.borderTopColor = kutu.style.borderBottomColor = kutu.style.borderLeftColor = kutu.style.borderRightColor =
                     v ? UITheme.Accent : Ton(0.4f);
@@ -352,7 +365,7 @@ namespace KuryeTycoon
 
         public static void Metin(TextElement l, string m)
         {
-            m = m ?? "";
+            m = Dil.Yuzde(m ?? "");   // u174: "%41" → "41%" (Türkçe dışında)
             if (l.text != m) l.text = m;
         }
 
@@ -391,6 +404,18 @@ namespace KuryeTycoon
         /// </summary>
         public static bool Acik;
 
+        /// <summary>
+        /// Toon turu (deneme): oyun içi toon arayüzü açık (GameUI.OyunToon; AnaMenuGaraj.ToonEtkin'i izler, yalnız oyun sürerken).
+        /// Açıkken palet düz lacivert panel üstünde okunur doygun / açık tonları verir (aşağıda T ile başlayanlar; OyunToon.uss
+        /// değişkenleriyle aynı) ve <see cref="Acik"/> kapalı tutulur (koyu zemin: "koyu tema" kolları çalışır). Kapalıyken
+        /// palet bayt bayt eskisi gibi (K / A sabitleri).
+        /// </summary>
+        public static bool Toon;
+
+        static readonly Color TPanel = new Color32(30, 28, 66, 255), TSerit = new Color32(16, 14, 40, 255), TYazi = new Color32(244, 244, 255, 255),
+                              TCerceve = new Color32(104, 102, 178, 255), TSoluk = new Color32(190, 190, 236, 255), TIyi = new Color32(112, 226, 128, 255),
+                              TKotu = new Color32(255, 120, 104, 255), TUyari = new Color32(255, 180, 88, 255), THardal = new Color32(252, 206, 96, 255);
+
         static readonly Color KPanel = new Color32(30, 27, 25, 255), KSerit = new Color32(20, 18, 16, 255), KYazi = new Color32(245, 238, 226, 255),
                               KCerceve = new Color32(8, 7, 6, 255), KSoluk = new Color32(178, 166, 152, 255), KIyi = new Color32(132, 204, 118, 255),
                               KKotu = new Color32(238, 110, 88, 255), KUyari = new Color32(245, 165, 80, 255), KHardal = new Color32(242, 196, 84, 255);
@@ -399,27 +424,27 @@ namespace KuryeTycoon
                               AKotu = new Color32(200, 44, 34, 255), AUyari = new Color32(196, 104, 0, 255), AHardal = new Color32(176, 122, 0, 255);
 
         /// <summary>Panel zemini (pencere, yüzen kutular): kömür; açık temada krem.</summary>
-        public static Color PanelRengi => Acik ? APanel : KPanel;
+        public static Color PanelRengi => Toon ? TPanel : Acik ? APanel : KPanel;
         /// <summary>Şerit (sol menü, pencerenin arkası): en koyu; açık temada çukur krem.</summary>
-        public static Color SeritRengi => Acik ? ASerit : KSerit;
+        public static Color SeritRengi => Toon ? TSerit : Acik ? ASerit : KSerit;
         /// <summary>Yazı: açık krem; açık temada koyu mürekkep.</summary>
-        public static Color YaziRengi => Acik ? AYazi : KYazi;
+        public static Color YaziRengi => Toon ? TYazi : Acik ? AYazi : KYazi;
         /// <summary>Çerçeve: siyah mürekkep; açık temada yumuşak bej.</summary>
-        public static Color Cerceve => Acik ? ACerceve : KCerceve;
+        public static Color Cerceve => Toon ? TCerceve : Acik ? ACerceve : KCerceve;
         /// <summary>Soluk yazı (sıcak gri; açık temada mor-gri).</summary>
-        public static Color Soluk => Acik ? ASoluk : KSoluk;
+        public static Color Soluk => Toon ? TSoluk : Acik ? ASoluk : KSoluk;
         public static Color Notr => Soluk;
         /// <summary>Adaçayı yeşili: kâr, artış, tamam (açık temada koyu yeşil).</summary>
-        public static Color Iyi => Acik ? AIyi : KIyi;
+        public static Color Iyi => Toon ? TIyi : Acik ? AIyi : KIyi;
         /// <summary>Kiremit kırmızısı: zarar, hata (açık temada koyu kırmızı).</summary>
-        public static Color Kotu => Acik ? AKotu : KKotu;
+        public static Color Kotu => Toon ? TKotu : Acik ? AKotu : KKotu;
         /// <summary>Terracotta turuncu: uyarı, fiyat savaşı (açık temada koyu turuncu).</summary>
-        public static Color Uyari => Acik ? AUyari : KUyari;
+        public static Color Uyari => Toon ? TUyari : Acik ? AUyari : KUyari;
         /// <summary>Hardal sarısı (açık temada koyu hardal).</summary>
-        public static Color Hardal => Acik ? AHardal : KHardal;
+        public static Color Hardal => Toon ? THardal : Acik ? AHardal : KHardal;
 
         /// <summary>İnce katman: koyu panelde açık krem, açık panelde koyu mürekkep (üstüne gelme, boş seviye noktası, ince zemin ve çizgi).</summary>
-        public static Color Ton(float a) => Acik ? new Color(0.165f, 0.141f, 0.271f, Mathf.Min(0.6f, a * 1.15f)) : new Color(1f, 0.94f, 0.87f, a);
+        public static Color Ton(float a) => Toon ? new Color(0.78f, 0.78f, 1f, a) : Acik ? new Color(0.165f, 0.141f, 0.271f, Mathf.Min(0.6f, a * 1.15f)) : new Color(1f, 0.94f, 0.87f, a);
 
         static float Parlaklik(Color c) => 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
 

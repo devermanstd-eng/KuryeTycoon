@@ -1,0 +1,613 @@
+/* Kayıtlı oyunlar ekranının sahneli görünümü (Scripts/UI/Arayuz/UiKayitlarSahne.cs).
+   AnaMenu.uss'e ek; yalnız bu ekranın köküne (gs-zemin + gs + kys-kok) eklenir, Kurye.uss / HudV2.uss / AnaMenu.uss'e
+   dokunmaz. Görseller Resources/UI/Kayitlar/ (Blender: Tools/Blender/kayitlar_sahne.py); yoksa bu dosya hiç yüklenmez ve
+   ekran cam kartlarla (AnaMenu.uss, "gs-kayit") kurulur.
+   Düzen: sahne (garajın klips panolu duvarı) bütün ekranı kaplar ("cover", yeri ve boyu koddan: KysOlcekle); üç kayıt kartı
+   kâğıtların üstünde (kys-kart: yeri, boyu ve ölçeği koddan; içi sabit tasarım eninde dizilir). Üst satır (← Ana menü,
+   başlık, açıklama) cam temanın "gs-ust" kurallarıyla arayüzde kalır.
+   Görsel dil: kâğıda yazılmış koyu mürekkep (yarı saydam: kâğıdın gölgesi ve dokusu alttan görünür), damga kırmızısı,
+   iliştirilmiş turuncu etiket ("Yükle"). Açık temada (HUD v2) da aynı görünür: seçiciler ".hud-v2 ..." kurallarından güçlü
+   (en az üç sınıf). Sınıf öneki "kys-". */
+
+.gs-zemin.gs.kys-kok {
+    background-color: rgb(12, 9, 7);
+    align-items: center;
+    overflow: hidden;
+}
+
+/* sahne ve yuva başına boyanan katmanlar (yer ve boy koddan) */
+.kys-tuval {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.kys-katman {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.18s;
+}
+.kys-kartlar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* üst satır: arkasında yumuşak gölge (doku koddan), yazılar cam temadaki gibi krem */
+.kys-ust-golge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 210px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.gs-zemin.gs.kys-kok .kys-ust { padding-bottom: 8px; }
+.gs-zemin.gs.kys-kok .kys-hata { max-width: 760px; margin: 0 32px 0 32px; }
+
+/* ---------------------------------------------------------------- kart = kâğıt
+   Kök kâğıdı kaplar; ölçek sol üstten (KysKartYerles). Tema değişkenleri kâğıt mürekkebine çekilir. */
+.gs-zemin.gs.kys-kok .kys-kart {
+    position: absolute;
+    transform-origin: left top;
+    overflow: hidden;
+    --yazi: rgba(44, 38, 34, 0.92);
+    --soluk: rgba(96, 86, 76, 0.92);
+    --etiket: rgba(96, 86, 76, 0.92);
+}
+
+/* kâğıda basılı bant: yuva numarası solda, "SON OYUN" sağda (renk koddan: ikincil renk × bandın ışığı; boş yuvada mürekkep) */
+.gs-zemin.gs.kys-kok .kys-bant {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 0 16px;
+}
+.gs-zemin.gs.kys-kok .kys-bant-yuva {
+    font-size: 15px;
+    letter-spacing: 2.5px;
+    color: rgba(255, 255, 255, 0.94);
+    white-space: nowrap;
+}
+.gs-zemin.gs.kys-kok .kys-bant-son {
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    padding: 2px 7px 2px 7px;
+    border-width: 1.5px;
+    border-radius: 3px;
+    border-color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.94);
+    white-space: nowrap;
+}
+.gs-zemin.gs.kys-kok .kys-kart.bos .kys-bant-yuva { color: rgba(70, 58, 44, 0.80); }
+
+/* gövde: bandın altından kâğıdın altına (üst kenarı koddan, yüzdeyle) */
+.gs-zemin.gs.kys-kok .kys-govde {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 6px 20px 18px 20px;
+    flex-direction: column;
+}
+
+/* arma (iliştirilmiş etiket gibi: ince koyu kenar, hafif eğik) ve şirket adı */
+.gs-zemin.gs.kys-kok .kys-bas {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 74px;
+}
+.gs-zemin.gs.kys-kok .kys-arma {
+    width: 66px;
+    height: 66px;
+    margin: 2px 14px 2px 2px;
+    border-radius: 9px;
+    border-width: 1.5px;
+    border-color: rgba(30, 24, 20, 0.55);
+    rotate: -2.5deg;
+    flex-shrink: 0;
+}
+.gs-zemin.gs.kys-kok .kys-ad-kap {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow: hidden;
+}
+.gs-zemin.gs.kys-kok .kys-ad {
+    font-size: 23px;
+    color: rgba(34, 28, 24, 0.94);
+    white-space: normal;
+    overflow: hidden;
+    max-height: 62px;
+    letter-spacing: 0.2px;
+}
+/* "ESKİ SÜRÜM": kırmızı damga */
+.gs-zemin.gs.kys-kok .kys-damga {
+    margin-top: 4px;
+    padding: 1px 8px 1px 8px;
+    border-width: 2px;
+    border-radius: 3px;
+    border-color: rgba(172, 44, 32, 0.78);
+    color: rgba(172, 44, 32, 0.86);
+    font-size: 11px;
+    letter-spacing: 2px;
+    rotate: -3deg;
+    white-space: nowrap;
+}
+
+/* simgeli satırlar: üstte ince mürekkep çizgisi */
+.gs-zemin.gs.kys-kok .kys-bilgiler {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.30);
+    flex-shrink: 0;
+}
+.gs-zemin.gs.kys-kok .kys-bilgi { flex-direction: row; align-items: center; min-height: 28px; }
+.gs-zemin.gs.kys-kok .kys-bilgi-simge { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
+.gs-zemin.gs.kys-kok .kys-bilgi-yazi {
+    font-size: 14.5px;
+    color: rgba(44, 38, 34, 0.92);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+.gs-zemin.gs.kys-kok .kys-bilgi-yazi.soluk { color: rgba(96, 86, 76, 0.92); font-size: 12.5px; white-space: normal; }
+.gs-zemin.gs.kys-kok .kys-bilgi-yazi.para { color: rgba(28, 92, 52, 0.95); font-size: 16px; }
+.gs-zemin.gs.kys-kok .kys-bilgi-yazi.eksi { color: rgba(172, 44, 32, 0.95); font-size: 16px; }
+.gs-zemin.gs.kys-kok .kys-bilgi-yazi.tecrube { color: rgba(150, 96, 12, 0.96); font-size: 14.5px; }
+
+/* eski sürüm uyarısı: kâğıda kırmızı kalemle çerçevelenmiş not */
+.gs-zemin.gs.kys-kok .kys-uyari {
+    margin-top: 8px;
+    padding: 7px 10px 7px 10px;
+    border-width: 1.5px;
+    border-radius: 3px;
+    border-color: rgba(172, 44, 32, 0.55);
+    background-color: rgba(172, 44, 32, 0.07);
+    color: rgba(120, 30, 22, 0.95);
+    font-size: 12px;
+    white-space: normal;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+/* boş yuva: başlık ortada, altında soluk not */
+.gs-zemin.gs.kys-kok .kys-bas.bos {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 96px;
+    margin-top: 26px;
+}
+.gs-zemin.gs.kys-kok .kys-bas.bos > .kys-ad { color: rgba(70, 60, 52, 0.80); font-size: 24px; -unity-text-align: middle-center; }
+.gs-zemin.gs.kys-kok .kys-bos-not {
+    margin-top: 6px;
+    font-size: 13px;
+    color: rgba(96, 86, 76, 0.90);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.gs-zemin.gs.kys-kok .kys-kart.bos .kys-bilgiler { margin-top: 14px; }
+
+.gs-zemin.gs.kys-kok .kys-esnek { flex-grow: 1; flex-shrink: 1; min-height: 6px; }
+.gs-zemin.gs.kys-kok .kys-alt { align-items: stretch; flex-shrink: 0; }
+.gs-zemin.gs.kys-kok .kys-soru {
+    font-size: 13.5px;
+    color: rgba(150, 36, 26, 0.96);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 9px;
+}
+.gs-zemin.gs.kys-kok .kys-onay { flex-direction: row; justify-content: center; }
+
+/* ---------------------------------------------------------------- düğmeler (Button.kys-dg; "dg" / "gs-dg" sınıfı yok)
+   Varsayılan: kâğıda mürekkeple çizilmiş çerçeve. Üstüne gelince zemin koyulaşır ve düğme hafifçe büyür (tıklanabilir olduğu
+   belli); basılıyken küçülür. */
+.gs-zemin.gs.kys-kok Button.kys-dg {
+    position: relative;
+    height: 40px;
+    margin: 0;
+    padding: 0 14px 0 14px;
+    border-width: 1.5px;
+    border-radius: 4px;
+    border-color: rgba(44, 38, 34, 0.62);
+    background-color: rgba(255, 255, 255, 0.16);
+    color: rgba(34, 28, 24, 0.94);
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    transition-property: background-color, border-color, color, scale, rotate, translate;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg:hover {
+    background-color: rgba(44, 38, 34, 0.14);
+    border-color: rgba(24, 20, 16, 0.95);
+    color: rgb(20, 16, 12);
+    scale: 1.03 1.03;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg:active,
+.gs-zemin.gs.kys-kok Button.kys-dg:hover:active {
+    background-color: rgba(44, 38, 34, 0.24);
+    scale: 0.98 0.98;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg:disabled { opacity: 0.45; }
+
+/* "Yükle" / "Yine de aç": kâğıda iliştirilmiş turuncu etiket (altta kalınlık gölgesi, hafif eğik); üstüne gelince düzelir, parlar */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yukle {
+    height: 48px;
+    margin: 0 2px 10px 2px;
+    border-width: 0 0 3px 0;
+    border-radius: 5px;
+    border-color: rgb(168, 92, 22);
+    background-color: rgb(238, 150, 48);
+    color: rgb(46, 24, 10);
+    font-size: 19px;
+    letter-spacing: 0.6px;
+    rotate: -0.8deg;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yukle:hover {
+    background-color: rgb(255, 178, 72);
+    border-color: rgb(132, 68, 12);
+    color: rgb(36, 18, 6);
+    rotate: 0deg;
+    scale: 1.035 1.035;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yukle:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yukle:hover:active {
+    background-color: rgb(222, 132, 36);
+    border-width: 0 0 1px 0;
+    translate: 0 2px;
+    scale: 0.99 0.99;
+}
+
+/* "+ Yeni şirket kur": boş kâğıtta kalın mürekkep çerçeveli davet; üstüne gelince turuncu etikete döner */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yeni {
+    height: 50px;
+    margin: 0 2px 10px 2px;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgba(44, 38, 34, 0.72);
+    background-color: rgba(255, 255, 255, 0.22);
+    font-size: 17px;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yeni:hover {
+    background-color: rgb(246, 164, 58);
+    border-color: rgb(132, 68, 12);
+    color: rgb(36, 18, 6);
+    scale: 1.035 1.035;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yeni:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yeni:hover:active { background-color: rgb(222, 132, 36); scale: 0.99 0.99; }
+
+/* küçük ikincil düğme (Rozetler, Vazgeç) ve tehlike (Sil, Sıfırla): kırmızı damga; "dolu" = onay (dolgulu kırmızı) */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-kucuk { height: 30px; padding: 0 12px 0 12px; font-size: 12.5px; letter-spacing: 0.2px; }
+.gs-zemin.gs.kys-kok .kys-alt > Button.kys-dg.kys-kucuk { align-self: center; }
+.gs-zemin.gs.kys-kok .kys-onay > Button.kys-dg.kys-kucuk { margin: 0 4px 0 4px; height: 36px; font-size: 13px; flex-grow: 1; flex-basis: 0; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-rozetler { height: 24px; margin: 0 0 0 auto; padding: 0 9px 0 9px; font-size: 11.5px; flex-shrink: 0; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-tehlike {
+    background-color: rgba(172, 44, 32, 0.05);
+    border-color: rgba(172, 44, 32, 0.66);
+    color: rgba(160, 38, 28, 0.95);
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-tehlike:hover {
+    background-color: rgba(172, 44, 32, 0.18);
+    border-color: rgb(150, 30, 22);
+    color: rgb(128, 24, 16);
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-tehlike.dolu {
+    background-color: rgba(176, 48, 36, 0.92);
+    border-color: rgb(120, 26, 18);
+    color: rgb(255, 242, 232);
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-tehlike.dolu:hover { background-color: rgb(206, 62, 46); color: rgb(255, 250, 244); }
+
+/* ---------------------------------------------------------------- sahnenin canlılığı (UiKayitlarCanli.cs; "kyc-")
+   İki kap tuvali kaplar: alttaki (gölgeler, sahne kesitleri) şirket rengi katmanlarının altında, üstteki (ton, ışık, toz)
+   katmanlarla kartların arasında. Yer, boy, ölçek, dönme ve saydamlık koddan; burada geçiş (transition) yok. */
+.kyc-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+/* günün dönemine göre ince renk (rengi ve alfası koddan) */
+.kyc-ton {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+/* yumuşak leke: lambanın parıltısı ve ışık havuzu, klipsin ışığı, yağmurda duvardaki ışık */
+.kyc-leke {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* sahne resminden kesilmiş parça (anahtar, takvim köşesi, klips panonun levhası ve tırnağı): arka planı sahnenin kendisi,
+   boyu ve kayması koddan; oynarken görünür */
+.kyc-kesit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+}
+/* öne gelen panonun altındaki gölge: içteki koyu, dıştaki (dis) biraz büyük ve soluk */
+.kyc-golge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgb(20, 12, 6);
+    opacity: 0;
+}
+.kyc-golge.dis { background-color: rgb(14, 9, 5); }
+/* lambanın ışık konisindeki toz */
+.kyc-toz { position: absolute; overflow: hidden; }
+.kyc-toz-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: rgb(255, 226, 178);
+    opacity: 0;
+}
+/* ---------------------------------------------------------------- ışık anahtarı (UiKayitlarCanli.cs > KycIsikKur)
+   Işık kapalıyken sahnenin üstüne konan önceden çizilmiş küçük yamalar (kolun "kapalı" hâli, sönük lamba): yeri yüzdeyle koddan */
+.kyc-yama {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* karanlık örtü: sahnenin, katmanların ve kartların üstünde (dokusu ve saydamlığı koddan; tıklamayı geçirir) */
+.kyc-ortu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+/* anahtarın tıklama alanı (yeri yüzdeyle koddan) ve fare üstündeyken yanan hafif sıcak parıltı */
+.kyc-anahtar { position: absolute; }
+.kyc-anahtar-vurgu {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    top: -22%;
+    bottom: -22%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.kyc-anahtar.ust > .kyc-anahtar-vurgu { opacity: 0.36; }
+.kyc-anahtar:active > .kyc-anahtar-vurgu { opacity: 0.6; }
+/* anahtar takımları (askılık): tıklanınca sallanır (UiKayitlarCanli.cs > KycAnahtarTikKur); vurgu ışık anahtarınınkinden soluk */
+.kyc-anahtar.takim > .kyc-anahtar-vurgu { left: -18%; right: -18%; top: -8%; bottom: -8%; }
+.kyc-anahtar.takim.ust > .kyc-anahtar-vurgu { opacity: 0.16; }
+.kyc-anahtar.takim:active > .kyc-anahtar-vurgu { opacity: 0.26; }
+/* u314: kasket: üstüne gelince çıkan ışık olabildiğince az (Erman: "çok fazla") */
+.kyc-anahtar.takim.sapka.ust > .kyc-anahtar-vurgu { opacity: 0.04; }
+.kyc-anahtar.takim.sapka:active > .kyc-anahtar-vurgu { opacity: 0.07; }
+
+/* ---------------------------------------------------------------- dile / tarihe bağlı yazılar (UiKayitlarYazi.cs; "kyz-")
+   Render'da BOŞ çizilen kâğıtların üstüne arayüzün yazdıkları: pano notları (post-it, kartvizit, liste, damga), klasör sırt
+   etiketleri, duvar takviminin ay başlığı ve gün ızgarası. Kap sabit tasarım eninde (1920) dizilir, tuvalin enine koddan
+   ölçeklenir; alt kapta (kyc-kap) durduğu için günün tonu ve ışık anahtarının karanlık örtüsü üstünden geçer. Yer, boy,
+   eğim, yazı boyu, renk ve yazı tipi koddan; burada yalnız dizilim. Seçiciler ".yazi" ve ".hud-v2 ..." kurallarından güçlü. */
+.kyz-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+}
+.kyz-katman {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.kyz-kutu {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.gs-zemin.gs.kys-kok .kyz-yazi {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+/* post-it: yazı iğnenin altından başlar (üst boşluk koddan), sola yaslı (el yazısı) */
+.kyz-kutu.kyz-postit { justify-content: flex-start; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-el { -unity-text-align: upper-left; }
+/* kartvizit: ad ve altındaki satır kartın alt yarısında ortalı (üstte logo ve iğne) */
+.kyz-kutu.kyz-kart { justify-content: flex-end; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-kart-ad { letter-spacing: 0.4px; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-kart-alt { margin-top: 1px; white-space: nowrap; }
+/* çizgili liste: her satır kendi çizgi aralığında, alttaki çizgiye oturur */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-satir {
+    position: absolute;
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-align: lower-left;
+}
+.kyz-cizgi {
+    position: absolute;
+    border-radius: 1px;
+}
+/* fişteki damga: çerçeveli, eğik */
+.kyz-kutu.kyz-damga-kap { overflow: visible; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-damga {
+    white-space: nowrap;
+    padding: 1px 4px;
+    border-width: 1.5px;
+    border-radius: 2px;
+    letter-spacing: 0.6px;
+}
+/* basılı fiş (kasa / yakıt / teslimat / kira): satırlar koddan tek tek yerleşir (sol / sağ yaslı iki sütun), barkod çizgili doku */
+.kyz-kutu.kyz-fis { align-items: flex-start; justify-content: flex-start; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-fis-satir {
+    position: absolute;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.kyz-barkod {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* klasör sırt etiketi: tek satır, ortalı */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-etiket-yazi { white-space: nowrap; }
+/* takvim */
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-ay { white-space: nowrap; letter-spacing: 1px; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun-adi { white-space: nowrap; }
+.gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun { white-space: nowrap; }
+.kyz-kutu.kyz-takvim-hucre { overflow: visible; }
+.kyz-takvim-bugun {
+    position: absolute;
+    border-width: 1.6px;
+    border-radius: 50%;
+}
+/* u239: açıklama satırı panodaki notların üstüne biniyordu: arkasına koyu, yarı saydam bir şerit (yazı okunur, notlar yine görünür) */
+.gs-zemin.gs.kys-kok .kys-ust .gs-aciklama {
+    align-self: flex-start;
+    background-color: rgba(28, 18, 10, 0.74);
+    border-radius: 6px;
+    padding: 2px 8px 3px 8px;
+    margin-left: -8px;
+}
+
+/* anahtar takımı (anahtarlar + gölgeleri): kendi saydam resmi, hep görünür; yeri, boyu ve dönmesi koddan (UiKayitlarCanli.cs) */
+.kyc-anahtar-katman {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+/* ışık anahtarının gösterge LED'i (ödül duvarındaki odc-gosterge ile aynı): oval çekirdek, ortası açık; rengi (açıkken yeşil,
+   kapalıyken turuncu), yeri, boyu ve köşe yuvarlaklığı koddan. Halesi ve sızan ışığı ayrı yumuşak lekeler (kyc-leke). */
+.kyc-led {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: rgb(70, 220, 110);
+    border-width: 1px;
+    border-color: rgba(38, 120, 50, 0.85);
+    opacity: 0;
+}
+.kyc-led-ic {
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    top: 18%;
+    bottom: 30%;
+    border-radius: 3px;
+    background-color: rgba(200, 255, 214, 0.85);
+}
+/* takvimin üstündeki aylık resim (yeri koddan) */
+.kyz-takvim-gorsel {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* ---------------------------------------------------------------- kart grafiği (UiKayitlarGrafik.cs; "kyg-")
+   Dolu yuvanın kartında son günlerin günlük net kârı: başlık + toplam, sütunlar (Painter2D), altında ilk / son günün numarası.
+   Kâğıda sığmazsa küçülür (flex-shrink) ve çok kısalırsa koddan görünmez yapılır. Renkler kâğıt mürekkebi. */
+.gs-zemin.gs.kys-kok .kyg {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top-width: 1.5px;
+    border-color: rgba(44, 38, 34, 0.30);
+    height: 88px;
+    min-height: 0;
+    flex-shrink: 1;
+    flex-direction: column;
+    overflow: hidden;
+}
+.gs-zemin.gs.kys-kok .kyg-ust { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; height: 16px; }
+.gs-zemin.gs.kys-kok .kyg-baslik {
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    color: rgba(96, 86, 76, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+}
+.gs-zemin.gs.kys-kok .kyg-toplam {
+    font-size: 12px;
+    margin-left: 8px;
+    color: rgba(28, 92, 52, 0.95);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.gs-zemin.gs.kys-kok .kyg-toplam.eksi { color: rgba(172, 44, 32, 0.95); }
+.gs-zemin.gs.kys-kok .kyg-cizim { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-top: 4px; }
+.gs-zemin.gs.kys-kok .kyg-eksen { flex-direction: row; justify-content: space-between; flex-shrink: 0; height: 13px; margin-top: 2px; }
+.gs-zemin.gs.kys-kok .kyg-eksen-yazi { font-size: 9.5px; color: rgba(96, 86, 76, 0.85); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- boş yuvanın tozu (UiKayitlarTozlu.cs; "kyt-")
+   Toz tabakası (doku koddan) ve köşedeki örümcek ağı kartın çocuğu: kâğıdı kaplar, tıklamayı geçirir. Uçan zerreler ve toz
+   bulutları tuvalin üstündeki ayrı kapta (yer, boy, saydamlık koddan). */
+.gs-zemin.gs.kys-kok .kyt-tabaka {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.gs-zemin.gs.kys-kok .kyt-ag {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 40%;
+    height: 27%;
+    transform-origin: right top;
+}
+.kyt-kap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.kyt-tane {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: rgb(196, 184, 162);
+    opacity: 0;
+}
+.kyt-bulut {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}

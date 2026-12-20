@@ -100,13 +100,16 @@ namespace KuryeTycoon
                 p.Stroke();
             }
 
-            // parlama: sol üstte ince yay
-            p.strokeColor = new Color(1f, 1f, 1f, 0.55f);
-            p.lineWidth = Mathf.Max(1f, R * 0.12f);
-            p.lineCap = LineCap.Round;
-            p.BeginPath();
-            p.Arc(m, R * 0.72f, 200f, 250f);
-            p.Stroke();
+            // parlama: sol üstte ince yay (toon'da yok: düz renk, parıltısız)
+            if (!U.Toon)
+            {
+                p.strokeColor = new Color(1f, 1f, 1f, 0.55f);
+                p.lineWidth = Mathf.Max(1f, R * 0.12f);
+                p.lineCap = LineCap.Round;
+                p.BeginPath();
+                p.Arc(m, R * 0.72f, 200f, 250f);
+                p.Stroke();
+            }
 
             // koyu dış çizgi
             p.strokeColor = Murekkep;

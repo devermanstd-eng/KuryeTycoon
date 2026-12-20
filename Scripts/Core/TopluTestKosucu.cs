@@ -401,7 +401,7 @@ namespace KuryeTycoon
         {
             var sb = new StringBuilder();
             float dk = (Time.realtimeSinceStartup - baslangicGercek) / 60f;
-            sb.AppendLine("KURYE TYCOON — TOPLU SİMÜLASYON ÖZETİ");
+            sb.AppendLine("ORDER PLEASE — TOPLU SİMÜLASYON ÖZETİ");
             sb.AppendLine($"Kod sürümü: {DebugReport.CodeVersion}");
             sb.AppendLine($"Tarih: {System.DateTime.Now:yyyy-MM-dd HH:mm} · Unity {Application.unityVersion} · {SystemInfo.operatingSystem} · " +
                           $"batch {(Application.isBatchMode ? "evet" : "hayır")} · grafik {SystemInfo.graphicsDeviceType}");

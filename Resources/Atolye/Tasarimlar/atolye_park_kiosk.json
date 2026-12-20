@@ -1,0 +1,21 @@
+{
+ "ad": "park_kiosk",
+ "bolge": "karma",
+ "tohum": 94,
+ "dukkan": false,
+ "tur": "kiosk",
+ "tabela": "",
+ "tente": 0,
+ "bloklar": [
+  {
+   "x": 2,
+   "y": 2,
+   "k": 0,
+   "tarz": 0,
+   "renk": 10,
+   "cati": 6,
+   "ct": 0
+  }
+ ],
+ "susler": []
+}

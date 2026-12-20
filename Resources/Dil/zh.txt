@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	创办�
 Kayıtlar / Yeni oyun	存档 / 新游戏
 Çıkış	退出
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	首次启动：正在准备城市模型… {0:0}%（也可以不等待直接开始）
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · 存档
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · 存档
 Kayıtlı oyunlar	已保存的游戏
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	读取存档，或在空存档位中创建新公司。游戏每晚都会自动保存到该存档位。
-KURYE TYCOON · AYARLAR	KURYE TYCOON · 设置
+ORDER PLEASE · AYARLAR	ORDER PLEASE · 设置
+SON OYUN	上次游戏
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	午间(12:00–14:00)和晚间(18:00–21:00)高峰前要让足够的骑手在线:等太久的订单会被取消。
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	坏天气带来订单:下雨时订单增加,但骑手会变慢。
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	被取消的订单按1星计算:声誉是最近两周的顾客评分。
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	骑手招得太多,每单收入就会下降;赚得少又疲惫的骑手可能会离开。
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	对手可能发起价格战;如果置之不理,该区域的忠诚度会永久下降。
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	金库里要留余钱:账单和税款会来;金库跌成负数又恢复不了,就会破产。
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	破产不是终点:你会获得经验点数,并在“经验”中购买永久徽章。
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	每周一会出现6个目标;完成目标的奖励会立即进入金库。
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	保存在本机。游戏中按 Esc > 设置 可查看更多选项。
 Otomatik	自动
 Ekran ({0})	屏幕（{0}）
@@ -2537,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	声音
 Ekran	显示
 Ekran modu	显示模式
+Klavye	键盘
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	点击某个操作的按键，然后按下新的按键。如果该按键已被其他操作使用，两者会互换。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9 和 F10 无法分配。按键设置保存在这台电脑上，对所有存档生效。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	请按下“{0}”的新按键…（Esc：取消）
+{0} tuşu atanamaz.	{0} 键无法分配。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。该按键原属于“{2}”，它现在改为 {3}。
+Bütün tuşlar varsayılana döndü.	所有按键已恢复默认。
+Değiştirmek için tuşa tıkla.	点击按键即可更改。
+Varsayılan tuşlara dön	恢复默认按键
+Sabit tuşlar ve fare	固定按键与鼠标
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：菜单／返回 · F10：拍照模式（隐藏界面） · F9：调试报告 · Tab：在建筑内切换视角
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	鼠标：左键拖动＝移动地图 · 右键拖动＝旋转 · 滚轮＝放大／缩小 · 点击＝选择
+Duraklat / devam et	暂停／继续
+Kamerayı sola kaydır	镜头左移
+Kamerayı sağa kaydır	镜头右移
+Kamerayı yukarı kaydır	镜头上移
+Kamerayı aşağı kaydır	镜头下移
+Yakınlaş	放大
+Uzaklaş	缩小
+Haritayı sola döndür	地图左转
+Haritayı sağa döndür	地图右转
+Kuzeye çevir	朝向正北
+Düz harita görünümü	平面地图视图
+Bütün haritayı göster	显示整张地图
+Harita katmanını değiştir	切换地图图层
+Oyun hızı {0}×	游戏速度 {0}×
+Zaman	时间
+Kamera	镜头
+Boşluk	空格
 Çözünürlük (şu an {0} × {1})	分辨率（当前 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	在 Unity 编辑器中无法更改显示模式和分辨率；它们在构建后的游戏中生效。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	界面风格（v2 欢快：浅色面板、3D 图标 · 经典：深色）
@@ -3679,7 +3717,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	城市是鲜活的：昼夜、天气、交通和城市事件都会影响订单和骑手。
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	首要目标：按时偿还银行贷款。之后：成为全城最大的配送公司。
 ← Kayıtlar	← 存档
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · 新游戏
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · 新游戏
 Kurye Şirketini Kur	创办你的配送公司
 Geliştirici testi	开发者测试
 YENİ OYUNUN KAYIT YUVASI	新游戏的存档位
@@ -4845,6 +4883,7 @@ Kırılgan pasta	易碎蛋糕
 Ünlü müşteri	名人顾客
 Altın sipariş	黄金订单
 Yeni sipariş türü: {0}	新订单类型：{0}
+Yeni sipariş	新订单
 Ek ücret	附加费
 Güzel	不错
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	顾客赶时间：承诺时间缩短 30%，作为补偿配送费提高 70%。如果迟到，你需要退还附加费。
@@ -6614,3 +6653,255 @@ Yemeği soğuk götürüyor (~%{0:0})	送餐常是凉的（约 {0:0}%）
 : termal çantası yok	：没有保温袋
 . En çok: {0} %{1:0} ({2})	。最严重：{0} {1:0}%（{2}）
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。{0} 名骑手常把餐送凉且没有保温袋（装备）
+{0} ortada	赌注 {0}
+YAZI!	正面！
++{0} · tıkla: devam	+{0} · 点击继续
+TURA…	反面……
+−{0} · tıkla: devam	−{0} · 点击继续
+Para ve büyüme	资金与增长
+Kalite	质量
+Şirket ve şehirler	公司与城市
+yok	无
+robot	机器人
+komisyon	佣金
+{0}/ay	{0}/月
+ÖDENDİ	已支付
+GEÇ ÖDENDİ	逾期支付
+GECİKTİ	已逾期
+{0} gün gecikti!	已逾期 {0} 天！
+bugün son gün!	今天到期！
+ · ödemeye hazır	 · 可以支付
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	下一张账单：进度条显示可用资金能覆盖多少。点击：打开账单。
+{0} artık {1}!	{0} 晋升为{1}！
+{0} açıldı!	{0} 已解锁！
+Yeni dükkanlarla sözleşme yapabilirsin.	可以和新店铺签约了。
+Başarım: {0}	成就：{0}
+Sıradaki fatura yarın geliyor	下一张账单明天到
+Sıradaki fatura {0} gün sonra geliyor	下一张账单 {0} 天后到
+Büyük Denetim	大税务稽查
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	支付创业债务还清 {0} 天后到来的大税务稽查。
+kuruluş borcundan sonra	创业债务之后
+{0} gün sonra gelir	{0} 天后到来
+açık: {0} · son gün {1} gün sonra	未付: {0} · {1} 天后到期
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	先别松懈: {0} 天后税务稽查员会来进行大税务稽查。他们会根据上周的收入查出一大笔差额，
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	你将有一周时间支付。现在就开始攒钱吧。\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	税务稽查员翻遍了公司成立以来的所有账本，查出了一大笔差额。
+Büyük Denetim!	大税务稽查!
+Kapıda üç müfettiş var. {0} 	门口站着三名稽查员。{0}
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	应付: {0}，{1} 天内(平均每天约 {2})。\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	如果逾期，和其他账单一样会有催收员和强制执行。在到期前付清: 你将赢得一张大师相册卡片。
+Denetim bitti!	稽查结束!
+Müfettişler defterleri kapattı: temiz çıktın.	稽查员合上了账本: 你清清白白。
+Geç de olsa ödendi. Müfettişler gitti.	虽然晚了，但已付清。稽查员走了。
+Cesaret	胆识
+komisyon +%3	佣金 +3%
+sipariş +%3	订单 +3%
+Tahsilatçısız	无催收
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	在没有任何催收扣款和强制执行的情况下还清创业债务。
+haciz cezası −%25	强制执行罚金 −25%
+Tefecisiz özgürlük	不借高利贷
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	从未向高利贷借钱就还清创业债务。
+tefeci faizi −%20	高利贷利息 −20%
+Erkenci	早起的鸟
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	六张创业账单全部在到期前至少 2 天付清。
+kuruluş faturalarına +1 gün süre	创业账单付款期限 +1 天
+Temiz denetim	清白的稽查
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	在到期前、没有催收的情况下付清大税务稽查。
+komisyon +%2	佣金 +2%
+Fırtınada kusursuz	风暴中零失误
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	在暴风雨天完成至少 80 单配送且没有任何取消。
+Az kişiyle çok iş	人少活多
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	最多 8 名骑手(含机器人)一天完成 150 单配送。
+moral +3	士气 +3
+Sıcak sıcak	热乎乎
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	在至少 100 单配送(其中至少 20 单热食)的一天里，没有一份食物送到时变凉。
+sipariş +%2	订单 +2%
+Akşam yoğunluğu	晚餐高峰
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	某天晚上 18:00–21:00 完成 60 单配送，且这段时间没有漏掉任何订单。
+Dipten zirveye	触底反弹
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	让资金跌到负数，然后在同一轮中达到 50 000 €。
+iflasta tecrübe +%10	破产时经验 +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	某天夜里 22:00–03:00 完成 40 单配送，没有一单迟到。
+sen yokken +1 saat	离开期间收益 +1 小时
+Rakibi ez	碾压对手
+Bir haftayı %80 pazar payıyla kapat.	以 80% 的市场份额结束一周。
+kurye başvurusu +%10	骑手报名 +10%
+Albüm kartı: {0}	相册卡片: {0}
+Kalıcı bonus: {0}.	永久加成: {0}。
+{0} sayfası tamam: {1}.	{0} 页已集齐: {1}。
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	大师相册奖励: {0} 卡片(永久: {1})。
+Albüm	相册
+{0} / {1} kart açıldı.	已解锁 {0} / {1} 张卡片。
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	相册卡片不会随着游玩自动获得: 每一张都要求在一轮内完成一件难事。解锁的卡片在破产和出售后都不会消失，
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	会提供一个小的永久加成；集齐一页还会获得页面加成。
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	本局游戏中相册未启用: 卡片只能在经典模式中解锁(自动测试除外)。
+Sayfa tamam: {0}.	页面已集齐: {0}。
+Sayfa bonusu: {0}.	页面加成: {0}。
+(şimdi %{0:0})	(当前 {0:0}%)
+Bonus: {0}	加成: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	里程碑: 全城都认识你了。订单正全速涌来。
+Bu döngüde bozuldu: tahsilatçı geldi.	本轮已失败：催收员来了。
+Bu döngüde bozuldu: tefeciden borç alındı.	本轮已失败：向高利贷借了钱。
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	本轮已失败：有账单没有提前支付。
+Bugün {0}/80 teslimat	今日 {0}/80 单
+iptal oldu	已取消
+fırtına yok	无暴风
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	今日 {0}/150 单 · {1} 名骑手（最多 8）
+Bugün {0}/100 teslimat · {1}/20 sıcak	今日 {0}/100 单 · 热餐 {1}/20
+soğuk gitti	变凉了
+Akşam teslimatı {0}/60	傍晚配送 {0}/60
+sipariş kaçtı	漏单
+Kasa bu döngüde henüz eksiye düşmedi	本轮资金尚未变为负数
+Kasa {0} / {1}	资金 {0} / {1}
+Gece teslimatı {0}/40	夜间配送 {0}/40
+geç kalan var	有人迟到
+Geçen hafta pazar payı %{0:0} / %80	上周市场份额 {0:0}% / 80%
+Kuruluş faturası {0}/{1}	开业账单 {0}/{1}
+Bu döngüde denetim geç ödendi.	本轮审计付款逾期。
+Büyük Denetim bekleniyor	等待大审计
+Önce kuruluş borcu bitmeli	先还清开业债务
+Kazanıldı: duvarda asılı.	已获得：挂在墙上。
+Henüz kazanılmadı.	尚未获得。
+Seviye {0} / {1}	等级 {0} / {1}
+Ödül duvarı ({0} yeni)	荣誉墙（{0} 个新）
+Ödül duvarı	荣誉墙
+Ödül duvarı · {0}. yuva	荣誉墙 · 第 {0} 档
+Nasıl kazanıldı	获得方式
+Nasıl kazanılır	获得条件
+{0} sayfası · {1}/{2}	{0}页 · {1}/{2}
+Bu döngüdeki ilerleme	本轮进度
+Tıkla: yakından bak.	点击：近看。
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	点击空白处或按 Esc 关闭。
+ödül duvarı	荣誉墙
+Dil	语言
+Boş yuva	空存档位
++ Yeni şirket kur	+ 创建新公司
+Hazır	已备好
+Teslim et	送达
+Kurye ve teslimat hizmetleri	快递与配送服务
+FATURA	发票
+Alıcı	收票方
+Açıklama	项目
+Adet	数量
+Ara toplam	小计
+KDV	增值税
+Afiyet olsun!	祝您用餐愉快！
+Ana menüde hareketli 3D sahne	主菜单动态 3D 场景
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	关闭或画质为“低”时，主菜单显示静态图片。
+Görünüm	外观
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	卡通：菜单场景以平涂色块和硬朗阴影绘制，文字变为手写体。实验性功能。 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	笔刷效果为场景加上手绘般抖动的边缘和细腻的颗粒。
+Çizim tarzı	画风
+Çizgi film (deneme)	卡通（实验）
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	此版本尚无卡通画面：当前显示经典外观。
+Fırça efekti	笔刷效果
+Fırça şiddeti	笔刷强度
+Hafif	弱
+Güçlü	强
+Hedef	目标
+Vergi No	税号
+Fatura No	发票号
+Tarih	日期
+Son ödeme	付款期限
+Birim fiyat	单价
+Teşekkür ederiz!	谢谢惠顾！
+Pedalı çevir	转动踏板
+Zili çal	按响车铃
+Montu salla	晃动夹克
+Tekeri çevir	转动车轮
+Tabelayı salla	晃动招牌
+Çantayı salla	晃动背包
+Kepengi yokla	摇动卷帘门
+Lambayı aç / kapat	开 / 关台灯
+Dizüstünü aç / kapat	唤醒 / 休眠笔记本
+Saati kur	给时钟上弦
+Çantayı aç / kapat	打开 / 合上配送箱
+Tahmini varış	预计到达
+Müşteri	顾客
+{0} dk	{0}分钟
+Rozet	徽章
+Marka geliştirmesi	品牌升级
+KURYE	骑手
+Al · {0} puan	购买 · {0} 点
+Yükselt · {0} puan	升级 · {0} 点
+Elinde: {0} puan	持有：{0} 点
+{0} puan daha gerekli	还差 {0} 点
+Roket	火箭
+Yıldız	星星
+Taç	皇冠
+Burger	汉堡
+Pizza dilimi	披萨片
+Kalp	爱心
+Yeşil yaprak	叶子
+Pati	爪印
+Hız okları	速度箭头
+Konum pini	定位图钉
+Kanat	翅膀
+Alev	火焰
+Kronometre	秒表
+Kahve fincanı	咖啡杯
+Dünya	地球
+Kalkan	盾牌
+Kurye çantası	配送包
+Zil	铃铛
+Elmas	钻石
+Parlak güneş	太阳
+Kâğıt uçak	纸飞机
+Çatal bıçak	刀叉
+Düz	纯色
+Dikey ikiye bölünmüş	左右对分
+Yatay ikiye bölünmüş	上下对分
+Çapraz bölünmüş	对角对分
+Çapraz bant	斜带
+Dikey şeritler	竖条纹
+Yatay şeritler	横条纹
+Dama	棋盘格
+Dolu daire	圆盘
+Ok bandı	V 形带
+Çerçeve	边框
+Baş harf	首字母
+Renkler	颜色
+Arma	徽标
+SİMGE RENGİ	图标颜色
+ÖZEL RENK · SİMGE RENGİ	自定义颜色 · 图标颜色
+SİMGE	图标
+DESEN	图案
+Yeni şirket bu yuvaya kaydedilir.	新公司将保存到此存档位。
+Henüz kapanmış gün yok	还没有结算过的一天
+Son {0} gün · günlük net kâr	最近{0}天 · 每日净利润
+Işığı yak	开灯
+Işığı kapat	关灯
+Faturayı cuma öde!	周五交账单！
+Burger Queen ile görüş	约 Burger Queen 面谈
+Yağmurda bonus ver	下雨天发奖金
+Yeni bisiklet: 2 adet	新自行车：2辆
+Kurye hizmetleri	配送服务
+Şube müdürü	分店经理
+Bisiklet tamiri	自行车维修
+Yapılacaklar	待办事项
+Kurye maaşları 15'inde	15号发骑手工资
+Kira: ayın 1'i	房租：每月1号
+Kask siparişi ver	订购头盔
+Vergi beyanı	报税
+Banka	银行
+Faturalar {0}	账单 {0}
+Kurye sözleşmeleri	骑手合同
+Yakıt	燃油
+Pompa {0}	{0}号加油机
+Kurşunsuz 95	95号无铅汽油
+Teşekkürler!	谢谢惠顾！
+Teslimat fişi	配送单
+Sipariş no	订单号
+Kira makbuzu	租金收据
+Garaj kirası	车库租金
+Yeni rozet açılabilir	可解锁新徽章
+Fatura ödendi	账单已支付
+Tecrübe puanı kazandın	获得了经验点
+{0} harcanabilir puanın var	你有 {0} 点可用点数
+şimdi	现在
+Geçerlilik	有效期至
+BAŞARI BELGESİ	荣誉证书
+{0} şirketine verilmiştir	授予 {0}
+ödeme	付款
+fatura	账单
+tatil	假日

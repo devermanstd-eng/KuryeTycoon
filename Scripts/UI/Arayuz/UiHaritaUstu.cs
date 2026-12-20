@@ -149,7 +149,7 @@ namespace KuryeTycoon
         void UiOlaylarKur()
         {
             olayKok = U.El(katHud, "olaylar");
-            olayKenar = V2Zemin(olayKok, 24f).kenar;   // HUD v2: krem zemin; uyarı varken kenar kırmızı
+            olayKenar = V2Zemin(olayKok, V2YayKart).kenar;   // HUD v2: krem zemin; uyarı varken kenar kırmızı
             var bas = U.Tikla(U.El(olayKok, "olaylar-baslik"), () => OlaylarKucuk = !OlaylarKucuk);
             olayBaslikSimge = U.Simge(bas, Icons.Kind.Warning, U.Uyari, 14f);
             olayBaslik = U.Kalin(bas, "", "kucuk", "olaylar-baslik-yazi");
@@ -250,7 +250,7 @@ namespace KuryeTycoon
         {
             hedefKok = U.Tikla(U.El(katHud, "hedef-kutu"), () => OpenTab(Tab.Hedefler));
             hedefKok.style.left = DockW + 10f;
-            V2SirketKenari(V2Zemin(hedefKok, 24f).kenar);   // HUD v2: krem zemin, şirket rengi kenar
+            V2SirketKenari(V2Zemin(hedefKok, V2YayKart).kenar);   // HUD v2: krem zemin, şirket rengi kenar
             hedefSenaryo = U.Kalin(hedefKok, "", "kucuk");   // senaryo ilerlemesi (Senaryo.cs)
             hedefSenaryo.style.marginBottom = 6;
             hedefSenaryo.style.whiteSpace = WhiteSpace.Normal;

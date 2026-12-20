@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	自分�
 Kayıtlar / Yeni oyun	セーブ／ニューゲーム
 Çıkış	終了
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	初回起動：街のモデルを準備中… {0:0}%（待たずに始めることもできます）
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · セーブ
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · セーブ
 Kayıtlı oyunlar	セーブデータ
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	セーブデータをロードするか、空きスロットで新しい会社を始めましょう。ゲームは毎晩そのスロットに自動保存されます。
-KURYE TYCOON · AYARLAR	KURYE TYCOON · 設定
+ORDER PLEASE · AYARLAR	ORDER PLEASE · 設定
+SON OYUN	前回のゲーム
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	昼(12:00–14:00)と夜(18:00–21:00)のピーク前に、十分な配達員をオンラインにしておこう。待たされた注文はキャンセルされます。
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	悪天候は注文を呼ぶ。雨の日は注文が増えるが、配達員は遅くなる。
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	キャンセルされた注文は星1つと数えられる。評判は直近2週間の顧客評価です。
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	配達員を増やしすぎると1件あたりの稼ぎが減る。稼げず疲れた配達員は辞めてしまうことも。
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	ライバルが価格競争を仕掛けてくることも。放っておくと、その地区の顧客ロイヤルティは元に戻らない。
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	金庫に余裕を残しておこう。請求書と税金がやって来る。残高がマイナスのまま戻らなければ倒産です。
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	倒産は終わりじゃない。経験ポイントを獲得し、「経験」で永続バッジを手に入れよう。
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	毎週月曜日に6つの目標が届く。達成した目標の報酬はすぐに金庫に入ります。
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	このPCに保存されます。プレイ中はEsc > 設定でさらに多くの設定ができます。
 Otomatik	自動
 Ekran ({0})	画面（{0}）
@@ -2537,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	サウンド
 Ekran	ディスプレイ
 Ekran modu	表示モード
+Klavye	キーボード
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	操作のキーをクリックしてから、新しいキーを押します。そのキーが別の操作で使われている場合は、2つが入れ替わります。 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc、Enter、Tab、F9、F10 は割り当てできません。キー設定はこのパソコンに保存され、すべてのセーブで有効です。
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	「{0}」の新しいキーを押してください…（Esc：キャンセル）
+{0} tuşu atanamaz.	{0} キーは割り当てできません。
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}。このキーは「{2}」で使われていたため、そちらは {3} になりました。
+Bütün tuşlar varsayılana döndü.	すべてのキーを初期設定に戻しました。
+Değiştirmek için tuşa tıkla.	変更するにはキーをクリックします。
+Varsayılan tuşlara dön	キーを初期設定に戻す
+Sabit tuşlar ve fare	固定キーとマウス
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc：メニュー／戻る · F10：フォトモード（UIを隠す） · F9：デバッグレポート · Tab：建物の中で視点を切り替え
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	マウス：左ドラッグ＝マップを移動 · 右ドラッグ＝回転 · ホイール＝拡大／縮小 · クリック＝選択
+Duraklat / devam et	一時停止／再開
+Kamerayı sola kaydır	カメラを左へ
+Kamerayı sağa kaydır	カメラを右へ
+Kamerayı yukarı kaydır	カメラを上へ
+Kamerayı aşağı kaydır	カメラを下へ
+Yakınlaş	拡大
+Uzaklaş	縮小
+Haritayı sola döndür	マップを左に回転
+Haritayı sağa döndür	マップを右に回転
+Kuzeye çevir	北向きに戻す
+Düz harita görünümü	平面マップ表示
+Bütün haritayı göster	マップ全体を表示
+Harita katmanını değiştir	マップレイヤーを切り替え
+Oyun hızı {0}×	ゲーム速度 {0}×
+Zaman	時間
+Kamera	カメラ
+Boşluk	スペース
 Çözünürlük (şu an {0} × {1})	解像度（現在 {0} × {1}）
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Unityエディターでは表示モードと解像度は変わりません。ビルド版のゲームで適用されます。
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	UIスタイル（v2 ハッピー：明るいパネル、3Dアイコン · クラシック：ダーク）
@@ -3679,7 +3717,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	街は生きています：昼夜、天候、交通、街のイベントが注文と配達員に影響します。
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	最初の目標：銀行ローンを期日通りに返済すること。その次は：街一番の配達会社になること。
 ← Kayıtlar	← セーブ
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · ニューゲーム
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · ニューゲーム
 Kurye Şirketini Kur	配達会社を設立しよう
 Geliştirici testi	開発者テスト
 YENİ OYUNUN KAYIT YUVASI	ニューゲームのセーブスロット
@@ -4845,6 +4883,7 @@ Kırılgan pasta	崩れやすいケーキ
 Ünlü müşteri	有名人の顧客
 Altın sipariş	ゴールデン注文
 Yeni sipariş türü: {0}	新しい注文タイプ：{0}
+Yeni sipariş	新しい注文
 Ek ücret	追加料金
 Güzel	ナイス
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	お急ぎの顧客：約束時間が30%短い代わりに配達料が70%増し。遅れたら追加料金を返金します。
@@ -6614,3 +6653,255 @@ Yemeği soğuk götürüyor (~%{0:0})	料理を冷めた状態で届ける（約
 : termal çantası yok	：保温バッグなし
 . En çok: {0} %{1:0} ({2})	。最も多いのは{0} {1:0}%（{2}）
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	。配達員{0}人がよく料理を冷めた状態で届け、保温バッグを持っていません（装備）
+{0} ortada	賭け金 {0}
+YAZI!	表！
++{0} · tıkla: devam	+{0} · クリックで続ける
+TURA…	裏……
+−{0} · tıkla: devam	−{0} · クリックで続ける
+Para ve büyüme	お金と成長
+Kalite	品質
+Şirket ve şehirler	会社と都市
+yok	なし
+robot	ロボット
+komisyon	手数料
+{0}/ay	{0}/月
+ÖDENDİ	支払済
+GEÇ ÖDENDİ	遅延支払
+GECİKTİ	期限切れ
+{0} gün gecikti!	{0}日遅延！
+bugün son gün!	今日が期限！
+ · ödemeye hazır	 · 支払い可能
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	次の請求書：バーは使える資金でどれだけ払えるかを示します。クリックで請求書を開く。
+{0} artık {1}!	{0}が{1}に昇格！
+{0} açıldı!	{0}が開放！
+Yeni dükkanlarla sözleşme yapabilirsin.	新しい店と契約できます。
+Başarım: {0}	実績：{0}
+Sıradaki fatura yarın geliyor	次の請求書は明日届く
+Sıradaki fatura {0} gün sonra geliyor	次の請求書は{0}日後
+Büyük Denetim	大型税務調査
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	創業時の借金完済から{0}日後に来る大型税務調査を支払う。
+kuruluş borcundan sonra	創業時の借金の後
+{0} gün sonra gelir	{0}日後に来る
+açık: {0} · son gün {1} gün sonra	未払い: {0} · 期限まで{1}日
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	まだ気を抜かないで。{0}日後に税務調査官が大型税務調査に来ます。先週の稼ぎをもとに大きな差額を指摘され、
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	支払いの猶予は1週間です。今のうちに資金を貯めておきましょう。\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	税務調査官が創業以来の帳簿をすべて調べ、大きな差額を見つけました。
+Büyük Denetim!	大型税務調査！
+Kapıda üç müfettiş var. {0} 	玄関に調査官が3人。{0}
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	支払額: {0}、{1}日以内(1日あたり約{2})。\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	遅れると、他の請求書と同じく取り立て屋と差し押さえが来ます。期限前に払えば、達人アルバムのカードを獲得。
+Denetim bitti!	調査終了！
+Müfettişler defterleri kapattı: temiz çıktın.	調査官が帳簿を閉じました。潔白です。
+Geç de olsa ödendi. Müfettişler gitti.	遅れはしたが支払い完了。調査官は帰りました。
+Cesaret	度胸
+komisyon +%3	手数料+3%
+sipariş +%3	注文+3%
+Tahsilatçısız	取り立てなし
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	取り立ての天引きも差し押さえも一度もなく、創業時の借金を完済する。
+haciz cezası −%25	差し押さえの罰金−25%
+Tefecisiz özgürlük	高利貸しいらず
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	高利貸しから一度も借りずに創業時の借金を完済する。
+tefeci faizi −%20	高利貸しの利息−20%
+Erkenci	早起き
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	創業時の請求書6枚すべてを期限の2日以上前に支払う。
+kuruluş faturalarına +1 gün süre	創業時の請求書の期限+1日
+Temiz denetim	クリーンな調査
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	大型税務調査を期限前に、取り立てなしで支払う。
+komisyon +%2	手数料+2%
+Fırtınada kusursuz	嵐でも完璧
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	嵐の日を配達80件以上、キャンセルなしで終える。
+Az kişiyle çok iş	少人数で大仕事
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	配達員8人以下(ロボット含む)で1日150件配達する。
+moral +3	士気+3
+Sıcak sıcak	アツアツ
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	配達100件以上(うち温かい料理20件以上)の日に、冷めた料理を1件も届けない。
+sipariş +%2	注文+2%
+Akşam yoğunluğu	夕食ラッシュ
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	ある晩の18:00〜21:00に60件配達し、その時間帯の注文を1件も逃さない。
+Dipten zirveye	どん底から頂点へ
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	資金がマイナスになった後、同じ周回で50 000 €に到達する。
+iflasta tecrübe +%10	倒産時の経験+10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	ある夜の22:00〜03:00に40件配達し、1件も遅れない。
+sen yokken +1 saat	不在中の収益+1時間
+Rakibi ez	ライバルを圧倒
+Bir haftayı %80 pazar payıyla kapat.	市場シェア80%で1週間を終える。
+kurye başvurusu +%10	配達員の応募+10%
+Albüm kartı: {0}	アルバムカード: {0}
+Kalıcı bonus: {0}.	永続ボーナス: {0}。
+{0} sayfası tamam: {1}.	{0}のページ完成: {1}。
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	達人アルバムの報酬: {0}カード(永続: {1})。
+Albüm	アルバム
+{0} / {1} kart açıldı.	{0} / {1}枚のカードを獲得。
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	アルバムのカードは遊んでいるだけでは手に入りません。どれも1回の周回の中で難しいことを求めます。獲得したカードは倒産しても売却しても消えず、
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	小さな永続ボーナスをくれます。ページをそろえるとページボーナスも付きます。
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	このゲームではアルバムは無効です。カードはクラシックゲームでのみ獲得できます(自動テストを除く)。
+Sayfa tamam: {0}.	ページ完成: {0}。
+Sayfa bonusu: {0}.	ページボーナス: {0}。
+(şimdi %{0:0})	(現在{0:0}%)
+Bonus: {0}	ボーナス: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	マイルストーン: 街の人があなたを知るようになりました。注文がフルペースで入ってきます。
+Bu döngüde bozuldu: tahsilatçı geldi.	このサイクルで失敗：取り立て屋が来た。
+Bu döngüde bozuldu: tefeciden borç alındı.	このサイクルで失敗：闇金から借りた。
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	このサイクルで失敗：請求書を早めに払わなかった。
+Bugün {0}/80 teslimat	今日 {0}/80 配達
+iptal oldu	キャンセル
+fırtına yok	嵐なし
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	今日 {0}/150 配達 · 配達員 {1} 人（最大 8）
+Bugün {0}/100 teslimat · {1}/20 sıcak	今日 {0}/100 配達 · 熱々 {1}/20
+soğuk gitti	冷めた
+Akşam teslimatı {0}/60	夕方の配達 {0}/60
+sipariş kaçtı	注文を逃した
+Kasa bu döngüde henüz eksiye düşmedi	このサイクルで資金はまだマイナスになっていない
+Kasa {0} / {1}	資金 {0} / {1}
+Gece teslimatı {0}/40	夜間配達 {0}/40
+geç kalan var	遅れた人がいる
+Geçen hafta pazar payı %{0:0} / %80	先週の市場シェア {0:0}% / 80%
+Kuruluş faturası {0}/{1}	設立の請求書 {0}/{1}
+Bu döngüde denetim geç ödendi.	このサイクルで監査の支払いが遅れた。
+Büyük Denetim bekleniyor	大監査を待っています
+Önce kuruluş borcu bitmeli	まず設立時の借金を返済
+Kazanıldı: duvarda asılı.	獲得：壁に飾られている。
+Henüz kazanılmadı.	まだ獲得していない。
+Seviye {0} / {1}	レベル {0} / {1}
+Ödül duvarı ({0} yeni)	表彰の壁（新着 {0}）
+Ödül duvarı	表彰の壁
+Ödül duvarı · {0}. yuva	表彰の壁 · スロット {0}
+Nasıl kazanıldı	獲得方法
+Nasıl kazanılır	獲得条件
+{0} sayfası · {1}/{2}	{0}ページ · {1}/{2}
+Bu döngüdeki ilerleme	このサイクルの進捗
+Tıkla: yakından bak.	クリック：近くで見る。
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	外側をクリックするか Esc キーで閉じます。
+ödül duvarı	表彰の壁
+Dil	言語
+Boş yuva	空きスロット
++ Yeni şirket kur	＋新しい会社を作る
+Hazır	準備完了
+Teslim et	配達する
+Kurye ve teslimat hizmetleri	宅配・配達サービス
+FATURA	請求書
+Alıcı	宛先
+Açıklama	内容
+Adet	数量
+Ara toplam	小計
+KDV	消費税
+Afiyet olsun!	ごゆっくりどうぞ！
+Ana menüde hareketli 3D sahne	メインメニューで動く3Dシーン
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	オフのとき、またはグラフィック品質が「低」のときは、メインメニューに静止画が表示されます。
+Görünüm	外観
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	カートゥーン: メニューの背景がフラットな色とくっきりした影で描かれ、文字は手書き風になります。試験的な機能です。 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	ブラシ効果は、背景に手描きのように揺れる輪郭と細かい粒子感を加えます。
+Çizim tarzı	描画スタイル
+Çizgi film (deneme)	カートゥーン（試験的）
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	このバージョンにはカートゥーン用の画像がありません。クラシック表示になります。
+Fırça efekti	ブラシ効果
+Fırça şiddeti	ブラシの強さ
+Hafif	弱
+Güçlü	強
+Hedef	目標
+Vergi No	登録番号
+Fatura No	請求書番号
+Tarih	日付
+Son ödeme	支払期限
+Birim fiyat	単価
+Teşekkür ederiz!	ありがとうございました！
+Pedalı çevir	ペダルを回す
+Zili çal	ベルを鳴らす
+Montu salla	ジャケットを揺らす
+Tekeri çevir	車輪を回す
+Tabelayı salla	看板を揺らす
+Çantayı salla	バッグを揺らす
+Kepengi yokla	シャッターを鳴らす
+Lambayı aç / kapat	ランプをオン / オフ
+Dizüstünü aç / kapat	ノートPCを起動 / スリープ
+Saati kur	時計を巻く
+Çantayı aç / kapat	バッグを開ける / 閉じる
+Tahmini varış	到着予定
+Müşteri	お客様
+{0} dk	{0}分
+Rozet	バッジ
+Marka geliştirmesi	ブランド強化
+KURYE	配達員
+Al · {0} puan	購入 · {0}ポイント
+Yükselt · {0} puan	強化 · {0}ポイント
+Elinde: {0} puan	所持: {0}ポイント
+{0} puan daha gerekli	あと{0}ポイント必要
+Roket	ロケット
+Yıldız	星
+Taç	王冠
+Burger	バーガー
+Pizza dilimi	ピザ一切れ
+Kalp	ハート
+Yeşil yaprak	葉っぱ
+Pati	肉球
+Hız okları	スピード矢印
+Konum pini	位置ピン
+Kanat	翼
+Alev	炎
+Kronometre	ストップウォッチ
+Kahve fincanı	コーヒーカップ
+Dünya	地球
+Kalkan	盾
+Kurye çantası	配達バッグ
+Zil	ベル
+Elmas	ダイヤ
+Parlak güneş	太陽
+Kâğıt uçak	紙飛行機
+Çatal bıçak	フォークとナイフ
+Düz	無地
+Dikey ikiye bölünmüş	縦二分割
+Yatay ikiye bölünmüş	横二分割
+Çapraz bölünmüş	斜め二分割
+Çapraz bant	斜め帯
+Dikey şeritler	縦ストライプ
+Yatay şeritler	横ストライプ
+Dama	市松模様
+Dolu daire	円
+Ok bandı	山形帯
+Çerçeve	枠
+Baş harf	頭文字
+Renkler	カラー
+Arma	エンブレム
+SİMGE RENGİ	アイコンカラー
+ÖZEL RENK · SİMGE RENGİ	カスタムカラー · アイコンカラー
+SİMGE	アイコン
+DESEN	模様
+Yeni şirket bu yuvaya kaydedilir.	新しい会社はこのスロットに保存されます。
+Henüz kapanmış gün yok	まだ締めた日がありません
+Son {0} gün · günlük net kâr	直近{0}日 · 1日あたりの純利益
+Işığı yak	明かりをつける
+Işığı kapat	明かりを消す
+Faturayı cuma öde!	金曜に請求書を払う！
+Burger Queen ile görüş	Burger Queenと打ち合わせ
+Yağmurda bonus ver	雨の日はボーナス
+Yeni bisiklet: 2 adet	新しい自転車：2台
+Kurye hizmetleri	配達サービス
+Şube müdürü	店長
+Bisiklet tamiri	自転車修理
+Yapılacaklar	やること
+Kurye maaşları 15'inde	配達員の給料は15日
+Kira: ayın 1'i	家賃：毎月1日
+Kask siparişi ver	ヘルメットを注文
+Vergi beyanı	確定申告
+Banka	銀行
+Faturalar {0}	請求書 {0}
+Kurye sözleşmeleri	配達員契約書
+Yakıt	燃料
+Pompa {0}	給油機 {0}
+Kurşunsuz 95	レギュラー95
+Teşekkürler!	ありがとうございました
+Teslimat fişi	配達伝票
+Sipariş no	注文番号
+Kira makbuzu	家賃領収書
+Garaj kirası	ガレージ賃料
+Yeni rozet açılabilir	新しいバッジを解放できます
+Fatura ödendi	請求書を支払いました
+Tecrübe puanı kazandın	経験ポイントを獲得しました
+{0} harcanabilir puanın var	使えるポイント：{0}
+şimdi	今
+Geçerlilik	有効期限
+BAŞARI BELGESİ	表彰状
+{0} şirketine verilmiştir	{0} 殿
+ödeme	支払い
+fatura	請求
+tatil	祝日

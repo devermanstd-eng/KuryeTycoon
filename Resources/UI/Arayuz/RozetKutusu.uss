@@ -1,0 +1,607 @@
+/* ---------------------------------------------------------------- u190: rozet kutusu (UiRozetPanosu.cs)
+   Rozet panosunun ortası: Blender'da önceden render edilmiş mücevher kutusu (Resources/UI/RozetKutusu/kutu.png) ve üstüne
+   yerleşim tablosuna (yerlesim.json) göre dizilen rozetler / marka nesneleri. Kutu 1200 px genişlikte tasarlanır ve kod
+   onu alana sığdırmak için ölçekler (yazılar da birlikte büyür / küçülür). Kodda pano-perde'ye eklenir; Kurye.uss'e
+   dokunmaz. PNG'ler yoksa ".yedek" sınıfıyla düz şekillerle çizilir. */
+
+.rk-alan {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-self: stretch;
+    position: relative;
+    overflow: visible;
+}
+.rk-kutu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+}
+.rk-zemin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* yuva: rozet ya da marka nesnesi */
+.rk-yuva {
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    transition-property: rotate;
+    transition-duration: 0.08s;
+}
+.rk-yuva.salla { rotate: 9deg; }
+.rk-yuva.salla2 { rotate: -9deg; }
+.rk-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale, -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+}
+.rk-yuva:hover > .rk-pin { scale: 1.1 1.1; }
+/* alınmamış: soluk, kahverengiye çalan siluet (u192: önceki neredeyse siyahtı, ne olduğu anlaşılmıyordu; şimdi biçim ve
+   kabartma seçilir, renk yok); puanı yetiyorsa daha aydınlık, üstüne gelince neredeyse tam renk */
+.rk-yuva.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(118, 92, 84, 0.9); }
+.rk-yuva.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgba(156, 124, 112, 0.95); }
+.rk-yuva.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(186, 150, 122); }
+.rk-yuva.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(236, 214, 190); }
+/* u220: çekmecedeki marka geliştirmeleri: çekmece kutunun gölgesinde ve koyu kadifede, aynı koyu siluet orada ne olduğu
+   anlaşılmayacak kadar sönük kalıyordu. Alınmamışken de açık, sıcak bir ton (renk yine yok), puanı yetince neredeyse tam renk. */
+.rk-yuva.rk-nesne.kilitli > .rk-pin { -unity-background-image-tint-color: rgba(178, 150, 134, 0.96); }
+.rk-yuva.rk-nesne.kilitli:hover > .rk-pin { -unity-background-image-tint-color: rgb(214, 190, 172); }
+.rk-yuva.rk-nesne.kilitli.alinir > .rk-pin { -unity-background-image-tint-color: rgb(218, 190, 164); }
+.rk-yuva.rk-nesne.kilitli.alinir:hover > .rk-pin { -unity-background-image-tint-color: rgb(246, 232, 214); }
+/* PNG yoksa: yuvarlak rozet ve düz simge */
+.rk-pin.yedek {
+    left: 10%;
+    top: 10%;
+    right: 10%;
+    bottom: 10%;
+    border-radius: 999px;
+    border-width: 3px;
+    border-color: rgb(214, 174, 92);
+    background-color: rgb(46, 26, 30);
+}
+.rk-yuva.kilitli > .rk-pin.yedek { opacity: 0.4; }
+.rk-yuva.kilitli.alinir > .rk-pin.yedek { opacity: 0.75; }
+
+/* puanı yeten: arkasında nabız gibi atan altın parıltı */
+.rk-parilti {
+    position: absolute;
+    left: -30%;
+    top: -30%;
+    right: -30%;
+    bottom: -30%;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.5;
+    scale: 0.92 0.92;
+    transition-property: opacity, scale;
+    transition-duration: 0.9s;
+}
+.rk-kutu.nabiz .rk-parilti { opacity: 1; scale: 1.08 1.08; }
+
+/* pirinç plakalar: fiyat, kapak levhası, çekmece levhası (plakanın kendisi kutu.png'de) */
+.rk-etiket, .rk-levha {
+    position: absolute;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+/* u192: yıldız ve sayı plakanın ortasında tek koyu hapta (eskiden yalnız sayının arkası koyuydu; sarı yıldız pirinç
+   plakanın üstünde kayboluyordu). Hap plakadan küçük: kenarda pirinç görünür, plaka ile yazı birlikte okunur. */
+.rk-etiket-ic {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 78%;
+    padding: 0 7px 0 5px;
+    border-radius: 5px;
+    background-color: rgba(26, 13, 6, 0.86);
+    border-width: 1px;
+    border-color: rgba(255, 220, 140, 0.38);
+}
+/* yıldızın rengi koddan (U.Simge satır içi ton), burada yalnız saydamlık */
+.pano-perde .rk-kutu .rk-etiket-yazi {
+    font-size: 16px; color: rgb(255, 240, 212); white-space: nowrap; margin-left: 4px; -unity-text-align: middle-center;
+    -unity-font-style: bold; padding: 0;
+}
+.pano-perde .rk-kutu .rk-etiket.tamam .rk-etiket-yazi { color: rgb(150, 236, 140); margin-left: 0; font-size: 17px; }
+.pano-perde .rk-kutu .rk-etiket.tamam .rk-etiket-ic { padding: 0 10px 0 10px; }
+.pano-perde .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(236, 206, 186); }
+.rk-etiket.yetmez .rk-etiket-yildiz { opacity: 0.8; }
+.pano-perde .rk-kutu .rk-levha-yazi { font-size: 20px; color: rgb(52, 30, 10); white-space: nowrap; }
+.pano-perde .rk-kutu .rk-levha-sayi { font-size: 16px; color: rgb(92, 58, 20); white-space: nowrap; margin-left: 10px; }
+/* u196: çekmece levhası kutunun gölgesinde kalıyor, koyu kahve yazı pirinçte okunmuyordu. Fiyat plakalarıyla aynı dil:
+   plakanın ortasında koyu hap, krem yazı (kenarda pirinç görünür). */
+.pano-perde .rk-kutu .rk-levha-cekmece .rk-levha-yazi {
+    font-size: 13px;
+    color: rgb(250, 236, 208);
+    letter-spacing: 0.6px;
+    padding: 1px 12px 2px 12px;
+    border-radius: 5px;
+    background-color: rgba(26, 13, 6, 0.86);
+    border-width: 1px;
+    border-color: rgba(255, 220, 140, 0.38);
+}
+
+/* seviye pip'leri (marka geliştirmeleri) */
+.rk-pipler { position: absolute; flex-direction: row; align-items: center; justify-content: center; }
+.rk-pip {
+    width: 11px;
+    height: 11px;
+    margin: 0 2px 0 2px;
+    border-radius: 6px;
+    border-width: 1.5px;
+    border-color: rgba(214, 178, 110, 0.75);   /* u192: koyu çekmecede boş pip de seçilsin */
+    background-color: rgba(26, 13, 8, 0.85);
+}
+.rk-pip.dolu { background-color: rgb(255, 198, 70); border-color: rgb(140, 96, 26); }
+
+/* BMBP tarzı bilgi kutusu: koyu, ince çerçeveli */
+.rk-ipucu {
+    position: absolute;
+    width: 300px;
+    padding: 10px 14px 11px 14px;
+    background-color: rgba(16, 10, 9, 0.96);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.75);
+    border-radius: 10px;   /* u196: sahnedeki panellerle aynı köşe */
+    translate: -50% -100%;
+}
+.pano-perde .rk-ipucu .rk-ipucu-ad { font-size: 17px; color: rgb(250, 238, 214); white-space: normal; }
+.pano-perde .rk-ipucu .rk-ipucu-tur { font-size: 11.5px; color: rgb(196, 160, 98); white-space: normal; margin-top: 1px; }
+.pano-perde .rk-ipucu .rk-ipucu-etki { font-size: 13px; color: rgb(226, 214, 196); white-space: normal; margin: 7px 0 7px 0; }
+.pano-perde .rk-ipucu .rk-ipucu-bedel { font-size: 13px; white-space: normal; }
+.rk-ipucu-cizgi { height: 1px; background-color: rgba(214, 178, 110, 0.3); margin-top: 7px; }
+
+/* yedek kutu (kutu.png yoksa): düz şekiller */
+.rk-y { position: absolute; }
+.rk-y-ahsap {
+    background-color: rgb(58, 32, 18);
+    border-width: 3px;
+    border-color: rgb(30, 15, 8);
+    border-radius: 10px;
+}
+.rk-y-kadife {
+    background-color: rgb(106, 20, 38);
+    border-width: 2px;
+    border-color: rgb(62, 10, 22);
+    border-radius: 6px;
+}
+.rk-kutu.yedek .rk-yuva {
+    border-radius: 999px;
+    background-color: rgb(62, 10, 22);
+    border-width: 2px;
+    border-color: rgb(196, 156, 80);
+}
+.rk-kutu.yedek .rk-etiket-ic { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.rk-kutu.yedek .rk-etiket, .rk-kutu.yedek .rk-levha {
+    background-color: rgb(214, 174, 92);
+    border-width: 1.5px;
+    border-color: rgb(142, 108, 46);
+    border-radius: 3px;
+}
+
+/* ---------------------------------------------------------------- u190b: sahne (karanlık oda, çalışma masası)
+   sahne.png perdeyi kaplar (cover); kutu katmanı (.rk-kutu) perdenin doğrudan çocuğu, kod onu sahnedeki kutuya oturtur.
+   Zemin karanlık olduğu için başlık, puan hapı ve "Nasıl çalışır?" kartı koyu yarı saydam ve açık yazılı (açık temada da).
+   Seçiciler üç sınıflı: Kurye.uss / HudV2.uss'teki ".hud-v2 .pano-perde" ve ".hud-v2 .modal-kart" kurallarını geçsin. */
+.rk-sahne {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.pano-perde.rk-sahneli.rk-koyu {
+    background-color: rgb(10, 7, 5);
+    --yazi: rgb(245, 236, 220);
+    --soluk: rgb(204, 188, 164);
+    --etiket: rgb(214, 190, 150);
+}
+/* u192: sahnedeki bütün arayüz öğeleri aynı koyu panelde (koyu ceviz, ince pirinç kenar): başlık, geri, puan hapı,
+   "Nasıl çalışır?" kartı, alttaki düğmeler. Masadaki eşyaların (fatura, telefon, paralar) üstüne gelse de okunur ve
+   sahneye ait görünür. Vurgu düğmesinin rengi koddan (satır içi) gelir, ona dokunulmaz. */
+.pano-perde.rk-sahneli.rk-koyu .pano-baslik-kutu {
+    padding: 5px 16px 7px 14px;
+    border-radius: 12px;
+    background-color: rgba(18, 11, 8, 0.86);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.5);
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-baslik { color: rgb(250, 240, 222); font-size: 24px; }
+.pano-perde.rk-sahneli.rk-koyu .pano-baslik-alt { color: rgb(214, 196, 168); }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.pano-geri,
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg {
+    background-color: rgba(18, 11, 8, 0.9);
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-color: rgba(214, 178, 110, 0.6);
+    border-bottom-color: rgba(120, 88, 40, 0.9);
+    color: rgb(250, 238, 214);
+    opacity: 1;
+    border-radius: 12px;   /* u196: geri düğmesi (hap) ve alt düğmeler de panellerle aynı köşede */
+}
+.pano-perde.rk-sahneli.rk-koyu Button.dg.pano-geri:hover,
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:hover {
+    background-color: rgba(44, 28, 18, 0.95);
+    border-color: rgba(240, 204, 130, 0.9);
+}
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg .masa-dg-yazi { color: rgb(250, 238, 214); }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg .masa-dg-alt { color: rgb(204, 186, 158); }
+/* devre dışı ("Puanları geri al", harcanan yokken). u196: zemin öbür panellerle aynı koyulukta (0.82 saydamlıkta masanın
+   parlak yerinde süt gibi gri görünüyordu); devre dışı olduğu kalın alt kenarın (basılabilir düğme) kalkmasından, soluk
+   kenar ve yazıdan anlaşılır. Kenar 1 px + üstte 2 px boşluk: yazı yerinden oynamaz. */
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled,
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled {
+    opacity: 1;
+    background-color: rgba(18, 11, 8, 0.9);
+    border-color: rgba(214, 178, 110, 0.22);
+    border-bottom-color: rgba(214, 178, 110, 0.22);
+    border-bottom-width: 1px;
+    padding-bottom: 2px;
+}
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-yazi,
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-yazi { color: rgb(196, 182, 162); opacity: 1; }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg:disabled .masa-dg-alt,
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.unity-disabled .masa-dg-alt { color: rgb(176, 162, 142); opacity: 1; font-size: 11.5px; }   /* u199: alt yazı (128, 117, 103) koyu zeminde okunmuyordu */
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike {
+    background-color: rgba(96, 22, 16, 0.94);
+    border-color: rgb(236, 112, 92);
+    border-bottom-color: rgb(150, 40, 28);
+}
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike .masa-dg-yazi { color: rgb(255, 226, 214); }
+.pano-perde.rk-sahneli.rk-koyu Button.dg.masa-dg.tehlike .masa-dg-alt { color: rgb(246, 180, 160); }
+/* u196: sağ sütun tek hizada: puan hapı "Nasıl çalışır?" kartıyla aynı genişlikte (304) ve aynı köşede, kart hemen
+   altında başlar (eskiden kart dikeyde ortalanıyordu: hapla sol kenarları tutmuyor, arada sahnedeki fatura yarım
+   görünüyordu). Kartın altı masaya kalır: fatura, kalem ve paralar orada (rozet_kutusu.py > masa_ciz). */
+.pano-perde.rk-sahneli.rk-koyu .pano-hap {
+    background-color: rgba(18, 11, 8, 0.9);
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 12px;
+    width: 304px;
+    height: 48px;
+    justify-content: center;
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-yazi { color: rgb(255, 214, 120); }
+.pano-perde.rk-sahneli.rk-koyu .pano-hap .masa-hap-alt { color: rgb(204, 188, 164); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi {
+    background-color: rgba(18, 11, 8, 0.9);
+    border-width: 1px;
+    border-bottom-width: 1px;
+    border-color: rgba(214, 178, 110, 0.55);
+    border-radius: 12px;
+    align-self: flex-start;
+}
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .yazi { color: rgb(226, 214, 196); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-bilgi-baslik { color: rgb(250, 238, 214); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .pano-satir-ad { color: rgb(196, 176, 148); }
+.pano-perde.rk-sahneli.rk-koyu .pano-bilgi .masa-ayrac { background-color: rgba(214, 178, 110, 0.3); }
+
+/* ---------------------------------------------------------------- u199: masadaki yazılar (dile göre)
+   Telefon ekranı, fatura ve sipariş fişindeki yazılar render'da yok; kod (RkYazilariKur) onları yazilar.json'daki yer,
+   boy ve açıyla sahnenin üstüne dizer. Katman sahnenin tasarım boyunda (1920 x 1080), kod sahneyle birlikte ölçekler.
+   Her yazı sıfır boyutlu bir kökte durur (kök döner); etiket köke göre sola / ortaya / sağa hizalanır (kod, satır içi). */
+.rk-yazilar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+    overflow: visible;
+}
+.rk-yz-kok {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+}
+.pano-perde .rk-yazilar .rk-yz {
+    position: absolute;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-left;
+    letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- u210: masadaki canlı katman
+   Sahne tek resim; hareket arayüzden: kahvenin üstünde buhar tutamları, yüzeyinde hafif parıltı, telefondaki grafiğin
+   ucunda nabız halkası (UiRozetPanosu.cs > RkCanliKur). Katman yazı katmanı gibi sahnenin tasarım boyunda, kod ölçekler;
+   yer, boy ve her karedeki translate / scale / opacity koddan (satır içi), görünüm burada. */
+.rk-canli {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: left top;
+    overflow: visible;
+}
+.rk-buhar, .rk-canli-parilti {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.rk-buhar { -unity-background-image-tint-color: rgb(246, 244, 240); }   /* ince, soluk buhar kıvrımı */
+.rk-canli-parilti { -unity-background-image-tint-color: rgb(255, 232, 200); opacity: 0.1; }
+.rk-canli-nabiz {
+    position: absolute;
+    border-radius: 50%;
+    border-width: 1.5px;
+    border-color: rgb(61, 139, 255);   /* telefondaki haritada kuryenin mavi noktası */
+}
+
+/* ---------------------------------------------------------------- telefonun kilit ekranı ve sahnedeki dörtgenler
+   Render'da telefonun ekranı yazısız (duvar kâğıdı, boş bildirim kartları); saat, tarih, bildirim metinleri ve şirket
+   rengindeki ışıma koddan (UiRozetPanosu.cs > RkKilitKur), canlı katmanın içinde. .rk-ekran üçlüsü (dış > orta > iç) sahnedeki
+   dörtgene koddan oturtulur (RkEkranKur: döndür · ölçekle · döndür); iç öğe yerel 300 px genişliğinde dizilir, boylar o ölçüde.
+   Yer, boy ve köşe yarıçapı koddan (satır içi); görünüm burada. .rk-kimlik-renk: yaka kartında şirket renginin karesi. */
+.rk-ekran { position: absolute; }
+.rk-ekran-orta, .rk-ekran-ic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.rk-kilit { overflow: hidden; }
+.rk-kilit-renk { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.pano-perde .rk-canli .rk-kilit-saat,
+.pano-perde .rk-canli .rk-kilit-tarih {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    overflow: visible;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+.pano-perde .rk-canli .rk-kilit-saat { letter-spacing: -1px; text-shadow: 0 2px 6px rgba(8, 10, 24, 0.45); }
+.pano-perde .rk-canli .rk-kilit-tarih { color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 3px rgba(8, 10, 24, 0.45); }
+.rk-kilit-kart { position: absolute; flex-direction: column; justify-content: center; overflow: hidden; }
+.rk-kilit-ust { flex-direction: row; align-items: center; flex-shrink: 0; }
+.pano-perde .rk-canli .rk-kilit-uyg,
+.pano-perde .rk-canli .rk-kilit-zaman,
+.pano-perde .rk-canli .rk-kilit-govde { margin: 0; padding: 0; letter-spacing: 0; }
+.pano-perde .rk-canli .rk-kilit-uyg {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.82);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+.pano-perde .rk-canli .rk-kilit-zaman {
+    flex-shrink: 0;
+    margin-left: 4px;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+}
+.pano-perde .rk-canli .rk-kilit-govde {
+    margin-top: 1px;
+    font-size: 15px;
+    color: rgb(255, 255, 255);
+    white-space: normal;
+    max-height: 38px;       /* en çok iki satır (uzun çeviri taşmasın) */
+    overflow: hidden;
+    -unity-text-align: upper-left;
+}
+.rk-kilit-cam { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.rk-kimlik-renk { border-radius: 22%; opacity: 0.94; }
+
+/* Yaka kartı şirketin renklerinde (UiRozetPanosu.cs > RkKimlikKur; yazı katmanının içinde, yazıların altında).
+   .rk-katman: sahne.png'den kesilmiş saydam, gri tonlu katman (kimlik_ana.png / kimlik_ikincil.png); yeri, boyu ve şirket
+   rengi (-unity-background-image-tint-color: çarpım, ışık ve gölge resimde kalır) koddan.
+   .rk-kimlik-arma: bandın solundaki şirket arması (UiArma; .rk-ekran üçlüsünün içinde, yerel 64 px); çerçeve rengi koddan. */
+.rk-katman {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.rk-kimlik-arma {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-width: 3px;
+    border-radius: 18%;
+    opacity: 0.97;
+}
+
+/* ---------------------------------------------------------------- u206: kutu temaları
+   Kutunun renkleri Blender'da temadan gelir (rozet_kutusu.py > TEMALAR); kod panoya "rk-tema-<ad>" sınıfını ekler
+   (yerlesim.json > tema). Burada yalnız kutunun üstüne binen arayüz parçaları temaya uyar: fiyat hapı (zemin, kenar,
+   yazı), kapak levhasının yazısı, çekmece levhasının hapı, seviye pip'leri. "klasik" yukarıdaki varsayılanlardır. */
+/* lacivert: bal meşe + lacivert kadife + pirinç */
+.pano-perde.rk-tema-lacivert .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-lacivert .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(10, 16, 36, 0.88); }
+.pano-perde.rk-tema-lacivert .rk-kutu .rk-pip { background-color: rgba(8, 14, 32, 0.85); }
+/* zümrüt: siyah lake + zümrüt kadife + altın */
+.pano-perde.rk-tema-zumrut .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-zumrut .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(4, 20, 14, 0.9); border-color: rgba(240, 206, 110, 0.5); }
+.pano-perde.rk-tema-zumrut .rk-kutu .rk-pip { background-color: rgba(4, 16, 11, 0.85); border-color: rgba(230, 190, 85, 0.8); }
+/* deri: kahve deri + krem süet + krom (plakalar gümüş: yazı arduvaz, hap koyu gri, kenar gümüş) */
+.pano-perde.rk-tema-deri .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-deri .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(22, 24, 28, 0.9); border-color: rgba(226, 232, 242, 0.45); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-etiket-yazi { color: rgb(240, 244, 250); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-etiket.yetmez .rk-etiket-yazi { color: rgb(206, 212, 222); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-levha-kapak .rk-levha-yazi { color: rgb(30, 34, 42); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-levha-sayi { color: rgb(70, 78, 92); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-levha-cekmece .rk-levha-yazi { color: rgb(236, 240, 246); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-pip { background-color: rgba(60, 50, 40, 0.75); border-color: rgba(236, 240, 246, 0.85); }
+.pano-perde.rk-tema-deri .rk-kutu .rk-pip.dolu { background-color: rgb(236, 240, 246); border-color: rgb(120, 128, 140); }
+/* kurye: mat antrasit + turuncu kadife + mat siyah metal (plakalar siyah: yazı açık, kenar turuncu) */
+.pano-perde.rk-tema-kurye .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-kurye .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(14, 14, 16, 0.92); border-color: rgba(240, 130, 50, 0.75); }
+.pano-perde.rk-tema-kurye .rk-kutu .rk-levha-kapak .rk-levha-yazi { color: rgb(255, 226, 196); }
+.pano-perde.rk-tema-kurye .rk-kutu .rk-levha-sayi { color: rgb(244, 150, 78); }
+.pano-perde.rk-tema-kurye .rk-kutu .rk-pip { background-color: rgba(20, 12, 6, 0.85); border-color: rgba(30, 30, 34, 0.9); }
+.pano-perde.rk-tema-kurye .rk-kutu .rk-pip.dolu { background-color: rgb(255, 232, 200); border-color: rgb(30, 30, 34); }
+/* bordo: maun + şarap bordosu + eskitilmiş pirinç */
+.pano-perde.rk-tema-bordo .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-bordo .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(28, 6, 12, 0.9); border-color: rgba(226, 190, 120, 0.4); }
+/* fildişi: fildişi lake + petrol mavisi kadife + roze altın */
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-etiket-ic,
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-levha-cekmece .rk-levha-yazi { background-color: rgba(8, 28, 34, 0.9); border-color: rgba(244, 196, 164, 0.5); }
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-levha-kapak .rk-levha-yazi { color: rgb(58, 30, 18); }
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-levha-sayi { color: rgb(110, 62, 40); }
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-pip { background-color: rgba(8, 28, 34, 0.85); border-color: rgba(240, 190, 156, 0.85); }
+.pano-perde.rk-tema-fildisi .rk-kutu .rk-pip.dolu { background-color: rgb(240, 180, 140); border-color: rgb(130, 80, 56); }
+
+/* ---------------------------------------------------------------- u214: odak görünümü
+   Rozete ya da marka geliştirmesine tıklayınca (UiRozetPanosu.cs > RkOdakAc): sahnenin bütün katmanları (.rk-sahne-kok)
+   hafifçe yakınlaşır, üstüne sahnenin bulanık kopyası biner (.rk-odak-bulanik), perde kararır ve kenarları gölgelenir; nesne
+   yuvasından kalkıp ortaya büyüyerek uçar (.rk-odak-nesne: translate / scale geçişi, değerleri koddan), yanında ayrıntı kartı
+   belirir. "rk-anlik": başlangıç değerleri geçişsiz yazılsın diye bir kare boyunca geçiş yok. Yakınlaşma (1.05) ve uçuş
+   süresi (0.46 s) kodda da var (RkOdakYakinlik, RkOdakSure). */
+.rk-sahne-kok {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
+    transition-property: scale;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-in-out-sine;
+}
+.pano-perde.rk-odak-acik .rk-sahne-kok { scale: 1.05 1.05; }
+.rk-odak-bulanik {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.45s;
+}
+.pano-perde.rk-odak-acik .rk-odak-bulanik { opacity: 0.8; }
+.rk-yuva.rk-odak-kaynak { opacity: 0; }   /* nesne yuvasından kalktı */
+
+.rk-odak {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.rk-odak-perde {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 5, 3, 0);
+    transition-property: background-color;
+    transition-duration: 0.45s;
+}
+.rk-odak.acik .rk-odak-perde { background-color: rgba(8, 5, 3, 0.5); }
+.rk-odak-kenar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.45s;
+}
+.rk-odak.acik .rk-odak-kenar { opacity: 1; }
+.rk-odak-isik {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
+.rk-odak-nesne {
+    position: absolute;
+    transition-property: translate, scale, opacity;
+    transition-duration: 0.46s;
+    transition-timing-function: ease-in-out-cubic;
+}
+.rk-odak.acik .rk-odak-nesne { transition-timing-function: ease-out-back; }
+.rk-odak-yuzer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+.rk-odak-resim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.rk-odak-parlak { opacity: 0; }
+/* henüz alınmamış: tam renk ama hafif soluk (yuvadaki siluetin aksine ne aldığını görürsün) */
+.rk-odak-nesne.kilitli .rk-odak-resim { -unity-background-image-tint-color: rgb(222, 210, 198); }
+.rk-odak-panel {
+    position: absolute;
+    translate: 28px -50%;
+    opacity: 0;
+    padding: 18px 22px 18px 22px;
+    background-color: rgba(16, 10, 8, 0.95);
+    border-width: 1px;
+    border-color: rgba(214, 178, 110, 0.7);
+    border-radius: 14px;
+    transition-property: opacity, translate;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-cubic;
+}
+.rk-odak.acik .rk-odak-panel { opacity: 1; translate: 0 -50%; transition-delay: 0.12s; }
+.rk-odak.rk-anlik,
+.rk-odak.rk-anlik * { transition-duration: 0s; transition-delay: 0s; }
+.pano-perde .rk-odak .rk-odak-tur { font-size: 12.5px; color: rgb(214, 178, 110); letter-spacing: 1.2px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-ad { font-size: 30px; color: rgb(252, 242, 224); white-space: normal; margin-top: 2px; }
+.pano-perde .rk-odak .rk-odak-alt { font-size: 14px; color: rgb(204, 186, 158); white-space: normal; margin-top: 4px; }
+.rk-odak-pipler { flex-direction: row; margin-top: 10px; }
+.rk-odak-pipler .rk-pip { width: 14px; height: 14px; border-radius: 7px; margin: 0 4px 0 0; }
+.rk-odak-cizgi { height: 1px; background-color: rgba(214, 178, 110, 0.3); margin: 14px 0 14px 0; }
+.pano-perde .rk-odak .rk-odak-etki { font-size: 17px; color: rgb(236, 226, 210); white-space: normal; }
+.rk-odak-bedel { flex-direction: row; align-items: center; }
+.pano-perde .rk-odak .rk-odak-bedel-yazi { font-size: 21px; color: rgb(255, 214, 120); margin-left: 6px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-elinde { font-size: 13px; color: rgb(196, 178, 150); margin-left: auto; padding-left: 12px; white-space: nowrap; }
+.pano-perde .rk-odak .rk-odak-eksik { font-size: 13.5px; margin-top: 6px; white-space: normal; }
+.pano-perde .rk-odak .rk-odak-durum { font-size: 19px; }
+.rk-odak-dugmeler { flex-direction: row; margin-top: 18px; }
+.rk-odak-dugmeler Button.dg.masa-dg { margin: 0 10px 0 0; }
+.rk-odak-dugmeler Button.dg.masa-dg.rk-odak-al { flex-grow: 1; }
+
+/* ---- Masa dokununca canlanır (UiRozetMasaCanli.cs): telefonun bildirimi ve titreşimi, yuvarlanan kalem, şıngırdayan
+   jetonlar, kahvenin dalgası. Hepsi canlı katmanda (.rk-canli), kutunun ve arayüzün altında. Yer ve boy koddan. */
+.rk-masa-kesit { position: absolute; overflow: hidden; }
+.rk-masa-kesit-ic,
+.rk-masa-kalem,
+.rk-masa-kalem-yama,
+.rk-masa-para-golge { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+.rk-masa-para-golge { -unity-background-image-tint-color: rgb(8, 6, 4); opacity: 0; }
+.rk-masa-tik { position: absolute; background-color: rgba(0, 0, 0, 0); }
+.rk-masa-kahve { position: absolute; overflow: hidden; }
+.rk-masa-halka {
+    position: absolute;
+    border-width: 1.5px;
+    border-color: rgb(206, 152, 98);   /* u253: kahvenin köpüğünün (fincan kenarındaki krema) rengi */
+    opacity: 0;
+}
+/* telefonun bildirim kartı: kilit ekranındaki kartların biçimi (render'daki kartlar buzlu cam; bu üstte, biraz daha dolu) */
+.rk-masa-bildirim {
+    background-color: rgba(52, 62, 124, 0.94);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.rk-masa-bildirim-simge {
+    background-color: rgb(250, 248, 244);
+    align-items: center;
+    justify-content: center;
+}

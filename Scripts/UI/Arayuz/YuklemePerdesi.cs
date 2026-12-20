@@ -10,7 +10,10 @@ namespace KuryeTycoon
     /// açılıştan sonraya kalan şehir işleri (geçici kutular, sokak donatıları: City3D.AcilisIlerleme) bitene kadar durur; bu sırada
     /// oyun saati durur ve şehir işleri karede çok daha fazla zaman alır (City3D.AcilisHizli). Perde kalkınca şehir dolu ve oyun akıcı.
     /// Binaların asıl modelleri (~70 sn) beklenmez: önceden olduğu gibi arka planda, ekrana yakın olanlardan başlayarak gelir.
-    /// Ayrı bir UIDocument (en üstte); oyun arayüzü yeniden kurulsa da yaşar. Görünüm: Kurye.uss "yukleme-*".
+    /// Ayrı bir UIDocument (en üstte); oyun arayüzü yeniden kurulsa da yaşar. Görünüm: Kurye.uss "yukleme-*"; u192: varsa ana menünün
+    /// arka planı (karartılmış) ve 3D "Order Please" logosu (AnaMenuGorselleri, AnaMenu.uss "yukleme-arka / -karart / -logo-resim").
+    /// Garaj arka planında şirketin renkleri, arması ve adı da görünür (GameUI.PerdeGaraj, UiYuklemeGaraj.cs): yeni oyunda az önce
+    /// kurulan şirket, kayıt yüklenirken o kaydın şirketi (Baslat'a verilir); verilmediyse yükleme bitince CompanyProfile'dan.
     /// </summary>
     public class YuklemePerdesi : MonoBehaviour
     {
@@ -42,12 +45,22 @@ namespace KuryeTycoon
         UIDocument doc;
         VisualElement kok, dolu;
         Label yazi;
+        GameUI.PerdeGaraj garaj;     // garaj arka planı ve şirketin görünümü (garaj görselleri yoksa null)
+        // Toon turu (deneme): perde kurulduğundaki garaj stili (AnaMenuGaraj.Surum) ve toon görünümü. Stil değişince perde bir
+        // sonraki açılışta baştan kurulur (toon render + OyunToon.uss "yukleme-perde.toon" + Comic Relief + fırça filtresi).
+        int garajSurum = -1;
+        bool toon;
+        int sirketSurum = -1;        // garaja en son yazılan CompanyProfile.Surum (-1: CompanyProfile'dan yazılmadı)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void OyunBasi() { I = null; }
 
-        /// <summary>Perdeyi açar; is (oyunu kuran iş) perde ekrana çizildikten sonra çalışır.</summary>
-        public static void Baslat(Action is_)
+        /// <summary>
+        /// Perdeyi açar; is (oyunu kuran iş) perde ekrana çizildikten sonra çalışır. sirket: garajda gösterilecek şirket (yeni
+        /// oyunda ArmaVeri.Simdiki, kayıt yüklenirken GameUI.PerdeSirketi(kayıt)). Verilmezse: oyun sürüyorsa (şehri yeniden kurma)
+        /// şimdiki şirket; değilse garaj boyasız açılır ve iş bitince (kayıt yüklendi) CompanyProfile'daki şirketle boyanır.
+        /// </summary>
+        public static void Baslat(Action is_, ArmaVeri? sirket = null)
         {
             if (I == null)
             {
@@ -55,10 +68,10 @@ namespace KuryeTycoon
                 DontDestroyOnLoad(go);
                 I = go.AddComponent<YuklemePerdesi>();
             }
-            I.Ac(is_);
+            I.Ac(is_, sirket);
         }
 
-        void Ac(Action a)
+        void Ac(Action a, ArmaVeri? sirket)
         {
             is_ = a;
             asama = Asama.Bekle;
@@ -67,12 +80,24 @@ namespace KuryeTycoon
             bekleKare = 3;   // panel kurulsun ve perde en az bir kez çizilsin
             baslangic = Time.realtimeSinceStartup;
             Kur();
+            sirketSurum = -1;
+            if (sirket == null && GameBootstrap.I != null && GameBootstrap.I.Started)
+            {
+                sirket = ArmaVeri.Simdiki;
+                sirketSurum = CompanyProfile.Surum;
+            }
+            garaj?.Yaz(sirket);
             kok.style.display = DisplayStyle.Flex;
             Yaz(Dil.L("Şehir kuruluyor…"), 0.06f);
         }
 
         void Update()
         {
+            if (asama != Asama.Yok)
+            {
+                garaj?.Canlandir();   // duvar saati
+                if (toon && garaj != null) FircaFiltre.Uygula(garaj.FiltreKap, Time.unscaledTime);   // toon: sahne fırça kenarlı (kapalıysa kendi söker)
+            }
             if (asama == Asama.Bekle)
             {
                 if (--bekleKare > 0) return;
@@ -82,6 +107,7 @@ namespace KuryeTycoon
                 catch (Exception e) { Debug.LogException(e); }
                 if (GameBootstrap.I == null || !GameBootstrap.I.Started) { Kapat(); return; }   // yükleme olmadı: kurulum ekranı kalır
                 asama = Asama.Doluyor;
+                SirketYaz();   // oyun kuruldu / kayıt yüklendi: garaj artık kesin olarak bu oyunun şirketiyle
                 dolmaBaslangic = Time.realtimeSinceStartup;
                 if (GameClock.I != null) { eskiDurgun = GameClock.I.Paused; GameClock.I.Paused = true; saatDurdu = true; }
                 City3D.AcilisHizli = true;
@@ -103,6 +129,7 @@ namespace KuryeTycoon
             if (asama == Asama.Doluyor)
             {
                 dolmaKare++;
+                SirketYaz();
                 if (gcSureKayit.Valid) gcSureMs += gcSureKayit.LastValue / 1e6;           // ns → ms (önceki kare)
                 if (gcAyrilanKayit.Valid) gcAyrilanMb += gcAyrilanKayit.LastValue / (1024.0 * 1024.0);
                 float p = City3D.I != null ? City3D.I.AcilisIlerleme : 1f;
@@ -143,6 +170,15 @@ namespace KuryeTycoon
             if (saatDurdu && GameClock.I != null) GameClock.I.Paused = eskiDurgun;
             saatDurdu = false;
             if (kok != null) kok.style.display = DisplayStyle.None;
+            if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
+        }
+
+        /// <summary>Garajı CompanyProfile'daki şirketle boyar (yalnız şirket değiştiyse: CompanyProfile.Surum).</summary>
+        void SirketYaz()
+        {
+            if (garaj == null || sirketSurum == CompanyProfile.Surum) return;
+            sirketSurum = CompanyProfile.Surum;
+            garaj.Yaz(ArmaVeri.Simdiki);
         }
 
         void Yaz(string metin, float oran)
@@ -153,7 +189,21 @@ namespace KuryeTycoon
 
         void Kur()
         {
+            if (doc != null && kok != null && garajSurum != AnaMenuGaraj.Surum)
+            {
+                // garaj stili (orijinal / toon) değişti: perdenin içeriği yeni stille baştan kurulur (belge ve panel kalır)
+                if (garaj != null) FircaFiltre.Kaldir(garaj.FiltreKap);
+                kok.RemoveFromHierarchy();
+                kok = null; garaj = null; dolu = null; yazi = null;
+            }
             if (doc != null && kok != null) return;
+            garajSurum = AnaMenuGaraj.Surum;
+            if (doc == null) BelgeKur();
+            IcerikKur();
+        }
+
+        void BelgeKur()
+        {
             panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.name = "Kurye Yükleme";
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -170,23 +220,58 @@ namespace KuryeTycoon
             doc = go.AddComponent<UIDocument>();
             doc.panelSettings = panel;
             go.SetActive(true);
+        }
 
+        void IcerikKur()
+        {
             var kokEl = doc.rootVisualElement;
             var uss = Resources.Load<StyleSheet>("UI/Arayuz/Kurye");
-            if (uss != null) kokEl.styleSheets.Add(uss);
+            if (uss != null && !kokEl.styleSheets.Contains(uss)) kokEl.styleSheets.Add(uss);
             kok = new VisualElement();
             kok.AddToClassList("yukleme-perde");
+            // toon turu (deneme): toon garaj seçiliyse perde de toon (düz lacivert çubuk, sarı dolgu, el yazısı)
+            toon = GameUI.OyunToon;
+            kok.EnableInClassList("toon", toon);
             kok.pickingMode = PickingMode.Position;   // perde açıkken tıklamalar alttaki ekrana gitmesin
             kokEl.Add(kok);
+            // u192: "Order Please" görselleri (ana menüdekiyle aynı; yoksa eski düz perde ve yazı logo)
+            var amStil = AnaMenuGorselleri.Stil;
+            if (amStil != null && !kokEl.styleSheets.Contains(amStil)) kokEl.styleSheets.Add(amStil);
+            GameUI.OyunToonStilleri(kokEl, toon);   // AnaMenu.uss'ten sonra (yukleme-karart'ı ezer); toon değilse çıkarır
+            if (AnaMenuGorselleri.PerdeArka != null)   // garaj arka planı varsa o (UiAnaMenuGaraj.cs), yoksa sokak
+            {
+                // garaj: sahne + şirket rengi katmanları, armalar, ad, tabela (yalnız garaj.png değil: o resimde şirket yok)
+                garaj = GameUI.PerdeGaraj.Kur(kok);
+                if (garaj == null)
+                {
+                    var arka = new VisualElement { pickingMode = PickingMode.Ignore };
+                    arka.AddToClassList("yukleme-arka");
+                    arka.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.PerdeArka);
+                    kok.Add(arka);
+                }
+                var karart = new VisualElement { pickingMode = PickingMode.Ignore };
+                karart.AddToClassList("yukleme-karart");
+                kok.Add(karart);
+            }
             var orta = new VisualElement();
             orta.AddToClassList("yukleme-orta");
             kok.Add(orta);
-            var ust = new Label("KURYE");
-            ust.AddToClassList("yukleme-logo-ust");
-            orta.Add(ust);
-            var logo = new Label("TYCOON");
-            logo.AddToClassList("yukleme-logo");
-            orta.Add(logo);
+            if (AnaMenuGorselleri.Logo != null)
+            {
+                var logoResim = new VisualElement { pickingMode = PickingMode.Ignore };
+                logoResim.AddToClassList("yukleme-logo-resim");
+                logoResim.style.backgroundImage = new StyleBackground(AnaMenuGorselleri.Logo);
+                orta.Add(logoResim);
+            }
+            else
+            {
+                var ust = new Label("ORDER");     // dil:yok (oyunun adı)
+                ust.AddToClassList("yukleme-logo-ust");
+                orta.Add(ust);
+                var logo = new Label("PLEASE!");  // dil:yok
+                logo.AddToClassList("yukleme-logo");
+                orta.Add(logo);
+            }
             var cubuk = new VisualElement();
             cubuk.AddToClassList("yukleme-cubuk");
             orta.Add(cubuk);
@@ -196,6 +281,8 @@ namespace KuryeTycoon
             yazi = new Label("");
             yazi.AddToClassList("yukleme-yazi");
             orta.Add(yazi);
+            var toonYazi = toon ? AnaMenuGorselleri.ToonYazi : null;   // dil özel yazı tipi istiyorsa null: dokunulmaz
+            if (toonYazi != null) kok.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(toonYazi));
         }
     }
 }

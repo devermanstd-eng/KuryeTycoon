@@ -8,6 +8,15 @@ namespace KuryeTycoon
         public static string Name = Dil.L("Swift Courier");
         public static Color Primary = new Color(0.0f, 0.62f, 0.87f);
         public static Color Secondary = Color.white;
+        /// <summary>Armanın simgesi: -1 = şirketin baş harfi, 0.. = UiArma.Simgeler'deki simge.</summary>
+        public static int ArmaSimge = -1;
+        /// <summary>Armanın deseni: 0 = düz, 1.. = UiArma.Desenler'deki desen (ikincil renkle).</summary>
+        public static int ArmaDesen = 0;
+        /// <summary>Simgenin / harfin rengi (varsayılan: ikincil renk).</summary>
+        public static Color ArmaRenk = Color.white;
+        /// <summary>Şirket değişince (yeni oyun, kayıt yükleme, kurulumda seçim) artar: marka dokuları yenilensin.</summary>
+        public static int Surum;
+        public static void Degisti() => Surum++;
         /// <summary>1–5 arası müşteri puanı ortalaması. Sipariş sayısını etkiler.</summary>
         public static float Reputation = 3.5f;
 
@@ -16,6 +25,10 @@ namespace KuryeTycoon
             Name = Dil.L("Swift Courier");
             Primary = new Color(0.0f, 0.62f, 0.87f);
             Secondary = Color.white;
+            ArmaSimge = -1;
+            ArmaDesen = 0;
+            ArmaRenk = Secondary;
+            Degisti();   // Surum sıfırlanmaz: eski sürümle üretilmiş marka dokusu yeniymiş gibi görünmesin
             Reputation = 3.5f;
             Itibar.Sifirla();
         }

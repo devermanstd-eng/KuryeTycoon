@@ -28,6 +28,9 @@ Kurallar (kurye_modeller.py ile aynı, Unity tarafı bunlara göre kurulu):
   • Kuryenin iskeleti ve animasyonları kurye_modeller.py'deki KEMIKLER / ANIMASYONLAR ile birebir aynı (oyun tek
     yürüme animasyonunu bütün karakterlere takar). Biri değişirse ikisi birlikte değişmeli. İskelet FBX'te "Iskelet" adını alır.
   • "SirketRengi" ve "SirketRengi2" ile başlayan malzemeler oyunda oyuncunun şirket renklerine boyanır (CharacterVisuals).
+  • "SirketLogo" ve "SirketAd" malzemeleri (çantada, montta, kasalarda ince levhalar; adlarında renk eki yok) oyunda markanın
+    çalışırken çizilen dokusunu alır (MarkaDokusu.Logo kare, MarkaDokusu.Ad 4:1 şerit). Yalnız bu levhaların UV'si 0–1
+    (bkz. levha); adları "SirketRengi" ile başlamaz, yoksa oyun onları düz renge boyardı.
   • "Cizgi" malzemesi ters kabuk dış çizgidir: Unity'de Universal Render Pipeline/Unlit, siyah.
   • "Isik_", "Cam_" ve "Vitrin_" malzemeleri gündüz kendi renginde, gece oyun (GeceIsiklari) yakar.
   • Renkler tek dokuda (StilizePalet.png, 8×8 renk karesi): her yüz kendi renginin karesine bakar; karenin içinde yukarıdan
@@ -86,11 +89,18 @@ PALET_DOKU = "StilizePalet.png"
 
 # Dokusuz (düz) malzemeler: oyun bunları adından tanır
 SR, SR2, ISIK, CIZ, CAM, VITRIN = "SirketRengi", "SirketRengi2", "Isik", "Cizgi", "Cam", "Vitrin"
-DUZ = {SR: SIRKET_RENGI, SR2: SIRKET_RENGI2, ISIK: ISIK_RENGI, CIZ: CIZGI_RENGI, CAM: CAM_RENGI, VITRIN: VITRIN_RENGI}
+# Marka levhaları: oyun bunlara çalışırken çizdiği dokuyu takar (logo kare, ad 4:1 şerit). Buradaki renk yalnız dokusuz
+# görünüm içindir (Blender, önizleme, doku bağlanmamış prefab): logo ikinci rengin, ad ana rengin üstünde durur.
+LOGO, AD = "SirketLogo", "SirketAd"
+MARKA = (LOGO, AD)
+DUZ = {SR: SIRKET_RENGI, SR2: SIRKET_RENGI2, ISIK: ISIK_RENGI, CIZ: CIZGI_RENGI, CAM: CAM_RENGI, VITRIN: VITRIN_RENGI,
+       LOGO: SIRKET_RENGI2, AD: SIRKET_RENGI}
 
 
 def mal_adi(anahtar):
     """Blender/Unity malzeme adı: dokulu palet tek malzeme; düz renklerde ad_renk (kurye_modeller.M ile aynı biçim)."""
+    if anahtar in MARKA:
+        return anahtar                                   # ek yok: oyun tam adından tanır (SirketLogo, SirketAd)
     if anahtar in DUZ:
         return f"{anahtar}_{DUZ[anahtar].strip('#')}"
     return "StilizePalet"
@@ -142,6 +152,7 @@ class Govde:
         self.ad = ad
         self.v, self.vb = [], []                 # köşe, köşenin kemiği (karakter)
         self.f, self.fr, self.fy, self.fz = [], [], [], []   # yüz, renk anahtarı, yumuşak, (zmin, zmax)
+        self.uv = {}                             # köşe → (u, v): yalnız marka levhaları (levha); diğer yüzler palet karesine bakar
         self.kemik = None                        # sıradaki parçaların kemiği
         self.parcalar = []                       # (ad, Govde, pivot): ayrı obje (teker, pedal, lamba camı)
 
@@ -195,6 +206,23 @@ def _kabuk(g, pts, yuzler, t):
         g.fr.append(CIZ)
         g.fy.append(True)
         g.fz.append((z0, z1))
+
+
+def levha(g, c, n, w, h, renk):
+    """
+    Marka levhası: merkezi c, dışa bakan yönü n (yatay bir eksen: ±X ya da ±Y), eni w, boyu h olan tek yüzlü dörtgen.
+    UV 0–1: levhaya dışarıdan bakan için u soldan sağa, v aşağıdan yukarı (yazı her yüzde düz okunur, aynalanmaz).
+    Çizgi kabuğu yok. Altındaki yüzeyden 1–2 mm dışarıda durmalı (üst üste binip titremesin).
+    """
+    n = norm(n)
+    yukari = (0.0, 0.0, 1.0)
+    sag = cross(yukari, n)                               # bakanın sağı: sag × yukari = n
+    a, b = mul(sag, w / 2.0), mul(yukari, h / 2.0)
+    pts = [sub(sub(c, a), b), sub(add(c, a), b), add(add(c, a), b), add(sub(c, a), b)]   # sol alt, sağ alt, sağ üst, sol üst
+    bas = len(g.v)
+    parca(g, pts, [[0, 1, 2, 3]], renk, False, kabuk=False, ref=lambda q: sub(q, n))     # yön n: merkeze göre çevirme
+    for i, uv in enumerate(((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))):
+        g.uv[bas + i] = uv
 
 
 # ------------------------------------------------------------------ yumuşak köşeli ilkel şekiller
@@ -369,7 +397,15 @@ def kurye():
     pah_kutu(g, (0.0, 0.0, 1.375), (0.1, 0.09, 0.025), 0.02, SR2)                                # yaka
     pah_kutu(g, (0.0, 0.255, 1.18), (0.18, 0.12, 0.205), 0.05, SR)                              # termal çanta
     pah_kutu(g, (0.0, 0.255, 1.385), (0.185, 0.125, 0.025), 0.015, SR2)                          # kapak şeridi
-    pah_kutu(g, (0.0, 0.378, 1.17), (0.075, 0.006, 0.075), 0.006, SR2, kabuk=False)              # arkada logo yeri
+    pah_kutu(g, (0.0, 0.378, 1.18), (0.1, 0.006, 0.1), 0.006, SR2, kabuk=False)                  # arkada logo yeri (dış yüzü y = 0,384)
+    # Marka levhaları (oyun dokusunu takar): çantanın arkasında arma + ad, iki yanında ad, montun önünde ad ve küçük arma.
+    # Çanta: arka yüz y = 0,375, yan yüzler x = ±0,18 (düz kısım y 0,185–0,325); mont önü y = −0,125, fermuar −0,129.
+    levha(g, (0.0, 0.386, 1.18), (0.0, 1.0, 0.0), 0.19, 0.19, LOGO)
+    for s in (1, -1):
+        pah_kutu(g, (0.18 * s, 0.255, 1.22), (0.006, 0.098, 0.03), 0.005, SR, kabuk=False)       # etiket altlığı (pahın üstünü kapatır)
+        levha(g, (0.188 * s, 0.255, 1.22), (float(s), 0.0, 0.0), 0.18, 0.045, AD)
+    levha(g, (0.0, -0.131, 1.14), (0.0, -1.0, 0.0), 0.15, 0.0375, AD)                            # göğüste, askıların (x = ±0,08) arasında
+    levha(g, (0.048, -0.129, 1.275), (0.0, -1.0, 0.0), 0.055, 0.055, LOGO)                       # sol göğüste, fermuarla askının arasında
     # Kollar ve eller
     for s, ust, alt in ((1, "LeftArm", "LeftForeArm"), (-1, "RightArm", "RightForeArm")):
         x = 0.245 * s
@@ -510,6 +546,9 @@ def bisiklet():
     pah_kutu(g, (0.0, 0.5, 0.95), (0.18, 0.19, 0.16), 0.05, SR)
     pah_kutu(g, (0.0, 0.5, 1.115), (0.185, 0.195, 0.022), 0.015, SR2)
     pah_kutu(g, (0.0, 0.692, 0.95), (0.07, 0.005, 0.07), 0.005, SR2, kabuk=False)            # arkada logo yeri
+    levha(g, (0.0, 0.699, 0.95), (0.0, 1.0, 0.0), 0.13, 0.13, LOGO)                          # marka: arkada arma, yanlarda ad
+    for s in (1, -1):
+        levha(g, (0.182 * s, 0.5, 0.95), (float(s), 0.0, 0.0), 0.26, 0.065, AD)
     # Tekerler ve pedal ayrı obje (pivot: göbek ve orta göbek)
     for ad, p in (("Teker_On", on), ("Teker_Arka", arka)):
         t = Govde(ad)
@@ -672,6 +711,8 @@ def kargo_bisikleti():
     pah_kutu(g, (0.0, -1.034, 0.55), (0.16, 0.005, 0.1), 0.005, SR2, kabuk=False)                   # önde logo yeri
     for s in (1, -1):
         pah_kutu(g, (0.315 * s, -0.66, 0.55), (0.005, 0.2, 0.09), 0.004, SR2, kabuk=False)          # yanlarda logo yeri
+        levha(g, (0.322 * s, -0.66, 0.55), (float(s), 0.0, 0.0), 0.36, 0.09, AD)                    # marka adı (yanlarda)
+    levha(g, (0.0, -1.041, 0.55), (0.0, -1.0, 0.0), 0.18, 0.18, LOGO)                               # marka arması (önde)
     # Çamurluk, ön lamba, ayaklık (park ayağı)
     yay(g, arka, 0.4, 0.022, "krem", math.radians(15), math.radians(165), n=10, m=4, kalinlik=k)
     yay(g, on, 0.29, 0.02, "krem", math.radians(25), math.radians(150), n=8, m=4, kalinlik=k)
@@ -1055,6 +1096,8 @@ def palet_png(yol):
 def yuz_uv(g, fi):
     """Yüzün köşe UV'leri: renginin karesi; karenin içinde köşenin parçadaki yüksekliğine göre (üst açık, alt koyu)."""
     renk = g.fr[fi]
+    if renk in MARKA and all(k in g.uv for k in g.f[fi]):
+        return [g.uv[k] for k in g.f[fi]]                     # marka levhası: 0–1 (oyun dokusunu takar)
     if renk in DUZ:
         return [(0.5, 0.5)] * len(g.f[fi])
     i = palet_kare(renk)

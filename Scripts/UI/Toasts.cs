@@ -21,7 +21,9 @@ namespace KuryeTycoon
             public float born;
             public int count = 1;
             public string saat = "";   // oyun saati (HUD v2 kartında küçük yazı)
-            public float Life => type == ToastType.Bad ? 6f : 5f;
+            public bool album;         // u191: albüm ödülü bildirimi (tıklanınca ödül duvarı açılır): daha uzun kalır, başkasıyla birleşmez
+            public bool uzerinde;      // u191: fare üstündeyken kaybolmaz
+            public float Life => album ? 14f : type == ToastType.Bad ? 6f : 5f;
         }
 
         readonly List<Toast> toasts = new List<Toast>();
@@ -34,9 +36,12 @@ namespace KuryeTycoon
             if (type.Value == ToastType.Good) GameSounds.Play(Sfx.Iyi);
             else if (type.Value == ToastType.Bad) GameSounds.Play(Sfx.Kotu);
             float now = Time.unscaledTime;
-            // Aynı türden yeni bir kart zaten görünüyorsa onu güncelle (iptal yağmurunda ekran dolmasın)
+            bool album = UstalikAlbumu.BildirimMi(msg);
+            // Aynı türden yeni bir kart zaten görünüyorsa onu güncelle (iptal yağmurunda ekran dolmasın).
+            // u191: albüm ödülü kartı kendi başına kalır (üstüne başka "iyi" bildirim yazılıp ödül duvarı bağlantısı kaybolmasın).
+            if (!album)
             foreach (var t in toasts)
-                if (t.type == type.Value && now - t.born < 3f)
+                if (t.type == type.Value && !t.album && now - t.born < 3f)
                 {
                     t.text = msg;
                     t.count++;
@@ -44,7 +49,7 @@ namespace KuryeTycoon
                     t.saat = OyunSaati();
                     return;
                 }
-            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now, saat = OyunSaati() });
+            toasts.Insert(0, new Toast { type = type.Value, text = msg, born = now, saat = OyunSaati(), album = album });
             if (toasts.Count > 4) toasts.RemoveAt(toasts.Count - 1);
         }
 

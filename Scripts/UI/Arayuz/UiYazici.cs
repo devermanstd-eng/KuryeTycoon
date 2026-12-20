@@ -63,6 +63,14 @@ namespace KuryeTycoon
             /// </summary>
             public int KutuSutun;
 
+            /// <summary>
+            /// u196: seçili öğeler (Secim, DilSecim, Onay) satır içi şirket rengi yerine yalnız "secili" sınıfını alır; renkleri USS
+            /// verir. Giriş ekranındaki cam temalı Ayarlar için (AnaMenu.uss, ".gs .gs-ayar"); varsayılan kapalı: diğer her yerde eskisi gibi.
+            /// </summary>
+            public bool SinifliSecim;
+            /// <summary>u275: "vurgu" düğmesinin rengi satır içi değil (USS'ten; toon Kurulum'un test penceresi).</summary>
+            public bool SinifliVurgu;
+
             public Yazici(GameUI ui, VisualElement ust)
             {
                 this.ui = ui;
@@ -248,7 +256,7 @@ namespace KuryeTycoon
                 {
                     bool vurgu = sinif != null && sinif.Contains("vurgu");
                     SinifAyarla(o.d, o, sinif);
-                    if (vurgu) { U.Zemin(o.d, UITheme.Accent); U.Renk(o.d, UITheme.AccentText); }
+                    if (vurgu && !SinifliVurgu) { U.Zemin(o.d, UITheme.Accent); U.Renk(o.d, UITheme.AccentText); }
                     else { ZeminSil(o.d); RenkSil(o.d); }
                 }
             }
@@ -291,6 +299,7 @@ namespace KuryeTycoon
                 {
                     bool sec = i == secili;
                     var l = o.secenekler[i];
+                    if (SinifliSecim) { l.EnableInClassList("secili", sec); continue; }   // u196: renkler USS'ten
                     if (sec) { U.Zemin(l, UITheme.Accent); U.Renk(l, UITheme.AccentText); }
                     else if (sarar) { U.Zemin(l, U.Ton(0.08f)); U.Renk(l, U.YaziRengi); }
                     else { U.Zemin(l, new Color(0, 0, 0, 0)); U.Renk(l, U.Soluk); }
@@ -329,6 +338,7 @@ namespace KuryeTycoon
                     var kart = o.secenekler[i].parent;
                     bool sec = i == secili;
                     kart.EnableInClassList("dil-secili", sec);
+                    if (SinifliSecim) continue;   // u196: çerçeve rengi USS'ten
                     if (sec) { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = UITheme.Accent; }
                     else { kart.style.borderTopColor = kart.style.borderBottomColor = kart.style.borderLeftColor = kart.style.borderRightColor = StyleKeyword.Null; }
                 }
@@ -486,6 +496,11 @@ namespace KuryeTycoon
                     var x = new Oge();
                     x.onay = U.OnayEkle(null, "", () => x.deger, v => { x.deger = v; x.onayYaz?.Invoke(v); });
                     x.e = x.onay.kok;
+                    if (SinifliSecim)   // u196: kutunun ve tikin rengi USS'ten
+                    {
+                        x.onay.sinifli = true;
+                        x.onay.isaret.style.unityBackgroundImageTintColor = StyleKeyword.Null;
+                    }
                     return x;
                 });
                 o.deger = deger;
@@ -544,7 +559,7 @@ namespace KuryeTycoon
             {
                 var o = Al("cubuk", () =>
                 {
-                    var x = new Oge { e = U.Gecirgen(null, "olcu") };
+                    var x = new Oge { e = U.Gecirgen(null, "olcu", "yz-olcu") };
                     x.a = U.Yazi(x.e, "", "olcu-ad");
                     x.cubuk = U.CubukEkle(x.e, v, renk);
                     x.b = U.Yazi(x.e, "", "olcu-deger");

@@ -25,6 +25,21 @@ namespace KuryeTycoon
             set { PlayerPrefs.SetInt(FrontKey, ((value % 360) + 360) % 360); PlayerPrefs.Save(); }
         }
 
+        /// <summary>u334 deneme (Erman): "boş şehir": binalar, yapılar, ağaçlar, sokak donatıları ve kır ormanı kurulmaz; yalnız zemin
+        /// ve yollar. PlayerPrefs "KuryeTycoon.BosSehir" (ayar, kayıt değil); editörde Kurye Tycoon > Yeni şehir menüsü ya da
+        /// YeniSehirTest/bos_sehir.txt (ac / kapat). Şehir açılışta kurulduğu için oyuna yeniden girince geçerli.</summary>
+        public static bool BosSehir => PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 1;
+
+        /// <summary>u335 deneme (Erman): "yeşilsiz": çevredeki bütün yeşil kalkar (parklar ve çim lekeleri, kır zemini ve tarlalar, çimen
+        /// kartları, kır ormanı); yeşil yerler düz, nötr toprak rengi (yeni çevre bunun üstüne kurulacak). PlayerPrefs
+        /// "KuryeTycoon.YesilSiz"; YeniSehirTest/bos_sehir.txt içinde "yesil ac" / "yesil kapat".</summary>
+        public static bool YesilSiz => yesilsizOn;
+        static bool yesilsizOn;
+        /// <summary>Ayarı ana iş parçacığında okur (kır ve zemin dokuları arka planda hesaplanır: orada PlayerPrefs okunamaz).</summary>
+        public static void YesilsizYenile() => yesilsizOn = PlayerPrefs.GetInt("KuryeTycoon.YesilSiz", 0) == 1;
+        /// <summary>Yeşilsiz zeminin rengi (düz, nötr toprak).</summary>
+        public static readonly Color YesilsizToprak = new Color(0.74f, 0.71f, 0.65f);
+
         public static bool UsePack
         {
             get { return PlayerPrefs.GetInt(UsePackKey, 1) == 1; }
@@ -120,10 +135,12 @@ namespace KuryeTycoon
 
         static void LoadPack()
         {
+            YesilsizYenile();
             if (packBuildings != null) return;
             AtolyeAyari.Yenile();
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
-            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi ? 0f : 1f);
+            GercekciMalzeme.Yenile();
+            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi && !GarajStil.Etkin ? 0f : 1f);
             AtolyeAyari.KarikaturUygula();     // u98: karikatür tarzı (Pastel cel gölgelendirme + koyu kontur)
             Bolum(Dil.L("paket ayarı"));   // u142 ölçüm
             var loaded = Resources.LoadAll<GameObject>(PackFolder + "/Binalar");
@@ -304,6 +321,17 @@ namespace KuryeTycoon
             if (!AtolyeAyari.Cevre) ownTrees.RemoveAll(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name));
             else if (ownTrees.Exists(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name))) ownTrees.RemoveAll(atolyeAgac => !AtolyeAyari.AtolyeMi(atolyeAgac.name));
             if (ownTrees.Count > 0) packTrees = ownTrees.ToArray();
+            // u333: garaj stilinde (menü sahnelerinin dili) yalnız gerçekçi ağaç kiti (Agac_gercek_*, Blender kurulum_form.py > agac_kiti)
+            if (GarajStil.Etkin)
+            {
+                var gercek = System.Array.FindAll(packTrees, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                if (gercek.Length == 0)
+                {
+                    var hepsi = Resources.LoadAll<GameObject>(PackFolder + "/Agaclar");
+                    gercek = System.Array.FindAll(hepsi, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                }
+                if (gercek.Length > 0) packTrees = gercek;
+            }
 
             var parks = Resources.LoadAll<GameObject>(PackFolder + "/Parklar");
             var tiles = new List<GameObject>();
@@ -952,7 +980,7 @@ namespace KuryeTycoon
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
-            if (UsePack) SokakDonatilari.Kur(root, 777);
+            if (UsePack && !BosSehir) SokakDonatilari.Kur(root, 777);
         }
 
         /// <summary>
@@ -1208,7 +1236,7 @@ namespace KuryeTycoon
         void TemelGuncelle(float g, bool renk)
         {
             if (temelKoku == null) return;
-            bool goster = g > 0.01f;
+            bool goster = g > 0.01f;   // düz haritada gizli: binalar alçakken temel yüzleri görünmez (tepeden bakılır)
             if (temelKoku.gameObject.activeSelf != goster) temelKoku.gameObject.SetActive(goster);
             if (goster) temelKoku.localScale = new Vector3(1f, 1f, Mathf.Max(0.001f, g));
             if (!renk) return;
@@ -1544,13 +1572,13 @@ namespace KuryeTycoon
                 if (CityMap.KirPlanli && cyap != null)
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
-                KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
+                if (!BosSehir && !YesilSiz) KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 Bolum(Dil.L("kır ormanı"));
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
                 else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
-                Cim.Kur(root, map, cimEvler);
+                if (!YesilSiz) Cim.Kur(root, map, cimEvler);
                 Bolum(Dil.L("çim"));
             }
             int sira = 0;
@@ -1863,6 +1891,7 @@ namespace KuryeTycoon
                 CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
                 CityMap.KirNehirUzak(Vector2.zero); Arazi.Z(0f, 0f); Arazi.Tepe(-30f, -30f);
                 _ = AtolyeAyari.SehirYukseltisi; _ = AtolyeAyari.PastelZemin;
+                YesilsizYenile();
                 OrganikZemin.OnHesapBaslat();
                 OrganikSehir3D.OnHesapBaslat();
                 int durum = KirDurum.EnYakin();
@@ -2025,6 +2054,13 @@ namespace KuryeTycoon
                 }
             });
 
+            // u335: yeşilsiz: kır zemini düz nötr toprak, tarla yok
+            if (YesilSiz)
+            {
+                Color32 tp = YesilsizToprak;
+                for (int k = 0; k < px.Length; k++) px[k] = tp;
+                return px;
+            }
             // Tarlalar: ekin sıraları (yatay ya da dikey), kenarda koyu çit izi, hafif renk dalgası; mevsim tonuna doğru kayar
             int fi = 0;
             foreach (var f in map.Fields)
@@ -2397,8 +2433,8 @@ namespace KuryeTycoon
         /// <summary>Mevsim, ıslaklık ve kar: parsel malzemeleri ve kır zemini birkaç saniyede bir güncellenir.</summary>
         void KirGuncelle()
         {
-            // Düz harita görünümünde 3D parseller gizlenir (binalar gibi)
-            bool goster = MapCamera.I == null || MapCamera.I.Tilt01 > 0.01f;
+            // u188: düz haritada da görünür (binalar gibi; eskiden gizlenip yerine 2D tarla kareleri çiziliyordu)
+            bool goster = true;
             if (goster != kirGorunur)
             {
                 kirGorunur = goster;
@@ -2821,6 +2857,7 @@ namespace KuryeTycoon
                        Vector2 offset = default, float targetHeight = 0f, bool registerHeight = true, bool ownModel = false)
         {
             if (prefab == null) return;
+            if (BosSehir && !prefab.name.StartsWith("Yol_")) return;     // u334: boş şehir: yalnız yol parçaları
             bool yerMi = AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab);
             // u142: şehir kurulurken şablonu hazır modeller de (ağaçlar, park ve kır süsleri, hazır binalar; ~2600 kopya, ~1,7 sn)
             // hemen kurulmaz: arka plan kuyruğuna girer, açılıştan sonra kameraya yakından başlayarak karede birkaç ms kurulur.
@@ -3832,17 +3869,25 @@ namespace KuryeTycoon
         // u138: kurulum sırasında LateUpdate bölümleri (ms toplamı): arka plan, kümeler, temeller, kır + mevsim + boyama, yükselme
         readonly double[] apSure = new double[5];
 
-        /// <summary>Parçayı yükselme oranına göre gösterir / gizler ve boyunu verir (g: kamera eğimi 0–1).</summary>
+        /// <summary>
+        /// u188: düz haritada binaların kalan boyu (tam boyun oranı). Eskiden düz haritada (eğim 0) binalar gizlenir, yerine 2D çatı
+        /// kareleri çizilirdi; organik şehrin tepeli 3D zemini o kareleri örttüğü için mahalleler boş kum zemin görünüyordu. Artık
+        /// binalar yere yatık kalır: tepeden bakınca çatıları ve gerçek taban şekilleri görünür (Wolt / harita uygulamaları gibi).
+        /// </summary>
+        public const float DuzBoy = 0.06f;
+
+        /// <summary>Yükselme oranının ölçeğe dönüşü: düz haritada da en az <see cref="DuzBoy"/>.</summary>
+        public static float Yukselme(float g) => Mathf.Max(DuzBoy, g);
+
+        /// <summary>Parçayı gösterir ve boyunu yükselme oranına göre verir (g: kamera eğimi 0–1; düz haritada alçak blok).</summary>
         static void ParcaBuyut(Piece p, float g)
         {
             if (p.t == null) return;
-            bool show = g > 0.01f;
-            if (p.t.gameObject.activeSelf != show) p.t.gameObject.SetActive(show);
-            if (!show) return;
+            if (!p.t.gameObject.activeSelf) p.t.gameObject.SetActive(true);
             // Kutu: birim kutu boyu kadar uzatılır. Paket modeli: zaten doğru boyda, sadece yükselme oranı.
             if (p.flat) return;
             var s = p.t.localScale;
-            p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * g));
+            p.t.localScale = new Vector3(s.x, s.y, Mathf.Max(0.001f, (p.prefab ? p.heightMul : p.height) * Yukselme(g)));
         }
     }
 }

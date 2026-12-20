@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	أسّس
 Kayıtlar / Yeni oyun	الحفظ / لعبة جديدة
 Çıkış	خروج
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	التشغيل الأول: جارٍ تجهيز نماذج المدينة… {0:0}% (يمكنك البدء دون انتظار)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · الحفظ
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · الحفظ
 Kayıtlı oyunlar	الألعاب المحفوظة
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	حمّل حفظًا أو أسّس شركة جديدة في خانة فارغة. تحفظ اللعبة نفسها في تلك الخانة كل ليلة.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · الإعدادات
+ORDER PLEASE · AYARLAR	ORDER PLEASE · الإعدادات
+SON OYUN	آخر لعبة
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	اجعل عددًا كافيًا من السعاة متصلين قبل ذروة الغداء (12:00–14:00) والمساء (18:00–21:00): الطلبات المنتظرة تُلغى.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	الطقس السيئ يجلب الطلبات: في المطر تزيد الطلبات لكن السعاة يتباطؤون.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	الطلب الملغى يُحسب نجمة واحدة: السمعة هي تقييم العملاء في آخر أسبوعين.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	إذا وظّفت سعاة كثيرين قلّ ربح كل مهمة؛ والسعاة المتعبون قليلو الدخل قد يستقيلون.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	قد يبدأ منافس حرب أسعار؛ إن تجاهلتها ينخفض الولاء في تلك المنطقة نهائيًا.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	احتفظ باحتياطي في الخزنة: تصل الفواتير والضرائب؛ وإن صارت الخزنة بالسالب ولم تتعافَ تُفلس.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	الإفلاس ليس النهاية: تكسب نقاط خبرة وتشتري شارات دائمة من قسم الخبرة.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	كل يوم اثنين تصل 6 أهداف؛ ومكافأة الهدف المكتمل تدخل خزنتك فورًا.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	محفوظة على هذا الحاسوب. توجد إعدادات أخرى في Esc > الإعدادات أثناء اللعب.
 Otomatik	تلقائي
 Ekran ({0})	الشاشة ({0})
@@ -2537,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	الصوت
 Ekran	العرض
 Ekran modu	وضع العرض
+Klavye	لوحة المفاتيح
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	انقر على مفتاح الإجراء ثم اضغط المفتاح الجديد. إذا كان المفتاح مستخدمًا في إجراء آخر فسيتبادلان المكان. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	لا يمكن تعيين Esc و Enter و Tab و F9 و F10. تُحفظ المفاتيح على هذا الحاسوب وتسري على جميع الحفظات.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	اضغط المفتاح الجديد لـ "{0}"… (Esc: إلغاء)
+{0} tuşu atanamaz.	لا يمكن تعيين المفتاح {0}.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. كان هذا المفتاح لـ "{2}"، وأصبح الآن {3}.
+Bütün tuşlar varsayılana döndü.	أُعيدت جميع المفاتيح إلى الوضع الافتراضي.
+Değiştirmek için tuşa tıkla.	انقر على المفتاح لتغييره.
+Varsayılan tuşlara dön	إعادة المفاتيح الافتراضية
+Sabit tuşlar ve fare	المفاتيح الثابتة والفأرة
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: القائمة / رجوع · F10: وضع التصوير (يخفي الواجهة) · F9: تقرير تصحيح الأخطاء · Tab: تبديل المنظر داخل المبنى
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	الفأرة: السحب بالزر الأيسر = تحريك الخريطة · السحب بالزر الأيمن = تدوير · العجلة = تكبير / تصغير · النقر = تحديد
+Duraklat / devam et	إيقاف مؤقت / متابعة
+Kamerayı sola kaydır	تحريك الكاميرا يسارًا
+Kamerayı sağa kaydır	تحريك الكاميرا يمينًا
+Kamerayı yukarı kaydır	تحريك الكاميرا لأعلى
+Kamerayı aşağı kaydır	تحريك الكاميرا لأسفل
+Yakınlaş	تكبير
+Uzaklaş	تصغير
+Haritayı sola döndür	تدوير الخريطة يسارًا
+Haritayı sağa döndür	تدوير الخريطة يمينًا
+Kuzeye çevir	توجيه نحو الشمال
+Düz harita görünümü	عرض الخريطة المسطّح
+Bütün haritayı göster	إظهار الخريطة كاملة
+Harita katmanını değiştir	تبديل طبقة الخريطة
+Oyun hızı {0}×	سرعة اللعبة {0}×
+Zaman	الوقت
+Kamera	الكاميرا
+Boşluk	مسافة
 Çözünürlük (şu an {0} × {1})	الدقة (حاليًا {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	في محرر Unity لا يتغير وضع العرض ولا الدقة؛ بل يُطبَّقان في النسخة المبنية من اللعبة.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	نمط الواجهة (v2 مبهج: لوحات فاتحة وأيقونات ثلاثية الأبعاد · كلاسيكي: داكن)
@@ -3679,7 +3717,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	المدينة حيّة: الليل والنهار، والطقس، والمرور، وأحداث المدينة تؤثر في الطلبات والسعاة.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	الهدف الأول: سداد القرض البنكي في موعده. وبعده: أن تصبح أكبر شركة توصيل في المدينة.
 ← Kayıtlar	← الحفظ
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · لعبة جديدة
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · لعبة جديدة
 Kurye Şirketini Kur	أسّس شركة التوصيل الخاصة بك
 Geliştirici testi	اختبار المطوّر
 YENİ OYUNUN KAYIT YUVASI	خانة الحفظ للعبة الجديدة
@@ -4845,6 +4883,7 @@ Kırılgan pasta	كعكة قابلة للكسر
 Ünlü müşteri	زبون مشهور
 Altın sipariş	طلب ذهبي
 Yeni sipariş türü: {0}	نوع طلب جديد: {0}
+Yeni sipariş	طلب جديد
 Ek ücret	رسوم إضافية
 Güzel	رائع
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	الزبون مستعجل: المدة الموعودة أقصر بنسبة 30%، وفي المقابل رسوم التوصيل أعلى بنسبة 70%. إن تأخرت تردّ الرسوم الإضافية.
@@ -6614,3 +6653,255 @@ Yemeği soğuk götürüyor (~%{0:0})	يوصل الطعام باردًا (~{0:0}
 : termal çantası yok	: بلا حقيبة حرارية
 . En çok: {0} %{1:0} ({2})	. الأسوأ: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} من المناديب يوصلون الطعام باردًا كثيرًا وليست لديهم حقيبة حرارية (المعدات)
+{0} ortada	الرهان {0}
+YAZI!	كتابة!
++{0} · tıkla: devam	+{0} · انقر للمتابعة
+TURA…	صورة...
+−{0} · tıkla: devam	−{0} · انقر للمتابعة
+Para ve büyüme	المال والنمو
+Kalite	الجودة
+Şirket ve şehirler	الشركة والمدن
+yok	لا يوجد
+robot	روبوت
+komisyon	العمولة
+{0}/ay	{0}/شهر
+ÖDENDİ	مدفوع
+GEÇ ÖDENDİ	دُفع متأخرًا
+GECİKTİ	متأخر
+{0} gün gecikti!	متأخر {0} يوم!
+bugün son gün!	آخر يوم اليوم!
+ · ödemeye hazır	 · جاهز للدفع
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	الفاتورة التالية: يوضح الشريط كم يغطي نقدك المتاح منها. انقر: افتح الفاتورة.
+{0} artık {1}!	{0} أصبح الآن {1}!
+{0} açıldı!	تم فتح {0}!
+Yeni dükkanlarla sözleşme yapabilirsin.	يمكنك التعاقد مع متاجر جديدة.
+Başarım: {0}	إنجاز: {0}
+Sıradaki fatura yarın geliyor	الفاتورة التالية تصل غدًا
+Sıradaki fatura {0} gün sonra geliyor	الفاتورة التالية بعد {0} يوم
+Büyük Denetim	التدقيق الضريبي الكبير
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	ادفع التدقيق الضريبي الكبير الذي يأتي بعد {0} يومًا من سداد دَين التأسيس.
+kuruluş borcundan sonra	بعد دَين التأسيس
+{0} gün sonra gelir	يأتي بعد {0} يومًا
+açık: {0} · son gün {1} gün sonra	مفتوح: {0} · يستحق بعد {1} يومًا
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	لا تسترخِ بعد: بعد {0} يومًا سيأتي مفتشو الضرائب لإجراء التدقيق الكبير. بناءً على أرباح الأسبوع الماضي سيجدون فرقًا كبيرًا 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	وسيكون أمامك أسبوع لدفعه. ابدأ بادخار المال من الآن.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	راجع مفتشو الضرائب كل الدفاتر منذ التأسيس ووجدوا فرقًا كبيرًا.
+Büyük Denetim!	التدقيق الضريبي الكبير!
+Kapıda üç müfettiş var. {0} 	ثلاثة مفتشين على الباب. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	عليك أن تدفع: {0} خلال {1} يومًا (نحو {2} يوميًا).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	إن تأخرت يأتي المحصّل والحجز كما في أي فاتورة. ادفع قبل الموعد: تربح بطاقة لألبوم الإتقان.
+Denetim bitti!	انتهى التدقيق!
+Müfettişler defterleri kapattı: temiz çıktın.	أغلق المفتشون الدفاتر: خرجت نظيفًا.
+Geç de olsa ödendi. Müfettişler gitti.	دُفع ولو متأخرًا. رحل المفتشون.
+Cesaret	جرأة
+komisyon +%3	العمولة +3%
+sipariş +%3	الطلبات +3%
+Tahsilatçısız	بلا محصّل
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	سدّد دَين التأسيس دون أي اقتطاع من المحصّل ودون حجز.
+haciz cezası −%25	غرامة الحجز −25%
+Tefecisiz özgürlük	حرية بلا مرابٍ
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	سدّد دَين التأسيس دون أن تقترض من المرابي أبدًا.
+tefeci faizi −%20	فائدة المرابي −20%
+Erkenci	المبكّر
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	ادفع فواتير التأسيس الست كلها قبل موعدها بيومين على الأقل.
+kuruluş faturalarına +1 gün süre	+1 يوم مهلة لفواتير التأسيس
+Temiz denetim	تدقيق نظيف
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	ادفع التدقيق الكبير قبل موعده ودون محصّل.
+komisyon +%2	العمولة +2%
+Fırtınada kusursuz	بلا أخطاء في العاصفة
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	أنهِ يومًا عاصفًا بـ80 توصيلة على الأقل ودون أي إلغاء.
+Az kişiyle çok iş	أيدٍ قليلة وعمل كثير
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	أنجز 150 توصيلة في يوم واحد بـ8 سعاة على الأكثر (مع الروبوتات).
+moral +3	المعنويات +3
+Sıcak sıcak	ساخن طازج
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	في يوم فيه 100 توصيلة على الأقل (منها 20 وجبة ساخنة على الأقل) لا يصل أي طعام باردًا.
+sipariş +%2	الطلبات +2%
+Akşam yoğunluğu	ذروة المساء
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	أنجز 60 توصيلة في مساء واحد بين 18:00 و21:00 دون أن يفوتك أي طلب في تلك الساعات.
+Dipten zirveye	من القاع إلى القمة
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	دع الصندوق ينزل تحت الصفر ثم اصعد إلى 50 000 € في الجولة نفسها.
+iflasta tecrübe +%10	الخبرة عند الإفلاس +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	أنجز 40 توصيلة في ليلة واحدة بين 22:00 و03:00 دون أي تأخير.
+sen yokken +1 saat	+1 ساعة أثناء غيابك
+Rakibi ez	اسحق المنافس
+Bir haftayı %80 pazar payıyla kapat.	أنهِ أسبوعًا بحصة سوقية 80%.
+kurye başvurusu +%10	طلبات انضمام السعاة +10%
+Albüm kartı: {0}	بطاقة الألبوم: {0}
+Kalıcı bonus: {0}.	مكافأة دائمة: {0}.
+{0} sayfası tamam: {1}.	اكتملت صفحة {0}: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	مكافأة ألبوم الإتقان: بطاقة {0} (دائمة: {1}).
+Albüm	الألبوم
+{0} / {1} kart açıldı.	فُتحت {0} / {1} بطاقة.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	بطاقات الألبوم لا تأتي من اللعب وحده: كل واحدة تطلب أمرًا صعبًا داخل جولة واحدة. البطاقة المفتوحة تبقى بعد الإفلاس والبيع، 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	وتمنح مكافأة دائمة صغيرة، وإكمال صفحة يضيف مكافأة صفحة.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	الألبوم لا يعمل في هذه اللعبة: البطاقات تُفتح في اللعبة الكلاسيكية فقط (خارج الاختبارات التلقائية).
+Sayfa tamam: {0}.	اكتملت الصفحة: {0}.
+Sayfa bonusu: {0}.	مكافأة الصفحة: {0}.
+(şimdi %{0:0})	(الآن {0:0}%)
+Bonus: {0}	المكافأة: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	محطة بارزة: المدينة تعرفك الآن. الطلبات تصل بأقصى سرعة.
+Bu döngüde bozuldu: tahsilatçı geldi.	فشل في هذه الدورة: جاء المحصّل.
+Bu döngüde bozuldu: tefeciden borç alındı.	فشل في هذه الدورة: اقترضت من المرابي.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	فشل في هذه الدورة: لم تُدفع فاتورة مبكرًا.
+Bugün {0}/80 teslimat	اليوم {0}/80 توصيلة
+iptal oldu	أُلغي
+fırtına yok	لا عاصفة
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	اليوم {0}/150 توصيلة · {1} مندوبين (8 كحد أقصى)
+Bugün {0}/100 teslimat · {1}/20 sıcak	اليوم {0}/100 توصيلة · {1}/20 ساخنة
+soğuk gitti	برد الطلب
+Akşam teslimatı {0}/60	توصيلات المساء {0}/60
+sipariş kaçtı	فات الطلب
+Kasa bu döngüde henüz eksiye düşmedi	لم يصبح الرصيد سالبًا في هذه الدورة بعد
+Kasa {0} / {1}	الرصيد {0} / {1}
+Gece teslimatı {0}/40	توصيلات الليل {0}/40
+geç kalan var	تأخر أحدهم
+Geçen hafta pazar payı %{0:0} / %80	حصة السوق الأسبوع الماضي {0:0}% / 80%
+Kuruluş faturası {0}/{1}	فاتورة التأسيس {0}/{1}
+Bu döngüde denetim geç ödendi.	دُفع التدقيق متأخرًا في هذه الدورة.
+Büyük Denetim bekleniyor	بانتظار التدقيق الكبير
+Önce kuruluş borcu bitmeli	سدّد دين التأسيس أولًا
+Kazanıldı: duvarda asılı.	مُكتسب: معلّق على الجدار.
+Henüz kazanılmadı.	لم يُكتسب بعد.
+Seviye {0} / {1}	المستوى {0} / {1}
+Ödül duvarı ({0} yeni)	جدار الجوائز ({0} جديدة)
+Ödül duvarı	جدار الجوائز
+Ödül duvarı · {0}. yuva	جدار الجوائز · الخانة {0}
+Nasıl kazanıldı	كيف حصلت عليه
+Nasıl kazanılır	كيف تحصل عليه
+{0} sayfası · {1}/{2}	صفحة {0} · {1}/{2}
+Bu döngüdeki ilerleme	التقدم في هذه الدورة
+Tıkla: yakından bak.	انقر: نظرة أقرب.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	انقر في مكان فارغ أو اضغط Esc للإغلاق.
+ödül duvarı	جدار الجوائز
+Dil	اللغة
+Boş yuva	خانة فارغة
++ Yeni şirket kur	+ أسّس شركة جديدة
+Hazır	جاهز
+Teslim et	تسليم
+Kurye ve teslimat hizmetleri	خدمات التوصيل والبريد السريع
+FATURA	فاتورة
+Alıcı	العميل
+Açıklama	الوصف
+Adet	الكمية
+Ara toplam	المجموع الفرعي
+KDV	الضريبة
+Afiyet olsun!	بالهناء والشفاء!
+Ana menüde hareketli 3D sahne	مشهد ثلاثي الأبعاد متحرك في القائمة الرئيسية
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	عند الإيقاف أو عندما تكون جودة الرسوم منخفضة، تعرض القائمة الرئيسية صورة ثابتة.
+Görünüm	المظهر
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	رسوم متحركة: تُرسم مشاهد القوائم بألوان مسطحة وظلال حادة، وتصبح النصوص بخط اليد. ميزة تجريبية. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	يضيف تأثير الفرشاة إلى المشاهد حوافًا مرتعشة كأنها مرسومة باليد وحبيبات ناعمة.
+Çizim tarzı	أسلوب الرسم
+Çizgi film (deneme)	رسوم متحركة (تجريبي)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	رسومات الأسلوب الكرتوني غير متوفرة في هذا الإصدار: يُعرض المظهر الكلاسيكي.
+Fırça efekti	تأثير الفرشاة
+Fırça şiddeti	شدة الفرشاة
+Hafif	خفيف
+Güçlü	قوي
+Hedef	الهدف
+Vergi No	الرقم الضريبي
+Fatura No	رقم الفاتورة
+Tarih	التاريخ
+Son ödeme	تاريخ الاستحقاق
+Birim fiyat	سعر الوحدة
+Teşekkür ederiz!	شكرًا لكم!
+Pedalı çevir	أدر الدواسات
+Zili çal	اقرع الجرس
+Montu salla	هزّ السترة
+Tekeri çevir	أدِر العجلة
+Tabelayı salla	هزّ اللافتة
+Çantayı salla	هزّ الحقيبة
+Kepengi yokla	هزّ الباب المعدني
+Lambayı aç / kapat	تشغيل / إطفاء المصباح
+Dizüstünü aç / kapat	إيقاظ / إسبات الحاسوب
+Saati kur	املأ الساعة
+Çantayı aç / kapat	افتح / أغلق الحقيبة
+Tahmini varış	وصول متوقع
+Müşteri	العميل
+{0} dk	{0} د
+Rozet	شارة
+Marka geliştirmesi	تطوير العلامة
+KURYE	ساعي
+Al · {0} puan	شراء · {0} نقطة
+Yükselt · {0} puan	تطوير · {0} نقطة
+Elinde: {0} puan	لديك: {0} نقطة
+{0} puan daha gerekli	تحتاج {0} نقطة إضافية
+Roket	صاروخ
+Yıldız	نجمة
+Taç	تاج
+Burger	برغر
+Pizza dilimi	شريحة بيتزا
+Kalp	قلب
+Yeşil yaprak	ورقة شجر
+Pati	أثر مخلب
+Hız okları	أسهم السرعة
+Konum pini	دبوس الموقع
+Kanat	جناح
+Alev	لهب
+Kronometre	ساعة توقيت
+Kahve fincanı	فنجان قهوة
+Dünya	الكرة الأرضية
+Kalkan	درع
+Kurye çantası	حقيبة التوصيل
+Zil	جرس
+Elmas	ماسة
+Parlak güneş	شمس
+Kâğıt uçak	طائرة ورقية
+Çatal bıçak	شوكة وسكين
+Düz	سادة
+Dikey ikiye bölünmüş	منقسم عموديًا
+Yatay ikiye bölünmüş	منقسم أفقيًا
+Çapraz bölünmüş	منقسم قطريًا
+Çapraz bant	شريط قطري
+Dikey şeritler	خطوط عمودية
+Yatay şeritler	خطوط أفقية
+Dama	مربعات
+Dolu daire	قرص
+Ok bandı	شريط سهمي
+Çerçeve	إطار
+Baş harf	الحرف الأول
+Renkler	الألوان
+Arma	الشعار
+SİMGE RENGİ	لون الرمز
+ÖZEL RENK · SİMGE RENGİ	لون مخصص · لون الرمز
+SİMGE	الرمز
+DESEN	النقش
+Yeni şirket bu yuvaya kaydedilir.	تُحفظ الشركة الجديدة في هذه الخانة.
+Henüz kapanmış gün yok	لا يوم مكتمل بعد
+Son {0} gün · günlük net kâr	آخر {0} يوم · صافي الربح اليومي
+Işığı yak	إضاءة النور
+Işığı kapat	إطفاء النور
+Faturayı cuma öde!	ادفع الفاتورة يوم الجمعة!
+Burger Queen ile görüş	اجتماع مع Burger Queen
+Yağmurda bonus ver	مكافأة عند المطر
+Yeni bisiklet: 2 adet	دراجات جديدة: 2
+Kurye hizmetleri	خدمات التوصيل
+Şube müdürü	مدير الفرع
+Bisiklet tamiri	إصلاح الدراجات
+Yapılacaklar	مهام
+Kurye maaşları 15'inde	رواتب السعاة يوم 15
+Kira: ayın 1'i	الإيجار: أول الشهر
+Kask siparişi ver	اطلب خوذات
+Vergi beyanı	الإقرار الضريبي
+Banka	البنك
+Faturalar {0}	الفواتير {0}
+Kurye sözleşmeleri	عقود السعاة
+Yakıt	وقود
+Pompa {0}	مضخة {0}
+Kurşunsuz 95	خالٍ من الرصاص 95
+Teşekkürler!	شكرًا لكم!
+Teslimat fişi	إيصال التوصيل
+Sipariş no	رقم الطلب
+Kira makbuzu	إيصال الإيجار
+Garaj kirası	إيجار المرآب
+Yeni rozet açılabilir	يمكن فتح شارة جديدة
+Fatura ödendi	تم دفع الفاتورة
+Tecrübe puanı kazandın	حصلت على نقاط خبرة
+{0} harcanabilir puanın var	لديك {0} نقطة قابلة للصرف
+şimdi	الآن
+Geçerlilik	صالحة حتى
+BAŞARI BELGESİ	شهادة تقدير
+{0} şirketine verilmiştir	مُنحت إلى {0}
+ödeme	دفع
+fatura	فاتورة
+tatil	عطلة

@@ -382,7 +382,7 @@ namespace KuryeTycoon
             }
             bool kuryeVar = !string.IsNullOrEmpty(v.gununKuryesi);
             MasaKaro(karolar, Icons.Kind.Couriers, Dil.L("GÜNÜN KURYESİ"), kuryeVar ? v.gununKuryesi : "—",
-                     kuryeVar ? v.gununKuryesiPaket + " paket" : Dil.L("Bugün teslimat yok")).AddToClassList("genis");
+                     kuryeVar ? Dil.F("{0} paket", v.gununKuryesiPaket) : Dil.L("Bugün teslimat yok")).AddToClassList("genis");
 
             // Orta: kazanç dökümü ve kasa
             var ikili = U.Gecirgen(govde, "masa-ikili");
@@ -390,7 +390,7 @@ namespace KuryeTycoon
             U.Kalin(dokum, Dil.L("KAZANÇ DÖKÜMÜ"), "masa-etiket");
             MasaSatir(dokum, Dil.L("Gelir"), Ft(v.gelir));
             var cipler = U.Gecirgen(dokum, "masa-cipler");
-            MasaCip(cipler, Icons.Kind.Shops, "komisyon", v.komisyon);
+            MasaCip(cipler, Icons.Kind.Shops, Dil.L("komisyon"), v.komisyon);
             MasaCip(cipler, Icons.Kind.Orders, Dil.L("teslimat ücreti"), v.ucret);
             if (v.digerGelir > 0) MasaCip(cipler, Icons.Kind.Coins, Dil.L("diğer"), v.digerGelir);
             MasaSatir(dokum, Dil.L("Gider"), (v.gider > 0 ? "−" : "") + Ft(v.gider));
@@ -586,7 +586,7 @@ namespace KuryeTycoon
             U.Renk(vd, x.kapandi ? U.Iyi : kalan < 0 ? U.Kotu : kalan <= 1 ? U.Uyari : U.YaziRengi);
             // HUD v2: son ödeme kutusu duruma göre hafif tonlu (HudV2.uss)
             vade.AddToClassList(x.kapandi ? "tamam" : kalan < 0 ? "gecikti" : kalan <= 1 ? "yakin" : "normal");
-            if (HudV2) U.Renk(vd, x.kapandi ? V2Yesil : kalan < 0 ? V2KirmiziYazi : kalan <= 1 ? (Color)new Color32(176, 96, 0, 255) : V2Murekkep);
+            if (HudV2) U.Renk(vd, x.kapandi ? V2Yesil : kalan < 0 ? V2KirmiziYazi : kalan <= 1 ? (U.Toon ? U.Uyari : (Color)new Color32(176, 96, 0, 255)) : V2Murekkep);
 
             if (!x.kapandi && x.odenen > 0)
             {

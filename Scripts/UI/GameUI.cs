@@ -13,7 +13,7 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI : MonoBehaviour
     {
-        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }
+        enum Tab { Siparisler, Kuryeler, IseAlim, Destek, Gelistirmeler, Dukkanlar, Ekipman, Kampanyalar, Finans, Ayarlar, Hedefler, Mesajlar, Market, Istatistik, Analitik, Basarimlar, Mutfak, ArGe, Bolgeler, Efsaneler }   // u189: Album sekmesi kaldırıldı (ödül duvarı ayrı ekran: UiAlbum.cs)
         static string[] _BaseTabNames_d; static int _BaseTabNames_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] BaseTabNames => Dil.Kur(ref _BaseTabNames_d, ref _BaseTabNames_s, () => new string[] { Dil.L("Siparişler"), Dil.L("Kuryeler"), Dil.L("Kayıtlar"), Dil.L("Destek"), Dil.L("Geliştirmeler"), Dil.L("Dükkanlar"), Dil.L("Ekipman"), Dil.L("Kampanyalar"), Dil.L("Finans"), Dil.L("Ayarlar"), Dil.L("Haftalık Hedefler"),
                                                   Dil.L("Müşteri Yorumları"), Dil.L("Kendi Marketin"), Dil.L("İstatistikler"), Dil.L("Analitik"), Dil.L("Başarımlar"), Dil.L("Sanal Mutfak"), "Ar-Ge",
@@ -25,13 +25,22 @@ namespace KuryeTycoon
         static float DockW => HudV2 ? 0f : 76f;
         bool panelOpen;                     // simgeye tıklanınca açılan pencere
 
+        /// <summary>
+        /// Kurulum ekranının hazır renkleri: iki sıra (RenkSirasi'lık). Üst sıra canlı tonlar (ilk 10'u eskiden beri aynı: eski
+        /// kayıtların rengi "seçili" görünsün), alt sıra aynı sütundaki rengin koyu / pastel eşi.
+        /// </summary>
         static readonly Color[] Presets =
         {
             new Color(0.00f, 0.62f, 0.87f), new Color(0.89f, 0.20f, 0.20f), new Color(1.00f, 0.50f, 0.10f),
             new Color(1.00f, 0.80f, 0.10f), new Color(0.20f, 0.72f, 0.35f), new Color(0.10f, 0.60f, 0.60f),
             new Color(0.55f, 0.30f, 0.85f), new Color(0.95f, 0.35f, 0.60f), new Color(0.10f, 0.10f, 0.12f),
-            new Color(0.97f, 0.97f, 0.97f)
+            new Color(0.97f, 0.97f, 0.97f),
+            new Color(0.10f, 0.22f, 0.46f), new Color(0.55f, 0.10f, 0.16f), new Color(0.48f, 0.30f, 0.16f),
+            new Color(0.98f, 0.91f, 0.72f), new Color(0.08f, 0.38f, 0.22f), new Color(0.55f, 0.88f, 0.76f),
+            new Color(0.74f, 0.66f, 0.95f), new Color(0.99f, 0.74f, 0.80f), new Color(0.44f, 0.46f, 0.52f),
+            new Color(0.84f, 0.66f, 0.22f)
         };
+        const int RenkSirasi = 10;
 
         Tab tab;
         Vector2 scroll;
@@ -42,7 +51,10 @@ namespace KuryeTycoon
         // Kurulum ekranı
         string companyName = Dil.L("Swift Courier");
         Color primary, secondary;
-        int editingColor;
+        int editingColor;   // 0 ana, 1 ikincil, 2 armanın simge rengi
+        // Arma (UiArma.cs): simge -1 = baş harf, desen 0 = düz; simge rengi ikincil renkle aynıyken onu izler (RenkSec)
+        int armaSimge = -1, armaDesen;
+        Color armaRenk = Color.white;
 
         Courier selectedCourier;
         Courier popupCourier;   // haritada tıklanan kurye: sağda detay paneli
@@ -54,7 +66,13 @@ namespace KuryeTycoon
 
         static string Ft(long v) => GameData.Ft(v);
 
-        void OnDestroy() { EventManager.Notified -= OnNotified; }
+        void OnDestroy()
+        {
+            EventManager.Notified -= OnNotified;
+            YaziTuraBitir();   // u172: arayüz yeniden kurulurken (dil değişimi) havadaki yazı turanın sonucu kaybolmasın
+            if (Faturalar.YaziTuraGoster == (System.Action<bool, long, System.Action>)YaziTuraBaslat) Faturalar.YaziTuraGoster = null;
+            UiEfektBirak();   // u175
+        }
 
         void Start()
         {
@@ -62,6 +80,9 @@ namespace KuryeTycoon
             EventManager.Notified += OnNotified;
             primary = CompanyProfile.Primary;
             secondary = CompanyProfile.Secondary;
+            armaSimge = CompanyProfile.ArmaSimge;
+            armaDesen = CompanyProfile.ArmaDesen;
+            armaRenk = CompanyProfile.ArmaRenk;
             DilDurumunuUygula();
         }
 
@@ -71,6 +92,7 @@ namespace KuryeTycoon
         {
             public Tab tab; public bool panelOpen; public int settingsPage;
             public AnaEkran anaEkran; public string companyName; public Color primary, secondary;
+            public int armaSimge, armaDesen; public Color armaRenk;
         }
         static DilDurumu dilDurumu;
 
@@ -81,6 +103,7 @@ namespace KuryeTycoon
             {
                 tab = tab, panelOpen = panelOpen, settingsPage = settingsPage,
                 anaEkran = anaEkran, companyName = companyName, primary = primary, secondary = secondary,
+                armaSimge = armaSimge, armaDesen = armaDesen, armaRenk = armaRenk,
             };
         }
 
@@ -94,6 +117,7 @@ namespace KuryeTycoon
             if (GameBootstrap.I == null || !GameBootstrap.I.Started)
             {
                 companyName = d.companyName; primary = d.primary; secondary = d.secondary;
+                armaSimge = d.armaSimge; armaDesen = d.armaDesen; armaRenk = d.armaRenk;
             }
         }
 
@@ -157,11 +181,21 @@ namespace KuryeTycoon
             {
                 // u90: kurulum ekranında rozet panosu açıksa Esc kapatır
                 var ke = Event.current;
-                if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { panoAcik = false; panoSifirlaOnay = false; ke.Use(); }
+                if (TusYakala(ke)) return;   // Ayarlar > Klavye: yeni tuş bekleniyor (UiAnaMenu.cs > KlavyeAyari)
+                if (odulDuvariAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { OdulDuvariKapat(); ke.Use(); }   // u189
+                else if (panoAcik && ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape) { PanoEsc(); ke.Use(); }   // u214: önce rozet odağı
                 else if (ke.type == EventType.KeyDown && ke.keyCode == KeyCode.Escape && AnaMenuEscGeri()) ke.Use();   // u97: UiAnaMenu.cs
+                else if (ke.type == EventType.KeyDown && AnaMenuTus(ke.keyCode)) ke.Use();   // garaj ana menüsünde ↑ / ↓, Enter (UiAnaMenuSutun.cs)
                 return;   // kurulum ekranı UI Toolkit'te (Arayuz/UiKurulum.cs)
             }
             if (!UiAktif) return;                   // arayüz kurulamadıysa nedeni Unity Console'da ve hata raporunda (F9)
+            // u189: ödül duvarı tam ekran: Esc kapatır, açıkken kısayollar ve harita fareyi almaz
+            if (odulDuvariAcik)
+            {
+                var de = Event.current;
+                if (de.type == EventType.KeyDown && de.keyCode == KeyCode.Escape) { OdulDuvariKapat(); de.Use(); }
+                return;
+            }
             if (HandlePhotoMode(sw, sh)) return;    // F10: arayüz gizli, yalnızca şehir
 
             if (ConfirmOpen) HandleConfirmKey();
@@ -254,35 +288,30 @@ namespace KuryeTycoon
             if (UiYaziOdakta) return;   // UI Toolkit yazı kutusuna yazılıyor
             // Kamera bakkalın içinde: tuşlar bakışı çevirir, oyun kısayolları çalışmaz (Esc: HandleMenuKey)
             if (IceriBakis.Acik) { IceriBakis.Girdi(e); if (e.type == EventType.KeyDown) e.Use(); return; }
+            // Tuşlar merkezi tablodan (Core/Tuslar.cs; oyuncu Ayarlar > Klavye'de değiştirebilir). Varsayılanlar: Boşluk duraklat,
+            // 1–8 hız, WASD / oklar kaydır, = / − yakınlaş / uzaklaş, Q / E döndür, N kuzey, M düz görünüm, H katman, 0 / Home bütün harita
             var clk = GameClock.I;
-            switch (e.keyCode)
-            {
-                case KeyCode.Space: clk.Paused = !clk.Paused; e.Use(); break;
-                case KeyCode.Alpha1: SetSpeed(1f); e.Use(); break;
-                case KeyCode.Alpha2: SetSpeed(2f); e.Use(); break;
-                case KeyCode.Alpha3: SetSpeed(4f); e.Use(); break;
-                case KeyCode.Alpha4: SetSpeed(8f); e.Use(); break;
-                case KeyCode.Alpha5: SetSpeed(16f); e.Use(); break;
-                case KeyCode.Alpha6: SetSpeed(32f); e.Use(); break;
-                case KeyCode.Alpha7: SetSpeed(64f); e.Use(); break;
-                case KeyCode.Alpha8: SetSpeed(128f); e.Use(); break;
-            }
+            var eylem = Tuslar.Bul(e.keyCode);
+            if (eylem == Tuslar.Eylem.Yok) return;
+            if (eylem == Tuslar.Eylem.Duraklat) { clk.Paused = !clk.Paused; e.Use(); return; }
+            float hiz = Tuslar.Hiz(eylem);
+            if (hiz > 0f) { SetSpeed(hiz); e.Use(); return; }
             var mc = MapCamera.I;
             if (mc == null) return;
-            switch (e.keyCode)
+            switch (eylem)
             {
-                case KeyCode.LeftArrow: case KeyCode.A: mc.Pan(Vector2.left); e.Use(); break;
-                case KeyCode.RightArrow: case KeyCode.D: mc.Pan(Vector2.right); e.Use(); break;
-                case KeyCode.UpArrow: case KeyCode.W: mc.Pan(Vector2.up); e.Use(); break;
-                case KeyCode.DownArrow: case KeyCode.S: mc.Pan(Vector2.down); e.Use(); break;
-                case KeyCode.Equals: case KeyCode.Plus: case KeyCode.KeypadPlus: mc.ZoomStep(1.5f); e.Use(); break;
-                case KeyCode.Minus: case KeyCode.KeypadMinus: mc.ZoomStep(-1.5f); e.Use(); break;
-                case KeyCode.Q: mc.Rotate(-45f); e.Use(); break;
-                case KeyCode.E: mc.Rotate(45f); e.Use(); break;
-                case KeyCode.N: mc.ResetRotation(); e.Use(); break;
-                case KeyCode.M: mc.ToggleFlatMode(); e.Use(); break;
-                case KeyCode.H: CycleHeat(); e.Use(); break;
-                case KeyCode.Alpha0: case KeyCode.Keypad0: case KeyCode.Home: mc.ResetView(); e.Use(); break;
+                case Tuslar.Eylem.KameraSol: mc.Pan(Vector2.left); e.Use(); break;
+                case Tuslar.Eylem.KameraSag: mc.Pan(Vector2.right); e.Use(); break;
+                case Tuslar.Eylem.KameraYukari: mc.Pan(Vector2.up); e.Use(); break;
+                case Tuslar.Eylem.KameraAsagi: mc.Pan(Vector2.down); e.Use(); break;
+                case Tuslar.Eylem.Yakinlas: mc.ZoomStep(1.5f); e.Use(); break;
+                case Tuslar.Eylem.Uzaklas: mc.ZoomStep(-1.5f); e.Use(); break;
+                case Tuslar.Eylem.DondurSol: mc.Rotate(-45f); e.Use(); break;
+                case Tuslar.Eylem.DondurSag: mc.Rotate(45f); e.Use(); break;
+                case Tuslar.Eylem.KuzeyeDon: mc.ResetRotation(); e.Use(); break;
+                case Tuslar.Eylem.DuzGorunum: mc.ToggleFlatMode(); e.Use(); break;
+                case Tuslar.Eylem.IsiHaritasi: CycleHeat(); e.Use(); break;
+                case Tuslar.Eylem.GorunumSifirla: mc.ResetView(); e.Use(); break;
             }
         }
 

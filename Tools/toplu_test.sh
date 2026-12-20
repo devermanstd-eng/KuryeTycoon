@@ -1,6 +1,6 @@
 #!/bin/bash
 # Kurye Tycoon — Toplu simülasyon (Mac)
-# Unity'yi arayüzsüz açar, akıllı test botunu 5 şehir tohumu + senaryolarla arka arkaya koşturur.
+# Unity'yi pencere açmadan (batchmode) açar, akıllı test botunu 5 şehir tohumu + senaryolarla arka arkaya koşturur.
 #
 # Kullanım (Unity KAPALIYKEN, repo içinden ya da her yerden):
 #   Tools/toplu_test.sh                       # hepsi, 64×
@@ -71,6 +71,9 @@ if [ -f "$PROJE/Temp/UnityLockfile" ] && lsof "$PROJE/Temp/UnityLockfile" >/dev/
 fi
 
 # 4) Çalıştır (rapor klasörü Assets dışında: Unity içeri aktarmaya çalışmasın)
+#    -nographics yok (Windows'taki gibi, u154): grafik aygıtı olmadan ekran dışı (RenderTexture) kameralar
+#    görüntü hedefi kuramıyor; 10.12'de Mac'te 1. koşunun başında sprite çiziminde çöktü (Segmentation fault: 11).
+#    Ekran kartıyla da batchmode pencere açmaz.
 CIKTI="$PROJE/TopluTest/toplu_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$CIKTI"
 LOG="$CIKTI/unity.log"
@@ -82,7 +85,7 @@ say "Koşular: $SEC · Klasik $GUN gün · hız ${HIZ}× · zaman aşımı $ZAMA
 echo "İlerleme aşağıda ([TopluTest] satırları). Tam log: $LOG"
 BASLA=$(date +%s)
 
-"$UNITY" -batchmode -nographics -projectPath "$PROJE" \
+"$UNITY" -batchmode -projectPath "$PROJE" \
   -executeMethod KuryeTycoon.EditorTools.TopluTest.Calistir \
   -logFile "$LOG" \
   -topluCikti "$CIKTI" -topluHiz "$HIZ" -topluSec "$SEC" -topluGun "$GUN" -topluZamanAsimi "$ZAMAN_ASIMI" &

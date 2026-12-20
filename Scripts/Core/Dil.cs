@@ -234,6 +234,21 @@ namespace KuryeTycoon
             }
         }
 
+        static readonly System.Text.RegularExpressions.Regex yuzdeOnde =
+            new System.Text.RegularExpressions.Regex(@"(?<![\p{L}\d%])%(\d+(?:[.,]\d+)?)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// u174: Türkçede yüzde işareti sayının önünde (%41); öbür dillerde arkasında ("41%", Fransızca ve Almancada "41 %").
+        /// Arayüz yazılarına (U.Metin) son adımda uygulanır, kodda tek tek değiştirmek gerekmez.
+        /// </summary>
+        public static string Yuzde(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.IndexOf('%') < 0 || Turkce) return s;
+            var t = Aktif;
+            string bicim = t == Tur.Francais || t == Tur.Deutsch ? "$1\u00A0%" : "$1%";
+            return yuzdeOnde.Replace(s, bicim);
+        }
+
         /// <summary>Euro tutarı etkin dilin biçimiyle: "€1,575", "1.575 €", "1 575 €" (GameData.Ft; Türkçe orada).</summary>
         public static string Para(double eur, bool tam)
         {

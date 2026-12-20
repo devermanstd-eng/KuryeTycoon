@@ -2517,10 +2517,19 @@ Kendi kurye şirketini kur, faturaları öde, şehrin en büyüğü ol.	Fonda la
 Kayıtlar / Yeni oyun	Salvataggi / Nuova partita
 Çıkış	Esci
 İlk açılış: şehir modelleri hazırlanıyor… %{0:0} (beklemeden de başlayabilirsin)	Primo avvio: preparazione dei modelli della città… {0:0}% (puoi iniziare senza aspettare)
-KURYE TYCOON · KAYITLAR	KURYE TYCOON · SALVATAGGI
+ORDER PLEASE · KAYITLAR	ORDER PLEASE · SALVATAGGI
 Kayıtlı oyunlar	Partite salvate
 Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder.	Carica un salvataggio o fonda una nuova azienda in uno slot vuoto. Il gioco salva automaticamente in quello slot ogni notte.
-KURYE TYCOON · AYARLAR	KURYE TYCOON · IMPOSTAZIONI
+ORDER PLEASE · AYARLAR	ORDER PLEASE · IMPOSTAZIONI
+SON OYUN	ULTIMA PARTITA
+Öğle (12:00–14:00) ve akşam (18:00–21:00) yoğunluğundan önce yeterince kurye çevrimiçi olsun: bekleyen sipariş iptal olur.	Tieni abbastanza rider online prima del picco di pranzo (12:00–14:00) e di sera (18:00–21:00): gli ordini in attesa vengono annullati.
+Kötü hava sipariş getirir: yağmurda siparişler artar ama kuryeler yavaşlar.	Il maltempo porta ordini: con la pioggia aumentano, ma i rider rallentano.
+İptal edilen sipariş 1 yıldız sayılır: itibar son iki haftanın müşteri puanıdır.	Un ordine annullato vale 1 stella: la reputazione è il voto dei clienti delle ultime due settimane.
+Çok kurye alırsan iş başına düşen kazanç azalır; az kazanan, yorgun kuryeler ayrılabilir.	Con troppi rider il guadagno per consegna cala; i rider stanchi e pagati poco possono andarsene.
+Rakip fiyat savaşı başlatabilir; görmezden gelirsen o bölgedeki sadakat kalıcı düşer.	Un rivale può scatenare una guerra dei prezzi; se la ignori, la fedeltà in quel quartiere cala per sempre.
+Kasada yedek tut: faturalar ve vergi gelir; kasa eksiye düşer ve toparlanmazsa iflas edersin.	Tieni una riserva in cassa: arrivano bollette e tasse; se la cassa va in rosso e non si riprende, fallisci.
+İflas her şeyin sonu değil: tecrübe puanı kazanırsın, Tecrübe'den kalıcı rozetler alırsın.	Il fallimento non è la fine: guadagni punti esperienza e compri distintivi permanenti in Esperienza.
+Her pazartesi 6 hedef gelir; tamamladığın hedefin ödülü hemen kasana girer.	Ogni lunedì arrivano 6 obiettivi; il premio di un obiettivo completato entra subito in cassa.
 Bu bilgisayarda kalıcı. Oyun sırasında Esc > Ayarlar'da daha fazla ayar var.	Salvate su questo computer. Altre impostazioni sono in Esc > Impostazioni durante la partita.
 Otomatik	Automatico
 Ekran ({0})	Schermo ({0})
@@ -2537,6 +2546,35 @@ Kayıtlar şehir türüne göre ayrıdır; değiştirince o türün kayıtları 
 Ses	Audio
 Ekran	Schermo
 Ekran modu	Modalità schermo
+Klavye	Tastiera
+Bir eylemin tuşuna tıkla, sonra yeni tuşa bas. Tuş başka bir eylemde kullanılıyorsa ikisi yer değiştirir. 	Clicca sul tasto di un'azione, poi premi il nuovo tasto. Se il tasto è già usato da un'altra azione, i due si scambiano. 
+Esc, Enter, Tab, F9 ve F10 atanamaz. Tuşlar bu bilgisayarda kalıcıdır ve bütün kayıtlarda geçerlidir.	Esc, Invio, Tab, F9 e F10 non si possono assegnare. I tasti restano salvati su questo computer e valgono per tutti i salvataggi.
+"{0}" için yeni tuşa bas… (Esc: vazgeç)	Premi il nuovo tasto per «{0}»… (Esc: annulla)
+{0} tuşu atanamaz.	Il tasto {0} non si può assegnare.
+{0} → {1}. Bu tuş "{2}" eylemindeydi: o da {3} oldu.	{0} → {1}. Quel tasto era di «{2}», che ora è {3}.
+Bütün tuşlar varsayılana döndü.	Tutti i tasti sono tornati ai valori predefiniti.
+Değiştirmek için tuşa tıkla.	Clicca su un tasto per cambiarlo.
+Varsayılan tuşlara dön	Ripristina tasti predefiniti
+Sabit tuşlar ve fare	Tasti fissi e mouse
+Esc: menü / geri · F10: fotoğraf modu (arayüzü gizler) · F9: hata ayıklama raporu · Tab: binanın içinde bakışı değiştir	Esc: menu / indietro · F10: modalità foto (nasconde l'interfaccia) · F9: rapporto di debug · Tab: cambia vista dentro un edificio
+Fare: sol tuşla sürükle = haritayı kaydır · sağ tuşla sürükle = döndür · tekerlek = yakınlaş / uzaklaş · tıkla = seç	Mouse: trascina col sinistro = sposta la mappa · trascina col destro = ruota · rotellina = zoom · clic = seleziona
+Duraklat / devam et	Pausa / riprendi
+Kamerayı sola kaydır	Sposta visuale a sinistra
+Kamerayı sağa kaydır	Sposta visuale a destra
+Kamerayı yukarı kaydır	Sposta visuale in alto
+Kamerayı aşağı kaydır	Sposta visuale in basso
+Yakınlaş	Avvicina
+Uzaklaş	Allontana
+Haritayı sola döndür	Ruota mappa a sinistra
+Haritayı sağa döndür	Ruota mappa a destra
+Kuzeye çevir	Orienta a nord
+Düz harita görünümü	Vista mappa piatta
+Bütün haritayı göster	Mostra tutta la mappa
+Harita katmanını değiştir	Cambia livello mappa
+Oyun hızı {0}×	Velocità di gioco {0}×
+Zaman	Tempo
+Kamera	Visuale
+Boşluk	Spazio
 Çözünürlük (şu an {0} × {1})	Risoluzione (attuale {0} × {1})
 Unity Editor'de ekran modu ve çözünürlük değişmez; oyunun derlenmiş sürümünde uygulanır.	Nell'Editor di Unity modalità schermo e risoluzione non cambiano; si applicano nel gioco compilato.
 Arayüz görünümü (v2 Neşeli: açık paneller, 3B simgeler · Klasik: koyu)	Stile interfaccia (v2 Allegro: pannelli chiari, icone 3D · Classico: scuro)
@@ -3679,7 +3717,7 @@ Büyüdükçe hızlanırsın: büyük kilometre taşları geliri kalıcı artır
 Şehir yaşıyor: gündüz ve gece, hava, trafik ve şehir olayları siparişleri ve kuryeleri etkiler.	La città è viva: giorno e notte, meteo, traffico ed eventi cittadini influenzano ordini e rider.
 İlk hedef: banka kredisini zamanında ödemek. Sonrası: şehrin en büyük kurye şirketi olmak.	Primo obiettivo: ripagare in tempo il prestito bancario. Poi: diventare la più grande azienda di consegne della città.
 ← Kayıtlar	← Salvataggi
-KURYE TYCOON · YENİ OYUN	KURYE TYCOON · NUOVA PARTITA
+ORDER PLEASE · YENİ OYUN	ORDER PLEASE · NUOVA PARTITA
 Kurye Şirketini Kur	Fonda la tua azienda di consegne
 Geliştirici testi	Test sviluppatore
 YENİ OYUNUN KAYIT YUVASI	SLOT DI SALVATAGGIO PER LA NUOVA PARTITA
@@ -4845,6 +4883,7 @@ Kırılgan pasta	Torta fragile
 Ünlü müşteri	Cliente famoso
 Altın sipariş	Ordine d'oro
 Yeni sipariş türü: {0}	Nuovo tipo di ordine: {0}
+Yeni sipariş	Nuovo ordine
 Ek ücret	Supplemento
 Güzel	Ottimo
 Müşteri acele ediyor: söz verilen süre %30 kısa, karşılığında teslimat ücreti %70 fazla. Geç kalırsan ek ücreti iade edersin.	Il cliente ha fretta: tempo promesso più corto del 30%, in cambio tariffa di consegna più alta del 70%. Se arrivi in ritardo rimborsi il supplemento.
@@ -6614,3 +6653,255 @@ Yemeği soğuk götürüyor (~%{0:0})	Consegna il cibo freddo (~{0:0}%)
 : termal çantası yok	: niente borsa termica
 . En çok: {0} %{1:0} ({2})	. Il peggiore: {0} {1:0}% ({2})
 . {0} kurye yemeği sık soğuk götürüyor ve termal çantası yok (Ekipman)	. {0} rider consegnano spesso freddo e non hanno la borsa termica (Equipaggiamento)
+{0} ortada	{0} in palio
+YAZI!	TESTA!
++{0} · tıkla: devam	+{0} · clic: continua
+TURA…	CROCE...
+−{0} · tıkla: devam	−{0} · clic: continua
+Para ve büyüme	Denaro e crescita
+Kalite	Qualità
+Şirket ve şehirler	Azienda e città
+yok	nessuno
+robot	robot
+komisyon	commissione
+{0}/ay	{0}/mese
+ÖDENDİ	PAGATO
+GEÇ ÖDENDİ	PAGATO IN RITARDO
+GECİKTİ	SCADUTO
+{0} gün gecikti!	{0} giorni di ritardo!
+bugün son gün!	scade oggi!
+ · ödemeye hazır	 · pronto da pagare
+Sıradaki fatura: çubuk, harcanabilir kasanın bu faturanın ne kadarını karşıladığını gösterir. Tıkla: faturayı aç.	Prossima bolletta: la barra mostra quanto ne copre la cassa spendibile. Clic: apri la bolletta.
+{0} artık {1}!	{0} ora è {1}!
+{0} açıldı!	{0} sbloccato!
+Yeni dükkanlarla sözleşme yapabilirsin.	Puoi firmare contratti con nuovi negozi.
+Başarım: {0}	Obiettivo: {0}
+Sıradaki fatura yarın geliyor	La prossima bolletta arriva domani
+Sıradaki fatura {0} gün sonra geliyor	La prossima bolletta arriva tra {0} giorni
+Büyük Denetim	Grande Verifica
+Kuruluş borcundan {0} gün sonra gelen Büyük Denetim'i öde.	Paga la Grande Verifica che arriva {0} giorni dopo il debito iniziale.
+kuruluş borcundan sonra	dopo il debito iniziale
+{0} gün sonra gelir	arriva tra {0} giorni
+açık: {0} · son gün {1} gün sonra	aperta: {0} · scade tra {1} giorni
+Ama rahatlama: vergi müfettişleri {0} gün sonra Büyük Denetim için gelecek. Son haftanın kazancına göre büyük bir fark 	Non rilassarti ancora: tra {0} giorni gli ispettori del fisco arriveranno per una Grande Verifica. In base ai guadagni dell'ultima settimana troveranno una grossa differenza 
+çıkaracaklar ve ödemek için bir haftan olacak. Şimdiden kasa biriktir.\n\n	e avrai una settimana per pagarla. Inizia a mettere da parte soldi adesso.\n\n
+Vergi müfettişleri kuruluştan bu yana bütün defterleri inceledi ve büyük bir fark çıkardı.	Gli ispettori del fisco hanno controllato tutti i registri dalla fondazione e trovato una grossa differenza.
+Büyük Denetim!	Grande Verifica!
+Kapıda üç müfettiş var. {0} 	Ci sono tre ispettori alla porta. {0} 
+Ödemen gereken: {0}, {1} gün içinde (günde ortalama {2}).\n\n	Devi pagare: {0} entro {1} giorni (circa {2} al giorno).\n\n
+Geç kalırsan diğer faturalar gibi tahsilatçı ve haciz. Son gününden önce öde: Ustalık albümüne bir kart kazanırsın.	Se paghi in ritardo arrivano l'esattore e il pignoramento, come per ogni bolletta. Paga prima della scadenza: vinci una carta per l'album della maestria.
+Denetim bitti!	Verifica conclusa!
+Müfettişler defterleri kapattı: temiz çıktın.	Gli ispettori hanno chiuso i libri: ne sei uscito pulito.
+Geç de olsa ödendi. Müfettişler gitti.	Pagata, anche se in ritardo. Gli ispettori se ne sono andati.
+Cesaret	Fegato
+komisyon +%3	commissione +3%
+sipariş +%3	ordini +3%
+Tahsilatçısız	Senza esattore
+Kuruluş borcunu hiç tahsilatçı kesintisi ve haciz olmadan bitir.	Estingui il debito iniziale senza alcuna trattenuta dell'esattore né pignoramenti.
+haciz cezası −%25	penale di pignoramento −25%
+Tefecisiz özgürlük	Libertà senza strozzino
+Kuruluş borcunu tefeciden hiç borç almadan bitir.	Estingui il debito iniziale senza mai chiedere prestiti allo strozzino.
+tefeci faizi −%20	interessi dello strozzino −20%
+Erkenci	Mattiniero
+Altı kuruluş faturasının hepsini son gününden en az 2 gün önce öde.	Paga tutte e sei le bollette iniziali almeno 2 giorni prima della scadenza.
+kuruluş faturalarına +1 gün süre	+1 giorno per pagare le bollette iniziali
+Temiz denetim	Verifica pulita
+Büyük Denetim'i son gününden önce, tahsilatçısız öde.	Paga la Grande Verifica prima della scadenza, senza esattore.
+komisyon +%2	commissione +2%
+Fırtınada kusursuz	Impeccabile nel temporale
+Fırtınalı bir günü en az 80 teslimatla ve hiç iptal olmadan bitir.	Chiudi una giornata di temporale con almeno 80 consegne e nessun annullamento.
+Az kişiyle çok iş	Poche mani, tanto lavoro
+En çok 8 kuryeyle (robotlar dahil) bir günde 150 teslimat yap.	Fai 150 consegne in un giorno con al massimo 8 rider (robot compresi).
+moral +3	morale +3
+Sıcak sıcak	Bello caldo
+En az 100 teslimatlı bir günde (en az 20'si sıcak yemek) hiç soğuk yemek gitmesin.	In una giornata con almeno 100 consegne (di cui almeno 20 di cibo caldo), nessun piatto arriva freddo.
+sipariş +%2	ordini +2%
+Akşam yoğunluğu	Ressa serale
+Bir akşam 18.00–21.00 arasında 60 teslimat yap, o saatlerde hiç sipariş kaçmasın.	Fai 60 consegne una sera tra le 18:00 e le 21:00, senza perdere ordini in quelle ore.
+Dipten zirveye	Dal fondo alla vetta
+Kasa eksiye düşsün, aynı döngüde 50 000 €'ya çıksın.	Lascia che la cassa vada in rosso, poi raggiungi 50 000 € nello stesso ciclo.
+iflasta tecrübe +%10	esperienza al fallimento +10%
+Bir gece 22.00–03.00 arasında 40 teslimat yap, hiçbiri geç kalmasın.	Fai 40 consegne una notte tra le 22:00 e le 03:00, nessuna in ritardo.
+sen yokken +1 saat	+1 ora di guadagni in tua assenza
+Rakibi ez	Schiaccia il rivale
+Bir haftayı %80 pazar payıyla kapat.	Chiudi una settimana con l'80% di quota di mercato.
+kurye başvurusu +%10	iscrizioni rider +10%
+Albüm kartı: {0}	Carta dell'album: {0}
+Kalıcı bonus: {0}.	Bonus permanente: {0}.
+{0} sayfası tamam: {1}.	Pagina {0} completa: {1}.
+Ustalık albümü ödülü: {0} kartı (kalıcı: {1}).	Premio dell'album della maestria: carta {0} (permanente: {1}).
+Albüm	Album
+{0} / {1} kart açıldı.	{0} / {1} carte sbloccate.
+Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, 	Le carte dell'album non arrivano solo giocando: ognuna chiede un'impresa difficile in un singolo ciclo. Una carta sbloccata sopravvive al fallimento e alla vendita, 
+küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.	dà un piccolo bonus permanente e completare una pagina aggiunge un bonus di pagina.
+Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.	L'album non è attivo in questa partita: le carte si sbloccano solo in una partita classica (fuori dai test automatici).
+Sayfa tamam: {0}.	Pagina completa: {0}.
+Sayfa bonusu: {0}.	Bonus di pagina: {0}.
+(şimdi %{0:0})	(ora {0:0}%)
+Bonus: {0}	Bonus: {0}
+Kilometre taşı: şehirde artık tanınıyorsun. Siparişler tam hızında geliyor.	Tappa raggiunta: ora la città ti conosce. Gli ordini arrivano a pieno ritmo.
+Bu döngüde bozuldu: tahsilatçı geldi.	Perso in questo ciclo: è arrivato l'esattore.
+Bu döngüde bozuldu: tefeciden borç alındı.	Perso in questo ciclo: prestito dallo strozzino.
+Bu döngüde bozuldu: bir fatura erken ödenmedi.	Perso in questo ciclo: una bolletta non è stata pagata in anticipo.
+Bugün {0}/80 teslimat	Oggi {0}/80 consegne
+iptal oldu	annullato
+fırtına yok	nessuna tempesta
+Bugün {0}/150 teslimat · {1} kurye (en çok 8)	Oggi {0}/150 consegne · {1} corrieri (max 8)
+Bugün {0}/100 teslimat · {1}/20 sıcak	Oggi {0}/100 consegne · {1}/20 calde
+soğuk gitti	si è raffreddato
+Akşam teslimatı {0}/60	Consegne serali {0}/60
+sipariş kaçtı	ordine perso
+Kasa bu döngüde henüz eksiye düşmedi	La cassa non è ancora andata in negativo in questo ciclo
+Kasa {0} / {1}	Cassa {0} / {1}
+Gece teslimatı {0}/40	Consegne notturne {0}/40
+geç kalan var	qualcuno era in ritardo
+Geçen hafta pazar payı %{0:0} / %80	Quota di mercato la settimana scorsa {0:0}% / 80%
+Kuruluş faturası {0}/{1}	Bolletta di avvio {0}/{1}
+Bu döngüde denetim geç ödendi.	Il controllo è stato pagato in ritardo in questo ciclo.
+Büyük Denetim bekleniyor	In attesa del Grande Controllo
+Önce kuruluş borcu bitmeli	Prima salda il debito di avvio
+Kazanıldı: duvarda asılı.	Ottenuto: appeso al muro.
+Henüz kazanılmadı.	Non ancora ottenuto.
+Seviye {0} / {1}	Livello {0} / {1}
+Ödül duvarı ({0} yeni)	Muro dei premi ({0} nuovi)
+Ödül duvarı	Muro dei premi
+Ödül duvarı · {0}. yuva	Muro dei premi · slot {0}
+Nasıl kazanıldı	Come è stato ottenuto
+Nasıl kazanılır	Come ottenerlo
+{0} sayfası · {1}/{2}	Pagina {0} · {1}/{2}
+Bu döngüdeki ilerleme	Progresso in questo ciclo
+Tıkla: yakından bak.	Clic: guarda da vicino.
+Kapatmak için boş yere tıkla ya da Esc'ye bas.	Fai clic fuori o premi Esc per chiudere.
+ödül duvarı	muro dei premi
+Dil	Lingua
+Boş yuva	Slot vuoto
++ Yeni şirket kur	+ Fonda una nuova azienda
+Hazır	Pronto
+Teslim et	Consegna
+Kurye ve teslimat hizmetleri	Servizi di corriere e consegna
+FATURA	FATTURA
+Alıcı	Destinatario
+Açıklama	Descrizione
+Adet	Q.tà
+Ara toplam	Subtotale
+KDV	IVA
+Afiyet olsun!	Buon appetito!
+Ana menüde hareketli 3D sahne	Scena 3D animata nel menu principale
+Kapalıyken ya da grafik kalitesi Düşük'ken ana menüde sabit görsel gösterilir.	Se disattivata o con qualità grafica Bassa, il menu principale mostra un'immagine fissa.
+Görünüm	Aspetto
+Çizgi film: menü sahneleri düz renkli, sert gölgeli çizilir; yazılar el yazısı olur. Deneme aşamasında. 	Cartone animato: le scene dei menu sono disegnate a colori piatti con ombre nette e i testi diventano scritti a mano. Sperimentale. 
+Fırça efekti sahnelere elle boyanmış gibi kıpırdayan kenarlar ve ince gren ekler.	L'effetto pennello dà alle scene bordi tremolanti, come dipinti a mano, e una grana sottile.
+Çizim tarzı	Stile di disegno
+Çizgi film (deneme)	Cartone animato (sperimentale)
+Çizgi film görselleri bu sürümde hazır değil: klasik görünüm gösteriliyor.	Le immagini in stile cartone animato non sono disponibili in questa versione: viene mostrato l'aspetto classico.
+Fırça efekti	Effetto pennello
+Fırça şiddeti	Intensità del pennello
+Hafif	Leggero
+Güçlü	Forte
+Hedef	Obiettivo
+Vergi No	P. IVA
+Fatura No	N. fattura
+Tarih	Data
+Son ödeme	Scadenza
+Birim fiyat	Prezzo unitario
+Teşekkür ederiz!	Grazie!
+Pedalı çevir	Gira i pedali
+Zili çal	Suona il campanello
+Montu salla	Fai oscillare la giacca
+Tekeri çevir	Fai girare la ruota
+Tabelayı salla	Fai oscillare l'insegna
+Çantayı salla	Fai dondolare lo zaino
+Kepengi yokla	Scuoti la saracinesca
+Lambayı aç / kapat	Accendi / spegni la lampada
+Dizüstünü aç / kapat	Riattiva / sospendi il portatile
+Saati kur	Carica l'orologio
+Çantayı aç / kapat	Apri / chiudi la borsa
+Tahmini varış	Arrivo stimato
+Müşteri	Cliente
+{0} dk	{0} min
+Rozet	Distintivo
+Marka geliştirmesi	Potenziamento del marchio
+KURYE	RIDER
+Al · {0} puan	Acquista · {0} punti
+Yükselt · {0} puan	Potenzia · {0} punti
+Elinde: {0} puan	Hai: {0} punti
+{0} puan daha gerekli	Mancano {0} punti
+Roket	Razzo
+Yıldız	Stella
+Taç	Corona
+Burger	Hamburger
+Pizza dilimi	Fetta di pizza
+Kalp	Cuore
+Yeşil yaprak	Foglia
+Pati	Zampa
+Hız okları	Frecce di velocità
+Konum pini	Segnaposto
+Kanat	Ala
+Alev	Fiamma
+Kronometre	Cronometro
+Kahve fincanı	Tazza di caffè
+Dünya	Globo
+Kalkan	Scudo
+Kurye çantası	Borsa da corriere
+Zil	Campanella
+Elmas	Diamante
+Parlak güneş	Sole
+Kâğıt uçak	Aeroplanino di carta
+Çatal bıçak	Posate
+Düz	Tinta unita
+Dikey ikiye bölünmüş	Diviso in verticale
+Yatay ikiye bölünmüş	Diviso in orizzontale
+Çapraz bölünmüş	Diviso in diagonale
+Çapraz bant	Banda diagonale
+Dikey şeritler	Strisce verticali
+Yatay şeritler	Strisce orizzontali
+Dama	Scacchi
+Dolu daire	Disco
+Ok bandı	Scaglione
+Çerçeve	Cornice
+Baş harf	Iniziale
+Renkler	Colori
+Arma	Emblema
+SİMGE RENGİ	COLORE DELL'ICONA
+ÖZEL RENK · SİMGE RENGİ	COLORE PERSONALIZZATO · COLORE DELL'ICONA
+SİMGE	ICONA
+DESEN	MOTIVO
+Yeni şirket bu yuvaya kaydedilir.	La nuova azienda viene salvata in questo slot.
+Henüz kapanmış gün yok	Nessun giorno chiuso finora
+Son {0} gün · günlük net kâr	Ultimi {0} giorni · utile netto giornaliero
+Işığı yak	Accendi la luce
+Işığı kapat	Spegni la luce
+Faturayı cuma öde!	Pagare la bolletta venerdì!
+Burger Queen ile görüş	Incontro con Burger Queen
+Yağmurda bonus ver	Bonus con la pioggia
+Yeni bisiklet: 2 adet	Bici nuove: 2
+Kurye hizmetleri	Servizi di consegna
+Şube müdürü	Direttore di filiale
+Bisiklet tamiri	Riparazione bici
+Yapılacaklar	Da fare
+Kurye maaşları 15'inde	Stipendi dei rider il 15
+Kira: ayın 1'i	Affitto: il 1° del mese
+Kask siparişi ver	Ordinare i caschi
+Vergi beyanı	Dichiarazione dei redditi
+Banka	Banca
+Faturalar {0}	Fatture {0}
+Kurye sözleşmeleri	Contratti dei rider
+Yakıt	Carburante
+Pompa {0}	Pompa {0}
+Kurşunsuz 95	Senza piombo 95
+Teşekkürler!	Grazie!
+Teslimat fişi	Bolla di consegna
+Sipariş no	N. ordine
+Kira makbuzu	Ricevuta d'affitto
+Garaj kirası	Affitto del garage
+Yeni rozet açılabilir	Nuovo distintivo sbloccabile
+Fatura ödendi	Fattura pagata
+Tecrübe puanı kazandın	Hai guadagnato punti esperienza
+{0} harcanabilir puanın var	Hai {0} punti da spendere
+şimdi	ora
+Geçerlilik	Valida fino al
+BAŞARI BELGESİ	ATTESTATO DI MERITO
+{0} şirketine verilmiştir	Conferito a {0}
+ödeme	pagamento
+fatura	bolletta
+tatil	festa
