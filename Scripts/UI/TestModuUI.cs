@@ -21,6 +21,9 @@ namespace KuryeTycoon
         /// <summary>Son TestCek'in pencere bölgesinin özeti (aynıysa kaydırma bir şey değiştirmemiştir).</summary>
         ulong testSonImza;
 
+        /// <summary>u320: TestCek'in büyütmesi (ScreenCapture superSize). Retina editörde görüntü yarı boyda çıkıyor; kalite turu 2 yapar.</summary>
+        public static int TestCekBuyutme = 1;
+
         /// <summary>
         /// Karenin sonunda ekranı JPG olarak kaydeder (arayüz dahil). bolge verilirse (arayüz birimiyle) o bölgenin özeti
         /// testSonImza'ya yazılır; atlaImza ile aynıysa dosya yazılmaz (aynı görüntü iki kez çıkmasın).
@@ -31,7 +34,7 @@ namespace KuryeTycoon
             Texture2D tex = null;
             try
             {
-                tex = ScreenCapture.CaptureScreenshotAsTexture();
+                tex = TestCekBuyutme > 1 ? ScreenCapture.CaptureScreenshotAsTexture(TestCekBuyutme) : ScreenCapture.CaptureScreenshotAsTexture();
                 testSonImza = bolge.HasValue ? BolgeImzasi(tex, bolge.Value) : 0;
                 if (atlaImza == 0 || testSonImza != atlaImza)
                     File.WriteAllBytes(yol, tex.EncodeToJPG(88));
@@ -43,11 +46,14 @@ namespace KuryeTycoon
         /// <summary>Arayüz birimindeki bölgenin piksellerinden basit bir özet (FNV); her 3. pikselin her 3. satırı.</summary>
         ulong BolgeImzasi(Texture2D tex, Rect r)
         {
-            int x0 = Mathf.Clamp(Mathf.RoundToInt(r.x * uiScale), 0, tex.width - 1);
-            int x1 = Mathf.Clamp(Mathf.RoundToInt(r.xMax * uiScale), x0 + 1, tex.width);
+            // u320: görüntü ekranla aynı boyda olmayabilir (retina editörde yarısı): ölçek görüntünün genişliğinden. Eskiden bölge
+            // haritaya kayıyor, özet her karede değişiyor, her pencere 8 kez kaydediliyordu.
+            float ol = uiScale * tex.width / Mathf.Max(1f, Screen.width);
+            int x0 = Mathf.Clamp(Mathf.RoundToInt(r.x * ol), 0, tex.width - 1);
+            int x1 = Mathf.Clamp(Mathf.RoundToInt(r.xMax * ol), x0 + 1, tex.width);
             // GUI'de y yukarıdan, dokuda aşağıdan sayılır
-            int y0 = Mathf.Clamp(tex.height - Mathf.RoundToInt(r.yMax * uiScale), 0, tex.height - 1);
-            int y1 = Mathf.Clamp(tex.height - Mathf.RoundToInt(r.y * uiScale), y0 + 1, tex.height);
+            int y0 = Mathf.Clamp(tex.height - Mathf.RoundToInt(r.yMax * ol), 0, tex.height - 1);
+            int y1 = Mathf.Clamp(tex.height - Mathf.RoundToInt(r.y * ol), y0 + 1, tex.height);
             var px = tex.GetPixels32();
             ulong h = 1469598103934665603UL;
             for (int y = y0; y < y1; y += 3)

@@ -46,8 +46,11 @@ namespace KuryeTycoon
             public int stil;
         }
 
-        /// <summary>Kalite turunu çalıştırır. butunGorunumler: şimdiki görünümden sonra öbür ikisi de (açık / karanlık / toon).</summary>
-        public IEnumerator KaliteTuruCek(string klasor, bool butunGorunumler)
+        /// <summary>
+        /// Kalite turunu çalıştırır. butunGorunumler: şimdiki görünümden sonra öbür ikisi de (açık / karanlık / toon).
+        /// botGun: kayıt yoksa otomatik test botu yeni oyunu bu kadar gün oynar (128×; dolu bir oyun görünsün), 0: boş yeni oyun.
+        /// </summary>
+        public IEnumerator KaliteTuruCek(string klasor, bool butunGorunumler, int botGun = 0)
         {
             if (KaliteTuruSuruyor) yield break;
             KaliteTuruSuruyor = true;
@@ -93,8 +96,23 @@ namespace KuryeTycoon
                 }
                 if (!yuklendi && !gb.Started)
                 {
-                    gb.StartGame();
-                    notlar.Add("kayıt yok ya da yüklenemedi: yeni oyun");
+                    KurulumProfilEsitle();   // ad, renkler, arma: kurulum ekranındaki (varsayılan) seçim
+                    if (botGun > 0)
+                    {
+                        TestModu.HedefGun = botGun;
+                        TestModu.Hiz = 128f;
+                        TestModu.Ekransiz = true;   // bot kendi görüntülerini almasın, klasör açmasın
+                        TestModu.Baslat();
+                        notlar.Add($"kayıt yok: bot {botGun} gün oynadı (128×)");
+                        float botSon = Time.realtimeSinceStartup + 1200f;
+                        while (TestModu.I != null && !TestModu.I.RaporHazir && Time.realtimeSinceStartup < botSon) yield return null;
+                        Application.runInBackground = true;
+                    }
+                    else
+                    {
+                        gb.StartGame();
+                        notlar.Add("kayıt yok ya da yüklenemedi: yeni oyun");
+                    }
                 }
             }
 
@@ -105,6 +123,19 @@ namespace KuryeTycoon
 
             if (SaveSystem.I != null) SaveSystem.I.autoSave = false;
             if (Guide.I != null) Guide.I.FinishTutorial();
+            // Açık ve sırada bekleyen kartlar (hoş geldin, olaylar) pencereleri kapatmasın: ilk seçenekle geçilir (kayıt kapalı)
+            for (int i = 0; i < 200 && EventManager.I != null && !EventManager.I.Idle; i++)
+            {
+                if (EventManager.I.Current != null)
+                {
+                    try { EventManager.I.Choose(0); }
+                    catch (System.Exception ex) { Debug.LogWarning("Kalite turu: kart geçilemedi: " + ex.Message); break; }
+                }
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(1f);
+            int eskiBuyutme = TestCekBuyutme;
+            TestCekBuyutme = 2;   // retina editörde tam çözünürlük
             Guide.AllMenusSetting = true;
             var clk = GameClock.I;
             bool eskiDuraklama = clk != null && clk.Paused;
@@ -145,6 +176,7 @@ namespace KuryeTycoon
             }
 
             // 4) Ayarlar eski hâline
+            TestCekBuyutme = eskiBuyutme;
             KaranlikMod = eskiKaranlik;
             AnaMenuGaraj.Stil = eskiStil;
             Guide.AllMenusSetting = eskiMenuler;

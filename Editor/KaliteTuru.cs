@@ -75,7 +75,7 @@ namespace KuryeTycoon.EditorTools
             }
             string klasor = Path.Combine(Directory.GetCurrentDirectory(), "KaliteTuru", System.DateTime.Now.ToString("yyyyMMdd_HHmmss"));
             Debug.Log("Kurye Tycoon · kalite turu başladı → " + klasor);
-            ui.StartCoroutine(ui.KaliteTuruCek(klasor, butunGorunumler));
+            ui.StartCoroutine(ui.KaliteTuruCek(klasor, butunGorunumler, 30));   // kayıt yoksa bot 30 gün oynar
         }
     }
 }
