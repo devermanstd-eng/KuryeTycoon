@@ -7214,3 +7214,8 @@ itibar {0:0.00} · {1} kurye	평판 {0:0.00} · 라이더 {1}명
 Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	가진 건 몇 유로와 자전거 한 대. 가게 2곳이 함께합니다. 첫 배달은 직접 뛰어야 해요.\n\n
 İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	첫 주문은 직접 배정하세요: 주문 > 배정. 돈을 벌면 라이더를 고용하세요.\n\n
 saat	시간
+Henüz yorum yok	아직 리뷰가 없어요
+Müşteriler teslimattan sonra yorum bırakır.	고객은 배달 후 리뷰를 남겨요.
+yeni · yenileme	신규 · 갱신
+kare hızı ve en uzun kare	프레임 속도와 가장 긴 프레임
+Mesajlar	메시지

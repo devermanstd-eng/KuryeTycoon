@@ -215,14 +215,18 @@ namespace KuryeTycoon
             int g = GroupIndexOf(tab);
             var def = MenuGroups[g];
             U.Zemin(pencereSimgeKutu, U.A(UITheme.Accent, 0.25f));   // elle çizilmiş renkli simge: zemin şirket renginin saydam tonu
-            U.SimgeAyarla(pencereSimge, def.icon, UITheme.AccentText);
-            U.Metin(pencereBaslik, def.title);
+            // u323: Mesajlar hiçbir menü grubunda değil (zarf düğmesi ve bildirimden açılır): pencere "Siparişler" başlığı ve
+            // simgesiyle açılıyordu. Kendi başlığı (kurye mesajları kapalıysa yalnız yorumlar) ve zarf simgesi.
+            bool mesajlar = tab == Tab.Mesajlar;
+            U.SimgeAyarla(pencereSimge, mesajlar ? Icons.Kind.Phone : def.icon, UITheme.AccentText);
+            U.Metin(pencereBaslik, !mesajlar ? def.title
+                : CourierMessages.ShowCourierDecisions || CourierMessages.ShowCourierChatter ? Dil.L("Mesajlar") : Dil.L("Yorumlar"));
             if (HudV2)
             {
                 // v2: başlık şeridi şirket renginde, yazı şirketin ikinci renginde, solda menünün 3B simgesi
                 U.Zemin(pencereBaslikSatir, UITheme.Accent);
                 U.Renk(pencereBaslik, UITheme.AccentText);
-                V2Resim(pencere3d, V2MenuSimgesi(def.tabs[0]));
+                V2Resim(pencere3d, mesajlar ? "mesaj" : V2MenuSimgesi(def.tabs[0]));
             }
             else { ZeminSil(pencereBaslikSatir); RenkSil(pencereBaslik); }
 

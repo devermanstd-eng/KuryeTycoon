@@ -462,9 +462,13 @@ namespace KuryeTycoon
                     var arr = gorunen[g].m[tur];
                     float o = turOran * payKatsayi[g];
                     int n = o >= 0.999f ? arr.Length : Mathf.CeilToInt(arr.Length * o);
-                    for (int j = 0; j < n; j++)
+                    // u323: öbekler tek tek değil blok hâlinde kopyalanır (karede 70 bine kadar 64 baytlık matris)
+                    int j = 0;
+                    while (j < n)
                     {
-                        tampon[dolu++] = arr[j];
+                        int adet = Mathf.Min(n - j, tampon.Length - dolu);
+                        System.Array.Copy(arr, j, tampon, dolu, adet);
+                        dolu += adet; j += adet;
                         if (dolu == tampon.Length) { Ciz(tur, dolu); dolu = 0; }
                     }
                 }
@@ -472,9 +476,12 @@ namespace KuryeTycoon
             }
         }
 
+        // u323: ot yalnız yakın çekimde gölge düşürür (yakınlık > 0,75). Orta uzaklıkta öbeğin gölgesi pikselden küçük ama 70 bin
+        // öbek her gölge kademesine bir kez daha çiziliyordu (M2 denetimi, 20.12: ekran kartının darboğazı üçgen sayısı).
         void Ciz(int tur, int n) =>
             Graphics.DrawMeshInstanced(Meshler[tur], 0, Boyali ? (tur == Uzun || tur == Tohum ? otKuru : otYesil) : Malzeme, tampon, n,
-                null, Boyali && GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek ? ShadowCastingMode.On : ShadowCastingMode.Off, true, gameObject.layer);   // örnekte ot gölge düşürür
+                null, Boyali && GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek && MapCamera.I != null && MapCamera.I.Zoom > 0.75f
+                    ? ShadowCastingMode.On : ShadowCastingMode.Off, true, gameObject.layer);   // örnekte ot gölge düşürür
 
         // ------------------------------------------------------------------ mevsim ve rüzgâr
 

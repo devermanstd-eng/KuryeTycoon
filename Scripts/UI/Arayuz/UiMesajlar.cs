@@ -64,7 +64,7 @@ namespace KuryeTycoon
 
                 if (cmsg.Messages.Count == 0)
                 {
-                    y.Kucuk(Dil.L("Henüz yorum yok. Müşteriler teslimattan sonra yorum bırakır."));
+                    y.BosDurum("mesaj", Dil.L("Henüz yorum yok"), Dil.L("Müşteriler teslimattan sonra yorum bırakır."));   // u323
                     y.Bitir();
                     return;
                 }

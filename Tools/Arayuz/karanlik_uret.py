@@ -114,10 +114,12 @@ ELLE = """/* panel yüzünün üst ışık çizgisi ve alt kalınlığı (açık
 .hud-v2.karanlik .yz-metin.uyari-renk { color: rgb(255, 200, 96); }
 .hud-v2.karanlik .bilgi-kutusu { background-color: rgb(36, 50, 78); border-color: rgb(8, 9, 14); }
 /* canlı sarı zeminlerin üstündeki yazı koyu kalır */
-.hud-v2.karanlik .dock-oge.aktif .dock-yazi,
-.hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(30, 28, 48); }
-.hud-v2.karanlik .dil-kart.dil-secili,
-.hud-v2.karanlik .dil-kart.dil-secili .dil-ad,
+.hud-v2.karanlik .dock-oge.aktif .dock-yazi { color: rgb(30, 28, 48); }
+/* u312: üstüne gelince ad etiketi nötr koyu (seçili etiket şirket renginde, UiPencere.cs) */
+.hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(236, 238, 246); background-color: rgb(52, 57, 77); }
+/* u323: seçili dil kartı çivit zemin, açık yazı (karanlıkta kartın zemini koyu kalıyor, yazısı da koyuydu: seçili dil okunmuyordu) */
+.hud-v2.karanlik .dil-kart.dil-secili { background-color: rgb(52, 61, 108); }
+.hud-v2.karanlik .dil-kart.dil-secili .dil-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik Button.dg.masa-dg.uyari { color: rgb(30, 28, 48); }
 .hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(255, 216, 90); }
 .hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 222, 120); }

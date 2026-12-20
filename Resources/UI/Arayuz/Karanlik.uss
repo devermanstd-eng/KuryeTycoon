@@ -51,7 +51,7 @@
     color: rgb(236, 238, 246);
 }
 
-/* ---------------------------------------------------------------- üretilen kurallar (202 kural; HudV2.uss'ten, karanlik_uret.py) */
+/* ---------------------------------------------------------------- üretilen kurallar (203 kural; HudV2.uss'ten, karanlik_uret.py) */
 
 .hud-v2.karanlik .v2z-golge { background-color: var(--v2-golge-renk, rgba(0, 0, 0, 0.405)); }
 .hud-v2.karanlik .v2z-beyaz { background-color: var(--v2-cizgi-renk, rgba(0, 0, 0, 1)); }
@@ -92,6 +92,7 @@
 .hud-v2.karanlik .dock-oge.aktif .dock-disk { background-color: rgb(52, 61, 108); }
 .hud-v2.karanlik .dock-yazi,
 .hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(236, 238, 246); }
+.hud-v2.karanlik .dock-oge:hover .dock-yazi { background-color: rgb(52, 57, 77); }
 .hud-v2.karanlik .dock .rozet { border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .dock .yeni-nokta { border-color: rgb(62, 67, 89); }
 .hud-v2.karanlik .arac { background-color: rgb(41, 45, 61); border-color: rgb(62, 67, 89); border-bottom-color: rgb(62, 67, 89); }
@@ -319,8 +320,9 @@
 .hud-v2.karanlik .dock-oge.aktif .dock-yazi { color: rgb(30, 28, 48); }
 /* u312: üstüne gelince ad etiketi nötr koyu (seçili etiket şirket renginde, UiPencere.cs) */
 .hud-v2.karanlik .dock-oge:hover .dock-yazi { color: rgb(236, 238, 246); background-color: rgb(52, 57, 77); }
-.hud-v2.karanlik .dil-kart.dil-secili,
-.hud-v2.karanlik .dil-kart.dil-secili .dil-ad,
+/* u323: seçili dil kartı çivit zemin, açık yazı (karanlıkta kartın zemini koyu kalıyor, yazısı da koyuydu: seçili dil okunmuyordu) */
+.hud-v2.karanlik .dil-kart.dil-secili { background-color: rgb(52, 61, 108); }
+.hud-v2.karanlik .dil-kart.dil-secili .dil-ad { color: rgb(236, 238, 246); }
 .hud-v2.karanlik Button.dg.masa-dg.uyari { color: rgb(30, 28, 48); }
 .hud-v2.karanlik Button.dg.masa-dg.uyari { background-color: rgb(255, 216, 90); }
 .hud-v2.karanlik .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 222, 120); }

@@ -7214,3 +7214,8 @@ itibar {0:0.00} · {1} kurye	reputação {0:0.00} · {1} entregadores
 Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Você tem alguns euros e uma bicicleta. 2 lojas trabalham com você; os primeiros pacotes você mesmo entrega.\n\n
 İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Atribua você mesmo o primeiro pedido: Pedidos > Atribuir. Contrate entregadores conforme ganhar.\n\n
 saat	horas
+Henüz yorum yok	Nenhuma avaliação ainda
+Müşteriler teslimattan sonra yorum bırakır.	Os clientes deixam avaliações após as entregas.
+yeni · yenileme	novos · renovados
+kare hızı ve en uzun kare	taxa de quadros e quadro mais longo
+Mesajlar	Mensagens

@@ -7214,3 +7214,8 @@ itibar {0:0.00} · {1} kurye	評判 {0:0.00} · 配達員 {1} 人
 Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	手元には数ユーロと自転車が1台。2店舗が取引してくれます。最初の荷物は自分で運びましょう。\n\n
 İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	最初の注文は自分で割り当てます：注文 > 割り当て。稼いだら配達員を雇いましょう。\n\n
 saat	時間
+Henüz yorum yok	まだレビューはありません
+Müşteriler teslimattan sonra yorum bırakır.	お客様は配達後にレビューを残します。
+yeni · yenileme	新規 · 更新
+kare hızı ve en uzun kare	フレームレートと最長フレーム
+Mesajlar	メッセージ

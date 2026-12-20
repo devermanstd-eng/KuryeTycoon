@@ -7214,3 +7214,8 @@ itibar {0:0.00} · {1} kurye	reputazione {0:0.00} · {1} rider
 Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Hai qualche euro e una bici. 2 negozi lavorano con te; i primi pacchi li consegnerai tu.\n\n
 İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Assegna tu il primo ordine: Ordini > Assegna. Assumi rider man mano che guadagni.\n\n
 saat	ore
+Henüz yorum yok	Ancora nessuna recensione
+Müşteriler teslimattan sonra yorum bırakır.	I clienti lasciano recensioni dopo le consegne.
+yeni · yenileme	nuovi · rinnovi
+kare hızı ve en uzun kare	frame al secondo e frame più lungo
+Mesajlar	Messaggi

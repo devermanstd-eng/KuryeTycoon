@@ -20,6 +20,8 @@ namespace KuryeTycoon
 
             protected override void Kur() { y = new Yazici(ui, kok); }
 
+            readonly List<string> katlar = new List<string>();   // u323: kategoriler, ilk görüldükleri sırayla
+
             public override void Acildi() { sonYenileme = -10f; }
 
             public override void Yenile()
@@ -35,15 +37,16 @@ namespace KuryeTycoon
                 y.Bolum(Dil.L("Başarımlar"),
                         Dil.L("Başarımlar bütün oyunlarında geçerlidir: şirketi satıp yeni şehirde başlasan da kaybolmaz. ") +
                         (TestModu.Aktif ? Dil.L("Otomatik testte açılanlar sadece bu test için sayılır, kaydedilmez.") : Dil.L("Steam sürümünde aynı başarımlar Steam'de de açılır.")));
-                int kategori = 0, tamamKategori = 0;
-                string kat0 = null;
-                foreach (var t in liste)
+                // u323: kategoriler ilk görüldükleri sırayla, her biri bir kez. Tanım listesinde aynı kategorinin başarımları
+                // art arda değil (sonradan eklenenler araya girmiş): eskiden kategori her değiştiğinde yeni bölüm açılıyor,
+                // "Kalite 0 / 9" üç kez görünüyor ve "tamamlanan kategori" 7 yerine 13 üzerinden sayılıyordu.
+                katlar.Clear();
+                foreach (var t in liste) if (!katlar.Contains(t.kategori)) katlar.Add(t.kategori);
+                int kategori = katlar.Count, tamamKategori = 0;
+                foreach (var k in katlar)
                 {
-                    if (t.kategori == kat0) continue;
-                    kat0 = t.kategori;
-                    kategori++;
                     bool hepsi = true;
-                    foreach (var x in liste) if (x.kategori == kat0 && !Basarimlar.AcikMi(x.id)) { hepsi = false; break; }
+                    foreach (var x in liste) if (x.kategori == k && !Basarimlar.AcikMi(x.id)) { hepsi = false; break; }
                     if (hepsi) tamamKategori++;
                 }
                 y.KutularBasla();
@@ -75,33 +78,30 @@ namespace KuryeTycoon
                 }
 
                 y.Bolum(Dil.L("Kategoriler"));
-                string kat = null;
-                bool katAcik = false;
-                foreach (var t in liste)
+                foreach (var kat in katlar)
                 {
-                    if (t.kategori != kat)
-                    {
-                        if (kat != null) y.KatlanirBitir();
-                        kat = t.kategori;
-                        int n = 0, a = 0;
-                        foreach (var x in liste) if (x.kategori == kat) { n++; if (Basarimlar.AcikMi(x.id)) a++; }
-                        katAcik = y.KatlanirBasla("basarim-" + kat, Dil.L(kat), $"{a} / {n}" + (a == n ? " ✓" : ""));   // u174: kategori adı da çevrilir
-                    }
-                    if (!katAcik) continue;
-                    if (Basarimlar.AcikMi(t.id))
-                    {
-                        string tarih = TarihCevir(Basarimlar.Tarih(t.id));
-                        int p = tarih.IndexOf(" (", System.StringComparison.Ordinal);
-                        y.Cubuk("✓ " + t.ad, 1f, Altin, p > 0 ? tarih.Substring(0, p) : tarih.Length > 0 ? tarih : Dil.L("açıldı"));
-                    }
-                    else
-                    {
-                        float v = t.ilerleme != null ? Deger(t) : 0f;
-                        y.Cubuk(t.ad, v, new Color(0.45f, 0.5f, 0.6f), t.ilerleme != null ? Metin(t) : Dil.L("henüz değil"));
-                    }
-                    y.Yardim(t.aciklama + (Basarimlar.AcikMi(t.id) ? "\n" + TarihCevir(Basarimlar.Tarih(t.id)) : ""));
+                    int n = 0, a = 0;
+                    foreach (var x in liste) if (x.kategori == kat) { n++; if (Basarimlar.AcikMi(x.id)) a++; }
+                    bool katAcik = y.KatlanirBasla("basarim-" + kat, Dil.L(kat), $"{a} / {n}" + (a == n ? " ✓" : ""));   // u174: kategori adı da çevrilir
+                    if (katAcik)
+                        foreach (var t in liste)
+                        {
+                            if (t.kategori != kat) continue;
+                            if (Basarimlar.AcikMi(t.id))
+                            {
+                                string tarih = TarihCevir(Basarimlar.Tarih(t.id));
+                                int p = tarih.IndexOf(" (", System.StringComparison.Ordinal);
+                                y.Cubuk("✓ " + t.ad, 1f, Altin, p > 0 ? tarih.Substring(0, p) : tarih.Length > 0 ? tarih : Dil.L("açıldı"));
+                            }
+                            else
+                            {
+                                float v = t.ilerleme != null ? Deger(t) : 0f;
+                                y.Cubuk(t.ad, v, new Color(0.45f, 0.5f, 0.6f), t.ilerleme != null ? Metin(t) : Dil.L("henüz değil"));
+                            }
+                            y.Yardim(t.aciklama + (Basarimlar.AcikMi(t.id) ? "\n" + TarihCevir(Basarimlar.Tarih(t.id)) : ""));
+                        }
+                    y.KatlanirBitir();
                 }
-                if (kat != null) y.KatlanirBitir();
                 y.Bitir();
             }
 

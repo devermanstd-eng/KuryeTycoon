@@ -51,7 +51,7 @@ namespace KuryeTycoon
                 y.Kutu(Dil.L("Günlük maaş"), Ft(bm.GunlukToplamMaas), Dil.F("toplam ödenen {0}", Ft(bm.odenen)));
                 int yen = 0, imz = 0;
                 foreach (var m in bm.Mudurler) { yen += m.yenilenen; imz += m.imzalanan; }
-                y.Kutu(Dil.L("İşleri"), Dil.F("{0} yeni · {1} yenileme", imz, yen), Dil.L("sözleşme"));
+                y.Kutu(Dil.L("İşleri"), $"{imz} / {yen}", Dil.L("yeni · yenileme"));   // u323: "0 yeni · 0 yenileme" dar kutuda kesiliyordu ("0 yeni · 0 y…")
                 y.Kutu(Dil.L("Kurye hesapları"), $"{CourierManager.I.Couriers.Count}/{UpgradeManager.I.CourierCap}",
                        FiloMerkezi.Toplam > 0 ? Dil.F("filo merkezlerinden +{0}", FiloMerkezi.EkHesap) : FiloMerkezi.Acik ? Dil.L("filo merkezi kurulabilir") : Dil.L("100 hesaptan sonra filo merkezi"),
                        null, FiloMerkezi.Aciklama);

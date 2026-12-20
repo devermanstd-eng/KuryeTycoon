@@ -17,9 +17,11 @@ namespace KuryeTycoon
         /// <summary>Göstergenin açık olup olmadığı (kalıcı ayar).</summary>
         public static bool Acik
         {
-            get => PlayerPrefs.GetInt(Anahtar, Application.isEditor ? 0 : 1) == 1;
-            set { PlayerPrefs.SetInt(Anahtar, value ? 1 : 0); PlayerPrefs.Save(); }
+            // u323: değer saklanır (Update her karede soruyor, her seferinde PlayerPrefs okunuyordu)
+            get { if (acikCache < 0) acikCache = PlayerPrefs.GetInt(Anahtar, Application.isEditor ? 0 : 1) == 1 ? 1 : 0; return acikCache == 1; }
+            set { acikCache = value ? 1 : 0; PlayerPrefs.SetInt(Anahtar, acikCache); PlayerPrefs.Save(); }
         }
+        static int acikCache = -1;
 
         PanelSettings panel;
         UIDocument doc;
@@ -27,9 +29,10 @@ namespace KuryeTycoon
         float sure, enUzun;
         int kare;
         string sinif;
+        bool kosede;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { I = null; }
+        static void OyunBasi() { I = null; acikCache = -1; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -90,6 +93,9 @@ namespace KuryeTycoon
 
             float fps = kare / sure;
             yazi.text = Dil.F("{0:0} FPS · en uzun kare {1:0} ms", fps, enUzun * 1000f);
+            // u323: üst çubuk düzeninde gösterge sol alt köşede (üst ortada çubuğun üstüne biniyordu; derlenmiş oyunda varsayılan açık)
+            bool kose = GameUI.Ucd;
+            if (kose != kosede) { kosede = kose; yazi.EnableInClassList("fps-kose", kose); }
             string yeni = fps >= 50f ? "fps-iyi" : fps >= 30f ? "fps-orta" : "fps-kotu";
             if (yeni != sinif)
             {

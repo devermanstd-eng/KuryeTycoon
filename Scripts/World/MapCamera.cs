@@ -24,9 +24,14 @@ namespace KuryeTycoon
         /// <summary>Açılı görünümde perspektif kamera (uzak taraf küçülür, derinlik hissi). Kapalıysa ortografik.</summary>
         public static bool PerspectiveSetting
         {
-            get { return PlayerPrefs.GetInt(PerspKey, 1) == 1; }
-            set { PlayerPrefs.SetInt(PerspKey, value ? 1 : 0); PlayerPrefs.Save(); }
+            // u323: değer saklanır (UsePerspective her karede birkaç kez soruyor, her seferinde PlayerPrefs okunuyordu)
+            get { if (perspCache < 0) perspCache = PlayerPrefs.GetInt(PerspKey, 1) == 1 ? 1 : 0; return perspCache == 1; }
+            set { perspCache = value ? 1 : 0; PlayerPrefs.SetInt(PerspKey, perspCache); PlayerPrefs.Save(); }
         }
+        static int perspCache = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void PerspCacheSifirla() => perspCache = -1;
 
         /// <summary>Şu an perspektif mi? Düz harita modunda (M) her zaman ortografik: plan gibi, ölçek her yerde aynı.</summary>
         bool UsePerspective => PerspectiveSetting && angled > 0.5f;

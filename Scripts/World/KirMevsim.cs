@@ -14,9 +14,12 @@ namespace KuryeTycoon
         public static string[] Adlar => Dil.Kur(ref _Adlar_d, ref _Adlar_s, () => new string[] { Dil.L("taze"), Dil.L("yaz"), Dil.L("kurak"), Dil.L("sonbahar"), Dil.L("kış") });
 
         // (ay, 0 = 1 Ocak … 12 = yıl sonu; durum)
+        // u323 (deneme dalı): ilkbahar 1 Mart'ta tam (eskiden kış 1 Mart'a dek sürüyor, tazelik 13 Nisan'da tamamlanıyordu).
+        // Yeni oyun 1 Mart'ta başlar ve oyunun takviminde Mart ilkbahardır (GameClock.Season); ama ilk altı hafta ağaçlar
+        // çıplak, kır soluk, güneş soğuk beyazdı: oyuncunun gördüğü ilk şehir kış sonuydu. Kış artık Şubat başında çözülür.
         static readonly (float ay, int durum)[] Anahtar =
         {
-            (0.5f, Kis), (2.0f, Kis), (3.4f, Taze), (5.0f, Taze), (6.0f, Yaz), (7.3f, Kurak), (8.5f, Kurak),
+            (0.5f, Kis), (1.2f, Kis), (2.0f, Taze), (5.0f, Taze), (6.0f, Yaz), (7.3f, Kurak), (8.5f, Kurak),
             (9.5f, Sonbahar), (10.8f, Sonbahar), (11.6f, Kis), (12.5f, Kis)
         };
 

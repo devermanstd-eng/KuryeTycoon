@@ -261,7 +261,7 @@ namespace KuryeTycoon
                 y.AyarBaslik(Dil.L("Kare sınırı"), Dil.F("ekranın {0} Hz · sınırsız dizüstünü ısıtır", GrafikKalitesi.EkranHz));
                 y.Secim(new[] { "30", "60", Dil.F("Ekran ({0})", GrafikKalitesi.EkranHz), Dil.L("Sınırsız") }, KareIndeksi(GrafikKalitesi.KareSiniriSecimi),
                         v => GrafikKalitesi.KareSiniriSecimi = KareSecimi(v));
-                y.AyarOnay(Dil.L("FPS göstergesi"), Dil.L("üst ortada kare hızı ve en uzun kare"), FpsGostergesi.Acik, v => FpsGostergesi.Acik = v);
+                y.AyarOnay(Dil.L("FPS göstergesi"), Dil.L("kare hızı ve en uzun kare"), FpsGostergesi.Acik, v => FpsGostergesi.Acik = v);
                 if (Gorsel3D.Active)
                 {
                     int ts = GrafikKalitesi.TiltShiftModu;

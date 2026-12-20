@@ -173,6 +173,26 @@ namespace KuryeTycoon
                 YardimRozeti(o, null);
             }
 
+            /// <summary>
+            /// u323: boş durum (liste boşken): ortada ikon, kalın başlık, altında kısa neden. Koca pencerenin tepesinde tek satır
+            /// soluk yazı "bitmemiş ekran" gibi duruyordu. ikon: arayüz ikonunun adı ("mesaj", "siparisler"…).
+            /// </summary>
+            public void BosDurum(string ikon, string baslik, string aciklama = null)
+            {
+                var o = Al("bos-durum", () =>
+                {
+                    var x = new Oge { e = U.Gecirgen(null, "yz-bos") };
+                    x.rozet = U.Gecirgen(x.e, "yz-bos-ikon");
+                    x.a = U.Kalin(x.e, "", "yz-bos-baslik");
+                    x.b = U.Yazi(x.e, "", "yz-bos-alt");
+                    return x;
+                });
+                V2Resim(o.rozet, ikon);
+                U.Metin(o.a, baslik);
+                U.Goster(o.b, !string.IsNullOrEmpty(aciklama));
+                if (!string.IsNullOrEmpty(aciklama)) U.Metin(o.b, aciklama);
+            }
+
             public void Kucuk(string metin) => Yazi(metin, "kucuk soluk");
             public void Uyari(string metin) => Yazi(metin, "kucuk uyari-renk");
             public void Not(string metin) => Yazi(metin, "kucuk not-renk");

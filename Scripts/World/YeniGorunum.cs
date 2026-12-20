@@ -38,7 +38,9 @@ namespace KuryeTycoon
         }
 
         [Header("Fırça (Kuwahara)")]
-        [Range(0f, 1f)] public float boyaGucu = 0.65f;   // u259: 1 → 0,65 (yakın çekim yumuşak ve soluk kalıyordu)
+        // u259: 1 → 0,65 (yakın çekim yumuşak ve soluk kalıyordu). u323: → 0,5 (yakın çekimde dallar, banklar, gölge kenarları
+        // eriyip leke gibi görünüyordu: kalite turu görüntüsü harita_03_gunduz_yakin)
+        [Range(0f, 1f)] public float boyaGucu = 0.5f;
         [Tooltip("Uzakta (bütün şehir) fırçanın gücü. u255: 0,3 → 0: uzakta fırça ayrıntıyı bulamaç yapıyordu; 0'da fırça geçişi hiç çizilmez")]
         [Range(0f, 1f)] public float uzakBoyaGucu = 0f;
         [Tooltip("Fırçanın başladığı ve tam güce ulaştığı yakınlık (0 uzak, 1 yakın)")]
@@ -46,8 +48,8 @@ namespace KuryeTycoon
         [Tooltip("Fırça örnek aralığı, 1080p'de piksel (yakın ve uzak çarpanıyla)")]
         [Range(0.5f, 3f)] public float fircaBoyu = 1.25f;
         [Range(0.3f, 2f)] public float uzakCarpani = 0.5f;
-        [Range(0.3f, 2.5f)] public float yakinCarpani = 1.35f;
-        [Tooltip("Boş bırakılırsa kaliteye göre: yalnız Yüksek'te 7×7")]
+        [Range(0.3f, 2.5f)] public float yakinCarpani = 1.1f;   // u323: 1,35 → 1,1 (fırça izi küçüldü: ayrıntı kalsın)
+        [Tooltip("7×7 fırça (49 örnek). Kapalıyken hep 5×5 (25 örnek)")]
         public bool hepYuksekKalite = false;
 
         [Header("Mürekkep kenarı")]
@@ -230,8 +232,12 @@ namespace KuryeTycoon
             return fircaBoyu * Mathf.Lerp(uzakCarpani, yakinCarpani, Mathf.SmoothStep(0f, 1f, z));
         }
 
-        /// <summary>7×7 fırça yalnız yakında (u255); orta uzaklıkta 5×5 yeter, yarı maliyet.</summary>
-        bool YuksekKalite => hepYuksekKalite || (GrafikKalitesi.Seviye == GrafikKalitesi.Yuksek && yakinlik > 0.6f);
+        /// <summary>
+        /// u323: 7×7 fırça yalnız elle açılırsa (hepYuksekKalite). Eskiden yakın çekimde hep 7×7'ydi: yeni görünümde kalite hep
+        /// Yüksek sayıldığından (GrafikKalitesi.UstKalite) her Mac'te piksel başına 49 örnek, üstelik ekranın tam çözünürlüğünde
+        /// (M2 denetimi, 20.12: en pahalı ekran geçişi). 5×5 yarı maliyet ve iz küçük olduğundan görüntü daha net.
+        /// </summary>
+        bool YuksekKalite => hepYuksekKalite;
 
         /// <summary>Ekran efektlerinden sonra: fırça (Kuwahara) → bitiriş (renk, mürekkep, kâğıt, vinyet).</summary>
         class Gecis : ScriptableRenderPass
