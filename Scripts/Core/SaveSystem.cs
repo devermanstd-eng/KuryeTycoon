@@ -345,9 +345,10 @@ namespace KuryeTycoon
 
         public bool Save(bool auto)
         {
-            if (TestModu.Aktif)
+            if (TestModu.Aktif || GameUI.KaliteTuruYapildi)
             {
-                // Otomatik test oyuncunun kayıtlarının üstüne yazmasın
+                // Otomatik test oyuncunun kayıtlarının üstüne yazmasın (u319: kalite turu yapılan oturum da: tur kayıt yükler,
+                // rehberi bitirir, saati durdurur; o oturumdaki oyun yuvaya yazılmaz)
                 if (!auto && EventManager.I != null) EventManager.I.Notify(Dil.L("Otomatik test sırasında kayıt kapalı."));
                 return false;
             }
