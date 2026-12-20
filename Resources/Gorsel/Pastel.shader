@@ -140,7 +140,14 @@ Shader "KuryeTycoon/Pastel"
         half3 son = k == 0 ? half3(0.93h, 0.50h, 0.13h) : k == 1 ? half3(0.90h, 0.68h, 0.20h) : half3(0.86h, 0.40h, 0.12h);
         half3 sonbahar = cim ? lerp(asil, half3(0.66h, 0.58h, 0.30h), 0.62h) : lerp(asil, son, 0.92h);
         half3 kisR = lerp(asil, half3(0.50h, 0.44h, 0.33h), cim ? 0.45h : 0.62h);
-        return (taze * w.x + asil * w.y + kurak * w.z + sonbahar * w.w + kisR * kis) / top;
+        half3 c = (half3)((taze * w.x + asil * w.y + kurak * w.z + sonbahar * w.w + kisR * kis) / top);
+        // u325: çimen doygunluğunun %60'ına iner, biraz koyulaşır (SehirMevsim.Mevsim ile aynı): neon limon yeşili olmasın
+        if (cim)
+        {
+            half l = dot(c, half3(0.299h, 0.587h, 0.114h));
+            c = lerp(l.xxx, c, 0.6h) * 0.94h;
+        }
+        return c;
     }
 
     // Köşe renginin mevsimdeki hâli (yalnız _KoseMevsim açık malzemede). Sonbahar çeşidi City3D.SehirMevsimTak ile aynı formülden

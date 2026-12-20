@@ -213,10 +213,8 @@ namespace KuryeTycoon
         {
             if (!Bitki(etiket)) return asil;
             bool cim = etiket == "YCim" || etiket == "Cim" || etiket == "Saha" || etiket == "YYesil";
-            // ilkbahar: biraz daha taze ve açık. u324: çimen hariç (park çimeni zaten çok parlak: ilkbaharda neon yeşile dönüyordu);
-            // çimende taze ton biraz koyu ve sıcak
-            Color taze = cim ? Color.Lerp(asil, new Color(asil.r * 0.96f, asil.g * 0.90f, asil.b * 0.80f), 0.8f)
-                             : Color.Lerp(asil, new Color(asil.r * 0.92f, Mathf.Min(1f, asil.g * 1.12f), asil.b * 0.9f), 0.8f);
+            // ilkbahar: biraz daha taze ve açık
+            Color taze = Color.Lerp(asil, new Color(asil.r * 0.92f, Mathf.Min(1f, asil.g * 1.12f), asil.b * 0.9f), 0.8f);
             Color yaz = asil;
             Color kurak = Color.Lerp(asil, Saman, cim ? 0.45f : 0.22f);
             Color sonbahar;
@@ -228,6 +226,14 @@ namespace KuryeTycoon
             }
             Color kis = Color.Lerp(asil, Kahve, cim ? 0.45f : 0.62f);
             Color c = taze * w[KirDurum.Taze] + yaz * w[KirDurum.Yaz] + kurak * w[KirDurum.Kurak] + sonbahar * w[KirDurum.Sonbahar] + kis * w[KirDurum.Kis];
+            // u325: çimen (park, bahçe, saha) doygunluğunun %60'ına iner, biraz koyulaşır (Pastel.shader > PastelMevsim ile aynı):
+            // açık pastel yeşil; karikatür doygunluğu, güneş ve ekran kontrastından geçince neon limon yeşiline dönüyordu
+            // (ekranda mavi kanal 0: her mevsimde ekranın en parlak, en doygun yeri park çimeniydi)
+            if (cim)
+            {
+                float l = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+                c = Color.Lerp(new Color(l, l, l), c, 0.6f) * 0.94f;
+            }
             c.a = 1f;
             return c;
         }
