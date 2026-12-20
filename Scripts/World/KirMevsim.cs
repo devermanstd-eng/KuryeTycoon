@@ -213,8 +213,10 @@ namespace KuryeTycoon
         {
             if (!Bitki(etiket)) return asil;
             bool cim = etiket == "YCim" || etiket == "Cim" || etiket == "Saha" || etiket == "YYesil";
-            // ilkbahar: biraz daha taze ve açık
-            Color taze = Color.Lerp(asil, new Color(asil.r * 0.92f, Mathf.Min(1f, asil.g * 1.12f), asil.b * 0.9f), 0.8f);
+            // ilkbahar: biraz daha taze ve açık. u324: çimen hariç (park çimeni zaten çok parlak: ilkbaharda neon yeşile dönüyordu);
+            // çimende taze ton biraz koyu ve sıcak
+            Color taze = cim ? Color.Lerp(asil, new Color(asil.r * 0.96f, asil.g * 0.90f, asil.b * 0.80f), 0.8f)
+                             : Color.Lerp(asil, new Color(asil.r * 0.92f, Mathf.Min(1f, asil.g * 1.12f), asil.b * 0.9f), 0.8f);
             Color yaz = asil;
             Color kurak = Color.Lerp(asil, Saman, cim ? 0.45f : 0.22f);
             Color sonbahar;

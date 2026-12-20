@@ -168,7 +168,10 @@ namespace KuryeTycoon
                 // nötre (gölgeler lavanta tül gibi açılıyordu), denge ortaya; ışıma yalnız gerçekten parlak yerde ve yarı güçte
                 // (güneşli açık zemin parlayıp bütün ekrana süt gibi bir perde indiriyordu). Gece olduğu gibi.
                 var gri = new Color(0.5f, 0.5f, 0.5f);
-                t.doygunluk += 6f * gun;
+                // u324: +6 → −4. Renk zinciri (malzemede karikatür ×1,35, burada gündüz +12, mevsim, yeni görünüm, sonda
+                // YeniGorunum.doygunluk) ilkbaharda ortada ×1,38'e, uzakta ×1,49'a varıyordu; hedef ortada ~×1,10, uzakta ~×1,16
+                // (ekran ortalaması 0,50 → ~0,40: renkli ama göz yormayan; vurgu renkleri öne çıksın)
+                t.doygunluk -= 4f * gun;
                 t.golgeTonu = Color.Lerp(t.golgeTonu, gri, 0.6f * gun);
                 t.parlakTonu = Color.Lerp(t.parlakTonu, gri, 0.3f * gun);
                 t.tonDengesi = Mathf.Lerp(t.tonDengesi, 0f, 0.6f * gun);
@@ -178,7 +181,7 @@ namespace KuryeTycoon
                 // (bej-gri) döner. Uzaklaştıkça doygunluk ve kontrast biraz daha artar (yakında 0, en uzakta +10 / +5).
                 var mc = MapCamera.I;
                 float uzak = mc != null ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.5f, mc.Zoom)) : 0f;
-                t.doygunluk += 10f * uzak * gun;
+                t.doygunluk += 6f * uzak * gun;   // u324: 10 → 6
                 t.kontrast += 5f * uzak * gun;
             }
             // Haritayı grileştiren ayarlara izin yok: doygunluk eksiye, pozlama −0,25'in altına inmez
@@ -215,8 +218,10 @@ namespace KuryeTycoon
             float son = (w[KirDurum.Sonbahar] + w[KirDurum.Kurak] * 0.35f) * gun;
             float kis = w[KirDurum.Kis] * gun;
             float taze = w[KirDurum.Taze] * gun;
-            t.sicaklik += son * 3f - kis * 11f + taze * 1f;
-            t.doygunluk += son * 3f + taze * 5f - kis * 12f;
+            // u324: ilkbahar +1 / +5 → −3 / +2 (tazelik yeşilden gelsin: beyaz ayarı sarıya kayınca açık renkli duvarların hepsi
+            // sarı görünüyordu); kışın doygunluk cezası −12 → −6 (kış "soluk harita"ydı)
+            t.sicaklik += son * 3f - kis * 11f - taze * 3f;
+            t.doygunluk += son * 3f + taze * 2f - kis * 6f;
             t.kontrast += son * 3f;
             t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.40f, 0.34f, 0.62f), son * 0.8f);   // u78: örnek diorama
             t.golgeTonu = Color.Lerp(t.golgeTonu, new Color(0.36f, 0.45f, 0.64f), kis * 0.6f);

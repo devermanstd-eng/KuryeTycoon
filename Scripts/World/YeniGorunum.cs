@@ -60,7 +60,9 @@ namespace KuryeTycoon
         [Range(0.5f, 3f)] public float murekkepKalinligi = 1.1f;
 
         [Header("Renk")]
-        [Range(0.5f, 1.8f)] public float doygunluk = 1.12f;   // u315: 1,06 → 1,12 (harita soluk)
+        // u315: 1,06 → 1,12 (harita soluk). u324: → 1 (o ayar kış sonu ışığında ve yarım kurulmuş şehirde yapılmıştı; ilkbaharda,
+        // şehir tam kuruluyken ekranın ortalama doygunluğu 0,50'ye çıkıp binalar sarı-turuncu bir duvara dönüyordu)
+        [Range(0.5f, 1.8f)] public float doygunluk = 1f;
         public Color golgeRengi = new Color(0.36f, 0.33f, 0.62f);
         [Range(0f, 1f)] public float golgeGucu = 0.03f;       // u315: 0,06 → 0,03 (gölgelerdeki mor tül)
         public Color parlakRengi = new Color(1f, 0.86f, 0.62f);

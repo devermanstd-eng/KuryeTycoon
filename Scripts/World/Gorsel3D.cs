@@ -396,7 +396,8 @@ namespace KuryeTycoon
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.48f, 0.44f, 0.50f), yg);
                 sun.shadowStrength = Mathf.Lerp(sun.shadowStrength, 0.95f, boyali);
                 sun.intensity = Mathf.Lerp(sun.intensity, Mathf.Max(sun.intensity, 1.45f), boyali);
-                sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.5f);   // u254: 0,35 → 0,5 (akşam kahve-turuncu)
+                // u254: 0,35 → 0,5 (akşam kahve-turuncu). u324: → 0,7 (akşamüstü bütün şehir tek renk turuncuya boğuluyordu)
+                sun.color = Color.Lerp(sun.color, new Color(1f, 0.95f, 0.88f), boyali * 0.7f);
             }
             // Anime stil (MurekkepCizgi): boyalı gökyüzü ve mavi uzak sis saate ve havaya uysun
             Shader.SetGlobalColor(AnimeGokId, p.gok);
