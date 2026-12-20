@@ -294,13 +294,19 @@ namespace KuryeTycoon
         /// <summary>Montta şirket adının altındaki küçük sabit satır (özel ad gibi: çevrilmez; yerleşimde yazilar > "mont_alt").</summary>
         const string AmgMontAltMetin = "PARTNER";   // dil:yok
         const string AmgMontAltKod = "mont_alt", AmgMontKod = "mont";   // dil:yok
+        /// <summary>u358: askıdaki yol kaskının yanındaki şirket adı (yerleşimde yazilar > "kask"; beyaz, eğik baskı: montun göğsündeki gibi boyanır).</summary>
+        const string AmgKaskKod = "kask";   // dil:yok
+
+        /// <summary>u358: bu yazı bölgesi kaskın yanındaki ad mı (eğik yazılır, beyaz boyanır, kask katmanının üstünde durur).</summary>
+        static bool AmgKaskMi(KsYazi a) => a != null && a.kod == AmgKaskKod;
 
         /// <summary>Yerleşimdeki bu yazı bölgesi montun alt satırı mı (şirket adı değil, sabit metin yazılır).</summary>
         static bool AmgMontAltMi(KsYazi a) => a != null && a.kod == AmgMontAltKod;
 
         /// <summary>
         /// Montun göğsündeki yazılar beyaz baskıdır (şirket adı ve altındaki küçük satır): çantadaki ad gibi ikincil renge değil,
-        /// kumaşın ışığıyla çarpılmış beyaza boyanır. Gövde (ana renk) çok açıksa beyaz okunmaz: o zaman koyu antrasit.
+        /// kumaşın ışığıyla çarpılmış beyaza boyanır. Gövde (ana renk) çok açıksa beyaz okunmaz: o zaman koyu antrasit. u358:
+        /// kaskın yanındaki ad da (kabuk ana renk; referans fotoğraftaki beyaz eğik logo gibi).
         /// AmgSirketBoya'dan SONRA çağrılır (o, bütün adları ikincil renge boyar).
         /// </summary>
         static void AmgMontYaziBoya(List<KsYaziEl> yazilar, List<KsYaziEl> altYazilar, Color ana) =>
@@ -314,7 +320,7 @@ namespace KuryeTycoon
             baski = new Color(baski.r * carpan.r, baski.g * carpan.g, baski.b * carpan.b, 1f);
             if (yazilar != null)
                 foreach (var k in yazilar)
-                    if (k != null && k.a != null && k.a.kod == AmgMontKod)
+                    if (k != null && k.a != null && (k.a.kod == AmgMontKod || k.a.kod == AmgKaskKod))
                         k.yazi.style.color = new Color(baski.r * k.a.r, baski.g * k.a.g, baski.b * k.a.b, 0.94f);
             if (altYazilar != null)
                 foreach (var k in altYazilar)

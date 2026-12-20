@@ -91,7 +91,15 @@ kutu, obox, cubuk, silindir, dsil, top, prizma, kati = B.kutu, B.obox, B.cubuk, 
 
 # ================================== ÖLÇÜLER VE RENKLER ==================================
 HUCRE = 2.8                 # hücre tabanı (m)
-KAT = 3.0                   # kat yüksekliği (m)
+KAT = 3.0                   # kat yüksekliği (m); parçalar bu boyda çizilir
+# u358 (C1a): Georgian / Victorian / Londra üsluplarında ve dükkân, market, kamu, simge yapılarında zemin kat daha yüksek
+# (ZEMIN_KAT); üst katlar KAT. Birleştirici zemin kat parçalarını düşeyde ZEMIN_KAT / KAT ölçekler (pencere, kapı, vitrin, tabela
+# bandı, köşe, iniş borusu), ölçeklenmemesi gerekenleri (harf, simge, tente, iç mekân lambası, çiçek kutusu, fener) aynı oranda
+# yukarı kaldırır. Bina başına tek değer (zemin_boyu): bir tasarımdaki bütün bloklar aynı kat çizgisinde kalır.
+# AtolyeKurucu.cs: ZeminBoyu, KatZ (değerler JSON'dan: zeminKat, yuksekZeminGrup, yuksekZeminUslup).
+ZEMIN_KAT = 3.6
+YUKSEK_ZEMIN_GRUP = ["Dükkân", "Market", "Simge", "Kamu"]
+YUKSEK_ZEMIN_USLUP = ["georgian", "victorian", "siva", "portland", "gotik", "kosk_georgian", "kosk_victorian", "kosk_edwardian", "mansion"]
 A = HUCRE / 2
 IZGARA = 5                  # 5 × 5 hücre = 14 m arsa
 KAT_SAYISI = 8
@@ -1566,8 +1574,9 @@ def tabela_dizgi(metin, gen, sans=False):
     return [(a, px, 2.655), (b, px, 2.425)]
 
 
-def _font_harf_uret(ch, yedek, yol=None):
+def _font_harf_uret(ch, yedek, yol=None, mat=None):
     yol = yol or HARF_FONT
+    mat = mat or YAZI
 
     def uret(g):
         if yol not in _GLIFLER:
@@ -1601,17 +1610,23 @@ def _font_harf_uret(ch, yedek, yol=None):
                 pol = _kopru(pol, h[::-1])               # delik saat yönünde
             for (i0, i1, i2) in _kulak_kes(pol):
                 a, b, c = pol[i0], pol[i1], pol[i2]
-                g.yuz([(a[0], -1.0, a[1]), (c[0], -1.0, c[1]), (b[0], -1.0, b[1])], YAZI)       # ön yüz (−y'ye bakar)
+                g.yuz([(a[0], -1.0, a[1]), (c[0], -1.0, c[1]), (b[0], -1.0, b[1])], mat)       # ön yüz (−y'ye bakar)
         for k in kk:                                      # yan duvarlar
             for i in range(len(k)):
                 a, b = k[i], k[(i + 1) % len(k)]
-                g.yuz([(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], -1.0, b[1]), (a[0], -1.0, a[1])], YAZI)
+                g.yuz([(a[0], 0.0, a[1]), (b[0], 0.0, b[1]), (b[0], -1.0, b[1]), (a[0], -1.0, a[1])], mat)
     return uret
 
 
 for _ch, _sekil in HARF.items():
     ekle(harf_adi(_ch), "harf", "Harf: " + _ch, _font_harf_uret(_ch, _harf_uret(_sekil)))
     ekle(harf_adi(_ch, True), "harf", "Harf (düz): " + _ch, _font_harf_uret(_ch, _harf_uret(_sekil), HARF_FONT_SANS))
+# u358 (E2): camda yaldız yazı için yaldız serif harfler ("harfy_*"; yalnız türlerin camYazi sözcüklerinde geçenler, kütüphane şişmesin).
+# Birleştirici parça yoksa harfi atlar (Python ve C# aynı).
+YALDIZ = PM("Pirinc", "#c9a44a")
+for _ch in "ABCDEFHIKLMNOPRSTWY":
+    ekle("harfy_" + _ch.lower(), "harf", "Yaldız harf (camda): " + _ch, _font_harf_uret(_ch, _harf_uret(HARF[_ch]), None, YALDIZ))
+    PARCA_HAFIF["harfy_" + _ch.lower()] = lambda g: None        # uzak görünümde harf yok (kütüphanede yer kaplamasın)
 
 
 # ---------------------------------------------------------------- çevre: dükkân önü ve sokak dekorları (kök: tabanın ortası)
@@ -2078,9 +2093,12 @@ def cicek_obegi(g):
 KADEME = 1.2                 # bir yükselti kademesi (m)
 ETEK = 0.6                   # sahnenin dış kenarındaki toprak eteğin boyu (m)
 YOL_Z, KALDIRIM_Z, CIM_Z, SU_Z = 0.0, 0.12, 0.05, -0.38
+# u359 (C2-b): yeni türler listenin sonunda (Sahne Atölyesi fırça sırası eski türlerde değişmez)
 ZEMIN_TUR = [("cim", "Çim"), ("yol", "Yol (asfalt; kaldırımı kendiliğinden)"), ("kaldirim", "Kaldırım"), ("meydan", "Arnavut kaldırımı meydan"),
-             ("patika", "Toprak patika"), ("su", "Su / kanal (taş kenarlı)"), ("tarh", "Çiçek tarhı"), ("cit", "Çit bitkisi")]
-SERT_ZEMIN = ("yol", "kaldirim", "meydan", "su")
+             ("patika", "Toprak patika"), ("su", "Su / kanal (taş kenarlı)"), ("tarh", "Çiçek tarhı"), ("cit", "Çit bitkisi"),
+             ("tarla", "Tarla (sürülmüş, buğday ya da yeşil ekin; alan başına)"), ("otopark", "Otopark (2,4 × 4,8 m park yerleri, araç yolu)"),
+             ("rihtim", "Rıhtım (suyun kenarında granit harpuştalı gezinti yolu)")]
+SERT_ZEMIN = ("yol", "kaldirim", "meydan", "su", "otopark", "rihtim")
 CIM = [PM("Cim", "#bfe0a8"), PM("Cim", "#aed396"), PM("Cim", "#cfe8b8"), PM("Cim", "#9fc888")]
 ASFALT = PM("Asfalt", "#958f9c")
 ASFALT2 = PM("Asfalt", "#878190")
@@ -2156,20 +2174,20 @@ def z_yol(g):
 @_z("Yol: şerit çizgisi (kesikli; y ekseni boyunca)")
 def z_serit(g):
     for y0 in (-1.25, -0.25, 0.75):
-        _ust(g, -0.07, 0.07, y0, y0 + 0.6, YOL_Z + 0.025, SILME)
+        _ust(g, -0.07, 0.07, y0, y0 + 0.6, YOL_Z + 0.025, SERIT)
 
 
 @_z("Yol: iki şerit arası çizgi (x ekseni boyunca, hücrenin arka kenarında)")
 def z_serit_kenar(g):
     for x0 in (-1.25, -0.25, 0.75):
-        _ust(g, x0, x0 + 0.6, A - 0.07, A + 0.07, YOL_Z + 0.025, SILME)
+        _ust(g, x0, x0 + 0.6, A - 0.07, A + 0.07, YOL_Z + 0.025, SERIT)
 
 
 @_z("Yol: yaya geçidi (y ekseni boyunca giden yolda)")
 def z_gecit(g):
     for i in range(5):
         x = -0.82 + i * 0.41
-        _ust(g, x - 0.13, x + 0.13, -0.8, 0.8, YOL_Z + 0.025, SILME)
+        _ust(g, x - 0.13, x + 0.13, -0.8, 0.8, YOL_Z + 0.025, SERIT)
 
 
 @_z("Yol: rögar kapağı")
@@ -2179,13 +2197,15 @@ def z_rogar(g):
         _ust(g, 0.25, 0.65, 0.2 + i * 0.09, 0.24 + i * 0.09, YOL_Z + 0.016, ASFALT2)
 
 
+SERIT = PM("Serit", "#fbf7ee")      # u358 (C2-a): yol boyası bina silmesinden ayrı (GercekciMalzeme: beyaz / sarı, desensiz)
+BORDUR = PM("Bordur", "#9a9894")    # u358 (C2-a): granit bordür (GercekciMalzeme: _Orgu 3, 0,9 m blok)
+
+
 def _kaldirim_seridi(g, c, u0, u1):
-    """Yol kenarı: 60 cm kaldırım (iki tonlu karolar) + yola bakan bordür taşı."""
-    n = max(1, int(round((u1 - u0) / 0.8)))
-    for i in range(n):
-        a, b = u0 + (u1 - u0) * i / n, u0 + (u1 - u0) * (i + 1) / n
-        c.kutu(g, a, b, -0.46, 0.0, YOL_Z, KALDIRIM_Z, KALDIRIM if i % 2 == 0 else KALDIRIM2, arka=True)
-    c.kutu(g, u0, u1, -0.6, -0.46, YOL_Z, KALDIRIM_Z + 0.02, TAS3, arka=True)
+    """Yol kenarı: 60 cm kaldırım + yola bakan bordür taşı. u359 (C2-b): kaldırım tek parça, düz üst; Londra plakları ve derzleri
+    malzemeden gelir (GercekciMalzeme: Kaldirim → _Doseme 1, 0,7 m plak). Eski iki tonlu 0,8 m karolar derzleri ikiliyordu."""
+    c.kutu(g, u0, u1, -0.46, 0.0, YOL_Z, KALDIRIM_Z, KALDIRIM, arka=True)
+    c.kutu(g, u0, u1, -0.6, -0.46, YOL_Z, KALDIRIM_Z + 0.02, BORDUR, arka=True)
 
 
 @parca("zemin_kenar", "Yol kenarı: kaldırım şeridi + bordür")
@@ -2206,17 +2226,14 @@ def z_bordur_son(g):
 @parca("zemin_kenar", "Yol köşesi: kaldırım karesi + L bordür")
 def z_bordur_kose(g):
     kutu(g, -A, -A + 0.46, -A, -A + 0.46, YOL_Z, KALDIRIM_Z, KALDIRIM, atla=("zn",))
-    kutu(g, -A + 0.46, -A + 0.6, -A, -A + 0.6, YOL_Z, KALDIRIM_Z + 0.02, TAS3, atla=("zn",))
-    kutu(g, -A, -A + 0.46, -A + 0.46, -A + 0.6, YOL_Z, KALDIRIM_Z + 0.02, TAS3, atla=("zn",))
+    kutu(g, -A + 0.46, -A + 0.6, -A, -A + 0.6, YOL_Z, KALDIRIM_Z + 0.02, BORDUR, atla=("zn",))
+    kutu(g, -A, -A + 0.46, -A + 0.46, -A + 0.6, YOL_Z, KALDIRIM_Z + 0.02, BORDUR, atla=("zn",))
 
 
-@_z("Kaldırım (karolu)")
+@_z("Kaldırım (Londra beton plağı; plak ve derz malzemeden)")
 def z_kaldirim(g):
+    # u359 (C2-b): düz üst yüz. Eski dama karolar (0,7 m, iki ton) malzemenin plak derziyle (_Doseme 1) iki kat derz veriyordu.
     _ust(g, -A, A, -A, A, KALDIRIM_Z, KALDIRIM)
-    for i in range(4):
-        for j in range(4):
-            if (i + j) % 2 == 0:
-                _ust(g, -A + i * 0.7 + 0.03, -A + (i + 1) * 0.7 - 0.03, -A + j * 0.7 + 0.03, -A + (j + 1) * 0.7 - 0.03, KALDIRIM_Z + 0.004, KALDIRIM2)
 
 
 def _meydan(tohum):
@@ -4389,7 +4406,7 @@ def sacak(g):
     c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.12, -0.22, -0.08, SILME2)
     c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.26, -0.08, 0.02, SILME)
     c.kutu(g, -0.02, HUCRE + 0.02, 0.2, 0.34, -0.02, 0.09, CT2)                # kalın saçak ucu (arduvazın bittiği yer)
-    c.kutu(g, -0.02, HUCRE + 0.02, 0.26, 0.4, -0.1, -0.02, DEMIR_S)            # oluk
+    # u358 (A2): kutu oluk kalktı; yarım yuvarlak oluk ayrı parça ("oluk"), yalnız saçak kenarında (alınlıkta yok)
     # u341: korniş altında konsol (modillion) sırası ve diş (dentil) bandı: gerçek Viktorya / Georgian saçağı
     for i in range(8):
         uu = 0.175 + i * 0.35
@@ -4403,6 +4420,76 @@ def sacak(g):
 def sacak_kose(g):
     kutu(g, -A - 0.34, -A, -A - 0.34, -A, -0.02, 0.09, CT2, atla=())
     kutu(g, -A - 0.26, -A, -A - 0.26, -A, -0.22, -0.02, SILME, atla=())
+
+
+# ---- u358 (A2): yağmur oluğu. Dökme demir yarım yuvarlak oluk saçak ucunun hemen dışında (o 0,345…0,475, üst kenarı duvar
+# tepesinde, z = 0); konsollar 0,7 m arayla. Birleştirici (_cati / AtolyeKurucu.Cati) yalnız saçak kenarına koyar: kenarın üç kafes
+# noktası da çatı yüksekliği 0'da (alınlık kenarında orta nokta yüksek: oluk yok). Köşe: iki saçak kenarı birleşiyorsa köşe parçası,
+# biri alınlıksa uç kapağı. Ağız: köşede iniş borusu varsa oluktan boruya kuğu boynu (boru saçak yüzündeyse düz, alınlık yüzündeyse
+# köşeyi dönerek).
+OLUK_O, OLUK_R = 0.41, 0.065
+
+
+def _oluk_profil(n=6, r=OLUK_R):
+    """Yarım yuvarlak kesit (o, z): önden (o büyük) alta, alttan arkaya."""
+    return [(OLUK_O + r * math.cos(math.pi * i / n), -r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+
+
+def _oluk_kosu(g, c, u0, u1):
+    pr = _oluk_profil()
+    for (oa, za), (ob, zb) in zip(pr, pr[1:]):
+        levha(g, [c.p(u0, oa, za), c.p(u0, ob, zb), c.p(u1, ob, zb), c.p(u1, oa, za)], IZ_DEMIR, cift=True)
+    c.kutu(g, u0, u1, OLUK_O + OLUK_R - 0.012, OLUK_O + OLUK_R + 0.012, -0.014, 0.012, DEMIR_S)     # ön kenar boncuğu
+
+
+@parca("cati", "Yağmur oluğu (u358: dökme demir yarım yuvarlak, konsollu; yalnız saçak kenarında)")
+def oluk(g):
+    c = on()
+    _oluk_kosu(g, c, 0.0, HUCRE)
+    for uu in (0.35, 1.05, 1.75, 2.45):                                            # konsollar
+        c.kutu(g, uu - 0.016, uu + 0.016, 0.3, OLUK_O + OLUK_R + 0.01, -OLUK_R - 0.012, -OLUK_R + 0.002, DEMIR_S)
+
+
+@parca("cati", "Oluk köşesi (u358: iki saçak kenarının birleştiği dış köşe)")
+def oluk_kose(g):
+    # kök: hücre ortası; köşe (−A, −A). Ön kenarın oluğu köşeden dışarı, sol kenarınkinin hizasına uzar.
+    c = on()
+    _oluk_kosu(g, c, -(OLUK_O + OLUK_R), 0.0)
+    sol = cer((-A, A), (-1, 0), HUCRE)                                              # sol yüz (u yukarıdan aşağı: köşe u = HUCRE)
+    _oluk_kosu(g, sol, HUCRE, HUCRE + OLUK_O - OLUK_R)
+    pr = _oluk_profil() + [(OLUK_O - OLUK_R, 0.0)]
+    levha(g, [c.p(-(OLUK_O + OLUK_R), o, z) for o, z in pr], DEMIR_S, cift=True)    # dış uç kapalı
+
+
+@parca("ayrinti", "Oluk uç kapağı (u358: alınlık köşesinde oluğun bittiği yer)")
+def oluk_son(g):
+    c = on()
+    pr = _oluk_profil() + [(OLUK_O - OLUK_R, 0.0)]
+    levha(g, [c.p(0.0, o, z) for o, z in pr], DEMIR_S, cift=True)
+
+
+def _oluk_borusu(g, pts, r=0.045):
+    for a, b in zip(pts, pts[1:]):
+        cubuk(g, a, b, 2 * r, DEMIR_S)
+
+
+@parca("ayrinti", "Oluk ağzı (u358: oluktan iniş borusuna kuğu boynu; boru oluğun yüzünde)")
+def oluk_agiz(g):
+    # kök: hücre ortası, u = 0; birleştirici kay ile borunun u'suna (0,42 / 0,6) kaydırır
+    c = on()
+    _oluk_borusu(g, [c.p(0.0, OLUK_O, -0.05), c.p(0.0, OLUK_O, -0.2), c.p(0.0, 0.07, -0.5), c.p(0.0, 0.07, -0.62)])
+    c.kutu(g, -0.06, 0.06, 0.0, 0.12, -0.6, -0.55, DEMIR_S)                      # duvar kelepçesi
+
+
+def _oluk_agiz_kose(g, ub):
+    # boru alınlık yüzünde (bu parçanın yüzü, u = ub); oluk soldaki saçak yüzünde, ucu bu yüzün düzleminde (o = 0)
+    c = on()
+    _oluk_borusu(g, [c.p(-OLUK_O, -0.06, -0.05), c.p(-OLUK_O, -0.06, -0.2), c.p(-OLUK_O, 0.07, -0.28), c.p(ub, 0.07, -0.56), c.p(ub, 0.07, -0.66)])
+    c.kutu(g, ub - 0.06, ub + 0.06, 0.0, 0.12, -0.64, -0.59, DEMIR_S)
+
+
+ekle("oluk_agiz_kose", "ayrinti", "Oluk ağzı, köşeyi dönen (u358: boru alınlık yüzünde, u = 0,42)", lambda g: _oluk_agiz_kose(g, 0.42))
+ekle("oluk_agiz_kose_b", "ayrinti", "Oluk ağzı, köşeyi dönen (u358: köşe borusu, u = 0,6)", lambda g: _oluk_agiz_kose(g, 0.6))
 
 
 def _sira_izi(g, yuzler, n=2):
@@ -4677,7 +4764,13 @@ ekle("tabela_bant_sag", "zemin", "Tabela panosu: çok hücreli bandın sağ ucu 
 ekle("tabela_bant_orta", "zemin", "Tabela panosu: çok hücreli bandın ara hücresi (konsolsuz)", lambda g: _tabela_bant(g, False, False))
 
 
-YUKSEK_KAPI = {"gt_kapi", "s_kapi"}     # u345: tabela bandının yüksekliğine çıkan portallar (AtolyeKurucu.cs: YuksekKapi)
+YUKSEK_KAPI = {"gt_kapi", "s_kapi", "rp_giris"}     # u345: tabela bandının yüksekliğine çıkan portallar (AtolyeKurucu.cs: YuksekKapi); u358: perakende cam girişi
+# u358 (E2): saçak harfi. Kapı parçası → (harflerin saçak ön kenarından içeri uzaklığı (m), saçak üstü kotu (kat ölçeğinden önce), en geniş
+# satır (m)). Bu kapılarda bant yok; tabela adı düz harflerle saçağın üstünde. AtolyeKurucu.cs: SacakYazi.
+SACAK_YAZI = {"ck_giris": (1.3, 2.48, 2.3)}
+# u358 (E2): camda yaldız yazı. Vitrin parçası → (camın dış yüzünün cepheye göre yeri: kay y = −A + bu, yazı ortası z (kat ölçeğinden
+# önce), orta camın u ortası, en geniş sözcük (m)). AtolyeKurucu.cs: CamYaziYuz.
+CAM_YAZI_YUZ = {"vitrin": (0.115, 1.2, 1.4, 0.74), "pub_cephe": (-0.022, 1.3, 1.4, 0.74)}
 
 
 def tabela_bant_parca(j, n):
@@ -5010,7 +5103,7 @@ def _cumba(g, c, alt=True, ust_kapak=True, bahce=False, tohum=5):
     else:
         kat(ic, 2.64, KAT, D)
     tugla_izi(g, c, tohum, 2, u0=0.1, u1=HUCRE - 0.1, z0=2.5, z1=2.9)
-    if bahce:
+    if bahce and not YALNIZ_BINA:                       # u357: ön bahçe duvarı yalnız-bina kuralında yok (Sahne Atölyesi'nde)
         bahce_duvari(g, c, 0.0, HUCRE)
 
 
@@ -5034,14 +5127,15 @@ def v_kapi(g):
     iz(g, c, 1.386, 1.414, 2.1, 2.6, IZ_BEYAZ, 0.02)
     c.kutu(g, 0.7, 2.1, 0, 0.5, 0.0, zk, PORTLAND)
     c.kutu(g, 0.76, 2.04, 0.5, 0.78, 0.0, zk / 2, PORTLAND2)
-    for i in range(4):                                                                # karo yol (dama)
-        for j in range(3):
-            yer_levha(g, c, 0.95 + j * 0.3, 1.25 + j * 0.3, 0.8 + i * 0.22, 1.02 + i * 0.22, 0.02, IZ_KARO[0 if (i + j) % 2 == 0 else 2])
-    for a, b in ((0.66, 0.9), (1.9, 2.14)):                                           # bahçe kapısı babaları
-        c.kutu(g, a, b, BAHCE - 0.12, BAHCE + 0.12, 0.0, 0.95, D, arka=True)
-        c.kutu(g, a - 0.03, b + 0.03, BAHCE - 0.15, BAHCE + 0.15, 0.95, 1.04, PORTLAND, arka=True)
-    bahce_duvari(g, c, 0.0, 0.66)
-    bahce_duvari(g, c, 2.14, HUCRE)
+    if not YALNIZ_BINA:          # u357 (Erman: binaların etrafında dekor yok): karo yol, bahçe kapısı babaları ve duvarı Sahne Atölyesi'nde
+        for i in range(4):                                                            # karo yol (dama)
+            for j in range(3):
+                yer_levha(g, c, 0.95 + j * 0.3, 1.25 + j * 0.3, 0.8 + i * 0.22, 1.02 + i * 0.22, 0.02, IZ_KARO[0 if (i + j) % 2 == 0 else 2])
+        for a, b in ((0.66, 0.9), (1.9, 2.14)):                                       # bahçe kapısı babaları
+            c.kutu(g, a, b, BAHCE - 0.12, BAHCE + 0.12, 0.0, 0.95, D, arka=True)
+            c.kutu(g, a - 0.03, b + 0.03, BAHCE - 0.15, BAHCE + 0.15, 0.95, 1.04, PORTLAND, arka=True)
+        bahce_duvari(g, c, 0.0, 0.66)
+        bahce_duvari(g, c, 2.14, HUCRE)
     tugla_izi(g, c, 8, 2, z0=2.6, z1=2.9)
 
 
@@ -5586,6 +5680,116 @@ def mo_bant(g):
     c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.07, -0.08, 0.0, MO_METAL)
 
 
+# ---------------------------------------------------------------- u358 (D6): perakende parkı kutusu (rp_) ve kiosk
+# Perakende kutusu iki kat boyunda tek hacim: alt ve üst yüzler aynı trapez kaplama (kat bandı yok), alt kotta beton etek; giriş
+# hücresinde marka renginde portal çerçeve ve boydan cam (üst katta cephe parçası rp_giris_ust ile parapetin üstüne çıkar).
+
+def _rp_kaplama(g, c, z0, z1):
+    panel(g, c)
+    for i in range(1, 8):                                                           # trapez sac dikişleri
+        uu = i * HUCRE / 8
+        iz(g, c, uu - 0.01, uu + 0.01, z0, z1, IZ_D, 0.015)
+
+
+@parca("market", "Perakende kutusu zemin: trapez kaplama, beton etek (u358)")
+def rp_kaplama(g):
+    c = on()
+    _rp_kaplama(g, c, 0.45, KAT)
+    c.kutu(g, 0.0, HUCRE, 0, 0.04, 0.0, 0.45, PM("Beton", "#b8b4ac"))
+    c.kutu(g, 0.0, HUCRE, 0, 0.06, 0.45, 0.5, MO_METAL)                           # damlalık
+
+
+@parca("market", "Perakende kutusu üst: trapez kaplama, tepede metal kapak (u358)")
+def rp_kaplama_ust(g):
+    c = on()
+    _rp_kaplama(g, c, 0.0, KAT - 0.1)
+    c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.06, KAT - 0.1, KAT, MO_METAL)
+
+
+def _rp_portal(g, c, z0, z1):
+    for a, b in ((0.0, 0.2), (HUCRE - 0.2, HUCRE)):                               # marka renginde portal ayakları
+        c.kutu(g, a, b, 0, 0.28, z0, z1, VR)
+
+
+def _rp_cam(g, c, z0, z1, kayit=True):
+    c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.02, z0, z1, VIT)
+    if kayit:
+        for uu in (0.2 + (HUCRE - 0.4) * i / 4 for i in range(1, 4)):
+            c.kutu(g, uu - 0.025, uu + 0.025, 0.02, 0.07, z0, z1, MO_METAL)
+
+
+@parca("market", "Perakende kutusu girişi: portal çerçeve, boydan cam, otomatik kayar kapı (u358)")
+def rp_giris(g):
+    c = on()
+    panel(g, c)
+    _rp_portal(g, c, 0.0, KAT)
+    _rp_cam(g, c, 2.35, KAT)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0, 0.09, 2.27, 2.35, MO_METAL)                   # kapı üstü kayıt
+    for ua, ub in ((0.2, 0.75), (HUCRE - 0.75, HUCRE - 0.2)):                    # yan sabit camlar
+        c.kutu(g, ua, ub, 0, 0.02, 0.05, 2.27, VIT)
+    for uu in (0.75, HUCRE - 0.8):
+        c.kutu(g, uu, uu + 0.05, 0, 0.08, 0.0, 2.27, MO_METAL)
+    if KANAT and kapi_boslugu(g, c, 0.8, HUCRE - 0.8, 0.05, 2.27):
+        for ua, ub, kay in ((0.8, 1.4, -0.55), (1.4, HUCRE - 0.8, 0.55)):         # iki cam kanat yanlara kayar
+            with kanat(g, K_KAYAR, c.u[0] * kay, c.u[1] * kay):
+                c.kutu(g, ua, ub, 0, 0.02, 0.05, 2.27, VIT, arka=True)
+                c.kutu(g, ua + 0.2, ub - 0.2, 0.02, 0.03, 1.1, 1.18, VR)
+    else:
+        c.kutu(g, 0.8, HUCRE - 0.8, 0, 0.02, 0.05, 2.27, VIT)
+    c.kutu(g, 0.6, HUCRE - 0.6, 0, 0.9, 0.0, 0.04, PM("Paspas", "#7d7f8c"))
+
+
+@parca("market", "Perakende kutusu giriş bölmesi üst katı: boydan cam, portal parapetin üstüne çıkar (u358, cephe parçası)")
+def rp_giris_ust(g):
+    c = on()
+    _rp_portal(g, c, 0.0, KAT + 0.55)
+    c.kutu(g, 0.0, HUCRE, 0, 0.28, KAT - 0.25, KAT + 0.55, VR)                  # portal başlığı
+    c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.3, KAT + 0.55, KAT + 0.6, MO_METAL)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0.0, 0.03, 0.0, KAT - 0.25, VIT)                # cam (kaplamanın önünde)
+    for uu in (0.2 + (HUCRE - 0.4) * i / 4 for i in range(1, 4)):
+        c.kutu(g, uu - 0.025, uu + 0.025, 0.03, 0.08, 0.0, KAT - 0.25, MO_METAL)
+    c.kutu(g, 0.2, HUCRE - 0.2, 0.03, 0.08, 1.4, 1.45, MO_METAL)
+
+
+def _kiosk_tahta(g, c, z0, z1):
+    panel(g, c, VR)
+    for i in range(1, 14):                                                          # dikey lambri
+        uu = i * HUCRE / 14
+        iz(g, c, uu - 0.008, uu + 0.008, z0, z1, PM("Iz", "#24382e"), 0.012)
+    for a, b in ((0.0, 0.1), (HUCRE - 0.1, HUCRE)):                               # köşe dikmeleri
+        c.kutu(g, a, b, 0, 0.06, 0.0, KAT, VR)
+    c.kutu(g, 0.0, HUCRE, 0, 0.05, 0.0, 0.2, PM("Beton", "#b8b4ac"))
+    c.kutu(g, -0.02, HUCRE + 0.02, 0, 0.1, KAT - 0.14, KAT, SILME)              # saçak altı silmesi
+
+
+@parca("zemin", "Kiosk yan yüzü: boyalı ahşap lambri, afiş çerçevesi (u358)")
+def kiosk_yan(g):
+    c = on()
+    _kiosk_tahta(g, c, 0.2, KAT - 0.14)
+    c.kutu(g, 0.6, 2.2, 0, 0.05, 0.9, 2.1, DEMIR_S)                               # afiş çerçevesi
+    cokgen(g, c, [(0.66, 0.96), (2.14, 0.96), (2.14, 2.04), (0.66, 2.04)], PM("Afis", "#efe6cf"), 0.052)
+    cokgen(g, c, [(0.66, 1.5), (2.14, 1.5), (2.14, 2.04), (0.66, 2.04)], PM("Afis", "#b8382f"), 0.054)
+
+
+@parca("zemin", "Kiosk ön yüzü: servis kapağı, tezgâh, yarı inik kepenk ve kepenk kutusu (u358)")
+def kiosk_kapak(g):
+    c = on()
+    _kiosk_tahta(g, c, 0.2, 1.0)
+    c.kutu(g, 0.1, 0.35, 0, 0.06, 1.0, KAT - 0.14, VR)
+    c.kutu(g, HUCRE - 0.35, HUCRE - 0.1, 0, 0.06, 1.0, KAT - 0.14, VR)
+    c.kutu(g, 0.35, HUCRE - 0.35, 0, 0.06, 2.25, KAT - 0.14, VR)
+    cokgen(g, c, [(0.35, 1.0), (HUCRE - 0.35, 1.0), (HUCRE - 0.35, 2.25), (0.35, 2.25)], IZ_IC, 0.004)        # açık kapağın ardı
+    c.kutu(g, 0.6, 1.3, -0.15, -0.02, 1.0, 1.55, PM("Metal", "#c7ccd0"))          # içeride kahve makinesi / dolap
+    c.kutu(g, 1.6, 2.3, -0.15, -0.02, 1.0, 1.9, PM("Vitrin", "#bcd6f0"))         # soğutucu camı
+    c.kutu(g, 0.3, HUCRE - 0.3, -0.05, 0.36, 0.96, 1.02, PM("Metal", "#c7ccd0"))  # tezgâh
+    for uu in (0.5, HUCRE - 0.5):
+        cubuk(g, c.p(uu, 0.02, 0.72), c.p(uu, 0.32, 0.96), 0.04, DEMIR_S)        # tezgâh konsolları
+    c.kutu(g, 0.3, HUCRE - 0.3, 0, 0.2, 2.25, 2.5, PM("Metal", "#9aa3ab"))      # kepenk kutusu
+    for i in range(5):                                                              # yarı inik kepenk lamelleri
+        z0 = 2.25 - (i + 1) * 0.07
+        c.kutu(g, 0.36, HUCRE - 0.36, 0.06, 0.08 if i % 2 else 0.075, z0, z0 + 0.07, PM("Kepenk", "#aab1b5") if i % 2 else PM("Kepenk", "#8f979c"))
+
+
 # ---------------------------------------------------------------- Londra sokak donatıları
 
 def kare_yuz(n, e):
@@ -5738,9 +5942,10 @@ def cop_kutusu(g):
 
 @_z("Yol: zebra geçidi (y ekseni boyunca giden yolda)")
 def z_gecit(g):
-    for i in range(4):
-        x = -0.78 + i * 0.52
-        _ust(g, x - 0.15, x + 0.15, -1.25, 1.25, YOL_Z + 0.025, SILME)
+    # u359 (C2-b): beyaz şeritler 0,35 m, aralar 0,35 m (koyu asfalt: siyah-beyaz zebra); 0,7 m adım hücreye tam oturur, iki
+    # şeritli yolda yan yana hücrelerin şeritleri aynı düzende sürer. Belisha fenerleri donatı (C2'de yok).
+    for x in (-1.05, -0.35, 0.35, 1.05):
+        _ust(g, x - 0.175, x + 0.175, -1.25, 1.25, YOL_Z + 0.025, SERIT)
 
 
 def _sari_cizgi(g, c, u0, u1):
@@ -5765,6 +5970,199 @@ def z_bordur_uc(g):
 def z_bordur_son(g):
     _kaldirim_seridi(g, on(), HUCRE - 0.6, HUCRE)
     _sari_cizgi(g, on(), HUCRE - 0.6, HUCRE)
+
+
+# ================================== C2-b ZEMİN (u359): Londra yol kuralları, tarla, otopark, rıhtım ==================================
+# Kurallar zemin_yerlesim() = AtolyeKurucu.ZeminYerlesim. Malzemeler: tarla Tarla / Ekin, otopark Asfalt + Serit + Bordur,
+# rıhtım Kaldirim + Bordur (GercekciMalzeme.Renk / ZeminAyarla). Donatı yok (Belisha feneri, korkuluk, bank: sahne süsü, sonra).
+
+@parca("zemin_kenar", "Yol: kavşak ağzında yol ver çizgisi (çift kesikli beyaz; T kavşağında tali yolda)")
+def z_yolver(g):
+    # İngiltere "give way": iki kesikli çizgi, 0,6 m çizgi 0,3 m boşluk, çizgi 0,15 m, aralık 0,15 m; ana yolun kenarında
+    c = on()
+    for o in (-0.15, -0.45):
+        for u0 in (0.1, 1.0, 1.9):
+            levha(g, [c.p(u0, o, YOL_Z + 0.025), c.p(u0 + 0.6, o, YOL_Z + 0.025), c.p(u0 + 0.6, o - 0.15, YOL_Z + 0.025),
+                      c.p(u0, o - 0.15, YOL_Z + 0.025)], SERIT)
+
+
+def _kavis_bordur(g, r_ic=0.46, r_dis=0.6, n=6):
+    """Hücrenin (−A, −A) köşesinde çeyrek daire kaldırım + bordür (merkez köşe; kaldırım ve bordür düz parçalarla aynı genişlikte)."""
+    cx, cy = -A, -A
+    aci = [math.pi / 2 * i / n for i in range(n + 1)]
+    g.yuz([(cx, cy, KALDIRIM_Z)] + [(cx + r_ic * math.cos(a), cy + r_ic * math.sin(a), KALDIRIM_Z) for a in aci], KALDIRIM)
+    g.sid += 1
+    for i in range(n):
+        a0, a1 = aci[i], aci[i + 1]
+        pts = []
+        for r in (r_ic, r_dis):
+            for a in (a0, a1):
+                for z in (YOL_Z, KALDIRIM_Z + 0.02):
+                    pts.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
+        # dizin: r*4 + a*2 + z  → üst, dış yan, iç yan (alt ve uçlar görünmez)
+        kati(g, pts, [[1, 3, 7, 5], [4, 6, 7, 5], [0, 2, 3, 1]], BORDUR, ic=(cx + (r_ic + r_dis) / 2 * math.cos((a0 + a1) / 2),
+                                                                         cy + (r_ic + r_dis) / 2 * math.sin((a0 + a1) / 2), (YOL_Z + KALDIRIM_Z) / 2))
+
+
+@parca("zemin_kenar", "Yol köşesi: kavşakta yuvarlatılmış bordür (çeyrek daire, 0,6 m)")
+def z_bordur_kavis(g):
+    _kavis_bordur(g)
+
+
+# ---- tarla: sürülmüş toprak, buğday, yeşil ekin. Sıralar parçada y boyunca (dönüşle x); alanın yönü ve ekini Karma ile alan
+# başına seçilir (zemin_yerlesim). Kenarda ince çim payı (z_tarla_kenar); sıranın bittiği uçta baş (kes: uc = ön, iki = iki uç).
+TARLA = PM("Tarla", "#8e6440")           # sürülmüş toprak (menü tarlası: kurulum_form 'surulmus')
+TARLA_IZ = PM("Tarla", "#6e4a2e")        # karık dibi (menü 'cizgi')
+TARLA_SIRT = PM("Tarla", "#9c7350")      # sırt üstü
+EKIN_BUGDAY = PM("Ekin", "#e2be52")      # menü 'bugday'
+EKIN_BUGDAY_UST = PM("Ekin", "#e8c766")  # menü 'saman'
+EKIN_YESIL = PM("Ekin", "#5e9a3c")       # menü 'yesil_ekin'
+EKIN_YESIL_ACIK = PM("Ekin", "#79ad4a")
+TARLA_PAY = 0.25                         # kenardaki çim payı (m)
+TARLA_BAS = 0.4                          # sıranın bittiği uçta boş baş (çim payı + dönüş)
+TARLA_SIRA = (-0.9, -0.3, 0.3, 0.9)      # sıra eksenleri (0,6 m adım; hücre sınırında 1 m iz yolu)
+TARLA_TUR = ("surum", "bugday", "yesil")
+
+
+def _sira_govde(g, xc, y0, y1, w_alt, w_ust, z0, h, yan, ust, uc0, uc1):
+    """y boyunca trapez kesitli sıra (sırt / ekin sırası). uc0 / uc1: ön / arka uç kapağı (sıra orada bitiyorsa)."""
+    pts = [(xc - w_alt, y0, z0), (xc + w_alt, y0, z0), (xc + w_ust, y0, z0 + h), (xc - w_ust, y0, z0 + h),
+           (xc - w_alt, y1, z0), (xc + w_alt, y1, z0), (xc + w_ust, y1, z0 + h), (xc - w_ust, y1, z0 + h)]
+    yuz = [[0, 3, 7, 4], [1, 5, 6, 2], [3, 2, 6, 7]]
+    mat = [yan, yan, ust]
+    if uc0:
+        yuz.append([0, 1, 2, 3]); mat.append(yan)
+    if uc1:
+        yuz.append([4, 7, 6, 5]); mat.append(yan)
+    kati(g, pts, yuz, mat, ic=(xc, (y0 + y1) / 2, z0 + h * 0.4))
+
+
+def _tarla(tur, kes):
+    y0 = -A + (TARLA_BAS if kes in ("uc", "iki") else 0.0)
+    y1 = A - (TARLA_BAS if kes == "iki" else 0.0)
+    uc0, uc1 = kes in ("uc", "iki"), kes == "iki"
+
+    def fn(g):
+        if tur == "surum":
+            _ust(g, -A, A, -A, A, CIM_Z, TARLA_IZ)
+            for xc in TARLA_SIRA:                            # toprak sırtları (karıklar arası), 0,1 m
+                _sira_govde(g, xc, y0, y1, 0.25, 0.07, CIM_Z, 0.1, TARLA, TARLA_SIRT, uc0, uc1)
+        elif tur == "bugday":
+            _ust(g, -A, A, -A, A, CIM_Z, TARLA)
+            for xc in TARLA_SIRA:                            # buğday sırası 0,55 m; üstte başak tonu
+                _sira_govde(g, xc, y0, y1, 0.25, 0.2, CIM_Z, 0.55, EKIN_BUGDAY, EKIN_BUGDAY_UST, uc0, uc1)
+        else:
+            _ust(g, -A, A, -A, A, CIM_Z, TARLA)
+            for i, xc in enumerate(TARLA_SIRA):              # yeşil ekin: alçak sırt + 0,4 m arayla yaprak öbekleri
+                _sira_govde(g, xc, y0, y1, 0.22, 0.14, CIM_Z, 0.06, TARLA, TARLA_SIRT, uc0, uc1)
+                for j in range(7):
+                    y = -1.2 + j * 0.4
+                    if y - 0.18 < y0 or y + 0.18 > y1:
+                        continue
+                    meyve(g, xc, y, CIM_Z + 0.04, 0.2, EKIN_YESIL if (i + j) % 3 else EKIN_YESIL_ACIK, n=6, rz=0.26)
+    return fn
+
+
+for _tt in TARLA_TUR:
+    for _kk in ("tam", "uc", "iki"):
+        ekle("z_tarla_%s_%s" % (_tt, _kk), "zemin_karo", "Tarla: %s (%s)" % ({"surum": "sürülmüş toprak", "bugday": "buğday",
+             "yesil": "yeşil ekin"}[_tt], {"tam": "sıralar sürer", "uc": "önde sıra başı", "iki": "iki uçta sıra başı"}[_kk]), _tarla(_tt, _kk))
+
+
+@parca("zemin_kenar", "Tarla kenarı: ince çim payı")
+def z_tarla_kenar(g):
+    c = on()
+    levha(g, [c.p(0.0, 0.0, CIM_Z + 0.008), c.p(HUCRE, 0.0, CIM_Z + 0.008), c.p(HUCRE, -TARLA_PAY, CIM_Z + 0.008),
+              c.p(0.0, -TARLA_PAY, CIM_Z + 0.008)], CIM[0])
+    rnd = random.Random(31)
+    for u in (0.5, 1.6, 2.3):
+        p = c.p(u + rnd.uniform(-0.15, 0.15), -0.12, CIM_Z)
+        _tutam(g, p[0], p[1], CIM_Z, rnd, CIM[3] if u > 1 else CIM[1])
+
+
+# ---- otopark: asfalt, beyaz park çizgileri (2,4 × 4,8 m yer), araç yolu. Alan başına düzen (zemin_yerlesim): araç yolu alanın uzun
+# kenarı boyunca; yol ekseninin dik yönünde 6 hücrelik modül: dış park (2 m çizgi + arka çizgi; bordüre 0,8 m), iç park (2,8 m),
+# iki hücre araç yolu (5,6 m), iç park, dış park. Park yerleri araç yoluna bakar. Çizgiler alan boyunca 2,4 m arayla: hücreye göre
+# 6 evre (2,4 ile 2,8'in ortak katı 16,8 m = 6 hücre). Parçada boy ekseni x, araç yolu "d0"da +y, "d1"de −y yönünde.
+PARK_EN, PARK_BOY, PARK_CIZGI = 2.4, 4.8, 0.1
+
+
+def _park_cizgileri(k):
+    """k evresindeki hücrede çizgi konumları (hücrenin −x kenarından, m)."""
+    t = []
+    j = int(math.ceil(HUCRE * k / PARK_EN - 1e-6))
+    while PARK_EN * j - HUCRE * k < HUCRE - 1e-6:
+        t.append(round(PARK_EN * j - HUCRE * k, 4))
+        j += 1
+    return t
+
+
+def _otopark(rol, k):
+    def fn(g):
+        if rol == "i":
+            ya, yb = -A, A
+        elif rol == "d0":
+            ya, yb = A - (PARK_BOY - HUCRE), A
+        else:
+            ya, yb = -A, -A + (PARK_BOY - HUCRE)
+        for t in _park_cizgileri(k):
+            x = -A + t
+            _ust(g, x - PARK_CIZGI / 2, x + PARK_CIZGI / 2, ya, yb, YOL_Z + 0.02, SERIT)
+        if rol != "i":                                   # park yerinin arka çizgisi
+            yk = ya if rol == "d0" else yb
+            _ust(g, -A, A, yk - PARK_CIZGI / 2, yk + PARK_CIZGI / 2, YOL_Z + 0.021, SERIT)
+    return fn
+
+
+@_z("Otopark: asfalt")
+def z_otopark(g):
+    _ust(g, -A, A, -A, A, YOL_Z, ASFALT)
+
+
+for _rol in ("d0", "i", "d1"):
+    for _k in range(6):
+        ekle("z_otopark_%s_%d" % (_rol, _k), "zemin_karo", "Otopark çizgisi: %s park yeri, evre %d" % ({"d0": "dış (araç yolu +y)", "i": "iç",
+             "d1": "dış (araç yolu −y)"}[_rol], _k), _otopark(_rol, _k))
+
+
+@parca("zemin_kenar", "Otopark kenarı: granit bordür (kaldırım, çim ya da tarlaya bakan kenar)")
+def z_otopark_bordur(g):
+    on().kutu(g, 0.0, HUCRE, -0.15, 0.0, YOL_Z, KALDIRIM_Z + 0.02, BORDUR, arka=True)
+
+
+# ---- rıhtım (embankment): suyun kenarında döşeli gezinti yolu; suya bakan kenarda granit harpuşta (suya 6 cm taşar) ve granit
+# rıhtım duvarı; arada bir dökme demir bağlama babası ya da duvarda bağlama halkası. Su hücresi rıhtıma bakan kenarına kendi taş
+# kenarını (z_su_kenar) koymaz.
+BORDUR2 = PM("Bordur", "#8a8884")
+
+
+@_z("Rıhtım: döşeli gezinti yolu (Londra plağı)")
+def z_rihtim(g):
+    _ust(g, -A, A, -A, A, KALDIRIM_Z, KALDIRIM)
+
+
+def _rihtim_kenar(ek):
+    def fn(g):
+        c = on()
+        c.kutu(g, 0.0, HUCRE, -0.1, 0.0, SU_Z - 0.3, KALDIRIM_Z - 0.1, BORDUR2, arka=True)          # rıhtım duvarı
+        c.kutu(g, 0.0, HUCRE, -0.45, 0.06, KALDIRIM_Z - 0.1, KALDIRIM_Z + 0.05, BORDUR, arka=True)  # harpuşta
+        if ek == "baba":                                   # bağlama babası: alçak, mantar başlı dökme demir
+            p = c.p(HUCRE / 2, -0.24, 0)
+            dsil(g, p[0], p[1], KALDIRIM_Z + 0.05, KALDIRIM_Z + 0.42, 0.13, 8, DEMIR_S, r1=0.11)
+            dsil(g, p[0], p[1], KALDIRIM_Z + 0.42, KALDIRIM_Z + 0.5, 0.18, 8, DEMIR_S, kapak=(True, True))
+        elif ek == "halka":                                # bağlama halkası: duvar yüzünde plaka + halka
+            uc, zc, r = HUCRE / 2, KALDIRIM_Z - 0.32, 0.11
+            c.kutu(g, uc - 0.07, uc + 0.07, 0.0, 0.025, zc + r - 0.06, zc + r + 0.07, DEMIR_S)
+            n = 8
+            for i in range(n):
+                a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+                cubuk(g, c.p(uc + r * math.sin(a0), 0.05, zc + r * math.cos(a0)), c.p(uc + r * math.sin(a1), 0.05, zc + r * math.cos(a1)), 0.025, DEMIR_S)
+    return fn
+
+
+ekle("z_rihtim_kenar", "zemin_kenar", "Rıhtım kenarı: granit harpuşta + rıhtım duvarı", _rihtim_kenar(""))
+ekle("z_rihtim_baba", "zemin_kenar", "Rıhtım kenarı: bağlama babalı", _rihtim_kenar("baba"))
+ekle("z_rihtim_halka", "zemin_kenar", "Rıhtım kenarı: bağlama halkalı", _rihtim_kenar("halka"))
 
 
 # ================================== GERÇEKÇİ AĞAÇLAR (v7) ==================================
@@ -9786,7 +10184,7 @@ YAZI_SANS = {"burger", "mcdanolds", "kfg", "pizza", "gyros", "hastane"}   # u355
 
 
 def _tur(ad, etiket, grup, onek="Bolge", tabela="", simge="", on="", kapi="", duvar="", tente=0, aks=(), cephe="", tepe="", vurgu="", bolge="karma",
-         mimari=None):
+         mimari=None, cam_yazi=(), bant_kat=0):
     """mimari: (üslup adı, duvar rengi, çatı rengi) ya da None. Verilirse türün binası fırçadaki tarzdan bağımsız o üslupla
     kurulur (taş kaide ve merdiven blokları hariç), çatı tarzı üslubunkidir; renkler boşsa bloğun rengi kalır."""
     kasa, ic, arka, zemin, calisan = IC_TUR.get(ad, IC_TUR["_"])
@@ -9794,7 +10192,8 @@ def _tur(ad, etiket, grup, onek="Bolge", tabela="", simge="", on="", kapi="", du
     yazi = "sans" if grup == "Market" or ad in YAZI_SANS else ""      # u355 (E1): tabela yazı takımı
     return dict(ad=ad, etiket=etiket, grup=grup, onek=onek, tabela=tabela, simge=simge, on=on, kapi=kapi, duvar=duvar, tente=tente, yazi=yazi,
                 aks=list(aks), cephe=cephe, tepe=tepe, vurgu=vurgu, bolge=bolge, uslup=us, duvarRenk=dr, catiRenk=cr,
-                icKasa=kasa, ic=list(ic), icArka=arka, zemin=zemin, calisan=calisan, kepenk=1 if grup in ("Dükkân", "Market") else 0)
+                icKasa=kasa, ic=list(ic), icArka=arka, zemin=zemin, calisan=calisan, kepenk=1 if grup in ("Dükkân", "Market") else 0,
+                camYazi=list(cam_yazi), bantKat=bant_kat)      # u358: camda yaldız yazı sözcükleri (E2), tabela bandının katı
 
 
 # İç mekân: tür → (kasa hücresinin parçası, öteki hücrelerin parçaları (sırayla), kapı koridorunun dibindeki parça, zemin, çalışan sayısı)
@@ -9836,6 +10235,8 @@ IC_TUR = {
     "ofis": ("ic_resepsiyon", ("ic_ofis", "ic_bekleme", "ic_ofis", "ic_bitki"), "ic_bekleme", "ic_zemin_karo", 1),
     "pazar": ("ic_pazar", ("ic_pazar", "ic_manav", "ic_pazar", "ic_cicek"), "ic_pazar", "ic_zemin_beton", 1),
     "opera": ("ic_gise", ("ic_koltuklar", "ic_koltuklar", "ic_sahne"), "ic_sahne", "ic_zemin_ahsap", 1),
+    "kiosk": ("ic_tezgah", ("ic_mutfak",), "", "ic_zemin_karo", 1),
+    "perakende": ("ic_kasa", ("ic_raf", "ic_palet", "ic_raf", "ic_raf", "ic_palet"), "ic_raf", "ic_zemin_beton", 1),
 }
 # Bir iç mekânda aynı mobilyadan en fazla kaç tane olabilir (yazılmayanlar IC_SINIR_VARSAYILAN). Sınır dolunca türün
 # listesindeki sıradaki mobilyaya, o da dolunca IC_YEDEK'e geçilir; hepsi dolduysa hücre boş (açık alan) kalır.
@@ -9870,13 +10271,16 @@ TURLER = [
     _tur("kafe", "Kafe: Starbocks", "Dükkân", onek="Dukkan_starbocks", tabela="STARBOCKS", simge="simge_fincan", vurgu="#2f6b57", aks=("masa", "masa", "menu_panosu"), **_Y),
     _tur("balik", "Fish & chips: Fish & Ships", "Dükkân", onek="Dukkan_fish_ships", tabela="FISH & SHIPS", simge="simge_balik", vurgu="#3f6f9a", aks=("fici", "menu_panosu"), **_D),
     _tur("bufe", "Büfe: Station Snack Bar", "Dükkân", onek="Dukkan_otogar_bufe", tabela="SNACK BAR", simge="simge_fincan", vurgu="#d9a441", aks=("cop_kutusu",), **_D),
+    # u358 (D6): kiosk / büfe: tek hücrelik müstakil yapı, servis kapağı ve kepenk, yan yüzler boyalı ahşap pano, piramit çatı
+    _tur("kiosk", "Kiosk / büfe (tek hücre, servis kapağı)", "Dükkân", onek="Dukkan_kiosk", tabela="NEWS & COFFEE", vurgu="#2f4f40",
+         kapi="kiosk_kapak", duvar="kiosk_yan"),
     _tur("bistro", "Bistro: Villa Gourmet", "Dükkân", onek="Dukkan_villa_gourmet", tabela="VILLA GOURMET", simge="simge_bardak", vurgu="#6b4a7a", aks=("masa", "saksi"), **_D),
-    _tur("pub", "Pub", "Dükkân", tabela="THE OLD PUB", simge="simge_bardak", vurgu="#2f4f40", aks=("fici", "masa"), on="pub_cephe", kapi="pub_kapi"),
-    _tur("firin", "Fırın / pastane", "Dükkân", tabela="BAKERY", simge="simge_ekmek", vurgu="#c98a4a", aks=("kasalar",), **_D),
-    _tur("kasap", "Kasap / şarküteri", "Dükkân", tabela="BUTCHER", simge="simge_et", vurgu="#a8342f", **_D),
-    _tur("cicekci", "Çiçekçi", "Dükkân", tabela="FLOWERS", simge="simge_cicek", vurgu="#8a5a78", aks=("cicek_kovalari", "saksi"), **_D),
-    _tur("kitapci", "Kitapçı", "Dükkân", tabela="BOOKS", simge="simge_kitap", vurgu="#3f5f8a", aks=("bank",), **_D),
-    _tur("eczane", "Eczane", "Dükkân", onek="Dukkan_eczane", tabela="PHARMACY", simge="simge_hac", vurgu="#3f8a5a", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin"),
+    _tur("pub", "Pub", "Dükkân", tabela="THE OLD PUB", simge="simge_bardak", vurgu="#2f4f40", aks=("fici", "masa"), on="pub_cephe", kapi="pub_kapi", cam_yazi=("ALES", "WINES", "SPIRITS")),
+    _tur("firin", "Fırın / pastane", "Dükkân", tabela="BAKERY", simge="simge_ekmek", vurgu="#c98a4a", aks=("kasalar",), **_D, cam_yazi=("BREAD", "CAKES", "PASTRY")),
+    _tur("kasap", "Kasap / şarküteri", "Dükkân", tabela="BUTCHER", simge="simge_et", vurgu="#a8342f", **_D, cam_yazi=("BEEF", "LAMB", "PORK")),
+    _tur("cicekci", "Çiçekçi", "Dükkân", tabela="FLOWERS", simge="simge_cicek", vurgu="#8a5a78", aks=("cicek_kovalari", "saksi"), **_D, cam_yazi=("FLOWERS", "PLANTS")),
+    _tur("kitapci", "Kitapçı", "Dükkân", tabela="BOOKS", simge="simge_kitap", vurgu="#3f5f8a", aks=("bank",), **_D, cam_yazi=("BOOKS", "MAPS", "PRINTS")),
+    _tur("eczane", "Eczane", "Dükkân", onek="Dukkan_eczane", tabela="PHARMACY", simge="simge_hac", vurgu="#3f8a5a", cephe="hac_cephe", on="vitrin", kapi="kapi_vitrin", cam_yazi=("CHEMIST",)),
     _tur("bakkal24", "Köşe bakkal: 24/7 Corner Store", "Dükkân", onek="Dukkan_abc_nonstop", tabela="24/7 CORNER STORE", simge="simge_sepet", vurgu="#3f7d74", aks=("kasalar",), **_D),
     _tur("minimart", "Bakkal: Mini Mart", "Dükkân", onek="Dukkan_mini_abc", tabela="MINI MART", simge="simge_sepet", vurgu="#d9822b", aks=("kasalar",), **_D),
     _tur("bakkal", "Köşe bakkalı: Corner Shop", "Dükkân", onek="Dukkan_bakkal", tabela="CORNER SHOP", simge="simge_sepet", vurgu="#c8553f", aks=("kasalar", "cicek_kovalari"), **_D),
@@ -9886,6 +10290,10 @@ TURLER = [
     _tur("market", "Market: Sparx Express", "Market", onek="Market_szpar_express", tabela="SPARX EXPRESS", simge="simge_sepet", vurgu="#2f8a4a", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "kasalar"), mimari=("modern", "#e8ebee", "")),
     _tur("supermarket", "Süpermarket: InterSparx", "Market", onek="Market_interszpar", tabela="INTERSPARX", simge="simge_sepet", vurgu="#c8342f", on="vitrin_genis", kapi="kapi_otomatik", aks=("araba_yeri", "", "araba_yeri"), mimari=("modern", "#dfe4e8", "")),
     _tur("benzinlik", "Akaryakıt istasyonu: Go Fuel (kanopi, pompalar, market)", "Market", onek="Market_benzinlik", tabela="GO FUEL", simge="simge_sepet", vurgu="#1f7a4a", on="vitrin_genis", kapi="kapi_otomatik", mimari=("modern", "#eef0f2", "")),
+    # u358 (D6): perakende parkı birimi: tek hacimli büyük kutu (iki kat boyu, içi tek kat), boydan cam giriş bölmesi, kaplama
+    # paneller, üst katta marka bandı (bantKat = 1). Marka adı kurgusal.
+    _tur("perakende", "Perakende parkı: BuildRite (yapı market kutusu)", "Market", onek="Market_perakende", tabela="BUILDRITE", vurgu="#d9822b",
+         cephe="rp_giris_ust", mimari=("modern_perakende", "#d9dde0", ""), bant_kat=1),
     _tur("market24", "Market: Market 24", "Market", onek="Market_market_24", tabela="MARKET 24", simge="simge_sepet", vurgu="#3f6fd0", on="vitrin_genis", kapi="kapi_otomatik", aks=("kasalar",), mimari=("modern", "#e4e6ea", "")),
     _tur("bio", "Market: BioSparx", "Market", onek="Dukkan_bioszpar", tabela="BIOSPARX", simge="simge_cicek", vurgu="#5a8f4a", aks=("kasalar", "saksi"), **_D),
     _tur("belediye", "Belediye", "Kamu", onek="Kamu", tabela="TOWN HALL", on="sutunlu", kapi="kapi_sutunlu", cephe="saat_cephe", tepe="alinlik_tas", vurgu="#2c3d70", mimari=("portland", "#ece5d3", "#6f7781")),
@@ -10086,6 +10494,9 @@ USLUPLAR = [
            "mo_duz", on_zemin=["mo_vitrin"], kose="mo_kose", kose_zemin="mo_kose", silme="mo_bant", silme_zemin="mo_bant", cati=CT_TERAS),
     _uslup("modern_otopark", "Açık katlı otopark (beton korkuluk bantları)", "op_zemin", ["op_kat", "op_kat2", "op_kat3"], ["op_kat", "op_kat2", "op_kat3"],
            "op_kat", on_zemin=["op_zemin", "op_kat"], kose="op_kose", kose_zemin="op_kose", cati=CT_TERAS),
+    # u358 (D6): perakende parkı kutusu ("modern" önekli: baca yok, klima var, iniş borusu yok). Kat bandı yok (içi tek hacim).
+    _uslup("modern_perakende", "Perakende kutusu (trapez kaplama, boydan cam giriş)", "rp_giris", ["rp_kaplama"], ["rp_kaplama_ust"], "rp_kaplama_ust",
+           kose="mo_kose", kose_zemin="mo_kose", cati=CT_TERAS),
 ]
 KOSK_G, KOSK_V, KOSK_E, MODERN_VILLA, GARAJ, KIR, AHIR, MANSION, MODERN_CAM, MODERN_AVM, MODERN_OTOPARK = [
     USLUP_TABAN + [u["ad"] for u in USLUPLAR].index(a) for a in ("kosk_georgian", "kosk_victorian", "kosk_edwardian", "modern_villa", "garaj", "kir",
@@ -10115,6 +10526,27 @@ def uslup(tarz):
 def govdeli(tarz):
     """İçi olan, kapı alabilen gövde tarzı mı (kaide ve merdiven değil). C#: AtolyeKurucu.Govdeli."""
     return tarz in (APARTMAN, FACHWERK, TAS) or uslup(tarz) is not None
+
+
+def zemin_boyu(T, bloklar):
+    """u358 (C1a): tasarımın zemin kat yüksekliği. Zeminde en az iki gövdeli hücre varsa (kiosk gibi tek hücrelik yapılar alçak
+    kalır) ve tür dükkân / market / simge / kamu ise ya da zemindeki bir blok Georgian / Victorian / Londra üslubundaysa
+    ZEMIN_KAT, değilse KAT. bloklar: tur_mimarisi uygulanmış. C#: AtolyeKurucu.ZeminBoyu."""
+    z0 = [b for b in bloklar if b["k"] == 0 and govdeli(b["tarz"])]
+    if len(z0) < 2:
+        return KAT
+    if T["grup"] in YUKSEK_ZEMIN_GRUP:
+        return ZEMIN_KAT
+    for b in z0:
+        U = uslup(b["tarz"])
+        if U is not None and U["ad"] in YUKSEK_ZEMIN_USLUP:
+            return ZEMIN_KAT
+    return KAT
+
+
+def kat_z(k, zk):
+    """k. katın taban kotu (zemin kat zk boyunda, üstü KAT). C#: Durum.KatZ."""
+    return 0.0 if k <= 0 else zk + (k - 1) * KAT
 
 
 def _kafes(p):
@@ -10249,6 +10681,13 @@ def yerlesim(t):
 
     zorla = [None]
     kapi_parca = [None]
+    # u358 (C1a): zemin kat yüksekliği (bina başına), zemin kat parçalarının düşey ölçeği; ölçeklenmeyen parçalar kaldir() ile yükselir
+    zk = zemin_boyu(T, list(blok.values()))
+    ozk = zk / KAT
+
+    def kaldir(kok):
+        """Zemin katta kok yüksekliğindeki bir noktanın ölçekli kat içindeki yeri ile asıl yeri arasındaki fark."""
+        return kok * (ozk - 1.0)
 
     def koy(ad, x, y, z, don, r, zs=1.0, kay=(0.0, 0.0), olcek=1.0, grup=None):
         """grup: prefabdaki ayrı çocuk (Govde, Cati, Duvar_On/Sag/Arka/Sol, Ic, Ampul, Poset, Kepenk). Verilmezse
@@ -10278,14 +10717,15 @@ def yerlesim(t):
     for (x, y, k), b in sorted(blok.items()):
         tarz = b["tarz"]
         r = renk(b)
-        z = k * KAT
+        z = kat_z(k, zk)
+        zs_k = ozk if k == 0 else 1.0          # u358 (C1a): zemin kat parçaları düşeyde ölçeklenir
         if tarz == MERDIVEN:
             don = 0
             for i, (dx, dy) in enumerate(YON):
                 if dolu(x + dx, y + dy, k):
                     don = (i + 2) % 4
                     break
-            koy("tas_merdiven", x, y, z, don, r)
+            koy("tas_merdiven", x, y, z, don, r, zs=zs_k)
             continue
         alt_bos = k > 0 and not dolu(x, y, k - 1)
         if alt_bos:
@@ -10294,7 +10734,7 @@ def yerlesim(t):
         U = uslup(tarz)
         sade = bool(T["duvar"]) and tarz == APARTMAN
         if tarz == KAIDE and k == 0 and dolu(x, y, 1):
-            koy("taban", x, y, KAT, 0, r, olcek=0.97, grup="Govde")      # üst katlar kalkınca kaidenin üstü açık kalmasın
+            koy("taban", x, y, kat_z(1, zk), 0, r, olcek=0.97, grup="Govde")      # üst katlar kalkınca kaidenin üstü açık kalmasın
         for i, (dx, dy) in enumerate(YON):
             if dolu(x + dx, y + dy, k):
                 continue
@@ -10328,6 +10768,10 @@ def yerlesim(t):
                 else:
                     liste = U["ust"]
                 ad = liste[h % len(liste)]
+                # u357 (D4): yan cephelerde (köşe binada ikinci sokak cephesi) her üç akstan biri üst katlarda sağır: iki cephe aynı
+                # pencere dizisini tekrarlamaz. Sütun boyunca aynı (h), modern / cam üsluplarda yok. AtolyeKurucu.cs: aynı kural.
+                if k >= 1 and i in (1, 3) and h % 3 == 0 and not ek_kapi and not U["ad"].startswith(("modern", "sera")):
+                    ad = U["duz"]
             elif tarz == TAS:
                 ad = TAS_UST[(h + (hk % 3 == 0)) % len(TAS_UST)]
             elif tarz == FACHWERK:
@@ -10341,28 +10785,28 @@ def yerlesim(t):
             cizilen = ad
             if ad == "duvar_duz" and tarz == APARTMAN and not T["duvar"] and not cephe_yuzu:
                 cizilen = duz_varyant(x, y, i, k, tohum)
-            koy(cizilen, x, y, z, i, r, grup=dg)
+            koy(cizilen, x, y, z, i, r, zs=zs_k, grup=dg)
             if kapi_yuzu:
                 kapi_parca[0] = cizilen                         # u345: tabela bandı yüksek portalı atlar
             if cephe_yuzu and tarz != KAIDE:
                 koy(T["cephe"], x, y, z, i, r)
             if ad in SAKSI_ALIR and hk % 5 == 0:
-                koy("cicek_kutusu_p", x, y, z, i, r, grup=dg)
+                koy("cicek_kutusu_p", x, y, z + (kaldir(0.82) if k == 0 else 0.0), i, r, grup=dg)
             if on_zemin and T["tente"] and (kapi_yuzu or T["on"]):
-                koy(tente_parca(tohum), x, y, z, i, r, grup=dg)
+                koy(tente_parca(tohum), x, y, z + kaldir(2.3), i, r, grup=dg)
             if T["kepenk"] and on_zemin and (kapi_yuzu or T["on"]):
-                koy("kepenk", x, y, z, i, r, grup="Kepenk")
+                koy("kepenk", x, y, z, i, r, zs=zs_k, grup="Kepenk")
             # bantlar. Kaide: kapı, dükkân cephesi ve ek kapı yüzlerinde yok (o parçaların kendi eteği var)
             if k == 0 and tarz != KAIDE and not sade and not kapi_yuzu and not (on_zemin and T["on"]) and not ek_kapi:
                 kd = U["kaide"] if U else "kaide"
                 if kd:
-                    koy(kd, x, y, z, i, r, grup=dg)
+                    koy(kd, x, y, z, i, r, zs=zs_k, grup=dg)
             if U:
                 sm = U["silmeZemin"] if k == 0 else U["silme"]
                 if sm:
-                    koy(sm, x, y, z + KAT, i, r)
+                    koy(sm, x, y, kat_z(k + 1, zk), i, r)
             elif tarz == APARTMAN and not T["duvar"]:
-                koy("silme", x, y, z + KAT, i, r)
+                koy("silme", x, y, kat_z(k + 1, zk), i, r)
             elif tarz == FACHWERK and k > 0:
                 koy("silme_ahsap", x, y, z, i, r)
             # tohumlu küçük aksesuarlar (yan ve arka yüzlerde; ön sıra türün dekorlarına kalır)
@@ -10373,11 +10817,11 @@ def yerlesim(t):
                 elif a == 1:
                     koy("saksi", x, y, z, i, r, kay=(-0.8, -A - 0.38))
                 elif a == 2 and ad == "duvar_duz":
-                    koy("sarmasik", x, y, z, i, r, grup=dg)
+                    koy("sarmasik", x, y, z, i, r, zs=zs_k, grup=dg)
             if kapi_yuzu and not U and not YALNIZ_BINA:
                 koy("paspas", x, y, z, i, r, kay=(0.0, -A - 0.75))
             if k == 0 and tarz == APARTMAN and ad == "zemin_pencere" and karma(x, y, i, tohum + 9) % 5 == 0:
-                koy("fener", x, y, z, i, r, kay=(1.15, 0.0), grup=dg)
+                koy("fener", x, y, z + kaldir(2.2), i, r, kay=(1.15, 0.0), grup=dg)
         # köşeler
         for i in range(4):
             (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
@@ -10389,24 +10833,24 @@ def yerlesim(t):
                     kose = U["koseZemin"] if k == 0 else U["kose"]
                     # u343: Londra üsluplarında da yağmur iniş borusu (dış köşelerin bir kısmında; sütun boyunca aynı)
                     if not U["ad"].startswith("modern") and karma(x, y, i, tohum + 73) % 3 == 0:
-                        koy("inis_borusu", x, y, z, i, r)
+                        koy("inis_borusu", x, y, z, i, r, zs=zs_k)
                 else:
                     kose = "kose_tas" if tarz in (TAS, KAIDE) else "kose_ahsap" if (tarz == FACHWERK and k > 0) else "kose_dis"
                     if kose == "kose_dis" and karma(x, y, i, tohum + 71) % 4 == 0:
                         kose = "kose_boru"          # sütun boyunca aynı: yağmur iniş borusu çatıdan yere iner
                 if kose:
-                    koy(kose, x, y, z, i, r)
+                    koy(kose, x, y, z, i, r, zs=zs_k)
             elif not U and not a_bos and not b_bos and not dolu(x + ax + bx, y + ay + by, k):
-                koy("kose_ic", x, y, z, i, r)
+                koy("kose_ic", x, y, z, i, r, zs=zs_k)
         # altı boş: kemerli geçit
         if alt_bos and not blok.get((x, y, k - 1)):
             for i, (dx, dy) in enumerate(YON):
                 if not dolu(x + dx, y + dy, k - 1):
-                    koy("kemer", x, y, z - KAT, i, r)
+                    koy("kemer", x, y, kat_z(k - 1, zk), i, r, zs=ozk if k == 1 else 1.0)
             for i in range(4):
                 (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
                 if not dolu(x + ax, y + ay, k - 1) and not dolu(x + bx, y + by, k - 1):
-                    koy("kemer_ayak", x, y, z - KAT, i, r)
+                    koy("kemer_ayak", x, y, kat_z(k - 1, zk), i, r, zs=ozk if k == 1 else 1.0)
 
     # ---- kapı sırası: tabela bandı + yazı + simge, ön dekorlar, çatı parçası
     if kapi:
@@ -10427,9 +10871,24 @@ def yerlesim(t):
         if kapi_parca[0] in YUKSEK_KAPI:
             parcalar = [p for p in ([x for x in sira if x < kx], [x for x in sira if x > kx]) if p]
         yaz = max(parcalar, key=len) if parcalar else []
-        if metin and yaz:
+        # u358: bant türün bantKat katında (perakende kutusu: üst katta); zemin katta kat ölçeğiyle birlikte
+        bk = T.get("bantKat", 0)
+        zb, sb = kat_z(bk, zk), (ozk if bk == 0 else 1.0)
+        bg = "Duvar_On" if bk == 0 else None
+        sacak_yazi = SACAK_YAZI.get(kapi_parca[0])
+        if metin and sacak_yazi:
+            # u358 (E2): cam giriş saçağının üstünde ayakta duran düz harfler (bant yok): saçağın ön kenarında, ortalı
+            o_on, z_ust, gen = sacak_yazi
+            px = min(0.026, gen / max(satir_genislik(metin, True), 1.0))
+            x = -A + (HUCRE - satir_genislik(metin, True) * px) / 2
+            for ch in metin:
+                ha = harf_adi(ch, True)
+                if ha:
+                    koy(ha, kx, ky, z_ust * ozk, 0, r, kay=(x, -A - o_on), olcek=px, grup="Duvar_On")
+                x += (harf_adim(ch, True) + HARF_ARA) * px
+        elif metin and yaz:
             for j, x in enumerate(yaz):                    # yazısız boş bant konmaz
-                koy(tabela_bant_parca(j, len(yaz)), x, ky, 0.0, 0, r, grup="Duvar_On")
+                koy(tabela_bant_parca(j, len(yaz)), x, ky, zb, 0, r, zs=sb, grup=bg)
             sira0 = yaz[0]
             W = len(yaz) * HUCRE
             sol = 0.75 if T["simge"] else 0.2
@@ -10441,10 +10900,30 @@ def yerlesim(t):
                 for ch in satir:
                     ha = harf_adi(ch, sans)
                     if ha:
-                        koy(ha, sira0, ky, zm - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup="Duvar_On")
+                        koy(ha, sira0, ky, zb + zm * sb - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup=bg)
                     x += (harf_adim(ch, sans) + HARF_ARA) * px
             if T["simge"]:
-                koy(T["simge"], sira0, ky, 0.0, 0, r, kay=(-A + 0.4, 0.0), grup="Duvar_On")      # madalyon parçada hücrenin ortasında
+                koy(T["simge"], sira0, ky, zb + 2.54 * (sb - 1.0), 0, r, kay=(-A + 0.4, 0.0), grup=bg)      # madalyon parçada hücrenin ortasında
+        # u358 (E2): camda yaldız yazı. Geleneksel dükkânlarda (türün camYazi listesi) kapı dışındaki her vitrin hücresinin orta
+        # camında bir sözcük (sırayla): yaldız serif harfler ("harfy_*"), camın dış yüzünde. Kapı sırasındaki ön yüz türün "on"
+        # parçasıdır; parça CAM_YAZI_YUZ'da yoksa yazı yok.
+        cy = T.get("camYazi") or []
+        yuz = CAM_YAZI_YUZ.get(T["on"])
+        if cy and yuz:
+            o_cam, zc, uc, gen = yuz
+            j = 0
+            for x0 in sira:
+                if x0 == kx:
+                    continue
+                soz = cy[j % len(cy)]
+                j += 1
+                px = min(0.024, gen / max(satir_genislik(soz), 1.0))
+                x = -A + uc - satir_genislik(soz) * px / 2
+                for ch in soz:
+                    ha = harf_adi(ch)
+                    if ha and "harfy_" + ha[5:] in PARCA:
+                        koy("harfy_" + ha[5:], x0, ky, zc * ozk - 3.5 * px, 0, r, kay=(x, -A + o_cam), olcek=px, grup="Duvar_On")
+                    x += (harf_adim(ch) + HARF_ARA) * px
         if T["aks"] and not YALNIZ_BINA:
             j = 0
             for x in sira:
@@ -10455,7 +10934,7 @@ def yerlesim(t):
                 if ad:
                     koy(ad, x, ky, 0.0, 0, r, kay=(0.0, -A - 1.05))
         if T["tepe"]:
-            koy(T["tepe"], kx, ky, (kapi_ust + 1) * KAT, 0, r, kay=(0.0, 0.3))
+            koy(T["tepe"], kx, ky, kat_z(kapi_ust + 1, zk), 0, r, kay=(0.0, 0.3))
 
     # ---- iç mekân (zemin kat): zemin kaplaması, tavan lambaları, türe göre mobilya
     plan = ic_plan(blok, kapi, T)
@@ -10463,7 +10942,7 @@ def yerlesim(t):
         r = renk(blok[(x, y, 0)])
         koy(T["zemin"], x, y, 0.0, 0, r, grup="Ic")
         if (x + y) % 2 == (plan["kapi"][0] + plan["kapi"][1]) % 2:
-            koy("ic_lamba", x, y, 0.0, 0, r, grup="Ampul")
+            koy("ic_lamba", x, y, zk - KAT, 0, r, grup="Ampul")      # u358: tavan lambası zemin kat tavanında
         ad = plan["mobilya"].get((x, y))
         if ad:
             koy(ad, x, y, 0.0, 0, r, grup="Ic")
@@ -10492,7 +10971,7 @@ def yerlesim(t):
             cg = "Govde" if ust[bas]["tarz"] == KAIDE else "Cati"
             zorla[0] = cg
             n0, n1 = len(cokgenler), len(kutular)
-            _cati(bolge, ust[bas], k, tohum, koy, renk, cokgenler, kutular, dolu, blok, bool(T["duvar"]))
+            _cati(bolge, ust[bas], k, tohum, koy, renk, cokgenler, kutular, dolu, blok, bool(T["duvar"]), kat_z(k + 1, zk))
             zorla[0] = None
             for i in range(n0, len(cokgenler)):
                 cokgenler[i] = tuple(cokgenler[i]) + (cg,)
@@ -10512,8 +10991,9 @@ def yerlesim(t):
     return yerler, cokgenler, kutular
 
 
-def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade):
-    z = (k + 1) * KAT
+def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade, z=None):
+    if z is None:
+        z = (k + 1) * KAT                 # u358: birleştirici çatı tabanını kat_z ile verir (zemin kat yüksekliği)
     kume = set(bolge)
     xs, ys = [p[0] for p in bolge], [p[1] for p in bolge]
     gen, der = max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
@@ -10670,6 +11150,57 @@ def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade):
                 koy("mansart_penceresi", x, y, z, 0, r, kay=(0.0, -A))
         return
     kenar_parcasi("sacak", "sacak_kose")
+    # u358 (A2): yağmur oluğu. Saçak kenarı: kenar dış yüz (komşu dolu değil) ve kenarın üç kafes noktasında çatı yüksekliği 0
+    # (alınlık kenarında orta nokta yüksek: oluk yok). Köşede iki saçak kenarı birleşiyorsa köşe parçası; oluk bitiyorsa (komşu
+    # hücrede devam etmiyorsa) uç kapağı; köşede iniş borusu varsa (yerlesim()'deki kuralla aynı) oluktan boruya ağız.
+    # AtolyeKurucu.Cati: aynı kural, aynı sıra.
+    def kenar_noktasi(x, y, i, s):
+        if i == 0: return (2 * x + s, 2 * y)
+        if i == 1: return (2 * x + 2, 2 * y + s)
+        if i == 2: return (2 * x + 2 - s, 2 * y + 2)
+        return (2 * x, 2 * y + 2 - s)
+
+    def sacak_kenari(x, y, i):
+        if (x, y) not in kume or dolu(x + YON[i][0], y + YON[i][1], k):
+            return False
+        return all(d[kenar_noktasi(x, y, i, s)] == 0 for s in range(3))
+
+    def boru_u(x, y, i):
+        """(x, y) hücresinin i köşesinde (k katında) iniş borusu varsa borunun i yüzündeki u'su, yoksa None."""
+        (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
+        if dolu(x + ax, y + ay, k) or dolu(x + bx, y + by, k):
+            return None
+        tz = blok[(x, y, k)]["tarz"]
+        if sade and tz == APARTMAN:
+            return None
+        U = uslup(tz)
+        if U:
+            return 0.42 if not U["ad"].startswith("modern") and karma(x, y, i, tohum + 73) % 3 == 0 else None
+        if tz in (TAS, KAIDE) or (tz == FACHWERK and k > 0):
+            return None
+        return 0.6 if karma(x, y, i, tohum + 71) % 4 == 0 else None
+
+    for (x, y) in bolge:
+        rr = renk(blok[(x, y, k)])
+        sk = [sacak_kenari(x, y, i) for i in range(4)]
+        for i in range(4):
+            if sk[i]:
+                koy("oluk", x, y, z, i, rr)
+        for i in range(4):
+            a = (i + 3) % 4
+            (ax, ay), (bx, by) = YON[a], YON[i]
+            if sk[a] and sk[i]:
+                koy("oluk_kose", x, y, z, i, rr)
+            elif sk[i] and not sacak_kenari(x + ax, y + ay, i):
+                koy("oluk_son", x, y, z, i, rr)
+            elif sk[a] and not sacak_kenari(x + bx, y + by, a):
+                koy("oluk_son", x, y, z, a, rr, kay=(HUCRE, 0.0))
+            bu = boru_u(x, y, i)
+            if bu is not None:
+                if sk[i]:
+                    koy("oluk_agiz", x, y, z, i, rr, kay=(bu, 0.0))
+                elif sk[a]:
+                    koy("oluk_agiz_kose" if bu < 0.5 else "oluk_agiz_kose_b", x, y, z, i, rr)
     # alınlıklar: bölgenin dış kenarında çatı sıfırdan yüksekse dik duvar (basamaklı tarzda çatıyı aşan kalın basamaklar)
     am = "Pastel_Siva_f6f0e2" if tarz == FACHWERK else "Pastel_Duvar_" + r["D"].lstrip("#")
     for (x, y) in bolge:
@@ -10965,6 +11496,10 @@ def ornekler():
     o.append(_o("burger_queen_drive", "burger", _blok(1, 4, 1, 3, 1, MOD, 10, 6, CT_TERAS), _th(4, 2, 80), 0,
                 susler=[_sus("drive_thru_penceresi", -2.8, 2.8, -90.0)]))     # batı duvarı, arka hücre
     o.append(_o("starbocks_tek", "kafe", _blok(1, 3, 1, 2, 1, MOD, 10, 6, CT_TERAS), _th(3, 1, 90), 1))
+    # u358 (D6): perakende parkı birimi (yapı market kutusu: 5 × 3 hücre, iki kat boyu, ortada boydan cam giriş, üstte marka bandı)
+    # ve kiosk (tek hücre, servis kapağı, piramit çatı; tohum: çatıda baca çıkmasın)
+    o.append(_o("retail_park", "perakende", _blok(0, 4, 1, 3, 2, MOD, 10, 6, CT_TERAS), _th(5, 2, 92)))
+    o.append(_o("park_kiosk", "kiosk", _yigin(2, 2, 1, APARTMAN, 10, 6), next(t for t in range(94, 200) if karma(2, 2, 0, t + 21) % 7 > 1)))
     o.append(_o("intersparx", "supermarket", _blok(0, 4, 1, 3, 1, VICTORIAN, 12, 6, CT_TERAS) + _blok(1, 3, 2, 3, 1, VICTORIAN, 12, 6, CT_TERAS, k0=1), _th(5, 2, 41)))
     o.append(_o("market_24", "market24", _blok(1, 3, 1, 2, 2, GEORGIAN, 10, 6, P), _th(3, 1, 42)))
     o.append(_o("biosparx", "bio", _blok(1, 3, 1, 2, 2, APARTMAN, 4, 6, P), _th(3, 1, 43), 5))
@@ -11170,7 +11705,8 @@ def _ornekler_u100():
     # ================= iş kuleleri (merkez; cam giydirme) =================
     # sekiz katlı cam kule: tek katlı lobi kaidesi üstünde 3 × 3 gövde
     b = _blok(0, 4, 1, 3, 1, MODERN_CAM, 8, 9) + _blok(1, 3, 1, 3, 7, MODERN_CAM, 8, 9, k0=1)
-    ekle("cam_kule", "ofis", b, th(5, 2, klimasiz(2, 1, 7)), "kule", [_sus("lamba_modern", -6.3, -6.0), _sus("saksi_tas", -4.2, -5.2), _sus("saksi_tas", 4.2, -5.2)])
+    ekle("cam_kule", "ofis", b, th(5, 2, klimasiz(2, 1, 7)), "kule", [_sus("lamba_modern", -6.3, -6.0), _sus("saksi_tas", -4.2, -5.2), _sus("saksi_tas", 4.2, -5.2)],
+         "RIVERSIDE HOUSE")       # u358 (E2): ad, giriş saçağının üstünde harflerle
     # basamaklı kule: 2 · 4 · 6 · 8 kat, sağa doğru yükselir
     b = (_blok(0, 4, 1, 3, 2, MODERN_CAM, 6, 9) + _blok(1, 4, 1, 3, 2, MODERN_CAM, 6, 9, k0=2) + _blok(2, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=4)
          + _blok(3, 4, 1, 2, 2, MODERN_CAM, 6, 9, k0=6))
@@ -11329,10 +11865,39 @@ def sahne_merkezi(n, x, y):
     return ((x - (n - 1) / 2.0) * HUCRE, (y - (n - 1) / 2.0) * HUCRE)
 
 
+def zemin_alanlari(hz, tur_ad):
+    """u359: tur_ad hücrelerinin bağlı alanları (4 komşu). hücre → (ax, ay, x0, y0, x1, y1): alanın sıralamada ilk hücresi
+    (x, sonra y) ve sınır kutusu. C#: AtolyeKurucu.ZeminAlanlari (aynı sıra)."""
+    alan = {}
+    for h in sorted(hz):
+        if hz[h][0] != tur_ad or h in alan:
+            continue
+        uye, yigin = [h], [h]
+        alan[h] = None
+        while yigin:
+            x, y = yigin.pop()
+            for dx, dy in YON:
+                q = (x + dx, y + dy)
+                if q in hz and hz[q][0] == tur_ad and q not in alan:
+                    alan[q] = None
+                    uye.append(q)
+                    yigin.append(q)
+        b = (h[0], h[1], min(p[0] for p in uye), min(p[1] for p in uye), max(p[0] for p in uye), max(p[1] for p in uye))
+        for q in uye:
+            alan[q] = b
+    return alan
+
+
+# kaldırım ve bordür için yol sayılan türler: otoparka yoldan girilir (bordür yok, köşede yuvarlatılmış bordür)
+YOL_BAGLANTI = ("yol", "otopark")
+
+
 def zemin_yerlesim(sh):
     """Sahnenin zemin parçaları (yer listesi; biçim yerlesim() ile aynı). Boyanmamış hücre çim, kademe 0.
-    Yol: komşuya göre şerit / yaya geçidi / rögar; yol olmayan kenarına kaldırım şeridi + bordür. Su: taş rıhtım. Çit: komşu çite kol.
-    Kademe farkı olan kenara toprak yamaç (çim, patika, tarh, çit) ya da taş istinat duvarı (yol, kaldırım, meydan, su); dış kenara etek.
+    Yol: komşuya göre şerit / yaya geçidi / T kavşağı ağzında yol ver çizgisi / rögar; yol (ya da otopark) olmayan kenarına kaldırım
+    şeridi + bordür, kavşak köşesinde yuvarlatılmış bordür. Su: taş kenar (rıhtıma bakan kenarda yok). Rıhtım: suya bakan kenarda
+    granit harpuşta. Tarla: alan başına yön ve ekin, kenarda çim payı. Otopark: alan başına park düzeni, bordür. Çit: komşu çite kol.
+    Kademe farkı olan kenara toprak yamaç (çim, patika, tarh, çit, tarla) ya da taş istinat duvarı (SERT_ZEMIN); dış kenara etek.
     C# karşılığı: AtolyeKurucu.ZeminYerlesim (karma dahil AYNI)."""
     n = sh.get("n", 16)
     tohum = sh.get("tohum", 1)
@@ -11345,6 +11910,8 @@ def zemin_yerlesim(sh):
             hz[(h["x"], h["y"])] = (h.get("t") or "cim", max(0, min(2, h.get("k", 0))))
     yerler = []
     r = SAHNE_RENK
+    tarla_alan = zemin_alanlari(hz, "tarla")
+    otopark_alan = zemin_alanlari(hz, "otopark")
 
     def tur(x, y):
         v = hz.get((x, y))
@@ -11354,6 +11921,19 @@ def zemin_yerlesim(sh):
         cx, cy = sahne_merkezi(n, x, y)
         yerler.append((ad, cx, cy, z, don % 4, zs, (0.0, 0.0), r, 1.0, 0.0, "Govde", 0))
 
+    def tam_kavsak(x, y):
+        """Hücre yol ve dört komşusu da yol (kavşak içi)."""
+        return tur(x, y) == "yol" and all(tur(x + dx, y + dy) == "yol" for dx, dy in YON)
+
+    def yolver(x, y, i):
+        """(x, y)'den i yönünde ana yola dik giriliyor ve karşıda yol bitiyor mu (T kavşağı ağzı)?"""
+        dx, dy = YON[i]
+        px, py = YON[(i + 1) % 4]
+        cx, cy, adim = x + dx, y + dy, 0
+        while adim < 4 and tur(cx, cy) == "yol" and tur(cx + px, cy + py) == "yol" and tur(cx - px, cy - py) == "yol":
+            cx, cy, adim = cx + dx, cy + dy, adim + 1
+        return adim > 0 and tur(cx, cy) != "yol"
+
     for (x, y) in sorted(hz):
         t, k = hz[(x, y)]
         z = k * KADEME
@@ -11361,6 +11941,7 @@ def zemin_yerlesim(sh):
         if t == "yol":
             koy("z_yol", x, y, z)
             yol = [v == "yol" for v in kom]
+            bag = [v in YOL_BAGLANTI for v in kom]
             c = sum(yol)
             yatay, dikey = yol[1] and yol[3], yol[0] and yol[2]
             eksen = None                                         # 0: y ekseni boyunca (ön–arka), 1: x ekseni boyunca
@@ -11370,35 +11951,42 @@ def zemin_yerlesim(sh):
                 eksen = 1 if yatay else 0
             if eksen is not None:
                 kavsak = False                                   # yol boyunca komşu hücre kavşak içi mi (iki yönde de süren yol)
+                ver = []                                         # T kavşağı ağzı: yol ver çizgisi bu yönlerde
                 for i in ((1, 3) if eksen == 1 else (0, 2)):
                     if yol[i]:
-                        qx, qy = x + YON[i][0], y + YON[i][1]
-                        q = [tur(qx + dx, qy + dy) == "yol" for dx, dy in YON]
-                        if q[0] and q[2] and q[1] and q[3]:
+                        if tam_kavsak(x + YON[i][0], y + YON[i][1]):
                             kavsak = True
+                        for j in ((0, 2) if eksen == 1 else (1, 3)):   # u359: iki şeritli yolun öbür şeridi kavşağa değiyorsa
+                            if yol[j] and tam_kavsak(x + YON[j][0] + YON[i][0], y + YON[j][1] + YON[i][1]):
+                                kavsak = True                    # zebra yolun bütün enine (T kavşağında karşı şerit de)
+                        if yolver(x, y, i):
+                            ver.append(i)
                 yan0, yan1 = (yol[0], yol[2]) if eksen == 1 else (yol[3], yol[1])
-                if kavsak:
+                if ver:
+                    for i in ver:
+                        koy("z_yolver", x, y, z, i)
+                elif kavsak:
                     koy("z_gecit", x, y, z, eksen)
                 elif not yan0 and not yan1:
                     koy("z_serit", x, y, z, eksen)               # tek şeritli yol: ortada kesikli çizgi
                 elif yan1 and not yan0:
                     koy("z_serit_kenar", x, y, z, 0 if eksen == 1 else 3)   # iki şeritli yol: çizgi iki hücrenin sınırında (bir kez)
-                if not kavsak and karma(x, y, 3, tohum) % 9 == 0:
+                if not kavsak and not ver and karma(x, y, 3, tohum) % 9 == 0:
                     koy("z_rogar", x, y, z, eksen)
             for i in range(4):
-                if not yol[i]:
+                if not bag[i]:
                     koy("z_bordur", x, y, z, i)
             for i in range(4):
                 (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
-                a, b = yol[(i + 3) % 4], yol[i]
+                a, b = bag[(i + 3) % 4], bag[i]
                 if not a and not b:
                     koy("z_bordur_kose", x, y, z, i)
                 elif a and not b:
                     koy("z_bordur_uc", x, y, z, i)
                 elif b and not a:
                     koy("z_bordur_son", x, y, z, (i + 3) % 4)
-                elif tur(x + ax + bx, y + ay + by) != "yol":
-                    koy("z_bordur_kose", x, y, z, i)
+                elif tur(x + ax + bx, y + ay + by) not in YOL_BAGLANTI:
+                    koy("z_bordur_kavis", x, y, z, i)            # kavşak köşesi: yuvarlatılmış bordür
         elif t == "kaldirim":
             koy("z_kaldirim", x, y, z)
         elif t == "meydan":
@@ -11409,12 +11997,49 @@ def zemin_yerlesim(sh):
             koy("z_su", x, y, z, karma(x, y, 7, tohum) % 4)
             su = [v == "su" for v in kom]
             for i in range(4):
-                if not su[i]:
+                if not su[i] and kom[i] != "rihtim":
                     koy("z_su_kenar", x, y, z, i)
             for i in range(4):
                 (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
-                if not (su[(i + 3) % 4] and su[i] and tur(x + ax + bx, y + ay + by) == "su"):
+                cevre = [v for v in (kom[(i + 3) % 4], kom[i], tur(x + ax + bx, y + ay + by)) if v != "su"]
+                if cevre and any(v != "rihtim" for v in cevre):
                     koy("z_su_kose", x, y, z, i)
+        elif t == "rihtim":
+            koy("z_rihtim", x, y, z)
+            for i in range(4):
+                if kom[i] == "su":
+                    h = karma(x, y, 11 + i, tohum) % 6
+                    koy("z_rihtim_baba" if h == 0 else "z_rihtim_halka" if h == 1 else "z_rihtim_kenar", x, y, z, i)
+        elif t == "tarla":
+            ax, ay = tarla_alan[(x, y)][:2]
+            e = karma(ax, ay, 9, tohum) % 2                       # sıra yönü: 0 y boyunca, 1 x boyunca
+            ekin = TARLA_TUR[karma(ax, ay, 10, tohum) % 3]
+            a0, a2 = kom[e] == "tarla", kom[e + 2] == "tarla"
+            if a0 and a2:
+                koy("z_tarla_%s_tam" % ekin, x, y, z, e)
+            elif a0:
+                koy("z_tarla_%s_uc" % ekin, x, y, z, e + 2)
+            elif a2:
+                koy("z_tarla_%s_uc" % ekin, x, y, z, e)
+            else:
+                koy("z_tarla_%s_iki" % ekin, x, y, z, e)
+            for i in range(4):
+                if kom[i] != "tarla":
+                    koy("z_tarla_kenar", x, y, z, i)
+        elif t == "otopark":
+            koy("z_otopark", x, y, z)
+            ax, ay, x0, y0, x1, y1 = otopark_alan[(x, y)]
+            w, h = x1 - x0 + 1, y1 - y0 + 1
+            e = 1 if w > h else 0 if h > w else karma(ax, ay, 12, tohum) % 2   # 1: araç yolu x boyunca
+            if e == 1:
+                s_, r_, don, rol = x - x0, y - y0, 0, {0: "d0", 1: "i", 4: "i", 5: "d1"}
+            else:
+                s_, r_, don, rol = y - y0, x - x0, 1, {0: "d1", 1: "i", 4: "i", 5: "d0"}
+            if r_ % 6 in rol:
+                koy("z_otopark_%s_%d" % (rol[r_ % 6], s_ % 6), x, y, z, don)
+            for i in range(4):
+                if kom[i] is not None and kom[i] not in YOL_BAGLANTI:
+                    koy("z_otopark_bordur", x, y, z, i)
         elif t == "tarh":
             koy("z_tarh_%d" % (karma(x, y, 8, tohum) % 2), x, y, z)
         elif t == "cit":
@@ -11635,6 +12260,23 @@ def sahneler():
                           _sus("cali_1", -19.0, 13.0), _sus("cali_3", 5.5, 13.0),
                           _sus("agac_cinar_3", -9.0, -14.5, 0, 0.9), _sus("agac_cinar_2", -4.5, -19.0, 0, 0.85), _sus("bank", -9.0, -17.4, 180),
                           _sus("cicek_kovalari", 10.4, 2.6), _sus("menu_panosu", -6.5, 2.4)]))
+    # 7) u359 (C2-b) Londra örneği: önde nehir ve granit harpuştalı rıhtım, rıhtım boyunca iki şeritli cadde; ortada T kavşağıyla
+    #    kuzeye giden sokak (ağzında yol ver çizgisi, caddede zebra). Caddeye bakan sıra evler ve köşe dükkânı, sokağın öbür yanında
+    #    küçük meydana bakan pub. Arkada perakende parkı ile benzinlik ortak otoparkın araç yoluna, Sparx Express kendi otoparkına
+    #    bakar; en arkada tarla şeridi. Donatı yok (YENI_SEHIR.md: şimdilik yalnız bina ve zemin).
+    z = _zemin_birlestir(
+        _dikdortgen(0, 15, 0, 1, "su"), _dikdortgen(0, 15, 2, 2, "rihtim"), _dikdortgen(0, 15, 3, 4, "yol"),
+        _dikdortgen(0, 15, 5, 5, "kaldirim"), _dikdortgen(9, 9, 5, 15, "yol"), _dikdortgen(8, 8, 5, 15, "kaldirim"), _dikdortgen(10, 10, 5, 15, "kaldirim"),
+        _dikdortgen(0, 4, 6, 6, "kaldirim"),                                   # sıra evlerin ön alanı
+        _dikdortgen(11, 15, 5, 6, "meydan"),                                   # pubın önündeki küçük meydan
+        _dikdortgen(0, 4, 8, 10, "otopark"), _dikdortgen(5, 8, 10, 10, "otopark"),   # perakende parkı + benzinlik: araç yolu sokağa açılır
+        _dikdortgen(5, 8, 11, 13, "kaldirim"),                                 # benzinlik sahası (beton)
+        _dikdortgen(11, 15, 10, 12, "otopark"), _dikdortgen(10, 10, 12, 12, "otopark"),   # Sparx otoparkı, girişi sokaktan
+        _dikdortgen(0, 4, 14, 15, "tarla"))
+    S.append(dict(ad="londra_ornek", n=16, tohum=17, zemin=z,
+                  binalar=[_b("terrace_houses", 2, 7), _b("corner_shop", 6, 8), _b("old_pub", 13, 8),
+                           _b("retail_park", 2, 12), _b("go_fuel", 6, 13), _b("sparx_express", 13, 14)],
+                  susler=[]))
     return S
 
 
@@ -11712,7 +12354,7 @@ def json_yaz(yol):
     ek_mi = lambda ad: PARCA_BILGI[ad][0] in EK_DOSYA
     parcalar = [_unity_parca(ad, parca_g(ad)) for ad in PARCA if not ek_mi(ad)]
     hafifler = [_unity_parca(ad, hafif_parca(ad)) for ad in PARCA if not ek_mi(ad)]
-    veri = dict(surum=6, uzaklar=[], kisRengi=KIS_RENGI, tarzAd=TARZ_AD, uslupTaban=USLUP_TABAN, usluplar=USLUPLAR, hucre=HUCRE, kat=KAT, izgara=IZGARA, duvarRenk=DUVAR_RENK, catiRenk=CATI_RENK, vurguRenk=VURGU_RENK,
+    veri = dict(surum=6, uzaklar=[], kisRengi=KIS_RENGI, tarzAd=TARZ_AD, uslupTaban=USLUP_TABAN, usluplar=USLUPLAR, hucre=HUCRE, kat=KAT, zeminKat=ZEMIN_KAT, yuksekZeminGrup=YUKSEK_ZEMIN_GRUP, yuksekZeminUslup=YUKSEK_ZEMIN_USLUP, izgara=IZGARA, duvarRenk=DUVAR_RENK, catiRenk=CATI_RENK, vurguRenk=VURGU_RENK,
                 tenteRenk=TENTE_RENK, yaprakRenk=YAPRAK_RENK, icSinir=IC_SINIR_VARSAYILAN, icYedek=IC_YEDEK,
                 kademe=KADEME, etek=ETEK, kaldirimZ=KALDIRIM_Z, zeminTur=[dict(ad=a, etiket=e) for a, e in ZEMIN_TUR], sertZemin=list(SERT_ZEMIN), catiTarz=CATI_TARZ_AD, turler=TURLER, parcalar=parcalar, hafifler=hafifler)
     dosyalar = [(yol, veri)]
@@ -11809,6 +12451,29 @@ def gercekci_hex(ad, hexv):
         return sec("Vurgu")
     if e in ("Cam", "Vitrin"):
         return "#2B3440"
+    # u359: zemin etiketleri (GercekciMalzeme.Renk, u358 C2-a + u359 C2-b; desenler önizlemede yok, yalnız taban renkleri)
+    if e == "Cim":
+        return "#869A5E" if vv > 0.895 else "#7F9459" if vv > 0.85 else "#788D53" if vv > 0.805 else "#71874F"
+    if e == "Asfalt":
+        return "#3C3C3F" if vv > 0.59 else "#333336"
+    if e == "Kaldirim":
+        return "#A6A39C" if vv > 0.875 else "#A09D96"
+    if e == "Meydan":
+        return ("#8C8378", "#837A70", "#958C80", "#7C746A")[k % 4]
+    if e in ("Toprak", "Patika"):
+        return "#B49A76" if vv > 0.81 else "#A38968" if vv > 0.65 else "#6E5644"
+    if e == "Su":
+        return "#4D6B66"
+    if e == "Serit":
+        return "#E2BC3A" if ss > 0.35 and 30 < hd < 70 else "#EEEDE8"
+    if e == "Bordur":
+        return ("#8E8D89", "#979591", "#86857F")[k % 3]
+    if e == "Tarla":
+        return "#9C7350" if vv > 0.59 else "#8E6440" if vv > 0.5 else "#6E4A2E"
+    if e == "Ekin":
+        if hd < 70:
+            return "#E8C766" if vv > 0.895 else "#E2BE52"
+        return "#79AD4A" if vv > 0.65 else "#5E9A3C"
     return hexv
 
 
@@ -11991,7 +12656,8 @@ def sahne_ciz(sh, boy=2200, gece=False, az=30, el=33):
         im = render(g, hx, size=int(boy * 1.25), az=az, el=el, arka=arka, pastel=True, cizgiler=g.cizgiler)
         return _kirp(im, boy, arka)
     g = sahne(sh)
-    im = render(g, HEX, size=int(boy * 1.25), az=az, el=el, arka=ARKA, pastel=True, cizgiler=g.cizgiler)
+    renkler = {ad: gercekci_hex(ad, hx) for ad, hx in HEX.items()} if ONIZLEME_GERCEKCI else HEX     # u359: oyundaki palet
+    im = render(g, renkler, size=int(boy * 1.25), az=az, el=el, arka=ARKA, pastel=True, cizgiler=g.cizgiler)
     return _kirp(im, boy)
 
 

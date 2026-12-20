@@ -20,6 +20,9 @@ namespace KuryeTycoon
         public float x0, y0, x1, y1, px, py, ux, uy, vx, vy;
         public AmgAlan sicak;
         public bool dosya, golge, ana, ikincil, on;
+        /// <summary>u358: ön / arka katmanında görünen, nesneye ait olmayan boyanan parçalar (montun önündeki / arkasındaki kaskın
+        /// kabuğu: &lt;kod&gt;_on_ana, _on_ikincil, _arka_ana, _arka_ikincil); eski dosyada yok (false).</summary>
+        public bool on_ana, on_ikincil, arka_ana, arka_ikincil;
         public string[] varyantlar;
     }
 
@@ -274,6 +277,8 @@ namespace KuryeTycoon
             public VisualElement kok, sicak, hale, cizgi, yedekVurgu, karart, karartYazi, ana, iki, resimKap;
             public AmoSet arka, nesne, on;
             public VisualElement golge;
+            /// <summary>u358: ön / arka katmanının şirket rengi çocukları (kaskın kabuğu): ana ve ikincil.</summary>
+            public readonly List<VisualElement> disAna = new List<VisualElement>(), disIki = new List<VisualElement>();
             public AmoZincir zNesne, zGolge, zYazi;
             public readonly List<AmoZincir> zHayalet = new List<AmoZincir>();
             public readonly List<AmoSet> hayalet = new List<AmoSet>();
@@ -440,6 +445,8 @@ namespace KuryeTycoon
             if (p.katmanli)
             {
                 p.arka = AmoSetKur(p.kok, v, v.kod + "_arka", arkaDoku);
+                // u358: arkada görünen boyanan parçalar (montun arkasında kalan kask kabuğu); ışık varyantlarının üstünde
+                AmoDisBoyaEkle(p, p.arka, v, v.arka_ana, v.arka_ikincil, "_arka");
                 // vurgu (klasik): nesnenin arkasında yumuşak sıcak hale (renkleri soldurmaz: nesne önünde)
                 if (!amoToon)
                 {
@@ -485,6 +492,7 @@ namespace KuryeTycoon
                 {
                     var od = AmoDoku(v.kod + "_on");
                     if (od != null) p.on = AmoSetKur(p.kok, v, v.kod + "_on", od);
+                    if (p.on != null) AmoDisBoyaEkle(p, p.on, v, v.on_ana, v.on_ikincil, "_on");   // u358: öndeki kaskın kabuğu
                 }
                 if (v.kod == "tabela")   // dil:yok
                 {
@@ -510,6 +518,18 @@ namespace KuryeTycoon
             var pp = p;
             p.sicak = AmoSicakKur(v.kod, v.sicak.x0, v.sicak.y0, v.sicak.x1, v.sicak.y1, u => AmoUstte(pp, u), (x, y) => AmoTikla(pp, x, y));
             return p;
+        }
+
+        /// <summary>
+        /// u358: ön / arka katmanının (s) içine, nesneye ait olmayan boyanan parçaların katmanları (&lt;kod&gt;&lt;ek&gt;_ana / _ikincil;
+        /// askıdaki kaskın kabuğu artık şirket ana renginde). Setin sonunda: ışık varyantlarının üstünde (renkleri AmgTonla ile
+        /// varyantın tonunu alır, AmoParcaYaz).
+        /// </summary>
+        static void AmoDisBoyaEkle(AmoParca p, AmoSet s, AmoNesneVeri v, bool ana, bool iki, string ek)
+        {
+            if (s == null) return;
+            if (ana) { var e = AmoKatmanEl(s.kap, v, AmoDoku(v.kod + ek + "_ana")); if (e != null) p.disAna.Add(e); }
+            if (iki) { var e = AmoKatmanEl(s.kap, v, AmoDoku(v.kod + ek + "_ikincil")); if (e != null) p.disIki.Add(e); }
         }
 
         static VisualElement AmoKatmanEl(VisualElement ust, AmoNesneVeri v, Texture2D d)
@@ -550,6 +570,12 @@ namespace KuryeTycoon
             {
                 foreach (var k in amgYazilar) if (k != null && k.a != null && k.a.kod != null && k.a.kod.StartsWith("mont")) Tasi(k.dis, yaziKabi);   // dil:yok
                 foreach (var k in amgAltYazilar) if (k != null) Tasi(k.dis, yaziKabi);
+                // u358: kaskın yanındaki ad kımıldamaz ama montun "on" katmanında (kask) kalmamalı: klasikte montun kabının hemen
+                // üstüne (toon'da filtresiz yazı kabında, zaten en üstte)
+                foreach (var k in amgYazilar)
+                    if (k != null && AmgKaskMi(k.a) && k.dis.parent == amgTuval && p.kok.parent == amgTuval
+                        && amgTuval.IndexOf(k.dis) < amgTuval.IndexOf(p.kok))
+                        k.dis.PlaceInFront(p.kok);
             }
             else if (p.kod == "canta")   // dil:yok
             {
@@ -967,6 +993,8 @@ namespace KuryeTycoon
             Color ana = amgBoyandi ? amgSonAna : AmgVarsayilanAna, iki = amgBoyandi ? amgSonIkinci : AmgVarsayilanIkinci;
             if (p.ana != null) p.ana.style.unityBackgroundImageTintColor = AmgTonla(KsTon(ana), amgKatTon);
             if (p.iki != null) p.iki.style.unityBackgroundImageTintColor = AmgTonla(KsTon(iki), amgKatTon);
+            foreach (var e in p.disAna) e.style.unityBackgroundImageTintColor = AmgTonla(KsTon(ana), amgKatTon);   // u358: kask kabuğu
+            foreach (var e in p.disIki) e.style.unityBackgroundImageTintColor = AmgTonla(KsTon(iki), amgKatTon);
             // dönüş (gölge biraz gecikir)
             AmoZincirYaz(p.zNesne, p, p.aci);
             AmoZincirYaz(p.zYazi, p, p.aci);

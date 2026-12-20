@@ -13,6 +13,9 @@
 //  • Rüzgârda salınım AnimeToon ile aynı (_Salinim; ağaçlarda 1). Gölge, derinlik ve normal geçişleri de aynı kaymayı yapar.
 //  • Ağaç taçları: modeldeki özel normaller (taç merkezinden dışarı) aynen kullanılır; taç tek hacim gibi ışık alır.
 // Unity'de derlenmeden yazıldı (u326): ilk açılışta Console'a bakılmalı.
+//  • u358 (C2-a, zemin): _Doseme (kaldırım plağı, küp taş, büyük plak), _Agrega (asfalt tanesi), _Su (toon su), _DesenGoreli ve
+//    _OrguGoreli (tonlar tabanın çarpanı: birleşik "_Kose_" malzemede taban köşe renginden), _DesenNesne (desen nesne metresinde).
+//    Hepsi 0 iken eski davranış. Unity'de derlenmeden yazıldı.
 Shader "KuryeTycoon/GarajToon"
 {
     Properties
@@ -48,6 +51,8 @@ Shader "KuryeTycoon/GarajToon"
         _BenekRenk("Benek rengi", Color) = (0.5, 0.45, 0.4, 1)
         _BenekOlcek("Benek ölçeği (1/m)", Float) = 8
         _BenekEsik("Benek eşiği", Range(0, 1)) = 0.7
+        _DesenGoreli("Desen tonları tabana göre çarpan (0 mutlak renk, 1 çarpan)", Float) = 0
+        _DesenNesne("Desen nesne uzayında (0 dünya, 1 nesne metresi)", Float) = 0
 
         [Header(Orgu tugla arduvaz tas)]
         _Orgu("Örgü (0 yok, 1 tuğla, 2 arduvaz / kiremit sırası, 3 taş blok)", Float) = 0
@@ -55,6 +60,22 @@ Shader "KuryeTycoon/GarajToon"
         _OrguHarc("Harç / derz rengi", Color) = (0.85, 0.81, 0.75, 1)
         _OrguRenk2("İkinci tuğla / taş tonu", Color) = (1, 1, 1, 1)
         _OrguOlcek("Mesh biriminin metresi", Float) = 1
+        _OrguGoreli("Harç ve ikinci ton tabana göre çarpan (0 mutlak, 1 çarpan)", Float) = 0
+
+        [Header(Zemin doseme asfalt su u358)]
+        _Doseme("Döşeme yatay yüzde (0 yok, 1 kare plak, 2 küp taş, 3 büyük taş plak)", Float) = 0
+        _DosemeBoyut("Döşeme birimi (m: en, boy, derz, w ton çeşitliliği)", Vector) = (0.7, 0.7, 0.012, 0.06)
+        _DosemeDerz("Derz koyuluğu (taban × bu)", Range(0, 1)) = 0.55
+        _Agrega("Asfalt agregası", Range(0, 1)) = 0
+        _AgregaRenk("Agrega açık tane rengi", Color) = (0.42, 0.41, 0.40, 1)
+        _AgregaOlcek("Agrega ölçeği (1/m)", Float) = 30
+        _Su("Su (0 yok, 1 toon su)", Float) = 0
+        _SuAcik("Su açık bant", Color) = (0.37, 0.50, 0.47, 1)
+        _SuKoyu("Su koyu bant", Color) = (0.25, 0.35, 0.34, 1)
+        _SuParilti("Su parıltısı", Color) = (0.73, 0.80, 0.77, 1)
+        _SuOlcek("Dalga ölçeği (1/m)", Float) = 0.8
+        _SuHiz("Akış hızı (m/sn)", Float) = 0.25
+        _SuYon("Akış yönü (nesne x, z)", Vector) = (1, 0.35, 0, 0)
 
         [Header(Pastel uyumu Atolye binalari)]
         [Toggle] _KoseRenk("Renk köşede (sRGB)", Float) = 0
@@ -106,6 +127,18 @@ Shader "KuryeTycoon/GarajToon"
         float4 _OrguBoyut;
         half4 _OrguHarc, _OrguRenk2;
         float _OrguOlcek;
+        half _OrguGoreli;
+        half _DesenGoreli, _DesenNesne;
+        half _Doseme;
+        float4 _DosemeBoyut;
+        half _DosemeDerz;
+        half _Agrega;
+        half4 _AgregaRenk;
+        float _AgregaOlcek;
+        half _Su;
+        half4 _SuAcik, _SuKoyu, _SuParilti;
+        float _SuOlcek, _SuHiz;
+        float4 _SuYon;
         half4 _KarRenk;
         half _Smoothness;
         half _Metallic;
@@ -168,17 +201,22 @@ Shader "KuryeTycoon/GarajToon"
     }
 
     // Yapısal desen: _dg_desen ile aynı kurgu (A/B geniş leke, C ikinci leke, benek)
+    // u358: _DesenGoreli = 1 ise B, C ve benek rengi tabanın çarpanıdır (birleşik "_Kose_" malzemede taban köşe renginden gelir:
+    // her yüzey kendi tonunda lekelenir). pw: dünya ya da nesne metresi (frag seçer, _DesenNesne).
     half3 GT_Desen(half3 a, float3 pw)
     {
         if (_Desen < 0.001) return a;
+        half3 dB = _DesenGoreli > 0.5h ? a * _DesenB.rgb : _DesenB.rgb;
+        half3 dC = _DesenGoreli > 0.5h ? a * _DesenC.rgb : _DesenC.rgb;
+        half3 dK = _DesenGoreli > 0.5h ? a * _BenekRenk.rgb : _BenekRenk.rgb;
         float g1 = GT_Fbm(pw * _DesenOlcek);
-        half3 r = lerp(a, _DesenB.rgb, smoothstep(_DesenEsik - _DesenKes, _DesenEsik + _DesenKes, g1));
+        half3 r = lerp(a, dB, smoothstep(_DesenEsik - _DesenKes, _DesenEsik + _DesenKes, g1));
         float g2 = GT_Fbm(pw * _DesenOlcek * 2.7 + 31.7);
-        r = lerp(r, _DesenC.rgb, smoothstep(0.60, 0.62, g2));
+        r = lerp(r, dC, smoothstep(0.60, 0.62, g2));
         if (_Benek > 0.001)
         {
             float g3 = GT_Gurultu(pw * _BenekOlcek + 5.1);
-            r = lerp(r, _BenekRenk.rgb, smoothstep(_BenekEsik, _BenekEsik + 0.02, g3) * _Benek);
+            r = lerp(r, dK, smoothstep(_BenekEsik, _BenekEsik + 0.02, g3) * _Benek);
         }
         return lerp(a, r, _Desen);
     }
@@ -213,16 +251,96 @@ Shader "KuryeTycoon/GarajToon"
         float uu = u / b.x + (fmod(abs(sira), 2.0) > 0.5 ? 0.5 : 0.0);
         float2 h = float2(frac(uu), frac(v / b.y));
         float tas = floor(uu);
-        half3 tasRenk = lerp(a, _OrguRenk2.rgb, step(0.55, GT_Karma2(float2(tas, sira))) * 0.85);
+        // u358: _OrguGoreli = 1 ise harç ve ikinci ton tabanın çarpanı (birleşik malzemede taban köşe rengi: granit bordür koyu kalır)
+        half3 oR2 = _OrguGoreli > 0.5h ? a * _OrguRenk2.rgb : _OrguRenk2.rgb;
+        half3 oH = _OrguGoreli > 0.5h ? a * _OrguHarc.rgb : _OrguHarc.rgb;
+        half3 tasRenk = lerp(a, oR2, step(0.55, GT_Karma2(float2(tas, sira))) * 0.85);
         float harcK = _Orgu > 2.5 ? 0.035 : (_Orgu > 1.5 ? 0.06 : 0.09);   // derz payı (birimin oranı)
         float harc = max(step(1.0 - harcK * b.y / b.x * 2.2, h.x), step(1.0 - harcK * 1.6, h.y));
-        half3 r = lerp(tasRenk, _OrguHarc.rgb, harc);
+        half3 r = lerp(tasRenk, oH, harc);
         if (_Orgu > 1.5 && _Orgu < 2.5) r = lerp(r, r * 0.72h, step(h.y, 0.12));   // arduvaz alt kenar gölgesi
         // ekranda birim boyu (piksel): küçükse ortalama renge sön
         float pik = b.y / max(fwidth(v), 1e-5);
         half orta = 1.0h - saturate((pik - 2.5) / 3.0);
-        half3 ort = lerp(lerp(a, _OrguRenk2.rgb, 0.45h), _OrguHarc.rgb, harcK * 2.0h);
+        half3 ort = lerp(lerp(a, oR2, 0.45h), oH, harcK * 2.0h);
         return lerp(r, ort, orta);
+    }
+
+    // ---- u358 (C2-a) zemin: döşeme, asfalt agregası, toon su. Hepsi nesne uzayı metre (pm = konum × _OrguOlcek), yatay düzlem
+    // nesnenin x-z'si (yukarı +Y; GT_Orgu ile aynı). Özellik 0 iken hiçbir şey yapmaz. Yönlü erken dönüşler yalnız malzeme
+    // sabitine bağlı (tek biçimli); yüze bağlı seçim çarpanla yapılır (fwidth dallanmada kalmasın).
+
+    // Döşeme (yalnız yukarı bakan yüz): 1 kare plak (Londra kaldırımı: sıra kaymasız beton plak), 2 küp taş (küçük dikdörtgen,
+    // yarım kaydırmalı sıralar, ara sıra koyu taş), 3 büyük taş plak (her sıra rastgele kaymalı). Derz ekranda ~1 piksel
+    // kenarlı; derz 1 pikselden incelince payı kadar ortalamaya, birim birkaç piksele inince ortalama renge söner.
+    half3 GT_Doseme(half3 a, float3 pm, float3 no)
+    {
+        if (_Doseme < 0.5) return a;
+        float2 p = pm.xz;
+        float2 fw = max(fwidth(p), 1e-5);
+        float mpp = max(fw.x, fw.y);                                       // pikselin metresi
+        float2 b = max(_DosemeBoyut.xy, 0.02);
+        float dz = clamp(_DosemeBoyut.z, 0.001, min(b.x, b.y) * 0.4) * 0.5; // derzin yarısı (m)
+        float sira = floor(p.y / b.y);
+        float kay = 0.0;
+        if (_Doseme > 2.5) kay = GT_Karma2(float2(sira, 17.3));
+        else if (_Doseme > 1.5) kay = fmod(abs(sira), 2.0) > 0.5 ? 0.5 : 0.0;
+        float uu = p.x / b.x + kay;
+        float birim = floor(uu);
+        float2 f = float2(frac(uu), frac(p.y / b.y));
+        float2 kenar = min(f, 1.0 - f) * b;                                // en yakın derze uzaklık (m)
+        float2 d2 = saturate((dz - kenar) / fw + 0.5);
+        float derz = max(d2.x, d2.y);
+        float pay = saturate(1.0 - (1.0 - 2.0 * dz / b.x) * (1.0 - 2.0 * dz / b.y));   // derzin alan payı
+        derz = lerp(pay, derz, saturate(2.0 * dz / mpp - 0.5));
+        // birimin tonu: hafif açık / koyu (karma); küp taşta ara sıra belirgin koyu taş
+        float hk = GT_Karma2(float2(birim, sira) + _Doseme * 7.31);
+        half ton = (half)(1.0 + (hk - 0.5) * 2.0 * _DosemeBoyut.w);
+        if (_Doseme > 1.5 && _Doseme < 2.5) ton *= GT_Karma2(float2(sira, birim) + 3.7) > 0.86 ? 0.84h : 1.0h;
+        half3 r = lerp(a * ton, a * _DosemeDerz, (half)derz);
+        half orta = 1.0h - (half)saturate((min(b.x, b.y) / mpp - 2.5) / 3.0);
+        half3 ort = a * lerp(1.0h, _DosemeDerz, (half)pay);
+        r = lerp(r, ort, orta);
+        half ust = (half)step(0.7, normalize(no).y);
+        return lerp(a, r, ust);
+    }
+
+    // Asfalt agregası: ince açık taneler + biraz koyu tane (menü asfaltı: ince ölçekte parlak agrega). Tane birkaç pikselden
+    // küçülünce ortalama tona söner (titreşmez).
+    half3 GT_Agrega(half3 a, float3 pm)
+    {
+        if (_Agrega < 0.001) return a;
+        float olc = max(_AgregaOlcek, 1e-3);
+        float3 q = pm * olc;
+        float mpp = max(length(fwidth(pm)), 1e-5);
+        float pik = 1.0 / (olc * mpp);                                     // tanenin piksel boyu
+        half acik = (half)step(0.72, GT_Gurultu(q + 3.7));
+        half koyu = (half)step(0.74, GT_Gurultu(q * 1.7 + 11.3));
+        half3 r = lerp(a, _AgregaRenk.rgb, acik * _Agrega);
+        r = lerp(r, a * 0.72h, koyu * _Agrega * 0.7h);
+        half3 ort = lerp(lerp(a, _AgregaRenk.rgb, 0.05h * _Agrega), a * 0.72h, 0.04h * _Agrega);
+        return lerp(ort, r, (half)saturate((pik - 1.5) / 2.5));
+    }
+
+    // Toon su: akış boyunca uzun, enine dar dalga bantları (keskin sınırlı üç ton: taban, _SuAcik, _SuKoyu), akışla kayan seyrek
+    // ince parıltılar (_SuParilti). Saydamlık yok. Uzakta bantlar ortalamaya, parıltılar sıfıra söner.
+    half3 GT_Su(half3 a, float3 pm)
+    {
+        if (_Su < 0.5) return a;
+        float2 d = normalize(_SuYon.xy + float2(1e-4, 0.0));
+        float olc = max(_SuOlcek, 1e-3);
+        float2 q = float2(dot(pm.xz, d), dot(pm.xz, float2(-d.y, d.x))) * olc;
+        float t = _Time.y * _SuHiz * olc;
+        float mpp = max(length(fwidth(pm.xz)) * olc, 1e-5);               // pikselin dalga birimi
+        float k = clamp(mpp * 1.5, 0.006, 0.05);
+        float g = GT_Fbm(float3(q.x * 0.45 - t, q.y * 2.2, t * 0.12));
+        half3 r = lerp(a, _SuAcik.rgb, (half)smoothstep(0.58 - k, 0.58 + k, g));
+        r = lerp(r, _SuKoyu.rgb, (half)(1.0 - smoothstep(0.40 - k, 0.40 + k, g)));
+        half3 ort = a * 0.6h + _SuAcik.rgb * 0.2h + _SuKoyu.rgb * 0.2h;
+        r = lerp(ort, r, (half)saturate((1.0 / (2.2 * mpp) - 3.0) / 3.0));
+        float gp = GT_Gurultu(float3(q.x * 1.3 - t * 1.6, q.y * 7.0, t * 0.6));
+        half par = (half)(step(0.80, gp) * saturate((1.0 / (7.0 * mpp) - 1.0) / 2.0));
+        return lerp(r, _SuParilti.rgb, par);
     }
     ENDHLSL
 
@@ -321,7 +439,11 @@ Shader "KuryeTycoon/GarajToon"
                     a = lerp(a, kg.xxx, 0.5h) * 0.84h;
                 }
                 a = lerp(a, _KarRenk.rgb, _KarKarisim);
-                a = GT_Desen(a, i.positionWS);
+                float3 pm = i.positionOS * _OrguOlcek;                    // u358: nesne uzayı metre (zemin desenleri)
+                a = GT_Desen(a, _DesenNesne > 0.5h ? pm : i.positionWS);
+                a = GT_Agrega(a, pm);
+                a = GT_Doseme(a, pm, i.normalOS);
+                a = GT_Su(a, pm);
                 a = GT_Orgu(a, i.positionOS, i.normalOS);
 
                 // doygunluk (toon_doygunluk)

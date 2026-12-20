@@ -113,3 +113,70 @@ karşılar. Böylece siparişler, kuryeler, ekonomi ve arayüz ilk günden çal�
 - Kır ve kıyı: `KirOrman`, `KirMevsim`, `SuKiyisi`, `NehirHayati`.
 - Varlıklar: `Resources/Sehir`, `Resources/SehirPaketi`, kullanılmayan `AnimeToon` malzemeleri.
 Kesin liste A7'de derleme ve referans taramasıyla çıkarılır; hâlâ kullanılan bir şey silinmez.
+
+## C2-a zemin malzemeleri (u358)
+Amaç: Sahne Atölyesi zemini (sonra yeni şehir) menü sahneleri gibi garaj toon görünümünde; yol ve kaldırım Londra gibi.
+Unity'de derlenmeden yazıldı.
+
+**GarajToon yeni özellikleri** (hepsi 0 iken eski davranış; döşeme, agrega ve su nesne uzayı metresinde: konum × `_OrguOlcek`,
+yatay düzlem nesnenin x-z'si):
+| Özellik | Anlamı |
+|---|---|
+| `_Doseme` | Yukarı bakan yüzde döşeme: 1 kare plak (sıra kaymasız), 2 küp taş (yarım kaydırmalı, ara sıra koyu taş), 3 büyük taş plak (sıralar rastgele kaymalı) |
+| `_DosemeBoyut` | x en, y boy, z derz genişliği (m), w birim başına ton çeşitliliği |
+| `_DosemeDerz` | derz rengi = taban × bu |
+| `_Agrega`, `_AgregaRenk`, `_AgregaOlcek` | asfaltta ince açık taneler (+ biraz koyu tane); 1/m ölçek |
+| `_Su`, `_SuAcik`, `_SuKoyu`, `_SuParilti`, `_SuOlcek`, `_SuHiz`, `_SuYon` | toon su: akışla kayan keskin sınırlı üç ton bant + seyrek ince parıltı; saydamlık yok |
+| `_DesenGoreli` | 1: `_DesenB`, `_DesenC`, `_BenekRenk` tabanın çarpanı (birleşik `_Kose_` malzemede her yüzey kendi tonunda lekelenir) |
+| `_DesenNesne` | 1: yapısal desen dünya yerine nesne metresinde |
+| `_OrguGoreli` | 1: `_OrguHarc`, `_OrguRenk2` tabanın çarpanı (birleşik malzemede taşlar beyaza çekilmez) |
+Birim ya da derz ekranda birkaç pikselden küçülünce desenler ortalama tona söner (`_Orgu` gibi): uzakta titreşme yok.
+
+**Etiket → malzeme** (GercekciMalzeme.Renk + ZeminAyarla; desenler göreli, nesne metresinde):
+| Etiket | Renk | Desen |
+|---|---|---|
+| Cim | menü çayırı #7F9459 (açık #869A5E, koyu #788D53, #71874F; ham tonların sırası korunur) | leke 0.09/m (#8A9C62, #71874F), benek 1.6/m #9AA86E |
+| Toprak, Patika | menü patikası #B49A76 / #A38968; tarh toprağı #6E5644 | leke 0.5/m (#A38968, #C2A984), çakıl beneği 9/m #857260 |
+| Asfalt | koyu gri #3C3C3F, yama #333336 | hafif iki ton (0.15/m) + agrega #6C6A67, 30/m |
+| Kaldirim | gri beton #A6A39C / #A09D96 | `_Doseme` 1: 0.7 × 0.7 m plak, 12 mm derz (taban × 0.55) |
+| Meydan | gri-kahve küp taş (#8C8378, #837A70, #958C80, #7C746A) | `_Doseme` 2: 18 × 10 cm, 14 mm derz |
+| Su | donuk yeşil-mavi #4D6B66 | `_Su` 1: #5E7F78 / #3F5A56 bant, #B9CCC4 parıltı |
+| Serit (yeni) | beyaz #EEEDE8; sarı tonlu ise #E2BC3A | — |
+| Bordur (yeni) | granit #8E8D89 / #979591 / #86857F | `_Orgu` 3 (0.9 m blok, göreli derz) |
+| Cicek | menü çiçekleri (#D25A6E, #EBC844, #F2EEE4, #A985C4) | — |
+| Tas | Portland (değişmedi) | `_Orgu` 3, artık göreli harç (tek renkli malzemede aynı sonuç) |
+| Iz | ham renk (çift sarı çizgi sarı kalır) | — |
+
+**Bekleyen (başka dosyalar):**
+- Yol çizgileri bugün `Pastel_Silme_fbf7ee` (bina silmesiyle aynı ad): ayırt edilemiyor, Portland rengine dönüyor.
+  `pastel_parcalar.py`'de zemin çizgileri (`z_serit`, `z_serit_kenar`, iki `z_gecit`) `SILME` yerine `PM("Serit", "#fbf7ee")` olmalı.
+  Bordür taşı (`_kaldirim_seridi` ve `z_bordur_kose`'deki `TAS3`) `PM("Bordur", "#9a9894")` olmalı.
+- `AtolyeKurucu.BirlesikAd`: zemin etiketleri kanonik gruba (Duz, Tas) karışıyor. `GercekciMalzeme.KendiGrubu(et)` ise
+  `"Pastel_" + et + "_Kose_ffffff"` dönmeli. Ardından `AtolyeOnbellek.UreticiSurum` bir artmalı.
+
+## C2-b zemin türleri ve Londra yol kuralları (u359)
+Amaç: Sahne Atölyesi'nde bir Londra kasabası kurulabilsin (görünüm menü sahnelerinin toon dili; yol ve kaldırım İngiltere kuralıyla).
+Eski şehrin plan ve dengesi değişmedi (C4'e kaldı). Unity'de derlenmeden yazıldı. Kurallar `pastel_parcalar.py: zemin_yerlesim` =
+`AtolyeKurucu.ZeminYerlesim` (alanlar: `zemin_alanlari` = `ZeminAlanlari`).
+
+**Yeni zemin türleri** (ZEMIN_TUR sonuna eklendi, fırça sırası eski türlerde aynı; `otopark`, `rihtim` sert zemin: kademede istinat):
+| Tür | Parçalar | Kural |
+|---|---|---|
+| `tarla` | `z_tarla_<surum / bugday / yesil>_<tam / uc / iki>`, `z_tarla_kenar` | Bağlı alan başına (alanın ilk hücresi) Karma ile sıra yönü (9) ve ekin (10): sürülmüş toprak sırtları, 0,55 m buğday sıraları, yeşil ekin öbekleri; 0,6 m sıra adımı, hücre sınırında iz yolu. Sıranın bittiği uçta 0,4 m baş (`uc` / `iki`), tarla olmayan her kenarda 0,25 m çim payı |
+| `otopark` | `z_otopark`, `z_otopark_<d0 / i / d1>_<0…5>`, `z_otopark_bordur` | Alan başına: araç yolu sınır kutusunun uzun kenarı boyunca (eşitse Karma 12). Dik yönde 6 hücrelik modül: dış park (2 m çizgi + arka çizgi), iç park, 2 hücre araç yolu, iç, dış; park yeri 2,4 × 4,8 m, araç yoluna bakar. Çizgiler alan boyunca 2,4 m arayla (hücre başına 6 evre). Yol ve otopark dışındaki komşuya granit bordür. Yol hücresi otoparka bakan kenarına kaldırım koymaz (giriş), köşede yuvarlatılmış bordür. En iyi derinlik 6 ya da 3 hücre (park, park, araç yolu) |
+| `rihtim` | `z_rihtim`, `z_rihtim_kenar / _baba / _halka` | Döşeli gezinti yolu (Kaldirim plağı); suya bakan kenarda granit harpuşta (suya 6 cm taşar) ve granit rıhtım duvarı, Karma (11 + yön) % 6: 0 bağlama babası, 1 duvarda bağlama halkası. Su hücresi rıhtıma bakan kenara taş kenar koymaz; köşe babası çevresi yalnız rıhtım olan köşede yok |
+
+**Yol (Londra):** zebra 0,35 m beyaz şerit / 0,35 m koyu asfalt, hücreye tam oturur; iki şeritli yolda öbür şerit kavşağa değiyorsa
+zebra yolun bütün eninde (T kavşağında karşı şerit de). T kavşağının ağzında, tali yolda çift kesikli beyaz "yol ver" çizgisi (`z_yolver`;
+o hücrede zebra, orta çizgi ve rögar yok). Kavşak köşesinde (iki kenar yol, köşegen yol değil) yuvarlatılmış bordür (`z_bordur_kavis`,
+0,6 m çeyrek daire; daha büyük yarıçap komşu kaldırım şeritlerini değiştirmeyi gerektirir). Çift sarı çizgi yalnız bordür boyunca
+(değişmedi). Belisha feneri ve zikzak çizgi donatı / sonraki tur.
+**Kaldırım:** `z_kaldirim` ve `_kaldirim_seridi` düz üst, tek ton: Londra plağı ve derzi malzemeden (`Kaldirim` → `_Doseme 1`,
+0,7 m). Eski dama karolar kalktı (derzler ikileniyordu).
+**Malzeme:** `Tarla` (#8E6440 toprak, #6E4A2E karık, #9C7350 sırt; leke 0,5/m + kesek beneği 7/m), `Ekin` (buğday #E2BE52 / başak
+#E8C766, yeşil ekin #5E9A3C / #79AD4A; hafif leke 0,35/m) GercekciMalzeme.Renk / ZeminAyarla / KendiGrubu; Python önizlemesi
+`gercekci_hex` artık zemin etiketlerini de çeviriyor, `sahne_ciz` oyundaki paletle çiziyor.
+**Örnek sahne:** `sahne_londra_ornek.json` (16 × 16): nehir + rıhtım, iki şeritli cadde, T kavşağı (yol ver, zebra), sıra evler, köşe
+dükkânı, meydana bakan pub, perakende parkı ve benzinlik ortak otoparkın araç yoluna, Sparx Express kendi otoparkına bakar, tarla şeridi.
+Eski örnek sahnelerde zemin kuralı değişikliği: T kavşaklarında yol ver çizgisi, zebra iki şeritte, yuvarlatılmış kavşak köşesi
+(`nehir_kenari`).

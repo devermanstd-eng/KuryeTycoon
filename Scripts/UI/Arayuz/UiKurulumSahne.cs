@@ -322,7 +322,13 @@ namespace KuryeTycoon
                 ksArmalar.Add(k);
             }
             if (ksToon) kok.schedule.Execute(() => KsKagitKur(kok));   // u265: panellere bant ve eğiklik (UiKurulumKagit.cs)
+            keKaskUst = null;
             KeKur();   // etkileşimler: sıcak noktalar, kare yamaları, saat ibreleri, toz (UiKurulumEtkilesim.cs)
+            // u358: kaskın yanındaki ad, montun üstüne çizilen kask katmanının (mont_kask / kask_yama ve boyanan çocukları) hemen
+            // üstünde (klasikte ikisi de tuvalde; yoksa katmanın altında kalırdı). Toon'da yazı zaten filtresiz kapta, en üstte.
+            if (keKaskUst != null && keKaskUst.parent != null)
+                foreach (var k in ksYazilar)
+                    if (k != null && AmgKaskMi(k.a) && k.dis.parent == keKaskUst.parent) k.dis.PlaceInFront(keKaskUst);
 
             // Sol: geri, "Nasıl oynanır?", yükleme hatası, tecrübe kutusu (varsa)
             var sol = U.Gecirgen(kok, "ks-sol");
@@ -486,6 +492,13 @@ namespace KuryeTycoon
             k.ic = U.Gecirgen(k.orta, onek + "-ic");
             k.yazi = U.Kalin(k.ic, "", onek + "-metin");
             k.yazi.style.whiteSpace = WhiteSpace.NoWrap;   // ".yazi" (Kurye.uss) satır kırar; baskı tek satır
+            // u358: kaskın yanındaki ad referans fotoğraftaki logo gibi eğik (el yazısı havası; toon'da el yazısı yazı tipiyle);
+            // kask katmanının üstüne taşındığı için tıklamayı tutmaz (montun sıcak noktası altında kalabilir)
+            if (AmgKaskMi(a))
+            {
+                k.yazi.style.unityFontStyleAndWeight = FontStyle.BoldAndItalic;
+                k.yazi.pickingMode = PickingMode.Ignore;
+            }
             k.dis.style.display = DisplayStyle.None;      // yeri belli olana kadar
             return k;
         }

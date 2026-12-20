@@ -64,6 +64,8 @@ namespace KuryeTycoon
             public string icKasa, icArka, zemin;
             public string[] ic;
             public int calisan, kepenk;      // kepenk = 1: dükkân (kepenk, sipariş poşeti, kurye)
+            public string[] camYazi;         // u358 (E2): camda yaldız yazı sözcükleri (kapı dışındaki vitrin hücrelerinde sırayla)
+            public int bantKat;              // u358 (D6): tabela bandının katı (perakende kutusu: 1)
         }
         [Serializable] public class ZeminTurVeri { public string ad, etiket; }
         /// <summary>
@@ -87,6 +89,9 @@ namespace KuryeTycoon
             public int uslupTaban = 5;       // bu tarz ve üstü: usluplar[tarz − uslupTaban]
             public UslupVeri[] usluplar;
             public float hucre = 2.8f, kat = 3f;
+            // u358 (C1a): yüksek zemin kat (pastel_parcalar.py: ZEMIN_KAT, YUKSEK_ZEMIN_GRUP, YUKSEK_ZEMIN_USLUP; ZeminBoyu)
+            public float zeminKat = 3.6f;
+            public string[] yuksekZeminGrup, yuksekZeminUslup;
             public int izgara = 5;
             public int icSinir = 6;          // bir iç mekânda aynı mobilyadan en fazla kaç tane (parçada sinir yazmıyorsa)
             public string[] icYedek;         // türün listesi tükenince kullanılan dolgu mobilyaları
@@ -313,6 +318,29 @@ namespace KuryeTycoon
         /// <summary>İçi olan, kapı alabilen gövde tarzı mı (kaide ve merdiven değil). pastel_parcalar.py: govdeli.</summary>
         static bool Govdeli(int tarz) => tarz == Apartman || tarz == Fachwerk || tarz == Tas || Uslup(tarz) != null;
 
+        /// <summary>
+        /// u358 (C1a): tasarımın zemin kat yüksekliği (pastel_parcalar.py: zemin_boyu ile AYNI). Zeminde en az iki gövdeli hücre varsa
+        /// ve tür yüksek zeminli gruptansa (dükkân, market, simge, kamu) ya da zemindeki bir blok Georgian / Victorian / Londra
+        /// üslubundaysa kütüphanenin zeminKat'ı (3,6 m), değilse kat (3 m). Bloklar TurMimarisi uygulanmış.
+        /// </summary>
+        static float ZeminBoyu(TurVeri T, IEnumerable<BinaTasarimi.Blok> bloklar)
+        {
+            var kt = Kut;
+            float kat = KatBoyu, zk = kt != null && kt.zeminKat > 0f ? kt.zeminKat : 3.6f;
+            int n = 0;
+            bool uslupVar = false;
+            foreach (var b in bloklar)
+            {
+                if (b.k != 0 || !Govdeli(b.tarz)) continue;
+                n++;
+                var U = Uslup(b.tarz);
+                if (U != null && kt != null && kt.yuksekZeminUslup != null && Array.IndexOf(kt.yuksekZeminUslup, U.ad) >= 0) uslupVar = true;
+            }
+            if (n < 2) return kat;
+            if (kt != null && kt.yuksekZeminGrup != null && T != null && Array.IndexOf(kt.yuksekZeminGrup, T.grup) >= 0) return zk;
+            return uslupVar ? zk : kat;
+        }
+
         /// <summary>Tasarım JSON'undan (pastel_parcalar.py --ornekler ya da atölye penceresi) tasarım nesnesi. Bozuksa null.</summary>
         public static BinaTasarimi TasarimOku(string json)
         {
@@ -381,6 +409,8 @@ namespace KuryeTycoon
             // u101: konut sırasındaki ek kapıların hücreleri ve ana kapının eşik kotu (basamaklı kapılarda > 0; model metresi)
             public List<Vector2Int> ekKapilar = new List<Vector2Int>();
             public float esikZ;
+            // u358 (C1a): binanın zemin kat yüksekliği (model metresi; iç mekân tavanı, kepenk kökü bununla ölçeklenir)
+            public float zeminKat = 3f;
         }
 
         static readonly Vector2Int[] Yon = { new Vector2Int(0, -1), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(-1, 0) };
@@ -492,7 +522,18 @@ namespace KuryeTycoon
             return (sans ? HarfAdimSans : HarfAdimTablo).TryGetValue(char.ToUpperInvariant(ch), out float a) ? a : HarfBosluk;
         }
 
-        static readonly HashSet<string> YuksekKapi = new HashSet<string> { "gt_kapi", "s_kapi" };   // u345: pastel_parcalar.py: YUKSEK_KAPI
+        static readonly HashSet<string> YuksekKapi = new HashSet<string> { "gt_kapi", "s_kapi", "rp_giris" };   // u345: pastel_parcalar.py: YUKSEK_KAPI (u358: perakende cam girişi)
+        // u358 (E2): saçak harfi (pastel_parcalar.py: SACAK_YAZI): kapı parçası → harflerin saçak ön kenarından uzaklığı, saçak üstü kotu, en geniş satır
+        static readonly Dictionary<string, (float oOn, float zUst, float gen)> SacakYazi = new Dictionary<string, (float, float, float)>
+        {
+            { "ck_giris", (1.3f, 2.48f, 2.3f) },
+        };
+        // u358 (E2): camda yaldız yazı (pastel_parcalar.py: CAM_YAZI_YUZ): vitrin parçası → cam dış yüzü (kay y = −A + oCam), yazı ortası z, orta camın u'su, en geniş sözcük
+        static readonly Dictionary<string, (float oCam, float zOrta, float uOrta, float gen)> CamYaziYuz = new Dictionary<string, (float, float, float, float)>
+        {
+            { "vitrin", (0.115f, 1.2f, 1.4f, 0.74f) },
+            { "pub_cephe", (-0.022f, 1.3f, 1.4f, 0.74f) },
+        };
 
         // u354 (D2): bina başına üç tente boyundan biri. pastel_parcalar.py: tente_parca.
         static string TenteParca(int tohum)
@@ -552,7 +593,13 @@ namespace KuryeTycoon
             public string kapiParca;                                      // u101: ana kapı yüzüne konan parça
             public string zorlaGrup;
             public float kat = 3f;
+            public float zemin = 3f, ozk = 1f;                             // u358 (C1a): zemin kat yüksekliği ve zemin kat parçalarının düşey ölçeği
             public List<BinaTasarimi.Sus> susler;                          // u124: tasarımın süsleri + parsel düzeni
+
+            /// <summary>k. katın taban kotu (zemin kat <see cref="zemin"/> boyunda, üstü kat). pastel_parcalar.py: kat_z.</summary>
+            public float KatZ(int k) => k <= 0 ? 0f : zemin + (k - 1) * kat;
+            /// <summary>Zemin katta kok yüksekliğindeki noktanın ölçekli kattaki yeri ile asıl yeri arasındaki fark (ölçeklenmeyen parçalar). pastel_parcalar.py: kaldir.</summary>
+            public float Kaldir(float kok) => kok * (ozk - 1f);
 
             public bool Var(int x, int y, int k) => blok.ContainsKey(new Vector3Int(x, y, k));
             public bool Dolu(int x, int y, int k) => blok.TryGetValue(new Vector3Int(x, y, k), out var b) && b.tarz != Merdiven;
@@ -711,6 +758,9 @@ namespace KuryeTycoon
             var T = TurBul(t);
             var s = new Durum { t = t, T = T, kat = KAT };
             if (t.bloklar != null) foreach (var b in t.bloklar) s.blok[new Vector3Int(b.x, b.y, b.k)] = TurMimarisi(b, T);
+            // u358 (C1a): zemin kat yüksekliği (bina başına) ve zemin kat parçalarının düşey ölçeği
+            s.zemin = ZeminBoyu(T, s.blok.Values);
+            s.ozk = s.zemin / KAT;
             int tohum = t.tohum;
             string metin = (!Bos(t.tabela) ? t.tabela : T.tabela ?? "").ToUpperInvariant();
 
@@ -737,13 +787,14 @@ namespace KuryeTycoon
             {
                 int x = b.x, y = b.y, k = b.k, tarz = b.tarz;
                 var r = s.RenkleriAl(b);
-                float z = k * KAT;
+                float z = s.KatZ(k);
+                float zsK = k == 0 ? s.ozk : 1f;           // u358 (C1a): zemin kat parçaları düşeyde ölçeklenir
                 if (tarz == Merdiven)
                 {
                     int don = 0;
                     for (int i = 0; i < 4; i++)
                         if (s.Dolu(x + Yon[i].x, y + Yon[i].y, k)) { don = (i + 2) % 4; break; }
-                    s.Koy("tas_merdiven", x, y, z, don, r);
+                    s.Koy("tas_merdiven", x, y, z, don, r, zsK);
                     continue;
                 }
                 bool altBos = k > 0 && !s.Dolu(x, y, k - 1);
@@ -752,7 +803,7 @@ namespace KuryeTycoon
                 bool sade = !Bos(T.duvar) && tarz == Apartman;
                 var U = Uslup(tarz);
                 // üst katlar kalkınca kaidenin üstü açık kalmasın
-                if (tarz == Kaide && k == 0 && s.Dolu(x, y, 1)) s.Koy("taban", x, y, KAT, 0, r, 1f, 0f, 0f, 0.97f, "Govde");
+                if (tarz == Kaide && k == 0 && s.Dolu(x, y, 1)) s.Koy("taban", x, y, s.KatZ(1), 0, r, 1f, 0f, 0f, 0.97f, "Govde");
                 for (int i = 0; i < 4; i++)
                 {
                     if (s.Dolu(x + Yon[i].x, y + Yon[i].y, k)) continue;
@@ -786,6 +837,9 @@ namespace KuryeTycoon
                         else if (!s.Dolu(x, y, k + 1)) liste = !Bos(U.tavan) ? U.tavan : U.ust;
                         else liste = U.ust;
                         ad = ekKapi ? U.kapi : Bos(liste) ? U.duz : liste[Sec(h, liste.Length)];
+                        // u357 (D4): yan cephelerde her üç akstan biri üst katlarda sağır (köşe binada iki cephe aynı diziyi tekrarlamaz). pastel_parcalar.py ile aynı.
+                        if (k >= 1 && (i == 1 || i == 3) && h % 3 == 0 && !ekKapi && U.ad != null && !U.ad.StartsWith("modern", StringComparison.Ordinal) && !U.ad.StartsWith("sera", StringComparison.Ordinal))
+                            ad = U.duz;
                     }
                     else if (tarz == Tas) ad = TasUst[Sec(h + (hk % 3 == 0 ? 1u : 0u), TasUst.Length)];
                     else if (tarz == Fachwerk) ad = k == 0 ? (h % 3 != 0 ? "duvar_pencere" : "duvar_duz") : FwUst[Sec(h, FwUst.Length)];
@@ -797,37 +851,37 @@ namespace KuryeTycoon
                     }
                     string cizilen = ad;
                     if (ad == "duvar_duz" && tarz == Apartman && Bos(T.duvar) && !cepheYuzu) cizilen = DuzVaryant(x, y, i, k, tohum);
-                    s.Koy(cizilen, x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
+                    s.Koy(cizilen, x, y, z, i, r, zsK, 0f, 0f, 1f, dg);
                     // u101 (yalnız canlı figürler için bilgi; yerleşimi değiştirmez)
                     if (kapiYuzu) s.kapiParca = cizilen;
                     else if (ekKapi) s.ekKapilar.Add(new Vector2Int(x, y));
                     if (cepheYuzu && tarz != Kaide) s.Koy(T.cephe, x, y, z, i, r);
-                    if (SaksiAlir.Contains(ad) && hk % 5 == 0) s.Koy("cicek_kutusu_p", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
-                    if (onZemin && T.tente != 0 && (kapiYuzu || !Bos(T.on))) s.Koy(TenteParca(tohum), x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
-                    if (T.kepenk != 0 && onZemin && (kapiYuzu || !Bos(T.on))) s.Koy("kepenk", x, y, z, i, r, 1f, 0f, 0f, 1f, "Kepenk");
+                    if (SaksiAlir.Contains(ad) && hk % 5 == 0) s.Koy("cicek_kutusu_p", x, y, z + (k == 0 ? s.Kaldir(0.82f) : 0f), i, r, 1f, 0f, 0f, 1f, dg);
+                    if (onZemin && T.tente != 0 && (kapiYuzu || !Bos(T.on))) s.Koy(TenteParca(tohum), x, y, z + s.Kaldir(2.3f), i, r, 1f, 0f, 0f, 1f, dg);
+                    if (T.kepenk != 0 && onZemin && (kapiYuzu || !Bos(T.on))) s.Koy("kepenk", x, y, z, i, r, zsK, 0f, 0f, 1f, "Kepenk");
                     // Kaide: kapı, dükkân cephesi ve ek kapı yüzlerinde yok (o parçaların kendi eteği var)
                     if (k == 0 && tarz != Kaide && !sade && !kapiYuzu && !(onZemin && !Bos(T.on)) && !ekKapi)
                     {
                         string kd = U != null ? U.kaide : "kaide";
-                        if (!Bos(kd)) s.Koy(kd, x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
+                        if (!Bos(kd)) s.Koy(kd, x, y, z, i, r, zsK, 0f, 0f, 1f, dg);
                     }
                     if (U != null)
                     {
                         string sm = k == 0 ? U.silmeZemin : U.silme;
-                        if (!Bos(sm)) s.Koy(sm, x, y, z + KAT, i, r);
+                        if (!Bos(sm)) s.Koy(sm, x, y, s.KatZ(k + 1), i, r);
                     }
-                    else if (tarz == Apartman && Bos(T.duvar)) s.Koy("silme", x, y, z + KAT, i, r);
+                    else if (tarz == Apartman && Bos(T.duvar)) s.Koy("silme", x, y, s.KatZ(k + 1), i, r);
                     else if (tarz == Fachwerk && k > 0) s.Koy("silme_ahsap", x, y, z, i, r);
                     if (k == 0 && i != 0 && (tarz == Apartman || tarz == Fachwerk) && Bos(T.duvar) && !GercekciMalzeme.Acik)   // u342: yalnız bina
                     {
                         uint a = Karma(x, y, i, tohum + 5) % 14;
                         if (a == 0) s.Koy("fici", x, y, z, i, r, 1f, 0.7f, -A - 0.45f);
                         else if (a == 1) s.Koy("saksi", x, y, z, i, r, 1f, -0.8f, -A - 0.38f);
-                        else if (a == 2 && ad == "duvar_duz") s.Koy("sarmasik", x, y, z, i, r, 1f, 0f, 0f, 1f, dg);
+                        else if (a == 2 && ad == "duvar_duz") s.Koy("sarmasik", x, y, z, i, r, zsK, 0f, 0f, 1f, dg);
                     }
                     if (kapiYuzu && U == null && !GercekciMalzeme.Acik) s.Koy("paspas", x, y, z, i, r, 1f, 0f, -A - 0.75f);
                     if (k == 0 && tarz == Apartman && ad == "zemin_pencere" && Karma(x, y, i, tohum + 9) % 5 == 0)
-                        s.Koy("fener", x, y, z, i, r, 1f, 1.15f, 0f, 1f, dg);
+                        s.Koy("fener", x, y, z + s.Kaldir(2.2f), i, r, 1f, 1.15f, 0f, 1f, dg);
                 }
                 // köşeler
                 for (int i = 0; i < 4; i++)
@@ -844,7 +898,7 @@ namespace KuryeTycoon
                             kose = k == 0 ? U.koseZemin : U.kose;
                             // u343: Londra üsluplarında da yağmur iniş borusu (pastel_parcalar.py ile aynı kural)
                             if ((U.ad == null || !U.ad.StartsWith("modern")) && Karma(x, y, i, tohum + 73) % 3 == 0 && parca.ContainsKey("inis_borusu"))
-                                s.Koy("inis_borusu", x, y, z, i, r);
+                                s.Koy("inis_borusu", x, y, z, i, r, zsK);
                         }
                         else
                         {
@@ -852,21 +906,21 @@ namespace KuryeTycoon
                             // sütun boyunca aynı: yağmur iniş borusu çatıdan yere iner
                             if (kose == "kose_dis" && Karma(x, y, i, tohum + 71) % 4 == 0 && parca.ContainsKey("kose_boru")) kose = "kose_boru";
                         }
-                        if (!Bos(kose)) s.Koy(kose, x, y, z, i, r);
+                        if (!Bos(kose)) s.Koy(kose, x, y, z, i, r, zsK);
                     }
                     else if (U == null && !aBos && !cBos && !s.Dolu(x + a.x + c.x, y + a.y + c.y, k))
-                        s.Koy("kose_ic", x, y, z, i, r);
+                        s.Koy("kose_ic", x, y, z, i, r, zsK);
                 }
                 // altı boş: kemerli geçit
                 if (altBos && !s.Var(x, y, k - 1))
                 {
                     for (int i = 0; i < 4; i++)
-                        if (!s.Dolu(x + Yon[i].x, y + Yon[i].y, k - 1)) s.Koy("kemer", x, y, z - KAT, i, r);
+                        if (!s.Dolu(x + Yon[i].x, y + Yon[i].y, k - 1)) s.Koy("kemer", x, y, s.KatZ(k - 1), i, r, k == 1 ? s.ozk : 1f);
                     for (int i = 0; i < 4; i++)
                     {
                         var a = Yon[(i + 3) % 4];
                         var c = Yon[i];
-                        if (!s.Dolu(x + a.x, y + a.y, k - 1) && !s.Dolu(x + c.x, y + c.y, k - 1)) s.Koy("kemer_ayak", x, y, z - KAT, i, r);
+                        if (!s.Dolu(x + a.x, y + a.y, k - 1) && !s.Dolu(x + c.x, y + c.y, k - 1)) s.Koy("kemer_ayak", x, y, s.KatZ(k - 1), i, r, k == 1 ? s.ozk : 1f);
                     }
                 }
             }
@@ -891,14 +945,30 @@ namespace KuryeTycoon
                 else parcalar.Add(sira);
                 List<int> yaz = null;
                 foreach (var p in parcalar) if (yaz == null || p.Count > yaz.Count) yaz = p;
-                if (metin.Length > 0 && yaz != null)
+                // u358: bant türün bantKat katında (perakende kutusu: üst katta); zemin katta kat ölçeğiyle birlikte. pastel_parcalar.py ile aynı.
+                int bk = T.bantKat;
+                float zb = s.KatZ(bk), sb = bk == 0 ? s.ozk : 1f;
+                string bg = bk == 0 ? "Duvar_On" : null;
+                if (metin.Length > 0 && s.kapiParca != null && SacakYazi.TryGetValue(s.kapiParca, out var sy))
+                {
+                    // u358 (E2): cam giriş saçağının üstünde ayakta duran düz harfler (bant yok): saçağın ön kenarında, ortalı
+                    float px = Mathf.Min(0.026f, sy.gen / Mathf.Max(SatirGenislik(metin, true), 1f));
+                    float hx = -A + (HUCRE - SatirGenislik(metin, true) * px) / 2f;
+                    foreach (char ch in metin)
+                    {
+                        string ha = HarfAdi(ch, true);
+                        if (ha != null) s.Koy(ha, kapiX, kapiY, sy.zUst * s.ozk, 0, r, 1f, hx, -A - sy.oOn, px, "Duvar_On");
+                        hx += (HarfAdim(ch, true) + HarfAra) * px;
+                    }
+                }
+                else if (metin.Length > 0 && yaz != null)
                 {
                     // u344: konsol yalnız bandın iki ucunda (aradakiler harfleri örtüyordu). pastel_parcalar.py: tabela_bant_parca.
                     for (int j = 0; j < yaz.Count; j++)   // yazısız boş bant konmaz
                     {
                         string bant = yaz.Count == 1 ? "tabela_bant" : j == 0 ? "tabela_bant_sol" : j == yaz.Count - 1 ? "tabela_bant_sag" : "tabela_bant_orta";
                         if (!parca.ContainsKey(bant)) bant = "tabela_bant";
-                        s.Koy(bant, yaz[j], kapiY, 0f, 0, r, 1f, 0f, 0f, 1f, "Duvar_On");
+                        s.Koy(bant, yaz[j], kapiY, zb, 0, r, sb, 0f, 0f, 1f, bg);
                     }
                     int sira0 = yaz[0];
                     float W = yaz.Count * HUCRE;
@@ -911,11 +981,32 @@ namespace KuryeTycoon
                         foreach (char ch in satir)
                         {
                             string ha = HarfAdi(ch, sans);
-                            if (ha != null) s.Koy(ha, sira0, kapiY, zm - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, "Duvar_On");
+                            if (ha != null) s.Koy(ha, sira0, kapiY, zb + zm * sb - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, bg);
                             hx += (HarfAdim(ch, sans) + HarfAra) * px;
                         }
                     }
-                    if (!Bos(T.simge)) s.Koy(T.simge, sira0, kapiY, 0f, 0, r, 1f, -A + 0.4f, 0f, 1f, "Duvar_On");
+                    if (!Bos(T.simge)) s.Koy(T.simge, sira0, kapiY, zb + 2.54f * (sb - 1f), 0, r, 1f, -A + 0.4f, 0f, 1f, bg);
+                }
+                // u358 (E2): camda yaldız yazı: türün camYazi sözcükleri kapı dışındaki vitrin hücrelerinin orta camında (sırayla),
+                // yaldız serif harflerle ("harfy_*", parça yoksa harf atlanır). pastel_parcalar.py: CAM_YAZI_YUZ ile aynı.
+                if (T.camYazi != null && T.camYazi.Length > 0 && !Bos(T.on) && CamYaziYuz.TryGetValue(T.on, out var cy))
+                {
+                    int j = 0;
+                    foreach (int x0 in sira)
+                    {
+                        if (x0 == kapiX) continue;
+                        string soz = T.camYazi[j % T.camYazi.Length] ?? "";
+                        j++;
+                        float px = Mathf.Min(0.024f, cy.gen / Mathf.Max(SatirGenislik(soz), 1f));
+                        float hx = -A + cy.uOrta - SatirGenislik(soz) * px / 2f;
+                        foreach (char ch in soz)
+                        {
+                            string ha = HarfAdi(ch);
+                            string hy = ha != null ? "harfy_" + ha.Substring(5) : null;
+                            if (hy != null && parca.ContainsKey(hy)) s.Koy(hy, x0, kapiY, cy.zOrta * s.ozk - 3.5f * px, 0, r, 1f, hx, -A + cy.oCam, px, "Duvar_On");
+                            hx += (HarfAdim(ch) + HarfAra) * px;
+                        }
+                    }
                 }
                 if (T.aks != null && T.aks.Length > 0 && !GercekciMalzeme.Acik)   // u342: dükkân önü eşyaları (kasa, fıçı, masa ...) yok
                 {
@@ -928,19 +1019,20 @@ namespace KuryeTycoon
                         if (!Bos(ad)) s.Koy(ad, x, kapiY, 0f, 0, r, 1f, 0f, -A - 1.05f);
                     }
                 }
-                if (!Bos(T.tepe)) s.Koy(T.tepe, kapiX, kapiY, (kapiUst + 1) * KAT, 0, r, 1f, 0f, 0.3f);
+                if (!Bos(T.tepe)) s.Koy(T.tepe, kapiX, kapiY, s.KatZ(kapiUst + 1), 0, r, 1f, 0f, 0.3f);
             }
 
             // iç mekân (zemin kat): zemin kaplaması, tavan lambaları, türe göre mobilya
             s.plan = IcPlan(s, kapiVar, kapiX, kapiY);
             s.plan.ekKapilar = s.ekKapilar;
             s.plan.esikZ = KapiEsikZ(s.kapiParca);
+            s.plan.zeminKat = s.zemin;
             string zeminAd = !Bos(T.zemin) ? T.zemin : "ic_zemin_ahsap";
             foreach (var h in s.plan.hucreler)
             {
                 var r = s.RenkleriAl(s.blok[new Vector3Int(h.x, h.y, 0)]);
                 s.Koy(zeminAd, h.x, h.y, 0f, 0, r, 1f, 0f, 0f, 1f, "Ic");
-                if (Mod(h.x + h.y, 2) == Mod(s.plan.kapi.x + s.plan.kapi.y, 2)) s.Koy("ic_lamba", h.x, h.y, 0f, 0, r, 1f, 0f, 0f, 1f, "Ampul");
+                if (Mod(h.x + h.y, 2) == Mod(s.plan.kapi.x + s.plan.kapi.y, 2)) s.Koy("ic_lamba", h.x, h.y, s.zemin - KAT, 0, r, 1f, 0f, 0f, 1f, "Ampul");   // u358: zemin kat tavanında
                 if (s.plan.mobilya.TryGetValue(h, out string mob)) s.Koy(mob, h.x, h.y, 0f, 0, r, 1f, 0f, 0f, 1f, "Ic");
             }
             if (s.plan.kasaVar && T.kepenk != 0)
@@ -1041,7 +1133,7 @@ namespace KuryeTycoon
         static void Cati(Durum s, List<Vector2Int> bolge, BinaTasarimi.Blok b0, int k, bool sade)
         {
             float A = Hucre * 0.5f, KAT = KatBoyu;
-            float z = (k + 1) * KAT;
+            float z = s.KatZ(k + 1);                  // u358 (C1a): zemin kat yüksekliğiyle
             int tohum = s.t.tohum, tarz = b0.tarz, ct = b0.ct;
             var kume = new HashSet<Vector2Int>(bolge);
             int xMin = int.MaxValue, xMax = int.MinValue, yMin = int.MaxValue, yMax = int.MinValue;
@@ -1248,6 +1340,63 @@ namespace KuryeTycoon
                 return;
             }
             KenarParcasi("sacak", "sacak_kose");
+            // u358 (A2): yağmur oluğu. Saçak kenarı: dış yüz (komşu dolu değil) ve kenarın üç kafes noktasında çatı yüksekliği 0
+            // (alınlıkta orta nokta yüksek: oluk yok). Köşe parçası / uç kapağı / iniş borusuna ağız. pastel_parcalar.py ile aynı kural ve sıra.
+            if (parca.ContainsKey("oluk"))
+            {
+                Vector2Int KenarNoktasi(int x, int y, int i, int q)
+                {
+                    switch (i)
+                    {
+                        case 0: return new Vector2Int(2 * x + q, 2 * y);
+                        case 1: return new Vector2Int(2 * x + 2, 2 * y + q);
+                        case 2: return new Vector2Int(2 * x + 2 - q, 2 * y + 2);
+                        default: return new Vector2Int(2 * x, 2 * y + 2 - q);
+                    }
+                }
+                bool SacakKenari(int x, int y, int i)
+                {
+                    if (!kume.Contains(new Vector2Int(x, y)) || s.Dolu(x + Yon[i].x, y + Yon[i].y, k)) return false;
+                    for (int q = 0; q < 3; q++)
+                        if (!d.TryGetValue(KenarNoktasi(x, y, i, q), out int dq) || dq != 0) return false;
+                    return true;
+                }
+                // (x, y) hücresinin i köşesinde (k katında) iniş borusu varsa borunun i yüzündeki u'su, yoksa −1 (Yerlesim'deki kuralla aynı)
+                float BoruU(int x, int y, int i)
+                {
+                    var a = Yon[(i + 3) % 4];
+                    var c = Yon[i];
+                    if (s.Dolu(x + a.x, y + a.y, k) || s.Dolu(x + c.x, y + c.y, k)) return -1f;
+                    int tz = s.blok.TryGetValue(new Vector3Int(x, y, k), out var hb) ? hb.tarz : tarz;
+                    if (sade && tz == Apartman) return -1f;
+                    var Ub = Uslup(tz);
+                    if (Ub != null)
+                        return (Ub.ad == null || !Ub.ad.StartsWith("modern", StringComparison.Ordinal)) && Karma(x, y, i, tohum + 73) % 3 == 0 && parca.ContainsKey("inis_borusu") ? 0.42f : -1f;
+                    if (tz == Tas || tz == Kaide || (tz == Fachwerk && k > 0)) return -1f;
+                    return Karma(x, y, i, tohum + 71) % 4 == 0 && parca.ContainsKey("kose_boru") ? 0.6f : -1f;
+                }
+                var sk = new bool[4];
+                foreach (var p in bolge)
+                {
+                    var rr = s.blok.TryGetValue(new Vector3Int(p.x, p.y, k), out var hb) ? s.RenkleriAl(hb) : r;
+                    for (int i = 0; i < 4; i++) sk[i] = SacakKenari(p.x, p.y, i);
+                    for (int i = 0; i < 4; i++)
+                        if (sk[i]) s.Koy("oluk", p.x, p.y, z, i, rr);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        int a = (i + 3) % 4;
+                        if (sk[a] && sk[i]) s.Koy("oluk_kose", p.x, p.y, z, i, rr);
+                        else if (sk[i] && !SacakKenari(p.x + Yon[a].x, p.y + Yon[a].y, i)) s.Koy("oluk_son", p.x, p.y, z, i, rr);
+                        else if (sk[a] && !SacakKenari(p.x + Yon[i].x, p.y + Yon[i].y, a)) s.Koy("oluk_son", p.x, p.y, z, a, rr, 1f, Hucre, 0f);
+                        float bu = BoruU(p.x, p.y, i);
+                        if (bu >= 0f)
+                        {
+                            if (sk[i]) s.Koy("oluk_agiz", p.x, p.y, z, i, rr, 1f, bu, 0f);
+                            else if (sk[a]) s.Koy(bu < 0.5f ? "oluk_agiz_kose" : "oluk_agiz_kose_b", p.x, p.y, z, i, rr);
+                        }
+                    }
+                }
+            }
             // alınlıklar (basamaklı tarzda çatıyı aşan kalın basamaklar)
             string alinMat = tarz == Fachwerk ? "Pastel_Siva_f6f0e2" : "Pastel_Duvar_" + r.D.TrimStart('#');
             foreach (var p in bolge)
@@ -1318,9 +1467,51 @@ namespace KuryeTycoon
         public static Vector2 SahneMerkezi(int n, int x, int y) => new Vector2((x - (n - 1) * 0.5f) * Hucre, (y - (n - 1) * 0.5f) * Hucre);
 
         /// <summary>
+        /// u359 (C2-b): <paramref name="tur"/> hücrelerinin bağlı alanları (4 komşu). Her hücreye alanın sıralamada ilk hücresi (x, sonra y)
+        /// ve sınır kutusu yazılır: { ax, ay, x0, y0, x1, y1 } (alan dışı: null). pastel_parcalar.py: zemin_alanlari ile AYNI.
+        /// </summary>
+        static int[,][] ZeminAlanlari(string[,] zt, int n, string tur)
+        {
+            var alan = new int[n, n][];
+            var gezildi = new bool[n, n];
+            var uye = new List<Vector2Int>();
+            var yigin = new Stack<Vector2Int>();
+            for (int x = 0; x < n; x++)
+                for (int y = 0; y < n; y++)
+                {
+                    if (zt[x, y] != tur || gezildi[x, y]) continue;
+                    uye.Clear(); yigin.Clear();
+                    uye.Add(new Vector2Int(x, y)); yigin.Push(new Vector2Int(x, y));
+                    gezildi[x, y] = true;
+                    while (yigin.Count > 0)
+                    {
+                        var p = yigin.Pop();
+                        for (int i = 0; i < 4; i++)
+                        {
+                            int qx = p.x + Yon[i].x, qy = p.y + Yon[i].y;
+                            if (qx < 0 || qy < 0 || qx >= n || qy >= n || gezildi[qx, qy] || zt[qx, qy] != tur) continue;
+                            gezildi[qx, qy] = true;
+                            var q = new Vector2Int(qx, qy);
+                            uye.Add(q); yigin.Push(q);
+                        }
+                    }
+                    int x0 = x, y0 = y, x1 = x, y1 = y;
+                    foreach (var q in uye) { x0 = Mathf.Min(x0, q.x); y0 = Mathf.Min(y0, q.y); x1 = Mathf.Max(x1, q.x); y1 = Mathf.Max(y1, q.y); }
+                    var b = new[] { x, y, x0, y0, x1, y1 };
+                    foreach (var q in uye) alan[q.x, q.y] = b;
+                }
+            return alan;
+        }
+
+        // u359: tarla ekinleri (pastel_parcalar.py: TARLA_TUR)
+        static readonly string[] TarlaTur = { "surum", "bugday", "yesil" };
+
+        /// <summary>
         /// Sahnenin zemin parçaları (pastel_parcalar.py: zemin_yerlesim ile AYNI, karma dahil). Boyanmamış hücre çim, kademe 0.
-        /// Yol: komşuya göre şerit / yaya geçidi / rögar; yol olmayan kenarına kaldırım şeridi + bordür. Su: taş rıhtım. Çit: komşu
-        /// çite kol. Kademe farkı olan kenara toprak yamaç ya da taş istinat duvarı; sahnenin dış kenarına toprak etek.
+        /// Yol: komşuya göre şerit / yaya geçidi / T kavşağı ağzında yol ver çizgisi / rögar; yol (ya da otopark) olmayan kenarına
+        /// kaldırım şeridi + bordür, kavşak köşesinde yuvarlatılmış bordür. Su: taş kenar (rıhtıma bakan kenarda yok). Rıhtım: suya bakan
+        /// kenarda granit harpuşta. Tarla: alan başına yön ve ekin, kenarda çim payı. Otopark: alan başına park düzeni, bordür. Çit:
+        /// komşu çite kol. Kademe farkı olan kenara toprak yamaç ya da taş istinat duvarı; sahnenin dış kenarına toprak etek.
         /// </summary>
         static void ZeminYerlesim(SahneTasarimi sh, List<Yer> yerler)
         {
@@ -1336,10 +1527,32 @@ namespace KuryeTycoon
                     zt[h.x, h.y] = Bos(h.t) ? "cim" : h.t;
                     kad[h.x, h.y] = Mathf.Clamp(h.k, 0, 2);
                 }
-            var sert = new HashSet<string>(Kut.sertZemin ?? new[] { "yol", "kaldirim", "meydan", "su" });
+            var sert = new HashSet<string>(Kut.sertZemin ?? new[] { "yol", "kaldirim", "meydan", "su", "otopark", "rihtim" });
             float KADEME = Kut.kademe, ETEK = Kut.etek;
+            var tarlaAlan = ZeminAlanlari(zt, n, "tarla");
+            var otoparkAlan = ZeminAlanlari(zt, n, "otopark");
 
             string Tur(int x, int y) => x < 0 || y < 0 || x >= n || y >= n ? null : zt[x, y];
+            // kaldırım ve bordür için yol sayılan türler (pastel_parcalar.py: YOL_BAGLANTI): otoparka yoldan girilir
+            bool Baglanti(string v) => v == "yol" || v == "otopark";
+            bool TamKavsak(int x, int y)
+            {
+                if (Tur(x, y) != "yol") return false;
+                for (int i = 0; i < 4; i++) if (Tur(x + Yon[i].x, y + Yon[i].y) != "yol") return false;
+                return true;
+            }
+            // (x, y)'den i yönünde ana yola dik giriliyor ve karşıda yol bitiyor mu (T kavşağı ağzı)?
+            bool YolVer(int x, int y, int i)
+            {
+                var d = Yon[i];
+                var p = Yon[(i + 1) % 4];
+                int cx = x + d.x, cy = y + d.y, adim = 0;
+                while (adim < 4 && Tur(cx, cy) == "yol" && Tur(cx + p.x, cy + p.y) == "yol" && Tur(cx - p.x, cy - p.y) == "yol")
+                {
+                    cx += d.x; cy += d.y; adim++;
+                }
+                return adim > 0 && Tur(cx, cy) != "yol";
+            }
             void Koy(string ad, int x, int y, float z, int don = 0, float zs = 1f)
             {
                 if (!parca.ContainsKey(ad)) return;
@@ -1348,18 +1561,22 @@ namespace KuryeTycoon
             }
 
             var yol = new bool[4];
+            var bag = new bool[4];
             var su = new bool[4];
+            var kom = new string[4];
+            var ver = new List<int>(2);
             for (int x = 0; x < n; x++)
                 for (int y = 0; y < n; y++)
                 {
                     string t = zt[x, y];
                     int k = kad[x, y];
                     float z = k * KADEME;
+                    for (int i = 0; i < 4; i++) kom[i] = Tur(x + Yon[i].x, y + Yon[i].y);
                     if (t == "yol")
                     {
                         Koy("z_yol", x, y, z);
                         int c = 0;
-                        for (int i = 0; i < 4; i++) { yol[i] = Tur(x + Yon[i].x, y + Yon[i].y) == "yol"; if (yol[i]) c++; }
+                        for (int i = 0; i < 4; i++) { yol[i] = kom[i] == "yol"; bag[i] = Baglanti(kom[i]); if (yol[i]) c++; }
                         bool yatay = yol[1] && yol[3], dikey = yol[0] && yol[2];
                         int eksen = -1;                                  // 0: y ekseni boyunca (ön–arka), 1: x ekseni boyunca
                         if (c == 1) eksen = (yol[0] || yol[2]) ? 0 : 1;
@@ -1367,30 +1584,37 @@ namespace KuryeTycoon
                         if (eksen >= 0)
                         {
                             bool kavsak = false;                         // yol boyunca komşu hücre kavşak içi mi
-                            for (int j = 0; j < 2; j++)
+                            ver.Clear();                                 // T kavşağı ağzı: yol ver çizgisi bu yönlerde
+                            for (int jj = 0; jj < 2; jj++)
                             {
-                                int i = eksen == 1 ? (j == 0 ? 1 : 3) : (j == 0 ? 0 : 2);
+                                int i = eksen == 1 ? (jj == 0 ? 1 : 3) : (jj == 0 ? 0 : 2);
                                 if (!yol[i]) continue;
-                                int qx = x + Yon[i].x, qy = y + Yon[i].y;
-                                if (Tur(qx + Yon[0].x, qy + Yon[0].y) == "yol" && Tur(qx + Yon[2].x, qy + Yon[2].y) == "yol" &&
-                                    Tur(qx + Yon[1].x, qy + Yon[1].y) == "yol" && Tur(qx + Yon[3].x, qy + Yon[3].y) == "yol") kavsak = true;
+                                if (TamKavsak(x + Yon[i].x, y + Yon[i].y)) kavsak = true;
+                                // u359: iki şeritli yolun öbür şeridi kavşağa değiyorsa zebra yolun bütün enine
+                                for (int ll = 0; ll < 2; ll++)
+                                {
+                                    int j = eksen == 1 ? (ll == 0 ? 0 : 2) : (ll == 0 ? 1 : 3);
+                                    if (yol[j] && TamKavsak(x + Yon[j].x + Yon[i].x, y + Yon[j].y + Yon[i].y)) kavsak = true;
+                                }
+                                if (YolVer(x, y, i)) ver.Add(i);
                             }
                             bool yan0 = eksen == 1 ? yol[0] : yol[3], yan1 = eksen == 1 ? yol[2] : yol[1];
-                            if (kavsak) Koy("z_gecit", x, y, z, eksen);
+                            if (ver.Count > 0) foreach (int i in ver) Koy("z_yolver", x, y, z, i);
+                            else if (kavsak) Koy("z_gecit", x, y, z, eksen);
                             else if (!yan0 && !yan1) Koy("z_serit", x, y, z, eksen);                 // tek şeritli yol
                             else if (yan1 && !yan0) Koy("z_serit_kenar", x, y, z, eksen == 1 ? 0 : 3);   // iki şerit arası çizgi (bir kez)
-                            if (!kavsak && Karma(x, y, 3, tohum) % 9 == 0) Koy("z_rogar", x, y, z, eksen);
+                            if (!kavsak && ver.Count == 0 && Karma(x, y, 3, tohum) % 9 == 0) Koy("z_rogar", x, y, z, eksen);
                         }
-                        for (int i = 0; i < 4; i++) if (!yol[i]) Koy("z_bordur", x, y, z, i);
+                        for (int i = 0; i < 4; i++) if (!bag[i]) Koy("z_bordur", x, y, z, i);
                         for (int i = 0; i < 4; i++)
                         {
                             var a = Yon[(i + 3) % 4];
                             var b = Yon[i];
-                            bool ya = yol[(i + 3) % 4], yb = yol[i];
+                            bool ya = bag[(i + 3) % 4], yb = bag[i];
                             if (!ya && !yb) Koy("z_bordur_kose", x, y, z, i);
                             else if (ya && !yb) Koy("z_bordur_uc", x, y, z, i);
                             else if (yb && !ya) Koy("z_bordur_son", x, y, z, (i + 3) % 4);
-                            else if (Tur(x + a.x + b.x, y + a.y + b.y) != "yol") Koy("z_bordur_kose", x, y, z, i);
+                            else if (!Baglanti(Tur(x + a.x + b.x, y + a.y + b.y))) Koy("z_bordur_kavis", x, y, z, i);   // kavşak köşesi
                         }
                     }
                     else if (t == "kaldirim") Koy("z_kaldirim", x, y, z);
@@ -1399,21 +1623,65 @@ namespace KuryeTycoon
                     else if (t == "su")
                     {
                         Koy("z_su", x, y, z, Sec(Karma(x, y, 7, tohum), 4));
-                        for (int i = 0; i < 4; i++) su[i] = Tur(x + Yon[i].x, y + Yon[i].y) == "su";
-                        for (int i = 0; i < 4; i++) if (!su[i]) Koy("z_su_kenar", x, y, z, i);
+                        for (int i = 0; i < 4; i++) su[i] = kom[i] == "su";
+                        for (int i = 0; i < 4; i++) if (!su[i] && kom[i] != "rihtim") Koy("z_su_kenar", x, y, z, i);
                         for (int i = 0; i < 4; i++)
                         {
                             var a = Yon[(i + 3) % 4];
                             var b = Yon[i];
-                            if (!(su[(i + 3) % 4] && su[i] && Tur(x + a.x + b.x, y + a.y + b.y) == "su")) Koy("z_su_kose", x, y, z, i);
+                            // köşe babası: köşenin çevresinde su olmayan bir hücre var ve hepsi rıhtım değil
+                            string v0 = kom[(i + 3) % 4], v1 = kom[i], v2 = Tur(x + a.x + b.x, y + a.y + b.y);
+                            bool cevre = v0 != "su" || v1 != "su" || v2 != "su";
+                            bool rihtimDisi = (v0 != "su" && v0 != "rihtim") || (v1 != "su" && v1 != "rihtim") || (v2 != "su" && v2 != "rihtim");
+                            if (cevre && rihtimDisi) Koy("z_su_kose", x, y, z, i);
                         }
+                    }
+                    else if (t == "rihtim")
+                    {
+                        Koy("z_rihtim", x, y, z);
+                        for (int i = 0; i < 4; i++)
+                        {
+                            if (kom[i] != "su") continue;
+                            int h = Sec(Karma(x, y, 11 + i, tohum), 6);
+                            Koy(h == 0 ? "z_rihtim_baba" : h == 1 ? "z_rihtim_halka" : "z_rihtim_kenar", x, y, z, i);
+                        }
+                    }
+                    else if (t == "tarla")
+                    {
+                        var al = tarlaAlan[x, y];
+                        int e = Sec(Karma(al[0], al[1], 9, tohum), 2);           // sıra yönü: 0 y boyunca, 1 x boyunca
+                        string ekin = TarlaTur[Sec(Karma(al[0], al[1], 10, tohum), 3)];
+                        bool a0 = kom[e] == "tarla", a2 = kom[e + 2] == "tarla";
+                        if (a0 && a2) Koy("z_tarla_" + ekin + "_tam", x, y, z, e);
+                        else if (a0) Koy("z_tarla_" + ekin + "_uc", x, y, z, e + 2);
+                        else if (a2) Koy("z_tarla_" + ekin + "_uc", x, y, z, e);
+                        else Koy("z_tarla_" + ekin + "_iki", x, y, z, e);
+                        for (int i = 0; i < 4; i++) if (kom[i] != "tarla") Koy("z_tarla_kenar", x, y, z, i);
+                    }
+                    else if (t == "otopark")
+                    {
+                        Koy("z_otopark", x, y, z);
+                        var al = otoparkAlan[x, y];
+                        int w = al[4] - al[2] + 1, hh = al[5] - al[3] + 1;
+                        int e = w > hh ? 1 : hh > w ? 0 : Sec(Karma(al[0], al[1], 12, tohum), 2);   // 1: araç yolu x boyunca
+                        int s_ = e == 1 ? x - al[2] : y - al[3], r_ = e == 1 ? y - al[3] : x - al[2];
+                        int don = e == 1 ? 0 : 1;
+                        string rol = null;
+                        switch (r_ % 6)
+                        {
+                            case 0: rol = e == 1 ? "d0" : "d1"; break;
+                            case 1: case 4: rol = "i"; break;
+                            case 5: rol = e == 1 ? "d1" : "d0"; break;
+                        }
+                        if (rol != null) Koy("z_otopark_" + rol + "_" + (s_ % 6), x, y, z, don);
+                        for (int i = 0; i < 4; i++) if (kom[i] != null && !Baglanti(kom[i])) Koy("z_otopark_bordur", x, y, z, i);
                     }
                     else if (t == "tarh") Koy("z_tarh_" + Sec(Karma(x, y, 8, tohum), 2), x, y, z);
                     else if (t == "cit")
                     {
                         Koy("z_cim_0", x, y, z);
                         Koy("z_cit_orta", x, y, z);
-                        for (int i = 0; i < 4; i++) if (Tur(x + Yon[i].x, y + Yon[i].y) == "cit") Koy("z_cit_kol", x, y, z, i);
+                        for (int i = 0; i < 4; i++) if (kom[i] == "cit") Koy("z_cit_kol", x, y, z, i);
                     }
                     else Koy("z_cim_" + Sec(Karma(x, y, 1, tohum), 3), x, y, z, Sec(Karma(x, y, 2, tohum), 4));
                     // yükselti kenarları ve sahnenin dış eteği
@@ -1552,6 +1820,8 @@ namespace KuryeTycoon
 
         /// <summary>Kepenk mesh'inin kökü bu yükseklikte (model metresi): yukarı doğru sarılır.</summary>
         public const float KepenkKok = 2.3f;
+        /// <summary>u358 (C1a): binanın kepenk kökü (zemin kat ölçeğiyle: kepenk parçası zemin katla birlikte düşeyde ölçeklenir).</summary>
+        public static float KepenkKoku(IcPlani p) => KepenkKok * (p != null && p.zeminKat > 0f ? p.zeminKat / KatBoyu : 1f);
 
         /// <summary>
         /// Tasarımı tek mesh'e kurar. malzemeAdlari: alt-mesh sırasıyla malzeme adları (sonuncusu kalem çizgileri).
@@ -1586,7 +1856,7 @@ namespace KuryeTycoon
             var k = new Kurulum { plan = s.plan, tur = s.T };
             foreach (var kv in gruplar)
             {
-                var m = MeshYap(kv.Value, t.ad + "_" + kv.Key, kv.Key == "Kepenk" ? KepenkKok : 0f, out var adlar);
+                var m = MeshYap(kv.Value, t.ad + "_" + kv.Key, kv.Key == "Kepenk" ? KepenkKoku(s.plan) : 0f, out var adlar);
                 if (m == null) continue;
                 k.mesh[kv.Key] = m;
                 k.malzeme[kv.Key] = adlar;
@@ -1632,7 +1902,7 @@ namespace KuryeTycoon
                 var d = new Dictionary<string, MeshVeri>();
                 foreach (var kv in gruplar)
                 {
-                    var v = MeshVeriYap(kv.Value, t.ad + "_" + kv.Key, kv.Key == "Kepenk" ? KepenkKok : 0f);
+                    var v = MeshVeriYap(kv.Value, t.ad + "_" + kv.Key, kv.Key == "Kepenk" ? KepenkKoku(s.plan) : 0f);
                     if (v != null) d[kv.Key] = v;
                 }
                 if (s.plan != null && s.plan.hucreler.Count > 0 && d.ContainsKey("Cati") && d.ContainsKey("Ic"))
@@ -1712,7 +1982,7 @@ namespace KuryeTycoon
                 var r = s.RenkleriAl(b);
                 string duvar = "Pastel_Duvar_" + Hex(r.D), cati = "Pastel_Cati_" + Hex(r.C);
                 var m = new Vector2((b.x - orta) * Hucre, (b.y - orta) * Hucre);
-                float z0 = b.k * KAT, z1 = z0 + KAT;
+                float z0 = s.KatZ(b.k), z1 = s.KatZ(b.k + 1), boy = z1 - z0;      // u358 (C1a): zemin kat yüksekliğiyle
                 for (int i = 0; i < 4; i++)
                 {
                     if (s.Dolu(b.x + Yon[i].x, b.y + Yon[i].y, b.k)) continue;
@@ -1726,7 +1996,7 @@ namespace KuryeTycoon
                     // ayrı saatlerde yanması seçilmiyor, üç grup her binaya iki çizim komutu daha ekliyordu
                     string camMat = "Pastel_Cam_" + UzakCamRengi;
                     var cy = yuz + d * 0.03f;
-                    float w = A * 0.62f, za = z0 + KAT * 0.36f, zb = z0 + KAT * 0.74f;
+                    float w = A * 0.62f, za = z0 + boy * 0.36f, zb = z0 + boy * 0.74f;
                     UzakDortgen(yz, camMat, U(cy - tg * w, za), U(cy + tg * w, za), U(cy + tg * w, zb), U(cy - tg * w, zb), n);
                 }
                 if (s.Var(b.x, b.y, b.k + 1)) continue;
@@ -2548,6 +2818,9 @@ namespace KuryeTycoon
             if (parca.Length < 3 || parca[1].Length == 0) return null;
             string et = parca[1];
             if (et.StartsWith("Kir")) return null;
+            // u358 (C2-a): zemin malzemeleri (asfalt, kaldırım, meydan, toprak, su, yol çizgisi, bordür) kendi gruplarında birleşir:
+            // GarajToon döşeme / agrega / su ayarları etikete özgü (GercekciMalzeme.ZeminAyarla), ortak duvar grubunda kaybolurdu.
+            if (GercekciMalzeme.KendiGrubu(et)) return "Pastel_" + et + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
             // u138: bitkiler de birleşir; mevsim rengi gölgelendiricide (Pastel.shader: _KoseMevsim). Üç grup: çim (çim formülü,
             // kar 0,95), ağaç / çalı (0,55), öteki bitkiler ve yapraklar (0,45); kışın dökülen yapraklar ayrı (_Dokum addan).
             string bitki = BitkiGrubu(et, parca);

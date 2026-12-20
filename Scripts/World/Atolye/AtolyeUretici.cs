@@ -809,7 +809,7 @@ namespace KuryeTycoon
             plan.siparis = tv.kepenk != 0;
             plan.calisan = tv.calisan;
             plan.hucre = AtolyeKurucu.Hucre;
-            plan.kat = AtolyeKurucu.KatBoyu;
+            plan.kat = kur.plan != null && kur.plan.zeminKat > 0f ? kur.plan.zeminKat : AtolyeKurucu.KatBoyu;   // u358 (C1a): zemin kat tavanı
             plan.kok = l0;
             var cizilen = new List<Renderer>();
             var cocuk = new Dictionary<string, Transform>();
@@ -827,7 +827,7 @@ namespace KuryeTycoon
             plan.cati = Al("Cati"); plan.ic = Al("Ic"); plan.kepenk = Al("Kepenk"); plan.poset = Al("Poset"); plan.ampul = Al("Ampul");
             plan.duvar = new Transform[4];
             for (int i = 0; i < 4; i++) plan.duvar[i] = Al(AtolyeKurucu.DuvarGrup[i]);
-            if (plan.kepenk != null) plan.kepenk.localPosition = new Vector3(0f, AtolyeKurucu.KepenkKok, 0f);
+            if (plan.kepenk != null) plan.kepenk.localPosition = new Vector3(0f, AtolyeKurucu.KepenkKoku(kur.plan), 0f);   // u358: zemin kat ölçeğiyle
 
             // iç yerleşim: hücre ortaları, geçitler, mobilya
             var ip = kur.plan;

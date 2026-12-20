@@ -12,7 +12,7 @@ Bu dosya iki bölümden oluşuyor:
 ## A. Bütün parçalarda (sistem düzeyi)
 - [x] A1 (u338: oyunda GarajToon _Orgu: tuğla duvarda tuğla örgüsü, çatıda arduvaz / kiremit sırası, taşta derz; u348 çatı sıra izleri sık) Yüzeyler tek düz renk. Tuğla örgüsü, taş derzi, arduvaz / kiremit sırası, sıva lekesi, ahşap damarı yok ya da çok silik.
       Menüdeki gibi yapısal desen ve aşınma gerekli: GarajToon'un desen sistemi genişletilecek (tuğla, taş, arduvaz, kiremit, ahşap).
-- [~] A2 (u339–u340: pencereler (düz ve kemerli) ve panelli kapılar duvara gömülü, taş denizlik, kapı eşiği; kalan: saçak altı, oluk, iniş borusu) Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
+- [x] A2 (u339–u340: pencereler (düz ve kemerli) ve panelli kapılar duvara gömülü, taş denizlik, kapı eşiği; u341 saçak altı konsol ve diş bandı; u343 iniş borusu; u358: eğimli çatıların saçak kenarlarında dökme demir yarım yuvarlak oluk (oluk, konsollu), dış köşede oluk_kose, oluk bitince oluk_son kapağı, köşede iniş borusu varsa oluktan boruya kuğu boynu (oluk_agiz; boru alınlık yüzündeyse köşeyi dönen oluk_agiz_kose); alınlık kenarında oluk yok, saçaktaki eski kutu oluk kalktı. Parapetli, teras ve testere çatılarda yok) Geometri çok sade. Pencere boşlukları derinliksiz: cam neredeyse cephe düzleminde, söve / denizlik / lento ince ya da yok.
       Kapılarda kasa ve eşik yok. Saçak altı (kornişin konsolları), yağmur oluğu ve iniş borusu çoğu binada eksik.
 - [x] A3 (kabul: toon görünümünde düz gölgeleme istenen; eğri parçalar 6–8 kenarlı, kademeler GarajToon eşikleriyle yumuşak) Normaller köşe başına ayrı (düz gölgeleme). Toon'da kabul edilebilir ama eğri parçalar (kubbe, kemer, sundurma sütunu)
       çok köşeli görünüyor.
@@ -54,7 +54,7 @@ Bu dosya iki bölümden oluşuyor:
       Gerçek ayrıntı yok: parapet kapak taşı, çatı çıkışı, menfez, su yalıtımı tonları.
 
 ## C. Oranlar ve ölçek
-- [ ] C1a Kat yüksekliği bütün binalarda 3 m. Georgian ve Victorian zemin ile 1. kat gerçekte daha yüksek (3,4–4 m); dükkân katı
+- [x] C1a (u358: zemin kat 3,6 m (ZEMIN_KAT), üst katlar 3 m. Bina başına tek değer (zemin_boyu / ZeminBoyu): zeminde en az iki gövdeli hücre ve tür dükkân / market / simge / kamu ya da zeminde Georgian, Victorian, sıva, Portland, gotik, köşk, mansion üslubu. Zemin kat parçaları düşeyde ×1,2 (duvar, kapı, vitrin, tabela bandı + korniş, köşe, kaide, iniş borusu, kepenk, merdiven, kemerli geçit); harf, simge, tente, fener, çiçek kutusu, tavan lambası ölçeklenmeden kaldırılır; silme, üst katlar, çatı, baca, mahya, çatı penceresi, çatı donatısı, oluk kat_z ile. Oyunda iç mekân tavanı (AtolyePlani.kat) ve kepenk kökü de zemin kat boyunda. Kapsanmayan: birinci katın (piano nobile) ayrıca yüksek olması, tek hücrelik yapılar (kiosk) ve sanayi / kır / mews / modern villa 3 m kalır) Kat yüksekliği bütün binalarda 3 m. Georgian ve Victorian zemin ile 1. kat gerçekte daha yüksek (3,4–4 m); dükkân katı
       ~4 m. Tek tip yükseklik binaları "kutu yığını" gibi gösteriyor.
 - [x] C1b (u353: market_hall 1 → 2 kat, gövde çatıyla orantılı; ahır kapıları 2,5 m (ahır için olağan). u356: pazar girişi geniş çift kanat ahşap kapı (kapi_garaj)) Kapı ölçüsü tutarsız. market_hall'da kapı çatıya göre çok küçük; ahır kapıları kat yüksekliğinde.
 - [x] C1c (u343 ince_kule 3 kat; u346 ikiz_kule: 2×2 hücrelik (31 m²) 8 katlı kuleler 2×3 hücre oldu, sağdaki 6 kat, ortada 2 katlı ortak taban; basamaklı kule gerçek bir set-back ofis tipi, kaldı) Basamaklı cam kule (basamakli_kule), ikiz kule, ince tuğla kule (ince_kule: 8 kat × 1 aks) gerçekçi değil.
@@ -69,11 +69,11 @@ Bu dosya iki bölümden oluşuyor:
 - [x] D2 (u354: tente kasası ve katlanır kolları vardı; boy ve açı artık bina başına üç türden biri: tente_kisa 0,72 m dik, tente 1,05 m, tente_uzun 1,5 m yatık) Tenteler hep aynı açıda ve boyda; tente kasası ve kolu yok.
 - [x] D3 (u338 GercekciMalzeme: cam koyu (#2B3440), gece ışığı ayrı; vitrinlerin arkasında iç düzen (_vitrin_ici) ve u341 14 cm derinlik) Cam yüzeyler (vitrin, cam kule) düz mavi. Yansıma ve iç görünüm hissi yok.
       Menüdeki cam: koyu iç, açık yansıma bandı, kayıt (muntin).
-- [ ] D4 Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
+- [x] D4 (u357: Londra üsluplarında yan cephelerde (köşe binanın ikinci sokak cephesi) her üç akstan biri üst katlarda sağır, sütun boyunca; modern / cam üsluplarda yok. Ayrıca v_kapi / v_zemin'deki ön bahçe duvarı, kapı babaları ve karo yol yalnız-bina kuralında kurulmuyor) Giyotin pencereler aynı aks aralığında. Köşe binalarda iki cephe aynı pencereyi tekrarlıyor (corner_shop, kose_blok).
 - [x] D5 (u353'te denetlendi: hampstead_evi ve kaideli_ev yan cephelerinde pencere aksları var; bahçe duvarı, çit, ağaç gibi arsa süsleri u342'den beri kurulmuyor) Yan duvarlar boş ve yassı (hampstead_evi, kaideli_ev: büyük gömme boş paneller).
       Gerçek binalarda ortak duvar (sağır, bacalı) ya da pencereli yan cephe olur. Kural netleşecek.
 
-- [~] D6 (u350: müstakil yapılar eklendi: go_fuel (kanopi, 2 pompa adası, market kulübesi; yeni tür benzinlik), mcdanolds_drive ve burger_queen_drive (tek kat, yan duvarda drive-thru penceresi), starbocks_tek; zaten vardı: sparx_express tek katlı market kutusu. Kalan: AVM perakende parkı birimi, büfe / kiosk, kendi otoparkı Sahne Atölyesi zemininde (C2)) Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
+- [x] D6 (u358: perakende parkı birimi retail_park (yeni tür perakende, üslup modern_perakende: trapez kaplama, iki kat boyu tek hacim, boydan cam giriş bölmesi ve parapetin üstüne çıkan portal, üst katta marka bandı BUILDRITE) ve kiosk park_kiosk (yeni tür kiosk: tek hücre, servis kapağı, tezgâh, yarı inik kepenk, boyalı lambri, piramit çatı). Kendi otoparkı Sahne Atölyesi'nde (C2). u350: müstakil yapılar eklendi: go_fuel (kanopi, 2 pompa adası, market kulübesi; yeni tür benzinlik), mcdanolds_drive ve burger_queen_drive (tek kat, yan duvarda drive-thru penceresi), starbocks_tek; zaten vardı: sparx_express tek katlı market kutusu. Kalan: AVM perakende parkı birimi, büfe / kiosk, kendi otoparkı Sahne Atölyesi zemininde (C2)) Ticari tipoloji tek: market ve zincir yemek yerlerinin neredeyse hepsi 3–4 katlı konut binasının alt katında
       (burger_queen, mcdanolds, kfg, pizza_hat, market_24, mini_mart, starbocks...). Eksik tipolojiler (Erman, 22:49):
       - otoparklı süpermarket kutusu,
       - drive-thru fast food binası,
@@ -86,7 +86,7 @@ Bu dosya iki bölümden oluşuyor:
 ## E. Tabelalar ve yazı (A4'ün ayrıntısı)
 - [x] E1 (u344 Victoria serif (Gelasio); u355 market / süpermarket / benzinlik / modern fast food / hastane düz harf (Montserrat Bold, harfs_*, tür alanı yazi=sans); el yazısı tipi kurulu değil, kafe / çiçekçi serif kaldı) Gerçek yazı biçimleri ve dükkân türüne göre stil: Victoria serifli (pub, opera, post office), el yazısı (cafe, flowers,
       tea room), modern sans (market, express, hospital).
-- [~] E2 (u354: pub köşesinde dövme demir kollu, iki yüzlü çıkma tabela (cikma_tabela, old_pub); bant tabela var. Kalan: camda yaldız yazı, cam binalarda saçak altı harf) Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
+- [x] E2 (u358: camda yaldız yazı: pub, fırın, kasap, kitapçı, çiçekçi, eczane vitrinlerinin orta camında yaldız serif sözcükler (ALES / WINES / SPIRITS, BREAD / CAKES / PASTRY ...; harfy_*, türün camYazi listesi); saçak harfi: cam kulelerin döner kapı saçağının üstünde ayakta duran düz harfler (ck_giris, bant yerine; cam_kule: RIVERSIDE HOUSE). Galeri / AVM kanopisinin hemen üstünde bant tabela var, orada ayrıca harf yok. u354: pub köşesinde dövme demir kollu, iki yüzlü çıkma tabela (cikma_tabela, old_pub); bant tabela var. Kalan: camda yaldız yazı, cam binalarda saçak altı harf) Tabela türleri: bant tabela (fascia), çıkma tabela (hanging sign: pub), camda yaldız yazı, saçak altı harf (cam binalar).
 - [x] E3 (u344: ortalı, harf bandın ~%55'i, uzun ad iki satır, aradaki konsollar kalktı) Yazı tabelaya ortalanır, yüksekliği tabelanın ~%55'i, kenardan pay. Uzun ad iki satıra ya da kısaltmaya düşer, taşmaz.
 
 - [x] E4 (u345: gotik portal küçüldü, dış halka 3.33 → 2.82 m; gt_kapi / s_kapi olan binada bant kapı hücresini atlar, yazı uzun yanda) (u344'te görüldü) central_station: kapının kemerli alınlığı tabela bandına giriyor, ortadaki harfleri örtüyor. Kapı yüksekse bant kapı hücresini atlamalı ya da yazı iki yana bölünmeli.
@@ -94,5 +94,7 @@ Bu dosya iki bölümden oluşuyor:
 ## F. Sonraki tur (kod kısmı)
 - AtolyeKurucu.cs birleştiricisi ile pastel_parcalar.py bina() aynı mı? Her kural tek tek karşılaştırılacak.
 - ZeminYerlesim zemin kuralları: yol / kaldırım / bordür / yaya geçidi / rıhtım / yamaç komşuluk mantığı (C2'nin girişi).
+  u359 (C2-b): tarla, otopark, rıhtım türleri, T kavşağında yol ver, iki şeritli zebra, yuvarlatılmış kavşak bordürü eklendi;
+  Python ve C# kural kural aynı yazıldı (YENI_SEHIR.md > C2-b), Unity'de derlenmedi.
 - City3D'deki ölçek ve oturtma: OwnLotDepth, AtolyeBoyCarpani, ArsaOlculu, 12,5 / 14 m arsa.
 - Gece ve mevsim kopyaları (PastelKoseMevsim, gece ışığı kopyası): GarajToon'da karşılıkları.
