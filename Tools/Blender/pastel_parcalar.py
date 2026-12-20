@@ -4094,9 +4094,41 @@ def parmaklik_yan(g, c, u, o0, o1, z0=0.0, z1=None, h=1.05, n=4):
 
 AVLU = 1.15          # bodrum aydınlığının derinliği: cepheden kaldırım korkuluğuna
 
+# ---- u361: alan korkuluğu zemin kat ölçeğinden bağımsız. Gerçekte bodrum aydınlığının (area) ve ön bahçenin dökme demir
+# korkuluğu kaldırımdan ~1,0–1,1 m (Victoria dönemi en çok ~4 ft) sabit boydadır; zemin kat 3,6 m'ye uzayınca (ZEMIN_KAT) parça
+# düşeyde 1,2 kat ölçeklendiği için korkuluk da 1,26 m'ye uzuyordu. Artık kaldırım kenarındaki korkuluk (avlu() korkuluğu,
+# bahce_duvari()) parçanın içinde değil, eşinde ("<parça>__korkuluk") çizilir: korkuluk_ayir(ad) asıl parçayı korkuluksuz,
+# eşini yalnız korkulukla kurar; birleştirici eşi zemin katta aynı yere ölçeksiz (zs = 1) koyar. Basamak yanı korkulukları
+# (parmaklik_yan) basamaklarla birlikte ölçeklenir, parçada kalır. AtolyeKurucu.cs: KorkulukEk, aynı kural.
+KORKULUK_EK = "__korkuluk"
+_KORKULUK_G = None       # None: korkuluk parçanın kendisine çizilir; değilse bu geometriye (eş parça ya da atılan geometri)
+
+
+def _korkuluk_g(g):
+    return g if _KORKULUK_G is None else _KORKULUK_G
+
+
+def korkuluk_ayir(ad):
+    """ad parçasının kaldırım korkuluğunu eş parçaya (ad + KORKULUK_EK) taşır: asıl parça korkuluksuz, eşi yalnız korkuluk."""
+    asil = PARCA[ad]
+    grup, aciklama, hedef = PARCA_BILGI[ad]
+
+    def calistir(g, hedef_g):
+        global _KORKULUK_G
+        eski, _KORKULUK_G = _KORKULUK_G, hedef_g
+        try:
+            asil(g)
+        finally:
+            _KORKULUK_G = eski
+
+    PARCA[ad] = lambda g: calistir(g, G(ad + "_atilan"))
+    ekle(ad + KORKULUK_EK, grup, "Alan korkuluğu (u361: %s parçasının kaldırım korkuluğu; zemin kat ölçeğinden bağımsız)" % ad,
+         lambda g: calistir(G(ad + "_atilan"), g))
+
 
 def avlu(g, c, u0, u1, pencere_u=None, korkuluk=True):
-    """Bodrum aydınlığı (light well): koyu çukur tabanı, bodrum penceresinin görünen üstü, kaldırım kenarında korkuluk."""
+    """Bodrum aydınlığı (light well): koyu çukur tabanı, bodrum penceresinin görünen üstü, kaldırım kenarında korkuluk
+    (u361: korkuluk_ayir'la ayrılmış parçada eş parçaya çizilir)."""
     yer_levha(g, c, u0, u1, 0.0, AVLU - 0.08, 0.03, IZ_GOLGE)
     if pencere_u:
         a, b = pencere_u
@@ -4104,7 +4136,7 @@ def avlu(g, c, u0, u1, pencere_u=None, korkuluk=True):
         c.kutu(g, a - 0.06, b + 0.06, 0, 0.06, 0.5, 0.57, SILME)
         iz(g, c, (a + b) / 2 - 0.014, (a + b) / 2 + 0.014, 0.04, 0.5, IZ_BEYAZ, 0.02)
     if korkuluk:
-        parmaklik(g, c, u0, u1, AVLU)
+        parmaklik(_korkuluk_g(g), c, u0, u1, AVLU)
 
 
 def panelli_kapi(g, c, u0, u1, z0, z1, mat=None, cift=False, cam_ust=False):
@@ -4442,12 +4474,51 @@ def _oluk_kosu(g, c, u0, u1):
     c.kutu(g, u0, u1, OLUK_O + OLUK_R - 0.012, OLUK_O + OLUK_R + 0.012, -0.014, 0.012, DEMIR_S)     # ön kenar boncuğu
 
 
+def _oluk(g, ic0=False, ic1=False):
+    """Hücre boyu oluk. ic0 / ic1: u = 0 / u = HUCRE ucu iç köşede (u361): oluk OLUK_IC kadar kısa, köşeyi oluk_ic_kose doldurur."""
+    c = on()
+    u0, u1 = (OLUK_IC if ic0 else 0.0), (HUCRE - OLUK_IC if ic1 else HUCRE)
+    _oluk_kosu(g, c, u0, u1)
+    for uu in (0.35, 1.05, 1.75, 2.45):                                            # konsollar
+        if u0 < uu < u1:
+            c.kutu(g, uu - 0.016, uu + 0.016, 0.3, OLUK_O + OLUK_R + 0.01, -OLUK_R - 0.012, -OLUK_R + 0.002, DEMIR_S)
+
+
 @parca("cati", "Yağmur oluğu (u358: dökme demir yarım yuvarlak, konsollu; yalnız saçak kenarında)")
 def oluk(g):
+    _oluk(g)
+
+
+# ---- u361: L biçimli çatının iç köşesi. İki saçak oluğu iç köşede birbirinin içinden geçiyor, uçlarına da uç kapağı geliyordu
+# (iki oluk + iki kapak üst üste). Gerçekte iç köşede tek bir 90° iç köşe parçası (internal angle) olur: iki kol köşegende
+# gönye ile birleşir, düz oluklar bu parçanın iki ucuna oturur. İç köşe: hücrenin i yüzü saçak kenarı, i köşesinin ötesindeki
+# komşu (YON[i−1]) dolu ve çapraz hücrenin (i+1) yüzü de saçak kenarı. Oluk o uçta OLUK_IC kadar kısalır (oluk_ic*), köşe parçasını
+# u = 0 ucu iç köşede olan yüz koyar (her iç köşede bir kez), uç kapağı konmaz. AtolyeKurucu.Cati: aynı kural.
+OLUK_IC = OLUK_O + OLUK_R + 0.012       # öbür oluğun ön kenar boncuğunun dış yüzü: iç köşe parçasının kolları buraya kadar
+
+
+ekle("oluk_ic", "cati", "Yağmur oluğu, u = 0 ucu iç köşede (u361: iç köşe parçasına kadar)", lambda g: _oluk(g, True, False))
+ekle("oluk_ic_son", "cati", "Yağmur oluğu, u = HUCRE ucu iç köşede (u361)", lambda g: _oluk(g, False, True))
+ekle("oluk_ic_iki", "cati", "Yağmur oluğu, iki ucu da iç köşede (u361)", lambda g: _oluk(g, True, True))
+
+
+def oluk_parca(ic0, ic1):
+    """Oluk parçasının adı (uçların iç köşede olup olmadığına göre). AtolyeKurucu.cs: OlukParca."""
+    return ("oluk_ic_iki" if ic1 else "oluk_ic") if ic0 else ("oluk_ic_son" if ic1 else "oluk")
+
+
+@parca("cati", "Oluk iç köşesi (u361: L çatının iç köşesinde tek 90° iç köşe parçası, iki kol köşegende gönyeli)")
+def oluk_ic_kose(g):
+    # kök: hücre ortası; köşe (−A, −A), bu yüzün u = 0 ucu. Kol 1 bu yüzün oluğu (u boyunca), kol 2 köşeden ötedeki duvarın (u = 0
+    # düzlemi) oluğu (o boyunca, u = profilin o'su). Her profil noktası köşegende (u = o) başlar, OLUK_IC'de düz oluğa bağlanır.
     c = on()
-    _oluk_kosu(g, c, 0.0, HUCRE)
-    for uu in (0.35, 1.05, 1.75, 2.45):                                            # konsollar
-        c.kutu(g, uu - 0.016, uu + 0.016, 0.3, OLUK_O + OLUK_R + 0.01, -OLUK_R - 0.012, -OLUK_R + 0.002, DEMIR_S)
+    pr = _oluk_profil()
+    E = OLUK_IC
+    for (oa, za), (ob, zb) in zip(pr, pr[1:]):
+        levha(g, [c.p(oa, oa, za), c.p(ob, ob, zb), c.p(E, ob, zb), c.p(E, oa, za)], IZ_DEMIR, cift=True)
+        levha(g, [c.p(oa, oa, za), c.p(oa, E, za), c.p(ob, E, zb), c.p(ob, ob, zb)], IZ_DEMIR, cift=True)
+    ob0, ob1 = OLUK_O + OLUK_R - 0.012, OLUK_O + OLUK_R + 0.012
+    c.kutu(g, ob0, E, ob0, ob1, -0.014, 0.012, DEMIR_S)                             # ön kenar boncuğunun köşesi
 
 
 @parca("cati", "Oluk köşesi (u358: iki saçak kenarının birleştiği dış köşe)")
@@ -4771,6 +4842,9 @@ SACAK_YAZI = {"ck_giris": (1.3, 2.48, 2.3)}
 # u358 (E2): camda yaldız yazı. Vitrin parçası → (camın dış yüzünün cepheye göre yeri: kay y = −A + bu, yazı ortası z (kat ölçeğinden
 # önce), orta camın u ortası, en geniş sözcük (m)). AtolyeKurucu.cs: CamYaziYuz.
 CAM_YAZI_YUZ = {"vitrin": (0.115, 1.2, 1.4, 0.74), "pub_cephe": (-0.022, 1.3, 1.4, 0.74)}
+# u361: asılı tabela. Kapı parçası → (bant yerine konan pano parçası, yazının düşey kaydırması, dışa kaydırması (m)): yazı panonun
+# ortasında (2,66; bantta 2,54) ve ön yüzünde (o 0,30; bantta 0,13). AtolyeKurucu.cs: AsiliTabela.
+ASILI_TABELA = {"kiosk_kapak": ("kiosk_tabela", 0.12, 0.17)}
 
 
 def tabela_bant_parca(j, n):
@@ -5068,7 +5142,8 @@ BAHCE = 1.75         # ön bahçe duvarının cepheden uzaklığı
 
 
 def bahce_duvari(g, c, u0, u1):
-    """Alçak tuğla bahçe duvarı + taş harpuşta + kısa demir korkuluk."""
+    """Alçak tuğla bahçe duvarı + taş harpuşta + kısa demir korkuluk (u361: duvarıyla birlikte eş parçada, ölçeksiz)."""
+    g = _korkuluk_g(g)
     c.kutu(g, u0, u1, BAHCE - 0.09, BAHCE + 0.09, 0.0, 0.48, D, arka=True)
     c.kutu(g, u0, u1, BAHCE - 0.12, BAHCE + 0.12, 0.48, 0.56, PORTLAND, arka=True)
     parmaklik(g, c, u0, u1, BAHCE, 0.56, 0.5, 0.2, kaide=False)
@@ -5110,6 +5185,9 @@ def _cumba(g, c, alt=True, ust_kapak=True, bahce=False, tohum=5):
 ekle("v_cumba", "konut", "Victorian zemin: çokgen cumba, önde alçak bahçe duvarı + korkuluk", lambda g: _cumba(g, on(), True, False, True, 5))
 ekle("v_cumba_ust", "konut", "Victorian birinci kat: cumbanın devamı, üstü kurşun çatıcık", lambda g: _cumba(g, on(), False, True, False, 6))
 ekle("v_cumba_tek", "konut", "Victorian zemin: tek katlı cumba (üstü kurşun çatıcık), bahçe duvarı", lambda g: _cumba(g, on(), True, True, True, 7))
+# u361: kaldırım korkuluğu olan zemin kat parçaları (bahçe duvarı YALNIZ_BINA kuralında çizilmiyor: eşi boş kalırdı)
+for _ad in ("g_zemin", "g_kapi", "s_zemin", "s_kapi") + (() if YALNIZ_BINA else ("v_cumba", "v_cumba_tek")):
+    korkuluk_ayir(_ad)
 
 
 @parca("konut", "Victorian kapı: taş kemerli giriş, vitray camlı kapı, karo yol, bahçe kapısı babaları")
@@ -5769,6 +5847,17 @@ def kiosk_yan(g):
     c.kutu(g, 0.6, 2.2, 0, 0.05, 0.9, 2.1, DEMIR_S)                               # afiş çerçevesi
     cokgen(g, c, [(0.66, 0.96), (2.14, 0.96), (2.14, 2.04), (0.66, 2.04)], PM("Afis", "#efe6cf"), 0.052)
     cokgen(g, c, [(0.66, 1.5), (2.14, 1.5), (2.14, 2.04), (0.66, 2.04)], PM("Afis", "#b8382f"), 0.054)
+
+
+# u361: kiosk tabelası saçak alın tahtasına asılı. Eskiden tabela bandı (2,26–2,92) saçağın konsol ve diş sırasına (2,70–2,92)
+# giriyor, saçak tabelaya değiyordu. Parktaki büfe / gazete kulübelerinde tabela saçağın ön kenarından sarkan bir panodur: pano
+# saçak altına üst çıtasıyla tutturulur, konsolların önünde (2 cm boşluk), kepenk kutusunun önünde (4 cm), oluğun gerisinde kalır.
+@parca("zemin", "Kiosk tabelası (u361: saçak alın tahtasına asılı pano; konsolların ve kepenk kutusunun önünde, oluğun gerisinde)")
+def kiosk_tabela(g):
+    c = on()
+    c.kutu(g, 0.0, HUCRE, 0.24, 0.3, 2.42, 2.9, VR, arka=True)                   # pano
+    c.kutu(g, 0.0, HUCRE, 0.22, 0.32, 2.9, 2.92, SILME, arka=True)               # üst çıta: saçak altına (2,92) vidalı
+    c.kutu(g, 0.0, HUCRE, 0.23, 0.31, 2.4, 2.42, SILME2, arka=True)              # alt çıta
 
 
 @parca("zemin", "Kiosk ön yüzü: servis kapağı, tezgâh, yarı inik kepenk ve kepenk kutusu (u358)")
@@ -10786,6 +10875,8 @@ def yerlesim(t):
             if ad == "duvar_duz" and tarz == APARTMAN and not T["duvar"] and not cephe_yuzu:
                 cizilen = duz_varyant(x, y, i, k, tohum)
             koy(cizilen, x, y, z, i, r, zs=zs_k, grup=dg)
+            if k == 0 and cizilen + KORKULUK_EK in PARCA:
+                koy(cizilen + KORKULUK_EK, x, y, z, i, r, grup=dg)       # u361: alan korkuluğu zemin kat ölçeğinden bağımsız
             if kapi_yuzu:
                 kapi_parca[0] = cizilen                         # u345: tabela bandı yüksek portalı atlar
             if cephe_yuzu and tarz != KAIDE:
@@ -10887,8 +10978,12 @@ def yerlesim(t):
                     koy(ha, kx, ky, z_ust * ozk, 0, r, kay=(x, -A - o_on), olcek=px, grup="Duvar_On")
                 x += (harf_adim(ch, True) + HARF_ARA) * px
         elif metin and yaz:
+            asili = ASILI_TABELA.get(kapi_parca[0])        # u361: saçağa asılı pano (kiosk)
             for j, x in enumerate(yaz):                    # yazısız boş bant konmaz
-                koy(tabela_bant_parca(j, len(yaz)), x, ky, zb, 0, r, zs=sb, grup=bg)
+                koy(asili[0] if asili else tabela_bant_parca(j, len(yaz)), x, ky, zb, 0, r, zs=sb, grup=bg)
+            if asili:
+                zb += asili[1] * sb
+            o_yazi = 0.13 + (asili[2] if asili else 0.0)
             sira0 = yaz[0]
             W = len(yaz) * HUCRE
             sol = 0.75 if T["simge"] else 0.2
@@ -10900,7 +10995,7 @@ def yerlesim(t):
                 for ch in satir:
                     ha = harf_adi(ch, sans)
                     if ha:
-                        koy(ha, sira0, ky, zb + zm * sb - 3.5 * px, 0, r, kay=(x, -A - 0.13), olcek=px, grup=bg)
+                        koy(ha, sira0, ky, zb + zm * sb - 3.5 * px, 0, r, kay=(x, -A - o_yazi), olcek=px, grup=bg)
                     x += (harf_adim(ch, sans) + HARF_ARA) * px
             if T["simge"]:
                 koy(T["simge"], sira0, ky, zb + 2.54 * (sb - 1.0), 0, r, kay=(-A + 0.4, 0.0), grup=bg)      # madalyon parçada hücrenin ortasında
@@ -11180,20 +11275,33 @@ def _cati(bolge, b0, k, tohum, koy, renk, cokgenler, kutular, dolu, blok, sade, 
             return None
         return 0.6 if karma(x, y, i, tohum + 71) % 4 == 0 else None
 
+    def ic_bas(x, y, i):
+        """u361: i yüzünün u = 0 ucu (i köşesi) iç köşede: köşenin ötesindeki komşu dolu, çapraz hücrenin (i+1) yüzü saçak kenarı."""
+        (ax, ay), (bx, by) = YON[(i + 3) % 4], YON[i]
+        return dolu(x + ax, y + ay, k) and sacak_kenari(x + ax + bx, y + ay + by, (i + 1) % 4)
+
+    def ic_son(x, y, i):
+        """u361: i yüzünün u = HUCRE ucu ((i+1) köşesi) iç köşede: ötesindeki komşu dolu, çapraz hücrenin (i+3) yüzü saçak kenarı."""
+        (ax, ay), (bx, by) = YON[(i + 1) % 4], YON[i]
+        return dolu(x + ax, y + ay, k) and sacak_kenari(x + ax + bx, y + ay + by, (i + 3) % 4)
+
     for (x, y) in bolge:
         rr = renk(blok[(x, y, k)])
         sk = [sacak_kenari(x, y, i) for i in range(4)]
         for i in range(4):
             if sk[i]:
-                koy("oluk", x, y, z, i, rr)
+                ib = ic_bas(x, y, i)
+                koy(oluk_parca(ib, ic_son(x, y, i)), x, y, z, i, rr)
+                if ib:
+                    koy("oluk_ic_kose", x, y, z, i, rr)        # u361: iç köşe parçası (u = 0 ucu iç köşede olan yüz koyar)
         for i in range(4):
             a = (i + 3) % 4
             (ax, ay), (bx, by) = YON[a], YON[i]
             if sk[a] and sk[i]:
                 koy("oluk_kose", x, y, z, i, rr)
-            elif sk[i] and not sacak_kenari(x + ax, y + ay, i):
+            elif sk[i] and not sacak_kenari(x + ax, y + ay, i) and not ic_bas(x, y, i):
                 koy("oluk_son", x, y, z, i, rr)
-            elif sk[a] and not sacak_kenari(x + bx, y + by, a):
+            elif sk[a] and not sacak_kenari(x + bx, y + by, a) and not ic_son(x, y, a):
                 koy("oluk_son", x, y, z, a, rr, kay=(HUCRE, 0.0))
             bu = boru_u(x, y, i)
             if bu is not None:

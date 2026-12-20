@@ -1,17 +1,21 @@
 # Resources/YeniSehir
 
-`yerlesim.json`: yeni şehrin yol yerleşimi (C4-1, C4_PLAN.md). **Elle düzenlenmez**; `Tools/YeniSehir/c4_yerlesim.py`
-`Resources/Sehir/plan.json`'dan üretir (plan.json değişmez). C# yalnız okur ve mesh kurar (C4-3 / C4-4). Şemanın tamamı betiğin
-başındaki açıklamada.
+`yerlesim.json`: yeni şehrin yol yerleşimi (C4-1, C4_PLAN.md). `arsalar.json`: arsalar ve bina yönü (C4-2). **İkisi de elle
+düzenlenmez**; `Tools/YeniSehir/c4_yerlesim.py` (arsaları `c4_arsalar.py` ile) `Resources/Sehir/plan.json`'dan aynı çalıştırmada
+üretir (plan.json değişmez; `arsalar.json > kenar_sayisi` ve `k` alanları aynı çalıştırmanın `yerlesim.json > kenarlar`
+sırasıdır). C# yalnız okur ve mesh kurar (C4-3 / C4-4). Şemaların tamamı betiklerin başındaki açıklamada.
 
 ## Çalıştırma
 Repo kökünden (Assets/KuryeTycoon), Unity gerekmez (numpy + Pillow):
 
-    python3 Tools/YeniSehir/c4_yerlesim.py                 # ~16 s; yerlesim.json + YeniSehirTest/c4/*.png + denetim.txt
-    python3 Tools/YeniSehir/c4_yerlesim.py --pencere 58 82 10   # ek yakın önizleme (x, y, yarıçap)
+    python3 Tools/YeniSehir/c4_yerlesim.py                 # ~30 s; yerlesim.json + arsalar.json + YeniSehirTest/c4/*.png + denetim.txt
+    python3 Tools/YeniSehir/c4_yerlesim.py --pencere 58 82 10   # ek yakın önizleme (x, y, yarıçap): pencere.png + arsa_pencere.png
+    python3 Tools/YeniSehir/c4_yerlesim.py --arsa-yok           # yalnız yollar (C4-1)
+    python3 Tools/YeniSehir/c4_yerlesim.py --dolgu-kare         # eski davranış: kaldırım dışı her yol kare merkezine döşeme bağı
     python3 Tools/YeniSehir/c4_yerlesim.py --genis-kaldirim     # eski deneme: kaldırım kare ağına kadar genişler
 
-Çıktı tekrarlanabilir (aynı plan → bayt bayt aynı dosya). Önizlemeler (`sehir.png`, `merkez.png`, `capraz.png`) depoya girmez.
+Çıktı tekrarlanabilir (aynı plan → bayt bayt aynı dosya). Önizlemeler (`sehir.png`, `merkez.png`, `capraz.png`, `arsa_sehir.png`,
+`arsa_merkez.png`, `arsa_capraz.png`, `arsa_sanayi.png`, `arsa_banliyo.png`, `arsa_park.png`) depoya girmez.
 
 ## Kısa şema
 - Birim **kare** (1 kare = 10 oyun birimi = 14 m görünür boy), x doğu, y kuzey; kare (x, y)'nin merkezi (x, y). Atölye hücresi:
@@ -21,8 +25,11 @@ Repo kökünden (Assets/KuryeTycoon), Unity gerekmez (numpy + Pillow):
   çokgenleri), `isaretler` (yalnız konum), `kopruler` (tür, açıklık, tabla eni, kareler, ayak / kule konumları), `kapsama`.
 - Sınıflar: 1 Ana 4 × 2,8 m + 1,4 m kaldırım; 2 Cadde 2 × 2,8 + 2 × 1,4 m park şeridi + 2,8 m; 3 Sokak 2 × 2,8 + 2,8 m;
   4 Ara (mews) 2,8 m + 0,7 m ortak küp taş yüzey, bordürsüz. Bordür yarıçapı 4,2 / 4,2 / 2,8 / 1,4 m.
-- Kaldırımlar dar, sınıf tablosu eninde (Erman, 20.12). Kaplama kuralı: her yol karesinin merkezi taşıt yolu ya da kaldırım
-  üstünde; değilse en yakın kaldırımdan kısa döşeme bağı (`dolgu`). Kurye ve araç görüntüsü yol şeridine oturtulur (YolOturt,
+- Kaldırımlar dar, sınıf tablosu eninde (Erman, 20.12). Yol kare merkezleri kaplanmak zorunda değil (C4-2, 20.12): CityMap'in açılı
+  yollar boyunca merdiven biçimli kareleri yüzünden 3 981 merkezin 1 052'si kaldırım dışında kalıyordu ve her birine en yakın
+  kaldırımdan kısa bir döşeme bağı (`dolgu`) gidiyordu; gerçek sokakta olmayan bu çıkıntılar kalktı (`seritler.dolgu` boş;
+  `--dolgu-kare` eskisini üretir). Merkezlerin %100'ü bir sürüş şeridinin oturtma menzilinde (en uzak 1,21 kare;
+  `kapsama.merkez_oturt`), çoğu arsaların ön bahçesinde / avlusunda. Kurye ve araç görüntüsü yol şeridine oturtulur (YolOturt,
   C4-3); oyun mantığı (CityMap, FindPath, Yumusat) değişmez.
 
 ## YolOturt (C4-3)
@@ -75,3 +82,29 @@ Yüksek beton viyadük (514faa97) gerekmiyor: şehirde derin vadi geçen yol yok
 | 92915bda-image.png | Margit Köprüsü: taş ayaklar üstünde sarı çelik kemer açıklıkları | `celik_kemer` |
 | b3c3cd58-image.png | Erzsébet Köprüsü: beyaz asma kuleleri, geniş tabla | `beyaz_asma` |
 | ee5129ad-image.png | kuşbakışı: yollu, ağaçlı park; yanında sık yapı adalı cadde | ada / park kenarı ilişkisi (C4-2, C4-6) |
+
+## Arsalar (`arsalar.json`, C4-2; C4-3 binaları buraya koyar)
+Erman referans resim yerine araştırma istedi (20.12). Kaynaklar: Urban Design Compendium (dar arsa ~5 × 20 m; ticari / sanayi /
+kamu 15–20 × 30–40 m, küçük arsalarla sarılır), Surrey Healthy Streets 4.6 (blok 50–150 m; binalar sokağa bakar, sağır cephe yok),
+Wikipedia: Byelaw terraced house (1,8 m'lik ön bahçe, uzun dar arka avlu, 8–12 evlik sıralar), Mews (sıra evlerin arkasındaki
+servis sokağı, iki yanda ahır, arkası evlerin bahçesine yaslanır), Historic England "Town Houses" (dar cephe, çift derinlikli
+plan, ana caddelerde zemin katı dükkân, mews evleri evlere avlu / bahçeyle bağlı).
+- **Mahalle tipi** CityMap semtinden: M çarşı (high street), O sıra ev, E / B ikiz ev, V villa, U şehir kenarı evi, H kule, C kampüs,
+  W sanayi, A AVM. Sınıf 4 (ara sokak) kenarında konut / çarşı → mews. Yolun karşısı park / mezarlıksa konut ve kule → park kenarı
+  (parka bakan büyük sıra ev, müstakil ev, mansion block). P, Z, R, G, D, kır, su: arsa yok.
+- **Ölçüler** (`turler`, m; en: en az / tipik / en çok): çarşı 5 / 6 / 7,5, derinlik ≤ 30, bina 15, bina çizgisinde · sıra ev
+  4,5 / 5,2 / 6, ≤ 28, bina 10, 1,8 m ön bahçe · mews 4 / 5 / 6, ≤ 9, bahçesiz · ikiz ev 7 / 8 / 9 (çiftin yarısı), ≤ 40, 6 m
+  ön bahçe · villa 15 / 19 / 25, ≤ 50 · şehir kenarı 12 / 15 / 20 · kule 25 / 30 / 40 · kampüs 30 / 40 / 60 · sanayi 20 / 30 / 45,
+  ≤ 60, önde yükleme avlusu · AVM 40 / 60 / 90 · parka bakan sıra ev 6 / 7 / 8. CityMap blokları çoğu yerde 2–3 kare (28–42 m)
+  derin: sırt sırta iki arsa bloğu ortadan böler; dar blokta `bina` ≤ derinliğin %65'i, `geri` kalanın ≤ %35'i (arkada bahçe kalır).
+- **Ön yön**: her arsa kendi cephe hattının yoluna bakar (`aci`: arsadan yola). Köşe arsası iki yoldan sınıfı büyük olana bakar
+  (`kose` yan cephe); küçük yolun ilk 0,5–1,2 karesi köşe binasının yan cephesidir. İki yola bakan kareler (arka sokaklı arsa)
+  büyük yola bakar; kapısı (CityMap.GetDoor) arka / yan sokakta kalabilir (kurye arka girişe gelir).
+- **Kareler**: `adres` her yola bakan yapı karesini (3 125) arsalarına bağlar (ilki ana arsa: kare merkezinin cephe izdüşümü onda;
+  sıra evde öbürleri aynı karenin cephe payındaki komşu evler). `kareler` boş ve `sahip` null olan arsa adressiz dolgudur (sokak
+  sırası kesilmesin diye; oyunda sipariş yok). `arka`: arsanın içinde kalan iç kareler (arka bahçe / avlu); listede olmayan iç
+  kareler blok içidir (C4-6 dolgu).
+- **Denetim** (`denetim`, `YeniSehirTest/c4/denetim.txt`): arsasız yapı karesi 0 / 3 125; arsa ön yüzünün %99,2'si kaldırım
+  kenarında; kapı karesi arsanın yolunda %93,0, köşe arsasının yan yolunda %2,7, kalan %4,3 iki yola bakan karede öbür yolda; arsalar
+  arası örtüşme %0,02; kare merkezlerinin %76'sı kendi ana arsasının içinde, %95'i 0,38 kareden yakın. Önizleme: `arsa_*.png`
+  (renk türü, koyu şerit önerilen bina, ok ön yön, halka köşe arsası, beyaz nokta arsalı yapı karesi).

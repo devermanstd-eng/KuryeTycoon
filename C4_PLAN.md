@@ -35,10 +35,13 @@ plan.json'dan üretim, Atölye parçaları ve tasarımlarıyla. plan.json hiç d
 | 2 Cadde | 2 × 2,8 + 2 × 1,4 park şeridi | 2,8 m | 1,00 | kesikli orta çizgi, ana caddelerde çift sarı |
 | 3 Sokak | 2 × 2,8 m | 2,8 m | 0,80 | orta çizgi yok; büyük yola çıkışta çift kesikli "yol ver" |
 | 4 Ara (mews) | 2,8 m | 0–0,7 m | 0,2–0,3 | ortak küp taş yüzey, bordürsüz |
-Kavşak bordür yarıçapı 1,4 / 2,8 / 4,2 m. Kaldırımlar tablodaki dar enlerde (Erman, 20.12): her yol karesinin merkezi asfalt ya da
-kaldırım üstünde (değilse küçük döşeme bağı); kurye ve araç görüntüsü en yakın sürüş şeridine oturtulur (YolOturt, soldan akış),
-2 000 rastgele FindPath + Yumusat yolculuğunun örneklerinin %100'ü oturtma menzilinde. Kapılar GetDoor'un
-verdiği yola bakar; bina izdüşümü yol şeridine değmez (değerse küçük tasarım → 0,1 kare geri çekme → bahçe). CityMap değişmez.
+Kavşak bordür yarıçapı 1,4 / 2,8 / 4,2 m. Kaldırımlar tablodaki dar enlerde (Erman, 20.12); kurye ve araç görüntüsü en yakın sürüş
+şeridine oturtulur (YolOturt, soldan akış), 2 000 rastgele FindPath + Yumusat yolculuğunun örneklerinin ve bütün yol kare
+merkezlerinin %100'ü oturtma menzilinde. Yol kare merkezlerine döşeme bağı yok (C4-2, 20.12: kaldırım dışında kalan 1 052 merkeze
+giden kısa çıkıntılar kalktı; merkezler arsaların ön bahçesinde / avlusunda kalır). Binalar arsalarının cephe hattına bakar (C4-2,
+`Resources/YeniSehir/arsalar.json`): köşe ve iki yola bakan karede büyük yola; GetDoor'un kapı karesi %93 aynı yolda, %2,7 köşenin
+yan yolunda, kalanında arka / yan sokakta (arka giriş). Bina izdüşümü yol şeridine değmez (arsa ön yüzü bina çizgisinde, kaldırımın
+dış kenarında). CityMap değişmez.
 
 ## Bina seçimi
 Kat sayısı Addresses.Floors(t)'ye uyar (asansör ve sipariş kat bilgisi ona bağlı); HighRise 6–12 ve Mixed 7 kat için AtolyeKurucu'ya
@@ -52,7 +55,8 @@ drive-thru / müstakil / otoparklı sürüm). Merkez ofis ve kendi dükkânlar (
 ## Adımlar (her biri bir ajan + bir denetim)
 C4-0 sözleşme imzası (CityMap çıktılarının özeti, 5 tohum) + toplu_test taban ölçümü · C4-1 Python çekirdek: eşleme, yol grafiği,
 kavşaklar, yetim kare bağlantıları, şeritler (referans: Londra sokak kesitleri, kavşak bordürleri, köprüler) · C4-2 parseller ve
-yönler (referans: semt türü başına sokak fotoğrafı) · C4-3 Unity'de yalnız binalar (KuryeTycoon.YeniSehir bayrağı arkasında); kurye / araç görüntüsünü yol şeridine oturt
+yönler (yapıldı, 20.12: referans resim yerine araştırma; arsalar.json, mahalle tipi CityMap semtinden, köşe arsası büyük yola,
+Resources/YeniSehir/OKU.md > Arsalar) · C4-3 Unity'de yalnız binalar (KuryeTycoon.YeniSehir bayrağı arkasında); kurye / araç görüntüsünü yol şeridine oturt
 (YolOturt), mantık aynı (CityMap / FindPath / Yumusat değişmez; yerlesim.json > oturt dizini ve siniflar.ileri şerit ofsetleri) ·
 C4-4 yol şeritleri, kavşaklar, bordürler, köprüler · C4-5 Londra işaretleri · C4-6 dolgular, park, meydan, nehir + rıhtım
 (referans: Thames rıhtımı, Londra park kenarı) · C4-7 kırsal (referans: İngiliz tarlaları) · C4-8 dükkânlar, merkez ofis, kendi

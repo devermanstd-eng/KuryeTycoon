@@ -23,7 +23,7 @@ namespace KuryeTycoon
     {
         public static bool Acik = true;
         /// <summary>Bina üretim kodunun sürümü: AtolyeKurucu'nun ürettiği mesh değişince artır (önbellek geçersiz olur).</summary>
-        public const int UreticiSurum = 2;   // u358: zemin kat yüksekliği (C1a), oluk, plan.zeminKat önbellekte
+        public const int UreticiSurum = 3;   // u361: alan korkuluğu eşi, oluk iç köşesi, kiosk asılı tabelası (u358: zemin kat yüksekliği (C1a), oluk, plan.zeminKat önbellekte)
         const int Surum = 2;          // dosya biçimi (u146: 2 = köşe ve indeks baytları karıştırılmış, indeksler fark olarak)
         const uint Imza = 0x4B54414F; // "OATK"
 

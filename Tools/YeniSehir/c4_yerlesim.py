@@ -4,7 +4,8 @@ Kurye Tycoon — C4-1 yerleşim çekirdeği (C4_PLAN.md). Çevrimdışı; yalnı
 
 Okur:  Resources/Sehir/plan.json   (değişmez: SehirPlani.Kimlik ve oyun mantığı aynı kalır)
 Yazar: Resources/YeniSehir/yerlesim.json  (C# yalnız okur ve mesh kurar)
-       YeniSehirTest/c4/*.png + denetim.txt (depoya girmez: önizleme ve denetim raporu)
+       Resources/YeniSehir/arsalar.json   (C4-2 arsalar ve bina yönü: c4_arsalar.py; --arsa-yok ile atlanır)
+       YeniSehirTest/c4/*.png + denetim.txt (depoya girmez: önizleme ve denetim raporu; arsa_*.png arsa önizlemeleri)
 
 Kullanım (repo kökünden, yani Assets/KuryeTycoon):
     python3 Tools/YeniSehir/c4_yerlesim.py            # yerlesim.json + önizlemeler
@@ -34,7 +35,8 @@ yerlesim.json şeması (surum 1; bütün uzunluklar kare biriminde, sayılar 3 o
                "kavsak": [[d, [...]], ...]                   düğüm d'nin taşıt yolu çokgeni (yuvarlatılmış bordür köşeleriyle)
                "kavsak_kaldirim": [[d, [...]], ...]          kavşak köşesi kaldırımları (bordür kavsinden bina çizgisine)
                "dolgu": [[tur, [...]], ...]}                  kaplama dolgusu (döşeme): tur 0 kare merkezi / komşu kare arası,
-                                                              1 FindPath + Yumusat yolculuğu
+                                                              1 FindPath + Yumusat yolculuğu. Varsayılan üretimde BOŞ (C4-2):
+                                                              yalnız --dolgu-kare / --genis-kaldirim denemelerinde dolar
   isaretler   [{"tur", ...}, ...] yalnız konum (C4-5 çizer). k: kenar, s: kenar boyunca yay (kare), yan: +1 sol / −1 sağ,
               aci: yolun yönü (derece, +x'ten saat yönünün tersine), en / boy: kare.
               zebra {k, s, x, y, aci, en, boy, durma: [s, s] kesikli durma çizgileri, zikzak: [[s0, s1], [s2, s3]] iki bordür
@@ -53,9 +55,11 @@ yerlesim.json şeması (surum 1; bütün uzunluklar kare biriminde, sayılar 3 o
               0,79 kare içindeki kenarları kesin listede). YolOturt: konumun karesinden aday kenarlar → orta çizgiye izdüşüm →
               hareket yönü kenarın yönüyle aynıysa +ileri, değilse −ileri ofset → şerit noktası.
   kapsama     denetim sayıları (kare merkezi, komşu arası, Yumusat kısa yolları, yolculuk örnekleri; yüzde)
-Varsayılan dar kaldırım (Erman, 20.12): kaldırımlar sınıf tablosu eninde; yalnız kaldırım dışında kalan yol kare merkezlerine
-en yakın kaldırımdan kısa bir döşeme bağı (dolgu tur 0) gider. Komşu kare arası ve Yumusat kısa yolları kaplanmaz: kurye ve araç
-görüntüsü YolOturt ile şeride oturur (mantık aynı). --genis-kaldirim denemesinde kaldırım dış kenarı en çok 1 kare açılır ve
+Varsayılan dar kaldırım (Erman, 20.12): kaldırımlar sınıf tablosu eninde. Kaldırım dışında kalan yol kare merkezlerine (CityMap'in
+açılı yol boyunca merdiven biçimli kareleri, 1 052 kare) eskiden birer kısa döşeme bağı gidiyordu; gerçek sokakta olmayan bu
+çıkıntılar C4-2'de kalktı (--dolgu-kare eski davranışı geri getirir). Kare merkezlerinin hepsi bir sürüş şeridinin oturtma menzilinde
+(kapsama.merkez_oturt), çoğu arsaların ön bahçesinde / avlusunda kalır. Komşu kare arası ve Yumusat kısa yolları da kaplanmaz:
+kurye ve araç görüntüsü YolOturt ile şeride oturur (mantık aynı). --genis-kaldirim denemesinde kaldırım dış kenarı en çok 1 kare açılır ve
 kavşak köşesi kaldırımı dışbükey zarfla büyür (bordür kavsi kirişinin altına biraz girebilir; taşıt yolu üstte).
 Çokgenler düz [x0, y0, x1, y1, ...] listesidir; kapanış noktası tekrarlanmaz. Katman sırası: kaldırım < kavşak kaldırımı < dolgu <
 taşıt yolu < kavşak (kaldırım çokgenleri taşıt yolunun altına girmez, yalnız kavşak köşelerinde bordür kavsi ile biter).
@@ -70,6 +74,7 @@ BURA = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.normpath(os.path.join(BURA, "..", ".."))
 PLAN = os.path.join(KOK, "Resources", "Sehir", "plan.json")
 CIKTI = os.path.join(KOK, "Resources", "YeniSehir", "yerlesim.json")
+ARSA_CIKTI = os.path.join(KOK, "Resources", "YeniSehir", "arsalar.json")
 ONIZLEME = os.path.join(KOK, "YeniSehirTest", "c4")
 
 KARE_M = 14.0                       # görünür kare boyu (m)
@@ -935,8 +940,10 @@ def seritleri_kur(dugum, kenar):
                 kp = [Li, Lo] + ([O + kz["Xo"]] if kz["Xo"] is not None else []) + [Roj, Rj] + yay[::-1]
             else:
                 kp = [Li, Lo, Roj, Rj]
-            koseler[d].append(dict(a0=l[i][0], a1=l[j][0], dis=[Lo] + ([O + kz["Xo"]] if (kz is not None and kz["Xo"] is not None
-                                   and kz["si"] <= tt[i] + 1e-6 and kz["sj"] <= tt[j] + 1e-6) else []) + [Roj]))
+            xo_ok = kz is not None and kz["Xo"] is not None and kz["si"] <= tt[i] + 1e-6 and kz["sj"] <= tt[j] + 1e-6
+            # C4-2 (arsalar): köşenin iki kolu (kenar, uç 0 a / 1 b) ve bina çizgisi köşesi (Xo, mutlak; yoksa None)
+            koseler[d].append(dict(a0=l[i][0], a1=l[j][0], dis=[Lo] + ([O + kz["Xo"]] if xo_ok else []) + [Roj],
+                                   ki=l[i][1], uci=l[i][2], kj=l[j][1], ucj=l[j][2], xo=(O + kz["Xo"]) if xo_ok else None))
             Q = np.array(kp)
             if abs(alan(Q)) > 1e-5:
                 kk.append((d, Q if alan(Q) > 0 else Q[::-1]))
@@ -1704,6 +1711,12 @@ def main():
                     help="eski deneme: komşu kare arası ve Yumusat kısa yolları da kaldırımla kaplansın (kaldırım 1 kareye kadar "
                          "genişler). Varsayılan dar kaldırım: sınıf tablosu enleri; kuryeler görselde şeride oturtulur (YolOturt)")
     ap.add_argument("--pencere", type=float, nargs=3, metavar=("X", "Y", "YARICAP"), help="ek yakın önizleme (pencere.png)")
+    ap.add_argument("--dolgu-kare", action="store_true",
+                    help="eski davranış: kaldırım dışında kalan her yol kare merkezine en yakın kaldırımdan döşeme bağı (1 052 kısa "
+                         "çıkıntı). Varsayılan kapalı: kurye görüntüsü YolOturt ile şeride oturur, kare merkezleri arsaların ön "
+                         "bahçesinde / avlusunda kalır (C4-2)")
+    ap.add_argument("--arsa-yok", action="store_true", help="C4-2 arsalarını (arsalar.json) üretme")
+    ap.add_argument("--arsa-cikti", default=ARSA_CIKTI)
     a = ap.parse_args()
     t0 = time.time()
     plan = Plan(a.plan)
@@ -1832,8 +1845,11 @@ def main():
         genisleyen_kose = len(kose_ek)
     # 2) kalan eksikler: dolgu (döşeme kapsülü). tur 0: kare merkezi / komşu arası, 1: yolculuk
     dolgu = []
-    if not a.genis_kaldirim:
-        # dar kaldırım (varsayılan): yalnız kaldırım dışında kalan kare merkezleri, en yakın kaldırıma kısa bir döşeme bağıyla
+    disarida_merkez = int((~ras.var_cok(merk)).sum())
+    if not a.genis_kaldirim and a.dolgu_kare:
+        # --dolgu-kare (eski): kaldırım dışında kalan kare merkezleri, en yakın kaldırıma kısa bir döşeme bağıyla. Varsayılan kapalı:
+        # bu merkezler CityMap'in merdiven biçimli yol karelerinden (açılı yolun yanındaki kareler) gelir; gerçek bir sokakta böyle
+        # çıkıntı olmaz. Kurye görüntüsü YolOturt ile şeride oturur, kareler arsaların ön bahçesi / avlusu olur (C4-2).
         for p, ok in zip(merk, ras.var_cok(merk)):
             if ok:
                 continue
@@ -1886,6 +1902,9 @@ def main():
     ornek = [yolculuk_noktalari(y, b, 0.25) for y, b in dog]
     ornek = np.concatenate([o for o in ornek if len(o)]) if dog else np.zeros((0, 2))
     lane = oturt_olc(plan, kenar, dizin, ornek)
+    merk_serit = oturt_olc(plan, kenar, dizin, merk)       # yol kare merkezlerinin en yakın sürüş şeridine uzaklığı
+    if not (a.genis_kaldirim or a.dolgu_kare):
+        eksik_merkez = merk[merk_serit > YOL_OTURT]          # dar kaldırım: yalnız oturtma menzili dışındaki kare merkezleri eksik
     oturt = {f"{r:g}": round(100 * float((lane <= r).mean()), 3) for r in (0.25, 0.5, 0.75, 1.0, 1.5, YOL_OTURT)}
     oturt["ornek"] = int(len(lane)); oturt["en_uzak"] = round(float(lane[np.isfinite(lane)].max()), 3) if len(lane) else 0
     oturt["menzil"] = YOL_OTURT
@@ -1920,6 +1939,9 @@ def main():
         genisleyen_kaldirim=genisleyen, genisleyen_kose=genisleyen_kose, eksik_nokta_ilk=dict(neden),
         yumusat_kapsami=0 if not a.genis_kaldirim else 1,
         dolgu_kare=sum(1 for t, _ in dolgu if t == 0), dolgu_yolculuk=sum(1 for t, _ in dolgu if t == 1),
+        kaplama_disi_merkez=disarida_merkez,
+        merkez_oturt=round(100 * float((merk_serit <= YOL_OTURT).mean()), 3),
+        merkez_serit_en_uzak=round(float(merk_serit[np.isfinite(merk_serit)].max()), 3),
         raster_kare_px=RASTER,
     )
     adlar = []
@@ -1962,6 +1984,17 @@ def main():
         json.dump(veri, f, ensure_ascii=False, separators=(",", ":"))
     boyut = os.path.getsize(a.cikti)
 
+    # ---- C4-2 arsalar ve bina yönü (c4_arsalar.py → arsalar.json)
+    arsa = arsa_denetim = None
+    if not a.arsa_yok:
+        import c4_arsalar
+        t_a = time.time()
+        kap_poli = [Q for _, Q in tasit] + [Q for _, _, Q in kaldirim] + [Q for _, Q in kv] + [Q for _, Q in kk] + [Q for _, Q in dolgu]
+        arsa = c4_arsalar.arsalar_kur(plan, kenar, dugum, koseler, kap_poli, kapilar(plan), dizin)
+        arsa_denetim = c4_arsalar.denetle(plan, kenar, dizin, arsa)
+        arsa_boyut, arka_say = c4_arsalar.yaz(plan, kenar, arsa, arsa_denetim, a.arsa_cikti)
+        t_arsa = time.time() - t_a
+
     rapor = []
     rapor.append(f"C4-1 yerleşim ({plan.kimlik}) — {time.strftime('%Y-%m-%d %H:%M')}")
     rapor.append(f"plan çizgisi {len(cizgiler)} (+{atilan} tek noktalı atıldı), bağlantı yolu {len(bag)} (meydan halkası dahil), "
@@ -1984,6 +2017,21 @@ def main():
     rapor.append(f"eksik kare merkezi {len(eksik_merkez)}, doğrulamada kaldırım dışı örnek {d_eksik}")
     rapor.append("YolOturt (doğrulama yolculuklarının 0,25 adımlı örnekleri, en yakın sürüş şeridine uzaklık ≤ r, %): " +
                  json.dumps(oturt, ensure_ascii=False))
+    rapor.append(f"dolgu (döşeme bağı) {len(dolgu)}; kaldırım dışında kalan yol kare merkezi {disarida_merkez} (önceden her birine "
+                 f"bir bağ: --dolgu-kare); yol kare merkezlerinin oturtma menzilinde olanı %{kapsama['merkez_oturt']}, en uzak "
+                 f"{kapsama['merkez_serit_en_uzak']} kare")
+    if arsa is not None:
+        say_t = defaultdict(int); say_tip = defaultdict(int)
+        for r_ in arsa["arsalar"]:
+            say_t[r_["tur"]] += 1; say_tip[r_["tip"]] += 1
+        rapor.append(f"arsa {len(arsa['arsalar'])} (adresli {sum(r_['adres'] for r_ in arsa['arsalar'])}, adressiz dolgu "
+                     f"{sum(1 for r_ in arsa['arsalar'] if not r_['adres'] and not r_['sahip'])}); köşe {arsa['kose']}, "
+                     f"daralan {arsa['daralan']}, düşen {arsa['dusen']} (kareleri komşu arsaya {arsa['aktarilan']}); arka bahçe / avlu "
+                     f"karesi {arka_say}")
+        rapor.append("arsa tipi: " + ", ".join(f"{k} {v}" for k, v in sorted(say_tip.items())) + " | tür: " +
+                     ", ".join(f"{k} {v}" for k, v in sorted(say_t.items())))
+        rapor.append("arsa denetimi: " + json.dumps(arsa_denetim, ensure_ascii=False))
+        rapor.append(f"arsalar.json {arsa_boyut / 1e6:.2f} MB, {t_arsa:.1f} s")
     rapor.append(f"yerlesim.json {boyut / 1e6:.2f} MB, graf {t_graf:.1f} s, toplam {time.time() - t0:.1f} s")
     print("\n".join(rapor))
 
@@ -2003,11 +2051,44 @@ def main():
             px_, py_, r_ = a.pencere
             onizleme(plan, sonuc, os.path.join(a.onizleme, "pencere.png"), 40 if r_ <= 15 else 20,
                      (px_ - r_, py_ - r_, px_ + r_, py_ + r_), True, eks)
+        if arsa is not None:
+            import c4_arsalar
+            yl = dict(kaldirim=[Q for _, _, Q in kaldirim], kk=kk, tasit=[Q for _, Q in tasit], kv=[Q for _, Q in kv])
+            yl["kk"] = [Q for _, Q in kk]
+            c4_arsalar.onizleme(plan, kenar, yl, arsa, os.path.join(a.onizleme, "arsa_sehir.png"), 8)
+            c4_arsalar.onizleme(plan, kenar, yl, arsa, os.path.join(a.onizleme, "arsa_merkez.png"), 40,
+                                (mx - 14, my - 12, mx + 14, my + 12))
+            c4_arsalar.onizleme(plan, kenar, yl, arsa, os.path.join(a.onizleme, "arsa_capraz.png"), 40,
+                                (cx - 14, cy - 12, cx + 14, cy + 12))
+            for ad_, harf_ in (("sanayi", "W"), ("banliyo", "E"), ("park", "P")):
+                qx, qy = semt_penceresi(plan, harf_)
+                c4_arsalar.onizleme(plan, kenar, yl, arsa, os.path.join(a.onizleme, f"arsa_{ad_}.png"), 40,
+                                    (qx - 12, qy - 10, qx + 12, qy + 10))
+            if a.pencere:
+                c4_arsalar.onizleme(plan, kenar, yl, arsa, os.path.join(a.onizleme, "arsa_pencere.png"), 40 if r_ <= 15 else 20,
+                                    (px_ - r_, py_ - r_, px_ + r_, py_ + r_))
         with open(os.path.join(a.onizleme, "denetim.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(rapor) + f"\nçapraz semt penceresi merkezi: {cx:.0f}, {cy:.0f}\n")
             if len(eksik_merkez):
                 f.write("eksik kare merkezleri: " + ", ".join(f"({int(x)},{int(y)})" for x, y in eksik_merkez) + "\n")
     return 0
+
+
+def semt_penceresi(plan, harf):
+    """Önizleme penceresi: o semt harfinin (park için park karesinin) yola bakan karelerinin en yoğun olduğu 24 × 20'lik bölge."""
+    yog = defaultdict(int)
+    for y in range(plan.H):
+        for x in range(plan.W):
+            z = plan.zone[y, x]
+            hedef = (z == "P" or plan.harf[y, x] == "P") if harf == "P" else z == harf
+            if hedef and not plan.yol[y, x] and any(plan.yolmu(x + dx, y + dy) for dx, dy in YON):
+                yog[(x // 6, y // 6)] += 1
+    best, bv = (plan.W // 2, plan.H // 2), -1
+    for (hx, hy) in sorted(yog):
+        v = sum(yog.get((hx + dx, hy + dy), 0) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+        if v > bv:
+            bv, best = v, (hx * 6 + 3, hy * 6 + 3)
+    return best
 
 
 def capraz_semt(kenar):
