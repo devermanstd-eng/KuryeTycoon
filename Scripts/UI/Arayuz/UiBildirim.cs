@@ -116,6 +116,13 @@ namespace KuryeTycoon
                     else { simge = "bil_onay"; bas = Dil.L("Harika"); }
                     return;
                 default:
+                    // u322: "İpucu: …" diye başlayan uyarı (öğle yoğunluğu yaklaşıyor) ipucu görünümünde: metninde "iptal" geçiyor
+                    // diye kırmızı "İptal" bildirimi gibi çıkıyordu
+                    if ((t.text ?? "").StartsWith(Dil.L("İpucu"), System.StringComparison.Ordinal))
+                    {
+                        renk = new Color32(232, 120, 20, 255); simge = "bil_ipucu"; bas = Dil.L("İpucu");
+                        return;
+                    }
                     renk = new Color32(229, 53, 43, 255);
                     if (V("§bildirim-iptal: iptal")) { simge = "bil_iptal"; bas = Dil.L("İptal"); }
                     else if (V("§bildirim-para: ceza|vergi|çalındı|iflas")) { simge = "fatura"; bas = Dil.L("Para"); }

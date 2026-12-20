@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	репутация {0:0.00} · курьеров: {1
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}: теряется {2:0}%
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Выведи больше курьеров (найм, смены, надбавка за час пик) или предложи доставку ко времени: такие заказы переносят спрос на спокойные часы.
 İtibar ve kurye sayısı	Репутация и число курьеров
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	У тебя несколько евро и велосипед. С тобой работают 2 магазина; первые заказы ты развезёшь сам.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Первый заказ назначь сам: «Заказы > Назначить». Нанимай курьеров, когда появятся деньги.\n\n
+saat	ч

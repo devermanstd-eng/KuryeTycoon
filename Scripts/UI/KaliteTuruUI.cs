@@ -228,10 +228,15 @@ namespace KuryeTycoon
             {
                 yield return new WaitForSecondsRealtime(2f);
                 KurulumProfilEsitle();
-                gb.StartGame();
+                // Oyundaki gibi yükleme perdesiyle: perde, açılıştan sonraya kalan şehir işleri (binalar, donatılar) bitene dek
+                // bekler. Doğrudan StartGame'de şehir dakikalarca yarım kalıyor, görüntüler boş arsalarla çıkıyordu.
+                YuklemePerdesi.Baslat(() => GameBootstrap.I.StartGame(), ArmaVeri.Simdiki);
+                yield return null;
+                yield return null;
             }
-            float bitis = Time.realtimeSinceStartup + 30f;
-            while ((!uiHazir || YuklemePerdesi.Acik) && Time.realtimeSinceStartup < bitis) yield return null;
+            float bitis = Time.realtimeSinceStartup + 300f;
+            while ((gb == null || !gb.Started || !uiHazir || YuklemePerdesi.Acik || (City3D.I != null && City3D.I.AcilisIlerleme < 1f))
+                   && Time.realtimeSinceStartup < bitis) yield return null;
             yield return new WaitForSecondsRealtime(5f);
             if (SaveSystem.I != null) SaveSystem.I.autoSave = false;
             if (Guide.I != null) Guide.I.FinishTutorial();
@@ -273,6 +278,10 @@ namespace KuryeTycoon
                 mc.GitHemen(odak, a.zoom);
                 fotoModu = true;
                 fotoIpucuBitis = 0f;
+                yield return null;
+                // kamera sıçrayınca yakındaki binaların kurulması sürebilir (arka planda kare hızı düşük): bitene dek bekle
+                float kurBitis = Time.realtimeSinceStartup + 40f;
+                while (City3D.I != null && City3D.I.AcilisIlerleme < 1f && Time.realtimeSinceStartup < kurBitis) yield return null;
                 yield return new WaitForSecondsRealtime(4f);   // ışık, binalar, ekran efektleri otursun
                 yield return StartCoroutine(TestCek(Path.Combine(klasor, $"harita_{++no:00}_{a.ad}.jpg")));
                 if (a.ad == "gunduz_orta")

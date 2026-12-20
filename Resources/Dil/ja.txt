@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	評判 {0:0.00} · 配達員 {1} 人
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}：{2:0}% を逃している
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	稼働する配達員を増やす（新規雇用、シフト、ピーク手当）か、予約配達を提供しよう。予約注文は需要を空いている時間へ移す。
 İtibar ve kurye sayısı	評判と配達員数
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	手元には数ユーロと自転車が1台。2店舗が取引してくれます。最初の荷物は自分で運びましょう。\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	最初の注文は自分で割り当てます：注文 > 割り当て。稼いだら配達員を雇いましょう。\n\n
+saat	時間

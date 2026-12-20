@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	口碑 {0:0.00} · {1} 名骑手
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}：流失 {2:0}%
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	增加在岗骑手（招人、排班、高峰补贴），或提供预约配送：预约订单会把需求移到清闲时段。
 İtibar ve kurye sayısı	口碑与骑手数量
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	你只有几欧元和一辆自行车。有 2 家店与你合作；最初的包裹由你亲自配送。\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	第一单由你派：订单 > 派单。赚到钱后就招骑手。\n\n
+saat	小时

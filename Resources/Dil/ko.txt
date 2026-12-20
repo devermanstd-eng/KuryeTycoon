@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	평판 {0:0.00} · 라이더 {1}명
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% 놓침
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	일하는 라이더를 늘리거나(신규 채용, 근무조, 혼잡 수당) 예약 배달을 제공하세요. 예약 주문은 수요를 한가한 시간으로 옮깁니다.
 İtibar ve kurye sayısı	평판과 라이더 수
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	가진 건 몇 유로와 자전거 한 대. 가게 2곳이 함께합니다. 첫 배달은 직접 뛰어야 해요.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	첫 주문은 직접 배정하세요: 주문 > 배정. 돈을 벌면 라이더를 고용하세요.\n\n
+saat	시간

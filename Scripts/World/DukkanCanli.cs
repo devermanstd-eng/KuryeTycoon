@@ -1038,7 +1038,9 @@ namespace KuryeTycoon
             {
                 var ana = Camera.main;
                 if (ana == null) return null;
-                pencereRT = new RenderTexture(320, 200, 16) { name = "DukkanPencere" };
+                // u322: 320×200 → 640×400 + 2× kenar yumuşatma: kartta ~330×150 puanlık kutu Retina'da 660×300 piksel, eski doku
+                // iki kat büyütülüp bulanık çıkıyordu. Saniyede ~6 kare ve yalnız kart açıkken çizilir: yükü küçük.
+                pencereRT = new RenderTexture(640, 400, 16) { name = "DukkanPencere", antiAliasing = 2 };
                 var go = new GameObject("Dükkân pencere kamerası");
                 go.transform.SetParent(kok, false);
                 pencereKam = go.AddComponent<Camera>();

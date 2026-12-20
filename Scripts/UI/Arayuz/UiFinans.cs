@@ -322,7 +322,7 @@ namespace KuryeTycoon
                 else
                 {
                     y.KartBasla();   // u312: tablo kartta
-                    y.Tablo(new[] { Dil.L("Kurye"), Dil.L("Tutar"), Dil.L("Yatacağı gün") }, true);
+                    y.Tablo(new[] { Dil.L("Kurye"), Dil.L("Tutar"), Dil.L("Gün") }, true);   // u322: "Yatacağı gün" 66 px'lik hücreye sığmayıp "Tutar"a giriyordu (bölüm başlığı zaten "Yatacak ödemeler")
                     foreach (var p in e.Payouts)
                         y.Tablo(new[] { p.courierName + (p.early ? Dil.L(" (erken)") : ""), Ft(p.amount), GameClock.I.DateOf(p.payDay).Split(',')[0] });
                     y.KartBitir();

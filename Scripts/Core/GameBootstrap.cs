@@ -359,16 +359,14 @@ namespace KuryeTycoon
             EventManager.I.Push(new GameEvent(Dil.F("Hoş geldin, {0}!", CompanyProfile.Name),
                 (Marka.AktifSehir > 0 ? Dil.F("Yeni şehir: {0}. Önceki şirketlerinden kalanlar: {1}. ", Marka.SehirAdi, Marka.Ozet) +
                                         Dil.L("Bu şehir daha büyük (daha çok sipariş) ama rakipler de daha güçlü.\n\n") : "") +
+                // u322: sıfırdan başlangıcın metni 5 uzun cümleden 2 kısa paragrafa indi (oyuncunun gördüğü ilk kart; ayrıntıları
+                // rehber ve pencereler anlatıyor: otomatik atama, tecrübe puanı, fatura döngüsü)
                 (sifirdan
-                    ? Dil.L("Banka kredi vermedi. Cebinde birkaç euro, altında kendi bisikletin var. 2 dükkan seninle çalışmayı kabul etti; ") +
-                      Dil.L("ilk paketleri sen taşıyacaksın. Kazandığın her euro şirkete kalır. Siparişleri kuryelere (başta kendine) sen atarsın: ") +
-                      Dil.L("Siparişler > Ata; 20 teslimattan sonra otomatik atama açılır.\n\n") +
-                      Dil.L("Para biriktikçe kurye al, geliştirmeleri aç. Faturalar her birkaç günde bir gelip büyüyecek: yetişemezsen iflas edersin, ") +
-                      Dil.L("ama faturalara ödediğin her 50 € kalıcı tecrübe puanı olur ve bir sonraki şirketin daha güçlü başlar.\n")
+                    ? Dil.L("Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n") +
+                      Dil.L("İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n")
                     : Dil.L("2 kuryen ve 2 sözleşmeli dükkanın var. İlk siparişleri kuryelere sen dağıt (Siparişler > Ata); 20 teslimattan sonra otomatik atama açılır.\n")) +
                 (Senaryo.Secili == Senaryo.Tur.Klasik ? (sifirdan ? Dil.L("Amacın: faturaları öde, büyü, rakiplerini geç.\n\n") : Dil.L("Amacın: kâr et, kredi taksitlerini öde, rakiplerini geç.\n\n"))
                                                        : Dil.F("Senaryo: {0}. {1}\n\n", Senaryo.Adlar[(int)Senaryo.Secili], Senaryo.Aciklamalar[(int)Senaryo.Secili])) +
-                Dil.L("Kartı kapatınca kısa bir rehber başlayacak.\n\n") +
                 Dil.L("Boşluk = duraklat · 1–8 = hız · Esc = menü. Oyun her gece kendini kaydeder.")));
             Faturalar.I.YeniOyun();   // u80: fatura döngüsü (ilk fatura kartı hoş geldin kartından sonra) ve tecrübe rozetleri
             // u128: ilk siparişleri oyuncu elle atar (otomatik atama 20 teslimattan ya da 3 kuryeden sonra açılır). Testte açık kalır.

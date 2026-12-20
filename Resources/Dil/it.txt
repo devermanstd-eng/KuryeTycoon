@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	reputazione {0:0.00} · {1} rider
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}: perso il {2:0}%
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Metti al lavoro più rider (assunzioni, turni, bonus di punta) o offri la consegna programmata: gli ordini programmati spostano la domanda nelle ore tranquille.
 İtibar ve kurye sayısı	Reputazione e numero di rider
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Hai qualche euro e una bici. 2 negozi lavorano con te; i primi pacchi li consegnerai tu.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Assegna tu il primo ordine: Ordini > Assegna. Assumi rider man mano che guadagni.\n\n
+saat	ore

@@ -100,7 +100,8 @@ namespace KuryeTycoon
                 int kapsama = sm.CoveredHours(clock.DayOfWeek);
                 var nobetci = sm.OnDutyAgent();
                 y.KutularBasla();
-                y.Kutu(Dil.L("Bugün kapsama"), Dil.F("{0}/24 saat", kapsama), null, kapsama >= 16 ? U.Iyi : kapsama >= 8 ? (Color?)null : U.Uyari);
+                // u322: değer "16/24 saat" kutuya sığmıyordu ("16/24 s…"): birim alt satırda
+                y.Kutu(Dil.L("Bugün kapsama"), $"{kapsama}/24", Dil.L("saat"), kapsama >= 16 ? U.Iyi : kapsama >= 8 ? (Color?)null : U.Uyari);
                 y.Kutu(Dil.L("Şu an"), nobetci != null ? nobetci.name.Split(' ')[0] : Dil.L("kimse yok"), nobetci != null ? Dil.L("vardiyada") : Dil.L("kararlar sana"),
                        nobetci != null ? U.Iyi : U.Uyari);
                 y.Kutu(Dil.L("Aylık maaş"), Ft(sm.MonthlyPayroll), Dil.F("bu ay birikmiş {0}", Ft(sm.AccruedThisMonth)), null, Dil.L("Ay sonunda ödenir."));

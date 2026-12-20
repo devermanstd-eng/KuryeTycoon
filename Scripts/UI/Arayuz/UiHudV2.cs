@@ -201,15 +201,25 @@ namespace KuryeTycoon
         {
             if (o.anahtar == "kredi") return "kasa";
             if (o.anahtar == "boost") return o.baslik != null && o.baslik.StartsWith("Hava") ? "hava" : "boost";
+            // u322: olay kartlarının çoğu aynı zili gösteriyordu (fiyat savaşı, rakip tehdidi, bekleyen sipariş, yeni bölge...):
+            // kartın neyle ilgili olduğu ikondan okunsun
+            string a = o.anahtar ?? "";
             switch (o.simge)
             {
                 case Icons.Kind.Wallet: return "fatura";
                 case Icons.Kind.Bolt: return "boost";
                 case Icons.Kind.Calendar: return "takvim";
-                case Icons.Kind.Moon: return "takvim";
+                case Icons.Kind.Moon: return "ay";
                 case Icons.Kind.Couriers: return "kurye";
                 case Icons.Kind.Shops: return "isletme";
                 case Icons.Kind.Coins: return "kar";
+                case Icons.Kind.Orders: return "siparisler";
+                case Icons.Kind.Flag: return a == "bolge" || a == "satilik" ? "ag_bayrak" : "pazar";   // bölge işi: bayrak; rakip hamlesi: pazar payı
+                case Icons.Kind.Warning:
+                    if (a == "vergi") return "fatura";
+                    if (a == "yogun") return "kurye";
+                    if (a == "cokme" || a.StartsWith("kriz", System.StringComparison.Ordinal)) return "bil_uyari";
+                    return "dikkat";
                 default: return "dikkat";
             }
         }

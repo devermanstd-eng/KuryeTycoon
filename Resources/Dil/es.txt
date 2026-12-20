@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	reputación {0:0.00} · {1} repartidores
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}: se pierde el {2:0} %
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Pon más repartidores a trabajar (contratar, turnos, prima de hora punta) u ofrece entrega programada: los pedidos programados llevan la demanda a horas tranquilas.
 İtibar ve kurye sayısı	Reputación y número de repartidores
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Tienes unos pocos euros y una bici. 2 tiendas trabajan contigo; los primeros paquetes los llevarás tú.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Asigna tú el primer pedido: Pedidos > Asignar. Contrata repartidores a medida que ganes.\n\n
+saat	horas

@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	hírnév {0:0.00} · {1} futár
 {0} · {1}: %{2:0} kaçıyor	{0} · {1}: {2:0}% elvész
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Állíts munkába több futárt (új futár, műszak, csúcsidős prémium), vagy kínálj ütemezett kiszállítást: az ütemezett rendelések a csendes órákra terelik a forgalmat.
 İtibar ve kurye sayısı	Hírnév és futárok száma
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Van néhány euród és egy biciklid. 2 üzlet dolgozik veled; az első csomagokat te viszed ki.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Az első rendelést te oszd ki: Rendelések > Kiosztás. Ahogy keresel, vegyél fel futárokat.\n\n
+saat	óra

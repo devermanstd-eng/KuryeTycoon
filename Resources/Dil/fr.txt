@@ -7211,3 +7211,6 @@ itibar {0:0.00} · {1} kurye	réputation {0:0.00} · {1} livreurs
 {0} · {1}: %{2:0} kaçıyor	{0} · {1} : {2:0} % perdues
 Çalışan kurye sayısını artır (yeni kurye, vardiya, yoğunluk primi) ya da planlı teslimat sun: planlı sipariş yoğunluğu sakin saate kaydırır.	Mets plus de livreurs au travail (embauche, équipes, prime d'affluence) ou propose la livraison planifiée : les commandes planifiées déplacent la demande vers les heures creuses.
 İtibar ve kurye sayısı	Réputation et nombre de livreurs
+Cebinde birkaç euro ve bir bisiklet var. 2 dükkân seninle çalışıyor; ilk paketleri sen taşıyacaksın.\n\n	Tu as quelques euros et un vélo. 2 commerces travaillent avec toi ; tu livreras toi-même les premiers colis.\n\n
+İlk siparişi sen ata: Siparişler > Ata. Kazandıkça kurye al.\n\n	Attribue toi-même la première commande : Commandes > Attribuer. Embauche des livreurs à mesure que tu gagnes.\n\n
+saat	heures

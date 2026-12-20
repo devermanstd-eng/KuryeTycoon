@@ -90,11 +90,12 @@
 .hud-v2.ucd .hiz-oynat-yazi { font-size: 12.5px; }
 
 /* "Seri" rozeti çubuğun altına sarkar (üstte yer yok) */
-.hud-v2.ucd .v2d-seri { top: auto; bottom: -14px; right: 18px; }
+.hud-v2.ucd .v2d-seri { top: auto; bottom: -12px; right: 18px; height: 22px; font-size: 11.5px; }
 
 /* ---------------------------------------------------------------- çubuğun altındakiler (76 px'ten başlar) */
 
-.hud-v2.ucd .durum { top: 76px; }
+/* u322: 76 → 82: çubuğun altına sarkan "Seri" rozeti ilk olay kartının üst kenarına değiyordu */
+.hud-v2.ucd .durum { top: 82px; }
 .hud-v2.ucd .hedef-kutu { top: 76px; width: 330px; }
 /* u274: başlık "7 gün kaldı" hapıyla çakışıyordu (290 px'te) */
 .hud-v2.ucd .hedef-baslik { font-size: 16px; flex-shrink: 1; min-width: 0; overflow: hidden; }

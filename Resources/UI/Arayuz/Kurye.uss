@@ -686,7 +686,10 @@ Button.dg.tehlike:hover { background-color: rgba(238, 110, 88, 0.28); }
 /* ---------------------------------------------------------------- sipariş satırı */
 
 .sure {
-    width: 46px;
+    /* u322: genişlik içeriğe göre (en az 46): "21 dk sonra" 46 px'e sığmayıp iki satıra bölünüyor ve kırpılıyordu */
+    min-width: 46px;
+    padding: 0 7px;
+    white-space: nowrap;
     height: 22px;
     border-radius: 11px;
     font-size: 11px;
