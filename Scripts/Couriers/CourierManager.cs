@@ -238,6 +238,7 @@ namespace KuryeTycoon
         {
             if (c == null || !c.kurucu || c.OrderCount > 0) return false;
             Couriers.Remove(c);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             Destroy(c.gameObject);
             return true;
         }
@@ -258,6 +259,7 @@ namespace KuryeTycoon
             if (UpgradeManager.I != null && UpgradeManager.I.AkademiMoralEki > 0f)
                 courier.morale = Mathf.Min(1f, courier.morale + UpgradeManager.I.AkademiMoralEki * 1.5f);
             Couriers.Add(courier);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             KuryeKariyer.IseAlindi(courier);   // efsaneyse koleksiyona yazılır
             return courier;
         }
@@ -273,6 +275,7 @@ namespace KuryeTycoon
             var courier = go.AddComponent<Courier>();
             courier.Init(MakeCandidate(VehicleKind.Bisiklet, false), CityMap.I.HQDoor);
             Couriers.Add(courier);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             return courier;
         }
 
@@ -429,6 +432,7 @@ namespace KuryeTycoon
             if (notify) EventManager.I.Notify(Dil.F("{0} kurye hesabı kapatıldı.", c.courierName));
             HandleLeaving(c);
             Couriers.Remove(c);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             Destroy(c.gameObject);
             return true;
         }
@@ -799,6 +803,7 @@ namespace KuryeTycoon
                 Dil.L("Morali düşük kuryeler rakibin tekliflerine daha açık.")));
             HandleLeaving(c);
             Couriers.Remove(c);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             Destroy(c.gameObject);
         }
 
@@ -818,6 +823,7 @@ namespace KuryeTycoon
             EventManager.I.Notify(Dil.F("{0} ayrıldı: {1}.", c.courierName, reason));
             HandleLeaving(c);
             Couriers.Remove(c);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             Destroy(c.gameObject);
         }
 
@@ -828,6 +834,7 @@ namespace KuryeTycoon
                 Dil.L("Yeterince sipariş, mevsime uygun ekipman ve bonuslar moral için önemli.")));
             HandleLeaving(c);
             Couriers.Remove(c);
+            Courier.KisaAdlarGecersiz();   // u321: kısa ad önbelleği
             Destroy(c.gameObject);
         }
 

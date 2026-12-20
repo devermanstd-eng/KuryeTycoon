@@ -444,6 +444,13 @@ namespace KuryeTycoon
             targetZoom = Mathf.Max(targetZoom, zoom);
         }
 
+        /// <summary>u321: odağı ve yakınlığı doğrudan ayarlar (geçişsiz; uzaklaştırabilir de). Kalite turunun harita açıları için.</summary>
+        public void GitHemen(Vector2 tile, float zoom)
+        {
+            focus = targetFocus = tile;
+            Zoom = targetZoom = zoom;
+        }
+
         /// <summary>
         /// Etiketin dünyadaki yeri: düz görünümde karenin biraz üstünde (+Y), eğik görünümde
         /// nesnenin tepesinde (−Z yönünde, yükseklik kadar).

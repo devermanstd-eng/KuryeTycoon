@@ -189,5 +189,110 @@ namespace KuryeTycoon
             KaliteTuruSuruyor = false;
             Debug.Log("Kurye Tycoon · kalite turu bitti → " + klasor);
         }
+
+        // ------------------------------------------------------------------ harita açıları
+
+        struct KtAci
+        {
+            public string ad;
+            public float saat, zoom;
+            public KtAci(string a, float s, float z) { ad = a; saat = s; zoom = z; }
+        }
+
+        /// <summary>Görsel Kontrol'ün açıları + gece uzak. Odak merkez ofis.</summary>
+        static readonly KtAci[] KtAcilar =
+        {
+            new KtAci("gunduz_uzak", 12.5f, 0.12f),
+            new KtAci("gunduz_orta", 12.5f, 0.55f),
+            new KtAci("gunduz_yakin", 10.5f, 0.9f),
+            new KtAci("aksam_orta", 18.4f, 0.6f),
+            new KtAci("gece_uzak", 22.5f, 0.12f),
+            new KtAci("gece_orta", 22.5f, 0.55f),
+            new KtAci("gece_yakin", 21.5f, 0.9f),
+        };
+
+        /// <summary>
+        /// u321: haritanın açıları (arayüzsüz; gündüz orta ayrıca arayüzle). Ana menüdeyse yeni oyunu kendisi başlatır (kartlar
+        /// geçilir, rehber kapanır). Saat durur, hava efekti kapanır (bulut ışığı görüntüleri değiştirmesin); sonunda eski hâline
+        /// döner. Unity arkadayken kare hızı düşük olduğundan beklemeler gerçek saniyeyle. Çıktı: klasor/harita_NN_ad.jpg.
+        /// </summary>
+        public IEnumerator KaliteTuruHaritaCek(string klasor)
+        {
+            if (KaliteTuruSuruyor) yield break;
+            KaliteTuruSuruyor = true;
+            KaliteTuruYapildi = true;
+            Application.runInBackground = true;
+            Directory.CreateDirectory(klasor);
+            var gb = GameBootstrap.I;
+            if (gb != null && !gb.Started)
+            {
+                yield return new WaitForSecondsRealtime(2f);
+                KurulumProfilEsitle();
+                gb.StartGame();
+            }
+            float bitis = Time.realtimeSinceStartup + 30f;
+            while ((!uiHazir || YuklemePerdesi.Acik) && Time.realtimeSinceStartup < bitis) yield return null;
+            yield return new WaitForSecondsRealtime(5f);
+            if (SaveSystem.I != null) SaveSystem.I.autoSave = false;
+            if (Guide.I != null) Guide.I.FinishTutorial();
+            for (int i = 0; i < 200 && EventManager.I != null && !EventManager.I.Idle; i++)
+            {
+                if (EventManager.I.Current != null)
+                {
+                    try { EventManager.I.Choose(0); }
+                    catch (System.Exception ex) { Debug.LogWarning("Kalite turu: kart geçilemedi: " + ex.Message); break; }
+                }
+                yield return null;
+            }
+
+            var clk = GameClock.I;
+            var mc = MapCamera.I;
+            var cm = CityMap.I;
+            if (clk == null || mc == null || cm == null)
+            {
+                KaliteTuruSuruyor = false;
+                yield break;
+            }
+            float eskiDakika = clk.TotalMinutes;
+            int eskiBaslangic = clk.StartDay;
+            bool eskiDuraklama = clk.Paused;
+            bool eskiHava = WeatherFx.Enabled;
+            int eskiBuyutme = TestCekBuyutme;
+            bool eskiPanel = panelOpen;
+            WeatherFx.Enabled = false;
+            clk.Paused = true;
+            panelOpen = false;
+            popupCourier = null;
+            TestCekBuyutme = 2;
+            Vector2 odak = cm.HQTile;
+            float gun = Mathf.Floor(clk.TotalMinutes / 1440f) * 1440f;
+            int no = 0;
+            foreach (var a in KtAcilar)
+            {
+                clk.RestoreTime(gun + a.saat * 60f, clk.StartDay);
+                mc.GitHemen(odak, a.zoom);
+                fotoModu = true;
+                fotoIpucuBitis = 0f;
+                yield return new WaitForSecondsRealtime(4f);   // ışık, binalar, ekran efektleri otursun
+                yield return StartCoroutine(TestCek(Path.Combine(klasor, $"harita_{++no:00}_{a.ad}.jpg")));
+                if (a.ad == "gunduz_orta")
+                {
+                    fotoModu = false;
+                    yield return new WaitForSecondsRealtime(1f);
+                    yield return StartCoroutine(TestCek(Path.Combine(klasor, $"harita_{no:00}_{a.ad}_arayuz.jpg")));
+                }
+            }
+            fotoModu = false;
+            TestCekBuyutme = eskiBuyutme;
+            panelOpen = eskiPanel;
+            WeatherFx.Enabled = eskiHava;
+            clk.RestoreTime(eskiDakika, eskiBaslangic);
+            clk.Paused = eskiDuraklama;
+            mc.ResetView();
+            try { File.WriteAllText(Path.Combine(klasor, "harita_bitti.txt"), "kod: " + DebugReport.CodeVersion + "\nbitti\n"); }
+            catch (System.Exception ex) { Debug.LogWarning("Kalite turu: not yazılamadı: " + ex.Message); }
+            KaliteTuruSuruyor = false;
+            Debug.Log("Kurye Tycoon · harita açıları bitti → " + klasor);
+        }
     }
 }

@@ -18,6 +18,7 @@ namespace KuryeTycoon.EditorTools
         const string Kok = "Kurye Tycoon/Kalite Turu/";
         const string SimdikiYol = Kok + "Ekranları çek: şimdiki görünüm (oyun açıkken)";
         const string HepsiYol = Kok + "Ekranları çek: açık + karanlık + toon (oyun açıkken)";
+        const string HaritaYol = Kok + "Haritayı çek: 7 açı (oyun açıkken; ana menüdeyse yeni oyun)";
         const string ArkaPlanYol = Kok + "Arka planda çalış (bu Unity oturumu)";
         const string ArkaPlanAnahtar = "KuryeTycoon.KaliteTuru.ArkaPlan";
 
@@ -59,6 +60,23 @@ namespace KuryeTycoon.EditorTools
 
         [MenuItem(HepsiYol, false, 202)]
         static void Hepsi() => Baslat(true);
+
+        [MenuItem(HaritaYol, true)]
+        static bool HaritaGecerli() => EditorApplication.isPlaying;
+
+        [MenuItem(HaritaYol, false, 203)]
+        static void Harita()
+        {
+            var ui = Object.FindAnyObjectByType<GameUI>();
+            if (ui == null || ui.KaliteTuruSuruyor)
+            {
+                Debug.LogWarning("Kurye Tycoon · kalite turu: arayüz yok ya da tur sürüyor.");
+                return;
+            }
+            string klasor = Path.Combine(Directory.GetCurrentDirectory(), "KaliteTuru", "harita_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            Debug.Log("Kurye Tycoon · harita açıları başladı → " + klasor);
+            ui.StartCoroutine(ui.KaliteTuruHaritaCek(klasor));
+        }
 
         static void Baslat(bool butunGorunumler)
         {

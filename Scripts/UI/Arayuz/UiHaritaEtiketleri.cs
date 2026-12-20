@@ -27,14 +27,28 @@ namespace KuryeTycoon
         {
             public VisualElement kok, simge;
             public Label yazi;
-            public string anahtar;          // genişlik önbelleği için (yer adı / simgeli / metin)
+            // u321: genişlik önbelleğinin anahtarı tür + metin (eskiden "Y|ad" gibi birleştirilmiş dizgi: her etiket için
+            // karede iki kez yeni dizgi ayrılıyordu). tur: 0 düz, 1 simgeli, 2 yer adı; -1 henüz yazılmadı.
+            public int tur = -1;
+            public string metin;
             public Vector2 konum = new Vector2(float.NaN, float.NaN);
         }
 
         readonly List<Etiket> etiketler = new List<Etiket>();
         readonly List<Etiket> ucanlar = new List<Etiket>();
-        /// <summary>Ekranda ölçülen genişlikler (bir kare sonra düzenden okunur). İlk karede tahmin kullanılır.</summary>
-        readonly Dictionary<string, float> etiketGenislik = new Dictionary<string, float>();
+        /// <summary>Ekranda ölçülen genişlikler (bir kare sonra düzenden okunur). İlk karede tahmin kullanılır. u321: türe göre
+        /// üç sözlük (düz, simgeli, yer adı), anahtar etiketin metni.</summary>
+        readonly Dictionary<string, float>[] etiketGenislik =
+        {
+            new Dictionary<string, float>(), new Dictionary<string, float>(), new Dictionary<string, float>(),
+        };
+        /// <summary>u321: aynı karedeki kuryeleri saymak için (her karede yeni sözlük yerine).</summary>
+        readonly Dictionary<Vector2Int, int> etiketYigin = new Dictionary<Vector2Int, int>();
+        static readonly float[] EtiketKaymalari = { 0f, -19f, 19f, -38f, 38f };
+        // u321: etiket alanının bu kadar dışına (arayüz birimi) kadar olan etiketler sıraya girer; daha uzaktakiler metinleri
+        // kurulmadan ve çakışma testine girmeden elenir. Pay geniş tutuldu: ekranda (kısmen de olsa) görünen bir etiketin
+        // yerini doğrudan etkileyebilecek her komşu sırada kalır (genişlik ≤ ~320, kayma ±38, yükseklik 18).
+        const float EtiketPayX = 480f, EtiketPayY = 160f;
 
         // ------------------------------------------------------------------ kurulum
 
@@ -153,11 +167,27 @@ namespace KuryeTycoon
         void QueueLabel(Camera cam, Vector3 world, string text, Color color, bool landmark = false, Icons.Kind? icon = null, bool onemli = false,
                         bool sirket = false)
         {
+            if (EtiketYeri(cam, world, out var p)) EtiketEkle(p, text, color, landmark, icon, onemli, sirket);
+        }
+
+        /// <summary>
+        /// u321: dünya noktasının arayüzdeki yeri. Kameranın arkasındaysa ya da etiket alanının (payla) dışındaysa false: çağıran
+        /// etiketin metnini hiç kurmaz. Metni pahalı etiketlerde (dükkân, robot) önce bu sorulur.
+        /// </summary>
+        bool EtiketYeri(Camera cam, Vector3 world, out Vector2 p)
+        {
             Vector3 sp = cam.WorldToScreenPoint(world);
-            if (sp.z < 0f) return;
+            p = new Vector2(sp.x / uiScale, (Screen.height - sp.y) / uiScale);
+            if (sp.z < 0f) return false;
+            return p.x >= etiketAlani.xMin - EtiketPayX && p.x <= etiketAlani.xMax + EtiketPayX &&
+                   p.y >= etiketAlani.yMin - EtiketPayY && p.y <= etiketAlani.yMax + EtiketPayY;
+        }
+
+        void EtiketEkle(Vector2 p, string text, Color color, bool landmark = false, Icons.Kind? icon = null, bool onemli = false, bool sirket = false)
+        {
             labelReqs.Add(new LabelReq
             {
-                p = new Vector2(sp.x / uiScale, (Screen.height - sp.y) / uiScale), text = text, color = color, landmark = landmark,
+                p = p, text = text, color = color, landmark = landmark,
                 hasIcon = icon.HasValue, icon = icon ?? Icons.Kind.Close, onemli = onemli, sirket = sirket
             });
         }
@@ -174,7 +204,8 @@ namespace KuryeTycoon
 
             // 1) Kuryeler (aynı karedekiler üst üste dizilir). Kalabalık ekipte bütün şehre bakarken isim yazılmaz
             //    (sadece fare üstündeki / seçili kurye): etiketler birbirine girmesin
-            var stack = new Dictionary<Vector2Int, int>();
+            var stack = etiketYigin;   // u321: yeniden kullanılan sözlük
+            stack.Clear();
             bool kalabalik = CourierManager.I.Couriers.Count > 8 && zoom < 0.18f;
             foreach (var c in CourierManager.I.Couriers)
             {
@@ -198,15 +229,17 @@ namespace KuryeTycoon
                 if (!CityMap.I.IsUnlocked(s.tile)) continue;
                 if (!s.contracted && zoom < 0.3f && infoShop != s) continue;
                 if (heatMode == HeatMode.DukkanKari && !s.contracted) continue;   // kârlılık katmanında yalnızca sözleşmeli dükkanlar
+                // u321: önce yeri (iki dalda da aynı nokta); ekranın uzağındaki dükkânın yazısı kurulmaz
+                if (!EtiketYeri(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f), out var dukkanYeri)) continue;
                 if (ShopProfitLabel(s, out string karYazi, out Color karRenk))
                 {
-                    QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f), karYazi, karRenk);
+                    EtiketEkle(dukkanYeri, karYazi, karRenk);
                     continue;
                 }
                 bool batti = DukkanSagligi.Kapali(s);
                 bool shopOpen = ShopHours.IsOpen(s.def) && !batti;
                 // u317: anlaşmalı dükkânın adı şirket renginde (senin dükkânın; anlaşmasız yeşil "+ anlaş", kapalı gri)
-                QueueLabel(cam, CityMap.ToWorld(s.tile) + MapCamera.LabelOffset(0.7f, BuildingTop(s.tile) + 0.2f),
+                EtiketEkle(dukkanYeri,
                     batti ? s.Name + Dil.L(" · Kapandı") : (s.contracted ? s.Name : SozlesmesizEtiket(s)) + (shopOpen ? "" : Dil.L(" · Kapalı")),
                     !shopOpen ? new Color(0.55f, 0.55f, 0.6f) : s.contracted ? (Color)UITheme.Accent : AnlasRengi);
             }
@@ -222,28 +255,29 @@ namespace KuryeTycoon
             // 4b) Teslimat robotları: sadece yakındayken
             if (RobotFilo.I != null && MapCamera.I != null && MapCamera.I.ShowModels)
                 foreach (var rb in RobotFilo.I.Robotlar)
-                    if (rb.durum != RobotFilo.Durum.Bosta)
-                        QueueLabel(cam, CityMap.ToWorld(rb.pos) + MapCamera.LabelOffset(0.5f, 0.35f),
-                                   rb.order != null ? $"{rb.Ad} · #{rb.order.id}" : rb.Ad, RobotFilo.RobotHalka);
+                    if (rb.durum != RobotFilo.Durum.Bosta
+                        && EtiketYeri(cam, CityMap.ToWorld(rb.pos) + MapCamera.LabelOffset(0.5f, 0.35f), out var robotYeri))   // u321
+                        EtiketEkle(robotYeri, rb.order != null ? $"{rb.Ad} · #{rb.order.id}" : rb.Ad, RobotFilo.RobotHalka);
 
             // 5) Yer adları: kilitli bölgedekiler soluk
             if (ShowLandmarks)
                 foreach (var lm in CityMap.Landmarks)
                 {
+                    if (!EtiketYeri(cam, CityMap.ToWorld(lm.pos) + MapCamera.LabelOffset(0f, 0.05f), out var adYeri)) continue;   // u321
                     bool open = CityMap.I.IsUnlocked(Vector2Int.RoundToInt(lm.pos));
                     var c = open ? lm.color : UITheme.WithAlpha(lm.color, 0.45f);
-                    QueueLabel(cam, CityMap.ToWorld(lm.pos) + MapCamera.LabelOffset(0f, 0.05f), lm.name, c, true);
+                    EtiketEkle(adYeri, lm.name, c, true);
                 }
 
             // Yerleştir. Haritanın üstündeki kutular (olaylar, hedefler, araç çubuğu, telefon, bina kartı...) dolu sayılır:
             // etiket önce onların yanına kaymayı dener (kutunun altında kalan etiket zaten görünmez).
             labelPlaced.Clear();
             UiHaritaUstuDolu(labelPlaced);
-            float[] shifts = { 0f, -19f, 19f, -38f, 38f };
+            float[] shifts = EtiketKaymalari;   // u321: her karede yeni dizi yerine
             for (int i = 0; i < labelReqs.Count; i++)
             {
                 var q = labelReqs[i];
-                float tw = Genislik(Anahtar(q), q);
+                float tw = Genislik(q);
                 var baseR = new Rect(q.p.x - tw / 2f, q.p.y - 9f, tw, 18f);
                 q.r = baseR;
                 q.skip = false;
@@ -276,12 +310,13 @@ namespace KuryeTycoon
             for (int i = kullanilan; i < etiketler.Count; i++) U.Goster(etiketler[i].kok, false);
         }
 
-        static string Anahtar(in LabelReq q) => (q.landmark ? "Y|" : q.hasIcon ? "S|" : "E|") + q.text;
+        /// <summary>u321: genişlik önbelleğindeki tür (eski anahtar önekleri: 2 "Y|" yer adı, 1 "S|" simgeli, 0 "E|" düz).</summary>
+        static int EtiketTuru(in LabelReq q) => q.landmark ? 2 : q.hasIcon ? 1 : 0;
 
         /// <summary>Etiketin genişliği: daha önce ekranda ölçüldüyse o, yoksa harf sayısından tahmin.</summary>
-        float Genislik(string anahtar, in LabelReq q)
+        float Genislik(in LabelReq q)
         {
-            if (etiketGenislik.TryGetValue(anahtar, out float w)) return w;
+            if (etiketGenislik[EtiketTuru(q)].TryGetValue(q.text, out float w)) return w;
             return q.landmark ? q.text.Length * 7.4f + 6f : q.text.Length * 6.6f + 14f + (q.hasIcon ? 18f : 0f);
         }
 
@@ -305,10 +340,11 @@ namespace KuryeTycoon
         {
             // Önceki yazının genişliğini sakla (düzen bir önceki karede hesaplandı)
             OlcuSakla(e);
-            string anahtar = Anahtar(q);
-            if (e.anahtar != anahtar)
+            int tur = EtiketTuru(q);
+            if (e.tur != tur || e.metin != q.text)   // u321: (tür, metin) eski birleşik anahtarla aynı ayrım
             {
-                e.anahtar = anahtar;
+                e.tur = tur;
+                e.metin = q.text;
                 U.Metin(e.yazi, q.text);
                 U.Sinif(e.kok, "yer-adi", q.landmark);
                 U.Goster(e.simge, q.hasIcon);
@@ -332,10 +368,12 @@ namespace KuryeTycoon
 
         void OlcuSakla(Etiket e)
         {
-            if (string.IsNullOrEmpty(e.anahtar) || !U.Gorunur(e.kok)) return;
+            if (e.tur < 0 || e.metin == null || !U.Gorunur(e.kok)) return;
             float w = e.kok.resolvedStyle.width;
-            if (w > 1f && !float.IsNaN(w)) etiketGenislik[e.anahtar] = w;
-            if (etiketGenislik.Count > 4000) etiketGenislik.Clear();   // uzun oyunda sınırsız büyümesin (dükkan kârı yazıları değişir)
+            if (w > 1f && !float.IsNaN(w)) etiketGenislik[e.tur][e.metin] = w;
+            // uzun oyunda sınırsız büyümesin (dükkan kârı yazıları değişir)
+            if (etiketGenislik[0].Count + etiketGenislik[1].Count + etiketGenislik[2].Count > 4000)
+                foreach (var sozluk in etiketGenislik) sozluk.Clear();
         }
 
         static void Konum(Etiket e, Vector2 p)
@@ -352,7 +390,9 @@ namespace KuryeTycoon
         {
             var pops = MapFx.Pops;
             float now = Time.unscaledTime;
-            pops.RemoveAll(q => now - q.born > MapFx.Life);
+            // u321: RemoveAll(lambda) her karede kapanış + temsilci ayırıyordu; sondan başa silmek aynı sonucu verir (sıra korunur)
+            for (int i = pops.Count - 1; i >= 0; i--)
+                if (now - pops[i].born > MapFx.Life) pops.RemoveAt(i);
             int kullanilan = 0;
             var cam = Camera.main;
             ucanYerler.Clear();
@@ -418,7 +458,7 @@ namespace KuryeTycoon
 
         Etiket YeniUcan()
         {
-            var e = new Etiket { anahtar = "U" };
+            var e = new Etiket();
             e.kok = U.Gecirgen(katUcan, "ucan-yazi");
             // u178: rozetin solunda küçük altın para (yalnız v2; yazı tura parasının ön yüzü)
             e.simge = U.Gecirgen(e.kok, "ucan-para");

@@ -19,6 +19,7 @@ namespace KuryeTycoon
         class SokakYeri
         {
             public string ad;
+            public string anahtar;          // u321: genişlik önbelleğinin anahtarı (sinif + "|" + ad), bir kez kurulur
             public int sinif;
             public Vector3 orta, a, b;      // dünya: yazının ortası ve yazının sığacağı parçanın iki ucu
             public Vector2Int kare;
@@ -28,6 +29,7 @@ namespace KuryeTycoon
         {
             public Label yazi;
             public string ad;
+            public string anahtar;          // u321: yazdığı yerin genişlik anahtarı
             public int sinif;
         }
 
@@ -82,7 +84,7 @@ namespace KuryeTycoon
                     var po = Nokta(c, bir, s);
                     sokakYerleri.Add(new SokakYeri
                     {
-                        ad = c.ad, sinif = c.Sinif,
+                        ad = c.ad, sinif = c.Sinif, anahtar = c.Sinif + "|" + c.ad,
                         orta = CityMap.ToWorld(po), a = CityMap.ToWorld(pa), b = CityMap.ToWorld(pb),
                         kare = Vector2Int.RoundToInt(po)
                     });
@@ -138,7 +140,7 @@ namespace KuryeTycoon
                     var pa = SokakEkran(cam, y.a) - etiketAlani.position;
                     var pb = SokakEkran(cam, y.b) - etiketAlani.position;
                     float boy = SokakYaziBoyu(y.sinif);
-                    float w = SokakGenisligi(y.ad, y.sinif, boy);
+                    float w = SokakGenisligi(y, boy);
                     if (Vector2.Distance(pa, pb) < w + 10f) continue;   // yol parçası ekranda yazıya yetmiyor
 
                     var d = pb - pa;
@@ -179,11 +181,11 @@ namespace KuryeTycoon
             return e;
         }
 
-        float SokakGenisligi(string ad, int sinif, float boy)
+        /// <summary>u321: anahtar yerde hazır (eskiden her aday için her karede sinif + "|" + ad birleştiriliyordu).</summary>
+        float SokakGenisligi(SokakYeri y, float boy)
         {
-            string anahtar = sinif + "|" + ad;
-            if (sokakGenislik.TryGetValue(anahtar, out float w)) return w;
-            return ad.Length * boy * 0.56f + 6f;
+            if (sokakGenislik.TryGetValue(y.anahtar, out float w)) return w;
+            return y.ad.Length * boy * 0.56f + 6f;
         }
 
         void SokakEtiketiYaz(SokakEtiket e, SokakYeri y, Vector2 po, float w, float h, float aci)
@@ -192,13 +194,14 @@ namespace KuryeTycoon
             if (e.ad != null && U.Gorunur(e.yazi))
             {
                 float olculen = e.yazi.resolvedStyle.width;
-                if (olculen > 1f && !float.IsNaN(olculen)) sokakGenislik[e.sinif + "|" + e.ad] = olculen;
+                if (olculen > 1f && !float.IsNaN(olculen) && e.anahtar != null) sokakGenislik[e.anahtar] = olculen;   // u321: hazır anahtar
                 if (sokakGenislik.Count > 2000) sokakGenislik.Clear();
             }
             if (e.ad != y.ad || e.sinif != y.sinif)
             {
                 e.ad = y.ad;
                 e.sinif = y.sinif;
+                e.anahtar = y.anahtar;   // u321
                 U.Metin(e.yazi, y.ad);
                 e.yazi.style.fontSize = SokakYaziBoyu(y.sinif);
                 U.Sinif(e.yazi, "ana", y.sinif <= SehirPlani.Cadde);   // dil:yok

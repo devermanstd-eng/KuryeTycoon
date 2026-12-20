@@ -146,20 +146,67 @@ namespace KuryeTycoon
         /// <summary>Çantasında taşıdığı (teslim alınmış) paket sayısı.</summary>
         public int CarryingCount => carrying.Count;
         public VehicleDef V => GameData.Vehicle(vehicle);
+        // u321: kısa ad önbelleği. Eskiden her çağrıda kendi adını ve bütün kadronun adlarını bölüyordu (Split); harita
+        // etiketleri her karede her kurye için çağırdığından kare başına ~N² dizi ve dizgi ayrılıyordu. Sonuç kadro ya da bir
+        // ad değişene kadar aynıdır: sürüm, kadro değişince (CourierManager) ve ad atanınca (Init) artar; adı dışarıdan
+        // değiştiren kod için (SaveSystem: eski kayıtta ad güncelleme) karede bir kez kadronun ad özeti karşılaştırılır
+        // (ayırma yok), kuryenin kendi adı da her çağrıda başvuruyla karşılaştırılır.
+        static int kisaAdSurum, kisaAdImza, kisaAdImzaKare = -1;
+        string kisaAd, kisaAdKaynak;
+        int kisaAdSurumum = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void KisaAdSifirla() { kisaAdSurum = 0; kisaAdImza = 0; kisaAdImzaKare = -1; }
+
+        /// <summary>u321: kadro ya da bir kuryenin adı değişti: kısa adlar ilk soruluşta yeniden hesaplanır.</summary>
+        public static void KisaAdlarGecersiz() { kisaAdSurum++; }
+
         /// <summary>Kısa isim; aynı adlı başka kurye varsa soyadının baş harfi eklenir (Elif Y. / Elif K.).</summary>
         public string ShortName
         {
             get
             {
-                var parts = courierName.Split(' ');
-                string first = parts[0];
-                var cm = CourierManager.I;
-                if (cm != null && parts.Length > 1)
-                    foreach (var o in cm.Couriers)
-                        if (o != this && o.courierName.Split(' ')[0] == first)
-                            return $"{first} {parts[1][0]}.";
-                return first;
+                int kare = Time.frameCount;
+                if (kare != kisaAdImzaKare)
+                {
+                    kisaAdImzaKare = kare;
+                    int imza = 17;
+                    var yonetici = CourierManager.I;
+                    if (yonetici != null)
+                    {
+                        var liste = yonetici.Couriers;
+                        unchecked
+                        {
+                            imza = imza * 31 + liste.Count;
+                            for (int i = 0; i < liste.Count; i++)
+                            {
+                                var k = liste[i];
+                                string ad = (object)k != null ? k.courierName : null;
+                                imza = imza * 31 + (ad != null ? ad.GetHashCode() : 0);
+                            }
+                        }
+                    }
+                    if (imza != kisaAdImza) { kisaAdImza = imza; kisaAdSurum++; }
+                }
+                if (kisaAd != null && kisaAdSurumum == kisaAdSurum && ReferenceEquals(kisaAdKaynak, courierName)) return kisaAd;
+                kisaAdKaynak = courierName;
+                kisaAdSurumum = kisaAdSurum;
+                kisaAd = KisaAdHesapla();
+                return kisaAd;
             }
+        }
+
+        /// <summary>Kısa adın hesabı (u321'den önceki ShortName ile aynı).</summary>
+        string KisaAdHesapla()
+        {
+            var parts = courierName.Split(' ');
+            string first = parts[0];
+            var cm = CourierManager.I;
+            if (cm != null && parts.Length > 1)
+                foreach (var o in cm.Couriers)
+                    if (o != this && o.courierName.Split(' ')[0] == first)
+                        return $"{first} {parts[1][0]}.";
+            return first;
         }
         public bool IsOnline => State != CourierState.Cevrimdisi && State != CourierState.Izinli;
 
@@ -271,6 +318,7 @@ namespace KuryeTycoon
         {
             courierId = Random.Range(1000000, 9999999);
             courierName = c.name;
+            KisaAdlarGecersiz();   // u321
             vehicle = c.vehicle;
             ozellikler = c.ozellikler != null && c.ozellikler.Count > 0 ? new List<int>(c.ozellikler) : KuryeOzellik.Rastgele();
             egitimler = new List<int>();
