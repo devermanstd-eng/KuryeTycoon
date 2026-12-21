@@ -33,9 +33,9 @@ namespace KuryeTycoon
         /// u374, DOKULU (düz renk yerine Resources/UI/OdulArayuz/plaka_&lt;ad&gt;.png; Tools/odul_arayuz_gorselleri.py > plaka):
         /// panoya uygun: 8 açık çam (pano çıtasının tonu), 9 bal rengi vernik, 10 koyu kraft karton, 11 kahve deri;
         /// gri metalik: 12 fırçalanmış alüminyum, 13 çelik / gun-metal, 14 mat nikel (eskitilmiş), 15 galvaniz.
-        /// Erman seçene kadar 0. Geçersiz değer 0 sayılır. Değiştirince ödül duvarını kapatıp açmak yeter (perde yeniden kurulur).
+        /// u375: Erman 13 (çelik / gun-metal) seçti; diğerleri yedekte. Geçersiz değer 0 sayılır. Değiştirince ödül duvarını kapatıp açmak yeter (perde yeniden kurulur).
         /// </summary>
-        static int OdEtiketRengi = 0;
+        static int OdEtiketRengi = 13;
 
         /// <summary>USS sınıfının eki (".od-renk-&lt;ad&gt;"): yazı renkleri OdulDuvari.uss'te.</summary>
         static readonly string[] OdEtiketRenkAdlari = { "yesil", "lacivert", "bordo", "antrasit", "ceviz", "hardal", "karatahta", "krem",

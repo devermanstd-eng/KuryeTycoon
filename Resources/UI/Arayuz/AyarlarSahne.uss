@@ -337,8 +337,9 @@
 
 /* "← Ana menü": SADE geri düğmesi (u374; UiAyarlarTabela.cs). Görsel, doku, gölge yok: başlık bloğunun diliyle krem kalın
    yazı, arkasında çok hafif yarı saydam koyu hap, ince 1 px açık kenar. Ok (ays-geri-ok) ve yazı (ays-geri-yazi) ayrı
-   etiketler. Fare üstünde: yazı ve ok sekme sarısı (#F2C24B), ok 3 px sola kayar, zemin biraz koyulaşır (120 ms); basınca
-   düğme 1 px aşağı. Boy 34 px; genişlik yazıya göre (uzun dillerde uzar, başlık bloğu sağa kayar).
+   etiketler. u375: yazı HER ZAMAN beyaz/krem (sarı yok). Fare üstünde: hap hafifçe büyür (%4) ve beyaza aydınlanır (açık
+   yarı saydam zemin, parlak beyaz kenar, yazıda yumuşak beyaz ışıma), ok 4 px sola kayar (150 ms); basınca küçülüp 1 px
+   aşağı iner, yazı yine beyaz. Boy 34 px; genişlik yazıya göre (uzun dillerde uzar, başlık bloğu sağa kayar).
    Yer: kap üst satırın solunda; margin-top 22 → düğmenin ortası ekranın üstünden 53 px = "Ayarlar" başlığının ortası.
    Kabın en az genişliği 148 px: başlık bloğu eski tabelalı yerinde (soldan 28 + 148 + 24 = 200 px) durur. */
 .ays-geri-kap {
@@ -364,17 +365,19 @@
     background-image: none;
     scale: 1 1;
     translate: 0 0;
-    transition-property: background-color, border-color, translate;
-    transition-duration: 0.12s;
+    transition-property: background-color, border-color, translate, scale;
+    transition-duration: 0.15s;
     transition-timing-function: ease-out;
 }
 .gs.ays Button.ays-geri:hover {
-    border-color: rgba(242, 194, 75, 0.50);
-    background-color: rgba(0, 0, 0, 0.42);
+    border-color: rgba(255, 255, 255, 0.70);
+    background-color: rgba(255, 255, 255, 0.14);
+    scale: 1.04 1.04;
 }
 .gs.ays Button.ays-geri:active {
-    border-color: rgba(242, 194, 75, 0.50);
-    background-color: rgba(0, 0, 0, 0.52);
+    border-color: rgba(255, 255, 255, 0.55);
+    background-color: rgba(0, 0, 0, 0.40);
+    scale: 0.98 0.98;
     translate: 0 1px;
 }
 .gs.ays Button.ays-geri > .ays-geri-ok,
@@ -389,14 +392,16 @@
     color: rgb(255, 248, 232);
     text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.7);
     translate: 0 0;
-    transition-property: color, translate;
-    transition-duration: 0.12s;
+    transition-property: color, translate, text-shadow;
+    transition-duration: 0.15s;
     transition-timing-function: ease-out;
 }
 .gs.ays Button.ays-geri > .ays-geri-ok { margin-right: 7px; }
 .gs.ays Button.ays-geri:hover > .ays-geri-ok,
-.gs.ays Button.ays-geri:hover > .ays-geri-yazi { color: rgb(242, 194, 75); }
-.gs.ays Button.ays-geri:hover > .ays-geri-ok { translate: -3px 0; }
+.gs.ays Button.ays-geri:hover > .ays-geri-yazi { color: rgb(255, 255, 255); text-shadow: 0px 0px 6px rgba(255, 255, 255, 0.55); }
+.gs.ays Button.ays-geri:active > .ays-geri-ok,
+.gs.ays Button.ays-geri:active > .ays-geri-yazi { color: rgb(255, 255, 255); }
+.gs.ays Button.ays-geri:hover > .ays-geri-ok { translate: -4px 0; }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
