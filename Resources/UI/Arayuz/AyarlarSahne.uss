@@ -335,91 +335,90 @@
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
 
-/* "← Ana menü": duvardaki çiviye jüt iple asılı küçük kontrplak tabela (UiAyarlarTabela.cs; sallanma, kalkma ve gölgenin
-   kayması koddan: kabın rotate / scale'i, gölgenin translate / opacity'si; dönme noktası çivi = kabın üst ortasından 4 px
-   aşağı). Sıra (alttan üste): gölge, iki ip, levha, çivi. Levha 9 dilim (delikler, ip düğümleri, budak ve çentikler köşe
-   dilimlerinde: yazı uzadıkça yalnız yatay damarlı ortası uzar). İp deliğinin merkezi levhanın solundan / sağından
-   14.4 px, üstünden 10.8 px (görselde 36 / 27, ölçek 0.4); ipler çividen oraya koddan uzatılır (boy ve açı), levhanın
-   arkasından geçer. Renk sahnenin ahşabı (delikli panolar, tezgâh); yazı koyu boya. Dururken levha biraz loş (boya çarpanı),
-   fare üstünde ışığa döner ve yazı hafifçe ısınır (parlak renk değişimi yok); basınca kararır. Üst satırda yer: çivi
-   ekranın üstünden 12 px, levha 28–80 px (başlığın yanında, panonun üstündeki duvar şeridinde). */
+/* "← Ana menü": duvara dört vidayla tutturulmuş, işlemeli eski pirinç isim plakası (UiAyarlarTabela.cs; sabit durur:
+   ip / zincir yok, sallanmaz). Sıra (alttan üste): gölge, plaka (yazısıyla), ışık süzmesi. Plaka 2x çizilmiş 9 dilim
+   (vidalar ve kıvrım süslemeleri 48 px'lik uç dilimlerinde; ortası yatayda değişmez: yazı uzadıkça yalnız çerçeve
+   çizgileri, gravür taraması ve fırça izi uzar). Boy SABİT 56 px (üst / alt dilimler 25 px: düşeyde hiç esnemez). Yazı
+   kazınmış gibi: koyu kahve-siyah dolgu, altında ışık yakalayan pah (text-shadow). Dururken metal biraz loş (boya
+   çarpanı); fare üstünde aydınlanır, koddan: 1,5 px kalkar, gölge uzar / koyulaşır, ışık süzmesi (ays-tabela-parlama)
+   soldan sağa bir kez geçer; basınca kararır, 1 px aşağı iner ve hafif küçülür. Üst satırda yer: plaka ekranın üstünden
+   16–72 px (küçük etiketin üstüyle başlığın altı arası), başlık bloğunun solunda. */
 .ays-tabela-kap {
     flex-shrink: 0;
-    margin: -6px 26px 0 0;
-    padding-top: 20px;
-    transform-origin: 50% 4px;
+    margin: 2px 24px 0 0;
 }
 .ays-tabela-golge {
     position: absolute;
     left: -12px;
     right: -12px;
-    top: 8px;
-    height: 76px;
+    top: -12px;
+    bottom: -12px;
     background-image: resource("UI/AyarlarKontrol/tabela_golge");
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 80;
-    -unity-slice-top: 80;
-    -unity-slice-right: 80;
-    -unity-slice-bottom: 80;
-    -unity-slice-scale: 0.4px;
-    translate: -5px 6px;
-}
-/* ip: görselde ipin ekseni üstten %44'te (altında gölgesi var); o eksen çivinin yüksekliğine (4 px) gelir */
-.ays-ip {
-    position: absolute;
-    left: 50%;
-    top: -0.2px;
-    width: 64px;
-    height: 9.6px;
-    background-image: resource("UI/AyarlarKontrol/ip");
-    -unity-background-scale-mode: stretch-to-fill;
-}
-.ays-ip.sol { transform-origin: 100% 44%; }
-.ays-ip.sag { transform-origin: 0% 44%; }
-.ays-civi {
-    position: absolute;
-    left: 50%;
-    top: -8.8px;
-    width: 25.6px;
-    height: 25.6px;
-    margin-left: -12.8px;
-    background-image: resource("UI/AyarlarKontrol/civi");
-    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 40;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    translate: -1.5px 4px;
+    opacity: 0.8;
 }
 .gs.ays Button.ays-tabela,
 .gs.ays Button.ays-tabela:hover,
 .gs.ays Button.ays-tabela:active {
-    height: 52px;
-    min-width: 150px;
+    height: 56px;
+    min-width: 176px;
     margin: 0;
-    padding: 1px 30px 0 30px;
+    padding: 1px 44px 0 44px;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
     background-image: resource("UI/AyarlarKontrol/tabela");
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-background-image-tint-color: rgb(236, 230, 226);
-    -unity-slice-left: 80;
+    -unity-background-image-tint-color: rgb(226, 220, 214);
+    -unity-slice-left: 96;
     -unity-slice-top: 50;
-    -unity-slice-right: 80;
+    -unity-slice-right: 96;
     -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.4px;
+    -unity-slice-scale: 0.5px;
     font-size: 15px;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
     white-space: nowrap;
     -unity-text-align: middle-center;
-    color: rgb(50, 38, 34);
-    text-shadow: 0 1px 0 rgba(255, 236, 200, 0.26);
+    color: rgb(38, 25, 16);
+    text-shadow: 0 1px 0 rgba(255, 240, 190, 0.48);
+    scale: 1 1;
     transition-property: color, -unity-background-image-tint-color;
-    transition-duration: 0.18s;
+    transition-duration: 0.16s;
 }
 .gs.ays Button.ays-tabela:hover {
     -unity-background-image-tint-color: rgb(255, 252, 244);
-    color: rgb(108, 50, 24);
+    color: rgb(58, 24, 8);
 }
 .gs.ays Button.ays-tabela:active {
-    -unity-background-image-tint-color: rgb(222, 214, 208);
-    color: rgb(92, 40, 18);
+    -unity-background-image-tint-color: rgb(204, 196, 190);
+    color: rgb(44, 20, 8);
+}
+/* ışık süzmesi: plakanın yüzüne kırpan kap (kenardan 1 px içeride, köşesi plakanınki gibi yuvarlak) ve içinde koddan
+   kaydırılan eğik parlak bant (translate / opacity: UiAyarlarTabela.cs > AysTabelaYaz; genişliği AysTabelaParlamaEn ile aynı) */
+.ays-tabela-parlama-kap {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.ays-tabela-parlama {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 64px;
+    background-image: resource("UI/AyarlarKontrol/tabela_parlama");
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
 }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
@@ -452,7 +451,7 @@
     scale: 1 1;
 }
 
-/* üst satır: "← Ana menü" tabelası, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
+/* üst satır: "← Ana menü" plakası, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
 .ays-ust {
     position: absolute;
     left: 0;

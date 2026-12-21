@@ -315,7 +315,7 @@ namespace KuryeTycoon
 
             // Üst satır (ekran koordinatında; sahnede duvarın üst şeridi buna ayrıldı)
             var ust = U.Gecirgen(kok, "ays-ust");
-            AysTabelaKur(ust);   // "← Ana menü": tavandan zincirle sarkan emaye tabela (UiAyarlarTabela.cs)
+            AysTabelaKur(ust);   // "← Ana menü": duvara vidalı işlemeli pirinç plaka (UiAyarlarTabela.cs, u372)
             var yazilar = U.Gecirgen(ust, "gs-ust-yazilar");
             U.Kalin(yazilar, Dil.L("ORDER PLEASE · AYARLAR"), "gs-ust-etiket");
             U.Kalin(yazilar, Dil.L("Ayarlar"), "gs-baslik", "ays-baslik");
