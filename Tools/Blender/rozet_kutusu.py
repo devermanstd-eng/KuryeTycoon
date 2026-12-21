@@ -4190,11 +4190,11 @@ def kimlik_portre_sekilleri(fc, fy0):
     mont = [(-0.155, 0.012), (0.155, 0.012), (0.155, 0.062), (0.142, 0.108), (0.110, 0.138), (0.056, 0.158),
             (-0.056, 0.158), (-0.110, 0.138), (-0.142, 0.108), (-0.155, 0.062)]
     S.append(("mont", g(mont), 0.80, 2, 'A'))
-    S.append(("tisort", g([(-0.030, 0.012), (0.030, 0.012), (0.050, 0.158), (-0.050, 0.158)]), TISORT, 3, None))
+    S.append(("tisort", g([(-0.030, 0.012), (0.030, 0.012), (0.050, 0.158), (-0.050, 0.158)]), 0.34, 3, 'A'))   # u393: markanin koyu tonu
     yaka_sol = [(-0.050, 0.158), (-0.074, 0.152), (-0.058, 0.092), (-0.030, 0.012), (-0.022, 0.012), (-0.038, 0.100)]
     S.append(("mont_yaka_sol", g(yaka_sol), 0.60, 3.5, 'A'))
     S.append(("mont_yaka_sag", g(ayna(yaka_sol)), 0.60, 3.5, 'A'))
-    S.append(("tisort_yaka", g(el(0.0, 0.158, 0.040, 0.034, 180.0, 360.0, 14)), TISORT_YAKA, 3.5, None))   # sifir yaka bandi
+    S.append(("tisort_yaka", g(el(0.0, 0.158, 0.040, 0.034, 180.0, 360.0, 14)), 0.46, 3.5, 'A'))   # sifir yaka bandi
     # --- boyun (alti yuvarlak: tisortun yakasina oturur), cenenin golgesi
     S.append(("boyun", g([(-0.027, 0.205)] + el(0.0, 0.160, 0.027, 0.026, 180.0, 360.0, 12) + [(0.027, 0.205)]), BOYUN, 4, None))
     S.append(("cene_golgesi", b([(-0.027, -0.040), (0.027, -0.040), (0.027, -0.080), (0.0, -0.092), (-0.027, -0.080)]), TEN_GOLGE, 4.5, None))
@@ -4214,14 +4214,7 @@ def kimlik_portre_sekilleri(fc, fy0):
         dar = 1.0 - 0.20 * sy * sy if sy < 0.0 else 1.0          # cene: alt yarida daralir
         yuz.append((0.056 * cx_ * dar, 0.070 * sy))
     S.append(("yuz", b(yuz), TEN, 5, None))
-    # --- yuz ayrintilari: duz, ic ucu hafif alcak kaslar; ust kapagi duz, sakin gozler; burun golgesi; duz agiz
-    kas = [(-0.041, 0.022), (-0.012, 0.0195), (-0.012, 0.0265), (-0.040, 0.0285)]
-    S.append(("kas_sol", b(kas), KAS, 6, None))
-    S.append(("kas_sag", b(ayna(kas)), KAS, 6, None))
-    for ad, ex in (("goz_sol", -0.026), ("goz_sag", 0.026)):
-        S.append((ad, b([(px, min(py, 0.0075)) for px, py in el(ex, 0.004, 0.0095, 0.0085, 0.0, 360.0, 16)]), GOZ, 6, None))   # ustu kapakla duz kesik
-    S.append(("burun", b([(0.001, -0.004), (0.008, -0.024), (-0.003, -0.024)]), TEN_GOLGE, 6, None))
-    S.append(("agiz", b([(-0.015, -0.042), (0.015, -0.042), (0.014, -0.0375), (-0.014, -0.0375)]), AGIZ, 6, None))
+    # u393: yuz hatlari yok (kas, goz, burun, agiz cizilmez): yuz duz ten rengi kalir (kullanici istegi)
     # --- sacin onu: alni acik birakan, yukari ve hafif saga taranmis percem; sac cizgisi dalgali, favoriler kisa
     on = [(-0.059, -0.004), (-0.066, 0.030), (-0.064, 0.060), (-0.050, 0.088), (-0.028, 0.104), (0.000, 0.110),
           (0.028, 0.104), (0.050, 0.088), (0.064, 0.060), (0.066, 0.030), (0.059, -0.004), (0.053, 0.014),
