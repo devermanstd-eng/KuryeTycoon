@@ -78,9 +78,9 @@ Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
   kupa_isik.png        - raftaki kupanin dikdortgeni, isik katmani kupayi KAPSAMAYAN lambalar yanarken (kupadaki yansima;
                          sahne.png'den fark). "sahne" ya da "kupa" istenince cizilir
   kupa_karanlik.png    - ayni dikdortgen, isiklar kapaliyken (yansima sonmus, soldan cok zayif turuncu kenar isigi; fark)
-  ust.png, ust_isik.png, ust_parlak.png, ust_kart.png - ekranin ust kismi SAHNENIN PARCASI (u382): duvara vidali ceviz + pirinc
-                         onur levhasi (baslik), altinda zincirle sarkan pirinc Geri plakasi, kancaya asili "?" kargo etiketi ve
-                         iri aciklama etiketi. sahne.png'ye girmezler: sahnenin kucuk bir dikdortgeninin yamalari (lambalar
+  ust.png, ust_isik.png, ust_parlak.png, ust_kart.png - ekranin ust kismi SAHNENIN PARCASI (u382, u383): hepsi krem karton kargo
+                         etiketi: duvara civili buyuk baslik etiketi, altinda cividen sicimle sarkan Geri etiketi, civiye asili "?"
+                         etiketi ve onun one gelmis hali (aciklama). sahne.png'ye girmezler: sahnenin kucuk bir dikdortgeninin yamalari (lambalar
                          sonuk / en yakin lamba yanik / ustune gelince parlak). Yazilari arayuz yazar (canli.json > ust).
                          Tam uretimde ya da "ust" istenince ("ust_kart": yalniz iri etiket). Ayrintisi: "ust kisim" bolumleri
   canli.json           - arayuz canliliginin yerleri (anahtar, tus, gosterge, yama, tupler, kupa, kupaYama, kupaLamba, orumcek,
@@ -171,6 +171,8 @@ AYAR = dict(
     ornek_ust=128,        # ust yamalarinin ornek sayisi (kucuk dikdortgen: ucuz)
     ust_esik=0.02,        # ust maskesi: nesneli / nesnesiz cizim farki bundan kucukse gurultu sayilir (goruntu degeri)
     ust_parlak=30.0,      # ustune gelince yanan spotlarin gucu (ust_parlak.png)
+    ust_isik=0.0,         # etiketlerin kendi (yalniz onlara bagli) dolgu spotunun carpani. 0: yok (varsayilan: kagit los duvarda da
+                          # acik kaliyor, "?" etiketi boyle begenildi); etiketler los kalirsa 0.3-0.6 dene
     ust_kart_olcek=2.0,   # iri aciklama etiketinin (ust_kart.png) sahneye gore cozunurluk carpani
     fare_boy=64,          # fare karelerinin yuksekligi (piksel; eni iki kati). 12 kare, 4 sutun: atlas 512 x 192
     ornek_fare=64,        # fare karelerinin ornek sayisi
@@ -3408,47 +3410,46 @@ if lv:
     grup("levha_iz")
     levha_ciz(*lv, bos=True)
 
-# ------------------------------------------------------------------ ust kisim: sahnenin parcasi olan baslik esyalari (u382)
-# Odul duvari ekraninin ust kismi (baslik, Geri, aciklama) artik duz arayuz resmi degil, DUVARDAKI GERCEK NESNELER:
-#  onur levhasi - en soldaki panonun solunda, inen boruyla pano arasinda, takvimin ustunde duvara vidali "onur levhasi":
-#                 sahnedeki plaketlerle AYNI yapi ve AYNI malzemeler (ogee frezeli koyu cilali ceviz kaide: PLAKET_PROFIL,
-#                 plaket cevizinin enine damarli esi M_USTK_CEVIZ; kenari kirik kalin fircalanmis pirinc levha, cilali kenar citasi, dort fincan pullu yarikli
-#                 vida, iki yaninda kucuk kabartma yildiz). Levha BOS: "Odul duvari" basligini ve alt satiri arayuz dile gore
-#                 pirince KAZINMIS gibi yazar (canli.json > ust > levhaYazi; UiAlbumUstSahne.cs).
-#  Geri         - levhanin alt kenarindaki iki goz vidasindan iki kisa pirinc zincirle sarkan kucuk pirinc plaka (pansiyon
-#                 tabelalarinin alt levhasi gibi): solunda kazinmis ok (dilden bagimsiz), yazisini arayuz kazir (geriYazi).
-#  "?" etiketi  - levhanin altindaki kucuk pirinc kancaya sicimle asili krem karton kargo etiketi (kuryenin etiketi; ustunde
-#                 basili "?"): aciklamayi acar. Aciklamanin kendisi ayni etiketin IRI hali (grup "ust_kart": ust_kart.png;
-#                 sahnenin isiklariyla, saydam zeminde, golgesiz; yazisini arayuz yazar: kartYazi).
+# ------------------------------------------------------------------ ust kisim: sahnenin parcasi olan baslik esyalari (u382, u383)
+# Odul duvari ekraninin ust kismi (baslik, Geri, aciklama) duz arayuz resmi degil, DUVARDAKI GERCEK NESNELER; hepsi AYNI aileden:
+# kuryenin krem karton KARGO ETIKETLERI (kesik koseli, kusgozu kizil-kahve takviye halkali, sicimli, civiye asili / civili).
+# u382'de baslik ceviz + pirinc onur levhasi, Geri zincirli pirinc plakaydi: oyuncu yalniz "?" etiketini begendi ("mantikli olmus");
+# pirinc los duvarda donuk kaliyordu, kazima yazi okunmuyordu. u383: baslik ve Geri de "?" etiketinin dilinde; kagit yaygin
+# (diffuse) oldugu icin lambalarin disindaki los duvarda da acik ve okunur kalir, yazi duz murekkep (baski) gibi net.
+#  baslik etiketi - en soldaki panonun solunda, inen boruyla pano arasinda, takvimin ustunde: iki yuvarlak basli civiyle duvara
+#                 cakili BUYUK yatay kargo etiketi (sol koseleri kesik, solda takviyeli kusgozu ve dugumlu kisa sicim; ustunde
+#                 kirmizi baski cift cizgi cerceve). Yazi alani BOS: "Odul duvari" ve alt satiri arayuz murekkeple yazar
+#                 (canli.json > ust > levhaYazi; UiAlbumUstSahne.cs).
+#  Geri         - basligin altinda, bir cividen V sicimle sarkan kucuk yatay etiket (iki ust kosesinde kusgozu): solunda kirmizi
+#                 baski ok (dilden bagimsiz), yazisini arayuz yazar (geriYazi).
+#  "?" etiketi  - civiye sicimle asili kucuk dik kargo etiketi, ustunde basili "?" (u382'deki ile AYNI yer, boy ve aci; yalniz
+#                 pirinc kanca yerine civi): aciklamayi acar. Aciklama "buyuk duz kagit" degil, AYNI etiketin one gelmis hali
+#                 (grup "ust_kart": ust_kart.png; dik, kusgozlu, sicimli, kagidi bukulmus: isik kademesi ve kivrik kose; ustunde
+#                 basili "?" ve kirmizi cizgi, altinda yazi alani: kartYazi; sahnenin isiklariyla, saydam zeminde, golgesiz).
 # sahne.png'ye GIRMEZLER (grup "ust": yalniz render_ust'te gorunur): sahne, isik katmanlari ve oduller yeniden cizilmez.
 # Sahnenin kucuk bir dikdortgeni (canli.json > ust > yama) nesnelerle birlikte yeniden cizilir ve yama olarak yazilir:
 #  ust.png        - lambalar sonukken (sahne.png ile ayni kosul); alfa = nesneler + duvara dusen golgeleri (kenari yumusak)
 #  ust_isik.png   - en yakin sayfa lambasi (ust > lamba) yanarken ayni dikdortgen, AYNI alfa (arayuz lambanin seviyesiyle acar)
-#  ust_parlak.png - Geri plakasina ve "?" etiketine birer dar spot vururken ust.png'den FARKI (ustune gelince yanan parlaklik)
+#  ust_parlak.png - Geri etiketine ve "?" etiketine birer dar spot vururken ust.png'den FARKI (ustune gelince yanan parlaklik)
 # Yerler duvar pikseli (tablodaki birim; duvar duzleminin disina, sola tasar: x < 0), USTK'de.
 USTK = dict(
-    levha=(-352.0, -14.0, 340.0, 134.0),     # onur levhasinin ceviz kaidesi: x, y, g, h (duvar pikseli)
-    geri=(-340.0, 140.0, 164.0, 60.0),       # Geri plakasi
-    kanca=-62.0,                             # "?" etiketinin kancasi (x; levhanin alt kenarinda)
-    etiket=(38.0, 66.0, 20.0),               # etiket: en, boy, sicimin boyu (duvar pikseli)
-    etiket_aci=5.0,                          # etiket kancanin etrafinda bu kadar yamuk asili (derece)
-    kart=(352.0, 430.0, 1.20, 0.60),         # iri aciklama etiketi: ortasi (duvar pikseli), eni ve boyu (m)
+    levha=(-352.0, -14.0, 340.0, 134.0),     # baslik etiketi: x, y, g, h (duvar pikseli)
+    geri=(-338.0, 148.0, 160.0, 62.0),       # Geri etiketi
+    kanca=-62.0,                             # "?" etiketinin civisi (x; baslik etiketinin alt kenarinin hemen altinda)
+    etiket=(38.0, 66.0, 20.0),               # "?" etiketi: en, boy, sicimin boyu (duvar pikseli)
+    etiket_aci=5.0,                          # "?" etiketi civinin etrafinda bu kadar yamuk asili (derece)
+    kart=(352.0, 470.0, 0.62, 0.80),         # one gelmis "?" etiketi: ortasi (duvar pikseli), eni ve boyu (m)
 )
-USTK_T = 0.003            # pirinc levhalarin kalinligi
-USTK_GERI_Y = DUVAR_Y - 0.012     # Geri plakasinin on yuzu (duvardan 9 mm acikta sarkar)
+USTK_BASLIK_Y = DUVAR_Y - 0.0032  # baslik etiketinin on yuzu (duvara cakili: 2 mm acikta, 1,2 mm karton)
+USTK_GERI_Y = DUVAR_Y - 0.007     # Geri etiketinin on yuzu (sicimle sarkar: duvardan ~6 mm acikta)
 USTK_ETIKET_Y = DUVAR_Y - 0.006   # "?" etiketinin on yuzu
-USTK_KART_Y = -0.08               # iri etiketin on yuzu (panolarin onunde)
+USTK_KART_Y = -0.08               # one gelmis etiketin on yuzu (panolarin onunde)
 
 
 def ustk_olcu():
     """Ust kisim nesnelerinin dunya olculeri (saf hesap; bpy yok): her biri (x0, z0, x1, z1, y) = sol, alt, sag, ust, on yuz."""
     lx, ly, lg, lh = USTK["levha"]
     bx0, bx1, bz1, bz0 = X(lx), X(lx + lg), Z(ly), Z(ly + lh)
-    yb = DUVAR_Y - 0.0006
-    yuz = yb - PLAKET_PROFIL[-1][1]
-    p = 15 * S
-    px0, px1, pz0, pz1 = bx0 + p, bx1 - p, bz0 + p, bz1 - p
-    yf = yuz - USTK_T
     gx, gy, gg, gh = USTK["geri"]
     gx0, gx1, gz1, gz0 = X(gx), X(gx + gg), Z(gy), Z(gy + gh)
     ew, eh, ip = [v * S for v in USTK["etiket"]]
@@ -3456,17 +3457,19 @@ def ustk_olcu():
     ez1 = hz - ip
     kx, ky, kw, kh = USTK["kart"]
     kcx, kcz = X(kx), Z(ky)
+    kx0, kz0, kx1, kz1 = kcx - kw / 2, kcz - kh / 2, kcx + kw / 2, kcz + kh / 2
     return dict(
-        kaide=(bx0, bz0, bx1, bz1, yb), yuz=yuz,
-        levha=(px0, pz0, px1, pz1, yf),
-        levha_yazi=(px0 + 25 * S, pz0 + 9 * S, px1 - 25 * S, pz1 - 9 * S, yf),
+        kaide=(bx0, bz0, bx1, bz1, USTK_BASLIK_Y),
+        levha=(bx0, bz0, bx1, bz1, USTK_BASLIK_Y),
+        levha_yazi=(bx0 + 0.128, bz0 + 0.036, bx1 - 0.040, bz1 - 0.036, USTK_BASLIK_Y),
         geri=(gx0, gz0, gx1, gz1, USTK_GERI_Y),
-        geri_ok=(gx0 + 14 * S, gx0 + 44 * S, (gz0 + gz1) / 2 - 2 * S),
-        geri_yazi=(gx0 + 50 * S, gz0 + 8 * S, gx1 - 12 * S, gz1 - 12 * S, USTK_GERI_Y),
+        geri_ok=(gx0 + 0.030, gx0 + 0.092, (gz0 + gz1) / 2 - 0.008),
+        geri_yazi=(gx0 + 0.106, gz0 + 0.016, gx1 - 0.022, gz1 - 0.032, USTK_GERI_Y),
+        geri_civi=((gx0 + gx1) / 2, gz1 + 0.026),
         kanca=(hx, hz),
         etiket=(hx - ew / 2, ez1 - eh, hx + ew / 2, ez1, USTK_ETIKET_Y),
-        kart=(kcx - kw / 2, kcz - kh / 2, kcx + kw / 2, kcz + kh / 2, USTK_KART_Y),
-        kart_yazi=(kcx - kw / 2 + 0.215, kcz - kh / 2 + 0.085, kcx + kw / 2 - 0.085, kcz + kh / 2 - 0.085, USTK_KART_Y),
+        kart=(kx0, kz0, kx1, kz1, USTK_KART_Y),
+        kart_yazi=(kx0 + 0.060, kz0 + 0.060, kx1 - 0.060, kz1 - 0.325, USTK_KART_Y),
     )
 
 
@@ -3496,66 +3499,130 @@ def ustk_yama_dunya(o=None):
     return (o["kaide"][0] - 0.10, min(o["geri"][1], e[1]) - 0.10, max(o["kaide"][2], e[2]) + 0.06, o["kaide"][3] + 0.10)
 
 
-# kaide: plaketlerin cevizi (M_CEVIZ_PANO ile ayni renk, cila ve asinma), yalniz damar levhanin BOYUNCA (enine tahta)
-M_USTK_CEVIZ = ahsap2("ustk_ceviz", '#1F1008', '#57311B', 'x', 0.26, 0.85)
 M_USTK_KAGIT = kagit_mal("ustk_etiket", '#E6D3A3')
 M_USTK_TAKVIYE = malzeme("ustk_etiket_takviye", '#B5683F', 0.85)
 M_USTK_BASKI = malzeme("ustk_etiket_baski", '#A3352B', 0.8)
 M_USTK_SICIM = malzeme("ustk_sicim", '#B9A27C', 0.92)
 
 
-def ustk_zincir(x, y, z_ust, z_alt):
-    """Iki nokta arasinda sarkan kisa pirinc zincir: ilk halka goz vidasi (kameraya bakar), sonrakiler sirayla yan / duz;
-    son halka plakanin deliginden gecer (yan)."""
-    R, rr = 0.0056, 0.0011
-    n = max(3, int(round((z_ust - z_alt) / (2 * R - 2.6 * rr))))
-    if n % 2 == 0:
-        n += 1                       # aralik sayisi tek: ilk halka duz, son halka yan
-    for k in range(n + 1):
-        z = z_ust + (z_alt - z_ust) * k / float(n)
-        simit(x, y, z, R, rr, M_PIRINC_CILA, 'Y' if k % 2 == 0 else 'X', 24, 8, ad="ustk_zincir")
+def ustk_kusgozu(x, z, y_on, r, pirinc=False):
+    """Kusgozu: kizil-kahve karton takviye halkasi ve koyu delik (y_on: kagidin on yuzu). pirinc: ortasinda pirinc halka (iri etiket)."""
+    silindir(x, z, r, y_on - 0.0002, 0.0002, M_USTK_TAKVIYE, ad="ustk_takviye", parca=32)
+    silindir(x, z, r * 0.37, y_on - 0.0003, 0.0001, M_DELIK, ad="ustk_delik", parca=24)
+    if pirinc:
+        simit(x, y_on - 0.0003 - r * 0.09, z, r * 0.40, r * 0.10, M_PIRINC_CILA, 'Y', 40, 12, ad="ustk_kusgozu")
 
 
-def ustk_pirinc_levha(x0, z0, x1, z1, y_on, t):
-    """Kenari kirik fircalanmis pirinc levha + cilali kabarik kenar citasi + ince fircalanmis zemin (plaketteki gibi). y_on: on yuz."""
-    prizma(yuvarlak_dikdortgen(x0, z0, x1, z1, 3 * S), y_on, t, M_PIRINC_FIRCA, 0.0011, ad="ustk_levha", parca=1)
-    halka_prizma(dik_halka(x0 + 3.2 * S, z0 + 3.2 * S, x1 - 3.2 * S, z1 - 3.2 * S),
-                 dik_halka(x0 + 6 * S, z0 + 6 * S, x1 - 6 * S, z1 - 6 * S), y_on - 0.0009, 0.0009, M_PIRINC_CILA, 0.00042,
-                 ad="ustk_levha_kenar", parca=3)
-    kutu(x0 + 6 * S, z0 + 6 * S, x1 - 6 * S, z1 - 6 * S, y_on - 0.0001, 0.0001, M_PIRINC_ZEMIN, ad="ustk_levha_zemin")
+def ustk_civi(x, z, y_kagit, r=0.0058):
+    """Duvara cakili yuvarlak bombeli basli civi (basi kagidin / sicimin onunde)."""
+    torna_y([(0.0, 0.42 * r), (0.55 * r, 0.40 * r), (0.85 * r, 0.30 * r), (r, 0.14 * r), (r, 0.0), (0.0, 0.0)], x, z, y_kagit, M_CIVI, 28,
+            ad="ustk_civi")
+    cubuk((x, y_kagit, z), (x, DUVAR_Y + 0.004, z - 0.002), r * 0.3, M_CIVI, ad="ustk_civi_govde")
+
+
+def ustk_kart_bukum(u, v, w, h):
+    """One gelmis etiketin kagidinin kameradan uzaga (>= 0) bukulmesi (m): genis dalga, ortasinda yatay bir kat izi, sag alt
+    kosesi belirgin, sol alt kosesi hafif geriye kivrik. Duz levha tek kademe (duz kagit) kaliyordu; egimler toon'da isik
+    kademesi / golge verir. Hep >= 0: ustundeki duz baski ("?", cizgi, kusgozu) kagidin ONUNDE kalir (golge dusurmezler)."""
+    b = 0.010 * (0.5 + 0.5 * math.sin(2.0 * math.pi * (0.35 * u + 0.8 * v) + 0.8))
+    b += 0.007 * math.exp(-((v - 0.47) / 0.022) ** 2)
+    d1 = max(0.0, 1.0 - math.hypot((1.0 - u) * w, v * h) / 0.17)
+    d2 = max(0.0, 1.0 - math.hypot(u * w, v * h) / 0.10)
+    return b + 0.038 * d1 * d1 + 0.015 * d2 * d2
+
+
+def ustk_kart_dugum(x0, z0, x1, z1, c, i, j, nx, nz):
+    """Izgaranin (i, j) dugumu: (x, z, u, v). Ust iki kose c kadar kesik: kesimin disinda kalan dugum kesim cizgisine iner."""
+    u, v = i / float(nx), j / float(nz)
+    x, z = x0 + u * (x1 - x0), z0 + v * (z1 - z0)
+    z = min(z, z1 - c + min(x - x0, x1 - x))
+    return x, z, u, (z - z0) / (z1 - z0)
+
+
+def ustk_kart_kagit(x0, z0, x1, z1, y_on, c, nx=48, nz=62):
+    """One gelmis etiketin kagidi: ust iki kosesi c kadar kesik, ustk_kart_bukum kadar bukulmus izgara (tek yuz, kameraya bakar).
+    Alani kalmayan yuzler atilir."""
+    w, h = x1 - x0, z1 - z0
+    bm = bmesh.new()
+    vs = []
+    for j in range(nz + 1):
+        sira = []
+        for i in range(nx + 1):
+            x, z, u, v = ustk_kart_dugum(x0, z0, x1, z1, c, i, j, nx, nz)
+            sira.append(bm.verts.new((x, y_on + ustk_kart_bukum(u, v, w, h), z)))
+        vs.append(sira)
+    for j in range(nz):
+        for i in range(nx):
+            kose = []
+            for vv in (vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i]):
+                if all((vv.co - k.co).length > 1e-6 for k in kose):
+                    kose.append(vv)
+            if len(kose) < 3:
+                continue
+            try:
+                f = bm.faces.new(kose)
+                if f.calc_area() < 1e-10:
+                    bm.faces.remove(f)
+            except ValueError:
+                pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    o = nesne("ustk_kart", bm, M_USTK_KAGIT, True)
+    try:
+        me = o.data                      # yuz kameraya (-y) baksin
+        if sum(p.normal.y for p in me.polygons) > 0.0:
+            me.flip_normals()
+    except Exception:
+        pass
+    return o
+
+
+def ustk_cerceve(x0, z0, x1, z1, y_on, paylar):
+    """Basili cift cizgi cerceve (kirmizi baski murekkebi): (x0..z1) yazi alaninin cevresinde, paylar = ((pay, kalinlik), ...)."""
+    out = []
+    for pay_, kal_ in paylar:
+        out.append(halka_prizma(dik_halka(x0 - pay_, z0 - pay_, x1 + pay_, z1 + pay_),
+                                dik_halka(x0 - pay_ + kal_, z0 - pay_ + kal_, x1 + pay_ - kal_, z1 + pay_ - kal_),
+                                y_on - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_cerceve"))
+    return out
 
 
 def ustk_kur():
-    """Uc nesneyi (grup "ust") ve iri aciklama etiketini (grup "ust_kart") kurar."""
+    """Uc etiketi (grup "ust") ve one gelmis "?" etiketini (grup "ust_kart") kurar."""
     o = ustk_olcu()
-    rng = _rng("ust_levha")
-    # --- onur levhasi: ceviz kaide + pirinc levha
     grup("ust")
-    bx0, bz0, bx1, bz1, yb = o["kaide"]
-    r_ = 12 * S
-    profil_loft(lambda d: yuvarlak_dikdortgen(bx0 + d, bz0 + d, bx1 - d, bz1 - d, max(r_ - d, 0.002), 8), yb, PLAKET_PROFIL,
-                [M_USTK_CEVIZ], ad="ustk_kaide", kapak=0)
-    px0, pz0, px1, pz1, yf = o["levha"]
-    ustk_pirinc_levha(px0, pz0, px1, pz1, yf, USTK_T)
-    for vx in (px0 + 13 * S, px1 - 13 * S):
-        for vz in (pz0 + 13 * S, pz1 - 13 * S):
-            vida(vx, vz, yf - 0.0001, 3.4 * S, M_VIDA_PIRINC, rng)
-        # iki yanda, vidalarin arasinda kucuk kabartma yildiz (madalyalardaki yildiz ayiraclar gibi; ayna cilali)
-        prizma(yildiz_pts(vx, (pz0 + pz1) / 2, 5.5 * S, 2.3 * S), yf - 0.0009, 0.0008, M_PIRINC_CILA, 0.0003, ad="ustk_yildiz", parca=2)
-    # --- Geri plakasi: iki zincirle levhanin alt kenarindan sarkar
+    # --- baslik etiketi: buyuk yatay kargo etiketi, iki civiyle duvara cakili
+    bx0, bz0, bx1, bz1, by = o["levha"]
+    c_ = 0.052
+    prizma([(bx0 + c_, bz0), (bx1, bz0), (bx1, bz1), (bx0 + c_, bz1), (bx0, bz1 - c_), (bx0, bz0 + c_)], by, 0.0012, M_USTK_KAGIT,
+           ad="ustk_baslik")
+    kx_, kz_ = bx0 + 0.052, (bz0 + bz1) / 2
+    ustk_kusgozu(kx_, kz_, by, 0.026)
+    # kusgozunden gecip dugumlenmis, asagi sarkan kisa sicim (iki uc)
+    kure(kx_, by - 0.0022, kz_ - 0.004, 0.0034, M_USTK_SICIM, ad="ustk_dugum")
+    for ux_, uz_ in ((-0.016, -0.118), (0.010, -0.098)):
+        cubuk((kx_, by - 0.002, kz_ - 0.004), (kx_ + ux_, by - 0.0015, kz_ + uz_), 0.0011, M_USTK_SICIM, ad="ustk_sicim", parca=8)
+    yx0, yz0, yx1, yz1, _y = o["levha_yazi"]
+    ustk_cerceve(yx0, yz0, yx1, yz1, by, ((0.020, 0.0030), (0.0125, 0.0011)))
+    for cx_ in (bx0 + 0.090, bx1 - 0.030):
+        ustk_civi(cx_, bz1 - 0.0085, by)          # cercevenin ustunde, etiketin ust kenar payinda
+    # --- Geri etiketi: bir cividen V sicimle sarkan kucuk yatay etiket
     gx0, gz0, gx1, gz1, gy = o["geri"]
-    ustk_pirinc_levha(gx0, gz0, gx1, gz1, gy, USTK_T)
+    c_ = 0.020
+    prizma([(gx0 + c_, gz0), (gx1 - c_, gz0), (gx1, gz0 + c_), (gx1, gz1 - c_), (gx1 - c_, gz1), (gx0 + c_, gz1), (gx0, gz1 - c_),
+            (gx0, gz0 + c_)], gy, 0.0010, M_USTK_KAGIT, ad="ustk_geri")
     ox0, ox1, oz = o["geri_ok"]
-    prizma(serit([(ox1, oz), (ox0, oz)], 3.4 * S, (11 * S, 15 * S)), gy - 0.00016, 0.00006, M_KAZIMA, ad="ustk_ok")
-    for hx_ in (gx0 + 16 * S, gx1 - 16 * S):
-        hz_ = gz1 - 7 * S
-        silindir(hx_, hz_, 0.0032, gy - 0.00016, 0.00006, M_DELIK, ad="ustk_delik", parca=20)
-        ustk_zincir(hx_, gy + USTK_T / 2, bz0 - 0.004, hz_ + 0.0035)
-    # --- "?" etiketi: kucuk pirinc kanca + sicim + krem karton kargo etiketi
+    prizma(serit([(ox1, oz), (ox0, oz)], 0.0105, (0.026, 0.034)), gy - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_ok")
+    nx_, nz_ = o["geri_civi"]
+    for hx_ in (gx0 + 0.030, gx1 - 0.030):
+        hz_ = gz1 - 0.017
+        ustk_kusgozu(hx_, hz_, gy, 0.0105)
+        cubuk((nx_, gy - 0.0016, nz_), (hx_, gy - 0.0008, hz_), 0.0008, M_USTK_SICIM, ad="ustk_sicim", parca=8)
+    ustk_civi(nx_, nz_, gy - 0.0022, 0.0050)
+    # --- "?" etiketi: civi + sicim + krem karton kargo etiketi (u382 ile ayni yer, boy, aci)
     hx, hz = o["kanca"]
     yk = USTK_ETIKET_Y - 0.001
-    cubuk((hx, yk, bz0 + 0.004), (hx, yk, bz0 - 0.006), 0.0013, M_PIRINC_CILA, ad="ustk_kanca")
-    simit(hx, yk, bz0 - 0.010, 0.0042, 0.0011, M_PIRINC_CILA, 'Y', 24, 8, ad="ustk_kanca")
+    ustk_civi(hx, hz + 0.002, yk - 0.0012, 0.0045)
     n0 = len(GRUP["ust"])
     ex0, ez0, ex1, ez1, ey = o["etiket"]
     c_ = 8 * S
@@ -3572,25 +3639,24 @@ def ustk_kur():
     except Exception:
         pass
     _don(GRUP["ust"][n0:], _y_donme(hx, hz, math.radians(float(USTK["etiket_aci"]))))
-    # --- iri aciklama etiketi (ayri grup; golgesiz: PNG'de yalniz etiket)
+    # --- one gelmis "?" etiketi (ayri grup; golgesiz: PNG'de yalniz etiket). Kucuk etiketle ayni kurulus, kagidi bukulmus
     grup("ust_kart")
     kx0, kz0, kx1, kz1, ky = o["kart"]
-    c_ = 0.11
-    golgesiz(prizma([(kx0 + c_, kz0), (kx1, kz0), (kx1, kz1), (kx0 + c_, kz1), (kx0, kz1 - c_), (kx0, kz0 + c_)], ky, 0.0014,
-                    M_USTK_KAGIT, ad="ustk_kart"))
-    kex, kez = kx0 + 0.105, (kz0 + kz1) / 2
-    golgesiz(silindir(kex, kez, 0.058, ky - 0.0004, 0.0004, M_USTK_TAKVIYE, ad="ustk_kart_takviye", parca=48))
-    golgesiz(silindir(kex, kez, 0.017, ky - 0.0006, 0.0002, M_DELIK, ad="ustk_kart_delik", parca=32))
-    golgesiz(simit(kex, ky - 0.0022, kez, 0.021, 0.0055, M_PIRINC_CILA, 'Y', 40, 12, ad="ustk_kart_kusgozu"))
-    for ux_, uz_ in ((-0.105, 0.135), (-0.070, 0.150)):
-        golgesiz(cubuk((kex - 0.004, ky - 0.0075, kez + 0.004), (kex + ux_, ky - 0.012, kz1 + uz_ - 0.02), 0.0042, M_USTK_SICIM,
-                       ad="ustk_kart_sicim", parca=12))
-    # basili cift cizgi cerceve (yazi alaninin cevresinde; kirmizi baski murekkebi)
+    kcx = (kx0 + kx1) / 2
+    golgesiz(ustk_kart_kagit(kx0, kz0, kx1, kz1, ky, 0.085))
+    kez = kz1 - 0.085
+    n1 = len(GRUP["ust_kart"])
+    ustk_kusgozu(kcx, kez, ky, 0.052, True)
+    for sx_ in (-1.0, 1.0):
+        cubuk((kcx + sx_ * 0.008, ky - 0.007, kez + 0.006), (kcx + sx_ * 0.003, ky - 0.010, kz1 + 0.135), 0.0040, M_USTK_SICIM,
+              ad="ustk_kart_sicim", parca=12)
+    yazi("?", kcx, ky, kz1 - 0.215, 0.135, M_MUREKKEP, 0.00004, font_al("serif"), ad="ustk_kart_soru")
     fx0, fz0, fx1, fz1, _y = o["kart_yazi"]
-    for pay_, kal_ in ((0.045, 0.0045), (0.032, 0.0016)):
-        golgesiz(halka_prizma(dik_halka(fx0 - pay_, fz0 - pay_, fx1 + pay_, fz1 + pay_),
-                              dik_halka(fx0 - pay_ + kal_, fz0 - pay_ + kal_, fx1 + pay_ - kal_, fz1 + pay_ - kal_),
-                              ky - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_kart_cerceve"))
+    zc_ = fz1 + 0.030                    # "?" ile yazi alani arasinda kirmizi baski cift cizgi
+    kutu(fx0, zc_ - 0.0022, fx1, zc_ + 0.0022, ky - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_kart_cizgi")
+    kutu(fx0, zc_ - 0.0105, fx1, zc_ - 0.0090, ky - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_kart_cizgi")
+    for p_ in GRUP["ust_kart"][n1:]:
+        golgesiz(p_)
 
 
 try:
@@ -6677,7 +6743,7 @@ def ustk_kutusu():
 def ustk_kart_kutusu():
     """Iri aciklama etiketinin (ust_kart.png) sahnedeki dikdortgeni (sahne pikseli; sicimiyle birlikte)."""
     k = ustk_olcu()["kart"]
-    return _piksel_kutu(k[0] - 0.03, k[1] - 0.03, k[2] + 0.03, k[3] + 0.15, k[4])
+    return _piksel_kutu(k[0] - 0.03, k[1] - 0.03, k[2] + 0.03, k[3] + 0.145, k[4])
 
 
 def ustk_canli():
@@ -6702,17 +6768,70 @@ def _ustk_goster(nesneli):
         o.hide_render = not nesneli
 
 
+USTK_DOLGU = {}
+
+
+def ustk_ayna(p, t):
+    """Duvara paralel (kameraya bakan) yuzeydeki p noktasini kameraya AYNA yonunden goren yer, p'den t metre uzakta. Fircalanmis
+    pirincin parlakligi yansimadan gelir (toon pass'te metalin isigi = yansima): isik bu yonde durunca levha parlar."""
+    v = Vector((CAMX - p[0], -DIST - p[1], CAMZ - p[2])).normalized()
+    return (p[0] - v.x * t, p[1] + v.y * t, p[2] - v.z * t)
+
+
+def _ustk_bagla(isik):
+    """Isik YALNIZ ust kisim nesnelerini aydinlatsin (Cycles isik baglama, Blender 4.0+): duvar ayni kalir, yamanin cevresinde
+    isik havuzu / dikdortgen iz olusmaz. -> baglandi mi"""
+    try:
+        kol = USTK_DOLGU.get("kol")
+        if kol is None:
+            kol = bpy.data.collections.new("ustk_alici")
+            for o in GRUP.get("ust", ()):
+                kol.objects.link(o)
+            USTK_DOLGU["kol"] = kol
+        isik.light_linking.receiver_collection = kol
+        return True
+    except Exception as e:
+        yaz("UYARI ust: isik baglanamadi (Blender 4.0+ gerekir):", isik.name, e)
+        return False
+
+
+def _ustk_dolgu(acik):
+    """Levhanin kendi isigi (raftaki kupanin ve kolilerin hep yanan kose spotlari gibi; ust_isik ile ayarlanir): levha en soldaki
+    lambanin isik konisinin DISINDA, los duvarda kaliyordu (pirinc donuk bronz, panodaki plaketlerle ayni aileden gorunmuyordu).
+    Notr-ilik, yumusak spot; kameranin ayna yonunden (pirinc parlasin), yalniz ust kisim nesnelerine bagli (duvari aydinlatmaz).
+    Lambalar sonukken de yanar; oda isigi kapaninca arayuzun karartmasi levhayi da karartir. Baglanamazsa hic yakilmaz."""
+    if "isik" not in USTK_DOLGU:
+        USTK_DOLGU["isik"] = None
+        guc = 420.0 * float(AYAR["ust_isik"])
+        if guc > 0.0 and GRUP.get("ust"):
+            o = ustk_olcu()
+            k, g = o["kaide"], o["geri"]
+            c = ((k[0] + k[2]) / 2, k[4] - 0.02, (g[1] + k[3]) / 2)
+            yer = ustk_ayna(c, 2.2)
+            yer = (yer[0], yer[1], min(yer[2], TAVAN - 0.30))      # yumusak isik kuresi tavanin icine girmesin
+            s = spot("ustk_dolgu", guc, yer, c, 30.0, 0.6, (1.0, 0.97, 0.92), 0.25)
+            if _ustk_bagla(s):
+                USTK_DOLGU["isik"] = s
+            else:
+                s.hide_render = True
+    if USTK_DOLGU["isik"] is not None:
+        USTK_DOLGU["isik"].hide_render = not acik
+
+
 def _ustk_spotlar(acik):
-    """Ustune gelince yanan parlaklik: Geri plakasina ve "?" etiketine birer dar, ilik spot (yalniz ust_parlak.png ciziminde)."""
+    """Ustune gelince yanan parlaklik: Geri plakasina ve "?" etiketine birer dar, ilik spot (yalniz ust_parlak.png ciziminde);
+    kameranin ayna yonunden, yalniz ust kisim nesnelerine bagli (duvara isik havuzu dusmez: "?" cevresinde dikdortgen iz kalmaz)."""
     if not USTK_SPOT:
         o = ustk_olcu()
         guc = float(AYAR["ust_parlak"])
         g = o["geri"]
         gc = ((g[0] + g[2]) / 2, g[4], (g[1] + g[3]) / 2)
-        USTK_SPOT["geri"] = spot("ustk_spot_geri", guc, (gc[0], -0.95, gc[2] + 0.35), gc, 24.0, 0.5, (1.0, 0.92, 0.78), 0.03)
+        USTK_SPOT["geri"] = spot("ustk_spot_geri", guc, ustk_ayna(gc, 1.0), gc, 24.0, 0.5, (1.0, 0.92, 0.78), 0.03)
         e = ustk_etiket_kutu(o)
         ec = ((e[0] + e[2]) / 2, e[4], (e[1] + e[3]) / 2)
-        USTK_SPOT["soru"] = spot("ustk_spot_soru", guc, (ec[0], -0.95, ec[2] + 0.35), ec, 13.0, 0.5, (1.0, 0.92, 0.78), 0.03)
+        USTK_SPOT["soru"] = spot("ustk_spot_soru", guc, ustk_ayna(ec, 1.0), ec, 13.0, 0.5, (1.0, 0.92, 0.78), 0.03)
+        for s in USTK_SPOT.values():
+            _ustk_bagla(s)
     for s in USTK_SPOT.values():
         s.hide_render = not acik
 
@@ -6721,6 +6840,7 @@ def _ustk_ciz(yol, kutu_px, nesneli, yanan, parlak=False):
     """Yama dikdortgenini o kosulda cizer (opak kirpinti) ve dizisini dondurur (h, w, 3; satirlar alttan yukari)."""
     _ustk_goster(nesneli)
     lamba_yak(yanan)
+    _ustk_dolgu(nesneli)
     _ustk_spotlar(parlak)
     _kirpinti_ayarla(kutu_px, AYAR["ornek_ust"])
     r.filepath = yol
@@ -6731,6 +6851,7 @@ def _ustk_ciz(yol, kutu_px, nesneli, yanan, parlak=False):
             bpy.ops.render.render(write_still=True)
     finally:
         _ustk_spotlar(False)
+        _ustk_dolgu(False)
         r.use_border = False
         for o in GRUP.get("ust", ()):
             o.hide_render = True
@@ -6850,7 +6971,7 @@ def render_ust():
             _yaz_png(cik, yol)
             yaz("yazildi", os.path.basename(yol), "%dx%d" % (w, h))
         cik = ustk_fark_katmani(ap, a0, max(esik * 0.6, 0.008), np)
-        cik[:, :, 3] *= ustk_kenar(h, w, 3, np)
+        cik[:, :, 3] *= alfa          # yalniz nesnelerin (ve golgelerinin) ustunde: duvarda dikdortgen iz kalmaz
         _yaz_png(cik, y_parlak)
         yaz("yazildi ust_parlak.png %dx%d (en buyuk alfa %.2f)" % (w, h, float(cik[:, :, 3].max())))
     finally:

@@ -36,19 +36,21 @@ namespace KuryeTycoon
     /// Ödül duvarının üst kısmı, "sahnenin parçası" (OdUstStil = 3). Önceki denemelerin hepsi (u368 pirinç tabela, u370 yeşil
     /// tabelalar, u371 ahşap tabela + kraft etiket + bantlı not, u381 ödül kurdelesi) render edilmiş 3B sahnenin üstüne
     /// yapıştırılmış düz 2B arayüz resimleriydi: "ucuz, sahneyle uyumsuz". Burada üst kısım Blender'da sahneye eklenmiş GERÇEK
-    /// nesneler (aynı ışık, aynı malzeme, aynı toon geçişi; Tools/Blender/odul_duvari.py > "ust kisim"):
-    ///  • Başlık: en soldaki panonun solunda duvara vidalı ONUR LEVHASI: sahnedeki plaketlerle aynı ceviz kaide + pirinç levha.
-    ///    Levha render'da boş; "Ödül duvarı" ve altındaki "3. yuva · 9 / 11 kart açıldı" pirince KAZINMIŞ gibi yazılır
-    ///    (Kayıtlar'daki yöntem, UiKayitlarKazima.cs: üst üste üç kopya: 1 px yukarıda koyu gölge, 1 px aşağıda açık pah, asıl
-    ///    koyu oyuk). Yazı gerçek yazı tipiyle ölçülüp levhaya sığdırılır (SigOlc / SigSatir).
-    ///  • Geri: levhanın altından iki zincirle sarkan küçük pirinç plaka (oku render'da kazınmış; yazısı burada kazınır).
-    ///    Tıklanan alan plakanın ekrandaki kutusu. Üstüne gelince plakaya spot vurmuş hali (ust_parlak.png) belirir.
-    ///  • Açıklama: levhanın altındaki kancaya asılı "?" kargo etiketi; üstüne gelince / tıklayınca aynı etiketin iri hali
-    ///    (ust_kart.png: sahnenin ışığıyla ayrı çizim) altında açılır, yazısı üstüne yazılır.
+    /// nesneler (aynı ışık, aynı malzeme, aynı toon geçişi; Tools/Blender/odul_duvari.py > "ust kisim"). u382'de başlık ceviz +
+    /// pirinç onur levhası, Geri zincirli pirinç plakaydı; oyuncu yalnız "?" kargo etiketini beğendi. u383: hepsi o aileden:
+    ///  • Başlık: en soldaki panonun solunda duvara iki çiviyle çakılı BÜYÜK krem karton kargo etiketi (kesik köşe, kuşgözü,
+    ///    sicim, kırmızı baskı çerçeve). Yazı alanı render'da boş; "Ödül duvarı" ve altındaki "3. yuva · 9 / 11 kart açıldı"
+    ///    düz koyu MÜREKKEPLE (baskı gibi; net) yazılır; gerçek yazı tipiyle ölçülüp alana sığdırılır (SigOlc / SigSatir).
+    ///    (Kazıma için kurulan üç kopyadan "golge" ve "isik" USS'te gizli; pirince dönülürse yeniden açılır.)
+    ///  • Geri: başlığın altında bir çividen V sicimle sarkan küçük etiket (oku render'da kırmızı baskı; yazısı burada).
+    ///    Tıklanan alan etiketin ekrandaki kutusu. Üstüne gelince etikete spot vurmuş hali (ust_parlak.png) belirir.
+    ///  • Açıklama: çiviye asılı "?" etiketi; üstüne gelince / tıklayınca AYNI etiket öne gelir (ust_kart.png: dik, kuşgözlü,
+    ///    sicimli, kâğıdı bükülmüş ayrı render; küçük etiketin altından büyüyerek çıkar), yazısı üstüne yazılır.
     /// Nesneler sahne.png'de YOK: sahnenin küçük bir dikdörtgeninin yamaları (ust.png lambalar sönük, ust_isik.png en yakın
     /// lamba yanarken; alt tuvalde, karartmanın altında: ışık anahtarı kapanınca sahneyle birlikte kararır). Yerler
-    /// canli.json > ust'tan (sabit piksel yok). Toon'da toon klasörünün kendi canli.json'u ve yamaları aranır.
-    /// YEDEK: dosyalar yoksa (Blender henüz çalıştırılmadı), sahne yoksa ya da pencere levhayı kırpacak kadar darsa (≈ 16:10'dan
+    /// canli.json > ust'tan (sabit piksel yok). Toon'da toon klasörünün kendi canli.json'u ve yamaları aranır. Başlığın
+    /// üstüne binen örümcek ağı çizilmez (OdUstAglar).
+    /// YEDEK: dosyalar yoksa (Blender henüz çalıştırılmadı), sahne yoksa ya da pencere başlığı kırpacak kadar darsa (≈ 16:10'dan
     /// dar: sahne "cover" serilince sol kenar dışarıda kalır) u381 kurdelesi görünür (o da kurulu durur, gizlidir).
     /// Çeviri: yeni metin yok.
     /// </summary>
@@ -218,6 +220,28 @@ namespace KuryeTycoon
             OdUstSahneYaz();
         }
 
+        /// <summary>OdcAgKur'dan: sahnedeki üst kısım kuruluysa, köşesi ya da kolları onur levhasının / Geri plakasının üstüne
+        /// düşen örümcek ağları atılır (boruyla inen borunun arasındaki ağ başlığın üstüne biniyordu). Kurulu değilse aynen.</summary>
+        OdcAg[] OdUstAglar(OdcAg[] aglar)
+        {
+            if (aglar == null) return new OdcAg[0];
+            if (!odsAktif || odUstYer == null) return aglar;
+            var u = odUstYer;
+            const float Pay = 0.012f;
+            float lx0 = Mathf.Min(u.levha.x0, u.geri.x0) - Pay, lx1 = Mathf.Max(u.levha.x1, u.geri.x1) + Pay;
+            float ly0 = u.levha.y0 - Pay, ly1 = u.geri.y1 + Pay;
+            var kalan = new System.Collections.Generic.List<OdcAg>();
+            foreach (var a in aglar)
+            {
+                if (a == null || !a.Gecerli) continue;
+                float x0 = Mathf.Min(a.x, Mathf.Min(a.x + a.ax, a.x + a.bx)), x1 = Mathf.Max(a.x, Mathf.Max(a.x + a.ax, a.x + a.bx));
+                float y0 = Mathf.Min(a.y, Mathf.Min(a.y + a.ay, a.y + a.by)), y1 = Mathf.Max(a.y, Mathf.Max(a.y + a.ay, a.y + a.by));
+                bool biner = x0 < lx1 && x1 > lx0 && y0 < ly1 && y1 > ly0;
+                if (!biner) kalan.Add(a);
+            }
+            return kalan.ToArray();
+        }
+
         static void OdUstParlat(VisualElement tik, VisualElement parlak, bool ustunde)
         {
             if (tik != null) U.Sinif(tik, "ust", ustunde);
@@ -308,13 +332,17 @@ namespace KuryeTycoon
 
             if (odsKart != null)
             {
-                // iri etiket: "?" etiketinin hemen altında; eni sahneyle büyür (340–520 px), perdeden taşmaz
+                // öne gelmiş "?" etiketi (u383): küçük etiketin hemen altında, onunla aynı hizada; ondan büyüyerek çıkar (USS:
+                // transform-origin üst orta, scale geçişi). Dik ve dar (200–290 px): sağ kenarı en soldaki panonun çıtasını ancak
+                // ~%2 geçer (Faturalar panosunu örtmez); perdeden taşmaz.
                 float oran = ((u.kart.x1 - u.kart.x0) * OdulDuvariYerlesim.SahneG) / Mathf.Max(1f, (u.kart.y1 - u.kart.y0) * OdulDuvariYerlesim.SahneY);
-                float en = Mathf.Clamp(dg * 0.29f, 340f, 520f);
+                float sagSinir = ox + (OdulDuvariYerlesim.SahneX0 + 0.037f) * dg;   // pano çıtasının başı (duvarın %1,7'si) + %2
+                float en = Mathf.Clamp(dg * 0.155f, 200f, 290f);
                 if (!float.IsNaN(pw) && pw > 60f) en = Mathf.Min(en, pw - 24f);
                 float boy = en / Mathf.Max(0.2f, oran);
-                float sol = ox + u.soru.x0 * dg - en * 0.05f, tepe = oy + u.soru.y1 * dy + 6f;
-                if (!float.IsNaN(pw) && pw > 60f) sol = Mathf.Clamp(sol, 12f, Mathf.Max(12f, pw - en - 12f));
+                float sol = ox + (u.soru.x0 + u.soru.x1) * 0.5f * dg - en * 0.5f, tepe = oy + u.soru.y1 * dy + 4f;
+                sol = Mathf.Max(8f, Mathf.Min(sol, sagSinir - en));
+                if (!float.IsNaN(pw) && pw > 60f) sol = Mathf.Clamp(sol, 8f, Mathf.Max(8f, pw - en - 12f));
                 if (!float.IsNaN(ph) && ph > 60f) tepe = Mathf.Min(tepe, Mathf.Max(12f, ph - boy - 12f));
                 odsKart.style.left = sol;
                 odsKart.style.top = tepe;
@@ -414,7 +442,7 @@ namespace KuryeTycoon
             }
         }
 
-        /// <summary>İri etiketin yazısı: boyu etiketin eniyle (11–16 px); uzun dillerde alanına sığana kadar küçülür.</summary>
+        /// <summary>İri etiketin yazısı: boyu etiketin eniyle (10,5–15 px); uzun dillerde alanına sığana kadar küçülür.</summary>
         void OdUstKartSigdir()
         {
             var l = odsKartYazi;
@@ -429,7 +457,7 @@ namespace KuryeTycoon
             odsKartSigAnahtar = anahtar;
             float oran = o.satirY / o.f0;
             float sec = 8f;
-            for (float f = Mathf.Clamp(kartEn * 0.034f, 11f, 16f); f >= 8f; f -= 0.25f)
+            for (float f = Mathf.Clamp(kartEn * 0.052f, 10.5f, 15f); f >= 8f; f -= 0.25f)
             {
                 int n = SigSatir(o, f, en * 0.98f);
                 if (n >= 1 && n * oran * f <= boy) { sec = f; break; }
