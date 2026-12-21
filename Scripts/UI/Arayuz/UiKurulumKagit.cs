@@ -15,6 +15,7 @@ namespace KuryeTycoon
         void KsKagitKur(VisualElement kok)
         {
             if (kok == null || kok.panel == null) return;
+            if (ksEvrak) { KsEvrakKur(kok); return; }   // evrak görünümü (UiKurulumEvrak.cs): pano / kıskaç yerine kâğıtlar
             int i = 0;
             kok.Query(className: "ks-cam").ForEach(e => KsKagitTak(e, i++));
             kok.Query(className: "kurulum-kutu").ForEach(e => KsKagitTak(e, i++));
@@ -85,7 +86,7 @@ namespace KuryeTycoon
             if (ksSolma != null) return ksSolma;
             const int n = 32;
             ksSolma = new Texture2D(1, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var kagit = new Color(211f / 255f, 195f / 255f, 171f / 255f);
+            var kagit = KsEvrakAcik ? KsEvrakKagitRenk : new Color(211f / 255f, 195f / 255f, 171f / 255f);   // evrak: kâğıdın düz orta rengi
             for (int i = 0; i < n; i++)
             {
                 float t = i / (float)(n - 1);              // 0 alt (dokunun alt satırı) → 1 üst

@@ -6905,3 +6905,11 @@ BAŞARI BELGESİ	شهادة تقدير
 ödeme	دفع
 fatura	فاتورة
 tatil	عطلة
+ŞİRKET KURULUŞ BAŞVURU FORMU	استمارة طلب تأسيس شركة
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	مديرية سجل منشآت التوصيل
+FORM NO	رقم الاستمارة
+DOSYA NO	رقم الملف
+BÖLÜM A · 1/2	القسم أ · 1/2
+BÖLÜM B · 2/2	القسم ب · 2/2
+KURUCU İMZASI	توقيع المؤسس
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	الاستمارة KS-1 · تُحرَّر من نسختين؛ تبقى إحداهما لدى مقدّم الطلب.

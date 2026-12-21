@@ -6905,3 +6905,11 @@ BAŞARI BELGESİ	CERTIFICAT DE MÉRITE
 ödeme	paiement
 fatura	facture
 tatil	férié
+ŞİRKET KURULUŞ BAŞVURU FORMU	FORMULAIRE DE DEMANDE DE CRÉATION DE SOCIÉTÉ
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	BUREAU DU REGISTRE DES ENTREPRISES DE COURSIERS
+FORM NO	FORMULAIRE N°
+DOSYA NO	DOSSIER N°
+BÖLÜM A · 1/2	SECTION A · 1/2
+BÖLÜM B · 2/2	SECTION B · 2/2
+KURUCU İMZASI	SIGNATURE DU FONDATEUR
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formulaire KS-1 · Établi en deux exemplaires ; un exemplaire est conservé par le demandeur.

@@ -6905,3 +6905,11 @@ BAŞARI BELGESİ	荣誉证书
 ödeme	付款
 fatura	账单
 tatil	假日
+ŞİRKET KURULUŞ BAŞVURU FORMU	公司设立登记申请书
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	配送企业登记局
+FORM NO	表格编号
+DOSYA NO	档案编号
+BÖLÜM A · 1/2	A 部分 · 1/2
+BÖLÜM B · 2/2	B 部分 · 2/2
+KURUCU İMZASI	创始人签名
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	表格 KS-1 · 一式两份，申请人留存一份。

@@ -6905,3 +6905,11 @@ BAŞARI BELGESİ	DYPLOM UZNANIA
 ödeme	płatność
 fatura	rachunek
 tatil	święto
+ŞİRKET KURULUŞ BAŞVURU FORMU	WNIOSEK O REJESTRACJĘ SPÓŁKI
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	URZĄD REJESTROWY FIRM KURIERSKICH
+FORM NO	FORMULARZ NR
+DOSYA NO	NR AKT
+BÖLÜM A · 1/2	CZĘŚĆ A · 1/2
+BÖLÜM B · 2/2	CZĘŚĆ B · 2/2
+KURUCU İMZASI	PODPIS ZAŁOŻYCIELA
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formularz KS-1 · Sporządza się w dwóch egzemplarzach; jeden egzemplarz pozostaje u wnioskodawcy.

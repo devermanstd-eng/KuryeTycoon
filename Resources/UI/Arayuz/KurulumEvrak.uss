@@ -1,0 +1,559 @@
+/* Kurulum (şirket kurma) ekranının EVRAK görünümü (deneme; UiKurulumEvrak.cs > KrlEvrak = true iken yüklenir, yoksa bu dosya
+   hiç eklenmez). Sağdaki dört panel pano yerine masaya üst üste bırakılmış resmî evrak: antetli "Şirket Kuruluş Başvuru
+   Formu", A ve B bölüm sayfaları (altlarında renkli karbon nüshalar, ataş, zımba, dosya delikleri, kat izi) ve delikli
+   koparma şeritli onay kuponu (lastik damga buradaki mühür yerine basılır). Basılı yazılar daktilo (Latin Modern Mono),
+   doldurulan yerler el yazısı / tükenmez kalem (yazı tipleri satır içi: UiKurulumEvrak.cs > KsEvrakYazi).
+   Kurulum3D.uss'in (klasik) ve KurulumToon.uss'in (toon) üstüne gelir: seçiciler ".evrak" kökü + ".ks-sag.ev-sag" ile onlardan
+   daha güçlü, ikisinde de aynı görünür. Yalnız sağ sütun (.ks-sag); soldaki kutular ve pencereler olduğu gibi kalır.
+   Resimler: Resources/UI/KurulumEvrak (python3 Tools/kurulum_evrak.py; 2× çözünürlük, dilim ölçeği 0.5px).
+   Renkler: mürekkep 40 34 52 · form mavisi 44 62 122 · tükenmez 34 58 150 · kırmızı 176 40 34 · kâğıt 241 231 205
+   (kâğıdın ortası düz renk: solma şeridi ve KsEvrakKagitRenk bununla aynı). */
+
+/* ---- sayfalar: panelin kendi zemini yok; kâğıt ve altındaki nüsha çocuk eleman (UiKurulumEvrak.cs > KsEvrakSusle) */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-cam,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-kutu {
+    --yazi: rgb(40, 34, 52);
+    --soluk: rgb(92, 84, 100);
+    --etiket: rgb(44, 62, 122);
+    --kart: rgb(241, 231, 205);
+    --kart-ust: rgb(241, 231, 205);
+    --kagit-acik: rgb(246, 238, 216);
+    --zemin-koyu: rgb(234, 224, 198);
+    --cukur: rgb(234, 224, 198);
+    --kenar: rgb(40, 34, 52);
+    --cerceve: rgb(40, 34, 52);
+    --cizgi: rgba(40, 34, 52, 0.3);
+    --dugme: rgb(241, 231, 205);
+    --dugme-ust: rgb(241, 231, 205);
+    --kotu: rgb(176, 40, 34);
+    --uyari: rgb(170, 90, 24);
+    --sari: rgb(255, 226, 92);
+    --ton-07: rgba(40, 34, 52, 0.05);
+    --ton-18: rgba(40, 34, 52, 0.12);
+    --ton-32: rgba(40, 34, 52, 0.22);
+    --ton-35: rgba(40, 34, 52, 0.26);
+    --ton-45: rgba(40, 34, 52, 0.34);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    color: rgb(40, 34, 52);
+    overflow: visible;
+}
+.ev-kagit,
+.ev-alt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: resource("UI/KurulumEvrak/kagit");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 56;
+    -unity-slice-top: 56;
+    -unity-slice-right: 72;
+    -unity-slice-bottom: 76;
+    -unity-slice-scale: 0.5px;
+}
+.ev-kagit.kivrik {
+    background-image: resource("UI/KurulumEvrak/kagit_kivrik");
+    -unity-slice-right: 110;
+    -unity-slice-bottom: 114;
+}
+/* alt nüshalar (karbon kopya): aynı kâğıt, renkli ve eğik; üstteki sayfanın kenarından taşar */
+.ev-alt.pembe { -unity-background-image-tint-color: rgb(250, 214, 206); rotate: -1.1deg; translate: 6px 6px; }
+.ev-alt.sari { -unity-background-image-tint-color: rgb(250, 236, 170); rotate: 1.6deg; translate: -2px 2px; }
+.ev-alt.mavi { -unity-background-image-tint-color: rgb(214, 228, 240); rotate: -1.3deg; translate: 4px 2px; }
+
+/* kırtasiye */
+.ev-atas {
+    position: absolute;
+    width: 26px;
+    height: 66px;
+    background-image: resource("UI/KurulumEvrak/atas");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-baslik > .ev-atas { right: 34px; top: -20px; rotate: 6deg; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun > .ev-atas { left: 46%; top: -20px; rotate: -4deg; }
+.ev-zimba {
+    position: absolute;
+    left: 6px;
+    top: -5px;
+    width: 26px;
+    height: 11px;
+    rotate: -18deg;
+    background-image: resource("UI/KurulumEvrak/zimba");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.ev-delik {
+    position: absolute;
+    left: 13px;
+    width: 15px;
+    height: 15px;
+    background-image: resource("UI/KurulumEvrak/delik");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.ev-delik.bir { top: 30%; }
+.ev-delik.iki { top: 70%; }
+.ev-kat {
+    position: absolute;
+    left: 5px;
+    right: 12px;
+    top: 50%;
+    height: 6px;
+    opacity: 0.55;
+    background-image: resource("UI/KurulumEvrak/katlanma");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ev-kahve {
+    position: absolute;
+    right: 52px;
+    bottom: 22px;
+    width: 75px;
+    height: 75px;
+    opacity: 0.9;
+    background-image: resource("UI/KurulumEvrak/kahve");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ---- 1) antetli başvuru formu (başlık paneli) */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-baslik {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 20px 40px 28px 36px;
+    margin-bottom: -16px;
+    flex-shrink: 0;
+}
+.ev-antet { flex-direction: row; align-items: center; padding-right: 196px; min-height: 48px; }
+.ev-amblem {
+    width: 48px;
+    height: 48px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    background-image: resource("UI/KurulumEvrak/amblem");
+    -unity-background-scale-mode: scale-to-fit;
+}
+.ev-antet-yazilar { flex-shrink: 1; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-ust-etiket { font-size: 10.5px; color: rgb(44, 62, 122); letter-spacing: 1.2px; margin: 0 0 3px 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-kurum { font-size: 14px; color: rgb(40, 34, 52); letter-spacing: 0.3px; white-space: nowrap; }
+.ev-cift-cizgi { height: 6px; margin: 6px 0 7px 0; border-top-width: 2px; border-bottom-width: 1px; border-color: rgb(40, 34, 52); flex-shrink: 0; }
+.ev-baslik-sira { flex-direction: row; align-items: center; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-form-baslik { font-size: 22px; color: rgb(40, 34, 52); letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0; }
+/* eski başlık ("Kurye Şirketini Kur"): formun yanına tükenmez kalemle düşülmüş not */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-baslik {
+    font-size: 17px;
+    color: rgb(34, 58, 150);
+    rotate: -2.5deg;
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 0 4px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-align: middle-center;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-hikaye { font-size: 11.5px; color: rgb(58, 52, 68); margin-top: 6px; max-width: 100%; }
+/* form / dosya numarası kutusu (sağ üst) */
+.ev-formno {
+    position: absolute;
+    right: 76px;
+    top: 20px;
+    width: 140px;
+    border-width: 1.5px;
+    border-color: rgb(40, 34, 52);
+    border-radius: 2px;
+}
+.ev-formno-sira { flex-direction: row; align-items: center; height: 21px; padding: 0 0 0 8px; }
+.ev-formno-sira.ilk { border-bottom-width: 1px; border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-formno-ad { font-size: 9.5px; color: rgb(44, 62, 122); letter-spacing: 0.6px; width: 60px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-formno-deger { font-size: 13px; color: rgb(40, 34, 52); white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-formno-deger.numarator { font-size: 13.5px; color: rgb(176, 40, 34); rotate: -1.5deg; }
+/* geliştirici testi: kırmızı lastik damga izi */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag Button.dg.kucuk-dg.kurulum-gelistirici {
+    position: absolute;
+    right: 236px;
+    top: 26px;
+    height: 24px;
+    margin: 0;
+    padding: 0 9px 0 9px;
+    font-size: 11px;
+    border-width: 1.5px;
+    border-bottom-width: 1.5px;
+    border-radius: 5px;
+    border-color: rgb(176, 40, 34);
+    border-bottom-color: rgb(176, 40, 34);
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(176, 40, 34);
+    rotate: -4deg;
+    opacity: 0.85;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag Button.dg.kucuk-dg.kurulum-gelistirici:hover { opacity: 1; background-color: rgba(176, 40, 34, 0.10); border-color: rgb(176, 40, 34); border-bottom-color: rgb(176, 40, 34); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag Button.dg.kucuk-dg.kurulum-gelistirici:active { border-bottom-width: 1.5px; translate: 0 1px; scale: 1 1; }
+
+/* ---- 2) bölüm sayfaları (A: Şirketin, B: Oyun). Dış form kaymaz, her sayfanın içeriği kendi kâğıdında kayar
+   (UiKurulumKagit.cs > KsKagitKaydir). Kaydırma alanı içeriğini kırptığı için alan iki yandan 10 px geniş, sıranın iç boşluğu
+   ataşa (üstte) ve eğik alt nüshalara yer açar; sayfaların kenarı yine başlık ve kuponla aynı hizada. */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-form { flex-grow: 1; flex-shrink: 1; margin: 0 -10px 0 -10px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-form > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { height: 100%; padding-right: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-form .kurulum-form-sira { height: 100%; flex-grow: 1; padding: 22px 10px 6px 10px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun { height: 100%; padding: 22px 39px 30px 40px; margin-bottom: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun.ikinci { margin-left: 8px; padding-left: 32px; }
+/* kayan alan sayfadan 6 px geniş (içerik aynı hizada): kalem halkaları ve zımba kenarda kırpılmasın */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kart-kaydir { flex-grow: 1; flex-shrink: 1; margin: 0 -6px 0 -6px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kart-kaydir .unity-scroller--vertical { display: none; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kart-kaydir .unity-scroll-view__content-container { padding: 2px 6px 4px 6px; }
+/* bölüm başlığı: koyu kutuda harf + ad, altında çizgi; sağında küçük "BÖLÜM A · 1/2" */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun > .kurulum-kutu-baslik {
+    font-size: 18px;
+    color: rgb(40, 34, 52);
+    flex-shrink: 0;
+    margin: 0 0 6px 0;
+    padding: 0 0 6px 28px;
+    border-bottom-width: 1.5px;
+    border-color: rgb(40, 34, 52);
+    -unity-text-align: middle-left;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-rozet {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border-radius: 3px;
+    background-color: rgb(40, 34, 52);
+    color: rgb(241, 231, 205);
+    font-size: 14px;
+    letter-spacing: 0;
+    -unity-text-align: middle-center;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-bolum { position: absolute; right: 0; top: 7px; font-size: 9px; color: rgb(92, 84, 100); letter-spacing: 0.5px; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .masa-etiket { font-size: 10.5px; color: rgb(44, 62, 122); letter-spacing: 0.7px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun .masa-etiket { font-size: 10.5px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun .kurulum-alan { margin-top: 12px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun .kurulum-alan.ilk { margin-top: 4px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-aciklama,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-not,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-kanal-ad { color: rgb(92, 84, 100); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-aciklama { font-size: 11px; margin-top: 6px; min-height: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-aciklama.uzun { min-height: 0; }
+
+/* şirket önizlemesi: forma zımbalanmış kartvizit */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-onizleme {
+    height: 66px;
+    margin: 6px 0 0 0;
+    padding: 0 18px 8px 14px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/KurulumEvrak/kart");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 28;
+    -unity-slice-top: 28;
+    -unity-slice-right: 28;
+    -unity-slice-bottom: 28;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    rotate: -0.8deg;
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-logo { width: 40px; height: 40px; border-radius: 9px; border-width: 2px; border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-oniz-metin { margin: 0 8px 0 10px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-oniz-ad { font-size: 17px; color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-oniz-alt { font-size: 9.5px; color: rgb(92, 84, 100); margin-top: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-kurye { width: 26px; height: 26px; border-radius: 13px; padding: 4.5px; border-width: 1.5px; border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-kurye-ic { border-radius: 8px; }
+
+/* şirket adı: çizginin üstüne tükenmez kalemle */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-ad { font-size: 17px; margin: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-ad > .unity-text-field__input {
+    padding: 1px 6px 2px 6px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1.5px;
+    border-radius: 0;
+    border-color: rgb(40, 34, 52);
+    color: rgb(34, 58, 150);
+    --unity-cursor-color: rgb(34, 58, 150);
+    --unity-selection-color: rgba(255, 226, 92, 0.7);
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-ad:focus > .unity-text-field__input { border-color: rgb(34, 58, 150); background-color: rgba(255, 226, 92, 0.12); }
+
+/* seçenek sırası (zorluk, anlatıcı, yuva): basılı tablo hücreleri; seçilen tükenmez kalemle yuvarlak içine alınır
+   (.ev-daire; yeri ve eni koddan, yazıya göre) */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .secenekler.kurulum-seg {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1.5px;
+    border-right-width: 0.5px;
+    border-color: rgb(40, 34, 52);
+    border-radius: 2px;
+    padding: 0;
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-seg > .secenek {
+    height: 30px;
+    font-size: 13px;
+    color: rgb(64, 58, 76);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-right-width: 1px;
+    border-color: rgb(40, 34, 52);
+    border-radius: 0;
+    rotate: 0deg;
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-seg > .secenek:hover { background-color: rgba(255, 226, 92, 0.28); color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-seg > .secenek.secili,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-seg > .secenek.secili:hover { background-color: rgba(0, 0, 0, 0); border-color: rgb(40, 34, 52); color: rgb(40, 34, 52); rotate: 0deg; }
+.ev-daire {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 10%;
+    width: 80%;
+    display: none;
+    rotate: -1.5deg;
+    background-image: resource("UI/KurulumEvrak/daire");
+    -unity-background-image-tint-color: rgba(34, 58, 150, 0.92);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 30;
+    -unity-slice-top: 30;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 30;
+    -unity-slice-scale: 0.5px;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .secenek.secili > .ev-daire { display: flex; }
+/* sekmeler (Renkler / Arma): dosya ayraçları; seçili olan öne çıkar, alttaki çizgiyi keser */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .secenekler.kurulum-seg.kurulum-sekmeler {
+    margin-top: 12px;
+    border-width: 0;
+    border-bottom-width: 1.5px;
+    border-radius: 0;
+    padding: 0;
+    align-items: flex-end;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekmeler > .secenek {
+    flex-grow: 0;
+    flex-basis: auto;
+    height: 26px;
+    margin: 0 6px -1.5px 0;
+    padding: 0 20px 0 20px;
+    font-size: 12px;
+    color: rgb(84, 76, 92);
+    background-color: rgb(226, 212, 180);
+    border-width: 1.5px;
+    border-color: rgb(40, 34, 52);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekmeler > .secenek:hover { background-color: rgb(238, 226, 196); color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekmeler > .secenek.secili,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekmeler > .secenek.secili:hover {
+    height: 31px;
+    font-size: 12.5px;
+    color: rgb(40, 34, 52);
+    background-color: rgb(252, 246, 228);
+    border-color: rgb(40, 34, 52);
+    border-bottom-color: rgb(252, 246, 228);
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekmeler > .secenek > .ev-daire { display: none; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sekme > .kurulum-alan { margin-top: 10px; }
+
+/* renkler: mürekkep lekesi kartelası (leke resmi ve rengi koddan: KsEvrakLeke); seçili olan kalem halkasında */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk-bas { margin-bottom: 3px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk-sira { flex-direction: row; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renkler { margin-bottom: -3px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    width: auto;
+    max-width: 23px;
+    height: 23px;
+    margin: 0 4px 3px 0;
+    border-width: 0;
+    border-radius: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk:hover { scale: 1.14 1.14; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk.secili { border-width: 0; scale: 1 1; }
+.ev-leke-cizgi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }
+.ev-halka {
+    position: absolute;
+    left: -5.5px;
+    top: -5.5px;
+    right: -5.5px;
+    bottom: -5.5px;
+    display: none;
+    background-image: resource("UI/KurulumEvrak/halka");
+    -unity-background-image-tint-color: rgba(34, 58, 150, 0.95);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk.secili > .ev-halka { display: flex; }
+/* "+" (özel renk): basılı küçük kutu; özel renk seçiliyken o renkle dolar ve halka içine alınır */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk-bas > .kurulum-renk,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk.ozel {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 18px;
+    max-width: 18px;
+    height: 18px;
+    margin: 0;
+    border-width: 1.5px;
+    border-radius: 3px;
+    border-color: rgb(44, 62, 122);
+    background-color: rgba(0, 0, 0, 0);
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk.ozel.acik { border-color: rgb(34, 58, 150); background-color: rgba(255, 226, 92, 0.45); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk.ozel.secili { border-width: 1.5px; border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-renk-arti { font-size: 13px; color: rgb(44, 62, 122); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-ozel { background-color: rgba(252, 246, 228, 0.6); border-width: 1.5px; border-radius: 3px; border-color: rgb(44, 62, 122); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker { background-color: rgba(40, 34, 52, 0.28); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger { background-color: rgb(34, 58, 150); border-color: rgb(40, 34, 52); }
+/* arma seçenekleri: basılı kutular; seçili tükenmez kalemle çerçeveli */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu { border-width: 1.5px; border-color: rgba(40, 34, 52, 0.35); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu:hover { border-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu.secili,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu.secili:hover { border-width: 3px; border-color: rgb(34, 58, 150); }
+
+/* oyun türü: işaret kutuları ☐; seçilene tükenmez kalemle tik */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karolar { margin-bottom: -2px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo-sira { margin-bottom: 2px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo {
+    min-height: 32px;
+    margin-left: 4px;
+    padding: 2px 2px 2px 24px;
+    font-size: 11.5px;
+    color: rgb(64, 58, 76);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 4px;
+    rotate: 0deg;
+    -unity-text-align: middle-left;
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo.ilk { margin-left: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo:hover { background-color: rgba(255, 226, 92, 0.28); color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo.secili,
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo.secili:hover { background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; color: rgb(40, 34, 52); rotate: 0deg; }
+.ev-kutu {
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 17px;
+    height: 17px;
+    translate: 0 -50%;
+    background-image: resource("UI/KurulumEvrak/kutu");
+    -unity-background-image-tint-color: rgb(40, 34, 52);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.ev-tik {
+    position: absolute;
+    left: 1px;
+    top: 50%;
+    width: 25px;
+    height: 25px;
+    translate: 0 -64%;
+    display: none;
+    background-image: resource("UI/KurulumEvrak/tik");
+    -unity-background-image-tint-color: rgb(34, 58, 150);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo.secili > .ev-tik { display: flex; }
+
+/* sayfa sonları: A'da kurucu imzası (şirket adı el yazısıyla, yazdıkça değişir), B'de dipnot */
+.ev-imza { flex-direction: row; align-items: flex-end; height: 40px; margin-top: 12px; flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun .masa-etiket.ev-imza-etiket { margin-bottom: 1px; }
+.ev-imza-cizgi { flex-grow: 1; flex-shrink: 1; height: 38px; margin-left: 10px; border-bottom-width: 1px; border-color: rgb(40, 34, 52); align-items: center; justify-content: flex-end; overflow: visible; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-imza-yazi { font-size: 19px; color: rgb(34, 58, 150); rotate: -5deg; white-space: nowrap; margin-bottom: 1px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-dipnot { margin: 20px 40px 0 0; padding-top: 6px; border-top-width: 1px; border-color: rgba(40, 34, 52, 0.45); font-size: 9.5px; color: rgb(92, 84, 100); white-space: normal; flex-shrink: 0; }
+
+/* kayan içeriğin kenarı: kâğıt rengine solan şerit ve "devamı" oku (UiKurulumKagit.cs > KsKaydirIsaret) */
+.ks-kaydir-solma { position: absolute; left: 32px; right: 39px; height: 34px; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.15s; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-solma { left: 32px; right: 39px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-solma.alt { bottom: 30px; height: 34px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-solma.ust { top: 58px; height: 20px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-ok {
+    position: absolute;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(34, 58, 150);
+    background-color: rgb(252, 246, 228);
+    border-width: 1.5px;
+    border-color: rgb(34, 58, 150);
+    border-radius: 9px;
+    padding: 1px 9px 2px 9px;
+    rotate: -1.5deg;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-ok:hover { background-color: rgb(255, 236, 150); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-ok.alt { bottom: 22px; left: 50%; top: auto; translate: -50% 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-kaydir-ok.ust { top: 52px; left: 50%; translate: -50% 0; padding: 0 8px 1px 8px; }
+
+/* ---- 3) onay kuponu (alt panel): üstte delikli koparma şeridi, kayıt yuvası tablosu, mühür yeri ve lastik damga */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-alt { padding: 30px 40px 28px 36px; flex-shrink: 0; }
+.ev-perfore { position: absolute; left: 14px; right: 22px; top: 13px; height: 4px; flex-direction: row; justify-content: space-between; overflow: hidden; }
+.ev-nokta { width: 3.5px; height: 3.5px; border-radius: 2px; background-color: rgb(58, 48, 62); flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-alt-sira { flex-direction: row; align-items: flex-end; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-yuva { flex-grow: 0; flex-shrink: 1; flex-basis: auto; width: 318px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-yuva > .masa-etiket { height: 20px; padding-left: 28px; margin-bottom: 7px; -unity-text-align: middle-left; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-yuva .kurulum-seg > .secenek { height: 32px; font-size: 12px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-yuva-uyari { max-width: 330px; margin: 6px 0 0 0; font-size: 11px; color: rgb(176, 40, 34); }
+/* damga: başlık ve mühür yeri köşe işaretli kutuda; iz kutunun boş yerine düşer (UiKurulumDamga.cs izi oraya götürür) */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga { flex-direction: row; align-items: flex-end; justify-content: flex-end; flex-grow: 1; flex-shrink: 0; margin-left: 10px; cursor: link; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-yazilar {
+    width: 152px;
+    height: 84px;
+    margin: 0 4px 0 0;
+    padding: 6px 8px 6px 9px;
+    align-items: flex-start;
+    background-image: resource("UI/KurulumEvrak/muhur_kutu");
+    -unity-background-image-tint-color: rgba(44, 62, 122, 0.8);
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 28;
+    -unity-slice-top: 28;
+    -unity-slice-right: 28;
+    -unity-slice-bottom: 28;
+    -unity-slice-scale: 0.5px;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-baslik { font-size: 12.5px; color: rgb(40, 34, 52); -unity-text-align: middle-left; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-yuva { font-size: 10px; color: rgb(92, 84, 100); -unity-text-align: middle-left; margin-top: 1px; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-ipucu { font-size: 12.5px; color: rgb(176, 40, 34); width: 58px; margin-top: 4px; white-space: normal; rotate: -4deg; -unity-text-align: upper-left; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-resim {
+    width: 168px;
+    height: 168px;
+    margin-top: -110px;
+    margin-bottom: -40px;
+    margin-right: -50px;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-duration: 0s;
+    translate: 0 0;
+    scale: 1 1;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga:hover .ks-damga-resim { translate: 0 0; scale: 1 1; }
+.ks-damga-katman { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }
+.ks-damga-sarsil { translate: 0 2px; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz {
+    position: absolute;
+    right: 172px;
+    top: auto;
+    bottom: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    border-width: 3px;
+    border-color: rgba(176, 40, 34, 0.85);
+    align-items: center;
+    justify-content: center;
+    rotate: -13deg;
+    opacity: 0;
+    scale: 1.5 1.5;
+    transition-property: opacity, scale;
+    transition-duration: 0.14s;
+}
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz.gorunur { opacity: 0.92; scale: 1 1; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz > .yazi { -unity-text-align: middle-center; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz-yazi { font-size: 9.5px; -unity-font-style: bold; white-space: nowrap; letter-spacing: 0.5px; color: rgb(176, 40, 34); }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz-ad { font-size: 6.5px; white-space: nowrap; color: rgb(176, 40, 34); max-width: 52px; -unity-text-align: middle-center; overflow: hidden; }

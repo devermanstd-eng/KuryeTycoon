@@ -6905,3 +6905,11 @@ BAŞARI BELGESİ	ELISMERŐ OKLEVÉL
 ödeme	befizetés
 fatura	számla
 tatil	ünnep
+ŞİRKET KURULUŞ BAŞVURU FORMU	CÉGALAPÍTÁSI KÉRELEM
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	FUTÁRVÁLLALKOZÁSOK CÉGNYILVÁNTARTÓ HIVATALA
+FORM NO	ŰRLAPSZÁM
+DOSYA NO	ÜGYSZÁM
+BÖLÜM A · 1/2	A RÉSZ · 1/2
+BÖLÜM B · 2/2	B RÉSZ · 2/2
+KURUCU İMZASI	AZ ALAPÍTÓ ALÁÍRÁSA
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	KS-1 űrlap · Két példányban készül; egy példány a kérelmezőnél marad.
