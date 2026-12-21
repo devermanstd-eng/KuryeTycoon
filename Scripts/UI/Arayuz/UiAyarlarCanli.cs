@@ -558,8 +558,11 @@ namespace KuryeTycoon
             if (grafik <= 0f) { AmcGizle(aycObjektif); AmcGizle(aycOdak); return; }
             var n = aycYer.objektif;
             float pm = n.m * aycDg, a = simdi * 0.9f;
-            float boy = 0.034f * pm;
-            aycObjektif.style.translate = new Translate(n.x * aycDg + 0.017f * Mathf.Cos(a) * pm - 8f, n.y * aycDy - 0.015f * Mathf.Sin(a) * pm - 8f);
+            // yansımanın boyu ve yörüngesi merceğin ekrandaki yarıçapına göre (yerlesim.json > objektifKutu; eski fotoğraf
+            // makinesinde 0,036 m: önceki sabit 0,034 / 0,017 / 0,015 m ile aynı; küçük aksiyon kamerasında merceğin içinde kalır)
+            float yr = aycOdakBoy > 8f ? aycOdakBoy * 0.5f : 0.036f * pm;
+            float boy = 0.94f * yr;
+            aycObjektif.style.translate = new Translate(n.x * aycDg + 0.47f * yr * Mathf.Cos(a) - 8f, n.y * aycDy - 0.42f * yr * Mathf.Sin(a) - 8f);
             aycObjektif.style.scale = new Scale(new Vector3(boy / 16f, boy / 16f, 1f));
             aycObjektif.style.unityBackgroundImageTintColor = Color.HSVToRGB(Mathf.Repeat(0.55f + 0.35f * Mathf.Sin(simdi * 0.33f), 1f), 0.45f, 1f);
             aycObjektif.style.opacity = grafik * (0.30f + 0.06f * Mathf.Sin(simdi * 1.3f));

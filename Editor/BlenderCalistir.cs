@@ -491,6 +491,30 @@ namespace KuryeTycoon.EditorTools
             Calistir("ayarlar_sahne.py", null);
         }
 
+        /// <summary>Ayarlar sahnesinde yalnız Grafik nesnesi (masadaki kamera) değiştiyse (HIZLI, tahminen ~4–8 dk; tam üretim 25+ dk):
+        /// sahne kurulur, yalnız kameranın bölgesi (Grafik'in vurgu yamasının dikdörtgeni) yeniden çizilir ve diskteki sahne.png'ye
+        /// kenarı yumuşak yama gibi işlenir; o dikdörtgenle kesişen vurgu yamaları (vurgu_ekran / _grafik / _klavye.png) ve
+        /// yerlesim.json yeniden yazılır (KURYE_AYARLAR_SADECE=kamera). Küre atlasları, asılı aletler ve alet çantası değişmez.
+        /// Kamera stilini betikteki AYS_KAMERA_STIL seçer ("aksiyon" = aksiyon kamerası, "eski" = önceki fotoğraf makinesi).
+        /// Diskteki sahne.png aynı betikle üretilmiş olmalı; eski dosyalar ~/FoxCourier/hud_icons_final/ayarlar_sahne/
+        /// kamera_yedek_&lt;tarih&gt;/ altına kopyalanır. Yama kenarında iz kalırsa tam üretim (Ayarlar sahnesini üret).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız kamera")]
+        static void AyarlarSahnesiKamera()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "kamera" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısının toon denemesi (Resources/UI/AyarlarToon/; önce "Ayarlar sahnesini üret (toon deneme)" bu bilgisayarda
+        /// en az bir kez çalışmış olmalı: kademe eşikleri (toon_esik.json) ve tabanın ışık çizimi (toon_isik_taban.png) onun
+        /// yazdığı dosyalardan; yoksa betik hiçbir dosyaya dokunmadan durur ve Blender günlüğüne HATA yazar).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız kamera (toon deneme)")]
+        static void AyarlarSahnesiKameraToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "kamera" }, { "KURYE_AYARLAR_STIL", "toon" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
         /// <summary>"Kayıtlı oyunlar" ekranının sahnesi (ana menü ve kurulumla aynı garajın bir köşesi: ahşap panoda üç klips pano =
         /// üç kayıt yuvası): Tools/Blender/kayitlar_sahne.py → Resources/UI/Kayitlar/sahne.png (1920×1080), yuva başına
         /// katman_yuva&lt;N&gt;_ana.png / katman_yuva&lt;N&gt;_ikincil.png (o yuvadaki kaydın şirket rengine boyanır) ve yerlesim.json

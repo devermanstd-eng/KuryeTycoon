@@ -18,7 +18,10 @@ resim duzlemine paralel: defter sayfasi ve etiketler resimde duz dikdortgendir, 
     harita uygulamasi: sokak agi, caddeler, parklar, nehir ve kopruler, rota, pinler, arama cubugu), ses = HomePod mini tarzi
     kure hoparlor (beyaz elmas orgu kumas, ustte renkli isikli dokunmatik yuzey) ve standinda AirPods Max tarzi gok mavisi
     kulaklik (orgu file kanopi, celik teleskopik kollar, anodize aluminyum kaplar, orgu kumas yastiklar), ekran = BUYUK, ince cerceveli monitor (ayakli; 16:9, ekrani ~47 cm: tezgahla raf arasina
-    sigan en buyuk boy, defterin kagidini ortmez), grafik = mini tripodda aynasiz fotograf makinesi (buyuk objektif, renkli
+    sigan en buyuk boy, defterin kagidini ortmez), grafik = mini tripodda kucuk AKSIYON KAMERASI (referans urun fotograflarina
+    gore, markasiz: koyu antrasit govde, onde solda canli goruntulu kare on ekran, sagda tirtikli halkali buyuk lens, ustte
+    kirmizi halkali kayit dugmesi; hizli birakma adaptoru ve kelebek vidali mafsal; AYS_KAMERA_STIL = "aksiyon", olculer
+    AYS_AKS. AYS_KAMERA_STIL = "eski": onceki aynasiz fotograf makinesi aynen: buyuk objektif, renkli
     mercek yansimasi), klavye = standinda egik duran retro gri-beyaz %60 mekanik klavye (acik gri aluminyum kasa, kirik beyaz
     alfa ve koyu gri modifier PBT tuslar, gercek tus yazilari; arka isik yok) ve sag yaninda altliginda fare. Ses ve klavye nesneleri
     referans fotograflara gore gercek olculerde (AYS_HP, AYS_KULAKLIK, AYS_KLAVYE). Her nesnenin altindaki cekmecenin onunde pirinc
@@ -68,7 +71,12 @@ YALNIZ YERLESIM (render yok): KURYE_AYARLAR_SADECE=yerlesim (Unity: Kurye Tycoon
 yerleşim). Hicbir sey kurulmaz ve cizilmez: yerlesim.json yalniz asagidaki sabitlerden (kamera, defter, tezgah, nesne
 yerleri) hesaplanir; boy diskteki sahne.png'den (yoksa AYAR). Bu kip Blender'siz da calisir:
     KURYE_AYARLAR_SADECE=yerlesim KURYE_TYCOON_KOK=<Assets/KuryeTycoon> python3 Tools/Blender/ayarlar_sahne.py
-Sahnede nesne / defter / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir).
+Sahnede nesne / defter / kamera sabiti degistiyse yerlesim yetmez: tam uretim gerekir (resim eski kalir). (Yalniz Grafik
+nesnesi, yani masadaki kamera degistiyse tam uretim yerine "YALNIZ KAMERA" kipi yeter.)
+YALNIZ KAMERA (Grafik nesnesi degistiyse; sahne kurulur, yalniz kameranin bolgesi cizilir; ~4-8 dk): KURYE_AYARLAR_SADECE=kamera
+(Unity: Kurye Tycoon > Blender > Ayarlar sahnesi: yalnız kamera; toon icin "(toon deneme)" ekli olani). Diskteki sahne.png'nin
+kamera dikdortgeni, o dikdortgenle kesisen vurgu yamalari (ekran, grafik, klavye) ve yerlesim.json guncellenir; gerisi (kure
+atlaslari, aletler) aynen kalir. Kosullar ve sinirlar: asagida "yalniz kamera". Kamera stilini AYS_KAMERA_STIL secer.
 YALNIZ ASILI ALETLER VE ALET CANTASI (sahne kurulur, tam kare ve vurgu yamalari cizilmez; ~5-10 dk): KURYE_AYARLAR_SADECE=aletler
 (Unity: Kurye Tycoon > Blender > Ayarlar sahnesi: yalnız asılı aletler ve alet kutusu; toon icin "(toon deneme)" ekli olani).
 Diskteki sahne.png, vurgu yamalari ve yerlesim.json korunur; diskteki sahne.png bu betigin ayni haliyle uretilmis olmali.
@@ -98,6 +106,10 @@ AYS_YALNIZ_ALETLER = (not AYS_YALNIZ_YERLESIM) and "aletler" in set(
 # Hizli kip (donen kure): KURYE_AYARLAR_SADECE=kure -> sahne kurulur, yalniz donen kurenin atlaslari ve kure.json (bkz. "donen
 # kure"); "aletler,kure" ikisini birden yapar. sahne.png, vurgu yamalari ve yerlesim.json korunur.
 AYS_YALNIZ_KURE = (not AYS_YALNIZ_YERLESIM) and "kure" in set(
+    s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
+# Hizli kip (kamera): KURYE_AYARLAR_SADECE=kamera -> sahne kurulur, yalniz Grafik nesnesinin (kamera) bolgesi yeniden cizilir ve
+# diskteki sahne.png'ye yama gibi islenir; bolgeyle kesisen vurgu yamalari ve yerlesim.json yeniden yazilir (bkz. "yalniz kamera").
+AYS_YALNIZ_KAMERA = (not AYS_YALNIZ_YERLESIM) and "kamera" in set(
     s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
 
 if not AYS_YALNIZ_YERLESIM:
@@ -286,9 +298,64 @@ AYS_FARE = (0.245, -0.075)                                 # fare ve altligi (kl
                                                            # sag elini kullanir). Dunyada x 1.495 -+0.0725: klavyeden (x <= 1.40)
                                                            # ~2 cm, mengeneden (x >= 1.595) ~2.5 cm acik; kolinin (y >= -0.30)
                                                            # onunde (altlik y <= -0.345). Klavyenin vurgu yamasinin icinde.
+# ---- Grafik nesnesinin kamerasi. AYS_KAMERA_STIL:
+#   "aksiyon"  mini tripodda kucuk aksiyon kamerasi (referans urun fotograflarina gore: koyu antrasit govde, onde solda kare on
+#              ekran, sagda tirtikli halkali buyuk lens; aksiyon_kamera_ciz, olculer AYS_AKS)
+#   "eski"     onceki nesne AYNEN: mini tripodda aynasiz fotograf makinesi (kamera_eski_ciz; kodu ve sabitleri silinmedi)
+# Degistirince: bu sabiti degistir, sonra Unity'de "Ayarlar sahnesi: yalniz kamera" (klasik ve toon) ya da tam uretim. Deneme
+# icin sabite dokunmadan: KURYE_AYARLAR_KAMERA=eski | aksiyon (ortam degiskeni sabiti ezer; yerlesim de ona gore yazilir).
+AYS_KAMERA_STIL = "aksiyon"
+_ays_kamera_ortam = os.environ.get("KURYE_AYARLAR_KAMERA", "").strip().lower()
+if _ays_kamera_ortam in ("aksiyon", "eski"):
+    AYS_KAMERA_STIL = _ays_kamera_ortam
+AYS_KAMERA_ESKI_RZ = AYS_NESNE_RZ["grafik"]                # eski fotograf makinesinin yerel z donusu (0.35)
+# eski fotograf makinesi (AYS_KAMERA_STIL = "eski"):
 AYS_KAMERA_OBJEKTIF = (0.0, -0.0865, 0.168)                # fotograf makinesi: on mercegin merkezi
 AYS_KAMERA_OBJEKTIF_R = 0.036                              # on mercegin gorunen yaricapi
 AYS_KAMERA_ISIK = (0.066, 0.0005, 0.2120)                  # govdenin onundeki kucuk kirmizi isik (kayit / netleme)
+# Aksiyon kamerasi (AYS_KAMERA_STIL = "aksiyon"). Uzunluklar GERCEK metre (urun: 70,5 x 44,2 x 32,8 mm, lens cikintisi dahil);
+# butun takim (mini tripod + hizli birakma adaptoru + kamera) 'olcek' kat buyuk cizilir: 1.0 gercek boy (7 cm; resimde ~37
+# piksel, sekme nesnesi olarak okunmuyor), 1.8'de govde 12,7 cm (eski fotograf makinesi 17,6 cm, hoparlor ~10 cm, klavye 30 cm:
+# masada hala kucuk bir kamera ama on ekrani ve lensi secilir).
+#   yer: tripodun ekseninin Grafik nesnesinin kokune gore DUNYA eksenlerinde (x, y) kaymasi (y eksi: tezgahin onune dogru;
+#        oteki nesnelerden ~7 cm onde; nesnenin donusunden bagimsiz: aks_yer nesne yereline cevirir)
+#   rz: nesnenin yerel z donusu (radyan; eksi = on yuz izleyicinin sagina doner: lens tarafindaki yan yuz de gorunur, urun
+#       fotografindaki 3/4 durus). egim: kameranin mafsaldan arkaya yatmasi (radyan; lens hafifce yukari, izleyiciye bakar)
+#   mafsal_z: tripod basindaki catalli mafsalin ekseni; taban_z: govdenin alt yuzu (ikisi de tezgahtan, egimsiz)
+#   g / b / d: govdenin eni, boyu, derinligi (lens haric); kose: on gorunusteki kose yaricapi
+#   ekran: on ekran (merkez x, z; camin kenari; canli goruntunun kenari). lens: (merkez x, z; tirtikli halkanin yaricapi;
+#          gorunen camin yaricapi; govdenin on yuzunden cikinti). led: on ekranin altindaki durum isigi (x, z)
+#   Govde koordinati: merkez govdenin ortasi, x saga (izleyiciye gore), -y on yuz, z yukari (aks_yerel nesne yereline cevirir).
+AYS_AKS = dict(olcek=1.8, yer=(0.0, -0.07), rz=-0.52, egim=0.10, mafsal_z=0.078, taban_z=0.094,
+               g=0.0705, b=0.0442, d=0.0275, kose=0.0058,
+               ekran=(-0.0153, 0.0021, 0.0310, 0.0255), lens=(0.0195, 0.0068, 0.0145, 0.0110, 0.0053), led=(-0.0016, -0.0158))
+
+
+def aks_yer():
+    """Tripodun ekseninin Grafik nesnesinin yerelindeki (x, y)'si (AYS_AKS['yer'] dunya kaymasi, nesnenin donusu geri alinmis)."""
+    dx, dy = AYS_AKS['yer']
+    c, s = math.cos(AYS_AKS['rz']), math.sin(AYS_AKS['rz'])
+    return (dx * c + dy * s, -dx * s + dy * c)
+
+
+def aks_yerel(p):
+    """Aksiyon kamerasinin govde koordinati (gercek metre) -> grafik nesnesinin yerel 3B noktasi (olcekli; govde mafsalin x
+    ekseni etrafinda AYS_AKS['egim'] kadar arkaya yatik). Cizim (aksiyon_kamera_ciz) ayni donusumu kok nesneleriyle kurar."""
+    A = AYS_AKS
+    ce, se = math.cos(A['egim']), math.sin(A['egim'])
+    y, z = p[1], p[2] + A['taban_z'] - A['mafsal_z'] + A['b'] / 2.0
+    yx, yy = aks_yer()
+    return (yx + A['olcek'] * p[0], yy + A['olcek'] * (y * ce + z * se),
+            A['olcek'] * (A['mafsal_z'] - y * se + z * ce))
+
+
+if AYS_KAMERA_STIL == "aksiyon":
+    AYS_NESNE_RZ["grafik"] = AYS_AKS['rz']
+    NESNE_KUTU["grafik"] = (0.125, 0.26)                   # tripodun ayaklari -+0.11, dugmenin ustu 0.255
+    _aks_l = AYS_AKS['lens']
+    AYS_KAMERA_OBJEKTIF = aks_yerel((_aks_l[0], -AYS_AKS['d'] / 2.0 - _aks_l[4], _aks_l[1]))   # lens caminin onu
+    AYS_KAMERA_OBJEKTIF_R = AYS_AKS['olcek'] * _aks_l[3]                                        # gorunen camin yaricapi
+    AYS_KAMERA_ISIK = aks_yerel((AYS_AKS['led'][0], -AYS_AKS['d'] / 2.0 - 0.0012, AYS_AKS['led'][1]))   # durum isigi (kayitta kirmizi)
 
 # Etiket levhasi (cekmecenin onunde, yuzu y = ETIKET_Y): x merkez -+ ETIKET_YARI_EN, z ETIKET_Z0 .. ETIKET_Z1.
 ETIKET_Y = -0.6975
@@ -323,6 +390,9 @@ YERLESIM_ACIKLAMA = (
     "derinlikte 1 metrenin resim genisligine orani). surum 3: sekme nesneleri kure + dil kartlari, harita uygulamali tablet, "
     "hoparlor + kulaklik, monitor, aynasiz fotograf makinesi. surum 4: altinci sekme (klavye), buyuk monitor, nesneler 0.50 m "
     "arayla yeniden dizildi.")
+if AYS_KAMERA_STIL == "aksiyon":
+    YERLESIM_ACIKLAMA += (" Grafik nesnesi mini tripodda aksiyon kamerasi (ayarlar_sahne.py > AYS_KAMERA_STIL = aksiyon): objektif / "
+                          "objektifKutu lensin gorunen cami, kameraIsik on ekranin altindaki durum isigi.")
 
 VURGU = {}       # kod -> spot nesnesi
 
@@ -1965,8 +2035,8 @@ def klavye_ciz():
     cyl(0.0042, 0.0050, kaucuk(), (fx - 0.0031, fy + 0.0258, 0.0338), rot=(0, 0, 0.12), axis='X', bevel=0.0008, segs=16, seg=2, name="Fare_teker")
 
 
-def kamera_ciz():
-    """Grafik: mini tripodda modern aynasiz fotograf makinesi (capraz durur: buyuk objektif one ve hafif sola bakar). Mat siyah
+def kamera_eski_ciz():
+    """ESKI Grafik nesnesi (AYS_KAMERA_STIL = "eski"; kod aynen duruyor): mini tripodda modern aynasiz fotograf makinesi (capraz durur: buyuk objektif one ve hafif sola bakar). Mat siyah
     govde, kaucuk tutamak, grafit ust kapak, vizor tumsegi ve flas kizagi, kadranlar, deklansor; bayonet halkasi; buyuk
     objektif (yivli zum ve netleme halkalari, turuncu ince halka, parasoley dudagi), on mercekte ic ice renkli kaplama
     yansimalari (mor, yesil); govdenin onunde kucuk kirmizi isik. Arayuz objektifte donen yansimayi, netleme halkasini ve
@@ -2021,6 +2091,224 @@ def kamera_ciz():
     torus(0.0250, 0.0022, M('#6A3FB8', 0.05, 1.0), (0, oy - 0.0018, zl), axis='Y', seg=48, rseg=6, rz=0.0006, name="Objektif_kaplama")
     torus(0.0150, 0.0020, M('#2FA88A', 0.05, 1.0), (0.002, oy - 0.0022, zl - 0.001), axis='Y', seg=40, rseg=6, rz=0.0006, name="Objektif_kaplama")
     cyl(0.0060, 0.0006, duz('#05060A', 0.2), (0.001, oy - 0.0026, zl - 0.001), axis='Y', bevel=0.0, segs=20)
+
+
+def _aks_yazi(metin, boy, sol_x, y, taban_z, mat, ad="Aksiyon_yazi"):
+    """Kucuk duz yazi (x-z duzleminde, -y'ye bakar; boy = buyuk harf boyu, metre). Yazi tipi yoksa sessizce atlanir."""
+    try:
+        yz = ays_yazi_cokgen(metin)
+        if yz is None:
+            return None
+        vs, yuzler, xmin = yz
+        s = boy / max(1e-6, _ays_buyuk_harf())
+        bm = bmesh.new()
+        kose = [bm.verts.new((sol_x + (x - xmin) * s, y, taban_z + yy * s)) for x, yy in vs]
+        for f in yuzler:
+            try:
+                bm.faces.new([kose[i] for i in f])
+            except Exception:
+                pass
+        ob = _finish_hud(bm, ad, mat, (0, 0, 0), (0, 0, 0), 0.0, 2, 0, False)
+        _keskin(ob, 30.0)
+        return ob
+    except Exception:
+        log("UYARI aksiyon kamerasi: yazi cizilemedi (yazisiz devam):", metin)
+        return None
+
+
+def _aks_on_ekran(cx, y0, cz, kenar):
+    """On ekrandaki canli goruntu: atolyeden kucuk bir kare (duvar, yesil kusak, tezgah, delikli pano, ayar defteri, floresan,
+    kure, monitor) ve kayit arayuzu (kirmizi nokta, pil, cubuklar; YAZISIZ). Duz, isiyan katmanlar (tabletteki harita gibi;
+    doku degil: bu olcekte keskin kalir, toon'da duz renk olarak cizilir). (cx, cz) goruntunun merkezi, y0 on yuzu."""
+    h = kenar / 2.0
+    kat = [0]
+
+    def yk():
+        kat[0] += 1
+        return y0 - 0.00004 * kat[0]
+
+    def em(renk, guc=0.9):
+        return M(renk, 0.4, 0.0, guc)
+
+    def dik(renk, x, z, w, hh, guc=0.9, r=0.0, ad="Aksiyon_goruntu"):
+        if r > 0:
+            prism(yuvarlak_dikdortgen(w, hh, r, 3), 0.00003, em(renk, guc), (cx + x, yk(), cz + z), bevel=0.0, name=ad)
+        else:
+            box((w, 0.00003, hh), em(renk, guc), (cx + x, yk(), cz + z), bevel=0.0, name=ad)
+    dik('#CDBB9A', 0.0, 0.0, kenar, kenar)                                   # siva duvar
+    dik('#4F7358', 0.0, -0.0032, kenar, 0.0052)                              # yesil yagli boya kusak
+    dik('#3C5744', 0.0, -0.0054, kenar, 0.0008)                              # kusagin alt cizgisi
+    dik('#B9783C', 0.0, -0.0102, kenar, 0.0051)                              # tezgah
+    dik('#8A5528', 0.0, -0.0122, kenar, 0.0011)                              # tezgahin on kenari
+    dik('#B98850', -0.0092, 0.0042, 0.0060, 0.0100)                          # delikli pano (solda)
+    dik('#8C5F30', -0.0092, 0.0042, 0.0060, 0.0008)                          # panonun rafi (ince cizgi)
+    cyl(0.0014, 0.00003, em('#F28A1E', 1.0), (cx - 0.0092, yk(), cz + 0.0030), axis='Y', bevel=0.0, segs=14, name="Aksiyon_goruntu")   # kablo kangali
+    dik('#6B6F76', -0.0092, 0.0074, 0.0036, 0.0007)                          # anahtarlar
+    dik('#3A3F47', 0.0018, 0.0050, 0.0142, 0.0090)                           # defterin kapagi
+    dik('#F3EEE2', 0.0014, 0.0050, 0.0128, 0.0078, 1.1)                      # defterin sayfasi
+    for i, renk in enumerate(('#C8452F', '#E2A21E', '#4E8A5A', '#3F74A8')):   # ayraclar (sayfanin sag kenari)
+        dik(renk, 0.0084, 0.0078 - i * 0.0018, 0.0010, 0.0012, 1.0)
+    dik('#FFFFFF', 0.0014, 0.0112, 0.0080, 0.0008, 1.6)                      # floresan
+    cyl(0.0016, 0.00003, em('#3F86D8', 1.0), (cx - 0.0040, yk(), cz - 0.0066), axis='Y', bevel=0.0, segs=16, name="Aksiyon_goruntu")   # kure
+    dik('#6A4A2C', -0.0040, -0.0086, 0.0022, 0.0006)                         # kurenin tabani
+    dik('#16284F', 0.0046, -0.0062, 0.0062, 0.0036, 1.0)                     # monitor
+    dik('#2A8F9E', 0.0052, -0.0066, 0.0030, 0.0014, 1.0)                     # monitordeki dalga
+    dik('#C3C6CA', 0.0046, -0.0084, 0.0026, 0.0005)                          # monitorun tabani
+    # kayit arayuzu (yazisiz): kirmizi nokta, pil, alt cubuk
+    cyl(0.0009, 0.00003, em('#FF3B2A', 1.6), (cx - h + 0.0020, yk(), cz + h - 0.0019), axis='Y', bevel=0.0, segs=12, name="Aksiyon_goruntu")
+    dik('#FFFFFF', -h + 0.0052, h - 0.0019, 0.0030, 0.0007, 1.3)
+    dik('#FFFFFF', h - 0.0026, h - 0.0019, 0.0026, 0.0012, 1.3, r=0.0003)
+    dik('#3BE06A', h - 0.0028, h - 0.0019, 0.0016, 0.0007, 1.3)
+    dik('#FFFFFF', -h + 0.0046, -h + 0.0017, 0.0062, 0.0008, 1.3)
+    dik('#FFFFFF', h - 0.0024, -h + 0.0017, 0.0022, 0.0008, 1.3)
+
+
+def aksiyon_kamera_ciz():
+    """Grafik: mini tripodda kucuk aksiyon kamerasi (AYS_KAMERA_STIL = "aksiyon"; urun fotograflarina gore, MARKASIZ: logo ve
+    model yazisi yok, lensin altinda yalniz cok kucuk "OP"). Olculer AYS_AKS (gercek metre), butun takim 'olcek' kat buyuk.
+      - kamera: koyu antrasit, ince kumlanmis dikdortgen govde (koseleri yuvarlak, kenarlari pahli), biraz acik on yuz plakasi;
+        onde solda kare on ekran (parlak siyah cam, icinde canli goruntu: atolyeden bir kare, _aks_on_ekran), altinda yesil
+        durum isigi; sagda buyuk lens: tirtikli (disli) doner koruma halkasi, on yuzunde ince pirinc halka cizgisi ve kucuk
+        beyaz isaretler, icinde koyu bombeli cam ve mor / yesil kaplama yansimalari; lensin altinda yazi alani (mikrofon
+        deligi, "OP", kirmizi nokta); ustte kirmizi halkali buyuk kayit dugmesi; yanlarda pil ve USB kapaklari (kapak cizgisi,
+        mandal cikintisi, puruzlu kaplama), solda hizli gecis dugmesi; arkada buyuk arka ekran; altta hizli birakma yuvalari.
+      - montaj: miknatisli hizli birakma adaptoru (iki yaninda mandal dugmesi, altinda iki catal), kelebek vidali uc catalli
+        mafsal, bilyeli bas, uc ayakli mini tripod (kaucuk pabuclar, kirmizi halka).
+    Kamera mafsaldan AYS_AKS['egim'] kadar arkaya yatik; nesnenin donusu AYS_AKS['rz'] (on yuz ve lens izleyiciye, lens
+    tarafindaki yan yuz de gorunur). Arayuz lensin caminda donen yansimayi, netleme halkasini ve durum isiginin kayit
+    yanip sonmesini cizer (yerlesim.json > canli.objektif, objektifKutu, kameraIsik; aks_yerel ayni donusum)."""
+    A = AYS_AKS
+    G, B, D = A['g'], A['b'], A['d']
+    govde_m = plastik('#26272B', 0.62)
+    on_m = plastik('#2F3035', 0.55)
+    koyu = plastik('#17181B', 0.70)
+    cam_siyah = plastik('#07080A', 0.08, 0.8)
+    grafit = aluminyum('#4A4D52', 0.36)
+    gumus = aluminyum('#C3C6CA', 0.30)
+    kc = kaucuk()
+    yx, yy = aks_yer()
+    kok = kok_ac_alt("Ays_aksiyon", (yx, yy, 0.0), (0, 0, 0))
+    kok.scale = (A['olcek'], A['olcek'], A['olcek'])
+    try:
+        # ---- mini tripod: uc ayak (govdeye dogru kalinlasir), kaucuk pabuc, gobek, kirmizi halka, bilyeli bas, tabla
+        for a in (90.0, 210.0, 330.0):
+            r = math.radians(a)
+            ca, sa = math.cos(r), math.sin(r)
+            boru((0.0100 * ca, 0.0100 * sa, 0.0290), (0.0560 * ca, 0.0560 * sa, 0.0072), 0.0066, grafit, bevel=0.0012, segs=14, r2=0.0050)
+            boru((0.0540 * ca, 0.0540 * sa, 0.0088), (0.0606 * ca, 0.0606 * sa, 0.0042), 0.0058, kc, segs=14, r2=0.0050)
+            sph(0.0052, kc, (0.0606 * ca, 0.0606 * sa, 0.0050), scale=(1.0, 1.0, 0.92))
+        cyl(0.0128, 0.0150, grafit, (0, 0, 0.0315), bevel=0.0022, segs=28, seg=3, name="Aksiyon_tripod_gobek")
+        torus(0.0128, 0.0011, M('#C8322A', 0.35, 0.3), (0, 0, 0.0370), seg=32, rseg=8, name="Aksiyon_tripod_halka")
+        cyl(0.0108, 0.0060, koyu, (0, 0, 0.0420), bevel=0.0012, segs=24, seg=2)
+        sph(0.0088, grafit, (0, 0, 0.0505), name="Aksiyon_tripod_bilye")
+        cyl(0.0040, 0.0060, grafit, (0, 0, 0.0595), bevel=0.0006, segs=14, seg=2)
+        cyl(0.0125, 0.0040, grafit, (0, 0, 0.0630), bevel=0.0010, segs=28, seg=2, name="Aksiyon_tripod_tabla")
+        # ---- uc catalli mafsal tabani (tablaya vidali) ve kelebek vida (mafsalin x ekseni boyunca; topuzu lens tarafinda)
+        mz = A['mafsal_z']
+        box((0.0220, 0.0170, 0.0050), koyu, (0, 0, 0.0675), bevel=0.0012, seg=2, name="Aksiyon_mafsal_taban")
+        for x in (-0.0062, 0.0, 0.0062):
+            box((0.0030, 0.0140, mz - 0.0700), koyu, (x, 0, (mz + 0.0700) / 2.0), bevel=0.0004, seg=2)
+            cyl(0.0070, 0.0030, koyu, (x, 0, mz), axis='X', bevel=0.0004, segs=20, seg=2)
+        cyl(0.0022, 0.0300, gumus, (0.0040, 0, mz), axis='X', bevel=0.0003, segs=12, seg=2, name="Aksiyon_vida")
+        cyl(0.0040, 0.0030, gumus, (-0.0100, 0, mz), axis='X', bevel=0.0005, segs=6, seg=2)
+        cyl(0.0082, 0.0080, koyu, (0.0215, 0, mz), axis='X', bevel=0.0012, segs=24, seg=2, name="Aksiyon_vida_topuz")
+        kutular([((0.0215, 0.0084 * math.cos(2 * math.pi * i / 12.0), mz + 0.0084 * math.sin(2 * math.pi * i / 12.0)), (0.0064, 0.0022, 0.0014),
+                  (2 * math.pi * i / 12.0 + math.pi / 2.0, 0, 0)) for i in range(12)], koyu, ad="Aksiyon_vida_tirtik", bevel=0.0)
+        # ---- mafsaldan yukarisi: kendi kokunde, arkaya yatik (yerel orijin mafsalin ekseni)
+        kok_ac_alt("Ays_aksiyon_ust", (0, 0, mz), (-A['egim'], 0, 0))
+        try:
+            # hizli birakma adaptoru: iki catal (mafsala girer), govde, iki yaninda mandal dugmesi
+            for x in (-0.0031, 0.0031):
+                cyl(0.0070, 0.0030, koyu, (x, 0, 0.0), axis='X', bevel=0.0004, segs=20, seg=2)
+                box((0.0030, 0.0140, 0.0080), koyu, (x, 0, 0.0040), bevel=0.0004, seg=2)
+            tz = A['taban_z'] - mz                                             # govdenin alt yuzu (bu kokte)
+            box((0.0400, 0.0240, 0.0080), koyu, (0, 0, tz - 0.0050), bevel=0.0020, seg=3, name="Aksiyon_adaptor")
+            for s in (-1, 1):
+                box((0.0040, 0.0120, 0.0056), grafit, (s * 0.0208, 0, tz - 0.0050), bevel=0.0012, seg=2, name="Aksiyon_adaptor_mandal")
+            # ---- kamera govdesi: kendi kokunde (merkez govdenin ortasi; x saga, -y on yuz, z yukari)
+            kok_ac_alt("Ays_aksiyon_govde", (0, 0, tz + B / 2.0), (0, 0, 0))
+            try:
+                yf = -D / 2.0                                                  # on yuz
+                prism(yuvarlak_dikdortgen(G, B, A['kose'], 8), D, govde_m, (0, 0, 0), bevel=0.0022, seg=3, name="Aksiyon_govde")
+                prism(yuvarlak_dikdortgen(G - 0.0050, B - 0.0050, A['kose'] - 0.0016, 8), 0.0012, on_m, (0, yf - 0.0001, 0), bevel=0.0005, seg=2,
+                      name="Aksiyon_on_yuz")
+                # altta hizli birakma yuvalari (onden gorunen iki centik) ve tabandaki tirnaklar
+                for s in (-1, 1):
+                    box((0.0085, 0.0016, 0.0034), duz('#0B0C0E', 0.6), (s * 0.0150, yf - 0.0002, -B / 2.0 + 0.0024), bevel=0.0004, seg=2)
+                    box((0.0070, 0.0180, 0.0012), koyu, (s * 0.0120, 0, -B / 2.0 - 0.0004), bevel=0.0003, seg=2)
+                # on ekran: parlak siyah cam, canli goruntu
+                ex, ez, ecam, egor = A['ekran']
+                prism(yuvarlak_dikdortgen(ecam, ecam, 0.0030, 6), 0.0010, cam_siyah, (ex, yf - 0.0008, ez), bevel=0.0003, seg=2, name="Aksiyon_on_ekran")
+                _aks_on_ekran(ex, yf - 0.00135, ez, egor)
+                # durum isigi (yesil; arayuz secilince ustune kirmizi kayit isigini cizer)
+                lx, lz = A['led']
+                sph(0.0008, M('#3BE06A', 0.3, 0.0, 3.0), (lx, yf - 0.0008, lz), scale=(1.0, 0.5, 1.6), name="Aksiyon_led")
+                # lens: taban bilezigi, tirtikli koruma halkasi (torna profili yerel z'de, x ekseninde 90 derece donuk: z -> -y)
+                cx_, cz_, rh, rc, cik = A['lens']
+                cyl(rh + 0.0006, 0.0030, koyu, (cx_, yf - 0.0010, cz_), axis='Y', bevel=0.0005, segs=48, seg=2, name="Aksiyon_lens_bilezik")
+                lathe([(rc + 0.0008, cik), (rh - 0.0008, cik), (rh, cik - 0.0008), (rh, 0.0022), (rh + 0.0004, 0.0016), (rh + 0.0004, 0.0)],
+                      plastik('#1D1E22', 0.45), (cx_, yf, cz_), rot=(math.pi / 2, 0, 0), sub=0, segs=64, name="Aksiyon_lens_halka")
+                dis = []
+                for i in range(44):
+                    a = 2 * math.pi * i / 44.0
+                    ca, sa = math.cos(a), math.sin(a)
+                    dis.append(((cx_ + (rh + 0.0002) * ca, yf - (0.0022 + cik - 0.0008) / 2.0, cz_ + (rh + 0.0002) * sa), (0.0011, cik - 0.0034, 0.0008),
+                                [[-sa, 0.0, ca], [0.0, 1.0, 0.0], [ca, 0.0, sa]]))
+                kutular(dis, plastik('#1D1E22', 0.45), ad="Aksiyon_lens_tirtik", bevel=0.0)
+                # halkanin on yuzu: iceri egimli koyu yuz, ince pirinc cizgi, kucuk beyaz isaretler (yazi yerine uc kisa yay)
+                lathe([(rc + 0.0008, cik), (rc + 0.0003, cik - 0.0003), (rc - 0.0006, cik - 0.0014)], duz('#0C0D0F', 0.5), (cx_, yf, cz_),
+                      rot=(math.pi / 2, 0, 0), sub=0, segs=64, name="Aksiyon_lens_ic")
+                torus(rc + 0.0006, 0.00030, metal('#C9A450', 0.28, 0.0), (cx_, yf - cik - 0.00005, cz_), axis='Y', seg=64, rseg=6, name="Aksiyon_lens_pirinc")
+                isaret = []
+                for a0 in (52.0, 128.0, 300.0):
+                    for k in range(5):
+                        a = math.radians(a0 + (k - 2) * 5.0)
+                        ca, sa = math.cos(a), math.sin(a)
+                        isaret.append(((cx_ + (rh - 0.0016) * ca, yf - cik - 0.00006, cz_ + (rh - 0.0016) * sa), (0.0011, 0.00008, 0.0007),
+                                       [[-sa, 0.0, ca], [0.0, 1.0, 0.0], [ca, 0.0, sa]]))
+                kutular(isaret, duz('#D8D8D4', 0.5), ad="Aksiyon_lens_isaret", bevel=0.0)
+                # cam: koyu bombeli mercek, ic ice kaplama yansimalari (mor, yesil), gozbebegi
+                yc = yf - cik + 0.0012
+                sph(rc - 0.0005, M('#0B101E', 0.03, 1.0), (cx_, yc + 0.0008, cz_), scale=(1.0, 0.22, 1.0), name="Aksiyon_lens_cam")
+                torus(rc * 0.66, 0.0008, M('#6A3FB8', 0.05, 1.0), (cx_, yc - 0.0010, cz_), axis='Y', seg=40, rseg=6, rz=0.0003, name="Aksiyon_lens_kaplama")
+                torus(rc * 0.40, 0.0007, M('#2FA88A', 0.05, 1.0), (cx_ + 0.0004, yc - 0.0013, cz_ - 0.0003), axis='Y', seg=32, rseg=6, rz=0.0003,
+                      name="Aksiyon_lens_kaplama")
+                cyl(rc * 0.20, 0.0003, duz('#030407', 0.2), (cx_ + 0.0003, yc - 0.0015, cz_ - 0.0003), axis='Y', bevel=0.0, segs=20)
+                # lensin altindaki yazi alani: mikrofon deligi, cok kucuk "OP" (marka / model yazisi YOK), kirmizi nokta
+                cyl(0.0005, 0.0004, duz('#050506', 0.5), (cx_ - 0.0115, yf - 0.0006, lz), axis='Y', bevel=0.0, segs=10)
+                _aks_yazi("OP", 0.0030, cx_ - 0.0045, yf - 0.00075, lz - 0.0015, duz('#C9CBCF', 0.5))
+                cyl(0.0006, 0.0003, M('#D8322A', 0.4, 0.0), (cx_ + 0.0060, yf - 0.00075, lz), axis='Y', bevel=0.0, segs=10)
+                # ust: kirmizi halkali buyuk kayit dugmesi (on ekranin ustunde), mikrofon deligi
+                cyl(0.0064, 0.0010, koyu, (ex - 0.0030, 0.0005, B / 2.0 + 0.0002), bevel=0.0003, segs=28, seg=2)
+                torus(0.0056, 0.0006, M('#D8322A', 0.35, 0.3), (ex - 0.0030, 0.0005, B / 2.0 + 0.0008), seg=32, rseg=8, name="Aksiyon_kayit_halka")
+                cyl(0.0051, 0.0026, plastik('#2B2C30', 0.5), (ex - 0.0030, 0.0005, B / 2.0 + 0.0010), bevel=0.0007, segs=28, seg=3, name="Aksiyon_kayit")
+                cyl(0.0005, 0.0004, duz('#050506', 0.5), (cx_ - 0.0040, -0.0040, B / 2.0), bevel=0.0, segs=10)
+                # yanlar: lens tarafinda USB kapagi, ekran tarafinda pil kapagi (puruzlu kaplama, kapak cizgisi, mandal), hizli gecis dugmesi
+                for s, (ky, kz) in ((1, (0.0170, 0.0240)), (-1, (0.0190, 0.0300))):
+                    xs = s * G / 2.0
+                    box((0.0010, ky, kz), koyu, (xs, 0.0008, 0.0010), bevel=0.0004, seg=2, name="Aksiyon_kapak")
+                    box((0.0003, ky + 0.0012, kz + 0.0012), duz('#0B0C0E', 0.6), (xs - s * 0.0003, 0.0008, 0.0010), bevel=0.0)
+                    box((0.0016, 0.0050, 0.0070), on_m, (xs + s * 0.0005, -0.0040, -0.0050), bevel=0.0006, seg=2, name="Aksiyon_mandal")
+                    kutular([((xs + s * 0.0005, 0.0050, 0.0010 + (k - 2.5) * 0.0026), (0.0007, 0.0056, 0.0011), (0, 0, 0)) for k in range(6)], kc,
+                            ad="Aksiyon_yan_doku", bevel=0.0)
+                box((0.0014, 0.0080, 0.0048), on_m, (-G / 2.0 - 0.0004, 0.0008, B / 2.0 - 0.0052), bevel=0.0005, seg=2, name="Aksiyon_hizli_gecis")
+                # arka ekran (buyuk dokunmatik; izleyiciye gorunmez, golgede / yansimada dogru dursun)
+                prism(yuvarlak_dikdortgen(0.0540, 0.0370, 0.0030, 6), 0.0010, cam_siyah, (-0.0030, D / 2.0 + 0.0003, 0.0008), bevel=0.0003, seg=2,
+                      name="Aksiyon_arka_ekran")
+            finally:
+                kok_kapat_ust()
+        finally:
+            kok_kapat_ust()
+    finally:
+        kok_kapat_ust()
+
+
+def kamera_ciz():
+    """Grafik nesnesi: AYS_KAMERA_STIL'e gore aksiyon kamerasi ya da eski fotograf makinesi (kamera_eski_ciz, aynen)."""
+    if AYS_KAMERA_STIL == "aksiyon":
+        aksiyon_kamera_ciz()
+    else:
+        kamera_eski_ciz()
 
 
 NESNE_CIZ = {"dil": (kure_ciz, AYS_NESNE_RZ["dil"]), "sehir": (tablet_ciz, AYS_NESNE_RZ["sehir"]), "ses": (ses_ciz, AYS_NESNE_RZ["ses"]),
@@ -3115,13 +3403,16 @@ def vurgu_ayarla(kod):
         lo.data.energy = float(AYAR['vurgu']) if k == kod else 0.0
 
 
-def vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
-    """Her sekme nesnesi icin: bolge spot sonuk ve yanik cizilir (az ornek, tozsuz), yama = sahne + (yanik - sonuk)."""
+def vurgu_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
+    """Her sekme nesnesi icin: bolge spot sonuk ve yanik cizilir (az ornek, tozsuz), yama = sahne + (yanik - sonuk).
+    kodlar: yalniz bu sekmelerin yamalari (None: hepsi; yalniz-kamera kipi)."""
     import numpy as np
     for h in HACIM:
         h.hide_render = True
     try:
         for kod, cx in AYS_SEKMELER:
+            if kodlar is not None and kod not in kodlar:
+                continue
             t2 = time.time()
             try:
                 alan = vurgu_alani_px(cx, px_x, px_y)
@@ -3843,8 +4134,9 @@ def ays_toon_sayfa_denetle(sahne, px_x, px_y):
         log("toon: sayfa denetlenemedi:", e)
 
 
-def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
-    """vurgu_yamalari_ciz'in toon hali (bkz. "toon stili"): yama = sahne, spotun aydinlattigi sert kenarli havuzda yanik cizim."""
+def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek, kodlar=None):
+    """vurgu_yamalari_ciz'in toon hali (bkz. "toon stili"): yama = sahne, spotun aydinlattigi sert kenarli havuzda yanik cizim.
+    kodlar: yalniz bu sekmelerin yamalari (None: hepsi; yalniz-kamera kipi)."""
     import numpy as np
     y_isik = os.path.join(OUT_DIR, "toon_isik.png")          # toon_ciz'in her cagrida yazdigi isik cizimi
     esik = max(1e-3, float(AYAR['toon_vurgu_esik']))
@@ -3852,6 +4144,8 @@ def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
     r = int(round(float(AYAR['toon_isik_bulanik']) * px_x / 1920.0))
     try:
         for kod, cx in AYS_SEKMELER:
+            if kodlar is not None and kod not in kodlar:
+                continue
             t2 = time.time()
             try:
                 alan = vurgu_alani_px(cx, px_x, px_y)
@@ -3889,6 +4183,151 @@ def ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek):
         vurgu_ayarla(None)
 
 
+# ------------------------------------------------------------------ yalniz kamera (hizli kip; KURYE_AYARLAR_SADECE=kamera)
+# Grafik nesnesi (kamera) degisince tam uretim (25+ dk) yerine yalniz kameranin bolgesi yeniden cizilir, diskteki resimlere
+# YAMA gibi islenir (odul duvarindaki "yalniz ust kisim" gibi). Bolge = Grafik nesnesinin vurgu yamasinin dikdortgeni
+# (vurgu_alani_px: nesnenin iki yaninda 0.42 m, tezgahin on kenarindan duvara; kamera, tripod ve golgeleri icinde kalir).
+#   1) sahne.png: bolge spotlar sonukken cizilir (tam uretimdeki ornek sayisi), kenari yumusak (yama_yaz'in gecisi) eski
+#      sahnenin ustune islenir; gerisi piksel piksel ayni kalir. Toon: toon_ciz + tabanin isiginin cevresinde birlesim
+#      (ks_toon_yama_cevreli; esikler tam uretimin toon_esik.json'undan), sonra tabanin ham isik cizimi (toon_isik_taban.png)
+#      bolgede guncellenir: sonraki vurgu yamalari yeni kameranin isigini gorur.
+#   2) vurgu_<kod>.png: dikdortgeni bolgeyle kesisen BUTUN sekmelerin yamalari yeniden (grafik + iki komsusu ekran ve klavye:
+#      onlarin yamalarinin kenarinda da kamera var; yoksa o sekme secilince eski kameranin parcasi gorunurdu).
+#   3) yerlesim.json yeniden yazilir (nesne kutusu, canli.objektif / objektifKutu / kameraIsik yeni kameraya gore).
+# Donen kurenin atlaslari, asili aletler ve alet cantasi bu bolgenin disinda: dokunulmaz (kesisirse log'a UYARI).
+# Degisen dosyalarin eski halleri OUT_DIR/kamera_yedek_<tarih>/ altina kopyalanir.
+# Kosullar: diskteki sahne.png bu betigin (kamera disinda) ayni haliyle uretilmis olmali; toon'da OUT_DIR'de tam toon
+# uretiminin toon_esik.json ve toon_isik_taban.png dosyalari olmali (yoksa hicbir seye dokunmadan durur: tam uretim gerekir).
+# Sinir: bolgenin kenarindaki yumusak gecis seridinde (26 piksel) eski ve yeni cizimin gurultusu karisir (klasikte gozle
+# gorulmez; toon'da kademe siniri bir iki piksel oynayabilir). Kusursuz sonuc icin tam uretim.
+def ays_kamera_alani_px(px_x, px_y):
+    """Yalniz-kamera kipinin yeniden cizdigi dikdortgen (piksel; x0, y0, x1, y1 sol ustten): Grafik'in vurgu yamasinin alani."""
+    return vurgu_alani_px(dict(AYS_SEKMELER)["grafik"], px_x, px_y)
+
+
+def ays_kamera_kodlari(px_x, px_y):
+    """Vurgu yamasi kamera bolgesiyle kesisen sekmelerin kodlari (AYS_SEKMELER sirasiyla)."""
+    a = ays_kamera_alani_px(px_x, px_y)
+    out = []
+    for kod, cx in AYS_SEKMELER:
+        b = vurgu_alani_px(cx, px_x, px_y)
+        if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
+            out.append(kod)
+    return out
+
+
+def ays_kamera_yumusak(px_y):
+    """Yamalarin kenarindaki yumusak gecisin genisligi (piksel; vurgu yamalarininkiyle ayni)."""
+    return max(8, int(26 * px_y / 1080))
+
+
+def ays_yama_isle(taban, yama, alan, yumusak):
+    """taban (h, w, 3+; satirlar alttan yukari) dizisine yama'yi (alan dikdortgeninin cizimi; ayni sira) kenari yumusak isler
+    (yama_yaz'in alfa egrisi: kenarda 0, yumusak piksel iceride 1). Yerinde degistirir; islenen (yukseklik, genislik) doner.
+    Yalniz numpy: Blender'siz denenebilir."""
+    import numpy as np
+    x0, y0, x1, y1 = alan
+    h_tam = taban.shape[0]
+    hedef = taban[h_tam - y1:h_tam - y0, x0:x1]
+    hh, ww = min(hedef.shape[0], yama.shape[0]), min(hedef.shape[1], yama.shape[1])
+    if hh < 2 or ww < 2:
+        return (0, 0)
+    ys = np.minimum(np.arange(hh), np.arange(hh)[::-1]).astype(np.float32)[:, None]
+    xs = np.minimum(np.arange(ww), np.arange(ww)[::-1]).astype(np.float32)[None, :]
+    al = np.clip((np.minimum(ys, xs) + 0.5) / float(max(1, yumusak)), 0.0, 1.0)
+    al = (al * al * (3 - 2 * al))[:, :, None]
+    hedef[:hh, :ww, :3] = hedef[:hh, :ww, :3] * (1.0 - al) + yama[:hh, :ww, :3] * al
+    return (hh, ww)
+
+
+def ays_kamera_yamala(px_x, px_y, ornek, ornek_vurgu):
+    """Yalniz-kamera kipi (bkz. bolumun basi). -> yazildi mi. Kosul saglanmiyorsa hicbir dosyaya dokunmaz."""
+    import numpy as np
+    import shutil
+    t0 = time.time()
+    sahne_yol = os.path.join(CIKTI, "sahne.png")
+    alan = ays_kamera_alani_px(px_x, px_y)
+    kodlar = ays_kamera_kodlari(px_x, px_y)
+    log("yalniz kamera: stil", AYS_KAMERA_STIL, "bolge", alan, "vurgu yamalari", kodlar)
+    if alan[2] - alan[0] < 16 or alan[3] - alan[1] < 16:
+        log("HATA yalniz kamera: bolge resmin disinda", alan)
+        return False
+    if AYS_TOON:
+        eksik = [y for y in (_toon_esik_yolu(), _ks_toon_taban_yolu()) if not os.path.exists(y)]
+        if AYAR.get('toon_esik'):
+            eksik = [y for y in eksik if y != _toon_esik_yolu()]
+        if eksik or ('esik' not in TOON_DURUM and not AYAR.get('toon_esik')):
+            log("HATA yalniz kamera (toon): tam toon uretiminin dosyalari yok:", eksik, "-> hicbir seye dokunulmadi. Once "
+                "'Ayarlar sahnesini uret (toon deneme)' (tam uretim) calismali.")
+            return False
+    # kesisim denetimi: kure ve alet cantasi kareleri bu bolgenin disinda olmali (oyleyse dokunmaya gerek yok)
+    try:
+        kk = ays_kure_kutusu(px_x, px_y)[0]
+        kure_px = (int(kk[0] * px_x) - AYK_KIRP, int(kk[1] * px_y) - AYK_KIRP, int(kk[2] * px_x) + AYK_KIRP, int(kk[3] * px_y) + AYK_KIRP)
+        for ad, r in (("donen kure", kure_px), ("alet cantasi", ayh_kutu_alanlari(px_x, px_y)[0])):
+            if _ayh_kesisir(alan, r):
+                log("UYARI yalniz kamera: %s kareleri kamera bolgesiyle kesisiyor %s: onlar da yeniden uretilmeli (tam uretim)" % (ad, r))
+    except Exception as e:
+        log("yalniz kamera: kesisim denetlenemedi:", e)
+    # yedek
+    try:
+        yedek = os.path.join(OUT_DIR, "kamera_yedek_" + time.strftime("%Y%m%d_%H%M%S"))
+        os.makedirs(yedek, exist_ok=True)
+        for ad in ["sahne.png", "yerlesim.json"] + ["vurgu_%s.png" % k for k in kodlar]:
+            if os.path.exists(os.path.join(CIKTI, ad)):
+                shutil.copyfile(os.path.join(CIKTI, ad), os.path.join(yedek, ad))
+        if AYS_TOON and os.path.exists(_ks_toon_taban_yolu()):
+            shutil.copyfile(_ks_toon_taban_yolu(), os.path.join(yedek, os.path.basename(_ks_toon_taban_yolu())))
+        log("yalniz kamera: eski dosyalarin yedegi", yedek)
+    except Exception as e:
+        log("UYARI yalniz kamera: yedek alinamadi (devam):", e)
+    sahne = np.array(_oku(sahne_yol), dtype=np.float32)
+    if sahne.shape[0] != px_y or sahne.shape[1] != px_x:
+        log("HATA yalniz kamera: sahne.png'nin boyu beklenenden farkli", sahne.shape, (px_y, px_x))
+        return False
+    # 1) bolge, spotlar sonuk
+    vurgu_ayarla(None)
+    y_k = os.path.join(OUT_DIR, "kamera_bolge.png")
+    if AYS_TOON:
+        toon_ciz(y_k, px_x, px_y, ornek, alan)
+        isik = np.array(_oku(os.path.join(OUT_DIR, "toon_isik.png")), dtype=np.float32)
+        if not ks_toon_yama_cevreli(y_k, alan, px_x, px_y, toon_birlestir):
+            log("UYARI yalniz kamera (toon): bolge tabanin cevresinde birlestirilemedi; kenarda kademe farki olabilir")
+        # tabanin ham isik cizimi bolgede yenilenir (vurgu yamalari bunun cevresinde birlesir)
+        try:
+            taban = ks_toon_taban_isik()
+            if taban is not None and taban.shape[0] == px_y and taban.shape[1] == px_x:
+                taban = np.array(taban, dtype=np.float32)
+                hedef = taban[px_y - alan[3]:px_y - alan[1], alan[0]:alan[2]]
+                hh, ww = min(hedef.shape[0], isik.shape[0]), min(hedef.shape[1], isik.shape[1])
+                hedef[:hh, :ww, :3] = isik[:hh, :ww, :3]
+                _yaz(taban, _ks_toon_taban_yolu())
+                _KS_TOON_TABAN[_ks_toon_taban_yolu()] = taban
+                log("yalniz kamera (toon): tabanin isik cizimi bolgede guncellendi")
+        except Exception:
+            log("UYARI yalniz kamera (toon): tabanin isik cizimi guncellenemedi\n" + traceback.format_exc())
+    else:
+        ciz(y_k, px_x, px_y, ornek, alan)
+    bolge = _oku(y_k)
+    n = ays_yama_isle(sahne, bolge, alan, ays_kamera_yumusak(px_y))
+    if n[0] < 2:
+        log("HATA yalniz kamera: bolge cizimi bos", bolge.shape)
+        return False
+    sahne[:, :, 3] = 1.0
+    _yaz(sahne, sahne_yol)
+    log("yalniz kamera: sahne.png'ye islendi %dx%d, %.2f MB, %.0f sn" % (n[1], n[0], os.path.getsize(sahne_yol) / 1048576.0, time.time() - t0))
+    # 2) bolgeyle kesisen vurgu yamalari (yeni sahnenin ustune)
+    t2 = time.time()
+    if AYS_TOON:
+        ays_toon_vurgu_yamalari_ciz(sahne, px_x, px_y, ornek_vurgu, kodlar)
+    else:
+        vurgu_yamalari_ciz(sahne, px_x, px_y, ornek_vurgu, kodlar)
+    log("yalniz kamera: vurgu yamalari %.0f sn" % (time.time() - t2))
+    # 3) yerlesim
+    ays_yerlesim_yaz(px_x, px_y)
+    return True
+
+
 # ------------------------------------------------------------------ ana
 def ays_yalniz_yerlesim():
     """Render yok: yerlesim.json yalniz sabitlerden. Boy diskteki sahne.png'den (yoksa AYAR)."""
@@ -3921,13 +4360,13 @@ def ana():
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
-    yalniz_aletler, yalniz_kure = AYS_YALNIZ_ALETLER, AYS_YALNIZ_KURE
-    if yalniz_aletler or yalniz_kure:
-        # canli aletlerin / kurenin hizli kipi: boy diskteki sahne.png'den (yamalar ona oturur); sahne yoksa tam uretim
+    yalniz_aletler, yalniz_kure, yalniz_kamera = AYS_YALNIZ_ALETLER, AYS_YALNIZ_KURE, AYS_YALNIZ_KAMERA
+    if yalniz_aletler or yalniz_kure or yalniz_kamera:
+        # canli aletlerin / kurenin / kameranin hizli kipi: boy diskteki sahne.png'den (yamalar ona oturur); sahne yoksa tam uretim
         boy = png_boyu(os.path.join(CIKTI, "sahne.png"))
         if boy is None:
-            log("UYARI: sahne.png yok; KURYE_AYARLAR_SADECE=aletler / kure icin once tam uretim gerekir (tam uretime geciliyor)")
-            yalniz_aletler = yalniz_kure = False
+            log("UYARI: sahne.png yok; KURYE_AYARLAR_SADECE=aletler / kure / kamera icin once tam uretim gerekir (tam uretime geciliyor)")
+            yalniz_aletler = yalniz_kure = yalniz_kamera = False
         else:
             px_x, px_y = boy
     tw = ays_tw(px_x, px_y)
@@ -4044,14 +4483,21 @@ def ana():
         vurgu_ayarla(None)
         if AYS_TOON:
             ays_toon_hazirla()          # isiklar sertlesir, toon malzeme ciftleri kurulur
-            if yalniz_aletler or yalniz_kure:
+            if yalniz_aletler or yalniz_kure or yalniz_kamera:
                 ayh_toon_esik_yukle()   # hizli kip: tam karenin esikleri diskten (yamalar tabanla ayni kademede)
         log("kuruldu: %d nesne %.1fs" % (len(OBJS), time.time() - t1))
         kure_ornek = max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek'])))
 
-        if yalniz_aletler or yalniz_kure:
-            # KURYE_AYARLAR_SADECE=aletler: yalniz canli aletler ve alet cantasi; =kure: yalniz donen kure (diskteki sahne.png bu
-            # betikle uretilmis olmali)
+        if yalniz_aletler or yalniz_kure or yalniz_kamera:
+            # KURYE_AYARLAR_SADECE=aletler: yalniz canli aletler ve alet cantasi; =kure: yalniz donen kure; =kamera: yalniz Grafik
+            # nesnesinin bolgesi (once o: sahne.png degisir) (diskteki sahne.png bu betikle uretilmis olmali)
+            if yalniz_kamera:
+                try:
+                    tamam = ays_kamera_yamala(px_x, px_y, ornek, max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek']))))
+                except Exception:
+                    tamam = False
+                    log("HATA yalniz kamera\n" + traceback.format_exc())
+                log("YALNIZ KAMERA %s %.1fs" % ("bitti" if tamam else "YAPILAMADI (tam uretim gerekir; yukaridaki HATA satirina bak)", time.time() - t1))
             if yalniz_aletler:
                 ays_aletler_yaz(px_x, px_y, ornek)
                 log("YALNIZ ASILI ALETLER VE ALET CANTASI bitti %.1fs" % (time.time() - t1))
