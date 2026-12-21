@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	SECTION A · 1/2
 BÖLÜM B · 2/2	SECTION B · 2/2
 KURUCU İMZASI	SIGNATURE DU FONDATEUR
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formulaire KS-1 · Établi en deux exemplaires ; un exemplaire est conservé par le demandeur.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · INFORMATION
+SAYFA	PAGE
+EK · KISAYOLLAR	ANNEXE · RACCOURCIS
+KAPAT	FERMER

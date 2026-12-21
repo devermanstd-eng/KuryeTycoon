@@ -4,8 +4,14 @@
    koparma şeritli onay kuponu (lastik damga buradaki mühür yerine basılır). Basılı yazılar daktilo (Latin Modern Mono),
    doldurulan yerler el yazısı / tükenmez kalem (yazı tipleri satır içi: UiKurulumEvrak.cs > KsEvrakYazi).
    Kurulum3D.uss'in (klasik) ve KurulumToon.uss'in (toon) üstüne gelir: seçiciler ".evrak" kökü + ".ks-sag.ev-sag" ile onlardan
-   daha güçlü, ikisinde de aynı görünür. Yalnız sağ sütun (.ks-sag); soldaki kutular ve pencereler olduğu gibi kalır.
-   Resimler: Resources/UI/KurulumEvrak (python3 Tools/kurulum_evrak.py; 2× çözünürlük, dilim ölçeği 0.5px).
+   daha güçlü. Sağ sütun (.ks-sag) ve "Nasıl oynanır?" yazısı (.ev-pencere; en sonda); soldaki kutular ve geliştirici testi
+   penceresi olduğu gibi kalır.
+   Resimler: Resources/UI/KurulumEvrak (2× çözünürlük, dilim ölçeği 0.5px). KÂĞITLAR VE KIRTASİYE 3B: kagit, kagit_2, kagit_3,
+   kagit_kivrik, kart, atas, zimba, delik, lif → Tools/Blender/kurulum_evrak_3b.py (Unity: Kurye Tycoon > Blender > "Kurulum
+   evrakını üret (3B kâğıtlar)" ve "… (toon)"); klasik set bu klasörde, toon set Toon/ alt klasöründe (aşağıda ".evrak.toon"
+   kuralları). Tuval ölçüleri, kâğıdın tuvaldeki yeri ve dilimler 2B üreticiyle (python3 Tools/kurulum_evrak.py) aynı: Blender
+   çalıştırılana kadar klasördekiler onun düz 2B çizimidir (Toon/ da aynısının kopyası, lif boş). Kalem / mürekkep işaretleri
+   (daire, tik, kutu, halka, leke, amblem, mühür kutusu, kahve) hep 2B. Kat izi YOK (oyuncu istemedi).
    Renkler: mürekkep 40 34 52 · form mavisi 44 62 122 · tükenmez 34 58 150 · kırmızı 176 40 34 · kâğıt 241 231 205
    (kâğıdın ortası düz renk: solma şeridi ve KsEvrakKagitRenk bununla aynı). */
 
@@ -61,6 +67,34 @@
     -unity-slice-right: 110;
     -unity-slice-bottom: 114;
 }
+/* 3B çizimin öbür yaprakları (köşeleri başka başka kalkmış; aynı tuval ve dilimler): A sayfası v2, onay kuponu v3 */
+.ev-kagit.v2 { background-image: resource("UI/KurulumEvrak/kagit_2"); }
+.ev-kagit.v3 { background-image: resource("UI/KurulumEvrak/kagit_3"); }
+/* kâğıt lifi: dokuda kâğıdın ortası düz renk (9 dilim uzar; solma şeridi o renkte), lif ayrı döşenen katman. İçeriğin ve solma
+   şeridinin ÜSTÜNDE (koyu, çok saydam lif benekleri: yazıyı etkilemez), kâğıdın yüzünün içinde. */
+.ev-lif {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    right: 14px;
+    bottom: 16px;
+    background-image: resource("UI/KurulumEvrak/lif");
+    background-repeat: repeat;
+    background-size: 128px 128px;
+    background-position: left top;
+}
+/* toon set (Tools/Blender/kurulum_evrak_3b.py, KURYE_EVRAK_STIL=toon): aynı adlar Toon/ altında */
+.kurulum-zemin.ks-kok.evrak.toon .ev-kagit,
+.kurulum-zemin.ks-kok.evrak.toon .ev-alt { background-image: resource("UI/KurulumEvrak/Toon/kagit"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-kagit.v2 { background-image: resource("UI/KurulumEvrak/Toon/kagit_2"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-kagit.v3 { background-image: resource("UI/KurulumEvrak/Toon/kagit_3"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-kagit.kivrik { background-image: resource("UI/KurulumEvrak/Toon/kagit_kivrik"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-lif { background-image: resource("UI/KurulumEvrak/Toon/lif"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-atas { background-image: resource("UI/KurulumEvrak/Toon/atas"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-zimba { background-image: resource("UI/KurulumEvrak/Toon/zimba"); }
+.kurulum-zemin.ks-kok.evrak.toon .ev-delik { background-image: resource("UI/KurulumEvrak/Toon/delik"); }
+.kurulum-zemin.ks-kok.evrak.toon .ks-sag.ev-sag .kurulum-onizleme { background-image: resource("UI/KurulumEvrak/Toon/kart"); }
+
 /* alt nüshalar (karbon kopya): aynı kâğıt, renkli ve eğik; üstteki sayfanın kenarından taşar */
 .ev-alt.pembe { -unity-background-image-tint-color: rgb(250, 214, 206); rotate: -1.1deg; translate: 6px 6px; }
 .ev-alt.sari { -unity-background-image-tint-color: rgb(250, 236, 170); rotate: 1.6deg; translate: -2px 2px; }
@@ -96,16 +130,6 @@
 }
 .ev-delik.bir { top: 30%; }
 .ev-delik.iki { top: 70%; }
-.ev-kat {
-    position: absolute;
-    left: 5px;
-    right: 12px;
-    top: 50%;
-    height: 6px;
-    opacity: 0.55;
-    background-image: resource("UI/KurulumEvrak/katlanma");
-    -unity-background-scale-mode: stretch-to-fill;
-}
 .ev-kahve {
     position: absolute;
     right: 52px;
@@ -418,13 +442,17 @@
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu.secili,
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-arma-kutu.secili:hover { border-width: 3px; border-color: rgb(34, 58, 150); }
 
-/* oyun türü: işaret kutuları ☐; seçilene tükenmez kalemle tik */
-.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karolar { margin-bottom: -2px; }
-.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo-sira { margin-bottom: 2px; }
+/* oyun türü: işaret kutuları ☐; seçilene tükenmez kalemle tik. İKİ sütun (UiKurulum.cs > OyunKutusuKur; üç sütunda uzun adlar
+   üç satıra taşıp üst üste biniyordu). Yazı en çok iki satır: sığmayan dilde yazı boyu küçülür, satırın boyu (min-height)
+   yazıya göre koddan gelir (UiKurulumEvrak.cs > KsEvrakKaroSigdir); buradaki 26 px tek satırlık taban. Satırlar küçülmez. */
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karolar { margin-bottom: 0; flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo-sira { margin-bottom: 0; min-height: 26px; flex-shrink: 0; align-items: stretch; }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-karo {
-    min-height: 32px;
-    margin-left: 4px;
-    padding: 2px 2px 2px 24px;
+    min-height: 26px;
+    margin-left: 8px;
+    padding: 3px 2px 3px 25px;
+    flex-shrink: 1;
+    white-space: normal;
     font-size: 11.5px;
     color: rgb(64, 58, 76);
     background-color: rgba(0, 0, 0, 0);
@@ -469,7 +497,7 @@
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .kurulum-sutun .masa-etiket.ev-imza-etiket { margin-bottom: 1px; }
 .ev-imza-cizgi { flex-grow: 1; flex-shrink: 1; height: 38px; margin-left: 10px; border-bottom-width: 1px; border-color: rgb(40, 34, 52); align-items: center; justify-content: flex-end; overflow: visible; }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-imza-yazi { font-size: 19px; color: rgb(34, 58, 150); rotate: -5deg; white-space: nowrap; margin-bottom: 1px; }
-.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-dipnot { margin: 20px 40px 0 0; padding-top: 6px; border-top-width: 1px; border-color: rgba(40, 34, 52, 0.45); font-size: 9.5px; color: rgb(92, 84, 100); white-space: normal; flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ev-dipnot { margin: 14px 40px 0 0; padding-top: 6px; border-top-width: 1px; border-color: rgba(40, 34, 52, 0.45); font-size: 9.5px; color: rgb(92, 84, 100); white-space: normal; flex-shrink: 0; }
 
 /* kayan içeriğin kenarı: kâğıt rengine solan şerit ve "devamı" oku (UiKurulumKagit.cs > KsKaydirIsaret) */
 .ks-kaydir-solma { position: absolute; left: 32px; right: 39px; height: 34px; -unity-background-scale-mode: stretch-to-fill; transition-property: opacity; transition-duration: 0.15s; }
@@ -557,3 +585,66 @@
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz > .yazi { -unity-text-align: middle-center; }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz-yazi { font-size: 9.5px; -unity-font-style: bold; white-space: nowrap; letter-spacing: 0.5px; color: rgb(176, 40, 34); }
 .kurulum-zemin.ks-kok.evrak .ks-sag.ev-sag .ks-damga-iz-ad { font-size: 6.5px; white-space: nowrap; color: rgb(176, 40, 34); max-width: 52px; -unity-text-align: middle-center; overflow: hidden; }
+
+/* ---- 4) "Nasıl oynanır?": bilgilendirme yazısı (UiKurulumEvrak.cs > KsEvrakNasilKur). Perde (.kurulum-perde: karartma, ortalama)
+   pano görünümüyle aynı; kart modal-kart DEĞİL (.ev-pencere): kıvrık köşeli kâğıt, altında sarı nüsha. Antet / form no kutusu /
+   çift çizgi / delikli şerit sağ sütundaki sınıflarla ortak (yukarıda), yazı kuralları burada (".ev-pencere" kapsamında). */
+.kurulum-zemin.ks-kok.evrak .kurulum-perde > .ev-pencere {
+    width: 700px;
+    max-width: 94%;
+    max-height: 88%;
+    flex-shrink: 1;
+    padding: 24px 50px 40px 44px;
+    color: rgb(40, 34, 52);
+    overflow: visible;
+}
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-antet { padding-right: 204px; flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-formno { right: 104px; top: 24px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-ust-etiket { font-size: 10.5px; color: rgb(44, 62, 122); letter-spacing: 1.2px; margin: 0 0 3px 0; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-kurum { font-size: 13px; color: rgb(40, 34, 52); letter-spacing: 0.3px; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-formno-ad { font-size: 9.5px; color: rgb(44, 62, 122); letter-spacing: 0.6px; width: 60px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-formno-deger { font-size: 13px; color: rgb(40, 34, 52); white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-cift-cizgi { margin: 8px 0 8px 0; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-baslik-sira { flex-shrink: 0; flex-wrap: wrap; align-items: flex-end; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-form-baslik { font-size: 22px; color: rgb(40, 34, 52); letter-spacing: 0.4px; white-space: normal; flex-shrink: 1; }
+/* eski alt başlık ("Kısa rehber"): başlığın yanına tükenmez kalemle düşülmüş not */
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-el-not { font-size: 16px; color: rgb(34, 58, 150); rotate: -2.5deg; margin: 0 0 3px 16px; white-space: nowrap; }
+/* numaralı talimat listesi (kayar) */
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-pencere-govde { flex-grow: 1; flex-shrink: 1; margin: 12px 0 0 0; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere-govde .unity-scroll-view__content-container { padding-right: 10px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere-govde .unity-scroller--vertical { width: 6px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere-govde .unity-scroller--vertical .unity-repeat-button { display: none; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere-govde .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(40, 34, 52, 0.10); border-width: 0; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere-govde .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(40, 34, 52, 0.55); border-width: 0; border-radius: 3px; }
+.ev-madde { flex-direction: row; align-items: flex-start; margin-bottom: 9px; flex-shrink: 0; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-madde-no { width: 26px; flex-shrink: 0; font-size: 13.5px; color: rgb(44, 62, 122); -unity-text-align: upper-left; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-madde-yazi { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 13.5px; color: rgb(40, 34, 52); white-space: normal; }
+/* ek: delikli koparma şeridinin altında kısayollar (kaymaz) */
+.ev-ek { flex-shrink: 0; margin: 10px -30px 0 -26px; padding: 18px 30px 0 26px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-ek > .ev-perfore { left: 0; right: 0; top: 4px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-ek-baslik { font-size: 10.5px; color: rgb(44, 62, 122); letter-spacing: 0.7px; margin-bottom: 3px; white-space: nowrap; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere .ev-ek-yazi { font-size: 12px; color: rgb(58, 52, 68); white-space: normal; }
+/* kırtasiye: sol üstte zımba (iki nüshayı tutar), üstte ataş */
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-zimba { left: 12px; top: 9px; rotate: -24deg; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-atas { left: 56%; top: -22px; rotate: 5deg; }
+/* Kapat: sağ üst köşeye iliştirilmiş kırmızı çerçeveli küçük etiket (basılı; üstüne gelince fosforlu kalem) */
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-kapat {
+    position: absolute;
+    right: 20px;
+    top: 14px;
+    height: 26px;
+    padding: 0 10px 0 9px;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    color: rgb(176, 40, 34);
+    background-color: rgb(252, 246, 228);
+    border-width: 1.5px;
+    border-radius: 4px;
+    border-color: rgb(176, 40, 34);
+    rotate: 3deg;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    cursor: link;
+}
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-kapat:hover { background-color: rgb(255, 236, 150); color: rgb(140, 24, 20); rotate: 1deg; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-kapat:active { translate: 0 1px; }

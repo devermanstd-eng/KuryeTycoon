@@ -14,7 +14,12 @@ namespace KuryeTycoon
     /// el yazısı, sekmeler dosya ayracı. Basılı yazılar daktilo (Latin Modern Mono; Resources/Fonts), doldurulanlar el yazısı.
     /// İşlev ve ağaç aynı (UiKurulum.cs / UiKurulumSahne.cs kurar); burada yalnız süs elemanları eklenir, görünüm
     /// Resources/UI/Arayuz/KurulumEvrak.uss, resimler Resources/UI/KurulumEvrak (python3 Tools/kurulum_evrak.py).
-    /// Klasik ve toon sahnede aynı çalışır (soldaki kutular ve pencereler olduğu gibi kalır). Kayda girecek durum yok.
+    /// Klasik ve toon sahnede aynı çalışır (soldaki kutular ve geliştirici testi penceresi olduğu gibi kalır).
+    /// "Nasıl oynanır?" penceresi de aynı dilde bir bilgilendirme yazısı (KsEvrakNasilKur): antet, form no KŞ-0, numaralı
+    /// talimat listesi, altta delikli koparma şeritli "EK · KISAYOLLAR", ataş, zımba, köşede "× KAPAT" etiketi.
+    /// Kâğıtlar ve kırtasiye 3B modelden çizilir (Tools/Blender/kurulum_evrak_3b.py; klasik set Resources/UI/KurulumEvrak,
+    /// toon set .../KurulumEvrak/Toon; USS kökteki "toon" sınıfına göre seçer); kalem / mürekkep işaretleri 2B kalır.
+    /// Kayda girecek durum yok.
     /// </summary>
     public partial class GameUI
     {
@@ -25,6 +30,8 @@ namespace KuryeTycoon
         /// <summary>Ekran evrak görünümüyle kuruldu (KrlEvrak ve stil dosyası var). KsKokKur yazar, KsSifirla siler.</summary>
         bool ksEvrak;
         Label ksEvrakImza, ksEvrakDosyaNo;
+        /// <summary>"Nasıl oynanır?" kâğıdı (KsEvrakNasilKur): yazı tipi taraması sağ sütun gibi buna da bakar.</summary>
+        VisualElement ksEvrakNasil;
 
         static StyleSheet ksEvrakStil;
         static StyleSheet KsEvrakStil
@@ -50,6 +57,8 @@ namespace KuryeTycoon
         {
             ksEvrak = KsEvrakAcik;
             ksEvrakImza = ksEvrakDosyaNo = null;
+            ksEvrakNasil = null;
+            ksEvrakKarolar.Clear();
             if (ksEvrak) kok.styleSheets.Add(KsEvrakStil);   // Kurulum3D.uss ve (varsa) KurulumToon.uss'ten sonra
             kok.EnableInClassList("evrak", ksEvrak);
         }
@@ -87,20 +96,22 @@ namespace KuryeTycoon
             {
                 int taban = KsEvrakKagit(baslik, "pembe", false, 0.5f);
                 baslik.Insert(taban, U.Gecirgen(null, "ev-kahve"));
+                U.Gecirgen(baslik, "ev-lif");
                 U.Gecirgen(baslik, "ev-atas");
             }
             for (int i = 0; i < sayfalar.Count; i++)
             {
                 var s = sayfalar[i];
                 bool ilk = i == 0;
-                int taban = KsEvrakKagit(s, ilk ? "sari" : "mavi", !ilk, ilk ? -0.4f : 0.35f);
+                int taban = KsEvrakKagit(s, ilk ? "sari" : "mavi", !ilk, ilk ? -0.4f : 0.35f, ilk ? "v2" : null);
+                U.Gecirgen(s, "ev-lif");
                 if (ilk)
                 {
-                    s.Insert(taban, U.Gecirgen(null, "ev-delik", "bir"));
-                    s.Insert(taban, U.Gecirgen(null, "ev-delik", "iki"));
+                    // delikler lifin üstünde (delikten arkadaki masa görünür)
+                    U.Gecirgen(s, "ev-delik", "bir");
+                    U.Gecirgen(s, "ev-delik", "iki");
                 }
                 else U.Gecirgen(s, "ev-atas");
-                U.Gecirgen(s, "ev-kat");
                 var b = s.Q<Label>(className: "kurulum-kutu-baslik");
                 if (b != null)
                 {
@@ -110,10 +121,11 @@ namespace KuryeTycoon
             }
             if (alt != null)
             {
-                int taban = KsEvrakKagit(alt, null, false, -0.25f);
+                int taban = KsEvrakKagit(alt, null, false, -0.25f, "v3");
                 var perfore = U.Gecirgen(null, "ev-perfore");
                 for (int i = 0; i < EvrakPerforeNokta; i++) U.Gecirgen(perfore, "ev-nokta");
                 alt.Insert(taban, perfore);
+                U.Gecirgen(alt, "ev-lif");
                 var yuva = alt.Q(className: "kurulum-yuva");
                 var ye = yuva != null ? yuva.Q<Label>(className: "masa-etiket") : null;
                 if (ye != null) U.Kalin(ye, "C", "ev-rozet");   // dil:yok
@@ -139,11 +151,14 @@ namespace KuryeTycoon
         }
 
         /// <summary>Paneli kâğıda çevirir: en alta (varsa) eğik renkli alt nüsha, üstüne kâğıt; panele çok hafif eğiklik.
+        /// cesit: kâğıdın 3B çiziminin çeşidi ("v2", "v3": köşeleri başka başka kalkmış yapraklar; null = ilki); kıvrık köşeli
+        /// sayfanın tek çeşidi var. Kâğıt lifi ayrı, döşenen bir katman (.ev-lif): içerik kurulduktan SONRA eklenir (solma
+        /// şeridinin de üstünde kalsın; kâğıdın ortası dokuda düz renk).
         /// Döner: içerikten önce duran süs elemanlarının sayısı (kâğıdın hemen üstüne, içeriğin altına eklenecekler buraya).</summary>
-        static int KsEvrakKagit(VisualElement panel, string altNusha, bool kivrik, float egik)
+        static int KsEvrakKagit(VisualElement panel, string altNusha, bool kivrik, float egik, string cesit = null)
         {
             panel.style.rotate = new Rotate(new Angle(egik, AngleUnit.Degree));
-            var kagit = U.Gecirgen(null, "ev-kagit", kivrik ? "kivrik" : null);
+            var kagit = U.Gecirgen(null, "ev-kagit", kivrik ? "kivrik" : cesit);
             panel.Insert(0, kagit);
             if (altNusha == null) return 1;
             panel.Insert(0, U.Gecirgen(null, "ev-alt", altNusha));
@@ -205,11 +220,140 @@ namespace KuryeTycoon
                 if (l.parent != null && l.parent.ClassListContains("kurulum-sekmeler")) return;   // sekmeler dosya ayracı
                 ksEvrakDaireler.Add(new KeyValuePair<Label, VisualElement>(l, U.Gecirgen(l, "ev-daire")));
             });
+            ksEvrakKarolar.Clear();
             sag.Query<Label>(className: "kurulum-karo").ForEach(l =>
             {
                 U.Gecirgen(l, "ev-kutu");
                 U.Gecirgen(l, "ev-tik");
+                ksEvrakKarolar.Add(new EvKaro { yazi = l });
             });
+        }
+
+        // Oyun türü kutuları (iki sütun): adlar dile göre çok değişir ("Klasik" … "Tägliche Herausforderung"). Düzen yazının
+        // sarılınca uzamasına güvenmez (u390'da üç satıra taşan ad satırın dışına çıkıp üsttekinin üstüne biniyordu): her
+        // kutunun yazısı kendi eninde ölçülür; iki satırı aşıyorsa ya da en uzun sözcük sığmıyorsa yazı boyu yarım yarım küçülür
+        // (en az EvKaroEnAz), satırın boyu en uzun kutusuna göre KODDAN verilir.
+        sealed class EvKaro { public Label yazi; public float en = -1f, boy; public int tur; }
+        readonly List<EvKaro> ksEvrakKarolar = new List<EvKaro>();
+        const float EvKaroEnAz = 9f, EvKaroSatirEnAz = 26f, EvKaroDikeyPay = 8f;
+        const int EvKaroSatir = 2;
+
+        static bool EvBoslukYok(string s)
+        {
+            foreach (char c in s) if (c >= 0x2E80) return true;   // Çince / Japonca / Korece: sözcük arası yok, her yerden bölünür
+            return false;
+        }
+
+        void KsEvrakKaroSigdir()
+        {
+            for (int i = 0; i < ksEvrakKarolar.Count; i++)
+            {
+                var k = ksEvrakKarolar[i];
+                var l = k.yazi;
+                if (l == null || l.panel == null) continue;
+                float w = l.contentRect.width;
+                if (float.IsNaN(w) || w < 8f) continue;
+                if (k.en >= 0f && w > k.en + 2f && l.style.fontSize.keyword != StyleKeyword.Null)
+                {
+                    // kutu genişledi (pencere büyüdü): yazı boyu USS'tekine döner, bir sonraki turda yeniden sığdırılır
+                    l.style.fontSize = StyleKeyword.Null;
+                    k.en = w;
+                    k.tur = 0;
+                    continue;
+                }
+                k.en = w;
+                string m = l.text ?? "";
+                float tekSatir = l.MeasureTextSize("Ağ", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;   // dil:yok
+                if (tekSatir < 1f) continue;
+                Vector2 sarili = l.MeasureTextSize(m, w, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+                int satir = Mathf.Max(1, Mathf.RoundToInt(sarili.y / tekSatir));
+                float sozcuk = 0f;
+                if (!EvBoslukYok(m))
+                    foreach (var s in m.Split(' '))
+                        if (s.Length > 0) sozcuk = Mathf.Max(sozcuk, l.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x);
+                float yaziBoy = l.resolvedStyle.fontSize;
+                if ((satir > EvKaroSatir || sozcuk > w + 0.5f) && yaziBoy > EvKaroEnAz + 0.01f && k.tur < 12)
+                {
+                    l.style.fontSize = Mathf.Max(EvKaroEnAz, yaziBoy - 0.5f);   // ölçüm bir sonraki turda yeni boyla yinelenir
+                    k.tur++;
+                }
+                k.boy = sarili.y;
+            }
+            // satır boyu: satırdaki en uzun yazı + pay (kutucuk yazı bloğunun dikey ortasında: .ev-kutu top 50%)
+            for (int i = 0; i < ksEvrakKarolar.Count; i++)
+            {
+                var sira = ksEvrakKarolar[i].yazi != null ? ksEvrakKarolar[i].yazi.parent : null;
+                if (sira == null || (i > 0 && ksEvrakKarolar[i - 1].yazi != null && ksEvrakKarolar[i - 1].yazi.parent == sira)) continue;
+                float boy = EvKaroSatirEnAz;
+                for (int j = i; j < ksEvrakKarolar.Count && ksEvrakKarolar[j].yazi != null && ksEvrakKarolar[j].yazi.parent == sira; j++)
+                    boy = Mathf.Max(boy, Mathf.Ceil(ksEvrakKarolar[j].boy + EvKaroDikeyPay));
+                if (sira.style.minHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(sira.style.minHeight.value.value - boy) > 0.5f)
+                    sira.style.minHeight = boy;
+            }
+        }
+
+        // ------------------------------------------------------------------ "Nasıl oynanır?": bilgilendirme yazısı
+
+        /// <summary>
+        /// "Nasıl oynanır?" penceresinin evrak görünümü (UiKurulum.cs > NasilPenceresiKur, ksEvrak iken). Perde (karartma), aç / kapa
+        /// (kurNasilAcik; Esc: UiAnaMenu.cs) ve içerik (NasilMaddeleri, kısayol satırı) aynı; kart ahşap pano yerine kıvrık köşeli
+        /// bir bilgilendirme yazısı: antet + form no KŞ-0, daktilo başlık (eski alt başlık yanında kalem notu), numaralı talimat
+        /// listesi (kayar), altta delikli koparma şeridiyle "EK · KISAYOLLAR", sol üstte zımba, üstte ataş, sağ üst köşede
+        /// iliştirilmiş "× KAPAT" etiketi. modal-kart / kurulum-pencere sınıfları YOK: pano kuralları (Kurulum3D.uss,
+        /// KurulumToon.uss) buna dokunmaz; görünüm KurulumEvrak.uss > ".ev-pencere". Kapalı kurulur.
+        /// </summary>
+        VisualElement KsEvrakNasilKur(VisualElement ust)
+        {
+            var perde = U.El(ust, "kurulum-perde", "ev-perde");
+            perde.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            var kart = U.El(perde, "ev-pencere");
+            ksEvrakNasil = kart;
+            KsEvrakKagit(kart, "sari", true, -0.5f);
+
+            var antet = U.Gecirgen(kart, "ev-antet");
+            U.Gecirgen(antet, "ev-amblem");
+            var ay = U.Gecirgen(antet, "ev-antet-yazilar");
+            U.Kalin(ay, Dil.L("ORDER PLEASE · BİLGİLENDİRME"), "ev-ust-etiket");
+            U.Kalin(ay, Dil.L("KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ"), "ev-kurum");
+            var no = U.Gecirgen(kart, "ev-formno");
+            var s1 = U.Gecirgen(no, "ev-formno-sira", "ilk");
+            U.Kalin(s1, Dil.L("FORM NO"), "ev-formno-ad");
+            U.Kalin(s1, "KŞ-0", "ev-formno-deger");   // dil:yok
+            var s2 = U.Gecirgen(no, "ev-formno-sira");
+            U.Kalin(s2, Dil.L("SAYFA"), "ev-formno-ad");
+            U.Kalin(s2, "1/1", "ev-formno-deger");    // dil:yok
+            U.Gecirgen(kart, "ev-cift-cizgi");
+            var sira = U.Gecirgen(kart, "ev-baslik-sira");
+            U.Kalin(sira, Dil.L("Bu oyunda ne yapacaksın?"), "ev-form-baslik");
+            U.Kalin(sira, Dil.L("Kısa rehber"), "ev-el-not");
+
+            var govde = KurKaydir(kart, "ev-pencere-govde");
+            var maddeler = NasilMaddeleri;
+            for (int i = 0; i < maddeler.Length; i++)
+            {
+                var s = U.Gecirgen(govde, "ev-madde");
+                U.Kalin(s, (i + 1) + ".", "ev-madde-no");   // dil:yok
+                U.Yazi(s, maddeler[i], "ev-madde-yazi");
+            }
+
+            // ek: delikli şeritle ayrılmış koparma kuponu (kaymaz, hep görünür)
+            var ek = U.Gecirgen(kart, "ev-ek");
+            var perfore = U.Gecirgen(ek, "ev-perfore");
+            for (int i = 0; i < EvrakPerforeNokta; i++) U.Gecirgen(perfore, "ev-nokta");
+            U.Kalin(ek, Dil.L("EK · KISAYOLLAR"), "ev-ek-baslik");
+            U.Yazi(ek, Dil.L("Boşluk: duraklat · 1–8: hız · H: sipariş yoğunluğu · F10: fotoğraf modu · Esc: menü. Oyun her gece kendini kaydeder."),
+                   "ev-ek-yazi");
+
+            U.Gecirgen(kart, "ev-lif");
+            U.Gecirgen(kart, "ev-zimba");
+            U.Gecirgen(kart, "ev-atas");
+            // Kapat: kâğıdın sağ üst köşesine iliştirilmiş küçük kırmızı çerçeveli etiket
+            string kapatYazi = Dil.L("KAPAT");
+            var kapat = U.Kalin(kart, "× " + kapatYazi, "ev-kapat");   // dil:yok
+            U.Tikla(kapat, () => kurNasilAcik = false);
+
+            U.Goster(perde, false);
+            return perde;
         }
 
         /// <summary>Hazır renk kutuları mürekkep lekesi olur: kutunun satır içi zemin rengi silinir, beyaz leke resmi o renge
@@ -271,6 +415,7 @@ namespace KuryeTycoon
                 if (Mathf.Abs(d.style.width.value.value - en) > 0.5f || d.style.width.keyword != StyleKeyword.Undefined) d.style.width = en;
                 if (Mathf.Abs(d.style.left.value.value - sol) > 0.5f || d.style.left.keyword != StyleKeyword.Undefined) d.style.left = sol;
             }
+            KsEvrakKaroSigdir();
         }
 
         // ------------------------------------------------------------------ yazı tipleri
@@ -285,14 +430,15 @@ namespace KuryeTycoon
         {
             "ev-rozet", "ev-bolum", "ev-kurum", "ev-form-baslik", "ev-formno-ad", "ev-formno-deger", "masa-etiket",
             "kurulum-kutu-baslik", "kurulum-gelistirici", "kurulum-renk-arti", "kurulum-kanal-deger",
+            "ev-ust-etiket", "ev-madde-no", "ev-ek-baslik", "ev-kapat",
         };
         static readonly string[] EvSinifDaktiloSecim = { "secenek", "kurulum-karo", "ks-damga-baslik" };
         static readonly string[] EvSinifDaktilo =
         {
             "kurulum-hikaye", "kurulum-aciklama", "kurulum-not", "kurulum-oniz-alt", "ks-damga-yuva", "kurulum-yuva-uyari",
-            "ev-dipnot", "kurulum-kanal-ad",
+            "ev-dipnot", "kurulum-kanal-ad", "ev-madde-yazi", "ev-ek-yazi",
         };
-        static readonly string[] EvSinifElKalin = { "kurulum-baslik", "kurulum-oniz-ad", "ks-damga-iz-yazi" };
+        static readonly string[] EvSinifElKalin = { "kurulum-baslik", "kurulum-oniz-ad", "ks-damga-iz-yazi", "ev-el-not" };
 
         static void KsEvrakYaziAra()
         {
@@ -335,10 +481,13 @@ namespace KuryeTycoon
                 var ad = sag.Q<TextField>(className: "kurulum-ad");   // giriş alanının iç yazısı kökünden miras alır
                 if (ad != null) KsEvrakYaziVer(ad, el);
             }
+            var nasil = ksEvrakNasil;
+            if (nasil != null) KsEvrakYaziVer(nasil, el);
             kok.Query<TextElement>().ForEach(t =>
             {
-                bool sagda = sag != null && sag.Contains(t);
-                if (!sagda && !ksToon) return;                        // klasik: sağ sütunun dışına dokunma
+                // evrak kâğıtları: sağ sütun ve "Nasıl oynanır?" yazısı
+                bool sagda = (sag != null && sag.Contains(t)) || (nasil != null && nasil.Contains(t));
+                if (!sagda && !ksToon) return;                        // klasik: evrak kâğıtlarının dışına dokunma
                 Font f = t.style.unityFontDefinition.value.font;
                 Font istenen = null;
                 if (sagda)

@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	A란 · 1/2
 BÖLÜM B · 2/2	B란 · 2/2
 KURUCU İMZASI	창업자 서명
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	서식 KS-1 · 2부 작성하며, 1부는 신청인이 보관합니다.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · 안내문
+SAYFA	쪽
+EK · KISAYOLLAR	별첨 · 단축키
+KAPAT	닫기

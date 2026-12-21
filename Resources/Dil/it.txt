@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	SEZIONE A · 1/2
 BÖLÜM B · 2/2	SEZIONE B · 2/2
 KURUCU İMZASI	FIRMA DEL FONDATORE
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Modulo KS-1 · Redatto in duplice copia; una copia resta al richiedente.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · INFORMATIVA
+SAYFA	PAGINA
+EK · KISAYOLLAR	ALLEGATO · SCORCIATOIE
+KAPAT	CHIUDI

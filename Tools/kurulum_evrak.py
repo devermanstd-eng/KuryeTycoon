@@ -7,7 +7,6 @@
 #   atas           çelik ataş (kâğıdın üst kenarına takılı; üst yarısı kâğıdın dışında)
 #   zimba          zımba teli
 #   delik          dosya deliği (arkadaki koyu masa görünür)
-#   katlanma       yatay kat izi (üstü ışık, altı gölge; enine uzatılır)
 #   amblem         antetteki mühür amblemi (hayali: tekerlek + koli; tek renk mürekkep)
 #   daire          tükenmez kalemle yuvarlak içine alma (9 dilim 30; BEYAZ, mürekkep alfada: USS boyar)
 #   kutu           basılı işaret kutusu ☐ (BEYAZ; USS boyar)
@@ -17,14 +16,25 @@
 #   halka          seçili lekenin çevresindeki kalem halkası (BEYAZ; USS boyar)
 #   muhur_kutu     mühür / damga yerinin köşe işaretleri (9 dilim 28; BEYAZ; USS boyar)
 #   kahve          fincan izi (antetli kâğıdın köşesinde, çok soluk)
-# Kullanım (repo kökünden, Unity'ye gerek yok): python3 Tools/kurulum_evrak.py [çıktı klasörü]
-import os, sys, math, random
+#   kagit_2, kagit_3  öbür yapraklar (A sayfası, onay kuponu; lekeleri başka)             (9 dilim 56 / 56 / 72 / 76)
+#   lif            kâğıt lifi katmanı (döşenir; kâğıdın üstüne çok saydam biner: .ev-lif)
+# u391: KÂĞITLAR VE KIRTASİYE ARTIK 3B (oyuncu: "gerçekçi yap, düz duruyor; önce 3B yap"): kagit, kagit_2, kagit_3, kagit_kivrik,
+# kart, atas, zimba, delik, lif → Tools/Blender/kurulum_evrak_3b.py (Unity: Kurye Tycoon > Blender > "Kurulum evrakını üret (3B
+# kâğıtlar)" ve "… (toon)"; toon set Toon/ alt klasöründe). Aynı adlar, aynı tuval, aynı dilimler. Buradaki 2B çizimleri yalnız
+# Blender çalıştırılana kadarki YER TUTUCU: bu betik o dosyalar VARSA üstlerine yazmaz (3B çizimi ezmesin); zorlamak için --2b
+# (Toon/ klasörüne de aynılarını kopyalar). Kalem / mürekkep işaretleri (amblem, kahve, daire, kutu, tik, halka, muhur_kutu,
+# leke*) hep buradan. Kat izi (katlanma) kaldırıldı (oyuncu: "kat izine gerek yok").
+# Kullanım (repo kökünden, Unity'ye gerek yok): python3 Tools/kurulum_evrak.py [çıktı klasörü] [--2b]
+import os, sys, math, random, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CIKTI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KOK, "Resources", "UI", "KurulumEvrak")
+_ARG = [a for a in sys.argv[1:] if not a.startswith("--")]
+IKI_B = "--2b" in sys.argv[1:]
+CIKTI = _ARG[0] if _ARG else os.path.join(KOK, "Resources", "UI", "KurulumEvrak")
 os.makedirs(CIKTI, exist_ok=True)
+UC_B = ("kagit", "kagit_2", "kagit_3", "kagit_kivrik", "kart", "atas", "zimba", "delik", "lif")   # 3B betiğinin yazdıkları
 RND = random.Random(417)
 NP = np.random.default_rng(417)
 K = 4                                   # üst örnekleme (çizim 4× büyük yapılır, küçültülür)
@@ -55,6 +65,9 @@ def kucult(im, w, h):
 
 def yaz(ad, im):
     yol = os.path.join(CIKTI, ad + ".png")
+    if ad in UC_B and not IKI_B and os.path.exists(yol):
+        print("  %-16s atlandı (3B dosyası; 2B yer tutucuyu yazmak için --2b)" % ad)
+        return
     im.save(yol, optimize=True)
     print("  %-16s %4d × %-4d %6.1f KB" % (ad, im.width, im.height, os.path.getsize(yol) / 1024.0))
 
@@ -218,17 +231,31 @@ def delik(ad="delik", n=30):
     yaz(ad, kucult(im, n, n))
 
 
-def katlanma(ad="katlanma", w=16, h=12):
-    """Yatay kat izi: üstte açık (ışık alan sırt), hemen altında koyu ince çizgi ve soluk gölge. Enine uzatılır."""
-    a = np.zeros((h, w, 4), np.float32)
-    for y in range(h):
-        if y < 4:
-            a[y] = (255, 250, 236, 150 * (y + 1) / 4.0)
-        elif y < 6:
-            a[y] = (150, 122, 84, 150)
-        else:
-            a[y] = (150, 122, 84, 64 * (1 - (y - 6) / (h - 6.0)))
+def lif(ad="lif", n=256):
+    """Kâğıt lifi katmanının 2B yer tutucusu (döşenir): çok saydam koyu / açık benekler. 3B betiği aynı adı gerçek çizimden yazar."""
+    g = gurultu(n, n, 3, 2) - 0.5 + (gurultu(n, n, 1.2, 1) - 0.5) * 0.6
+    kay = np.roll(np.roll(g, n // 2, axis=0), n // 2, axis=1)          # dikişsiz: yarım kaydırılmış kopyayla, kenarda ağırlık 0
+    k = (np.arange(n, dtype=np.float32) + 0.5) / n
+    p = np.clip(np.minimum(k, 1 - k) / 0.25, 0, 1)
+    p = p * p * (3 - 2 * p)
+    w = np.minimum(p[:, None], p[None, :])
+    g = g * w + kay * (1 - w)
+    g = g / (g.std() + 1e-6)
+    a = np.zeros((n, n, 4), np.float32)
+    a[..., :3] = np.where((g < 0)[..., None], (104, 80, 50), (255, 250, 236))
+    a[..., 3] = np.clip(np.abs(g) / 3.0, 0, 1) * 255 * 0.10 * np.where(g < 0, 1.0, 0.6)
     yaz(ad, Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"))
+
+
+def toon_kopya():
+    """Toon seti (Toon/): 3B betiği toon kipinde buraya yazar; o çalışana kadar klasik dosyaların kopyası (yoksa ya da --2b)."""
+    hedef = os.path.join(CIKTI, "Toon")
+    os.makedirs(hedef, exist_ok=True)
+    for ad in UC_B:
+        a, b = os.path.join(CIKTI, ad + ".png"), os.path.join(hedef, ad + ".png")
+        if os.path.exists(a) and (IKI_B or not os.path.exists(b)):
+            shutil.copyfile(a, b)
+            print("  Toon/%-11s kopyalandı" % ad)
 
 
 def amblem(ad="amblem", n=104):
@@ -435,7 +462,6 @@ if __name__ == "__main__":
     atas()
     zimba()
     delik()
-    katlanma()
     amblem()
     kahve()
     daire()
@@ -444,3 +470,8 @@ if __name__ == "__main__":
     halka()
     muhur_kutu()
     lekeler()
+    # u391: sonradan eklenenler EN SONDA (rastgele sayı sırası değişmesin: yukarıdaki resimler bayt bayt aynı kalır)
+    kagit("kagit_2", 256, 256, False, 3)
+    kagit("kagit_3", 256, 256, False, 5)
+    lif()
+    toon_kopya()

@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	SECTION A · 1/2
 BÖLÜM B · 2/2	SECTION B · 2/2
 KURUCU İMZASI	FOUNDER'S SIGNATURE
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Form KS-1 · Issued in duplicate; one copy is retained by the applicant.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · INFORMATION
+SAYFA	PAGE
+EK · KISAYOLLAR	ANNEX · SHORTCUTS
+KAPAT	CLOSE

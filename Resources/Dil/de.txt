@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	ABSCHNITT A · 1/2
 BÖLÜM B · 2/2	ABSCHNITT B · 2/2
 KURUCU İMZASI	UNTERSCHRIFT DES GRÜNDERS
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formular KS-1 · In zweifacher Ausfertigung; ein Exemplar verbleibt beim Antragsteller.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · MERKBLATT
+SAYFA	SEITE
+EK · KISAYOLLAR	ANLAGE · TASTENKÜRZEL
+KAPAT	SCHLIESSEN

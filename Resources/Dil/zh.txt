@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	A 部分 · 1/2
 BÖLÜM B · 2/2	B 部分 · 2/2
 KURUCU İMZASI	创始人签名
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	表格 KS-1 · 一式两份，申请人留存一份。
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · 须知
+SAYFA	页码
+EK · KISAYOLLAR	附件 · 快捷键
+KAPAT	关闭

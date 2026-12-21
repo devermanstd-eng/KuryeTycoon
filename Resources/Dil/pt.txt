@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	SEÇÃO A · 1/2
 BÖLÜM B · 2/2	SEÇÃO B · 2/2
 KURUCU İMZASI	ASSINATURA DO FUNDADOR
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formulário KS-1 · Emitido em duas vias; uma via fica com o requerente.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · INFORMATIVO
+SAYFA	PÁGINA
+EK · KISAYOLLAR	ANEXO · ATALHOS
+KAPAT	FECHAR

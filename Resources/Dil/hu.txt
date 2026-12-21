@@ -6913,3 +6913,7 @@ BÖLÜM A · 1/2	A RÉSZ · 1/2
 BÖLÜM B · 2/2	B RÉSZ · 2/2
 KURUCU İMZASI	AZ ALAPÍTÓ ALÁÍRÁSA
 Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	KS-1 űrlap · Két példányban készül; egy példány a kérelmezőnél marad.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · TÁJÉKOZTATÓ
+SAYFA	OLDAL
+EK · KISAYOLLAR	MELLÉKLET · GYORSBILLENTYŰK
+KAPAT	BEZÁRÁS

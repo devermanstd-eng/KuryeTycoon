@@ -398,6 +398,25 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Kurulum form panolarını üret (toon)")]
         static void KurulumFormPanolari() => Calistir("kurulum_form.py", null);
 
+        /// <summary>u391: Kurulum ekranının evrak görünümünün (UiKurulumEvrak.cs) kâğıtları ve kırtasiyesi GERÇEK 3B modelden:
+        /// Tools/Blender/kurulum_evrak_3b.py → Resources/UI/KurulumEvrak/ (kagit, kagit_2, kagit_3, kagit_kivrik, kart, atas, zimba,
+        /// delik, lif; aynı adlar, aynı tuval ve 9 dilimler: KurulumEvrak.uss değişmez, .meta / GUID değişmez). Hafif kalkmış
+        /// köşeler ve kenarlar, gerçekten kıvrık köşe, lifli kâğıt, tel ataş ve zımba, gerçek delik, yakalanan gerçek gölge;
+        /// kurulum sahnesinin ışığı (sıcak güneş soldan, serin gök), klasik sahne gibi AgX. Yazı yok. Bir iki dakika.
+        /// Kalem / mürekkep işaretleri 2B kalır (python3 Tools/kurulum_evrak.py).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum evrakını üret (3B kâğıtlar)")]
+        static void KurulumEvrak3B() => Calistir("kurulum_evrak_3b.py", null);
+
+        /// <summary>Aynısının toon seti (KURYE_EVRAK_STIL=toon) → Resources/UI/KurulumEvrak/Toon/: toon_gecis.py pass'leri, dört sert
+        /// ışık kademesi (kurulum sahnesinin toon renkleri), koyu kontur, gerçek gölgenin sert eşiklenmişi. Toon kurulum ekranı bu
+        /// klasörü kullanır (KurulumEvrak.uss > ".evrak.toon"). İki dört dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum evrakını üret (3B kâğıtlar, toon)")]
+        static void KurulumEvrak3BToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_EVRAK_STIL", "toon" } };
+            Calistir("kurulum_evrak_3b.py", null);
+        }
+
         /// <summary>u276: toon arayüz eşyaları (rozet panosu ve ödül duvarı): kurulum_form.py, KURYE_FORM_SADECE=esya →
         /// Resources/UI/ArayuzToon/ (not_kagidi, etiket_kraft / _sari / _kirmizi, yildiz_jeton). Bir iki dakika.</summary>
         [MenuItem("Kurye Tycoon/Blender/Arayüz eşyalarını üret (toon: not kâğıdı, etiketler, jeton)")]

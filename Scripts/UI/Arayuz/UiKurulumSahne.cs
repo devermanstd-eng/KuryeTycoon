@@ -808,7 +808,9 @@ namespace KuryeTycoon
             ksToon = false;
             ksEvrak = false;
             ksEvrakImza = ksEvrakDosyaNo = null;
+            ksEvrakNasil = null;
             ksEvrakDaireler.Clear();
+            ksEvrakKarolar.Clear();
             ksFiltreKap = null;
             ksKok = ksTuval = ksTabela = ksTabelaLogo = ksTabelaArma = ksTabelaAdKap = ksSicakKap = null;
             ksHarfler.Clear();
