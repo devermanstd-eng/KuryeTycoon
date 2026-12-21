@@ -95,6 +95,99 @@ namespace KuryeTycoon
             });
         }
 
+        /// <summary>u367: kapağın üstüne konan anahtar etiketinin tasarım boyu (RozetToon.uss > .rp-anahtar-ust ile aynı).</summary>
+        const float RpAnahtarUstG = 300f, RpAnahtarUstY = 89f;
+        /// <summary>u367: anahtar bundan çok küçülecekse (çok basık pencere) kapağın üstüne konmaz, alt şeritteki eski yerinde kalır.</summary>
+        const float RpAnahtarEnAzOlcek = 0.72f;
+
+        /// <summary>
+        /// u367 (Erman: "Puanları geri al" anahtarı ve ipli etiketi kahve kupasının üstüne binmiş): toon sahnede anahtar alt şeritten
+        /// çıkar, kutunun KAPAĞININ ÜSTÜNDEKİ boş masaya (yeşil keçe altlığın üst kenarı; render'da orada eşya yok) konur: yatayda
+        /// kutunun ortasında, dikeyde kapağın ucunun hemen üstünde. Yer sahneyle birlikte (RkSahneOlcekle'nin kutuya yazdığı yer ve
+        /// ölçekten) her boyut değişiminde yeniden hesaplanır: pencere oranı ne olursa olsun kutuya, Geri'ye, başlığa ve puan
+        /// tabağına binmez (çakışırsa yana kayar), ekrandan taşmaz; bant dar kalırsa biraz küçülür, çok darsa (RpAnahtarEnAzOlcek)
+        /// alt şeritteki eski yerine döner. Onay akışı ("Emin misin?") ve tıklama aynı düğmede, değişmez.
+        /// </summary>
+        void RpAnahtarKapagaKoy(Button b, VisualElement kutu, VisualElement sahne, VisualElement ust, VisualElement[] solEngeller,
+                                VisualElement sagEngel, VisualElement alt, float kg, float ky2, float kapakUcu)
+        {
+            if (b == null || kutu == null || sahne == null || alt == null || panoPerde == null) return;
+            var perde = panoPerde;
+            bool yukarida = false;
+
+            void UsteAl()
+            {
+                if (yukarida) return;
+                yukarida = true;
+                b.AddToClassList("rp-anahtar-ust");
+                // bilgi kutusu ve odak katmanı (sonradan eklenir) anahtarın üstünde kalsın
+                int sira = panoIpucu != null && panoIpucu.parent == perde ? perde.IndexOf(panoIpucu) : -1;
+                if (sira >= 0) perde.Insert(sira, b); else perde.Add(b);
+            }
+            void AltaDon()
+            {
+                if (!yukarida) return;
+                yukarida = false;
+                b.RemoveFromClassList("rp-anahtar-ust");
+                b.style.left = StyleKeyword.Null;
+                b.style.top = StyleKeyword.Null;
+                b.style.scale = StyleKeyword.Null;
+                alt.Insert(0, b);
+                b.style.visibility = StyleKeyword.Null;
+            }
+            Rect? Engel(VisualElement e)
+            {
+                if (e == null || e.panel == null || e.resolvedStyle.display == DisplayStyle.None) return null;
+                var wb = e.worldBound;
+                if (float.IsNaN(wb.width) || float.IsNaN(wb.height) || wb.width < 1f || wb.height < 1f) return null;
+                return perde.WorldToLocal(wb);
+            }
+            void Yerles()
+            {
+                if (b.panel == null || perde.panel == null) return;
+                float W = perde.layout.width, H = perde.layout.height;
+                if (float.IsNaN(W) || float.IsNaN(H) || W < 1f || H < 1f) return;
+                if (kutu.style.visibility.value != Visibility.Visible) return;   // sahne henüz ölçeklenmedi
+                float k = kutu.style.scale.value.value.x;
+                if (float.IsNaN(k) || k <= 0f) return;
+                float kx = kutu.style.left.value.value, ky = kutu.style.top.value.value;
+                float kw = kg * k, kh = ky2 * k;
+                // kapağın ucu (ekranda): üstündeki bant boş masa
+                float bant = ky + Mathf.Max(0f, kapakUcu) * kh;
+                float sc = Mathf.Min(1f, (bant - 8f) / (RpAnahtarUstY + 4f));
+                if (sc < RpAnahtarEnAzOlcek) { AltaDon(); return; }
+                float w = RpAnahtarUstG * sc, h = RpAnahtarUstY * sc;
+                // kapağa yakın dursun: bant genişse kapağın ucunun 14 px üstünde, darsa bandın ortasında
+                float bosluk = bant - h;
+                float ustY = Mathf.Max(4f, bant - h - Mathf.Min(14f, bosluk * 0.5f));
+                float x = kx + kw * 0.5f - w * 0.5f;
+                // soldaki (Geri, başlık) ve sağdaki (puan tabağı) eşyalara binmesin
+                float solSinir = 12f, sagSinir = W - 12f;
+                foreach (var e in solEngeller)
+                {
+                    var r = Engel(e);
+                    if (r.HasValue && r.Value.yMax > ustY && r.Value.yMin < ustY + h) solSinir = Mathf.Max(solSinir, r.Value.xMax + 14f);
+                }
+                var rs = Engel(sagEngel);
+                if (rs.HasValue && rs.Value.yMax > ustY && rs.Value.yMin < ustY + h) sagSinir = Mathf.Min(sagSinir, rs.Value.xMin - 14f);
+                if (sagSinir - solSinir < w) { AltaDon(); return; }
+                x = Mathf.Clamp(x, solSinir, sagSinir - w);
+                UsteAl();
+                // ölçek elemanın ortasından (USS'te transform-origin varsayılan): görünen kutu (x, ustY, w, h) olsun
+                b.style.left = x - (RpAnahtarUstG - w) * 0.5f;
+                b.style.top = ustY - (RpAnahtarUstY - h) * 0.5f;
+                b.style.scale = new Scale(new Vector3(sc, sc, 1f));
+                b.style.visibility = Visibility.Visible;
+            }
+
+            UsteAl();
+            b.style.visibility = Visibility.Hidden;   // ilk yerleşimden önce sol üstte görünmesin
+            // sahnenin ölçeklenmesinden (RkSahneOlcekle, aynı olaya daha önce kaydedildi) SONRA; başlık / puan satırı değişince de
+            sahne.RegisterCallback<GeometryChangedEvent>(_ => Yerles());
+            ust?.RegisterCallback<GeometryChangedEvent>(_ => Yerles());
+            perde.schedule.Execute(Yerles);   // ilk karede olaylar gelmeden kurulduysa
+        }
+
         /// <summary>
         /// u323: "Şirketi kurmaya geç" düğmesini Kurulum ekranındaki 3B lastik damga ve ıstampaya çevirir (form_damga.png,
         /// form_istampa.png; aynı render). Solda küçük kuruluş formu (not kâğıdı; düğmenin yazıları bunun üstünde), sağda ıstampanın

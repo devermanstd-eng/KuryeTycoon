@@ -45,6 +45,20 @@ namespace KuryeTycoon
             }
         }
 
+        static readonly string[] esyaAdlari = { "odul_tabela", "odul_sergi", "odul_panel", "odul_anahtarlik", "pirinc_plaka" };
+
+        /// <summary>u366: toon arayüzün ödül duvarı eşyaları üretilmiş mi (Resources/UI/ArayuzToon/; hepsi gerekli). Perde her
+        /// kurulduğunda bakılır (az: perde yalnız açılışta, dil ya da stil değişince kurulur).</summary>
+        public static bool EsyalarVar
+        {
+            get
+            {
+                foreach (var ad in esyaAdlari)
+                    if (Resources.Load<Texture2D>("UI/ArayuzToon/" + ad) == null) return false;
+                return true;
+            }
+        }
+
         // Python'daki (odul_duvari.py > AYAR_TOON > toon_kademe) alttaki dört kademe: koyudan açığa, gölgeler lacivert-mor
         static readonly Color[] Kademe =
         {
@@ -178,6 +192,9 @@ namespace KuryeTycoon
             if (odToonStil != null) odPerde.styleSheets.Add(odToonStil);
             else Debug.LogWarning("Ödül duvarı toon stili bulunamadı: Resources/UI/Arayuz/OdulDuvariToon.uss");
             odPerde.AddToClassList("od-toon");
+            // u366: Geri, başlık, açıklama, bilgi kutusu ve yakın kartın plakası sahnenin eşyaları (kurulum_form.py > esya_odul_*:
+            // Resources/UI/ArayuzToon/odul_*.png). Biri bile yoksa sınıf eklenmez: görünüm USS'ten çizilen pirinç / ceviz (klasikle aynı)
+            odPerde.EnableInClassList("od-esyali", OdToon.EsyalarVar);
             odSonYenileme = -10f;   // stil değişince yeniden kurulduysa duvar hemen dolsun
             var perde = odPerde;
             AmToonYaziUygula(perde);

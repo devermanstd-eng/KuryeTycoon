@@ -204,7 +204,7 @@ namespace KuryeTycoon
     /// Faturalar → çerçeveli belge, Operasyon → ahşap zeminde pirinç plaket, Cesaret → çivide asılı kurdeleli madalya
     /// (Blender: Tools/Blender/odul_duvari.py → Resources/UI/OdulDuvari/*.png; yerleşim yerlesim.txt).
     /// Kazanılmamış ödül: boş çivi ve duvarda soluk izi; altında adı ve bu döngüdeki ilerlemesi (UstalikAlbumu.Kart.ilerlemeYazi).
-    /// Üstüne gelince koyu, ince çerçeveli bilgi kutusu (ad, koşul, ilerleme, kalıcı bonus). Sayfa tamamlanınca pirinç levha sayfa
+    /// Üstüne gelince bilgi kutusu (ad, koşul, ilerleme, kalıcı bonus; u366: pirinç çerçeveli fildişi sergi etiketi). Sayfa tamamlanınca pirinç levha sayfa
     /// bonusunu gösterir (tamamlanmamışken soluk izi). Yeni kazanılmış (henüz görülmemiş) ödülün çivisi duvar açılınca boş durur;
     /// sayfasının lambası yanınca ödül yukarıdan çiviye iner, biraz sallanır, üstünden bir kez ışık süzülür (OdAsil; bir kez:
     /// TecrubeVeri.albumGorulen). PNG'ler yoksa yedek çizim. Duvardaki yazılar duvarla birlikte ölçeklenir.
@@ -404,13 +404,24 @@ namespace KuryeTycoon
             odSahne = U.Gecirgen(odPerde, "od-sahne");   // u192: en altta; başlık ve duvar üstünde
             U.Goster(odSahne, false);
 
+            // u366: üst kısım sahnenin pirinç / ceviz diliyle (OdulDuvari.uss; toon'da resimli: OdulDuvariToon.uss > .od-esyali).
+            // Geri: duvardaki çivide halkasıyla asılı pirinç anahtar etiketi (üstüne gelince halkasından sallanır). Başlık: duvara
+            // vidalı ceviz levhada pirinç tabela (ad ve özet kazınmış). Açıklama: tabelanın altında pirinç çerçeveli ince sergi
+            // kartı (müzedeki duvar künyesi gibi; mutlak konumda: akışta yer kaplamaz, duvarın alanı daralmaz, panoların üstünde
+            // kalır). Halka, delik, çivi ve vidalar klasik çizimde USS'ten; toon'da resimdedir (gizli).
             var ust = U.Gecirgen(odPerde, "od-ust");
             var geri = U.Dugme(ust, Dil.L("← Geri"), OdulDuvariKapat, "pano-geri", "od-geri");
             geri.tooltip = Dil.L("Geri dön (Esc)");
+            U.Gecirgen(geri, "od-geri-halka");
+            U.Gecirgen(geri, "od-geri-delik");
+            U.Gecirgen(geri, "od-geri-civi");
             var yazilar = U.Gecirgen(ust, "od-ust-yazilar");
-            odBaslik = U.Kalin(yazilar, "", "od-baslik");
-            odOzet = U.Yazi(yazilar, "", "od-ozet");
-            odYardim = U.Yazi(odPerde, "", "od-yardim");
+            var tabela = U.Gecirgen(yazilar, "od-tabela");
+            var tabelaIc = U.Gecirgen(tabela, "od-tabela-ic");
+            OdVidalar(tabelaIc);   // oyma çizginin içinde, köşelerde (plaketlerdeki gibi)
+            odBaslik = U.Kalin(tabelaIc, "", "od-baslik");
+            odOzet = U.Yazi(tabelaIc, "", "od-ozet");
+            odYardim = U.Yazi(ust, "", "od-yardim");
 
             // Alan yalnız yer tutar (başlığın altında kalan boşluk); duvar perdede mutlak konumlu, OdOlcekle yerleştirir
             odAlan = U.Gecirgen(odPerde, "od-alan");
@@ -420,6 +431,20 @@ namespace KuryeTycoon
             odDuvar.style.visibility = Visibility.Hidden;   // ilk ölçekten önce yanlış yerde görünmesin
             odDuvar.RegisterCallback<PointerLeaveEvent>(_ => OdBilgiGizle());
             OdOdakKur();   // en üstte (perdenin son çocuğu): başlığı ve duvarı örter
+        }
+
+        static readonly string[] odVidaKoseleri = { "sol-ust", "sag-ust", "sol-alt", "sag-alt" };
+
+        /// <summary>u366: dört köşeye yarıklı pirinç vida (klasik çizim; yeri ve boyu USS'te: .od-vida.sol-ust …). Yarıkların açısı
+        /// her köşede başka (elle vidalanmış gibi). Toon'da resimlerde vida var: gizlenir.</summary>
+        static void OdVidalar(VisualElement ust)
+        {
+            for (int i = 0; i < odVidaKoseleri.Length; i++)
+            {
+                var v = U.Gecirgen(ust, "od-vida", odVidaKoseleri[i]);
+                var y = U.Gecirgen(v, "od-vida-yiv");
+                y.style.rotate = new Rotate(new Angle(i == 0 ? 25f : i == 1 ? -35f : i == 2 ? -60f : 15f, AngleUnit.Degree));
+            }
         }
 
         void OdYenile()
@@ -657,10 +682,12 @@ namespace KuryeTycoon
                 }
             foreach (var e in yaziKatmani) e.BringToFront();
 
-            // Bilgi kutusu en üstte (son çocuk); yazıları sabit boyda (okunur kalsın)
+            // Bilgi kutusu en üstte (son çocuk); yazıları sabit boyda (okunur kalsın). u366: pirinç çerçeveli küçük sergi etiketi
+            // (fildişi kart, koyu mürekkep): ad, durum (italik), ince pirinç çizgi, koşul, ilerleme, bonus, ipucu
             odBilgi = U.Gecirgen(odDuvar, "od-bilgi");
             odBilgiAd = U.Kalin(odBilgi, "", "od-bilgi-ad");
             odBilgiDurum = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-durum");
+            U.Gecirgen(odBilgi, "od-bilgi-cizgi");
             odBilgiKosul = U.Yazi(odBilgi, "", "od-bilgi-yazi");
             odBilgiIlerleme = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-ilerleme");
             odBilgiBonus = U.Yazi(odBilgi, "", "od-bilgi-yazi", "od-bilgi-bonus");
@@ -963,11 +990,11 @@ namespace KuryeTycoon
             float dw = odDuvar.layout.width, dh = odDuvar.layout.height;
             if (float.IsNaN(dw) || dw < 2f) return;
             float olc = dw / OdulDuvariYerlesim.W;
-            const float Gen = 280f;
+            const float Gen = 300f;   // OdulDuvari.uss > .od-bilgi width
             float bx = (o.yuva.x + o.yuva.g + 6f) * olc;
             if (bx + Gen > dw) bx = Mathf.Max(0f, o.yuva.x * olc - Gen - 6f);
             float by = (o.yuva.y + 24f) * olc;
-            by = Mathf.Max(0f, Mathf.Min(by, dh - 200f));
+            by = Mathf.Max(0f, Mathf.Min(by, dh - 230f));
             odBilgi.style.left = bx;
             odBilgi.style.top = by;
             U.Goster(odBilgi, true);
@@ -1311,24 +1338,34 @@ namespace KuryeTycoon
                 odOdakParlamalar.Add(p);
             }
 
-            // Ayrıntı paneli (yazıları OdOdakDoldur yazar: dil değişince de doğru kalsın)
+            // Ayrıntı paneli (yazıları OdOdakDoldur yazar: dil değişince de doğru kalsın). u366: ödülün yanında duran sergi
+            // plakası: ceviz kaide, dört köşede pirinç vida, pirinç pervazlı fildişi kart (klasikte USS'ten, toon'da
+            // odul_panel.png). Kartta: üstte durum künyesi ve Kapat (pirinç plaka), ad, süs çizgisi (pirinç çizgi ve ortasında
+            // elmas: plaketlerin altındaki gibi), "Nasıl kazanıldı" ve koşul, ilerleme, kalıcı bonus (pirinç kenarlı şerit),
+            // ince çizgi, sayfa durumu ve sayfa bonusu, en altta ipucu.
             odOdakPanel = U.El(odOdakKok, "od-odak-panel");
-            var ust = U.Gecirgen(odOdakPanel, "od-odak-panel-ust");
+            OdVidalar(odOdakPanel);
+            var kart = U.Gecirgen(odOdakPanel, "od-odak-kart");
+            var ust = U.Gecirgen(kart, "od-odak-panel-ust");
             odOdakDurum = U.Kalin(ust, "", "od-odak-durum");
             odOdakKapatDugme = U.Dugme(ust, "", OdOdakKapat, "od-odak-kapat");
-            odOdakAd = U.Kalin(odOdakPanel, "", "od-odak-ad");
-            odOdakKosulBaslik = U.Kalin(odOdakPanel, "", "od-odak-baslik");
-            odOdakKosul = U.Yazi(odOdakPanel, "", "od-odak-yazi");
-            odOdakIlerlemeKutu = U.Gecirgen(odOdakPanel, "od-odak-ilerleme");
+            odOdakAd = U.Kalin(kart, "", "od-odak-ad");
+            var sus = U.Gecirgen(kart, "od-odak-sus");
+            U.Gecirgen(sus, "od-odak-sus-cizgi");
+            U.Gecirgen(sus, "od-odak-sus-elmas");
+            U.Gecirgen(sus, "od-odak-sus-cizgi");
+            odOdakKosulBaslik = U.Kalin(kart, "", "od-odak-baslik");
+            odOdakKosul = U.Yazi(kart, "", "od-odak-yazi");
+            odOdakIlerlemeKutu = U.Gecirgen(kart, "od-odak-ilerleme");
             odOdakIlerlemeBaslik = U.Kalin(odOdakIlerlemeKutu, "", "od-odak-baslik");
             odOdakCubuk = U.Gecirgen(odOdakIlerlemeKutu, "od-odak-cubuk");
             odOdakCubukDolu = U.Gecirgen(odOdakCubuk, "od-odak-cubuk-dolu");
             odOdakIlerlemeYazi = U.Yazi(odOdakIlerlemeKutu, "", "od-odak-yazi", "od-odak-ilerleme-yazi");
-            odOdakBonus = U.Kalin(odOdakPanel, "", "od-odak-bonus");
-            U.Gecirgen(odOdakPanel, "od-odak-cizgi");
-            odOdakSayfa = U.Kalin(odOdakPanel, "", "od-odak-sayfa");
-            odOdakSayfaBonus = U.Yazi(odOdakPanel, "", "od-odak-yazi", "od-odak-sayfa-bonus");
-            odOdakIpucu = U.Yazi(odOdakPanel, "", "od-odak-ipucu");
+            odOdakBonus = U.Kalin(kart, "", "od-odak-bonus");
+            U.Gecirgen(kart, "od-odak-cizgi");
+            odOdakSayfa = U.Kalin(kart, "", "od-odak-sayfa");
+            odOdakSayfaBonus = U.Yazi(kart, "", "od-odak-yazi", "od-odak-sayfa-bonus");
+            odOdakIpucu = U.Yazi(kart, "", "od-odak-ipucu");
         }
 
         /// <summary>Ödüle tıklandı: odak görünümünü açar (ödül duvardan ortaya uçar). Başka bir odak açık ya da kapanıyorken bir şey yapmaz.</summary>
@@ -1433,7 +1470,7 @@ namespace KuryeTycoon
             var yv = o.yuva;
             float olc = dl.width / OdulDuvariYerlesim.W;
             odOdakBaslangic = new Rect(dl.x + yv.x * olc, dl.y + yv.y * olc, yv.g * olc, yv.h * olc);
-            float panelG = Mathf.Clamp(pw * 0.28f, 300f, 420f);
+            float panelG = Mathf.Clamp(pw * 0.28f, 320f, 430f);   // u366: ceviz kaidenin payı (eskiden 300–420)
             const float Bosluk = 44f, Kenar = 40f;
             float oran = yv.g / Mathf.Max(1f, yv.h);
             float hh = Mathf.Max(120f, Mathf.Min(ph * 0.80f, (pw - panelG - Bosluk - 2f * Kenar) / Mathf.Max(0.05f, oran)));

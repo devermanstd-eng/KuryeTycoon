@@ -634,6 +634,10 @@ namespace KuryeTycoon
             }
 
             if (toon && toonStil != null) RkToonArayuz(hap, alt);   // u276: jeton, sarı etiket (UiRozetToonArayuz.cs)
+            // u367: toon'da "Puanları geri al" anahtarı alt şeritte kahve fincanının üstüne biniyordu: kutunun kapağının üstündeki
+            // boş masaya (sahneyle birlikte konumlanır; sığmazsa eski yerine döner). UiRozetToonArayuz.cs > RpAnahtarKapagaKoy
+            if (toon && toonStil != null && sahneli && sifirla.ClassListContains("rp-anahtar-kutu"))
+                RpAnahtarKapagaKoy(sifirla, kutuEl, sahneEl, ust, new[] { geri, basliklar }, hap, alt, kg, ky2, yer.kapakUcu);
 
             // Bilgi kutusu (üstüne gelince; BMBP tarzı koyu, ince çerçeveli)
             panoIpucu = U.Gecirgen(panoPerde, "rk-ipucu");

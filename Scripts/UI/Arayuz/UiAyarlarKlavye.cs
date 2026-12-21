@@ -15,7 +15,9 @@ namespace KuryeTycoon
     ///  • "Varsayılan tuşlara dön" düğmesi; altta değiştirilemeyen tuşlar ve fare.
     /// Liste Yazici.Ozel ile bir kez kurulur (satırlar öğenin userData'sında), her karede yalnız yazılar güncellenir. Çipler var
     /// olan ".yz-cipler > .yz-cip" stilini kullanır (düz görünüm, cam panel ve defter kâğıdı: üçünde de hazır); sütun düzeni
-    /// satır içi (hangi stil dosyası yüklü olursa olsun aynı).
+    /// satır içi (hangi stil dosyası yüklü olursa olsun aynı). Atölye sahnesinde çip ayrıca "ays-tus" sınıfını alır: defter
+    /// sayfasında gerçek klavye tuşu (keycap) görünümü (AyarlarSahne.uss / AyarlarToon.uss; görsel AyarlarKontrol/tus); başka
+    /// yerde bu sınıfın kuralı yok.
     /// </summary>
     public partial class GameUI
     {
@@ -147,10 +149,10 @@ namespace KuryeTycoon
                     k.yedek.style.flexShrink = 0;
                     k.yedek.style.marginLeft = 6;
                     k.yedek.style.marginRight = 8;
-                    var cipKap = U.Gecirgen(satir, "yz-cipler");
+                    var cipKap = U.Gecirgen(satir, "yz-cipler", "ays-tus-kap");
                     cipKap.style.flexShrink = 0;
                     cipKap.style.flexWrap = Wrap.NoWrap;
-                    k.tus = U.Kalin(cipKap, "", "yz-cip");
+                    k.tus = U.Kalin(cipKap, "", "yz-cip", "ays-tus");   // ays-tus: atölye defterinde gerçek klavye tuşu (AyarlarSahne.uss)
                     k.tus.style.marginTop = k.tus.style.marginBottom = k.tus.style.marginLeft = k.tus.style.marginRight = 0;
                     k.tus.style.minWidth = 64;
                     k.tus.style.unityTextAlign = TextAnchor.MiddleCenter;

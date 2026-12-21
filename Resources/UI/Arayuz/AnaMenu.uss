@@ -1026,43 +1026,45 @@
 .anamenu-zemin.am-garaj .am-ipucu.ag-not:hover { background-color: rgba(0, 0, 0, 0); rotate: 0deg; scale: 1.03 1.03; }
 /* dar ekranda (sütunla çakışacaksa) sütunun altında, düz */
 .anamenu-zemin.am-garaj .am-ipucu.ag-not.ag-not-dar { position: relative; left: 0; bottom: 0; margin-top: 18px; rotate: -1deg; }
-.anamenu-zemin.am-garaj .ag-not-golge {
-    position: absolute;
-    left: 5px;
-    top: 8px;
-    right: -6px;
-    bottom: -7px;
-    border-radius: 3px;
-    background-color: rgba(0, 0, 0, 0.34);
-}
+/* 21.12 (Erman: "ana sahnenin çizim ve tonlarına uygun"): kâğıt ve bant sahnedeki kâğıtlarla aynı dokuda (Tools/ipucu_notu.py;
+   renkler garaj.png'deki mantar pano notundan ve koli bandından). Gölge, kırışık, kıvrık alt kenar ve düzensiz kenar dokuda;
+   gölge tavandaki ışığa göre sol alta düşer, dokunun payları için kâğıt elemanı notun dışına taşar (sol 12, üst 6, sağ 7, alt
+   17 px). Akşam / gece boya ve yazı renkleri koddan sahnenin tonuyla iner (UiAnaMenuIpucuNot.cs): buradaki renkler gündüz hâli. */
+.anamenu-zemin.am-garaj .ag-not-golge { display: none; }
 .anamenu-zemin.am-garaj .ag-not-kagit {
     position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 2px;
-    border-bottom-width: 2px;
-    border-color: rgba(196, 152, 64, 0.60);
-    background-color: rgb(250, 234, 170);
+    left: -12px;
+    top: -6px;
+    right: -7px;
+    bottom: -17px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AnaMenu/ipucu_not");
+    -unity-background-scale-mode: stretch-to-fill;
 }
+/* bant: kolilerdeki kâğıt bant (yarı saydam, tırtıklı uçlar) */
 .anamenu-zemin.am-garaj .ag-not-bant {
     position: absolute;
-    top: -10px;
+    top: -11px;
     left: 50%;
-    width: 80px;
-    height: 20px;
-    margin-left: -40px;
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.35);
-    background-color: rgba(255, 251, 238, 0.55);
+    width: 92px;
+    height: 23px;
+    margin-left: -46px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AnaMenu/ipucu_bant");
+    -unity-background-scale-mode: stretch-to-fill;
     rotate: 3deg;
 }
-.anamenu-zemin.am-garaj .ag-not .am-ipucu-nokta { background-color: rgb(204, 112, 30); }
-.anamenu-zemin.am-garaj .ag-not .am-ipucu-etiket { font-size: 11px; letter-spacing: 2px; color: rgb(150, 88, 20); }
-.anamenu-zemin.am-garaj .ag-not .am-ipucu-no { color: rgba(80, 56, 30, 0.60); }
-.anamenu-zemin.am-garaj .ag-not .am-ipucu-yazi { font-size: 13.5px; color: rgb(52, 38, 26); }
-.anamenu-zemin.am-garaj .ag-not .am-ipucu-sure { left: 0; bottom: 0; height: 2px; background-color: rgba(176, 104, 24, 0.65); }
+/* yazı: el yazısı (koddan Comic Relief), başlık kırmızı keçeli kalem (tahtadaki kırmızı), metin koyu tükenmez, sayaç kurşun kalem */
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-nokta { display: none; }
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-bas { margin-bottom: 5px; }
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-etiket { font-size: 12px; letter-spacing: 2px; color: rgb(156, 44, 32); }
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-no { font-size: 11.5px; color: rgb(92, 80, 64); }
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-yazi { font-size: 14.5px; color: rgb(30, 32, 48); }
+/* süre çizgisi: metnin altında kurşun kalem çizgisi (sağ kenara taşmasın) */
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-sure { left: 18px; bottom: 9px; height: 2px; max-width: 250px; border-radius: 1px; background-color: rgba(30, 32, 48, 0.35); }
 
 /* ---- son oyun: sağ altta cam kart; üstte şirket renginde şerit (renk koddan), ad, gün ve tarih, kasa */
 .anamenu-zemin.am-garaj .am-son.ag-son {

@@ -632,7 +632,7 @@ namespace KuryeTycoon
                     U.Yazi(alt, tv != null && (tv.puan > 0 || tv.toplamPuan > 0)
                         ? Dil.F("Kayıt ve bu yuvanın tecrübesi ({0} puan, rozetler) silinsin mi?", tv.puan) : Dil.L("Bu kayıt silinsin mi?"), "kys-soru");
                     var onay = U.Gecirgen(alt, "kys-onay");
-                    KysDugme(onay, Dil.L("Evet, sil"), () =>
+                    KysSilDugme(onay, Dil.L("Evet, sil"), () =>   // u367: dolu kırmızı damga (UiKayitlarDugme.cs)
                     {
                         if (!MasaTikSerbest()) return;   // "Sil"in çift tıkı onayı da geçmesin
                         deferred = () =>
@@ -644,13 +644,14 @@ namespace KuryeTycoon
                             newGameSlot = -1;
                             setupSaveChecked = false;
                         };
-                    }, "kys-kucuk", "kys-tehlike", "dolu");
-                    KysDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "kys-kucuk");
+                    }, true);
+                    KysVazgecDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                 }
                 else
                 {
                     bool sor = eski && confirmOldSlot != slot;
-                    KysDugme(alt, sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç"), () =>
+                    // u367: kâğıdın altına basılı, yuvanın şirket renginde lastik damga (UiKayitlarDugme.cs)
+                    KysYukleDugme(alt, sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç"), () =>
                     {
                         if (!MasaTikSerbest()) return;   // eski kayıtta "Yükle"nin çift tıkı "Yine de aç" sayılmasın
                         if (sor) { confirmOldSlot = slot; return; }
@@ -660,8 +661,8 @@ namespace KuryeTycoon
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
                         }, PerdeSirketi(slotSaves[slot]));   // yükleme ekranındaki garaj bu kaydın şirket renginde
-                    }, "kys-yukle");
-                    KysDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
+                    }, arma.ana);
+                    KysSilDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, false);   // u367: küçük kırmızı damga
                 }
             }
             if (kysToon) AmToonYaziUygula(kurKayitKap);   // yeni kurulan kartların yazıları da el yazısı
@@ -681,30 +682,32 @@ namespace KuryeTycoon
             var bilgiler = U.Gecirgen(govde, "kys-bilgiler");
             bool tecrubeVar = KysTecrube(bilgiler, slot);   // u98: kaydı gitse de yuvanın tecrübesi kalır; istenirse sıfırlanır
             if (!tecrubeVar) U.Goster(bilgiler, false);
-            U.Gecirgen(govde, "kys-esnek");
+            var esnek = U.Gecirgen(govde, "kys-esnek");
             var alt = U.Gecirgen(govde, "kys-alt");
             if (confirmDeleteSlot == slot)
             {
                 // u98: kaydı olmayan ama tecrübesi kalan yuva: tecrübeyi de sil
                 U.Yazi(alt, Dil.L("Bu yuvanın tecrübesi ve rozetleri silinsin mi?"), "kys-soru");
                 var onay = U.Gecirgen(alt, "kys-onay");
-                KysDugme(onay, Dil.L("Evet, sıfırla"), () =>
+                KysSilDugme(onay, Dil.L("Evet, sıfırla"), () =>
                 {
                     if (!MasaTikSerbest()) return;
                     deferred = () => { Tecrube.YuvayiSifirla(slot); confirmDeleteSlot = -1; kurKayitImza = null; };
-                }, "kys-kucuk", "kys-tehlike", "dolu");
-                KysDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "kys-kucuk");
+                }, true);
+                KysVazgecDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                 return;
             }
-            // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
-            KysDugme(alt, Dil.L("+ Yeni şirket kur"), () =>
+            // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir). u367: boş kâğıdın ortasında kalemle çizilmiş
+            // kutu ve "+" (UiKayitlarDugme.cs); kutu kâğıdın boş ortasını doldurur
+            KysBosAltYay(esnek, alt);
+            KysYeniDugme(alt, Dil.L("+ Yeni şirket kur"), () =>
             {
                 if (!MasaTikSerbest()) return;
                 newGameSlot = slot;
                 if (KytUcur(slot)) return;   // toz kalkar; animasyon bitince kurulum ekranına KytCanlandir geçer
                 AnaEkranaGec(AnaEkran.Kurulum);
-            }, "kys-yeni");
-            if (tecrubeVar) KysDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
+            });
+            if (tecrubeVar) KysSilDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, false);
         }
 
         /// <summary>AnaMenuKaldir'dan: sahne elemanları ekranla birlikte yok edildi.</summary>

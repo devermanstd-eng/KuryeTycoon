@@ -116,12 +116,14 @@ namespace KuryeTycoon
             // u146: ilk açılışta (önbellek boş) bina modelleri hazırlanırken ilerleme sütunun altında
             var isitYazi = U.Yazi(agOrta, "", "anamenu-isitma");
 
-            // İpucu: sol altta yapışkan not (gölge, kâğıt, bant; sonra eski ipucu kartının içeriği)
+            // İpucu: sol altta yapışkan not (gölge, kâğıt, bant; sonra eski ipucu kartının içeriği). 21.12: kâğıt ve bant sahnenin
+            // kâğıtlarıyla aynı dokuda, yazı el yazısı, akşam / gece sahneyle kararır (UiAnaMenuIpucuNot.cs)
             amIpucu = U.El(amMenu, "am-ipucu", "ag-not", "ag-gir");
             U.Gecirgen(amIpucu, "ag-not-golge");
-            U.Gecirgen(amIpucu, "ag-not-kagit");
-            U.Gecirgen(amIpucu, "ag-not-bant");
+            var notKagit = U.Gecirgen(amIpucu, "ag-not-kagit");
+            var notBant = U.Gecirgen(amIpucu, "ag-not-bant");
             AmIpucuIcerikKur();
+            AgNotKur(notKagit, notBant);
             agGirisler.Add(amIpucu);
 
             // Sol altta kısa sürüm, sağ altta son oyun
