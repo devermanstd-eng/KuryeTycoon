@@ -20,7 +20,7 @@ resim duzlemine paralel: defter sayfasi ve etiketler resimde duz dikdortgendir, 
     kulaklik (orgu file kanopi, celik teleskopik kollar, anodize aluminyum kaplar, orgu kumas yastiklar), ekran = BUYUK, ince cerceveli monitor (ayakli; 16:9, ekrani ~47 cm: tezgahla raf arasina
     sigan en buyuk boy, defterin kagidini ortmez), grafik = mini tripodda aynasiz fotograf makinesi (buyuk objektif, renkli
     mercek yansimasi), klavye = standinda egik duran retro gri-beyaz %60 mekanik klavye (acik gri aluminyum kasa, kirik beyaz
-    alfa ve koyu gri modifier PBT tuslar, gercek tus yazilari; arka isik yok) ve yaninda altliginda fare. Ses ve klavye nesneleri
+    alfa ve koyu gri modifier PBT tuslar, gercek tus yazilari; arka isik yok) ve sag yaninda altliginda fare. Ses ve klavye nesneleri
     referans fotograflara gore gercek olculerde (AYS_HP, AYS_KULAKLIK, AYS_KLAVYE). Her nesnenin altindaki cekmecenin onunde pirinc
     cerceveli koyu bir ETIKET LEVHASI var: arayuz sekme dugmesini tam ustune koyar (yerlesim.json > sekmeler[].etiket).
   - secili sekmenin nesnesine isik duser: her nesne icin ayri bir spot; sahne.png'de hepsi SONUK. Her spot icin yalniz o
@@ -57,6 +57,10 @@ Ciktilar (Resources/UI/Ayarlar/; PNG .meta'larini Unity uretir, ice aktarma ayar
                      CANLI ALETLER (UiAyarlarAletler.cs): delikli panoda tiklayinca kancasinda sallanan aletlerin saydam
                      katmanlari (alet + golgesi) ve aletsiz pano yamalari; kirmizi alet cantasinin kapak kareleri (kare 0
                      kapali). Ayrinti: asagida "asili aletler ve alet kutusu". aletler.json ayri dosya (yerlesim.json degismez).
+  kure_yanik.png, kure_sonuk.png, kure.json
+                     DONEN KURE (UiAyarlarKure.cs): masa kuresinin (gercek Dunya: NASA Blue Marble, Tools/Blender/dokular/
+                     dunya_2048.jpg; yoksa indirilir) 72 karelik atlaslari (5 derece adim; Dil spotu yanik / sonuk) ve yerleri.
+                     Dil secilince kure o dilin ulkesine doner. Ayrinti: asagida "donen kure" (+ ~3-5 dk; toon ~4-7 dk).
 Ayar: ~/FoxCourier/hud_icons_final/ayarlar_sahne/cfg.json (AYAR anahtarlari; ornek: {"pozlama": 0.5, "vurgu": 18, "ornek": 128}).
 Sure: varsayilan ayarla (GPU) ~15-25 dk hedef; uzarsa cfg.json'da "ornek" dusur (96) ya da "genislik" 1920 yap.
 Hizli deneme: KURYE_HUD_SADECE=hizli (yari boy, az ornek; ayni dosyalara yazar).
@@ -91,6 +95,10 @@ AYS_TOON = os.environ.get("KURYE_AYARLAR_STIL", "").strip().lower() == "toon"
 # cantasinin kareleri cizilir (bkz. "asili aletler ve alet kutusu"); sahne.png, vurgu yamalari ve yerlesim.json korunur.
 AYS_YALNIZ_ALETLER = (not AYS_YALNIZ_YERLESIM) and "aletler" in set(
     s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
+# Hizli kip (donen kure): KURYE_AYARLAR_SADECE=kure -> sahne kurulur, yalniz donen kurenin atlaslari ve kure.json (bkz. "donen
+# kure"); "aletler,kure" ikisini birden yapar. sahne.png, vurgu yamalari ve yerlesim.json korunur.
+AYS_YALNIZ_KURE = (not AYS_YALNIZ_YERLESIM) and "kure" in set(
+    s.strip() for s in os.environ.get("KURYE_AYARLAR_SADECE", "").split(",") if s.strip())
 
 if not AYS_YALNIZ_YERLESIM:
     # ------------------------------------------------------------------ ana_menu_garaj.py'nin yardimcilari (ayni ad alaninda)
@@ -119,7 +127,11 @@ AYAR = dict(genislik=2400, yukseklik=1080, ornek=160, ornek_kare=64, pozlama=0.3
             dolgu=22.0,          # kamera tarafindan cok hafif dolgu (W)
             vurgu=14.0,          # secili sekmenin nesnesine dusen spot (W)
             toz=0.0,             # havadaki toz (bu kosede gunes huzmesi yok: kapali, render hizli)
-            fstop=2.8, odak=4.0)
+            fstop=2.8, odak=4.0,
+            # canli kure (Dil nesnesi; bkz. "donen kure"): kare dizisi acik mi, kare sayisi (360 / kare derece adim), cizim olcegi
+            # (sahneye gore; toon'da hep 1), Dunya dokusu indirilsin mi, elle doku yolu, klasik cizimde sepya / krem tonun payi
+            kure=True, kure_kare=72, kure_olcek=1.5, kure_indir=True, kure_doku="", kure_sepya=0.30,
+            kure_toon_kontur=2)  # toon dokusunda kiyi cizgisinin yari kalinligi (1024 x 512 dokuda piksel)
 
 # ------------------------------------------------------------------ sahnenin olculeri (yerlesim bunlardan hesaplanir)
 # Kamera: AYS_KAM'da, +Y'ye dik bakar. AYS_TW169: ortadaki 16:9'luk kadrajin yatay tanjant genisligi (resim daha genisse
@@ -183,7 +195,19 @@ AYH_KUTU_ACI = (0.0, 6.0, 13.0, 21.0, 30.0, 40.0, 51.0, 62.0, 73.0, 84.0, 93.0, 
 AYH_KUTU = {}                                # tezgah_ustu_ciz doldurur: 'dolu', 'acik' (nesne listeleri), 'mente' (kapagin koku)
 # Hareketli arayuz katmanlarinin (UiAyarlarCanli.cs) tutundugu yerler, nesnenin YEREL koordinatinda (cizimler ayni sabitleri
 # kullanir: kure_ciz, tablet_ciz, ses_ciz, monitor_ciz, kamera_ciz).
-AYS_KURE = (0.0, 0.0, 0.145)                # kurenin merkezi (yaricap 0.085)
+AYS_KURE = (0.0, 0.0, 0.145)                # kurenin merkezi (yaricap AYS_KURE_R)
+AYS_KURE_R = 0.085
+AYS_KURE_EGIM = 23.4                        # Dunya'nin eksen egikligi (derece): kuzey kutbu saga (+x) yatik, yayin pimine
+AYS_KURE_BOYLAM = 35.0                      # sahne.png'de (statik resimde) kurenin onunde duran boylam (derece, dogu +): Turkiye
+# Gercek Dunya dokusu: NASA Visible Earth "Blue Marble: Land Surface, Shallow Water, and Shaded Topography" (kamu mali),
+# 2048 x 1024 esdikdortgen. Repoda Tools/Blender/dokular/dunya_2048.jpg; yoksa betik (Blender'da) YALNIZ bu https adresinden
+# indirir (30 sn zaman asimi, 20 MB sinir, JPEG imzasi denetlenir). Indirilemezse UYARI yazilir, kure eski cizimiyle (kure_mat)
+# cizilir: render bozulmaz. Elle: dosyayi oraya koy ya da cfg.json'da "kure_doku": "<jpg yolu>".
+AYS_DUNYA_URL = "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_2048.jpg"
+AYS_DUNYA_KAYNAK = "https://eoimages.gsfc.nasa.gov/"   # indirme (yonlendirme sonrasi da) yalniz bu kokten kabul edilir
+AYS_DUNYA_DOSYA = "dunya_2048.jpg"
+AYS_DUNYA_SINIR = 20 * 1024 * 1024
+AYS_KURE_DURUM = {}                         # kure_ciz doldurur: 'kure' (donen nesne), 'gercek' (Dunya dokusu var mi); 'resimler'
 AYS_TABLET = dict(merkez=(0.0, 0.020, 0.108), egim=0.26, g=0.282, y=0.186, kal=0.0065)   # tablet: govde merkezi, arkaya yatma
                                             # acisi (radyan), ekranin eni ve boyu, govde kalinligi
 AYS_TABLET_ON = 0.0012                      # ekran yuzeyinin (harita katmanlarinin onu) govdenin on yuzunden uzakligi
@@ -249,7 +273,10 @@ AYS_KLAVYE_DIZILIM = {
         [("Control", 1.25, "koyu"), ("Win", 1.25, "koyu"), ("Alt", 1.25, "koyu"), ("", 6.25, "acik"), ("Alt", 1.25, "koyu"),
          ("Win", 1.25, "koyu"), ("Menu", 1.25, "koyu"), ("Control", 1.25, "koyu")]),
 }
-AYS_FARE = (-0.262, -0.075)                                # fare ve altligi (klavyenin yerel koordinati: solunda, onde)
+AYS_FARE = (0.245, -0.075)                                 # fare ve altligi (klavyenin yerel koordinati: SAGINDA, onde; oyuncu
+                                                           # sag elini kullanir). Dunyada x 1.495 -+0.0725: klavyeden (x <= 1.40)
+                                                           # ~2 cm, mengeneden (x >= 1.595) ~2.5 cm acik; kolinin (y >= -0.30)
+                                                           # onunde (altlik y <= -0.345). Klavyenin vurgu yamasinin icinde.
 AYS_KAMERA_OBJEKTIF = (0.0, -0.0865, 0.168)                # fotograf makinesi: on mercegin merkezi
 AYS_KAMERA_OBJEKTIF_R = 0.036                              # on mercegin gorunen yaricapi
 AYS_KAMERA_ISIK = (0.066, 0.0005, 0.2120)                  # govdenin onundeki kucuk kirmizi isik (kayit / netleme)
@@ -554,6 +581,275 @@ def kure_mat():
     return _mat(('ays_kure_modern',), "Ays_kure", '#1F3F66', 0.35, kur, kaplama=0.25)
 
 
+# ------------------------------------------------------------------ gercek Dunya dokusu (kure)
+def _ays_dokular_klasoru():
+    """Repodaki doku klasoru (Tools/Blender/dokular); kok bilinmiyorsa betigin yaninda, o da yoksa OUT_DIR."""
+    if _kok:
+        return os.path.join(_kok, "Tools", "Blender", "dokular")
+    try:
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "dokular")
+    except Exception:
+        return os.path.join(OUT_DIR, "dokular")
+
+
+def _ays_jpg_gecerli(yol):
+    """Dosya JPEG mi (imza FF D8 FF, sonda FF D9) ve akla yatkin boyda mi (50 KB - AYS_DUNYA_SINIR)."""
+    try:
+        boy = os.path.getsize(yol)
+        if boy < 50 * 1024 or boy > AYS_DUNYA_SINIR:
+            return False
+        with open(yol, "rb") as fh:
+            bas = fh.read(3)
+            fh.seek(max(0, boy - 1024))
+            son = fh.read()
+        return bas == b"\xff\xd8\xff" and b"\xff\xd9" in son
+    except Exception:
+        return False
+
+
+def ays_dunya_indir(hedef):
+    """Blue Marble dokusunu YALNIZ AYS_DUNYA_URL'den (https; yonlendirme sonrasi da AYS_DUNYA_KAYNAK altinda) hedef'e indirir.
+    Zaman asimi 30 sn (baglanti / okuma), toplam 120 sn; AYS_DUNYA_SINIR'dan buyukse ya da JPEG degilse kabul edilmez. Once
+    gecici dosyaya yazar, dogrulayinca yerine koyar. -> basarili mi (hata log'a UYARI olarak; istisna firlatmaz)."""
+    import urllib.request
+    url = AYS_DUNYA_URL
+    gecici = hedef + ".indiriliyor"
+    if not url.startswith(AYS_DUNYA_KAYNAK) or not url.startswith("https://"):
+        log("UYARI kure: indirme adresi beklenen NASA adresi degil, indirilmedi:", url)
+        return False
+    try:
+        os.makedirs(os.path.dirname(hedef), exist_ok=True)
+        log("kure: Dunya dokusu indiriliyor:", url)
+        t0 = time.time()
+        istek = urllib.request.Request(url, headers={"User-Agent": "KuryeTycoon-Blender/1.0"})
+        with urllib.request.urlopen(istek, timeout=30) as yanit:
+            son = str(yanit.geturl() if hasattr(yanit, "geturl") else url)
+            if not son.startswith(AYS_DUNYA_KAYNAK):
+                raise RuntimeError("beklenmeyen yonlendirme: %s" % son)
+            uzunluk = yanit.headers.get("Content-Length")
+            if uzunluk is not None and int(uzunluk) > AYS_DUNYA_SINIR:
+                raise RuntimeError("dosya cok buyuk: %s bayt" % uzunluk)
+            parcalar, top = [], 0
+            while True:
+                p = yanit.read(65536)
+                if not p:
+                    break
+                top += len(p)
+                if top > AYS_DUNYA_SINIR:
+                    raise RuntimeError("dosya %d MB sinirini asti" % (AYS_DUNYA_SINIR // 1048576))
+                if time.time() - t0 > 120.0:
+                    raise RuntimeError("indirme 120 sn'den uzun surdu")
+                parcalar.append(p)
+        veri = b"".join(parcalar)
+        if len(veri) < 50 * 1024 or veri[:3] != b"\xff\xd8\xff" or b"\xff\xd9" not in veri[-1024:]:
+            raise RuntimeError("inen dosya JPEG degil ya da eksik (%d bayt)" % len(veri))
+        with open(gecici, "wb") as fh:
+            fh.write(veri)
+        os.replace(gecici, hedef)
+        log("kure: Dunya dokusu indirildi -> %s (%.2f MB, %.1f sn)" % (hedef, len(veri) / 1048576.0, time.time() - t0))
+        return True
+    except Exception as e:
+        log("UYARI kure: Dunya dokusu indirilemedi (%s). Kure eski cizimiyle cizilecek. Elle: %s adresindeki dosyayi %s olarak "
+            "kaydet (ya da cfg.json'da \"kure_doku\") ve yeniden uret." % (e, url, hedef))
+        try:
+            if os.path.exists(gecici):
+                os.remove(gecici)
+        except Exception:
+            pass
+        return False
+
+
+def ays_dunya_yolu():
+    """Gercek Dunya dokusunun yolu ya da None (yok ve indirilemedi). Sira: cfg.json > kure_doku, repodaki dokular/dunya_2048.jpg,
+    (kure_indir ise) indirme. Bir kez aranir."""
+    if 'doku_yol' in AYS_KURE_DURUM:
+        return AYS_KURE_DURUM['doku_yol']
+    yol = None
+    elle = str(AYAR.get('kure_doku') or "").strip()
+    if elle:
+        if os.path.isfile(elle):
+            yol = elle
+        else:
+            log("UYARI kure: cfg.json > kure_doku bulunamadi:", elle)
+    if yol is None:
+        hedef = os.path.join(_ays_dokular_klasoru(), AYS_DUNYA_DOSYA)
+        if _ays_jpg_gecerli(hedef):
+            yol = hedef
+        elif bool(AYAR.get('kure_indir', True)) and ays_dunya_indir(hedef) and _ays_jpg_gecerli(hedef):
+            yol = hedef
+        elif not bool(AYAR.get('kure_indir', True)):
+            log("UYARI kure: %s yok ve indirme kapali (kure_indir = false): kure eski cizimiyle" % hedef)
+    AYS_KURE_DURUM['doku_yol'] = yol
+    return yol
+
+
+def _ays_resim_yukle(yol):
+    """Resmi Blender'a yukler (temizlikte silinir: AYS_KURE_DURUM['resimler'])."""
+    img = bpy.data.images.load(yol, check_existing=False)
+    AYS_KURE_DURUM.setdefault('resimler', []).append(img)
+    return img
+
+
+# Toon dokusunun renkleri (goruntu degeri, sRGB): derin / sig deniz, buz, col, kuru bozkir, cayir, orman, kiyi cizgisi
+AYS_KURE_TOON_RENK = {"derin": '#3A70B4', "sig": '#68A8DA', "buz": '#F2F5FA', "col": '#E8D196', "kuru": '#C4A468',
+                      "cayir": '#88B758', "orman": '#4E8C46', "kontur": '#232F5C'}
+
+
+def ays_dunya_toon(img):
+    """Toon icin dokunun sinirli renk kademeli hali (OUT_DIR/dunya_toon.png, 1024 x 512): her piksel siniflanir (derin / sig deniz,
+    buz, col, kuru, cayir, orman: AYS_KURE_TOON_RENK), siniflar 3 x 3 cogunlukla temizlenir (kum gibi benek kalmasin), kiyilara
+    koyu lacivert cizgi (kure_toon_kontur; boylamda donerek: tarih cizgisinde kesilmez). Kitalar yerinde, duz renkli. -> yol"""
+    import numpy as np
+    w, h = int(img.size[0]), int(img.size[1])
+    a = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(h, w, 4)[:, :, :3]                               # satirlar alttan yukari (guneyden kuzeye); goruntu degeri
+    try:
+        if img.is_float:
+            a = np.clip(a, 0.0, 1.0) ** (1.0 / 2.2)
+    except Exception:
+        pass
+    # 1024 x 512'ye ortalamayla kucult (2048'lik dokuda 2 x 2 blok); hafif bulaniklik: golgeli rolyef benek yapmasin
+    hw, hh = 1024, 512
+    if w >= 2 * hw and h >= 2 * hh and w % hw == 0 and h % hh == 0:
+        fx, fy = w // hw, h // hh
+        a = a.reshape(hh, fy, hw, fx, 3).mean(axis=(1, 3))
+    else:
+        ys = (np.arange(hh) * h // hh).astype(np.int64)
+        xs = (np.arange(hw) * w // hw).astype(np.int64)
+        a = a[ys][:, xs]
+
+    def yatay_bulanik(d, r):
+        """Boylamda donen kutu bulaniklik (enlemde kenar tekrarlanir)."""
+        if r <= 0:
+            return d
+        t = d.copy()
+        for k in range(1, r + 1):
+            t += np.roll(d, k, axis=1) + np.roll(d, -k, axis=1)
+        t /= (2 * r + 1)
+        p = np.pad(t, ((r, r), (0, 0)) + ((0, 0),) * (d.ndim - 2), mode='edge')
+        return sum(p[k:k + d.shape[0]] for k in range(2 * r + 1)) / (2 * r + 1)
+    a = yatay_bulanik(a, 1)
+    r_, g_, b_ = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    l = 0.2126 * r_ + 0.7152 * g_ + 0.0722 * b_
+    en, ek = a.max(axis=2), a.min(axis=2)
+    doy = np.where(en > 1e-4, (en - ek) / np.maximum(en, 1e-4), 0.0)
+    su = (b_ > r_ * 1.25 + 0.02) & (b_ > g_ * 0.92) & (l < 0.55)
+
+    def cogunluk(m, tekrar=2):
+        """3 x 3 cogunluk suzgeci (boylamda donerek)."""
+        m = m.astype(np.float32)
+        for _ in range(tekrar):
+            p = np.pad(m, ((1, 1), (0, 0)), mode='edge')
+            s = sum(np.roll(p[1 + dy:1 + dy + m.shape[0]], dx, axis=1) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+            m = (s >= 5.0).astype(np.float32)
+        return m > 0.5
+    su = cogunluk(su)
+    kara = ~su
+    buz = kara & (l > 0.70) & (doy < 0.20)
+    col = kara & ~buz & (r_ > g_ * 1.02) & (l > 0.40)
+    kuru = kara & ~buz & ~col & (r_ > g_ * 0.97)
+    orman = kara & ~buz & ~col & ~kuru & (l < 0.20)
+    sig = su & (l > 0.13)
+
+    def renk(hexs):
+        hs = hexs.lstrip('#')
+        return np.array([int(hs[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], dtype=np.float32)
+    R = {k: renk(v) for k, v in AYS_KURE_TOON_RENK.items()}
+    cik = np.empty((hh, hw, 4), dtype=np.float32)
+    cik[:, :, 3] = 1.0
+    cik[:, :, :3] = R['cayir']
+    for ad, m in (("orman", orman), ("kuru", kuru), ("col", col), ("buz", buz), ("derin", su & ~sig), ("sig", sig)):
+        cik[m, :3] = R[ad]
+    # kiyi cizgisi: karanin r piksel genisletilmisi ile daraltilmisinin farki (cizgi kiyinin iki yanina esit tasar)
+    rk = max(0, int(AYAR.get('kure_toon_kontur', 2)))
+    if rk > 0:
+        def genislet(m, r):
+            p = np.pad(m, ((r, r), (0, 0)), mode='edge')
+            o = np.zeros_like(m)
+            for dy in range(-r, r + 1):
+                sat = p[r + dy:r + dy + m.shape[0]]
+                for dx in range(-r, r + 1):
+                    if dx * dx + dy * dy <= r * r + r:
+                        o |= np.roll(sat, dx, axis=1)
+            return o
+        kiyi = genislet(kara, rk) & genislet(su, rk)
+        cik[kiyi, :3] = R['kontur']
+    yol = os.path.join(OUT_DIR, "dunya_toon.png")
+    _yaz(cik, yol)
+    log("kure: toon dokusu yazildi %s (%dx%d; deniz %%%.0f, kiyi cizgisi %d px)" % (yol, hw, hh, 100.0 * float(su.mean()), 2 * rk + 1))
+    return yol
+
+
+def kure_dunya_mat():
+    """Gercek Dunya: kurenin yerel koordinatindan (Object; z kutup ekseni, onu -y) esdikdortgen doku (boylam = atan2(x, -y),
+    enlem = asin(z / |p|); doku u = boylam / 360 + 0,5, v = enlem / 180 + 0,5). Duz bir UV acilimi yok: dikis ve kutup
+    buzusmesi olmaz. Klasik: eski masa kuresi gibi hafif sepya / krem tonlu (kure_sepya), cilali (vernik: kaplama), kitalar net.
+    Toon: dokunun sinirli renk kademeli, kiyi cizgili hali (ays_dunya_toon) dogrudan temel renge (toon donusturucusu desenli
+    malzemeyi kademeleyerek kullanir). Doku yoksa None (cagiran eski cizime doner)."""
+    yol = ays_dunya_yolu()
+    if yol is None:
+        return None
+    img = _ays_resim_yukle(yol)
+    w, h = int(img.size[0]), int(img.size[1])
+    if w < 256 or h < 128 or abs(w - 2 * h) > 2:
+        log("UYARI kure: Dunya dokusu esdikdortgen (2:1) degil (%dx%d): eski cizim" % (w, h))
+        return None
+    if AYS_TOON:
+        try:
+            img = _ays_resim_yukle(ays_dunya_toon(img))
+        except Exception:
+            log("UYARI kure: toon dokusu uretilemedi (ham doku kademelenir)\n" + traceback.format_exc())
+    log("kure: Dunya dokusu", img.filepath, "%dx%d" % (int(img.size[0]), int(img.size[1])), "(toon)" if AYS_TOON else "")
+    sepya = max(0.0, min(1.0, float(AYAR.get('kure_sepya', 0.30))))
+
+    def kur(nt, b, col):
+        tc = _d(nt, "ShaderNodeTexCoord")
+        ay = _d(nt, "ShaderNodeSeparateXYZ")
+        _bag(nt, tc.outputs["Object"], ay.inputs[0])
+        boy = _d(nt, "ShaderNodeVectorMath", operation='LENGTH')
+        _bag(nt, tc.outputs["Object"], boy.inputs[0])
+        eksi_y = _islem(nt, 'MULTIPLY', ay.outputs["Y"], -1.0)
+        lon = _islem(nt, 'ARCTAN2', ay.outputs["X"], eksi_y)                      # atan2(x, -y): onde 0, saga (+x) dogu
+        u = _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', lon, 0.5 / math.pi), 0.5)
+        sz = _islem(nt, 'MINIMUM', _islem(nt, 'MAXIMUM', _islem(nt, 'DIVIDE', ay.outputs["Z"], _islem(nt, 'MAXIMUM', boy.outputs["Value"], 1e-6)), -1.0), 1.0)
+        v = _islem(nt, 'ADD', _islem(nt, 'MULTIPLY', _islem(nt, 'ARCSINE', sz), 1.0 / math.pi), 0.5)
+        uv = _d(nt, "ShaderNodeCombineXYZ")
+        _bag(nt, u, uv.inputs["X"])
+        _bag(nt, v, uv.inputs["Y"])
+        t = _d(nt, "ShaderNodeTexImage")
+        t.image = img
+        for ad, deger in (("interpolation", 'Linear'), ("extension", 'REPEAT'), ("projection", 'FLAT')):
+            try:
+                setattr(t, ad, deger)
+            except Exception:
+                pass
+        _bag(nt, uv.outputs[0], t.inputs["Vector"])
+        if AYS_TOON:
+            _bag(nt, t.outputs["Color"], b.inputs["Base Color"])
+            return
+        # klasik: koyu okyanus biraz acilir (gamma), sicak sepya carpimi ve krem pus (eski kure kagidi); kitalar net kalir
+        c = t.outputs["Color"]
+        try:
+            gm = _d(nt, "ShaderNodeGamma", {"Gamma": 0.82})
+            _bag(nt, c, gm.inputs["Color"])
+            c = gm.outputs["Color"]
+        except Exception:
+            pass
+        c = _karistir(nt, sepya, c, (1.0, 0.86, 0.64), 'MULTIPLY')
+        c = _karistir(nt, 0.35 * sepya, c, hx('#E9DCB6'))
+        _bag(nt, c, b.inputs["Base Color"])
+    anahtar = ('ays_kure_dunya', 'toon' if AYS_TOON else 'klasik', yol)
+    return _mat(anahtar, "Ays_kure_harita_dunya", '#3C6A9A', 0.36 if not AYS_TOON else 0.6, kur, kaplama=0.0 if AYS_TOON else 0.38)
+
+
+def ays_kure_cevir(boylam):
+    """Kureyi kutup ekseni cevresinde dondurur: boylam (derece, dogu +) kameraya (-y) bakar. Kure yoksa bir sey yapmaz."""
+    o = AYS_KURE_DURUM.get('kure')
+    if o is not None:
+        o.rotation_euler = (0.0, 0.0, -math.radians(float(boylam)))
+
+
 def _ekran_isisin(nt, b, renk_s, guc):
     """Ekran malzemesi: renk hem yuzey rengi hem isima (ekran karanlikta da okunur)."""
     _bag(nt, renk_s, b.inputs["Base Color"])
@@ -694,7 +990,7 @@ def tezgah_ciz():
 
 # ------------------------------------------------------------------ sekme nesneleri (yerel koordinat: tezgahin ustu z = 0)
 # Modern masa nesneleri; her biri NESNE kutusuna sigar (x -+0.17, y -+0.14, z 0..0.27; monitor daha buyuk: NESNE_KUTU; fare
-# ve altligi klavyenin kutusunun solunda, bos tezgahta). Arayuzun tutundugu yerler ustteki
+# ve altligi klavyenin kutusunun saginda, klavye ile mengenenin arasinda, kolinin onunde). Arayuzun tutundugu yerler ustteki
 # AYS_ sabitlerinden (ays_canli ayni sabitleri kullanir).
 def dil_karti(x, y, renk, rz, nokta=3):
     """Dil karti: kucuk ahsap ayakta, hafif arkaya yatik renkli kart; ustunde beyaz konusma balonu ve noktalar (yazi yok:
@@ -720,12 +1016,15 @@ def dil_karti(x, y, renk, rz, nokta=3):
 
 
 def kure_ciz():
-    """Dil: modern masa kuresi (ceviz taban, fircalanmis celik meridyen yayi, 23.5 derece egik mat lacivert / krem kure) ve iki
-    yaninda birer dil karti (konusma balonlu)."""
+    """Dil: modern masa kuresi (ceviz taban, fircalanmis celik meridyen yayi, AYS_KURE_EGIM derece egik kure) ve iki yaninda birer
+    dil karti (konusma balonlu). Kurenin yuzu GERCEK Dunya (NASA Blue Marble dokusu: kure_dunya_mat); doku yoksa eski cizim
+    (kure_mat). Kure iki kokte: egim koku (yerel y ekseninde AYS_KURE_EGIM derece; kuzey kutbu yayin pimine bakar) ve icinde
+    kendi ekseni (yerel z = kutup ekseni) cevresinde donen kure: ays_kure_cevir(boylam) onune gelecek boylami ayarlar (canli
+    kure kareleri; sahne.png'de AYS_KURE_BOYLAM)."""
     cel = aluminyum('#C9CCD0', 0.30)
     lathe([(0.0, 0.016), (0.052, 0.016), (0.058, 0.011), (0.058, 0.0), (0.0, 0.0)], ahsap('#4A2E18', '#9A6A3A', 0.4, 'X', 14.0, 0.3, 0.3),
           (0, 0, 0), sub=1, segs=40)
-    cz, R, egim = AYS_KURE[2], 0.095, math.radians(23.5)
+    cz, R, egim = AYS_KURE[2], 0.095, math.radians(AYS_KURE_EGIM)
     a0, a1 = math.pi / 2 - egim - 0.10, 3 * math.pi / 2 - egim + 0.10
     yay = [(R * math.cos(a0 + (a1 - a0) * i / 28.0), 0.0, cz + R * math.sin(a0 + (a1 - a0) * i / 28.0)) for i in range(29)]
     yol_boru(yay, 0.0035, cel, segs=8, ad="Kure_yay", yassi=2.0)
@@ -733,7 +1032,18 @@ def kure_ciz():
     ex = (math.sin(egim), 0.0, math.cos(egim))
     for s in (-1, 1):
         boru((s * ex[0] * 0.083, 0.0, cz + s * ex[2] * 0.083), (s * ex[0] * 0.097, 0.0, cz + s * ex[2] * 0.097), 0.003, cel, segs=8)
-    sph(0.085, kure_mat(), (0, 0, cz), rot=(0, egim, 0.6))
+    mat = None
+    try:
+        mat = kure_dunya_mat()
+    except Exception:
+        log("UYARI kure: Dunya malzemesi kurulamadi (eski cizim)\n" + traceback.format_exc())
+    AYS_KURE_DURUM['gercek'] = mat is not None
+    kok_ac_alt("Ays_kure_eksen", (0.0, 0.0, cz), (0.0, egim, 0.0))
+    try:
+        AYS_KURE_DURUM['kure'] = sph(AYS_KURE_R, mat if mat is not None else kure_mat(), (0, 0, 0), name="Ays_kure_yuzu")
+    finally:
+        kok_kapat_ust()
+    ays_kure_cevir(AYS_KURE_BOYLAM)
     dil_karti(-0.122, -0.085, '#2F8C8A', 0.28, 3)
     dil_karti(0.124, -0.075, '#E2674A', -0.32, 2)
 
@@ -1568,7 +1878,7 @@ def klavye_ciz():
     sembol ustte, QWERTY; Shift mavi ok ve yazi, Control yesil, Alt kirmizi, Tab oklu, Enter oklu). RGB / arka isik YOK.
     Stand: aluminyum taban, kasanin on alt kenarinin oturdugu raf ve onunde dudak, kasanin altina dayanan arka destek;
     kasanin arkasindaki USB girisinden kablo standin arkasindan tezgaha iner (tezgah_ustu_ciz oradan prize goturur).
-    Solunda, onde: altliginda fare. Arayuzun canli katmani tus izgarasini AYS_KLAVYE'den bilir (klavye_yuzey, ays_canli)."""
+    Saginda, onde: altliginda fare (sag el; AYS_FARE). Kablosuz: kablosu yok. Arayuzun canli katmani tus izgarasini AYS_KLAVYE'den bilir (klavye_yuzey, ays_canli)."""
     K = AYS_KLAVYE
     c, e, Hh = K['merkez'], K['egim'], K['y']
     ce, se = math.cos(e), math.sin(e)
@@ -1608,8 +1918,9 @@ def klavye_ciz():
                    (c[0] - 0.02, 0.075, 0.010)], 8), 0.0030, siyah, segs=7, ad="Klavye_kablo")
     # ---- fare ve altligi
     fx, fy = AYS_FARE
-    box((0.150, 0.180, 0.003), kumas('#23262B', 0.9, 520.0), (fx, fy, 0.0015), bevel=0.0012, seg=2, name="Fare_altligi")
+    box((0.145, 0.180, 0.003), kumas('#23262B', 0.9, 520.0), (fx, fy, 0.0015), bevel=0.0012, seg=2, name="Fare_altligi")
     siyah_f = plastik('#24262B', 0.4, 0.2)
+    # hafif sola donuk (onu klavyeye bakar: sag elle tutulan farenin dogal durusu)
     sph(0.030, siyah_f, (fx, fy, 0.0195), scale=(1.0, 1.75, 0.62), rot=(0, 0, 0.12), name="Fare")
     # teker farenin onunde (duvar tarafi: kullanici kameranin oldugu yandan tutar)
     cyl(0.0042, 0.0050, kaucuk(), (fx - 0.0031, fy + 0.0258, 0.0338), rot=(0, 0, 0.12), axis='X', bevel=0.0008, segs=16, seg=2, name="Fare_teker")
@@ -2625,7 +2936,7 @@ def tezgah_ustu_ciz():
     yol_boru(egri([(DUVAR_PRIZI_X, -0.03, 1.085), (px + 0.01, -0.06, 1.0), (px + 0.04, -0.075, z + 0.012), (px + 0.11, -0.10, z + 0.02)], 10),
              0.0045, beyaz, segs=7, ad="Uzatma")
     # monitorun (boynunun arkasindan) ve klavyenin (standinin arkasindan) kablolari coklu prize; ikisi de tezgahin arkasindan
-    # dolasir (fotograf makinesinin tripodunun ve fare altliginin arkasindan)
+    # dolasir (fotograf makinesinin tripodunun ve bant rulosunun arkasindan)
     mx, kx_ = dict(AYS_SEKMELER)["ekran"], dict(AYS_SEKMELER)["klavye"]
     f1, f2 = px - 0.085, px + 0.045                                    # prizin birinci ve ucuncu yuvasi
     yol_boru(egri([(mx + 0.005, -0.325, z + 0.022), (mx + 0.14, -0.215, z + 0.004), (mx + 0.38, -0.150, z + 0.004), (f1 - 0.02, -0.128, z + 0.006),
@@ -2639,12 +2950,12 @@ def tezgah_ustu_ciz():
     lathe([(0.0, 0.0), (0.038, 0.0), (0.041, KUPA_BOY), (0.036, KUPA_BOY), (0.034, 0.008), (0.0, 0.008)], plastik('#E8E2D6', 0.25, 0.6), (kx, ky, z), sub=1, segs=28)
     torus(0.024, 0.006, plastik('#E8E2D6', 0.25, 0.6), (kx + 0.046, ky, z + 0.048), axis='Y', seg=20, rseg=8)
     cyl(0.034, 0.003, duz('#2A160A', 0.2), (kx, ky, z + 0.075), bevel=0.0, segs=24)
-    # bant rulosu (coklu prizin onunde, fare altliginin arkasinda), kalem (tablet ile hoparlorun arasinda, onde), kavanoz
+    # bant rulosu (coklu prizin onunde, klavyenin solunda), kalem (tablet ile hoparlorun arasinda, onde), kavanoz
     # (tablet ile hoparlorun arasinda, arkada)
     torus(0.042, 0.011, kagit('#D9C48A', 0.6), (0.93, -0.24, z + 0.011), seg=40, rseg=10, rz=0.011)
     cyl(0.0036, 0.16, plastik('#E2B21E', 0.4, 0.2), (-0.50, -0.47, z + 0.0036), rot=(0, 0, 0.5), axis='X', bevel=0.0008, segs=6)
     kavanoz(-0.50, -0.15, z, r=0.030, boy=0.075, kapak='#2F5E8C', icerik=1, dolu=0.5, tohum=23)
-    # kucuk teslimat kolisi (klavye ile mengenenin arasinda, duvara yakin)
+    # kucuk teslimat kolisi (klavye ile mengenenin arasinda, duvara yakin; onunde fare altligi: AYS_FARE)
     teslimat_kolisi(1.50, -0.19)
 
 
@@ -3235,6 +3546,167 @@ def ays_aletler_yaz(px_x, px_y, ornek):
         "%.0f sn" % (time.time() - t0))
 
 
+# ------------------------------------------------------------------ donen kure (canli; UiAyarlarKure.cs)
+# Oyuncu bir dil secince masa kuresi o dilin ulkesi one gelecek sekilde doner (kisa yoldan, yumusak); kureye tiklayinca bir tur
+# atar, surukleyince elle doner. Sahne cizimi DEGISMEZ (sahne.png'de kure AYS_KURE_BOYLAM'da); bu bolum yalniz ek resimler yazar:
+#   kure_yanik.png   ATLAS: kurenin AYK kare (varsayilan 72: 5 derece adim) karesi, Dil nesnesinin spotu YANIKKEN (Dil sekmesi
+#                    secili: dil secilirken gorunen hal). Kare k'da onde boylam0 + k x adim (dogu +). Her kare kurenin ekrandaki
+#                    dikdortgeninin kirpilmis, saydam cizimi: renk butun sahneyle (isik, golge, yay, alan derinligi ayni:
+#                    statik resmin ustune birebir oturur), alfa kurenin maskesi (maske_ciz: onundeki yay pimleri, dil kartlari
+#                    holdout: maske onlarda kesilir, onler statik resimde kalir). Kurenin bicimi donerken degismez: maske tek.
+#   kure_sonuk.png   ayni kareler spot SONUKKEN (oteki sekmeler). Ayrica cizilmez: kare 0 bir kez sonuk cizilir, oran = sonuk /
+#                    yanik (piksel basina; isigin farki dokudan bagimsiz: renk = yansitma x isik) bu atlasin karelerine uygulanir
+#                    (cizim sayisi yariya iner; toon'da kademe sinirlari ekranda sabit kalir, yine dogru).
+#   kure.json        kirpma dikdortgeni (0-1), tiklama alani (kurenin kutusu), merkez ve yaricap, atlasin izgarasi (sutun x satir,
+#                    hucre ve kare boyu, pay), boylam0 / adim, sahneBoylam, gercek (Dunya dokusu mu). AYRI dosya: yerlesim.json'a
+#                    (ve "yalniz yerlesim" kipine) dokunulmaz. Uretim basinda silinir: yarim kalirsa arayuz kureyi canlandirmaz.
+# Arayuz (UiAyarlarKure.cs): sonuk atlas vurgu yamasinin ustunde (kure hep dolu), yanik atlas onun ustunde, vurgu_dil
+# yamasiyla AYNI saydamlikta (spot yanip sonerken birlikte); iki komsu kare arasinda capraz gecis (donerken akici), dururken tam kare.
+# Olcek: klasikte kure_olcek (1,5: kare sahnenin 1,5 kati cozunurlukte; ekranda keskin), toon'da 1 (kareler tabanin isik
+# ciziminin cevresinde birlestirilir: ks_toon_yama_cevreli; boyu sahneyle ayni olmali). Atlas toon'da en cok 2048 piksel
+# (Editor/ArayuzDokuAyari.cs: AyarlarToon'da 4096 siniri yok), klasikte 4096.
+# Hizli kip: KURYE_AYARLAR_SADECE=kure (sahne kurulur, yalniz bu bolum; diskteki sahne.png ve yerlesim korunur). Komut satiri:
+#   blender -b -P Tools/Blender/ayarlar_sahne.py (KURYE_TYCOON_KOK=<Assets/KuryeTycoon>, KURYE_AYARLAR_SADECE=kure; toon icin
+#   ayrica KURYE_AYARLAR_STIL=toon). "aletler" ile birlikte de olur: KURYE_AYARLAR_SADECE=aletler,kure.
+AYK_SURUM = 1
+AYK_SUTUN = 9           # atlasin sutun sayisi (72 kare: 9 x 8)
+AYK_PAY = 2             # atlas hucresinin her kenarindaki bos (saydam) pay: bilinear suzgec komsu kareden sizmasin
+AYK_KIRP = 3            # kurenin kutusunun cevresindeki pay (sahne pikseli; yumusak kenar ve alan derinligi)
+AYK_ACIKLAMA = (
+    "Ayarlar sahnesindeki donen masa kuresi (UiAyarlarKure.cs okur). Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme). "
+    "Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi). genislik / yukseklik: sahnenin cizildigi boy (sahneninkiyle ayni "
+    "degilse arayuz bu dosyayi kullanmaz). x0..y1: karelerin sahnedeki yeri; tx0..ty1: kurenin kutusu (tiklama ve surukleme); "
+    "cx, cy: kurenin merkezi; r: ekrandaki yaricapi (resim genisligine oran). yanik / sonuk: atlaslarin adi (Dil spotu yanik / "
+    "sonuk). Atlas: sutun x satir hucre, her hucre hucreG x hucreY piksel, kare hucrenin icinde pay kadar iceride (kareG x kareY); "
+    "kare k satir k / sutun (ustten), sutun k % sutun. Kare k'da kameraya bakan boylam = boylam0 + k x adim (derece, dogu +). "
+    "sahneBoylam: sahne.png'deki duragan kurenin boylami. egim: eksen egikligi (derece). gercek: yuzey gercek Dunya dokusu mu.")
+
+
+def ays_kure_kutusu(px_x, px_y):
+    """Kurenin resimdeki kutusu (u0, v0, u1, v1; 0-1), yuzeyinden orneklenen noktalarin izdusumunden (perspektifte kure elips
+    gorunur: uc noktalar yeterince sik ornekle), merkezi ve yaricapi (0-1, resim genisligine oran)."""
+    c = ays_dunya("dil", AYS_KURE)
+    R = AYS_KURE_R
+    nok = []
+    for i in range(1, 36):
+        t = math.pi * i / 36.0
+        for j in range(72):
+            f = 2.0 * math.pi * j / 72.0
+            nok.append((c[0] + R * math.sin(t) * math.cos(f), c[1] + R * math.sin(t) * math.sin(f), c[2] + R * math.cos(t)))
+    nok += [(c[0], c[1], c[2] + R), (c[0], c[1], c[2] - R)]
+    k = ays_kutu(nok, px_x, px_y)
+    m = ays_resimde(c, px_x, px_y)
+    return k, m, (k[2] - k[0]) / 2.0
+
+
+def ays_kure_kareleri(px_x, px_y, ornek):
+    """Donen kurenin atlaslari ve kure.json (bkz. bolumun basi). -> yazildi mi. Hata log'a; sahne ve oteki ciktilar etkilenmez."""
+    import numpy as np
+    t0 = time.time()
+    js = os.path.join(CIKTI, "kure.json")
+    try:
+        if os.path.exists(js):
+            os.remove(js)                    # yarim kalirsa arayuz eski karelerle yanlis kureyi gostermesin
+    except Exception:
+        pass
+    o = AYS_KURE_DURUM.get('kure')
+    if o is None:
+        log("UYARI kure: donen kure cizilmedi (kure_ciz?): kure kareleri yok")
+        return False
+    if not AYS_KURE_DURUM.get('gercek'):
+        log("UYARI kure: Dunya dokusu yok; kareler eski cizimle (donen desen) uretilir")
+    n = max(8, min(144, int(AYAR.get('kure_kare', 72))))
+    adim = 360.0 / n
+    s = 1.0 if AYS_TOON else max(1.0, min(2.0, float(AYAR.get('kure_olcek', 1.5))))
+    PX, PY = int(round(px_x * s)), int(round(px_y * s))
+    kutu, merkez, yaricap = ays_kure_kutusu(px_x, px_y)
+    pay = int(math.ceil(AYK_KIRP * s))
+    alan = (max(0, int(math.floor(kutu[0] * PX)) - pay), max(0, int(math.floor(kutu[1] * PY)) - pay),
+            min(PX, int(math.ceil(kutu[2] * PX)) + pay), min(PY, int(math.ceil(kutu[3] * PY)) + pay))
+    kw, kh = alan[2] - alan[0], alan[3] - alan[1]
+    if kw < 8 or kh < 8:
+        log("UYARI kure: kure resmin disinda:", alan)
+        return False
+    sutun = min(AYK_SUTUN, n)
+    satir = int(math.ceil(n / float(sutun)))
+    hg, hy = kw + 2 * AYK_PAY, kh + 2 * AYK_PAY
+    sinir = 2048 if AYS_TOON else 4096
+    if sutun * hg > sinir or satir * hy > sinir:
+        log("UYARI kure: atlas %dx%d, %d sinirini asiyor: cfg.json'da kure_olcek'i ya da kure_kare'yi dusur" % (sutun * hg, satir * hy, sinir))
+        return False
+    kare_ornek = max(16, int(ornek))
+    log("kure: %d kare (%.1f derece), olcek %.2f, kirpma %dx%d, ornek %d" % (n, adim, s, kw, kh, kare_ornek))
+    eski_don = tuple(o.rotation_euler)
+    try:
+        # 1) maske (kurenin kaplamasi; onundekiler holdout): bicim donerken degismez, tek cizim
+        m = _ayh_maske([o], alan, PX, PY)
+        hh, ww = min(kh, m.shape[0]), min(kw, m.shape[1])
+        # 2) kare 0 spot sonukken (sonuk atlasin isik orani icin)
+        vurgu_ayarla(None)
+        ays_kure_cevir(0.0)
+        s0 = _ayh_ciz("kure_sonuk_0", PX, PY, kare_ornek, alan)
+        # 3) kareler spot yanikken
+        vurgu_ayarla("dil")
+        kareler = []
+        for k in range(n):
+            ays_kure_cevir(k * adim)
+            kareler.append(_ayh_ciz("kure_%03d" % k, PX, PY, kare_ornek, alan))
+            if k == 0 or (k + 1) % 12 == 0:
+                log("kure: kare %d / %d (%.0f sn)" % (k + 1, n, time.time() - t0))
+    finally:
+        vurgu_ayarla(None)
+        o.rotation_euler = eski_don
+    for d in [s0] + kareler:
+        hh, ww = min(hh, d.shape[0]), min(ww, d.shape[1])
+    m = np.clip(m[:hh, :ww], 0.0, 1.0).astype(np.float32)
+    m[m < 0.004] = 0.0
+    # isik orani (sonuk / yanik), kare 0'dan; koyu (derin deniz) piksellerde gurultu buyumesin: kucuk pay ve sinir
+    e = 0.02
+    oran = (s0[:hh, :ww, :3] + e) / (kareler[0][:hh, :ww, :3] + e)
+    if not AYS_TOON:
+        oran = _bulanik(oran.astype(np.float32), max(1, int(round(s))))
+    oran = np.clip(oran, 0.0, 1.05).astype(np.float32)
+    ah, aw = satir * hy, sutun * hg
+    yanik = np.zeros((ah, aw, 4), dtype=np.float32)
+    sonuk = np.zeros((ah, aw, 4), dtype=np.float32)
+    for k, d in enumerate(kareler):
+        c, r = k % sutun, k // sutun
+        x0 = c * hg + AYK_PAY
+        y0 = ah - (r + 1) * hy + AYK_PAY             # dizi satirlari alttan yukari; r ustten sayilir
+        renk = np.clip(d[:hh, :ww, :3], 0.0, 1.0)
+        yanik[y0:y0 + hh, x0:x0 + ww, :3] = renk
+        yanik[y0:y0 + hh, x0:x0 + ww, 3] = m
+        sonuk[y0:y0 + hh, x0:x0 + ww, :3] = np.clip(renk * oran, 0.0, 1.0)
+        sonuk[y0:y0 + hh, x0:x0 + ww, 3] = m
+    _yaz(yanik, os.path.join(CIKTI, "kure_yanik.png"))
+    _yaz(sonuk, os.path.join(CIKTI, "kure_sonuk.png"))
+    # kirpma dikdortgeni sahnenin 0-1'inde (gercek kare boyuyla)
+    veri = {
+        "aciklama": AYK_ACIKLAMA, "surum": AYK_SURUM, "genislik": int(px_x), "yukseklik": int(px_y),
+        "x0": round(alan[0] / float(PX), 6), "y0": round(alan[1] / float(PY), 6),
+        "x1": round((alan[0] + ww) / float(PX), 6), "y1": round((alan[1] + hh) / float(PY), 6),
+        "tx0": round(kutu[0], 6), "ty0": round(kutu[1], 6), "tx1": round(kutu[2], 6), "ty1": round(kutu[3], 6),
+        "cx": round(merkez[0], 6), "cy": round(merkez[1], 6), "r": round(yaricap, 6),
+        "yanik": "kure_yanik", "sonuk": "kure_sonuk", "kare": n, "sutun": sutun, "satir": satir,
+        "hucreG": hg, "hucreY": hy, "kareG": ww, "kareY": hh, "pay": AYK_PAY, "atlasG": aw, "atlasY": ah,
+        "boylam0": 0.0, "adim": round(adim, 6), "sahneBoylam": float(AYS_KURE_BOYLAM), "egim": float(AYS_KURE_EGIM),
+        "gercek": bool(AYS_KURE_DURUM.get('gercek')),
+    }
+    with open(js, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(veri, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    mb = sum(os.path.getsize(os.path.join(CIKTI, f)) for f in ("kure_yanik.png", "kure_sonuk.png")) / 1048576.0
+    log("kure: atlaslar %dx%d (%.1f MB ikisi), %d kare, %.0f sn -> %s" % (aw, ah, mb, n, time.time() - t0, js))
+    ayri = os.path.normcase(os.path.abspath(OUT_DIR)) != os.path.normcase(os.path.abspath(CIKTI))
+    for ad in (os.listdir(OUT_DIR) if ayri else []):
+        if ad.startswith("kure_") and ad.endswith(".png") and ad not in ("kure_yanik.png", "kure_sonuk.png"):
+            try:
+                os.remove(os.path.join(OUT_DIR, ad))   # ara cizimler (kure_000.png ...): ~/FoxCourier'da birikmesin
+            except Exception:
+                pass
+    return True
+
+
 # ------------------------------------------------------------------ toon stili (KURYE_AYARLAR_STIL=toon; deneme)
 # Ana menu garajinin toon yontemi (ana_menu_garaj.py > "toon stili", TUR 3) bu sahneye: her cizim iki gecisten birlestirilir
 # (RENK: butun malzemeler kendi boya rengini / kademelenmis desenini isik olarak yayar; ISIK: mat beyaz + AO temas golgesi,
@@ -3410,13 +3882,13 @@ def ana():
     px_x, px_y, ornek = int(AYAR['genislik']), int(AYAR['yukseklik']), int(AYAR['ornek'])
     if "hizli" in secim:
         px_x, px_y, ornek = px_x // 2, px_y // 2, max(16, ornek // 6)
-    yalniz_aletler = AYS_YALNIZ_ALETLER
-    if yalniz_aletler:
-        # canli aletlerin hizli kipi: boy diskteki sahne.png'den (yamalar ona oturur); sahne yoksa tam uretim
+    yalniz_aletler, yalniz_kure = AYS_YALNIZ_ALETLER, AYS_YALNIZ_KURE
+    if yalniz_aletler or yalniz_kure:
+        # canli aletlerin / kurenin hizli kipi: boy diskteki sahne.png'den (yamalar ona oturur); sahne yoksa tam uretim
         boy = png_boyu(os.path.join(CIKTI, "sahne.png"))
         if boy is None:
-            log("UYARI: sahne.png yok; KURYE_AYARLAR_SADECE=aletler icin once tam uretim gerekir (tam uretime geciliyor)")
-            yalniz_aletler = False
+            log("UYARI: sahne.png yok; KURYE_AYARLAR_SADECE=aletler / kure icin once tam uretim gerekir (tam uretime geciliyor)")
+            yalniz_aletler = yalniz_kure = False
         else:
             px_x, px_y = boy
     tw = ays_tw(px_x, px_y)
@@ -3533,14 +4005,23 @@ def ana():
         vurgu_ayarla(None)
         if AYS_TOON:
             ays_toon_hazirla()          # isiklar sertlesir, toon malzeme ciftleri kurulur
-            if yalniz_aletler:
+            if yalniz_aletler or yalniz_kure:
                 ayh_toon_esik_yukle()   # hizli kip: tam karenin esikleri diskten (yamalar tabanla ayni kademede)
         log("kuruldu: %d nesne %.1fs" % (len(OBJS), time.time() - t1))
+        kure_ornek = max(16, int(AYAR['ornek_kare']) * ornek // max(1, int(AYAR['ornek'])))
 
-        if yalniz_aletler:
-            # KURYE_AYARLAR_SADECE=aletler: yalniz canli aletler ve alet cantasi (diskteki sahne.png bu betikle uretilmis olmali)
-            ays_aletler_yaz(px_x, px_y, ornek)
-            log("YALNIZ ASILI ALETLER VE ALET CANTASI bitti %.1fs" % (time.time() - t1))
+        if yalniz_aletler or yalniz_kure:
+            # KURYE_AYARLAR_SADECE=aletler: yalniz canli aletler ve alet cantasi; =kure: yalniz donen kure (diskteki sahne.png bu
+            # betikle uretilmis olmali)
+            if yalniz_aletler:
+                ays_aletler_yaz(px_x, px_y, ornek)
+                log("YALNIZ ASILI ALETLER VE ALET CANTASI bitti %.1fs" % (time.time() - t1))
+            if yalniz_kure:
+                try:
+                    ays_kure_kareleri(px_x, px_y, kure_ornek)
+                except Exception:
+                    log("HATA donen kure (kure donmez)\n" + traceback.format_exc())
+                log("YALNIZ DONEN KURE bitti %.1fs" % (time.time() - t1))
             return
 
         # 1) sahne (opak; spotlar sonuk)
@@ -3572,6 +4053,15 @@ def ana():
         except Exception:
             log("HATA canli aletler (atlandi)\n" + traceback.format_exc())
 
+        # 2c) donen kure (kure_yanik.png / kure_sonuk.png atlaslari, kure.json); cfg.json'da "kure": false kapatir
+        if bool(AYAR.get('kure', True)):
+            t3 = time.time()
+            try:
+                ays_kure_kareleri(px_x, px_y, kure_ornek)
+            except Exception:
+                log("HATA donen kure (atlandi: kure donmez)\n" + traceback.format_exc())
+            log("donen kure %.0f sn" % (time.time() - t3))
+
         # 3) yerlesim
         ays_yerlesim_yaz(px_x, px_y)
         log("ok ayarlar sahnesi %.1fs" % (time.time() - t1))
@@ -3579,6 +4069,12 @@ def ana():
         temizle()
         FLORESAN.clear()
         VURGU.clear()
+        for img in AYS_KURE_DURUM.get('resimler', []):
+            try:
+                bpy.data.images.remove(img)
+            except Exception:
+                pass
+        AYS_KURE_DURUM.clear()
         if AYS_TOON:
             TOON_DURUM.clear()
         try:

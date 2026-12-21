@@ -6,16 +6,18 @@
 # not okunsun diye panodaki notun ~1,10 katı (lambanın vurduğu kâğıt kadar). Akşam / gece kararması dokuda değil, kodda
 # (UiAnaMenuIpucuNot.cs: görünen ışık yamasının tonuyla boya çarpılır).
 # Işık yönü: tavandaki floresan ve sarkık lamba notun sağ üstünde -> gölge sol alta düşer (dokuya gömülü; boşluk payları USS'te).
-# Ölçek 2x: kâğıt gövdesi 572x232 (USS'te 286 px genişliğe gerilir), çevresinde gölge / düzensiz kenar payı.
+# Ölçek 2x: kâğıt gövdesi 572x296 (USS'te 286 x 148 px; u369: not sabit boyda, doku o orana göre: gerilmez), çevresinde
+# gölge / düzensiz kenar payı. Yapışkan şerit ve kalkık alt kenar bandı eski 232 piksellik gövdedeki boylarında kalır (OLCU).
 import math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Resources", "UI")
 SS = 3                                   # kenarlar için süper örnekleme
-GW, GH = 572, 232                        # kâğıt gövdesi (2x)
+GW, GH = 572, 296                        # kâğıt gövdesi (2x); u369: 232 → 296 (AnaMenu.uss > .ag-not height 148 px)
+OLCU = 232.0                             # şerit / bant boylarının ölçüsü (eski gövde boyu): not uzayınca onlar uzamaz
 PL, PT, PR, PB = 24, 12, 14, 34          # paylar: sol (gölge), üst, sağ, alt (gölge)
-W, H = GW + PL + PR, GH + PT + PB        # 610 x 278
+W, H = GW + PL + PR, GH + PT + PB        # 610 x 342
 GOLGE_DX, GOLGE_DY = -8, 12              # gölge sol alta
 
 def kenar_noktalari(rnd, puruz, kivrik):
@@ -72,7 +74,7 @@ def kirisiklar(rnd, adet, guc):
 def kivrik_golgesi(yy, xx, kivrik):
     """Alt kenar hafifçe kalkık (yapışkan not): alt şerit koyulaşır, en kenarda ince açık çizgi; sağ alt köşe daha çok."""
     y1 = PT + GH
-    t = np.clip((yy - (y1 - 0.24 * GH)) / (0.24 * GH), 0, 1)
+    t = np.clip((yy - (y1 - 0.24 * OLCU)) / (0.24 * OLCU), 0, 1)
     k = 1.0 - 0.13 * t ** 1.6
     if kivrik:
         kd = np.clip(1 - np.hypot((xx - (PL + GW)) / 120.0, (yy - y1) / 70.0), 0, 1)
@@ -100,8 +102,9 @@ def klasik_not():
     taban = np.array([219, 198, 146], np.float32)    # panodaki sarı not (199, 180, 133) x 1,10
     u = (xx - PL) / GW; v = (yy - PT) / GH
     isik = 1.025 - 0.05 * (1 - u) - 0.06 * v           # sağ üst aydınlık, sol alt loş
-    isik *= np.where(v < 0.16, 0.985, 1.0)             # üstte yapışkan şerit (biraz düz / mat)
-    isik *= 1 - 0.035 * np.clip(1 - np.abs(v - 0.16) / 0.012, 0, 1)   # şeridin bittiği ince iz
+    vu = (yy - PT) / OLCU                              # üstten, eski gövde boyu cinsinden (şerit uzamasın)
+    isik *= np.where(vu < 0.16, 0.985, 1.0)            # üstte yapışkan şerit (biraz düz / mat)
+    isik *= 1 - 0.035 * np.clip(1 - np.abs(vu - 0.16) / 0.012, 0, 1)   # şeridin bittiği ince iz
     isik *= kivrik_golgesi(yy, xx, True)
     isik += kirisiklar(rnd, 5, 0.7)
     isik *= 1 + gurultu(rnd, 9, 0.008) + gurultu(rnd, 0.6, 0.010)   # lif lekesi + ince tane
@@ -147,17 +150,18 @@ def toon_not():
     rnd = random.Random(2412)
     m = maske(kenar_noktalari(rnd, 0.35, True))
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    v = (yy - PT) / GH
+    vu = (yy - PT) / OLCU                             # üstten / alttan, eski gövde boyu cinsinden (şerit ve bant uzamasın)
+    va = (PT + GH - yy) / OLCU
     acik = np.array([255, 234, 114], np.float32)      # toon panodaki sarı not
     yapiskan = np.array([246, 224, 104], np.float32)  # üst şerit: bir ton koyu
     golgeli = np.array([232, 196, 86], np.float32)    # kalkık alt kenarın sert gölge bandı (sıcak)
     parilti = np.array([255, 246, 170], np.float32)
     rgb = np.zeros((H, W, 3), np.float32) + acik
-    rgb[v < 0.15] = yapiskan
+    rgb[vu < 0.15] = yapiskan
     # alt gölge bandı: dalgalı sert sınır, sağ altta genişler
     sinir = 0.905 - 0.07 * np.clip((xx - PL - GW * 0.55) / (GW * 0.45), 0, 1) ** 2 + 0.004 * np.sin(xx * 0.012)
-    rgb[v > sinir] = golgeli
-    rgb[(v > sinir - 0.022) & (v <= sinir)] = parilti   # kalkan kâğıdın üst kenarında ince açık çizgi
+    rgb[va < 1 - sinir] = golgeli
+    rgb[(va < 1 - sinir + 0.022) & (va >= 1 - sinir)] = parilti   # kalkan kâğıdın üst kenarında ince açık çizgi
     # çok hafif fırça lekesi (toon sahnedeki fırça dokusu kadar)
     rgb *= (1 + gurultu(rnd, 16, 0.006))[..., None]
     # kenar çizgisi: kâğıdın kendi koyu tonu (siyah kontur yok; sahnedeki toon nesneler gibi)

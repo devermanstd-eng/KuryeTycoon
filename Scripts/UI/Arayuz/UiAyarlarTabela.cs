@@ -6,7 +6,8 @@ namespace KuryeTycoon
     /// <summary>
     /// Ayarlar sahnesinin (atölye köşesi) "← Ana menü" tuşu ve ayar defterindeki kontrollerin küçük kod işleri. Görünüm
     /// AyarlarSahne.uss (klasik) ve AyarlarToon.uss'te; görseller Resources/UI/AyarlarKontrol/ (Tools/ayarlar_kontrol_gorselleri.py).
-    ///  • Tabela: "← Ana menü" atölyenin tavanından iki kısa zincirle sarkan emaye tabeladır (kobalt mavi, beyaz iç çerçeve;
+    ///  • Tabela: "← Ana menü" atölyenin tavanından iki kısa pirinç zincirle sarkan emaye tabeladır (çekmece etiketleri gibi
+    ///    koyu antrasit, pirinç kenar, krem iç çerçeve ve yazı; fare üstünde iç çerçeve ve yazı seçili sekme sarısına ısınır;
     ///    Kayıtlar'daki askıdaki anahtar etiketi ve Kurulum'daki "← Kayıtlar" damgası gibi sahnenin kendi eşyası). Zincirler
     ///    ekranın üst kenarından iner; tabela üst satırda eskisiyle aynı yerde (başlığın solunda), dil ne olursa olsun yazısına
     ///    göre genişler (9 dilim). Fare üstüne gelince girdiği yandan itilmiş gibi zincirlerinden hafifçe sallanır (sönümlü

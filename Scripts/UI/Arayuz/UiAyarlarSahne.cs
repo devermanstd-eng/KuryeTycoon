@@ -277,6 +277,7 @@ namespace KuryeTycoon
             }
 
             AyhKur(resimKap);   // KANCA: tıklanınca sallanan aletler ve açılan alet çantası (UiAyarlarAletler.cs): yamaların üstünde, canlılığın altında
+            AykKur(resimKap);   // KANCA: dil seçilince dönen masa küresi (UiAyarlarKure.cs): yamaların üstünde, canlılığın altında
             AycKur();   // KANCA: sahnenin canlılığı (UiAyarlarCanli.cs): yamaların üstünde, defterin ve düğmelerin altında
             // Defter sayfası: kaydırılan ayar içeriği kâğıdın yazı alanında (kontroller kâğıt dilinde: AyarlarSahne.uss)
             var tahta = U.El(aysTuval, "ays-tahta");
@@ -310,6 +311,7 @@ namespace KuryeTycoon
                 }
                 amSekmeler.Add(k.etiket);
             }
+            AykTikKur();   // KANCA: küreye tıklayınca / sürükleyince döner (UiAyarlarKure.cs): Dil nesnesinin tıklama alanının üstünde
 
             // Üst satır (ekran koordinatında; sahnede duvarın üst şeridi buna ayrıldı)
             var ust = U.Gecirgen(kok, "ays-ust");

@@ -45,7 +45,10 @@ namespace KuryeTycoon
             }
         }
 
-        static readonly string[] esyaAdlari = { "odul_tabela", "odul_sergi", "odul_panel", "odul_anahtarlik", "pirinc_plaka" };
+        // u370: üst kısım (Geri, başlık, açıklama) ve yakın görünümün paneli artık USS'ten (sahnenin boyalı tabela / kâğıt not
+        // dili; panel ödülün çerçevesinde): odul_tabela, odul_anahtarlik ve odul_panel kullanılmıyor. Kalanlar: üstüne gelince
+        // çıkan kutu (odul_sergi) ve yakın görünümün Kapat plakası (pirinc_plaka).
+        static readonly string[] esyaAdlari = { "odul_sergi", "pirinc_plaka" };
 
         /// <summary>u366: toon arayüzün ödül duvarı eşyaları üretilmiş mi (Resources/UI/ArayuzToon/; hepsi gerekli). Perde her
         /// kurulduğunda bakılır (az: perde yalnız açılışta, dil ya da stil değişince kurulur).</summary>
@@ -192,8 +195,8 @@ namespace KuryeTycoon
             if (odToonStil != null) odPerde.styleSheets.Add(odToonStil);
             else Debug.LogWarning("Ödül duvarı toon stili bulunamadı: Resources/UI/Arayuz/OdulDuvariToon.uss");
             odPerde.AddToClassList("od-toon");
-            // u366: Geri, başlık, açıklama, bilgi kutusu ve yakın kartın plakası sahnenin eşyaları (kurulum_form.py > esya_odul_*:
-            // Resources/UI/ArayuzToon/odul_*.png). Biri bile yoksa sınıf eklenmez: görünüm USS'ten çizilen pirinç / ceviz (klasikle aynı)
+            // u366: bilgi kutusu ve Kapat plakası sahnenin eşyaları (kurulum_form.py > esya_odul_*: Resources/UI/ArayuzToon/;
+            // u370: üst kısım ve yakın panel USS'ten). Biri bile yoksa sınıf eklenmez: görünüm USS'ten (klasikle aynı)
             odPerde.EnableInClassList("od-esyali", OdToon.EsyalarVar);
             odSonYenileme = -10f;   // stil değişince yeniden kurulduysa duvar hemen dolsun
             var perde = odPerde;

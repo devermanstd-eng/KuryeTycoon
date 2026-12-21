@@ -74,7 +74,11 @@ namespace KuryeTycoon
             {
                 if (masaEsya)
                 {
-                    if (b.ClassListContains("ilk")) b.AddToClassList(kutuAnahtarVar ? "rp-anahtar-kutu" : penseVar ? "rp-pense" : "rp-silgi");
+                    if (b.ClassListContains("ilk"))
+                    {
+                        b.AddToClassList(kutuAnahtarVar ? "rp-anahtar-kutu" : penseVar ? "rp-pense" : "rp-silgi");
+                        if (kutuAnahtarVar) RpAnahtarBol(b);   // u369: anahtar + sallanan etiket, yazı etikete sığar
+                    }
                     else if (b.ClassListContains("vurgu"))
                     {
                         if (damgaVar) RpDamgaKur(b);   // u323: Kurulum'daki lastik damga ve ıstampa
@@ -186,6 +190,309 @@ namespace KuryeTycoon
             sahne.RegisterCallback<GeometryChangedEvent>(_ => Yerles());
             ust?.RegisterCallback<GeometryChangedEvent>(_ => Yerles());
             perde.schedule.Execute(Yerles);   // ilk karede olaylar gelmeden kurulduysa
+        }
+
+        // ==== u369: "Puanları geri al" anahtarı iki parça: anahtar (solda) ve ipine bağlı etiket (sağda, yazı onun üstünde) ====
+        // Tek resim (kutu_anahtar.png, 640×190) kodda ikiye kesilir (ScKesitYerles'teki gibi background-size / -position ile; yeni
+        // resim yok): kesim ipin geçtiği yerde, etiketin delik halkasının hemen solunda. Etiket deliğinden (ipin bağlandığı nokta)
+        // dönen sönümlü bir sarkaçtır (UiAyarlarTabela.cs'deki tabela sallanmasının yöntemi): üstüne gelince girdiği yandan itilir,
+        // fare üstünde gezindikçe hareketin dikey bileşeniyle hafifçe dürtülür, biraz kalkar (gölgesi yana-aşağı kayar); anahtar
+        // yarım dereceyle bir derece arasında döner ve hafifçe parlar. Çıkınca sönüm artar: salınım birkaç kez küçülerek yumuşakça
+        // durur, kalkma ve parlama geri iner. Yazılar etiketin kırmızı çerçevesinin İÇİNE sığar (RpAnahtarSigdir).
+
+        /// <summary>kutu_anahtar.png içindeki yerler (resim pikseli): boy, kesim sütunu, anahtar halkasının ortası, etiket deliği,
+        /// yazı alanı (kırmızı çerçeve 346–612 × 39–150; içinden birkaç piksel pay).</summary>
+        const float RakG = 640f, RakY = 190f, RakKesim = 296f;
+        static readonly Vector2 RakHalka = new Vector2(66f, 86f), RakDelik = new Vector2(323f, 95f);
+        static readonly Rect RakYaziAlani = new Rect(352f, 44f, 254f, 101f);
+
+        // sarkaç: doğal frekans ~1,1 Hz (k = (2π·1,1)²); üstündeyken az sönüm (birkaç salınım), çıkınca çok (yumuşak duruş)
+        const float RakYay = 47.8f, RakSonumUst = 2.0f, RakSonumCik = 6.5f, RakItis = 34f, RakDurtu = 0.9f, RakEnCok = 9f, RakHizEnCok = 70f;
+
+        /// <summary>Bir anahtar düğmesinin parçaları ve sarkaç durumu (pano her kurulduğunda yenisi).</summary>
+        sealed class RpAkDurum
+        {
+            public Button b;
+            public VisualElement anahtar, etiket, golge, yazi;
+            public Label baslik, alt;
+            public float aci, hiz, kalk, anahtarAci, son = -1f, birikenDy;
+            public bool ustunde, oncekiUstunde, durgun = true;
+            public Vector2 fare;
+            public bool fareVar;
+            public string sigAnahtar;
+        }
+        RpAkDurum rpAk;
+        VisualElement rpAkFarePerde;
+
+        void RpAnahtarBol(Button b)
+        {
+            if (b == null || b.ClassListContains("rp-ak-bolu")) return;
+            var doku = Resources.Load<Texture2D>("UI/ArayuzToon/kutu_anahtar");
+            if (doku == null) return;
+            b.AddToClassList("rp-ak-bolu");
+            var d = new RpAkDurum { b = b };
+            rpAk = d;
+            d.anahtar = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.anahtar.AddToClassList("rp-ak-anahtar");
+            d.golge = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.golge.AddToClassList("rp-ak-golge");
+            d.etiket = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.etiket.AddToClassList("rp-ak-etiket");
+            d.yazi = new VisualElement { pickingMode = PickingMode.Ignore };
+            d.yazi.AddToClassList("rp-ak-yazi");
+            foreach (var e in new[] { d.anahtar, d.golge, d.etiket }) e.style.backgroundImage = new StyleBackground(doku);
+            // düğmenin yazıları (MasaDugme: masa-dg-yazi, masa-dg-alt) etiketin yazı alanına taşınır; etiketle birlikte sallanırlar
+            var yazilar = new System.Collections.Generic.List<Label>();
+            foreach (var c in b.Children()) if (c is Label l) yazilar.Add(l);
+            foreach (var l in yazilar)
+            {
+                if (l.ClassListContains("masa-dg-yazi") && d.baslik == null) d.baslik = l;
+                else if (l.ClassListContains("masa-dg-alt") && d.alt == null) d.alt = l;
+                d.yazi.Add(l);
+            }
+            d.etiket.Add(d.yazi);
+            // gölge etiketin altında (önce eklenir), ikisi de anahtarın çocuğu: anahtar dönünce ip kopmaz
+            d.anahtar.Add(d.golge);
+            d.anahtar.Add(d.etiket);
+            b.Insert(0, d.anahtar);
+
+            b.RegisterCallback<GeometryChangedEvent>(_ => RpAnahtarYerles(d));
+            d.yazi.RegisterCallback<GeometryChangedEvent>(_ => RpAnahtarSigdir(d));
+            // basınca: küçük bir dürtü (bırakınca onay akışı / sıfırlama, değişmez)
+            b.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (e.button != 0) return;
+                d.hiz += (d.aci >= 0f ? 1f : -1f) * RakItis * 0.45f;
+            }, TrickleDown.TrickleDown);
+            RpAnahtarFareKaydet();
+            b.schedule.Execute(() => RpAnahtarAdim(d)).Every(16);
+        }
+
+        /// <summary>Fare perdenin üstünde izlenir (düğme pasifken, harcanan puan 0, düğmenin kendi olayları gelmez ama etiket yine
+        /// sallanmalı): olayın hedefi (en üstteki eleman) anahtar düğmesi ya da çocuğuysa fare üstünde. Odak katmanı ya da bilgi
+        /// kutusu üstünü örterse hedef o olur: sallanmaz. Perde kalıcı olduğundan bir kez kaydedilir; o anki düğme rpAk'tan.</summary>
+        void RpAnahtarFareKaydet()
+        {
+            if (panoPerde == null || rpAkFarePerde == panoPerde) return;
+            rpAkFarePerde = panoPerde;
+            panoPerde.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                var d = rpAk;
+                if (d == null || d.b == null || d.b.panel == null) return;
+                Vector2 p = e.position;
+                bool ust = false;
+                for (var h = e.target as VisualElement; h != null; h = h.parent) if (h == d.b) { ust = true; break; }
+                if (ust && d.ustunde && d.fareVar) d.birikenDy += p.y - d.fare.y;
+                d.fare = p;
+                d.fareVar = true;
+                d.ustunde = ust;
+            }, TrickleDown.TrickleDown);
+            panoPerde.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                var d = rpAk;
+                if (d == null) return;
+                d.ustunde = false;
+                d.fareVar = false;
+            });
+        }
+
+        /// <summary>Parçaların yeri ve resim kesitleri düğmenin o anki boyundan (alt şeritte 340×101, kapağın üstünde 300×89;
+        /// düğmenin scale'i yerleşimi değiştirmez).</summary>
+        static void RpAnahtarYerles(RpAkDurum d)
+        {
+            float W = d.b.layout.width, H = d.b.layout.height;
+            if (float.IsNaN(W) || float.IsNaN(H) || W < 2f || H < 2f) return;
+            float fx = W / RakG, fy = H / RakY;
+            float kes = RakKesim * fx;
+            var a = d.anahtar;
+            a.style.left = 0f;
+            a.style.top = 0f;
+            a.style.width = kes;
+            a.style.height = H;
+            a.style.backgroundSize = new BackgroundSize(W, H);
+            a.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, 0f);
+            a.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, 0f);
+            a.style.transformOrigin = new TransformOrigin(RakHalka.x * fx, RakHalka.y * fy, 0f);
+            foreach (var e in new[] { d.golge, d.etiket })
+            {
+                e.style.left = kes;
+                e.style.top = 0f;
+                e.style.width = W - kes;
+                e.style.height = H;
+                e.style.backgroundSize = new BackgroundSize(W, H);
+                e.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Left, -kes);
+                e.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, 0f);
+                e.style.transformOrigin = new TransformOrigin((RakDelik.x - RakKesim) * fx, RakDelik.y * fy, 0f);
+            }
+            var y = d.yazi;
+            y.style.left = (RakYaziAlani.x - RakKesim) * fx;
+            y.style.top = RakYaziAlani.y * fy;
+            y.style.width = RakYaziAlani.width * fx;
+            y.style.height = RakYaziAlani.height * fy;
+        }
+
+        /// <summary>~60/sn: sönümlü sarkaç, kalkma, anahtarın dönüşü ve parlaması. Her şey durunca hiçbir şey yazmaz.</summary>
+        static void RpAnahtarAdim(RpAkDurum d)
+        {
+            if (d.b == null || d.b.panel == null) return;
+            float simdi = Time.unscaledTime;
+            float dt = d.son < 0f ? 0.016f : Mathf.Clamp(simdi - d.son, 0.001f, 0.05f);
+            d.son = simdi;
+            bool ust = d.ustunde;
+            if (ust && !d.oncekiUstunde)
+            {
+                // girdiği yandan itilir: düğmenin üst yarısından girince etiketin ucu aşağı iner (saat yönü: açı artı)
+                float orta = d.b.worldBound.center.y;
+                float yon = d.fareVar && d.fare.y > orta ? -1f : 1f;
+                d.hiz += yon * RakItis;
+                d.birikenDy = 0f;
+            }
+            d.oncekiUstunde = ust;
+            if (ust && d.birikenDy != 0f)
+            {
+                // üstünde gezinirken: dikey hareket etiketi o yöne hafifçe dürter (aşağı → saat yönü)
+                d.hiz += Mathf.Clamp(d.birikenDy * RakDurtu, -14f, 14f);
+                d.birikenDy = 0f;
+            }
+            else d.birikenDy = 0f;
+
+            float hedefKalk = ust ? 1f : 0f;
+            bool durdu = !ust && Mathf.Abs(d.aci) < 0.02f && Mathf.Abs(d.hiz) < 0.05f && d.kalk < 0.002f && Mathf.Abs(d.anahtarAci) < 0.01f;
+            if (durdu)
+            {
+                if (!d.durgun) RpAnahtarYaz(d, 0f, 0f, 0f);
+                d.aci = d.hiz = d.kalk = d.anahtarAci = 0f;
+                d.durgun = true;
+                return;
+            }
+            d.durgun = false;
+            float sonum = ust ? RakSonumUst : RakSonumCik;
+            // yarı örtük Euler (kararlı): önce hız, sonra açı
+            d.hiz = Mathf.Clamp(d.hiz + (-RakYay * d.aci - sonum * d.hiz) * dt, -RakHizEnCok, RakHizEnCok);
+            d.aci = Mathf.Clamp(d.aci + d.hiz * dt, -RakEnCok, RakEnCok);
+            d.kalk += (hedefKalk - d.kalk) * (1f - Mathf.Exp(-dt * (ust ? 9f : 6f)));
+            // anahtar: üstündeyken bir derece döner, etiketin salınımına ters yönde çok az eşlik eder (ip çeker)
+            float anahtarHedef = -1.1f * d.kalk - 0.1f * d.aci;
+            d.anahtarAci += (anahtarHedef - d.anahtarAci) * (1f - Mathf.Exp(-dt * 8f));
+            RpAnahtarYaz(d, d.aci, d.kalk, d.anahtarAci);
+        }
+
+        static void RpAnahtarYaz(RpAkDurum d, float aci, float kalk, float anahtarAci)
+        {
+            var r = new Rotate(new Angle(aci, AngleUnit.Degree));
+            float sk = 1f + 0.025f * kalk;
+            var olcek = new Scale(new Vector3(sk, sk, 1f));
+            d.anahtar.style.rotate = new Rotate(new Angle(anahtarAci, AngleUnit.Degree));
+            // parlama: dinlenirken resim %95 parlaklıkta, üstüne gelince tam (pirinç hafifçe ışır)
+            float p = Mathf.Lerp(0.95f, 1f, kalk);
+            d.anahtar.style.unityBackgroundImageTintColor = new Color(p, p, p, 1f);
+            d.etiket.style.rotate = r;
+            d.etiket.style.scale = olcek;
+            // gölge: etiket kalktıkça sağa-aşağı kayar ve koyulaşır; salınımı biraz geriden izler
+            d.golge.style.rotate = new Rotate(new Angle(aci * 0.85f, AngleUnit.Degree));
+            d.golge.style.scale = olcek;
+            d.golge.style.translate = new Translate(3f * kalk, 4f * kalk);
+            d.golge.style.opacity = 0.22f * kalk;
+        }
+
+        /// <summary>u369: bir yazının ölçüsü (anahtar etiketi ve ana menünün ipucu notu, UiAnaMenuIpucuNot.cs): belirteçlerin (sözcük; Çince / Japonca'da tek tek karakter) eni, boşluk eni ve satır
+        /// yüksekliği yazının o anki boyunda (f0); başka boylar orantıyla bulunur.</summary>
+        sealed class SigOlcu { public float[] gen; public bool[] bitisik; public bool[] kirilir; public float bosluk, satirY, f0; }
+
+        static SigOlcu SigOlc(Label l)
+        {
+            if (l == null || string.IsNullOrEmpty(l.text)) return null;
+            float f0 = l.resolvedStyle.fontSize;
+            if (float.IsNaN(f0) || f0 <= 0f) return null;
+            Vector2 Olc(string s) => l.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            var gen = new System.Collections.Generic.List<float>();
+            var bit = new System.Collections.Generic.List<bool>();
+            var kir = new System.Collections.Generic.List<bool>();
+            var sozcukler = l.text.Replace('\n', ' ').Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var w in sozcukler)
+            {
+                bool cjk = false;
+                foreach (char c in w) if ((c >= 0x2E80 && c < 0xA000) || (c >= 0xF900 && c < 0xFB00) || (c >= 0xFF00 && c < 0xFFF0)) { cjk = true; break; }
+                if (cjk)
+                {
+                    for (int i = 0; i < w.Length; i++)
+                    {
+                        gen.Add(Olc(w[i].ToString()).x);
+                        bit.Add(i > 0);
+                        kir.Add(true);
+                    }
+                }
+                else { gen.Add(Olc(w).x); bit.Add(false); kir.Add(false); }
+            }
+            var ag = Olc("Ag");
+            float bosluk = Olc("a a").x - Olc("aa").x;
+            if (gen.Count == 0 || float.IsNaN(ag.y) || ag.y < 1f) return null;
+            for (int i = 0; i < gen.Count; i++) if (float.IsNaN(gen[i])) return null;
+            return new SigOlcu { gen = gen.ToArray(), bitisik = bit.ToArray(), kirilir = kir.ToArray(), bosluk = Mathf.Max(0f, bosluk), satirY = ag.y, f0 = f0 };
+        }
+
+        /// <summary>Yazı f boyunda aw enine kaç satıra sarılır (Unity'nin sözcük sarması gibi); bir sözcük tek başına sığmıyorsa -1.</summary>
+        static int SigSatir(SigOlcu o, float f, float aw)
+        {
+            float k = f / o.f0;
+            int satir = 1;
+            float x = 0f;
+            for (int i = 0; i < o.gen.Length; i++)
+            {
+                float w = o.gen[i] * k;
+                if (w > aw && !o.kirilir[i]) return -1;
+                float ara = x <= 0f || o.bitisik[i] ? 0f : o.bosluk * k;
+                if (x > 0f && x + ara + w > aw) { satir++; x = w; }
+                else x += ara + w;
+            }
+            return satir;
+        }
+
+        /// <summary>
+        /// u369: etiketin yazıları kırmızı çerçevenin içine TAMAMEN sığsın, her dilde. Önce etiketin alanı kullanılır: başlık tek
+        /// satırda olabildiğince büyük (14 → 10,5 px), alt yazı başlığın ~%70–80'i ve en çok üç satır; olmuyorsa başlık da iki
+        /// satıra kırılır ve ikisi birlikte 8 / 7 px'e kadar küçülür. Ölçü gerçek yazı tipiyle (MeasureTextSize, sözcük sözcük);
+        /// metin, alan ya da yazı tipi değişmedikçe yeniden hesaplanmaz (boy değişince gelen yerleşim olayı döngüye girmez).
+        /// </summary>
+        static void RpAnahtarSigdir(RpAkDurum d)
+        {
+            if (d.baslik == null || d.yazi.panel == null) return;
+            float aw = d.yazi.layout.width, ah = d.yazi.layout.height;
+            if (float.IsNaN(aw) || float.IsNaN(ah) || aw < 8f || ah < 8f) return;
+            var fd = d.baslik.resolvedStyle.unityFontDefinition;
+            string yaziTipi = (fd.fontAsset != null ? fd.fontAsset.name : "") + "/" + (fd.font != null ? fd.font.name : "");
+            string anahtar = d.baslik.text + "|" + (d.alt != null ? d.alt.text : "") + "|" + aw.ToString("F1") + "|" + ah.ToString("F1") + "|" + yaziTipi;
+            if (anahtar == d.sigAnahtar) return;
+            var ob = SigOlc(d.baslik);
+            if (ob == null) return;
+            var oa = d.alt != null && d.alt.resolvedStyle.display != DisplayStyle.None ? SigOlc(d.alt) : null;
+            d.sigAnahtar = anahtar;
+            // ölçü payı: yazı tipinin iç boşlukları ve yuvarlama için %4
+            float en = aw * 0.96f, boy = ah * 0.96f;
+            const float ara = 2f;
+            bool Dene(float t, float s, int baslikEnCok)
+            {
+                int lb = SigSatir(ob, t, en);
+                if (lb < 1 || lb > baslikEnCok) return false;
+                float h = lb * ob.satirY * t / ob.f0;
+                if (oa != null)
+                {
+                    int la = SigSatir(oa, s, en);
+                    if (la < 1 || la > 3) return false;
+                    h += ara + la * oa.satirY * s / oa.f0;
+                }
+                return h <= boy;
+            }
+            float bt = 8f, bs = 7f;
+            bool bulundu = false;
+            for (float t = 14f; t >= 10.5f - 0.01f && !bulundu; t -= 0.5f)
+                for (float s = Mathf.Min(11f, Mathf.Round(t * 1.6f) * 0.5f); s >= Mathf.Max(8f, t * 0.68f) - 0.01f; s -= 0.5f)
+                    if (Dene(t, s, 1)) { bt = t; bs = s; bulundu = true; break; }
+            for (float t = 13f; t >= 8f - 0.01f && !bulundu; t -= 0.5f)
+                for (float s = Mathf.Min(10f, Mathf.Round(t * 1.64f) * 0.5f); s >= Mathf.Max(7f, t * 0.68f) - 0.01f; s -= 0.5f)
+                    if (Dene(t, s, 2)) { bt = t; bs = s; bulundu = true; break; }
+            d.baslik.style.fontSize = bt;
+            if (d.alt != null) d.alt.style.fontSize = bs;
         }
 
         /// <summary>

@@ -922,3 +922,47 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust:hover:active { rotate: -1deg; translate: 0 1px; }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust .masa-dg-yazi { font-size: 13px; }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust .masa-dg-alt { font-size: 10px; }
+
+/* ==== u369 (Erman: etiketteki yazılar etiketten taşıyordu; üstüne gelince daha kaliteli bir hareket): anahtar kodda iki parçaya
+   ayrılır (UiRozetToonArayuz.cs > RpAnahtarBol): solda anahtar, sağda ipine bağlı etiket; ikisi de kutu_anahtar.png'nin kesiti.
+   Düğmenin kendi resmi ve iç boşluğu yok; yazılar etiketin kırmızı çerçevesinin içindeki alanda (rp-ak-yazi), boyları koddan
+   (sığdırma). Üstüne gelme / basma hareketi kodda (sarkaç): USS'teki dönme / kalkma geçişleri burada etkisiz. */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu:hover {
+    background-image: none;
+    padding: 0;
+    overflow: visible;
+    rotate: -2deg;
+    translate: 0 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust.rp-ak-bolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust.rp-ak-bolu:hover {
+    padding: 0;
+    rotate: -1deg;
+    translate: 0 0;
+}
+.pano-perde .rp-ak-anahtar,
+.pano-perde .rp-ak-etiket,
+.pano-perde .rp-ak-golge {
+    position: absolute;
+    background-repeat: no-repeat;
+    overflow: visible;
+}
+.pano-perde .rp-ak-golge { -unity-background-image-tint-color: rgb(30, 18, 10); opacity: 0; }
+.pano-perde Button.rp-anahtar-kutu.tehlike .rp-ak-etiket { -unity-background-image-tint-color: rgb(255, 196, 184); }
+.pano-perde .rp-ak-yazi {
+    position: absolute;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-alt {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-alt { margin-top: 2px; }

@@ -14,6 +14,10 @@ namespace KuryeTycoon
     ///    katmanlarıyla aynı, AmgKatmanTonGuncelle; klasik render'da isikTon yok: aşağıdaki ölçülmüş tablo) kâğıdın ve bandın
     ///    boyasına (çarpım) ve yazıların rengine (AmgTonla: doygunluk + çarpım) uygulanır. Yazıların asıl renkleri USS'ten,
     ///    ilk yerleşimden sonra bir kez okunur; sonra satır içi renk yazılır (USS'teki renk değişirse menü yeniden kurulunca alınır).
+    ///  • u369 (Erman: "sabit bir boyuta sabit olsun; ipucunun uzunluğuna göre büyüklüğü değişiyor"): not SABİT boyda (AnaMenu.uss
+    ///    > u369: 286 × 144 px; en uzun Türkçe ipucu 15,5 px el yazısıyla 4 satır, yazı alanı bu 4 satırlık yer). Metin alanın
+    ///    üstünden başlar; uzun dillerde (Almanca, İspanyolca, Rusça... 5 satıra taşan) yazı boyu kademeli küçülür (AgNotSigdir).
+    ///    İpucu değişince kutu hiç oynamaz; kâğıt dokusu da bu orana göre üretildi (Tools/ipucu_notu.py, gerilmez).
     /// </summary>
     public partial class GameUI
     {
@@ -23,6 +27,11 @@ namespace KuryeTycoon
         readonly List<Color> agNotTaban = new List<Color>();
         bool agNotTabanAlindi, agNotTonYazildi;
         Vector4 agNotTon = Vector4.one;
+        // u369: yazı boyu sığdırma: USS'teki asıl boy (satır içi boy yazılmadan önce okunur) ve son ölçülen metin / alan / yazı tipi
+        float agNotTabanBoy;
+        string agNotSigAnahtar;
+        /// <summary>u369: uzun dillerde yazı bundan fazla küçülmez (asıl boyun oranı); yine sığmazsa alan kırpar (taşmaz).</summary>
+        const float AgNotEnKucukOran = 0.66f;
 
         /// <summary>Kâğıt ve bandın dokudaki ortalama rengi (Tools/ipucu_notu.py ile aynı): boya çarpanı bu rengin tonlanmış hâlinden.</summary>
         static readonly Color AgNotKagitKlasik = new Color(219f / 255f, 198f / 255f, 146f / 255f), AgNotBantKlasik = new Color(176f / 255f, 150f / 255f, 108f / 255f);
@@ -48,6 +57,16 @@ namespace KuryeTycoon
             if (amIpucuNo != null) agNotYazilar.Add(amIpucuNo);
             if (amIpucuYazi != null) agNotYazilar.Add(amIpucuYazi);
             if (amIpucuSure != null) agNotYazilar.Add(amIpucuSure);
+            // u369: not sabit boyda; metin yazı alanına sığsın diye boyu ipucu değiştikçe (AmIpucuYaz) seçilir. Metin değişince
+            // alanın boyu değişmediği için yerleşim olayı gelmez: ~60/sn yalnız metne bakılır (değişmediyse hiçbir şey yapmaz).
+            agNotTabanBoy = 0f;
+            agNotSigAnahtar = null;
+            if (amIpucuYazi != null)
+            {
+                var yazi = amIpucuYazi;
+                yazi.RegisterCallback<GeometryChangedEvent>(_ => AgNotSigdir());
+                yazi.schedule.Execute(AgNotSigdir).Every(16);
+            }
             bool toon = amMenu != null && amMenu.ClassListContains("am-toon");   // dil:yok
             if (toon) return;
             var normal = AnaMenuGorselleri.ToonYazi;
@@ -56,6 +75,44 @@ namespace KuryeTycoon
             if (amIpucuYazi != null) amIpucuYazi.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(normal));
             if (amIpucuNo != null) amIpucuNo.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(normal));
             if (agNotEtiket != null) agNotEtiket.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(kalin != null ? kalin : normal));
+        }
+
+        /// <summary>
+        /// u369: ipucu metni notun yazı alanına (sabit boy) sığsın: asıl boyda (toon 15,5, klasik 14,5 px) sığıyorsa o, sığmıyorsa
+        /// yarım piksel yarım piksel küçülür (en çok asıl boyun AgNotEnKucukOran'ı). Ölçü gerçek yazı tipiyle, sözcük sözcük
+        /// (SigOlc / SigSatir, UiRozetToonArayuz.cs); metin, alan ya da yazı tipi değişmedikçe yeniden ölçülmez.
+        /// </summary>
+        void AgNotSigdir()
+        {
+            var l = amIpucuYazi;
+            if (l == null || l.panel == null || amIpucu == null || !amIpucu.ClassListContains("ag-not")) return;
+            var cr = l.contentRect;
+            float w = cr.width, h = cr.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w < 20f || h < 10f) return;
+            var fd = l.resolvedStyle.unityFontDefinition;
+            string yaziTipi = (fd.fontAsset != null ? fd.fontAsset.name : "") + "/" + (fd.font != null ? fd.font.name : "");
+            string metin = l.text ?? "";
+            string anahtar = metin + "|" + w.ToString("F1") + "|" + h.ToString("F1") + "|" + yaziTipi;
+            if (anahtar == agNotSigAnahtar) return;
+            if (agNotTabanBoy <= 0f)
+            {
+                float rb = l.resolvedStyle.fontSize;
+                if (float.IsNaN(rb) || rb <= 0f) return;
+                agNotTabanBoy = rb;   // ilk ölçümde satır içi boy henüz yazılmadı: USS'teki asıl boy
+            }
+            agNotSigAnahtar = anahtar;
+            if (metin.Length == 0) return;
+            var o = SigOlc(l);
+            if (o == null) { agNotSigAnahtar = null; return; }
+            float taban = agNotTabanBoy, enAz = Mathf.Max(9f, taban * AgNotEnKucukOran);
+            float secilen = enAz;
+            // ölçü payı: yazı tipinin iç boşlukları ve yuvarlama için en %3, boy %2
+            for (float f = taban; f >= enAz - 0.01f; f -= 0.5f)
+            {
+                int n = SigSatir(o, f, w * 0.97f);
+                if (n >= 1 && n * o.satirY * f / o.f0 <= h * 0.98f) { secilen = f; break; }
+            }
+            if (Mathf.Abs(l.resolvedStyle.fontSize - secilen) > 0.01f) l.style.fontSize = secilen;
         }
 
         /// <summary>

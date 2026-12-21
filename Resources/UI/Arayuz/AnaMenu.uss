@@ -1065,6 +1065,27 @@
 .anamenu-zemin.am-garaj .ag-not .am-ipucu-yazi { font-size: 14.5px; color: rgb(30, 32, 48); }
 /* süre çizgisi: metnin altında kurşun kalem çizgisi (sağ kenara taşmasın) */
 .anamenu-zemin.am-garaj .ag-not .am-ipucu-sure { left: 18px; bottom: 9px; height: 2px; max-width: 250px; border-radius: 1px; background-color: rgba(30, 32, 48, 0.35); }
+/* u369 (Erman: "sabit bir boyuta sabit olsun; ipucunun uzunluğuna göre büyüklüğü değişiyor, hoş olmuyor"): not SABİT boyda,
+   ipucu değişince hiç oynamaz. 286 × 148: en uzun Türkçe ipucu (yoğun saatler) toon'da 15,5 px el yazısıyla 4 satır (Comic
+   Relief satır yüksekliği 1,395 em: 4 × 21,6 = 86,5 px), yazı alanı başlıktan sonra kalan ~92 px. Metin alanın üstünden başlar
+   (ipuçları arasında ilk satır yerinde durur); 4 satıra sığmayan dillerde (Almanca, İspanyolca, Rusça...) yazı boyu koddan
+   yarım piksel yarım piksel küçülür (UiAnaMenuIpucuNot.cs > AgNotSigdir). Kâğıt dokusu bu orana göre (Tools/ipucu_notu.py). */
+.anamenu-zemin.am-garaj .am-ipucu.ag-not {
+    height: 148px;
+    min-height: 148px;
+    max-height: 148px;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-bas { flex-shrink: 0; }
+.anamenu-zemin.am-garaj .ag-not .am-ipucu-yazi {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+    -unity-text-align: upper-left;
+    overflow: hidden;
+}
 
 /* ---- son oyun: sağ altta cam kart; üstte şirket renginde şerit (renk koddan), ad, gün ve tarih, kasa */
 .anamenu-zemin.am-garaj .am-son.ag-son {

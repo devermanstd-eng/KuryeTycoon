@@ -1,0 +1,477 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace KuryeTycoon
+{
+    /// <summary>
+    /// Ayarlar sahnesindeki dönen masa küresinin kareleri (Resources/UI/Ayarlar/kure.json; toon render'da UI/AyarlarToon/).
+    /// Tools/Blender/ayarlar_sahne.py > "dönen küre" yazar. x0..y1: karelerin sahnedeki yeri, tx0..ty1: kürenin kutusu (tıklama ve
+    /// sürükleme), cx / cy / r: merkezi ve ekrandaki yarıçapı (resim genişliğine oran); hepsi 0–1 (x sağa, y aşağı). yanik / sonuk:
+    /// atlasların adı (Dil spotu yanık / sönük). Atlas sutun × satir hücre (hücre hucreG × hucreY piksel, kare içinde pay kadar
+    /// içeride, kareG × kareY); kare k üstten k / sutun. satırda, k % sutun. sütunda. Kare k'da kameraya bakan boylam
+    /// boylam0 + k × adim (derece, doğu +). genislik / yukseklik: sahnenin çizildiği boy.
+    /// </summary>
+    [Serializable]
+    public class AykDosya
+    {
+        public int surum, genislik, yukseklik, kare, sutun, satir, hucreG, hucreY, kareG, kareY, pay, atlasG, atlasY;
+        public float x0, y0, x1, y1, tx0, ty0, tx1, ty1, cx, cy, r, boylam0, adim, sahneBoylam, egim;
+        public bool gercek;
+        public string yanik, sonuk;
+
+        public bool Gecerli => kare >= 2 && sutun >= 1 && satir >= 1 && sutun * satir >= kare && kareG > 0 && kareY > 0
+                               && hucreG >= kareG && hucreY >= kareY && atlasG >= sutun * hucreG && atlasY >= satir * hucreY
+                               && x1 > x0 && y1 > y0 && tx1 > tx0 && ty1 > ty0 && adim > 0f
+                               && !string.IsNullOrEmpty(yanik) && !string.IsNullOrEmpty(sonuk);
+
+        /// <summary>Gösterilen render'ın klasöründen okur; dosya yoksa ya da okunamazsa null (küre dönmez, sahne eskisi gibi).</summary>
+        public static AykDosya Yukle()
+        {
+            var ta = Resources.Load<TextAsset>(AyarlarSahneGorselleri.Onek + "kure");   // dil:yok (dosya adı)
+            if (ta == null) return null;
+            try { return JsonUtility.FromJson<AykDosya>(ta.text); }
+            catch (Exception) { return null; }
+        }
+    }
+
+    /// <summary>
+    /// Ayarlar sahnesinin (atölye köşesi) dönen masa küresi (UiAyarlarSahne.cs > AysKur çağırır: AykKur ve AykTikKur). Kürenin yüzü
+    /// gerçek Dünya (NASA Blue Marble; Blender'da render). Yalnız görsel tepki: dil değiştirme mantığına dokunmaz, kayda bir şey yazmaz.
+    ///  • Bir dil seçilince (arayüz yeni dille yeniden kurulur; açı ve dönüş statik alanlarda, kurulumdan kurulumu geçer) küre o dilin
+    ///    ülkesi / bölgesi kameraya bakacak şekilde kısa yoldan, yumuşak (ease-in-out, 0,9–1,4 sn) döner; yatak hışırtısı çalar.
+    ///    Ayarlar açılınca seçili dilin ülkesi önde durur.
+    ///  • Küreye tıklanınca (Dil sekmesi seçilir) bir tur atıp yine dilin ülkesinde durur; sürüklenince elle döner (bırakınca
+    ///    savrulur, yavaşlar, en yakın kareye oturur). Fare üstündeyken çok yavaş kendiliğinden döner. Bir süre dokunulmazsa
+    ///    yumuşakça dilin ülkesine döner.
+    ///  • Kareler önceden render (72 kare, 5° adım): iki atlas. Sönük atlas (spot sönük) vurgu yamalarının üstünde (küre hep dolu),
+    ///    yanık atlas onun üstünde, Dil'in vurgu yamasıyla (vurgu_dil.png) AYNI saydamlıkta: spot yanıp sönerken birlikte. Dönerken
+    ///    iki komşu kare arasında çapraz geçiş (akıcı), dururken tam kare (çift görüntü yok).
+    /// Dosyalar yoksa (henüz render edilmedi) ya da sahnenin boyuyla tutmuyorsa hiçbir şey kurulmaz (sahnedeki duran küre kalır).
+    /// Görünüm: AyarlarSahne.uss > "ayk-".
+    /// </summary>
+    public partial class GameUI
+    {
+        /// <summary>Fare üstündeyken kendiliğinden dönüş (derece / sn; batıdan doğuya, gerçek Dünya gibi), dokunulmayınca dilin
+        /// ülkesine dönmeden önceki bekleme (sn), sürüklemeden sonra savrulmanın sönümü (1 / sn).</summary>
+        const float AykUstundeHiz = 6f, AykBekle = 3.5f, AykSonum = 3.2f;
+
+        AykDosya aykDosya;
+        Sprite[] aykYanikK, aykSonukK;
+        VisualElement aykKap, aykSonukA, aykSonukB, aykYanikKap, aykYanikA, aykYanikB, aykTik;
+        AysSekmeEl aykDilEl;
+        int aykA = -1, aykB = -1, aykIsaretci = -1;
+        float aykBOp = -1f, aykYanikOp = -1f, aykSon = -1f, aykBasX, aykBasAci, aykSonZaman, aykHizOlc;
+        bool aykUstunde, aykBasili, aykSurukle, aykOtur, aykAtla;
+
+        /// <summary>Kürenin önündeki boylam (derece; sınırsız, kareye Repeat ile iner) ve dönüşü: arayüz dil değişince yeniden
+        /// kurulduğu için statik (yeni kurulum dönüşü kaldığı yerden sürdürür). NaN: bu oturumda küre henüz gösterilmedi.</summary>
+        static float aykAci = float.NaN, aykHiz, aykDonBas = -1f, aykDonSure = 1f, aykDonDen, aykDonHedef, aykBosta;
+        static bool aykDonuyor, aykDonSes, aykSonDilVar;
+        static Dil.Tur aykSonDil;
+        static readonly Dictionary<Texture2D, Sprite[]> aykKareOnbellek = new Dictionary<Texture2D, Sprite[]>();
+        static readonly Dictionary<int, AudioClip> aykSesler = new Dictionary<int, AudioClip>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void AykOyunBasi()
+        {
+            aykAci = float.NaN; aykHiz = 0f; aykDonBas = -1f; aykDonuyor = false; aykSonDilVar = false;
+            aykKareOnbellek.Clear(); aykSesler.Clear();
+        }
+
+        /// <summary>Dilin "ana ülkesi / bölgesi"nin boylamı (derece, doğu +): küre bunu kameraya çevirir.</summary>
+        static float AykBoylam(Dil.Tur t)
+        {
+            switch (t)
+            {
+                case Dil.Tur.Turkce: return 35f;      // Anadolu
+                case Dil.Tur.English: return -2f;     // Britanya
+                case Dil.Tur.Deutsch: return 10f;
+                case Dil.Tur.Francais: return 2f;
+                case Dil.Tur.Espanol: return -4f;
+                case Dil.Tur.Italiano: return 12f;
+                case Dil.Tur.Portugues: return -50f;  // Brezilya
+                case Dil.Tur.Russkiy: return 60f;     // Ural: Avrupa Rusyası ve Sibirya birlikte önde (Moskova 38°, Türkiye'yle karışmasın)
+                case Dil.Tur.Polski: return 19f;
+                case Dil.Tur.Magyar: return 19f;
+                case Dil.Tur.Nihongo: return 138f;
+                case Dil.Tur.Zhongwen: return 105f;
+                case Dil.Tur.Hangugeo: return 127f;
+                case Dil.Tur.Arabi: return 45f;       // Arap Yarımadası
+                default: return 0f;
+            }
+        }
+
+        /// <summary>Seçili dilin boylamı, en yakın kareye yuvarlanmış (dururken tam kare: çapraz geçişin çift görüntüsü olmasın).</summary>
+        float AykHedef() => AykKareye(AykBoylam(Dil.Aktif));
+
+        float AykKareye(float boylam)
+        {
+            var d = aykDosya;
+            if (d == null || d.adim <= 0f) return boylam;
+            return d.boylam0 + Mathf.Round((boylam - d.boylam0) / d.adim) * d.adim;
+        }
+
+        /// <summary>
+        /// AysKur'dan (ışık yamalarından ve asılı aletlerden sonra, canlılık katmanlarından önce). resimKap: render'ın kabı (orijinalde
+        /// tuval, toon'da fırça filtreli resim öğesi): kareler oraya. Tıklama alanı sonra (AykTikKur: nesnelerin tıklama alanlarının üstünde).
+        /// </summary>
+        void AykKur(VisualElement resimKap)
+        {
+            AykSifirla();
+            if (aysKok == null || aysTuval == null || aysYer == null || resimKap == null) return;
+            var d = AykDosya.Yukle();
+            if (d == null || !d.Gecerli) return;
+            // kareler başka boyda çizilmiş bir sahneye ait: yerleri tutmaz
+            if (d.genislik > 0 && aysYer.genislik > 0 && (d.genislik != aysYer.genislik || d.yukseklik != aysYer.yukseklik)) return;
+            string onek = AyarlarSahneGorselleri.Onek;
+            var ty = Resources.Load<Texture2D>(onek + d.yanik);
+            var ts = Resources.Load<Texture2D>(onek + d.sonuk);
+            if (ty == null || ts == null) return;
+            var ky = AykKareler(ty, d);
+            var ks = AykKareler(ts, d);
+            if (ky == null || ks == null) return;
+            aykDosya = d;
+            aykYanikK = ky;
+            aykSonukK = ks;
+            foreach (var k in aysSekmeler)
+                if (k.s != null && k.s.kod == AyarlarSahneGorselleri.Kodlar[0]) aykDilEl = k;
+
+            aykKap = U.Gecirgen(resimKap, "ayk-kure");
+            KsYuzdeYer(aykKap, d.x0, d.y0, d.x1, d.y1);
+            aykSonukA = U.Gecirgen(aykKap, "ayk-kare");
+            aykSonukB = U.Gecirgen(aykKap, "ayk-kare");
+            aykYanikKap = U.Gecirgen(aykKap, "ayk-kare");
+            aykYanikA = U.Gecirgen(aykYanikKap, "ayk-kare");
+            aykYanikB = U.Gecirgen(aykYanikKap, "ayk-kare");
+            aykSonukB.style.display = DisplayStyle.None;
+            aykYanikB.style.display = DisplayStyle.None;
+            aykYanikKap.style.opacity = 0f;
+
+            // açı: ilk gösterimde dilin ülkesi önde; dil değiştiyse (arayüz yeni dille kuruldu) eski açıdan ona döner
+            float hedef = AykHedef();
+            if (float.IsNaN(aykAci)) { aykAci = hedef; aykDonuyor = false; }
+            else if (!aykSonDilVar || aykSonDil != Dil.Aktif) AykDonBaslat(hedef, false);
+            else if (!aykDonuyor) aykAci = hedef;   // aynı dil, ekran yeniden kuruldu: ülkesi önde
+            aykSonDil = Dil.Aktif;
+            aykSonDilVar = true;
+            aykHiz = 0f;
+            aykBosta = Time.unscaledTime;
+            AykYaz();
+            aysKok.schedule.Execute(AykCanlandir).Every(16);
+        }
+
+        /// <summary>AysKur'dan, sekmelerin tıklama alanlarından sonra: kürenin kendi tıklama / sürükleme alanı (Dil nesnesinin
+        /// alanının üstünde; kürenin dışındaki kısmı, kartlar ve taban, eskisi gibi sekmeyi seçer).</summary>
+        void AykTikKur()
+        {
+            if (aykDosya == null || aysTuval == null) return;
+            var d = aykDosya;
+            aykTik = U.El(aysTuval, "ayk-tik");
+            KsYuzdeYer(aykTik, d.tx0, d.ty0, d.tx1, d.ty1);
+            aykTik.style.cursor = new StyleCursor(new UnityEngine.UIElements.Cursor { texture = KeImlecDoku(), hotspot = new Vector2(11f, 11f) });
+            aykTik.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                aykUstunde = true;
+                if (aykDilEl != null) AysUstunde(aykDilEl, true);
+            });
+            aykTik.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                aykUstunde = false;
+                aykBosta = Time.unscaledTime;
+                if (aykDilEl != null) AysUstunde(aykDilEl, false);
+            });
+            aykTik.RegisterCallback<PointerDownEvent>(ev =>
+            {
+                if (ev.button != 0 || aykBasili) return;
+                aykBasili = true;
+                aykSurukle = false;
+                aykIsaretci = ev.pointerId;
+                aykBasX = ev.position.x;
+                aykBasAci = aykAci;
+                aykSonZaman = Time.unscaledTime;
+                aykHizOlc = 0f;
+                aykTik.CapturePointer(ev.pointerId);
+                ev.StopPropagation();
+            });
+            aykTik.RegisterCallback<PointerMoveEvent>(ev =>
+            {
+                if (!aykBasili || ev.pointerId != aykIsaretci) return;
+                float dx = ev.position.x - aykBasX;
+                if (!aykSurukle && Mathf.Abs(dx) > 4f)
+                {
+                    aykSurukle = true;
+                    aykDonuyor = false;
+                    aykBasX = ev.position.x;   // eşik aşılınca sıçramasın: sürükleme buradan başlar
+                    aykBasAci = aykAci;
+                    dx = 0f;
+                }
+                if (!aykSurukle) return;
+                // yüzey parmağın altında kalsın: öndeki nokta dx piksel kayar = yarıçap × açı. Sağa sürükle: yüzey sağa, öndeki
+                // boylam azalır (batıdaki ülkeler öne gelir)
+                float rpx = Mathf.Max(8f, aykTik.layout.width * 0.5f);
+                float yeni = aykBasAci - dx / rpx * Mathf.Rad2Deg;
+                float simdi = Time.unscaledTime, dt = simdi - aykSonZaman;
+                if (dt > 1e-3f) aykHizOlc = Mathf.Lerp(aykHizOlc, (yeni - aykAci) / dt, Mathf.Clamp01(dt * 18f));
+                aykSonZaman = simdi;
+                aykAci = yeni;
+                aykHiz = 0f;
+                aykBosta = simdi;
+                AykYaz();
+                ev.StopPropagation();
+            });
+            aykTik.RegisterCallback<PointerUpEvent>(ev =>
+            {
+                if (!aykBasili || ev.pointerId != aykIsaretci) return;
+                bool surukledi = aykSurukle;
+                AykBirak();
+                if (!surukledi) AykTikla();
+                else aykHiz = Time.unscaledTime - aykSonZaman < 0.08f ? Mathf.Clamp(aykHizOlc, -720f, 720f) : 0f;
+                if (surukledi && Mathf.Abs(aykHiz) <= 12f) AykKareyeOtur();
+                aykBosta = Time.unscaledTime;
+                ev.StopPropagation();
+            });
+            aykTik.RegisterCallback<PointerCaptureOutEvent>(_ =>
+            {
+                if (!aykBasili) return;
+                bool surukledi = aykSurukle;
+                aykBasili = false;
+                aykSurukle = false;
+                aykIsaretci = -1;
+                if (surukledi) AykKareyeOtur();
+            });
+        }
+
+        void AykBirak()
+        {
+            if (aykTik != null && aykIsaretci >= 0 && aykTik.HasPointerCapture(aykIsaretci)) aykTik.ReleasePointer(aykIsaretci);
+            aykBasili = false;
+            aykSurukle = false;
+            aykIsaretci = -1;
+        }
+
+        /// <summary>Küreye tıklandı (sürüklemeden): Dil sekmesi seçilir, küre bir tur atıp dilin ülkesinde durur.</summary>
+        void AykTikla()
+        {
+            if (amAyarBolum != 0) AysSekmeSec(0);
+            AykDonBaslat(AykHedef(), true);
+        }
+
+        /// <summary>AykKur'un başında: önceki kurulumun öğeleri ekranla birlikte gitti (açı ve dönüş statik: korunur).</summary>
+        void AykSifirla()
+        {
+            aykDosya = null;
+            aykYanikK = aykSonukK = null;
+            aykKap = aykSonukA = aykSonukB = aykYanikKap = aykYanikA = aykYanikB = aykTik = null;
+            aykDilEl = null;
+            aykA = aykB = aykIsaretci = -1;
+            aykBOp = aykYanikOp = aykSon = -1f;
+            aykUstunde = aykBasili = aykSurukle = aykOtur = aykAtla = false;
+        }
+
+        /// <summary>Atlasın kareleri (sprite; hücrenin payı dışarıda). Doku içe aktarmada küçülmüşse oranla. Bir kez kurulur.</summary>
+        static Sprite[] AykKareler(Texture2D t, AykDosya d)
+        {
+            if (aykKareOnbellek.TryGetValue(t, out var hazir) && hazir != null && hazir.Length == d.kare && hazir[0] != null) return hazir;
+            float sx = t.width / (float)Mathf.Max(1, d.atlasG), sy = t.height / (float)Mathf.Max(1, d.atlasY);
+            var kareler = new Sprite[d.kare];
+            for (int k = 0; k < d.kare; k++)
+            {
+                int c = k % d.sutun, r = k / d.sutun;
+                float w = d.kareG * sx, h = d.kareY * sy;
+                float x = (c * d.hucreG + d.pay) * sx;
+                float yUst = (r * d.hucreY + d.pay) * sy;            // atlasın üstünden
+                float y = t.height - yUst - h;                        // dokuda alttan (Unity)
+                x = Mathf.Clamp(x, 0f, Mathf.Max(0f, t.width - w));
+                y = Mathf.Clamp(y, 0f, Mathf.Max(0f, t.height - h));
+                if (w < 1f || h < 1f) return null;
+                var s = Sprite.Create(t, new Rect(x, y, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                s.name = "Ayarlar_kure_" + k;   // dil:yok
+                s.hideFlags = HideFlags.DontSave;
+                kareler[k] = s;
+            }
+            aykKareOnbellek[t] = kareler;
+            return kareler;
+        }
+
+        /// <summary>
+        /// Dönüş başlar: hedef boylama kısa yoldan (tamTur: batıya doğru bir tur fazlası). sure &lt; 0: açıya göre 0,9–1,4 sn (tam
+        /// turda 1,6–2 sn). Zaman ilk adımda tutulur (dil değişince arayüzün yeniden kurulma takılması dönüşü yutmasın).
+        /// </summary>
+        void AykDonBaslat(float hedef, bool tamTur, float sure = -1f, bool ses = true)
+        {
+            if (float.IsNaN(aykAci)) aykAci = hedef;
+            float d = Mathf.DeltaAngle(aykAci, hedef);
+            if (tamTur) d -= 360f;
+            if (Mathf.Abs(d) < 0.05f) { aykAci = hedef; aykDonuyor = false; return; }
+            if (sure <= 0f)
+                sure = tamTur ? Mathf.Lerp(1.6f, 2.0f, (Mathf.Abs(d) - 360f) / 180f) : Mathf.Lerp(0.9f, 1.4f, Mathf.Abs(d) / 180f);
+            aykDonDen = aykAci;
+            aykDonHedef = aykAci + d;
+            aykDonSure = Mathf.Max(0.05f, sure);
+            aykDonBas = -1f;
+            aykDonuyor = true;
+            aykDonSes = ses;
+            aykHiz = 0f;
+        }
+
+        /// <summary>Sürükleme / savrulma bitince en yakın kareye kısa, yumuşak oturuş (dururken çift görüntü kalmasın).</summary>
+        void AykKareyeOtur()
+        {
+            if (aykDosya == null || float.IsNaN(aykAci)) return;
+            float h = AykKareye(aykAci);
+            if (Mathf.Abs(h - aykAci) < 0.05f) { aykAci = h; return; }
+            AykDonBaslat(h, false, 0.22f, false);
+        }
+
+        /// <summary>~16 ms'de bir; yalnız Ayarlar ekranı açıkken iş yapar. Duran kürede yalnız yanık katmanın saydamlığı izlenir.</summary>
+        void AykCanlandir()
+        {
+            if (aysKok == null || aykDosya == null) return;
+            if (anaEkran != AnaEkran.Ayarlar) { aykSon = -1f; return; }
+            aykAtla = !aykAtla;
+            if (ScDusuk && aykAtla && !aykBasili) return;   // düşük grafikte yarı hız
+            float simdi = Time.unscaledTime;
+            float dt = aykSon < 0f ? 0f : Mathf.Clamp(simdi - aykSon, 0f, 0.1f);
+            aykSon = simdi;
+            if (aykDonuyor)
+            {
+                if (aykDonBas < 0f)
+                {
+                    aykDonBas = simdi;
+                    if (aykDonSes) AykSesCal(aykDonSure);
+                }
+                float t = Mathf.Clamp01((simdi - aykDonBas) / aykDonSure);
+                float e = t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) * 0.5f;   // ease-in-out (kübik)
+                aykAci = aykDonDen + (aykDonHedef - aykDonDen) * e;
+                if (t >= 1f)
+                {
+                    aykDonuyor = false;
+                    aykAci = Mathf.Repeat(aykDonHedef + 180f, 360f) - 180f;
+                    aykBosta = simdi;
+                }
+            }
+            else if (aykBasili && aykSurukle) aykBosta = simdi;      // açıyı PointerMove yazar
+            else if (Mathf.Abs(aykHiz) > 0.5f)
+            {
+                // bırakılınca savrulma: sürtünmeyle yavaşlar, yavaşlayınca en yakın kareye oturur
+                aykAci += aykHiz * dt;
+                aykHiz *= Mathf.Exp(-AykSonum * dt);
+                if (Mathf.Abs(aykHiz) < 12f) { aykHiz = 0f; AykKareyeOtur(); }
+                aykBosta = simdi;
+            }
+            else if (aykUstunde && !aykBasili)
+            {
+                aykAci -= AykUstundeHiz * dt;   // fare üstünde: çok yavaş, batıdan doğuya
+                aykOtur = true;
+                aykBosta = simdi;
+            }
+            else if (aykOtur) { aykOtur = false; AykKareyeOtur(); }
+            else if (!aykBasili && simdi - aykBosta > AykBekle)
+            {
+                float hedef = AykHedef();
+                if (Mathf.Abs(Mathf.DeltaAngle(aykAci, hedef)) > 0.5f) AykDonBaslat(hedef, false);
+                else aykBosta = simdi;
+            }
+            AykYaz();
+        }
+
+        /// <summary>Açıya göre kareler (yalnız değişince): alttaki kare tam, üstteki komşu kare kesir kadar saydam (dönerken akıcı);
+        /// yanık katman Dil'in vurgu yamasının o anki saydamlığında.</summary>
+        void AykYaz()
+        {
+            var d = aykDosya;
+            if (d == null || aykSonukA == null || float.IsNaN(aykAci)) return;
+            float f = Mathf.Repeat((aykAci - d.boylam0) / d.adim, d.kare);
+            int i0 = Mathf.FloorToInt(f);
+            float fr = f - i0;
+            if (i0 < 0 || i0 >= d.kare) { i0 = 0; fr = 0f; }
+            if (fr < 0.03f) fr = 0f;
+            else if (fr > 0.97f) { fr = 0f; i0 = (i0 + 1) % d.kare; }
+            int i1 = (i0 + 1) % d.kare;
+            if (i0 != aykA)
+            {
+                aykSonukA.style.backgroundImage = new StyleBackground(aykSonukK[i0]);
+                aykYanikA.style.backgroundImage = new StyleBackground(aykYanikK[i0]);
+                aykA = i0;
+            }
+            if (fr > 0f)
+            {
+                if (i1 != aykB)
+                {
+                    aykSonukB.style.backgroundImage = new StyleBackground(aykSonukK[i1]);
+                    aykYanikB.style.backgroundImage = new StyleBackground(aykYanikK[i1]);
+                    aykB = i1;
+                }
+                if (aykBOp < 0f) { aykSonukB.style.display = DisplayStyle.Flex; aykYanikB.style.display = DisplayStyle.Flex; }
+                if (Mathf.Abs(fr - aykBOp) > 0.01f)
+                {
+                    aykSonukB.style.opacity = fr;
+                    aykYanikB.style.opacity = fr;
+                    aykBOp = fr;
+                }
+            }
+            else if (aykBOp >= 0f)
+            {
+                aykSonukB.style.display = DisplayStyle.None;
+                aykYanikB.style.display = DisplayStyle.None;
+                aykBOp = -1f;
+            }
+            // yanık kareler Dil spotunun yamasıyla aynı saydamlıkta (USS geçişi ve nefesi dahil: yamanın o anki değeri)
+            float op = aykDilEl != null && aykDilEl.vurgu != null ? aykDilEl.vurgu.resolvedStyle.opacity : 0f;
+            if (float.IsNaN(op)) op = 0f;
+            if (Mathf.Abs(op - aykYanikOp) > 0.004f)
+            {
+                aykYanikKap.style.opacity = op;
+                aykYanikKap.style.display = op > 0.002f ? DisplayStyle.Flex : DisplayStyle.None;
+                aykYanikOp = op;
+            }
+        }
+
+        // ------------------------------------------------------------------ ses: kürenin ekseninde hafif yatak hışırtısı
+        const int AykSesHizi = 44100;
+
+        /// <summary>Dönüşle aynı uzunlukta yumuşak hışırtı ve pimin tıkırtısı (ease-in-out'un hızıyla: ortada en hızlı ve parlak).
+        /// Dosya yok: koddan sentezlenir, süreye göre (0,1 sn adımla) bir kez. Efekt sesi kapalıysa çalmaz.</summary>
+        static void AykSesCal(float sure)
+        {
+            if (!GameSounds.Enabled || Application.isBatchMode) return;
+            int anahtar = Mathf.Clamp(Mathf.RoundToInt(sure * 10f), 2, 30);
+            if (!aykSesler.TryGetValue(anahtar, out var klip) || klip == null)
+            {
+                klip = SesSentez.Klip("Ayarlar_kure_" + anahtar, AykSesVeri(anahtar / 10f), AykSesHizi);   // dil:yok
+                aykSesler[anahtar] = klip;
+            }
+            GameSounds.PlayKlip(klip, 0.28f);
+        }
+
+        static float[] AykSesVeri(float sure)
+        {
+            int n = (int)((sure + 0.12f) * AykSesHizi);
+            var d = new float[n];
+            var r = new System.Random(4242);
+            float lp = 0f, lp2 = 0f, faz = 0f, tik = 0f, enCok = 1e-4f;
+            for (int j = 0; j < n; j++)
+            {
+                float t = j / (float)AykSesHizi, p = Mathf.Clamp01(t / sure);
+                float v = (p < 0.5f ? 12f * p * p : 12f * (1f - p) * (1f - p)) / 3f;   // kübik ease-in-out'un hızı, tepe 1
+                float g = (float)(r.NextDouble() * 2.0 - 1.0);
+                lp += (g - lp) * (0.015f + 0.09f * v);       // hızlandıkça parlaklaşan alçak hışırtı
+                lp2 += (lp - lp2) * 0.25f;
+                float zarf = Mathf.Clamp01(t / 0.03f) * (t > sure ? Mathf.Clamp01(1f - (t - sure) / 0.12f) : 1f);
+                float s = lp2 * (0.25f + 0.75f * v);
+                faz += (5f + 28f * v) / AykSesHizi;          // eksen piminin tıkırtısı, hızla sıklaşır
+                if (faz >= 1f) { faz -= 1f; tik = 0.5f + 0.3f * (float)r.NextDouble(); }
+                tik *= 0.985f;
+                s += tik * 0.35f * v * (float)(r.NextDouble() * 2.0 - 1.0);
+                s *= zarf;
+                d[j] = s;
+                enCok = Mathf.Max(enCok, Mathf.Abs(s));
+            }
+            float k = 0.6f / enCok;
+            for (int j = 0; j < n; j++) d[j] *= k;
+            return d;
+        }
+    }
+}

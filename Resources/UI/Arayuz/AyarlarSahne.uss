@@ -48,6 +48,19 @@
 .ayh-katman { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .ayh-tik { position: absolute; }
 
+/* Dönen masa küresi (UiAyarlarKure.cs): karelerin kabı (yer koddan, yüzdeyle), içinde tam boy kareler (atlas kareleri sprite
+   olarak; saydamlık koddan, geçişsiz: Dil yamasının o anki saydamlığını izler); tıklama / sürükleme alanı görünmez. */
+.ayk-kure { position: absolute; }
+.ayk-kare {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ayk-tik { position: absolute; }
+
 /* defter sayfası: yazı alanı (kâğıt sahnede; burada zemin yok) ve kaydırılan içerik */
 .ays-tahta {
     position: absolute;
@@ -322,8 +335,10 @@
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
 
-/* "← Ana menü": tavandan iki zincirle sarkan emaye tabela (UiAyarlarTabela.cs; sallanma koddan: kabın rotate'i, dönme
-   noktası kabın üst ortası). Kap üst satırın iç boşluğu kadar yukarı çekilir: zincirler ekranın üst kenarından iner.
+/* "← Ana menü": tavandan iki pirinç zincirle sarkan emaye tabela (UiAyarlarTabela.cs; sallanma koddan: kabın rotate'i,
+   dönme noktası kabın üst ortası). Kap üst satırın iç boşluğu kadar yukarı çekilir: zincirler ekranın üst kenarından iner.
+   Renk çekmece etiketlerinden: koyu antrasit emaye, pirinç kenar, krem iç çerçeve ve krem yazı. Fare üstündeyken görsel
+   tabela_isik'e geçer (iç çerçeve seçili sekme sarısı #F2C24B, hafif ışıma, köşede parıltı) ve yazı da o sarıya ısınır.
    Tabela 9 dilim (delikler ve köşe çatlakları köşe dilimlerinde: yazı uzadıkça yalnız ortası uzar). Zincirin alt halkası
    deliğe oturur: deliğin merkezi tabelanın solundan / sağından 21.6 px, üstünden 13.6 px (görselde 54 / 34, ölçek 0.4). */
 .ays-tabela-kap {
@@ -363,13 +378,20 @@
     letter-spacing: 0.6px;
     white-space: nowrap;
     -unity-text-align: middle-center;
-    color: rgb(250, 248, 240);
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    color: rgb(240, 228, 200);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
     transition-property: translate, color;
-    transition-duration: 0.1s;
+    transition-duration: 0.12s;
 }
-.gs.ays Button.ays-tabela:hover { color: rgb(255, 220, 128); }
-.gs.ays Button.ays-tabela:active { translate: 0 2px; color: rgb(255, 210, 110); }
+.gs.ays Button.ays-tabela:hover {
+    background-image: resource("UI/AyarlarKontrol/tabela_isik");
+    color: rgb(242, 194, 75);
+}
+.gs.ays Button.ays-tabela:active {
+    background-image: resource("UI/AyarlarKontrol/tabela_isik");
+    translate: 0 2px;
+    color: rgb(232, 178, 58);
+}
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
