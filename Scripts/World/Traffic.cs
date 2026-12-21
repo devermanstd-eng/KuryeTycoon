@@ -72,6 +72,10 @@ namespace KuryeTycoon
             public float height;
             public Vector2 visual;      // yumuşatılmış konum
             public float angle;
+            // u362 (C4-3): yeni şehirde araba ve otobüs sürüş şeridine oturur (YolOturt; yalnız görüntü)
+            public YolOturt.Durum oturt;
+            public int serit;           // 0 en sol şerit (ana yolda iki şerit: sıraya göre 0 / 1)
+            public Vector2 teget;       // oturtulan şeridin hareket yönü (sıfır: oturtulmadı)
             public Animator anim;
         }
 
@@ -159,7 +163,7 @@ namespace KuryeTycoon
         {
             var go = new GameObject(kind == Kind.Car ? "Araba" : kind == Kind.Bus ? "Otobüs" : "Yaya");
             go.transform.SetParent(root, false);
-            var a = new Agent { kind = kind, t = go.transform, from = at, speed = speed, lane = lane };
+            var a = new Agent { kind = kind, t = go.transform, from = at, speed = speed, lane = lane, serit = agents.Count % 2 };
             a.to = NextTile(at, at - Vector2Int.up);
             a.progress = (float)rng.NextDouble();
             a.visual = Target(a);
@@ -272,6 +276,13 @@ namespace KuryeTycoon
             var dir = (t - f);
             if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
             dir.Normalize();
+            if (YeniSehir.Acik && a.kind != Kind.Walker)
+            {
+                // u362 (C4-3): soldan akış, en yakın sürüş şeridi (yaya eskisi gibi kare yolunun yanında)
+                var p = Vector2.Lerp(f, t, a.progress);
+                if (YolOturt.Nokta(p, dir, ref a.oturt, a.serit, out var serit, out var teget)) { a.teget = teget; return serit; }
+                a.teget = Vector2.zero;
+            }
             var right = new Vector2(dir.y, -dir.x);
             return Vector2.Lerp(f, t, a.progress) + right * a.lane;
         }
@@ -315,6 +326,7 @@ namespace KuryeTycoon
                 a.t.localPosition = new Vector3(a.visual.x, a.visual.y, -0.003f + (CityMap.Organik ? Arazi.Z(a.visual.x, a.visual.y) : 0f));
 
                 var d = (Vector2)(a.to - a.from);
+                if (YeniSehir.Acik && a.teget.sqrMagnitude > 0.5f) d = a.teget;   // u362: şeridin yönüne bak
                 if (d.sqrMagnitude > 0.0001f)
                 {
                     float want = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;

@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Kese_c8a575
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: 8956738985ea4b60970c25b0d32cd2b4, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -30,8 +30,7 @@ Material:
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -97,8 +96,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
+    - _Agrega: 0
+    - _AgregaOlcek: 30
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _Benek: 0
+    - _BenekEsik: 0.7
+    - _BenekOlcek: 8
+    - _BeyazNotr: 0.6
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
@@ -106,19 +111,45 @@ Material:
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _Cutoff: 0.5
+    - _Desen: 0
+    - _DesenEsik: 0.5
+    - _DesenGoreli: 0
+    - _DesenKes: 0.03
+    - _DesenNesne: 0
+    - _DesenOlcek: 0.1
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
+    - _Doseme: 0
+    - _DosemeDerz: 0.55
+    - _Doygunluk: 1.42
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
+    - _Esik1: 0.04
+    - _Esik2: 0.056
+    - _Esik3: 0.084
+    - _Gecis: 0.008
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _GunesPay: 0.78
+    - _IsikGoster: 0
+    - _IsikRenk: 0.2
+    - _KarKarisim: 0
+    - _Kilitli: 0
+    - _KoseGuc: 1
+    - _KoseRenk: 0
     - _Metallic: 0
     - _OcclusionStrength: 1
+    - _Orgu: 0
+    - _OrguGoreli: 0
+    - _OrguHarcMutlak: 0
+    - _OrguOlcek: 1
+    - _OrtamPay: 0.6
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _Salinim: 0
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0.1
@@ -126,14 +157,35 @@ Material:
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
+    - _Su: 0
+    - _SuHiz: 0.25
+    - _SuOlcek: 0.8
     - _Surface: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.78431374, g: 0.64705884, b: 0.45882353, a: 1}
+    - _Acik: {r: 1.08, g: 1.05, b: 1.02, a: 1}
+    - _AgregaRenk: {r: 0.41999996, g: 0.40999997, b: 0.39999998, a: 1}
+    - _Ara: {r: 0.56, g: 0.53, b: 0.62, a: 1}
+    - _BaseColor: {r: 0.78431374, g: 0.64705884, b: 0.45882344, a: 1}
+    - _BenekRenk: {r: 0.5, g: 0.45, b: 0.39999998, a: 1}
     - _Color: {r: 0.78431374, g: 0.64705884, b: 0.45882344, a: 1}
+    - _DesenB: {r: 1, g: 1, b: 1, a: 1}
+    - _DesenC: {r: 1, g: 1, b: 1, a: 1}
+    - _DosemeBoyut: {r: 0.7, g: 0.7, b: 0.012, a: 0.06}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _Golge: {r: 0.35999998, g: 0.32999998, b: 0.43999997, a: 1}
+    - _KarRenk: {r: 0.93, g: 0.95, b: 1, a: 1}
+    - _OrguBoyut: {r: 0.215, g: 0.075, b: 0, a: 0}
+    - _OrguHarc: {r: 0.85, g: 0.81, b: 0.75, a: 1}
+    - _OrguRenk2: {r: 1, g: 1, b: 1, a: 1}
+    - _Orta: {r: 0.8, g: 0.78, b: 0.82, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _SuAcik: {r: 0.36999997, g: 0.5, b: 0.4699999, a: 1}
+    - _SuKoyu: {r: 0.24999997, g: 0.34999996, b: 0.33999997, a: 1}
+    - _SuParilti: {r: 0.73, g: 0.8, b: 0.77, a: 1}
+    - _SuYon: {r: 1, g: 0.35, b: 0, a: 0}
+    - _Taban: {r: 0.04, g: 0.034, b: 0.049999982, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -787,6 +787,91 @@ def takvim(en=448):
     return t.bitir()
 
 
+# ------------------------------------------------------------------ acil cikis tabelasinin isikli yuzu (odul duvari: Geri)
+CIKIS_ORAN = 118.0 / 414.0         # yuzun (difuzorun) boyu / eni (414 x 118 mm)
+CIKIS_YAZI = (0.535, 0.16, 0.965, 0.84)   # "Geri" yazisinin alani: x0, y0, x1, y1 (x enin, y BOYUN kesri). Render'da bos yesil; arayuz yazar
+# Hal -> (yesil orta, yesil kenar, beyaz, sicak nokta payi). sRGB 0-1.
+_CIKIS_HAL = dict(
+    yanik=((0.105, 0.735, 0.410), (0.045, 0.560, 0.300), (0.965, 1.000, 0.975), 0.026),
+    parlak=((0.250, 0.900, 0.560), (0.120, 0.760, 0.430), (1.000, 1.000, 1.000), 0.022),
+    sonuk=((0.070, 0.285, 0.185), (0.062, 0.262, 0.170), (0.640, 0.700, 0.660), 0.0),
+)
+
+
+def _kosan_adam(t, ox, oy, b, renk, sola=True):
+    """ISO 7010 E001 tarzi kosan adam (ana menudeki "Cikis" simgesiyle ayni durus): bas, one egik govde, iki kol, iki bacak;
+    hepsi yuvarlak uclu kalin cizgi. (ox, oy): kutunun sol ustu, b: boyu (enin kesri); kutunun eni 0.86 b. sola: sola kosar."""
+    def P(x, y):
+        return (ox + ((0.86 - x) if sola else x) * b, oy + y * b)
+
+    t.daire(P(0.55, 0.115)[0], P(0.55, 0.115)[1], 0.108 * b, renk)
+    t.cizgi([P(0.485, 0.315), P(0.375, 0.560)], 0.185 * b, renk)                       # govde
+    t.cizgi([P(0.500, 0.300), P(0.665, 0.385), P(0.800, 0.290)], 0.085 * b, renk)       # on kol
+    t.cizgi([P(0.440, 0.300), P(0.265, 0.335), P(0.180, 0.480)], 0.085 * b, renk)       # arka kol
+    t.cizgi([P(0.395, 0.585), P(0.585, 0.685), P(0.555, 0.940)], 0.105 * b, renk)       # on bacak
+    t.cizgi([P(0.360, 0.590), P(0.225, 0.770), P(0.045, 0.800)], 0.105 * b, renk)       # arka bacak
+
+
+def cikis_tabela(en=1104, hal="yanik"):
+    """Acil cikis tabelasinin ISIKLI YUZU (difuzor; 414 x 118 mm): yesil zemin, solda SOLA OK, yaninda kapi (beyaz dolu
+    dikdortgen) ve kapiya kosan adam (ISO 7010; ana menudeki "Cikis" simgesinin dili), sagda BOS alan ("Geri" yazisini arayuz
+    dile gore yazar: CIKIS_YAZI). hal:
+      yanik  - icten aydinlatilmis: ortasi parlak, kenarlara dogru hafifce dusen isik; ust ve alt kenar boyunca LED seridinin
+               cok hafif sicak noktalari; difuzorun ince tanesi
+      parlak - ustune gelince: ayni resim, daha parlak
+      sonuk  - isik kesik: koyu yesil plastik, piktogram soluk gri-yesil (isigi render verir)
+    Odul duvari betigi 'yanik' / 'parlak' resmini isimaya (Emission), 'sonuk' resmini temel renge baglar."""
+    orta, kenar, beyaz, sicak = _CIKIS_HAL[hal]
+    t = Tuval(en, CIKIS_ORAN, zemin=orta)
+    o = t.oran
+    H, W = t.H, t.W
+    X, Y = np.meshgrid((np.arange(W, dtype=np.float32) + 0.5) / W, (np.arange(H, dtype=np.float32) + 0.5) / H)
+    # icten aydinlanma: kenara uzaklik (boyun kesri) kisaldikca isik duser; koseler biraz daha
+    dx = np.minimum(X, 1.0 - X) / o
+    dy = np.minimum(Y, 1.0 - Y)
+    k = np.clip(np.minimum(dx, dy) / 0.30, 0.0, 1.0)
+    k = k * k * (3.0 - 2.0 * k)
+    kose = np.clip(np.hypot(np.clip(0.30 - dx, 0.0, 1.0), np.clip(0.30 - dy, 0.0, 1.0)) / 0.42, 0.0, 1.0)
+    k = np.clip(k - 0.35 * kose * kose, 0.0, 1.0)
+    for c in range(3):
+        t.rgb[:, :, c] = kenar[c] + (orta[c] - kenar[c]) * k
+    if sicak > 0.0:
+        # LED seridi: ust ve alt kenarin hemen icinde esit aralikli, cok yumusak sicak noktalar (difuzor dagitmis)
+        nokta = np.zeros((H, W), dtype=np.float32)
+        n = 11
+        for sira, yy in enumerate((0.10, 0.90)):
+            for i in range(n):
+                cx = (i + 0.5 + 0.18 * (sira - 0.5)) / n
+                nokta += np.exp(-(((X - cx) / 0.030) ** 2 + ((Y - yy) / 0.20) ** 2))
+        t.rgb += (sicak * np.clip(nokta, 0.0, 1.2))[:, :, None] * np.asarray((0.75, 1.0, 0.85), dtype=np.float32)[None, None, :]
+        tane = _gurultu(H, W, max(2, W // 260), 4107, 2) - 0.5          # difuzorun ince tanesi (cok hafif)
+        t.rgb *= (1.0 + 0.030 * tane)[:, :, None]
+    else:
+        tane = _gurultu(H, W, max(2, W // 180), 4107, 2) - 0.5
+        t.rgb *= (1.0 + 0.060 * tane)[:, :, None]
+    # piktogramlar (olculer enin kesri; boy = o)
+    b = 0.70 * o                           # piktogram boyu
+    y0 = (o - b) / 2.0
+    # sola ok: govde + ucgen bas
+    ax0, ax1, ay = 0.040, 0.185, o / 2.0
+    bas = 0.42 * b
+    t.poligon([(ax0, ay), (ax0 + bas, ay - 0.36 * b), (ax0 + bas, ay + 0.36 * b)], beyaz)
+    t.dik(ax0 + bas - 0.002, ay - 0.135 * b, ax1, ay + 0.135 * b, beyaz)
+    # kapi: beyaz dolu dikdortgen (ana menu simgesindeki gibi), ince yesil ic cizgi
+    kx0, kx1 = 0.222, 0.222 + 0.42 * b
+    t.yuvarlak_dik(kx0, y0 - 0.02 * b, kx1, y0 + 1.02 * b, 0.03 * b, beyaz)
+    # kosan adam: kapiya (sola) kosar; on eli kapinin ustune biner (ince yesil kontur ayirir)
+    mx = kx1 + 0.02 * b
+    yesil = tuple(0.5 * (orta[c] + kenar[c]) for c in range(3))
+    t.cizgi([(mx + (0.86 - 0.665) * b, y0 + 0.385 * b), (mx + (0.86 - 0.800) * b, y0 + 0.290 * b)], 0.145 * b, yesil)
+    _kosan_adam(t, mx, y0, b, beyaz, True)
+    if hal == "sonuk":
+        # sonuk difuzor: ustte cok hafif acik bant (plastigin donuk yansimasi)
+        t.rgb += (0.020 * np.clip(1.0 - Y / 0.35, 0.0, 1.0))[:, :, None]
+    t.rgb = np.clip(t.rgb, 0.0, 1.0)
+    return t.bitir()
+
+
 if __name__ == "__main__":
     import os
     import sys
@@ -794,7 +879,9 @@ if __name__ == "__main__":
     klasor = sys.argv[1] if len(sys.argv) > 1 else "."
     logo_yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Resources", "UI", "AnaMenu", "logo_tema.png")
     logo = np.asarray(Image.open(logo_yol).convert("RGBA"), dtype=np.float32) / 255.0 if os.path.isfile(logo_yol) else None
-    for ad, f in (("afis", afis), ("takvim", takvim), ("afis_tema", lambda: afis_tema(640, logo))):
+    for ad, f in (("afis", afis), ("takvim", takvim), ("afis_tema", lambda: afis_tema(640, logo)),
+                  ("cikis_yanik", lambda: cikis_tabela(1104, "yanik")), ("cikis_parlak", lambda: cikis_tabela(1104, "parlak")),
+                  ("cikis_sonuk", lambda: cikis_tabela(1104, "sonuk"))):
         a = f()
         Image.fromarray((a * 255.0 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(klasor, "onizleme_%s.png" % ad))
         print(ad, a.shape)

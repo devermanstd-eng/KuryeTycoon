@@ -120,9 +120,37 @@ KYS_CIVI_Z = 0.036           # klips panonun asildigi civi: levhanin ust kenarin
 # halka (duvara gore donuk durur: KYS_ANAHTARLAR'daki aci), halkada anahtarlar ve plastik etiket. Kanca kisa, cita ince: anahtarlar
 # duvardan 1-2 cm uzakta sarkar (golgeleri hemen yanlarina duser). KYS_ANAHTARLAR: (kancanin x'i, etiket rengi, halkanin donusu
 # derece). Ne asili oldugu ky_anahtarlik_ciz'de (kanca basina farkli takim).
-KYS_ASKI = dict(x0=-0.94, x1=-0.80, z0=1.790, z1=1.826)
+# u374 (Erman: "anahtarligi biraz daha genislet ve cok hafif yukariya tasi"; baslik artik bu tahtaya kazinmis: UiKayitlarKazima.cs):
+# cita 2 cm yukarida (alt kenar 1.790 -> 1.808) ve 4 mm daha boylu (0.036 -> 0.040: yazi rahat sigsin). Eni: toon'da 0.140 -> 0.200
+# (+%43; sola 4,5 cm, saga 1,5 cm: sagdaki dik boruyla (KYS_BORU_X, yuzeyi -0.759) arasinda 2,6 cm kalir), kancalar citayla
+# birlikte acilir (aralik 0.045 -> 0.062). Klasikte kadrajin sol kenari duvarda x = -0.947: cita sola genisleyemez, yalniz saga
+# (0.140 -> 0.155, +%11; kanca araligi 0.045 -> 0.050; soldaki anahtar kesiti kadrajin icinde kalir).
+# u378 (Erman: "anahtarligi daha da yukari al, altina afisi duvara yapistir"; aciklama bezi artik askiligin ALTINDA duvara bantli:
+# UiKayitlarBez.cs): cita yukari alindi, boyu ve eni ayni: toon'da 8 cm (alt kenar 1.808 -> 1.888, ust 1.848 -> 1.928), klasikte
+# 5 cm (1.808 -> 1.858, 1.848 -> 1.898). Kancalar, halkalar, anahtarlar, kesitler ve yerlesim.json > canli > askilik / anahtarlar
+# hepsi z0 / z1'den hesaplandigi icin birlikte gider (arayuzdeki kazima baslik, "Ana menu" etiketi ve bez yerlerini dosyadan okur).
+# Neden bu kadar:
+#   - altta (toon): orta kancadaki "Ana menu" etiketinin ucu ile sigorta kutusunun ustu (z 1.635 + damlalik) arasi resimde
+#     ~27 px'ten ~96 px'e cikar: bez (boruya degmesin diye 256 px eninde) en uzun dilde bile (4 satir, ~75-90 px) kutuya degmeden sigar.
+#   - altta (klasik): etiket yok, anahtarlarin ucu ile kutu arasi ~73 px'ten ~124 px'e cikar (klasikte bez dar: ~158 px, 5-8 satir).
+#   - ustte (toon): citanin ust kenari (1.928) ahsap panonun ust kenariyla (KYS_PANO z1 = 1.93) ayni hizaya gelir. Ustunde yalniz bos
+#     duvar var: yatay kablo kanali (KYS_KANAL_Z) borunun SAGINDAN baslar (x >= -0.738), boru kelepcesi z = 1.98'de ve x -0.775..
+#     -0.725'te (cita x1 = -0.785: yanindan gecer, 5 cm de altinda), kadrajin ust kenari z ~ 2.02 (cita resimde ustten ~82 px
+#     asagida). 21:9 pencerede toon ustten en cok ~65 px kirpilir: cita yine kadrajda kalir (daha yukari tasinirsa cikar).
+#   - ustte (klasik): cevre ayni (bos duvar), ama arayuzun ust satirinin arkasindaki yumusak golge (kys-ust-golge: ustte koyu, 210 px'te
+#     biter) citayi karartir: 8 cm'de kazima baslik ~%27 kararirdi, 5 cm'de ~%13 (cita resimde ustten ~133 px). Bez yine sigar.
+#   Sagdaki dik boruyla yatay aralik iki stilde de degismedi.
+KYS_ASKI_YUKARI = 0.080 if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon" else 0.050   # u378: u374 yerine gore (m); 0.0 = u374 yeri
+KYS_ASKI = dict(x0=-0.940, x1=-0.785, z0=1.808 + KYS_ASKI_YUKARI, z1=1.848 + KYS_ASKI_YUKARI)
 KYS_ASKI_Y = -0.010
-KYS_ANAHTARLAR = ((-0.915, '#C8331F', 40.0), (-0.870, '#2F5E8C', -38.0), (-0.825, '#D9A22E', 44.0))
+KYS_ANAHTARLAR = ((-0.9125, '#C8331F', 40.0), (-0.8625, '#2F5E8C', -38.0), (-0.8125, '#D9A22E', 44.0))
+if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon":
+    KYS_ASKI = dict(x0=-0.985, x1=-0.785, z0=1.808 + KYS_ASKI_YUKARI, z1=1.848 + KYS_ASKI_YUKARI)
+    KYS_ANAHTARLAR = ((-0.947, '#C8331F', 40.0), (-0.885, '#2F5E8C', -38.0), (-0.823, '#D9A22E', 44.0))
+KYS_ASKI_VIDA = 0.012        # citanin iki vidasi: yan kenarlardan bu kadar iceride (yaricap 0.0035)
+# Citaya KAZINAN baslik (arayuz yazar: UiKayitlarKazima.cs; yerlesim.json > canli > askilik): yazi alani iki vidanin ARASI
+# (yan: citanin yan kenarindan), kanca pullarinin ustu (alt: citanin alt kenarindan), ust kenarin hemen alti (ust).
+KYS_ASKI_YAZI = dict(yan=0.019, alt=0.014, ust=0.0027)
 KYS_KANCA = dict(y=-0.0165, dz=-0.0045, r=0.0011)   # kancanin dibi (halkanin oturdugu yer): y, citanin alt kenarindan z farki, tel yaricapi
 KYS_HALKA = dict(R=0.0105, r=0.0010)                # anahtar halkasi
 # Duvar takvimi: sayfa (x0, x1, z0, z1; on yuzu y = KYS_TAKVIM_Y). Ustte basili marka gorseli (render'da), altinda BOS kagit: ay / yil
@@ -377,6 +405,8 @@ def kys_canli(px_x, px_y):
     m: o derinlikte 1 metrenin resim genisligine orani (arayuz metreyi piksele bununla cevirir).
       lamba / lambaHedef: abajurun agzinin ortasi ve isigin duvarda baktigi nokta (toz zerreleri bu eksenin cevresinde).
       anahtarlar: her anahtarin (halka, anahtar, etiket, duvardaki golgesi) kesilecek dikdortgeni ve kancadaki donme noktasi.
+      askilik: anahtar askiliginin ahsap citasi (on yuzu x0..y1) ve ustune kazinan basligin yazi alani (yx0..yy1: iki vidanin
+              arasi, kanca pullarinin ustu; UiKayitlarKazima.cs). Dosyada yoksa (u374 oncesi uretim) arayuz kanca araligindan hesaplar.
       takvim: sayfanin sag alt kosesi (hava akimiyla ara sira KIVRILIP kalkar: arayuz kagidi ag olarak egip golgeler,
               UiKayitlarKivrim.cs). x1 / y1 sayfanin sag alt kosesi (kagit kenari), x0 / y0 kivrimin en cok uzandigi yer; px / py: kose.
       takvimSayfa / takvimKoseler: takvim kagidinin tamami (dikdortgen; koseler sol ust, sag ust, sag alt, sol alt: x, y ciftleri.
@@ -409,7 +439,7 @@ def kys_canli(px_x, px_y):
     d = [lh[k] - lp[k] for k in range(3)]
     boy = math.sqrt(sum(c * c for c in d))
     agiz = [lp[k] + d[k] / boy * KYS_LAMBA_AGIZ for k in range(3)]
-    # anahtarlar: kesit citanin hemen altindan golgenin ucuna; yanlarda komsu anahtarin kesitine dayanir (aralik 0.045 m).
+    # anahtarlar: kesit citanin hemen altindan golgenin ucuna; 0.045 m eninde (kanca araligi bundan genis: kesitler birbirine degmez).
     # Donme noktasi kancanin dibi (halkanin oturdugu yer).
     z0 = KYS_ASKI['z0']
     # Kesitler PIKSELE oturur (kys_anahtar_alanlari): tam uretimde anahtarlar sahne.png'de YOKTUR, her takim golgesiyle ayri saydam
@@ -419,6 +449,12 @@ def kys_canli(px_x, px_y):
         p = kys_resimde(x, KYS_KANCA['y'], z0 + KYS_KANCA['dz'], th)
         anahtarlar.append({"x0": round(a[0] / float(px_x), 5), "y0": round(a[1] / float(px_y), 5), "x1": round(a[2] / float(px_x), 5),
                            "y1": round(a[3] / float(px_y), 5), "px": round(p[0], 5), "py": round(p[1], 5)})
+    # askilik: citanin on yuzu ve kazima basligin yazi alani (KYS_ASKI_YAZI)
+    A, AY = KYS_ASKI, KYS_ASKI_YAZI
+    at = kys_alan((A['x0'], A['x1'], A['z0'], A['z1']), KYS_ASKI_Y, th)
+    ay = kys_alan((A['x0'] + AY['yan'], A['x1'] - AY['yan'], A['z0'] + AY['alt'], A['z1'] - AY['ust']), KYS_ASKI_Y, th)
+    askilik = {"x0": round(at[0], 5), "y0": round(at[1], 5), "x1": round(at[2], 5), "y1": round(at[3], 5),
+               "yx0": round(ay[0], 5), "yy0": round(ay[1], 5), "yx1": round(ay[2], 5), "yy1": round(ay[3], 5)}
     # takvim: kivrilan sag alt kose (kagidin kosesinden iceri dogru kare; px / py kosenin kendisi), sayfanin tamami,
     # ay / yil basliginin ve gun izgarasinin yeri (arayuz gercek tarihe gore cizer)
     B = kys_takvim_bolgeleri()
@@ -468,7 +504,7 @@ def kys_canli(px_x, px_y):
     sigorta = kesit(SG['x0'], SG['x1'], SG['z0'], SG['z1'], -KYS_SIGORTA_D, kv[0], kv[2])
     kp = kys_resimde(kv[0], kv[1], kv[2], th)
     sigorta["px"], sigorta["py"] = round(kp[0], 5), round(kp[1], 5)
-    return {"lamba": nokta(*agiz), "lambaHedef": nokta(*lh), "anahtarlar": anahtarlar, "takvim": takvim, "panolar": panolar,
+    return {"lamba": nokta(*agiz), "lambaHedef": nokta(*lh), "anahtarlar": anahtarlar, "askilik": askilik, "takvim": takvim, "panolar": panolar,
             "isikAnahtari": salter, "anahtarYama": ya["anahtar"]["alan"], "lambaYama": ya["lamba"]["alan"],
             "takvimSayfa": alan(B['sayfa'], KYS_TAKVIM_Y), "takvimGorsel": alan(B['gorsel'], KYS_TAKVIM_Y - 0.0003),
             "gosterge": gosterge, "takvimKoseler": koseler, "takvimBaslik": alan(B['baslik'], KYS_TAKVIM_Y),
@@ -478,7 +514,7 @@ def kys_canli(px_x, px_y):
 
 def kys_anahtar_alanlari(px_x, px_y):
     """Her anahtar takiminin (halka, anahtarlar, etiket, duvardaki golgesi) piksel dikdortgeni (x0, y0, x1, y1; sol ustten):
-    citanin hemen altindan golgenin ucuna; yanlarda komsu takimin dikdortgenine dayanir (kanca araligi 0.045 m)."""
+    citanin hemen altindan golgenin ucuna; 0.045 m eninde (u374: kanca araligi 0.050 / toon 0.062: komsu dikdortgene degmez)."""
     th = kys_th(px_x, px_y)
     z0 = KYS_ASKI['z0']
     out = []
@@ -656,7 +692,8 @@ KYS_ACIKLAMA = (
     "aylik resmin yeri: takvim_01..12.png), gosterge (isik anahtarinin LED penceresi). anahtarlar: tam uretimde sahne.png'de "
     "anahtar YOKTUR; her takim golgesiyle anahtar_<n>.png katmanidir (bu dikdortgenin boyunda, saydam). sapka: kasket katmani "
     "(sapka_arka.png: kasketsiz duvar, sapka_katman.png: kasket + golgesi; bu dikdortgenin boyunda), px / py askidaki donme noktasi, "
-    "tx0..ty1 tiklama alani. sigorta: sigorta kutusunun kapagi, px / py kivilcim noktasi.")
+    "tx0..ty1 tiklama alani. sigorta: sigorta kutusunun kapagi, px / py kivilcim noktasi. askilik: anahtar askiliginin ahsap "
+    "citasi (x0..y1) ve ustune kazinan basligin yazi alani (yx0..yy1; UiKayitlarKazima.cs).")
 
 
 def kys_yerlesim(px_x, px_y, katmanlar=(), isiklar=None):
@@ -1225,7 +1262,7 @@ def ky_anahtarlik_ciz():
     demir = metal('#5E6064', 0.5, 1.0)
     kagit_m = kagit('#F4F0E4')
     murekkep = duz('#27336B', 0.7)
-    for sx in (x0 + 0.012, x1 - 0.012):                                                       # askiligin vidalari
+    for sx in (x0 + KYS_ASKI_VIDA, x1 - KYS_ASKI_VIDA):                                       # askiligin vidalari
         cyl(0.0035, 0.0016, metal('#8E9196', 0.4, 0.9), (sx, KYS_ASKI_Y - 0.0006, (z0 + z1) / 2.0 + 0.004), axis='Y', bevel=0.0004, segs=10)
     KC, HL = KYS_KANCA, KYS_HALKA
     R = HL['R']

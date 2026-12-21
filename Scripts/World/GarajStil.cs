@@ -26,7 +26,9 @@ namespace KuryeTycoon
     ///  • Yeni doğan nesneler (kuryeler, araçlar, dükkânlar) için tarama 1,5 sn'de bir; işlenmiş malzemeler atlanır.
     ///  • Açık / kapalı: PlayerPrefs "KuryeTycoon.GarajStil" (ayar, kayıt değil; varsayılan açık). Kapanınca bir sonraki açılışta eski
     ///    görünüm (dönüşen malzemeler oturum boyunca GarajToon kalır).
-    /// Unity'de derlenmeden yazıldı (u330).
+    ///  • u364 (C4-3): yeni şehirde gece kararması (global _GT_Gece = DayNight.Night01; eski şehirde 0) ve oyun başında bir kez tanı
+    ///    satırı (Console: "GarajStil tanı"): stil, fırça geçişi, gerçekçi palet, son eşikler, Atölye renderer'larının shader / renk dağılımı.
+    /// Unity'de derlenmeden yazıldı (u330, u364).
     /// </summary>
     public class GarajStil : MonoBehaviour
     {
@@ -48,6 +50,7 @@ namespace KuryeTycoon
 
         static readonly int GtEsik = Shader.PropertyToID("_GT_Esik");
         static readonly int GtIsikGoster = Shader.PropertyToID("_GT_IsikGoster");
+        static readonly int GtGece = Shader.PropertyToID("_GT_Gece");
 
         static GarajStil ben;
         Shader garaj;
@@ -86,10 +89,12 @@ namespace KuryeTycoon
                 requiresIntermediateTexture = true;
             }
 
+            public static int Kaydedilen, ArkaTampon;   // u364 tanı: kaydedilen geçiş / arka tampon yüzünden atlanan
             public override void RecordRenderGraph(RenderGraph rg, ContextContainer frameData)
             {
                 var res = frameData.Get<UniversalResourceData>();
-                if (res.isActiveTargetBackBuffer) return;
+                if (res.isActiveTargetBackBuffer) { ArkaTampon++; return; }
+                Kaydedilen++;
                 var kaynak = res.activeColorTexture;
                 var tanim = rg.GetTextureDesc(kaynak);
                 tanim.name = "GarajStil_Firca";
@@ -102,7 +107,9 @@ namespace KuryeTycoon
 
         void KameraBasliyor(ScriptableRenderContext ctx, Camera cam)
         {
-            if (firca == null || cam == null || cam.cameraType != CameraType.Game || cam == olcumKam) return;
+            // u364: ölçü yazımı ölçüm kamerasının kendi çiziminde açılır (istek ertelenip başka kamerayla karışmasın)
+            if (cam != null && cam == olcumKam) { Shader.SetGlobalFloat(GtIsikGoster, 1f); return; }
+            if (firca == null || cam == null || cam.cameraType != CameraType.Game) return;
             if (cam.GetComponent<MapCamera>() == null && cam != Camera.main) return;
             if (!FircaFiltre.Acik) return;
             int s = FircaFiltre.Siddet;
@@ -111,11 +118,16 @@ namespace KuryeTycoon
             fircaMat.SetFloat("_GeceTon", FircaGece[s]);
             fircaMat.SetFloat("_Tohum", FircaFiltre.SabitTohum);
             var veri = cam.GetUniversalAdditionalCameraData();
-            veri?.scriptableRenderer?.EnqueuePass(firca);
+            if (veri?.scriptableRenderer != null) { veri.scriptableRenderer.EnqueuePass(firca); fircaKuyruk++; }
         }
 
-        void OnEnable() => RenderPipelineManager.beginCameraRendering += KameraBasliyor;
-        void OnDisable() => RenderPipelineManager.beginCameraRendering -= KameraBasliyor;
+        void KameraBitti(ScriptableRenderContext ctx, Camera cam)
+        {
+            if (cam != null && cam == olcumKam) Shader.SetGlobalFloat(GtIsikGoster, 0f);
+        }
+
+        void OnEnable() { RenderPipelineManager.beginCameraRendering += KameraBasliyor; RenderPipelineManager.endCameraRendering += KameraBitti; }
+        void OnDisable() { RenderPipelineManager.beginCameraRendering -= KameraBasliyor; RenderPipelineManager.endCameraRendering -= KameraBitti; }
 
         void Awake()
         {
@@ -136,6 +148,7 @@ namespace KuryeTycoon
         {
             Shader.SetGlobalVector(GtEsik, Vector4.zero);
             Shader.SetGlobalFloat(GtIsikGoster, 0f);
+            Shader.SetGlobalFloat(GtGece, 0f);
             if (olcumRt != null) olcumRt.Release();
             if (olcumKam != null) Destroy(olcumKam.gameObject);
         }
@@ -146,6 +159,67 @@ namespace KuryeTycoon
             if (taramaSayac <= 0f) { taramaSayac = TamBos ? 0.25f : 1.5f; Tara(); }
             olcumSayac -= Time.unscaledDeltaTime;
             if (olcumSayac <= 0f && !olcumBekliyor) { olcumSayac = 3f; Olc(); }
+            // u364: yeni şehirde gece kararması (eski şehirde 0: eskisiyle aynı)
+            Shader.SetGlobalFloat(GtGece, YeniSehir.Acik && DayNight.Enabled ? DayNight.Night01 : 0f);
+            TaniBak();
+        }
+
+        // ---- u364 tanı: şehir kurulduktan ~15 sn sonra bir kez
+        int fircaKuyruk, olcumSayisi, sonPiksel = -1;
+        float sehirSure = -1f;
+        bool taniYazildi;
+
+        void TaniBak()
+        {
+            if (taniYazildi) return;
+            if (CityMap.I == null || City3D.I == null) { sehirSure = -1f; return; }
+            if (sehirSure < 0f) sehirSure = Time.unscaledTime;
+            // u364: yükleme sırasında ölçüm anlamsız (tanı yükleme perdesindeyken yazılmıştı): ilk geçerli ölçüm ya da 45 sn
+            if (!(esikVar && Time.unscaledTime - sehirSure > 15f) && Time.unscaledTime - sehirSure < 45f) return;
+            taniYazildi = true;
+            var sb = new System.Text.StringBuilder("GarajStil tanı · ");
+            sb.Append("stil etkin ").Append(Etkin).Append(", bileşen açık ").Append(enabled);
+            sb.Append(" · yeni şehir ").Append(YeniSehir.Acik).Append(" (ayar ").Append(YeniSehir.AyarAcik).Append(')');
+            sb.Append(" · FircaEkran ").Append(fircaMat != null ? "bulundu" : "YOK").Append(", FircaFiltre.Acik ").Append(FircaFiltre.Acik)
+              .Append(", kuyruğa eklenen ").Append(fircaKuyruk).Append(", kaydedilen ").Append(FircaGecisi.Kaydedilen)
+              .Append(", arka tampon yüzünden atlanan ").Append(FircaGecisi.ArkaTampon);
+            sb.Append(" · GercekciMalzeme.Acik ").Append(GercekciMalzeme.Acik).Append(", Yeni ").Append(GercekciMalzeme.Yeni);
+            sb.Append(" · ölçüm ").Append(olcumSayisi).Append(" kez (").Append(olcumYolu).Append("), son piksel ").Append(sonPiksel)
+              .Append(" (siyah ").Append(sonSiyah).Append(", renkli ").Append(sonRenkli).Append("), neden: ").Append(olcumNeden)
+              .Append(esikVar ? "" : " (eşik HİÇ ölçülmedi)").Append(yedekte ? " [YEDEK eşik: ortam ışığından]" : "").Append(", _GT_Esik ").Append(Shader.GetGlobalVector(GtEsik).ToString("F4"))
+              .Append(", gece ").Append(Shader.GetGlobalFloat(GtGece).ToString("F2"));
+            // Atölye binalarının renderer'ları (malzeme adı Pastel_*): shader dağılımı, farklı _BaseColor, örgülü, köşe renkli
+            var shaderSay = new Dictionary<string, int>();
+            var renkler = new HashSet<Color>();
+            var adlar = new HashSet<string>();
+            int rSay = 0, orgulu = 0, kose = 0, tugla = 0;
+            var gorulen = new HashSet<Material>();
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var ms = r.sharedMaterials;
+                bool atolye = false;
+                foreach (var m in ms) if (m != null && m.name.StartsWith("Pastel_")) { atolye = true; break; }
+                if (!atolye) continue;
+                rSay++;
+                foreach (var m in ms)
+                {
+                    if (m == null) continue;
+                    string sh = m.shader != null ? m.shader.name : "(yok)";
+                    shaderSay.TryGetValue(sh, out int n);
+                    shaderSay[sh] = n + 1;
+                    if (!gorulen.Add(m)) continue;
+                    adlar.Add(m.name);
+                    if (m.HasProperty("_BaseColor")) renkler.Add(m.GetColor("_BaseColor"));
+                    if (m.HasProperty("_Orgu") && m.GetFloat("_Orgu") > 0.5f) orgulu++;
+                    if (m.name.Contains("_Kose_")) kose++;
+                    if (m.name.StartsWith("Pastel_Tugla_Kose")) tugla++;
+                }
+            }
+            sb.Append(" · Atölye renderer ").Append(rSay).Append(", malzeme ").Append(gorulen.Count).Append(" (farklı ad ").Append(adlar.Count)
+              .Append("), farklı _BaseColor ").Append(renkler.Count).Append(", örgülü ").Append(orgulu).Append(", köşe renkli ").Append(kose)
+              .Append(", tuğla grubu ").Append(tugla).Append(" · shader:");
+            foreach (var kv in shaderSay) sb.Append(' ').Append(kv.Key).Append('=').Append(kv.Value);
+            Debug.Log(sb.ToString());
         }
 
         // ---- u336 deneme (Erman): "tamamen boş": şehirdeki her şey (yollar, nehir, kır, kuryeler, araçlar) gizlenir; yalnız düz,
@@ -256,6 +330,33 @@ namespace KuryeTycoon
             m.SetFloat("_DesenKes", 0.03f);
         }
 
+        // ---- u364: ölçüm yoksa yedek eşikler: shader'ın ışık ölçüsü (l = güneş N·L × 0.78 + ortam × 0.6) sahnenin ortam ışığından
+        // tahmin edilir. Gölgedeki yüzey ~ortam; güneşteki ~ortam + 0.78 × N·L. Yüzdelik payları kabaca: koyu | ara ortamın %55'i,
+        // ara | orta ortamın %95'i, orta | aydınlık ortam + güneşin %35'i.
+        string olcumYolu = "-", olcumNeden = "henüz ölçülmedi";
+        int basarisiz, sonSiyah, sonRenkli;
+        bool yedekte;
+        static readonly Vector3[] OrtamYon = { Vector3.up, Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
+        readonly Color[] ortamRenk = new Color[5];
+
+        void YedekEsik()
+        {
+            RenderSettings.ambientProbe.Evaluate(OrtamYon, ortamRenk);
+            float o = 0f;
+            for (int i = 0; i < ortamRenk.Length; i++)
+                o += Mathf.Clamp01(0.2126f * ortamRenk[i].r + 0.7152f * ortamRenk[i].g + 0.0722f * ortamRenk[i].b);
+            o = o / ortamRenk.Length * 0.6f;
+            var gunes = RenderSettings.sun;
+            float g = gunes != null && gunes.isActiveAndEnabled && gunes.intensity > 0.01f ? 0.78f : 0f;
+            var yeni = new Vector3(o * 0.55f, o * 0.95f, o + g * 0.35f);
+            yeni.x = Mathf.Max(yeni.x, 0.01f);
+            yeni.y = Mathf.Max(yeni.y, yeni.x + 0.015f);
+            yeni.z = Mathf.Max(yeni.z, yeni.y + 0.015f);
+            esik = yedekte ? Vector3.Lerp(esik, yeni, 0.5f) : yeni;
+            yedekte = true;
+            Shader.SetGlobalVector(GtEsik, new Vector4(esik.x, esik.y, esik.z, 1f));
+        }
+
         // ---- kademe sınırları: ölçüm çizimi ve yüzdelikler
         void Olc()
         {
@@ -275,8 +376,15 @@ namespace KuryeTycoon
             olcumKam.backgroundColor = Color.black;
             olcumKam.allowMSAA = false;
             Shader.SetGlobalFloat(GtIsikGoster, 1f);
-            try { olcumKam.Render(); }
-            catch (System.Exception e) { Debug.LogWarning("GarajStil ölçüm: " + e.Message); }
+            // u364: URP'de (RenderGraph) Camera.Render ölçüm RT'sine hiçbir şey yazmıyordu (tanı: geçerli piksel 0, RT siyah):
+            // tek kamera isteği (UniversalRenderPipeline.SingleCameraRequest) hedef RT'ye çizer; desteklenmezse eski yol
+            try
+            {
+                var istek = new UniversalRenderPipeline.SingleCameraRequest { destination = olcumRt };
+                if (RenderPipeline.SupportsRenderRequest(olcumKam, istek)) { RenderPipeline.SubmitRenderRequest(olcumKam, istek); olcumYolu = "SingleCameraRequest"; }
+                else { olcumKam.Render(); olcumYolu = "Camera.Render"; }
+            }
+            catch (System.Exception e) { Debug.LogWarning("GarajStil ölçüm: " + e.Message); olcumYolu = "hata: " + e.Message; }
             Shader.SetGlobalFloat(GtIsikGoster, 0f);
             olcumBekliyor = true;
             AsyncGPUReadback.Request(olcumRt, 0, TextureFormat.RGBA32, Okundu);
@@ -288,14 +396,31 @@ namespace KuryeTycoon
             if (this == null || istek.hasError) return;
             var veri = istek.GetData<Color32>();
             var ls = new List<float>(veri.Length);
+            int siyah = 0, renkli = 0;
             for (int i = 0; i < veri.Length; i++)
             {
                 var c = veri[i];
-                if (c.r == 0) continue;                                    // arka plan
-                if (Mathf.Abs(c.r - c.g) > 2 || Mathf.Abs(c.g - c.b) > 2) continue;   // GarajToon dışı (renkli) pikseller
+                if (c.r == 0) { siyah++; continue; }                       // arka plan
+                if (Mathf.Abs(c.r - c.g) > 2 || Mathf.Abs(c.g - c.b) > 2) { renkli++; continue; }   // GarajToon dışı (renkli) pikseller
                 ls.Add(c.r / 255f);
             }
-            if (ls.Count < 500) return;                                    // şehir görünmüyor (menü vb.): eşikler aynı kalır
+            olcumSayisi++;
+            sonPiksel = ls.Count;
+            sonSiyah = siyah; sonRenkli = renkli;
+            if (ls.Count < 500)
+            {
+                // şehir görünmüyor (menü, yükleme) ya da ölçüm çizimi boş: ardışık başarısızlıkta yedek eşikler (sabit 0.04–0.084
+                // gündüz ışığında her yüzeyi "aydınlık" kademeye atıyordu: düz render görünümü)
+                basarisiz++;
+                olcumNeden = siyah == veri.Length ? "ölçüm RT'si tamamen siyah (çizim yazılmadı)"
+                    : renkli > siyah ? "pikseller renkli (GarajToon ölçü yazmadı: _GT_IsikGoster okunmuyor ya da başka shader)"
+                    : "geçerli piksel az (şehir görünmüyor?)";
+                if (basarisiz >= 2) YedekEsik();
+                return;
+            }
+            basarisiz = 0;
+            yedekte = false;
+            olcumNeden = "tamam";
             ls.Sort();
             float Y(float y) => ls[Mathf.Clamp((int)(ls.Count * y / 100f), 0, ls.Count - 1)];
             var yeni = new Vector3(Y(20f), Y(42f), Y(66f));

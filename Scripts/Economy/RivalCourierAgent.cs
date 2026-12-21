@@ -24,6 +24,7 @@ namespace KuryeTycoon
         GameObject model;
         float facing = 180f;
         Vector2 lastPos;
+        YolOturt.Durum oturt;   // u362 (C4-3): görüntünün şerit durumu (yalnız görsel)
 
         static string[] _Names_d; static int _Names_s;   // u165: dil metni: oyun başında kurulur (Dil.Kur)
         static string[] Names => Dil.Kur(ref _Names_d, ref _Names_s, () => new string[] { Dil.L("Adam"), Dil.L("Harry"), Dil.L("Lily"), Dil.L("Zoe"), Dil.L("Ryan"), Dil.L("Holly"), Dil.L("Owen"), Dil.L("Megan"), Dil.L("Daniel"), Dil.L("Amy"), Dil.L("Sam"), Dil.L("Lucy") });
@@ -120,7 +121,9 @@ namespace KuryeTycoon
                 }
             }
 
-            transform.position = CityMap.ToWorld(Position);
+            // u362 (C4-3): yeni şehirde görüntü sürüş şeridine oturur; mantık konumu aynı
+            if (YeniSehir.Acik) transform.position = YolOturt.Dunya(Position, Position - lastPos, ref oturt, Time.deltaTime);
+            else transform.position = CityMap.ToWorld(Position);
             bool walking = dm > 0f && (state == S.ToShop || state == S.ToCustomer);
             bool inside = state == S.AtDoor && carrying;           // binada teslim ediyor
             if (model != null)

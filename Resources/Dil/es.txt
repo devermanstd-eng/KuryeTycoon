@@ -6905,3 +6905,15 @@ BAŞARI BELGESİ	CERTIFICADO DE MÉRITO
 ödeme	pago
 fatura	factura
 tatil	festivo
+ŞİRKET KURULUŞ BAŞVURU FORMU	SOLICITUD DE CONSTITUCIÓN DE EMPRESA
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	OFICINA DE REGISTRO DE EMPRESAS DE MENSAJERÍA
+FORM NO	FORMULARIO N.º
+DOSYA NO	EXPEDIENTE N.º
+BÖLÜM A · 1/2	SECCIÓN A · 1/2
+BÖLÜM B · 2/2	SECCIÓN B · 2/2
+KURUCU İMZASI	FIRMA DEL FUNDADOR
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Formulario KS-1 · Se extiende por duplicado; un ejemplar queda en poder del solicitante.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · INFORMACIÓN
+SAYFA	PÁGINA
+EK · KISAYOLLAR	ANEXO · ATAJOS
+KAPAT	CERRAR

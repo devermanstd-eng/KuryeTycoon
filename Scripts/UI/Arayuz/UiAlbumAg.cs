@@ -42,7 +42,10 @@ namespace KuryeTycoon
             odcAglar = null;
             odcAgIsik = -1f;
             if (y == null || y.aglar == null || y.aglar.Length == 0 || odcAlt == null) return;
-            odcAglar = new OdcAgCizim(y.aglar);
+            // u383: sahnedeki onur levhasının üstüne binen ağ çizilmez (UiAlbumUstSahne.cs > OdUstAglar)
+            var aglar = OdUstAglar(y.aglar);
+            if (aglar.Length == 0) return;
+            odcAglar = new OdcAgCizim(aglar);
             odcAlt.Add(odcAglar);
         }
 

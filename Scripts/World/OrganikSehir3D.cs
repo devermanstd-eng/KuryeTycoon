@@ -14,7 +14,7 @@ namespace KuryeTycoon
     ///    binası, peron çatısı), mezarlıklar (duvar, mezar taşı sıraları). Hepsi plan çizgilerinden basit mesh; model kullanılmaz.
     /// Dünyada yukarı −Z; zemin z = 0. Izgara şehirde kullanılmaz.
     /// </summary>
-    public static class OrganikSehir3D
+    public static partial class OrganikSehir3D
     {
         // Asfalt genişlikleri (kare = 10 m), sınıfa göre: ana yol iki yönde ikişer şerit (8 m), cadde iki geniş şerit (6,2 m),
         // sokak iki dar şerit (4,6 m), ara sokak tek şerit (3 m)
@@ -109,7 +109,10 @@ namespace KuryeTycoon
             var sari = new MeshKurucu();
             var ara = new MeshKurucu();
             var korkuluk = new MeshKurucu();
-            foreach (var c in SehirPlani.Yollar)
+            // u362 (C4-3): yeni şehirde şehir içi yollar oyun.json'dan (YeniYollar); burada yalnız kır yolları kalır.
+            // YeniSehir.Acik ana iş parçacığında (City3D.Build başında) okunmuş bir alan: iş parçacığından okunabilir.
+            var yollar = YeniSehir.Acik ? (IReadOnlyList<SehirPlani.Cizgi>)new SehirPlani.Cizgi[0] : SehirPlani.Yollar;
+            foreach (var c in yollar)
             {
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
@@ -122,7 +125,7 @@ namespace KuryeTycoon
                 KopruKorkulugu(korkuluk, c, g * 0.5f + kd);
             }
             // Çizgiler asfaltın üstünde, ayrı geçişte: kavşakta başka yolun asfaltı çizgiyi örtmesin
-            foreach (var c in SehirPlani.Yollar)
+            foreach (var c in yollar)
             {
                 if (c == null || c.Sayi < 2) continue;
                 int sinif = c.Sinif;
@@ -159,7 +162,7 @@ namespace KuryeTycoon
             var rogar = new MeshKurucu();
             var yama = new MeshKurucu();
             int yolNo = 0;
-            foreach (var c in SehirPlani.Yollar)
+            foreach (var c in yollar)
             {
                 yolNo++;
                 if (c == null || c.Sayi < 2) continue;
@@ -258,6 +261,7 @@ namespace KuryeTycoon
             if (izgaraM.v.Count > 0) sonuc.Add(Nesne(Dil.L("Yağmur ızgaraları (organik)"), parent, izgaraM, Malzeme("OrganikIzgara", IzgaraRenk)));
             if (rogar.v.Count > 0) sonuc.Add(Nesne(Dil.L("Rögar kapakları (organik)"), parent, rogar, Malzeme("OrganikRogar", RogarRenk)));
             if (yama.v.Count > 0) sonuc.Add(Nesne(Dil.L("Asfalt yamaları (organik)"), parent, yama, Malzeme("OrganikYama", YamaRenk)));
+            if (YeniSehir.Acik) YeniYollar(parent, sonuc);   // u362 (C4-3): yeni şehrin yolları ve kaldırımları (oyun.json)
 
             // Parklar: plan konturlarından yumuşak kenarlı çim (kare park zemini kenarda basamak yapmasın)
             var park = new MeshKurucu();

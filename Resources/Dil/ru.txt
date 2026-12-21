@@ -6905,3 +6905,15 @@ BAŞARI BELGESİ	ПОЧЁТНАЯ ГРАМОТА
 ödeme	оплата
 fatura	счёт
 tatil	праздник
+ŞİRKET KURULUŞ BAŞVURU FORMU	ЗАЯВЛЕНИЕ О РЕГИСТРАЦИИ КОМПАНИИ
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	УПРАВЛЕНИЕ РЕЕСТРА КУРЬЕРСКИХ ПРЕДПРИЯТИЙ
+FORM NO	ФОРМА №
+DOSYA NO	ДЕЛО №
+BÖLÜM A · 1/2	РАЗДЕЛ А · 1/2
+BÖLÜM B · 2/2	РАЗДЕЛ Б · 2/2
+KURUCU İMZASI	ПОДПИСЬ УЧРЕДИТЕЛЯ
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	Форма КС-1 · Составляется в двух экземплярах; один экземпляр остаётся у заявителя.
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · ПАМЯТКА
+SAYFA	СТРАНИЦА
+EK · KISAYOLLAR	ПРИЛОЖЕНИЕ · ГОРЯЧИЕ КЛАВИШИ
+KAPAT	ЗАКРЫТЬ

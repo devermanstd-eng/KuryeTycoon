@@ -15,7 +15,12 @@ namespace KuryeTycoon
     ///    paletine ve desenine; kaldırım plağı, küp taş, asfalt agregası, toon su (GarajToon _Doseme, _Agrega, _Su). YENI_SEHIR.md > C2-a.
     ///  • u359 (C2-b): tarla etiketleri: Tarla (sürülmüş toprak, karık, sırt) ve Ekin (buğday, başak, yeşil ekin) menü tarlasının
     ///    renklerinde (kurulum_form.py doğa örneği: surulmus, cizgi, bugday, saman, yesil_ekin). YENI_SEHIR.md > C2-b.
-    /// Unity'de derlenmeden yazıldı (u338, u358, u359).
+    ///  • u364 (C4-3 yeni şehir, Erman: "banliyö evlerinin hepsi krem-beyaz + gri çatı"): yeni şehir açıkken (<see cref="Yeni"/>)
+    ///    duvarın açık / pastel tonları da tuğlaya dağıtılır (sarı stok ve kırmızı tuğla ağırlıklı, sıva ve taş azınlık), örgüsüz
+    ///    çatıların bir kısmı kil kiremit; tuğla duvarlar birleşik malzemede kendi grubunda ("Pastel_Tugla_Kose_", AtolyeKurucu.BirlesikAd)
+    ///    kalır ki örgü sıvalı duvara bulaşmasın ve kaybolmasın (eskiden bütün duvarlar "Duz" grubuna girip örgüsüz kalıyordu).
+    ///    Yeni şehir kapalıyken eskisinin aynısı. Atölye disk önbelleği bu ayarı imzasına katar (<see cref="OnbellekEki"/>).
+    /// Unity'de derlenmeden yazıldı (u338, u358, u359, u364).
     /// </summary>
     public static class GercekciMalzeme
     {
@@ -23,8 +28,39 @@ namespace KuryeTycoon
         static bool okundu;
 
         /// <summary>Ayarı ana iş parçacığında okur (AtolyeKurucu.Malzeme ve oyun başı).</summary>
-        public static void Yenile() { acik = GarajStil.Etkin; okundu = true; }
+        public static void Yenile()
+        {
+            acik = GarajStil.Etkin;
+            // u364: yeni şehir paleti. YeniSehir.Yenile City3D.Build'de LoadPack'ten sonra çağrılır: ayar da okunur (aynı oturumda ilk kurulum)
+            yeni = acik && (YeniSehir.Acik || YeniSehir.AyarAcik);
+            okundu = true;
+        }
         public static bool Acik => okundu && acik;
+        static bool yeni;
+        /// <summary>u364: yeni şehrin (C4-3) tuğla ağırlıklı paleti ve ayrı tuğla grubu açık mı.</summary>
+        public static bool Yeni => Acik && yeni;
+        /// <summary>u364: Atölye disk önbelleği imzasına eklenir (köşe renkleri ve birleşik gruplar bu ayara bağlı). Eski şehirde boş.</summary>
+        public static string OnbellekEki => Yeni ? YeniOnbellekEki : "";
+        public const string YeniOnbellekEki = "|gm-yeni2";   // palet ya da gruplama değişirse artır
+
+        /// <summary>u364: 0–9 arası kararlı seçim (Sec'ten bağımsız bitler).</summary>
+        static int Onda(Color c) => ((Karma(c) >> 7) & 0x7fffffff) % 10;
+
+        /// <summary>u364: renk tuğla mı (Uygula'daki örgü koşulu ile aynı).</summary>
+        static bool TuglaRengi(Color renk)
+        {
+            Color.RGBToHSV(renk, out _, out float s, out float v);
+            return s > 0.18f && v < 0.8f;
+        }
+
+        /// <summary>u364: yeni şehirde bu duvar malzemesi birleşik "Pastel_Tugla_Kose_" grubuna mı girer (AtolyeKurucu.BirlesikAd).</summary>
+        public static bool BirlesikTugla(string ad, Color ham)
+        {
+            if (!Yeni) return false;
+            string e = Etiket(ad);
+            if (e != "Duvar" && e != "Tugla") return false;
+            return TuglaRengi(Renk(ad, ham));
+        }
 
         /// <summary>u342: binanın kendi parçası sayılan süsler (garaj stilinde yalnız bunlar kalır).</summary>
         // u350: müstakil ticari yapıların parçaları da binanın parçası (akaryakıt kanopisi ve pompaları, drive-thru penceresi).
@@ -109,6 +145,15 @@ namespace KuryeTycoon
                 case "Tugla":
                     if (s > 0.22f && v < 0.85f && (hd < 22f || hd > 340f)) return Sec(TuglaKirmizi, ham);
                     if (s > 0.22f && v < 0.85f && hd >= 22f && hd < 55f) return Sec(TuglaSari, ham);
+                    if (Yeni)
+                    {
+                        // u364: Londra banliyösü ve sıra evleri çoğunlukla tuğla; beyaz / krem ve pastel tonlar paylaşılır
+                        int k = Onda(ham);
+                        bool beyaz = v > 0.8f && s < 0.25f;
+                        if (e == "Tugla") return k < 6 ? Sec(TuglaSari, ham) : Sec(TuglaKirmizi, ham);
+                        if (beyaz) return k < 5 ? Sec(Siva, ham) : (k < 8 ? Sec(TuglaSari, ham) : Sec(TuglaKirmizi, ham));
+                        return k < 4 ? Sec(TuglaSari, ham) : (k < 7 ? Sec(TuglaKirmizi, ham) : (k < 9 ? Sec(Siva, ham) : Sec(TasPortland, ham)));
+                    }
                     if (v > 0.8f && s < 0.25f) return Sec(Siva, ham);
                     // pastel / ütopik tonlar (pembe, mint, lila, mavi): sıva ya da taş
                     return (Karma(ham) & 1) == 0 ? Sec(Siva, ham) : Sec(TasPortland, ham);
@@ -117,7 +162,9 @@ namespace KuryeTycoon
                 case "Silme":
                     return Sec(TasPortland, ham);
                 case "Cati":
-                    return (hd < 40f || hd > 340f) && s > 0.3f ? Sec(Kiremit, ham) : Sec(Arduvaz, ham);
+                    if ((hd < 40f || hd > 340f) && s > 0.3f) return Sec(Kiremit, ham);
+                    // u364: yeni şehirde gri çatıların ~%40'ı kil kiremit (banliyö)
+                    return Yeni && Onda(ham) < 4 ? Sec(Kiremit, ham) : Sec(Arduvaz, ham);
                 case "Kursun": return H("#7C8286");
                 case "Vurgu":
                 case "Kepenk":
@@ -169,7 +216,18 @@ namespace KuryeTycoon
             m.SetColor("_BaseColor", renk);
             m.SetFloat("_KoseRenk", kose ? 1f : 0f);
             // örgü: tuğla duvar / arduvaz çatı / taş
-            if (e == "Duvar" || e == "Tugla")
+            if ((e == "Duvar" || e == "Tugla") && kose && Yeni)
+            {
+                // u364: birleşik tuğla grubu (renk köşede). İkinci ton tabanın (köşe renginin) çarpanı, harç mutlak açık renk
+                // (eskiden _OrguRenk2 mutlak 0.9 gri idi: tuğlaların yarısı griye çekilirdi).
+                m.SetFloat("_Orgu", 1f);
+                m.SetVector("_OrguBoyut", new Vector4(0.215f, 0.075f, 0f, 0f));
+                m.SetFloat("_OrguGoreli", 1f);
+                m.SetFloat("_OrguHarcMutlak", 1f);
+                m.SetColor("_OrguHarc", H("#B8AE9E"));   // u365: harç koyulaştı (açık harç uzaktan beyaz benek gibiydi)
+                m.SetColor("_OrguRenk2", new Color(0.86f, 0.86f, 0.86f));
+            }
+            else if (e == "Duvar" || e == "Tugla")
             {
                 Color.RGBToHSV(renk, out _, out float s2, out float v2);
                 if (kose || (s2 > 0.18f && v2 < 0.8f))

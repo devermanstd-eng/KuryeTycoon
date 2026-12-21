@@ -870,3 +870,99 @@
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu .masa-dg-yazi { color: rgb(110, 30, 42); font-size: 14px; -unity-text-align: middle-center; }
 .pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu .masa-dg-alt { color: rgb(96, 80, 64); font-size: 10.5px; -unity-text-align: middle-center; white-space: normal; }
 .pano-perde.rk-toon.rk-duz.rk-ustun.rp-kapak-baslikli .pano-alt { height: 160px; bottom: 46px; align-items: center; }
+
+/* ==== u367 (Erman): "Geri" karton bardak altı üstüne gelince / basınca / zamanla yerinden OYNAMAZ: dönme, kayma, büyüme ve
+   onların geçişi yok (u305'teki -6° → -12° dönüp kalkması ve Kurye.uss'teki basınca küçülmesi kalktı). Vurgu yalnız renkte:
+   üstüne gelince karton hafifçe ısınır, yazı koyulaşır; basınca biraz daha koyu. */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover:active {
+    rotate: -6deg;
+    translate: 0 0;
+    scale: 1 1;
+    transition-property: -unity-background-image-tint-color, color;
+    transition-duration: 0.12s;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover {
+    -unity-background-image-tint-color: rgb(255, 240, 220);
+    color: rgb(24, 38, 92);
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.pano-geri:hover:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun.rk-sahneli Button.dg.pano-geri:hover:active {
+    -unity-background-image-tint-color: rgb(228, 212, 190);
+    color: rgb(18, 28, 72);
+}
+
+/* ==== u367: "Puanları geri al" anahtarı kutunun kapağının üstündeki boş masada (UiRozetToonArayuz.cs > RpAnahtarKapagaKoy:
+   yer ve gerekirse ölçek koddan, sahneyle birlikte). Eski alt şeritteki anahtarın (rp-anahtar-kutu, 340×101) %88'i; bant
+   dar olduğu için neredeyse düz durur, üstüne gelince yarım derece döner (yukarı kalkmaz, ekranın üstünden taşmaz). */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust:hover {
+    position: absolute;
+    margin: 0;
+    width: 300px;
+    min-width: 300px;
+    height: 89px;
+    min-height: 89px;
+    padding: 17px 16px 16px 160px;
+    justify-content: center;
+    rotate: -1deg;
+    translate: 0 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust:hover { rotate: -0.5deg; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust:active,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust:hover:active { rotate: -1deg; translate: 0 1px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust .masa-dg-yazi { font-size: 13px; }
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust .masa-dg-alt { font-size: 10px; }
+
+/* ==== u369 (Erman: etiketteki yazılar etiketten taşıyordu; üstüne gelince daha kaliteli bir hareket): anahtar kodda iki parçaya
+   ayrılır (UiRozetToonArayuz.cs > RpAnahtarBol): solda anahtar, sağda ipine bağlı etiket; ikisi de kutu_anahtar.png'nin kesiti.
+   Düğmenin kendi resmi ve iç boşluğu yok; yazılar etiketin kırmızı çerçevesinin içindeki alanda (rp-ak-yazi), boyları koddan
+   (sığdırma). Üstüne gelme / basma hareketi kodda (sarkaç): USS'teki dönme / kalkma geçişleri burada etkisiz. */
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu:hover {
+    background-image: none;
+    padding: 0;
+    overflow: visible;
+    rotate: -2deg;
+    translate: 0 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust.rp-ak-bolu,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-anahtar-ust.rp-ak-bolu:hover {
+    padding: 0;
+    rotate: -1deg;
+    translate: 0 0;
+}
+.pano-perde .rp-ak-anahtar,
+.pano-perde .rp-ak-etiket,
+.pano-perde .rp-ak-golge {
+    position: absolute;
+    background-repeat: no-repeat;
+    overflow: visible;
+}
+.pano-perde .rp-ak-golge { -unity-background-image-tint-color: rgb(30, 18, 10); opacity: 0; }
+.pano-perde Button.rp-anahtar-kutu.tehlike .rp-ak-etiket { -unity-background-image-tint-color: rgb(255, 196, 184); }
+.pano-perde .rp-ak-yazi {
+    position: absolute;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-yazi,
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-alt {
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+}
+.pano-perde.rk-toon.rk-duz.rk-ustun Button.dg.masa-dg.rp-anahtar-kutu.rp-ak-bolu .rp-ak-yazi .masa-dg-alt { margin-top: 2px; }

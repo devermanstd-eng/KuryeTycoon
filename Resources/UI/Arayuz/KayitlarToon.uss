@@ -420,3 +420,66 @@
     translate: 0 2px;
     scale: 0.98 0.98;
 }
+
+/* ==== u367: kâğıt düğmeleri (UiKayitlarDugme.cs; yerleşim ve katmanlar KayitlarSahne.uss > u367): toon renkleri. Yukarıdaki
+   düz lavanta düğme kuralları (zemin, alt kenar, büyüme) bu düğmelerde yok; basınca yalnız 1 px iner. Lastik damganın
+   mürekkebi ve dolgusu şirket renginden (satır içi), kırmızı damga taksi kırmızısı, kalem çizgileri lacivert-mor grafit. */
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-ozel,
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-ozel:hover {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+    border-bottom-width: 0;
+    border-radius: 0;
+    scale: 1 1;
+    translate: 0 0;
+}
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-ozel:active,
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-ozel:hover:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 0;
+    scale: 1 1;
+    translate: 0 1px;
+}
+.gs-zemin.gs.kys-kok.kys-toon .kys-yd-dolgu { opacity: 0.18; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yd-bas { opacity: 0; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yd-cerceve { opacity: 1; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yd-yazi { font-size: 19px; letter-spacing: 2.5px; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yd:hover > .kys-yd-dolgu { opacity: 1; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yd:active > .kys-yd-bas { opacity: 0.2; }
+
+/* "Sil" / "Sıfırla": taksi kırmızısı mürekkep */
+.gs-zemin.gs.kys-kok.kys-toon .kys-sd-dolgu { -unity-background-image-tint-color: rgb(214, 62, 50); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-sd-cerceve { -unity-background-image-tint-color: rgb(206, 52, 40); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-sd-cop { -unity-background-image-tint-color: rgb(196, 44, 34); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-sd-yazi { color: rgb(196, 44, 34); font-size: 12.5px; letter-spacing: 1.5px; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd:hover > .kys-sd-dolgu { opacity: 0.18; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd:hover > .kys-sd-cerceve { -unity-background-image-tint-color: rgb(170, 34, 24); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd:active > .kys-sd-dolgu { opacity: 0.32; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu > .kys-sd-dolgu { opacity: 1; -unity-background-image-tint-color: rgb(214, 62, 50); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu > .kys-sd-cerceve { -unity-background-image-tint-color: rgb(128, 28, 22); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu:hover > .kys-sd-dolgu { opacity: 1; -unity-background-image-tint-color: rgb(232, 84, 70); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu:active > .kys-sd-dolgu { opacity: 1; -unity-background-image-tint-color: rgb(178, 44, 34); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu .kys-sd-yazi { color: rgb(255, 255, 255); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-sd.dolu .kys-sd-cop { -unity-background-image-tint-color: rgb(255, 255, 255); }
+
+/* "Vazgeç" ve "+ Yeni şirket kur": lacivert-mor grafit, üstüne gelince koyu lacivert; fosfor taksi sarısı */
+.gs-zemin.gs.kys-kok.kys-toon .kys-vz-cizgi { -unity-background-image-tint-color: rgba(70, 62, 120, 0.85); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-vz-yazi { color: rgb(52, 44, 96); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-vz:hover > .kys-vz-cizgi { -unity-background-image-tint-color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-vz:hover > .kys-vz-yazi { color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yk-kutu { -unity-background-image-tint-color: rgba(70, 62, 120, 0.72); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yk-arti { -unity-background-image-tint-color: rgba(70, 62, 120, 0.80); }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yk-yazi { color: rgb(52, 44, 96); font-size: 18px; }
+.gs-zemin.gs.kys-kok.kys-toon .kys-yk-fosfor { -unity-background-image-tint-color: rgb(255, 222, 90); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover > .kys-yk-fosfor { opacity: 0.62; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:active > .kys-yk-fosfor { opacity: 0.85; }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover > .kys-yk-kutu { -unity-background-image-tint-color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover .kys-yk-arti { -unity-background-image-tint-color: rgb(36, 26, 58); }
+.gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover .kys-yk-yazi { color: rgb(36, 26, 58); }
+/* u372 DENEME: tahtaya kazınmış başlık (UiKayitlarKazima.cs). Toon render'da tahta daha açık ve turuncu (≈ 161, 102, 54):
+   oyuğun içi koyu kestane, üst kenar gölgesi toon'un mor-lacivert gölge tonunda, alt pah açık bal. */
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima { color: rgba(74, 36, 16, 0.95); letter-spacing: 0.2px; }
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima.golge { color: rgba(40, 20, 34, 0.66); }
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima.isik { color: rgba(255, 200, 128, 0.66); }

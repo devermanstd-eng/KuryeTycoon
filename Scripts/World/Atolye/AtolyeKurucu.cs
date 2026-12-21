@@ -534,6 +534,17 @@ namespace KuryeTycoon
             { "vitrin", (0.115f, 1.2f, 1.4f, 0.74f) },
             { "pub_cephe", (-0.022f, 1.3f, 1.4f, 0.74f) },
         };
+        // u361: saçak alın tahtasına asılı tabela (pastel_parcalar.py: ASILI_TABELA): kapı parçası → bant yerine konan pano parçası,
+        // yazının düşey kaydırması (pano ortası 2,66; bantta 2,54), dışa kaydırması (pano ön yüzü o 0,30; bantta 0,13)
+        static readonly Dictionary<string, (string pano, float dz, float dOn)> AsiliTabela = new Dictionary<string, (string, float, float)>
+        {
+            { "kiosk_kapak", ("kiosk_tabela", 0.12f, 0.17f) },
+        };
+        // u361: alan korkuluğu eşi (pastel_parcalar.py: KORKULUK_EK, korkuluk_ayir): zemin kat parçasının kaldırım korkuluğu ayrı
+        // parçadır ("<parça>__korkuluk"); zemin katta aynı yere ölçeksiz konur (korkuluk ~1,05 m sabit, zemin kat 3,6 m olsa da)
+        const string KorkulukEk = "__korkuluk";
+        /// <summary>u361: oluk parçasının adı (uçların L çatının iç köşesinde olup olmadığına göre). pastel_parcalar.py: oluk_parca.</summary>
+        static string OlukParca(bool ic0, bool ic1) => ic0 ? (ic1 ? "oluk_ic_iki" : "oluk_ic") : (ic1 ? "oluk_ic_son" : "oluk");
 
         // u354 (D2): bina başına üç tente boyundan biri. pastel_parcalar.py: tente_parca.
         static string TenteParca(int tohum)
@@ -852,6 +863,7 @@ namespace KuryeTycoon
                     string cizilen = ad;
                     if (ad == "duvar_duz" && tarz == Apartman && Bos(T.duvar) && !cepheYuzu) cizilen = DuzVaryant(x, y, i, k, tohum);
                     s.Koy(cizilen, x, y, z, i, r, zsK, 0f, 0f, 1f, dg);
+                    if (k == 0 && parca.ContainsKey(cizilen + KorkulukEk)) s.Koy(cizilen + KorkulukEk, x, y, z, i, r, 1f, 0f, 0f, 1f, dg);   // u361: alan korkuluğu ölçeksiz
                     // u101 (yalnız canlı figürler için bilgi; yerleşimi değiştirmez)
                     if (kapiYuzu) s.kapiParca = cizilen;
                     else if (ekKapi) s.ekKapilar.Add(new Vector2Int(x, y));
@@ -963,13 +975,20 @@ namespace KuryeTycoon
                 }
                 else if (metin.Length > 0 && yaz != null)
                 {
+                    // u361: saçağa asılı pano (kiosk): bant yerine pano parçası, yazı panonun ortasında ve ön yüzünde. pastel_parcalar.py ile aynı.
+                    (string pano, float dz, float dOn) at = (null, 0f, 0f);
+                    bool asili = s.kapiParca != null && AsiliTabela.TryGetValue(s.kapiParca, out at) && parca.ContainsKey(at.pano);
+                    if (!asili) at = (null, 0f, 0f);
                     // u344: konsol yalnız bandın iki ucunda (aradakiler harfleri örtüyordu). pastel_parcalar.py: tabela_bant_parca.
                     for (int j = 0; j < yaz.Count; j++)   // yazısız boş bant konmaz
                     {
                         string bant = yaz.Count == 1 ? "tabela_bant" : j == 0 ? "tabela_bant_sol" : j == yaz.Count - 1 ? "tabela_bant_sag" : "tabela_bant_orta";
                         if (!parca.ContainsKey(bant)) bant = "tabela_bant";
+                        if (asili) bant = at.pano;
                         s.Koy(bant, yaz[j], kapiY, zb, 0, r, sb, 0f, 0f, 1f, bg);
                     }
+                    if (asili) zb += at.dz * sb;
+                    float oYazi = 0.13f + at.dOn;
                     int sira0 = yaz[0];
                     float W = yaz.Count * HUCRE;
                     float sol = !Bos(T.simge) ? 0.75f : 0.2f;
@@ -981,7 +1000,7 @@ namespace KuryeTycoon
                         foreach (char ch in satir)
                         {
                             string ha = HarfAdi(ch, sans);
-                            if (ha != null) s.Koy(ha, sira0, kapiY, zb + zm * sb - 3.5f * px, 0, r, 1f, hx, -A - 0.13f, px, bg);
+                            if (ha != null) s.Koy(ha, sira0, kapiY, zb + zm * sb - 3.5f * px, 0, r, 1f, hx, -A - oYazi, px, bg);
                             hx += (HarfAdim(ch, sans) + HarfAra) * px;
                         }
                     }
@@ -1375,19 +1394,42 @@ namespace KuryeTycoon
                     if (tz == Tas || tz == Kaide || (tz == Fachwerk && k > 0)) return -1f;
                     return Karma(x, y, i, tohum + 71) % 4 == 0 && parca.ContainsKey("kose_boru") ? 0.6f : -1f;
                 }
+                // u361: L çatının iç köşesi: oluklar köşede tek iç köşe parçasıyla (oluk_ic_kose) birleşir, o uçta kısalır, uç kapağı yok.
+                // i yüzünün u = 0 ucu iç köşede: i köşesinin ötesindeki komşu (Yon[i−1]) dolu, çapraz hücrenin (i+1) yüzü saçak kenarı.
+                bool icKoseVar = parca.ContainsKey("oluk_ic_kose") && parca.ContainsKey("oluk_ic_iki");
+                bool IcBas(int x, int y, int i)
+                {
+                    if (!icKoseVar) return false;
+                    var a = Yon[(i + 3) % 4];
+                    var c = Yon[i];
+                    return s.Dolu(x + a.x, y + a.y, k) && SacakKenari(x + a.x + c.x, y + a.y + c.y, (i + 1) % 4);
+                }
+                // i yüzünün u = HUCRE ucu ((i+1) köşesi) iç köşede: ötesindeki komşu dolu, çapraz hücrenin (i+3) yüzü saçak kenarı
+                bool IcSon(int x, int y, int i)
+                {
+                    if (!icKoseVar) return false;
+                    var a = Yon[(i + 1) % 4];
+                    var c = Yon[i];
+                    return s.Dolu(x + a.x, y + a.y, k) && SacakKenari(x + a.x + c.x, y + a.y + c.y, (i + 3) % 4);
+                }
                 var sk = new bool[4];
                 foreach (var p in bolge)
                 {
                     var rr = s.blok.TryGetValue(new Vector3Int(p.x, p.y, k), out var hb) ? s.RenkleriAl(hb) : r;
                     for (int i = 0; i < 4; i++) sk[i] = SacakKenari(p.x, p.y, i);
                     for (int i = 0; i < 4; i++)
-                        if (sk[i]) s.Koy("oluk", p.x, p.y, z, i, rr);
+                        if (sk[i])
+                        {
+                            bool ib = IcBas(p.x, p.y, i);
+                            s.Koy(OlukParca(ib, IcSon(p.x, p.y, i)), p.x, p.y, z, i, rr);
+                            if (ib) s.Koy("oluk_ic_kose", p.x, p.y, z, i, rr);   // iç köşe parçası: u = 0 ucu iç köşede olan yüz koyar
+                        }
                     for (int i = 0; i < 4; i++)
                     {
                         int a = (i + 3) % 4;
                         if (sk[a] && sk[i]) s.Koy("oluk_kose", p.x, p.y, z, i, rr);
-                        else if (sk[i] && !SacakKenari(p.x + Yon[a].x, p.y + Yon[a].y, i)) s.Koy("oluk_son", p.x, p.y, z, i, rr);
-                        else if (sk[a] && !SacakKenari(p.x + Yon[i].x, p.y + Yon[i].y, a)) s.Koy("oluk_son", p.x, p.y, z, a, rr, 1f, Hucre, 0f);
+                        else if (sk[i] && !SacakKenari(p.x + Yon[a].x, p.y + Yon[a].y, i) && !IcBas(p.x, p.y, i)) s.Koy("oluk_son", p.x, p.y, z, i, rr);
+                        else if (sk[a] && !SacakKenari(p.x + Yon[i].x, p.y + Yon[i].y, a) && !IcSon(p.x, p.y, a)) s.Koy("oluk_son", p.x, p.y, z, a, rr, 1f, Hucre, 0f);
                         float bu = BoruU(p.x, p.y, i);
                         if (bu >= 0f)
                         {
@@ -2821,6 +2863,10 @@ namespace KuryeTycoon
             // u358 (C2-a): zemin malzemeleri (asfalt, kaldırım, meydan, toprak, su, yol çizgisi, bordür) kendi gruplarında birleşir:
             // GarajToon döşeme / agrega / su ayarları etikete özgü (GercekciMalzeme.ZeminAyarla), ortak duvar grubunda kaybolurdu.
             if (GercekciMalzeme.KendiGrubu(et)) return "Pastel_" + et + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
+            // u364 (C4-3): yeni şehirde tuğla rengindeki duvarlar kendi grubunda (GercekciMalzeme.Uygula tuğla örgüsünü yalnız Duvar /
+            // Tugla etiketinde açar; ortak "Duz" grubunda örgü yoktu, sıvalı duvarlarla aynı grupta olsalar sıvaya da tuğla çizilirdi)
+            if ((et == "Duvar" || et == "Tugla") && GercekciMalzeme.BirlesikTugla(ad, AddanRenkHam(ad)))
+                return "Pastel_Tugla" + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
             // u138: bitkiler de birleşir; mevsim rengi gölgelendiricide (Pastel.shader: _KoseMevsim). Üç grup: çim (çim formülü,
             // kar 0,95), ağaç / çalı (0,55), öteki bitkiler ve yapraklar (0,45); kışın dökülen yapraklar ayrı (_Dokum addan).
             string bitki = BitkiGrubu(et, parca);

@@ -48,12 +48,14 @@
 .anamenu-zemin.am-garaj.am-toon Button.ag-satir.ag-sessiz > .ag-satir-simge.ag-toon-simge { width: 22px; height: 22px; margin-left: 0; margin-right: 15px; opacity: 0.9; }
 .anamenu-zemin.am-garaj.am-toon .ag-son-simge.ag-toon-simge { width: 20px; height: 20px; margin-right: 7px; }
 
-/* ipucu notu: düz krem kâğıt, gölgesiz; bant düz */
-.anamenu-zemin.am-garaj.am-toon .ag-not-golge { display: none; }
-.anamenu-zemin.am-garaj.am-toon .ag-not-kagit { border-radius: 4px; border-bottom-width: 0; background-color: rgb(248, 236, 186); }
-.anamenu-zemin.am-garaj.am-toon .ag-not-bant { border-width: 0; background-color: rgb(190, 190, 238); }
-.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-etiket { color: rgb(196, 84, 52); }
-.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-yazi { font-size: 14.5px; color: rgb(40, 32, 66); }
+/* ipucu notu. 21.12: toon sahnenin kâğıt dili (Tools/ipucu_notu.py: panodaki toon sarı not, düz renk, sert gölge bandı, sert
+   mor-lacivert düşen gölge; bant kolilerdeki toon bant). Yerleşim ve tonlama AnaMenu.uss ve UiAnaMenuIpucuNot.cs ile ortak. */
+.anamenu-zemin.am-garaj.am-toon .ag-not-kagit { background-image: resource("UI/AnaMenuToon/ipucu_not"); }
+.anamenu-zemin.am-garaj.am-toon .ag-not-bant { background-image: resource("UI/AnaMenuToon/ipucu_bant"); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-etiket { color: rgb(192, 58, 62); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-no { color: rgb(110, 92, 70); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-yazi { font-size: 15.5px; color: rgb(36, 30, 64); }
+.anamenu-zemin.am-garaj.am-toon .ag-not .am-ipucu-sure { background-color: rgba(36, 30, 64, 0.35); }
 
 /* son oyun kartı. u314: teslimat fişi (Erman: "sahneye uygun"). Rozet panosundaki "Nasıl çalışır?" fişiyle aynı termal kâğıt
    (UI/ArayuzToon/termal_fis.png, 3B model + toon); koyu mürekkep, üstte şirket renginde ince şerit, hafif eğik */

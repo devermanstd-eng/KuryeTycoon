@@ -35,10 +35,13 @@ plan.json'dan üretim, Atölye parçaları ve tasarımlarıyla. plan.json hiç d
 | 2 Cadde | 2 × 2,8 + 2 × 1,4 park şeridi | 2,8 m | 1,00 | kesikli orta çizgi, ana caddelerde çift sarı |
 | 3 Sokak | 2 × 2,8 m | 2,8 m | 0,80 | orta çizgi yok; büyük yola çıkışta çift kesikli "yol ver" |
 | 4 Ara (mews) | 2,8 m | 0–0,7 m | 0,2–0,3 | ortak küp taş yüzey, bordürsüz |
-Kavşak bordür yarıçapı 1,4 / 2,8 / 4,2 m. Kaldırımlar tablodaki dar enlerde (Erman, 20.12): her yol karesinin merkezi asfalt ya da
-kaldırım üstünde (değilse küçük döşeme bağı); kurye ve araç görüntüsü en yakın sürüş şeridine oturtulur (YolOturt, soldan akış),
-2 000 rastgele FindPath + Yumusat yolculuğunun örneklerinin %100'ü oturtma menzilinde. Kapılar GetDoor'un
-verdiği yola bakar; bina izdüşümü yol şeridine değmez (değerse küçük tasarım → 0,1 kare geri çekme → bahçe). CityMap değişmez.
+Kavşak bordür yarıçapı 1,4 / 2,8 / 4,2 m. Kaldırımlar tablodaki dar enlerde (Erman, 20.12); kurye ve araç görüntüsü en yakın sürüş
+şeridine oturtulur (YolOturt, soldan akış), 2 000 rastgele FindPath + Yumusat yolculuğunun örneklerinin ve bütün yol kare
+merkezlerinin %100'ü oturtma menzilinde. Yol kare merkezlerine döşeme bağı yok (C4-2, 20.12: kaldırım dışında kalan 1 052 merkeze
+giden kısa çıkıntılar kalktı; merkezler arsaların ön bahçesinde / avlusunda kalır). Binalar arsalarının cephe hattına bakar (C4-2,
+`Resources/YeniSehir/arsalar.json`): köşe ve iki yola bakan karede büyük yola; GetDoor'un kapı karesi %93 aynı yolda, %2,7 köşenin
+yan yolunda, kalanında arka / yan sokakta (arka giriş). Bina izdüşümü yol şeridine değmez (arsa ön yüzü bina çizgisinde, kaldırımın
+dış kenarında). CityMap değişmez.
 
 ## Bina seçimi
 Kat sayısı Addresses.Floors(t)'ye uyar (asansör ve sipariş kat bilgisi ona bağlı); HighRise 6–12 ve Mixed 7 kat için AtolyeKurucu'ya
@@ -52,13 +55,31 @@ drive-thru / müstakil / otoparklı sürüm). Merkez ofis ve kendi dükkânlar (
 ## Adımlar (her biri bir ajan + bir denetim)
 C4-0 sözleşme imzası (CityMap çıktılarının özeti, 5 tohum) + toplu_test taban ölçümü · C4-1 Python çekirdek: eşleme, yol grafiği,
 kavşaklar, yetim kare bağlantıları, şeritler (referans: Londra sokak kesitleri, kavşak bordürleri, köprüler) · C4-2 parseller ve
-yönler (referans: semt türü başına sokak fotoğrafı) · C4-3 Unity'de yalnız binalar (KuryeTycoon.YeniSehir bayrağı arkasında); kurye / araç görüntüsünü yol şeridine oturt
-(YolOturt), mantık aynı (CityMap / FindPath / Yumusat değişmez; yerlesim.json > oturt dizini ve siniflar.ileri şerit ofsetleri) ·
+yönler (yapıldı, 20.12: referans resim yerine araştırma; arsalar.json, mahalle tipi CityMap semtinden, köşe arsası büyük yola,
+Resources/YeniSehir/OKU.md > Arsalar) · C4-3 Unity'de yalnız binalar (KuryeTycoon.YeniSehir bayrağı arkasında); kurye / araç görüntüsünü yol şeridine oturt
+(YolOturt), mantık aynı (CityMap / FindPath / Yumusat değişmez; yerlesim.json > oturt dizini ve siniflar.ileri şerit ofsetleri)
+(yapıldı, 21.12, u362; Unity'de derlenmedi: kontrol listesi PR'da) ·
 C4-4 yol şeritleri, kavşaklar, bordürler, köprüler · C4-5 Londra işaretleri · C4-6 dolgular, park, meydan, nehir + rıhtım
 (referans: Thames rıhtımı, Londra park kenarı) · C4-7 kırsal (referans: İngiliz tarlaları) · C4-8 dükkânlar, merkez ofis, kendi
 dükkânlar (referans: otoparklı süpermarket, drive-thru, dark store, sanal mutfak) · C4-9 akış ve LOD, performans ölçümü ·
 C4-10 denge: toplu_test --hiz 32 ve --gun 120 sonuçları taban ölçümüyle aynı olmalı · C4-11 eski şehir kodunun silinmesi (ayrı PR,
 Erman onayıyla) · C4-12 belgeler.
+
+## C4-3 (yapıldı, 21.12, u362)
+- Seçenek: PlayerPrefs `KuryeTycoon.YeniSehir` (varsayılan kapalı), menü **Kurye Tycoon > Yeni şehir > C4: yeni şehir görüntüsü
+  (aç - kapat)** ya da `YeniSehirTest/bos_sehir.txt` = `yeni ac`. Kapalıyken eski kod yolu birebir (yeni dallar `YeniSehir.Acik` ile).
+- Veri: `Tools/YeniSehir/c4_oyun.py` → `Resources/YeniSehir/oyun.json` (JsonUtility düz dizileri; c4_yerlesim.py çağırır) ve Python
+  sınaması (C# alanları, kulak kesme, YolOturt kapsaması, soldan akış, kapı eşlemesi).
+- Görüntü: yollar / kaldırımlar / kavşaklar / mews yüzeyi (`OrganikSehir3D.YeniSehir.cs`; kır yolları eskisi gibi), 6 989 arsaya Atölye
+  binası (`City3D.YeniSehir.cs`, eşleme tablosu `Resources/YeniSehir/OKU.md` > Binalar), dükkân ve merkez ofis kapı arsasına, YolOturt
+  (`YolOturt.cs`: kurye, rakip kurye, araba, otobüs). Atölye'ye `BlokSiniri` ve `YalinSurumu` eklendi (önbellek eki "yalin").
+- u364 (21.12, Erman: "binaların çoğu eski tip"): arsalara önce elle tasarlanmış Atölye örnek binaları (`atolye_*.json`; u362'de
+  havuzlar sehir_paketi.json'un üretilmiş tasarımlarıydı, sıra ev / çarşı şeritlerinde hiç elle tasarım yoktu), genel modüller yedek;
+  sıra ev / çarşıda bitişik 1–3 arsa tek elle tasarıma birleşir (şerit kuralı). Yalın sürümde binanın kendi süsleri (baca, çıkma tabela,
+  kanopi) kalır. Eşleme: `Resources/YeniSehir/OKU.md` > Binalar. Toon / renk paleti ayrı iş (aynı sürüm).
+- Kalanlar (C4-3 içinden sonraya): Erman'ın Unity'de bakması ve referans resimleri (kurye / araç 14 m karede büyük mü; bina
+  yoğunluğu); köşe arsasının yan cephe binası; dar blokta şerit binası derinliği; park ve meydan eski kare parçalarıyla (C4-6);
+  Bolum ölçümleriyle açılış süresi ve ilk açılıştaki şablon kurulum süresi (C4-9); robot ve yaya görüntüsü kare yolunda.
 
 ## Riskler ve kayıtlar
 UnityEngine.Random hiç kullanılmaz (oyunun rastgele akışı kayar, denge sayıları değişir). Kurye ve araçlar 14 m karede görece büyük

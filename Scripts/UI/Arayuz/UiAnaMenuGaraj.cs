@@ -1294,6 +1294,7 @@ namespace KuryeTycoon
             // zemindeki ışık izi, kapı çevresi ve duvarlara vuran ışık birlikte kısılıp açılır (geçen bulut, neon, fırtına)
             if (amgIsikOn != null && amgIsikSev.TryGetValue(amgIsikOn, out var ons)) amgIsikOn.style.opacity = ons * AmgIsikNefes(simdi);
             AmgKatmanTonGuncelle();   // toon: şirket katmanları da gece / akşam tonuna iner
+            AgNotTonGuncelle();       // sol alttaki ipucu notu da (UiAnaMenuIpucuNot.cs; klasikte de)
             // kapı parıltısı ve toz varyanta ve havaya göre (yumuşak geçiş)
             var g = amgGorunum;
             amgKapiRenk = Color.Lerp(amgKapiRenk, amgKapiRenkHedef, Mathf.Clamp01(dt * 1.2f));

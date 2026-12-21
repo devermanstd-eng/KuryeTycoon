@@ -3746,6 +3746,152 @@ ESYA_TANIM = (
 )
 
 
+# ------------------------------------------------------------------ u366: odul duvarinin toon arayuzu (Erman: yakin kartin
+# aciklamasi, uzerine gelince cikan kutu, Geri / baslik / aciklama sahnenin pirinc / ceviz diliyle; odul plaketleri gibi).
+# Resources/UI/ArayuzToon/odul_*.png; OdulDuvariToon.uss (.od-esyali) kullanir. Resimler yoksa arayuz USS'ten cizilir.
+#   odul_tabela.png     760 x 200, 9 dilimli (sol / sag 80, ust / alt 66): duvara vidalanmis ceviz levha, ustunde cift oyma
+#                       cizgili firca izli pirinc plaka, plakanin dort kosesinde yarikli vida (sayfanin basligi; yazi koyu kahve).
+#   odul_sergi.png      480 x 300, 9 dilimli (40 / 40 / 40 / 40): muze sergi etiketi: pahli pirinc cerceve, kosesinde dort
+#                       percin, icinde gomulu fildisi kart ve ince baski cizgisi (aciklama karti, uzerine gelince cikan kutu).
+#   odul_panel.png      520 x 760, 9 dilimli (80 / 80 / 80 / 80): yakin cekimin bilgi plakasi: ceviz kaide (odul plaketinin
+#                       cevizi), pirinc pervazli gomulu fildisi kart, dort kosede yarikli pirinc vida.
+#   odul_anahtarlik.png 300 x 120, 9 dilimli (sol 100, ust 36, sag 30, alt 36): pirinc anahtar etiketi (kayitlardaki mavi
+#                       anahtarligin pirinci), oyma cerceveli yazi alani, kusgozlu delik, celik halka ve halkanin asili oldugu
+#                       civi (Geri; donme noktasi civi: 38, 46).
+def _od_vida(K, L, px, py, R, z, aci, vida, yiv, u):
+    """Yarikli pirinc vida: kubbe bas + egik yiv (piksel merkezi, R yaricap)."""
+    vx, vy = K.p(px, py)
+    kubbe(vx, vy, z, R * u, R * u, 0.43 * R * u, vida, "Fo_vida", L)
+    prizma(dondur_dikdortgen(K, px, py, 1.6 * R, 0.27 * R, aci), z + 0.29 * R * u, z + 0.44 * R * u, "Fo_yiv", yiv, L)
+
+
+def esya_odul_tabela(K, L):
+    """u366: odul duvarinin basligi: duvara vidalanmis cilali ceviz levha (ust kenarda ince isik cizgisi), ustunde genis pahli
+    firca izli pirinc plaka, kenara paralel cift oyma cizgi, plakanin dort kosesinde yarikli vida. Ortasi bos (yazi arayuzde,
+    koyu kahve kazima). 9 dilim: yanlar 80, ust / alt 66; yazi alani sol / sag 76, ust / alt 54 (kaynak piksel)."""
+    u = K.m
+    ceviz = duz_mat("Fo_ceviz", '#5C3520', 0.42, kaplama=0.25, gurultu=0.3)
+    isik = duz_mat("Fo_ceviz_isik", '#8A5A36', 0.35, kaplama=0.35)
+    taban = duz_mat("Fo_pirinc_taban", '#9C6F22', 0.4, kaplama=0.3)
+    yuz = _fr_pirinc("Fo_pirinc", '#E6BA5C')
+    oyma = duz_mat("Fo_oyma", '#8A5E1C', 0.5)
+    vida = duz_mat("Fo_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fo_yiv", '#4A3618', 0.6)
+    x0, y0, x1, y1 = 14.0, 14.0, K.W - 14.0, K.H - 16.0
+    _fr_levha(K, L, x0, y0, x1, y1, 14.0, 0.0, 9.0 * u, ceviz, "Fo_tabela_ceviz", pah=2.5 * u)
+    _fr_levha(K, L, x0 + 14, y0 + 5, x1 - 14, y0 + 8, 1.5, 0.0, 9.3 * u, isik, "Fo_tabela_isik")
+    px0, py0, px1, py1 = x0 + 18.0, y0 + 16.0, x1 - 18.0, y1 - 16.0
+    zp = 14.0 * u
+    _fr_levha(K, L, px0, py0, px1, py1, 7.0, 0.0, 11.0 * u, taban, "Fo_tabela_taban", pah=1.0 * u)
+    _fr_levha(K, L, px0 + 3, py0 + 3, px1 - 3, py1 - 3, 5.0, 0.0, zp, yuz, "Fo_tabela_pirinc", pah=2.6 * u)
+    for d in (9.0, 13.0):
+        _fr_cerceve(K, L, (px0 + d, py0 + d, px1 - d, py1 - d), (px0 + d + 1.4, py0 + d + 1.4, px1 - d - 1.4, py1 - d - 1.4),
+                    4.0, 2.6, zp, zp + 0.15 * u, oyma, "Fo_tabela_oyma")
+    for (vx_, vy_), aci in zip(((px0 + 24, py0 + 24), (px1 - 24, py0 + 24), (px0 + 24, py1 - 24), (px1 - 24, py1 - 24)),
+                               (25.0, -35.0, -60.0, 15.0)):
+        _od_vida(K, L, vx_, vy_, 7.0, zp, aci, vida, yiv, u)
+
+
+def esya_odul_sergi(K, L):
+    """u366: muze sergi etiketi: pahli firca izli pirinc cerceve (eni 15 px), kosesinde dort kubbe percin, icinde cercevenin
+    altina gomulu fildisi kart ve karta basili ince kahve cizgi. Ortasi bos (yazi koyu murekkep). 9 dilim: 40 / 40 / 40 / 40;
+    yazi alani her kenardan 46 (kaynak piksel)."""
+    u = K.m
+    taban = duz_mat("Fo_sergi_taban", '#9C6F22', 0.4, kaplama=0.3)
+    cerceve = _fr_pirinc("Fo_sergi_pirinc", '#E2B65C')
+    kart = kagit_mat("Fo_sergi_kart", '#F1E7CF')
+    baski = duz_mat("Fo_sergi_baski", '#8A6436', 0.7)
+    percin = duz_mat("Fo_sergi_percin", '#F4D27C', 0.3, kaplama=0.5)
+    x0, y0, x1, y1 = 10.0, 10.0, K.W - 10.0, K.H - 12.0
+    b = 15.0
+    _fr_levha(K, L, x0, y0, x1, y1, 7.0, 0.0, 2.0 * u, taban, "Fo_sergi_taban", pah=0.6 * u)
+    _fr_levha(K, L, x0 + b - 3, y0 + b - 3, x1 - b + 3, y1 - b + 3, 3.0, 0.0, 2.6 * u, kart, "Fo_sergi_kart")
+    _fr_cerceve(K, L, (x0, y0, x1, y1), (x0 + b, y0 + b, x1 - b, y1 - b), 7.0, 2.0, 0.0, 5.0 * u, cerceve, "Fo_sergi_cerceve",
+                pah=1.8 * u)
+    zc = 2.6 * u
+    _fr_cerceve(K, L, (x0 + b + 7, y0 + b + 7, x1 - b - 7, y1 - b - 7), (x0 + b + 8.4, y0 + b + 8.4, x1 - b - 8.4, y1 - b - 8.4),
+                2.5, 1.5, zc, zc + 0.12 * u, baski, "Fo_sergi_baski")
+    for cx, cy in ((x0 + 7.5, y0 + 7.5), (x1 - 7.5, y0 + 7.5), (x0 + 7.5, y1 - 7.5), (x1 - 7.5, y1 - 7.5)):
+        wx, wy = K.p(cx, cy)
+        kubbe(wx, wy, 5.0 * u, 4.2 * u, 4.2 * u, 1.8 * u, percin, "Fo_sergi_percin", L)
+
+
+def esya_odul_panel(K, L):
+    """u366: yakin cekimin bilgi plakasi (odulun yaninda duran sergi plakasi): cilali ceviz kaide (genis pahli, ust kenarda
+    isik cizgisi; odul plaketinin cevizi), icine gomulu fildisi kart, kartin cevresinde yuvarlak kesitli pirinc pervaz ve
+    dibinde koyu golge cizgisi, kartta ince baski cizgisi, dort kosede yarikli pirinc vida. 9 dilim: 80 / 80 / 80 / 80;
+    yazi alani her kenardan 88 (kaynak piksel)."""
+    u = K.m
+    ceviz = duz_mat("Fo_panel_ceviz", '#5C3520', 0.42, kaplama=0.25, gurultu=0.3)
+    isik = duz_mat("Fo_panel_isik", '#8A5A36', 0.35, kaplama=0.35)
+    pervaz = _fr_pirinc("Fo_panel_pervaz", '#E2B65C')
+    pervaz_k = duz_mat("Fo_panel_pervaz_koyu", '#9C6F22', 0.4, kaplama=0.3)
+    kart = kagit_mat("Fo_panel_kart", '#F1E7CF')
+    baski = duz_mat("Fo_panel_baski", '#B08A4A', 0.7)
+    vida = duz_mat("Fo_panel_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fo_panel_yiv", '#4A3618', 0.6)
+    x0, y0, x1, y1 = 14.0, 14.0, K.W - 14.0, K.H - 18.0
+    zc = 10.0 * u
+    _fr_levha(K, L, x0, y0, x1, y1, 24.0, 0.0, zc, ceviz, "Fo_panel_ceviz", pah=3.0 * u, n=10)
+    _fr_levha(K, L, x0 + 22, y0 + 6, x1 - 22, y0 + 9, 1.5, 0.0, zc + 0.3 * u, isik, "Fo_panel_isik")
+    kx0, ky0, kx1, ky1 = x0 + 50.0, y0 + 50.0, x1 - 50.0, y1 - 50.0
+    _fr_levha(K, L, kx0 - 4, ky0 - 4, kx1 + 4, ky1 + 4, 6.0, 0.0, zc + 0.8 * u, kart, "Fo_panel_kart")
+    p = 9.0
+    _fr_cerceve(K, L, (kx0 - p, ky0 - p, kx1 + p, ky1 + p), (kx0, ky0, kx1, ky1), 8.0, 3.0, zc - 0.5 * u, zc + 3.2 * u, pervaz,
+                "Fo_panel_pervaz", pah=2.4 * u)
+    g = p + 1.8
+    _fr_cerceve(K, L, (kx0 - g, ky0 - g, kx1 + g, ky1 + g), (kx0 - p, ky0 - p, kx1 + p, ky1 + p), 9.0, 8.0, zc, zc + 0.15 * u,
+                pervaz_k, "Fo_panel_pervaz_golge")
+    _fr_cerceve(K, L, (kx0 + 10, ky0 + 10, kx1 - 10, ky1 - 10), (kx0 + 11.4, ky0 + 11.4, kx1 - 11.4, ky1 - 11.4), 3.0, 2.0,
+                zc + 0.8 * u, zc + 0.92 * u, baski, "Fo_panel_baski")
+    for (cx, cy), aci in zip(((x0 + 25, y0 + 25), (x1 - 25, y0 + 25), (x0 + 25, y1 - 25), (x1 - 25, y1 - 25)),
+                             (30.0, -40.0, -15.0, 55.0)):
+        _od_vida(K, L, cx, cy, 8.0, zc, aci, vida, yiv, u)
+
+
+def esya_odul_anahtarlik(K, L):
+    """u366: Geri: pirinc anahtar etiketi (kayitlarin mavi anahtarligiyla ayni bicim: esya_anahtarlik). Govde firca izli
+    pirinc, sag uclari pahli, sol ucu yuvarlak; sagda oyma cerceveli yazi alani (92-278 x 24-96); kusgozlu delik (59, 60);
+    celik halka delikten gecer (merkez 38, 60) ve tepesinden duvardaki kucuk civiye (38, 46) asilidir."""
+    u = K.m
+    pir = _fr_pirinc("Fo_etiket_pirinc", '#E2B65C')
+    kusgoz = duz_mat("Fo_etiket_kusgoz", '#B8862E', 0.35, kaplama=0.4)
+    oyma = duz_mat("Fo_etiket_oyma", '#8A5E1C', 0.5)
+    govde = [(72.0, 14.0), (276.0, 14.0), (288.0, 26.0), (288.0, 94.0), (276.0, 106.0), (72.0, 106.0)]
+    prizma(_ccw([K.p(x, y) for x, y in govde]), 0.0, mm(1.6), "Fo_etiket", pir, L, pah=mm(0.5), pah_seg=3)
+    cx, cy = K.p(72.0, 60.0)
+    silindir_z(cx, cy, 0.0, mm(1.58), 46.0 * K.m, pir, "Fo_etiket_uc", L, segs=48, pah=mm(0.5))
+    _fr_cerceve(K, L, (92.0, 24.0, 278.0, 96.0), (93.4, 25.4, 276.6, 94.6), 6.0, 4.6, mm(1.6), mm(1.6) + 0.15 * u, oyma,
+                "Fo_etiket_oyma")
+    _halka_mesh(K, 59.0, 60.0, 10.0, 15.5, mm(1.62), kusgoz, "Fo_etiket_kusgoz", L, n=48)
+    delik = duz_mat("Fo_etiket_delik", '#1E1A24', 0.9)
+    wx, wy = K.p(59.0, 60.0)
+    silindir_z(wx, wy, mm(1.6), mm(1.65), 10.0 * K.m, delik, "Fo_etiket_delik", L, pah=0.0)
+    celik = duz_mat("Fo_etiket_halka", '#AEB3BC', 0.25, metalik=0.9)
+    yol = []
+    for i in range(65):
+        a = -math.pi + 2 * math.pi * i / 64.0
+        x, y = K.p(38.0 + 21.0 * math.cos(a), 60.0 + 21.0 * math.sin(a))
+        z = mm(1.7) - mm(2.8) * math.sin(a) if a >= 0.0 else mm(1.7) + mm(1.0) * math.sin(-a)
+        yol.append((x, y, z))
+    boru_yol(yol, 2.6 * K.m, celik, "Fo_etiket_halka", L, segs=10)
+    # civi: halkanin tepesinin hemen altinda, halkanin ustunde (koyu celik bas, ustte parlak nokta)
+    civi = duz_mat("Fo_etiket_civi", '#5E626C', 0.35, kaplama=0.3)
+    civi_p = duz_mat("Fo_etiket_civi_isik", '#C8CCD4', 0.25, kaplama=0.5)
+    wx, wy = K.p(38.0, 46.0)
+    kubbe(wx, wy, mm(3.0), 5.5 * u, 5.5 * u, 2.4 * u, civi, "Fo_etiket_civi", L)
+    wx, wy = K.p(36.4, 44.4)
+    kubbe(wx, wy, mm(3.0) + 1.8 * u, 1.6 * u, 1.6 * u, 0.6 * u, civi_p, "Fo_etiket_civi_isik", L)
+
+
+ESYA_TANIM = ESYA_TANIM + (
+    ("odul_tabela", 760, 200, lambda K, L: esya_odul_tabela(K, L), (5, 8, 2)),
+    ("odul_sergi", 480, 300, lambda K, L: esya_odul_sergi(K, L), (4, 6, 1)),
+    ("odul_panel", 520, 760, lambda K, L: esya_odul_panel(K, L), (6, 9, 2)),
+    ("odul_anahtarlik", 300, 120, lambda K, L: esya_odul_anahtarlik(K, L), (3, 5, 1)),
+)
+
+
 def esyalari_ciz(tg, cam, np):
     """u276: arayuz esyalari, her biri kendi kadrajinda toon. Esik: not kagidinin ortasindaki isik (ilk cizilen)."""
     os.makedirs(ESYA_CIKTI, exist_ok=True)

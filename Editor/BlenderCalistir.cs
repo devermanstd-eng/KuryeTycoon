@@ -268,6 +268,29 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>u382: ödül duvarının yalnız ÜST KISMI (sahnenin parçası olan başlık eşyaları: duvara vidalı ceviz + pirinç onur
+        /// levhası, zincirle sarkan pirinç Geri plakası, kancaya asılı "?" kargo etiketi ve iri açıklama etiketi), TOON render.
+        /// sahne.png, ışık katmanları ve ödüller yeniden çizilmez: sahnenin küçük bir dikdörtgeni beş kez + iri etiket bir kez
+        /// (tam üretimin küçük bir kesri; birkaç dakika). Çıktı: Resources/UI/OdulDuvariToon/ust.png, ust_isik.png,
+        /// ust_parlak.png, ust_sonuk.png (u385: Geri = acil çıkış tabelası; ışığı kesikken farkı), ust_kart.png ve canli.json > ust. Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
+        /// olmalı (diskteki sahne.png ve ~/FoxCourier/hud_icons_final/odul_duvari_toon/ altındaki taban geçişleri kullanılır).
+        /// KURYE_ODUL_SADECE=ust, KURYE_ODUL_STIL=toon. Arayüz: UiAlbumUstSahne.cs (GameUI.OdUstStil = 3).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız üst kısım (toon; levha, Geri, ?)")]
+        static void OdulDuvariUstToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "ust" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>u382: ödül duvarının yalnız üst kısmı, KLASİK render (Resources/UI/OdulDuvari/ust*.png ve canli.json > ust).
+        /// Diskteki klasik sahne.png güncel olmalı. KURYE_ODUL_SADECE=ust. Bkz. toon olanı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız üst kısım (klasik; levha, Geri, ?)")]
+        static void OdulDuvariUstKlasik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "ust" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;
@@ -375,6 +398,25 @@ namespace KuryeTycoon.EditorTools
         [MenuItem("Kurye Tycoon/Blender/Kurulum form panolarını üret (toon)")]
         static void KurulumFormPanolari() => Calistir("kurulum_form.py", null);
 
+        /// <summary>u391: Kurulum ekranının evrak görünümünün (UiKurulumEvrak.cs) kâğıtları ve kırtasiyesi GERÇEK 3B modelden:
+        /// Tools/Blender/kurulum_evrak_3b.py → Resources/UI/KurulumEvrak/ (kagit, kagit_2, kagit_3, kagit_kivrik, kart, atas, zimba,
+        /// delik, lif; aynı adlar, aynı tuval ve 9 dilimler: KurulumEvrak.uss değişmez, .meta / GUID değişmez). Hafif kalkmış
+        /// köşeler ve kenarlar, gerçekten kıvrık köşe, lifli kâğıt, tel ataş ve zımba, gerçek delik, yakalanan gerçek gölge;
+        /// kurulum sahnesinin ışığı (sıcak güneş soldan, serin gök), klasik sahne gibi AgX. Yazı yok. Bir iki dakika.
+        /// Kalem / mürekkep işaretleri 2B kalır (python3 Tools/kurulum_evrak.py).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum evrakını üret (3B kâğıtlar)")]
+        static void KurulumEvrak3B() => Calistir("kurulum_evrak_3b.py", null);
+
+        /// <summary>Aynısının toon seti (KURYE_EVRAK_STIL=toon) → Resources/UI/KurulumEvrak/Toon/: toon_gecis.py pass'leri, dört sert
+        /// ışık kademesi (kurulum sahnesinin toon renkleri), koyu kontur, gerçek gölgenin sert eşiklenmişi. Toon kurulum ekranı bu
+        /// klasörü kullanır (KurulumEvrak.uss > ".evrak.toon"). İki dört dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Kurulum evrakını üret (3B kâğıtlar, toon)")]
+        static void KurulumEvrak3BToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_EVRAK_STIL", "toon" } };
+            Calistir("kurulum_evrak_3b.py", null);
+        }
+
         /// <summary>u276: toon arayüz eşyaları (rozet panosu ve ödül duvarı): kurulum_form.py, KURYE_FORM_SADECE=esya →
         /// Resources/UI/ArayuzToon/ (not_kagidi, etiket_kraft / _sari / _kirmizi, yildiz_jeton). Bir iki dakika.</summary>
         [MenuItem("Kurye Tycoon/Blender/Arayüz eşyalarını üret (toon: not kâğıdı, etiketler, jeton)")]
@@ -465,6 +507,30 @@ namespace KuryeTycoon.EditorTools
         static void AyarlarSahnesiAletlerToon()
         {
             ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "aletler" }, { "KURYE_AYARLAR_STIL", "toon" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Ayarlar sahnesinde yalnız Grafik nesnesi (masadaki kamera) değiştiyse (HIZLI, tahminen ~4–8 dk; tam üretim 25+ dk):
+        /// sahne kurulur, yalnız kameranın bölgesi (Grafik'in vurgu yamasının dikdörtgeni) yeniden çizilir ve diskteki sahne.png'ye
+        /// kenarı yumuşak yama gibi işlenir; o dikdörtgenle kesişen vurgu yamaları (vurgu_ekran / _grafik / _klavye.png) ve
+        /// yerlesim.json yeniden yazılır (KURYE_AYARLAR_SADECE=kamera). Küre atlasları, asılı aletler ve alet çantası değişmez.
+        /// Kamera stilini betikteki AYS_KAMERA_STIL seçer ("aksiyon" = aksiyon kamerası, "eski" = önceki fotoğraf makinesi).
+        /// Diskteki sahne.png aynı betikle üretilmiş olmalı; eski dosyalar ~/FoxCourier/hud_icons_final/ayarlar_sahne/
+        /// kamera_yedek_&lt;tarih&gt;/ altına kopyalanır. Yama kenarında iz kalırsa tam üretim (Ayarlar sahnesini üret).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız kamera")]
+        static void AyarlarSahnesiKamera()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "kamera" } };
+            Calistir("ayarlar_sahne.py", null);
+        }
+
+        /// <summary>Aynısının toon denemesi (Resources/UI/AyarlarToon/; önce "Ayarlar sahnesini üret (toon deneme)" bu bilgisayarda
+        /// en az bir kez çalışmış olmalı: kademe eşikleri (toon_esik.json) ve tabanın ışık çizimi (toon_isik_taban.png) onun
+        /// yazdığı dosyalardan; yoksa betik hiçbir dosyaya dokunmadan durur ve Blender günlüğüne HATA yazar).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ayarlar sahnesi: yalnız kamera (toon deneme)")]
+        static void AyarlarSahnesiKameraToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_AYARLAR_SADECE", "kamera" }, { "KURYE_AYARLAR_STIL", "toon" } };
             Calistir("ayarlar_sahne.py", null);
         }
 

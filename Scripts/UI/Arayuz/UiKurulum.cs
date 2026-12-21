@@ -750,6 +750,7 @@ namespace KuryeTycoon
 
         VisualElement NasilPenceresiKur(VisualElement ust)
         {
+            if (ksEvrak) return KsEvrakNasilKur(ust);   // evrak görünümü: aynı içerik, bilgilendirme yazısı kâğıdı (UiKurulumEvrak.cs)
             var perde = KurPencere(ust, Dil.L("Bu oyunda ne yapacaksın?"), Dil.L("Kısa rehber"), () => kurNasilAcik = false, out var govde);
             foreach (var m in NasilMaddeleri)
             {
@@ -982,7 +983,9 @@ namespace KuryeTycoon
             kurZorlukYazi = U.Yazi(k, "", "kurulum-aciklama");
 
             U.Kalin(k, Dil.L("OYUN TÜRÜ"), "masa-etiket", "kurulum-alan");
-            kurTur = KurSecimKur(k, Senaryo.Adlar, i => setupSenaryo = i, true, 3);
+            // evrak: iki sütun (üç sütunda uzun adlar, ör. "Günlük meydan okuma", üç satıra taşıp üst üste biniyordu); satır boyu ve
+            // yazı boyu yazıya göre (UiKurulumEvrak.cs > KsEvrakKaroSigdir)
+            kurTur = KurSecimKur(k, Senaryo.Adlar, i => setupSenaryo = i, true, ksEvrak ? 2 : 3);
             kurTurYazi = U.Yazi(k, "", "kurulum-aciklama", "uzun");
 
             U.Kalin(k, Dil.L("OLAY ANLATICISI"), "masa-etiket", "kurulum-alan");
