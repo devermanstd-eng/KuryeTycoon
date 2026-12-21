@@ -41,7 +41,7 @@ namespace KuryeTycoon
         public static bool Yeni => Acik && yeni;
         /// <summary>u364: Atölye disk önbelleği imzasına eklenir (köşe renkleri ve birleşik gruplar bu ayara bağlı). Eski şehirde boş.</summary>
         public static string OnbellekEki => Yeni ? YeniOnbellekEki : "";
-        public const string YeniOnbellekEki = "|gm-yeni1";   // palet ya da gruplama değişirse artır
+        public const string YeniOnbellekEki = "|gm-yeni2";   // palet ya da gruplama değişirse artır
 
         /// <summary>u364: 0–9 arası kararlı seçim (Sec'ten bağımsız bitler).</summary>
         static int Onda(Color c) => ((Karma(c) >> 7) & 0x7fffffff) % 10;
@@ -224,7 +224,7 @@ namespace KuryeTycoon
                 m.SetVector("_OrguBoyut", new Vector4(0.215f, 0.075f, 0f, 0f));
                 m.SetFloat("_OrguGoreli", 1f);
                 m.SetFloat("_OrguHarcMutlak", 1f);
-                m.SetColor("_OrguHarc", H("#D8CFBF"));
+                m.SetColor("_OrguHarc", H("#B8AE9E"));   // u365: harç koyulaştı (açık harç uzaktan beyaz benek gibiydi)
                 m.SetColor("_OrguRenk2", new Color(0.86f, 0.86f, 0.86f));
             }
             else if (e == "Duvar" || e == "Tugla")

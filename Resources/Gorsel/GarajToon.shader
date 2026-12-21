@@ -250,7 +250,8 @@ Shader "KuryeTycoon/GarajToon"
             v = p.y / max(0.2, length(n.xz));
             u = dot(p.xz, float2(-yat.y, yat.x));
         }
-        else if (abs(normalize(no).y) > 0.7) return a;
+        // u365: yeni şehir tuğla grubunda (harç mutlak) yalnız dikey duvar: dik çatılar da bu gruba düşünce tuğla örgüsü alıyordu
+        else if (abs(normalize(no).y) > (_OrguHarcMutlak > 0.5h ? 0.3 : 0.7)) return a;
         float2 b = max(_OrguBoyut.xy, 0.01);
         float sira = floor(v / b.y);
         float uu = u / b.x + (fmod(abs(sira), 2.0) > 0.5 ? 0.5 : 0.0);
