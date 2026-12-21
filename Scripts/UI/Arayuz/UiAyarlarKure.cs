@@ -44,7 +44,7 @@ namespace KuryeTycoon
     ///    yatak hışırtısı çalar. Ayarlar açılınca seçili dilin ülkesi önde durur.
     ///  • Küreye tıklanınca (Dil sekmesi seçilir) ~1 sn'de bir tur atar, dilin ülkesini bir kare aşıp geri oturur; sürüklenince
     ///    yüzey parmağın altında 1:1 döner (bırakınca savrulur, uzun uzun yavaşlar, gittiği yöndeki kareye oturur). Fare üstündeyken
-    ///    kendiliğinden döner (~28°/sn, yumuşak kalkış / duruş). 2 sn dokunulmazsa dilin ülkesine döner.
+    ///    kendiliğinden döner (~28°/sn, yumuşak kalkış / duruş). u386: çevrildiği yerde kalır (AykDileDon).
     ///  • Kareler önceden render (72 kare, 5° adım): iki atlas. Sönük atlas (spot sönük) vurgu yamalarının üstünde (küre hep dolu),
     ///    yanık atlas onun üstünde, Dil'in vurgu yamasıyla (vurgu_dil.png) AYNI saydamlıkta: spot yanıp sönerken birlikte. Yavaş
     ///    dönerken iki komşu kare arasında çapraz geçiş (akıcı); hızlı dönerken (kare / ekran karesi mertebesi) çapraz geçiş
@@ -68,6 +68,9 @@ namespace KuryeTycoon
         /// <summary>Tıklanıp tur attıktan sonra fare hâlâ üstündeyse kendiliğinden dönüşe başlamadan önceki bekleme (sn): dilin
         /// ülkesi bir an önde dursun.</summary>
         const float AykTurSonuBekle = 1.4f;
+        /// <summary>u386: false → küre çevrildiği / savrulduğu / tıklanıp döndüğü yerde kalır (2 sn sonra dilin ülkesine dönmez,
+        /// ekran yeniden kurulunca da sıfırlanmaz); yalnız yeni bir dil seçilince o dilin ülkesine döner. true: u371 davranışı.</summary>
+        static readonly bool AykDileDon = false;
 
         AykDosya aykDosya;
         Sprite[] aykYanikK, aykSonukK;
@@ -168,7 +171,7 @@ namespace KuryeTycoon
             float hedef = AykHedef();
             if (float.IsNaN(aykAci)) { aykAci = hedef; aykDonuyor = false; }
             else if (!aykSonDilVar || aykSonDil != Dil.Aktif) AykDonBaslat(hedef, false);
-            else if (!aykDonuyor) aykAci = hedef;   // aynı dil, ekran yeniden kuruldu: ülkesi önde
+            else if (!aykDonuyor && AykDileDon) aykAci = hedef;   // aynı dil, ekran yeniden kuruldu: ülkesi önde (u386: kapalı, küre kaldığı yerde)
             aykSonDil = Dil.Aktif;
             aykSonDilVar = true;
             aykHiz = 0f;
@@ -278,11 +281,18 @@ namespace KuryeTycoon
             aykIsaretci = -1;
         }
 
-        /// <summary>Küreye tıklandı (sürüklemeden): Dil sekmesi seçilir, küre bir tur atıp dilin ülkesinde durur.</summary>
+        /// <summary>Küreye tıklandı (sürüklemeden): Dil sekmesi seçilir, küre bir tur atar. u386: her seferinde dilin ülkesine
+        /// değil, rastgele bir yere (kareye) varır ve orada kalır (AykDileDon = true eski davranış).</summary>
         void AykTikla()
         {
             if (amAyarBolum != 0) AysSekmeSec(0);
-            AykDonBaslat(AykHedef(), true);
+            if (AykDileDon || aykDosya == null || aykDosya.adim <= 0f || float.IsNaN(aykAci)) { AykDonBaslat(AykHedef(), true); return; }
+            // 90°–300° ötesi (batıya, tam tur fazlasıyla), kareye oturur: her tıklamada başka bir yüz
+            float ek = UnityEngine.Random.Range(90f, 300f);
+            float h = aykAci - ek;
+            float k = Mathf.Round((h - aykDosya.boylam0) / aykDosya.adim);
+            h = aykDosya.boylam0 + k * aykDosya.adim;
+            AykDonBaslat(h, true);
         }
 
         /// <summary>AykKur'un başında: önceki kurulumun öğeleri ekranla birlikte gitti (açı ve dönüş statik: korunur).</summary>
@@ -427,7 +437,7 @@ namespace KuryeTycoon
                 aykBosta = simdi;
             }
             else if (aykOtur) { aykOtur = false; aykUstHiz = 0f; AykKareyeOtur(-1f); }
-            else if (!aykBasili && simdi - aykBosta > AykBekle)
+            else if (AykDileDon && !aykBasili && simdi - aykBosta > AykBekle)
             {
                 float hedef = AykHedef();
                 if (Mathf.Abs(Mathf.DeltaAngle(aykAci, hedef)) > 0.5f) AykDonBaslat(hedef, false);
