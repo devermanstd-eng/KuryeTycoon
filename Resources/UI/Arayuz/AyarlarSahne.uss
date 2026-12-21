@@ -48,6 +48,19 @@
 .ayh-katman { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 .ayh-tik { position: absolute; }
 
+/* Dönen masa küresi (UiAyarlarKure.cs): karelerin kabı (yer koddan, yüzdeyle), içinde tam boy kareler (atlas kareleri sprite
+   olarak; saydamlık koddan, geçişsiz: Dil yamasının o anki saydamlığını izler); tıklama / sürükleme alanı görünmez. */
+.ayk-kure { position: absolute; }
+.ayk-kare {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.ayk-tik { position: absolute; }
+
 /* defter sayfası: yazı alanı (kâğıt sahnede; burada zemin yok) ve kaydırılan içerik */
 .ays-tahta {
     position: absolute;
@@ -84,129 +97,558 @@
     border-color: rgba(24, 20, 16, 0.85);
 }
 
-/* ---------------------------------------------------------------- ayar kontrolleri = kâğıda mürekkep
-   AnaMenu.uss > ".gs .gs-ayar ..." kurallarının kâğıt karşılıkları (aynı seçici + ".ays" ve ".ays-ayar": bir sınıf daha
-   güçlü, ayrıca bu dosya sonra eklenir). Boylar ve düzen oradan kalır; burada renkler, çerçeveler ve başlık.
-   Mürekkep rgba(44, 38, 34): KayitlarSahne.uss ile aynı; turuncu rgb(246, 164, 58): oradaki "Yükle" etiketi. */
+/* ---------------------------------------------------------------- ayar kontrolleri = kâğıda basılı form
+   AnaMenu.uss > ".gs .gs-ayar ..." kurallarının defter sayfası karşılıkları (aynı seçici + ".ays" ve ".ays-ayar": bir sınıf
+   daha güçlü, ayrıca bu dosya sonra eklenir). Dil Kurulum'daki form panosuyla aynı (KurulumToon.uss): seçenekler kâğıda
+   basılı ince mavi çerçeveli kutular; seçili olan fosforlu kalemle boyanmış ve tükenmez kalemle yuvarlak içine alınmış; onay
+   kutusu basılı kare + tükenmez tik; kaydırıcı çelik ray + fader başlığı; klavye tuşları gerçek tuş (keycap); bölüm
+   başlıkları deftere yapıştırılmış kâğıt bant; düğme lastik damga. Görseller Resources/UI/AyarlarKontrol/
+   (Tools/ayarlar_kontrol_gorselleri.py; fosfor ve tik beyaz maske: rengi burada tint ile).
+   Renkler: mürekkep rgba(44, 38, 34) (KayitlarSahne.uss ile aynı), baskı mavisi rgb(96, 112, 156), tükenmez rgb(30, 54, 140),
+   fosforlu kalem turuncu rgb(246, 164, 58) (sekme etiketinin seçili rengiyle aynı). Toon karşılıkları AyarlarToon.uss'te.
+   Kutuların kenarı hep 2 px (seçilince yalnız rengi ve köşesi değişir): yazı yerinden oynamaz. */
 
-/* bölüm başlığı: sayfanın üstünde büyük başlık, altı fosforlu kalemle çizilmiş gibi; yanında kalem çizgisi */
-.gs.ays .ays-ayar .bolum { margin-top: 4px; margin-bottom: 14px; align-items: center; }
+/* bölüm başlığı: deftere yapıştırılmış krep kâğıt bant (yırtık uçlu), üstüne keçeli kalemle yazılmış; yanında basılı çizgi */
+.gs.ays .ays-ayar .bolum { margin-top: 6px; margin-bottom: 12px; align-items: center; }
 .gs.ays .ays-ayar .bolum-yazi {
-    font-size: 25px;
-    letter-spacing: 3px;
-    color: rgba(30, 24, 20, 0.95);
-    padding: 0 10px 0 8px;
-    border-radius: 3px;
-    border-bottom-width: 5px;
-    border-color: rgba(246, 164, 58, 0.85);
-    background-color: rgba(246, 164, 58, 0.22);
-    rotate: -0.6deg;
+    font-size: 21px;
+    letter-spacing: 2.5px;
+    color: rgb(30, 26, 24);
+    padding: 4px 24px 9px 22px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AyarlarKontrol/bant");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 30;
+    -unity-slice-top: 0;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.5px;
+    rotate: -1deg;
 }
-.gs.ays .ays-ayar .bolum-cizgi { height: 2px; margin-left: 16px; border-radius: 1px; opacity: 1; background-color: rgba(44, 38, 34, 0.42); }
+.gs.ays .ays-ayar .bolum-cizgi { height: 2px; margin-left: 14px; border-radius: 1px; opacity: 1; background-color: rgba(96, 112, 156, 0.50); }
+/* Dil bölümü: seçili dil İngilizce değilse bandın altında kurşun kalemle "Language" (UiAyarlar.cs > DilAyari) */
+.gs.ays .ays-ayar .yz-metin.dil-ikinci {
+    margin: -9px 0 8px 24px;
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    -unity-font-style: italic;
+    color: rgba(84, 74, 64, 0.90);
+    rotate: -1deg;
+}
 .gs.ays .ays-ayar .yz-metin { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .yz-metin.soluk { color: rgba(84, 74, 64, 0.94); }
+/* "?": tükenmezle çizilmiş küçük daire; üstüne gelince fosforlu */
 .gs.ays .ays-ayar .yardim-rozet {
-    background-color: rgba(246, 164, 58, 0.30);
+    background-color: rgba(0, 0, 0, 0);
     border-width: 1.5px;
-    border-color: rgba(44, 38, 34, 0.62);
-    color: rgba(34, 28, 24, 0.94);
+    border-color: rgb(30, 54, 140);
+    color: rgb(30, 54, 140);
 }
-.gs.ays .ays-ayar .yardim-rozet:hover { background-color: rgb(246, 164, 58); color: rgb(36, 18, 6); }
+.gs.ays .ays-ayar .yardim-rozet:hover { background-color: rgba(246, 164, 58, 0.75); color: rgb(20, 36, 110); }
 
-/* seçim şeridi (tek seçim): kalemle çizilmiş kutu; seçili parça fosforlu kalemle boyanmış */
+/* seçim şeridi (tek seçim): yan yana basılı kutular (aralarında boşluk; şerit iki yandan kutu payı kadar taşar ki kutular
+   sayfanın hizasında dursun). Seçili kutu fosforlu kalemle boyanmış + tükenmez halka; üstüne gelince hafif fosfor */
 .gs.ays .ays-ayar .secenekler {
-    border-width: 1.5px;
-    border-color: rgba(44, 38, 34, 0.55);
-    border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.14);
-}
-.gs.ays .ays-ayar .secenekler > .secenek {
-    border-width: 1.5px;
-    border-radius: 4px;
-    color: rgba(64, 54, 46, 0.94);
-}
-.gs.ays .ays-ayar .secenekler > .secenek:hover { background-color: rgba(44, 38, 34, 0.12); color: rgb(20, 16, 12); }
-.gs.ays .ays-ayar .secenekler > .secenek.secili,
-.gs.ays .ays-ayar .secenekler > .secenek.secili:hover {
-    border-width: 1.5px;
-    border-color: rgba(132, 68, 12, 0.90);
-    background-color: rgb(246, 164, 58);
-    color: rgb(36, 18, 6);
-}
-/* not ve uyarı satırları (Klavye: "yeni tuşa bas…", "atanamaz"): kâğıtta koyu kehribar / koyu kırmızı mürekkep */
-.gs.ays .ays-ayar .yz-metin.not-renk { color: rgb(146, 78, 10); }
-.gs.ays .ays-ayar .yz-metin.uyari-renk { color: rgb(168, 40, 24); }
-/* düğme (Klavye: "Varsayılan tuşlara dön"): kalem çerçeveli kutu */
-.gs.ays .ays-ayar Button.dg.yz-dugme {
-    align-self: flex-start;
-    border-width: 1.5px;
-    border-color: rgba(44, 38, 34, 0.62);
-    border-radius: 5px;
-    background-color: rgba(255, 255, 255, 0.16);
-    color: rgba(34, 28, 24, 0.94);
-}
-.gs.ays .ays-ayar Button.dg.yz-dugme:hover { background-color: rgba(44, 38, 34, 0.12); border-color: rgba(24, 20, 16, 0.95); color: rgb(20, 16, 12); }
-.gs.ays .ays-ayar Button.dg.yz-dugme:disabled { opacity: 0.45; }
-/* çipler (çözünürlük listesi): kalem çerçeveli küçük kutular; seçili fosforlu */
-.gs.ays .ays-ayar .yz-cipler > .yz-cip {
-    border-width: 1.5px;
-    border-color: rgba(44, 38, 34, 0.50);
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.16);
-    color: rgba(44, 38, 34, 0.94);
-}
-.gs.ays .ays-ayar .yz-cipler > .yz-cip:hover { border-color: rgba(24, 20, 16, 0.95); color: rgb(20, 16, 12); background-color: rgba(44, 38, 34, 0.12); }
-.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili,
-.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili:hover {
-    border-color: rgba(132, 68, 12, 0.90);
-    background-color: rgb(246, 164, 58);
-    color: rgb(36, 18, 6);
-}
-/* onay kutusu: kalemle çizilmiş kare; işaretliyken turuncu dolgu, koyu tik (tikin rengi AnaMenu.uss'ten: koyu) */
-.gs.ays .ays-ayar .onay > .onay-kutu {
-    border-width: 2px;
-    border-color: rgba(44, 38, 34, 0.78);
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.28);
-}
-.gs.ays .ays-ayar .onay:hover > .onay-kutu { border-color: rgb(20, 16, 12); background-color: rgba(44, 38, 34, 0.10); }
-.gs.ays .ays-ayar .onay > .onay-kutu.secili { background-color: rgb(246, 164, 58); border-color: rgba(60, 32, 8, 0.95); }
-.gs.ays .ays-ayar .onay:hover > .onay-kutu.secili { background-color: rgb(255, 178, 72); border-color: rgb(36, 18, 6); }
-.gs.ays .ays-ayar .onay > .onay-yazi { color: rgba(44, 38, 34, 0.94); }
-/* kaydırıcı: cetvelle çizilmiş mürekkep çizgisi, turuncu tutamak (koyu kenar) */
-.gs.ays .ays-ayar .yz-kaydir-ad { color: rgba(84, 74, 64, 0.94); }
-.gs.ays .ays-ayar .yz-kaydir-deger { color: rgba(34, 28, 24, 0.94); }
-.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
-    height: 4px;
-    margin-top: -2px;
+    min-height: 0;
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 0;
     border-width: 0;
-    border-radius: 2px;
-    background-color: rgba(44, 38, 34, 0.60);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
 }
-.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger {
-    border-width: 2px;
-    border-color: rgb(34, 28, 24);
-    background-color: rgb(246, 164, 58);
-}
-.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { background-color: rgb(255, 190, 92); }
-/* dil kartları: bayrak + ad, kalem çerçeveli; seçili kart fosforlu dolgu ve kalın koyu turuncu çerçeve. Bayrağa ince koyu
-   kenar: açık renkli bayraklar kâğıtta kaybolmasın */
+.gs.ays .ays-ayar .secenekler > .secenek,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip,
 .gs.ays .ays-ayar .dil-secim > .dil-kart {
-    border-width: 1.5px;
-    border-color: rgba(44, 38, 34, 0.48);
-    border-radius: 5px;
+    border-width: 2px;
+    border-color: rgba(96, 112, 156, 0.72);
+    border-radius: 3px;
     background-color: rgba(255, 255, 255, 0.20);
+    background-image: none;
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 30;
+    -unity-slice-top: 0;
+    -unity-slice-right: 30;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(246, 164, 58, 0.30);
+    color: rgba(54, 46, 40, 0.94);
+    transition-property: border-color, -unity-background-image-tint-color, color, translate, rotate;
+    transition-duration: 0.12s;
 }
-.gs.ays .ays-ayar .dil-secim > .dil-kart:hover { background-color: rgba(44, 38, 34, 0.12); border-color: rgba(24, 20, 16, 0.95); scale: 1.03 1.03; }
+.gs.ays .ays-ayar .secenekler > .secenek { height: 34px; min-height: 34px; margin: 0 4px 0 4px; }
+.gs.ays .ays-ayar .secenekler > .secenek:hover,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays .ays-ayar .dil-secim > .dil-kart:hover {
+    border-color: rgba(70, 86, 136, 0.95);
+    background-color: rgba(255, 255, 255, 0.26);
+    background-image: resource("UI/AyarlarKontrol/fosfor");
+    -unity-background-image-tint-color: rgba(246, 164, 58, 0.32);
+    color: rgb(24, 20, 16);
+    scale: 1 1;
+}
+.gs.ays .ays-ayar .secenekler > .secenek:active,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip:active,
+.gs.ays .ays-ayar .dil-secim > .dil-kart:active { translate: 0 1px; }
+.gs.ays .ays-ayar .secenekler > .secenek.secili,
+.gs.ays .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.secili:hover,
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili,
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
     border-width: 2px;
-    border-color: rgb(132, 68, 12);
-    background-color: rgba(246, 164, 58, 0.78);
+    border-color: rgb(30, 54, 140);
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.10);
+    background-image: resource("UI/AyarlarKontrol/fosfor");
+    -unity-background-image-tint-color: rgba(246, 164, 58, 0.90);
+    color: rgb(28, 20, 12);
+    rotate: -1deg;
+    scale: 1 1;
 }
+/* ---- RENK TEMALARI (bant + seçili): kökte "ays-tema-N" sınıfı (UiAyarlarTabela.cs > AysRenkTema; 0 = sınıf yok = yukarıdaki
+   şimdiki renkler). Bant renksiz görselden (bant_beyaz) tint ile boyanır; seçilinin fosfor rengi, tükenmez halkası ve yazısı
+   değişir. Bu blok klavye tuşu ("ays-tus") kurallarından ÖNCE durmalı: eşit güçte sonra gelen kazanır, tuşlar temadan
+   etkilenmesin. Toon karşılığı AyarlarToon.uss'te. Aşağısı ÜRETİLİR (Tools/ayarlar_renk_temalari.py --uss): elle düzenleme. */
+/* >>> ays-tema: kontroller (üretilen) */
+/* tema 1: A · Mürekkep laciverti */
+.gs.ays.ays-tema-1 .ays-ayar .bolum-yazi {
+    color: rgb(255, 246, 220);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(52, 65, 157);
+}
+.gs.ays.ays-tema-1 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-1 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-1 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(150, 180, 240, 0.32); }
+.gs.ays.ays-tema-1 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-1 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-1 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-1 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-1 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-1 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(30, 54, 140);
+    -unity-background-image-tint-color: rgba(150, 180, 240, 0.90);
+    color: rgb(30, 24, 60);
+}
+.gs.ays.ays-tema-1 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(30, 24, 60); }
+/* tema 2: B · Kiremit (turuncu kablo) */
+.gs.ays.ays-tema-2 .ays-ayar .bolum-yazi {
+    color: rgb(255, 244, 224);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(200, 76, 34);
+}
+.gs.ays.ays-tema-2 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-2 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-2 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(246, 160, 96, 0.32); }
+.gs.ays.ays-tema-2 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-2 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-2 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-2 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-2 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-2 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(150, 58, 20);
+    -unity-background-image-tint-color: rgba(246, 160, 96, 0.90);
+    color: rgb(48, 20, 8);
+}
+.gs.ays.ays-tema-2 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(48, 20, 8); }
+/* tema 3: C · Adaçayı yeşili */
+.gs.ays.ays-tema-3 .ays-ayar .bolum-yazi {
+    color: rgb(28, 40, 24);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(164, 191, 139);
+}
+.gs.ays.ays-tema-3 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-3 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-3 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(184, 208, 150, 0.32); }
+.gs.ays.ays-tema-3 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-3 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-3 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-3 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-3 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-3 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(62, 104, 56);
+    -unity-background-image-tint-color: rgba(184, 208, 150, 0.90);
+    color: rgb(28, 40, 24);
+}
+.gs.ays.ays-tema-3 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 40, 24); }
+/* tema 4: D · Mühür kırmızısı (bordo) */
+.gs.ays.ays-tema-4 .ays-ayar .bolum-yazi {
+    color: rgb(255, 240, 218);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(169, 40, 54);
+}
+.gs.ays.ays-tema-4 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-4 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-4 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(240, 158, 150, 0.32); }
+.gs.ays.ays-tema-4 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-4 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-4 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-4 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-4 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-4 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(142, 34, 46);
+    -unity-background-image-tint-color: rgba(240, 158, 150, 0.90);
+    color: rgb(58, 12, 18);
+}
+.gs.ays.ays-tema-4 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(58, 12, 18); }
+/* tema 5: E · Kraft kahve + krem */
+.gs.ays.ays-tema-5 .ays-ayar .bolum-yazi {
+    color: rgb(48, 30, 14);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(220, 175, 117);
+}
+.gs.ays.ays-tema-5 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-5 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-5 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(224, 188, 138, 0.32); }
+.gs.ays.ays-tema-5 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-5 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-5 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-5 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-5 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-5 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(104, 68, 34);
+    -unity-background-image-tint-color: rgba(224, 188, 138, 0.90);
+    color: rgb(48, 30, 14);
+}
+.gs.ays.ays-tema-5 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(48, 30, 14); }
+/* tema 6: F · Mint / teal */
+.gs.ays.ays-tema-6 .ays-ayar .bolum-yazi {
+    color: rgb(8, 44, 40);
+    background-image: resource("UI/AyarlarKontrol/bant_beyaz");
+    -unity-background-image-tint-color: rgb(72, 189, 175);
+}
+.gs.ays.ays-tema-6 .ays-ayar .secenekler > .secenek:hover,
+.gs.ays.ays-tema-6 .ays-ayar .yz-cipler > .yz-cip:hover,
+.gs.ays.ays-tema-6 .ays-ayar .dil-secim > .dil-kart:hover { -unity-background-image-tint-color: rgba(142, 220, 200, 0.32); }
+.gs.ays.ays-tema-6 .ays-ayar .secenekler > .secenek.secili,
+.gs.ays.ays-tema-6 .ays-ayar .secenekler > .secenek.secili:hover,
+.gs.ays.ays-tema-6 .ays-ayar .yz-cipler > .yz-cip.secili,
+.gs.ays.ays-tema-6 .ays-ayar .yz-cipler > .yz-cip.secili:hover,
+.gs.ays.ays-tema-6 .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays.ays-tema-6 .ays-ayar .dil-secim > .dil-kart.dil-secili:hover {
+    border-color: rgb(20, 120, 110);
+    -unity-background-image-tint-color: rgba(142, 220, 200, 0.90);
+    color: rgb(12, 50, 46);
+}
+.gs.ays.ays-tema-6 .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(12, 50, 46); }
+/* <<< ays-tema: kontroller */
+/* not ve uyarı satırları (Klavye: "yeni tuşa bas…", "atanamaz"): kâğıtta koyu kehribar / koyu kırmızı mürekkep */
+.gs.ays .ays-ayar .yz-metin.not-renk { color: rgb(146, 78, 10); }
+.gs.ays .ays-ayar .yz-metin.uyari-renk { color: rgb(168, 40, 24); }
+/* düğme (Klavye: "Varsayılan tuşlara dön"): lastik damga gibi (koyu çerçeve, kalın alt kenar); basınca alt kenar incelir */
+.gs.ays .ays-ayar Button.dg.yz-dugme {
+    align-self: flex-start;
+    height: 32px;
+    margin-top: 6px;
+    padding: 0 14px 0 14px;
+    font-size: 13px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(44, 38, 34);
+    border-radius: 6px;
+    background-color: rgba(255, 252, 240, 0.55);
+    background-image: none;
+    color: rgb(44, 38, 34);
+    transition-property: background-color, translate;
+    transition-duration: 0.1s;
+}
+.gs.ays .ays-ayar Button.dg.yz-dugme:hover { background-color: rgb(250, 210, 140); border-color: rgb(30, 24, 20); color: rgb(24, 18, 14); }
+.gs.ays .ays-ayar Button.dg.yz-dugme:active { border-bottom-width: 2px; translate: 0 2px; scale: 1 1; }
+.gs.ays .ays-ayar Button.dg.yz-dugme:disabled { opacity: 0.45; }
+/* çipler (çözünürlük listesi): seçim şeridinin küçük basılı kutuları (renkler yukarıda, şeritle ortak) */
+.gs.ays .ays-ayar .yz-cipler > .yz-cip { height: 30px; padding: 0 12px 0 12px; margin: 0 8px 8px 0; font-size: 12.5px; }
+
+/* klavye tuşları (UiAyarlarKlavye.cs > "ays-tus"): gerçek tuş: açık gri tuş görseli (üst yüz, etek, alt gölge; 9 dilim),
+   rengi tint ile: normalde krem, üstüne gelince beyaz ve bir tık kalkık, basınca iner; dinlenirken (yeni tuş bekleniyor)
+   sarı ve basılı kalır. Yazı tuşun üst yüzünde (alttaki etek payı kadar yukarıda). */
+.gs.ays .ays-ayar .yz-cipler.ays-tus-kap { margin: 0; }
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus:hover,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus.secili,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus.secili:hover {
+    height: 35px;
+    padding: 0 12px 6px 12px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AyarlarKontrol/tus");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 26;
+    -unity-slice-top: 20;
+    -unity-slice-right: 26;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.3px;
+    -unity-background-image-tint-color: rgb(244, 240, 230);
+    font-size: 12.5px;
+    color: rgb(40, 36, 34);
+    rotate: 0deg;
+    translate: 0 0;
+}
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus:hover { -unity-background-image-tint-color: rgb(255, 255, 255); translate: 0 -1px; color: rgb(16, 14, 12); }
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus:active { translate: 0 2px; }
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus.secili,
+.gs.ays .ays-ayar .yz-cipler > .yz-cip.ays-tus.secili:hover { -unity-background-image-tint-color: rgb(252, 196, 92); translate: 0 2px; color: rgb(46, 24, 10); }
+
+/* onay kutusu: kâğıda basılı kare; işaretliyken tükenmezle atılmış tik kutudan sağa yukarı taşar (tik resmi UiAyarlarTabela.cs >
+   AysKontrolHazirla satır içi düz tiki kaldırınca görünür; o ana kadar düz tik tükenmez renginde) */
+.gs.ays .ays-ayar .onay > .onay-kutu {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+    border-color: rgba(96, 112, 156, 0.85);
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.32);
+    overflow: visible;
+}
+.gs.ays .ays-ayar .onay:hover > .onay-kutu { border-color: rgb(70, 86, 136); background-color: rgba(246, 164, 58, 0.22); }
+.gs.ays .ays-ayar .onay > .onay-kutu.secili { background-color: rgba(255, 255, 255, 0.32); border-color: rgba(70, 86, 136, 0.95); }
+.gs.ays .ays-ayar .onay:hover > .onay-kutu.secili { background-color: rgba(246, 164, 58, 0.22); border-color: rgb(70, 86, 136); }
+.gs.ays .ays-ayar .onay > .onay-kutu > .onay-isaret { -unity-background-image-tint-color: rgb(30, 54, 140); }
+.gs.ays .ays-ayar .onay > .onay-kutu > .onay-isaret.ays-isaret {
+    position: absolute;
+    left: -1px;
+    top: -12px;
+    width: 30px;
+    height: 30px;
+    background-image: resource("UI/AyarlarKontrol/tik");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgb(30, 54, 140);
+}
+.gs.ays .ays-ayar .onay > .onay-yazi { color: rgba(44, 38, 34, 0.94); }
+
+/* kaydırıcı: tezgâha vidalı oluklu çelik ray, üstünde mikser fader başlığı (turuncu, tırtıklı, beyaz çizgi) */
+.gs.ays .ays-ayar .yz-kaydir-ad { color: rgba(84, 74, 64, 0.94); }
+.gs.ays .ays-ayar .yz-kaydir-deger { color: rgba(34, 28, 24, 0.94); }
+.gs.ays .ays-ayar .yz-slider .unity-base-slider__drag-container { height: 32px; }
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    height: 12px;
+    margin-top: -6px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AyarlarKontrol/ray");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 0;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 0;
+    -unity-slice-scale: 0.3px;
+}
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal .unity-base-slider__dragger,
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger {
+    width: 24px;
+    height: 28px;
+    margin-top: -14px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/AyarlarKontrol/topuz");
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal:hover .unity-base-slider__dragger { scale: 1.08 1.08; }
+.gs.ays .ays-ayar .yz-slider.unity-base-slider--horizontal:active .unity-base-slider__dragger { scale: 0.96 0.96; }
+
+/* dil kartları: bayrak + ad, basılı kutu; seçili fosforlu + tükenmez halka (renkler yukarıda, şeritle ortak). Bayrağa ince
+   koyu kenar: açık renkli bayraklar kâğıtta kaybolmasın */
+.gs.ays .ays-ayar .dil-secim > .dil-kart { height: 42px; }
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili,
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili:hover { height: 42px; }
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-bayrak { border-width: 1px; border-color: rgba(30, 24, 20, 0.50); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
-.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(36, 18, 6); }
+.gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
+
+/* "← Ana menü": Milki Delivery'nin (Blibloop & Doot) düğme dilinde hap (u376; UiAyarlarTabela.cs). Tam yuvarlak uçlu, DÜZ
+   dolgu, 3 px koyu kahve kontur, konturun içinde ince açık çizgi, altında koyu "kalınlık" (düğme hafif kabarık durur).
+   Renkler oyunun ekran görüntülerinden örneklendi: kontur / kalınlık #41351B, krem dolgu #D1C384 (besleme satırları),
+   koyu dolgu #7A603C ve krem yazı #FFFAE2 ("Upgrade" düğmesi). Görsel yalnız okta (AyarlarKontrol/geri_ok: beyaz maske).
+   Katmanlar (hepsi fareyi geçirir; tıklanan ve fare üstünde sayılan yer KIPIRDAMAYAN Button'dır, yoksa kenarda titrer):
+     Button.ays-geri      saydam taşıyıcı: boy 39 = yüz 36 + kalınlık 3
+       .ays-geri-alt      kalınlık: yüzle aynı hap, 3 px aşağıda, kontur renginde
+       .ays-geri-yuz      yüz: kontur + dolgu; içinde .ays-geri-ic (iç çizgi), .ays-geri-ok, .ays-geri-yazi
+   Varsayılan krem dolgu + koyu yazı (koyu duvarda en iyi okunan); "ays-geri-koyu" sınıfı (koddaki AysGeriKoyu) koyu kahve
+   dolgu + krem yazı yapar. Fare üstünde: dolgu aydınlanır, yüz 2 px kalkar (alttaki kalınlık 5 px'e uzar); basılı: yüz 2 px
+   iner, kalınlık 1 px yukarı çekilip yüzün arkasında kaybolur. Yazı ve ok rengi HİÇBİR durumda değişmez (sarı yok).
+   Yazı tipi iki görünümde de Comic Relief Bold (koddan; dil izin vermiyorsa o dilin kalın yazısı). Genişlik yazıya göre
+   (uzun dillerde uzar, başlık bloğu sağa kayar). Klasik ve toon aynı (AyarlarToon.uss'te ayrı kural yok).
+   Yer: kap üst satırın solunda; margin-top 21 → yüzün ortası ekranın üstünden 14 + 21 + 18 = 53 px = "Ayarlar" başlığının
+   ortası. Kabın en az genişliği 148 px: başlık bloğu eski yerinde (soldan 28 + 148 + 24 = 200 px) durur.
+   Ölçü ya da renk değişirse Tools/ayarlar_kontrol_gorselleri.py > GERI_… de güncellenir (önizleme aynı sayılarla çizer). */
+.ays-geri-kap {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    min-width: 148px;
+    margin: 21px 24px 0 0;
+}
+.gs.ays Button.ays-geri,
+.gs.ays Button.ays-geri:hover,
+.gs.ays Button.ays-geri:active {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    height: 39px;
+    min-height: 39px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    overflow: visible;
+    scale: 1 1;
+    translate: 0 0;
+}
+.gs.ays Button.ays-geri > .ays-geri-alt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: rgb(65, 53, 27);
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+}
+.gs.ays Button.ays-geri > .ays-geri-yuz {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 16px 0 12px;
+    border-width: 3px;
+    border-radius: 18px;
+    border-color: rgb(65, 53, 27);
+    background-color: rgb(209, 195, 132);
+    translate: 0 0;
+    transition-property: translate, background-color;
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+}
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-ic {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    border-width: 1.5px;
+    border-radius: 13px;
+    border-color: rgba(255, 250, 226, 0.55);
+    background-color: rgba(0, 0, 0, 0);
+}
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-ok {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin: 0 6px 0 0;
+    background-image: resource("UI/AyarlarKontrol/geri_ok");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgb(65, 53, 27);
+}
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+    color: rgb(65, 53, 27);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.gs.ays Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(226, 214, 156); translate: 0 -2px; }
+.gs.ays Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(190, 176, 114); translate: 0 2px; }
+.gs.ays Button.ays-geri:active > .ays-geri-alt,
+.gs.ays Button.ays-geri:hover:active > .ays-geri-alt { translate: 0 -1px; }
+/* koyu tür ("Upgrade" düğmesi gibi): koyu kahve dolgu, krem yazı ve ok, krem iç çizgi */
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz { background-color: rgb(122, 96, 60); }
+.gs.ays Button.ays-geri.ays-geri-koyu:hover > .ays-geri-yuz { background-color: rgb(143, 114, 72); }
+.gs.ays Button.ays-geri.ays-geri-koyu:active > .ays-geri-yuz,
+.gs.ays Button.ays-geri.ays-geri-koyu:hover:active > .ays-geri-yuz { background-color: rgb(106, 83, 51); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 250, 226, 0.62); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(255, 250, 226); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri.ays-geri-koyu:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri.ays-geri-koyu:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(255, 250, 226); }
+/* ---- RENK TEMALARI (düğme): kökte "ays-tema-N" (yukarıdaki not; tema 0 = bu sınıf yok = krem + koyu kahve). Yalnız renk:
+   biçim, ölçü ve hareket yukarıdaki kurallardan. Tema seçiliyken "ays-geri-koyu" türünün renkleri de temanınkiyle ezilir.
+   Klasik ve toon ortak. Aşağısı ÜRETİLİR (Tools/ayarlar_renk_temalari.py --uss): elle düzenleme. */
+/* >>> ays-tema: dugme (üretilen) */
+/* tema 1: A · Mürekkep laciverti */
+.gs.ays.ays-tema-1 Button.ays-geri > .ays-geri-alt { background-color: rgb(36, 26, 58); }
+.gs.ays.ays-tema-1 Button.ays-geri > .ays-geri-yuz { border-color: rgb(36, 26, 58); background-color: rgb(242, 234, 212); }
+.gs.ays.ays-tema-1 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(244, 237, 219); }
+.gs.ays.ays-tema-1 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-1 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(215, 208, 189); }
+.gs.ays.ays-tema-1 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 255, 255, 0.65); }
+.gs.ays.ays-tema-1 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(36, 26, 58); }
+.gs.ays.ays-tema-1 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-1 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-1 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(36, 26, 58); }
+/* tema 2: B · Kiremit (turuncu kablo) */
+.gs.ays.ays-tema-2 Button.ays-geri > .ays-geri-alt { background-color: rgb(66, 28, 12); }
+.gs.ays.ays-tema-2 Button.ays-geri > .ays-geri-yuz { border-color: rgb(66, 28, 12); background-color: rgb(232, 120, 62); }
+.gs.ays.ays-tema-2 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(236, 142, 93); }
+.gs.ays.ays-tema-2 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-2 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(206, 107, 55); }
+.gs.ays.ays-tema-2 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 226, 190, 0.55); }
+.gs.ays.ays-tema-2 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(58, 24, 10); }
+.gs.ays.ays-tema-2 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-2 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-2 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(58, 24, 10); }
+/* tema 3: C · Adaçayı yeşili */
+.gs.ays.ays-tema-3 Button.ays-geri > .ays-geri-alt { background-color: rgb(40, 56, 34); }
+.gs.ays.ays-tema-3 Button.ays-geri > .ays-geri-yuz { border-color: rgb(40, 56, 34); background-color: rgb(170, 190, 142); }
+.gs.ays.ays-tema-3 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(184, 200, 160); }
+.gs.ays.ays-tema-3 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-3 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(151, 169, 126); }
+.gs.ays.ays-tema-3 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(240, 250, 220, 0.55); }
+.gs.ays.ays-tema-3 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(34, 48, 28); }
+.gs.ays.ays-tema-3 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-3 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-3 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(34, 48, 28); }
+/* tema 4: D · Mühür kırmızısı (bordo) */
+.gs.ays.ays-tema-4 Button.ays-geri > .ays-geri-alt { background-color: rgb(56, 12, 18); }
+.gs.ays.ays-tema-4 Button.ays-geri > .ays-geri-yuz { border-color: rgb(56, 12, 18); background-color: rgb(158, 42, 52); }
+.gs.ays.ays-tema-4 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(174, 76, 84); }
+.gs.ays.ays-tema-4 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-4 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(141, 37, 46); }
+.gs.ays.ays-tema-4 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 200, 190, 0.45); }
+.gs.ays.ays-tema-4 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(255, 240, 218); }
+.gs.ays.ays-tema-4 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-4 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-4 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(255, 240, 218); }
+/* tema 5: E · Kraft kahve + krem */
+.gs.ays.ays-tema-5 Button.ays-geri > .ays-geri-alt { background-color: rgb(50, 32, 16); }
+.gs.ays.ays-tema-5 Button.ays-geri > .ays-geri-yuz { border-color: rgb(50, 32, 16); background-color: rgb(112, 78, 46); }
+.gs.ays.ays-tema-5 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(135, 106, 79); }
+.gs.ays.ays-tema-5 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-5 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(100, 69, 41); }
+.gs.ays.ays-tema-5 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 236, 200, 0.50); }
+.gs.ays.ays-tema-5 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(255, 244, 220); }
+.gs.ays.ays-tema-5 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-5 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-5 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(255, 244, 220); }
+/* tema 6: F · Mint / teal */
+.gs.ays.ays-tema-6 Button.ays-geri > .ays-geri-alt { background-color: rgb(16, 58, 54); }
+.gs.ays.ays-tema-6 Button.ays-geri > .ays-geri-yuz { border-color: rgb(16, 58, 54); background-color: rgb(104, 200, 182); }
+.gs.ays.ays-tema-6 Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(128, 209, 194); }
+.gs.ays.ays-tema-6 Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays.ays-tema-6 Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(93, 178, 162); }
+.gs.ays.ays-tema-6 Button.ays-geri > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(230, 255, 248, 0.55); }
+.gs.ays.ays-tema-6 Button.ays-geri > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(12, 50, 46); }
+.gs.ays.ays-tema-6 Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-6 Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays.ays-tema-6 Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(12, 50, 46); }
+/* <<< ays-tema: dugme */
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
@@ -238,7 +680,7 @@
     scale: 1 1;
 }
 
-/* üst satır: geri düğmesi, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
+/* üst satır: "← Ana menü" düğmesi, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
 .ays-ust {
     position: absolute;
     left: 0;

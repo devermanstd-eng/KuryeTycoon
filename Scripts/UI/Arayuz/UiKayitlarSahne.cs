@@ -218,6 +218,48 @@ namespace KuryeTycoon
     {
         /// <summary>Kayıtlı oyunlar ekranı sahneyle kuruldu (kartlar KysKartlar'dan).</summary>
         bool kysAktif;
+        /// <summary>u314: toon yuva kâğıtlarında "Yükle" sarı, "+ Yeni şirket kur" kraft kargo etiketi (3B model + toon; rozet
+        /// panosundaki etiketlerle aynı: UI/ArayuzToon/etiket_sari / etiket_kraft). false: önceki düz sarı / lacivert düğmeler
+        /// (KayitlarToon.uss > "kys-etiketli" kuralları uygulanmaz; Erman beğenmezse diye eskisi korunur).</summary>
+        static readonly bool KysEtiketDugmeler = true;
+        /// <summary>u377 DENEME: açıklama yazısı ("Bir kaydı yükle ya da…") başlığın kazındığı anahtar askılığının ALTINA asılı
+        /// düz kenarlı DİKDÖRTGEN bez panoda (UiKayitlarBez.cs; doku ArayuzToon/bez_pano.png). false → ORİJİNAL hâl, birebir:
+        /// toon'da panonun üstündeki dalgalı bez afiş (UiKayitlarAfis.cs, bez_afis.png), klasikte üst satırdaki açıklama. Eski
+        /// kod duruyor; Erman beğenmezse yalnız bunu false yapmak yeter. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysAfisBaslikAlti = true;
+        /// <summary>Açıklama bezinin (UiKayitlarBez.cs) duvara nasıl tutturulduğu; yalnız KysAfisBaslikAlti açıkken anlamlı.
+        /// Üç hâlin de kodu ve dokusu duruyor; geri dönmek için yalnız <see cref="KysBezTutturma"/> değişir.</summary>
+        enum KysBezTut
+        {
+            /// <summary>u379 (Erman: "Tek bantla arkasından duvara yapıştırılmış gibi olsun. Bantlar görünmesin, o yüzden bez
+            /// sürekli sallanır hâlde olsun. Köşelerinden bantlı olmasın."): üst kenarının ORTASINDAN, arkasındaki tek (görünmeyen)
+            /// bantla tutturulmuş; geri kalanı serbest: hava akımında sürekli, sakin salınır (tutturma noktası çevresinde küçük
+            /// sarkaç dönüşü, kumaşta ince dalga, duvardaki gölgesi bez kalktıkça kayar). Bant, ip, kuşgözü görünmez.
+            /// Doku ArayuzToon/bez_pano_serbest.png. Yer, boy, yazı sığdırma ve sınırlar KoseBant ile aynı.</summary>
+            ArkadanBant = 0,
+            /// <summary>u378 (Erman: "Bağlı olmasına gerek yok, anahtarlığı daha da yukarı al, altına afişi duvara yapıştır"):
+            /// duvara YAPIŞIK, kıpırdamaz; dört köşesinde görünür kâğıt bant, kuşgözsüz doku (ArayuzToon/bez_pano_duz.png),
+            /// sağındaki dik boruya ve altındaki sigorta kutusuna değmez.</summary>
+            KoseBant = 1,
+            /// <summary>u377: tahtanın iki vidasına iple asılı, kuşgözlü, esintide salınan pano (ArayuzToon/bez_pano.png).</summary>
+            Ipli = 2
+        }
+        /// <summary>Açıklama bezinin tutturulma hâli: 0 = ArkadanBant (u379, varsayılan), 1 = KoseBant (u378), 2 = Ipli (u377).
+        /// (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly KysBezTut KysBezTutturma = KysBezTut.ArkadanBant;
+        /// <summary>u380 (Erman: "Çok düz durdu gözüme, daha gerçekçi bir bez olması lazım."): açıklama bezi GERÇEKÇİ kumaş olarak
+        /// çizilir: saçaklı ham kanvas, görünür dokuma, sarkık üst kenar, gergi kırışıkları, kıvrık köşe, yazıya da düşen kırışık
+        /// gölgesi (UiKayitlarBez.cs > "gerçekçi bez"; doku ArayuzToon/bez_kumas_toon.png / bez_kumas_klasik.png). Yalnız
+        /// KysBezTutturma = ArkadanBant iken anlamlı. false → u379 görünümü, birebir (düz kenarlı, kenar bantlı, dikişli pano;
+        /// bez_pano_serbest.png). (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysBezGercekci = true;
+        /// <summary>u388 (Erman: "Bunun üstünde yazanları örgü gibi yazmak istiyorum, fontla yazınca kötü duruyor, yapay duruyor."):
+        /// açıklama bezinin yazısı kumaşa iplikle işlenmiş NAKIŞ olarak çizilir (sap işi; UiKayitlarBez.cs > "nakış yazı"; resimler
+        /// ArayuzToon/BezNakis/nakis_&lt;stil&gt;_&lt;dil&gt;.png, üretici Tools/kayitlar_bez_nakis.py). false → eski, yazı tipiyle çizilen
+        /// yazı (Label), birebir. O dilin resmi yoksa, çeviri resimden sonra değişmişse ya da resim beze sığmıyorsa da kendiliğinden
+        /// eski yazıya düşer. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysBezNakis = true;
+
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
         /// <summary>Sahnenin RESİM katmanlarının kabı (render, şirket rengi katmanları, canlılık katmanları: kycAlt / kycUst).
@@ -277,6 +319,7 @@ namespace KuryeTycoon
             kysToon = KayitlarSahneGorselleri.Toon;
             if (kysToon) ekran.styleSheets.Add(KayitlarSahneGorselleri.ToonStil);   // KayitlarSahne.uss'in üstüne (aynı seçiciler + kys-toon)
             ekran.EnableInClassList("kys-toon", kysToon);
+            ekran.EnableInClassList("kys-etiketli", kysToon && KysEtiketDugmeler);   // u314: Yükle / + Yeni şirket kur kargo etiketi
             kysKok = ekran;
 
             // Sahne ve yuva başına boyanan katmanlar (yer ve boy KysOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
@@ -329,6 +372,13 @@ namespace KuryeTycoon
             var baslikYazi = U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
             var aciklamaYazi = U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
             if (kysToon) KysToonUstEsyalar(geriDg, baslikYazi, aciklamaYazi);   // u286: sahnedeki yerlerine (anahtarlar, post-it)
+            // u372 deneme: başlık anahtar askısının tahtasına kazınır, eski başlık / tabela gizlenir (UiKayitlarKazima.cs >
+            // KysBaslikKazima; sığmazsa ya da tahta görünmüyorsa eski başlık kalır)
+            KysKazimaKur(baslikYazi, Dil.L("Kayıtlı oyunlar"));
+            // u377 deneme: açıklama askılığın altında dikdörtgen bez panoda (u379: üst ortasından arkadan tek bantla
+            // tutturulmuş, salınır; KysBezTutturma); eski açıklama (toon: dalgalı afiş, klasik: üst satır) gizlenir (UiKayitlarBez.cs; anahtar:
+            // KysAfisBaslikAlti; yer yoksa ya da pano ekrana sığmıyorsa eskisi kalır)
+            KysBezKur(aciklamaYazi, geriDg);
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
@@ -344,6 +394,8 @@ namespace KuryeTycoon
         // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
         // u289: "← Ana menü" anahtar etiketi askının ORTA kancasına asılı (yerlesim.json > canli > anahtarlar[1] px, py: kanca);
         // halkası kancada, gövdesi aşağı sarkar (KayitlarToon.uss > .kys-asili: 90° döner, üstüne gelince halkasından sallanır).
+        // u374: yer artık dosyadan okunur (askılık genişleyip yukarı taşındı: kanca yeri üretime göre değişir); bu sabit yalnız
+        // dosyada kanca yoksa kullanılır (u373'e kadarki toon üretiminin orta kancası).
         static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın iç tepesi buraya)
         /// <summary>u291: etiketin asılı olduğu kancanın sırası (yerlesim.json > canli > anahtarlar; 0 sol). O kancadaki anahtar
         /// takımı toon'da kurulmaz (UiKayitlarCanli.cs).</summary>
@@ -364,7 +416,12 @@ namespace KuryeTycoon
                 e.style.top = Length.Percent(yer.y * 100f);
                 e.style.translate = new Translate(Length.Percent(ortala ? -50f : 0f), Length.Percent(-50f));
             }
-            Yerlestir(geri, KysAnaMenuYer, true);
+            // u374: etiket yerlesim.json'daki kancaya asılır (KycKur bu noktada dosyayı okumuş olur); yoksa eski sabit
+            Vector2 anaMenuYer = KysAnaMenuYer;
+            var kancalar = kycYer != null ? kycYer.anahtarlar : null;
+            if (kancalar != null && KysAsiliKanca < kancalar.Length && kancalar[KysAsiliKanca] != null && kancalar[KysAsiliKanca].Gecerli)
+                anaMenuYer = new Vector2(kancalar[KysAsiliKanca].px, kancalar[KysAsiliKanca].py);
+            Yerlestir(geri, anaMenuYer, true);
             if (geri != null)
             {
                 // u290: halkanın iç tepesi (anahtarlik.png 300x120'de 22, 60; 9-slice 0.34 ve 40 px boyla elemanda 7.5 px, 20 px)
@@ -373,10 +430,26 @@ namespace KuryeTycoon
                 // u304: askıdaki etikette ok yok (Erman: "ana menüdeki oka gerek yok"); çeviriden gelen metnin başındaki ok atılır
                 if (geri is Button gb) gb.text = gb.text.TrimStart('←', ' ', '\u2190').Trim();
                 geri.style.translate = new Translate(-7.5f, -20f);
+                // u314: basıldığı anda ana menüye döner (Erman: "bazen ilk tıkta çalışmıyor"). Etiket üstüne gelince ve basınca
+                // halkasından döndüğü için (KayitlarToon.uss > .kys-asili:hover / :active) fare bırakılırken çoğu zaman artık
+                // etiketin dışında kalıyor, Button'ın tıklaması (aynı öğede bas + bırak) düşmüyordu. Yalnız sol tuşla basınca;
+                // üstüne gelmek bir şey yapmaz.
+                geri.RegisterCallback<PointerDownEvent>(ev =>
+                {
+                    if (ev.button != 0 || !kysAktif) return;
+                    ev.StopImmediatePropagation();
+                    AnaEkranaGec(AnaEkran.Menu);
+                }, TrickleDown.TrickleDown);
                 // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
                 geri.BringToFront();
             }
-            Yerlestir(baslik, KysBaslikYer, true);
+            // u378: askılık yukarı alındı (toon 8 cm); eski tabela (yalnız kazıma başlık sığmaz / görünmezse geri gelir) eski yerinde
+            // tahtanın üstüne binerdi: tahta dosyada varsa tabela onun üstündeki duvara çıkar (merkezi tahtanın üst kenarından
+            // sahne boyunun %3,4'ü yukarıda; eski üretimde 0,140 - 0,034 > 0,10: yer değişmez)
+            Vector2 baslikYer = KysBaslikYer;
+            var askTahta = kycYer != null ? kycYer.askilik : null;
+            if (askTahta != null && askTahta.Gecerli) baslikYer.y = Mathf.Clamp(askTahta.y0 - 0.034f, 0.03f, KysBaslikYer.y);
+            Yerlestir(baslik, baslikYer, true);
             Yerlestir(aciklama, KysAciklamaYer, true);
             if (aciklama != null) KysAfisKumasKur(aciklama);   // u293: bez afiş gerçek kumaş gibi dalgalanır (UiKayitlarAfis.cs)
         }
@@ -424,6 +497,8 @@ namespace KuryeTycoon
             }
             kysDg = dg;
             kysDy = dy;
+            KysKazimaYerles(sol, tepe);   // u372: tahtaya kazınmış başlık görünsün mü (UiKayitlarKazima.cs)
+            KysBezYerles(sol, tepe);   // u377: askılığın altındaki bez pano: yeri, yazısı, görünsün mü (UiKayitlarBez.cs)
             KysKartYerles();
         }
 
@@ -616,7 +691,7 @@ namespace KuryeTycoon
                     U.Yazi(alt, tv != null && (tv.puan > 0 || tv.toplamPuan > 0)
                         ? Dil.F("Kayıt ve bu yuvanın tecrübesi ({0} puan, rozetler) silinsin mi?", tv.puan) : Dil.L("Bu kayıt silinsin mi?"), "kys-soru");
                     var onay = U.Gecirgen(alt, "kys-onay");
-                    KysDugme(onay, Dil.L("Evet, sil"), () =>
+                    KysSilDugme(onay, Dil.L("Evet, sil"), () =>   // u367: dolu kırmızı damga (UiKayitlarDugme.cs)
                     {
                         if (!MasaTikSerbest()) return;   // "Sil"in çift tıkı onayı da geçmesin
                         deferred = () =>
@@ -628,13 +703,14 @@ namespace KuryeTycoon
                             newGameSlot = -1;
                             setupSaveChecked = false;
                         };
-                    }, "kys-kucuk", "kys-tehlike", "dolu");
-                    KysDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "kys-kucuk");
+                    }, true);
+                    KysVazgecDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                 }
                 else
                 {
                     bool sor = eski && confirmOldSlot != slot;
-                    KysDugme(alt, sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç"), () =>
+                    // u367: kâğıdın altına basılı, yuvanın şirket renginde lastik damga (UiKayitlarDugme.cs)
+                    KysYukleDugme(alt, sor || !eski ? Dil.L("Yükle") : Dil.L("Yine de aç"), () =>
                     {
                         if (!MasaTikSerbest()) return;   // eski kayıtta "Yükle"nin çift tıkı "Yine de aç" sayılmasın
                         if (sor) { confirmOldSlot = slot; return; }
@@ -644,8 +720,8 @@ namespace KuryeTycoon
                             SaveSystem.Slot = slot;
                             if (!GameBootstrap.I.LoadGame()) setupSaveChecked = false;
                         }, PerdeSirketi(slotSaves[slot]));   // yükleme ekranındaki garaj bu kaydın şirket renginde
-                    }, "kys-yukle");
-                    KysDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
+                    }, arma.ana);
+                    KysSilDugme(alt, Dil.L("Sil"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, false);   // u367: küçük kırmızı damga
                 }
             }
             if (kysToon) AmToonYaziUygula(kurKayitKap);   // yeni kurulan kartların yazıları da el yazısı
@@ -665,30 +741,32 @@ namespace KuryeTycoon
             var bilgiler = U.Gecirgen(govde, "kys-bilgiler");
             bool tecrubeVar = KysTecrube(bilgiler, slot);   // u98: kaydı gitse de yuvanın tecrübesi kalır; istenirse sıfırlanır
             if (!tecrubeVar) U.Goster(bilgiler, false);
-            U.Gecirgen(govde, "kys-esnek");
+            var esnek = U.Gecirgen(govde, "kys-esnek");
             var alt = U.Gecirgen(govde, "kys-alt");
             if (confirmDeleteSlot == slot)
             {
                 // u98: kaydı olmayan ama tecrübesi kalan yuva: tecrübeyi de sil
                 U.Yazi(alt, Dil.L("Bu yuvanın tecrübesi ve rozetleri silinsin mi?"), "kys-soru");
                 var onay = U.Gecirgen(alt, "kys-onay");
-                KysDugme(onay, Dil.L("Evet, sıfırla"), () =>
+                KysSilDugme(onay, Dil.L("Evet, sıfırla"), () =>
                 {
                     if (!MasaTikSerbest()) return;
                     deferred = () => { Tecrube.YuvayiSifirla(slot); confirmDeleteSlot = -1; kurKayitImza = null; };
-                }, "kys-kucuk", "kys-tehlike", "dolu");
-                KysDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1, "kys-kucuk");
+                }, true);
+                KysVazgecDugme(onay, Dil.L("Vazgeç"), () => confirmDeleteSlot = -1);
                 return;
             }
-            // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir)
-            KysDugme(alt, Dil.L("+ Yeni şirket kur"), () =>
+            // u97: boş yuvada yeni şirket kur (yeni oyun bu yuvaya kaydedilir). u367: boş kâğıdın ortasında kalemle çizilmiş
+            // kutu ve "+" (UiKayitlarDugme.cs); kutu kâğıdın boş ortasını doldurur
+            KysBosAltYay(esnek, alt);
+            KysYeniDugme(alt, Dil.L("+ Yeni şirket kur"), () =>
             {
                 if (!MasaTikSerbest()) return;
                 newGameSlot = slot;
                 if (KytUcur(slot)) return;   // toz kalkar; animasyon bitince kurulum ekranına KytCanlandir geçer
                 AnaEkranaGec(AnaEkran.Kurulum);
-            }, "kys-yeni");
-            if (tecrubeVar) KysDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, "kys-kucuk", "kys-tehlike");
+            });
+            if (tecrubeVar) KysSilDugme(alt, Dil.L("Sıfırla"), () => { if (MasaTikSerbest()) confirmDeleteSlot = slot; }, false);
         }
 
         /// <summary>AnaMenuKaldir'dan: sahne elemanları ekranla birlikte yok edildi.</summary>
@@ -704,6 +782,8 @@ namespace KuryeTycoon
             kysKatmanEl.Clear();
             kysKatmanBilgi.Clear();
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
+            KysKazimaSifirla();   // u372: tahtaya kazınmış başlık (UiKayitlarKazima.cs)
+            KysBezSifirla();   // u377: askılığın altındaki bez pano (UiKayitlarBez.cs)
             KycSifirla();   // KANCA: canlılık katmanları (UiKayitlarCanli.cs)
             KytSifirla();   // KANCA: boş yuvanın tozu (UiKayitlarTozlu.cs)
         }

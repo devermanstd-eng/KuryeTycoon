@@ -329,6 +329,23 @@ class _Sahne:
     def yol(self, ad):
         return os.path.join(self.d, "Canli", ad + ".png")
 
+    def boyali_alfa(self, x0, y0, h, w):
+        """u358: sahnedeki sabit sirket rengi katmanlarinin (garaj_katman_*.png) bu dikdortgendeki birlesik alfasi (h, w)."""
+        a = np.zeros((h, w), np.float32)
+        for k in self.j.get("katmanlar") or []:
+            yol = os.path.join(self.d, "garaj_katman_%s.png" % k.get("kod"))
+            if not os.path.exists(yol):
+                continue
+            K = _oku(yol)
+            kx0, ky0 = int(round(float(k["x0"]) * self.W)), int(round(float(k["y0"]) * self.H))
+            ax0, ay0 = max(x0, kx0), max(y0, ky0)
+            ax1, ay1 = min(x0 + w, kx0 + K.shape[1]), min(y0 + h, ky0 + K.shape[0])
+            if ax1 <= ax0 or ay1 <= ay0:
+                continue
+            p = K[ay0 - ky0:ay1 - ky0, ax0 - kx0:ax1 - kx0, 3]
+            a[ay0 - y0:ay1 - y0, ax0 - x0:ax1 - x0] = np.maximum(a[ay0 - y0:ay1 - y0, ax0 - x0:ax1 - x0], p)
+        return np.clip(a, 0.0, 1.0)
+
     def varyantlar(self, ad, F, x0, y0, degisen, alt=None, ek=False, yarat=False):
         """ad_v_<v>.png: renk = F x oran (değişen yerde komşudan), alfa = F alfası x yama alfası. alt (v -> (h, w, 3)): verilirse
         kenar tam örtücü (yukarıdaki açıklama). Döndürür: {v: varyantın rengi (alt verilmişse karışık hali)}."""
@@ -639,7 +656,19 @@ class _Sahne:
             kapsa = _genislet((B[:, :, 3] > 0.02) | ic, 1)
             B[:, :, :3] = np.where(ic[:, :, None], B[:, :, :3], Sr)
             B[:, :, 3] = kapsa.astype(np.float32)
+            # u358: siluetin disinda arka sahnenin kendisi; orada sirket rengi katmani (montun yanindaki kaskin kabugu) varsa arka
+            # saydam: altindaki taban + boyanan sabit katman gorunur (gri kalmaz). Siluetin icindeki boyanan parca (montun
+            # arkasinda kalan kabuk) <kod>_arka_ana / _ikincil'den boyanir; onlar da yalniz siluetin icinde kalir.
+            boyali = self.boyali_alfa(x0, y0, B.shape[0], B.shape[1])
+            B[:, :, 3] *= np.where(ic, 1.0, 1.0 - boyali)
             _yaz(B, self.yol(kod + "_arka"))
+            for ek in ("_ana", "_ikincil"):
+                y2 = self.yol(kod + "_arka" + ek)
+                if os.path.exists(y2):
+                    G = _oku(y2)
+                    hh, ww = min(G.shape[0], ic.shape[0]), min(G.shape[1], ic.shape[1])
+                    G[:hh, :ww, 3] *= ic[:hh, :ww].astype(np.float32)
+                    _yaz(G, y2)
             self.varyantlar(kod + "_arka", B, x0, y0, ic)
             # nesne ve ön parça: kenar (yarı saydam) pikselleri sahnenin kendisi, alfa sert: duruşta taban da varyant da sahneyle
             # birebir aynı; sallanırken bu ince şerit nesneyle döner (toon çizgisi gibi, fark görünmez)

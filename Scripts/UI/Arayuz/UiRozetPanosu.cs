@@ -409,6 +409,7 @@ namespace KuryeTycoon
             if (toonStil != null && !panoPerde.styleSheets.Contains(toonStil)) panoPerde.styleSheets.Add(toonStil);
             rkToonKurulu = toon;
             panoPerde.EnableInClassList("rk-toon", toon && toonStil != null);
+            panoPerde.RemoveFromClassList("rp-kapak-baslikli");   // u323: aşağıda yeniden karar verilir
             panoPerde.EnableInClassList("rk-duz", toon && toonStil != null);
             panoPerde.EnableInClassList("rk-ustun", toon && toonStil != null);   // rk-duz / rk-ustun: yalnız USS özgüllüğü için
             var v = Tecrube.Veri;
@@ -513,8 +514,23 @@ namespace KuryeTycoon
             var lk = yer.levhaKapak;
             var levha = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-kapak");
             RkYerlestir(levha, lk.x * kg, lk.y * ky2, lk.w * kg, lk.h * ky2);
-            U.Kalin(levha, Dil.L("Rozetler"), "rk-levha-yazi");
-            U.Kalin(levha, $"{rozetAlinan} / {rozetSayi}", "rk-levha-sayi");
+            if (toon && sahneli && RpKapakBaslik)
+            {
+                // u323 (Erman: başlıktaki not bloğu "alakasız"): başlık ayrı bir eşya değil, kutunun kapağındaki pirinç levhaya
+                // kazınmış; sayı ve açıklama levhanın altında kadifeye yaldız baskı (RozetToon.uss > u323). Üstteki başlık kutusu gizli.
+                levha.AddToClassList("rp-kapak-baslik");
+                U.Kalin(levha, Dil.F("Rozet panosu · {0}. yuva", Tecrube.Yuva + 1), "rk-levha-yazi");
+                var baski = U.Gecirgen(kutuEl, "rp-kapak-baski");
+                RkYerlestir(baski, lk.x * kg, (lk.y + lk.h * 0.5f) * ky2 + 20f, kg * 0.86f, 34f);
+                U.Kalin(baski, Dil.L("Rozetler") + $"  {rozetAlinan} / {rozetSayi}", "rp-kapak-baski-sayi");
+                U.Yazi(baski, Dil.L("Tecrübe puanınla al; rozetler ve geliştirmeler her yeni şirkette seninle kalır."), "rp-kapak-baski-yazi");
+                if (IflasAkisi.Son == null) panoPerde.AddToClassList("rp-kapak-baslikli");   // iflas satırı varsa başlık kutusu kalır
+            }
+            else
+            {
+                U.Kalin(levha, Dil.L("Rozetler"), "rk-levha-yazi");
+                U.Kalin(levha, $"{rozetAlinan} / {rozetSayi}", "rk-levha-sayi");
+            }
             var lc = yer.levhaCekmece;
             var levha2 = U.Gecirgen(kutuEl, "rk-levha", "rk-levha-cekmece");
             RkYerlestir(levha2, lc.x * kg, lc.y * ky2, lc.w * kg, lc.h * ky2);
@@ -605,9 +621,23 @@ namespace KuryeTycoon
                 }, "vurgu");
             }
             else
-                MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; }, "vurgu");   // u98: yeni şirket bu tecrübenin yuvasına
+            {
+                // u98: yeni şirket bu tecrübenin yuvasına. u323: toon'da düğme lastik damga + ıstampa (UiRozetToonArayuz.cs >
+                // RpDamgaKur): tıklanınca damga forma basar, iz düşer, sonra kuruluma geçilir.
+                Button gec = null;
+                Action gecis = () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; };
+                gec = MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () =>
+                {
+                    if (gec != null && gec.ClassListContains("rp-damga")) RpDamgaBas(gec, gecis);
+                    else gecis();
+                }, "vurgu");
+            }
 
             if (toon && toonStil != null) RkToonArayuz(hap, alt);   // u276: jeton, sarı etiket (UiRozetToonArayuz.cs)
+            // u367: toon'da "Puanları geri al" anahtarı alt şeritte kahve fincanının üstüne biniyordu: kutunun kapağının üstündeki
+            // boş masaya (sahneyle birlikte konumlanır; sığmazsa eski yerine döner). UiRozetToonArayuz.cs > RpAnahtarKapagaKoy
+            if (toon && toonStil != null && sahneli && sifirla.ClassListContains("rp-anahtar-kutu"))
+                RpAnahtarKapagaKoy(sifirla, kutuEl, sahneEl, ust, new[] { geri, basliklar }, hap, alt, kg, ky2, yer.kapakUcu);
 
             // Bilgi kutusu (üstüne gelince; BMBP tarzı koyu, ince çerçeveli)
             panoIpucu = U.Gecirgen(panoPerde, "rk-ipucu");
@@ -838,6 +868,13 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ telefonun kilit ekranı ve sahnedeki dörtgenler
 
         /// <summary>Kilit ekranının canlı yazıları (RkKilitKur kurar, RkKilitYaz dakika değişince günceller).</summary>
+        /// <summary>u323: toon rozet panosunda başlık kutunun kapağındaki pirinç levhada (not bloğu yerine).</summary>
+        static readonly bool RpKapakBaslik = true;
+
+        /// <summary>u321: kilit ekranındaki kartların simge kutusu: kartın eninde boy ve merkez (render'daki simgeyi örter;
+        /// UiRozetMasaCanli.cs'deki inen bildirim de aynısını kullanır).</summary>
+        const float RkSimgeKutuEn = 0.17f, RkSimgeMerkezX = 0.108f, RkSimgeMerkezY = 0.48f;
+
         sealed class RkKilitEl
         {
             public Label saat, tarih; public int sonDk = -1;
@@ -850,6 +887,10 @@ namespace KuryeTycoon
             public VisualElement[] kIcerik, kSimgeKutu, kSimge;
             public Label[] kUyg, kZaman, kGovde;
             public float gecisBas = -100f; public bool gecisYazildi = true; public int sonZamanDk = -1;
+            /// <summary>u314: listenin ilk kartının içeriği ne kadar gizli (0 görünür, 1 gizli). Toon masada yeni bildirim ilk
+            /// kartın üstüne iner (UiRozetMasaCanli.cs): o ekranda kaldıkça alttaki ilk kart (önce eski, sonra aynı yeni yazı)
+            /// buzlu camın altından görünmesin; bildirim sönerken ilk kart onunla çapraz belirir.</summary>
+            public float ilkGizle;
         }
 
         /// <summary>u253: kilit ekranındaki bir bildirim (uygulama, metin, simge, geldiği an: Time.unscaledTime).</summary>
@@ -941,7 +982,7 @@ namespace KuryeTycoon
                 {
                     var c = k.kIcerik[i];
                     if (c == null) continue;
-                    c.style.opacity = op;
+                    c.style.opacity = i == 0 ? op * (1f - k.ilkGizle) : op;
                     c.style.translate = new Translate(0f, dy);
                 }
                 return;
@@ -955,11 +996,14 @@ namespace KuryeTycoon
                     if (k.kZaman[i] != null) U.Metin(k.kZaman[i], RkZamanMetni(k.liste[i].vakit));
             }
             for (int i = 0; i < k.kIcerik.Length; i++)
-                if (k.kIcerik[i] != null && k.kIcerik[i].style.opacity.value < 1f)
+            {
+                float hedef = i == 0 ? 1f - k.ilkGizle : 1f;
+                if (k.kIcerik[i] != null && Mathf.Abs(k.kIcerik[i].style.opacity.value - hedef) > 0.001f)
                 {
-                    k.kIcerik[i].style.opacity = 1f;
+                    k.kIcerik[i].style.opacity = hedef;
                     k.kIcerik[i].style.translate = new Translate(0f, 0f);
                 }
+            }
         }
 
         /// <summary>Kilit ekranının yerel genişliği (px). İçerik bu boyda dizilir; dörtgene oturtulurken ölçeklenir (yazılar ~0,5 kat).</summary>
@@ -1091,11 +1135,14 @@ namespace KuryeTycoon
                 kart.style.paddingLeft = rk.width * 0.215f;   // simgenin sağı (rozet_kutusu.py: 0.035 + 0.13 + 0.03 / kart eni 0.915)
                 kart.style.paddingRight = rk.width * 0.045f;
                 // simge: render'dakinin yerinde, biraz büyük (altındakini tam örtsün)
-                float sb = rk.width * 0.13f * 1.10f;
+                // u321: render'daki simge kartın tam ortasında değil (ölçüldü: merkez enin 0,108'i, boyun 0,48'i; ~0,147 en): kutu onun
+                // merkezine ve %15 büyük oturur, render'daki simge kenarından hiç seçilmez (eskiden 0,143 en, boyun ortası: üst sol
+                // köşesi taşıyordu)
+                float sb = rk.width * RkSimgeKutuEn;
                 var kutu = U.Gecirgen(kart, "rk-kilit-simge-kutu");
                 kutu.style.position = Position.Absolute;
-                kutu.style.left = rk.width * 0.035f - rk.width * 0.13f * 0.05f;
-                kutu.style.top = (rk.height - sb) * 0.5f;
+                kutu.style.left = rk.width * RkSimgeMerkezX - sb * 0.5f;
+                kutu.style.top = rk.height * RkSimgeMerkezY - sb * 0.5f;
                 kutu.style.width = sb;
                 kutu.style.height = sb;
                 kutu.style.borderTopLeftRadius = sb * 0.26f; kutu.style.borderTopRightRadius = sb * 0.26f;
@@ -1767,7 +1814,7 @@ namespace KuryeTycoon
                 else
                 {
                     U.Metin(panoIpucuBedel, k.alinir ? Dil.F("{0} puan · tıkla, al", k.bedel) : Dil.F("{0} puan · puanın yetmiyor", k.bedel));
-                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.98f, 0.82f, 0.42f) : new Color(0.97f, 0.56f, 0.46f)) : (k.alinir ? KHardalAcik : KKotuAcik));
+                    U.Renk(panoIpucuBedel, rkToonKurulu ? (k.alinir ? new Color(0.98f, 0.82f, 0.42f) : new Color(1.00f, 0.66f, 0.42f)) : (k.alinir ? KHardalAcik : KKotuAcik));
                 }
                 var r = yuva.worldBound;
                 var p = panoPerde.WorldToLocal(new Vector2(r.center.x, r.yMin));

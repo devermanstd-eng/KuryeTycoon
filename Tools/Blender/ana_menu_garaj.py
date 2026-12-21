@@ -74,7 +74,7 @@ garaj_katman_ikincil.png) yazilir. Unity son oynanan oyunun sirket renklerine bo
 Ciktilar (Resources/UI/AnaMenu/; .meta'lari Unity uretir, ice aktarma ayari Editor/ArayuzDokuAyari.cs):
   garaj.png                  opak sahne (AYAR genislik x yukseklik; varsayilan 1920 x 1080)
   garaj_bulanik.png          yari boy, bulanik ve karartilmis kopya (Kayitli oyunlar ve Ayarlar ekranlarinin arka plani)
-  garaj_katman_ana.png       saydam, kirpilmis (canta govdesi, montun gogus bandinin altindaki govdesi, tabela)
+  garaj_katman_ana.png       saydam, kirpilmis (canta govdesi, montun gogus bandinin altindaki govdesi, tabela, kaskin kabugu: u358)
   garaj_katman_ikincil.png   saydam, kirpilmis (canta armalari ve seritleri)
   garaj_floresan.png         floresan SONUKKEN o bolgenin yamasi (kenarlari yumusak); arayuz kirpismada ustune koyar
   garaj_yerlesim.json        BU BETIK YAZAR: katmanlarin, floresan yamasinin, tupun, kepenk araliginin ve gunes huzmesinin
@@ -3690,6 +3690,10 @@ def toon_hazirla(yukle=False):
 #   <kod>.png           nesnenin kendisi (ondeki nesneler kameraya gorunmezken cizilir: arkada kalan parcasi da tam), alfa = kaplama
 #   <kod>_ana.png / <kod>_ikincil.png   sirket rengine boyanan parcalarin gri isigi (garaj_katman_* ile ayni kazanc), alfa = maske
 #   <kod>_on.png        onundeki nesneler (teker: kadro, zincir, aktarici, kaset; mont: kask), sahne.png'den; hareket etmez, ustte
+#   <kod>_on_ana.png / <kod>_on_ikincil.png, <kod>_arka_ana.png / <kod>_arka_ikincil.png   (u358: montun onundeki kaskin kabugu
+#                       sirket ana rengi) on / arka katmaninda gorunen, nesneye ait olmayan boyanan parcalar: sahne (on) ya da
+#                       nesnesiz cizim (arka) x katman kazanci, alfa = o katmanin alfasi x nesnesiz maskedeki boyanan payi.
+#                       Arayuz on / arka katmaninin ustunde sirket rengiyle boyar (kayit: on_ana, on_ikincil, arka_ana, arka_ikincil).
 #   <kod>_v_<v>.png, <kod>_arka_v_<v>.png, <kod>_on_v_<v>.png   isik varyantlari: diskteki garaj_isik_<v>.png yamasindan KESILIR
 #                       (render yok): nesne ve onundekiler yamanin kendi pikselleri, arka taban x cevrenin varyant / taban orani;
 #                       alfa x yamanin alfasi. Arayuz ustteki yamanin o anki saydamligiyla tabanin ustune koyar (dikis olmaz).
@@ -4023,6 +4027,16 @@ def canli_uret(kod, px_x, px_y, ornek, sahne):
                 mo = mk_maske_ciz(os.path.join(OUT_DIR, "canli_%s_ondeki.png" % kod), px_x, px_y, R, [(ondeki, 'm')])
             finally:
                 _canli_disk_sil(disk)
+        # u358: nesnenin disindaki boyanan parcalar (montun onundeki kaskin kabugu): nesne gizli, yalniz onlar kirmizi / yesil
+        mt = None
+        dis_ana = [o for o in ondeki if o.name in ana_ad]
+        dis_iki = [o for o in ondeki if o.name in iki_ad]
+        if dis_ana or dis_iki:
+            _canli_gizle(obs, True)
+            try:
+                mt = mk_maske_ciz(os.path.join(OUT_DIR, "canli_%s_disboya.png" % kod), px_x, px_y, R, [(dis_ana, 'k'), (dis_iki, 'y')])
+            finally:
+                _canli_gizle(obs, False)
     except Exception:
         log("HATA canli %s (cizim)\n" % kod + traceback.format_exc())
         return None
@@ -4033,7 +4047,7 @@ def canli_uret(kod, px_x, px_y, ornek, sahne):
     try:
         h_tam = sahne.shape[0]
         S = _kirp(sahne, R, h_tam)[:, :, :3]
-        diziler = [S, B_, W_, mm] + [x for x in (G_, Z_, om, mo) if x is not None]
+        diziler = [S, B_, W_, mm] + [x for x in (G_, Z_, om, mo, mt) if x is not None]
         hh = min(x.shape[0] for x in diziler)
         ww = min(x.shape[1] for x in diziler)
         S, B, W = S[:hh, :ww], B_[:hh, :ww, :3], W_[:hh, :ww, :3]
@@ -4125,6 +4139,17 @@ def canli_uret(kod, px_x, px_y, ornek, sahne):
         kayit["on"] = float(on_a.max()) >= 0.02
         if kayit["on"]:
             yaz4(S, on_a, kod + "_on.png")
+        # u358: on / arka katmanindaki boyanan parcalar (kask kabugu); yazilmayanlarin eski dosyalari asagida silinir
+        for kk, kanal in (("ana", 0), ("ikincil", 1)):
+            kayit["on_" + kk] = kayit["arka_" + kk] = False
+            if mt is None:
+                continue
+            t_ = mt[:hh, :ww]
+            top_ = t_[:, :, 0] + t_[:, :, 1] + t_[:, :, 2]
+            pay_ = np.where(top_ > 1e-4, t_[:, :, kanal] / np.maximum(top_, 1e-4), 0.0) * np.clip(t_[:, :, 3], 0.0, 1.0)
+            for katman, rgb_, a_ in (("on", S, on_a * pay_ if kayit["on"] else None), ("arka", B, arka_a * pay_)):
+                if a_ is not None and float(a_.max()) >= 0.02:
+                    kayit[katman + "_" + kk] = yaz4(rgb_ * canli_kazanc(kk, sahne, px_x, px_y), a_, "%s_%s_%s.png" % (kod, katman, kk))
         kayit["varyantlar"] = canli_varyantlar(kod, R, hh, ww, px_x, px_y, S, B, zemin, renk, m, oc, arka_a,
                                                on_a if kayit["on"] else None, yaz4)
         # bu nesnenin eski (artik yazilmayan) dosyalari: Unity'de sahipsiz doku / .meta kalmasin

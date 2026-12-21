@@ -53,6 +53,9 @@ namespace KuryeTycoon
             public DateTime gun;
             public Dil.Tur dil;
             public float cizgi = 2f, cizilenCizgi = -1f;
+            /// <summary>u314: sahnenin ışık tonu (AmgTonla). Ana menü akşam / gece yamasında yazar (AmgKatmanTonGuncelle): takvimin
+            /// kırmızıları (pazar, tatil, bugünün halkası) ve ayın resmi gündüz parlaklığında kalmasın.</summary>
+            public Vector4 ton = Vector4.one;
         }
 
         /// <summary>Sayfanın tasarım eni (px); boyu orandan. Ekrandaki boyuna KsEgikYerles ölçekler.</summary>
@@ -176,7 +179,8 @@ namespace KuryeTycoon
             int yil = bugun.Year, ay = bugun.Month, gunSayisi = DateTime.DaysInMonth(yil, ay);
             // kâğıdın ışığı: mürekkep ve resim onunla kararır (garaj loş); alfa değişmez
             float ir = Mathf.Clamp01(a.r), ig = Mathf.Clamp01(a.g), ib = Mathf.Clamp01(a.b);
-            Color Isik(float kr, float kg, float kb, float alfa) => new Color(kr * ir, kg * ig, kb * ib, alfa);
+            var ton = k.ton;
+            Color Isik(float kr, float kg, float kb, float alfa) => AmgTonla(new Color(kr * ir, kg * ig, kb * ib, alfa), ton);
             Color murekkep = Isik(0.10f, 0.10f, 0.12f, 0.92f), gri = Isik(0.30f, 0.31f, 0.35f, 0.92f), kirmizi = Isik(0.76f, 0.15f, 0.12f, 0.92f);
             Color baski = Isik(0.74f, 0.30f, 0.06f, 0.96f), kalem = Isik(0.13f, 0.21f, 0.50f, 0.85f), cizgi = Isik(0.27f, 0.28f, 0.32f, 0.60f);
 
@@ -192,7 +196,7 @@ namespace KuryeTycoon
                 e.style.width = (gr.x1 - gr.x0) * W;
                 e.style.height = (gr.y1 - gr.y0) * H;
                 e.style.backgroundImage = new StyleBackground(doku);
-                e.style.unityBackgroundImageTintColor = new Color(ir, ig, ib, 1f);
+                e.style.unityBackgroundImageTintColor = new Color(ir * ton.x, ig * ton.y, ib * ton.z, 1f);
             }
 
             // başlık: AY YIL (basılı, marka turuncusu)
@@ -236,7 +240,7 @@ namespace KuryeTycoon
                 var kay = TakvimIsaretleri.RakamKaymasi(isaret, sutun, satir);
                 AmgTakvimYazi(kap, gun.ToString(), hx + kay.x, hy + kay.y, sutun, satir, Mathf.Min(satir * 0.60f, sutun * 0.56f),
                               dow == 0 || TakvimIsaretleri.TatilMi(isaret) ? kirmizi : murekkep, gun == bugun.Day);
-                TakvimIsaretleri.HucreCiz(kap, isaret, gun, hx, hy, sutun, satir, new Color(ir, ig, ib, 1f), 1.2f);
+                TakvimIsaretleri.HucreCiz(kap, isaret, gun, hx, hy, sutun, satir, new Color(ir * ton.x, ig * ton.y, ib * ton.z, 1f), 1.2f);
                 if (gun < bugun.Day)
                 {
                     // geçen gün: kalemle çapraz çizik (her gün biraz farklı: elle çizilmiş)
@@ -290,13 +294,19 @@ namespace KuryeTycoon
         /// <summary>Montta şirket adının altındaki küçük sabit satır (özel ad gibi: çevrilmez; yerleşimde yazilar > "mont_alt").</summary>
         const string AmgMontAltMetin = "PARTNER";   // dil:yok
         const string AmgMontAltKod = "mont_alt", AmgMontKod = "mont";   // dil:yok
+        /// <summary>u358: askıdaki yol kaskının yanındaki şirket adı (yerleşimde yazilar > "kask"; beyaz, eğik baskı: montun göğsündeki gibi boyanır).</summary>
+        const string AmgKaskKod = "kask";   // dil:yok
+
+        /// <summary>u358: bu yazı bölgesi kaskın yanındaki ad mı (eğik yazılır, beyaz boyanır, kask katmanının üstünde durur).</summary>
+        static bool AmgKaskMi(KsYazi a) => a != null && a.kod == AmgKaskKod;
 
         /// <summary>Yerleşimdeki bu yazı bölgesi montun alt satırı mı (şirket adı değil, sabit metin yazılır).</summary>
         static bool AmgMontAltMi(KsYazi a) => a != null && a.kod == AmgMontAltKod;
 
         /// <summary>
         /// Montun göğsündeki yazılar beyaz baskıdır (şirket adı ve altındaki küçük satır): çantadaki ad gibi ikincil renge değil,
-        /// kumaşın ışığıyla çarpılmış beyaza boyanır. Gövde (ana renk) çok açıksa beyaz okunmaz: o zaman koyu antrasit.
+        /// kumaşın ışığıyla çarpılmış beyaza boyanır. Gövde (ana renk) çok açıksa beyaz okunmaz: o zaman koyu antrasit. u358:
+        /// kaskın yanındaki ad da (kabuk ana renk; referans fotoğraftaki beyaz eğik logo gibi).
         /// AmgSirketBoya'dan SONRA çağrılır (o, bütün adları ikincil renge boyar).
         /// </summary>
         static void AmgMontYaziBoya(List<KsYaziEl> yazilar, List<KsYaziEl> altYazilar, Color ana) =>
@@ -310,7 +320,7 @@ namespace KuryeTycoon
             baski = new Color(baski.r * carpan.r, baski.g * carpan.g, baski.b * carpan.b, 1f);
             if (yazilar != null)
                 foreach (var k in yazilar)
-                    if (k != null && k.a != null && k.a.kod == AmgMontKod)
+                    if (k != null && k.a != null && (k.a.kod == AmgMontKod || k.a.kod == AmgKaskKod))
                         k.yazi.style.color = new Color(baski.r * k.a.r, baski.g * k.a.g, baski.b * k.a.b, 0.94f);
             if (altYazilar != null)
                 foreach (var k in altYazilar)

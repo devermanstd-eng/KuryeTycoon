@@ -25,6 +25,21 @@ namespace KuryeTycoon
             set { PlayerPrefs.SetInt(FrontKey, ((value % 360) + 360) % 360); PlayerPrefs.Save(); }
         }
 
+        /// <summary>u334 deneme (Erman): "boş şehir": binalar, yapılar, ağaçlar, sokak donatıları ve kır ormanı kurulmaz; yalnız zemin
+        /// ve yollar. PlayerPrefs "KuryeTycoon.BosSehir" (ayar, kayıt değil); editörde Kurye Tycoon > Yeni şehir menüsü ya da
+        /// YeniSehirTest/bos_sehir.txt (ac / kapat). Şehir açılışta kurulduğu için oyuna yeniden girince geçerli.</summary>
+        public static bool BosSehir => PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 1;
+
+        /// <summary>u335 deneme (Erman): "yeşilsiz": çevredeki bütün yeşil kalkar (parklar ve çim lekeleri, kır zemini ve tarlalar, çimen
+        /// kartları, kır ormanı); yeşil yerler düz, nötr toprak rengi (yeni çevre bunun üstüne kurulacak). PlayerPrefs
+        /// "KuryeTycoon.YesilSiz"; YeniSehirTest/bos_sehir.txt içinde "yesil ac" / "yesil kapat".</summary>
+        public static bool YesilSiz => yesilsizOn;
+        static bool yesilsizOn;
+        /// <summary>Ayarı ana iş parçacığında okur (kır ve zemin dokuları arka planda hesaplanır: orada PlayerPrefs okunamaz).</summary>
+        public static void YesilsizYenile() => yesilsizOn = PlayerPrefs.GetInt("KuryeTycoon.YesilSiz", 0) == 1;
+        /// <summary>Yeşilsiz zeminin rengi (düz, nötr toprak).</summary>
+        public static readonly Color YesilsizToprak = new Color(0.74f, 0.71f, 0.65f);
+
         public static bool UsePack
         {
             get { return PlayerPrefs.GetInt(UsePackKey, 1) == 1; }
@@ -120,10 +135,12 @@ namespace KuryeTycoon
 
         static void LoadPack()
         {
+            YesilsizYenile();
             if (packBuildings != null) return;
             AtolyeAyari.Yenile();
             // Bina Atölyesi modellerinin kendi kalem çizgileri: ekran geçişi konturu çizerken gizlenir (çift çizgi olmasın)
-            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi ? 0f : 1f);
+            GercekciMalzeme.Yenile();
+            Shader.SetGlobalFloat("_PastelCizgiGizle", AtolyeAyari.OyundaKalemCizgisi && !GarajStil.Etkin ? 0f : 1f);
             AtolyeAyari.KarikaturUygula();     // u98: karikatür tarzı (Pastel cel gölgelendirme + koyu kontur)
             Bolum(Dil.L("paket ayarı"));   // u142 ölçüm
             var loaded = Resources.LoadAll<GameObject>(PackFolder + "/Binalar");
@@ -304,6 +321,17 @@ namespace KuryeTycoon
             if (!AtolyeAyari.Cevre) ownTrees.RemoveAll(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name));
             else if (ownTrees.Exists(atolyeAgac => AtolyeAyari.AtolyeMi(atolyeAgac.name))) ownTrees.RemoveAll(atolyeAgac => !AtolyeAyari.AtolyeMi(atolyeAgac.name));
             if (ownTrees.Count > 0) packTrees = ownTrees.ToArray();
+            // u333: garaj stilinde (menü sahnelerinin dili) yalnız gerçekçi ağaç kiti (Agac_gercek_*, Blender kurulum_form.py > agac_kiti)
+            if (GarajStil.Etkin)
+            {
+                var gercek = System.Array.FindAll(packTrees, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                if (gercek.Length == 0)
+                {
+                    var hepsi = Resources.LoadAll<GameObject>(PackFolder + "/Agaclar");
+                    gercek = System.Array.FindAll(hepsi, gp => gp != null && gp.name.StartsWith("Agac_gercek_"));
+                }
+                if (gercek.Length > 0) packTrees = gercek;
+            }
 
             var parks = Resources.LoadAll<GameObject>(PackFolder + "/Parklar");
             var tiles = new List<GameObject>();
@@ -487,6 +515,17 @@ namespace KuryeTycoon
             foreach (var l in bekleyenler.Values) l.RemoveAll(e => e.tile == tile);
             heightByTile.Remove(tile);
 
+            if (YeniSehir.Acik)
+            {
+                // u362 (C4-3): yeni şehirde dükkân binası karenin kapı arsasına (eski kare yerleşimi değil)
+                int ilkY = pieces.Count;
+                hazirErtele = false;
+                YeniDukkanKoy(map, shop, null);
+                YeniParcalariBoya(ilkY, map);
+                Debug.Log($"Kurye Tycoon · dükkân binası yenilendi (yeni şehir): {shop.def.name} ({tile.x}, {tile.y})");
+                return;
+            }
+
             var zone = CityMap.ZoneOf(tile);
             if (CityMap.Organik) zone = BinaBolgesi(tile, zone);
             if (zone == Zone.Mall) return;   // AVM'deki dükkânın ayrı binası yok (Build ile aynı)
@@ -500,7 +539,14 @@ namespace KuryeTycoon
             if (ownShop != null) AddPrefab(ownShop, tile, OwnFootprint(ownShop, 0.92f), face, shop, default, 0f, true, true);
             else if (pack) AddPrefab(Pick(packBuildings, rng, 2, true), tile, 0.66f, face, shop);
             else AddBox(tile, 0.8f, 0.75f, shop.def.color, shop, false);
-            // yeni parçalar: kutu rengi, mevsim, gece ışıkları, kar, yükselme (bütün şehri yeniden boyamadan)
+            YeniParcalariBoya(ilk, map);
+            Debug.Log($"Kurye Tycoon · dükkân binası yenilendi: {shop.def.name} ({tile.x}, {tile.y})");
+        }
+
+        /// <summary>Sonradan eklenen parçalar (ilk sırasından sonrakiler): kutu rengi, mevsim, gece ışıkları, kar, yükselme (bütün şehri
+        /// yeniden boyamadan). u362: DukkanBinasiYenile'den ayrıldı (yeni şehir dalı da kullanır).</summary>
+        void YeniParcalariBoya(int ilk, CityMap map)
+        {
             for (int i = ilk; i < pieces.Count; i++)
             {
                 var p = pieces[i];
@@ -518,7 +564,6 @@ namespace KuryeTycoon
                 }
                 if (MapCamera.I != null) ParcaBuyut(p, MapCamera.I.Tilt01);
             }
-            Debug.Log($"Kurye Tycoon · dükkân binası yenilendi: {shop.def.name} ({tile.x}, {tile.y})");
         }
 
         /// <summary>
@@ -564,6 +609,11 @@ namespace KuryeTycoon
             bolumSw.Restart(); bolumYazi.Clear();
             LoadPack();
             Bolum("paket");   // u142
+            // u362 (C4-3): yeni şehir görüntüsü (ayar + oyun.json); arka plan yol hesabı (OnHesapBaslat) bayrağı buradan okur
+            YeniSehir.Yenile();
+            bool yeni = YeniSehir.Acik;
+            if (yeni) Bolum(Dil.L("yeni şehir verisi"));
+            DenemeAyariUyarisi(yeni);   // u363
             bool pack = UsePack && packBuildings.Length > 0;
             bool own = UsePack && ownAll.Length > 0;
             bool ownPark = UsePack && parkTiles.Length > 0;
@@ -658,6 +708,9 @@ namespace KuryeTycoon
                     // Nehir kıyısı (kıvrımlı nehrin suyu olmayan tarafı): sadece çimenli set. Ağaç konmaz: yukarıdan nehrin
                     // içinde ağaç varmış gibi görünüyordu.
                     if (zone == Zone.River) continue;
+                    // u362 (C4-3): yeni şehirde binalar, dükkânlar ve merkez ofis arsalara kurulur (YeniSehirBinalari); bu döngüde
+                    // yalnız park ve meydan kalır (C4-6 yeniden yapacak)
+                    if (yeni && ((zone != Zone.Park && zone != Zone.Plaza) || tile == map.HQTile || shopTiles.ContainsKey(tile))) continue;
 
                     if (simgeBlok != null && simgeBlok.Count > 0 && !frontageRoadOnly(map, x, y))
                     {
@@ -907,6 +960,7 @@ namespace KuryeTycoon
                     }
                 }
             }
+            if (yeni) YeniSehirBinalari(map, shopTiles);   // u362 (C4-3): arsalara Atölye binaları
             bolumYazi.Append(Dil.F(", [yer tutucu {0}: {1:0} ms, model {2}: {3:0} ms]", olcYerSay, olcYer.Elapsed.TotalMilliseconds, olcModelSay, olcModel.Elapsed.TotalMilliseconds));
             Bolum("binalar");
             if (CityMap.Organik) OrganikYollarKur(map);
@@ -923,6 +977,22 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})");   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
+        }
+
+        /// <summary>
+        /// u363: unutulan deneme ayarları şehri gizler ve Console'da hata yoktur (u362'de "yeni şehir görünmüyor" sanıldı: TamBos açıktı).
+        /// Tamamen boş (GarajStil.TamBos: bütün renderer'lar kapanır, yalnız düz zemin) ve Boş şehir (BosSehir: hiç bina, ağaç, donatı
+        /// kurulmaz) açıksa her şehir kuruluşunda uyarır; yeni şehir görüntüsü de açıksa onu da söyler.
+        /// </summary>
+        static void DenemeAyariUyarisi(bool yeni)
+        {
+            if (GarajStil.TamBos)
+                Debug.LogWarning("Kurye Tycoon · Tamamen boş açık: şehir görüntüsü gizli (Kurye Tycoon > Yeni şehir > Tamamen boş ile kapat)." +
+                                 (GarajStil.Etkin ? "" : " (Garaj stili kapalı olduğu için şu an etkisiz.)") +
+                                 (yeni ? " Yeni şehir görüntüsü (C4-3) de açık: onun yolları ve binaları da bu yüzden görünmez." : ""));
+            if (BosSehir)
+                Debug.LogWarning("Kurye Tycoon · Boş şehir açık: bina, ağaç ve sokak donatısı kurulmaz (Kurye Tycoon > Yeni şehir > Boş şehir ile kapat)." +
+                                 (yeni ? " Yeni şehir görüntüsü (C4-3) de açık: arsalara Atölye binaları da kurulmaz (yalnız yollar)." : ""));
         }
 
         Material organikOrnek;
@@ -952,7 +1022,8 @@ namespace KuryeTycoon
             NehirHayati.Kur(root, 99);
             Bolum("nehir");
             // Lambalar, banklar, duraklar, levhalar, elektrik direkleri ... (Blender: Donati_*). u142: kurulum sonraki karelerde
-            if (UsePack) SokakDonatilari.Kur(root, 777);
+            // u362: yeni şehirde donatı yok (eski yol çizgilerine göre konuyorlardı; C4_PLAN: şimdilik dekor yok)
+            if (UsePack && !BosSehir && !YeniSehir.Acik) SokakDonatilari.Kur(root, 777);
         }
 
         /// <summary>
@@ -1544,13 +1615,13 @@ namespace KuryeTycoon
                 if (CityMap.KirPlanli && cyap != null)
                     for (int i = 0; i < cyap.Sayi; i++) ciftlikYapiNokta.Add(new Vector2(cyap.x[i], cyap.y[i]));
                 kirDolu.AddRange(ciftlikYapiNokta);
-                KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
+                if (!BosSehir && !YesilSiz) KirOrman.Kur(root, map, organikOrnek, kirDolu, 2026);
                 Bolum(Dil.L("kır ormanı"));
                 // u102: çiftlik yapıları da (ahır, sera, çiftlik evi; aşağıda kurulur) bahçe çimi alsın
                 var cimEvler = new List<Vector2>(banliyoEvleri);
                 if (ciftlikYapiNokta.Count > 0) cimEvler.AddRange(ciftlikYapiNokta);   // u106: avlu yapıları
                 else foreach (var f in map.Farms) { cimEvler.Add(new Vector2(f.x, f.y)); cimEvler.Add(new Vector2(f.x + 1f, f.y + 0.2f)); }
-                Cim.Kur(root, map, cimEvler);
+                if (!YesilSiz) Cim.Kur(root, map, cimEvler);
                 Bolum(Dil.L("çim"));
             }
             int sira = 0;
@@ -1863,6 +1934,7 @@ namespace KuryeTycoon
                 CityMap.KenteUzaklik(Vector2.zero); CityMap.KirNehirYakin(Vector2.zero, 0.5f); CityMap.KirYoluYakin(Vector2.zero, 0.5f);
                 CityMap.KirNehirUzak(Vector2.zero); Arazi.Z(0f, 0f); Arazi.Tepe(-30f, -30f);
                 _ = AtolyeAyari.SehirYukseltisi; _ = AtolyeAyari.PastelZemin;
+                YesilsizYenile();
                 OrganikZemin.OnHesapBaslat();
                 OrganikSehir3D.OnHesapBaslat();
                 int durum = KirDurum.EnYakin();
@@ -2025,6 +2097,13 @@ namespace KuryeTycoon
                 }
             });
 
+            // u335: yeşilsiz: kır zemini düz nötr toprak, tarla yok
+            if (YesilSiz)
+            {
+                Color32 tp = YesilsizToprak;
+                for (int k = 0; k < px.Length; k++) px[k] = tp;
+                return px;
+            }
             // Tarlalar: ekin sıraları (yatay ya da dikey), kenarda koyu çit izi, hafif renk dalgası; mevsim tonuna doğru kayar
             int fi = 0;
             foreach (var f in map.Fields)
@@ -2818,9 +2897,10 @@ namespace KuryeTycoon
         int ertelenenHazir;
 
         void AddPrefab(GameObject prefab, Vector2Int tile, float footprint, float faceAngle, Shop shop,
-                       Vector2 offset = default, float targetHeight = 0f, bool registerHeight = true, bool ownModel = false)
+                       Vector2 offset = default, float targetHeight = 0f, bool registerHeight = true, bool ownModel = false, bool yeniOlcu = false)
         {
             if (prefab == null) return;
+            if (BosSehir && !prefab.name.StartsWith("Yol_")) return;     // u334: boş şehir: yalnız yol parçaları
             bool yerMi = AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab);
             // u142: şehir kurulurken şablonu hazır modeller de (ağaçlar, park ve kır süsleri, hazır binalar; ~2600 kopya, ~1,7 sn)
             // hemen kurulmaz: arka plan kuyruğuna girer, açılıştan sonra kameraya yakından başlayarak karede birkaç ms kurulur.
@@ -2830,14 +2910,14 @@ namespace KuryeTycoon
                 if (!bekleyenler.TryGetValue(prefab, out var bl)) bekleyenler[prefab] = bl = new List<Bekleyen>();
                 if (bekleyenler.Count == 1 && bl.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
                 bl.Add(new Bekleyen { tile = tile, footprint = footprint, face = faceAngle, targetHeight = targetHeight, offset = offset,
-                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop });
+                                      registerHeight = registerHeight, own = ownModel, yer = null, shop = shop, yeni = yeniOlcu });
                 ertelenenHazir++;
                 return;
             }
             var olc = yerMi ? olcYer : olcModel;
             if (yerMi) olcYerSay++; else olcModelSay++;
             olc.Start();
-            try { AddPrefabIc(prefab, tile, footprint, faceAngle, shop, offset, targetHeight, registerHeight, ownModel); }
+            try { AddPrefabIc(prefab, tile, footprint, faceAngle, shop, offset, targetHeight, registerHeight, ownModel, yeniOlcu); }
             finally { olc.Stop(); }
         }
 
@@ -2912,21 +2992,23 @@ namespace KuryeTycoon
             return sonuc;
         }
 
+        /// <param name="yeniOlcu">u362 (C4-3): yeni şehir arsasına konan bina: 1 kare = 14 m (12,5 m sıkıştırması, AtolyeBoyCarpani ve
+        /// açılı yüz küçültmesi yok; footprint ölçek çarpanıdır). Tutucu (holder) tasarımın arsa ortası; ofseti çağıran hesaplar.</param>
         void AddPrefabIc(GameObject prefab, Vector2Int tile, float footprint, float faceAngle, Shop shop,
-                       Vector2 offset, float targetHeight, bool registerHeight, bool ownModel)
+                       Vector2 offset, float targetHeight, bool registerHeight, bool ownModel, bool yeniOlcu = false)
         {
             // Şehir yalnız atölye binalarıyla kuruluyorsa (yüzlerce şablon): kurulmamış şablonun yerine önce kutu, model arka
             // planda (kameraya yakın olan önce) kurulunca yerine geçer. u142: dükkân binaları da (eskiden hemen kuruluyordu, açılışta
             // ~1,5 sn); canlı dükkân (DukkanCanli) model yerine geçince bağlanır.
             if (AtolyeAyari.YalnizAtolye && AtolyeUretici.Kurulmadi(prefab))
             {
-                YerTutucu(prefab, tile, footprint, faceAngle, offset, targetHeight, registerHeight, ownModel, shop);   // ayak ertelenmiş olabilir (eksi)
+                YerTutucu(prefab, tile, footprint, faceAngle, offset, targetHeight, registerHeight, ownModel, shop, yeniOlcu);   // ayak ertelenmiş olabilir (eksi)
                 return;
             }
             AtolyeUretici.Hazirla(prefab);   // atölye şablonu: mesh'leri ilk kullanımda kurulur
             footprint = AyakCoz(prefab, footprint);   // u138: ertelenmiş ayak ölçüsü (şablon artık kurulu)
             // Organik şehirde binalar yola dönük, açıları 90'ın katı değil: döndürülmüş kare komşuya taşmasın diye küçülür
-            if (CityMap.Organik && footprint > 0f)
+            if (CityMap.Organik && footprint > 0f && !yeniOlcu)
             {
                 float r = faceAngle * Mathf.Deg2Rad;
                 float kucul = Mathf.Abs(Mathf.Cos(r)) + Mathf.Abs(Mathf.Sin(r));
@@ -3002,7 +3084,7 @@ namespace KuryeTycoon
             bool bolge = ArsaOlculu(prefab.name);
             // Blok binaları tam 10 m kare: ölçek sabit (1 m = 0,1 kare), çizgi kabuğu yüzünden küçülüp aralarında boşluk kalmasın
             float s = targetHeight > 0f ? targetHeight / Mathf.Max(0.001f, b.size.z)
-                    : prefab.name.StartsWith("Blok_") ? footprint * 0.1f : bolge ? footprint / (AtolyeSehirOlcegi(prefab.name) ? 12.5f : 14f) : footprint / Mathf.Max(0.001f, horiz);
+                    : prefab.name.StartsWith("Blok_") ? footprint * 0.1f : bolge ? footprint / (!yeniOlcu && AtolyeSehirOlcegi(prefab.name) ? 12.5f : 14f) : footprint / Mathf.Max(0.001f, horiz);
             if (sanal) sanalOlcek = s; else inst.transform.localScale = Vector3.one * s;
             b = Sinir();
             var kay = bolge ? new Vector3(0f, 0f, -b.max.z) : new Vector3(holder.position.x - b.center.x, holder.position.y - b.center.y, -b.max.z);
@@ -3033,7 +3115,7 @@ namespace KuryeTycoon
             // Aynı model her karede biraz farklı renkte (duvar, kapı, panjur, çatı): şehir tekrar eden kopyalar gibi görünmesin
             int seed = ownModel ? ((tile.x + 101) * 73856093 ^ (tile.y + 37) * 19349663 ^ (int)(offset.x * 1000f)) & 0x7fffffff : -1;
 
-            float mul = ownModel && targetHeight <= 0f ? (AtolyeSehirOlcegi(prefab.name) ? AtolyeBoyCarpani : OwnHeightBoost) : 1f;
+            float mul = ownModel && targetHeight <= 0f ? (yeniOlcu && bolge ? 1f : AtolyeSehirOlcegi(prefab.name) ? AtolyeBoyCarpani : OwnHeightBoost) : 1f;
             pieces.Add(new Piece { t = holder, height = height * mul, prefab = true, tile = tile, shop = shop, varSeed = seed, heightMul = mul });
             // bir arsada birden çok şerit olabilir: en yüksek olanı
             if (targetHeight <= 0f && registerHeight) heightByTile[tile] = heightByTile.TryGetValue(tile, out float eskiH) ? Mathf.Max(eskiH, height * mul) : height * mul;
@@ -3550,6 +3632,7 @@ namespace KuryeTycoon
             public Piece yer;
             public Shop shop;   // u142: dükkân binası da ertelenebilir
             public bool bitti;  // u143: model kuruldu (geçici kutu kuyruktaysa artık kurulmaz)
+            public bool yeni;   // u362: yeni şehir arsasındaki bina (AddPrefabIc yeniOlcu)
         }
         readonly Dictionary<GameObject, List<Bekleyen>> bekleyenler = new Dictionary<GameObject, List<Bekleyen>>();
         int arkaPlanKurulan;
@@ -3563,9 +3646,9 @@ namespace KuryeTycoon
 
         /// <summary>Kurulmamış şablonun yerine geçici kutu (kare boyu kaydedilmez: gerçek bina kurulunca yazılır).</summary>
         void YerTutucu(GameObject prefab, Vector2Int tile, float footprint, float face, Vector2 offset, float targetHeight, bool registerHeight, bool own,
-                       Shop shop = null)
+                       Shop shop = null, bool yeni = false)
         {
-            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop };
+            var e = new Bekleyen { tile = tile, footprint = footprint, face = face, targetHeight = targetHeight, offset = offset, registerHeight = registerHeight, own = own, shop = shop, yeni = yeni };
             if (!bekleyenler.TryGetValue(prefab, out var l)) bekleyenler[prefab] = l = new List<Bekleyen>();
             if (bekleyenler.Count == 1 && l.Count == 0) { arkaPlanKurulan = 0; arkaPlanBaslangic = Time.realtimeSinceStartup; }
             l.Add(e);
@@ -3757,7 +3840,7 @@ namespace KuryeTycoon
                         AcOlcSay(10);
                     }
                     sonSanal = false;
-                    AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own);
+                    AddPrefab(sablon, e.tile, e.footprint, e.face, e.shop, e.offset, e.targetHeight, e.registerHeight, e.own, e.yeni);
                     AcOlcSay(sonSanal ? 8 : 9);
                     if (lastGrow >= 0f) ParcaBuyut(pieces[pieces.Count - 1], lastGrow);   // yalnız yeni parça (bütün şehir değil)
                     else degisti = true;

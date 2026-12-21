@@ -1167,6 +1167,17 @@ namespace KuryeTycoon
                 UiArma.BoyaSimge(k.simge, amgSonArma, new Color(anaT.r * k.a.r, anaT.g * k.a.g, anaT.b * k.a.b, 0.96f));
             KsYaziBoya(amgYazilar, ikinciT);
             AmgMontYaziBoya(amgYazilar, amgAltYazilar, amgSonAna, new Color(t.x, t.y, t.z, 1f));
+            // u314: duvardaki takvim ve beyaz tahtanın başlıkları da (filtresiz yazı tuvalinde, sahnenin ışık yamasının üstünde):
+            // akşam / gece kırmızıları gündüz parlaklığında kalıp "parlıyordu"
+            if (amgTakvim != null && (amgTakvim.ton - t).sqrMagnitude > 1e-4f)   // geçişte her kare değil, belirgin değişince
+            {
+                amgTakvim.ton = t;
+                amgTakvim.cizilenCizgi = -1f;   // yeniden çizilsin
+                AmgTakvimGunKontrol(amgTakvim);
+            }
+            if (ameDurum != null)
+                foreach (var e in ameDurum.ekranlar)
+                    if (e != ameDurum.lcd && e != ameDurum.sayac) { e.ton = t; AmeBaslikYaz(e); }
         }
 
         VisualElement AmgIsikEl(string kod)
@@ -1283,6 +1294,7 @@ namespace KuryeTycoon
             // zemindeki ışık izi, kapı çevresi ve duvarlara vuran ışık birlikte kısılıp açılır (geçen bulut, neon, fırtına)
             if (amgIsikOn != null && amgIsikSev.TryGetValue(amgIsikOn, out var ons)) amgIsikOn.style.opacity = ons * AmgIsikNefes(simdi);
             AmgKatmanTonGuncelle();   // toon: şirket katmanları da gece / akşam tonuna iner
+            AgNotTonGuncelle();       // sol alttaki ipucu notu da (UiAnaMenuIpucuNot.cs; klasikte de)
             // kapı parıltısı ve toz varyanta ve havaya göre (yumuşak geçiş)
             var g = amgGorunum;
             amgKapiRenk = Color.Lerp(amgKapiRenk, amgKapiRenkHedef, Mathf.Clamp01(dt * 1.2f));

@@ -14,7 +14,8 @@ dikdortgendir, Unity sirket adini tam ustune yazar).
 SIRKET RENGI CANLI: boyanabilir parcalar (notr acik gri malzeme) sahnede beyaz cikar; ayni kamerayla iki maske cizilir ve
 sahne.png'nin o pikselleri ayri, saydam katmanlara kesilir. Unity katmani sahnenin ustune ayni yere koyup
 -unity-background-image-tint-color ile sirket rengine boyar (gri tonlu isik x renk = boyanmis gorunum, golge ve parlamalar kalir).
-  ana     : montun gogus bandinin altindaki govdesi, canta govdesi, tabela zemini
+  ana     : montun gogus bandinin altindaki govdesi, canta govdesi, tabela zemini, askidaki kaskin kabugu (u358; yaninda
+            sirket adi: yazilar > kask, arayuz beyaz egik yazar)
   ikincil : montun gogus bandinin ustu (omuzlar), kollari ve yakasi (u237), canta armalari (on ve yan; harfi arayuz yazar),
             tabela cizgisi
 Mont kapitone sisme mont (fermuar, orgu kol agizlari ve astar sabit koyu), bisiklet neon turuncu dag bisikleti (rengi SABIT: katmanlara girmez),
@@ -790,6 +791,18 @@ def boyanir(tur):
             _bag(nt, _aralik(nt, ton, 0.0, 1.0, 0.36, 0.5), b.inputs["Roughness"])
             _kabartma(nt, b, _islem(nt, 'ADD', _gurultu(nt, v, 1.6, 2.0, 0.5), _islem(nt, 'MULTIPLY', _gurultu(nt, v, 240.0, 2.0, 0.5), 0.04)), 0.10, 0.004)   # sac dalgasi + boya dokusu
         return _mat(('boya', 'tabela'), "Ks_boya_tabela", gri, 0.42, kur, yansima=0.45, kaplama=0.15)
+    if tur == 'kask':
+        # u358: kalip ici (in-mould) kask kabugu: mat (puruz ~0,55), cok az vernik, ince kalip kumlamasi; oyuklarda hafif kir
+        def kur(nt, b, col):
+            v = _koord(nt, (1.0, 1.0, 1.0))
+            g = _gurultu(nt, v, 55.0, 3.0, 0.5)
+            renk_s = _karistir(nt, _aralik(nt, g, 0.3, 0.7, 0.0, 1.0), _ton(col, 0.95), _ton(col, 1.03))
+            geo = _d(nt, "ShaderNodeNewGeometry")
+            renk_s = _karistir(nt, _aralik(nt, geo.outputs["Pointiness"], 0.42, 0.49, 0.35, 0.0), renk_s, _ton(col, 0.55))
+            _bag(nt, renk_s, b.inputs["Base Color"])
+            _bag(nt, _aralik(nt, g, 0.0, 1.0, 0.50, 0.60), b.inputs["Roughness"])
+            _kabartma(nt, b, _gurultu(nt, v, 520.0, 1.0, 0.5), 0.02, 0.0003)
+        return _mat(('boya', 'kask'), "Ks_boya_kask", gri, 0.55, kur, yansima=0.45, kaplama=0.12)
 
     def kur(nt, b, col):
         v = _koord(nt, (30.0, 2.0, 2.0), rastgele=False)
@@ -2374,33 +2387,307 @@ def mont_ciz(mx, my):
     yol_boru(egri(kanca, 3), 0.0022, tel, segs=7, ad="Aski_kanca")
 
 
-def kask_ciz(hx_, hy, hz):
-    """Bisiklet kaski (kancada kayisindan asili): kabuk (uzun, arkasi sivri, kaburgali), havalandirma oluklari, ic kopuk, kayislar ve toka."""
-    kabuk = plastik('#1C1D21', 0.32, 0.6)
-    kopuk = plastik('#0C0C0D', 0.85)
+# ------------------------------------------------------------------ askidaki yol kaski (u358)
+# u358: referans fotograftaki yol kaski (kurye markasinin kalip ici bisiklet kaski; yandan, onu solda). Uzun damla kabuk (~27 cm boy,
+# ~21 cm en, ~15 cm kabuk yuksekligi), mat yuzey; onu alcak ve yuvarlak, arkasi geriye ve hafif yukari iki kuyruk kaburgasina
+# uzanir (aralarinda derin arka oluk). Tepede arkaya dogru birbirine yaklasan 4 uzun oluk, her yanda 3 yaprak bicimli yan
+# delik, arkada orta dikey kaburganin iki yaninda iki aciklik, alinda iki kucuk delik: deliklerden siyah kopuk (EPS) gorunur.
+# On yan delikte iki kucuk koyu gri lastik; onde asagi-ileri egik siyah mat siperlik, siperlikten geriye alt kenar boyunca ince
+# siyah serit; arkada kabugun altinda siyah ayar carki ve besigi; altta sarkan siyah naylon kayislar ve toka.
+# KABUK SIRKET ANA RENGI (ANA, boyanir('kask')); siperlik, serit, cark, kayislar, kopuk sabit koyu. Yandaki beyaz egik yazi
+# render'a girmez: YAZILAR > 'kask' (arayuz sirket adini yazar; UiAnaMenuTakvim.cs > AmgMontYaziBoya beyaza boyar).
+# Kask kancanin cubuguna, duvar tarafindaki ust yan deliginden takilidir (cubuk kabugun icinde kalir, kameraya gorunmez); tepe
+# kameraya hafif doner, onu biraz asagida. Yerel eksenler: x arka (+) / on (-), y duvar (+) / kamera (-), z yukari; dunyaya
+# KASK_MERKEZ + KASK_DONUS ile (kurulum_kask_yama.py'deki KASK_* bu olculere gore: degisirse orayi da guncelle).
+KASK_MERKEZ = (-2.205, -0.128, 1.780)      # kabugun merkezi (kenar duzleminin biraz ustu; dunya)
+KASK_DONUS = (0.05, -0.08, 0.0)            # Euler XYZ (rad): tepe kameraya, on asagi
+# u358b: ilk render'da kabuk kubbe gibi yuvarlak, delikler ince yariklardi. Simdi yan gorunuste uzun, alcak damla (kabuk boy:yukseklik
+# ~1,75): onu alcak ve siperlige dogru asagi iner, tepe cizgisi ondan ~%40'ta en yuksege cikar, sonra geriye ve hafif yukari iki
+# belirgin kuyruk kaburgasina supurulur (arkayi asar; yandan en yuksek gorunen sivri uc), ense alti iceri cekik. Delikler buyuk
+# yaprak acikliklar (en genis yerde ~3-4 cm, aralarindaki kaburgalar ~1,5-2 cm; yanin ~%35'i acik), kaburgalar pahli kabarik.
+KASK_OLCU = dict(on=0.120, arka=0.114, en=0.104, boy=0.121,
+                 on_dusus=0.030,     # onun tepesi siperlige dogru alcalir (m)
+                 kuyruk=0.056,       # arka ust kisim geriye supurulur (m)
+                 kuyruk_z=0.022,     # ... ve hafif yukari
+                 ense=0.022,         # arka alt kisim (ense) iceri cekilir
+                 yuzgec=0.020,       # iki kuyruk kaburgasinin (yuzgec) ucu geriye / yukari ek uzama
+                 kaburga=0.075,      # delik kenarinin iceri pahi (yaricap orani): kaburgalar kabarik gorunur
+                 pah=0.060)          # pahin genisligi (radyan)
+KASK_KOPUK = 0.017                         # kopugun (ic kabuk) dis yuzeyden derinligi
+# delikler (a0, b0, Lb, Wa, egim): a = x ekseni cevresindeki yan aci (0 tepe, + duvar tarafi), b = boyuna aci (- on, + arka);
+# merkez cizgisi a = a0 + egim * s (s = (b - b0) / Lb, -1..1); yari en Wa * (1 - s^2)^0.55 * (1 + 0.25 s): yaprak, arkaya dolgun.
+# Iki yanda simetrik (a0 ve egim isaret degistirir); egim < 0: arkaya dogru tepeye yaklasir (kaburgalar kuyruga toplanir). Yazi
+# yeri (KASK_YAZI) alt siradaki iki deligin arasindaki dolu kaburgada kalmali.
+KASK_DELIKLER = (
+    (0.16, -0.05, 0.66, 0.075, -0.07),     # tepe, ic oluk (arkaya dogru ortaya yaklasir)
+    (0.52, -0.02, 0.64, 0.110, -0.20),     # tepe, dis oluk
+    (0.93, 0.12, 0.52, 0.165, -0.12),      # ust yan buyuk delik (duvar tarafindakinden kanca gecer)
+    (1.40, -0.50, 0.38, 0.120, -0.10),     # alt on yan (iki lastik bunun icinde)
+    (1.30, 0.74, 0.32, 0.140, -0.22),      # alt arka yan
+    (0.62, 1.20, 0.24, 0.200, 0.0),        # arka: orta dikey kaburganin iki yani
+    (0.36, -1.02, 0.20, 0.085, 0.0),       # alin
+)
+KASK_YAZI = dict(sol=-0.04, sag=0.38, alt=-1.42, ust=-1.20, egim=0.32, b_orta=0.17)   # kamera yani (a < 0); arkaya dogru yukselir
 
-    def kb(u, v, ic=0.0):
-        th = u * 2 * math.pi
-        ph = v * math.radians(100.0)
-        r = 0.128 - ic
-        kab = 0.006 * max(0.0, math.cos(th * 5.0)) ** 2 * math.sin(min(1.0, v * 1.6) * math.pi) if ic == 0.0 else 0.0     # boyuna kaburgalar
-        x = (r + kab) * math.sin(ph) * math.cos(th)
-        y = (r + kab) * 0.80 * math.sin(ph) * math.sin(th)
-        z = (r + kab) * 0.74 * math.cos(ph)
-        return (hx_ + x * 1.0, hy + y, hz + z - 0.02)
-    ag(kb, 80, 28, kabuk, kapali_u=True, ad="Kask_kabuk", sub=1, kalinlik=0.004)
-    ag(lambda u, v: kb(u, v, 0.012), 48, 14, kopuk, kapali_u=True, ad="Kask_kopuk")
-    for i in range(-2, 3):                 # havalandirma oluklari (onde, kaburgalar arasinda)
-        for j in range(2):
-            th = math.radians(-90.0 + i * 36.0 + 18.0)
-            v0 = 0.22 + j * 0.30
-            pts = [kb((th / (2 * math.pi)) % 1.0, v0 + 0.20 * t / 6.0, -0.0015) for t in range(7)]
-            yol_boru(pts, 0.011, kopuk, segs=8, r_fn=lambda t: 0.35 + 0.65 * math.sin(t * math.pi), ad="Kask_oluk", yassi=0.45)
-    kayis = kumas('#1B1C20', 0.9, 520.0, 0.0)
-    for sx in (-1, 1):
-        yol_serit(egri([(hx_ + sx * 0.105, hy, hz - 0.035), (hx_ + sx * 0.075, hy - 0.012, hz - 0.13), (hx_ + sx * 0.012, hy - 0.016, hz - 0.215)], 8),
-                  (0, -1, 0), 0.014, 0.0016, kayis, ad="Kask_kayis")
-    kutu(hx_ - 0.016, hx_ + 0.016, hy - 0.024, hy - 0.010, hz - 0.232, hz - 0.205, plastik('#17181C', 0.4), bevel=0.003)
+
+def kask_R():
+    return _rot_matris(KASK_DONUS)
+
+
+def kask_dunya(p, R=None):
+    """Kaskin yerel noktasi -> dunya."""
+    R = R or kask_R()
+    c = KASK_MERKEZ
+    return tuple(c[i] + R[i][0] * p[0] + R[i][1] * p[1] + R[i][2] * p[2] for i in range(3))
+
+
+def kask_yon(th, fi):
+    """Kutupsal yon (th: z cevresinde, 0 arka (+x), pi on; fi: tepeden aci) -> birim vektor."""
+    return (math.sin(fi) * math.cos(th), math.sin(fi) * math.sin(th), math.cos(fi))
+
+
+def kask_ab_yon(a, b):
+    """(a, b) delik koordinati -> birim yon."""
+    return (math.sin(b), math.cos(b) * math.sin(a), math.cos(b) * math.cos(a))
+
+
+def kask_ab(d):
+    """Birim yon -> (a, b)."""
+    return (math.atan2(d[1], d[2]), math.asin(max(-1.0, min(1.0, d[0]))))
+
+
+def kask_kenar_fi(th):
+    """Kabugun alt kenarinin tepeden acisi: onde ~95 derece, yanda ~98, arkada ense icin ~103."""
+    c = math.cos(th)
+    return 1.71 - 0.05 * max(0.0, -c) + 0.09 * max(0.0, c) ** 2
+
+
+def kask_delik_mesafe(a, b):
+    """En yakin deligin kenarina isaretli uzaklik (radyan; icte eksi)."""
+    en_az = 9.0
+    for a0, b0, Lb, Wa, eg in KASK_DELIKLER:
+        for sx in (-1.0, 1.0):
+            s = (b - b0) / Lb
+            ac = sx * a0 + sx * eg * s
+            if abs(s) >= 1.0:
+                m = math.hypot((abs(s) - 1.0) * Lb, a - (sx * a0 + sx * eg * (1.0 if s > 0 else -1.0)))
+            else:
+                h = Wa * (1.0 - s * s) ** 0.55 * (1.0 + 0.25 * s)
+                m = abs(a - ac) - h
+            en_az = min(en_az, m)
+    return en_az
+
+
+def kask_yuzgec(d):
+    """Iki kuyruk kaburgasinin (yuzgec) agirligi 0-1: arkada, ustte, ortadan ~+-0.33 rad yanda."""
+    a, _ = kask_ab(d)
+    return yumusak(0.25, 0.90, d[0]) * yumusak(0.05, 0.50, d[2]) * math.exp(-((abs(a) - 0.33) / 0.12) ** 2)
+
+
+def kask_kabartma(d):
+    """Kabugun yuzey oyma ve kabarmalari (yaricap carpani): deliklerin kenari pahli iceri iner (aradaki boyuna kaburgalar kabarik),
+    arkada iki kuyruk kaburgasi kalkar, aralarinda derin arka oluk (en arkada orta dikey kaburgaya iner)."""
+    a, b = kask_ab(d)
+    O = KASK_OLCU
+    m = kask_delik_mesafe(a, b)
+    k = -O['kaburga'] * (1.0 - yumusak(0.0, O['pah'], max(0.0, m))) ** 1.5
+    arka = yumusak(0.30, 0.95, d[0])
+    ust = yumusak(0.05, 0.55, d[2])
+    k += 0.060 * kask_yuzgec(d)                                                   # kuyruk kaburgalari
+    k -= 0.070 * arka * ust * math.exp(-(a / 0.13) ** 2)                         # aralarindaki oluk
+    return k
+
+
+def kask_kabuk(d, off=0.0, oyuk=True):
+    """Kabugun yerel noktasi (d birim yon). Taban elipsoid; onu alcalir (siperlige dogru), arka ust kismi geriye ve hafif yukari
+    supurulur (kuyruk), ense alti iceri cekilir, arka daralir (damla). off: yuzeyden disari (+) / iceri (-) uzaklik (metre;
+    yaklasik normal boyunca). oyuk=False: deliksiz / kaburgasiz yuzey (kopuk; ayni siluet)."""
+    dx, dy, dz = d
+    O = KASK_OLCU
+    ax = O['arka'] if dx > 0 else O['on']
+    ay = O['en'] * (1.0 - 0.30 * max(0.0, dx) ** 2)
+    k = 1.0 + (kask_kabartma(d) if oyuk else 0.0)
+    x, y, z = ax * dx * k, ay * dy * k, O['boy'] * dz * k
+    h = max(0.0, dz)
+    if dx < 0:
+        z -= O['on_dusus'] * (-dx) ** 1.6 * h ** 0.8                              # on alcak, siperlige iner
+    else:
+        x += O['kuyruk'] * dx ** 1.2 * h ** 1.1                                    # kuyruk geriye
+        z += O['kuyruk_z'] * dx ** 2.0 * h                                         # ... ve hafif yukari
+        x -= O['ense'] * dx ** 2 * min(1.0, max(0.0, 0.40 - dz) / 0.40)            # ense iceri
+    if oyuk:
+        w = kask_yuzgec(d)
+        x += O['yuzgec'] * w
+        z += 0.35 * O['yuzgec'] * w
+    r = math.sqrt(x * x + y * y + z * z)
+    s = 1.0 + off / max(1e-6, r)
+    return (x * s, y * s, z * s)
+
+
+def kask_ab_nokta(a, b, off=0.0):
+    return kask_kabuk(kask_ab_yon(a, b), off)
+
+
+def _kask_kubbe(fn, nu, nv, mat, ad, sil=None, sub=1, kalinlik=0.0, kenar=None):
+    """Tepesi tek kose (ucgen yelpaze), alti acik kubbe ag: fn(u, v) -> dunya noktasi (u 0-1 cevre, v 0 tepe - 1 kenar).
+    sil(u, v): yuzun ortasi o noktadaysa yuz konmaz (delik). Bagsiz koseler silinir. kenar(u, v) -> dunya noktasi: deligin
+    kenarindaki koseler (alt kenar halkasi haric) bununla deligin duzgun hattina oturtulur (izgara basamagi kalmaz)."""
+    bm = bmesh.new()
+    tepe = bm.verts.new(fn(0.0, 0.0))
+    hal = [[bm.verts.new(fn(i / float(nu), j / float(nv))) for i in range(nu)] for j in range(1, nv + 1)]
+    uv = {}
+    for j in range(nv):
+        for i in range(nu):
+            uv[hal[j][i]] = (i / float(nu), (j + 1) / float(nv))
+    for i in range(nu):
+        if sil is None or not sil((i + 0.5) / nu, 0.5 / nv):
+            bm.faces.new((tepe, hal[0][i], hal[0][(i + 1) % nu]))
+    for j in range(nv - 1):
+        for i in range(nu):
+            i2 = (i + 1) % nu
+            if sil is not None and sil((i + 0.5) / nu, (j + 1.5) / nv):
+                continue
+            bm.faces.new((hal[j][i], hal[j + 1][i], hal[j + 1][i2], hal[j][i2]))
+    bos = [v for v in bm.verts if not v.link_faces]
+    if bos:
+        bmesh.ops.delete(bm, geom=bos, context='VERTS')
+    if kenar is not None:
+        for v in bm.verts:
+            k = uv.get(v)
+            if k is None or k[1] >= 1.0 or not any(e.is_boundary for e in v.link_edges):
+                continue
+            v.co = kenar(k[0], k[1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    ob = _finish_hud(bm, ad, mat, (0, 0, 0), (0, 0, 0), 0.0, 2, sub, False)
+    if kalinlik > 0:
+        try:
+            s = ob.modifiers.new("Kalinlik", 'SOLIDIFY')
+            s.thickness = kalinlik
+            s.offset = -1.0
+        except Exception as e:
+            log("solidify yok:", e)
+    return ob
+
+
+def kask_ciz():
+    """u358: referans fotograftaki yol kaski (bkz. bolum basi). Butun nesneler OBJS'e (aski_ciz MK_KASK'a toplar); kabuk ANA."""
+    R = kask_R()
+    W = lambda p: kask_dunya(p, R)
+    kabuk_m = boyanir('kask')
+    kopuk = plastik('#1A1A1A', 0.92)
+    kopuk_kenar = plastik('#2E2F31', 0.88)
+    siyah = plastik('#151516', 0.62)
+    lastik = plastik('#3A3B3F', 0.72)
+    kayis = kumas('#18191C', 0.9, 520.0, 0.0)
+
+    def kubbe_yon(u, v):
+        th = 2.0 * math.pi * u
+        return kask_yon(th, kask_kenar_fi(th) * v)
+
+    def delik_mi(u, v):
+        a, b = kask_ab(kubbe_yon(u, v))
+        return kask_delik_mesafe(a, b) < 0.0
+
+    def delik_kenari(u, v):
+        """Deligin kenarindaki kose: (a, b) uzayinda uzaklik alaninin egimiyle deligin hattina (mesafe 0) indirilir."""
+        a, b = kask_ab(kubbe_yon(u, v))
+        e = 1e-4
+        for _ in range(4):
+            m = kask_delik_mesafe(a, b)
+            ga = (kask_delik_mesafe(a + e, b) - kask_delik_mesafe(a - e, b)) / (2 * e)
+            gb = (kask_delik_mesafe(a, b + e) - kask_delik_mesafe(a, b - e)) / (2 * e)
+            g2 = ga * ga + gb * gb
+            if g2 < 1e-8 or abs(m) < 1e-5:
+                break
+            a, b = a - m * ga / g2, b - m * gb / g2
+        return W(kask_kabuk(kask_ab_yon(a, b)))
+
+    # kabuk (delikli, ince; ANA) ve icindeki siyah kopuk (deliksiz; deliklerden gorunur)
+    ana_boya(_kask_kubbe(lambda u, v: W(kask_kabuk(kubbe_yon(u, v))), 200, 60, kabuk_m, "Kask_kabuk", sil=delik_mi, sub=1,
+                         kalinlik=0.004, kenar=delik_kenari))
+    _kask_kubbe(lambda u, v: W(kask_kabuk(kubbe_yon(u, v), -KASK_KOPUK, oyuk=False)), 72, 20, kopuk, "Kask_kopuk", sub=1, kalinlik=0.008)
+    # alt kenar: kabukla kopuk arasini kapatan gri kopuk bant (arkadan ve alttan gorunur)
+    def kenar(u, v):
+        d = kask_yon(2 * math.pi * u, kask_kenar_fi(2 * math.pi * u))
+        p0, p1 = kask_kabuk(d, -0.001), kask_kabuk(d, -KASK_KOPUK, oyuk=False)
+        return W(tuple(p0[i] + (p1[i] - p0[i]) * v for i in range(3)))
+    ag(kenar, 200, 2, kopuk_kenar, kapali_u=True, ad="Kask_kenar")
+
+    # on yan delikteki iki kucuk lastik (iki yanda)
+    a0, b0, Lb, Wa, eg = KASK_DELIKLER[3]
+    for sx in (-1.0, 1.0):
+        for db in (-0.07, 0.06):
+            b = b0 + db
+            ac = sx * a0 + sx * eg * (db / Lb)
+            pts = [W(kask_ab_nokta(ac + sx * t * 0.07, b, -0.004)) for t in (-1.0, -0.33, 0.33, 1.0)]
+            yol_boru(pts, 0.0034, lastik, segs=8, ad="Kask_lastik", yassi=0.55)
+
+    # siperlik: onde, kenarin ~2,5 cm ustunden asagi-ileri egik; ortasi sivri ve sirtli, yanlara inceler
+    def siperlik(u, v):
+        th = math.pi + (u - 0.5) * 2.3
+        w = (u - 0.5) * 2.0                                   # -1 .. 1
+        fi = kask_kenar_fi(th) - 0.20 + 0.10 * abs(w) ** 1.5
+        p = kask_kabuk(kask_yon(th, fi), 0.0022)
+        L = 0.006 + 0.040 * max(0.0, math.cos(w * math.pi / 2)) ** 0.8
+        ileri = (math.cos(th), math.sin(th))
+        x = p[0] + v * L * 0.86 * ileri[0]
+        y = p[1] + v * L * 0.86 * ileri[1]
+        z = p[2] - v * L * 0.50 + 0.004 * math.sin(v * math.pi) + 0.004 * v * math.exp(-(w / 0.22) ** 2)
+        return W((x, y, z))
+    ag(siperlik, 40, 8, siyah, ad="Kask_siperlik", sub=1, kalinlik=0.003)
+    # alt kenar boyunca siyah serit: siperligin ucundan geriye (yanda), siperlige yakin genis
+    for sx in (-1.0, 1.0):
+        def serit(u, v, sx=sx):
+            th = math.pi - sx * (1.05 + u * 1.10)
+            h = 0.10 - 0.045 * u
+            return W(kask_kabuk(kask_yon(th, kask_kenar_fi(th) - 0.006 - h * v), 0.0016, oyuk=False))
+        ag(serit, 36, 2, siyah, ad="Kask_serit", kalinlik=0.0015)
+
+    # arka: kabugun altinda ayar besigi (ensenin cevresinde yay) ve ortada cark, besikten kabuga kisa kollar
+    z_b = kask_kabuk(kask_yon(0.0, kask_kenar_fi(0.0)))[2] - 0.026
+    besik = []
+    for i in range(25):
+        th = -1.25 + 2.5 * i / 24.0
+        p = kask_kabuk(kask_yon(th, math.pi / 2), -0.010, oyuk=False)
+        besik.append(W((p[0] * 0.80, p[1] * 0.86, z_b + 0.010 * (1.0 - math.cos(th)))))
+    def besik_disa(t):                                        # serit eni dikey: kalinlik yonu disa (yatay)
+        th = -1.25 + 2.5 * t
+        return tuple(R[i][0] * math.cos(th) + R[i][1] * math.sin(th) for i in range(3))
+    yol_serit(besik, besik_disa, 0.013, 0.003, siyah, ad="Kask_besik")
+    pc = kask_kabuk(kask_yon(0.0, math.pi / 2), -0.010, oyuk=False)
+    cark_m = W((pc[0] * 0.80 + 0.008, 0.0, z_b - 0.002))
+    cyl(0.016, 0.012, siyah, cark_m, rot=KASK_DONUS, axis='X', bevel=0.002, segs=24)
+    cyl(0.011, 0.004, plastik('#232427', 0.5), W((pc[0] * 0.80 + 0.015, 0.0, z_b - 0.002)), rot=KASK_DONUS, axis='X', bevel=0.001, segs=20)
+    for th in (-0.85, 0.85):
+        p = kask_kabuk(kask_yon(th, math.pi / 2), -0.010, oyuk=False)
+        q = kask_kabuk(kask_yon(th, kask_kenar_fi(th) - 0.10), -KASK_KOPUK - 0.002, oyuk=False)
+        yol_boru([W((p[0] * 0.80, p[1] * 0.86, z_b + 0.010 * (1.0 - math.cos(th)))), W(q)], 0.0035, siyah, segs=6, ad="Kask_besik_kol", yassi=0.5)
+
+    # kayislar: her yanda onden ve arkadan inen iki kol, kulak altinda ayiricida birlesir, iki yanin kayisi altta tokada bulusur
+    z_k = kask_kabuk(kask_yon(math.pi / 2, kask_kenar_fi(math.pi / 2)))[2]
+    toka = (-0.012, 0.0, z_k - 0.150)
+    for sy in (-1.0, 1.0):
+        th_on, th_arka = (math.pi - 0.95) * sy, 0.78 * sy
+        on = kask_kabuk(kask_yon(th_on, kask_kenar_fi(th_on) - 0.03), -KASK_KOPUK - 0.003, oyuk=False)
+        ar = kask_kabuk(kask_yon(th_arka, kask_kenar_fi(th_arka) - 0.03), -KASK_KOPUK - 0.003, oyuk=False)
+        ayr = (-0.030 + 0.004 * sy, sy * 0.080, z_k - 0.072)
+        yuz = (0.0, -1.0, 0.0) if sy < 0 else (0.0, 1.0, 0.0)
+        for bas in (on, ar):
+            orta = ((bas[0] + ayr[0]) / 2.0, (bas[1] + ayr[1]) / 2.0 + sy * 0.004, (bas[2] + ayr[2]) / 2.0 - 0.006)
+            yol_serit(egri([W(bas), W(orta), W(ayr)], 6), yuz, 0.012, 0.0014, kayis, ad="Kask_kayis")
+        alt = (toka[0] + 0.002 * sy, sy * 0.020, toka[2] + 0.004)
+        yol_serit(egri([W(ayr), W(((ayr[0] + alt[0]) / 2.0, sy * 0.060, (ayr[2] + alt[2]) / 2.0)), W(alt)], 6), yuz, 0.014, 0.0015, kayis,
+                  ad="Kask_kayis")
+        c = W(ayr)                                            # kayis ayirici
+        kutu(c[0] - 0.006, c[0] + 0.006, c[1] - 0.003, c[1] + 0.003, c[2] - 0.011, c[2] + 0.011, siyah, bevel=0.0015)
+    tc = W(toka)
+    kutu(tc[0] - 0.011, tc[0] + 0.011, tc[1] - 0.022, tc[1] + 0.004, tc[2] - 0.007, tc[2] + 0.007, siyah, bevel=0.002)      # erkek
+    kutu(tc[0] - 0.010, tc[0] + 0.010, tc[1] + 0.004, tc[1] + 0.020, tc[2] - 0.006, tc[2] + 0.006, plastik('#202124', 0.55), bevel=0.002)
+
+    # yandaki sirket adi (kamera yani; arayuz beyaz egik yazar): delikler arasindaki dolu bantta, arkaya dogru yukselir
+    Y = KASK_YAZI
+    baski_yeri(YAZILAR, 'kask', lambda h, d: W(kask_ab_nokta(d + Y['egim'] * (h - Y['b_orta']), h, 0.0012)),
+               Y['sol'], Y['sag'], Y['alt'], Y['ust'], 0)
 
 
 def aski_ciz():
@@ -2421,7 +2708,7 @@ def aski_ciz():
     kok_kapat()
     GRUP['mont'] = list(OBJS[n_mont:])
     n_kask = len(OBJS)
-    kask_ciz(-2.215, -0.125, 1.77)
+    kask_ciz()                             # u358: yol kaski (KASK_MERKEZ / KASK_DONUS); kabugu sirket ana rengi
     MK_KASK[:] = list(OBJS[n_kask:])
     # anahtarlik: halka, uc anahtar, kucuk deri etiket
     torus(0.016, 0.0014, kanca, (-2.87, -0.09, 1.822), axis='Y', seg=28, rseg=8)
@@ -4443,7 +4730,7 @@ YERLESIM_ACIKLAMA = (
     "armalar: basili armalar (canta on / yan); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy "
     "merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin "
     "isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler "
-    "(canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. "
+    "(canta on cebi ve sag yani, mont gogsu, askidaki kaskin yani: kask, beyaz egik); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. "
     "Arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz "
     "sirket adini degil o satiri yazar).")
 
@@ -6043,6 +6330,11 @@ def ks_toon_yamalari_yaz(alanlar, sahne, ana, iki, px_x, px_y):
 #   mont_katman.png       montun kendisi (askisi dahil; kask gizliyken: kaskin arkasinda kalan parcasi da tam), alfa = kaplama.
 #   mont_katman_ana.png / mont_katman_ikincil.png   boyanan parcalarin gri isigi (katman_*.png ile ayni kazanc), alfa = maske.
 #   mont_kask.png         kask (sahne.png'den; alfa = kaskin kaplamasi, montun onunde oldugu yerde 0): montun USTUNE cizilir.
+#   mont_kask_ana.png / mont_kask_ikincil.png   (u358: kaskin kabugu sirket ana rengi) kaskin boyanan parcalari: sahne x katman
+#                         kazanci, alfa = mont_kask alfasi x boyanan payi. Arayuz mont_kask'in ustunde sirket rengiyle boyar.
+#   mont_arka_ana.png / mont_arka_ikincil.png   mont_arka'da gorunen boyanan (montun disindaki: kask) parcalar: montsuz cizim x
+#                         kazanc, alfa = arka alfasi x montsuz maskedeki boyanan payi (mont sallanirken arkasindan acilan kask
+#                         kabugu gri kalmasin). Bos cikanlar yazilmaz, eskileri silinir; yerlesim.json > montKatman > kask_ana..
 # Arayuz: arka sabit; golge (biraz gecikerek), mont ve boyanan katmanlari kanca (kx, ky) cevresinde doner / egilir; kask en ustte.
 # Dosyalar ya da montKatman yoksa arayuz eski yontemle (sahneyi egerek) sallar.
 MK_PAY = dict(sol=46, sag=46, ust=6, alt=26)              # px (1920 genislikte): montun dikdortgenine pay (golgesi dahil)
@@ -6248,7 +6540,19 @@ def mk_uret(px_x, px_y, ornek, sahne):
                           [([o for o in mont if o.name in ana_ad], 'k'), ([o for o in mont if o.name in iki_ad], 'y'),
                            ([o for o in mont if o.name not in ana_ad and o.name not in iki_ad], 'm')])
         mk_gizle(kask, False)
-        km = mk_maske_ciz(os.path.join(OUT_DIR, "mont_kask_maske.png"), px_x, px_y, R, [(kask, 'm')]) if kask else None
+        # u358: kaskin kabugu ANA: maskede boyanan pay da ayrilir (kirmizi / yesil / mavi; alfa yine kaskin gorunen kaplamasi)
+        km = mk_maske_ciz(os.path.join(OUT_DIR, "mont_kask_maske.png"), px_x, px_y, R,
+                          [([o for o in kask if o.name in ana_ad], 'k'), ([o for o in kask if o.name in iki_ad], 'y'),
+                           ([o for o in kask if o.name not in ana_ad and o.name not in iki_ad], 'm')]) if kask else None
+        # montsuz cizimdeki (mont_arka) boyanan nesneler (montun disindakiler: kask kabugu); mont gizli
+        mont_ad = set(o.name for o in mont)
+        dis_ana = [o for o in ANA if o.name not in mont_ad]
+        dis_iki = [o for o in IKINCIL if o.name not in mont_ad]
+        kt = None
+        if dis_ana or dis_iki:
+            mk_gizle(mont, True)
+            kt = mk_maske_ciz(os.path.join(OUT_DIR, "mont_arka_maske.png"), px_x, px_y, R, [(dis_ana, 'k'), (dis_iki, 'y')])
+            mk_gizle(mont, False)
     except Exception:
         log("HATA mont katmani (cizim)\n" + traceback.format_exc())
         return None
@@ -6332,10 +6636,32 @@ def mk_uret(px_x, px_y, ornek, sahne):
                 continue
             kayit[kod] = yaz4(renk * mk_kazanc(kod, sahne, px_x, px_y), a_, hedef_ad)
         kayit["kask"] = False
+
+        def boya_payi(dizi, kanal):
+            """Maske cizimi -> boyanan pay (0-1): kanal (0 ana, 1 ikincil) / (k + y + m); alfa ayrica carpilir."""
+            t = dizi[:hh, :ww]
+            top_ = t[:, :, 0] + t[:, :, 1] + t[:, :, 2]
+            return np.where(top_ > 1e-4, t[:, :, kanal] / np.maximum(top_, 1e-4), 0.0)
+
+        def boyali_yaz(rgb_, a_, ad, kod):
+            """Boyanan katman (kazancla) ya da bos ise eski dosyanin silinmesi. -> yazildi mi"""
+            if a_ is None or float(a_.max()) < 0.02:
+                for eski in (os.path.join(CIKTI, ad), os.path.join(CIKTI, ad) + ".meta"):
+                    if os.path.exists(eski):
+                        os.remove(eski)
+                return False
+            return yaz4(rgb_ * mk_kazanc(kod, sahne, px_x, px_y), a_, ad)
+        ka = None
         if km is not None:
             ka = np.clip(km[:hh, :ww, 3], 0.0, 1.0)
             if float(ka.max()) > 0.02:
                 kayit["kask"] = yaz4(S, ka, "mont_kask.png")
+        for kod, kanal in (("ana", 0), ("ikincil", 1)):
+            kayit["kask_" + kod] = boyali_yaz(S, ka * boya_payi(km, kanal) if kayit["kask"] else None, "mont_kask_%s.png" % kod, kod)
+            a_ = None
+            if kt is not None:
+                a_ = arka_a * np.clip(kt[:hh, :ww, 3], 0.0, 1.0) * boya_payi(kt, kanal)
+            kayit["arka_" + kod] = boyali_yaz(B, a_, "mont_arka_%s.png" % kod, kod)
         kayit["golge"] = True
         log("ok mont katmani %.0f sn" % (time.time() - t0))
         return kayit

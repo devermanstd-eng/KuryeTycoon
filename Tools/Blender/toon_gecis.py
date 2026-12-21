@@ -374,10 +374,21 @@ def tg_ac(sc, ao_mesafe, ayar, log=print):
     tamam = False
     if hasattr(im, "media_type"):
         # Blender 5.x
+        # media_type secildikten sonra file_format'in gecerli degeri surume gore degisiyor: bazi 5.x'lerde 'OPEN_EXR', bazilarinda
+        # yalniz 'OPEN_EXR_MULTILAYER' (21.12: "enum OPEN_EXR not found in ('OPEN_EXR_MULTILAYER')" uyarisi buradandi; cizim
+        # asagidaki 4.x dalinda dogru bicimi secip pass yontemiyle surdu, eski yonteme DUSMEDI). Ikisi de sessizce denenir.
         try:
             im.media_type = 'MULTI_LAYER_IMAGE'
-            im.file_format = 'OPEN_EXR'
-            tamam = True
+            hata = None
+            for bicim in ('OPEN_EXR_MULTILAYER', 'OPEN_EXR'):
+                try:
+                    im.file_format = bicim
+                    tamam = True
+                    break
+                except Exception as e:
+                    hata = e
+            if not tamam:
+                log("toon pass: 5.x cok katmanli EXR secilemedi:", hata)
         except Exception as e:
             log("toon pass: 5.x cok katmanli EXR secilemedi:", e)
     if not tamam:

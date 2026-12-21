@@ -135,6 +135,7 @@ namespace KuryeTycoon
             odcDg = odcDy = odcSon = odcKontrol = 0f;
             odcKaranlikYazilan = -1f;
             odcBasladi = false;
+            OdUstSahneSifirla();   // u382: sahnedeki üst kısım (UiAlbumUstSahne.cs)
         }
 
         /// <summary>
@@ -165,6 +166,9 @@ namespace KuryeTycoon
                 odcYazi = U.Gecirgen(odSahne.parent, "odc-tuval");
                 odcYazi.PlaceInFront(odSahne);
             }
+            // u382: üst kısmın sahnedeki nesneleri (onur levhası, Geri plakası, "?" etiketi): yamaları alt tuvalin ilk çocukları
+            // (ağların, örümceğin, farenin altında). Yerlerini kendi okur (toon'da toon klasörünün canli.json'u).
+            OdUstSahneKur();
             if (y == null) return;
 
             bool anahtarVar = y.anahtar != null && y.anahtar.Gecerli;
@@ -270,6 +274,7 @@ namespace KuryeTycoon
                 t.style.width = dg;
                 t.style.height = dy;
             }
+            OdUstSahneYerles(ox, oy, dg, dy);   // u382: sahnedeki üst kısım (UiAlbumUstSahne.cs)
             var y = odcYer;
             if (y == null) return;
             OdcKutuKoy(odcYama, y.yama);
@@ -426,6 +431,7 @@ namespace KuryeTycoon
             // kupa ve gösterge her kare: floresanın kırpışmasıyla aynı anda yanıp sönsünler
             OdcKupaYaz(karanlik);
             OdcGostergeYaz(karanlik);
+            OdUstSahneCanli();   // u382: levhanın yanan lamba yaması (lambanın kırpışmasıyla)
             // hareket edenler her kare (akıcı): sarkaçlar; fare ve örümcek yalnız sahnedeyken (beklerken aşağıdaki seyrek adımda)
             OdcSarkacAdim(simdi);
             bool fareKosuyor = odcFareAktif, orumcekIniyor = odcOrAdim < OdcOrumcekAdimSayisi;

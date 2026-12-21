@@ -1,0 +1,30 @@
+# Açıklama bezinin nakış yazıları (Tools/kayitlar_bez_nakis.py üretir; elle düzenleme). Sütunlar (sekmeyle):
+# stil	dil	metnin özeti (FNV-1a 32, UTF-16)	resmin eni	boyu (tasarım px, payla)	yazı bloğunun eni	boyu	yazı boyu	bezin eni
+toon	tr	ba5a35e3	218	58	209.7	48.8	12.50	256
+toon	en	8e5525b4	210	76	200.8	67.6	13.00	256
+toon	de	9424bec8	218	70	209.4	61.1	11.75	256
+toon	fr	f4a64212	214	78	204.5	69.9	10.75	256
+toon	es	7817c1b8	208	76	199.4	67.6	13.00	256
+toon	it	e60fa671	220	72	210.6	63.7	12.25	256
+toon	pt	405779aa	206	76	197.7	67.6	13.00	256
+toon	ru	ba7665cc	218	72	209.2	62.4	12.00	256
+toon	pl	77a5f1ca	216	76	206.8	67.6	13.00	256
+toon	hu	aadb819a	218	70	208.5	61.1	11.75	256
+toon	ja	695c2511	214	76	204.1	67.6	13.00	256
+toon	zh	4562aeec	214	60	204.1	50.7	13.00	256
+toon	ko	198cfbd0	216	60	208.0	50.7	13.00	256
+toon	ar	32ba92d6	218	54	209.4	45.4	13.00	256
+klasik	tr	ba5a35e3	134	86	125.3	76.4	11.75	158
+klasik	en	8e5525b4	136	84	126.2	74.8	11.50	158
+klasik	de	9424bec8	128	104	119.4	95.6	10.50	158
+klasik	fr	f4a64212	136	120	126.3	111.8	10.75	158
+klasik	es	7817c1b8	136	98	127.2	89.7	11.50	158
+klasik	it	e60fa671	134	96	125.7	87.8	11.25	158
+klasik	pt	405779aa	128	104	119.7	95.6	12.25	158
+klasik	ru	ba7665cc	134	90	125.9	81.9	10.50	158
+klasik	pl	77a5f1ca	128	104	118.8	95.6	12.25	158
+klasik	hu	aadb819a	136	96	126.9	87.8	11.25	158
+klasik	ja	695c2511	136	104	126.9	95.6	12.25	158
+klasik	zh	4562aeec	132	76	122.2	67.6	13.00	158
+klasik	ko	198cfbd0	136	90	126.1	81.2	12.50	158
+klasik	ar	32ba92d6	124	84	115.4	75.7	13.00	158

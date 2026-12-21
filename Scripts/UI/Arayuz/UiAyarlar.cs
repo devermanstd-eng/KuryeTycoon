@@ -355,12 +355,14 @@ namespace KuryeTycoon
         /// aynı satırları kullanır. dene = true: efektler için "Sesi dene" düğmesi.
         /// </summary>
         /// <summary>
-        /// u165: oyun dili. İki dilde de okunsun diye başlık ve not her iki dilde yazılır (Dil.L ile sarılmaz). Değişiklik oyun yeniden
-        /// açılınca tamamen geçerli olur (bazı listeler açılışta bir kez kurulur; Dil.cs).
+        /// u165: oyun dili. Başlık seçili dilde ("DİL", "LANGUAGE", "SPRACHE"…). u389: başlığın altındaki küçük İngilizce
+        /// "Language" satırı kalktı (İngilizce dışındaki her dilde görünüyordu: oyuncu hata sandı). Dili yanlışlıkla değiştiren
+        /// oyuncu yine geri dönebilir: bölümde bayraklar ve her dilin KENDİ adı ("Türkçe", "English", "Deutsch"…) duruyor.
+        /// Seçince hemen geçerli: arayüz yeni dille baştan kurulur (Dil.Degistir).
         /// </summary>
         static void DilAyari(Yazici y)
         {
-            y.Bolum("Dil · Language");   // dil:yok
+            y.Bolum(Dil.L("Dil"));
             // u167: seçince hemen geçerli (arayüz yeni dille yeniden kurulur); kart tıklaması bitince, bir sonraki karede
             y.DilSecim(System.Array.IndexOf(Dil.Diller, Dil.Bul(Dil.Aktif)), v => DilDegistirSonra(Dil.Diller[v].tur));
         }

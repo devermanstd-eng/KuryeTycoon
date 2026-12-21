@@ -352,18 +352,34 @@ namespace KuryeTycoon
             if (!RkEkranIci(telefon, RkEkranBul(tablo, "tel_kart0"), gen, yuk, G, Y, out kart))   // dil:yok
                 kart = new Rect(G * 0.04f, Y * 0.42f, G * 0.92f, Y * 0.115f);
             var b = U.Gecirgen(kilit.ic, "rk-kilit-kart", "rk-masa-bildirim");
-            float ust = Y * 0.035f;
-            RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
+            // u313 (Erman): toon'da kart ekranın tepesine (tarih / saatin üstüne) değil, bildirim listesinin ilk kartının yerine
+            // iner (diğer bildirimlerin üstüne gelir): buzlu camla belirir, sonra yerinde söner ve listedeki kart olarak kalır.
+            float ust = m.toon ? kart.yMin : Y * 0.035f;
+            // u320: toon'da inen kart yine buzlu cam (Erman: "buzlu görünümü geri al"), ama neredeyse opak ve render'daki ilk kartı
+            // her yanda biraz taşarak örter: altındaki eski bildirim (render kartı, listenin ilk satırı ve simgesi) hiç görünmez.
+            if (m.toon) RkKutuyaKoy(b, new Rect(kart.xMin - kart.width * 0.015f, ust - kart.height * 0.05f, kart.width * 1.03f, kart.height * 1.10f));
+            else RkKutuyaKoy(b, new Rect(kart.xMin, ust, kart.width, kart.height));
             float kose = kart.height * 0.24f;
             RkYuvarlak(b, kose);
-            b.style.paddingLeft = kart.width * 0.215f;
+            b.style.paddingLeft = kart.width * (m.toon ? 0.230f : 0.215f);   // u320: toon kart solda %1,5 büyük
             b.style.paddingRight = kart.width * 0.045f;
             // simge: kartın solunda yuvarlak köşeli beyaz kare (kilit ekranındaki kartların simgesi gibi)
             var kutu = U.Gecirgen(b, "rk-masa-bildirim-simge");
-            float sb = kart.width * 0.13f;
+            // u321: toon'da listenin ilk kartındaki simge kutusuyla aynı yer ve boy (UiRozetPanosu.cs > RkSimgeKutuEn: render'daki
+            // simgenin ölçülmüş merkezi, %15 büyük); kart her yanda taştığı için (sol %1,5, üst %5) o kadar kaydırılır, kenarlığın
+            // 1 px'i de düşülür (mutlak konum kenarlığın içinden ölçülür)
+            float sb = kart.width * (m.toon ? RkSimgeKutuEn : 0.13f);
             kutu.style.position = Position.Absolute;
-            kutu.style.left = kart.width * 0.035f;
-            kutu.style.top = (kart.height - sb) * 0.5f;
+            if (m.toon)
+            {
+                kutu.style.left = kart.width * (RkSimgeMerkezX + 0.015f) - sb * 0.5f - 1f;
+                kutu.style.top = kart.height * (RkSimgeMerkezY + 0.05f) - sb * 0.5f - 1f;
+            }
+            else
+            {
+                kutu.style.left = kart.width * 0.035f;
+                kutu.style.top = (kart.height - sb) * 0.5f;
+            }
             kutu.style.width = sb;
             kutu.style.height = sb;
             RkYuvarlak(kutu, sb * 0.26f);
@@ -380,7 +396,7 @@ namespace KuryeTycoon
             m.bildirimUyg = U.Kalin(satir, "", "rk-kilit-uyg");
             m.bildirimZaman = U.Yazi(satir, "", "rk-kilit-zaman");
             m.bildirimMetin = U.Yazi(b, "", "rk-kilit-govde");
-            m.bildirimGizli = -(ust + kart.height + 12f);
+            m.bildirimGizli = m.toon ? -kart.height * 0.20f : -(ust + kart.height + 12f);   // u321: kısa iniş
             b.style.translate = new Translate(0f, m.bildirimGizli);
             b.style.display = DisplayStyle.None;
             m.bildirim = b;
@@ -401,7 +417,14 @@ namespace KuryeTycoon
             U.Metin(m.bildirimMetin, metin);
             RkSimgeBoya(m.bildirimKutu, m.bildirimSimge, simge);
             m.bekUyg = uyg; m.bekMetin = metin; m.bekTur = simge; m.bekVar = true;
+            if (m.toon && m.kilit != null) m.kilit.ilkGizle = 1f;   // u314: ilk kart bildirim sönene kadar görünmez (altta eskisi kalmasın)
+            if (m.toon) RkBildirimListeye(m);   // u313: liste hemen kayar, yeni bildirim ilk kartta (inen kartın altında) belirir
+            // u316: listenin ilk kartının simge kutusu hemen yeni bildirimin rengine / simgesine boyanır (liste 0,16 sn sonra yazılıyordu:
+            // o arada eski bildirimin simgesi inen kartın yarı saydam simgesinin altından görünüyordu)
+            if (m.toon && m.kilit != null && m.kilit.kSimgeKutu != null && m.kilit.kSimgeKutu.Length > 0 && m.kilit.kSimgeKutu[0] != null)
+                RkSimgeBoya(m.kilit.kSimgeKutu[0], m.kilit.kSimge[0], simge);
             m.bildirim.style.display = DisplayStyle.Flex;
+            m.bildirim.BringToFront();   // u320: en yeni bildirim hep en üstte (altındaki ilk satır ilkGizle ile tamamen gizli)
             m.bildirimBas = simdi;
         }
 
@@ -551,13 +574,26 @@ namespace KuryeTycoon
                 {
                     m.bildirim.style.display = DisplayStyle.None;
                     m.bildirimBas = -100f;
+                    if (m.kilit != null) m.kilit.ilkGizle = 0f;
                 }
                 else
                 {
                     // 0,28 sn'de iner (yumuşak duruş), sonda 0,3 sn'de yukarı çekilir
                     float u = bt < 0.28f ? 1f - Mathf.Pow(1f - bt / 0.28f, 3f) : bt > RkBildirimSure - 0.3f ? 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 0.3f)) / 0.3f) : 1f;
-                    m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - u));
-                    m.bildirim.style.opacity = Mathf.Lerp(0.2f, 1f, u);   // u253: toon'da da yumuşak (kademe atlıyordu)
+                    if (m.toon)
+                    {
+                        // u313: iner (0,28 sn), bekler, sonra yerinde yavaşça söner (1,2 sn): altındaki liste kartı "normale döner"
+                        float gir = bt < 0.28f ? 1f - Mathf.Pow(1f - bt / 0.28f, 3f) : 1f;
+                        float son = 1f - Mathf.SmoothStep(0f, 1f, (bt - (RkBildirimSure - 1.2f)) / 1.2f);
+                        m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - gir));
+                        m.bildirim.style.opacity = Mathf.Min(Mathf.Lerp(0.2f, 1f, gir), son);
+                        if (m.kilit != null) m.kilit.ilkGizle = son;   // u314: bildirim sönerken alttaki ilk kart onunla çapraz belirir
+                    }
+                    else
+                    {
+                        m.bildirim.style.translate = new Translate(0f, m.bildirimGizli * (1f - u));
+                        m.bildirim.style.opacity = Mathf.Lerp(0.2f, 1f, u);   // u253: toon'da da yumuşak (kademe atlıyordu)
+                    }
                 }
             }
 

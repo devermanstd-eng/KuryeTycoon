@@ -8,37 +8,6 @@
 .od-perde.od-toon { background-color: rgb(22, 20, 50); }
 .od-perde.od-toon.od-sahneli { background-color: rgb(22, 20, 50); }
 
-/* üst şerit ve yardım: düz lacivert, alt kenarı kalın lavanta çizgi (gölge değil, düz şerit) */
-.od-perde.od-toon.od-sahneli .od-ust,
-.od-perde.od-toon.od-sahneli .od-yardim {
-    background-color: rgb(30, 28, 66);
-    border-radius: 10px;
-    border-width: 0;
-    border-bottom-width: 4px;
-    border-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgb(14, 12, 36);
-}
-.od-perde.od-toon.od-sahneli .od-ust { padding: 6px 14px 6px 8px; }
-.od-perde.od-toon.od-sahneli .od-yardim { padding: 4px 14px 4px 14px; }
-.od-perde.od-toon .od-baslik { font-size: 27px; color: rgb(255, 255, 255); text-shadow: 0 2px 0 rgb(14, 12, 36); }
-.od-perde.od-toon .od-ozet { color: rgb(184, 184, 232); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.od-perde.od-toon .od-yardim,
-.od-perde.od-toon.od-sahneli .od-yardim { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-
-/* Geri düğmesi: düz taksi sarısı, kalın koyu alt kenar (ana menünün "Devam et"i gibi) */
-.od-perde.od-toon Button.dg.pano-geri {
-    border-radius: 12px;
-    border-width: 0;
-    border-bottom-width: 4px;
-    border-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgb(150, 92, 28);
-    background-color: rgb(244, 190, 72);
-    background-image: none;
-    color: rgb(36, 26, 58);
-    font-size: 16px;
-}
-.od-perde.od-toon Button.dg.pano-geri:hover { background-color: rgb(252, 206, 96); }
-
 /* duvardaki yazılar (render'daki koyu plakaların üstünde): beyaz / sarı, sert kaydırılmış lacivert gölge */
 .od-perde.od-toon .od-duvar .od-sayfa-baslik { color: rgb(255, 255, 255); text-shadow: 0 2px 0 rgb(14, 12, 36); }
 .od-perde.od-toon .od-duvar .od-ad { color: rgb(240, 240, 255); text-shadow: 0 1px 0 rgb(14, 12, 36); }
@@ -56,64 +25,10 @@
 .od-perde.od-toon .od-duvar .od-levha-iz-yazi { color: rgb(214, 214, 248); text-shadow: 0 1px 0 rgb(14, 12, 36); }
 .od-perde.od-toon .od-duvar .od-levha-bos.sonuk { -unity-background-image-tint-color: rgb(150, 150, 210); }
 
-/* üstüne gelince bilgi kutusu: düz koyu lacivert kart, kalın lavanta kenar (ana menünün son oyun kartı gibi) */
-.od-perde.od-toon .od-duvar .od-bilgi {
-    background-color: rgb(30, 28, 66);
-    border-width: 3px;
-    border-color: rgb(150, 150, 222);
-    border-radius: 12px;
-}
-.od-perde.od-toon .od-duvar .od-bilgi-ad { color: rgb(255, 255, 255); }
-.od-perde.od-toon .od-duvar .od-bilgi-ad.kazanildi { color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-duvar .od-bilgi-yazi { color: rgb(214, 214, 248); }
-.od-perde.od-toon .od-duvar .od-bilgi-durum { color: rgb(184, 184, 232); }
-.od-perde.od-toon .od-duvar .od-bilgi-ilerleme { color: rgb(140, 232, 170); }
-.od-perde.od-toon .od-duvar .od-bilgi-bonus { color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-duvar .od-bilgi-ipucu { color: rgb(150, 150, 222); }
-
 /* odak görünümü: koyu örtü lacivert; ayrıntı paneli düz kart; kilitli siluet lacivert */
 .od-perde.od-toon .od-odak-arka { background-color: rgb(22, 20, 50); }
 .od-perde.od-toon .od-odak-karart { background-color: rgb(18, 16, 44); }
 .od-perde.od-toon .od-odak-resim.kilitli { -unity-background-image-tint-color: rgb(40, 36, 88); }
-.od-perde.od-toon .od-odak-panel {
-    background-color: rgb(30, 28, 66);
-    border-width: 3px;
-    border-color: rgb(150, 150, 222);
-    border-radius: 14px;
-}
-.od-perde.od-toon .od-odak .od-odak-durum {
-    color: rgb(214, 214, 248);
-    background-color: rgb(52, 48, 104);
-    border-radius: 8px;
-}
-.od-perde.od-toon .od-odak .od-odak-durum.kazanildi { color: rgb(36, 26, 58); background-color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-odak Button.dg.od-odak-kapat,
-.od-perde.od-toon .od-odak .od-odak-kapat {
-    color: rgb(36, 26, 58);
-    background-color: rgb(244, 190, 72);
-    background-image: none;
-    border-width: 0;
-    border-bottom-width: 4px;
-    border-color: rgba(0, 0, 0, 0);
-    border-bottom-color: rgb(150, 92, 28);
-    border-radius: 10px;
-}
-.od-perde.od-toon .od-odak Button.dg.od-odak-kapat:hover,
-.od-perde.od-toon .od-odak .od-odak-kapat:hover { background-color: rgb(252, 206, 96); border-bottom-color: rgb(150, 92, 28); }
-.od-perde.od-toon .od-odak .od-odak-ad { color: rgb(255, 255, 255); text-shadow: 0 2px 0 rgb(14, 12, 36); }
-.od-perde.od-toon .od-odak .od-odak-ad.kazanildi { color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-odak .od-odak-baslik { color: rgb(150, 150, 222); }
-.od-perde.od-toon .od-odak .od-odak-yazi { color: rgb(214, 214, 248); }
-.od-perde.od-toon .od-odak .od-odak-cubuk { height: 8px; border-radius: 4px; background-color: rgb(52, 48, 104); }
-.od-perde.od-toon .od-odak .od-odak-cubuk-dolu { border-radius: 4px; background-color: rgb(140, 232, 170); }
-.od-perde.od-toon .od-odak .od-odak-ilerleme-yazi { color: rgb(140, 232, 170); }
-.od-perde.od-toon .od-odak .od-odak-bonus { color: rgb(232, 200, 130); }
-.od-perde.od-toon .od-odak .od-odak-bonus.kazanildi { color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-odak .od-odak-cizgi { height: 2px; background-color: rgba(150, 150, 222, 0.45); }
-.od-perde.od-toon .od-odak .od-odak-sayfa { color: rgb(240, 240, 255); }
-.od-perde.od-toon .od-odak .od-odak-sayfa-bonus { color: rgb(184, 184, 232); }
-.od-perde.od-toon .od-odak .od-odak-sayfa-bonus.kazanildi { color: rgb(252, 206, 96); }
-.od-perde.od-toon .od-odak .od-odak-ipucu { color: rgb(150, 150, 222); }
 
 /* canlı katmanlar: karanlık örtü siyah değil koyu lacivert-mor; tuşun gölgesi lacivert; anahtarın vurgusu sarı, kalın */
 .od-perde.od-toon .odc-karanlik { background-color: rgb(16, 12, 46); }
@@ -128,132 +43,98 @@
 .od-perde.od-toon .od-belge .od-belge-tarih { color: rgb(70, 60, 104); }
 .od-perde.od-toon .od-belge .od-belge-bonus { color: rgb(150, 70, 52); }
 
-/* ==== u276: üst kısım rozet panosu gibi masaya bantlanmış not kâğıdı (Resources/UI/ArayuzToon/not_kagidi.png, 3B + toon),
-   geri düğmesi kraft kargo etiketi. Şerit tam genişlik değil: kâğıt yazının boyunda. Bu bölüm dosyanın sonunda kalmalı. */
-.od-perde.od-toon.od-sahneli .od-ust,
-.od-perde.od-toon.od-sahneli .od-yardim {
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
-    border-bottom-width: 0;
-    border-radius: 0;
-}
-.od-perde.od-toon.od-sahneli .od-ust { align-self: flex-start; padding: 2px 0 0 0; align-items: center; }
-.od-perde.od-toon .od-ust-yazilar,
-.od-perde.od-toon.od-sahneli .od-yardim {
-    background-image: resource("UI/ArayuzToon/not_kagidi");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 120;
-    -unity-slice-top: 90;
-    -unity-slice-right: 120;
-    -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.42px;
-}
-.od-perde.od-toon .od-ust-yazilar { flex-grow: 0; margin-left: 10px; padding: 20px 42px 14px 34px; rotate: -0.6deg; }
-.od-perde.od-toon.od-sahneli .od-yardim { align-self: flex-start; margin-top: 2px; margin-left: 120px; padding: 18px 40px 10px 34px; rotate: 0.4deg; }
-.od-perde.od-toon .od-baslik { color: rgb(40, 34, 52); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.od-perde.od-toon .od-ozet { color: rgb(80, 72, 96); }
-.od-perde.od-toon .od-yardim,
-.od-perde.od-toon.od-sahneli .od-yardim { color: rgb(60, 54, 76); }
-.od-perde.od-toon Button.dg.pano-geri {
-    background-color: rgba(0, 0, 0, 0);
-    background-image: resource("UI/ArayuzToon/etiket_kraft");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 130;
-    -unity-slice-top: 40;
-    -unity-slice-right: 30;
-    -unity-slice-bottom: 40;
-    -unity-slice-scale: 0.42px;
-    border-width: 0;
-    border-bottom-width: 0;
-    border-radius: 0;
-    min-height: 52px;
-    padding: 4px 22px 6px 58px;
-    color: rgb(40, 34, 52);
-    transition-property: translate, rotate;
-    transition-duration: 0.12s;
-}
-.od-perde.od-toon Button.dg.pano-geri:hover { background-color: rgba(0, 0, 0, 0); translate: 0 -2px; rotate: -1.5deg; }
-
-/* ==== u277: odak görünümünün açıklama kartı da masaya bantlı not kâğıdı (Resources/UI/ArayuzToon/not_kagidi.png, 3B + toon):
-   koyu yazı, durum etiketi kırmızı lastik damga izi, ilerleme çubuğu kâğıda çizilmiş kutu + fosforlu kalem, Kapat kraft kargo
-   etiketi. Bu bölüm dosyanın sonunda kalmalı. */
-.od-perde.od-toon .od-odak-panel {
-    background-color: rgba(0, 0, 0, 0);
-    background-image: resource("UI/ArayuzToon/not_kagidi");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 120;
-    -unity-slice-top: 90;
-    -unity-slice-right: 120;
-    -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.42px;
-    border-width: 0;
-    border-radius: 0;
-    padding: 34px 38px 26px 34px;
-    rotate: -0.8deg;
-}
-.od-perde.od-toon .od-odak .od-odak-durum,
-.od-perde.od-toon .od-odak .od-odak-durum.kazanildi {
-    background-color: rgba(0, 0, 0, 0);
-    color: rgb(176, 44, 36);
-    border-width: 2px;
-    border-color: rgba(176, 44, 36, 0.85);
-    border-radius: 4px;
-    padding: 1px 7px 2px 7px;
-    rotate: -3deg;
-    -unity-font-style: bold;
-}
-.od-perde.od-toon .od-odak .od-odak-durum { color: rgb(92, 88, 112); border-color: rgba(92, 88, 112, 0.7); }
-.od-perde.od-toon .od-odak Button.dg.od-odak-kapat,
-.od-perde.od-toon .od-odak .od-odak-kapat {
-    background-color: rgba(0, 0, 0, 0);
-    background-image: resource("UI/ArayuzToon/etiket_kraft");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 130;
-    -unity-slice-top: 40;
-    -unity-slice-right: 30;
-    -unity-slice-bottom: 40;
-    -unity-slice-scale: 0.34px;
-    border-width: 0;
-    border-bottom-width: 0;
-    border-radius: 0;
-    min-height: 44px;
-    padding: 2px 16px 4px 48px;
-    color: rgb(40, 34, 52);
-    transition-property: translate, rotate;
-    transition-duration: 0.12s;
-}
-.od-perde.od-toon .od-odak Button.dg.od-odak-kapat:hover,
-.od-perde.od-toon .od-odak .od-odak-kapat:hover { background-color: rgba(0, 0, 0, 0); translate: 0 -2px; rotate: -1.5deg; }
-.od-perde.od-toon .od-odak .od-odak-ad,
-.od-perde.od-toon .od-odak .od-odak-ad.kazanildi { color: rgb(40, 34, 52); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.od-perde.od-toon .od-odak .od-odak-baslik { color: rgb(52, 74, 138); }
-.od-perde.od-toon .od-odak .od-odak-yazi { color: rgb(60, 54, 76); }
-.od-perde.od-toon .od-odak .od-odak-cubuk { height: 9px; border-radius: 2px; background-color: rgba(0, 0, 0, 0); border-width: 1.5px; border-color: rgb(110, 124, 170); }
-.od-perde.od-toon .od-odak .od-odak-cubuk-dolu { border-radius: 0; background-color: rgba(240, 204, 70, 0.85); }
-.od-perde.od-toon .od-odak .od-odak-ilerleme-yazi { color: rgb(52, 74, 138); }
-.od-perde.od-toon .od-odak .od-odak-bonus { color: rgb(150, 92, 28); }
-.od-perde.od-toon .od-odak .od-odak-bonus.kazanildi { color: rgb(176, 44, 36); }
-.od-perde.od-toon .od-odak .od-odak-cizgi { height: 1.5px; background-color: rgba(110, 124, 170, 0.55); }
-.od-perde.od-toon .od-odak .od-odak-sayfa { color: rgb(40, 34, 52); }
-.od-perde.od-toon .od-odak .od-odak-sayfa-bonus { color: rgb(80, 72, 96); }
-.od-perde.od-toon .od-odak .od-odak-sayfa-bonus.kazanildi { color: rgb(150, 92, 28); }
-.od-perde.od-toon .od-odak .od-odak-ipucu { color: rgb(110, 104, 128); }
 /* u278: odakta ödülün arkasındaki düz lacivert-mor yuvarlak gölge (OdToon.OdakGolge) yok */
 .od-perde.od-toon .od-odak-golge { display: none; }
-/* u279: not kâğıtları eski lacivert şeritlerden ~45 px yüksek; altındaki alan (odAlan) daralınca sahne ekranı kaplamıyordu
-   (OdOlcekle duvarı alana sığdırır: ölçek küçülüp kenarlarda boşluk kalıyordu). Kâğıtlar alanın üstüne biner, alan eski boyunda. */
-.od-perde.od-toon.od-sahneli .od-ust { margin-bottom: 6px; }
-/* u281: açıklama notu başlık kâğıdının ALTINDA (u280'de yanındaydı; Erman altta istedi), mutlak konumda: akışta yer kaplamaz
-   (duvarın alanı daralmaz, sahne ekranı kaplar), başlıkla çakışmaz. İnce: küçük bant, kısa iç boşluk. */
-.od-perde.od-toon.od-sahneli .od-yardim {
-    position: absolute;
-    top: 104px;
-    left: 118px;
-    max-width: 1240px;
-    margin: 0;
-    padding: 12px 30px 6px 26px;
-    -unity-slice-scale: 0.32px;
-    white-space: normal;
-    font-size: 11.5px;
-    rotate: 0.4deg;
+
+/* ==== u371: üst kısım (Geri, başlık, özet, açıklama) ve yakın görünümün paneli toon'da da dokulu; klasikle aynı şekiller
+   (OdulDuvari.uss > "üst kısım", "ayrıntı paneli"), toon çizimiyle: düz tonlar (ışık / orta / gölge), koyu lacivert kontur,
+   sert kaydırılmış lacivert gölge. Dokular Resources/UI/OdulArayuz/*_toon.png (Tools/odul_arayuz_gorselleri.py); boyları,
+   payları ve dilimleri klasikle aynı: burada yalnız resim ve yazı renkleri değişir. (u366'daki ArayuzToon/odul_tabela /
+   odul_anahtarlik / odul_panel / pirinc_plaka resimleri artık kullanılmıyor.) Eşya üretilmişse (.od-esyali: odul_sergi)
+   yalnız üstüne gelince çıkan kutu resimli. */
+.od-perde.od-toon .od-geri-doku,
+.od-perde.od-toon .od-geri-golge { background-image: resource("UI/OdulArayuz/geri_toon"); }
+.od-perde.od-toon .od-geri-golge { -unity-background-image-tint-color: rgb(26, 22, 66); }
+.od-perde.od-toon .od-geri:hover .od-geri-golge { opacity: 0.34; }
+.od-perde.od-toon .od-geri-ip { background-image: resource("UI/OdulArayuz/geri_ip_toon"); }
+.od-perde.od-toon .od-geri .od-geri-yazi { color: rgb(36, 26, 58); }
+.od-perde.od-toon .od-geri:hover .od-geri-yazi { color: rgb(176, 52, 36); }
+.od-perde.od-toon .od-tabela-doku { background-image: resource("UI/OdulArayuz/tabela_toon"); }
+.od-perde.od-toon .od-baslik { color: rgb(255, 255, 255); text-shadow: 0 2px 0 rgb(14, 12, 36); }
+.od-perde.od-toon .od-etiket-doku { background-image: resource("UI/OdulArayuz/etiket_toon"); }
+.od-perde.od-toon .od-ozet { color: rgb(36, 26, 58); }
+.od-perde.od-toon .od-not-doku { background-image: resource("UI/OdulArayuz/not_toon"); }
+.od-perde.od-toon .od-not .od-yardim { color: rgb(40, 32, 66); }
+.od-perde.od-toon .od-not .od-bant { background-image: resource("UI/OdulArayuz/bant_toon"); }
+/* ışık kapalı: lacivert-mor loşluk */
+.od-perde.od-toon.od-karanlik .od-geri-doku,
+.od-perde.od-toon.od-karanlik .od-geri-ip,
+.od-perde.od-toon.od-karanlik .od-tabela-doku,
+.od-perde.od-toon.od-karanlik .od-etiket-doku,
+.od-perde.od-toon.od-karanlik .od-not-doku,
+.od-perde.od-toon.od-karanlik .od-not .od-bant { -unity-background-image-tint-color: rgb(120, 116, 176); }
+.od-perde.od-toon.od-karanlik .od-baslik { color: rgb(200, 200, 240); }
+
+/* Üst kısım: ödül kurdelesi (GameUI.OdUstStil = 2; OdulDuvari.uss > "üst kısım: ödül kurdelesi"): boylar, paylar ve dilimler
+   klasikle aynı; burada toon dokuları (düz üç ton, lacivert kontur, sert lacivert gölge) ve yazı gölgeleri. Parlama katmanları
+   (geri_kurdele_parlak, soru_parlak) iki stilde ortak. */
+.od-perde.od-toon .od-kgeri-doku,
+.od-perde.od-toon .od-kgeri-golge { background-image: resource("UI/OdulArayuz/geri_kurdele_toon"); }
+.od-perde.od-toon .od-kgeri-golge,
+.od-perde.od-toon .od-soru-golge { -unity-background-image-tint-color: rgb(26, 22, 66); }
+.od-perde.od-toon .od-kgeri .od-kgeri-yazi { text-shadow: 0 1.5px 0 rgb(58, 10, 20); }
+.od-perde.od-toon .od-kurdele-doku { background-image: resource("UI/OdulArayuz/kurdele_toon"); }
+.od-perde.od-toon .od-kurdele-sus { background-image: resource("UI/OdulArayuz/kurdele_sus_toon"); }
+.od-perde.od-toon .od-kurdele .od-kbaslik { text-shadow: 0 1.5px 0 rgb(58, 10, 20); }
+.od-perde.od-toon .od-soru-doku,
+.od-perde.od-toon .od-soru-golge { background-image: resource("UI/OdulArayuz/soru_toon"); }
+.od-perde.od-toon.od-karanlik .od-kgeri-doku,
+.od-perde.od-toon.od-karanlik .od-kurdele-doku,
+.od-perde.od-toon.od-karanlik .od-kurdele-sus,
+.od-perde.od-toon.od-karanlik .od-soru-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
+
+/* Üstüne gelince: aynı sergi künyesinin küçüğü (ölçek 0.36; yazı alanı kaynakta 46 → 16.5 px) */
+.od-perde.od-toon.od-esyali .od-duvar .od-bilgi {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/ArayuzToon/odul_sergi");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-top: 40;
+    -unity-slice-right: 40;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.36px;
+    border-width: 0;
+    border-radius: 0;
+    padding: 15px 18px 17px 18px;
 }
+
+/* Yakın görünümün paneli: ödülün çerçevesi toon çizimiyle (seçiciler OdulDuvari.uss'tekilerden bir sınıf fazla) */
+.od-perde.od-toon .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_ceviz_toon"); }
+.od-perde.od-toon .od-cer-yaldiz .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_yaldiz_toon"); }
+.od-perde.od-toon .od-cer-abanoz .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_abanoz_toon"); }
+.od-perde.od-toon .od-cer-mese .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_mese_toon"); }
+.od-perde.od-toon .od-cer-plaket .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_plaket_toon"); }
+.od-perde.od-toon .od-cer-madalya .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_madalya_bayrak_toon"); }
+.od-perde.od-toon .od-cer-madalya.od-kurdele-grafik .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_madalya_grafik_toon"); }
+.od-perde.od-toon .od-cer-madalya.od-kurdele-ay .od-odak-doku { background-image: resource("UI/OdulArayuz/panel_madalya_ay_toon"); }
+.od-perde.od-toon .od-odak-isimlik-doku { background-image: resource("UI/OdulArayuz/isimlik_toon"); }
+.od-perde.od-toon .od-odak .od-odak-isimlik-yazi { color: rgb(36, 26, 58); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-toon .od-odak .od-odak-ad { color: rgb(40, 30, 56); }
+.od-perde.od-toon .od-odak .od-odak-panel.kilitli .od-odak-ad { color: rgb(104, 96, 132); }
+
+/* Üst kısım: sahnenin parçası (GameUI.OdUstStil = 3; OdulDuvari.uss > "üst kısım: SAHNENİN PARÇASI"): yerler ve boylar klasikle
+   aynı (koddan). Burada toon'un mürekkep rengi (takvimdeki ve belgelerdeki koyu lacivert-mor). */
+.od-perde.od-toon .ods-kat .ods-yazi { color: rgb(38, 30, 62); letter-spacing: 0.2px; }
+
+/* "?" açıklaması odakta (u389; OdulDuvari.uss > "od-yrd"): toon mürekkebi, sert lacivert gölge, toon sicim rengi (render'daki
+   sicimin düz rengi), belgenin toon dokusu; ipucu açık lila */
+.od-perde.od-toon .od-yrd .od-yrd-yazi,
+.od-perde.od-toon .od-yrd.belge .od-yrd-yazi { color: rgb(40, 32, 66); }
+.od-perde.od-toon .od-yrd.etiket .od-yrd-golge {
+    translate: 9px 13px;
+    opacity: 0.50;
+    -unity-background-image-tint-color: rgb(26, 22, 66);
+}
+.od-perde.od-toon .od-yrd.etiket .od-yrd-sicim { background-color: rgb(204, 174, 127); }
+.od-perde.od-toon .od-yrd.belge .od-yrd-doku { background-image: resource("UI/OdulArayuz/belge_toon"); }
+.od-perde.od-toon .od-odak .od-yrd-ipucu { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }

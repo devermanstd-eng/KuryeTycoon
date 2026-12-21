@@ -406,6 +406,9 @@
 .kyc-anahtar.takim > .kyc-anahtar-vurgu { left: -18%; right: -18%; top: -8%; bottom: -8%; }
 .kyc-anahtar.takim.ust > .kyc-anahtar-vurgu { opacity: 0.16; }
 .kyc-anahtar.takim:active > .kyc-anahtar-vurgu { opacity: 0.26; }
+/* u314: kasket: üstüne gelince çıkan ışık olabildiğince az (Erman: "çok fazla") */
+.kyc-anahtar.takim.sapka.ust > .kyc-anahtar-vurgu { opacity: 0.04; }
+.kyc-anahtar.takim.sapka:active > .kyc-anahtar-vurgu { opacity: 0.07; }
 
 /* ---------------------------------------------------------------- dile / tarihe bağlı yazılar (UiKayitlarYazi.cs; "kyz-")
    Render'da BOŞ çizilen kâğıtların üstüne arayüzün yazdıkları: pano notları (post-it, kartvizit, liste, damga), klasör sırt
@@ -482,6 +485,59 @@
 .gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun-adi { white-space: nowrap; }
 .gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun { white-space: nowrap; }
 .kyz-kutu.kyz-takvim-hucre { overflow: visible; }
+/* u372 DENEME: başlık ("Kayıtlı oyunlar") anahtar askısının tahtasına KAZINMIŞ (UiKayitlarKazima.cs > KysBaslikKazima; yer,
+   boy ve sığdırma koddan: kancalara göre, iki vidanın arası). Üst üste üç Label, aynı metin: "golge" 1 px yukarıda koyu
+   (oyuğun üst iç kenarı), "isik" 1 px aşağıda açık (alt pah ışığı yakalar), "asil" koyu ahşap içi (hafif saydam: damar
+   seçilir). Kutu kırpmaz (satır kutusunun boşluğu taşabilir). Klasik render: tahta koyu bal rengi (≈ 135, 84, 40). */
+.kys-kazima-kutu {
+    position: absolute;
+    overflow: visible;
+}
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    color: rgba(58, 30, 10, 0.94);
+}
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.golge { color: rgba(26, 12, 4, 0.62); }
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.isik { color: rgba(236, 178, 112, 0.60); }
+/* u377 DENEME: açıklama yazısının dikdörtgen bez panosu (UiKayitlarBez.cs; anahtar: UiKayitlarSahne.cs > KysAfisBaslikAlti): askılığın altında,
+   u379: üst ortasından arkadan tek bantla tutturulmuş, salınır (KysBezTutturma: 1 = u378 köşe bantlı, 2 = u377 tahtanın vidalarına iki iple asılı). Kumaşı (9 dilimli ağ, dikişler, esinti) ve ipleri kod çizer; yer, en, boy ve yazı boyu
+   koddan (yerlesim.json'a göre, tasarım pikselinde). Burada yalnız dizilim ve mürekkep rengi (afişteki koyu kahve). */
+.kys-bez-kutu {
+    position: absolute;
+    overflow: visible;
+}
+.kys-bez-katman {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+/* u378: duvara yapıştırılmış bezin köşe bantları (OdulArayuz/bant*.png; doku, boy, açı ve yer koddan: UiKayitlarBez.cs > KysBezBantYerles) */
+.kys-bez-bant {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-bez-yazi {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    letter-spacing: 0;
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    color: rgb(60, 46, 34);
+}
 .kyz-takvim-bugun {
     position: absolute;
     border-width: 1.6px;
@@ -608,3 +664,260 @@
     -unity-background-scale-mode: stretch-to-fill;
     opacity: 0;
 }
+
+/* ==== u367: kâğıdın kendi dilinde düğmeler (UiKayitlarDugme.cs; beyaz dokular Resources/UI/KayitlarDugme,
+   Tools/kayitlar_dugme_doku.py; boyama -unity-background-image-tint-color). "Yükle": kâğıdın altına basılı büyük lastik damga
+   kutusu, mürekkebi yuvanın şirket renginin koyusu (satır içi), üstüne gelince yüzü bant rengiyle dolar. "+ Yeni şirket kur":
+   boş kâğıdın ortasında kurşun kalemle çizilmiş kutu ve daire içinde "+", üstüne gelince fosforlu kalem. "Sil" / "Sıfırla":
+   küçük kırmızı mürekkep damgası (çöp kutusu); onayda "Evet, sil" dolu damga, "Vazgeç" kalemle çizilmiş küçük kutu.
+   Düğmeler yerinden oynamaz (büyüme / sallanma yok): üstüne gelince yalnız katmanların saydamlığı ve tonu değişir, basınca
+   damga 1 px iner. Toon renkleri KayitlarToon.uss > u367. */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel:hover,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel:hover:active {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+    border-radius: 0;
+    padding: 0;
+    scale: 1 1;
+    translate: 0 0;
+    overflow: visible;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    transition-property: translate;
+    transition-duration: 0.05s;
+}
+.gs-zemin.gs.kys-kok .kys-yd-dolgu,
+.gs-zemin.gs.kys-kok .kys-yd-bas,
+.gs-zemin.gs.kys-kok .kys-yd-cerceve,
+.gs-zemin.gs.kys-kok .kys-yd-satir,
+.gs-zemin.gs.kys-kok .kys-sd-dolgu,
+.gs-zemin.gs.kys-kok .kys-sd-cerceve,
+.gs-zemin.gs.kys-kok .kys-vz-cizgi,
+.gs-zemin.gs.kys-kok .kys-yk-fosfor,
+.gs-zemin.gs.kys-kok .kys-yk-kutu {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+/* ---- "Yükle": lastik damga kutusu (9 dilim 48 / 40, 2× doku) */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yd,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yd:hover {
+    height: 54px;
+    min-height: 54px;
+    margin: 0 4px 8px 4px;
+    rotate: -1deg;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yd:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yd:hover:active { rotate: -1deg; translate: 0 1px; }
+.gs-zemin.gs.kys-kok .kys-yd-dolgu,
+.gs-zemin.gs.kys-kok .kys-yd-bas {
+    background-image: resource("UI/KayitlarDugme/damga_dolgu");
+    -unity-slice-left: 48;
+    -unity-slice-top: 40;
+    -unity-slice-right: 48;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    opacity: 0.14;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok .kys-yd-bas { -unity-background-image-tint-color: rgb(0, 0, 0); opacity: 0; transition-duration: 0.05s; }
+.gs-zemin.gs.kys-kok .kys-yd-cerceve {
+    background-image: resource("UI/KayitlarDugme/damga_cerceve");
+    -unity-slice-left: 48;
+    -unity-slice-top: 40;
+    -unity-slice-right: 48;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+    opacity: 0.92;
+}
+.gs-zemin.gs.kys-kok .kys-yd-satir {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px 0 18px;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok .kys-yd-satir.ters { opacity: 0; }
+.gs-zemin.gs.kys-kok .kys-yd-simge { width: 14px; height: 14px; margin-right: 10px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.gs-zemin.gs.kys-kok .kys-yd-yazi {
+    font-size: 19px;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yd:hover > .kys-yd-dolgu { opacity: 1; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yd:hover > .kys-yd-cerceve { opacity: 1; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yd:hover > .kys-yd-satir { opacity: 0; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yd:hover > .kys-yd-satir.ters { opacity: 1; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yd:active > .kys-yd-bas { opacity: 0.18; }
+
+/* ---- "Sil" / "Sıfırla": küçük kırmızı mürekkep damgası (aynı doku, ince: dilim 0.34) */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-sd,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-sd:hover {
+    height: 28px;
+    min-height: 28px;
+    padding: 0 12px 0 10px;
+    margin: 0;
+    align-self: center;
+    rotate: -2.5deg;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-sd:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-sd:hover:active { rotate: -2.5deg; translate: 0 1px; }
+.gs-zemin.gs.kys-kok .kys-sd-dolgu {
+    background-image: resource("UI/KayitlarDugme/damga_dolgu");
+    -unity-slice-left: 48;
+    -unity-slice-top: 40;
+    -unity-slice-right: 48;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.34px;
+    -unity-background-image-tint-color: rgb(176, 46, 34);
+    opacity: 0;
+    transition-property: opacity, -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok .kys-sd-cerceve {
+    background-image: resource("UI/KayitlarDugme/damga_cerceve");
+    -unity-slice-left: 48;
+    -unity-slice-top: 40;
+    -unity-slice-right: 48;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.34px;
+    -unity-background-image-tint-color: rgba(164, 40, 28, 0.88);
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok .kys-sd-satir { flex-direction: row; align-items: center; justify-content: center; }
+.gs-zemin.gs.kys-kok .kys-sd-cop {
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+    flex-shrink: 0;
+    background-image: resource("UI/KayitlarDugme/cop");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgb(160, 38, 28);
+}
+.gs-zemin.gs.kys-kok .kys-sd-yazi {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: rgb(160, 38, 28);
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd:hover > .kys-sd-dolgu { opacity: 0.16; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd:hover > .kys-sd-cerceve { -unity-background-image-tint-color: rgb(150, 28, 18); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd:active > .kys-sd-dolgu { opacity: 0.3; }
+/* onay: "Evet, sil" dolu damga (kâğıt rengi yazı) */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu > .kys-sd-dolgu { opacity: 0.94; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu > .kys-sd-cerceve { -unity-background-image-tint-color: rgb(118, 24, 16); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu:hover > .kys-sd-dolgu { opacity: 1; -unity-background-image-tint-color: rgb(204, 60, 44); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu:active > .kys-sd-dolgu { opacity: 1; -unity-background-image-tint-color: rgb(150, 34, 24); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu .kys-sd-yazi { color: rgb(255, 244, 234); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-sd.dolu .kys-sd-cop { -unity-background-image-tint-color: rgb(255, 244, 234); }
+
+/* ---- "Vazgeç": kalemle çizilmiş küçük kutu (dilim 72, ince: 0.24) */
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-vz,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-vz:hover { height: 36px; min-height: 36px; padding: 0 12px 0 12px; rotate: 0deg; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-vz:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-vz:hover:active { translate: 0 1px; }
+.gs-zemin.gs.kys-kok .kys-vz-cizgi {
+    background-image: resource("UI/KayitlarDugme/kalem_kutu");
+    -unity-slice-left: 72;
+    -unity-slice-top: 72;
+    -unity-slice-right: 72;
+    -unity-slice-bottom: 72;
+    -unity-slice-scale: 0.24px;
+    -unity-background-image-tint-color: rgba(60, 52, 46, 0.72);
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.12s;
+}
+.gs-zemin.gs.kys-kok .kys-vz-yazi { font-size: 13px; color: rgba(54, 46, 40, 0.92); white-space: nowrap; -unity-text-align: middle-center; margin: 0; padding: 0; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-vz:hover > .kys-vz-cizgi { -unity-background-image-tint-color: rgba(30, 24, 20, 1); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-vz:hover > .kys-vz-yazi { color: rgb(24, 20, 16); }
+/* onay satırında iki düğme eşit genişlikte */
+.gs-zemin.gs.kys-kok .kys-onay > Button.kys-dg.kys-ozel { flex-grow: 1; flex-basis: 0; height: 36px; min-height: 36px; margin: 0 4px 0 4px; align-self: auto; }
+.gs-zemin.gs.kys-kok .kys-onay > Button.kys-dg.kys-ozel.kys-sd,
+.gs-zemin.gs.kys-kok .kys-onay > Button.kys-dg.kys-ozel.kys-sd:hover,
+.gs-zemin.gs.kys-kok .kys-onay > Button.kys-dg.kys-ozel.kys-sd:active { rotate: -1deg; }
+
+/* ---- "+ Yeni şirket kur": boş kâğıdın ortasında kalem kutusu; boş alanı kutu doldurur */
+.gs-zemin.gs.kys-kok .kys-esnek.kys-esnek-bos { flex-grow: 0; min-height: 4px; }
+.gs-zemin.gs.kys-kok .kys-alt.kys-alt-bos { flex-grow: 1; flex-shrink: 1; justify-content: center; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yk,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yk:hover,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yk:active {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 104px;
+    max-height: 210px;
+    height: auto;
+    margin: 4px 6px 10px 6px;
+    rotate: 0deg;
+    flex-direction: column;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yk:active,
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-ozel.kys-yk:hover:active { translate: 0 1px; }
+.gs-zemin.gs.kys-kok .kys-yk-fosfor {
+    left: 8px;
+    right: 8px;
+    top: 10px;
+    bottom: 10px;
+    background-image: resource("UI/KayitlarDugme/fosfor");
+    -unity-slice-left: 72;
+    -unity-slice-top: 72;
+    -unity-slice-right: 72;
+    -unity-slice-bottom: 72;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgb(255, 214, 104);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
+}
+.gs-zemin.gs.kys-kok .kys-yk-kutu {
+    background-image: resource("UI/KayitlarDugme/kalem_kutu");
+    -unity-slice-left: 72;
+    -unity-slice-top: 72;
+    -unity-slice-right: 72;
+    -unity-slice-bottom: 72;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(64, 56, 50, 0.62);
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.14s;
+}
+.gs-zemin.gs.kys-kok .kys-yk-ic { flex-direction: column; align-items: center; justify-content: center; padding: 0 14px 0 14px; }
+.gs-zemin.gs.kys-kok .kys-yk-arti {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 6px;
+    background-image: resource("UI/KayitlarDugme/kalem_arti");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgba(64, 56, 50, 0.70);
+    transition-property: -unity-background-image-tint-color;
+    transition-duration: 0.14s;
+}
+.gs-zemin.gs.kys-kok .kys-yk-yazi {
+    font-size: 17px;
+    color: rgba(54, 46, 40, 0.90);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yk:hover > .kys-yk-fosfor { opacity: 0.55; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yk:active > .kys-yk-fosfor { opacity: 0.8; }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yk:hover > .kys-yk-kutu { -unity-background-image-tint-color: rgba(36, 30, 26, 0.95); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yk:hover .kys-yk-arti { -unity-background-image-tint-color: rgba(36, 30, 26, 0.98); }
+.gs-zemin.gs.kys-kok Button.kys-dg.kys-yk:hover .kys-yk-yazi { color: rgb(30, 24, 20); }

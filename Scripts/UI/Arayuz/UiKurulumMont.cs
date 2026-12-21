@@ -223,6 +223,9 @@ namespace KuryeTycoon
     {
         public float x0, y0, x1, y1, kx, ky;
         public bool ana, ikincil, kask, golge;
+        /// <summary>u358: kaskın kabuğu şirket ana rengi: mont_kask_ana / _ikincil (kaskın boyanan parçaları) ve mont_arka_ana /
+        /// _ikincil (montsuz arkada görünen boyanan parçalar) var mı. Eski yerlesim.json'da yok (false: kask boyanmaz).</summary>
+        public bool kask_ana, kask_ikincil, arka_ana, arka_ikincil;
         public bool Gecerli => x1 > x0 && y1 > y0;
     }
 
@@ -244,6 +247,33 @@ namespace KuryeTycoon
             public bool oynuyor;
             /// <summary>Baskıların (göğüsteki ad, alt satır) bükülmüş dörtgenleri; KeDurum.yazilar ile aynı sırada.</summary>
             public List<KsDortgen> dortgen;
+            /// <summary>u358: ağın dışındaki boyanan öğeler (kask ve arka katmanının şirket rengi çocukları); KeMontBoya boyar.</summary>
+            public readonly List<KeBoyali> boyali = new List<KeBoyali>();
+        }
+
+        /// <summary>u358: şirket rengine boyanan katman öğesi (0 ana, 1 ikincil).</summary>
+        class KeBoyali { public VisualElement el; public int boya; }
+
+        /// <summary>u358: kaskın en üstteki öğesi (kask katmanı; yoksa null): kaskın yanındaki şirket adı bunun hemen üstüne konur
+        /// (UiKurulumSahne.cs > KsKokKur).</summary>
+        VisualElement keKaskUst;
+
+        /// <summary>
+        /// u358: bir katman öğesinin içine (aynı yer ve boy) şirket rengine boyanan çocuk: gri ışıklı doku × renk (KsTon). Kask
+        /// artık şirketin ana renginde; montun üstüne çizilen kask yaması / katmanı ve montsuz arka sahneden (boyanmamış) kesildiği
+        /// için boyanan parçaları ayrıca üstüne konur. Doku yoksa bir şey eklenmez.
+        /// </summary>
+        void KeBoyaliEkle(VisualElement ust, Texture2D doku, int boya, List<KeBoyali> liste)
+        {
+            if (ust == null || doku == null) return;
+            var e = U.Gecirgen(ust, "ks-katman");
+            e.style.backgroundImage = new StyleBackground(doku);
+            e.style.left = 0f;
+            e.style.top = 0f;
+            e.style.width = Length.Percent(100f);
+            e.style.height = Length.Percent(100f);
+            e.style.unityBackgroundImageTintColor = KsTon(boya == 1 ? secondary : primary);
+            liste.Add(new KeBoyali { el = e, boya = boya });
         }
 
         /// <summary>
@@ -314,7 +344,11 @@ namespace KuryeTycoon
                 m.kask = U.Gecirgen(ksTuval, "ks-katman");   // ks-katman: stretch-to-fill; boyanmaz (tint beyaz)
                 m.kask.style.backgroundImage = new StyleBackground(kaskDoku);
                 KsYuzdeYer(m.kask, onu.x0, onu.y0, onu.x1, onu.y1);
+                // u358: kabuk şirket rengi (kurulum_kask_yama.py > kask_yama_ana / _ikincil; yoksa kask yaması boyanmadan kalır)
+                KeBoyaliEkle(m.kask, Resources.Load<Texture2D>(onek + "kask_yama_ana"), 0, m.boyali);
+                KeBoyaliEkle(m.kask, Resources.Load<Texture2D>(onek + "kask_yama_ikincil"), 1, m.boyali);
                 U.Goster(m.kask, false);
+                keKaskUst = m.kask;
             }
             return m;
         }
@@ -365,11 +399,18 @@ namespace KuryeTycoon
             ksTuval.Add(ag);
             KsYuzdeYer(ag, ag.rx0, ag.ry0, ag.rx1, ag.ry1);
             var m = new KeMont { ag = ag, arka = arka, katmanli = true, sonZaman = Time.unscaledTime };
+            // u358: montsuz arkada görünen boyanan parçalar (montun arkasında kalan kask kabuğu: mont sallanınca açılır)
+            if (mk.arka_ana) KeBoyaliEkle(arka, Resources.Load<Texture2D>(onek + "mont_arka_ana"), 0, m.boyali);
+            if (mk.arka_ikincil) KeBoyaliEkle(arka, Resources.Load<Texture2D>(onek + "mont_arka_ikincil"), 1, m.boyali);
             if (kaskDoku != null)
             {
                 m.kask = U.Gecirgen(ksTuval, "ks-katman");
                 m.kask.style.backgroundImage = new StyleBackground(kaskDoku);
                 KsYuzdeYer(m.kask, mk.x0, mk.y0, mk.x1, mk.y1);
+                // u358: kaskın kabuğu şirket ana rengi (mont_kask_ana / _ikincil, kask katmanıyla aynı dikdörtgen)
+                if (mk.kask_ana) KeBoyaliEkle(m.kask, Resources.Load<Texture2D>(onek + "mont_kask_ana"), 0, m.boyali);
+                if (mk.kask_ikincil) KeBoyaliEkle(m.kask, Resources.Load<Texture2D>(onek + "mont_kask_ikincil"), 1, m.boyali);
+                keKaskUst = m.kask;
             }
             ag.Yenile();
             return m;
@@ -381,6 +422,8 @@ namespace KuryeTycoon
             if (m == null || m.ag == null) return;
             foreach (var k in m.ag.katmanlar)
                 if (k != null && k.boya >= 0) k.renk = KsTon(k.boya == 1 ? secondary : primary);
+            foreach (var b in m.boyali)
+                if (b != null && b.el != null) b.el.style.unityBackgroundImageTintColor = KsTon(b.boya == 1 ? secondary : primary);
             m.ag.Yenile();
         }
 

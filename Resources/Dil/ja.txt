@@ -6905,3 +6905,15 @@ BAŞARI BELGESİ	表彰状
 ödeme	支払い
 fatura	請求
 tatil	祝日
+ŞİRKET KURULUŞ BAŞVURU FORMU	会社設立申請書
+KURYE İŞLETMELERİ SİCİL MÜDÜRLÜĞÜ	配達事業者登記局
+FORM NO	様式番号
+DOSYA NO	整理番号
+BÖLÜM A · 1/2	A欄 · 1/2
+BÖLÜM B · 2/2	B欄 · 2/2
+KURUCU İMZASI	創業者署名
+Form KŞ-1 · İki nüsha düzenlenir; bir nüshası başvuru sahibinde kalır.	様式KS-1 · 2部作成し、1部は申請者が保管する。
+ORDER PLEASE · BİLGİLENDİRME	ORDER PLEASE · ご案内
+SAYFA	ページ
+EK · KISAYOLLAR	別紙 · ショートカット
+KAPAT	閉じる

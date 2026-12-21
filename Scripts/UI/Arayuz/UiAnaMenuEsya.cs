@@ -55,6 +55,9 @@ namespace KuryeTycoon
             public float W, H;
             public Label yazi, altYazi;
             public VisualElement[] hucre;
+            /// <summary>u314: sahnenin ışık tonu (AmgTonla; x y z oran, w doygunluk). Ana menü akşam / gece yamasında yazar
+            /// (AmgKatmanTonGuncelle); tahtadaki kırmızı ve mavi kalem gündüz parlaklığında kalmasın.</summary>
+            public Vector4 ton = Vector4.one;
         }
 
         /// <summary>Kurulmuş ekranlar ve en son yazılan değerler (değişince yazılır). Ana menü ve yükleme perdesi ayrı tutar.</summary>
@@ -138,6 +141,7 @@ namespace KuryeTycoon
             float ir = Mathf.Clamp01(k.a.r), ig = Mathf.Clamp01(k.a.g), ib = Mathf.Clamp01(k.a.b);
             // sol başlık mavi, sağ başlık kırmızı kalem (altlarındaki render'daki çizgilerle aynı renkler)
             Color renk = sol ? new Color(0.12f * ir, 0.31f * ig, 0.63f * ib, 0.92f) : new Color(0.70f * ir, 0.15f * ig, 0.12f * ib, 0.92f);
+            renk = AmgTonla(renk, k.ton);   // u314: akşam / gece sahnenin ışığıyla kararır ve solar
             float boy = Mathf.Min(k.H * 0.84f, AmgTakvimSigdir(metin, k.W * 0.94f, 80f));
             if (k.yazi == null)
             {

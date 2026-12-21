@@ -116,5 +116,14 @@
    "ct": 1
   }
  ],
- "susler": []
+ "susler": [
+  {
+   "ad": "cikma_tabela",
+   "x": -3.75,
+   "y": -4.2,
+   "aci": 0.0,
+   "olcek": 1.0,
+   "renk": 0
+  }
+ ]
 }

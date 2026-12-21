@@ -260,6 +260,7 @@ namespace KuryeTycoon
             get
             {
                 if (!SanalBinalarAcik || !KumelerAcik) return true;
+                if (kumeListe.Count == 0) return true;      // u334: hiç küme yok (boş şehir): geçiş turu da hiç olmaz, bekleme
                 foreach (var k in kumeListe) if (k.kirli && k.uyeler.Count > 0) return false;
                 return kumeGecisYapildi && somutKuyruk.Count == 0;
             }
