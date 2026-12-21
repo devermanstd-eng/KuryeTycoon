@@ -124,3 +124,20 @@
 .od-perde.od-toon .od-odak .od-odak-isimlik-yazi { color: rgb(36, 26, 58); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .od-perde.od-toon .od-odak .od-odak-ad { color: rgb(40, 30, 56); }
 .od-perde.od-toon .od-odak .od-odak-panel.kilitli .od-odak-ad { color: rgb(104, 96, 132); }
+
+/* Üst kısım: sahnenin parçası (GameUI.OdUstStil = 3; OdulDuvari.uss > "üst kısım: SAHNENİN PARÇASI"): yerler ve boylar klasikle
+   aynı (koddan). Burada toon render'ındaki düz sarı pirince göre kazıma renkleri (oyuk koyu kestane, üst kenar gölgesi toon'un
+   mor-lacivert gölge tonu, alt pah açık sarı: Kayıtlar'daki kazımayla aynı mantık) ve iri etiketin sert lacivert gölgesi. */
+.od-perde.od-toon .ods-kat .ods-yazi { color: rgba(74, 36, 16, 0.95); letter-spacing: 0.2px; }
+.od-perde.od-toon .ods-kat .ods-cizgi { background-color: rgba(74, 36, 16, 0.80); }
+.od-perde.od-toon .ods-kat.golge .ods-yazi { color: rgba(40, 20, 34, 0.66); }
+.od-perde.od-toon .ods-kat.golge .ods-cizgi { background-color: rgba(40, 20, 34, 0.55); }
+.od-perde.od-toon .ods-kat.isik .ods-yazi { color: rgba(255, 244, 190, 0.70); }
+.od-perde.od-toon .ods-kat.isik .ods-cizgi { background-color: rgba(255, 244, 190, 0.65); }
+.od-perde.od-toon .ods-kart .ods-kart-yazi { color: rgb(40, 32, 66); }
+.od-perde.od-toon.od-karanlik .ods-kart-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
+.od-perde.od-toon .ods-kart .ods-kart-doku.ods-kart-golge {
+    translate: 4px 6px;
+    opacity: 0.50;
+    -unity-background-image-tint-color: rgb(26, 22, 66);
+}

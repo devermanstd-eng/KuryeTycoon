@@ -21,9 +21,11 @@ namespace KuryeTycoon
     /// </summary>
     public partial class GameUI
     {
-        /// <summary>Ödül duvarının üst kısmı: 2 = ödül kurdelesi (yeni), 1 = u371 (çiviye asılı kraft Geri etiketi, boyalı ahşap
-        /// tabela + zımbalı özet şeridi, bantlı not). Eski kod duruyor: 1 yapınca aynen geri gelir.</summary>
-        public static readonly int OdUstStil = 2;
+        /// <summary>Ödül duvarının üst kısmı: 3 = sahnenin parçası (u382; UiAlbumUstSahne.cs: Blender'da duvara eklenen ceviz +
+        /// pirinç onur levhası, zincirle sarkan Geri plakası, "?" kargo etiketi; dosyaları yoksa ya da pencere darsa kurdeleye
+        /// düşer), 2 = ödül kurdelesi (u381), 1 = u371 (çiviye asılı kraft Geri etiketi, boyalı ahşap tabela + zımbalı özet
+        /// şeridi, bantlı not). Eski kodlar duruyor: 2 ya da 1 yapınca aynen geri gelir.</summary>
+        public static readonly int OdUstStil = 3;
 
         Label odAltBaslik;
         Button odSoru;

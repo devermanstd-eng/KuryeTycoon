@@ -1223,3 +1223,101 @@
 .od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-ad.kazanildi,
 .od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-durum.kazanildi { color: rgb(134, 20, 20); }
 .od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-plaka-vida { background-color: rgba(48, 54, 60, 0.9); }
+
+/* ---------------------------------------------------------------- üst kısım: SAHNENİN PARÇASI (GameUI.OdUstStil = 3;
+   UiAlbumUstSahne.cs). Başlık, Geri ve açıklama artık arayüz resmi değil, Blender'da duvara eklenmiş nesneler (ceviz + pirinç
+   onur levhası, zincirle sarkan pirinç Geri plakası, kancaya asılı "?" kargo etiketi; Tools/Blender/odul_duvari.py > "ust
+   kisim"): yamaları (.odc-yama) alt tuvalde, yerleri ve boyları koddan (canli.json > ust; sabit piksel yok). Burada yalnız:
+   • kurdelenin gizlenmesi (.od-ust-gizli: yedek olarak kurulu durur, yer tutmaz),
+   • pirince KAZINAN yazı (.ods-kat × 3: "golge" 1 px yukarıda koyu, "isik" 1 px aşağıda açık pah, "asil" koyu oyuk; kayma
+     koddan; boylar koddan, levhaya sığdırılır). Renkler klasik render'daki fırçalanmış pirince göre,
+   • üstüne gelince yanan parlaklık (.ods-parlak: plakaya spot vurmuş render farkı; basılıyken yarı söner),
+   • iri açıklama etiketi (.ods-kart: render; altında aynı dokunun koyu kopyası = kaymış gölge; yazı mürekkep rengi). */
+.od-perde .od-ust.od-ust-gizli { display: none; }
+.od-perde .ods-kutu {
+    position: absolute;
+    overflow: visible;
+}
+.od-perde .ods-kat {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+.od-perde .ods-kat .ods-yazi {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 12px;
+    white-space: nowrap;
+    letter-spacing: 0.4px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    color: rgba(46, 26, 8, 0.92);
+}
+.od-perde .ods-kat .ods-cizgi {
+    height: 1px;
+    margin: 0;
+    flex-shrink: 0;
+    background-color: rgba(46, 26, 8, 0.70);
+}
+.od-perde .ods-kat.golge .ods-yazi { color: rgba(22, 11, 2, 0.58); }
+.od-perde .ods-kat.golge .ods-cizgi { background-color: rgba(22, 11, 2, 0.45); }
+.od-perde .ods-kat.isik .ods-yazi { color: rgba(255, 232, 170, 0.60); }
+.od-perde .ods-kat.isik .ods-cizgi { background-color: rgba(255, 232, 170, 0.55); }
+.od-perde .ods-parlak-kirp {
+    position: absolute;
+    overflow: hidden;
+}
+.od-perde .ods-parlak {
+    position: absolute;
+    background-size: 100% 100%;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+.od-perde .ods-parlak.ust { opacity: 1; }
+.od-perde .ods-parlak.ust.bas { opacity: 0.45; }
+.od-perde .ods-tik { position: absolute; }
+.od-perde .ods-tik.ust .odc-anahtar-vurgu {
+    border-color: rgba(255, 226, 160, 0.75);
+    background-color: rgba(255, 236, 190, 0.10);
+}
+.od-perde .ods-kart {
+    position: absolute;
+    left: 0; top: 0;
+    width: 400px;
+    height: 250px;
+    opacity: 0;
+    translate: 0 -6px;
+    rotate: -1.2deg;
+    transform-origin: 10% 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+.od-perde .ods-kart.acik { opacity: 1; translate: 0 0; }
+.od-perde .ods-kart-doku {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-size: 100% 100%;
+}
+.od-perde .ods-kart .ods-kart-yazi {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(58, 44, 36);
+    white-space: normal;
+    -unity-text-align: middle-left;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.od-perde.od-karanlik .ods-kart-doku { -unity-background-image-tint-color: rgb(118, 124, 150); }
+.od-perde .ods-kart .ods-kart-doku.ods-kart-golge {
+    translate: 4px 6px;
+    opacity: 0.30;
+    -unity-background-image-tint-color: rgb(0, 0, 0);
+}

@@ -342,6 +342,7 @@ namespace KuryeTycoon
             odulDuvariAcik = false;
             OdBilgiGizle();
             OdKBelgeGoster(false);
+            OdUstKartGoster(false);
             menuIlkKez = true;   // Esc menüsü açıksa düğmedeki "yeni" sayısı tazelensin
             GameSounds.Play(Sfx.Kapat);
         }
@@ -421,8 +422,11 @@ namespace KuryeTycoon
             // yapılınca u371 aynen geri gelir.
             var ust = U.Gecirgen(odPerde, "od-ust");
             odSoru = null; odKBelge = null; odAltBaslik = null; odKBelgeAcik = false;
-            if (OdUstStil == 2) OdUstKurdeleKur(ust);
-            else
+            // u382 (OdUstStil = 3; UiAlbumUstSahne.cs): üst kısım sahnenin parçası (Blender'da duvara eklenen onur levhası, zincirli
+            // Geri plakası, "?" etiketi). Kurdele de kurulur ve YEDEK kalır: sahnedeki nesneler görünürken gizlidir.
+            if (OdUstStil >= 2) OdUstKurdeleKur(ust);
+            if (OdUstStil == 3) OdUstSahneHazirla(ust);
+            if (OdUstStil < 2)
             {
             var geri = U.Dugme(ust, "", OdulDuvariKapat, "pano-geri", "od-geri");
             geri.tooltip = Dil.L("Geri dön (Esc)");
@@ -452,7 +456,8 @@ namespace KuryeTycoon
             odDuvar = U.El(odPerde, "od-duvar");
             odDuvar.style.visibility = Visibility.Hidden;   // ilk ölçekten önce yanlış yerde görünmesin
             odDuvar.RegisterCallback<PointerLeaveEvent>(_ => OdBilgiGizle());
-            if (OdUstStil == 2) OdKBelgeKur();   // açıklama belgesi: duvarın üstünde, odağın altında
+            if (OdUstStil >= 2) OdKBelgeKur();   // açıklama belgesi: duvarın üstünde, odağın altında
+            if (OdUstStil == 3) OdUstKartKur();   // u382: iri açıklama etiketi (UiAlbumUstSahne.cs)
             OdOdakKur();   // en üstte (perdenin son çocuğu): başlığı ve duvarı örter
         }
 
@@ -481,7 +486,7 @@ namespace KuryeTycoon
             var sayfalar = UstalikAlbumu.Sayfalar;
             bool oyunda = GameBootstrap.I != null && GameBootstrap.I.Started;
 
-            if (OdUstStil == 2) OdUstKurdeleYaz(UstalikAlbumu.AcikSayisi, kartlar.Count);
+            if (OdUstStil >= 2) OdUstKurdeleYaz(UstalikAlbumu.AcikSayisi, kartlar.Count);
             else
             {
             U.Metin(odBaslik, Dil.F("Ödül duvarı · {0}. yuva", Tecrube.Yuva + 1));
@@ -497,6 +502,7 @@ namespace KuryeTycoon
             U.Metin(odYardim, Dil.L("Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, ") +
                               Dil.L("küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.") +
                               (oyunda && !UstalikAlbumu.Etkin ? " " + Dil.L("Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.") : ""));
+            if (OdUstStil == 3) OdUstSahneYaz();   // u382: aynı metinler sahnedeki levhaya, Geri plakasına ve iri etikete
 
             // Dil değişince kart listesi yeniden kurulur (Dil.Kur): duvar da yeniden kurulur
             if (!ReferenceEquals(kartlar, odKurulanKartlar)) { OdDuvarKur(kartlar); odKurulanKartlar = kartlar; }
@@ -815,6 +821,8 @@ namespace KuryeTycoon
             foreach (var b in OdulDuvariYerlesim.Basliklar.Values) baslik = Mathf.Min(baslik, b.y);
             if (baslik == float.MaxValue) baslik = 70f;
             yUst = y0 + Mathf.Max(0f, baslik - 12f) / OdulDuvariYerlesim.H * duvarY;
+            // u382: başlık sahnedeki onur levhasındaysa (UiAlbumUstSahne.cs) levha da şeridin içinde kalır (üstten kırpılmaz)
+            if (OdUstSahnede) yUst = Mathf.Min(yUst, Mathf.Max(0f, odUstYer.levha.y0 - 0.014f));
             float fare = 0.842f;   // canli.json yoksa: bugünkü render'da farenin yolunun alt kenarı (fare_on şeridi ~0.785–0.837)
             if (odcYer != null)
             {

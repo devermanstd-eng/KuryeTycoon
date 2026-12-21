@@ -268,6 +268,29 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>u382: ödül duvarının yalnız ÜST KISMI (sahnenin parçası olan başlık eşyaları: duvara vidalı ceviz + pirinç onur
+        /// levhası, zincirle sarkan pirinç Geri plakası, kancaya asılı "?" kargo etiketi ve iri açıklama etiketi), TOON render.
+        /// sahne.png, ışık katmanları ve ödüller yeniden çizilmez: sahnenin küçük bir dikdörtgeni beş kez + iri etiket bir kez
+        /// (tam üretimin küçük bir kesri; birkaç dakika). Çıktı: Resources/UI/OdulDuvariToon/ust.png, ust_isik.png,
+        /// ust_parlak.png, ust_kart.png ve canli.json > ust. Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
+        /// olmalı (diskteki sahne.png ve ~/FoxCourier/hud_icons_final/odul_duvari_toon/ altındaki taban geçişleri kullanılır).
+        /// KURYE_ODUL_SADECE=ust, KURYE_ODUL_STIL=toon. Arayüz: UiAlbumUstSahne.cs (GameUI.OdUstStil = 3).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız üst kısım (toon; levha, Geri, ?)")]
+        static void OdulDuvariUstToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "ust" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>u382: ödül duvarının yalnız üst kısmı, KLASİK render (Resources/UI/OdulDuvari/ust*.png ve canli.json > ust).
+        /// Diskteki klasik sahne.png güncel olmalı. KURYE_ODUL_SADECE=ust. Bkz. toon olanı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız üst kısım (klasik; levha, Geri, ?)")]
+        static void OdulDuvariUstKlasik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "ust" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;
