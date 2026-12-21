@@ -1,5 +1,5 @@
 {
-  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | cark (dongusel: kare + 1 esit durus tam tur, durdugu karede kalir: pedal) | anahtar | saat | secim (tiklanmaz; arayuz kareyi secer. kupa: kare 1 Kolay, 2 Zor, 3 / 4 ayni ikisi masa lambasi sonukken; Normal'de yama yok; cx, cy, r fincanin agzi: buhar); saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). etkilesimler > yazilar: o etkilesimin kareleriyle birlikte yer degistiren baskilar (mont: gogusteki ad ve alt satir): kod + kare dizisi (her kare icin cx, cy, ux, uy, vx, vy; yazilar ile ayni anlam). toz: gunes huzmesi alani. armalar: basili armalar (canta on / yan); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. Arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar).",
+  "aciklama": "Kurulum sahnesi yerlesimi. Tools/Blender/kurulum_sahne.py YAZAR (elle degistirme), UiKurulumSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). tabela: sirket adinin yazildigi levha. katmanlar: sirket rengine boyanan saydam PNG'ler (katman_<kod>.png; renk 0 = ana, 1 = ikincil). hizaX / hizaY: pencere orani resimden farkliyken tasan kismin ne kadari soldan / ustten kirpilir (0-1). etkilesimler: tiklanabilir nesneler. x0..y1 sicak nokta; kx0..ky1 karelerin (e_<kod>_<k>.png, varsa _ana / _ikincil) yeri; tur dizi | cark (dongusel: kare + 1 esit durus tam tur, durdugu karede kalir: pedal) | anahtar | saat | secim (tiklanmaz; arayuz kareyi secer. kupa: kare 1 Kolay, 2 Zor, 3 / 4 ayni ikisi masa lambasi sonukken; Normal'de yama yok; cx, cy, r fincanin agzi: buhar); saat icin cx, cy merkez ve r yaricap (resim genisliginin orani). etkilesimler > yazilar: o etkilesimin kareleriyle birlikte yer degistiren baskilar (mont: gogusteki ad ve alt satir): kod + kare dizisi (her kare icin cx, cy, ux, uy, vx, vy; yazilar ile ayni anlam). toz: gunes huzmesi alani. armalar: basili armalar (canta on / yan); arayuz sirketin simgesini / harfini yazar: cx, cy merkez, ux, uy merkezden sag kenar ortasina, vx, vy merkezden alt kenar ortasina (0-1; x genislige, y yukseklige gore), r, g, b armanin isigi (ikincil katmanin parlakligi; simge rengi bununla carpilir). yazilar: sirket adinin kumasa basildigi duz bolgeler (canta on cebi ve sag yani, mont gogsu, askidaki kaskin yani: kask, beyaz egik); ayni alanlar + oran (bolgenin eni / boyu, metre); r, g, b kumasin (ana katman) isigi. Arayuz kameraya cok yan duran bolgedeki adi gostermez. yazilar > mont_alt: montta adin altindaki kucuk sabit satir (arayuz sirket adini degil o satiri yazar).",
   "surum": 6,
   "genislik": 1920,
   "yukseklik": 1080,
@@ -352,6 +352,19 @@
       "oran": 4.346
     },
     {
+      "kod": "kask",
+      "cx": 0.25137,
+      "cy": 0.27251,
+      "ux": 0.00432,
+      "uy": -0.00261,
+      "vx": -6e-05,
+      "vy": 0.00371,
+      "r": 0.749,
+      "g": 0.7333,
+      "b": 0.7176,
+      "oran": 2.0906
+    },
+    {
       "kod": "canta",
       "cx": 0.48806,
       "cy": 0.84133,
@@ -394,16 +407,10 @@
     "ana": true,
     "ikincil": true,
     "kask": true,
+    "kask_ana": true,
+    "arka_ana": true,
+    "kask_ikincil": false,
+    "arka_ikincil": false,
     "golge": true
-  },
-  "tabelaKatman": {
-    "x0": 0.26354,
-    "y0": 0.16481,
-    "x1": 0.58125,
-    "y1": 0.37315,
-    "px": 0.42239,
-    "py": 0.20257,
-    "ana": true,
-    "ikincil": true
   }
 }
