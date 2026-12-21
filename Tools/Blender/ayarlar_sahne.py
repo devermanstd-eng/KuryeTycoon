@@ -1237,11 +1237,11 @@ def kulaklik_ciz():
     K = AYS_KULAKLIK
     kok_ac_alt("Ays_kulaklik", K['yer'], (0, 0, K['rz']))
     try:
-        kap_m = aluminyum('#AEC8D8', 0.42)
-        ray_m = plastik('#6E8899', 0.62)
-        file_m = ays_file_orgu('#5F7888')
-        yastik_m = kumas('#A2BECE', 0.92, 700.0)
-        ic_m = kumas('#7C95A5', 0.95, 900.0)
+        kap_m = aluminyum('#96C2DE', 0.52)   # u368b: daha belirgin gok mavisi (koyu odada griye kaciyordu)
+        ray_m = plastik('#6C93AE', 0.62)
+        file_m = ays_file_orgu('#6A90A8')
+        yastik_m = kumas('#9CC2D8', 0.92, 700.0)
+        ic_m = kumas('#7A9DB2', 0.95, 900.0)
         celik = metal('#D4D7DA', 0.12, 0.25)
         koyu = plastik('#17191C', 0.5)
         a, b, n = K['kap_a'], K['kap_b'], K['kap_n']
@@ -1521,7 +1521,7 @@ def _kl_kasa(K):
         bm.faces.new((Ot[i], Ob[i], Ob[i2], Ot[i2]))
     bm.faces.new(Ob[::-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return _finish_hud(bm, "Klavye_kasa", aluminyum('#C5C6C3', 0.40), (0, 0, 0), (0, 0, 0), 0.0020, 3, 0, True, 35.0)
+    return _finish_hud(bm, "Klavye_kasa", aluminyum('#E2E3DF', 0.55), (0, 0, 0), (0, 0, 0), 0.0020, 3, 0, True, 35.0)
 
 
 def _kl_tuslar(K):
