@@ -1195,8 +1195,19 @@ def dik_halka(x0, z0, x1, z1):
     return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 
 
+class SeritKontur(list):
+    """serit()'in dondurdugu kapali kontur; yaninda cizginin orta hatti ve eni (ayni birimde). Simge.parca yastik profilli
+    kabartmada (dilim > 2) konturu degil orta hatti kullanir: bkz. kabarik_serit."""
+
+    def __init__(self, kontur, orta, w):
+        list.__init__(self, kontur)
+        self.orta, self.w = [(float(p[0]), float(p[1])) for p in orta], float(w)
+
+
 def serit(noktalar, w, bas=None):
-    """Kalin cizgi (gonyeli kose) ve istenirse ucunda ok basi: kapali kontur. bas = (uzunluk, genislik)."""
+    """Kalin cizgi (gonyeli kose) ve istenirse ucunda ok basi: kapali kontur. bas = (uzunluk, genislik).
+    Ok bassiz cizgide donen liste SeritKontur'dur (orta hat ve en yaninda)."""
+    ham = list(noktalar)
     P = [Vector(p) for p in noktalar]
     if bas:
         uc = P[-1]
@@ -1220,7 +1231,8 @@ def serit(noktalar, w, bas=None):
         out = sol + [P[-1] + nl * bas[1] / 2, uc, P[-1] - nl * bas[1] / 2] + sag[::-1]
     else:
         out = sol + sag[::-1]
-    return [(v.x, v.y) for v in out]
+    kontur = [(v.x, v.y) for v in out]
+    return kontur if bas else SeritKontur(kontur, ham, w)
 
 
 def yildiz_pts(cx, cz, R, r, n=5):
@@ -2617,6 +2629,111 @@ def _y_donme(cx, cz, aci):
     return Matrix.Translation((cx, 0.0, cz)) @ Matrix.Rotation(aci, 4, 'Y') @ Matrix.Translation((-cx, 0.0, -cz))
 
 
+# ------------------------------------------------------------------ kabarik cizgi (simgelerin ince ayrinti cizgileri)
+def serit_halkalari(orta, w, d, r, m=6, uc=4):
+    """Kabarik cizginin kesit halkalari (bpy'siz, saf hesap): orta hat [(x, z)] boyunca, her durakta ayni sayida (t, h) noktasi
+    olan kapali kesit; doner: [[(x, z, h), ...], ...] (h: tabandan yukseklik, 0 .. d). Kesit: dik yanlar, ustte r yaricapli
+    iki ceyrek yay (r = w / 2 ise tek yarim daire), altta duz taban. Uclar: son r'lik kisimda kesit hem enden hem yukseklikten
+    ceyrek daire boyunca daralir (ustten bakinca yuvarlak uc, yandan bakinca yuvarlak alin). Koselerde gonye: serit() ile ayni."""
+    P = []
+    for p in orta:
+        p = (float(p[0]), float(p[1]))
+        if not P or math.hypot(p[0] - P[-1][0], p[1] - P[-1][1]) > 1e-9:
+            P.append(p)
+    n = len(P)
+    if n < 2 or w <= 0 or d <= 0:
+        return []
+    yari = w / 2.0
+    r = min(r, yari, 0.98 * d)
+    r = max(r, 0.02 * min(yari, d))
+    tek = (yari - r) < 0.02 * yari            # yarim daire kesit: iki yay tepede birlesir (cakisik nokta olmasin diye tek yay)
+    if tek:
+        r = yari
+
+    def kesit(q):
+        hw, H, rr = yari - q, d - q, r - q
+        k_ = [(-hw, 0.0)]
+        if tek:
+            for i in range(2 * m + 1):
+                a = math.pi - math.pi * i / (2 * m)
+                k_.append((hw * math.cos(a), H - hw + hw * math.sin(a)))
+        else:
+            for i in range(m + 1):
+                a = math.pi - (math.pi / 2) * i / m
+                k_.append((-hw + rr + rr * math.cos(a), H - rr + rr * math.sin(a)))
+            for i in range(m + 1):
+                a = math.pi / 2 - (math.pi / 2) * i / m
+                k_.append((hw - rr + rr * math.cos(a), H - rr + rr * math.sin(a)))
+        k_.append((hw, 0.0))
+        return k_
+
+    def yon(a, b):
+        u, v = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(u, v)
+        return (u / L, v / L), L
+
+    def halka(p, nrm, kat, q):
+        return [(p[0] + t * kat * nrm[0], p[1] + t * kat * nrm[1], h) for t, h in kesit(q)]
+
+    yonler = [yon(P[i], P[i + 1]) for i in range(n - 1)]
+    a0 = math.radians(12.0)                    # uctaki ilk halka: sifir enli olmasin (kapak yuzu dejenere olmasin)
+
+    def uc_halkalari(p, dv, L):
+        """Uctan (p) cizginin icine dogru (dv) dizili halkalar: en dar (kapak) -> tam kesit."""
+        nrm = (-dv[1], dv[0])
+        sinir = (0.45 if n == 2 else 0.9) * L
+        olcek = min(1.0, sinir / (r * math.cos(a0)))
+        out = []
+        for k in range(uc + 1):
+            a = a0 + (math.pi / 2 - a0) * k / uc
+            x = r * (math.cos(a0) - math.cos(a)) * olcek
+            out.append(halka((p[0] + dv[0] * x, p[1] + dv[1] * x), nrm, 1.0, r * (1.0 - math.sin(a))))
+        return out
+
+    (d0, L0), (d1, L1) = yonler[0], yonler[-1]
+    halkalar = uc_halkalari(P[0], d0, L0)
+    for i in range(1, n - 1):
+        da, db = yonler[i - 1][0], yonler[i][0]
+        n1, n2 = (-da[1], da[0]), (-db[1], db[0])
+        mx, mz = n1[0] + n2[0], n1[1] + n2[1]
+        ml = math.hypot(mx, mz)
+        mt = (mx / ml, mz / ml) if ml > 1e-9 else n1
+        halkalar.append(halka(P[i], mt, 1.0 / max(0.35, mt[0] * n1[0] + mt[1] * n1[1]), 0.0))
+    # son uc: ayni halkalar, yonu ters cevrilmis cizgiye gore kurulur; sol / sag yer degistirmesin diye kesit ters cevrilir
+    son = uc_halkalari(P[-1], (-d1[0], -d1[1]), L1)
+    halkalar.extend([h[::-1] for h in son[::-1]])
+    return halkalar
+
+
+def kabarik_serit(orta, w, y_on, d, mat, pah, dilim=6, ad="simge"):
+    """Yastik profilli kabarik cizgi: orta hat (dunya, XZ) boyunca suprulmus kesit; tabani y_on'da, tepesi y_on - d'de.
+    NEDEN: eskiden cizginin konturu tek cokgen (n-gen) olarak kaldirilip BEVEL ile yuvarlaniyordu. Yastik kabartmada pah
+    eni (kalinligin ~0,9'u, ~4-5 mm) cizginin kendi eninden (~3-4 mm) buyuk; egri (icbukey) ince cokgende pah iceri tasip ust
+    yuzu ters ceviriyor, yuz yayin iki ucunu birlestiren kirise kadar yayiliyordu: yayin icbukey tarafinda (bulutun kumesi,
+    gunesin ici, kasenin ici, hilalin ici, bayragin dalgalari) simsiyah yama. Burada n-gen ve bevel yok: yalniz dortgenler."""
+    H = serit_halkalari(orta, w, d, pah, max(2, int(dilim)))
+    if len(H) < 2:
+        return None
+    bm = bmesh.new()
+    V = [[bm.verts.new((x, y_on - h, z)) for x, z, h in hal] for hal in H]
+    m = len(V[0])
+    for a in range(len(V) - 1):
+        A, B = V[a], V[a + 1]
+        for k in range(m):
+            k2 = (k + 1) % m
+            try:
+                bm.faces.new((A[k], A[k2], B[k2], B[k]))
+            except ValueError:
+                pass
+    for kapak in (V[0], V[-1][::-1]):          # uc kapaklari: kucuk, disbukey kesit cokgeni
+        try:
+            bm.faces.new(kapak)
+        except ValueError:
+            pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return yumusat(nesne(ad, bm, mat, True))
+
+
 # ------------------------------------------------------------------ simgeler (birim kare [-1, 1], u saga, v yukari)
 class Simge:
     """Birim karedeki simge parcalarini dunyaya tasir; her parca bir onceki katmanin onune hafifce kabarir.
@@ -2631,6 +2748,12 @@ class Simge:
 
     def parca(self, pts, kat=1.0, mat=None, pah=None):
         d = self.d * kat
+        if self.dilim > 2 and isinstance(pts, SeritKontur):
+            # ince cizgi: n-gen + bevel yerine suprulmus kesit (bevel egri ince cokgende ust yuzu ters cevirip siyah yama yapiyordu)
+            o = kabarik_serit(self.W(pts.orta), pts.w * self.yari, self.y_on, d, mat or self.mat,
+                              d * (self.pah if pah is None else pah), self.dilim)
+            if o is not None:
+                return o
         return prizma(self.W(pts), self.y_on - d, d, mat or self.mat, pah=d * (self.pah if pah is None else pah), ad="simge",
                       yumusak=self.dilim > 2, parca=self.dilim)
 
