@@ -374,9 +374,9 @@ namespace KuryeTycoon
                 bool sec = k.bolum == amAyarBolum;
                 k.vurgu?.EnableInClassList("secili", sec);
                 k.ayrac?.EnableInClassList("secili", sec);
-                // seçili etiket turuncu zeminde koyu yazı (genel gs-dg kuralı yazıyı açık bırakıyordu; satır içi stil USS'i ezer)
+                // seçili etiketin yazı rengi palete göre (UiAyarlarTabela.cs > AysEtiketPalet; şimdiki: turuncu zeminde koyu yazı. genel gs-dg kuralı yazıyı açık bırakıyordu; satır içi stil USS'i ezer)
                 if (k.etiket != null)
-                    k.etiket.style.color = sec ? new StyleColor(aysToon ? new Color32(36, 26, 58, 255) : new Color32(46, 24, 10, 255)) : new StyleColor(StyleKeyword.Null);
+                    k.etiket.style.color = sec ? new StyleColor((Color)AysEtiketSeciliYaziRengi(aysToon)) : new StyleColor(StyleKeyword.Null);
             }
         }
 

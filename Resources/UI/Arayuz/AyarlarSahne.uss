@@ -680,6 +680,81 @@
     scale: 1 1;
 }
 
+/* ---- ETİKET PALETLERİ (çekmece etiketleri: normal / üstünde / seçili): kökte "ays-raf-N" sınıfı (UiAyarlarTabela.cs >
+   AysEtiketPalet; Simdiki = sınıf yok = yukarıdaki kurallar). Renk tablosu ve önizleme: Tools/ayarlar_raf_paletleri.py
+   (aşağıdaki blok oradan ÜRETİLİR: elle düzenleme). Seçili yazının rengi ayrıca koddan satır içi konur. */
+/* >>> ays-raf: etiket (üretilen) */
+/* 1 · Pirinç levha (kazıma yazı; seçili: koyu zemin, pirinç yazı) */
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket { background-color: rgb(176, 142, 84); border-color: rgb(112, 84, 44); color: rgb(52, 34, 16); text-shadow: 0px 1px 0px rgba(255, 236, 190, 0.55); }
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(206, 172, 108); border-color: rgb(128, 96, 50); color: rgb(40, 26, 12); text-shadow: 0px 1px 0px rgba(255, 244, 210, 0.65); }
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-raf-1 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(58, 38, 24); border-color: rgb(226, 186, 110); color: rgb(242, 208, 132); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+/* 2 · Krem emaye etiket (seçili: bordo) */
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket { background-color: rgb(236, 226, 202); border-color: rgb(176, 160, 128); color: rgb(66, 42, 26); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(250, 244, 226); border-color: rgb(140, 40, 48); color: rgb(124, 30, 40); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-raf-2 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(138, 34, 44); border-color: rgb(84, 16, 24); color: rgb(255, 240, 216); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+/* 3 · Yeşil emaye (seçili: krem, yeşil yazı) */
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket { background-color: rgb(36, 82, 64); border-color: rgb(20, 50, 40); color: rgb(238, 230, 204); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(52, 110, 86); border-color: rgb(24, 60, 46); color: rgb(255, 250, 232); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-raf-3 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(238, 228, 198); border-color: rgb(36, 82, 64); color: rgb(24, 62, 46); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+/* 4 · Ceviz kakma (seçili: bakır) */
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket { background-color: rgb(72, 44, 28); border-color: rgb(44, 26, 16); color: rgb(224, 196, 156); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(100, 62, 38); border-color: rgb(196, 112, 66); color: rgb(246, 222, 186); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-raf-4 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(198, 112, 64); border-color: rgb(120, 58, 28); color: rgb(40, 20, 10); text-shadow: 0px 0px 0px rgba(0, 0, 0, 0); }
+/* 5 · Dymo şerit (siyah; seçili: kırmızı) */
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket { background-color: rgb(26, 26, 30); border-color: rgb(8, 8, 10); color: rgb(244, 244, 240); text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.45); }
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(62, 62, 68); border-color: rgb(20, 20, 24); color: rgb(255, 255, 255); text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.45); }
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-raf-5 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(192, 40, 38); border-color: rgb(120, 18, 20); color: rgb(255, 255, 255); text-shadow: 0px 1px 0px rgba(0, 0, 0, 0.40); }
+/* <<< ays-raf: etiket */
+/* ---- ETİKET VURGUSU: palet Simdiki'yken (kara tahta levha aynen) yalnız üstünde / seçili renkleri: kökte "ays-etv-N" sınıfı
+   (UiAyarlarTabela.cs > AysEtiketVurgu; Simdiki = sınıf yok). Blok Tools/ayarlar_raf_paletleri.py'den ÜRETİLİR. */
+/* >>> ays-raf: vurgu (üretilen) */
+/* A · Tebeşir kremi (seçili: krem zemin, koyu yazı; üstünde: açılmış kara tahta + tebeşir çizgi) */
+.gs.ays.ays-etv-1 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-etv-1 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(74, 78, 90); border-color: rgb(226, 220, 204); color: rgb(255, 255, 255); }
+.gs.ays.ays-etv-1 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-etv-1 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-etv-1 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(238, 230, 208); border-color: rgb(168, 150, 118); color: rgb(40, 36, 44); }
+/* B · Bakır / pas turuncu (seçili: bakır zemin, koyu yazı; üstünde: sıcak koyu + bakır çizgi) */
+.gs.ays.ays-etv-2 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-etv-2 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(70, 56, 52); border-color: rgb(214, 128, 80); color: rgb(246, 196, 160); }
+.gs.ays.ays-etv-2 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-etv-2 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-etv-2 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(208, 116, 66); border-color: rgb(126, 58, 28); color: rgb(44, 20, 8); }
+/* C · Tebeşir yeşili (seçili: okul tahtası yeşili, krem yazı; üstünde: yeşilimsi koyu + açık yeşil çizgi) */
+.gs.ays.ays-etv-3 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-etv-3 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(52, 66, 62); border-color: rgb(128, 184, 150); color: rgb(196, 232, 208); }
+.gs.ays.ays-etv-3 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-etv-3 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-etv-3 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(58, 112, 88); border-color: rgb(28, 66, 50); color: rgb(246, 242, 224); }
+/* D · Tebeşir çerçeve (seçili: levha koyu kalır, 2 px tebeşir çerçeve; üstünde: soluk çerçeve) */
+.gs.ays.ays-etv-4 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-etv-4 Button.gs-dg.ays-etiket.ustunde { background-color: rgba(255, 255, 255, 0.07); border-color: rgba(244, 238, 220, 0.50); border-width: 1px; color: rgb(255, 255, 255); }
+.gs.ays.ays-etv-4 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-etv-4 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-etv-4 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(30, 32, 40); border-color: rgb(244, 238, 220); border-width: 2px; color: rgb(255, 246, 222); }
+/* E · Bordo / mühür kırmızısı (seçili: bordo zemin, krem yazı; üstünde: bordomsu koyu + gül çizgi) */
+.gs.ays.ays-etv-5 Button.gs-dg.ays-etiket:hover,
+.gs.ays.ays-etv-5 Button.gs-dg.ays-etiket.ustunde { background-color: rgb(72, 50, 56); border-color: rgb(206, 110, 104); color: rgb(255, 216, 206); }
+.gs.ays.ays-etv-5 Button.gs-dg.ays-etiket.secili,
+.gs.ays.ays-etv-5 Button.gs-dg.ays-etiket.secili:hover,
+.gs.ays.ays-etv-5 Button.gs-dg.ays-etiket.secili.ustunde { background-color: rgb(150, 44, 46); border-color: rgb(88, 18, 22); color: rgb(255, 238, 214); }
+/* <<< ays-raf: vurgu */
+
 /* üst satır: "← Ana menü" düğmesi, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
 .ays-ust {
     position: absolute;
