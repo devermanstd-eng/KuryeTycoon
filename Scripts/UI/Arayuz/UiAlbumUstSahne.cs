@@ -17,7 +17,9 @@ namespace KuryeTycoon
         public ScKesit yama, levha, levhaYazi, geri, geriYazi, soru, kart, kartYazi;
         public int lamba = -1;
         public bool Gecerli => yama != null && yama.Gecerli && levha != null && levha.Gecerli && levhaYazi != null && levhaYazi.Gecerli
-            && geri != null && geri.Gecerli && geriYazi != null && geriYazi.Gecerli;
+            && geri != null && geri.Gecerli;
+        /// <summary>u384: Geri madalyasında yazı yok (kabartma ok); geriYazi yalnız yazılı bir Geri nesnesinde (u382 / u383) gelir.</summary>
+        public bool GeriYazili => geriYazi != null && geriYazi.Gecerli;
     }
 
     [Serializable]
@@ -36,16 +38,17 @@ namespace KuryeTycoon
     /// Ödül duvarının üst kısmı, "sahnenin parçası" (OdUstStil = 3). Önceki denemelerin hepsi (u368 pirinç tabela, u370 yeşil
     /// tabelalar, u371 ahşap tabela + kraft etiket + bantlı not, u381 ödül kurdelesi) render edilmiş 3B sahnenin üstüne
     /// yapıştırılmış düz 2B arayüz resimleriydi: "ucuz, sahneyle uyumsuz". Burada üst kısım Blender'da sahneye eklenmiş GERÇEK
-    /// nesneler (aynı ışık, aynı malzeme, aynı toon geçişi; Tools/Blender/odul_duvari.py > "ust kisim"). u382'de başlık ceviz +
-    /// pirinç onur levhası, Geri zincirli pirinç plakaydı; oyuncu yalnız "?" kargo etiketini beğendi. u383: hepsi o aileden:
-    ///  • Başlık: en soldaki panonun solunda duvara iki çiviyle çakılı BÜYÜK krem karton kargo etiketi (kesik köşe, kuşgözü,
-    ///    sicim, kırmızı baskı çerçeve). Yazı alanı render'da boş; "Ödül duvarı" ve altındaki "3. yuva · 9 / 11 kart açıldı"
-    ///    düz koyu MÜREKKEPLE (baskı gibi; net) yazılır; gerçek yazı tipiyle ölçülüp alana sığdırılır (SigOlc / SigSatir).
-    ///    (Kazıma için kurulan üç kopyadan "golge" ve "isik" USS'te gizli; pirince dönülürse yeniden açılır.)
-    ///  • Geri: başlığın altında bir çividen V sicimle sarkan küçük etiket (oku render'da kırmızı baskı; yazısı burada).
-    ///    Tıklanan alan etiketin ekrandaki kutusu. Üstüne gelince etikete spot vurmuş hali (ust_parlak.png) belirir.
-    ///  • Açıklama: çiviye asılı "?" etiketi; üstüne gelince / tıklayınca AYNI etiket öne gelir (ust_kart.png: dik, kuşgözlü,
-    ///    sicimli, kâğıdı bükülmüş ayrı render; küçük etiketin altından büyüyerek çıkar), yazısı üstüne yazılır.
+    /// nesneler (aynı ışık, aynı malzeme, aynı toon geçişi; Tools/Blender/odul_duvari.py > "ust kisim"). u382: ceviz + pirinç
+    /// levha ve zincirli plaka (donuk); u383: hepsi kargo etiketi (net, ama "ödülle alakalı değil"). u384: sahnedeki ÖDÜL ailesi:
+    ///  • Başlık: en soldaki panonun solunda duvara asılı ÇERÇEVELİ BELGE (panodaki belgelerin yatay eşi: ceviz çerçeve, krem
+    ///    paspartu ve kâğıt, sağında altın folyo + kırmızı mum mühür). Yazı alanı render'da boş; "Ödül duvarı" ve altındaki
+    ///    "3. yuva · 9 / 11 kart açıldı" düz koyu MÜREKKEPLE yazılır; gerçek yazı tipiyle ölçülüp alana sığdırılır (SigOlc /
+    ///    SigSatir). (Kazıma için kurulan üç kopyadan "golge" ve "isik" USS'te gizli.)
+    ///  • Geri: belgenin altında çiviye asılı küçük ALTIN MADALYA (panodaki madalyanın yeşil-sarı kurdelesiyle); yüzünde
+    ///    kabartma sola ok. Yazısı YOK (canli.json'da geriYazi gelmez: yazı öğeleri kurulmaz; ipucu "Geri dön (Esc)").
+    ///    Tıklanan alan madalyanın ekrandaki kutusu. Üstüne gelince madalyaya spot vurmuş hali (ust_parlak.png) belirir.
+    ///  • Açıklama: çiviye asılı "?" kargo etiketi (u383'teki gibi); üstüne gelince / tıklayınca AYNI etiket öne gelir
+    ///    (ust_kart.png: küçük etiketin altından büyüyerek çıkar), yazısı üstüne yazılır.
     /// Nesneler sahne.png'de YOK: sahnenin küçük bir dikdörtgeninin yamaları (ust.png lambalar sönük, ust_isik.png en yakın
     /// lamba yanarken; alt tuvalde, karartmanın altında: ışık anahtarı kapanınca sahneyle birlikte kararır). Yerler
     /// canli.json > ust'tan (sabit piksel yok). Toon'da toon klasörünün kendi canli.json'u ve yamaları aranır. Başlığın
@@ -167,23 +170,27 @@ namespace KuryeTycoon
             var kap = odcYazi ?? odcAlt;
             string[] ek = { "golge", "isik", "asil" };   // dil:yok
             odsLevhaKutu = U.Gecirgen(kap, "ods-kutu");
-            odsGeriKutu = U.Gecirgen(kap, "ods-kutu");
+            bool geriYazili = u.GeriYazili;
+            odsGeriKutu = geriYazili ? U.Gecirgen(kap, "ods-kutu") : null;
             for (int i = 0; i < 3; i++)
             {
                 var kat = U.Gecirgen(odsLevhaKutu, "ods-kat", ek[i]);
                 odsBaslik[i] = U.Kalin(kat, "", "ods-yazi", "ods-baslik");
                 odsCizgi[i] = U.Gecirgen(kat, "ods-cizgi");
                 odsAlt[i] = U.Yazi(kat, "", "ods-yazi", "ods-alt");
+                // kenar kopyalarının kayması: gölge 1 px yukarı (oyuğun üst iç kenarı), ışık 1 px aşağı (alt pah)
+                if (i == 0) kat.style.translate = new Translate(0f, -1f);
+                else if (i == 1) kat.style.translate = new Translate(0.4f, 1f);
+                if (!geriYazili) continue;
                 var gkat = U.Gecirgen(odsGeriKutu, "ods-kat", ek[i]);
                 odsGeri[i] = U.Kalin(gkat, "", "ods-yazi", "ods-geri");
-                // kenar kopyalarının kayması: gölge 1 px yukarı (oyuğun üst iç kenarı), ışık 1 px aşağı (alt pah)
-                if (i == 0) { kat.style.translate = new Translate(0f, -1f); gkat.style.translate = new Translate(0f, -1f); }
-                else if (i == 1) { kat.style.translate = new Translate(0.4f, 1f); gkat.style.translate = new Translate(0.4f, 1f); }
+                if (i == 0) gkat.style.translate = new Translate(0f, -1f);
+                else if (i == 1) gkat.style.translate = new Translate(0.4f, 1f);
             }
-            if (OdToon.Acik) { AmToonYaziUygula(odsLevhaKutu); AmToonYaziUygula(odsGeriKutu); }
+            if (OdToon.Acik) { AmToonYaziUygula(odsLevhaKutu); if (odsGeriKutu != null) AmToonYaziUygula(odsGeriKutu); }
             odsBaslik[2].RegisterCallback<GeometryChangedEvent>(_ => OdUstSahneSigdir());
             odsAlt[2].RegisterCallback<GeometryChangedEvent>(_ => OdUstSahneSigdir());
-            odsGeri[2].RegisterCallback<GeometryChangedEvent>(_ => OdUstSahneSigdir());
+            if (odsGeri[2] != null) odsGeri[2].RegisterCallback<GeometryChangedEvent>(_ => OdUstSahneSigdir());
 
             // tıklanan alanlar: üst tuvalde (sahnenin geri kalanı tıklamayı geçirir)
             var imlec = new StyleCursor(new UnityEngine.UIElements.Cursor { texture = KeImlecDoku(), hotspot = new Vector2(11f, 11f) });
@@ -308,9 +315,9 @@ namespace KuryeTycoon
             OdUstParlakKoy(odsGeriParlakKirp, odsGeriParlak, u.geri, 12f * pm);
             OdUstParlakKoy(odsSoruParlakKirp, odsSoruParlak, u.soru, 10f * pm);
             OdcKutuKoy(odsLevhaKutu, u.levhaYazi);
-            OdcKutuKoy(odsGeriKutu, u.geriYazi);
+            if (odsGeriKutu != null) OdcKutuKoy(odsGeriKutu, u.geriYazi);
             // tıklanan alanlar nesneden biraz geniş (küçük pencerede de rahat tıklansın)
-            OdcKutuKoy(odsGeriTik, u.geri, Mathf.Max(4f, (30f - (u.geri.y1 - u.geri.y0) * dy) * 0.5f));
+            OdcKutuKoy(odsGeriTik, u.geri, Mathf.Max(4f, (34f - (u.geri.x1 - u.geri.x0) * dg) * 0.5f));
             if (odsSoruTik != null) OdcKutuKoy(odsSoruTik, u.soru, Mathf.Max(5f, (30f - (u.soru.x1 - u.soru.x0) * dg) * 0.5f));
 
             float pw = odPerde.layout.width, ph = odPerde.layout.height;
@@ -381,22 +388,22 @@ namespace KuryeTycoon
         {
             if (!odsAktif || !odsGorunur || odUstYer == null || odcDg < 2f) return;
             Label lb = odsBaslik[2], la = odsAlt[2], lg = odsGeri[2];
-            if (lb == null || la == null || lg == null || lb.panel == null) return;
+            if (lb == null || la == null || lb.panel == null) return;
             var u = odUstYer;
             float bw = (u.levhaYazi.x1 - u.levhaYazi.x0) * odcDg, bh = (u.levhaYazi.y1 - u.levhaYazi.y0) * odcDy;
-            float gw = (u.geriYazi.x1 - u.geriYazi.x0) * odcDg, gh = (u.geriYazi.y1 - u.geriYazi.y0) * odcDy;
+            float gw = lg != null ? (u.geriYazi.x1 - u.geriYazi.x0) * odcDg : 0f, gh = lg != null ? (u.geriYazi.y1 - u.geriYazi.y0) * odcDy : 0f;
             if (bw < 8f || bh < 6f) return;
             var fd = lb.resolvedStyle.unityFontDefinition;
             string yaziTipi = (fd.fontAsset != null ? fd.fontAsset.name : "") + "/" + (fd.font != null ? fd.font.name : "");
-            string anahtar = lb.text + "|" + la.text + "|" + lg.text + "|" + bw.ToString("F1") + "|" + bh.ToString("F1") + "|" + gw.ToString("F1") + "|" + yaziTipi;
+            string anahtar = lb.text + "|" + la.text + "|" + (lg != null ? lg.text : "") + "|" + bw.ToString("F1") + "|" + bh.ToString("F1") + "|" + gw.ToString("F1") + "|" + yaziTipi;
             if (anahtar == odsSigAnahtar) return;
             var ob = SigOlc(lb);
             if (ob == null) return;   // henüz yerleşmedi: sonraki yerleşim olayında
             bool altVar = !string.IsNullOrEmpty(la.text);
             var oa = altVar ? SigOlc(la) : null;
             if (altVar && oa == null) return;
-            var og = SigOlc(lg);
-            if (og == null) return;
+            var og = lg != null ? SigOlc(lg) : null;
+            if (lg != null && og == null) return;
             odsSigAnahtar = anahtar;
 
             const float EnAz = 6f, AltEnAz = 6.5f;
@@ -423,7 +430,7 @@ namespace KuryeTycoon
             }
             if (fa <= 0f) fb = Tek(ob, bh * 0.66f / Mathf.Max(0.9f, oranB * 0.8f), en);   // yalnız başlık
             if (fb <= 0f) fb = EnAz;
-            float fg = gw > 6f && gh > 5f ? Tek(og, gh * 0.80f / Mathf.Max(0.9f, (og.satirY / og.f0) * 0.8f), gw * 0.96f) : 0f;
+            float fg = og != null && gw > 6f && gh > 5f ? Tek(og, gh * 0.80f / Mathf.Max(0.9f, (og.satirY / og.f0) * 0.8f), gw * 0.96f) : 0f;
             if (fg <= 0f) fg = EnAz;
             for (int i = 0; i < 3; i++)
             {
