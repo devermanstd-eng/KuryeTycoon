@@ -227,12 +227,26 @@ namespace KuryeTycoon
         /// toon'da panonun üstündeki dalgalı bez afiş (UiKayitlarAfis.cs, bez_afis.png), klasikte üst satırdaki açıklama. Eski
         /// kod duruyor; Erman beğenmezse yalnız bunu false yapmak yeter. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
         static readonly bool KysAfisBaslikAlti = true;
-        /// <summary>u378 (Erman: "Bağlı olmasına gerek yok, anahtarlığı daha da yukarı al, altına afişi duvara yapıştır"): yukarıdaki
-        /// bez pano iple asılı değil, askılığın altında duvara YAPIŞTIRILMIŞ: ip ve esinti yok, dört köşesinde kâğıt bant, kuşgözsüz
-        /// doku (ArayuzToon/bez_pano_duz.png), sağındaki dik boruya ve altındaki sigorta kutusuna değmez (UiKayitlarBez.cs).
-        /// true → u377'deki hâl, birebir: tahtanın iki vidasına iple asılı, esintide salınan pano (kod ve doku duruyor).
-        /// Yalnız KysAfisBaslikAlti açıkken anlamlı.</summary>
-        static readonly bool KysBezIpli = false;
+        /// <summary>Açıklama bezinin (UiKayitlarBez.cs) duvara nasıl tutturulduğu; yalnız KysAfisBaslikAlti açıkken anlamlı.
+        /// Üç hâlin de kodu ve dokusu duruyor; geri dönmek için yalnız <see cref="KysBezTutturma"/> değişir.</summary>
+        enum KysBezTut
+        {
+            /// <summary>u379 (Erman: "Tek bantla arkasından duvara yapıştırılmış gibi olsun. Bantlar görünmesin, o yüzden bez
+            /// sürekli sallanır hâlde olsun. Köşelerinden bantlı olmasın."): üst kenarının ORTASINDAN, arkasındaki tek (görünmeyen)
+            /// bantla tutturulmuş; geri kalanı serbest: hava akımında sürekli, sakin salınır (tutturma noktası çevresinde küçük
+            /// sarkaç dönüşü, kumaşta ince dalga, duvardaki gölgesi bez kalktıkça kayar). Bant, ip, kuşgözü görünmez.
+            /// Doku ArayuzToon/bez_pano_serbest.png. Yer, boy, yazı sığdırma ve sınırlar KoseBant ile aynı.</summary>
+            ArkadanBant = 0,
+            /// <summary>u378 (Erman: "Bağlı olmasına gerek yok, anahtarlığı daha da yukarı al, altına afişi duvara yapıştır"):
+            /// duvara YAPIŞIK, kıpırdamaz; dört köşesinde görünür kâğıt bant, kuşgözsüz doku (ArayuzToon/bez_pano_duz.png),
+            /// sağındaki dik boruya ve altındaki sigorta kutusuna değmez.</summary>
+            KoseBant = 1,
+            /// <summary>u377: tahtanın iki vidasına iple asılı, kuşgözlü, esintide salınan pano (ArayuzToon/bez_pano.png).</summary>
+            Ipli = 2
+        }
+        /// <summary>Açıklama bezinin tutturulma hâli: 0 = ArkadanBant (u379, varsayılan), 1 = KoseBant (u378), 2 = Ipli (u377).
+        /// (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly KysBezTut KysBezTutturma = KysBezTut.ArkadanBant;
 
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
@@ -349,8 +363,8 @@ namespace KuryeTycoon
             // u372 deneme: başlık anahtar askısının tahtasına kazınır, eski başlık / tabela gizlenir (UiKayitlarKazima.cs >
             // KysBaslikKazima; sığmazsa ya da tahta görünmüyorsa eski başlık kalır)
             KysKazimaKur(baslikYazi, Dil.L("Kayıtlı oyunlar"));
-            // u377 deneme: açıklama askılığın altında dikdörtgen bez panoda (u378: iple asılı değil, duvara bantla yapıştırılmış;
-            // KysBezIpli); eski açıklama (toon: dalgalı afiş, klasik: üst satır) gizlenir (UiKayitlarBez.cs; anahtar:
+            // u377 deneme: açıklama askılığın altında dikdörtgen bez panoda (u379: üst ortasından arkadan tek bantla
+            // tutturulmuş, salınır; KysBezTutturma); eski açıklama (toon: dalgalı afiş, klasik: üst satır) gizlenir (UiKayitlarBez.cs; anahtar:
             // KysAfisBaslikAlti; yer yoksa ya da pano ekrana sığmıyorsa eskisi kalır)
             KysBezKur(aciklamaYazi, geriDg);
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");

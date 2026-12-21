@@ -1,8 +1,13 @@
 # Kurye Tycoon · Kayıtlı oyunlar ekranı: açıklama yazısının DİKDÖRTGEN bez panosu (u377 deneme; UiKayitlarBez.cs).
 # Çıktı: Resources/UI/ArayuzToon/bez_pano.png (u377: iple asılı; kuşgözlü) ve bez_pano_duz.png (u378: duvara bantla
-# YAPIŞTIRILMIŞ; UiKayitlarSahne.cs > KysBezIpli = false). İkisi aynı kumaş, aynı dosya düzeni; "duz" olanda kuşgözü ve
+# YAPIŞTIRILMIŞ; UiKayitlarSahne.cs > KysBezTutturma = KoseBant). İkisi aynı kumaş, aynı dosya düzeni; "duz" olanda kuşgözü ve
 # kuşgözlerinden inen gergi kırışıkları yok (asılı değil, köşeleri bantlı: bantları arayüz çizer, OdulArayuz/bant*.png),
 # gölgesi duvara oturmuş (kayması 2,6 × 4,0 → 1,1 × 1,7 px, biraz daha soluk).
+# u379: bez_pano_serbest.png (KysBezTutturma = ArkadanBant: üst kenarının ortasından, arkasındaki tek bantla tutturulmuş,
+# geri kalanı serbest, sürekli salınır). Aynı kuşgözsüz kumaş; üst ortadaki tutturma noktasından yanlara inen çok hafif iki
+# gergi kırışığı var. GÖLGE BEZİN RESMİNDE YOK: bez duvardan kalkıp indikçe gölgesi kayar, bu yüzden arayüz gölgeyi ayrı bir
+# ağ olarak çizer; dosyanın altında (dikiş şeridinin altında) bezin BEYAZ, yumuşak kenarlı siluetidir (rengi ve saydamlığı
+# koddan: toon lavanta, klasik nötr koyu).
 #
 # Dalgalı bez afişin (bez_afis.png; Tools/Blender/kurulum_form.py > esya_bez_afis, 3B + toon) KUMAŞINDAN türetilir: aynı
 # keten rengi, aynı dokuma (afişin içinden alınan ince doku), aynı kıvrım / leke tonları, aynı kenar bandı, pirinç
@@ -14,6 +19,7 @@
 #                   kurar; USS dilimi kullanılmaz). DİKİŞ ÇİZGİSİ BU RESİMDE YOK: ortası gerilince kesik çizgiler uzayıp
 #                   kısalmasın diye arayüz her dikişi aşağıdaki parçadan tek tek çizer (her boyda aynı dikiş).
 #   alt şerit       tek dikiş parçası: (8, 208)–(24, 216), saydam zeminde koyu kahve kısa çizgi (8 × 4 tasarım pikseli).
+#   (yalnız serbest) dikiş şeridinin altında 640 × 200: gölge silueti, panoyla aynı düzende (10 px pay, 9 dilim).
 # Bu ölçüler UiKayitlarBez.cs'teki KbzDoku* sabitleriyle aynı olmalı.
 #
 # Kullanım (repo kökünden, Unity'ye gerek yok): python3 Tools/kayitlar_bez_pano.py [çıktı klasörü]
@@ -38,6 +44,7 @@ KUSGOZU = (8.8, 8.4, 5.0, 2.7)   # kuşgözü: merkez (bezin köşesinden x, y),
 GOLGE = (2.6, 4.0)       # toon gölgenin kayması (sağa, aşağı)
 GOLGE_DUZ = (1.1, 1.7)   # u378 duvara yapışık bez: gölge bezin hemen dibinde
 GOLGE_ALFA_DUZ = 88
+GOLGE_BULANIK_SERBEST = 1.5   # u379 serbest bez: gölge silueti bezden biraz yumuşak (duvardan kalkık); doku pikseli
 
 # ---- renkler (afişten ölçüldü)
 KETEN = np.array([218, 202, 172], np.float32)
@@ -84,8 +91,10 @@ def maske(ciz, w, h):
     return np.asarray(m.resize((w, h), Image.LANCZOS), np.float32) / 255.0
 
 
-def uret(yapisik=False):
-    """yapisik = False: bez_pano.png (iple asılı, kuşgözlü); True: bez_pano_duz.png (duvara bantlı: kuşgözü ve gergi yok)."""
+def uret(yapisik=False, serbest=False):
+    """yapisik = False: bez_pano.png (iple asılı, kuşgözlü); True: bez_pano_duz.png (duvara bantlı: kuşgözü ve gergi yok).
+    serbest = True: bez_pano_serbest.png (arkadan tek bantla tutturulmuş: kuşgözsüz, gölgesiz + altında gölge silueti)."""
+    yapisik = yapisik or serbest
     w, h = G * K, Y * K
     dokuma, ton = afis_dokusu()
 
@@ -109,6 +118,15 @@ def uret(yapisik=False):
         aci = np.arctan2(dy, np.maximum(dx, 1e-3))
         for a0, guc, en in ((0.30, 0.050, 0.10), (0.62, 0.038, 0.12), (1.00, 0.030, 0.13)):
             gergi += guc * np.exp(-((aci - a0) / en) ** 2) * np.exp(-r / 46.0) * (r > 5.5) * (dx > 0)
+    if serbest:
+        # tek tutturma noktası (üst kenarın ortası): ağırlık oradan taşınır, iki yana aşağı inen çok hafif gergi kırışığı
+        for yon in (1.0, -1.0):
+            dx = (xx / K - (x0 + x1) * 0.5) * yon
+            dy = yy / K - y0
+            r = np.hypot(dx, dy)
+            aci = np.arctan2(dy, np.maximum(dx, 1e-3))
+            for a0, guc, en in ((0.34, 0.026, 0.11), (0.74, 0.020, 0.14)):
+                gergi += guc * np.exp(-((aci - a0) / en) ** 2) * np.exp(-r / 70.0) * (r > 7.0) * (dx > 0)
     tn = tn * (1.0 - gergi)
 
     rgb = np.zeros((h, w, 3), np.float32)
@@ -160,10 +178,10 @@ def uret(yapisik=False):
     gm = gm.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.9))
     golge = Image.new("RGBA", (w, h), GOLGE_RENK + (0,))
     golge.putalpha(Image.fromarray((np.asarray(gm, np.float32) * (ga / 255.0)).astype(np.uint8)))
-    pano = Image.alpha_composite(golge, img)
+    pano = img if serbest else Image.alpha_composite(golge, img)
 
-    # dosya: üstte pano, altta dikiş parçası
-    tam = Image.new("RGBA", (w, h + SERIT * K), (0, 0, 0, 0))
+    # dosya: üstte pano, altta dikiş parçası (serbest: onun da altında gölge silueti)
+    tam = Image.new("RGBA", (w, h + SERIT * K + (h if serbest else 0)), (0, 0, 0, 0))
     tam.paste(pano, (0, 0))
     dm = Image.new("L", (16 * SS, 8 * SS), 0)
     # 8 × 4 tasarım pikselinde ortalı kısa çizgi: 4,3 × 1,05 px, uçları yuvarlak
@@ -181,8 +199,16 @@ def uret(yapisik=False):
     a[h:, :, 0][a[h:, :, 3] == 0] = DIKIS[0]
     a[h:, :, 1][a[h:, :, 3] == 0] = DIKIS[1]
     a[h:, :, 2][a[h:, :, 3] == 0] = DIKIS[2]
+    if serbest:
+        # gölge silueti: bezin kaymamış, beyaz, yumuşak kenarlı kopyası (yeri ve rengi arayüz verir)
+        sm = Image.new("L", (w * SS, h * SS), 0)
+        ImageDraw.Draw(sm).rounded_rectangle([x0 * s, y0 * s, x1 * s - 1, y1 * s - 1], radius=(KOSE + 0.6) * s, fill=255)
+        sm = sm.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(GOLGE_BULANIK_SERBEST))
+        g0 = h + SERIT * K
+        a[g0:, :, :3] = 255
+        a[g0:, :, 3] = np.asarray(sm, np.uint8)
     os.makedirs(CIKTI, exist_ok=True)
-    yol = os.path.join(CIKTI, "bez_pano_duz.png" if yapisik else "bez_pano.png")
+    yol = os.path.join(CIKTI, "bez_pano_serbest.png" if serbest else "bez_pano_duz.png" if yapisik else "bez_pano.png")
     Image.fromarray(a, "RGBA").save(yol, optimize=True)
     print("yazıldı:", yol, a.shape[1], "x", a.shape[0])
 
@@ -190,3 +216,4 @@ def uret(yapisik=False):
 if __name__ == "__main__":
     uret()
     uret(yapisik=True)
+    uret(serbest=True)

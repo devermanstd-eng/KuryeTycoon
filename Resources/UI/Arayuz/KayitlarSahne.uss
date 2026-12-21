@@ -510,7 +510,7 @@
 .gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.golge { color: rgba(26, 12, 4, 0.62); }
 .gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.isik { color: rgba(236, 178, 112, 0.60); }
 /* u377 DENEME: açıklama yazısının dikdörtgen bez panosu (UiKayitlarBez.cs; anahtar: UiKayitlarSahne.cs > KysAfisBaslikAlti): askılığın altında,
-   u378: duvara bantla yapıştırılmış (KysBezIpli = true: tahtanın vidalarına iki iple asılı). Kumaşı (9 dilimli ağ, dikişler, esinti) ve ipleri kod çizer; yer, en, boy ve yazı boyu
+   u379: üst ortasından arkadan tek bantla tutturulmuş, salınır (KysBezTutturma: 1 = u378 köşe bantlı, 2 = u377 tahtanın vidalarına iki iple asılı). Kumaşı (9 dilimli ağ, dikişler, esinti) ve ipleri kod çizer; yer, en, boy ve yazı boyu
    koddan (yerlesim.json'a göre, tasarım pikselinde). Burada yalnız dizilim ve mürekkep rengi (afişteki koyu kahve). */
 .kys-bez-kutu {
     position: absolute;
