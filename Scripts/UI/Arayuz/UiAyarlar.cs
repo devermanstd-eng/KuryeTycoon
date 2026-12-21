@@ -355,18 +355,14 @@ namespace KuryeTycoon
         /// aynı satırları kullanır. dene = true: efektler için "Sesi dene" düğmesi.
         /// </summary>
         /// <summary>
-        /// u165: oyun dili. Başlık seçili dilde ("DİL", "LANGUAGE", "SPRACHE"…); seçili dil İngilizce değilse altında küçük
-        /// "Language" satırı da durur: dili okuyamayan oyuncu da bu bölümü bulabilsin (eskiden başlık her dilde sabit
-        /// "Dil · Language" idi). Seçince hemen geçerli: arayüz yeni dille baştan kurulur (Dil.Degistir).
+        /// u165: oyun dili. Başlık seçili dilde ("DİL", "LANGUAGE", "SPRACHE"…). u389: başlığın altındaki küçük İngilizce
+        /// "Language" satırı kalktı (İngilizce dışındaki her dilde görünüyordu: oyuncu hata sandı). Dili yanlışlıkla değiştiren
+        /// oyuncu yine geri dönebilir: bölümde bayraklar ve her dilin KENDİ adı ("Türkçe", "English", "Deutsch"…) duruyor.
+        /// Seçince hemen geçerli: arayüz yeni dille baştan kurulur (Dil.Degistir).
         /// </summary>
         static void DilAyari(Yazici y)
         {
             y.Bolum(Dil.L("Dil"));
-            if (!Dil.Ingilizce)
-            {
-                var ikinci = y.Ozel("dil-ikinci", () => U.Yazi(null, "", "yz-metin", "kucuk", "soluk", "dil-ikinci"));
-                U.Metin(ikinci, "Language");   // dil:yok (her dilde İngilizce: bölümü bulmak için)
-            }
             // u167: seçince hemen geçerli (arayüz yeni dille yeniden kurulur); kart tıklaması bitince, bir sonraki karede
             y.DilSecim(System.Array.IndexOf(Dil.Diller, Dil.Bul(Dil.Aktif)), v => DilDegistirSonra(Dil.Diller[v].tur));
         }

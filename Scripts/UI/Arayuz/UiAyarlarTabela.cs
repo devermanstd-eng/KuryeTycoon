@@ -27,11 +27,22 @@ namespace KuryeTycoon
         /// okunan), true → Milki'nin "Upgrade" düğmesi gibi koyu kahve dolgu + krem yazı ("ays-geri-koyu").</summary>
         const bool AysGeriKoyu = false;
 
+        /// <summary>Ayarlar ekranının RENK TEMASI: "← Ana menü" düğmesi + bölüm başlığı bandı + seçili seçenek (fosforlu kalem
+        /// dolgusu, tükenmez halka) birlikte değişir. 0 → şimdiki (krem düğme, sarı bant, sarı seçili: USS'in asıl kuralları);
+        /// 1–6 → köke "ays-tema-N" sınıfı eklenir, renkler AyarlarSahne.uss / AyarlarToon.uss'teki ".ays-tema-N" kurallarından:
+        /// 1 A mürekkep laciverti · 2 B kiremit · 3 C adaçayı yeşili · 4 D mühür kırmızısı · 5 E kraft kahve · 6 F mint / teal.
+        /// Renk tablosu ve önizleme: Tools/ayarlar_renk_temalari.py (USS blokları oradan üretilir).</summary>
+        static readonly int AysRenkTema = 1;
+        /// <summary>Tanımlı tema sayısı (USS'teki ".ays-tema-1" … ".ays-tema-6"); dışındaki değer şimdiki renklerde kalır.</summary>
+        const int AysRenkTemaSayisi = 6;
+
         /// <summary>Üst satıra (ays-ust) Milki dilindeki "← Ana menü" hap düğmesini kurar; tıklanınca ana menü.</summary>
         Button AysTabelaKur(VisualElement ust)
         {
             var kap = U.Gecirgen(ust, "ays-geri-kap");
             aysTabelaKap = kap;
+            // renk teması: kök her kuruluşta yeniden yaratılır (AysKur), sınıf burada eklenir
+            if (aysKok != null && AysRenkTema >= 1 && AysRenkTema <= AysRenkTemaSayisi) aysKok.AddToClassList("ays-tema-" + AysRenkTema);   // dil:yok
             var b = new Button(() => AnaEkranaGec(AnaEkran.Menu)) { text = "" };
             b.AddToClassList("ays-geri");
             if (AysGeriKoyu) b.AddToClassList("ays-geri-koyu");

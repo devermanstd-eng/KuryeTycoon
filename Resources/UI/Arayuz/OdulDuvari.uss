@@ -229,8 +229,8 @@
      Üstüne gelince 2 px kalkar, parlama katmanı (.od-kgeri-parlak) belirir, gölgesi uzar; basınca iner. Yazı rengi sabit.
    • Başlık (.od-kurdele): yüksekliği SABİT 48 px (saten şeritleri ezilmesin); eni yazıya göre (uçlar sabit, orta esner).
      Kuyruklar kutunun 26 px dışına ve 8 px aşağısına taşar (doku payı). Lambaların üstündeki şeride sığar.
-   • "?" madalyonu (.od-soru): sabit 34 × 46 (çivi + kısa kurdele + madalya). Belge (.od-kbelge) perdenin çocuğu, yeri
-     koddan (madalyonun altı); kapalıyken saydam, .acik ile belirir. Fareyi tutmaz. */
+   • "?" madalyonu (.od-soru): sabit 34 × 46 (çivi + kısa kurdele + madalya). Üstüne gelince yalnız parlar; tıklayınca
+     açıklama ekranın ortasında, odakta açılır (u389: aşağıda "od-yrd"; eski .od-kbelge kalktı). */
 .od-perde Button.dg.od-kdg,
 .od-perde Button.dg.od-kdg:hover,
 .od-perde Button.dg.od-kdg:active {
@@ -384,41 +384,10 @@
     text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6);
 }
 
-.od-perde .od-kbelge {
-    position: absolute;
-    left: 0; top: 0;
-    width: 336px;
-    padding: 13px 18px 18px 22px;
-    opacity: 0;
-    translate: 0 -6px;
-    transition-property: opacity, translate;
-    transition-duration: 0.14s;
-    transition-timing-function: ease-out;
-}
-.od-perde .od-kbelge.acik { opacity: 1; translate: 0 0; }
-.od-perde .od-kbelge-doku {
-    position: absolute;
-    left: -10px; top: -8px; right: -16px; bottom: -20px;
-    background-image: resource("UI/OdulArayuz/belge");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 48;
-    -unity-slice-top: 44;
-    -unity-slice-right: 116;
-    -unity-slice-bottom: 112;
-    -unity-slice-scale: 0.5px;
-}
-.od-perde .od-kbelge .od-kbelge-yazi {
-    margin: 0;
-    padding: 0;
-    font-size: 12px;
-    color: rgb(58, 44, 36);
-    white-space: normal;
-}
 .od-perde.od-karanlik .od-kgeri-doku,
 .od-perde.od-karanlik .od-kurdele-doku,
 .od-perde.od-karanlik .od-kurdele-sus,
-.od-perde.od-karanlik .od-soru-doku,
-.od-perde.od-karanlik .od-kbelge-doku { -unity-background-image-tint-color: rgb(118, 124, 150); }
+.od-perde.od-karanlik .od-soru-doku { -unity-background-image-tint-color: rgb(118, 124, 150); }
 .od-perde.od-karanlik .od-kbaslik,
 .od-perde.od-karanlik .od-kalt,
 .od-perde.od-karanlik .od-kgeri-yazi { color: rgb(176, 166, 150); }
@@ -858,6 +827,74 @@
     -unity-text-align: upper-center;
 }
 
+/* ------------------------------------------------------------------ "?" açıklaması odakta (u389; UiAlbumYardimOdak.cs; "od-yrd")
+   "?"ye tıklayınca açıklama, ödül odağının katmanında (yukarıdaki .od-odak-arka / .od-odak-karart: aynı bulanık kopya ve
+   koyu örtü) ekranın ortasında açılır. Yer, boy, ölçek, kayma, dönme ve saydamlık her kare koddan; burada görünüm.
+   • .etiket: sahnedeki "?" kargo etiketinin irisi (ust_kart.png; resmi koddan; üstünde "?" yok). Altında aynı dokunun koyu
+     kopyası = kaymış gölge. Sicim ekranın üst kenarına kadar sürer (.od-yrd-sicim: dokudaki sicimin tam üstünde, onunla
+     aynı en ve renk; kartla birlikte ölçeklenir). Yazı alanı ve boyu koddan (canli.json > kartYazi; alana sığdırılır).
+   • .belge: kurdele yedeğinde mühürlü fildişi belge (9 dilimli; dilim ölçeği 0.75: eski küçük belgenin 1,5 katı; iç boşluk
+     ve doku payları da 1,5 kat). Kutunun boyu yazıya göre. Gölgesi dokuda.
+   • .od-yrd-ipucu: kartın dışında, ekranın altında, karartmanın üstünde açık renk küçük yazı. */
+.od-perde .od-yrd {
+    position: absolute;
+    left: 0; top: 0;
+    opacity: 0;
+}
+.od-perde .od-yrd-doku {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.od-perde .od-yrd.etiket .od-yrd-golge {
+    translate: 9px 13px;
+    opacity: 0.34;
+    -unity-background-image-tint-color: rgb(0, 0, 0);
+}
+.od-perde .od-yrd-sicim { display: none; }
+.od-perde .od-yrd.etiket .od-yrd-sicim {
+    display: flex;
+    position: absolute;
+    left: 48.8%;
+    width: 2.2%;
+    bottom: 98.6%;
+    height: 2400px;
+    background-color: rgb(185, 162, 124);
+}
+.od-perde .od-yrd .od-yrd-yazi {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    color: rgb(52, 40, 34);
+    white-space: normal;
+    -unity-text-align: upper-left;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.od-perde .od-yrd.etiket .od-yrd-yazi { position: absolute; }
+.od-perde .od-yrd.belge { padding: 22px 30px 32px 36px; }
+.od-perde .od-yrd.belge .od-yrd-golge { display: none; }
+.od-perde .od-yrd.belge .od-yrd-doku {
+    left: -15px; top: -12px; right: -24px; bottom: -30px;
+    background-image: resource("UI/OdulArayuz/belge");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 48;
+    -unity-slice-top: 44;
+    -unity-slice-right: 116;
+    -unity-slice-bottom: 112;
+    -unity-slice-scale: 0.75px;
+}
+.od-perde .od-yrd.belge .od-yrd-yazi { color: rgb(58, 44, 36); }
+.od-perde .od-odak .od-yrd-ipucu {
+    position: absolute;
+    left: 0; right: 0; bottom: 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(226, 214, 192);
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+}
+
 /* ------------------------------------------------------------------ canlılık ve ışık anahtarı (UiAlbumCanli.cs; "odc-")
    Sahneye bağlı katmanlar odSahne'nin çocukları (ışık katmanlarının üstünde; ödüllerin ve yazıların altında). Tuvaller sahnenin
    ekrandaki yerine kodda oturtulur (OdcOlcekle); öğelerin yeri, saydamlığı, ölçeği koddan: burada geçiş (transition) yok. */
@@ -1233,8 +1270,7 @@
    • etikete MÜREKKEPLE yazı (.ods-kat.asil: düz koyu baskı mürekkebi, net; boylar koddan, alana sığdırılır). u382'nin pirince
      kazıma kopyaları (.ods-kat.golge / .isik) kâğıtta gizli. Başlıkla alt satırın arasındaki çizgi kırmızı baskı,
    • üstüne gelince yanan parlaklık (.ods-parlak: etikete spot vurmuş render farkı; basılıyken yarı söner),
-   • öne gelmiş "?" etiketi (.ods-kart: render; küçük etiketin altından büyüyerek çıkar: transform-origin üst orta; altında
-     aynı dokunun koyu kopyası = kaymış gölge; yazı mürekkep rengi). */
+   • "?" etiketinin açıklaması: u389'da odak katmanına taşındı (aşağıda "od-yrd"; eski .ods-kart kalktı). */
 .od-perde .od-ust.od-ust-gizli { display: none; }
 .od-perde .ods-kutu {
     position: absolute;
@@ -1298,39 +1334,4 @@
 .od-perde .ods-tik.ust .odc-anahtar-vurgu {
     border-color: rgba(255, 226, 160, 0.75);
     background-color: rgba(255, 236, 190, 0.10);
-}
-.od-perde .ods-kart {
-    position: absolute;
-    left: 0; top: 0;
-    width: 230px;
-    height: 330px;
-    opacity: 0;
-    scale: 0.18 0.18;
-    rotate: 7deg;
-    transform-origin: 50% 9%;
-    transition-property: opacity, scale, rotate;
-    transition-duration: 0.12s, 0.20s, 0.20s;
-    transition-timing-function: ease-out;
-}
-.od-perde .ods-kart.acik { opacity: 1; scale: 1 1; rotate: 2.5deg; }
-.od-perde .ods-kart-doku {
-    position: absolute;
-    left: 0; top: 0; right: 0; bottom: 0;
-    background-size: 100% 100%;
-}
-.od-perde .ods-kart .ods-kart-yazi {
-    position: absolute;
-    margin: 0;
-    padding: 0;
-    font-size: 12px;
-    color: rgb(52, 40, 34);
-    white-space: normal;
-    -unity-text-align: upper-left;
-    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-.od-perde.od-karanlik .ods-kart-doku { -unity-background-image-tint-color: rgb(118, 124, 150); }
-.od-perde .ods-kart .ods-kart-doku.ods-kart-golge {
-    translate: 4px 6px;
-    opacity: 0.30;
-    -unity-background-image-tint-color: rgb(0, 0, 0);
 }

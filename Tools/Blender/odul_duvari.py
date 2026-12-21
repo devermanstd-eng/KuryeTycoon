@@ -176,7 +176,11 @@ AYAR = dict(
                           # donuksa artir (1.5-2), patliyorsa azalt (0: yok)
     ust_isik=0.0,         # etiketlerin kendi (yalniz onlara bagli) dolgu spotunun carpani. 0: yok (varsayilan: kagit los duvarda da
                           # acik kaliyor, "?" etiketi boyle begenildi); etiketler los kalirsa 0.3-0.6 dene
-    ust_kart_olcek=2.0,   # iri aciklama etiketinin (ust_kart.png) sahneye gore cozunurluk carpani
+    ust_kart_olcek=3.0,   # iri aciklama etiketinin (ust_kart.png) sahneye gore cozunurluk carpani (u389: 2 -> 3; etiket artik
+                          # ekranin ortasinda, boyunun ~%80'i kadar iri gosteriliyor)
+    ust_kart_soru=0.0,    # iri etiketin ustune "?" basilsin mi. 0 (u389): basilmaz; etiket "?"ye TIKLAYINCA ekranin ortasinda
+                          # odakta acilir, ustunde yalniz aciklama durur: kirmizi cift cizgi kusgozunun hemen altina cikar, yazi
+                          # alani (kartYazi) 11,5 cm yukari uzar. 1: u383'teki gibi (kusgozu, "?", cizgi, yazi)
     # Geri = acil cikis tabelasi (u385; USTK["geri_stil"] == "cikis")
     cikis_isik=1.6,       # tabelanin isikli yuzunun isima gucu, KLASIK render (yuz soluksa artir, patliyorsa azalt)
     cikis_isik_toon=1.0,  # ... TOON render (toon'da isik yayan yuzey kendi renginde cizilir: 1 = dokunun rengi aynen)
@@ -3436,8 +3440,10 @@ if lv:
 #                 SOLA OK (dilden bagimsiz; yazi yok: arayuz ipucu "Geri don (Esc)"). Altin los duvarda donmasin diye YALNIZ
 #                 metal parcalara (madalya, cercevenin boncugu, muhurun folyosu) bagli kucuk bir spot hep yanar (ust_metal_isik).
 #  "?" etiketi  - civiye sicimle asili kucuk dik kargo etiketi, ustunde basili "?" (u383 ile ayni): aciklamayi acar. Aciklama AYNI
-#                 etiketin one gelmis hali (grup "ust_kart": ust_kart.png; dik, kusgozlu, sicimli, kagidi bukulmus; ustunde
-#                 basili "?" ve kirmizi cizgi, altinda yazi alani: kartYazi; sahnenin isiklariyla, saydam zeminde, golgesiz).
+#                 etiketin one gelmis hali (grup "ust_kart": ust_kart.png; dik, kusgozlu, sicimli, kagidi bukulmus; kusgozunun
+#                 altinda kirmizi cift cizgi, altinda yazi alani: kartYazi; sahnenin isiklariyla, saydam zeminde, golgesiz).
+#                 u389: ustunde "?" YOK (AYAR["ust_kart_soru"] = 0): arayuz onu "?"ye tiklayinca ekranin ortasinda, odakta
+#                 acar (UiAlbumYardimOdak.cs); acilan metnin ustunde soru isareti istenmedi. 1 yapinca u383'teki "?" geri gelir.
 # u385: oyuncu madalyayi (ve odul rozeti / yildiz / mini kupa / krem hap seceneklerini) istemedi: "geri donmeyle alakali ama
 #       sahneyle uyumlu bir sey olmasi sart". Geri = garajlarda gercekten bulunan, duvara monte, ICI AYDINLATMALI kucuk yesil
 #       ACIL CIKIS TABELASI (USTK["geri_stil"] = "cikis"; ustk_geri_cikis):
@@ -3484,6 +3490,7 @@ USTK_CIKIS_CER = 0.013            # ... cercevenin eni (kasanin kenarindan difuz
 USTK_CIKIS_Y = DUVAR_Y - USTK_CIKIS_D + 0.0025   # ... difuzorun (isikli yuzun) duzlemi: cercevenin 2,5 mm icinde
 USTK_CIKIS_YAZI = tuple(getattr(odul_resim, "CIKIS_YAZI", None) or (0.535, 0.16, 0.965, 0.84))   # yuzde "Geri" alani (kesir; y ustten)
 USTK_CIKIS_VAR = USTK.get("geri_stil") == "cikis"
+USTK_KART_SORU = float(AYAR.get("ust_kart_soru", 0.0)) > 0.0   # iri etikette "?" baskisi (u389: varsayilan yok)
 
 
 def ustk_cikis_buat(o=None):
@@ -3537,7 +3544,7 @@ def ustk_olcu():
         kanca=(hx, hz),
         etiket=(hx - ew / 2, ez1 - eh, hx + ew / 2, ez1, USTK_ETIKET_Y),
         kart=(kx0, kz0, kx1, kz1, USTK_KART_Y),
-        kart_yazi=(kx0 + 0.060, kz0 + 0.060, kx1 - 0.060, kz1 - 0.325, USTK_KART_Y),
+        kart_yazi=(kx0 + 0.060, kz0 + 0.060, kx1 - 0.060, kz1 - (0.325 if USTK_KART_SORU else 0.210), USTK_KART_Y),
     )
 
 
@@ -3872,9 +3879,10 @@ def ustk_kur():
     for sx_ in (-1.0, 1.0):
         cubuk((kcx + sx_ * 0.008, ky - 0.007, kez + 0.006), (kcx + sx_ * 0.003, ky - 0.010, kz1 + 0.135), 0.0040, M_USTK_SICIM,
               ad="ustk_kart_sicim", parca=12)
-    yazi("?", kcx, ky, kz1 - 0.215, 0.135, M_MUREKKEP, 0.00004, font_al("serif"), ad="ustk_kart_soru")
+    if USTK_KART_SORU:
+        yazi("?", kcx, ky, kz1 - 0.215, 0.135, M_MUREKKEP, 0.00004, font_al("serif"), ad="ustk_kart_soru")
     fx0, fz0, fx1, fz1, _y = o["kart_yazi"]
-    zc_ = fz1 + 0.030                    # "?" ile yazi alani arasinda kirmizi baski cift cizgi
+    zc_ = fz1 + 0.030                    # yazi alaninin ustunde kirmizi baski cift cizgi ("?" varsa onunla yazinin arasinda)
     kutu(fx0, zc_ - 0.0022, fx1, zc_ + 0.0022, ky - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_kart_cizgi")
     kutu(fx0, zc_ - 0.0105, fx1, zc_ - 0.0090, ky - 0.00006, 0.00006, M_USTK_BASKI, ad="ustk_kart_cizgi")
     for p_ in GRUP["ust_kart"][n1:]:

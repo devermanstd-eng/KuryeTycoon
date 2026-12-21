@@ -9,7 +9,8 @@ namespace KuryeTycoon
     /// canli.json > canli > ust). Hepsi sahne.png'de 0–1: yama ust*.png yamalarının dikdörtgeni; levha / levhaYazi onur
     /// levhasının pirinç yüzü ve kazınan yazının alanı; geri / geriYazi zincirle sarkan Geri plakası ve yazı alanı (kazınmış
     /// okun sağı); soru kancaya asılı "?" etiketi; kart / kartYazi iri açıklama etiketinin (ust_kart.png) render'daki
-    /// dikdörtgeni ve içindeki yazı alanı (yalnız oranları kullanılır); lamba ust_isik.png'yi açan sayfa lambası (-1: yok).
+    /// dikdörtgeni ve içindeki yazı alanı (yalnız oranları kullanılır: UiAlbumYardimOdak.cs); lamba ust_isik.png'yi açan
+    /// sayfa lambası (-1: yok).
     /// </summary>
     [Serializable]
     public class OdcUstYer
@@ -50,8 +51,9 @@ namespace KuryeTycoon
     ///  • Geri: belgenin altında çiviye asılı küçük ALTIN MADALYA (panodaki madalyanın yeşil-sarı kurdelesiyle); yüzünde
     ///    kabartma sola ok. Yazısı YOK (canli.json'da geriYazi gelmez: yazı öğeleri kurulmaz; ipucu "Geri dön (Esc)").
     ///    Tıklanan alan madalyanın ekrandaki kutusu. Üstüne gelince madalyaya spot vurmuş hali (ust_parlak.png) belirir.
-    ///  • Açıklama: çiviye asılı "?" kargo etiketi (u383'teki gibi); üstüne gelince / tıklayınca AYNI etiket öne gelir
-    ///    (ust_kart.png: küçük etiketin altından büyüyerek çıkar), yazısı üstüne yazılır.
+    ///  • Açıklama: çiviye asılı "?" kargo etiketi (u383'teki gibi). u389: üstüne gelince yalnız parlar; TIKLAYINCA aynı
+    ///    etiketin irisi (ust_kart.png; üstünde "?" yok) ekranın ortasında, ödüllerin odak görünümüyle aynı bulanık / karartılmış
+    ///    arka planın önünde açılır (UiAlbumYardimOdak.cs). Eskiden üstüne gelince küçük etiketin altında açılıyordu.
     /// u385: Geri = duvara monte, içi aydınlatmalı küçük yeşil ACİL ÇIKIŞ TABELASI (garajlarda gerçekten bulunur; ana menüdeki
     ///    "Çıkış" simgesinin koşan adamı): render'da sola ok + kapı + koşan adam, sağ yarısı boş; "Geri" oraya beyaz, hafif yeşil
     ///    ışıltılı yazılır (canli.json > geriYazi; filtresiz kendi tuvalinde, karartmanın üstünde). Acil çıkış tabelası hep yanar:
@@ -78,12 +80,10 @@ namespace KuryeTycoon
         float odsKirpBas = -1f, odsKirpSonraki, odsKirpSure, odsKirpTohum, odsCikisYazilan = -1f;
         int odsKirpSayi;
         static readonly Color odsCikisYesil = new Color(0.30f, 1f, 0.58f);
-        VisualElement odsKart;
-        Label odsKartYazi;
         readonly Label[] odsBaslik = new Label[3], odsAlt = new Label[3], odsGeri = new Label[3];   // 0 gölge (üst), 1 ışık (alt), 2 asıl
         readonly VisualElement[] odsCizgi = new VisualElement[3];
-        bool odsAktif, odsGorunur, odsKartAcik;
-        string odsKararAnahtar, odsSigAnahtar, odsKartSigAnahtar;
+        bool odsAktif, odsGorunur;
+        string odsKararAnahtar, odsSigAnahtar;
 
         /// <summary>Sahnedeki üst kısım şu an görünüyor mu (OdFareSeridi: levha şeridin içinde kalsın).</summary>
         bool OdUstSahnede => odsAktif && odsGorunur && odUstYer != null;
@@ -111,30 +111,12 @@ namespace KuryeTycoon
         void OdUstSahneHazirla(VisualElement ust)
         {
             odUstKap = ust;
-            odsKart = null;
-            odsKartYazi = null;
-            odsKartAcik = false;
             odsGorunur = false;
-            odsKararAnahtar = odsKartSigAnahtar = null;
+            odsKararAnahtar = null;
             odUstYer = OdUstDoku("ust") != null ? OdUstYerYukle() : null;
         }
 
-        /// <summary>OdPerdeKur'dan, duvardan sonra (ödüllerin üstünde, odağın altında): iri açıklama etiketi. Fareyi tutmaz;
-        /// kapalıyken saydam (USS: .acik ile belirir). Altında aynı dokunun koyu kopyası: sert, kaymış gölge.</summary>
-        void OdUstKartKur()
-        {
-            if (odUstYer == null || odPerde == null) return;
-            if (odUstYer.kart == null || !odUstYer.kart.Gecerli || odUstYer.kartYazi == null || !odUstYer.kartYazi.Gecerli) return;
-            var doku = OdUstDoku("ust_kart");
-            if (doku == null) return;
-            odsKart = U.Gecirgen(odPerde, "ods-kart");
-            OdResim(U.Gecirgen(odsKart, "ods-kart-doku", "ods-kart-golge"), doku);
-            OdResim(U.Gecirgen(odsKart, "ods-kart-doku"), doku);
-            odsKartYazi = U.Yazi(odsKart, "", "ods-kart-yazi");
-            OdElYazisi(odsKartYazi);   // klasikte de el yazısı (kargo etiketine elle yazılmış not); toon'da perde zaten çevirir
-        }
-
-        /// <summary>OdcSifirla'dan: tuvallerdeki öğeler tuvallerle birlikte gitti. Yerler, kurdele kabı ve iri etiket perdenin:
+        /// <summary>OdcSifirla'dan: tuvallerdeki öğeler tuvallerle birlikte gitti. Yerler ve kurdele kabı perdenin:
         /// onlar OdUstSahneHazirla'da yenilenir. Sahnedeki üst kısım yokken kurdele görünür olmalı.</summary>
         void OdUstSahneSifirla()
         {
@@ -151,7 +133,6 @@ namespace KuryeTycoon
             odsSigAnahtar = null;
             odsKararAnahtar = null;
             if (odUstKap != null) U.Sinif(odUstKap, "od-ust-gizli", false);
-            OdUstKartGoster(false);
         }
 
         /// <summary>
@@ -258,18 +239,21 @@ namespace KuryeTycoon
                 ev.StopPropagation();
                 OdulDuvariKapat();
             });
-            if (odsKart != null && u.soru != null && u.soru.Gecerli)
+            if (u.soru != null && u.soru.Gecerli)
             {
+                // u389: üstüne gelince yalnız parlar (Geri gibi); tıklayınca açıklama ekranın ortasında, odakta açılır
                 odsSoruTik = U.El(odcUst, "ods-tik");
                 odsSoruTik.style.cursor = imlec;
                 if (odsSoruParlak == null) U.Gecirgen(odsSoruTik, "odc-anahtar-vurgu");
-                odsSoruTik.RegisterCallback<PointerEnterEvent>(_ => { OdUstParlat(odsSoruTik, odsSoruParlak, true); OdUstKartGoster(true); });
-                odsSoruTik.RegisterCallback<PointerLeaveEvent>(_ => { OdUstParlat(odsSoruTik, odsSoruParlak, false); OdUstKartGoster(false); });
+                odsSoruTik.RegisterCallback<PointerEnterEvent>(_ => { OdUstParlat(odsSoruTik, odsSoruParlak, true); GameSounds.Play(Sfx.Ustunde); });
+                odsSoruTik.RegisterCallback<PointerLeaveEvent>(_ => { OdUstParlat(odsSoruTik, odsSoruParlak, false); odsSoruParlak?.RemoveFromClassList("bas"); });
+                odsSoruTik.RegisterCallback<PointerDownEvent>(_ => odsSoruParlak?.AddToClassList("bas"));
+                odsSoruTik.RegisterCallback<PointerUpEvent>(_ => odsSoruParlak?.RemoveFromClassList("bas"));
                 odsSoruTik.RegisterCallback<ClickEvent>(ev =>
                 {
                     if (ev.button != 0) return;
                     ev.StopPropagation();
-                    OdUstKartGoster(true);   // fare üstündeyken zaten açık; dokunmatikte tıklama açar
+                    OdYardimOdakAc(odsSoruTik);
                 });
             }
             odsAktif = true;
@@ -305,17 +289,8 @@ namespace KuryeTycoon
             if (parlak != null) U.Sinif(parlak, "ust", ustunde);
         }
 
-        void OdUstKartGoster(bool goster)
-        {
-            if (odsKart == null) { odsKartAcik = false; return; }
-            goster = goster && odsAktif && odsGorunur;
-            if (goster == odsKartAcik) return;
-            odsKartAcik = goster;
-            U.Sinif(odsKart, "acik", goster);
-        }
-
-        /// <summary>OdYenile'den (kurdelenin ve açıklamanın metinleri yazıldıktan sonra) ve kurulunca: aynı metinler levhaya,
-        /// Geri plakasına ve iri etikete. Geri'nin oku render'da (kazınmış): yazının başındaki "← " atılır.</summary>
+        /// <summary>OdYenile'den (kurdelenin metinleri yazıldıktan sonra) ve kurulunca: aynı metinler levhaya ve Geri
+        /// plakasına. Geri'nin oku render'da (kazınmış): yazının başındaki "← " atılır.</summary>
         void OdUstSahneYaz()
         {
             if (!odsAktif) return;
@@ -328,9 +303,7 @@ namespace KuryeTycoon
                 if (odsAlt[i] != null && odsAlt[i].text != alt) odsAlt[i].text = alt;
                 if (odsGeri[i] != null && odsGeri[i].text != geri) odsGeri[i].text = geri;
             }
-            if (odsKartYazi != null && odYardim != null && odsKartYazi.text != odYardim.text) odsKartYazi.text = odYardim.text;
             OdUstSahneSigdir();
-            OdUstKartSigdir();
         }
 
         /// <summary>Parlak yamayı nesnenin kutusuna (pay kadar geniş) kırpar: içteki resim yamanın bütün dikdörtgenine oturur.</summary>
@@ -351,7 +324,7 @@ namespace KuryeTycoon
 
         /// <summary>
         /// OdcOlcekle'den (tuvaller yerleştikten sonra; ox, oy: sahnenin perdedeki sol üst köşesi, dg × dy: boyu): yamalar,
-        /// yazı kutuları, tıklanan alanlar ve iri etiket yerine; sahnedeki üst kısım mı, kurdele mi görünecek kararı.
+        /// yazı kutuları ve tıklanan alanlar yerine; sahnedeki üst kısım mı, kurdele mi görünecek kararı.
         /// Karar yalnız perdenin boyuna bağlı (kurdelenin gizlenmesi alanı büyütür: gidip gelmesin): sahne "cover" serilince
         /// levhanın sol kenarı ekranda mı ve yazı okunacak boyda mı.
         /// </summary>
@@ -405,31 +378,6 @@ namespace KuryeTycoon
                 }
             }
 
-            if (odsKart != null)
-            {
-                // öne gelmiş "?" etiketi (u383): küçük etiketin hemen altında, onunla aynı hizada; ondan büyüyerek çıkar (USS:
-                // transform-origin üst orta, scale geçişi). Dik ve dar (200–290 px): sağ kenarı en soldaki panonun çıtasını ancak
-                // ~%2 geçer (Faturalar panosunu örtmez); perdeden taşmaz.
-                float oran = ((u.kart.x1 - u.kart.x0) * OdulDuvariYerlesim.SahneG) / Mathf.Max(1f, (u.kart.y1 - u.kart.y0) * OdulDuvariYerlesim.SahneY);
-                float sagSinir = ox + (OdulDuvariYerlesim.SahneX0 + 0.037f) * dg;   // pano çıtasının başı (duvarın %1,7'si) + %2
-                float en = Mathf.Clamp(dg * 0.155f, 200f, 290f);
-                if (!float.IsNaN(pw) && pw > 60f) en = Mathf.Min(en, pw - 24f);
-                float boy = en / Mathf.Max(0.2f, oran);
-                float sol = ox + (u.soru.x0 + u.soru.x1) * 0.5f * dg - en * 0.5f, tepe = oy + u.soru.y1 * dy + 4f;
-                sol = Mathf.Max(8f, Mathf.Min(sol, sagSinir - en));
-                if (!float.IsNaN(pw) && pw > 60f) sol = Mathf.Clamp(sol, 8f, Mathf.Max(8f, pw - en - 12f));
-                if (!float.IsNaN(ph) && ph > 60f) tepe = Mathf.Min(tepe, Mathf.Max(12f, ph - boy - 12f));
-                odsKart.style.left = sol;
-                odsKart.style.top = tepe;
-                odsKart.style.width = en;
-                odsKart.style.height = boy;
-                float kg = u.kart.x1 - u.kart.x0, kb = u.kart.y1 - u.kart.y0;
-                odsKartYazi.style.left = (u.kartYazi.x0 - u.kart.x0) / kg * en;
-                odsKartYazi.style.top = (u.kartYazi.y0 - u.kart.y0) / kb * boy;
-                odsKartYazi.style.width = (u.kartYazi.x1 - u.kartYazi.x0) / kg * en;
-                odsKartYazi.style.height = (u.kartYazi.y1 - u.kartYazi.y0) / kb * boy;
-                OdUstKartSigdir();
-            }
             OdUstSahneSigdir();
         }
 
@@ -444,7 +392,6 @@ namespace KuryeTycoon
             if (odsGeriKutu != null) odsGeriKutu.style.display = d;
             if (odsGeriTik != null) odsGeriTik.style.display = d;
             if (odsSoruTik != null) odsSoruTik.style.display = d;
-            if (!g) OdUstKartGoster(false);
         }
 
         /// <summary>
@@ -515,29 +462,6 @@ namespace KuryeTycoon
                 }
                 if (odsGeri[i] != null) odsGeri[i].style.fontSize = fg;
             }
-        }
-
-        /// <summary>İri etiketin yazısı: boyu etiketin eniyle (10,5–15 px); uzun dillerde alanına sığana kadar küçülür.</summary>
-        void OdUstKartSigdir()
-        {
-            var l = odsKartYazi;
-            if (l == null || odsKart == null || l.panel == null || string.IsNullOrEmpty(l.text)) return;
-            float en = l.resolvedStyle.width, boy = l.resolvedStyle.height, kartEn = odsKart.resolvedStyle.width;
-            if (float.IsNaN(en) || float.IsNaN(boy) || float.IsNaN(kartEn) || en < 20f || boy < 12f) return;
-            var fd = l.resolvedStyle.unityFontDefinition;
-            string anahtar = l.text + "|" + en.ToString("F0") + "|" + boy.ToString("F0") + "|" + (fd.font != null ? fd.font.name : "") + (fd.fontAsset != null ? fd.fontAsset.name : "");
-            if (anahtar == odsKartSigAnahtar) return;
-            var o = SigOlc(l);
-            if (o == null) return;
-            odsKartSigAnahtar = anahtar;
-            float oran = o.satirY / o.f0;
-            float sec = 8f;
-            for (float f = Mathf.Clamp(kartEn * 0.052f, 10.5f, 15f); f >= 8f; f -= 0.25f)
-            {
-                int n = SigSatir(o, f, en * 0.98f);
-                if (n >= 1 && n * oran * f <= boy) { sec = f; break; }
-            }
-            l.style.fontSize = sec;
         }
 
         /// <summary>OdcCanlandir'dan her kare: yanan lambanın yaması lambanın seviyesiyle (aynı kırpışma); acil çıkış tabelasının

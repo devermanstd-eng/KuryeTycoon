@@ -14,9 +14,9 @@ namespace KuryeTycoon
     ///    arkaya kıvrılıp çatallı kuyrukla biter. 9 dilimli: orta, yazı kadar esner (uzun diller), uçlar sabit. Üstünde yaldız
     ///    "Ödül duvarı" (iki yanında küçük yıldız), altında "3. yuva · 9 / 11 kart açıldı". Sayfa sayıları yok (pano
     ///    başlıklarında yazıyor).
-    ///  • Açıklama üstte durmaz: kurdelenin yanında çiviye asılı "?" madalyonu (od-soru). Üstüne gelince (ya da tıklayınca)
-    ///    altında mühürlü fildişi belge (od-kbelge) açılır; fare çekilince kapanır. Belge perdenin çocuğu (duvardaki ödüllerin
-    ///    üstünde çizilsin diye OdPerdeKur'da duvardan sonra eklenir), yeri madalyonun altına koddan yazılır.
+    ///  • Açıklama üstte durmaz: kurdelenin yanında çiviye asılı "?" madalyonu (od-soru). u389: üstüne gelince yalnız
+    ///    parlar; TIKLAYINCA mühürlü fildişi belge ekranın ortasında, ödüllerin odak görünümüyle aynı bulanık / karartılmış
+    ///    arka planın önünde açılır (UiAlbumYardimOdak.cs; eskiden üstüne gelince madalyonun altında açılıyordu).
     /// Çeviri: yeni metin yok ("Ödül duvarı", "{0}. yuva", "{0} / {1} kart açıldı." ve açıklama zaten vardı).
     /// </summary>
     public partial class GameUI
@@ -29,8 +29,6 @@ namespace KuryeTycoon
 
         Label odAltBaslik;
         Button odSoru;
-        VisualElement odKBelge;
-        bool odKBelgeAcik;
 
         /// <summary>OdPerdeKur'dan (OdUstStil == 2): Geri rozeti, başlık kurdelesi ve "?" madalyonu. Belge ayrıca: OdKBelgeKur.</summary>
         void OdUstKurdeleKur(VisualElement ust)
@@ -54,50 +52,20 @@ namespace KuryeTycoon
             odAltBaslik = U.Yazi(kurdele, "", "od-kalt");
             odOzet = null;
 
-            odSoru = U.Dugme(ust, "", OdKBelgeTikla, "od-kdg", "od-soru");
+            odSoru = U.Dugme(ust, "", () => OdYardimOdakAc(odSoru), "od-kdg", "od-soru");
             U.Gecirgen(odSoru, "od-soru-golge");
             U.Gecirgen(odSoru, "od-soru-doku");
             U.Gecirgen(odSoru, "od-soru-parlak");
             var soruYazi = U.Kalin(odSoru, "?", "od-soru-yazi");   // dil:yok
-            odSoru.RegisterCallback<PointerEnterEvent>(_ => OdKBelgeGoster(true));
-            odSoru.RegisterCallback<PointerLeaveEvent>(_ => OdKBelgeGoster(false));
 
             OdElYazisi(geriYazi, odBaslik, odAltBaslik, soruYazi);
         }
 
-        /// <summary>OdPerdeKur'dan, duvardan sonra (OdUstStil == 2): açıklama belgesi. Duvardaki ödüllerin üstünde, odak
-        /// görünümünün altında çizilir; fareyi tutmaz. Kapalıyken saydam (USS: .acik ile belirir).</summary>
+        /// <summary>OdPerdeKur'dan (OdUstStil >= 2): açıklama metninin kaynağı. Ekranda durmaz (hiçbir yere eklenmez): OdYenile
+        /// metni buna yazar, "?"ye tıklanınca açılan odak (UiAlbumYardimOdak.cs) buradan okur.</summary>
         void OdKBelgeKur()
         {
-            odKBelgeAcik = false;
-            odKBelge = U.Gecirgen(odPerde, "od-kbelge");
-            U.Gecirgen(odKBelge, "od-kbelge-doku");
-            odYardim = U.Yazi(odKBelge, "", "od-kbelge-yazi");
-            OdElYazisi(odYardim);
-        }
-
-        /// <summary>Tıklama: fare üstündeyken belge zaten açık (açık kalır); hover kaçtıysa tıklama açar. Fare çekilince kapanır.</summary>
-        void OdKBelgeTikla() => OdKBelgeGoster(true);
-
-        void OdKBelgeGoster(bool goster)
-        {
-            if (odKBelge == null || odSoru == null || odPerde == null) return;
-            if (goster == odKBelgeAcik) return;
-            odKBelgeAcik = goster;
-            if (goster)
-            {
-                // madalyonun altına; sağdan taşacaksa sola çekilir
-                var r = odSoru.worldBound;
-                var p = odPerde.WorldToLocal(new Vector2(r.xMin, r.yMax));
-                float en = odKBelge.resolvedStyle.width;
-                if (float.IsNaN(en) || en < 1f) en = 336f;
-                float perdeEn = odPerde.resolvedStyle.width;
-                float sol = p.x - 16f;
-                if (!float.IsNaN(perdeEn) && perdeEn > 1f) sol = Mathf.Clamp(sol, 12f, Mathf.Max(12f, perdeEn - en - 24f));
-                odKBelge.style.left = sol;
-                odKBelge.style.top = p.y + 6f;
-            }
-            U.Sinif(odKBelge, "acik", goster);
+            odYardim = U.Yazi(null, "");
         }
 
         /// <summary>OdYenile'den (OdUstStil == 2): kurdelenin yazıları. Başlık yalnız "Ödül duvarı"; yuva ve açılan kart sayısı

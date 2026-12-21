@@ -88,13 +88,10 @@
 .od-perde.od-toon .od-kurdele .od-kbaslik { text-shadow: 0 1.5px 0 rgb(58, 10, 20); }
 .od-perde.od-toon .od-soru-doku,
 .od-perde.od-toon .od-soru-golge { background-image: resource("UI/OdulArayuz/soru_toon"); }
-.od-perde.od-toon .od-kbelge-doku { background-image: resource("UI/OdulArayuz/belge_toon"); }
-.od-perde.od-toon .od-kbelge .od-kbelge-yazi { color: rgb(40, 32, 66); }
 .od-perde.od-toon.od-karanlik .od-kgeri-doku,
 .od-perde.od-toon.od-karanlik .od-kurdele-doku,
 .od-perde.od-toon.od-karanlik .od-kurdele-sus,
-.od-perde.od-toon.od-karanlik .od-soru-doku,
-.od-perde.od-toon.od-karanlik .od-kbelge-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
+.od-perde.od-toon.od-karanlik .od-soru-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
 
 /* Üstüne gelince: aynı sergi künyesinin küçüğü (ölçek 0.36; yazı alanı kaynakta 46 → 16.5 px) */
 .od-perde.od-toon.od-esyali .od-duvar .od-bilgi {
@@ -126,13 +123,18 @@
 .od-perde.od-toon .od-odak .od-odak-panel.kilitli .od-odak-ad { color: rgb(104, 96, 132); }
 
 /* Üst kısım: sahnenin parçası (GameUI.OdUstStil = 3; OdulDuvari.uss > "üst kısım: SAHNENİN PARÇASI"): yerler ve boylar klasikle
-   aynı (koddan). Burada toon'un mürekkep rengi (takvimdeki ve belgelerdeki koyu lacivert-mor) ve öne gelmiş etiketin sert
-   lacivert gölgesi. */
+   aynı (koddan). Burada toon'un mürekkep rengi (takvimdeki ve belgelerdeki koyu lacivert-mor). */
 .od-perde.od-toon .ods-kat .ods-yazi { color: rgb(38, 30, 62); letter-spacing: 0.2px; }
-.od-perde.od-toon .ods-kart .ods-kart-yazi { color: rgb(40, 32, 66); }
-.od-perde.od-toon.od-karanlik .ods-kart-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
-.od-perde.od-toon .ods-kart .ods-kart-doku.ods-kart-golge {
-    translate: 4px 6px;
+
+/* "?" açıklaması odakta (u389; OdulDuvari.uss > "od-yrd"): toon mürekkebi, sert lacivert gölge, toon sicim rengi (render'daki
+   sicimin düz rengi), belgenin toon dokusu; ipucu açık lila */
+.od-perde.od-toon .od-yrd .od-yrd-yazi,
+.od-perde.od-toon .od-yrd.belge .od-yrd-yazi { color: rgb(40, 32, 66); }
+.od-perde.od-toon .od-yrd.etiket .od-yrd-golge {
+    translate: 9px 13px;
     opacity: 0.50;
     -unity-background-image-tint-color: rgb(26, 22, 66);
 }
+.od-perde.od-toon .od-yrd.etiket .od-yrd-sicim { background-color: rgb(204, 174, 127); }
+.od-perde.od-toon .od-yrd.belge .od-yrd-doku { background-image: resource("UI/OdulArayuz/belge_toon"); }
+.od-perde.od-toon .od-odak .od-yrd-ipucu { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
