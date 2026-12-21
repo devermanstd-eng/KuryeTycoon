@@ -1,5 +1,5 @@
 {
-  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik, klavye) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, harita = tabletin ekrani, monitor = monitorun ekrani, objektifKutu = fotograf makinesinin on mercegi) ve noktalar (kupa, prizDugme, sigorta, kure, hoparlor = hoparlorun ustu, hoparlorOn = on yuzu, monitorIsik, objektif = on mercegin merkezi, kameraIsik, rota = tabletteki rotanin uc kosesi ve varis pini; klavye = klavyenin tus alaninin kutusu, klavyeKose = tus alaninin koseleri (sol ust, sag ust, sol alt, sag alt: arayuz tuslarin arka isigini bunlarin arasina dizer), klavyeSatir / klavyeSutun = tus izgarasi; m: o derinlikte 1 metrenin resim genisligine orani). surum 3: sekme nesneleri kure + dil kartlari, harita uygulamali tablet, hoparlor + kulaklik, monitor, aynasiz fotograf makinesi. surum 4: altinci sekme (klavye), buyuk monitor, nesneler 0.50 m arayla yeniden dizildi.",
+  "aciklama": "Ayarlar sahnesinin (atolye kosesi) yerlesimi. Tools/Blender/ayarlar_sahne.py YAZAR (elle degistirme), UiAyarlarSahne.cs okur. Koordinatlar sahne.png'ye gore 0-1 (x saga, y asagi; sol ust 0,0). genislik / yukseklik: resmin cizildigi boy (ice aktarmada kuculse de oran bundan). tahta: ayar defterinin (ustten halkali dosya) kagit sayfasindaki yazi alani (ayar icerigi buraya oturur; anahtarin adi eski kara tahtadan kaldi); tahtaDis: defterin butunu (kapak, halkalar, ayraclar, raf, ipli kalem); sayfa: en ustteki kagit sayfanin kendisi. sekmeler: ayar bolumlerinin sirasiyla (dil, sehir, ses, ekran, grafik, klavye) tezgahtaki nesneler; nesne: nesnenin kutusu (tiklanir alan), etiket: cekmecedeki etiket levhasi (sekme dugmesi tam ustune konur), vurgu: vurgu_<kod>.png yamasinin yeri (o nesnenin spotu yanarken; piksele yuvarlanmis), ayrac: defterin sag kenarinda o bolumun renkli ayracinin gorunen kismi. guvenli: her ekranda gorunmesi gereken alan (arayuz resmi 'cover' serer ama bu alani kirpmaz). kamera: sahnenin kamerasi (metre; tw169 ortadaki 16:9 kadrajin yatay tanjant genisligi, ust resmin ust kenarinin egimi). canli: hareketli katmanlarin (UiAyarlarCanli.cs) tutundugu yerler: kutular (floresan, harita = tabletin ekrani, monitor = monitorun ekrani, objektifKutu = fotograf makinesinin on mercegi) ve noktalar (kupa, prizDugme, sigorta, kure, hoparlor = hoparlorun ustu, hoparlorOn = on yuzu, monitorIsik, objektif = on mercegin merkezi, kameraIsik, rota = tabletteki rotanin uc kosesi ve varis pini; klavye = klavyenin tus alaninin kutusu, klavyeKose = tus alaninin koseleri (sol ust, sag ust, sol alt, sag alt: arayuz tuslarin arka isigini bunlarin arasina dizer), klavyeSatir / klavyeSutun = tus izgarasi; m: o derinlikte 1 metrenin resim genisligine orani). surum 3: sekme nesneleri kure + dil kartlari, harita uygulamali tablet, hoparlor + kulaklik, monitor, aynasiz fotograf makinesi. surum 4: altinci sekme (klavye), buyuk monitor, nesneler 0.50 m arayla yeniden dizildi. Grafik nesnesi mini tripodda aksiyon kamerasi (ayarlar_sahne.py > AYS_KAMERA_STIL = aksiyon): objektif / objektifKutu lensin gorunen cami, kameraIsik on ekranin altindaki durum isigi.",
   "surum": 4,
   "genislik": 2400,
   "yukseklik": 1080,
@@ -139,9 +139,9 @@
     {
       "kod": "grafik",
       "nesne": {
-        "x0": 0.62402,
-        "y0": 0.69966,
-        "x1": 0.71162,
+        "x0": 0.63365,
+        "y0": 0.70441,
+        "x1": 0.70127,
         "y1": 0.85313
       },
       "etiket": {
@@ -275,20 +275,20 @@
       }
     ],
     "objektif": {
-      "x": 0.67653,
-      "y": 0.76301,
-      "m": 0.22642
+      "x": 0.67512,
+      "y": 0.73656,
+      "m": 0.22817
     },
     "objektifKutu": {
-      "x0": 0.66943,
-      "y0": 0.74408,
-      "x1": 0.68359,
-      "y1": 0.78207
+      "x0": 0.67075,
+      "y0": 0.72591,
+      "x1": 0.67952,
+      "y1": 0.74726
     },
     "kameraIsik": {
-      "x": 0.67885,
-      "y": 0.73424,
-      "m": 0.22031
+      "x": 0.667,
+      "y": 0.75594,
+      "m": 0.22685
     },
     "klavye": {
       "x0": 0.74489,
