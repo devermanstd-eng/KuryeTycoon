@@ -613,6 +613,7 @@ namespace KuryeTycoon
             YeniSehir.Yenile();
             bool yeni = YeniSehir.Acik;
             if (yeni) Bolum(Dil.L("yeni şehir verisi"));
+            DenemeAyariUyarisi(yeni);   // u363
             bool pack = UsePack && packBuildings.Length > 0;
             bool own = UsePack && ownAll.Length > 0;
             bool ownPark = UsePack && parkTiles.Length > 0;
@@ -976,6 +977,22 @@ namespace KuryeTycoon
             Debug.Log($"Kurye Tycoon · şehir kuruldu (yerleşim): {(Time.realtimeSinceStartup - buildBas) * 1000f:0} ms ({bolumYazi})");   // u138
             AtolyeUretici.SureyiYaz();   // oyun çalışırken kurulan atölye modellerinin süresi
             Built?.Invoke();
+        }
+
+        /// <summary>
+        /// u363: unutulan deneme ayarları şehri gizler ve Console'da hata yoktur (u362'de "yeni şehir görünmüyor" sanıldı: TamBos açıktı).
+        /// Tamamen boş (GarajStil.TamBos: bütün renderer'lar kapanır, yalnız düz zemin) ve Boş şehir (BosSehir: hiç bina, ağaç, donatı
+        /// kurulmaz) açıksa her şehir kuruluşunda uyarır; yeni şehir görüntüsü de açıksa onu da söyler.
+        /// </summary>
+        static void DenemeAyariUyarisi(bool yeni)
+        {
+            if (GarajStil.TamBos)
+                Debug.LogWarning("Kurye Tycoon · Tamamen boş açık: şehir görüntüsü gizli (Kurye Tycoon > Yeni şehir > Tamamen boş ile kapat)." +
+                                 (GarajStil.Etkin ? "" : " (Garaj stili kapalı olduğu için şu an etkisiz.)") +
+                                 (yeni ? " Yeni şehir görüntüsü (C4-3) de açık: onun yolları ve binaları da bu yüzden görünmez." : ""));
+            if (BosSehir)
+                Debug.LogWarning("Kurye Tycoon · Boş şehir açık: bina, ağaç ve sokak donatısı kurulmaz (Kurye Tycoon > Yeni şehir > Boş şehir ile kapat)." +
+                                 (yeni ? " Yeni şehir görüntüsü (C4-3) de açık: arsalara Atölye binaları da kurulmaz (yalnız yollar)." : ""));
         }
 
         Material organikOrnek;

@@ -87,6 +87,14 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Boş şehir (yalnız zemin ve yollar): " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
         }
 
+        // u363: menüde açık olan ayar işaretli görünsün (unutulan deneme ayarı şehri gizliyordu)
+        [MenuItem("Kurye Tycoon/Yeni şehir/Boş şehir: yalnız zemin ve yollar (aç - kapat)", true)]
+        static bool BosSehirDogrula()
+        {
+            Menu.SetChecked("Kurye Tycoon/Yeni şehir/Boş şehir: yalnız zemin ve yollar (aç - kapat)", PlayerPrefs.GetInt("KuryeTycoon.BosSehir", 0) == 1);
+            return true;
+        }
+
         [MenuItem("Kurye Tycoon/Yeni şehir/Yeşilsiz: çevredeki bütün yeşil kalkar (aç - kapat)")]
         static void YesilsizDegistir()
         {
@@ -96,6 +104,13 @@ namespace KuryeTycoon.EditorTools
             Debug.Log("Yeşilsiz: " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
         }
 
+        [MenuItem("Kurye Tycoon/Yeni şehir/Yeşilsiz: çevredeki bütün yeşil kalkar (aç - kapat)", true)]
+        static bool YesilsizDogrula()
+        {
+            Menu.SetChecked("Kurye Tycoon/Yeni şehir/Yeşilsiz: çevredeki bütün yeşil kalkar (aç - kapat)", PlayerPrefs.GetInt("KuryeTycoon.YesilSiz", 0) == 1);
+            return true;
+        }
+
         [MenuItem("Kurye Tycoon/Yeni şehir/Tamamen boş: her şey gizli, yalnız düz zemin (aç - kapat)")]
         static void TamBosDegistir()
         {
@@ -103,6 +118,13 @@ namespace KuryeTycoon.EditorTools
             PlayerPrefs.SetInt("KuryeTycoon.TamBos", ac ? 1 : 0);
             PlayerPrefs.Save();
             Debug.Log("Tamamen boş: " + (ac ? "AÇIK" : "kapalı") + ".");
+        }
+
+        [MenuItem("Kurye Tycoon/Yeni şehir/Tamamen boş: her şey gizli, yalnız düz zemin (aç - kapat)", true)]
+        static bool TamBosDogrula()
+        {
+            Menu.SetChecked("Kurye Tycoon/Yeni şehir/Tamamen boş: her şey gizli, yalnız düz zemin (aç - kapat)", PlayerPrefs.GetInt("KuryeTycoon.TamBos", 0) == 1);
+            return true;
         }
 
         [MenuItem("Kurye Tycoon/Yeni şehir/A0: GarajToon karşılaştırması (Unity çizimi)")]
