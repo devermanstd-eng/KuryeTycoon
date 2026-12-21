@@ -91,6 +91,22 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>u392: kabarık simgeli yedi ödül (siyah yama düzeltmesi: firtina, azkisi, sicak, aksam, dipten, gece, rakip);
+        /// yalnız odul_* ve yakin_* görselleri. Klasik ve toon ayrı menü.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kabarık simgeli ödüller")]
+        static void OdulDuvariKabarik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "firtina,azkisi,sicak,aksam,dipten,gece,rakip" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kabarık simgeli ödüller (toon)")]
+        static void OdulDuvariKabarikToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "firtina,azkisi,sicak,aksam,dipten,gece,rakip" }, { "KURYE_ODUL_STIL", "toon" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ödül duvarının yalnız odası: sahne.png, ışık katmanları (isik_*.png), ışık anahtarının kapalı yaması
         /// (anahtar_kapali.png) ve canlılık yerleri (canli.json). Ödüller, izler ve yakın çekimler yeniden render edilmez
         /// (panoların dışındaki çevre değişince yeter; tam üretimin ~üçte biri sürer). KURYE_ODUL_SADECE=sahne.</summary>
