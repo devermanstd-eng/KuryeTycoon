@@ -71,6 +71,24 @@ namespace KuryeTycoon
     ///    koyu): bez duvardan kalktıkça (KysBezSerbest > kalk) gölge sağa aşağı kayar ve çok az solar; tutturma noktasında
     ///    bezin dibinde, serbest köşelerde daha açıkta. Kıvrım gölgesi dalganın eğiminden (dönüş ton değiştirmez).
     ///  • Yazı kumaşla birlikte kayar VE döner (bezin ortasının kayması ve dönüşü). Dikişler merkezleriyle taşınır.
+    ///
+    /// u380 (Erman: "Çok düz durdu gözüme, daha gerçekçi bir bez olması lazım."): VARSAYILAN görünüm GERÇEKÇİ BEZ
+    /// (<see cref="KysBezGercekci"/> = true; false → yukarıdaki u379 görünümü, birebir). Yalnız ArkadanBant hâlinde; yer, en,
+    /// boy, yazı sığdırma, sınırlar ve salınım formülü (KysBezSerbest) u379 ile AYNI. Farklı olan çizim (dosyanın sonundaki
+    /// "gerçekçi bez" bölümü; doku ArayuzToon/bez_kumas_toon.png / bez_kumas_klasik.png, üretici Tools/kayitlar_bez_kumas.py):
+    ///  • Kumaş: kenar bandı ve dikiş yok; elle kesilmiş, kenarları saçaklı ham kanvas. Görünür bezayağı dokuma, kalın
+    ///    iplikler, lekeler, sağ altta kıvrılmış köşe. Doku GERİLMEZ: bez en büyük boydaki yapraktan kesilir (dört köşeye
+    ///    dayalı dört kopya ortada birbirine karışır; desen 4 px'te bir yinelendiği için çizimde en / boy 4'ün katına yuvarlanır).
+    ///  • Biçim (KysBezDuragan): tek noktadan tutulduğu için üst kenar ortadan iki yana sarkar (köşeler birkaç px düşer ve
+    ///    biraz içe çekilir), alt köşeler hafif kalkık, alt kenar hafif dalgalı, yanlar ortada azıcık içe. Hepsi İÇE doğru:
+    ///    bez u379'un dikdörtgeninin dışına çıkmaz (saçak uçları ~2 px), sınır payları aynı kalır.
+    ///  • Işık: kırışıkların gölgesi (tutturma noktasından inen çapraz gergi kırışıkları, sarkan köşeler, buruşukluk) ayrı
+    ///    bir katman olarak YAZININ ÜSTÜNE çizilir (kbzIsik): kırışıkta yazı da kararır. Salınırken kırışıklar azıcık kayar
+    ///    ve derinleşir; dalganın gölgesi de bu katmanda. Aynı katmanda "baskı yenmesi": kumaş rengi benekler yazıyı iplik
+    ///    tepelerinde hafifçe yer (basılmış / dokumaya sinmiş mürekkep).
+    ///  • Gölge: sahnenin ışığına göre SOLA AŞAĞI (lamba sağ üstte; u379'da sağa aşağıydı), iki kat (dipte keskin + kalktıkça
+    ///    uzaklaşan yumuşak); biçimi bezi izler (sarkık üst kenar, kıvrık köşe, saçak).
+    ///  • Hareket: aynı salınım; ek olarak alt kenar biraz daha geç gelir (<see cref="KbgAltGecikme"/>).
     /// </summary>
     public partial class GameUI
     {
@@ -142,7 +160,9 @@ namespace KuryeTycoon
         static bool KbzKoseBant => KysBezTutturma == KysBezTut.KoseBant;
         static bool KbzSerbest => KysBezTutturma == KysBezTut.ArkadanBant;
 
-        VisualElement kbzKok, kbzKutu, kbzKumas, kbzIpler, kbzEski, kbzEtiket;
+        VisualElement kbzKok, kbzKutu, kbzKumas, kbzIpler, kbzEski, kbzEtiket, kbzIsik;
+        /// <summary>u380: gerçekçi bez çiziliyor (KysBezGercekci açık, hâl ArkadanBant ve doku var).</summary>
+        bool kbzGercek;
         readonly VisualElement[] kbzBant = new VisualElement[4];   // u378: köşe bantları (sol üst, sağ üst, sol alt, sağ alt)
         float kbzIcX = KbzIcX;   // yazının yan iç boşluğu (dar panoda küçülür)
         Label kbzYazi;
@@ -179,8 +199,17 @@ namespace KuryeTycoon
             if (kap == null || a == null || a.Length < 2 || a[0] == null || a[a.Length - 1] == null) return;
             // u379: serbest hâlde gölgesi ayrı doku (yoksa u378'inki: gölgesi resimde, kıpırdamaz); u378: yapışık hâlde kuşgözsüz
             // doku (yoksa kuşgözlüsü: yine çizilir, yalnız köşelerde kuşgözü görünür)
-            Texture2D doku = KbzSerbest ? Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano_serbest") : null;
-            bool golgeVar = doku != null && doku.height >= KbzGolgeV0 + KbzDokuPanoY - 0.5f;
+            // u380: gerçekçi bez (yalnız serbest hâlde; dokusu yoksa u379 görünümü)
+            Texture2D doku = null;
+            bool gercek = false;
+            if (KbzSerbest && KysBezGercekci)
+            {
+                doku = Resources.Load<Texture2D>(kysToon ? "UI/ArayuzToon/bez_kumas_toon" : "UI/ArayuzToon/bez_kumas_klasik");
+                if (doku == null) doku = Resources.Load<Texture2D>(kysToon ? "UI/ArayuzToon/bez_kumas_klasik" : "UI/ArayuzToon/bez_kumas_toon");
+                gercek = doku != null;
+            }
+            if (doku == null && KbzSerbest) doku = Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano_serbest");
+            bool golgeVar = !gercek && doku != null && doku.height >= KbzGolgeV0 + KbzDokuPanoY - 0.5f;
             if (doku == null && !KbzIpli) doku = Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano_duz");
             if (doku == null) doku = Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano");
             if (doku == null) return;   // doku üretilmemiş (Tools/kayitlar_bez_pano.py): eski açıklama
@@ -207,6 +236,7 @@ namespace KuryeTycoon
             kbzVidaSag = new Vector2(Mathf.Lerp(tx1, yx1, 0.62f), vy);
 
             kbzDoku = doku;
+            kbzGercek = gercek;
             kbzGolgeVar = golgeVar;
             kbzEtiket = kysToon ? etiket : null;
             // toon: afiş kurulduysa yazı "kys-afis" kabının içinde (UiKayitlarAfis.cs): gizlenen o kap; klasik: yazının kendisi
@@ -222,6 +252,13 @@ namespace KuryeTycoon
             kbzYazi.style.left = KbzIcX; kbzYazi.style.right = KbzIcX;
             kbzYazi.style.top = KbzIcY - 1f; kbzYazi.style.bottom = KbzIcY + 1f;   // kumaşın gölgesi altta: yazı gözle ortada dursun
             if (kysToon) AmToonYaziUygula(kbzKutu);   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
+            if (kbzGercek)
+            {
+                // u380: mürekkep (kumaşa basılmış: tam örtmez); kırışık gölgesi ve baskı yenmesi yazının ÜSTÜNDEKİ katmanda
+                kbzYazi.style.color = kysToon ? (Color)new Color32(52, 37, 28, 247) : (Color)new Color32(36, 27, 22, 252);
+                kbzIsik = U.Gecirgen(kbzKutu, "kys-bez-katman");
+                kbzIsik.generateVisualContent += KysBezIsikCiz;
+            }
             kbzKumas.generateVisualContent += KysBezKumasCiz;
             kbzYazi.RegisterCallback<GeometryChangedEvent>(_ => { KysBezSigdir(); KysBezGoster(); });
             if (KbzIpli)
@@ -238,6 +275,7 @@ namespace KuryeTycoon
                     kbzT = Time.realtimeSinceStartup;
                     kbzKumas.MarkDirtyRepaint();
                     kbzIpler?.MarkDirtyRepaint();
+                    kbzIsik?.MarkDirtyRepaint();
                     kbzYazi.style.translate = new Translate(kbzYaziKay.x, kbzYaziKay.y);
                     if (KbzSerbest) kbzYazi.style.rotate = new Rotate(new Angle(kbzYaziDon, AngleUnit.Degree));
                 }).Every(16);
@@ -405,6 +443,7 @@ namespace KuryeTycoon
             l.style.fontSize = secilen;
             kbzKumas.MarkDirtyRepaint();
             kbzIpler?.MarkDirtyRepaint();
+            kbzIsik?.MarkDirtyRepaint();
             KysBezBantYerles();
         }
 
@@ -506,6 +545,7 @@ namespace KuryeTycoon
             float r = Mathf.Clamp01(Mathf.Sqrt(u * u + y * y) / Mathf.Max(1f, Mathf.Sqrt(g * g * 0.25f + h * h)));
             float s = r * Mathf.Sqrt(r);
             float tg = t - KbzSalGecikme * r;
+            if (kbzGercek) tg -= KbgAltGecikme * Mathf.Clamp01(y / Mathf.Max(1f, h));   // u380: alt kenar biraz daha geç gelir
             don = es * KbzSalDon * (Mathf.Sin(tg * KbzSalHiz + faz) + 0.38f * Mathf.Sin(tg * KbzSalHiz * 1.83f + 1.9f * faz));
             kivrim = es * s * (0.62f * Mathf.Sin(u * 0.030f - t * 1.25f + faz) + 0.38f * Mathf.Sin(u * 0.052f + t * 0.90f + 0.8f * faz));
             float dx = -don * y + es * s * KbzSalYatay * Mathf.Sin(y * 0.07f - t + 1.7f + 0.5f * faz);
@@ -538,6 +578,7 @@ namespace KuryeTycoon
         void KysBezKumasCiz(MeshGenerationContext mgc)
         {
             if (kbzKumas == null || kbzDoku == null) return;
+            if (kbzGercek) { KysBezGercekCiz(mgc); return; }   // u380
             var r = kbzKumas.contentRect;
             float g = r.width, h = r.height;
             if (float.IsNaN(g) || float.IsNaN(h) || g < 2f * KbzKose || h < 2f * (KbzKose - KbzPay)) return;
@@ -759,7 +800,11 @@ namespace KuryeTycoon
         /// <summary>KysSifirla'dan ve yeniden kurulurken.</summary>
         void KysBezSifirla()
         {
-            kbzKok = kbzKutu = kbzKumas = kbzIpler = kbzEski = kbzEtiket = null;
+            kbzKok = kbzKutu = kbzKumas = kbzIpler = kbzEski = kbzEtiket = kbzIsik = null;
+            kbzGercek = false;
+            kbgYer = null; kbgKalk = null;
+            kbgNokta = kbgGNokta = kbgINokta = null;
+            kbgDizin = kbgGDizin = kbgIDizin = null;
             for (int i = 0; i < kbzBant.Length; i++) kbzBant[i] = null;
             kbzIcX = KbzIcX;
             kbzYazi = null;
@@ -777,6 +822,318 @@ namespace KuryeTycoon
             kbzYaziKay = kbzIpSolKay = kbzIpSagKay = Vector2.zero;
             kbzNokta = null;
             kbzDizin = null;
+        }
+
+        // ================================================================== u380: gerçekçi bez (KysBezGercekci)
+
+        // ---- doku düzeni (Tools/kayitlar_bez_kumas.py ile aynı; doku px)
+        /// <summary>Doku pikseli / tasarım pikseli; kumaş yaprağının çevresindeki pay (tasarım px: saçak ve yumuşak kenar);
+        /// yaprağın boyu (bezin olabileceği en büyük boy); dokuma deseninin yinelenme adımı (tasarım px).</summary>
+        const float KbgK = 2f, KbgPay = 8f, KbgEn0 = 288f, KbgBoy0 = 144f, KbgAdim = 4f;
+        const float KbgDokuG = 1024f, KbgDokuY = 592f;
+        /// <summary>Gölge silueti (1×: tasarım pikseli = doku pikseli), düz beyaz karenin ortası, ışık haritası (bezin tamamına
+        /// gerilir), baskı yenmesi (bezin sol üst köşesinden başlar, gerilmez; kapladığı alan tasarım px).</summary>
+        const float KbgSilX = 616f, KbgSilY = 0f, KbgBeyazX = 624f, KbgBeyazY = 176f;
+        const float KbgIsikX = 0f, KbgIsikY = 328f, KbgIsikG = 512f, KbgIsikH = 192f;
+        const float KbgBaskiX = 520f, KbgBaskiY = 328f, KbgBaskiEn = 248f, KbgBaskiBoy = 128f;
+        /// <summary>Sağ alttaki kıvrık köşenin kenarı (tasarım px): kat çizgisinin ötesinde kumaş yok, ışık katmanı da çizilmez.</summary>
+        const float KbgKulak = 14f;
+        /// <summary>Izgara (hücre): kumaş ve gölge payıyla birlikte bu kadar hücreye bölünür; ikisi de çift olmalı (gölge dört
+        /// çeyrek olarak çizilir).</summary>
+        const int KbgNx = 24, KbgNy = 12;
+        /// <summary>Dört köşeye dayalı kumaş kopyalarının birbirine karıştığı aralık (bezin eninin / boyunun oranı).</summary>
+        const float KbgKarisim0 = 0.30f, KbgKarisim1 = 0.70f;
+
+        // ---- durgun biçim (tasarım px; hepsi içe doğru)
+        /// <summary>Üst köşelerin sarkması: enin oranı, en azı, sağ köşenin sola oranı (iki yan eşit sarkmaz) ve sarkan köşenin
+        /// ortaya doğru çekilmesi (sarkmanın oranı).</summary>
+        const float KbgSark = 0.022f, KbgSarkEnAz = 3.2f, KbgSarkSag = 0.80f, KbgSarkIce = 0.32f;
+        /// <summary>Alt köşelerin kalkması, alt kenarın dalgası, yan kenarların ortada içe çekilmesi.</summary>
+        const float KbgAltKivrik = 1.8f, KbgAltDalga = 0.6f, KbgYanIc = 0.8f;
+        /// <summary>Duvardan durgun kalkıklık (px): tutturma noktasında, uzaklıkla, sarkan üst köşelerde, kalkık alt köşelerde.</summary>
+        const float KbgKalk0 = 0.5f, KbgKalkUzak = 2.0f, KbgKalkUst = 2.6f, KbgKalkAlt = 1.8f;
+        /// <summary>Alt kenarın salınımda fazladan gecikmesi (sn; KbzSalGecikme'ye ek).</summary>
+        const float KbgAltGecikme = 0.24f;
+
+        // ---- gölge (sahnenin ışığı sağ üstte: gölge sola aşağı)
+        /// <summary>Bez duvara değerken kayma (x, y), kalkıklığın her pikseli için ek kayma (x, y), dipteki ikinci (keskin) katın
+        /// kaymasının oranı; saydamlıklar (uzak / dip; toon, klasik) ve kalkıklığın her pikselinde solma.</summary>
+        const float KbgGolgeX0 = -0.5f, KbgGolgeY0 = 0.9f, KbgGolgeKalkX = -0.48f, KbgGolgeKalkY = 0.66f, KbgGolgeDip = 0.30f;
+        const float KbgGolgeAlfaToon = 0.36f, KbgGolgeDipAlfaToon = 0.30f, KbgGolgeAlfaKlasik = 0.34f, KbgGolgeDipAlfaKlasik = 0.30f, KbgGolgeSolma = 0.03f;
+
+        // ---- ışık katmanı (yazının üstünde)
+        /// <summary>Işık haritasının saydamlık çarpanı (doku alfası iki katı yazılı; gama / doğrusal renk uzayı), salınırken
+        /// kırışıkların kayması (px, en sert dönüşte) ve dalgayla derinleşmesi; dalga gölgesinin gücü; baskı yenmesi (toon / klasik)
+        /// ve doğrusal renk uzayındaki çarpanı.</summary>
+        const float KbgIsikAlfa = 0.5f, KbgIsikAlfaDogrusal = 0.92f, KbgKirKay = 1.6f, KbgKirNefes = 0.35f, KbgDalgaTon = 1.5f;
+        const float KbgBaskiToon = 0.70f, KbgBaskiKlasik = 0.60f, KbgBaskiDogrusal = 0.6f;
+
+        Vector2[] kbgYer;      // ızgara noktalarının o anki yeri (kumaş katmanına göre)
+        float[] kbgKalk;       // ızgara noktalarının duvardan kalkıklığı
+        Vertex[] kbgNokta, kbgGNokta, kbgINokta;
+        ushort[] kbgDizin, kbgGDizin, kbgIDizin;
+
+        static bool KbgDogrusal => QualitySettings.activeColorSpace == ColorSpace.Linear;
+        /// <summary>Koyu örtünün saydamlığı: önizlemeler gama uzayında ayarlandı; doğrusal renk uzayında aynı kararmayı verir.</summary>
+        static float KbgKoyuAlfa(float a) => KbgDogrusal ? 1f - Mathf.Pow(1f - Mathf.Clamp01(a), 2.2f) : Mathf.Clamp01(a);
+        static float KbgYumusak(float a, float b, float x) { float t = Mathf.Clamp01((x - a) / (b - a)); return t * t * (3f - 2f * t); }
+
+        /// <summary>Çizimdeki en / boy: dokuma deseni KbgAdim'de bir yinelendiği için 4'ün katına yuvarlanır (köşelere dayalı
+        /// kopyaların iplikleri üst üste binsin); en farkı iki yana eşit dağılır (x0), boy farkı altta.</summary>
+        static void KysBezGercekOlcu(float g, float h, out float gq, out float hq, out float x0)
+        {
+            gq = Mathf.Clamp(Mathf.Round(g / KbgAdim) * KbgAdim, KbgAdim * 8f, KbgEn0);
+            hq = Mathf.Clamp(Mathf.Round(h / KbgAdim) * KbgAdim, KbgAdim * 6f, KbgBoy0);
+            x0 = (g - gq) * 0.5f;
+        }
+
+        /// <summary>
+        /// Bezin DURGUN biçimi: (x, y) noktasının (bezin sol üst köşesi 0, 0) düz dikdörtgene göre kayması ve duvardan
+        /// kalkıklığı. Tek noktadan (üst kenarın ortası) tutulan kumaş: üst kenar ortadan yanlara sarkar, sarkan köşe biraz
+        /// ortaya çekilir; alt köşeler hafif kalkık, alt kenar hafif dalgalı; yanlar ortada azıcık içe. Hepsi içe doğrudur.
+        /// </summary>
+        static void KysBezDuragan(float x, float y, float g, float h, out Vector2 kay, out float kalk)
+        {
+            float u = (x - g * 0.5f) / Mathf.Max(1f, g * 0.5f), au = Mathf.Abs(u), yon = u < 0f ? -1f : 1f;
+            float v = Mathf.Clamp01(y / Mathf.Max(1f, h));
+            float sark = Mathf.Max(KbgSarkEnAz, KbgSark * g) * (u < 0f ? 1f : KbgSarkSag);
+            float ust = Mathf.Pow(1f - v, 1.5f);
+            float alt = v * v * v;
+            float dy = sark * Mathf.Pow(au, 1.7f) * ust;
+            float dx = -yon * KbgSarkIce * sark * au * au * ust;
+            dy -= KbgAltKivrik * Mathf.Pow(au, 2.5f) * alt * (u < 0f ? 0.7f : 1f);
+            dy -= KbgAltDalga * alt * (0.5f + 0.5f * Mathf.Sin(u * 4.2f + 0.9f));
+            dx -= yon * KbgYanIc * au * au * au * Mathf.Sin(Mathf.PI * v);
+            kay = new Vector2(dx, dy);
+            float r = Mathf.Clamp01(Mathf.Sqrt((x - g * 0.5f) * (x - g * 0.5f) + y * y) / Mathf.Max(1f, Mathf.Sqrt(g * g * 0.25f + h * h)));
+            kalk = KbgKalk0 + KbgKalkUzak * r * Mathf.Sqrt(r) + KbgKalkUst * au * au * (1f - v) + KbgKalkAlt * Mathf.Pow(au, 2.5f) * alt;
+        }
+
+        /// <summary>Gerçekçi bezin (x, y) noktası: durgun biçim + u379 salınımı. kay: toplam kayma; kalk: duvardan kalkıklık;
+        /// kivrim: dalganın değeri; don: sarkaç açısı (radyan).</summary>
+        void KysBezGercekNokta(float x, float y, float g, float h, out Vector2 kay, out float kalk, out float kivrim, out float don)
+        {
+            KysBezDuragan(x, y, g, h, out var d, out float k0);
+            KysBezSerbest(x, y, g, h, out var s, out float k1, out kivrim, out don);
+            kay = d + s;
+            kalk = k0 + k1;
+        }
+
+        /// <summary>
+        /// Gölge (iki kat) ve kumaş (dört köşeye dayalı dört kopya; ortada birbirine karışır). Izgara bezin çevresindeki payla
+        /// birlikte KbgNx × KbgNy hücre; pay bezin kenarıyla birlikte gider.
+        /// </summary>
+        void KysBezGercekCiz(MeshGenerationContext mgc)
+        {
+            var r = kbzKumas.contentRect;
+            float g = r.width, h = r.height;
+            if (float.IsNaN(g) || float.IsNaN(h) || g < 32f || h < 24f) return;
+            KysBezGercekOlcu(g, h, out float gq, out float hq, out float x0);
+            int sx = KbgNx + 1, sy = KbgNy + 1, n = sx * sy;
+            if (kbgYer == null || kbgYer.Length != n) { kbgYer = new Vector2[n]; kbgKalk = new float[n]; }
+            float hx = (gq + 2f * KbgPay) / KbgNx, hy = (hq + 2f * KbgPay) / KbgNy;
+            for (int j = 0; j < sy; j++)
+                for (int i = 0; i < sx; i++)
+                {
+                    float x = -KbgPay + i * hx, y = -KbgPay + j * hy;
+                    KysBezGercekNokta(Mathf.Clamp(x, 0f, gq), Mathf.Clamp(y, 0f, hq), gq, hq, out var kay, out float kalk, out _, out _);
+                    kbgYer[j * sx + i] = new Vector2(x0 + x + kay.x, y + kay.y);
+                    kbgKalk[j * sx + i] = kalk;
+                }
+            float kayX = Mathf.Max(0f, KbgEn0 - gq), kayY = Mathf.Max(0f, KbgBoy0 - hq);   // sağa / alta dayalı kopyanın yapraktaki kayması
+
+            // ---- gölge: iki kat × dört çeyrek (her çeyrek kendi köşesine dayalı: siluetin içi dolu, ek yeri görünmez)
+            int cx = KbgNx / 2 + 1, cy = KbgNy / 2 + 1;
+            int gnv = 2 * 4 * cx * cy, gni = 2 * 4 * (cx - 1) * (cy - 1) * 6;
+            if (kbgGNokta == null || kbgGNokta.Length != gnv) kbgGNokta = new Vertex[gnv];
+            if (kbgGDizin == null || kbgGDizin.Length != gni) kbgGDizin = new ushort[gni];
+            var gmd = mgc.Allocate(gnv, gni, kbzDoku);
+            var guv = gmd.uvRegion;
+            // toon: sahnenin lavanta gölgesi; klasik: nötr sıcak koyu
+            Color32 golgeRenk = kysToon ? new Color32(58, 48, 78, 255) : new Color32(20, 14, 10, 255);
+            int gv = 0, gk = 0;
+            for (int kat = 0; kat < 2; kat++)
+            {
+                float oran = kat == 0 ? 1f : KbgGolgeDip;
+                float alfa = kat == 0 ? (kysToon ? KbgGolgeAlfaToon : KbgGolgeAlfaKlasik) : (kysToon ? KbgGolgeDipAlfaToon : KbgGolgeDipAlfaKlasik);
+                for (int c = 0; c < 4; c++)
+                {
+                    bool sag = (c & 1) != 0, alt = c >= 2;
+                    int i0 = sag ? KbgNx / 2 : 0, j0 = alt ? KbgNy / 2 : 0, taban = gv;
+                    for (int j = 0; j < cy; j++)
+                        for (int i = 0; i < cx; i++)
+                        {
+                            int ix = (j0 + j) * sx + i0 + i;
+                            float x = -KbgPay + (i0 + i) * hx, y = -KbgPay + (j0 + j) * hy, kalk = kbgKalk[ix];
+                            float px = KbgSilX + KbgPay + x + (sag ? kayX : 0f), py = KbgSilY + KbgPay + y + (alt ? kayY : 0f);
+                            var gr = golgeRenk;
+                            gr.a = (byte)Mathf.RoundToInt(255f * KbgKoyuAlfa(alfa * Mathf.Clamp(1f - KbgGolgeSolma * kalk, 0.6f, 1f)));
+                            kbgGNokta[gv++] = new Vertex
+                            {
+                                position = new Vector3(kbgYer[ix].x + oran * (KbgGolgeX0 + KbgGolgeKalkX * kalk), kbgYer[ix].y + oran * (KbgGolgeY0 + KbgGolgeKalkY * kalk), Vertex.nearZ),
+                                tint = gr,
+                                uv = new Vector2(guv.xMin + px / KbgDokuG * guv.width, guv.yMin + (1f - py / KbgDokuY) * guv.height)
+                            };
+                            if (i < cx - 1 && j < cy - 1)
+                            {
+                                ushort a = (ushort)(taban + j * cx + i), b = (ushort)(a + 1), d = (ushort)(a + cx), e = (ushort)(d + 1);
+                                kbgGDizin[gk++] = a; kbgGDizin[gk++] = b; kbgGDizin[gk++] = e;
+                                kbgGDizin[gk++] = a; kbgGDizin[gk++] = e; kbgGDizin[gk++] = d;
+                            }
+                        }
+                }
+            }
+            gmd.SetAllVertices(kbgGNokta);
+            gmd.SetAllIndices(kbgGDizin);
+
+            // ---- kumaş: dört kopya (sol üst, sağ üst, sol alt, sağ alt köşeye dayalı), sırayla üst üste; saydamlıkları
+            // toplamda çift doğrusal karışım verir (sağ üst: wx; sol alt: (1 - wx)·wy / (1 - wx·wy); sağ alt: wx·wy).
+            // Her kopya yalnız kendi köşesinin kenarlarını taşır: karşı kenara varmadan (öbür kopyalar tam örttükten sonra)
+            // söner (sx / sy), yoksa yaprağın içi bezin kenarından dışarı taşardı.
+            int nv = 4 * n, ni = 4 * KbgNx * KbgNy * 6;
+            if (kbgNokta == null || kbgNokta.Length != nv) kbgNokta = new Vertex[nv];
+            if (kbgDizin == null || kbgDizin.Length != ni) kbgDizin = new ushort[ni];
+            var md = mgc.Allocate(nv, ni, kbzDoku);
+            var uvb = md.uvRegion;
+            int k = 0;
+            for (int c = 0; c < 4; c++)
+            {
+                bool sag = (c & 1) != 0, alt = c >= 2;
+                int taban = c * n;
+                for (int j = 0; j < sy; j++)
+                    for (int i = 0; i < sx; i++)
+                    {
+                        int ix = j * sx + i;
+                        float x = -KbgPay + i * hx, y = -KbgPay + j * hy;
+                        float wx = KbgYumusak(KbgKarisim0, KbgKarisim1, Mathf.Clamp(x, 0f, gq) / gq);
+                        float wy = KbgYumusak(KbgKarisim0, KbgKarisim1, Mathf.Clamp(y, 0f, hq) / hq);
+                        float sonX = 1f - KbgYumusak(KbgKarisim1, KbgKarisim1 + 0.1f, Mathf.Clamp(x, 0f, gq) / gq);
+                        float sonY = 1f - KbgYumusak(KbgKarisim1, KbgKarisim1 + 0.1f, Mathf.Clamp(y, 0f, hq) / hq);
+                        float a = c == 0 ? sonX * sonY : c == 1 ? wx * sonY : c == 2 ? (1f - wx) * wy / Mathf.Max(1e-4f, 1f - wx * wy) : wx * wy;
+                        float px = KbgK * (KbgPay + x + (sag ? kayX : 0f)), py = KbgK * (KbgPay + y + (alt ? kayY : 0f));
+                        kbgNokta[taban + ix] = new Vertex
+                        {
+                            position = new Vector3(kbgYer[ix].x, kbgYer[ix].y, Vertex.nearZ),
+                            tint = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(a))),
+                            uv = new Vector2(uvb.xMin + px / KbgDokuG * uvb.width, uvb.yMin + (1f - py / KbgDokuY) * uvb.height)
+                        };
+                        if (i < sx - 1 && j < sy - 1)
+                        {
+                            ushort p = (ushort)(taban + ix), q = (ushort)(p + 1), s = (ushort)(p + sx), t = (ushort)(s + 1);
+                            kbgDizin[k++] = p; kbgDizin[k++] = q; kbgDizin[k++] = t;
+                            kbgDizin[k++] = p; kbgDizin[k++] = t; kbgDizin[k++] = s;
+                        }
+                    }
+            }
+            md.SetAllVertices(kbgNokta);
+            md.SetAllIndices(kbgDizin);
+
+            // basılı yazı kumaşın ortasıyla birlikte kayar ve döner (u379 ile aynı; durgun biçim ortada kaymaz)
+            KysBezSerbest(g * 0.5f, h * 0.5f, g, h, out kbzYaziKay, out _, out _, out float don);
+            kbzYaziDon = don * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// Işık katmanı (YAZININ ÜSTÜNDE): 1) dalganın gölgesi (düz renk, nokta saydamlığı dalganın eğiminden); 2) ışık
+        /// haritası (kırışıkların gölgesi; bezin tamamına gerilir, salınırken azıcık kayar ve derinleşir); 3) baskı yenmesi
+        /// (yalnız yazı alanında). Izgara bezin dikdörtgeninde biter; son sütun / satır kıvrık köşenin kenarı kadardır ve sağ
+        /// alt hücrenin yalnız kat çizgisinin berisindeki üçgeni çizilir (kat çizgisinin ötesinde kumaş yok).
+        /// </summary>
+        void KysBezIsikCiz(MeshGenerationContext mgc)
+        {
+            if (!kbzGercek || kbzIsik == null || kbzDoku == null) return;
+            var r = kbzIsik.contentRect;
+            float g = r.width, h = r.height;
+            if (float.IsNaN(g) || float.IsNaN(h) || g < 32f || h < 24f) return;
+            KysBezGercekOlcu(g, h, out float gq, out float hq, out float x0);
+            int sx = KbgNx + 1, sy = KbgNy + 1, n = sx * sy;
+            // baskı yenmesi: yazı alanı (bezin köşesine göre), dokunun kapladığı alanla sınırlı
+            float bx0 = Mathf.Max(1f, kbzIcX - 3f - x0), bx1 = Mathf.Min(Mathf.Min(gq - 1f, g - kbzIcX + 3f - x0), KbgBaskiEn);
+            float by0 = 3f, by1 = Mathf.Min(hq - 3f, KbgBaskiBoy);
+            const int bnx = 12, bny = 4;
+            bool baski = bx1 - bx0 > 8f && by1 - by0 > 8f;
+            int bn = baski ? (bnx + 1) * (bny + 1) : 0;
+            int hucre = KbgNx * KbgNy;
+            int nv = 2 * n + bn, ni = 2 * ((hucre - 1) * 6 + 3) + (baski ? bnx * bny * 6 : 0);
+            if (kbgINokta == null || kbgINokta.Length != nv) kbgINokta = new Vertex[nv];
+            if (kbgIDizin == null || kbgIDizin.Length != ni) kbgIDizin = new ushort[ni];
+            var md = mgc.Allocate(nv, ni, kbzDoku);
+            var uvb = md.uvRegion;
+            Vector2 Uv(float px, float py) => new Vector2(uvb.xMin + px / KbgDokuG * uvb.width, uvb.yMin + (1f - py / KbgDokuY) * uvb.height);
+
+            Color32 golgeRenk = kysToon ? new Color32(70, 56, 92, 255) : new Color32(34, 25, 20, 255);
+            float isikAlfa = KbgDogrusal ? KbgIsikAlfaDogrusal : KbgIsikAlfa;
+            float enCokDon = KbzSalDon * 1.38f * 1.14f;   // sarkaç açısının en büyük değeri (esinti en sertken)
+            var beyaz = Uv(KbgBeyazX, KbgBeyazY);
+            int k = 0;
+            for (int kat = 0; kat < 2; kat++)
+            {
+                int taban = kat * n;
+                for (int j = 0; j < sy; j++)
+                    for (int i = 0; i < sx; i++)
+                    {
+                        // son sütun / satır kıvrık köşenin kenarında başlar
+                        float x = i < KbgNx ? i * (gq - KbgKulak) / (KbgNx - 1) : gq;
+                        float y = j < KbgNy ? j * (hq - KbgKulak) / (KbgNy - 1) : hq;
+                        KysBezGercekNokta(x, y, gq, hq, out var kay, out _, out float kivrim, out float don);
+                        var yer = new Vector3(x0 + x + kay.x, y + kay.y, Vertex.nearZ);
+                        if (kat == 0)
+                        {
+                            // dalganın gölgesi: sağa doğru alçalan yüz koyu (u379'daki kıvrım tonu; burada yazıyı da karartır)
+                            const float adim = 6f;
+                            KysBezSerbest(x + adim, y, gq, hq, out _, out _, out float k1, out _);
+                            float e = (k1 - kivrim) / adim;
+                            float st = Mathf.Clamp(1f - KbzSalTonKoyu * Mathf.Max(0f, -e) - KbzSalTonAcik * Mathf.Max(0f, e), 0.86f, 1f);
+                            var gr = golgeRenk;
+                            gr.a = (byte)Mathf.RoundToInt(255f * KbgKoyuAlfa(KbgDalgaTon * (1f - st)));
+                            kbgINokta[taban + j * sx + i] = new Vertex { position = yer, tint = gr, uv = beyaz };
+                        }
+                        else
+                        {
+                            // ışık haritası: salınırken kırışıklar dönüşün tersine azıcık kayar (alt kenarda en çok), dalgayla derinleşir
+                            float v = y / hq;
+                            float ox = -KbgKirKay * Mathf.Clamp(don / enCokDon, -1f, 1f) * (0.25f + 0.75f * v);
+                            float px = KbgIsikX + Mathf.Clamp((x + ox) / gq, 0f, 1f) * (KbgIsikG - 1f) + 0.5f;
+                            float py = KbgIsikY + v * (KbgIsikH - 1f) + 0.5f;
+                            float a = Mathf.Clamp01(isikAlfa * Mathf.Clamp(1f + KbgKirNefes * kivrim, 0.7f, 1.25f));
+                            kbgINokta[taban + j * sx + i] = new Vertex { position = yer, tint = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * a)), uv = Uv(px, py) };
+                        }
+                        if (i < sx - 1 && j < sy - 1)
+                        {
+                            ushort p = (ushort)(taban + j * sx + i), q = (ushort)(p + 1), s = (ushort)(p + sx), t = (ushort)(s + 1);
+                            kbgIDizin[k++] = p; kbgIDizin[k++] = q;
+                            if (i == KbgNx - 1 && j == KbgNy - 1) { kbgIDizin[k++] = s; continue; }   // kıvrık köşe: yalnız kat çizgisinin berisi
+                            kbgIDizin[k++] = t;
+                            kbgIDizin[k++] = p; kbgIDizin[k++] = t; kbgIDizin[k++] = s;
+                        }
+                    }
+            }
+            if (baski)
+            {
+                int taban = 2 * n;
+                float ba = (kysToon ? KbgBaskiToon : KbgBaskiKlasik) * (KbgDogrusal ? KbgBaskiDogrusal : 1f);
+                var ton = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(ba)));
+                for (int j = 0; j <= bny; j++)
+                    for (int i = 0; i <= bnx; i++)
+                    {
+                        float x = Mathf.Lerp(bx0, bx1, i / (float)bnx), y = Mathf.Lerp(by0, by1, j / (float)bny);
+                        KysBezGercekNokta(x, y, gq, hq, out var kay, out _, out _, out _);
+                        kbgINokta[taban + j * (bnx + 1) + i] = new Vertex
+                        {
+                            position = new Vector3(x0 + x + kay.x, y + kay.y, Vertex.nearZ),
+                            tint = ton,
+                            uv = Uv(KbgBaskiX + x * KbgK, KbgBaskiY + y * KbgK)
+                        };
+                        if (i < bnx && j < bny)
+                        {
+                            ushort p = (ushort)(taban + j * (bnx + 1) + i), q = (ushort)(p + 1), s = (ushort)(p + bnx + 1), t = (ushort)(s + 1);
+                            kbgIDizin[k++] = p; kbgIDizin[k++] = q; kbgIDizin[k++] = t;
+                            kbgIDizin[k++] = p; kbgIDizin[k++] = t; kbgIDizin[k++] = s;
+                        }
+                    }
+            }
+            md.SetAllVertices(kbgINokta);
+            md.SetAllIndices(kbgIDizin);
         }
     }
 }

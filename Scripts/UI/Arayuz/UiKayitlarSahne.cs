@@ -247,6 +247,12 @@ namespace KuryeTycoon
         /// <summary>Açıklama bezinin tutturulma hâli: 0 = ArkadanBant (u379, varsayılan), 1 = KoseBant (u378), 2 = Ipli (u377).
         /// (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
         static readonly KysBezTut KysBezTutturma = KysBezTut.ArkadanBant;
+        /// <summary>u380 (Erman: "Çok düz durdu gözüme, daha gerçekçi bir bez olması lazım."): açıklama bezi GERÇEKÇİ kumaş olarak
+        /// çizilir: saçaklı ham kanvas, görünür dokuma, sarkık üst kenar, gergi kırışıkları, kıvrık köşe, yazıya da düşen kırışık
+        /// gölgesi (UiKayitlarBez.cs > "gerçekçi bez"; doku ArayuzToon/bez_kumas_toon.png / bez_kumas_klasik.png). Yalnız
+        /// KysBezTutturma = ArkadanBant iken anlamlı. false → u379 görünümü, birebir (düz kenarlı, kenar bantlı, dikişli pano;
+        /// bez_pano_serbest.png). (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysBezGercekci = true;
 
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
