@@ -221,6 +221,207 @@
 .od-perde.od-karanlik .od-not-doku,
 .od-perde.od-karanlik .od-not .od-bant { -unity-background-image-tint-color: rgb(118, 124, 150); }
 .od-perde.od-karanlik .od-baslik { color: rgb(170, 166, 156); }
+/* ---------------------------------------------------------------- üst kısım: ödül kurdelesi (GameUI.OdUstStil = 2;
+   UiAlbumKurdele.cs). Yukarıdaki u371 kuralları OdUstStil = 1 için duruyor (sınıfları ayrı: çakışmaz).
+   Sahnedeki madalya kurdeleleri, belgeler ve mühürlerle aynı aile: bordo saten + yaldız. Dokular 2x, gölgeleri gömülü
+   (Tools/odul_kurdele.py → Resources/UI/OdulArayuz/; pay ve dilimler betiğin yazdığı tabloyla aynı; toon: OdulDuvariToon.uss).
+   • Geri (.od-kgeri): pilili rozet (ok dokuda) + çatallı kısa kurdele; 9 dilim: rozet solda, çatal sağda sabit, orta esner.
+     Üstüne gelince 2 px kalkar, parlama katmanı (.od-kgeri-parlak) belirir, gölgesi uzar; basınca iner. Yazı rengi sabit.
+   • Başlık (.od-kurdele): yüksekliği SABİT 48 px (saten şeritleri ezilmesin); eni yazıya göre (uçlar sabit, orta esner).
+     Kuyruklar kutunun 26 px dışına ve 8 px aşağısına taşar (doku payı). Lambaların üstündeki şeride sığar.
+   • "?" madalyonu (.od-soru): sabit 34 × 46 (çivi + kısa kurdele + madalya). Belge (.od-kbelge) perdenin çocuğu, yeri
+     koddan (madalyonun altı); kapalıyken saydam, .acik ile belirir. Fareyi tutmaz. */
+.od-perde Button.dg.od-kdg,
+.od-perde Button.dg.od-kdg:hover,
+.od-perde Button.dg.od-kdg:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    overflow: visible;
+    scale: 1 1;
+    flex-shrink: 0;
+    transition-property: translate;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+.od-perde Button.dg.od-kdg.od-kgeri,
+.od-perde Button.dg.od-kdg.od-kgeri:hover,
+.od-perde Button.dg.od-kdg.od-kgeri:active {
+    height: 34px;
+    min-width: 88px;
+    margin: 8px 38px 0 0;
+    padding: 0 20px 0 40px;
+}
+.od-perde Button.dg.od-kdg.od-kgeri:hover { translate: 0 -2px; }
+.od-perde Button.dg.od-kdg.od-kgeri:active { translate: 0 1px; }
+.od-perde .od-kgeri-doku,
+.od-perde .od-kgeri-golge,
+.od-perde .od-kgeri-parlak {
+    position: absolute;
+    left: -8px; top: -8px; right: -10px; bottom: -14px;
+    background-image: resource("UI/OdulArayuz/geri_kurdele");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 100;
+    -unity-slice-top: 30;
+    -unity-slice-right: 64;
+    -unity-slice-bottom: 40;
+    -unity-slice-scale: 0.5px;
+}
+.od-perde .od-kgeri-golge,
+.od-perde .od-soru-golge {
+    -unity-background-image-tint-color: rgb(0, 0, 0);
+    opacity: 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.12s;
+}
+.od-perde .od-kgeri:hover .od-kgeri-golge { opacity: 0.3; translate: 1px 4px; }
+.od-perde .od-kgeri:active .od-kgeri-golge { opacity: 0.08; translate: 0 1px; }
+.od-perde .od-kgeri-parlak { background-image: resource("UI/OdulArayuz/geri_kurdele_parlak"); }
+.od-perde .od-kgeri-parlak,
+.od-perde .od-soru-parlak {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+.od-perde .od-kgeri:hover .od-kgeri-parlak,
+.od-perde .od-soru:hover .od-soru-parlak { opacity: 1; }
+.od-perde .od-kgeri:active .od-kgeri-parlak,
+.od-perde .od-soru:active .od-soru-parlak { opacity: 0.4; }
+.od-perde .od-kgeri .od-kgeri-yazi {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0 0 1px 0;
+    font-size: 14px;
+    color: rgb(255, 236, 184);
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(58, 10, 20, 0.9);
+}
+
+.od-perde .od-kurdele {
+    height: 48px;
+    margin: -6px 0 0 0;
+    padding: 0 44px 0 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.od-perde .od-kurdele-doku {
+    position: absolute;
+    left: -34px; top: -6px; right: -34px; bottom: -20px;
+    background-image: resource("UI/OdulArayuz/kurdele");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 132;
+    -unity-slice-top: 40;
+    -unity-slice-right: 132;
+    -unity-slice-bottom: 60;
+    -unity-slice-scale: 0.5px;
+}
+.od-perde .od-kurdele-satir {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+.od-perde .od-kurdele-sus {
+    width: 22px; height: 16px;
+    margin: 0 8px 0 0;
+    flex-shrink: 0;
+    background-image: resource("UI/OdulArayuz/kurdele_sus");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.od-perde .od-kurdele-sus.sag { margin: 0 0 0 8px; scale: -1 1; }
+.od-perde .od-kurdele .od-kbaslik {
+    margin: 0;
+    padding: 0;
+    font-size: 21px;
+    color: rgb(255, 236, 184);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    text-shadow: 0 1px 1px rgba(58, 10, 20, 0.9);
+}
+.od-perde .od-kurdele .od-kalt {
+    margin: -3px 0 0 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(246, 214, 150);
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(58, 10, 20, 0.7);
+}
+
+.od-perde Button.dg.od-kdg.od-soru,
+.od-perde Button.dg.od-kdg.od-soru:hover,
+.od-perde Button.dg.od-kdg.od-soru:active {
+    width: 34px;
+    height: 46px;
+    min-width: 0;
+    margin: -4px 0 0 34px;
+    padding: 0;
+}
+.od-perde Button.dg.od-kdg.od-soru:hover { translate: 0 -1.5px; }
+.od-perde Button.dg.od-kdg.od-soru:active { translate: 0 1px; }
+.od-perde .od-soru-doku,
+.od-perde .od-soru-golge,
+.od-perde .od-soru-parlak {
+    position: absolute;
+    left: -6px; top: -6px; right: -6px; bottom: -8px;
+    background-image: resource("UI/OdulArayuz/soru");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.od-perde .od-soru-parlak { background-image: resource("UI/OdulArayuz/soru_parlak"); }
+.od-perde .od-soru:hover .od-soru-golge { opacity: 0.28; translate: 1px 3px; }
+.od-perde .od-soru .od-soru-yazi {
+    position: absolute;
+    left: 0; right: 0; top: 19px;
+    height: 23px;
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    color: rgb(96, 20, 32);
+    -unity-text-align: middle-center;
+    text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6);
+}
+
+.od-perde .od-kbelge {
+    position: absolute;
+    left: 0; top: 0;
+    width: 336px;
+    padding: 13px 18px 18px 22px;
+    opacity: 0;
+    translate: 0 -6px;
+    transition-property: opacity, translate;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+}
+.od-perde .od-kbelge.acik { opacity: 1; translate: 0 0; }
+.od-perde .od-kbelge-doku {
+    position: absolute;
+    left: -10px; top: -8px; right: -16px; bottom: -20px;
+    background-image: resource("UI/OdulArayuz/belge");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 48;
+    -unity-slice-top: 44;
+    -unity-slice-right: 116;
+    -unity-slice-bottom: 112;
+    -unity-slice-scale: 0.5px;
+}
+.od-perde .od-kbelge .od-kbelge-yazi {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(58, 44, 36);
+    white-space: normal;
+}
+.od-perde.od-karanlik .od-kgeri-doku,
+.od-perde.od-karanlik .od-kurdele-doku,
+.od-perde.od-karanlik .od-kurdele-sus,
+.od-perde.od-karanlik .od-soru-doku,
+.od-perde.od-karanlik .od-kbelge-doku { -unity-background-image-tint-color: rgb(118, 124, 150); }
+.od-perde.od-karanlik .od-kbaslik,
+.od-perde.od-karanlik .od-kalt,
+.od-perde.od-karanlik .od-kgeri-yazi { color: rgb(176, 166, 150); }
 .od-perde .od-alan {
     flex-grow: 1;
     flex-shrink: 1;

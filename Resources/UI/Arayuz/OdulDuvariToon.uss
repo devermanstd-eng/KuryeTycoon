@@ -75,6 +75,27 @@
 .od-perde.od-toon.od-karanlik .od-not .od-bant { -unity-background-image-tint-color: rgb(120, 116, 176); }
 .od-perde.od-toon.od-karanlik .od-baslik { color: rgb(200, 200, 240); }
 
+/* Üst kısım: ödül kurdelesi (GameUI.OdUstStil = 2; OdulDuvari.uss > "üst kısım: ödül kurdelesi"): boylar, paylar ve dilimler
+   klasikle aynı; burada toon dokuları (düz üç ton, lacivert kontur, sert lacivert gölge) ve yazı gölgeleri. Parlama katmanları
+   (geri_kurdele_parlak, soru_parlak) iki stilde ortak. */
+.od-perde.od-toon .od-kgeri-doku,
+.od-perde.od-toon .od-kgeri-golge { background-image: resource("UI/OdulArayuz/geri_kurdele_toon"); }
+.od-perde.od-toon .od-kgeri-golge,
+.od-perde.od-toon .od-soru-golge { -unity-background-image-tint-color: rgb(26, 22, 66); }
+.od-perde.od-toon .od-kgeri .od-kgeri-yazi { text-shadow: 0 1.5px 0 rgb(58, 10, 20); }
+.od-perde.od-toon .od-kurdele-doku { background-image: resource("UI/OdulArayuz/kurdele_toon"); }
+.od-perde.od-toon .od-kurdele-sus { background-image: resource("UI/OdulArayuz/kurdele_sus_toon"); }
+.od-perde.od-toon .od-kurdele .od-kbaslik { text-shadow: 0 1.5px 0 rgb(58, 10, 20); }
+.od-perde.od-toon .od-soru-doku,
+.od-perde.od-toon .od-soru-golge { background-image: resource("UI/OdulArayuz/soru_toon"); }
+.od-perde.od-toon .od-kbelge-doku { background-image: resource("UI/OdulArayuz/belge_toon"); }
+.od-perde.od-toon .od-kbelge .od-kbelge-yazi { color: rgb(40, 32, 66); }
+.od-perde.od-toon.od-karanlik .od-kgeri-doku,
+.od-perde.od-toon.od-karanlik .od-kurdele-doku,
+.od-perde.od-toon.od-karanlik .od-kurdele-sus,
+.od-perde.od-toon.od-karanlik .od-soru-doku,
+.od-perde.od-toon.od-karanlik .od-kbelge-doku { -unity-background-image-tint-color: rgb(120, 116, 176); }
+
 /* Üstüne gelince: aynı sergi künyesinin küçüğü (ölçek 0.36; yazı alanı kaynakta 46 → 16.5 px) */
 .od-perde.od-toon.od-esyali .od-duvar .od-bilgi {
     background-color: rgba(0, 0, 0, 0);

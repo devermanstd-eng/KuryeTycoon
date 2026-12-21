@@ -341,6 +341,7 @@ namespace KuryeTycoon
             if (odOdak != null) { OdOdakKapat(); return; }
             odulDuvariAcik = false;
             OdBilgiGizle();
+            OdKBelgeGoster(false);
             menuIlkKez = true;   // Esc menüsü açıksa düğmedeki "yeni" sayısı tazelensin
             GameSounds.Play(Sfx.Kapat);
         }
@@ -416,7 +417,13 @@ namespace KuryeTycoon
             //    vidalar dokuda). Özet: tabelanın alt kenarına zımbalı kraft şerit (kurşun kalem yazısı).
             //  • Açıklama: duvara kâğıt bantla yapıştırılmış, sağ alt köşesi kalkık not kâğıdı (ana menünün ipucu notuyla aynı dil).
             // (u366: pirinç anahtar etiketi / ceviz tabela / sergi künyesi; u370: düz USS tabelalar ve kâğıt: ikisi de beğenilmedi.)
+            // Ödül kurdelesi teması (OdUstStil = 2; UiAlbumKurdele.cs): yukarıdaki u371 üst kısmının yerine geçer; OdUstStil = 1
+            // yapılınca u371 aynen geri gelir.
             var ust = U.Gecirgen(odPerde, "od-ust");
+            odSoru = null; odKBelge = null; odAltBaslik = null; odKBelgeAcik = false;
+            if (OdUstStil == 2) OdUstKurdeleKur(ust);
+            else
+            {
             var geri = U.Dugme(ust, "", OdulDuvariKapat, "pano-geri", "od-geri");
             geri.tooltip = Dil.L("Geri dön (Esc)");
             U.Gecirgen(geri, "od-geri-golge");
@@ -436,6 +443,7 @@ namespace KuryeTycoon
             U.Gecirgen(notKagidi, "od-bant", "sol");   // kâğıt bant: üst köşelerde, çapraz
             U.Gecirgen(notKagidi, "od-bant", "sag");
             OdElYazisi(geriYazi, odBaslik, odOzet, odYardim);
+            }
 
             // Alan yalnız yer tutar (başlığın altında kalan boşluk); duvar perdede mutlak konumlu, OdOlcekle yerleştirir
             odAlan = U.Gecirgen(odPerde, "od-alan");
@@ -444,6 +452,7 @@ namespace KuryeTycoon
             odDuvar = U.El(odPerde, "od-duvar");
             odDuvar.style.visibility = Visibility.Hidden;   // ilk ölçekten önce yanlış yerde görünmesin
             odDuvar.RegisterCallback<PointerLeaveEvent>(_ => OdBilgiGizle());
+            if (OdUstStil == 2) OdKBelgeKur();   // açıklama belgesi: duvarın üstünde, odağın altında
             OdOdakKur();   // en üstte (perdenin son çocuğu): başlığı ve duvarı örter
         }
 
@@ -472,6 +481,9 @@ namespace KuryeTycoon
             var sayfalar = UstalikAlbumu.Sayfalar;
             bool oyunda = GameBootstrap.I != null && GameBootstrap.I.Started;
 
+            if (OdUstStil == 2) OdUstKurdeleYaz(UstalikAlbumu.AcikSayisi, kartlar.Count);
+            else
+            {
             U.Metin(odBaslik, Dil.F("Ödül duvarı · {0}. yuva", Tecrube.Yuva + 1));
             var sb = new System.Text.StringBuilder(Dil.F("{0} / {1} kart açıldı.", UstalikAlbumu.AcikSayisi, kartlar.Count));
             for (int s = 0; s < sayfalar.Count; s++)
@@ -481,6 +493,7 @@ namespace KuryeTycoon
                 sb.Append("   ·   ").Append(sayfalar[s].ad).Append(' ').Append(a).Append('/').Append(n);
             }
             U.Metin(odOzet, sb.ToString());
+            }
             U.Metin(odYardim, Dil.L("Albüm kartları oynadıkça kendiliğinden gelmez: her biri tek döngüde zor bir iş ister. Açılan kart iflasta ve satışta silinmez, ") +
                               Dil.L("küçük bir kalıcı bonus verir; bir sayfa tamamlanınca sayfa bonusu da gelir.") +
                               (oyunda && !UstalikAlbumu.Etkin ? " " + Dil.L("Bu oyunda albüm işlemiyor: kartlar yalnız Klasik oyunda (otomatik test dışında) açılır.") : ""));
