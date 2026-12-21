@@ -12,12 +12,15 @@ toon (düz renk, sert kademe, lacivert kontur) hali var; "_toon" ekli olan toon'
   tus(.png / _toon)      klavye tuşu (keycap): açık gri, rengi USS'te tint ile (normal krem, dinlenirken sarı). 9 dilim: sol / sağ
                          26, üst 20, alt 40.
 
-"← Ana menü" düğmesinin görseli YOK (u374: sade USS; AyarlarSahne.uss > ".ays-geri…"); eski tabela* görselleri silindi. Betik
-yalnız önizlemesini çizer (geri_ciz: USS'teki ölçü ve renklerle).
+  geri_ok.png            "← Ana menü" düğmesinin oku: tıknaz, yuvarlak uçlu; BEYAZ maske (rengi USS'te tint ile).
+
+"← Ana menü" düğmesi (u376) Milki Delivery'nin düğme dilinde hap: gövdesi USS'le çizilir (AyarlarSahne.uss > ".ays-geri…"),
+görsel olarak yalnız oku var. Betik önizlemesini de çizer (geri_ciz: USS'teki ölçü ve renklerle).
 
 Kullanım (repo kökünden): python3 Tools/ayarlar_kontrol_gorselleri.py [--onizleme /tmp/onizleme.png]
-    [--geri-onizleme /tmp/geri.png [toon_ekran.jpg [klasik_ekran.jpg]]]   "← Ana menü" düğmesi: ekran görüntüsünde yerinde
-    (normal / fare üstünde; klasik görüntü verilmezse toon görüntüsünden kurulur), yakından üç durum, uzun diller
+    [--geri-onizleme /tmp/geri.png [toon_ekran.jpg [klasik_ekran.jpg]]] [--milki klasor]   "← Ana menü" düğmesi: Milki
+    örnekleri (klasördeki ref_upgrade.png / ref_feed.png; verilmezse o satır yok), iki tür × üç durum, ekran görüntüsünde
+    yerinde (klasik görüntü verilmezse toon görüntüsünden kurulur), uzun diller
 """
 import math
 import os
@@ -424,21 +427,26 @@ def dokuz(im, w, h, sl, ust, sag, alt, olcek, tint=None):
     return out
 
 
-# "← Ana menü" düğmesi GÖRSEL KULLANMAZ (u374: sade USS; AyarlarSahne.uss > ".ays-geri…", AyarlarToon.uss). Buradaki çizim yalnız
-# önizleme içindir: USS'teki ölçü ve renklerin aynısı (değişirse ikisini birlikte güncelle).
-GERI_H, GERI_R, GERI_SOL, GERI_SAG, GERI_OK_ARA, GERI_YAZI, GERI_HARF_ARA = 34.0, 17.0, 14.0, 16.0, 7.0, 15.0, 0.2
-GERI_KAP_EN_AZ, GERI_UST, GERI_SOL_BOSLUK, GERI_SAG_BOSLUK = 148.0, 14.0 + 22.0, 28.0, 24.0   # kap: en az genişlik, ekranın üstünden, soldan, başlığa
-GERI_STIL = {   # durum → (zemin RGBA, kenar RGBA, yazı RGB); alfa 0–1
-    False: {"normal": ((0, 0, 0, 0.25), (255, 248, 232, 0.22), (255, 248, 232)),
-            "ustunde": ((0, 0, 0, 0.42), (242, 194, 75, 0.50), (242, 194, 75)),
-            "basili": ((0, 0, 0, 0.52), (242, 194, 75, 0.50), (242, 194, 75))},
-    True: {"normal": ((18, 16, 44, 0.30), (214, 214, 248, 0.28), (255, 255, 255)),
-           "ustunde": ((18, 16, 44, 0.50), (252, 206, 96, 0.55), (252, 206, 96)),
-           "basili": ((18, 16, 44, 0.62), (252, 206, 96, 0.55), (252, 206, 96))},
+# "← Ana menü" düğmesi (u376): Milki Delivery'nin (Blibloop & Doot) düğme dilinde hap. Düğmenin kendisi USS'le çizilir
+# (AyarlarSahne.uss > ".ays-geri…": düz dolgu, 3 px koyu kahve kontur, içte ince açık çizgi, altta koyu "kalınlık" katmanı);
+# görsel olarak yalnız ok vardır (geri_ok.png: beyaz maske, rengi USS'te). Buradaki geri_ciz yalnız önizleme içindir: USS'teki
+# ölçü ve renklerin aynısı (değişirse ikisini birlikte güncelle). Renkler oyunun Steam ekran görüntülerinden piksel
+# örneklenerek alındı (GERI_STIL'deki notlar).
+GERI_H, GERI_R, GERI_KENAR, GERI_KALINLIK = 36.0, 18.0, 3.0, 3.0          # yüzün boyu, köşe, kontur, alttaki kalınlık
+GERI_SOL, GERI_SAG, GERI_OK, GERI_OK_ARA, GERI_YAZI, GERI_HARF_ARA = 12.0, 16.0, 15.0, 6.0, 16.0, 0.2   # iç boşluklar (konturun içinden)
+GERI_IC_BOSLUK, GERI_IC_KENAR = 2.0, 1.5                                   # iç çizgi: konturdan içeri, kalınlığı
+GERI_KALK, GERI_BAS = 2.0, 2.0                                             # fare üstünde yukarı, basılıyken aşağı
+GERI_KAP_EN_AZ, GERI_UST, GERI_SOL_BOSLUK, GERI_SAG_BOSLUK = 148.0, 14.0 + 21.0, 28.0, 24.0   # kap: en az genişlik, ekranın üstünden, soldan, başlığa
+GERI_KONTUR = (65, 53, 27)        # #41351B: "BIKE" / "Upgrade" düğmelerinin konturu ve alt kalınlığı (örnekler 433614, 41351B, 3D361C)
+GERI_STIL = {   # tür → dolgu, fare üstünde dolgu, basılı dolgu, iç çizgi RGBA (alfa 0–1), yazı
+    # koyu: "Upgrade" düğmesi. Dolgu 775F3D–7D653F → #7A603C; yazı FFFAE2; çevresindeki krem halka F2F7E1 (burada iç çizgi)
+    "koyu": {"dolgu": (122, 96, 60), "ustunde": (143, 114, 72), "basili": (106, 83, 51), "ic": (255, 250, 226, 0.62), "yazi": (255, 250, 226)},
+    # krem: Milki'nin besleme satırları (CEC17D–D1C384 → #D1C384), alt gölgeleri 524211; yazı konturun koyu kahvesi
+    "krem": {"dolgu": (209, 195, 132), "ustunde": (226, 214, 156), "basili": (190, 176, 114), "ic": (255, 250, 226, 0.55), "yazi": (65, 53, 27)},
 }
 OZ_TOON_TIPI = os.path.join(KOK, "Resources", "Fonts", "ComicRelief-Bold.ttf")
 OZ_KLASIK_TIPI = os.path.join(KOK, "Resources", "Fonts", "Inter-SemiBold.ttf")
-OZ_YEDEK_TIPI = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # yazı tipinde olmayan harf (ör. Comic Relief'te "←"): oyunda da yedekten gelir
+OZ_YEDEK_TIPI = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # yazı tipinde olmayan harf: oyunda da yedekten gelir
 
 
 def _tip(yol, boy):
@@ -450,52 +458,92 @@ def _harfler(metin, yazi, yedek, ara):
     """Metni harf harf dizer (yazı tipinde olmayan harf yedekten): [(harf, tip, x)], toplam genişlik."""
     cikti, x = [], 0.0
     for kr in metin:
-        f = yedek if kr != " " and (kr in "←→" and yazi.path == OZ_TOON_TIPI or not yazi.getmask(kr).getbbox()) else yazi   # Comic Relief'te ok yok
+        f = yedek if kr != " " and not yazi.getmask(kr).getbbox() else yazi
         cikti.append((kr, f, x))
         x += f.getlength(kr) + ara
     return cikti, max(0.0, x - ara)
 
 
-def geri_ciz(metin, toon, k, durum="normal"):
-    """Sade "← Ana menü" düğmesini USS'teki gibi çizer (saydam zeminde). k: ekran pikseli / USS pikseli; durum: normal /
-    ustunde (yazı ve ok sarı, ok 3 px solda, zemin koyu) / basili (1 px aşağı).
+def _ok_maske(boy):
+    """Sola bakan tıknaz ok (yuvarlak uçlu kalın çizgiler; Milki'nin yazısıyla aynı ağırlıkta): L kipinde maske, boy × boy."""
+    from PIL import ImageDraw
+    S = 8
+    n = boy * S
+    m = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(m)
+    kal = 0.185 * n
+    uc, govde, kanat = (0.17, 0.5), (0.85, 0.5), 0.27
+
+    def cizgi(a, b):
+        d.line((a[0] * n, a[1] * n, b[0] * n, b[1] * n), fill=255, width=int(round(kal)))
+        for p in (a, b):
+            d.ellipse((p[0] * n - kal / 2, p[1] * n - kal / 2, p[0] * n + kal / 2, p[1] * n + kal / 2), fill=255)
+
+    cizgi(uc, govde)
+    cizgi(uc, (uc[0] + kanat, 0.5 - kanat))
+    cizgi(uc, (uc[0] + kanat, 0.5 + kanat))
+    return m.resize((boy, boy), Image.LANCZOS)
+
+
+def geri_ok():
+    """geri_ok.png: "← Ana menü" düğmesinin oku, BEYAZ maske (rengi USS'te -unity-background-image-tint-color). 64 × 64
+    (düğmede 15 px: 4x)."""
+    m = _ok_maske(64)
+    im = Image.merge("RGBA", (Image.new("L", m.size, 255),) * 3 + (m,))
+    im.save(os.path.join(CIKTI, "geri_ok.png"))
+    return "geri_ok.png"
+
+
+def geri_ciz(metin, k, tur="koyu", durum="normal"):
+    """Milki dilindeki "← Ana menü" hap düğmesini USS'teki gibi çizer (saydam zeminde). k: ekran pikseli / USS pikseli;
+    tur: koyu ("Upgrade": kahve dolgu, krem yazı) / krem (krem dolgu, koyu yazı); durum: normal / ustunde (dolgu aydınlanır,
+    yüz 2 px kalkar, alttaki kalınlık uzar) / basili (yüz 2 px iner, kalınlık kaybolur). Yazı rengi hiçbir durumda değişmez.
     Döner: (resim, düğmenin sol üst köşesinin resimdeki x'i, y'si, düğmenin USS genişliği)."""
     from PIL import ImageDraw
-    zemin, kenar, renk = GERI_STIL[bool(toon)][durum]
-    yazi = _tip(OZ_TOON_TIPI if toon else OZ_KLASIK_TIPI, GERI_YAZI * k)
+    st = GERI_STIL[tur]
+    dolgu = st["dolgu" if durum == "normal" else durum]
+    yazi = _tip(OZ_TOON_TIPI, GERI_YAZI * k)
     yedek = _tip(OZ_YEDEK_TIPI, GERI_YAZI * 0.95 * k)
-    ok, govde = ("←", metin[1:].lstrip()) if metin.startswith("←") else ("", metin)
-    okh, okw = _harfler(ok, yazi, yedek, 0.0)
+    ok = metin.startswith("←")
+    govde = metin[1:].lstrip() if ok else metin
     gh, gw = _harfler(govde, yazi, yedek, GERI_HARF_ARA * k)
-    icw = (okw + GERI_OK_ARA * k if ok else 0.0) + gw
-    W = math.ceil(GERI_SOL + GERI_SAG + icw / k + 2)          # + 2: kenar çizgileri
+    icw = (GERI_OK + GERI_OK_ARA if ok else 0.0) + gw / k
+    W = math.ceil(2 * GERI_KENAR + GERI_SOL + GERI_SAG + icw)
     pay = 8.0
-    S = 4                                                      # hap süper örnekli çizilir (kenar yumuşak)
-    cw, ch = int((W + 2 * pay) * k), int((GERI_H + 2 * pay) * k)
-    ox, oy = pay * k, (pay + (1.0 if durum == "basili" else 0.0)) * k
+    S = 4                                                      # süper örnekli (kontur keskin ama kenarı yumuşak)
+    cw, ch = int((W + 2 * pay) * k), int((GERI_H + GERI_KALINLIK + 2 * pay) * k)
+    ox, oy = pay * k, pay * k
+    kay = {"normal": 0.0, "ustunde": -GERI_KALK, "basili": GERI_BAS}[durum] * k
+    alt_kay = (GERI_KALINLIK - (1.0 if durum == "basili" else 0.0)) * k        # basılıyken kalınlık 1 px yukarı: yüzün arkasında kalır
     buyuk = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(buyuk)
-    kutu = (ox * S, oy * S, (ox + W * k) * S - 1, (oy + GERI_H * k) * S - 1)
-    d.rounded_rectangle(kutu, radius=GERI_R * k * S, fill=zemin[:3] + (int(zemin[3] * 255),))
-    kat = Image.new("RGBA", buyuk.size, (0, 0, 0, 0))
-    ImageDraw.Draw(kat).rounded_rectangle(kutu, radius=GERI_R * k * S, outline=kenar[:3] + (int(kenar[3] * 255),), width=max(1, int(round(k * S))))
-    buyuk.alpha_composite(kat)
+
+    def hap(dy, ic, renk, kenar=None, kal=0.0):
+        kutu = ((ox + ic * k) * S, (oy + dy + ic * k) * S, (ox + (W - ic) * k) * S - 1, (oy + dy + (GERI_H - ic) * k) * S - 1)
+        if kenar is None:
+            d.rounded_rectangle(kutu, radius=(GERI_R - ic) * k * S, fill=renk)
+        else:
+            kat = Image.new("RGBA", buyuk.size, (0, 0, 0, 0))
+            ImageDraw.Draw(kat).rounded_rectangle(kutu, radius=(GERI_R - ic) * k * S, outline=kenar, width=max(1, int(round(kal * k * S))))
+            buyuk.alpha_composite(kat)
+
+    hap(alt_kay, 0.0, GERI_KONTUR + (255,))                    # alttaki kalınlık
+    hap(kay, 0.0, GERI_KONTUR + (255,))                        # kontur
+    hap(kay, GERI_KENAR, dolgu + (255,))                       # dolgu
+    hap(kay, GERI_KENAR + GERI_IC_BOSLUK, None, st["ic"][:3] + (int(st["ic"][3] * 255),), GERI_IC_KENAR)   # iç çizgi
     im = buyuk.resize((cw, ch), Image.LANCZOS)
     d = ImageDraw.Draw(im)
+    renk = st["yazi"] + (255,)
+    tx = ox + (GERI_KENAR + GERI_SOL) * k
+    if ok:
+        n = int(round(GERI_OK * k))
+        im.paste(Image.new("RGBA", (n, n), renk), (int(round(tx)), int(round(oy + kay + (GERI_H * k - n) / 2))), _ok_maske(n))
+        tx += (GERI_OK + GERI_OK_ARA) * k
     b = yazi.getbbox("Ana")
-    ty = oy + GERI_H * k / 2 - (b[1] + b[3]) / 2
-    tx = ox + (1 + GERI_SOL) * k
-    golge = None if toon else (0, 0, 0, 120)                   # klasikte başlıktaki gibi hafif yazı gölgesi
-    okx = -3.0 * k if durum != "normal" else 0.0
-    for gecis in (0, 1):
-        for grup, x0 in ((okh, tx + okx), (gh, tx + (okw + GERI_OK_ARA * k if ok else 0.0))):
-            for (kr, f, xx) in grup:
-                kay = 0.0 if f is yazi else -0.4 * k
-                if gecis == 0 and golge is not None:
-                    d.text((x0 + xx, ty + kay + 1.0 * k), kr, font=f, fill=golge)
-                elif gecis == 1:
-                    d.text((x0 + xx, ty + kay), kr, font=f, fill=renk + (255,))
-    return im, ox, pay * k, W
+    ty = oy + kay + GERI_H * k / 2 - (b[1] + b[3]) / 2
+    for (kr, f, xx) in gh:
+        d.text((tx + xx, ty), kr, font=f, fill=renk)
+    return im, ox, oy, W
 
 
 def eski_tabelayi_sil(img, kutu):
@@ -556,25 +604,63 @@ def klasik_ekran(ekran, olcek, oyun, baslik_x):
     return cikti
 
 
-def geri_onizleme(yol, ekran_toon=None, ekran_klasik=None, olcek=0.752, oyun=(6, 100, 1449, 770), eski=(14, 100, 146, 172),
-                  baslik_x=202.0):
-    """Sade "← Ana menü" düğmesinin önizlemesi: gerçek ekran görüntüsünün üstünde yerinde, normal ve fare üstünde (klasik ve
-    toon; eski tabela silinir), altında yakından üç durum ve uzun yazılı diller. olcek: görüntünün pikseli / USS pikseli;
-    oyun: oyun alanının görüntüdeki kutusu; eski: silinecek eski tabelanın kutusu; baslik_x: görüntüdeki başlığın sol kenarı
-    (USS px). Klasik ekran görüntüsü verilmezse toon görüntüsünden kurulur (klasik_ekran)."""
+MILKI_ORNEK = (   # (dosya, kutu, ad): Milki Delivery ekran görüntülerinden düğme örnekleri (önizlemenin ilk satırı)
+    ("ref_upgrade.png", (44, 136, 142, 204), '"BIKE" / seçili "FARM"'),
+    ("ref_upgrade.png", (450, 222, 530, 254), '"Upgrade"'),
+    ("ref_feed.png", (438, 240, 512, 270), '"Feed"'),
+    ("ref_feed.png", (296, 18, 486, 52), "krem satır, − / +"),
+)
+MILKI_RENK = (   # örneklenen renkler (önizlemedeki kutucuklar)
+    ((65, 53, 27), "kontur / kalınlık"), ((122, 96, 60), "Upgrade dolgu"), ((255, 250, 226), "yazı / krem"),
+    ((209, 195, 132), "krem satır"), ((138, 170, 149), "BIKE dolgu"), ((121, 168, 58), "Feed yeşili"),
+)
+
+
+def geri_onizleme(yol, ekran_toon=None, ekran_klasik=None, referans=None, olcek=0.752, oyun=(6, 100, 1449, 770),
+                  eski=(14, 100, 146, 172), baslik_x=202.0, varsayilan="krem"):
+    """Milki dilindeki "← Ana menü" düğmesinin önizlemesi: (1) Milki Delivery'den örnek düğmeler (referans: ekran
+    görüntülerinin klasörü) ve örneklenen renkler, (2) iki tür (koyu / krem) × normal / fare üstünde / basılı, 2x,
+    (3) gerçek ekran görüntüsünün üstünde yerinde (toon ve klasik; eski tabela silinir; her iki tür), (4) varsayılan türle
+    bütün ekran, (5) uzun yazılı diller. olcek: görüntünün pikseli / USS pikseli; oyun: oyun alanının görüntüdeki kutusu;
+    eski: silinecek eski tabelanın kutusu; baslik_x: görüntüdeki başlığın sol kenarı (USS px). Klasik ekran görüntüsü
+    verilmezse toon görüntüsünden kurulur (klasik_ekran)."""
     from PIL import ImageDraw
-    etiket = _tip(OZ_TOON_TIPI, 19)
     kucuk = _tip(OZ_TOON_TIPI, 15)
     G, B = 1456, 2                                             # çıktı genişliği, ekran şeridinin büyütmesi
+    KOYU = (20, 18, 22, 255)
     satirlar = []
+    TUR_AD = {"koyu": 'koyu ("Upgrade" gibi)', "krem": "krem (satırlar gibi)"}
 
     def not_yaz(im, metin):
         d = ImageDraw.Draw(im)
         en = d.textlength(metin, font=kucuk)
-        d.rectangle((im.size[0] - 30 - en, im.size[1] - 38, im.size[0], im.size[1]), fill=(20, 18, 22, 255))
+        d.rectangle((im.size[0] - 30 - en, im.size[1] - 38, im.size[0], im.size[1]), fill=KOYU)
         d.text((im.size[0] - 16, im.size[1] - 28), metin, font=kucuk, fill=(255, 220, 150, 255), anchor="ra")
 
-    zeminler = {}
+    # (1) Milki örnekleri
+    if referans and os.path.isdir(referans):
+        zem = Image.new("RGBA", (G, 330), (34, 30, 36, 255))
+        d = ImageDraw.Draw(zem)
+        x = 24
+        for dosya, kutu, ad in MILKI_ORNEK:
+            yol_ = os.path.join(referans, dosya)
+            if not os.path.exists(yol_):
+                continue
+            p = Image.open(yol_).convert("RGBA").crop(kutu)
+            p = p.resize((p.size[0] * 3, p.size[1] * 3), Image.LANCZOS)
+            zem.alpha_composite(p, (x, 20))
+            d.text((x, 20 + p.size[1] + 6), ad, font=kucuk, fill=(255, 255, 255, 215))
+            x += p.size[0] + 22
+        x = 24
+        for renk, ad in MILKI_RENK:
+            d.rounded_rectangle((x, 262, x + 34, 296), radius=6, fill=renk + (255,), outline=(255, 255, 255, 90))
+            d.text((x + 42, 270), "#%02X%02X%02X %s" % (renk + (ad,)), font=kucuk, fill=(255, 255, 255, 215))
+            x += 42 + int(d.textlength("#000000 " + ad, font=kucuk)) + 26
+        not_yaz(zem, "Milki Delivery (Steam ekran görüntüleri, 3x) · renkler pikselden örneklendi")
+        satirlar.append(zem)
+
+    # ekran görüntüleri
+    ekranlar, zeminler = {}, {}
     for toon in (False, True):
         ad = "TOON" if toon else "KLASİK"
         ekran = ekran_toon if toon else ekran_klasik
@@ -590,42 +676,67 @@ def geri_onizleme(yol, ekran_toon=None, ekran_klasik=None, olcek=0.752, oyun=(6,
             continue
         if not kurma:
             e = eski_tabelayi_sil(e, eski)
-        kes = e.crop((0, oyun[1] - 4, G // B, oyun[1] + 96)).resize((G, 100 * B), Image.LANCZOS)
-        zeminler[toon] = kes.crop((40, 60, 260, 150)).resize((1, 1), Image.BOX).getpixel((0, 0))   # düğmenin arkasındaki duvarın rengi
-        for durum, yazi in (("normal", "normal"), ("ustunde", "fare üstünde")):
-            s = kes.copy()
-            dg, px, py, W = geri_ciz("← Ana menü", toon, olcek * B, durum)
-            s.alpha_composite(dg, (int(round((oyun[0] + GERI_SOL_BOSLUK * olcek) * B - px)), int(round((4 + GERI_UST * olcek) * B - py))))
-            not_yaz(s, ad + " · " + yazi + " · ekranda yerinde (2x büyütülmüş ekran görüntüsü)")
-            satirlar.append(s)
+        ekranlar[toon] = (e, ad)
+        zeminler[toon] = e.crop((20, oyun[1] + 10, 150, oyun[1] + 70)).resize((1, 1), Image.BOX).getpixel((0, 0))
 
     def duvar(h, toon):
         r = zeminler.get(toon, (78, 70, 78, 255))[:3]
         return Image.new("RGBA", (G, h), tuple(r) + (255,))
 
-    # yakından (3x): normal / fare üstünde / basılı
-    for toon in (False, True):
-        zem = duvar(210, toon)
+    def yerine_koy(e, k, tur, durum, x0=0, y0=0):
+        """Düğmeyi ekran görüntüsünde (k kat büyütülmüş, sol üstü x0, y0 kırpılmış) yerine çizer."""
+        dg, px, py, W = geri_ciz("← Ana menü", olcek * k, tur, durum)
+        e.alpha_composite(dg, (int(round((oyun[0] + GERI_SOL_BOSLUK * olcek) * k - px - x0)),
+                               int(round((oyun[1] + GERI_UST * olcek) * k - py - y0))))
+
+    # (2) iki tür × üç durum, 2x (ekrandaki duvar renginin üstünde)
+    for tur in ("koyu", "krem"):
+        zem = duvar(150, True)
         d = ImageDraw.Draw(zem)
-        for i, (durum, yazi) in enumerate((("normal", "normal"), ("ustunde", "fare üstünde: yazı ve ok sarı, ok 3 px sola, zemin koyulaşır (120 ms)"),
-                                           ("basili", "basılı: 1 px aşağı"))):
-            dg, px, py, W = geri_ciz("← Ana menü", toon, 3.0, durum)
-            cx = 250 + 478 * i
-            zem.alpha_composite(dg, (int(cx - W * 1.5 - px), int(26 - py)))
-            d.text((cx, 26 + GERI_H * 3 + 14), yazi, font=kucuk, fill=(255, 255, 255, 215), anchor="ma")
-        not_yaz(zem, ("TOON" if toon else "KLASİK") + " · yakından (3x)")
+        for i, (durum, yazi) in enumerate((("normal", "normal"), ("ustunde", "fare üstünde: dolgu aydınlanır, 2 px kalkar, kalınlık uzar"),
+                                           ("basili", "basılı: 2 px iner, kalınlık kaybolur"))):
+            dg, px, py, W = geri_ciz("← Ana menü", 2.0, tur, durum)
+            cx = 190 + 400 * i
+            d.line((cx - W - 30, 24 + GERI_H * 2, cx + W + 30, 24 + GERI_H * 2), fill=(255, 255, 255, 40))   # yüzün dinlenme alt çizgisi
+            zem.alpha_composite(dg, (int(cx - W - px), int(24 - py)))
+            d.text((cx, 24 + (GERI_H + GERI_KALINLIK) * 2 + 16), yazi, font=kucuk, fill=(255, 255, 255, 215), anchor="ma")
+        not_yaz(zem, TUR_AD[tur] + (" · VARSAYILAN" if tur == varsayilan else " · seçenek") + " · 2x")
         satirlar.append(zem)
-    # diller: genişlik yazıya göre
-    zem = duvar(120, False)
+
+    # (3) ekranda yerinde, 2x: toon ve klasik, iki tür
+    for toon in (True, False):
+        if toon not in ekranlar:
+            continue
+        e, ad = ekranlar[toon]
+        kes = e.crop((0, oyun[1] - 4, G // B, oyun[1] + 86)).resize((G, 90 * B), Image.LANCZOS)
+        for tur in (varsayilan,) + tuple(t for t in ("koyu", "krem") if t != varsayilan):
+            s = kes.copy()
+            yerine_koy(s, B, tur, "normal", 0, (oyun[1] - 4) * B)
+            not_yaz(s, ad + " · " + TUR_AD[tur] + (" · VARSAYILAN" if tur == varsayilan else "") + " · ekranda yerinde (2x)")
+            satirlar.append(s)
+
+    # (4) bütün ekran (varsayılan tür, 1x)
+    if True in ekranlar or False in ekranlar:
+        e, ad = ekranlar.get(True) or ekranlar.get(False)
+        s = e.crop((0, oyun[1] - 4, min(e.size[0], G), oyun[3] + 4)).copy()
+        yerine_koy(s, 1, varsayilan, "normal", 0, oyun[1] - 4)
+        if s.size[0] < G:
+            s2 = Image.new("RGBA", (G, s.size[1]), KOYU)
+            s2.alpha_composite(s, (0, 0))
+            s = s2
+        not_yaz(s, ad + " · bütün ekran (1x) · " + TUR_AD[varsayilan])
+        satirlar.append(s)
+
+    # (5) diller: genişlik yazıya göre
+    zem = duvar(110, True)
     x = 30
-    for metin, toon in (("← Menu", False), ("← Hauptmenü", False), ("← Главное меню", False), ("← Menu principal", True),
-                        ("← Menu główne", True), ("← Menú principal", True)):
-        dg, px, py, W = geri_ciz(metin, toon, 1.3)
-        zem.alpha_composite(dg, (int(x - px), int(22 - py)))
-        x += int(W * 1.3) + 32
-    not_yaz(zem, "Diller · genişlik yazıya göre (1,3x; soldaki üçü klasik, sağdaki üçü toon yazı tipi)")
+    for i, metin in enumerate(("← Menu", "← Hauptmenü", "← Главное меню", "← Menu principal", "← Menu główne", "← Főmenü")):
+        dg, px, py, W = geri_ciz(metin, 1.3, varsayilan if i != 3 else ("krem" if varsayilan == "koyu" else "koyu"))
+        zem.alpha_composite(dg, (int(x - px), int(20 - py)))
+        x += int(W * 1.3) + 26
+    not_yaz(zem, "Diller · genişlik yazıya göre (1,3x)")
     satirlar.append(zem)
-    cikti = Image.new("RGBA", (G, sum(s_.size[1] for s_ in satirlar) + 6 * (len(satirlar) - 1)), (20, 18, 22, 255))
+    cikti = Image.new("RGBA", (G, sum(s_.size[1] for s_ in satirlar) + 6 * (len(satirlar) - 1)), KOYU)
     yy = 0
     for s_ in satirlar:
         cikti.alpha_composite(s_, (0, yy))
@@ -657,7 +768,7 @@ def onizleme(yol):
 
 def main():
     os.makedirs(CIKTI, exist_ok=True)
-    yazilan = [fosfor(), tik()]
+    yazilan = [fosfor(), tik(), geri_ok()]
     # eski "← Ana menü" tabelası burada ortak RNG'den bir dizi çekiyordu; tabela kalktı (u374) ama sıradaki görseller
     # (bant, ray…) bayt bayt aynı çıksın diye aynı çekiş yapılır
     RNG.random((int(140 / 1.5) + 3, int(420 / 1.5) + 3))
@@ -669,7 +780,9 @@ def main():
     if "--geri-onizleme" in sys.argv:
         i = sys.argv.index("--geri-onizleme")
         ek = [a for a in sys.argv[i + 2:i + 4] if not a.startswith("--")]
-        geri_onizleme(sys.argv[i + 1], *ek)
+        ek += [None] * (2 - len(ek))
+        milki = sys.argv[sys.argv.index("--milki") + 1] if "--milki" in sys.argv else None
+        geri_onizleme(sys.argv[i + 1], ek[0], ek[1], milki)
 
 
 if __name__ == "__main__":

@@ -189,26 +189,8 @@
 .gs.ays.toon .gs-dg-isilti { display: none; }
 
 /* ---------------------------------------------------------------- üst satır: "← Ana menü" düğmesi, etiket, başlık, açıklama
-   Düğme toon'da da aynı sade hap (AyarlarSahne.uss; kontur, gölge, görsel yok): yalnız renkler toon paletinden (lacivert
-   yarı saydam zemin, lavanta ince kenar, başlık gibi gölgesiz beyaz yazı; u375: fare üstünde de beyaz, hap aydınlanır). */
-.gs.ays.toon Button.ays-geri,
-.gs.ays.toon Button.ays-geri:hover,
-.gs.ays.toon Button.ays-geri:active {
-    border-color: rgba(214, 214, 248, 0.28);
-    background-color: rgba(18, 16, 44, 0.30);
-}
-.gs.ays.toon Button.ays-geri:hover {
-    border-color: rgba(255, 255, 255, 0.80);
-    background-color: rgba(255, 255, 255, 0.16);
-}
-.gs.ays.toon Button.ays-geri:active {
-    border-color: rgba(255, 255, 255, 0.60);
-    background-color: rgba(18, 16, 44, 0.55);
-}
-.gs.ays.toon Button.ays-geri > .ays-geri-ok,
-.gs.ays.toon Button.ays-geri > .ays-geri-yazi { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
-.gs.ays.toon Button.ays-geri:hover > .ays-geri-ok,
-.gs.ays.toon Button.ays-geri:hover > .ays-geri-yazi { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+   Düğme toon'da da klasikle AYNI (u376: Milki Delivery dilinde hap; AyarlarSahne.uss > ".ays-geri…"): koyu kahve kontur toon
+   çizgisine zaten uyuyor, burada ayrı kural yok. */
 .gs.ays.toon .gs-ust-etiket { color: rgb(252, 206, 96); letter-spacing: 2px; }
 .gs.ays.toon .gs-baslik { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .gs.ays.toon .gs-aciklama { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }

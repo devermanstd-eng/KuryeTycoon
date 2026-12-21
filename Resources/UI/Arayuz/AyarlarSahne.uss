@@ -335,73 +335,123 @@
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
 
-/* "← Ana menü": SADE geri düğmesi (u374; UiAyarlarTabela.cs). Görsel, doku, gölge yok: başlık bloğunun diliyle krem kalın
-   yazı, arkasında çok hafif yarı saydam koyu hap, ince 1 px açık kenar. Ok (ays-geri-ok) ve yazı (ays-geri-yazi) ayrı
-   etiketler. u375: yazı HER ZAMAN beyaz/krem (sarı yok). Fare üstünde: hap hafifçe büyür (%4) ve beyaza aydınlanır (açık
-   yarı saydam zemin, parlak beyaz kenar, yazıda yumuşak beyaz ışıma), ok 4 px sola kayar (150 ms); basınca küçülüp 1 px
-   aşağı iner, yazı yine beyaz. Boy 34 px; genişlik yazıya göre (uzun dillerde uzar, başlık bloğu sağa kayar).
-   Yer: kap üst satırın solunda; margin-top 22 → düğmenin ortası ekranın üstünden 53 px = "Ayarlar" başlığının ortası.
-   Kabın en az genişliği 148 px: başlık bloğu eski tabelalı yerinde (soldan 28 + 148 + 24 = 200 px) durur. */
+/* "← Ana menü": Milki Delivery'nin (Blibloop & Doot) düğme dilinde hap (u376; UiAyarlarTabela.cs). Tam yuvarlak uçlu, DÜZ
+   dolgu, 3 px koyu kahve kontur, konturun içinde ince açık çizgi, altında koyu "kalınlık" (düğme hafif kabarık durur).
+   Renkler oyunun ekran görüntülerinden örneklendi: kontur / kalınlık #41351B, krem dolgu #D1C384 (besleme satırları),
+   koyu dolgu #7A603C ve krem yazı #FFFAE2 ("Upgrade" düğmesi). Görsel yalnız okta (AyarlarKontrol/geri_ok: beyaz maske).
+   Katmanlar (hepsi fareyi geçirir; tıklanan ve fare üstünde sayılan yer KIPIRDAMAYAN Button'dır, yoksa kenarda titrer):
+     Button.ays-geri      saydam taşıyıcı: boy 39 = yüz 36 + kalınlık 3
+       .ays-geri-alt      kalınlık: yüzle aynı hap, 3 px aşağıda, kontur renginde
+       .ays-geri-yuz      yüz: kontur + dolgu; içinde .ays-geri-ic (iç çizgi), .ays-geri-ok, .ays-geri-yazi
+   Varsayılan krem dolgu + koyu yazı (koyu duvarda en iyi okunan); "ays-geri-koyu" sınıfı (koddaki AysGeriKoyu) koyu kahve
+   dolgu + krem yazı yapar. Fare üstünde: dolgu aydınlanır, yüz 2 px kalkar (alttaki kalınlık 5 px'e uzar); basılı: yüz 2 px
+   iner, kalınlık 1 px yukarı çekilip yüzün arkasında kaybolur. Yazı ve ok rengi HİÇBİR durumda değişmez (sarı yok).
+   Yazı tipi iki görünümde de Comic Relief Bold (koddan; dil izin vermiyorsa o dilin kalın yazısı). Genişlik yazıya göre
+   (uzun dillerde uzar, başlık bloğu sağa kayar). Klasik ve toon aynı (AyarlarToon.uss'te ayrı kural yok).
+   Yer: kap üst satırın solunda; margin-top 21 → yüzün ortası ekranın üstünden 14 + 21 + 18 = 53 px = "Ayarlar" başlığının
+   ortası. Kabın en az genişliği 148 px: başlık bloğu eski yerinde (soldan 28 + 148 + 24 = 200 px) durur.
+   Ölçü ya da renk değişirse Tools/ayarlar_kontrol_gorselleri.py > GERI_… de güncellenir (önizleme aynı sayılarla çizer). */
 .ays-geri-kap {
     flex-shrink: 0;
     flex-direction: row;
     align-items: flex-start;
     min-width: 148px;
-    margin: 22px 24px 0 0;
+    margin: 21px 24px 0 0;
 }
 .gs.ays Button.ays-geri,
 .gs.ays Button.ays-geri:hover,
 .gs.ays Button.ays-geri:active {
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    height: 39px;
+    min-height: 39px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    overflow: visible;
+    scale: 1 1;
+    translate: 0 0;
+}
+.gs.ays Button.ays-geri > .ays-geri-alt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3px;
+    height: 36px;
+    border-radius: 18px;
+    background-color: rgb(65, 53, 27);
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.09s;
+    transition-timing-function: ease-out;
+}
+.gs.ays Button.ays-geri > .ays-geri-yuz {
     flex-direction: row;
     align-items: center;
     flex-shrink: 0;
-    height: 34px;
-    margin: 0;
-    padding: 0 16px 0 14px;
-    border-width: 1px;
-    border-radius: 17px;
-    border-color: rgba(255, 248, 232, 0.22);
-    background-color: rgba(0, 0, 0, 0.25);
-    background-image: none;
-    scale: 1 1;
+    height: 36px;
+    padding: 0 16px 0 12px;
+    border-width: 3px;
+    border-radius: 18px;
+    border-color: rgb(65, 53, 27);
+    background-color: rgb(209, 195, 132);
     translate: 0 0;
-    transition-property: background-color, border-color, translate, scale;
-    transition-duration: 0.15s;
+    transition-property: translate, background-color;
+    transition-duration: 0.09s;
     transition-timing-function: ease-out;
 }
-.gs.ays Button.ays-geri:hover {
-    border-color: rgba(255, 255, 255, 0.70);
-    background-color: rgba(255, 255, 255, 0.14);
-    scale: 1.04 1.04;
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-ic {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    border-width: 1.5px;
+    border-radius: 13px;
+    border-color: rgba(255, 250, 226, 0.55);
+    background-color: rgba(0, 0, 0, 0);
 }
-.gs.ays Button.ays-geri:active {
-    border-color: rgba(255, 255, 255, 0.55);
-    background-color: rgba(0, 0, 0, 0.40);
-    scale: 0.98 0.98;
-    translate: 0 1px;
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-ok {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin: 0 6px 0 0;
+    background-image: resource("UI/AyarlarKontrol/geri_ok");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: rgb(65, 53, 27);
 }
-.gs.ays Button.ays-geri > .ays-geri-ok,
-.gs.ays Button.ays-geri > .ays-geri-yazi {
+.gs.ays Button.ays-geri > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri:active > .ays-geri-yuz > .ays-geri-yazi {
     flex-shrink: 0;
     margin: 0;
     padding: 0;
-    font-size: 15px;
+    font-size: 16px;
     letter-spacing: 0.2px;
     white-space: nowrap;
     -unity-text-align: middle-left;
-    color: rgb(255, 248, 232);
-    text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.7);
-    translate: 0 0;
-    transition-property: color, translate, text-shadow;
-    transition-duration: 0.15s;
-    transition-timing-function: ease-out;
+    color: rgb(65, 53, 27);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
-.gs.ays Button.ays-geri > .ays-geri-ok { margin-right: 7px; }
-.gs.ays Button.ays-geri:hover > .ays-geri-ok,
-.gs.ays Button.ays-geri:hover > .ays-geri-yazi { color: rgb(255, 255, 255); text-shadow: 0px 0px 6px rgba(255, 255, 255, 0.55); }
-.gs.ays Button.ays-geri:active > .ays-geri-ok,
-.gs.ays Button.ays-geri:active > .ays-geri-yazi { color: rgb(255, 255, 255); }
-.gs.ays Button.ays-geri:hover > .ays-geri-ok { translate: -4px 0; }
+.gs.ays Button.ays-geri:hover > .ays-geri-yuz { background-color: rgb(226, 214, 156); translate: 0 -2px; }
+.gs.ays Button.ays-geri:active > .ays-geri-yuz,
+.gs.ays Button.ays-geri:hover:active > .ays-geri-yuz { background-color: rgb(190, 176, 114); translate: 0 2px; }
+.gs.ays Button.ays-geri:active > .ays-geri-alt,
+.gs.ays Button.ays-geri:hover:active > .ays-geri-alt { translate: 0 -1px; }
+/* koyu tür ("Upgrade" düğmesi gibi): koyu kahve dolgu, krem yazı ve ok, krem iç çizgi */
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz { background-color: rgb(122, 96, 60); }
+.gs.ays Button.ays-geri.ays-geri-koyu:hover > .ays-geri-yuz { background-color: rgb(143, 114, 72); }
+.gs.ays Button.ays-geri.ays-geri-koyu:active > .ays-geri-yuz,
+.gs.ays Button.ays-geri.ays-geri-koyu:hover:active > .ays-geri-yuz { background-color: rgb(106, 83, 51); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-ic { border-color: rgba(255, 250, 226, 0.62); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-ok { -unity-background-image-tint-color: rgb(255, 250, 226); }
+.gs.ays Button.ays-geri.ays-geri-koyu > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri.ays-geri-koyu:hover > .ays-geri-yuz > .ays-geri-yazi,
+.gs.ays Button.ays-geri.ays-geri-koyu:active > .ays-geri-yuz > .ays-geri-yazi { color: rgb(255, 250, 226); }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */

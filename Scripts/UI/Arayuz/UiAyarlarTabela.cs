@@ -6,11 +6,12 @@ namespace KuryeTycoon
     /// <summary>
     /// Ayarlar sahnesinin (atölye köşesi) "← Ana menü" düğmesi ve ayar defterindeki kontrollerin küçük kod işleri. Görünüm
     /// AyarlarSahne.uss (klasik) ve AyarlarToon.uss'te.
-    ///  • "← Ana menü": SADE, metin ağırlıklı geri düğmesi (u374; önceki tabela / plaka denemelerinin hepsi kaldırıldı: görsel,
-    ///    doku, gölge, nesne taklidi yok). Başlık bloğunun diliyle aynı: krem yazı (başlıkla aynı kalın yazı tipi), arkasında çok
-    ///    hafif yarı saydam koyu hap, ince 1 px açık kenar. Ok ve yazı ayrı etiketler: fare üstünde ikisi de sekme sarısına
-    ///    döner, ok 3 px sola kayar, zemin biraz koyulaşır (120 ms); basınca düğme 1 px aşağı iner. Bunların hepsi USS'te
-    ///    (:hover / :active + transition); kodda canlandırma yok. Genişlik yazıya göre (uzun dillerde uzar, başlık sağa kayar).
+    ///  • "← Ana menü": Milki Delivery'nin (Blibloop & Doot) düğme dilinde hap düğme (u376): düz dolgu, kalın koyu kahve
+    ///    kontur, içte ince açık çizgi, altta koyu "kalınlık". Katmanlar ayrı öğeler (alt: kalınlık; yüz: kontur + dolgu, içinde
+    ///    iç çizgi, ok görseli ve yazı); fare üstünde yüz 2 px kalkar ve aydınlanır, basınca 2 px iner ve kalınlık kaybolur.
+    ///    Bunların hepsi USS'te (:hover / :active + transition); kodda canlandırma yok, yazı rengi hiç değişmez. Kıpırdayan
+    ///    yalnız iç katmanlar: Button'ın kendisi yerinde durur (fare kenardayken üstünde / değil diye titremesin).
+    ///    Genişlik yazıya göre (uzun dillerde uzar, başlık sağa kayar). Yazı iki görünümde de Comic Relief Bold.
     ///    Kendi sesi yok: düğmelerin ortak üstüne gelme / tıklama sesi (GameSounds.ButonSesiBagla; Button olduğu için) yeter.
     ///    (Dosya, alan ve yöntem adlarındaki "tabela" eski asılı tabelalardan kaldı; UiAyarlarSahne.cs bu adlarla çağırır.)
     ///  • Onay kutularının tiki: Yazici'nin çizdiği düz tik satır içi resim (U.OnayIsareti); defter sayfasında tükenmez kalemle
@@ -22,25 +23,32 @@ namespace KuryeTycoon
         /// <summary>"← Ana menü" düğmesinin kabı (üst satırda başlık bloğunun solundaki yer).</summary>
         VisualElement aysTabelaKap;
 
-        /// <summary>Üst satıra (ays-ust) sade "← Ana menü" düğmesini kurar; tıklanınca ana menü.</summary>
+        /// <summary>"← Ana menü" düğmesinin türü: false → krem dolgu + koyu kahve yazı (varsayılan; koyu duvarda en iyi
+        /// okunan), true → Milki'nin "Upgrade" düğmesi gibi koyu kahve dolgu + krem yazı ("ays-geri-koyu").</summary>
+        const bool AysGeriKoyu = false;
+
+        /// <summary>Üst satıra (ays-ust) Milki dilindeki "← Ana menü" hap düğmesini kurar; tıklanınca ana menü.</summary>
         Button AysTabelaKur(VisualElement ust)
         {
             var kap = U.Gecirgen(ust, "ays-geri-kap");
             aysTabelaKap = kap;
             var b = new Button(() => AnaEkranaGec(AnaEkran.Menu)) { text = "" };
             b.AddToClassList("ays-geri");
+            if (AysGeriKoyu) b.AddToClassList("ays-geri-koyu");
             b.focusable = false;
             b.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-            // Çeviri "← …" diye başlar: ok ayrı etiket (fare üstünde yalnız o kayar). Ok başta değilse yazı bütün kalır.
+            // Çeviri "← …" diye başlar: ok yazı yerine görsel (yazıyla aynı kalınlıkta, yuvarlak uçlu). Ok başta değilse yalnız yazı.
             string metin = (Dil.L("← Ana menü") ?? "").Trim();
-            string ok = "";
-            if (metin.Length > 0 && metin[0] == '←')
-            {
-                ok = "←";
-                metin = metin.Substring(1).TrimStart();
-            }
-            if (ok.Length > 0) U.Kalin(b, ok, "ays-geri-ok");
-            U.Kalin(b, metin, "ays-geri-yazi");
+            bool ok = metin.Length > 0 && metin[0] == '←';
+            if (ok) metin = metin.Substring(1).TrimStart();
+            U.Gecirgen(b, "ays-geri-alt");                 // alttaki kalınlık (yüzün arkasında)
+            var yuz = U.Gecirgen(b, "ays-geri-yuz");       // yüz: kontur + dolgu
+            U.Gecirgen(yuz, "ays-geri-ic");                // konturun içindeki ince açık çizgi
+            if (ok) U.Gecirgen(yuz, "ays-geri-ok");
+            var yazi = U.Kalin(yuz, metin, "ays-geri-yazi");
+            // Milki'nin tıknaz yuvarlak yazısı: klasik görünümde de Comic Relief Bold (yalnız Latin / Kiril; yoksa U.Kalin'inki kalır)
+            var elYazisi = AnaMenuGorselleri.ToonYaziKalin;
+            if (elYazisi != null) yazi.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(elYazisi));
             kap.Add(b);
             return b;
         }
