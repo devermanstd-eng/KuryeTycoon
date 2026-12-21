@@ -120,8 +120,7 @@
     -unity-slice-scale: 0.3px;
     border-width: 0;
     border-radius: 0;
-    left: 188px;
-    margin-top: 2px;
+    margin: 4px 0 0 18px;   /* u368b: tabelanın sağında (OdulDuvari.uss) */
     padding: 9px 18px 11px 17px;
 }
 

@@ -34,8 +34,8 @@
      dönme noktası çivi, üstüne gelince halkasından sallanır.
    • Başlık: duvara vidalı cilalı ceviz levha (.od-ust-yazilar), üstünde pirinç tabela (.od-tabela), içinde oyma çizgi
      (.od-tabela-ic); ad ve özet koyu kahve kazıma. Dört köşede yarıklı vida (.od-vida).
-   • Açıklama: tabelanın altında pirinç çerçeveli küçük fildişi sergi kartı (müzedeki duvar künyesi gibi; iki satır); mutlak
-     konumda (akışta yer kaplamaz: duvarın alanı daralmaz, sahne ekranı kaplar). Üst satırın (tabelanın) boyu ~94 px'i geçmemeli:
+   • Açıklama: tabelanın sağında pirinç çerçeveli küçük fildişi sergi kartı (müzedeki duvar künyesi gibi; iki satır; u368b:
+     akışta, üst satırda: eskiden tabelanın altında mutlak konumdaydı ve ilk panonun başlığını örtüyordu). Üst satırın (tabelanın) boyu ~94 px'i geçmemeli:
      alanın üstü sahnedeki duvarın üst kenarının altına inerse sahne aşağı kayar (OdOlcekle > OdKaydir).
    Toon'da (OdulDuvariToon.uss > .od-esyali) aynı öğelere Blender eşyaları (odul_*.png) giydirilir; vidalar, halka ve çivi
    resimdedir. Yazı tipi kodda (toon: el yazısı). */
@@ -165,11 +165,12 @@
 /* Açıklama: sergi künyesi (pirinç çerçeve, fildişi kart, koyu mürekkep); üst satırın altında, tabelanın sol kenarından biraz
    içeride, akışın dışında. Sabit en (mutlak öğe ebeveyninin eninde kırılır): bugünkü metin iki satır. */
 .od-perde .od-yardim {
-    position: absolute;
-    top: 100%;
-    left: 166px;
-    width: 640px;
-    margin-top: 3px;
+    /* u368b: tabelanın SAĞINDA, akışta (eskiden altında mutlak konumdaydı ve Faturalar panosunun başlığını örtüyordu) */
+    position: relative;
+    align-self: center;
+    flex-shrink: 1;
+    max-width: 600px;
+    margin: 4px 0 0 18px;
     padding: 5px 13px 6px 13px;
     font-size: 11.5px;
     color: rgb(62, 50, 38);
