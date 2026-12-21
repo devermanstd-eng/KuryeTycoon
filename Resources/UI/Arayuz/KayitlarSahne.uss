@@ -485,6 +485,30 @@
 .gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun-adi { white-space: nowrap; }
 .gs-zemin.gs.kys-kok .kyz-yazi.kyz-takvim-gun { white-space: nowrap; }
 .kyz-kutu.kyz-takvim-hucre { overflow: visible; }
+/* u372 DENEME: başlık ("Kayıtlı oyunlar") anahtar askısının tahtasına KAZINMIŞ (UiKayitlarKazima.cs > KysBaslikKazima; yer,
+   boy ve sığdırma koddan: kancalara göre, iki vidanın arası). Üst üste üç Label, aynı metin: "golge" 1 px yukarıda koyu
+   (oyuğun üst iç kenarı), "isik" 1 px aşağıda açık (alt pah ışığı yakalar), "asil" koyu ahşap içi (hafif saydam: damar
+   seçilir). Kutu kırpmaz (satır kutusunun boşluğu taşabilir). Klasik render: tahta koyu bal rengi (≈ 135, 84, 40). */
+.kys-kazima-kutu {
+    position: absolute;
+    overflow: visible;
+}
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    -unity-text-align: middle-center;
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    color: rgba(58, 30, 10, 0.94);
+}
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.golge { color: rgba(26, 12, 4, 0.62); }
+.gs-zemin.gs.kys-kok .kyz-yazi.kys-kazima.isik { color: rgba(236, 178, 112, 0.60); }
 .kyz-takvim-bugun {
     position: absolute;
     border-width: 1.6px;

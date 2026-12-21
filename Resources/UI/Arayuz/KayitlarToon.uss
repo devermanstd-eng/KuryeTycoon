@@ -478,3 +478,8 @@
 .gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover > .kys-yk-kutu { -unity-background-image-tint-color: rgb(36, 26, 58); }
 .gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover .kys-yk-arti { -unity-background-image-tint-color: rgb(36, 26, 58); }
 .gs-zemin.gs.kys-kok.kys-toon Button.kys-dg.kys-yk:hover .kys-yk-yazi { color: rgb(36, 26, 58); }
+/* u372 DENEME: tahtaya kazınmış başlık (UiKayitlarKazima.cs). Toon render'da tahta daha açık ve turuncu (≈ 161, 102, 54):
+   oyuğun içi koyu kestane, üst kenar gölgesi toon'un mor-lacivert gölge tonunda, alt pah açık bal. */
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima { color: rgba(74, 36, 16, 0.95); letter-spacing: 0.2px; }
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima.golge { color: rgba(40, 20, 34, 0.66); }
+.gs-zemin.gs.kys-kok.kys-toon .kyz-yazi.kys-kazima.isik { color: rgba(255, 200, 128, 0.66); }

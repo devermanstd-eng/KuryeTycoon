@@ -336,7 +336,7 @@
     position: absolute;
     align-items: center;
     justify-content: center;
-    padding: 1px 6px;
+    padding: 1px 3px;                    /* u372: 6 → 3 px (yazıya biraz daha yer; boyu kod sığdırır: UiAlbumEtiket.cs > OdSigdir) */
     background-color: rgba(12, 8, 5, 0.55);
     border-radius: 3px;
 }
@@ -839,3 +839,56 @@
 .od-perde.od-karanlik .od-duvar .od-alt,
 .od-perde.od-karanlik .od-duvar .od-levha-yazi,
 .od-perde.od-karanlik .od-duvar .od-levha-iz-yazi { opacity: 0.7; }
+
+/* ---------------------------------------------------------------- u372: pano plakalarının RENK SEÇENEKLERİ (deneme)
+   Plakaların (sayfa adı, ödül adı + bonus, sayfa bonusu zemini) koyu yeşili Blender render'ından gelir (kara tahta boyası,
+   lamba ışığında yeşil). UiAlbumEtiket.cs > OdEtiketRengi 0 değilse her plakanın ön yüzüne düz renkli örtü konur (od-plaka;
+   rengi, kenarları ve ışığa göre loşluğu koddan) ve perdeye "od-renkli" + "od-renk-<ad>" sınıfları eklenir: buradaki kurallar
+   yalnız YAZI renklerini o zemine uydurur. Koyu zeminlerde (lacivert, bordo, antrasit, ceviz) bugünkü krem / sarı yazı kalır.
+   Seçiciler OdulDuvariToon.uss'tekilerden bir sınıf fazla: toon'da da geçerli. 0 (yeşil) iken hiçbiri uygulanmaz. */
+.od-duvar .od-plaka-kap {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+.od-duvar .od-plaka {
+    position: absolute;
+    border-width: 1px;
+    border-radius: 2px;
+}
+/* sayfa adı plakasının iki vidası (render'dakilerin yerinde: uçlardan ~11 duvar pikseli içeride, ortada) */
+.od-duvar .od-plaka-vida {
+    position: absolute;
+    top: 43%;
+    width: 1.6%;
+    height: 13%;
+    border-radius: 50%;
+    background-color: rgba(10, 10, 14, 0.80);
+}
+.od-duvar .od-plaka-vida.sol { left: 2.2%; }
+.od-duvar .od-plaka-vida.sag { right: 2.2%; }
+
+/* hardal / okra: açık zemin, koyu kahve mürekkep; kazanılan ödül bordo */
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-ad { color: rgb(48, 30, 10); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-levha-iz-yazi { color: rgb(84, 58, 22); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-durum.kazanildi { color: rgb(120, 26, 20); }
+
+/* kara tahta + tebeşir: mat siyah zemin, tebeşir beyazı; kazanılan ödül sarı tebeşir; gölge yok */
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-ad { color: rgb(238, 238, 230); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-levha-iz-yazi { color: rgb(190, 196, 190); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-karatahta .od-duvar .od-durum.kazanildi { color: rgb(250, 226, 130); }
+
+/* krem kâğıt + kahve yazı: kazanılan ödül kiremit */
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-ad { color: rgb(74, 46, 24); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-levha-iz-yazi { color: rgb(120, 92, 62); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-durum.kazanildi { color: rgb(156, 62, 20); }
+.od-perde.od-renkli.od-renk-hardal .od-duvar .od-plaka-vida,
+.od-perde.od-renkli.od-renk-krem .od-duvar .od-plaka-vida { background-color: rgba(60, 44, 30, 0.85); }

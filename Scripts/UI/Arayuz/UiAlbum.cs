@@ -390,6 +390,9 @@ namespace KuryeTycoon
             odDipIsik = null;
             odPirilti = null;
             odYazilar.Clear();
+            odSigler.Clear();     // u372: plakaya sığdırılan yazılar ve renk örtüleri (UiAlbumEtiket.cs)
+            odPlakalar.Clear();
+            odOlcek = 0f;
             odKurulanKartlar = null;
             odUzerinde = null;
             OdcSifirla();   // canlılık katmanları (UiAlbumCanli.cs) eski perdeyle gitti
@@ -536,6 +539,7 @@ namespace KuryeTycoon
                 U.Sinif(o.durum, "kazanildi", acik);
                 U.Metin(o.durum, acik ? o.k.bonusYazi : OdIlerlemeYazi(o.k));
             }
+            OdSigHepsi();   // u372: metin değiştiyse (ilerleme, dil) plakasına yeniden sığdırılır (değişmediyse bir şey yapmaz)
             if (odUzerinde != null) OdBilgiDoldur(odUzerinde);
             if (odOdak != null && !odOdakKapaniyor) OdOdakDoldur(odOdak);   // ilerleme oyun sürerken değişir
         }
@@ -555,6 +559,8 @@ namespace KuryeTycoon
             odKartlar.Clear();
             odSayfalar.Clear();
             odYazilar.Clear();
+            odSigler.Clear();
+            odPlakalar.Clear();
             odTozlar.Clear();
             odPirilti = null;
             odUzerinde = null;
@@ -599,6 +605,9 @@ namespace KuryeTycoon
                 }
             // Canlılık katmanları ve ışık anahtarı (UiAlbumCanli.cs): ışık katmanlarının üstünde, ödüllerin altında
             OdcKur();
+            // u372: plakaların renk örtüleri (UiAlbumEtiket.cs > OdEtiketRengi; 0 ise hiçbir şey kurulmaz): başlıkların, ödüllerin
+            // ve yazıların altında
+            OdPlakaKur(kartlar, sayfalar.Count);
 
             for (int s = 0; s < sayfalar.Count; s++)
             {
@@ -606,21 +615,23 @@ namespace KuryeTycoon
                 var sg = new OdSayfa { s = s };
                 sg.baslik = U.Kalin(odDuvar, "", "od-sayfa-baslik");
                 OdKonumla(sg.baslik, br.x, br.y, br.width, br.height);
-                OdYaziBoyu(sg.baslik, 28f);
+                // u372: yazı boyları OdYaziBoyu yerine OdSigEkle ile: asıl boy aynı (duvar pikseli), ama plakaya sığmıyorsa küçülür
+                // (UiAlbumEtiket.cs). Başlık: tek satır, iki vidanın arası.
+                OdSigEkle(sg.baslik, sg.baslik, 28f, null, 0f, 1, 0.86f, 0.92f);
 
                 sg.levhaIz = U.Gecirgen(odDuvar, "od-levha", "od-levha-bos");
                 OdKonumla(sg.levhaIz, lr.x, lr.y, lr.width, lr.height);
                 var izDoku = OdulDuvariYerlesim.Doku("levha_iz");
                 if (izDoku != null) OdResim(sg.levhaIz, izDoku); else sg.levhaIz.AddToClassList("od-levha-iz-yedek");
                 sg.izYazi = U.Yazi(sg.levhaIz, "", "od-levha-iz-yazi");
-                OdYaziBoyu(sg.izYazi, 19f);
+                OdSigEkle(sg.levhaIz, sg.izYazi, 19f, null, 0f, 2, 0.90f, 0.92f);   // sayfa bonusu: tek ya da düzgün iki satır, iki vida izinin arası
 
                 sg.levha = U.Gecirgen(odDuvar, "od-levha");
                 OdKonumla(sg.levha, lr.x, lr.y, lr.width, lr.height);
                 var levhaDoku = OdulDuvariYerlesim.Doku("levha");
                 if (levhaDoku != null) OdResim(sg.levha, levhaDoku); else sg.levha.AddToClassList("od-levha-yedek");
                 sg.levhaYazi = U.Kalin(sg.levha, "", "od-levha-yazi");
-                OdYaziBoyu(sg.levhaYazi, 19f);
+                OdSigEkle(sg.levha, sg.levhaYazi, 19f, null, 0f, 2, 0.90f, 0.86f);   // pirinç levhanın çerçevesinin içinde, iki vidanın arası
                 yaziKatmani.Add(sg.baslik);
                 yaziKatmani.Add(sg.levhaIz);
                 yaziKatmani.Add(sg.levha);
@@ -662,9 +673,8 @@ namespace KuryeTycoon
                 var alt = U.Gecirgen(odDuvar, "od-alt");
                 OdKonumla(alt, yv.x + et.x, yv.y + yv.h + et.y, yv.g + et.width, et.height);
                 o.ad = U.Kalin(alt, k.ad, "od-ad");
-                OdYaziBoyu(o.ad, 20f);
                 o.durum = U.Yazi(alt, "", "od-durum");
-                OdYaziBoyu(o.durum, 16.5f);
+                OdSigEkle(alt, o.ad, 20f, o.durum, 16.5f, 2, 0.985f, 0.96f);   // ad + bonus / ilerleme: ikisi birlikte plakaya sığar
                 yaziKatmani.Add(alt);
 
                 var oo = o;
@@ -769,12 +779,14 @@ namespace KuryeTycoon
             odDuvar.style.height = h;
             odDuvar.style.visibility = Visibility.Visible;
             float olc = w / OdulDuvariYerlesim.W;
+            odOlcek = olc;
             OdBelgeDuvarYerles(olc);
             foreach (var y in odYazilar)
             {
                 float boy = Mathf.Max(9f, Mathf.Round(y.Value * olc * 2f) / 2f);
                 if (!(Mathf.Abs(y.Key.resolvedStyle.fontSize - boy) <= 0.1f)) y.Key.style.fontSize = boy;
             }
+            OdSigHepsi();   // u372: plakalardaki yazılar yeni ölçekte plakalarına sığdırılır (UiAlbumEtiket.cs)
         }
 
         /// <summary>
@@ -1184,6 +1196,7 @@ namespace KuryeTycoon
                 }
             }
 
+            OdPlakaIsik(oda);           // u372: plakaların renk örtüleri lambayı ve oda ışığını izler (UiAlbumEtiket.cs; örtü yoksa bir şey yapmaz)
             OdAsilBekleyen(simdi);      // yeni kazanılmış ödüller: lambası yanınca sırayla çiviye asılır
             OdcCanlandir(simdi, oda);   // sallanma, kayan parıltı, kupa, örümcek, fare, kedi, karanlık (UiAlbumCanli.cs)
             OdOdakKare();   // odak görünümü (açıksa): uçuş, arka plan, salınım, parıltı

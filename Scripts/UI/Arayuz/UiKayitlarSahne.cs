@@ -335,6 +335,9 @@ namespace KuryeTycoon
             var baslikYazi = U.Kalin(yazilar, Dil.L("Kayıtlı oyunlar"), "gs-baslik");
             var aciklamaYazi = U.Yazi(yazilar, Dil.L("Bir kaydı yükle ya da boş bir yuvada yeni şirket kur. Oyun her gece kendini o yuvaya kaydeder."), "gs-aciklama");
             if (kysToon) KysToonUstEsyalar(geriDg, baslikYazi, aciklamaYazi);   // u286: sahnedeki yerlerine (anahtarlar, post-it)
+            // u372 deneme: başlık anahtar askısının tahtasına kazınır, eski başlık / tabela gizlenir (UiKayitlarKazima.cs >
+            // KysBaslikKazima; sığmazsa ya da tahta görünmüyorsa eski başlık kalır)
+            KysKazimaKur(baslikYazi, Dil.L("Kayıtlı oyunlar"));
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
@@ -440,6 +443,7 @@ namespace KuryeTycoon
             }
             kysDg = dg;
             kysDy = dy;
+            KysKazimaYerles(sol, tepe);   // u372: tahtaya kazınmış başlık görünsün mü (UiKayitlarKazima.cs)
             KysKartYerles();
         }
 
@@ -723,6 +727,7 @@ namespace KuryeTycoon
             kysKatmanEl.Clear();
             kysKatmanBilgi.Clear();
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
+            KysKazimaSifirla();   // u372: tahtaya kazınmış başlık (UiKayitlarKazima.cs)
             KycSifirla();   // KANCA: canlılık katmanları (UiKayitlarCanli.cs)
             KytSifirla();   // KANCA: boş yuvanın tozu (UiKayitlarTozlu.cs)
         }
