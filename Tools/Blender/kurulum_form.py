@@ -3892,12 +3892,197 @@ ESYA_TANIM = ESYA_TANIM + (
 )
 
 
+# ------------------------------------------------------------------ u392: rozet panosu (Erman: "Puanlari geri al" anahtari ve
+# ipli etiketi "cok basit ve sahneye uyumsuz"; sag taraf cok kalabalik). Resources/UI/ArayuzToon/; RozetToon.uss > u392,
+# UiRozetToonArayuz.cs (RpSifirlaKutusu, RpKurYeri). Ayni dosyalari Tools/rozet_sifirla_kutusu.py de (PIL, Blender'siz) uretir:
+# OLCULER VE YERLER AYNI OLMALI (kod resim pikseline gore yerlestirir); burada degisirse orada ve kodda da degistir.
+#   sifirla_kutu.png   640 x 190, dilimsiz: ustten gorunus; cilali ceviz blok (rozet kutusunun cevizi, dort kosede pirinc
+#                      kosebent), solda tirtilli pirinc bilezik ve koyu dugme yuvasi (ortasi 96, 91), sagda iki vidali firca
+#                      izli pirinc levha (176-604 x 30-152; yazi alani 206-574 x 46-136, arayuzde kazima).
+#   sifirla_dugme.png  160 x 160: kirmizi lake mantar dugme (ortasi 80, 80; yaricap 41). Arayuz kutunun ustune koyar.
+#   kur_kocan.png      560 x 220, 9 dilimli (40 / 46 / 40 / 40): termal fisin koparilabilir kocani (sarimsi kupon kagidi,
+#                      ustte delikli kesim cizgisi, altta yirtma disleri).
+#   kur_ok.png         96 x 96: kocanin sagindaki kirmizi lake ok pulu.
+#   kur_plaka.png      640 x 150, 9 dilimli (70 / 40 / 110 / 40): kutunun on kenarina vidali pirinc levha, sagda kirmizi ok.
+#   onay_kagidi.png    560 x 300, 9 dilimli (40 / 70 / 230 / 40): antetli onay kagidi, sagda kesik cizgili damga yeri
+#                      (ortasi 440, 168; yaricap 66), sag alt kose kivrik.
+# (sifirla_isik.png, dugmenin altindaki kirmizi isima, yalniz PIL betiginde: duz bir saydam gecis.)
+def esya_sifirla_kutu(K, L):
+    u = K.m
+    ceviz = duz_mat("Fs_ceviz", '#5C3520', 0.42, kaplama=0.25, gurultu=0.3)
+    isik = duz_mat("Fs_ceviz_isik", '#8A5A36', 0.35, kaplama=0.35)
+    pirinc = _fr_pirinc("Fs_pirinc", '#E6BA5C')
+    pirinc_k = duz_mat("Fs_pirinc_koyu", '#9C6F22', 0.4, kaplama=0.3)
+    oyma = duz_mat("Fs_oyma", '#8A5E1C', 0.5)
+    vida = duz_mat("Fs_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fs_yiv", '#4A3618', 0.6)
+    yuva = duz_mat("Fs_yuva", '#2A0E0E', 0.85)
+    x0, y0, x1, y1 = 16.0, 14.0, 620.0, 168.0
+    zc = 14.0 * u
+    _fr_levha(K, L, x0, y0, x1, y1, 18.0, 0.0, zc, ceviz, "Fs_blok", pah=3.0 * u, n=10)
+    _fr_levha(K, L, x0 + 20, y0 + 5.5, x1 - 20, y0 + 8.0, 1.2, 0.0, zc + 0.3 * u, isik, "Fs_blok_isik")
+    # kosebentler: ucgen pirinc levha + percin
+    for sx, sy, cx, cy in ((1, 1, x0, y0), (-1, 1, x1, y0), (1, -1, x0, y1), (-1, -1, x1, y1)):
+        S_ = 30.0
+        ucgen = [(cx + sx * 5, cy + sy * 3), (cx + sx * S_, cy + sy * 3), (cx + sx * 3, cy + sy * S_), (cx + sx * 3, cy + sy * 5)]
+        prizma(_ccw([K.p(a, b) for a, b in ucgen]), zc - 0.5 * u, zc + 0.9 * u, "Fs_kosebent", pirinc, L, pah=0.3 * u, pah_seg=2)
+        wx, wy = K.p(cx + sx * 11.5, cy + sy * 11.0)
+        kubbe(wx, wy, zc + 0.9 * u, 2.6 * u, 2.6 * u, 1.2 * u, vida, "Fs_percin", L)
+    # pirinc levha (yazi arayuzde): koyu taban, pahli yuz, oyma cizgi, iki ucta yarikli vida
+    lx0, ly0, lx1, ly1 = 176.0, 30.0, 604.0, 152.0
+    zp = zc + 3.5 * u
+    _fr_levha(K, L, lx0, ly0, lx1, ly1, 9.0, 0.0, zc + 1.5 * u, pirinc_k, "Fs_levha_taban", pah=0.8 * u)
+    _fr_levha(K, L, lx0 + 2.5, ly0 + 2.5, lx1 - 2.5, ly1 - 2.5, 7.0, 0.0, zp, pirinc, "Fs_levha", pah=2.2 * u)
+    _fr_cerceve(K, L, (lx0 + 9, ly0 + 9, lx1 - 9, ly1 - 9), (lx0 + 10.4, ly0 + 10.4, lx1 - 10.4, ly1 - 10.4), 4.0, 2.6,
+                zp, zp + 0.15 * u, oyma, "Fs_levha_oyma")
+    cy = (ly0 + ly1) / 2.0
+    for px, aci in ((lx0 + 15.5, 28.0), (lx1 - 15.5, -40.0)):
+        _od_vida(K, L, px, cy, 5.2, zp, aci, vida, yiv, u)
+    # dugme yuvasi: pirinc bilezik (tirtilli), ic pah, koyu yuva
+    bx, by = 96.0, 91.0
+    wx, wy = K.p(bx, by)
+    zb = zc + 5.0 * u
+    silindir_z(wx, wy, 0.0, zc + 1.5 * u, 60.0 * u, pirinc_k, "Fs_bilezik_taban", L, segs=64, pah=0.6 * u)
+    silindir_z(wx, wy, 0.0, zb, 57.5 * u, pirinc, "Fs_bilezik", L, segs=64, pah=1.6 * u)
+    for k in range(48):
+        a = 360.0 * k / 48
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        prizma(dondur_dikdortgen(K, bx + 53.7 * ca, by + 53.7 * sa, 6.5, 1.3, a), zb, zb + 0.35 * u, "Fs_tirtil", oyma, L)
+    _halka_mesh(K, bx, by, 47.5, 49.5, zb + 0.06 * u, oyma, "Fs_bilezik_ic", L)
+    _halka_mesh(K, bx, by, 42.5, 44.0, zb + 0.06 * u, oyma, "Fs_yuva_kenar", L)
+    silindir_z(wx, wy, zb, zb + 0.05 * u, 42.5 * u, yuva, "Fs_yuva", L, segs=64, pah=0.0)
+
+
+def esya_sifirla_dugme(K, L):
+    u = K.m
+    lake = lake_mat()
+    govde = duz_mat("Fs_dugme_govde", '#7E1A1E', 0.4, kaplama=0.3)
+    wx, wy = K.p(80.0, 80.0)
+    silindir_z(wx, wy, 0.0, 7.0 * u, 34.0 * u, govde, "Fs_dugme_govde", L, segs=48, pah=0.5 * u)
+    kubbe(wx, wy, 7.0 * u, 41.0 * u, 41.0 * u, 15.0 * u, lake, "Fs_dugme", L)
+
+
+def _fs_baski_cizgi(K, L, x0, y, x1, kalin, z, mat, ad, kesik=0.0, bosluk=0.0):
+    """Kagida basili yatay cizgi (kesik > 0: kesik cizgi)."""
+    if kesik <= 0.0:
+        _fr_levha(K, L, x0, y - kalin / 2.0, x1, y + kalin / 2.0, kalin * 0.3, z, z + mm(0.03), mat, ad)
+        return
+    x = x0
+    while x < x1:
+        _fr_levha(K, L, x, y - kalin / 2.0, min(x1, x + kesik), y + kalin / 2.0, kalin * 0.3, z, z + mm(0.03), mat, ad)
+        x += kesik + bosluk
+
+
+def esya_kur_kocan(K, L):
+    kag = kagit_mat("Fs_kocan", '#F1E3B6')
+    baski = duz_mat("Fs_kocan_baski", '#60564A', 0.8)
+    x0, y0, x1, y1 = 14.0, 10.0, 540.0, 196.0
+    pts = []
+    # ust kenar (soldan saga): delikli kesim, yarim daire centikler (yaricap 3, 13 pikselde bir)
+    pts.append((x0, y0))
+    cx = x0 + 13.0
+    while cx < x1 - 8.0:
+        for i in range(7):
+            a = math.radians(180.0 - 180.0 * i / 6.0)
+            pts.append((cx + 3.0 * math.cos(a), y0 + 3.0 * math.sin(a)))
+        cx += 13.0
+    pts.append((x1, y0))
+    # alt kenar (sagdan sola): yirtma disleri
+    n = int((x1 - x0) / 4.0)
+    for i in range(n + 1):
+        px = x1 - (x1 - x0) * i / n
+        pts.append((px, y1 - (5.0 if i % 2 else 0.0)))
+    prizma(_ccw([K.p(a, b) for a, b in pts]), 0.0, mm(0.3), "Fs_kocan", kag, L)
+    _fs_baski_cizgi(K, L, x0 + 12, y0 + 13, x1 - 12, 1.3, mm(0.3), baski, "Fs_kocan_kesik", kesik=7.0, bosluk=5.0)
+    _fs_baski_cizgi(K, L, x0 + 14, y1 - 20, x1 - 14, 1.0, mm(0.3), baski, "Fs_kocan_cizgi")
+
+
+def _fs_ok(K, L, ox, oy, z, olcek, mat, ad):
+    ok = [(ox - 9 * olcek, oy - 14 * olcek), (ox + 15 * olcek, oy), (ox - 9 * olcek, oy + 14 * olcek), (ox - 3 * olcek, oy)]
+    prizma(_ccw([K.p(a, b) for a, b in ok]), z, z + 0.4 * K.m, ad, mat, L)
+
+
+def esya_kur_ok(K, L):
+    u = K.m
+    lake = lake_mat()
+    krem = duz_mat("Fs_ok_krem", '#FFF0D6', 0.6)
+    wx, wy = K.p(46.0, 46.0)
+    silindir_z(wx, wy, 0.0, 3.0 * u, 36.0 * u, lake, "Fs_ok_pul", L, segs=48, pah=1.2 * u)
+    _fs_ok(K, L, 46.0, 46.0, 3.0 * u, 1.0, krem, "Fs_ok")
+
+
+def esya_kur_plaka(K, L):
+    u = K.m
+    taban = duz_mat("Fs_plaka_taban", '#9C6F22', 0.4, kaplama=0.3)
+    yuz = _fr_pirinc("Fs_plaka", '#E8BC5E')
+    oyma = duz_mat("Fs_plaka_oyma", '#8A5E1C', 0.5)
+    vida = duz_mat("Fs_plaka_vida", '#F4D27C', 0.3, kaplama=0.5)
+    yiv = duz_mat("Fs_plaka_yiv", '#4A3618', 0.6)
+    lake = lake_mat()
+    krem = duz_mat("Fs_plaka_ok", '#FFF0D6', 0.6)
+    x0, y0, x1, y1 = 12.0, 10.0, 624.0, 132.0
+    zy = 6.0 * u
+    _fr_levha(K, L, x0, y0, x1, y1, 12.0, 0.0, 3.0 * u, taban, "Fs_plaka_taban", pah=1.0 * u)
+    _fr_levha(K, L, x0 + 2.5, y0 + 2.5, x1 - 2.5, y1 - 2.5, 10.0, 0.0, zy, yuz, "Fs_plaka", pah=2.4 * u)
+    _fr_cerceve(K, L, (x0 + 9, y0 + 9, x1 - 9, y1 - 9), (x0 + 10.4, y0 + 10.4, x1 - 10.4, y1 - 10.4), 7.0, 5.6,
+                zy, zy + 0.15 * u, oyma, "Fs_plaka_oyma")
+    cy = (y0 + y1) / 2.0
+    _od_vida(K, L, x0 + 28.0, cy, 7.0, zy, 28.0, vida, yiv, u)
+    ox = x1 - 56.0
+    wx, wy = K.p(ox, cy)
+    silindir_z(wx, wy, zy, zy + 0.2 * u, 30.0 * u, oyma, "Fs_plaka_ok_yuva", L, segs=48, pah=0.0)
+    silindir_z(wx, wy, zy, zy + 2.4 * u, 27.0 * u, lake, "Fs_plaka_ok_pul", L, segs=48, pah=1.0 * u)
+    _fs_ok(K, L, ox, cy, zy + 2.4 * u, 0.93, krem, "Fs_plaka_ok")
+
+
+def esya_onay_kagidi(K, L):
+    u = K.m
+    kag = kagit_mat("Fs_onay", '#F1E7CF')
+    arka = kagit_mat("Fs_onay_arka", '#D2C09A')
+    turuncu = duz_mat("Fs_onay_antet", '#F0702C', 0.7)
+    koyu = duz_mat("Fs_onay_baski", '#463C38', 0.8)
+    gri = duz_mat("Fs_onay_cizgi", '#8A7E74', 0.8)
+    kirmizi = duz_mat("Fs_onay_damga_yeri", '#C42C28', 0.7)
+    x0, y0, x1, y1 = 14.0, 12.0, 540.0, 278.0
+    kiv = 34.0
+    z = mm(0.3)
+    govde = [(x0, y0), (x1, y0), (x1, y1 - kiv), (x1 - kiv, y1), (x0, y1)]
+    prizma(_ccw([K.p(a, b) for a, b in govde]), 0.0, z, "Fs_onay", kag, L)
+    # antet: turuncu kare + iki satir + ayrac
+    _fr_levha(K, L, x0 + 18, y0 + 16, x0 + 46, y0 + 44, 1.0, z, z + mm(0.03), turuncu, "Fs_onay_antet")
+    _fs_baski_cizgi(K, L, x0 + 56, y0 + 24, x0 + 210, 3.0, z, koyu, "Fs_onay_ad")
+    _fs_baski_cizgi(K, L, x0 + 56, y0 + 37, x0 + 150, 1.6, z, gri, "Fs_onay_alt")
+    _fs_baski_cizgi(K, L, x0 + 16, y0 + 56, x1 - 16, 1.0, z, gri, "Fs_onay_ayrac")
+    # damga yeri: kesik cizgili daire (30 yay)
+    for k in range(30):
+        a0 = 360.0 * k / 30
+        _halka_mesh(K, 440.0, 168.0, 65.0, 67.0, z + mm(0.02), kirmizi, "Fs_onay_damga_yeri", L, n=4, a0=a0, a1=a0 + 7.0)
+    # kivrik kose: kesik kosenin ustune yatmis ucgen (kagidin arka yuzu), hafif yukarida
+    kose = [(x1 - kiv, y1), (x1, y1 - kiv), (x1 - kiv + 3.0, y1 - kiv + 3.0)]
+    prizma(_ccw([K.p(a, b) for a, b in kose]), z, z + 1.2 * u, "Fs_onay_kose", arka, L)
+
+
+ESYA_TANIM = ESYA_TANIM + (
+    ("sifirla_kutu", 640, 190, lambda K, L: esya_sifirla_kutu(K, L), (5, 8, 2)),
+    ("sifirla_dugme", 160, 160, lambda K, L: esya_sifirla_dugme(K, L), (3, 5, 2)),
+    ("kur_kocan", 560, 220, lambda K, L: esya_kur_kocan(K, L), (5, 7, 2)),
+    ("kur_ok", 96, 96, lambda K, L: esya_kur_ok(K, L), (3, 4, 1)),
+    ("kur_plaka", 640, 150, lambda K, L: esya_kur_plaka(K, L), (4, 6, 1)),
+    ("onay_kagidi", 560, 300, lambda K, L: esya_onay_kagidi(K, L), (6, 9, 2)),
+)
+
+
 def esyalari_ciz(tg, cam, np):
-    """u276: arayuz esyalari, her biri kendi kadrajinda toon. Esik: not kagidinin ortasindaki isik (ilk cizilen)."""
+    """u276: arayuz esyalari, her biri kendi kadrajinda toon. Esik: not kagidinin ortasindaki isik (ilk cizilen).
+    u392: KURYE_ESYA_SADECE=ad1,ad2 -> yalniz o esyalarin dosyasi yazilir (obur resimler yeniden uretilmez; git'te gurultu
+    olmaz). Ilk esya (not_kagidi) isik referansi oldugu icin yine cizilir ama dosyasi yazilmaz."""
+    sadece = [a.strip() for a in os.environ.get("KURYE_ESYA_SADECE", "").split(",") if a.strip()]
     os.makedirs(ESYA_CIKTI, exist_ok=True)
     ust = max(1, int(AYAR['ust_ornek']))
     kadrajlar = []
     for i, (ad, W, H, kur, golge) in enumerate(ESYA_TANIM):
+        if sadece and i > 0 and ad not in sadece:
+            continue
         L = []
         K = Kadraj(ESYA_X + 1.5 * i, W, H)
         try:
@@ -3920,6 +4105,8 @@ def esyalari_ciz(tg, cam, np):
             orta = isik[h // 3:2 * h // 3, w // 3:2 * w // 3]
             ref = float(np.median(lum(orta[..., :3])))
             log("esya referans isik:", round(ref, 4))
+        if sadece and ad not in sadece:
+            continue    # yalniz isik referansi icin cizildi
         birlestir_yaz(renk, isik, ref, os.path.join(ESYA_CIKTI, ad + ".png"), golge, np)
     for L in ESYA.values():
         gorunur(L, False)

@@ -628,15 +628,16 @@ namespace KuryeTycoon
                 Action gecis = () => { panoAcik = false; panoSifirlaOnay = false; newGameSlot = Tecrube.Yuva; anaEkran = AnaEkran.Kurulum; };
                 gec = MasaDugme(alt, Dil.L("Şirketi kurmaya geç"), Dil.F("{0}. döngü", v.dongu), () =>
                 {
-                    if (gec != null && gec.ClassListContains("rp-damga")) RpDamgaBas(gec, gecis);
-                    else gecis();
+                    RpKurTikla(gec, gecis);   // damga basar / koçan damgalanır, sonra geçiş (UiRozetToonArayuz.cs)
                 }, "vurgu");
             }
 
-            if (toon && toonStil != null) RkToonArayuz(hap, alt);   // u276: jeton, sarı etiket (UiRozetToonArayuz.cs)
+            // u276: jeton, sarı etiket (UiRozetToonArayuz.cs). Ana eylemin ("Şirketi kurmaya geç") yeri ve biçimi RpKurSecim'den:
+            // fişin koçanı (bilgi fişinin altına), kutunun alt ortasında pirinç levha ya da sağ altta damgalı onay kâğıdı.
+            if (toon && toonStil != null) RkToonArayuz(hap, alt, bilgi, sahneli ? kutuEl : null, sahneli ? sahneEl : null, kg, ky2);
             // u367: toon'da "Puanları geri al" anahtarı alt şeritte kahve fincanının üstüne biniyordu: kutunun kapağının üstündeki
             // boş masaya (sahneyle birlikte konumlanır; sığmazsa eski yerine döner). UiRozetToonArayuz.cs > RpAnahtarKapagaKoy
-            if (toon && toonStil != null && sahneli && sifirla.ClassListContains("rp-anahtar-kutu"))
+            if (toon && toonStil != null && sahneli && (sifirla.ClassListContains("rp-anahtar-kutu") || sifirla.ClassListContains("rp-sifirla-kutu")))
                 RpAnahtarKapagaKoy(sifirla, kutuEl, sahneEl, ust, new[] { geri, basliklar }, hap, alt, kg, ky2, yer.kapakUcu);
 
             // Bilgi kutusu (üstüne gelince; BMBP tarzı koyu, ince çerçeveli)

@@ -465,6 +465,21 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_form.py", null);
         }
 
+        /// <summary>u392: rozet panosunun yeni eşyaları (yalnız bunlar; öbür arayüz eşyaları yeniden üretilmez): "Puanları geri al"
+        /// sıfırlama kutusu ve düğmesi, "Şirketi kurmaya geç" koçanı / ok pulu / pirinç levhası / onay kâğıdı. kurulum_form.py,
+        /// KURYE_FORM_SADECE=esya + KURYE_ESYA_SADECE=… → Resources/UI/ArayuzToon/ (Tools/rozet_sifirla_kutusu.py'nin PIL
+        /// çıktılarının üstüne yazar; ölçüler aynı). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu eşyalarını üret (toon: sıfırlama kutusu, kur koçanı)")]
+        static void RozetPanosuEsyalari()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "KURYE_FORM_SADECE", "esya" },
+                { "KURYE_ESYA_SADECE", "sifirla_kutu,sifirla_dugme,kur_kocan,kur_ok,kur_plaka,onay_kagidi" }
+            };
+            Calistir("kurulum_form.py", null);
+        }
+
         /// <summary>u325: yeni şehir, adım 1: doğa örneği (nehir, kıyılar, tepeli çayır, tarlalar, orman kenarı, kayalar, sazlar;
         /// menü sahneleriyle aynı toon). kurulum_form.py, KURYE_FORM_SADECE=doga → &lt;proje&gt;/YeniSehirOnizleme/doga.png
         /// (Assets dışında; oyuna girmez, hedef görüntü). Birkaç dakika.</summary>
