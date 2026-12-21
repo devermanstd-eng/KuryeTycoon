@@ -1267,6 +1267,19 @@
     flex-shrink: 0;
     background-color: rgba(163, 53, 43, 0.90);
 }
+/* u385: Geri = içi aydınlatmalı acil çıkış tabelası. "Geri" tabelanın ışıklı yüzüne beyaz, kalın; çevresinde hafif yeşil
+   ışıltı (difüzörden taşan ışık). Tabela kırpışıp sönünce (.sonuk; koddan) yazı sönük gri-yeşil baskıya döner, ışıltı kalkar.
+   Toon'daki mürekkep rengi kuralından (OdulDuvariToon.uss) daha özgül: iki stilde de aynı. */
+.od-perde .ods-kutu.ods-cikis .ods-kat .ods-yazi {
+    color: rgb(246, 255, 249);
+    letter-spacing: 0.5px;
+    -unity-font-style: bold;
+    text-shadow: 0 0 5px rgba(110, 255, 175, 0.85);
+}
+.od-perde .ods-kutu.ods-cikis.sonuk .ods-kat .ods-yazi {
+    color: rgb(156, 172, 163);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
 .od-perde .ods-parlak-kirp {
     position: absolute;
     overflow: hidden;

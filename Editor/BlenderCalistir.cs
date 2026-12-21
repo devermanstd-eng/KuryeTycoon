@@ -272,7 +272,7 @@ namespace KuryeTycoon.EditorTools
         /// levhası, zincirle sarkan pirinç Geri plakası, kancaya asılı "?" kargo etiketi ve iri açıklama etiketi), TOON render.
         /// sahne.png, ışık katmanları ve ödüller yeniden çizilmez: sahnenin küçük bir dikdörtgeni beş kez + iri etiket bir kez
         /// (tam üretimin küçük bir kesri; birkaç dakika). Çıktı: Resources/UI/OdulDuvariToon/ust.png, ust_isik.png,
-        /// ust_parlak.png, ust_kart.png ve canli.json > ust. Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
+        /// ust_parlak.png, ust_sonuk.png (u385: Geri = acil çıkış tabelası; ışığı kesikken farkı), ust_kart.png ve canli.json > ust. Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
         /// olmalı (diskteki sahne.png ve ~/FoxCourier/hud_icons_final/odul_duvari_toon/ altındaki taban geçişleri kullanılır).
         /// KURYE_ODUL_SADECE=ust, KURYE_ODUL_STIL=toon. Arayüz: UiAlbumUstSahne.cs (GameUI.OdUstStil = 3).</summary>
         [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız üst kısım (toon; levha, Geri, ?)")]

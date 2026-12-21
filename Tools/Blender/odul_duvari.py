@@ -78,9 +78,10 @@ Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
   kupa_isik.png        - raftaki kupanin dikdortgeni, isik katmani kupayi KAPSAMAYAN lambalar yanarken (kupadaki yansima;
                          sahne.png'den fark). "sahne" ya da "kupa" istenince cizilir
   kupa_karanlik.png    - ayni dikdortgen, isiklar kapaliyken (yansima sonmus, soldan cok zayif turuncu kenar isigi; fark)
-  ust.png, ust_isik.png, ust_parlak.png, ust_kart.png - ekranin ust kismi SAHNENIN PARCASI (u382, u383): baslik duvara asili
-                         cerceveli belge (muhurlu), Geri yesil-sari kurdeleli oklu altin madalya (u384), aciklama civiye asili "?"
-                         kargo etiketi ve onun one gelmis hali. sahne.png'ye girmezler: sahnenin kucuk bir dikdortgeninin yamalari (lambalar
+  ust.png, ust_isik.png, ust_parlak.png, ust_sonuk.png, ust_kart.png - ekranin ust kismi SAHNENIN PARCASI (u382, u383): baslik
+                         duvara asili cerceveli belge (muhurlu), Geri duvara monte ici aydinlatmali yesil ACIL CIKIS tabelasi
+                         (u385; ust_sonuk.png: tabelanin isigi kesikken farki, arayuz ara sira kirpistirir), aciklama civiye asili
+                         "?" kargo etiketi ve onun one gelmis hali. sahne.png'ye girmezler: sahnenin kucuk bir dikdortgeninin yamalari (lambalar
                          sonuk / en yakin lamba yanik / ustune gelince parlak). Yazilari arayuz yazar (canli.json > ust).
                          Tam uretimde ya da "ust" istenince ("ust_kart": yalniz iri etiket). Ayrintisi: "ust kisim" bolumleri
   canli.json           - arayuz canliliginin yerleri (anahtar, tus, gosterge, yama, tupler, kupa, kupaYama, kupaLamba, orumcek,
@@ -176,6 +177,11 @@ AYAR = dict(
     ust_isik=0.0,         # etiketlerin kendi (yalniz onlara bagli) dolgu spotunun carpani. 0: yok (varsayilan: kagit los duvarda da
                           # acik kaliyor, "?" etiketi boyle begenildi); etiketler los kalirsa 0.3-0.6 dene
     ust_kart_olcek=2.0,   # iri aciklama etiketinin (ust_kart.png) sahneye gore cozunurluk carpani
+    # Geri = acil cikis tabelasi (u385; USTK["geri_stil"] == "cikis")
+    cikis_isik=1.6,       # tabelanin isikli yuzunun isima gucu, KLASIK render (yuz soluksa artir, patliyorsa azalt)
+    cikis_isik_toon=1.0,  # ... TOON render (toon'da isik yayan yuzey kendi renginde cizilir: 1 = dokunun rengi aynen)
+    cikis_parlak=1.5,     # ustune gelince (ust_parlak.png) halenin kac kat guclendigi (yuz 'parlak' dokusuna gecer)
+    cikis_hale=1.0,       # tabelanin duvara verdigi yesil halenin carpani (kasanin cevresine sizan isik; 0: yok)
     fare_boy=64,          # fare karelerinin yuksekligi (piksel; eni iki kati). 12 kare, 4 sutun: atlas 512 x 192
     ornek_fare=64,        # fare karelerinin ornek sayisi
 )
@@ -3424,21 +3430,43 @@ if lv:
 #                 madalyon, altin yildiz, iki kirmizi kurdele kuyrugu). Cam yok (yansima yazinin ustune dusmesin). Yazi alani
 #                 BOS: "Odul duvari" ve alt satiri arayuz murekkeple yazar (canli.json > ust > levhaYazi). Kagit yaygin
 #                 (diffuse): los duvarda da acik ve okunur (u383'te kanitlandi).
-#  Geri         - belgenin altinda civiye asili kucuk ALTIN MADALYA: panodaki madalyanin yesil-sari grogren kurdelesi
+#  Geri (u384)  - [USTK["geri_stil"] = "madalya"; u385'te yerini acil cikis tabelasi aldi, kodu duruyor: ustk_geri_madalya]
+#                 belgenin altinda civiye asili kucuk ALTIN MADALYA: panodaki madalyanin yesil-sari grogren kurdelesi
 #                 (KURDELE['grafik'] renkleri), atlama halkasi, torna profilli saten altin madalya; yuzunde ayna cilali kabartma
 #                 SOLA OK (dilden bagimsiz; yazi yok: arayuz ipucu "Geri don (Esc)"). Altin los duvarda donmasin diye YALNIZ
 #                 metal parcalara (madalya, cercevenin boncugu, muhurun folyosu) bagli kucuk bir spot hep yanar (ust_metal_isik).
 #  "?" etiketi  - civiye sicimle asili kucuk dik kargo etiketi, ustunde basili "?" (u383 ile ayni): aciklamayi acar. Aciklama AYNI
 #                 etiketin one gelmis hali (grup "ust_kart": ust_kart.png; dik, kusgozlu, sicimli, kagidi bukulmus; ustunde
 #                 basili "?" ve kirmizi cizgi, altinda yazi alani: kartYazi; sahnenin isiklariyla, saydam zeminde, golgesiz).
+# u385: oyuncu madalyayi (ve odul rozeti / yildiz / mini kupa / krem hap seceneklerini) istemedi: "geri donmeyle alakali ama
+#       sahneyle uyumlu bir sey olmasi sart". Geri = garajlarda gercekten bulunan, duvara monte, ICI AYDINLATMALI kucuk yesil
+#       ACIL CIKIS TABELASI (USTK["geri_stil"] = "cikis"; ustk_geri_cikis):
+#  Geri (u385)  - belgenin altinda, madalyanin yerinde (takvimin ustu). Yatay isikli kutu (44 x 14,4 x 4,6 cm): hafif sararmis
+#                 beyaz plastik kasa (ince taneli), onunde 13 mm cerceve (iki yaninda vida), cercevenin icinde 2,5 mm gomuk
+#                 DIFUZOR: yesil zemin, solda beyaz SOLA OK, yaninda kapi ve kapiya kosan adam (ISO 7010; ana menudeki "Cikis"
+#                 simgesinin dili), sag yarisi BOS: "Geri" yazisini arayuz dile gore yazar (canli.json > ust > geriYazi).
+#                 Difuzorun resmi odul_resim.cikis_tabela (numpy: icten aydinlanma kenarlara dogru hafifce duser, LED
+#                 seridinin cok hafif sicak noktalari); ISIMAYA bagli (toon gecisinde 'isik yayan' sinifi: kademe uygulanmaz,
+#                 kendi renginde kalir). Kasanin solundan cikan ince beyaz kablo, isik anahtarina inen galvaniz borunun
+#                 ustundeki kucuk plastik buata gider (elektrikli tabela). Duvara yesil HALE: kasanin hemen onunde, duvara
+#                 bakan, yalniz duvara / odaya bagli kucuk yesil alan isigi (kasa ortasini golgeler: isik yalniz kenarlardan
+#                 sizar; cfg.json > cikis_hale).
+#                 Uc hal ayni yerde uc yuz nesnesi (USTK_CIKIS; her cizimde yalniz biri gorunur):
+#                   yanik  - ust.png, ust_isik.png (hep yanar: los duvarda da; arayuz oda karanlikken yuzu karartmanin ustunde tutar)
+#                   parlak - ust_parlak.png (ustune gelince: daha parlak yuz + guclu hale; spot YOK)
+#                   sonuk  - ust_sonuk.png (isima kesik: koyu yesil plastik, hale yok): ust.png'den FARKI; arayuz 6-14 sn'de
+#                            bir kisa bir kirpisma dizisinde bu katmani acar (arizali tabela)
 # sahne.png'ye GIRMEZLER (grup "ust": yalniz render_ust'te gorunur): sahne, isik katmanlari ve oduller yeniden cizilmez.
 # Sahnenin kucuk bir dikdortgeni (canli.json > ust > yama) nesnelerle birlikte yeniden cizilir ve yama olarak yazilir:
 #  ust.png        - lambalar sonukken (sahne.png ile ayni kosul); alfa = nesneler + duvara dusen golgeleri (kenari yumusak)
 #  ust_isik.png   - en yakin sayfa lambasi (ust > lamba) yanarken ayni dikdortgen, AYNI alfa (arayuz lambanin seviyesiyle acar)
-#  ust_parlak.png - Geri madalyasina ve "?" etiketine birer dar spot vururken ust.png'den FARKI (ustune gelince yanan parlaklik)
+#  ust_parlak.png - Geri tabelasi 'parlak' halindeyken ve "?" etiketine dar bir spot vururken ust.png'den FARKI (ustune gelince)
+#  ust_sonuk.png  - Geri tabelasinin isigi kesikken ust.png'den FARKI (yalniz tabelanin cevresi; kirpisma)
 # Yerler duvar pikseli (tablodaki birim; duvar duzleminin disina, sola tasar: x < 0), USTK'de.
 USTK = dict(
     levha=(-352.0, -14.0, 340.0, 134.0),     # baslik belgesinin cercevesi (dis kenar): x, y, g, h (duvar pikseli)
+    geri_stil="cikis",                       # Geri nesnesi: "cikis" = acil cikis tabelasi (u385), "madalya" = oklu altin madalya (u384)
+    cikis=(-352.0, 142.0, 220.0, 72.0),      # acil cikis tabelasinin kasasi: x, y, g, h (duvar pikseli; 44 x 14,4 cm; belgenin sol kenarina hizali)
     geri=(-262.0, 133.0, 0.075, 0.034, 0.085),   # Geri madalyasi: civi (x, y; duvar pikseli), madalya yaricapi, kurdele yari eni ve boyu (m)
     kanca=-62.0,                             # "?" etiketinin civisi (x; baslik etiketinin alt kenarinin hemen altinda)
     etiket=(38.0, 66.0, 20.0),               # "?" etiketi: en, boy, sicimin boyu (duvar pikseli)
@@ -3451,6 +3479,20 @@ USTK_BELGE_PAS = 0.012            # paspartunun gorunen eni (panodakilerden dar:
 USTK_GERI_Y = DUVAR_Y - 0.0079    # Geri madalyasinin alan yuzu (kurdelenin onu)
 USTK_ETIKET_Y = DUVAR_Y - 0.006   # "?" etiketinin on yuzu
 USTK_KART_Y = -0.08               # one gelmis etiketin on yuzu (panolarin onunde)
+USTK_CIKIS_D = 0.046              # acil cikis tabelasinin duvardan cikintisi (cercevenin on yuzu)
+USTK_CIKIS_CER = 0.013            # ... cercevenin eni (kasanin kenarindan difuzore)
+USTK_CIKIS_Y = DUVAR_Y - USTK_CIKIS_D + 0.0025   # ... difuzorun (isikli yuzun) duzlemi: cercevenin 2,5 mm icinde
+USTK_CIKIS_YAZI = tuple(getattr(odul_resim, "CIKIS_YAZI", None) or (0.535, 0.16, 0.965, 0.84))   # yuzde "Geri" alani (kesir; y ustten)
+USTK_CIKIS_VAR = USTK.get("geri_stil") == "cikis"
+
+
+def ustk_cikis_buat(o=None):
+    """Tabelanin kablosunun gittigi buat: isik anahtarina inen borunun ustunde (x0, z0, x1, z1). Borunun kelepcesine binmez."""
+    g = (o or ustk_olcu())["geri"]
+    bz = (g[1] + g[3]) / 2 - 0.070
+    if abs(bz - (BORU_Z - 0.45)) < 0.055:
+        bz = BORU_Z - 0.45 - 0.075
+    return (ANAHTAR_X - 0.0275, bz - 0.0275, ANAHTAR_X + 0.0275, bz + 0.0275)
 
 
 def ustk_olcu():
@@ -3471,13 +3513,26 @@ def ustk_olcu():
     kx, ky, kw, kh = USTK["kart"]
     kcx, kcz = X(kx), Z(ky)
     kx0, kz0, kx1, kz1 = kcx - kw / 2, kcz - kh / 2, kcx + kw / 2, kcz + kh / 2
+    geri_kutu = (gcx - gR, gmz - gR, gcx + gR, gnz + 0.009, USTK_GERI_Y)
+    ek = {}
+    if USTK_CIKIS_VAR:
+        tx, ty, tg, th = USTK["cikis"]
+        tx0, tx1, tz1, tz0 = X(tx), X(tx + tg), Z(ty), Z(ty + th)
+        c = USTK_CIKIS_CER
+        fx0, fz0, fx1, fz1 = tx0 + c, tz0 + c, tx1 - c, tz1 - c
+        yx0, yy0, yx1, yy1 = USTK_CIKIS_YAZI
+        fw, fh = fx1 - fx0, fz1 - fz0
+        geri_kutu = (tx0, tz0, tx1, tz1, DUVAR_Y - USTK_CIKIS_D)
+        ek = dict(geri_isik=(fx0, fz0, fx1, fz1, USTK_CIKIS_Y),
+                  geri_yazi=(fx0 + yx0 * fw, fz1 - yy1 * fh, fx0 + yx1 * fw, fz1 - yy0 * fh, USTK_CIKIS_Y))
     return dict(
+        **ek,
         kaide=(bx0, bz0, bx1, bz1, USTK_BELGE_YB),
         levha=(bx0, bz0, bx1, bz1, USTK_BASLIK_Y),
         pencere=(wx0, wz0, wx1, wz1, USTK_BASLIK_Y),
         muhur=(msx, msz, mR),
         levha_yazi=(wx0 + 0.022, wz0 + 0.020, msx - mR - 0.016, wz1 - 0.020, USTK_BASLIK_Y),
-        geri=(gcx - gR, gmz - gR, gcx + gR, gnz + 0.009, USTK_GERI_Y),
+        geri=geri_kutu,
         geri_m=(gcx, gmz, gR, gnz, guc, gw),
         kanca=(hx, hz),
         etiket=(hx - ew / 2, ez1 - eh, hx + ew / 2, ez1, USTK_ETIKET_Y),
@@ -3509,7 +3564,12 @@ def ustk_yama_dunya(o=None):
     o = o or ustk_olcu()
     e = ustk_etiket_kutu(o)
     # pay genis: toon'da kirpinti tabana gomulup tam kare yeniden kademelenir; kirpintinin kenari nesnelerden uzak dursun
-    return (o["kaide"][0] - 0.10, min(o["geri"][1], e[1]) - 0.10, max(o["kaide"][2], e[2]) + 0.06, o["kaide"][3] + 0.10)
+    sol = o["kaide"][0] - 0.10
+    alt = min(o["geri"][1], e[1]) - 0.10
+    if USTK_CIKIS_VAR:                    # tabelanin buati (borunun ustunde) ve halesi de yamanin icinde
+        b = ustk_cikis_buat(o)
+        sol, alt = min(sol, b[0] - 0.06), min(alt, b[1] - 0.06)
+    return (sol, alt, max(o["kaide"][2], e[2]) + 0.06, o["kaide"][3] + 0.10)
 
 
 M_USTK_KAGIT = kagit_mal("ustk_etiket", '#E6D3A3')
@@ -3601,6 +3661,124 @@ def ustk_cerceve(x0, z0, x1, z1, y_on, paylar):
 
 
 USTK_METAL = []      # yalniz metal dolgu spotunun aydinlattigi parcalar (madalya, cerceve, muhurun folyosu)
+USTK_CIKIS = {}      # acil cikis tabelasinin uc hali: 'yanik' / 'parlak' / 'sonuk' -> yuz nesnesi (her cizimde yalniz biri gorunur)
+
+
+def _cikis_kasa_kur(nt, b, col):
+    # eski beyaz plastik: cok hafif sararma dalgasi ve ince puruz (enjeksiyon kalibinin tanesi)
+    v = _koord(nt)
+    renk_s = _karistir(nt, _aralik(nt, _gurultu(nt, v, 14.0, 3.0, 0.6), 0.3, 0.7, 0.0, 1.0), _ton(col, 0.93), _ton(col, 1.02))
+    _bag(nt, renk_s, b.inputs["Base Color"])
+    _kabartma(nt, b, _gurultu(nt, v, 1400.0, 2.0, 0.6), 0.05, 0.0001)
+    girdi(b, ("Coat Weight", "Clearcoat"), 0.25)
+    girdi(b, ("Coat Roughness", "Clearcoat Roughness"), 0.30)
+
+
+def cikis_yuz_mal(ad, hal, guc):
+    """Tabelanin difuzoru: temel renk 'sonuk' resmi (isik kesikken gorunen koyu yesil plastik), isima 'hal' resmi (guc > 0 ise).
+    Resimler odul_resim.cikis_tabela; uretilemezse duz renk (isimali duz yesil)."""
+    taban = baski_dokusu("cikis_sonuk", (lambda: odul_resim.cikis_tabela(1104, "sonuk")))
+    isik = baski_dokusu("cikis_" + hal, (lambda: odul_resim.cikis_tabela(1104, hal))) if guc > 0.0 else None
+    if taban is None or (guc > 0.0 and isik is None):
+        yaz("UYARI: acil cikis tabelasinin resmi yok (duz yesil yuz):", ad)
+        return malzeme("cikis_duz_" + ad, '#124A2F', 0.35, isik=guc, isik_renk=('#40E68F' if hal == "parlak" else '#1BBB69'))
+
+    def doku(nt, img):
+        tex = _d(nt, "ShaderNodeTexImage")
+        tex.image = img
+        for oz, deger in (("extension", 'EXTEND'), ("interpolation", 'Cubic')):
+            try:
+                setattr(tex, oz, deger)
+            except Exception:
+                pass
+        return tex.outputs["Color"]
+
+    def kur(nt, b, col):
+        _bag(nt, doku(nt, taban), b.inputs["Base Color"])
+        if isik is not None:
+            em = b.inputs.get("Emission Color") or b.inputs.get("Emission")
+            if em is None or not _bag(nt, doku(nt, isik), em):
+                raise RuntimeError("isima girisi yok")
+            girdi(b, ("Emission Strength",), guc)
+        girdi(b, ("Coat Weight", "Clearcoat"), 0.15)
+
+    return dokulu(ad, '#124A2F', 0.38, kur, 0.4)
+
+
+def ustk_geri_cikis(o):
+    """Geri = duvara monte, ici aydinlatmali acil cikis tabelasi (bkz. bolum basi, u385). Grup "ust"."""
+    D = DUVAR_Y
+    x0, z0, x1, z1, y_on = o["geri"]
+    fx0, fz0, fx1, fz1, yf = o["geri_isik"]
+    zc = (z0 + z1) / 2
+    m_kasa = dokulu("cikis_kasa", '#E9E6DC', 0.42, _cikis_kasa_kur, 0.5)
+    m_kablo = malzeme("cikis_kablo", '#E6E3DA', 0.5)
+    # kasa: duvardan cerceveye kadar govde (kenarlari yuvarlak), onunde cerceve (ic kenari pahli), cercevenin icinde gomuk difuzor
+    kutu(x0 + 0.0015, z0 + 0.0015, x1 - 0.0015, z1 - 0.0015, y_on + 0.0055, D - y_on - 0.0055, m_kasa, 0.004, ad="ustk_cikis_kasa", parca=4)
+    halka_prizma(yuvarlak_dikdortgen(x0, z0, x1, z1, 0.006, 6), yuvarlak_dikdortgen(fx0, fz0, fx1, fz1, 0.0025, 6),
+                 y_on, 0.0062, m_kasa, 0.0012, ad="ustk_cikis_cerceve")
+    # difuzorun arkasi (cercevenin ic kenarindan isik kacmasin) ve uc hal: ayni yerde uc yuz
+    kutu(fx0 - 0.001, fz0 - 0.001, fx1 + 0.001, fz1 + 0.001, yf + 0.0004, 0.002, malzeme("cikis_arka", '#0C2A1C', 0.6), ad="ustk_cikis_arka")
+    guc = float(AYAR["cikis_isik_toon"] if TOON else AYAR["cikis_isik"])
+    M = _T((fx0 + fx1) / 2, yf, (fz0 + fz1) / 2)
+    for hal, g_ in (("yanik", guc), ("parlak", guc * (1.0 if TOON else 1.35)), ("sonuk", 0.0)):
+        yuz = kagit_levha(M, fx1 - fx0, fz1 - fz0, cikis_yuz_mal("cikis_yuz_" + hal, hal, g_), 1, 1, ad="ustk_cikis_yuz_" + hal)
+        golgesiz(yuz)
+        try:
+            # isikli yuz sahneyi kendisi aydinlatmaz (one bakar: duvara isigi zaten dusmez; kasanin ic kenarinda gurultu olmasin):
+            # duvardaki hale ayri alan isigi (_ustk_cikis_hale)
+            yuz.visible_diffuse = False
+        except Exception:
+            pass
+        USTK_CIKIS[hal] = yuz
+    # cercevenin iki yaninda kucuk vidalar
+    for vx in (x0 + USTK_CIKIS_CER * 0.5, x1 - USTK_CIKIS_CER * 0.5):
+        silindir(vx, zc, 0.0026, y_on - 0.0005, 0.0006, M_VIDA, ad="ustk_cikis_vida", parca=16)
+    # kablo: kasanin sol yanindan, hafif sarkarak borunun ustundeki buata
+    bx0, bz0, bx1, bz1 = ustk_cikis_buat(o)
+    kutu(bx0, bz0, bx1, bz1, BORU_Y - 0.016, D - BORU_Y + 0.016, M_PLASTIK, 0.005, ad="ustk_cikis_buat", parca=3)
+    silindir((bx0 + bx1) / 2, (bz0 + bz1) / 2, 0.0025, BORU_Y - 0.0165, 0.0006, M_VIDA, ad="ustk_cikis_buat_vida", parca=12)
+    zk, bzc = z0 + 0.30 * (z1 - z0), (bz0 + bz1) / 2
+    yol = [(x0 + 0.003, D - 0.018, zk), (x0 - 0.012, D - 0.007, zk - 0.004), ((x0 + bx1) / 2, D - 0.0045, (zk + bzc) / 2 - 0.006),
+           (bx1 + 0.010, D - 0.007, bzc + 0.004), (bx1 - 0.003, D - 0.018, bzc + 0.003)]
+    for p0, p1 in zip(yol, yol[1:]):
+        cubuk(p0, p1, 0.0030, m_kablo, ad="ustk_cikis_kablo", parca=10)
+    for p_ in yol[1:-1]:
+        kure(p_[0], p_[1], p_[2], 0.0030, m_kablo, ad="ustk_cikis_kablo_ek")
+    # kablo kroseleri (duvara civili plastik klips)
+    px_, py_, pz_ = yol[2]
+    kutu(px_ - 0.0045, pz_ - 0.0050, px_ + 0.0045, pz_ + 0.0050, D - 0.0085, 0.0085, M_PLASTIK_A, 0.0015, ad="ustk_cikis_krose")
+
+
+def ustk_geri_madalya(o):
+    """u384'un Geri nesnesi (USTK["geri_stil"] = "madalya"): civiye asili yesil-sari kurdeleli, kabartma sola oklu altin madalya."""
+    gcx, gmz, gR, gnz, guc, gw = o["geri_m"]
+    ny = DUVAR_Y - 0.005
+    ustk_civi(gcx, gnz, DUVAR_Y - 0.0098, 0.0072)
+    kurdele_serit(gcx, gw, guc + 0.014 * (gw / 0.06), guc, ny, gnz, kurdele_mal("ustk_kurdele", KURDELE['grafik'][0], KURDELE['grafik'][1]),
+                  ad="ustk_kurdele")
+    m0 = len(GRUP["ust"])
+    ybm = DUVAR_Y - 0.0045
+    simit(gcx, DUVAR_Y - 0.0085, guc + 0.002, 0.0052, 0.0012, M_MADALYA_ALTIN_P, eksen='X', ad="ustk_atlama_halkasi")
+    simit(gcx, ybm - 0.0033, gmz + gR + 0.004, 0.0056, 0.0017, M_MADALYA_ALTIN_P, eksen='Y', ad="ustk_kulp")
+    prof = [(0.0, 0.0034), (0.70, 0.0034), (0.79, 0.0034), (0.83, 0.0056), (0.86, 0.0063), (0.90, 0.0066), (0.94, 0.0063),
+            (0.975, 0.0055), (1.0, 0.0042), (1.0, 0.0012), (0.985, 0.0), (0.0, 0.0)]
+    torna_y([(rr * gR, hh) for rr, hh in prof], gcx, gmz, ybm, M_MADALYA_ALTIN, 128, ad="ustk_madalya")
+    yf = ybm - 0.0034
+    torna_y([(0.885 * gR, 0.0066), (0.905 * gR, 0.00675), (0.940 * gR, 0.00665), (0.965 * gR, 0.0060), (0.972 * gR, 0.0056)], gcx, gmz, ybm,
+            M_MADALYA_ALTIN_P, 128, ad="ustk_madalya_bant")
+    for k in range(44):
+        a = 2 * math.pi * k / 44
+        kure(gcx + 0.755 * gR * math.cos(a), yf, gmz + 0.755 * gR * math.sin(a), 0.020 * gR, M_MADALYA_ALTIN_P, (1, 0.55, 1), ad="ustk_boncuk")
+    # yuzunde kalin, kenarlari yuvarlak (yastik profilli) kabartma SOLA OK: ayna cilali
+    prizma(serit([(gcx + 0.46 * gR, gmz), (gcx - 0.56 * gR, gmz)], 0.26 * gR, (0.50 * gR, 0.78 * gR)), yf - 0.0030, 0.0030,
+           M_MADALYA_ALTIN_P, 0.0011, ad="ustk_madalya_ok", parca=4)
+    USTK_METAL.extend(GRUP["ust"][m0:])
+    try:
+        bpy.context.view_layer.update()
+    except Exception:
+        pass
+    _don(GRUP["ust"][m0:], _y_donme(gcx, guc + 0.002, math.radians(-1.0)))
 
 
 def ustk_muhur(sx, sz, Rm, yp):
@@ -3635,7 +3813,8 @@ def ustk_muhur(sx, sz, Rm, yp):
 
 
 def ustk_kur():
-    """Baslik belgesini, Geri madalyasini ve "?" etiketini (grup "ust"), one gelmis "?" etiketini (grup "ust_kart") kurar."""
+    """Baslik belgesini, Geri nesnesini (acil cikis tabelasi / madalya) ve "?" etiketini (grup "ust"), one gelmis "?" etiketini
+    (grup "ust_kart") kurar."""
     o = ustk_olcu()
     grup("ust")
     # --- baslik belgesi: cerceveli belge (panodaki belgelerle ayni profil ve malzemeler; cam yok)
@@ -3657,34 +3836,11 @@ def ustk_kur():
     m0 = len(GRUP["ust"])
     ustk_muhur(o["muhur"][0], o["muhur"][1], o["muhur"][2], yp)
     USTK_METAL.extend(p_ for p_ in GRUP["ust"][m0:] if p_.name.startswith("ustk_muhur_folyo"))
-    # --- Geri madalyasi: civi + yesil-sari kurdele + atlama halkasi + oklu altin madalya
-    gcx, gmz, gR, gnz, guc, gw = o["geri_m"]
-    ny = DUVAR_Y - 0.005
-    ustk_civi(gcx, gnz, DUVAR_Y - 0.0098, 0.0072)
-    kurdele_serit(gcx, gw, guc + 0.014 * (gw / 0.06), guc, ny, gnz, kurdele_mal("ustk_kurdele", KURDELE['grafik'][0], KURDELE['grafik'][1]),
-                  ad="ustk_kurdele")
-    m0 = len(GRUP["ust"])
-    ybm = DUVAR_Y - 0.0045
-    simit(gcx, DUVAR_Y - 0.0085, guc + 0.002, 0.0052, 0.0012, M_MADALYA_ALTIN_P, eksen='X', ad="ustk_atlama_halkasi")
-    simit(gcx, ybm - 0.0033, gmz + gR + 0.004, 0.0056, 0.0017, M_MADALYA_ALTIN_P, eksen='Y', ad="ustk_kulp")
-    prof = [(0.0, 0.0034), (0.70, 0.0034), (0.79, 0.0034), (0.83, 0.0056), (0.86, 0.0063), (0.90, 0.0066), (0.94, 0.0063),
-            (0.975, 0.0055), (1.0, 0.0042), (1.0, 0.0012), (0.985, 0.0), (0.0, 0.0)]
-    torna_y([(rr * gR, hh) for rr, hh in prof], gcx, gmz, ybm, M_MADALYA_ALTIN, 128, ad="ustk_madalya")
-    yf = ybm - 0.0034
-    torna_y([(0.885 * gR, 0.0066), (0.905 * gR, 0.00675), (0.940 * gR, 0.00665), (0.965 * gR, 0.0060), (0.972 * gR, 0.0056)], gcx, gmz, ybm,
-            M_MADALYA_ALTIN_P, 128, ad="ustk_madalya_bant")
-    for k in range(44):
-        a = 2 * math.pi * k / 44
-        kure(gcx + 0.755 * gR * math.cos(a), yf, gmz + 0.755 * gR * math.sin(a), 0.020 * gR, M_MADALYA_ALTIN_P, (1, 0.55, 1), ad="ustk_boncuk")
-    # yuzunde kalin, kenarlari yuvarlak (yastik profilli) kabartma SOLA OK: ayna cilali
-    prizma(serit([(gcx + 0.46 * gR, gmz), (gcx - 0.56 * gR, gmz)], 0.26 * gR, (0.50 * gR, 0.78 * gR)), yf - 0.0030, 0.0030,
-           M_MADALYA_ALTIN_P, 0.0011, ad="ustk_madalya_ok", parca=4)
-    USTK_METAL.extend(GRUP["ust"][m0:])
-    try:
-        bpy.context.view_layer.update()
-    except Exception:
-        pass
-    _don(GRUP["ust"][m0:], _y_donme(gcx, guc + 0.002, math.radians(-1.0)))
+    # --- Geri: acil cikis tabelasi (u385) ya da oklu altin madalya (u384)
+    if USTK_CIKIS_VAR:
+        ustk_geri_cikis(o)
+    else:
+        ustk_geri_madalya(o)
     # --- "?" etiketi: civi + sicim + krem karton kargo etiketi (u382 ile ayni yer, boy, aci)
     hx, hz = o["kanca"]
     yk = USTK_ETIKET_Y - 0.001
@@ -6815,7 +6971,7 @@ def ustk_kart_kutusu():
 def ustk_canli():
     """canli.json > ust: arayuzun (UiAlbumUstSahne.cs) yamalari, yazilari ve tiklanan alanlari koydugu yerler (sahne.png'de 0-1).
     yama: ust*.png'nin dikdortgeni; levha / levhaYazi: baslik belgesi (cercevenin dis kenari) ve kagittaki yazi alani; geri: Geri
-    madalyasi (kurdelesi ve civisiyle; yazisi yok: geriYazi yazilmaz); soru: "?" etiketi; kart / kartYazi: ust_kart.png'nin dikdortgeni ve icindeki yazi alani (arayuz kartin
+    nesnesi (acil cikis tabelasinin kasasi; onunla geriIsik / geriYazi: isikli yuz ve "Geri" alani. Madalyada ikisi de yazilmaz); soru: "?" etiketi; kart / kartYazi: ust_kart.png'nin dikdortgeni ve icindeki yazi alani (arayuz kartin
     yerini kendisi secer: yalniz oranlar kullanilir); lamba: ust_isik.png'yi acan sayfa lambasi (-1: yok)."""
     o = ustk_olcu()
 
@@ -6823,9 +6979,15 @@ def ustk_canli():
         return _kutu_uv(k[0], k[1], k[2], k[3], k[4])
 
     lamba = ustk_lamba()
-    return dict(yama=_kesir_kutu(ustk_kutusu()), levha=kutu_(o["levha"]), levhaYazi=kutu_(o["levha_yazi"]),
-                geri=kutu_(o["geri"]), soru=kutu_(ustk_etiket_kutu(o)),
-                kart=_kesir_kutu(ustk_kart_kutusu()), kartYazi=kutu_(o["kart_yazi"]), lamba=-1 if lamba is None else int(lamba))
+    cik = dict(yama=_kesir_kutu(ustk_kutusu()), levha=kutu_(o["levha"]), levhaYazi=kutu_(o["levha_yazi"]),
+               geri=kutu_(o["geri"]), soru=kutu_(ustk_etiket_kutu(o)),
+               kart=_kesir_kutu(ustk_kart_kutusu()), kartYazi=kutu_(o["kart_yazi"]), lamba=-1 if lamba is None else int(lamba))
+    if USTK_CIKIS_VAR:
+        # acil cikis tabelasi (u385): geri = kasa; geriIsik = isikli yuz (arayuz karanlikta da yanik tutar, kirpistirir);
+        # geriYazi = yuzun sag yarisindaki bos alan ("Geri" beyaz, isikli)
+        cik["geriIsik"] = kutu_(o["geri_isik"])
+        cik["geriYazi"] = kutu_(o["geri_yazi"])
+    return cik
 
 
 def _ustk_goster(nesneli):
@@ -6889,8 +7051,12 @@ def _ustk_dolgu(acik):
         USTK_DOLGU["metal"] = None
         guc = 160.0 * float(AYAR["ust_metal_isik"])
         if guc > 0.0 and USTK_METAL:
-            gm = ustk_olcu()["geri_m"]
-            c = (gm[0], USTK_GERI_Y, gm[1] + 0.06)
+            if USTK_CIKIS_VAR:            # madalya yok: metal yalniz belgede (cercevenin boncugu, muhurun folyosu)
+                kb = ustk_olcu()["kaide"]
+                c = ((kb[0] + kb[2]) / 2, USTK_BASLIK_Y, (kb[1] + kb[3]) / 2)
+            else:
+                gm = ustk_olcu()["geri_m"]
+                c = (gm[0], USTK_GERI_Y, gm[1] + 0.06)
             s = spot("ustk_metal_dolgu", guc, ustk_ayna(c, 1.2), c, 46.0, 0.7, (1.0, 0.96, 0.88), 0.18)
             try:
                 kol = bpy.data.collections.new("ustk_metal_alici")
@@ -6906,15 +7072,16 @@ def _ustk_dolgu(acik):
 
 
 def _ustk_spotlar(acik):
-    """Ustune gelince yanan parlaklik: Geri plakasina ve "?" etiketine birer dar, ilik spot (yalniz ust_parlak.png ciziminde);
+    """Ustune gelince yanan parlaklik: (madalyada) Geri nesnesine ve "?" etiketine birer dar, ilik spot (yalniz ust_parlak.png ciziminde);
     kameranin ayna yonunden, yalniz ust kisim nesnelerine bagli (duvara isik havuzu dusmez: "?" cevresinde dikdortgen iz kalmaz)."""
     if not USTK_SPOT:
         o = ustk_olcu()
         guc = float(AYAR["ust_parlak"])
-        g = o["geri"]
-        gm = o["geri_m"]
-        gc = (gm[0], g[4], gm[1])
-        USTK_SPOT["geri"] = spot("ustk_spot_geri", guc * 2.0, ustk_ayna(gc, 1.0), gc, 16.0, 0.5, (1.0, 0.92, 0.78), 0.06)
+        if not USTK_CIKIS_VAR:            # acil cikis tabelasina spot vurmaz: ustune gelince kendi isigi artar ('parlak' yuz + hale)
+            g = o["geri"]
+            gm = o["geri_m"]
+            gc = (gm[0], g[4], gm[1])
+            USTK_SPOT["geri"] = spot("ustk_spot_geri", guc * 2.0, ustk_ayna(gc, 1.0), gc, 16.0, 0.5, (1.0, 0.92, 0.78), 0.06)
         e = ustk_etiket_kutu(o)
         ec = ((e[0] + e[2]) / 2, e[4], (e[1] + e[3]) / 2)
         USTK_SPOT["soru"] = spot("ustk_spot_soru", guc, ustk_ayna(ec, 1.0), ec, 13.0, 0.5, (1.0, 0.92, 0.78), 0.03)
@@ -6924,12 +7091,51 @@ def _ustk_spotlar(acik):
         s.hide_render = not acik
 
 
-def _ustk_ciz(yol, kutu_px, nesneli, yanan, parlak=False):
-    """Yama dikdortgenini o kosulda cizer (opak kirpinti) ve dizisini dondurur (h, w, 3; satirlar alttan yukari)."""
+USTK_HALE = {}
+
+
+def _ustk_cikis_hal(hal):
+    """Acil cikis tabelasinin gorunen yuzu ('yanik' / 'parlak' / 'sonuk'; None: nesneler gizli) ve duvardaki yesil halesi.
+    Hale: kasanin on yuzunun hemen onunde, DUVARA bakan, kasadan biraz buyuk yesil alan isigi; yalniz duvara ve odaya bagli
+    (ust kisim nesnelerini boyamaz), golgesini herkes dusurur: kasa ortayi kapatir, isik yalniz kenarlardan duvara sizar.
+    'sonuk'ta yok, 'parlak'ta cikis_parlak kat."""
+    if not USTK_CIKIS:
+        return
+    for k, yuz in USTK_CIKIS.items():
+        yuz.hide_render = (k != hal)
+    if "isik" not in USTK_HALE:
+        USTK_HALE["isik"] = None
+        guc = 0.25 * float(AYAR["cikis_hale"])      # W; kucuk ve duvara 6 cm: yalniz kasanin cevresinde hafif hale
+        if guc > 0.0:
+            g = ustk_olcu()["geri"]
+            w, h = g[2] - g[0], g[3] - g[1]
+            c = ((g[0] + g[2]) / 2, g[4] - 0.012, (g[1] + g[3]) / 2)
+            s = alan("ustk_cikis_hale", guc, w + 0.10, c, (c[0], DUVAR_Y, c[2] + 0.001), (0.20, 1.0, 0.52), h + 0.10)
+            s.rotation_euler = (math.pi / 2.0, 0.0, 0.0)      # -Z ekseni duvara (+Y); eni x'te, boyu z'de (yone tam +Y'de belirsiz)
+            try:
+                kol = bpy.data.collections.new("ustk_hale_alici")
+                for do in DUVAR_NESNE:
+                    kol.objects.link(do)
+                s.light_linking.receiver_collection = kol
+                USTK_HALE["isik"] = s
+                USTK_HALE["guc"] = guc
+            except Exception as e:
+                yaz("UYARI ust: tabelanin halesi baglanamadi (Blender 4.0+ gerekir), yakilmadi:", e)
+            s.hide_render = True
+    s = USTK_HALE["isik"]
+    if s is not None:
+        s.hide_render = hal not in ("yanik", "parlak")
+        s.data.energy = USTK_HALE["guc"] * (float(AYAR["cikis_parlak"]) if hal == "parlak" else 1.0)
+
+
+def _ustk_ciz(yol, kutu_px, nesneli, yanan, parlak=False, cikis="yanik"):
+    """Yama dikdortgenini o kosulda cizer (opak kirpinti) ve dizisini dondurur (h, w, 3; satirlar alttan yukari).
+    cikis: acil cikis tabelasinin hali ('yanik' / 'parlak' / 'sonuk'; nesnesiz cizimde yok sayilir)."""
     _ustk_goster(nesneli)
     lamba_yak(yanan)
     _ustk_dolgu(nesneli)
     _ustk_spotlar(parlak)
+    _ustk_cikis_hal(cikis if nesneli else None)
     _kirpinti_ayarla(kutu_px, AYAR["ornek_ust"])
     r.filepath = yol
     try:
@@ -6940,6 +7146,7 @@ def _ustk_ciz(yol, kutu_px, nesneli, yanan, parlak=False):
     finally:
         _ustk_spotlar(False)
         _ustk_dolgu(False)
+        _ustk_cikis_hal(None)
         r.use_border = False
         for o in GRUP.get("ust", ()):
             o.hide_render = True
@@ -7009,7 +7216,8 @@ def ustk_fark_katmani(yanan, tb, esik, np):
 
 
 def render_ust():
-    """ust.png, ust_isik.png, ust_parlak.png (bkz. "ust kisim" bolumu). sahne.png'ye dokunmaz; diskteki sahne.png guncel olmali."""
+    """ust.png, ust_isik.png, ust_parlak.png, ust_sonuk.png (bkz. "ust kisim" bolumu). sahne.png'ye dokunmaz; diskteki sahne.png
+    guncel olmali."""
     import numpy as np
     import tempfile
     if not GRUP.get("ust"):
@@ -7021,7 +7229,7 @@ def render_ust():
         yaz("ust kisim atlandi (sahnenin disinda)")
         return
     gecici = os.path.join(tempfile.gettempdir(), "kurye_odul_ust_%s.png" % ("toon" if TOON else "klasik"))
-    y_ust, y_isik, y_parlak = (os.path.join(CIKTI, d) for d in ("ust.png", "ust_isik.png", "ust_parlak.png"))
+    y_ust, y_isik, y_parlak, y_sonuk = (os.path.join(CIKTI, d) for d in ("ust.png", "ust_isik.png", "ust_parlak.png", "ust_sonuk.png"))
     try:
         a0 = _ustk_ciz(y_ust, kutu_px, True, set())
         taban = taban_oku()
@@ -7035,8 +7243,9 @@ def render_ust():
         if lamba is not None:
             a1 = _ustk_ciz(y_isik, kutu_px, True, {lamba})
             b1 = _ustk_ciz(gecici, kutu_px, False, {lamba})
-        ap = _ustk_ciz(y_parlak, kutu_px, True, set(), True)
-        diziler = [d for d in (a0, b0, a1, b1, ap) if d is not None]
+        ap = _ustk_ciz(y_parlak, kutu_px, True, set(), True, "parlak")
+        asn = _ustk_ciz(y_sonuk, kutu_px, True, set(), False, "sonuk") if USTK_CIKIS else None
+        diziler = [d for d in (a0, b0, a1, b1, ap, asn) if d is not None]
         h, w = min(d.shape[0] for d in diziler), min(d.shape[1] for d in diziler)
         if (h, w) != (y1 - y0, x1 - x0):
             yaz("UYARI: ust yamasinin boyu beklenenden farkli:", w, "x", h, "beklenen", x1 - x0, "x", y1 - y0)
@@ -7062,6 +7271,22 @@ def render_ust():
         cik[:, :, 3] *= alfa          # yalniz nesnelerin (ve golgelerinin) ustunde: duvarda dikdortgen iz kalmaz
         _yaz_png(cik, y_parlak)
         yaz("yazildi ust_parlak.png %dx%d (en buyuk alfa %.2f)" % (w, h, float(cik[:, :, 3].max())))
+        if asn is not None:
+            # tabelanin isigi kesikken farki (kirpisma): yalniz tabelanin cevresinde (yuz, kasaya ve duvara vuran hale). Pencerenin
+            # disindaki kucuk farklar (iki cizim arasindaki gurultu, toon'da kademe sinirinin oynamasi) alinmaz
+            asn = asn[:h, :w]
+            g = ustk_olcu()["geri"]
+            pay = 0.20
+            ix0, iy0, ix1, iy1 = _piksel_kutu(g[0] - pay, g[1] - pay, g[2] + pay, g[3] + pay, DUVAR_Y)
+            pen = np.zeros((h, w), dtype=np.float32)
+            pen[max(0, y1 - iy1):max(0, min(h, y1 - iy0)), max(0, ix0 - x0):max(0, min(w, ix1 - x0))] = 1.0      # satirlar alttan yukari
+            pen = _ustk_kutu_ort(pen, max(2, int(round(0.03 * (ix1 - ix0)))), np)
+            cik = ustk_fark_katmani(asn, a0, max(esik * 0.6, 0.008), np)
+            cik[:, :, 3] *= pen * ustk_kenar(h, w, 3, np)
+            _yaz_png(cik, y_sonuk)
+            yaz("yazildi ust_sonuk.png %dx%d (en buyuk alfa %.2f)" % (w, h, float(cik[:, :, 3].max())))
+        else:
+            _eski_sil("ust_sonuk.png")
     finally:
         _ustk_spotlar(False) if USTK_SPOT else None
         for o in GRUP.get("ust", ()):

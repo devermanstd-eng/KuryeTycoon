@@ -14,12 +14,15 @@ namespace KuryeTycoon
     [Serializable]
     public class OdcUstYer
     {
-        public ScKesit yama, levha, levhaYazi, geri, geriYazi, soru, kart, kartYazi;
+        public ScKesit yama, levha, levhaYazi, geri, geriYazi, geriIsik, soru, kart, kartYazi;
         public int lamba = -1;
         public bool Gecerli => yama != null && yama.Gecerli && levha != null && levha.Gecerli && levhaYazi != null && levhaYazi.Gecerli
             && geri != null && geri.Gecerli;
         /// <summary>u384: Geri madalyasında yazı yok (kabartma ok); geriYazi yalnız yazılı bir Geri nesnesinde (u382 / u383) gelir.</summary>
         public bool GeriYazili => geriYazi != null && geriYazi.Gecerli;
+        /// <summary>u385: Geri nesnesi içi aydınlatmalı acil çıkış tabelası (geriIsik: ışıklı yüzün dikdörtgeni). Yüz oda karanlıkken de
+        /// yanık kalır, ara sıra kırpışır; "Geri" yazısı yüzün sağ yarısına beyaz ve ışıklı yazılır (geriYazi).</summary>
+        public bool GeriIsikli => geriIsik != null && geriIsik.Gecerli;
     }
 
     [Serializable]
@@ -49,6 +52,13 @@ namespace KuryeTycoon
     ///    Tıklanan alan madalyanın ekrandaki kutusu. Üstüne gelince madalyaya spot vurmuş hali (ust_parlak.png) belirir.
     ///  • Açıklama: çiviye asılı "?" kargo etiketi (u383'teki gibi); üstüne gelince / tıklayınca AYNI etiket öne gelir
     ///    (ust_kart.png: küçük etiketin altından büyüyerek çıkar), yazısı üstüne yazılır.
+    /// u385: Geri = duvara monte, içi aydınlatmalı küçük yeşil ACİL ÇIKIŞ TABELASI (garajlarda gerçekten bulunur; ana menüdeki
+    ///    "Çıkış" simgesinin koşan adamı): render'da sola ok + kapı + koşan adam, sağ yarısı boş; "Geri" oraya beyaz, hafif yeşil
+    ///    ışıltılı yazılır (canli.json > geriYazi; filtresiz kendi tuvalinde, karartmanın üstünde). Acil çıkış tabelası hep yanar:
+    ///    ışıklı yüzün kopyası (ust.png'nin geriIsik kırpıntısı) ve yeşil hale ÜST tuvalde durur, ışık anahtarı kapalıyken de
+    ///    parlar. 6–14 sn'de bir arızalı tabela gibi kısaca kırpışır (2–4 hızlı sönme, 0,3–0,8 sn): sönük hali ust_sonuk.png
+    ///    (ust.png'den farkı), aralarında saydamlıkla geçilir; yazının ışıltısı da söner. Fare üstündeyken kırpışmaz, daha
+    ///    parlak yanar (ust_parlak.png). canli.json'da geriIsik yoksa (u384 madalya) bunların hiçbiri kurulmaz.
     /// Nesneler sahne.png'de YOK: sahnenin küçük bir dikdörtgeninin yamaları (ust.png lambalar sönük, ust_isik.png en yakın
     /// lamba yanarken; alt tuvalde, karartmanın altında: ışık anahtarı kapanınca sahneyle birlikte kararır). Yerler
     /// canli.json > ust'tan (sabit piksel yok). Toon'da toon klasörünün kendi canli.json'u ve yamaları aranır. Başlığın
@@ -63,6 +73,11 @@ namespace KuryeTycoon
         VisualElement odUstKap;
         VisualElement odsYama, odsIsik, odsLevhaKutu, odsGeriKutu, odsGeriTik, odsSoruTik;
         VisualElement odsGeriParlakKirp, odsGeriParlak, odsSoruParlakKirp, odsSoruParlak;
+        VisualElement odsSonuk, odsCikisKirp, odsCikis, odsHale, odsHaleGenis, odsCikisTuval;   // u385: acil çıkış tabelası
+        bool odsCikisVar, odsGeriUstunde;
+        float odsKirpBas = -1f, odsKirpSonraki, odsKirpSure, odsKirpTohum, odsCikisYazilan = -1f;
+        int odsKirpSayi;
+        static readonly Color odsCikisYesil = new Color(0.30f, 1f, 0.58f);
         VisualElement odsKart;
         Label odsKartYazi;
         readonly Label[] odsBaslik = new Label[3], odsAlt = new Label[3], odsGeri = new Label[3];   // 0 gölge (üst), 1 ışık (alt), 2 asıl
@@ -125,6 +140,12 @@ namespace KuryeTycoon
         {
             odsYama = odsIsik = odsLevhaKutu = odsGeriKutu = odsGeriTik = odsSoruTik = null;
             odsGeriParlakKirp = odsGeriParlak = odsSoruParlakKirp = odsSoruParlak = null;
+            odsCikisTuval?.RemoveFromHierarchy();   // sahnenin kardeşi (odcYazi gibi): tuvallerle birlikte gitmez
+            odsSonuk = odsCikisKirp = odsCikis = odsHale = odsHaleGenis = odsCikisTuval = null;
+            odsCikisVar = odsGeriUstunde = false;
+            odsKirpBas = -1f;
+            odsKirpSonraki = 0f;
+            odsCikisYazilan = -1f;
             for (int i = 0; i < 3; i++) { odsBaslik[i] = odsAlt[i] = odsGeri[i] = null; odsCizgi[i] = null; }
             odsAktif = false;
             odsSigAnahtar = null;
@@ -152,10 +173,29 @@ namespace KuryeTycoon
                 odsIsik = U.Gecirgen(odcAlt, "odc-yama", "odc-sonuk");
                 OdResim(odsIsik, isik);
             }
+            // u385: acil çıkış tabelası. Sönük hali (fark katmanı) alt tuvalde, yamaların üstünde; yanık yüzün kopyası ve hale üst
+            // tuvalde (karartmanın üstünde: oda karanlıkken de yanar). Üstüne gelince parlayan fark da üst tuvalde, kopyanın üstünde.
+            bool cikis = u.GeriIsikli;
+            if (cikis)
+            {
+                var sonuk = OdUstDoku("ust_sonuk");
+                if (sonuk != null)
+                {
+                    odsSonuk = U.Gecirgen(odcAlt, "odc-yama", "odc-sonuk");
+                    OdResim(odsSonuk, sonuk);
+                }
+                var pus = OdToon.Leke(AnaMenuGaraj.Pus);
+                odsHaleGenis = ScLeke(odcUst, "odc-leke", pus, odsCikisYesil);
+                odsHale = ScLeke(odcUst, "odc-leke", pus, odsCikisYesil);
+                odsCikisKirp = U.Gecirgen(odcUst, "ods-parlak-kirp");
+                odsCikis = U.Gecirgen(odsCikisKirp, "odc-yama");
+                OdResim(odsCikis, doku);
+                odsCikisVar = true;
+            }
             var parlak = OdUstDoku("ust_parlak");
             if (parlak != null)
             {
-                odsGeriParlakKirp = U.Gecirgen(odcAlt, "ods-parlak-kirp");
+                odsGeriParlakKirp = U.Gecirgen(cikis ? odcUst : odcAlt, "ods-parlak-kirp");
                 odsGeriParlak = U.Gecirgen(odsGeriParlakKirp, "ods-parlak");
                 OdResim(odsGeriParlak, parlak);
                 if (u.soru != null && u.soru.Gecerli)
@@ -171,7 +211,17 @@ namespace KuryeTycoon
             string[] ek = { "golge", "isik", "asil" };   // dil:yok
             odsLevhaKutu = U.Gecirgen(kap, "ods-kutu");
             bool geriYazili = u.GeriYazili;
-            odsGeriKutu = geriYazili ? U.Gecirgen(kap, "ods-kutu") : null;
+            if (cikis && geriYazili)
+            {
+                // tabelanın yazısı: filtresiz (harfler dişlenmesin) ve karartmanın üstünde (hep yanar) kendi tuvalinde
+                if (odSahne != null && odSahne.parent != null)
+                {
+                    odsCikisTuval = U.Gecirgen(odSahne.parent, "odc-tuval");
+                    odsCikisTuval.PlaceInFront(odcYazi ?? odSahne);
+                }
+                odsGeriKutu = U.Gecirgen(odsCikisTuval ?? odcUst, "ods-kutu", "ods-cikis");
+            }
+            else odsGeriKutu = geriYazili ? U.Gecirgen(kap, "ods-kutu") : null;
             for (int i = 0; i < 3; i++)
             {
                 var kat = U.Gecirgen(odsLevhaKutu, "ods-kat", ek[i]);
@@ -198,8 +248,8 @@ namespace KuryeTycoon
             odsGeriTik.style.cursor = imlec;
             odsGeriTik.tooltip = Dil.L("Geri dön (Esc)");
             if (odsGeriParlak == null) U.Gecirgen(odsGeriTik, "odc-anahtar-vurgu");   // parlak yama yoksa hafif arayüz vurgusu
-            odsGeriTik.RegisterCallback<PointerEnterEvent>(_ => { OdUstParlat(odsGeriTik, odsGeriParlak, true); GameSounds.Play(Sfx.Ustunde); });
-            odsGeriTik.RegisterCallback<PointerLeaveEvent>(_ => { OdUstParlat(odsGeriTik, odsGeriParlak, false); odsGeriParlak?.RemoveFromClassList("bas"); });
+            odsGeriTik.RegisterCallback<PointerEnterEvent>(_ => { odsGeriUstunde = true; OdUstParlat(odsGeriTik, odsGeriParlak, true); GameSounds.Play(Sfx.Ustunde); });
+            odsGeriTik.RegisterCallback<PointerLeaveEvent>(_ => { odsGeriUstunde = false; OdUstParlat(odsGeriTik, odsGeriParlak, false); odsGeriParlak?.RemoveFromClassList("bas"); });
             odsGeriTik.RegisterCallback<PointerDownEvent>(_ => odsGeriParlak?.AddToClassList("bas"));
             odsGeriTik.RegisterCallback<PointerUpEvent>(_ => odsGeriParlak?.RemoveFromClassList("bas"));
             odsGeriTik.RegisterCallback<ClickEvent>(ev =>
@@ -316,6 +366,24 @@ namespace KuryeTycoon
             OdUstParlakKoy(odsSoruParlakKirp, odsSoruParlak, u.soru, 10f * pm);
             OdcKutuKoy(odsLevhaKutu, u.levhaYazi);
             if (odsGeriKutu != null) OdcKutuKoy(odsGeriKutu, u.geriYazi);
+            if (odsCikisVar)
+            {
+                OdcKutuKoy(odsSonuk, u.yama);
+                OdUstParlakKoy(odsCikisKirp, odsCikis, u.geriIsik, 0f);
+                // hale: kasanın çevresinde, yalnız yakınında (dar olan belirgin, geniş olan çok hafif)
+                float hx = (u.geri.x0 + u.geri.x1) * 0.5f * dg, hy = (u.geri.y0 + u.geri.y1) * 0.5f * dy;
+                float hw = (u.geri.x1 - u.geri.x0) * dg, hh = (u.geri.y1 - u.geri.y0) * dy;
+                ScKoy(odsHale, hx, hy, hw * 1.30f, hh * 2.3f);
+                ScKoy(odsHaleGenis, hx, hy, hw * 1.75f, hh * 4.0f);
+                if (odsCikisTuval != null)
+                {
+                    odsCikisTuval.style.left = ox;
+                    odsCikisTuval.style.top = oy;
+                    odsCikisTuval.style.width = dg;
+                    odsCikisTuval.style.height = dy;
+                }
+                odsCikisYazilan = -1f;
+            }
             // tıklanan alanlar nesneden biraz geniş (küçük pencerede de rahat tıklansın)
             OdcKutuKoy(odsGeriTik, u.geri, Mathf.Max(4f, (34f - (u.geri.x1 - u.geri.x0) * dg) * 0.5f));
             if (odsSoruTik != null) OdcKutuKoy(odsSoruTik, u.soru, Mathf.Max(5f, (30f - (u.soru.x1 - u.soru.x0) * dg) * 0.5f));
@@ -472,11 +540,72 @@ namespace KuryeTycoon
             l.style.fontSize = sec;
         }
 
-        /// <summary>OdcCanlandir'dan her kare: yanan lambanın yaması lambanın seviyesiyle (aynı kırpışma). Yalnız değişince yazar.</summary>
+        /// <summary>OdcCanlandir'dan her kare: yanan lambanın yaması lambanın seviyesiyle (aynı kırpışma); acil çıkış tabelasının
+        /// ışığı (u385). Yalnız değişince yazar.</summary>
         void OdUstSahneCanli()
         {
-            if (!odsAktif || odsIsik == null || odUstYer == null) return;
-            ScOpak(odsIsik, Mathf.Clamp01(OdSayfaSeviye(odUstYer.lamba)));
+            if (!odsAktif || odUstYer == null) return;
+            if (odsIsik != null) ScOpak(odsIsik, Mathf.Clamp01(OdSayfaSeviye(odUstYer.lamba)));
+            if (odsCikisVar) OdUstCikisCanli(Time.unscaledTime);
+        }
+
+        /// <summary>
+        /// Acil çıkış tabelasının o anki ışığı (1 yanık, ~0 sönük). Arada hep yanık; 6–14 sn'de bir (ekran açılınca ilki 3–7 sn
+        /// sonra) arızalı tabela gibi kısa bir kırpışma dizisi: 2–4 hızlı sönme-yanma, toplam 0,3–0,8 sn; ara yanmalar tam
+        /// parlak değil. Fare üstündeyken kırpışmaz (süren dizi kesilir, sıradaki en az 2 sn ertelenir). Sönük katman
+        /// (ust_sonuk.png) üretilmemişse hiç kırpışmaz.
+        /// </summary>
+        float OdUstCikisSeviye(float simdi)
+        {
+            if (odsSonuk == null) return 1f;
+            if (odsKirpSonraki <= 0f) odsKirpSonraki = simdi + 3f + (float)odRastgele.NextDouble() * 4f;
+            if (odsGeriUstunde)
+            {
+                odsKirpBas = -1f;
+                if (odsKirpSonraki < simdi + 2f) odsKirpSonraki = simdi + 2f + (float)odRastgele.NextDouble() * 4f;
+                return 1f;
+            }
+            if (odsKirpBas < 0f)
+            {
+                if (simdi < odsKirpSonraki) return 1f;
+                odsKirpBas = simdi;
+                odsKirpSayi = 2 + odRastgele.Next(3);                                  // 2–4 sönme
+                odsKirpSure = Mathf.Clamp(0.13f * odsKirpSayi + (float)odRastgele.NextDouble() * 0.28f, 0.30f, 0.80f);
+                odsKirpTohum = (float)odRastgele.NextDouble() * 10f;
+            }
+            float t = (simdi - odsKirpBas) / Mathf.Max(0.05f, odsKirpSure);
+            if (t >= 1f)
+            {
+                odsKirpBas = -1f;
+                odsKirpSonraki = simdi + 6f + (float)odRastgele.NextDouble() * 8f;      // 6–14 sn
+                return 1f;
+            }
+            float a = t * odsKirpSayi;
+            int i = Mathf.Min(odsKirpSayi - 1, (int)a);
+            float f = a - i;
+            float kapali = 0.34f + 0.30f * Mathf.Abs(Mathf.Sin((i + 1) * 12.9898f + odsKirpTohum));   // her sönmenin süresi farklı
+            if (f < kapali) return 0.04f;
+            return i < odsKirpSayi - 1 ? 0.80f : 1f;
+        }
+
+        /// <summary>Tabelanın ışığını katmanlara yazar: sönük fark katmanı (alt tuval), yanık yüzün kopyası ve hale (üst tuval:
+        /// karanlıkta da görünür; hale oda karanlıkken daha belirgin), yazının parlaklığı ve ışıltısı (USS: .ods-cikis.sonuk).</summary>
+        void OdUstCikisCanli(float simdi)
+        {
+            float s = OdUstCikisSeviye(simdi);
+            float k = Mathf.Clamp01(odcKaranlikYazilan);
+            float anahtar = s + k * 10f;
+            if (Mathf.Abs(anahtar - odsCikisYazilan) < 0.004f) return;
+            odsCikisYazilan = anahtar;
+            ScOpak(odsSonuk, 1f - s);
+            ScOpak(odsCikis, s);
+            ScOpak(odsHale, s * (OdToon.Acik ? 0.09f : 0.13f) * (0.45f + 0.55f * k));
+            ScOpak(odsHaleGenis, s * (OdToon.Acik ? 0.04f : 0.06f) * (0.35f + 0.65f * k));
+            if (odsGeriKutu != null)
+            {
+                odsGeriKutu.style.opacity = Mathf.Lerp(0.55f, 1f, s);
+                U.Sinif(odsGeriKutu, "sonuk", s < 0.5f);
+            }
         }
     }
 }
