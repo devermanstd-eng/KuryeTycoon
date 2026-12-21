@@ -4,12 +4,13 @@ Ayarlar ekranının (atölye sahnesi, ayar defterinin kâğıt sayfası) kontrol
 Çıktı: Resources/UI/AyarlarKontrol/ (AyarlarSahne.uss ve AyarlarToon.uss kullanır). Her görselin klasik (yumuşak gölgeli) ve
 toon (düz renk, sert kademe, lacivert kontur) hali var; "_toon" ekli olan toon'unki.
 
-  tabela(.png / _toon)   "← Ana menü": emaye tabela (çekmece etiketleri gibi koyu antrasit, pirinç kenar, krem ince iç
-                         çerçeve, pirinç halkalı zincir delikleri, köşelerde emaye atmış lekeler ve kılcal çizikler, emaye
-                         parlaması). 9 dilim: sol / sağ 70, üst 44, alt 44 (USS'te ölçek 0.4).
-  tabela_isik(.png / _toon_isik)  aynı tabela fare üstündeyken: iç çerçeve seçili sekme sarısı (#F2C24B), hafif ışıma,
-                         kenar parlak, sağ üstte küçük parıltı (doku tıpatıp aynı, yalnız ışık).
-  zincir(.png / _toon)   tabelayı yukarıdan tutan kısa, eskimiş pirinç zincir (alttaki halka tabelanın deliğine girer).
+  tabela(.png / _toon)   "← Ana menü": duvardaki çiviye iple asılı, elle kesilmiş küçük huş kontrplak levha (yatay damar,
+                         budak, zımparalı pah, kurşun kalem kılavuz çizgileri, çizik ve çentikler, deliklerde jüt ip düğümleri).
+                         9 dilim: sol / sağ 80, üst / alt 50 (USS'te ölçek 0.4). Fare üstü hali ayrı görsel değil: USS boya
+                         çarpanı + koddan kalkma / sallanma (UiAyarlarTabela.cs).
+  tabela_golge(.png) / tabela_toon_golge   levhanın duvara düşen gölgesi (ayrı öğe: kalkınca kayar). 9 dilim: 80'er.
+  ip(.png / _toon)       bükülü jüt ip parçası (yatay; koddan çividen deliğe uzatılıp döndürülür).
+  civi(.png / _toon)     duvardaki çelik çivi ve ipin ona dolanan ilmeği (asılma noktası görselin ortası).
   bant(.png / _toon)     bölüm başlığı: deftere yapıştırılmış kâğıt bant (yırtık uçlu). 9 dilim: sol / sağ 30.
   fosfor.png             seçili öğenin fosforlu kalem sürüşü: BEYAZ maske (rengi USS'te tint ile). 9 dilim: sol / sağ 30.
   tik.png                onay kutusundaki tükenmez kalem tiki: BEYAZ maske (rengi USS'te).
@@ -19,7 +20,9 @@ toon (düz renk, sert kademe, lacivert kontur) hali var; "_toon" ekli olan toon'
                          26, üst 20, alt 40.
 
 Kullanım (repo kökünden): python3 Tools/ayarlar_kontrol_gorselleri.py [--onizleme /tmp/onizleme.png]
+    [--tabela-onizleme /tmp/tabela.png [klasik_ekran.jpg toon_ekran.jpg]]   tabela yakından + (verilirse) ekran görüntüsünde yerinde
 """
+import math
 import os
 import sys
 
@@ -134,181 +137,301 @@ def tam(renk, t):
     return np.broadcast_to(np.asarray(renk, np.float32), t.x.shape + (3,)).copy()
 
 
-# ---------------------------------------------------------------------------------------------------------------- emaye tabela
-# Sahnenin paletinden: çekmece etiketleri gibi koyu antrasit emaye, pirinç kenar, krem ince iç çerçeve (yazı da krem, USS'te).
-# Fare üstündeyken (tabela_isik): iç çerçeve seçili sekme sarısına ısınır ve hafifçe ışır, kenar parlar, köşede parıltı.
+# ---------------------------------------------------------------------------------------------------------------- kontrplak tabela
+# "← Ana menü": duvardaki çiviye jüt iple asılı, elle kesilmiş küçük huş kontrplak levha (sahnedeki delikli panoların ve
+# tezgâhın ahşabıyla aynı aile; yazı USS'te, koyu boya). Parçalar ayrı görseller (UiAyarlarTabela.cs yerleştirir): levha
+# (9 dilim), duvara düşen gölgesi (9 dilim; fare üstünde kayar), ip (çividen iki deliğe V; koddan döndürülür), çivi.
+# Işık sahnedeki gibi sağ üstten: pahın üst / sağ kenarı açık, alt / sol kenarı koyu, gölge sol alta.
 
-TABELA_W, TABELA_H = 420, 140
-# levha (gölge payı dışarıda): sol / üst / sağ / alt
-TB = (12, 10, 408, 124)
-DELIK_Y = 34
-DELIK_X = 42   # uçlardan
+TABELA_W, TABELA_H = 440, 130          # USS'te ölçek 0.4: 176 × 52 (yazıya göre ortası uzar)
+TB = (4, 3, 436, 127)                  # levhanın yüzü: sol / üst / sağ / alt
+TB_R = 13                              # köşe yuvarlağı
+DELIK_X, DELIK_Y = 36, 27              # ip deliği: kenardan / üstten (USS'te 14.4 / 10.8 px)
+ISIK = (0.50, -0.86)                   # ışığın geldiği yön (x sağa, y aşağı): sağ üst
 
-ANTRASIT_UST = (58, 62, 72)
-ANTRASIT_ALT = (30, 32, 39)
-PIRINC_ACIK = (228, 196, 122)
-PIRINC_KOYU = (118, 86, 40)
-KREM = (236, 224, 194)
-SARI = (242, 194, 75)          # seçili sekme sarısı (#F2C24B)
-DEMIR = (22, 20, 22)           # emaye atınca görünen demir
-TOON_KONTUR = (24, 20, 30)
+HUS_ACIK = (236, 204, 152)
+HUS_KOYU = (186, 140, 88)
+BOYA = (52, 42, 40)                    # şablon boyası / kurşun kalem
+JUT_ACIK = (214, 180, 122)
+JUT_KOYU = (124, 92, 52)
+CELIK_ACIK = (232, 234, 238)
+CELIK_KOYU = (78, 80, 90)
+
+TOON_AHSAP = (236, 192, 124)
+TOON_AHSAP_ACIK = (250, 218, 158)
+TOON_AHSAP_KOYU = (204, 152, 90)
+TOON_JUT = (226, 186, 120)
+TOON_JUT_KOYU = (178, 132, 76)
 
 
-def tabela(toon, isik=False):
-    # tane / aşınma kendi üretecinden: normal ve ışıklı görsel tıpatıp aynı dokuda (hover'da desen oynamasın)
-    rng = np.random.default_rng(1221)
-    if not toon and not isik:
-        # eski tabela ortak RNG'den bir tane çekiyordu; sonraki görseller (bant, ray…) değişmesin diye aynısı çekilir
-        RNG.random((int(TABELA_H / 1.5) + 3, int(TABELA_W / 1.5) + 3))
+def gurultu2(h, w, ox, oy, rng):
+    """Yönlü değer gürültüsü (0–1): hücre ox × oy çıktı pikseli (ahşap damarı için yatayda uzun)."""
+    gh, gw = int(h / oy) + 3, int(w / ox) + 3
+    g = rng.random((gh, gw)).astype(np.float32)
+    img = Image.fromarray((g * 255).astype(np.uint8)).resize((int((w + ox * 3) * SS), int((h + oy * 3) * SS)), Image.BICUBIC)
+    return np.asarray(img, np.float32)[: h * SS, : w * SS] / 255.0
+
+
+def ip_boya(t, ax, ay, bx, by, r, toon, rng=None, kontur=True, zemin=None):
+    """Tuvale bükülü jüt ip parçası (ax, ay) → (bx, by), yarıçap r. zemin: yalnız bu kaplamanın içinde (0–1) boyanır."""
+    x, y = t.x, t.y
+    vx, vy = bx - ax, by - ay
+    L = max(1e-3, float(np.hypot(vx, vy)))
+    d, h = segment_mesafe(x, y, ax, ay, bx, by)
+    s = h * L
+    yan = ((x - ax) * (-vy) + (y - ay) * vx) / L          # eksene dik, işaretli
+    m = 1.0 if zemin is None else zemin
+    if toon:
+        if kontur:
+            t.boya(kapsa(d - r - 2.4) * m, LACIVERT)
+        t.boya(kapsa(d - r) * m, TOON_JUT)
+        # büküm: eğik koyu çizgiler (sert)
+        bukum = np.sin((s + yan * 1.1) * 2 * np.pi / (r * 3.4))
+        t.boya(kapsa(d - r) * (bukum > 0.55) * m, TOON_JUT_KOYU)
+        return
+    if kontur:
+        t.boya(kapsa(d - r - 0.7) * m, (58, 40, 22), 0.75)
+    # ışık: ipin üst / sağ yanı açık (silindir)
+    nx, ny = -vy / L, vx / L
+    isik = np.clip(yan / r, -1, 1) * (nx * ISIK[0] + ny * ISIK[1])
+    renk = karis(np.asarray(JUT_KOYU, np.float32), np.asarray(JUT_ACIK, np.float32), np.clip(0.55 + 0.5 * isik, 0, 1)[..., None])
+    # büküm olukları ve lif tanesi
+    bukum = 0.5 + 0.5 * np.sin((s + yan * 1.1) * 2 * np.pi / (r * 3.4))
+    renk = renk * (0.74 + 0.26 * bukum[..., None] ** 0.7)
+    if rng is not None:
+        renk = renk * (0.90 + 0.18 * gurultu(t.h, t.w, 0.9, rng)[..., None])
+    t.boya(kapsa(d - r, 0.9) * m, renk)
+
+
+def tabela_sdf(x, y, rng):
+    """Levhanın işaretli mesafesi: elle kesilmiş (kenarı çok hafif dalgalı)."""
+    x0, y0, x1, y1 = TB
+    dalga = (gurultu2(TABELA_H, TABELA_W, 60.0, 60.0, rng) - 0.5) * 1.1
+    return yuvarlak_kutu(x, y, x0, y0, x1, y1, TB_R) + dalga
+
+
+def tabela(toon):
+    """Levha. 9 dilim: sol / sağ 80, üst / alt 50 (delikler, ip düğümleri, budak ve çentikler köşe dilimlerinde; ortada yalnız
+    yatay damar ve kalem çizgileri: uzayınca bozulmaz)."""
+    # doku kendi üretecinden; eski emaye tabela ortak RNG'den bir tane çekiyordu: sonraki görseller (bant, ray…) değişmesin
+    rng = np.random.default_rng(1223)
+    if not toon:
+        RNG.random((int(140 / 1.5) + 3, int(420 / 1.5) + 3))
     t = Tuval(TABELA_W, TABELA_H)
     x, y = t.x, t.y
     x0, y0, x1, y1 = TB
-    govde = yuvarlak_kutu(x, y, x0, y0, x1, y1, 24)
+    govde = tabela_sdf(x, y, rng)
+    kap = kapsa(govde)
+    delikler = ((x0 + DELIK_X, float(DELIK_Y), -1), (x1 - DELIK_X, float(DELIK_Y), 1))
+    # köşe dilimlerinde kalan çentikler (kenardan kopmuş küçük kıymıklar): (cx, cy, rx, ry)
+    centikler = ((x0 + 0.5, y1 - 30, 2.4, 5.5), (x1 - 46, y1 + 1.0, 7.0, 2.6), (x1 + 0.2, y0 + 44, 2.0, 4.0))
+    for (cx, cy, rx, ry) in centikler:
+        govde = np.maximum(govde, (1 - np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)) * min(rx, ry))
+    if toon:
+        kap = kapsa(govde)
+        t.boya(kap, LACIVERT)
+        ic = kapsa(govde + 3.0)
+        renk = tam(TOON_AHSAP, t)
+        renk = np.where((y < y0 + 20)[..., None], np.asarray(TOON_AHSAP_ACIK, np.float32), renk)
+        renk = np.where((y > y1 - 22)[..., None], np.asarray(TOON_AHSAP_KOYU, np.float32), renk)
+        t.boya(ic, renk)
+        # damar: birkaç düz, koyu fırça çizgisi (yatay; uçları köşe dilimlerinde biter ya da boydan boya gider)
+        damar = np.asarray((196, 146, 86), np.float32)
+        for (ax, bx, cy, k) in ((x0 + 12, x0 + 30, y0 + 58, 1.4), (x0 + 58, x1 - 58, y0 + 30, 1.2), (x1 - 34, x1 - 12, y0 + 66, 1.4),
+                                (x0 + 64, x1 - 30, y1 - 24, 1.2), (x1 - 58, x1 - 34, y1 - 34, 1.3), (x0 + 12, x0 + 26, y0 + 76, 1.3)):
+            t.boya(kapsa(yuvarlak_kutu(x, y, ax, cy - k, bx, cy + k, k)) * ic, damar)
+        # budak (sol alt köşe): iç içe iki düz halka
+        bx_, by_ = x0 + 40, y1 - 27
+        bd = np.sqrt(((x - bx_) / 9.0) ** 2 + ((y - by_) / 6.0) ** 2)
+        t.boya(kapsa((bd - 1.0) * 6) * ic, damar)
+        t.boya(kapsa((bd - 0.52) * 6) * ic, (150, 100, 58))
+        # üst kenarda açık pah çizgisi
+        t.boya(kapsa(np.abs(govde + 5.2) - 1.1) * (y < y0 + 12) * (x > x0 + 16) * (x < x1 - 16), (255, 238, 196))
+        # delik + düğüm
+        for (cx, cy, yon) in delikler:
+            ip_boya(t, cx + yon * 1.0, cy + 4, cx + yon * 4.0, cy + 22, 3.4, True)     # sarkan uç
+            # düğüm: üst üste iki yumak (kontur aralarından geçer)
+            for (ex, ey, rr) in ((yon * 1.5, 4.5, 5.6), (-yon * 0.8, -2.0, 6.8)):
+                dg = daire(x, y, cx + ex, cy + ey, rr)
+                t.boya(kapsa(dg - 2.4), LACIVERT)
+                t.boya(kapsa(dg), TOON_JUT)
+                t.boya(kapsa(dg) * (y > cy + ey + rr * 0.35), TOON_JUT_KOYU)
+        return t.kaydet("tabela_toon")
+
+    # ---- klasik: huş kontrplak
     kap = kapsa(govde)
     v = np.clip((y - y0) / (y1 - y0), 0, 1)
-    # emaye alanı (pirinç kenarın içi) ve krem iç çerçeve
-    ic_d = govde + (6.0 if toon else 4.6)
-    ic = kapsa(ic_d)
-    cer = yuvarlak_kutu(x, y, x0 + 16, y0 + 16, x1 - 16, y1 - 16, 12)
-    cer_renk = SARI if isik else KREM
-    # köşe dilimlerinde kalan aşınma lekeleri (9 dilimde gerilmesinler): (cx, cy, rx, ry)
-    lekeler = ((x1 - 36, y1 - 4.5, 10, 4.2), (x0 + 5, y0 + 74, 3.0, 7.0), (x1 - 5, y0 + 52, 2.8, 5.0),
-               (x0 + 30, y1 - 4, 5.5, 2.8))
-
-    if toon:
-        # gölge, koyu kontur, düz pirinç kenar (üstte açık kademe), düz antrasit (üstte açık, altta koyu kademe)
-        t.boya(kapsa(yuvarlak_kutu(x, y, x0 + 7, y0 + 9, x1 + 7, y1 + 9, 24)), LACIVERT, 0.32)
-        t.boya(kap, TOON_KONTUR)
-        kenar = kapsa(govde + 2.6)
-        pr = np.where((y < y0 + 22)[..., None], np.asarray((240, 210, 140) if isik else (222, 186, 108), np.float32),
-                      np.asarray((214, 176, 94) if isik else (184, 146, 72), np.float32))
-        t.boya(kenar, pr)
-        zemin = tam((48, 52, 62), t)
-        zemin = np.where((y < y0 + 42)[..., None], np.asarray((62, 66, 78), np.float32), zemin)
-        zemin = np.where((y > y1 - 24)[..., None], np.asarray((38, 40, 49), np.float32), zemin)
-        t.boya(kapsa(ic_d + 1.4), TOON_KONTUR)
-        t.boya(ic, zemin)
-        # iç çerçeve (düz): krem; ışıkta sarı
-        t.boya(kapsa(np.abs(cer) - 2.2), cer_renk)
-        # delikler: pirinç halka, koyu delik
-        for cx in (x0 + DELIK_X, x1 - DELIK_X):
-            t.boya(kapsa(daire(x, y, cx, DELIK_Y, 11.4)), TOON_KONTUR)
-            t.boya(kapsa(daire(x, y, cx, DELIK_Y, 9.6)), (222, 186, 108))
-            t.boya(kapsa(daire(x, y, cx, DELIK_Y, 6.2)), TOON_KONTUR)
-        # emaye atmış küçük lekeler: koyu
-        for (cx, cy, rx, ry) in lekeler:
-            d = np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) - 1
-            t.boya(kapsa(d * 5) * ic, TOON_KONTUR)
-        # sert parlaklık: sol üstte kısa şerit + nokta; ışıkta daha açık ve sağda küçük yıldız
-        par = (150, 158, 178) if isik else (104, 110, 128)
-        t.boya(kapsa(yuvarlak_kutu(x, y, x0 + 64, y0 + 24, x0 + 112, y0 + 28.5, 2.2)) * ic, par)
-        t.boya(kapsa(daire(x, y, x0 + 122, y0 + 26.2, 2.4)) * ic, par)
-        if isik:
-            sx, sy = x1 - 66, y0 + 24
-            yildiz = np.minimum(np.abs(x - sx) * 0.55 + np.abs(y - sy) * 2.6, np.abs(x - sx) * 2.6 + np.abs(y - sy) * 0.55) - 4.2
-            t.boya(kapsa(yildiz) * ic, (255, 236, 176))
-        return t.kaydet("tabela_toon_isik" if isik else "tabela_toon")
-
-    # ---- klasik
-    g = bulanik(kapsa(yuvarlak_kutu(x, y, x0 + 3, y0 + 7, x1 + 3, y1 + 8, 24)), 5)
-    t.boya(g, (8, 6, 6), 0.62)
-    # pirinç kenar: dökme levhanın kenarı (üstü açık, altı koyu), en dışta ince koyu çizgi
-    t.boya(kap, (30, 24, 18))
-    kenar = kapsa(govde + 1.1)
-    pr = karis(np.asarray(PIRINC_ACIK, np.float32), np.asarray(PIRINC_KOYU, np.float32), (v ** 0.9)[..., None])
-    if isik:
-        pr = karis(pr, np.asarray((255, 222, 140), np.float32), 0.35)
-    t.boya(kenar, pr)
-    # kenarın iç dudağı: emayeye inen ince gölge
-    t.boya(kapsa(np.abs(ic_d + 0.4) - 0.9), (40, 30, 18), 0.8)
-    # emaye: antrasit, dikey geçiş, kenara doğru koyulaşan bombe, ince tane ve hafif bulut (eski emaye)
-    zemin = karis(np.asarray(ANTRASIT_UST, np.float32), np.asarray(ANTRASIT_ALT, np.float32), (v ** 1.15)[..., None])
-    if isik:
-        zemin = zemin + np.asarray((6, 5, 2), np.float32)
-    kenar_k = np.clip(1 + ic_d / 18, 0, 1)   # kenara 18 px kala koyulaşır
-    zemin = zemin * (1 - 0.28 * kenar_k[..., None])
-    tane = gurultu(TABELA_H, TABELA_W, 1.4, rng)
-    bulut = gurultu(TABELA_H, TABELA_W, 18.0, rng)
-    zemin = zemin * (0.965 + 0.05 * tane[..., None]) * (0.95 + 0.08 * bulut[..., None])
-    t.boya(ic, zemin)
-    # krem (ışıkta sarı) iç çerçeve: ince, hafif kabarık (üstü açık, altı biraz koyu); ışıkta etrafına yumuşak ışıma
-    cer_k = kapsa(np.abs(cer) - 1.8)
-    if isik:
-        isima = bulanik(kapsa(np.abs(cer) - 1.8), 4.0)
-        t.boya(isima * ic, SARI, 0.40)
-    ust_r = np.asarray(cer_renk, np.float32)
-    cr = karis(np.minimum(ust_r * 1.06, 255), ust_r * 0.80, v[..., None])
-    t.boya(kapsa(np.abs(kaydir(cer, 0, 0.8)) - 1.8) * ic, (14, 12, 12), 0.45)   # altına ince gölge
-    t.boya(cer_k * ic, cr)
-    # delikler: pirinç halka (kubbeli) + koyu delik (zincir halkası üstüne gelir)
-    for cx in (x0 + DELIK_X, x1 - DELIK_X):
-        t.boya(bulanik(kapsa(daire(x, y, cx + 0.5, DELIK_Y + 1.2, 11)), 1.0), (10, 8, 6), 0.6)
-        r = daire(x, y, cx, DELIK_Y, 10.4)
-        hal = karis(np.asarray((242, 216, 150), np.float32), np.asarray((128, 92, 40), np.float32),
-                    np.clip((y - DELIK_Y + 10) / 20, 0, 1)[..., None])
-        t.boya(kapsa(r), hal)
-        t.boya(kapsa(daire(x, y, cx, DELIK_Y + 0.6, 6.4)), (12, 10, 10))
-        t.boya(kapsa(np.abs(daire(x, y, cx, DELIK_Y, 8.6)) - 0.6) * (y < DELIK_Y - 3), (255, 244, 210), 0.55)
-    # aşınma: emaye atmış lekeler (demir görünür, kenarında açık kırık halka) ve köşelerde ince kılcal çizikler
-    for (cx, cy, rx, ry) in lekeler:
-        d = np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2) - 1
-        t.boya(kapsa(d * 6 - 0.7) * ic, (150, 150, 152), 0.55)
-        t.boya(kapsa(d * 6) * ic, DEMIR)
-    for (ax, ay, bx, by) in ((x0 + 20, y1 - 30, x0 + 44, y1 - 22), (x1 - 52, y0 + 22, x1 - 30, y0 + 30),
-                             (x1 - 58, y1 - 26, x1 - 40, y1 - 31)):
+    # damar: soyma kaplamanın geniş, dalgalı bantları + ince uzun lifler + gözenek çizgicikleri (hepsi yatay)
+    egri = gurultu2(TABELA_H, TABELA_W, 150.0, 30.0, rng)
+    egri2 = gurultu2(TABELA_H, TABELA_W, 60.0, 12.0, rng)
+    u = y + 26.0 * (egri - 0.5) + 7.0 * (egri2 - 0.5)
+    bant = 0.5 + 0.5 * np.sin(u * 2 * np.pi / 21.0)
+    bant = bant ** 2.2
+    bant2 = 0.5 + 0.5 * np.sin(u * 2 * np.pi / 7.3 + 1.7)
+    lif = gurultu2(TABELA_H, TABELA_W, 70.0, 1.1, rng)
+    lif2 = gurultu2(TABELA_H, TABELA_W, 26.0, 0.7, rng)
+    gozenek = np.clip((gurultu2(TABELA_H, TABELA_W, 7.0, 0.8, rng) - 0.74) * 6, 0, 1)
+    bulut = gurultu2(TABELA_H, TABELA_W, 120.0, 40.0, rng)
+    koyuluk = 0.46 * bant + 0.10 * bant2 + 0.20 * (lif - 0.5) * 2 + 0.10 * (lif2 - 0.5) * 2 + 0.26 * (bulut - 0.5) * 2
+    # budak (sol alt köşe diliminde): damar çevresinden dolanır
+    bx_, by_ = x0 + 40, y1 - 27
+    bd = np.sqrt(((x - bx_) / 9.5) ** 2 + ((y - by_) / 6.2) ** 2)
+    halka = 0.5 + 0.5 * np.sin(bd * 11.0)
+    budak_k = np.clip(1.6 - bd, 0, 1)
+    koyuluk = koyuluk * (1 - budak_k) + (0.55 + 0.5 * halka) * budak_k
+    renk = karis(np.asarray(HUS_ACIK, np.float32), np.asarray(HUS_KOYU, np.float32), np.clip(0.26 + 0.66 * koyuluk, 0, 1)[..., None])
+    renk = renk * (1 - 0.16 * gozenek[..., None])
+    t_budak = np.clip(1.0 - bd, 0, 1) ** 0.6
+    renk = karis(renk, np.asarray((104, 66, 36), np.float32), (0.80 * t_budak)[..., None])
+    # ortam: yukarısı (çiviye yakın, lambaya dönük) biraz açık, aşağısı sıcak koyu; kullanılmaktan kenarlarda kir
+    renk = renk * (1.05 - 0.13 * v[..., None] ** 1.3)
+    kir = np.clip(1 + govde / 22.0, 0, 1) ** 2 * (0.5 + 0.8 * gurultu2(TABELA_H, TABELA_W, 30.0, 14.0, rng))
+    renk = karis(renk, np.asarray((120, 84, 52), np.float32), (0.20 * kir)[..., None])
+    # kurşun kalemle çizilmiş yazı kılavuzları (boydan boya, yer yer silik): şablonla boyamadan önce cetvelle çekilmiş
+    for (cy, guc) in ((y0 + 38.0, 0.26), (y0 + 88.0, 0.32)):
+        silik = np.clip((gurultu2(TABELA_H, TABELA_W, 34.0, 3.0, rng) - 0.30) * 3, 0, 1)
+        cz = kapsa(np.abs(y - cy - 0.6 * np.sin(x / 90.0)) - 0.55, 0.9) * (x > x0 + 16) * (x < x1 - 12)
+        renk = karis(renk, np.asarray((84, 78, 82), np.float32), (cz * silik * guc)[..., None])
+    # şablon boyasından kalma minik sıçramalar (sağ üst köşe diliminde)
+    for (cx, cy, r) in ((x1 - 62, y0 + 20, 1.7), (x1 - 55, y0 + 25, 1.0), (x1 - 66, y0 + 27, 0.8), (x0 + 70, y1 - 14, 1.2)):
+        renk = karis(renk, np.asarray(BOYA, np.float32), (kapsa(daire(x, y, cx, cy, r), 0.9) * 0.7)[..., None])
+    # ince çizikler (köşe dilimlerinde)
+    for (ax, ay, bx, by) in ((x1 - 70, y1 - 22, x1 - 34, y1 - 30), (x0 + 58, y0 + 12, x0 + 76, y0 + 17), (x1 - 30, y0 + 58, x1 - 16, y0 + 80)):
         cz, _ = segment_mesafe(x, y, ax, ay, bx, by)
-        t.boya(kapsa(cz - 0.35) * ic, (120, 122, 128), 0.35)
-    # emaye parlaması: üstte yumuşak geniş bant, sol üst köşede yuvarlağı izleyen keskin parıltı, altta ince yansıma
-    bant = np.clip(1 - np.abs((y - (y0 + 27)) / 15), 0, 1) ** 2
-    t.boya(bant * ic, (255, 250, 236), 0.10 if not isik else 0.15)
-    yay = yuvarlak_kutu(x, y, x0 + 9, y0 + 9, x1 - 9, y1 - 9, 17)
-    yay_k = kapsa(np.abs(yay) - 1.4) * np.clip(1 - ((x - (x0 + 34)) ** 2 / 900 + (y - (y0 + 26)) ** 2 / 500), 0, 1) * (y < y0 + 40)
-    t.boya(bulanik(yay_k, 0.6) * ic, (255, 255, 255), 0.55)
-    par = bulanik(kapsa(yuvarlak_kutu(x, y, x0 + 64, y0 + 21, x0 + 116, y0 + 26, 2.5)), 2.2)
-    t.boya(par * ic, (255, 255, 255), 0.20 if not isik else 0.32)
-    t.boya(bulanik(kapsa(np.abs(yuvarlak_kutu(x, y, x0 + 26, y1 - 14, x1 - 26, y1 - 9, 2.5)) - 0.5), 1.0) * ic,
-           (200, 206, 220), 0.10)
-    if isik:
-        # sağ üstte küçük dört kollu parıltı (fareyle ışık vuruyor)
-        sx, sy = x1 - 64, y0 + 24
-        kol = np.minimum(np.abs(x - sx) * 0.5 + np.abs(y - sy) * 3.0, np.abs(x - sx) * 3.0 + np.abs(y - sy) * 0.5) - 4.6
-        t.boya(bulanik(kapsa(kol), 0.5) * ic, (255, 246, 214), 0.85)
-        t.boya(bulanik(kapsa(daire(x, y, sx, sy, 3.2)), 2.5) * ic, (255, 236, 170), 0.6)
-    return t.kaydet("tabela_isik" if isik else "tabela")
+        renk = karis(renk, np.asarray((250, 226, 184), np.float32), (kapsa(cz - 0.4, 0.8) * 0.55)[..., None])
+        cz2, _ = segment_mesafe(x, y, ax, ay + 1.1, bx, by + 1.1)
+        renk = karis(renk, np.asarray((120, 84, 50), np.float32), (kapsa(cz2 - 0.4, 0.8) * 0.35)[..., None])
+    # zımparalanmış pah: kenardan 6 px içeri, yüzeyin eğimi ışığa göre açılır / koyulaşır; pahta ham (açık) ahşap
+    gy, gx = np.gradient(govde)
+    n = np.sqrt(gx ** 2 + gy ** 2) + 1e-6
+    isik = (gx / n) * ISIK[0] + (gy / n) * ISIK[1]
+    pah = np.clip(1 + govde / 6.5, 0, 1) ** 1.6
+    renk = karis(renk, np.asarray((244, 216, 170), np.float32), (0.28 * pah)[..., None])
+    renk = renk * (1 + (0.30 * np.clip(isik, 0, 1) - 0.42 * np.clip(-isik, 0, 1))[..., None] * pah[..., None])
+    # kontrplağın katmanları pahın alt / sol yanında ince koyu çizgi olarak görünür
+    kat = kapsa(np.abs(govde + 2.6) - 0.5, 0.8) * np.clip(-isik, 0, 1)
+    renk = karis(renk, np.asarray((98, 64, 36), np.float32), (0.55 * kat)[..., None])
+    t.boya(kapsa(govde - 0.5), (46, 30, 18), 0.85)            # en dışta ince koyu çizgi (duvarla temas)
+    t.boya(kapsa(govde + 0.5), np.clip(renk, 0, 255))
+    # üst pahta keskin ışık çizgisi
+    t.boya(kapsa(np.abs(govde + 1.8) - 0.6, 0.9) * np.clip(isik, 0, 1) ** 2, (255, 246, 222), 0.55)
+    # delikler ve ip düğümleri: ip arkadan gelir, delikten öne çıkar, düğümlenir; ucu sarkar
+    for (cx, cy, yon) in delikler:
+        # matkabın kaldırdığı kıymık: deliğin çevresinde açık halka, içi koyu
+        t.boya(kapsa(np.abs(daire(x, y, cx, cy, 9.0)) - 1.3, 1.2), (250, 226, 180), 0.55)
+        t.boya(kapsa(daire(x, y, cx, cy, 8.4)), (30, 20, 14))
+        t.boya(kapsa(daire(x, y, cx + 0.8, cy + 1.2, 7.0)), (12, 8, 6))
+        # düğümün levhaya gölgesi (sol alta)
+        t.boya(bulanik(kapsa(daire(x, y, cx - 3.5, cy + 6.5, 10.5)), 2.2) * kapsa(govde + 1), (40, 24, 10), 0.55)
+        t.boya(bulanik(kapsa(segment_mesafe(x, y, cx - 3, cy + 6, cx + yon * 3.5 - 3, cy + 27)[0] - 3.6), 1.6) * kapsa(govde + 1), (40, 24, 10), 0.40)
+        # sarkan uç: hafif eğri, ucu saçaklı
+        ip_boya(t, cx + yon * 0.5, cy + 4, cx + yon * 3.5, cy + 15, 3.3, False, rng)
+        ip_boya(t, cx + yon * 3.5, cy + 15, cx + yon * 3.0, cy + 23, 3.2, False, rng, kontur=True)
+        for k in range(5):
+            aci = np.pi / 2 + (k - 2) * 0.24 + (0.1 if yon > 0 else -0.1)
+            ex, ey = cx + yon * 3.0 + np.cos(aci) * 7.5, cy + 23 + np.sin(aci) * 7.5
+            sd, _ = segment_mesafe(x, y, cx + yon * 3.0 + (k - 2) * 1.2, cy + 23, ex, ey)
+            t.boya(kapsa(sd - 0.55, 0.9), (196, 160, 104), 0.9)
+        # düğüm: üst üste üç sarım
+        ip_boya(t, cx - 6.5, cy + 4.5, cx + 6.5, cy - 2.5, 3.6, False, rng)
+        ip_boya(t, cx - 5.5, cy - 3.5, cx + 5.5, cy + 5.0, 3.6, False, rng)
+        ip_boya(t, cx - 2.0, cy - 6.5, cx + 1.5, cy - 1.0, 3.4, False, rng)
+        # düğümde küçük parlaklık
+        t.boya(bulanik(kapsa(daire(x, y, cx + 2.5, cy - 3.5, 2.2)), 1.2), (255, 236, 190), 0.35)
+    return t.kaydet("tabela")
 
 
-# ---------------------------------------------------------------------------------------------------------------- zincir
-# Eskimiş pirinç (tabelanın kenarı ve çekmece etiketlerinin çerçevesiyle aynı aile); toon'da düz pirinç, lacivert kontur.
-
-ZINCIR_W, ZINCIR_H = 30, 150
+# ---------------------------------------------------------------------------------------------------------------- tabelanın gölgesi
+GOLGE_W, GOLGE_H = 220, 190
 
 
-def zincir(toon):
-    t = Tuval(ZINCIR_W, ZINCIR_H)
+def tabela_golge(toon):
+    """Levhanın duvara düşen gölgesi (ayrı öğe: fare üstünde levha kalkınca kayar ve açılır). 9 dilim: sol / sağ 80, üst / alt
+    80; levhanın yüzü görselde 30 px içeride (USS'te 12 px taşar)."""
+    t = Tuval(GOLGE_W, GOLGE_H)
     x, y = t.x, t.y
-    cx = ZINCIR_W / 2
-    # halkalar: aşağıdan yukarı; en alttaki tabelanın deliğine girer (merkezi alttan 13 px). Dik (oval) ve yan (ince) sırayla.
-    halka_boy = 22.0
-    for i in range(12):
-        cy = ZINCIR_H - 13 - i * (halka_boy - 6)
-        if cy < -halka_boy:
-            break
-        if i % 2 == 0:
-            d = np.sqrt(((x - cx) / 7.5) ** 2 + ((y - cy) / (halka_boy / 2)) ** 2) - 1
-            hal = np.abs(d * 7.5) - 2.6
-        else:
-            hal = yuvarlak_kutu(x, y, cx - 2.6, cy - halka_boy / 2, cx + 2.6, cy + halka_boy / 2, 2.6)
-        if toon:
-            t.boya(kapsa(hal - 1.8), LACIVERT)
-            t.boya(kapsa(hal), (176, 144, 80))
-            t.boya(kapsa(hal + 1.4) * (x < cx - 0.5), (226, 196, 128))
-        else:
-            sol = np.clip((x - (cx - 8)) / 16, 0, 1)
-            renk = karis(np.asarray((222, 194, 132), np.float32), np.asarray((92, 70, 40), np.float32), sol[..., None])
-            t.boya(kapsa(hal + 0.2), (34, 26, 18))
-            t.boya(kapsa(hal + 0.9), renk)
-            t.boya(kapsa(hal + 1.9) * (x < cx - 2.5), (255, 240, 200), 0.35)
-    return t.kaydet("zincir_toon" if toon else "zincir")
+    d = yuvarlak_kutu(x, y, 30, 30, GOLGE_W - 30, GOLGE_H - 30, TB_R)
+    if toon:
+        t.boya(kapsa(d), LACIVERT, 0.34)
+        return t.kaydet("tabela_toon_golge")
+    # yakın (keskin, koyu) + uzak (yaygın) iki katman: nesne duvara yakın duruyor
+    a = 0.55 * bulanik(kapsa(d + 2.0), 3.5) + 0.45 * bulanik(kapsa(d + 4.0), 9.0)
+    t.boya(a, (16, 10, 14), 0.78)
+    return t.kaydet("tabela_golge")
+
+
+# ---------------------------------------------------------------------------------------------------------------- ip ve çivi
+IP_W, IP_H = 256, 24          # yatay ip parçası; koddan boyu ayarlanıp döndürülür (USS'te yükseklik 9.6 px)
+CIVI = 64                     # çivi + ipin çiviye dolanan ilmeği (USS'te 25.6 px)
+
+
+def ip(toon):
+    rng = np.random.default_rng(77)
+    t = Tuval(IP_W, IP_H)
+    x, y = t.x, t.y
+    cy = IP_H / 2 - 1.5
+    if not toon:
+        # duvara düşen ince gölge
+        g, _ = segment_mesafe(x, y, -20, cy + 5.5, IP_W + 20, cy + 5.5)
+        t.boya(bulanik(kapsa(g - 2.6), 1.6), (16, 10, 14), 0.42)
+        # dışarı fırlamış lifler
+        for k in range(26):
+            ax = rng.uniform(4, IP_W - 4)
+            yon = 1 if rng.random() < 0.5 else -1
+            boy = rng.uniform(2.5, 5.5)
+            egim = rng.uniform(-3.5, 3.5)
+            sd, _ = segment_mesafe(x, y, ax, cy + yon * 2.2, ax + egim, cy + yon * (2.6 + boy))
+            t.boya(kapsa(sd - 0.35, 0.8), (206, 172, 116), 0.75)
+    ip_boya(t, -20, cy, IP_W + 20, cy, 3.3 if not toon else 3.2, toon, None if toon else rng)
+    return t.kaydet("ip_toon" if toon else "ip")
+
+
+def civi(toon):
+    rng = np.random.default_rng(78)
+    t = Tuval(CIVI, CIVI)
+    x, y = t.x, t.y
+    cx, cy = CIVI / 2, CIVI / 2          # çivinin gövdesi (ipin asıldığı nokta): görselin ortası
+    hx, hy = cx + 1.5, cy - 4.5          # çivi başı: yukarı eğik çakılmış (baş biraz yukarıda)
+    ilmek = np.abs(np.sqrt(((x - cx) / 9.5) ** 2 + ((y - cy - 5.0) / 8.0) ** 2) - 1) * 8.6
+    if toon:
+        t.boya(kapsa(daire(x, y, hx - 5, hy + 8, 9.5)), LACIVERT, 0.42)
+        t.boya(kapsa(ilmek - 3.4 - 2.4), LACIVERT)
+        t.boya(kapsa(ilmek - 3.4), TOON_JUT)
+        aci = np.arctan2(y - cy - 5.0, x - cx)
+        t.boya(kapsa(ilmek - 3.4) * (np.sin(aci * 9) > 0.5), TOON_JUT_KOYU)
+        t.boya(kapsa(daire(x, y, hx, hy, 10.4)), LACIVERT)
+        t.boya(kapsa(daire(x, y, hx, hy, 8.0)), (176, 182, 204))
+        t.boya(kapsa(daire(x, y, hx + 1.6, hy - 1.8, 5.0)), (224, 228, 242))
+        return t.kaydet("civi_toon")
+    # gölgeler: çivi başı ve ilmek duvara (sol alta)
+    t.boya(bulanik(kapsa(daire(x, y, hx - 4.5, hy + 8.5, 8.5)), 3.0), (16, 10, 14), 0.60)
+    g_ilmek = np.abs(np.sqrt(((x - cx + 2.5) / 9.5) ** 2 + ((y - cy - 10.0) / 8.0) ** 2) - 1) * 8.6
+    t.boya(bulanik(kapsa(g_ilmek - 3.0), 1.8), (16, 10, 14), 0.40)
+    # ilmek: ipin çiviye dolanan halkası (ağırlıkla aşağı çekilmiş: çivinin altına sarkar)
+    t.boya(kapsa(ilmek - 3.3 - 0.7), (58, 40, 22), 0.75)
+    aci = np.arctan2(y - cy - 5.0, x - cx)
+    rad = (np.sqrt(((x - cx) / 9.5) ** 2 + ((y - cy - 5.0) / 8.0) ** 2) - 1) * 8.6          # içeri −, dışarı +
+    nx, ny = np.cos(aci), np.sin(aci)
+    isik = np.clip(rad / 3.3, -1, 1) * (nx * ISIK[0] + ny * ISIK[1])
+    renk = karis(np.asarray(JUT_KOYU, np.float32), np.asarray(JUT_ACIK, np.float32), np.clip(0.55 + 0.5 * isik, 0, 1)[..., None])
+    bukum = 0.5 + 0.5 * np.sin(aci * 13 + rad * 0.5)
+    renk = renk * (0.74 + 0.26 * bukum[..., None] ** 0.7) * (0.90 + 0.18 * gurultu(CIVI, CIVI, 0.9, rng)[..., None])
+    t.boya(kapsa(ilmek - 3.3, 0.9), renk)
+    # çivi başının ilmeğe gölgesi
+    t.boya(bulanik(kapsa(daire(x, y, hx - 2.0, hy + 4.0, 8.0)), 1.6) * kapsa(ilmek - 3.3), (30, 18, 8), 0.55)
+    # çivi başı: çelik, hafif bombeli; çekiç izi; sağ üstte parlama
+    r = daire(x, y, hx, hy, 8.2)
+    t.boya(kapsa(r - 0.6), (26, 24, 28))
+    uz = np.sqrt((x - hx - 2.6) ** 2 + (y - hy + 3.0) ** 2) / 11.0
+    celik = karis(np.asarray(CELIK_ACIK, np.float32), np.asarray(CELIK_KOYU, np.float32), np.clip(uz, 0, 1)[..., None] ** 0.9)
+    celik = celik * (0.92 + 0.14 * gurultu(CIVI, CIVI, 1.3, rng)[..., None])
+    t.boya(kapsa(r), celik)
+    # baştaki kareli diş izi (çekiç yüzü): çok hafif çapraz çizgiler
+    iz = (np.sin((x + y) * 1.9) * np.sin((x - y) * 1.9)) > 0.55
+    t.boya(kapsa(r + 2.0) * iz, (40, 40, 48), 0.22)
+    t.boya(kapsa(np.abs(r + 1.2) - 0.5, 0.8) * (y < hy - 1) * (x > hx - 3), (255, 255, 255), 0.6)
+    t.boya(bulanik(kapsa(daire(x, y, hx + 2.6, hy - 3.0, 1.8)), 1.0), (255, 255, 255), 0.75)
+    return t.kaydet("civi")
 
 
 # ---------------------------------------------------------------------------------------------------------------- kâğıt bant
@@ -568,45 +691,187 @@ def tus(toon):
 
 # ---------------------------------------------------------------------------------------------------------------- önizleme
 
+def yukle(ad):
+    return Image.open(os.path.join(CIKTI, ad + ".png")).convert("RGBA")
+
+
+def boya_carp(im, tint, alfa=1.0):
+    """USS'teki -unity-background-image-tint-color gibi: rengi çarpar (alfa: opacity)."""
+    arr = np.asarray(im, np.float32).copy()
+    arr[..., :3] *= np.asarray(tint[:3], np.float32) / 255.0
+    arr[..., 3] *= alfa
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+
+
+def dokuz(im, w, h, sl, ust, sag, alt, olcek, tint=None):
+    """9 dilimli germe (Unity -unity-slice-*: dilimler görselin pikseli, olcek: -unity-slice-scale). im: ad ya da resim."""
+    if isinstance(im, str):
+        im = yukle(im)
+    if tint is not None:
+        im = boya_carp(im, tint, tint[3] if len(tint) > 3 else 1.0)
+    iw, ih = im.size
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    xs = [0, sl, iw - sag, iw]
+    ys = [0, ust, ih - alt, ih]
+    dx = [0, round(sl * olcek), w - round(sag * olcek), w]
+    dy = [0, round(ust * olcek), h - round(alt * olcek), h]
+    for i in range(3):
+        for j in range(3):
+            if xs[i + 1] <= xs[i] or ys[j + 1] <= ys[j] or dx[i + 1] <= dx[i] or dy[j + 1] <= dy[j]:
+                continue
+            parca = im.crop((xs[i], ys[j], xs[i + 1], ys[j + 1])).resize((dx[i + 1] - dx[i], dy[j + 1] - dy[j]), Image.LANCZOS)
+            out.alpha_composite(parca, (dx[i], dy[j]))
+    return out
+
+
+# "← Ana menü" tabelasının USS / koddaki ölçüleri (px): AyarlarSahne.uss > ".ays-tabela…" ve UiAyarlarTabela.cs ile aynı tutulur
+OZ_TAB_H, OZ_UST, OZ_CIVI_Y, OZ_DELIK_X, OZ_DELIK_Y, OZ_IP_H, OZ_CIVI, OZ_GOLGE_TASMA = 52.0, 20.0, 4.0, 14.4, 10.8, 9.6, 25.6, 12.0
+OZ_YAZI_TIPI = os.path.join(KOK, "Resources", "Fonts", "ComicRelief-Bold.ttf")
+OZ_OK_TIPI = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # "←" Comic Relief'te yok (oyunda yedek yazı tipinden gelir)
+
+
+def tabela_ciz(metin, toon, k, durum="normal", aci=0.0):
+    """Tabelayı oyundaki gibi kurar (gölge, ipler, levha, yazı, çivi), saydam zeminde. k: ekran pikseli / USS pikseli; durum:
+    normal / ustunde / basili (UiAyarlarTabela.cs'deki kalkma 0 / 1 / −0,6); aci: sarkaç açısı (derece, saat yönü +).
+    Döner: (resim, çivinin resimdeki x'i, y'si, levhanın USS genişliği)."""
+    from PIL import ImageDraw, ImageFont
+    s = "_toon" if toon else ""
+    yazi = ImageFont.truetype(OZ_YAZI_TIPI, max(6, int(round(15.0 * k))))
+    ok = ImageFont.truetype(OZ_OK_TIPI, max(6, int(round(14.2 * k)))) if os.path.exists(OZ_OK_TIPI) else yazi
+    harfler, tpx = [], 0.0
+    for kr in metin:
+        f = ok if (kr in "←→" or not yazi.getmask(kr).getbbox()) and kr != " " else yazi
+        harfler.append((kr, f, tpx))
+        tpx += f.getlength(kr) + 0.4 * k
+    W = max(150.0, tpx / k + 60.0)
+    kalk = {"normal": 0.0, "ustunde": 1.0, "basili": -0.6}[durum]
+    pay = 44.0
+    cw, ch = int((W + 2 * pay) * k), int((OZ_UST + OZ_TAB_H + 2 * pay) * k)
+    im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ox, oy = pay * k, pay * k
+    cx, cy = W / 2, OZ_CIVI_Y
+    # gölge (duvarda kalır: kabın dönüşü geri alınır)
+    gx, gy = -5.0 - 4.0 * kalk, 6.0 + 5.0 * kalk
+    a = math.radians(aci)
+    gx, gy = gx * math.cos(a) + gy * math.sin(a), -gx * math.sin(a) + gy * math.cos(a)
+    g = dokuz(boya_carp(yukle("tabela" + s + "_golge"), (255, 255, 255), 1.0 - 0.24 * max(0.0, kalk)),
+              int((W + 2 * OZ_GOLGE_TASMA) * k), int((OZ_TAB_H + 2 * OZ_GOLGE_TASMA) * k), 80, 80, 80, 80, 0.4 * k)
+    im.alpha_composite(g, (int(ox + (gx - OZ_GOLGE_TASMA) * k), int(oy + (OZ_UST + gy - OZ_GOLGE_TASMA) * k)))
+    # ipler: çividen deliklere (levhanın arkasında)
+    dx, dy = W / 2 - OZ_DELIK_X, OZ_UST + OZ_DELIK_Y - cy
+    boy, egim = math.hypot(dx, dy), math.degrees(math.atan2(dy, dx))
+    par = yukle("ip" + s).resize((max(1, int(boy * k)), max(1, int(OZ_IP_H * k))), Image.LANCZOS)
+    for yon in (-1, 1):
+        kat = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        kat.alpha_composite(par, (int(ox + (cx - boy if yon < 0 else cx) * k), int(oy + (cy - 0.44 * OZ_IP_H) * k)))
+        im.alpha_composite(kat.rotate(-yon * egim, resample=Image.BICUBIC, center=(ox + cx * k, oy + cy * k)))
+    # levha (boya çarpanı USS'teki gibi) ve yazı
+    if toon:
+        tint = {"normal": (244, 238, 234), "ustunde": (255, 255, 255), "basili": (228, 220, 228)}[durum]
+        renk = {"normal": (36, 26, 58), "ustunde": (112, 40, 52), "basili": (96, 32, 44)}[durum]
+    else:
+        tint = {"normal": (236, 230, 226), "ustunde": (255, 252, 244), "basili": (222, 214, 208)}[durum]
+        renk = {"normal": (50, 38, 34), "ustunde": (108, 50, 24), "basili": (92, 40, 18)}[durum]
+    im.alpha_composite(dokuz(yukle("tabela" + s), int(W * k), int(OZ_TAB_H * k), 80, 50, 80, 50, 0.4 * k, tint), (int(ox), int(oy + OZ_UST * k)))
+    d = ImageDraw.Draw(im)
+    tx = ox + (W * k - tpx) / 2
+    kutu = yazi.getbbox("Ana")
+    ty = oy + (OZ_UST + OZ_TAB_H / 2 + 0.5) * k - (kutu[1] + kutu[3]) / 2
+    for (kr, f, xx) in harfler:
+        kay = 0 if f is yazi else -0.5 * k
+        if not toon:
+            d.text((tx + xx, ty + kay + 1.0 * k), kr, font=f, fill=(255, 236, 200, 66))
+        d.text((tx + xx, ty + kay), kr, font=f, fill=renk + (255,))
+    # çivi
+    cv = yukle("civi" + s).resize((int(OZ_CIVI * k), int(OZ_CIVI * k)), Image.LANCZOS)
+    im.alpha_composite(cv, (int(ox + (cx - OZ_CIVI / 2) * k), int(oy + (cy - OZ_CIVI / 2) * k)))
+    px, py = ox + cx * k, oy + cy * k
+    olc = 1.0 + 0.03 * kalk
+    if aci != 0.0 or olc != 1.0:
+        # çivinin çevresinde dön + ölçekle (tek afin dönüşüm; PIL çıktıdan girdiye eşler)
+        c, sn = math.cos(a) / olc, math.sin(a) / olc
+        im = im.transform((cw, ch), Image.AFFINE, (c, sn, px - c * px - sn * py, -sn, c, py + sn * px - c * py), resample=Image.BICUBIC)
+    return im, px, py, W
+
+
+def eski_tabelayi_sil(img, kutu):
+    """Ekran görüntüsündeki eski tabelayı çevresindeki duvarla doldurur (yalnız önizleme için; OpenCV)."""
+    import cv2
+    a = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR)
+    m = np.zeros(a.shape[:2], np.uint8)
+    m[kutu[1]:kutu[3], kutu[0]:kutu[2]] = 255
+    a = cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA)
+    yum = cv2.GaussianBlur(a, (0, 0), 4)
+    mm = cv2.GaussianBlur(m, (0, 0), 3)[..., None] / 255.0
+    a = (a * (1 - mm) + yum * mm).astype(np.uint8)
+    return Image.fromarray(cv2.cvtColor(a, cv2.COLOR_BGR2RGB)).convert("RGBA")
+
+
+def tabela_onizleme(yol, ekran_klasik=None, ekran_toon=None, olcek=0.752, oyun_x=6, oyun_y=100, eski=(14, 100, 146, 172)):
+    """"← Ana menü" tabelasının önizlemesi: (verilirse) gerçek ekran görüntülerinin üstünde yerinde (eski tabela silinir; olcek:
+    görüntünün pikseli / USS pikseli, oyun_x / oyun_y: oyun alanının görüntüdeki sol üstü) + yakından normal / fare üstünde /
+    basılı + uzun yazılı diller (9 dilim). Klasik üstte, toon altta."""
+    from PIL import ImageDraw, ImageFont
+    etiket = ImageFont.truetype(OZ_YAZI_TIPI, 19)
+    kucuk = ImageFont.truetype(OZ_YAZI_TIPI, 15)
+    G = 1456
+    satirlar = []
+    for toon, ekran in ((False, ekran_klasik), (True, ekran_toon)):
+        ad = "TOON" if toon else "KLASİK"
+        if ekran and os.path.exists(ekran):
+            e = eski_tabelayi_sil(Image.open(ekran).convert("RGBA"), eski)
+            tab, px, py, W = tabela_ciz("← Ana menü", toon, olcek)
+            # kabın solu 28 px (ays-ust iç boşluğu), üstü 14 − 6 = 8 px; çivi kabın üst ortasından 4 px aşağıda
+            e.alpha_composite(tab, (int(round(oyun_x + (28 + W / 2) * olcek - px)), int(round(oyun_y + (8 + OZ_CIVI_Y) * olcek - py))))
+            kes = e.crop((0, oyun_y - 4, 728, oyun_y + 236)).resize((G, 480), Image.LANCZOS)
+            kd = ImageDraw.Draw(kes)
+            kd.rectangle((G - 470, 440, G, 480), fill=(20, 18, 22, 255))
+            kd.text((G - 16, 450), ad + " · ekranda yerinde (2x büyütülmüş ekran görüntüsü)", font=kucuk, fill=(255, 220, 150, 255), anchor="ra")
+            satirlar.append(kes)
+        # yakın: duvar renginde zemin (sahnenin sol üst duvarı), hafif geçiş
+        zem = np.zeros((330, G, 4), np.float32)
+        gec = np.linspace(0, 1, G, dtype=np.float32)[None, :, None]
+        zem[..., :3] = np.asarray((78, 70, 78), np.float32) * (1 - gec) + np.asarray((104, 94, 96), np.float32) * gec
+        zem[..., 3] = 255
+        zem = Image.fromarray(zem.astype(np.uint8), "RGBA")
+        d = ImageDraw.Draw(zem)
+        x = 250
+        for durum, aci, yazi in (("normal", 0.0, "normal"), ("ustunde", 5.5, "fare üstünde: sallanır, kalkar, gölge kayar, yazı ısınır"),
+                                 ("basili", -1.5, "basılı: duvara itilir")):
+            tab, px, py, W = tabela_ciz("← Ana menü", toon, 2.5, durum, aci)
+            zem.alpha_composite(tab, (int(x - px), int(40 - py)))
+            d.text((x, 262), yazi, font=kucuk, fill=(255, 255, 255, 210), anchor="ma")
+            x += 480
+        d.text((16, 296), ad + " · yakından (2,5x)", font=etiket, fill=(255, 220, 150, 255))
+        satirlar.append(zem)
+    # diller: yazıya göre uzar (köşeler, delikler, düğümler bozulmaz)
+    zem = Image.new("RGBA", (G, 250), (90, 82, 88, 255))
+    d = ImageDraw.Draw(zem)
+    x = 30
+    for metin, toon in (("← Menu", False), ("← Menú principal", False), ("← Hauptmenü", True), ("← Menu principal", True)):
+        tab, px, py, W = tabela_ciz(metin, toon, 1.5)
+        zem.alpha_composite(tab, (int(x + W * 0.75 - px), int(34 - py)))
+        x += int(W * 1.5) + 56
+    d.text((16, 214), "Diller · yazıya göre uzar (9 dilim): köşeler, ip delikleri ve düğümler aynı kalır, ipin açısı koddan", font=etiket, fill=(255, 220, 150, 255))
+    satirlar.append(zem)
+    cikti = Image.new("RGBA", (G, sum(s_.size[1] for s_ in satirlar) + 6 * (len(satirlar) - 1)), (20, 18, 22, 255))
+    yy = 0
+    for s_ in satirlar:
+        cikti.alpha_composite(s_, (0, yy))
+        yy += s_.size[1] + 6
+    cikti.convert("RGB").save(yol)
+
+
 def onizleme(yol):
     """Görsellerin kâğıt üstünde, USS'teki ölçek ve renklerle kaba önizlemesi (yalnız göz kontrolü için)."""
     W, H = 1100, 760
     img = Image.new("RGBA", (W, H), (246, 240, 226, 255))
 
-    def yukle(ad):
-        return Image.open(os.path.join(CIKTI, ad + ".png")).convert("RGBA")
-
-    def dokuz(ad, w, h, sl, ust, sag, alt, olcek, tint=None):
-        """9 dilimli germe (Unity -unity-slice-*: dilimler görselin pikseli, olcek: -unity-slice-scale)."""
-        im = yukle(ad)
-        if tint is not None:
-            arr = np.asarray(im, np.float32)
-            arr[..., :3] *= np.asarray(tint[:3], np.float32) / 255.0
-            if len(tint) > 3:
-                arr[..., 3] *= tint[3]
-            im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-        iw, ih = im.size
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        xs = [0, sl, iw - sag, iw]
-        ys = [0, ust, ih - alt, ih]
-        dx = [0, round(sl * olcek), w - round(sag * olcek), w]
-        dy = [0, round(ust * olcek), h - round(alt * olcek), h]
-        for i in range(3):
-            for j in range(3):
-                if xs[i + 1] <= xs[i] or ys[j + 1] <= ys[j] or dx[i + 1] <= dx[i] or dy[j + 1] <= dy[j]:
-                    continue
-                parca = im.crop((xs[i], ys[j], xs[i + 1], ys[j + 1])).resize((dx[i + 1] - dx[i], dy[j + 1] - dy[j]), Image.LANCZOS)
-                out.alpha_composite(parca, (dx[i], dy[j]))
-        return out
-
     for satir, toon in enumerate((False, True)):
         oy = satir * 380
         s = "_toon" if toon else ""
-        tb = dokuz("tabela" + s, 190, 63, 70, 44, 70, 44, 0.45)
-        zn = yukle("zincir" + s).resize((12, 60), Image.LANCZOS)
-        img.alpha_composite(tb, (20, oy + 40))
-        img.alpha_composite(zn, (20 + round(54 * 0.45) - 6, oy + 40 + round(34 * 0.45) - 51))
-        img.alpha_composite(zn, (20 + 190 - round(54 * 0.45) - 6, oy + 40 + round(34 * 0.45) - 51))
+        tab, px, py, _ = tabela_ciz("← Ana menü", toon, 1.0)
+        img.alpha_composite(tab, (int(115 - px), int(oy + 14 - py)))
         img.alpha_composite(dokuz("bant" + s, 170, 42, 30, 0, 30, 0, 0.5), (260, oy + 20))
         sec = (246, 164, 58, 0.80) if not toon else (244, 196, 64, 0.85)
         img.alpha_composite(dokuz("fosfor", 150, 34, 30, 0, 30, 0, 0.5, sec), (470, oy + 26))
@@ -625,10 +890,14 @@ def main():
     os.makedirs(CIKTI, exist_ok=True)
     yazilan = [fosfor(), tik()]
     for toon in (False, True):
-        yazilan += [tabela(toon), tabela(toon, isik=True), zincir(toon), bant(toon), ray(toon), topuz(toon), tus(toon)]
+        yazilan += [tabela(toon), tabela_golge(toon), ip(toon), civi(toon), bant(toon), ray(toon), topuz(toon), tus(toon)]
     print("AyarlarKontrol: " + ", ".join(yazilan))
     if "--onizleme" in sys.argv:
         onizleme(sys.argv[sys.argv.index("--onizleme") + 1])
+    if "--tabela-onizleme" in sys.argv:
+        i = sys.argv.index("--tabela-onizleme")
+        ek = [a for a in sys.argv[i + 2:i + 4] if not a.startswith("--")]
+        tabela_onizleme(sys.argv[i + 1], *ek)
 
 
 if __name__ == "__main__":

@@ -335,62 +335,91 @@
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
 
-/* "← Ana menü": tavandan iki pirinç zincirle sarkan emaye tabela (UiAyarlarTabela.cs; sallanma koddan: kabın rotate'i,
-   dönme noktası kabın üst ortası). Kap üst satırın iç boşluğu kadar yukarı çekilir: zincirler ekranın üst kenarından iner.
-   Renk çekmece etiketlerinden: koyu antrasit emaye, pirinç kenar, krem iç çerçeve ve krem yazı. Fare üstündeyken görsel
-   tabela_isik'e geçer (iç çerçeve seçili sekme sarısı #F2C24B, hafif ışıma, köşede parıltı) ve yazı da o sarıya ısınır.
-   Tabela 9 dilim (delikler ve köşe çatlakları köşe dilimlerinde: yazı uzadıkça yalnız ortası uzar). Zincirin alt halkası
-   deliğe oturur: deliğin merkezi tabelanın solundan / sağından 21.6 px, üstünden 13.6 px (görselde 54 / 34, ölçek 0.4). */
+/* "← Ana menü": duvardaki çiviye jüt iple asılı küçük kontrplak tabela (UiAyarlarTabela.cs; sallanma, kalkma ve gölgenin
+   kayması koddan: kabın rotate / scale'i, gölgenin translate / opacity'si; dönme noktası çivi = kabın üst ortasından 4 px
+   aşağı). Sıra (alttan üste): gölge, iki ip, levha, çivi. Levha 9 dilim (delikler, ip düğümleri, budak ve çentikler köşe
+   dilimlerinde: yazı uzadıkça yalnız yatay damarlı ortası uzar). İp deliğinin merkezi levhanın solundan / sağından
+   14.4 px, üstünden 10.8 px (görselde 36 / 27, ölçek 0.4); ipler çividen oraya koddan uzatılır (boy ve açı), levhanın
+   arkasından geçer. Renk sahnenin ahşabı (delikli panolar, tezgâh); yazı koyu boya. Dururken levha biraz loş (boya çarpanı),
+   fare üstünde ışığa döner ve yazı hafifçe ısınır (parlak renk değişimi yok); basınca kararır. Üst satırda yer: çivi
+   ekranın üstünden 12 px, levha 28–80 px (başlığın yanında, panonun üstündeki duvar şeridinde). */
 .ays-tabela-kap {
     flex-shrink: 0;
-    margin: -14px 24px 0 -6px;
-    padding-top: 30px;
-    transform-origin: 50% 0%;
+    margin: -6px 26px 0 0;
+    padding-top: 20px;
+    transform-origin: 50% 4px;
 }
-.ays-zincir {
+.ays-tabela-golge {
     position: absolute;
-    top: -11px;
-    width: 12px;
-    height: 60px;
-    background-image: resource("UI/AyarlarKontrol/zincir");
+    left: -12px;
+    right: -12px;
+    top: 8px;
+    height: 76px;
+    background-image: resource("UI/AyarlarKontrol/tabela_golge");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 80;
+    -unity-slice-top: 80;
+    -unity-slice-right: 80;
+    -unity-slice-bottom: 80;
+    -unity-slice-scale: 0.4px;
+    translate: -5px 6px;
+}
+/* ip: görselde ipin ekseni üstten %44'te (altında gölgesi var); o eksen çivinin yüksekliğine (4 px) gelir */
+.ays-ip {
+    position: absolute;
+    left: 50%;
+    top: -0.2px;
+    width: 64px;
+    height: 9.6px;
+    background-image: resource("UI/AyarlarKontrol/ip");
     -unity-background-scale-mode: stretch-to-fill;
 }
-.ays-zincir.sol { left: 15.6px; }
-.ays-zincir.sag { right: 15.6px; }
+.ays-ip.sol { transform-origin: 100% 44%; }
+.ays-ip.sag { transform-origin: 0% 44%; }
+.ays-civi {
+    position: absolute;
+    left: 50%;
+    top: -8.8px;
+    width: 25.6px;
+    height: 25.6px;
+    margin-left: -12.8px;
+    background-image: resource("UI/AyarlarKontrol/civi");
+    -unity-background-scale-mode: stretch-to-fill;
+}
 .gs.ays Button.ays-tabela,
 .gs.ays Button.ays-tabela:hover,
 .gs.ays Button.ays-tabela:active {
-    height: 56px;
+    height: 52px;
     min-width: 150px;
     margin: 0;
-    padding: 1px 32px 5px 32px;
+    padding: 1px 30px 0 30px;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
     background-image: resource("UI/AyarlarKontrol/tabela");
     -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 70;
-    -unity-slice-top: 44;
-    -unity-slice-right: 70;
-    -unity-slice-bottom: 44;
+    -unity-background-image-tint-color: rgb(236, 230, 226);
+    -unity-slice-left: 80;
+    -unity-slice-top: 50;
+    -unity-slice-right: 80;
+    -unity-slice-bottom: 50;
     -unity-slice-scale: 0.4px;
     font-size: 15px;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.4px;
     white-space: nowrap;
     -unity-text-align: middle-center;
-    color: rgb(240, 228, 200);
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-    transition-property: translate, color;
-    transition-duration: 0.12s;
+    color: rgb(50, 38, 34);
+    text-shadow: 0 1px 0 rgba(255, 236, 200, 0.26);
+    transition-property: color, -unity-background-image-tint-color;
+    transition-duration: 0.18s;
 }
 .gs.ays Button.ays-tabela:hover {
-    background-image: resource("UI/AyarlarKontrol/tabela_isik");
-    color: rgb(242, 194, 75);
+    -unity-background-image-tint-color: rgb(255, 252, 244);
+    color: rgb(108, 50, 24);
 }
 .gs.ays Button.ays-tabela:active {
-    background-image: resource("UI/AyarlarKontrol/tabela_isik");
-    translate: 0 2px;
-    color: rgb(232, 178, 58);
+    -unity-background-image-tint-color: rgb(222, 214, 208);
+    color: rgb(92, 40, 18);
 }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.

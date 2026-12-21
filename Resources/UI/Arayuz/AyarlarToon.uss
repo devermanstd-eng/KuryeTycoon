@@ -6,7 +6,7 @@
    rgb(244, 140, 120). Yazı tipi (Comic Relief) koddan (GameUI.AmToonYaziUygula). Ayar içeriği yine defterin kâğıt
    sayfasında: kâğıt açık renk (toon render'da da), yazılar koyu lacivert mürekkep. Kontroller Kurulum'un
    form panosu dilinde: basılı kutular, fosforlu kalem + tükenmez halka, basılı kare + tükenmez tik, çelik ray + fader, gerçek
-   klavye tuşu, kâğıt bant başlık, lastik damga düğme; "← Ana menü" zincirle sarkan emaye tabela. */
+   klavye tuşu, kâğıt bant başlık, lastik damga düğme; "← Ana menü" çiviye iple asılı kontrplak tabela. */
 
 .gs-zemin.gs.ays.toon { background-color: rgb(18, 16, 44); }
 
@@ -189,21 +189,28 @@
 .gs.ays.toon .gs-dg-isilti { display: none; }
 
 /* ---------------------------------------------------------------- üst satır: "← Ana menü" tabelası, etiket, başlık, açıklama
-   Tabela toon'da düz antrasit emaye (sert parlaklık kademesi, koyu kontur, düz pirinç kenar, krem iç çerçeve), zincirler düz
-   pirinç (UiAyarlarTabela.cs). Fare üstünde tabela_toon_isik: iç çerçeve ve yazı seçili sekme sarısı, köşede yıldız parıltı. */
+   Tabela toon'da aynı şekil (çiviye iple asılı kontrplak levha; UiAyarlarTabela.cs), düz tonlar: üç kademeli ahşap, birkaç düz
+   damar çizgisi, koyu lacivert kontur, düz jüt ip, sert kenarlı lacivert gölge. Fare üstünde levha aynı, yazı lacivertten sıcak
+   bordoya ısınır; kalkma / sallanma / gölgenin kayması koddan (klasikle aynı). */
 .gs.ays.toon Button.ays-tabela,
 .gs.ays.toon Button.ays-tabela:hover,
 .gs.ays.toon Button.ays-tabela:active {
     background-image: resource("UI/AyarlarKontrol/tabela_toon");
-    color: rgb(246, 238, 218);
+    -unity-background-image-tint-color: rgb(244, 238, 234);
+    color: rgb(36, 26, 58);
     text-shadow: 0 0 0 rgba(0, 0, 0, 0);
 }
-.gs.ays.toon Button.ays-tabela:hover,
-.gs.ays.toon Button.ays-tabela:active {
-    background-image: resource("UI/AyarlarKontrol/tabela_toon_isik");
-    color: rgb(242, 194, 75);
+.gs.ays.toon Button.ays-tabela:hover {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    color: rgb(112, 40, 52);
 }
-.gs.ays.toon .ays-zincir { background-image: resource("UI/AyarlarKontrol/zincir_toon"); }
+.gs.ays.toon Button.ays-tabela:active {
+    -unity-background-image-tint-color: rgb(228, 220, 228);
+    color: rgb(96, 32, 44);
+}
+.gs.ays.toon .ays-tabela-golge { background-image: resource("UI/AyarlarKontrol/tabela_toon_golge"); }
+.gs.ays.toon .ays-ip { background-image: resource("UI/AyarlarKontrol/ip_toon"); }
+.gs.ays.toon .ays-civi { background-image: resource("UI/AyarlarKontrol/civi_toon"); }
 .gs.ays.toon .gs-ust-etiket { color: rgb(252, 206, 96); letter-spacing: 2px; }
 .gs.ays.toon .gs-baslik { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .gs.ays.toon .gs-aciklama { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
