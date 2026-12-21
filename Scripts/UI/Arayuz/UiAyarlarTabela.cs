@@ -62,11 +62,39 @@ namespace KuryeTycoon
             new Color32(255, 255, 255, 255),   // 5 Dymo
         };
 
-        /// <summary>Seçili sekme etiketinin yazı rengi: palet seçiliyse onunki, değilse şimdiki (toon lacivert / klasik koyu kahve).</summary>
+        /// <summary>Palet Simdiki'yken (kara tahta levha + açık yazı aynen kalır) etiketlerin yalnız ÜZERİNE GELİNCE ve SEÇİLİ
+        /// renkleri. Simdiki → USS'in asıl kuralları (toon: sarı seçili, lacivert üstünde); öbürlerinde köke "ays-etv-N"
+        /// sınıfı eklenir (".ays-etv-N" kuralları; Tools/ayarlar_raf_paletleri.py > VURGULAR üretir). AysEtiketPalet
+        /// Simdiki değilse bu anahtar uygulanmaz (paletin kendi renkleri geçerli).</summary>
+        enum AysEtiketVurgusu
+        {
+            Simdiki = 0,          // sarı seçili, lacivert üstünde
+            TebesirKrem = 1,      // seçili: krem zemin + koyu yazı; üstünde: açılmış kara tahta + tebeşir çizgi
+            BakirPas = 2,         // seçili: bakır / pas turuncu + koyu yazı; üstünde: sıcak koyu + bakır çizgi
+            TebesirYesil = 3,     // seçili: okul tahtası yeşili + krem yazı; üstünde: yeşilimsi koyu + açık yeşil çizgi
+            TebesirCerceve = 4,   // seçili: levha koyu kalır, 2 px tebeşir çerçeve; üstünde: soluk çerçeve
+            Bordo = 5,            // seçili: bordo zemin + krem yazı; üstünde: bordomsu koyu + gül çizgi
+        }
+        /// <summary>Seçili etiket vurgusu (kullanıcı seçene kadar şimdiki hâl).</summary>
+        static readonly AysEtiketVurgusu AysEtiketVurgu = AysEtiketVurgusu.Simdiki;
+        /// <summary>Seçili etiketin yazı rengi, vurgu 1…5 sırasıyla (USS'teki ".ays-etv-N … .secili" ile aynı).</summary>
+        static readonly Color32[] AysEtiketVurguSeciliYazi =
+        {
+            new Color32(40, 36, 44, 255),      // 1 TebesirKrem
+            new Color32(44, 20, 8, 255),       // 2 BakirPas
+            new Color32(246, 242, 224, 255),   // 3 TebesirYesil
+            new Color32(255, 246, 222, 255),   // 4 TebesirCerceve
+            new Color32(255, 238, 214, 255),   // 5 Bordo
+        };
+
+        /// <summary>Seçili sekme etiketinin yazı rengi: palet seçiliyse onunki; değilse vurgu seçiliyse onunki; o da değilse
+        /// şimdiki (toon lacivert / klasik koyu kahve).</summary>
         static Color32 AysEtiketSeciliYaziRengi(bool toon)
         {
             int p = (int)AysEtiketPalet;
             if (p >= 1 && p <= AysEtiketSeciliYazi.Length) return AysEtiketSeciliYazi[p - 1];
+            int v = (int)AysEtiketVurgu;
+            if (v >= 1 && v <= AysEtiketVurguSeciliYazi.Length) return AysEtiketVurguSeciliYazi[v - 1];
             return toon ? new Color32(36, 26, 58, 255) : new Color32(46, 24, 10, 255);
         }
 
@@ -80,6 +108,9 @@ namespace KuryeTycoon
             // çekmece etiketlerinin paleti (Simdiki: sınıf yok)
             int etiketPalet = (int)AysEtiketPalet;
             if (aysKok != null && etiketPalet >= 1 && etiketPalet <= AysEtiketSeciliYazi.Length) aysKok.AddToClassList("ays-raf-" + etiketPalet);   // dil:yok
+            // palet Simdiki'yken yalnız üstünde / seçili renkleri (Simdiki: sınıf yok)
+            int etiketVurgu = (int)AysEtiketVurgu;
+            if (aysKok != null && etiketPalet == 0 && etiketVurgu >= 1 && etiketVurgu <= AysEtiketVurguSeciliYazi.Length) aysKok.AddToClassList("ays-etv-" + etiketVurgu);   // dil:yok
             var b = new Button(() => AnaEkranaGec(AnaEkran.Menu)) { text = "" };
             b.AddToClassList("ays-geri");
             if (AysGeriKoyu) b.AddToClassList("ays-geri-koyu");

@@ -6,14 +6,20 @@ AysEtiketPalet (Simdiki = 0: sarı seçili + lacivert üstünde, USS'in asıl ku
 Kod yalnız Ayarlar köküne "ays-raf-N" sınıfını ekler; renkler USS'te (AyarlarSahne.uss ve AyarlarToon.uss'teki
 ">>> ays-raf" … "<<< ays-raf" arası bu betikle ÜRETİLİR: elle düzenleme, PALETLER tablosunu değiştirip --uss çalıştır).
 
+VURGULAR: palet Simdiki'yken (kara tahta levha + açık yazı aynen kalır) yalnız ÜZERİNE GELİNCE ve SEÇİLİ durumlarını
+değiştiren kombinasyonlar: UiAyarlarTabela.cs > AysEtiketVurgu (Simdiki = 0: sarı seçili + lacivert üstünde; 1–5 aşağıdaki
+VURGULAR). Köke "ays-etv-N" sınıfı eklenir; USS'te ">>> ays-raf: vurgu" … "<<< ays-raf: vurgu" arası. Palet 1–5 seçiliyse
+vurgu uygulanmaz (paletin kendi üstünde / seçili renkleri geçerli).
+
 Seçili etiketin YAZI rengi satır içi stille konur (UiAyarlarSahne.cs > AysVurguYaz; satır içi stil USS'i ezer): o yüzden
-aynı renk UiAyarlarTabela.cs > AysEtiketSeciliYazi tablosunda da durur. --uss ve --kontrol ikisinin tuttuğuna bakar.
+aynı renk UiAyarlarTabela.cs > AysEtiketSeciliYazi / AysEtiketVurguSeciliYazi tablolarında da durur. --uss ve --kontrol ikisinin tuttuğuna bakar.
 
 Kullanım (repo kökünden):
   python3 Tools/ayarlar_raf_paletleri.py --uss                   iki USS'teki üretilen blokları yeniden yazar
   python3 Tools/ayarlar_raf_paletleri.py --kontrol               USS blokları ve C# tablosu PALETLER ile aynı mı (yazmaz)
   python3 Tools/ayarlar_raf_paletleri.py --kontrast              paletlerin yazı / zemin kontrast oranları (WCAG)
   python3 Tools/ayarlar_raf_paletleri.py --onizleme klasor genis.png serit.png
+  python3 Tools/ayarlar_raf_paletleri.py --onizleme-vurgu klasor genis.png serit.png     (VURGULAR: vurgu_N_*.png, karsilastirma2.png)
         gerçek ekran görüntülerinde her palet (etiketler yeniden boyanır): genis = tezgâhın göründüğü görüntü (1907 px
         genişlikte, DİL seçili), serit = çekmece şeridinin kırpması (1499 px, DİL üstünde + ŞEHİR seçili).
         Etiketlerin yeri GENIS_KUTU / SERIT_KUTU'da (o iki görüntüye göre ölçüldü; başka görüntüde değiştir).
@@ -68,6 +74,33 @@ PALETLER = [
      "s": {"zemin": (192, 40, 38), "kenar": (120, 18, 20), "yazi": (255, 255, 255), "golge": (0, 0, 0, 0.40)}},
 ]
 
+# vurgu N (1…): palet Simdiki'nin üstünde yalnız u (üzerine gelince) ve s (seçili). Renkler 3 ya da 4 bileşenli (4.: alfa 0–1;
+# yarı saydam zemin kara tahta levhanın dokusunu gösterir). cerceve = N: kenar dört yanda N px (tebeşir çerçeve; toon'daki
+# "yalnız altta 3 px" yerine); yoksa kenar görünümün kendi kalınlığında (klasik 1 px dört yan, toon altta 3 px).
+_N = SIMDIKI["n"]
+VURGULAR = [
+    {"ad": "A · Tebeşir kremi (seçili: krem zemin, koyu yazı; üstünde: açılmış kara tahta + tebeşir çizgi)", "enum": "TebesirKrem",
+     "n": _N,
+     "u": {"zemin": (74, 78, 90), "kenar": (226, 220, 204), "yazi": (255, 255, 255), "golge": None},
+     "s": {"zemin": (238, 230, 208), "kenar": (168, 150, 118), "yazi": (40, 36, 44), "golge": None}},
+    {"ad": "B · Bakır / pas turuncu (seçili: bakır zemin, koyu yazı; üstünde: sıcak koyu + bakır çizgi)", "enum": "BakirPas",
+     "n": _N,
+     "u": {"zemin": (70, 56, 52), "kenar": (214, 128, 80), "yazi": (246, 196, 160), "golge": None},
+     "s": {"zemin": (208, 116, 66), "kenar": (126, 58, 28), "yazi": (44, 20, 8), "golge": None}},
+    {"ad": "C · Tebeşir yeşili (seçili: okul tahtası yeşili, krem yazı; üstünde: yeşilimsi koyu + açık yeşil çizgi)", "enum": "TebesirYesil",
+     "n": _N,
+     "u": {"zemin": (52, 66, 62), "kenar": (128, 184, 150), "yazi": (196, 232, 208), "golge": None},
+     "s": {"zemin": (58, 112, 88), "kenar": (28, 66, 50), "yazi": (246, 242, 224), "golge": None}},
+    {"ad": "D · Tebeşir çerçeve (seçili: levha koyu kalır, 2 px tebeşir çerçeve; üstünde: soluk çerçeve)", "enum": "TebesirCerceve",
+     "n": _N,
+     "u": {"zemin": (255, 255, 255, 0.07), "kenar": (244, 238, 220, 0.50), "yazi": (255, 255, 255), "golge": None, "cerceve": 1},
+     "s": {"zemin": (30, 32, 40), "kenar": (244, 238, 220), "yazi": (255, 246, 222), "golge": None, "cerceve": 2}},
+    {"ad": "E · Bordo / mühür kırmızısı (seçili: bordo zemin, krem yazı; üstünde: bordomsu koyu + gül çizgi)", "enum": "Bordo",
+     "n": _N,
+     "u": {"zemin": (72, 50, 56), "kenar": (206, 110, 104), "yazi": (255, 216, 206), "golge": None},
+     "s": {"zemin": (150, 44, 46), "kenar": (88, 18, 22), "yazi": (255, 238, 214), "golge": None}},
+]
+
 # Önizleme: etiket düğmelerinin ekran görüntüsündeki kutuları (ilk düğmenin sol üstü, en, boy, adım) ve durumları.
 GENIS_KUTU = {"x0": 273, "y0": 319, "en": 164, "boy": 38, "adim": 242, "genislik": 1907, "durum": "sunnnn"}
 SERIT_KUTU = {"x0": 53, "y0": 56, "en": 164, "boy": 38, "adim": 242, "genislik": 1499, "durum": "usnnnn"}
@@ -93,7 +126,22 @@ def kontrast(a, b):
 
 
 def _rgb(r):
+    if len(r) > 3:
+        return "rgba(%d, %d, %d, %.2f)" % (r[0], r[1], r[2], r[3])
     return "rgb(%d, %d, %d)" % tuple(r[:3])
+
+
+def _duz(renk, zemin):
+    """Yarı saydam rengi zeminin üstünde düzleştirir (kontrast ve onaltılık döküm için)."""
+    if renk is None:
+        return zemin
+    if len(renk) < 4:
+        return tuple(renk)
+    return tuple(int(round(renk[i] * renk[3] + zemin[i] * (1 - renk[3]))) for i in range(3))
+
+
+def _piksel(renk):
+    return tuple(renk[:3]) + (int(round(renk[3] * 255)) if len(renk) > 3 else 255,)
 
 
 def _golge(g):
@@ -120,8 +168,24 @@ def uss_etiket(toon):
     return "\n".join(s) + "\n"
 
 
-def _uss_desen():
-    return re.compile(r"(/\* >>> ays-raf: etiket[^\n]*\n).*?(/\* <<< ays-raf: etiket \*/)", re.S)
+def uss_vurgu(toon):
+    """Üretilen blok: palet Simdiki'nin üstünde yalnız üstünde / seçili (normal kurala dokunmaz)."""
+    s = []
+    for i, p in enumerate(VURGULAR, 1):
+        kok = (".gs.ays.toon.ays-etv-%d" if toon else ".gs.ays.ays-etv-%d") % i
+        e = kok + " Button.gs-dg.ays-etiket"
+        s.append("/* %s */" % p["ad"])
+        for durum, secici in (("u", [e + ":hover", e + ".ustunde"]),
+                              ("s", [e + ".secili", e + ".secili:hover", e + ".secili.ustunde"])):
+            d = p[durum]
+            cerceve = " border-width: %dpx;" % d["cerceve"] if d.get("cerceve") else ""
+            s.append("%s { background-color: %s; border-color: %s;%s color: %s; }" % (
+                ",\n".join(secici), _rgb(d["zemin"]), _rgb(d["kenar"]), cerceve, _rgb(d["yazi"])))
+    return "\n".join(s) + "\n"
+
+
+def _uss_desen(ad="etiket"):
+    return re.compile(r"(/\* >>> ays-raf: %s[^\n]*\n).*?(/\* <<< ays-raf: %s \*/)" % (ad, ad), re.S)
 
 
 def uss_yaz(yaz=True):
@@ -130,11 +194,12 @@ def uss_yaz(yaz=True):
     for yol, toon in ((USS_KLASIK, False), (USS_TOON, True)):
         with open(yol, encoding="utf-8") as f:
             metin = f.read()
-        desen = _uss_desen()
-        if not desen.search(metin):
-            raise SystemExit("%s: '>>> ays-raf: etiket' işareti yok" % os.path.basename(yol))
-        blok = uss_etiket(toon)
-        yeni = desen.sub(lambda m: m.group(1) + blok + m.group(2), metin)
+        yeni = metin
+        for ad, blok in (("etiket", uss_etiket(toon)), ("vurgu", uss_vurgu(toon))):
+            desen = _uss_desen(ad)
+            if not desen.search(yeni):
+                raise SystemExit("%s: '>>> ays-raf: %s' işareti yok" % (os.path.basename(yol), ad))
+            yeni = desen.sub(lambda m, blok=blok: m.group(1) + blok + m.group(2), yeni)
         if yeni != metin:
             tamam = False
             if yaz:
@@ -145,35 +210,38 @@ def uss_yaz(yaz=True):
 
 
 def cs_kontrol():
-    """UiAyarlarTabela.cs: enum adları ve AysEtiketSeciliYazi tablosu PALETLER ile aynı sırada / renkte mi."""
+    """UiAyarlarTabela.cs: enum adları ve seçili yazı tabloları PALETLER / VURGULAR ile aynı sırada / renkte mi."""
     with open(CS_TABELA, encoding="utf-8") as f:
         metin = f.read()
     tamam = True
-    m = re.search(r"enum AysEtiketPaleti\s*\{(.*?)\}", metin, re.S)
-    adlar = re.findall(r"(\w+)\s*=\s*(\d+)", m.group(1)) if m else []
-    beklenen = [("Simdiki", "0")] + [(p["enum"], str(i)) for i, p in enumerate(PALETLER, 1)]
-    if adlar != beklenen:
-        tamam = False
-        print("UiAyarlarTabela.cs: enum AysEtiketPaleti FARKLI: %s (beklenen %s)" % (adlar, beklenen))
-    m = re.search(r"AysEtiketSeciliYazi\s*=\s*\{(.*?)\};", metin, re.S)
-    renkler = [tuple(int(v) for v in r) for r in re.findall(r"new Color32\((\d+),\s*(\d+),\s*(\d+),\s*255\)", m.group(1))] if m else []
-    beklenen = [tuple(p["s"]["yazi"]) for p in PALETLER]
-    if renkler != beklenen:
-        tamam = False
-        print("UiAyarlarTabela.cs: AysEtiketSeciliYazi FARKLI: %s (beklenen %s)" % (renkler, beklenen))
+    for enum, tablo, liste in (("AysEtiketPaleti", "AysEtiketSeciliYazi", PALETLER),
+                               ("AysEtiketVurgusu", "AysEtiketVurguSeciliYazi", VURGULAR)):
+        m = re.search(r"enum %s\s*\{(.*?)\}" % enum, metin, re.S)
+        adlar = re.findall(r"(\w+)\s*=\s*(\d+)", m.group(1)) if m else []
+        beklenen = [("Simdiki", "0")] + [(p["enum"], str(i)) for i, p in enumerate(liste, 1)]
+        if adlar != beklenen:
+            tamam = False
+            print("UiAyarlarTabela.cs: enum %s FARKLI: %s (beklenen %s)" % (enum, adlar, beklenen))
+        m = re.search(r"%s\s*=\s*\{(.*?)\};" % tablo, metin, re.S)
+        renkler = [tuple(int(v) for v in r) for r in re.findall(r"new Color32\((\d+),\s*(\d+),\s*(\d+),\s*255\)", m.group(1))] if m else []
+        beklenen = [tuple(p["s"]["yazi"]) for p in liste]
+        if renkler != beklenen:
+            tamam = False
+            print("UiAyarlarTabela.cs: %s FARKLI: %s (beklenen %s)" % (tablo, renkler, beklenen))
     if tamam:
         print("UiAyarlarTabela.cs: aynı")
     return tamam
 
 
 def kontrast_dok():
-    for p in [SIMDIKI] + PALETLER:
+    levha = SIMDIKI["levha"]
+    for p in [SIMDIKI] + PALETLER + VURGULAR:
         print(p["ad"])
         for durum, ad in (("n", "normal "), ("u", "üstünde"), ("s", "seçili ")):
             d = p[durum]
-            zemin = d["zemin"] or p.get("levha")
+            zemin = _duz(d["zemin"], levha)   # saydam / yarı saydam zemin: levhanın üstünde düzleşmiş hâli
             print("   %s  zemin %s  kenar %s  yazı %s  kontrast %4.1f : 1" % (
-                ad, onalti(zemin) if d["zemin"] else "(levha)", onalti(d["kenar"]) if d["kenar"] else "   —   ",
+                ad, onalti(zemin) if d["zemin"] else "(levha)", onalti(_duz(d["kenar"], levha)) if d["kenar"] else "   —   ",
                 onalti(d["yazi"]), kontrast(d["yazi"], zemin)))
 
 
@@ -202,17 +270,23 @@ def etiket_ciz(resim, x0, y0, en, boy, metin, d, levha):
     ImageDraw.Draw(resim).rectangle([x0, y0, x0 + en - 1, y0 + boy - 1], fill=levha)
     yama = Image.new("RGBA", (en * b, boy * b), (0, 0, 0, 0))
     c = ImageDraw.Draw(yama)
-    if d["zemin"] is not None:
-        c.rounded_rectangle([0, 0, en * b - 1, boy * b - 1], radius=4 * b, fill=tuple(d["kenar"]) + (255,))
-        c.rounded_rectangle([0, 0, en * b - 1, (boy - 3) * b - 1], radius=4 * b, fill=tuple(d["zemin"]) + (255,))
-        c.rectangle([0, (boy - 8) * b, en * b - 1, (boy - 3) * b - 1], fill=tuple(d["zemin"]) + (255,))   # alt kenar düz çizgi
-        c.rounded_rectangle([0, 0, en * b - 1, boy * b - 1], radius=4 * b, outline=None)
+    alt = 3   # yazının ortalandığı alanın altındaki kenar payı
+    if d["zemin"] is not None and d.get("cerceve"):
+        # dört yanda çerçeve (tebeşir çizgi): kenar renginde dolu kutu, içinde zemin
+        k = d["cerceve"]
+        alt = 0
+        c.rounded_rectangle([0, 0, en * b - 1, boy * b - 1], radius=4 * b, fill=_piksel(d["kenar"]))
+        c.rounded_rectangle([k * b, k * b, (en - k) * b - 1, (boy - k) * b - 1], radius=max(1, 4 - k) * b, fill=_piksel(d["zemin"]))
+    elif d["zemin"] is not None:
+        c.rounded_rectangle([0, 0, en * b - 1, boy * b - 1], radius=4 * b, fill=_piksel(d["kenar"]))
+        c.rounded_rectangle([0, 0, en * b - 1, (boy - 3) * b - 1], radius=4 * b, fill=_piksel(d["zemin"]))
+        c.rectangle([0, (boy - 8) * b, en * b - 1, (boy - 3) * b - 1], fill=_piksel(d["zemin"]))   # alt kenar düz çizgi
     yazi = _yazi(int(round(boy * 0.40 * b)))
     aralik = 1 * b
     w = _aralikli_en(c, metin, yazi, aralik)
     kutu = c.textbbox((0, 0), "DEHK", font=yazi)   # büyük harf yüksekliğine göre ortala (İ / Ş'nin noktası kaydırmasın)
     x = (en * b - w) / 2.0
-    y = ((boy - 3) * b - (kutu[3] + kutu[1])) / 2.0
+    y = ((boy - alt) * b - (kutu[3] + kutu[1])) / 2.0
     g = d.get("golge")
     if g is not None:
         _aralikli_yaz(c, x, y + 1 * b, metin, yazi, aralik, (g[0], g[1], g[2], int(round(g[3] * 255))))
@@ -228,6 +302,8 @@ def boyali(resim, kutu, palet):
     levha = palet.get("levha", SIMDIKI["levha"])
     for i, metin in enumerate(ETIKETLER):
         d = palet[kutu["durum"][i]]
+        if d["zemin"] is None:
+            continue   # saydam düğme (palet Simdiki'nin normal durumu): sahnedeki levha ve yazısı olduğu gibi kalır
         etiket_ciz(r, int(round((kutu["x0"] + kutu["adim"] * i) * o)), int(round(kutu["y0"] * o)),
                    int(round(kutu["en"] * o)), int(round(kutu["boy"] * o)), metin, d, levha)
     return r
@@ -255,8 +331,9 @@ def _renk_satiri(en, palet, boy=54):
                 c.rectangle([xx, 26, xx + 22, 46], outline=(150, 140, 126))
                 c.text((xx + 28, 28), "saydam", font=kucuk, fill=(200, 190, 172))
             else:
-                c.rectangle([xx, 26, xx + 22, 46], fill=tuple(renk), outline=(20, 14, 12))
-                c.text((xx + 28, 28), onalti(renk), font=kucuk, fill=(226, 214, 190))
+                duz = _duz(renk, SIMDIKI["levha"])
+                c.rectangle([xx, 26, xx + 22, 46], fill=duz, outline=(20, 14, 12))
+                c.text((xx + 28, 28), onalti(duz) + ("*" if len(renk) > 3 else ""), font=kucuk, fill=(226, 214, 190))
             xx += 104
         x += 104 * 3 + 30
     return b
@@ -272,31 +349,35 @@ def _ust_uste(parcalar, zemin=(34, 26, 22)):
     return t
 
 
-def onizleme(klasor, genis_yol, serit_yol):
+def onizleme(klasor, genis_yol, serit_yol, vurgu=False):
+    """vurgu=False: PALETLER (palet_N_*.png, karsilastirma.png); True: VURGULAR (vurgu_N_*.png, karsilastirma2.png)."""
     os.makedirs(klasor, exist_ok=True)
     genis = Image.open(genis_yol).convert("RGB")
     serit = Image.open(serit_yol).convert("RGB")
     yollar = []
-    karsilastirma = [_baslik(serit.width, "Ayarlar · çekmece etiketleri: paletler (DİL = üzerine gelinmiş, ŞEHİR = seçili, öbürleri normal)", 48, 22)]
-    for i, p in enumerate([SIMDIKI] + PALETLER):
+    liste, enum, on_ek, ozet = (VURGULAR, "AysEtiketVurgusu", "vurgu", "karsilastirma2.png") if vurgu else (PALETLER, "AysEtiketPaleti", "palet", "karsilastirma.png")
+    ust = "Ayarlar · çekmece etiketleri: %s (DİL = üzerine gelinmiş, ŞEHİR = seçili, öbürleri normal)" % (
+        "üstünde / seçili kombinasyonları, normal aynı" if vurgu else "paletler")
+    karsilastirma = [_baslik(serit.width, ust, 48, 22)]
+    for i, p in enumerate([SIMDIKI] + liste):
         g = genis if i == 0 else boyali(genis, GENIS_KUTU, p)
         s = serit if i == 0 else boyali(serit, SERIT_KUTU, p)
-        karsilastirma += [_baslik(serit.width, p["ad"] + "   ·   AysEtiketPaleti.%s = %d" % (p["enum"], i)), s]
+        karsilastirma += [_baslik(serit.width, ("0 · Şimdiki (sarı seçili, lacivert üstünde)" if i == 0 else p["ad"]) + "   ·   %s.%s = %d" % (enum, p["enum"], i), 40, 17 if vurgu else 20), s]
         if i == 0:
             continue
         # tek palet: tezgâhlı geniş görüntü (DİL seçili, ŞEHİR üstünde) + şerit (2 kat büyütülmüş orta kısım) + renk kodları
         buyuk = s.crop((0, 40, min(s.width, genis.width // 2), 110)).resize((min(s.width, genis.width // 2) * 2, 140), Image.LANCZOS)
         tek = _ust_uste([
-            _baslik(genis.width, p["ad"] + "   ·   AysEtiketPaleti.%s = %d" % (p["enum"], i), 48, 22),
+            _baslik(genis.width, p["ad"] + "   ·   %s.%s = %d" % (enum, p["enum"], i), 48, 22),
             g.crop((0, 0, genis.width, min(genis.height, 400))),
             _baslik(genis.width, "yakından (2×): DİL = üzerine gelinmiş, ŞEHİR = seçili, SES = normal", 34, 16),
             buyuk,
             _renk_satiri(genis.width, p),
         ])
-        yol = os.path.join(klasor, "palet_%d_%s.png" % (i, p["enum"].lower()))
+        yol = os.path.join(klasor, "%s_%d_%s.png" % (on_ek, i, p["enum"].lower()))
         tek.save(yol)
         yollar.append(yol)
-    yol = os.path.join(klasor, "karsilastirma.png")
+    yol = os.path.join(klasor, ozet)
     _ust_uste(karsilastirma).save(yol)
     yollar.append(yol)
     for y in yollar:
@@ -319,8 +400,8 @@ def main():
             raise SystemExit(1)
     elif a[0] == "--kontrast":
         kontrast_dok()
-    elif a[0] == "--onizleme" and len(a) == 4:
-        onizleme(a[1], a[2], a[3])
+    elif a[0] in ("--onizleme", "--onizleme-vurgu") and len(a) == 4:
+        onizleme(a[1], a[2], a[3], vurgu=a[0] == "--onizleme-vurgu")
     else:
         print(__doc__)
         raise SystemExit(2)
