@@ -40,6 +40,22 @@ namespace KuryeTycoon
     /// <see cref="KbzYaziEnAz"/>'a kadar küçülür, o da yetmezse pano ışık anahtarının üstüne kadar uzar. Hiçbiri sığmıyorsa,
     /// pano ekranın dışında kalıyorsa (dar pencerede sahnenin solu kırpılır) ya da yazı ekranda okunmayacak kadar
     /// küçülüyorsa pano gizlenir ve ESKİ açıklama geri gelir (toon: dalgalı afiş; klasik: üst satır): açıklamasız kalmaz.
+    ///
+    /// u378 (Erman: "Bağlı olmasına gerek yok, anahtarlığı daha da yukarı al, altına afişi duvara yapıştır"): bez artık iple
+    /// ASILI DEĞİL, askılığın hemen altında duvara YAPIŞTIRILMIŞ (<see cref="KysBezIpli"/> = false; true → yukarıda anlatılan
+    /// u377 ipli hâl, birebir). Yapışık hâlde yukarıdakilerden farklı olan:
+    ///  • İp, ilmek, düğüm yok; kuşgözü yok (doku: bez_pano_duz.png, aynı kumaş; gölgesi bezin dibinde: duvara oturmuş).
+    ///  • Dört köşede köşeyi çapraz kesen birer kâğıt bant parçası (ödül duvarındaki notların bandı: OdulArayuz/bant_toon.png,
+    ///    klasikte bant.png; her biri biraz farklı açıda, elle yapıştırılmış gibi). Bant dokusu yoksa bantsız çizilir.
+    ///  • Esinti yok: bez ve yazı sabit (her karede yeniden çizilmez). Dikişler, 9 dilim, yazı sığdırma, ışık / gece kararması aynı.
+    ///  • Yatay: duvara yapışık olduğu için sağındaki DİK BORUNUN önüne geçemez: sağ sınır borunun sol kenarı (boru ışık
+    ///    anahtarının ekseninde: canli > isikAnahtari'nın ortası; payı <see cref="KbzBoruPay"/>). Askılığa ortalanır, sığmazsa sola
+    ///    kayar; hedef en <see cref="KbzEnYapisik"/> (klasikte askılık kadrajın solunda, boruya kadar ~160 px: pano dar ve boylu).
+    ///  • Dikey: anahtarların / "Ana menü" etiketinin altı + <see cref="KbzUstBoslukYapisik"/>; alt sınır önce SİGORTA KUTUSUNUN
+    ///    üstü (<see cref="KbzSigortaPay"/> boşlukla; yazı gerekirse en küçük boya iner), ancak o da yetmezse kutunun önüne taşar.
+    ///    Askılık u378'de yukarı alındı (Tools/Blender/kayitlar_sahne.py > KYS_ASKI_YUKARI: toon 8 cm, klasik 5 cm): yeni
+    ///    üretimde arada ~88 px (toon) / ~114 px (klasik) yer var. Yerler yine yerlesim.json'dan: sahne yeniden üretilince
+    ///    kendiliğinden oturur (eski üretimle de çalışır: yer dar olduğu için bez u377'deki gibi kutunun üst bandına iner).
     /// </summary>
     public partial class GameUI
     {
@@ -72,7 +88,25 @@ namespace KuryeTycoon
         /// <summary>Toon: askıdaki "Ana menü" etiketinin dosyada ölçülemediği ilk karedeki boyu ve halkasının kancadan payı (KayitlarToon.uss > .kys-asili).</summary>
         const float KbzEtiketBoy = 118f, KbzEtiketHalka = 7.5f;
 
+        // ---- u378: duvara yapıştırılmış hâl (KysBezIpli = false)
+        /// <summary>Hedef en, en az en, sahnenin sol kenarına pay (bant ucu da sahnede kalsın), anahtarların / etiketin altındaki boşluk.</summary>
+        const float KbzEnYapisik = 256f, KbzEnAzEnYapisik = 130f, KbzSolPayYapisik = 9f, KbzUstBoslukYapisik = 8f;
+        /// <summary>Sağ sınır: dik borunun ekseninden (ışık anahtarının ortası) sola, ışık anahtarının eninin bu oranı kadar
+        /// (anahtar 8 cm: 0,30 → 2,4 cm; boru yarıçapı 0,9 cm + toon konturu + bandın bezden taşan ucu ~6 px + boşluk).</summary>
+        const float KbzBoruPay = 0.30f;
+        /// <summary>Bezin altı ile sigorta kutusunun üstü (damlalığı kapağın ~3 px üstünde) arasındaki boşluk.</summary>
+        const float KbzSigortaPay = 8f;
+        /// <summary>Dar panoda (klasik) yazının yan iç boşluğu: en bu değerin altındaysa KbzIcX yerine KbzIcXDar.</summary>
+        const float KbzDarEn = 200f, KbzIcXDar = 13f;
+        /// <summary>Köşe bantları: çizildiği boy (doku 132 × 44; görünen bant ~27 × 8 px), merkezinin bezin köşesinden içeri payı
+        /// (köşegen boyunca: bezin sivri ucu bandın dışında azıcık görünür) ve dört köşenin açısı (derece, saat yönü; sol üst,
+        /// sağ üst, sol alt, sağ alt: köşeyi çapraz keser, hepsi biraz farklı).</summary>
+        const float KbzBantG = 30f, KbzBantY = 10f, KbzBantIc = 3.6f;
+        static readonly float[] KbzBantAci = { -42f, 47f, 44f, -49f };
+
         VisualElement kbzKok, kbzKutu, kbzKumas, kbzIpler, kbzEski, kbzEtiket;
+        readonly VisualElement[] kbzBant = new VisualElement[4];   // u378: köşe bantları (sol üst, sağ üst, sol alt, sağ alt)
+        float kbzIcX = KbzIcX;   // yazının yan iç boşluğu (dar panoda küçülür)
         Label kbzYazi;
         Texture2D kbzDoku;
         /// <summary>Askılık tahtası ve iki vidası (tasarım px).</summary>
@@ -102,7 +136,9 @@ namespace KuryeTycoon
             var y = kycYer;
             var a = y != null ? y.anahtarlar : null;
             if (kap == null || a == null || a.Length < 2 || a[0] == null || a[a.Length - 1] == null) return;
-            var doku = Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano");
+            // u378: yapışık hâlde kuşgözsüz doku (yoksa kuşgözlüsü: yine çizilir, yalnız köşelerde kuşgözü bandın altından görünür)
+            Texture2D doku = KysBezIpli ? null : Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano_duz");
+            if (doku == null) doku = Resources.Load<Texture2D>("UI/ArayuzToon/bez_pano");
             if (doku == null) return;   // doku üretilmemiş (Tools/kayitlar_bez_pano.py): eski açıklama
 
             // askılık tahtası ve vidaları: dosyadan (u374 üretimi); yoksa kanca aralığından (UiKayitlarKazima.cs'teki oranlar)
@@ -140,19 +176,38 @@ namespace KuryeTycoon
             kbzYazi.style.fontSize = 12f;
             kbzYazi.style.left = KbzIcX; kbzYazi.style.right = KbzIcX;
             kbzYazi.style.top = KbzIcY - 1f; kbzYazi.style.bottom = KbzIcY + 1f;   // kumaşın gölgesi altta: yazı gözle ortada dursun
-            kbzIpler = U.Gecirgen(kbzKok, "kys-bez-katman");   // ipler bezin ÜSTÜNDE: ucu kuşgözüne düğümlü
             if (kysToon) AmToonYaziUygula(kbzKutu);   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
             kbzKumas.generateVisualContent += KysBezKumasCiz;
-            kbzIpler.generateVisualContent += KysBezIpCiz;
             kbzYazi.RegisterCallback<GeometryChangedEvent>(_ => { KysBezSigdir(); KysBezGoster(); });
-            kbzKok.schedule.Execute(() =>
+            if (KysBezIpli)
             {
-                if (kbzKumas == null || !kbzGorunur) return;
-                kbzT = Time.realtimeSinceStartup;
-                kbzKumas.MarkDirtyRepaint();
-                kbzIpler.MarkDirtyRepaint();
-                kbzYazi.style.translate = new Translate(kbzYaziKay.x, kbzYaziKay.y);
-            }).Every(16);
+                kbzIpler = U.Gecirgen(kbzKok, "kys-bez-katman");   // ipler bezin ÜSTÜNDE: ucu kuşgözüne düğümlü
+                kbzIpler.generateVisualContent += KysBezIpCiz;
+                kbzKok.schedule.Execute(() =>
+                {
+                    if (kbzKumas == null || !kbzGorunur) return;
+                    kbzT = Time.realtimeSinceStartup;
+                    kbzKumas.MarkDirtyRepaint();
+                    kbzIpler.MarkDirtyRepaint();
+                    kbzYazi.style.translate = new Translate(kbzYaziKay.x, kbzYaziKay.y);
+                }).Every(16);
+            }
+            else
+            {
+                // u378: duvara yapışık: ip ve esinti yok (bez bir kez çizilir); dört köşede kâğıt bant (ödül duvarındaki notların bandı)
+                var bantDoku = Resources.Load<Texture2D>(kysToon ? "UI/OdulArayuz/bant_toon" : "UI/OdulArayuz/bant");
+                if (bantDoku == null) bantDoku = Resources.Load<Texture2D>(kysToon ? "UI/OdulArayuz/bant" : "UI/OdulArayuz/bant_toon");
+                for (int i = 0; bantDoku != null && i < kbzBant.Length; i++)
+                {
+                    var b = U.Gecirgen(kbzKutu, "kys-bez-bant");   // kumaşın ve yazının üstünde (yazı köşelere uzanmaz)
+                    b.style.backgroundImage = new StyleBackground(bantDoku);
+                    b.style.width = KbzBantG;
+                    b.style.height = KbzBantY;
+                    b.style.rotate = new Rotate(new Angle(KbzBantAci[i], AngleUnit.Degree));
+                    kbzBant[i] = b;
+                }
+                KysBezBantYerles();
+            }
 
             // ilk kare: henüz ölçülmedi, pano gizli (KysBezGoster karar verir). Toon'da eski afiş de o ana kadar gizli (ekran
             // açılırken bir kare görünüp kaybolmasın; sahnede serbest durduğu için yerleşimi etkilemez); klasikte açıklama üst
@@ -188,7 +243,7 @@ namespace KuryeTycoon
                 if (k != null && KysAsiliKanca < k.Length && k[KysAsiliKanca] != null && k[KysAsiliKanca].Gecerli) kanca = k[KysAsiliKanca].py * ty;
                 ust = Mathf.Max(ust, kanca + (eb - KbzEtiketHalka) / Mathf.Max(0.05f, olcek));
             }
-            ust += KbzUstBosluk;
+            ust += KysBezIpli ? KbzUstBosluk : KbzUstBoslukYapisik;
 
             // alt sınır: ışık anahtarının üstü
             float alt = ust + KbzEnCokBoy;
@@ -208,11 +263,19 @@ namespace KuryeTycoon
                     float nx0 = (n.x - n.g * 0.5f) * tg, ny0 = n.y * ty - n.b * tg * 0.5f, ny1 = n.y * ty + n.b * tg * 0.5f;
                     if (nx0 > cx && ny1 > ust - KbzKenarPay && ny0 < alt + KbzKenarPay) sag = Mathf.Min(sag, nx0 - KbzKenarPay);
                 }
-            float x0 = Mathf.Max(sol, cx - KbzEn * 0.5f);
-            float x1 = Mathf.Min(sag, x0 + KbzEn);
-            if (x1 - x0 < KbzEn) x0 = Mathf.Max(sol, x1 - KbzEn);   // sağda yer azsa sola doğru tamamla
+            float hedefEn = KbzEn, enAzEn = KbzEnAzEn;
+            if (!KysBezIpli)
+            {
+                // u378: duvara yapışık bez dik borunun önüne geçemez (boru ışık anahtarının ekseninde iner)
+                hedefEn = KbzEnYapisik; enAzEn = KbzEnAzEnYapisik; sol = KbzSolPayYapisik;
+                if (ia != null && ia.Gecerli && (ia.x0 + ia.x1) * 0.5f * tg > cx)
+                    sag = Mathf.Min(sag, ((ia.x0 + ia.x1) * 0.5f - (ia.x1 - ia.x0) * KbzBoruPay) * tg);
+            }
+            float x0 = Mathf.Max(sol, cx - hedefEn * 0.5f);
+            float x1 = Mathf.Min(sag, x0 + hedefEn);
+            if (x1 - x0 < hedefEn) x0 = Mathf.Max(sol, x1 - hedefEn);   // sağda yer azsa sola doğru tamamla
             float en = x1 - x0;
-            bool oldu = en >= KbzEnAzEn && alt - ust >= KbzEnAzBoy;
+            bool oldu = en >= enAzEn && alt - ust >= KbzEnAzBoy;
 
             kbzX = Mathf.Round(x0);
             kbzY = Mathf.Round(ust);
@@ -222,13 +285,22 @@ namespace KuryeTycoon
             kbzTercihH = Mathf.Min(KbzTercihBoy, kbzEnCokH);
             var sg = y.sigorta;
             if (sg != null && sg.Gecerli && sg.x1 * tg > x0 && sg.x0 * tg < x1 && sg.y1 * ty > ust)
-                kbzTercihH = Mathf.Clamp(Mathf.Lerp(sg.y0, sg.y1, KbzSigortaBant) * ty - ust, KbzEnAzBoy, kbzTercihH);
+            {
+                if (KysBezIpli) kbzTercihH = Mathf.Clamp(Mathf.Lerp(sg.y0, sg.y1, KbzSigortaBant) * ty - ust, KbzEnAzBoy, kbzTercihH);
+                // u378: yapışık bez kutunun ÜSTÜNDE biter (kutuya değmez); yer en az boydan kısaysa (eski üretim: askılık
+                // aşağıda) eskisi gibi kutunun boş üst bandına kadar iner
+                else if (sg.y0 * ty - KbzSigortaPay - ust >= KbzEnAzBoy) kbzTercihH = Mathf.Min(kbzEnCokH, sg.y0 * ty - KbzSigortaPay - ust);
+                else kbzTercihH = Mathf.Clamp(Mathf.Lerp(sg.y0, sg.y1, KbzSigortaBant) * ty - ust, KbzEnAzBoy, kbzTercihH);
+            }
+            kbzIcX = !KysBezIpli && kbzG < KbzDarEn ? KbzIcXDar : KbzIcX;
+            if (kbzYazi != null) { kbzYazi.style.left = kbzIcX; kbzYazi.style.right = kbzIcX; }
             kbzKutu.style.left = kbzX;
             kbzKutu.style.top = kbzY;
             kbzKutu.style.width = Mathf.Max(1f, kbzG);
             if (kbzH < 1f) { kbzH = Mathf.Max(KbzEnAzBoy, kbzTercihH); kbzKutu.style.height = kbzH; }
             if (!oldu) { kbzSigdi = false; kbzSigAnahtar = "dar"; }   // dil:yok
             else if (kbzSigAnahtar == "dar") kbzSigAnahtar = null;   // dil:yok
+            KysBezBantYerles();
             return oldu;
         }
 
@@ -247,17 +319,24 @@ namespace KuryeTycoon
             var o = SigOlc(l);
             if (o == null) return;   // henüz yerleşmedi: sonraki yerleşim olayında yeniden
             kbzSigAnahtar = anahtar;
-            float en = (kbzG - 2f * KbzIcX) * 0.96f;   // ölçü payı: yazı tipinin iç boşlukları ve yuvarlama
+            float en = (kbzG - 2f * kbzIcX) * 0.96f;   // ölçü payı: yazı tipinin iç boşlukları ve yuvarlama
             float satirOran = o.satirY / o.f0;
             float secilen = 0f;
             int satir = 0;
             // 1) rahat boyda, sigorta kutusunun üst bandını geçmeden; 2) rahat boyda, tercih edilen boyu aşmadan;
             // 3) tercih edilen boyda, yazı en aza kadar küçülerek; 4) pano uzayabildiği kadar (ışık anahtarının üstüne dek)
             float tercih = Mathf.Min(KbzTercihBoy, kbzEnCokH);
+            // u378 yapışık: 1) rahat boyda, sigorta kutusunun üstünde; 2) yazı en aza kadar küçülerek yine kutunun üstünde;
+            // 3) rahat boyda kutunun önüne taşarak; 4) en küçük yazıyla, uzayabildiği kadar
             for (int tur = 0; tur < 4 && secilen <= 0f; tur++)
             {
                 float altBoy = tur < 2 ? KbzYaziRahat : KbzYaziEnAz;
                 float enCokH = tur == 0 ? kbzTercihH : tur < 3 ? tercih : kbzEnCokH;
+                if (!KysBezIpli)
+                {
+                    altBoy = tur == 0 || tur == 2 ? KbzYaziRahat : KbzYaziEnAz;
+                    enCokH = tur < 2 ? kbzTercihH : kbzEnCokH;
+                }
                 // sığan boylar içinde en iyisi: büyük yazı, ama çeyrek punto için fazladan satır açılmaz (satır başına ceza)
                 float enIyi = 0f;
                 for (float f = KbzYaziEnCok; f >= altBoy - 0.01f; f -= 0.25f)
@@ -275,7 +354,24 @@ namespace KuryeTycoon
             kbzKutu.style.height = kbzH;
             l.style.fontSize = secilen;
             kbzKumas.MarkDirtyRepaint();
-            kbzIpler.MarkDirtyRepaint();
+            kbzIpler?.MarkDirtyRepaint();
+            KysBezBantYerles();
+        }
+
+        /// <summary>u378: köşe bantlarını bezin o anki boyuna göre yerleştirir (merkezleri köşeden KbzBantIc kadar içeride; bant
+        /// kendi merkezinde döner). Bant yoksa (ipli hâl, doku yok) bir şey yapmaz.</summary>
+        void KysBezBantYerles()
+        {
+            if (kbzBant[0] == null || kbzG < 2f || kbzH < 2f) return;
+            for (int i = 0; i < kbzBant.Length; i++)
+            {
+                var b = kbzBant[i];
+                if (b == null) continue;
+                float mx = (i & 1) == 0 ? KbzBantIc : kbzG - KbzBantIc;
+                float my = i < 2 ? KbzBantIc : kbzH - KbzBantIc;
+                b.style.left = mx - KbzBantG * 0.5f;
+                b.style.top = my - KbzBantY * 0.5f;
+            }
         }
 
         /// <summary>KysOlcekle'den (sahnenin ekrandaki yeri: tuvalin sol üst köşesi, panel px): yer yeniden hesaplanır (ölçek
@@ -311,7 +407,7 @@ namespace KuryeTycoon
             bool gorunur = kbzSigdi
                 && kbzYaziBoy * olcek >= KbzYaziEnAzEkran
                 && ex0 >= -1f && ey0 >= 0f && ex1 <= g + 1f && ey1 <= y + 1f
-                && kbzTuvalX + kbzVidaSol.x * olcek >= 0f && kbzTuvalY + kbzVidaSol.y * olcek >= 0f;   // asıldığı tahta da ekranda
+                && (!KysBezIpli || (kbzTuvalX + kbzVidaSol.x * olcek >= 0f && kbzTuvalY + kbzVidaSol.y * olcek >= 0f));   // ipli: asıldığı tahta da ekranda
             kbzGorunur = gorunur;
             kbzKok.style.visibility = gorunur ? Visibility.Visible : Visibility.Hidden;
             kbzEski.style.display = gorunur ? DisplayStyle.None : DisplayStyle.Flex;
@@ -326,6 +422,7 @@ namespace KuryeTycoon
         /// </summary>
         Vector2 KysBezKayma(float x, float y, float g, float h)
         {
+            if (!KysBezIpli) return Vector2.zero;   // u378: duvara yapışık, kıpırdamaz
             float t = kbzT, faz = kbzFaz;
             float es = 0.55f + 0.30f * Mathf.Sin(t * 0.13f) * Mathf.Sin(t * 0.07f + 1.3f) + 0.25f * Mathf.Max(0f, Mathf.Sin(t * 0.09f + 0.7f)) * Mathf.Max(0f, Mathf.Sin(t * 0.42f));
             float v = Mathf.Clamp01(y / Mathf.Max(1f, h));
@@ -531,6 +628,8 @@ namespace KuryeTycoon
         void KysBezSifirla()
         {
             kbzKok = kbzKutu = kbzKumas = kbzIpler = kbzEski = kbzEtiket = null;
+            for (int i = 0; i < kbzBant.Length; i++) kbzBant[i] = null;
+            kbzIcX = KbzIcX;
             kbzYazi = null;
             kbzDoku = null;
             kbzTahtaX0 = kbzTahtaX1 = kbzTahtaAlt = kbzKancaY = 0f;

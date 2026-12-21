@@ -1,5 +1,8 @@
 # Kurye Tycoon · Kayıtlı oyunlar ekranı: açıklama yazısının DİKDÖRTGEN bez panosu (u377 deneme; UiKayitlarBez.cs).
-# Çıktı: Resources/UI/ArayuzToon/bez_pano.png
+# Çıktı: Resources/UI/ArayuzToon/bez_pano.png (u377: iple asılı; kuşgözlü) ve bez_pano_duz.png (u378: duvara bantla
+# YAPIŞTIRILMIŞ; UiKayitlarSahne.cs > KysBezIpli = false). İkisi aynı kumaş, aynı dosya düzeni; "duz" olanda kuşgözü ve
+# kuşgözlerinden inen gergi kırışıkları yok (asılı değil, köşeleri bantlı: bantları arayüz çizer, OdulArayuz/bant*.png),
+# gölgesi duvara oturmuş (kayması 2,6 × 4,0 → 1,1 × 1,7 px, biraz daha soluk).
 #
 # Dalgalı bez afişin (bez_afis.png; Tools/Blender/kurulum_form.py > esya_bez_afis, 3B + toon) KUMAŞINDAN türetilir: aynı
 # keten rengi, aynı dokuma (afişin içinden alınan ince doku), aynı kıvrım / leke tonları, aynı kenar bandı, pirinç
@@ -33,6 +36,8 @@ BANT = 6.75              # kenar bandının eni (afişte 13,5 doku pikseli)
 KOSE = 1.6               # köşe yuvarlaklığı
 KUSGOZU = (8.8, 8.4, 5.0, 2.7)   # kuşgözü: merkez (bezin köşesinden x, y), dış ve delik yarıçapı (afişten ölçüldü)
 GOLGE = (2.6, 4.0)       # toon gölgenin kayması (sağa, aşağı)
+GOLGE_DUZ = (1.1, 1.7)   # u378 duvara yapışık bez: gölge bezin hemen dibinde
+GOLGE_ALFA_DUZ = 88
 
 # ---- renkler (afişten ölçüldü)
 KETEN = np.array([218, 202, 172], np.float32)
@@ -79,7 +84,8 @@ def maske(ciz, w, h):
     return np.asarray(m.resize((w, h), Image.LANCZOS), np.float32) / 255.0
 
 
-def uret():
+def uret(yapisik=False):
+    """yapisik = False: bez_pano.png (iple asılı, kuşgözlü); True: bez_pano_duz.png (duvara bantlı: kuşgözü ve gergi yok)."""
     w, h = G * K, Y * K
     dokuma, ton = afis_dokusu()
 
@@ -96,7 +102,7 @@ def uret():
     # kuşgözlerinden aşağı inen hafif gergi kırışıkları (asılı bez: ağırlık köşelerden taşınır)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     gergi = np.zeros((h, w), np.float32)
-    for kx, yon in ((x0 + KUSGOZU[0], 1.0), (x1 - KUSGOZU[0], -1.0)):
+    for kx, yon in (() if yapisik else ((x0 + KUSGOZU[0], 1.0), (x1 - KUSGOZU[0], -1.0))):
         dx = (xx / K - kx) * yon
         dy = yy / K - (y0 + KUSGOZU[1])
         r = np.hypot(dx, dy)
@@ -129,8 +135,8 @@ def uret():
     kat2 = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(kat2)
     s = K * SS
-    for kx, ky in ((x0 + KUSGOZU[0], y0 + KUSGOZU[1]), (x1 - KUSGOZU[0], y0 + KUSGOZU[1]),
-                   (x0 + KUSGOZU[0], y1 - KUSGOZU[1]), (x1 - KUSGOZU[0], y1 - KUSGOZU[1])):
+    for kx, ky in (() if yapisik else ((x0 + KUSGOZU[0], y0 + KUSGOZU[1]), (x1 - KUSGOZU[0], y0 + KUSGOZU[1]),
+                                       (x0 + KUSGOZU[0], y1 - KUSGOZU[1]), (x1 - KUSGOZU[0], y1 - KUSGOZU[1]))):
         ro, ri = KUSGOZU[2], KUSGOZU[3]
 
         def daire(cx, cy, r, renk):
@@ -147,12 +153,13 @@ def uret():
     img.alpha_composite(kat2)
 
     # toon gölge: bezin sağa-aşağı kaymış düz lavanta kopyası, kenarı çok az yumuşak
+    gk, ga = (GOLGE_DUZ, GOLGE_ALFA_DUZ) if yapisik else (GOLGE, GOLGE_ALFA)
     gm = Image.new("L", (w * SS, h * SS), 0)
-    ImageDraw.Draw(gm).rounded_rectangle([(x0 + GOLGE[0]) * s, (y0 + GOLGE[1]) * s, (x1 + GOLGE[0]) * s - 1, (y1 + GOLGE[1]) * s - 1],
+    ImageDraw.Draw(gm).rounded_rectangle([(x0 + gk[0]) * s, (y0 + gk[1]) * s, (x1 + gk[0]) * s - 1, (y1 + gk[1]) * s - 1],
                                          radius=(KOSE + 0.6) * s, fill=255)
     gm = gm.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.9))
     golge = Image.new("RGBA", (w, h), GOLGE_RENK + (0,))
-    golge.putalpha(Image.fromarray((np.asarray(gm, np.float32) * (GOLGE_ALFA / 255.0)).astype(np.uint8)))
+    golge.putalpha(Image.fromarray((np.asarray(gm, np.float32) * (ga / 255.0)).astype(np.uint8)))
     pano = Image.alpha_composite(golge, img)
 
     # dosya: üstte pano, altta dikiş parçası
@@ -175,10 +182,11 @@ def uret():
     a[h:, :, 1][a[h:, :, 3] == 0] = DIKIS[1]
     a[h:, :, 2][a[h:, :, 3] == 0] = DIKIS[2]
     os.makedirs(CIKTI, exist_ok=True)
-    yol = os.path.join(CIKTI, "bez_pano.png")
+    yol = os.path.join(CIKTI, "bez_pano_duz.png" if yapisik else "bez_pano.png")
     Image.fromarray(a, "RGBA").save(yol, optimize=True)
     print("yazıldı:", yol, a.shape[1], "x", a.shape[0])
 
 
 if __name__ == "__main__":
     uret()
+    uret(yapisik=True)

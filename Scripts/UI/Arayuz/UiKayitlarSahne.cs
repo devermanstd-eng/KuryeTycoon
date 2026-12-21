@@ -227,6 +227,12 @@ namespace KuryeTycoon
         /// toon'da panonun üstündeki dalgalı bez afiş (UiKayitlarAfis.cs, bez_afis.png), klasikte üst satırdaki açıklama. Eski
         /// kod duruyor; Erman beğenmezse yalnız bunu false yapmak yeter. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
         static readonly bool KysAfisBaslikAlti = true;
+        /// <summary>u378 (Erman: "Bağlı olmasına gerek yok, anahtarlığı daha da yukarı al, altına afişi duvara yapıştır"): yukarıdaki
+        /// bez pano iple asılı değil, askılığın altında duvara YAPIŞTIRILMIŞ: ip ve esinti yok, dört köşesinde kâğıt bant, kuşgözsüz
+        /// doku (ArayuzToon/bez_pano_duz.png), sağındaki dik boruya ve altındaki sigorta kutusuna değmez (UiKayitlarBez.cs).
+        /// true → u377'deki hâl, birebir: tahtanın iki vidasına iple asılı, esintide salınan pano (kod ve doku duruyor).
+        /// Yalnız KysAfisBaslikAlti açıkken anlamlı.</summary>
+        static readonly bool KysBezIpli = false;
 
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
@@ -343,8 +349,9 @@ namespace KuryeTycoon
             // u372 deneme: başlık anahtar askısının tahtasına kazınır, eski başlık / tabela gizlenir (UiKayitlarKazima.cs >
             // KysBaslikKazima; sığmazsa ya da tahta görünmüyorsa eski başlık kalır)
             KysKazimaKur(baslikYazi, Dil.L("Kayıtlı oyunlar"));
-            // u377 deneme: açıklama askılığın altına asılı dikdörtgen bez panoda; eski açıklama (toon: dalgalı afiş, klasik:
-            // üst satır) gizlenir (UiKayitlarBez.cs; anahtar: KysAfisBaslikAlti; yer yoksa ya da pano ekrana sığmıyorsa eskisi kalır)
+            // u377 deneme: açıklama askılığın altında dikdörtgen bez panoda (u378: iple asılı değil, duvara bantla yapıştırılmış;
+            // KysBezIpli); eski açıklama (toon: dalgalı afiş, klasik: üst satır) gizlenir (UiKayitlarBez.cs; anahtar:
+            // KysAfisBaslikAlti; yer yoksa ya da pano ekrana sığmıyorsa eskisi kalır)
             KysBezKur(aciklamaYazi, geriDg);
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
@@ -410,7 +417,13 @@ namespace KuryeTycoon
                 // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
                 geri.BringToFront();
             }
-            Yerlestir(baslik, KysBaslikYer, true);
+            // u378: askılık yukarı alındı (toon 8 cm); eski tabela (yalnız kazıma başlık sığmaz / görünmezse geri gelir) eski yerinde
+            // tahtanın üstüne binerdi: tahta dosyada varsa tabela onun üstündeki duvara çıkar (merkezi tahtanın üst kenarından
+            // sahne boyunun %3,4'ü yukarıda; eski üretimde 0,140 - 0,034 > 0,10: yer değişmez)
+            Vector2 baslikYer = KysBaslikYer;
+            var askTahta = kycYer != null ? kycYer.askilik : null;
+            if (askTahta != null && askTahta.Gecerli) baslikYer.y = Mathf.Clamp(askTahta.y0 - 0.034f, 0.03f, KysBaslikYer.y);
+            Yerlestir(baslik, baslikYer, true);
             Yerlestir(aciklama, KysAciklamaYer, true);
             if (aciklama != null) KysAfisKumasKur(aciklama);   // u293: bez afiş gerçek kumaş gibi dalgalanır (UiKayitlarAfis.cs)
         }

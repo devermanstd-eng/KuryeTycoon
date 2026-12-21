@@ -125,11 +125,27 @@ KYS_CIVI_Z = 0.036           # klips panonun asildigi civi: levhanin ust kenarin
 # (+%43; sola 4,5 cm, saga 1,5 cm: sagdaki dik boruyla (KYS_BORU_X, yuzeyi -0.759) arasinda 2,6 cm kalir), kancalar citayla
 # birlikte acilir (aralik 0.045 -> 0.062). Klasikte kadrajin sol kenari duvarda x = -0.947: cita sola genisleyemez, yalniz saga
 # (0.140 -> 0.155, +%11; kanca araligi 0.045 -> 0.050; soldaki anahtar kesiti kadrajin icinde kalir).
-KYS_ASKI = dict(x0=-0.940, x1=-0.785, z0=1.808, z1=1.848)
+# u378 (Erman: "anahtarligi daha da yukari al, altina afisi duvara yapistir"; aciklama bezi artik askiligin ALTINDA duvara bantli:
+# UiKayitlarBez.cs): cita yukari alindi, boyu ve eni ayni: toon'da 8 cm (alt kenar 1.808 -> 1.888, ust 1.848 -> 1.928), klasikte
+# 5 cm (1.808 -> 1.858, 1.848 -> 1.898). Kancalar, halkalar, anahtarlar, kesitler ve yerlesim.json > canli > askilik / anahtarlar
+# hepsi z0 / z1'den hesaplandigi icin birlikte gider (arayuzdeki kazima baslik, "Ana menu" etiketi ve bez yerlerini dosyadan okur).
+# Neden bu kadar:
+#   - altta (toon): orta kancadaki "Ana menu" etiketinin ucu ile sigorta kutusunun ustu (z 1.635 + damlalik) arasi resimde
+#     ~27 px'ten ~96 px'e cikar: bez (boruya degmesin diye 256 px eninde) en uzun dilde bile (4 satir, ~75-90 px) kutuya degmeden sigar.
+#   - altta (klasik): etiket yok, anahtarlarin ucu ile kutu arasi ~73 px'ten ~124 px'e cikar (klasikte bez dar: ~158 px, 5-8 satir).
+#   - ustte (toon): citanin ust kenari (1.928) ahsap panonun ust kenariyla (KYS_PANO z1 = 1.93) ayni hizaya gelir. Ustunde yalniz bos
+#     duvar var: yatay kablo kanali (KYS_KANAL_Z) borunun SAGINDAN baslar (x >= -0.738), boru kelepcesi z = 1.98'de ve x -0.775..
+#     -0.725'te (cita x1 = -0.785: yanindan gecer, 5 cm de altinda), kadrajin ust kenari z ~ 2.02 (cita resimde ustten ~82 px
+#     asagida). 21:9 pencerede toon ustten en cok ~65 px kirpilir: cita yine kadrajda kalir (daha yukari tasinirsa cikar).
+#   - ustte (klasik): cevre ayni (bos duvar), ama arayuzun ust satirinin arkasindaki yumusak golge (kys-ust-golge: ustte koyu, 210 px'te
+#     biter) citayi karartir: 8 cm'de kazima baslik ~%27 kararirdi, 5 cm'de ~%13 (cita resimde ustten ~133 px). Bez yine sigar.
+#   Sagdaki dik boruyla yatay aralik iki stilde de degismedi.
+KYS_ASKI_YUKARI = 0.080 if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon" else 0.050   # u378: u374 yerine gore (m); 0.0 = u374 yeri
+KYS_ASKI = dict(x0=-0.940, x1=-0.785, z0=1.808 + KYS_ASKI_YUKARI, z1=1.848 + KYS_ASKI_YUKARI)
 KYS_ASKI_Y = -0.010
 KYS_ANAHTARLAR = ((-0.9125, '#C8331F', 40.0), (-0.8625, '#2F5E8C', -38.0), (-0.8125, '#D9A22E', 44.0))
 if os.environ.get("KURYE_KAYITLAR_STIL", "").strip().lower() == "toon":
-    KYS_ASKI = dict(x0=-0.985, x1=-0.785, z0=1.808, z1=1.848)
+    KYS_ASKI = dict(x0=-0.985, x1=-0.785, z0=1.808 + KYS_ASKI_YUKARI, z1=1.848 + KYS_ASKI_YUKARI)
     KYS_ANAHTARLAR = ((-0.947, '#C8331F', 40.0), (-0.885, '#2F5E8C', -38.0), (-0.823, '#D9A22E', 44.0))
 KYS_ASKI_VIDA = 0.012        # citanin iki vidasi: yan kenarlardan bu kadar iceride (yaricap 0.0035)
 # Citaya KAZINAN baslik (arayuz yazar: UiKayitlarKazima.cs; yerlesim.json > canli > askilik): yazi alani iki vidanin ARASI
