@@ -253,6 +253,12 @@ namespace KuryeTycoon
         /// KysBezTutturma = ArkadanBant iken anlamlı. false → u379 görünümü, birebir (düz kenarlı, kenar bantlı, dikişli pano;
         /// bez_pano_serbest.png). (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
         static readonly bool KysBezGercekci = true;
+        /// <summary>u388 (Erman: "Bunun üstünde yazanları örgü gibi yazmak istiyorum, fontla yazınca kötü duruyor, yapay duruyor."):
+        /// açıklama bezinin yazısı kumaşa iplikle işlenmiş NAKIŞ olarak çizilir (sap işi; UiKayitlarBez.cs > "nakış yazı"; resimler
+        /// ArayuzToon/BezNakis/nakis_&lt;stil&gt;_&lt;dil&gt;.png, üretici Tools/kayitlar_bez_nakis.py). false → eski, yazı tipiyle çizilen
+        /// yazı (Label), birebir. O dilin resmi yoksa, çeviri resimden sonra değişmişse ya da resim beze sığmıyorsa da kendiliğinden
+        /// eski yazıya düşer. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysBezNakis = true;
 
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;

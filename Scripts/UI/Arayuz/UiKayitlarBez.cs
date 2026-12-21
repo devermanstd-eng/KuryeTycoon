@@ -89,6 +89,20 @@ namespace KuryeTycoon
     ///  • Gölge: sahnenin ışığına göre SOLA AŞAĞI (lamba sağ üstte; u379'da sağa aşağıydı), iki kat (dipte keskin + kalktıkça
     ///    uzaklaşan yumuşak); biçimi bezi izler (sarkık üst kenar, kıvrık köşe, saçak).
     ///  • Hareket: aynı salınım; ek olarak alt kenar biraz daha geç gelir (<see cref="KbgAltGecikme"/>).
+    ///
+    /// u388 (Erman: "Bunun üstünde yazanları örgü gibi yazmak istiyorum, fontla yazınca kötü duruyor, yapay duruyor."):
+    /// yazı artık yazı tipiyle çizilen Label değil, kumaşa İPLİKLE İŞLENMİŞ NAKIŞ (<see cref="KysBezNakis"/> = true; false →
+    /// yukarıdaki Label yazısı, birebir). Dosyanın sonundaki "nakış yazı" bölümü; resimler ArayuzToon/BezNakis/
+    /// nakis_&lt;stil&gt;_&lt;dil&gt;.png + dizin nakis.txt, üretici Tools/kayitlar_bez_nakis.py (sap işi / iğne ardı: harfin orta
+    /// çizgisi boyunca uç uca bükümlü iplik dikişleri, noktalar düğüm; her dil × iki stil için önceden üretilir, satır
+    /// kırılımı arayüzdeki sığdırmayla aynı kuralla).
+    ///  • Bezin boyu yazıdan değil RESİMDEN türetilir (dizindeki yazı bloğu boyu + iç boşluk); resim bezin enine sığmıyorsa
+    ///    <see cref="KbnEnAzOlcek"/>'e kadar küçültülür.
+    ///  • Resim düz bir öğe değil ızgara AĞ: her noktası kumaşın o noktasıyla birlikte kayar (durgun sarkma + salınım; Label
+    ///    yalnız bezin ortasıyla kayıp dönüyordu). Işık katmanının (kırışık ve dalga gölgesi) ALTINDA: gölge ipliğin de
+    ///    üstünden geçer; gece kararması aynı kaptan. "Baskı yenmesi" nakışta çizilmez (iplik kumaşın üstünde durur).
+    ///  • Eski yazıya (Label) düşer: anahtar kapalıysa; o stil / dil için resim ya da dizin satırı yoksa; dizindeki metin özeti
+    ///    ekrandaki metinle uyuşmuyorsa (çeviri değişmiş, resim eski); resim beze sığmıyorsa. Label hep kurulu (gizli) durur.
     /// </summary>
     public partial class GameUI
     {
@@ -183,6 +197,20 @@ namespace KuryeTycoon
         Vertex[] kbzNokta;
         ushort[] kbzDizin;
 
+        // ---- u388: nakış yazı (KysBezNakis; dosyanın sonundaki bölüm)
+        /// <summary>Resim küçültülebildiği en küçük oran (bundan dar bezde dikişler seçilmez: eski yazı) ve ağın ızgarası (hücre).</summary>
+        const float KbnEnAzOlcek = 0.86f;
+        const int KbnNx = 20, KbnNy = 6;
+        VisualElement kbzNakis;
+        Texture2D kbnDoku;
+        /// <summary>Dizinden (tasarım px): resmin eni / boyu (çevresindeki payla), yazı bloğunun eni / boyu, harf boyu.</summary>
+        float kbnEn, kbnBoy, kbnBlokEn, kbnBlokBoy, kbnYaziBoy;
+        /// <summary>Nakış şu an gösteriliyor (resim var ve beze sığdı) ve çizildiği oran (1: dosyadaki boy).</summary>
+        bool kbnAktif;
+        float kbnOlcek = 1f;
+        Vertex[] kbnNokta;
+        ushort[] kbnDizin;
+
         /// <summary>
         /// KysEkranKur'dan, üst satır ve kazıma başlık kurulduktan sonra. eski: açıklamanın bugünkü öğesi (toon: dalgalı afişin
         /// içindeki yazı; klasik: üst satırdaki yazı); pano görünürken gizlenir. etiket: toon'da orta kancaya asılı "Ana menü"
@@ -252,6 +280,12 @@ namespace KuryeTycoon
             kbzYazi.style.left = KbzIcX; kbzYazi.style.right = KbzIcX;
             kbzYazi.style.top = KbzIcY - 1f; kbzYazi.style.bottom = KbzIcY + 1f;   // kumaşın gölgesi altta: yazı gözle ortada dursun
             if (kysToon) AmToonYaziUygula(kbzKutu);   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
+            // u388: nakış yazı (resmi varsa): yazının üstünde, ışık katmanının altında; Label yedek olarak kurulu kalır
+            if (KysBezNakis && KysBezNakisYukle(eski.text))
+            {
+                kbzNakis = U.Gecirgen(kbzKutu, "kys-bez-katman");
+                kbzNakis.generateVisualContent += KysBezNakisCiz;
+            }
             if (kbzGercek)
             {
                 // u380: mürekkep (kumaşa basılmış: tam örtmez); kırışık gölgesi ve baskı yenmesi yazının ÜSTÜNDEKİ katmanda
@@ -276,6 +310,7 @@ namespace KuryeTycoon
                     kbzKumas.MarkDirtyRepaint();
                     kbzIpler?.MarkDirtyRepaint();
                     kbzIsik?.MarkDirtyRepaint();
+                    if (kbnAktif) kbzNakis?.MarkDirtyRepaint();
                     kbzYazi.style.translate = new Translate(kbzYaziKay.x, kbzYaziKay.y);
                     if (KbzSerbest) kbzYazi.style.rotate = new Rotate(new Angle(kbzYaziDon, AngleUnit.Degree));
                 }).Every(16);
@@ -400,6 +435,7 @@ namespace KuryeTycoon
         {
             var l = kbzYazi;
             if (l == null || l.panel == null || kbzKutu == null || kbzSigAnahtar == "dar") return;   // dil:yok
+            if (KysBezNakisSigdir()) return;   // u388: nakış resmi beze sığdı (boy resimden); sığmadıysa aşağıdaki eski yazı
             var fd = l.resolvedStyle.unityFontDefinition;
             string yaziTipi = (fd.fontAsset != null ? fd.fontAsset.name : "") + "/" + (fd.font != null ? fd.font.name : "");
             string anahtar = l.text + "|" + kbzG.ToString("F0") + "|" + kbzEnCokH.ToString("F0") + "|" + kbzTercihH.ToString("F0") + "|" + yaziTipi;
@@ -822,6 +858,13 @@ namespace KuryeTycoon
             kbzYaziKay = kbzIpSolKay = kbzIpSagKay = Vector2.zero;
             kbzNokta = null;
             kbzDizin = null;
+            kbzNakis = null;
+            kbnDoku = null;
+            kbnEn = kbnBoy = kbnBlokEn = kbnBlokBoy = kbnYaziBoy = 0f;
+            kbnAktif = false;
+            kbnOlcek = 1f;
+            kbnNokta = null;
+            kbnDizin = null;
         }
 
         // ================================================================== u380: gerçekçi bez (KysBezGercekci)
@@ -1051,7 +1094,7 @@ namespace KuryeTycoon
             float bx0 = Mathf.Max(1f, kbzIcX - 3f - x0), bx1 = Mathf.Min(Mathf.Min(gq - 1f, g - kbzIcX + 3f - x0), KbgBaskiEn);
             float by0 = 3f, by1 = Mathf.Min(hq - 3f, KbgBaskiBoy);
             const int bnx = 12, bny = 4;
-            bool baski = bx1 - bx0 > 8f && by1 - by0 > 8f;
+            bool baski = !kbnAktif && bx1 - bx0 > 8f && by1 - by0 > 8f;   // u388: nakışta yok (iplik kumaşın üstünde: yenmez)
             int bn = baski ? (bnx + 1) * (bny + 1) : 0;
             int hucre = KbgNx * KbgNy;
             int nv = 2 * n + bn, ni = 2 * ((hucre - 1) * 6 + 3) + (baski ? bnx * bny * 6 : 0);
@@ -1134,6 +1177,139 @@ namespace KuryeTycoon
             }
             md.SetAllVertices(kbgINokta);
             md.SetAllIndices(kbgIDizin);
+        }
+
+        // ================================================================== u388: nakış yazı (KysBezNakis)
+
+        /// <summary>
+        /// O anki stil ve dil için nakış resmini ve ölçülerini yükler (Resources/UI/ArayuzToon/BezNakis: nakis.txt dizini +
+        /// nakis_&lt;stil&gt;_&lt;dil&gt;.png; Tools/kayitlar_bez_nakis.py). Dizin satırı: stil, dil, metnin özeti, resmin eni, boyu,
+        /// yazı bloğunun eni, boyu, harf boyu (tasarım px; sekmeyle ayrılmış). Resim ya da satır yoksa, ya da özet ekrandaki
+        /// metinle uyuşmuyorsa (çeviri değişti, resim yeniden üretilmedi) false: eski yazı (Label) kalır.
+        /// </summary>
+        bool KysBezNakisYukle(string metin)
+        {
+            kbnDoku = null;
+            kbnAktif = false;
+            if (string.IsNullOrEmpty(metin)) return false;
+            var dizin = Resources.Load<TextAsset>("UI/ArayuzToon/BezNakis/nakis");
+            if (dizin == null) return false;
+            string stil = kysToon ? "toon" : "klasik";   // dil:yok
+            string kod = Dil.AktifBilgi.kod;
+            // metnin özeti: FNV-1a 32 bit, UTF-16 kod birimleri (üreticideki fnv() ile aynı)
+            uint ozet = 2166136261u;
+            unchecked
+            {
+                foreach (char c in metin) { ozet ^= c; ozet *= 16777619u; }
+            }
+            string ozetYazi = ozet.ToString("x8");   // dil:yok
+            var kultur = System.Globalization.CultureInfo.InvariantCulture;
+            var sayi = System.Globalization.NumberStyles.Float;
+            foreach (var ham in dizin.text.Split('\n'))
+            {
+                if (ham.Length == 0 || ham[0] == '#') continue;
+                var p = ham.TrimEnd('\r').Split('\t');
+                if (p.Length < 8 || p[0] != stil || p[1] != kod) continue;
+                if (p[2] != ozetYazi) return false;   // metin değişmiş: resim eski
+                if (!float.TryParse(p[3], sayi, kultur, out float en) || !float.TryParse(p[4], sayi, kultur, out float boy)
+                    || !float.TryParse(p[5], sayi, kultur, out float blokEn) || !float.TryParse(p[6], sayi, kultur, out float blokBoy)
+                    || !float.TryParse(p[7], sayi, kultur, out float yaziBoy)) return false;
+                if (en < 8f || boy < 8f || blokEn < 4f || blokBoy < 4f || yaziBoy < 1f) return false;
+                var doku = Resources.Load<Texture2D>("UI/ArayuzToon/BezNakis/nakis_" + stil + "_" + kod);   // dil:yok
+                if (doku == null) return false;
+                kbnDoku = doku;
+                kbnEn = en; kbnBoy = boy; kbnBlokEn = blokEn; kbnBlokBoy = blokBoy; kbnYaziBoy = yaziBoy;
+                kbnOlcek = 1f;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// KysBezSigdir'den: nakış resmi bezin enine sığıyor mu (gerekirse KbnEnAzOlcek'e kadar küçülerek) ve bezin boyu
+        /// (resimden) sınırın içinde mi. Evet → bezin boyunu verir, Label'ı gizler, true. Hayır → nakışı kapatır, Label'ı
+        /// geri açar, false (çağıran eski sığdırmayı yapar). Bezin eni / boy sınırı değişmedikçe yeniden hesaplanmaz.
+        /// </summary>
+        bool KysBezNakisSigdir()
+        {
+            if (kbzNakis == null || kbnDoku == null || kbzYazi == null) return false;
+            float alan = kbzG - 2f * kbzIcX;
+            float olcek = Mathf.Min(1f, alan / Mathf.Max(1f, kbnBlokEn));
+            float h = Mathf.Round(Mathf.Max(KbzEnAzBoy, kbnBlokBoy * olcek + 2f * KbzIcY));
+            if (olcek < KbnEnAzOlcek || h > kbzEnCokH + 0.5f)
+            {
+                if (kbnAktif)
+                {
+                    kbnAktif = false;
+                    kbzYazi.style.visibility = StyleKeyword.Null;   // kabın görünürlüğünü izlesin (Visible yazılırsa kap gizliyken de görünür)
+                    kbzNakis.MarkDirtyRepaint();
+                    kbzIsik?.MarkDirtyRepaint();
+                }
+                return false;
+            }
+            string anahtar = "nakis|" + kbzG.ToString("F0") + "|" + kbzEnCokH.ToString("F0");   // dil:yok
+            if (kbnAktif && anahtar == kbzSigAnahtar) return true;
+            kbnAktif = true;
+            kbnOlcek = olcek;
+            kbzSigAnahtar = anahtar;
+            kbzSigdi = true;
+            kbzYaziBoy = kbnYaziBoy * olcek;   // ekranda okunurluk sınaması (KysBezGoster) harf boyuna bakar
+            kbzH = h;
+            kbzKutu.style.height = h;
+            kbzYazi.style.visibility = Visibility.Hidden;   // Label yerleşimde kalır (ölçü olayları sürsün), yalnız çizilmez
+            kbzKumas.MarkDirtyRepaint();
+            kbzIpler?.MarkDirtyRepaint();
+            kbzIsik?.MarkDirtyRepaint();
+            kbzNakis.MarkDirtyRepaint();
+            KysBezBantYerles();
+            return true;
+        }
+
+        /// <summary>
+        /// Nakış yazı: resim bezin ortasına (Label gibi 1 px yukarıda: kumaşın gölgesi altta) KbnNx × KbnNy hücrelik ağ olarak
+        /// çizilir; her nokta kumaşın o noktasının kaymasıyla taşınır (gerçekçi bez: durgun biçim + salınım; öbür hâller:
+        /// KysBezKayma). Işık katmanı bunun üstünde.
+        /// </summary>
+        void KysBezNakisCiz(MeshGenerationContext mgc)
+        {
+            if (!kbnAktif || kbnDoku == null || kbzNakis == null) return;
+            var r = kbzNakis.contentRect;
+            float g = r.width, h = r.height;
+            if (float.IsNaN(g) || float.IsNaN(h) || g < 32f || h < 24f) return;
+            float en = kbnEn * kbnOlcek, boy = kbnBoy * kbnOlcek;
+            float sol = (g - en) * 0.5f, ust = (h - boy) * 0.5f - 1f;
+            float gq = g, hq = h, x0 = 0f;
+            if (kbzGercek) KysBezGercekOlcu(g, h, out gq, out hq, out x0);
+            int sx = KbnNx + 1, sy = KbnNy + 1, nv = sx * sy, ni = KbnNx * KbnNy * 6;
+            if (kbnNokta == null || kbnNokta.Length != nv) kbnNokta = new Vertex[nv];
+            if (kbnDizin == null || kbnDizin.Length != ni) kbnDizin = new ushort[ni];
+            var md = mgc.Allocate(nv, ni, kbnDoku);
+            var uvb = md.uvRegion;
+            var beyaz = new Color32(255, 255, 255, 255);
+            int k = 0;
+            for (int j = 0; j < sy; j++)
+                for (int i = 0; i < sx; i++)
+                {
+                    float u = i / (float)KbnNx, v = j / (float)KbnNy;
+                    float x = sol + en * u, y = ust + boy * v;
+                    Vector2 kay;
+                    if (kbzGercek) KysBezGercekNokta(Mathf.Clamp(x - x0, 0f, gq), Mathf.Clamp(y, 0f, hq), gq, hq, out kay, out _, out _, out _);
+                    else kay = KysBezKayma(Mathf.Clamp(x, 0f, g), Mathf.Clamp(y, 0f, h), g, h);
+                    kbnNokta[j * sx + i] = new Vertex
+                    {
+                        position = new Vector3(x + kay.x, y + kay.y, Vertex.nearZ),
+                        tint = beyaz,
+                        uv = new Vector2(uvb.xMin + u * uvb.width, uvb.yMin + (1f - v) * uvb.height)
+                    };
+                    if (i < KbnNx && j < KbnNy)
+                    {
+                        ushort a = (ushort)(j * sx + i), b = (ushort)(a + 1), d = (ushort)(a + sx), c = (ushort)(d + 1);
+                        kbnDizin[k++] = a; kbnDizin[k++] = b; kbnDizin[k++] = c;
+                        kbnDizin[k++] = a; kbnDizin[k++] = c; kbnDizin[k++] = d;
+                    }
+                }
+            md.SetAllVertices(kbnNokta);
+            md.SetAllIndices(kbnDizin);
         }
     }
 }
