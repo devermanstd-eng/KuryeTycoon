@@ -29,6 +29,25 @@ namespace KuryeTycoon.EditorTools
         static string ImzaYolu => Path.Combine(Klasor, "sozlesme_imza.txt");
         static string AyrintiYolu => Path.Combine(Klasor, "sozlesme_imza_ayrinti.txt");
 
+        /// <summary>u362 (C4-3): yeni şehir görüntüsü (oyun.json yolları, arsalara Atölye binaları, YolOturt). Ayar, kayıt değil;
+        /// oyuna girince geçerli. Kapalıyken oyun birebir eskisi gibi.</summary>
+        [MenuItem("Kurye Tycoon/Yeni şehir/C4: yeni şehir görüntüsü (aç - kapat)")]
+        static void YeniSehirDegistir()
+        {
+            bool ac = PlayerPrefs.GetInt(YeniSehir.Anahtar, 0) == 0;
+            PlayerPrefs.SetInt(YeniSehir.Anahtar, ac ? 1 : 0);
+            PlayerPrefs.Save();
+            Debug.Log("Yeni şehir görüntüsü (C4-3): " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli" +
+                      (EditorApplication.isPlaying ? " (oyundaysan şehri yeniden kurmak için Play'den çıkıp yeniden gir)." : "."));
+        }
+
+        [MenuItem("Kurye Tycoon/Yeni şehir/C4: yeni şehir görüntüsü (aç - kapat)", true)]
+        static bool YeniSehirDegistirDogrula()
+        {
+            Menu.SetChecked("Kurye Tycoon/Yeni şehir/C4: yeni şehir görüntüsü (aç - kapat)", PlayerPrefs.GetInt(YeniSehir.Anahtar, 0) == 1);
+            return true;
+        }
+
         [MenuItem("Kurye Tycoon/Yeni şehir/C4: sözleşme imzası yaz")]
         static void ImzaYaz()
         {

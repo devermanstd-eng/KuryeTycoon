@@ -1,7 +1,7 @@
 # Resources/YeniSehir
 
-`yerlesim.json`: yeni şehrin yol yerleşimi (C4-1, C4_PLAN.md). `arsalar.json`: arsalar ve bina yönü (C4-2). **İkisi de elle
-düzenlenmez**; `Tools/YeniSehir/c4_yerlesim.py` (arsaları `c4_arsalar.py` ile) `Resources/Sehir/plan.json`'dan aynı çalıştırmada
+`yerlesim.json`: yeni şehrin yol yerleşimi (C4-1, C4_PLAN.md). `arsalar.json`: arsalar ve bina yönü (C4-2). `oyun.json`: ikisinin
+C#'ın JsonUtility ile okuduğu düz dizi hâli + kapı eşlemesi (C4-3, `Tools/YeniSehir/c4_oyun.py`). **Üçü de elle düzenlenmez**; `Tools/YeniSehir/c4_yerlesim.py` (arsaları `c4_arsalar.py` ile) `Resources/Sehir/plan.json`'dan aynı çalıştırmada
 üretir (plan.json değişmez; `arsalar.json > kenar_sayisi` ve `k` alanları aynı çalıştırmanın `yerlesim.json > kenarlar`
 sırasıdır). C# yalnız okur ve mesh kurar (C4-3 / C4-4). Şemaların tamamı betiklerin başındaki açıklamada.
 
@@ -32,7 +32,7 @@ Repo kökünden (Assets/KuryeTycoon), Unity gerekmez (numpy + Pillow):
   `kapsama.merkez_oturt`), çoğu arsaların ön bahçesinde / avlusunda. Kurye ve araç görüntüsü yol şeridine oturtulur (YolOturt,
   C4-3); oyun mantığı (CityMap, FindPath, Yumusat) değişmez.
 
-## YolOturt (C4-3)
+## YolOturt (C4-3, u362: oyunda, `Scripts/World/YolOturt.cs`)
 - `siniflar[s].ileri`: a → b yönünde sürüş şeritlerinin orta çizgiden sol ofsetleri (kare). Soldan akış: araç yolun solunda;
   b → a yönünde ofsetlerin eksisi. İlk değer en soldaki şerit (kurye ve yavaş araç). Ana yol [0,3, 0,1]; cadde [0,1]
   (`park` [0,25]); sokak [0,1]; mews [0] (tek ortak şerit).
@@ -40,6 +40,47 @@ Repo kökünden (Assets/KuryeTycoon), Unity gerekmez (numpy + Pillow):
   geçenler). Çalışma anında: mantık konumunun karesi → aday kenarlar → her birinin orta çizgisine izdüşüm, en yakını →
   hareket yönü kenar yönüyle aynıysa +ofset, değilse −ofset → şerit noktası. `oturt.menzil` (1,6 kare) ötesi oturtulmaz.
 - Ölçü (2 000 doğrulama yolculuğu, 0,25 adımlı örnekler, en yakın sürüş şeridine uzaklık): `kapsama.oturt`.
+- Oyunda (u362): kurye (`Courier`), rakip kurye (`RivalCourierAgent`), araba ve otobüs (`Traffic`; ana yolda araçların yarısı iç
+  şeritte) yeni şehir açıkken oturur; yayalar ve robotlar eskisi gibi. Kenar değişiminde önceki kenar 0,12 kare yakınlığa kadar korunur,
+  harekete dik ya da duran konumda yön değişmez; görüntü kayması gerçek zamanda yumuşar (kavşakta sıçramasın). Kapalıyken satır
+  birebir eskisi (`CityMap.ToWorld`). Python kopyası `c4_oyun.py > Oturt`: yol kare merkezlerinin ve 600 yolculuğun bütün örnekleri
+  menzil içinde, şerit noktası hareketin solunda (`YeniSehirTest/c4/oyun_denetim.txt`).
+
+## oyun.json (C4-3, `c4_oyun.py`)
+yerlesim.json / arsalar.json'daki `[k, [x0, y0, ...]]` gibi karışık türlü dizileri JsonUtility okuyamıyor: c4_oyun.py düz dizilere
+çevirir (şema betiğin başında; alanlar `Scripts/World/YeniSehir.cs > Veri / Arsa / Sinif` ile aynı ve betik bunu sınar). c4_yerlesim.py
+her çalıştırmada sonunda çağırır; tek başına `python3 Tools/YeniSehir/c4_oyun.py` (~6 s). Çokgenler: ardışık eş ve doğrusal noktalar
+atılır, kendini kesen üreteç çokgenleri (150; kaldırım şeridi iç dönemeçte katlanıyor) kesişim noktalarından basit halkalara bölünür;
+hepsi C#'taki kulak kesme kuralıyla (OrganikSehir3D.Poligon) Python'da sınanır: alan eksiği ve çokgen dışına taşan üçgen 0.
+Kapı eşlemesi: her adresin `adres_kapi` arsası, kare satırındaki arsalardan yolu GetDoor'un kapı karesinden geçen ilki (%93,0 ana arsa,
+%1,1 satırdaki başka arsa, %3,1 köşe arsasının yan cephesi; %2,8'de kapı arka / yan sokakta: bina ana yoluna bakar, kurye arka girişe
+gelir). Dükkân ve merkez ofis binası bu arsanın cephe hattındaki satır arsalarının ön yüzü ortasına kurulur (`adres_kx`, `adres_ky`,
+`adres_ken`, `adres_kaci`); satırın öbür arsaları boş kalır.
+
+## Binalar (C4-3, u362: `Scripts/World/City3D.YeniSehir.cs`)
+Her arsaya türüne göre bir Atölye tasarımı (geniş kule / kampüs / sanayi / AVM arsasında yan yana 1–3), ön yönü `aci`, blok sınırının
+ön yüzü bina çizgisinden `geri` içeride, eni ortasında. 1 kare = 14 m (eski şehrin 12,5 m sıkıştırması ve 1,32 boy çarpanı yok).
+Şablonlar yalın sürüm (`AtolyeUretici.YalinSurumu`: süsler ve arsa zemini atılır; C4_PLAN: binaların altında zemin yok, şimdilik dekor
+yok); havuz başına ad sırasıyla eşit aralıklı en çok 24 tasarım. Adresli arsada `Addresses.Floors`'a ±1 kat yakın tasarım yeğlenir;
+derinliği `bina`'yı 1,5 m'den çok aşmayan yeğlenir. Rastgelelik `System.Random(20261221)` (UnityEngine.Random yok).
+| arsa türü | Atölye havuzu | yerleşim |
+|---|---|---|
+| `carsi` | `Bolge_karma` şeritleri (zemin katı dükkân: kasap, pub, kitapçı, çiçekçi, fırın, dükkân; üstü konut) | şerit eni cepheye göre 1–3 hücre (2,8 m), 0,85–1,12 ölçek: sıra kesintisiz |
+| `teras` | `Bolge_eski` şeritleri (Londra sıra evi) | aynı |
+| `park_teras` | `Bolge_eski` şeritleri, 3+ kat | aynı |
+| `mews` | `Bolge_eski` şeritleri, en çok 2 kat | aynı |
+| `ikiz` | `Bolge_ev` + `Bolge_banliyo`, en çok 3 hücre geniş | çiftin iki yarısı aynı tasarım, ortak sınıra yaslı (semi-detached) |
+| `villa`, `park_villa` | `Bolge_villa` + 4–5 hücrelik `Bolge_ev` | ortada, iki yanda ≥ 1 m boşluk |
+| `ucra` | `Bolge_ucra` + `Bolge_banliyo` + `Bolge_ev` | aynı |
+| `kule` | `Bolge_kule` | geniş arsada yan yana (her 15 m'ye bir, en çok 3) |
+| `kampus` | `Bolge_kampus` | aynı |
+| `sanayi` | `Bolge_sanayi` + `Sanayi_depo` / `fabrika` / `garaj` | aynı |
+| `avm` | `Bolge_avm` | aynı |
+| `park_apartman` | `Bolge_eski` / `Bolge_karma` tam arsalı bloklar (4+ kat; mansion block) | aynı (şimdiki arsalarda yok) |
+| dükkân, merkez ofis | dükkânın kendi Atölye binası (`ShopModel`), merkez ofis modeli | kapı arsasının satırına (yukarıda) |
+Eski döngüden yalnız park ve meydan parçaları kalır (C4-6 yeniden yapar); sokak donatıları kurulmaz. AVM semtindeki dükkânların ayrı
+binası yok (eskisi gibi). Bilinen eksikler: köşe arsasının yan cephesi ayrı bina değil; dar blokta (arsa `bina` < 5,6 m) şerit binası
+arkadaki arsaya taşabilir; kavşak ve bordür ayrıntısı, köprü korkuluğu, işaretler C4-4 / C4-5.
 
 ## İşaretler (C4-5 çizer; burada yalnız konum)
 | tür | kural | referans |

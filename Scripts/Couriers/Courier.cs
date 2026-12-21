@@ -189,6 +189,7 @@ namespace KuryeTycoon
         GameObject model;       // isteğe bağlı 3D karakter (CharacterVisuals)
         float modelFacing = 180f;
         Vector2 lastModelPos;
+        [System.NonSerialized] YolOturt.Durum oturt;   // u362 (C4-3): görüntünün şerit durumu (yalnız görsel, kayda girmez)
 
         // ================================================================== telefon uygulaması verileri
         public int courierId;
@@ -1175,7 +1176,9 @@ namespace KuryeTycoon
                 }
             }
 
-            transform.position = CityMap.ToWorld(Position);
+            // u362 (C4-3): yeni şehirde görüntü en yakın sürüş şeridine oturur (soldan akış); mantık konumu (Position) aynı
+            if (YeniSehir.Acik) transform.position = YolOturt.Dunya(Position, Position - lastModelPos, ref oturt, Time.deltaTime);
+            else transform.position = CityMap.ToWorld(Position);
             ring.color = IsOnline ? CompanyProfile.Secondary : new Color(0.5f, 0.5f, 0.5f, 0.35f);
             var p = CompanyProfile.Primary;
             body.color = IsOnline ? (State == CourierState.Mola ? Color.Lerp(p, Color.gray, 0.5f) : p)

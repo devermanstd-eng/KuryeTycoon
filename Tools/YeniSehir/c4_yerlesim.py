@@ -5,6 +5,7 @@ Kurye Tycoon — C4-1 yerleşim çekirdeği (C4_PLAN.md). Çevrimdışı; yalnı
 Okur:  Resources/Sehir/plan.json   (değişmez: SehirPlani.Kimlik ve oyun mantığı aynı kalır)
 Yazar: Resources/YeniSehir/yerlesim.json  (C# yalnız okur ve mesh kurar)
        Resources/YeniSehir/arsalar.json   (C4-2 arsalar ve bina yönü: c4_arsalar.py; --arsa-yok ile atlanır)
+       Resources/YeniSehir/oyun.json      (C4-3 C#'ın okuduğu düz diziler: c4_oyun.py; arsalarla birlikte, --arsa-yok ile atlanır)
        YeniSehirTest/c4/*.png + denetim.txt (depoya girmez: önizleme ve denetim raporu; arsa_*.png arsa önizlemeleri)
 
 Kullanım (repo kökünden, yani Assets/KuryeTycoon):
@@ -1994,6 +1995,9 @@ def main():
         arsa_denetim = c4_arsalar.denetle(plan, kenar, dizin, arsa)
         arsa_boyut, arka_say = c4_arsalar.yaz(plan, kenar, arsa, arsa_denetim, a.arsa_cikti)
         t_arsa = time.time() - t_a
+        # ---- C4-3 oyun verisi: C#'ın JsonUtility ile okuduğu düz diziler + sınama (c4_oyun.py → Resources/YeniSehir/oyun.json)
+        import c4_oyun
+        c4_oyun.yaz(a.cikti, a.arsa_cikti, plan_yol=a.plan)
 
     rapor = []
     rapor.append(f"C4-1 yerleşim ({plan.kimlik}) — {time.strftime('%Y-%m-%d %H:%M')}")

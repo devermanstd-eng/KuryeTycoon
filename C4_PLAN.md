@@ -57,12 +57,25 @@ C4-0 sözleşme imzası (CityMap çıktılarının özeti, 5 tohum) + toplu_test
 kavşaklar, yetim kare bağlantıları, şeritler (referans: Londra sokak kesitleri, kavşak bordürleri, köprüler) · C4-2 parseller ve
 yönler (yapıldı, 20.12: referans resim yerine araştırma; arsalar.json, mahalle tipi CityMap semtinden, köşe arsası büyük yola,
 Resources/YeniSehir/OKU.md > Arsalar) · C4-3 Unity'de yalnız binalar (KuryeTycoon.YeniSehir bayrağı arkasında); kurye / araç görüntüsünü yol şeridine oturt
-(YolOturt), mantık aynı (CityMap / FindPath / Yumusat değişmez; yerlesim.json > oturt dizini ve siniflar.ileri şerit ofsetleri) ·
+(YolOturt), mantık aynı (CityMap / FindPath / Yumusat değişmez; yerlesim.json > oturt dizini ve siniflar.ileri şerit ofsetleri)
+(yapıldı, 21.12, u362; Unity'de derlenmedi: kontrol listesi PR'da) ·
 C4-4 yol şeritleri, kavşaklar, bordürler, köprüler · C4-5 Londra işaretleri · C4-6 dolgular, park, meydan, nehir + rıhtım
 (referans: Thames rıhtımı, Londra park kenarı) · C4-7 kırsal (referans: İngiliz tarlaları) · C4-8 dükkânlar, merkez ofis, kendi
 dükkânlar (referans: otoparklı süpermarket, drive-thru, dark store, sanal mutfak) · C4-9 akış ve LOD, performans ölçümü ·
 C4-10 denge: toplu_test --hiz 32 ve --gun 120 sonuçları taban ölçümüyle aynı olmalı · C4-11 eski şehir kodunun silinmesi (ayrı PR,
 Erman onayıyla) · C4-12 belgeler.
+
+## C4-3 (yapıldı, 21.12, u362)
+- Seçenek: PlayerPrefs `KuryeTycoon.YeniSehir` (varsayılan kapalı), menü **Kurye Tycoon > Yeni şehir > C4: yeni şehir görüntüsü
+  (aç - kapat)** ya da `YeniSehirTest/bos_sehir.txt` = `yeni ac`. Kapalıyken eski kod yolu birebir (yeni dallar `YeniSehir.Acik` ile).
+- Veri: `Tools/YeniSehir/c4_oyun.py` → `Resources/YeniSehir/oyun.json` (JsonUtility düz dizileri; c4_yerlesim.py çağırır) ve Python
+  sınaması (C# alanları, kulak kesme, YolOturt kapsaması, soldan akış, kapı eşlemesi).
+- Görüntü: yollar / kaldırımlar / kavşaklar / mews yüzeyi (`OrganikSehir3D.YeniSehir.cs`; kır yolları eskisi gibi), 6 989 arsaya Atölye
+  binası (`City3D.YeniSehir.cs`, eşleme tablosu `Resources/YeniSehir/OKU.md` > Binalar), dükkân ve merkez ofis kapı arsasına, YolOturt
+  (`YolOturt.cs`: kurye, rakip kurye, araba, otobüs). Atölye'ye `BlokSiniri` ve `YalinSurumu` eklendi (önbellek eki "yalin").
+- Kalanlar (C4-3 içinden sonraya): Erman'ın Unity'de bakması ve referans resimleri (kurye / araç 14 m karede büyük mü; bina
+  yoğunluğu); köşe arsasının yan cephe binası; dar blokta şerit binası derinliği; park ve meydan eski kare parçalarıyla (C4-6);
+  Bolum ölçümleriyle açılış süresi ve ilk açılıştaki şablon kurulum süresi (C4-9); robot ve yaya görüntüsü kare yolunda.
 
 ## Riskler ve kayıtlar
 UnityEngine.Random hiç kullanılmaz (oyunun rastgele akışı kayar, denge sayıları değişir). Kurye ve araçlar 14 m karede görece büyük

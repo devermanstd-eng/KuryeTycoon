@@ -45,6 +45,10 @@ namespace KuryeTycoon
         /// <summary>u124: şablonun arsası parsel düzeniyle döşeniyor mu (zemin bütün arsayı kaplar; City3D yokuşta arsanın altına temel koyar).</summary>
         public static bool Parselli(GameObject sablon) => sablon != null && parselli.Contains(sablon);
         static readonly Dictionary<GameObject, GameObject> kirSurumu = new Dictionary<GameObject, GameObject>();
+        // u362 (C4-3): tasarımın blok sınırı (hücre: x 0…4, y 0 sokak tarafı) ve kat sayısı; şablon kurulsa da kalır (yeni şehir arsaya
+        // yerleştirirken binanın ön yüzünü ve enini bunlardan bulur). Yalın sürüm: süsler ve arsa zemini atılmış şablon.
+        static readonly Dictionary<GameObject, (RectInt hucre, int kat)> blokSiniri = new Dictionary<GameObject, (RectInt, int)>();
+        static readonly Dictionary<GameObject, GameObject> yalinSurumu = new Dictionary<GameObject, GameObject>();
         // arka planda hesaplanan ham mesh verileri (yalnız ana iş parçacığı okur / yazar; görevin içi bu sözlüğe dokunmaz)
         static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
         /// <summary>Arka plan iş parçacığı kullanılabilir mi (WebGL'de yok).</summary>
@@ -62,6 +66,7 @@ namespace KuryeTycoon
             onbellekMetni.Clear();
             parselli.Clear();
             kirSurumu.Clear();
+            blokSiniri.Clear(); yalinSurumu.Clear();   // u362
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
             onMetinler = null; onTasarimlar = null; onSira = 0; onCevreIsler = null; onCevreGorev = null;   // u142
@@ -131,6 +136,7 @@ namespace KuryeTycoon
                 kaynakMetin[go] = metin;
                 onbellekMetni[go] = (metin, "");
                 if (ParselDuzeni.Duzen(t) != "yok") parselli.Add(go);
+                BlokSiniriYaz(go, t);   // u362
                 binalar.Add(go);
             }
             return binalar;
@@ -284,6 +290,66 @@ namespace KuryeTycoon
                 }
             }
             kirSurumu[sablon] = sonuc;
+            return sonuc;
+        }
+
+        static void BlokSiniriYaz(GameObject go, BinaTasarimi t)
+        {
+            if (go == null || t == null || t.bloklar == null || t.bloklar.Count == 0) return;
+            int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue, kat = 0;
+            foreach (var b in t.bloklar)
+            {
+                x0 = Mathf.Min(x0, b.x); x1 = Mathf.Max(x1, b.x);
+                y0 = Mathf.Min(y0, b.y); y1 = Mathf.Max(y1, b.y);
+                kat = Mathf.Max(kat, b.k + 1);
+            }
+            blokSiniri[go] = (new RectInt(x0, y0, x1 - x0 + 1, y1 - y0 + 1), kat);
+        }
+
+        /// <summary>
+        /// u362: tasarımın blok sınırı (hücre; x sol → sağ 0…<see cref="AtolyeKurucu.Izgara"/> − 1, y 0 sokak tarafı) ve kat sayısı.
+        /// Şablon kurulduktan sonra da bilinir (<see cref="KatSayisi"/> yalnız kurulmamış şablonda). Bilinmiyorsa false.
+        /// </summary>
+        public static bool BlokSiniri(GameObject sablon, out RectInt hucre, out int kat)
+        {
+            hucre = default; kat = 0;
+            if (sablon == null || !blokSiniri.TryGetValue(sablon, out var b)) return false;
+            hucre = b.hucre; kat = b.kat;
+            return true;
+        }
+
+        /// <summary>
+        /// u362 (C4-3): şablonun yalın sürümü: bütün süsler (çit, çalı, ağaç, arsa_ parçaları) ve arsa zemini (parsel) atılır, yalnız
+        /// bina kalır. Yeni şehirde binalar Atölye'nin 14 m arsasından dar arsalara oturur; süsler ve zemin komşu arsaya taşıyordu
+        /// (C4_PLAN: binaların altında zemin yok, şimdilik dekor yok). Önbellek anahtarı tasarım metni + "yalin" (AtolyeOnbellek).
+        /// Tasarımın bloğu yoksa null; değişen bir şey yoksa şablonun kendisi.
+        /// </summary>
+        public static GameObject YalinSurumu(GameObject sablon)
+        {
+            if (sablon == null) return null;
+            if (yalinSurumu.TryGetValue(sablon, out var hazir)) return hazir;
+            GameObject sonuc = null;
+            if (kaynakMetin.TryGetValue(sablon, out var metin) && AtolyeKurucu.Kut != null)
+            {
+                var t = AtolyeKurucu.TasarimOku(metin);
+                if (t != null && t.bloklar.Count > 0)
+                {
+                    bool parselVar = ParselDuzeni.Duzen(t) != "yok";
+                    if (t.susler.Count > 0 || parselVar)
+                    {
+                        t.susler.Clear();
+                        t.parsel = "yok";
+                        var go = Sablon(sablon.name + "_yalin");
+                        bekleyen[go] = t;
+                        onbellekMetni[go] = (metin, "yalin");
+                        BlokSiniriYaz(go, t);
+                        sonuc = go;
+                    }
+                    else { Yok(t); sonuc = sablon; }
+                }
+                else if (t != null) Yok(t);
+            }
+            yalinSurumu[sablon] = sonuc;
             return sonuc;
         }
 

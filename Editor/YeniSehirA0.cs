@@ -25,14 +25,15 @@ namespace KuryeTycoon.EditorTools
         {
             EditorApplication.delayCall += () =>
             {
-                // u334: boş şehir ayarı (YeniSehirTest/bos_sehir.txt: "ac" ya da "kapat")
+                // u334: boş şehir ayarı (YeniSehirTest/bos_sehir.txt: "ac" ya da "kapat"; "yesil", "tam", u362 "yeni" önekiyle öbürleri)
                 string bos = Path.Combine(Kok, "YeniSehirTest", "bos_sehir.txt");
                 if (File.Exists(bos))
                 {
                     string bi = File.ReadAllText(bos);
                     bool ac = bi.Contains("ac");
                     File.Delete(bos);
-                    string anahtar = bi.Contains("tam") ? "KuryeTycoon.TamBos" : bi.Contains("yesil") ? "KuryeTycoon.YesilSiz" : "KuryeTycoon.BosSehir";
+                    // u362: "yeni ac" / "yeni kapat": C4-3 yeni şehir görüntüsü (YeniSehir.Anahtar)
+                    string anahtar = bi.Contains("yeni") ? YeniSehir.Anahtar : bi.Contains("tam") ? "KuryeTycoon.TamBos" : bi.Contains("yesil") ? "KuryeTycoon.YesilSiz" : "KuryeTycoon.BosSehir";
                     PlayerPrefs.SetInt(anahtar, ac ? 1 : 0);
                     PlayerPrefs.Save();
                     Debug.Log(anahtar + ": " + (ac ? "AÇIK" : "kapalı") + ". Oyuna girince geçerli.");
