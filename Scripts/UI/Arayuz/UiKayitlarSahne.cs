@@ -222,6 +222,11 @@ namespace KuryeTycoon
         /// panosundaki etiketlerle aynı: UI/ArayuzToon/etiket_sari / etiket_kraft). false: önceki düz sarı / lacivert düğmeler
         /// (KayitlarToon.uss > "kys-etiketli" kuralları uygulanmaz; Erman beğenmezse diye eskisi korunur).</summary>
         static readonly bool KysEtiketDugmeler = true;
+        /// <summary>u377 DENEME: açıklama yazısı ("Bir kaydı yükle ya da…") başlığın kazındığı anahtar askılığının ALTINA asılı
+        /// düz kenarlı DİKDÖRTGEN bez panoda (UiKayitlarBez.cs; doku ArayuzToon/bez_pano.png). false → ORİJİNAL hâl, birebir:
+        /// toon'da panonun üstündeki dalgalı bez afiş (UiKayitlarAfis.cs, bez_afis.png), klasikte üst satırdaki açıklama. Eski
+        /// kod duruyor; Erman beğenmezse yalnız bunu false yapmak yeter. (const değil: "erişilemeyen kod" uyarısı vermesin.)</summary>
+        static readonly bool KysAfisBaslikAlti = true;
 
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
@@ -338,6 +343,9 @@ namespace KuryeTycoon
             // u372 deneme: başlık anahtar askısının tahtasına kazınır, eski başlık / tabela gizlenir (UiKayitlarKazima.cs >
             // KysBaslikKazima; sığmazsa ya da tahta görünmüyorsa eski başlık kalır)
             KysKazimaKur(baslikYazi, Dil.L("Kayıtlı oyunlar"));
+            // u377 deneme: açıklama askılığın altına asılı dikdörtgen bez panoda; eski açıklama (toon: dalgalı afiş, klasik:
+            // üst satır) gizlenir (UiKayitlarBez.cs; anahtar: KysAfisBaslikAlti; yer yoksa ya da pano ekrana sığmıyorsa eskisi kalır)
+            KysBezKur(aciklamaYazi, geriDg);
             amKayitHata = U.Yazi(ekran, "", "gs-hata", "kys-hata");
             if (kysToon) { AmToonYaziUygula(kysUst); AmToonYaziUygula(amKayitHata); }   // el yazısı (Comic Relief; dil kendi yazı tipini istiyorsa dokunmaz)
 
@@ -451,6 +459,7 @@ namespace KuryeTycoon
             kysDg = dg;
             kysDy = dy;
             KysKazimaYerles(sol, tepe);   // u372: tahtaya kazınmış başlık görünsün mü (UiKayitlarKazima.cs)
+            KysBezYerles(sol, tepe);   // u377: askılığın altındaki bez pano: yeri, yazısı, görünsün mü (UiKayitlarBez.cs)
             KysKartYerles();
         }
 
@@ -735,6 +744,7 @@ namespace KuryeTycoon
             kysKatmanBilgi.Clear();
             Array.Clear(kysKartlar, 0, kysKartlar.Length);
             KysKazimaSifirla();   // u372: tahtaya kazınmış başlık (UiKayitlarKazima.cs)
+            KysBezSifirla();   // u377: askılığın altındaki bez pano (UiKayitlarBez.cs)
             KycSifirla();   // KANCA: canlılık katmanları (UiKayitlarCanli.cs)
             KytSifirla();   // KANCA: boş yuvanın tozu (UiKayitlarTozlu.cs)
         }
