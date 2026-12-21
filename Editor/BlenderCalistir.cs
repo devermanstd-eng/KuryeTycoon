@@ -291,6 +291,29 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>Ödül duvarında "?"ye tıklayınca ortada açılan odak kartının YENİ hali: gerçek 3B kraft kargo etiketi (kalın
+        /// pahlı karton, köşeleri kıvrık, pirinç kuşgözü, arkadan gelen bükülmüş sicim; yazı alanı düz ve boş), TOON render.
+        /// Yalnız o çizilir (sahnenin küçük bir kırpıntısı, 3 kat çözünürlükte; birkaç dakika). Çıktı:
+        /// Resources/UI/OdulDuvariToon/ust_kart2.png ve canli.json > ust > kart2 / kart2Yazi. Eski ust_kart.png'ye dokunmaz
+        /// (arayüzde yedek: GameUI.OdYrdYeniKart = false). Önce "Ödül duvarını üret (toon deneme)" en az bir kez çalışmış
+        /// olmalı (toon eşikleri ~/FoxCourier/hud_icons_final/odul_duvari_toon/toon_esik.json'dan okunur).
+        /// KURYE_ODUL_SADECE=ust_kart2, KURYE_ODUL_STIL=toon. Arayüz: UiAlbumYardimOdak.cs.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız soru kartı (toon; 3B kraft etiket)")]
+        static void OdulDuvariSoruKartiToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "ust_kart2" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Aynı 3B kraft soru kartının KLASİK render'ı (Resources/UI/OdulDuvari/ust_kart2.png ve canli.json > ust >
+        /// kart2 / kart2Yazi). KURYE_ODUL_SADECE=ust_kart2. Bkz. toon olanı.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız soru kartı (klasik; 3B kraft etiket)")]
+        static void OdulDuvariSoruKartiKlasik()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "ust_kart2" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>Ana menü garajının yalnız kar yamaları (garaj_isik_kar.png, garaj_isik_kar_gece.png): sahne kurulur ama taban
         /// (garaj.png), şirket katmanları, floresan ve öbür yamalar yeniden render edilmez (KURYE_GARAJ_SADECE; virgülle başka
         /// yama kodları da verilebilir). Diskteki garaj.png ile aynı boyda çalışır ve garaj_yerlesim.json'a yalnız kodları ekler;
