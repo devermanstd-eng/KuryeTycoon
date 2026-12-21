@@ -130,7 +130,7 @@ AYAR = dict(genislik=2400, yukseklik=1080, ornek=160, ornek_kare=64, pozlama=0.3
             fstop=2.8, odak=4.0,
             # canli kure (Dil nesnesi; bkz. "donen kure"): kare dizisi acik mi, kare sayisi (360 / kare derece adim), cizim olcegi
             # (sahneye gore; toon'da hep 1), Dunya dokusu indirilsin mi, elle doku yolu, klasik cizimde sepya / krem tonun payi
-            kure=True, kure_kare=72, kure_olcek=1.5, kure_indir=True, kure_doku="", kure_sepya=0.30,
+            kure=True, kure_kare=72, kure_olcek=1.5, kure_indir=True, kure_doku="", kure_sepya=0.08,
             kure_toon_kontur=2)  # toon dokusunda kiyi cizgisinin yari kalinligi (1024 x 512 dokuda piksel)
 
 # ------------------------------------------------------------------ sahnenin olculeri (yerlesim bunlardan hesaplanir)
@@ -203,9 +203,18 @@ AYS_KURE_BOYLAM = 35.0                      # sahne.png'de (statik resimde) kure
 # 2048 x 1024 esdikdortgen. Repoda Tools/Blender/dokular/dunya_2048.jpg; yoksa betik (Blender'da) YALNIZ bu https adresinden
 # indirir (30 sn zaman asimi, 20 MB sinir, JPEG imzasi denetlenir). Indirilemezse UYARI yazilir, kure eski cizimiyle (kure_mat)
 # cizilir: render bozulmaz. Elle: dosyayi oraya koy ya da cfg.json'da "kure_doku": "<jpg yolu>".
-AYS_DUNYA_URL = "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_2048.jpg"
-AYS_DUNYA_KAYNAK = "https://eoimages.gsfc.nasa.gov/"   # indirme (yonlendirme sonrasi da) yalniz bu kokten kabul edilir
-AYS_DUNYA_DOSYA = "dunya_2048.jpg"
+# u370b: eoimages.gsfc.nasa.gov ilk denemede baglanti zaman asimina dustu; sirayla denenen kaynaklar (adres, kabul edilen kok):
+# NASA SVS "Blue Marble" 2048 PNG, Wikimedia Commons'taki ayni NASA dosyasinin 2560 px kucuk resmi, eski NASA adresi.
+# (svs.gsfc.nasa.gov artik assets.science.nasa.gov'a yonlendiriyor; Wikimedia kucuk resimleri yalniz standart enlerde: 1920 px.)
+AYS_DUNYA_KAYNAKLAR = (
+    ("https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a002900/a002915/bluemarble-2048.png",
+     "https://assets.science.nasa.gov/"),
+    ("https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Land_shallow_topo_2048.jpg/1920px-Land_shallow_topo_2048.jpg",
+     "https://upload.wikimedia.org/"),
+    ("https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_2048.jpg", "https://eoimages.gsfc.nasa.gov/"),
+)
+AYS_DUNYA_URL, AYS_DUNYA_KAYNAK = AYS_DUNYA_KAYNAKLAR[-1]
+AYS_DUNYA_DOSYA = "dunya_2048.jpg"           # indirilen PNG ise ayni adla .png (ays_dunya_yolu ikisine de bakar)
 AYS_DUNYA_SINIR = 20 * 1024 * 1024
 AYS_KURE_DURUM = {}                         # kure_ciz doldurur: 'kure' (donen nesne), 'gercek' (Dunya dokusu var mi); 'resimler'
 AYS_TABLET = dict(merkez=(0.0, 0.020, 0.108), egim=0.26, g=0.282, y=0.186, kal=0.0065)   # tablet: govde merkezi, arkaya yatma
@@ -602,12 +611,25 @@ def _ays_jpg_gecerli(yol):
             bas = fh.read(3)
             fh.seek(max(0, boy - 1024))
             son = fh.read()
+        if bas == b"\x89PN":                       # u370b: PNG de kabul (imza 89 50 4E 47, sonda IEND)
+            return b"IEND" in son
         return bas == b"\xff\xd8\xff" and b"\xff\xd9" in son
     except Exception:
         return False
 
 
 def ays_dunya_indir(hedef):
+    """u370b: AYS_DUNYA_KAYNAKLAR sirayla denenir; ilk basarili inen dosyanin yolu (jpg ya da png) dondurulur, hicbiri olmazsa None."""
+    global AYS_DUNYA_URL, AYS_DUNYA_KAYNAK
+    for url, kok in AYS_DUNYA_KAYNAKLAR:
+        AYS_DUNYA_URL, AYS_DUNYA_KAYNAK = url, kok
+        h = os.path.splitext(hedef)[0] + (".png" if url.lower().endswith(".png") else ".jpg")
+        if _ays_dunya_indir_tek(h):
+            return h
+    return None
+
+
+def _ays_dunya_indir_tek(hedef):
     """Blue Marble dokusunu YALNIZ AYS_DUNYA_URL'den (https; yonlendirme sonrasi da AYS_DUNYA_KAYNAK altinda) hedef'e indirir.
     Zaman asimi 30 sn (baglanti / okuma), toplam 120 sn; AYS_DUNYA_SINIR'dan buyukse ya da JPEG degilse kabul edilmez. Once
     gecici dosyaya yazar, dogrulayinca yerine koyar. -> basarili mi (hata log'a UYARI olarak; istisna firlatmaz)."""
@@ -641,8 +663,10 @@ def ays_dunya_indir(hedef):
                     raise RuntimeError("indirme 120 sn'den uzun surdu")
                 parcalar.append(p)
         veri = b"".join(parcalar)
-        if len(veri) < 50 * 1024 or veri[:3] != b"\xff\xd8\xff" or b"\xff\xd9" not in veri[-1024:]:
-            raise RuntimeError("inen dosya JPEG degil ya da eksik (%d bayt)" % len(veri))
+        png = veri[:4] == b"\x89PNG"
+        if len(veri) < 50 * 1024 or (png and b"IEND" not in veri[-1024:]) or \
+                (not png and (veri[:3] != b"\xff\xd8\xff" or b"\xff\xd9" not in veri[-1024:])):
+            raise RuntimeError("inen dosya JPEG / PNG degil ya da eksik (%d bayt)" % len(veri))
         with open(gecici, "wb") as fh:
             fh.write(veri)
         os.replace(gecici, hedef)
@@ -673,10 +697,15 @@ def ays_dunya_yolu():
             log("UYARI kure: cfg.json > kure_doku bulunamadi:", elle)
     if yol is None:
         hedef = os.path.join(_ays_dokular_klasoru(), AYS_DUNYA_DOSYA)
+        hedef_png = os.path.splitext(hedef)[0] + ".png"
         if _ays_jpg_gecerli(hedef):
             yol = hedef
-        elif bool(AYAR.get('kure_indir', True)) and ays_dunya_indir(hedef) and _ays_jpg_gecerli(hedef):
-            yol = hedef
+        elif _ays_jpg_gecerli(hedef_png):
+            yol = hedef_png
+        elif bool(AYAR.get('kure_indir', True)):
+            inen = ays_dunya_indir(hedef)
+            if inen and _ays_jpg_gecerli(inen):
+                yol = inen
         elif not bool(AYAR.get('kure_indir', True)):
             log("UYARI kure: %s yok ve indirme kapali (kure_indir = false): kure eski cizimiyle" % hedef)
     AYS_KURE_DURUM['doku_yol'] = yol
@@ -801,7 +830,7 @@ def kure_dunya_mat():
         except Exception:
             log("UYARI kure: toon dokusu uretilemedi (ham doku kademelenir)\n" + traceback.format_exc())
     log("kure: Dunya dokusu", img.filepath, "%dx%d" % (int(img.size[0]), int(img.size[1])), "(toon)" if AYS_TOON else "")
-    sepya = max(0.0, min(1.0, float(AYAR.get('kure_sepya', 0.30))))
+    sepya = max(0.0, min(1.0, float(AYAR.get('kure_sepya', 0.08))))
 
     def kur(nt, b, col):
         tc = _d(nt, "ShaderNodeTexCoord")
@@ -836,6 +865,16 @@ def kure_dunya_mat():
             c = gm.outputs["Color"]
         except Exception:
             pass
+        # u370b: okyanuslar gercek kure gibi MAVI okunsun (ilk render'da koyu lacivert doku + sepya kahverengiye donuyordu):
+        # mavisi kirmizisindan belirgin fazla olan yerler (deniz) acik okyanus mavisine cekilir; kara ve buz degismez.
+        try:
+            ayr = _d(nt, "ShaderNodeSeparateColor")
+            _bag(nt, c, ayr.inputs[0])
+            fark = _islem(nt, 'SUBTRACT', ayr.outputs[2], ayr.outputs[0])
+            deniz = _aralik(nt, fark, 0.04, 0.20, 0.0, 0.85)
+            c = _karistir(nt, deniz, c, hx('#2E6EA6'))
+        except Exception:
+            log("UYARI kure: okyanus tonu eklenemedi\n" + traceback.format_exc())
         c = _karistir(nt, sepya, c, (1.0, 0.86, 0.64), 'MULTIPLY')
         c = _karistir(nt, 0.35 * sepya, c, hx('#E9DCB6'))
         _bag(nt, c, b.inputs["Base Color"])
