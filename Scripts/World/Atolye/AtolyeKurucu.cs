@@ -2863,6 +2863,10 @@ namespace KuryeTycoon
             // u358 (C2-a): zemin malzemeleri (asfalt, kaldırım, meydan, toprak, su, yol çizgisi, bordür) kendi gruplarında birleşir:
             // GarajToon döşeme / agrega / su ayarları etikete özgü (GercekciMalzeme.ZeminAyarla), ortak duvar grubunda kaybolurdu.
             if (GercekciMalzeme.KendiGrubu(et)) return "Pastel_" + et + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
+            // u364 (C4-3): yeni şehirde tuğla rengindeki duvarlar kendi grubunda (GercekciMalzeme.Uygula tuğla örgüsünü yalnız Duvar /
+            // Tugla etiketinde açar; ortak "Duz" grubunda örgü yoktu, sıvalı duvarlarla aynı grupta olsalar sıvaya da tuğla çizilirdi)
+            if ((et == "Duvar" || et == "Tugla") && GercekciMalzeme.BirlesikTugla(ad, AddanRenkHam(ad)))
+                return "Pastel_Tugla" + (anim ? "_Kose_Salin_ffffff" : "_Kose_ffffff");
             // u138: bitkiler de birleşir; mevsim rengi gölgelendiricide (Pastel.shader: _KoseMevsim). Üç grup: çim (çim formülü,
             // kar 0,95), ağaç / çalı (0,55), öteki bitkiler ve yapraklar (0,45); kışın dökülen yapraklar ayrı (_Dokum addan).
             string bitki = BitkiGrubu(et, parca);

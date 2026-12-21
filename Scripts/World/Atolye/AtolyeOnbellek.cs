@@ -33,21 +33,31 @@ namespace KuryeTycoon
         static long okunanBayt, yazilanBayt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { klasor = null; ortakImza = null; okunan = yazilan = kacan = 0; okunanBayt = yazilanBayt = 0; }
+        static void OyunBasi() { klasor = null; ortakImza = null; imzaEki = null; okunan = yazilan = kacan = 0; okunanBayt = yazilanBayt = 0; }
 
         /// <summary>Ana iş parçacığında bir kez: klasör ve ortak imza. Önbellek kullanılamıyorsa false.</summary>
         public static bool Hazirla()
         {
             if (!Acik) return false;
-            if (klasor != null) return true;
+            if (klasor != null)
+            {
+                // u364: yeni şehir paleti (GercekciMalzeme.OnbellekEki) oturum içinde değişirse imza da değişir
+                if (imzaEki != GercekciMalzeme.OnbellekEki) ImzaKur();
+                return true;
+            }
             try
             {
                 klasor = Path.Combine(Application.persistentDataPath, "atolye_onbellek");
                 Directory.CreateDirectory(klasor);
-                ortakImza = Ozet(AtolyeKurucu.KutImza + "|" + UreticiSurum + "|" + AtolyeKurucu.RenkBirlestirAcik + "|" + Surum).Substring(0, 8);
-                // başka imzalı (eski sürüm, eski kütüphane) dosyalar silinir: önbellek büyümesin
+                ImzaKur();
+                // başka imzalı (eski sürüm, eski kütüphane) dosyalar silinir: önbellek büyümesin. u364: eski şehrin ve yeni şehrin
+                // imzaları birlikte korunur (ayar değişince öbürü baştan hesaplanmasın)
+                string taban = Ozet(TabanImza).Substring(0, 8), yeni = Ozet(TabanImza + YeniEk).Substring(0, 8);
                 foreach (var f in Directory.GetFiles(klasor, "*.bin"))
-                    if (!Path.GetFileName(f).StartsWith(ortakImza)) { try { File.Delete(f); } catch { } }
+                {
+                    string ad = Path.GetFileName(f);
+                    if (!ad.StartsWith(taban) && !ad.StartsWith(yeni)) { try { File.Delete(f); } catch { } }
+                }
                 return true;
             }
             catch (Exception ex)
@@ -57,6 +67,17 @@ namespace KuryeTycoon
                 Acik = false;
                 return false;
             }
+        }
+
+        static string imzaEki;
+        const string YeniEk = GercekciMalzeme.YeniOnbellekEki;
+        static string TabanImza => AtolyeKurucu.KutImza + "|" + UreticiSurum + "|" + AtolyeKurucu.RenkBirlestirAcik + "|" + Surum;
+
+        /// <summary>u364: ortak imza; eski şehirde eskisiyle aynı (ek boş), yeni şehir paletinde ayrı.</summary>
+        static void ImzaKur()
+        {
+            imzaEki = GercekciMalzeme.OnbellekEki;
+            ortakImza = Ozet(TabanImza + imzaEki).Substring(0, 8);
         }
 
         /// <summary>Önbellek klasörünü siler (Kurye Tycoon > Atölye önbelleğini sil).</summary>
@@ -69,7 +90,7 @@ namespace KuryeTycoon
                 n = Directory.GetFiles(k).Length;
                 Directory.Delete(k, true);
             }
-            klasor = null; ortakImza = null;
+            klasor = null; ortakImza = null; imzaEki = null;
             return n;
         }
 

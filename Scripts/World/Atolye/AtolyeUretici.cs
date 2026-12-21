@@ -49,6 +49,9 @@ namespace KuryeTycoon
         // yerleştirirken binanın ön yüzünü ve enini bunlardan bulur). Yalın sürüm: süsler ve arsa zemini atılmış şablon.
         static readonly Dictionary<GameObject, (RectInt hucre, int kat)> blokSiniri = new Dictionary<GameObject, (RectInt, int)>();
         static readonly Dictionary<GameObject, GameObject> yalinSurumu = new Dictionary<GameObject, GameObject>();
+        // u364: elle tasarlanmış örnek binalar (Resources/Atolye/Tasarimlar/atolye_<ad>.json; sehir_paketi'nin üretilmiş tasarımları
+        // değil): tasarım adı (TemizAd) → şablon. Yeni şehir arsa türüne göre önce bunları kullanır (City3D.YeniSehir.cs > ElEsleme).
+        static readonly Dictionary<string, GameObject> elSablon = new Dictionary<string, GameObject>();
         // arka planda hesaplanan ham mesh verileri (yalnız ana iş parçacığı okur / yazar; görevin içi bu sözlüğe dokunmaz)
         static readonly Dictionary<GameObject, Task<AtolyeKurucu.HamBina>> hazirlik = new Dictionary<GameObject, Task<AtolyeKurucu.HamBina>>();
         /// <summary>Arka plan iş parçacığı kullanılabilir mi (WebGL'de yok).</summary>
@@ -67,6 +70,7 @@ namespace KuryeTycoon
             parselli.Clear();
             kirSurumu.Clear();
             blokSiniri.Clear(); yalinSurumu.Clear();   // u362
+            elSablon.Clear();                          // u364
             hazirlik.Clear();     // süren görevler biter, sonuçları kullanılmaz
             toplamMs = 0; kurulan = 0; ucgen = 0;
             onMetinler = null; onTasarimlar = null; onSira = 0; onCevreIsler = null; onCevreGorev = null;   // u142
@@ -137,6 +141,7 @@ namespace KuryeTycoon
                 onbellekMetni[go] = (metin, "");
                 if (ParselDuzeni.Duzen(t) != "yok") parselli.Add(go);
                 BlokSiniriYaz(go, t);   // u362
+                if (kaynak != null && kaynak.StartsWith("atolye_")) elSablon[AtolyeKurucu.TemizAd(t.ad)] = go;   // u364
                 binalar.Add(go);
             }
             return binalar;
@@ -229,6 +234,9 @@ namespace KuryeTycoon
         public static bool OnIsitAdim(double butceMs)
         {
             if (AtolyeKurucu.Kut == null) return true;
+            // u364: garaj stili ayarı arka plan hesabından ÖNCE okunur. Okunmadan (GercekciMalzeme.Acik false) ısıtılan şablonlar pastel
+            // renk ve bütün süslerle hesaplanıp oyundakiyle aynı anahtarla önbelleğe yazılıyordu (anahtarda stil yok; şehir sonra onları okur).
+            GercekciMalzeme.Yenile();
             var sw = System.Diagnostics.Stopwatch.StartNew();
             if (agaclar == null && onCevreGorev == null && IsParcacigiVar)
             {
@@ -319,9 +327,24 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// u362 (C4-3): şablonun yalın sürümü: bütün süsler (çit, çalı, ağaç, arsa_ parçaları) ve arsa zemini (parsel) atılır, yalnız
+        /// u364: elle tasarlanmış örnek binanın şablonu (dosya Resources/Atolye/Tasarimlar/atolye_&lt;ad&gt;.json, ad tasarımın "ad"
+        /// alanı). Üretilmiş paket tasarımları (sehir_paketi.json) burada yok. Bulunamazsa null.
+        /// </summary>
+        public static GameObject ElTasarimi(string ad)
+        {
+            if (string.IsNullOrEmpty(ad)) return null;
+            Binalar();
+            return elSablon.TryGetValue(AtolyeKurucu.TemizAd(ad), out var go) && go != null ? go : null;
+        }
+
+        /// <summary>
+        /// u362 (C4-3): şablonun yalın sürümü: arsa süsleri (çit, çalı, ağaç, bank, arsa_ parçaları) ve arsa zemini (parsel) atılır,
         /// bina kalır. Yeni şehirde binalar Atölye'nin 14 m arsasından dar arsalara oturur; süsler ve zemin komşu arsaya taşıyordu
-        /// (C4_PLAN: binaların altında zemin yok, şimdilik dekor yok). Önbellek anahtarı tasarım metni + "yalin" (AtolyeOnbellek).
+        /// (C4_PLAN: binaların altında zemin yok, şimdilik dekor yok).
+        /// u364: binanın kendi parçası olan süsler (<see cref="GercekciMalzeme.BinaSusu"/>: taş baca, çıkma tabela, akaryakıt kanopisi
+        /// ve pompaları, drive-thru penceresi) kalır: garaj stilindeki tam şablonla aynı bina (u362'de hepsi siliniyordu: pub'ın
+        /// çıkma tabelası, bacalar yoktu). Tente, tabela yazısı, pencere / kapı / oluk / korkuluk süs değil (blok ve üslup parçası),
+        /// yalın sürümde de vardı. Önbellek anahtarı tasarım metni + "yalin2" (u362'nin "yalin" kayıtları bacasız: okunmasın).
         /// Tasarımın bloğu yoksa null; değişen bir şey yoksa şablonun kendisi.
         /// </summary>
         public static GameObject YalinSurumu(GameObject sablon)
@@ -335,13 +358,14 @@ namespace KuryeTycoon
                 if (t != null && t.bloklar.Count > 0)
                 {
                     bool parselVar = ParselDuzeni.Duzen(t) != "yok";
-                    if (t.susler.Count > 0 || parselVar)
+                    int once = t.susler.Count;
+                    t.susler.RemoveAll(su => !GercekciMalzeme.BinaSusu(su.ad));   // u364: binanın parçası kalır
+                    if (t.susler.Count != once || parselVar)
                     {
-                        t.susler.Clear();
                         t.parsel = "yok";
                         var go = Sablon(sablon.name + "_yalin");
                         bekleyen[go] = t;
-                        onbellekMetni[go] = (metin, "yalin");
+                        onbellekMetni[go] = (metin, "yalin2");
                         BlokSiniriYaz(go, t);
                         sonuc = go;
                     }

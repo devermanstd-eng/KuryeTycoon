@@ -73,6 +73,10 @@ Erman onayıyla) · C4-12 belgeler.
 - Görüntü: yollar / kaldırımlar / kavşaklar / mews yüzeyi (`OrganikSehir3D.YeniSehir.cs`; kır yolları eskisi gibi), 6 989 arsaya Atölye
   binası (`City3D.YeniSehir.cs`, eşleme tablosu `Resources/YeniSehir/OKU.md` > Binalar), dükkân ve merkez ofis kapı arsasına, YolOturt
   (`YolOturt.cs`: kurye, rakip kurye, araba, otobüs). Atölye'ye `BlokSiniri` ve `YalinSurumu` eklendi (önbellek eki "yalin").
+- u364 (21.12, Erman: "binaların çoğu eski tip"): arsalara önce elle tasarlanmış Atölye örnek binaları (`atolye_*.json`; u362'de
+  havuzlar sehir_paketi.json'un üretilmiş tasarımlarıydı, sıra ev / çarşı şeritlerinde hiç elle tasarım yoktu), genel modüller yedek;
+  sıra ev / çarşıda bitişik 1–3 arsa tek elle tasarıma birleşir (şerit kuralı). Yalın sürümde binanın kendi süsleri (baca, çıkma tabela,
+  kanopi) kalır. Eşleme: `Resources/YeniSehir/OKU.md` > Binalar. Toon / renk paleti ayrı iş (aynı sürüm).
 - Kalanlar (C4-3 içinden sonraya): Erman'ın Unity'de bakması ve referans resimleri (kurye / araç 14 m karede büyük mü; bina
   yoğunluğu); köşe arsasının yan cephe binası; dar blokta şerit binası derinliği; park ve meydan eski kare parçalarıyla (C4-6);
   Bolum ölçümleriyle açılış süresi ve ilk açılıştaki şablon kurulum süresi (C4-9); robot ve yaya görüntüsü kare yolunda.

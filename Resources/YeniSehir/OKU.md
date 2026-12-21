@@ -57,29 +57,50 @@ Kapı eşlemesi: her adresin `adres_kapi` arsası, kare satırındaki arsalardan
 gelir). Dükkân ve merkez ofis binası bu arsanın cephe hattındaki satır arsalarının ön yüzü ortasına kurulur (`adres_kx`, `adres_ky`,
 `adres_ken`, `adres_kaci`); satırın öbür arsaları boş kalır.
 
-## Binalar (C4-3, u362: `Scripts/World/City3D.YeniSehir.cs`)
+## Binalar (C4-3, u362; u364: elle tasarımlar önce — `Scripts/World/City3D.YeniSehir.cs`)
 Her arsaya türüne göre bir Atölye tasarımı (geniş kule / kampüs / sanayi / AVM arsasında yan yana 1–3), ön yönü `aci`, blok sınırının
 ön yüzü bina çizgisinden `geri` içeride, eni ortasında. 1 kare = 14 m (eski şehrin 12,5 m sıkıştırması ve 1,32 boy çarpanı yok).
-Şablonlar yalın sürüm (`AtolyeUretici.YalinSurumu`: süsler ve arsa zemini atılır; C4_PLAN: binaların altında zemin yok, şimdilik dekor
-yok); havuz başına ad sırasıyla eşit aralıklı en çok 24 tasarım. Adresli arsada `Addresses.Floors`'a ±1 kat yakın tasarım yeğlenir;
-derinliği `bina`'yı 1,5 m'den çok aşmayan yeğlenir. Rastgelelik `System.Random(20261221)` (UnityEngine.Random yok).
-| arsa türü | Atölye havuzu | yerleşim |
-|---|---|---|
-| `carsi` | `Bolge_karma` şeritleri (zemin katı dükkân: kasap, pub, kitapçı, çiçekçi, fırın, dükkân; üstü konut) | şerit eni cepheye göre 1–3 hücre (2,8 m), 0,85–1,12 ölçek: sıra kesintisiz |
-| `teras` | `Bolge_eski` şeritleri (Londra sıra evi) | aynı |
-| `park_teras` | `Bolge_eski` şeritleri, 3+ kat | aynı |
-| `mews` | `Bolge_eski` şeritleri, en çok 2 kat | aynı |
-| `ikiz` | `Bolge_ev` + `Bolge_banliyo`, en çok 3 hücre geniş | çiftin iki yarısı aynı tasarım, ortak sınıra yaslı (semi-detached) |
-| `villa`, `park_villa` | `Bolge_villa` + 4–5 hücrelik `Bolge_ev` | ortada, iki yanda ≥ 1 m boşluk |
-| `ucra` | `Bolge_ucra` + `Bolge_banliyo` + `Bolge_ev` | aynı |
-| `kule` | `Bolge_kule` | geniş arsada yan yana (her 15 m'ye bir, en çok 3) |
-| `kampus` | `Bolge_kampus` | aynı |
-| `sanayi` | `Bolge_sanayi` + `Sanayi_depo` / `fabrika` / `garaj` | aynı |
-| `avm` | `Bolge_avm` | aynı |
-| `park_apartman` | `Bolge_eski` / `Bolge_karma` tam arsalı bloklar (4+ kat; mansion block) | aynı (şimdiki arsalarda yok) |
-| dükkân, merkez ofis | dükkânın kendi Atölye binası (`ShopModel`), merkez ofis modeli | kapı arsasının satırına (yukarıda) |
+
+**u364: önce elle tasarlanmış örnek binalar** (`Resources/Atolye/Tasarimlar/atolye_<ad>.json`, Bina Atölyesi'nin u338–u361
+ayrıntılarıyla: gömme pencere / kapı, vitrin, saçak, oluk, 3,6 m zemin kat ...), sığan yoksa genel havuz (yedek). u362'de bütün havuzlar
+`sehir_paketi.json`'un 1 005 üretilmiş tasarımıydı (`Tools/Blender/sehir_tasarimlari.py`; sıra ev / çarşı şeritleri `s_<bölge>_m<x0><w>`):
+teras / çarşı / mews / parka bakan sıra evde (5 773 arsanın 3 773'ü) hiç elle tasarım yoktu, öbür havuzlarda 24 tasarımın en çok 1–4'ü.
+- **Şerit kuralı** (teras, park_teras, mews, çarşı): aynı cephe hattında bitişik arsalar (aynı kenar `k` ve yan, `s1` = sonrakinin `s0`,
+  yön farkı < 4°, aynı tür; dükkân / merkez ofis satırı diziyi keser) birlikte ele alınır. Her adımda art arda 1–3 arsanın toplam enine
+  0,85–1,12 ölçekle sığan elle tasarımlar aday (14 m'lik `terrace_houses` ~3 sıra ev arsasına, 5,6 m'lik `dutch_gable` bir arsaya);
+  önce tasarım eşit olasılıkla, sonra sığdığı arsa sayısı seçilir; bina bu arsaların ortak ön yüzünün ortasına kurulur. Komşusuyla aynı
+  tasarım seçilmez; aday kalmazsa o arsaya genel şerit modülü (u362 kuralı).
+- Yarı (ikiz): yarının enine 0,8–1,05 ölçekle sığan; çiftin ikinci yarısı aynı tasarım. Villa / şehir kenarı: iki yanda ≥ 1 m kalacak
+  kadar dar (0,8 ölçekle). Kule / sanayi / AVM / mansion block: her bina payına 0,8 ölçekle sığan. Hepsinde derinlik `bina`'yı 1,5 m'den
+  çok aşmaz; adresli arsada `Addresses.Floors`'a ±1 kat yakın olan yeğlenir.
+- Zincir dükkânların tasarımları (corner_shop, burger_queen, starbocks ...) ve kamu yapıları (library, school, town_hall ...) arsalara
+  konmaz: gerçek dükkân / kamu binası sanılmasın (dükkânlar kapı arsasında kendi binasıyla).
+- Tanı: şehir kurulunca Console'da `yeni şehir binaları: N elle tasarım, M genel modül; tür elle/genel: ...` (Python sınaması, rastgelelik
+  dışında aynı kural: teras 1 523 / 627, çarşı 994 / 297, ikiz 1 974 / 677, villa 200 / 18, sanayi 127 / 12, kule 18 / 1, kampüs 0 / 31).
+
+Şablonlar yalın sürüm (`AtolyeUretici.YalinSurumu`): arsa süsleri (çit, ağaç, bank, kasa, `arsa_` zeminleri) ve arsa zemini (parsel)
+atılır; **u364: binanın parçası olan süsler kalır** (`GercekciMalzeme.BinaSusu`: taş baca, çıkma tabela, akaryakıt kanopisi / pompası,
+drive-thru penceresi; garaj stilindeki tam şablonla aynı bina). Tente, tabela yazısı, pencere, kapı, oluk, korkuluk blok / üslup
+parçasıdır, yalın sürümde de vardı. Önbellek eki `yalin2`. Genel havuz başına ad sırasıyla eşit aralıklı en çok 24 tasarım; elle tasarım
+havuzu sınırsız. Rastgelelik `System.Random(20261221)` (UnityEngine.Random yok).
+| arsa türü | elle tasarım (önce) | genel havuz (yedek) | yerleşim |
+|---|---|---|---|
+| `teras` | terrace_houses, kaideli_ev, kemerli_gecit, dutch_gable, fachwerk_ev, tas_kule | `Bolge_eski` şeritleri (Londra sıra evi) | şerit kuralı (1–3 arsa, 0,85–1,12) |
+| `park_teras` | kaideli_ev, terrace_houses, tas_kule, dutch_gable, mansion_block (3+ kat) | `Bolge_eski` şeritleri, 3+ kat | aynı |
+| `mews` | kemerli_gecit, fachwerk_ev, kucuk_ev (en çok 2 kat) | `Bolge_eski` şeritleri, en çok 2 kat | aynı |
+| `carsi` | old_pub, books, butcher, bakery, flowers, kose_apartmani, pastel_kuleler, ince_kule, konut_blogu, mansion_block | `Bolge_karma` şeritleri (zemin katı dükkân) | aynı |
+| `ikiz` | kucuk_ev, villa, fachwerk_ev, koy_tudor, koy_beyaz, koy_kulubesi, odunluklu_ev, yari_ahsap_kir_evi | `Bolge_ev` + `Bolge_banliyo`, en çok 3 hücre | çiftin iki yarısı aynı tasarım, ortak sınıra yaslı |
+| `villa`, `park_villa` | villa, georgian_kosk, victoria_kosku, cam_villa, edwardian_malikane, hampstead_evi, bahceli_ev | `Bolge_villa` + 4–5 hücrelik `Bolge_ev` | ortada, iki yanda ≥ 1 m |
+| `ucra` | ciftlik_evi, odunluklu_ev, tas_kulube, yari_ahsap_kir_evi, koy_tas_ev, koy_tudor, koy_ikiz, ciftlik_evi_beyaz / _tas / _tugla, bahceli_ev | `Bolge_ucra` + `Bolge_banliyo` + `Bolge_ev` | aynı |
+| `kule` | cam_kule, ikiz_kule, basamakli_kule, ince_kule, tas_kule, grand_hotel, kose_blok, konut_blogu | `Bolge_kule` | geniş arsada yan yana (her 15 m'ye bir, en çok 3) |
+| `kampus` | — (elle tasarlanmış kampüs binası yok) | `Bolge_kampus` | aynı |
+| `sanayi` | factory, depot, garage, greenhouse | `Bolge_sanayi` + `Sanayi_depo` / `fabrika` / `garaj` | aynı |
+| `avm` | galleria, mall_otopark, retail_park, department_store, swan_centre | `Bolge_avm` | aynı |
+| `park_apartman` | mansion_block, kose_blok, avlulu_blok, konut_blogu, kaideli_ev | `Bolge_eski` / `Bolge_karma` 4+ kat bloklar | aynı (şimdiki arsalarda yok) |
+| dükkân, merkez ofis | dükkânın kendi Atölye binası (`ShopModel`), merkez ofis modeli | — | kapı arsasının satırına (yukarıda) |
+Eşleme kodda `City3D.YeniSehir.cs > ElEsleme`; bu tabloyla aynı tutulmalı (bulunamayan ad Console'da uyarıyla atlanır).
 Eski döngüden yalnız park ve meydan parçaları kalır (C4-6 yeniden yapar); sokak donatıları kurulmaz. AVM semtindeki dükkânların ayrı
-binası yok (eskisi gibi). Bilinen eksikler: köşe arsasının yan cephesi ayrı bina değil; dar blokta (arsa `bina` < 5,6 m) şerit binası
+binası yok (eskisi gibi). Bilinen eksikler: köşe arsasının yan cephesi ayrı bina değil; elle tasarım sayısı az (teras 6, ikiz 8): aynı tasarım sık tekrarlanır (art arda değil); dar blokta (arsa `bina` < 5,6 m) şerit binası
 arkadaki arsaya taşabilir; kavşak ve bordür ayrıntısı, köprü korkuluğu, işaretler C4-4 / C4-5.
 
 ## İşaretler (C4-5 çizer; burada yalnız konum)

@@ -61,6 +61,7 @@ Shader "KuryeTycoon/GarajToon"
         _OrguRenk2("İkinci tuğla / taş tonu", Color) = (1, 1, 1, 1)
         _OrguOlcek("Mesh biriminin metresi", Float) = 1
         _OrguGoreli("Harç ve ikinci ton tabana göre çarpan (0 mutlak, 1 çarpan)", Float) = 0
+        _OrguHarcMutlak("u364: _OrguGoreli 1 iken de harç mutlak renk", Float) = 0
 
         [Header(Zemin doseme asfalt su u358)]
         _Doseme("Döşeme yatay yüzde (0 yok, 1 kare plak, 2 küp taş, 3 büyük taş plak)", Float) = 0
@@ -128,6 +129,7 @@ Shader "KuryeTycoon/GarajToon"
         half4 _OrguHarc, _OrguRenk2;
         float _OrguOlcek;
         half _OrguGoreli;
+        half _OrguHarcMutlak;
         half _DesenGoreli, _DesenNesne;
         half _Doseme;
         float4 _DosemeBoyut;
@@ -151,6 +153,9 @@ Shader "KuryeTycoon/GarajToon"
     // w > 0.5 ise malzemedeki _Esik1-3 yerine bunlar kullanılır. _GT_IsikGoster: ölçüm çizimi (bütün GarajToon'lar gri ölçü yazar).
     float4 _GT_Esik;
     float _GT_IsikGoster;
+    // u364 (C4-3): gece kararması (0 gündüz, 1 tam gece). Kademeler yüzdelikten bulunduğu için gece de yüzeylerin üçte biri "aydınlık"
+    // kademede kalıyor, binalar beyazımsı görünüyordu. GarajStil yalnız yeni şehirde yazar; yazılmazsa 0 (eski davranış).
+    float _GT_Gece;
 
     // AnimeToon.shader > AT_Salinim ile aynı (yukarı dünya −Z; eski şehrin düzeni). Yeni şehir Y-yukarı olursa iki yerde birlikte değişmeli.
     float3 GT_Salinim(float3 pw)
@@ -253,7 +258,7 @@ Shader "KuryeTycoon/GarajToon"
         float tas = floor(uu);
         // u358: _OrguGoreli = 1 ise harç ve ikinci ton tabanın çarpanı (birleşik malzemede taban köşe rengi: granit bordür koyu kalır)
         half3 oR2 = _OrguGoreli > 0.5h ? a * _OrguRenk2.rgb : _OrguRenk2.rgb;
-        half3 oH = _OrguGoreli > 0.5h ? a * _OrguHarc.rgb : _OrguHarc.rgb;
+        half3 oH = _OrguGoreli > 0.5h && _OrguHarcMutlak < 0.5h ? a * _OrguHarc.rgb : _OrguHarc.rgb;
         half3 tasRenk = lerp(a, oR2, step(0.55, GT_Karma2(float2(tas, sira))) * 0.85);
         float harcK = _Orgu > 2.5 ? 0.035 : (_Orgu > 1.5 ? 0.06 : 0.09);   // derz payı (birimin oranı)
         float harc = max(step(1.0 - harcK * b.y / b.x * 2.2, h.x), step(1.0 - harcK * 1.6, h.y));
@@ -498,6 +503,8 @@ Shader "KuryeTycoon/GarajToon"
                 half3 orta = lerp(_Orta.rgb, (half3)dot(_Orta.rgb, 1.0h / 3.0h), mw);
                 half3 s = a * (golge * (1.0h - w1) + ara * (w1 - w2) + orta * (w2 - w3) + acik * w3);
                 s = saturate(s);
+                // u364: gece kararması (ek ışıklar ve ışıma etkilenmez): ay ışığı serinliği
+                s *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.30h, 0.34h, 0.50h), (half)saturate(_GT_Gece));
 
                 // ek ışıklar: kendi renginde sert bir kademe
                 #if defined(_ADDITIONAL_LIGHTS)
