@@ -194,7 +194,7 @@ namespace KuryeTycoon
     ///    çekmecenin etiket levhasının tam üstünde durur; nesnenin
     ///    kendisi de tıklanır. Seçili sekmenin nesnesine (yarı güçte, göz almayan) ışık düşer: o nesnenin önceden render edilmiş yaması (vurgu_&lt;kod&gt;.png)
     ///    sahnenin üstünde yumuşakça belirir; fare üstündeyken yarı parlak.
-    ///  • Üstte "← Ana menü" (tavandan zincirle sarkan emaye tabela: UiAyarlarTabela.cs), küçük etiket, başlık ve (yer varsa)
+    ///  • Üstte "← Ana menü" (sade yazı düğmesi: UiAyarlarTabela.cs, u374), küçük etiket, başlık ve (yer varsa)
     ///    açıklama arayüzde kalır.
     /// Yalnız garaj arka planı kullanılırken (amGaraj) ve görseller varken kurulur; yoksa AysKur false döner ve UiAnaMenu.cs
     /// bugünkü cam paneli kurar. Oyun içi Esc > Ayarlar (UiAyarlar.cs) etkilenmez. Görünüm: Resources/UI/Arayuz/AyarlarSahne.uss.
@@ -225,7 +225,7 @@ namespace KuryeTycoon
         {
             if (aysFiltreKap != null) FircaFiltre.Kaldir(aysFiltreKap);
             aysKok = aysTuval = aysResim = aysFiltreKap = null;
-            aysTabelaKap = null;   // "← Ana menü" emaye tabelası (UiAyarlarTabela.cs)
+            aysTabelaKap = null;   // "← Ana menü" sade düğmesinin kabı (UiAyarlarTabela.cs)
             aysToon = false;
             aysAciklama = null;
             aysYer = null;
@@ -315,7 +315,7 @@ namespace KuryeTycoon
 
             // Üst satır (ekran koordinatında; sahnede duvarın üst şeridi buna ayrıldı)
             var ust = U.Gecirgen(kok, "ays-ust");
-            AysTabelaKur(ust);   // "← Ana menü": duvara vidalı işlemeli pirinç plaka (UiAyarlarTabela.cs, u372)
+            AysTabelaKur(ust);   // "← Ana menü": sade yazı düğmesi (UiAyarlarTabela.cs, u374)
             var yazilar = U.Gecirgen(ust, "gs-ust-yazilar");
             U.Kalin(yazilar, Dil.L("ORDER PLEASE · AYARLAR"), "gs-ust-etiket");
             U.Kalin(yazilar, Dil.L("Ayarlar"), "gs-baslik", "ays-baslik");

@@ -892,3 +892,133 @@
 .od-perde.od-renkli.od-renk-krem .od-duvar .od-durum.kazanildi { color: rgb(156, 62, 20); }
 .od-perde.od-renkli.od-renk-hardal .od-duvar .od-plaka-vida,
 .od-perde.od-renkli.od-renk-krem .od-duvar .od-plaka-vida { background-color: rgba(60, 44, 30, 0.85); }
+
+/* ---------------------------------------------------------------- u374: DOKULU plaka seçenekleri (OdEtiketRengi 8–15)
+   Panoya uygun (çam, bal vernik, kraft, deri) ve gri metalik (alüminyum, çelik, nikel, galvaniz). Zemin düz renk değil doku:
+   Resources/UI/OdulArayuz/plaka_<ad>.png (Tools/odul_arayuz_gorselleri.py > plaka; 2x, 9 dilim: 4 pikselin içindeki pah
+   esnemez, damar / fırça izi plakanın boyuna gerilir). Kod yalnız dokunun boyama rengini yazar (lamba, oda ışığı). Doku
+   yüklenebildiyse perdeye "od-dokulu" ekler (USS'te :not yok); yüklenemezse örtü ortalama rengiyle düz çizilir (kenarlık
+   kalır), yazı renkleri aynı. */
+
+/* 8 açık çam (pano kenar çıtasının tonu, damarlı): koyu kahve yazı; kazanılan ödül kiremit */
+.od-perde.od-renkli.od-dokulu.od-renk-cam .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_cam");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-ad { color: rgb(58, 34, 14); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-levha-iz-yazi { color: rgb(98, 68, 36); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-durum.kazanildi { color: rgb(142, 40, 16); }
+.od-perde.od-renkli.od-renk-cam .od-duvar .od-plaka-vida { background-color: rgba(70, 46, 24, 0.85); }
+
+/* 9 bal rengi vernik (çıtanın bir ton koyusu, parlak): çok koyu kahve yazı; kazanılan ödül koyu bordo */
+.od-perde.od-renkli.od-dokulu.od-renk-bal .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_bal");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-ad { color: rgb(40, 20, 6); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-levha-iz-yazi { color: rgb(62, 32, 8); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-durum.kazanildi { color: rgb(92, 8, 8); }
+.od-perde.od-renkli.od-renk-bal .od-duvar .od-plaka-vida { background-color: rgba(52, 30, 12, 0.88); }
+
+/* 10 koyu kraft karton (pano tonunun koyusu): krem yazı, kahve gölge; kazanılan ödül açık sarı */
+.od-perde.od-renkli.od-dokulu.od-renk-kraft .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_kraft");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-ad { color: rgb(246, 236, 212); text-shadow: 0 1px 0 rgba(40, 26, 12, 0.9); }
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-sayfa-baslik { color: rgb(250, 240, 216); }
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-levha-iz-yazi { color: rgb(222, 204, 170); text-shadow: 0 1px 0 rgba(40, 26, 12, 0.9); }
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-durum.kazanildi { color: rgb(255, 214, 110); }
+.od-perde.od-renkli.od-renk-kraft .od-duvar .od-plaka-vida { background-color: rgba(36, 24, 12, 0.85); }
+
+/* 11 kahve deri: krem yazı (altın yaldız baskı hissi), koyu gölge; kazanılan ödül altın */
+.od-perde.od-renkli.od-dokulu.od-renk-deri .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_deri");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-ad { color: rgb(246, 232, 204); text-shadow: 0 1px 0 rgba(30, 14, 8, 0.9); }
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-sayfa-baslik { color: rgb(250, 236, 204); }
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-levha-iz-yazi { color: rgb(220, 196, 160); text-shadow: 0 1px 0 rgba(30, 14, 8, 0.9); }
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-durum.kazanildi { color: rgb(255, 206, 96); }
+.od-perde.od-renkli.od-renk-deri .od-duvar .od-plaka-vida { background-color: rgba(196, 160, 90, 0.95); }
+
+/* 12 fırçalanmış alüminyum (açık gri, yatay fırça izi, üstte kenar ışığı): koyu lacivert-gri kazıma yazı; kazanılan ödül koyu kırmızı */
+.od-perde.od-renkli.od-dokulu.od-renk-aluminyum .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_aluminyum");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-ad { color: rgb(22, 26, 34); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-levha-iz-yazi { color: rgb(62, 70, 82); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-durum.kazanildi { color: rgb(140, 22, 22); }
+.od-perde.od-renkli.od-renk-aluminyum .od-duvar .od-plaka-vida { background-color: rgba(52, 56, 64, 0.9); }
+
+/* 13 çelik / gun-metal (koyu gri mavi): açık yazı, koyu gölge; kazanılan ödül sarı */
+.od-perde.od-renkli.od-dokulu.od-renk-celik .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_celik");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-ad { color: rgb(232, 238, 246); text-shadow: 0 1px 0 rgba(8, 12, 18, 0.9); }
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-sayfa-baslik { color: rgb(240, 244, 250); }
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-levha-iz-yazi { color: rgb(176, 190, 208); text-shadow: 0 1px 0 rgba(8, 12, 18, 0.9); }
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-durum.kazanildi { color: rgb(255, 210, 104); }
+.od-perde.od-renkli.od-renk-celik .od-duvar .od-plaka-vida { background-color: rgba(14, 18, 24, 0.9); }
+
+/* 14 mat nikel (eskitilmiş; pirinç ile kurşun arası sıcak gri): siyaha yakın yazı; kazanılan ödül koyu bordo */
+.od-perde.od-renkli.od-dokulu.od-renk-nikel .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_nikel");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-ad { color: rgb(20, 18, 14); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-levha-iz-yazi { color: rgb(52, 48, 38); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-durum.kazanildi { color: rgb(112, 14, 14); }
+.od-perde.od-renkli.od-renk-nikel .od-duvar .od-plaka-vida { background-color: rgba(40, 38, 32, 0.9); }
+
+/* 15 galvaniz (çinko çiçekli benekli gri): koyu yazı; kazanılan ödül koyu kırmızı */
+.od-perde.od-renkli.od-dokulu.od-renk-galvaniz .od-duvar .od-plaka {
+    background-image: resource("UI/OdulArayuz/plaka_galvaniz");
+    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 4;
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+}
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-sayfa-baslik,
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-ad { color: rgb(18, 24, 30); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-durum,
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-levha-iz-yazi { color: rgb(56, 66, 76); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-ad.kazanildi,
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-durum.kazanildi { color: rgb(134, 20, 20); }
+.od-perde.od-renkli.od-renk-galvaniz .od-duvar .od-plaka-vida { background-color: rgba(48, 54, 60, 0.9); }

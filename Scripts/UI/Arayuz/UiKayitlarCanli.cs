@@ -26,6 +26,9 @@ namespace KuryeTycoon
         /// <summary>Askılıktaki anahtarlar (her biri gölgesiyle; dönme noktası kanca) ve takvim sayfasının kıvrılan sağ alt köşesi
         /// (x1 / y1 = px / py kâğıdın köşesi; x0 / y0 kıvrımın en çok uzandığı yer).</summary>
         public ScKesit[] anahtarlar;
+        /// <summary>u374: anahtar askılığının ahşap tahtası ve üstüne kazınan başlığın yazı alanı (UiKayitlarKazima.cs). Dosyada
+        /// yoksa (u374 öncesi üretim) geçersiz kalır: yer kanca aralığından hesaplanır.</summary>
+        public KycAskilik askilik;
         public ScKesit takvim;
         public KycPano[] panolar;
         /// <summary>Duvardaki ışık anahtarının kutusu (tıklama alanı; px / py kolun ortası). Dosyada yoksa anahtar tıklanmaz.</summary>

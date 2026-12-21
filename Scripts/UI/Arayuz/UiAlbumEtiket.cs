@@ -30,18 +30,31 @@ namespace KuryeTycoon
         /// <summary>
         /// Pano plakalarının rengi (sıra: <see cref="OdEtiketRenkAdlari"/>): 0 yeşil (bugünkü; render'daki kara tahta, örtü yok),
         /// 1 lacivert, 2 bordo, 3 antrasit, 4 ceviz, 5 hardal, 6 kara tahta + tebeşir, 7 krem kâğıt + kahve yazı.
+        /// u374, DOKULU (düz renk yerine Resources/UI/OdulArayuz/plaka_&lt;ad&gt;.png; Tools/odul_arayuz_gorselleri.py > plaka):
+        /// panoya uygun: 8 açık çam (pano çıtasının tonu), 9 bal rengi vernik, 10 koyu kraft karton, 11 kahve deri;
+        /// gri metalik: 12 fırçalanmış alüminyum, 13 çelik / gun-metal, 14 mat nikel (eskitilmiş), 15 galvaniz.
         /// Erman seçene kadar 0. Geçersiz değer 0 sayılır. Değiştirince ödül duvarını kapatıp açmak yeter (perde yeniden kurulur).
         /// </summary>
         static int OdEtiketRengi = 0;
 
         /// <summary>USS sınıfının eki (".od-renk-&lt;ad&gt;"): yazı renkleri OdulDuvari.uss'te.</summary>
-        static readonly string[] OdEtiketRenkAdlari = { "yesil", "lacivert", "bordo", "antrasit", "ceviz", "hardal", "karatahta", "krem" };   // dil:yok
-        /// <summary>Plakanın ön yüzünün rengi (lamba yanarken). [0] kullanılmaz (örtü yok).</summary>
+        static readonly string[] OdEtiketRenkAdlari = { "yesil", "lacivert", "bordo", "antrasit", "ceviz", "hardal", "karatahta", "krem",
+            "cam", "bal", "kraft", "deri", "aluminyum", "celik", "nikel", "galvaniz" };   // dil:yok
+        /// <summary>Plakanın ön yüzünün rengi (lamba yanarken). [0] kullanılmaz (örtü yok). Dokulu seçeneklerde (8+) dokunun
+        /// ortalama rengi: doku yüklenemezse örtü bu düz renkle çizilir (yazı renkleri yine okunur).</summary>
         static readonly Color[] OdEtiketRenkGovde =
         {
             OdRgb(47, 72, 62), OdRgb(30, 44, 82), OdRgb(104, 32, 44), OdRgb(54, 56, 62),
             OdRgb(92, 60, 36), OdRgb(204, 158, 56), OdRgb(34, 38, 40), OdRgb(238, 226, 198),
+            OdRgb(208, 172, 118), OdRgb(182, 120, 52), OdRgb(122, 92, 60), OdRgb(96, 58, 38),
+            OdRgb(190, 194, 200), OdRgb(64, 76, 92), OdRgb(150, 144, 128), OdRgb(166, 174, 180),
         };
+        /// <summary>İlk dokulu seçenek: bundan sonrakilerin zemini USS'ten gelen doku (".od-renk-&lt;ad&gt; .od-plaka" > background-image,
+        /// 9 dilim); kod yalnız dokunun boyama rengini (ışık) yazar.</summary>
+        const int OdEtiketIlkDokulu = 8;
+        /// <summary>Seçili seçeneğin dokusu Resources'ta var mı (OdPlakaKur bakar). Yoksa düz renge düşülür.</summary>
+        bool odPlakaDokulu;
+
         /// <summary>Lambası sönük sayfada örtünün parlaklığı (yanarken 1): sönük sahnedeki pano ile ışıklı panonun oranı kadar.</summary>
         const float OdPlakaSonukCarpan = 0.55f;
 
@@ -72,6 +85,9 @@ namespace KuryeTycoon
                 U.Sinif(odPerde, "od-renkli", r > 0);
                 for (int i = 0; i < OdEtiketRenkAdlari.Length; i++) U.Sinif(odPerde, "od-renk-" + OdEtiketRenkAdlari[i], i == r && r > 0);
             }
+            // dokulu seçenek: doku Resources'ta varsa "od-dokulu" → USS dokuyu bağlar; yoksa (içe aktarılmamış) düz renk
+            odPlakaDokulu = r >= OdEtiketIlkDokulu && Resources.Load<Texture2D>("UI/OdulArayuz/plaka_" + OdEtiketRenkAdlari[r]) != null;   // dil:yok
+            if (odPerde != null) U.Sinif(odPerde, "od-dokulu", odPlakaDokulu);
             if (r <= 0 || odDuvar == null) return;
             var kap = U.Gecirgen(odDuvar, "od-plaka-kap");
             void Ekle(int s, float x, float y, float g, float h, bool vida)
@@ -127,6 +143,13 @@ namespace KuryeTycoon
                 p.yazilan = anahtar;
                 var los = Color.Lerp(Color.white, odcKaranlikOdul, karanlik);
                 var c = new Color(govde.r * carpan * los.r, govde.g * carpan * los.g, govde.b * carpan * los.b, 1f);
+                if (odPlakaDokulu)
+                {
+                    // doku rengi kendinde taşır: yalnız ışıkla çarpılır (pah da dokuda: USS'te kenarlık 0)
+                    p.e.style.backgroundColor = Color.clear;
+                    p.e.style.unityBackgroundImageTintColor = new Color(carpan * los.r, carpan * los.g, carpan * los.b, 1f);
+                    continue;
+                }
                 p.e.style.backgroundColor = c;
                 var ust = new Color(Mathf.Min(1f, c.r * 1.16f + 0.03f), Mathf.Min(1f, c.g * 1.16f + 0.03f), Mathf.Min(1f, c.b * 1.16f + 0.03f), 1f);
                 var alt = new Color(c.r * 0.70f, c.g * 0.70f, c.b * 0.70f, 1f);

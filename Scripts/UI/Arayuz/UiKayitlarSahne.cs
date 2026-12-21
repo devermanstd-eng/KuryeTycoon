@@ -353,6 +353,8 @@ namespace KuryeTycoon
         // eskisi gibi kalsın diye KayitlarToon.uss en az yükseklik verir (sahne aynı yere oturur).
         // u289: "← Ana menü" anahtar etiketi askının ORTA kancasına asılı (yerlesim.json > canli > anahtarlar[1] px, py: kanca);
         // halkası kancada, gövdesi aşağı sarkar (KayitlarToon.uss > .kys-asili: 90° döner, üstüne gelince halkasından sallanır).
+        // u374: yer artık dosyadan okunur (askılık genişleyip yukarı taşındı: kanca yeri üretime göre değişir); bu sabit yalnız
+        // dosyada kanca yoksa kullanılır (u373'e kadarki toon üretiminin orta kancası).
         static readonly Vector2 KysAnaMenuYer = new Vector2(0.10638f, 0.19005f);   // kanca (halkanın iç tepesi buraya)
         /// <summary>u291: etiketin asılı olduğu kancanın sırası (yerlesim.json > canli > anahtarlar; 0 sol). O kancadaki anahtar
         /// takımı toon'da kurulmaz (UiKayitlarCanli.cs).</summary>
@@ -373,7 +375,12 @@ namespace KuryeTycoon
                 e.style.top = Length.Percent(yer.y * 100f);
                 e.style.translate = new Translate(Length.Percent(ortala ? -50f : 0f), Length.Percent(-50f));
             }
-            Yerlestir(geri, KysAnaMenuYer, true);
+            // u374: etiket yerlesim.json'daki kancaya asılır (KycKur bu noktada dosyayı okumuş olur); yoksa eski sabit
+            Vector2 anaMenuYer = KysAnaMenuYer;
+            var kancalar = kycYer != null ? kycYer.anahtarlar : null;
+            if (kancalar != null && KysAsiliKanca < kancalar.Length && kancalar[KysAsiliKanca] != null && kancalar[KysAsiliKanca].Gecerli)
+                anaMenuYer = new Vector2(kancalar[KysAsiliKanca].px, kancalar[KysAsiliKanca].py);
+            Yerlestir(geri, anaMenuYer, true);
             if (geri != null)
             {
                 // u290: halkanın iç tepesi (anahtarlik.png 300x120'de 22, 60; 9-slice 0.34 ve 40 px boyla elemanda 7.5 px, 20 px)

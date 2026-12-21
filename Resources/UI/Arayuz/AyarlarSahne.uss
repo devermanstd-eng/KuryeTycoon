@@ -335,91 +335,68 @@
 .gs.ays .ays-ayar .dil-secim > .dil-kart > .dil-ad { color: rgba(44, 38, 34, 0.94); }
 .gs.ays .ays-ayar .dil-secim > .dil-kart.dil-secili > .dil-ad { color: rgb(28, 20, 12); }
 
-/* "← Ana menü": duvara dört vidayla tutturulmuş, işlemeli eski pirinç isim plakası (UiAyarlarTabela.cs; sabit durur:
-   ip / zincir yok, sallanmaz). Sıra (alttan üste): gölge, plaka (yazısıyla), ışık süzmesi. Plaka 2x çizilmiş 9 dilim
-   (vidalar ve kıvrım süslemeleri 48 px'lik uç dilimlerinde; ortası yatayda değişmez: yazı uzadıkça yalnız çerçeve
-   çizgileri, gravür taraması ve fırça izi uzar). Boy SABİT 56 px (üst / alt dilimler 25 px: düşeyde hiç esnemez). Yazı
-   kazınmış gibi: koyu kahve-siyah dolgu, altında ışık yakalayan pah (text-shadow). Dururken metal biraz loş (boya
-   çarpanı); fare üstünde aydınlanır, koddan: 1,5 px kalkar, gölge uzar / koyulaşır, ışık süzmesi (ays-tabela-parlama)
-   soldan sağa bir kez geçer; basınca kararır, 1 px aşağı iner ve hafif küçülür. Üst satırda yer: plaka ekranın üstünden
-   16–72 px (küçük etiketin üstüyle başlığın altı arası), başlık bloğunun solunda. */
-.ays-tabela-kap {
+/* "← Ana menü": SADE geri düğmesi (u374; UiAyarlarTabela.cs). Görsel, doku, gölge yok: başlık bloğunun diliyle krem kalın
+   yazı, arkasında çok hafif yarı saydam koyu hap, ince 1 px açık kenar. Ok (ays-geri-ok) ve yazı (ays-geri-yazi) ayrı
+   etiketler. Fare üstünde: yazı ve ok sekme sarısı (#F2C24B), ok 3 px sola kayar, zemin biraz koyulaşır (120 ms); basınca
+   düğme 1 px aşağı. Boy 34 px; genişlik yazıya göre (uzun dillerde uzar, başlık bloğu sağa kayar).
+   Yer: kap üst satırın solunda; margin-top 22 → düğmenin ortası ekranın üstünden 53 px = "Ayarlar" başlığının ortası.
+   Kabın en az genişliği 148 px: başlık bloğu eski tabelalı yerinde (soldan 28 + 148 + 24 = 200 px) durur. */
+.ays-geri-kap {
     flex-shrink: 0;
-    margin: 2px 24px 0 0;
+    flex-direction: row;
+    align-items: flex-start;
+    min-width: 148px;
+    margin: 22px 24px 0 0;
 }
-.ays-tabela-golge {
-    position: absolute;
-    left: -12px;
-    right: -12px;
-    top: -12px;
-    bottom: -12px;
-    background-image: resource("UI/AyarlarKontrol/tabela_golge");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-slice-left: 40;
-    -unity-slice-top: 40;
-    -unity-slice-right: 40;
-    -unity-slice-bottom: 40;
-    -unity-slice-scale: 0.5px;
-    translate: -1.5px 4px;
-    opacity: 0.8;
-}
-.gs.ays Button.ays-tabela,
-.gs.ays Button.ays-tabela:hover,
-.gs.ays Button.ays-tabela:active {
-    height: 56px;
-    min-width: 176px;
+.gs.ays Button.ays-geri,
+.gs.ays Button.ays-geri:hover,
+.gs.ays Button.ays-geri:active {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 34px;
     margin: 0;
-    padding: 1px 44px 0 44px;
-    border-width: 0;
-    border-radius: 0;
-    background-color: rgba(0, 0, 0, 0);
-    background-image: resource("UI/AyarlarKontrol/tabela");
-    -unity-background-scale-mode: stretch-to-fill;
-    -unity-background-image-tint-color: rgb(226, 220, 214);
-    -unity-slice-left: 96;
-    -unity-slice-top: 50;
-    -unity-slice-right: 96;
-    -unity-slice-bottom: 50;
-    -unity-slice-scale: 0.5px;
-    font-size: 15px;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-    -unity-text-align: middle-center;
-    color: rgb(38, 25, 16);
-    text-shadow: 0 1px 0 rgba(255, 240, 190, 0.48);
+    padding: 0 16px 0 14px;
+    border-width: 1px;
+    border-radius: 17px;
+    border-color: rgba(255, 248, 232, 0.22);
+    background-color: rgba(0, 0, 0, 0.25);
+    background-image: none;
     scale: 1 1;
-    transition-property: color, -unity-background-image-tint-color;
-    transition-duration: 0.16s;
+    translate: 0 0;
+    transition-property: background-color, border-color, translate;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
-.gs.ays Button.ays-tabela:hover {
-    -unity-background-image-tint-color: rgb(255, 252, 244);
-    color: rgb(58, 24, 8);
+.gs.ays Button.ays-geri:hover {
+    border-color: rgba(242, 194, 75, 0.50);
+    background-color: rgba(0, 0, 0, 0.42);
 }
-.gs.ays Button.ays-tabela:active {
-    -unity-background-image-tint-color: rgb(204, 196, 190);
-    color: rgb(44, 20, 8);
+.gs.ays Button.ays-geri:active {
+    border-color: rgba(242, 194, 75, 0.50);
+    background-color: rgba(0, 0, 0, 0.52);
+    translate: 0 1px;
 }
-/* ışık süzmesi: plakanın yüzüne kırpan kap (kenardan 1 px içeride, köşesi plakanınki gibi yuvarlak) ve içinde koddan
-   kaydırılan eğik parlak bant (translate / opacity: UiAyarlarTabela.cs > AysTabelaYaz; genişliği AysTabelaParlamaEn ile aynı) */
-.ays-tabela-parlama-kap {
-    position: absolute;
-    left: 1px;
-    top: 1px;
-    right: 1px;
-    bottom: 1px;
-    border-radius: 3px;
-    overflow: hidden;
+.gs.ays Button.ays-geri > .ays-geri-ok,
+.gs.ays Button.ays-geri > .ays-geri-yazi {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+    color: rgb(255, 248, 232);
+    text-shadow: 0px 1px 3px rgba(0, 0, 0, 0.7);
+    translate: 0 0;
+    transition-property: color, translate;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
-.ays-tabela-parlama {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 64px;
-    background-image: resource("UI/AyarlarKontrol/tabela_parlama");
-    -unity-background-scale-mode: stretch-to-fill;
-    opacity: 0;
-}
+.gs.ays Button.ays-geri > .ays-geri-ok { margin-right: 7px; }
+.gs.ays Button.ays-geri:hover > .ays-geri-ok,
+.gs.ays Button.ays-geri:hover > .ays-geri-yazi { color: rgb(242, 194, 75); }
+.gs.ays Button.ays-geri:hover > .ays-geri-ok { translate: -3px 0; }
 
 /* sekme düğmesi: çekmecedeki koyu etiket levhasının üstünde; levha zaten sahnede, düğme yalnız yazı ve vurgu.
    Yer ve boy satır içi yüzdeyle (koddan), yazı boyu levhanın ekrandaki boyuna göre (koddan). */
@@ -451,7 +428,7 @@
     scale: 1 1;
 }
 
-/* üst satır: "← Ana menü" plakası, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
+/* üst satır: "← Ana menü" düğmesi, küçük etiket, başlık, açıklama (ekran koordinatında; sahnede duvarın üst şeridi) */
 .ays-ust {
     position: absolute;
     left: 0;

@@ -4,6 +4,18 @@ using UnityEngine.UIElements;
 namespace KuryeTycoon
 {
     /// <summary>
+    /// u374: anahtar askılığının ahşap tahtası (yerlesim.json > canli > askilik; Tools/Blender/kayitlar_sahne.py > kys_canli,
+    /// KYS_ASKI / KYS_ASKI_YAZI). Hepsi sahne resmine göre 0–1: x0..y1 tahtanın ön yüzü, yx0..yy1 kazınan başlığın yazı alanı
+    /// (iki vidanın arası, kanca pullarının üstü, tahtanın üst kenarının hemen altı).
+    /// </summary>
+    [System.Serializable]
+    public class KycAskilik
+    {
+        public float x0, y0, x1, y1, yx0, yy0, yx1, yy1;
+        public bool Gecerli => x1 - x0 > 0.001f && y1 - y0 > 0.001f && yx1 - yx0 > 0.001f && yy1 - yy0 > 0.001f;
+    }
+
+    /// <summary>
     /// u372 DENEME (Erman: "başlık tabelasını şimdilik kaldırıp anahtarların olduğu tahtaya kazıma usulü yazsak? beğenirsem buna
     /// geçelim"): Kayıtlı oyunlar ekranının başlığı ayrı bir tabela yerine duvardaki ANAHTAR ASKISININ TAHTASINA kazınmış gibi
     /// yazılır. Tek anahtar: <see cref="KysBaslikKazima"/> (false → eski tabela / üst satırdaki başlık, hiçbir şey değişmez).
@@ -14,6 +26,11 @@ namespace KuryeTycoon
     /// sağa, kancanın 0,88 d üstüne uzanır; iki vida kancaların dışında, kancaların ucu py'nin 0,39 d üstünde). Yazı alanı:
     /// iki vidanın ARASI, tahtanın üst kenarı ile kanca uçlarının arası: anahtarlara, kancalara, vidalara ve askıdaki mavi
     /// "Ana menü" etiketine değmez. Sahne yeniden üretilip kamera değişse de kancalarla birlikte gider.
+    /// u374 (Erman: "anahtarlığı biraz daha genişlet ve çok hafif yukarıya taşı"): tahta Blender'da genişledi (toon +%43, klasik
+    /// +%11: klasikte kadrajın sol kenarına dayalı), 2 cm yukarı çıktı, 4 mm boylandı; tahta / kanca aralığı oranı artık iki
+    /// render'da FARKLI. Bu yüzden yazı alanı önce dosyadan okunur (canli > askilik: betik tahtanın gerçek ölçülerinden yazar);
+    /// yukarıdaki oranlar yalnız dosyada askilik yoksa (u374 öncesi üretim: eski, dar tahta) kullanılır. Yazı boyunun üst
+    /// sınırı 14 → 18 px (KysKazimaEnCokBoy): geniş tahtada yazı daha büyük durur.
     ///
     /// ÇİZİM: metin tabanlı (dil değişebilir; PNG yok). Üst üste üç Label, aynı metin ve boy (UiKayitlarYazi.cs'in 1920 px'lik
     /// tasarım kabında: sahneyle birlikte ölçeklenir, toon'da fırça filtresinin dışında, karanlık örtünün altında):
@@ -42,6 +59,8 @@ namespace KuryeTycoon
         const float KysKazimaEnAzEkran = 6f;
         /// <summary>Tasarım pikselinde (1920'lik sahne) en küçük yazı boyu; tek satır bundan büyük sığıyorsa iki satıra kırılmaz.</summary>
         const float KysKazimaEnAzBoy = 6.5f, KysKazimaTekSatirEnAz = 8f;
+        /// <summary>Tasarım pikselinde en büyük yazı boyu (u374: 14 → 18; tahta genişledi ve boylandı).</summary>
+        const float KysKazimaEnCokBoy = 18f;
 
         VisualElement kysKazimaKutu, kysKazimaBaslik;
         readonly Label[] kysKazimaYazi = new Label[3];   // 0 gölge (üst), 1 ışık (alt), 2 asıl
@@ -74,10 +93,19 @@ namespace KuryeTycoon
             float py = (ilk.py + son.py) * 0.5f * ty;
             float x0 = ilk.px * tg - KysKazimaSol * d, x1 = son.px * tg + KysKazimaSag * d;
             float y0 = py - KysKazimaUst * d, y1 = py - KysKazimaAlt * d;
+            float tahtaX = (ilk.px * tg - KysKazimaTahtaSol * d) / tg;
+            // u374: yeni üretim tahtayı ve yazı alanını dosyaya yazar (iki render'da tahta / kanca oranı farklı); yoksa oranlar
+            var ask = kycYer.askilik;
+            if (ask != null && ask.Gecerli)
+            {
+                x0 = ask.yx0 * tg; x1 = ask.yx1 * tg;
+                y0 = ask.yy0 * ty; y1 = ask.yy1 * ty;
+                tahtaX = ask.x0;
+            }
             if (x1 - x0 < 20f || y1 - y0 < 6f) return;
             kysKazimaEn = x1 - x0;
             kysKazimaBoyY = y1 - y0;
-            kysKazimaTahtaX = (ilk.px * tg - KysKazimaTahtaSol * d) / tg;
+            kysKazimaTahtaX = tahtaX;
             kysKazimaUstY = y0 / ty;
             kysKazimaBaslik = baslik;
 
@@ -88,7 +116,7 @@ namespace KuryeTycoon
             kysKazimaKutu.style.width = kysKazimaEn;
             kysKazimaKutu.style.height = kysKazimaBoyY;
             string[] ek = { "golge", "isik", "asil" };   // dil:yok
-            float ilkBoy = Mathf.Clamp(kysKazimaBoyY * 0.70f, KysKazimaEnAzBoy, 14f);
+            float ilkBoy = Mathf.Clamp(kysKazimaBoyY * 0.70f, KysKazimaEnAzBoy, KysKazimaEnCokBoy);
             for (int i = 0; i < 3; i++)
             {
                 var l = U.Kalin(kysKazimaKutu, metin, "kyz-yazi", "kys-kazima", ek[i]);
@@ -126,7 +154,7 @@ namespace KuryeTycoon
             float en = kysKazimaEn * 0.97f;
             float satirOran = o.satirY / o.f0;   // satır yüksekliği / yazı boyu (yazı tipine göre ~1,2–1,4)
             // tek satır: harfin gövdesi alana sığsın (satır kutusunun üst / alt boşluğu taşabilir: kutu kırpmaz)
-            float tekEnCok = Mathf.Min(14f, kysKazimaBoyY / Mathf.Max(0.9f, satirOran * 0.78f));
+            float tekEnCok = Mathf.Min(KysKazimaEnCokBoy, kysKazimaBoyY / Mathf.Max(0.9f, satirOran * 0.78f));
             float ikiEnCok = kysKazimaBoyY * 1.10f / (2f * satirOran);
             float tek = 0f, iki = 0f;
             for (float f = tekEnCok; f >= KysKazimaEnAzBoy - 0.01f; f -= 0.25f)

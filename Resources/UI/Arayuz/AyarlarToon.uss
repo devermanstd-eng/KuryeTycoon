@@ -6,7 +6,7 @@
    rgb(244, 140, 120). Yazı tipi (Comic Relief) koddan (GameUI.AmToonYaziUygula). Ayar içeriği yine defterin kâğıt
    sayfasında: kâğıt açık renk (toon render'da da), yazılar koyu lacivert mürekkep. Kontroller Kurulum'un
    form panosu dilinde: basılı kutular, fosforlu kalem + tükenmez halka, basılı kare + tükenmez tik, çelik ray + fader, gerçek
-   klavye tuşu, kâğıt bant başlık, lastik damga düğme; "← Ana menü" duvara vidalı işlemeli pirinç plaka. */
+   klavye tuşu, kâğıt bant başlık, lastik damga düğme; "← Ana menü" sade yazı düğmesi (yarı saydam hap; görsel yok). */
 
 .gs-zemin.gs.ays.toon { background-color: rgb(18, 16, 44); }
 
@@ -188,29 +188,27 @@
 /* düğmelerin içinden geçen yumuşak ışıltı yok */
 .gs.ays.toon .gs-dg-isilti { display: none; }
 
-/* ---------------------------------------------------------------- üst satır: "← Ana menü" plakası, etiket, başlık, açıklama
-   Plaka toon'da aynı şekil (duvara dört vidayla tutturulmuş işlemeli pirinç plaka; UiAyarlarTabela.cs), düz tonlar: üç kademeli
-   pirinç (taksi sarısı ailesi), koyu kehribar iç çizgiler, koyu lacivert kontur ve vida yarıkları, sert kenarlı lacivert gölge,
-   sert kenarlı iki şeritli ışık süzmesi. Yazı lacivert mürekkep (gölgesiz); fare üstünde sıcak bordoya döner. Kalkma / basılma
-   ve ışığın kayması koddan (klasikle aynı). */
-.gs.ays.toon Button.ays-tabela,
-.gs.ays.toon Button.ays-tabela:hover,
-.gs.ays.toon Button.ays-tabela:active {
-    background-image: resource("UI/AyarlarKontrol/tabela_toon");
-    -unity-background-image-tint-color: rgb(240, 236, 232);
-    color: rgb(36, 26, 58);
-    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+/* ---------------------------------------------------------------- üst satır: "← Ana menü" düğmesi, etiket, başlık, açıklama
+   Düğme toon'da da aynı sade hap (AyarlarSahne.uss; kontur, gölge, görsel yok): yalnız renkler toon paletinden (lacivert
+   yarı saydam zemin, lavanta ince kenar, başlık gibi gölgesiz beyaz yazı; fare üstünde toon sarısı). */
+.gs.ays.toon Button.ays-geri,
+.gs.ays.toon Button.ays-geri:hover,
+.gs.ays.toon Button.ays-geri:active {
+    border-color: rgba(214, 214, 248, 0.28);
+    background-color: rgba(18, 16, 44, 0.30);
 }
-.gs.ays.toon Button.ays-tabela:hover {
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-    color: rgb(96, 30, 44);
+.gs.ays.toon Button.ays-geri:hover {
+    border-color: rgba(252, 206, 96, 0.55);
+    background-color: rgba(18, 16, 44, 0.50);
 }
-.gs.ays.toon Button.ays-tabela:active {
-    -unity-background-image-tint-color: rgb(222, 214, 222);
-    color: rgb(80, 24, 36);
+.gs.ays.toon Button.ays-geri:active {
+    border-color: rgba(252, 206, 96, 0.55);
+    background-color: rgba(18, 16, 44, 0.62);
 }
-.gs.ays.toon .ays-tabela-golge { background-image: resource("UI/AyarlarKontrol/tabela_toon_golge"); }
-.gs.ays.toon .ays-tabela-parlama { background-image: resource("UI/AyarlarKontrol/tabela_toon_parlama"); }
+.gs.ays.toon Button.ays-geri > .ays-geri-ok,
+.gs.ays.toon Button.ays-geri > .ays-geri-yazi { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.gs.ays.toon Button.ays-geri:hover > .ays-geri-ok,
+.gs.ays.toon Button.ays-geri:hover > .ays-geri-yazi { color: rgb(252, 206, 96); }
 .gs.ays.toon .gs-ust-etiket { color: rgb(252, 206, 96); letter-spacing: 2px; }
 .gs.ays.toon .gs-baslik { color: rgb(255, 255, 255); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .gs.ays.toon .gs-aciklama { color: rgb(214, 214, 248); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }

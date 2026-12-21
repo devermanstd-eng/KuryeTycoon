@@ -736,6 +736,75 @@ def panel_madalya(ad, toon):
     cl = cl * (1 - 0.30 * np.clip(1 + d / 2.0, 0, 1))[..., None]
     return birlestir(np.clip(cl, 0, 255), alfa, [golge(alfa, 0, 18, 14, 0.55), golge(alfa, 0, 5, 3.5, 0.40)])
 
+# ------------------------------------------------------------------ pano plakalarının renk seçenekleri (u374)
+# Ödül duvarındaki pano plakalarının (sayfa adı, ödül adı + bonus) DOKULU örtüleri: UiAlbumEtiket.cs > OdEtiketRengi 8–15.
+# Tek doku her boydaki plakaya gerilir (9 dilim: yalnız 2x'te 4 piksellik pah sabit), o yüzden desenler yatay akar
+# (damar, fırça izi) ya da iri ve silik (deri, galvaniz). Gölge / pay YOK: render'daki plakanın ön yüzünü tam örter.
+# Toon karşılığı yok: plakalar küçük (ekranda ~30 px yüksek), desen zaten silik. Yalnız bunlar: ... gorselleri.py plaka_
+PLAKA_BOY = (96, 384)      # 2x doku: yükseklik, genişlik
+PLAKA_DILIM = (4, 4, 4, 4)
+PLAKALAR = ("cam", "bal", "kraft", "deri", "aluminyum", "celik", "nikel", "galvaniz")
+
+def plaka(ad):
+    h, w = PLAKA_BOY
+    yy, xx = izgara(h, w)
+    v = yy / h                                                   # 0 üst, 1 alt
+    def fircali(tohum, guc):                                     # yatay fırça izi: çok uzun, çok ince çizgiler
+        return 1 + guc * (0.55 * gurultu(h, w, 90, 0.35, tohum) + 0.30 * gurultu(h, w, 40, 0.6, tohum + 1) + 0.15 * gurultu(h, w, 160, 1.4, tohum + 2))
+    def parilti(merkez, en, guc):                                # yatay ışık bandı (metalde yansıma)
+        return 1 + guc * np.exp(-((v - merkez) / en) ** 2)
+    if ad in ("cam", "bal"):
+        m, _ = ahsap(h, w, 41 if ad == "cam" else 57, True, 1.5)
+        if ad == "cam":
+            c = duz(h, w, (216, 180, 124)) * (1 + (m - 1) * 0.60)[..., None]
+            c = kar(c, c * np.array([1.04, 0.97, 0.86], np.float32), np.clip((1 - m) * 4, 0, 1))        # damar: bal tonu
+            c *= (1.05 - 0.10 * v)[..., None]
+        else:
+            c = duz(h, w, (188, 124, 54)) * (1 + (m - 1) * 0.50)[..., None]
+            c = kar(c, c * np.array([0.94, 0.84, 0.70], np.float32), np.clip((1 - m) * 3, 0, 1))        # damar: koyu karamel
+            c *= (1.06 - 0.14 * v)[..., None] * parilti(0.20, 0.11, 0.13)[..., None]                    # vernik parlaması
+    elif ad == "kraft":
+        c = duz(h, w, (124, 94, 62)) * kagit_lifi(h, w, 73, 1.5)[..., None]
+        c *= (1 + 0.035 * gurultu(h, w, 46, 12, 74) + 0.02 * gurultu(h, w, 120, 1.2, 75))[..., None]    # karton oluğu izi
+        c *= (1.03 - 0.06 * v)[..., None]
+    elif ad == "deri":
+        tane = gurultu(h, w, 1.5, 1.9, 81)                                                              # deri gözeneği
+        kirisik = np.abs(gurultu(h, w, 5.5, 7, 82))
+        c = duz(h, w, (100, 60, 40)) * (1 + 0.055 * tane - 0.050 * np.clip(1.1 - kirisik * 2.2, 0, 1) + 0.05 * gurultu(h, w, 60, 20, 83))[..., None]
+        kenar = np.clip(np.minimum(np.minimum(yy, h - yy), np.minimum(xx, w - xx)) / 16, 0, 1)
+        c *= (0.84 + 0.16 * kenar)[..., None] * parilti(0.24, 0.20, 0.07)[..., None]                    # kenarlar yanık, üstte mat parlama
+    elif ad == "aluminyum":
+        c = duz(h, w, (190, 194, 200)) * fircali(91, 0.060)[..., None]
+        c *= (parilti(0.16, 0.13, 0.11) * parilti(0.74, 0.16, -0.07) * (1.02 - 0.05 * v))[..., None]
+    elif ad == "celik":
+        c = duz(h, w, (64, 76, 92)) * fircali(97, 0.070)[..., None]
+        c *= (parilti(0.20, 0.12, 0.24) * parilti(0.78, 0.20, -0.10) * (1.04 - 0.10 * v))[..., None]
+    elif ad == "nikel":
+        c = duz(h, w, (150, 144, 128)) * (1 + 0.020 * gurultu(h, w, 1.0, 1.0, 101) + 0.035 * gurultu(h, w, 50, 16, 102) + 0.015 * gurultu(h, w, 70, 0.5, 103))[..., None]
+        leke = np.clip(gurultu(h, w, 22, 9, 104) - 0.9, 0, 1)                                           # eskime: yer yer sarımtırak kararma
+        c = kar(c, c * np.array([0.90, 0.86, 0.74], np.float32), np.clip(leke * 0.5, 0, 1))
+        c *= (parilti(0.22, 0.22, 0.07) * (1.03 - 0.09 * v))[..., None]
+    elif ad == "galvaniz":
+        # çinko çiçeği: rastgele çekirdeklerin Voronoi hücreleri, her hücre ayrı parlaklıkta ve hafif yönlü
+        r = rng(111); n = 150
+        px = r.uniform(0, w, n); py = r.uniform(0, h, n); ton = r.normal(0, 1, n); aci = r.uniform(0, math.pi, n)
+        d = (xx[None] - px[:, None, None]) ** 2 * 0.55 + (yy[None] - py[:, None, None]) ** 2      # hücreler dokuda dar: geniş plakada gerilince dengelenir
+        hangi = np.argmin(d, axis=0)
+        yon = np.cos(aci[hangi]) * (xx - px[hangi]) + np.sin(aci[hangi]) * (yy - py[hangi])
+        hucre = bulanik((ton[hangi] + 0.045 * yon).astype(np.float32), 0.9)
+        c = duz(h, w, (166, 174, 180)) * (1 + 0.045 * hucre + 0.012 * gurultu(h, w, 0.7, 0.7, 112))[..., None]
+        c = kar(c, c * np.array([0.97, 1.0, 1.035], np.float32), np.clip(hucre * 0.5 + 0.5, 0, 1))      # koyu hücreler hafif mavi
+        c *= (parilti(0.18, 0.16, 0.06) * (1.02 - 0.05 * v))[..., None]
+    else:
+        raise ValueError(ad)
+    # pah: üstte ince açık kenar ışığı, altta koyu kenar, yanlarda çok hafif (dilimlerin içinde: esnemez)
+    metal = ad in ("aluminyum", "celik", "nikel", "galvaniz")
+    ust = np.clip(1 - yy / 3.0, 0, 1); alt = np.clip(1 - (h - yy) / 3.0, 0, 1)
+    yan = np.clip(1 - np.minimum(xx, w - xx) / 2.5, 0, 1)
+    c = kar(c, np.clip(c * (1.30 if metal else 1.16) + (26 if metal else 10), 0, 255), ust * (0.90 if metal else 0.70))
+    c = c * (1 - 0.34 * alt)[..., None] * (1 - 0.12 * yan * (1 - ust))[..., None]
+    return np.dstack([np.clip(c, 0, 255), np.full((h, w), 255, np.float32)])
+
 # ------------------------------------------------------------------ hepsi
 def dilim_panel(P, ic):
     pl, pt, pr, pb = P["pay"]
@@ -761,6 +830,7 @@ def uret(secim=None):
                   ("panel_plaket" + ek, lambda t=toon: panel_plaket(t)), ("isimlik" + ek, lambda t=toon: isimlik(t))]
         for ad in BELGELER: isler.append(("panel_" + ad + ek, lambda t=toon, a=ad: panel_belge(a, t)))
         for ad in KURDELELER: isler.append(("panel_madalya_" + ad + ek, lambda t=toon, a=ad: panel_madalya(a, t)))
+    for ad in PLAKALAR: isler.append(("plaka_" + ad, lambda a=ad: plaka(a)))
     for ad, f in isler:
         if secim and not any(s in ad for s in secim): continue
         kaydet(f(), ad)
