@@ -6964,3 +6964,9 @@ Altıgen	Sechseck
 Flama	Wimpel
 Tepeli kalkan	Wappenschild
 Pul	Briefmarke
+ZEMİN RENGİ	HINTERGRUNDFARBE
+DESEN RENGİ	MUSTERFARBE
+ÖZEL RENK · ZEMİN RENGİ	EIGENE FARBE · HINTERGRUNDFARBE
+ÖZEL RENK · DESEN RENGİ	EIGENE FARBE · MUSTERFARBE
+Otomatik: ana renk	Automatisch: Hauptfarbe
+Otomatik: ikincil renk	Automatisch: Zweitfarbe

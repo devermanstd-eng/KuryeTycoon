@@ -51,11 +51,13 @@ namespace KuryeTycoon
         // Kurulum ekranı
         string companyName = Dil.L("Swift Courier");
         Color primary, secondary;
-        int editingColor;   // 0 ana, 1 ikincil, 2 armanın simge rengi
+        int editingColor;   // 0 ana, 1 ikincil, 2 armanın simge rengi, 3 armanın zemin rengi, 4 armanın desen rengi
         // Arma (UiArma.cs): simge -1 = baş harf, desen 0 = düz; simge rengi ikincil renkle aynıyken onu izler (RenkSec)
         int armaSimge = -1, armaDesen;
         int armaSekil;      // armanın şekli: 0 = yuvarlak köşeli kare (UiArma.Sekiller)
         Color armaRenk = Color.white;
+        // armanın zemin ve desen rengi; alfa 0 = otomatik (zemin = ana renk, desen = ikincil renk)
+        Color armaZeminRenk = new Color(0f, 0f, 0f, 0f), armaDesenRenk = new Color(0f, 0f, 0f, 0f);
 
         Courier selectedCourier;
         Courier popupCourier;   // haritada tıklanan kurye: sağda detay paneli
@@ -85,6 +87,8 @@ namespace KuryeTycoon
             armaDesen = CompanyProfile.ArmaDesen;
             armaSekil = CompanyProfile.ArmaSekil;
             armaRenk = CompanyProfile.ArmaRenk;
+            armaZeminRenk = CompanyProfile.ArmaZeminRenk;
+            armaDesenRenk = CompanyProfile.ArmaDesenRenk;
             DilDurumunuUygula();
         }
 
@@ -94,7 +98,7 @@ namespace KuryeTycoon
         {
             public Tab tab; public bool panelOpen; public int settingsPage;
             public AnaEkran anaEkran; public string companyName; public Color primary, secondary;
-            public int armaSimge, armaDesen, armaSekil; public Color armaRenk;
+            public int armaSimge, armaDesen, armaSekil; public Color armaRenk, armaZeminRenk, armaDesenRenk;
         }
         static DilDurumu dilDurumu;
 
@@ -106,6 +110,7 @@ namespace KuryeTycoon
                 tab = tab, panelOpen = panelOpen, settingsPage = settingsPage,
                 anaEkran = anaEkran, companyName = companyName, primary = primary, secondary = secondary,
                 armaSimge = armaSimge, armaDesen = armaDesen, armaSekil = armaSekil, armaRenk = armaRenk,
+                armaZeminRenk = armaZeminRenk, armaDesenRenk = armaDesenRenk,
             };
         }
 
@@ -120,6 +125,7 @@ namespace KuryeTycoon
             {
                 companyName = d.companyName; primary = d.primary; secondary = d.secondary;
                 armaSimge = d.armaSimge; armaDesen = d.armaDesen; armaSekil = d.armaSekil; armaRenk = d.armaRenk;
+                armaZeminRenk = d.armaZeminRenk; armaDesenRenk = d.armaDesenRenk;
             }
         }
 

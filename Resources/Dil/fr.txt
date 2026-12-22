@@ -6964,3 +6964,9 @@ Altıgen	Hexagone
 Flama	Fanion
 Tepeli kalkan	Écu à pointes
 Pul	Timbre
+ZEMİN RENGİ	COULEUR DU FOND
+DESEN RENGİ	COULEUR DU MOTIF
+ÖZEL RENK · ZEMİN RENGİ	COULEUR PERSONNALISÉE · COULEUR DU FOND
+ÖZEL RENK · DESEN RENGİ	COULEUR PERSONNALISÉE · COULEUR DU MOTIF
+Otomatik: ana renk	Auto : couleur principale
+Otomatik: ikincil renk	Auto : couleur secondaire

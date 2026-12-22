@@ -55,10 +55,15 @@ namespace KuryeTycoon
 
         readonly List<KurVurgu> kurVurgular = new List<KurVurgu>();
         readonly List<VisualElement> kurSeritler = new List<VisualElement>();
-        const int RenkTuru = 3;      // 0 ana, 1 ikincil, 2 armanın simge rengi
+        // 0 ana, 1 ikincil, 2 armanın simge rengi ("Renkler" sekmesi); 3 armanın zemin rengi, 4 armanın desen rengi ("Arma" sekmesi;
+        // ikisi de otomatik olabilir: başlıklarında "A" kutusu, paletleri tek sıra)
+        const int RenkTuru = 5;
+        const int RenkZemin = 3, RenkDesen = 4;
         const int SimgeSirasi = 7, DesenSirasi = 7;   // "Arma" sekmesinde sıra başına kutu (şekiller tek sırada: UiArma.SekilSayisi = 7)
-        readonly VisualElement[] kurulumRenkler = new VisualElement[Presets.Length * RenkTuru];   // önce ana, sonra ikincil, sonra simge renginin kutuları
+        readonly VisualElement[] kurulumRenkler = new VisualElement[Presets.Length * RenkTuru];   // önce ana, sonra ikincil, sonra simge, zemin, desen renginin kutuları (zemin / desende yalnız ilk sıra kurulur: gerisi null)
         readonly VisualElement[] kurOzelRenk = new VisualElement[RenkTuru];
+        readonly VisualElement[] kurOtoRenk = new VisualElement[RenkTuru];   // "Otomatik" (A) kutuları: yalnız zemin ve desen renginde, ötekiler null
+        readonly Label[] kurOtoHarf = new Label[RenkTuru];
         // "Şirketin" kutusunun sekmeleri (0 Renkler, 1 Arma) ve arma seçenekleri: her kutunun içinde küçük bir arma (UiArma)
         int kurSirketSekme;
         KurSecim kurSekme;
@@ -140,6 +145,8 @@ namespace KuryeTycoon
                 armaDesen = IflasAkisi.ArmaDesen;
                 armaSekil = IflasAkisi.ArmaSekil;
                 armaRenk = IflasAkisi.ArmaRenk.a > 0.01f ? IflasAkisi.ArmaRenk : IflasAkisi.Ikinci;
+                armaZeminRenk = IflasAkisi.ArmaZeminRenk;   // alfa 0 = otomatik
+                armaDesenRenk = IflasAkisi.ArmaDesenRenk;
                 setupDifficulty = (DifficultyLevel)IflasAkisi.Zorluk;
                 setupDifficultyLoaded = true;
                 setupSenaryo = IflasAkisi.Senaryo_;
@@ -274,6 +281,9 @@ namespace KuryeTycoon
             kurVurgular.Clear();
             kurSeritler.Clear();
             Array.Clear(kurulumRenkler, 0, kurulumRenkler.Length);
+            Array.Clear(kurOzelRenk, 0, kurOzelRenk.Length);
+            Array.Clear(kurOtoRenk, 0, kurOtoRenk.Length);
+            Array.Clear(kurOtoHarf, 0, kurOtoHarf.Length);
             setupSaveChecked = false;   // ana menüye dönülürse kayıtlar yeniden okunur
             AnaMenuKaldir();            // u97: bir dahaki sefere ana menüden başlar (UiAnaMenu.cs)
         }
@@ -335,25 +345,43 @@ namespace KuryeTycoon
             for (int h = 0; h < RenkTuru; h++)
             {
                 Color c = KurRenk(h);
+                bool oto = RenkOtomatik(h);   // otomatik zemin / desen rengi: ne hazır renk ne özel renk seçili, "A" kutusu seçili
                 bool hazirRenk = false;
                 for (int i = 0; i < Presets.Length; i++)
                 {
-                    bool sec = Benzer(Presets[i], c);
-                    hazirRenk |= sec;
                     var kutu = kurulumRenkler[h * Presets.Length + i];
-                    if (kutu != null) U.Sinif(kutu, "secili", sec);
+                    if (kutu == null) continue;   // tek sıralı palette (zemin / desen) ikinci sıra yok: o renkler "özel" sayılır
+                    bool sec = !oto && Benzer(Presets[i], c);
+                    hazirRenk |= sec;
+                    U.Sinif(kutu, "secili", sec);
                 }
                 var ozel = kurOzelRenk[h];
-                U.Sinif(ozel, "secili", !hazirRenk);
-                U.Sinif(ozel, "acik", kurOzelAcik && editingColor == h);
-                if (hazirRenk) ZeminSil(ozel); else U.Zemin(ozel, c);
+                if (ozel != null)
+                {
+                    bool ozelSecili = !hazirRenk && !oto;
+                    U.Sinif(ozel, "secili", ozelSecili);
+                    U.Sinif(ozel, "acik", kurOzelAcik && editingColor == h);
+                    if (ozelSecili) U.Zemin(ozel, c); else ZeminSil(ozel);
+                }
+                var otoKutu = kurOtoRenk[h];
+                if (otoKutu != null)
+                {
+                    // "A" kutusu otomatik rengi gösterir (ana / ikincil renk değiştikçe değişir); harfi zemine göre açık / koyu
+                    Color otoRenk = U.A(h == RenkZemin ? primary : secondary, 1f);
+                    U.Sinif(otoKutu, "secili", oto);
+                    U.Zemin(otoKutu, otoRenk);
+                    float parlaklik = 0.299f * otoRenk.r + 0.587f * otoRenk.g + 0.114f * otoRenk.b;
+                    U.Renk(kurOtoHarf[h], parlaklik > 0.55f ? new Color(0.12f, 0.12f, 0.14f) : new Color(0.97f, 0.97f, 0.97f));
+                }
             }
             U.Goster(kurOzel, kurOzelAcik);
             if (kurOzelAcik)
             {
                 Color c = KurRenk(editingColor);
                 U.Metin(kurOzelBaslik, editingColor == 0 ? Dil.L("ÖZEL RENK · ANA RENK")
-                                     : editingColor == 1 ? Dil.L("ÖZEL RENK · İKİNCİL RENK") : Dil.L("ÖZEL RENK · SİMGE RENGİ"));
+                                     : editingColor == 1 ? Dil.L("ÖZEL RENK · İKİNCİL RENK")
+                                     : editingColor == 2 ? Dil.L("ÖZEL RENK · SİMGE RENGİ")
+                                     : editingColor == RenkZemin ? Dil.L("ÖZEL RENK · ZEMİN RENGİ") : Dil.L("ÖZEL RENK · DESEN RENGİ"));
                 for (int k = 0; k < 3; k++)
                 {
                     float v = Mathf.Clamp01(k == 0 ? c.r : k == 1 ? c.g : c.b);
@@ -439,13 +467,24 @@ namespace KuryeTycoon
             deferred = () => YuklemePerdesi.Baslat(() => GameBootstrap.I.StartGame(), ArmaVeri.Simdiki);   // u143: yükleme ekranı
         }
 
-        /// <summary>Kurulumda seçilen renk: 0 ana, 1 ikincil, 2 armanın simge rengi.</summary>
-        Color KurRenk(int hangi) => hangi == 0 ? primary : hangi == 1 ? secondary : armaRenk;
+        /// <summary>Bu renk otomatik mi: yalnız armanın zemin (3) ve desen (4) rengi otomatik olabilir (alfa 0 = ana / ikincil renk).</summary>
+        bool RenkOtomatik(int hangi) =>
+            hangi == RenkZemin ? armaZeminRenk.a <= 0.01f : hangi == RenkDesen && armaDesenRenk.a <= 0.01f;
+
+        /// <summary>
+        /// Kurulumda seçilen renk: 0 ana, 1 ikincil, 2 armanın simge rengi, 3 armanın zemin rengi, 4 armanın desen rengi (son ikisi
+        /// otomatikken ana / ikincil renk: özel renk kaydırıcıları oradan başlar).
+        /// </summary>
+        Color KurRenk(int hangi) =>
+            hangi == 0 ? primary : hangi == 1 ? secondary : hangi == 2 ? armaRenk
+            : hangi == RenkZemin ? (RenkOtomatik(RenkZemin) ? primary : U.A(armaZeminRenk, 1f))
+            : RenkOtomatik(RenkDesen) ? secondary : U.A(armaDesenRenk, 1f);
 
         /// <summary>Kurulumda seçilmekte olan arma (önizleme ve seçenek kutuları bununla boyanır).</summary>
         ArmaVeri KurArma => new ArmaVeri
         {
             simge = armaSimge, desen = armaDesen, sekil = armaSekil, ana = primary, ikincil = secondary, simgeRenk = armaRenk, ad = companyName,
+            zeminRenk = armaZeminRenk, desenRenk = armaDesenRenk,
         };
 
         /// <summary>
@@ -459,7 +498,8 @@ namespace KuryeTycoon
             if (string.IsNullOrEmpty(ad)) ad = Dil.L("Swift Courier");
             if (CompanyProfile.Name == ad && CompanyProfile.Primary == primary && CompanyProfile.Secondary == secondary &&
                 CompanyProfile.ArmaSimge == armaSimge && CompanyProfile.ArmaDesen == armaDesen && CompanyProfile.ArmaSekil == armaSekil &&
-                CompanyProfile.ArmaRenk == armaRenk) return;
+                CompanyProfile.ArmaRenk == armaRenk && CompanyProfile.ArmaZeminRenk == armaZeminRenk &&
+                CompanyProfile.ArmaDesenRenk == armaDesenRenk) return;
             CompanyProfile.Name = ad;
             CompanyProfile.Primary = primary;
             CompanyProfile.Secondary = secondary;
@@ -467,6 +507,8 @@ namespace KuryeTycoon
             CompanyProfile.ArmaDesen = armaDesen;
             CompanyProfile.ArmaSekil = armaSekil;
             CompanyProfile.ArmaRenk = armaRenk;
+            CompanyProfile.ArmaZeminRenk = armaZeminRenk;
+            CompanyProfile.ArmaDesenRenk = armaDesenRenk;
             CompanyProfile.Degisti();
         }
 
@@ -633,7 +675,8 @@ namespace KuryeTycoon
                 if (sd == null) continue;
                 sb.Append(SaveSystem.Summary(sd)).Append(SaveSystem.IsOld(sd) ? 'e' : 'y')
                   .Append(ColorUtility.ToHtmlStringRGB(sd.primary)).Append(ColorUtility.ToHtmlStringRGB(sd.secondary))
-                  .Append(sd.armaVar ? 'a' : '-').Append(sd.armaSimge).Append('.').Append(sd.armaDesen).Append('.').Append(sd.armaSekil).Append(ColorUtility.ToHtmlStringRGB(sd.armaRenk));
+                  .Append(sd.armaVar ? 'a' : '-').Append(sd.armaSimge).Append('.').Append(sd.armaDesen).Append('.').Append(sd.armaSekil).Append(ColorUtility.ToHtmlStringRGB(sd.armaRenk))
+                  .Append(ColorUtility.ToHtmlStringRGBA(sd.armaZeminRenk)).Append(ColorUtility.ToHtmlStringRGBA(sd.armaDesenRenk));
             }
             string imza = sb.ToString();
             if (imza == kurKayitImza) return;
@@ -799,6 +842,9 @@ namespace KuryeTycoon
             RenkSatiriKur(kurSekmeRenkler, 2, Dil.L("SİMGE RENGİ"));   // armadaki simgenin / harfin rengi
 
             kurSekmeArma = U.El(k, "kurulum-sekme");
+            // armanın zemin ve desen rengi (şirket renklerinden bağımsız seçilebilir; "A" = otomatik): ızgaraların üstünde, tek sıra palet
+            RenkSatiriKur(kurSekmeArma, RenkZemin, Dil.L("ZEMİN RENGİ"), Dil.L("Otomatik: ana renk"), RenkSirasi);
+            RenkSatiriKur(kurSekmeArma, RenkDesen, Dil.L("DESEN RENGİ"), Dil.L("Otomatik: ikincil renk"), RenkSirasi);
             ArmaSecenekleriKur(kurSekmeArma);
             U.Goster(kurSekmeArma, false);
 
@@ -824,13 +870,30 @@ namespace KuryeTycoon
 
         /// <summary>
         /// Bir rengin bölümü: başlık (sağında "+" = özel renk) ve iki sıra hazır renk (Presets, sıra başına RenkSirasi).
-        /// hangi: 0 ana, 1 ikincil, 2 armanın simge rengi.
+        /// hangi: 0 ana, 1 ikincil, 2 armanın simge rengi, 3 armanın zemin rengi, 4 armanın desen rengi.
+        /// <paramref name="otoNot"/> verilirse (zemin / desen rengi) bu renk otomatik olabilir: başlıkta etiketin yanında o küçük not
+        /// (dar sütunda sığmazsa "..." ile kırpılır) ve "+"nın solunda "A" kutusu (zemini o anki otomatik renk) olur; tıklanınca
+        /// renk otomatiğe döner (alfa 0). <paramref name="kutuSayisi"/>: paletin kaç rengi gösterilir (0 = hepsi; RenkSirasi = tek sıra).
         /// </summary>
-        void RenkSatiriKur(VisualElement ust, int hangi, string ad)
+        void RenkSatiriKur(VisualElement ust, int hangi, string ad, string otoNot = null, int kutuSayisi = 0)
         {
             var bas = U.El(ust, "kurulum-alan", "kurulum-renk-bas");
             U.Kalin(bas, ad, "masa-etiket");
-            U.Gecirgen(bas, "esnek");
+            if (string.IsNullOrEmpty(otoNot)) U.Gecirgen(bas, "esnek");
+            else
+            {
+                U.Yazi(bas, otoNot, "kurulum-not", "kurulum-renk-not");   // kalan yeri doldurur ("esnek" yerine): kutular sağda kalır
+                var oto = U.El(bas, "kurulum-renk", "otomatik");
+                oto.style.marginRight = 6f;   // "+" ile arası (başlıktaki kutuların boşluğu USS'te 0)
+                kurOtoHarf[hangi] = U.Kalin(oto, "A", "kurulum-renk-arti");   // dil:yok
+                U.Tikla(oto, () =>
+                {
+                    if (hangi == RenkZemin) armaZeminRenk = new Color(0f, 0f, 0f, 0f);
+                    else if (hangi == RenkDesen) armaDesenRenk = new Color(0f, 0f, 0f, 0f);
+                    if (kurOzelAcik && editingColor == hangi) kurOzelAcik = false;   // açık özel renk kutusu otomatiği yeniden ezmesin
+                });
+                kurOtoRenk[hangi] = oto;
+            }
             var ozel = U.El(bas, "kurulum-renk", "ozel");
             U.Kalin(ozel, "+", "kurulum-renk-arti");
             U.Tikla(ozel, () =>
@@ -843,7 +906,8 @@ namespace KuryeTycoon
 
             var kap = U.El(ust, "kurulum-renkler");
             VisualElement sira = null;
-            for (int i = 0; i < Presets.Length; i++)
+            int adet = kutuSayisi > 0 ? Mathf.Min(kutuSayisi, Presets.Length) : Presets.Length;
+            for (int i = 0; i < adet; i++)
             {
                 if (i % RenkSirasi == 0) sira = U.El(kap, "kurulum-renk-sira");
                 var renk = Presets[i];
@@ -855,7 +919,7 @@ namespace KuryeTycoon
         }
 
         /// <summary>
-        /// "Arma" sekmesi (simge rengi "Renkler" sekmesinde): simge ızgarası (ilk kutu şirketin baş harfi, sonra UiArma.Simgeler), şekil sırası
+        /// "Arma" sekmesi (simge rengi "Renkler" sekmesinde; zemin ve desen rengi sıraları bu sekmenin başında: RenkSatiriKur): simge ızgarası (ilk kutu şirketin baş harfi, sonra UiArma.Simgeler), şekil sırası
         /// (ilk kutu yuvarlak köşeli kare, sonra UiArma.Sekiller) ve desen ızgarası (ilk kutu düz).
         /// Her kutu küçük bir armadır: simge kutuları düz kare zeminde o simgeyi, şekil kutuları seçili desen ve simgeyle o şekli,
         /// desen kutuları kare zeminde seçili simgeyle o deseni gösterir (desen kırpılmadan görünsün; seçilen şekille birleşimi
@@ -972,7 +1036,9 @@ namespace KuryeTycoon
                 if (Benzer(armaRenk, secondary)) armaRenk = p;
                 secondary = p;
             }
-            else armaRenk = p;
+            else if (editingColor == 2) armaRenk = p;
+            else if (editingColor == RenkZemin) armaZeminRenk = p;   // elle seçildi (alfa 1): otomatikten çıkar
+            else armaDesenRenk = p;
         }
 
         void RenkKanali(int kanal, float v)

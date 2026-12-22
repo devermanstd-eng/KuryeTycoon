@@ -6964,3 +6964,9 @@ Altıgen	六边形
 Flama	燕尾旗
 Tepeli kalkan	尖顶盾
 Pul	邮票
+ZEMİN RENGİ	背景颜色
+DESEN RENGİ	图案颜色
+ÖZEL RENK · ZEMİN RENGİ	自定义颜色 · 背景颜色
+ÖZEL RENK · DESEN RENGİ	自定义颜色 · 图案颜色
+Otomatik: ana renk	自动：主色
+Otomatik: ikincil renk	自动：辅色

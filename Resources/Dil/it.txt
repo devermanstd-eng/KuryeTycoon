@@ -6964,3 +6964,9 @@ Altıgen	Esagono
 Flama	Gagliardetto
 Tepeli kalkan	Scudo a punte
 Pul	Francobollo
+ZEMİN RENGİ	COLORE DELLO SFONDO
+DESEN RENGİ	COLORE DEL MOTIVO
+ÖZEL RENK · ZEMİN RENGİ	COLORE PERSONALIZZATO · COLORE DELLO SFONDO
+ÖZEL RENK · DESEN RENGİ	COLORE PERSONALIZZATO · COLORE DEL MOTIVO
+Otomatik: ana renk	Auto: colore principale
+Otomatik: ikincil renk	Auto: colore secondario

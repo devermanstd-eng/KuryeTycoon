@@ -9,6 +9,11 @@ namespace KuryeTycoon
         public int simge, desen;          // simge -1 = baş harf; desen 0 = düz
         public int sekil;                 // armanın şekli: 0 = yuvarlak köşeli kare (varsayılan; eski kayıtlar), 1.. = UiArma.Sekiller
         public Color ana, ikincil, simgeRenk;
+        /// <summary>
+        /// Armanın zemin rengi (şirketin ana renginden bağımsız) ve desenin rengi (ikincil renkten bağımsız). Alfa 0 = OTOMATİK:
+        /// zemin = ana renk, desen = ikincil renk (bu alanlardan önceki davranış). Çizerken UiArma.ZeminRengi / DesenRengi kullan.
+        /// </summary>
+        public Color zeminRenk, desenRenk;
         public string ad;                 // şirket adı (harf ve marka adı için)
 
         /// <summary>Şirketin o anki arması (CompanyProfile). Kurulum ekranında seçim yapıldıkça güncellenir.</summary>
@@ -16,7 +21,7 @@ namespace KuryeTycoon
         {
             simge = CompanyProfile.ArmaSimge, desen = CompanyProfile.ArmaDesen, sekil = CompanyProfile.ArmaSekil,
             ana = CompanyProfile.Primary, ikincil = CompanyProfile.Secondary, simgeRenk = CompanyProfile.ArmaRenk,
-            ad = CompanyProfile.Name,
+            zeminRenk = CompanyProfile.ArmaZeminRenk, desenRenk = CompanyProfile.ArmaDesenRenk, ad = CompanyProfile.Name,
         };
 
         /// <summary>
@@ -37,6 +42,9 @@ namespace KuryeTycoon
                 v.desen = d.armaDesen > 0 && d.armaDesen < UiArma.DesenSayisi ? d.armaDesen : 0;
                 v.sekil = d.armaSekil > 0 && d.armaSekil < UiArma.SekilSayisi ? d.armaSekil : 0;   // şekilden önceki kayıtta alan yok: 0 = kare
                 if (d.armaRenk.a > 0.01f) v.simgeRenk = U.A(d.armaRenk, 1f);
+                // zemin / desen renginden önceki kayıtta alanlar yok (alfa 0): otomatik (ana / ikincil renk)
+                if (d.armaZeminRenk.a > 0.01f) v.zeminRenk = U.A(d.armaZeminRenk, 1f);
+                if (d.armaDesenRenk.a > 0.01f) v.desenRenk = U.A(d.armaDesenRenk, 1f);
             }
             return v;
         }
@@ -54,11 +62,18 @@ namespace KuryeTycoon
         }
 
         public bool Ayni(ArmaVeri o) =>
-            simge == o.simge && desen == o.desen && sekil == o.sekil && ana == o.ana && ikincil == o.ikincil && simgeRenk == o.simgeRenk && ad == o.ad;
+            simge == o.simge && desen == o.desen && sekil == o.sekil && ana == o.ana && ikincil == o.ikincil && simgeRenk == o.simgeRenk &&
+            zeminRenk == o.zeminRenk && desenRenk == o.desenRenk && ad == o.ad;
+
+        /// <summary>Zemin rengi elle mi seçilmiş (alfa > 0)? Değilse otomatik: ana renk.</summary>
+        public bool ZeminSecili => zeminRenk.a > 0.01f;
+        /// <summary>Desen rengi elle mi seçilmiş (alfa > 0)? Değilse otomatik: ikincil renk.</summary>
+        public bool DesenSecili => desenRenk.a > 0.01f;
     }
 
     /// <summary>
-    /// Şirket arması (Manor Lords'un sancak düzenleyicisi gibi): ana renkte zemin, üstünde ikincil renkle boyanan desen, ortada
+    /// Şirket arması (Manor Lords'un sancak düzenleyicisi gibi): ana renkte zemin, üstünde ikincil renkle boyanan desen (ikisi de
+    /// ayrıca seçilebilir: ArmaVeri.zeminRenk / desenRenk; mont, çanta ve araçlar şirket renklerinde kalır), ortada
     /// seçilen simge ya da şirketin baş harfi (simgenin üstünde, varsa, biraz koyu boyanan ton maskesi: iki tonlu simge).
     /// Simge ve desen resimleri beyaz + alfa PNG'lerdir (Resources/UI/Arma,
     /// Tools/arma_simgeleri.py üretir); renk -unity-background-image-tint-color ile verilir.
@@ -111,7 +126,7 @@ namespace KuryeTycoon
             new Vector2(0.80f, 0f), new Vector2(0.86f, 0f),
         };
 
-        /// <summary>Şekilli armanın kontur rengi: ana rengin bu kadar siyaha çekilmişi.</summary>
+        /// <summary>Şekilli armanın kontur rengi: zemin renginin (seçilmediyse ana renk) bu kadar siyaha çekilmişi.</summary>
         const float KonturKoyuluk = 0.5f;
         /// <summary>"cerceve" deseninin sırası (Desenler): şekilli armada kare çerçeve yerine şekle uyan çerçeve çizilir.</summary>
         const int DesenCerceve = 11;
@@ -382,6 +397,12 @@ namespace KuryeTycoon
             public Color sonRenk;
         }
 
+        /// <summary>Armanın zemin rengi (alfa 1): seçilmişse ArmaVeri.zeminRenk, değilse (otomatik) ana renk.</summary>
+        public static Color ZeminRengi(ArmaVeri v) => U.A(v.ZeminSecili ? v.zeminRenk : v.ana, 1f);
+
+        /// <summary>Desenin rengi (alfa 1): seçilmişse ArmaVeri.desenRenk, değilse (otomatik) ikincil renk.</summary>
+        public static Color DesenRengi(ArmaVeri v) => U.A(v.DesenSecili ? v.desenRenk : v.ikincil, 1f);
+
         /// <summary>Harfin boyu armanın (ya da simge kutusunun) yüksekliğine oranla.</summary>
         const float HarfOrani = 0.54f;
 
@@ -473,20 +494,21 @@ namespace KuryeTycoon
             Texture2D zemin = sekil > 0 ? SekilDokusu(TurZemin, sekil, 0) : null;
             if (zemin == null) sekil = 0;
             SekilStili(arma, p, sekil);
+            Color zeminRenk = ZeminRengi(v);   // seçilmediyse ana renk
             if (sekil > 0)
             {
                 arma.style.backgroundColor = Color.clear;   // zemin şeklin maskesinden; elemanın kendi (kare) zemini kapalı
                 p.sekilZemin.style.backgroundImage = new StyleBackground(zemin);
-                p.sekilZemin.style.unityBackgroundImageTintColor = U.A(v.ana, 1f);
+                p.sekilZemin.style.unityBackgroundImageTintColor = zeminRenk;
                 var kontur = SekilDokusu(TurKontur, sekil, 0);
                 U.Goster(p.kontur, kontur != null);
                 if (kontur != null)
                 {
                     p.kontur.style.backgroundImage = new StyleBackground(kontur);
-                    p.kontur.style.unityBackgroundImageTintColor = U.A(Color.Lerp(v.ana, Color.black, KonturKoyuluk), 1f);
+                    p.kontur.style.unityBackgroundImageTintColor = U.A(Color.Lerp(zeminRenk, Color.black, KonturKoyuluk), 1f);
                 }
             }
-            else U.Zemin(arma, U.A(v.ana, 1f));
+            else U.Zemin(arma, zeminRenk);
             if (p.desen != null)
             {
                 var d = sekil > 0 ? (v.desen > 0 && v.desen < Desenler.Length ? SekilDokusu(TurDesen, sekil, v.desen) : null) : DesenDokusu(v.desen);
@@ -494,7 +516,7 @@ namespace KuryeTycoon
                 if (d != null)
                 {
                     p.desen.style.backgroundImage = new StyleBackground(d);
-                    p.desen.style.unityBackgroundImageTintColor = U.A(v.ikincil, 1f);
+                    p.desen.style.unityBackgroundImageTintColor = DesenRengi(v);   // seçilmediyse ikincil renk
                 }
             }
             SimgeBoya(p, v, U.A(v.simgeRenk, 1f));

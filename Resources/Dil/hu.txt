@@ -6964,3 +6964,9 @@ Altıgen	Hatszög
 Flama	Zászló
 Tepeli kalkan	Csúcsos pajzs
 Pul	Bélyeg
+ZEMİN RENGİ	HÁTTÉR SZÍNE
+DESEN RENGİ	MINTA SZÍNE
+ÖZEL RENK · ZEMİN RENGİ	EGYÉNI SZÍN · HÁTTÉR SZÍNE
+ÖZEL RENK · DESEN RENGİ	EGYÉNI SZÍN · MINTA SZÍNE
+Otomatik: ana renk	Automatikus: fő szín
+Otomatik: ikincil renk	Automatikus: másodlagos szín

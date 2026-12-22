@@ -16,6 +16,10 @@ namespace KuryeTycoon
         public static int ArmaSekil = 0;
         /// <summary>Simgenin / harfin rengi (varsayılan: ikincil renk).</summary>
         public static Color ArmaRenk = Color.white;
+        /// <summary>Armanın zemin rengi; alfa 0 = otomatik: ana renk (Primary). Mont, çanta ve araçlar hep ana renkte.</summary>
+        public static Color ArmaZeminRenk = new Color(0f, 0f, 0f, 0f);
+        /// <summary>Armadaki desenin rengi; alfa 0 = otomatik: ikincil renk (Secondary).</summary>
+        public static Color ArmaDesenRenk = new Color(0f, 0f, 0f, 0f);
         /// <summary>Şirket değişince (yeni oyun, kayıt yükleme, kurulumda seçim) artar: marka dokuları yenilensin.</summary>
         public static int Surum;
         public static void Degisti() => Surum++;
@@ -31,6 +35,8 @@ namespace KuryeTycoon
             ArmaDesen = 0;
             ArmaSekil = 0;
             ArmaRenk = Secondary;
+            ArmaZeminRenk = new Color(0f, 0f, 0f, 0f);
+            ArmaDesenRenk = new Color(0f, 0f, 0f, 0f);
             Degisti();   // Surum sıfırlanmaz: eski sürümle üretilmiş marka dokusu yeniymiş gibi görünmesin
             Reputation = 3.5f;
             Itibar.Sifirla();

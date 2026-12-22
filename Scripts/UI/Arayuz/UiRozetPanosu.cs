@@ -385,7 +385,8 @@ namespace KuryeTycoon
             sb.Append('|').Append(RkToon ? 't' : 'o').Append(AnaMenuGaraj.Surum);   // toon denemesi: stil değişince pano yeniden kurulur
             var sirket = RkSirket();   // yaka kartı: şirketin renkleri, arması, adı
             sb.Append('|').Append(ColorUtility.ToHtmlStringRGB(sirket.ana)).Append(ColorUtility.ToHtmlStringRGB(sirket.ikincil))
-              .Append(ColorUtility.ToHtmlStringRGB(sirket.simgeRenk)).Append(sirket.simge).Append('.').Append(sirket.desen).Append('|').Append(sirket.ad);
+              .Append(ColorUtility.ToHtmlStringRGB(sirket.simgeRenk)).Append(ColorUtility.ToHtmlStringRGBA(sirket.zeminRenk))
+              .Append(ColorUtility.ToHtmlStringRGBA(sirket.desenRenk)).Append(sirket.simge).Append('.').Append(sirket.desen).Append('|').Append(sirket.ad);
             return sb.ToString();
         }
 
@@ -1485,6 +1486,9 @@ namespace KuryeTycoon
                 t.ana = U.A(sirket.ana * isik, 1f);
                 t.ikincil = U.A(sirket.ikincil * isik, 1f);
                 t.simgeRenk = U.A(sirket.simgeRenk * isik, 1f);
+                // seçilmiş zemin / desen rengi de kartın ışığıyla (otomatikse ışıklı ana / ikincil renkten gelir)
+                if (sirket.ZeminSecili) t.zeminRenk = U.A(sirket.zeminRenk * isik, 1f);
+                if (sirket.DesenSecili) t.desenRenk = U.A(sirket.desenRenk * isik, 1f);
                 UiArma.Boya(arma, t);
                 Color cerceve = t.ikincil;
                 arma.style.borderLeftColor = cerceve;

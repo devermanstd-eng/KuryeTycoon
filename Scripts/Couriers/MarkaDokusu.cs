@@ -191,6 +191,8 @@ namespace KuryeTycoon
                 h = h * 31 + CompanyProfile.ArmaDesen;
                 h = h * 31 + CompanyProfile.ArmaSekil;
                 h = h * 31 + CompanyProfile.ArmaRenk.GetHashCode();
+                h = h * 31 + CompanyProfile.ArmaZeminRenk.GetHashCode();
+                h = h * 31 + CompanyProfile.ArmaDesenRenk.GetHashCode();
                 return h;
             }
         }

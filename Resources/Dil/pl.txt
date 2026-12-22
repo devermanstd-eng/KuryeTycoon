@@ -6964,3 +6964,9 @@ Altıgen	Sześciokąt
 Flama	Proporzec
 Tepeli kalkan	Tarcza ze szczytami
 Pul	Znaczek
+ZEMİN RENGİ	KOLOR TŁA
+DESEN RENGİ	KOLOR WZORU
+ÖZEL RENK · ZEMİN RENGİ	WŁASNY KOLOR · KOLOR TŁA
+ÖZEL RENK · DESEN RENGİ	WŁASNY KOLOR · KOLOR WZORU
+Otomatik: ana renk	Auto: kolor główny
+Otomatik: ikincil renk	Auto: kolor dodatkowy

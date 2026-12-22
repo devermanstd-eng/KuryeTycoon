@@ -156,6 +156,8 @@ namespace KuryeTycoon
         public int armaSimge = -1, armaDesen;
         public int armaSekil;   // armanın şekli (UiArma.Sekiller); şekilden önceki kayıtlarda yok: 0 = yuvarlak köşeli kare
         public Color armaRenk;
+        // armanın zemin ve desen rengi; alfa 0 (bu alanlardan önceki kayıtlar dahil) = otomatik: ana / ikincil renk
+        public Color armaZeminRenk, armaDesenRenk;
         public float reputation;
 
         // Zaman ve harita
@@ -429,6 +431,8 @@ namespace KuryeTycoon
                 armaDesen = CompanyProfile.ArmaDesen,
                 armaSekil = CompanyProfile.ArmaSekil,
                 armaRenk = CompanyProfile.ArmaRenk,
+                armaZeminRenk = CompanyProfile.ArmaZeminRenk,
+                armaDesenRenk = CompanyProfile.ArmaDesenRenk,
                 reputation = CompanyProfile.Reputation,
                 itibarToplam = Itibar.KayitToplam(), itibarAdet = Itibar.KayitAdet(), itibarGun = Itibar.KayitGun, itibarOlay = Itibar.OlayEtkisi,
                 senaryo = (int)Senaryo.Secili, senaryoDurum = Senaryo.Durum, gunlukTohum = Senaryo.GunlukTohum, anlatici = (int)Anlatici.Secili,

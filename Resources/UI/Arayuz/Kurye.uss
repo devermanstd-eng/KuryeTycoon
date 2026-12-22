@@ -2330,13 +2330,28 @@ Button.dg.kurulum-tam { align-self: stretch; height: 36px; margin: 8px 0 0 0; }
     color: var(--yazi);
 }
 
-/* sekmeler: "Renkler" (ana, ikincil, simge rengi) ve "Arma" (simge, desen) */
+/* sekmeler: "Renkler" (ana, ikincil, simge rengi) ve "Arma" (zemin rengi, desen rengi, simge, şekil, desen) */
 .kurulum-sekmeler { margin-top: 16px; }
 .kurulum-sekme { flex-shrink: 0; }
 /* bir rengin başlığı: etiket, sağında "+" (özel renk) */
 .kurulum-renk-bas { flex-direction: row; align-items: center; margin-bottom: 6px; }
 .kurulum-renk-bas > .masa-etiket { margin-bottom: 0; }
 .kurulum-renk-bas > .kurulum-renk { width: 24px; height: 24px; margin: 0; border-radius: 8px; }
+/* "Arma" sekmesindeki zemin / desen rengi başlığının küçük notu ("Otomatik: ana renk"): etiketle kutular arasında kalan yeri
+   doldurur, sığmazsa "..." ile kırpılır (kutuları itmez). Sağındaki "A" (otomatik) kutusunun zemini ve harf rengi koddan. */
+.kurulum-renk-bas > .kurulum-renk-not {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin: 0 6px 0 6px;
+    padding: 0;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kurulum-renk-bas > .masa-etiket { flex-shrink: 0; }
 /* hazır renkler: iki sıra, sıra başına 10 (GameUI.Presets) */
 .kurulum-renkler { margin-bottom: -6px; }
 .kurulum-renk-sira { flex-direction: row; }

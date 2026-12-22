@@ -6964,3 +6964,9 @@ Altıgen	Hexágono
 Flama	Flâmula
 Tepeli kalkan	Escudo com pontas
 Pul	Selo
+ZEMİN RENGİ	COR DO FUNDO
+DESEN RENGİ	COR DO PADRÃO
+ÖZEL RENK · ZEMİN RENGİ	COR PERSONALIZADA · COR DO FUNDO
+ÖZEL RENK · DESEN RENGİ	COR PERSONALIZADA · COR DO PADRÃO
+Otomatik: ana renk	Auto: cor principal
+Otomatik: ikincil renk	Auto: cor secundária

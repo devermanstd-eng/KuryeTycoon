@@ -204,6 +204,8 @@ namespace KuryeTycoon
                 CompanyProfile.ArmaDesen = arma.desen;
                 CompanyProfile.ArmaSekil = arma.sekil;
                 CompanyProfile.ArmaRenk = arma.simgeRenk;
+                CompanyProfile.ArmaZeminRenk = arma.zeminRenk;   // alfa 0 = otomatik (eski kayıt)
+                CompanyProfile.ArmaDesenRenk = arma.desenRenk;
                 CompanyProfile.Degisti();
                 Itibar.Yukle(d.itibarToplam, d.itibarAdet, d.itibarGun, d.itibarOlay, Mathf.Clamp(d.reputation, 1f, 5f));
                 Denge.Sifirla();

@@ -6964,3 +6964,9 @@ Altıgen	Hexagon
 Flama	Pennant
 Tepeli kalkan	Crested shield
 Pul	Stamp
+ZEMİN RENGİ	BACKGROUND COLOR
+DESEN RENGİ	PATTERN COLOR
+ÖZEL RENK · ZEMİN RENGİ	CUSTOM COLOR · BACKGROUND COLOR
+ÖZEL RENK · DESEN RENGİ	CUSTOM COLOR · PATTERN COLOR
+Otomatik: ana renk	Auto: main color
+Otomatik: ikincil renk	Auto: secondary color

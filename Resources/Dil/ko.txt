@@ -6964,3 +6964,9 @@ Altıgen	육각형
 Flama	페넌트
 Tepeli kalkan	뾰족 방패
 Pul	우표
+ZEMİN RENGİ	배경 색상
+DESEN RENGİ	무늬 색상
+ÖZEL RENK · ZEMİN RENGİ	사용자 색상 · 배경 색상
+ÖZEL RENK · DESEN RENGİ	사용자 색상 · 무늬 색상
+Otomatik: ana renk	자동: 주 색상
+Otomatik: ikincil renk	자동: 보조 색상

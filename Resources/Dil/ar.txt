@@ -6964,3 +6964,9 @@ Altıgen	سداسي
 Flama	راية
 Tepeli kalkan	درع مدبب
 Pul	طابع
+ZEMİN RENGİ	لون الخلفية
+DESEN RENGİ	لون النقش
+ÖZEL RENK · ZEMİN RENGİ	لون مخصص · لون الخلفية
+ÖZEL RENK · DESEN RENGİ	لون مخصص · لون النقش
+Otomatik: ana renk	تلقائي: اللون الرئيسي
+Otomatik: ikincil renk	تلقائي: اللون الثانوي

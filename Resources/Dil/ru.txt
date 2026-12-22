@@ -6964,3 +6964,9 @@ Altıgen	Шестиугольник
 Flama	Вымпел
 Tepeli kalkan	Щит с зубцами
 Pul	Марка
+ZEMİN RENGİ	ЦВЕТ ФОНА
+DESEN RENGİ	ЦВЕТ УЗОРА
+ÖZEL RENK · ZEMİN RENGİ	СВОЙ ЦВЕТ · ЦВЕТ ФОНА
+ÖZEL RENK · DESEN RENGİ	СВОЙ ЦВЕТ · ЦВЕТ УЗОРА
+Otomatik: ana renk	Авто: основной цвет
+Otomatik: ikincil renk	Авто: дополнительный цвет

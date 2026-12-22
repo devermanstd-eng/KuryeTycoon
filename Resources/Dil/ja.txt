@@ -6964,3 +6964,9 @@ Altıgen	六角形
 Flama	ペナント
 Tepeli kalkan	とがり盾
 Pul	切手
+ZEMİN RENGİ	背景カラー
+DESEN RENGİ	模様カラー
+ÖZEL RENK · ZEMİN RENGİ	カスタムカラー · 背景カラー
+ÖZEL RENK · DESEN RENGİ	カスタムカラー · 模様カラー
+Otomatik: ana renk	自動：メインカラー
+Otomatik: ikincil renk	自動：サブカラー

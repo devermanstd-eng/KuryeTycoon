@@ -415,6 +415,9 @@ namespace KuryeTycoon
                 }
                 var ozel = kurOzelRenk[h];
                 if (ozel != null && ozel.Q(className: "ev-halka") == null) U.Gecirgen(ozel, "ev-halka");
+                // zemin / desen renginin "Otomatik" (A) kutusu: basılı küçük kutu olarak kalır (zemini koddan), seçiliyken kalem halkası
+                var oto = kurOtoRenk[h];
+                if (oto != null && oto.Q(className: "ev-halka") == null) U.Gecirgen(oto, "ev-halka");
             }
         }
 

@@ -820,6 +820,8 @@ namespace KuryeTycoon
                 v.desen = k.desen;
                 v.sekil = k.sekil;
                 v.simgeRenk = k.simgeRenk;
+                v.zeminRenk = k.zeminRenk;
+                v.desenRenk = k.desenRenk;
             }
             return v;
         }
@@ -883,11 +885,14 @@ namespace KuryeTycoon
                 t.ana = U.A(Color.Lerp(ana, Color.black, 0.12f) * isik, 1f);
                 t.ikincil = U.A(Color.Lerp(ikinci, Color.black, 0.10f) * isik, 1f);
                 t.simgeRenk = U.A(Color.Lerp(arma.simgeRenk, Color.black, 0.10f) * isik, 1f);
+                // seçilmiş zemin / desen rengi de levhanın ışığıyla (otomatikse ışıklı ana / ikincil renkten gelir)
+                if (arma.ZeminSecili) t.zeminRenk = U.A(Color.Lerp(arma.zeminRenk, Color.black, 0.12f) * isik, 1f);
+                if (arma.DesenSecili) t.desenRenk = U.A(Color.Lerp(arma.desenRenk, Color.black, 0.10f) * isik, 1f);
                 if (amgTabLogo.arma != null) UiArma.Boya(amgTabLogo.arma, t);
                 // şekilli armada (kalkan, rozet...) kare çerçeve ve zemini gizlenir: arma levhada kendi konturuyla durur
                 bool sekilli = amgTabLogo.arma != null && UiArma.Sekilli(t);
                 Color cerceve = sekilli ? Color.clear : yazi;
-                amgTabLogo.ic.style.backgroundColor = sekilli ? Color.clear : t.ana;   // armanın köşesi çerçeveninkinden yuvarlaksa arada armanın zemini görünsün
+                amgTabLogo.ic.style.backgroundColor = sekilli ? Color.clear : UiArma.ZeminRengi(t);   // armanın köşesi çerçeveninkinden yuvarlaksa arada armanın zemini görünsün
                 amgTabLogo.ic.style.borderLeftColor = cerceve;
                 amgTabLogo.ic.style.borderRightColor = cerceve;
                 amgTabLogo.ic.style.borderTopColor = cerceve;

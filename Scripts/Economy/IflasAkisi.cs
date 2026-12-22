@@ -39,6 +39,7 @@ namespace KuryeTycoon
         public static Color Ana, Ikinci;
         public static int ArmaSimge = -1, ArmaDesen, ArmaSekil;
         public static Color ArmaRenk;
+        public static Color ArmaZeminRenk, ArmaDesenRenk;   // alfa 0 = otomatik
         public static int Zorluk, Senaryo_, Anlatici_ = 1, Yuva = -1;
         public static bool AyarVar;
 
@@ -85,6 +86,8 @@ namespace KuryeTycoon
             ArmaDesen = CompanyProfile.ArmaDesen;
             ArmaSekil = CompanyProfile.ArmaSekil;
             ArmaRenk = CompanyProfile.ArmaRenk;
+            ArmaZeminRenk = CompanyProfile.ArmaZeminRenk;
+            ArmaDesenRenk = CompanyProfile.ArmaDesenRenk;
             Zorluk = (int)Difficulty.Level;
             Senaryo_ = (int)Senaryo.Secili;
             Anlatici_ = (int)Anlatici.Secili;
