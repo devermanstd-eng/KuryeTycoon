@@ -20,7 +20,8 @@ namespace KuryeTycoon
         static double bas;
         static float ilk;
 
-        /// <summary>Deneme: true yapılınca telefona hemen bildirim düşer / hemen bir araba geçer (gündüz de); arayüz false'a çeker.</summary>
+        /// <summary>Deneme: true yapılınca telefona hemen bildirim düşer / hemen bir araba geçer (u400: farlar yalnız akşam / gece
+        /// döneminde; gündüz istek yok sayılır); arayüz false'a çeker.</summary>
         public static bool BildirimIste, FarIste;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -93,12 +94,11 @@ namespace KuryeTycoon
     ///     yanar (masaya hafif ışık vurur), telefon iki kısa titrer, üstünde küçük bir bildirim balonu belirir (restoran adı ve
     ///     tutar; telefon resimde ~45 × 5 piksel, yazı ekranına sığmaz), birkaç saniye sonra balon ve ekran söner.
     ///  3) Güç istasyonunun şarjı: AnaMenuDetay (yukarıda); LCD UiAnaMenuEsya.cs'te, ışıklar UiAnaMenuCanli.cs'te.
-    ///  4) Gece (akşam / gece dönemi) 30–90 sn'de bir sokaktan araba geçer: farları kepenk aralığından içeri vurur. Işık lekesi
-    ///     gerçek geometriden hesaplanır (iki far, aralığın dört köşesinden geçen ışınlar → zemin ve sağ yan duvar; odanın
-    ///     kamerasıyla resme düşürülür), araba ilerledikçe duvarda ve zeminde süzülür; kenarı yumuşak (iç içe soluk katmanlar),
-    ///     gücü düşük. Yön rastgele: yakın şerit sağa (+x; leke sağ duvarda kameraya doğru kayar), uzak şerit sola (leke zeminde).
-    ///     Aralık alçak (0,9 m) ve farlar ondan aşağıda olduğu için ışık tavana ulaşamaz: duvarın alt ~1,2 m'si ve zemin.
-    /// Yerleşimde "cam" / "telefon" yoksa (eski garaj_yerlesim.json) o ayrıntı çizilmez; farlar yerleşimden bağımsızdır.
+    ///  4) Akşam / gece döneminde 15–40 sn'de bir sokaktan araba geçer: farları kepenk aralığından içeri vurur (u400'de yeniden
+    ///     yazıldı: AmdFarYaz). Zeminde eşikten içeri genişleyip sönen, yumuşak kenarlı sıcak bir ışık yelpazesi 1,2–2 sn'de
+    ///     süpürülür; yalnız boş zemine düşer (Resources/UI/AnaMenu/garaj_far_maske.png: eşyalar ve duvarlar hariç) ve aralığın
+    ///     kendisi hafifçe aydınlanır. Gündüz, grafik kalitesi Düşük'te ya da maske yokken çizilmez.
+    /// Yerleşimde "cam" / "telefon" yoksa (eski garaj_yerlesim.json) o ayrıntı çizilmez (farlarda yalnız aralığın aydınlanması).
     /// </summary>
     public partial class GameUI
     {
@@ -494,56 +494,80 @@ namespace KuryeTycoon
         // ------------------------------------------------------------------ 4) geçen arabanın farları
 
         /// <summary>
-        /// Far ışığının lekeleri (Painter2D; tuvalin tamamı). GameUI her kare Temizle + Ekle ile çokgenleri (tuval pikseli) yazar.
-        /// Yumuşak kenar: her çokgen ağırlık merkezine göre beş boyda (dıştan içe) üst üste çizilir, her katman gücün beşte biri.
+        /// u400: far ışığının çizimi (tuvalin tamamı; tek örgü, dokusu far maskesi). Eskiden Painter2D ile düz renkli çokgenlerdi
+        /// (kenarı sert, eşyaların üstüne boyanıyordu). Şimdi: zemindeki ışık yelpazesi Sutun × Satir köşeli bir örgü; yumuşak
+        /// kenar ve sönüm KÖŞE ALFASINDAN (köşeler arası doğrusal geçiş), eşyalardan sakınma DOKUDAN gelir: her köşenin uv'si
+        /// tuvaldeki yeridir, doku (AnaMenuGaraj.FarMaske) yalnız boş zeminde ve kepenk aralığında opak. Ek dört köşe: aralığın
+        /// kendisi (dışarıdaki yolun aydınlanması; üstte sönük, altta belirgin). GameUI her kare yer / alfa / kapi yazar.
         /// </summary>
         class AmdFarCizim : VisualElement
         {
-            readonly List<Vector2> nokta = new List<Vector2>(64);
-            readonly List<int> bas = new List<int>(8);
-            readonly List<Color> renk = new List<Color>(8);
-            static readonly float[] Katman = { 1.10f, 1.03f, 0.96f, 0.88f, 0.78f };
+            public const int Sutun = 11, Satir = 11;
+            /// <summary>Yelpazenin enine (−1 sol kenar ışını … +1 sağ kenar ışını) ve boyuna (0 eşik … 1 en uzak) köşe yerleri:
+            /// kenarlarda ve eşiğe yakın sık (alfa orada hızlı değişir).</summary>
+            public static readonly float[] SutunYer = { -1f, -0.86f, -0.7f, -0.5f, -0.25f, 0f, 0.25f, 0.5f, 0.7f, 0.86f, 1f };
+            public static readonly float[] SatirYer = { 0f, 0.03f, 0.08f, 0.15f, 0.24f, 0.35f, 0.47f, 0.6f, 0.73f, 0.86f, 1f };
+
+            /// <summary>Örgü köşelerinin tuvaldeki yeri (piksel; satır satır) ve alfası (0–1; güç dahil).</summary>
+            public readonly Vector2[] yer = new Vector2[Sutun * Satir];
+            public readonly float[] alfa = new float[Sutun * Satir];
+            /// <summary>Kepenk aralığının köşeleri (tuval pikseli): sol üst, sağ üst, sağ alt, sol alt; alt kenardaki alfa (0 = çizilmez).</summary>
+            public readonly Vector2[] kapi = new Vector2[4];
+            public float kapiAlfa;
+            public Color renk = Color.white;
+            /// <summary>Tuvalin boyu (piksel; uv = yer / boy) ve maske dokusu. dolu = false: hiçbir şey çizilmez.</summary>
+            public float tuvalG, tuvalY;
+            public Texture2D maske;
+            public bool dolu;
+
+            readonly Vertex[] kose = new Vertex[Sutun * Satir + 4];
+            readonly ushort[] dizin = new ushort[((Sutun - 1) * (Satir - 1) + 1) * 6];
 
             public AmdFarCizim()
             {
                 pickingMode = PickingMode.Ignore;
                 AddToClassList("am-detay-far");
+                int k = 0;
+                for (int j = 0; j < Satir - 1; j++)
+                    for (int i = 0; i < Sutun - 1; i++)
+                    {
+                        ushort a = (ushort)(j * Sutun + i), b = (ushort)(a + 1), d = (ushort)(a + Sutun), c = (ushort)(d + 1);
+                        // ekran y aşağı: sol üst, sağ üst, sağ alt (saat yönü) + sol üst, sağ alt, sol alt (UiKayitlarAfis.cs ile aynı)
+                        dizin[k++] = a; dizin[k++] = b; dizin[k++] = c;
+                        dizin[k++] = a; dizin[k++] = c; dizin[k++] = d;
+                    }
+                ushort q = (ushort)(Sutun * Satir);
+                dizin[k++] = q; dizin[k++] = (ushort)(q + 1); dizin[k++] = (ushort)(q + 2);
+                dizin[k++] = q; dizin[k++] = (ushort)(q + 2); dizin[k++] = (ushort)(q + 3);
                 generateVisualContent += Ciz;
             }
 
-            public bool Bos => bas.Count == 0;
-            public void Temizle() { nokta.Clear(); bas.Clear(); renk.Clear(); }
-
-            /// <summary>Yeni çokgen başlatır (ardından Nokta ile köşeleri); renk.a toplam güç.</summary>
-            public void Basla(Color c) { bas.Add(nokta.Count); renk.Add(c); }
-            public void Nokta(Vector2 p) { nokta.Add(p); }
+            Vertex Kose(Vector2 p, float a, Rect uvb)
+            {
+                var c = renk;
+                c.a = Mathf.Clamp01(a);
+                return new Vertex
+                {
+                    position = new Vector3(p.x, p.y, Vertex.nearZ),
+                    tint = c,
+                    // doku tuvalin tamamına serili (v yukarı: resmin üstü v = 1)
+                    uv = new Vector2(uvb.xMin + Mathf.Clamp01(p.x / tuvalG) * uvb.width, uvb.yMin + (1f - Mathf.Clamp01(p.y / tuvalY)) * uvb.height)
+                };
+            }
 
             void Ciz(MeshGenerationContext mgc)
             {
-                if (bas.Count == 0) return;
-                var p = mgc.painter2D;
-                p.lineJoin = LineJoin.Round;
-                for (int k = 0; k < bas.Count; k++)
-                {
-                    int i0 = bas[k], i1 = k + 1 < bas.Count ? bas[k + 1] : nokta.Count;
-                    if (i1 - i0 < 3) continue;
-                    Vector2 m = Vector2.zero;
-                    for (int i = i0; i < i1; i++) m += nokta[i];
-                    m /= (i1 - i0);
-                    var c = renk[k];
-                    p.fillColor = new Color(c.r, c.g, c.b, c.a / Katman.Length);
-                    foreach (float s in Katman)
-                    {
-                        p.BeginPath();
-                        for (int i = i0; i < i1; i++)
-                        {
-                            var q = m + (nokta[i] - m) * s;
-                            if (i == i0) p.MoveTo(q); else p.LineTo(q);
-                        }
-                        p.ClosePath();
-                        p.Fill();
-                    }
-                }
+                if (!dolu || maske == null || tuvalG < 2f || tuvalY < 2f) return;
+                var md = mgc.Allocate(kose.Length, dizin.Length, maske);
+                var uvb = md.uvRegion;
+                int n = Sutun * Satir;
+                for (int i = 0; i < n; i++) kose[i] = Kose(yer[i], alfa[i], uvb);
+                kose[n] = Kose(kapi[0], kapiAlfa * 0.35f, uvb);
+                kose[n + 1] = Kose(kapi[1], kapiAlfa * 0.35f, uvb);
+                kose[n + 2] = Kose(kapi[2], kapiAlfa, uvb);
+                kose[n + 3] = Kose(kapi[3], kapiAlfa, uvb);
+                md.SetAllVertices(kose);
+                md.SetAllIndices(dizin);
             }
         }
 
@@ -556,18 +580,21 @@ namespace KuryeTycoon
         Label amdBalonBaslik, amdBalonSatir;
         /// <summary>Bildirimin başladığı an ve sıradakinin zamanı (Time.unscaledTime); telefonun tuvaldeki yeri (px).</summary>
         float amdTelBas = -100f, amdTelSonraki, amdTelX, amdTelY;
-        /// <summary>Geçen araba: farların ortasının yeri (x; y şerit), yönü (+1 sağa / −1 sola), hızı (m/sn), başladığı an.</summary>
+        /// <summary>Geçen araba (u400): yönü (+1 sağa / −1 sola), geçişin başladığı an ve süresi (sn), sıradaki arabanın zamanı.</summary>
         bool amdFarAktif;
-        float amdFarX, amdFarY, amdFarYon, amdFarHiz, amdFarBas, amdFarSonraki;
-        Color amdFarRenk;
-        readonly List<Vector3> amdKirpA = new List<Vector3>(12), amdKirpB = new List<Vector3>(12);
+        float amdFarYon, amdFarBas, amdFarSure, amdFarSonraki;
 
         const float AmdTelSure = 6.4f;
-        /// <summary>Işığın geçtiği açıklık (kepenk aralığı; ana_menu_garaj.py: KAPI_X0 / KAPI_X1 rayların içi, KEPENK_ALT) ve odanın sınırları.</summary>
-        const float AmdAralikX0 = 0.31f, AmdAralikX1 = 2.14f, AmdAralikUst = 0.886f;
-        const float AmdOdaX0 = -6.4f, AmdOdaX1 = 2.8f, AmdOdaYOn = -7.8f, AmdOdaTavan = 3.0f;
-        /// <summary>Farın yerden yüksekliği (m; yol garaj zemininden 14 cm aşağıda), iki far arası (m), en yüksek toplam güç.</summary>
-        const float AmdFarZ = 0.52f, AmdFarAra = 1.3f, AmdFarGuc = 0.17f;
+        /// <summary>Işığın geçtiği açıklık (kepenk aralığı; ana_menu_garaj.py: KAPI_X0 / KAPI_X1 rayların içi).</summary>
+        const float AmdAralikX0 = 0.31f, AmdAralikX1 = 2.14f;
+        /// <summary>
+        /// u400 far ışığı: AmdFarSokakY arabanın eşikten uzaklığı (m), AmdFarDerin ışığın zeminde eşikten içeri uzandığı derinlik
+        /// (m; sonunda sıfıra söner), AmdFarUzakBas → Son arabanın aralığın ortasına yatay uzaklığı (geçiş boyunca; ışık bu yüzden
+        /// eğikten dike süpürülür), AmdFarGuc en yüksek alfa (düşük: aydınlatır, beyazlatmaz), AmdFarKapiGuc aralığın (dışarıdaki
+        /// yolun) aydınlanması (zemindekinin oranı). Renk sıcak sarımsı beyaz (halojen); eski soğuk "LED" beyazı kaldırıldı.
+        /// </summary>
+        const float AmdFarSokakY = 5.5f, AmdFarDerin = 4.6f, AmdFarUzakBas = 6f, AmdFarUzakSon = 0.4f, AmdFarGuc = 0.30f, AmdFarKapiGuc = 0.45f;
+        static readonly Color AmdFarRenk = new Color(1f, 0.90f, 0.68f);
 
         AmgEkran AmdEkranBul(string kod)
         {
@@ -613,12 +640,12 @@ namespace KuryeTycoon
         void AmdKur()
         {
             float simdi = Time.unscaledTime;
-            // 4) farlar: en altta (cam ve telefonun altında)
-            amdFar = new AmdFarCizim();
+            // 4) farlar: en altta (cam ve telefonun altında). u400: dokusu far maskesi (yoksa hiç çizilmez)
+            amdFar = new AmdFarCizim { maske = AnaMenuGaraj.FarMaske, renk = AmdFarRenk };
             amgTuval.Add(amdFar);
             U.Goster(amdFar, false);
             amdFarAktif = false;
-            amdFarSonraki = simdi + 14f + 20f * (float)amgRastgeleDetay.NextDouble();   // ilk araba menü açıldıktan kısa süre sonra
+            amdFarSonraki = simdi + 10f + 12f * (float)amgRastgeleDetay.NextDouble();   // ilk araba menü açıldıktan kısa süre sonra
 
             // 1) cam
             amdCam = null;
@@ -775,140 +802,103 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ 4) farlar
 
-        /// <summary>g çokgeninin n·p ≥ d yarı uzayında kalan kısmı (dışbükey çokgen kırpma) → c.</summary>
-        static void AmdKirp(List<Vector3> g, List<Vector3> c, Vector3 n, float d)
-        {
-            c.Clear();
-            int k = g.Count;
-            for (int i = 0; i < k; i++)
-            {
-                Vector3 a = g[i], b = g[(i + 1) % k];
-                float fa = Vector3.Dot(n, a) - d, fb = Vector3.Dot(n, b) - d;
-                if (fa >= 0f) c.Add(a);
-                if ((fa >= 0f) != (fb >= 0f)) c.Add(a + (b - a) * (fa / (fa - fb)));
-            }
-        }
-
-        /// <summary>amdKirpA'daki çokgeni sırayla verilen yarı uzaylarla kırpar; sonuç yine amdKirpA'da.</summary>
-        void AmdKirpHepsi(params Vector4[] duzlemler)
-        {
-            foreach (var q in duzlemler)
-            {
-                if (amdKirpA.Count < 3) { amdKirpA.Clear(); return; }
-                AmdKirp(amdKirpA, amdKirpB, new Vector3(q.x, q.y, q.z), q.w);
-                amdKirpA.Clear();
-                amdKirpA.AddRange(amdKirpB);
-            }
-            if (amdKirpA.Count < 3) amdKirpA.Clear();
-        }
-
-        void AmdAralikYaz()
-        {
-            amdKirpA.Clear();
-            amdKirpA.Add(new Vector3(AmdAralikX0, 0f, AmdAralikUst));
-            amdKirpA.Add(new Vector3(AmdAralikX1, 0f, AmdAralikUst));
-            amdKirpA.Add(new Vector3(AmdAralikX1, 0f, 0f));
-            amdKirpA.Add(new Vector3(AmdAralikX0, 0f, 0f));
-        }
-
-        /// <summary>amdKirpA'daki (odadaki) çokgeni resme düşürüp far katmanına ekler.</summary>
-        void AmdFarCokgenEkle(Color c)
-        {
-            if (amdKirpA.Count < 3) return;
-            amdFar.Basla(c);
-            foreach (var w in amdKirpA)
-            {
-                AmcIzdusum(w.x, w.y, w.z, out float u, out float v, out _);
-                amdFar.Nokta(new Vector2(u * amgDg, v * amgDy));
-            }
-        }
-
         /// <summary>
-        /// Bir farın (L; dışarıda) kepenk aralığından içeri düşürdüğü ışık: zemindeki ve sağ yan duvardaki leke. Aralığın
-        /// dörtgeni L'den geçen ışınlarla o yüzeye izdüşürülür, odanın sınırlarına ve kameranın önüne kırpılır.
+        /// u400 (kullanıcı: "akşam arabaların farları içeri ışık olarak girsin demiştik ama çok kötü duruyor"). Eskisinin kusurları:
+        /// düz renkli çokgenler (beş boyda üst üste: kenarı basamaklı / sert), tuvalin en üstünde maskesiz çizildiği için
+        /// bisikletin, masanın, kolilerin ÜSTÜNE boyanıyordu (sağ duvardaki leke doğrudan masaya ve panoya düşüyordu), iki far
+        /// için iki ayrı çokgen üst üste biniyordu, kamera düzlemlerine kırpılan kenarlar düz kesikti, geçiş 3–5 sn sürüp
+        /// ağır ağır sürünüyordu ve arabaların %40'ı soğuk mavi-beyazdı (mor gece paletinde "beyazlatma" gibi).
+        /// Yenisi: yalnız akşam / gece döneminde (yagmur_gece / kar_gece dahil) ve grafik kalitesi Düşük değilken, 15–40 sn'de
+        /// bir, 1,2–2 sn süren tek geçiş. Araba sokakta aralığın ortasına doğru yaklaşır (yatay uzaklık AmdFarUzakBas → Son);
+        /// ışık aralığın iki kenarından geçen ışınların arasındaki yelpazedir: eşikte aralık kadar dar, içeri doğru genişler ve
+        /// söner, araba yaklaştıkça eğikten dike süpürülür (araba sağa gidiyorsa leke sağdan sola, sola gidiyorsa soldan sağa).
+        /// Yalnız ZEMİNE düşer (far maskesi: eşyaların üstü ve duvarlar hariç) + aralığın kendisi hafifçe aydınlanır. Yumuşak
+        /// giriş / çıkış (zarf), düşük alfa, sıcak renk. Yerler odanın kamerasıyla resme düşer (AmcIzdusum): perspektif doğru.
+        /// Deneme: Kurye Tycoon > Deneme: Ana menü ışığı > Ayrıntı: şimdi araba geçsin (dönem akşam / gece olmalı).
         /// </summary>
-        void AmdFarLeke(Vector3 L, Color c)
-        {
-            // kameranın görüş alanı (biraz paylı): önünde en az 2,6 m (zemin resmin alt kenarında ~3,1 m'de biter), sağ ve sol
-            // kenarın %15 dışına kadar. Böylece çokgen resmin çok dışına taşmaz (yumuşak kenar ağırlık merkezine göre ölçeklenir).
-            float yan = amcTw * 0.575f;   // yarım görüş tanjantı (TW / 2) × 1,15
-            var kam = new Vector4(amcSin, amcCos, 0f, amcKx * amcSin + amcKy * amcCos + 2.6f);
-            float sgx = yan * amcSin - amcCos, sgy = yan * amcCos + amcSin, slx = yan * amcSin + amcCos, sly = yan * amcCos - amcSin;
-            var sag = new Vector4(sgx, sgy, 0f, sgx * amcKx + sgy * amcKy);
-            var sol = new Vector4(slx, sly, 0f, slx * amcKx + sly * amcKy);
-            // zemin: fardan aşağı inen ışınlar
-            AmdAralikYaz();
-            AmdKirpHepsi(new Vector4(0f, 0f, -1f, -(L.z - 0.05f)));
-            for (int i = 0; i < amdKirpA.Count; i++)
-            {
-                var g = amdKirpA[i];
-                float s = L.z / (L.z - g.z);
-                amdKirpA[i] = new Vector3(L.x + (g.x - L.x) * s, L.y + (g.y - L.y) * s, 0f);
-            }
-            AmdKirpHepsi(new Vector4(-1f, 0f, 0f, -AmdOdaX1), new Vector4(1f, 0f, 0f, AmdOdaX0), new Vector4(0f, 1f, 0f, AmdOdaYOn),
-                         new Vector4(0f, -1f, 0f, 0f), kam, sag, sol);
-            AmdFarCokgenEkle(c);
-            // sağ yan duvar: fardan sağa (+x) giden ışınlar
-            AmdAralikYaz();
-            AmdKirpHepsi(new Vector4(1f, 0f, 0f, L.x + 0.08f));
-            for (int i = 0; i < amdKirpA.Count; i++)
-            {
-                var g = amdKirpA[i];
-                float s = (AmdOdaX1 - L.x) / (g.x - L.x);
-                amdKirpA[i] = new Vector3(AmdOdaX1 - 0.01f, L.y + (g.y - L.y) * s, L.z + (g.z - L.z) * s);
-            }
-            AmdKirpHepsi(new Vector4(0f, 0f, 1f, 0f), new Vector4(0f, 0f, -1f, -AmdOdaTavan), new Vector4(0f, 1f, 0f, AmdOdaYOn),
-                         new Vector4(0f, -1f, 0f, 0f), kam, sag, sol);
-            AmdFarCokgenEkle(new Color(c.r, c.g, c.b, c.a * 0.85f));   // duvar ışığı zemine göre biraz daha sönük
-        }
-
         void AmdFarYaz(float simdi, float dt)
         {
             if (amdFar == null) return;
             bool karanlik = amgDonem == AnaMenuIsik.Donem.Aksam || amgDonem == AnaMenuIsik.Donem.Gece;
+            bool acik = karanlik && amdFar.maske != null && GrafikKalitesi.Seviye != GrafikKalitesi.Dusuk;
             if (!amdFarAktif)
             {
                 bool iste = AnaMenuDetay.FarIste;
-                if (!iste && (!karanlik || simdi < amdFarSonraki))
+                if (iste && !acik)
                 {
-                    if (!karanlik) amdFarSonraki = Mathf.Max(amdFarSonraki, simdi + 8f);   // hava kararınca hemen değil, biraz sonra
+                    // deneme isteği gündüz / düşük kalitede / maskesiz yerine getirilmez (eskiden gündüz de geçiyordu)
+                    AnaMenuDetay.FarIste = iste = false;
+                    Debug.Log("Kurye Tycoon · ana menü farları: yalnız akşam / gece döneminde, grafik kalitesi Düşük değilken ve garaj_far_maske.png varken çizilir.");   // dil:yok
+                }
+                if (!iste && (!acik || simdi < amdFarSonraki))
+                {
+                    if (!acik) amdFarSonraki = Mathf.Max(amdFarSonraki, simdi + 8f);   // hava kararınca hemen değil, biraz sonra
                     return;
                 }
                 AnaMenuDetay.FarIste = false;
                 var r = amgRastgeleDetay;
                 amdFarAktif = true;
                 amdFarBas = simdi;
+                amdFarSure = 1.2f + 0.8f * (float)r.NextDouble();            // 1,2–2 sn
                 amdFarYon = r.NextDouble() < 0.5 ? 1f : -1f;
-                // sağdan akan trafik: yakın şerit sağa (+x), uzak şerit sola (park etmiş arabayla orta çizgi arasından)
-                amdFarY = amdFarYon > 0f ? 4.5f + 0.7f * (float)r.NextDouble() : 7.3f + 0.6f * (float)r.NextDouble();
-                amdFarHiz = 3.5f + 2.5f * (float)r.NextDouble();   // yavaş bir sokak: 13–22 km/sa
-                amdFarX = amdFarYon > 0f ? -17f : 20f;
-                amdFarRenk = r.NextDouble() < 0.6 ? new Color(1f, 0.90f, 0.72f) : new Color(0.86f, 0.92f, 1f);   // halojen / LED
-                amdFarSonraki = simdi + 30f + 60f * (float)r.NextDouble();   // 30–90 sn'de bir
+                amdFarSonraki = simdi + 15f + 25f * (float)r.NextDouble();   // 15–40 sn'de bir
                 U.Goster(amdFar, true);
             }
-            amdFarX += amdFarYon * amdFarHiz * dt;
-            // farlar ileriye bakar: araba aralığa yaklaşırken ışık içeri vurur, hizasına gelince kesilir
-            const float ortaX = (AmdAralikX0 + AmdAralikX1) * 0.5f;
-            float dx = ortaX - amdFarX, uzak = Mathf.Sqrt(dx * dx + amdFarY * amdFarY);
-            float yon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.6f, amdFarYon * dx / Mathf.Max(0.01f, uzak)));
-            float guc = AmdFarGuc * yon / (1f + (uzak / 10f) * (uzak / 10f)) * Mathf.Clamp01((simdi - amdFarBas) / 1.2f);
-            amdFar.Temizle();
-            if (amdFarYon * dx <= 0.3f)
+            float p = (simdi - amdFarBas) / Mathf.Max(0.1f, amdFarSure);
+            bool cizildi = p < 1f && AmdFarOrguYaz(p);
+            if (!cizildi)
             {
-                // geçti: ışık artık içeri vurmuyor
                 amdFarAktif = false;
+                amdFar.dolu = false;
                 U.Goster(amdFar, false);
-                amdFar.MarkDirtyRepaint();
-                return;
-            }
-            if (guc > 0.003f)
-            {
-                var c = new Color(amdFarRenk.r, amdFarRenk.g, amdFarRenk.b, guc * 0.5f);   // iki far: her biri yarısı
-                AmdFarLeke(new Vector3(amdFarX, amdFarY - AmdFarAra * 0.5f, AmdFarZ), c);
-                AmdFarLeke(new Vector3(amdFarX, amdFarY + AmdFarAra * 0.5f, AmdFarZ), c);
             }
             amdFar.MarkDirtyRepaint();
+        }
+
+        /// <summary>u400: geçişin p (0–1) anındaki ışık örgüsünü far katmanına yazar. Bir köşe kameranın arkasına düşerse false (çizilmez).</summary>
+        bool AmdFarOrguYaz(float p)
+        {
+            // zarf: ilk %30'da yumuşak belirir, son %38'de yumuşak söner
+            float zarf = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(p / 0.3f)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 1f, p)));
+            float guc = AmdFarGuc * zarf;
+            const float ortaX = (AmdAralikX0 + AmdAralikX1) * 0.5f, yari = (AmdAralikX1 - AmdAralikX0) * 0.5f;
+            float farX = ortaX - amdFarYon * Mathf.Lerp(AmdFarUzakBas, AmdFarUzakSon, p);   // farların sokaktaki yeri (y = +AmdFarSokakY)
+            for (int j = 0; j < AmdFarCizim.Satir; j++)
+            {
+                float rr = AmdFarCizim.SatirYer[j];
+                float k = rr * AmdFarDerin / AmdFarSokakY;            // ışının eşikten sonraki uzaması (fardan eşiğe olan yolun katı)
+                // boyuna: eşikte yumuşak başlar, derinlikle söner
+                float boyuna = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(rr / 0.08f)) * Mathf.Pow(1f - rr, 1.2f);
+                for (int i = 0; i < AmdFarCizim.Sutun; i++)
+                {
+                    float c = AmdFarCizim.SutunYer[i];
+                    float px = ortaX + c * yari;                      // ışının eşikten geçtiği nokta
+                    float wx = px + (px - farX) * k, wy = -rr * AmdFarDerin;
+                    // enine: ortada tam, aralığın kenar ışınlarına doğru yumuşakça sıfır (yarı gölge)
+                    float a = guc * boyuna * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 1f, Mathf.Abs(c))));
+                    // odanın çok dışına giden köşe (maske zaten boş) görüş alanında tutulur ve söndürülür
+                    if (wx < -5.5f || wx > 6f) { wx = Mathf.Clamp(wx, -5.5f, 6f); a = 0f; }
+                    if (!AmcIzdusum(wx, wy, 0f, out float u, out float v, out _)) return false;
+                    int ix = j * AmdFarCizim.Sutun + i;
+                    amdFar.yer[ix] = new Vector2(u * amgDg, v * amgDy);
+                    amdFar.alfa[ix] = a;
+                }
+            }
+            // aralığın kendisi (dışarıdaki yol aydınlanır); yerleşimde cam yoksa çizilmez
+            var cam = amdCamEl != null ? amdCamEl.a : null;
+            amdFar.kapiAlfa = cam != null ? guc * AmdFarKapiGuc : 0f;
+            if (cam != null)
+            {
+                amdFar.kapi[0] = new Vector2(cam.ax * amgDg, cam.ay * amgDy);
+                amdFar.kapi[1] = new Vector2(cam.bx * amgDg, cam.by * amgDy);
+                amdFar.kapi[2] = new Vector2(cam.cx * amgDg, cam.cy * amgDy);
+                amdFar.kapi[3] = new Vector2(cam.dx * amgDg, cam.dy * amgDy);
+            }
+            else amdFar.kapi[0] = amdFar.kapi[1] = amdFar.kapi[2] = amdFar.kapi[3] = Vector2.zero;
+            amdFar.tuvalG = amgDg;
+            amdFar.tuvalY = amgDy;
+            amdFar.dolu = true;
+            return true;
         }
     }
 }

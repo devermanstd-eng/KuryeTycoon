@@ -8,7 +8,7 @@ namespace KuryeTycoon.EditorTools
     /// Play'de ana menü açıkken seç; bir saniye içinde geçer. Dönemde "Saate göre" bilgisayar saatine, havada "Rastgele" oyunun
     /// hava tablosundan (gerçek ayın mevsimi) çekilişe döner; "Şimdi yeniden çek" beklemeden yeni hava çeker. Zorlama oturum
     /// boyunca kalır (kayda yazılmaz). "Ayrıntı" öğeleri canlı ayrıntıları (UiAnaMenuDetay.cs) beklemeden gösterir: telefona bildirim,
-    /// geçen arabanın farları (gündüz de), güç istasyonunun şarjını dolmaya yakın bir yüzdeye çekme.
+    /// geçen arabanın farları (u400: yalnız dönem akşam / gece iken; önce Dönem: gece seç), güç istasyonunun şarjını dolmaya yakın bir yüzdeye çekme.
     /// </summary>
     public static class AnaMenuIsikDeneme
     {
@@ -38,7 +38,7 @@ namespace KuryeTycoon.EditorTools
 
         // Canlı ayrıntılar (UiAnaMenuDetay.cs): beklemeden denemek için
         [MenuItem(Kok + "Ayrıntı: telefona şimdi bildirim", false, 40)] static void Bildirim() { AnaMenuDetay.BildirimIste = true; }
-        [MenuItem(Kok + "Ayrıntı: şimdi araba geçsin (farlar)", false, 41)] static void Far() { AnaMenuDetay.FarIste = true; }
+        [MenuItem(Kok + "Ayrıntı: şimdi araba geçsin (farlar; dönem akşam / gece olmalı)", false, 41)] static void Far() { AnaMenuDetay.FarIste = true; }
         [MenuItem(Kok + "Ayrıntı: şarj %79", false, 42)] static void Sarj79() => Sarj(79.9f);
         [MenuItem(Kok + "Ayrıntı: şarj %99 (4 dk sonra dolar)", false, 43)] static void Sarj99() => Sarj(99f);
         [MenuItem(Kok + "Ayrıntı: şarj %99,9 (25 sn sonra dolar)", false, 44)] static void Sarj999() => Sarj(99.9f);

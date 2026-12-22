@@ -1246,6 +1246,13 @@
     opacity: 0;
 }
 .am-garaj-dis { position: absolute; overflow: hidden; }
+/* u400: toon akşam / gece iç lambaların ışık haritaları (sıcak havuzlar, koyu köşeler; UiAnaMenuGaraj.cs > AmgIcIsikKur) */
+.am-garaj-ic-isik {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
 .am-canli-kap { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 .am-canli-leke {
     position: absolute;

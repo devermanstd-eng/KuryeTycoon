@@ -14,9 +14,10 @@ namespace KuryeTycoon
     /// değiştirirse buradaki sabitler de güncellenmeli. Sol-arka köşedeki küçük ışıkların (e-bisiklet aküsü, şarj aleti, güç
     /// istasyonu, çoklu priz, sayaç) yeri ise yerleşimden okunur (garaj_yerlesim.json > isiklar; ana_menu_garaj.py > ae_isiklar);
     /// eski render'da (isiklar yok) akü ve şarj aleti buradaki eski sabit yerlerinde, yenileri gizli.
-    ///  • Hava (odanın tamamı): yavaşça sürüklenen pus (bulut, soğuk, kar, fırtına, sıcak); karda kepenkten içeri savrulup zemine
-    ///    konan taneler; rüzgârda zeminde sürüklenip takla atan yaprak ve kâğıtlar; yağmurda tavandan damlayan su (damla, zeminde
-    ///    halka, ıslak leke); fırtınada şimşek bütün odayı aydınlatır, ardından floresan ve lambalar bir an kırpışır.
+    ///  • Hava (odanın tamamı): yavaşça sürüklenen pus (bulut, soğuk, kar, fırtına, sıcak); kuru rüzgârda eşiğin hemen önünde
+    ///    sürüklenip takla atan birkaç yaprak / kâğıt; fırtınada şimşek bütün odayı aydınlatır, ardından floresan ve lambalar
+    ///    bir an kırpışır. u400: içeride YAĞIŞ YOK: tavandan damlayan su (AmcTavanDamlasi) ve içeri savrulan kar (AmcIceriKar)
+    ///    kapalı (kullanıcı: "dışarıda yağmur yağdığında içeride de yağıyor"); yağmur ve kar yalnız kepenk aralığında ve camda.
     ///  • İç hayat (her havada): masa lambasının ve tavandaki ampulün parıltısı nefes alır (ampulün ışık havuzu rüzgârda
     ///    salınır), dizüstü ekranının ışığı değişir, akünün gösterge ışığı yanıp söner (şarj oluyor), şarj aletinin ışığı nefes
     ///    alır, güç istasyonunun düğmesi ve ekranı ışır, çoklu prizin anahtarı yanar, sayacın darbe ışığı çakar, fincandan buhar
@@ -33,6 +34,16 @@ namespace KuryeTycoon
         static readonly Vector2[] AmcDamlaYer = { new Vector2(-1.7f, -2.3f), new Vector2(0.9f, -3.6f), new Vector2(-0.6f, -3.4f) };
         const float AmcTavan = 2.9f, AmcDusme = 0.77f;   // damlanın düştüğü yükseklik (m) ve süresi (sn)
         const int AmcPusAdet = 3, AmcKarAdet = 24, AmcYaprakAdet = 7, AmcBuharAdet = 3;
+        // u400 (kullanıcı: "dışarıda yağmur yağdığında içeride de yağıyor; bu tür hataları düzelt"). Kod duruyor, bayraklar kapalı:
+        /// <summary>Yağmurda tavandan damlayan su (damla, zeminde halka, ıslak leke): odanın ortasına yağmur yağıyor gibi
+        /// görünüyordu (çatı akıtmıyor). KAPALI.</summary>
+        static readonly bool AmcTavanDamlasi = false;
+        /// <summary>Karda kepenkten içeri savrulup odanın içine (5,6 m'ye kadar) konan taneler: içeride kar yağıyor gibi
+        /// görünüyordu. KAPALI: kar yalnız dışarıda (kepenk aralığında) ve camda.</summary>
+        static readonly bool AmcIceriKar = false;
+        /// <summary>Rüzgârda içeri giren yaprak / kâğıt: en çok bu kadar tane, eşikten en çok ~1,25 m içeri (eskiden 7 tane,
+        /// 5,6 m); yağmur ya da kar varken hiç (ıslak yaprak savrulmaz, içeri su taşınmaz).</summary>
+        const int AmcYaprakEnCok = 3;
 
         float amcKx, amcKy, amcKz, amcSin, amcCos, amcTw, amcTh, amcUst;
         VisualElement amcKap, amcFlas, amcLamba, amcAmpul, amcHavuz, amcEkran, amcAku, amcSarj, amcPervane;
@@ -208,9 +219,12 @@ namespace KuryeTycoon
             float kesinti = AmgDip(simdi - amcKesintiBas);
 
             AmcPusYaz(simdi, dt);
-            AmcSavur(amcKar, amcKar.Count, simdi, amgKarSev * 0.9f, 17, false, 0.014f);
+            AmcSavur(amcKar, amcKar.Count, simdi, AmcIceriKar ? amgKarSev * 0.9f : 0f, 17, false, 0.014f);   // u400: içeride kar yok
             float ruzgar = amgRuzgarSev < 0.3f ? 0f : esinti * Mathf.InverseLerp(0.25f, 0.8f, amgRuzgarSev);
-            AmcSavur(amcYaprak, Mathf.CeilToInt(amcYaprak.Count * Mathf.InverseLerp(0.25f, 0.9f, amgRuzgarSev)), simdi, ruzgar * 0.95f, 41, true, 0.06f);
+            // u400: yağışta içeri bir şey savrulmaz; kuru rüzgârda en çok AmcYaprakEnCok yaprak / kâğıt, eşiğin hemen önünde
+            ruzgar *= 1f - Mathf.Clamp01(Mathf.Max(amgYagmurSev, amgKarSev) / 0.15f);
+            int yaprak = Mathf.Min(AmcYaprakEnCok, Mathf.CeilToInt(amcYaprak.Count * Mathf.InverseLerp(0.25f, 0.9f, amgRuzgarSev)));
+            AmcSavur(amcYaprak, yaprak, simdi, ruzgar * 0.95f, 41, true, 0.06f);
             AmcDamlaYaz(simdi);
             AmcIcYaz(simdi, dt, kesinti);
         }
@@ -247,7 +261,8 @@ namespace KuryeTycoon
                 float sure = takla ? 3.2f + 3.2f * fz : 5f + 4f * fz;
                 float u = Mathf.Repeat(simdi / sure + fy * 3.7f, 1f);
                 float yol = 1f - (1f - u) * (1f - u);                  // hızlı girer, yavaşlar
-                float uzak = 1.2f + 4.4f * fx;                         // odanın içine kaç metre
+                // odanın içine kaç metre. u400: yaprak / kâğıt eşiğin hemen önünde kalır (0,35–1,25 m; eskiden 1,2–5,6 m)
+                float uzak = takla ? 0.35f + 0.9f * fx : 1.2f + 4.4f * fx;
                 float wx = Mathf.Lerp(0.4f, 2.05f, fy) - (0.25f + 0.55f * fz) * uzak * yol + 0.12f * Mathf.Sin(simdi * 1.1f + i);
                 float wy = -0.1f - uzak * yol;
                 float wz = takla
@@ -265,6 +280,8 @@ namespace KuryeTycoon
         /// <summary>Yağmur: tavandan damlayan su. Damla hızlanarak düşer, zeminde halka açılır; altında ıslak leke durur (parlar).</summary>
         void AmcDamlaYaz(float simdi)
         {
+            // u400: kapalı (AmcTavanDamlasi). Öğeler saydam kurulur (USS: opacity 0) ve hiç yazılmaz.
+            if (!AmcTavanDamlasi) return;
             int gorunen = amgYagmurSev < 0.3f ? 0 : (amgYagmurSev > 0.8f ? amcDamla.Count : amcDamla.Count - 1);
             float guc = Mathf.Clamp01(amgYagmurSev / 0.5f);
             for (int i = 0; i < amcDamla.Count; i++)
