@@ -64,12 +64,15 @@ def kare_ciz(ad, k, kh, rng, sisir=0.25):
     P, N = np.concatenate(P), np.concatenate(N)
     cizgi, krem, tuy, sec = K.desen(isk, P)
     PP, CC, NN, DUZ = [P], [K.renk_karistir(cizgi, krem)], [N], [np.zeros(len(P), dtype=bool)]
+    CZL, KRL = [cizgi], [krem]
 
-    def ekle(p, c, n, duz=False):
+    def ekle(p, c, n, duz=False, cz=None, kr=None):
         PP.append(p)
         CC.append(c)
         NN.append(n)
         DUZ.append(np.full(len(p), duz))
+        CZL.append(np.zeros(len(p)) if cz is None else np.broadcast_to(cz, (len(p),)).astype(float))
+        KRL.append(np.zeros(len(p)) if kr is None else np.broadcast_to(kr, (len(p),)).astype(float))
     # tuy tutamlari: her ucgenin icine rastgele noktalar
     tt = K.tutam_uret(isk, P, cizgi, krem, tuy, sec, 2600, 1.0, 5 + 13 * k)
     if tt is not None:
@@ -80,7 +83,8 @@ def kare_ciz(ad, k, kh, rng, sisir=0.25):
             a_[ters_], b_[ters_] = 1.0 - a_[ters_], 1.0 - b_[ters_]
             w = np.stack([1.0 - a_ - b_, a_, b_], axis=1)
             p = (v[f] * w[:, :, None]).sum(axis=1)
-            ekle(p, K.renk_karistir((tt["cizgi"][f] * w).sum(axis=1), (tt["krem"][f] * w).sum(axis=1)), (tt["normal"][f] * w[:, :, None]).sum(axis=1))
+            cz_, kr_ = (tt["cizgi"][f] * w).sum(axis=1), (tt["krem"][f] * w).sum(axis=1)
+            ekle(p, K.renk_karistir(cz_, kr_), (tt["normal"][f] * w[:, :, None]).sum(axis=1), False, cz_, kr_)
     # kuyrugun govdesi
     pts, rr, tk_ = isk["kuyruk"]
     c_k, k_k, t_k = K.kuyruk_deseni(np.array(tk_))
@@ -88,7 +92,8 @@ def kare_ciz(ad, k, kh, rng, sisir=0.25):
         for u in np.linspace(0.0, 1.0, 4, endpoint=False):
             d = _fib(300)
             r = rr[i] + (sisir + 0.22) * t_k[i]
-            ekle((pts[i] + (pts[i + 1] - pts[i]) * u)[None, :] + d * r, K.renk_karistir(np.full(300, c_k[i]), np.full(300, k_k[i])), d)
+            ekle((pts[i] + (pts[i + 1] - pts[i]) * u)[None, :] + d * r, K.renk_karistir(np.full(300, c_k[i]), np.full(300, k_k[i])), d,
+                 False, c_k[i], k_k[i])
     # kulaklar (ucgen), gozler, burun, agiz, biyiklar, yastiklar
     for kl in isk["kulaklar"]:
         n_ = 2600
@@ -96,7 +101,7 @@ def kare_ciz(ad, k, kh, rng, sisir=0.25):
         z = 0.060 * u
         y = (v_ - 0.5) * 2.0 * 0.031 * (1.0 - u)
         w = (np.stack([np.zeros(n_), y, z, np.ones(n_)], axis=1) @ kl["M"].T)[:, :3]
-        ekle(w, np.tile(_hx(K.RENK_TURUNCU) * 0.95, (n_, 1)), np.tile(kl["M"][:3, 0], (n_, 1)))
+        ekle(w, np.tile(_hx(K.RENK_TURUNCU) * 0.95, (n_, 1)), np.tile(kl["M"][:3, 0], (n_, 1)), False, 0.30, 0.0)
         ic = (np.abs(y) < 0.021 * (1.0 - u / 0.8)) & (u < 0.78)
         wi = (np.stack([np.full(n_, 0.011), y, z, np.ones(n_)], axis=1) @ kl["M"].T)[:, :3][ic]
         ekle(wi, np.tile(_hx('#EBB9AE'), (len(wi), 1)), np.tile(kl["M"][:3, 0], (len(wi), 1)), True)
@@ -132,12 +137,16 @@ def kare_ciz(ad, k, kh, rng, sisir=0.25):
     for ys in isk["yastiklar"]:
         top(ys["merkez"], (0.009, 0.009, 0.009), K.RENK_PEMBE, n=300)
     P, C, N, D = np.concatenate(PP), np.concatenate(CC), np.concatenate(NN), np.concatenate(DUZ)
-    # toon: uc kademe, sicak golge
-    isik = K._birim(np.array([-0.30, -0.55, 0.78]))
-    lam = N @ isik
-    kademe = np.where(lam > 0.30, 1.03, np.where(lam > -0.12, 0.86, 0.66))[:, None] * np.where(lam > -0.12, 1.0, 0.0)[:, None] \
-        + np.array([0.70, 0.57, 0.56])[None, :] * np.where(lam > -0.12, 0.0, 1.0)[:, None]
-    C = np.clip(np.where(D[:, None], C, C * kademe), 0.0, 1.0)
+    CZ, KR = np.concatenate(CZL), np.concatenate(KRL)
+    # toon: oyundaki boyamanin aynisi (odul_kedi.toon_boya): veri = (cizgi, krem, 0.5 + 0.5 N.L) -> palet, uc kademe
+    C = np.clip(np.where(D[:, None], C, C), 0.0, 1.0)
+    tuylu = ~D
+    if tuylu.any():
+        veri = np.zeros((int(tuylu.sum()), 1, 4))
+        veri[:, 0, 0], veri[:, 0, 1], veri[:, 0, 2], veri[:, 0, 3] = CZ[tuylu], KR[tuylu], K.isik_degeri(N[tuylu]), 1.0
+        v3 = veri[:, :, :3]
+        veri[:, :, :3] = np.where(v3 <= 0.0031308, v3 * 12.92, 1.055 * np.clip(v3, 0.0, 1.0) ** (1.0 / 2.4) - 0.055)   # sRGB kodu
+        C[tuylu] = K.toon_boya(veri)[:, 0, :3]
     sx = P[:, 0]
     sy = P[:, 2] * math.cos(EGIM) - P[:, 1] * math.sin(EGIM)
     px = ((sx / KARE_EN + ORTA) * kw).astype(int)
