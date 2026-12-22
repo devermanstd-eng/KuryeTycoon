@@ -1167,6 +1167,17 @@ namespace KuryeTycoon
                 UiArma.BoyaSimge(k.simge, amgSonArma, new Color(anaT.r * k.a.r, anaT.g * k.a.g, anaT.b * k.a.b, 0.96f));
             KsYaziBoya(amgYazilar, ikinciT);
             AmgMontYaziBoya(amgYazilar, amgAltYazilar, amgSonAna, new Color(t.x, t.y, t.z, 1f));
+            // u314: duvardaki takvim ve beyaz tahtanın başlıkları da (filtresiz yazı tuvalinde, sahnenin ışık yamasının üstünde):
+            // akşam / gece kırmızıları gündüz parlaklığında kalıp "parlıyordu"
+            if (amgTakvim != null && (amgTakvim.ton - t).sqrMagnitude > 1e-4f)   // geçişte her kare değil, belirgin değişince
+            {
+                amgTakvim.ton = t;
+                amgTakvim.cizilenCizgi = -1f;   // yeniden çizilsin
+                AmgTakvimGunKontrol(amgTakvim);
+            }
+            if (ameDurum != null)
+                foreach (var e in ameDurum.ekranlar)
+                    if (e != ameDurum.lcd && e != ameDurum.sayac) { e.ton = t; AmeBaslikYaz(e); }
         }
 
         VisualElement AmgIsikEl(string kod)

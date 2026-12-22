@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -27,7 +28,7 @@ namespace KuryeTycoon
                 {
                     b.style.backgroundColor = StyleKeyword.Null;
                     b.style.color = StyleKeyword.Null;
-                    foreach (var c in b.Children()) if (c is Label l) l.style.color = StyleKeyword.Null;
+                    b.Query<Label>().ForEach(l => l.style.color = StyleKeyword.Null);   // u324: damgada yazılar formun içinde
                 }
                 Temizle();
                 b.RegisterCallback<PointerEnterEvent>(_ => Temizle());
@@ -37,6 +38,9 @@ namespace KuryeTycoon
             panel.Query<Label>(className: "rk-odak-durum").ForEach(l => l.style.color = kart ? new Color(0.56f, 0.88f, 0.56f) : new Color(0.14f, 0.46f, 0.18f));
             panel.Query(className: "rk-odak-yildiz").ForEach(e => e.style.unityBackgroundImageTintColor = kart ? new Color(0.96f, 0.78f, 0.36f) : new Color(0.86f, 0.62f, 0.12f));
         }
+
+        /// <summary>u322'nin pirinç isimlik / kurye çantası / pense eşyaları (u323: Erman beğenmedi, kapalı).</summary>
+        static readonly bool RpU322Esyalar = false;
 
         void RkToonArayuz(VisualElement hap, VisualElement alt)
         {
@@ -54,6 +58,15 @@ namespace KuryeTycoon
             // Resimler yoksa düğmeler eski kargo etiketi kalır.
             bool masaEsya = Resources.Load<Texture2D>("UI/ArayuzToon/silgi_mavi") != null;
             bool zarfVar = Resources.Load<Texture2D>("UI/ArayuzToon/zarf") != null;
+            // u322 (Erman: not bloğu, zarf ve silgi "alakasız / dandik"): başlık pirinç masa isimliği, ana eylem kurye çantası,
+            // sıfırlama rozet sökme pensesi (RozetToon.uss > u322). Resimler yoksa önceki eşyalar kalır.
+            // u323: Erman üçünü de beğenmedi; yenileri hazır olana kadar kapalı (önceki not bloğu, zarf, silgi görünür)
+            bool cantaVar = RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/kurye_canta") != null;
+            bool penseVar = RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/pense") != null;
+            panoPerde?.EnableInClassList("rp-isimlikli", RpU322Esyalar && Resources.Load<Texture2D>("UI/ArayuzToon/isimlik") != null);
+            // u323: ana eylem Kurulum ekranındaki 3B lastik damga + ıstampa, sıfırlama kutunun küçük pirinç anahtarı
+            bool damgaVar = Resources.Load<Texture2D>("UI/KurulumToon/form_damga") != null && Resources.Load<Texture2D>("UI/KurulumToon/form_istampa") != null;
+            bool kutuAnahtarVar = Resources.Load<Texture2D>("UI/ArayuzToon/kutu_anahtar") != null;
             // u306: "Geri" bardak altında: ok yok (Erman), yazı tam ortada
             if (Resources.Load<Texture2D>("UI/ArayuzToon/bardak_alti") != null)
                 panoPerde?.Query<Button>(className: "pano-geri").ForEach(g => g.text = g.text.TrimStart('\u2190', ' ').Trim());
@@ -61,8 +74,12 @@ namespace KuryeTycoon
             {
                 if (masaEsya)
                 {
-                    if (b.ClassListContains("ilk")) b.AddToClassList("rp-silgi");
-                    else if (b.ClassListContains("vurgu")) b.AddToClassList(zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
+                    if (b.ClassListContains("ilk")) b.AddToClassList(kutuAnahtarVar ? "rp-anahtar-kutu" : penseVar ? "rp-pense" : "rp-silgi");
+                    else if (b.ClassListContains("vurgu"))
+                    {
+                        if (damgaVar) RpDamgaKur(b);   // u323: Kurulum'daki lastik damga ve ıstampa
+                        else b.AddToClassList(cantaVar ? "rp-canta" : zarfVar ? "rp-zarf" : "rp-anahtar");   // u305: mühürlü zarf
+                    }
                 }
                 if (!b.ClassListContains("vurgu")) return;
                 void Temizle()
@@ -76,6 +93,86 @@ namespace KuryeTycoon
                 b.RegisterCallback<PointerEnterEvent>(_ => Temizle());
                 b.RegisterCallback<PointerLeaveEvent>(_ => Temizle());
             });
+        }
+
+        /// <summary>
+        /// u323: "Şirketi kurmaya geç" düğmesini Kurulum ekranındaki 3B lastik damga ve ıstampaya çevirir (form_damga.png,
+        /// form_istampa.png; aynı render). Solda küçük kuruluş formu (not kâğıdı; düğmenin yazıları bunun üstünde), sağda ıstampanın
+        /// üstünde damga. Üstüne gelince damga kalkar; tıklanınca RpDamgaBas forma basar.
+        /// </summary>
+        static void RpDamgaKur(Button b)
+        {
+            if (b == null || b.ClassListContains("rp-damga")) return;
+            b.AddToClassList("rp-damga");
+            var kagit = new VisualElement { pickingMode = PickingMode.Ignore };
+            kagit.AddToClassList("rp-damga-kagit");
+            // başlık ve alt yazı formun üstünde: kopyaları (asıllarının rengini VurguDugme satır içi yazıyor; asıllar gizli kalır)
+            foreach (var c in b.Children())
+            {
+                if (!(c is Label l)) continue;
+                var k = new Label(l.text) { pickingMode = PickingMode.Ignore };
+                foreach (var sinif in l.GetClasses()) k.AddToClassList(sinif);
+                k.style.unityFontStyleAndWeight = l.style.unityFontStyleAndWeight;   // U.Kalinlastir satır içi
+                k.style.unityFontDefinition = l.style.unityFontDefinition;
+                kagit.Add(k);
+                l.style.display = DisplayStyle.None;
+            }
+            var iz = new Label(Dil.L("ONAYLANDI")) { pickingMode = PickingMode.Ignore };
+            iz.AddToClassList("rp-damga-iz");
+            kagit.Add(iz);
+            b.Add(kagit);
+            var istampa = new VisualElement { pickingMode = PickingMode.Ignore };
+            istampa.AddToClassList("rp-damga-istampa");
+            istampa.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("UI/KurulumToon/form_istampa"));
+            b.Add(istampa);
+            var damga = new VisualElement { pickingMode = PickingMode.Ignore };
+            damga.AddToClassList("rp-damga-govde");
+            damga.style.backgroundImage = new StyleBackground(Resources.Load<Texture2D>("UI/KurulumToon/form_damga"));
+            b.Add(damga);
+        }
+
+        /// <summary>u323: damga ıstampadan kalkar, formun üstüne gider, basar (iz düşer, KurulumSesleri "damga"), geri döner;
+        /// sonra son() (kuruluma geçiş). ~0,75 sn; basarken ikinci tık yok sayılır.</summary>
+        static void RpDamgaBas(Button b, Action son)
+        {
+            var damga = b?.Q(className: "rp-damga-govde");
+            var iz = b?.Q(className: "rp-damga-iz");
+            if (damga == null || b.ClassListContains("basiyor")) { son?.Invoke(); return; }
+            b.AddToClassList("basiyor");
+            float bas = Time.unscaledTime;
+            bool bitti = false, izDustu = false;
+            const float git = 0.22f, in_ = 0.08f, dur = 0.10f, don = 0.20f;
+            const float dx = -148f, dy = -8f;
+            b.schedule.Execute(() =>
+            {
+                if (bitti) return;
+                float t = Time.unscaledTime - bas;
+                float x, y, sk = 1f;
+                if (t < git) { float u = Mathf.SmoothStep(0f, 1f, t / git); x = dx * u; y = dy * u - 26f * Mathf.Sin(Mathf.PI * u); }
+                else if (t < git + in_) { float u = (t - git) / in_; x = dx; y = dy + 10f * u; sk = 1f - 0.06f * u; }
+                else if (t < git + in_ + dur)
+                {
+                    x = dx; y = dy + 10f; sk = 0.94f;
+                    if (!izDustu)
+                    {
+                        izDustu = true;
+                        if (iz != null) iz.AddToClassList("dustu");
+                        KurulumSesleri.Cal("damga");   // dil:yok
+                    }
+                }
+                else if (t < git + in_ + dur + don) { float u = Mathf.SmoothStep(0f, 1f, (t - git - in_ - dur) / don); x = dx * (1f - u); y = (dy + 10f) * (1f - u) - 20f * Mathf.Sin(Mathf.PI * u); }
+                else
+                {
+                    bitti = true;
+                    damga.style.translate = new Translate(0f, 0f);
+                    damga.style.scale = new Scale(Vector3.one);
+                    b.RemoveFromClassList("basiyor");
+                    son?.Invoke();
+                    return;
+                }
+                damga.style.translate = new Translate(x, y);
+                damga.style.scale = new Scale(new Vector3(sk, sk, 1f));
+            }).Every(16);
         }
     }
 }

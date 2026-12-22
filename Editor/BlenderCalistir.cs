@@ -384,6 +384,16 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_form.py", null);
         }
 
+        /// <summary>u325: yeni şehir, adım 1: doğa örneği (nehir, kıyılar, tepeli çayır, tarlalar, orman kenarı, kayalar, sazlar;
+        /// menü sahneleriyle aynı toon). kurulum_form.py, KURYE_FORM_SADECE=doga → &lt;proje&gt;/YeniSehirOnizleme/doga.png
+        /// (Assets dışında; oyuna girmez, hedef görüntü). Birkaç dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Yeni şehir: doğa örneği (toon)")]
+        static void YeniSehirDoga()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_FORM_SADECE", "doga" } };
+            Calistir("kurulum_form.py", null);
+        }
+
         /// <summary>Kurulum sahnesinin yalnız mont katmanı (u250; KURYE_KURULUM_SADECE=mont; birkaç dakika): sahne kurulur ama
         /// sahne.png, katman_*.png ve etkileşim kareleri YENİDEN ÇİZİLMEZ; yalnız montun çevresindeki küçük dikdörtgen birkaç kez
         /// çizilir: mont_arka.png (montsuz duvar), mont_golge.png, mont_katman(_ana / _ikincil).png, mont_kask.png ve yerlesim.json'a

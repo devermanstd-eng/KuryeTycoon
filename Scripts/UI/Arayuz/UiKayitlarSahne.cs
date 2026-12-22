@@ -218,6 +218,11 @@ namespace KuryeTycoon
     {
         /// <summary>Kayıtlı oyunlar ekranı sahneyle kuruldu (kartlar KysKartlar'dan).</summary>
         bool kysAktif;
+        /// <summary>u314: toon yuva kâğıtlarında "Yükle" sarı, "+ Yeni şirket kur" kraft kargo etiketi (3B model + toon; rozet
+        /// panosundaki etiketlerle aynı: UI/ArayuzToon/etiket_sari / etiket_kraft). false: önceki düz sarı / lacivert düğmeler
+        /// (KayitlarToon.uss > "kys-etiketli" kuralları uygulanmaz; Erman beğenmezse diye eskisi korunur).</summary>
+        static readonly bool KysEtiketDugmeler = true;
+
         /// <summary>Toon denemesi (KayitlarSahneGorselleri.Toon): ekran "kys-toon" sınıfı ve KayitlarToon.uss ile kuruldu.</summary>
         bool kysToon;
         /// <summary>Sahnenin RESİM katmanlarının kabı (render, şirket rengi katmanları, canlılık katmanları: kycAlt / kycUst).
@@ -277,6 +282,7 @@ namespace KuryeTycoon
             kysToon = KayitlarSahneGorselleri.Toon;
             if (kysToon) ekran.styleSheets.Add(KayitlarSahneGorselleri.ToonStil);   // KayitlarSahne.uss'in üstüne (aynı seçiciler + kys-toon)
             ekran.EnableInClassList("kys-toon", kysToon);
+            ekran.EnableInClassList("kys-etiketli", kysToon && KysEtiketDugmeler);   // u314: Yükle / + Yeni şirket kur kargo etiketi
             kysKok = ekran;
 
             // Sahne ve yuva başına boyanan katmanlar (yer ve boy KysOlcekle'den; katmanlar tuvalin içinde yüzdeyle)
@@ -373,6 +379,16 @@ namespace KuryeTycoon
                 // u304: askıdaki etikette ok yok (Erman: "ana menüdeki oka gerek yok"); çeviriden gelen metnin başındaki ok atılır
                 if (geri is Button gb) gb.text = gb.text.TrimStart('←', ' ', '\u2190').Trim();
                 geri.style.translate = new Translate(-7.5f, -20f);
+                // u314: basıldığı anda ana menüye döner (Erman: "bazen ilk tıkta çalışmıyor"). Etiket üstüne gelince ve basınca
+                // halkasından döndüğü için (KayitlarToon.uss > .kys-asili:hover / :active) fare bırakılırken çoğu zaman artık
+                // etiketin dışında kalıyor, Button'ın tıklaması (aynı öğede bas + bırak) düşmüyordu. Yalnız sol tuşla basınca;
+                // üstüne gelmek bir şey yapmaz.
+                geri.RegisterCallback<PointerDownEvent>(ev =>
+                {
+                    if (ev.button != 0 || !kysAktif) return;
+                    ev.StopImmediatePropagation();
+                    AnaEkranaGec(AnaEkran.Menu);
+                }, TrickleDown.TrickleDown);
                 // anahtarların tıklama alanı (UiKayitlarCanli.cs) önceden kurulduysa etiket onun üstünde kalsın
                 geri.BringToFront();
             }

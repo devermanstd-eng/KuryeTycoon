@@ -371,7 +371,7 @@
         "ilk": 0.0,
         "icerik": "kasa",
         "gorunen": 1.0,
-        "sag": 0.84
+        "sag": 1.0
       },
       {
         "tur": "fis",
@@ -384,7 +384,8 @@
         "ilk": 0.0,
         "icerik": "dukkan",
         "gorunen": 1.0,
-        "sag": 1.0
+        "sag": 1.0,
+        "arkada": 1
       },
       {
         "tur": "postit",
