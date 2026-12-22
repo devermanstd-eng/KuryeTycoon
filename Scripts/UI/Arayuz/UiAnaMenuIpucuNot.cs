@@ -32,6 +32,9 @@ namespace KuryeTycoon
         string agNotSigAnahtar;
         /// <summary>u369: uzun dillerde yazı bundan fazla küçülmez (asıl boyun oranı); yine sığmazsa alan kırpar (taşmaz).</summary>
         const float AgNotEnKucukOran = 0.66f;
+        /// <summary>u398: sahnenin akşam / gece kararmasının nota geçen payı (1 = sahneyle aynı; sabah / öğle zaten 1'e yakın,
+        /// değişmez). Kâğıt yarıdan az kararır, yazı daha da az: koyu mürekkep açık kâğıtta okunur kalır.</summary>
+        const float AgNotKagitPayi = 0.4f, AgNotYaziPayi = 0.2f;
 
         /// <summary>Kâğıt ve bandın dokudaki ortalama rengi (Tools/ipucu_notu.py ile aynı): boya çarpanı bu rengin tonlanmış hâlinden.</summary>
         static readonly Color AgNotKagitKlasik = new Color(219f / 255f, 198f / 255f, 146f / 255f), AgNotBantKlasik = new Color(176f / 255f, 150f / 255f, 108f / 255f);
@@ -175,6 +178,9 @@ namespace KuryeTycoon
                 else bulundu = AgNotKlasikTon(kod, out v);
                 if (bulundu) t = Vector4.Lerp(t, v, Mathf.Clamp01(op));
             }
+            // u398 (Erman: "akşam ipucu notları tam belli olmuyor, ışık koyu geliyor"): not sahneyle birlikte kararır ama
+            // okunurluk için yalnız bir kısmıyla: kâğıt kararmanın AgNotKagitPayi'sı kadar, yazı AgNotYaziPayi'sı kadar
+            t = Vector4.Lerp(Vector4.one, t, AgNotKagitPayi);
             if (agNotTonYazildi && (t - agNotTon).sqrMagnitude < 1e-5f) return;
             agNotTon = t;
             agNotTonYazildi = true;
@@ -183,7 +189,7 @@ namespace KuryeTycoon
             if (agNotBant != null) agNotBant.style.unityBackgroundImageTintColor = AgNotBoya(toon ? AgNotBantToon : AgNotBantKlasik, t);
             for (int i = 0; i < agNotYazilar.Count && i < agNotTaban.Count; i++)
             {
-                var c = AmgTonla(agNotTaban[i], t);
+                var c = AmgTonla(agNotTaban[i], Vector4.Lerp(Vector4.one, t, AgNotYaziPayi / AgNotKagitPayi));
                 c = new Color(Mathf.Min(1f, c.r), Mathf.Min(1f, c.g), Mathf.Min(1f, c.b), c.a);
                 if (agNotYazilar[i] is Label l) l.style.color = c;
                 else agNotYazilar[i].style.backgroundColor = c;
