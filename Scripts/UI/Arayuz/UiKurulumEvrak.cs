@@ -425,6 +425,12 @@ namespace KuryeTycoon
 
         static Font evDaktilo, evDaktiloKalin, evDaktiloSecim;
         static bool evYaziArandi;
+        static Dil.Tur evYaziDil;
+
+        /// <summary>Tek satırda kalan (white-space: nowrap) basılı başlıklar: dilde uzun düşerse (ör. Rusça) yazı boyu küçülerek
+        /// kâğıda sığar (USS boyunun en az %62'si). Pencere büyüyünce USS boyuna dönüp yeniden ölçülür.</summary>
+        static readonly string[] EvSinifTekSatir = { "ev-kurum", "ev-form-baslik", "ev-formno-deger" };
+        const float EvTekSatirEnAzOran = 0.62f;
 
         static readonly string[] EvSinifDaktiloKalin =
         {
@@ -442,8 +448,22 @@ namespace KuryeTycoon
 
         static void KsEvrakYaziAra()
         {
-            if (evYaziArandi && evDaktilo != null) return;
+            if (evYaziArandi && evDaktilo != null && evYaziDil == Dil.Aktif) return;
             evYaziArandi = true;
+            evYaziDil = Dil.Aktif;
+            if (Dil.Aktif == Dil.Tur.Russkiy)
+            {
+                // u394: Latin Modern Mono'da Kiril harf yok (Rusçada evrak yazıları boş görünüyordu): Kiril'i olan eş aralıklı
+                // daktilo Anonymous Pro (SIL OFL 1.1; Resources/Fonts/AnonymousPro-OFL.txt)
+                evDaktilo = Resources.Load<Font>("Fonts/AnonymousPro-Regular");
+                evDaktiloKalin = evDaktiloSecim = Resources.Load<Font>("Fonts/AnonymousPro-Bold");
+                if (evDaktilo != null || evDaktiloKalin != null)
+                {
+                    if (evDaktiloKalin == null) evDaktiloKalin = evDaktiloSecim = evDaktilo;
+                    if (evDaktilo == null) evDaktilo = evDaktiloKalin;
+                    return;
+                }
+            }
             evDaktilo = Resources.Load<Font>("Fonts/lmmonoprop10-regular");        // gövde: orantılı daktilo
             evDaktiloKalin = Resources.Load<Font>("Fonts/lmmonolt10-bold");        // başlık, etiket: eş aralıklı kalın
             evDaktiloSecim = Resources.Load<Font>("Fonts/lmmonoproplt10-bold");    // seçenekler: orantılı kalın
@@ -504,6 +524,37 @@ namespace KuryeTycoon
                     istenen = interKalin != null && f == interKalin ? elKalin : el;
                 }
                 if (f != istenen) KsEvrakYaziVer(t, istenen);
+            });
+            if (sag != null) KsEvrakTekSatirSigdir(sag);
+            if (nasil != null) KsEvrakTekSatirSigdir(nasil);
+        }
+
+        /// <summary>EvSinifTekSatir yazılarını kapsayıcılarının enine sığdırır (her çağrıda en çok 0,5 px küçültür; saniyede bir).</summary>
+        static void KsEvrakTekSatirSigdir(VisualElement kok)
+        {
+            kok.Query<TextElement>().ForEach(t =>
+            {
+                if (!KsEvrakSinifVar(t, EvSinifTekSatir) || t.panel == null || string.IsNullOrEmpty(t.text)) return;
+                var ust = t.parent;
+                if (ust == null) return;
+                float en = ust.contentRect.width;
+                foreach (var kardes in ust.Children())
+                    if (kardes != t && kardes.resolvedStyle.display != DisplayStyle.None && !float.IsNaN(kardes.layout.width))
+                        en -= kardes.layout.width + kardes.resolvedStyle.marginLeft + kardes.resolvedStyle.marginRight;
+                en -= t.resolvedStyle.marginLeft + t.resolvedStyle.marginRight;
+                if (float.IsNaN(en) || en < 20f) return;
+                float boy = t.resolvedStyle.fontSize;
+                float yazi = t.MeasureTextSize(t.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+                bool kucuk = t.style.fontSize.keyword == StyleKeyword.Undefined;   // satır içi boy verilmiş (bizim küçültmemiz)
+                if (yazi > en + 0.5f)
+                {
+                    float uss = kucuk ? (t.userData is float u ? u : boy) : boy;
+                    if (!kucuk) t.userData = boy;
+                    float yeni = Mathf.Max(uss * EvTekSatirEnAzOran, Mathf.Min(boy - 0.5f, boy * en / yazi));
+                    if (yeni < boy - 0.01f) t.style.fontSize = yeni;
+                }
+                else if (kucuk && t.userData is float uss2 && boy < uss2 - 0.01f && yazi * uss2 / boy < en - 2f)
+                    t.style.fontSize = StyleKeyword.Null;   // yer açıldı: USS boyuna dön
             });
         }
 
