@@ -6918,3 +6918,9 @@ SAYFA	PÁGINA
 EK · KISAYOLLAR	ANEXO · ATALHOS
 KAPAT	FECHAR
 ŞİRKET KURULUŞ DOSYASI	PROCESSO DE CONSTITUIÇÃO
+Şirketi kur ve başla	Fundar a empresa e começar
+formu damgala	carimbe o formulário
+ONAYLANDI	APROVADO
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DESENVOLVEDOR
+Dizüstünü kapat / aç	Fechar / abrir o portátil
+▼ devamı	▼ mais

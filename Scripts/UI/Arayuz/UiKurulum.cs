@@ -997,9 +997,12 @@ namespace KuryeTycoon
 
         VisualElement TestPenceresiKur(VisualElement ust)
         {
-            var perde = KurPencere(ust, Dil.L("Geliştirici: otomatik test"), Dil.L("Bot oynar, rapor yazar"), () => testBolumuAcik = false, out var govde);
+            ScrollView govde;
+            var perde = ksEvrak
+                ? KsEvrakTestKur(ust, () => testBolumuAcik = false, out govde)   // u395: evrak görünümünde test de kâğıt (UiKurulumEvrak.cs)
+                : KurPencere(ust, Dil.L("Geliştirici: otomatik test"), Dil.L("Bot oynar, rapor yazar"), () => testBolumuAcik = false, out govde);
             // u275: toon'da seçimler, onay kutuları ve başlat düğmesi USS'ten (form kâğıdı görünümü; KurulumToon.uss)
-            ky = new Yazici(this, govde.contentContainer) { SinifliSecim = ksToon, SinifliVurgu = ksToon };
+            ky = new Yazici(this, govde.contentContainer) { SinifliSecim = ksToon || ksEvrak, SinifliVurgu = ksToon || ksEvrak };
             return perde;
         }
 

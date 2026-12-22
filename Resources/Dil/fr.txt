@@ -6918,3 +6918,9 @@ SAYFA	PAGE
 EK · KISAYOLLAR	ANNEXE · RACCOURCIS
 KAPAT	FERMER
 ŞİRKET KURULUŞ DOSYASI	DOSSIER DE CRÉATION D'ENTREPRISE
+Şirketi kur ve başla	Fonder la société et commencer
+formu damgala	tamponne le formulaire
+ONAYLANDI	APPROUVÉ
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DÉVELOPPEUR
+Dizüstünü kapat / aç	Fermer / ouvrir le portable
+▼ devamı	▼ suite

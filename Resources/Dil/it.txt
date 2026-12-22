@@ -6918,3 +6918,9 @@ SAYFA	PAGINA
 EK · KISAYOLLAR	ALLEGATO · SCORCIATOIE
 KAPAT	CHIUDI
 ŞİRKET KURULUŞ DOSYASI	FASCICOLO DI COSTITUZIONE
+Şirketi kur ve başla	Fonda l’azienda e inizia
+formu damgala	timbra il modulo
+ONAYLANDI	APPROVATO
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · SVILUPPATORE
+Dizüstünü kapat / aç	Chiudi / apri il portatile
+▼ devamı	▼ continua

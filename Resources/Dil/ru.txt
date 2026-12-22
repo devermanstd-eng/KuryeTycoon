@@ -6918,3 +6918,9 @@ SAYFA	СТРАНИЦА
 EK · KISAYOLLAR	ПРИЛОЖЕНИЕ · ГОРЯЧИЕ КЛАВИШИ
 KAPAT	ЗАКРЫТЬ
 ŞİRKET KURULUŞ DOSYASI	ДЕЛО О РЕГИСТРАЦИИ КОМПАНИИ
+Şirketi kur ve başla	Основать компанию и начать
+formu damgala	поставь печать
+ONAYLANDI	ОДОБРЕНО
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · РАЗРАБОТЧИК
+Dizüstünü kapat / aç	Закрыть / открыть ноутбук
+▼ devamı	▼ далее

@@ -6918,3 +6918,9 @@ SAYFA	ページ
 EK · KISAYOLLAR	別紙 · ショートカット
 KAPAT	閉じる
 ŞİRKET KURULUŞ DOSYASI	会社設立ファイル
+Şirketi kur ve başla	会社を設立して始める
+formu damgala	書類に押印
+ONAYLANDI	承認
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 開発者
+Dizüstünü kapat / aç	ノートPCを閉じる / 開く
+▼ devamı	▼ 続き

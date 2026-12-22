@@ -648,3 +648,40 @@
 }
 .kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-kapat:hover { background-color: rgb(255, 236, 150); color: rgb(140, 24, 20); rotate: 1deg; }
 .kurulum-zemin.ks-kok.evrak .ev-pencere > .ev-kapat:active { translate: 0 1px; }
+
+/* u395: geliştirici testi penceresi evrak kâğıdında (UiKurulumEvrak.cs > KsEvrakTestKur): kart ve başı "Nasıl oynanır?" ile ortak
+   (.ev-pencere); içerik Yazici öğeleri, toon pano penceresinin kuralları (KurulumToon.uss, u275) bu kâğıda taşındı: seçimler
+   fosforlu kalem, onay kutusu basılı kare, başlat düğmesi kırmızı damga. */
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .yz-metin,
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .kucuk { font-size: 12px; color: rgb(70, 64, 86); white-space: normal; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .bolum { margin-top: 10px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .bolum-yazi { font-size: 10.5px; color: rgb(52, 74, 138); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .bolum-cizgi { background-color: rgba(110, 124, 170, 0.45); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .secenekler { margin-top: 2px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .secenek { height: 26px; font-size: 12px; -unity-text-align: middle-center; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .yz-cip { color: rgb(70, 64, 86); border-width: 1.5px; border-color: rgba(110, 124, 170, 0.6); border-radius: 12px; background-color: rgba(0, 0, 0, 0); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .yz-cip.secili { background-color: rgba(240, 204, 70, 0.70); border-color: rgb(34, 58, 150); color: rgb(40, 34, 52); }
+/* onay kutusu: basılı kare, işaretliyken tükenmez kalem mavisi */
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay { margin-top: 6px; margin-bottom: 4px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay > .onay-kutu { width: 18px; height: 18px; border-radius: 3px; border-width: 1.5px; border-color: rgb(110, 124, 170); background-color: rgba(255, 248, 230, 0.25); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay:hover > .onay-kutu { border-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay > .onay-kutu.secili { background-color: rgba(240, 204, 70, 0.70); border-color: rgb(34, 58, 150); border-width: 2px; }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay > .onay-kutu > .onay-isaret { -unity-background-image-tint-color: rgb(34, 58, 150); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test .onay > .onay-yazi { font-size: 12.5px; color: rgb(40, 34, 52); }
+/* başlat düğmesi: kırmızı lastik damga */
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test Button.dg.yz-dugme.vurgu {
+    margin-top: 10px;
+    height: 34px;
+    background-color: rgb(176, 44, 36);
+    color: rgb(255, 244, 228);
+    border-width: 2.5px;
+    border-bottom-width: 5px;
+    border-color: rgb(40, 34, 52);
+    border-bottom-color: rgb(40, 34, 52);
+    border-radius: 8px;
+    font-size: 14px;
+    -unity-font-style: bold;
+    rotate: -0.6deg;
+}
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test Button.dg.yz-dugme.vurgu:hover { background-color: rgb(196, 56, 44); border-color: rgb(40, 34, 52); border-bottom-color: rgb(40, 34, 52); }
+.kurulum-zemin.ks-kok.evrak .ev-pencere.ev-test Button.dg.yz-dugme.vurgu:active { border-bottom-width: 2.5px; translate: 0 2px; }

@@ -6918,3 +6918,9 @@ SAYFA	OLDAL
 EK · KISAYOLLAR	MELLÉKLET · GYORSBILLENTYŰK
 KAPAT	BEZÁRÁS
 ŞİRKET KURULUŞ DOSYASI	CÉGALAPÍTÁSI DOSSZIÉ
+Şirketi kur ve başla	Cégalapítás és indulás
+formu damgala	pecsételd le az űrlapot
+ONAYLANDI	JÓVÁHAGYVA
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · FEJLESZTŐ
+Dizüstünü kapat / aç	Laptop le- / felhajtása
+▼ devamı	▼ tovább

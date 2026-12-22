@@ -6918,3 +6918,9 @@ SAYFA	الصفحة
 EK · KISAYOLLAR	ملحق · الاختصارات
 KAPAT	إغلاق
 ŞİRKET KURULUŞ DOSYASI	ملف تأسيس الشركة
+Şirketi kur ve başla	أسِّس الشركة وابدأ
+formu damgala	اختم الاستمارة
+ONAYLANDI	تمت الموافقة
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · المطوّر
+Dizüstünü kapat / aç	إغلاق / فتح الحاسوب المحمول
+▼ devamı	▼ المزيد

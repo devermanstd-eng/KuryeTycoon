@@ -6918,3 +6918,9 @@ SAYFA	쪽
 EK · KISAYOLLAR	별첨 · 단축키
 KAPAT	닫기
 ŞİRKET KURULUŞ DOSYASI	회사 설립 서류철
+Şirketi kur ve başla	회사 설립하고 시작
+formu damgala	서류에 도장 찍기
+ONAYLANDI	승인
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 개발자
+Dizüstünü kapat / aç	노트북 닫기 / 열기
+▼ devamı	▼ 더 보기

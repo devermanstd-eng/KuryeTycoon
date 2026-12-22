@@ -6918,3 +6918,9 @@ SAYFA	SEITE
 EK · KISAYOLLAR	ANLAGE · TASTENKÜRZEL
 KAPAT	SCHLIESSEN
 ŞİRKET KURULUŞ DOSYASI	FIRMENGRÜNDUNGSAKTE
+Şirketi kur ve başla	Firma gründen und loslegen
+formu damgala	Formular abstempeln
+ONAYLANDI	GENEHMIGT
+ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · ENTWICKLER
+Dizüstünü kapat / aç	Laptop zuklappen / aufklappen
+▼ devamı	▼ weiter
