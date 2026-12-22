@@ -952,7 +952,8 @@
     left: 0; top: 0;
     opacity: 0;
 }
-/* örümceği kırpan kutu: üst kenarı borunun altı (örümcek borunun arkasından çıkar / oraya girer); yeri ve boyu koddan */
+/* örümceği kırpan kutu: örümceğin çıktığı / gireceği kenarların görünen yanı (her davranışta koddan yazılır); çizim öğesi
+   kutunun içinde bütün tuvali kaplar (yeri ve boyu koddan) */
 .od-perde .odc-orumcek-kirp {
     position: absolute;
     left: 0; top: 0;

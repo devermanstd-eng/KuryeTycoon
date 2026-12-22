@@ -90,9 +90,11 @@ Ciktilar Resources/UI/OdulDuvari/ (.meta dosyalarini Unity uretir):
                          Unity: Kurye Tycoon > Blender > Odul duvari: yalniz soru karti ...). Eski ust_kart.png yedekte
                          durur. Ayrintisi: "ust kisim: 3B kraft soru karti" bolumu
   canli.json           - arayuz canliliginin yerleri (anahtar, tus, gosterge, yama, tupler, kupa, kupaYama, kupaLamba, orumcek,
-                         fare cizgisi, fareOn, takvim); render'siz yazilir
+                         fare cizgisi, fareOn, takvim, orumcekYerler / orumcekBolgeler, kedi); render'siz yazilir
   fare.png             - supurgeligin dibinden kosan farenin kareleri (atlas: 8 kosu + 4 bakis pozu; saydam, golgeli). Tam uretimde
                          ya da "fare" istenince cizilir (yerleri canli.json > fare)
+  kedi.png             - fareyi kovalayan sarman yavru kedinin kareleri (atlas: 6 kuyruk + 4 pati + 4 bakis + 5 zipla + 1 donus;
+                         saydam, golgeli; model Tools/Blender/odul_kedi.py). Tam uretimde ya da "kedi" istenince (canli.json > kedi)
   fare_on.png          - farenin kostugu seritte fareden ONDE duran esyalar (koliler, supurge, kova, rafin on dikmesi ve alt
                          tablasi): arayuz farenin ustune koyar, fare arkalarindan gecer. fare_on_isik_<sayfa>.png: ayni seridin
                          o sayfanin lambasi yanarkenki isigi. "fare", "sahne" ya da "isik" istenince ve tam uretimde (isik
@@ -107,7 +109,7 @@ Ayar: ~/FoxCourier/hud_icons_final/odul_duvari/cfg.json (AYAR anahtarlari; ornek
 Ortam degiskenleri: KURYE_TYCOON_KOK (Unity verir), KURYE_ODUL_SADECE (virgulle: sahne, isik, isik_<sayfa>, anahtar, canli, levha,
 <kart id>, yakin, yakin_<kart id>; "sahne" isik katmanlarini ve anahtar yamasini da yeniden cizer, "isik" yalniz katmanlari:
 diskteki sahne.png guncel olmali; "anahtar" yalniz anahtar_kapali.png, "kupa" yalniz kupa_isik.png ve kupa_karanlik.png
-(diskteki sahne.png guncel olmali), "fare" fare.png ve farenin ortme yamalari (fare_on*.png), "fare_on" yalniz ortme yamalari,
+(diskteki sahne.png guncel olmali), "fare" fare.png ve farenin ortme yamalari (fare_on*.png), "fare_on" yalniz ortme yamalari, "kedi" yalniz kedi.png,
 "canli" yalniz canli.json (render yok); "ust" yalniz ust kisim yamalari ve canli.json (hizli; diskteki sahne.png guncel olmali);
 <kart id> o kartin duvar kirpintilarini ve yakin cekimini, "yakin" yalniz yakin cekimleri cizer),
 KURYE_ODUL_ORNEK (odul render ornek sayisi), KURYE_ODUL_POZ (pozlama; cfg'dekini ezer).
@@ -197,6 +199,15 @@ AYAR = dict(
     cikis_hale=1.0,       # tabelanin duvara verdigi yesil halenin carpani (kasanin cevresine sizan isik; 0: yok)
     fare_boy=64,          # fare karelerinin yuksekligi (piksel; eni iki kati). 12 kare, 4 sutun: atlas 512 x 192
     ornek_fare=64,        # fare karelerinin ornek sayisi
+    # Kedi (odul_kedi.py; render_kedi): kedi.png atlasi
+    kedi_boy=288,         # kedi karelerinin yuksekligi (piksel; eni 4:3). 20 kare, 5 sutun: atlas 1920 x 1152
+    ornek_kedi=96,        # kedi karelerinin ornek sayisi
+    kedi_tuy=True,        # klasik render'da sac parcacigi (tuy). False: tuysuz, sisirilmis kabuk (toon'da hep boyle)
+    kedi_tuy_adet=1.0,    # tel sayisi carpani (1: govdede 26 bin ana tel x 5 cocuk). Seyrekse artir, render yavassa azalt
+    kedi_tuy_boy=1.0,     # tuy boyu carpani. DIKKAT: Blender'da tel boyu "boy x hiz" ile olcekleniyor; tuyler cok uzun / kisa
+                          # cikarsa (kirpi ya da kel) once bunu ayarla (ornek 0.5 ya da 2)
+    kedi_voksel=0.004,    # kabugun yeniden orgu adimi (m): kucuk = ayrintili ama yavas
+    kedi_sisir=0.55,      # tuysuz kabugun (toon) tuy boyunun ne kadari kadar sisirilecegi
 )
 try:
     if os.path.exists(AYAR_YOLU):
@@ -4851,6 +4862,8 @@ def render_kirp(ad, dosya, x, y, g, h):
 #   aglar    - orumcek aglarinin koseleri (kose ve iki kolunun ucu; arayuz cizer)
 #   fare     - fare.png atlasinin duzeni (kosu / bakis kare sayisi, sutun, satir), karenin eni (m), zemin cizgisi ve govde yeri
 #   fareOn   - farenin onundeki esyalarin ortme yamasinin (fare_on.png) seridi (sahnenin butun eni)
+#   orumcekYerler, orumcekBolgeler - orumcegin cikip girebildigi yerler ve yuruyebildigi bos duvar bolgeleri (orumcek_yerleri)
+#   kedi     - kedi.png atlasinin duzeni, karenin olculeri, kedinin zemin cizgisi ve olcegi, gozlerin karedeki yeri (kedi_canli)
 #   takvim   - yirtmali takvimde gunun yapraginin yazi alani: dort kose (a sol ust, b sag ust, c sag alt, d sol alt)
 # Belgelerin kagit penceresinin koseleri ayri dosyada: belgeler.json (belgeler_yaz; yazilari arayuz yazar).
 #   fareSol, fareSag - supurgeligin dibinde ACIK zeminin iki ucu (kovanin sagi, rafin solu): fare bu aralikta durup bakar; cizgi
@@ -5242,6 +5255,143 @@ def render_fare():
         yaz("UYARI: fare.png yazilmadi (%d / %d kare cizildi)" % (tamam, adet))
 
 
+# ------------------------------------------------------------------ kedi (fareyi kovalayan sarman yavru: kare kare)
+# Arayuz (UiAlbumKedi.cs) cok seyrek, fare gectikten sonra farenin girdigi kenardan kediyi gosterir. Eskiden kedi arayuzde
+# vektorle cizilen bir kuyruk ve patiydi ("cok yapay"); simdi fare gibi gercek bir model: Tools/Blender/odul_kedi.py (pozlar,
+# anatomi, tuy deseni, sac parcacigi) burada sahneye kurulup kedi.png atlasina cizilir (odul_kedi.KARELER sirasiyla, SUTUN
+# sutun): kuyruk 6 + pati 4 + bakis 4 + zipla 5 + donus 1 = 20 kare.
+# Kedi fareden ONDE, acik zeminde durur (duvardan 1,7 m: kolilerin ve rafin onunde); sahnenin isiklariyla (lambalar yanik)
+# aydinlanir, zemin golge yakalayici. Kamera sahne kamerasinin o noktaya baktigi yonde, ortografik. Kedi +x'e bakar (kuyruk
+# karelerinde -x'e: disari); arayuz sag kenarda kareyi aynalar.
+# Her karenin modeli cizilmeden hemen once kurulur, cizilince silinir (20 tuylu model bellekte durmasin; oteki uretimleri
+# yavaslatmasin). canli.json > kedi: atlasin duzeni, karenin eni (m) ve oran, zemin cizgisi / govde yeri (karede), kedinin
+# sahnedeki zemin cizgisi (zemin; 0-1) ve olcegi (m), "bakis" karesinde gozlerin yeri (karanlikta arayuz parlatir).
+try:
+    import odul_kedi
+except Exception as _e:
+    odul_kedi = None
+    yaz("UYARI: odul_kedi.py ice aktarilamadi (kedi kareleri cizilmez):", _e)
+KEDI_EN, KEDI_ORAN = 0.96, 0.75                   # karenin sahnedeki eni (m) ve boy / en orani
+KEDI_YER = (CAMX - 0.40, -1.70, ZEMIN)            # modelin durdugu yer (acik zeminde, derzlerden uzak)
+KEDI_TABAN, KEDI_ORTA = 0.88, 0.50                # karede zemin cizgisi (ustten kesir) ve govdenin (yerel x = 0) yatay yeri
+_kd = (Vector(KEDI_YER) + Vector((0.0, 0.0, 0.15)) - Vector((CAMX, -DIST, CAMZ))).normalized()
+_ks = _kd.cross(Vector((0.0, 0.0, 1.0))).normalized()
+_ku = _ks.cross(_kd).normalized()
+_kh = Vector(KEDI_YER) + _ku * ((KEDI_TABAN - 0.5) * KEDI_EN * KEDI_ORAN) - _ks * ((KEDI_ORTA - 0.5) * KEDI_EN)
+_kk = bpy.data.cameras.new("kedi_kamera")
+_kk.type = 'ORTHO'
+_kk.ortho_scale = KEDI_EN
+_kk.clip_start = 0.1
+_kk.clip_end = 20.0
+KEDI_KAM = bpy.data.objects.new("kedi_kamera", _kk)
+sc.collection.objects.link(KEDI_KAM)
+KEDI_KAM.location = _kh - _kd * 3.0
+KEDI_KAM.rotation_euler = _kd.to_track_quat('-Z', 'Y').to_euler()
+KEDI_EKSEN = (_kh.copy(), _ks.copy(), _ku.copy())    # karenin ortasi, sag ve yukari yonu (kedi_canli: gozlerin karedeki yeri)
+
+
+def kedi_canli():
+    """canli.json > kedi (render gerekmez)."""
+    if odul_kedi is None:
+        return None
+    _u, v, m = sahne_uv(KEDI_YER[0], KEDI_YER[1], KEDI_YER[2])
+    veri = dict(sutun=odul_kedi.SUTUN, satir=(odul_kedi.KARE_SAYISI + odul_kedi.SUTUN - 1) // odul_kedi.SUTUN,
+                en=KEDI_EN, oran=KEDI_ORAN, taban=KEDI_TABAN, orta=KEDI_ORTA, zemin=round(v, 5), m=round(m, 5))
+    for ad_, n_ in odul_kedi.KARELER:
+        veri[ad_] = n_
+    try:
+        goz = []
+        for g_ in odul_kedi.goz_yerleri("bakis", 0):
+            p_ = Vector(KEDI_YER) + Vector((float(g_[0]), float(g_[1]), float(g_[2]))) - KEDI_EKSEN[0]
+            goz.append((0.5 + p_.dot(KEDI_EKSEN[1]) / KEDI_EN, 0.5 - p_.dot(KEDI_EKSEN[2]) / (KEDI_EN * KEDI_ORAN)))
+        if len(goz) == 2:
+            goz.sort()
+            veri.update(gozX0=round(goz[0][0], 5), gozY0=round(goz[0][1], 5), gozX1=round(goz[1][0], 5), gozY1=round(goz[1][1], 5))
+    except Exception as e:
+        yaz("UYARI: kedinin goz yerleri hesaplanamadi:", e)
+    return veri
+
+
+def render_kedi():
+    """kedi.png: kedinin butun pozlari tek atlasta (saydam zemin; zemindeki golgesiyle). Her kare: model kurulur, cizilir, silinir."""
+    global _grup
+    import numpy as np
+    if odul_kedi is None:
+        yaz("UYARI: kedi.png cizilmedi (odul_kedi.py yok)")
+        return
+    kh = max(32, int(AYAR["kedi_boy"]))
+    kw = 2 * int(round(kh / KEDI_ORAN / 2.0))
+    kareler = odul_kedi.kare_listesi()
+    adet, sutun = len(kareler), odul_kedi.SUTUN
+    satir = (adet + sutun - 1) // sutun
+    atlas = np.zeros((satir * kh, sutun * kw, 4), dtype=np.float32)
+    r.use_border = False
+    r.use_crop_to_border = False
+    r.film_transparent = True
+    r.image_settings.color_mode = 'RGBA'
+    r.resolution_x, r.resolution_y = kw, kh
+    r.resolution_percentage = 100
+    sc.cycles.samples = int(AYAR["ornek_kedi"])
+    sc.camera = KEDI_KAM
+    onceki_grup = _grup
+    yer = _T(KEDI_YER[0], KEDI_YER[1], KEDI_YER[2])
+    tamam = 0
+    try:
+        for i, (ad_, k_) in enumerate(kareler):
+            g = "kedi_%d" % i
+            grup(g)
+            t0 = time.time()
+            try:
+                odul_kedi.kedi_kur(bpy, bmesh, Matrix, yer, ad_, k_, kaydet, AYAR, TOON, yaz)
+            except Exception:
+                import traceback as _tb
+                yaz("UYARI: kedi karesi kurulamadi:", ad_, k_, "\n" + _tb.format_exc())
+            goster(g)
+            lamba_yak(None)
+            if KUPA_SERIT is not None:
+                KUPA_SERIT.hide_render = True
+            yol = os.path.join(CIKTI, "kedi_kare_%02d.png" % i)
+            r.filepath = yol
+            try:
+                if TOON:
+                    toon_saydam_ciz(yol)
+                else:
+                    bpy.ops.render.render(write_still=True)
+                a = _oku(yol)
+                if a.shape[0] == kh and a.shape[1] == kw and a.shape[2] >= 4:
+                    sat, sut = i // sutun, i % sutun
+                    atlas[(satir - 1 - sat) * kh:(satir - sat) * kh, sut * kw:(sut + 1) * kw, :] = a[:, :, :4]
+                    tamam += 1
+                else:
+                    yaz("UYARI: kedi karesi beklenen boyda degil:", i, a.shape)
+            except Exception as e:
+                yaz("UYARI: kedi karesi cizilemedi / okunamadi:", i, e)
+            for f in (yol, yol + ".meta"):
+                try:
+                    if os.path.exists(f):
+                        os.remove(f)
+                except Exception:
+                    pass
+            # model silinir (orguleriyle): sonraki kare temiz sahnede kurulur
+            for o in GRUP.pop(g, []):
+                try:
+                    me = o.data
+                    bpy.data.objects.remove(o, do_unlink=True)
+                    if me is not None and me.users == 0:
+                        bpy.data.meshes.remove(me)
+                except Exception:
+                    pass
+            yaz("kedi karesi %d / %d (%s %d) %.0f sn" % (i + 1, adet, ad_, k_, time.time() - t0))
+    finally:
+        sc.camera = ko
+        _grup = onceki_grup
+    if tamam == adet:
+        _yaz_png(atlas, os.path.join(CIKTI, "kedi.png"))
+        yaz("yazildi kedi.png %dx%d (%d kare, %dx%d)" % (sutun * kw, satir * kh, adet, kw, kh))
+    else:
+        yaz("UYARI: kedi.png yazilmadi (%d / %d kare cizildi)" % (tamam, adet))
+
+
 # Farenin ONUNDEKI esyalar (ortme yamasi). Fare artik sahnenin bir kenarindan girip oteki kenarindan cikar (eskiden kovanin
 # saginda belirip rafin solunda, acikta kayboluyordu): yolda kolilerin, supurgenin, kovanin ve rafin on dikmelerinin / alt
 # tablasinin ARKASINDAN gecer. Arayuzde fare tek bir duz kare; onu dogru ortmek icin sahnenin o seridinde fareden ONDE duran her
@@ -5393,6 +5543,79 @@ def aglar():
     return out
 
 
+def orumcek_yerleri():
+    """canli.json > orumcekYerler / orumcekBolgeler: orumcegin cikip girebildigi yerler ve duvarda yuruyebildigi bolgeler
+    (arayuz: UiAlbumOrumcek.cs). Eskiden tek bir nokta vardi (canli.json > orumcek): hep ayni yerden inip cikiyordu.
+    Yer: x, y (sahnede 0-1), m (olcek), kenar (orumcegi gizleyen kenarin gorunen yani: 0 asagisi gorunur [borunun / panonun /
+    takvimin alti], 1 yukarisi [supurgeligin ustu], 2 sagi [sol kenar, panonun sag kenari], 3 solu), bolge (icinde oldugu
+    bolgelerin bit maskesi; 0: yalniz ipe asilir), ip (buradan sarkabilecegi en uzun ip, m; 0: sarkmaz).
+    Bolge: bos duvar dikdortgeni (x0, y0, x1, y1; 0-1). Orumcek ayni bolgedeki iki yer arasinda duz yurur; komsu (ust uste
+    binen) bolgeler arasinda kesisimin ortasindan gecer. Bolgeler panolarin ve esyalarin DISINDA: sol duvar, sag duvar,
+    panolarin altindaki yagli boya kusagi, panolarin arasindaki dar seritler, son panoyla raf arasindaki serit."""
+    def uv(x, z, y=DUVAR_Y):
+        u, v, m = sahne_uv(x, y, z)
+        return u, v, m
+
+    by, bz = BORU_Y, BORU_Z - 0.011
+    panolar = [(X(bx), X(bx + bg)) for (bx, bg) in BOLMELER if bx >= 0 and bx + bg <= DW]
+    if not panolar:
+        return [], []
+    pz1, pz0 = Z(KAT["pano_ust"]), Z(KAT["pano_alt"])
+    v_boru = uv(0.0, bz, by)[1]
+    v_sup = uv(0.0, ZEMIN + SUP_H)[1]
+    v_pano_alt = uv(0.0, pz0, -0.012)[1]
+    u_pano_sol = uv(panolar[0][0], 0.0, -0.012)[0]
+    u_pano_sag = uv(panolar[-1][1], 0.0, -0.012)[0]
+    raf_x, raf_y = X(DW) + 0.17, DUVAR_Y - 0.03
+    u_raf = uv(raf_x, ZEMIN + 0.25, raf_y)[0]
+    bolgeler = [
+        dict(x0=0.0, y0=uv(0.0, 0.47)[1], x1=u_pano_sol, y1=uv(0.0, ZEMIN + 0.50)[1]),          # 0 sol duvar
+        dict(x0=u_pano_sag, y0=v_boru, x1=1.0, y1=uv(0.0, ZEMIN + 1.20)[1]),                    # 1 sag duvar (rafin ustu)
+        dict(x0=uv(SOL + 1.10, 0.0)[0], y0=v_pano_alt, x1=u_raf, y1=v_sup),                     # 2 alt kusak
+        dict(x0=u_pano_sag, y0=v_boru, x1=u_raf, y1=v_sup),                                     # 3 son pano ile raf arasi
+    ]
+    for (a_, b_) in zip(panolar, panolar[1:]):                                                  # 4.. panolarin arasi
+        bolgeler.append(dict(x0=uv(a_[1], 0.0, -0.012)[0], y0=v_boru, x1=uv(b_[0], 0.0, -0.012)[0], y1=v_sup))
+    bolgeler = [dict((k_, round(v_, 5)) for k_, v_ in b_.items()) for b_ in bolgeler]
+
+    def maske(u, v):
+        m_ = 0
+        for i_, b_ in enumerate(bolgeler):
+            if b_["x0"] - 1e-4 <= u <= b_["x1"] + 1e-4 and b_["y0"] - 1e-4 <= v <= b_["y1"] + 1e-4:
+                m_ |= 1 << i_
+        return m_
+
+    yerler = []
+
+    def yer(x, z, kenar, ip=0.0, y=DUVAR_Y, u=None):
+        uu, vv, mm = uv(x, z, y)
+        if u is not None:
+            uu = u
+        yerler.append(dict(x=round(uu, 5), y=round(vv, 5), m=round(mm, 5), kenar=kenar, bolge=maske(uu, vv), ip=ip))
+
+    # borunun alti: eski nokta (solda), panolarin arasi, son panonun sagi, afisin ustu
+    yer(SOL + 0.50, bz, 0, 0.34, by)
+    for (a_, b_) in zip(panolar, panolar[1:]):
+        yer((a_[1] + b_[0]) / 2.0, bz, 0, 0.34, by)
+    yer(X(DW) + 0.22, bz, 0, 0.40, by)
+    yer(X(DW) + 0.62, bz, 0, 0.30, by)
+    # sol duvar: sahnenin sol kenari, takvimin alti, ilk panonun sol kenari
+    yer(SOL, 0.15, 2, u=0.0)
+    yer(SOL + 0.88, 0.30 - TAKVIM_H / 2.0, 0)
+    yer(panolar[0][0], -0.25, 3, y=-0.012)
+    # sag duvar: son panonun sag kenari, afisin sol kenari, sahnenin sag kenari
+    yer(panolar[-1][1], 0.0, 2, y=-0.012)
+    yer(X(DW) + 0.55 - 0.21, 0.30, 3)
+    yer(SOL + WM, 0.75, 3, u=1.0)
+    # alt kusak: panolarin alti, supurgeligin ustu (iki yerde), rafin arka dikmesi
+    for (a_, b_) in panolar:
+        yer(a_ + (b_ - a_) * 0.42, pz0, 0, y=-0.012)
+    yer(CAMX - 0.35, ZEMIN + SUP_H, 1)
+    yer(CAMX + 1.05, ZEMIN + SUP_H, 1)
+    yer(raf_x, ZEMIN + 0.25, 3, y=raf_y)
+    return yerler, bolgeler
+
+
 def canli_yaz():
     """canli.json: arayuzun hareketli katmanlarinin tutundugu yerler (render gerekmez)."""
     tupler = []
@@ -5422,6 +5645,16 @@ def canli_yaz():
                   en=FARE_EN, taban=round(FARE_TABAN, 5), orta=round(FARE_ORTA, 5)),
         fareOn=_kesir_kutu(fare_on_kutusu()),
     ))
+    try:
+        veri["canli"]["orumcekYerler"], veri["canli"]["orumcekBolgeler"] = orumcek_yerleri()
+    except Exception as e:
+        yaz("UYARI: canli.json > orumcekYerler yazilamadi:", e)
+    try:
+        _kv = kedi_canli()
+        if _kv:
+            veri["canli"]["kedi"] = _kv
+    except Exception as e:
+        yaz("UYARI: canli.json > kedi yazilamadi:", e)
     if GRUP.get("ust"):
         try:
             veri["canli"]["ust"] = ustk_canli()      # ust kisim nesnelerinin yerleri (UiAlbumUstSahne.cs)
@@ -7894,7 +8127,7 @@ def render_ust_kart2():
 
 
 os.makedirs(CIKTI, exist_ok=True)
-if not SADECE or SADECE & {"sahne", "canli", "anahtar", "kupa", "fare", "fare_on", "ust", "ust_kart", "ust_kart2"}:
+if not SADECE or SADECE & {"sahne", "canli", "anahtar", "kupa", "fare", "fare_on", "ust", "ust_kart", "ust_kart2", "kedi"}:
     canli_yaz()
 if TOON and (not SADECE or SADECE - {"canli", "belgeler", "fare_on"}):
     toon_hazirla()
@@ -7906,6 +8139,8 @@ if istendi("sahne") or istendi("kupa"):
     render_kupa()
 if istendi("fare"):
     render_fare()
+if istendi("kedi"):
+    render_kedi()
 # Isik katmanlari sahne.png'den sonra (onun farki). Tabloda "isik" satiri olan her sayfa icin.
 for s_no in sorted(T["isik"]):
     if istendi("isik") or istendi("isik_%d" % s_no):

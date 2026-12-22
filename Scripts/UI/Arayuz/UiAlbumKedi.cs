@@ -1,9 +1,42 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace KuryeTycoon
 {
     /// <summary>
+    /// kedi.png atlasının düzeni (Tools/Blender/odul_duvari.py > render_kedi, kedi_canli; model Tools/Blender/odul_kedi.py;
+    /// canli.json > kedi). Kareler sırayla: 'kuyruk' (kedi dışarı bakar, kabarık kuyruğu sallanır), 'pati' (çömelmiş, ön patisini
+    /// uzatır / kaldırır / vurur / bastırır), 'bakis' (başı kameraya dönük / göz kırpar / kulak oynatır / ileri bakar), 'zipla'
+    /// (hazırlanır / fırlar / havada / iner / konar), 'donus' (olduğu yerde döner); 'sutun' × 'satir' kare. en: karenin sahnedeki
+    /// eni (m), oran: boy / en. taban: karede zemin çizgisi (üstten kesir), orta: gövdenin yatay yeri (soldan kesir; kedi sağa
+    /// bakar, kuyruk karelerinde sola). zemin: kedinin sahnede bastığı çizgi (0–1, üstten), m: o derinlikteki ölçek.
+    /// goz*: "bakis" karesinde iki gözün karedeki yeri (karanlıkta arayüz buraya parıltı koyar).
+    /// </summary>
+    [Serializable]
+    public class OdcKediYer
+    {
+        public int kuyruk, pati, bakis, zipla, donus, sutun, satir;
+        public float en, oran, taban, orta, zemin, m, gozX0, gozY0, gozX1, gozY1;
+        public bool Gecerli => kuyruk > 0 && sutun > 0 && satir > 0 && en > 0.01f && oran > 0.01f && m > 0f && zemin > 0f;
+        public bool GozVar => gozX1 > 0f && gozY1 > 0f;
+        public int PatiBas => kuyruk;
+        public int BakisBas => kuyruk + pati;
+        public int ZiplaBas => kuyruk + pati + bakis;
+        public int DonusBas => kuyruk + pati + bakis + zipla;
+    }
+
+    /// <summary>
+    /// GERÇEK KEDİ (kedi.png varsa): uzun tüylü, kabarık sarman yavru; Blender'da gerçek model olarak kurulup pozlarına göre
+    /// karelere çizilir (fare gibi). Fare gittikten sonra farenin girdiği kenardan şu sahnelerden biri oynar (aynısı üst üste
+    /// gelmez; OdcKediKareliYaz):
+    ///  • Kuyruk: kedi vazgeçmiş, dışarı dönmüş; sağrısı ve dik, kabarık kuyruğu kenardan içeri girer, sallanır, çıkar.
+    ///  • Pati + kuyruk: çömelmiş kedinin burnu ve ön patisi kenardan uzanır; iki kez yoklar, çekilir; sonra kuyruk.
+    ///  • Bakış + kuyruk: başı ve göğsü kenardan içeri süzülür; kameraya bakar, göz kırpar, kulağını oynatır; çekilir; kuyruk.
+    ///  • Zıplama: kenarda büzülür, içeri sıçrar (havada ön patileri açık), konar, etrafına bakar, dönüp geri sıçrar.
+    ///  • Işık kapalıyken: baş içeri süzülür (karanlıkta belli belirsiz), gözleri parlar ve kırpar; sonra kuyruk.
+    /// kedi.png ya da canli.json > kedi yoksa aşağıdaki ESKİ vektör çizim (kuyruk / pati) kullanılır.
+    ///
     /// Ödül duvarının gizli sürprizi: fareyi kovalayan kedi (UiAlbumCanli.cs'in parçası; "Odc"). Kedinin kendisi HİÇ görünmez;
     /// çok seyrek (fare geçişlerinin ~1/12'sinde, rastgele) fare koşup gittikten kısa süre sonra, farenin GİRDİĞİ kenardan
     /// (kedi onun peşinden geliyordu, ekranın hemen dışında durdu) yalnız bir parçası görünür:
@@ -34,6 +67,15 @@ namespace KuryeTycoon
         /// <summary>Süreler (sn): pati, gözler, kuyruğun uzaması / kıvrık kalması / geri çekilmesi.</summary>
         const float OdcKediPatiSure = 1.5f, OdcKediGozSure = 1.9f, OdcKediUza = 0.7f, OdcKediKal = 1.8f, OdcKediCekil = 0.8f;
 
+        /// <summary>Kareli (gerçek) kedinin sahneleri.</summary>
+        const int OdcKediSKuyruk = 0, OdcKediSPati = 1, OdcKediSBakis = 2, OdcKediSZipla = 3, OdcKediSGoz = 4;
+        /// <summary>Kareli kedide süreler (sn) ve kenarın tamamen dışında dururkenki uzaklık (m; gövdenin yeri kenara göre).</summary>
+        const float OdcKediKPati = 1.6f, OdcKediKBakis = 2.5f, OdcKediKZipla = 2.6f, OdcKediKAra = 0.3f, OdcKediDisari = -0.42f;
+
+        VisualElement odcKediKare, odcKediResim;
+        int odcKediSenaryo, odcKediSonSenaryo = -1, odcKediYazilanKare = -1;
+        float odcKediKareG, odcKediKareY, odcKediYazilanYon, odcKediYazilanTon = -1f;
+
         OdcKediCizim odcKedi;
         OdcKediGozCizim odcKediGoz;
         bool odcKediAktif, odcKediSirada, odcKediZorla, odcKediPati, odcKediGozlu;
@@ -45,6 +87,10 @@ namespace KuryeTycoon
         {
             odcKedi = null;
             odcKediGoz = null;
+            odcKediKare = odcKediResim = null;
+            odcKediYazilanKare = -1;
+            odcKediYazilanYon = 0f;
+            odcKediYazilanTon = -1f;
             odcKediAktif = odcKediSirada = false;
         }
 
@@ -57,6 +103,15 @@ namespace KuryeTycoon
             OdcKediSifirla();
             if (odcAlt == null || odcUst == null || odcFareKare == null) return;
             var kirp = U.Gecirgen(odcAlt, "odc-kedi-kirp");
+            // gerçek kedi: atlas ve düzeni varsa kare oynatıcı (kırpan kutu + içinde bütün atlas; fareninkiyle aynı sınıflar)
+            var k = odcYer != null ? odcYer.kedi : null;
+            var doku = k != null && k.Gecerli ? OdulDuvariYerlesim.Doku("kedi") : null;
+            if (doku != null)
+            {
+                odcKediKare = U.Gecirgen(kirp, "odc-fare-kare");
+                odcKediResim = U.Gecirgen(odcKediKare, "odc-fare-resim");
+                OdResim(odcKediResim, doku);
+            }
             odcKedi = new OdcKediCizim();
             kirp.Add(odcKedi);
             var gozKirp = U.Gecirgen(odcUst, "odc-kedi-kirp");
@@ -83,6 +138,19 @@ namespace KuryeTycoon
             odcKediGozlu = odcIsikKapali;
             odcKediPati = !odcKediGozlu && odRastgele.Next(OdcKediPatiSans) == 0;
             odcKediBoy = 0.78f + 0.22f * (float)odRastgele.NextDouble();   // kuyruğun ne kadarı içeri girer
+            if (odcKediKare != null)
+            {
+                // gerçek kedi: sahne seçimi (aynısı üst üste gelmez). Karanlıkta çoğunlukla gözler; arada yalnız kuyruk.
+                int sec;
+                if (odcKediGozlu) sec = odcKediSonSenaryo == OdcKediSGoz || odRastgele.Next(4) == 0 ? OdcKediSKuyruk : OdcKediSGoz;
+                else
+                {
+                    do sec = odRastgele.Next(4);   // kuyruk, pati, bakış, zıplama
+                    while (sec == odcKediSonSenaryo);
+                }
+                odcKediSenaryo = odcKediSonSenaryo = sec;
+                odcKediBoy = 1.6f + 1.2f * (float)odRastgele.NextDouble();   // kuyruğun içeride sallandığı süre (sn)
+            }
             odcKediBas = simdi + 0.5f + 0.5f * (float)odRastgele.NextDouble();
             odcKediAktif = true;
         }
@@ -91,6 +159,7 @@ namespace KuryeTycoon
         void OdcKediBitir()
         {
             odcKediAktif = false;
+            if (odcKediKare != null) AmcGizle(odcKediKare);
             if (odcKedi != null) AmcGizle(odcKedi);
             if (odcKediGoz != null) AmcGizle(odcKediGoz);
         }
@@ -112,6 +181,7 @@ namespace KuryeTycoon
         void OdcKediYaz(float simdi, float karanlik)
         {
             if (odcKedi == null || odcYer == null || odcYer.fareSol == null || odcDg < 2f || odPerde == null) { OdcKediBitir(); return; }
+            if (odcKediKare != null) { OdcKediKareliYaz(simdi, karanlik); return; }   // gerçek kedi (kedi.png)
             float t = simdi - odcKediBas;
             if (t < 0f) return;   // fare gitti; kedi henüz gelmedi
             float onSure = odcKediPati ? OdcKediPatiSure : odcKediGozlu ? OdcKediGozSure : 0f;
@@ -176,6 +246,7 @@ namespace KuryeTycoon
             if (odcKediGozlu && t < OdcKediGozSure)
                 guc = Mathf.Clamp01(t / 0.3f) * Mathf.Clamp01((OdcKediGozSure - t) / 0.25f) * Mathf.Clamp01((karanlik - 0.35f) / 0.4f);
             if (guc <= 0.004f) { AmcGizle(g); return; }
+            g.ozel = false;
             g.kenar = new Vector2(kenarX, zemin);
             g.yon = yon;
             g.pm = pm;
@@ -183,6 +254,184 @@ namespace KuryeTycoon
             float kirp = Mathf.Abs(t - 0.95f) / 0.075f;                   // 0,95 sn'de göz kapağı iner, kalkar (~0,15 sn)
             g.acik = kirp < 1f ? Mathf.Lerp(0.08f, 1f, kirp * kirp) : 1f;
             g.bakis = OdcYumusak((t - 0.45f) / 0.5f);
+            ScOpak(g, 1f);
+            g.MarkDirtyRepaint();
+        }
+
+        /// <summary>OdcOlcekle'den: kedi karesinin ekrandaki boyu (karenin eni metre × kedinin derinliğindeki ölçek; çift sayı).</summary>
+        void OdcKediYerles(float dg)
+        {
+            if (odcKediKare == null || odcYer == null || odcYer.kedi == null) return;
+            var k = odcYer.kedi;
+            float pm = k.m * dg;
+            odcKediKareG = Mathf.Max(48f, 2f * Mathf.Round(k.en * pm * 0.5f));
+            odcKediKareY = Mathf.Round(odcKediKareG * k.oran);
+            odcKediKare.style.width = odcKediKareG;
+            odcKediKare.style.height = odcKediKareY;
+            odcKediResim.style.width = odcKediKareG * k.sutun;
+            odcKediResim.style.height = odcKediKareY * k.satir;
+            odcKediYazilanKare = -1;
+        }
+
+        /// <summary>
+        /// Atlasın k. karesini gösterir (yalnız değişince yazar). yon &lt; 0: atlasın bütünü yatayda aynalanır (kırpan kutu değil);
+        /// aynalanmış atlasta c. sütun sağdan c. sırada durur (UiAlbumFare.cs > OdcFareKareYaz ile aynı yöntem).
+        /// </summary>
+        void OdcKediKareYaz(int kare, float yon)
+        {
+            if (kare == odcKediYazilanKare && yon == odcKediYazilanYon) return;
+            var k = odcYer.kedi;
+            if (yon != odcKediYazilanYon) odcKediResim.style.scale = new Scale(new Vector3(yon < 0f ? -1f : 1f, 1f, 1f));
+            odcKediYazilanKare = kare;
+            odcKediYazilanYon = yon;
+            int sutun = kare % k.sutun;
+            if (yon < 0f) sutun = k.sutun - 1 - sutun;
+            odcKediResim.style.left = -sutun * odcKediKareG;
+            odcKediResim.style.top = -(kare / k.sutun) * odcKediKareY;
+        }
+
+        /// <summary>Kuyruk sahnesi (kedi dışarı bakar): kare ve gövdenin kenara göre yeri (m; + içeri). Bitince false.</summary>
+        bool OdcKediKuyrukAn(float t, OdcKediYer k, out int kare, out float d)
+        {
+            float kal = odcKediBoy;
+            const float Iceride = -0.09f;
+            if (t < 0f) { kare = 0; d = OdcKediDisari; return true; }   // önceki sahneyle arasındaki boşluk: kedi dışarıda dönüyor
+            kare = (int)(t * 7f) % k.kuyruk;
+            if (t < OdcKediUza) d = Mathf.Lerp(OdcKediDisari, Iceride, 1f - Mathf.Pow(1f - t / OdcKediUza, 3f));
+            else if (t < OdcKediUza + kal) d = Iceride;
+            else
+            {
+                float u = Mathf.Clamp01((t - OdcKediUza - kal) / OdcKediCekil);
+                d = Mathf.Lerp(Iceride, OdcKediDisari, u * u);
+            }
+            return t < OdcKediUza + kal + OdcKediCekil;
+        }
+
+        /// <summary>
+        /// OdcKediYaz'dan (gerçek kedi), kedi sahnedeyken her kare: seçilen sahnenin zaman çizelgesi; kareyi, yeri, aynalamayı ve
+        /// (karanlıkta) gözlerin parıltısını yazar. Kedi kenarın dışından kayarak girer / çıkar (saydamlık yok); kırpan kutu
+        /// sahnenin dışını gizler. Lambaların parlaklığına göre hafifçe boyanır (kareler lambalar yanarken çizildi).
+        /// </summary>
+        void OdcKediKareliYaz(float simdi, float karanlik)
+        {
+            var k = odcYer.kedi;
+            float t = simdi - odcKediBas;
+            if (t < 0f) return;   // fare gitti; kedi henüz gelmedi
+            if (odcKediKareG < 1f) OdcKediYerles(odcDg);
+
+            int kare = 0;
+            float d = OdcKediDisari;       // gövdenin kenara göre yeri (m; + içeri)
+            bool ayna = false, suruyor = true, gozSahnesi = false;
+            float titre = 0f;
+            switch (odcKediSenaryo)
+            {
+                case OdcKediSPati:
+                    if (t < OdcKediKPati)
+                    {
+                        const float PatiIceride = -0.13f;
+                        float cik = OdcKediKPati - 0.24f;   // (blok içinde: öteki sahnelerin 'cik'iyle çakışmaz)
+                        d = t < 0.30f ? Mathf.Lerp(OdcKediDisari, PatiIceride, 1f - Mathf.Pow(1f - t / 0.30f, 3f))
+                            : t < cik ? PatiIceride : Mathf.Lerp(PatiIceride, OdcKediDisari, OdcYumusak((t - cik) / 0.24f));
+                        // uzanır; iki kez kaldırır – vurur – bastırır
+                        int p = t < 0.42f ? 0 : t < 0.56f ? 1 : t < 0.70f ? 2 : t < 0.86f ? 3 : t < 1.00f ? 1 : t < 1.14f ? 2 : 3;
+                        kare = k.PatiBas + Mathf.Min(k.pati - 1, p);
+                    }
+                    else suruyor = OdcKediKuyrukAn(t - OdcKediKPati - OdcKediKAra, k, out kare, out d);
+                    break;
+                case OdcKediSBakis:
+                case OdcKediSGoz:
+                    if (t < OdcKediKBakis)
+                    {
+                        const float BakisIceride = -0.02f;
+                        float bakisCik = OdcKediKBakis - 0.30f;
+                        d = t < 0.55f ? Mathf.Lerp(OdcKediDisari, BakisIceride, OdcYumusak(t / 0.55f))
+                            : t < bakisCik ? BakisIceride : Mathf.Lerp(BakisIceride, OdcKediDisari, OdcYumusak((t - bakisCik) / 0.30f));
+                        int b = 0;
+                        if (odcKediSenaryo == OdcKediSBakis)
+                            b = t < 0.75f ? 3 : t >= 1.25f && t < 1.37f ? 1 : t >= 1.60f && t < 2.00f ? 2 : 0;   // süzülür, bakar, kırpar, kulak
+                        kare = k.BakisBas + Mathf.Min(k.bakis - 1, b);
+                        gozSahnesi = odcKediSenaryo == OdcKediSGoz;
+                    }
+                    else suruyor = OdcKediKuyrukAn(t - OdcKediKBakis - OdcKediKAra, k, out kare, out d);
+                    break;
+                case OdcKediSZipla:
+                    {
+                        // kenarda büzülür – fırlar – havada – iner – konar – döner – (aynalı) büzülür – fırlar – havada – iner – çıkar
+                        const float Kon = 0.58f;
+                        int z;
+                        if (t < 0.45f) { z = 0; d = Mathf.Lerp(OdcKediDisari, -0.12f, OdcYumusak(t / 0.30f)); titre = t > 0.26f ? Mathf.Sin(t * 42f) : 0f; }
+                        else if (t < 0.55f) { z = 1; d = Mathf.Lerp(-0.12f, 0.02f, (t - 0.45f) / 0.10f); }
+                        else if (t < 0.85f) { z = 2; d = Mathf.Lerp(0.02f, 0.40f, (t - 0.55f) / 0.30f); }
+                        else if (t < 0.97f) { z = 3; d = Mathf.Lerp(0.40f, 0.54f, (t - 0.85f) / 0.12f); }
+                        else if (t < 1.50f) { z = 4; d = Mathf.Lerp(0.54f, Kon, Mathf.Clamp01((t - 0.97f) / 0.08f)); }
+                        else if (t < 1.62f) { z = -1; d = Kon; }
+                        else
+                        {
+                            ayna = true;
+                            if (t < 1.85f) { z = 0; d = Kon; titre = t > 1.70f ? Mathf.Sin(t * 42f) : 0f; }
+                            else if (t < 1.95f) { z = 1; d = Mathf.Lerp(Kon, 0.46f, (t - 1.85f) / 0.10f); }
+                            else if (t < 2.25f) { z = 2; d = Mathf.Lerp(0.46f, 0.08f, (t - 1.95f) / 0.30f); }
+                            else if (t < 2.37f) { z = 3; d = Mathf.Lerp(0.08f, -0.08f, (t - 2.25f) / 0.12f); }
+                            else { z = 4; d = Mathf.Lerp(-0.08f, OdcKediDisari - 0.1f, (t - 2.37f) / (OdcKediKZipla - 2.37f)); }
+                        }
+                        kare = z < 0 ? k.DonusBas : k.ZiplaBas + Mathf.Min(k.zipla - 1, z);
+                        if (z < 0 && k.donus <= 0) kare = k.ZiplaBas + Mathf.Min(k.zipla - 1, 4);
+                        suruyor = t < OdcKediKZipla;
+                    }
+                    break;
+                default:
+                    suruyor = OdcKediKuyrukAn(t, k, out kare, out d);
+                    break;
+            }
+            if (!suruyor) { OdcKediBitir(); return; }
+
+            // sahnenin ekranda görünen kenarı ve alt sınırı (tuval pikseli)
+            float ekranG = odPerde.layout.width, ekranY = odPerde.layout.height;
+            if (float.IsNaN(ekranG) || ekranG < 10f) ekranG = odcOx + odcDg;
+            if (float.IsNaN(ekranY) || ekranY < 10f) ekranY = odcOy + odcDy;
+            float kenarX = odcKediKenar < 0f ? Mathf.Max(0f, -odcOx) : Mathf.Min(odcDg, ekranG - odcOx);
+            float pm = Mathf.Max(1f, k.m * odcDg);
+            float zemin = Mathf.Min(k.zemin * odcDy, Mathf.Min(odcDy, ekranY - odcOy) - 0.02f * pm);
+            float yon = -odcKediKenar;                       // içeri doğru: sol kenarda +1 (sağa), sağ kenarda −1
+            float bakar = ayna ? -yon : yon;                 // karenin baktığı yön (atlas sağa bakar)
+            bool gorunur = d > OdcKediDisari + 0.001f;
+            if (gorunur)
+            {
+                OdcKediKareYaz(kare, bakar);
+                float govde = bakar > 0f ? k.orta : 1f - k.orta;
+                float x = kenarX + yon * d * pm + titre * 0.004f * pm;
+                odcKediKare.style.translate = new Translate(Mathf.Round(x - govde * odcKediKareG), Mathf.Round(zemin - k.taban * odcKediKareY));
+                // lambaların parlaklığı: sönükken biraz koyu (karartma katmanı ayrıca biner)
+                float isik = 0f;
+                foreach (var i in odIsiklar) isik = Mathf.Max(isik, i.seviye);
+                float ton = Mathf.Round(Mathf.Lerp(0.66f, 1f, Mathf.Clamp01(isik)) * 50f) / 50f;
+                if (ton != odcKediYazilanTon)
+                {
+                    odcKediYazilanTon = ton;
+                    odcKediResim.style.unityBackgroundImageTintColor = OdToon.Boya(Color.white, ton);
+                }
+                ScOpak(odcKediKare, 1f);
+            }
+            else AmcGizle(odcKediKare);
+
+            // gözler: yalnız karanlık sahnesinde, baş içerideyken; belirir, bir kez kırpar, söner (gözün yeri kareden)
+            var g = odcKediGoz;
+            if (g == null) return;
+            float guc = 0f;
+            if (gozSahnesi && k.GozVar && gorunur)
+                guc = Mathf.Clamp01((t - 0.45f) / 0.3f) * Mathf.Clamp01((OdcKediKBakis - 0.32f - t) / 0.25f) * Mathf.Clamp01((karanlik - 0.35f) / 0.4f);
+            if (guc <= 0.004f) { AmcGizle(g); return; }
+            float sol = kenarX + yon * d * pm - (bakar > 0f ? k.orta : 1f - k.orta) * odcKediKareG;
+            float ust = zemin - k.taban * odcKediKareY;
+            g.ozel = true;
+            g.g0 = new Vector2(sol + (bakar > 0f ? k.gozX0 : 1f - k.gozX0) * odcKediKareG, ust + k.gozY0 * odcKediKareY);
+            g.g1 = new Vector2(sol + (bakar > 0f ? k.gozX1 : 1f - k.gozX1) * odcKediKareG, ust + k.gozY1 * odcKediKareY);
+            g.yon = yon;
+            g.pm = pm;
+            g.guc = guc;
+            float kirp = Mathf.Abs(t - 1.30f) / 0.075f;                   // 1,30 sn'de göz kapağı iner, kalkar (~0,15 sn)
+            g.acik = kirp < 1f ? Mathf.Lerp(0.08f, 1f, kirp * kirp) : 1f;
+            g.bakis = OdcYumusak((t - 0.9f) / 0.5f);
             ScOpak(g, 1f);
             g.MarkDirtyRepaint();
         }
@@ -386,6 +635,9 @@ namespace KuryeTycoon
         {
             public Vector2 kenar;
             public float yon = 1f, pm = 300f, guc, acik = 1f, bakis;
+            /// <summary>Gerçek kedide (kedi.png) gözlerin yeri kareden gelir (tuval pikseli); false: eski vektör kedinin yerleri.</summary>
+            public bool ozel;
+            public Vector2 g0, g1;
 
             static readonly Color Disk = new Color(0.62f, 0.90f, 0.40f), Cekirdek = new Color(0.90f, 1f, 0.72f);
 
@@ -421,7 +673,8 @@ namespace KuryeTycoon
                 for (int k = 0; k < 2; k++)
                 {
                     // dıştaki göz (kenara yakın olan) biraz daha yukarıda: baş hafif eğik
-                    Vector2 m = new Vector2(kenar.x + yon * (k == 0 ? 0.030f : 0.075f) * pm, y - (k == 0 ? 0.004f : 0f) * pm);
+                    Vector2 m = ozel ? (k == 0 ? g0 : g1)
+                        : new Vector2(kenar.x + yon * (k == 0 ? 0.030f : 0.075f) * pm, y - (k == 0 ? 0.004f : 0f) * pm);
                     if (!OdToon.Acik)   // toon denemesinde yumuşak hale yok: tek sert halka (aşağıda)
                     {
                         Elips(p, m, rx * 2.1f, ry * 2.1f + rx * 0.5f, new Color(Disk.r, Disk.g, Disk.b, 0.07f * guc));

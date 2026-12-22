@@ -144,6 +144,28 @@ namespace KuryeTycoon.EditorTools
             Calistir("odul_duvari.py", null);
         }
 
+        /// <summary>Ödül duvarının yalnız kedi kareleri, KLASİK render (Resources/UI/OdulDuvari/kedi.png: 20 kare; uzun tüylü
+        /// sarman yavru, saç parçacığıyla) ve canlılık yerleri (canli.json: kedi, örümceğin yerleri). Model:
+        /// Tools/Blender/odul_kedi.py; Blender'sız poz önizlemesi: python3 Tools/kedi_onizleme.py. Sahne ve ödüller yeniden
+        /// çizilmez. KURYE_ODUL_SADECE=kedi. Arayüz: UiAlbumKedi.cs (kedi.png yokken eski vektör kuyruk / pati).</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kedi kareleri (klasik)")]
+        static void OdulDuvariKedi()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_SADECE", "kedi" } };
+            Calistir("odul_duvari.py", null);
+        }
+
+        /// <summary>Ödül duvarının yalnız kedi kareleri, TOON render (Resources/UI/OdulDuvariToon/kedi.png; tüy yok: kabuk tüy
+        /// kalınlığı kadar şişirilir, düz renk + sert ışık kademeleri; Tools/Blender/toon_gecis.py). Önce "Ödül duvarını üret
+        /// (toon deneme)" en az bir kez çalışmış olmalı (eşikler ~/FoxCourier/hud_icons_final/odul_duvari_toon/ altından).
+        /// KURYE_ODUL_SADECE=kedi, KURYE_ODUL_STIL=toon.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Ödül duvarı: yalnız kedi kareleri (toon)")]
+        static void OdulDuvariKediToon()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string> { { "KURYE_ODUL_STIL", "toon" }, { "KURYE_ODUL_SADECE", "kedi" } };
+            Calistir("odul_duvari.py", null);
+        }
+
         /// <summary>u190: Rozet kutusu (rozet panosu): Tools/Blender/rozet_kutusu.py → Resources/UI/RozetKutusu/kutu.png,
         /// rozet_*.png, nesne_*.png. Yerleşim Resources/UI/RozetKutusu/yerlesim.json'dan (UiRozetPanosu.cs ile ortak). Prefab adımı yok.</summary>
         [MenuItem("Kurye Tycoon/Blender/Rozet kutusunu üret (rozet panosu)")]

@@ -24,6 +24,9 @@ namespace KuryeTycoon
         public int[] kupaLamba;
         public OdcAg[] aglar;   // örümcek ağlarının köşeleri (UiAlbumAg.cs)
         public OdcFareYer fare;  // fare.png atlasının düzeni (UiAlbumFare.cs)
+        public OdcKediYer kedi;  // kedi.png atlasının düzeni, kedinin zemini ve ölçeği (UiAlbumKedi.cs)
+        public OdcOrumcekYer[] orumcekYerler;   // örümceğin çıkıp girebildiği yerler (UiAlbumOrumcek.cs)
+        public ScKesit[] orumcekBolgeler;       // örümceğin yürüyebildiği boş duvar bölgeleri
         public ScNokta kupa, orumcek, fareSol, fareSag;
     }
 
@@ -124,9 +127,7 @@ namespace KuryeTycoon
             odcFareOnIsiklar.Clear();
             odcFareAktif = false;
             OdcKediSifirla();
-            odcOrumcek = null;
-            odcOrumcekKirp = null;
-            odcOrAdim = OdcOrumcekAdimSayisi;
+            OdcOrumcekSifirla();
             odcTakvim = null;
             odcTupler.Clear();
             for (int i = 0; i < odcParlama.Length; i++) odcParlama[i] = null;
@@ -202,13 +203,9 @@ namespace KuryeTycoon
             OdcAgKur(y);   // örümcek ağları (ağlar örümcekten ve fareden önce: onların altında)
             if (!ScDusuk)
             {
-                if (y.orumcek != null && y.orumcek.Gecerli)
-                {
-                    // kırpan kutu: üst kenarı borunun altı; örümcek borunun arkasından çıkar, oraya girer (saydamlıkla belirmez)
-                    odcOrumcekKirp = U.Gecirgen(odcAlt, "odc-orumcek-kirp");
-                    odcOrumcek = new OdcOrumcekCizim();
-                    odcOrumcekKirp.Add(odcOrumcek);
-                }
+                // örümcek: her gelişinde başka bir yerden, başka bir davranışla (UiAlbumOrumcek.cs); kırpan kutu onu çıktığı
+                // kenarın arkasında gizler (saydamlıkla belirmez)
+                OdcOrumcekKur(y);
                 if (y.fareSol != null && y.fareSol.Gecerli && y.fareSag != null && y.fareSag.Gecerli && !OdcFareKur(y))
                 {
                     // fare.png henüz üretilmemiş: eski basit gölge
@@ -240,6 +237,7 @@ namespace KuryeTycoon
 #if UNITY_EDITOR
                     // deneme (yalnız editörde): Alt + tık ışığı değiştirmez; fare hemen geçer, ardından kedi kesin gelir
                     if (ev.altKey) { OdcKediDene(); ev.StopPropagation(); return; }
+                    if (ev.shiftKey) { OdcOrumcekDene(); ev.StopPropagation(); return; }
 #endif
                     OdcAnahtarTikla();
                     ev.StopPropagation();
@@ -318,6 +316,7 @@ namespace KuryeTycoon
             }
             OdcOrumcekYerles(dg, dy);
             OdcFareYerles(dg);
+            OdcKediYerles(dg);
             OdcKutuKoy(odcFareOn, y.fareOn);
             OdcTakvimYerles(dg, dy);
             if (odcFare != null)
@@ -359,6 +358,7 @@ namespace KuryeTycoon
             odcGecisBas = simdi;
             GameSounds.Play(Sfx.Tik);
             OdcTikTitret();   // duvardaki "tık": asılı ödüller çok hafif titrer (UiAlbumSarkac.cs)
+            OdcOrumcekUrkut();   // örümcek o an ortadaysa ürker, kaçar (UiAlbumOrumcek.cs)
             if (!odcIsikKapali)
             {
                 int sira = 0;
@@ -424,7 +424,7 @@ namespace KuryeTycoon
                 odcFareSonraki = simdi + 25f + (float)odRastgele.NextDouble() * 30f;
                 odcFareBas = -99f;
                 odcFareAktif = false;
-                odcOrAdim = OdcOrumcekAdimSayisi;
+                odcOrAktif = false;
             }
             float karanlik = 1f - Mathf.Clamp01(oda);
             OdcKaranlikYaz(simdi, karanlik);
@@ -434,7 +434,7 @@ namespace KuryeTycoon
             OdUstSahneCanli();   // u382: levhanın yanan lamba yaması (lambanın kırpışmasıyla)
             // hareket edenler her kare (akıcı): sarkaçlar; fare ve örümcek yalnız sahnedeyken (beklerken aşağıdaki seyrek adımda)
             OdcSarkacAdim(simdi);
-            bool fareKosuyor = odcFareAktif, orumcekIniyor = odcOrAdim < OdcOrumcekAdimSayisi;
+            bool fareKosuyor = odcFareAktif, orumcekIniyor = odcOrAktif;
             if (fareKosuyor) OdcFareYaz(simdi);
             if (orumcekIniyor) OdcOrumcekYaz(simdi, karanlik);
             if (odcKediAktif) OdcKediYaz(simdi, karanlik);   // seyrek sürpriz: fareyi kovalayan kedi (UiAlbumKedi.cs)
