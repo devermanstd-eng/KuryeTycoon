@@ -441,6 +441,22 @@ namespace KuryeTycoon.EditorTools
             Calistir("kurulum_form.py", null);
         }
 
+        /// <summary>u393: rozet panosunun ikinci tur eşya ÖNİZLEMELERİ (yalnız bunlar çizilir): "Puanları geri al" için iki renkli
+        /// silgi (silgi_sifirla.png) ve kum saati + yapışkan not (kum_saati.png); "Şirketi kurmaya geç" için kraft kuruluş dosyası
+        /// (kur_dosya.png) ve araç anahtarı + etiket (kur_anahtar.png). kurulum_form.py, KURYE_FORM_SADECE=esya +
+        /// KURYE_ESYA_SADECE=… → Resources/UI/ArayuzToon/. Oyunda görünmeleri için UiRozetToonArayuz.cs > RpSifirlaSecim /
+        /// RpKurSecim değiştirilir (varsayılanlar eski görünüm). Bir iki dakika.</summary>
+        [MenuItem("Kurye Tycoon/Blender/Rozet panosu: yeni eşya önizlemeleri (silgi, kum saati, dosya, anahtar)")]
+        static void RozetPanosuOnizleme()
+        {
+            ekOrtam = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "KURYE_FORM_SADECE", "esya" },
+                { "KURYE_ESYA_SADECE", "silgi_sifirla,kum_saati,kur_dosya,kur_anahtar" }
+            };
+            Calistir("kurulum_form.py", null);
+        }
+
         /// <summary>u325: yeni şehir, adım 1: doğa örneği (nehir, kıyılar, tepeli çayır, tarlalar, orman kenarı, kayalar, sazlar;
         /// menü sahneleriyle aynı toon). kurulum_form.py, KURYE_FORM_SADECE=doga → &lt;proje&gt;/YeniSehirOnizleme/doga.png
         /// (Assets dışında; oyuna girmez, hedef görüntü). Birkaç dakika.</summary>
