@@ -799,8 +799,7 @@ namespace KuryeTycoon
             if (u)
             {
                 AmoSahiplen(p);
-                // mont: değince hafifçe kıpırdar (kurulumdaki gibi)
-                if (p.kod == "mont" && p.katmanli && Mathf.Abs(p.hiz) < 1f && Mathf.Abs(p.aci) < 0.2f) { p.hiz += 2.2f; p.oynuyor = true; }   // dil:yok
+                // u399: mont değince artık kıpırdamaz (katman açılıp parlıyordu); tıklayınca sallanır
             }
         }
 
@@ -965,7 +964,10 @@ namespace KuryeTycoon
                 }
             }
             // katmanlar: üstündeyken ve oynarken görünür (dururken teker hangi açıda kaldıysa: teller dairesel, fark görünmez)
-            bool gerek = p.ust || p.oynuyor || (p.teker ? false : Mathf.Abs(p.aci) > 0.001f);
+            // u399 (Erman: "tabela ve montun üstüne gelince parlama oluyor, kaldır; pedal, zil, çantada yok ve daha iyi"): yalnız
+            // üstüne gelmek katmanı açmaz (katman sahneden ayrı render, üstüne gelince sahne açılmış gibi görünüyordu); tıklayıp
+            // oynatınca açılır
+            bool gerek = p.oynuyor || (p.teker ? false : Mathf.Abs(p.aci) > 0.001f);
             float onceki = p.gor;
             p.gor = Mathf.MoveTowards(p.gor, gerek ? 1f : 0f, dt / 0.15f);
             if (p.gor <= 0f)

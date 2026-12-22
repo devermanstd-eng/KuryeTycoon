@@ -1611,7 +1611,7 @@ def masa_ciz():
     # --- masa lambasi (solda): agir taban, iki kollu mafsal, yayli; emaye abajur (ici beyaz), anahtar
     n_lamba = len(OBJS)
     lx, ly = -1.74, -0.22
-    em, kr = emaye('#2B3B36'), metal('#B8B2A2', 0.3, 0.5)
+    em, kr = emaye('#E8DFC8'), metal('#B8B2A2', 0.3, 0.5)   # u399: krem emaye abajur (eskiden koyu yesil; Erman 22.12)
     lathe([(0.0, 0.02), (0.03, 0.02), (0.07, 0.012), (0.078, 0.004), (0.076, 0.0), (0.0, 0.0)], em, (lx, ly, zt), sub=1, segs=40)
     cyl(0.006, 0.006, plastik('#B3261E', 0.4), (lx + 0.045, ly - 0.02, zt + 0.019), bevel=0.002, segs=12)
     j1, j2, j3 = (lx, ly, zt + 0.022), (lx - 0.035, ly + 0.05, zt + 0.30), (lx + 0.115, ly - 0.05, zt + 0.415)
@@ -3991,7 +3991,7 @@ def ampul_ciz():
     yol_boru([(x + 0.0015 * math.sin(t * 0.9), y + 0.0015 * math.cos(t * 0.9), 2.97 - (2.97 - z - 0.11) * t / 60.0) for t in range(61)], 0.0038,
              kumas('#2A2420', 0.9, 900.0), segs=6, ad="Kablo")
     cyl(0.017, 0.06, metal('#B9A56A', 0.35, 0.8), (x, y, z + 0.085), bevel=0.003, segs=20)
-    em = emaye('#2E4A40')
+    em = emaye('#E8DFC8')   # u399: krem emaye (eskiden koyu yesil; Erman 22.12)
 
     def abajur(u, v):
         a = 2 * math.pi * u

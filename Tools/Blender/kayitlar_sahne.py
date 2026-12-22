@@ -1912,7 +1912,7 @@ def ky_sandalye_ciz():
 def ky_lamba_ciz():
     """Sag ustte duvar kollu calisma lambasi (ana menu garajindaki kiskacli lambanin aynisi abajur): kol kadrajin ustunden
     gelir, emaye abajur asagi ve panoya donuk; sicak isik havuzu takvime ve sagdaki klips panoya duser."""
-    em = emaye('#2E4A40')
+    em = emaye('#E8DFC8')   # u399: krem emaye (eskiden koyu yesil; Erman 22.12)
     dm = metal('#3A3D42', 0.4)
     lp = Vector(KYS_LAMBA)
     hd = (Vector(KYS_LAMBA_HEDEF) - lp).normalized()

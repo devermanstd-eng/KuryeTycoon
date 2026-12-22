@@ -954,7 +954,7 @@ def yan_raf_ciz():
                              (xb - 0.065, xb - 0.05, yk, yk + 0.38)):
         kutu(a0, a1, b0, b1, kat[0] + 0.02, kat[0] + 0.24, kasa, bevel=0.004)
     # kiskacli calisma lambasi: en ust tablanin on kenarinda, asagi ve odaya donuk
-    em = emaye('#2E4A40')
+    em = emaye('#E8DFC8')   # u399: krem emaye (eskiden koyu yesil; Erman 22.12)
     ky = ya - 0.95
     kutu(xb + 0.01, xb + 0.05, ky - 0.03, ky + 0.03, kat[3] - 0.07, kat[3] + 0.01, metal('#3A3D42', 0.4), bevel=0.004)
     boru((xb + 0.03, ky, kat[3] + 0.01), (xb + 0.12, ky, kat[3] + 0.18), 0.007, metal('#3A3D42', 0.4), segs=10)
