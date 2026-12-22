@@ -57,7 +57,8 @@ namespace KuryeTycoon
 
     /// <summary>
     /// Şirket arması (Manor Lords'un sancak düzenleyicisi gibi): ana renkte zemin, üstünde ikincil renkle boyanan desen, ortada
-    /// seçilen simge ya da şirketin baş harfi. Simge ve desen resimleri beyaz + alfa PNG'lerdir (Resources/UI/Arma,
+    /// seçilen simge ya da şirketin baş harfi (simgenin üstünde, varsa, biraz koyu boyanan ton maskesi: iki tonlu simge).
+    /// Simge ve desen resimleri beyaz + alfa PNG'lerdir (Resources/UI/Arma,
     /// Tools/arma_simgeleri.py üretir); renk -unity-background-image-tint-color ile verilir.
     /// Kullanım: <c>var a = UiArma.Kur(ust, "sinif"); UiArma.Boya(a, ArmaVeri.Simdiki);</c> Boyut ve köşe yuvarlaklığı dışarıdan
     /// (USS sınıfı ya da style.width / height); varsayılan köşe Kurye.uss'teki ".arma" kuralında. Boya her kare çağrılabilir:
@@ -71,6 +72,9 @@ namespace KuryeTycoon
         {
             "scooter", "bisiklet", "simsek", "roket", "yildiz", "tac", "burger", "pizza", "kutu", "kalp", "yaprak", "pati", "hiz", "pin",
             "kanat", "alev", "kronometre", "kupa", "dunya", "kalkan", "canta", "zil", "elmas", "gunes", "kagit_ucak", "catal_bicak", "ev",
+            // sonradan eklenenler (27'den başlar)
+            "motosiklet", "koli", "alisveris", "dondurma", "bardak", "donut", "taco", "sushi", "anahtar", "harita", "pusula", "kask",
+            "cam", "dag", "dalga", "kedi", "tilki", "baykus", "capa", "gezegen", "simsek_kalkan",
         };
 
         /// <summary>Desenlerin kod adları; 0 ("duz") resimsizdir (dosya: Resources/UI/Arma/desen_&lt;kod&gt;.png). Sıra kayıtlarda saklanır.</summary>
@@ -86,6 +90,10 @@ namespace KuryeTycoon
             Dil.L("Pizza dilimi"), Dil.L("Paket"), Dil.L("Kalp"), Dil.L("Yeşil yaprak"), Dil.L("Pati"), Dil.L("Hız okları"), Dil.L("Konum pini"),
             Dil.L("Kanat"), Dil.L("Alev"), Dil.L("Kronometre"), Dil.L("Kahve fincanı"), Dil.L("Dünya"), Dil.L("Kalkan"),
             Dil.L("Kurye çantası"), Dil.L("Zil"), Dil.L("Elmas"), Dil.L("Parlak güneş"), Dil.L("Kâğıt uçak"), Dil.L("Çatal bıçak"), Dil.L("Ev"),
+            Dil.L("Motosiklet"), Dil.L("Koli"), Dil.L("Alışveriş torbası"), Dil.L("Dondurma"), Dil.L("Karton bardak"), Dil.L("Donut"),
+            Dil.L("Taco"), Dil.L("Suşi"), Dil.L("Anahtar"), Dil.L("Harita"), Dil.L("Pusula"), Dil.L("Kask"), Dil.L("Çam ağacı"),
+            Dil.L("Dağ"), Dil.L("Dalga"), Dil.L("Kedi"), Dil.L("Tilki"), Dil.L("Baykuş"), Dil.L("Çapa"), Dil.L("Gezegen"),
+            Dil.L("Şimşekli kalkan"),
         });
 
         static string[] _desenAd; static int _desenAdS;
@@ -114,11 +122,15 @@ namespace KuryeTycoon
 
         // ------------------------------------------------------------------ resimler (önbellekli)
 
-        static Texture2D[] simgeDoku, desenDoku;
-        static bool[] simgeArandi, desenArandi;
+        static Texture2D[] simgeDoku, desenDoku, simgeTonDoku;
+        static bool[] simgeArandi, desenArandi, simgeTonArandi;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void OyunBasi() { simgeDoku = null; desenDoku = null; simgeArandi = null; desenArandi = null; }
+        static void OyunBasi()
+        {
+            simgeDoku = null; desenDoku = null; simgeArandi = null; desenArandi = null;
+            simgeTonDoku = null; simgeTonArandi = null;
+        }
 
         /// <summary>Simgenin beyaz + alfa resmi (256 px; simge ortadaki %70'te). -1, geçersiz numara ya da eksik dosya: null.</summary>
         public static Texture2D SimgeDokusu(int i)
@@ -132,6 +144,37 @@ namespace KuryeTycoon
                 if (simgeDoku[i] == null) Debug.LogWarning("Arma simgesi bulunamadı: Resources/UI/Arma/simge_" + Simgeler[i] + ".png");
             }
             return simgeDoku[i];
+        }
+
+        /// <summary>
+        /// Simgenin isteğe bağlı ton maskesi (simge_&lt;kod&gt;_ton.png; simgeyle aynı kutuda, simgenin gölgede kalan bölgeleri):
+        /// simgenin üstüne <see cref="TonRengi"/> ile boyanır, simge iki tonlu görünür. Dosya yoksa null (uyarı yazmaz).
+        /// </summary>
+        public static Texture2D SimgeTonDokusu(int i)
+        {
+            if (i < 0 || i >= Simgeler.Length) return null;
+            if (simgeTonDoku == null) { simgeTonDoku = new Texture2D[Simgeler.Length]; simgeTonArandi = new bool[Simgeler.Length]; }
+            if (!simgeTonArandi[i])
+            {
+                simgeTonArandi[i] = true;
+                simgeTonDoku[i] = Resources.Load<Texture2D>("UI/Arma/simge_" + Simgeler[i] + "_ton");
+            }
+            return simgeTonDoku[i];
+        }
+
+        /// <summary>Ton katmanının çarpanı: simge renginin bu kadarı (Tools/arma_simgeleri.py > TON_KATSAYI ile aynı).</summary>
+        const float TonKatsayi = 0.78f;
+
+        /// <summary>
+        /// Simgenin gölge tonu: simge renginin biraz koyusu (alfa aynı). Simge rengi zaten çok koyuysa koyultmak görünmez;
+        /// o zaman aynı oranda açılır.
+        /// </summary>
+        public static Color TonRengi(Color renk)
+        {
+            float parlaklik = 0.299f * renk.r + 0.587f * renk.g + 0.114f * renk.b;
+            Color ton = parlaklik < 0.25f ? Color.Lerp(renk, Color.white, 1f - TonKatsayi) : renk * TonKatsayi;
+            ton.a = renk.a;
+            return ton;
         }
 
         /// <summary>Desenin beyaz + alfa maskesi (256 px kare). 0 (düz), geçersiz numara ya da eksik dosya: null.</summary>
@@ -154,6 +197,7 @@ namespace KuryeTycoon
         class Parcalar
         {
             public VisualElement desen, simge;
+            public VisualElement simgeTon;   // simgenin içinde (onunla birlikte gizlenir, ölçeklenir): gölge tonu maskesi
             public Label harf;
             public bool boyandi;
             public ArmaVeri son;
@@ -196,6 +240,10 @@ namespace KuryeTycoon
         {
             p.simge = Katman(e, "arma-simge");
             p.simge.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+            // Ton katmanı simge katmanının çocuğu: aynı kutu, aynı sığdırma; simgeye verilen ölçek / gizleme ona da geçer
+            p.simgeTon = Katman(p.simge, "arma-simge-ton");
+            p.simgeTon.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
+            p.simgeTon.style.display = DisplayStyle.None;
             p.harf = U.Kalin(e, "", "arma-harf");
             Doldur(p.harf);
             p.harf.style.marginLeft = p.harf.style.marginRight = p.harf.style.marginTop = p.harf.style.marginBottom = 0f;
@@ -269,6 +317,13 @@ namespace KuryeTycoon
             {
                 p.simge.style.backgroundImage = new StyleBackground(s);
                 p.simge.style.unityBackgroundImageTintColor = renk;
+                var t = SimgeTonDokusu(v.simge);   // yoksa simge tek renk kalır
+                U.Goster(p.simgeTon, t != null);
+                if (t != null)
+                {
+                    p.simgeTon.style.backgroundImage = new StyleBackground(t);
+                    p.simgeTon.style.unityBackgroundImageTintColor = TonRengi(renk);
+                }
             }
             else
             {

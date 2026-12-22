@@ -6924,3 +6924,20 @@ ONAYLANDI	APPROVATO
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · SVILUPPATORE
 Dizüstünü kapat / aç	Chiudi / apri il portatile
 ▼ devamı	▼ continua
+Koli	Scatolone
+Alışveriş torbası	Borsa della spesa
+Dondurma	Gelato
+Karton bardak	Bicchiere da asporto
+Taco	Taco
+Suşi	Sushi
+Anahtar	Chiave
+Pusula	Bussola
+Çam ağacı	Pino
+Dağ	Montagna
+Dalga	Onda
+Kedi	Gatto
+Tilki	Volpe
+Baykuş	Gufo
+Çapa	Ancora
+Gezegen	Pianeta
+Şimşekli kalkan	Scudo con fulmine

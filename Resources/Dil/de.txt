@@ -6924,3 +6924,20 @@ ONAYLANDI	GENEHMIGT
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · ENTWICKLER
 Dizüstünü kapat / aç	Laptop zuklappen / aufklappen
 ▼ devamı	▼ weiter
+Koli	Karton
+Alışveriş torbası	Einkaufstasche
+Dondurma	Eis
+Karton bardak	Becher zum Mitnehmen
+Taco	Taco
+Suşi	Sushi
+Anahtar	Schlüssel
+Pusula	Kompass
+Çam ağacı	Tanne
+Dağ	Berg
+Dalga	Welle
+Kedi	Katze
+Tilki	Fuchs
+Baykuş	Eule
+Çapa	Anker
+Gezegen	Planet
+Şimşekli kalkan	Blitzschild

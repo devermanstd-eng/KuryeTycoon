@@ -6924,3 +6924,20 @@ ONAYLANDI	APPROVED
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DEVELOPER
 Dizüstünü kapat / aç	Sleep / wake the laptop
 ▼ devamı	▼ more
+Koli	Parcel box
+Alışveriş torbası	Shopping bag
+Dondurma	Ice cream
+Karton bardak	Takeaway cup
+Taco	Taco
+Suşi	Sushi
+Anahtar	Key
+Pusula	Compass
+Çam ağacı	Pine tree
+Dağ	Mountain
+Dalga	Wave
+Kedi	Cat
+Tilki	Fox
+Baykuş	Owl
+Çapa	Anchor
+Gezegen	Planet
+Şimşekli kalkan	Lightning shield

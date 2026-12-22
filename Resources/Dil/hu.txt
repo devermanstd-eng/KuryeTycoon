@@ -6924,3 +6924,20 @@ ONAYLANDI	JÓVÁHAGYVA
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · FEJLESZTŐ
 Dizüstünü kapat / aç	Laptop le- / felhajtása
 ▼ devamı	▼ tovább
+Koli	Kartondoboz
+Alışveriş torbası	Bevásárlótáska
+Dondurma	Fagylalt
+Karton bardak	Elviteles pohár
+Taco	Taco
+Suşi	Szusi
+Anahtar	Kulcs
+Pusula	Iránytű
+Çam ağacı	Fenyőfa
+Dağ	Hegy
+Dalga	Hullám
+Kedi	Macska
+Tilki	Róka
+Baykuş	Bagoly
+Çapa	Horgony
+Gezegen	Bolygó
+Şimşekli kalkan	Villámos pajzs

@@ -6924,3 +6924,20 @@ ONAYLANDI	APPROUVÉ
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DÉVELOPPEUR
 Dizüstünü kapat / aç	Fermer / ouvrir le portable
 ▼ devamı	▼ suite
+Koli	Carton
+Alışveriş torbası	Sac de courses
+Dondurma	Glace
+Karton bardak	Gobelet à emporter
+Taco	Taco
+Suşi	Sushi
+Anahtar	Clé
+Pusula	Boussole
+Çam ağacı	Sapin
+Dağ	Montagne
+Dalga	Vague
+Kedi	Chat
+Tilki	Renard
+Baykuş	Hibou
+Çapa	Ancre
+Gezegen	Planète
+Şimşekli kalkan	Bouclier éclair

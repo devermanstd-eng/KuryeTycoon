@@ -6924,3 +6924,20 @@ ONAYLANDI	تمت الموافقة
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · المطوّر
 Dizüstünü kapat / aç	إغلاق / فتح الحاسوب المحمول
 ▼ devamı	▼ المزيد
+Koli	صندوق كرتوني
+Alışveriş torbası	كيس تسوق
+Dondurma	آيس كريم
+Karton bardak	كوب سفري
+Taco	تاكو
+Suşi	سوشي
+Anahtar	مفتاح
+Pusula	بوصلة
+Çam ağacı	شجرة صنوبر
+Dağ	جبل
+Dalga	موجة
+Kedi	قطة
+Tilki	ثعلب
+Baykuş	بومة
+Çapa	مرساة
+Gezegen	كوكب
+Şimşekli kalkan	درع البرق

@@ -65,6 +65,8 @@ namespace KuryeTycoon
         VisualElement kurSekmeRenkler, kurSekmeArma;
         readonly List<VisualElement> kurSimgeKutular = new List<VisualElement>(), kurDesenKutular = new List<VisualElement>();   // [0] = baş harf / düz
         Label kurSimgeBaslik, kurDesenBaslik;
+        ScrollView kurSimgeKaydir;            // simge ızgarası kendi içinde kayar (48 simge: 7 sıra; 4,5 sıra görünür)
+        int kurSimgeGorunen = int.MinValue;   // en son görünür yere kaydırılan seçim (armaSimge değişince yeniden)
         readonly Slider[] kurKanal = new Slider[3];
         readonly Label[] kurKanalDeger = new Label[3];
         VisualElement kurKayitKap, kurOzel, kurNasilPerde, kurTestPerde;
@@ -857,8 +859,15 @@ namespace KuryeTycoon
             kurSimgeKutular.Clear();
             kurDesenKutular.Clear();
             kurSimgeBaslik = U.Kalin(ust, "", "masa-etiket", "kurulum-alan");
+            // Simgeler çoğaldı: ızgara sabit boyda bir kaydırma alanında (USS: kurulum-arma-kaydir; yarım sıra görünür ki
+            // devamı olduğu anlaşılsın), desenler hep altında kalır. Çubuk yok, tekerlekle kayar (panonun kendisi gibi); sona
+            // gelince tekerlek panoya geçer. Seçili simge görünür yere kaydırılır (ArmaSecenekleriYenile).
+            kurSimgeKaydir = KurKaydir(ust, "kurulum-arma-kaydir");
+            kurSimgeKaydir.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            kurSimgeKaydir.mouseWheelScrollSize = 40f;
+            kurSimgeGorunen = int.MinValue;
             // Sıralar ayrı kaplarda (flex-wrap değil): dar sütunda da sıra başına kutu sayısı aynı kalır
-            var simgeler = U.El(ust, "kurulum-arma-izgara");
+            var simgeler = U.El(kurSimgeKaydir, "kurulum-arma-izgara");
             VisualElement sira = null;
             for (int i = -1; i < UiArma.SimgeSayisi; i++)
             {
@@ -903,6 +912,15 @@ namespace KuryeTycoon
                 s.simge = i - 1;
                 s.desen = 0;
                 UiArma.Boya(kutu[0], s);
+            }
+            if (kurSimgeGorunen != armaSimge && kurSimgeKaydir != null && armaSimge + 1 < kurSimgeKutular.Count)
+            {
+                // seçili simge kaydırma alanının dışındaysa (kayıttan gelen seçim, yarım görünen sıra) içeri alınır; düzen
+                // oturduktan sonra (sekme yeni açıldıysa bu karede boyu yok)
+                kurSimgeGorunen = armaSimge;
+                var alan = kurSimgeKaydir;
+                var hedef = kurSimgeKutular[armaSimge + 1];
+                alan.schedule.Execute(() => { if (hedef.panel != null && alan.Contains(hedef)) alan.ScrollTo(hedef); }).StartingIn(60);
             }
             for (int i = 0; i < kurDesenKutular.Count; i++)
             {

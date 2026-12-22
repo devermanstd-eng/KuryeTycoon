@@ -6924,3 +6924,20 @@ ONAYLANDI	승인
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · 개발자
 Dizüstünü kapat / aç	노트북 닫기 / 열기
 ▼ devamı	▼ 더 보기
+Koli	택배 상자
+Alışveriş torbası	쇼핑백
+Dondurma	아이스크림
+Karton bardak	테이크아웃 컵
+Taco	타코
+Suşi	초밥
+Anahtar	열쇠
+Pusula	나침반
+Çam ağacı	소나무
+Dağ	산
+Dalga	파도
+Kedi	고양이
+Tilki	여우
+Baykuş	부엉이
+Çapa	닻
+Gezegen	행성
+Şimşekli kalkan	번개 방패

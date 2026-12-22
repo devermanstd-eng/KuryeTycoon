@@ -6924,3 +6924,20 @@ ONAYLANDI	ZATWIERDZONO
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DEWELOPER
 Dizüstünü kapat / aç	Zamknij / otwórz laptopa
 ▼ devamı	▼ dalej
+Koli	Karton
+Alışveriş torbası	Torba na zakupy
+Dondurma	Lody
+Karton bardak	Kubek na wynos
+Taco	Taco
+Suşi	Sushi
+Anahtar	Klucz
+Pusula	Kompas
+Çam ağacı	Sosna
+Dağ	Góra
+Dalga	Fala
+Kedi	Kot
+Tilki	Lis
+Baykuş	Sowa
+Çapa	Kotwica
+Gezegen	Planeta
+Şimşekli kalkan	Tarcza z błyskawicą

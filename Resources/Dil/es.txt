@@ -6924,3 +6924,20 @@ ONAYLANDI	APROBADO
 ORDER PLEASE · GELİŞTİRİCİ	ORDER PLEASE · DESARROLLADOR
 Dizüstünü kapat / aç	Cerrar / abrir el portátil
 ▼ devamı	▼ más
+Koli	Caja de cartón
+Alışveriş torbası	Bolsa de compras
+Dondurma	Helado
+Karton bardak	Vaso para llevar
+Taco	Taco
+Suşi	Sushi
+Anahtar	Llave
+Pusula	Brújula
+Çam ağacı	Pino
+Dağ	Montaña
+Dalga	Ola
+Kedi	Gato
+Tilki	Zorro
+Baykuş	Búho
+Çapa	Ancla
+Gezegen	Planeta
+Şimşekli kalkan	Escudo con rayo
