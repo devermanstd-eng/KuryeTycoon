@@ -120,6 +120,74 @@ namespace KuryeTycoon
             }
         }
 
+        /// <summary>
+        /// 22.12 (kullanıcı: "sadece ana sahne değil, tüm sahnelerin ışıklarını olması gerektiği hale getir"): akşam / gece iç
+        /// ışık katmanları. ScDonemTonu akşam ve gece bütün resmin üstüne TEK düz renk seriyordu: lambanın aydınlattığı yer de
+        /// uzak köşe de aynı oranda soluyordu. Ana menü garajındaki yöntem (UiAnaMenuGaraj.cs > AmgIcIsikKur): önceden üretilmiş
+        /// iki harita (&lt;sahne klasörü&gt;/ic_isik.png, ic_koyu.png; beyaz + alfa; Tools/sahne_isik_haritalari.py) düz renkle
+        /// alfa karışımı olarak sahnenin üstüne konur (UI Toolkit'te çarpım / ekleme karışımı yok):
+        ///  • koyu: lambadan UZAK yerler koyu maviye çekilir (köşeler koyulaşır);
+        ///  • isik: lambanın ışık havuzu ve halesi lambanın rengine çekilir (çalışma lambası sıcak, floresan serin beyaz).
+        /// sev*: yumuşatılmış güçler (dönem değişince 1,6 sn'de geçer; ilk karede hemen).
+        /// </summary>
+        class ScIcIsik
+        {
+            public VisualElement isik, koyu;
+            public float isikSev, koyuSev;
+            public bool ilk = true;
+        }
+
+        /// <summary>Koyu haritanın rengi (ana menü garajıyla aynı: AmgIcKoyuRenk) ve akşam / gece gücü.</summary>
+        static readonly Color ScIcKoyuRenk = new Color(0.03f, 0.04f, 0.11f);
+        const float ScIcKoyuAksam = 0.60f, ScIcKoyuGece = 1f;
+
+        /// <summary>
+        /// Haritaları yükler (onek: sahnenin Resources klasörü, sonu "/") ve iki katmanı günün tonunun (ton) hemen ÜSTÜNE,
+        /// aynı kaba ekler (öteki ışık lekelerinin, tozun altında). sinif: tuvali kaplayan, resmi geren USS sınıfı.
+        /// Haritalardan biri bile yoksa (orijinal render'ın klasörü, eski üretim) null: çağıran eski düz tonu kullanır.
+        /// </summary>
+        static ScIcIsik ScIcIsikKur(VisualElement ton, string onek, string sinif, Color isikRenk)
+        {
+            if (ton == null || ton.parent == null) return null;
+            var isik = Resources.Load<Texture2D>(onek + "ic_isik");   // dil:yok
+            var koyu = Resources.Load<Texture2D>(onek + "ic_koyu");   // dil:yok
+            if (isik == null || koyu == null) return null;
+            var h = new ScIcIsik();
+            h.koyu = U.Gecirgen(null, sinif);
+            h.koyu.style.backgroundImage = new StyleBackground(koyu);
+            h.koyu.style.unityBackgroundImageTintColor = ScIcKoyuRenk;
+            h.koyu.style.opacity = 0f;
+            h.isik = U.Gecirgen(null, sinif);
+            h.isik.style.backgroundImage = new StyleBackground(isik);
+            h.isik.style.unityBackgroundImageTintColor = isikRenk;
+            h.isik.style.opacity = 0f;
+            int yer = ton.parent.IndexOf(ton) + 1;
+            ton.parent.Insert(yer, h.koyu);
+            ton.parent.Insert(yer + 1, h.isik);
+            return h;
+        }
+
+        /// <summary>Dönem akşam ya da gece mi (iç ışık haritaları yalnız bu ikisinde; öteki dönemlerde düz ton sürer).</summary>
+        static bool ScIcIsikDonemi(AnaMenuIsik.Donem d) => d == AnaMenuIsik.Donem.Aksam || d == AnaMenuIsik.Donem.Gece;
+
+        /// <summary>
+        /// Her adımda: katmanların gücü döneme göre (akşam / gece; ötekilerde 0). isikAksam / isikGece: ışık haritasının gücü
+        /// (sahneye göre: lambanın rengi ne kadar doygunsa o kadar az). lamba (0–1): lambanın o anki parlaklığı (kırpışma, oda
+        /// ışığının anahtarı): ışık haritası onunla söner; koyu harita oda (0–1) ile (oda ışığı kapalıyken sahnenin kendi karanlık
+        /// örtüsü var: üstüne binmesin). h null olabilir.
+        /// </summary>
+        static void ScIcIsikYaz(ScIcIsik h, AnaMenuIsik.Donem d, float dt, float isikAksam, float isikGece, float lamba = 1f, float oda = 1f)
+        {
+            if (h == null) return;
+            float hi = d == AnaMenuIsik.Donem.Gece ? isikGece : d == AnaMenuIsik.Donem.Aksam ? isikAksam : 0f;
+            float hk = d == AnaMenuIsik.Donem.Gece ? ScIcKoyuGece : d == AnaMenuIsik.Donem.Aksam ? ScIcKoyuAksam : 0f;
+            h.isikSev = h.ilk ? hi : Mathf.MoveTowards(h.isikSev, hi, dt / 1.6f);
+            h.koyuSev = h.ilk ? hk : Mathf.MoveTowards(h.koyuSev, hk, dt / 1.6f);
+            h.ilk = false;
+            ScOpak(h.isik, h.isikSev * Mathf.Clamp01(lamba));
+            ScOpak(h.koyu, h.koyuSev * Mathf.Clamp01(oda));
+        }
+
         /// <summary>Sönerek salınan hareket (asılı nesne, kâğıt köşesi): t olayın başından beri (sn); süre dolunca 0.</summary>
         static float ScSalinim(float t, float genlik, float frekans, float sonum, float sure)
         {

@@ -334,6 +334,16 @@
     background-color: rgba(0, 0, 0, 0);
 }
 /* yumuşak leke: lambanın parıltısı ve ışık havuzu, klipsin ışığı, yağmurda duvardaki ışık */
+/* 22.12: akşam / gece iç ışık haritaları (ic_isik.png, ic_koyu.png; rengi ve gücü koddan: UiSahneCanli.cs > ScIcIsik) */
+.kyc-ic-isik {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
 .kyc-leke {
     position: absolute;
     left: 0;

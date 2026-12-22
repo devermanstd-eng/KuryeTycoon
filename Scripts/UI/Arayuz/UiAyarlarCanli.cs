@@ -50,7 +50,8 @@ namespace KuryeTycoon
     ///    (oda bir an kararır: AmgDip); tahtaya düşen ışık nefes alır; tahtanın önünde tebeşir tozu süzülür (UiToz); kupadan
     ///    buhar tüter; çoklu prizin düğmesi, monitörün güç ışığı, hoparlörün ışık halkası, fotoğraf makinesinin küçük ışığı
     ///    ve sigorta kutusundaki küçük ışık hafifçe yanar / yanıp söner; seçili sekmenin ışık yaması (vurgu_&lt;kod&gt;.png)
-    ///    nefes alır; günün saatine göre ince renk tonu (AnaMenuIsik).
+    ///    nefes alır; günün saatine göre ince renk tonu (AnaMenuIsik). 22.12: akşam / gece düz ton yerine iç ışık haritaları
+    ///    (floresanın altı aydınlık, uzak köşeler koyu: aycIcIsik; UiSahneCanli.cs > ScIcIsik).
     ///  • Seçili sekmenin nesnesi canlanır (yumuşak geçişle): Dil = kürenin üstünde dolaşan ışık; Şehir = tabletteki haritada
     ///    sırayla yanan rota noktaları ve nabız atan pin; Ses = hoparlörün ışık halkası ritimle atar, önünden ses dalgaları
     ///    yayılır, üstünden nota işaretleri süzülür; Ekran = monitörün ekranı ışır, üstünden yumuşak bir parıltı kayar;
@@ -67,6 +68,13 @@ namespace KuryeTycoon
         /// <summary>Haritadaki rota: üç ara nokta ve sondaki pin (haritanın yüzünde 0–1; x sağa, y aşağı). Yerleşimde
         /// canli.rota varsa o kullanılır (render'daki mavi rotanın köşeleri); bu oranlar yalnız yedek.</summary>
         static readonly Vector2[] AycRotaYer = { new Vector2(0.20f, 0.50f), new Vector2(0.36f, 0.36f), new Vector2(0.55f, 0.44f), new Vector2(0.73f, 0.27f) };
+
+        /// <summary>22.12: akşam / gece iç ışık haritaları (ScIcIsik) ve ışık haritasının rengi (floresan: serin beyaz; sıcak
+        /// değil) ile akşam / gece gücü. Yalnız haritası olan klasörde (toon) kurulur.</summary>
+        ScIcIsik aycIcIsik;
+        AnaMenuIsik.Donem aycDonem = AnaMenuIsik.Donem.Ogle;
+        static readonly Color AycIcIsikRenk = new Color(0.90f, 0.95f, 1f);
+        const float AycIcIsikAksam = 0.22f, AycIcIsikGece = 0.30f;
 
         AycYerler aycYer;
         VisualElement aycKap, aycKis, aycTon, aycTahtaIsik, aycTup, aycTozKap, aycPriz, aycMonitorIsik, aycSigorta;
@@ -121,6 +129,8 @@ namespace KuryeTycoon
             aycKap = U.Gecirgen(aysTuval, "ayc-kap");
             aycKis = U.Gecirgen(aycKap, "ayc-kis");
             aycTon = U.Gecirgen(aycKap, "ayc-ton");
+            // 22.12: akşam / gece iç ışık haritaları (tonun hemen üstünde, lekelerin ve tozun altında); harita yoksa null
+            aycIcIsik = ScIcIsikKur(aycTon, AyarlarSahneGorselleri.Onek, "ayc-ic-isik", AycIcIsikRenk);
             aycTahtaIsik = ScLeke(aycKap, "ayc-leke", pus, new Color(0.86f, 0.93f, 1f));
             if (aysToon) aycTahtaIsik.style.display = DisplayStyle.None;   // toon: sayfada nefes alan yumuşak ışık yok (düz kâğıt)
             aycTozKap = U.Gecirgen(aycKap, "ayc-toz");
@@ -193,6 +203,8 @@ namespace KuryeTycoon
         {
             aycYer = null;
             aycKap = aycKis = aycTon = aycTahtaIsik = aycTup = aycTozKap = aycPriz = aycMonitorIsik = aycSigorta = null;
+            aycIcIsik = null;
+            aycDonem = AnaMenuIsik.Donem.Ogle;
             aycHoparlor = aycMonitor = aycMonitorHale = aycMonitorParilti = aycObjektif = aycOdak = aycKameraIsik = aycKure = aycPin = aycPinHalka = null;
             aycToz.Clear(); aycBuhar.Clear(); aycNota.Clear(); aycDalga.Clear(); aycRota.Clear(); aycTus.Clear();
             aycKlavyeHale = null;
@@ -335,7 +347,9 @@ namespace KuryeTycoon
             if (simdi >= aycKontrol)
             {
                 aycKontrol = simdi + 1f;
-                aycTon.style.backgroundColor = ScDonemTonu(AnaMenuIsik.SimdikiDonem());
+                aycDonem = AnaMenuIsik.SimdikiDonem();
+                // 22.12: haritalar varsa akşam / gece düz ton yok (bütün resmi aynı oranda solduruyordu); haritalar boyar
+                aycTon.style.backgroundColor = aycIcIsik != null && ScIcIsikDonemi(aycDonem) ? new Color(1f, 1f, 1f, 0f) : ScDonemTonu(aycDonem);
             }
             if (amAyarBolum != aycSecili)
             {
@@ -345,6 +359,8 @@ namespace KuryeTycoon
             for (int i = 0; i < aycSev.Length; i++) aycSev[i] = Mathf.MoveTowards(aycSev[i], i == aycSecili ? 1f : 0f, dt * 2.5f);
 
             AycOrtamYaz(simdi, dusuk);
+            // 22.12: iç ışık haritaları; floresan kırpışırken (AmgDip) ışık haritası da onunla kısılır
+            ScIcIsikYaz(aycIcIsik, aycDonem, dt, AycIcIsikAksam, AycIcIsikGece, AmgDip(simdi - aycDipBas));
             AycVurguNefes(simdi);
             if (aycYer == null) return;
             AycDilSehirYaz(simdi, aycSev[0], aycSev[1]);

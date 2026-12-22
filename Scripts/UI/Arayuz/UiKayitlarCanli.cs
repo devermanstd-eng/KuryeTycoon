@@ -87,8 +87,9 @@ namespace KuryeTycoon
     ///    gün ızgarası, panodaki notlar ve klasör etiketleri render'da boştur: UiKayitlarYazi.cs seçili dilde ve gerçek tarihle yazar.
     ///  • Fare bir klips panonun üstündeyken pano öne gelir: levha (kesit), şirket rengi katmanları ve kart birlikte çivinin
     ///    çevresinde %0,7 büyür, altına hafif gölge düşer, klipsin çevresinde soluk sıcak bir ışık yanar (sakin: göz almaz). Geçiş koddan (yumuşak), USS'siz.
-    ///  • Günün saatine göre ince renk tonu (AnaMenuIsik; ana menüyle aynı dönem); yağmurlu / fırtınalı havada duvarda serin,
-    ///    oynak bir ışık (dışarıdaki yağmurun yansıması gibi).
+    ///  • Günün saatine göre ince renk tonu (AnaMenuIsik; ana menüyle aynı dönem). 22.12: akşam / gece düz ton yerine iç ışık
+    ///    haritaları (lambanın çevresi sıcak, uzak köşeler koyu: kycIcIsik; UiSahneCanli.cs > ScIcIsik); yağmurda duvarda
+    ///    oynayan serin ışık KAPALI (KycYagmurIsigi: bu köşede pencere yok).
     ///  • Işık anahtarı (solda, borunun altındaki beyaz kutu) ÇALIŞIR: tıklayınca oda ışıkları söner (hızlı, yumuşak), tekrar
     ///    tıklayınca floresan gibi kısa bir titremeyle yanar; anahtar tıkı (KurulumSesleri "tik"). Karanlıkta sahnenin, şirket
     ///    rengi katmanlarının ve kartların üstüne koyu lacivert bir örtü gelir (kâğıtların olduğu orta bölüm daha az karanlık:
@@ -102,6 +103,19 @@ namespace KuryeTycoon
     public partial class GameUI
     {
         const int KycTozAdet = 22;
+        /// <summary>
+        /// 22.12 (kullanıcı: "dışarıda yağmur yağdığında içeride de yağıyor; tüm sahnelerin ışıklarını düzelt"): yağmurlu /
+        /// fırtınalı havada duvarda oynayan iki büyük serin ışık lekesi ("dışarıdaki yağmurun yansıması"). Bu köşede pencere ya
+        /// da kapı yok: yansıyacak bir dış ışık yok, toon'da da sert kenarlı iki mavi disk olarak duvarın ve panonun üstünde
+        /// geziyordu. KAPALI (kod duruyor; öğeler kurulmaz).
+        /// </summary>
+        static readonly bool KycYagmurIsigi = false;
+        /// <summary>22.12: akşam / gece iç ışık haritaları (ScIcIsik) ve ışık haritasının rengi (çalışma lambası: tungsten;
+        /// ana menü garajındaki AmgIcSicakRenk) ile akşam / gece gücü. Yalnız haritası olan klasörde (toon) kurulur.</summary>
+        ScIcIsik kycIcIsik;
+        AnaMenuIsik.Donem kycDonem = AnaMenuIsik.Donem.Ogle;
+        static readonly Color KycIcIsikRenk = new Color(1f, 0.72f, 0.40f);
+        const float KycIcIsikAksam = 0.30f, KycIcIsikGece = 0.42f;
         /// <summary>Fare üstündeyken panonun büyümesi (oran) ve geçiş hızı (1 / sn).</summary>
         const float KycBuyume = 0.007f, KycGecisHizi = 6f;
         /// <summary>
@@ -224,6 +238,8 @@ namespace KuryeTycoon
             kycAlt.SendToBack();   // kabın ilk çocuğu: katmanların altında
             kycUst = U.Gecirgen(kap, "kyc-kap");
             kycTon = U.Gecirgen(kycUst, "kyc-ton");
+            // 22.12: akşam / gece iç ışık haritaları (tonun hemen üstünde, lekelerin ve tozun altında); harita yoksa null
+            kycIcIsik = ScIcIsikKur(kycTon, KayitlarSahneGorselleri.Onek, "kyc-ic-isik", KycIcIsikRenk);
             KyzKur();   // KANCA: dile / tarihe bağlı yazılar (UiKayitlarYazi.cs): alt kabın ilk çocuğu, kesitlerin ve gölgelerin altında
 
             var y = kycYer;
@@ -262,7 +278,8 @@ namespace KuryeTycoon
                 }
 
             // yağmurda duvarda oynayan serin ışık (iki büyük leke), lambanın ışık havuzu, konideki toz, ağızdaki parıltı
-            for (int i = 0; i < 2; i++) kycYagmur.Add(ScLeke(kycUst, "kyc-leke", pus, kysToon ? KycToonYagmur : new Color(0.70f, 0.82f, 1f)));
+            if (KycYagmurIsigi)   // 22.12: kapalı (pencere yok); liste boş kalır, KycCanlandir'daki döngü hiçbir şey yazmaz
+                for (int i = 0; i < 2; i++) kycYagmur.Add(ScLeke(kycUst, "kyc-leke", pus, kysToon ? KycToonYagmur : new Color(0.70f, 0.82f, 1f)));
             if (y != null && y.lamba != null && y.lamba.Gecerli && y.lambaHedef != null && y.lambaHedef.Gecerli)
             {
                 kycHavuz = ScLeke(kycUst, "kyc-leke", sicak, sicakRenk);
@@ -698,6 +715,8 @@ namespace KuryeTycoon
         {
             kycYer = null;
             kycAlt = kycUst = kycTon = kycLamba = kycHavuz = kycTozKap = null;
+            kycIcIsik = null;
+            kycDonem = AnaMenuIsik.Donem.Ogle;
             kycTepe = kycIsikOrtu = kycIsikNeon = kycIsikSicak = kycIsikKolYama = kycIsikLambaYama = null;
             kycTikKap = null;
             kycLed = kycLedHale = kycLedSizma = null;
@@ -753,7 +772,10 @@ namespace KuryeTycoon
                 kycKaranlik = donem == AnaMenuIsik.Donem.Aksam || donem == AnaMenuIsik.Donem.Gece;
                 kycYagmurHedef = dusuk ? 0f : g.yagmur;
                 kycRuzgar = g.ruzgar;
-                kycTon.style.backgroundColor = kysToon ? KycToonDonemTonu(donem) : ScDonemTonu(donem);
+                kycDonem = donem;
+                // 22.12: haritalar varsa akşam / gece düz ton yok (bütün resmi aynı oranda solduruyordu); haritalar boyar
+                if (kycIcIsik != null && ScIcIsikDonemi(donem)) kycTon.style.backgroundColor = new Color(1f, 1f, 1f, 0f);
+                else kycTon.style.backgroundColor = kysToon ? KycToonDonemTonu(donem) : ScDonemTonu(donem);
                 KyzGunKontrol();   // KANCA: gün değiştiyse takvim yeniden çizilir (UiKayitlarYazi.cs)
             }
 
@@ -773,6 +795,8 @@ namespace KuryeTycoon
             KycPanolariYaz(false);
             // oda ışığı (duvardaki anahtar): 1 yanık, 0 sönük; sönükken lamba, ışık havuzu ve toz kapanır, klips ışığı kısılır
             float oda = KycIsikYaz(simdi, dt);
+            // 22.12: iç ışık haritaları: oda ışığı kapalıyken ikisi de söner (lamba sönük; karanlık örtü zaten var)
+            ScIcIsikYaz(kycIcIsik, kycDonem, dt, KycIcIsikAksam, KycIcIsikGece, oda, oda);
             foreach (var el in kycPanolar)
                 if (el != null) ScOpak(el.isik, el.sev <= 0f ? 0f : KycKlipsIsik * Mathf.SmoothStep(0f, 1f, el.sev) * (0.96f + 0.04f * Mathf.Sin(simdi * 2.2f)) * (0.35f + 0.65f * oda));
 

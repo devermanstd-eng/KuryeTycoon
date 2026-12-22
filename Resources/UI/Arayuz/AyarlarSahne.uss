@@ -788,6 +788,16 @@
     right: 0;
     bottom: 0;
 }
+/* 22.12: akşam / gece iç ışık haritaları (ic_isik.png, ic_koyu.png; rengi ve gücü koddan: UiSahneCanli.cs > ScIcIsik) */
+.ayc-ic-isik {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+}
 .ayc-kis { background-color: rgb(5, 6, 9); opacity: 0; }
 .ayc-ton { background-color: rgba(0, 0, 0, 0); }
 /* yumuşak leke: tüpün ve defterin ışığı, buhar, küçük ışıklar, hoparlörün halkası, monitörün halesi, objektifte dönen
